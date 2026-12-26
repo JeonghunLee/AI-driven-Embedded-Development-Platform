@@ -105,6 +105,7 @@ In a terminal, `lnxdev-main_mcp status` shows the same status, and [`lnxdev-main
 |---|---|---|
 | **Service** | `lnxdev-main_mcp` always runs; `systemd` is its watchdog | - |
 | **[Status](#one-place-for-every-status)** | Every board, instrument, pipeline, and test in use; it survives a restart | - |
+| **[Status of all Sub MCPs](#the-main-mcp-knows-every-sub-mcp)** | Who uses them, who waits, and what is missing | Is the process alive, which single job runs, and Git |
 | **[Waiting line](#who-gets-a-device)** | Pipelines, tests, and the Sub Agent wait for a device in the order in which they came; the start of the next one is estimated | - |
 | [Queue for the devices](#queue-for-the-devices) | Not needed yet: the status and the waiting line are enough | **Yes**, when there are many jobs |
 | [Time estimate](#time-estimates) | How long a run already lasts, and how long it still takes, from at least 5 earlier runs | - |
@@ -156,6 +157,45 @@ In a terminal, `lnxdev-main_mcp status` shows the same status, and [`lnxdev-main
     | Find a missing cable or tool | It looks like an error of the firmware |
 
     So every job must register at the Main MCP **before** it touches a device, also a command in a terminal: `lnxdev-main_mcp use`.
+
+### The Main MCP Knows Every Sub MCP
+
+**The Main MCP must know the status of all Sub MCPs.** An agent asks only the Main MCP, never a Sub MCP. What the Main MCP does not know, nobody sees:
+
+```mermaid
+flowchart LR
+    AG["AI Agent"] -->|"one question: <br/> get_mcp_status"| MAIN["MAIN MCP <br/> status of <br/> all Sub MCPs"]
+    MAIN --- B["Build MCP"]
+    MAIN --- P["Profiling MCP"]
+    MAIN --- T["Target Board MCP <br/> one for each board"]
+    MAIN --- D["Debug MCP"]
+    MAIN --- E["Equipment MCP <br/> one for each instrument"]
+    MAIN --- L["Local LLM MCP"]
+    MAIN -.-|planned| G["Git MCP"]
+
+    classDef entry fill:#1c7ed633,stroke:#1c7ed6,stroke-width:2px
+    classDef focus fill:#f08c0033,stroke:#f08c00,stroke-width:4px,font-weight:bold
+    classDef mcp fill:#7048e833,stroke:#7048e8,stroke-width:2px
+    classDef planned fill:#86868633,stroke:#868686,stroke-width:2px,stroke-dasharray:5 5
+    class AG entry
+    class MAIN focus
+    class B,P,T,D,E,L mcp
+    class G planned
+```
+
+| What the Main MCP should know | Today | Planned |
+|---|---|---|
+| **Who uses it** | **Yes**: the pipeline with its run and step, or the agent that has reserved the board or the instrument | - |
+| **Who waits, and for how long** | **Yes**, for boards and instruments | - |
+| **Is a tool or a cable missing?** | **Yes**, as `error`. It is checked when somebody asks | Checked all the time, by the [Monitor MCP](#monitor-mcp) |
+| Is its process alive? | It is started again after a crash, or after 30 seconds without a sign of life. The status does not show this, only the log | Shown in the status |
+| Which single job runs in it? | Only that the board is `busy`, or the number of jobs. A single `run_gdb` shows the board as `busy`, but not the Debug MCP | Each Sub MCP reports its job itself |
+| Git MCP | No, the local LLM does its work | With a status of its own |
+
+!!! warning "`idle` does not mean that the board answers"
+    It means that nobody uses it, and that nothing is known to be missing. Only a test tells whether the firmware runs.
+
+The [GitHub MCP](github-mcp.md) is not in this list: it is a server of GitHub, and the agent uses it directly.
 
 ### One Place for Every Status
 

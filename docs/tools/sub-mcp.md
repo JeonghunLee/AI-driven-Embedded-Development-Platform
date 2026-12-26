@@ -98,7 +98,7 @@ flowchart LR
 
 ### Status
 
-`get_mcp_status` shows it, see [MCP Overview](overview.md#list-of-mcp-tools):
+The [Main MCP must know the status of every Sub MCP](main-mcp.md#the-main-mcp-knows-every-sub-mcp). `get_mcp_status` shows it, see [MCP Overview](overview.md#list-of-mcp-tools):
 
 --8<-- "README.md:sub-mcp-status"
 
