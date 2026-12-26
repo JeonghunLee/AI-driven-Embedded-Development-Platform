@@ -14,6 +14,10 @@ import zipfile
 from collections import defaultdict
 from dataclasses import dataclass
 from pathlib import Path
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from test_tools.board_design import Design
 
 
 @dataclass(frozen=True)
@@ -29,7 +33,7 @@ class Source:
 SOURCES = {
     "AM62A7": Source(
         "SK-AM62A-LP, the starter kit of TI for the AM62A7", "https://www.ti.com/tool/SK-AM62A-LP", "https://www.ti.com/lit/zip/SPRR491", "PROC135A_BRD.BRD",
-        "Terms of TI: for your own work, do not publish the files", ("PROC135A_BRD.ipc", "PROC135A_FAB.pdf")),
+        "Terms of TI: for your own work, do not publish the files", ("PROC135A_BRD.ipc", "PROC135A_FAB.pdf", "PROC135A_SCH.pdf", "PROC135A_BOM.xlsx")),
 }  # fmt: skip
 
 
@@ -37,7 +41,7 @@ def install(folder: Path) -> None:
     """Download each design, and let KiCad change it into its own format."""
     for name, source in SOURCES.items():
         target = folder / name
-        if (target / "board.kicad_pcb").is_file():
+        if all((target / file).is_file() for file in ("board.kicad_pcb", *source.others)):
             print(f"   {name} is already there")
             continue
         print(f"   {name}: {source.page}", flush=True)
@@ -54,6 +58,8 @@ def install(folder: Path) -> None:
         else:
             download.rename(target / source.layout)
         (target / "SOURCE.txt").write_text(f"{source.title}\n{source.page}\n{source.address}\nLicense: {source.license}\n", encoding="utf-8")
+        if (target / "board.kicad_pcb").is_file():
+            continue  # only other files were missing
         subprocess.run(["kicad-cli", "pcb", "import", "-o", "new.kicad_pcb", source.layout], cwd=target, check=True, stdin=subprocess.DEVNULL, capture_output=True, timeout=300)
         (target / "new.kicad_pcb").rename(target / "board.kicad_pcb")  # only a complete one gets this name
 
@@ -76,6 +82,14 @@ class Board:
 
     def disconnect(self) -> None:
         self._text = ""
+
+    def design(self) -> Design:
+        """Return the board with its blocks, as the start of an own one."""
+        from test_tools.board_design import Design
+
+        design = Design(self._folder, self._text)
+        design.read_diagram()
+        return design
 
     def connections(self) -> dict[tuple[str, str], str]:
         """Return the net of each pin in the layout."""

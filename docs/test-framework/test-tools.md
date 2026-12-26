@@ -586,6 +586,8 @@ lnxdev-board-test run "CT-PCB-*"
 | `CT-PCB-015` | Calculate the impedance of a track with openEMS from 1 to 5 GHz, in air and on FR4, and compare it with FastHenry and FastCap | `FIXTURE-038` | **Yes** | Not yet |
 | `CT-PCB-016` | Check our impedance calculation with the reference board of TI for the AM62A7: USB, HDMI, camera, and LPDDR4 tracks | `FIXTURE-039` | **Yes** | Not yet |
 | `CT-PCB-017` | Check the import of KiCad with the reference board of TI for the AM62A7: every connection is the same as in the list of TI | `FIXTURE-039` | **Yes** | Not yet |
+| `CT-PCB-018` | Take a block out of the reference board of TI for the AM62A7: HDMI goes, and the rest stays as it is | `FIXTURE-039` | **Yes** | Not yet |
+| `CT-PCB-019` | Measure the fast tracks of the reference board of TI for the AM62A7: LPDDR4, USB, camera, and HDMI | `FIXTURE-039` | **Yes** | Not yet |
 
 <!-- /tests:PCB -->
 
@@ -646,7 +648,7 @@ If you only need the check of the files for the factory, export **Gerber** from 
 
 #### Reference Board of TI
 
-The small examples show how a tool works. Whether its result is **right for a real board** shows a board that already works: **SK-AM62A-LP**, the starter kit of TI for the **AM62A7**, with 12 layers and LPDDR4. TI publishes its layout, its layers, and the impedance of its tracks. The board itself is not checked, because it is known to be good: it checks **our tools**.
+The small examples show how a tool works. Whether its result is **right for a real board** shows a board that already works: **SK-AM62A-LP**, the starter kit of TI for the **AM62A7**, with 12 layers and LPDDR4. TI publishes its layout, its layers, and the impedance of its tracks. The board itself is not checked, because it is known to be good. It has two uses: it checks **our tools**, and it is the **start of an own board**, see [Start an Own Board](#start-an-own-board).
 
 !!! example "Screen: our calculation and the values of TI"
     The picture of `CT-PCB-016`.
@@ -664,8 +666,58 @@ The small examples show how a tool works. Whether its result is **right for a re
 |---|---|
 | `CT-PCB-016` | The impedance is calculated correctly: 9 kinds of tracks, all within the tolerance of the factory |
 | `CT-PCB-017` | KiCad reads the layout of another program (Allegro) without a mistake: all 5576 pins are connected as in the list of TI |
+| `CT-PCB-018` | A block can be taken out: without HDMI, all other parts, connections, and fast tracks stay as they are, and KiCad reads the smaller board |
+| `CT-PCB-019` | The fast tracks are measured from pin to pin, and a track that is 2 mm too long is found |
 
-So you can start with a board that works, and change it for your own project. These designs were opened with `kicad-cli pcb import` or with KiCad on this server:
+##### Start an Own Board
+
+Take the board of TI, remove what you do not need, and keep the values of the difficult tracks. The program reads three files of TI: the **circuit diagram** (PDF) gives the blocks, the **layout** the connections, and the **list of parts** the values.
+
+!!! info "Terms"
+    - **Block:** the parts for one purpose, such as HDMI. Here it is one page of the circuit diagram.
+    - **Net:** all pins that are connected with each other.
+    - **Skew:** how much later one signal arrives than another one that belongs to it. 1 mm of track is about 5.9 ps.
+    - **Via:** a hole that leads a track to another layer.
+
+!!! question "Why not simply delete the parts?"
+    A block is connected with the rest: pins of the processor become free, a reset line loses its receiver, a regulator feeds nothing any more. If this is not seen, the own board has inputs without a level, or parts that nobody needs.
+
+```bash
+cd ~/workspace/mcp/pytest/test_tools
+pcb-python board_design.py blocks                      # 1. which blocks the board has
+pcb-python board_design.py remove "HDMI INTERFACE" --layout ~/own.kicad_pcb    # 2. what goes away; saves the smaller layout
+pcb-python board_design.py tracks                      # 3. the values to keep
+pcb-python board_design.py tracks --own ~/own.kicad_pcb    # 4. after each change: compare the own layout
+```
+
+`pcb-python` is in `~/workspace/mcp/tools`. The report of step 2 for HDMI:
+
+| Part of the report | HDMI of the AM62A7 board | What you do with it |
+|---|---|---|
+| Parts to remove | 47, with their values | Leave them out of the own list of parts |
+| Free pins of the processor | 20 picture lines | Use them for something else, or look into the data sheet how an unused pin is connected |
+| Lines that end in the rest | 17, such as reset, I2C, and audio | Decide for each one: a bus goes on, an input without a driver needs a resistor |
+| Supplies that may go too | 6 | Remove the regulator, if it feeds nothing else |
+
+The values of step 3, measured in the layout of TI from pin to pin:
+
+| Tracks | Length | Largest difference | Vias |
+|---|---|---|---|
+| LPDDR4, 4 bytes of data | 16.3 to 25.7 mm; each byte has its own length | 0.02 to 0.07 mm in a byte | 2 |
+| LPDDR4, clock and commands | 30.6 to 30.7 mm | 0.04 mm | 3 |
+| USB 0 and USB 1 | 139.6 mm and 42.4 to 42.7 mm | 0.01 mm and 0.35 mm | 2 |
+| Camera | 54.0 to 54.1 mm | 0.11 mm | 2 |
+| HDMI | 9.6 to 9.7 mm | 0.04 mm | 0 |
+
+An own layout may differ as much as the one of TI, or 1 % of the time of one bit if this is more. The 1 % is our own choice, not a rule of TI.
+
+!!! warning "What it does not do"
+    - The **circuit diagram** cannot be changed: TI has it only for OrCAD and as PDF, and KiCad opens neither. Draw the blocks that you keep again in KiCad. Only the layout can be changed directly.
+    - 28 of 1482 parts, mostly capacitors of supplies, could not be given to a page. The report lists them: look at them yourself.
+    - The length of the vias and of the wires inside the chips is not included.
+    - The names of the tracks in `GROUPS` belong to this board. Another board needs its own.
+
+These designs were opened with `kicad-cli pcb import` or with KiCad on this server:
 
 | Processor of TI | Board | Where the design comes from | Format | License |
 |---|---|---|---|---|
