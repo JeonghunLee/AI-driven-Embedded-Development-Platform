@@ -1,6 +1,7 @@
 """The lists in the forms "Test Request" and "Pipeline Request" have exactly the pipelines and tests that exist."""
 
 import os
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -53,3 +54,8 @@ def test_title_and_labels_show_the_choices_of_a_pipeline():
     assert title_of("[PIPELINE-REQUEST] new compiler", pipeline="hello", server="Server-JH") == [f"{title}: new compiler", labels + ",server:Server-JH"]
     assert title_of("[PIPELINE-REQUEST]", pipeline="$(touch x)") == [""]  # not a choice of the form
     assert title_of("[PIPELINE-REQUEST]", pipeline="hello", test_id="CT-UART-001") == [title, labels]  # a Test ID is not looked at
+
+
+def test_both_forms_have_the_same_servers():
+    servers = [re.search(r"label: Server\n.*?options:\n((?: +- .+\n)+)", form.read_text(encoding="utf-8"), re.DOTALL)[1] for form in (FORM, PIPELINES)]
+    assert servers[0] == servers[1] and "- Any server\n" in servers[0]

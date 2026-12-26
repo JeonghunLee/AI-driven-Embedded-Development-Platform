@@ -120,7 +120,7 @@ flowchart LR
     | **You can compare servers** | Make two issues with the same test and different servers |
     | You need no login on any of them | One page on GitHub reaches all servers |
 
-To add a server, give it a name with `server` in `[db_branch]` of its `server.toml`, and add this name to the list **Server** in `.github/ISSUE_TEMPLATE/test_request.yml`. A server without a name takes only issues without this label.
+To add a server, give it a name with `server` in `[db_branch]` of its `server.toml`, and add this name to the list **Server** in both forms, `test_request.yml` and `pipeline_request.yml` in `.github/ISSUE_TEMPLATE/`. A server without a name takes only issues without this label.
 
 ## Find a Request
 
@@ -172,8 +172,8 @@ Do it once, step by step, in [Setup GitHub](../github-setup.md).
     Tests in `mock` mode, and pipelines listed in `pipelines`, run without further approval, so list a real board only if that is acceptable.
     Never add `test:repeat` to an issue template: then anyone could start the tests.
 
-!!! tip "Ask for a test"
-    The form **Test Request** lists the supported pipelines and Test IDs. It starts nothing: a maintainer reads it and adds the label `test:repeat`. GitHub writes the Test ID into the title and the other choices into the labels. These labels start nothing. After a new pipeline or test, run `python scripts/list_tests.py`, which updates the form. The form shows all pipelines of the repository, but a server runs only those in `pipelines` of its `[issues]`; for another one it answers `Not started`.
+!!! tip "Ask for a test or a pipeline"
+    The form **Test Request** lists the Test IDs, and **Pipeline Request** the pipelines. They start nothing: a maintainer reads the issue and adds the label `test:repeat`. GitHub writes the Test ID or the Pipeline ID into the title and all choices into the labels. These labels start nothing. After a new pipeline or test, run `python scripts/list_tests.py`, which updates both forms. The form **Pipeline Request** shows all pipelines of the repository, but a server runs only those in `pipelines` of its `[issues]`; for another one it answers `Not started`.
 
 !!! info "Issue text is never read"
     Anyone can write an issue, but labels need triage access to the repository. The runner uses only the labels.
