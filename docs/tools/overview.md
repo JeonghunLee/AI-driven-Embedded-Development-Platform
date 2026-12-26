@@ -136,7 +136,7 @@ All tools, sorted by MCP:
     | `idle` | Nothing is registered, and nothing is missing. It does not mean that the board answers |
     | **`error`** | A tool is not installed, or the serial port of a board or an instrument does not exist, for example because the cable was unplugged; Ollama does not answer, or its model is not installed. The reason is shown |
     | **`pipeline`** | A pipeline run uses it, from the start of the run to its end; the run and its current step are shown |
-    | `busy` | An agent or a command in a terminal holds the board or the instrument, or the Build MCP, the Profiling MCP, or the local LLM has single jobs |
+    | `busy` | An agent, a command in a terminal, or a test with `hil` holds the board or the instrument, or the Build MCP, the Profiling MCP, or the local LLM has single jobs |
 
     Every user is shown with its times, for example `running for 40 s, usually 1 min 40 s, about 1 min left`, and below it the jobs that wait, the next one first.
 

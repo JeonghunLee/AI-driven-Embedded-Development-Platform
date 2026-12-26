@@ -241,7 +241,7 @@ AI agents never connect to a Sub MCP directly.
 
 | Field | Content |
 | :--- | :--- |
-| Status | `idle`, `pipeline` (a pipeline uses it), `busy` (an agent or a single job uses it), or `error` (a tool or a cable is missing) |
+| Status | `idle`, `pipeline` (a pipeline uses it), `busy` (an agent, a test with `hil`, or a single job uses it), or `error` (a tool or a cable is missing) |
 | Used by | The agent and its purpose, or the pipeline with the run and the step |
 | **Waiting** | The jobs in the waiting line, the next one first |
 | **Time now** | How long the run or the lock already lasts |
@@ -256,7 +256,7 @@ AI agents never connect to a Sub MCP directly.
     | :--- | :--- |
     | `idle` | Nobody uses it, and nothing is missing |
     | `pipeline` | A pipeline run uses its board, instrument, or tools |
-    | `busy` | An agent has reserved the device, or it does a single job |
+    | `busy` | An agent has reserved the device, a test with `hil` uses it, or it does a single job |
     | `error` | A tool or a device is missing; with the reason |
 
     - **Every board has its own Target Board MCP, and every instrument its own Equipment MCP.** So a pipeline on board A does not block board B or its instruments.
@@ -271,7 +271,7 @@ AI agents never connect to a Sub MCP directly.
 <!-- --8<-- [end:status-place] -->
 
 <!-- --8<-- [start:scheduler] -->
-**The status decides who gets a device**, and nothing else is needed:
+**The status decides who gets a device**, and nothing else is needed. The Main MCP looks whether somebody uses it; `error` does not refuse a job, it only tells why it will probably fail:
 
 ```mermaid
 ---
@@ -440,7 +440,7 @@ flowchart LR
     F{"Same work, <br/> same device, <br/> passed?"}
     N{"Enough <br/> runs?"}
     E["ESTIMATE <br/> usual time to slow time"]
-    U["unknown"]
+    U["No estimate <br/> only the time now"]
     S["Success rate only"]
     L["Time left, and <br/> START OF A WAITING JOB"]
     R --> F -->|yes, the latest| N -->|yes| E
@@ -464,7 +464,7 @@ flowchart LR
 
 - The Pipeline Runner measures the time of every step and saves it in the report. The statistics are calculated from these reports, so they survive a restart of the server.
 - Only passed runs of the same work on the same device count, for example the same pipeline step on the same board, and only the latest ones, because the build time changes with the code. Failed runs count only for the success rate.
-- An estimate is a range from the usual time to the slow time, with the number of runs behind it. With too few runs, the status says `unknown` instead of a guess.
+- An estimate is a range from the usual time to the slow time, with the number of runs behind it. With fewer than 5 runs, the status shows only how long the run already lasts, and no guess.
 - The next job in the waiting line starts when the run before it ends, so its start is estimated in the same way.
 - A run that takes longer than the slow time is shown as `longer than usual`. It ends only at the time limits of its steps.
 <!-- --8<-- [end:time-estimates] -->

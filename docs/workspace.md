@@ -497,8 +497,8 @@ lnxdev-main_mcp status
 | Status | Meaning | What to do |
 |---|---|---|
 | **`idle`** | Nobody uses it, and nothing is missing | You can use it |
-| **`pipeline`** | A pipeline or a test uses it. The line below names the run and the step | Wait, or let your job wait with `--wait <seconds>` |
-| **`busy`** | An agent has reserved it, or it does a single job | The same |
+| **`pipeline`** | A pipeline uses it. The line below names the run and the step | Wait, or let your job wait with `--wait <seconds>` |
+| **`busy`** | An agent has reserved it, a test with `hil` uses it, or it does a single job | The same |
 | **`error`** | A tool or a cable is missing. The reason is in the same line | Correct it. For a USB device, see [Settings and Devices](install-tools.md#settings-and-devices) |
 
 An AI agent asks the same with `get_mcp_status`, and with `get_job_status` how long a run still takes.

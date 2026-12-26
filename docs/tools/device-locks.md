@@ -6,6 +6,18 @@
     A lock gives **one job at a time** exclusive use of a board or instrument. The Sub Agent locks the device for the work that it gets.
     An agent locks it only to work on the device itself. The **Main MCP**, which always runs, gives each device to one process at a time.
 
+!!! question "Is a lock something else than the status?"
+    **No. A lock is the status of the device in the Main MCP.** There is no second lock that could disagree with it:
+
+    | Who uses the device | Status in `get_mcp_status` | Who may start |
+    |---|---|---|
+    | Nobody | `idle` | The first one who asks |
+    | An agent with `lock_device`, `lnxdev-main_mcp use`, or a test with `hil` | `busy` | Nobody else |
+    | A pipeline | `pipeline` | Nobody else |
+    | Nobody, but a tool or a cable is missing | `error` | It can be reserved, but the job will probably fail |
+
+    An agent reads the status to **plan** its work. It never decides by itself that a device is free: only the Main MCP does, when it looks and reserves in one step.
+
 ## What Needs a Lock
 
 <br/>
@@ -59,7 +71,7 @@ flowchart LR
 | **Any of them in a pipeline** | **No** | The run locks its board and instruments, and `get_mcp_status` shows `pipeline` with the name of the run |
 
 !!! warning "One exception: the tool run_pipeline"
-    `lnxdev-pipeline` and `delegate_work` lock the board themselves. If an agent starts a pipeline with the MCP tool `run_pipeline`, it has to lock the board first.
+    `lnxdev-pipeline`, `delegate_work`, and `run_test` lock the devices themselves. If an agent starts a pipeline with the MCP tool `run_pipeline`, it has to lock the board first.
 
 `profile_firmware` belongs to the Profiling MCP but runs on a board, so it needs the lock of the board.
 
@@ -80,7 +92,7 @@ Both are one entry in the Main MCP: it looks whether the status is `idle` and ch
 ```mermaid
 flowchart LR
     A["AI Agent <br/> delegates work"] -->|delegate_work| S["Sub Agent, <br/> pipeline"]
-    B["AI Agent <br/> debugs itself"] -->|lock_device| L{"board-a <br/> free?"}
+    B["AI Agent <br/> debugs itself"] -->|lock_device| L{"Status <br/> of the board <br/> idle?"}
     S -->|locks it| L
     L -->|yes| H["Uses the board"]
     L -->|"no, may wait"| W@{ shape: das, label: "WAITING LINE <br/> first come, first served" }
@@ -104,10 +116,12 @@ flowchart LR
 |---|---|---|---|
 | **`delegate_work`** | The Sub Agent | It waits in line for up to one hour; the report says for whom | After the last run |
 | **`lnxdev-pipeline`**, `lnxdev-board-test`, `lnxdev-main_mcp use` | The command itself, also the instruments | It ends at once, or waits in line with `--wait` | After the last run |
+| `run_test` | The test itself | It ends at once. A repeated test lets others go first between two runs | After each run |
+| `lnxdev-mcp-issues` | The test or pipeline itself | It waits in line for up to 10 minutes, then the issue is tried again at the next start | After the last run |
 | `collect_logs` with a serial port | The Sub Agent | It waits, as above | After listening for `uart_seconds` |
 | `run_pipeline`, `run_gdb`, and other device tools | The AI Agent, with `lock_device` | `lock_device` fails at once | `unlock_device` |
 
-A pipeline locks its instruments itself in all three cases: with the command, `delegate_work`, and `run_pipeline`.
+A pipeline locks its **instruments** itself in all three cases: with the command, `delegate_work`, and `run_pipeline`.
 
 !!! tip "Keep the board after a failure"
     A virtual board stops when its lock is released. To debug it afterwards, call `lock_device` before or during the delegated work: the agent then keeps the lock.
@@ -139,7 +153,7 @@ A pipeline locks its instruments itself in all three cases: with the command, `d
 2. List your devices. Changes apply to the next tool call.
 
     ```toml
-    [devices.board-a]
+    [devices.Board-STM32]
     description = "Example target board"
     ```
 
@@ -175,13 +189,13 @@ A name can be used only once. Instruments in `devices.toml`, as in older version
 `lnxdev-main_mcp use` reserves a device, runs a command, and releases the device when the command has ended:
 
 ```bash
-lnxdev-main_mcp use --wait 600 board-a python -m pytest tests/hil
+lnxdev-main_mcp use --wait 600 Board-STM32 python -m pytest tests/hil
 ```
 
 | Goal | Command |
 |---|---|
 | **See what is in use, by whom, who waits, and which Sub MCPs are free** | `lnxdev-main_mcp status` |
-| Reserve a device for one command | `lnxdev-main_mcp use board-a openocd -f board.cfg` |
+| Reserve a device for one command | `lnxdev-main_mcp use Board-STM32 openocd -f Board-STM32.cfg` |
 | Check the service | `systemctl --user status lnxdev-main_mcp` |
 | Run it without `systemd` | `lnxdev-main_mcp serve` |
 
