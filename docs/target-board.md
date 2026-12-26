@@ -55,6 +55,8 @@ flowchart LR
 
 ### Boards in Use
 
+Every board `Board-<name>` in your settings is supported if it has UART, SSH, JTAG, or SWD. `Board-ESP32` is the example that is connected here. For others, such as `Board-STM32` and `Board-Linux`, there are [example settings](workspace.md#example-settings), which are not tried with real hardware yet.
+
 | Board | Real or virtual | What it does here | Connection |
 |---|---|---|---|
 | **ESP32** | Real | The board that is tested: `Board-ESP32` | USB-UART and USB-JTAG through an [FTDI adapter](test-framework/test-equipment.md#ftdi) |

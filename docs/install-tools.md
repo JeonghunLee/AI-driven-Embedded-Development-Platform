@@ -88,7 +88,19 @@ Run them in the VS Code window **on the server**:
 
 ### Settings and Devices
 
-The second part of the list compares the settings in `mcp/configs` with what is really connected. It opens no device:
+The second part of the list compares the settings in `mcp/configs` with what is really connected. It opens no device.
+
+!!! info "`Board-ESP32` is only an example"
+    Every board in your settings is checked in the same way. Its name is `Board-<name>`, and you choose it:
+
+    | Name | Meaning |
+    |---|---|
+    | **`Board-<name>`** | Any real board with UART, SSH, JTAG, or SWD, such as `Board-ESP32`, `Board-STM32`, or `Board-Linux` |
+    | `Sim-<name>`, `sim-1` | A virtual board in QEMU |
+
+    Each connection of a board has its own line. To add your board, see [Check Workspace](workspace.md#example-settings).
+
+The screens of this page come from a server with an ESP32:
 
 ```text
 Instruments in the settings
@@ -110,7 +122,7 @@ Boards in the settings
     | On the screen | Meaning |
     |---|---|
     | **Instruments in the settings** | The three USB devices are in the settings, but Linux does not see them |
-    | **Boards in the settings** | `Board-ESP32` has two lines, one for its UART and one for its JTAG. Both use the `ft2232`, so both are missing with it |
+    | **Boards in the settings** | One line for each connection of each `Board-<name>`. Here `Board-ESP32` has a UART and a JTAG. Both use the `ft2232`, so both are missing with it |
     | `No hardware needed` | The virtual boards `sim-1` and `Sim-ESP32` can be tested at once |
     | **Below the list** | The commands for Windows that attach a device to WSL again |
 
