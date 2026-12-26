@@ -181,7 +181,7 @@ def test_success_and_busy_device(run, tmp_path, monkeypatch):
 
 @pytest.mark.parametrize("labels", [["pipeline:secret"], ["pipeline:../x"], ["pipeline:single"], ["id:CT-A-001; x"], ["id:CT-UART-001", "mode:hil"], [], ["pipeline:good", "pipeline:flaky"],
     ["pipeline:good", "mode:hil"], ["pipeline:good", "mode:x"], ["pipeline:good", "repeat:101"], ["pipeline:good", "interval:61"], ["pipeline:good", "interval:x"], ["pipeline:good", "id:CT-A-001", "id:CT-A-002"],
-    ["pipeline:good", "id:CT-A-001"]])  # its steps are not in a script, so it cannot select a test
+    ["pipeline:good", "id:CT-A-001"]])  # a pipeline or a test, not both
 def test_only_enabled_pipelines_start(run, tmp_path, labels):
     output, edits, [comment] = run(labels)
     assert "not started" in output and comment.startswith("Not started.")

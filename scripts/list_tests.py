@@ -1,4 +1,4 @@
-"""Write the supported tests into the form "Test Request" and into the documentation, and the programs of the checklist into Install Tools.
+"""Write the supported tests and pipelines into the forms "Test Request" and "Pipeline Request" and into the documentation, and the programs of the checklist into Install Tools.
 
     python scripts/list_tests.py          # after a change in mcp/pytest/ or of the pipelines
     python scripts/list_tests.py --check  # only tell whether something is missing
@@ -17,6 +17,7 @@ from main_mcp.checklist import ITEMS  # noqa: E402
 from sub_mcp.boards.known_tests import group_of, hil_text, names_of, read_fixtures, read_tests  # noqa: E402
 
 FORM = ROOT / ".github" / "ISSUE_TEMPLATE" / "test_request.yml"
+PIPELINE_FORM = FORM.with_name("pipeline_request.yml")
 PAGES = ROOT / "docs" / "test-framework"
 TOOLS = ROOT / "docs" / "install-tools.md"
 GROUPS = {
@@ -123,7 +124,6 @@ def updated(root: Path = ROOT) -> dict[Path, str]:
     tests = read_tests(root / "mcp" / "pytest")
     pipelines = sorted({path.parent.name for path in (root / "mcp" / "pipeline_runner").glob("*/*.toml")})
     form = FORM.read_text(encoding="utf-8")
-    form = replace_options(form, "pipeline", ["Only tests", *pipelines])
     settings = tomllib.loads((root / "mcp" / "pytest" / "tests.toml").read_text(encoding="utf-8"))
     groups = Counter(group_of(test) for test in tests)  # a group of one test is only this test
     names = [f"CT-{name}-*" for name, count in sorted(groups.items()) if count > 1] + [test["test_id"] for test in tests]
@@ -131,8 +131,9 @@ def updated(root: Path = ROOT) -> dict[Path, str]:
     table = "".join(f"        {line}\n" for line in form_table(tests))
     form = re.sub(r"^        \| Test ID \|.*?(?=^\s*$)", lambda _: table, form, count=1, flags=re.MULTILINE | re.DOTALL)
     table_of_pipelines = "".join(f"        {line}\n" for line in pipeline_table(root / "mcp" / "pipeline_runner"))
-    form = re.sub(r"^        \| Pipeline ID \|.*?(?=^\s*$)", lambda _: table_of_pipelines, form, count=1, flags=re.MULTILINE | re.DOTALL)
-    texts = {FORM: form}
+    other = replace_options(PIPELINE_FORM.read_text(encoding="utf-8"), "pipeline", pipelines)
+    other = re.sub(r"^        \| Pipeline ID \|.*?(?=^\s*$)", lambda _: table_of_pipelines, other, count=1, flags=re.MULTILINE | re.DOTALL)
+    texts = {FORM: form, PIPELINE_FORM: other}
     for path in sorted(PAGES.glob("*.md")):
         page = path.read_text(encoding="utf-8")
         page = re.sub(r"(<!-- tests:(\w+) -->\n).*?(<!-- /tests:\2 -->)",

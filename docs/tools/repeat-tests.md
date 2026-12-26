@@ -29,7 +29,7 @@ flowchart LR
     | **Label** | A small colored mark on an issue. Here, labels are the settings of the test and show its state |
     | **Runner** | `lnxdev-mcp-issues` on your server: it looks for the label `test:repeat` and runs the test |
     | **Test ID** | The name of a test, such as `CT-UART-001` |
-    | **Pipeline ID** | The name of a pipeline, such as `Board-ESP32`. In the form, **Only tests** means none |
+    | **Pipeline ID** | The name of a pipeline, such as `Board-ESP32`: several steps one after another, with its own tests |
     | **Failure rate** | How many of the runs failed. The range behind it shows how sure this number is |
 
 !!! question "Why is this important"
@@ -38,6 +38,19 @@ flowchart LR
     | **One run proves little** | A test that fails once in 100 runs passes almost always |
     | **You do not need the server** | Ask for a test in the browser, and read the answer there |
     | **Request and result stay together** | Months later, the issue still shows what was tested, and how |
+
+## Two Forms
+
+<br/>
+
+An issue asks for **a test or a pipeline, never for both**. So there are two forms, and each one has only its own choices:
+
+| Form | You choose | Example |
+|---|---|---|
+| **Test Request** | One **Test ID** or a group, `mock` or `hil` | Is the UART right in 100 of 100 runs? |
+| **Pipeline Request** | One **Pipeline ID**. Its steps, tests, and board are fixed | Does the firmware still build, start, and pass its tests? |
+
+Both also have the server, the number of runs, and the pause. An issue with the labels of both is not started, and the server answers why.
 
 ## Labels
 
@@ -113,13 +126,14 @@ To add a server, give it a name with `server` in `[db_branch]` of its `server.to
 
 <br/>
 
-The title of a request is short: only the Test ID, or the name of the pipeline, such as `[TEST-REQUEST] CT-UART-001`. The labels have the pipeline, the mode, the number of runs, and the result. So the search of GitHub finds each request:
+The title of a request is short: only the Test ID, such as `[TEST-REQUEST] CT-UART-001`, or the pipeline, such as `[PIPELINE-REQUEST] hello`. The labels have the pipeline, the mode, the number of runs, and the result. So the search of GitHub finds each request:
 
 | Find | Search |
 |---|---|
 | **All test requests** | [`is:issue label:test-request`](https://github.com/JeonghunLee/MCP-based-Linux-Development-Server/issues?q=is%3Aissue+label%3Atest-request) |
+| **All pipeline requests** | [`is:issue label:pipeline-request`](https://github.com/JeonghunLee/MCP-based-Linux-Development-Server/issues?q=is%3Aissue+label%3Apipeline-request) |
 | One Test ID | [`is:issue in:title "CT-UART-001"`](https://github.com/JeonghunLee/MCP-based-Linux-Development-Server/issues?q=is%3Aissue+in%3Atitle+%22CT-UART-001%22) |
-| One pipeline | [`is:issue label:test-request label:"pipeline:hello"`](https://github.com/JeonghunLee/MCP-based-Linux-Development-Server/issues?q=is%3Aissue+label%3Atest-request+label%3A%22pipeline%3Ahello%22) |
+| One pipeline | [`is:issue label:"pipeline:hello"`](https://github.com/JeonghunLee/MCP-based-Linux-Development-Server/issues?q=is%3Aissue+label%3A%22pipeline%3Ahello%22) |
 | One group of tests | [`is:issue in:title "CT-FTDI"`](https://github.com/JeonghunLee/MCP-based-Linux-Development-Server/issues?q=is%3Aissue+in%3Atitle+%22CT-FTDI%22) |
 | One server | [`is:issue label:"server:Server-JH"`](https://github.com/JeonghunLee/MCP-based-Linux-Development-Server/issues?q=is%3Aissue+label%3A%22server%3AServer-JH%22) |
 | Real boards only | [`is:issue label:test-request label:"mode:hil"`](https://github.com/JeonghunLee/MCP-based-Linux-Development-Server/issues?q=is%3Aissue+label%3Atest-request+label%3A%22mode%3Ahil%22) |

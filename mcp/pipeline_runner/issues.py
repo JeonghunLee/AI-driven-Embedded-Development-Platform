@@ -133,6 +133,8 @@ def select_pipeline(config: IssuesConfig, labels: set[str]) -> PipelineConfig:
         raise ToolError(f"The label {MODE_PREFIX}<mode> must be {' or '.join(MODE_PREFIX + mode for mode in FIXTURE_MODES)}.")
     if modes == ["hil"] and not config.hil:
         raise ToolError("Tests with real hardware are not enabled for issues on this server.")
+    if names and tests:
+        raise ToolError(f"Choose a pipeline or a test, not both: a pipeline has its own tests. Remove the label {PIPELINE_PREFIX}<name> or {TEST_PREFIX}<Test ID>.")
     if not names and tests:  # only tests: a single job, which needs no pipeline
         return load_tests(tests[0], modes[0] if modes else "mock")
     if len(names) != 1:
@@ -140,7 +142,7 @@ def select_pipeline(config: IssuesConfig, labels: set[str]) -> PipelineConfig:
     pipelines, _ = load_pipelines()
     if names[0] not in config.pipelines or names[0] not in pipelines:
         raise ToolError("The pipeline of this issue is not enabled for issues.")
-    pipeline = select_test(load_pipeline(names[0]), *(value[0] if value else None for value in (tests, modes)))
+    pipeline = select_test(load_pipeline(names[0]), None, modes[0] if modes else None)
     return select_worktree(pipeline, config.worktree or None if "{worktree}" in str(pipeline.directory) else None)
 
 
