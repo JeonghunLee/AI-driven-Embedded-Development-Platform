@@ -109,7 +109,7 @@ flowchart LR
 | `FIXTURE-036` | ngspice + GNU Radio | Not yet | `CT-PCB-013` |
 | `FIXTURE-037` | ngspice + Xyce | Not yet | `CT-PCB-014` |
 | `FIXTURE-038` | openEMS + FastHenry + FastCap | Not yet | `CT-PCB-015` |
-| `FIXTURE-039` | KiCad + Cross Section | Not yet | `CT-PCB-016`, `017` |
+| `FIXTURE-039` | KiCad + Cross Section | Not yet | `CT-PCB-016` to `019` |
 
 <!-- /fixtures -->
 

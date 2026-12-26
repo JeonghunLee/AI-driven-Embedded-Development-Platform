@@ -4,7 +4,7 @@
 #   copper     FastHenry and FastCap: resistance, inductance, and capacitance of tracks, and the
 #              calculation of their impedance (1 minute; needs gcc, g++, cmake, python3-venv)
 #   libraries  Symbols and footprints of KiCad, to draw your own circuits
-#   boards     The reference board of TI for the AM62A7, from ti.com, to check the tools (180 MB; needs KiCad)
+#   boards     The reference board of TI for the AM62A7, from ti.com, to check the tools and to start an own board (180 MB; needs KiCad and copper)
 #   gnuradio   GNU Radio: signals and spectra (2.3 GB)
 #   openems    openEMS: fields of fast signals (2.6 GB, is built here)
 #   xyce       Xyce: very large circuits (is built here, takes long)
@@ -85,7 +85,7 @@ PYTHON
     logged fastcap cmake --build fastcap/build -j "$jobs"
     cp fastcap/build/fastcap fastcap/build/cubegen "$tools/"
     [[ -x "$tools/pcb-calculation/bin/python" ]] || logged copper python3 -m venv "$tools/pcb-calculation"
-    logged copper "$tools/pcb-calculation/bin/python" -m pip install --quiet 'numpy>=2,<3' 'scipy>=1.14,<2'
+    logged copper "$tools/pcb-calculation/bin/python" -m pip install --quiet 'numpy>=2,<3' 'scipy>=1.14,<2' 'pypdf>=5,<7'
     write pcb-python "exec \"$tools/pcb-calculation/bin/python\" \"\$@\""
 }
 

@@ -48,7 +48,7 @@ def test_all_tests_pass_with_mock(tmp_path, monkeypatch):
         "036": (radio.missing_program() or no_circuits, 1, True),
         "037": (xyce.missing_program() or no_circuits, 1, True),
         "038": (fields.missing_program() or copper.missing_program(), 1, True),
-        "039": (stackup.missing_program() or not boards.folder_of("AM62A7"), 2, True),
+        "039": (stackup.missing_program() or not boards.folder_of("AM62A7"), 4, True),
     }
     groups = {test["test_id"].rpartition("-")[0] + "-*" for test in read_tests(SOURCE)}
     with ThreadPoolExecutor(2) as pool:  # those of the PCB tools calculate for a long time
