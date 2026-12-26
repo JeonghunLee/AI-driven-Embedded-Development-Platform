@@ -96,6 +96,7 @@ Every screen capture needs all of this:
 | **A box with a table** "On the screen / Meaning" below the picture | A picture alone does not explain itself |
 | Alternative text that tells what is on it | For search and for readers who cannot see it |
 | Real output only; say so if colors were added | Invented screens become wrong instructions |
+| The way to this screen above the picture, with arrows: **Settings → Pages → Source** | The reader has to find it first |
 | No account, host name, IP address, serial number, or token | The site is public |
 | Pictures of the pages in `docs/tests/` are in `docs/tests/imgs/`, all others in `docs/imgs/` | The site takes the result pages and their pictures from `main`, and the rest from the latest tag |
 

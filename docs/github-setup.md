@@ -118,7 +118,7 @@ A fine-grained personal access token lets the server work with GitHub while nobo
 
 #### Create the Token
 
-On GitHub, open your picture, then **Settings**, **Developer settings**, **Personal access tokens**, **Fine-grained tokens**, and **Generate new token**.
+On GitHub, open **Your picture → Settings → Developer settings → Personal access tokens → Fine-grained tokens → Generate new token**. This is the **Settings** of your account, not of the repository. The [direct link](https://github.com/settings/personal-access-tokens/new) opens the same page.
 
 | Field | Value |
 |---|---|
@@ -150,16 +150,18 @@ On GitHub, open your picture, then **Settings**, **Developer settings**, **Perso
     | **An expiration date** | Without one, a lost token works until somebody notices it |
 
 !!! example "Screen 1: create the token"
+    **Your picture → Settings → Developer settings → Personal access tokens → Fine-grained tokens → Generate new token**
+
     The red marks show the four choices.
 
     ![Repository access with only this repository, and the permissions Contents and Issues with Read and write](imgs/github_token_00.png)
 
-    | Red mark, from top to bottom | Used for |
-    |---|---|
-    | **Only select repositories** | Opens the list of repositories |
-    | Name of the repository | The one with your issues. Only this one is in the list |
-    | **Contents: Read and write** | Test results on the DB Branch. Without `[db_branch]`, remove it with the **x** |
-    | **Issues: Read and write** | Test requests, labels, and results as comments |
+    | Red mark, from top to bottom | Where to select it | Used for |
+    |---|---|---|
+    | 1 | **Repository access → Only select repositories** | Opens the list of repositories |
+    | 2 | **Select repositories →** your repository | The one with your issues. Only this one is in the list |
+    | 3 | **Permissions → Add permissions → Contents → Access: Read and write** | Test results on the DB Branch. Without `[db_branch]`, remove it with the **x** |
+    | 4 | **Permissions → Add permissions → Issues → Access: Read and write** | Test requests, labels, and results as comments |
 
     Then select **Generate token**.
 
@@ -167,7 +169,9 @@ On GitHub, open your picture, then **Settings**, **Developer settings**, **Perso
     GitHub shows it only this one time. If you have lost it, [renew it](#renew-the-token).
 
 !!! success "Screen 2: check the token"
-    Open it again under **Fine-grained tokens**, and compare.
+    **Your picture → Settings → Developer settings → Personal access tokens → Fine-grained tokens →** name of your token
+
+    Compare it with this table.
 
     ![Page of the token with its expiration date, one repository, and its permissions](imgs/github_token_01.png)
 
@@ -210,7 +214,7 @@ read -rsp "Token: " token && printf '%s\n' "$token" > "$file"; unset token
 
 ### Labels
 
-Create these on the **Labels** page of the repository. The labels `id:`, `mode:`, and `repeat:` are created by GitHub from the forms **Test Request** and **Pipeline Request**.
+Create these in **your repository → Issues → Labels → New label**. The labels `id:`, `mode:`, and `repeat:` are created by GitHub from the forms **Test Request** and **Pipeline Request**.
 
 | Label | Needed for |
 |---|---|
@@ -266,7 +270,7 @@ repeat = 10               # without a label such as repeat:50
 
 Only if the results should be on a MkDocs site like this one. The repository needs the workflow `github_pages.yaml`.
 
-1. On GitHub, open **Settings**, **Pages**, and select **GitHub Actions** as the source.
+1. On GitHub, open **your repository → Settings → Pages → Build and deployment → Source → GitHub Actions**.
 2. Add a `v*` tag for the first release: the site is built from the latest one.
 3. Add the server to `server.toml`. Give every server another name, but no real host name if the repository is public.
 
