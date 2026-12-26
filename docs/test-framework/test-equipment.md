@@ -223,6 +223,8 @@ The Analog Discovery 2: several instruments in one box. Its real tests need Adep
 
 ### Start Without Wires
 
+<br/>
+
 | Start with | Tests | Needs |
 |---|---|---|
 | **1. Only measure** | `CT-DIGILENT-001`, `002`, `003`, `019`, `027`, `028` | Nothing: leave all inputs open |

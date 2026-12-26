@@ -46,6 +46,8 @@ flowchart LR
 
 ### Why Use a Main MCP
 
+<br/>
+
 | Reason | Without it |
 |---|---|
 | **One user for each board** | Two agents flash the same board, and both results are wrong |
@@ -55,6 +57,8 @@ flowchart LR
 | Always on | What is in use is forgotten when an agent disconnects |
 
 ### Tools
+
+<br/>
 
 | Tool | Purpose |
 |---|---|
@@ -82,6 +86,8 @@ Sub MCPs:
 In a terminal, `lnxdev-main_mcp status` shows the same status, and `lnxdev-main_mcp use` reserves a device for a command.
 
 ### Available Now
+
+<br/>
 
 | Part | Today | Planned |
 |---|---|---|

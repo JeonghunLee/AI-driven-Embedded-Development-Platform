@@ -66,6 +66,8 @@ flowchart LR
 
 ### Why Use It
 
+<br/>
+
 | Reason | What it means |
 |---|---|
 | **Fewer tokens** | Claude Code and Codex read a short report instead of long logs |
@@ -77,6 +79,8 @@ flowchart LR
     A small model makes more mistakes. The AI agent checks important facts and finds the root cause itself.
 
 ### Division of Work
+
+<br/>
 
 | Local LLM (Ollama) | AI agent (Claude Code / Codex) |
 |---|---|
@@ -133,6 +137,8 @@ The local LLM is not an MCP server. It is the Sub Agent of the AI agents, and th
     ```
 
 ### Settings
+
+<br/>
 
 | Setting | Default | Meaning |
 |---|---|---|
@@ -192,6 +198,8 @@ By default, WSL cannot reach an Ollama that listens on `127.0.0.1` of Windows. O
 
 ### Delegate Work
 
+<br/>
+
 | Tool | Work |
 |---|---|
 | `delegate_work` | Run a [pipeline](pipeline.md) once or many times, summarize its logs, and optionally commit and push; with `continuous`, it only tests again while the source stays the same |
@@ -205,6 +213,8 @@ By default, WSL cannot reach an Ollama that listens on `127.0.0.1` of Windows. O
     Let the local LLM list every warning and error in /home/me/logs/build.log, then check the important ones yourself.
 
 ### Behavior and Limits
+
+<br/>
 
 | Behavior | Detail |
 |---|---|

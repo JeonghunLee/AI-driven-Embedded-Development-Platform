@@ -38,6 +38,8 @@ flowchart LR
 
 ### On the Server
 
+<br/>
+
 | Check | Command | You should see |
 |---|---|---|
 | **The Main MCP runs** | [`lnxdev-main_mcp status`](#commands) | `The Main MCP is running` |
@@ -126,6 +128,8 @@ You can add names, for example for a second project. They work in `lock_dir`, `r
     The agents would lose the connection and the list of what is in use.
 
 ### Version Control
+
+<br/>
 
 | Folder | Git | If it is deleted |
 |---|---|---|
@@ -274,6 +278,8 @@ The log of its Target Board MCP is in `mcp/sub_mcp/boards/Board-<name>/`.
 
 ### Take Turns
 
+<br/>
+
 | Step | Command |
 |---|---|
 | Check that nobody is working | `git status` shows no changes |
@@ -319,7 +325,7 @@ A process name has up to three parts, for example `lnxdev-sub_mcp_boards Board-<
 |---|---|---|
 | **Prefix** | `lnxdev-` | Short for *Linux development*. Every program of this server has it, so you can tell it apart from all others |
 | **Program** | `sub_mcp_boards` | What it does. `main_mcp` is the Main MCP, `agent_mcp` the connection of an agent, and `sub_mcp_...` a Sub MCP |
-| Device | `Board-<name>` | Only if the program works for one board or instrument: its name in `devices.toml` |
+| Device | `Board-<name>` | Only if the program works for one board or instrument: its [name in the settings](#automate-a-board) |
 
 There are two groups:
 
@@ -411,12 +417,105 @@ The Main MCP starts them, so you never type their names. The part after `sub_mcp
 
 ### Find Them
 
+<br/>
+
+What runs on the server now, and is it well? There are **two steps**, because a process that runs can still wait or have a problem:
+
+```mermaid
+flowchart LR
+    FIND["1. FIND <br/> which programs run? <br/> ps, htop, pgrep"] --> STATE["2. STATUS <br/> what do they do? <br/> lnxdev-main_mcp status"]
+    STATE --> OK["idle, pipeline, busy <br/> all is well"]
+    STATE --> BAD["error <br/> tool or cable <br/> is missing"]
+    BAD --> LOG["log.txt <br/> of this Sub MCP"]
+
+    classDef focus fill:#f08c0033,stroke:#f08c00,stroke-width:4px,font-weight:bold
+    classDef result fill:#2f9e4433,stroke:#2f9e44,stroke-width:2px
+    classDef problem fill:#e0313133,stroke:#e03131,stroke-width:2px
+    classDef entry fill:#1c7ed633,stroke:#1c7ed6,stroke-width:2px
+    class FIND,STATE focus
+    class OK result
+    class BAD problem
+    class LOG entry
+```
+
+#### Step 1: Find the Programs
+
+<br/>
+
+`ps` and `htop` are programs of Linux. They show every process, so search for the prefix `lnxdev-`:
+
+```bash
+ps -aux | grep lnxdev-          # all programs of this server
+```
+
 | Goal | How |
 |---|---|
-| **All programs of this server** | `ps -aux \| grep lnxdev-` |
-| The same in `htop` | Press `F4` and type `lnxdev` |
+| All programs in `htop` | Press `F4` and type `lnxdev` |
 | Only the Sub MCPs | `pgrep -af ^lnxdev-sub_mcp` |
 | Count the connected agents | `pgrep -fc ^lnxdev-agent_mcp` |
+
+!!! example "A server where nothing is tested, with one connected agent"
+    ```text
+        PID STAT     ELAPSED %CPU   RSS COMMAND
+        397 Ss         12:36  0.2 69364 lnxdev-main_mcp
+        497 Ssl+       12:35  0.1 80712 lnxdev-agent_mcp
+        509 Ssl+       12:35  0.1 35572 lnxdev-github-mcp stdio --toolsets issues
+    ```
+
+    | On the screen | Meaning |
+    |---|---|
+    | **`lnxdev-main_mcp`** | **Must always be there.** If not, see the table below |
+    | `lnxdev-agent_mcp` | One for each connected AI agent |
+    | No `lnxdev-sub_mcp_...` | Normal: they run only while they are needed, see [Sub MCPs](#sub-mcps) |
+    | `STAT` | `S` waits for work, which is normal. `R` uses the CPU now. `D` waits for a device or a disk. `T` is stopped, and `Z` has ended |
+    | `ELAPSED`, `%CPU`, `RSS` | How long it runs, how much of the CPU it needs, and its memory in KiB |
+
+#### Step 2: Check Their Status
+
+<br/>
+
+`ps` does not know what a program is doing. The Main MCP knows it for every board, instrument, and Sub MCP, also for those that do not run now:
+
+```bash
+lnxdev-main_mcp status
+```
+
+!!! example "The same server: the USB devices are not connected"
+    A part of the output:
+
+    ```text
+    The Main MCP is running. Nothing is in use.
+
+    Sub MCPs:
+      idle      Build MCP
+      idle      Target Board MCP sim-1
+      error     Equipment MCP digilent: No Digilent device is connected to the server.
+      error     Equipment MCP ft2232 (same hardware as Board-ESP32): No device with the USB ID 0403:6010 is connected to the server.
+      idle      Local LLM MCP
+    ```
+
+| Status | Meaning | What to do |
+|---|---|---|
+| **`idle`** | Nobody uses it, and nothing is missing | You can use it |
+| **`pipeline`** | A pipeline or a test uses it. The line below names the run and the step | Wait, or let your job wait with `--wait <seconds>` |
+| **`busy`** | An agent has reserved it, or it does a single job | The same |
+| **`error`** | A tool or a cable is missing. The reason is in the same line | Correct it. For a USB device, see [Settings and Devices](install-tools.md#settings-and-devices) |
+
+An AI agent asks the same with `get_mcp_status`, and with `get_job_status` how long a run still takes.
+
+#### If Something Is Wrong
+
+<br/>
+
+| Problem | Look here |
+|---|---|
+| **`lnxdev-main_mcp` is not there** | `systemctl --user status lnxdev-main_mcp`. It normally starts again by itself |
+| A Sub MCP had an error | `~/workspace/mcp/sub_mcp/<folder>/log.txt`, see [Files of Each MCP](#files-of-each-mcp) |
+| A run failed | `report.md` in `~/workspace/result/<job_id>/` |
+| Tests from GitHub issues do not start | `~/workspace/mcp/main_mcp/issues.log` |
+
+!!! danger "Do not end them with `kill`"
+    A job can be writing to the flash of a board. End a pipeline with `stop_pipeline`, or with `Ctrl+C` in its terminal, and never stop the Main MCP to get a device.
 
 !!! success "Next"
     Build and test the project with a [pipeline](tools/pipeline.md).

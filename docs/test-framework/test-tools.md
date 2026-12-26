@@ -836,6 +836,8 @@ Calculates the electromagnetic field around the copper in three dimensions. It a
 
 #### FastHenry and FastCap
 
+<br/>
+
 | Tool | Calculates | Useful for |
 |---|---|---|
 | **FastHenry** | Resistance and inductance of tracks | Voltage drop and noise of a supply |
@@ -966,6 +968,8 @@ Give `cart` the same options as `price`, for example `--color` and `--thickness`
 | The real PCBWay | Not yet, a key is needed |
 
 #### Manufacturers
+
+<br/>
 
 | Manufacturer | Connection | What a program can do | Access |
 |---|---|---|---|

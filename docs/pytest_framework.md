@@ -64,6 +64,8 @@ An AI agent does the same with `run_test` and reads the result with `get_test_re
 
 ### Test or Pipeline
 
+<br/>
+
 | | Board test | [Pipeline Runner](tools/pipeline.md) |
 |---|---|---|
 | **What** | One test or a group | At least two steps in order, such as build, flash, and test |

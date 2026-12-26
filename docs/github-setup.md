@@ -39,6 +39,18 @@ flowchart LR
 
 <br/>
 
+!!! warning "GitHub and a token are required, because there is no self-hosted runner"
+    A **self-hosted runner** gets a temporary token from GitHub for each job. This server does not use a runner, so it gets none, and **you have to create the token yourself**.
+
+    | Question | Answer |
+    |---|---|
+    | **What is required?** | A GitHub account, a repository with Issues, and the token |
+    | Why no self-hosted runner? | GitHub advises against one in a public repository: a pull request of a stranger could run its code on your server, next to your boards |
+    | When is GitHub not required? | For tests in a terminal or with an AI agent |
+
+!!! success "It is free"
+    The account, the token, and Issues cost nothing, also with GitHub Free. For a **public** repository, the [result site](#result-site) with GitHub Pages and the standard runners of GitHub Actions are free as well. With a **private** repository, GitHub Pages needs a paid plan, and the minutes of GitHub Actions are limited.
+
 The server **changes something on GitHub while you are not there**. GitHub allows that only to somebody it knows, and the token is the identity of the server.
 
 ```mermaid
@@ -70,6 +82,8 @@ The server uses it for these five things, and nothing else:
 
 ### Why Not Another Login
 
+<br/>
+
 | Login | Why it is not enough |
 |---|---|
 | **Your password** | GitHub does not accept passwords for programs |
@@ -82,6 +96,8 @@ The server uses it for these five things, and nothing else:
     Its tests run in GitHub Actions on a self-hosted runner, so GitHub starts them and gives them a temporary token. Here **the server** starts the tests by itself, also when no workflow runs.
 
 ### How Safe Is It
+
+<br/>
 
 | If someone gets the token | |
 |---|---|

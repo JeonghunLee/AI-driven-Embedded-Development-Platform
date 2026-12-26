@@ -98,6 +98,8 @@ flowchart LR
 
 ### Who Locks
 
+<br/>
+
 | Work | Who locks | If the device is in use | Release |
 |---|---|---|---|
 | **`delegate_work`** | The Sub Agent | It waits in line for up to one hour; the report says for whom | After the last run |
@@ -111,6 +113,8 @@ A pipeline locks its instruments itself in all three cases: with the command, `d
     A virtual board stops when its lock is released. To debug it afterwards, call `lock_device` before or during the delegated work: the agent then keeps the lock.
 
 ### Lock Rules
+
+<br/>
 
 | Rule | Behavior |
 |---|---|

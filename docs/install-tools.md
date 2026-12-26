@@ -137,6 +137,8 @@ Boards in the settings
 
 ### States of the Programs
 
+<br/>
+
 | State | Meaning | What to do |
 |---|---|---|
 | `OK` | It is there, and this account may use it | Nothing |

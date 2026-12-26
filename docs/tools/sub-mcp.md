@@ -66,6 +66,8 @@ flowchart LR
 
 ### Why Use Sub MCPs
 
+<br/>
+
 | Reason | What it means |
 |---|---|
 | **A single new question** | The agent reads one register or one log, looks at the answer, and decides on the next step |
@@ -75,6 +77,8 @@ flowchart LR
 | Easy to extend | A new board or instrument belongs to one area and does not change the others |
 
 ### Available Now
+
+<br/>
 
 | Sub MCP | Area | Tools today | Shown in `get_mcp_status` |
 |---|---|---|---|

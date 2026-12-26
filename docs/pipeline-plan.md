@@ -97,6 +97,8 @@ Most of the work of an AI agent is a pipeline: a ready one, or one that the agen
 
 ### Steps
 
+<br/>
+
 | Step | What it does | Passes when |
 |---|---|---|
 | Build | Builds the firmware or image | The build ends without an error |
@@ -188,6 +190,8 @@ A command works only if it is installed on the board. The pipeline reports a mis
 
 ### UART First
 
+<br/>
+
 | Rule | Detail |
 |---|---|
 | Order | UART log, then UART commands, then SSH; each one starts only when the one before has passed |
@@ -232,6 +236,8 @@ flowchart LR
 
 ### Rules for the Sources
 
+<br/>
+
 | Rule | Reason |
 |---|---|
 | Only one process opens the UART and SSH connection of a board: the Target Board MCP, or the pipeline run to which it hands them over | One owner at a time, so nothing disturbs a running test |
@@ -258,6 +264,8 @@ The same check through two sources shows where to look first:
 So when SSH fails, the pipeline automatically runs the network commands on the UART before it ends.
 
 ### Results
+
+<br/>
 
 | Part | Content |
 |---|---|
@@ -290,6 +298,8 @@ flowchart LR
 
 ### Test Interface
 
+<br/>
+
 | Connection | Linux native tools | Steps | Pipelines |
 |---|---|---|---|
 | **FTDI: UART** | `pyserial` | UART analysis, UART commands | `uart-log`, `uart-command` |
@@ -300,6 +310,8 @@ flowchart LR
 
 ### Test Equipment
 
+<br/>
+
 | Connection | Linux native tools | Steps | Pipelines |
 |---|---|---|---|
 | **Power supply** | SCPI | Power on reset, voltage, current, current limit | `power-cycle`, `power-margin`, `power-current` |
@@ -309,6 +321,8 @@ flowchart LR
 | Other logic analyzers | `sigrok-cli` | Same as Saleae | `bus-capture` |
 
 ### Pipelines by Connection
+
+<br/>
 
 | Pipeline | Steps, one after another | Finds |
 |---|---|---|
@@ -417,6 +431,8 @@ An AI agent writes a pipeline as soon as it needs the same steps more than once,
 | Change during a run | A running job keeps the version that it started with |
 
 ### Management
+
+<br/>
 
 | Part | Rule |
 |---|---|
