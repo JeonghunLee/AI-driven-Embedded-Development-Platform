@@ -350,6 +350,36 @@ They are in `~/.local/bin`.
 | [`lnxdev-config`](tools/device-locks.md#register-devices) | Writes the settings of connected devices | You |
 | [`lnxdev-mcp-pr`](tools/local-llm.md#write-pull-requests) | Pull requests, only if you want them | The AI agent |
 
+### Settings of the Commands
+
+Which command needs settings before you use it, and where they are saved. All files are **on the server**:
+
+| Command | Do you have to set something? | Where it is saved |
+|---|---|---|
+| `lnxdev-main_mcp` | No, the installation does it. Later your boards and instruments | `devices.toml`, `pytest.test_equipments.<kind>.toml`, `server.toml` |
+| **`lnxdev-agent_mcp`** | **Yes**, once in each AI agent | In the settings of the agent, see [Connect an Agent](mcp-server.md#connect-an-agent) |
+| `lnxdev-board-test` | `mock`: no. **`hil`: yes**, the board, the instruments, and which test uses them | `devices.toml`, `pytest.test_equipments.<kind>.toml`, and `[uses_hil]` in `mcp/pytest/tests.toml` |
+| **`lnxdev-pipeline`** | **Yes**, for each pipeline of your own | `mcp/pipeline_runner/<name>/<name>.toml` and `<name>.sh` |
+| **`lnxdev-mcp-issues`** | **Yes**: the repository, a token, and the entry in `cron` | `[issues]` in `server.toml`, the file `github-token`, `crontab -e` |
+| `lnxdev-github-mcp` | Only for more than issues | `[github]` in `server.toml`, the file `github-token` |
+| `lnxdev-pytest` | No | - |
+| `lnxdev-report` | No. Once `lnxdev-report install` for Word | `mcp/tools/pandoc` |
+| `lnxdev-thermal` | No, everything is in its options | - |
+| **`lnxdev-pcb-order`** | `look`: no. **All others: yes**, a key of PCBWay | The file `pcbway-key` |
+| `lnxdev-config` | No, it **writes** settings | `devices.toml`, `pytest.test_equipments.<kind>.toml` |
+| `lnxdev-mcp-pr` | The local LLM, and `gh auth login` to open the pull request | `[local_llm]` in `server.toml` |
+
+The files are in these folders:
+
+| Folder | Files | In Git? |
+|---|---|---|
+| **`~/workspace/mcp/configs/`** | `devices.toml`, `server.toml`, `pytest.test_equipments.<kind>.toml` | No, internal details. Make a backup |
+| `~/workspace/mcp/pipeline_runner/`, `~/workspace/mcp/pytest/` | Pipelines and `tests.toml` | A [local one](#version-control) on the server |
+| **`~/.config/lnxdev-mcp/`** | `github-token`, `pcbway-key`; `devices.toml` is only a link to the file in `mcp/configs/` | **Never: they are secret.** Only you may read them, with `chmod 600` |
+
+!!! tip "An update keeps your settings"
+    The installation creates `devices.toml` and `server.toml` only if there are none. See [Version Control](#version-control).
+
 ### Sub MCPs
 
 The Main MCP starts them, so you never type their names. The part after `sub_mcp_` is the folder of the source.
