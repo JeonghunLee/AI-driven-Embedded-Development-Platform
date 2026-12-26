@@ -239,6 +239,23 @@ Everything that belongs to a board has **the same name**, `Board-<name>`, for ex
 
     `lnxdev-config --write --board Board-STM32=/dev/ttyACM0` writes the entry with its UART for you, while the board is connected. To rename a board, change the entry and `device`.
 
+!!! info "Where the name of an instrument is set"
+    It works in the same way, but each kind of instrument has a file of its own, `mcp/configs/pytest.test_equipments.<kind>.toml`:
+
+    ```toml
+    [equipment.digilent]             # mcp/configs/pytest.test_equipments.digilent.toml: this is the name
+    digilent = "auto"
+    usb_id = "0403:6014"
+    ```
+
+    | Folder or file | What it has |
+    |---|---|
+    | **`mcp/configs/pytest.test_equipments.<kind>.toml`** | **Your settings.** `[equipment.<name>]` sets the name |
+    | `mcp/pytest/test_equipments/<kind>/` | The Python code of the tests that uses the instrument |
+    | `mcp/sub_mcp/equipment/` | On the server, the log of each instrument. In the repository, the source of the Equipment MCP |
+
+    `digilent` is only an example, others are `ft2232`, `saleae`, `wifi-sniffer`, or `psu-1`. If you rename one, change it also in `equipments = ["ft2232"]` of a board, in `[uses_hil]` of `tests.toml`, and in the limits of a board.
+
 | Step | What | Where |
 |---|---|---|
 | 1 | Project of the board | `project-main/`, or a folder with the name of the project |
@@ -345,7 +362,7 @@ The Main MCP starts them, so you never type their names. The part after `sub_mcp
 | [`lnxdev-sub_mcp_profiling`](tools/sub-mcp.md#profiling-mcp) | Profiling MCP | `profiling/` | From its first job on |
 | [`lnxdev-sub_mcp_local_llm`](tools/local-llm.md) | Local LLM MCP | `local_llm/` | From its first job on |
 
-!!! example "Two boards at the same time"
+!!! example "Several boards and instruments at the same time"
     Each reserved board has a process of its own. The name does not switch the board, it only tells which one it is:
 
     ```text
@@ -353,11 +370,14 @@ The Main MCP starts them, so you never type their names. The part after `sub_mcp
     lnxdev-sub_mcp_boards Board-STM32
     ```
 
+    Instruments are the same: `lnxdev-sub_mcp_equipment digilent` and `lnxdev-sub_mcp_equipment psu-1`.
+
     | Goal | How |
     |---|---|
     | **Add a board** | `[devices.Board-<name>]` in `mcp/configs/devices.toml`, see [where the name is set](#automate-a-board) |
+    | **Add an instrument** | `[equipment.<name>]` in `mcp/configs/pytest.test_equipments.<kind>.toml` |
     | **Use a board** | Run its pipeline, such as `lnxdev-pipeline run Board-ESP32`. `device` in the settings of the pipeline names the board |
-    | See which boards are in use | `lnxdev-main_mcp status` |
+    | See what is in use | `lnxdev-main_mcp status` |
 
 ### Find Them
 
