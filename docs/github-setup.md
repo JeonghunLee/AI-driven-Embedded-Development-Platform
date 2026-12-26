@@ -194,13 +194,13 @@ read -rsp "Token: " token && printf '%s\n' "$token" > "$file"; unset token
 
 ### Labels
 
-Create these on the **Labels** page of the repository. The labels `id:`, `mode:`, and `repeat:` are created by GitHub from the form **Test Request**.
+Create these on the **Labels** page of the repository. The labels `id:`, `mode:`, and `repeat:` are created by GitHub from the forms **Test Request** and **Pipeline Request**.
 
 | Label | Needed for |
 |---|---|
 | **`test:repeat`** | Starts the tests; only a maintainer adds it |
 | `test:running`, `test:passed`, `needs-agent` | The server shows the state |
-| `test-request` | All requests from the form |
+| `test-request`, `pipeline-request` | All requests from each form |
 | `local-llm` | The local LLM groups the failures |
 | `pipeline:<name>` | One for each [pipeline](tools/pipeline.md) that issues may start |
 
@@ -278,7 +278,7 @@ The server creates the [DB Branch](tests/index.md#db-branches) for the results b
 
 <br/>
 
-1. Open a [new issue](https://github.com/JeonghunLee/MCP-based-Linux-Development-Server/issues/new/choose) with the form **Test Request**, and choose **Only tests**, `CT-UART-001`, and `mock`.
+1. Open a [new issue](https://github.com/JeonghunLee/MCP-based-Linux-Development-Server/issues/new/choose) with the form **Test Request**, and choose `CT-UART-001`, and `mock`.
 2. Look at the issue: GitHub has written the title and the labels `id:CT-UART-001`, `mode:mock`, and `repeat:…`.
 3. Add the label **`test:repeat`**.
 4. Wait up to 10 minutes. The label changes to `test:running`, then to `test:passed`, and a comment shows the result.
@@ -287,7 +287,7 @@ The server creates the [DB Branch](tests/index.md#db-branches) for the results b
 |---|---|
 | Nothing happens after 10 minutes | `~/workspace/mcp/main_mcp/issues.log` on the server, and whether `crontab -l` shows the line |
 | GitHub refuses the token | Its expiration date, the selected repository, and the two permissions |
-| The title and the labels stay unchanged | The workflow **Title and labels of a test request** in **Actions** |
+| The title and the labels stay unchanged | The workflow **Title and labels of a request** in **Actions** |
 | The comment has no link | `[db_branch]` with `site`, and the last run of the Pages workflow |
 
 ## Renew or Delete the Token

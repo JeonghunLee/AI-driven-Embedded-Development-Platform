@@ -1,6 +1,6 @@
-name: Title and labels of a test request
+name: Title and labels of a request
 
-# Writes the choices of the form "Test Request" into the title and the labels. It starts no test.
+# Writes the choices of the forms "Test Request" and "Pipeline Request" into the title and the labels. It starts no test.
 on:
   issues:
     types: [opened]
@@ -11,7 +11,7 @@ permissions:
 
 jobs:
   title:
-    if: startsWith(github.event.issue.title, '[TEST-REQUEST]')
+    if: startsWith(github.event.issue.title, '[TEST-REQUEST]') || startsWith(github.event.issue.title, '[PIPELINE-REQUEST]')
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:

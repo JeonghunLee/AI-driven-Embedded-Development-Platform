@@ -1,4 +1,4 @@
-"""Write the supported tests into the form "Test Request" and into the documentation, and the programs of the checklist into Install Tools.
+"""Write the supported tests and pipelines into the forms "Test Request" and "Pipeline Request" and into the documentation, and the programs of the checklist into Install Tools.
 
     python scripts/list_tests.py          # after a change in mcp/pytest/ or of the pipelines
     python scripts/list_tests.py --check  # only tell whether something is missing
@@ -17,6 +17,7 @@ from main_mcp.checklist import ITEMS  # noqa: E402
 from sub_mcp.boards.known_tests import group_of, hil_text, names_of, read_fixtures, read_tests  # noqa: E402
 
 FORM = ROOT / ".github" / "ISSUE_TEMPLATE" / "test_request.yml"
+PIPELINE_FORM = FORM.with_name("pipeline_request.yml")
 PAGES = ROOT / "docs" / "test-framework"
 TOOLS = ROOT / "docs" / "install-tools.md"
 GROUPS = {
@@ -39,6 +40,18 @@ def form_table(tests: list[dict]) -> list[str]:
         lines.append(f"| CT-{name}-* | {count} tests. {what} | **Yes** | {'**Yes**' if hil else 'Not yet'} |")
     others = [test for test in tests if group_of(test) not in GROUPS]
     return lines + [f"| {test['test_id']} | {test['description']} | **Yes** | {hil_text(test)} |" for test in others]
+
+
+def pipeline_table(folder: Path) -> list[str]:
+    """Return what each pipeline does: the first sentence of its README."""
+    lines = ["| Pipeline ID | What it does | Board |", "| --- | --- | --- |"]
+    for path in sorted(folder.glob("*/*.toml"), key=lambda path: path.parent.name):
+        text = (path.parent / "README.md").read_text(encoding="utf-8").split("\n\n")[1]
+        text = re.sub(r"\[([^\]]+)\]\([^)]+\)", r"\1", " ".join(text.split()).replace("**", ""))
+        device = tomllib.loads(path.read_text(encoding="utf-8")).get("device")
+        board = "None" if not device else f"{device} (virtual)" if device.lower().startswith("sim-") else f"**{device}** (real)"
+        lines.append(f"| {path.parent.name} | {re.split(r'(?<=[.])(?: |$)', text)[0].rstrip('.')} | {board} |")
+    return lines
 
 
 def fixture_text(test: dict) -> str:
@@ -111,14 +124,16 @@ def updated(root: Path = ROOT) -> dict[Path, str]:
     tests = read_tests(root / "mcp" / "pytest")
     pipelines = sorted({path.parent.name for path in (root / "mcp" / "pipeline_runner").glob("*/*.toml")})
     form = FORM.read_text(encoding="utf-8")
-    form = replace_options(form, "pipeline", ["Only tests", *pipelines])
     settings = tomllib.loads((root / "mcp" / "pytest" / "tests.toml").read_text(encoding="utf-8"))
     groups = Counter(group_of(test) for test in tests)  # a group of one test is only this test
     names = [f"CT-{name}-*" for name, count in sorted(groups.items()) if count > 1] + [test["test_id"] for test in tests]
     form = replace_options(form, "test_id", ["All tests", *settings["test_groups"], *names])
     table = "".join(f"        {line}\n" for line in form_table(tests))
     form = re.sub(r"^        \| Test ID \|.*?(?=^\s*$)", lambda _: table, form, count=1, flags=re.MULTILINE | re.DOTALL)
-    texts = {FORM: form}
+    table_of_pipelines = "".join(f"        {line}\n" for line in pipeline_table(root / "mcp" / "pipeline_runner"))
+    other = replace_options(PIPELINE_FORM.read_text(encoding="utf-8"), "pipeline", pipelines)
+    other = re.sub(r"^        \| Pipeline ID \|.*?(?=^\s*$)", lambda _: table_of_pipelines, other, count=1, flags=re.MULTILINE | re.DOTALL)
+    texts = {FORM: form, PIPELINE_FORM: other}
     for path in sorted(PAGES.glob("*.md")):
         page = path.read_text(encoding="utf-8")
         page = re.sub(r"(<!-- tests:(\w+) -->\n).*?(<!-- /tests:\2 -->)",

@@ -1,5 +1,5 @@
 name: Test Request
-description: Ask for a test run on a development server
+description: Repeat one test, or a group of tests. For several steps such as build, flash, and test, use Pipeline Request
 title: "[TEST-REQUEST] "
 labels:
   - test-request
@@ -7,7 +7,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        This form starts nothing. A maintainer reads it and adds the label `test:repeat`. Then the server runs the pipeline and answers here, with a link to the **MkDocs Result**.
+        This form starts nothing. A maintainer reads it and adds the label `test:repeat`. Then the server runs the test and answers here, with a link to the **MkDocs Result**.
 
         **Title:** leave it, or add a few words. It becomes short, for example `[TEST-REQUEST] CT-UART-001: fails sometimes`. Your other choices become labels.
 
@@ -24,42 +24,13 @@ body:
     validations:
       required: true
 
-  # scripts/list_tests.py writes the lists of pipelines and tests and the table below.
+  # scripts/list_tests.py writes the list of tests and the table below.
   # mcp/unittest/test_issue_forms.py checks that they have exactly what exists.
-  - type: dropdown
-    id: pipeline
-    attributes:
-      label: What to run
-      description: Only tests repeats the test below. The others are pipelines, which do several steps one after another; hello builds, flashes, and tests the example firmware, and server-check looks which programs are installed and has no Test ID.
-      options:
-        - Only tests
-        - Board-ESP32
-        - Board-ESP32-Check
-        - Board-ESP32-Crash
-        - Board-ESP32-Profile
-        - Board-ESP32-Radio
-        - C-Check
-        - C-Profile
-        - Crash-Report
-        - FPGA-Check
-        - Firmware-Size
-        - Mock-Tests
-        - Network-Speed
-        - PCB-Check
-        - Sim-ESP32
-        - Thermal-Check
-        - UART-Stress
-        - hello
-        - server-check
-      default: 0
-    validations:
-      required: true
-
   - type: dropdown
     id: test_id
     attributes:
       label: Test ID
-      description: One test, or a group such as CT-FTDI-*. A pipeline always does its other steps too.
+      description: One test, or a group such as CT-FTDI-*.
       options:
         - All tests
         - smoke
@@ -248,7 +219,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        **What is supported?** All tests: [Pytest](https://github.com/JeonghunLee/MCP-based-Linux-Development-Server/blob/main/docs/pytest_framework.md)
+        **What is supported?** More about the [tests](https://jeonghunlee.github.io/MCP-based-Linux-Development-Server/pytest_framework.html)
 
         | Test ID | What it checks | mock | hil |
         | --- | --- | --- | --- |
