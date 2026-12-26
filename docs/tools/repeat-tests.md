@@ -120,7 +120,38 @@ flowchart LR
     | **You can compare servers** | Make two issues with the same test and different servers |
     | You need no login on any of them | One page on GitHub reaches all servers |
 
-To add a server, give it a name with `server` in `[db_branch]` of its `server.toml`, and add this name to the list **Server** in both forms, `test_request.yml` and `pipeline_request.yml` in `.github/ISSUE_TEMPLATE/`. A server without a name takes only issues without this label.
+### Add a Server
+
+Each server looks for its own issues. A new one, here `Server-Lab`, needs a name in two places: on the server, and in the forms.
+
+1. Install the software and connect it with GitHub: [Setup GitHub](../github-setup.md#server).
+2. **On the new server**, write its name into `~/workspace/mcp/configs/server.toml`. If the repository is public, do not use the real host name.
+
+    ```toml
+    [db_branch]
+    repository = "owner/name"
+    server = "Server-Lab"
+    ```
+
+3. **On the new server**, show it on this site. It takes the next free DB Branch by itself, such as `db_result_01`.
+
+    ```bash
+    lnxdev-config --server --publish
+    ```
+
+4. **In the repository**, add the name to the list **Server** in **both** forms, `test_request.yml` and `pipeline_request.yml` in `.github/ISSUE_TEMPLATE/`, and merge this into `main`.
+
+    ```yaml
+    options:
+      - Any server
+      - Server-JH
+      - Server-Lab
+    ```
+
+5. Try it: make an issue with **Server-Lab** and `CT-UART-001` in `mock` mode, and add the label `test:repeat`.
+
+!!! warning "A server without a name"
+    It takes only issues without a `server:` label. If the name is missing in only one of the forms, a test of the repository fails, so both lists stay the same.
 
 ## Find a Request
 
