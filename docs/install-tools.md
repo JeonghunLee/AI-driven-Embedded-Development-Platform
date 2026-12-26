@@ -91,7 +91,7 @@ Run them in the VS Code window **on the server**:
 The second part of the list compares the settings in `mcp/configs` with what is really connected. It opens no device.
 
 !!! info "`Board-ESP32` is only an example"
-    Every board in your settings is checked in the same way. Its name is `Board-<name>`, and you choose it:
+    Every board in your settings is checked in the same way. Its name is `Board-<name>`. You choose it in `mcp/configs/devices.toml`, see [where the name is set](workspace.md#automate-a-board):
 
     | Name | Meaning |
     |---|---|

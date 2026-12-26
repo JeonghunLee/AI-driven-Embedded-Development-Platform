@@ -216,20 +216,41 @@ lnxdev-config --check                          # is it connected?
 
 ### Automate a Board
 
-Everything that belongs to a board has **the same name**, here `board-a`. So you see at once what belongs together, and a new board is a copy with another name.
+Everything that belongs to a board has **the same name**, `Board-<name>`, for example `Board-STM32`. So you see at once what belongs together, and a new board is a copy with another name.
+
+!!! info "Where the name is set"
+    You choose the name in **one place**: the entry in `mcp/configs/devices.toml`. The others only refer to it:
+
+    ```toml
+    [devices.Board-STM32]            # mcp/configs/devices.toml: this is the name
+    serial = "/dev/ttyACM0"
+    openocd = "Board-STM32.cfg"      # the file mcp/configs/Board-STM32.cfg
+    ```
+
+    ```toml
+    device = "Board-STM32"           # mcp/pipeline_runner/Board-STM32/Board-STM32.toml: the board of this pipeline
+    ```
+
+    | Place | Must it be the same? |
+    |---|---|
+    | **`[devices.Board-<name>]`** | **This sets the name** |
+    | `device` in the settings of the pipeline | **Yes**, otherwise the board is not found |
+    | Names of the `.cfg` file and of the pipeline | No, but the same name shows what belongs together |
+
+    `lnxdev-config --write --board Board-STM32=/dev/ttyACM0` writes the entry with its UART for you, while the board is connected. To rename a board, change the entry and `device`.
 
 | Step | What | Where |
 |---|---|---|
 | 1 | Project of the board | `project-main/`, or a folder with the name of the project |
 | 2 | Compiler and other programs | `mcp/tools/` |
-| 3 | UART, SSH, GDB, and power of the board | `[devices.board-a]` in `mcp/configs/devices.toml`, see [Device Locks](tools/device-locks.md#register-devices) |
-| 4 | Debug probe: an [OpenOCD configuration](tools/serial-and-gdb.md#openocd) | `mcp/configs/board-a.cfg`, and `openocd = "board-a.cfg"` in `devices.toml` |
+| 3 | UART, SSH, GDB, and power of the board | `[devices.Board-<name>]` in `mcp/configs/devices.toml`, see [Device Locks](tools/device-locks.md#register-devices) |
+| 4 | Debug probe: an [OpenOCD configuration](tools/serial-and-gdb.md#openocd) | `mcp/configs/Board-<name>.cfg`, and `openocd = "Board-<name>.cfg"` in `devices.toml` |
 | 5 | Instruments, and their combination with interfaces | `mcp/pytest/test_equipments/`, `mcp/pytest/fixtures/` |
-| **6** | **Build, flash, and test** | `mcp/pipeline_runner/board-a/`, with `board-a.toml` and `board-a.sh`, see [Pipeline Runner](tools/pipeline.md#configure) |
+| **6** | **Build, flash, and test** | `mcp/pipeline_runner/Board-<name>/`, with `Board-<name>.toml` and `Board-<name>.sh`, see [Pipeline Runner](tools/pipeline.md#configure) |
 | 7 | Tests in Python, if texts and limits are not enough | `mcp/pytest/test_cases/`, see [Pytest](pytest_framework.md) and [Fixtures](test-framework/fixtures.md#add-your-own) |
-| 8 | Run it and read the report | `lnxdev-pipeline run board-a`, then `result/<job_id>/` |
+| 8 | Run it and read the report | `lnxdev-pipeline run Board-<name>`, then `result/<job_id>/` |
 
-The log of its Target Board MCP is in `mcp/sub_mcp/boards/board-a/`.
+The log of its Target Board MCP is in `mcp/sub_mcp/boards/Board-<name>/`.
 
 !!! note "Not automatic yet"
     Programs directly in `mcp/tools/` are found. For a toolchain, add its `bin` folder to `tools` in `mcp/pipeline_runner/pipeline_runner.toml`. OpenOCD starts by itself for a board with `openocd` in `devices.toml`.
@@ -334,7 +355,7 @@ The Main MCP starts them, so you never type their names. The part after `sub_mcp
 
     | Goal | How |
     |---|---|
-    | **Add a board** | `[devices.Board-<name>]` in `mcp/configs/devices.toml`, see [Example Settings](#example-settings) |
+    | **Add a board** | `[devices.Board-<name>]` in `mcp/configs/devices.toml`, see [where the name is set](#automate-a-board) |
     | **Use a board** | Run its pipeline, such as `lnxdev-pipeline run Board-ESP32`. `device` in the settings of the pipeline names the board |
     | See which boards are in use | `lnxdev-main_mcp status` |
 
