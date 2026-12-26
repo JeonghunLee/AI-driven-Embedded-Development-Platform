@@ -35,6 +35,7 @@ from main_mcp.process_name import show_mcp
 from pipeline_runner.pipeline import PipelineReport
 from pipeline_runner.reports import send_reports
 from pipeline_runner.results import TimeEstimate
+from pipeline_runner.server_info import software_version
 from sub_mcp.boards.devices import (
     JOB_LOCK_SECONDS,
     board_job,
@@ -80,7 +81,7 @@ Call lock_device only to work on a device yourself, for example to debug it.\
 
 DEVICE_WAIT_SECONDS = 3600  # how long a job waits for a device that is in use
 
-mcp = MCPServer("lnxdev-mcp", version="0.6.0", instructions=INSTRUCTIONS)
+mcp = MCPServer("lnxdev-mcp", version=software_version(), instructions=INSTRUCTIONS)
 llm_jobs: JobList[LocalLlmResult] = JobList()
 work_jobs: JobList[WorkResult] = JobList()
 build_jobs: JobList[PipelineReport] = JobList()

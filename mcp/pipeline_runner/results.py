@@ -108,7 +108,7 @@ def _durations(results: Path, pipeline: str, directory: str, device: str | None)
             names = [(step["stage"], step["name"], step["status"]) for step in report["steps"]]
             steps = steps or names
             if names == steps:
-                durations.append(sum(step["seconds"] for step in report["steps"]))
+                durations.append(sum(step["seconds"] + step.get("pause_seconds", 0) for step in report["steps"]))
             if len(durations) == MAX_RUNS:
                 return durations
     return durations

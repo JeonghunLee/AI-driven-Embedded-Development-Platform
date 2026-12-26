@@ -12,11 +12,11 @@ SINCE = "2026-01-15T10:00:00+00:00"
 
 @pytest.fixture
 def add(tmp_path):
-    def _add(*seconds, pipeline="ct", device="sim-1", directory="/p", passed=True, stopped=False, step="boot"):
+    def _add(*seconds, pipeline="ct", device="sim-1", directory="/p", passed=True, stopped=False, step="boot", pause=0):
         results = ResultFolder(pipeline, tmp_path, device)
         for value in seconds:
             folder = results.add_run()
-            steps = [StepReport("build", "make", "passed", 1), StepReport("test", step, "passed", value - 1)]
+            steps = [StepReport("build", "make", "passed", 1), StepReport("test", step, "passed", value - 1 - pause, pause_seconds=pause)]
             results.finish_run(folder, PipelineReport(1, pipeline, directory, str(folder), True, passed, steps, stopped))
         return results.path
 
@@ -30,6 +30,11 @@ def test_estimate(add, tmp_path):
     result = estimate_end(tmp_path, "ct", "/p", "sim-1", SINCE)
     assert (result.runs, result.usual_seconds, result.slow_seconds) == (5, 12, 60)
     assert result.usual_end == "2026-01-15T10:00:12+00:00" and result.slow_end == "2026-01-15T10:01:00+00:00"
+
+
+def test_the_pauses_between_the_steps_count(add, tmp_path):
+    add(10, 10, 10, 10, 10, pause=6)
+    assert estimate_end(tmp_path, "ct", "/p", "sim-1", SINCE).usual_seconds == 10
 
 
 def test_only_the_same_work_counts(add, tmp_path):
