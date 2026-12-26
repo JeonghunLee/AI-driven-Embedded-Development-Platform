@@ -62,6 +62,32 @@ flowchart LR
 
 Each tool belongs to the [Main MCP](main-mcp.md), to one [Sub MCP](sub-mcp.md), or to the [Pipeline Runner](pipeline.md). Today all of them are called through one server, `lnxdev-agent_mcp`.
 
+There are **39 tools**:
+
+| MCP | Tools | What they do |
+|---|---|---|
+| **[Main MCP](main-mcp.md)** | 8 | Status, results, devices, and locks |
+| **[Target Board MCP](sub-mcp.md#target-board-mcp)** | 8 | Flash, reset, UART, and tests |
+| **[Local LLM MCP](local-llm.md)** | 8 | Easy work, logs, and reports |
+| [Pipeline Runner](pipeline.md) | 4 | Start, stop, and results of pipelines |
+| [Debug MCP](sub-mcp.md#debug-mcp) | 3 | Registers, crash dump, and GDB |
+| [Equipment MCP](sub-mcp.md#equipment-mcp) | 3 | Voltage, current, and waveforms |
+| [Profiling MCP](sub-mcp.md#profiling-mcp) | 3 | Firmware, CPU, and memory |
+| [Build MCP](sub-mcp.md#build-mcp) | 2 | Build, and its result |
+
+!!! info "The server can do more than these tools"
+    A tool is for a **single question**. Most measurements are tests, so they have no tool of their own: an agent starts them with `run_test` or `run_pipeline`.
+
+    | You want | How |
+    |---|---|
+    | SPI, I2C, GPIO, logic signals, generators, Saleae, Wi-Fi sniffer | `run_test` with the test of the [Test Interface](../test-framework/test-interface.md) or [Test Equipment](../test-framework/test-equipment.md) |
+    | FPGA simulation, and check of a PCB | `run_test` with a test of the [Test Tools](../test-framework/test-tools.md) |
+    | `valgrind`, `strace`, `tcpdump`, `iperf3`, `gprof` | A step of a [pipeline](pipeline.md), or a test with a [Profiler](../test-framework/profiler.md) |
+    | Read and write GitHub issues | A server of its own: [GitHub MCP](github-mcp.md) |
+    | Simulate the logic of an FPGA with a tool of its own | **Planned**: `run_rtl_simulation` and `get_waveform`. Today, use the tests `CT-FPGA-*` |
+
+All tools, sorted by MCP:
+
 | MCP | Tool | Purpose | Needs lock |
 |---|---|---|---|
 | **Main MCP** | `get_system_info` | OS, kernel, CPU, memory, root disk, and uptime | No |
