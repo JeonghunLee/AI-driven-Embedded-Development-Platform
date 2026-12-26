@@ -52,9 +52,9 @@ Run them in the VS Code window **on the server**:
 | **4** | `Setup: Checklist` again | Shows what is left: [a way of its own](#a-way-of-its-own) and [permissions](#permissions) | `lnxdev-config --check` |
 
 !!! example "Screen: the checklist of a server"
-    A server in WSL with a real ESP32 and an Analog Discovery 2. The colors were added for this page.
+    All 47 programs and permissions of a server in WSL. Three programs are missing, and the end of the list tells how to get them. The colors were added for this page. The list goes on with [the devices](#settings-and-devices).
 
-    ![Checklist with groups of tools: all are OK, only usbmon is not possible](imgs/setup_checklist.png)
+    ![Checklist with 47 tools in 10 groups: gh, tshark, and gtkwave are missing, usbmon is not possible, all others are OK](imgs/setup_checklist.png)
 
     | On the screen | Meaning |
     |---|---|
@@ -68,7 +68,7 @@ Run them in the VS Code window **on the server**:
     An example of a new server. Each part tells you what to do:
 
     ```text
-    21 of 28 are ready or not needed.
+    40 of 47 are ready or not needed.
 
     Automatic: the task "Setup: Install Missing Tools", or lnxdev-config --check --install
       gdb ngspice kicad
@@ -102,9 +102,22 @@ Boards in the settings
   [x] Board-ESP32       Connected            USB-JTAG or SWD, ft2232
 ```
 
+!!! example "Screen: the devices are not connected"
+    The same server while no USB device is attached to WSL. Even with all programs, a test with real hardware would fail.
+
+    ![Three instruments and the real board are not connected, the two virtual boards need no hardware](imgs/setup_checklist_devices.png)
+
+    | On the screen | Meaning |
+    |---|---|
+    | **Instruments in the settings** | The three USB devices are in the settings, but Linux does not see them |
+    | **Boards in the settings** | `Board-ESP32` has two lines, one for its UART and one for its JTAG. Both use the `ft2232`, so both are missing with it |
+    | `No hardware needed` | The virtual boards `sim-1` and `Sim-ESP32` can be tested at once |
+    | **Below the list** | The commands for Windows that attach a device to WSL again |
+
 | State | Meaning | What to do |
 |---|---|---|
 | `Connected` | It is in the settings, and Linux sees it | Nothing |
+| `No hardware needed` | A virtual board | Nothing |
 | **`Not connected`** | It is in the settings, but Linux does not see it | Check cable and power. In WSL, attach it again with `usbipd` |
 | **`Not in the settings`** | It is connected, but nobody has described it | `lnxdev-config --write` |
 | **`Wrong`** | The settings of a pipeline have a mistake | Correct the file that is named |
@@ -136,19 +149,28 @@ Boards in the settings
 
 | Group | Program | What you need it for | Package |
 |---|---|---|---|
-| **Base** | `git` | Versions of the projects | `git` |
+| **Base** | `python3-venv` | Install this server and the PCB tools | `python3-venv` |
+|  | `git` | Versions of the projects | `git` |
 |  | `ssh` | Connection to other computers and boards | `openssh-client` |
+|  | `gh` | Pull requests, and the state of the CI | `gh` |
+|  | `crontab` | Look for new GitHub issues every 10 minutes | `cron` |
 |  | `gcc` | Build programs of the server | `gcc` |
+|  | `g++` | Build FastCap, a PCB tool | `g++` |
+|  | `cmake` | Build FastCap, a PCB tool | `cmake` |
 |  | `make` | Build the example firmware | `make` |
 | **Virtual board** | `qemu-system-arm` | Virtual Cortex-M3 board | `qemu-system-arm` |
 |  | `arm-none-eabi-as` | Its example firmware | `binutils-arm-none-eabi` |
 | **Real board** | `openocd` | Flash and debug through JTAG or SWD | `openocd` |
+|  | `lsusb` | Is the USB device connected? | `usbutils` |
+|  | `setfacl` | Allow one user to use a device | `acl` |
 | **Test tools** | `gdb` | Crash of a program | `gdb` |
 |  | `gdb-multiarch` | Debug a board | `gdb-multiarch` |
 |  | `strace` | Calls of the kernel | `strace` |
 |  | `ltrace` | Calls of libraries | `ltrace` |
 |  | `valgrind` | memcheck, helgrind, massif, and callgrind | `valgrind` |
 |  | `tcpdump` | Network packets | `tcpdump` |
+|  | `tshark` | What is in the recorded packets | `tshark` |
+|  | `gtkwave` | Window for recorded signals (.vcd) | `gtkwave` |
 | **FPGA tools** | `iverilog` | Simulate the logic of an FPGA | `iverilog` |
 | **PCB tools** | `ngspice` | Simulate an analog circuit | `ngspice` |
 |  | `gerbv` | Check the files for the factory | `gerbv` |

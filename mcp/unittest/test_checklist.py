@@ -82,6 +82,7 @@ def test_install_a_downloaded_file(items, monkeypatch, capsys, tmp_path, package
 def test_every_tool_of_the_steps_is_in_the_list():
     packages = {item.package for item in checklist.ITEMS}
     assert set(profiler.PACKAGES.values()) <= packages
+    assert {"python3-venv", "g++", "cmake", "cron", "usbutils", "acl", "tshark", "gtkwave", "gh"} <= packages  # scripts and pages use them
     assert all(item.package or item.how or item.permission or (item.download and item.file) for item in checklist.ITEMS)
 
 
