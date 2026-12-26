@@ -312,7 +312,7 @@ flowchart LR
 - **First come, first served.** Who waits keeps the place. A new job cannot overtake, not even in the moment when the device becomes free.
 - **A repeated test lets others go first between two runs**, then waits up to 10 minutes for its next turn. So a test that runs overnight does not block everybody. A pipeline keeps its board until its last run, because the board has its firmware.
 - An agent that calls `lock_device` does not wait: the call fails at once and says who uses the device, or who is next.
-- There are no priorities. Only the **local LLM** has a queue with priorities.
+- There are no priorities. Only the **local LLM** has a queue with priorities. A queue for the devices is **planned**, for the time when there are many jobs.
 <!-- --8<-- [end:scheduler] -->
 
 <!-- --8<-- [start:two-ways] -->

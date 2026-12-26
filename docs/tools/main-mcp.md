@@ -106,6 +106,7 @@ In a terminal, `lnxdev-main_mcp status` shows the same status, and [`lnxdev-main
 | **Service** | `lnxdev-main_mcp` always runs; `systemd` is its watchdog | - |
 | **[Status](#one-place-for-every-status)** | Every board, instrument, pipeline, and test in use; it survives a restart | - |
 | **[Waiting line](#who-gets-a-device)** | Pipelines, tests, and the Sub Agent wait for a device in the order in which they came; the start of the next one is estimated | - |
+| [Queue for the devices](#queue-for-the-devices) | Not needed yet: the status and the waiting line are enough | **Yes**, when there are many jobs |
 | [Time estimate](#time-estimates) | How long a run already lasts, and how long it still takes, from at least 5 earlier runs | - |
 | Local LLM | The only [queue for jobs](local-llm.md), `fifo` or `priority` | - |
 | [One agent for each project](#one-agent-for-each-project) | A rule for the agents | Checked by the Main MCP |
@@ -120,6 +121,8 @@ In a terminal, `lnxdev-main_mcp status` shows the same status, and [`lnxdev-main
 
 !!! question "Why is there no queue for every Sub MCP?"
     A single job, such as reading a register, takes a moment, so nobody has to stand in line for it. What takes long is a pipeline or a repeated test, and it does not wait for a Sub MCP but for a **board**. So the line is at the device. The local LLM is different: one answer can take a minute, and all agents share one model.
+
+    With many jobs, the line is no longer enough. Then a [queue for the devices](#queue-for-the-devices) is **planned**.
 
 ## Remote Access
 
@@ -141,6 +144,19 @@ In a terminal, `lnxdev-main_mcp status` shows the same status, and [`lnxdev-main
 
 <br/>
 
+!!! warning "The status is the most important part"
+    Everything else depends on it. If the status is wrong, two jobs use the same board, and nobody can trust the results:
+
+    | The status is used for | Without a correct status |
+    |---|---|
+    | **Give a device to one job** | Two jobs flash the same board. A test then fails although the firmware is good |
+    | **Plan the work** | An agent waits for a busy board, although another one is free |
+    | **Order of the waiting jobs** | Nobody knows who is next |
+    | Time estimate | Nobody knows when the board is free |
+    | Find a missing cable or tool | It looks like an error of the firmware |
+
+    So every job must register at the Main MCP **before** it touches a device, also a command in a terminal: `lnxdev-main_mcp use`.
+
 ### One Place for Every Status
 
 --8<-- "README.md:status-place"
@@ -152,6 +168,56 @@ In a terminal, `lnxdev-main_mcp status` shows the same status, and [`lnxdev-main
 ### Who Gets a Device
 
 --8<-- "README.md:scheduler"
+
+### Queue for the Devices
+
+**Planned.** Today, the status and the waiting line are enough, because few jobs wait at the same time. When there is more work, for example with many boards, agents, and tests at night, the Main MCP gets a queue:
+
+```mermaid
+flowchart LR
+    J["Many jobs <br/> agents, cron, <br/> GitHub issues"] --> Q["QUEUE, planned <br/> saves the jobs, <br/> with priority"]
+    Q -->|next job| ST["STATUS <br/> of the device <br/> idle?"]
+    ST -->|yes| RUN["Pipeline or test"]
+    ST -.->|no: stays in the queue| Q
+    RUN -->|status idle again| ST
+
+    classDef entry fill:#1c7ed633,stroke:#1c7ed6,stroke-width:2px
+    classDef result fill:#2f9e4433,stroke:#2f9e44,stroke-width:2px
+    classDef focus fill:#f08c0033,stroke:#f08c00,stroke-width:4px,font-weight:bold
+    classDef planned fill:#7048e833,stroke:#7048e8,stroke-width:2px,stroke-dasharray:5 5
+    class J entry
+    class Q planned
+    class ST focus
+    class RUN result
+```
+
+| | Waiting line, today | Queue, planned |
+|---|---|---|
+| **Who waits** | The program itself: it must keep running | The job is saved, and the agent can disconnect |
+| **After a restart of the server** | The waiting jobs are lost | The jobs are still there |
+| Order | First come, first served | Also with priority, for example a short test before a long one |
+| Time limit | It gives up after `--wait`, or one hour with `delegate_work` | It waits until it is its turn |
+| Who starts the job | The program that waits | The Main MCP |
+
+!!! example "The local LLM already works like this"
+    The [local LLM](local-llm.md) is the model for this plan. All agents share **one** Ollama, and one answer takes long, so it has had a queue from the start. A board that many jobs want is the same case:
+
+    | | Local LLM, today | Boards and instruments, planned |
+    |---|---|---|
+    | **What is shared** | One model | One board |
+    | **Order** | `queue = "fifo"` or `"priority"`: high, normal, low | The same |
+    | **Too many jobs** | `queue_limit = 3`: a new job is refused, and the agent does the work itself | A limit as well, but nobody else can do the work of a board |
+    | **Agent meanwhile** | Gets a job number at once, works on, and collects the answer later | The same |
+    | See the jobs | `get_local_llm_jobs` | In `lnxdev-main_mcp status` |
+    | When the agent disconnects | Its jobs end | **New:** the jobs are saved and go on |
+
+!!! info "The queue does not replace the status"
+    A queue only knows the **order** of the jobs. Whether the board is free is still decided by the status. So the status comes first, and the queue is built on it.
+
+!!! question "When is it time for the queue?"
+    - Jobs often end because their waiting time is over.
+    - Several jobs wait for the same board most of the time; `lnxdev-main_mcp status` shows them as `waiting 1.`, `waiting 2.`
+    - Agents have to stay connected only to wait.
 
 ### What a Lock Is
 
