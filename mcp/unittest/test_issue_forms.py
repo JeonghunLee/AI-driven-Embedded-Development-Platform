@@ -57,5 +57,5 @@ def test_title_and_labels_show_the_choices_of_a_pipeline():
 
 
 def test_both_forms_have_the_same_servers():
-    servers = [re.search(r"label: Server\n.*?options:\n((?: +- .+\n)+)", form.read_text(encoding="utf-8"), re.DOTALL)[1] for form in (FORM, PIPELINES)]
+    servers = [re.search(r"label: Server\n.*?options:\n((?: +- [^\n]+\n)+)", form.read_text(encoding="utf-8"), re.DOTALL)[1] for form in (FORM, PIPELINES)]
     assert servers[0] == servers[1] and "- Any server\n" in servers[0]
