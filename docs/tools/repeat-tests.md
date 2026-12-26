@@ -120,7 +120,38 @@ flowchart LR
     | **You can compare servers** | Make two issues with the same test and different servers |
     | You need no login on any of them | One page on GitHub reaches all servers |
 
-To add a server, give it a name with `server` in `[db_branch]` of its `server.toml`, and add this name to the list **Server** in `.github/ISSUE_TEMPLATE/test_request.yml`. A server without a name takes only issues without this label.
+### Add a Server
+
+Each server looks for its own issues. A new one, here `Server-Lab`, needs a name in two places: on the server, and in the forms.
+
+1. Install the software and connect it with GitHub: [Setup GitHub](../github-setup.md#server).
+2. **On the new server**, write its name into `~/workspace/mcp/configs/server.toml`. If the repository is public, do not use the real host name.
+
+    ```toml
+    [db_branch]
+    repository = "owner/name"
+    server = "Server-Lab"
+    ```
+
+3. **On the new server**, show it on this site. It takes the next free DB Branch by itself, such as `db_result_01`.
+
+    ```bash
+    lnxdev-config --server --publish
+    ```
+
+4. **In the repository**, add the name to the list **Server** in **both** forms, `test_request.yml` and `pipeline_request.yml` in `.github/ISSUE_TEMPLATE/`, and merge this into `main`.
+
+    ```yaml
+    options:
+      - Any server
+      - Server-JH
+      - Server-Lab
+    ```
+
+5. Try it: make an issue with **Server-Lab** and `CT-UART-001` in `mock` mode, and add the label `test:repeat`.
+
+!!! warning "A server without a name"
+    It takes only issues without a `server:` label. If the name is missing in only one of the forms, a test of the repository fails, so both lists stay the same.
 
 ## Find a Request
 
@@ -172,8 +203,8 @@ Do it once, step by step, in [Setup GitHub](../github-setup.md).
     Tests in `mock` mode, and pipelines listed in `pipelines`, run without further approval, so list a real board only if that is acceptable.
     Never add `test:repeat` to an issue template: then anyone could start the tests.
 
-!!! tip "Ask for a test"
-    The form **Test Request** lists the supported pipelines and Test IDs. It starts nothing: a maintainer reads it and adds the label `test:repeat`. GitHub writes the Test ID into the title and the other choices into the labels. These labels start nothing. After a new pipeline or test, run `python scripts/list_tests.py`, which updates the form. The form shows all pipelines of the repository, but a server runs only those in `pipelines` of its `[issues]`; for another one it answers `Not started`.
+!!! tip "Ask for a test or a pipeline"
+    The form **Test Request** lists the Test IDs, and **Pipeline Request** the pipelines. They start nothing: a maintainer reads the issue and adds the label `test:repeat`. GitHub writes the Test ID or the Pipeline ID into the title and all choices into the labels. These labels start nothing. After a new pipeline or test, run `python scripts/list_tests.py`, which updates both forms. The form **Pipeline Request** shows all pipelines of the repository, but a server runs only those in `pipelines` of its `[issues]`; for another one it answers `Not started`.
 
 !!! info "Issue text is never read"
     Anyone can write an issue, but labels need triage access to the repository. The runner uses only the labels.
