@@ -163,10 +163,7 @@ On GitHub, open **Your picture → Settings → Developer settings → Personal 
     | 3 | **Permissions → Add permissions → Contents → Access: Read and write** | Test results on the DB Branch. Without `[db_branch]`, remove it with the **x** |
     | 4 | **Permissions → Add permissions → Issues → Access: Read and write** | Test requests, labels, and results as comments |
 
-    Then select **Generate token**.
-
-!!! danger "Copy the token at once"
-    GitHub shows it only this one time. If you have lost it, [renew it](#renew-the-token).
+    Then select **Generate token**, and **copy the token at once**: GitHub shows it only this one time. If you have lost it, [renew it](#renew-the-token).
 
 !!! success "Screen 2: check the token"
     **Your picture → Settings → Developer settings → Personal access tokens → Fine-grained tokens →** name of your token
