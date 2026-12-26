@@ -275,13 +275,13 @@ flowchart LR
 
 ### What a Process Name Tells You
 
-A process name has up to three parts, for example `lnxdev-sub_mcp_boards board-a`:
+A process name has up to three parts, for example `lnxdev-sub_mcp_boards Board-<name>`:
 
 | Part | Example | Meaning |
 |---|---|---|
 | **Prefix** | `lnxdev-` | Short for *Linux development*. Every program of this server has it, so you can tell it apart from all others |
 | **Program** | `sub_mcp_boards` | What it does. `main_mcp` is the Main MCP, `agent_mcp` the connection of an agent, and `sub_mcp_...` a Sub MCP |
-| Device | `board-a` | Only if the program works for one board or instrument: its name in `devices.toml` |
+| Device | `Board-<name>` | Only if the program works for one board or instrument: its name in `devices.toml` |
 
 There are two groups:
 
@@ -318,11 +318,25 @@ The Main MCP starts them, so you never type their names. The part after `sub_mcp
 
 | Process name | Sub MCP | Source in `mcp/sub_mcp/` | Runs |
 |---|---|---|---|
-| **[`lnxdev-sub_mcp_boards board-a`](tools/sub-mcp.md#target-board-mcp)** | Target Board MCP, one for each board | `boards/` | While the board is reserved |
-| **[`lnxdev-sub_mcp_equipment digilent`](tools/sub-mcp.md#equipment-mcp)** | Equipment MCP, one for each instrument | `equipment/` | While the instrument is reserved |
+| **[`lnxdev-sub_mcp_boards Board-<name>`](tools/sub-mcp.md#target-board-mcp)** | Target Board MCP, one for each board | `boards/` | While the board is reserved |
+| **[`lnxdev-sub_mcp_equipment <name>`](tools/sub-mcp.md#equipment-mcp)** | Equipment MCP, one for each instrument | `equipment/` | While the instrument is reserved |
 | [`lnxdev-sub_mcp_build`](tools/sub-mcp.md#build-mcp) | Build MCP | `build/` | From its first job on |
 | [`lnxdev-sub_mcp_profiling`](tools/sub-mcp.md#profiling-mcp) | Profiling MCP | `profiling/` | From its first job on |
 | [`lnxdev-sub_mcp_local_llm`](tools/local-llm.md) | Local LLM MCP | `local_llm/` | From its first job on |
+
+!!! example "Two boards at the same time"
+    Each reserved board has a process of its own. The name does not switch the board, it only tells which one it is:
+
+    ```text
+    lnxdev-sub_mcp_boards Board-ESP32
+    lnxdev-sub_mcp_boards Board-STM32
+    ```
+
+    | Goal | How |
+    |---|---|
+    | **Add a board** | `[devices.Board-<name>]` in `mcp/configs/devices.toml`, see [Example Settings](#example-settings) |
+    | **Use a board** | Run its pipeline, such as `lnxdev-pipeline run Board-ESP32`. `device` in the settings of the pipeline names the board |
+    | See which boards are in use | `lnxdev-main_mcp status` |
 
 ### Find Them
 
