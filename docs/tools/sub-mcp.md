@@ -169,13 +169,17 @@ flowchart LR
 | **Build** | `build_project`, `get_build_status` |
 | **RTL simulation** | `run_rtl_simulation`, `get_waveform` |
 
-`build_project` runs only the `build` steps of a [pipeline](pipeline.md), for example to check whether a change compiles. It needs no board and no lock.
+`build_project` builds and verifies a [`CI_ID`](../pipeline/ci.md#define-a-ci_id) and keeps the build for CD, for example to check whether a change compiles. It needs no board and no lock.
 
-!!! warning "Not for a pipeline with a script"
-    `build_project` needs a pipeline that is written as a table `[pipelines.<name>.build]` in `devices.toml`. The steps of a script, such as `hello.sh`, are known only while it runs, so it is refused. All pipelines of this repository are scripts: for them, make a pipeline that only builds, such as `Firmware-Size`.
+| `pipeline` | What happens |
+|---|---|
+| **A `CI_ID`**, such as `CI-HELLO-001` | The same as `lnxdev-pipeline run CI-HELLO-001` |
+| A table `[pipelines.<name>.build]` in `devices.toml` | Only its `build` steps run |
+| A pipeline with a script, such as `hello` | Refused: its steps are known only while it runs. Use its `CI_ID` |
+| A `CD_ID` | Refused: it writes onto a board |
 
 - The same pipeline never builds twice in one directory at the same time, also not while a pipeline run uses it.
-- The logs are in `result/<BOARD_ID>/<time>-<pipeline>-build`. These builds do not count in the failure rate of the pipeline.
+- The logs are in `result/<BOARD_ID>/<time>-<CI_ID>`, or `<time>-<pipeline>-build` for the build steps of a pipeline. The latter do not count in the failure rate of the pipeline.
 - The commands get the search path (`PATH`) of the agent, but none of its other environment variables.
 - A build ends when the agent disconnects. If the Build MCP ends during a build, the build fails with the reason and is not repeated.
 

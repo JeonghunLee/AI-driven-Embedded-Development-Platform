@@ -60,6 +60,20 @@ def flash_image(firmware: Path) -> bytes:
     return bytes(image)
 
 
+def name_of_firmware(firmware: Path, chip: str = "") -> str:
+    """Return the chip, the settings of the flash, and the address of each file. Refuse a build for another chip than this one."""
+    try:
+        settings = json.loads((firmware.parent / FLASHER_ARGS).read_text(encoding="utf-8"))
+        built_for, flash, files = settings["extra_esptool_args"]["chip"], settings["flash_settings"], settings["flash_files"]
+    except (OSError, ValueError, KeyError, TypeError):
+        return ""  # not built with ESP-IDF: the ELF file has all addresses
+    if chip and chip != built_for:
+        raise ToolError(f"The build is for the chip {built_for}, not for {chip}. Nothing was written.")
+    lines = [f"Chip: {built_for}", f"Flash: {flash.get('flash_size')}, mode {flash.get('flash_mode')}, {flash.get('flash_freq')}"]
+    lines += [f"Address {address}: {name}" for address, name in sorted(files.items(), key=lambda item: int(item[0], 16))]
+    return "".join(f"{line}\n" for line in lines)
+
+
 def same_firmware(firmware: Path, words: list[int]) -> bool:
     """Compare a firmware file with the 8 words at RUNNING. The names of another build would be wrong."""
     return b"".join(word.to_bytes(4, "little") for word in words) == hashlib.sha256(read_elf(firmware)).digest()

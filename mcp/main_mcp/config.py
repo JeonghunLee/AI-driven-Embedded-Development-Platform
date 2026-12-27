@@ -30,6 +30,9 @@ CI_ID = re.compile(r"CI-[A-Z0-9]+-\d{3}")
 CD_ID = re.compile(r"CD-[A-Z0-9]+-\d{3}")
 HW_ID = re.compile(r"HW-[A-Z0-9]+-\d{3}")  # the number is the version of the design
 BUILD = re.compile(r"[0-9a-f]{7,40}(\+[0-9a-f]{4})?|build-[0-9a-f]{8}")  # the name of a kept build: its commit, and "+" with uncommitted changes
+FLASH_METHODS = ("openocd", "qemu", "copy")  # copy: a board with Linux gets files, and nothing is flashed
+VARIABLE = re.compile(r"[A-Z_][A-Z0-9_]*")
+SECRET = re.compile(r"TOKEN|PASSWORD|PASSWD|SECRET|CREDENTIAL|(?:^|_)KEY")  # variables are kept with the build, which many can read
 TEST_GROUP = re.compile(r"[a-z][a-z0-9-]*")
 PROFILERS = ("perf", "memcheck", "helgrind", "massif", "callgrind", "gprof", "uftrace", "strace", "ltrace", "gdb", "time", "vmstat", "pidstat", "iostat", "tcpdump", "usbmon", "ftrace", "bpftrace", "lttng")
 POWER = ("cycle", "on", "off", "measure")
@@ -164,6 +167,26 @@ class PipelineConfig:
 
 
 @dataclass
+class Environment:
+    """What a CI_ID builds with. It is checked before the build, and kept with it."""
+
+    toolchain: str = ""  # its name, for people
+    programs: dict[str, str] = field(default_factory=dict)  # what the version must contain; "" for any
+    variables: dict[str, str] = field(default_factory=dict)  # environment variables for the steps
+    tools: list[Path] = field(default_factory=list)  # searched for programs first
+
+
+@dataclass
+class FlashSettings:
+    """How a CD_ID writes. It is compared with the board and with the build before anything is written."""
+
+    method: str = ""  # one of FLASH_METHODS; empty: what the board has
+    chip: str = ""  # that the build must be for, such as "esp32"
+    config: str = ""  # name of the OpenOCD file of the board
+    speed_khz: int = 0  # of JTAG while it writes; 0: that of the OpenOCD file
+
+
+@dataclass
 class CiId:
     """Builds and verifies a source. A passed build is kept for CD."""
 
@@ -173,6 +196,7 @@ class CiId:
     steps: list[tuple[str, dict]]  # names, and settings as in a TOML file
     firmware: str | None  # path in directory
     keep: list[str]  # other files that CD needs
+    environment: Environment = field(default_factory=Environment)
 
 
 @dataclass
@@ -184,6 +208,7 @@ class CdId:
     ci_id: str
     board: str
     steps: list[tuple[str, dict]]  # after the flash
+    flash: FlashSettings = field(default_factory=FlashSettings)
 
 
 @dataclass
@@ -553,10 +578,10 @@ def load_hw_ids() -> dict[str, dict]:
     return entries
 
 
-def _id_table(where: str, entry: object, texts: tuple[str, ...], lists: tuple[str, ...]) -> dict:
+def _id_table(where: str, entry: object, texts: tuple[str, ...], lists: tuple[str, ...], tables: tuple[str, ...] = ()) -> dict:
     if not isinstance(entry, dict):
         raise ToolError(f"{where} must be a table.")
-    if unknown := entry.keys() - {*texts, *lists}:
+    if unknown := entry.keys() - {*texts, *lists, *tables}:
         raise ToolError(f"Unknown setting in {where}: {', '.join(sorted(unknown))}.")
     for key in texts:
         if not isinstance(entry.get(key, ""), str):
@@ -565,7 +590,55 @@ def _id_table(where: str, entry: object, texts: tuple[str, ...], lists: tuple[st
         value = entry.get(key, [])
         if not isinstance(value, list) or not all(isinstance(item, str) for item in value):
             raise ToolError(f"{key} of {where} must be a list of texts.")
+    for key in tables:
+        if not isinstance(entry.get(key, {}), dict):
+            raise ToolError(f"{key} of {where} must be a table.")
     return entry
+
+
+def _parse_environment(where: str, entry: dict, folders: dict[str, str]) -> Environment:
+    where = f"environment of {where}"
+    entry = _id_table(where, entry, ("toolchain",), ("tools",), ("programs", "variables"))
+    programs, variables = entry.get("programs", {}), entry.get("variables", {})
+    if not all(re.fullmatch(r"[A-Za-z0-9_][\w.+-]*", name) and isinstance(version, str) for name, version in programs.items()):
+        raise ToolError(f'programs in {where} must look like {{ "idf.py" = "v6.1.1", make = "" }}: names, and what the version must contain.')
+    for name, value in variables.items():
+        if not VARIABLE.fullmatch(name) or not isinstance(value, str) or name == "PATH":
+            raise ToolError(f'variables in {where} must look like {{ IDF_TARGET = "esp32" }}. For PATH, use tools.')
+        if SECRET.search(name):
+            raise ToolError(f"{name} in {where} looks like a secret. The variables are kept with the build, so never write one here.")
+    tools = [Path(_expand(tool, folders, f"tools in {where}")).expanduser() for tool in entry.get("tools", [])]
+    if missing := [str(tool) for tool in tools if not (tool.is_absolute() and tool.is_dir())]:
+        raise ToolError(f"tools in {where}: there is no folder {', '.join(missing)}.")
+    return Environment(entry.get("toolchain", ""), programs, {name: _expand(value, folders, f"{name} in {where}") for name, value in variables.items()}, tools)
+
+
+def _parse_flash(where: str, entry: dict) -> FlashSettings:
+    where = f"flash of {where}"
+    speed = entry.get("speed_khz", 0)
+    entry = _id_table(where, {key: value for key, value in entry.items() if key != "speed_khz"}, ("method", "chip", "config"), ())
+    settings = FlashSettings(entry.get("method", ""), entry.get("chip", ""), entry.get("config", ""), speed)
+    if settings.method not in ("", *FLASH_METHODS):
+        raise ToolError(f"method in {where} must be {', '.join(FLASH_METHODS)}.")
+    if type(speed) is not int or not 0 <= speed <= 100_000:
+        raise ToolError(f"speed_khz in {where} must be a whole number up to 100000.")
+    if (speed or settings.config) and settings.method != "openocd":
+        raise ToolError(f'config and speed_khz in {where} need method = "openocd".')
+    return settings
+
+
+def check_flash(cd: CdId) -> None:
+    """Refuse a CD_ID whose settings do not fit its board, before anything is written."""
+    board, wanted = load_config().devices.get(cd.board), cd.flash
+    if board is None:
+        raise ToolError(f"{cd.cd_id} is for {cd.board}, which is not in devices.toml.")
+    method = "qemu" if board.target else "openocd" if board.openocd else "copy"
+    if wanted.method and wanted.method != method:
+        raise ToolError(f"{cd.cd_id} writes with {wanted.method}, but {cd.board} has {method} in devices.toml. Nothing was written.")
+    if wanted.config and wanted.config != Path(board.openocd or "").name:
+        raise ToolError(f"{cd.cd_id} needs the OpenOCD file {wanted.config}, but {cd.board} has {Path(board.openocd or '').name}. Nothing was written.")
+    if wanted.chip and board.target and board.target != f"qemu-{wanted.chip}":
+        raise ToolError(f"{cd.cd_id} is for the chip {wanted.chip}, but {cd.board} is {board.target}. Nothing was written.")
 
 
 def _id_steps(where: str, lines: list[str], folders: dict[str, str]) -> list[tuple[str, dict]]:
@@ -586,7 +659,7 @@ def _id_steps(where: str, lines: list[str], folders: dict[str, str]) -> list[tup
 
 
 def _parse_ci(where: str, name: str, entry: object, common: dict, folders: dict[str, str]) -> CiId:
-    entry = _id_table(where, entry, ("description", "directory", "firmware"), ("steps", "keep"))
+    entry = _id_table(where, entry, ("description", "directory", "firmware"), ("steps", "keep"), ("environment",))
     directory = Path(_expand(entry.get("directory") or common.get("directory", ""), folders, f"directory of {where}")).expanduser()
     if not directory.is_absolute() or "{worktree}" in str(directory):
         raise ToolError(f"{where} needs a directory with an absolute path.")
@@ -598,16 +671,18 @@ def _parse_ci(where: str, name: str, entry: object, common: dict, folders: dict[
     for text in [*([firmware] if firmware else []), *keep]:
         if not text or Path(text).is_absolute() or ".." in Path(text).parts:
             raise ToolError(f"{text!r} of {where} must be a path inside the directory.")
-    return CiId(name, entry.get("description", ""), directory, steps, firmware, keep)
+    if same := {"environment", "keep"} & {step for step, _ in steps}:
+        raise ToolError(f"{where} cannot have a step {min(same)}: the runner has its own step with this name.")
+    return CiId(name, entry.get("description", ""), directory, steps, firmware, keep, _parse_environment(where, entry.get("environment", {}), folders))
 
 
 def _parse_cd(where: str, name: str, entry: object, folders: dict[str, str]) -> CdId:
-    entry = _id_table(where, entry, ("description", "build", "board"), ("steps",))
+    entry = _id_table(where, entry, ("description", "build", "board"), ("steps",), ("flash",))
     if not CI_ID.fullmatch(entry.get("build", "")):
         raise ToolError(f'{where} needs a build, such as build = "CI-ESP32-001".')
     if not DEVICE_NAME.fullmatch(entry.get("board", "")):
         raise ToolError(f"{where} needs a board, which is a name of devices.toml.")
-    return CdId(name, entry.get("description", ""), entry["build"], entry["board"], _id_steps(where, entry.get("steps", []), folders))
+    return CdId(name, entry.get("description", ""), entry["build"], entry["board"], _id_steps(where, entry.get("steps", []), folders), _parse_flash(where, entry.get("flash", {})))
 
 
 def find_ci(name: str) -> CiId:
@@ -641,6 +716,7 @@ def load_id(name: str) -> PipelineConfig:
         ci = find_ci(name)
         return replace(_parse_pipeline(name, name, common | {"directory": str(ci.directory)}, folders, f"step build --ci {name}\n"), kind="CI")
     cd, ci, build = find_cd(name)
+    check_flash(cd)
     from pipeline_runner.builds import Builds  # it needs this module
 
     if not (results := load_result_dir()):
@@ -655,6 +731,7 @@ def load_ci_cd(ci_id: str, cd_id: str) -> PipelineConfig:
     ci, (cd, needed, _) = find_ci(ci_id), find_cd(cd_id)
     if needed.ci_id != ci.ci_id:
         raise ToolError(f"{cd_id} uses the build of {needed.ci_id}, not of {ci_id}. Choose {needed.ci_id} with it.")
+    check_flash(cd)
     path, data = _read_config()
     file = load_pipelines_dir() / COMMON
     entry = (_read_file(file) if file.exists() else {}) | {"directory": str(ci.directory), "device": cd.board}
@@ -726,7 +803,7 @@ def load_pipeline(name: str, one_step: bool = False) -> PipelineConfig:
     if not one_step and has_one_step(good[name]):
         raise ToolError(
             f"{name} has only one step. A pipeline connects at least two, such as build and test. "
-            "For one test, also repeated, use run_test or lnxdev-board-test; for one CI_ID or CD_ID, use it instead of the pipeline; for one build, build_project."
+            "For one test, also repeated, use run_test or lnxdev-board-test; for one CI_ID or CD_ID, use it instead of the pipeline; for one build, its CI_ID with build_project."
         )
     return good[name]
 

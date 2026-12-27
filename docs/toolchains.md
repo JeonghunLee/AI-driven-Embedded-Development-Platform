@@ -81,6 +81,7 @@ flowchart LR
 |---|---|
 | `tools` in `pipeline_runner.toml` | For all pipelines |
 | `tools` in the TOML file of one pipeline | Only for this one. Its folders are searched first, so it can use another version |
+| `tools` in the [environment of a `CI_ID`](pipeline/ci.md#environment-of-a-ci_id) | Only for this `CI_ID`, searched before all others. `programs` there also checks the version |
 | `{mcp}` | The folder `~/workspace/mcp` |
 
 !!! tip "A new toolchain builds again"

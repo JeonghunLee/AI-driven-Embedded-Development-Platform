@@ -112,6 +112,11 @@ async def call(client, tool, **arguments):
     return result.is_error, text
 
 
+def test_speed_is_set_before_the_flash_is_written(probe, tmp_path):
+    openocd.flash(str(tmp_path / "configs" / "board-c.cfg"), tmp_path / "good.elf", speed_khz=400)
+    assert probe()[1:3] == ["adapter speed 400", f"program {{{tmp_path}/good.elf}} verify"]
+
+
 def test_flash_reset_registers_and_crash_of_a_real_board(connect, probe, tmp_path):
     async def scenario():
         async with connect("claude") as claude:

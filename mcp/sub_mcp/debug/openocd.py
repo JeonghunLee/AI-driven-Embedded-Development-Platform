@@ -178,12 +178,14 @@ class OpenOcd:
         return [int(word, 16) for line in WORDS.findall(text) for word in line.split()]
 
 
-def flash(config: str, firmware: Path, before_start: Callable[[], None] = lambda: None) -> None:
-    """Write and check the firmware, then start it. before_start is called while the processor is stopped."""
+def flash(config: str, firmware: Path, before_start: Callable[[], None] = lambda: None, speed_khz: int = 0) -> None:
+    """Write and check the firmware, then start it. before_start is called while the processor is stopped. speed_khz is only for this time."""
     read_elf(firmware)
     if re.search(r"[{}\\\n]", str(firmware)):
         raise ToolError("The path of the firmware must not contain braces, backslashes, or line breaks.")
     with OpenOcd(config) as board:
+        if speed_khz:
+            board.run(f"adapter speed {speed_khz}")
         if is_esp32(firmware):
             board.run(f"program_esp_bins {{{build_folder(firmware)}}} {FLASHER_ARGS} verify", FLASH_SECONDS)
         else:

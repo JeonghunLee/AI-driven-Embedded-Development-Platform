@@ -67,6 +67,7 @@ The source is in `mcp/`, with `main_mcp/` for the Main MCP, `pipeline_runner/` f
 | | `script.py`, `step.py` | Run the script of a pipeline, and its command `step` |
 | | `bugs.py` | The records of each BUG_ID and PATCH_ID |
 | | `builds.py` | The builds that a CI_ID has kept for a CD_ID |
+| | `build_environment.py` | Environment of a `CI_ID`: checks the programs before the build, and names their versions for `build.json` |
 | | `reports.py` | Reports after the last run, for example to the local LLM |
 | | `server_info.py` | Describes this server for the page [Results by Server](tests/remote-server.md): version, system, programs, boards, tests, and pipelines |
 | | `result_folders.py` | Finds the folder of a result: its BOARD_ID, or its HW_ID |

@@ -12,6 +12,11 @@
 #   steps        each one as after the command "step" in a script, but without a shell; one after another
 #   firmware     what CD flashes, a path in directory; leave it out for a program of Linux
 #   keep         other files that CD needs, such as "build/app" or "build/*.bin"
+#   [<CI_ID>.environment]  what it builds with; checked before the build, and kept with it in build.json
+#     toolchain  its name, for people
+#     programs   each program, and what the output of "--version" must contain; "" for any version
+#     variables  environment variables for the steps; never a secret
+#     tools      folders that are searched for programs first, such as "{mcp}/tools/gcc-arm-14.2/bin"
 # A passed build is kept in result/<BOARD_ID>/builds/<CI_ID>/<commit>/, with the board of the first CD_ID that uses it.
 #
 # A CD_ID has:
@@ -20,6 +25,12 @@
 #   board        a name of devices.toml
 #   steps        what follows after the flash; commands run in the folder of the kept build,
 #                for example "copy scp build/app root@board.example:/usr/bin/"
+#   [<CD_ID>.flash]        how it writes; compared with the board and the build before anything is written
+#     method     openocd, qemu, or copy (a board with Linux: nothing is flashed)
+#     chip       that the build must be for, such as "esp32"
+#     config     name of the OpenOCD file of the board; only for openocd
+#     speed_khz  of JTAG while it writes; only for openocd
+# The addresses in the flash come from the build. Ports and serial numbers belong into devices.toml, never into this file.
 
 [CI-HELLO-001]
 description = "Example firmware and its size"
@@ -28,6 +39,9 @@ steps = [
     "size --max .text=2000 arm-none-eabi-size -A hello.elf",
 ]
 firmware = "hello.elf"
+[CI-HELLO-001.environment]
+toolchain = "GNU Binutils for ARM"
+programs = { make = "", arm-none-eabi-as = "", arm-none-eabi-ld = "" }
 
 [CI-ESP32-001]
 description = "Firmware of the real ESP32"
@@ -43,6 +57,10 @@ keep = [
     "build-board/bootloader/bootloader.bin",
     "build-board/partition_table/partition-table.bin",
 ]
+[CI-ESP32-001.environment]
+toolchain = "ESP-IDF 6.1.1"
+programs = { "idf.py" = "v6.1.1" }  # scripts/setup_esp_idf.sh
+variables = { IDF_TARGET = "esp32" }
 
 [CI-ESP32-002]
 description = "Firmware of the virtual ESP32"
@@ -58,6 +76,10 @@ keep = [
     "build-sim/bootloader/bootloader.bin",
     "build-sim/partition_table/partition-table.bin",
 ]
+[CI-ESP32-002.environment]
+toolchain = "ESP-IDF 6.1.1"
+programs = { "idf.py" = "v6.1.1" }  # scripts/setup_esp_idf.sh
+variables = { IDF_TARGET = "esp32" }
 
 [CI-C-001]
 description = "C library: size, unit test, memory, threads, coverage"
@@ -71,21 +93,34 @@ steps = [
     "coverage --min executed=90 make -s coverage",
 ]
 keep = ["build/test_ring"]
+[CI-C-001.environment]
+toolchain = "GCC of Ubuntu"
+programs = { make = "", gcc = "", valgrind = "" }
 
 [CD-HELLO-001]
 description = "Example firmware onto the virtual board"
 build = "CI-HELLO-001"
 board = "sim-1"
 steps = ["boot --expect tick"]
+[CD-HELLO-001.flash]
+method = "qemu"
 
 [CD-ESP32-001]
 description = "Firmware onto the real ESP32, through JTAG"
 build = "CI-ESP32-001"
 board = "Board-ESP32"
 steps = ["boot --expect boot --timeout 30"]
+[CD-ESP32-001.flash]
+method = "openocd"
+chip = "esp32"
+config = "Board-ESP32.cfg"
+speed_khz = 1000
 
 [CD-ESP32-002]
 description = "Firmware onto the virtual ESP32"
 build = "CI-ESP32-002"
 board = "Sim-ESP32"
 steps = ["boot --expect boot --timeout 30"]
+[CD-ESP32-002.flash]
+method = "qemu"
+chip = "esp32"

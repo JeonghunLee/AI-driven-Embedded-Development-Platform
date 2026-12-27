@@ -681,14 +681,14 @@ class BuildStatus:
 
 @mcp.tool(annotations=ToolAnnotations(read_only_hint=False, destructive_hint=False))
 def build_project(
-    pipeline: str,
+    pipeline: Annotated[str, Field(description="A CI_ID such as CI-HELLO-001, or a pipeline whose build steps are in devices.toml")],
     ctx: Context,
     worktree: Annotated[
         str | None, Field(description="Directory name of your Git worktree, if the pipeline directory has {worktree}")
     ] = None,
     wait_seconds: Annotated[float, Field(ge=0, le=50, description="Wait this long for the result")] = 0,
 ) -> BuildStatus:
-    """Run only the build steps of a pipeline (CI), in the background. It uses no board and needs no lock.
+    """Build and verify a CI_ID and keep the build, or run only the build steps of a pipeline, in the background. It uses no board and needs no lock.
 
     Use it to check whether the code compiles. The build ends with this connection.
     """

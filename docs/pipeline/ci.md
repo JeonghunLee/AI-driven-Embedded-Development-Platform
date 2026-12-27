@@ -79,6 +79,7 @@ firmware = "hello.elf"
 | `keep` | Other files that CD needs, such as `"build/*.bin"` | None. One of `firmware` and `keep` is needed |
 | `directory` | Where the source is | `directory` in `pipeline_runner.toml` |
 | `description` | For lists and forms | Empty |
+| `environment` | What it builds with, [see below](#environment-of-a-ci_id) | Nothing is checked |
 
 Then build, verify, and keep it:
 
@@ -90,6 +91,35 @@ lnxdev-pipeline run CI-HELLO-001
 |---|---|
 | **Build and verify** the work branch | The `CI_ID` |
 | **Merge** it into `main` | The AI agent or you, only after the `CI_ID` has passed |
+
+## Environment of a CI_ID
+
+<br/>
+
+The same source gives another firmware with another compiler. Each `CI_ID` therefore names what it builds with:
+
+```toml
+[CI-ESP32-001.environment]
+toolchain = "ESP-IDF 6.1.1"
+programs = { "idf.py" = "v6.1.1" }
+variables = { IDF_TARGET = "esp32" }
+```
+
+| Setting | Meaning | Default |
+|---|---|---|
+| `toolchain` | Its name, for people | Empty |
+| `programs` | Each program that is needed, and what the output of `--version` must contain. `""` accepts every version | None |
+| `variables` | Environment variables for the steps | None |
+| `tools` | Folders that are searched for programs first, to use [another version](../toolchains.md#add-your-own) than the other pipelines | Those of the pipelines |
+
+| When | What happens |
+|---|---|
+| **Before the build** | The step `environment` starts each program with `--version`. If one is missing or has the wrong version, nothing is built |
+| **After the build** | The versions that were really found are kept with the build in `build.json` |
+| **In CD** | The log of the flash shows with what the firmware was built |
+
+!!! warning "Never a secret"
+    The variables are kept with every build. A name such as `API_TOKEN` or `PASSWORD` is refused.
 
 ## Two Kinds of CI
 

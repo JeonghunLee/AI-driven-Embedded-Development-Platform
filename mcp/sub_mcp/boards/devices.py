@@ -194,13 +194,13 @@ def _end_share(device: str) -> None:
         share.close()
 
 
-def _flash(device: str, firmware: str) -> None:
+def _flash(device: str, firmware: str, speed_khz: int = 0) -> None:
     entry = find_device(device)
     if entry.target is None and not entry.openocd:
         raise ToolError(f"{device} has neither target nor openocd in devices.toml, so it cannot be flashed.")
     with locks.holding(device):
         if entry.openocd:
-            openocd.flash(entry.openocd, Path(firmware), lambda: _new_log(device))
+            openocd.flash(entry.openocd, Path(firmware), lambda: _new_log(device), speed_khz)
             return
         _stop_board(device)
         _begin[device] = 0  # the virtual board is new
@@ -883,8 +883,8 @@ class PipelineActions:
     def other_firmware(self, device: str, firmware: Path) -> str:
         return board_job(device, "other_firmware", firmware=str(firmware))
 
-    def flash(self, device: str, firmware: Path) -> tuple[str, str]:
-        board_job(device, "flash", firmware=str(firmware))
+    def flash(self, device: str, firmware: Path, speed_khz: int = 0) -> tuple[str, str]:
+        board_job(device, "flash", firmware=str(firmware), speed_khz=speed_khz)
         return "", f"{device} is running {firmware}."
 
     def test(self, device: str, firmware: Path | None, step: PipelineStep) -> tuple[str, str]:
