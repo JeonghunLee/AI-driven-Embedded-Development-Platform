@@ -1,0 +1,42 @@
+{
+  "run_id": "20261228-015030-board-test",
+  "server": "Server-JH",
+  "started": "2026-12-28T01:50:40+09:00",
+  "step": "test.tests",
+  "status": "passed",
+  "seconds": 2.1,
+  "values": {},
+  "tests": {
+    "CT-JTAG-002": {
+      "mode": "hil",
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 0.557,
+      "values": {
+        "stops": [
+          5,
+          5,
+          5
+        ],
+        "slowest_stop_ms": [
+          113.5,
+          118.6,
+          118.6
+        ]
+      },
+      "description": "Stop the processor of the target board and let it continue, 5 times",
+      "category": "debug",
+      "fixture_id": "",
+      "picture": "",
+      "sources": "",
+      "why": "",
+      "measured": "",
+      "terms": {},
+      "hw_ids": []
+    }
+  },
+  "failure": "",
+  "issues": [],
+  "log": "run-003-test-tests.log"
+}
