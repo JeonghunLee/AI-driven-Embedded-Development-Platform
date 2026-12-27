@@ -12,6 +12,7 @@ This branch belongs to Server-JH: only this server writes here. Do not merge, ed
 | [20261228-014530-CD-ESP32-002](docs/tests/Server-JH/20261228-014530-CD-ESP32-002.md) | Server-JH | - | CD-ESP32-002 | MOCK BD-Sim-ESP32 | **passed** | 0 of 1 |
 | [20261228-014516-CI-ESP32-002](docs/tests/Server-JH/20261228-014516-CI-ESP32-002.md) | Server-JH | - | CI-ESP32-002 | no board | **passed** | 0 of 1 |
 | [20261228-014511-board-test](docs/tests/Server-JH/20261228-014511-board-test.md) | Server-JH | CT-ESP32-004 | - | HIL ft2232 | **passed** | 0 of 3 |
+| [20261228-014511-PL-hello](docs/tests/Server-JH/20261228-014511-PL-hello.md) | Server-JH | - | PL-hello | MOCK BD-Sim-1 | **passed** | 0 of 10 |
 | [20261228-014509-CD-HELLO-001](docs/tests/Server-JH/20261228-014509-CD-HELLO-001.md) | Server-JH | - | CD-HELLO-001 | MOCK BD-Sim-1 | **passed** | 0 of 1 |
 | [20261228-014501-CI-HELLO-001](docs/tests/Server-JH/20261228-014501-CI-HELLO-001.md) | Server-JH | - | CI-HELLO-001 | no board | **passed** | 0 of 1 |
 | [20261228-014451-CI-C-001](docs/tests/Server-JH/20261228-014451-CI-C-001.md) | Server-JH | - | CI-C-001 | no board | **passed** | 0 of 1 |
@@ -103,6 +104,5 @@ This branch belongs to Server-JH: only this server writes here. Do not merge, ed
 | [20261228-005428-board-test](docs/tests/Server-JH/20261228-005428-board-test.md) | Server-JH | DV-RTL-002,DV-RTL-003,DV-RTL-004,DV-RTL-005 | - | MOCK | **passed** | 0 of 1 |
 | [20261228-005413-PL-Sim-ESP32-Full](docs/tests/Server-JH/20261228-005413-PL-Sim-ESP32-Full.md) | Server-JH | - | PL-Sim-ESP32-Full | MOCK BD-Sim-ESP32 | **passed** | 0 of 3 |
 | [20261228-005257-PL-Sim-ESP32](docs/tests/Server-JH/20261228-005257-PL-Sim-ESP32.md) | Server-JH | - | PL-Sim-ESP32 | MOCK BD-Sim-ESP32 | **passed** | 0 of 3 |
-| [20261228-005241-board-test](docs/tests/Server-JH/20261228-005241-board-test.md) | Server-JH | DV-ERC-001,DV-DRC-001,DV-DRC-002,DV-DRC-003,DV-DRC-004,DV-DRC-005,DV-SIM-001,DV-SIM-003,DV-SIM-004 | - | MOCK | **passed** | 0 of 1 |
 
-The latest 100 of 119 reports. All are in `docs/tests`.
+The latest 100 of 120 reports. All are in `docs/tests`.
