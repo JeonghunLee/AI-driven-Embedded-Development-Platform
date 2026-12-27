@@ -6,6 +6,7 @@ This branch belongs to Server-JH: only this server writes here. Do not merge, ed
 |---|---|---|---|---|---|---|
 | [20261228-015013-board-test](docs/tests/Server-JH/20261228-015013-board-test.md) | Server-JH | CT-JTAG-001 | - | HIL ft2232 | **passed** | 0 of 3 |
 | [20261228-014948-board-test](docs/tests/Server-JH/20261228-014948-board-test.md) | Server-JH | CT-FTDI-011 | - | HIL ft2232 | **passed** | 0 of 3 |
+| [20261228-014939-CI-ESP32-002](docs/tests/Server-JH/20261228-014939-CI-ESP32-002.md) | Server-JH | - | CI-ESP32-002 | no board | **passed** | 0 of 10 |
 | [20261228-014928-board-test](docs/tests/Server-JH/20261228-014928-board-test.md) | Server-JH | CT-FTDI-010 | - | HIL ft2232 | **passed** | 0 of 3 |
 | [20261228-014907-board-test](docs/tests/Server-JH/20261228-014907-board-test.md) | Server-JH | CT-FTDI-009 | - | HIL ft2232 | **passed** | 0 of 3 |
 | [20261228-014848-board-test](docs/tests/Server-JH/20261228-014848-board-test.md) | Server-JH | CT-FTDI-008 | - | HIL ft2232 | **passed** | 0 of 3 |
@@ -103,6 +104,5 @@ This branch belongs to Server-JH: only this server writes here. Do not merge, ed
 | [20261228-010252-board-test](docs/tests/Server-JH/20261228-010252-board-test.md) | Server-JH | CT-UART-* | - | MOCK | **passed** | 0 of 3 |
 | [20261228-010208-board-test](docs/tests/Server-JH/20261228-010208-board-test.md) | Server-JH | DV-RTL-* | - | MOCK | **passed** | 0 of 2 |
 | [20261228-010046-board-test](docs/tests/Server-JH/20261228-010046-board-test.md) | Server-JH | DV-SIM-* | - | MOCK | **passed** | 0 of 2 |
-| [20261228-010006-PL-ESP32-Full](docs/tests/Server-JH/20261228-010006-PL-ESP32-Full.md) | Server-JH | - | PL-ESP32-Full | HIL BD-ESP32 | **failed** | 1 of 1 |
 
-The latest 100 of 139 reports. All are in `docs/tests`.
+The latest 100 of 140 reports. All are in `docs/tests`.
