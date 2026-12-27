@@ -68,8 +68,8 @@ nav:
           - Test Tools: test-framework/test-tools.md
           - Profilers: test-framework/profiler.md
           - Fixtures: test-framework/fixtures.md
-  - Test & Analysis Guide:
-      - Linux Analysis: linux-analysis.md
+      - Test & Analysis Guide:
+          - Linux Analysis: linux-analysis.md
   - Execution Results:
       - Overview: tests/index.md
       - Results by Server:      # scripts/add_results.py adds one entry for each server
