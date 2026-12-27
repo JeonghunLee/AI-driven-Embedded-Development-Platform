@@ -4,6 +4,7 @@ This branch belongs to Server-JH: only this server writes here. Do not merge, ed
 
 | Job | Server | CT_ID or DV_ID | Test Pipeline | Board | Result | Failed runs |
 |---|---|---|---|---|---|---|
+| [20261228-022709-board-test](docs/tests/Server-JH/20261228-022709-board-test.md) | Server-JH | CT-PROFILE-002 | - | MOCK | **passed** | 0 of 2 |
 | [20261228-022658-board-test](docs/tests/Server-JH/20261228-022658-board-test.md) | Server-JH | CT-PROFILE-001 | - | MOCK | **passed** | 0 of 2 |
 | [20261228-022646-board-test](docs/tests/Server-JH/20261228-022646-board-test.md) | Server-JH | CT-NETWORK-002 | - | MOCK | **passed** | 0 of 2 |
 | [20261228-022636-board-test](docs/tests/Server-JH/20261228-022636-board-test.md) | Server-JH | CT-NETWORK-001 | - | MOCK | **passed** | 0 of 2 |
@@ -103,6 +104,5 @@ This branch belongs to Server-JH: only this server writes here. Do not merge, ed
 | [20261228-020441-PL-Firmware-Size](docs/tests/Server-JH/20261228-020441-PL-Firmware-Size.md) | Server-JH | - | PL-Firmware-Size | no board | **passed** | 0 of 2 |
 | [20261228-020358-PL-ESP32-Full](docs/tests/Server-JH/20261228-020358-PL-ESP32-Full.md) | Server-JH | - | PL-ESP32-Full | HIL BD-ESP32 | **passed** | 0 of 1 |
 | [20261228-020355-PL-FPGA-Check](docs/tests/Server-JH/20261228-020355-PL-FPGA-Check.md) | Server-JH | - | PL-FPGA-Check | no board | **passed** | 0 of 2 |
-| [20261228-020344-PL-Crash-Report](docs/tests/Server-JH/20261228-020344-PL-Crash-Report.md) | Server-JH | - | PL-Crash-Report | MOCK BD-Sim-1 | **passed** | 0 of 2 |
 
-The latest 100 of 269 reports. All are in `docs/tests`.
+The latest 100 of 270 reports. All are in `docs/tests`.
