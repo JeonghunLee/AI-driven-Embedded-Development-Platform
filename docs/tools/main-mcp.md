@@ -105,12 +105,12 @@ In a terminal, `lnxdev-main_mcp status` shows the same status, and [`lnxdev-main
 |---|---|---|
 | **Service** | `lnxdev-main_mcp` always runs; `systemd` is its watchdog | - |
 | **[Status](#one-place-for-every-status)** | Every board, instrument, pipeline, and test in use; it survives a restart | - |
-| **[Status of all Sub MCPs](#the-main-mcp-knows-every-sub-mcp)** | Who uses them, who waits, what is missing, is the process alive, and which single job runs | Git |
+| **[Status of all Sub MCPs](#the-main-mcp-knows-every-sub-mcp)** | Who uses them, who waits, what is missing, is the process alive, and which single job runs | - |
 | **[Waiting line](#who-gets-a-device)** | Pipelines, tests, and the Sub Agent wait for a device in the order in which they came; the start of the next one is estimated | - |
 | [Time estimate](#time-estimates) | How long a run already lasts, and how long it still takes, from at least 5 earlier runs | - |
 | Local LLM | The only [queue for jobs](local-llm.md), `fifo` or `priority` | - |
 | [One agent for each project](#one-agent-for-each-project) | A rule for the agents | Checked by the Main MCP |
-| [Monitor MCP](#monitor-mcp) | The Main MCP starts dead Sub MCPs again; missing tools and cables are shown | A Sub MCP of its own |
+| **[Monitor MCP](#monitor-mcp)** | Checks the Sub MCPs, tools, cables, and runs all the time | - |
 
 !!! abstract "Status, waiting line, and queue"
     | Term | Meaning |
@@ -170,26 +170,24 @@ flowchart LR
     MAIN --- D["Debug MCP"]
     MAIN --- E["Equipment MCP <br/> one for each instrument"]
     MAIN --- L["Local LLM MCP"]
-    MAIN -.-|planned| G["Git MCP"]
+    MAIN --- G["Monitor MCP <br/> checks the others"]
 
     classDef entry fill:#1c7ed633,stroke:#1c7ed6,stroke-width:2px
     classDef focus fill:#f08c0033,stroke:#f08c00,stroke-width:4px,font-weight:bold
     classDef mcp fill:#7048e833,stroke:#7048e8,stroke-width:2px
-    classDef planned fill:#86868633,stroke:#868686,stroke-width:2px,stroke-dasharray:5 5
     class AG entry
     class MAIN focus
-    class B,P,T,D,E,L mcp
-    class G planned
+    class B,P,T,D,E,L,G mcp
 ```
 
 | What the Main MCP should know | Today | Planned |
 |---|---|---|
 | **Who uses it** | **Yes**: the pipeline with its run and step, or the agent that has reserved the board or the instrument | - |
 | **Who waits, and for how long** | **Yes**, for boards and instruments | - |
-| **Is a tool or a cable missing?** | **Yes**, as `error`. It is checked when somebody asks | Checked all the time, by the [Monitor MCP](#monitor-mcp) |
+| **Is a tool or a cable missing?** | **Yes**, as `error`. The [Monitor MCP](#monitor-mcp) also checks it all the time and writes down when it was missing | - |
 | **Is its process alive?** | **Yes**, as `process`: `not started`, `running for 3 min`, or `no sign of life for 8 s`, and how often it was started again. After a crash, or after 30 seconds without a sign of life, the Main MCP starts it again | - |
 | **Which single job runs in it?** | **Yes**, as `jobs`, for example `gdb, running for 3 s`. It runs in the process of the board, but the Debug MCP is `busy` too | - |
-| Git MCP | No, the local LLM does its work | With a status of its own |
+| **Does a run make no progress?** | **Yes**, as `stalled`, from the [Monitor MCP](#monitor-mcp) | - |
 
 !!! info "`not started` is normal"
     A Sub MCP starts with its first job, and the one of a board when the board is reserved. Without work there is no process. Only the name of a job is shown, never its text or its files.
@@ -266,16 +264,18 @@ config:
 flowchart LR
     WD["WATCHDOG <br/> systemd"]
     MAIN["MAIN MCP"]
-    MON["MONITOR MCP <br/> a Sub MCP, planned"]
+    MON["MONITOR MCP <br/> a Sub MCP"]
     subgraph Checked["Checked"]
         SUB["Other Sub MCPs"]
         RUN["Pipeline runs"]
         DEV["Devices, cables"]
     end
-    WD -->|restart when dead| MAIN & MON
+    WD -->|restart when dead| MAIN
+    MAIN -->|start, restart| MON
+    MAIN -->|restart when dead| SUB
     MON -->|check| RUN & DEV
-    MON -->|check, restart| SUB
-    MON -->|status| MAIN
+    MON -->|check| SUB
+    MON -->|report| MAIN
 
     classDef focus fill:#f08c0066,stroke:#f08c00,stroke-width:4px,font-weight:bold
     classDef mcp fill:#f08c0033,stroke:#f08c00,stroke-width:2px
@@ -289,6 +289,26 @@ flowchart LR
 ### Monitor MCP
 
 --8<-- "README.md:monitor-mcp"
+
+!!! example "Screen: a serial port was missing for 10 seconds"
+    A part of `lnxdev-main_mcp status`, after the port is back. It was tried with a pretended port, not with a real cable:
+
+    ```text
+    Sub MCPs:
+      idle      Target Board MCP Board-X
+                event 2026-12-27 09:12:37 /dev/ttyUSB0 does not exist. Is the cable connected?
+                event 2026-12-27 09:12:47 works again
+      idle      Monitor MCP
+                process running for 27 s
+    ```
+
+    | On the screen | Meaning |
+    |---|---|
+    | **`idle`** | Now all is well |
+    | **`event`** | What happened before. Without the Monitor MCP, nobody would know why a test has failed at this time |
+    | `process running for ...` | The Monitor MCP is alive |
+
+    All events are also in `~/workspace/mcp/sub_mcp/monitor/log.txt`.
 
 ### Watchdog
 

@@ -51,8 +51,8 @@ flowchart TD
 
         PR["PIPELINE RUNNER <br/> command, no MCP <br/> most of the work <br/> steps one after another <br/> fast repetition"]
 
-        subgraph Mon["MONITOR MCP: planned"]
-            S8["CHECK Sub MCPs, runs <br/> alive, progress, device <br/> RESTART when dead"] --> N8["systemctl <br/> /proc, /sys"]
+        subgraph Mon["MONITOR MCP"]
+            S8["CHECK Sub MCPs, runs <br/> alive, progress, device <br/> REPORT to the MAIN MCP"] --> N8["/proc, /sys"]
         end
 
         subgraph Sub["SLAVE: each Sub MCP does single jobs with Linux native tools and answers at once"]
@@ -71,7 +71,7 @@ flowchart TD
             subgraph M5["Equipment MCP: one for each instrument"]
                 S5["STATUS <br/> CT: equipment test <br/> voltage, current, waveform"] --> N5["SCPI <br/> WaveForms SDK <br/> Logic 2 API"]
             end
-            subgraph M7["Git MCP: planned"]
+            subgraph M7["Git MCP: a helper, only if needed"]
                 S7["STATUS <br/> commit, push <br/> pull request"] --> N7["git, gh"]
             end
             subgraph M6["Local LLM MCP"]
@@ -206,14 +206,14 @@ Parts marked as **planned** do not exist yet. What already works is listed in "A
 | :--- | :--- | :--- | :--- |
 | **Main MCP** | Master | **Status of every board, instrument, and pipeline**, gives each device to one job at a time, **waiting line for a device in use**, latest results, time estimates, starts the Sub MCPs, system information | - |
 | **Pipeline Runner** (a command, not an MCP server) | Runner | **Most of the work**: runs a defined pipeline directly, fast and repeatedly | The tools of its steps |
-| **Monitor MCP** | Slave, monitor | Checks every other Sub MCP and its devices, reports to the Main MCP, and **restarts a Sub MCP that is dead** | **Planned**; the Main MCP does it today |
-| **Watchdog** (`systemd`, not an MCP server) | Watchdog | Restarts the Main MCP when it crashes or hangs; later also the Monitor MCP | `systemd` |
+| **Monitor MCP** | Slave, monitor | Checks every other Sub MCP and its devices, reports to the Main MCP, and **has a dead one restarted**; notices missing cables and runs without progress | `/proc`, `/sys` |
+| **Watchdog** (`systemd`, not an MCP server) | Watchdog | Restarts the Main MCP when it crashes or hangs | `systemd` |
 | Build MCP | Slave | **CI**: build and unit test. RTL simulation runs as the tests `CT-FPGA-*`; tools of its own are **planned** | What the pipeline calls, such as `make`, `cmake`, `ninja`, `gcc`, `pytest`; `iverilog` with cocotb |
 | Profiling MCP | Slave | **Evaluate profile**: CPU, functions, memory, calls of the kernel, packets. `ftrace` and Wireshark are **planned** | Its MCP tools: `perf`, `/proc`. In a pipeline or a test also `valgrind`, `strace`, `ltrace`, `gprof`, `uftrace`, `vmstat`, `tcpdump` |
 | Target Board MCP, one for each board | Slave | **CD**: deploy, flash, reset. **CT**: target test. **Collect logs of the board**: UART log, commands on the UART console and through SSH, `/proc`, `/sys` | `ssh`, `openocd`, `cat` for `/proc` and `/sys`, `qemu-system-arm` and `qemu-system-xtensa` for virtual boards; Python: pyserial |
 | Debug MCP | Slave | GDB, registers, crash dump. Its jobs run in the Target Board MCP; a process of its own is **planned** | `gdb-multiarch`, `openocd` |
 | Equipment MCP, one for each instrument | Slave | **CT**: equipment test with oscilloscope, logic analyzer, power supply, multimeter | SCPI over the network or a serial port, built in; Digilent WaveForms SDK. A Saleae is used only by the tests; MCP tools for it are **planned** |
-| Git MCP | Slave | Commit, push, pull request. **Planned**; the local LLM does it today | `git`, `gh` |
+| Git MCP | Slave | A helper, only if needed: commit and push. The command `git` does it, by the agent or the local LLM | `git`, `gh` |
 | GitHub MCP, the official one of GitHub | Slave; the agent uses it directly, without the Main MCP | Issues, and pull requests if allowed | `github-mcp-server` |
 | Local LLM MCP | Slave | The only one with a **job queue** (FIFO or priority): one answer takes long, and there is one model. Its jobs and reports | `ollama` |
 <!-- --8<-- [end:mcp-servers] -->
@@ -244,6 +244,8 @@ AI agents never connect to a Sub MCP directly.
 | Status | `idle`, `pipeline` (a pipeline uses it), `busy` (an agent, a test with `hil`, or a single job uses it), or `error` (a tool or a cable is missing) |
 | Used by | The agent and its purpose, or the pipeline with the run and the step |
 | **Waiting** | The jobs in the waiting line, the next one first |
+| **Process**, **jobs** | Is its process alive, and which single job runs |
+| **Events** | What the Monitor MCP has noticed in the last 24 hours, such as a cable that was missing for a while |
 | **Time now** | How long the run or the lock already lasts |
 | **Time estimate** | The usual time, how much of it is left, and for a repeated test the time of all runs; from at least 5 earlier runs that passed |
 | Start | When the next one in the waiting line probably starts |
@@ -405,15 +407,17 @@ flowchart LR
 <!-- --8<-- [end:mock-hil] -->
 
 <!-- --8<-- [start:monitor-mcp] -->
-**Planned:** a Sub MCP that checks the others. Today the Main MCP does the important part itself:
+**The Monitor MCP checks all other Sub MCPs, all the time.** The Main MCP starts it together with itself. It only looks and reports:
 
-| Check | Today | Planned |
+| It checks | How often | What happens |
 | :--- | :--- | :--- |
-| A Sub MCP crashed or hangs | The Main MCP starts it again. A job on a board is never repeated, because it may have changed the board | The Monitor MCP does it, for all Sub MCPs |
-| A tool or a cable is missing | `get_mcp_status` shows `error` with the reason | The same, all the time |
-| A step makes no progress | It ends at its time limit | Shown as `stalled` |
+| **Is a Sub MCP dead?** It has ended, or gives no sign of life for 30 seconds | Every second | It tells the Main MCP, which looks itself and **starts it again**. A job on a board is never repeated, because it may have changed the board |
+| **Is a tool or a cable missing?** Also a mistake in the settings | Every 10 seconds, Ollama every 60 | Written down with the time, also when it **works again**. So a loose cable is seen later as well |
+| **Does a run make no progress?** It stays in one step for longer than the whole run usually takes | Every 10 seconds | Shown as `stalled`. The run goes on: it ends at its own time limit |
 
-It never opens a UART or uses an instrument, because that would disturb the running test, and it never resets a board.
+- **It never opens a UART or an instrument** and never resets a board, because that would disturb the running test.
+- For a pipeline with fewer than 5 earlier runs, the usual time is not known. Then only 30 minutes without progress count as `stalled`.
+- **If the Monitor MCP itself is dead**, the Main MCP starts it again and checks the others until then.
 <!-- --8<-- [end:monitor-mcp] -->
 
 <!-- --8<-- [start:watchdog] -->
@@ -735,8 +739,8 @@ The rules for all agents are in `AGENTS.md`. Claude Code loads it through `CLAUD
 │       ├── debug/             # Debug MCP (planned; its jobs run in the Target Board MCP)
 │       ├── profiling/         # Profiling MCP: log
 │       ├── equipment/         # Equipment MCP: one folder with a log for each instrument
-│       ├── git/               # Git MCP (planned; its jobs run through the local LLM)
-│       ├── monitor/           # Monitor MCP: checks the other Sub MCPs (planned)
+│       ├── git/               # Git MCP (a helper, only if needed; today the command git)
+│       ├── monitor/           # Monitor MCP: log of what it has noticed
 │       └── local-llm/         # Local LLM MCP: log, queue, and history
 └── result/
     ├── <job_id>/              # for example 20260115-100000-hello
@@ -807,8 +811,8 @@ The local LLM works on command of Claude Code or Codex: it runs the pipelines, c
 | Linux Native Tools | Execution |
 | Main MCP (Master) | Status of every board, instrument, and pipeline, and who uses it / Gives each device to one job at a time / Waiting line, first come, first served / Latest results and time estimates / Starts the Sub MCPs, again when they are dead |
 | Pipeline Runner | A command without MCP that does most of the work: runs a defined pipeline directly with the Linux native tools, repeats it fast, saves the reports and logs with Mock and HIL apart, publishes them if asked, and reports to the Main MCP |
-| Monitor MCP | **Planned**; the Main MCP does a part of it today. Checks every other Sub MCP and its devices, reports to the Main MCP, and restarts a Sub MCP that is dead |
-| Watchdog (`systemd`) | Restarts the Main MCP when it crashes or hangs, later also the Monitor MCP |
+| Monitor MCP | Checks every other Sub MCP, the tools, the cables, and the runs all the time, and reports to the Main MCP, which starts a dead Sub MCP again |
+| Watchdog (`systemd`) | Restarts the Main MCP when it crashes or hangs |
 | Sub MCP (Slave) | Runs the single jobs of one area: build, profiling, target board (one Sub MCP for each board), debug, equipment (one for each instrument), Git, local LLM. The Main MCP shows the process and the job of each one in the status |
 | Test Framework | Test / Validation |
 | Test Interface | Connection to targets and equipment |

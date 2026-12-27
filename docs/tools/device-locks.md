@@ -154,8 +154,8 @@ A pipeline locks its **instruments** itself in all three cases: with the command
 
 | | Server A | Server B | Server C |
 |---|---|---|---|
-| **Boards** | `Board-ESP32` | `Board-STM32`, `Board-Linux` | Only the virtual board `sim-1` |
-| **Connected through** | FTDI adapter: JTAG and UART | ST-Link; UART and SSH | Nothing |
+| **Boards** | `Board-ESP32` | `Board-Linux` | Only the virtual board `sim-1` |
+| **Connected through** | FTDI adapter: JTAG and UART | UART and SSH | Nothing |
 | **Instruments** | FTDI adapter, Digilent | Power supply with a network address | None |
 | **Files with entries** | `devices.toml`, `...ftdi.toml`, `...digilent.toml` | `devices.toml`, `...power_supply.toml` | `devices.toml` |
 
@@ -200,10 +200,10 @@ Take the way that fits your server:
 | Anything else | Write the entry by hand, with the tabs below |
 
 ```bash
-lnxdev-config --example                                    # list: Board-ESP32, Board-STM32, Board-Linux, Board-Bench, ...
-lnxdev-config --example Board-STM32                        # only show
-lnxdev-config --example Board-STM32 --write                # add it
-lnxdev-config --write --board Board-STM32=/dev/ttyUSB0     # add a board with its UART
+lnxdev-config --example                                    # list: Board-ESP32, Board-Linux, Board-Bench, ...
+lnxdev-config --example Board-ESP32                        # only show
+lnxdev-config --example Board-ESP32 --write                # add it
+lnxdev-config --write --board Board-ESP32=/dev/ttyUSB1     # add a board with its UART
 ```
 
 None of them changes an entry that exists. An example also adds its pipeline in `mcp/pipeline_runner/`.
@@ -220,27 +220,11 @@ None of them changes an entry that exists. An example also adds its pipeline in 
     baudrate = 115200
     ```
 
-=== "Microcontroller with JTAG or SWD"
+=== "Microcontroller with JTAG"
 
-    With a debug probe, the server can also flash, reset, read registers, and use GDB. It starts OpenOCD itself.
+    With a debug probe, the server can also flash, reset, read registers, and use GDB. It starts OpenOCD itself, with the file `Board-ESP32.cfg` for the probe and the processor, see [OpenOCD](serial-and-gdb.md#openocd).
 
-    ```toml
-    # devices.toml
-    [devices.Board-STM32]
-    description = "STM32F4 with ST-Link"
-    serial = "/dev/ttyACM0"
-    openocd = "Board-STM32.cfg"
-    ```
-
-    ```tcl
-    # Board-STM32.cfg: the probe, then the processor
-    source [find interface/stlink.cfg]
-    source [find target/stm32f4x.cfg]
-    ```
-
-=== "Through an FTDI adapter"
-
-    The adapter is an instrument with an entry of its own. `equipments` makes both **one hardware**: who locks one of them also has the other.
+    Here the probe is an FTDI adapter, which is an instrument with an entry of its own. `equipments` makes both **one hardware**: who locks one of them also has the other.
 
     ```toml
     # devices.toml
@@ -341,10 +325,10 @@ All are optional. Write only what is really connected:
 
 | Setting | Example | What it gives |
 |---|---|---|
-| `description` | `"STM32F4 with ST-Link"` | Text for people and agents |
+| `description` | `"ESP32 at the ESP-Prog"` | Text for people and agents |
 | **`serial`** | `"/dev/ttyUSB0"` | UART: read and write the console |
 | `baudrate` | `115200` | Speed of the UART |
-| **`openocd`** | `"Board-STM32.cfg"` | Flash, reset, registers, and GDB through a debug probe |
+| **`openocd`** | `"Board-ESP32.cfg"` | Flash, reset, registers, and GDB through a debug probe |
 | `gdb` | `"localhost:3333"` | Instead of `openocd`: a GDB server that you start yourself. Only GDB |
 | **`ssh`** | `"root@board.example"` | Commands on a board with Linux. Keys and ports come from `~/.ssh/config` |
 | `equipments` | `["ft2232"]` | Instruments that belong to the board; they are locked together |
@@ -384,13 +368,13 @@ An adapter that is only the UART of a board needs no entry of its own: `serial` 
 `lnxdev-main_mcp use` reserves a device, runs a command, and releases the device when the command has ended:
 
 ```bash
-lnxdev-main_mcp use --wait 600 Board-STM32 python -m pytest tests/hil
+lnxdev-main_mcp use --wait 600 Board-ESP32 python -m pytest tests/hil
 ```
 
 | Goal | Command |
 |---|---|
 | **See what is in use, by whom, who waits, and which Sub MCPs are free** | `lnxdev-main_mcp status` |
-| Reserve a device for one command | `lnxdev-main_mcp use Board-STM32 openocd -f Board-STM32.cfg` |
+| Reserve a device for one command | `lnxdev-main_mcp use Board-ESP32 openocd -f Board-ESP32.cfg` |
 | Check the service | `systemctl --user status lnxdev-main_mcp` |
 | Run it without `systemd` | `lnxdev-main_mcp serve` |
 

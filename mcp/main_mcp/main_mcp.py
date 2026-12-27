@@ -4,6 +4,7 @@ Every MCP server and every pipeline keeps one connection to it. What a process h
 releases it or ends. Jobs that wait for a device stand in line: first come, first served. If the Main MCP restarts, the processes that are still alive keep what they had.
 It also keeps the request and response queues of the Sub MCPs that are processes of their own, and starts and ends
 these processes: the local LLM, building, profiling, and one for each board that an agent has reserved.
+The Monitor MCP always runs beside it and checks all of them.
 """
 
 import argparse
@@ -33,6 +34,7 @@ SOCKET = "main_mcp/main.sock"
 STATE = "main_mcp/state.json"
 RESULTS = "main_mcp/results.json"
 MOST_RESULTS = 50
+MOST_EVENTS = 100  # of the Monitor MCP; its log.txt has all of them
 AREAS = ("build", "profiling")  # Sub MCPs that need no board
 WAITER_SECONDS = 5  # a job in the waiting line asks twice a second; after this time it has given up
 MESSAGE_LIMIT = 16 * 1024 * 1024  # a request to the local LLM contains its input
@@ -270,12 +272,38 @@ class SubMcps:
         self._registry = registry
         self._mutex = threading.Lock()
         self.local_llm = SubMcp("sub_mcp.local_llm.llm_mcp", [self._socket], directory / "sub_mcp" / "local-llm")
+        self.monitor: SubMcp | None = None
+        self._found: dict = {"problems": {}, "stalled": {}, "events": []}  # by the Monitor MCP
         self.boards: dict[str, SubMcp] = {}
         self.areas: dict[tuple[str, str], SubMcp] = {}  # by area and configuration file
 
     def all(self) -> list[SubMcp]:
         with self._mutex:
-            return [self.local_llm, *self.areas.values(), *self.boards.values()]
+            return [self.local_llm, *self.areas.values(), *self.boards.values(), *([self.monitor] if self.monitor else [])]
+
+    def start_monitor(self) -> None:
+        monitor = SubMcp("sub_mcp.monitor.monitor_mcp", [self._socket], self._directory / "sub_mcp" / "monitor")
+        monitor.process.start()
+        with self._mutex:
+            self.monitor = monitor
+
+    def monitored(self, pid: int, message: dict) -> dict:
+        """Take the report of the Monitor MCP. What it calls dead is started again only if that is right."""
+        if not self.monitor or not self.monitor.process.is_process(pid):
+            return {"ok": False, "error": "only the Monitor MCP may do this"}
+        with self._mutex:
+            events = [*self._found["events"], *message["events"]][-MOST_EVENTS:]
+            self._found = {"problems": dict(message["problems"]), "stalled": dict(message["stalled"]), "events": events}
+            known = self._known()
+        dead = [tuple(entry) for entry in message["dead"]]
+        for kind, name, sub_mcp in known:
+            if (kind, name) in dead:
+                sub_mcp.process.check()
+        return {"ok": True}
+
+    def _known(self) -> list[tuple[str, str, SubMcp]]:
+        return [("local_llm", "", self.local_llm), *(("area", area, sub_mcp) for (area, _), sub_mcp in self.areas.items()),
+                *(("device", name, sub_mcp) for name, sub_mcp in self.boards.items())]  # fmt: skip
 
     def queue(self, message: dict) -> RequestQueue:
         with self._mutex:
@@ -291,10 +319,10 @@ class SubMcps:
         """Return the number of unfinished jobs of each area, and for each Sub MCP its process and its jobs."""
         with self._mutex:
             areas = [(area, sub_mcp.queue.unanswered()) for (area, _), sub_mcp in self.areas.items()]
-            known = [("local_llm", "", self.local_llm), *(("area", area, sub_mcp) for (area, _), sub_mcp in self.areas.items()),
-                     *(("device", name, sub_mcp) for name, sub_mcp in self.boards.items())]  # fmt: skip
+            known, found = self._known(), self._found
+            monitor = self.monitor and {**self.monitor.process.state(), "jobs": [], **found}
         states = [{"kind": kind, "name": name, **sub_mcp.process.state(), "jobs": sub_mcp.queue.jobs()} for kind, name, sub_mcp in known]
-        return {"ok": True, "areas": {name: sum(count for area, count in areas if area == name) for name in AREAS}, "sub_mcps": states}
+        return {"ok": True, "areas": {name: sum(count for area, count in areas if area == name) for name in AREAS}, "sub_mcps": states, "monitor": monitor}
 
     def of_process(self, pid: int) -> RequestQueue | None:
         return next((sub_mcp.queue for sub_mcp in self.all() if sub_mcp.process.is_process(pid)), None)
@@ -346,6 +374,10 @@ class SubMcps:
             lost = [(sub.client, name) for name, sub in self.boards.items() if self._registry.owner(name) != sub.client]
         for client, name in lost:
             self.end_boards(client, name)
+        if self.monitor:
+            self.monitor.process.check()
+            if self.monitor.process.state()["state"] == "running":
+                return  # it checks the others
         for sub_mcp in self.all():
             sub_mcp.process.check()
 
@@ -403,6 +435,8 @@ class _Handler(socketserver.StreamRequestHandler):
                         answer = sub_mcps.queue(message).forget(client, message["id"])
                     elif action == "jobs":
                         answer = sub_mcps.jobs()
+                    elif action == "monitor":
+                        answer = sub_mcps.monitored(pid, message)
                     elif action == "waiting":
                         answer = sub_mcps.local_llm.queue.waiting()
                     elif action in ("take", "respond") and not (queue := sub_mcps.of_process(pid)):
@@ -482,6 +516,7 @@ def _serve(directory: Path) -> int:
         signal.signal(signal.SIGINT, stop)
         print(f"The Main MCP is running in {directory}.", flush=True)
         _notify("READY=1")
+        server.sub_mcps.start_monitor()
         server.serve_forever(poll_interval=0.5)
     return 0
 
@@ -516,6 +551,8 @@ def _print_status() -> int:
             print(f"            job {job}")
         if entry.process != NOT_STARTED:
             print(f"            process {entry.process}")
+        for event in entry.events:
+            print(f"            event {event}")
         for number, waiter in enumerate(entry.waiting, start=1):
             print(f"            waiting {number}. {waiter}")
     return 0

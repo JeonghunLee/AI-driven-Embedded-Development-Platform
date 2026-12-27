@@ -7,7 +7,6 @@ Complete settings for typical servers. Each folder is one example.
 | `Sim-Boards` | `sim-1`, `Sim-ESP32` | - | `hello`, `Sim-ESP32` | Needs none |
 | `Board-ESP32` | ESP32 with USB-UART and USB-JTAG | ESP-Prog (FT2232H) | `Board-ESP32`, and `-Check`, `-Crash`, and `-Profile` of it | Yes |
 | `Server-JH` | All of the two above | ESP-Prog, Analog Discovery 2, Wi-Fi sniffer | All of the repository; also `server.toml` | Yes |
-| `Board-STM32` | STM32F4 with an ST-Link | - | `Board-STM32`, in the example | No |
 | `Board-Linux` | Board with Linux: UART, SSH, power | Power supply | `Board-Linux`, in the example | No |
 | `Board-Bench` | Board that is measured | Power supply, multimeter, Digilent, Saleae | `Board-Bench`, in the example | No |
 

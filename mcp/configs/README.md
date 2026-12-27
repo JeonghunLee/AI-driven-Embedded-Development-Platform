@@ -28,7 +28,7 @@ The files in the repository work as they are, with the virtual board `sim-1`. Th
 ## Start with an example
 
 ```bash
-lnxdev-config --example                        # list: Board-ESP32, Board-STM32, Board-Linux, Board-Bench, ...
+lnxdev-config --example                        # list: Board-ESP32, Board-Linux, Board-Bench, ...
 lnxdev-config --example Board-ESP32 --write    # add its boards, instruments, and pipelines; changes no entry that exists
 ```
 

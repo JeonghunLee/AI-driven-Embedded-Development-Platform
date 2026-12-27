@@ -27,10 +27,10 @@ flowchart LR
         M3["Target Board MCP <br/> one for each board"]
         M4["Debug MCP"]
         M5["Equipment MCP <br/> one for each instrument"]
-        M6["Git MCP"]
+        M6["Git MCP <br/> helper, if needed"]
         M7["Local LLM MCP"]
         M8["GitHub MCP <br/> official"]
-        M9["Monitor MCP <br/> planned"]
+        M9["Monitor MCP <br/> checks the others"]
     end
     subgraph Native["Linux native tools"]
         N1["make, gcc, pytest"]
@@ -44,7 +44,7 @@ flowchart LR
     end
     AGENT["AI Agent"]
     MAIN --> M1 & M2 & M3 & M4 & M5 & M6 & M7
-    MAIN -.->|planned| M9
+    M9 -->|reports| MAIN
     M1 --> N1
     M2 --> N2
     M3 --> N3
@@ -59,9 +59,8 @@ flowchart LR
     classDef mcp fill:#f08c0033,stroke:#f08c00,stroke-width:2px
     classDef native fill:#0c859933,stroke:#0c8599,stroke-width:2px
     class MAIN focus
-    classDef planned fill:#86868633,stroke:#868686,stroke-width:2px,stroke-dasharray:5 5
     class M1,M2,M3,M4,M5,M6,M7,M8 mcp
-    class M9 planned
+    class M9 mcp
     class N1,N2,N3,N4,N5,N6,N7,N8 native
     class AGENT entry
     style Sub fill:#f08c0011,stroke:#f08c00,stroke-dasharray:5 5
@@ -69,7 +68,7 @@ flowchart LR
 ```
 
 !!! info "The Monitor MCP is a Sub MCP too"
-    It has no Linux tools of its own, because it does no jobs: it **checks the other Sub MCPs**. It is **planned**. Until then, the Main MCP starts a dead Sub MCP again, see [Monitor MCP](main-mcp.md#monitor-mcp).
+    It has no Linux tools of its own, because it does no jobs: it **checks the other Sub MCPs**. The Main MCP starts it together with itself, see [Monitor MCP](main-mcp.md#monitor-mcp).
 
 ### Why Use Sub MCPs
 
@@ -94,14 +93,14 @@ flowchart LR
 | [Debug MCP](#debug-mcp) | GDB, registers, crash dump | Yes | Yes |
 | [Profiling MCP](#profiling-mcp) | CPU, memory, packets | Yes | Yes |
 | [Equipment MCP](#equipment-mcp) | Instruments | Yes | Yes, one for each instrument |
-| [Git MCP](#git-mcp) | Commit, push, pull request | Through the local LLM | No |
+| [Git MCP](#git-mcp) | A helper: commit and push | Not needed: `git` does it | No |
 | **GitHub MCP**, see [GitHub MCP](github-mcp.md) | Issues, and pull requests if allowed | Yes, those of GitHub | No: the agent uses it directly, not through the Main MCP |
 | Local LLM MCP, see [Local LLM](local-llm.md) | Connects the local LLM | Yes | Yes |
-| [Monitor MCP](main-mcp.md#monitor-mcp) | Checks the other Sub MCPs, and restarts one that is dead | Planned; the Main MCP does it today | No |
+| [Monitor MCP](main-mcp.md#monitor-mcp) | Checks the other Sub MCPs, cables, and runs | Works by itself; no tools | Yes, with its events |
 
 !!! info "Processes of their own"
     The **Build MCP**, the **Profiling MCP**, the **Local LLM MCP**, and the **Target Board MCPs** and **Equipment MCPs**, one for each reserved board or instrument, are processes of their own, which the Main MCP starts. Each one starts with its first job. The process of a board also does its debug and firmware profiling jobs.
-    The Debug MCP has no process of its own, because only one process can hold the connection to a board. The Git MCP follows when it gets single tools.
+    The Debug MCP has no process of its own, because only one process can hold the connection to a board.
 
 ### Status
 
@@ -579,7 +578,18 @@ The tests `CT-THERMAL-*` in [Thermal Camera](../test-framework/test-tools.md#the
 
 ### Git MCP
 
-Commit, push, and pull requests.
+A **helper**, which is added only if it is needed. The [GitHub MCP](github-mcp.md) and the command `git` already do the work:
+
+| | Works on | Does | Today |
+|---|---|---|---|
+| **[GitHub MCP](github-mcp.md)** | The website GitHub | Issues, and pull requests if allowed | **Yes**, the official one |
+| **`git`**, a command | Your folder on the server | Commit, push, branches | **Yes**: the AI agent, or the local LLM with `delegate_work` |
+| Git MCP | Your folder on the server | The same as `git`, as MCP tools | Only if needed |
+
+!!! question "Why does the GitHub MCP not do all of it?"
+    A commit starts with the changed files in **your folder**, and the GitHub MCP sees only what is already on GitHub. This server also allows it only issues and pull requests.
+
+This is what a Git MCP would do:
 
 ```mermaid
 ---
@@ -621,8 +631,8 @@ flowchart LR
 
 | | Tools |
 |---|---|
-| **Today** | No single tools yet, and no process of its own. `delegate_work` commits and pushes, and the command `lnxdev-mcp-pr` writes pull requests, see [Local LLM](local-llm.md). |
-| Planned | A Sub MCP with its own status |
+| **Today** | No tools and no process of its own. `delegate_work` commits and pushes, and the command `lnxdev-mcp-pr` writes pull requests, see [Local LLM](local-llm.md). |
+| Only if needed | A Sub MCP with its own status |
 
 ## All MCP Servers
 

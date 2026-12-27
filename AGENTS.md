@@ -150,8 +150,8 @@ There are two projects: `project-main` for the target board, and the source of t
 │       ├── debug/             # Debug MCP (planned; its jobs run in the Target Board MCP)
 │       ├── profiling/         # Profiling MCP: log
 │       ├── equipment/         # Equipment MCP: one folder with a log for each instrument
-│       ├── git/               # Git MCP (planned; its jobs run through the local LLM)
-│       ├── monitor/           # Monitor MCP: checks the other Sub MCPs (planned)
+│       ├── git/               # Git MCP (a helper, only if needed; today the command git)
+│       ├── monitor/           # Monitor MCP: log of what it has noticed
 │       └── local-llm/         # Local LLM MCP: log, queue, and history
 └── result/
     ├── <job_id>/              # for example 20260115-100000-hello

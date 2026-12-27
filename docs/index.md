@@ -338,16 +338,18 @@ config:
 flowchart LR
     WD["WATCHDOG <br/> systemd"]
     MAIN["MAIN MCP"]
-    MON["MONITOR MCP <br/> a Sub MCP, planned"]
+    MON["MONITOR MCP <br/> a Sub MCP"]
     subgraph Checked["Checked"]
         SUB["Other Sub MCPs"]
         RUN["Pipeline runs"]
         DEV["Devices, cables"]
     end
-    WD -->|restart when dead| MAIN & MON
+    WD -->|restart when dead| MAIN
+    MAIN -->|start, restart| MON
+    MAIN -->|restart when dead| SUB
     MON -->|check| RUN & DEV
-    MON -->|check, restart| SUB
-    MON -->|status| MAIN
+    MON -->|check| SUB
+    MON -->|report| MAIN
 
     classDef focus fill:#f08c0066,stroke:#f08c00,stroke-width:4px,font-weight:bold
     classDef mcp fill:#f08c0033,stroke:#f08c00,stroke-width:2px
