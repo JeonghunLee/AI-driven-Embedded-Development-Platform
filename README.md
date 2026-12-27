@@ -4,6 +4,7 @@ This branch belongs to Server-JH: only this server writes here. Do not merge, ed
 
 | Job | Server | CT_ID or DV_ID | Test Pipeline | Board | Result | Failed runs |
 |---|---|---|---|---|---|---|
+| [20261228-015350-board-test](docs/tests/Server-JH/20261228-015350-board-test.md) | Server-JH | CT-PROFILE-004 | - | HIL ft2232 | **passed** | 0 of 3 |
 | [20261228-015329-board-test](docs/tests/Server-JH/20261228-015329-board-test.md) | Server-JH | CT-PROFILE-003 | - | HIL ft2232 | **passed** | 0 of 3 |
 | [20261228-015301-board-test](docs/tests/Server-JH/20261228-015301-board-test.md) | Server-JH | CT-PROFILE-002 | - | HIL ft2232 | **passed** | 0 of 3 |
 | [20261228-015254-board-test](docs/tests/Server-JH/20261228-015254-board-test.md) | Server-JH | CT-UART-001 | - | MOCK | **passed** | 0 of 1 |
@@ -103,6 +104,5 @@ This branch belongs to Server-JH: only this server writes here. Do not merge, ed
 | [20261228-010556-board-test](docs/tests/Server-JH/20261228-010556-board-test.md) | Server-JH | CT-SNIFFER-* | - | MOCK | **passed** | 0 of 3 |
 | [20261228-010540-board-test](docs/tests/Server-JH/20261228-010540-board-test.md) | Server-JH | CT-ESP32-* | - | MOCK | **passed** | 0 of 3 |
 | [20261228-010521-board-test](docs/tests/Server-JH/20261228-010521-board-test.md) | Server-JH | CT-BENCH-* | - | MOCK | **passed** | 0 of 3 |
-| [20261228-010500-board-test](docs/tests/Server-JH/20261228-010500-board-test.md) | Server-JH | CT-SALEAE-* | - | MOCK | **passed** | 0 of 3 |
 
-The latest 100 of 148 reports. All are in `docs/tests`.
+The latest 100 of 149 reports. All are in `docs/tests`.
