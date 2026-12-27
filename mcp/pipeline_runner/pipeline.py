@@ -95,6 +95,7 @@ class DeviceActions(Protocol):
     def label(self, config: PipelineConfig) -> str: ...
     def begin(self, device: str) -> None: ...
     def restart(self, device: str) -> None: ...
+    def other_firmware(self, device: str, firmware: Path) -> str: ...
     def uart_log(self, device: str) -> str: ...
     def uart_for_tests(self, device: str) -> AbstractContextManager[None]: ...
     def progress(self, config: PipelineConfig, text: str) -> None: ...
@@ -198,7 +199,8 @@ class Run:
         self, run_id: int, config: PipelineConfig, actions: DeviceActions, results: ResultFolder, same_build: bool
     ) -> None:
         self.config = config
-        self._same_build = same_build
+        self._skipped = ("build", "deploy") if same_build else ()  # stages
+        self._flash_reason = ""
         self._release = actions.reserve(config)
         self._actions = actions
         self._results = results
@@ -238,14 +240,14 @@ class Run:
     def _run(self) -> None:
         config = self.config
         try:
+            if self._skipped and self._firmware and (reason := self._actions.other_firmware(config.device, self._firmware)):
+                self._skipped, self._flash_reason = ("build",), f"{reason} So it is flashed again.\n"
             if config.script:
                 passed = self._run_script()
-            elif self._same_build:
-                self._skip_build()
-                passed = True
             else:
-                passed = self._stage("build", config.build) and self._stage("deploy", config.deploy)
-            if passed and self._firmware and not config.script and not self._same_build and not self._stop.is_set():
+                self._skip_stages()
+                passed = all(stage in self._skipped or self._stage(stage, steps) for stage, steps in (("build", config.build), ("deploy", config.deploy)))
+            if passed and self._firmware and not config.script and "deploy" not in self._skipped and not self._stop.is_set():
                 passed = self._device_step(self._find("deploy", "flash"), self._flash)
             passed = passed and self._stage("test", config.test)
             if not passed and not self._stop.is_set() and (self._find_started("deploy") or self._find_started("test")):
@@ -326,7 +328,7 @@ class Run:
                 name, number = f"{first}-{number}", number + 1
             report = StepReport(stage, name)
             self._report.steps.append(report)
-            if skipped := self._same_build and stage in ("build", "deploy"):
+            if skipped := stage in self._skipped:
                 report.status, report.failure = "skipped", SAME_BUILD
         if skipped:
             if flash:
@@ -345,12 +347,12 @@ class Run:
         text = f"{report.status} {stage}.{name} {report.seconds:g} s {report.failure}".rstrip()
         return {"ok": report.status != "failed" and report.failure != STOPPED, "text": text}
 
-    def _skip_build(self) -> None:
+    def _skip_stages(self) -> None:
         with self._mutex:
             for step in self._report.steps:
-                if step.stage in ("build", "deploy"):
+                if step.stage in self._skipped:
                     step.status, step.failure = "skipped", SAME_BUILD
-        if self._firmware:
+        if self._firmware and "deploy" in self._skipped:
             self._actions.restart(self.config.device)
 
     def _save_uart_log(self, device: str) -> None:
@@ -429,7 +431,8 @@ class Run:
         return failure
 
     def _flash(self) -> tuple[str, str]:
-        return self._actions.flash(self.config.device, self._firmware)
+        failure, text = self._actions.flash(self.config.device, self._firmware)
+        return failure, self._flash_reason + text
 
     def _test(self, step: PipelineStep) -> tuple[str, str]:
         return self._actions.test(self.config.device, self._firmware, step)

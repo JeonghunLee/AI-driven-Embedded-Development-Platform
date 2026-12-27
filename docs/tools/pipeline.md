@@ -478,9 +478,21 @@ With `-c`, a run after the first one skips build, deploy, and flash:
 | Situation | Runs |
 |---|---|
 | **Same source, and the run before has passed** | Only the tests. A virtual board is reset first; for a real one, begin the tests with `power = "cycle"` |
+| Same source, but **another firmware is on the board** | Deploy, flash, and the tests. The log of `flash` has the reason |
+| A program was added or updated in a folder of the search path, for example a new compiler | Everything |
 | New commit, changed file, or new file that Git does not ignore | Everything |
 | The run before has failed | Everything, because the board may be in a bad state |
 | The folder is not in Git | Everything, every time |
+
+!!! info "How the firmware on the board is checked"
+    Before each repeated run, the runner compares the board with the firmware file. It writes nothing, so the flash memory does not wear out.
+
+    | Board | How |
+    |---|---|
+    | Virtual | The checksum of the file that was started |
+    | ESP32 with `openocd` | The board tells the checksum of the firmware that it runs |
+    | Other board with `openocd` | OpenOCD compares the flash with the file, then **restarts the board** |
+    | Without `openocd` | Not possible: the runner trusts the last run |
 
 | Exit code | Meaning |
 |---|---|

@@ -1,5 +1,6 @@
 """Check firmware files and look up their functions."""
 
+import hashlib
 import struct
 from bisect import bisect_right
 from pathlib import Path
@@ -24,6 +25,10 @@ def read_elf(path: Path) -> bytes:
     if data[:4] != b"\x7fELF":
         raise ToolError(f"{path} is not an ELF file.")
     return data
+
+
+def checksum(data: bytes) -> str:
+    return hashlib.sha256(data).hexdigest()
 
 
 def read_arm_firmware(path: Path) -> bytes:

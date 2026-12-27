@@ -145,7 +145,7 @@ def run_config(config: PipelineConfig, arguments: argparse.Namespace) -> int:
         lock_board(config, arguments.wait)
     end = time.monotonic() + arguments.minutes * 60 if arguments.minutes else float("inf")
     reports, stopped, text = [], "", not arguments.json
-    build = SameBuild(config.directory) if getattr(arguments, "continuous", False) else None
+    build = SameBuild(config.directory, config.variables.get("PATH")) if getattr(arguments, "continuous", False) else None
     results.planned, results.interval = planned, arguments.interval
     try:
         for number in range(1, (planned or MOST_RUNS) + 1):

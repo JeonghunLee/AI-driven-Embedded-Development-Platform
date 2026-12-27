@@ -467,7 +467,7 @@ Repeated tests are the main work of the local LLM.
 
 !!! info "Available now"
     The command **`lnxdev-pipeline`** runs pipelines without MCP and repeats them. Its steps run strictly one after another: build, deploy, flash, UART log, UART commands with limits, power on reset with an SCPI power supply, SSH commands, GDB, and any command, for example a script for a Digilent device. See [Pipeline Runner](tools/pipeline.md).
-    With `--continuous`, only the tests are repeated while the source stays the same. The checks of the toolchain and of the firmware checksum on the board are planned.
+    With `--continuous`, only the tests are repeated while the source, the programs, and the firmware on the board stay the same.
     After a failure on the board, `check` steps measure with the instruments. `run_pipeline` and `delegate_work` use the same code through MCP.
     Each pipeline has its own folder in `mcp/pipeline_runner/`, with its settings and a script, as in [Pipeline Runner](tools/pipeline.md#configure).
 

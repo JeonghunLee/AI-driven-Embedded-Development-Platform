@@ -30,7 +30,7 @@ memory = {{0x20000100 + 4 * n: word for n, word in enumerate(frame + [0] * 8)}}
 memory |= {{0xE000ED28: 0x8200, 0xE000ED2C: 0x40000000, 0xE000ED38: 0x40021018}}
 
 def run(command):
-    if command.startswith("program") and "bad.elf" in command:
+    if command.startswith(("program", "verify_image")) and "bad.elf" in command:
         raise ValueError("** Verify Failed **")
     if command == "[target current] curstate":
         return state["now"]
@@ -95,6 +95,15 @@ def probe(tmp_path, connect, monkeypatch):
         return [line for line in lines if line != "version"]
 
     return _log
+
+
+def test_firmware_on_the_board_is_compared_without_writing(probe, tmp_path):
+    config = str(tmp_path / "configs" / "board-c.cfg")
+    assert openocd.other_firmware(config, tmp_path / "good.elf") == ""
+    assert probe()[1:-1] == ["reset halt", f"verify_image {{{tmp_path}/good.elf}}", "reset run"]
+    assert "Verify Failed" in openocd.other_firmware(config, tmp_path / "bad.elf")
+    commands = probe()
+    assert commands[-2:] == ["reset run", "end running"] and not any(line.startswith("program") for line in commands)
 
 
 async def call(client, tool, **arguments):

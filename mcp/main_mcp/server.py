@@ -890,7 +890,7 @@ def delegate_work(
     results = pipeline_runs.result_folder(config, load_result_dir())
 
     results.planned = repeat
-    build = SameBuild(config.directory) if continuous else None
+    build = SameBuild(config.directory, config.variables.get("PATH")) if continuous else None
 
     def run(same_build: bool) -> PipelineReport:
         run_id = pipeline_runs.start(config, results, same_build)
