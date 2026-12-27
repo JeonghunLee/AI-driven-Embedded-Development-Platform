@@ -239,7 +239,7 @@ def write_comment(pipeline: PipelineConfig, job: ResultFolder, reports: list[Pip
             counts.setdefault(f"{step.stage}.{step.name}", Counter())[step.status] += 1
     lines = [f"# Test Result: {sum(report.passed for report in reports)} of {len(reports)} runs passed", ""]
     if links.index:
-        lines += [f"Go to the [Test Results Index]({links.index})", ""]
+        lines += [f"Go to the [Execution Results Index]({links.index})", ""]
     lines += [*times.table(), "", "## Test Summary", ""]
     known: dict[str, dict[str, str]] = {}
     if job.tests:

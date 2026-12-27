@@ -4,7 +4,7 @@
 
 !!! abstract "Patch Results"
     Every **patch** of a target source: which bug it fixes, which test has found the bug, what the analysis says, and whether the same test passes now.
-    [Test Results](index.md) · [From a Failure to a Patch](../pipeline/overview.md#from-a-failure-to-a-patch) · [Code Modification](../code-modification.md)
+    [Execution Results](index.md) · [From a Failure to a Patch](../pipeline/overview.md#from-a-failure-to-a-patch) · [Code Modification](../code-modification.md)
 
     | Section | What it shows |
     |---|---|

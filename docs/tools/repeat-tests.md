@@ -197,7 +197,7 @@ Do it once, step by step, in [Setup GitHub](../github-setup.md).
 |---|---|
 | Result | A comment with one row for each test: what it checks, its result, and a link to its values. Below are the failure rate with its likely range (95 % confidence), the board, and the pictures. A pipeline also lists its steps |
 | Times | How long the request waited for the server, and how long the runs and the report took |
-| **Links** | The TEST_IDs link to the page of this job on this site, and the first line to the index of all [Test Results](../tests/index.md). Each result page leads back to this index. It needs `[db_branch]` in `server.toml` |
+| **Links** | The TEST_IDs link to the page of this job on this site, and the first line to the index of all [Execution Results](../tests/index.md). Each result page leads back to this index. It needs `[db_branch]` in `server.toml` |
 | Full report | `result/reports`, with the failures and the summary, if `result_dir` is set; the logs of each run are in `result/<job_id>` |
 | Device in use | A board of a pipeline: the issue keeps its label and waits for the next start. An instrument of a test: the runner waits up to 10 minutes; if it is still in use, the label is `test:repeat` again |
 

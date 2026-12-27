@@ -17,7 +17,7 @@ from pathlib import Path
 
 RESULTS = "docs/tests"
 MARKER = "<!-- result-tabs -->"
-PARTS = ("issue-table", "db-list", "server-list", "continuous-table", "recent-table", "patch-table", "patch-details")  # markers of the pages Pytest, Pipeline, and Patch Results
+PARTS = ("issue-table", "db-list", "server-list", "continuous-table", "recent-table", "patch-table", "patch-details", "ci-cd-table", "ci-cd-recent")  # markers of the pages Pytest, Pipeline, Patch, and CI/CD Results
 ROWS = 50  # in each tab
 ALL_ROWS = 200  # of the GitHub issues
 RECENT = 30
@@ -25,13 +25,15 @@ MOST_TESTS = 4  # of a pipeline in one row; the result page has all
 PAGES = {"test": ("pytest-results.md", "Pytest Results"), "pipeline": ("pipeline-results.md", "Pipeline Results")}
 SERVER_FILE, SERVER_PAGE = "server.json", "remote-server.md"
 PATCH_FILE, PATCH_PAGE = "patches.json", "patch-results.md"
+CI_CD, CI_CD_PAGE, CI_CD_TITLE = "ci-cd", "ci-cd-results.md", "CI/CD Results"  # CI_ID and CD_ID; each server has its own page as well
+CI_CD_ID = re.compile(r"(?:CI|CD)-[A-Z0-9]+-\d{3}")
 EARLIER_ISSUES = {  # before results had the number of their issue
     "20261226-085004-board-test": 9, "20261226-085144-board-test": 10, "20261226-130508-board-test": 11,
     "20261226-131434-board-test": 12, "20261226-133004-board-test": 13, "20261226-141330-board-test": 14,
 }  # fmt: skip
 SAME = 10  # other results of the same test on a result page
 JOB = re.compile(r"[\w.-]+")
-RESULT_HEAD = "| Date | TEST_ID | PIPELINE_ID | Server | Target Board | Mode | Result | Failed runs |"
+RESULT_HEAD = "| Date | TEST_ID | PIPELINE_ID, CI_ID, or CD_ID | Server | Target Board | Mode | Result | Failed runs |"
 
 
 def git(*arguments: str) -> str:
@@ -199,6 +201,44 @@ def result_parts(results: list[dict], kind: str, known: dict[str, str], servers:
     }
 
 
+def ci_cd_parts(results: list[dict], known: dict[str, str], server: str = "") -> dict[str, str]:
+    """Return the tables of the page CI/CD Results. With the name of a server only its results, for the page in its folder."""
+    own = [data for data in results if kind_of(data) == CI_CD and (not server or known.get(data["server"], data["server"]) == server)]
+    own.sort(key=lambda data: data["job_id"], reverse=True)
+    if not own:
+        return dict.fromkeys(("ci-cd-table", "ci-cd-recent"), "There are no results yet.")
+    folder = "../" if server else ""
+    state: dict[tuple[str, str], list] = {}  # the newest result of each ID and server, and all runs
+    recent = []
+    for data in own:
+        statistics, builds = data["statistics"], data.get("builds", {})
+        names, page = CI_CD_ID.findall(data["pipeline"]), f"{folder}{data['server']}/{data['job_id']}.md"
+        end = f"**{'failed' if statistics['failed_runs'] else 'passed'}** |"
+        place = f"{server_link(data['server'], known, folder)} | {branch_link(data)} |"
+        for name in names:
+            row_of = f"| **{name}** | {data.get('target_board', data['board']) if name.startswith('CD') else '-'} | {_text(builds.get(name, '-'))} | {end} [{date_of(data)}]({page}) |"
+            state.setdefault((name, known.get(data["server"], data["server"])), [row_of, 0, place])[1] += statistics["runs"]
+        links = [", ".join(f"[{name}]({page})" for name in names if name.startswith(kind)) or "-" for kind in ("CI", "CD")]
+        recent.append(f"| {' | '.join(links)} | {issue_link(data) or '-'} | {end} {statistics['failed_runs']} of {statistics['runs']} | {date_of(data)} | {place}")
+    order = sorted(state.items(), key=lambda entry: (not entry[0][0].startswith("CI"), entry[0]))  # CI comes before CD
+    count = f"Latest {RECENT} of {len(recent)}.\n\n" if len(recent) > RECENT else ""
+    return {
+        "ci-cd-table": _table(
+            "| CI_ID or CD_ID | Target Board | Build | Latest Result | Latest Date | Execution Count | Server | DB Branch |",
+            [f"{row_of} {runs} | {place}" for _, (row_of, runs, place) in order],
+        ),
+        "ci-cd-recent": count + _table("| CI_ID | CD_ID | Issue | Result | Failed runs | Date | Server | DB Branch |", recent[:RECENT]),
+    }
+
+
+def ci_cd_page(server: str, results: list[dict], known: dict[str, str]) -> str:
+    """Return the page CI/CD Results of one server."""
+    parts = ci_cd_parts(results, known, server)
+    lines = [f"# CI/CD Results of {server}", "", f"Go Back to all [{CI_CD_TITLE}](../{CI_CD_PAGE}) · See the [boards and programs of {server}](server.md)", ""]
+    lines += ["## State Today", "", "One row for each CI_ID and CD_ID.", "", parts["ci-cd-table"], "", "## Recent Jobs", "", "The newest first.", "", parts["ci-cd-recent"]]
+    return "\n".join(lines) + "\n"
+
+
 def fill(text: str, tables: str | dict[str, str]) -> str:
     """Put the tables of a page in the place of their markers."""
     if isinstance(tables, str):
@@ -250,8 +290,8 @@ def add_ways_back(results: list[dict], root: Path, known: dict[str, str]) -> Non
     """
     results.sort(key=lambda data: data["job_id"], reverse=True)
     for data in results:
-        file, title = PAGES[kind_of(data)]
-        back = f"Go Back to the [Test Results Index](../index.md) or to all [{title}](../{file})"
+        file, title = (PAGES | {CI_CD: (CI_CD_PAGE, CI_CD_TITLE)})[kind_of(data)]
+        back = f"Go Back to the [Execution Results Index](../index.md) or to all [{title}](../{file})"
         page = root / RESULTS / data["server"] / f"{data['job_id']}.md"
         lines = page.read_text(encoding="utf-8").rstrip().split("\n")
         same = [other for other in results if test_of(other) == test_of(data)]
@@ -475,6 +515,7 @@ def server_table(servers: dict[str, dict], results: list[dict], root: Path, know
             boards, instruments, pipelines = _names(data["interfaces"], 1), _names(data["equipment"], 0), _names(data["pipelines"], 0)
             cells = [version_links(data["version"]), data["system"][0][1], boards, instruments, tests, pipelines, latest]
             (root / RESULTS / name / "server.md").write_text(page, encoding="utf-8")
+            (root / RESULTS / name / "ci-cd.md").write_text(ci_cd_page(name, results, known), encoding="utf-8")
             lines.append(_row([f"**[{name}]({name}/server.md)**", *cells]))
         except (KeyError, IndexError, TypeError):  # only results, from before servers described themselves
             lines.append(_row([name, "not described", "-", "-", "-", "-", "-", latest]))
@@ -573,16 +614,21 @@ def tab(branch: str, own: list[dict], known: dict[str, str]) -> str:
     return f'=== "{branch}{servers and f": {servers}"}"\n\n' + "\n".join(f"    {line}" if line else "" for line in lines)
 
 
-def server_menu(root: Path) -> list[tuple[str, str]]:
-    """Return title and page of each server that has described itself, for the menu."""
-    return [(page.parent.name, f"tests/{page.parent.name}/server.md") for page in sorted((root / RESULTS).glob("*/server.md"))]
+def server_menu(root: Path) -> dict[str, list[tuple[str, str]]]:
+    """Return title and page of each server that has described itself, for the two entries All Servers in the menu."""
+    return {
+        f"tests/{all_servers}": [(page.parent.name, f"tests/{page.parent.name}/{name}") for page in sorted((root / RESULTS).glob(f"*/{name}"))]
+        for all_servers, name in ((SERVER_PAGE, "server.md"), (CI_CD_PAGE, "ci-cd.md"))
+    }
 
 
-def add_to_menu(config: Path, servers: list[tuple[str, str]]) -> None:
+def add_to_menu(config: Path, menu: dict[str, list[tuple[str, str]]]) -> None:
     """Write the servers into mkdocs.yml, below All Servers. An older release has no such entry and stays as it is."""
     text = config.read_text(encoding="utf-8")
-    entries = "".join(f"\n          - {title}: {page}" for title, page in servers)
-    config.write_text(re.sub(rf"^          - All Servers: {RESULTS.removeprefix('docs/')}/{SERVER_PAGE}$", lambda found: found[0] + entries, text, flags=re.MULTILINE), encoding="utf-8")
+    for all_servers, servers in menu.items():
+        entries = "".join(f"\n          - {title}: {page}" for title, page in servers)
+        text = re.sub(rf"^          - All Servers: {re.escape(all_servers)}$", lambda found: found[0] + entries, text, flags=re.MULTILINE)
+    config.write_text(text, encoding="utf-8")
 
 
 def collect(root: Path) -> dict[str, str | dict[str, str]]:
@@ -595,14 +641,14 @@ def collect(root: Path) -> dict[str, str | dict[str, str]]:
     tabs = "\n\n".join(tab(branch, own, known) for branch, own in branches.items()) or "There are no results yet."
     add_ways_back(results, root, known)
     found = [(server, patch) for server, own in patches.items() for patch in own]
-    return {"index.md": tabs, PATCH_PAGE: patch_parts(found, results, known), SERVER_PAGE: server_table(servers, results, root, known)} | {
+    return {"index.md": tabs, CI_CD_PAGE: ci_cd_parts(results, known), PATCH_PAGE: patch_parts(found, results, known), SERVER_PAGE: server_table(servers, results, root, known)} | {
         name: result_parts(results, kind, known, servers) for kind, (name, _) in PAGES.items()
     }
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Add the test results of all db branches to the documentation.")
-    parser.add_argument("--index", type=Path, default=Path(RESULTS) / "index.md", help="the page that gets the tabs; the pages for tests and pipelines are next to it")
+    parser.add_argument("--index", type=Path, default=Path(RESULTS) / "index.md", help="the page that gets the tabs; the pages for CI/CD, tests, pipelines, and patches are next to it")
     index = parser.parse_args().index
     Path(RESULTS).mkdir(parents=True, exist_ok=True)
     for name, tables in collect(Path()).items():

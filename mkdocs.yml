@@ -61,13 +61,16 @@ nav:
           - Fixtures: test-framework/fixtures.md
   - Test & Analysis Guide:
       - Linux Analysis: linux-analysis.md
-  - Test Results:
+  - Execution Results:
       - Overview: tests/index.md
       - Results by Server:      # scripts/add_results.py adds one entry for each server
           - All Servers: tests/remote-server.md
-      - Pytest Results: tests/pytest-results.md
-      - Pipeline Results: tests/pipeline-results.md
-  - Patch Results: tests/patch-results.md
+      - CI/CD Results:          # and here as well
+          - All Servers: tests/ci-cd-results.md
+      - Test Results:
+          - Pytest Results: tests/pytest-results.md
+          - Pipeline Results: tests/pipeline-results.md
+      - Patch Results: tests/patch-results.md
   - Go To My Profile Page: https://jeonghunlee.github.io/project_ai.html#mcp-based-linux-development-server
 
 plugins:

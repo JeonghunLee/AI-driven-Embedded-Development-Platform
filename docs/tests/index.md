@@ -1,9 +1,9 @@
-# Test Results
+# Execution Results
 
 <br/>
 
-!!! abstract "Test Results"
-    The results of the development servers. Each server has its own **DB Branch**: a Git branch that stores only test results, like a database.
+!!! abstract "Execution Results"
+    What the development servers have done: builds, deployments, tests, pipelines, and patches. Each server has its own **DB Branch**: a Git branch that stores only test results, like a database.
     [Pipeline reports](../tools/pipeline.md#reports) · [Repeat tests with GitHub issues](../tools/repeat-tests.md)
 
 ## Result Pages
@@ -12,10 +12,11 @@
 
 | Page | Shows |
 |---|---|
+| **[Results by Server](remote-server.md)** | Operating system, installed programs, interfaces, and equipment of the server that did the work |
+| **[CI/CD Results](ci-cd-results.md)** | Builds and what is on the boards, by `CI_ID` and `CD_ID`; one page for each server |
 | **[Pytest Results](pytest-results.md)** | Tests of the Target Board and its instruments, by TEST_ID |
 | **[Pipeline Results](pipeline-results.md)** | Several steps in order, such as build, flash, and test, by pipeline |
 | **[Patch Results](patch-results.md)** | Patches of the target source, with the test that has found the bug and the analysis |
-| **[Results by Server](remote-server.md)** | Operating system, installed programs, interfaces, and equipment of the server that ran the tests |
 
 Each result names its **Target Board**, the equipment, the mode (`mock` or `hil`), and the tested commit, and leads back to these pages.
 
