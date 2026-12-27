@@ -1,0 +1,12 @@
+.                                                                        [100%]
+PASS CT-DIGILENT-015 MOCK
+  level_100hz_v 0.9999999999999972
+  level_1000hz_v 0.9999999999999982
+  level_10000hz_v 0.9999999999999969
+  level_100000hz_v 0.999999999999998
+  gain_100hz 1.0
+  gain_1000hz 1.0
+  gain_10000hz 1.0
+  gain_100000hz 1.0
+  wiring W1 to 1+ and 2+, GND to 1- and 2-
+1 passed in 0.15s

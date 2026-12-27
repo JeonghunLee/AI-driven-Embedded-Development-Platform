@@ -1,0 +1,72 @@
+{
+  "run_id": "20261228-021713-board-test",
+  "server": "Server-JH",
+  "started": "2026-12-28T02:17:15+09:00",
+  "step": "test.tests",
+  "status": "passed",
+  "seconds": 1.6,
+  "values": {},
+  "tests": {
+    "CT-DIGILENT-015": {
+      "mode": "mock",
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 0.032,
+      "values": {
+        "level_100hz_v": [
+          0.9999999999999972,
+          0.9999999999999972,
+          0.9999999999999972
+        ],
+        "level_1000hz_v": [
+          0.9999999999999982,
+          0.9999999999999982,
+          0.9999999999999982
+        ],
+        "level_10000hz_v": [
+          0.9999999999999969,
+          0.9999999999999969,
+          0.9999999999999969
+        ],
+        "level_100000hz_v": [
+          0.999999999999998,
+          0.999999999999998,
+          0.999999999999998
+        ],
+        "gain_100hz": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "gain_1000hz": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "gain_10000hz": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "gain_100000hz": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "description": "Sweep W1 from 100 Hz to 100 kHz and check a flat response with the network analyzer",
+      "category": "functional",
+      "fixture_id": "FIXTURE-027",
+      "picture": "The level at each frequency from 100 Hz to 100 kHz. Both lines should be flat and equal. A line that falls to the right means that something weakens high frequencies.",
+      "sources": "",
+      "why": "",
+      "measured": "",
+      "terms": {},
+      "hw_ids": []
+    }
+  },
+  "failure": "",
+  "issues": [],
+  "log": "run-002-test-tests.log"
+}
