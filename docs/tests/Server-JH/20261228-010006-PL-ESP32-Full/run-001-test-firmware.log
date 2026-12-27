@@ -1,0 +1,115 @@
+EEE                                                                      [100%]
+==================================== ERRORS ====================================
+________________________ ERROR at setup of test_memory _________________________
+
+request = <SubRequest 'fixture_020' for <Function test_memory>>
+
+    @​pytest.fixture
+    def fixture_020(request: pytest.FixtureRequest) -> Iterator[Fixture020]:
+        mode = effective_fixture_mode(request)
+        uart = HILBoardUART() if mode == "hil" else MockBoardUART()
+        backtrace = Backtrace() if mode == "hil" else MockBacktrace()
+>       with connected(uart, backtrace):
+
+../mcp/pytest/fixtures/fixture_020_esp32_firmware.py:40: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/lib/python3.12/contextlib.py:137: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+../mcp/pytest/fixtures/compose.py:19: in connected
+    part.connect()
+../mcp/pytest/test_tools/backtrace.py:15: in connect
+    self._functions = Functions(read_elf(firmware_of(board_with("serial")[0])))
+                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+board = 'BD-ESP32'
+
+    def firmware_of(board: str) -> Path:
+        """Return the firmware of the pipeline that has the name of the board."""
+        from main_mcp.config import load_pipelines
+    
+        pipeline = load_pipelines()[0].get(board)
+        if not pipeline or not pipeline.firmware:
+>           raise RuntimeError(f"No pipeline {board} with a firmware, so the names of the functions are unknown.")
+E           RuntimeError: No pipeline BD-ESP32 with a firmware, so the names of the functions are unknown.
+
+../mcp/pytest/profilers/firmware_profiler.py:17: RuntimeError
+_________________________ ERROR at setup of test_tasks _________________________
+
+request = <SubRequest 'fixture_020' for <Function test_tasks>>
+
+    @​pytest.fixture
+    def fixture_020(request: pytest.FixtureRequest) -> Iterator[Fixture020]:
+        mode = effective_fixture_mode(request)
+        uart = HILBoardUART() if mode == "hil" else MockBoardUART()
+        backtrace = Backtrace() if mode == "hil" else MockBacktrace()
+>       with connected(uart, backtrace):
+
+../mcp/pytest/fixtures/fixture_020_esp32_firmware.py:40: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/lib/python3.12/contextlib.py:137: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+../mcp/pytest/fixtures/compose.py:19: in connected
+    part.connect()
+../mcp/pytest/test_tools/backtrace.py:15: in connect
+    self._functions = Functions(read_elf(firmware_of(board_with("serial")[0])))
+                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+board = 'BD-ESP32'
+
+    def firmware_of(board: str) -> Path:
+        """Return the firmware of the pipeline that has the name of the board."""
+        from main_mcp.config import load_pipelines
+    
+        pipeline = load_pipelines()[0].get(board)
+        if not pipeline or not pipeline.firmware:
+>           raise RuntimeError(f"No pipeline {board} with a firmware, so the names of the functions are unknown.")
+E           RuntimeError: No pipeline BD-ESP32 with a firmware, so the names of the functions are unknown.
+
+../mcp/pytest/profilers/firmware_profiler.py:17: RuntimeError
+_____________________ ERROR at setup of test_slow_command ______________________
+
+request = <SubRequest 'fixture_020' for <Function test_slow_command>>
+
+    @​pytest.fixture
+    def fixture_020(request: pytest.FixtureRequest) -> Iterator[Fixture020]:
+        mode = effective_fixture_mode(request)
+        uart = HILBoardUART() if mode == "hil" else MockBoardUART()
+        backtrace = Backtrace() if mode == "hil" else MockBacktrace()
+>       with connected(uart, backtrace):
+
+../mcp/pytest/fixtures/fixture_020_esp32_firmware.py:40: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/lib/python3.12/contextlib.py:137: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+../mcp/pytest/fixtures/compose.py:19: in connected
+    part.connect()
+../mcp/pytest/test_tools/backtrace.py:15: in connect
+    self._functions = Functions(read_elf(firmware_of(board_with("serial")[0])))
+                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+board = 'BD-ESP32'
+
+    def firmware_of(board: str) -> Path:
+        """Return the firmware of the pipeline that has the name of the board."""
+        from main_mcp.config import load_pipelines
+    
+        pipeline = load_pipelines()[0].get(board)
+        if not pipeline or not pipeline.firmware:
+>           raise RuntimeError(f"No pipeline {board} with a firmware, so the names of the functions are unknown.")
+E           RuntimeError: No pipeline BD-ESP32 with a firmware, so the names of the functions are unknown.
+
+../mcp/pytest/profilers/firmware_profiler.py:17: RuntimeError
+FAIL CT-ESP32-001 HIL
+FAIL CT-ESP32-005 HIL
+FAIL CT-ESP32-006 HIL
+=========================== short test summary info ============================
+ERROR ../mcp/pytest/test_cases/test_fixture_020_esp32_firmware.py::test_memory
+ERROR ../mcp/pytest/test_cases/test_fixture_020_esp32_firmware.py::test_tasks
+ERROR ../mcp/pytest/test_cases/test_fixture_020_esp32_firmware.py::test_slow_command
+3 errors in 0.25s

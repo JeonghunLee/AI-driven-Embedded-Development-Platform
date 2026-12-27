@@ -1,0 +1,132 @@
+{
+  "run_id": "20261228-010006-PL-ESP32-Full",
+  "server": "Server-JH",
+  "started": "2026-12-28T01:00:33+09:00",
+  "step": "test.firmware",
+  "status": "failed",
+  "seconds": 1.8,
+  "values": {},
+  "tests": {
+    "CT-ESP32-001": {
+      "mode": "hil",
+      "passed": 0,
+      "failed": 1,
+      "skipped": 0,
+      "seconds": 0.02,
+      "values": {},
+      "description": "Measure the free memory of the ESP32, and whether a test uses it up",
+      "category": "functional",
+      "fixture_id": "FIXTURE-020",
+      "picture": "",
+      "sources": "",
+      "why": "",
+      "measured": "",
+      "terms": {},
+      "hw_ids": []
+    },
+    "CT-ESP32-005": {
+      "mode": "hil",
+      "passed": 0,
+      "failed": 1,
+      "skipped": 0,
+      "seconds": 0.021,
+      "values": {},
+      "description": "FreeRTOS measures the time of each task: the task work needs a quarter of one processor",
+      "category": "timing",
+      "fixture_id": "FIXTURE-020",
+      "picture": "",
+      "sources": "",
+      "why": "",
+      "measured": "",
+      "terms": {},
+      "hw_ids": []
+    },
+    "CT-ESP32-006": {
+      "mode": "hil",
+      "passed": 0,
+      "failed": 1,
+      "skipped": 0,
+      "seconds": 0.019,
+      "values": {},
+      "description": "Send a command letter by letter with pauses, as from a computer that is very busy: the ESP32 must still run it",
+      "category": "communication",
+      "fixture_id": "FIXTURE-020",
+      "picture": "",
+      "sources": "",
+      "why": "",
+      "measured": "",
+      "terms": {},
+      "hw_ids": []
+    }
+  },
+  "failure": "Exit code 1.",
+  "issues": [
+    {
+      "level": "error",
+      "line": 2,
+      "count": 1,
+      "text": "==================================== ERRORS ===================================="
+    },
+    {
+      "level": "error",
+      "line": 3,
+      "count": 1,
+      "text": "________________________ ERROR at setup of test_memory _________________________"
+    },
+    {
+      "level": "error",
+      "line": 34,
+      "count": 3,
+      "text": ">           raise RuntimeError(f\"No pipeline {board} with a firmware, so the names of the functions are unknown.\")"
+    },
+    {
+      "level": "error",
+      "line": 35,
+      "count": 3,
+      "text": "E           RuntimeError: No pipeline BD-ESP32 with a firmware, so the names of the functions are unknown."
+    },
+    {
+      "level": "error",
+      "line": 37,
+      "count": 3,
+      "text": "../mcp/pytest/profilers/firmware_profiler.py:17: RuntimeError"
+    },
+    {
+      "level": "error",
+      "line": 38,
+      "count": 1,
+      "text": "_________________________ ERROR at setup of test_tasks _________________________"
+    },
+    {
+      "level": "error",
+      "line": 73,
+      "count": 1,
+      "text": "_____________________ ERROR at setup of test_slow_command ______________________"
+    },
+    {
+      "level": "error",
+      "line": 112,
+      "count": 1,
+      "text": "ERROR ../mcp/pytest/test_cases/test_fixture_020_esp32_firmware.py::test_memory"
+    },
+    {
+      "level": "error",
+      "line": 113,
+      "count": 1,
+      "text": "ERROR ../mcp/pytest/test_cases/test_fixture_020_esp32_firmware.py::test_tasks"
+    },
+    {
+      "level": "error",
+      "line": 114,
+      "count": 1,
+      "text": "ERROR ../mcp/pytest/test_cases/test_fixture_020_esp32_firmware.py::test_slow_command"
+    },
+    {
+      "level": "error",
+      "line": 115,
+      "count": 1,
+      "text": "3 errors in 0.25s"
+    }
+  ],
+  "log": "run-001-test-firmware.log"
+}
