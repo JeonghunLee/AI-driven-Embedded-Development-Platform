@@ -1,3 +1,5 @@
+from collections import Counter
+
 import pytest
 
 from conftest import CTResultRecorder
@@ -17,7 +19,7 @@ COPPER = {"front": "board-F_Cu.gbr", "back": "board-B_Cu.gbr"}
     fixture_id="FIXTURE-024",
     fixture_mode="mock",
     description="Read the files for the factory with Gerbv: every layer, the size of the board, and copper near the edge",
-    picture="The board as the factory gets it: blue is the copper on the front, orange on the back, and white are the holes. All layers must lie inside the black frame and fit on each other. A layer that is moved or missing means that the files were exported wrongly.",
+    picture="A small example board, not the AM62 board, as the factory gets it: blue is the copper on the front, orange on the back, and white are the holes. The red lines show the measured size: 0.1 mm more than ordered is right, because the black line itself is 0.1 mm wide. All layers must lie inside the black frame and fit on each other. A layer that is moved or missing means that the files were exported wrongly.",
     terms=["Gerber", "Layout", "Clearance"],
     why="The factory builds exactly what is in these files, not what the PCB program shows. A missing or moved layer is noticed only when the finished boards arrive. Copper too close to the edge is cut by the milling machine.",
     measured="`width_mm` and `height_mm` are the size of the board. `..._to_edge_mm` is the smallest distance between copper and the edge.",
@@ -26,7 +28,7 @@ def test_pcb_layers(fixture_024: Fixture024, ct_result: CTResultRecorder, tmp_pa
     pcb = fixture_024.pcb
     left, lower, right, upper = pcb.layer(BOARD / "board-Edge_Cuts.gbr", SIZE).box()
     ct_result.metrics.update({"width_mm": round(right - left, 2), "height_mm": round(upper - lower, 2)})
-    with ct_result.sub_test("Size of the board", pcb.drawing(BOARD)):
+    with ct_result.sub_test("Size of the board", pcb.drawing(BOARD, title=f"Example board: {right - left:.1f} x {upper - lower:.1f} mm, ordered {SIZE[0]:.0f} x {SIZE[1]:.0f} mm", size=(right - left, upper - lower))):
         assert (right - left, upper - lower) == pytest.approx(SIZE, abs=0.2)  # the line itself is 0.1 mm wide
     for name, file in COPPER.items():
         box = pcb.layer(BOARD / file, SIZE).box()
@@ -46,7 +48,7 @@ def test_pcb_layers(fixture_024: Fixture024, ct_result: CTResultRecorder, tmp_pa
     fixture_id="FIXTURE-024",
     fixture_mode="mock",
     description="Compare the holes with the copper on both sides, and find a drill file that is moved by 0.5 mm",
-    picture="The holes, in white, on the copper of both sides. Each hole should be in the middle of its round pad. If all are moved in the same direction, the drill file has another origin than the layers.",
+    picture="The same small example board, not the AM62 board. Every hole of the drill file has a red circle and a number: 1 to 4 are for the pins of a connector, 5 to 7 for the screws. Each hole should be in the middle of its round pad. If all are moved in the same direction, the drill file has another origin than the layers.",
     terms=["Drill file", "Ring", "Gerber"],
     why="The holes are in another file than the copper. If both do not have the same origin, every hole is beside its pad, and the whole order is waste. So the test also moves the holes by 0.5 mm on purpose and must find it.",
     measured="`holes` is their number. `..._ring_mm` is the narrowest copper around a hole on this side.",
@@ -54,7 +56,9 @@ def test_pcb_layers(fixture_024: Fixture024, ct_result: CTResultRecorder, tmp_pa
 def test_pcb_holes(fixture_024: Fixture024, ct_result: CTResultRecorder) -> None:
     pcb, holes = fixture_024.pcb, read_drill(BOARD / "board.drl")
     ct_result.metrics["holes"] = len(holes)
-    with ct_result.sub_test("There are holes", pcb.drawing(BOARD)):
+    count = Counter(hole.diameter for hole in holes)
+    title = f"Example board: {len(holes)} holes: " + ", ".join(f"{number} x {size} mm" for size, number in sorted(count.items()))
+    with ct_result.sub_test("There are holes", pcb.drawing(BOARD, title=title, holes=holes)):
         assert holes
     for name, file in COPPER.items():
         copper = pcb.layer(BOARD / file, SIZE)

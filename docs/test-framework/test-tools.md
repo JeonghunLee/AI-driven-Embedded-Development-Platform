@@ -609,7 +609,7 @@ kicad-cli pcb drc --exit-code-violations --format json -o drc.json board.kicad_p
 With `--exit-code-violations`, a broken rule fails the step.
 
 !!! example "Screen: the circuit diagram that is checked"
-    The picture of `CT-PCB-005`: the example in `mcp/pytest/test_tools/pcb/filter/`.
+    The picture of `CT-PCB-005`: the small example in `mcp/pytest/test_tools/pcb/filter/`, not the circuit of the AM62A7 board. The title shows the number of mistakes that KiCad has found.
 
     ![A connector with three pins, a resistor of 1 kOhm, and a capacitor of 100 nF](../imgs/pcb_kicad_circuit.svg)
 
@@ -871,15 +871,27 @@ Look at what the factory really gets.
 Shows and exports the Gerber files, layer by layer. This is the last look at what the factory really gets.
 
 !!! example "Screen: all layers of a board"
-    The picture of `CT-PCB-003`: the example board in `mcp/pytest/test_tools/pcb/example/`.
+    The picture of `CT-PCB-003`: the small example board in `mcp/pytest/test_tools/pcb/example/`, not the board of the AM62A7.
 
     ![A board with blue copper on the front, an orange track on the back, and white holes in round pads](../imgs/pcb_layers.svg)
 
     | On the screen | Meaning |
     |---|---|
-    | **Black frame** | The edge of the board, 50 mm x 30 mm |
+    | **Black frame** | The edge of the board |
+    | **Red lines** | The measured size. It is 0.1 mm more than the ordered 50 mm x 30 mm, because the black line itself is 0.1 mm wide |
     | **Blue**, **orange** | Copper on the front and on the back |
     | **White circles** | Holes. Each one must be in the middle of its round pad |
+
+!!! example "Screen: the holes of the same board"
+    The picture of `CT-PCB-004`.
+
+    ![The same board with a red circle and a number from 1 to 7 at each hole](../imgs/pcb_holes.svg)
+
+    | On the screen | Meaning |
+    |---|---|
+    | **Red circles** | The holes in the drill file, which is another file than the copper |
+    | **1 to 4** | Holes of 1.0 mm for the pins of a connector |
+    | **5 to 7** | Holes of 3.2 mm for the screws |
 
     If all holes are moved in the same direction, the drill file has another origin than the layers.
 
