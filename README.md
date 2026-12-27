@@ -4,6 +4,7 @@ This branch belongs to Server-JH: only this server writes here. Do not merge, ed
 
 | Job | Server | CT_ID or DV_ID | Test Pipeline | Board | Result | Failed runs |
 |---|---|---|---|---|---|---|
+| [20261228-020723-PL-Sim-Linux](docs/tests/Server-JH/20261228-020723-PL-Sim-Linux.md) | Server-JH | - | PL-Sim-Linux | MOCK BD-Sim-Linux | **passed** | 0 of 2 |
 | [20261228-020647-PL-Sim-ESP32-Full](docs/tests/Server-JH/20261228-020647-PL-Sim-ESP32-Full.md) | Server-JH | - | PL-Sim-ESP32-Full | MOCK BD-Sim-ESP32 | **passed** | 0 of 2 |
 | [20261228-020623-PL-Sim-ESP32](docs/tests/Server-JH/20261228-020623-PL-Sim-ESP32.md) | Server-JH | - | PL-Sim-ESP32 | MOCK BD-Sim-ESP32 | **passed** | 0 of 2 |
 | [20261228-020609-PL-UART-Stress](docs/tests/Server-JH/20261228-020609-PL-UART-Stress.md) | Server-JH | - | PL-UART-Stress | MOCK BD-Sim-1 | **passed** | 0 of 2 |
@@ -103,6 +104,5 @@ This branch belongs to Server-JH: only this server writes here. Do not merge, ed
 | [20261228-013925-PL-Crash-Report](docs/tests/Server-JH/20261228-013925-PL-Crash-Report.md) | Server-JH | - | PL-Crash-Report | MOCK BD-Sim-1 | **passed** | 0 of 2 |
 | [20261228-013921-board-test](docs/tests/Server-JH/20261228-013921-board-test.md) | Server-JH | CT-UART-001 | - | MOCK | **passed** | 0 of 50 |
 | [20261228-013915-PL-C-Profile](docs/tests/Server-JH/20261228-013915-PL-C-Profile.md) | Server-JH | - | PL-C-Profile | no board | **passed** | 0 of 2 |
-| [20261228-013903-PL-C-Check](docs/tests/Server-JH/20261228-013903-PL-C-Check.md) | Server-JH | - | PL-C-Check | no board | **passed** | 0 of 2 |
 
-The latest 100 of 180 reports. All are in `docs/tests`.
+The latest 100 of 181 reports. All are in `docs/tests`.
