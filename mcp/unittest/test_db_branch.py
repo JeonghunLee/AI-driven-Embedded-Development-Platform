@@ -255,6 +255,8 @@ def test_results_in_the_documentation(remote, tmp_path, monkeypatch):
     names = []
     for issue, failure in ((None, ""), (12, "broken")):
         results, reports = job(tmp_path, failure, image=True)
+        if issue:  # a pipeline that builds and flashes with IDs
+            reports[0].builds = {"CI-APP-001": "1234567", "CD-APP-001": "CI-APP-001@1234567"}
         db_branch.publish(load_pipeline("hello"), results, reports, issue=issue)
         names.append(results.path.name)
     clone = tmp_path / "clone"
@@ -275,13 +277,13 @@ def test_results_in_the_documentation(remote, tmp_path, monkeypatch):
     page = (clone / "docs/tests/pipeline-results.md").read_text()
     issues, local = page.split("## Local")
     assert "**Jobs of GitHub issues: 1**, 0 passed, 1 failed." in issues and f"{names[0]}.md" not in issues
-    assert f"| **[#12](https://github.com/owner/name/issues/12)** | [hello](server-a/{names[1]}.md) | - |" in issues
+    assert f"| **[#12](https://github.com/owner/name/issues/12)** | [hello](server-a/{names[1]}.md) | [CI-APP-001](server-a/{names[1]}.md), [CD-APP-001](server-a/{names[1]}.md) | - |" in issues
     assert f"{names[1]}.md" not in local and "-table -->" not in page and "-list -->" not in page
     branches, continuous = local.split("### Continuous")
     assert "| **[db_result_00](https://github.com/owner/name/tree/db_result_00)** | 1 |" in branches
     assert "| **[server-a](server-a/server.md)** |" in branches
     continuous, recent = continuous.split("### Recent")
-    assert f"| none | **hello** | - | mock | **passed** | [" in continuous and f"](server-a/{names[0]}.md) | 1 | [server-a]" in continuous
+    assert f"| none | **hello** | - | - | mock | **passed** | [" in continuous and f"](server-a/{names[0]}.md) | 1 | [server-a]" in continuous
     assert f"| [hello](server-a/{names[0]}.md) |" in recent
     assert f"[db_result_00](https://github.com/owner/name/blob/db_result_00/docs/tests/server-a/{names[0]}.md)" in recent
     assert "| GitHub Issue | [#12](" in (clone / f"docs/tests/server-a/{names[1]}.md").read_text()
@@ -296,7 +298,7 @@ def test_results_in_the_documentation(remote, tmp_path, monkeypatch):
     tabs = re.findall(r'^=== "(.+)"$', page, re.MULTILINE)
     assert tabs == ["Pipeline Results", "CI/CD Results", "CT Results", "Patch Results", "Hardware Results"]
     first = page.split('=== "CI/CD Results"')[0]
-    assert f"    | [hello](../server-a/{names[1]}.md) | - | none |" in first and "    All servers: [Pipeline Results](../pipeline-results.md)" in first
+    assert f"    | [hello](../server-a/{names[1]}.md) | [CI-APP-001](../server-a/{names[1]}.md), [CD-APP-001](../server-a/{names[1]}.md) | - | none |" in first and "    All servers: [Pipeline Results](../pipeline-results.md)" in first
     assert "[server-a](../server-a/server.md)" in first and "/blob/db_result_01/" in first and "| [#12](https://github.com/owner/name/issues/12) |" in first
     for name, other in (names, names[::-1]):
         text = (clone / f"docs/tests/server-a/{name}.md").read_text()
