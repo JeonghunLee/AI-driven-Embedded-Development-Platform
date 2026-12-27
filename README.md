@@ -92,7 +92,7 @@ flowchart TD
             L1["Local LLM, Ollama <br/> plan and register <br/> sort failures <br/> report to AI Agent"]
         end
 
-        subgraph Store["Result storage: result / job ID"]
+        subgraph Store["Result storage: result / BOARD_ID / JOB_ID"]
             R1[("Reports <br/> MOCK and HIL apart <br/> who, when, results")]
             R2[("Logs, unchanged <br/> UART <br/> profile")]
             R3[("Local LLM <br/> analysis summary")]

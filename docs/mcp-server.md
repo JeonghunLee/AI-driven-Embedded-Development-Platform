@@ -261,7 +261,20 @@ Install the agent first, as in [Setup AI Agents](agent-setup.md). Replace `dev-s
     | `lnxdev-agent_mcp` | Speaks only STDIO, and does not know that SSH is in between |
     | `wsl.exe` | Takes the place of SSH when the server is a WSL on the same PC |
 
-    Until now, agents were only connected with `wsl.exe`. The way through SSH is ready, but **not tried yet**.
+    Tried with Claude Code and a server in WSL on the same PC: login with a key, installation, all tools, and a test. A connection between **two computers** was not tried yet.
+
+!!! warning "The server needs an SSH server"
+    `sudo apt install openssh-server` installs it, and it listens on **every network** of the server at once. If only your own PC may connect, for example with WSL and `networkingMode=mirrored`, write this file **before** the installation:
+
+    ```text
+    # /etc/ssh/sshd_config.d/10-lnxdev.conf
+    ListenAddress 127.0.0.1
+    PasswordAuthentication no
+    KbdInteractiveAuthentication no
+    PermitRootLogin no
+    ```
+
+    Without a password login, `Setup: Copy SSH Key` cannot copy the first key. Then add your public key to `~/.ssh/authorized_keys` on the server yourself. For a server on another computer, leave out `ListenAddress`, and copy the key before you switch off the password.
 
 !!! warning "SSH key login"
     SSH must log in with a key, because STDIO cannot answer a password prompt. Set it up in [PC to Server](#pc-to-server).
@@ -369,7 +382,7 @@ The remote server needs a GitHub SSH key to push. It can have **its own key**, o
     No private key is copied in either way. To revoke the own key of the server, delete it in the repository under **Settings > Deploy keys**.
 
 !!! note "WSL on this PC"
-    Agent forwarding is only for SSH. WSL needs its own key.
+    Agent forwarding is only for SSH. With `wsl.exe`, WSL needs its own key; with an SSH server in WSL, it can use the key of your PC as well.
 
 !!! note "Pull requests need more"
     An SSH key can push, but not open pull requests or read issues. Issues need the [GitHub MCP](tools/github-mcp.md), and pull requests the GitHub CLI with `gh auth login`.

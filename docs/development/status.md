@@ -20,8 +20,8 @@
 | Part | State | Tried with |
 |---|---|---|
 | **[Main MCP](../tools/main-mcp.md)**: status, locks, waiting line, time estimates | Works | **Real** boards |
-| Connection of an agent on **the same PC** (Windows to WSL), with STDIO | Works | Claude Code |
-| Connection of an agent from **another PC**, through SSH with STDIO | Ready, but **not tried** | - |
+| Connection of an agent **through SSH** with STDIO, and the installation through SSH | Works | Claude Code and a server in WSL, both on one PC. **Not tried** between two computers, and not with Codex |
+| Connection from Windows to WSL without SSH (`wsl.exe`) | Works | Claude Code |
 | **[Monitor](../tools/monitor.md)**: Sub MCPs, cables, runs without progress | Works | A pretended port, no real cable |
 | **[Sub MCPs](../tools/sub-mcp.md)**: build, boards, debug, profiling, equipment | Works | **Real** boards; see the instruments below |
 | [Local LLM](../tools/local-llm.md) | Works | Ollama on the server |
