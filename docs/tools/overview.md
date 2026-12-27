@@ -8,8 +8,9 @@
 
 ```mermaid
 flowchart LR
-    A["AI Agent"] -->|shared hardware, <br/> status| M["MCP TOOLS <br/> flash_firmware, <br/> run_test"]
-    A -->|own files <br/> and programs| N["LINUX NATIVE TOOLS <br/> git, make, gdb"]
+    A["AI Agent"] ==> SSH["SSH <br/> to the server"]
+    SSH -->|STDIO: <br/> shared hardware, <br/> status| M["MCP TOOLS <br/> flash_firmware, <br/> run_test"]
+    SSH -->|shell: <br/> own files <br/> and programs| N["LINUX NATIVE TOOLS <br/> git, make, gdb"]
     M -->|starts them, <br/> after the lock| N2["Linux native tools <br/> openocd, perf"]
     N2 --> B["Boards and <br/> instruments"]
     N --> S["Project <br/> on the server"]
@@ -17,7 +18,7 @@ flowchart LR
     classDef entry fill:#1c7ed633,stroke:#1c7ed6,stroke-width:2px
     classDef result fill:#2f9e4433,stroke:#2f9e44,stroke-width:2px
     classDef focus fill:#f08c0033,stroke:#f08c00,stroke-width:4px,font-weight:bold
-    class A entry
+    class A,SSH entry
     class M,N focus
     class N2,B,S result
 ```

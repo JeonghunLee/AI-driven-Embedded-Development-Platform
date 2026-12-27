@@ -171,7 +171,7 @@ In a terminal, `lnxdev-main_mcp status` shows the same status, and [`lnxdev-main
 
 ```mermaid
 flowchart LR
-    AG["AI Agent"] -->|"one question: <br/> get_mcp_status"| MAIN["MAIN MCP <br/> status of <br/> all Sub MCPs"]
+    AG["AI Agent"] -->|"one question: <br/> get_mcp_status"| SSH["SSH <br/> to the server"] -->|STDIO| MAIN["MAIN MCP <br/> status of <br/> all Sub MCPs"]
     MAIN --- B["Build MCP"]
     MAIN --- P["Profiling MCP"]
     MAIN --- T["Target Board MCP <br/> one for each board"]
@@ -183,7 +183,7 @@ flowchart LR
     classDef entry fill:#1c7ed633,stroke:#1c7ed6,stroke-width:2px
     classDef focus fill:#f08c0033,stroke:#f08c00,stroke-width:4px,font-weight:bold
     classDef mcp fill:#7048e833,stroke:#7048e8,stroke-width:2px
-    class AG entry
+    class AG,SSH entry
     class MAIN focus
     class B,P,T,D,E,L,G mcp
 ```

@@ -334,15 +334,16 @@ flowchart LR
     subgraph One["2. SUB MCP: a single new question"]
         M["MAIN MCP"] --> S["One Sub MCP"] --> K2["One answer"]
     end
-    A ==> R
-    A --> M
+    A ==> SSH["SSH <br/> to the server"]
+    SSH ==>|command| R
+    SSH -->|STDIO| M
 
     classDef entry fill:#1c7ed633,stroke:#1c7ed6,stroke-width:2px
     classDef result fill:#2f9e4433,stroke:#2f9e44,stroke-width:2px
     classDef focus fill:#f08c0066,stroke:#f08c00,stroke-width:4px,font-weight:bold
     classDef mcp fill:#f08c0033,stroke:#f08c00,stroke-width:2px
     classDef native fill:#0c859933,stroke:#0c8599,stroke-width:2px
-    class A entry
+    class A,SSH entry
     class R focus
     class M,S mcp
     class B,D,T native

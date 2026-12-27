@@ -20,7 +20,9 @@ config:
     curve: step
 ---
 flowchart LR
-    AGENT["AI Agent <br/> or Local LLM"]
+    AGENT["AI Agent"]
+    SSH["SSH <br/> to the server"]
+    LLM["Local LLM <br/> on the server"]
     MAIN["MAIN MCP <br/> who may use <br/> the board"]
     PIPE["1. PIPELINE RUNNER <br/> known steps, <br/> repeated"]
     SUB["2. SUB MCP <br/> one job <br/> at a time"]
@@ -34,7 +36,9 @@ flowchart LR
         HIL["HIL <br/> real board"]
         MOCK["MOCK <br/> virtual board"]
     end
-    AGENT <--> MAIN
+    AGENT <--> SSH
+    SSH <-->|STDIO| MAIN
+    LLM <--> MAIN
     MAIN <--> PIPE & SUB
     PIPE --> Tools
     SUB --> Tools
@@ -45,7 +49,7 @@ flowchart LR
     classDef focus fill:#f08c0066,stroke:#f08c00,stroke-width:4px,font-weight:bold
     classDef native fill:#0c859933,stroke:#0c8599,stroke-width:2px
     classDef target fill:#e6498033,stroke:#e64980,stroke-width:2px
-    class AGENT entry
+    class AGENT,SSH,LLM entry
     class MAIN,PIPE,SUB focus
     class T1,T2,T3,T4 native
     class HIL,MOCK target
@@ -56,6 +60,7 @@ flowchart LR
 !!! info "How to read the picture"
     | In the picture | Meaning |
     |---|---|
+    | **SSH** | The only way of an AI agent to the server. The local LLM is already there |
     | **Main MCP** | Everybody asks it first, so two jobs never use one board at the same time |
     | **1. Pipeline Runner** | For steps that you know and repeat |
     | 2. Sub MCP | For a single new question |

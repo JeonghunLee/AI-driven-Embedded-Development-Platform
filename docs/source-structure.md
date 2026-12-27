@@ -8,7 +8,7 @@
 
 ```mermaid
 flowchart LR
-    AGENT["AI Agent"] -->|MCP| SERVER["server.py <br/> all MCP tools"]
+    AGENT["AI Agent"] --> SSH["SSH <br/> to the server"] -->|STDIO| SERVER["server.py <br/> all MCP tools"]
     SERVER --> LOCKS["Devices <br/> devices, locks, uart, <br/> scpi, gdb, qemu"]
     SERVER --> PIPE["CI / CD / CT <br/> pipeline.py"]
     SERVER --> LLM["Sub Agent <br/> work_queue, work, <br/> llm_mcp, local_llm"]
@@ -17,7 +17,7 @@ flowchart LR
     classDef entry fill:#1c7ed633,stroke:#1c7ed6,stroke-width:2px
     classDef result fill:#2f9e4433,stroke:#2f9e44,stroke-width:2px
     classDef focus fill:#f08c0033,stroke:#f08c00,stroke-width:4px,font-weight:bold
-    class AGENT,CONFIG entry
+    class AGENT,SSH,CONFIG entry
     class LOCKS,PIPE,LLM result
     class SERVER focus
 ```
