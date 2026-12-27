@@ -1,0 +1,6 @@
+.                                                                        [100%]
+PASS CT-DIGILENT-029 MOCK
+  supply_v 3.3
+  drop_v 0.0
+  noise_v 0.0019999999999997797
+1 passed in 0.17s
