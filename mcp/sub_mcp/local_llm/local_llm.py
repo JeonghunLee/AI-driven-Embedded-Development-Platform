@@ -167,14 +167,28 @@ def read_system_file(name: str) -> str:
     return data[:SYSTEM_FILE_LIMIT].replace(b"\0", b" ").decode(errors="replace")
 
 
+def _output_dir(setting: str, path: Path) -> Path:
+    """Return the directory of the setting. In {result}/*/drafts, the * is one folder that exists, such as that of a board."""
+    before, star, after = setting.partition("/*/")
+    directory = Path(before).expanduser().resolve()
+    if not star:
+        return directory
+    if not path.is_relative_to(directory) or len(path.relative_to(directory).parts) < 2:
+        return Path(setting).expanduser()  # path is not below it
+    board = directory / path.relative_to(directory).parts[0]
+    if board.is_dir() and path.is_relative_to(board / after):
+        (board / after).mkdir(exist_ok=True)
+    return board / after
+
+
 def check_output_file(config: LocalLlmConfig, name: str) -> Path:
     if not config.output_dir:
         raise ToolError("Set output_dir in the [local_llm] configuration to let the local LLM write files.")
-    directory = Path(config.output_dir).expanduser().resolve()
     path = Path(name)
     if not path.is_absolute():
         raise ToolError(f"{name} must be an absolute path on the Linux development server.")
     path = path.resolve()
+    directory = _output_dir(config.output_dir, path)
     if not path.is_relative_to(directory) or path == directory:
         raise ToolError(f"The local LLM may only write files in {directory}.")
     # .git and other hidden files can make later commands run programs.

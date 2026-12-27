@@ -43,13 +43,16 @@ flowchart LR
 
 <br/>
 
-The three forms ask for different [IDs](../pipeline/overview.md#all-ids), and each one has only its own choices:
+The three forms ask for different [IDs](../ids.md#all-ids), and each one has only its own choices:
 
 | Form | You choose | Example | The answer has |
 |---|---|---|---|
 | **CI/CD Request** | One **CI_ID**, one **CD_ID**, or both | Does the source still build, and does it start on the board? | The kept build, and which build is on the board |
 | **Test Request** | One **TEST_ID** or a group, `mock` or `hil` | Is the UART right in 100 of 100 runs? | The failure rate |
 | **Pipeline Request** | One **PIPELINE_ID**. Its steps, tests, and board are fixed | Does the firmware still build, start, and pass its tests? | The result of all its steps |
+
+!!! note "No hardware verification"
+    The [checks of a design](../hardware/overview.md), `DV-*`, `PCB-Check`, and `FPGA-Check`, are not in the forms, and the server refuses their labels. A design has no board and no rare failures that need many runs. Start them on the server.
 
 All of them also have the server, the number of runs, and the pause. For CI, CD, and tests together, choose a pipeline. An issue with the labels of several forms is not started, and the server answers why.
 
@@ -198,7 +201,7 @@ Do it once, step by step, in [Setup GitHub](../github-setup.md).
 | Result | A comment with one row for each test: what it checks, its result, and a link to its values. Below are the failure rate with its likely range (95 % confidence), the board, and the pictures. A pipeline also lists its steps |
 | Times | How long the request waited for the server, and how long the runs and the report took |
 | **Links** | The TEST_IDs link to the page of this job on this site, and the first line to the index of all [Execution Results](../tests/index.md). Each result page leads back to this index. It needs `[db_branch]` in `server.toml` |
-| Full report | `result/reports`, with the failures and the summary, if `result_dir` is set; the logs of each run are in `result/<job_id>` |
+| Full report | `result/<BOARD_ID>/reports`, with the failures and the summary, if `result_dir` is set; the logs of each run are in `result/<BOARD_ID>/<JOB_ID>` |
 | Device in use | A board of a pipeline: the issue keeps its label and waits for the next start. An instrument of a test: the runner waits up to 10 minutes; if it is still in use, the label is `test:repeat` again |
 
 !!! danger "Labels start programs on your server"

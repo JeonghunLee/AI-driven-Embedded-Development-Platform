@@ -170,9 +170,9 @@ These tests need the [test firmware](tools/esp32.md) of the pipeline `Board-ESP3
 | `CT-DIGILENT-*` | Analog Discovery 2 | [Digilent](test-framework/test-equipment.md#digilent) |
 | `CT-SALEAE-*` | Saleae logic analyzer | [Saleae](test-framework/test-equipment.md#saleae) |
 | `CT-SNIFFER-*` | Wi-Fi of the target board, heard by a second device | [Wi-Fi Sniffer](test-framework/test-equipment.md#wi-fi-sniffer) |
-| `CT-FPGA-*` | Logic of an FPGA, in a simulation | [cocotb and Icarus Verilog](test-framework/test-tools.md#cocotb-and-icarus-verilog) |
-| `CT-PCB-*` | Circuit board that is still a file | [PCB Tools](test-framework/test-tools.md#pcb-tools) |
-| `CT-THERMAL-*` | Heat inspection of the PCB | [Thermal Camera](test-framework/test-tools.md#thermal-camera) |
+| `CT-FPGA-*` | Loading an FPGA | [FPGA](test-framework/test-equipment.md#fpga) |
+| **`DV-*`** | **Designs** that are still files: circuit diagram, layout, circuit simulation, and the logic of an FPGA | [Hardware Verification](hardware/overview.md) |
+| `CT-THERMAL-*` | Heat inspection of the PCB | [Thermal Camera](hardware/board.md#thermal-camera) |
 
 ## Identifiers
 
@@ -202,7 +202,7 @@ def test_uart_timing(fixture_001, ct_result): ...
 | `terms` | If its words need an explanation | Names from `mcp/pytest/terms.py`, for example `["Impedance", "FR4"]`; the result page explains them |
 | `why` | If the reason is not obvious | Why this is tested, and what goes wrong without it |
 | `measured` | If it has values | What each value means |
-| `sources` | If it uses a design or data of others | Links to the original pages, as in `CT-PCB-016`. They are in the result page and in the answer to an issue |
+| `sources` | If it uses a design or data of others | Links to the original pages, as in `DV-SIM-010`. They are in the result page and in the answer to an issue |
 | `wiring` | If it needs wires | Which ones; a group leaves it out in `hil` |
 
 !!! success "Next"

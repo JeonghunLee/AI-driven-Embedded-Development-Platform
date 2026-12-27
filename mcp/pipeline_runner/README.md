@@ -8,6 +8,7 @@ Each pipeline has its own folder, so that everyone can manage it separately:
 ```text
 pipeline_runner/
 ├── ci_cd_ids.toml         # every CI_ID and CD_ID: what is built, and onto which board it goes
+├── hw_ids.toml            # every HW_ID: the versions of the designs, and their tests
 ├── pipeline_runner.toml   # settings for all pipelines: where the tools are, where to report
 ├── *.py                   # source that runs them, only in the repository
 └── board-a/
@@ -48,7 +49,7 @@ You decide what a pipeline does and how many there are. Only these rules apply:
 | `step memory --uart "cat /proc/meminfo" --min MemAvailable=100000` | Runs a command on the console and checks a number |
 | `step link --ssh "ethtool eth0" --expect "Link detected: yes"` | Runs a command on the board through SSH |
 | `step print --gdb "break print" --gdb "continue" --expect "print"` | Runs GDB commands |
-| `step build --ci CI-HELLO-001` | Builds and verifies as in `ci_cd_ids.toml`, and keeps the build in `result/builds/` |
+| `step build --ci CI-HELLO-001` | Builds and verifies as in `ci_cd_ids.toml`, and keeps the build in `result/<BOARD_ID>/builds/` |
 | `step flash --cd CD-HELLO-001` | Brings this build, or the newest one, onto the board; `CD-HELLO-001@6a48ae7` the one of a commit |
 | `step uart --test "CT-UART-*"` | Runs tests of `mcp/pytest`; `--mode hil` with the real board |
 | `step speed --with perf ./app` | Runs a command with a Linux tool: `perf`, `memcheck`, `helgrind`, `massif`, `callgrind`, `gprof`, `uftrace`, `strace`, `ltrace`, `gdb`, `time`, `vmstat`, `tcpdump`, or `usbmon` |

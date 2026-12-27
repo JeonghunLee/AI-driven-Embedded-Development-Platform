@@ -24,7 +24,7 @@ wrdata result.txt vdb(OUT)
 
 
 @pytest.mark.ct(
-    test_id="CT-PCB-007",
+    test_id="DV-DRC-005",
     category="functional",
     fixture_id="FIXTURE-025",
     fixture_mode="mock",
@@ -55,7 +55,7 @@ def test_kicad_factory_files(fixture_025: Fixture025, ct_result: CTResultRecorde
 
 
 @pytest.mark.ct(
-    test_id="CT-PCB-008",
+    test_id="DV-SIM-003",
     category="functional",
     fixture_id="FIXTURE-025",
     fixture_mode="mock",

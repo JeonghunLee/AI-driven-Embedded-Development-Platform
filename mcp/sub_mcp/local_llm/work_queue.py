@@ -23,6 +23,7 @@ from mcp.server.mcpserver.exceptions import ToolError
 from main_mcp.config import LocalLlmConfig, load_config, load_result_dir
 from main_mcp.locks import main_client
 from main_mcp.main_mcp import MESSAGE_LIMIT, process_start
+from pipeline_runner.result_folders import NO_BOARD
 
 Priority = Literal["high", "normal", "low"]
 HISTORY_LIMIT = 200
@@ -173,6 +174,7 @@ class Ticket:
         }
         if not waits:
             self._data |= {"status": "running", "started_at": now}
+        self.folder = NO_BOARD  # in the results, for the report; work with a board changes it
         self._place = uuid.uuid4().hex if waits else ""
         if waits:
             answer = main_client().request("submit", request=self._request(self._place, None, config.queue_limit))
@@ -241,7 +243,7 @@ class Ticket:
             self._queue._finish(self._data, "failed" if error else "finished")
         try:
             if results := load_result_dir():
-                folder = results / "reports"
+                folder = results / self.folder / "reports"
                 folder.mkdir(parents=True, exist_ok=True)
                 name = f"{datetime.now():%Y%m%d-%H%M%S}-local-llm-{self._data['id']}.txt"
                 (folder / name).write_text(format_report(self.record), encoding="utf-8")

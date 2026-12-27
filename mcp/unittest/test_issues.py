@@ -125,7 +125,7 @@ def test_failures_are_counted(run, tmp_path):
     assert "2 of 6 runs failed: 33.3% (95% confidence: 9.7% to 70%)" in comment
     assert "| `test.unit` | 4 | 2 | 0 |" in comment
     assert "10.1.2.3" not in comment and "ERROR" not in comment  # details stay on the server
-    [report] = (tmp_path / "result" / "reports").glob("*-issue-7.md")
+    [report] = (tmp_path / "result").glob("*/reports/*-issue-7.md")
     assert "2x test.unit: Exit code 1. | ERROR 10.1.2.3" in report.read_text()
     assert "No [local_llm] table" in report.read_text()
 
@@ -179,7 +179,7 @@ def test_success_and_busy_device(run, tmp_path, monkeypatch):
     assert "waiting" in output and not edits and not comments
 
 
-@pytest.mark.parametrize("labels", [["pipeline:secret"], ["pipeline:../x"], ["pipeline:single"], ["id:CT-A-001; x"], ["id:CT-UART-001", "mode:hil"], [], ["pipeline:good", "pipeline:flaky"],
+@pytest.mark.parametrize("labels", [["pipeline:secret"], ["pipeline:../x"], ["pipeline:single"], ["id:CT-A-001; x"], ["id:DV-ERC-001"], ["pipeline:PCB-Check"], ["id:CT-UART-001", "mode:hil"], [], ["pipeline:good", "pipeline:flaky"],
     ["pipeline:good", "mode:hil"], ["pipeline:good", "mode:x"], ["pipeline:good", "repeat:101"], ["pipeline:good", "interval:61"], ["pipeline:good", "interval:x"], ["pipeline:good", "id:CT-A-001", "id:CT-A-002"],
     ["pipeline:good", "id:CT-A-001"]])  # a pipeline or a test, not both
 def test_only_enabled_pipelines_start(run, tmp_path, labels):

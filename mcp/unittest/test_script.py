@@ -66,7 +66,7 @@ if [ "$COLOR" = red ]; then step speed --min rate=3 echo "rate: 5"; fi
     ]  # fmt: skip
     assert open(report["steps"][2]["log"]).read() == "red sub built\n"
     assert report["steps"][3]["values"] == {"rate": 5}
-    assert open(f"{report['folder']}/job.sh").read().endswith(script)
+    assert open(f"{report['folder']}/../job.sh").read().endswith(script)
 
     [job] = main_client().request("results")["jobs"]
     assert (job["pipeline"], job["runs"], job["failed_runs"], job["folder"]) == ("job", 1, 0, result["folder"])
@@ -245,7 +245,7 @@ esac
     assert step["profile"] == ["90.00% slow_error (app)", "9.00% main (app)"]
     assert step["values"] == {"ms": 5} and not step["issues"]  # names of functions are not errors
     assert step["log"].endswith("/profiling/speed.log")
-    assert list((tmp_path / "result").glob("*/run-001/profiling/speed.perf"))
+    assert list((tmp_path / "result").glob("*/*/run-001/profiling/speed.perf"))
 
     [report] = run(pipeline("step speed --with perf sh -c 'exit 3'"), 1)["runs"]
     assert report["steps"][0]["failure"] == "Exit code 3."
@@ -374,7 +374,7 @@ def test_tcpdump(pipeline, tmp_path):
     step = only_step(run(script, 0))
     port = int(step["values"]["port"])
     assert any("127.0.0.1" in line and f".{port}" in line for line in step["profile"]), step["profile"]
-    assert list((tmp_path / "result").glob("*/run-001/profiling/net.pcap"))
+    assert list((tmp_path / "result").glob("*/*/run-001/profiling/net.pcap"))
 
 
 def test_packets_of_both_directions_count_together():
@@ -427,7 +427,7 @@ def test_next_run_can_start_as_soon_as_one_is_finished(tmp_path, monkeypatch):
     step = PipelineStep("one", ["true"], [], 0, "", "", 10, [], [], "", 2, {}, [])
     config = PipelineConfig("job", tmp_path, None, None, [], [], [step], [])
     actions = SimpleNamespace(
-        reserve=lambda config: lambda: None, label=lambda config: "no board", finished=lambda job: None,
+        reserve=lambda config: lambda: None, label=lambda config: "no board", folder=lambda config: "no-board", finished=lambda job: None,
         progress=lambda config, text: None,
     )  # fmt: skip
     runs = runner.PipelineRuns(actions)

@@ -54,11 +54,11 @@ flowchart LR
 | **[Power Supply](#power-supply)** | Switches a board, and measures its current | `CT-BENCH-001`, `003` | **Yes** | **Yes**, not tried with a real one yet |
 | **[Multimeter](#multimeter)** | One exact value | `CT-BENCH-005` | **Yes** | **Yes**, not tried with a real one yet |
 | **[Bench](#bench)** | A board with several of these instruments | `CT-BENCH-*` | **Yes** | **Yes**, not tried with real ones yet |
-| **[Thermal Camera](test-tools.md#thermal-camera)** | **Heat inspection of the PCB**: hot spots and parts that get too warm | `CT-THERMAL-*` | **Yes** | Not yet; images from a file with `lnxdev-thermal` |
+| **[Thermal Camera](../hardware/board.md#thermal-camera)** | **Heat inspection of the PCB**: hot spots and parts that get too warm | `CT-THERMAL-*` | **Yes** | Not yet; images from a file with `lnxdev-thermal` |
 | **[Wi-Fi Sniffer](#wi-fi-sniffer)** | What the board really sends by radio, how strong, and how often again | `CT-SNIFFER-*` | **Yes** | **Yes**: passed with an ESP32 and an ESP32-S3 |
 | **[FPGA](#fpga)** | Logic that you program yourself | `CT-FPGA-*` | **Yes** | Not yet |
 
-Programs, such as GTKWave and the simulation of an FPGA, are [Test Tools](test-tools.md).
+Programs are [Test Tools](test-tools.md). GTKWave and the simulation of an FPGA belong to the [Hardware Verification](../hardware/overview.md).
 
 !!! danger "Only in WSL: give the device to the server first"
     Windows keeps every USB device until you type `usbipd bind` once as administrator, and `usbipd attach` after each restart. See [Commands That Only WSL Needs](../why-linux.md#commands-that-only-wsl-needs).
@@ -559,7 +559,7 @@ The board (DevKitC-1) has two ports, and they do different things.
 
 <br/>
 
-A chip whose logic you program yourself. No FPGA board is connected yet, but its logic already runs in a [simulation](test-tools.md#cocotb-and-icarus-verilog).
+A chip whose logic you program yourself. No FPGA board is connected yet, but its logic already runs in a [simulation](../hardware/rtl.md).
 
 | Part | State |
 |---|---|
@@ -578,10 +578,10 @@ The adapter can send eight bits at the same time to an FPGA or CPLD. That is muc
 
 | Test | Logic in the FPGA | Shows |
 |---|---|---|
-| `CT-FPGA-003` | Sends every byte back | Wrong bytes |
-| `CT-FPGA-004` | A counter | Lost bytes |
-| `CT-FPGA-005` | A multiplier: uses each byte as input, and returns the result | Whether the logic is right |
-| `CT-FPGA-006` | Records signals inside the FPGA | What really happens in the chip |
+| `DV-RTL-002` | Sends every byte back | Wrong bytes |
+| `DV-RTL-003` | A counter | Lost bytes |
+| `DV-RTL-004` | A multiplier: uses each byte as input, and returns the result | Whether the logic is right |
+| `DV-RTL-005` | Records signals inside the FPGA | What really happens in the chip |
 
 | Pins of the synchronous FIFO | Use |
 |---|---|
@@ -594,7 +594,7 @@ The adapter can send eight bits at the same time to an FPGA or CPLD. That is muc
     It is written into the memory (EEPROM) of the adapter. Until it is changed back, this channel is no UART any more, so the console of a board does not work. Save the old content first, and use an adapter of its own.
 
 !!! example "Screen: the FIFO in the simulation"
-    The beginning of `CT-FPGA-003`. A low level means "active" for all names with `_n`.
+    The beginning of `DV-RTL-002`. A low level means "active" for all names with `_n`.
 
     ![Signals of the FIFO: first oe_n, then rd_n go low, and wr_n goes low only after both are high again](../imgs/fpga_fifo.svg)
 

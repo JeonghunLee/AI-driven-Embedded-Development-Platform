@@ -20,7 +20,7 @@ def expected(number: int, edge: float) -> float:
 
 
 @pytest.mark.ct(
-    test_id="CT-PCB-013",
+    test_id="DV-SIM-007",
     category="functional",
     fixture_id="FIXTURE-036",
     fixture_mode="mock",

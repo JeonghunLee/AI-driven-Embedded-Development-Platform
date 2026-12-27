@@ -20,7 +20,7 @@ def long_line() -> list[str]:
 
 
 @pytest.mark.ct(
-    test_id="CT-PCB-014",
+    test_id="DV-SIM-008",
     category="functional",
     fixture_id="FIXTURE-037",
     fixture_mode="mock",

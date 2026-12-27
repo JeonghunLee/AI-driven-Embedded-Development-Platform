@@ -20,13 +20,15 @@ STAGES = ("build", "deploy", "test", "check")
 REPORTS = ("local-llm", "db-branch", "html", "docx")  # where a pipeline can also report; the result folder and the Main MCP always get the result
 COMMON = "pipeline_runner.toml"  # in pipelines_dir: settings for all pipelines
 IDS = "ci_cd_ids.toml"  # in pipelines_dir: every CI_ID and CD_ID
+HW_IDS = "hw_ids.toml"  # next to it: every version of a hardware design
 COMMON_SETTINGS = {"directory", "tools", "report", "timeout_seconds"}
 GITHUB_TOOLSETS = ("issues", "pull_requests")
 EQUIPMENT_FILES = "pytest.test_equipments.*.toml"  # like the folders mcp/pytest/test_equipments/*
 FIXTURE_MODES = ("mock", "hil")
-TEST_ID = re.compile(r"CT-(\*|[A-Z0-9]+-(\d{3}|\*))")
+TEST_ID = re.compile(r"(CT|DV)-(\*|[A-Z0-9]+-(\d{3}|\*))")  # CT tests a board, and DV (Design Verification) a design
 CI_ID = re.compile(r"CI-[A-Z0-9]+-\d{3}")
 CD_ID = re.compile(r"CD-[A-Z0-9]+-\d{3}")
+HW_ID = re.compile(r"HW-[A-Z0-9]+-\d{3}")  # the number is the version of the design
 BUILD = re.compile(r"[0-9a-f]{7,40}(\+[0-9a-f]{4})?|build-[0-9a-f]{8}")  # the name of a kept build: its commit, and "+" with uncommitted changes
 TEST_GROUP = re.compile(r"[a-z][a-z0-9-]*")
 PROFILERS = ("perf", "memcheck", "helgrind", "massif", "callgrind", "gprof", "uftrace", "strace", "ltrace", "gdb", "time", "vmstat", "pidstat", "iostat", "tcpdump", "usbmon", "ftrace", "bpftrace", "lttng")
@@ -63,6 +65,7 @@ class DeviceEntry:
     limits: dict[str, dict[str, float]] = field(default_factory=dict)  # "min" and "max" of what the bench measures on a board
     drive: dict[str, list[int]] = field(default_factory=dict)  # levels that a Digilent gives to pins of a board, one after another
     allow_outputs: bool = False  # tests may drive the pins and supplies of this instrument
+    hw_id: str = ""  # the version of the design that a board was made from
     equipments: list[str] = field(default_factory=list)  # instruments that a board is connected through; locked with it
     power: "PowerConfig | None" = None  # what switches the power of a board
 
@@ -132,6 +135,11 @@ class PipelineStep:
     @property
     def instrument(self) -> str:
         return self.measure or self.spi or self.i2c
+
+
+def is_board(entry: DeviceEntry) -> bool:
+    """An entry without a connection to a board is an instrument."""
+    return bool(entry.target or entry.serial or entry.gdb or entry.openocd or entry.power or entry.ssh)
 
 
 @dataclass
@@ -528,6 +536,23 @@ def load_ids() -> tuple[dict[str, CiId], dict[str, CdId], dict[str, str]]:
     return ci_ids, cd_ids, bad
 
 
+def load_hw_ids() -> dict[str, dict]:
+    """Return every HW_ID with its description, changes, based_on, and tests."""
+    path, data = _read_config()
+    folder = _directory("pipelines_dir", path, data)
+    if folder is None or not (folder / HW_IDS).exists():
+        return {}
+    entries = _read_file(folder / HW_IDS)
+    for name, entry in entries.items():
+        where = f"[{name}] in {folder / HW_IDS}"
+        if not HW_ID.fullmatch(name):
+            raise ToolError(f"{where} must have a name such as HW-FILTER-001.")
+        _id_table(where, entry, ("description", "changes", "based_on"), ("tests",))
+        if (before := entry.get("based_on")) and before not in entries:
+            raise ToolError(f"{where} is based on {before}, which is not in this file.")
+    return entries
+
+
 def _id_table(where: str, entry: object, texts: tuple[str, ...], lists: tuple[str, ...]) -> dict:
     if not isinstance(entry, dict):
         raise ToolError(f"{where} must be a table.")
@@ -652,7 +677,7 @@ def load_pipelines() -> tuple[dict[str, PipelineConfig], dict[str, str]]:
         common = _read_file(folder / COMMON) if (folder / COMMON).exists() else {}
         if unknown := common.keys() - COMMON_SETTINGS:
             raise ToolError(f"{folder / COMMON} cannot set {', '.join(sorted(unknown))} for all pipelines.")
-        for file in sorted(set(folder.glob("*.toml")) - {folder / COMMON, folder / IDS}):
+        for file in sorted(set(folder.glob("*.toml")) - {folder / COMMON, folder / IDS, folder / HW_IDS}):
             bad[file.stem] = f"Move {file} into a folder of its own: {file.stem}/{file.name}, with {file.stem}.sh."
         for own in sorted(folder.iterdir()):
             name = own.name
@@ -1043,6 +1068,8 @@ def load_config() -> DeviceConfig:
         if type(entry.get("allow_outputs", False)) is not bool:
             raise ToolError(f"allow_outputs of {name} in {path} must be true or false.")
         _check_bench(f"{name} in {path}", entry, name in equipment)
+        if "hw_id" in entry and (name in equipment or not HW_ID.fullmatch(str(entry["hw_id"]))):
+            raise ToolError(f"hw_id of {name} in {path} is only for boards, and must be a name such as HW-APP-001.")
         used = entry.get("equipments", [])
         if not isinstance(used, list) or not all(isinstance(other, str) for other in used):
             raise ToolError(f'equipments of {name} in {path} must be a list of names such as ["ft2232"].')
@@ -1087,6 +1114,7 @@ def load_config() -> DeviceConfig:
                 usb_id=entry.get("usb_id"),
                 serial_number=entry.get("serial_number"),
                 board=str(entry.get("board", "")),
+                hw_id=entry.get("hw_id", ""),
                 equipments=entry.get("equipments", []),
                 query=entry.get("query", ""),
                 logic2=entry.get("logic2"),

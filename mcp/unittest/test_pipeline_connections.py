@@ -231,7 +231,7 @@ test = { hang = { uart_command = ["sleep", "60"], timeout_seconds = 1 }, end = {
     assert result.returncode == 0, result.stdout + result.stderr
     assert report(result)["board"] == "HIL board-l" and report(result)["statistics"]["runs"] == 2
     folder = Path(report(result)["folder"])
-    assert folder.parent == tmp_path / "result" and folder.name.endswith("-info")
+    assert folder.parent == tmp_path / "result" / "board-l" and folder.name.endswith("-info")
     assert {path.name for path in folder.iterdir()} == {"report.json", "report.md", "run-001", "run-002"}
     assert json.loads((folder / "report.json").read_text())["statistics"]["runs"] == 2
     done = steps(result, 1)
@@ -428,7 +428,7 @@ other = {{ {opens}] }}
     done = steps(result)
     assert [done[f"test.{name}"]["status"] for name in ("before", "own", "after")] == ["passed"] * 3, result.stdout
     assert done["test.other"]["status"] == "failed"  # any other program is still kept out
-    [log] = tmp_path.glob("result/*/run-001/logs/_uart.log")
+    [log] = tmp_path.glob("result/*/*/run-001/logs/_uart.log")
     assert log.read_text().count("login:") == 2  # also what came before the port was given away
 
 
@@ -512,7 +512,7 @@ def test_supply_errors_and_instruments_in_use(powered, run, tmp_path):
         result = run("run", "power", "--approved")
         assert result.returncode == 2 and "psu-1 is locked by terminal" in result.stdout, result.stdout + result.stderr
         other.communicate(b"\n")
-    assert len(list((tmp_path / "result").iterdir())) == 1  # nothing for the run that did not start
+    assert len(list((tmp_path / "result").glob("*/*"))) == 1  # nothing for the run that did not start
     assert not powered.commands
 
 

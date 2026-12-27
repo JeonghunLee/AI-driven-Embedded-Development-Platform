@@ -1,4 +1,4 @@
-"""The builds that CI has kept: <results>/builds/<CI_ID>/<commit>/, with build.json. CD needs nothing else."""
+"""The builds that CI has kept: <results>/<BOARD_ID>/builds/<CI_ID>/<commit>/, with build.json. CD needs nothing else."""
 
 import fcntl
 import hashlib
@@ -17,6 +17,7 @@ from pathlib import Path
 from mcp.server.mcpserver.exceptions import ToolError
 
 from main_mcp.config import CiId
+from pipeline_runner.result_folders import board_of_build
 
 FOLDER, FILE = "builds", "build.json"
 COMMIT = re.compile(r"[0-9a-f]{7,40}")
@@ -24,7 +25,7 @@ COMMIT = re.compile(r"[0-9a-f]{7,40}")
 
 class Builds:
     def __init__(self, results: Path) -> None:
-        self._folder = results / FOLDER
+        self._results = results
 
     @contextmanager
     def building(self, ci_id: str, stop: threading.Event) -> Iterator[None]:
@@ -63,22 +64,24 @@ class Builds:
 
     def find(self, ci_id: str, source: str | None = None) -> Path:
         """Return the newest passed build, or the one of a commit."""
-        known = {path.parent.name: _built(path) for path in (self._folder / ci_id).glob(f"*/{FILE}") if not path.parent.name.startswith(".")}
-        known = {name: built for name, built in known.items() if built}
+        # Another board, because the CD_ID was changed, keeps its older builds
+        found = [(built, path.parent) for path in self._results.glob(f"*/{FOLDER}/{ci_id}/*/{FILE}") if not path.parent.name.startswith(".") and (built := _built(path))]
+        folders = {folder.name: folder for _, folder in sorted(found)}
+        known = {folder.name: built for built, folder in sorted(found)}
         if not known:
             raise ToolError(f"{ci_id} has no passed build yet, so nothing was written. Run it first: lnxdev-pipeline run {ci_id}")
         if source is None:
-            return self._folder / ci_id / max(known, key=known.get)
+            return folders[max(known, key=known.get)]
         names = [name for name in known if name == source]
         if not names and COMMIT.fullmatch(source):  # a commit can be written with more or fewer digits
             names = [name for name in known if COMMIT.fullmatch(name) and (name.startswith(source) or source.startswith(name))]
         if len(names) != 1:
             newest = ", ".join(sorted(known, key=known.get, reverse=True)[:5])
             raise ToolError(f"{ci_id} has no passed build of {source}, so nothing was written. The newest builds: {newest}.")
-        return self._folder / ci_id / names[0]
+        return folders[names[0]]
 
     def _create(self, ci_id: str) -> Path:
-        folder = self._folder / ci_id
+        folder = self._results / board_of_build(ci_id) / FOLDER / ci_id
         try:
             folder.mkdir(parents=True, exist_ok=True)
         except OSError as exc:

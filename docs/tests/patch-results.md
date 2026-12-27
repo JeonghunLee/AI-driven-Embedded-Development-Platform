@@ -63,7 +63,7 @@ The result **before** is from the job in which the bug was found, and the result
 |---|---|---|
 | **Your project**, `project-main/patches/PATCHES.md` | One table with all patches | Everyone who reads the source |
 | **Your project**, `project-main/patches/<PATCH_ID>/` | `patch.md` with the bug, the tests, and the analysis, and `patch.diff` with the change | To be committed together with the change |
-| **Server**, `result/patches/<PATCH_ID>/patch.json` | The same as data | The MCP server: all branches of the project share it |
+| **Server**, `result/<BOARD_ID>/patches/<PATCH_ID>/patch.json` | The same as data | The MCP server: all branches of the project share it |
 | **This page** | A summary without the change itself | Everyone, also without the project |
 
 !!! info "When this page is updated"

@@ -26,7 +26,7 @@ LOCAL = re.compile(r"(?:https?://)?(?:127\.0\.0\.1|localhost)(?::\d+)?")
 ADDRESSES = {"gdb", "scpi", "logic2", "url"}  # harmless only if they stay on the server itself
 DEVICE = {  # allow_outputs is missing on purpose: somebody has to decide it again, with the wires in view
     "description", "target", "baudrate", "openocd", "usb_id", "board", "channels", "input_only_pins", "query", "sample_rate",
-    "analog_sample_rate", "capture_seconds", "limits", "drive", "equipments", "power", "digilent", *ADDRESSES,
+    "analog_sample_rate", "capture_seconds", "limits", "drive", "hw_id", "equipments", "power", "digilent", *ADDRESSES,
 }  # fmt: skip
 SERVER = {  # hil of [issues] is missing for the same reason
     "local_llm": {"url", "model", "context_tokens", "timeout_seconds", "parallel_jobs", "queue", "queue_limit", "think", "output_dir"},

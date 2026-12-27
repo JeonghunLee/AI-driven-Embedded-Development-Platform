@@ -120,7 +120,7 @@ def main() -> int:
     commands = parser.add_subparsers(dest="action", required=True)
     commands.add_parser("list", help="show all tests and your own groups")
     command = commands.add_parser("run", help="run a test, a group such as CT-FTDI-*, or a group of your own in tests.toml")
-    command.add_argument("test_id", nargs="?", default="CT-*", metavar="ID", help="without it, all tests")
+    command.add_argument("test_id", nargs="?", default="CT-*", metavar="ID", help="without it, all tests of boards; DV-* checks the designs")
     command.add_argument("-m", "--fixture-mode", choices=FIXTURE_MODES, default="mock", help="hil uses real hardware (default: mock)")
     add_run_arguments(command)
     arguments = parser.parse_args()

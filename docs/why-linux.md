@@ -184,7 +184,7 @@ These are the same on every Linux:
     It is version 7, which cannot check the rules without a window. [Install Tools](install-tools.md) uses the repository of KiCad.
 
 !!! danger "Gerbv reports success for a broken file"
-    It ends with 0 even if a file is missing. The [tests](test-framework/test-tools.md#gerbv) read its messages instead.
+    It ends with 0 even if a file is missing. The [tests](hardware/layout.md#gerbv) read its messages instead.
 
 !!! danger "WaveForms does not install on a server without a desktop"
     Two folders for a menu are missing. `Setup: Install Missing Tools` creates them first; see [Download the Digilent packages](tools/sub-mcp.md#download-the-digilent-packages).

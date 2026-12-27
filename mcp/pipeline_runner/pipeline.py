@@ -99,6 +99,7 @@ class DeviceActions(Protocol):
     def require_lock(self, device: str) -> None: ...
     def reserve(self, config: PipelineConfig) -> Callable[[], None]: ...
     def label(self, config: PipelineConfig) -> str: ...
+    def folder(self, config: PipelineConfig) -> str: ...
     def begin(self, device: str) -> None: ...
     def restart(self, device: str) -> None: ...
     def other_firmware(self, device: str, firmware: Path) -> str: ...
@@ -303,8 +304,8 @@ class Run:
 
     def _run_script(self) -> bool:
         """Run the script of the pipeline. A step that failed counts, even if the script goes on after it."""
-        script, log = self._folder / f"{self.config.name}.sh", self._folder / "logs" / "_script.log"
-        script.write_text(self.config.script, encoding="utf-8")  # so a change of the original cannot change this run
+        script, log = self._folder.parent / f"{self.config.name}.sh", self._folder / "logs" / "_script.log"
+        script.write_text(self.config.script, encoding="utf-8")  # so a change of the original cannot change this run; all runs of the job have the same
         log.parent.mkdir(exist_ok=True)
         with StepServer(self._script_step) as server:
             environment = script_environment({**self.config.variables, "RUN_DIR": str(self._folder)}, server)
@@ -321,6 +322,10 @@ class Run:
                 self._report.steps.append(
                     StepReport("test", "script", "failed", 0, failure, find_issues(text), str(log), text[-LOG_END:])
                 )
+        if not failure and not log.stat().st_size:  # keep only what says something
+            log.unlink()
+            if not any(log.parent.iterdir()):
+                log.parent.rmdir()
         return not failure
 
     def _script_step(self, message: dict) -> dict:
@@ -409,7 +414,7 @@ class Run:
 
     def _do_ci(self, ci_id: str, pause: float, environment: dict[str, str]) -> Iterator[StepReport]:
         """Build, verify, and keep the build. The caller stops after a failure, so a bad build is never kept."""
-        ci, builds = find_ci(ci_id), Builds(self._results.path.parent)
+        ci, builds = find_ci(ci_id), Builds(self._results.results)
         if "build" in self._skipped and (source := source_name(ci.directory)):
             try:
                 self._built[ci_id] = builds.find(ci_id, source)
@@ -451,7 +456,7 @@ class Run:
         report = self._add_step("deploy", f"{cd.cd_id}.{'flash' if ci.firmware else 'build'}")
         try:
             build = None if wanted else self._built.get(ci.ci_id)
-            build = build or Builds(self._results.path.parent).find(ci.ci_id, wanted)
+            build = build or Builds(self._results.results).find(ci.ci_id, wanted)
         except ToolError as exc:
             with self._mutex:
                 report.status, report.failure = "failed", str(exc)
@@ -733,8 +738,8 @@ class PipelineRuns:
         self._mutex = threading.Lock()
         self._temporary: tempfile.TemporaryDirectory | None = None
 
-    def result_folder(self, config: PipelineConfig, results: Path | None) -> ResultFolder:
-        """Return the folder for one or more runs of a pipeline that belong together."""
+    def result_folder(self, config: PipelineConfig, results: Path | None, folder: str = "") -> ResultFolder:
+        """Return the folder for one or more runs of a pipeline that belong together. folder is a BOARD_ID, if it is not that of the pipeline."""
         with self._mutex:
             if results is None:
                 if self._temporary is None:
@@ -742,7 +747,7 @@ class PipelineRuns:
                         prefix="lnxdev-mcp-result-", ignore_cleanup_errors=True
                     )
                 results = Path(self._temporary.name)
-        return ResultFolder(config.name, results, config.device, self._actions.label(config))
+        return ResultFolder(config.name, results, config.device, self._actions.label(config), folder or self._actions.folder(config))
 
     def start(self, config: PipelineConfig, results: ResultFolder, same_build: bool = False) -> int:
         """Start a run. same_build skips build, deploy, and flash, because the board already has this build."""

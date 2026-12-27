@@ -24,7 +24,7 @@ keep = ["app"]
 description = "The app onto the board"
 build = "CI-APP-001"
 board = "sim-1"
-steps = ["copy cp app ../../../board"]
+steps = ["copy cp app ../../../../board"]
 """
 
 
@@ -79,7 +79,7 @@ def test_ci_keeps_builds_and_cd_goes_back(server, tmp_path):
     assert report["builds"] == {"CI-APP-001": first}
     second = commit(tmp_path, "two")
     server("CI-APP-001")
-    builds = tmp_path / "result" / "builds" / "CI-APP-001"
+    builds = tmp_path / "result" / "sim-1" / "builds" / "CI-APP-001"
     assert sorted(path.name for path in builds.iterdir()) == sorted([".lock", first, second])
 
     commit(tmp_path, "too long")
@@ -91,7 +91,7 @@ def test_ci_keeps_builds_and_cd_goes_back(server, tmp_path):
     assert (tmp_path / "result" / "board").read_text() == "two" and report["builds"] == {"CD-APP-001": f"CI-APP-001@{second}"}
     server(f"CD-APP-001@{first}")
     assert (tmp_path / "result" / "board").read_text() == "one"
-    assert f"on the board: CI-APP-001@{first}" in max((tmp_path / "result").glob("*-CD-APP-001*/report.md")).read_text()
+    assert f"on the board: CI-APP-001@{first}" in max((tmp_path / "result").glob("sim-1/*-CD-APP-001*/report.md")).read_text()
     assert "no passed build of 0000000" in server("CD-APP-001@0000000", 2)
     assert "is not a build" in server("CD-APP-001@../../x", 2)
 

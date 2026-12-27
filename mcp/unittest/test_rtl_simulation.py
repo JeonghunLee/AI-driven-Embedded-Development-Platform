@@ -84,4 +84,4 @@ def test_what_is_refused(simulate, tmp_path):
     good = BENCH.replace("END", "$finish;")
     secret = tmp_path / "secret.vcd"
     secret.write_text("$timescale 1 ns $end $enddefinitions $end")
-    assert "not a .vcd file in result/captures" in simulate(good, {"file": str(secret)})[1]
+    assert "not a .vcd file in result/<BOARD_ID>/captures" in simulate(good, {"file": str(secret)})[1]

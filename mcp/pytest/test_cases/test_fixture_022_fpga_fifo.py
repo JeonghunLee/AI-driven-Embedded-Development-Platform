@@ -21,7 +21,7 @@ def link(fixture: Fixture022, ct_result: CTResultRecorder, mode: int, send: byte
 
 
 @pytest.mark.ct(
-    test_id="CT-FPGA-003",
+    test_id="DV-RTL-002",
     category="communication",
     fixture_id="FIXTURE-022",
     fixture_mode="mock",
@@ -39,7 +39,7 @@ def test_fifo_loopback(fixture_022: Fixture022, ct_result: CTResultRecorder) -> 
 
 
 @pytest.mark.ct(
-    test_id="CT-FPGA-004",
+    test_id="DV-RTL-003",
     category="communication",
     fixture_id="FIXTURE-022",
     fixture_mode="mock",
@@ -55,7 +55,7 @@ def test_fifo_pattern(fixture_022: Fixture022, ct_result: CTResultRecorder) -> N
 
 
 @pytest.mark.ct(
-    test_id="CT-FPGA-005",
+    test_id="DV-RTL-004",
     category="functional",
     fixture_id="FIXTURE-022",
     fixture_mode="mock",
@@ -72,7 +72,7 @@ def test_fifo_vectors(fixture_022: Fixture022, ct_result: CTResultRecorder) -> N
 
 
 @pytest.mark.ct(
-    test_id="CT-FPGA-006",
+    test_id="DV-RTL-005",
     category="functional",
     fixture_id="FIXTURE-022",
     fixture_mode="mock",

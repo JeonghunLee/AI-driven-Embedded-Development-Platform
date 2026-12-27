@@ -1,0 +1,25 @@
+# HW_ID: each version of a hardware design, a circuit board or the logic of an FPGA. The number is the version: a better design gets the next one.
+#
+#   description  what it is
+#   changes      what is different from the version before
+#   based_on     the HW_ID that it was made from; leave it out for the first version
+#   tests        the tests that verify this design: DV-ERC-*, DV-DRC-*, DV-SIM-*, DV-RTL-*. If several versions have the same test, the newest one gets the result
+#
+# Results are in result/hw/<HW_ID>/, so the versions can be compared. Never change an old version: add a new one.
+# A real board names its version with hw_id in devices.toml, so its tests belong to the same design.
+
+[HW-FILTER-001]
+description = "Low-pass filter, the small example in mcp/pytest/test_tools/pcb/filter"
+tests = ["DV-ERC-001", "DV-DRC-001", "DV-DRC-002", "DV-DRC-003", "DV-DRC-004", "DV-DRC-005", "DV-SIM-001", "DV-SIM-003", "DV-SIM-004"]
+
+[HW-AM62A7-001]
+description = "Reference board of TI for the AM62A7, as TI publishes it: the start of an own design"
+tests = ["DV-DRC-006", "DV-DRC-007", "DV-DRC-008", "DV-SIM-010"]
+
+[HW-PWM-001]
+description = "PWM in an FPGA, the small example in mcp/pytest/test_tools/fpga/pwm.v"
+tests = ["DV-RTL-001"]
+
+[HW-FIFO-001]
+description = "FIFO between an FT2232H and an FPGA, in mcp/pytest/test_tools/fpga/fifo_link.v"
+tests = ["DV-RTL-002", "DV-RTL-003", "DV-RTL-004", "DV-RTL-005"]

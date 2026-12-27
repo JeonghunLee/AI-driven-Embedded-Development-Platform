@@ -61,5 +61,5 @@ def test_build_flash_and_measure(connect, project, main_mcp):
             assert not main_mcp.sub_mcps.boards
 
     asyncio.run(scenario())
-    [report] = (project / "result").glob("*-dut/report.json")
+    [report] = (project / "result").glob("sim-1/*-dut/report.json")
     assert '"board": "MOCK sim-1"' in report.read_text()

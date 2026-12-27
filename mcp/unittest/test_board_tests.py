@@ -52,9 +52,8 @@ def test_all_tests_pass_with_mock(tmp_path, monkeypatch):
         "038": (fields.missing_program() or copper.missing_program(), 1, True),
         "039": (stackup.missing_program() or not boards.folder_of("AM62A7"), 4, True),
     }
-    groups = {test["test_id"].rpartition("-")[0] + "-*" for test in read_tests(SOURCE)}
-    with ThreadPoolExecutor(2) as pool:  # those of the PCB tools calculate for a long time
-        runs = list(pool.map(lambda wanted: start(tmp_path, "--test-id", wanted), ("CT-PCB-*", ",".join(groups - {"CT-PCB-*"}))))
+    with ThreadPoolExecutor(2) as pool:  # those of a design calculate for a long time
+        runs = list(pool.map(lambda wanted: start(tmp_path, "--test-id", wanted), ("DV-*", "CT-*")))
     assert [code for code, _ in runs] == [0, 0], "\n".join(output for _, output in runs)
     results = [json.loads(path.read_text()) for path in (tmp_path / "test").glob("*.json")]
     count = sum(path.read_text(encoding="utf-8").count("test_id=") for path in SOURCE.glob("test_cases/test_*.py"))
@@ -85,7 +84,7 @@ def test_all_tests_pass_with_mock(tmp_path, monkeypatch):
     known = {test["test_id"]: test for test in read_tests(SOURCE)}
     with_picture = {result["test_id"] for result in results if any("capture" in entry for entry in result["sub_tests"])}
     assert len(with_picture) > 30 and not [name for name in with_picture if not known[name].get("picture")]  # each is explained
-    assert not [name for name, test in known.items() if name.startswith("CT-PCB-") and not (test["terms"] and test.get("why") and test.get("measured"))]
+    assert not [name for name, test in known.items() if name.startswith(("DV-ERC-", "DV-DRC-", "DV-SIM-")) and not (test["terms"] and test.get("why") and test.get("measured"))]
     result = json.loads((tmp_path / "test" / "CT-DIGILENT-004.json").read_text())
     assert result["sub_tests"] == [
         {"name": "DIO 0", "status": "PASS", "capture": "CT-DIGILENT-004-1.svg", "waveform": "CT-DIGILENT-004-1.vcd"}

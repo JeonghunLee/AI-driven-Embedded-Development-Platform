@@ -3,7 +3,7 @@
 <br/>
 
 !!! abstract "Continuous Integration (CI)"
-    Builds and verifies the source after each change, before it is integrated into `main`. **No board is needed.** Its name is a [`CI_ID`](overview.md#all-ids).
+    Builds and verifies the source after each change, before it is integrated into `main`. **No board is needed.** Its name is a [`CI_ID`](../ids.md#all-ids).
     [Overview](overview.md) · [CD](cd.md) · [Toolchains](../toolchains.md)
 
 ```mermaid

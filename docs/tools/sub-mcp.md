@@ -175,7 +175,7 @@ flowchart LR
     `build_project` needs a pipeline that is written as a table `[pipelines.<name>.build]` in `devices.toml`. The steps of a script, such as `hello.sh`, are known only while it runs, so it is refused. All pipelines of this repository are scripts: for them, make a pipeline that only builds, such as `Firmware-Size`.
 
 - The same pipeline never builds twice in one directory at the same time, also not while a pipeline run uses it.
-- The logs are in `result/<time>-<pipeline>-build`. These builds do not count in the failure rate of the pipeline.
+- The logs are in `result/<BOARD_ID>/<time>-<pipeline>-build`. These builds do not count in the failure rate of the pipeline.
 - The commands get the search path (`PATH`) of the agent, but none of its other environment variables.
 - A build ends when the agent disconnects. If the Build MCP ends during a build, the build fails with the reason and is not repeated.
 
@@ -467,7 +467,7 @@ lnxdev-board-test run "CT-DIGILENT-*" --fixture-mode hil       # the real device
 !!! example "Prompt"
     Lock scope-2 and measure the voltage on channel 1. Then record channel 2 from a rising edge at 1.5 V and tell me the frequency.
 
-Each `capture_waveform` saves files with the same name in `result/captures/`:
+Each `capture_waveform` saves files with the same name in `result/<BOARD_ID>/captures/`:
 
 | File | For | Open it with |
 |---|---|---|
@@ -592,7 +592,7 @@ The numbers can have limits, so a board that gets too hot fails the step:
 step heat --max cpu=85 --max hot_spots=1 lnxdev-thermal load.csv --area cpu=48,38,24,24 --limit 60
 ```
 
-The tests `CT-THERMAL-*` in [Thermal Camera](../test-framework/test-tools.md#thermal-camera) do the same with an imitated camera, and predict the final temperature from the first minute. Taking the images from a real camera (`hil`) is not implemented yet.
+The tests `CT-THERMAL-*` in [Thermal Camera](../hardware/board.md#thermal-camera) do the same with an imitated camera, and predict the final temperature from the first minute. Taking the images from a real camera (`hil`) is not implemented yet.
 
 !!! warning "Shiny metal looks colder than it is"
     A camera measures radiation, and bare metal radiates little. Put matte tape or paint on such a part, and compare images of the same setup.

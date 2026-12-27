@@ -3,6 +3,7 @@
 import ast
 from pathlib import Path
 
+DESIGN_PIPELINES = ("PCB-Check", "FPGA-Check")  # they check a hardware design, so an issue cannot ask for them
 SINGLE = {"interface": "interfaces", "equipment": "equipments", "tool": "tools", "profiler": "profilers"}
 
 

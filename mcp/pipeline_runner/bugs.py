@@ -1,4 +1,4 @@
-"""BUG_ID and PATCH_ID: records in <results>/bugs and <results>/patches as JSON, which all branches of the project share.
+"""BUG_ID and PATCH_ID: records in <results>/<BOARD_ID>/bugs and patches as JSON, which all branches of the project share.
 
 The page of a bug is next to its record. The pages of the patches are in the project, in patches/, to be committed with the change.
 
@@ -18,6 +18,8 @@ from pathlib import Path
 from typing import Literal
 
 from mcp.server.mcpserver.exceptions import ToolError
+
+from pipeline_runner.result_folders import board_of_result, find, find_job
 
 from main_mcp.config import TEST_ID, tests_folder
 from pipeline_runner.results import redact
@@ -76,12 +78,11 @@ class Patch:
 
 class Records:
     def __init__(self, results: Path | None, pages: Path | None = None) -> None:
-        """pages is the folder "patches" of the project. Without a project, the pages are next to the records."""
+        """pages is the folder "patches" of the project. Without a project, the page of a patch is next to its record."""
         if results is None:
             raise ToolError("Bugs and patches need result_dir in the configuration.")
         self._results = results
-        self._bugs, self._patches = results / "bugs", results / "patches"
-        self._pages = pages or self._patches
+        self._pages = pages
 
     def report_bug(
         self, title: str, job_id: str, test_ids: list[str], root_cause: str, references: list[str],
@@ -107,7 +108,7 @@ class Records:
                     raise ToolError(f"This is already {bug.bug_id}: the same test and the same place in the source.")
             worst = max((tests[name] for name in chosen), key=lambda test: test["failed"])
             bug = Bug(
-                self._new(self._bugs, "BUG", chosen[0].split("-")[1]), "open", title, chosen, worst["mode"], job_id, worst["failed"],
+                self._new("BUG", chosen[0].split("-")[1]), "open", title, chosen, worst["mode"], job_id, worst["failed"],
                 worst["failed"] + worst["passed"], root_cause, references, commit, issue, agent, _now(),
             )  # fmt: skip
             self._save(bug)
@@ -117,7 +118,7 @@ class Records:
         summary = _line(summary, "summary")
         if not re.search(r"^@@ .*@@", diff, re.MULTILINE) or not re.search(r"^\+\+\+ ", diff, re.MULTILINE):
             raise ToolError("diff must be a unified diff, as git diff prints it.")
-        if not self._pages.parent.is_dir():
+        if self._pages and not self._pages.parent.is_dir():
             raise ToolError(f"There is no project {self._pages.parent}. Set project in [folders] of server.toml.")
         with self._locked():
             bug = self.bug(bug_id)
@@ -127,7 +128,7 @@ class Records:
                 if self.patch(name).state in ("proposed", "approved"):
                     raise ToolError(f"{name} for {bug_id} is not finished yet. Verify or reject it first.")
             patch = Patch(
-                self._new(self._patches, "PATCH", bug_id.split("-")[1], self._pages), bug_id, "proposed", summary, diff, agent,
+                self._new("PATCH", bug_id.split("-")[1]), bug_id, "proposed", summary, diff, agent,
                 [f"{_now()} proposed by {agent}"], bug=bug.title, mode=bug.mode, tests=self._contents(bug),
                 root_cause=bug.root_cause, references=bug.references, issue=bug.issue, failed_job=bug.job_id,
             )  # fmt: skip
@@ -182,7 +183,7 @@ class Records:
         ]
 
     def patches(self) -> list[Patch]:
-        return [Patch(**data) for data in _read_all(self._patches, PATCH_ID, "patch.json")]
+        return [Patch(**data) for data in _read_all(self._results, PATCH_ID, "patches", "patch.json")]
 
     def _check(self, bug: Bug, patch: Patch, job_id: str) -> None:
         """The tests that have shown the bug must pass, in the same mode, and at least as often as they ran before."""
@@ -199,25 +200,25 @@ class Records:
                 raise ToolError(f"{name} has passed only {test['passed']} times in {job_id}. {bug.bug_id} was found in {bug.runs} runs, so repeat it as often.")
 
     def bugs(self) -> list[Bug]:
-        return [Bug(**data) for data in _read_all(self._bugs, BUG_ID, "bug.json")]
+        return [Bug(**data) for data in _read_all(self._results, BUG_ID, "bugs", "bug.json")]
 
     def bug(self, bug_id: str) -> Bug:
-        return Bug(**self._read(self._bugs, BUG_ID, bug_id, "bug.json"))
+        return Bug(**self._read(BUG_ID, bug_id, "bugs", "bug.json"))
 
     def patch(self, patch_id: str) -> Patch:
-        return Patch(**self._read(self._patches, PATCH_ID, patch_id, "patch.json"))
+        return Patch(**self._read(PATCH_ID, patch_id, "patches", "patch.json"))
 
     def known(self, tests: dict[str, dict]) -> list[Bug]:
         """Return the open bugs of the tests that have failed."""
         failed = {name for name, test in tests.items() if test["failed"]}
         return [bug for bug in self.bugs() if bug.state == "open" and failed & {*bug.test_ids}]
 
-    @staticmethod
-    def _read(folder: Path, pattern: re.Pattern, name: str, file: str) -> dict:
+    def _read(self, pattern: re.Pattern, name: str, folder: str, file: str) -> dict:
         if not pattern.fullmatch(name):
             raise ToolError(f"{name!r} must look like {'BUG' if pattern is BUG_ID else 'PATCH'}-UART-001.")
         try:
-            return json.loads((folder / name / file).read_text(encoding="utf-8"))
+            [path] = find(self._results, f"{folder}/{name}/{file}")
+            return json.loads(path.read_text(encoding="utf-8"))
         except (OSError, ValueError) as exc:
             raise ToolError(f"There is no {name}.") from exc
 
@@ -225,35 +226,41 @@ class Records:
         if not JOB_ID.fullmatch(job_id):
             raise ToolError(f"{job_id!r} is not the job_id of a result, such as 20260115-100000-board-test.")
         try:
-            return json.loads((self._results / job_id / "report.json").read_text(encoding="utf-8"))["tests"]
-        except (OSError, ValueError, KeyError) as exc:
+            return json.loads((find_job(self._results, job_id) / "report.json").read_text(encoding="utf-8"))["tests"]
+        except (OSError, ValueError, KeyError, TypeError) as exc:
             raise ToolError(f"There is no result {job_id}.") from exc
 
     @contextmanager
     def _locked(self) -> Iterator[None]:
         """Agents share the records. Only one of them writes at a time."""
         try:
-            for folder in (self._bugs, self._patches):
-                folder.mkdir(parents=True, exist_ok=True)
-            with (self._bugs / ".lock").open("w") as file:
+            with (self._results / ".records.lock").open("w") as file:
                 fcntl.flock(file, fcntl.LOCK_EX)
                 yield
         except OSError as exc:
             raise ToolError(f"Cannot write to {self._results}: {exc.strerror}") from exc
 
-    @staticmethod
-    def _new(folder: Path, kind: str, group: str, *others: Path) -> str:
-        numbers = [int(path.name[-3:]) for place in (folder, *others) for path in place.glob(f"{kind}-{group}-[0-9][0-9][0-9]")]
+    def _new(self, kind: str, group: str) -> str:
+        """The numbers count for all boards, because the patches of all of them are in one project."""
+        name = f"{kind}-{group}-[0-9][0-9][0-9]"
+        found = [*find(self._results, f"{'bugs' if kind == 'BUG' else 'patches'}/{name}"), *(self._pages.glob(name) if self._pages else ())]
+        numbers = [int(path.name[-3:]) for path in found]
         if (number := max(numbers, default=0) + 1) > 999:
             raise ToolError(f"{kind}-{group} has no free number.")
         return f"{kind}-{group}-{number:03}"
 
     def _save(self, record: Bug | Patch) -> None:
-        folder, name = (self._bugs / record.bug_id, "bug") if isinstance(record, Bug) else (self._patches / record.patch_id, "patch")
-        folder.mkdir(exist_ok=True)
+        board = self._results / board_of_result(self._results, record.job_id if isinstance(record, Bug) else record.failed_job)
+        folder, name = (board / "bugs" / record.bug_id, "bug") if isinstance(record, Bug) else (board / "patches" / record.patch_id, "patch")
+        if known := next(iter(find(self._results, f"{folder.parent.name}/{folder.name}/{name}.json")), None):
+            folder = known.parent  # its job can be deleted meanwhile
+        folder.mkdir(parents=True, exist_ok=True)
         _replace(folder / f"{name}.json", json.dumps(asdict(record), indent=2) + "\n")
         if isinstance(record, Bug):
             _replace(folder / "bug.md", bug_page(record))
+            return
+        if not self._pages:
+            _replace(folder / "patch.md", patch_page(record))
             return
         patches = self.patches()
         for patch in patches:
@@ -334,9 +341,9 @@ def _table(rows: list[tuple[str, str]]) -> str:
     return "| Item | Value |\n|---|---|\n" + "".join(f"| {name} | {value} |\n" for name, value in rows if value)
 
 
-def _read_all(folder: Path, pattern: re.Pattern, file: str) -> list[dict]:
+def _read_all(results: Path, pattern: re.Pattern, folder: str, file: str) -> list[dict]:
     found = []
-    for path in sorted(folder.glob(f"*/{file}")):
+    for path in sorted(find(results, f"{folder}/*/{file}"), key=lambda path: path.parent.name):
         if pattern.fullmatch(path.parent.name):
             try:
                 found.append(json.loads(path.read_text(encoding="utf-8")))

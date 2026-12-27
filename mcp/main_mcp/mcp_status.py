@@ -12,7 +12,7 @@ from shutil import which
 
 from mcp.server.mcpserver.exceptions import ToolError
 
-from main_mcp.config import DeviceEntry, has_local_llm, load_config, load_local_llm_config, load_result_dir
+from main_mcp.config import DeviceEntry, has_local_llm, is_board, load_config, load_local_llm_config, load_result_dir
 from main_mcp.locks import Waiting, main_client
 from main_mcp.main_mcp import Claim
 from main_mcp.request_queue import SILENT_SECONDS
@@ -48,11 +48,6 @@ class McpStatus:
     process: str = NOT_STARTED  # is it alive: "running for 3 min", also how often it was started again, or "no sign of life for 8 s"
     jobs: list[str] = field(default_factory=list)  # the single jobs that it does now, such as "gdb, running for 3 s"
     events: list[str] = field(default_factory=list)  # what the Monitor MCP has noticed in the last 24 hours, the latest one last
-
-
-def is_board(entry: DeviceEntry) -> bool:
-    """An entry without a connection to a board is an instrument."""
-    return bool(entry.target or entry.serial or entry.gdb or entry.openocd or entry.power or entry.ssh)
 
 
 def device_mcp(name: str, entry: DeviceEntry) -> str:

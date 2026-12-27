@@ -1,0 +1,180 @@
+# Hardware Verification
+
+<br/>
+
+!!! abstract "Hardware Verification"
+    Checks a **design**: the circuit diagram, the layout, and the logic of an FPGA, while all of it is still a file. Each version of a design has an ID, the **`HW_ID`**, and each check has a name with **`DV`** (Design Verification).
+    [All IDs](../ids.md) · [Hardware Results](../tests/hardware-results.md)
+
+```mermaid
+flowchart LR
+    D["HW_ID <br/> version of a design"] --> DV
+    subgraph DV["DESIGN VERIFICATION: DV-*, on files"]
+        ERC["Schematic <br/> DV-ERC"] --> DRC["PCB Layout <br/> DV-DRC"]
+        SIM["Circuit Simulation <br/> DV-SIM"]
+        RTL["RTL Verification <br/> DV-RTL"]
+    end
+    DV -->|passed| B["Real board <br/> BOARD_ID"]
+    B --> HIL["Test with hardware <br/> CT, hil"]
+    DV & HIL --> R["Hardware Results"]
+    R -->|better design| N["HW_ID <br/> next number"]
+
+    classDef entry fill:#1c7ed633,stroke:#1c7ed6,stroke-width:2px
+    classDef result fill:#2f9e4433,stroke:#2f9e44,stroke-width:2px
+    classDef focus fill:#f08c0066,stroke:#f08c00,stroke-width:4px,font-weight:bold
+    classDef mcp fill:#7048e833,stroke:#7048e8,stroke-width:2px
+    class B entry
+    class ERC,DRC,SIM,RTL,HIL mcp
+    class D,N focus
+    class R result
+    style DV fill:#7048e811,stroke:#7048e8,stroke-dasharray:5 5
+```
+
+!!! info "What the picture shows"
+    | In the picture | Meaning |
+    |---|---|
+    | **HW_ID** | One version of a design, such as `HW-AM62A7-001`. All checks belong to it |
+    | **Design Verification** | Needs only files and programs, and no board |
+    | **Real board** | Is made from one version, so its tests show whether this version works |
+    | **The next number** | A mistake is corrected in a new version. The results of both stay, so you see what has become better |
+
+## Kinds of Verification
+
+<br/>
+
+| Verification | Checks | Tests | Tools |
+|---|---|---|---|
+| **[Schematic](schematic.md)** | Electrical Rule Check (**ERC**) of the circuit diagram | `DV-ERC-*` | KiCad |
+| **[PCB Layout](layout.md)** | Design Rule Check (**DRC**) of the layout, and the files for the factory | `DV-DRC-*` | KiCad, Gerbv |
+| **[Circuit Simulation](simulation.md)** | Voltages, currents, and fast signals | `DV-SIM-*` | ngspice, Xyce, FastHenry, FastCap, openEMS, GNU Radio |
+| **[RTL Verification](rtl.md)** | The logic of an FPGA | `DV-RTL-*` | Icarus Verilog, cocotb |
+| **[Waveform Analysis](waveform.md)** | Digital signals, looked at by a person | No test of its own | GTKWave |
+| **[Real board](board.md)** | The finished board (**HIL**, Hardware-in-the-Loop) | `CT-*` with `hil` | [Pytest](../pytest_framework.md), [Test Equipment](../test-framework/test-equipment.md) |
+
+!!! question "Why DV, and not CT"
+    | | **DV**, Design Verification | **CT**, Continuous Testing |
+    |---|---|---|
+    | **Checks** | A design: files | A board: firmware that runs |
+    | **Question** | Is the drawing right? | Does the board do what it should? |
+    | **Needs a board** | Never | Yes, or an imitated one with `mock` |
+    | **Belongs to** | A version of the design, `HW_ID` | A board, `BOARD_ID` |
+    | **Results in** | `result/hw/<HW_ID>/` | `result/<BOARD_ID>/` |
+
+    Both are tests with pytest, so both are a [`TEST_ID`](../ids.md), run with the same commands, and can be steps of a pipeline.
+
+!!! question "Why is this important"
+    A mistake in software is corrected in minutes. A mistake in a PCB needs a new board, which takes weeks. These tools find it while it is still a file.
+
+## HW_ID: Versions of a Design
+
+<br/>
+
+The number of an `HW_ID` is the **version**: `HW-AM62A7-001`, then `-002` after an improvement. These come with the server, in `mcp/pipeline_runner/hw_ids.toml`:
+
+<!-- hw-ids -->
+
+| HW_ID | What it is | Based on | Changes | Tests |
+|---|---|---|---|---|
+| `HW-AM62A7-001` | Reference board of TI for the AM62A7, as TI publishes it: the start of an own design | - | - | `DV-DRC-006` to `008`, `DV-SIM-010` |
+| `HW-FIFO-001` | FIFO between an FT2232H and an FPGA, in mcp/pytest/test_tools/fpga/fifo_link.v | - | - | `DV-RTL-002` to `005` |
+| `HW-FILTER-001` | Low-pass filter, the small example in mcp/pytest/test_tools/pcb/filter | - | - | `DV-DRC-001` to `005`, `DV-ERC-001`, `DV-SIM-001`, `003`, `004` |
+| `HW-PWM-001` | PWM in an FPGA, the small example in mcp/pytest/test_tools/fpga/pwm.v | - | - | `DV-RTL-001` |
+
+<!-- /hw-ids -->
+
+Add your own design, or the next version:
+
+```toml
+[HW-AM62A7-002]
+description = "Own board, from the reference board of TI"
+based_on = "HW-AM62A7-001"
+changes = "Without HDMI"
+tests = ["DV-DRC-008"]
+```
+
+| Setting | Default | Meaning |
+|---|---|---|
+| **`description`** | Empty | What it is |
+| `based_on` | None: the first version | The version that it was made from |
+| `changes` | None | What is different from it |
+| **`tests`** | None | The `DV-*` tests that verify this design |
+
+| Rule | Why |
+|---|---|
+| **Never change an old version**, add the next number | You can go back, and see which change has made a result better or worse |
+| If several versions name the same test, the newest one gets the result | The test itself decides which files it reads, so change it together with the version |
+| A test that belongs to no design is in `result/hw/no-hw/` | It checks a tool, such as the calculation of a track |
+
+### Connect It With a Real Board
+
+A finished board names its version in `devices.toml`. Then its tests with real hardware appear beside the checks of the design:
+
+```toml
+[devices.board-a]
+hw_id = "HW-AM62A7-002"
+```
+
+## Run It
+
+<br/>
+
+```bash
+lnxdev-board-test run "DV-*"          # all checks of all designs
+lnxdev-board-test run "DV-ERC-*"      # only one kind
+lnxdev-pipeline run PCB-Check         # circuit diagram, layout, simulation, tracks, files for the factory
+lnxdev-pipeline run FPGA-Check        # the logic of an FPGA, from the inside to the outside
+```
+
+!!! note "Only when you name them"
+    `lnxdev-board-test run` without an ID runs the tests of boards, `CT-*`. A [GitHub issue](../tools/repeat-tests.md) cannot start the checks of designs.
+
+| Where | What |
+|---|---|
+| `result/hw/<HW_ID>/<JOB_ID>/` | Report, pictures, and logs of each job |
+| [Hardware Results](../tests/hardware-results.md) | The published results of each version |
+
+### Former Names
+
+Until version 0.13, the checks of designs were tests with `CT`. Older results keep these names:
+
+| Before | Now |
+|---|---|
+| `CT-PCB-005` | `DV-ERC-001` |
+| `CT-PCB-006`, `010`, `003`, `004`, `007`, `017`, `018`, `019` | `DV-DRC-001` to `008`, in this order |
+| `CT-PCB-001`, `002`, `008`, `009`, `011` to `016` | `DV-SIM-001` to `010`, in this order |
+| `CT-FPGA-002` to `006` | `DV-RTL-001` to `005`, in this order |
+
+## Tools
+
+<br/>
+
+| State | Tool | Question | Ubuntu 24.04 |
+|---|---|---|---|
+| **Works** | [KiCad](schematic.md#kicad) | Does the design keep the rules? | That of Ubuntu is version 7, and the tests need **8 or later**: use the repository of KiCad |
+| **Works** | [ngspice](simulation.md#ngspice) | Does the analog circuit do what it should? | Package `ngspice` |
+| **Works** | [Gerbv](layout.md#gerbv) | Do the files for the factory show the right board? | Package `gerbv` |
+| **Works** | [FastHenry and FastCap](simulation.md#fasthenry-and-fastcap) | How much do the tracks themselves disturb? | No package: `scripts/setup_pcb_tools.sh copper` |
+| **Works** | [openEMS](simulation.md#openems) | Does a fast signal arrive in the right shape? | No package: `scripts/setup_pcb_tools.sh openems` |
+| **Works**, without a receiver | [GNU Radio](simulation.md#gnu-radio) | Which frequencies does a signal contain? | `scripts/setup_pcb_tools.sh gnuradio`, without `sudo` |
+| **Works** | [Xyce](simulation.md#xyce) | The same as ngspice, for very large circuits | No package: `scripts/setup_pcb_tools.sh xyce` |
+| Only `mock` | [Thermal Camera](board.md#thermal-camera) | Does a part of the finished board get too hot? | `lnxdev-thermal` belongs to this server; a real camera is missing |
+
+[Python](board.md#python-for-pcb-data) connects them and is already there.
+
+```bash
+sudo add-apt-repository ppa:kicad/kicad-10.0-releases
+sudo apt install --no-install-recommends kicad ngspice gerbv
+bash scripts/setup_pcb_tools.sh                     # FastHenry, FastCap, and the symbols of KiCad; one minute
+bash scripts/setup_pcb_tools.sh boards              # the reference board of TI, 180 MB
+bash scripts/setup_pcb_tools.sh gnuradio openems    # large: 2.3 GB and 2.6 GB
+lnxdev-board-test run "DV-*"
+```
+
+!!! info "Nothing changes in the system"
+    `scripts/setup_pcb_tools.sh` needs no `sudo`. It puts everything into `mcp/tools`, and you remove a program by deleting its folder there.
+    These programs are not part of this project and keep their own licenses: openEMS, GNU Radio, and Xyce have the GPL-3.0, FastHenry and FastCap that of the MIT.
+
+A test is skipped if one of its programs is missing.
+
+!!! success "Next"
+    Start with the [Schematic](schematic.md), or look at the [Hardware Results](../tests/hardware-results.md).

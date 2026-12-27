@@ -16,7 +16,7 @@ def change(file: Path, pattern: str, new: str) -> Path:
 
 
 @pytest.mark.ct(
-    test_id="CT-PCB-005",
+    test_id="DV-ERC-001",
     category="functional",
     fixture_id="FIXTURE-025",
     fixture_mode="mock",
@@ -39,7 +39,7 @@ def test_kicad_circuit_rules(fixture_025: Fixture025, ct_result: CTResultRecorde
 
 
 @pytest.mark.ct(
-    test_id="CT-PCB-006",
+    test_id="DV-DRC-001",
     category="functional",
     fixture_id="FIXTURE-025",
     fixture_mode="mock",

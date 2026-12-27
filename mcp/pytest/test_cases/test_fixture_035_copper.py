@@ -12,7 +12,7 @@ VOLT = 3.3
 
 
 @pytest.mark.ct(
-    test_id="CT-PCB-011",
+    test_id="DV-SIM-005",
     category="functional",
     fixture_id="FIXTURE-035",
     fixture_mode="mock",
@@ -37,7 +37,7 @@ def test_track_impedance(fixture_035: Fixture035, ct_result: CTResultRecorder) -
 
 
 @pytest.mark.ct(
-    test_id="CT-PCB-012",
+    test_id="DV-SIM-006",
     category="functional",
     fixture_id="FIXTURE-035",
     fixture_mode="mock",

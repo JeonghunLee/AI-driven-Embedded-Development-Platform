@@ -106,9 +106,9 @@ All of them work with `mock`. The list is made from the source, so it shows what
 | `FIXTURE-019` | USB-UART (FT2232H channel B) + strace + vmstat + perf | **Yes** | **Passed**, 2026-12-26 | `CT-PROFILE-002`, `CT-TOOL-001`, `002` |
 | `FIXTURE-020` | USB-UART (FT2232H channel B) + Backtrace | **Yes** | **Passed**, 2026-12-26 | `CT-ESP32-001` to `006` |
 | `FIXTURE-021` | USB-UART (FT2232H channel B) + memcheck + helgrind + gdb + ltrace + massif + time | **Yes** | **Passed**, 2026-12-26 | `CT-PROFILE-003`, `004`, `CT-TOOL-003` to `006` |
-| `FIXTURE-022` | cocotb + Icarus Verilog | Not needed | - | `CT-FPGA-002` to `006` |
-| `FIXTURE-024` | ngspice + Gerbv | Not needed | - | `CT-PCB-001` to `004` |
-| `FIXTURE-025` | KiCad + ngspice + Gerbv | Not needed | - | `CT-PCB-005` to `010` |
+| `FIXTURE-022` | cocotb + Icarus Verilog | Not needed | - | `DV-RTL-001` to `005` |
+| `FIXTURE-024` | ngspice + Gerbv | Not needed | - | `DV-DRC-003`, `004`, `DV-SIM-001`, `002` |
+| `FIXTURE-025` | KiCad + ngspice + Gerbv | Not needed | - | `DV-DRC-001`, `002`, `005`, `DV-ERC-001`, `DV-SIM-003`, `004` |
 | `FIXTURE-026` | USB-UART + Wi-Fi Sniffer | **Yes** | **Passed**, 2026-12-26 | `CT-SNIFFER-001` to `004` |
 | `FIXTURE-027` | Digilent Wave Generator + Digilent Oscilloscope | **Yes** | No | `CT-DIGILENT-005`, `007` to `009`, `013` to `015` |
 | `FIXTURE-028` | Digilent Pattern Generator + Digilent Logic Analyzer | **Yes** | No | `CT-DIGILENT-004`, `012`, `021` to `026` |
@@ -118,11 +118,11 @@ All of them work with `mock`. The list is made from the source, so it shows what
 | `FIXTURE-032` | Digilent Power Supply + Digilent Pattern Generator + Digilent Logic Analyzer + Digilent Oscilloscope | **Yes** | No | `CT-DIGILENT-029` |
 | `FIXTURE-033` | FT2232H SPI + FT2232H USB-UART | **Yes** | No | `CT-FTDI-017` |
 | `FIXTURE-034` | FT2232H I2C + FT2232H GPIO | **Yes** | No | `CT-FTDI-018` |
-| `FIXTURE-035` | FastHenry + FastCap + ngspice | Not needed | - | `CT-PCB-011`, `012` |
-| `FIXTURE-036` | ngspice + GNU Radio | Not needed | - | `CT-PCB-013` |
-| `FIXTURE-037` | ngspice + Xyce | Not needed | - | `CT-PCB-014` |
-| `FIXTURE-038` | openEMS + FastHenry + FastCap | Not needed | - | `CT-PCB-015` |
-| `FIXTURE-039` | KiCad + Cross Section | Not needed | - | `CT-PCB-016` to `019` |
+| `FIXTURE-035` | FastHenry + FastCap + ngspice | Not needed | - | `DV-SIM-005`, `006` |
+| `FIXTURE-036` | ngspice + GNU Radio | Not needed | - | `DV-SIM-007` |
+| `FIXTURE-037` | ngspice + Xyce | Not needed | - | `DV-SIM-008` |
+| `FIXTURE-038` | openEMS + FastHenry + FastCap | Not needed | - | `DV-SIM-009` |
+| `FIXTURE-039` | KiCad + Cross Section | Not needed | - | `DV-DRC-006` to `008`, `DV-SIM-010` |
 
 <!-- /fixtures -->
 

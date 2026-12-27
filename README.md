@@ -496,7 +496,7 @@ flowchart LR
 <!-- --8<-- [end:no-deadlock] -->
 
 <!-- --8<-- [start:result-folder] -->
-Every pipeline, test, and build has its own folder `result/<job_id>/`, outside Git. The Pipeline Runner saves its runs there itself. A single tool such as `read_register` only returns its answer; waveforms are in `result/captures/`, and reports of the local LLM in `result/reports/`. Each folder has three separate parts:
+Every pipeline, test, and build has its own folder `result/<BOARD_ID>/<JOB_ID>/`, outside Git. The Pipeline Runner saves its runs there itself. A single tool such as `read_register` only returns its answer; waveforms are in `result/<BOARD_ID>/captures/`, and reports of the local LLM in `result/<BOARD_ID>/reports`. Each folder has three separate parts:
 
 | Part | Folder | Content |
 | :--- | :--- | :--- |
@@ -753,33 +753,27 @@ The rules for all agents are in `AGENTS.md`. Claude Code loads it through `CLAUD
 │       ├── git/               # Git MCP (a helper, only if needed; today the command git)
 │       ├── monitor/           # Monitor MCP: log of what it has noticed
 │       └── local-llm/         # Local LLM MCP: log, queue, and history
-└── result/
-    ├── <job_id>/              # for example 20260115-100000-hello
-    │   ├── report.json        # statistics of all runs; report.md is for people
-    │   └── run-001/           # one folder for each run
-    │       ├── build/         # CI: output of the build
-    │       ├── deploy/        # CD: output of deploy and flash
-    │       ├── test/          # CT: output of the tests
-    │       ├── debug/         # GDB output and crash dumps
-    │       ├── profiling/
-    │       ├── logs/          # UART output
-    │       └── reports/       # result of the run as JSON
-    ├── builds/                # CI/CD: builds that CI has kept, and CD brings onto a board
-    │   └── <CI_ID>/<commit>/  # for example CI-HELLO-001/6a48ae7
-    ├── bugs/                  # bugs that a test has found
-    │   └── <BUG_ID>/          # bug.md: failed job, TEST_ID, and analysis
-    ├── patches/               # state of each patch, for the server
-    │   └── <PATCH_ID>/        # patch.json; to read and commit it: project-main/patches/
-    ├── reports/               # reports of the local LLM and of GitHub issues
-    ├── reviews/               # reviews by the AI agents
-    ├── captures/              # recorded waveforms: .svg, .csv, .mat for MATLAB, and .vcd for GTKWave
-    └── drafts/                # files written by the local LLM
+└── result/                    # one folder for each BOARD_ID, a name of devices.toml
+    ├── <BOARD_ID>/            # for example Board-ESP32; no-board for work without a board
+    │   ├── <JOB_ID>/          # one execution: its time and name, for example 20260115-100000-hello
+    │   │   ├── report.json    # statistics of all runs; report.md is for people
+    │   │   └── run-001/       # report.json, and only the folders that this run needed:
+    │   │                      # build/, deploy/, test/, debug/ (GDB), profiling/, and logs/ (UART)
+    │   ├── builds/            # CI/CD: <CI_ID>/<commit>/, builds that CI has kept, and CD brings onto the board
+    │   ├── bugs/              # <BUG_ID>/bug.md: failed job, TEST_ID, and analysis
+    │   ├── patches/           # <PATCH_ID>/patch.json: state for the server; to read and commit it: project-main/patches/
+    │   ├── reports/           # reports of the local LLM and of GitHub issues
+    │   ├── reviews/           # reviews by the AI agents
+    │   ├── captures/          # recorded waveforms: .svg, .csv, .mat for MATLAB, and .vcd for GTKWave
+    │   └── drafts/            # files written by the local LLM
+    └── hw/                    # hardware designs that are still files: circuit boards, and the logic of FPGAs
+        └── <HW_ID>/           # one version, for example HW-FILTER-001; inside as for a board
 ```
 
 | Who | Works in | Role |
 | :--- | :--- | :--- |
 | AI Agent: Claude Code or Codex | `project-main` **or** the source of this server, on a work branch | Development / Analysis |
-| Sub Agent (Local LLM, Ollama) | The project of the AI agent that it works for; drafts in `result/drafts` | CI/CD/CT / Logs / Git |
+| Sub Agent (Local LLM, Ollama) | The project of the AI agent that it works for; drafts in `result/<BOARD_ID>/drafts` | CI/CD/CT / Logs / Git |
 
 There are **two projects**: `project-main` in the workspace, and the source of this server, which is only in its own repository. **Each one has one AI agent at a time**. So Claude Code can work on the target while Codex works on the MCP server. In the same project the agents take turns: the next one starts when the one before has committed its work.
 
@@ -793,11 +787,11 @@ Each folder has **one kind of author**:
 | `mcp/tools/` | The user | Programs that pipelines and MCPs use; they are installed, not written |
 | `mcp/pytest/` | The user and AI agents | Tests of the boards that the pipelines run, and the fixtures that connect the interfaces and instruments |
 | `mcp/main_mcp/`, `mcp/sub_mcp/` | The running MCPs | Nobody edits them by hand |
-| `result/<job_id>/` | Pipelines and jobs | Everything about one job is in one place, also when it repeats 100 times |
-| `result/builds/` | CI | A build is used by many jobs, and CD can go back to an older one |
-| `result/bugs/`, `result/patches/` | The server, for `report_bug` and `propose_patch` | A bug and its patch need several jobs: the failed one, and the one that verifies the fix |
+| `result/<BOARD_ID>/<JOB_ID>/` | Pipelines and jobs | Everything about one job is in one place, also when it repeats 100 times |
+| `builds/`, `bugs/`, `patches/` next to the jobs | The server | All jobs of a board share them: many jobs use one build, and a bug needs the job that failed and the one that verifies the fix |
+| `result/hw/<HW_ID>/` | Design verification | A design has versions and no firmware. Each version keeps its own results, so they can be compared |
 
-The local LLM works on command of Claude Code or Codex: it runs the pipelines, collects the logs, commits, and writes the pull requests. Its drafts go to `result/drafts`. The agents analyze its reports.
+The local LLM works on command of Claude Code or Codex: it runs the pipelines, collects the logs, commits, and writes the pull requests. Its drafts go to `result/<BOARD_ID>/drafts`. The agents analyze its reports.
 <!-- --8<-- [end:workspace] -->
 
 ## 9. Security & Resource Management

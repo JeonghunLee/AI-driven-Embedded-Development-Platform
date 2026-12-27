@@ -15,7 +15,7 @@ FR4 = 4.4  # permittivity of the usual material
 
 
 @pytest.mark.ct(
-    test_id="CT-PCB-015",
+    test_id="DV-SIM-009",
     category="functional",
     fixture_id="FIXTURE-038",
     fixture_mode="mock",

@@ -25,6 +25,7 @@ from main_mcp.saved_settings import FILE, own_pipelines, public_files
 from pipeline_runner.bugs import Records, public_patches
 from pipeline_runner.github import read_token
 from pipeline_runner.pipeline import PipelineReport
+from pipeline_runner.result_folders import hw_of_test
 from pipeline_runner.results import ResultFolder, Statistics, build_rows, describe_statistics, failed_steps, measure, redact
 from pipeline_runner.server_info import describe_server
 from pipeline_runner.test_results import summary_table
@@ -208,6 +209,7 @@ def public_data(config: PipelineConfig, results: ResultFolder, reports: list[Pip
     """Return what may be public: no paths, no addresses, and no text from logs."""
     failed, known = [name for report in reports for name in failed_steps(report)], describe_tests(results.tests)
     target_board, equipment = tested_hardware(config)
+    hw_id = lambda name: hw_of_test(name) if name.startswith("DV-") else results.hw_id  # noqa: E731
     return {
         "job_id": results.path.name,
         "server": server,
@@ -218,6 +220,7 @@ def public_data(config: PipelineConfig, results: ResultFolder, reports: list[Pip
         "board": results.board,
         "target_board": target_board,
         "equipment": equipment,
+        "hw_id": results.hw_id,
         "source": _source(config.directory),
         "builds": reports[-1].builds,
         "statistics": asdict(measure(reports)),
@@ -226,7 +229,7 @@ def public_data(config: PipelineConfig, results: ResultFolder, reports: list[Pip
             {"step": f"{step.stage}.{step.name}", "status": step.status, "seconds": step.seconds, "values": step.values}
             for step in reports[-1].steps
         ],
-        "tests": {redact(name): test | known[name] for name, test in results.tests.items()},
+        "tests": {redact(name): test | known[name] | {"hw_id": hw_id(name)} for name, test in results.tests.items()},
     }
 
 
@@ -253,6 +256,7 @@ def public_page(data: dict, captures: list[tuple[str, str]]) -> str:
         *([f"| Fixture Mode | {data['fixture_mode']} |"] if data["fixture_mode"] else []),
         f"| **Target Board** | {data['target_board']} |",
         f"| Equipment | {data['equipment']} |",
+        *([f"| HW_ID | {data['hw_id']} |"] if data.get("hw_id") else []),
         f"| Server | {data['server']} |",
         f"| Execution date | {day[:4]}-{day[4:6]}-{day[6:8]} {day[9:11]}:{day[11:13]} |",
         f"| Execution ID | {day} |",

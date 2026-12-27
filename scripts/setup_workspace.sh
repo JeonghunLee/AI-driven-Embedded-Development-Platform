@@ -31,7 +31,7 @@ python3 -c 'import sys, ensurepip; sys.exit(sys.version_info < (3, 11))' 2>/dev/
 
 echo "1. Folders in $workspace"
 mkdir -p "$workspace"/mcp/{configs,pipeline_runner,tools,pytest,main_mcp,sub_mcp/{build,profiling,boards,equipment}} \
-    "$workspace"/result/{reports,reviews,captures,drafts}
+    "$workspace"/result/no-board  # each board gets its folder with its first job
 
 echo "2. Installation"
 installed="$HOME/.local/share/lnxdev-mcp"

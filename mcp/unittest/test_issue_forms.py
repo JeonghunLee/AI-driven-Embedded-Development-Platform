@@ -23,6 +23,7 @@ def test_lists_have_exactly_what_exists():
         assert f"        {option}\n" in form
     other = PIPELINES.read_text(encoding="utf-8")
     assert "        - hello\n" in other and "| Board-ESP32 | Builds the test firmware" in other
+    assert "DV-" not in form and "PCB-Check" not in other and "FPGA-Check" not in other  # designs are not checked for issues
     assert "PIPELINE_ID" not in form and "label: TEST_ID" not in other  # nobody can choose both
 
 

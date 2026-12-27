@@ -10,6 +10,7 @@
 # baudrate = 115200
 # openocd = "board-a.cfg"      # debug probe: flash, reset, registers, GDB. The file is in this folder
 # gdb = "localhost:3333"       # instead of openocd: a GDB server that you start yourself, only for GDB
+# hw_id = "HW-APP-001"         # the version of the design that this board was made from, in mcp/pipeline_runner/hw_ids.toml
 # equipments = ["ft2232"]      # serial or gdb goes through this adapter of pytest.test_equipments.ftdi.toml; both are locked together
 # ssh = "root@board.example"   # a board with Linux; the login must work without a password
 # console = "linux"            # Linux answers on serial, so its kernel is asked there first

@@ -20,6 +20,7 @@ from mcp.server.mcpserver.exceptions import ToolError
 from main_mcp.config import load_result_dir, load_tools_dir
 from main_mcp.process_name import show_command
 from pipeline_runner.github import unpack
+from pipeline_runner.result_folders import find_job as find_folder, find_jobs
 
 FORMATS = ("html", "docx")
 VERSION = "3.8.3"
@@ -93,19 +94,19 @@ def find_job(name: str | None) -> Path:
     if results is None:
         raise ToolError("result_dir is not set in server.toml, so no reports are kept.")
     if name:
-        if not re.fullmatch(r"[\w.-]+", name) or not (results / name).is_dir():
+        if not (job := find_folder(results, name)):
             raise ToolError(f"There is no job {name} in {results}.")
-        return results / name
-    jobs = sorted(path.parent for path in results.glob("[0-9]*-*/report.md"))
+        return job
+    jobs = [path.parent for path in find_jobs(results, "report.md")]
     if not jobs:
         raise ToolError(f"There is no report in {results}.")
-    return jobs[-1]
+    return jobs[0]
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(prog="lnxdev-report", description="Turn the report of a job into one HTML or Word file.")
     parser.add_argument("action", choices=[*FORMATS, "install"], help="the format, or install to download Pandoc into mcp/tools")
-    parser.add_argument("job", nargs="?", help="the name of the folder in result/; without it, the latest job")
+    parser.add_argument("job", nargs="?", help="the JOB_ID, which is the name of its folder below the board; without it, the latest job")
     arguments = parser.parse_args()
     show_command()
     try:
