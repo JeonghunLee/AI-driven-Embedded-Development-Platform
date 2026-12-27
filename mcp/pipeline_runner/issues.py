@@ -51,7 +51,6 @@ PIPELINE_PREFIX, TEST_PREFIX, MODE_PREFIX, REPEAT_PREFIX = "pipeline:", "id:", "
 CI_PREFIX, CD_PREFIX, COMMIT_PREFIX = "ci:", "cd:", "commit:"
 SERVER_PREFIX = "server:"  # without it, any server can take the issue
 INTERVAL_PREFIX, MOST_INTERVAL = "interval:", 60  # seconds; the runner does nothing else meanwhile
-LOCAL_LLM = "local-llm"
 LOCK_SECONDS = 3600
 WAIT_SECONDS = 600  # for a device that is in use; then the issue waits for the next start
 MOST_LINES = 200  # of the table of tests in a comment; the result page has all
@@ -362,9 +361,8 @@ def handle(config: IssuesConfig, number: int, labels: set[str], received: dateti
             details = ""
             if failures := describe_problems(reports):
                 details = f"\n## Failures\n\n```text\n{failures}\n```\n"
-                if LOCAL_LLM in labels:
-                    summary = summarize_issue(number, failures)
-                    details += f"\n## Summary by the local LLM (unverified)\n\n```text\n{summary}\n```\n"
+                summary = summarize_issue(number, failures)
+                details += f"\n## Summary by the local LLM (unverified)\n\n```text\n{summary}\n```\n"
             if results := load_result_dir():
                 folder = results / job.folder / "reports"
                 folder.mkdir(parents=True, exist_ok=True)
