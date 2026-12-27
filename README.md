@@ -7,6 +7,7 @@ This branch belongs to Server-JH: only this server writes here. Do not merge, ed
 | [20261228-014430-CI-ESP32-002](docs/tests/Server-JH/20261228-014430-CI-ESP32-002.md) | Server-JH | - | CI-ESP32-002 | no board | **passed** | 0 of 1 |
 | [20261228-014423-CD-HELLO-001](docs/tests/Server-JH/20261228-014423-CD-HELLO-001.md) | Server-JH | - | CD-HELLO-001 | MOCK BD-Sim-1 | **passed** | 0 of 1 |
 | [20261228-014416-CI-HELLO-001](docs/tests/Server-JH/20261228-014416-CI-HELLO-001.md) | Server-JH | - | CI-HELLO-001 | no board | **passed** | 0 of 1 |
+| [20261228-014410-board-test](docs/tests/Server-JH/20261228-014410-board-test.md) | Server-JH | CT-ESP32-002 | - | HIL ft2232 | **passed** | 0 of 3 |
 | [20261228-014350-board-test](docs/tests/Server-JH/20261228-014350-board-test.md) | Server-JH | CT-ESP32-001 | - | HIL ft2232 | **passed** | 0 of 3 |
 | [20261228-014324-PL-PCB-Check](docs/tests/Server-JH/20261228-014324-PL-PCB-Check.md) | Server-JH | - | PL-PCB-Check | no board | **passed** | 0 of 2 |
 | [20261228-014259-PL-Sim-Linux](docs/tests/Server-JH/20261228-014259-PL-Sim-Linux.md) | Server-JH | - | PL-Sim-Linux | MOCK BD-Sim-Linux | **passed** | 0 of 2 |
@@ -103,6 +104,5 @@ This branch belongs to Server-JH: only this server writes here. Do not merge, ed
 | [20261228-004902-PL-server-check](docs/tests/Server-JH/20261228-004902-PL-server-check.md) | Server-JH | - | PL-server-check | no board | **passed** | 0 of 3 |
 | [20261228-004834-PL-hello](docs/tests/Server-JH/20261228-004834-PL-hello.md) | Server-JH | - | PL-hello | MOCK BD-Sim-1 | **passed** | 0 of 3 |
 | [20261228-004804-CI-ESP32-001](docs/tests/Server-JH/20261228-004804-CI-ESP32-001.md) | Server-JH | - | CI-ESP32-001 | no board | **passed** | 0 of 1 |
-| [20261228-004753-CD-ESP32-001](docs/tests/Server-JH/20261228-004753-CD-ESP32-001.md) | Server-JH | - | CD-ESP32-001 | HIL BD-ESP32 | **passed** | 0 of 1 |
 
-The latest 100 of 105 reports. All are in `docs/tests`.
+The latest 100 of 106 reports. All are in `docs/tests`.
