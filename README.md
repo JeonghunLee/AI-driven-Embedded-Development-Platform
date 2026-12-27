@@ -4,6 +4,7 @@ This branch belongs to Server-JH: only this server writes here. Do not merge, ed
 
 | Job | Server | CT_ID or DV_ID | Test Pipeline | Board | Result | Failed runs |
 |---|---|---|---|---|---|---|
+| [20261228-005215-PL-Thermal-Check](docs/tests/Server-JH/20261228-005215-PL-Thermal-Check.md) | Server-JH | - | PL-Thermal-Check | no board | **passed** | 0 of 3 |
 | [20261228-005140-PL-Network-Speed](docs/tests/Server-JH/20261228-005140-PL-Network-Speed.md) | Server-JH | - | PL-Network-Speed | no board | **passed** | 0 of 3 |
 | [20261228-005057-PL-Mock-Tests](docs/tests/Server-JH/20261228-005057-PL-Mock-Tests.md) | Server-JH | - | PL-Mock-Tests | no board | **passed** | 0 of 3 |
 | [20261228-005049-PL-Firmware-Size](docs/tests/Server-JH/20261228-005049-PL-Firmware-Size.md) | Server-JH | - | PL-Firmware-Size | no board | **passed** | 0 of 3 |

@@ -1,0 +1,75 @@
+{
+  "run_id": "20261228-005215-PL-Thermal-Check",
+  "server": "Server-JH",
+  "started": "2026-12-28T00:52:30+09:00",
+  "step": "test.warm-up",
+  "status": "passed",
+  "seconds": 2.4,
+  "values": {},
+  "tests": {
+    "CT-THERMAL-004": {
+      "mode": "mock",
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 0.151,
+      "values": {
+        "highest_rise": [
+          45.16,
+          45.16,
+          45.16
+        ],
+        "x": [
+          62,
+          62,
+          62
+        ],
+        "y": [
+          52,
+          52,
+          52
+        ]
+      },
+      "description": "Compare the board before and under load, and find what warms up",
+      "category": "functional",
+      "fixture_id": "",
+      "picture": "Only the difference between before and under load. Light places have not changed. The dark ones have become warmer, and so belong to the work that was started.",
+      "sources": "",
+      "why": "",
+      "measured": "",
+      "terms": {},
+      "hw_ids": []
+    },
+    "CT-THERMAL-005": {
+      "mode": "mock",
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 0.766,
+      "values": {
+        "final": [
+          60.4225561836235,
+          60.4225561836235,
+          60.4225561836235
+        ],
+        "time_constant_s": [
+          40.000236116264404,
+          40.000236116264404,
+          40.000236116264404
+        ]
+      },
+      "description": "Predict the final temperature of the processor from its warm-up",
+      "category": "timing",
+      "fixture_id": "",
+      "picture": "The temperature of the processor while it warms up. It rises fast at first, and then more and more slowly to its final value. A line that keeps rising straight has no sufficient cooling.",
+      "sources": "",
+      "why": "",
+      "measured": "",
+      "terms": {},
+      "hw_ids": []
+    }
+  },
+  "failure": "",
+  "issues": [],
+  "log": "run-003-test-warm-up.log"
+}

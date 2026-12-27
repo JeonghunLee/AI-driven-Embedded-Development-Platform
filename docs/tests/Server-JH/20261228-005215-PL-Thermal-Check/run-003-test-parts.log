@@ -1,0 +1,8 @@
+..                                                                       [100%]
+PASS CT-THERMAL-003 MOCK
+  hot_spots 2
+PASS CT-THERMAL-002 MOCK
+  cpu 70.2
+  power 53.17
+  memory 40.52
+2 passed in 0.31s
