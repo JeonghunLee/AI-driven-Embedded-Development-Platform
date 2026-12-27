@@ -2,6 +2,7 @@
 
 A client submits a request and asks for its response. The Sub MCP takes the requests one after another and responds.
 Nothing is saved: after a restart of the Main MCP, the clients submit again what has no response yet.
+But a job that can change something is never done twice: its client gets an error instead.
 """
 
 import os
@@ -63,10 +64,15 @@ class RequestQueue:
                 for request in self._requests.values() if request.body and request.state in ("waiting", "running")
             ]  # fmt: skip
 
-    def submit(self, client: str, entry: dict) -> dict:
-        """Add a request, or the body of one that is known. Submitting the same request again changes nothing."""
+    def submit(self, client: str, entry: dict, again: bool = False) -> dict:
+        """Add a request, or the body of one that is known. Submitting the same request again changes nothing.
+
+        again: a Main MCP that has ended can have got it as well, and nobody knows how far it came.
+        """
         with self._changed:
             request = self._requests.get(entry["id"])
+            if request is None and again and self._attempts == 1:
+                return {"ok": True}  # it stays unknown, so its client reports that the job was lost
             if request is None:
                 waiting = self._count("waiting")
                 if entry["limit"] is not None and waiting >= entry["limit"]:

@@ -120,7 +120,13 @@ class MainClient:
             raise
 
     def _send(self, message: dict) -> dict:
+        self._write(message)
+        return self._read()
+
+    def _write(self, message: dict) -> None:
         self._socket.sendall(json.dumps(message).encode() + b"\n")
+
+    def _read(self) -> dict:
         line = self._file.readline()
         if not line.endswith(b"\n"):
             raise ConnectionError("the connection was closed")
@@ -133,16 +139,21 @@ class MainClient:
             self._socket = None
 
     def _ask(self, message: dict, wait_seconds: float = CONNECT_SECONDS) -> dict:
-        """Send a message, and send it again after a restart. Every action can be repeated without harm."""
+        """Send a message, and send it again after a restart. The Main MCP has to know if it can have got it before."""
         deadline = time.monotonic() + wait_seconds
         while True:
+            sent = False
             try:
                 if self._socket is None:
                     self._connect()
-                answer = self._send(message)
+                self._write(message)  # fails if the Main MCP has already ended
+                sent = True
+                answer = self._read()
                 break
             except (OSError, ValueError) as exc:
                 self._close()
+                if sent:
+                    message = {**message, "again": True}
                 if time.monotonic() >= deadline:
                     raise ToolError(
                         f"The Main MCP does not answer at {self._path}: {exc}. "

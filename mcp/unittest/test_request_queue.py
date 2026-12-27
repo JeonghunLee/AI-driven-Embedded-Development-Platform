@@ -15,7 +15,7 @@ from pathlib import Path
 import pytest
 
 from main_mcp.config import ToolError, load_local_llm_config
-from main_mcp.locks import main_client
+from main_mcp.locks import MainClient, main_client
 from main_mcp import request_queue
 from main_mcp.request_queue import RequestQueue, SubMcpProcess
 from sub_mcp.local_llm.local_llm import run_task
@@ -289,3 +289,41 @@ def test_nothing_of_a_sub_mcp_that_hangs_stays(sub_mcp, tmp_path, monkeypatch):
         for pid in (openocd, other.pid):
             os.kill(pid, 9)
         other.wait()
+
+
+@pytest.mark.parametrize(("attempts", "state"), [(1, "unknown"), (2, "waiting")])
+def test_a_request_that_was_sent_again(attempts, state):
+    """The Main MCP before may have started it. Only the local LLM may answer twice."""
+    queue = RequestQueue(attempts)
+    assert queue.submit("a", entry("flash", 1), again=True)["ok"] and queue.response("a", "flash")["state"] == state
+    queue.submit("a", entry("new", 2))
+    queue.submit("a", entry("new", 2), again=True)  # the same Main MCP knows it
+    assert queue.response("a", "new")["state"] == "waiting"
+
+
+def test_a_client_tells_what_the_main_mcp_can_have_got(tmp_path):
+    """The first Main MCP ends after it got a request, the second one while nobody asks."""
+    server, seen, ended = socket.socket(socket.AF_UNIX), [], threading.Semaphore(0)
+    server.bind(str(tmp_path / "s"))
+    server.listen()
+
+    def main_mcp():
+        for answers, takes_one_more in ((1, True), (3, False), (2, False)):  # hello is the first one each time
+            connection, _ = server.accept()
+            with connection, connection.makefile("rb") as lines:
+                for _ in range(answers):
+                    seen.append(json.loads(lines.readline()))
+                    connection.sendall(b'{"ok": true, "lost": []}\n')
+                if takes_one_more:
+                    seen.append(json.loads(lines.readline()))
+            ended.release()
+
+    threading.Thread(target=main_mcp, daemon=True).start()
+    client = MainClient(tmp_path / "s")
+    client.request("submit", n=1)
+    client.request("submit", n=2)
+    assert ended.acquire(timeout=10) and ended.acquire(timeout=10)
+    client.request("submit", n=3)
+    sent = [(message["n"], message.get("again", False)) for message in seen if message["action"] == "submit"]
+    assert sent == [(1, False), (1, True), (2, False), (3, False)]
+    server.close()

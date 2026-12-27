@@ -357,7 +357,7 @@ class SubMcps:
                     folder = self._directory / "sub_mcp" / kind / board
                     self.boards[board] = SubMcp(f"sub_mcp.{kind}.{name}_mcp", arguments, folder, client, attempts=1)
                 sub_mcp = self.boards[board]
-        answer = sub_mcp.queue.submit(client, message["request"])
+        answer = sub_mcp.queue.submit(client, message["request"], message.get("again", False))
         sub_mcp.process.start(environment)
         return answer
 
