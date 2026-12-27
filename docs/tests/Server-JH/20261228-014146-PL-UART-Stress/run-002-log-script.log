@@ -1,0 +1,7 @@
+passed build.build 0 s
+passed deploy.flash 0 s
+passed test.boot 0 s
+passed test.echo-1 0 s
+passed test.echo-text 0 s
+passed test.echo-pause 0 s
+passed test.alive 0 s
