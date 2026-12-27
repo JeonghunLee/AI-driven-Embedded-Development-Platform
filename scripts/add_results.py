@@ -636,10 +636,10 @@ BOXES = {"Why this test": "question", "What the values mean": "note", "What the 
 
 
 def make_boxes(text: str) -> str:
-    """Make a box of each explanation in a result page."""
-    text = re.sub(r"^\*\*Terms:\*\*\n\n((?:- .+(?:\n|$))+)", lambda found: '!!! abstract "Terms"\n' + re.sub(r"^(?=.)", "    ", found[1], flags=re.MULTILINE), text, flags=re.MULTILINE)
+    """Make a box of each explanation in a result page. It is closed: a click on its title opens it."""
+    text = re.sub(r"^\*\*Terms:\*\*\n\n((?:- .+(?:\n|$))+)", lambda found: '??? abstract "Terms"\n' + re.sub(r"^(?=.)", "    ", found[1], flags=re.MULTILINE), text, flags=re.MULTILINE)
     for title, kind in BOXES.items():
-        text = re.sub(rf"^\*\*{title}:\*\* (.+)$", lambda found: f'!!! {kind} "{title}"\n    {found[1]}', text, flags=re.MULTILINE)
+        text = re.sub(rf"^\*\*{title}:\*\* (.+)$", lambda found: f'??? {kind} "{title}"\n    {found[1]}', text, flags=re.MULTILINE)
     return text
 
 

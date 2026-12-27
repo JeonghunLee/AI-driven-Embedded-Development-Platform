@@ -795,8 +795,8 @@ def test_a_server_with_a_new_name_keeps_its_results(monkeypatch, tmp_path):
     page = tmp_path / "docs/tests/server-a/20260101-000000-x.md"
     page.write_text("# x\n\n| Server | server-a |\n\n**Terms:**\n\n- **Edge**: A change.\n- **Step**: A jump.\n\n**Why this test:** Because.\n\n**What the picture shows:** A line.\n")
     add_ways_back([result], tmp_path, known)
-    assert '\n\n!!! abstract "Terms"\n    - **Edge**: A change.\n    - **Step**: A jump.\n\n!!! question "Why this test"\n    Because.\n\n' in page.read_text()
-    assert '\n\n!!! info "What the picture shows"\n    A line.\n\n' in page.read_text()  # a box, which GitHub would not show
+    assert '\n\n??? abstract "Terms"\n    - **Edge**: A change.\n    - **Step**: A jump.\n\n??? question "Why this test"\n    Because.\n\n' in page.read_text()
+    assert '\n\n??? info "What the picture shows"\n    A line.\n\n' in page.read_text()  # a box, which GitHub would not show
     assert "| Server | [Server-JH](../Server-JH/server.md) |" in page.read_text()
     table = server_table({"Server-JH": new}, [result], tmp_path, known)
     assert "server-a" not in table and "2026-01-01 00:00" in table

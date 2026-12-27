@@ -35,17 +35,17 @@ Select the **number** to open the issue with the request and the answer, the **C
     lnxdev-board-test run CT-UART-003 --publish
     ```
 
-!!! info "Stored in a DB Branch"
+??? info "Stored in a DB Branch"
     **Each server stores its results itself**, in its own **DB Branch**: a Git branch that has only results, like a database. This site reads it, and nobody edits it. See [DB Branches](index.md#db-branches).
 
 <!-- db-list -->
 
-!!! info "Servers that ran them"
+??? info "Servers that ran them"
     Each result belongs to the server that made it, with its own boards, instruments, and programs. Select a server to see all of them.
 
 <!-- server-list -->
 
-!!! info "Terms"
+??? info "Terms"
     | Term | Meaning |
     |---|---|
     | **CT_ID** | The name of a test, such as `CT-JTAG-001`. With `*`, it is a group of tests |
@@ -59,7 +59,7 @@ Select the **number** to open the issue with the request and the answer, the **C
     | **Execution Count** | How often it has run, in all results together |
     | **Failed runs** | How many of the runs of one job failed. One is enough for the result `failed` |
 
-!!! question "Why is this important"
+??? question "Why is this important"
     | Reason | Example |
     |---|---|
     | **`passed` with `mock` says nothing about the board** | It only proves that the test itself works |

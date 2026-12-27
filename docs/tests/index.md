@@ -21,7 +21,7 @@
 
 Each result names its **`BOARD_ID`**, the equipment, the mode (`mock` or `hil`), the tested commit, and **when it ran and how long**, and leads back to these pages.
 
-!!! info "Read an ID, and select it"
+??? info "Read an ID, and select it"
     The first two letters say what it is, see [ID Structure](../ids.md). In the results, every ID is a link:
 
     | ID | Leads to |
@@ -51,7 +51,7 @@ Every result has the same parts in the same order: the page of a result on this 
 
 The answer to an issue also has **Request Latency** after the environment: how long the request has waited. For a design, a bug, or a patch, **Hardware Summary** or **Patch Summary** follows.
 
-!!! info "Environment: always the first table"
+??? info "Environment: always the first table"
     | Row | Example | Why it is there |
     |---|---|---|
     | **Server** | `Server-JH` | A result belongs to its server; the name leads to its page |
@@ -68,7 +68,7 @@ The answer to an issue also has **Request Latency** after the environment: how l
 
 <br/>
 
-!!! info "Every page of a kind has the same parts"
+??? info "Every page of a kind has the same parts"
     **Each server stores its own results**, so Pipeline, CI/CD, CT, Patch, and Hardware Results are built in the same way:
 
     | Part | Shows |
@@ -78,7 +78,7 @@ The answer to an issue also has **Request Latency** after the environment: how l
     | **Continuous ...** | The state today, one row for each ID |
     | **Recent ...** | The latest 30 |
 
-!!! tip "Two ways to the same results"
+??? tip "Two ways to the same results"
     **By kind:** the pages Pipeline, CI/CD, CT, Patch, and Hardware Results show all servers together. **By server:** its page shows only its own results, and you change the kind with the tabs.
 
 ## Results by DB Branch
@@ -117,7 +117,7 @@ flowchart LR
     class DA,DB focus
 ```
 
-!!! info "How to read the picture"
+??? info "How to read the picture"
     | In the picture | Meaning |
     |---|---|
     | **DB Branch** | Each server writes only onto its own one, so two servers never disturb each other |
@@ -151,7 +151,7 @@ What a job stores on the branch, in `docs/tests/<server>/`:
 | `patches.json` | The [patches](patch-results.md) of the project, never with the change itself |
 | `server.json` | What the server says about itself, see [Results by Server](remote-server.md) |
 
-!!! info "Log and JSON on a result page"
+??? info "Log and JSON on a result page"
     A **log** is what a step or a test has written, such as the output of pytest or the text of the USB-UART. It shows why a run has failed. The **JSON** has the same numbers as the page, in a form that a program can read. **The tables link both**, next to each `CI_ID`, `CD_ID`, `CT_ID`, and step, and so do the details of each test. **Each `CT_ID` and `DV_ID` has its own two files.** Results until v0.17.0 link those of the step that has run the test. The JSON of the whole job is in the summary.
 
 | Reason for a branch of its own | Otherwise |

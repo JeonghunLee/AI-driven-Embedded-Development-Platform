@@ -13,7 +13,7 @@
     | **[Continuous Pipelines](#continuous-pipelines)** | The state today: one row for each pipeline, and how often it has run |
     | **[Recent Pipelines](#recent-pipelines)** | The latest 30 jobs |
 
-!!! info "One page has everything of a pipeline"
+??? info "One page has everything of a pipeline"
     A pipeline contains CI, CD, and CT, so its result page has all of them, always in this order. It is the [format of every result](index.md#format-of-a-result). The first line leads back to this list, and the parts **CI / CD** and **CT** lead to the [CI/CD Results](ci-cd-results.md) and the [CT Results](pytest-results.md):
 
     | Part of the page | Shows | Log and JSON |
@@ -48,17 +48,17 @@ Select the **number** to open the issue with the request and the answer, the **P
     lnxdev-pipeline run PL-Sim-ESP32 --publish
     ```
 
-!!! info "Stored in a DB Branch"
+??? info "Stored in a DB Branch"
     **Each server stores its results itself**, in its own **DB Branch**: a Git branch that has only results, like a database. This site reads it, and nobody edits it. See [DB Branches](index.md#db-branches).
 
 <!-- db-list -->
 
-!!! info "Servers that ran them"
+??? info "Servers that ran them"
     Each result belongs to the server that made it, with its own boards, instruments, and programs. Select a server to see all of them.
 
 <!-- server-list -->
 
-!!! info "Terms"
+??? info "Terms"
     | Term | Meaning |
     |---|---|
     | **PIPELINE_ID** | The name of a pipeline: several steps that run one after another by themselves |
@@ -73,7 +73,7 @@ Select the **number** to open the issue with the request and the answer, the **P
     | **Execution Count** | How often it has run, in all results together |
     | **Failed runs** | How many of the runs of one job failed. One is enough for the result `failed` |
 
-!!! question "Why is this important"
+??? question "Why is this important"
     | Reason | Example |
     |---|---|
     | **The first failed step shows where the cause is** | In the source, in the connection to the board, or in the firmware. After it, there is nothing useful to test any more |

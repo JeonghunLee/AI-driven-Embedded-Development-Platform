@@ -28,7 +28,7 @@ flowchart LR
     class R result
 ```
 
-!!! info "What the picture shows"
+??? info "What the picture shows"
     CI keeps each build that has passed, and CD takes it from there without building again. So the same **Build** in the row of a `CI_ID` and of a `CD_ID` means that exactly this build is on the board.
 
 A `CI_ID` or `CD_ID` that ran inside a pipeline is in the [Pipeline Results](pipeline-results.md), not here.
@@ -55,17 +55,17 @@ Select the **number** to open the issue with the request and the answer, or the 
     lnxdev-pipeline run CI-HELLO-001 --publish
     ```
 
-!!! info "Stored in a DB Branch"
+??? info "Stored in a DB Branch"
     **Each server stores its results itself**, in its own **DB Branch**: a Git branch that has only results, like a database. This site reads it, and nobody edits it. See [DB Branches](index.md#db-branches).
 
 <!-- db-list -->
 
-!!! info "Servers that ran them"
+??? info "Servers that ran them"
     Each result belongs to the server that made it, with its own boards, instruments, and programs. Select a server to see all of them.
 
 <!-- server-list -->
 
-!!! info "Terms"
+??? info "Terms"
     | Term | Meaning |
     |---|---|
     | **CI_ID** | What is built and verified, such as `CI-HELLO-001` |
@@ -78,7 +78,7 @@ Select the **number** to open the issue with the request and the answer, or the 
     | **Execution Count** | How often it has run, in all results together |
     | **Failed runs** | How many of the runs of one job failed. One is enough for the result `failed` |
 
-!!! question "Why is this important"
+??? question "Why is this important"
     | Reason | Example |
     |---|---|
     | **You see which build is on a board** | A test result is only useful when you know what was tested |

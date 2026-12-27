@@ -29,7 +29,7 @@ flowchart LR
     class R result
 ```
 
-!!! info "What the picture shows"
+??? info "What the picture shows"
     A design is checked twice: first as files, later as a part of a real board. Both results are in the row of the same `HW_ID`, so you see whether a mistake was already in the design.
 
 ## GitHub Issue
@@ -54,17 +54,17 @@ A **CT Request** for a real board is here as well: it counts for every design in
     lnxdev-board-test run "DV-*" --publish
     ```
 
-!!! info "Stored in a DB Branch"
+??? info "Stored in a DB Branch"
     **Each server stores its results itself**, in its own **DB Branch**: a Git branch that has only results, like a database. This site reads it, and nobody edits it. See [DB Branches](index.md#db-branches).
 
 <!-- db-list -->
 
-!!! info "Servers that ran them"
+??? info "Servers that ran them"
     Each result belongs to the server that made it, with its own boards, instruments, and programs. Select a server to see all of them.
 
 <!-- server-list -->
 
-!!! info "Terms"
+??? info "Terms"
     | Column | Meaning |
     |---|---|
     | **BOARD_ID** | The board that has this design, from `hw_ids` in `devices.toml`, or from `board` in [`hw_ids.toml`](../hardware/overview.md#hw_id-versions-of-a-design). *Only its design*: the board exists, such as the EVM `BD-AM62A7` of TI, but only its files were checked. *Not in a board yet*: nobody has built it |

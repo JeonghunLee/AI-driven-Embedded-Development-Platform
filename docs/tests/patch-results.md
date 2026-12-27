@@ -31,7 +31,7 @@ flowchart LR
     class V,F,S result
 ```
 
-!!! note "What the picture shows"
+??? note "What the picture shows"
     A patch never stands alone: it always has the test that has found the bug, and the same test has to pass afterwards. The record is in your project, and a summary of it is on this page.
 
 ## GitHub Issue
@@ -54,17 +54,17 @@ Select the **number** to open the issue, or the **PATCH_ID** to see the patch be
 !!! abstract "Local Patch Result"
     The bug was found in a job that was started on the server itself, without an issue.
 
-!!! info "Stored in a DB Branch"
+??? info "Stored in a DB Branch"
     **Each server stores its results itself**, in its own **DB Branch**: a Git branch that has only results, like a database. This site reads it, and nobody edits it. See [DB Branches](index.md#db-branches).
 
 <!-- db-list -->
 
-!!! info "Servers that ran them"
+??? info "Servers that ran them"
     Each result belongs to the server that made it, with its own boards, instruments, and programs. Select a server to see all of them.
 
 <!-- server-list -->
 
-!!! info "States"
+??? info "States"
     | State | Meaning |
     |---|---|
     | **proposed** | Waits for the approval of the user |
@@ -103,7 +103,7 @@ The result **before** is from the job in which the bug was found, and the result
 | **Server**, `result/<BOARD_ID>/patches/<PATCH_ID>/patch.json` | The same as data | The MCP server: all branches of the project share it |
 | **This page** | A summary without the change itself | Everyone, also without the project |
 
-!!! info "When this page is updated"
+??? info "When this page is updated"
     With each result that is sent with `--publish`, or at once with:
 
     ```bash
