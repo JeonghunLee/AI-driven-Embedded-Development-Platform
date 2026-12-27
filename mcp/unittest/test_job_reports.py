@@ -89,7 +89,7 @@ def test_one_file_for_people(job, tmp_path, monkeypatch):
     with (job.path / "report.md").open("a") as file:
         file.write("\n<script>alert(1)</script>\n\ntext <img src=x onerror=alert(2)>\n")
     page = documents.convert(documents.find_job(None), "html").read_text()
-    assert "<table>" in page and "CT-FTDI-004" in page and "run-003-test-" not in page  # the pictures are in the file
+    assert "<table>" in page and "CT-FTDI-004" in page and 'src="run-' not in page  # the pictures are in the file
     assert "<script>" not in page and "<img src=x" not in page and ("<svg" in page or "data:image/svg+xml" in page)
     with zipfile.ZipFile(documents.convert(documents.find_job(job.path.name), "docx")) as file:
         assert "CT-FTDI-004" in file.read("word/document.xml").decode()

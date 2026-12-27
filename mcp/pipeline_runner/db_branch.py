@@ -366,13 +366,13 @@ def public_page(data: dict, captures: list[tuple[str, str]], more: str = "") -> 
             facts += [(title, link) for title, link in zip(("Log", "JSON"), links) if link != "-"]
         lines += ["", f"### {_title(name)}", "", "| Item | Value |", "|---|---|"]
         lines += [f"| {title} | {value} |" for title, value in facts if value]
-        if test.get("terms"):
-            lines += ["", TERMS, "", *(f"- **{word}**: {meaning}" for word, meaning in test["terms"].items())]
-        if test.get("why"):
-            lines += ["", f"{WHY} {test['why']}"]
         if test["values"]:
             lines += ["", "| Measurement | Last run | Lowest | Highest |", "|---|---:|---:|---:|"]
             lines += [f"| {_title(key)} | {last:g} | {low:g} | {high:g} |" for key, (low, high, last) in test["values"].items()]
+        if test.get("terms"):  # the tables come first, and the explanations below them
+            lines += ["", TERMS, "", *(f"- **{word}**: {meaning}" for word, meaning in test["terms"].items())]
+        if test.get("why"):
+            lines += ["", f"{WHY} {test['why']}"]
         if test["values"] and test.get("measured"):
             lines += ["", f"{MEASURED} {test['measured']}"]
         if own and test.get("picture"):

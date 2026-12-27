@@ -46,7 +46,8 @@ def run(command, code):
 
 
 def steps(report):
-    return [(f"{step['stage']}.{step['name']}", step["status"]) for step in report["steps"]]
+    """Return the steps without the diagnosis: whether the kernel has a warning depends on the computer of this test."""
+    return [(f"{step['stage']}.{step['name']}", step["status"]) for step in report["steps"] if step["stage"] != "diagnose"]
 
 
 def test_a_run_without_a_real_test_has_not_passed(pipeline):

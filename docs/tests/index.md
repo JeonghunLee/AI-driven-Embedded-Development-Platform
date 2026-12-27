@@ -74,9 +74,14 @@ The answer to an issue also has **Request Latency** after the environment: how l
     | Part | Shows |
     |---|---|
     | **GitHub Issue** | What a request on GitHub has started |
-    | **Local ... Result** | What was started on a server: its DB Branch, and the server |
+    | **Local ... Result** | What was started on a server, in the next two tables |
     | **Continuous ...** | The state today, one row for each ID |
     | **Recent ...** | The latest 30 |
+    | **Explanations** | The terms, the DB Branch, and the server: closed boxes that open with a click, because the tables come first |
+
+    **All tables have their columns in the same order**, so you find a value in the same place:
+    `BOARD_ID` → the other IDs → Mode → Result → Log → JSON → how many runs → Date, Total Time → Server → DB Branch.
+    Only a table of GitHub issues begins with the number of the issue, and a table of patches with the `PATCH_ID`.
 
 ??? tip "Two ways to the same results"
     **By kind:** the pages Pipeline, CI/CD, CT, Patch, and Hardware Results show all servers together. **By server:** its page shows only its own results, and you change the kind with the tabs.
@@ -152,7 +157,7 @@ What a job stores on the branch, in `docs/tests/<server>/`:
 | `server.json` | What the server says about itself, see [Results by Server](remote-server.md) |
 
 ??? info "Log and JSON on a result page"
-    A **log** is what a step or a test has written, such as the output of pytest or the text of the USB-UART. It shows why a run has failed. The **JSON** has the same numbers as the page, in a form that a program can read. **The tables link both**, next to each `CI_ID`, `CD_ID`, `CT_ID`, and step, and so do the details of each test. **Each `CT_ID` and `DV_ID` has its own two files.** Results until v0.17.0 link those of the step that has run the test. The JSON of the whole job is in the summary.
+    A **log** is what a step or a test has written, such as the output of pytest or the text of the USB-UART. It shows why a run has failed. The **JSON** has the same numbers as the page, in a form that a program can read. **Every table with results links both**, and so do the details of each test. `9 Logs` means that the job has several: it leads to the table with the log of each test or step. **Each `CT_ID` and `DV_ID` has its own two files.** Results until v0.17.0 link those of the step that has run the test. The JSON of the whole job is in the summary.
 
 | Reason for a branch of its own | Otherwise |
 |---|---|

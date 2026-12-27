@@ -6,6 +6,12 @@
     The Linux servers that did the work. Select a server to see **all its results**, then its software version, operating system, interfaces, equipment, and the tests and pipelines that it can run.
     Go Back to the [Execution Results](index.md) · [CI/CD Results](ci-cd-results.md) · [CT Results](pytest-results.md) · [Pipeline Results](pipeline-results.md) · [Patch Results](patch-results.md) · [Hardware Results](hardware-results.md)
 
+## Servers
+
+<br/>
+
+<!-- result-tabs -->
+
 ??? info "Terms"
     | Term | Meaning |
     |---|---|
@@ -29,12 +35,6 @@
     | **You see where a test can run** | Only a server with the instrument can measure |
     | **Servers are different** | Each one has its own instruments, tests, pipelines, and version |
     | You can compare servers | The same test passes on one and fails on the other |
-
-## Servers
-
-<br/>
-
-<!-- result-tabs -->
 
 ??? info "The results of one server"
     The page of a server begins with **Results**. Select the kind there, without going back to the menu:

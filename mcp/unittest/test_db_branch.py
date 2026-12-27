@@ -272,18 +272,18 @@ def test_results_in_the_documentation(remote, tmp_path, monkeypatch):
     assert (clone / "mkdocs.yml").read_text().endswith(menu)
     page = (clone / "docs/tests/index.md").read_text()
     assert page.index('=== "db_result_01: server-a"') < page.index('=== "db_result_00: server-a"')
-    assert re.search(rf"{names[1]}\.md\)<br/>[\d.]+ s \| - \|", page) and f" | - | [PL-hello](server-a/{names[1]}.md) | [server-a](server-a/server.md) | none | - | **failed** | 1 of 1 |" in page
+    assert re.search(rf"{names[1]}\.md\)<br/>[\d.]+ s \| \[server-a\]", page) and f"| none | - | [PL-hello](server-a/{names[1]}.md) | - | **failed** | " in page and " | 1 of 1 | [" in page
     page = (clone / "docs/tests/pipeline-results.md").read_text()
     issues, local = page.split("## Local")
     assert "**Jobs of GitHub issues: 1**, 0 passed, 1 failed." in issues and f"{names[0]}.md" not in issues
-    assert f"| **[#12](https://github.com/owner/name/issues/12)** | [PL-hello](server-a/{names[1]}.md) | [CI-APP-001](server-a/{names[1]}.md), [CD-APP-001](server-a/{names[1]}.md) | - |" in issues
+    assert f"| **[#12](https://github.com/owner/name/issues/12)** | none | [PL-hello](server-a/{names[1]}.md) | [CI-APP-001](server-a/{names[1]}.md), [CD-APP-001](server-a/{names[1]}.md) | - |" in issues
     assert f"{names[1]}.md" not in local and "-table -->" not in page and "-list -->" not in page
     branches, continuous = local.split("### Continuous")
     assert "| **[db_result_00](https://github.com/owner/name/tree/db_result_00)** | 1 |" in branches
     assert "| **[server-a](server-a/server.md)** |" in branches
     continuous, recent = continuous.split("### Recent")
-    assert f"| none | **[PL-hello](server-a/{names[0]}.md)** | - | - | mock | **passed** | [" in continuous and re.search(rf"\]\(server-a/{names[0]}\.md\)<br/>[\d.]+ s \| 1 \| \[server-a\]", continuous)
-    assert f"| [PL-hello](server-a/{names[0]}.md) |" in recent
+    assert f"| none | **[PL-hello](server-a/{names[0]}.md)** | - | - | mock | **passed** | " in continuous and " | 1 | [" in continuous and re.search(rf"\]\(server-a/{names[0]}\.md\)<br/>[\d.]+ s \| \[server-a\]", continuous)
+    assert f"| none | [PL-hello](server-a/{names[0]}.md) |" in recent
     assert f"[db_result_00](https://github.com/owner/name/blob/db_result_00/docs/tests/server-a/{names[0]}.md)" in recent
     assert "| GitHub Issue | [#12](" in (clone / f"docs/tests/server-a/{names[1]}.md").read_text()
     assert "no results of GitHub issues yet" in (clone / "docs/tests/pytest-results.md").read_text()
@@ -297,7 +297,7 @@ def test_results_in_the_documentation(remote, tmp_path, monkeypatch):
     tabs = re.findall(r'^=== "(.+)"$', page, re.MULTILINE)
     assert tabs == ["Pipeline Results", "CI/CD Results", "CT Results", "Patch Results", "Hardware Results"]
     first = page.split('=== "CI/CD Results"')[0]
-    assert f"    | [PL-hello](../server-a/{names[1]}.md) | [CI-APP-001](../server-a/{names[1]}.md), [CD-APP-001](../server-a/{names[1]}.md) | - | none |" in first and "    All servers: [Pipeline Results](../pipeline-results.md)" in first
+    assert f"    | none | [PL-hello](../server-a/{names[1]}.md) | [CI-APP-001](../server-a/{names[1]}.md), [CD-APP-001](../server-a/{names[1]}.md) | - |" in first and "    All servers: [Pipeline Results](../pipeline-results.md)" in first
     assert "[server-a](../server-a/server.md)" in first and "/blob/db_result_01/" in first and "| [#12](https://github.com/owner/name/issues/12) |" in first
     for name, other in (names, names[::-1]):
         text = (clone / f"docs/tests/server-a/{name}.md").read_text()
@@ -328,11 +328,11 @@ def test_ci_cd_results_have_their_own_page(remote, tmp_path, monkeypatch):
     first, second = (f"server-a/{name}.md" for name in names)
     issue = "[#12](https://github.com/owner/name/issues/12)"
     assert "**Jobs of GitHub issues: 1**, 1 passed" in of_issue
-    assert f"| **{issue}** | [CI-APP-001]({second}) | [CD-APP-001]({second}) | none | mock | **passed** | 0 of 1 |" in of_issue
+    assert f"| **{issue}** | none | [CI-APP-001]({second}) | [CD-APP-001]({second}) | mock | **passed** | " in of_issue and " | 0 of 1 | " in of_issue
     assert "/tree/db_result_00)** | 1 |" in local and "| **[server-a](server-a/server.md)** |" in local
-    assert f"| - | **[CI-APP-001]({second})** | 89abcde | - | **passed** | [" in state and f"]({second})<br/>" in state and " s | 2 | [server-a](server-a/server.md) |" in state  # also the job of the issue
+    assert f"| - | **[CI-APP-001]({second})** | 89abcde | - | **passed** | " in state and " | 2 | [" in state and f"]({second})<br/>" in state and " s | [server-a](server-a/server.md) |" in state  # also the job of the issue
     assert state.index("**[CI-APP-001]") < state.index(f"| none | **[CD-APP-001]({second})** | 89abcde |")
-    assert f"| [CI-APP-001]({first}) | - | - | - | **passed** | 0 of 1 |" in recent and second not in recent
+    assert f"| - | [CI-APP-001]({first}) | - | - | **passed** | " in recent and second not in recent
     server = (clone / "docs/tests/server-a/server.md").read_text().split('=== "CI/CD Results"')[1].split('=== "CT')[0]
     assert f"**[CI-APP-001](../{second})** | 89abcde" in server and "**Latest 2 of 2 jobs**" in server and f"| {issue} |" in server and f"(../{first})" in server
     assert "CI-APP-001" not in (clone / "docs/tests/pipeline-results.md").read_text()
@@ -352,18 +352,18 @@ def test_continuous_tests_count_all_runs(tmp_path, monkeypatch):
 
     inside = result(1, 5, 0) | {"kind": "pipeline", "pipeline": "all-of-it", "statistics": {"runs": 5, "failed_runs": 5}}
     [row] = result_rows([inside], "test", {})
-    assert row.startswith("| [CT-A-001](s/20260101-100000-t.md#ct-a-001), [CT-A-002](") and "| [all-of-it](s/20260101-100000-t.md) | MOCK | mock | **passed** | 0 of 5 |" in row
+    assert row.startswith("| MOCK | [CT-A-001](s/20260101-100000-t.md#ct-a-001), [CT-A-002](") and "| [all-of-it](s/20260101-100000-t.md) | mock | **passed** | - | [JSON](s/20260101-100000-t.json) | 0 of 5 |" in row
     [row] = result_rows([inside], "pipeline", {})
-    assert row.startswith("| [all-of-it](s/20260101-100000-t.md) | - | [CT-A-001](") and "| **failed** | 5 of 5 |" in row
+    assert row.startswith("| MOCK | [all-of-it](s/20260101-100000-t.md) | - | [CT-A-001](") and "| **failed** | - | [JSON](s/20260101-100000-t.json) | 5 of 5 |" in row
     assert "| MOCK | **[all-of-it](s/20260101-100000-t.md)** | - | [CT-A-001](" in continuous_table([inside], "pipeline", {})
     table = continuous_table([result(2, 9, 1), inside], "test", {})
-    assert "| timing | **[CT-A-001](s/20260102-100000-t.md#ct-a-001)** | [all-of-it](s/20260101-100000-t.md#ct-a-001) | mock | **failed** | - | [JSON](s/20260102-100000-t.json) | [2026-01-02 10:00](s/20260102-100000-t.md#ct-a-001) | 15 | s | db_result_00 |" in table
+    assert "| MOCK | **[CT-A-001](s/20260102-100000-t.md#ct-a-001)** | [all-of-it](s/20260101-100000-t.md#ct-a-001) | mock | **failed** | - | [JSON](s/20260102-100000-t.json) | 15 | [2026-01-02 10:00](s/20260102-100000-t.md#ct-a-001) | s | db_result_00 | timing |" in table
     assert "CT-A-002" not in table
     named = result(3, 1, 0)  # the links to the designs of others are only in the page of the result
     named["tests"]["CT-A-001"]["sources"] = "[Board](https://example.com/b) of | Example"
     assert "| **[CT-A-001](s/20260103-100000-t.md#ct-a-001)** | [all-of-it](s/20260101-100000-t.md#ct-a-001) |" in continuous_table([named, inside], "test", {})
     [row] = result_rows([named | {"statistics": {"runs": 1, "failed_runs": 0}, "test_id": "CT-A-*"}], "test", {})
-    assert row.startswith("| [CT-A-*](s/20260103-100000-t.md) | - |")
+    assert row.startswith("| MOCK | [CT-A-*](s/20260103-100000-t.md) | - |")
 
 
 def test_instrument_that_is_a_board_is_in_the_table_of_boards(monkeypatch):
@@ -553,9 +553,9 @@ def test_every_result_has_its_date_and_run_time(remote, tmp_path, monkeypatch):
     assert data["started"] and data["ended"] and data["total_seconds"] >= 0
     page = db_branch.public_page(data | {"started": "2026-01-15T10:00:42+09:00", "ended": "2026-01-15T10:02:47+09:00", "total_seconds": 125}, [])
     assert "| **Execution date** | 2026-01-15 10:00:42 |" in page and "| **Total time** | 2 min 5 s, from 2026-01-15 10:00:42 to 2026-01-15 10:02:47 |" in page
-    old = {"run_id": "20260115-100000-x", "statistics": {"runs": 1}, "last_run": [{"seconds": 1.5}, {"seconds": 2}]}
+    old = {"server": "s", "run_id": "20260115-100000-x", "statistics": {"runs": 1}, "last_run": [{"seconds": 1.5}, {"seconds": 2}]}
     assert when(old | {"total_seconds": 125}, "x.md") == "[2026-01-15 10:00](x.md)<br/>2 min 5 s"
-    assert when(old) == "2026-01-15 10:00<br/>about 3.5 s" and when(old | {"statistics": {"runs": 2}}) == "2026-01-15 10:00"
+    assert when(old) == "[2026-01-15 10:00](s/20260115-100000-x.md)<br/>about 3.5 s" and when(old | {"statistics": {"runs": 2}}) == "[2026-01-15 10:00](s/20260115-100000-x.md)"
 
 
 def test_older_pipelines_and_boards_get_their_letters(monkeypatch):
@@ -625,6 +625,32 @@ def test_older_pages_get_the_order_of_today(monkeypatch):
     assert sum("run-001-test-a.log" in line for line in new) == 1 and in_order_of_today(list(new), data) == new
 
 
+def test_explanations_are_below_the_tables(monkeypatch):
+    monkeypatch.syspath_prepend(Path(__file__).parents[2] / "scripts")
+    from add_results import tables_first
+
+    texts = ["**Terms:**", "", "- **Edge**: A change.", "", "**Why this test:** Because."]
+    head, values, rest = ["### CT-A-001", "", "| Item |", "| a |", ""], ["| Measurement |", "| b |"], ["", "**What the picture shows:** A line.", "", "![x](x.svg)", "", "### CT-A-002", "", "| Item |"]
+    new = tables_first([*head, *texts, "", *values, "", "**What the values mean:** b.", *rest])
+    assert new == [*head, *values, "", *texts, "", "**What the values mean:** b.", *rest]
+    assert tables_first(new) == new
+    without = [*head, *texts, "", "### CT-A-002", "", "| Item |"]  # a test without values
+    assert tables_first(without) == without
+
+
+def test_lists_link_the_log_and_the_json(monkeypatch):
+    monkeypatch.syspath_prepend(Path(__file__).parents[2] / "scripts")
+    from add_results import job_cells
+
+    steps = [{"log": f"run-001-{name}.log", "json": f"run-001-{name}.json", "tests": tests} for name, tests in (("build", []), ("uart", ["CT-A-001", "CT-A-002"]), ("jtag", ["CT-A-003"]))]
+    data = {"server": "s", "run_id": "r", "last_run": steps, "tests": {f"CT-A-00{number}": {} for number in (1, 2, 3)}}
+    assert job_cells(data) == "[3 Logs](s/r.md#steps-of-the-last-run) | [JSON](s/r.json)"
+    assert job_cells(data, ["CT-A-003"], "../") == "[Log](../s/r/run-001-jtag.log) | [JSON](../s/r/run-001-jtag.json)"
+    assert job_cells(data, ["CT-A-001", "CT-A-002"]) == "[Log](s/r/run-001-uart.log) | [JSON](s/r/run-001-uart.json)"  # one step has run both
+    assert job_cells(data, data["tests"]) == "[2 Logs](s/r.md#ct) | [JSON](s/r.json)"
+    assert job_cells({"server": "s", "run_id": "r"}) == "- | [JSON](s/r.json)"  # before logs were kept
+
+
 def test_page_describes_each_test():
     values = {"mode": "mock", "passed": 2, "failed": 1, "skipped": 0, "seconds": 0.5, "values": {"error": [0.01, 0.03, 0.02]}}
     test = values | {"description": "Check it", "category": "timing", "fixture_id": "FIXTURE-001", "picture": "A flat line is right.", "sources": "[Board](https://example.com/board)", "why": "It breaks often.", "measured": "`error` is small.", "terms": {"Edge": "A change."}}
@@ -637,7 +663,7 @@ def test_page_describes_each_test():
     assert "| [CT-A-001](#ct-a-001) | Check it | **FAIL** | 2 of 3 | 0.5 |" in page and "| Fixture ID | FIXTURE-001 |" in page
     assert "| Sources | [Board](https://example.com/board) |" in page
     assert "| error | 0.02 | 0.01 | 0.03 |" in page and "Pipeline" not in page
-    parts = ["**Terms:**\n\n- **Edge**: A change.\n", "**Why this test:** It breaks", "| error |", "**What the values mean:** `error` is", "**What the picture shows:**"]
+    parts = ["| error |", "**Terms:**\n\n- **Edge**: A change.\n", "**Why this test:** It breaks", "**What the values mean:** `error` is", "**What the picture shows:**"]
     assert sorted(parts, key=page.index) == parts
     assert page.index("### CT-A-001") < page.index("**What the picture shows:** A flat line is right.") < page.index("![Wave](x/wave.svg)") < page.index("## Captures") < page.index("![other]")
 
@@ -860,11 +886,11 @@ def test_hardware_results_name_the_version(tmp_path, monkeypatch):
     ]
     parts = hw_parts(jobs, {}, {"s": {"system": [["OS", "Linux"]], "interfaces": [], "equipment": [], "settings": [["Board: board-a", "hw_ids", "HW-APP-002, HW-FILTER-001", ""], ["Board: board-a", "target", "real board", ""]]}})
     second, module, first = parts["continuous-table"].splitlines()[2:5]
-    assert first.startswith("| Not in a board yet | **[HW-APP-001](s/20260102-100000-t.md)** | [passed](s/20260102-100000-t.md), 1 of 1 | [failed](s/20260101-100000-t.md), 0 of 1 | - | - | - | 2026-01-02 10:00 |")
+    assert first.startswith("| Not in a board yet | **[HW-APP-001](s/20260102-100000-t.md)** | [passed](s/20260102-100000-t.md), 1 of 1 | [failed](s/20260101-100000-t.md), 0 of 1 | - | - | - | - | [JSON](s/20260102-100000-t.json) | [2026-01-02 10:00](s/20260102-100000-t.md) |")
     assert second.startswith("| board-a | **[HW-APP-002](s/20260103-100000-t.md)** | - | - | - | - | [passed](s/20260103-100000-t.md), 1 of 1 |")
     assert module.startswith("| board-a | **[HW-FILTER-001](s/20260103-100000-t.md)** | - | - | - | - | [passed](s/20260103-100000-t.md), 1 of 1 |")  # a board has several designs
-    assert len(parts["recent-table"].splitlines()) == 6 and "**failed** | 0 of 2" in parts["recent-table"]
-    assert "| board-a | **[HW-FILTER-001](s/20260103-100000-t.md)** | [CT-UART-002](s/20260103-100000-t.md#ct-uart-002) | **passed** | 1 of 1 |" in parts["recent-table"]
+    assert len(parts["recent-table"].splitlines()) == 6 and "| **failed** | - | [JSON](s/20260101-100000-t.json) | 0 of 2 |" in parts["recent-table"]
+    assert "| board-a | **[HW-FILTER-001](s/20260103-100000-t.md)** | [CT-UART-002](s/20260103-100000-t.md#ct-uart-002) | **passed** | - | [JSON](s/20260103-100000-t.json) | 1 of 1 |" in parts["recent-table"]
     assert "no results" in hw_parts([], {}, {})["continuous-table"]
     (tmp_path / "mcp" / "pipeline_runner").mkdir(parents=True)
     (tmp_path / "mcp" / "pipeline_runner" / "hw_ids.toml").write_text('[HW-APP-001]\nboard = "BD-APP"\n')  # an EVM: built by somebody else

@@ -6,71 +6,24 @@
     Every **patch** of a target source: which bug it fixes, which test has found the bug, what the analysis says, and whether the same test passes now.
     [Execution Results](index.md) · [From a Failure to a Patch](../pipeline/overview.md#from-a-failure-to-a-patch) · [Code Modification](../code-modification.md)
 
-    | Section | What it shows |
-    |---|---|
-    | **[GitHub Issue](#github-issue)** | Patches for a bug that a GitHub issue has found |
-    | **[Local Patch Result](#local-patch-result)** | Patches for a bug that was found directly on the server |
-    | **[Continuous Patches](#continuous-patches)** | The state today: one row for each `PATCH_ID`, with its analysis |
-    | **[Recent Patches](#recent-patches)** | The latest 30, with the test before and after |
-    | **[Each Patch](#each-patch)** | Its bug, its tests before and after, and the analysis |
-    | **[Where They Are Kept](#where-they-are-kept)** | In your project, on the server, and on this site |
-
-```mermaid
-flowchart LR
-    T["CT_ID or DV_ID <br/> failed"] --> B["BUG_ID <br/> analysis"]
-    B --> P["PATCH_ID <br/> fix"]
-    P --> V["Same test <br/> passed"]
-    P --> F["Your project <br/> patches/"]
-    V --> S["Patch Results <br/> this page"]
-
-    classDef entry fill:#1c7ed633,stroke:#1c7ed6,stroke-width:2px
-    classDef focus fill:#f08c0066,stroke:#f08c00,stroke-width:4px,font-weight:bold
-    classDef result fill:#2f9e4433,stroke:#2f9e44,stroke-width:2px
-    class T,B entry
-    class P focus
-    class V,F,S result
-```
-
-??? note "What the picture shows"
-    A patch never stands alone: it always has the test that has found the bug, and the same test has to pass afterwards. The record is in your project, and a summary of it is on this page.
-
 ## GitHub Issue
 
 <br/>
 
-!!! abstract "GitHub Issue"
+<!-- issue-table -->
+
+??? info "About these jobs"
     The test of a [GitHub Issue](https://github.com/JeonghunLee/MCP-based-Linux-Development-Server/issues) has failed, an AI agent has found the cause, and this patch corrects it. See [Bug, Issue, and Patch](../code-modification.md).
 
-To see whether a bug is still there, or whether a patch helps, run its test again with the form [Patch Request](https://github.com/JeonghunLee/MCP-based-Linux-Development-Server/issues/new?template=patch_request.yml).
+    To see whether a bug is still there, or whether a patch helps, run its test again with the form [Patch Request](https://github.com/JeonghunLee/MCP-based-Linux-Development-Server/issues/new?template=patch_request.yml).
 
-Select the **number** to open the issue, or the **PATCH_ID** to see the patch below.
-
-<!-- issue-table -->
+    Select the **number** to open the issue, or the **PATCH_ID** to see the patch below.
 
 ## Local Patch Result
 
 <br/>
 
-!!! abstract "Local Patch Result"
-    The bug was found in a job that was started on the server itself, without an issue.
-
-??? info "Stored in a DB Branch"
-    **Each server stores its results itself**, in its own **DB Branch**: a Git branch that has only results, like a database. This site reads it, and nobody edits it. See [DB Branches](index.md#db-branches).
-
-<!-- db-list -->
-
-??? info "Servers that ran them"
-    Each result belongs to the server that made it, with its own boards, instruments, and programs. Select a server to see all of them.
-
-<!-- server-list -->
-
-??? info "States"
-    | State | Meaning |
-    |---|---|
-    | **proposed** | Waits for the approval of the user |
-    | **approved** | The source is being changed |
-    | **verified** | The tests of the bug pass now, at least as often as they ran before |
-    | **rejected** | Not wanted, or it has not helped. It stays, so that nobody tries it again |
+The bug was found in a job on the server itself, without an issue.
 
 ### Continuous Patches
 
@@ -112,3 +65,51 @@ The result **before** is from the job in which the bug was found, and the result
 
 !!! danger "This page can be public"
     The **change itself is never sent**. The title of the bug, the analysis, the places in the source, and the fix are sent only with `publish_details = true` in `[db_branch]`. Without it, this page shows the IDs, the tests, and their results, and says *Only on the server*.
+
+## Explanations
+
+<br/>
+
+??? info "States"
+    | State | Meaning |
+    |---|---|
+    | **proposed** | Waits for the approval of the user |
+    | **approved** | The source is being changed |
+    | **verified** | The tests of the bug pass now, at least as often as they ran before |
+    | **rejected** | Not wanted, or it has not helped. It stays, so that nobody tries it again |
+
+??? info "What each section shows"
+    | Section | What it shows |
+    |---|---|
+    | **[GitHub Issue](#github-issue)** | Patches for a bug that a GitHub issue has found |
+    | **[Local Patch Result](#local-patch-result)** | Patches for a bug that was found directly on the server |
+    | **[Continuous Patches](#continuous-patches)** | The state today: one row for each `PATCH_ID`, with its analysis |
+    | **[Recent Patches](#recent-patches)** | The latest 30, with the test before and after |
+    | **[Each Patch](#each-patch)** | Its bug, its tests before and after, and the analysis |
+    | **[Where They Are Kept](#where-they-are-kept)** | In your project, on the server, and on this site |
+
+??? info "DB Branch and server"
+    Each server stores its results in its own [DB Branch](index.md#db-branches).
+
+    <!-- db-list -->
+
+    <!-- server-list -->
+
+```mermaid
+flowchart LR
+    T["CT_ID or DV_ID <br/> failed"] --> B["BUG_ID <br/> analysis"]
+    B --> P["PATCH_ID <br/> fix"]
+    P --> V["Same test <br/> passed"]
+    P --> F["Your project <br/> patches/"]
+    V --> S["Patch Results <br/> this page"]
+
+    classDef entry fill:#1c7ed633,stroke:#1c7ed6,stroke-width:2px
+    classDef focus fill:#f08c0066,stroke:#f08c00,stroke-width:4px,font-weight:bold
+    classDef result fill:#2f9e4433,stroke:#2f9e44,stroke-width:2px
+    class T,B entry
+    class P focus
+    class V,F,S result
+```
+
+??? note "What the picture shows"
+    A patch never stands alone: it always has the test that has found the bug, and the same test has to pass afterwards. The record is in your project, and a summary of it is on this page.
