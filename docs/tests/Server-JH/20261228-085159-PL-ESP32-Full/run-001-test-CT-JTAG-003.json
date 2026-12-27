@@ -1,0 +1,32 @@
+{
+  "run_id": "20261228-085159-PL-ESP32-Full",
+  "server": "Server-JH",
+  "test_id": "CT-JTAG-003",
+  "status": "PASS",
+  "mode": "hil",
+  "seconds": 1.908,
+  "category": "debug",
+  "fixture_id": "",
+  "ended": "2026-12-28T08:52:20+09:00",
+  "interfaces": [
+    "USB-JTAG"
+  ],
+  "equipments": [],
+  "tools": [],
+  "metrics": {
+    "resets": 5,
+    "wrong_start": 0
+  },
+  "statistics": {},
+  "sub_tests": [
+    {
+      "name": "Every start is at the first instruction",
+      "status": "PASS"
+    },
+    {
+      "name": "The board runs again",
+      "status": "PASS"
+    }
+  ],
+  "log": "run-001-test-CT-JTAG-003.log"
+}
