@@ -2,7 +2,7 @@
   "server": "Server-JH",
   "former_names": "",
   "version": "v0.16.1 + 18 commits (f237aa8)",
-  "updated": "2026-12-28 02:23",
+  "updated": "2026-12-28 02:24",
   "system": [
     [
       "OS",
@@ -26,7 +26,7 @@
     ],
     [
       "Disk",
-      "1007 GiB, 916 GiB free"
+      "1007 GiB, 915 GiB free"
     ]
   ],
   "software": [

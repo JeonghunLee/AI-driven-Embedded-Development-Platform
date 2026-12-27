@@ -1,0 +1,239 @@
+{
+  "run_id": "20261228-022319-board-test",
+  "server": "Server-JH",
+  "kind": "test",
+  "pipeline": "DV-DRC-007,DV-DRC-009,DV-DRC-010,DV-DRC-011",
+  "test_id": "DV-DRC-007,DV-DRC-009,DV-DRC-010,DV-DRC-011",
+  "fixture_mode": "mock",
+  "board": "MOCK",
+  "target_board": "imitated (mock)",
+  "equipment": "imitated (mock)",
+  "hw_ids": [
+    "HW-AM62A7-002"
+  ],
+  "source": "not in Git yet",
+  "environment": {
+    "Server": "Server-JH",
+    "Server OS": "Ubuntu 24.04.3 LTS, x86_64, kernel 6.6.87.2-microsoft-standard-WSL2",
+    "Server hardware": "Intel(R) Core(TM) i7-9750H CPU @ 2.60GHz, 12 threads, 16 GiB, WSL on a Windows PC",
+    "Server software": "v0.16.1 + 18 commits (f237aa8)",
+    "**BOARD_ID**": "imitated (mock)",
+    "HW_ID": "HW-AM62A7-002",
+    "Source of the board": "not in Git yet",
+    "Equipment": "imitated (mock)",
+    "Fixture Mode": "mock"
+  },
+  "interval_seconds": 0,
+  "builds": {},
+  "ci_cd": {},
+  "started": "2026-12-28T02:23:19+09:00",
+  "ended": "2026-12-28T02:24:22+09:00",
+  "total_seconds": 63.1,
+  "last_run_seconds": 63.1,
+  "statistics": {
+    "runs": 1,
+    "failed_runs": 0,
+    "failure_percent": 0.0,
+    "lowest_percent": 0,
+    "highest_percent": 79.3,
+    "failures_by_step": {}
+  },
+  "failed_steps": [],
+  "last_run": [
+    {
+      "step": "test.tests",
+      "status": "passed",
+      "seconds": 63.0,
+      "values": {},
+      "started": "2026-12-28T02:23:19+09:00",
+      "log": "run-001-test-tests.log",
+      "json": "run-001-test-tests.json",
+      "tests": [
+        "DV-DRC-007",
+        "DV-DRC-009",
+        "DV-DRC-010",
+        "DV-DRC-011"
+      ]
+    }
+  ],
+  "tests": {
+    "DV-DRC-007": {
+      "mode": "mock",
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 11.283,
+      "values": {
+        "blocks": [
+          35,
+          35,
+          35
+        ],
+        "parts_with_block_percent": [
+          98.1,
+          98.1,
+          98.1
+        ],
+        "removed_parts": [
+          47,
+          47,
+          47
+        ],
+        "free_pins": [
+          20,
+          20,
+          20
+        ],
+        "lines_to_check": [
+          17,
+          17,
+          17
+        ]
+      },
+      "description": "Take a block out of the reference board of TI for the AM62A7: HDMI goes, and the rest stays as it is",
+      "category": "functional",
+      "fixture_id": "FIXTURE-039",
+      "picture": "",
+      "sources": "[Processor AM62A7](https://www.ti.com/product/AM62A7), [board SK-AM62A-LP](https://www.ti.com/tool/SK-AM62A-LP), [design files SPRR491](https://www.ti.com/lit/zip/SPRR491) of Texas Instruments",
+      "why": "An own board starts with the board of TI, and what is not needed is taken out. Then it must be clear which parts belong to a block, which pins of the processor become free, and that nothing else was cut. The pages of the circuit diagram of TI give the blocks, and the layout gives the connections.",
+      "measured": "`parts_with_block_percent` is the share of parts whose page in the circuit diagram was found. `removed_parts` and `free_pins` belong to HDMI, and `lines_to_check` are its lines that end in the rest of the board.",
+      "terms": {
+        "Block": "The parts of a board for one purpose, such as HDMI. Here it is one page of the circuit diagram.",
+        "Circuit diagram": "The drawing of which part is connected to which. It says nothing about where a part is on the board.",
+        "Layout": "The real board: the place of the parts, the tracks, the layers, and the holes.",
+        "Netlist": "The circuit as a list: each connection with the pins that belong to it. Diagram, layout, and simulation are compared through it."
+      },
+      "hw_ids": [
+        "HW-AM62A7-002"
+      ]
+    },
+    "DV-DRC-009": {
+      "mode": "mock",
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 5.038,
+      "values": {
+        "parts": [
+          1482,
+          1482,
+          1482
+        ],
+        "mounted": [
+          1176,
+          1176,
+          1176
+        ],
+        "own_mounted": [
+          1138,
+          1138,
+          1138
+        ],
+        "kinds_less": [
+          4,
+          4,
+          4
+        ]
+      },
+      "description": "Compare the list of parts of the TI board for the AM62A7 with its layout, and make the list for the own board without HDMI",
+      "category": "functional",
+      "fixture_id": "FIXTURE-039",
+      "picture": "",
+      "sources": "[Processor AM62A7](https://www.ti.com/product/AM62A7), [board SK-AM62A-LP](https://www.ti.com/tool/SK-AM62A-LP), [design files SPRR491](https://www.ti.com/lit/zip/SPRR491) of Texas Instruments",
+      "why": "The list of parts decides what is bought and mounted. A part that is only in the layout stays an empty place, and one that is only in the list is bought for nothing. So both must name the same parts, also after a block was taken out.",
+      "measured": "`parts` are all places of the board of TI, and `mounted` those with a part. `own_mounted` is the number without HDMI, and `kinds_less` how many kinds need not be bought any more.",
+      "terms": {
+        "Bill of materials": "The list of parts to buy and mount (BOM), with the number of each manufacturer.",
+        "Layout": "The real board: the place of the parts, the tracks, the layers, and the holes.",
+        "Block": "The parts of a board for one purpose, such as HDMI. Here it is one page of the circuit diagram."
+      },
+      "hw_ids": [
+        "HW-AM62A7-002"
+      ]
+    },
+    "DV-DRC-010": {
+      "mode": "mock",
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 22.482,
+      "values": {
+        "clearance_mm": [
+          0.075,
+          0.075,
+          0.075
+        ],
+        "mistakes": [
+          0,
+          0,
+          0
+        ],
+        "found": [
+          7,
+          7,
+          7
+        ]
+      },
+      "description": "DRC with KiCad for the own board made from the TI board for the AM62A7: no track, via, or pad is too close to another; a mistake in an LPDDR4 track is found",
+      "category": "functional",
+      "fixture_id": "FIXTURE-039",
+      "picture": "",
+      "sources": "[Processor AM62A7](https://www.ti.com/product/AM62A7), [board SK-AM62A-LP](https://www.ti.com/tool/SK-AM62A-LP), [design files SPRR491](https://www.ti.com/lit/zip/SPRR491) of Texas Instruments",
+      "why": "The rules are the values of the board of TI itself: it was built with them, so an own board may be as narrow, but not narrower. The board without HDMI must have no mistake. Then one memory track gets a detour of 2 mm on purpose: it touches its neighbours, and the DRC must name it.",
+      "measured": "`mistakes` belong to the own board, and `found` to the one with the detour. Copper areas are not checked: the import gives them other distances than TI did. Lines that ended at HDMI are not checked either.",
+      "terms": {
+        "DRC": "Design rule check: compares the layout with the rules of the factory, such as distances, and looks for missing tracks.",
+        "Clearance": "The smallest distance between two pieces of copper. If they are closer, the factory can join them by mistake.",
+        "Layout": "The real board: the place of the parts, the tracks, the layers, and the holes."
+      },
+      "hw_ids": [
+        "HW-AM62A7-002"
+      ]
+    },
+    "DV-DRC-011": {
+      "mode": "mock",
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 21.65,
+      "values": {
+        "holes": [
+          4010,
+          4010,
+          4010
+        ],
+        "largest_error_mm": [
+          0.002,
+          0.002,
+          0.002
+        ],
+        "own_holes": [
+          3925,
+          3925,
+          3925
+        ],
+        "copper_layers": [
+          12,
+          12,
+          12
+        ]
+      },
+      "description": "Make the files for the factory from the TI board for the AM62A7 with 12 layers: every hole is where TI has it, and lies on copper",
+      "category": "functional",
+      "fixture_id": "FIXTURE-039",
+      "picture": "",
+      "sources": "[Processor AM62A7](https://www.ti.com/product/AM62A7), [board SK-AM62A-LP](https://www.ti.com/tool/SK-AM62A-LP), [design files SPRR491](https://www.ti.com/lit/zip/SPRR491) of Texas Instruments",
+      "why": "The factory gets one file for each copper layer and one for the holes. TI has published the place of every hole for the test in the factory, so the files of KiCad can be compared with it, hole by hole. A drill file that is moved by 0.5 mm must be found.",
+      "measured": "`holes` are all holes of the board of TI, `largest_error_mm` the largest distance to the place in the list of TI, `own_holes` those of the board without HDMI, and `copper_layers` the files with copper.",
+      "terms": {
+        "Gerber": "The file format for the factory. One file for each layer: copper, solder mask, print, and the edge of the board.",
+        "Drill file": "The list of all holes with place and size, for the drilling machine of the factory.",
+        "IPC-D-356": "A list of all pins with the connection that each one belongs to. The factory tests the finished board with it."
+      },
+      "hw_ids": [
+        "HW-AM62A7-002"
+      ]
+    }
+  },
+  "issue": 126
+}
