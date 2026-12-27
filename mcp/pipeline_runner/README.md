@@ -54,7 +54,7 @@ You decide what a pipeline does and how many there are. Only these rules apply:
 | `step uart --test "CT-UART-*"` | Runs tests of `mcp/pytest`; `--mode hil` with the real board |
 | `step speed --with perf ./app` | Runs a command with a Linux tool: `perf`, `memcheck`, `helgrind`, `massif`, `callgrind`, `gprof`, `uftrace`, `strace`, `ltrace`, `gdb`, `time`, `vmstat`, `pidstat`, `iostat`, `tcpdump`, `usbmon`, `ftrace`, `bpftrace`, or `lttng` |
 | `step rail --measure digilent --channels 1 --min volts=3.2 --max volts=3.4` | Measures with an instrument that is in `uses`, and checks the numbers |
-| `step chip --spi ft2232 --channels D0,D1,D2,D3 --send "9f 00 00 00" --expect "ef 40"` | Sends on SPI; `--i2c` with `--address`, `--read`, and `--hertz` does it on I2C. It drives pins, so the instrument needs `allow_outputs = true` |
+| `step chip --spi digilent --channels D0,D1,D2,D3 --send "9f 00 00 00" --expect "ef 40"` | Sends on SPI with a Digilent; `--i2c` with `--address`, `--read`, and `--hertz` does it on I2C. It drives pins, so the instrument needs `allow_outputs = true` |
 | `step hot-spots --profile 3` | Measures where the firmware spends its time, on a virtual board or on a real one with `openocd` |
 
 Steps always run one after another. Each one can have `--timeout SECONDS`, and `--pause SECONDS` to wait before it
