@@ -1,0 +1,31 @@
+{
+  "run_id": "20261228-022829-board-test",
+  "server": "Server-JH",
+  "started": "2026-12-28T02:28:31+09:00",
+  "step": "test.tests",
+  "status": "passed",
+  "seconds": 1.4,
+  "values": {},
+  "tests": {
+    "CT-PROFILE-011": {
+      "mode": "mock",
+      "passed": 0,
+      "failed": 0,
+      "skipped": 2,
+      "seconds": 0.0,
+      "values": {},
+      "description": "Measure with fio how fast the disk of the server writes a file, and reads small blocks at random places",
+      "category": "timing",
+      "fixture_id": "",
+      "picture": "",
+      "sources": "",
+      "why": "",
+      "measured": "",
+      "terms": {},
+      "hw_ids": []
+    }
+  },
+  "failure": "",
+  "issues": [],
+  "log": "run-002-test-tests.log"
+}
