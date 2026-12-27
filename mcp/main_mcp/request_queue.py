@@ -5,10 +5,12 @@ Nothing is saved: after a restart of the Main MCP, the clients submit again what
 """
 
 import os
+import signal
 import subprocess
 import sys
 import threading
 import time
+from contextlib import suppress
 from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
@@ -154,6 +156,40 @@ class RequestQueue:
             self._changed.notify_all()
 
 
+def _descendants(pid: int) -> dict[int, str]:
+    """Return the processes that a process has started, and those that they have started, each with its start time."""
+    parents: dict[int, list[tuple[int, str]]] = {}
+    for entry in Path("/proc").iterdir():
+        if entry.name.isdecimal() and (found := _process(int(entry.name))):
+            parents.setdefault(found[1], []).append((int(entry.name), found[2]))
+    known, new = {}, [pid]
+    while new:
+        children = parents.get(new.pop(), [])
+        known.update(children)
+        new += [child for child, _ in children]
+    return known
+
+
+def _process(pid: int) -> tuple[str, int, str] | None:
+    """Return the name, the parent, and the start time of a process."""
+    try:
+        text = Path(f"/proc/{pid}/stat").read_text(errors="replace")
+    except OSError:
+        return None
+    fields = text[text.rindex(")") + 2 :].split()
+    return text[text.index("(") + 1 : text.rindex(")")], int(fields[1]), fields[19]
+
+
+def _end_all(processes: dict[int, str]) -> None:
+    """End what a Sub MCP has left. The start time shows that a number was not given to another process meanwhile."""
+    for pid, started in processes.items():
+        found = _process(pid)
+        # OpenOCD ends by itself when its pipe closes, but first it finishes what it writes: half a firmware stops a board.
+        if found and found[2] == started and not found[0].startswith("openocd"):
+            with suppress(ProcessLookupError, PermissionError):
+                os.kill(pid, signal.SIGKILL)
+
+
 class SubMcpProcess:
     """Starts a Sub MCP with its first request, and starts it again when it ends or hangs."""
 
@@ -239,12 +275,15 @@ class SubMcpProcess:
             return {"state": state, "since": self._since, "silent_seconds": round(silent), "restarts": self._restarts}
 
     def _end(self, wait_seconds: float) -> None:
+        started = _descendants(self._process.pid)  # later nobody knows whose they were
         self._process.stdin.close()
         try:
             self._process.wait(wait_seconds)
         except subprocess.TimeoutExpired:
+            started |= _descendants(self._process.pid)
             self._process.kill()
             self._process.wait()
+        _end_all(started)
 
     def check(self) -> None:
         with self._mutex:

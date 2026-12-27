@@ -79,7 +79,7 @@ def simulate(sources: list[str], top: str, seconds: float) -> dict:
 def _run(command: list[str], folder: str, seconds: float, output: Path) -> int | None:
     """Return the exit code, or None after the time limit. What the command prints is added to the output."""
     with output.open("ab") as log:
-        process = subprocess.Popen(command, cwd=folder, stdin=subprocess.DEVNULL, stdout=log, stderr=subprocess.STDOUT, start_new_session=True)
+        process = subprocess.Popen(["setpriv", "--pdeathsig", "KILL", *command], cwd=folder, stdin=subprocess.DEVNULL, stdout=log, stderr=subprocess.STDOUT, start_new_session=True)
         try:
             code = process.wait(seconds)
         except subprocess.TimeoutExpired:

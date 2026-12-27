@@ -2,6 +2,7 @@
 
 import json
 import os
+import shutil
 import signal
 import socket
 import subprocess
@@ -253,3 +254,38 @@ def test_a_long_log_is_moved_while_the_sub_mcp_runs(sub_mcp, tmp_path, monkeypat
     process.limit_log()
     assert log.stat().st_size == 0 and old.stat().st_size == 1000 and old.read_text().endswith("line 199\n")
     assert process.state()["state"] == "running" and process.state()["restarts"] == 0
+
+
+def test_nothing_of_a_sub_mcp_that_hangs_stays(sub_mcp, tmp_path, monkeypatch):
+    """Also what a step has started. But OpenOCD finishes what it writes, and other processes are not touched."""
+    (tmp_path / "openocd").symlink_to(shutil.which("sleep"))
+    process = sub_mcp(
+        "import os, signal, subprocess, sys, time\n"
+        "from pathlib import Path\n"
+        "folder = Path(sys.argv[1])\n"
+        "if not (folder / 'pids').exists():\n"
+        "    shell = subprocess.Popen(['bash', '-c', 'sleep 60 & echo $!; wait'], stdout=subprocess.PIPE, text=True, start_new_session=True)\n"
+        "    openocd = subprocess.Popen([folder / 'openocd', '61'])\n"
+        "    (folder / 'new').write_text(f'{shell.pid} {shell.stdout.readline().strip()} {openocd.pid}')\n"
+        "    (folder / 'new').rename(folder / 'pids')\n"
+        "    os.kill(os.getpid(), signal.SIGSTOP)\n"
+        "sys.stdin.readline()\n"
+    )
+    shell, child, openocd = (int(pid) for pid in until(lambda: (tmp_path / "pids").exists() and (tmp_path / "pids").read_text()).split())
+    other = subprocess.Popen(["sleep", "62"])
+
+    def runs(pid):
+        found = request_queue._process(pid)
+        return bool(found) and "Z" not in Path(f"/proc/{pid}/stat").read_text().rpartition(")")[2]
+
+    try:
+        assert runs(shell) and runs(child) and runs(openocd)
+        time.sleep(0.2)
+        monkeypatch.setattr(request_queue, "SILENT_SECONDS", 0)
+        process.check()
+        until(lambda: not runs(shell) and not runs(child))
+        assert runs(openocd) and runs(other.pid) and process.state()["restarts"] == 1
+    finally:
+        for pid in (openocd, other.pid):
+            os.kill(pid, 9)
+        other.wait()
