@@ -1,0 +1,286 @@
+==> /proc/uptime
+59082.03 671133.48
+
+==> /proc/loadavg
+2.83 1.27 0.70 1/413 986720
+
+==> /proc/meminfo
+MemTotal:       16329936 kB
+MemFree:        13144856 kB
+MemAvailable:   14806556 kB
+Buffers:           35072 kB
+Cached:          1055632 kB
+SwapCached:            0 kB
+Active:           676444 kB
+Inactive:        1162184 kB
+Active(anon):       5964 kB
+Inactive(anon):   767576 kB
+Active(file):     670480 kB
+Inactive(file):   394608 kB
+Unevictable:           0 kB
+Mlocked:               0 kB
+SwapTotal:       4194304 kB
+SwapFree:        4194304 kB
+Dirty:               504 kB
+Writeback:             0 kB
+AnonPages:        747976 kB
+Mapped:           312420 kB
+Shmem:             25612 kB
+KReclaimable:     845440 kB
+Slab:             997976 kB
+SReclaimable:     845440 kB
+SUnreclaim:       152536 kB
+KernelStack:        6720 kB
+PageTables:        13648 kB
+SecPageTables:         0 kB
+NFS_Unstable:          0 kB
+Bounce:                0 kB
+WritebackTmp:          0 kB
+CommitLimit:    12359272 kB
+Committed_AS:    2252384 kB
+VmallocTotal:   34359738367 kB
+VmallocUsed:       75132 kB
+VmallocChunk:          0 kB
+Percpu:             8384 kB
+HardwareCorrupted:     0 kB
+AnonHugePages:         0 kB
+ShmemHugePages:        0 kB
+ShmemPmdMapped:        0 kB
+FileHugePages:         0 kB
+FilePmdMapped:         0 kB
+Unaccepted:            0 kB
+HugePages_Total:       0
+HugePages_Free:        0
+HugePages_Rsvd:        0
+HugePages_Surp:        0
+Hugepagesize:       2048 kB
+Hugetlb:               0 kB
+DirectMap4k:      209920 kB
+DirectMap2M:    12324864 kB
+DirectMap1G:    13631488 kB
+
+==> /proc/pressure/cpu
+some avg10=0.37 avg60=2.78 avg300=1.26 total=262006043
+full avg10=0.00 avg60=0.00 avg300=0.00 total=0
+
+==> /proc/pressure/memory
+some avg10=0.00 avg60=0.00 avg300=0.00 total=0
+full avg10=0.00 avg60=0.00 avg300=0.00 total=0
+
+==> /proc/pressure/io
+some avg10=0.38 avg60=0.32 avg300=0.21 total=118598262
+full avg10=0.38 avg60=0.32 avg300=0.21 total=116090077
+
+==> /proc/sys/kernel/tainted
+0
+
+==> /sys/class/net/eth0/operstate
+down
+
+==> /sys/class/net/eth1/operstate
+up
+
+==> /sys/class/net/lo/operstate
+unknown
+
+==> /sys/class/net/loopback0/operstate
+up
+
+==> /sys/class/net/eth0/statistics/rx_crc_errors
+0
+
+==> /sys/class/net/eth0/statistics/rx_errors
+0
+
+==> /sys/class/net/eth0/statistics/rx_fifo_errors
+0
+
+==> /sys/class/net/eth0/statistics/rx_frame_errors
+0
+
+==> /sys/class/net/eth0/statistics/rx_length_errors
+0
+
+==> /sys/class/net/eth0/statistics/rx_missed_errors
+0
+
+==> /sys/class/net/eth0/statistics/rx_over_errors
+0
+
+==> /sys/class/net/eth0/statistics/tx_aborted_errors
+0
+
+==> /sys/class/net/eth0/statistics/tx_carrier_errors
+0
+
+==> /sys/class/net/eth0/statistics/tx_errors
+0
+
+==> /sys/class/net/eth0/statistics/tx_fifo_errors
+0
+
+==> /sys/class/net/eth0/statistics/tx_heartbeat_errors
+0
+
+==> /sys/class/net/eth0/statistics/tx_window_errors
+0
+
+==> /sys/class/net/eth1/statistics/rx_crc_errors
+0
+
+==> /sys/class/net/eth1/statistics/rx_errors
+0
+
+==> /sys/class/net/eth1/statistics/rx_fifo_errors
+0
+
+==> /sys/class/net/eth1/statistics/rx_frame_errors
+0
+
+==> /sys/class/net/eth1/statistics/rx_length_errors
+0
+
+==> /sys/class/net/eth1/statistics/rx_missed_errors
+0
+
+==> /sys/class/net/eth1/statistics/rx_over_errors
+0
+
+==> /sys/class/net/eth1/statistics/tx_aborted_errors
+0
+
+==> /sys/class/net/eth1/statistics/tx_carrier_errors
+0
+
+==> /sys/class/net/eth1/statistics/tx_errors
+0
+
+==> /sys/class/net/eth1/statistics/tx_fifo_errors
+0
+
+==> /sys/class/net/eth1/statistics/tx_heartbeat_errors
+0
+
+==> /sys/class/net/eth1/statistics/tx_window_errors
+0
+
+==> /sys/class/net/lo/statistics/rx_crc_errors
+0
+
+==> /sys/class/net/lo/statistics/rx_errors
+0
+
+==> /sys/class/net/lo/statistics/rx_fifo_errors
+0
+
+==> /sys/class/net/lo/statistics/rx_frame_errors
+0
+
+==> /sys/class/net/lo/statistics/rx_length_errors
+0
+
+==> /sys/class/net/lo/statistics/rx_missed_errors
+0
+
+==> /sys/class/net/lo/statistics/rx_over_errors
+0
+
+==> /sys/class/net/lo/statistics/tx_aborted_errors
+0
+
+==> /sys/class/net/lo/statistics/tx_carrier_errors
+0
+
+==> /sys/class/net/lo/statistics/tx_errors
+0
+
+==> /sys/class/net/lo/statistics/tx_fifo_errors
+0
+
+==> /sys/class/net/lo/statistics/tx_heartbeat_errors
+0
+
+==> /sys/class/net/lo/statistics/tx_window_errors
+0
+
+==> /sys/class/net/loopback0/statistics/rx_crc_errors
+0
+
+==> /sys/class/net/loopback0/statistics/rx_errors
+0
+
+==> /sys/class/net/loopback0/statistics/rx_fifo_errors
+0
+
+==> /sys/class/net/loopback0/statistics/rx_frame_errors
+0
+
+==> /sys/class/net/loopback0/statistics/rx_length_errors
+0
+
+==> /sys/class/net/loopback0/statistics/rx_missed_errors
+0
+
+==> /sys/class/net/loopback0/statistics/rx_over_errors
+0
+
+==> /sys/class/net/loopback0/statistics/tx_aborted_errors
+0
+
+==> /sys/class/net/loopback0/statistics/tx_carrier_errors
+0
+
+==> /sys/class/net/loopback0/statistics/tx_errors
+0
+
+==> /sys/class/net/loopback0/statistics/tx_fifo_errors
+0
+
+==> /sys/class/net/loopback0/statistics/tx_heartbeat_errors
+0
+
+==> /sys/class/net/loopback0/statistics/tx_window_errors
+0
+
+==> /sys/class/net/eth0/statistics/rx_dropped
+0
+
+==> /sys/class/net/eth0/statistics/tx_dropped
+0
+
+==> /sys/class/net/eth1/statistics/rx_dropped
+0
+
+==> /sys/class/net/eth1/statistics/tx_dropped
+0
+
+==> /sys/class/net/lo/statistics/rx_dropped
+0
+
+==> /sys/class/net/lo/statistics/tx_dropped
+0
+
+==> /sys/class/net/loopback0/statistics/rx_dropped
+0
+
+==> /sys/class/net/loopback0/statistics/tx_dropped
+0
+
+==> /sys/bus/usb/devices/1-1/product
+Dual RS232-HS
+
+==> /sys/bus/usb/devices/1-2/product
+Espressif Device
+
+==> /sys/bus/usb/devices/1-3/product
+Digilent USB Device
+
+==> /sys/bus/usb/devices/usb1/product
+USB/IP Virtual Host Controller
+
+==> /sys/bus/usb/devices/usb2/product
+USB/IP Virtual Host Controller
+
+==> disk
+Filesystem     1024-blocks     Used Available Capacity Mounted on
+/dev/sdd        1055762868 41584972 960474424       5% /
