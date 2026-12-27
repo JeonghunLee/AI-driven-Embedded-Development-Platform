@@ -417,6 +417,8 @@ def test_find_issues():
         ("warning", 3, 1),
         ("warning", 5, 1),
     ]
+    many = [f"warning {number}\n" for number in range(80)] + ["ERROR late\n"]  # an open file gives lines like this
+    assert find_issues(many)[0].text == "ERROR late" and len(find_issues(many)) == 50 and find_issues(many) == find_issues("".join(many))
 
 
 def test_check_values():

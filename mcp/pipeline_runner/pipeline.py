@@ -14,7 +14,7 @@ import sys
 import tempfile
 import threading
 import time
-from collections.abc import Callable, Iterator
+from collections.abc import Callable, Iterable, Iterator
 from contextlib import AbstractContextManager, nullcontext
 from dataclasses import dataclass, field, replace
 from pathlib import Path
@@ -48,6 +48,7 @@ _ERROR = re.compile(
     r"|(?<!-)\b\w+Error\b",  # not the compiler option -Werror
     re.IGNORECASE,
 )
+_MAYBE = re.compile(r"\x1b|error|fatal|fail|fault|panic|exception|traceback|undefined|assert|warn", re.IGNORECASE)  # every line that the others can find, but faster
 _WARNING = re.compile(r"\bwarn(?:ings?)?\b", re.IGNORECASE)
 
 # Limit commands, which may be heavy builds. Steps that wait for a device do not count.
@@ -118,10 +119,13 @@ class DeviceActions(Protocol):
     def finished(self, job: dict) -> None: ...
 
 
-def find_issues(log: str) -> list[Issue]:
-    """Collect the lines that look like errors and warnings, each different text once."""
+def find_issues(log: str | Iterable[str]) -> list[Issue]:
+    """Collect the lines that look like errors and warnings, each different text once. A long log can be an open file."""
     issues: dict[str, Issue] = {}
-    for number, line in enumerate(log.splitlines(), start=1):
+    found = {"error": 0, "warning": 0}
+    for number, line in enumerate(log.splitlines() if isinstance(log, str) else log, start=1):
+        if not _MAYBE.search(line):
+            continue
         text = _ANSI.sub("", line).strip()[:300]
         checked = _NO_ISSUE.sub("", text)
         level = "error" if _ERROR.search(checked) else "warning" if _WARNING.search(checked) else None
@@ -130,7 +134,8 @@ def find_issues(log: str) -> list[Issue]:
             level = "warning"
         if level and text in issues:
             issues[text].count += 1
-        elif level:
+        elif level and found[level] < MAX_ISSUES:
+            found[level] += 1
             issues[text] = Issue(level, number, 1, text)
     return sorted(issues.values(), key=lambda issue: issue.level != "error")[:MAX_ISSUES]
 

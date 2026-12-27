@@ -235,5 +235,25 @@ $enddefinitions $end
 #1500 1! b101 "
 #2000 0!
 """
-    assert read_vcd(text) == {"clk": [(0, None), (1.5, 1), (2, 0)], "count": [(0, None), (1.5, 5)]}
+    assert read_vcd(text) == {"clk": [(0, "x"), (1.5, 1), (2, 0)], "count": [(0, "x"), (1.5, 5)]}
     assert read_vcd(vcd([("D0", [0, 1, 1])], 1e6, digital=True)) == {"D0": [(0, 0), (1000, 1)]}
+
+
+def test_unknown_and_not_driven_are_not_low(tmp_path, monkeypatch):
+    from sub_mcp.build import rtl_simulation
+
+    monkeypatch.setattr(rtl_simulation, "load_result_dir", lambda: tmp_path)
+    path = tmp_path / "no-board" / "captures" / "a.vcd"
+    path.parent.mkdir(parents=True)
+    header = "$timescale 1ns $end $scope module top $end $var wire 1 ! a $end $var wire 2 # bus [1:0] $end $upscope $end $enddefinitions $end\n"
+    path.write_text(header + "#0 0! bz #\n#10 X! b1x #\n#20 1! b10 #\n#30 Z! bZ #\n#40 0! bz1 #\n#50\n")
+    result = rtl_simulation.waveform(str(path), [], 0, None, 200)
+    assert [change["value"] for change in result["signals"]["a"]] == [0, "x", 1, "z", 0]
+    assert [change["value"] for change in result["signals"]["bus"]] == ["z", "x", 2, "z", "x"]
+    svg = Path(result["svg"]).read_text(encoding="utf-8")
+    # 50 ns are 804 points wide from 72, low is at y=74, and high at y=60
+    assert 'd="M72.0 74H232.8M393.6 60H554.4M715.2 74H876.0"' in svg  # only the parts with 0 and 1
+    assert svg.count("<rect") == 2 and '<rect x="232.8" y="60" width="160.8" height="14"' in svg and ">X</text>" in svg
+    assert 'd="M554.4 67.0h160.8"' in svg and svg.count("stroke-dasharray") == 1 and ">Z</text>" in svg
+    later = rtl_simulation.waveform(str(path), ["a"], 12, 18, 200)
+    assert later["signals"]["a"] == [{"time_ns": 12, "value": "x"}] and 'stroke="#257de0"' not in Path(later["svg"]).read_text(encoding="utf-8")

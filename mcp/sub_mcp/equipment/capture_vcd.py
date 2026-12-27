@@ -3,6 +3,7 @@
 import re
 from collections.abc import Sequence
 from dataclasses import dataclass
+from typing import Literal
 
 NANOSECONDS = 1_000_000_000
 
@@ -34,11 +35,17 @@ def vcd(signals: Sequence[tuple[str, Sequence[float]]], sample_rate: float, digi
     return "\n".join(lines) + "\n"
 
 
+Level = int | Literal["x", "z"]  # x: unknown, also a bus with only some known bits; z: nothing drives it (high impedance)
 UNITS = {"s": 1e9, "ms": 1e6, "us": 1e3, "ns": 1.0, "ps": 1e-3, "fs": 1e-6}
 
 
-def read_vcd(text: str) -> dict[str, list[tuple[float, int | None]]]:
-    """Return each change of the signals of the top module: (time in ns, value). None is unknown or not driven."""
+def _level(bits: str) -> Level:
+    bits = bits.lower()
+    return int(bits, 2) if set(bits) <= {"0", "1"} else "z" if set(bits) == {"z"} else "x"
+
+
+def read_vcd(text: str) -> dict[str, list[tuple[float, Level]]]:
+    """Return each change of the signals of the top module: (time in ns, value)."""
     header, _, body = text.partition("$enddefinitions")
     number, unit = re.search(r"\$timescale\s+(\d+)\s*(\w+)", header).groups()
     step = int(number) * UNITS[unit]
@@ -51,7 +58,7 @@ def read_vcd(text: str) -> dict[str, list[tuple[float, int | None]]]:
             depth -= 1
         elif words[:1] == ["$var"] and depth == 1 and words[1] in ("wire", "reg"):
             names.setdefault(words[3], []).append(words[4])
-    signals: dict[str, list[tuple[float, int | None]]] = {name: [] for same in names.values() for name in same}
+    signals: dict[str, list[tuple[float, Level]]] = {name: [] for same in names.values() for name in same}
     time, words = 0.0, iter(body.split()[1:])
     for word in words:
         if word[0] == "#":
@@ -67,5 +74,5 @@ def read_vcd(text: str) -> dict[str, list[tuple[float, int | None]]]:
         else:
             continue  # $dumpvars and $end
         for name in names.get(mark, ()):
-            signals[name].append((time, int(value, 2) if set(value) <= {"0", "1"} else None))
+            signals[name].append((time, _level(value)))
     return signals

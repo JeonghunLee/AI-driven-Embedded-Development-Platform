@@ -169,6 +169,16 @@ flowchart LR
 | **Build** | `build_project`, `get_build_status` |
 | **RTL simulation** | `run_rtl_simulation`, `get_waveform` |
 
+`run_rtl_simulation` searches the **whole** output for errors, so an early `ERROR` also fails a testbench that prints a lot after it. The tool returns only the end of the output, and the errors with their line numbers. `get_waveform` reads the signals:
+
+| Value | Meaning | In the picture |
+|---|---|---|
+| `0`, `1`, or a number | The signal has this value | A line, low or high |
+| **`x`** | **Unknown**, for example a register without a reset. A bus is also `x` if only some of its bits are known | A filled box with **X** |
+| **`z`** | **Not driven** (high impedance), for example an output that is switched off | A dashed line in the middle with **Z** |
+
+`x` and `z` are never shown as low. The letters need some space: for a short part, look at the times in the answer.
+
 `build_project` builds and verifies a [`CI_ID`](../pipeline/ci.md#define-a-ci_id) and keeps the build for CD, for example to check whether a change compiles. It needs no board and no lock.
 
 | `pipeline` | What happens |

@@ -5,6 +5,7 @@ from __future__ import annotations
 import math
 from collections.abc import Sequence
 from html import escape
+from itertools import groupby
 
 COLORS = ("#257de0", "#f47230", "#2f9e44", "#7048e8")
 _SURFACE, _INK, _MUTED, _GRID = "#ffffff", "#191919", "#666666", "#e6e6e6"
@@ -150,8 +151,8 @@ def bar_chart(title: str, x_label: str, y_label: str, ends: Sequence[float], val
     return _document(height, title, body)
 
 
-def logic_chart(title: str, rows: Sequence[tuple[str, Sequence[int]]], sample_rate: float) -> str:
-    """Draw digital levels, one row for each pin."""
+def logic_chart(title: str, rows: Sequence[tuple[str, Sequence[int | str]]], sample_rate: float) -> str:
+    """Draw digital levels, one row for each pin: 0, 1, "x" (unknown) as a box, and "z" (not driven) as a dashed line in the middle."""
     count = len(rows[0][1])
     row_height = 26
     height = _TOP + row_height * len(rows) + _BOTTOM
@@ -170,14 +171,29 @@ def logic_chart(title: str, rows: Sequence[tuple[str, Sequence[int]]], sample_ra
     for row, (name, levels) in enumerate(rows):
         low = _TOP + row_height * (row + 1) - 8
         y = [low, low - row_height + 12]
-        path = [f"M{_LEFT} {y[levels[0]]}"]
-        path += [
-            f"H{px(index):.1f}V{y[levels[index]]}" for index in range(1, count) if levels[index] != levels[index - 1]
-        ]
-        path.append(f"H{_WIDTH - _RIGHT}")
-        body.append(f'<path d="{"".join(path)}" fill="none" stroke="{COLORS[0]}" stroke-width="2"/>')
+        path, marks, index, driven = [], [], 0, False
+        for level, same in groupby(levels):
+            left, index = px(index), index + sum(1 for _ in same)
+            right = px(index)
+            if level in ("x", "z"):
+                marks.append(_not_a_level(str(level), left, right, *y))
+            else:
+                path.append(f"{'V' if driven else f'M{left:.1f} '}{y[level]}H{right:.1f}")
+            driven = level not in ("x", "z")
+        body.append(f'<path d="{"".join(path)}" fill="none" stroke="{COLORS[0]}" stroke-width="2"/>' if path else "")
+        body += marks
         body.append(_text(_LEFT - 8, low - 3, name, anchor="end"))
     return _document(height, title, body)
+
+
+def _not_a_level(level: str, left: float, right: float, low: float, high: float) -> str:
+    """Draw a part of a digital signal that is neither 0 nor 1, with its letter if there is space."""
+    middle, width = (low + high) / 2, max(right - left, 1.5)  # so that a short one stays visible
+    if level == "x":
+        mark = f'<rect x="{left:.1f}" y="{high}" width="{width:.1f}" height="{low - high}" fill="{COLORS[1]}" fill-opacity="0.35" stroke="{COLORS[1]}"/>'
+    else:
+        mark = f'<path d="M{left:.1f} {middle}h{width:.1f}" stroke="{COLORS[3]}" stroke-width="2" stroke-dasharray="5 3"/>'
+    return mark + (_label((left + right) / 2, middle + 4, level.upper(), "middle") if width >= 16 else "")
 
 
 def time_chart(title: str, rows: Sequence[tuple[str, float, float]], end: float) -> str:
