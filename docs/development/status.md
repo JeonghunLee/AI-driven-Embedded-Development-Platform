@@ -43,7 +43,7 @@
 | CT Request on GitHub | Works | A real issue, [#103](https://github.com/JeonghunLee/MCP-based-Linux-Development-Server/issues/103), with `mock` |
 | **Pipeline Request on GitHub** | Works | A real issue, [#104](https://github.com/JeonghunLee/MCP-based-Linux-Development-Server/issues/104), with the **real** ESP32: CI, CD, and CT |
 | CI/CD Request on GitHub | Works | A real issue, [#102](https://github.com/JeonghunLee/MCP-based-Linux-Development-Server/issues/102), with the virtual ESP32 |
-| Hardware Request and Patch Request on GitHub | Works | **Real** issues: `HW-FILTER-001`, `HW-FIFO-001`, `HW-PWM-001`, and `HW-AM62A7-001`, and the `BUG_ID` `BG-ESP32-001` on the real ESP32. **Not tried**: a `PATCH_ID` |
+| Hardware Request and Patch Request on GitHub | Works | **Real** issues: `HW-FILTER-001`, `HW-FIFO-001`, `HW-PWM-001`, `HW-AM62A7-001`, and `HW-AM62A7-002`, and the `BUG_ID` `BG-ESP32-001` on the real ESP32: found, corrected, and not seen again in 10 runs. **Not tried**: a `PATCH_ID` |
 
 ## Execution Results
 
