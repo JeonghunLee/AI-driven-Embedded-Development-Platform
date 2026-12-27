@@ -1,0 +1,5 @@
+.                                                                        [100%]
+PASS CT-ESP32-002 HIL
+  networks 6
+  strongest_dbm -38
+1 passed in 6.05s
