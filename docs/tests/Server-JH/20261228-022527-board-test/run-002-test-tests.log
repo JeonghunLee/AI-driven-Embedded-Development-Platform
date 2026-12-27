@@ -1,0 +1,6 @@
+.                                                                        [100%]
+PASS CT-FTDI-018 MOCK
+  devices_off 0
+  devices_on 0
+  pin BDBUS0
+1 passed in 0.31s
