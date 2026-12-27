@@ -22,7 +22,7 @@ flowchart LR
     SSH -->|STDIO| LD
     MAIN --> SUB["Other Sub MCPs <br/> boards, builds"]
     RUN["lnxdev-mcp-issues <br/> tests from issues"] ==>|STDIO| GH
-    RUN -->|local socket| MAIN
+    RUN -->|request, <br/> local socket| MAIN
     GH -->|HTTPS| WEB["GitHub issues"]
 
     classDef entry fill:#1c7ed633,stroke:#1c7ed6,stroke-width:2px
@@ -42,7 +42,7 @@ flowchart LR
     | **To the GitHub MCP**, a server of its own | Issues. It does not go through the Main MCP: no board is used, so there is nothing to lock |
     | To the Main MCP, through `lnxdev-agent_mcp` | Boards, instruments, and builds, see [Sub MCP](sub-mcp.md#what-is-a-sub-mcp) |
 
-    `lnxdev-mcp-issues` is a program and no agent: it reads and answers the issue with the GitHub MCP, and reserves the board directly at the Main MCP.
+    `lnxdev-mcp-issues` is a program and no agent: it reads and answers the issue with the GitHub MCP, and brings it to the Main MCP as a request.
 
 | | GitHub MCP | The [Sub MCPs](sub-mcp.md) |
 |---|---|---|

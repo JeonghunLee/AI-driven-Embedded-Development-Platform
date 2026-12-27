@@ -44,6 +44,7 @@ flowchart LR
 | `device` | Text or `null` | The `BOARD_ID` in `devices.toml` |
 | `board` | Text | `MOCK` or `HIL` with the devices, or `no board` |
 | `hw_ids` | List | The design that was checked, or all designs in the board; can be empty |
+| `issue` | Number | `ISSUE_ID` of the GitHub issue that has asked for the job; `null` without one. Results until v0.15.0 do not have it |
 | **`started`, `ended`** | Text | Start of the first run and end of the last one, with the time zone, such as `2026-01-15T10:00:00+09:00` |
 | **`total_seconds`** | Number | The total time of the job, from `started` to `ended`, with the pauses between the runs |
 | **`statistics`** | Table | `runs`, `failed_runs`, `failure_percent`, the range `lowest_percent` to `highest_percent` with 95% confidence, and `failures_by_step` |

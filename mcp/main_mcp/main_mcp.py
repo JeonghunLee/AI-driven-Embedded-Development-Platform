@@ -33,6 +33,7 @@ from main_mcp.request_queue import RequestQueue, SubMcpProcess
 SOCKET = "main_mcp/main.sock"
 STATE = "main_mcp/state.json"
 RESULTS = "main_mcp/results.json"
+ISSUES = "main_mcp/issues.json"
 MOST_RESULTS = 50
 MOST_EVENTS = 100  # of the Monitor MCP; its log.txt has all of them
 AREAS = ("build", "profiling")  # Sub MCPs that need no board
@@ -242,6 +243,7 @@ class Results:
         statistics = job["statistics"]
         entry = {key: str(job[key] or "")[:500] for key in ("run_id", "pipeline", "board", "directory", "folder")}
         entry |= {"runs": int(statistics["runs"]), "failed_runs": int(statistics["failed_runs"])}
+        entry["issue"] = int(job["issue"]) if job.get("issue") else None  # ISSUE_ID of the request
         entry["ended"] = datetime.now().astimezone().isoformat(timespec="seconds")
         with self._mutex:
             self._jobs = [other for other in self._jobs if other["folder"] != entry["folder"]] + [entry]
@@ -254,6 +256,42 @@ class Results:
     def latest(self) -> dict:
         with self._mutex:
             return {"ok": True, "jobs": self._jobs[::-1]}
+
+
+class Issues:
+    """The GitHub issues that ask this server for work, until GitHub has the answer.
+
+    GitHub only makes the request. What happens with it is decided and kept here, and the labels on GitHub follow. So an
+    answer is not lost if the issue runner, the server, or the internet stops in between.
+    """
+
+    def __init__(self, directory: Path) -> None:
+        self._path = directory / ISSUES
+        self._mutex = threading.Lock()
+        try:
+            saved = json.loads(self._path.read_text(encoding="utf-8"))
+            self._open = {int(number): {"label": str(entry["label"]), "answer": str(entry["answer"])} for number, entry in saved.items()}
+        except FileNotFoundError:
+            self._open = {}
+        except (OSError, ValueError, TypeError, KeyError, AttributeError) as exc:
+            print(f"{self._path} cannot be read, so it is ignored: {exc}", file=sys.stderr)
+            self._open = {}
+
+    def set(self, number: int, label: str, answer: str) -> dict:
+        """Keep the label and the comment that GitHub has to get. Without a label, GitHub has everything."""
+        with self._mutex:
+            changed = {other: entry for other, entry in self._open.items() if other != number}
+            if label:
+                changed[number] = {"label": label, "answer": answer}
+            temporary = self._path.with_suffix(".tmp")
+            temporary.write_text(json.dumps(changed, indent=2), encoding="utf-8")
+            os.replace(temporary, self._path)
+            self._open = changed
+        return {"ok": True}
+
+    def all(self) -> dict:
+        with self._mutex:
+            return {"ok": True, "issues": [{"number": number, **entry} for number, entry in sorted(self._open.items())]}
 
 
 class SubMcp:
@@ -429,6 +467,10 @@ class _Handler(socketserver.StreamRequestHandler):
                         answer = registry.progress(client, message["resource"], str(message["text"])[:500])
                     elif action == "report":
                         answer = self.server.results.add(message["job"])
+                    elif action == "issue":
+                        answer = self.server.issues.set(int(message["issue"]), str(message["label"]), str(message["answer"]))
+                    elif action == "issues":
+                        answer = self.server.issues.all()
                     elif action == "submit":
                         answer = sub_mcps.submit(client, uid, message)
                     elif action == "response":
@@ -480,6 +522,7 @@ class MainMcp(socketserver.ThreadingMixIn, socketserver.UnixStreamServer):
             raise SystemExit(f"A Main MCP is already running in {directory}.") from None
         self.registry = Registry(directory)
         self.results = Results(directory)
+        self.issues = Issues(directory)
         path = directory / SOCKET
         path.unlink(missing_ok=True)
         self.sub_mcps = SubMcps(directory, self.registry)
@@ -525,7 +568,7 @@ def _serve(directory: Path) -> int:
 
 def describe_result(job: dict) -> str:
     result = "failed" if job["failed_runs"] else "passed"
-    return f"{result}  {job['pipeline']}, {job['board']}: {job['failed_runs']} of {job['runs']} runs failed, {job['folder']}"
+    return f"{result}  {job['pipeline']}, {job['board']}: {job['failed_runs']} of {job['runs']} runs failed, {job['folder']}" + (f", issue #{job['issue']}" if job.get("issue") else "")
 
 
 def _print_status() -> int:
