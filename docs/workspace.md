@@ -84,7 +84,7 @@ From the first project to several agents.
 
 2. Put your project for the target board into `~/workspace/project-main`. At first, it has the example firmware of the pipeline `hello`, so remove both. The name is only an example: use the name of your project, and set it in [Folder Names](workspace-structure.md#folder-names).
 
-3. Connect the agents to `~/.local/bin/lnxdev-agent_mcp`, as in [Connect an Agent](mcp-server.md#connect-an-agent).
+3. Connect the agents through SSH to `~/.local/bin/lnxdev-agent_mcp`, as in [Connect an Agent](mcp-server.md#connect-an-agent).
 
 The repository has the same `mcp/` folder as the server:
 
@@ -216,7 +216,7 @@ The log of its Target Board MCP is in `mcp/sub_mcp/boards/Board-<name>/`.
     Run `scripts/install_server.py` again with the new version of the repository.
 
 !!! warning "Only one agent at a time in each project"
-    The Main MCP refuses the same pipeline twice in one project, but it does not stop a second agent from editing files yet. Do not let Claude Code and Codex change the same project at the same time.
+    Reserve it first with `lock_device("project-main")`: the Main MCP then refuses builds, pipelines, and patches of other agents there. It cannot stop an agent that edits files without asking, so do not let Claude Code and Codex change the same project at the same time.
 
 !!! tip "Why a separate server folder"
     An agent can change the source without breaking the server that it is using.

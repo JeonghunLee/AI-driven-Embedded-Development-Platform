@@ -34,7 +34,7 @@ Install one agent, then connect it to the server.
 
 ### Install an Agent
 
-Install it on the machine where you type: your PC, or the Linux server if you work there over SSH. One agent is enough to start.
+Install it on your PC. It reaches the server through SSH. One agent is enough to start.
 
 === "Claude Code"
 
@@ -110,7 +110,7 @@ The extensions add a chat panel next to your files.
     The commands that connect the MCP server, `claude mcp add` and `codex mcp add`, need it. The extension on the same machine uses the same settings.
 
 !!! note "Remote-SSH and WSL"
-    In a remote window, install the extension in that window. The agent then runs on the remote machine and needs its own connection to the server.
+    In a remote window, install the extension in that window. The agent then runs on the remote machine. It needs its own entry for the MCP server there, which also goes through SSH.
 
 ### Connect the MCP Server
 

@@ -131,7 +131,7 @@ The source is in `mcp/`, with `main_mcp/` for the Main MCP, `pipeline_runner/` f
 | | `uart.py` | Collects UART output of a serial port or virtual board |
 | | `console.py` | Logs in on the serial console of a board with Linux |
 | | `ssh.py` | Commands on the Linux of a board |
-| | `qemu.py` | Virtual boards: Cortex-M3 and ESP32 |
+| | `qemu.py` | Virtual boards: Cortex-M3, ESP32, and ARM64 with Linux |
 | `sub_mcp/build/` | `build_mcp.py` | The Build MCP: only the build steps of a pipeline |
 | | `build_state.py` | Tells whether the source has changed since the last run |
 | | `rtl_simulation.py` | Simulates Verilog with Icarus Verilog, and reads the waveform |
@@ -148,7 +148,7 @@ The source is in `mcp/`, with `main_mcp/` for the Main MCP, `pipeline_runner/` f
 | | `elf.py` | Checks firmware files and finds function names |
 | | `cortex_m.py` | Explains the fault registers after a crash |
 | `sub_mcp/equipment/` | `equipment_mcp.py` | The Equipment MCP: measurements of one reserved instrument |
-| | `scpi.py` | Controls power supplies |
+| | `scpi.py` | Controls power supplies, and reads multimeters |
 | | `digilent.py` | Measures with a Digilent device; it has no functions for outputs |
 | | `digilent_bus.py` | Sends on SPI and I2C with a Digilent device, only with `allow_outputs = true` |
 | | `logic2.py`, `logic_capture.py` | Records with a Saleae through the program Logic 2, and reads edges and protocols |
@@ -175,11 +175,12 @@ They are only in the repository, in `scripts/`.
 | `setup_linux_board.py` | Makes the small Linux of the virtual ARM64 board |
 | `setup_esp_idf.sh` | Installs ESP-IDF with QEMU and OpenOCD for the ESP32 |
 | `setup_pcb_tools.sh` | Installs FastHenry, FastCap, the symbols of KiCad, a reference board of TI, GNU Radio, openEMS, and Xyce, without `sudo` |
-| `copy_ssh_key.sh`, `setup_github_ssh.sh` | Login on the server, and from the server to GitHub, without a password |
+| `copy_ssh_key.sh`, `copy_ssh_key.ps1` for Windows, `setup_github_ssh.sh` | Login on the server, and from the server to GitHub, without a password |
 | `list_tests.py` | Writes the supported tests into the issue form and these pages |
 | `check_docs.py` | Checks that the documents agree with the source |
 | `add_results.py`, `show_results.py` | Put the test results of the DB Branches into this site; `--index` names another page for them |
-| `issue_title.py` | Title and labels of a test request |
+| `issue_title.py` | Title and labels of a request in an issue |
+| `setup_workspace.sh`, `lnxdev-main_mcp.service` | Only used by `install_server.py`: the folders on the server, and the service of the Main MCP |
 
 ## Commands
 

@@ -52,7 +52,7 @@ Run them in the VS Code window **on the server**:
 | **4** | `Setup: Checklist` again | Shows what is left: [a way of its own](#a-way-of-its-own) and [permissions](#permissions) | `lnxdev-config --check` |
 
 !!! example "Screen: the checklist of a server"
-    All 47 programs and permissions of a server in WSL. Three programs are missing, and the end of the list tells how to get them. The colors were added for this page. The list goes on with [the devices](#settings-and-devices).
+    The programs and permissions of a server in WSL. This picture is from an earlier version with 47 entries; the list is longer today. Three programs are missing, and the end of the list tells how to get them. The colors were added for this page. The list goes on with [the devices](#settings-and-devices).
 
     ![Checklist with 47 tools in 10 groups: gh, tshark, and gtkwave are missing, usbmon is not possible, all others are OK](imgs/setup_checklist.png)
 

@@ -90,7 +90,7 @@ flowchart TD
         end
 
         subgraph LLM["SUB AGENT"]
-            L1["Local LLM, Ollama <br/> plan and register <br/> sort failures <br/> report to AI Agent"]
+            L1["Local LLM, Ollama <br/> sort failures <br/> report to AI Agent"]
         end
 
         subgraph Store["Result storage: result / BOARD_ID / RUN_ID"]
@@ -481,10 +481,10 @@ flowchart LR
 
 <!-- --8<-- [start:local-llm] -->
 - **The local LLM is the Sub Agent of Claude Code and Codex.** It does not only take commands: every **request** gets a **response**, and the AI agents can read its **status** (`idle`, `busy`, or `error`) at any time. It works in three steps:
-    1. **Take a job:** an AI agent gives a command, which waits in the queue of the local LLM (FIFO or priority).
-    2. **Plan and register:** the local LLM makes a plan, which is checked. Then it is free for the next job while the work runs. It runs nothing itself and never uses a native tool directly. Like an AI agent, it has two ways:
-        - **1. Pipeline**, for known steps that repeat: it chooses the pipeline, the board, and the number of runs. The Pipeline Runner uses the native tools directly.
-        - **2. Sub MCP**, for a single job such as a commit, a log, or a profile: that Sub MCP does the job. The Local LLM MCP never calls another Sub MCP itself.
+    1. **Take a job:** an AI agent names the pipeline, the board, and the number of runs, or the logs to read. What the model has to read or write waits in its queue (FIFO or priority).
+    2. **Run it:** programs of the server do the work and register it with the Main MCP. The model chooses no command and never uses a native tool, so it is free for other jobs meanwhile. There are two ways:
+        - **1. Pipeline**, for known steps that repeat. The Pipeline Runner uses the native tools directly.
+        - **2. Sub MCP**, for a single job such as the UART log of a board: that Sub MCP does the job. A commit and a push use the command `git`.
     3. **Sort and report:** when the pipeline or the job ends, a new job for the summary enters the queue of the local LLM. The local LLM reads the logs of the failed runs, sorts them into groups of the same failure, summarizes the results, and reports to the AI agent that gave the command. The report has the `RUN_ID`, so that the agent can check the logs. The agent reads it with `get_local_llm_report`, analyzes it, and decides what to do next.
 <!-- --8<-- [end:local-llm] -->
 

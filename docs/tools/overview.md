@@ -160,7 +160,7 @@ All tools, sorted by MCP:
 
     Every user is shown with its times, for example `running for 40 s, usually 1 min 40 s, about 1 min left`, and below it the jobs that wait, the next one first.
 
-    `jobs` names the single job that runs, and `process` tells whether the process of the Sub MCP is alive. A single `run_gdb` shows the board and the Debug MCP as `busy`. Git is not included yet. A device without any connection in `devices.toml` counts as an instrument.
+    `jobs` names the single job that runs, and `process` tells whether the process of the Sub MCP is alive. A single `run_gdb` shows the board and the Debug MCP as `busy`. Git is not in the list, because the command `git` does this work. A device without any connection in `devices.toml` counts as an instrument.
 
 !!! info "Real and virtual boards"
     `read_uart_log`, `write_uart`, and `run_gdb` work on both. `flash_firmware`, `reset_target`, `read_register`, `get_crash_dump` (Cortex-M), and `profile_firmware` need a [Virtual Board](virtual-board.md), or a real board with [OpenOCD](serial-and-gdb.md#openocd). On a real board, `profile_firmware` also needs the ELF file that runs on it.
