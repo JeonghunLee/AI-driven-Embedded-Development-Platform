@@ -199,6 +199,28 @@ def reset(config: str, before_start: Callable[[], None] = lambda: None) -> None:
         board.run("reset run")
 
 
+def other_firmware(config: str, firmware: Path, before_start: Callable[[], None] = lambda: None) -> str:
+    """Return why the board does not have this firmware, or "". Nothing is written into its flash.
+
+    An ESP32 tells the checksum of what it runs. Any other board is restarted, because OpenOCD compares with a small
+    program in the RAM of the board.
+    """
+    with OpenOcd(config) as board:
+        if is_esp32(firmware):
+            with board.paused():
+                running = board.words(RUNNING, 8)
+            return "" if running and same_firmware(firmware, running) else f"The board does not run {firmware.name} of this build."
+        board.run("reset halt")
+        try:
+            board.run(f"verify_image {{{firmware}}}", FLASH_SECONDS)
+        except ToolError as exc:
+            return str(exc)
+        finally:
+            before_start()
+            board.run("reset run")
+    return ""
+
+
 def read_register(config: str, name: str, address: int | None) -> str:
     with OpenOcd(config) as board, board.paused():
         if address is None:

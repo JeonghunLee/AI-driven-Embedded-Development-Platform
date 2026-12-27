@@ -47,10 +47,55 @@ This server takes over the tests, with the same Test IDs, and adds what is aroun
 | Runs on | A PC with Windows, Linux, or macOS, or a runner | One Linux development server, always on |
 | Used by | A person, an agent, or a GitHub workflow | Several agents at the same time, which share boards: the [status](tools/device-locks.md) says who uses one, and the others wait in line |
 | Steps | Tests | Build, deploy, flash, tests, and checks after a failure, in a [pipeline](tools/pipeline.md) |
+| **Who corrects the code** | A person, or an agent on the same PC | **The AI agent, each time with the approval of the user**: it changes the source, and then CI/CD/CT runs. If something fails, it proposes the next change |
+| **Start from outside** | A GitHub issue, on a self-hosted runner | **A [GitHub issue](tools/repeat-tests.md) starts the CT on this server**, also many times, and the result comes back as a comment |
 | Tools | Interfaces, instruments, and fixtures | The same, and [Test Tools](test-framework/test-tools.md) such as GDB and `tcpdump`, and a [Profiler](test-framework/profiler.md) |
 | Result | Pass or fail, with a report | Also how likely a failure is, and what points to its cause |
 
 See [Pytest](pytest_framework.md) for all tests that came from there.
+
+Two ways lead to the same tests.
+
+**1. Change the source, then CI/CD/CT**
+
+```mermaid
+flowchart LR
+    PLAN["AI Agent <br/> proposes a change"] --> ASK["USER <br/> APPROVES"] --> EDIT["AI Agent <br/> changes the source"] --> CT["CI / CD / CT <br/> build, flash, test"] -->|passed| DONE["Review, <br/> merge"]
+    CT -.->|"failed: next change"| PLAN
+
+    classDef entry fill:#1c7ed633,stroke:#1c7ed6,stroke-width:2px
+    classDef result fill:#2f9e4433,stroke:#2f9e44,stroke-width:2px
+    classDef focus fill:#f08c0033,stroke:#f08c00,stroke-width:4px,font-weight:bold
+    class PLAN,EDIT,CT entry
+    class DONE result
+    class ASK focus
+```
+
+!!! info "What the picture shows"
+    The AI agent proposes a change and waits for the **approval of the user**. Then it changes the source, and the [pipeline](tools/pipeline.md) builds it (CI), flashes it (CD), and tests it (CT).
+    After a failure, the agent reads the errors and warnings and proposes the next change, which needs a new approval.
+
+**2. A test from outside, with a GitHub issue**
+
+```mermaid
+flowchart LR
+    ISSUE["GITHUB ISSUE <br/> from anywhere"] --> LABEL["Maintainer <br/> label test:repeat"] --> SERVER["This server <br/> finds the label"] --> RUN["CT <br/> once or many times"] --> COMMENT["Result <br/> in the issue"]
+
+    classDef entry fill:#1c7ed633,stroke:#1c7ed6,stroke-width:2px
+    classDef result fill:#2f9e4433,stroke:#2f9e44,stroke-width:2px
+    classDef focus fill:#f08c0033,stroke:#f08c00,stroke-width:4px,font-weight:bold
+    class LABEL,SERVER,RUN entry
+    class COMMENT result
+    class ISSUE focus
+```
+
+!!! info "What the picture shows"
+    Nobody has to log in to the server. Fill in the [form of a GitHub issue](tools/repeat-tests.md). A maintainer starts it with the label `test:repeat`; the server runs the CT and answers in the same issue. The source is not changed.
+
+!!! warning "The user decides"
+    **Source:** an agent changes the source of the project only after the user has approved this change. One approval is for one change, not for the next one.
+
+    **Real hardware:** an agent asks the user before it changes a real board. An issue can use real hardware only if `hil` is allowed in the settings of the server.
 
 Give AI agents such as **Claude Code** and **Codex** controlled access to a Linux development server over **MCP**. The agents give commands and analyze; a **Sub Agent**, the local LLM Ollama, does the easy work. A **virtual QEMU board** makes all of this work without hardware.
 
@@ -59,7 +104,7 @@ flowchart LR
     AGENT["AI Agent <br/> Claude Code / Codex"] -->|command| MCP["MCP Server"]
     MCP --> LLM["Sub Agent <br/> Local LLM, queue"]
     LLM --> CI["CI / CD / CT <br/> build, flash, test"]
-    LLM --> GIT["Git <br/> commit, pull request"]
+    LLM --> GIT["Git <br/> commit, push"]
     LLM --> LOGS["Logs <br/> UART, /proc, /sys"]
     CI & GIT & LOGS --> REPORT["Report"]
     REPORT -.->|analysis| AGENT

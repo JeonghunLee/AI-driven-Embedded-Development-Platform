@@ -16,6 +16,8 @@ import threading
 import time
 from pathlib import Path
 
+from sub_mcp.build.build_state import SameBuild
+
 import pytest
 
 FIRMWARE = Path(__file__).parents[2] / "examples" / "firmware"
@@ -155,6 +157,43 @@ test = {{ boot = {{ expect = "tick" }}, count = {{ command = ["sh", "-c", {json.
     # Shorter than any run: a run on the virtual board can end within 0.1 seconds.
     assert report(run("run", "ct", "--json", "--minutes", "0.00001"))["statistics"]["runs"] == 1
     assert run("run", "ct", "--minutes", "0").returncode == 2
+
+
+@needs_board
+def test_other_firmware_is_flashed_again(config, run, tmp_path):
+    """The source is the same, but the firmware file is not the one on the board."""
+    project = tmp_path / "firmware"
+    shutil.copytree(FIRMWARE, project, ignore=shutil.ignore_patterns("*.elf", "*.o"))
+    (project / ".gitignore").write_text("*.elf\n*.o\ncount\n")
+    git = ["git", "-C", str(project), "-c", "user.name=t", "-c", "user.email=t@example.com"]
+    for arguments in (["init", "-q"], ["add", "."], ["commit", "-qm", "test"]):
+        subprocess.run([*git, *arguments], check=True)
+    script = "echo x >> count; [ $(wc -l < count) != 1 ] || echo >> hello.elf"  # only in the first run
+    config(f"""
+[pipelines.ct]
+directory = "{project}"
+device = "sim-1"
+firmware = "hello.elf"
+build = {{ firmware = {{ command = ["make"] }} }}
+test = {{ boot = {{ expect = "tick" }}, change = {{ command = ["sh", "-c", {json.dumps(script)}] }} }}
+""")
+    result = run("run", "ct", "--json", "--continuous", "--repeat", "3")
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert [steps(result, number)["build.firmware"]["status"] for number in range(3)] == ["passed", "skipped", "skipped"]
+    flashed = [steps(result, number)["deploy.flash"] for number in range(3)]
+    assert [step["status"] for step in flashed] == ["passed", "passed", "skipped"]
+    assert "another firmware" in Path(flashed[1]["log"]).read_text()
+
+
+def test_a_changed_program_builds_again(tmp_path):
+    project, tools = tmp_path / "project", tmp_path / "tools"
+    tools.mkdir()
+    subprocess.run(["git", "init", "-q", str(project)], check=True)
+    subprocess.run(["git", "-C", str(project), "-c", "user.name=t", "-c", "user.email=t@example.com", "commit", "-q", "--allow-empty", "-m", "t"], check=True)
+    build = SameBuild(project, f"{tools}:/does/not/exist")
+    assert [build.check(False), build.check(True)] == [False, True]
+    os.utime(tools, ns=(1, 1))  # as after an update of the compiler
+    assert [build.check(True), build.check(True)] == [False, True]
 
 
 def test_uart_commands(config, console, run, tmp_path):

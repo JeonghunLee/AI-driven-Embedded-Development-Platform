@@ -31,6 +31,7 @@ from sub_mcp.boards.ssh import run_ssh_command
 from sub_mcp.boards.uart import LOG_LIMIT, Uart, open_serial
 from sub_mcp.debug.cortex_m import to_hex
 from sub_mcp.debug import openocd
+from sub_mcp.debug.elf import checksum, read_elf
 from sub_mcp.debug.gdb import run_gdb
 from sub_mcp.equipment.capture_files import important_part, save_capture
 from sub_mcp.equipment.digilent import Digilent, Trigger, describe
@@ -153,6 +154,20 @@ def _flash(device: str, firmware: str) -> None:
         _stop_board(device)
         _begin[device] = 0  # the virtual board is new
         boards[device] = QemuTarget(Path(firmware), entry.target)
+
+
+def _other_firmware(device: str, firmware: str) -> str:
+    """Return why the firmware on the board is not this file, or "" if it is the same or if nobody can know it."""
+    entry = find_device(device)
+    with locks.holding(device):
+        try:
+            if entry.openocd:
+                return openocd.other_firmware(entry.openocd, Path(firmware), lambda: _new_log(device))
+            if entry.target is None:
+                return ""  # flashed by a command of the pipeline
+            return "" if running_board(device).firmware_checksum == checksum(read_elf(Path(firmware))) else "The virtual board runs another firmware."
+        except ToolError as exc:
+            return str(exc)
 
 
 def _new_log(device: str) -> None:
@@ -533,6 +548,7 @@ BOARD_ACTIONS: dict[str, Callable] = {
     "free_uart": _free_uart,
     "flash": _flash,
     "reset": _reset,
+    "other_firmware": _other_firmware,
     "read_uart": _read_uart,
     "write_uart": _write_uart,
     "read_register": _read_register,
@@ -610,6 +626,9 @@ class PipelineActions:
 
     def progress(self, config: PipelineConfig, text: str) -> None:
         locks.progress(run_name(config), text)
+
+    def other_firmware(self, device: str, firmware: Path) -> str:
+        return board_job(device, "other_firmware", firmware=str(firmware))
 
     def flash(self, device: str, firmware: Path) -> tuple[str, str]:
         board_job(device, "flash", firmware=str(firmware))

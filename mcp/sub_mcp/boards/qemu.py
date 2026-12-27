@@ -20,7 +20,7 @@ from mcp.server.mcpserver.exceptions import ToolError
 
 from sub_mcp.boards.uart import Uart
 from sub_mcp.debug.cortex_m import CrashDump, decode, to_hex
-from sub_mcp.debug.elf import Functions, read_arm_firmware, read_elf
+from sub_mcp.debug.elf import Functions, checksum, read_arm_firmware, read_elf
 from sub_mcp.debug.esp32 import find_tool, flash_image
 
 ARM, ESP32 = "qemu-mps2-an385", "qemu-esp32"  # target in devices.toml
@@ -55,7 +55,8 @@ class QemuTarget:
 
     def __init__(self, firmware: Path, target: str = ARM) -> None:
         self._target, program = target, find_qemu(target)
-        self._functions = Functions(read_elf(firmware) if target == ESP32 else read_arm_firmware(firmware))
+        data = read_elf(firmware) if target == ESP32 else read_arm_firmware(firmware)
+        self._functions, self.firmware_checksum = Functions(data), checksum(data)
         image = flash_image(firmware) if target == ESP32 else b""
 
         self._stderr = tempfile.TemporaryFile()

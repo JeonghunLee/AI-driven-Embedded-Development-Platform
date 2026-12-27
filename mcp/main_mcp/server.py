@@ -27,6 +27,7 @@ from main_mcp.config import (
     load_pipeline,
     load_pipelines,
     load_result_dir,
+    select_board,
     select_worktree,
 )
 from main_mcp.locks import Holder, main_client, when_free
@@ -622,6 +623,9 @@ def run_pipeline(
     worktree: Annotated[
         str | None, Field(description="Directory name of your Git worktree, if the pipeline directory has {worktree}")
     ] = None,
+    board: Annotated[
+        str | None, Field(description="Another board from boards of the pipeline. Without it, the device of the pipeline")
+    ] = None,
     wait_seconds: Annotated[float, Field(ge=0, le=50, description="Wait this long for the result")] = 0,
 ) -> PipelineReport:
     """Build (CI), then deploy and flash (CD), then test (CT) in the background, one step after another.
@@ -630,7 +634,7 @@ def run_pipeline(
     A run locks the instruments that it uses itself. Continue with other work, or run pipelines for other devices,
     and call get_pipeline_result later. With a shell, the command lnxdev-pipeline does the same without MCP.
     """
-    config = select_worktree(load_pipeline(pipeline), worktree)
+    config = select_board(select_worktree(load_pipeline(pipeline), worktree), board)
     results = pipeline_runs.result_folder(config, load_result_dir())
     run_id = pipeline_runs.start(config, results)
     if config.report:
@@ -853,6 +857,9 @@ def delegate_work(
     worktree: Annotated[
         str | None, Field(description="Directory name of the Git worktree, if the pipeline directory has {worktree}")
     ] = None,
+    board: Annotated[
+        str | None, Field(description="Another board from boards of the pipeline. Without it, the device of the pipeline")
+    ] = None,
     repeat: Annotated[
         int, Field(ge=1, le=1000, description="Repeat the pipeline to measure how likely it fails")
     ] = 1,
@@ -874,7 +881,7 @@ def delegate_work(
     """
     if push and not commit:
         raise ToolError("push needs commit.")
-    config = select_worktree(load_pipeline(pipeline), worktree)
+    config = select_board(select_worktree(load_pipeline(pipeline), worktree), board)
     llm = load_local_llm_config()
     changes = GitWork(config.directory) if commit else None
     if config.device:
@@ -883,7 +890,7 @@ def delegate_work(
     results = pipeline_runs.result_folder(config, load_result_dir())
 
     results.planned = repeat
-    build = SameBuild(config.directory) if continuous else None
+    build = SameBuild(config.directory, config.variables.get("PATH")) if continuous else None
 
     def run(same_build: bool) -> PipelineReport:
         run_id = pipeline_runs.start(config, results, same_build)
@@ -892,7 +899,8 @@ def delegate_work(
         return report
 
     times = f" {repeat} times" if repeat > 1 else ""
-    what = f"Run pipeline {pipeline}{times} in {config.directory}{', commit' * commit}{', push' * push}"
+    on = f" on {config.device}" if board else ""
+    what = f"Run pipeline {pipeline}{on}{times} in {config.directory}{', commit' * commit}{', push' * push}"
     ticket = Ticket(llm, _agent(ctx), what, priority, waits=False)
     device = _device_for(ticket, config.device)
     job_id = _start(
