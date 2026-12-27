@@ -323,7 +323,8 @@ config:
     curve: step
 ---
 flowchart LR
-    MAIN["MAIN MCP"]
+    AGENT["AI Agent"] ==>|STDIO| CON["lnxdev-agent_mcp <br/> one for each connection"]
+    CON ==>|local socket| MAIN["MAIN MCP"]
     subgraph Sub["SUB MCP: Slaves"]
         M1["Build MCP"]
         M2["Profiling MCP"]
@@ -344,7 +345,6 @@ flowchart LR
         N7["ollama"]
         N8["github-mcp-server"]
     end
-    AGENT["AI Agent"]
     MAIN --> M1 & M2 & M3 & M4 & M5 & M6 & M7
     M1 --> N1
     M2 --> N2
@@ -353,14 +353,14 @@ flowchart LR
     M5 --> N5
     M6 --> N6
     M7 --> N7
-    AGENT -->|directly| M8 --> N8
+    AGENT -->|STDIO, <br/> its own server| M8 --> N8
 
     classDef entry fill:#1c7ed633,stroke:#1c7ed6,stroke-width:2px
     classDef focus fill:#f08c0066,stroke:#f08c00,stroke-width:4px,font-weight:bold
     classDef mcp fill:#f08c0033,stroke:#f08c00,stroke-width:2px
     classDef native fill:#0c859933,stroke:#0c8599,stroke-width:2px
     class MAIN focus
-    class M1,M2,M3,M4,M5,M6,M7,M8 mcp
+    class CON,M1,M2,M3,M4,M5,M6,M7,M8 mcp
     class N1,N2,N3,N4,N5,N6,N7,N8 native
     class AGENT entry
     style Sub fill:#f08c0011,stroke:#f08c00,stroke-dasharray:5 5
