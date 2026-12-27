@@ -1,0 +1,59 @@
+{
+  "run_id": "20261228-025620-PL-PCB-AM62A7",
+  "server": "Server-JH",
+  "started": "2026-12-28T02:57:21+09:00",
+  "step": "test.signal",
+  "status": "passed",
+  "seconds": 6.9,
+  "values": {},
+  "tests": {
+    "DV-SIM-011": {
+      "mode": "mock",
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 5.182,
+      "values": {
+        "length_mm": [
+          25.68,
+          25.68,
+          25.68
+        ],
+        "ohm": [
+          40.5,
+          40.5,
+          40.5
+        ],
+        "eye_mv": [
+          544,
+          544,
+          544
+        ],
+        "eye_80ohm_mv": [
+          422,
+          422,
+          422
+        ]
+      },
+      "description": "Simulate bits of LPDDR4 through the longest data track of the TI board for the AM62A7, and through a track with a wrong width",
+      "category": "functional",
+      "fixture_id": "FIXTURE-039",
+      "picture": "The voltage at the memory while bits arrive one after another. Both lines should rise and fall quickly and stay flat. The line of the track with 80 ohm is lower at single bits and swings after them, so less voltage is left to tell a 1 from a 0.",
+      "sources": "[Processor AM62A7](https://www.ti.com/product/AM62A7), [board SK-AM62A-LP](https://www.ti.com/tool/SK-AM62A-LP), [design files SPRR491](https://www.ti.com/lit/zip/SPRR491) of Texas Instruments",
+      "why": "An own layout often has other layers than the one of TI, and then the same width has another impedance. The simulation takes the length from the layout of TI and the impedance from its cross section, and shows what a wrong one costs, before a board is built.",
+      "measured": "`length_mm` and `ohm` belong to the track of TI. `eye_mv` is the voltage between the lowest 1 and the highest 0 at the best moment, and `eye_80ohm_mv` the one with a track of 80 ohm. The output, the edge, and the pins are typical values of our own, not a model of TI or Micron, so only compare the two.",
+      "terms": {
+        "LPDDR4": "Fast memory (DRAM) that is soldered next to the processor. Its tracks need the right impedance and equal lengths.",
+        "Impedance": "How much a track holds back a fast signal, in ohm. It comes from the width of the track, the distance to the copper below it, and the material. It is not the resistance that a multimeter shows.",
+        "Reflection": "A part of a fast signal runs back where the impedance of the track changes, like an echo. The signal then swings.",
+        "Eye": "All bits drawn on top of each other. The opening in the middle is the voltage that is left to tell a 1 from a 0; the larger, the safer."
+      },
+      "hw_ids": [
+        "HW-AM62A7-001"
+      ]
+    }
+  },
+  "failure": "",
+  "issues": [],
+  "log": "run-001-test-signal.log"
+}

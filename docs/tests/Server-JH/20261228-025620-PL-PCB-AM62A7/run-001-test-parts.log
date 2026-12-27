@@ -1,0 +1,7 @@
+.                                                                        [100%]
+PASS DV-DRC-009 MOCK
+  parts 1482
+  mounted 1176
+  own_mounted 1138
+  kinds_less 4
+1 passed in 5.40s
