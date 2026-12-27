@@ -1,0 +1,7 @@
+.                                                                        [100%]
+PASS DV-SIM-011 MOCK
+  length_mm 25.68
+  ohm 40.5
+  eye_mv 544
+  eye_80ohm_mv 422
+1 passed in 5.85s

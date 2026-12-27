@@ -1,0 +1,37 @@
+{
+  "run_id": "20261228-084458-PL-PCB-AM62A7",
+  "server": "Server-JH",
+  "test_id": "DV-SIM-011",
+  "status": "PASS",
+  "mode": "mock",
+  "seconds": 5.447,
+  "category": "functional",
+  "fixture_id": "FIXTURE-039",
+  "ended": "2026-12-28T08:46:15+09:00",
+  "interfaces": [],
+  "equipments": [],
+  "tools": [
+    "KiCad",
+    "Cross Section",
+    "ngspice"
+  ],
+  "metrics": {
+    "length_mm": 25.68,
+    "ohm": 40.5,
+    "eye_mv": 544,
+    "eye_80ohm_mv": 422
+  },
+  "statistics": {},
+  "sub_tests": [
+    {
+      "name": "Every bit arrives through the track of TI",
+      "status": "PASS",
+      "capture": "run-001-test-DV-SIM-011-1.svg"
+    },
+    {
+      "name": "A track with the wrong width is worse",
+      "status": "PASS"
+    }
+  ],
+  "log": "run-001-test-DV-SIM-011.log"
+}

@@ -1,0 +1,73 @@
+{
+  "run_id": "20261228-084458-PL-PCB-AM62A7",
+  "server": "Server-JH",
+  "test_id": "DV-DRC-008",
+  "status": "PASS",
+  "mode": "mock",
+  "seconds": 5.279,
+  "category": "functional",
+  "fixture_id": "FIXTURE-039",
+  "ended": "2026-12-28T08:46:07+09:00",
+  "interfaces": [],
+  "equipments": [],
+  "tools": [
+    "KiCad",
+    "Cross Section",
+    "ngspice"
+  ],
+  "metrics": {
+    "lpddr4_byte_0_ps": 0.16,
+    "lpddr4_byte_1_ps": 0.42,
+    "lpddr4_byte_2_ps": 0.12,
+    "lpddr4_byte_3_ps": 0.21,
+    "lpddr4_clock_and_commands_ps": 0.26,
+    "usb_0_ps": 0.05,
+    "usb_1_ps": 2.05,
+    "camera_ps": 0.67,
+    "hdmi_ps": 0.26
+  },
+  "statistics": {},
+  "sub_tests": [
+    {
+      "name": "LPDDR4 byte 0: all tracks are followed from pin to pin",
+      "status": "PASS"
+    },
+    {
+      "name": "LPDDR4 byte 1: all tracks are followed from pin to pin",
+      "status": "PASS"
+    },
+    {
+      "name": "LPDDR4 byte 2: all tracks are followed from pin to pin",
+      "status": "PASS"
+    },
+    {
+      "name": "LPDDR4 byte 3: all tracks are followed from pin to pin",
+      "status": "PASS"
+    },
+    {
+      "name": "LPDDR4 clock and commands: all tracks are followed from pin to pin",
+      "status": "PASS"
+    },
+    {
+      "name": "USB 0: all tracks are followed from pin to pin",
+      "status": "PASS"
+    },
+    {
+      "name": "USB 1: all tracks are followed from pin to pin",
+      "status": "PASS"
+    },
+    {
+      "name": "Camera: all tracks are followed from pin to pin",
+      "status": "PASS"
+    },
+    {
+      "name": "HDMI: all tracks are followed from pin to pin",
+      "status": "PASS"
+    },
+    {
+      "name": "A track that is 2 mm longer is found",
+      "status": "PASS"
+    }
+  ],
+  "log": "run-001-test-DV-DRC-008.log"
+}

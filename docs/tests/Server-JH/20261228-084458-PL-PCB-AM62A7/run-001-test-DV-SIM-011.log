@@ -1,0 +1,11 @@
+DV-SIM-011, mock: PASS after 5.447 s, ended 2026-12-28 08:46:15
+
+--- Steps of the test ---
+PASS Every bit arrives through the track of TI
+PASS A track with the wrong width is worse
+
+--- Values ---
+length_mm = 25.68
+ohm = 40.5
+eye_mv = 544
+eye_80ohm_mv = 422

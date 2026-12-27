@@ -1,0 +1,13 @@
+DV-ERC-002, mock: PASS after 6.168 s, ended 2026-12-28 08:45:08
+
+--- Steps of the test ---
+PASS Board of TI: every I2C line has a pull-up resistor
+PASS Board of TI: every supply has a capacitor
+PASS Own board without HDMI: every I2C line has a pull-up resistor
+PASS Own board without HDMI: every supply has a capacitor
+PASS A pull-up resistor that is taken out is found
+PASS Capacitors that are taken out are found
+
+--- Values ---
+i2c_lines = 36
+supplies = 17

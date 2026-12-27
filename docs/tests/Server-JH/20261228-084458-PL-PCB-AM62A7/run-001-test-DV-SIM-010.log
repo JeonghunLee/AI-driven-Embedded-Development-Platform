@@ -1,0 +1,16 @@
+DV-SIM-010, mock: PASS after 0.878 s, ended 2026-12-28 08:46:02
+
+--- Steps of the test ---
+PASS All kinds of tracks are calculated
+PASS LPDDR4 data: 40 ohm
+PASS Single track, inside: 50 ohm
+PASS Single track, outside: 50 ohm
+PASS LPDDR4 clock: 66 ohm
+PASS LPDDR4 strobe: 80 ohm
+PASS USB, inside: 90 ohm
+PASS USB: 90 ohm
+PASS Cameras, inside: 100 ohm
+PASS HDMI and cameras: 100 ohm
+
+--- Values ---
+largest_difference_percent = 3.6
