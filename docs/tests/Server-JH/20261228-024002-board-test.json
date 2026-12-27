@@ -1,0 +1,93 @@
+{
+  "run_id": "20261228-024002-board-test",
+  "server": "Server-JH",
+  "kind": "test",
+  "pipeline": "DV-SIM-005",
+  "test_id": "DV-SIM-005",
+  "fixture_mode": "mock",
+  "board": "MOCK",
+  "target_board": "imitated (mock)",
+  "equipment": "imitated (mock)",
+  "hw_ids": [],
+  "source": "not in Git yet",
+  "environment": {
+    "Server": "Server-JH",
+    "Server OS": "Ubuntu 24.04.3 LTS, x86_64, kernel 6.6.87.2-microsoft-standard-WSL2",
+    "Server hardware": "Intel(R) Core(TM) i7-9750H CPU @ 2.60GHz, 12 threads, 16 GiB, WSL on a Windows PC",
+    "Server software": "v0.16.1 + 18 commits (f237aa8)",
+    "**BOARD_ID**": "imitated (mock)",
+    "HW_ID": "-",
+    "Source of the board": "not in Git yet",
+    "Equipment": "imitated (mock)",
+    "Fixture Mode": "mock"
+  },
+  "interval_seconds": 0,
+  "builds": {},
+  "ci_cd": {},
+  "started": "2026-12-28T02:40:02+09:00",
+  "ended": "2026-12-28T02:40:10+09:00",
+  "total_seconds": 8.2,
+  "last_run_seconds": 4.0,
+  "statistics": {
+    "runs": 2,
+    "failed_runs": 0,
+    "failure_percent": 0.0,
+    "lowest_percent": 0,
+    "highest_percent": 65.8,
+    "failures_by_step": {}
+  },
+  "failed_steps": [],
+  "last_run": [
+    {
+      "step": "test.tests",
+      "status": "passed",
+      "seconds": 3.9,
+      "values": {},
+      "started": "2026-12-28T02:40:06+09:00",
+      "log": "run-002-test-tests.log",
+      "json": "run-002-test-tests.json",
+      "tests": [
+        "DV-SIM-005"
+      ]
+    }
+  ],
+  "tests": {
+    "DV-SIM-005": {
+      "mode": "mock",
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 2.572,
+      "values": {
+        "ohm_0.4mm": [
+          88.5,
+          88.5,
+          88.5
+        ],
+        "ohm_1.0mm": [
+          49.5,
+          49.5,
+          49.5
+        ],
+        "ohm_2.0mm": [
+          29.4,
+          29.4,
+          29.4
+        ]
+      },
+      "description": "Calculate the impedance of tracks from their inductance with FastHenry and their capacitance with FastCap",
+      "category": "functional",
+      "fixture_id": "FIXTURE-035",
+      "picture": "The impedance of a track in air for three widths: calculated from its shape, and with a formula. Both lines should lie on each other and fall to the right, because a wider track has a lower impedance.",
+      "sources": "",
+      "why": "Fast signals such as USB need a track with the right impedance, and the width of the track decides about it. FastHenry and FastCap calculate it from the shape. The values are compared with a formula for a case where the formula is known to be right.",
+      "measured": "`ohm_...mm` is the impedance of a track with this width, in air.",
+      "terms": {
+        "Impedance": "How much a track holds back a fast signal, in ohm. It comes from the width of the track, the distance to the copper below it, and the material. It is not the resistance that a multimeter shows.",
+        "Inductance and capacitance": "What a track stores while a signal passes: a magnetic field and an electric field. Together they give its impedance and its speed.",
+        "Cross section": "A cut through the board, seen from the side: width and thickness of the tracks, and the distance to the copper planes."
+      },
+      "hw_ids": []
+    }
+  }
+}
