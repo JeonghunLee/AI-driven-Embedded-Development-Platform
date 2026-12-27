@@ -56,7 +56,8 @@ flowchart LR
     ```
 
 4. **Change only what was approved.**
-5. **Verify it**, from the fastest to the slowest:
+5. **Commit it on the branch**, if you ask for it.
+6. **Verify it**, from the fastest to the slowest:
 
     ```bash
     lnxdev-pipeline run CI-HELLO-001     # CI: does it build, and is it sound?
@@ -64,10 +65,33 @@ flowchart LR
     lnxdev-board-test run CT-UART-001    # CT: does the board do what it should?
     ```
 
-6. **Commit and merge**, only when you ask for it.
+7. **Merge it into `main`**, only when all of them have passed and you ask for it.
 
-!!! question "Why commit before the last CI"
+!!! question "Why commit before CI"
     CI names a kept build after its commit, such as `6a48ae7`. With changes that are not committed, the name has a mark, such as `6a48ae7+3f2c`: nobody can get this source again later.
+
+## Bug and Patch
+
+<br/>
+
+Each change that fixes a failure has two IDs, see [From a Failure to a Patch](pipeline/overview.md#from-a-failure-to-a-patch):
+
+| ID | Has | Written in |
+|---|---|---|
+| **`BUG_ID`**, such as `BUG-UART-001` | Its `TEST_ID` and how often it failed, file and line, root cause | After the analysis, before step 1 |
+| **`PATCH_ID`**, such as `PATCH-UART-001` | Its `BUG_ID`, the change as a diff, your approval, the tests that it has passed | Steps 4 to 7 |
+
+The commit message names both, so that Git still shows years later why a line was changed:
+
+```text
+fix: wait for the end of the UART transfer
+
+Bug: BUG-UART-001
+Patch: PATCH-UART-001
+```
+
+!!! note "A new feature has no BUG_ID"
+    It is changed in the same steps, but nothing has failed before.
 
 ## Who Does What
 

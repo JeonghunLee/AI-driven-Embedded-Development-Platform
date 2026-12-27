@@ -34,18 +34,79 @@ flowchart LR
     | **[CD](cd.md)**, Continuous Deployment | Is exactly this build on the board, and does it start? | A running board |
     | **[CT](ct.md)**, Continuous Testing | Does the board do what it should, also after 100 runs? | Results of tests |
 
-## Four IDs
+## All IDs
 
 <br/>
 
-Each kind of work has an ID of its own:
+Each kind of work, and each result of it, has an ID of its own:
 
-| ID | What it does | Example |
-|---|---|---|
-| **CI_ID** | **Build and verify** the source, before it is integrated into `main` | `CI-ESP32-001` |
-| **CD_ID** | **Deploy and flash** the build of a `CI_ID` onto a board | `CD-ESP32-001` |
-| **TEST_ID** | **Run one or several tests**, with [pytest](../pytest_framework.md) | `CT-UART-001` |
-| **PIPELINE_ID** | **Manage them together**, in the order that you choose | `Board-ESP32` |
+| ID | Definition | Used for | Example |
+|---|---|---|---|
+| **ISSUE_ID** | Number of a [GitHub issue](../tools/repeat-tests.md) | **Ask** for a run from outside, and get the answer in the same place | `#12` |
+| **CI_ID** | Steps that build and verify one source | **Build**, find mistakes without a board, and keep the build for CD | `CI-ESP32-001` |
+| **CD_ID** | One board, and the `CI_ID` whose build it gets | **Deploy and flash**, also an older build to go back | `CD-ESP32-001` |
+| **TEST_ID** | One test with [pytest](../pytest_framework.md), or a group of them | **Check** one function of the board, once or many times | `CT-UART-001` |
+| **PIPELINE_ID** | A list of steps in a fixed order: CI, CD, tests, or only tests | **Run everything** with one command | `Board-ESP32` |
+| **BUG_ID** | A problem that has to be fixed. It is written **after the analysis** of a failed `TEST_ID` | **Keep** what fails, where in the source, and why, until it is fixed | `BUG-UART-001` |
+| **PATCH_ID** | One change of the target source for a `BUG_ID` | **Fix** the bug: propose, approve, and prove the change | `PATCH-UART-001` |
+
+```mermaid
+flowchart LR
+    I["ISSUE_ID"] -->|asks for| P["PIPELINE_ID"]
+    P --> CI["CI_ID"]
+    P --> CD["CD_ID"]
+    P --> T["TEST_ID"]
+    CI -->|build| CD
+    T -->|failed, <br/> analyzed| B["BUG_ID"]
+    B --> F["PATCH_ID"]
+    F -->|build and <br/> test again| P
+
+    classDef entry fill:#1c7ed633,stroke:#1c7ed6,stroke-width:2px
+    classDef build fill:#7048e833,stroke:#7048e8,stroke-width:2px
+    classDef focus fill:#f08c0066,stroke:#f08c00,stroke-width:4px,font-weight:bold
+    class I entry
+    class CI,CD,T build
+    class P,B,F focus
+```
+
+!!! info "How to read the picture"
+    | From | To | Why |
+    |---|---|---|
+    | ISSUE_ID | PIPELINE_ID | An issue can also ask for only one `CI_ID`, `CD_ID`, or `TEST_ID` |
+    | CI_ID | CD_ID | CD takes exactly the build that CI has kept |
+    | **TEST_ID** | **BUG_ID** | A bug always names the test that shows it. Without this test, nobody can prove that it is fixed |
+    | **BUG_ID** | **PATCH_ID** | A bug can need several patches, and a patch belongs to one bug |
+    | PATCH_ID | PIPELINE_ID | The same test must pass now |
+
+### Use Them
+
+| ID | Defined in | Run it | Label of an issue | Results |
+|---|---|---|---|---|
+| **ISSUE_ID** | GitHub gives the number | The label `test:repeat` starts what the issue asks for | - | A comment in the issue |
+| **CI_ID** | `mcp/pipeline_runner/ci_cd_ids.toml` | `lnxdev-pipeline run CI-HELLO-001` | `ci:` | `result/builds/` |
+| **CD_ID** | The same file | `lnxdev-pipeline run CD-HELLO-001` | `cd:` | On the board |
+| **TEST_ID** | The marker of a test in `mcp/pytest/` | `lnxdev-board-test run CT-UART-001` | `id:` | [Pytest Results](../tests/pytest-results.md) |
+| **PIPELINE_ID** | The folder in `mcp/pipeline_runner/` | `lnxdev-pipeline run hello` | `pipeline:` | [Pipeline Results](../tests/pipeline-results.md) |
+| **BUG_ID** | Written after the analysis of a failed `TEST_ID` | `report_bug`, `get_bugs` | - | `result/bugs/`; the answer to an issue names it |
+| **PATCH_ID** | Written for a `BUG_ID` | `propose_patch`, `update_patch` | - | `result/patches/` |
+
+!!! info "How a name is built"
+    | Part | In `CI-ESP32-001` | Meaning |
+    |---|---|---|
+    | **Kind** | `CI` | `CI`, `CD`, `CT` for a `TEST_ID`, `BUG`, or `PATCH` |
+    | **Group** | `ESP32` | The board or the function, such as `UART` |
+    | **Number** | `001` | Always three digits |
+
+    Two are different: a `PIPELINE_ID` is the name of its folder, such as `Board-ESP32` or `hello`, and an `ISSUE_ID` is the number that GitHub gives, such as `#12`.
+
+!!! question "ISSUE_ID or BUG_ID"
+    | | **ISSUE_ID** | **BUG_ID** |
+    |---|---|---|
+    | **Is** | A **request** or a question | A **problem to fix**, whose cause is known |
+    | **Comes** | Before the run | After a failed test and its analysis |
+    | **Without the other** | All tests of the issue passed: there is no bug | An agent found the bug without an issue |
+
+    If both exist, each one names the other.
 
 !!! question "Why an ID for each"
     | Reason | Example |
@@ -125,48 +186,93 @@ CD needs no source and no toolchain, only the build that CI has kept:
 !!! note "Without an ID"
     `step build make` and `step flash` still work in a script, but keep no build.
 
-## What an ID Gives You
+## From a Failure to a Patch
 
 <br/>
 
+`CI_ID`, `CD_ID`, `TEST_ID`, and `PIPELINE_ID` are work that can be repeated. `BUG_ID` and `PATCH_ID` are **records**: they come from a failure, and each one is made only once.
+
+| ID | What it is | Example |
+|---|---|---|
+| **BUG_ID** | A problem that has to be fixed: the `TEST_ID` that shows it, where in the source, and why | `BUG-UART-001` |
+| **PATCH_ID** | The change of the target source that fixes this bug | `PATCH-UART-001` |
+
 ```mermaid
 flowchart LR
-    P["PIPELINE_ID"] --> CI["CI_ID"]
-    P --> CD["CD_ID"]
-    P --> T["TEST_ID"]
-    T --> R["Test Results <br/> Debugger Results <br/> Profiler Results"]
-    CI --> L["Logs"]
-    CD --> L
-    R --> L
-    L --> S["Source Code <br/> References"]
-    S --> C["Root Cause <br/> Analysis"]
-    C --> F["Recommended Fix"]
+    T["TEST_ID <br/> failed"] --> N["AI agent <br/> analyzes"]
+    N -->|a problem of <br/> the source| B["BUG_ID <br/> source, root cause"]
+    B --> P["PATCH_ID <br/> recommended fix"]
+    P --> A{"You <br/> approve?"}
+    A -->|no| P
+    A -->|yes| C["Change the <br/> target source"]
+    C --> V["Same CI_ID, <br/> CD_ID, TEST_ID"]
+    V -->|failed| N
+    V -->|passed| D["Bug closed"]
 
     classDef entry fill:#1c7ed633,stroke:#1c7ed6,stroke-width:2px
     classDef build fill:#7048e833,stroke:#7048e8,stroke-width:2px
     classDef result fill:#2f9e4433,stroke:#2f9e44,stroke-width:2px
     classDef focus fill:#f08c0066,stroke:#f08c00,stroke-width:4px,font-weight:bold
-    class P entry
-    class CI,CD,T build
-    class R,L result
-    class S,C,F focus
+    class T entry
+    class N,A,C,V build
+    class B,P focus
+    class D result
 ```
 
 !!! info "How to read the picture"
-    | Result | Of | Where | State |
-    |---|---|---|---|
-    | **Test Results** | `TEST_ID` | `test/`, and the page of the job on this site | Works |
-    | **Debugger Results** | `TEST_ID` | `debug/`: GDB, and the reason of a crash | Works |
-    | **Profiler Results** | `TEST_ID` | `profiling/` | Works |
-    | **Logs** | Every ID | `build/`, `deploy/`, `logs/`, with a list of errors and warnings | Works |
-    | **Source Code References** | Every ID | File and line behind an error | **Planned**. Today the AI agent looks for them |
-    | **Root Cause Analysis** | Every ID | Why it failed, written by an AI agent | **Planned**. Today it is in the answer of the agent, not in the report |
-    | **Recommended Fix** | Every ID | What to change, see [Code Modification](../code-modification.md) | **Planned**. It is only a proposal: you approve it |
+    | In the picture | Meaning |
+    |---|---|
+    | **AI agent analyzes** | Is it the source at all? A cable that is not plugged in, or a mistake in the test itself, gets no `BUG_ID` |
+    | **BUG_ID** | One problem, also if it appears in 30 of 100 runs. It names its `TEST_ID`, or several of them |
+    | **PATCH_ID** | A proposal first. The source is changed only after you have approved it, see [Code Modification](../code-modification.md) |
+    | Same CI_ID, CD_ID, TEST_ID | The test that has found the bug must pass now, as often as it was repeated before |
+    | Failed again | The root cause was wrong or not complete. The bug stays open and gets another `PATCH_ID` |
 
-    The folders are in `result/<job_id>/run-001/`.
+### What Belongs to Which ID
 
-!!! question "Why the last three belong to every ID"
-    A build or a flash can fail as well. `CI-ESP32-001` failed: the compiler names a file and a line, and there is a cause and a fix, although no test has run.
+| Result | Of | Where | State |
+|---|---|---|---|
+| **Test Results** | `TEST_ID` | `test/`, and the page of the job on this site | Works |
+| **Debugger Results** | `TEST_ID` | `debug/`: GDB, and the reason of a crash | Works |
+| **Profiler Results** | `TEST_ID` | `profiling/` | Works |
+| **Logs** | `CI_ID`, `CD_ID`, `TEST_ID` | `build/`, `deploy/`, `logs/`, with a list of errors and warnings | Works |
+| **Source Code References** | **`BUG_ID`** | `bug.md`: file, line, and commit behind the failure | Works |
+| **Root Cause Analysis** | **`BUG_ID`** | `bug.md`: why it fails, written by an AI agent | Works |
+| **Recommended Fix** | **`PATCH_ID`** | `patch.md` and `patch.diff`: the change, its history, and the job that has proved it | Works |
+
+The folders of the first four are in `result/<job_id>/run-001/`. Bugs and patches do not belong to a single job, so they get folders of their own: `result/bugs/BUG-UART-001/` and `result/patches/PATCH-UART-001/`.
+
+| State of a bug | Meaning |
+|---|---|
+| **open** | Analyzed, and has to be fixed |
+| **closed** | A patch has passed the `TEST_ID` of the bug |
+
+| State of a patch | Meaning |
+|---|---|
+| **proposed** | Waits for your approval |
+| **approved** | The source is being changed |
+| **verified** | Has passed CI, CD, and CT |
+| **rejected** | Not approved, or it has not helped. It stays, so that nobody tries it again |
+
+### What the Server Checks
+
+An AI agent writes these records with the [MCP tools](../tools/overview.md) `report_bug`, `propose_patch`, and `update_patch`. The server compares them with the results:
+
+| The agent says | The server accepts it only if |
+|---|---|
+| **There is a bug** | The `TEST_ID` has really failed in this job, and a root cause and a place in the source are given |
+| **It is a new bug** | No open bug has the same test and the same place |
+| **The patch is approved** | It was proposed before. **The server cannot see your approval**: the agent must ask you |
+| **The patch is verified** | A job **after** the approval has passed the same tests, in the same mode, and at least as often as before |
+
+!!! example "Why as often as before"
+    A test failed in 3 of 100 runs. After the patch it passes once: this proves nothing, because it passed 97 times before as well. So 100 runs are needed.
+
+!!! question "Why are they not a part of the PIPELINE_ID"
+    A pipeline runs by itself, and a patch needs your approval. So a pipeline ends with the results, and an agent analyzes them. The patch comes after it, and the same pipeline then runs again.
+
+!!! note "A build that fails has no BUG_ID"
+    The compiler already names the file and the line, and nothing reaches the board. So it is corrected at once, as a part of the change that has caused it.
 
 !!! success "Next"
     Start with [CI](ci.md), or run the ready pipeline `hello` with the [Pipeline Runner](../tools/pipeline.md).

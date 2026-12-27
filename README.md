@@ -587,7 +587,7 @@ Embedded Target / Test Equipment
 
 ## 4. MCP Tool Interface
 
-`get_system_info`, `get_job_status`, `get_job_results`, `get_mcp_status`, `get_devices`, `get_usb_adapters`, `lock_device`, `unlock_device`, `flash_firmware`, `reset_target`, `read_uart_log`, `write_uart`, `read_register`, `get_crash_dump`, `run_gdb`, `get_kernel_log`, `get_kernel_state`, `profile_firmware`, `get_cpu_profile`, `get_memory_usage`, `get_local_llm`, `ask_local_llm`, `get_local_llm_result`, `delegate_work`, `get_delegated_work`, `collect_logs`, `get_local_llm_jobs`, `get_local_llm_report`, `get_pipelines`, `build_project`, `get_build_status`, `run_rtl_simulation`, `get_waveform`, `measure_voltage`, `measure_current`, `capture_waveform`, `measure_value`, `capture_logic`, `decode_protocol`, `get_test_list`, `run_test`, `get_test_result`, `stop_test`, `run_pipeline`, `get_pipeline_result`, and `stop_pipeline` are implemented. The UART tools (pyserial) and `run_gdb` also support real boards. The other target and debug tools support a virtual QEMU board, or a real board with OpenOCD. With a real ESP32, flash, reset, registers, a breakpoint with GDB, and `profile_firmware` work. `get_crash_dump` explains only a Cortex-M, and was not tried with a real one.
+`get_system_info`, `get_job_status`, `get_job_results`, `get_mcp_status`, `get_devices`, `get_usb_adapters`, `lock_device`, `unlock_device`, `flash_firmware`, `reset_target`, `read_uart_log`, `write_uart`, `read_register`, `get_crash_dump`, `run_gdb`, `get_kernel_log`, `get_kernel_state`, `profile_firmware`, `get_cpu_profile`, `get_memory_usage`, `get_local_llm`, `ask_local_llm`, `get_local_llm_result`, `delegate_work`, `get_delegated_work`, `collect_logs`, `get_local_llm_jobs`, `get_local_llm_report`, `get_pipelines`, `build_project`, `get_build_status`, `run_rtl_simulation`, `get_waveform`, `measure_voltage`, `measure_current`, `capture_waveform`, `measure_value`, `capture_logic`, `decode_protocol`, `get_test_list`, `run_test`, `get_test_result`, `stop_test`, `run_pipeline`, `get_pipeline_result`, `stop_pipeline`, `get_bugs`, `report_bug`, `propose_patch`, and `update_patch` are implemented. The UART tools (pyserial) and `run_gdb` also support real boards. The other target and debug tools support a virtual QEMU board, or a real board with OpenOCD. With a real ESP32, flash, reset, registers, a breakpoint with GDB, and `profile_firmware` work. `get_crash_dump` explains only a Cortex-M, and was not tried with a real one.
 
 | MCP | Tool |
 | :--- | :--- |
@@ -629,6 +629,10 @@ Embedded Target / Test Equipment
 | Pipeline Runner | `run_pipeline` |
 | Pipeline Runner | `get_pipeline_result` |
 | Pipeline Runner | `stop_pipeline` |
+| Pipeline Runner | `get_bugs` |
+| Pipeline Runner | `report_bug` |
+| Pipeline Runner | `propose_patch` |
+| Pipeline Runner | `update_patch` |
 | Local LLM MCP | `get_local_llm` |
 | Local LLM MCP | `ask_local_llm` |
 | Local LLM MCP | `get_local_llm_result` |

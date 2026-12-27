@@ -3,7 +3,7 @@
 <br/>
 
 !!! abstract "Continuous Testing (CT)"
-    Tests the running board, once or many times, and looks for the cause after a failure. Its tests have a [`TEST_ID`](overview.md#four-ids).
+    Tests the running board, once or many times, and looks for the cause after a failure. Its tests have a [`TEST_ID`](overview.md#all-ids).
     [Overview](overview.md) · [Pytest Framework](../pytest_framework.md) · [Linux Analysis](../linux-analysis.md)
 
 ```mermaid
