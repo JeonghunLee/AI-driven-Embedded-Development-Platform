@@ -1,0 +1,9 @@
+..                                                                       [100%]
+PASS DV-SIM-002 MOCK
+  ready_ms 0.956
+  highest_v 3.3717
+  final_v 3.2901
+PASS DV-SIM-003 MOCK
+  parts 2
+  cutoff_hz 1591.6
+2 passed in 0.73s
