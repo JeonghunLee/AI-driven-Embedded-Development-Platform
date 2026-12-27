@@ -131,6 +131,7 @@ class PipelineConfig:
     uses_hil: dict[str, list[str]] = field(default_factory=dict)  # instruments of a Test ID or group, used only in hil mode
     test_groups: dict[str, list[str]] = field(default_factory=dict)  # own names for several Test IDs
     variables: dict[str, str] = field(default_factory=dict)  # the folders and the search path of the tools, for the script
+    boards: list[str] = field(default_factory=list)  # other boards that the same firmware and steps are meant for
     kind: str = "pipeline"  # or "test": only tests of mcp/pytest, a single job that also uses the runner
 
 
@@ -303,6 +304,17 @@ def select_worktree(config: PipelineConfig, worktree: str | None) -> PipelineCon
     if not worktree or not DEVICE_NAME.fullmatch(worktree):
         raise ToolError(f"Pipeline {config.name} needs the directory name of a worktree, such as project-main.")
     return replace(config, directory=Path(template.replace("{worktree}", worktree)))
+
+
+def select_board(config: PipelineConfig, board: str | None) -> PipelineConfig:
+    """Return the pipeline for another board. Only boards in its settings are possible: firmware for another chip can damage one."""
+    if not board or board == config.device:
+        return config
+    if board not in config.boards:
+        known = ", ".join(name for name in (config.device, *config.boards) if name)
+        raise ToolError(f"Pipeline {config.name} is not meant for {board!r}. Its boards: {known or 'none'}. Add it to boards in its settings.")
+    variables = {**config.variables, "DEVICE": board} if config.script else config.variables
+    return replace(config, device=board, variables=variables)
 
 
 def load_tools_dir() -> Path:
@@ -509,12 +521,12 @@ def _parse_pipeline(
     if script is not None and (steps := entry.keys() & set(STAGES)):
         raise ToolError(f"{where} has only settings. Write the steps of {', '.join(sorted(steps))} into {name}.sh.")
     own = STAGES if script is None else ("uses", "uses_hil", "test_groups", "timeout_seconds", "tools")
-    if unknown := entry.keys() - {"directory", "device", "firmware", "report", *own}:
+    if unknown := entry.keys() - {"directory", "device", "boards", "firmware", "report", *own}:
         raise ToolError(f"Unknown setting in {where}: {', '.join(sorted(unknown))}.")
     for key in ("directory", "device", "firmware"):
         if not isinstance(entry.get(key, ""), str):
             raise ToolError(f"{key} of {where} must be text.")
-    for key in ("report", "uses", "tools"):
+    for key in ("report", "uses", "tools", "boards"):
         value = entry.get(key, [])
         if not isinstance(value, list) or not all(isinstance(item, str) for item in value):
             raise ToolError(f"{key} of {where} must be a list of texts.")
@@ -526,6 +538,9 @@ def _parse_pipeline(
     device, firmware = entry.get("device") or None, entry.get("firmware") or None
     if firmware and not device:
         raise ToolError(f"{where} needs a device to flash the firmware onto.")
+    boards = entry.get("boards", [])
+    if boards and not device:
+        raise ToolError(f"{where} needs a device, the board that is used without --board.")
     report = entry.get("report", [])
     if script is not None:
         timeout = entry.get("timeout_seconds", 3600)
@@ -554,7 +569,7 @@ def _parse_pipeline(
             raise ToolError(f'test_groups of {where} must look like {{ smoke = ["CT-UART-001", "CT-USB-*"] }}, with small letters.')
         return PipelineConfig(
             name, directory, device, firmware, [], [], [], [], report, script, entry.get("uses", []), timeout,
-            uses_hil, groups, variables,
+            uses_hil, groups, variables, boards,
         )  # fmt: skip
 
     stages: dict[str, list[PipelineStep]] = {}
@@ -575,7 +590,7 @@ def _parse_pipeline(
         raise ToolError(f"deploy.flash of {where} is the built-in step that flashes the firmware. Use another name.")
     if not any(stages.values()) and not firmware:
         raise ToolError(f"{where} has no steps.")
-    return PipelineConfig(name, directory, device, firmware, **stages, report=report)
+    return PipelineConfig(name, directory, device, firmware, **stages, report=report, boards=boards)
 
 
 def _check_step(where: str, stage: str, step: PipelineStep, device: str | None, firmware: str | None) -> None:

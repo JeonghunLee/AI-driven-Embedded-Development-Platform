@@ -19,6 +19,7 @@ from main_mcp.config import (
     load_pipeline,
     load_pipelines,
     load_result_dir,
+    select_board,
     select_test,
     select_worktree,
 )
@@ -68,6 +69,8 @@ def describe_pipeline(config: PipelineConfig) -> str:
         board = board_label(config)
     lines = [f"{config.name}: {board}, in {config.directory}"]
     lines += [f"  | {line}" for line in config.script.splitlines() if line.strip()]
+    if config.boards:
+        lines.append(f"  also for: {', '.join(config.boards)}, with --board")
     if config.report:
         lines.append(f"  also reports to: {', '.join(config.report)}")
     for stage, steps in stages.items():
@@ -125,7 +128,7 @@ def print_step(step: StepReport) -> None:
 
 
 def run(arguments: argparse.Namespace) -> int:
-    config = select_worktree(load_pipeline(arguments.pipeline), arguments.worktree)
+    config = select_board(select_worktree(load_pipeline(arguments.pipeline), arguments.worktree), arguments.board)
     return run_config(select_test(config, arguments.test_id, arguments.fixture_mode), arguments)
 
 
@@ -251,6 +254,7 @@ def main() -> int:
     commands.add_parser("list", help="show the configured pipelines and their steps")
     command = commands.add_parser("run", help="run a pipeline, one step after another")
     command.add_argument("pipeline")
+    command.add_argument("-b", "--board", metavar="BOARD", help="another board from boards of the pipeline (default: its device)")
     command.add_argument("--worktree", help="directory name, only if the pipeline directory has {worktree}")
     command.add_argument("--test-id", metavar="ID", help="only this test of the boards, or a group such as CT-UART-*")
     command.add_argument("-m", "--fixture-mode", choices=FIXTURE_MODES, help="hil uses real hardware (default: what the pipeline sets)")

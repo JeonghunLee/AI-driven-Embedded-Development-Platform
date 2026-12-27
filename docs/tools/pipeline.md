@@ -198,6 +198,7 @@ step hot-spots --profile 3
 | `directory` | Yes | Where the script starts |
 | `timeout_seconds` | Yes | Limit of the whole script, 3600 by default |
 | `device` | No | The board under test. `lnxdev-pipeline` and `delegate_work` lock it; before `run_pipeline`, the agent locks it |
+| `boards` | No | Other boards that the same firmware is meant for, such as `["Board-B"]`. `-b Board-B` chooses one. Only list boards with the same chip and the same wiring |
 | `firmware` | No | ELF file for `step flash` and for the symbols of GDB |
 | `uses` | No | Instruments that the script uses besides the power supply of the board; the run locks them |
 | `test_groups` | No | Your own names for several Test IDs, for example `smoke = ["CT-UART-001", "CT-USB-*"]` for `--test-id smoke` |
@@ -316,6 +317,7 @@ test = { boot = { expect = "tick" } }
 |---|---|
 | **`directory`** | Where the commands run |
 | `device` | The board under test. `lnxdev-pipeline` and `delegate_work` lock it; before `run_pipeline`, the agent locks it |
+| `boards` | Other boards that the same firmware is meant for; `-b` chooses one |
 | `firmware` | ELF file that is flashed after the `deploy` steps |
 | `build`, `deploy`, `test` | Named steps of the stage; they run in this order, and the first failure ends the run |
 | `check` | Steps that run only after a failure in `deploy` or `test`, to find its cause; they can only measure and read |
@@ -452,6 +454,7 @@ lnxdev-pipeline run hello -t 480     # again and again for 480 minutes, for exam
 |---|---|---|
 | **`-n 100`** | `1` | Number of runs |
 | **`-t 480`** | No limit | Starts no further run after this time, in minutes. Without `-n`, it runs as often as possible |
+| `-b Board-B` | The `device` of the pipeline | Runs on another board, which must be in `boards` of the pipeline |
 | `-i 5` | `0`: as fast as possible | Pause between two runs, in seconds, see [Speed of the Repetition](../pytest_framework.md#speed-of-the-repetition) |
 | `-x` | Off: do all runs | Ends at the first failure |
 | **`-c`** | Off: do all steps | Same build: after a run that passed, only test again |
@@ -465,7 +468,7 @@ lnxdev-pipeline run hello -t 480     # again and again for 480 minutes, for exam
 They can be combined: `lnxdev-pipeline run hello -n 100 -x -c`.
 
 !!! tip "Long names"
-    The short options also have long names, which are easier to read in a script: `-n` is `--repeat`, `-t` is `--minutes`, `-i` is `--interval`, `-x` is `--stop-on-failure`, `-c` is `--continuous`, `-w` is `--wait`, and `-m` is `--fixture-mode`.
+    The short options also have long names, which are easier to read in a script: `-n` is `--repeat`, `-t` is `--minutes`, `-i` is `--interval`, `-x` is `--stop-on-failure`, `-c` is `--continuous`, `-w` is `--wait`, `-b` is `--board`, and `-m` is `--fixture-mode`.
     `--publish` and `--approved` have **no short form on purpose**, so that nobody types them by mistake.
 
 **Read the result:** open `report.md` in the result folder that is printed at the end. After `delegate_work`, it also has the summary of the local LLM, marked as unverified.
