@@ -103,7 +103,7 @@ A profiler alone shows that something is slow. Together with an interface, a [fi
 | Compare only the same server | [WSL](../why-linux.md#limits-of-wsl) and a computer with Linux have different times |
 
 !!! warning "A profiler costs time itself"
-    `valgrind` makes a program many times slower, and `perf` nearly not at all. So use `valgrind` for mistakes and counts, not for times.
+    `valgrind` makes a program many times slower, and `perf` hardly at all. So use `valgrind` for mistakes and counts, not for times.
 
 !!! success "Next"
     Is it the network? See [Network Analysis](network.md).

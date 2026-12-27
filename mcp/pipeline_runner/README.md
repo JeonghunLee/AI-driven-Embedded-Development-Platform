@@ -12,8 +12,8 @@ pipeline_runner/
 ├── pipeline_runner.toml   # settings for all pipelines: where the tools are, where to report
 ├── *.py                   # source that runs them, only in the repository
 └── PL-A/
-    ├── PL-A.toml       # settings of this pipeline: board, firmware
-    ├── PL-A.sh         # its steps, from top to bottom
+    ├── PL-A.toml          # settings of this pipeline: board, firmware
+    ├── PL-A.sh            # its steps, from top to bottom
     └── README.md          # what it is for
 ```
 

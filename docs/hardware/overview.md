@@ -165,8 +165,8 @@ The rules are in [BOARD_ID, HW_ID, and DV_ID](#board_id-hw_id-and-dv_id).
 ```bash
 lnxdev-board-test run "DV-*"          # all checks of all designs
 lnxdev-board-test run "DV-ERC-*"      # only one kind
-lnxdev-pipeline run PL-PCB-Check         # circuit diagram, layout, simulation, tracks, files for the factory
-lnxdev-pipeline run PL-FPGA-Check        # the logic of an FPGA, from the inside to the outside
+lnxdev-pipeline run PL-PCB-Check      # circuit diagram, layout, simulation, tracks, files for the factory
+lnxdev-pipeline run PL-FPGA-Check     # the logic of an FPGA, from the inside to the outside
 ```
 
 !!! note "Only when you name them"

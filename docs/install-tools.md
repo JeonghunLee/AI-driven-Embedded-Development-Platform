@@ -96,7 +96,7 @@ The second part of the list compares the settings in `mcp/configs` with what is 
     | Name | Meaning |
     |---|---|
     | **`BD-<name>`** | Any real board with UART, SSH, JTAG, or SWD, such as `BD-ESP32` or `BD-Linux` |
-    | `Sim-<name>`, `BD-Sim-1` | A virtual board in QEMU |
+    | `BD-Sim-<name>` | A virtual board in QEMU, such as `BD-Sim-1` |
 
     Each connection of a board has its own line. To add your board, see [Check Workspace](workspace.md#example-settings).
 
@@ -109,9 +109,9 @@ Instruments in the settings
   [x] wifi-sniffer      Connected            ESP32-S3 that listens to the Wi-Fi of the board on ESP32-S3-DevKitC-1, 303a:4001
 
 Boards in the settings
-  [x] BD-Sim-1             No hardware needed   Virtual UART and GDB, QEMU
-  [x] BD-ESP32       Connected            USB-UART, ft2232
-  [x] BD-ESP32       Connected            USB-JTAG or SWD, ft2232
+  [x] BD-Sim-1          No hardware needed   Virtual UART and GDB, QEMU
+  [x] BD-ESP32          Connected            USB-UART, ft2232
+  [x] BD-ESP32          Connected            USB-JTAG or SWD, ft2232
 ```
 
 !!! example "Screen: the devices are not connected"

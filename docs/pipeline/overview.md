@@ -82,7 +82,7 @@ A `PIPELINE_ID` contains what you want:
 The script of a pipeline names them instead of the single commands:
 
 ```bash
-# my-board/my-board.sh, with device = "BD-ESP32" in my-board.toml
+# PL-my-board/PL-my-board.sh, with device = "BD-ESP32" in PL-my-board.toml
 step build --ci CI-ESP32-001
 step flash --cd CD-ESP32-001
 step test  --test "CT-UART-*,CT-JTAG-*"

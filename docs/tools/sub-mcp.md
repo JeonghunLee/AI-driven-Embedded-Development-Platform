@@ -211,7 +211,7 @@ flowchart LR
 | `pipeline` | What happens |
 |---|---|
 | **A `CI_ID`**, such as `CI-HELLO-001` | The same as `lnxdev-pipeline run CI-HELLO-001` |
-| A table `[pipelines.<name>.build]` in `devices.toml` | Only its `build` steps run |
+| A table `[pipelines.PL-<name>.build]` in `devices.toml` | Only its `build` steps run |
 | A pipeline with a script, such as `PL-hello` | Refused: its steps are known only while it runs. Use its `CI_ID` |
 | A `CD_ID` | Refused: it writes onto a board |
 
@@ -450,7 +450,7 @@ A Digilent device needs the [Adept Runtime and WaveForms](https://digilent.com/r
     | **`usbipd`** | Passes the USB device on to WSL. Without it, WSL has no board and no instrument |
     | **USBPcap** | Records USB on Windows. Wireshark can install it |
 
-    **The two do not work together**; `usbipd` reports this itself. One PC with both has stopped with a **blue screen** (`0x139`) twice, and unsaved work is lost then.
+    **The two do not work together**; `usbipd` reports this itself. One PC with both has stopped with a **blue screen** twice (`0x139` and `0x10D`), and unsaved work is lost then.
 
     1. **Best: use a PC with Linux.** It needs neither of the two: Linux sees USB directly, and records it with `usbmon`. See [Why Linux](../why-linux.md).
     2. If it has to be WSL, **remove USBPcap first**. Wireshark still records networks without it.

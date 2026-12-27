@@ -116,8 +116,8 @@ The repository has complete settings for typical servers, so a new server does n
 
 ```bash
 lnxdev-config --example                        # list
-lnxdev-config --example BD-ESP32            # only show
-lnxdev-config --example BD-ESP32 --write    # add to your settings
+lnxdev-config --example BD-ESP32               # only show
+lnxdev-config --example BD-ESP32 --write       # add to your settings
 lnxdev-config --check                          # is it connected?
 ```
 
@@ -170,7 +170,7 @@ Everything that belongs to a board has **the same name** after its [two letters]
     `lnxdev-config --write --board BD-ESP32=/dev/ttyUSB1` writes the entry with its UART for you, while the board is connected. To rename a board, change the entry and `device`.
 
 !!! info "Where the name of an instrument is set"
-    It works in the same way, but each kind of instrument has a file of its own, `mcp/configs/pytest.test_equipments.<kind>.toml`:
+    It works in the same way, but each kind of instrument has a file of its own, `mcp/configs/pytest.test_equipments.<name>.toml`:
 
     ```toml
     [equipment.digilent]             # mcp/configs/pytest.test_equipments.digilent.toml: this is the name
@@ -180,7 +180,7 @@ Everything that belongs to a board has **the same name** after its [two letters]
 
     | Folder or file | What it has |
     |---|---|
-    | **`mcp/configs/pytest.test_equipments.<kind>.toml`** | **Your settings.** `[equipment.<name>]` sets the name |
+    | **`mcp/configs/pytest.test_equipments.<name>.toml`** | **Your settings.** `[equipment.<name>]` sets the name |
     | `mcp/pytest/test_equipments/<kind>/` | The Python code of the tests that uses the instrument |
     | `mcp/sub_mcp/equipment/` | On the server, the log of each instrument. In the repository, the source of the Equipment MCP |
 
@@ -294,7 +294,7 @@ The Main MCP starts them, so you never type their names. The part after `sub_mcp
     | Goal | How |
     |---|---|
     | **Add a board** | `[devices.BD-<name>]` in `mcp/configs/devices.toml`, see [where the name is set](#automate-a-board) |
-    | **Add an instrument** | `[equipment.<name>]` in `mcp/configs/pytest.test_equipments.<kind>.toml` |
+    | **Add an instrument** | `[equipment.<name>]` in `mcp/configs/pytest.test_equipments.<name>.toml` |
     | **Use a board** | Run its pipeline, such as `lnxdev-pipeline run PL-ESP32`. `device` in the settings of the pipeline names the board |
     | See what is in use | `lnxdev-main_mcp status` |
 

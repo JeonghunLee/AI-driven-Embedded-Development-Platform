@@ -189,7 +189,7 @@ The MCP tools use Linux native tools as well. They only add the status, the wait
 | Sub MCP | Starts these Linux native tools |
 |---|---|
 | Build MCP | `make`, `cmake`, `ninja`, `gcc`, `iverilog`, `vvp` |
-| Target Board MCP | `openocd`, `ssh`, `qemu-system-arm`, `qemu-system-xtensa`; pyserial for the UART |
+| Target Board MCP | `openocd`, `ssh`, `qemu-system-arm`, `qemu-system-xtensa`, `qemu-system-aarch64`; pyserial for the UART |
 | Debug MCP | `gdb-multiarch`, `openocd` |
 | Profiling MCP | `dmesg`, files in `/proc` and `/sys`, and `perf` |
 | Equipment MCP | No program of Linux: the WaveForms SDK for Digilent, the program Logic 2 for Saleae, and SCPI commands for power supplies and multimeters |

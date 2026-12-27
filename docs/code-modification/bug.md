@@ -28,7 +28,7 @@ flowchart LR
     | In the picture | Meaning |
     |---|---|
     | **Known?** | Look first, so that nobody analyzes the same failure twice |
-    | Analysis | With the [Test & Analysis Guide](../linux-analysis.md). A loose cable or a wrong test gets no `BUG_ID` |
+    | Analysis | See [Firmware Analysis](../analysis/firmware.md) and [Linux Analysis](../linux-analysis.md). A loose cable or a wrong test gets no `BUG_ID` |
 
 ## What a Bug Has
 

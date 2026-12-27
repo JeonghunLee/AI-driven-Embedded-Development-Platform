@@ -15,7 +15,7 @@ flowchart LR
     end
     F["Configuration <br/> TOML files"] --> M
     C & T & I --> M["MAIN MCP <br/> registers it, <br/> gives the board"]
-    M --> J["JOB <br/> CI, CD, CT, <br/> or pipeline"]
+    M --> J["JOB <br/> CI, CD, CT, DV, <br/> or pipeline"]
     J --> R["Result Data Format <br/> report.json, logs"]
 
     classDef entry fill:#1c7ed633,stroke:#1c7ed6,stroke-width:2px

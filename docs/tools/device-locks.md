@@ -178,7 +178,7 @@ All of them are on the server in `~/workspace/mcp/configs/`. The [installation](
 |---|---|
 | **`devices.toml`** | Boards; it grows with every board |
 | **`BD-<name>.cfg`** | OpenOCD: the debug probe and the processor of one board. Only for boards with JTAG or SWD |
-| **`pytest.test_equipments.<kind>.toml`** | Instruments, one file for each kind: `saleae`, `digilent`, `ftdi`, `power_supply`, `wifi_sniffer` |
+| **`pytest.test_equipments.<name>.toml`** | Instruments, one file for each kind: `saleae`, `digilent`, `ftdi`, `power_supply`, `wifi_sniffer` |
 | `server.toml` | Everything else: the [names of the folders](../workspace-structure.md#folder-names), the [local LLM](local-llm.md), and [repeated tests](repeat-tests.md) |
 
 !!! warning "Keep the real files private"
@@ -209,9 +209,9 @@ Take the way that fits your server:
 
 ```bash
 lnxdev-config --example                                    # list: BD-ESP32, BD-Linux, BD-Bench, ...
-lnxdev-config --example BD-ESP32                        # only show
-lnxdev-config --example BD-ESP32 --write                # add it
-lnxdev-config --write --board BD-ESP32=/dev/ttyUSB1     # add a board with its UART
+lnxdev-config --example BD-ESP32                           # only show
+lnxdev-config --example BD-ESP32 --write                   # add it
+lnxdev-config --write --board BD-ESP32=/dev/ttyUSB1        # add a board with its UART
 lnxdev-config --supported                                  # which boards, chips, and instruments are known
 lnxdev-config --product ft2232=ESP-Prog                    # say what a new FTDI chip is built into
 ```
@@ -348,7 +348,7 @@ All are optional. Write only what is really connected:
 | `power` | `{ supply = "psu-1", channel = 1, max_current = 0.5 }` | Switches the board on and off. Above `max_current` in ampere, a pipeline switches it off |
 | `limits` | `voltage = { min = 3.2, max = 3.4 }` | What the tests `CT-BENCH-*` accept, see [Bench](../test-framework/test-equipment.md#bench) |
 | `drive` | `{ DIO0 = [0, 1] }` | Levels that a Digilent gives to pins of the board, one after another |
-| `target` | `"qemu-mps2-an385"`, `"qemu-esp32"` | A virtual board. It has its own UART and GDB |
+| `target` | `"qemu-mps2-an385"`, `"qemu-esp32"`, `"qemu-arm64-linux"` | A virtual board. It has its own UART and GDB |
 
 ### Settings of an Instrument
 

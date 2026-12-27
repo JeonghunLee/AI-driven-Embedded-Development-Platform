@@ -65,6 +65,7 @@ Implemented, but not proven with real hardware or a real account yet:
 | Order at PCBWay | A key of PCBWay |
 | A patch in a recipe of [Yocto](../code-modification/patch.md#yocto) | A Yocto project and its long build |
 | A server on a second real computer | The computer. Until now it was WSL, and a virtual machine |
+| Hardware Request and Patch Request on GitHub | A real issue of each form, and for the second one a real `BUG_ID` |
 | An issue with a real failure: `needs-agent`, and the summary of the local LLM | A test that really fails |
 | UART, flash, and JTAG of the ESP32-S3 | A cable to its left USB port |
 | Flash, debugging, and crash dump of a real Cortex-M | The board and a debug probe |
@@ -87,7 +88,6 @@ Implemented, but not proven with real hardware or a real account yet:
 |---|---|
 | A program that pays an order | Only a person may do it |
 | A program that uploads to Aisler | It has no public API |
-| Hardware verification from a GitHub issue | A design has no board and no rare failures. It is started on the server |
 
 ## Releases
 

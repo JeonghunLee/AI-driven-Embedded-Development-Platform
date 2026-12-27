@@ -3,14 +3,14 @@
 <br/>
 
 !!! abstract "GitHub Issue-driven Workflow"
-    Label a GitHub issue to run a [test](../pytest_framework.md) or a [pipeline](pipeline.md) many times and find failures that happen only sometimes.
+    Ask in a GitHub issue for a [test](../pytest_framework.md), a [pipeline](pipeline.md), CI/CD, the checks of a design, or the test of a patch. With many runs, it finds failures that happen only sometimes.
     The [Local LLM](local-llm.md) groups the failures, and an AI agent analyzes only the issues that need it.
 
 ```mermaid
 flowchart LR
     ISSUE["GitHub issue <br/> REQUEST <br/> test:repeat"] --> RUN["lnxdev-mcp-issues <br/> brings the request"]
     RUN -->|request| MAIN["MAIN MCP <br/> registers the issue, <br/> gives the board, <br/> keeps the answer"]
-    MAIN --> PR["Pipeline Runner <br/> repeats the test <br/> or the pipeline"]
+    MAIN --> PR["Pipeline Runner <br/> runs it, once <br/> or many times"]
     PR --> OK{"All passed?"}
     OK -->|yes| PASS["test:passed"]
     OK -->|no| LLM["Local LLM <br/> groups failures"]
@@ -179,12 +179,13 @@ Each server looks for its own issues. A new one, here `Server-Lab`, needs a name
 
 <br/>
 
-The title of a request is short: only the CT_ID, such as `[CT-REQUEST] CT-UART-001`, or the pipeline, such as `[PIPELINE-REQUEST] PL-hello`. The labels have the pipeline, the mode, the number of runs, and the result. So the search of GitHub finds each request:
+The title of a request is short: only its ID, such as `[CT-REQUEST] CT-UART-001` or `[PIPELINE-REQUEST] PL-hello`. The labels have the ID, the mode, the number of runs, and the result. So the search of GitHub finds each request:
 
 | Find | Search |
 |---|---|
 | **All CT requests** | [`is:issue label:ct-request`](https://github.com/JeonghunLee/MCP-based-Linux-Development-Server/issues?q=is%3Aissue+label%3Act-request) |
 | **All pipeline requests** | [`is:issue label:pipeline-request`](https://github.com/JeonghunLee/MCP-based-Linux-Development-Server/issues?q=is%3Aissue+label%3Apipeline-request) |
+| All CI/CD requests | [`is:issue label:ci-cd-request`](https://github.com/JeonghunLee/MCP-based-Linux-Development-Server/issues?q=is%3Aissue+label%3Aci-cd-request) |
 | All hardware requests | [`is:issue label:hardware-request`](https://github.com/JeonghunLee/MCP-based-Linux-Development-Server/issues?q=is%3Aissue+label%3Ahardware-request) |
 | All patch requests | [`is:issue label:patch-request`](https://github.com/JeonghunLee/MCP-based-Linux-Development-Server/issues?q=is%3Aissue+label%3Apatch-request) |
 | One CT_ID | [`is:issue in:title "CT-UART-001"`](https://github.com/JeonghunLee/MCP-based-Linux-Development-Server/issues?q=is%3Aissue+in%3Atitle+%22CT-UART-001%22) |

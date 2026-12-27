@@ -219,14 +219,13 @@ read -rsp "Token: " token && printf '%s\n' "$token" > "$file"; unset token
 
 ### Labels
 
-Create these in **your repository → Issues → Labels → New label**. The labels `id:`, `mode:`, and `repeat:` are created by GitHub from the forms, also `ci:`, `cd:`, `commit:`, and `pipeline:`.
+Create these in **your repository → Issues → Labels → New label**. GitHub creates all others by itself from the forms: `id:`, `pipeline:`, `ci:`, `cd:`, `commit:`, `hw:`, `patch:`, `bug:`, `mode:`, `repeat:`, `interval:`, and `server:`.
 
 | Label | Needed for |
 |---|---|
 | **`test:repeat`** | Starts the tests; only a maintainer adds it |
 | `test:running`, `test:passed`, `needs-agent` | The server shows the state |
 | `ct-request`, `pipeline-request`, `ci-cd-request`, `hardware-request`, `patch-request` | All requests from each form |
-| `pipeline:<name>` | One for each [pipeline](tools/pipeline.md) that issues may start |
 
 The meaning of each one is in [GitHub Issue-driven Workflow](specification/issue-forms.md#labels).
 

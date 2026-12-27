@@ -1,6 +1,6 @@
 ---
 name: make-configs
-description: "How to make the settings files of the Linux development server in mcp/configs. Use it to connect a new board, debug probe, or instrument, or to set up the server: devices.toml, <board>.cfg for OpenOCD, pytest.test_equipments.<name>.toml, and server.toml."
+description: "How to make the settings files of the Linux development server in mcp/configs. Use it to connect a new board, debug probe, or instrument, or to set up the server: devices.toml, BD-<name>.cfg for OpenOCD, pytest.test_equipments.<name>.toml, and server.toml."
 ---
 
 # Make the Settings Files
@@ -10,10 +10,10 @@ description: "How to make the settings files of the Linux development server in 
 | You want to | Make or change |
 | :--- | :--- |
 | Connect a board | [`devices.toml`](#1-a-board-devicestoml) |
-| Flash and debug it with JTAG or SWD | [`<board>.cfg`](#2-a-debug-probe-boardcfg), for OpenOCD |
+| Flash and debug it with JTAG or SWD | [`BD-<name>.cfg`](#2-a-debug-probe-bd-namecfg), for OpenOCD |
 | Connect an instrument or an adapter | [`pytest.test_equipments.<name>.toml`](#3-an-instrument-pytesttest_equipmentsnametoml) |
 | Set folders, the local LLM, patches, GitHub issues, or published results | [`server.toml`](#4-the-server-servertoml) |
-| Build, flash, and test automatically | Not here: `mcp/pipeline_runner/<name>/`, see `mcp/pipeline_runner/README.md` |
+| Build, flash, and test automatically | Not here: `mcp/pipeline_runner/PL-<name>/`, see `mcp/pipeline_runner/README.md` |
 
 Never edit `supported_list.txt`: every update replaces it.
 
@@ -35,7 +35,7 @@ Never edit `supported_list.txt`: every update replaces it.
    ```bash
    lnxdev-config --example BD-ESP32 --write         # a typical server
    lnxdev-config --write --board BD-A=/dev/ttyUSB1  # a board and its UART
-   lnxdev-config --write --product ft2232=ESP-Prog     # an FTDI adapter, and what it is built into
+   lnxdev-config --write --product ft2232=ESP-Prog  # an FTDI adapter, and what it is built into
    ```
 
 4. **Write the rest by hand**, with the templates below. Ask the user for what you cannot find out, such as the wiring or
@@ -82,7 +82,7 @@ power = { supply = "psu-1", channel = 1, max_current = 0.5 }
 | :--- | :--- | :--- |
 | `[devices.BD-<name>]` | The `BOARD_ID`. The `.cfg` file and the results use the same name, and its pipelines begin with `PL-<name>` | Choose the name after `BD-`, such as `BD-ESP32`; a virtual board is `BD-Sim-<name>` |
 | `serial`, `baudrate` | The UART | `lnxdev-config`. Prefer a name in `/dev/serial/by-id/`: it stays the same after connecting again |
-| `openocd` | File for the debug probe, in this folder | [Make it](#2-a-debug-probe-boardcfg) |
+| `openocd` | File for the debug probe, in this folder | [Make it](#2-a-debug-probe-bd-namecfg) |
 | `equipments` | Adapters and instruments that the board is connected through. They are locked together with it | Their names in `[equipment.<name>]` |
 | `ssh` | A board with Linux. The login must work without a password | Ask the user |
 | `console` | `"linux"`, if a shell of Linux answers on `serial` | - |
@@ -91,16 +91,16 @@ power = { supply = "psu-1", channel = 1, max_current = 0.5 }
 
 The file has comments for more settings, such as `hw_ids`, `console_login`, and `limits`.
 
-## 2. A debug probe: `<board>.cfg`
+## 2. A debug probe: `BD-<name>.cfg`
 
-1. Copy `BD-ESP32.cfg` to `<board>.cfg`, with the name of the board.
+1. Copy `BD-ESP32.cfg` to `BD-<name>.cfg`, with the name of the board.
 2. Change the adapter: `ftdi vid_pid` is the USB ID from `lsusb`, and `ftdi channel` the channel with JTAG. Always keep
    the USB ID: without it, OpenOCD can open another device with an FTDI chip.
    For a probe without an FTDI chip, such as an ST-Link or a J-Link, replace all lines of the adapter by its file:
    `source [find interface/<probe>.cfg]`.
 3. Change the processor: `source [find target/<chip>.cfg]`. The files are in the folder of OpenOCD.
 4. Start with a slow `adapter speed`, such as 1000 kHz, and raise it later.
-5. Name the file in `devices.toml`: `openocd = "<board>.cfg"`.
+5. Name the file in `devices.toml`: `openocd = "BD-<name>.cfg"`.
 
 ## 3. An instrument: `pytest.test_equipments.<name>.toml`
 

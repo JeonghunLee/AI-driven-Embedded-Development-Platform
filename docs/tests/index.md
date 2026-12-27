@@ -3,7 +3,7 @@
 <br/>
 
 !!! abstract "Execution Results"
-    What the development servers have done: builds, deployments, tests, pipelines, and patches. Each server has its own **DB Branch**: a Git branch that stores only test results, like a database.
+    What the development servers have done: builds, deployments, tests, pipelines, checks of designs, and patches. Each server has its own **DB Branch**: a Git branch that stores only test results, like a database.
     [Pipeline reports](../tools/pipeline.md#reports) · [Repeat tests with GitHub issues](../tools/repeat-tests.md)
 
 ## Result Pages

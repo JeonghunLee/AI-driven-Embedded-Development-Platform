@@ -48,7 +48,7 @@ flowchart LR
 <br/>
 
 ```bash
-lnxdev-patch list                              # which patches wait for me?
+lnxdev-patch list                           # which patches wait for me?
 lnxdev-patch show PT-UART-001               # bug, analysis, and change
 lnxdev-patch approve PT-UART-001            # shows it again, and asks: type yes
 lnxdev-patch reject PT-UART-001 "Too slow"  # with the reason, for the next patch

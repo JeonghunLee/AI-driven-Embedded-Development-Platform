@@ -39,7 +39,6 @@ flowchart TD
                 J3["Target Board <br/> each board"]
                 J4["Debug"]
                 J5["Equipment <br/> each instrument"]
-                J7["Git"]
                 J6["Local LLM"]
             end
             MCP --> JOBS & Status & STAT
@@ -161,7 +160,7 @@ flowchart TD
     class A1,A2,L1 entry
     class N1,N2,N3,N4,N5,N6,N7,N8,N9 native
     class R1,R2,R3,V1,V2,V3 result
-    class MCP,SCHED,JOBS,J1,J2,J3,J4,J5,J6,J7,J8,Q6,S8,WD,PR focus
+    class MCP,SCHED,JOBS,J1,J2,J3,J4,J5,J6,J8,Q6,S8,WD,PR focus
     class STAT,S1,S2,S3,S4,S5,S6,S7,S9 mcp
     classDef access fill:#868e9633,stroke:#868e96,stroke-width:2px
     class C1,C3 access
@@ -745,11 +744,11 @@ The rules for all agents are in `AGENTS.md`. Claude Code loads it through `CLAUD
 ├── project-main/              # the project for the target board (Git)
 │   └── patches/               # PATCHES.md: all patches; <PATCH_ID>.md: bug, tests, and analysis; <PATCH_ID>.diff: the change
 ├── mcp/                       # everything that automates the boards
-│   ├── configs/               # devices.toml: boards; <board>.cfg: OpenOCD; pytest.test_equipments.<name>.toml: instruments; server.toml: the server
+│   ├── configs/               # devices.toml: boards; BD-<name>.cfg: OpenOCD; pytest.test_equipments.<name>.toml: instruments; server.toml: the server
 │   │   ├── SKILL.md           # skill for AI agents: how to make these files
 │   │   └── examples/          # complete settings for typical servers, one folder for each
 │   ├── pipeline_runner/       # settings for all pipelines, and one folder for each pipeline
-│   │   └── <name>/            # <name>.toml: settings; <name>.sh: steps; README.md
+│   │   └── PL-<name>/         # PL-<name>.toml: settings; PL-<name>.sh: steps; README.md
 │   ├── tools/                 # programs that they use, such as toolchains and OpenOCD
 │   ├── pytest/                # tests of the boards
 │   │   ├── fixtures/          # combinations of interfaces and instruments
@@ -840,7 +839,7 @@ The local LLM works on command of Claude Code or Codex: it runs the pipelines, c
 | Pipeline Runner | A command without MCP that does most of the work: runs a defined pipeline directly with the Linux native tools, repeats it fast, saves the reports and logs with Mock and HIL apart, publishes them if asked, and reports to the Main MCP |
 | Monitor MCP | Checks every other Sub MCP, the tools, the cables, and the runs all the time, and reports to the Main MCP, which starts a dead Sub MCP again |
 | Watchdog (`systemd`) | Restarts the Main MCP when it crashes or hangs |
-| Sub MCP (Slave) | Runs the single jobs of one area: build, profiling, target board (one Sub MCP for each board), debug, equipment (one for each instrument), Git, local LLM. The Main MCP shows the process and the job of each one in the status |
+| Sub MCP (Slave) | Runs the single jobs of one area: build, profiling, target board (one Sub MCP for each board), debug, equipment (one for each instrument), local LLM. The Main MCP shows the process and the job of each one in the status |
 | Test Framework | Test / Validation |
 | Test Interface | Connection to targets and equipment |
 | Embedded Target | Device under test |

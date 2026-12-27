@@ -91,7 +91,7 @@ The first build takes about a minute.
 
 <br/>
 
-Everything that belongs to a board has the same name.
+Everything that belongs to a board has the same name after its [two letters](../ids.md#all-ids).
 
 | | Virtual | Real |
 |---|---|---|
@@ -126,7 +126,7 @@ They are in `~/workspace/mcp/tools/`, so nothing is installed into the system.
 
 <br/>
 
-| Stage | `BD-Sim-ESP32` | `BD-ESP32` |
+| Stage | `PL-Sim-ESP32` | `PL-ESP32` |
 |---|---|---|
 | CI | Build | Build |
 | CD | Make the flash image, start QEMU | Write the flash through JTAG and check it |
@@ -211,11 +211,11 @@ lnxdev-board-test run "CT-ESP32-*" --fixture-mode hil --approved
 |---|---|---|
 | `CT-ESP32-001` | Free memory, and that nothing is lost in 10 requests | 266 kB free, 0 lost |
 | **`CT-ESP32-002`** | The radio receives Wi-Fi networks | 5 to 7 networks |
-| [`CT-SNIFFER-*`](../test-framework/test-equipment.md#wi-fi-sniffer) | `!test radio`: the board sends 200 frames, and a second device listens | All 200 were sent |
 | **`CT-ESP32-003`** | After a crash, the report names the function | `crash_here`, called by `run_test` |
+| `CT-ESP32-004` | When the firmware hangs, the watchdog restarts the board and the report names the function | `hang_here`, called by `run_test` |
 | `CT-ESP32-005` | FreeRTOS measures the time of each task: `work` needs a quarter of one processor | `work` 25.0%, `IDLE0` 99.9%, `IDLE1` 74.5% |
 | `CT-ESP32-006` | A command that arrives letter by letter, as from a very busy computer, still runs | 0 of 10 runs failed, with 5, 30, and 100 ms between two letters |
-| `CT-ESP32-004` | When the firmware hangs, the watchdog restarts the board and the report names the function | `hang_here`, called by `run_test` |
+| [`CT-SNIFFER-*`](../test-framework/test-equipment.md#wi-fi-sniffer) | `!test radio`: the board sends 200 frames, and a second device listens | All 200 were sent |
 
 !!! info "Wi-Fi without a password"
     The board only listens. It joins no network, and the result has only the number of networks and the strength of the strongest one, not the names.

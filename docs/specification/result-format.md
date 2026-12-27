@@ -121,7 +121,7 @@ The folder of a job has **only files**. Each name is `<repetition>-<kind>-<name>
 
 ```bash
 ls ~/workspace/result/<BOARD_ID>/<RUN_ID>/run-*-test-CT-UART-001.json      # one test in all repetitions
-ls ~/workspace/result/<BOARD_ID>/<RUN_ID>/run-037-*                           # everything of one repetition
+ls ~/workspace/result/<BOARD_ID>/<RUN_ID>/run-037-*                        # everything of one repetition
 ```
 
 !!! info "Many repetitions"

@@ -48,8 +48,8 @@ This server takes over the tests, with the same names, and adds what is around t
 | Used by | A person, an agent, or a GitHub workflow | Several agents at the same time, which share boards: the [status](tools/device-locks.md) says who uses one, and the others wait in line |
 | Steps | Tests | Build, deploy, flash, tests, and checks after a failure, in a [pipeline](tools/pipeline.md) |
 | **Who corrects the code** | A person, or an agent on the same PC | **The AI agent, with the approval of the user**: a failure becomes a `BUG_ID`, and its fix a `PATCH_ID`. After the change, CI/CD/CT runs again. The [settings](code-modification/patch.md#options) can allow patches without a question |
-| **Start from outside** | A GitHub issue, on a self-hosted runner | **A [GitHub issue](tools/repeat-tests.md) starts the CT on this server**, also many times, and the result comes back as a comment |
-| Tools | Interfaces, instruments, and fixtures | The same, and [Test Tools](test-framework/test-tools.md) such as GDB and `tcpdump`, and a [Profilers](test-framework/profiler.md) |
+| **Start from outside** | A GitHub issue, on a self-hosted runner | **A [GitHub issue](tools/repeat-tests.md) starts the work on this server**: a test, a pipeline, CI/CD, the checks of a design, or the test of a patch, also many times, and the result comes back as a comment |
+| Tools | Interfaces, instruments, and fixtures | The same, and [Test Tools](test-framework/test-tools.md) such as GDB and `tcpdump`, and [Profilers](test-framework/profiler.md) |
 | Result | Pass or fail, with a report | Also how likely a failure is, and what points to its cause |
 
 See [Pytest](pytest_framework.md) for all tests that came from there.
@@ -75,11 +75,11 @@ flowchart LR
     The AI agent proposes a change and waits for the **approval of the user**. Then it changes the source, and the [pipeline](tools/pipeline.md) builds it (CI), flashes it (CD), and tests it (CT).
     After a failure, the agent reads the errors and warnings and proposes the next change, which needs a new approval. For a failure, the change is a `PATCH_ID`, see [Code Modification](code-modification.md).
 
-**2. A test from outside, with a GitHub issue**
+**2. A request from outside, with a GitHub issue**
 
 ```mermaid
 flowchart LR
-    ISSUE["GITHUB ISSUE <br/> from anywhere"] --> LABEL["Maintainer <br/> label test:repeat"] --> SERVER["This server <br/> finds the label"] --> RUN["CT <br/> once or many times"] --> COMMENT["Result <br/> in the issue"]
+    ISSUE["GITHUB ISSUE <br/> from anywhere"] --> LABEL["Maintainer <br/> label test:repeat"] --> SERVER["This server <br/> finds the label"] --> RUN["CT, CI/CD, or pipeline <br/> once or many times"] --> COMMENT["Result <br/> in the issue"]
 
     classDef entry fill:#1c7ed633,stroke:#1c7ed6,stroke-width:2px
     classDef result fill:#2f9e4433,stroke:#2f9e44,stroke-width:2px
@@ -90,7 +90,7 @@ flowchart LR
 ```
 
 !!! info "What the picture shows"
-    Nobody has to log in to the server. Fill in the [form of a GitHub issue](tools/repeat-tests.md). A maintainer starts it with the label `test:repeat`; the server runs the CT and answers in the same issue. The source is not changed.
+    Nobody has to log in to the server. Fill in one of the [five forms](tools/repeat-tests.md#five-forms) of a GitHub issue. A maintainer starts it with the label `test:repeat`; the server runs it and answers in the same issue. The source is not changed.
 
 !!! warning "The user decides"
     **Source:** an agent changes the source of the project only after the user has approved this change. One approval is for one change, not for the next one. For patches (`PATCH_ID`), the [settings](code-modification/patch.md#options) can allow it without a question.
@@ -441,7 +441,7 @@ flowchart LR
     end
     LLM["LOCAL LLM: Sub Agent <br/> sorts failures <br/> writes summaries"]
     PIPE["1. PIPELINE RUNNER <br/> CI / CD / CT <br/> repeated tests"]
-    SUB["2. SUB MCP <br/> single jobs: Git, <br/> logs, profiles"]
+    SUB["2. SUB MCP <br/> single jobs, <br/> such as UART logs"]
     TOOLS["Linux native tools"]
     AGENT -->|request| SSH["SSH <br/> to the server"] -->|STDIO| MAIN
     AGENT a1@<-->|response, status| SSH
@@ -541,7 +541,7 @@ flowchart LR
         R3["Logs, unchanged"]
     end
     subgraph People["For people"]
-        P1["Markdown report"]
+        P1["Markdown, <br/> HTML, Word"]
         P2["GitHub Issue"]
         P3["MkDocs pages <br/> Execution Results"]
     end

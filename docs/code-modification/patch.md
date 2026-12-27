@@ -102,7 +102,7 @@ Yocto applies patches itself while it builds. So the patch is only added, and th
 meta-app/recipes-app/hello/
 ├── hello_%.bbappend              # gets the line SRC_URI += "file://PT-UART-001.patch"
 └── files/
-    └── PT-UART-001.patch      # new
+    └── PT-UART-001.patch         # new
 ```
 
 The agent names the recipe, `apply_patch(patch_id="PT-UART-001", recipe="meta-app/recipes-app/hello/hello_%.bbappend")`. It has to be in the project. A `.bbappend` without `FILESEXTRAPATHS` gets this line too, because Yocto would not find the file otherwise.
@@ -131,7 +131,7 @@ The patch is kept in your project, so that it stays with the source:
 ```text
 project-main/
 └── patches/
-    ├── PATCHES.md             # one table with all patches
+    ├── PATCHES.md          # one table with all patches
     ├── PT-UART-001.md      # BUG_ID, CT_ID or DV_ID, what it tests, before and after, analysis
     └── PT-UART-001.diff    # the change
 ```

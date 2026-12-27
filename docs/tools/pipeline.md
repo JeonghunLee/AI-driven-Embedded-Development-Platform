@@ -175,8 +175,8 @@ mcp/pipeline_runner/
 ├── ci_cd_ids.toml         # every CI_ID and CD_ID
 ├── hw_ids.toml            # every HW_ID, the versions of the designs
 └── PL-hello/
-    ├── PL-hello.toml         # settings of this pipeline
-    ├── PL-hello.sh           # its steps, from top to bottom
+    ├── PL-hello.toml      # settings of this pipeline
+    ├── PL-hello.sh        # its steps, from top to bottom
     └── README.md          # what it is for
 ```
 
@@ -200,7 +200,7 @@ These pipelines are ready; the installation adds them:
 | `PL-Sim-ESP32-Full` | The same only with IDs: `CI_ID`, `CD_ID`, and `CT_ID`. The tests talk to the firmware in QEMU | None |
 | `PL-Sim-Linux` | Starts Linux on a virtual ARM64 board, and checks memory, kernel, and network on its console, see [Virtual Board With Linux](virtual-board.md#virtual-board-with-linux) | None |
 | `PL-ESP32-Full` | CI, CD, and tests of the real ESP32, only with IDs | **Real, needs an approval** |
-| `PL-ESP32` | The same on the real ESP32: writes its flash, then tests it | **Real, needs an approval** |
+| `PL-ESP32` | The steps of `PL-Sim-ESP32` on the real ESP32: writes its flash, then tests its UART and JTAG | **Real, needs an approval** |
 | `PL-ESP32-Check` | Checks in less than a minute whether the real ESP32 is healthy | **Real, needs an approval** |
 | `PL-ESP32-Crash` | Lets the ESP32 crash and hang on purpose; it names the cause and starts again | **Real, needs an approval** |
 | `PL-ESP32-Profile` | Memory, tasks, and functions of the ESP32 | **Real, needs an approval** |
@@ -274,7 +274,7 @@ The report goes to these places after a run. A report that fails never changes t
 | Local LLM | `report = ["local-llm"]` | A summary of the errors and warnings in `report.md`, once after the last run |
 | **DB Branch on GitHub** | `report = ["db-branch"]` | The report and SVG captures, on this site as well, see [Execution Results](../tests/index.md) |
 | DB Branch, only for this run | `--publish` of `lnxdev-pipeline run` and `lnxdev-board-test run` | The same, without a change of the settings |
-| GitHub issue | Label `test:repeat` | See [GitHub Issue-driven Workflow](repeat-tests.md); not in `report` yet |
+| GitHub issue | Label `test:repeat` | See [GitHub Issue-driven Workflow](repeat-tests.md). It needs no `report` |
 
 `report.md` has one row for **each test** of all runs: how often it passed and failed, and between which limits its values were. The tests of `mcp/pytest/` do this by themselves. For other test programs, let them write a **JUnit** file whose name starts with `$RUN_PREFIX`:
 
@@ -365,10 +365,10 @@ step echo --pause 5 --send "#" --expect "#"      # starts 5 seconds after boot h
 
 ### Steps in devices.toml
 
-The older format, with all steps in `[pipelines.<name>]` of `devices.toml`, still works. The examples in the rest of this page use it.
+The older format, with all steps in `[pipelines.PL-<name>]` of `devices.toml`, still works. The examples in the rest of this page use it.
 
 ```toml
-[pipelines.smoke]
+[pipelines.PL-smoke]
 directory = "~/workspace/project-main"
 device = "BD-Sim-1"
 firmware = "hello.elf"
@@ -430,11 +430,11 @@ A `uart_command` needs an open shell on the console of the board. If the board a
 An `ssh_command` waits until the login works, for example after a boot, and then runs once. Put UART steps before it, because they still work when the network does not:
 
 ```toml
-[pipelines.network]
+[pipelines.PL-network]
 directory = "~/workspace/project-main"
 device = "BD-A"
 
-[pipelines.network.test]
+[pipelines.PL-network.test]
 boot = { power = "cycle", expect = "login:", timeout_seconds = 60 }
 link = { ssh_command = ["ethtool", "eth0"], expect = "Link detected: yes" }
 ```
@@ -473,17 +473,17 @@ serial = "/dev/ttyUSB0"
 openocd = "BD-A.cfg"
 power = { supply = "psu-1", channel = 1, max_current = 0.5 }
 
-[pipelines.board]
+[pipelines.PL-board]
 directory = "~/workspace/project-main"
 device = "BD-A"
 firmware = "app.elf"          # flashed with OpenOCD after the deploy steps
 
-[pipelines.board.test]
+[pipelines.PL-board.test]
 boot = { power = "cycle", expect = "login:", timeout_seconds = 60 }
 login = { send = "root\n", expect = "# " }
 memory = { uart_command = ["cat", "/proc/meminfo"], values = { MemAvailable = { min = 100000 } } }
 
-[pipelines.board.check]
+[pipelines.PL-board.check]
 supply = { power = "measure" }
 rail = { measure = "digilent", channels = ["1"], values = { volts = { min = 3.2, max = 3.4 } } }
 ```
@@ -559,7 +559,7 @@ In a terminal, or through an AI agent.
 **The name is enough.** Everything else has a default:
 
 ```bash
-lnxdev-pipeline list                 # the pipelines and all their steps
+lnxdev-pipeline list                    # the pipelines and all their steps
 lnxdev-pipeline run PL-hello            # one run
 lnxdev-pipeline run PL-hello -n 100     # 100 runs, and the failure rate
 lnxdev-pipeline run PL-hello -t 480     # again and again for 480 minutes, for example overnight

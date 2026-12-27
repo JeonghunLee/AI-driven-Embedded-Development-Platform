@@ -3,7 +3,7 @@
 <br/>
 
 !!! abstract "Implementation Status"
-    What works today, and with what it was tried. State of 2026-12-27.
+    What works today, and with what it was tried. State of 2026-12-28.
     [Development Roadmap](roadmap.md) · [Pipeline Plan](../pipeline-plan.md) · [Source Structure](../source-structure.md)
 
 !!! info "Terms"
@@ -43,6 +43,7 @@
 | CT Request on GitHub | Works | A real issue, [#103](https://github.com/JeonghunLee/MCP-based-Linux-Development-Server/issues/103), with `mock` |
 | **Pipeline Request on GitHub** | Works | A real issue, [#104](https://github.com/JeonghunLee/MCP-based-Linux-Development-Server/issues/104), with the **real** ESP32: CI, CD, and CT |
 | CI/CD Request on GitHub | Works | A real issue, [#102](https://github.com/JeonghunLee/MCP-based-Linux-Development-Server/issues/102), with the virtual ESP32 |
+| Hardware Request and Patch Request on GitHub | Works | An imitated GitHub. **Not tried** with a real issue |
 
 ## Execution Results
 
