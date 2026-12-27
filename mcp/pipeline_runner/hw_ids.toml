@@ -1,4 +1,4 @@
-# HW_ID: each version of a hardware design, a circuit board or the logic of an FPGA. The number is the version: a better design gets the next one.
+# HW_ID: each version of a hardware design: a circuit board (PCB), a module such as a filter, or the logic of an FPGA. The number is the version: a better design gets the next one.
 #
 #   description  what it is
 #   changes      what is different from the version before
@@ -6,7 +6,7 @@
 #   tests        the tests that verify this design: DV-ERC-*, DV-DRC-*, DV-SIM-*, DV-RTL-*. If several versions have the same test, the newest one gets the result
 #
 # Results are in result/hw/<HW_ID>/, so the versions can be compared. Never change an old version: add a new one.
-# A real board names its version with hw_id in devices.toml, so its tests belong to the same design.
+# A real board names all designs in it with hw_ids in devices.toml, so its tests belong to these designs.
 
 [HW-FILTER-001]
 description = "Low-pass filter, the small example in mcp/pytest/test_tools/pcb/filter"

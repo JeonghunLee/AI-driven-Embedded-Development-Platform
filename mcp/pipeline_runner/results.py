@@ -185,7 +185,7 @@ class ResultFolder:
             "directory": report.directory,
             "device": self._device,
             "board": self.board,
-            "hw_id": self.hw_id,
+            "hw_ids": self.hw_ids,
             "statistics": asdict(statistics),
             "interval_seconds": self.interval,
             "failed_runs": self._failed,
@@ -196,16 +196,16 @@ class ResultFolder:
         _replace(self.path / "report.md", self._text)
 
     @property
-    def hw_id(self) -> str:
-        """The version of the design that was checked, or from which the board was made, or ""."""
+    def hw_ids(self) -> list[str]:
+        """The design that was checked, or all designs in the board, each with its version."""
         name = self.folder.rpartition("/")[2]
         if HW_ID.fullmatch(name):
-            return name
+            return [name]
         try:
             entry = load_config().devices.get(name)
         except ToolError:
-            return ""
-        return entry.hw_id if entry else ""
+            return []
+        return list(entry.hw_ids) if entry else []
 
     @property
     def tests(self) -> dict[str, dict]:
@@ -245,7 +245,7 @@ class ResultFolder:
             "|---|---|",
             f"| **Result** | {describe_statistics(statistics)} |",
             f"| Pause between runs | {describe_interval(self.interval)} |",
-            *([f"| HW_ID | {self.hw_id} |"] if self.hw_id else []),
+            *([f"| HW_ID | {', '.join(self.hw_ids)} |"] if self.hw_ids else []),
             f"| Job | {self.path.name} |",
             f"| Directory | {_code(report.directory)} |",
             *(f"| {row} |" for row in build_rows(report.builds)),

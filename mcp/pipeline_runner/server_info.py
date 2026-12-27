@@ -198,8 +198,8 @@ def read_settings(entries: dict[str, DeviceEntry]) -> list[list[str]]:
         if is_board(entry):
             add(part, ("target", entry.target or "real board", "Virtual with QEMU, or real"),
                 ("equipments", entry.equipments, "Connected through these; they are locked together"))  # fmt: skip
-            if entry.hw_id:
-                add(part, ("hw_id", entry.hw_id, "Version of the design that this board was made from"))
+            if entry.hw_ids:
+                add(part, ("hw_ids", entry.hw_ids, "The designs in this board, each with its version"))
             if entry.serial:
                 add(part, ("baudrate", entry.baudrate, "Speed of the UART"))
             if entry.power:

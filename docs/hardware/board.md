@@ -188,7 +188,7 @@ Python connects the programs above:
 
 ### Test the Board
 
-The functions of the finished board are tested with [pytest and real instruments](../test-framework/test-equipment.md#bench), `CT-*` with `hil`. With [`hw_id`](overview.md#connect-it-with-a-real-board) in `devices.toml`, these results belong to the same version of the design.
+The functions of the finished board are tested with [pytest and real instruments](../test-framework/test-equipment.md#bench), `CT-*` with `hil`. With [`hw_ids`](overview.md#connect-it-with-a-real-board) in `devices.toml`, these results belong to the designs in this board.
 
 !!! success "Next"
     Measure the finished board: [Hardware Analysis](../analysis/hardware.md).

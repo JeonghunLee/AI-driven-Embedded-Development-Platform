@@ -43,7 +43,7 @@ flowchart LR
 | `directory` | Text | Where the commands ran |
 | `device` | Text or `null` | The `BOARD_ID` in `devices.toml` |
 | `board` | Text | `MOCK` or `HIL` with the devices, or `no board` |
-| `hw_id` | Text | The design of this board, or empty |
+| `hw_ids` | List | The design that was checked, or all designs in the board; can be empty |
 | **`statistics`** | Table | `runs`, `failed_runs`, `failure_percent`, the range `lowest_percent` to `highest_percent` with 95% confidence, and `failures_by_step` |
 | `interval_seconds` | Number | Pause between two runs |
 | `failed_runs` | List | Numbers of the runs that failed |

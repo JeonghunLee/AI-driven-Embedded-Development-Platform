@@ -245,12 +245,13 @@ HW_KINDS = {"ERC": "ERC", "DRC": "DRC", "SIM": "Simulation", "RTL": "RTL", "HIL"
 
 
 def hw_tests(data: dict) -> list[tuple[str, str, str, bool]]:
-    """Return HW_ID, kind, DV_ID or CT_ID, and whether it has passed, for each test of a design, and of a real board that was made from one."""
+    """Return HW_ID, kind, DV_ID or CT_ID, and whether it has passed, for each test of a design, and of a real board for each design in it."""
     found = []
     for name, test in data.get("tests", {}).items():
         kind = name.split("-")[1] if name.startswith("DV-") else "HIL" if test.get("mode") == "hil" else ""
-        if kind in HW_KINDS and HW_ID.fullmatch(test.get("hw_id", "")) and (test["passed"] or test["failed"]):
-            found.append((test["hw_id"], kind, name, not test["failed"]))
+        if kind in HW_KINDS and (test["passed"] or test["failed"]):
+            names = test.get("hw_ids", [test.get("hw_id", "")])  # until version 0.14 a board had only one
+            found += [(hw_id, kind, name, not test["failed"]) for hw_id in names if HW_ID.fullmatch(hw_id)]
     return found
 
 

@@ -35,8 +35,49 @@ flowchart LR
     |---|---|
     | **HW_ID** | One version of a design, such as `HW-AM62A7-001`. All checks belong to it |
     | **Design Verification** | Needs only files and programs, and no board |
-    | **Real board** | Is made from one version, so its tests show whether this version works |
+    | **Real board** | Contains this version, so its tests show whether it works |
     | **The next number** | A mistake is corrected in a new version. The results of both stay, so you see what has become better |
+
+## BOARD_ID, HW_ID, and DV_ID
+
+<br/>
+
+A **board** contains one or several **designs**, and each design has its own **checks**:
+
+```mermaid
+flowchart LR
+    B["BOARD_ID <br/> the whole board"] --> H1["HW_ID <br/> PCB of the board"]
+    B --> H2["HW_ID <br/> module, <br/> such as a filter"]
+    B --> H3["HW_ID <br/> logic of an FPGA"]
+    H1 --> D1["DV_ID <br/> DV-ERC, DV-DRC, DV-SIM"]
+    H2 --> D2["DV_ID <br/> DV-ERC, DV-DRC, DV-SIM"]
+    H3 --> D3["DV_ID <br/> DV-RTL"]
+    CT["CT_ID <br/> test with firmware"] --> B
+
+    classDef entry fill:#1c7ed633,stroke:#1c7ed6,stroke-width:2px
+    classDef focus fill:#f08c0066,stroke:#f08c00,stroke-width:4px,font-weight:bold
+    classDef mcp fill:#7048e833,stroke:#7048e8,stroke-width:2px
+    class B entry
+    class H1,H2,H3 focus
+    class D1,D2,D3,CT mcp
+```
+
+!!! info "What the picture shows"
+    | ID | Stands for | Example |
+    |---|---|---|
+    | **BOARD_ID** | The **whole board**, real or virtual | `Board-ESP32` |
+    | **HW_ID** | **One design** in it, with its version | `HW-FILTER-001` |
+    | **DV_ID** | One **check of an `HW_ID`**, on files | `DV-DRC-001` |
+    | **CT_ID** | One **test of the whole board** | `CT-UART-001` |
+
+| Rule | Why |
+|---|---|
+| The PCB of the board is an `HW_ID` too | Its size, holes, and tracks are checked like any other design |
+| A design that is not built yet has no `BOARD_ID` | It is checked before the board exists |
+| A board has only **one version** of each design | After a change, write the new number |
+| A failed `CT_ID` with `hil` counts for **every** `HW_ID` of the board | The test sees the whole board, and cannot tell which part is wrong. The analysis finds it |
+
+You name the designs of a board with [`hw_ids`](#connect-it-with-a-real-board).
 
 ## Kinds of Verification
 
@@ -69,7 +110,7 @@ flowchart LR
 
 <br/>
 
-The number of an `HW_ID` is the **version**: `HW-AM62A7-001`, then `-002` after an improvement. These come with the server, in `mcp/pipeline_runner/hw_ids.toml`:
+An `HW_ID` is one design: the PCB of a board, a module such as a filter, or the logic of an FPGA. Its number is the **version**: `HW-AM62A7-001`, then `-002` after an improvement. These come with the server, in `mcp/pipeline_runner/hw_ids.toml`:
 
 <!-- hw-ids -->
 
@@ -108,12 +149,14 @@ tests = ["DV-DRC-008"]
 
 ### Connect It With a Real Board
 
-A finished board names its version in `devices.toml`. Then its tests with real hardware appear beside the checks of the design:
+A finished board names **all designs in it** in `devices.toml`. Then its tests with real hardware appear beside the checks of each design:
 
 ```toml
 [devices.board-a]
-hw_id = "HW-AM62A7-002"
+hw_ids = ["HW-AM62A7-002", "HW-FILTER-001"]
 ```
+
+The rules are in [BOARD_ID, HW_ID, and DV_ID](#board_id-hw_id-and-dv_id).
 
 ## Run It
 

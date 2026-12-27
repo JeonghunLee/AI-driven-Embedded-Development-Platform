@@ -646,17 +646,18 @@ def test_hardware_results_name_the_version(tmp_path, monkeypatch):
     from add_results import hw_parts
 
     def result(day, **tests):
-        data = {name.replace("_", "-"): {"mode": mode, "passed": not failed, "failed": failed, "hw_id": hw_id} for name, (mode, failed, hw_id) in tests.items()}
+        data = {name.replace("_", "-"): {"mode": mode, "passed": not failed, "failed": failed, "hw_ids": hw_ids} for name, (mode, failed, *hw_ids) in tests.items()}
         return {"job_id": f"2026010{day}-100000-t", "server": "s", "board": "none", "pipeline": f"job-{day}", "db_branch": "db_result_00", "tests": data}
 
     jobs = [
         result(1, DV_ERC_001=("mock", 1, "HW-APP-001"), DV_DRC_001=("mock", 1, "HW-APP-001")),
-        result(2, DV_ERC_001=("mock", 0, "HW-APP-001"), DV_SIM_001=("mock", 0, "")),
-        result(3, CT_UART_002=("hil", 0, "HW-APP-002"), CT_UART_001=("mock", 0, "HW-APP-002")),
+        result(2, DV_ERC_001=("mock", 0, "HW-APP-001"), DV_SIM_001=("mock", 0)),
+        result(3, CT_UART_002=("hil", 0, "HW-APP-002", "HW-FILTER-001"), CT_UART_001=("mock", 0, "HW-APP-002")),
     ]
     parts = hw_parts(jobs, {})
-    first, second = parts["hw-table"].splitlines()[2:4]
+    first, second, module = parts["hw-table"].splitlines()[2:5]
     assert first.startswith("| **HW-APP-001** | [passed](s/20260102-100000-t.md), 1 of 1 | [failed](s/20260101-100000-t.md), 0 of 1 | - | - | - | 2026-01-02 10:00 |")
     assert second.startswith("| **HW-APP-002** | - | - | - | - | [passed](s/20260103-100000-t.md), 1 of 1 |")
-    assert len(parts["hw-recent"].splitlines()) == 5 and "**failed** | 0 of 2" in parts["hw-recent"]
+    assert module.startswith("| **HW-FILTER-001** | - | - | - | - | [passed](s/20260103-100000-t.md), 1 of 1 |")  # a board has several designs
+    assert len(parts["hw-recent"].splitlines()) == 6 and "**failed** | 0 of 2" in parts["hw-recent"]
     assert "no results" in hw_parts([], {})["hw-table"]
