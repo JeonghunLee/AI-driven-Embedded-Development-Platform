@@ -68,7 +68,7 @@ project-main/
 └── patches/
     ├── PATCHES.md             # one table with all patches
     └── PATCH-UART-001/
-        ├── patch.md           # BUG_ID, TEST_ID, what it tests, before and after, analysis
+        ├── patch.md           # BUG_ID, CT_ID or DV_ID, what it tests, before and after, analysis
         └── patch.diff         # the change
 ```
 

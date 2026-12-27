@@ -1,6 +1,6 @@
 # Mock-Tests
 
-Runs many TEST_IDs in a fixed order, without hardware: the connections, then the instruments, then the board.
+Runs many CT_IDs in a fixed order, without hardware: the connections, then the instruments, then the board.
 A step that fails ends the run, because the steps after it need what it has tested.
 
 ```bash

@@ -17,7 +17,7 @@
         {
             "id": "test",
             "type": "promptString",
-            "description": "TEST_ID or group, see Board Test: List",
+            "description": "CT_ID or group, see Board Test: List",
             "default": "CT-UART-001"
         },
         {

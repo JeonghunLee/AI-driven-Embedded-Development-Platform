@@ -92,7 +92,7 @@ while IFS= read -r -d '' file; do
     cp "$file" "$before"
 done < <(find "$root"/mcp/{configs,pipeline_runner,tools,pytest} -type f -not -path '*/__pycache__/*' \
     \( -not -path '*/pipeline_runner/*.py' -o -path '*/pipeline_runner/*/*.py' \) -print0 | sort -z)
-# Tests that are no longer in the repository would use a TEST_ID twice. A changed one is kept.
+# Tests that are no longer in the repository would use a CT_ID twice. A changed one is kept.
 if [[ -d "$installed/files/pytest" ]]; then
     while IFS= read -r -d '' before; do
         name="${before#"$installed/files/"}"

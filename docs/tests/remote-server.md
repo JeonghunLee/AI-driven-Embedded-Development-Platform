@@ -11,7 +11,7 @@
     |---|---|
     | **Remote Server** | A Linux computer with boards. You and the AI agents work on it from another PC |
     | **Version** | The release of this software on the server, and how many commits it is ahead of it |
-    | **Supported TEST_IDs** | The tests that can run there. `mock` needs no hardware; `hil` needs the instrument |
+    | **Supported CT_IDs and DV_IDs** | The tests that can run there. `mock` needs no hardware; `hil` needs the instrument |
     | **Supported Pipelines** | The [pipelines](../tools/pipeline.md) that are set up there |
     | **Interface** | The connection to the Target Board: UART, JTAG, USB, or network |
     | **Equipment** | An instrument that measures or controls the board, such as an oscilloscope |

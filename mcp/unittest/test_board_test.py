@@ -58,7 +58,7 @@ def test_command(settings, tmp_path):
     assert result["folder"].endswith("-board-test")
     refused = command("run", "CT-USB-001", "--fixture-mode", "hil")
     assert refused.returncode == 2 and "for hil: CT-FTDI-*" in refused.stderr
-    assert "is not a TEST_ID" in command("run", "nothing").stderr
+    assert "is not a CT_ID or DV_ID" in command("run", "nothing").stderr
 
 
 def test_tools_count_failures(settings, flaky, connect):

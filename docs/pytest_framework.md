@@ -3,7 +3,7 @@
 <br/>
 
 !!! abstract "Pytest Framework"
-    Tests of the **target board** and of its instruments. Each test has a **TEST_ID**, and runs without hardware (`mock`) or with it (`hil`).
+    Tests of the **target board** and of its instruments. Each test has a **CT_ID**, and runs without hardware (`mock`) or with it (`hil`).
     Details: [Test Interfaces](test-framework/test-interface.md) · [Test Equipment](test-framework/test-equipment.md) · [Test Tools](test-framework/test-tools.md) · [Profilers](test-framework/profiler.md) · [Fixtures](test-framework/fixtures.md) · [Pytest Results](tests/pytest-results.md)
 
 ## Architecture
@@ -12,7 +12,7 @@
 
 ```mermaid
 flowchart LR
-    ID["TEST_ID <br/> CT-UART-001"] -.->|identifies| CASE["Test case <br/> what is checked"]
+    ID["CT_ID <br/> CT-UART-001"] -.->|identifies| CASE["Test case <br/> what is checked"]
     CASE -->|two or more functions| FIX["FIXTURE <br/> combines them"]
     CASE -->|one function| ONE["Without a fixture <br/> only this function"]
     FIX --> IF["Test Interface <br/> USB-UART, USB-JTAG, <br/> USB, network"]
@@ -36,7 +36,7 @@ flowchart LR
 
 | Layer | Folder in `mcp/pytest/` | Job |
 |---|---|---|
-| **TEST_ID** | In the marker of each test | Only the identifier: it tells one test from another |
+| **CT_ID** | In the marker of each test | Only the identifier: it tells one test from another |
 | Test case | `test_cases/` | One scenario with its checks |
 | **[Fixture](test-framework/fixtures.md)** | `fixtures/` | Only for a test that combines two or more functions: connects them, and releases them |
 | [Test Interfaces](test-framework/test-interface.md) | `test_interfaces/` | Talks to the target board |
@@ -149,7 +149,7 @@ With `hil`, the tests first run once in `mock`, so a test that is broken itself 
 
 These tests need the [test firmware](tools/esp32.md) of the pipeline `Board-ESP32` on the board, and `serial` in `devices.toml`.
 
-| TEST_ID | Checks | Result on 2026-12-26 |
+| CT_ID | Checks | Result on 2026-12-26 |
 |---|---|---|
 | **`CT-UART-002`** | 1252 bytes with difficult patterns come back unchanged | 0 wrong |
 | `CT-UART-003` | One tick each second, and none is missing | 1001.7 ms |

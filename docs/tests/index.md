@@ -14,7 +14,7 @@
 |---|---|
 | **[Results by Server](remote-server.md)** | Operating system, installed programs, interfaces, and equipment of the server that did the work |
 | **[CI/CD Results](ci-cd-results.md)** | Builds and what is on the boards, by `CI_ID` and `CD_ID`; one page for each server |
-| **[Pytest Results](pytest-results.md)** | Tests of the Target Board and its instruments, by TEST_ID |
+| **[Pytest Results](pytest-results.md)** | Tests of the Target Board and its instruments, by CT_ID |
 | **[Pipeline Results](pipeline-results.md)** | Several steps in order, such as build, flash, and test, by pipeline |
 | **[Hardware Results](hardware-results.md)** | Checks of each version of a design, by `HW_ID` |
 | **[Patch Results](patch-results.md)** | Patches of the target source, with the test that has found the bug and the analysis |

@@ -30,7 +30,7 @@ flowchart LR
 
 | Field | Test Request | Pipeline Request | CI/CD Request | Default |
 |---|---|---|---|---|
-| **What to run** | `TEST_ID` | `PIPELINE_ID` | `CI_ID`, `CD_ID`, or both | A pipeline has to be chosen |
+| **What to run** | `CT_ID` | `PIPELINE_ID` | `CI_ID`, `CD_ID`, or both | A pipeline has to be chosen |
 | **Server** | Yes | Yes | Yes | `Server-JH` |
 | Fixture Mode | `mock` or `hil` | Fixed by the pipeline | - | `mock` |
 | Commit | - | - | Only for a `CD_ID` alone: an older build | The newest build |
@@ -50,7 +50,7 @@ flowchart LR
     It is information for the maintainer. The server builds the source that it has, see [Three Forms](../tools/repeat-tests.md#three-forms).
 
 !!! info "The choices are written by a program"
-    `scripts/list_tests.py` writes every `TEST_ID`, `PIPELINE_ID`, `CI_ID`, and `CD_ID` into the forms. The CI fails if one is missing.
+    `scripts/list_tests.py` writes every `CT_ID`, `PIPELINE_ID`, `CI_ID`, and `CD_ID` into the forms. The CI fails if one is missing.
 
 ## Labels
 
@@ -60,7 +60,7 @@ flowchart LR
 |---|---|---|
 | **`test:repeat`** | You | Run the tests at the next start of the runner |
 | **`server:Server-JH`** | GitHub, from the form | The [server](../tests/remote-server.md) that runs it. All others leave the issue alone. Without this label, the first server that sees it takes it |
-| **`id:CT-UART-001`**, `id:CT-FTDI-*` | GitHub, from the form | The [TEST_ID](../pytest_framework.md) or group to run |
+| **`id:CT-UART-001`**, `id:CT-FTDI-*` | GitHub, from the form | The [CT_ID](../pytest_framework.md) or group to run |
 | `pipeline:hello` | GitHub, from the form | The **PIPELINE_ID**. Only for a pipeline, which does several steps such as build, flash, and test. Without this label, only the test runs |
 | `ci:CI-ESP32-001` | GitHub, from the form | The **CI_ID** to build and verify. It has to be in `pipelines` of [`[issues]`](configuration.md#settings-of-the-server) |
 | `cd:CD-ESP32-001` | GitHub, from the form | The **CD_ID** to bring onto its board. It has to be in `pipelines` as well, and a real board also needs `hil = true` in `[issues]` |

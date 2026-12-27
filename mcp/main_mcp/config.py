@@ -4,6 +4,7 @@ import os
 import re
 import shlex
 import tomllib
+from collections.abc import Iterable
 from dataclasses import dataclass, field, fields, replace
 from fnmatch import fnmatchcase
 from pathlib import Path
@@ -25,7 +26,14 @@ COMMON_SETTINGS = {"directory", "tools", "report", "timeout_seconds"}
 GITHUB_TOOLSETS = ("issues", "pull_requests")
 EQUIPMENT_FILES = "pytest.test_equipments.*.toml"  # like the folders mcp/pytest/test_equipments/*
 FIXTURE_MODES = ("mock", "hil")
-TEST_ID = re.compile(r"(CT|DV)-(\*|[A-Z0-9]+-(\d{3}|\*))")  # CT tests a board, and DV (Design Verification) a design
+TEST_ID = re.compile(r"(CT|DV)-(\*|[A-Z0-9]+-(\d{3}|\*))")  # CT_ID: a test of a board, DV_ID (Design Verification): of a design
+
+
+def id_name(tests: Iterable[str]) -> str:
+    """Return how tests are called, for the head of a table."""
+    kinds = {test[:2] for test in tests}
+    return "DV_ID" if kinds == {"DV"} else "CT_ID or DV_ID" if "DV" in kinds else "CT_ID"
+
 CI_ID = re.compile(r"CI-[A-Z0-9]+-\d{3}")
 CD_ID = re.compile(r"CD-[A-Z0-9]+-\d{3}")
 HW_ID = re.compile(r"HW-[A-Z0-9]+-\d{3}")  # the number is the version of the design
@@ -164,8 +172,8 @@ class PipelineConfig:
     script: str = ""  # the text of <name>.sh, whose steps are known only when it runs, instead of the four stages
     uses: list[str] = field(default_factory=list)  # instruments that the script uses; the run locks them
     timeout_seconds: float = 3600  # of the whole script
-    uses_hil: dict[str, list[str]] = field(default_factory=dict)  # instruments of a TEST_ID or group, used only in hil mode
-    test_groups: dict[str, list[str]] = field(default_factory=dict)  # own names for several TEST_IDs
+    uses_hil: dict[str, list[str]] = field(default_factory=dict)  # instruments of a CT_ID or group, used only in hil mode
+    test_groups: dict[str, list[str]] = field(default_factory=dict)  # own names for several tests
     variables: dict[str, str] = field(default_factory=dict)  # the folders and the search path of the tools, for the script
     boards: list[str] = field(default_factory=list)  # other boards that the same firmware and steps are meant for
     kind: str = "pipeline"  # or "test": only tests of mcp/pytest, a single job that also uses the runner; "CI" or "CD": one ID
@@ -479,7 +487,7 @@ def select_test(config: PipelineConfig, test_id: str | None, mode: str | None) -
     wanted = config.test_groups.get(test_id, [test_id]) if test_id else []
     if wrong := [name for name in wanted if not TEST_ID.fullmatch(name)]:
         groups = f" or a group of {config.name}: {', '.join(config.test_groups)}" if config.test_groups else ""
-        raise ToolError(f"{wrong[0]!r} is not a TEST_ID such as CT-UART-001 or CT-UART-*{groups}.")
+        raise ToolError(f"{wrong[0]!r} is not a CT_ID or DV_ID such as CT-UART-001 or DV-ERC-*{groups}.")
     test_id = ",".join(wanted)
     chosen = {name: value for name, value in (("TEST_ID", test_id), ("FIXTURE_MODE", mode)) if value}
     reads = {"FIXTURE_MODE": "--test "}  # step --test takes the mode by itself
@@ -489,7 +497,7 @@ def select_test(config: PipelineConfig, test_id: str | None, mode: str | None) -
     if mode == "hil" and config.uses_hil:
         names = [names for name in wanted for key, names in config.uses_hil.items() if fnmatchcase(name, key)]
         if not wanted or not all(any(fnmatchcase(name, key) for key in config.uses_hil) for name in wanted):
-            raise ToolError(f"{config.name} needs one of these TEST_IDs for hil: {', '.join(config.uses_hil)}.")
+            raise ToolError(f"{config.name} needs one of these CT_IDs for hil: {', '.join(config.uses_hil)}.")
         uses = list(dict.fromkeys(uses + sum(names, [])))
         chosen["EQUIPMENTS"] = ",".join(uses)  # if there are several of a kind, the tests take the one that is locked
     return replace(config, uses=uses, variables={**config.variables, **chosen})

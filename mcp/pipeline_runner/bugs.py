@@ -2,7 +2,7 @@
 
 The page of a bug is next to its record. The pages of the patches are in the project, in patches/, to be committed with the change.
 
-A bug needs a job in which its TEST_ID has failed, and a patch counts only after a job in which this test has passed.
+A bug needs a job in which its CT_ID or DV_ID has failed, and a patch counts only after a job in which this test has passed.
 So both are checked with the results, and not only claimed.
 """
 
@@ -23,7 +23,7 @@ from mcp.server.mcpserver.exceptions import ToolError
 
 from pipeline_runner.result_folders import board_of_result, find, find_job
 
-from main_mcp.config import TEST_ID, tests_folder
+from main_mcp.config import TEST_ID, id_name, tests_folder
 from pipeline_runner.results import redact
 from pipeline_runner.test_results import _values
 from sub_mcp.boards.known_tests import read_tests
@@ -94,7 +94,7 @@ class Records:
         tests = self._tests(job_id)
         failed = [name for name, test in tests.items() if test["failed"] and TEST_ID.fullmatch(name)]
         if not failed:
-            raise ToolError(f"No TEST_ID has failed in {job_id}, so there is no bug to record.")
+            raise ToolError(f"No CT_ID or DV_ID has failed in {job_id}, so there is no bug to record.")
         chosen = list(dict.fromkeys(test_ids)) or failed
         if wrong := [name for name in chosen if name not in failed]:
             raise ToolError(f"{wrong[0]} has not failed in {job_id}. Failed: {', '.join(failed)}.")
@@ -308,7 +308,7 @@ class Records:
 
 def bug_page(bug: Bug) -> str:
     rows = [
-        ("State", f"**{bug.state}**"), ("TEST_ID", ", ".join(bug.test_ids)), ("Fixture Mode", bug.mode),
+        ("State", f"**{bug.state}**"), (id_name(bug.test_ids), ", ".join(bug.test_ids)), ("Fixture Mode", bug.mode),
         ("Failed", f"{bug.failed} of {bug.runs} runs, in {bug.job_id}"), ("ISSUE_ID", f"#{bug.issue}" if bug.issue else ""),
         ("Commit with the bug", bug.commit), ("PATCH_ID", ", ".join(bug.patches)), ("Found", f"{bug.found}, by {bug.found_by}"),
     ]  # fmt: skip
@@ -319,11 +319,11 @@ def bug_page(bug: Bug) -> str:
 def patch_page(patch: Patch) -> str:
     rows = [
         ("PATCH_ID", patch.patch_id), ("State", f"**{patch.state}**"), ("BUG_ID", f"{patch.bug_id}: {patch.bug}" if patch.bug else patch.bug_id),
-        ("ISSUE_ID", f"#{patch.issue}" if patch.issue else ""), ("TEST_ID", ", ".join(test["test_id"] for test in patch.tests)),
+        ("ISSUE_ID", f"#{patch.issue}" if patch.issue else ""), (id_name(test["test_id"] for test in patch.tests), ", ".join(test["test_id"] for test in patch.tests)),
         ("Fixture Mode", patch.mode), ("Analysis", _cell(patch.root_cause)), ("Source", ", ".join(f"`{place}`" for place in patch.references)),
         ("Fix", patch.summary), ("Commit", patch.commit), ("Failed in", patch.failed_job), ("Verified in", patch.verified_job), ("Tested build", patch.tested),
     ]  # fmt: skip
-    tests = "| TEST_ID | What it tests | Before the patch | After the patch |\n|---|---|---|---|\n" + "".join(
+    tests = f"| {id_name(test['test_id'] for test in patch.tests)} | What it tests | Before the patch | After the patch |\n|---|---|---|---|\n" + "".join(
         f"| {test['test_id']} | {_cell(test['description']) or '-'} | {test['before']} | {test['after'] or 'Not verified yet'} |\n" for test in patch.tests
     )
     history = "".join(f"- {line}\n" for line in patch.history)
@@ -342,7 +342,7 @@ def patch_list(patches: list[Patch]) -> str:
     )
     return (
         "# Patches\n\nThe MCP server writes this page. Do not change it by hand.\n\n"
-        "| PATCH_ID | State | BUG_ID | TEST_ID and what it tests | Result before and after | Analysis | Fix | Commit |\n|---|---|---|---|---|---|---|---|\n" + rows
+        "| PATCH_ID | State | BUG_ID | Test, and what it checks | Result before and after | Analysis | Fix | Commit |\n|---|---|---|---|---|---|---|---|\n" + rows
     )
 
 

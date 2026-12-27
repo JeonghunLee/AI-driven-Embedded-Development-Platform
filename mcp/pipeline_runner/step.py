@@ -17,7 +17,7 @@ step <name> --with TOOL <command>          run it with perf, memcheck, helgrind,
 step flash                                flash the firmware of the TOML file
 step build --ci CI_ID                     build and verify, and keep the build, see ci_cd_ids.toml
 step flash --cd CD_ID[@COMMIT]            bring the newest kept build, or the one of a commit, onto the board
-step <name> --test TEST_ID[,TEST_ID ...]  run tests of mcp/pytest, or groups such as CT-UART-*
+step <name> --test CT_ID[,DV_ID ...]      run tests of mcp/pytest, or groups such as CT-UART-*
                                           (--mode mock or hil; default: $FIXTURE_MODE, or mock)
 step <name> --expect TEXT [--send TEXT]   wait for a text on the UART
 step <name> --uart "COMMAND"              run a command on the console of the board

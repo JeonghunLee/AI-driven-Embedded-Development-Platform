@@ -47,7 +47,7 @@ flowchart LR
 | **`statistics`** | Table | `runs`, `failed_runs`, `failure_percent`, the range `lowest_percent` to `highest_percent` with 95% confidence, and `failures_by_step` |
 | `interval_seconds` | Number | Pause between two runs |
 | `failed_runs` | List | Numbers of the runs that failed |
-| `tests` | Table | For each `TEST_ID`: `mode`, how often it `passed`, `failed`, and was `skipped`, `seconds` of the last run, and `values` with the smallest, largest, and last number |
+| `tests` | Table | For each `CT_ID` or `DV_ID`: `mode`, how often it `passed`, `failed`, and was `skipped`, `seconds` of the last run, and `values` with the smallest, largest, and last number |
 
 ## Report of a Run
 

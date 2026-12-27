@@ -163,7 +163,7 @@ The camera shows **where** it is hot, not why. Measure the voltage and current t
 
 <!-- tests:THERMAL -->
 
-| TEST_ID | What it checks | Fixture | mock | hil |
+| CT_ID | What it checks | Fixture | mock | hil |
 |---|---|---|---|---|
 | `CT-THERMAL-001` | Take a thermal image of the board and check its range | - | **Yes** | Not yet |
 | `CT-THERMAL-002` | Check the temperature of each part of the board under load | - | **Yes** | Not yet |

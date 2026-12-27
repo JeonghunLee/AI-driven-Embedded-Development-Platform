@@ -16,23 +16,24 @@ config:
 flowchart LR
     I["ISSUE_ID <br/> request"] ==>|only CI/CD| CICD
     I ==>|everything| P
-    I ==>|only tests| T
+    I ==>|only tests| CT
     subgraph WORK["WORK: can be repeated"]
         subgraph CICD["CI/CD"]
             CI["CI_ID <br/> build"] --> CD["CD_ID <br/> flash"]
         end
         P["PIPELINE_ID"] --> CICD
-        P --> T["TEST_ID <br/> CT-*, DV-*"]
+        P --> CT["CT_ID <br/> test of a board"]
+        P --> DV["DV_ID <br/> test of a design"]
     end
     subgraph THING["WHAT IS TESTED"]
         B["BOARD_ID <br/> board"]
         H["HW_ID <br/> design"] -->|is built as| B
     end
     CICD --> B
-    T -->|CT| B
-    T -->|DV| H
+    CT -->|tests| B
+    DV -->|checks| H
     WORK -->|each run <br/> is kept| J[("JOB_ID <br/> results")]
-    T -->|failed, <br/> analyzed| BUG["BUG_ID <br/> problem"]
+    CT & DV -->|failed, <br/> analyzed| BUG["BUG_ID <br/> problem"]
     BUG --> F["PATCH_ID <br/> change"]
     F -->|build and <br/> test again| P
 
@@ -41,7 +42,7 @@ flowchart LR
     classDef result fill:#2f9e4433,stroke:#2f9e44,stroke-width:2px
     classDef focus fill:#f08c0066,stroke:#f08c00,stroke-width:4px,font-weight:bold
     class I entry
-    class CI,CD,T,P build
+    class CI,CD,CT,DV,P build
     class H,B focus
     class J,BUG,F result
     style CICD fill:#7048e822,stroke:#7048e8
@@ -52,11 +53,11 @@ flowchart LR
 !!! info "What the picture shows"
     | Part | Meaning |
     |---|---|
-    | **Request** | Somebody asks for a run on GitHub. One issue asks for **one** of three: a `PIPELINE_ID`, `TEST_ID`s of a board, or a `CI_ID`, a `CD_ID`, or both. Each has its own [form](specification/issue-forms.md) |
+    | **Request** | Somebody asks for a run on GitHub. One issue asks for **one** of three: a `PIPELINE_ID`, `CT_ID`s, or a `CI_ID`, a `CD_ID`, or both. Each has its own [form](specification/issue-forms.md) |
     | **Work** | Is defined once and runs as often as you want |
-    | **What is tested** | A design as files, or a board that was made from it |
+    | **What is tested** | **`HW_ID`**: one version of a design as files, such as a PCB. **`BOARD_ID`**: a board that runs. A `DV_ID` checks the design, and a `CT_ID` tests the board |
     | **JOB_ID** | **Keeps the results** of one execution. It leads to nothing else: you look into it |
-    | **BUG_ID, PATCH_ID** | Come after a **failed `TEST_ID`**: first the analysis, then the change, and then the same test again |
+    | **BUG_ID, PATCH_ID** | Come after a **failed `CT_ID` or `DV_ID`**: first the analysis, then the change, and then the same test again |
 
 ## All IDs
 
@@ -68,11 +69,12 @@ flowchart LR
 | **Work** | **PIPELINE_ID** | A list of steps in a fixed order: CI, CD, tests, or only tests | **Run everything** with one command | `Board-ESP32` |
 | | **CI_ID** | Steps that build and verify one source | **Build** in a [fixed environment](pipeline/ci.md#environment-of-a-ci_id), find mistakes without a board, and keep the build for CD | `CI-ESP32-001` |
 | | **CD_ID** | One board, and the `CI_ID` whose build it gets | **Deploy and flash** with its [flash settings](pipeline/cd.md#flash-settings-of-a-cd_id), also an older build to go back | `CD-ESP32-001` |
-| | **TEST_ID** | One test with [pytest](pytest_framework.md), or a group of them | **Check** one function of a board (`CT`), or one property of a design (`DV`) | `CT-UART-001`, `DV-ERC-001` |
+| | **CT_ID** | One test of a **board** with [pytest](pytest_framework.md), or a group of them | **Check** one function of the board, with `mock` or `hil` | `CT-UART-001` |
+| | **DV_ID** | One test of a **design** with pytest, or a group of them: a circuit board (PCB), or the logic of an FPGA | **Check** one property of the design, before a board exists | `DV-ERC-001` |
 | **What is tested** | **HW_ID** | One **version** of a hardware design: a circuit board, or the logic of an FPGA | **Improve** a design step by step, and compare its versions | `HW-AM62A7-001` |
 | | **BOARD_ID** | The name of a real or virtual board in `devices.toml` | **Keep together** what its jobs share: builds, bugs, patches, reports, and captures | `Board-ESP32` |
 | **Record** | **JOB_ID** | One execution: its time, and what ran | **Find** one result again | `20260115-100000-hello` |
-| | **BUG_ID** | A problem that has to be fixed, written **after the analysis** of a failed `TEST_ID` | **Keep** what fails, where in the source, and why, until it is fixed | `BUG-UART-001` |
+| | **BUG_ID** | A problem that has to be fixed, written **after the analysis** of a failed `CT_ID` or `DV_ID` | **Keep** what fails, where in the source, and why, until it is fixed | `BUG-UART-001` |
 | | **PATCH_ID** | One change of the target source for a `BUG_ID` | **Fix** the bug: propose, approve, and prove the change | `PATCH-UART-001` |
 
 ## How a Name Is Built
@@ -91,7 +93,8 @@ Most names have three parts: `CI-ESP32-001`.
 |---|---|---|---|
 | **CI_ID** | `CI-<GROUP>-<NNN>` | The next free one | You |
 | **CD_ID** | `CD-<GROUP>-<NNN>` | The next free one | You |
-| **TEST_ID** | `CT-<GROUP>-<NNN>`, `DV-<ERC, DRC, SIM, or RTL>-<NNN>` | The next free one; `*` instead of it means the whole group | Who writes the test |
+| **CT_ID** | `CT-<GROUP>-<NNN>` | The next free one; `*` instead of it means the whole group | Who writes the test |
+| **DV_ID** | `DV-<ERC, DRC, SIM, or RTL>-<NNN>` | The same | Who writes the test |
 | **HW_ID** | `HW-<DESIGN>-<NNN>` | The **version** of the design | You |
 | **BUG_ID** | `BUG-<GROUP>-<NNN>` | The next free one of the server; the group is that of the test | The server |
 | **PATCH_ID** | `PATCH-<GROUP>-<NNN>` | The same | The server |
@@ -105,7 +108,7 @@ Most names have three parts: `CI-ESP32-001`.
 
 ### CT and DV
 
-A `TEST_ID` starts with the stage that it belongs to:
+The name of a test starts with its kind:
 
 | Start | Stage | Checks | Groups |
 |---|---|---|---|
@@ -118,13 +121,13 @@ A `TEST_ID` starts with the stage that it belongs to:
 
 | From | To | Why |
 |---|---|---|
-| ISSUE_ID | PIPELINE_ID, CI_ID, CD_ID, TEST_ID | An issue asks for a pipeline, for a test of a board (`CT`), or for CI and CD. The checks of a design (`DV`) are only started on the server |
+| ISSUE_ID | PIPELINE_ID, CI_ID, CD_ID, CT_ID | An issue asks for a pipeline, for a test of a board (`CT`), or for CI and CD. The checks of a design (`DV`) are only started on the server |
 | CI_ID | CD_ID | CD takes exactly the build that CI has kept |
 | CD_ID | BOARD_ID | Each `CD_ID` names its board |
 | **HW_ID** | **HW_ID** | `based_on`: the version that it was made from |
 | **HW_ID** | **BOARD_ID** | `hw_id` in `devices.toml`: the board was made from this version |
-| HW_ID | TEST_ID | `tests`: the `DV-*` tests that verify this design |
-| **TEST_ID** | **BUG_ID** | A bug always names the test that shows it. Without this test, nobody can prove that it is fixed |
+| HW_ID | DV_ID | `tests`: the `DV-*` tests that verify this design |
+| **CT_ID, DV_ID** | **BUG_ID** | A bug always names the test that shows it. Without this test, nobody can prove that it is fixed |
 | **BUG_ID** | **PATCH_ID** | A bug can need several patches, and a patch belongs to one bug |
 | PATCH_ID | JOB_ID | The job in which the same test has passed proves the patch |
 
@@ -138,11 +141,12 @@ A `TEST_ID` starts with the stage that it belongs to:
 | **PIPELINE_ID** | The folder in `mcp/pipeline_runner/` | `lnxdev-pipeline run hello` | `pipeline:` | [Pipeline Results](tests/pipeline-results.md) |
 | **CI_ID** | `mcp/pipeline_runner/ci_cd_ids.toml` | `lnxdev-pipeline run CI-HELLO-001` | `ci:` | [CI/CD Results](tests/ci-cd-results.md) |
 | **CD_ID** | The same file | `lnxdev-pipeline run CD-HELLO-001` | `cd:` | [CI/CD Results](tests/ci-cd-results.md) |
-| **TEST_ID** | The marker of a test in `mcp/pytest/` | `lnxdev-board-test run CT-UART-001` | `id:`, only for `CT` | [Pytest Results](tests/pytest-results.md) |
+| **CT_ID** | The marker of a test in `mcp/pytest/` | `lnxdev-board-test run CT-UART-001` | `id:` | [Pytest Results](tests/pytest-results.md) |
 | **HW_ID** | `mcp/pipeline_runner/hw_ids.toml` | With its tests: `lnxdev-board-test run "DV-*"`, or `lnxdev-pipeline run PCB-Check` | - | [Hardware Results](tests/hardware-results.md) |
 | **BOARD_ID** | `mcp/configs/devices.toml` | - | - | [Results by Server](tests/remote-server.md) |
 | **JOB_ID** | The server gives it | - | - | Its own page |
-| **BUG_ID** | Written after the analysis of a failed `TEST_ID` | `report_bug`, `get_bugs` | - | [Patch Results](tests/patch-results.md); the answer to an issue names it |
+| **DV_ID** | The marker of a test in `mcp/pytest/` | `lnxdev-board-test run DV-ERC-001` | - | [Hardware Results](tests/hardware-results.md) |
+| **BUG_ID** | Written after the analysis of a failed `CT_ID` or `DV_ID` | `report_bug`, `get_bugs` | - | [Patch Results](tests/patch-results.md); the answer to an issue names it |
 | **PATCH_ID** | Written for a `BUG_ID` | `propose_patch`, `update_patch` | - | [Patch Results](tests/patch-results.md) |
 
 ### Folders
@@ -158,10 +162,10 @@ The folders of the workspace have the same names:
 │   │   ├── <PIPELINE_ID>/                  # settings and steps
 │   │   ├── ci_cd_ids.toml                  # CI_ID and CD_ID
 │   │   └── hw_ids.toml                     # HW_ID
-│   └── pytest/test_cases/                  # TEST_ID, in the marker of each test
+│   └── pytest/test_cases/                  # CT_ID or DV_ID, in the marker of each test
 └── result/
     ├── <BOARD_ID>/
-    │   ├── <JOB_ID>/run-001/test/<TEST_ID>.json
+    │   ├── <JOB_ID>/run-001/test/<CT_ID>.json
     │   ├── builds/<CI_ID>/<commit>/        # CD_ID takes the build from here
     │   ├── bugs/<BUG_ID>/
     │   └── patches/<PATCH_ID>/
@@ -189,19 +193,31 @@ The folders of the workspace have the same names:
     | Reason | Example |
     |---|---|
     | **Each one can run alone** | Only build, or only flash the board again |
-    | **Each one can be used again** | One `CI_ID` for several boards, one `TEST_ID` in several pipelines |
+    | **Each one can be used again** | One `CI_ID` for several boards, one `CT_ID` in several pipelines |
     | **A failure says where it belongs** | `CI-ESP32-001` failed: the source. `CD-ESP32-001` failed: the connection to the board |
 
-!!! question "Why TEST_ID, and not CT_ID"
-    CI and CD are **one job** each: build this source, flash this board. CT is **divided into many small tests**, and each one has its own ID:
+!!! question "Why CT_ID and DV_ID, and not one name"
+    They check different things, so the first two letters already tell which one it is:
+
+    | | **CT_ID** | **DV_ID** |
+    |---|---|---|
+    | **Checks** | A **board** that runs, real or virtual | A **design** that is still a file: PCB, circuit, or the logic of an FPGA |
+    | Stage | Continuous Testing, after CI and CD | Design Verification, before a board exists |
+    | `mock` and `hil` | Both | Only files, so no board |
+    | From a GitHub issue | Yes | No, only on the server |
+
+    Both are tests with pytest and run with the same commands. So the commands and stored results have one name for both: `--test-id`, `$TEST_ID`, and `test_id`.
+
+!!! question "Why are there so many CT_IDs"
+    CI and CD are **one job** each: build this source, flash this board. CT is **divided into many small tests**:
 
     | Divided by | Example |
     |---|---|
     | **Function** | `CT-UART-*`, `CT-JTAG-*`, `CT-NETWORK-*`, `CT-PROFILE-*` |
     | **Single check** | `CT-UART-001`, `CT-UART-002`, ... |
-    | **With or without hardware** | The same `TEST_ID` as `mock` or `hil` |
+    | **With or without hardware** | The same `CT_ID` as `mock` or `hil` |
 
-    So a failure names the exact check, only this one is repeated, and one `TEST_ID` fits into several pipelines. `CT` and `DV` are the stage, and `TEST_ID` is a single test in it.
+    So a failure names the exact check, only this one is repeated, and one `CT_ID` fits into several pipelines.
 
 !!! question "Why HW_ID, and not PCB_ID"
     Not every hardware design is a circuit board: the logic of an FPGA also has versions, and its own checks. One ID for both keeps them together.

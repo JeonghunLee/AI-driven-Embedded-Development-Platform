@@ -14,9 +14,9 @@
 
 ```mermaid
 flowchart LR
-    T["TEST_ID <br/> failed"] --> B["BUG_ID <br/> analysis"]
+    T["CT_ID or DV_ID <br/> failed"] --> B["BUG_ID <br/> analysis"]
     B --> P["PATCH_ID <br/> fix"]
-    P --> V["Same TEST_ID <br/> passed"]
+    P --> V["Same test <br/> passed"]
     P --> F["Your project <br/> patches/"]
     V --> S["Patch Results <br/> this page"]
 

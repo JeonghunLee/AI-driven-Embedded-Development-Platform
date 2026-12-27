@@ -192,7 +192,7 @@ All pins are inputs again after each block, also when a test fails.
 
 <!-- tests:FTDI -->
 
-| TEST_ID | What it checks | Fixture | mock | hil |
+| CT_ID | What it checks | Fixture | mock | hil |
 |---|---|---|---|---|
 | `CT-FTDI-001` | Check each MPSSE channel with the loopback inside the chip | - | **Yes** | **Yes** |
 | `CT-FTDI-002` | Check that the MPSSE engine of each channel answers invalid commands | - | **Yes** | **Yes** |
@@ -264,7 +264,7 @@ The Analog Discovery 2: several instruments in one box. Its real tests need Adep
 
 <!-- tests:DIGILENT -->
 
-| TEST_ID | What it checks | Fixture | mock | hil |
+| CT_ID | What it checks | Fixture | mock | hil |
 |---|---|---|---|---|
 | `CT-DIGILENT-001` | Read the USB supply and temperature of the Digilent device | - | **Yes** | **Yes** |
 | `CT-DIGILENT-002` | Capture both oscilloscope channels with open inputs | - | **Yes** | **Yes** |
@@ -341,7 +341,7 @@ logic2 = "127.0.0.1:10430"
 
 <!-- tests:SALEAE -->
 
-| TEST_ID | What it checks | Fixture | mock | hil |
+| CT_ID | What it checks | Fixture | mock | hil |
 |---|---|---|---|---|
 | `CT-SALEAE-001` | Record four digital channels of a Saleae with open inputs | - | **Yes** | **Yes** |
 | `CT-SALEAE-002` | Record two analog channels of a Saleae with open inputs, and measure their noise | - | **Yes** | **Yes** |
@@ -412,7 +412,7 @@ flowchart LR
 
 <!-- tests:BENCH -->
 
-| TEST_ID | What it checks | Fixture | mock | hil |
+| CT_ID | What it checks | Fixture | mock | hil |
 |---|---|---|---|---|
 | `CT-BENCH-001` | Voltage and current of the board after power on, and none after power off | `FIXTURE-005` | **Yes** | Drives the power supply of the board |
 | `CT-BENCH-002` | Edges and frequency of the digital signals of the board | `FIXTURE-005` | **Yes** | Drives the power supply of the board |
@@ -534,7 +534,7 @@ The board (DevKitC-1) has two ports, and they do different things.
 
 <!-- tests:SNIFFER -->
 
-| TEST_ID | What it checks | Fixture | mock | hil |
+| CT_ID | What it checks | Fixture | mock | hil |
 |---|---|---|---|---|
 | `CT-SNIFFER-001` | Receive Wi-Fi frames through USB: complete, in the order of time, and only of the chosen channel | `FIXTURE-026` | **Yes** | **Yes** |
 | `CT-SNIFFER-002` | Hear the target board, and measure how strong its signal is | `FIXTURE-026` | **Yes** | **Yes** |

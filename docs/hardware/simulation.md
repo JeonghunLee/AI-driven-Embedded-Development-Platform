@@ -43,7 +43,7 @@ flowchart LR
 
 <!-- tests:SIM -->
 
-| TEST_ID | What it checks | Fixture | mock | hil |
+| DV_ID | What it checks | Fixture | mock | hil |
 |---|---|---|---|---|
 | `DV-SIM-001` | Simulate a low-pass filter with ngspice, and check its cutoff frequency with two capacitors | `FIXTURE-024` | **Yes** | Not needed |
 | `DV-SIM-002` | Simulate the start of a 3.3 V supply with ngspice: time, overshoot, and final voltage | `FIXTURE-024` | **Yes** | Not needed |

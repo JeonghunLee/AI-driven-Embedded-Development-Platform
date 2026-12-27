@@ -39,7 +39,7 @@ It tells **whether** a test passes. Two needs were left open: many agents that s
 
 <br/>
 
-This server takes over the tests, with the same TEST_IDs, and adds what is around them:
+This server takes over the tests, with the same names, and adds what is around them:
 
 | | AI-driven-CI-CT | This project |
 |---|---|---|

@@ -157,7 +157,7 @@ def test_only_a_test_needs_no_pipeline(run, tmp_path):
     output, edits, [comment] = run(["id:CT-UART-001", "mode:mock", "repeat:2", "interval:1"])
     assert "| Pause between runs | 1 s |" in comment
     assert output == "#7: test:passed\n", comment
-    assert "2 of 2 runs passed" in comment and "| TEST_ID | CT-UART-001 |" in comment and "| **Target Board** | imitated (mock) |" in comment
+    assert "2 of 2 runs passed" in comment and "| CT_ID | CT-UART-001 |" in comment and "| **Target Board** | imitated (mock) |" in comment
     assert "| PIPELINE_ID | - |" in comment and "| Step |" not in comment
 
 

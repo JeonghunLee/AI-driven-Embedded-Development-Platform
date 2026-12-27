@@ -164,7 +164,7 @@ def test_wrong_bugs(records, tmp_path, change, reason):
 
 
 def test_only_real_jobs_and_names(records, tmp_path):
-    with pytest.raises(ToolError, match="No TEST_ID has failed"):
+    with pytest.raises(ToolError, match="No CT_ID or DV_ID has failed"):
         report(records, job(tmp_path, "good", CT_UART_001=(1, 0)))
     for name in ("../x", "20260101-000000-none"):
         with pytest.raises(ToolError, match=re.escape(name)):

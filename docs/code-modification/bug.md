@@ -8,7 +8,7 @@
 
 ```mermaid
 flowchart LR
-    T["TEST_ID <br/> failed"] --> G["Known? <br/> get_bugs"]
+    T["CT_ID or DV_ID <br/> failed"] --> G["Known? <br/> get_bugs"]
     G -->|yes| O["Existing BUG_ID"]
     G -->|no| A["Analysis"]
     A --> R["REPORT_BUG <br/> new BUG_ID"]
@@ -62,7 +62,7 @@ It is kept in `result/<BOARD_ID>/bugs/<BUG_ID>/`, as `bug.md` for people and `bu
 | State of a bug | Meaning |
 |---|---|
 | **open** | Analyzed, and has to be fixed |
-| **closed** | A patch has passed the `TEST_ID` of the bug |
+| **closed** | A patch has passed the test of the bug |
 
 A bug is closed by the server when its patch is verified, never by hand.
 

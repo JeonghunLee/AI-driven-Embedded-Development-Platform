@@ -37,7 +37,7 @@ flowchart LR
 
 <!-- tests:ERC -->
 
-| TEST_ID | What it checks | Fixture | mock | hil |
+| DV_ID | What it checks | Fixture | mock | hil |
 |---|---|---|---|---|
 | `DV-ERC-001` | ERC with KiCad: the circuit diagram has no mistake, and a pin without a connection is found | `FIXTURE-025` | **Yes** | Not needed |
 
