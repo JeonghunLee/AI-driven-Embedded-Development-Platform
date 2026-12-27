@@ -101,6 +101,33 @@ PIPELINE_ID  Board-ESP32
 !!! info "run-001 is no ID"
     A job that is repeated 100 times has **one** `RUN_ID`. Inside its folder, each repetition has a number: `run-001` to `run-100`.
 
+    Each repetition is **stored separately**, with its own results and logs, so one failure among 100 runs can still be examined.
+
+### What a RUN_ID Records
+
+<br/>
+
+A pipeline has several IDs. All of them are kept below its one `RUN_ID`:
+
+```text
+RUN_ID  20260115-100000-Board-ESP32
+├── report.json                 PIPELINE_ID, BOARD_ID, HW_ID, and the statistics of all repetitions
+├── run-001                     first repetition
+│   ├── report.json             each step with its CI_ID or CD_ID, and which build was on the board
+│   ├── test/<CT_ID>.json       result of each test
+│   └── logs/                   UART
+└── run-002                     second repetition, with the same files
+```
+
+| Recorded ID | Where | Answers |
+|---|---|---|
+| **PIPELINE_ID** | `report.json` | What was started |
+| **CI_ID**, **CD_ID** | `run-001/report.json` | Which build was made, and which one was on the board |
+| **CT_ID**, **DV_ID** | `report.json` for all repetitions, `run-001/test/` for one | Which test has failed, and how often |
+| **BOARD_ID**, **HW_ID** | `report.json` | On which board, with which version of the hardware |
+
+All fields are in the [Result Format](specification/result-format.md).
+
 ## How a Name Is Built
 
 <br/>
