@@ -1,0 +1,57 @@
+{
+  "run_id": "20261228-022849-board-test",
+  "server": "Server-JH",
+  "started": "2026-12-28T02:28:51+09:00",
+  "step": "test.tests",
+  "status": "passed",
+  "seconds": 1.4,
+  "values": {},
+  "tests": {
+    "CT-SALEAE-002": {
+      "mode": "mock",
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 0.001,
+      "values": {
+        "noise_volt": [
+          0.02,
+          0.02,
+          0.02
+        ],
+        "A0_min": [
+          -0.01,
+          -0.01,
+          -0.01
+        ],
+        "A0_max": [
+          0.01,
+          0.01,
+          0.01
+        ],
+        "A1_min": [
+          -0.01,
+          -0.01,
+          -0.01
+        ],
+        "A1_max": [
+          0.01,
+          0.01,
+          0.01
+        ]
+      },
+      "description": "Record two analog channels of a Saleae with open inputs, and measure their noise",
+      "category": "functional",
+      "fixture_id": "",
+      "picture": "The noise of two analog inputs with nothing connected. It should stay close to 0 V. A large wave means that a wire is still connected.",
+      "sources": "",
+      "why": "",
+      "measured": "",
+      "terms": {},
+      "hw_ids": []
+    }
+  },
+  "failure": "",
+  "issues": [],
+  "log": "run-002-test-tests.log"
+}
