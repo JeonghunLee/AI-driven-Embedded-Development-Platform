@@ -5,7 +5,7 @@
 !!! abstract "Pipeline Runner"
     Runs **two or more steps in order**, from the first to the last, and reports the result: build (**CI**), deploy and flash (**CD**), and test (**CT**).
     One command starts it, **without MCP** or through it. The agent analyzes only the **errors and warnings**. A single test is a job of [Pytest](../pytest_framework.md).
-    [Pipeline Plan](../pipeline-plan.md) · [GitHub Issue-driven Testing](repeat-tests.md)
+    [CI/CD/CT Pipeline](../pipeline/overview.md) · [Pipeline Plan](../pipeline-plan.md) · [GitHub Issue-driven Workflow](repeat-tests.md)
 
 ## What Is a Pipeline
 
@@ -86,6 +86,42 @@ flowchart TB
     style Tools fill:#1c7ed611,stroke:#1c7ed6,stroke-dasharray:5 5
     style Pipe fill:#f08c0011,stroke:#f08c00,stroke-dasharray:5 5
 ```
+
+**Build and deploy are not required.** A pipeline can also have only tests, for a board that is ready:
+
+```mermaid
+flowchart TB
+    subgraph All["Build, deploy, and test: after a change of the source"]
+        direction LR
+        S1["Start"] --> B["CI <br/> Build"] --> F["CD <br/> Deploy, flash"] --> T["TEST"] --> R1["REPORT"]
+    end
+    subgraph Only["Only tests: the board already has its firmware"]
+        direction LR
+        S2["Start"] --> T1["TEST 1 <br/> CT-UART-002"] --> T2["TEST 2 <br/> CT-JTAG-001"] --> T3["TEST 3 <br/> CT-ESP32-001"] --> R2["REPORT"]
+    end
+    All ~~~ Only
+
+    classDef entry fill:#1c7ed633,stroke:#1c7ed6,stroke-width:2px
+    classDef build fill:#7048e833,stroke:#7048e8,stroke-width:2px
+    classDef result fill:#2f9e4433,stroke:#2f9e44,stroke-width:2px
+    classDef focus fill:#f08c0033,stroke:#f08c00,stroke-width:4px,font-weight:bold
+    class S1,S2 entry
+    class B,F build
+    class R1,R2 result
+    class T,T1,T2,T3 focus
+    style All fill:#7048e811,stroke:#7048e8,stroke-dasharray:5 5
+    style Only fill:#f08c0011,stroke:#f08c00,stroke-dasharray:5 5
+```
+
+!!! info "How to read the picture"
+    | Pipeline | When | Example |
+    |---|---|---|
+    | **Build, deploy, and test** | The source has changed | `hello`, `Board-ESP32` |
+    | **Only tests** | The firmware stays the same, and several tests run in a fixed order | `Mock-Tests`, `Board-ESP32-Check` |
+
+    You choose the steps, for example also only build and deploy. A **single** test needs no pipeline: `lnxdev-board-test run CT-UART-001`.
+
+What a pipeline gives you, with or without a build:
 
 | Reason | What it means |
 |---|---|
@@ -217,7 +253,7 @@ The report goes to these places after a run. A report that fails never changes t
 | Local LLM | `report = ["local-llm"]` | A summary of the errors and warnings in `report.md`, once after the last run |
 | **DB Branch on GitHub** | `report = ["db-branch"]` | The report and SVG captures, on this site as well, see [Test Results](../tests/index.md) |
 | DB Branch, only for this run | `--publish` of `lnxdev-pipeline run` and `lnxdev-board-test run` | The same, without a change of the settings |
-| GitHub issue | Label `test:repeat` | See [GitHub Issue-driven Testing](repeat-tests.md); not in `report` yet |
+| GitHub issue | Label `test:repeat` | See [GitHub Issue-driven Workflow](repeat-tests.md); not in `report` yet |
 
 `report.md` has one row for **each test** of all runs: how often it passed and failed, and between which limits its values were. The tests of `mcp/pytest/` do this by themselves. For other test programs, let them write a **JUnit** file into `$RUN_DIR/test/`:
 
@@ -564,4 +600,4 @@ With `-c`, a run after the first one skips build, deploy, and flash:
     On real hardware, agents must ask for approval before `run_pipeline`. Do not use `lnxdev-main_mcp use` for the same device inside a step: it would wait for the lock of the run.
 
 !!! success "Next"
-    Repeat a pipeline from a GitHub issue with [GitHub Issue-driven Testing](repeat-tests.md). Explain a crash with [Crash Analysis](crash-analysis.md), or look closer with [Serial and GDB](serial-and-gdb.md) and [Profilers](../test-framework/profiler.md).
+    Repeat a pipeline from a GitHub issue with [GitHub Issue-driven Workflow](repeat-tests.md). Explain a crash with [Crash Analysis](crash-analysis.md), or look closer with [Serial and GDB](serial-and-gdb.md) and [Profilers](../test-framework/profiler.md).

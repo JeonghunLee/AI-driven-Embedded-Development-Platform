@@ -146,7 +146,7 @@ They are only in the repository, in `scripts/`.
 | `lnxdev-report` | `documents.py` | You, to get the report of a job as HTML or Word, see [Reports](tools/pipeline.md#reports) |
 | `lnxdev-pytest` | `process_name.py` | A step of a pipeline: pytest with a name of its own in `htop` |
 | `lnxdev-github-mcp` | `github.py` | An agent, and the issue runner, see [GitHub MCP](tools/github-mcp.md) |
-| `lnxdev-mcp-issues` | `issues.py` | cron, see [GitHub Issue-driven Testing](tools/repeat-tests.md) |
+| `lnxdev-mcp-issues` | `issues.py` | cron, see [GitHub Issue-driven Workflow](tools/repeat-tests.md) |
 
 All names, also those that `htop` shows, are in [Process Names](workspace.md#process-names).
 

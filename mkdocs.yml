@@ -43,6 +43,13 @@ nav:
           - Overview: target-board.md
           - Virtual Board (QEMU): tools/virtual-board.md
           - ESP32 (ESP-IDF): tools/esp32.md
+  - CI/CD/CT Pipeline:
+      - Overview: pipeline/overview.md
+      - Continuous Integration (CI): pipeline/ci.md
+      - Continuous Deployment (CD): pipeline/cd.md
+      - Continuous Testing (CT): pipeline/ct.md
+      - Pipeline Runner: tools/pipeline.md
+      - GitHub Issue-driven Workflow: tools/repeat-tests.md
   - Test Automation:
       - Pytest Framework:
           - Overview: pytest_framework.md
@@ -51,8 +58,6 @@ nav:
           - Test Tools: test-framework/test-tools.md
           - Profilers: test-framework/profiler.md
           - Fixtures: test-framework/fixtures.md
-      - Pipeline Runner: tools/pipeline.md
-      - GitHub Issue-driven Testing: tools/repeat-tests.md
   - Test & Analysis Guide:
       - Linux Analysis: linux-analysis.md
   - Test Results:

@@ -1,8 +1,8 @@
-# GitHub Issue-driven Testing
+# GitHub Issue-driven Workflow
 
 <br/>
 
-!!! abstract "GitHub Issue-driven Testing"
+!!! abstract "GitHub Issue-driven Workflow"
     Label a GitHub issue to run a [test](../pytest_framework.md) or a [pipeline](pipeline.md) many times and find failures that happen only sometimes.
     The [Local LLM](local-llm.md) groups the failures, and an AI agent analyzes only the issues that need it.
 
@@ -72,20 +72,23 @@ Both also have the server, the number of runs, and the pause. An issue with the 
 
 To repeat the tests, add `test:repeat` again.
 
-!!! example "Screen: a request and its answer"
-    [Issue 8](https://github.com/JeonghunLee/MCP-based-Linux-Development-Server/issues/8), from the top to the bottom. It is from before single tests had no pipeline any more, so it still shows the pipeline `ct`.
+## Four IDs in an Issue
 
-    ![GitHub issue with the choices of the form, the labels on the right, the history of the labels, and the comment with the test result](../imgs/issue_test_result.png)
+<br/>
 
-    | On the screen | Meaning |
-    |---|---|
-    | **Text at the top** | What you chose in the form: test, mode, and number of runs |
-    | **Labels** on the right | The same choices as labels, and the result: `test:passed` |
-    | `github-actions added` | GitHub has made the labels from the form |
-    | **`test:repeat`** | A maintainer has started the test. The runner removes this label at once |
-    | `test:running` | The server is working on it |
-    | **`Test Result: 10 of 10 runs passed`** | The answer of the server, with a link to the page on this site |
-    | `0% to 27.8%` | With 10 runs, the real failure rate can still be up to 27.8%. More runs make this range smaller |
+**Planned.** Today there is a form for a test and one for a pipeline. CI and CD get their own, so that each [ID](../pipeline/overview.md#four-ids) can be started from outside:
+
+| Form | You choose | Label | The answer has | State |
+|---|---|---|---|---|
+| **CI Request** | `CI_ID`, branch or commit | `ci:CI-ESP32-001` | Errors and warnings, and the commit of the kept build | **Planned** |
+| **CD Request** | `CD_ID`, and a commit if it is not the newest build | `cd:CD-ESP32-001` | Which build is on the board now | **Planned** |
+| **Test Request** | `TEST_ID`, one or a group | `id:CT-UART-001` | Failure rate | Works |
+| **Pipeline Request** | `PIPELINE_ID` | `pipeline:Board-ESP32` | Result of all its steps | Works |
+
+An issue has **exactly one** of them. For CI, CD, and tests together, choose a pipeline.
+
+!!! warning "Text of an issue is never trusted"
+    The server accepts only an ID that it knows, and only a commit whose build it has made itself. A `CD_ID` with a real board needs `hil = true` in `[issues]`, and a maintainer who adds `test:repeat`.
 
 ## Choose the Server
 
