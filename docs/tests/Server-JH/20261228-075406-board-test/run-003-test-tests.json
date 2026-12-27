@@ -1,0 +1,52 @@
+{
+  "run_id": "20261228-075406-board-test",
+  "server": "Server-JH",
+  "started": "2026-12-28T07:54:34+09:00",
+  "step": "test.tests",
+  "status": "passed",
+  "seconds": 10.8,
+  "values": {},
+  "tests": {
+    "CT-SNIFFER-003": {
+      "mode": "hil",
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 7.024,
+      "values": {
+        "to_everyone": [
+          100,
+          100,
+          100
+        ],
+        "without_answer": [
+          3184,
+          3190,
+          3188
+        ],
+        "to_everyone_repeated_percent": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "without_answer_repeated_percent": [
+          96.85929648241206,
+          96.86520376175548,
+          96.86323713927227
+        ]
+      },
+      "description": "The target board sends a frame again when nobody answers, and never one that is for everyone",
+      "category": "functional",
+      "fixture_id": "FIXTURE-026",
+      "picture": "",
+      "sources": "",
+      "why": "",
+      "measured": "",
+      "terms": {},
+      "hw_ids": []
+    }
+  },
+  "failure": "",
+  "issues": [],
+  "log": "run-003-test-tests.log"
+}
