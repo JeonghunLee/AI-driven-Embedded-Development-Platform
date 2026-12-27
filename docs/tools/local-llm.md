@@ -103,7 +103,7 @@ The local LLM has the same **two ways** to the tools as an AI agent, and no thir
 |---|---|---|
 | For | Known steps, often repeated: CI, CD, CT | A single job: commit, push, read a log, take a profile |
 | Native tools are used by | The [Pipeline Runner](pipeline.md), directly | The [Sub MCP](sub-mcp.md) of the area |
-| Today | `delegate_work` starts the pipeline | `collect_logs` reads the UART through the Target Board MCP, and files itself. Commit and push run inside the server `lnxdev-agent_mcp`, because the Git MCP is only planned |
+| Today | `delegate_work` starts the pipeline | `collect_logs` reads the UART through the Target Board MCP, and files itself. Commit and push run inside the server `lnxdev-agent_mcp`, with the command `git` |
 
 The local LLM is not an MCP server. It is the Sub Agent of the AI agents, and the Local LLM MCP, a [Sub MCP](sub-mcp.md), only connects it. In the finished system it also registers pipelines:
 

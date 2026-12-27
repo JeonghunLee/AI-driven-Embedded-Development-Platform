@@ -1,0 +1,131 @@
+"""The Monitor MCP finds dead Sub MCPs, missing cables, and runs that make no progress."""
+
+import os
+import signal
+import time
+
+import pytest
+from mcp.server.mcpserver.exceptions import ToolError
+
+from main_mcp.locks import main_client
+from main_mcp.main_mcp import Claim
+from main_mcp.mcp_status import read_mcp_status
+from pipeline_runner.results import TimeEstimate
+from sub_mcp.monitor import monitor_mcp
+from sub_mcp.monitor.monitor_mcp import Monitor
+from sub_mcp.profiling.profiling_mcp import profiling_job
+
+
+@pytest.fixture
+def settings(tmp_path, monkeypatch):
+    path = tmp_path / "devices.toml"
+    path.write_text(f'lock_dir = "{tmp_path}"\n[devices.Board-X]\nserial = "{tmp_path}/tty"\n')
+    monkeypatch.setenv("LNXDEV_MCP_CONFIG", str(path))
+    return tmp_path
+
+
+def wait_for(condition, seconds=30):
+    end = time.monotonic() + seconds
+    while not (found := condition()):
+        assert time.monotonic() < end, "it did not happen in time"
+        time.sleep(0.1)
+    return found
+
+
+def texts(monitor):
+    return [(event["name"], event["text"]) for event in monitor.take_events()]
+
+
+def test_dead_processes():
+    monitor = Monitor()
+    state = {"kind": "area", "name": "build", "state": "running", "silent_seconds": 0, "restarts": 2}
+    assert monitor.look_at_processes([state]) == [] and texts(monitor) == []  # it was started again before the monitor came
+    assert monitor.look_at_processes([state | {"state": "ended"}]) == [["area", "build"]]
+    assert monitor.look_at_processes([state | {"state": "silent", "silent_seconds": 8}]) == []  # it can still answer
+    assert monitor.look_at_processes([state | {"state": "silent", "silent_seconds": 31}]) == [["area", "build"]]
+    monitor.look_at_processes([state | {"restarts": 3}])
+    assert texts(monitor) == [("area build", "it was dead and has been started again")]
+
+
+def test_a_cable_is_reported_once_and_when_it_is_back():
+    monitor = Monitor()
+    for _ in range(2):
+        monitor.look_at_parts({"Target Board MCP Board-X": "no cable"})
+    assert texts(monitor) == [("Target Board MCP Board-X", "no cable")]
+    monitor.look_at_parts({})
+    assert texts(monitor) == [("Target Board MCP Board-X", "works again")]
+
+
+def test_a_run_without_progress(monkeypatch):
+    estimate = TimeEstimate(5, 80.0, 100.0, "", "")
+    monkeypatch.setattr(monitor_mcp, "run_estimate", lambda claim: estimate)
+    monitor, name = Monitor(), "pipeline/hello in /project"
+
+    def look(progress, now):
+        monitor.look_at_runs([Claim(name, "c", 1, None, "a", "p", "", "", progress), Claim("Board-X", "c", 1, None, "a", "p", "", "")], now)
+        return monitor.stalled
+
+    assert look("run-001, build.a", 1000) == {} and look("run-001, build.a", 1099) == {}
+    assert look("run-001, build.a", 1101) == {name: "no progress for 1 min 41 s"}
+    look("run-001, build.a", 1110)
+    assert texts(monitor) == [(name, "stalled: no progress for 1 min 41 s")]  # only once
+    assert look("run-001, test.b", 1111) == {} and look("run-001, test.b", 1205) == {}
+    estimate = None  # with too few earlier runs, only a very long time is suspicious
+    assert look("run-001, test.b", 1111 + 1700) == {} and name in look("run-001, test.b", 1111 + 1801)
+
+
+def test_the_monitor_beside_the_main_mcp(settings, main_mcp):
+    sub_mcps = main_mcp.sub_mcps
+    assert "Monitor MCP" not in {entry.name for entry in read_mcp_status()}
+    sub_mcps.start_monitor()
+
+    def status(name):
+        return next((entry for entry in read_mcp_status() if entry.name == name), None)
+
+    board = wait_for(lambda: status("Target Board MCP Board-X").events and status("Target Board MCP Board-X"))
+    assert "does not exist" in board.events[0] and board.status == "error"
+    assert status("Monitor MCP").process.startswith("running for ")
+
+    # It finds a dead Sub MCP. The Main MCP does not look at the others while the monitor is alive.
+    profiling_job("memory", limit=1)
+    [area] = sub_mcps.areas.values()
+    first = area.process._process.pid
+    os.kill(first, signal.SIGKILL)
+    wait_for(lambda: area.process.state()["restarts"] == 1)
+    assert area.process._process.pid != first
+    assert wait_for(lambda: status("Profiling MCP").events)[-1].endswith("it was dead and has been started again")
+    assert len(profiling_job("memory", limit=1)) == 1
+
+    # The Main MCP starts the monitor again.
+    first = sub_mcps.monitor.process._process.pid
+    os.kill(first, signal.SIGKILL)
+    wait_for(lambda: sub_mcps.monitor.process.state()["restarts"] == 1 and sub_mcps.monitor.process.state()["state"] == "running")
+    assert "was started again 1 time" in status("Monitor MCP").process
+
+
+def test_the_main_mcp_checks_all_itself_while_the_monitor_is_dead(settings, main_mcp, monkeypatch):
+    profiling_job("memory", limit=1)
+    main_mcp.sub_mcps.start_monitor()
+    monkeypatch.setattr(main_mcp.sub_mcps.monitor.process, "state", lambda: {"state": "silent"})
+    [area] = main_mcp.sub_mcps.areas.values()
+    os.kill(area.process._process.pid, signal.SIGKILL)
+    wait_for(lambda: area.process._restarts == 1)
+
+
+def test_nobody_else_can_report(settings, main_mcp):
+    main_mcp.sub_mcps.start_monitor()
+    with pytest.raises(ToolError, match="only the Monitor MCP"):
+        main_client().request("monitor", dead=[["area", "profiling"]], problems={}, stalled={}, events=[])
+
+
+def test_mistake_in_the_settings(settings, main_mcp):
+    (settings / "devices.toml").write_text(f'lock_dir = "{settings}"\n[devices.Board-X]\nserial = "COM3"\n')
+    monitor = Monitor()
+    monitor_mcp.check_all(monitor, main_client_of(settings), lambda: "")
+    assert "must be an absolute path" in monitor.problems["Settings"]
+
+
+def main_client_of(directory):
+    from main_mcp.locks import MainClient
+
+    return MainClient(directory / "main_mcp" / "main.sock")

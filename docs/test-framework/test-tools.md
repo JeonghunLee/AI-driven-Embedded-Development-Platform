@@ -477,11 +477,11 @@ Double-click a signal to show it. For voltages, select `Data Format`, then `Anal
 | Test ID | What it checks | Fixture | mock | hil |
 |---|---|---|---|---|
 | `CT-FPGA-001` | Program the FPGA and check the JTAG data path | `FIXTURE-004` | **Yes** | Not yet |
-| `CT-FPGA-002` | Simulate a PWM in an FPGA, and check its period and three duties in the waveform | `FIXTURE-022` | **Yes** | Not yet |
-| `CT-FPGA-003` | FIFO of an FT2232H and a simulated FPGA: 4096 random bytes come back, also with pauses | `FIXTURE-022` | **Yes** | Not yet |
-| `CT-FPGA-004` | FIFO of an FT2232H and a simulated FPGA: a counter arrives without lost bytes, also with pauses | `FIXTURE-022` | **Yes** | Not yet |
-| `CT-FPGA-005` | FIFO of an FT2232H and a simulated FPGA: all 256 inputs of a multiplier give the right result | `FIXTURE-022` | **Yes** | Not yet |
-| `CT-FPGA-006` | FIFO of an FT2232H and a simulated FPGA: signals inside the FPGA are recorded and sent | `FIXTURE-022` | **Yes** | Not yet |
+| `CT-FPGA-002` | Simulate a PWM in an FPGA, and check its period and three duties in the waveform | `FIXTURE-022` | **Yes** | Not needed |
+| `CT-FPGA-003` | FIFO of an FT2232H and a simulated FPGA: 4096 random bytes come back, also with pauses | `FIXTURE-022` | **Yes** | Not needed |
+| `CT-FPGA-004` | FIFO of an FT2232H and a simulated FPGA: a counter arrives without lost bytes, also with pauses | `FIXTURE-022` | **Yes** | Not needed |
+| `CT-FPGA-005` | FIFO of an FT2232H and a simulated FPGA: all 256 inputs of a multiplier give the right result | `FIXTURE-022` | **Yes** | Not needed |
+| `CT-FPGA-006` | FIFO of an FT2232H and a simulated FPGA: signals inside the FPGA are recorded and sent | `FIXTURE-022` | **Yes** | Not needed |
 
 <!-- /tests:FPGA -->
 
@@ -569,25 +569,25 @@ lnxdev-board-test run "CT-PCB-*"
 
 | Test ID | What it checks | Fixture | mock | hil |
 |---|---|---|---|---|
-| `CT-PCB-001` | Simulate a low-pass filter with ngspice, and check its cutoff frequency with two capacitors | `FIXTURE-024` | **Yes** | Not yet |
-| `CT-PCB-002` | Simulate the start of a 3.3 V supply with ngspice: time, overshoot, and final voltage | `FIXTURE-024` | **Yes** | Not yet |
-| `CT-PCB-003` | Read the files for the factory with Gerbv: every layer, the size of the board, and copper near the edge | `FIXTURE-024` | **Yes** | Not yet |
-| `CT-PCB-004` | Compare the holes with the copper on both sides, and find a drill file that is moved by 0.5 mm | `FIXTURE-024` | **Yes** | Not yet |
-| `CT-PCB-005` | ERC with KiCad: the circuit diagram has no mistake, and a pin without a connection is found | `FIXTURE-025` | **Yes** | Not yet |
-| `CT-PCB-006` | DRC with KiCad: the layout has no mistake; two tracks that are too close and a missing track are found | `FIXTURE-025` | **Yes** | Not yet |
-| `CT-PCB-007` | Make the files for the factory with KiCad, and check them with Gerbv: all layers, size, and holes | `FIXTURE-025` | **Yes** | Not yet |
-| `CT-PCB-008` | Simulate the circuit diagram of KiCad itself with ngspice, and check its cutoff frequency | `FIXTURE-025` | **Yes** | Not yet |
-| `CT-PCB-009` | Change a resistor in the circuit diagram of KiCad, and simulate it again with ngspice after each change | `FIXTURE-025` | **Yes** | Not yet |
-| `CT-PCB-010` | Compare the layout with the circuit diagram: a changed value, a forgotten part, and a wrong connection are found; list the parts to buy | `FIXTURE-025` | **Yes** | Not yet |
-| `CT-PCB-011` | Calculate the impedance of tracks from their inductance with FastHenry and their capacitance with FastCap | `FIXTURE-035` | **Yes** | Not yet |
-| `CT-PCB-012` | Give the calculated track to ngspice: a fast edge overshoots, and a resistor that fits the track stops it | `FIXTURE-035` | **Yes** | Not yet |
-| `CT-PCB-013` | Simulate a clock with ngspice, and show with GNU Radio which frequencies it sends out with fast and slow edges | `FIXTURE-036` | **Yes** | Not yet |
-| `CT-PCB-014` | Calculate a line of 600 parts with ngspice and with Xyce: both must give the same delay | `FIXTURE-037` | **Yes** | Not yet |
-| `CT-PCB-015` | Calculate the impedance of a track with openEMS from 1 to 5 GHz, in air and on FR4, and compare it with FastHenry and FastCap | `FIXTURE-038` | **Yes** | Not yet |
-| `CT-PCB-016` | Check our impedance calculation with the reference board of TI for the AM62A7: USB, HDMI, camera, and LPDDR4 tracks | `FIXTURE-039` | **Yes** | Not yet |
-| `CT-PCB-017` | Check the import of KiCad with the reference board of TI for the AM62A7: every connection is the same as in the list of TI | `FIXTURE-039` | **Yes** | Not yet |
-| `CT-PCB-018` | Take a block out of the reference board of TI for the AM62A7: HDMI goes, and the rest stays as it is | `FIXTURE-039` | **Yes** | Not yet |
-| `CT-PCB-019` | Measure the fast tracks of the reference board of TI for the AM62A7: LPDDR4, USB, camera, and HDMI | `FIXTURE-039` | **Yes** | Not yet |
+| `CT-PCB-001` | Simulate a low-pass filter with ngspice, and check its cutoff frequency with two capacitors | `FIXTURE-024` | **Yes** | Not needed |
+| `CT-PCB-002` | Simulate the start of a 3.3 V supply with ngspice: time, overshoot, and final voltage | `FIXTURE-024` | **Yes** | Not needed |
+| `CT-PCB-003` | Read the files for the factory with Gerbv: every layer, the size of the board, and copper near the edge | `FIXTURE-024` | **Yes** | Not needed |
+| `CT-PCB-004` | Compare the holes with the copper on both sides, and find a drill file that is moved by 0.5 mm | `FIXTURE-024` | **Yes** | Not needed |
+| `CT-PCB-005` | ERC with KiCad: the circuit diagram has no mistake, and a pin without a connection is found | `FIXTURE-025` | **Yes** | Not needed |
+| `CT-PCB-006` | DRC with KiCad: the layout has no mistake; two tracks that are too close and a missing track are found | `FIXTURE-025` | **Yes** | Not needed |
+| `CT-PCB-007` | Make the files for the factory with KiCad, and check them with Gerbv: all layers, size, and holes | `FIXTURE-025` | **Yes** | Not needed |
+| `CT-PCB-008` | Simulate the circuit diagram of KiCad itself with ngspice, and check its cutoff frequency | `FIXTURE-025` | **Yes** | Not needed |
+| `CT-PCB-009` | Change a resistor in the circuit diagram of KiCad, and simulate it again with ngspice after each change | `FIXTURE-025` | **Yes** | Not needed |
+| `CT-PCB-010` | Compare the layout with the circuit diagram: a changed value, a forgotten part, and a wrong connection are found; list the parts to buy | `FIXTURE-025` | **Yes** | Not needed |
+| `CT-PCB-011` | Calculate the impedance of tracks from their inductance with FastHenry and their capacitance with FastCap | `FIXTURE-035` | **Yes** | Not needed |
+| `CT-PCB-012` | Give the calculated track to ngspice: a fast edge overshoots, and a resistor that fits the track stops it | `FIXTURE-035` | **Yes** | Not needed |
+| `CT-PCB-013` | Simulate a clock with ngspice, and show with GNU Radio which frequencies it sends out with fast and slow edges | `FIXTURE-036` | **Yes** | Not needed |
+| `CT-PCB-014` | Calculate a line of 600 parts with ngspice and with Xyce: both must give the same delay | `FIXTURE-037` | **Yes** | Not needed |
+| `CT-PCB-015` | Calculate the impedance of a track with openEMS from 1 to 5 GHz, in air and on FR4, and compare it with FastHenry and FastCap | `FIXTURE-038` | **Yes** | Not needed |
+| `CT-PCB-016` | Check our impedance calculation with the reference board of TI for the AM62A7: USB, HDMI, camera, and LPDDR4 tracks | `FIXTURE-039` | **Yes** | Not needed |
+| `CT-PCB-017` | Check the import of KiCad with the reference board of TI for the AM62A7: every connection is the same as in the list of TI | `FIXTURE-039` | **Yes** | Not needed |
+| `CT-PCB-018` | Take a block out of the reference board of TI for the AM62A7: HDMI goes, and the rest stays as it is | `FIXTURE-039` | **Yes** | Not needed |
+| `CT-PCB-019` | Measure the fast tracks of the reference board of TI for the AM62A7: LPDDR4, USB, camera, and HDMI | `FIXTURE-039` | **Yes** | Not needed |
 
 <!-- /tests:PCB -->
 

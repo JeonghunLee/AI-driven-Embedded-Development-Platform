@@ -19,7 +19,7 @@ FIXTURE_META = {
     "board": ["serial"],
     "modes": {
         "mock": {"enabled": True},
-        "hil": {"enabled": True},
+        "hil": {"enabled": True, "tried": "2026-12-26"},
     },
 }
 

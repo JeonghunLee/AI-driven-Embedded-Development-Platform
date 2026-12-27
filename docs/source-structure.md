@@ -86,6 +86,7 @@ The source is in `mcp/`, with `main_mcp/` for the Main MCP, `pipeline_runner/` f
 | | `profiler.py` | CPU and memory use of processes |
 | | `record.py` | Runs a command while another program records, such as `tcpdump` |
 | | `system.py` | CPU, memory, and system information |
+| `sub_mcp/monitor/` | `monitor_mcp.py` | The Monitor MCP: finds dead Sub MCPs, missing cables, and runs without progress |
 | `sub_mcp/debug/` | `gdb.py` | Runs a limited set of GDB commands |
 | | `esp32.py` | Finds the ESP32 tools, and joins the parts of an ESP-IDF build into one flash image |
 | | `openocd.py` | Flashes, resets, and reads real boards with OpenOCD |

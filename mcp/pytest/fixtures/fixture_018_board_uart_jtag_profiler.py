@@ -22,7 +22,7 @@ FIXTURE_META = {
     "board": ["serial", "openocd"],
     "modes": {
         "mock": {"enabled": True},
-        "hil": {"enabled": True},
+        "hil": {"enabled": True, "tried": "2026-12-26"},
     },
 }
 

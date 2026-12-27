@@ -28,6 +28,9 @@ BUILD = "Build MCP"
 PROFILING = "Profiling MCP"
 DEBUG = "Debug MCP"
 LOCAL_LLM = "Local LLM MCP"
+MONITOR = "Monitor MCP"
+MOST_EVENTS = 3  # of each MCP in the status
+EVENT_HOURS = 24
 SINGLE_BUILD = "build"  # the purpose of a job of build_project
 NOT_STARTED = "not started"  # normal: a Sub MCP starts with its first job, or when its device is reserved
 IN_BOARD_MCP = {"read_register": DEBUG, "crash_dump": DEBUG, "gdb": DEBUG, "profile": PROFILING}  # jobs of other areas that run in the Target Board MCP
@@ -44,6 +47,7 @@ class McpStatus:
     waiting: list[str] = field(default_factory=list)  # the jobs that wait for it, the next one first
     process: str = NOT_STARTED  # is it alive: "running for 3 min", also how often it was started again, or "no sign of life for 8 s"
     jobs: list[str] = field(default_factory=list)  # the single jobs that it does now, such as "gdb, running for 3 s"
+    events: list[str] = field(default_factory=list)  # what the Monitor MCP has noticed in the last 24 hours, the latest one last
 
 
 def is_board(entry: DeviceEntry) -> bool:
@@ -172,6 +176,17 @@ def _unmarked_equipment(entry: DeviceEntry, devices: dict[str, DeviceEntry]) -> 
     return ""
 
 
+def missing_parts() -> dict[str, str]:
+    """Return for each MCP what is missing, or "". It opens no device."""
+    entries = load_config().devices
+    errors = {PROFILING: _missing_perf(), DEBUG: _missing_tool("gdb-multiarch", "arm-none-eabi-gdb")}
+    return errors | {device_mcp(name, entry): _missing(entry) or _unmarked_equipment(entry, entries) for name, entry in entries.items()}
+
+
+def local_llm_missing() -> str:
+    return _local_llm_error() if has_local_llm() else ""
+
+
 def _local_llm_error() -> str:
     try:
         config = load_local_llm_config()
@@ -216,13 +231,14 @@ def read_mcp_status() -> list[McpStatus]:
     claims, waiting = main_client().status(), main_client().waiting()
     entries = load_config().devices
     devices = {device_mcp(name, entry): name for name, entry in entries.items()}
-    errors = {PROFILING: _missing_perf(), DEBUG: _missing_tool("gdb-multiarch", "arm-none-eabi-gdb")}
-    errors |= {mcp: _missing(entries[name]) or _unmarked_equipment(entries[name], entries) for mcp, name in devices.items()}
+    errors = missing_parts()
     times = {claim.resource: run_time(claim) for claim in claims}
     shared = {name: [*entry.equipments, *(board for board, other in entries.items() if name in other.equipments)]
               for name, entry in entries.items()}  # fmt: skip
     answer = main_client().request("jobs")
     sub_mcps = answer.get("sub_mcps", [])  # a Main MCP that has not been restarted since the update does not send it
+    monitor = answer.get("monitor") or {"state": "not started", "stalled": {}, "events": []}
+    stalled = monitor["stalled"] if monitor["state"] == "running" else {}
     states: dict[str, list[dict]] = {}
     for state in sub_mcps:
         names = {"local_llm": LOCAL_LLM, "area": {"build": BUILD, "profiling": PROFILING}.get(state["name"])}
@@ -241,7 +257,8 @@ def read_mcp_status() -> list[McpStatus]:
         own = {devices.get(mcp), *shared.get(devices.get(mcp), [])}
         line = describe_waiting([waiter for waiter in waiting if own & set(waiter.resources)], claims, times)
         if runs:
-            used_by = [f"{run.resource}" + (f", {run.progress}" if run.progress else "") + f", {times[run.resource].describe()}" for run in runs]
+            used_by = [f"{run.resource}" + (f", {run.progress}" if run.progress else "") + f", {times[run.resource].describe()}"
+                       + (f", stalled: {stalled[run.resource]}" if run.resource in stalled else "") for run in runs]  # fmt: skip
             in_pipeline = any(run.resource.startswith("pipeline/") and run.purpose != SINGLE_BUILD for run in runs)
             entry = McpStatus(mcp, "pipeline" if in_pipeline else "busy", used_by, errors.get(mcp, ""), shared.get(devices.get(mcp), []), line, jobs=guests.get(mcp, []))
             result.append(_with_process(entry, states.get(mcp, [])))
@@ -258,4 +275,17 @@ def read_mcp_status() -> list[McpStatus]:
         users = [f"{job.who}: {job.what[:200]} ({job.status})" for job in jobs]
         error = _local_llm_error()
         result.append(_with_process(McpStatus(LOCAL_LLM, "busy" if jobs else "error" if error else "idle", users, error), states.get(LOCAL_LLM, [])))
+    if monitor["state"] != "not started":
+        result.append(_with_process(McpStatus(MONITOR, "idle", []), [monitor]))
+    names = {"local_llm": LOCAL_LLM, "area build": BUILD, "area profiling": PROFILING}
+    names |= {f"device {name}": device_mcp(name, entry) for name, entry in entries.items()}
+    for event in monitor["events"]:
+        when = datetime.fromisoformat(event["time"])
+        if (datetime.now(when.tzinfo) - when).total_seconds() < EVENT_HOURS * 3600:
+            name = names.get(event["name"], event["name"])
+            entry = next((entry for entry in result if entry.name == name), None)
+            if entry:
+                entry.events = [*entry.events, f"{when:%Y-%m-%d %H:%M:%S} {event['text']}"][-MOST_EVENTS:]
+            elif result[-1].name == MONITOR:  # of a run or of the settings
+                result[-1].events = [*result[-1].events, f"{when:%Y-%m-%d %H:%M:%S} {name}: {event['text']}"][-MOST_EVENTS:]
     return result

@@ -15,6 +15,17 @@ A **pipeline** connects **at least two steps**, runs them one after another, and
 
 It is a **macro**: a fixed list of steps, written once in a file and started with one command. Each step starts only when the one before has ended.
 
+!!! info "Pipeline ID and Test ID"
+    | | **Pipeline ID** | **Test ID** |
+    |---|---|---|
+    | **What it names** | A pipeline: **several steps** in order | **One test**: a single check |
+    | Example | `hello`, `Board-ESP32`, `Mock-Tests` | `CT-UART-001` |
+    | Where the name comes from | The folder in `mcp/pipeline_runner/`: `hello/hello.toml` | The marker of the test in `mcp/pytest/`: `CT`, the group, and a number |
+    | Run it | `lnxdev-pipeline run hello` | `lnxdev-board-test run CT-UART-001` |
+    | Results | [Pipeline Results](../tests/pipeline-results.md) | [Pytest Results](../tests/pytest-results.md) |
+
+    **A pipeline can contain tests:** one of its steps then runs one or many Test IDs. `hello` runs `CT-UART-001` among its other steps, `Mock-Tests` runs many, and `Firmware-Size` has none, because it only builds and measures the size. See [Test IDs in a Pipeline](#test-ids-in-a-pipeline).
+
 ```mermaid
 flowchart LR
     AGENT["AI Agent"] -->|lnxdev-pipeline| CI["CI <br/> Build"]
@@ -142,7 +153,7 @@ These pipelines are ready; the installation adds them:
     All five pipelines `Board-ESP32` and `Board-ESP32-...` **passed** on 2026-12-26 on `Server-JH`, one run each. See [Pipeline Results](../tests/pipeline-results.md).
 
 !!! tip "Start with an example"
-    Copy the folder of the pipeline that is closest to yours, and give the folder and its two files a new name. Pipelines for an STM32, a board with Linux, and a bench with instruments come with the [example settings](../workspace.md#example-settings).
+    Copy the folder of the pipeline that is closest to yours, and give the folder and its two files a new name. Pipelines for a board with Linux and a bench with instruments come with the [example settings](../workspace.md#example-settings).
 
 `hello` is the simplest one, on a [Virtual Board](virtual-board.md):
 
@@ -428,21 +439,38 @@ In a terminal, or through an AI agent.
 
 `lnxdev-pipeline` runs a pipeline from a shell, `cron`, or GitHub Actions. It locks the board and the instruments itself, so do not lock them before.
 
-| Goal | Command |
-|---|---|
-| Show the pipelines and all their steps | `lnxdev-pipeline list` |
-| **Run one** | `lnxdev-pipeline run hello` |
-| Repeat it and get the failure rate | `lnxdev-pipeline run hello --repeat 100` |
-| Pause between two runs, in seconds | Add `--interval 5`, see [Speed of the Repetition](../pytest_framework.md#speed-of-the-repetition) |
-| End at the first failure | Add `--stop-on-failure` |
-| **Test for a time**, for example overnight | `lnxdev-pipeline run hello --minutes 480` |
-| **Same build: only test again** | Add `--continuous` |
-| Wait up to 10 minutes for a board or an instrument in use | Add `--wait 600` |
-| Show the result on this site, which is public | Add `--publish`, see [Test Results](../tests/index.md) |
-| Get the result as JSON | Add `--json` |
-| **Read the result** | Open `report.md` in the result folder that is printed at the end; after `delegate_work` it also has the summary of the local LLM, marked as unverified |
+**The name is enough.** Everything else has a default:
 
-With `--continuous`, a run after the first one skips build, deploy, and flash:
+```bash
+lnxdev-pipeline list                 # the pipelines and all their steps
+lnxdev-pipeline run hello            # one run
+lnxdev-pipeline run hello -n 100     # 100 runs, and the failure rate
+lnxdev-pipeline run hello -t 480     # again and again for 480 minutes, for example overnight
+```
+
+| Option | Default | What it does |
+|---|---|---|
+| **`-n 100`** | `1` | Number of runs |
+| **`-t 480`** | No limit | Starts no further run after this time, in minutes. Without `-n`, it runs as often as possible |
+| `-i 5` | `0`: as fast as possible | Pause between two runs, in seconds, see [Speed of the Repetition](../pytest_framework.md#speed-of-the-repetition) |
+| `-x` | Off: do all runs | Ends at the first failure |
+| **`-c`** | Off: do all steps | Same build: after a run that passed, only test again |
+| `-w 600` | `0`: end at once | Waits for a board or an instrument in use, in seconds |
+| `-m hil` | What the pipeline sets | `mock` or `hil`, for a pipeline that uses `$FIXTURE_MODE` |
+| `--test-id CT-UART-001` | What the pipeline sets | Only this test, for a pipeline that uses `$TEST_ID` |
+| `--publish` | Off | Shows the result on this site, which is **public**, see [Test Results](../tests/index.md) |
+| `--approved` | Off: it asks | For real hardware without a terminal, only after the user has approved it |
+| `--json` | Off: text | Prints the result as JSON |
+
+They can be combined: `lnxdev-pipeline run hello -n 100 -x -c`.
+
+!!! tip "Long names"
+    The short options also have long names, which are easier to read in a script: `-n` is `--repeat`, `-t` is `--minutes`, `-i` is `--interval`, `-x` is `--stop-on-failure`, `-c` is `--continuous`, `-w` is `--wait`, and `-m` is `--fixture-mode`.
+    `--publish` and `--approved` have **no short form on purpose**, so that nobody types them by mistake.
+
+**Read the result:** open `report.md` in the result folder that is printed at the end. After `delegate_work`, it also has the summary of the local LLM, marked as unverified.
+
+With `-c`, a run after the first one skips build, deploy, and flash:
 
 | Situation | Runs |
 |---|---|

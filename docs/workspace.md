@@ -115,8 +115,8 @@ You can add names, for example for a second project. They work in `lock_dir`, `r
 | `sub_mcp/debug/` | [Debug MCP](tools/sub-mcp.md#debug-mcp) | - | Planned; its jobs run in the Target Board MCP, because only one process can hold the connection to a board |
 | `sub_mcp/profiling/` | [Profiling MCP](tools/sub-mcp.md#profiling-mcp) | `log.txt` | Yes |
 | `sub_mcp/equipment/<name>/` | [Equipment MCP](tools/sub-mcp.md#equipment-mcp) | `log.txt`, one folder for each instrument | Yes |
-| `sub_mcp/git/` | [Git MCP](tools/sub-mcp.md#git-mcp) | - | Planned; its jobs run through the local LLM |
-| `sub_mcp/monitor/` | [Monitor MCP](tools/main-mcp.md#monitor-mcp) | The checks of the other Sub MCPs | Planned |
+| `sub_mcp/git/` | [Git MCP](tools/sub-mcp.md#git-mcp) | - | Only if needed; the command `git` does it |
+| `sub_mcp/monitor/` | [Monitor MCP](tools/main-mcp.md#monitor-mcp) | `log.txt` with all events, such as a missing cable | Yes |
 | `sub_mcp/local-llm/` | [Local LLM MCP](tools/local-llm.md) | `log.txt`, the queue, and `history.jsonl` | Yes |
 
 `log.txt` shows when the MCP was started and its errors. Above 1 MB, it becomes `log.old.txt`.
@@ -198,7 +198,6 @@ The repository has complete settings for typical servers, so a new server does n
 | `Sim-Boards` | `sim-1`, `Sim-ESP32` | - | `hello`, `Sim-ESP32` | Needs none |
 | **`Board-ESP32`** | ESP32 with USB-UART and USB-JTAG | ESP-Prog (FT2232H) | `Board-ESP32`, and `-Check`, `-Crash`, and `-Profile` of it | Yes |
 | `Server-JH` | Both of them | ESP-Prog, Analog Discovery 2, Wi-Fi sniffer | All of the repository; also a `server.toml` | Yes |
-| `Board-STM32` | STM32F4 with an ST-Link | - | `Board-STM32`: build, flash, GDB | No |
 | `Board-Linux` | Board with Linux: USB-UART, SSH, power | Power supply | `Board-Linux`: power on, login, memory, network, errors | No |
 | `Board-Bench` | A board that is measured | Power supply, multimeter, Digilent, Saleae | `Board-Bench`: voltage, start, signals | No |
 
@@ -220,19 +219,19 @@ lnxdev-config --check                          # is it connected?
 
 ### Automate a Board
 
-Everything that belongs to a board has **the same name**, `Board-<name>`, for example `Board-STM32`. So you see at once what belongs together, and a new board is a copy with another name.
+Everything that belongs to a board has **the same name**, `Board-<name>`, for example `Board-ESP32`. So you see at once what belongs together, and a new board is a copy with another name.
 
 !!! info "Where the name is set"
     You choose the name in **one place**: the entry in `mcp/configs/devices.toml`. The others only refer to it:
 
     ```toml
-    [devices.Board-STM32]            # mcp/configs/devices.toml: this is the name
-    serial = "/dev/ttyACM0"
-    openocd = "Board-STM32.cfg"      # the file mcp/configs/Board-STM32.cfg
+    [devices.Board-ESP32]            # mcp/configs/devices.toml: this is the name
+    serial = "/dev/ttyUSB1"
+    openocd = "Board-ESP32.cfg"      # the file mcp/configs/Board-ESP32.cfg
     ```
 
     ```toml
-    device = "Board-STM32"           # mcp/pipeline_runner/Board-STM32/Board-STM32.toml: the board of this pipeline
+    device = "Board-ESP32"           # mcp/pipeline_runner/Board-ESP32/Board-ESP32.toml: the board of this pipeline
     ```
 
     | Place | Must it be the same? |
@@ -241,7 +240,7 @@ Everything that belongs to a board has **the same name**, `Board-<name>`, for ex
     | `device` in the settings of the pipeline | **Yes**, otherwise the board is not found |
     | Names of the `.cfg` file and of the pipeline | No, but the same name shows what belongs together |
 
-    `lnxdev-config --write --board Board-STM32=/dev/ttyACM0` writes the entry with its UART for you, while the board is connected. To rename a board, change the entry and `device`.
+    `lnxdev-config --write --board Board-ESP32=/dev/ttyUSB1` writes the entry with its UART for you, while the board is connected. To rename a board, change the entry and `device`.
 
 !!! info "Where the name of an instrument is set"
     It works in the same way, but each kind of instrument has a file of its own, `mcp/configs/pytest.test_equipments.<kind>.toml`:
@@ -396,6 +395,7 @@ The Main MCP starts them, so you never type their names. The part after `sub_mcp
 | **[`lnxdev-sub_mcp_equipment <name>`](tools/sub-mcp.md#equipment-mcp)** | Equipment MCP, one for each instrument | `equipment/` | While the instrument is reserved |
 | [`lnxdev-sub_mcp_build`](tools/sub-mcp.md#build-mcp) | Build MCP | `build/` | From its first job on |
 | [`lnxdev-sub_mcp_profiling`](tools/sub-mcp.md#profiling-mcp) | Profiling MCP | `profiling/` | From its first job on |
+| [`lnxdev-sub_mcp_monitor`](tools/main-mcp.md#monitor-mcp) | Monitor MCP | `monitor/` | Always, beside the Main MCP |
 | [`lnxdev-sub_mcp_local_llm`](tools/local-llm.md) | Local LLM MCP | `local_llm/` | From its first job on |
 
 !!! example "Several boards and instruments at the same time"
@@ -403,7 +403,7 @@ The Main MCP starts them, so you never type their names. The part after `sub_mcp
 
     ```text
     lnxdev-sub_mcp_boards Board-ESP32
-    lnxdev-sub_mcp_boards Board-STM32
+    lnxdev-sub_mcp_boards Board-Linux
     ```
 
     Instruments are the same: `lnxdev-sub_mcp_equipment digilent` and `lnxdev-sub_mcp_equipment psu-1`.

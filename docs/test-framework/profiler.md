@@ -326,13 +326,15 @@ Sends data as fast as possible, and measures how much arrives.
 !!! example "Screen: speed of TCP inside Server-JH"
     The picture of `CT-PROFILE-007`: 7.2 Gbit/s on average.
 
-    ![Speed of TCP over two seconds](../imgs/profiler_iperf3.svg)
+    ![Ten bars for the speed of TCP in two seconds, and below them the change from bar to bar as points](../imgs/profiler_iperf3.svg)
 
     | On the picture | Meaning |
     |---|---|
-    | **Left axis** | It does not begin at 0, so the line looks less even than it is |
+    | **Blue bars**, above | The speed in each 0.2 seconds, with its value. The axis begins at 0, so the heights can be compared |
+    | **Green line** | The average |
     | **Between 6 and 8.5 Gbit/s** | Normal inside a computer: other programs need the processor too |
-    | **Deep notch** | The sender had to wait: the processor was busy, or packets were lost |
+    | **A much shorter bar** | The sender had to wait: the processor was busy, or packets were lost |
+    | **Orange points**, below | The change to the bar before, in percent. Near 0 is steady; far away from 0 is a sudden change |
 
 !!! question "Why measure inside the server first"
     It shows the highest speed that the server can reach. A board can never be measured faster than this, so a low value here would make each measurement of a board wrong.

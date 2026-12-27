@@ -80,6 +80,7 @@ def line_chart(title: str, x_label: str, y_label: str, series: Sequence[Series],
     else:
         x_ticks = _ticks(x_low, x_high, 8)
     for tick in x_ticks:
+        body.append(f'<path d="M{px(tick):.1f} {_TOP}V{height - _BOTTOM}" stroke="{_GRID}"/>')
         body.append(_text(px(tick), height - _BOTTOM + 18, f"{tick:.6g}", anchor="middle"))
     body.append(_text((_LEFT + _WIDTH - _RIGHT) / 2, height - 10, x_label, anchor="middle"))
     body.append(_text(_LEFT, 44, y_label))
@@ -96,6 +97,56 @@ def line_chart(title: str, x_label: str, y_label: str, series: Sequence[Series],
         if len(series) > 1:
             x = _WIDTH - _RIGHT - 110 * (len(series) - index)
             body.append(f'<path d="M{x} 40h18" stroke="{COLORS[index]}" stroke-width="3"/>' + _text(x + 24, 44, name))
+    return _document(height, title, body)
+
+
+def bar_chart(title: str, x_label: str, y_label: str, ends: Sequence[float], values: Sequence[float]) -> str:
+    """Draw one bar for each period of the same length, from 0, and below it the change to the period before as points.
+
+    ends are the ends of the periods. The first one begins at 0.
+    """
+    if not values or len(ends) != len(values) or min(values) < 0 or max(values) <= 0:
+        raise ValueError("A bar chart needs an end for each value, and values from 0")
+    height, bottom, upper, lower = 520, 320, 380, 472  # of the bars, and of the points
+    starts = [0.0, *ends[:-1]]
+    high, average = max(values) * 1.12, sum(values) / len(values)
+    changes = [(new - old) / old * 100 if old else 0.0 for old, new in zip(values, values[1:])]
+    limit = max([abs(change) for change in changes] + [5.0]) * 1.15
+
+    def px(x: float) -> float:
+        return _LEFT + x / ends[-1] * (_WIDTH - _LEFT - _RIGHT)
+
+    def py(y: float) -> float:
+        return bottom - y / high * (bottom - _TOP)
+
+    def pc(change: float) -> float:
+        return (upper + lower) / 2 - change / limit * (lower - upper) / 2
+
+    body = []
+    for tick in _ticks(0, high, 10):
+        body.append(f'<path d="M{_LEFT} {py(tick):.1f}H{_WIDTH - _RIGHT}" stroke="{_GRID}"/>' + _text(_LEFT - 8, py(tick) + 4, f"{tick:.6g}", anchor="end"))
+    for tick in _ticks(-limit, limit, 4):
+        color = _MUTED if abs(tick) < 1e-9 else _GRID
+        body.append(f'<path d="M{_LEFT} {pc(tick):.1f}H{_WIDTH - _RIGHT}" stroke="{color}"/>' + _text(_LEFT - 8, pc(tick) + 4, f"{tick:+.6g}" if abs(tick) > 1e-9 else "0", anchor="end"))
+    few = len(values) <= 20  # more numbers would lie on each other
+    for tick in [0.0, *ends] if few else _ticks(0, ends[-1], 10):
+        body.append(f'<path d="M{px(tick):.1f} {_TOP}V{bottom}M{px(tick):.1f} {upper}V{lower}" stroke="{_GRID}"/>')
+        body += [_text(px(tick), y + 18, f"{tick:.3g}", anchor="middle") for y in (bottom, lower)]
+    for start, end, value in zip(starts, ends, values):
+        body.append(f'<rect x="{px(start) + 2:.1f}" y="{py(value):.1f}" width="{max(px(end) - px(start) - 4, 1):.1f}" height="{bottom - py(value):.1f}" fill="{COLORS[0]}"/>')
+        if few:
+            body.append(_text((px(start) + px(end)) / 2, bottom - 8, f"{value:.3g}", color=_SURFACE, anchor="middle"))
+    body.append(f'<path d="M{_LEFT} {bottom}H{_WIDTH - _RIGHT}M{_LEFT} {_TOP}V{bottom}M{_LEFT} {upper}V{lower}" stroke="{_MUTED}"/>')
+    body.append(f'<path d="M{_LEFT} {py(average):.1f}H{_WIDTH - _RIGHT}" stroke="{COLORS[2]}" stroke-width="2" stroke-dasharray="6 4"/>')
+    body.append(f'<path d="M{_WIDTH - 140} 40h18" stroke="{COLORS[2]}" stroke-width="2" stroke-dasharray="6 4"/>' + _text(_WIDTH - _RIGHT, 44, f"Average: {average:.3g}", color=_INK, anchor="end"))
+    places = [((px(start) + px(end)) / 2, pc(change), change) for start, end, change in zip(starts[1:], ends[1:], changes)]
+    body.append(f'<polyline points="{" ".join(f"{x:.1f},{y:.1f}" for x, y, _ in places)}" fill="none" stroke="{COLORS[1]}" stroke-width="2"/>')
+    for x, y, change in places:
+        body.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="4" fill="{COLORS[1]}"/>')
+        if few:
+            body.append(_text(x + 7, y - 6 if change >= 0 else y + 14, f"{change:+.0f}" if round(change) else "0", color=_INK))
+    body.append(_text(_LEFT, 44, y_label) + _text(_LEFT, upper - 10, "Change to the period before (%)"))
+    body.append(_text((_LEFT + _WIDTH - _RIGHT) / 2, height - 10, x_label, anchor="middle"))
     return _document(height, title, body)
 
 

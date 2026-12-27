@@ -102,13 +102,15 @@ lnxdev-main_mcp use board-a ~/.local/share/lnxdev-mcp/bin/python -m serial.tools
 
 <br/>
 
-OpenOCD connects a debug probe, such as an ESP-Prog, J-Link, or ST-Link, with the JTAG or SWD pins of the board. The server **starts it for each job** and ends it afterwards, so you do not start anything yourself.
+OpenOCD connects a debug probe, such as an ESP-Prog or a J-Link, with the JTAG or SWD pins of the board. The server **starts it for each job** and ends it afterwards, so you do not start anything yourself.
 
-1. Save the configuration as `~/workspace/mcp/configs/board-a.cfg`, with the name of the board. OpenOCD has files for most probes and processors; this one is for an ST-Link and an STM32F4:
+1. Save the configuration as `~/workspace/mcp/configs/board-a.cfg`, with the name of the board. OpenOCD has files for most probes and processors; this is the important part of `Board-ESP32.cfg`, for an ESP32 at an ESP-Prog. The whole file is already there:
 
     ```tcl
-    source [find interface/stlink.cfg]
-    source [find target/stm32f4x.cfg]
+    adapter driver ftdi              # the debug probe
+    ftdi vid_pid 0x0403 0x6010
+    transport select jtag
+    source [find target/esp32.cfg]   # the processor
     ```
 
 2. Name it in `devices.toml` with `openocd = "board-a.cfg"`. If the probe is in a `pytest.test_equipments.<name>.toml`, add `equipments = ["ft2232"]`, so that both are locked together.

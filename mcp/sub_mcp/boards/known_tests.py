@@ -19,6 +19,11 @@ def read_fixtures(folder: Path) -> list[dict]:
     return [meta for path in sorted(folder.glob("fixtures/fixture_*.py")) for meta in _constants(path, "FIXTURE_META")]
 
 
+def is_simulation(meta: dict) -> bool:
+    """Only programs that calculate: there is no hardware that could be used."""
+    return not meta["interfaces"] and not meta["equipments"]
+
+
 def names_of(meta: dict) -> list[str]:
     """Return the functions that a fixture combines, from its interfaces, equipments, tools, and profilers.
 
@@ -61,7 +66,8 @@ def read_tests(folder: Path) -> list[dict]:
                 values = {word.arg: ast.literal_eval(word.value) for word in node.keywords}
                 values["terms"] = {word: terms[word] for word in values.get("terms", []) if word in terms}
                 fixture = parts_of(values, fixtures, single)
-                tests.append(values | {"hil": fixture["modes"]["hil"]["enabled"], "instrument": fixture.get("instrument", ""), "board": fixture.get("board", [])})
+                simulation = "fixture_id" in values and is_simulation(fixture)
+                tests.append(values | {"simulation": simulation, "hil": fixture["modes"]["hil"]["enabled"], "instrument": fixture.get("instrument", ""), "board": fixture.get("board", [])})
     return sorted(tests, key=lambda test: test["test_id"])
 
 
@@ -71,7 +77,7 @@ def group_of(test: dict) -> str:
 
 def hil_text(test: dict) -> str:
     if not test["hil"]:
-        return "Not yet"
+        return "Not needed" if test.get("simulation") else "Not yet"
     if "wiring" in test:
         return f"Needs wires: {test['wiring']}"
     return f"Drives {test['outputs']}" if "outputs" in test else "**Yes**"

@@ -95,7 +95,7 @@ The second part of the list compares the settings in `mcp/configs` with what is 
 
     | Name | Meaning |
     |---|---|
-    | **`Board-<name>`** | Any real board with UART, SSH, JTAG, or SWD, such as `Board-ESP32`, `Board-STM32`, or `Board-Linux` |
+    | **`Board-<name>`** | Any real board with UART, SSH, JTAG, or SWD, such as `Board-ESP32` or `Board-Linux` |
     | `Sim-<name>`, `sim-1` | A virtual board in QEMU |
 
     Each connection of a board has its own line. To add your board, see [Check Workspace](workspace.md#example-settings).

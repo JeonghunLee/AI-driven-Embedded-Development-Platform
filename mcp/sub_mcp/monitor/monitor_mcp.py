@@ -1,0 +1,153 @@
+"""The Monitor MCP: checks the other Sub MCPs, the tools, the cables, and the runs all the time.
+
+The Main MCP starts this process together with itself. It finds what is wrong and reports it; it changes nothing itself.
+A Sub MCP that is dead is started again by the Main MCP, which looks itself whether this is right. The Monitor MCP never
+opens a UART or an instrument and never ends a run, because that would disturb the work of others.
+"""
+
+import os
+import sys
+import threading
+import time
+from collections.abc import Callable
+from dataclasses import dataclass, field
+from datetime import datetime
+from pathlib import Path
+
+from mcp.server.mcpserver.exceptions import ToolError
+
+from main_mcp.locks import MainClient
+from main_mcp.main_mcp import Claim
+from main_mcp.mcp_status import LOCAL_LLM, describe_seconds, local_llm_missing, missing_parts, run_estimate
+from main_mcp.process_name import show_sub_mcp
+from main_mcp.request_queue import SILENT_SECONDS
+
+LOOK_SECONDS = 1  # at the processes
+CHECK_SECONDS = 10  # of cables, tools, and runs
+LLM_SECONDS = 60
+STUCK_SECONDS = 120  # without a finished check this process is no use: it ends, and the Main MCP starts it again
+SHORTEST_STALL = 60  # a run is never called stalled before
+UNKNOWN_STALL = 1800  # for a run without enough earlier runs to know its usual time
+SETTINGS = "Settings"
+
+
+@dataclass
+class Monitor:
+    """What was found, and what has changed since the last look."""
+
+    problems: dict[str, str] = field(default_factory=dict)  # by the name of the MCP
+    stalled: dict[str, str] = field(default_factory=dict)  # by the resource, such as "pipeline/hello in /home/me/project"
+    _events: list[dict] = field(default_factory=list)
+    _restarts: dict[tuple[str, str], int] | None = None
+    _progress: dict[tuple[str, str], tuple[str, float]] = field(default_factory=dict)
+    _mutex: threading.Lock = field(default_factory=threading.Lock)
+
+    def _event(self, name: str, text: str) -> None:
+        event = {"time": datetime.now().astimezone().isoformat(timespec="seconds"), "name": name, "text": text}
+        self._events.append(event)
+        print(f"{event['time']} {name}: {text}", file=sys.stderr, flush=True)
+
+    def take_events(self) -> list[dict]:
+        with self._mutex:
+            events, self._events = self._events, []
+            return events
+
+    def give_back(self, events: list[dict]) -> None:
+        """Keep events that could not be sent."""
+        with self._mutex:
+            self._events = events + self._events
+
+    def look_at_processes(self, sub_mcps: list[dict]) -> list[list[str]]:
+        """Return the Sub MCPs that are dead: ended, or without a sign of life for too long."""
+        with self._mutex:
+            restarts = {(state["kind"], state["name"]): state["restarts"] for state in sub_mcps}
+            for key, number in restarts.items():
+                if self._restarts is not None and number > self._restarts.get(key, 0):
+                    self._event(" ".join(filter(None, key)), "it was dead and has been started again")
+            self._restarts = restarts
+        dead = [state for state in sub_mcps if state["state"] == "ended" or state["state"] == "silent" and state["silent_seconds"] >= SILENT_SECONDS]
+        return [[state["kind"], state["name"]] for state in dead]
+
+    def look_at_parts(self, problems: dict[str, str]) -> None:
+        with self._mutex:
+            for name, text in problems.items():
+                if self.problems.get(name) != text:
+                    self._event(name, text)
+            for name in self.problems.keys() - problems.keys():
+                self._event(name, "works again")
+            self.problems = problems
+
+    def look_at_runs(self, claims: list[Claim], now: float) -> None:
+        """Find runs that stay in the same step for longer than the whole run usually takes."""
+        with self._mutex:
+            runs = [claim for claim in claims if claim.resource.startswith(("pipeline/", "test/"))]
+            progress, stalled = {}, {}
+            for run in runs:
+                key = run.resource, run.client
+                text, since = self._progress.get(key, ("", now))
+                progress[key] = (run.progress, since if text == run.progress else now)
+                quiet = now - progress[key][1]
+                if quiet < SHORTEST_STALL:
+                    continue
+                estimate = run_estimate(run)
+                if quiet >= (max(SHORTEST_STALL, estimate.slow_seconds) if estimate else UNKNOWN_STALL):
+                    stalled[run.resource] = f"no progress for {describe_seconds(quiet)}"
+            for name in stalled.keys() - self.stalled.keys():
+                self._event(name, f"stalled: {stalled[name]}")
+            self._progress, self.stalled = progress, stalled
+
+
+def check_all(monitor: Monitor, client: MainClient, llm: Callable[[], str]) -> None:
+    try:
+        problems = {name: text for name, text in missing_parts().items() if text}
+        if text := llm():
+            problems[LOCAL_LLM] = text
+    except ToolError as exc:  # for example a mistake in devices.toml
+        problems = {SETTINGS: str(exc)}
+    monitor.look_at_parts(problems)
+    try:
+        monitor.look_at_runs(client.status(), time.monotonic())
+    except ToolError as exc:
+        print(exc, file=sys.stderr, flush=True)
+
+
+def main() -> int:
+    path = Path(sys.argv[1])
+    monitor, client, checks = Monitor(), MainClient(path), MainClient(path)
+    finished = [time.monotonic()]
+    answers: dict[str, float | str] = {"next": 0.0, "text": ""}
+
+    def llm() -> str:
+        if time.monotonic() >= answers["next"]:
+            answers["text"], answers["next"] = local_llm_missing(), time.monotonic() + LLM_SECONDS
+        return answers["text"]
+
+    def check() -> None:
+        while True:
+            check_all(monitor, checks, llm)
+            finished[0] = time.monotonic()
+            time.sleep(CHECK_SECONDS)
+
+    def wait_for_the_end() -> None:
+        sys.stdin.buffer.read()
+        os._exit(0)
+
+    show_sub_mcp()
+    threading.Thread(target=wait_for_the_end, daemon=True).start()
+    thread = threading.Thread(target=check, daemon=True)
+    thread.start()
+    while thread.is_alive() and time.monotonic() - finished[0] < STUCK_SECONDS:
+        events = monitor.take_events()
+        try:
+            dead = monitor.look_at_processes(client.request("jobs")["sub_mcps"])
+            client.request("monitor", dead=dead, problems=monitor.problems, stalled=monitor.stalled, events=events)
+        except ToolError as exc:
+            monitor.give_back(events)
+            print(exc, file=sys.stderr, flush=True)
+        time.sleep(LOOK_SECONDS)
+    print("The checks do not go on, so this process ends.", file=sys.stderr, flush=True)
+    os._exit(1)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

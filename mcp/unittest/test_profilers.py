@@ -50,3 +50,16 @@ def test_callgrind():
 """
     assert summarize_calls(text) == ["1234567 instructions", "72.90% /src/app.c:main [app]", "0.81% _dl_start [ld-linux.so.2]"]
     assert summarize_calls("") == []
+
+
+def test_bars_begin_at_zero_and_the_change_is_drawn_as_points():
+    from sub_mcp.equipment.capture_svg import bar_chart
+
+    svg = bar_chart("Speed", "Time (s)", "Speed (Gbit/s)", [0.2, 0.4, 0.6], [4.0, 5.0, 5.0])
+    assert svg.count('fill="#257de0"') == 3 and svg.count("<circle") == 2  # the first bar has none before it
+    assert ">+25</text>" in svg and ">0.2</text>" in svg and "Average: 4.67" in svg
+    many = bar_chart("Speed", "Time (s)", "Speed", [index + 1 for index in range(30)], [1.0] * 30)
+    assert many.count("<circle") == 29 and ">1</text>" in many
+    for ends, values in (([], []), ([1], [1, 2]), ([1], [0])):
+        with pytest.raises(ValueError):
+            bar_chart("Speed", "", "", ends, values)

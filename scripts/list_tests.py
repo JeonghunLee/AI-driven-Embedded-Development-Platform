@@ -14,7 +14,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "mcp"))
 
 from main_mcp.checklist import ITEMS  # noqa: E402
-from sub_mcp.boards.known_tests import group_of, hil_text, names_of, read_fixtures, read_tests  # noqa: E402
+from sub_mcp.boards.known_tests import group_of, hil_text, is_simulation, names_of, read_fixtures, read_tests  # noqa: E402
 
 FORM = ROOT / ".github" / "ISSUE_TEMPLATE" / "test_request.yml"
 PIPELINE_FORM = FORM.with_name("pipeline_request.yml")
@@ -36,8 +36,9 @@ def form_table(tests: list[dict]) -> list[str]:
     lines = ["| Test ID | What it checks | mock | hil |", "| --- | --- | --- | --- |"]
     for name, what in GROUPS.items():
         count = sum(group_of(test) == name for test in tests)
-        hil = any(group_of(test) == name and test["hil"] for test in tests)
-        lines.append(f"| CT-{name}-* | {count} tests. {what} | **Yes** | {'**Yes**' if hil else 'Not yet'} |")
+        some = [test for test in tests if group_of(test) == name]
+        hil = "**Yes**" if any(test["hil"] for test in some) else "Not needed" if all(test["simulation"] for test in some) else "Not yet"
+        lines.append(f"| CT-{name}-* | {count} tests. {what} | **Yes** | {hil} |")
     others = [test for test in tests if group_of(test) not in GROUPS]
     return lines + [f"| {test['test_id']} | {test['description']} | **Yes** | {hil_text(test)} |" for test in others]
 
@@ -102,12 +103,15 @@ def short_list(names: list[str]) -> str:
 
 
 def fixture_table(tests: list[dict], root: Path) -> str:
-    lines = ["| Fixture | Combines | hil | Tests |", "|---|---|---|---|"]
+    lines = ["| Fixture | Combines | hil | Tried with real hardware | Tests |", "|---|---|---|---|---|"]
     for meta in read_fixtures(root / "mcp" / "pytest"):
         names = [test["test_id"] for test in tests if test.get("fixture_id") == meta["fixture_id"]]
         shown = short_list(names) or "-"
         parts = " + ".join(names_of(meta))
-        lines.append(f"| `{meta['fixture_id']}` | {parts} | {'**Yes**' if meta['modes']['hil']['enabled'] else 'Not yet'} | {shown} |")
+        hil = meta["modes"]["hil"]
+        state = "Not needed" if is_simulation(meta) else "**Yes**" if hil["enabled"] else "Not yet"
+        tried = f"**Passed**, {hil['tried']}" if "tried" in hil else "No" if hil["enabled"] else "-"
+        lines.append(f"| `{meta['fixture_id']}` | {parts} | {state} | {tried} | {shown} |")
     return "\n".join(lines)
 
 
