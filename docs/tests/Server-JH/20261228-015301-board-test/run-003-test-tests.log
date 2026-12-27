@@ -1,0 +1,5 @@
+.                                                                        [100%]
+PASS CT-PROFILE-002 HIL
+  wrong_answers 0
+  functions 50.00% _PyEval_EvalFrameDefault (python3.12); 25.00% PyList_New (python3.12); 25.00% PyObject_GetAttr (python3.12)
+1 passed in 4.00s
