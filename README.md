@@ -4,6 +4,7 @@ This branch belongs to Server-JH: only this server writes here. Do not merge, ed
 
 | Job | Server | CT_ID or DV_ID | Test Pipeline | Board | Result | Failed runs |
 |---|---|---|---|---|---|---|
+| [20261228-074525-board-test](docs/tests/Server-JH/20261228-074525-board-test.md) | Server-JH | CT-FTDI-008 | - | HIL ft2232 | **passed** | 0 of 3 |
 | [20261228-074457-board-test](docs/tests/Server-JH/20261228-074457-board-test.md) | Server-JH | CT-FTDI-007 | - | HIL ft2232 | **passed** | 0 of 3 |
 | [20261228-074436-board-test](docs/tests/Server-JH/20261228-074436-board-test.md) | Server-JH | CT-FTDI-006 | - | HIL ft2232 | **passed** | 0 of 3 |
 | [20261228-074415-board-test](docs/tests/Server-JH/20261228-074415-board-test.md) | Server-JH | CT-FTDI-005 | - | HIL ft2232 | **passed** | 0 of 3 |
@@ -103,6 +104,5 @@ This branch belongs to Server-JH: only this server writes here. Do not merge, ed
 | [20261228-023000-board-test](docs/tests/Server-JH/20261228-023000-board-test.md) | Server-JH | CT-SOFTCORE-001 | - | MOCK | **passed** | 0 of 2 |
 | [20261228-022949-board-test](docs/tests/Server-JH/20261228-022949-board-test.md) | Server-JH | CT-SNIFFER-005 | - | MOCK | **passed** | 0 of 2 |
 | [20261228-022939-board-test](docs/tests/Server-JH/20261228-022939-board-test.md) | Server-JH | CT-SNIFFER-004 | - | MOCK | **passed** | 0 of 2 |
-| [20261228-022929-board-test](docs/tests/Server-JH/20261228-022929-board-test.md) | Server-JH | CT-SNIFFER-003 | - | MOCK | **passed** | 0 of 2 |
 
-The latest 100 of 382 reports. All are in `docs/tests`.
+The latest 100 of 383 reports. All are in `docs/tests`.
