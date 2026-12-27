@@ -16,7 +16,7 @@ config:
 flowchart LR
     A["AI Agent"] --> SSH["SSH <br/> to the server"]
     subgraph MM["MAIN MCP"]
-        S["lnxdev-agent_mcp <br/> all tools"] -->|local <br/> socket| M["lnxdev-main_mcp <br/> BOARD_ID, HW_ID, RUN_ID"]
+        S["lnxdev-agent_mcp <br/> all tools"] -->|local <br/> socket| M["lnxdev-main_mcp <br/> BOARD_ID, HW_ID, <br/> RUN_ID, ISSUE_ID"]
     end
     SSH -->|STDIO| S
     M --> BU["Build MCP <br/> CI_ID"]
@@ -30,7 +30,7 @@ flowchart LR
     end
     SSH -->|STDIO| G
     I["lnxdev-mcp-issues <br/> program, started by cron"] -->|reads and answers <br/> ISSUE_ID| G
-    I -->|reserves the board, <br/> then starts the test| M
+    I -->|request| M
 
     classDef entry fill:#1c7ed633,stroke:#1c7ed6,stroke-width:2px
     classDef mcp fill:#7048e833,stroke:#7048e8,stroke-width:2px
@@ -45,13 +45,13 @@ flowchart LR
 !!! info "What the picture shows"
     | In the picture | Meaning |
     |---|---|
-    | **Main MCP** | Knows every board (`BOARD_ID`) with its designs (`HW_ID`) and who uses it, and the results of all jobs (`RUN_ID`) |
+    | **Main MCP** | Knows every board (`BOARD_ID`) with its designs (`HW_ID`) and who uses it, the results of all jobs (`RUN_ID`), and which issue has asked for a job (`ISSUE_ID`) |
     | **SSH**, then **STDIO** | The agent runs on another PC. It starts `ssh`, which starts the program on the server and passes its input and output on. |
     | `lnxdev-agent_mcp` | The part of the Main MCP that speaks STDIO, one for each agent. It has all tools |
     | `lnxdev-main_mcp` | The part that all agents share, so everybody sees the same status |
     | **The others** | Each one works only with the IDs of its own job |
     | **GitHub MCP** | Works **without the Main MCP**: a second connection of the agent, through the same SSH. It uses no board |
-    | `lnxdev-mcp-issues` | Turns an `ISSUE_ID` into a test: it reads the issue with the GitHub MCP, and reserves the board at the Main MCP. The test gets a `RUN_ID` like every other |
+    | `lnxdev-mcp-issues` | Turns an `ISSUE_ID` into a test: it reads the issue with the GitHub MCP, and brings it to the Main MCP as a **request**. The Main MCP registers it, gives the board, and keeps the answer until GitHub has it |
     | Git MCP | Not in the picture, because it does not exist: the command `git` commits and pushes |
 
 ## Which Tool Takes Which ID
@@ -70,6 +70,7 @@ flowchart LR
 | **BUG_ID** | Pipeline Runner | `propose_patch` | `bug_id` | `get_bugs` |
 | **PATCH_ID** | Pipeline Runner | `update_patch` | `patch_id` | `get_bugs` |
 | **ISSUE_ID** | GitHub MCP | Its own tools | Number of the issue | `list_issues` |
+| | Main | `lock_device`, `unlock_device`: reserve an issue before you analyze it, as `issue-104` | `device` | `get_job_results`: `issue` |
 | | Pipeline Runner | `report_bug`: the issue that has asked for the test | `issue` | GitHub |
 | **HW_ID** | Main | No tool takes it. The server finds it from the `DV_ID`, or from the board | - | `get_devices`: `hw_ids` |
 

@@ -229,6 +229,7 @@ class JobResult:
     failed_runs: int
     ended: str  # the last run that has finished; get_job_status shows whether more follow
     folder: str  # report.md, report.json, and the logs on the development server
+    issue: int | None = None  # ISSUE_ID, if a GitHub issue has asked for the job
 
 
 @mcp.tool(annotations=ToolAnnotations(read_only_hint=True))
@@ -286,7 +287,8 @@ def lock_device(
     In a terminal, reserve a device with: lnxdev-main_mcp use <device> <command>
 
     Give the name of a project folder, such as project-main, to reserve the project before you change it: builds and
-    pipelines of other agents are then refused there.
+    pipelines of other agents are then refused there. Give issue-<number>, such as issue-104, before you analyze a GitHub
+    issue: no other agent and no test of this issue then works on it at the same time.
     """
     if (name := lock_name(device)) != device:
         return locks.acquire(name, _agent(ctx), purpose, timeout_seconds)

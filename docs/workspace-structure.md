@@ -54,7 +54,7 @@ You can add names, for example for a second project. They work in `lock_dir`, `r
 
 | Folder | MCP | Files | Today |
 |---|---|---|---|
-| **`main_mcp/`** | [Main MCP](tools/main-mcp.md) | Its socket, `state.json` with what is in use, and `results.json` with the latest results | Yes |
+| **`main_mcp/`** | [Main MCP](tools/main-mcp.md) | Its socket, `state.json` with what is in use, `results.json` with the latest results, and `issues.json` with the GitHub issues that still need an answer | Yes |
 | `sub_mcp/build/` | [Build MCP](tools/sub-mcp.md#build-mcp) | `log.txt` | Yes |
 | `sub_mcp/boards/<name>/` | [Target Board MCP](tools/sub-mcp.md#target-board-mcp) | `log.txt`, one folder for each board | Yes |
 | No folder | [Debug MCP](tools/sub-mcp.md#debug-mcp) | - | Yes: its jobs run in the Target Board MCP, because only one process can hold the connection to a board |
