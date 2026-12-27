@@ -1,0 +1,33 @@
+.....ss..                                                                [100%]
+PASS CT-PROFILE-009 MOCK
+  ready_after_s 6.75782
+  services 35
+  slowest systemd-tmpfiles-setup 4.2 s, landscape-client 1.3 s, snapd.seeded 0.5 s
+PASS CT-PROFILE-001 MOCK
+  samples 100
+  busy_percent 25.0
+  cpu0 esp_cpu_wait_for_intr 99%, tick 1%
+  cpu1 esp_cpu_wait_for_intr 75%, busy 25%
+PASS CT-PROFILE-002 MOCK
+  wrong_answers 0
+  functions 61.50% _PyEval_EvalFrameDefault (python3.12); 20.10% read (libc.so.6)
+PASS CT-PROFILE-003 MOCK
+  heap_bytes 5400.0
+  heap_with_mistake_bytes 1005400.0
+PASS CT-PROFILE-004 MOCK
+  seconds 0.4
+  memory_kbytes 1800.0
+  waited 60.0
+SKIP CT-PROFILE-010 MOCK
+SKIP CT-PROFILE-011 MOCK
+PASS CT-PROFILE-007 MOCK
+  mbit_per_s 4961.844997167104
+  repeated_packets 0
+PASS CT-PROFILE-008 MOCK
+  mbit_per_s 49.95553618918458
+  lost_percent 0
+  jitter_ms 0.016106676622890195
+=========================== short test summary info ============================
+SKIPPED [1] test_cases/test_linux_latency.py:21: sudo apt install rt-tests
+SKIPPED [1] test_cases/test_linux_latency.py:39: sudo apt install fio
+7 passed, 2 skipped in 5.67s
