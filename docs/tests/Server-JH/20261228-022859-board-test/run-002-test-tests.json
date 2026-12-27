@@ -1,0 +1,49 @@
+{
+  "run_id": "20261228-022859-board-test",
+  "server": "Server-JH",
+  "started": "2026-12-28T02:29:01+09:00",
+  "step": "test.tests",
+  "status": "passed",
+  "seconds": 1.4,
+  "values": {},
+  "tests": {
+    "CT-SALEAE-003": {
+      "mode": "mock",
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 0.0,
+      "values": {
+        "decoded_rows": [
+          6,
+          6,
+          6
+        ],
+        "errors": [
+          0,
+          0,
+          0
+        ]
+      },
+      "description": "Decode a UART of 115200 baud on channel 0 of a Saleae",
+      "category": "communication",
+      "fixture_id": "",
+      "picture": "",
+      "sources": "",
+      "why": "",
+      "measured": "",
+      "terms": {},
+      "hw_ids": []
+    }
+  },
+  "failure": "",
+  "issues": [
+    {
+      "level": "error",
+      "line": 4,
+      "count": 1,
+      "text": "errors 0"
+    }
+  ],
+  "log": "run-002-test-tests.log"
+}
