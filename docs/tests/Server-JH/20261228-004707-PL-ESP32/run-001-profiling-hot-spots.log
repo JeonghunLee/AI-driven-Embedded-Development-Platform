@@ -1,0 +1,4 @@
+ 86.3%  esp_cpu_wait_for_intr
+ 11.9%  busy
+  1.2%  __popcountsi2
+  0.6%  uart_tx_char
