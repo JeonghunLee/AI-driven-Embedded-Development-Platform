@@ -1,0 +1,4 @@
+ 85.7%  esp_cpu_wait_for_intr
+ 13.1%  busy
+  0.6%  __d_vfprintf
+  0.6%  esp_vApplicationIdleHook
