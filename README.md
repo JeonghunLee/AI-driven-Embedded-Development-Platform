@@ -4,4 +4,5 @@ This branch belongs to Server-JH: only this server writes here. Do not merge, ed
 
 | Job | Server | CT_ID or DV_ID | Test Pipeline | Board | Result | Failed runs |
 |---|---|---|---|---|---|---|
+| [20261228-004608-PL-ESP32-Full](docs/tests/Server-JH/20261228-004608-PL-ESP32-Full.md) | Server-JH | - | PL-ESP32-Full | HIL BD-ESP32 | **failed** | 1 of 1 |
 | [20261228-004433-PL-ESP32-Full](docs/tests/Server-JH/20261228-004433-PL-ESP32-Full.md) | Server-JH | - | PL-ESP32-Full | HIL BD-ESP32 | **failed** | 1 of 1 |
