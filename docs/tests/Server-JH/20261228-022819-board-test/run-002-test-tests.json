@@ -1,0 +1,31 @@
+{
+  "run_id": "20261228-022819-board-test",
+  "server": "Server-JH",
+  "started": "2026-12-28T02:28:21+09:00",
+  "step": "test.tests",
+  "status": "passed",
+  "seconds": 1.4,
+  "values": {},
+  "tests": {
+    "CT-PROFILE-010": {
+      "mode": "mock",
+      "passed": 0,
+      "failed": 0,
+      "skipped": 2,
+      "seconds": 0.0,
+      "values": {},
+      "description": "Measure with cyclictest how late Linux wakes up a program that has to run every millisecond",
+      "category": "timing",
+      "fixture_id": "",
+      "picture": "How often each delay was seen. A narrow peak on the left is good. Single points far to the right are rare long delays: they decide whether a deadline can be missed.",
+      "sources": "",
+      "why": "",
+      "measured": "",
+      "terms": {},
+      "hw_ids": []
+    }
+  },
+  "failure": "",
+  "issues": [],
+  "log": "run-002-test-tests.log"
+}
