@@ -83,12 +83,16 @@ flowchart LR
     CT -->|failed| BUG["BUG_ID <br/> then PATCH_ID"]
     BUG -->|patched source| CI
 
-    classDef step fill:#e3f2fd,stroke:#1565c0,color:#0d47a1
-    classDef board fill:#e8f5e9,stroke:#2e7d32,color:#1b5e20
-    classDef bug fill:#ffebee,stroke:#c62828,color:#b71c1c
-    class ASK,MAIN,CI,CD,CT step
-    class FW board
-    class BUG bug
+    classDef entry fill:#1c7ed633,stroke:#1c7ed6,stroke-width:2px
+    classDef result fill:#2f9e4433,stroke:#2f9e44,stroke-width:2px
+    classDef focus fill:#f08c0066,stroke:#f08c00,stroke-width:4px,font-weight:bold
+    classDef native fill:#0c859933,stroke:#0c8599,stroke-width:2px
+    classDef target fill:#e6498033,stroke:#e64980,stroke-width:2px
+    class ASK entry
+    class MAIN focus
+    class CI,CD,CT native
+    class FW target
+    class BUG result
 ```
 
 !!! note "What the picture shows"
