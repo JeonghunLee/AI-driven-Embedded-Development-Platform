@@ -20,7 +20,7 @@
 !!! abstract "GitHub Issue"
     The same pipelines, but asked for with a [GitHub Issue](https://github.com/JeonghunLee/MCP-based-Linux-Development-Server/issues), from anywhere and without a login on the server. The server runs it and answers in the issue. See [GitHub Issue-driven Workflow](../tools/repeat-tests.md).
 
-Select the **number** to open the issue with the request and the answer, the **PIPELINE_ID** to see the result, or a **CT_ID** to see this test in it.
+Select the **number** to open the issue with the request and the answer, the **PIPELINE_ID** to see the result, a **CI_ID** or **CD_ID** to see what was built and brought onto the board, or a **CT_ID** to see this test in it.
 
 <!-- issue-table -->
 
@@ -49,6 +49,7 @@ Select the **number** to open the issue with the request and the answer, the **P
     | Term | Meaning |
     |---|---|
     | **PIPELINE_ID** | The name of a pipeline: several steps that run one after another by themselves |
+    | **CI_ID, CD_ID** | What the pipeline has [built and brought onto the board](ci-cd-results.md). `-` means that its steps build and flash without an ID, or not at all |
     | **CT_ID** | The [tests](pytest-results.md) inside the pipeline: one, many, or none. `-` means that its steps test the board directly |
     | **Step** | One of them, such as `build.build` or `deploy.flash` |
     | **CI, CD, CT** | Build the software, put it on the board, and test it |
