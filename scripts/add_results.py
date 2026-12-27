@@ -225,7 +225,7 @@ def result_parts(results: list[dict], kind: str, known: dict[str, str], servers:
     """
     own = sorted((data for data in results if kind_of(data) == kind or kind == "test" and data.get("tests")), key=lambda data: data["run_id"], reverse=True)
     issues, local = [data for data in own if issue_of(data) is not None], [data for data in own if issue_of(data) is None]
-    name, columns = "CT_ID | PIPELINE_ID" if kind == "test" else "PIPELINE_ID | CI_ID, CD_ID | CT_ID", "BOARD_ID | Mode | Result | Failed runs | Date, Run Time | Server | DB Branch |"
+    name, columns = "CT_ID or DV_ID | PIPELINE_ID" if kind == "test" else "PIPELINE_ID | CI_ID, CD_ID | CT_ID or DV_ID", "BOARD_ID | Mode | Result | Failed runs | Date, Run Time | Server | DB Branch |"
     rows = result_rows(issues, kind, known, True)
     return {
         "issue-table": issue_table(f"| GitHub Issue | {name} | {columns}", rows),
@@ -562,7 +562,7 @@ SERVER_TABLES = [  # title, key in server.json, columns
     ("Setup Equipment", "equipment", ("Name", "Equipment", "Connected board", "USB ID", "Can do", "State")),  # with their settings
     ("Setup Interface", "interfaces", ("Interface", "BOARD_ID", "Through", "Settings", "State")),
     ("Supported CT_IDs and DV_IDs", "tests", ("CT_ID or DV_ID", "What it checks", "mock", "hil")),
-    ("Supported Pipelines", "pipelines", ("Pipeline", "BOARD_ID", "Can run", "From GitHub issues")),
+    ("Supported Pipelines", "pipelines", ("PIPELINE_ID", "BOARD_ID", "Can run", "From GitHub issues")),
     ("Installed Programs", "programs", ("Used for", "Program", "Version", "State")),
 ]
 
@@ -592,7 +592,7 @@ PROGRAM_KINDS = [  # title, what they are for, and the use of each program
 TEST_KINDS = [  # title, what they check, and the groups: the middle of the CT_ID or DV_ID, and what it is about
     ("Communication", "The connections to the Target Board.", {
         "UART": "Serial connection", "JTAG": "Debug connection to the processor", "USB": "USB connection", "NETWORK": "Network connection"}),
-    ("BOARD_ID", "The board itself and its firmware.", {"ESP32": "ESP32 with our test firmware", "BENCH": "Voltage, current, and signals of a board"}),
+    ("Target Board", "The board itself and its firmware.", {"ESP32": "ESP32 with our test firmware", "BENCH": "Voltage, current, and signals of a board"}),
     ("Test Equipment", "The instruments, so that you can trust what they measure.", {
         "FTDI": "FTDI adapter", "DIGILENT": "Digilent Analog Discovery 2", "SALEAE": "Saleae logic analyzer", "SNIFFER": "Wi-Fi sniffer that hears the board", "FPGA": "Loading an FPGA"}),
     ("Hardware Verification", "A design that is still a file, and the heat of the finished board.", {
@@ -716,7 +716,7 @@ def server_results(server: str, results: list[dict], known: dict[str, str], patc
     designs = [f"{row} {issue_link(data) or '-'} |" for data in hardware for row in hw_rows(data, known, boards)][:RECENT]
     mine = [(name, patch) for name, patch in patches if known.get(name, name) == server]
     tabs = [
-        ("Pipeline Results", "pipeline-results.md", jobs("pipeline", "PIPELINE_ID | CI_ID, CD_ID | CT_ID")),
+        ("Pipeline Results", "pipeline-results.md", jobs("pipeline", "PIPELINE_ID | CI_ID, CD_ID | CT_ID or DV_ID")),
         (CI_CD_TITLE, CI_CD_PAGE, [("State today", ci_cd_state(built, known)), (f"Latest {len(recent)} of {len(built)} jobs", _table(f"| {CI_CD_COLUMNS} GitHub Issue |", recent))] if built else []),
         ("CT Results", "pytest-results.md", jobs("test", "CT_ID or DV_ID | PIPELINE_ID")),
         ("Patch Results", PATCH_PAGE, [("State today", patch_parts(mine, own, known, {})["continuous-table"].replace("](#", f"]({PATCH_PAGE}#"))] if mine else []),
