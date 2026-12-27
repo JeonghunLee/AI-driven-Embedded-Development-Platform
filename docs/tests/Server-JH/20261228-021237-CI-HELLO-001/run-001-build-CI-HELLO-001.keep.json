@@ -1,0 +1,13 @@
+{
+  "run_id": "20261228-021237-CI-HELLO-001",
+  "server": "Server-JH",
+  "started": "2026-12-28T02:12:37+09:00",
+  "step": "build.CI-HELLO-001.keep",
+  "status": "passed",
+  "seconds": 0.0,
+  "values": {},
+  "tests": {},
+  "failure": "",
+  "issues": [],
+  "log": "run-001-build-CI-HELLO-001.keep.log"
+}
