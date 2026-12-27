@@ -1,0 +1,47 @@
+{
+  "run_id": "20261228-023114-board-test",
+  "server": "Server-JH",
+  "started": "2026-12-28T02:31:16+09:00",
+  "step": "test.tests",
+  "status": "passed",
+  "seconds": 1.4,
+  "values": {},
+  "tests": {
+    "CT-TOOL-001": {
+      "mode": "mock",
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 0.001,
+      "values": {
+        "wrong_answers": [
+          0,
+          0,
+          0
+        ],
+        "write_calls": [
+          100,
+          100,
+          100
+        ],
+        "read_calls": [
+          100,
+          100,
+          100
+        ]
+      },
+      "description": "Count with strace what the test asks the kernel for while it talks to the UART",
+      "category": "functional",
+      "fixture_id": "FIXTURE-019",
+      "picture": "",
+      "sources": "",
+      "why": "",
+      "measured": "",
+      "terms": {},
+      "hw_ids": []
+    }
+  },
+  "failure": "",
+  "issues": [],
+  "log": "run-002-test-tests.log"
+}
