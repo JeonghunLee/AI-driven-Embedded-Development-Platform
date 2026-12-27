@@ -2,13 +2,14 @@
 
 It reads and writes the issues with the official GitHub MCP. Runs once and exits, so start it from cron or a systemd
 timer. Issue titles, bodies, and comments are never read: anyone can write them. Labels, which need write access,
-select a test, a CI_ID, a CD_ID, or a configured pipeline.
+select a test, a CI_ID, a CD_ID, a configured pipeline, the checks of an HW_ID, or the tests of a bug or patch.
 
 An issue is only a request to the Main MCP. The Main MCP registers it, keeps its state and its answer, and gives the
 board; the labels on GitHub only show this state.
 """
 
 import argparse
+import json
 import re
 import sys
 import time
@@ -22,15 +23,20 @@ from main_mcp.config import (
     CD_ID,
     CI_ID,
     FIXTURE_MODES,
+    TEST_JOB,
     IssuesConfig,
     PipelineConfig,
     has_db_branch,
+    id_name,
+    short_name,
     load_db_branch_config,
     load_issues_config,
     load_local_llm_config,
     load_pipeline,
     load_pipelines,
     load_ci_cd,
+    load_chosen_tests,
+    load_hw_ids,
     load_result_dir,
     load_tests,
     select_test,
@@ -39,8 +45,9 @@ from main_mcp.config import (
 from main_mcp.locks import DeviceBusy, main_client, when_free
 from main_mcp.process_name import show_command
 from pipeline_runner import db_branch, github
-from pipeline_runner.bugs import Records
+from pipeline_runner.bugs import BUG_ID, PATCH_ID, Bug, Patch, Records
 from pipeline_runner.pipeline import PipelineReport
+from pipeline_runner.result_folders import find_job, hw_of_tests
 from pipeline_runner.results import ResultFolder, build_rows, ci_cd_results, ci_cd_table, describe_interval, describe_statistics, measure, redact
 from pipeline_runner.test_results import summary_table
 from sub_mcp.boards.devices import lock_for, locks, pipeline_runs, tested_hardware, uses_hardware
@@ -52,9 +59,12 @@ AGENT = "issue-runner"
 REPEAT, RUNNING, PASSED, NEEDS_AGENT = "test:repeat", "test:running", "test:passed", "needs-agent"
 PIPELINE_PREFIX, TEST_PREFIX, MODE_PREFIX, REPEAT_PREFIX = "pipeline:", "id:", "mode:", "repeat:"
 CI_PREFIX, CD_PREFIX, COMMIT_PREFIX = "ci:", "cd:", "commit:"
+HW_PREFIX, PATCH_PREFIX, BUG_PREFIX = "hw:", "patch:", "bug:"
+KINDS = {"a pipeline": (PIPELINE_PREFIX,), "a test": (TEST_PREFIX,), "a CI_ID or CD_ID": (CI_PREFIX, CD_PREFIX, COMMIT_PREFIX), "a design": (HW_PREFIX,), "a patch or bug": (PATCH_PREFIX, BUG_PREFIX)}
 SERVER_PREFIX = "server:"  # without it, any server can take the issue
 INTERVAL_PREFIX, MOST_INTERVAL = "interval:", 60  # seconds; the runner does nothing else meanwhile
 LOCK_SECONDS = 3600
+RESULT_OF = {"pipeline": "Pipeline Result", "CI": "CI/CD Result", "CD": "CI/CD Result"}  # the title of the answer
 WAIT_SECONDS = 600  # for a device that is in use; then the issue waits for the next start
 INTERRUPTED = "The runs were interrupted. See the output of the issue runner on the development server.\n"
 MOST_LINES = 200  # of the table of tests in a comment; the result page has all
@@ -69,6 +79,7 @@ class Links:
     address: str = ""  # on the db branch
     server: str = ""
     result: str = ""  # the item "Result page": the link, or why there is none
+    steps: list[dict] = field(default_factory=list)  # of the last run, with the names of the log and the JSON file
     captures: list[tuple[str, str]] = field(default_factory=list)  # titles and addresses of the pictures
 
 
@@ -171,13 +182,18 @@ def select_pipeline(config: IssuesConfig, labels: set[str]) -> PipelineConfig:
     if len(tests) > 1 or len(modes) > 1:
         raise ToolError(f"The issue can have only one label {TEST_PREFIX}<CT_ID> and one {MODE_PREFIX}<mock or hil>.")
     if [name for name in tests if name.startswith("DV-")] or {*names} & {*DESIGN_PIPELINES}:
-        raise ToolError("Checks of a hardware design do not run for issues. Start them on the server, for example with: lnxdev-pipeline run PCB-Check")
+        raise ToolError(f"For the checks of a hardware design, use the form Hardware Request, which gives the label {HW_PREFIX}<HW_ID>.")
     if modes and modes[0] not in FIXTURE_MODES:
         raise ToolError(f"The label {MODE_PREFIX}<mode> must be {' or '.join(MODE_PREFIX + mode for mode in FIXTURE_MODES)}.")
     if modes == ["hil"] and not config.hil:
         raise ToolError("Tests with real hardware are not enabled for issues on this server.")
     if names and tests:
         raise ToolError(f"Choose a pipeline or a test, not both: a pipeline has its own tests. Remove the label {PIPELINE_PREFIX}<name> or {TEST_PREFIX}<CT_ID>.")
+    if special := sorted(label for label in labels if label.startswith((HW_PREFIX, PATCH_PREFIX, BUG_PREFIX))):
+        asked = [kind for kind, prefixes in KINDS.items() if any(label.startswith(prefixes) for label in labels)]
+        if len(special) > 1 or len(asked) > 1 or modes:
+            raise ToolError(f"An issue asks for one thing: {', '.join(KINDS)}. A design, a patch, and a bug have their own tests and their own mode.")
+        return select_design(special[0]) if special[0].startswith(HW_PREFIX) else select_retest(config, special[0])
     if ids := [label for label in labels if label.startswith((CI_PREFIX, CD_PREFIX, COMMIT_PREFIX))]:
         if names or tests or modes:
             raise ToolError("An issue has either a CI_ID, a CD_ID, or both, or a CT_ID, or a PIPELINE_ID. For other combinations, use a pipeline.")
@@ -191,6 +207,69 @@ def select_pipeline(config: IssuesConfig, labels: set[str]) -> PipelineConfig:
         raise ToolError(f"The pipeline of this issue is not enabled for issues. {ENABLE}")
     pipeline = select_test(load_pipeline(names[0]), None, modes[0] if modes else None)
     return select_worktree(pipeline, config.worktree or None if "{worktree}" in str(pipeline.directory) else None)
+
+
+def select_design(label: str) -> PipelineConfig:
+    """Return the job with all checks of a design. They only read its files in the repository, so they need no board and no entry in the settings."""
+    name, designs = label.removeprefix(HW_PREFIX), load_hw_ids()
+    if name not in designs or not (tests := designs[name].get("tests")):
+        raise ToolError("This server has no HW_ID with this name and with tests, see hw_ids.toml.")
+    if (newer := hw_of_tests({*tests})) != name:
+        raise ToolError(f"The files now belong to {newer}, which has the same tests. Ask for {newer}.")
+    return load_chosen_tests(tests)
+
+
+def recorded(label: str) -> tuple[Bug, Patch | None]:
+    """Return the bug of a label patch:<PATCH_ID> or bug:<BUG_ID>, and the patch."""
+    records, name = Records(load_result_dir()), label.partition(":")[2]
+    pattern = PATCH_ID if label.startswith(PATCH_PREFIX) else BUG_ID
+    if not pattern.fullmatch(name):  # the label is not repeated in the answer
+        raise ToolError(f"The issue needs a label such as {PATCH_PREFIX}PATCH-UART-001 or {BUG_PREFIX}BUG-UART-001.")
+    patch = records.patch(name) if pattern is PATCH_ID else None
+    return records.bug(patch.bug_id if patch else name), patch
+
+
+def select_retest(config: IssuesConfig, label: str) -> PipelineConfig:
+    """Return the job that has found a bug, to run it again: the same pipeline, or only the tests. It approves and applies no patch."""
+    bug, patch = recorded(label)
+    if patch and patch.state == "rejected":
+        raise ToolError(f"{patch.patch_id} was rejected. Ask for {BUG_PREFIX}{bug.bug_id}, or for a newer patch.")
+    if bug.mode == "hil" and not config.hil:
+        raise ToolError("Tests with real hardware are not enabled for issues on this server.")
+    try:
+        name = json.loads((find_job(load_result_dir(), bug.run_id) / "report.json").read_text(encoding="utf-8"))["pipeline"]
+    except (ToolError, OSError, ValueError, KeyError, TypeError):
+        name = TEST_JOB  # somebody has deleted the old job
+    if name == TEST_JOB:
+        return load_chosen_tests(bug.test_ids, bug.mode)
+    return select_pipeline(config, {f"{PIPELINE_PREFIX}{name}"})  # with the build: so the answer shows which one was tested
+
+
+def describe_request(labels: set[str], tests: dict[str, dict], run_id: str) -> list[str]:
+    """Return the part of the answer about a design, a bug, or a patch. The texts of a bug can be internal, so only IDs and counts are public."""
+    if designs := [label.removeprefix(HW_PREFIX) for label in labels if label.startswith(HW_PREFIX)]:
+        passed = sum(bool(test["passed"]) and not test["failed"] for test in tests.values())
+        return ["## Hardware Summary", "", "| Item | Value |", "|---|---|", f"| **HW_ID** | {designs[0]} |", f"| Checks passed | {passed} of {len(tests)} |", ""]
+    for label in labels:
+        if label.startswith((PATCH_PREFIX, BUG_PREFIX)):
+            bug, patch = recorded(label)
+            now = [tests.get(name, {"passed": 0, "failed": 0}) for name in bug.test_ids]
+            if any(test["failed"] for test in now):
+                result = "**The bug is still there**"
+            elif any(not test["passed"] for test in now):
+                result = "**Not known**: a test of this bug has not run"
+            elif patch and patch.state == "approved":
+                result = f"**The bug did not appear.** An AI agent can now verify the patch with the RUN_ID `{run_id}`"
+            else:
+                result = "**The bug did not appear**"
+            runs = lambda test: f"{test['failed']} of {test['failed'] + test['passed']} runs failed"  # noqa: E731
+            return [
+                "## Patch Summary", "", "| Item | Value |", "|---|---|",
+                *([f"| **PATCH_ID** | {patch.patch_id}, {patch.state} |"] if patch else []), f"| **BUG_ID** | {bug.bug_id}, {bug.state} |",
+                f"| When it was found | {bug.failed} of {bug.runs} runs failed |",
+                *(f"| {name} now | {runs(test)} |" for name, test in zip(bug.test_ids, now)), f"| Result | {result} |", "",
+            ]  # fmt: skip
+    return []
 
 
 ENABLE = "The owner of the server can add it to `pipelines` in `[issues]` of `server.toml`. Then add the label `test:repeat` again."
@@ -219,7 +298,8 @@ def select_id(config: IssuesConfig, labels: list[str]) -> PipelineConfig:
 def select_repeat(config: IssuesConfig, labels: set[str]) -> int:
     numbers = [label.removeprefix(REPEAT_PREFIX) for label in labels if label.startswith(REPEAT_PREFIX)]
     if not numbers:
-        return config.repeat
+        found = [label for label in labels if label.startswith((PATCH_PREFIX, BUG_PREFIX))]
+        return min(recorded(found[0])[0].runs, config.most_repeats) if found else config.repeat  # as often as the bug was looked for
     if len(numbers) > 1 or not re.fullmatch(r"[1-9]\d{0,3}", numbers[0]) or int(numbers[0]) > config.most_repeats:
         raise ToolError(f"The issue can have one label {REPEAT_PREFIX}<number>, up to {config.most_repeats}.")
     return int(numbers[0])
@@ -273,26 +353,27 @@ def _duration(time: timedelta) -> str:
     return " ".join(f"{value} {unit}" for value, unit in ((hours, "h"), (minutes, "min"), (seconds, "s")) if value) or "0 s"
 
 
-def write_comment(pipeline: PipelineConfig, job: ResultFolder, reports: list[PipelineReport], times: Times, links: Links) -> str:
+def write_comment(pipeline: PipelineConfig, job: ResultFolder, reports: list[PipelineReport], times: Times, links: Links, labels: set[str] = frozenset()) -> str:
     """Return the answer to an issue: the result, the links to its pages, and the counts of each step."""
     counts: dict[str, Counter[str]] = {}
     for report in reports:
         for step in report.steps:
             counts.setdefault(f"{step.stage}.{step.name}", Counter())[step.status] += 1
-    lines = [f"# Test Result: {sum(report.passed for report in reports)} of {len(reports)} runs passed", ""]
+    lines = [f"# {RESULT_OF.get(pipeline.kind, 'Test Result')}: {sum(report.passed for report in reports)} of {len(reports)} runs passed", ""]
     if links.index:
         lines += [f"Go to the [Execution Results Index]({links.index})", ""]
     lines += [*times.table(), ""]
+    files = f"{links.page.removesuffix('.html') or links.address.removesuffix('.md')}/" if links.address else ""
+    lines += describe_request(labels, job.tests, job.path.name)
     if ci_cd := ci_cd_results(reports):
-        lines += ["## CI / CD Summary", "", *ci_cd_table(ci_cd), ""]
-    lines += ["## Test Summary", ""]
+        lines += ["## CI / CD Summary", "", *ci_cd_table(ci_cd, links.steps, files), ""]
     known: dict[str, dict[str, str]] = {}
     if job.tests:
         known = db_branch.describe_tests(job.tests)
         tests = {name: test | known[name] for name, test in job.tests.items()}
-        lines += [*(redact(line) for line in summary_table(tests, links.page or None)[:MOST_LINES]), ""]
+        lines += [f"## {short_name(tests)} Summary", "", *(redact(line) for line in summary_table(tests, links.page or None, links.steps, files)[:MOST_LINES]), ""]
     if pipeline.kind != "test":
-        lines += ["| Step | Passed | Failed | Skipped |", "|---|---|---|---|"]
+        lines += ["## PIPELINE Summary" if pipeline.kind == "pipeline" else "## Steps", "", "| Step | Passed | Failed | Skipped |", "|---|---|---|---|"]
         lines += [f"| `{name}` | {count['passed']} | {count['failed']} | {count['skipped']} |" for name, count in counts.items()]
         lines.append("")
     target_board, equipment = tested_hardware(pipeline)
@@ -303,7 +384,7 @@ def write_comment(pipeline: PipelineConfig, job: ResultFolder, reports: list[Pip
         "|---|---|",
         *(f"| {row} |" for row in build_rows(reports[-1].builds)),
         *([f"| PIPELINE_ID | {f'`{pipeline.name}`' if pipeline.kind == 'pipeline' else '-'} |"] if pipeline.kind in ("pipeline", "test") else []),
-        *([f"| CT_ID | {test} |"] if (test := pipeline.variables.get("TEST_ID")) else []),
+        *([f"| {id_name(test.split(','))} | {test.replace(',', ', ')} |"] if (test := pipeline.variables.get("TEST_ID")) else []),
         *([f"| Fixture Mode | {mode} |"] if (mode := pipeline.variables.get("FIXTURE_MODE")) else []),
         *([f"| Known BUG_ID | {', '.join(known_bugs)} |"] if (known_bugs := _known_bugs(job)) else []),
         f"| **Target Board** | {target_board} |",
@@ -352,7 +433,7 @@ def link_result(pipeline: PipelineConfig, job: ResultFolder, reports: list[Pipel
     except Exception as exc:  # the result of the runs is more important
         print(f"#{number}: No report on GitHub: {exc}", file=sys.stderr)
         return Links(result="not published, see the output of the issue runner on the server")
-    links = Links(address=published.address, server=settings.server, captures=published.captures)
+    links = Links(address=published.address, server=settings.server, steps=published.steps, captures=published.captures)
     if settings.site:
         links.index = f"{settings.site}/tests/index.html"
     if db_branch.wait_for_page(published):
@@ -409,7 +490,7 @@ def _handle(config: IssuesConfig, number: int, labels: set[str], received: datet
             tested = datetime.now().astimezone()
             links = link_result(pipeline, job, reports, number)
             times = Times(received, started, tested, datetime.now().astimezone())
-            text = write_comment(pipeline, job, reports, times, links)
+            text = write_comment(pipeline, job, reports, times, links, labels)
             details = ""
             if failures := describe_problems(reports):
                 details = f"\n## Failures\n\n```text\n{failures}\n```\n"

@@ -20,6 +20,7 @@ from sub_mcp.boards.known_tests import DESIGN_PIPELINES, group_of, hil_text, is_
 FORM = ROOT / ".github" / "ISSUE_TEMPLATE" / "test_request.yml"
 PIPELINE_FORM = FORM.with_name("pipeline_request.yml")
 CI_CD_FORM = FORM.with_name("ci_cd_request.yml")
+HW_FORM = FORM.with_name("hardware_request.yml")
 PIPELINE_PAGES = ROOT / "docs" / "pipeline"
 PAGES = [ROOT / "docs" / "test-framework", ROOT / "docs" / "hardware"]
 TOOLS = ROOT / "docs" / "install-tools.md"
@@ -166,11 +167,14 @@ def fixture_table(tests: list[dict], root: Path) -> str:
     return "\n".join(lines)
 
 
+def designs_of(root: Path) -> list[tuple[str, dict]]:
+    return sorted(tomllib.loads((root / "mcp" / "pipeline_runner" / "hw_ids.toml").read_text(encoding="utf-8")).items())
+
+
 def hw_table(root: Path) -> str:
     """Return each version of a design with what it is, what has changed, and its tests."""
-    entries = tomllib.loads((root / "mcp" / "pipeline_runner" / "hw_ids.toml").read_text(encoding="utf-8"))
     lines = ["| HW_ID | What it is | Based on | Changes | Tests |", "|---|---|---|---|---|"]
-    for name, entry in sorted(entries.items()):
+    for name, entry in designs_of(root):
         based_on = f"`{entry['based_on']}`" if "based_on" in entry else "-"
         lines.append(f"| `{name}` | {entry['description']} | {based_on} | {entry.get('changes', '-')} | {short_list(sorted(entry['tests']))} |")
     return "\n".join(lines)
@@ -187,7 +191,7 @@ def replace_options(form: str, name: str, options: list[str]) -> str:
 def updated(root: Path = ROOT) -> dict[Path, str]:
     """Return the text that the files should have."""
     tests = read_tests(root / "mcp" / "pytest")
-    board_tests = [test for test in tests if test["test_id"].startswith("CT-")]  # an issue cannot ask for the check of a design
+    board_tests = [test for test in tests if test["test_id"].startswith("CT-")]  # for a design, an issue asks for its HW_ID
     pipelines = sorted({path.parent.name for path in (root / "mcp" / "pipeline_runner").glob("*/*.toml")} - {*DESIGN_PIPELINES})
     form = FORM.read_text(encoding="utf-8")
     settings = tomllib.loads((root / "mcp" / "pytest" / "tests.toml").read_text(encoding="utf-8"))
@@ -209,6 +213,9 @@ def updated(root: Path = ROOT) -> dict[Path, str]:
         pattern = r"(<!-- ids -->\n\n\|[^\n]*\n\|[^\n]*\n).*?\n*(<!-- /ids -->)"
         texts[page], count = re.subn(pattern, lambda match: f"{match[1]}{table}\n\n{match[2]}", page.read_text(encoding="utf-8"), flags=re.DOTALL)
         assert count == 1, f"{page} has no table of IDs"
+    designs = [(name, entry) for name, entry in designs_of(root) if entry.get("tests")]
+    texts[HW_FORM] = replace_options(HW_FORM.read_text(encoding="utf-8"), "hw_id", [name for name, _ in designs])
+    texts[HW_FORM] = replace_table(texts[HW_FORM], "HW_ID", [[name, entry["description"], short_list(sorted(entry["tests"]))] for name, entry in designs])
     for path in sorted(path for folder in PAGES for path in folder.glob("*.md")):
         page = path.read_text(encoding="utf-8")
         page = re.sub(r"(<!-- tests:(\w+) -->\n).*?(<!-- /tests:\2 -->)",

@@ -114,7 +114,7 @@ flowchart LR
 
 | Goal | Do this on the server |
 |---|---|
-| **Add a server** | Give it a new name with `server = "Server-JH"` in `[db_branch]` of `server.toml`, then run `lnxdev-config --server --publish`. Add the name to all three forms, so that issues can choose it: all steps are in [Add a Server](../tools/repeat-tests.md#add-a-server) |
+| **Add a server** | Give it a new name with `server = "Server-JH"` in `[db_branch]` of `server.toml`, then run `lnxdev-config --server --publish`. Add the name to all five forms, so that issues can choose it: all steps are in [Add a Server](../tools/repeat-tests.md#add-a-server) |
 | **Rename a server** | Change `server`, and write the old name into `former_names = ["server-a"]`. The site then shows the old results under the new name |
 | See what would be sent | `lnxdev-config --server` |
 | Update it at once, for example after an installation | `lnxdev-config --server --publish` |

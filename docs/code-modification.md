@@ -98,6 +98,9 @@ A change that fixes a failure has two records. A new feature has none, because n
 | **[PATCH Management](code-modification/patch.md)** | What is changed, and where is the change kept? |
 | **[Approval & Verification](code-modification/approval.md)** | Who has to agree, and how is it proven? |
 
+!!! tip "Test it again from GitHub"
+    The form **Patch Request** runs the test or the pipeline that has found the bug, for a `BUG_ID` or a `PATCH_ID`. It approves and applies nothing. See [Five Forms](tools/repeat-tests.md#five-forms).
+
 ## Who Does What
 
 <br/>

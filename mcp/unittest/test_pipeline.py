@@ -154,7 +154,9 @@ test = {{ unit = {shell("echo tested")} }}
         assert json.loads((job / "report.json").read_text())["statistics"]["runs"] == 1
         files = {str(path.relative_to(job)) for path in job.rglob("*") if path.is_file()}
         run = "run-001"
-        assert files == {"report.json", "report.md", f"{run}-build-where.log", f"{run}-test-unit.log", f"{run}-report.json"}
+        assert files == {"report.json", "report.md", f"{run}-build-where.log", f"{run}-build-where.json", f"{run}-test-unit.log", f"{run}-test-unit.json", f"{run}-report.json"}
+        step = json.loads((job / f"{run}-test-unit.json").read_text())
+        assert step["step"] == "test.unit" and step["status"] == "passed" and step["log"] == f"{run}-test-unit.log" and step["tests"] == []
         assert json.loads((job / f"{run}-report.json").read_text())["passed"]
 
 

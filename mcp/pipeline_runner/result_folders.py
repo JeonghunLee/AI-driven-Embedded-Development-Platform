@@ -15,6 +15,7 @@ from main_mcp.config import PipelineConfig, is_board, load_config, load_hw_ids, 
 
 NO_BOARD, HW = "no-board", "hw"
 NO_HW = "no-hw"  # a calculation without a design
+STEP_FILE = ".step.json"  # of a step whose name is also the name of a test; otherwise .json
 SEVERAL_HW = "several-hw"  # one job with the tests of different designs, such as DV-*
 DESIGN_TEST = re.compile(r"\bDV-(?:\*|[A-Z0-9]+-(?:\d{3}|\*))")
 JOB = "[0-9]*-*"  # the names start with the time
@@ -73,6 +74,11 @@ def find_jobs(results: Path, file: str) -> list[Path]:
 def run_file(run: Path, name: str) -> Path:
     """Return a file of one repetition: run is <RUN_ID>/run-001, and the files are <RUN_ID>/run-001-<name>."""
     return run.with_name(f"{run.name}-{name}")
+
+
+def step_file(log: Path) -> Path | None:
+    """Return the JSON file of a step, which is next to its log."""
+    return next((path for path in (log.with_suffix(STEP_FILE), log.with_suffix(".json")) if path.is_file()), None)
 
 
 def run_files(run: Path, pattern: str) -> list[Path]:

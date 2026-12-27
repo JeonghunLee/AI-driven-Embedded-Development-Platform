@@ -11,7 +11,7 @@ import xml.etree.ElementTree as ET
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from main_mcp.config import TEST_ID, id_name
+from main_mcp.config import TEST_ID, id_name, short_name
 from pipeline_runner.result_folders import run_files
 
 MOST_TESTS = 1000
@@ -116,11 +116,11 @@ def _values(values: dict[str, list[float]]) -> str:
 
 
 def test_table(tests: dict[str, dict]) -> list[str]:
-    """Return the section "Tests" of a report as lines of Markdown, the failed tests first. It has only names and numbers."""
+    """Return the section "CT" of a report, or "DV" for a design, as lines of Markdown, the failed tests first. It has only names and numbers."""
     if not tests:
         return []
     failed = sum(bool(test["failed"]) for test in tests.values())
-    lines = ["", "## Tests", "", f"{len(tests)} tests, " + (f"**{failed} of them failed**." if failed else "none failed.")]
+    lines = ["", f"## {short_name(tests)}", "", f"{len(tests)} tests, " + (f"**{failed} of them failed**." if failed else "none failed.")]
     lines += ["", "| Test | Mode | Passed | Failed | Skipped | Seconds | Values |", "|---|---|---|---|---|---|---|"]
     for name, test in sorted(tests.items(), key=lambda item: (not item[1]["failed"], item[0])):
         bad = f"**{test['failed']}**" if test["failed"] else "0"
@@ -131,14 +131,24 @@ def test_table(tests: dict[str, dict]) -> list[str]:
     return lines
 
 
-def summary_table(tests: dict[str, dict], page: str | None) -> list[str]:
-    """Return one row for each test, the failed ones first. Each ID links to its part of the result page, "" is this page."""
-    lines = [f"| {id_name(tests)} | Description | Result | Passed runs | Time (s) |", "|---|---|---|---|---:|"]
+def file_links(steps: list[dict], base: str, short: bool = False) -> str:
+    """Return the columns Log and JSON for steps of a published job. base is where their files are. With short, each link has the name of its step."""
+    cells = []
+    for title, key in (("Log", "log"), ("JSON", "json")):
+        links = [f"[{step['step'].rpartition('.')[2] if short else title}]({base}{step[key]})" for step in steps if step.get(key)]
+        cells.append(", ".join(links) or "-")
+    return " | ".join(cells)
+
+
+def summary_table(tests: dict[str, dict], page: str | None, steps: list[dict] = (), base: str = "") -> list[str]:
+    """Return one row for each test, the failed ones first. Each ID links to its part of the result page, "" is this page. steps are those of the last run, with the files of each."""
+    more = steps and base
+    lines = [f"| {id_name(tests)} | Description | Result | Passed runs | Time (s) |" + (" Log | JSON |" if more else ""), "|---|---|---|---|---:|" + ("---|---|" if more else "")]
     for name, test in sorted(tests.items(), key=lambda item: (not item[1]["failed"], item[0])):
         result = "**FAIL**" if test["failed"] else "**PASS**" if test["passed"] else "SKIP"
         shown = f"[{_cell(name)}]({page}#{name.lower()})" if page is not None and TEST_ID.fullmatch(name) else _cell(name)
         runs = test["passed"] + test["failed"] + test["skipped"]
-        lines.append(f"| {shown} | {_cell(test.get('description', ''))} | {result} | {test['passed']} of {runs} | {test['seconds']:g} |")
+        lines.append(f"| {shown} | {_cell(test.get('description', ''))} | {result} | {test['passed']} of {runs} | {test['seconds']:g} |" + (f" {file_links([step for step in steps if name in step.get('tests', ())], base)} |" if more else ""))
     return lines
 
 
