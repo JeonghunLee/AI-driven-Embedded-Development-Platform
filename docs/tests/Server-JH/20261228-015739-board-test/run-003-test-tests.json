@@ -1,0 +1,52 @@
+{
+  "run_id": "20261228-015739-board-test",
+  "server": "Server-JH",
+  "started": "2026-12-28T01:58:06+09:00",
+  "step": "test.tests",
+  "status": "passed",
+  "seconds": 10.9,
+  "values": {},
+  "tests": {
+    "CT-SNIFFER-005": {
+      "mode": "hil",
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 7.435,
+      "values": {
+        "frames": [
+          3283,
+          3287,
+          3287
+        ],
+        "repeated": [
+          3083,
+          3092,
+          3088
+        ],
+        "damaged": [
+          0,
+          0,
+          0
+        ],
+        "repeated_percent": [
+          93.90801096558026,
+          94.09616555082167,
+          93.94584727715242
+        ]
+      },
+      "description": "Read the recording of the target board with Wireshark: no damaged frame, only this sender, and as many repeated frames as the server has counted",
+      "category": "communication",
+      "fixture_id": "FIXTURE-006",
+      "picture": "",
+      "sources": "",
+      "why": "",
+      "measured": "",
+      "terms": {},
+      "hw_ids": []
+    }
+  },
+  "failure": "",
+  "issues": [],
+  "log": "run-003-test-tests.log"
+}

@@ -1,0 +1,7 @@
+.                                                                        [100%]
+PASS CT-SNIFFER-005 HIL
+  frames 3287
+  repeated 3088
+  damaged 0
+  repeated_percent 93.94584727715242
+1 passed in 9.58s
