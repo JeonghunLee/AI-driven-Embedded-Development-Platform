@@ -301,7 +301,8 @@ Shows what is in each recorded packet. `tshark` is the same for the terminal.
 | About | Details |
 |---|---|
 | **How** | Copy the `.pcap` file to your PC, and open it |
-| In a test | **Planned** for later, as `FIXTURE-006` |
+| In a test | `CT-SNIFFER-005` with `FIXTURE-006`: an ESP32 sends, the [Wi-Fi sniffer](test-equipment.md#wi-fi-sniffer) records, and `tshark` counts the frames. Its numbers must be those of the server |
+| Without `tshark` | The test is skipped |
 
 With `tshark`, after `sudo apt install tshark`:
 

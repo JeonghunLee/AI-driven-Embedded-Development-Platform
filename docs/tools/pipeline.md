@@ -183,7 +183,7 @@ These pipelines are ready; the installation adds them:
 | `Sim-ESP32` | Builds the ESP32 firmware and tests it on a virtual ESP32, see [ESP32](esp32.md) | None |
 | `Sim-ESP32-Full` | The same only with IDs: `CI_ID`, `CD_ID`, and `CT_ID`. The tests talk to the firmware in QEMU | None |
 | `Sim-Linux` | Starts Linux on a virtual ARM64 board, and checks memory, kernel, and network on its console, see [Virtual Board With Linux](virtual-board.md#virtual-board-with-linux) | None |
-| `Board-ESP32-Full` | CI, CD, and tests of the real ESP32, only with IDs. Not yet tried | **Real, needs an approval** |
+| `Board-ESP32-Full` | CI, CD, and tests of the real ESP32, only with IDs | **Real, needs an approval** |
 | `Board-ESP32` | The same on the real ESP32: writes its flash, then tests it | **Real, needs an approval** |
 | `Board-ESP32-Check` | Checks in less than a minute whether the real ESP32 is healthy | **Real, needs an approval** |
 | `Board-ESP32-Crash` | Lets the ESP32 crash and hang on purpose; it names the cause and starts again | **Real, needs an approval** |
@@ -191,7 +191,7 @@ These pipelines are ready; the installation adds them:
 | `Board-ESP32-Radio` | An ESP32-S3 listens to the Wi-Fi of the ESP32 | **Two real boards, needs an approval** |
 
 !!! success "Tried with the real boards"
-    All five pipelines `Board-ESP32` and `Board-ESP32-...` **passed** on 2026-12-26 on `Server-JH`, one run each. See [Pipeline Results](../tests/pipeline-results.md).
+    `Board-ESP32` **passed** on 2026-12-26 on `Server-JH`. `Board-ESP32-Full`, `-Check`, `-Profile`, `-Crash`, and `-Radio` **passed** on 2026-12-27. See [Pipeline Results](../tests/pipeline-results.md).
 
 !!! tip "Start with an example"
     Copy the folder of the pipeline that is closest to yours, and give the folder and its two files a new name. Pipelines for a board with Linux and a bench with instruments come with the [example settings](../workspace.md#example-settings).

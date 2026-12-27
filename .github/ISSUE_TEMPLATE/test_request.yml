@@ -130,6 +130,7 @@ body:
         - CT-SNIFFER-002
         - CT-SNIFFER-003
         - CT-SNIFFER-004
+        - CT-SNIFFER-005
         - CT-SOFTCORE-001
         - CT-SYSTEM-001
         - CT-THERMAL-001
@@ -204,7 +205,7 @@ body:
         | CT-FTDI-* | 18 tests. Adapters with an FT2232H, FT4232H, or FT232H, such as an ESP-Prog: the chip, SPI, I2C, JTAG, GPIO, and UART | **Yes** | **Yes** |
         | CT-DIGILENT-* | 29 tests. Analog Discovery 2: oscilloscope, logic analyzer, generators, and supplies | **Yes** | **Yes** |
         | CT-SALEAE-* | 3 tests. Saleae logic analyzer: digital and analog recording, and decoding | **Yes** | **Yes** |
-        | CT-SNIFFER-* | 4 tests. Wi-Fi sniffer: frames, signal, and repeated frames of the target board, heard by an ESP32-S3 | **Yes** | **Yes** |
+        | CT-SNIFFER-* | 5 tests. Wi-Fi sniffer: frames, signal, and repeated frames of the target board, heard by an ESP32-S3 | **Yes** | **Yes** |
         | CT-FPGA-* | 1 test. FPGA: loading it through JTAG | **Yes** | Not yet |
         | CT-BENCH-* | 6 tests. Bench of a board: power supply, start time, digital and analog signals with a Saleae, pins with a Digilent, and multimeters | **Yes** | **Yes** |
         | CT-THERMAL-* | 5 tests. Thermal camera on the target board: parts, hot spots, rise, and final temperature | **Yes** | Not yet |

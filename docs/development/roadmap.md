@@ -12,7 +12,6 @@
 
 | What | State | Waits for |
 |---|---|---|
-| Recordings in Wireshark, as `FIXTURE-006` | **Planned** | Postponed |
 | Tests with a real FPGA | **Planned** | A board with an FPGA |
 
 ## To Be Tried

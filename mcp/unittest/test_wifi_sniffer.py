@@ -66,6 +66,21 @@ def test_tcpdump_reads_the_recording(module, tmp_path):
     assert result.returncode == 0 and "IEEE802_11" in result.stderr and "02:00:00:00:00:01" in result.stdout, result
 
 
+@pytest.mark.skipif(not shutil.which("tshark"), reason="tshark is missing")
+def test_wireshark_finds_what_the_recording_has(module):
+    from test_tools.packets import Wireshark
+
+    again, once = data_frame(BOARD, OTHER), b"\x08\x00" + data_frame(OTHER, BOARD)[2:]
+    frames = module.FrameReader().feed(b"".join(record(module, content) for content in (again, again, once)))
+    wireshark = Wireshark()
+    wireshark.connect()
+    report = wireshark.read(module.pcap(frames))
+    assert (report.frames, report.repeated) == (3, 2) and report.senders == {BOARD.hex(":"): 2, OTHER.hex(":"): 1}
+    with pytest.raises(RuntimeError, match="could not read the recording"):
+        wireshark.read(b"no recording")
+    wireshark.disconnect()
+
+
 def test_a_real_sniffer_is_found_by_its_usb_id(module, tmp_path, monkeypatch):
     import serial
     from serial.tools import list_ports

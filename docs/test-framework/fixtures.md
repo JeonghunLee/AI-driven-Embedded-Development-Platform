@@ -104,6 +104,7 @@ All of them work with `mock`. The list is made from the source, so it shows what
 | `FIXTURE-002` | USB (bulk transfer) + Digilent | Not yet | - | `CT-USB-001` |
 | `FIXTURE-004` | USB-JTAG + FPGA | Not yet | - | `CT-FPGA-001` |
 | `FIXTURE-005` | Power Supply + Saleae + Digilent + SCPI | **Yes** | No | `CT-BENCH-001` to `006` |
+| `FIXTURE-006` | USB-UART + Wi-Fi Sniffer + Wireshark | **Yes** | **Passed**, 2026-12-27 | `CT-SNIFFER-005` |
 | `FIXTURE-007` | USB-UART + USB (bulk transfer) + Saleae + Digilent | Not yet | - | `CT-BRIDGE-001` |
 | `FIXTURE-008` | USB (bulk transfer) + Network + Digilent | Not yet | - | `CT-GATEWAY-001` |
 | `FIXTURE-009` | USB-UART + FPGA + Saleae | Not yet | - | `CT-SOFTCORE-001` |
@@ -326,6 +327,7 @@ with connected(tcpdump, perf, network):
 | **Backtrace** | `FIXTURE-020` | The functions that led to a crash of an ESP32 |
 | `perf` | `FIXTURE-014`, `FIXTURE-019` | Which functions of the test need the CPU |
 | `tcpdump` | `FIXTURE-014` | The packets between the server and the board |
+| **Wireshark** | `FIXTURE-006` | Whether another program finds the same in the recorded Wi-Fi of the board |
 | **`memcheck`, `helgrind`, `gdb`, `ltrace`** | `FIXTURE-021` | Mistakes of a C program that talks to the board: a leak, a race, and a crash are made on purpose and found |
 | **`massif`, `time`** | `FIXTURE-021` | Memory and time of the same program |
 | **`cocotb`, Icarus Verilog** | `FIXTURE-022` | Every signal inside the logic of an FPGA, without a board |
