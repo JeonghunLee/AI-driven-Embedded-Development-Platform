@@ -20,7 +20,7 @@ from urllib.parse import quote
 
 from mcp.server.mcpserver.exceptions import ToolError
 
-from main_mcp.config import HW_ID, load_config
+from main_mcp.config import CD_ID, CI_ID, HW_ID, load_config, load_ids
 from pipeline_runner.result_folders import NO_BOARD, find_job, find_jobs, job_folders, run_file, run_files, run_reports
 from pipeline_runner.test_results import TestStatistics, read_tests, test_table
 
@@ -295,6 +295,44 @@ class ResultFolder:
             title = re.sub(r"[\[\]\n|`]", " ", title)
             lines += ["", f"**{title}**", "", f"![{title}]({_link(self.path, str(path))})"]
         return "\n".join(lines) + "\n"
+
+
+def ci_cd_results(reports: Iterable["PipelineReport"]) -> dict[str, dict]:
+    """Return how often each CI_ID and CD_ID has passed, in the order of the steps. The time is that of the last run that did it."""
+    found: dict[str, dict] = {}
+    for report in reports:
+        steps: dict[str, list] = {}
+        for step in report.steps:
+            name = step.name.partition(".")[0]  # such as CI-ESP32-001.build
+            if CI_ID.fullmatch(name) or CD_ID.fullmatch(name):
+                steps.setdefault(name, []).append(step)
+        for name, own in steps.items():
+            entry = found.setdefault(name, {"passed": 0, "failed": 0, "skipped": 0, "seconds": 0, "build": ""})
+            states = {step.status for step in own}
+            state = "failed" if "failed" in states else "passed" if "passed" in states else "skipped"
+            entry[state] += 1
+            entry["build"] = report.builds.get(name, entry["build"])
+            if state != "skipped":
+                entry["seconds"] = round(sum(step.seconds for step in own), 1)
+    if found:
+        try:
+            ci_ids, cd_ids, _ = load_ids()
+        except ToolError:
+            ci_ids, cd_ids = {}, {}
+        for name, entry in found.items():
+            known = ci_ids.get(name) or cd_ids.get(name)
+            entry["description"] = redact(known.description) if known else ""  # not the build: CI-A-001@6a48ae7 looks like an e-mail address
+    return found
+
+
+def ci_cd_table(results: dict[str, dict]) -> list[str]:
+    """Return one row for each CI_ID and CD_ID: what it does, whether it has passed, and which build it was."""
+    lines = ["| CI_ID / CD_ID | Description | Result | Passed runs | Build | Time (s) |", "|---|---|---|---|---|---:|"]
+    for name, entry in results.items():
+        result = "**FAIL**" if entry["failed"] else "**PASS**" if entry["passed"] else "SKIP"
+        runs = entry["passed"] + entry["failed"] + entry["skipped"]
+        lines.append(f"| {name} | {_code(entry['description']).strip('`')} | {result} | {entry['passed']} of {runs} | {entry['build'] or '-'} | {entry['seconds']:g} |")
+    return lines
 
 
 def build_rows(builds: dict[str, str]) -> list[str]:

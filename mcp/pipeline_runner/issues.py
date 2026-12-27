@@ -41,7 +41,7 @@ from main_mcp.process_name import show_command
 from pipeline_runner import db_branch, github
 from pipeline_runner.bugs import Records
 from pipeline_runner.pipeline import PipelineReport
-from pipeline_runner.results import ResultFolder, build_rows, describe_interval, describe_statistics, measure, redact
+from pipeline_runner.results import ResultFolder, build_rows, ci_cd_results, ci_cd_table, describe_interval, describe_statistics, measure, redact
 from pipeline_runner.test_results import summary_table
 from sub_mcp.boards.devices import lock_for, locks, pipeline_runs, tested_hardware, uses_hardware
 from sub_mcp.boards.known_tests import DESIGN_PIPELINES
@@ -281,7 +281,10 @@ def write_comment(pipeline: PipelineConfig, job: ResultFolder, reports: list[Pip
     lines = [f"# Test Result: {sum(report.passed for report in reports)} of {len(reports)} runs passed", ""]
     if links.index:
         lines += [f"Go to the [Execution Results Index]({links.index})", ""]
-    lines += [*times.table(), "", "## Test Summary", ""]
+    lines += [*times.table(), ""]
+    if ci_cd := ci_cd_results(reports):
+        lines += ["## CI / CD Summary", "", *ci_cd_table(ci_cd), ""]
+    lines += ["## Test Summary", ""]
     known: dict[str, dict[str, str]] = {}
     if job.tests:
         known = db_branch.describe_tests(job.tests)

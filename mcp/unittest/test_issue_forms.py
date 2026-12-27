@@ -23,6 +23,7 @@ def test_lists_have_exactly_what_exists():
         assert f"        {option}\n" in form
     other = PIPELINES.read_text(encoding="utf-8")
     assert "        - hello\n" in other and "| Board-ESP32 | Builds the test firmware" in other
+    assert "| CI-ESP32-001, CD-ESP32-001, CT-UART-002, CT-UART-003, CT-JTAG-*, CT-ESP32-001" in other
     assert "DV-" not in form and "PCB-Check" not in other and "FPGA-Check" not in other  # designs are not checked for issues
     assert "PIPELINE_ID" not in form and "label: CT_ID" not in other  # nobody can choose both
 
@@ -54,6 +55,8 @@ def test_title_and_labels_show_the_choices_of_a_pipeline():
     title, labels = "[PIPELINE-REQUEST] hello", "pipeline:hello,repeat:10"
     assert title_of("[PIPELINE-REQUEST] ", pipeline="hello") == [title, labels]
     assert title_of("[PIPELINE-REQUEST] new compiler", pipeline="hello", server="Server-JH") == [f"{title}: new compiler", labels + ",server:Server-JH"]
+    assert title_of("[PIPELINE-REQUEST] hello: new compiler", pipeline="hello") == [f"{title}: new compiler", labels]  # not twice
+    assert title_of("[PIPELINE-REQUEST] hello", pipeline="hello") == [title, labels]
     assert title_of("[PIPELINE-REQUEST]", pipeline="$(touch x)") == [""]  # not a choice of the form
     assert title_of("[PIPELINE-REQUEST]", pipeline="hello", test_id="CT-UART-001") == [title, labels]  # a CT_ID is not looked at
 

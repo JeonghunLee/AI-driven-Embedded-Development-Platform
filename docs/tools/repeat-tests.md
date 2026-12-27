@@ -71,9 +71,12 @@ The three forms ask for different [IDs](../ids.md#all-ids), and each one has onl
 
 | Form | You choose | Example | The answer has |
 |---|---|---|---|
-| **CI/CD Request** | One **CI_ID**, one **CD_ID**, or both | Does the source still build, and does it start on the board? | The kept build, and which build is on the board |
+| **CI/CD Request** | One **CI_ID**, one **CD_ID**, or both | Does the source still build, and does it start on the board? | **CI / CD Summary**: the kept build, and which build is on the board |
 | **Test Request** | One **CT_ID** or a group, `mock` or `hil` | Is the UART right in 100 of 100 runs? | The failure rate |
-| **Pipeline Request** | One **PIPELINE_ID**. Its steps, tests, and board are fixed | Does the firmware still build, start, and pass its tests? | The result of all its steps |
+| **Pipeline Request** | One **PIPELINE_ID**. Its steps, tests, and board are fixed | Does the firmware still build, start, and pass its tests? | **CI / CD Summary**: each `CI_ID` and `CD_ID` with its result, build, and time. **Test Summary**: each `CT_ID`. Then the result of all steps |
+
+!!! note "Which CI_ID and CD_ID does a pipeline have?"
+    The table in the form lists the `CI_ID`, `CD_ID`, and `CT_ID` of each pipeline. A `-` means that its steps have no IDs: it builds and tests with commands of its own, and the answer then has no CI / CD Summary.
 
 !!! note "No hardware verification"
     The [checks of a design](../hardware/overview.md), `DV-*`, `PCB-Check`, and `FPGA-Check`, are not in the forms, and the server refuses their labels. A design has no board and no rare failures that need many runs. Start them on the server.
