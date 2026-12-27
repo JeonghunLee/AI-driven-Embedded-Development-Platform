@@ -1,0 +1,5 @@
+passed test.alive 0.9 s
+passed test.sniffer 17.8 s
+passed test.radio 7.8 s
+passed test.signal 10.8 s
+passed test.repeats 10.8 s
