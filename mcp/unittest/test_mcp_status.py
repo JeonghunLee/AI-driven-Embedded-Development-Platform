@@ -102,9 +102,9 @@ def test_expected_end(config, connect, tmp_path):
     async def scenario():
         async with connect("claude") as claude:
             await call(claude, "lock_device", device="sim-1", purpose="test")
-            for run_id in range(1, 6):
-                await call(claude, "run_pipeline", pipeline="measure")
-                assert (await call(claude, "get_pipeline_result", run_id=run_id, wait_seconds=20))["passed"]
+            for _ in range(5):
+                run = await call(claude, "run_pipeline", pipeline="measure")
+                assert (await call(claude, "get_pipeline_result", run_id=run["run_id"], wait_seconds=20))["passed"]
             (tmp_path / "go").unlink()
             await call(claude, "run_pipeline", pipeline="measure")
             jobs = {job["resource"].split(" ")[0]: job for job in (await call(claude, "get_job_status"))["result"]}
@@ -191,7 +191,7 @@ def test_status_during_a_lock_and_a_pipeline(config, connect, tmp_path):
             assert "  pipeline  Equipment MCP meter\n            used by pipeline/measure in " in text and " Debug MCP" in text
 
             (tmp_path / "go").touch()
-            assert (await call(claude, "get_pipeline_result", run_id=1, wait_seconds=20))["passed"]
+            assert (await call(claude, "get_pipeline_result", run_id=run["run_id"], wait_seconds=20))["passed"]
             async with asyncio.timeout(10):  # the run is released right after its result
                 while (after := await read(codex))["Build MCP"][0] != "idle":
                     await asyncio.sleep(0.05)

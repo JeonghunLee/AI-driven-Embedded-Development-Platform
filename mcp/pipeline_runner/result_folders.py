@@ -1,4 +1,4 @@
-"""Where results are kept: <results>/<BOARD_ID>/<JOB_ID>/, and next to the jobs what they share.
+"""Where results are kept: <results>/<BOARD_ID>/<RUN_ID>/, and next to the jobs what they share.
 
 A BOARD_ID is a name of devices.toml. builds/, bugs/, patches/, captures/, reports/, reviews/, and drafts/ belong to
 the board as well. Work without a board is in no-board/. A hardware design that is no board yet is in hw/<HW_ID>/.

@@ -40,7 +40,7 @@ class JobResult:
 
 @dataclass
 class JobRecord:
-    id: str
+    id: str  # RUN_ID: that of the pipeline for delegated work, otherwise time and local-llm
     who: str
     what: str
     priority: Priority
@@ -136,11 +136,11 @@ class Queue:
         finished = [json.loads(line) for line in reversed(lines)]
         return [_record(data) for data in [*jobs, *finished][:limit]]
 
-    def find(self, job_id: str) -> JobRecord:
+    def find(self, run_id: str) -> JobRecord:
         for record in self.records(HISTORY_LIMIT + 1000):
-            if record.id == job_id:
+            if record.id == run_id:
                 return record
-        raise ToolError(f"No local LLM job with the id {job_id!r}. Use get_local_llm_jobs to list them.")
+        raise ToolError(f"No local LLM job {run_id!r}. Use get_local_llm_jobs to list them.")
 
 
 def waiting_requests() -> int:
@@ -161,13 +161,13 @@ def _record(data: dict) -> JobRecord:
 class Ticket:
     """One job, with its place in the request queue."""
 
-    def __init__(self, config: LocalLlmConfig, who: str, what: str, priority: Priority, waits: bool = True) -> None:
+    def __init__(self, config: LocalLlmConfig, who: str, what: str, priority: Priority, waits: bool = True, run_id: str = "") -> None:
         """waits is False for a job that starts with other work and asks the model later."""
         self._queue = Queue()
         self._config = config
         now = _now()
         self._data = {
-            **asdict(JobRecord(uuid.uuid4().hex[:12], who, what, priority, now, None, None, "waiting", [])),
+            **asdict(JobRecord(run_id or f"{datetime.now():%Y%m%d-%H%M%S}-local-llm-{uuid.uuid4().hex[:6]}", who, what, priority, now, None, None, "waiting", [])),
             "requested": time.time_ns(),
             "pid": os.getpid(),
             "process_start": process_start(os.getpid()),
@@ -245,7 +245,7 @@ class Ticket:
             if results := load_result_dir():
                 folder = results / self.folder / "reports"
                 folder.mkdir(parents=True, exist_ok=True)
-                name = f"{datetime.now():%Y%m%d-%H%M%S}-local-llm-{self._data['id']}.txt"
+                name = f"{self._data['id']}{'' if 'local-llm' in self._data['id'] else '-local-llm'}.txt"
                 (folder / name).write_text(format_report(self.record), encoding="utf-8")
         except (OSError, ToolError):
             pass  # the history still has the record

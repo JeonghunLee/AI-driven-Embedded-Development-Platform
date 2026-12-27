@@ -83,7 +83,7 @@ build = {{ meet = {meet("two", "one")}, end = {shell("true")} }}
                 assert report["finished"] and report["passed"], report
                 assert set(statuses(report).values()) == {"passed"}
             assert "Unknown pipeline" in await error(claude, "run_pipeline", pipeline="three")
-            assert "No pipeline run" in await error(claude, "get_pipeline_result", run_id=9)
+            assert "No pipeline run" in await error(claude, "get_pipeline_result", run_id="9")
 
     asyncio.run(scenario())
     assert (tmp_path / "order").read_text() == "baced"
@@ -168,7 +168,7 @@ test = {{ end = {shell("true")} }}
 
     async def scenario():
         async with connect("claude") as claude, connect("codex") as codex:
-            await ok(claude, "run_pipeline", pipeline="one")
+            run = await ok(claude, "run_pipeline", pipeline="one")
             async with asyncio.timeout(10):
                 while not (jobs := (await ok(codex, "get_job_status"))["result"]) or not jobs[0]["progress"]:
                     await asyncio.sleep(0.05)
@@ -176,7 +176,7 @@ test = {{ end = {shell("true")} }}
             assert jobs[0]["progress"] == "run-001, build.wait"
             assert "is locked by pipeline" in await error(codex, "run_pipeline", pipeline="one")
             Path(jobs[0]["resource"].split(" in ")[1], "go").touch()
-            assert (await ok(claude, "get_pipeline_result", run_id=1, wait_seconds=20))["passed"]
+            assert (await ok(claude, "get_pipeline_result", run_id=run["run_id"], wait_seconds=20))["passed"]
             assert (await ok(codex, "run_pipeline", pipeline="one", wait_seconds=20))["passed"]
 
     asyncio.run(scenario())
@@ -370,9 +370,9 @@ deploy = {{ copy = {shell(wait.replace("NAME", "last"))} }}
 
     async def scenario():
         async with connect("claude") as claude:
-            await ok(claude, "run_pipeline", pipeline="tested")
+            run = await ok(claude, "run_pipeline", pipeline="tested")
             await started("test")
-            report = await ok(claude, "stop_pipeline", run_id=1)
+            report = await ok(claude, "stop_pipeline", run_id=run["run_id"])
             assert report["finished"] and report["stopped"] and not report["passed"]
             assert [step["status"] for step in report["steps"]] == ["skipped", "skipped"]
             assert report["steps"][0]["failure"] == "Stopped by stop_pipeline."
@@ -380,10 +380,10 @@ deploy = {{ copy = {shell(wait.replace("NAME", "last"))} }}
             assert not Path(report["folder"]).parent.joinpath("report.json").exists()  # no statistics
             assert (await ok(claude, "get_job_status"))["result"] == []
 
-            for run_id, pipeline, file in ((2, "deployed", "deploy"), (3, "last", "last")):
-                await ok(claude, "run_pipeline", pipeline=pipeline)
+            for pipeline, file in (("deployed", "deploy"), ("last", "last")):
+                run = await ok(claude, "run_pipeline", pipeline=pipeline)
                 await started(file)
-                stopping = asyncio.create_task(ok(claude, "stop_pipeline", run_id=run_id))
+                stopping = asyncio.create_task(ok(claude, "stop_pipeline", run_id=run["run_id"]))
                 await asyncio.sleep(0.5)
                 assert not stopping.done()  # a deployment is not cut off
                 (tmp_path / f"go-{file}").touch()
@@ -391,8 +391,8 @@ deploy = {{ copy = {shell(wait.replace("NAME", "last"))} }}
                 assert report["finished"] and statuses(report)["deploy.copy"] == "passed"
                 assert (report["stopped"], report["passed"]) == ((True, False) if pipeline == "deployed" else (False, True))
 
-            assert (await ok(claude, "stop_pipeline", run_id=3))["passed"]  # stopping it again changes nothing
-            assert "No pipeline run 9" in await error(claude, "stop_pipeline", run_id=9)
+            assert (await ok(claude, "stop_pipeline", run_id=run["run_id"]))["passed"]  # stopping it again changes nothing
+            assert "No pipeline run 9" in await error(claude, "stop_pipeline", run_id="9")
 
     asyncio.run(scenario())
 

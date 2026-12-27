@@ -97,8 +97,8 @@ def test_build_only(connect, project, main_mcp, monkeypatch):
             assert step["issues"][0]["level"] == "warning"
             assert Path(step["log"]).read_text().startswith("main.c:1")
             assert not (project / "tested").exists()
-            again = await ok(client, "get_build_status", build_id=build["build_id"])
-            assert again == build
+            again = await ok(client, "get_build_status", run_id=build["run_id"])
+            assert again == build and build["run_id"] == build["report"]["run_id"]
 
     asyncio.run(scenario())
     [job] = (project / "result").glob("*/*")
@@ -111,13 +111,13 @@ def test_failed_build_and_wrong_names(connect, project):
     async def scenario():
         async with connect("claude") as client:
             report = (await ok(client, "build_project", pipeline="bad", wait_seconds=20))["report"]
-            assert not report["passed"] and report["run_id"] == 1
+            assert not report["passed"] and report["run_id"].endswith("-bad-build")
             assert [step["status"] for step in report["steps"]] == ["failed", "skipped"]
             assert "no such thing" in report["steps"][0]["issues"][0]["text"]
             for name, reason in (("tests-only", "no build steps"), ("nope", "Unknown pipeline")):
                 result = await client.call_tool("build_project", {"pipeline": name})
                 assert result.is_error and reason in result.content[0].text
-            assert (await client.call_tool("get_build_status", {"build_id": 9})).is_error
+            assert (await client.call_tool("get_build_status", {"run_id": "9"})).is_error
 
     asyncio.run(scenario())
 
@@ -171,12 +171,12 @@ def test_one_build_at_a_time_and_it_ends_with_the_agent(connect, project, main_m
 def test_a_build_that_was_cut_off_is_not_repeated(connect, project, main_mcp):
     async def scenario():
         async with connect("claude") as client:
-            await ok(client, "build_project", pipeline="slow")
+            build = await ok(client, "build_project", pipeline="slow")
             pid = await until(lambda: started(project))
             first = area_process(main_mcp, "build")
             assert Path(f"/proc/{first.pid}/cmdline").read_bytes().rstrip(b"\0") == b"lnxdev-sub_mcp_build"
             os.kill(first.pid, signal.SIGKILL)
-            result = await client.call_tool("get_build_status", {"build_id": 1, "wait_seconds": 15})
+            result = await client.call_tool("get_build_status", {"run_id": build["run_id"], "wait_seconds": 15})
             assert result.is_error and "attempt 1" in result.content[0].text
             await until(lambda: not running(pid))
             assert area_process(main_mcp, "build").pid != first.pid

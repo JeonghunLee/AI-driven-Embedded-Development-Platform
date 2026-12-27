@@ -25,7 +25,7 @@ from sub_mcp.local_llm.work import describe_problems
 class TestResult:
     __test__ = False  # not for pytest
 
-    run_id: int
+    run_id: str  # RUN_ID, the name of the result folder
     test_id: str
     board: str  # MOCK, or HIL with the instruments
     finished: bool
@@ -45,26 +45,27 @@ class TestJobs:
     __test__ = False
 
     def __init__(self) -> None:
-        self._jobs: list[_Job] = []
+        self._jobs: dict[str, _Job] = {}
 
-    def start(self, config: PipelineConfig, repeat: int, interval: float = 0) -> int:
-        self._jobs.append(_Job(config, repeat, interval))
-        return len(self._jobs)
+    def start(self, config: PipelineConfig, repeat: int, interval: float = 0) -> str:
+        job = _Job(config, repeat, interval)
+        self._jobs[job.run_id] = job
+        return job.run_id
 
-    def result(self, run_id: int, wait_seconds: float = 0) -> TestResult:
+    def result(self, run_id: str, wait_seconds: float = 0) -> TestResult:
         job = self._find(run_id)
         job.thread.join(wait_seconds)
-        return job.result(run_id)
+        return job.result()
 
-    def stop(self, run_id: int) -> TestResult:
+    def stop(self, run_id: str) -> TestResult:
         job = self._find(run_id)
         job.stop()
         return self.result(run_id, 10)
 
-    def _find(self, run_id: int) -> "_Job":
-        if not 1 <= run_id <= len(self._jobs):
+    def _find(self, run_id: str) -> "_Job":
+        if run_id not in self._jobs:
             raise ToolError(f"No run {run_id} in this connection.")
-        return self._jobs[run_id - 1]
+        return self._jobs[run_id]
 
 
 class _Job:
@@ -74,13 +75,13 @@ class _Job:
         self._results.planned, self._results.interval = repeat, interval
         self._reports: list[PipelineReport] = []
         self._stopped, self._end = "", threading.Event()
-        self._run_id = pipeline_runs.start(config, self._results)  # an instrument in use is reported at once
+        self.run_id = pipeline_runs.start(config, self._results)  # an instrument in use is reported at once
         self.thread = threading.Thread(target=self._work, daemon=True)
         self.thread.start()
 
     def _work(self) -> None:
         while True:
-            while not (report := pipeline_runs.report(self._run_id, 60)).finished:
+            while not (report := pipeline_runs.report(self.run_id, 60)).finished:
                 pass
             if report.stopped or self._end.is_set():
                 self._stopped = "Stopped. A run that was not finished is not counted."
@@ -92,7 +93,7 @@ class _Job:
                 self._stopped = "Stopped between two runs."
                 return
             try:
-                self._run_id = when_free(
+                self.run_id = when_free(
                     lambda: pipeline_runs.start(self._config, self._results), TURN_SECONDS, stopped=self._end.is_set
                 )
             except ToolError as exc:
@@ -102,12 +103,12 @@ class _Job:
     def stop(self) -> None:
         if self.thread.is_alive():
             self._end.set()
-            pipeline_runs.request_stop(self._run_id)
+            pipeline_runs.request_stop(self.run_id)
 
-    def result(self, run_id: int) -> TestResult:
+    def result(self) -> TestResult:
         reports = list(self._reports)
         return TestResult(
-            run_id, self._config.variables["TEST_ID"], board_label(self._config), not self.thread.is_alive(), self._repeat,
+            self.run_id, self._config.variables["TEST_ID"], board_label(self._config), not self.thread.is_alive(), self._repeat,
             len(reports), sum(not report.passed for report in reports),
             describe_statistics(measure(reports)) if reports else "no run has ended yet", str(self._results.path or ""),
             [line for line in test_table(self._results.tests) if line] if reports else [],

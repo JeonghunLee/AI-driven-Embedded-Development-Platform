@@ -68,10 +68,12 @@ def test_tools_count_failures(settings, flaky, connect):
             assert not started["finished"] and started["planned_runs"] == 6
             [job] = (await ok(claude, "get_job_status"))["result"]
             assert job["resource"].startswith("test/board-test in ")
-            result = await ok(claude, "get_test_result", run_id=1, wait_seconds=50)
+            result = await ok(claude, "get_test_result", run_id=started["run_id"], wait_seconds=50)
             assert (result["finished"], result["runs"], result["failed_runs"]) == (True, 6, 2), result
+            assert started["run_id"] == result["run_id"] == Path(result["folder"]).name  # the same ID for the tools and the results
+            assert [job["run_id"] for job in (await ok(claude, "get_job_results"))["result"]] == [started["run_id"]]
             assert "2 of 6 runs failed" in result["statistics"] and "test.tests" in result["failures"]
-            assert (await claude.call_tool("get_test_result", {"run_id": 2})).is_error
+            assert (await claude.call_tool("get_test_result", {"run_id": "2"})).is_error
 
     asyncio.run(scenario())
 
@@ -81,9 +83,9 @@ def test_stop(settings, flaky, connect, monkeypatch):
 
     async def scenario():
         async with connect("claude") as claude:
-            await ok(claude, "run_test", test_id="CT-A-001", repeat=6)
+            started = await ok(claude, "run_test", test_id="CT-A-001", repeat=6)
             assert (await claude.call_tool("run_test", {"test_id": "CT-A-001"})).is_error  # one at a time
-            result = await ok(claude, "stop_test", run_id=1)
+            result = await ok(claude, "stop_test", run_id=started["run_id"])
             assert result["finished"] and result["runs"] == 0 and result["stopped"]
             assert (await ok(claude, "get_job_status"))["result"] == []
 
@@ -108,12 +110,12 @@ def test_pause_between_runs(settings, flaky):
 def test_stop_in_a_pause(settings, flaky, connect):
     async def scenario():
         async with connect("claude") as claude:
-            await ok(claude, "run_test", test_id="CT-A-001", repeat=2, interval_seconds=600)
+            started = await ok(claude, "run_test", test_id="CT-A-001", repeat=2, interval_seconds=600)
             for _ in range(100):
-                if (await ok(claude, "get_test_result", run_id=1))["runs"] == 1:
+                if (await ok(claude, "get_test_result", run_id=started["run_id"]))["runs"] == 1:
                     break
                 await asyncio.sleep(0.2)
-            result = await ok(claude, "stop_test", run_id=1)
+            result = await ok(claude, "stop_test", run_id=started["run_id"])
             assert result["finished"] and result["runs"] == 1 and "between two runs" in result["stopped"]
 
     asyncio.run(scenario())

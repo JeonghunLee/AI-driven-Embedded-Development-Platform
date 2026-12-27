@@ -29,7 +29,7 @@ from pipeline_runner.test_results import _values
 from sub_mcp.boards.known_tests import read_tests
 
 BUG_ID, PATCH_ID = re.compile(r"BUG-[A-Z0-9]+-\d{3}"), re.compile(r"PATCH-[A-Z0-9]+-\d{3}")
-JOB_ID = re.compile(r"(\d{8}-\d{6})-[\w.-]+")
+RUN_ID = re.compile(r"(\d{8}-\d{6})-[\w.-]+")
 REFERENCE = re.compile(r"(?!/|~)[^\s:|`]+:[1-9]\d*(-[1-9]\d*)?")  # src/uart.c:42, or src/uart.c:42-51
 COMMIT = re.compile(r"[0-9a-f]{7,40}")
 BugState = Literal["open", "closed"]
@@ -192,7 +192,7 @@ class Records:
     def _check(self, bug: Bug, patch: Patch, job_id: str) -> None:
         """The tests that have shown the bug must pass, in the same mode, and at least as often as they ran before."""
         tests = self._tests(job_id)
-        if JOB_ID.fullmatch(job_id)[1] <= patch.approved:  # both in whole seconds, so the same second proves nothing
+        if RUN_ID.fullmatch(job_id)[1] <= patch.approved:  # both in whole seconds, so the same second proves nothing
             raise ToolError(f"{job_id} did not start after the patch was approved. Test the changed source.")
         for name in bug.test_ids:
             test = tests.get(name)
@@ -257,8 +257,8 @@ class Records:
             raise ToolError(f"There is no {name}.") from exc
 
     def _tests(self, job_id: str) -> dict[str, dict]:
-        if not JOB_ID.fullmatch(job_id):
-            raise ToolError(f"{job_id!r} is not the job_id of a result, such as 20260115-100000-board-test.")
+        if not RUN_ID.fullmatch(job_id):
+            raise ToolError(f"{job_id!r} is not the RUN_ID of a result, such as 20260115-100000-board-test.")
         try:
             return json.loads((find_job(self._results, job_id) / "report.json").read_text(encoding="utf-8"))["tests"]
         except (OSError, ValueError, KeyError, TypeError) as exc:

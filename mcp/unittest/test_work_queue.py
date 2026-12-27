@@ -61,12 +61,12 @@ def test_order_across_agents(connect, ollama, tmp_path, queue, expected):
 
     async def scenario():
         async with connect("claude") as claude, connect("codex") as codex:
-            await ask(claude, "a")
+            first = await ask(claude, "a")
             async with asyncio.timeout(10):
                 while (await jobs(claude))[0]["status"] != "running":  # so the next ones have to wait
                     await asyncio.sleep(0.02)
-            await ask(claude, "low", "low")
-            await ask(codex, "b")
+            low = await ask(claude, "low", "low")
+            b = await ask(codex, "b")
             last = await ask(codex, "high", "high")
             open_jobs = await jobs(claude)
             assert [(job["who"], job["what"], job["status"]) for job in open_jobs] == [
@@ -75,7 +75,7 @@ def test_order_across_agents(connect, ollama, tmp_path, queue, expected):
                 ("codex", "b", "waiting"),
                 ("codex", "high", "waiting"),
             ]
-            for client, run_id in ((codex, last), (codex, 1), (claude, 2)):
+            for client, run_id in ((codex, last), (codex, b), (claude, first), (claude, low)):
                 done = await client.call_tool("get_local_llm_result", {"run_id": run_id, "wait_seconds": 20})
                 record = done.structured_content["record"]
                 assert record["status"] == "finished" and [r["text"] for r in record["results"]] == ["the answer"]
@@ -96,10 +96,10 @@ def test_busy_queue_is_left_to_the_agent(connect, ollama, tmp_path):
             async with asyncio.timeout(10):
                 while ollama != ["a"]:
                     await asyncio.sleep(0.02)
-            await ask(claude, "b")
+            second = await ask(claude, "b")
             result = await codex.call_tool("ask_local_llm", {"task": "c", "text": "x"})
             assert result.is_error and "Do this task yourself" in result.content[0].text
-            await claude.call_tool("get_local_llm_result", {"run_id": 2, "wait_seconds": 20})
+            await claude.call_tool("get_local_llm_result", {"run_id": second, "wait_seconds": 20})
             await ask(codex, "c")  # there is room again
 
     asyncio.run(scenario())
@@ -125,12 +125,12 @@ def test_collect_logs_and_report(connect, ollama, tmp_path):
             assert results[0]["text"].count("/") == 1 and results[3]["text"] == "boot ok\n"
             assert "Not read" in results[1]["text"] and "leads out" in results[2]["text"]
             assert results[4]["text"] == "the answer"
-            report = (await codex.call_tool("get_local_llm_report", {"id": done["record"]["id"]})).content[0].text
+            report = (await codex.call_tool("get_local_llm_report", {"run_id": done["run_id"]})).content[0].text
             assert report.startswith("A. AI Agent: codex\nB. Date and Time: 20")
             assert "C. Request\n   1. Request: check the boot log and proc\n   1. Request Time: 20" in report
             assert "   4. Result: " in report and "      boot ok\n   4. Result Time: 20" in report
             [saved] = (tmp_path / "result" / "no-board" / "reports").iterdir()
-            assert saved.read_text() == report
+            assert saved.read_text() == report and saved.name == f"{done['run_id']}.txt"
 
     asyncio.run(scenario())
 

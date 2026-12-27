@@ -18,6 +18,7 @@ from main_mcp.mcp_status import BUILD, SINGLE_BUILD
 from main_mcp.sub_mcp import area_job, serve_area
 from pipeline_runner.result_folders import board_of
 from pipeline_runner.pipeline import Issue, PipelineReport, PipelineRuns, StepReport
+from pipeline_runner.results import ResultFolder
 from sub_mcp.boards.devices import JOB_LOCK_SECONDS, PipelineActions, locks, run_name
 
 from sub_mcp.build.rtl_simulation import simulate, waveform
@@ -35,7 +36,7 @@ class _BuildActions(PipelineActions):
         return lambda: locks.release_job(name, job)
 
 
-_builds: dict[int, tuple[PipelineRuns, int]] = {}  # the running build of each thread
+_builds: dict[int, tuple[PipelineRuns, str]] = {}  # the running build of each thread
 _all_runs: list[PipelineRuns] = []  # they keep temporary results until this process ends
 
 
@@ -53,19 +54,26 @@ def build_config(pipeline: str, worktree: str | None) -> PipelineConfig:
     return replace(config, device=None, firmware=None, deploy=[], test=[], check=[])
 
 
-def _build(pipeline: str, worktree: str | None, agent: str, search_path: str) -> dict:
+def build_folder(runs: PipelineRuns, pipeline: str, config: PipelineConfig) -> ResultFolder:
+    """Return the result folder of a build. The name keeps builds out of the statistics of the whole pipeline."""
+    if config.kind == "CI":
+        return runs.result_folder(config, load_result_dir())
+    device = load_pipeline(pipeline, one_step=True).device
+    return runs.result_folder(replace(config, name=f"{pipeline}-build"), load_result_dir(), board_of(device) if device else "")
+
+
+def _build(pipeline: str, worktree: str | None, agent: str, search_path: str, folder: str) -> dict:
     config = build_config(pipeline, worktree)
     runs = PipelineRuns(_BuildActions(agent))
     # This process was started by a service. The toolchains are in the search path of the agent.
     if config.kind == "CI":
         own = config.variables["PATH"].removesuffix(os.environ.get("PATH", os.defpath))
         config = replace(config, variables=config.variables | {"PATH": own + search_path})
-        results = runs.result_folder(config, load_result_dir())
     else:
         steps = [replace(step, command=["/usr/bin/env", f"PATH={search_path}", *step.command]) for step in config.build]
         config = replace(config, build=steps)
-        # The name keeps builds out of the statistics of the whole pipeline.
-        results = runs.result_folder(replace(config, name=f"{pipeline}-build"), load_result_dir(), board_of(device) if (device := load_pipeline(pipeline, one_step=True).device) else "")
+    results = build_folder(runs, pipeline, config)
+    results.path = Path(folder)  # the agent has its RUN_ID already
     run_id = runs.start(config, results)
     _all_runs.append(runs)
     _builds[threading.get_ident()] = runs, run_id
@@ -92,9 +100,9 @@ def _end() -> None:
 ACTIONS = {"build": _build, "simulate": simulate, "waveform": waveform}
 
 
-def build(pipeline: str, worktree: str | None, agent: str) -> PipelineReport:
+def build(pipeline: str, worktree: str | None, agent: str, folder: Path) -> PipelineReport:
     search_path = os.environ.get("PATH", os.defpath)
-    report = area_job("build", ACTIONS, "build", pipeline=pipeline, worktree=worktree, agent=agent, search_path=search_path)
+    report = area_job("build", ACTIONS, "build", pipeline=pipeline, worktree=worktree, agent=agent, search_path=search_path, folder=str(folder))
     steps = [StepReport(**step | {"issues": [Issue(**issue) for issue in step["issues"]]}) for step in report["steps"]]
     return PipelineReport(**report | {"steps": steps})
 
