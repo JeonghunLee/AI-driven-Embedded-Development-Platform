@@ -54,7 +54,7 @@ flowchart LR
 !!! info "What the picture shows"
     | Part | Meaning |
     |---|---|
-    | **Request** | Somebody asks for a run on GitHub. One issue asks for **one** of three: a `PIPELINE_ID`, `CT_ID`s, or a `CI_ID`, a `CD_ID`, or both. Each has its own [form](specification/issue-forms.md) |
+    | **Request** | Somebody asks for a run on GitHub. One issue asks for **one** of five: a `PIPELINE_ID`; `CT_ID`s; a `CI_ID`, a `CD_ID`, or both; an `HW_ID`; or a `PATCH_ID` or `BUG_ID`. Each has its own [form](specification/issue-forms.md) |
     | **MAIN MCP** | Every job is registered here first, whether an issue, an AI agent, or a person has started it. It reserves the board, so a board has only one job at a time |
     | **Work** | Is defined once and runs as often as you want |
     | **What is tested** | **`BOARD_ID`**: the whole board. **`HW_ID`**: one design in it, such as its PCB, a module, or the logic of an FPGA; a board has one or several. A `DV_ID` checks one `HW_ID`, and a `CT_ID` tests the whole board |
@@ -206,10 +206,10 @@ Most names have three parts: `CI-ESP32-001`.
 | **DV_ID** | `DV-<ERC, DRC, SIM, or RTL>-<NNN>` | The same | Who writes the test |
 | **HW_ID** | `HW-<DESIGN>-<NNN>` | The **version** of the design | You |
 | **BUG_ID** | `BG-<GROUP>-<NNN>` | The next free one of the server; the group is that of the test | The server |
-| **PATCH_ID** | `PATCH-<GROUP>-<NNN>` | The same | The server |
+| **PATCH_ID** | `PT-<GROUP>-<NNN>` | The same | The server |
 | **RUN_ID** | `<date>-<time>-<name>` | None: the time makes it unique. A second job with this name in the same second gets `-2` at the end, on all boards together | The server |
-| **PIPELINE_ID** | The name of its folder | None | You |
-| **BOARD_ID** | The name in `devices.toml`; virtual boards start with `Sim-` | None | You |
+| **PIPELINE_ID** | `PL-<name>`, the name of its folder | None | You |
+| **BOARD_ID** | `BD-<name>`, the name in `devices.toml`; a virtual board is `BD-Sim-<name>` | None | You |
 | **ISSUE_ID** | `#<number>` | The next one of the repository | GitHub |
 
 !!! warning "Never use a number twice"
@@ -230,7 +230,7 @@ The name of a test starts with its kind:
 
 | From | To | Why |
 |---|---|---|
-| ISSUE_ID | PIPELINE_ID, CI_ID, CD_ID, CT_ID | An issue asks for a pipeline, for a test of a board (`CT`), or for CI and CD. The checks of a design (`DV`) are only started on the server |
+| ISSUE_ID | PIPELINE_ID, CI_ID, CD_ID, CT_ID, HW_ID, BUG_ID, PATCH_ID | An issue asks for a pipeline, for a test of a board (`CT`), for CI and CD, for the checks of a design (`HW_ID`, with its `DV-*` tests), or to test a bug or a patch again |
 | CI_ID | CD_ID | CD takes exactly the build that CI has kept |
 | CD_ID | BOARD_ID | Each `CD_ID` names its board |
 | **HW_ID** | **HW_ID** | `based_on`: the version that it was made from |
