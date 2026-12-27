@@ -1,0 +1,74 @@
+{
+  "run_id": "20261228-021157-CD-HELLO-001",
+  "server": "Server-JH",
+  "kind": "ci-cd",
+  "pipeline": "CD-HELLO-001",
+  "test_id": "",
+  "fixture_mode": "",
+  "board": "MOCK BD-Sim-1",
+  "target_board": "BD-Sim-1 (virtual)",
+  "equipment": "none",
+  "hw_ids": [],
+  "source": "not in Git yet",
+  "environment": {
+    "Server": "Server-JH",
+    "Server OS": "Ubuntu 24.04.3 LTS, x86_64, kernel 6.6.87.2-microsoft-standard-WSL2",
+    "Server hardware": "Intel(R) Core(TM) i7-9750H CPU @ 2.60GHz, 12 threads, 16 GiB, WSL on a Windows PC",
+    "Server software": "v0.16.1 + 18 commits (f237aa8)",
+    "**BOARD_ID**": "BD-Sim-1 (virtual)",
+    "HW_ID": "-",
+    "Source of the board": "not in Git yet",
+    "Equipment": "none",
+    "Fixture Mode": "mock"
+  },
+  "interval_seconds": 0,
+  "builds": {
+    "CD-HELLO-001": "CI-HELLO-001@build-cbd654a2"
+  },
+  "ci_cd": {
+    "CD-HELLO-001": {
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 0.0,
+      "build": "CI-HELLO-001@build-cbd654a2",
+      "description": "Example firmware onto the virtual board"
+    }
+  },
+  "started": "2026-12-28T02:11:57+09:00",
+  "ended": "2026-12-28T02:11:57+09:00",
+  "total_seconds": 0.2,
+  "last_run_seconds": 0.2,
+  "statistics": {
+    "runs": 1,
+    "failed_runs": 0,
+    "failure_percent": 0.0,
+    "lowest_percent": 0,
+    "highest_percent": 79.3,
+    "failures_by_step": {}
+  },
+  "failed_steps": [],
+  "last_run": [
+    {
+      "step": "deploy.CD-HELLO-001.flash",
+      "status": "passed",
+      "seconds": 0.0,
+      "values": {},
+      "started": "2026-12-28T02:11:57+09:00",
+      "log": "run-001-deploy-CD-HELLO-001.flash.log",
+      "json": "run-001-deploy-CD-HELLO-001.flash.json",
+      "tests": []
+    },
+    {
+      "step": "deploy.CD-HELLO-001.boot",
+      "status": "passed",
+      "seconds": 0.0,
+      "values": {},
+      "started": "2026-12-28T02:11:57+09:00",
+      "log": "run-001-deploy-CD-HELLO-001.boot.log",
+      "json": "run-001-deploy-CD-HELLO-001.boot.json",
+      "tests": []
+    }
+  ],
+  "tests": {}
+}
