@@ -1,0 +1,358 @@
+{
+  "run_id": "20261228-005910-board-test",
+  "server": "Server-JH",
+  "started": "2026-12-28T00:59:58+09:00",
+  "step": "test.tests",
+  "status": "passed",
+  "seconds": 40.6,
+  "values": {},
+  "tests": {
+    "DV-DRC-001": {
+      "mode": "mock",
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 2.475,
+      "values": {
+        "mistakes": [
+          0,
+          0,
+          0
+        ]
+      },
+      "description": "DRC with KiCad: the layout has no mistake; two tracks that are too close and a missing track are found",
+      "category": "functional",
+      "fixture_id": "FIXTURE-025",
+      "picture": "",
+      "sources": "",
+      "why": "Tracks that are too close can touch after production, and a missing track makes the board useless. Nobody finds this reliably by eye. The test makes both mistakes on purpose, and KiCad must find them.",
+      "measured": "`mistakes` is the number that KiCad has found in the good layout: it must be 0.",
+      "terms": {
+        "DRC": "Design rule check: compares the layout with the rules of the factory, such as distances, and looks for missing tracks.",
+        "Layout": "The real board: the place of the parts, the tracks, the layers, and the holes.",
+        "Clearance": "The smallest distance between two pieces of copper. If they are closer, the factory can join them by mistake."
+      },
+      "hw_ids": [
+        "HW-FILTER-001"
+      ]
+    },
+    "DV-DRC-002": {
+      "mode": "mock",
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 4.816,
+      "values": {
+        "parts": [
+          3,
+          3,
+          3
+        ]
+      },
+      "description": "Compare the layout with the circuit diagram: a changed value, a forgotten part, and a wrong connection are found; list the parts to buy",
+      "category": "functional",
+      "fixture_id": "FIXTURE-025",
+      "picture": "",
+      "sources": "",
+      "why": "After a late change in the diagram, the layout is easily forgotten, and the factory builds the old version. The test makes three such mistakes on purpose, and each one must be found.",
+      "measured": "`parts` is the number of parts to buy.",
+      "terms": {
+        "Layout": "The real board: the place of the parts, the tracks, the layers, and the holes.",
+        "Circuit diagram": "The drawing of which part is connected to which. It says nothing about where a part is on the board.",
+        "Netlist": "The circuit as a list: each connection with the pins that belong to it. Diagram, layout, and simulation are compared through it.",
+        "BOM": "Bill of materials: the list of all parts to buy, with their values and numbers."
+      },
+      "hw_ids": [
+        "HW-FILTER-001"
+      ]
+    },
+    "DV-DRC-003": {
+      "mode": "mock",
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 2.225,
+      "values": {
+        "width_mm": [
+          50.1,
+          50.1,
+          50.1
+        ],
+        "height_mm": [
+          30.1,
+          30.1,
+          30.1
+        ],
+        "front_to_edge_mm": [
+          1.55,
+          1.55,
+          1.55
+        ],
+        "back_to_edge_mm": [
+          1.55,
+          1.55,
+          1.55
+        ]
+      },
+      "description": "Read the files for the factory with Gerbv: every layer, the size of the board, and copper near the edge",
+      "category": "functional",
+      "fixture_id": "FIXTURE-024",
+      "picture": "A small example board, not the AM62 board, as the factory gets it: blue is the copper on the front, orange on the back, and white are the holes. The red lines show the measured size: 0.1 mm more than ordered is right, because the black line itself is 0.1 mm wide. All layers must lie inside the black frame and fit on each other. A layer that is moved or missing means that the files were exported wrongly.",
+      "sources": "",
+      "why": "The factory builds exactly what is in these files, not what the PCB program shows. A missing or moved layer is noticed only when the finished boards arrive. Copper too close to the edge is cut by the milling machine.",
+      "measured": "`width_mm` and `height_mm` are the size of the board. `..._to_edge_mm` is the smallest distance between copper and the edge.",
+      "terms": {
+        "Gerber": "The file format for the factory. One file for each layer: copper, solder mask, print, and the edge of the board.",
+        "Layout": "The real board: the place of the parts, the tracks, the layers, and the holes.",
+        "Clearance": "The smallest distance between two pieces of copper. If they are closer, the factory can join them by mistake."
+      },
+      "hw_ids": [
+        "HW-FILTER-001"
+      ]
+    },
+    "DV-DRC-004": {
+      "mode": "mock",
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 1.88,
+      "values": {
+        "holes": [
+          7,
+          7,
+          7
+        ],
+        "front_ring_mm": [
+          0.35,
+          0.35,
+          0.35
+        ],
+        "back_ring_mm": [
+          0.35,
+          0.35,
+          0.35
+        ]
+      },
+      "description": "Compare the holes with the copper on both sides, and find a drill file that is moved by 0.5 mm",
+      "category": "functional",
+      "fixture_id": "FIXTURE-024",
+      "picture": "The same small example board, not the AM62 board. Every hole of the drill file has a red circle and a number: 1 to 4 are for the pins of a connector, 5 to 7 for the screws. Each hole should be in the middle of its round pad. If all are moved in the same direction, the drill file has another origin than the layers.",
+      "sources": "",
+      "why": "The holes are in another file than the copper. If both do not have the same origin, every hole is beside its pad, and the whole order is waste. So the test also moves the holes by 0.5 mm on purpose and must find it.",
+      "measured": "`holes` is their number. `..._ring_mm` is the narrowest copper around a hole on this side.",
+      "terms": {
+        "Drill file": "The list of all holes with place and size, for the drilling machine of the factory.",
+        "Ring": "The copper around a hole. If it is too narrow, a slightly moved drill cuts the connection.",
+        "Gerber": "The file format for the factory. One file for each layer: copper, solder mask, print, and the edge of the board."
+      },
+      "hw_ids": [
+        "HW-FILTER-001"
+      ]
+    },
+    "DV-DRC-005": {
+      "mode": "mock",
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 2.788,
+      "values": {
+        "files": [
+          11,
+          11,
+          11
+        ],
+        "width_mm": [
+          30.1,
+          30.1,
+          30.1
+        ],
+        "height_mm": [
+          20.1,
+          20.1,
+          20.1
+        ],
+        "holes": [
+          3,
+          3,
+          3
+        ],
+        "ring_mm": [
+          0.35,
+          0.35,
+          0.35
+        ]
+      },
+      "description": "Make the files for the factory with KiCad, and check them with Gerbv: all layers, size, and holes",
+      "category": "functional",
+      "fixture_id": "FIXTURE-025",
+      "picture": "A small example board that KiCad has exported, not the AM62 board: blue is the copper on the front, and the red circles are the holes. The holes must be in the middle of their pads, and everything must lie inside the black frame. This is what the manufacturer would get.",
+      "sources": "",
+      "why": "KiCad makes the files, and another program, Gerbv, reads them. If KiCad checked its own files, both could have the same mistake. This is the last check before an order.",
+      "measured": "`files` is the number of files in the archive, `width_mm` and `height_mm` the size, `holes` their number, and `ring_mm` the narrowest copper around a hole.",
+      "terms": {
+        "Gerber": "The file format for the factory. One file for each layer: copper, solder mask, print, and the edge of the board.",
+        "Drill file": "The list of all holes with place and size, for the drilling machine of the factory.",
+        "Ring": "The copper around a hole. If it is too narrow, a slightly moved drill cuts the connection.",
+        "Layout": "The real board: the place of the parts, the tracks, the layers, and the holes."
+      },
+      "hw_ids": [
+        "HW-FILTER-001"
+      ]
+    },
+    "DV-DRC-006": {
+      "mode": "mock",
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 0.237,
+      "values": {
+        "pins": [
+          5576,
+          5576,
+          5576
+        ],
+        "connections": [
+          1054,
+          1054,
+          1054
+        ]
+      },
+      "description": "Check the import of KiCad with the reference board of TI for the AM62A7: every connection is the same as in the list of TI",
+      "category": "functional",
+      "fixture_id": "FIXTURE-039",
+      "picture": "",
+      "sources": "[Processor AM62A7](https://www.ti.com/product/AM62A7), [board SK-AM62A-LP](https://www.ti.com/tool/SK-AM62A-LP), [design files SPRR491](https://www.ti.com/lit/zip/SPRR491) of Texas Instruments",
+      "why": "To start with a board that works and change it, KiCad must first read it without a mistake. The board of TI was made with another program, Allegro. TI also publishes a list of all connections for the test in the factory, so every single pin can be compared. Two pins are exchanged on purpose, to show that a mistake would be found.",
+      "measured": "`pins` is the number of compared pins, and `connections` the number of groups of pins that belong together.",
+      "terms": {
+        "Allegro": "The PCB program of Cadence, which many large companies use, also TI. KiCad can read its files.",
+        "Layout": "The real board: the place of the parts, the tracks, the layers, and the holes.",
+        "Netlist": "The circuit as a list: each connection with the pins that belong to it. Diagram, layout, and simulation are compared through it.",
+        "IPC-D-356": "A list of all pins with the connection that each one belongs to. The factory tests the finished board with it."
+      },
+      "hw_ids": [
+        "HW-AM62A7-001"
+      ]
+    },
+    "DV-DRC-007": {
+      "mode": "mock",
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 15.841,
+      "values": {
+        "blocks": [
+          35,
+          35,
+          35
+        ],
+        "parts_with_block_percent": [
+          98.1,
+          98.1,
+          98.1
+        ],
+        "removed_parts": [
+          47,
+          47,
+          47
+        ],
+        "free_pins": [
+          20,
+          20,
+          20
+        ],
+        "lines_to_check": [
+          17,
+          17,
+          17
+        ]
+      },
+      "description": "Take a block out of the reference board of TI for the AM62A7: HDMI goes, and the rest stays as it is",
+      "category": "functional",
+      "fixture_id": "FIXTURE-039",
+      "picture": "",
+      "sources": "[Processor AM62A7](https://www.ti.com/product/AM62A7), [board SK-AM62A-LP](https://www.ti.com/tool/SK-AM62A-LP), [design files SPRR491](https://www.ti.com/lit/zip/SPRR491) of Texas Instruments",
+      "why": "An own board starts with the board of TI, and what is not needed is taken out. Then it must be clear which parts belong to a block, which pins of the processor become free, and that nothing else was cut. The pages of the circuit diagram of TI give the blocks, and the layout gives the connections.",
+      "measured": "`parts_with_block_percent` is the share of parts whose page in the circuit diagram was found. `removed_parts` and `free_pins` belong to HDMI, and `lines_to_check` are its lines that end in the rest of the board.",
+      "terms": {
+        "Circuit diagram": "The drawing of which part is connected to which. It says nothing about where a part is on the board.",
+        "Layout": "The real board: the place of the parts, the tracks, the layers, and the holes.",
+        "Netlist": "The circuit as a list: each connection with the pins that belong to it. Diagram, layout, and simulation are compared through it."
+      },
+      "hw_ids": [
+        "HW-AM62A7-001"
+      ]
+    },
+    "DV-DRC-008": {
+      "mode": "mock",
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 6.416,
+      "values": {
+        "lpddr4_byte_0_ps": [
+          0.16,
+          0.16,
+          0.16
+        ],
+        "lpddr4_byte_1_ps": [
+          0.42,
+          0.42,
+          0.42
+        ],
+        "lpddr4_byte_2_ps": [
+          0.12,
+          0.12,
+          0.12
+        ],
+        "lpddr4_byte_3_ps": [
+          0.21,
+          0.21,
+          0.21
+        ],
+        "lpddr4_clock_and_commands_ps": [
+          0.26,
+          0.26,
+          0.26
+        ],
+        "usb_0_ps": [
+          0.05,
+          0.05,
+          0.05
+        ],
+        "usb_1_ps": [
+          2.05,
+          2.05,
+          2.05
+        ],
+        "camera_ps": [
+          0.67,
+          0.67,
+          0.67
+        ],
+        "hdmi_ps": [
+          0.26,
+          0.26,
+          0.26
+        ]
+      },
+      "description": "Measure the fast tracks of the reference board of TI for the AM62A7: LPDDR4, USB, camera, and HDMI",
+      "category": "functional",
+      "fixture_id": "FIXTURE-039",
+      "picture": "",
+      "sources": "[Processor AM62A7](https://www.ti.com/product/AM62A7), [board SK-AM62A-LP](https://www.ti.com/tool/SK-AM62A-LP), [design files SPRR491](https://www.ti.com/lit/zip/SPRR491) of Texas Instruments",
+      "why": "Signals that belong together must arrive together, so their tracks are equally long. These lengths are the values that an own layout has to keep, and TI has already solved them. One track is made 2 mm longer on purpose, to show that a mistake in an own layout would be found.",
+      "measured": "The largest difference between the tracks of each group in ps, from pin to pin. The vias and the wires inside the chips are not included. LPDDR4 sends one bit in 268 ps.",
+      "terms": {
+        "LPDDR4": "Fast memory (DRAM) that is soldered next to the processor. Its tracks need the right impedance and equal lengths.",
+        "Differential pair": "Two tracks for one signal, always with opposite voltages. USB, HDMI, cameras, and fast memory use them, because disturbances cancel out."
+      },
+      "hw_ids": [
+        "HW-AM62A7-001"
+      ]
+    }
+  },
+  "failure": "",
+  "issues": [],
+  "log": "run-002-test-tests.log"
+}
