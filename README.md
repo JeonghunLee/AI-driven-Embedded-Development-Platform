@@ -4,6 +4,7 @@ This branch belongs to Server-JH: only this server writes here. Do not merge, ed
 
 | Job | Server | CT_ID or DV_ID | Test Pipeline | Board | Result | Failed runs |
 |---|---|---|---|---|---|---|
+| [20261228-021149-CI-HELLO-001](docs/tests/Server-JH/20261228-021149-CI-HELLO-001.md) | Server-JH | - | CI-HELLO-001 | no board | **passed** | 0 of 1 |
 | [20261228-021005-board-test](docs/tests/Server-JH/20261228-021005-board-test.md) | Server-JH | CT-JTAG-001 | - | HIL ft2232 | **passed** | 0 of 10 |
 | [20261228-020837-PL-PCB-AM62A7](docs/tests/Server-JH/20261228-020837-PL-PCB-AM62A7.md) | Server-JH | - | PL-PCB-AM62A7 | no board | **passed** | 0 of 2 |
 | [20261228-020747-PL-PCB-Check](docs/tests/Server-JH/20261228-020747-PL-PCB-Check.md) | Server-JH | - | PL-PCB-Check | no board | **passed** | 0 of 2 |
@@ -103,6 +104,5 @@ This branch belongs to Server-JH: only this server writes here. Do not merge, ed
 | [20261228-014100-PL-Network-Speed](docs/tests/Server-JH/20261228-014100-PL-Network-Speed.md) | Server-JH | - | PL-Network-Speed | no board | **passed** | 0 of 2 |
 | [20261228-014028-PL-Mock-Tests](docs/tests/Server-JH/20261228-014028-PL-Mock-Tests.md) | Server-JH | - | PL-Mock-Tests | no board | **passed** | 0 of 2 |
 | [20261228-014021-PL-Firmware-Size](docs/tests/Server-JH/20261228-014021-PL-Firmware-Size.md) | Server-JH | - | PL-Firmware-Size | no board | **passed** | 0 of 2 |
-| [20261228-013935-PL-FPGA-Check](docs/tests/Server-JH/20261228-013935-PL-FPGA-Check.md) | Server-JH | - | PL-FPGA-Check | no board | **passed** | 0 of 2 |
 
-The latest 100 of 184 reports. All are in `docs/tests`.
+The latest 100 of 185 reports. All are in `docs/tests`.
