@@ -8,17 +8,20 @@
 
 ```mermaid
 flowchart LR
-    I["ISSUE_ID <br/> request"] -->|asks for| P
+    I["ISSUE_ID <br/> request"] ==>|everything| P
+    I ==>|only tests| T
+    I ==>|only CI/CD| CICD
     subgraph WORK["WORK: can be repeated"]
-        P["PIPELINE_ID"] --> CI["CI_ID <br/> build"]
-        P --> CD["CD_ID <br/> flash"]
+        P["PIPELINE_ID"] --> CICD
         P --> T["TEST_ID <br/> CT-*, DV-*"]
-        CI -->|build| CD
+        subgraph CICD["CI/CD"]
+            CI["CI_ID <br/> build"] --> CD["CD_ID <br/> flash"]
+        end
     end
     subgraph THING["WHAT IS TESTED"]
         H["HW_ID <br/> design"] -->|is built as| B["BOARD_ID <br/> board"]
     end
-    CD --> B
+    CICD --> B
     T -->|CT| B
     T -->|DV| H
     WORK -->|each run| J["JOB_ID"]
@@ -34,6 +37,7 @@ flowchart LR
     class CI,CD,T,P build
     class H,B focus
     class J,BUG,F result
+    style CICD fill:#7048e822,stroke:#7048e8
     style WORK fill:#7048e811,stroke:#7048e8,stroke-dasharray:5 5
     style THING fill:#f08c0011,stroke:#f08c00,stroke-dasharray:5 5
 ```
@@ -41,7 +45,7 @@ flowchart LR
 !!! info "What the picture shows"
     | Part | Meaning |
     |---|---|
-    | **Request** | Somebody asks for a run on GitHub |
+    | **Request** | Somebody asks for a run on GitHub. One issue asks for **one** of three: a `PIPELINE_ID`, `TEST_ID`s of a board, or a `CI_ID`, a `CD_ID`, or both. Each has its own [form](specification/issue-forms.md) |
     | **Work** | Is defined once and runs as often as you want |
     | **What is tested** | A design as files, or a board that was made from it |
     | **JOB_ID, BUG_ID, PATCH_ID** | Records: each one is made once, and stays |
