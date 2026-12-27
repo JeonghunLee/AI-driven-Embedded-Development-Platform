@@ -97,7 +97,7 @@ All tools, sorted by MCP:
 | **Main MCP** | `get_usb_adapters` | FTDI chips, Digilent devices, and UART adapters on the USB, with id and serial number; opens nothing | No |
 | **Main MCP** | `lock_device` | Lock a device or a [project](main-mcp.md#one-agent-for-each-project) for exclusive use, or extend the lock | No |
 | **Main MCP** | `unlock_device` | Release a device or a project; a virtual board stops | Yes |
-| Build MCP | `build_project` | Run only the build steps of a pipeline, in the background; [not for one with a script](sub-mcp.md#build-mcp) | No |
+| Build MCP | `build_project` | Build and verify a `CI_ID` and keep the build, in the background; [not a pipeline with a script](sub-mcp.md#build-mcp) | No |
 | Build MCP | `get_build_status` | Result of a build, with the errors and warnings of each step | No |
 | Build MCP | `run_rtl_simulation` | Simulate Verilog files with their testbench in Icarus Verilog | No |
 | Build MCP | `get_waveform` | Changes of the signals in a simulation, or in another `.vcd` file | No |

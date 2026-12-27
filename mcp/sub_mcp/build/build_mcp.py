@@ -12,7 +12,7 @@ from pathlib import Path
 
 from mcp.server.mcpserver.exceptions import ToolError
 
-from main_mcp.config import PipelineConfig, load_pipeline, load_result_dir, select_worktree
+from main_mcp.config import CD_ID, PipelineConfig, load_pipeline, load_result_dir, select_worktree
 from main_mcp.locks import main_client
 from main_mcp.mcp_status import BUILD, SINGLE_BUILD
 from main_mcp.sub_mcp import area_job, serve_area
@@ -40,10 +40,14 @@ _all_runs: list[PipelineRuns] = []  # they keep temporary results until this pro
 
 
 def build_config(pipeline: str, worktree: str | None) -> PipelineConfig:
-    """Return only the build steps of a pipeline."""
+    """Return only the build steps of a pipeline, or the job of a CI_ID, which builds, verifies, and keeps the build."""
+    if CD_ID.fullmatch(pipeline.partition("@")[0]):
+        raise ToolError(f"{pipeline} writes onto a board. Build its CI_ID instead, or run it with run_pipeline.")
     config = select_worktree(load_pipeline(pipeline, one_step=True), worktree)
+    if config.kind == "CI":
+        return config
     if config.script:
-        raise ToolError(f"{pipeline} is a script, so its build cannot run alone. Use a pipeline that only builds.")
+        raise ToolError(f"{pipeline} is a script, so its build cannot run alone. Use a CI_ID, such as CI-HELLO-001.")
     if not config.build:
         raise ToolError(f"Pipeline {pipeline} has no build steps.")
     return replace(config, device=None, firmware=None, deploy=[], test=[], check=[])
@@ -51,12 +55,17 @@ def build_config(pipeline: str, worktree: str | None) -> PipelineConfig:
 
 def _build(pipeline: str, worktree: str | None, agent: str, search_path: str) -> dict:
     config = build_config(pipeline, worktree)
-    # This process was started by a service. The toolchains are in the search path of the agent.
-    steps = [replace(step, command=["/usr/bin/env", f"PATH={search_path}", *step.command]) for step in config.build]
-    config = replace(config, build=steps)
     runs = PipelineRuns(_BuildActions(agent))
-    # The name keeps builds out of the statistics of the whole pipeline.
-    results = runs.result_folder(replace(config, name=f"{pipeline}-build"), load_result_dir(), board_of(device) if (device := load_pipeline(pipeline, one_step=True).device) else "")
+    # This process was started by a service. The toolchains are in the search path of the agent.
+    if config.kind == "CI":
+        own = config.variables["PATH"].removesuffix(os.environ.get("PATH", os.defpath))
+        config = replace(config, variables=config.variables | {"PATH": own + search_path})
+        results = runs.result_folder(config, load_result_dir())
+    else:
+        steps = [replace(step, command=["/usr/bin/env", f"PATH={search_path}", *step.command]) for step in config.build]
+        config = replace(config, build=steps)
+        # The name keeps builds out of the statistics of the whole pipeline.
+        results = runs.result_folder(replace(config, name=f"{pipeline}-build"), load_result_dir(), board_of(device) if (device := load_pipeline(pipeline, one_step=True).device) else "")
     run_id = runs.start(config, results)
     _all_runs.append(runs)
     _builds[threading.get_ident()] = runs, run_id

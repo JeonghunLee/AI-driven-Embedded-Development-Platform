@@ -122,6 +122,32 @@ def test_failed_build_and_wrong_names(connect, project):
     asyncio.run(scenario())
 
 
+def test_build_of_a_ci_id_is_kept(connect, project):
+    pipelines = project / "pipelines"
+    (pipelines / "job").mkdir(parents=True)
+    (pipelines / "job" / "job.toml").write_text("")
+    (pipelines / "job" / "job.sh").write_text("step one true\nstep two true\n")
+    (pipelines / "pipeline_runner.toml").write_text(f'directory = "{project}"\n')
+    (pipelines / "ci_cd_ids.toml").write_text(
+        '[CI-APP-001]\nsteps = ["build sh -c \'echo x > app\'"]\nkeep = ["app"]\nenvironment = { programs = { bash = "" } }\n'
+        '[CD-APP-001]\nbuild = "CI-APP-001"\nboard = "sim-1"\n'
+    )
+    path = project / "devices.toml"
+    path.write_text(f'pipelines_dir = "{pipelines}"\n{path.read_text()}')
+
+    async def scenario():
+        async with connect("claude") as client:
+            build = await ok(client, "build_project", pipeline="CI-APP-001", wait_seconds=20)
+            assert build["finished"] and build["report"]["passed"], build
+            for name, reason in (("CD-APP-001", "writes onto a board"), ("job", "Use a CI_ID")):
+                result = await client.call_tool("build_project", {"pipeline": name})
+                assert result.is_error and reason in result.content[0].text
+
+    asyncio.run(scenario())
+    [kept] = (project / "result").glob("*/builds/CI-APP-001/*/build.json")
+    assert "bash" in json.loads(kept.read_text())["environment"]["programs"]
+
+
 def test_one_build_at_a_time_and_it_ends_with_the_agent(connect, project, main_mcp):
     async def scenario():
         async with connect("codex") as codex:

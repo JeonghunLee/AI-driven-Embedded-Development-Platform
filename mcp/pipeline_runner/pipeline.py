@@ -22,11 +22,13 @@ from typing import Literal, Protocol
 
 from mcp.server.mcpserver.exceptions import ToolError
 
-from main_mcp.config import FIXTURE_MODES, TEST_ID, CiId, PipelineConfig, PipelineStep, find_cd, find_ci, parse_script_step, pause_seconds, tests_folder
+from main_mcp.config import FIXTURE_MODES, TEST_ID, CiId, Environment, PipelineConfig, PipelineStep, check_flash, find_cd, find_ci, parse_script_step, pause_seconds, tests_folder
+from pipeline_runner import build_environment
 from pipeline_runner.builds import Builds
 from pipeline_runner.results import ResultFolder
 from pipeline_runner.script import StepServer, script_command, script_environment
 from sub_mcp.build.build_state import source_name
+from sub_mcp.debug.esp32 import name_of_firmware
 from sub_mcp.profiling import kernel_state
 from sub_mcp.profiling.kernel_log import KernelMessage, as_text, last_moment, read_server, select
 from sub_mcp.profiling.profiler import profiler_command, profiler_failure, profiler_output, profiler_result
@@ -106,7 +108,7 @@ class DeviceActions(Protocol):
     def uart_log(self, device: str) -> str: ...
     def uart_for_tests(self, device: str) -> AbstractContextManager[str]: ...
     def progress(self, config: PipelineConfig, text: str) -> None: ...
-    def flash(self, device: str, firmware: Path) -> tuple[str, str]: ...
+    def flash(self, device: str, firmware: Path, speed_khz: int = 0) -> tuple[str, str]: ...
     def test(self, device: str, firmware: Path | None, step: PipelineStep) -> tuple[str, str]: ...
     def measure(self, instrument: str, channels: list[str]) -> tuple[str, str]: ...
     def transfer(self, step: PipelineStep) -> tuple[str, str]: ...
@@ -211,7 +213,8 @@ class Run:
     ) -> None:
         self.config = config
         self._skipped = ("build", "deploy") if same_build else ()  # stages
-        self._flash_reason = ""
+        self._flash_reason = self._flash_text = ""
+        self._flash_speed = 0
         self._kernel_since = last_moment()
         self._uart_log = ""
         self._release = actions.reserve(config)
@@ -429,6 +432,11 @@ class Run:
         self._built_again = "build" in self._skipped
         with builds.building(ci_id, self._stop):
             source = source_name(ci.directory)  # before the build: a change during it belongs to the next one
+            environment, built_with = build_environment.variables_of(ci, environment), {}
+            if ci.environment != Environment():
+                report = self._add_step("build", f"{ci_id}.environment")
+                self._device_step(report, lambda: self._check_environment(ci, environment, built_with))
+                yield report
             for number, (name, entry) in enumerate(ci.steps):
                 step = parse_script_step(self.config, "build", name, entry)
                 report = self._add_step("build", f"{ci_id}.{name}")
@@ -436,11 +444,17 @@ class Run:
                     self._step(report, lambda log: self._command(report, step, log, ci.directory, environment), step.values)
                 yield report
             report = self._add_step("build", f"{ci_id}.keep")
-            self._device_step(report, lambda: self._keep_build(builds, ci, source))
+            self._device_step(report, lambda: self._keep_build(builds, ci, source, built_with))
             yield report
 
-    def _keep_build(self, builds: Builds, ci: CiId, source: str | None) -> tuple[str, str]:
-        self._built[ci.ci_id] = folder = builds.keep(ci, source, self._results.path.name)
+    @staticmethod
+    def _check_environment(ci: CiId, environment: dict[str, str], built_with: dict) -> tuple[str, str]:
+        failure, versions = build_environment.check(ci, environment)
+        built_with.update(build_environment.describe(ci, versions))
+        return failure, build_environment.as_text(built_with)
+
+    def _keep_build(self, builds: Builds, ci: CiId, source: str | None, built_with: dict) -> tuple[str, str]:
+        self._built[ci.ci_id] = folder = builds.keep(ci, source, self._results.path.name, built_with)
         self._note(ci.ci_id, folder.name)
         return "", f"{ci.ci_id} is kept in {folder}.\n"
 
@@ -457,6 +471,9 @@ class Run:
         try:
             build = None if wanted else self._built.get(ci.ci_id)
             build = build or Builds(self._results.results).find(ci.ci_id, wanted)
+            check_flash(cd)
+            self._flash_text = f"{name_of_firmware(build / ci.firmware, cd.flash.chip)}{build_environment.as_text(Builds.environment(build))}" if ci.firmware else ""
+            self._flash_speed = cd.flash.speed_khz
         except ToolError as exc:
             with self._mutex:
                 report.status, report.failure = "failed", str(exc)
@@ -640,8 +657,8 @@ class Run:
         return failure
 
     def _flash(self) -> tuple[str, str]:
-        failure, text = self._actions.flash(self.config.device, self._firmware)
-        return failure, self._flash_reason + text
+        failure, text = self._actions.flash(self.config.device, self._firmware, self._flash_speed)
+        return failure, f"{self._flash_reason}{text}\n{self._flash_text}"
 
     def _test(self, step: PipelineStep) -> tuple[str, str]:
         if step.measure:

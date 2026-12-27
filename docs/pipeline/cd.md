@@ -74,6 +74,7 @@ steps = ["boot --expect tick"]
 | **`board`** | A name of `devices.toml` | Needed |
 | `steps` | What follows after the flash, such as waiting for the start | None |
 | `description` | For lists and forms | Empty |
+| `flash` | How the firmware is written, [see below](#flash-settings-of-a-cd_id) | As the board is set in `devices.toml` |
 
 ```bash
 lnxdev-pipeline run CD-HELLO-001            # the newest build that has passed
@@ -97,6 +98,35 @@ lnxdev-pipeline run CD-HELLO-001@6a48ae7    # the build of this commit
 | **The same build on several boards** | One `CI_ID`, and a `CD_ID` for each board |
 
 If CI has no passed build, the run is refused before anything is written.
+
+## Flash Settings of a CD_ID
+
+<br/>
+
+A wrong setting can write the wrong firmware onto a board. Each `CD_ID` therefore says how it writes:
+
+```toml
+[CD-ESP32-001.flash]
+method = "openocd"
+chip = "esp32"
+config = "Board-ESP32.cfg"
+speed_khz = 1000
+```
+
+| Setting | Meaning | Default |
+|---|---|---|
+| `method` | `openocd`: a real board through JTAG. `qemu`: a virtual board. `copy`: a board with Linux, nothing is flashed | Not compared |
+| `chip` | The chip that the build must be for. Compared with a build of ESP-IDF and with a virtual board | Not compared |
+| `config` | Name of the OpenOCD file that the board must have. Only for `openocd` | Not compared |
+| `speed_khz` | Speed of JTAG while it writes. Lower it if the cable is long and writing fails. Only for `openocd` | That of the OpenOCD file |
+
+`method`, `chip`, and `config` are compared **before** anything is written. If one does not fit, the run ends and the board keeps its firmware.
+
+| Other information | Where it is |
+|---|---|
+| **Addresses in the flash**, size, and mode | In the build: `flasher_args.json` of ESP-IDF, or the ELF file. The log of the flash shows those of ESP-IDF |
+| **Check after writing** | Always done by OpenOCD, so there is no setting |
+| **Serial port, serial number, and address** of the board | `devices.toml` on the server, because `ci_cd_ids.toml` is public |
 
 ## Is the Right Build on the Board
 

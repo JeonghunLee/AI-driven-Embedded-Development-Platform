@@ -27,7 +27,7 @@ class Firmware:
         number, start = 0, time.monotonic()
         for count in range(1, 60):
             number += 1
-            if number == self._lost:
+            if self._lost and number % self._lost == 0:
                 number += 1
             self._waiting.extend(f"tick {number}\r\n".encode())
             time.sleep(max(0, start + count - time.monotonic()))

@@ -12,6 +12,7 @@ from main_mcp import config
 from pipeline_runner import issues
 from pipeline_runner.builds import Builds
 from sub_mcp.build.build_state import source_name
+from sub_mcp.debug.esp32 import name_of_firmware
 from test_pipeline import FIRMWARE, needs_board
 
 IDS = """
@@ -162,12 +163,76 @@ def test_steps_with_ids(server, tmp_path):
         ('[CD-A-001]\nbuild = "CI-A-001"\nboard = "sim-1"', "is a CI_ID of this file"),
         ('[CD-A-001]\nbuild = "CI-A-001"', "needs a board"),
         ("[CD-A-001]\ncolour = 1", "Unknown setting"),
+        ('[CI-A-001]\nsteps = ["keep true"]\nkeep = ["a"]', "cannot have a step keep"),
+        ('[CI-A-001]\nsteps = ["a true"]\nkeep = ["a"]\nenvironment = { colour = "x" }', "Unknown setting"),
+        ('[CI-A-001]\nsteps = ["a true"]\nkeep = ["a"]\nenvironment = { programs = { "../make" = "" } }', "programs in environment"),
+        ('[CI-A-001]\nsteps = ["a true"]\nkeep = ["a"]\nenvironment = { variables = { PATH = "x" } }', "use tools"),
+        ('[CI-A-001]\nsteps = ["a true"]\nkeep = ["a"]\nenvironment = { variables = { API_TOKEN = "x" } }', "looks like a secret"),
+        ('[CI-A-001]\nsteps = ["a true"]\nkeep = ["a"]\nenvironment = { tools = ["/none"] }', "there is no folder /none"),
+        ('[CD-A-001]\nbuild = "CI-A-001"\nboard = "b"\nflash = { method = "usb" }', "must be openocd, qemu, copy"),
+        ('[CD-A-001]\nbuild = "CI-A-001"\nboard = "b"\nflash = { method = "qemu", speed_khz = 9 }', 'need method = "openocd"'),
+        ('[CD-A-001]\nbuild = "CI-A-001"\nboard = "b"\nflash = { method = "openocd", speed_khz = true }', "whole number"),
     ],
 )
 def test_wrong_definitions(server, tmp_path, text, reason):
     (tmp_path / "pipelines" / "ci_cd_ids.toml").write_text(text)
     [found] = config.load_ids()[2].values()
     assert reason in found
+
+
+def test_environment_of_a_ci_id(server, tmp_path):
+    """A wrong compiler stops the build before it begins, and a kept build knows what it was built with."""
+    tools = tmp_path / "own"
+    tools.mkdir()
+    (tools / "my-cc").write_text("#!/bin/sh\necho; echo my-cc 1.20 $MODE\n")
+    (tools / "my-cc").chmod(0o755)
+    ids = tmp_path / "pipelines" / "ci_cd_ids.toml"
+
+    def write(version, more=""):
+        ids.write_text(
+            '[CI-APP-001]\nsteps = ["build sh -c \'my-cc > app\'"]\nkeep = ["app"]\n[CI-APP-001.environment]\ntoolchain = "Mine"\n'
+            f'tools = ["{{mcp}}/own"]\nvariables = {{ MODE = "small" }}\nprograms = {{ my-cc = "{version}"{more} }}\n'
+        )
+
+    write("1.20")
+    [report] = server("CI-APP-001")
+    assert steps(report)[0] == ("build.CI-APP-001.environment", "passed")
+    folder = Builds(tmp_path / "result").find("CI-APP-001")
+    assert (folder / "app").read_text().strip() == "my-cc 1.20 small"
+    assert json.loads((folder / "build.json").read_text())["environment"] == {
+        "toolchain": "Mine", "programs": {"my-cc": "my-cc 1.20 small"}, "variables": {"MODE": "small"},
+    }  # fmt: skip
+    for version, more, reason in (("1.2", "", "not 1.2"), ("20", "", "not 20"), ("", ', none = ""', "none is missing")):
+        write(version, more)
+        [report] = server("CI-APP-001", 1)
+        assert steps(report) == [("build.CI-APP-001.environment", "failed")] and reason in report["steps"][0]["failure"], report
+
+
+def test_flash_settings_must_fit_the_board(server, tmp_path):
+    server("CI-APP-001")
+    ids = tmp_path / "pipelines" / "ci_cd_ids.toml"
+    for flash, reason in (
+        ('method = "openocd"', "writes with openocd, but sim-1 has qemu"),
+        ('method = "qemu"\nchip = "esp32"', "is for the chip esp32, but sim-1 is qemu-mps2-an385"),
+        ('method = "openocd"\nconfig = "a.cfg"', "writes with openocd"),
+    ):
+        ids.write_text(f"{IDS}\n[CD-APP-001.flash]\n{flash}\n")
+        assert reason in server("CD-APP-001", 2)
+    assert not (tmp_path / "result" / "board").exists()
+    ids.write_text(f'{IDS}\n[CD-APP-001.flash]\nmethod = "qemu"\n')
+    server("CD-APP-001")
+
+
+def test_build_for_another_chip_is_refused(tmp_path):
+    firmware = tmp_path / "a.elf"
+    assert name_of_firmware(firmware, "esp32") == ""  # not of ESP-IDF
+    (tmp_path / "flasher_args.json").write_text(json.dumps({
+        "extra_esptool_args": {"chip": "esp32"}, "flash_settings": {"flash_size": "4MB", "flash_mode": "dio", "flash_freq": "40m"},
+        "flash_files": {"0x10000": "app.bin", "0x1000": "boot.bin"},
+    }))  # fmt: skip
+    assert name_of_firmware(firmware, "esp32").splitlines()[1:] == ["Flash: 4MB, mode dio, 40m", "Address 0x1000: boot.bin", "Address 0x10000: app.bin"]
+    with pytest.raises(ToolError, match="for the chip esp32, not for esp32s3"):
+        name_of_firmware(firmware, "esp32s3")
 
 
 def test_ids_of_this_repository_are_right(monkeypatch, tmp_path):

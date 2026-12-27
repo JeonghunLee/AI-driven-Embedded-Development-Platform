@@ -40,7 +40,7 @@ class Builds:
                     time.sleep(0.2)
             yield
 
-    def keep(self, ci: CiId, source: str | None, job: str) -> Path:
+    def keep(self, ci: CiId, source: str | None, job: str, environment: dict | None = None) -> Path:
         """Copy the files of a passed build. Without Git, its name is a checksum of these files."""
         files = self._files(ci)
         checksum = hashlib.sha256()
@@ -55,7 +55,7 @@ class Builds:
                 copy.parent.mkdir(parents=True, exist_ok=True)
                 shutil.copy2(file, copy)
             about = {"ci_id": ci.ci_id, "source": name, "built": datetime.now().astimezone().isoformat(), "job_id": job,
-                     "firmware": ci.firmware, "sha256": checksum.hexdigest()}  # fmt: skip
+                     "firmware": ci.firmware, "sha256": checksum.hexdigest(), "environment": environment or {}}  # fmt: skip
             (new / FILE).write_text(json.dumps(about, indent=2) + "\n", encoding="utf-8")
             if (folder / name).exists():  # the same commit was built again
                 os.rename(folder / name, old)
@@ -79,6 +79,14 @@ class Builds:
             newest = ", ".join(sorted(known, key=known.get, reverse=True)[:5])
             raise ToolError(f"{ci_id} has no passed build of {source}, so nothing was written. The newest builds: {newest}.")
         return folders[names[0]]
+
+    @staticmethod
+    def environment(folder: Path) -> dict:
+        """Return what a kept build was built with. Older builds do not know it."""
+        try:
+            return json.loads((folder / FILE).read_text(encoding="utf-8")).get("environment", {})
+        except (OSError, ValueError):
+            return {}
 
     def _create(self, ci_id: str) -> Path:
         folder = self._results / board_of_build(ci_id) / FOLDER / ci_id
