@@ -91,7 +91,7 @@ Every board `BD-<name>` in your settings is supported if it has UART, SSH, JTAG,
     Both are **one hardware**: who locks the board also has the sniffer. In a test with `CT-SNIFFER-*` it **measures**, so the ESP32 is the **Target Board** of the result.
 
 !!! warning "What `BD-ESP32-S3` cannot do yet"
-    No UART, flash, or JTAG, because only its right USB port is connected. This port sends the Wi-Fi frames of **all devices around it**, so never enter it as `serial`: they would get into a log. For its log and for new firmware, connect the left port **UART**, see [USB Ports](test-framework/test-equipment.md#usb-ports-of-the-esp32-s3).
+    No UART, flash, or JTAG. Its left USB port **UART** is connected since 2026-12-28, but its firmware is still that of the sniffer, and a new one would replace it. The right port sends the Wi-Fi frames of **all devices around it**, so never enter it as `serial`: they would get into a log. For its log and for new firmware, use the left port, see [USB Ports](test-framework/test-equipment.md#usb-ports-of-the-esp32-s3).
 
 ## Main MCP to Pipeline
 

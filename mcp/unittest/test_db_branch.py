@@ -539,6 +539,20 @@ def test_a_pipeline_links_to_its_folder(monkeypatch):
     assert pipeline_link("only-on-a-server") == "only-on-a-server" and pipeline_link("../hello") == "../hello"
 
 
+def test_every_id_in_a_table_is_a_link(monkeypatch):
+    monkeypatch.syspath_prepend(str(Path(__file__).parents[2] / "scripts"))
+    from add_results import link_ids
+
+    def link(line):
+        return link_ids(line, "../", "server.md#boards", {"CT-UART-001": "#ct-uart-001"})
+
+    assert link("| CT_ID | CT-UART-001, CT-UART-009 |") == "| CT_ID | [CT-UART-001](#ct-uart-001), CT-UART-009 |"  # only what has a result here
+    assert link("| BOARD_ID | BD-ESP32, connected to ft2232 |") == "| BOARD_ID | [BD-ESP32](server.md#boards), connected to ft2232 |"
+    assert link("| CD-A-001 | on the board: CI-A-001@6a48ae7 |") == "| [CD-A-001](../../pipeline/cd.md) | on the board: [CI-A-001](../../pipeline/ci.md)@6a48ae7 |"
+    for same in ("| RUN_ID | 20260115-100000-PL-hello |", "| build.CI-A-001.build | passed |", "| [CT-UART-001](x.md) | `BD-A` |", "| [Log](run-001-build-CI-A-001.keep.log) |", "| CT-UART-* |", "BD-ESP32 is a board"):
+        assert link(same) == same  # a longer name, a link, code, a group, or no table
+
+
 def test_each_part_leads_to_its_list(monkeypatch):
     monkeypatch.syspath_prepend(Path(__file__).parents[2] / "scripts")
     from add_results import with_lists

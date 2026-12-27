@@ -216,8 +216,8 @@ lnxdev-board-test run "CT-ESP32-*" --fixture-mode hil --approved
 | `CT-ESP32-004` | When the firmware hangs, the watchdog restarts the board and the report names the function | `hang_here`, called by `run_test` |
 | `CT-ESP32-005` | FreeRTOS measures the time of each task: `work` needs a quarter of one processor | `work` 25.0%, `IDLE0` 99.9%, `IDLE1` 74.5% |
 | `CT-ESP32-006` | A command that arrives letter by letter, as from a very busy computer, still runs | 0 of 10 runs failed, with 5, 30, and 100 ms between two letters |
-| **`CT-ESP32-007`** | A pin switches 1000 times a second, and the chip measures the same pin | On 2026-12-28: @G@ |
-| **`CT-ESP32-008`** | One SPI controller sends to another one through the pins, in both directions, at 0.1, 1, and 4 MHz | On 2026-12-28: @S@ |
+| **`CT-ESP32-007`** | A pin switches 1000 times a second, and the chip measures the same pin | 0 of 10 runs failed on 2026-12-28: 1000 Hz, and high for 25% of the time, within the limits of 5 Hz and 1% |
+| **`CT-ESP32-008`** | One SPI controller sends to another one through the pins, in both directions, at 0.1, 1, and 4 MHz | 0 of 10 runs failed on 2026-12-28: 60 transfers each, none with wrong data |
 | [`CT-SNIFFER-*`](../test-framework/test-equipment.md#wi-fi-sniffer) | `!test radio`: the board sends 200 frames, and a second device listens | All 200 were sent |
 
 !!! info "How a pin can be tested without a wire"
@@ -234,7 +234,10 @@ lnxdev-board-test run "CT-ESP32-*" --fixture-mode hil --approved
 
 ### Wires for the Next Tests
 
-Connect them while the board has **no power**, and always connect the ground first. In these two tests the Analog Discovery 2 only listens, so `allow_outputs` stays `false`.
+Connect them while the board has **no power**, and always connect the ground first. In these two tests the Analog Discovery 2 only listens.
+
+!!! danger "First look at `allow_outputs`"
+    It must be `false` for the Digilent, or not be there, in `~/workspace/mcp/configs/pytest.test_equipments.digilent.toml`. With `true`, tests such as `CT-DIGILENT-004` drive `DIO 0`, and two outputs would work against each other.
 
 | From the ESP32 | To the Analog Discovery 2 | For |
 |---|---|---|

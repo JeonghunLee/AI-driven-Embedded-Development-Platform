@@ -117,6 +117,30 @@ def pipeline_link(name: str) -> str:
     return f"[{name}]({url}/tree/main/mcp/pipeline_runner/{name})" if known and (url := repository()) else name
 
 
+ANY_ID = re.compile(r"(?<![\w.#/-])(PL|CI|CD|CT|DV|BD|HW)-[A-Za-z0-9](?:[\w-]*\w)?(?![\w.*/-])", re.ASCII)
+LINKED = re.compile(r"(\[[^\]]*\]\([^)]*\)|`[^`]*`)")  # what has a link already, or is code
+
+
+def link_ids(line: str, folder: str, boards: str = "", tests: dict[str, str] | None = None) -> str:
+    """Link every ID in the row of a table that has no link yet. An ID inside a longer name, such as a RUN_ID or a step, stays as it is.
+
+    folder leads to docs/tests, boards to the page with the boards of this server, and tests gives the address of each CT_ID and DV_ID.
+    """
+
+    def link(match: re.Match) -> str:
+        name, kind = match[0], match[1]
+        if kind == "PL":
+            return pipeline_link(name)
+        address = {
+            "CI": f"{folder}../pipeline/ci.md", "CD": f"{folder}../pipeline/cd.md", "HW": f"{folder}{HW_PAGE}", "BD": boards,
+        }.get(kind) or (tests or {}).get(name)  # fmt: skip
+        return f"[{name}]({address})" if address else name
+
+    if not line.startswith("|"):
+        return line
+    return "".join(part if number % 2 else ANY_ID.sub(link, part) for number, part in enumerate(LINKED.split(line)))
+
+
 def issue_of(data: dict) -> int | None:
     """Return the number of the GitHub issue that asked for a result, or None if it was started on the server."""
     number = data.get("issue", EARLIER_ISSUES.get(data["run_id"]))
@@ -263,7 +287,7 @@ def place_parts(local: list[dict], known: dict[str, str], servers: dict[str, dic
         ),
         "server-list": _table(
             "| Server | OS | BOARD_ID | Equipment |",
-            [_row([f"**{server_link(server, known)}**", *((servers[server]["system"][0][1], _names(servers[server]["interfaces"], 1), _names(servers[server]["equipment"], 0)) if server in servers else ("-", "-", "-"))]) for server in names],
+            [_row([f"**{server_link(server, known)}**", *((servers[server]["system"][0][1], _boards(server, servers[server]), _names(servers[server]["equipment"], 0)) if server in servers else ("-", "-", "-"))]) for server in names],
         ),
     }
 
@@ -292,7 +316,7 @@ def ci_cd_state(results: list[dict], known: dict[str, str]) -> str:
         for name in CI_CD_ID.findall(data["pipeline"]):
             state.setdefault((name.startswith("CD"), name, known.get(data["server"], data["server"])), [data, 0])[1] += data["statistics"]["runs"]
     rows = [
-        f"| {board_link(data, known) if on_board else '-'} | **[{name}]({data['server']}/{data['run_id']}.md)** | {_text(data.get('builds', {}).get(name, '-'))} | {mode_of(data) if on_board else '-'} "
+        f"| {board_link(data, known) if on_board else '-'} | **[{name}]({data['server']}/{data['run_id']}.md)** | {link_ids(f"|{_text(data.get('builds', {}).get(name, '-'))}", '')[1:]} | {mode_of(data) if on_board else '-'} "
         f"| **{'failed' if data['statistics']['failed_runs'] else 'passed'}** | {when(data, data['server'] + '/' + data['run_id'] + '.md')} | {runs} "
         f"| {server_link(data['server'], known)} | {branch_link(data)} |"
         for (on_board, name, _), (data, runs) in sorted(state.items(), key=lambda entry: entry[0])
@@ -529,6 +553,8 @@ def add_ways_back(results: list[dict], root: Path, known: dict[str, str]) -> Non
             place = next((number for number, line in enumerate(lines) if line.startswith(("| **Execution date** |", "| Execution ID |", "| RUN_ID |"))), None)
             if place is not None:
                 lines.insert(place, f"| GitHub Issue | {issue} |")
+        server = known.get(data["server"])
+        lines = [link_ids(line, "../", f"../{server}/server.md#setup-target-board" if server else "", {name: f"#{name.lower()}" for name in data.get("tests", {})}) for line in lines]
         lines = with_lists(lines, title)
         lines[1:1] = ["", f"{back} · See the [other results of this test](#other-results)"]
         lines += ["", "## Other Results", "", f"The latest results of {test_of(data)[0]}, {data['board']}:", ""]
@@ -623,7 +649,7 @@ def test_tables(rows: list[list[str]]) -> list[str]:
         for name in found:
             group, test = groups[name], re.sub(r"[^\w-]", "", groups[name][0][0].rsplit("-", 1)[0])
             mock, hil = (sum(row[column] == "Yes" for row in group) for column in (2, 3))
-            overview.append(f"| {f'**{title}**' if name == found[0] else ''} | [`{test}-*`](#{test.lower()}) | {len(group)} | {mock} | {f'**{hil}**' if hil else 0} |")
+            overview.append(f"| {f'**{title}**' if name == found[0] else title} | [`{test}-*`](#{test.lower()}) | {len(group)} | {mock} | {f'**{hil}**' if hil else 0} |")
             lines += ["", f"#### {test}", *(["", f"{names[name]}."] if names[name] else []), "", f"| {test[:2]}_ID | What it checks | mock | hil |", "|---|---|---|---|", *map(_row, group)]
     return [*overview, *lines]
 
@@ -687,6 +713,11 @@ def _row(cells: list[str]) -> str:
 
 def _names(rows: list[list[str]], column: int) -> str:
     return ", ".join(dict.fromkeys(row[column] for row in rows)) or "none"
+
+
+def _boards(server: str, data: dict) -> str:
+    """Return the boards of a server for a list, each with a link to its settings."""
+    return link_ids(f"|{_names(data['interfaces'], 1)}", "", f"{server}/server.md#setup-target-board")[1:]
 
 
 def version_links(text: str, config: Path = Path("mkdocs.yml")) -> str:
@@ -758,6 +789,12 @@ def server_page(data: dict, results: list[dict], known: dict[str, str], patches:
         lines += ["", f"## {title}", *(["", "### This Software"] if key == "software" else []), "", *table]
         if key in ("software", "equipment"):
             lines += setting_tables(settings, EQUIPMENT if key == "equipment" else "")
+    tests: dict[str, str] = {}  # the newest result of each one on this server
+    for result in sorted((result for result in results if known.get(result["server"], result["server"]) == data["server"]), key=lambda result: result["run_id"], reverse=True):
+        for name in result.get("tests", {}):
+            tests.setdefault(name, f"../{result['server']}/{result['run_id']}.md#{name.lower()}")
+    boards = {row[1] for row in data["interfaces"]}
+    lines = [link_ids(line, "../", "#setup-target-board" if boards & {*re.findall(r"BD-[\w-]+", line)} else "", tests) for line in lines]
     return "\n".join(lines) + "\n"
 
 
@@ -770,7 +807,8 @@ def server_table(servers: dict[str, dict], results: list[dict], root: Path, know
             data = servers[name]
             page = server_page(data, results, known, patches, sorted(servers))
             tests = f"{len(data['tests'])} mock, {sum(row[3] == 'Yes' for row in data['tests'])} hil"
-            boards, instruments, pipelines = _names(data["interfaces"], 1), _names(data["equipment"], 0), _names(data["pipelines"], 0)
+            boards, instruments = _boards(name, data), _names(data["equipment"], 0)
+            pipelines = link_ids(f"|{_names(data['pipelines'], 0)}", "")[1:]
             cells = [version_links(data["version"]), data["system"][0][1], boards, instruments, tests, pipelines, latest]
             (root / RESULTS / name / "server.md").write_text(page, encoding="utf-8")
             lines.append(_row([f"**[{name}]({name}/server.md)**", *cells]))
