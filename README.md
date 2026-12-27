@@ -8,6 +8,7 @@ This branch belongs to Server-JH: only this server writes here. Do not merge, ed
 | [20261228-013325-PL-ESP32-Profile](docs/tests/Server-JH/20261228-013325-PL-ESP32-Profile.md) | Server-JH | - | PL-ESP32-Profile | HIL BD-ESP32 | **passed** | 0 of 3 |
 | [20261228-013118-PL-ESP32-Profile](docs/tests/Server-JH/20261228-013118-PL-ESP32-Profile.md) | Server-JH | - | PL-ESP32-Profile | HIL BD-ESP32 | **passed** | 0 of 3 |
 | [20261228-013035-PL-ESP32-Crash](docs/tests/Server-JH/20261228-013035-PL-ESP32-Crash.md) | Server-JH | - | PL-ESP32-Crash | HIL BD-ESP32 | **passed** | 0 of 3 |
+| [20261228-013027-board-test](docs/tests/Server-JH/20261228-013027-board-test.md) | Server-JH | CT-UART-002 | - | HIL ft2232 | **passed** | 0 of 10 |
 | [20261228-012953-PL-ESP32-Crash](docs/tests/Server-JH/20261228-012953-PL-ESP32-Crash.md) | Server-JH | - | PL-ESP32-Crash | HIL BD-ESP32 | **passed** | 0 of 3 |
 | [20261228-012917-PL-ESP32-Check](docs/tests/Server-JH/20261228-012917-PL-ESP32-Check.md) | Server-JH | - | PL-ESP32-Check | HIL BD-ESP32 | **passed** | 0 of 3 |
 | [20261228-012842-PL-ESP32-Check](docs/tests/Server-JH/20261228-012842-PL-ESP32-Check.md) | Server-JH | - | PL-ESP32-Check | HIL BD-ESP32 | **passed** | 0 of 3 |
