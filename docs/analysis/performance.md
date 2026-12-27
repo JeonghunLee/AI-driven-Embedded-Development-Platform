@@ -28,6 +28,8 @@ flowchart LR
 
 <br/>
 
+A **profiler** measures where the time or the memory goes. Begin with the first line that fits, and go down only when it does not answer the question:
+
 | Question | Server, or board with Linux | Firmware without Linux |
 |---|---|---|
 | **Is everything busy?** | [vmstat](../test-framework/profiler.md#vmstat) | [FreeRTOS](../test-framework/profiler.md#freertos): share of each task |
@@ -37,6 +39,56 @@ flowchart LR
 | Who needs the memory? | [massif](../test-framework/profiler.md#massif) | `CT-ESP32-001` |
 | Is the disk slow? | [fio](../test-framework/profiler.md#fio) | - |
 | Is the network slow? | [Network Analysis](network.md) | [Network Analysis](network.md) |
+
+## All Profilers
+
+<br/>
+
+| Profiler | Shows | Start it with | Test | Tried with the real program or board |
+|---|---|---|---|---|
+| **[profile_firmware](../test-framework/profiler.md#profile_firmware)** | Share of each function of the firmware | `step hot-spots --profile 25` | `CT-PROFILE-001` | **Yes**, ESP32 |
+| **[FreeRTOS](../test-framework/profiler.md#freertos)** | Share of each task | The test | `CT-ESP32-005` | **Yes**, ESP32 |
+| **[perf](../test-framework/profiler.md#perf)** | Share of each function of a program | `--with perf`, `get_cpu_profile` | `CT-PROFILE-002` | **Yes** |
+| [gprof](../test-framework/profiler.md#gprof), [uftrace](../test-framework/profiler.md#uftrace) | Time and number of calls | `--with gprof`, `--with uftrace` | - | **Yes** |
+| [callgrind](../test-framework/profiler.md#callgrind) | Instructions of each function | `--with callgrind` | - | **Yes** |
+| **[massif](../test-framework/profiler.md#massif)** | Who asks for the memory | `--with massif` | `CT-PROFILE-003` | **Yes** |
+| [time](../test-framework/profiler.md#time) | Time and memory of the whole program | `--with time` | `CT-PROFILE-004` | **Yes** |
+| [vmstat](../test-framework/profiler.md#vmstat) | Load of the whole server | `--with vmstat` | `CT-TOOL-002` | **Yes** |
+| [pidstat](../test-framework/profiler.md#pidstat), [iostat](../test-framework/profiler.md#iostat) | Load of each process, and of the disk | `--with pidstat`, `--with iostat` | - | **Yes**, in the CI |
+| [fio](../test-framework/profiler.md#fio) | Speed of the disk | The test | `CT-PROFILE-011` | **Yes**, in the CI |
+| [cyclictest](../test-framework/profiler.md#cyclictest) | How late Linux reacts | The test | `CT-PROFILE-010` | No: it needs a permission |
+| [ftrace](../test-framework/profiler.md#ftrace), [bpftrace](../test-framework/profiler.md#bpftrace) | What the kernel did, and who waited | `--with ftrace`, `--with bpftrace` | - | **Yes**, only as `root` |
+| [LTTng](../test-framework/profiler.md#lttng) | Events over a long time | `--with lttng` | - | **Yes**, only events of a program |
+| **[iperf3](../test-framework/profiler.md#iperf3)** | Speed of the network, and lost packets | The test | `CT-PROFILE-007`, `CT-PROFILE-008` | **Yes**, inside the server |
+| [bootchart](../test-framework/profiler.md#bootchart) | What is slow at the start | The test | `CT-PROFILE-009` | **Yes**, on the server |
+
+`--with` stands before a command in a [step of a pipeline](../tools/pipeline.md#steps): `step speed --with perf ./app`.
+
+### Example: the Firmware Is Too Slow
+
+| Step | Profiler | What the real ESP32 answered |
+|---|---|---|
+| 1. Which task? | `CT-ESP32-005`, FreeRTOS | The task `work` needs 25.0 % of one processor |
+| 2. Which function? | `CT-PROFILE-001`, `profile_firmware` | `busy`, with 23.4 % |
+| 3. Is it better now? | The same test after the change, with the same number of seconds | Differences of a few percent mean nothing |
+
+```bash
+lnxdev-pipeline run Board-ESP32-Profile --approved      # memory, tasks, and functions, one after another
+```
+
+### A Profiler in a Fixture
+
+A profiler alone shows that something is slow. Together with an interface, a [fixture](../test-framework/fixtures.md#test-tools-and-profiler-in-a-fixture) shows **what the board did meanwhile**:
+
+| Fixture | Combines | Answers | Real board |
+|---|---|---|---|
+| **`FIXTURE-018`** | UART + JTAG + `profile_firmware` | In which function is the firmware while it talks? | **Passed**, ESP32 |
+| **`FIXTURE-019`** | UART + `perf` + `vmstat` + `strace` | Is the board slow, or the server that tests it? | **Passed**, ESP32 |
+| `FIXTURE-021` | UART + `massif` + `time` and other tools | How much time and memory does a program need that talks to the board? | **Passed**, ESP32 |
+| `FIXTURE-014` | Network + `tcpdump` + `perf` | Is the network slow, or the program? | Ready, **not tried** |
+
+!!! tip "Exact times need an instrument"
+    A profiler looks only now and then, and slows the program down. For a time in microseconds, let the firmware switch a pin and measure it from outside, see [Measure With a Fixture](firmware.md#measure-with-a-fixture).
 
 ## Trust the Numbers
 

@@ -742,7 +742,7 @@ The rules for all agents are in `AGENTS.md`. Claude Code loads it through `CLAUD
 ```text
 ~/workspace/
 ├── project-main/              # the project for the target board (Git)
-│   └── patches/               # PATCHES.md: all patches; <PATCH_ID>/: patch.md with bug, tests, and analysis, and patch.diff
+│   └── patches/               # PATCHES.md: all patches; <PATCH_ID>.md: bug, tests, and analysis; <PATCH_ID>.diff: the change
 ├── mcp/                       # everything that automates the boards
 │   ├── configs/               # devices.toml: boards; <board>.cfg: OpenOCD; pytest.test_equipments.<name>.toml: instruments; server.toml: the server
 │   │   ├── SKILL.md           # skill for AI agents: how to make these files

@@ -1171,7 +1171,7 @@ def propose_patch(
     Look at "state" of the answer. "proposed": show the patch to the user, who approves it with lnxdev-patch approve <PATCH_ID>, and
     wait. "approved": the settings of the server allow patches without asking. Then use apply_patch.
 
-    The project gets a page in patches/<PATCH_ID>/ with the bug, its tests, and the analysis. Commit it together with the change.
+    The project gets patches/<PATCH_ID>.md with the bug, its tests, and the analysis, and <PATCH_ID>.diff. Commit them together with the change.
     """
     return _records().propose_patch(bug_id, summary, diff, _agent(ctx), load_patches_config().approval == "auto")
 

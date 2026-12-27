@@ -290,8 +290,9 @@ def test_a_patch_record_is_no_source(tmp_path):
     (tmp_path / "project").mkdir()
     first = commit(tmp_path, "one")
     folder = tmp_path / "project" / "patches"
-    (folder / "PATCH-UART-001").mkdir(parents=True)
-    (folder / "PATCH-UART-001" / "patch.md").write_text("x")
+    folder.mkdir()
+    (folder / "PATCH-UART-001.md").write_text("x")
+    (folder / "PATCH-UART-001.diff").write_text("x")
     (folder / "PATCHES.md").write_text("x")
     assert source_name(tmp_path / "project") == first
     (folder / "0001-from-somebody.patch").write_text("x")

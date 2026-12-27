@@ -95,7 +95,7 @@ def bring_in(project: Path, patch: Patch, config: PatchesConfig, recipe: str = "
         files = [line.split("\t", 2)[2] for line in _git(project, "apply", "--numstat", "-", text=diff).splitlines()]
     done = Applied(patch.patch_id, str(project), branch, files)
     if config.commit:
-        pages = [path for path in (f"patches/{patch.patch_id}", "patches/PATCHES.md") if (project / path).exists()]
+        pages = [path for path in (f"patches/{patch.patch_id}.md", f"patches/{patch.patch_id}.diff", "patches/PATCHES.md") if (project / path).exists()]
         try:
             _git(project, "add", "--all", "--", *files, *pages)
             _git(project, "commit", "-m", f"fix: {patch.summary}", "-m", f"Bug: {patch.bug_id}\nPatch: {patch.patch_id}")

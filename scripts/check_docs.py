@@ -129,6 +129,11 @@ def lists_of_the_source() -> list[str]:
     line = next(entry for entry in read("mcp/pytest/README.md").split("\n") if "single_parts.py" in entry)
     skill = {match[1]: match[0] for match in re.finditer(r"^\| `([\w-]+)` \|.*$", read("mcp/configs/SKILL.md"), re.MULTILINE)}
     found = [f"{page}: the option {name} of step is missing" for page in (runner, "docs/tools/pipeline.md") for name in steps if not re.search(rf"{name}(?![\w-])", read(page))]
+    for path in sorted([*ROOT.glob("*.md"), *(ROOT / "docs").rglob("*.md"), *(ROOT / "mcp").rglob("*.md")]):  # people copy these commands
+        for number, text in enumerate(read(path).split("\n"), 1):
+            for command in re.findall(r"\bstep (?:[a-z][\w-]* +)?(--[^`#]*)", text):
+                name = re.match(r"--[a-z0-9-]*", command)[0]
+                found += [f"{path.relative_to(ROOT).as_posix()}:{number}: step has no option {name}"] if name not in steps else []
     found += [f"{page}: the tool {name} of --with is missing" for page in (runner, "docs/tools/pipeline.md") for name in profilers
               if not any(f"`{name}`" in entry or f"--with {name}" in entry for entry in read(page).split("\n") if "--with" in entry)]
     found += [f"{page}: the virtual board {name} is missing" for page in ("README.md", "mcp/configs/SKILL.md") for name in boards if f"`{name}`" not in read(page)]
