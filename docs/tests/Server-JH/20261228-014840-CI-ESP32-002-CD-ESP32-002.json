@@ -1,0 +1,124 @@
+{
+  "run_id": "20261228-014840-CI-ESP32-002-CD-ESP32-002",
+  "server": "Server-JH",
+  "kind": "ci-cd",
+  "pipeline": "CI-ESP32-002-CD-ESP32-002",
+  "test_id": "",
+  "fixture_mode": "",
+  "board": "MOCK BD-Sim-ESP32",
+  "target_board": "BD-Sim-ESP32 (virtual)",
+  "equipment": "none",
+  "hw_ids": [],
+  "source": "not in Git yet",
+  "environment": {
+    "Server": "Server-JH",
+    "Server OS": "Ubuntu 24.04.3 LTS, x86_64, kernel 6.6.87.2-microsoft-standard-WSL2",
+    "Server hardware": "Intel(R) Core(TM) i7-9750H CPU @ 2.60GHz, 12 threads, 16 GiB, WSL on a Windows PC",
+    "Server software": "v0.16.1 + 14 commits (2ccf2d7)",
+    "**BOARD_ID**": "BD-Sim-ESP32 (virtual)",
+    "HW_ID": "-",
+    "Source of the board": "not in Git yet",
+    "Equipment": "none",
+    "Fixture Mode": "mock"
+  },
+  "interval_seconds": 0,
+  "builds": {
+    "CI-ESP32-002": "build-d896ad26",
+    "CD-ESP32-002": "CI-ESP32-002@build-d896ad26"
+  },
+  "ci_cd": {
+    "CI-ESP32-002": {
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 5.9,
+      "build": "build-d896ad26",
+      "description": "Firmware of the virtual ESP32"
+    },
+    "CD-ESP32-002": {
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 0.4,
+      "build": "CI-ESP32-002@build-d896ad26",
+      "description": "Firmware onto the virtual ESP32"
+    }
+  },
+  "started": "2026-12-28T01:48:41+09:00",
+  "ended": "2026-12-28T01:48:47+09:00",
+  "total_seconds": 6.6,
+  "last_run_seconds": 6.6,
+  "statistics": {
+    "runs": 1,
+    "failed_runs": 0,
+    "failure_percent": 0.0,
+    "lowest_percent": 0,
+    "highest_percent": 79.3,
+    "failures_by_step": {}
+  },
+  "failed_steps": [],
+  "last_run": [
+    {
+      "step": "build.CI-ESP32-002.environment",
+      "status": "passed",
+      "seconds": 3.0,
+      "values": {},
+      "started": "2026-12-28T01:48:41+09:00",
+      "log": "run-001-build-CI-ESP32-002.environment.log",
+      "json": "run-001-build-CI-ESP32-002.environment.json",
+      "tests": []
+    },
+    {
+      "step": "build.CI-ESP32-002.defaults",
+      "status": "passed",
+      "seconds": 0.0,
+      "values": {},
+      "started": "2026-12-28T01:48:44+09:00",
+      "log": "run-001-build-CI-ESP32-002.defaults.log",
+      "json": "run-001-build-CI-ESP32-002.defaults.json",
+      "tests": []
+    },
+    {
+      "step": "build.CI-ESP32-002.build",
+      "status": "passed",
+      "seconds": 2.9,
+      "values": {},
+      "started": "2026-12-28T01:48:44+09:00",
+      "log": "run-001-build-CI-ESP32-002.build.log",
+      "json": "run-001-build-CI-ESP32-002.build.json",
+      "tests": []
+    },
+    {
+      "step": "build.CI-ESP32-002.keep",
+      "status": "passed",
+      "seconds": 0.0,
+      "values": {},
+      "started": "2026-12-28T01:48:46+09:00",
+      "log": "run-001-build-CI-ESP32-002.keep.log",
+      "json": "run-001-build-CI-ESP32-002.keep.json",
+      "tests": []
+    },
+    {
+      "step": "deploy.CD-ESP32-002.flash",
+      "status": "passed",
+      "seconds": 0.1,
+      "values": {},
+      "started": "2026-12-28T01:48:47+09:00",
+      "log": "run-001-deploy-CD-ESP32-002.flash.log",
+      "json": "run-001-deploy-CD-ESP32-002.flash.json",
+      "tests": []
+    },
+    {
+      "step": "deploy.CD-ESP32-002.boot",
+      "status": "passed",
+      "seconds": 0.3,
+      "values": {},
+      "started": "2026-12-28T01:48:47+09:00",
+      "log": "run-001-deploy-CD-ESP32-002.boot.log",
+      "json": "run-001-deploy-CD-ESP32-002.boot.json",
+      "tests": []
+    }
+  ],
+  "tests": {},
+  "issue": 113
+}
