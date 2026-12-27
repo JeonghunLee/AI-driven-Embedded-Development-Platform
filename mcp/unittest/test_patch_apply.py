@@ -36,7 +36,7 @@ class Project:
         return subprocess.run(["git", "-C", self.path, *arguments], check=True, capture_output=True, text=True).stdout.strip()
 
     def set(self, patches: str) -> None:
-        self.settings.write_text(f'result_dir = "{self.folder}"\n[folders]\nproject = "{self.path}"\n[patches]\n{patches}\n')
+        self.settings.write_text(f'lock_dir = "{self.folder}"\nresult_dir = "{self.folder}"\n[folders]\nproject = "{self.path}"\n[patches]\n{patches}\n')
 
     def patch(self, approve: bool = True) -> str:
         bug = report(self.records, job(self.folder, "first", -5, CT_UART_001=(0, 1)))
