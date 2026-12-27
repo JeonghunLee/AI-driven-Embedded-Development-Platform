@@ -1,0 +1,47 @@
+{
+  "run_id": "20261228-023032-board-test",
+  "server": "Server-JH",
+  "started": "2026-12-28T02:30:33+09:00",
+  "step": "test.tests",
+  "status": "passed",
+  "seconds": 1.5,
+  "values": {},
+  "tests": {
+    "CT-THERMAL-002": {
+      "mode": "mock",
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 0.104,
+      "values": {
+        "cpu": [
+          70.2,
+          70.2,
+          70.2
+        ],
+        "power": [
+          53.17,
+          53.17,
+          53.17
+        ],
+        "memory": [
+          40.52,
+          40.52,
+          40.52
+        ]
+      },
+      "description": "Check the temperature of each part of the board under load",
+      "category": "functional",
+      "fixture_id": "",
+      "picture": "The board under load, with a frame around each part that is checked. The processor may be the darkest one. A dark place outside of the frames is a part that nobody checks yet.",
+      "sources": "",
+      "why": "",
+      "measured": "",
+      "terms": {},
+      "hw_ids": []
+    }
+  },
+  "failure": "",
+  "issues": [],
+  "log": "run-002-test-tests.log"
+}
