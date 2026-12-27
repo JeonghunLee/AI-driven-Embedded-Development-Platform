@@ -79,7 +79,10 @@ def test_the_agent_reads_the_kernel(connect, dmesg):
     async def scenario():
         async with connect("claude") as client:
             found = await client.call_tool("get_kernel_log", {"level": "err", "limit": 2})
-            assert [entry["text"] for entry in found.structured_content["result"]] == ["usb 1-1: USB disconnect, device number 3", "app: user-level error"]
+            assert [entry["text"] for entry in found.structured_content["messages"]] == ["usb 1-1: USB disconnect, device number 3", "app: user-level error"]
+            shown = found.structured_content["older_not_shown"]
+            everything = (await client.call_tool("get_kernel_log", {"level": "err"})).structured_content
+            assert shown == len(everything["messages"]) - 2 > 0 and everything["older_not_shown"] == 0
             await client.call_tool("lock_device", {"device": "board-a", "purpose": "test"})
             refused = await client.call_tool("get_kernel_log", {"device": "board-a"})
             assert refused.is_error and "neither ssh nor console" in refused.content[0].text, json.dumps(refused.structured_content)

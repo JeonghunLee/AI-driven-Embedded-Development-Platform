@@ -526,18 +526,26 @@ def get_memory_usage(limit: Annotated[int, Field(ge=1, le=100)] = 10) -> list[Pr
     return [ProcessMemory(**entry) for entry in profiling_job("memory", limit=limit)]
 
 
+@dataclass
+class KernelLog:
+    messages: list[KernelMessage]  # the oldest one first
+    older_not_shown: int  # more than 0: there are more messages of this level, so ask again with a higher limit
+
+
 @mcp.tool(annotations=ToolAnnotations(read_only_hint=True))
 def get_kernel_log(
     device: Annotated[str | None, Field(description="A board with ssh or console = 'linux', which needs lock_device. None: this server")] = None,
     level: Annotated[Literal["err", "warn", "info"], Field(description="This level and all more important ones")] = "warn",
     limit: Annotated[int, Field(ge=1, le=1000, description="Only the newest ones")] = 100,
-) -> list[KernelMessage]:
+) -> KernelLog:
     """Read the messages of the Linux kernel (dmesg) of a board or of this server. Look here first if a driver, USB, memory, or a crash may be the cause.
 
     Also returns messages of a lower level that matter, such as a segfault or a USB device that was disconnected.
+    Never say that something is not in the kernel log while older_not_shown is more than 0.
     """
     entries = board_job(device, "kernel_log") if device else profiling_job("kernel_log")
-    return select_messages([KernelMessage(**entry) for entry in entries], level)[-limit:]
+    found = select_messages([KernelMessage(**entry) for entry in entries], level)
+    return KernelLog(found[-limit:], max(0, len(found) - limit))
 
 
 @mcp.tool(annotations=ToolAnnotations(read_only_hint=True))
