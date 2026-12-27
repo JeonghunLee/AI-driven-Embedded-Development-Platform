@@ -133,9 +133,9 @@ They are in `~/workspace/mcp/tools/`, so nothing is installed into the system.
 | CT | The firmware starts and prints its text on the UART | The same text on the UART, then the JTAG tests |
 
 !!! example "Screen: all steps on the real board"
-    The last part of the report of `lnxdev-pipeline run PL-ESP32`. The colors were added for this page.
+    What `lnxdev-pipeline run PL-ESP32` prints. The colors were added for this page.
 
-    ![Nine steps from build to after-debug, all passed, with their seconds](../imgs/esp32_pipeline.png)
+    ![Nine steps from build to after-debug, all passed, with their seconds and the total time](../imgs/esp32_pipeline.png)
 
     | Step | What it proves |
     |---|---|
@@ -147,6 +147,7 @@ They are in `~/workspace/mcp/tools/`, so nothing is installed into the system.
     | `test.jtag` | The four JTAG tests below |
     | `test.hot-spots` | The [Profilers](../test-framework/profiler.md#on-a-real-board) can measure the firmware |
     | **`test.after-debug`** | The board still works after all of this |
+    | **`total`**, **Total time** | All steps of one run, and the whole job with its start and end |
 
     `0` seconds means that the text was already there. The first step that fails is where you look for the cause.
 

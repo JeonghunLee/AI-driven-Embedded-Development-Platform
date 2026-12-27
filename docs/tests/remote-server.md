@@ -52,15 +52,16 @@
 !!! example "Screen: the page of a server"
     Select a server in the list or in the menu.
 
-    ![Page of Server-JH with the software version as links, the operating system, and the menu of the sections](imgs/server.png)
+    ![Page of Server-JH with the software version as links, the tabs of its results, and the menu of the sections](imgs/server.png)
 
     | On the screen | Select it to see |
     |---|---|
-    | **`v0.12.0`** | The release that the server is based on |
-    | **`+ 7 commits`** | What was changed since this release |
-    | **`19c7f6a`** | Exactly the source that is installed |
+    | **`v0.16.1`** | The release that the server is based on |
+    | **`+ 18 commits`** | What was changed since this release |
+    | **`f237aa8`** | Exactly the source that is installed |
     | `described on` | When the server sent this page. Later changes are not in it |
-    | **On this page**, on the right | The other sections: settings, boards, equipment, interfaces, tests, pipelines, and programs |
+    | **Tabs** | The results of this server, one tab for each kind; every ID and date is a link |
+    | **On this page**, on the right | The other sections: operating system, settings, boards, equipment, interfaces, tests, pipelines, and programs |
 
 ## Settings of a Server
 

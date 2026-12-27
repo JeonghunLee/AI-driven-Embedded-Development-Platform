@@ -228,6 +228,19 @@ Do it once, step by step, in [Setup GitHub](../github-setup.md).
 | Full report | `result/<BOARD_ID>/reports`, with the failures and the summary, if `result_dir` is set; the logs of each run are in `result/<BOARD_ID>/<RUN_ID>` |
 | Device in use | A board of a pipeline: the issue keeps its label and waits for the next start. An instrument of a test: the runner waits up to 10 minutes; if it is still in use, the label is `test:repeat` again |
 
+!!! example "Screen: the answer in an issue"
+    The beginning of the answer to a **Pipeline Request**. Each kind of request gets the same parts in the same order.
+
+    ![Answer in an issue: environment, latency of the request, and summary of the pipeline PL-ESP32-Check](../imgs/issue_test_result.png)
+
+    | On the screen | Meaning |
+    |---|---|
+    | **Title** | How many runs have passed |
+    | **Environment** | The server with its version, the board, and the mode: `hil` is the real board |
+    | **Request Latency** | Here the request has waited 16 minutes, because other jobs used the board |
+    | **PIPELINE Summary** | Result, date, and total time. **Result page** leads to the site, with all logs |
+    | Below it | The CT_IDs, the steps, and the pictures |
+
 !!! danger "Labels start programs on your server"
     Tests in `mock` mode, and every PIPELINE_ID, CI_ID, and CD_ID listed in `pipelines`, run without further approval, so list a real board only if that is acceptable.
     Never add `test:repeat` to an issue template: then anyone could start the tests.
