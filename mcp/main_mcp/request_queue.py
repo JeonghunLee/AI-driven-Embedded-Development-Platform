@@ -15,7 +15,7 @@ from pathlib import Path
 
 PRIORITIES = ("high", "normal", "low")
 MOST_ATTEMPTS = 2  # a request that stops the Sub MCP twice is given up
-LOG_BYTES = 1024 * 1024  # a larger log.txt becomes log.old.txt at the next start
+LOG_BYTES = 1024 * 1024  # a larger log.txt becomes log.old.txt, also while the Sub MCP runs
 SILENT_SECONDS = 30  # a Sub MCP that has not asked for work for so long hangs
 WARN_SECONDS = 5  # it asks twice a second, so the status already shows this silence
 
@@ -176,14 +176,29 @@ class SubMcpProcess:
             self._folder.mkdir(mode=0o700, parents=True, exist_ok=True)
             if self._folder.lstat().st_uid != os.getuid():  # someone else could have created it in /tmp
                 raise PermissionError(f"{self._folder} belongs to another account.")
-            if path.exists() and path.stat().st_size > LOG_BYTES:
-                path.replace(path.with_name("log.old.txt"))
             return os.open(path, os.O_WRONLY | os.O_APPEND | os.O_CREAT | os.O_NOFOLLOW, 0o600)
         except OSError as exc:
             print(f"Cannot write {path}: {exc}", file=sys.stderr, flush=True)
             return None
 
+    def limit_log(self) -> None:
+        """Keep at most two times LOG_BYTES. The Sub MCP goes on: it appends to the same file, which is emptied after the copy."""
+        path = self._folder / "log.txt"
+        try:
+            if path.lstat().st_size <= LOG_BYTES or path.is_symlink():
+                return
+            with path.open("rb+") as log:
+                log.seek(-LOG_BYTES, os.SEEK_END)
+                temporary = path.with_name(".log.old.tmp")
+                temporary.write_bytes(log.read())
+                temporary.chmod(0o600)
+                temporary.replace(path.with_name("log.old.txt"))
+                log.truncate(0)
+        except OSError:
+            pass  # there is no log yet, or the disk is full; the Sub MCP is more important
+
     def _start(self) -> None:
+        self.limit_log()
         log = self._log()
         try:
             if log is not None:

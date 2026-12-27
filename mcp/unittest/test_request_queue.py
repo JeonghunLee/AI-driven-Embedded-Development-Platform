@@ -9,12 +9,14 @@ import sys
 import threading
 import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
 
 import pytest
 
 from main_mcp.config import ToolError, load_local_llm_config
 from main_mcp.locks import main_client
-from main_mcp.request_queue import RequestQueue
+from main_mcp import request_queue
+from main_mcp.request_queue import RequestQueue, SubMcpProcess
 from sub_mcp.local_llm.local_llm import run_task
 from sub_mcp.local_llm.work_queue import ticket
 
@@ -215,3 +217,39 @@ def test_order_places_and_limit():
     queue.submit("b", entry("low", 5, by_priority=True, priority="low"))
     queue.submit("b", entry("high", 6, by_priority=True, priority="high"))
     assert queue.take(0)["request"]["id"] == "high"
+
+
+@pytest.fixture
+def sub_mcp(tmp_path, monkeypatch):
+    """Start a program in place of a Sub MCP."""
+    started = []
+
+    def start(text):
+        (tmp_path / "pretended.py").write_text(text)
+        environment = {**os.environ, "PYTHONPATH": f"{tmp_path}:{Path(request_queue.__file__).parents[1]}"}
+        process = SubMcpProcess("pretended", [str(tmp_path)], RequestQueue(attempts=1), tmp_path / "folder")
+        process.start(environment)
+        started.append(process)
+        return process
+
+    yield start
+    for process in started:
+        process.close()
+
+
+def until(condition):
+    end = time.monotonic() + 20
+    while not (found := condition()):
+        assert time.monotonic() < end
+        time.sleep(0.05)
+    return found
+
+
+def test_a_long_log_is_moved_while_the_sub_mcp_runs(sub_mcp, tmp_path, monkeypatch):
+    monkeypatch.setattr(request_queue, "LOG_BYTES", 1000)
+    process = sub_mcp("import sys\nfor number in range(200): print('line', number, file=sys.stderr)\nsys.stdin.readline()")
+    log, old = tmp_path / "folder" / "log.txt", tmp_path / "folder" / "log.old.txt"
+    until(lambda: "line 199" in log.read_text())
+    process.limit_log()
+    assert log.stat().st_size == 0 and old.stat().st_size == 1000 and old.read_text().endswith("line 199\n")
+    assert process.state()["state"] == "running" and process.state()["restarts"] == 0
