@@ -53,7 +53,8 @@ Select the **number** to open the issue with the request and the answer, the **T
     | **Category** | What a test looks at: `functional`, `communication`, `timing`, or `debug` |
     | **Target Board** | The board that was tested |
     | **Mode** | `hil` (hardware in the loop) uses the real board, `mock` only imitates it |
-    | **Latest** | The newest result, and a link to it |
+    | **Latest Result** | `passed` or `failed` in the newest job |
+    | **Latest Date** | When this job ran, with a link to its results |
     | **Execution Count** | How often it has run, in all results together |
     | **Failed runs** | How many of the runs of one job failed. One is enough for the result `failed` |
 

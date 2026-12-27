@@ -17,7 +17,7 @@ VALUES = {"1k": 1000, "2k": 2000, "10k": 10000}
     fixture_id="FIXTURE-025",
     fixture_mode="mock",
     description="Change a resistor in the circuit diagram of KiCad, and simulate it again with ngspice after each change",
-    picture="The same circuit with three resistors. Each line should be flat on the left and fall on the right. A larger resistor makes it fall earlier. If all lines are the same, the change did not reach the simulation.",
+    picture="First the small example circuit, not the one of the AM62 board: a source, a resistor, and a capacitor. Then the same circuit with three resistors. Each line should be flat on the left and fall on the right. A larger resistor makes it fall earlier. If all lines are the same, the change did not reach the simulation.",
     terms=["Circuit diagram", "Simulation", "Cutoff frequency", "dB"],
     why="Developing a circuit means: change a value, look at the result, and change it again. The test does this three times without a window, so an agent or a pipeline can do it as well.",
     measured="`cutoff_hz_...` is the cutoff frequency for each resistor. Twice the resistor gives half the frequency.",
@@ -25,8 +25,9 @@ VALUES = {"1k": 1000, "2k": 2000, "10k": 10000}
 def test_kicad_change_and_simulate(fixture_025: Fixture025, ct_result: CTResultRecorder) -> None:
     kicad = fixture_025.kicad
     circuit = kicad.project("simulation") / "simulation.kicad_sch"
-    with ct_result.sub_test("No mistake in the circuit diagram", kicad.drawing(circuit)):
-        assert not kicad.check_circuit(circuit)
+    mistakes = kicad.check_circuit(circuit)
+    with ct_result.sub_test("No mistake in the circuit diagram", kicad.drawing(circuit, f"Example circuit: {len(mistakes)} mistakes found by KiCad (ERC)", "The value of R1 is changed three times, and simulated each time")):
+        assert not mistakes
     curves = {}
     for value in VALUES:
         kicad.set_value(circuit, "R1", value)

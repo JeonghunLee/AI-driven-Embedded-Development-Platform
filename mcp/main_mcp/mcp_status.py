@@ -4,6 +4,7 @@ A missing tool or cable is noticed here, but not whether a board or a tool that 
 """
 
 import re
+import time
 from dataclasses import dataclass, field
 from datetime import datetime
 from pathlib import Path
@@ -14,6 +15,7 @@ from mcp.server.mcpserver.exceptions import ToolError
 from main_mcp.config import DeviceEntry, has_local_llm, load_config, load_local_llm_config, load_result_dir
 from main_mcp.locks import Waiting, main_client
 from main_mcp.main_mcp import Claim
+from main_mcp.request_queue import SILENT_SECONDS
 from pipeline_runner.results import TimeEstimate, estimate_end
 from sub_mcp.boards.qemu import find_qemu
 from sub_mcp.debug.openocd import openocd_command
@@ -27,6 +29,8 @@ PROFILING = "Profiling MCP"
 DEBUG = "Debug MCP"
 LOCAL_LLM = "Local LLM MCP"
 SINGLE_BUILD = "build"  # the purpose of a job of build_project
+NOT_STARTED = "not started"  # normal: a Sub MCP starts with its first job, or when its device is reserved
+IN_BOARD_MCP = {"read_register": DEBUG, "crash_dump": DEBUG, "gdb": DEBUG, "profile": PROFILING}  # jobs of other areas that run in the Target Board MCP
 NO_BOARD = "no board"  # the purpose of a run without a device
 
 
@@ -38,6 +42,8 @@ class McpStatus:
     error: str = ""  # what is missing, also while it is in use
     same_hardware: list[str] = field(default_factory=list)  # a board and the instruments that it is connected through
     waiting: list[str] = field(default_factory=list)  # the jobs that wait for it, the next one first
+    process: str = NOT_STARTED  # is it alive: "running for 3 min", also how often it was started again, or "no sign of life for 8 s"
+    jobs: list[str] = field(default_factory=list)  # the single jobs that it does now, such as "gdb, running for 3 s"
 
 
 def is_board(entry: DeviceEntry) -> bool:
@@ -110,9 +116,9 @@ def describe_waiting(line: list[Waiting], claims: list[Claim], times: dict[str, 
         wanted = {name for resource in waiter.resources for name in (resource, *(entries[resource].equipments if resource in entries else []))}
         left = []
         for claim in claims:
-            time, board = times[claim.resource], claim.purpose in entries and {claim.purpose, *entries[claim.purpose].equipments} & wanted
-            if time.estimate and (claim.resource in wanted or board):
-                left.append(time.all_left_seconds if board else time.left_seconds)  # a repeated run keeps its board
+            taken, board = times[claim.resource], claim.purpose in entries and {claim.purpose, *entries[claim.purpose].equipments} & wanted
+            if taken.estimate and (claim.resource in wanted or board):
+                left.append(taken.all_left_seconds if board else taken.left_seconds)  # a repeated run keeps its board
         if number == 0 and left:
             text += f", starts in about {describe_seconds(max(left))}"
         texts.append(text)
@@ -176,6 +182,36 @@ def _local_llm_error() -> str:
     return "" if installed else f"The model {config.model} is not installed in Ollama."
 
 
+def describe_process(state: dict | None) -> str:
+    if not state or state["state"] == "not started":
+        return NOT_STARTED
+    if state["state"] == "ended":
+        text = "ended, and is started again"
+    elif state["state"] == "silent":
+        text = f"no sign of life for {describe_seconds(state['silent_seconds'])}, is started again after {SILENT_SECONDS} s"
+    else:
+        text = f"running for {describe_seconds(time.time() - state['since'])}"
+    times = state["restarts"]
+    return text + (f", was started again {times} time{'s' if times > 1 else ''}" if times else "")
+
+
+def describe_job(job: dict) -> str:
+    return f"{job['action']}, " + ("waiting" if job["state"] == "waiting" else f"running for {describe_seconds(time.time() - job['since'])}")
+
+
+def _with_process(entry: McpStatus, states: list[dict]) -> McpStatus:
+    """Add whether the process of a Sub MCP is alive, and its jobs. An area has one process for each file of settings."""
+    if not states:
+        return entry
+    state = min(states, key=lambda state: ("ended", "silent", "running", "not started").index(state["state"]))
+    entry.process = describe_process(state)
+    entry.jobs += [describe_job(job) for one in states for job in one["jobs"] if job["action"]]
+    if state["state"] in ("ended", "silent"):
+        entry.error = entry.error or f"Its process: {entry.process}."
+        entry.status = "error" if entry.status == "idle" else entry.status
+    return entry
+
+
 def read_mcp_status() -> list[McpStatus]:
     claims, waiting = main_client().status(), main_client().waiting()
     entries = load_config().devices
@@ -185,6 +221,18 @@ def read_mcp_status() -> list[McpStatus]:
     times = {claim.resource: run_time(claim) for claim in claims}
     shared = {name: [*entry.equipments, *(board for board, other in entries.items() if name in other.equipments)]
               for name, entry in entries.items()}  # fmt: skip
+    answer = main_client().request("jobs")
+    sub_mcps = answer.get("sub_mcps", [])  # a Main MCP that has not been restarted since the update does not send it
+    states: dict[str, list[dict]] = {}
+    for state in sub_mcps:
+        names = {"local_llm": LOCAL_LLM, "area": {"build": BUILD, "profiling": PROFILING}.get(state["name"])}
+        name = names.get(state["kind"]) or (device_mcp(state["name"], entries[state["name"]]) if state["name"] in entries else "")
+        states.setdefault(name, []).append(state)
+    guests: dict[str, list[str]] = {}  # jobs of the Debug MCP and the Profiling MCP in the process of a board
+    for state in sub_mcps:
+        for job in state["jobs"]:
+            if state["kind"] == "device" and (area := IN_BOARD_MCP.get(job["action"])):
+                guests.setdefault(area, []).append(f"{state['name']}: {describe_job(job)}")
     result = []
     for mcp in [BUILD, PROFILING, DEBUG, *devices]:
         # A pipeline on a board also uses the adapter that the board is connected through, and the other way round.
@@ -195,17 +243,19 @@ def read_mcp_status() -> list[McpStatus]:
         if runs:
             used_by = [f"{run.resource}" + (f", {run.progress}" if run.progress else "") + f", {times[run.resource].describe()}" for run in runs]
             in_pipeline = any(run.resource.startswith("pipeline/") and run.purpose != SINGLE_BUILD for run in runs)
-            result.append(McpStatus(mcp, "pipeline" if in_pipeline else "busy", used_by, errors.get(mcp, ""), shared.get(devices.get(mcp), []), line))
+            entry = McpStatus(mcp, "pipeline" if in_pipeline else "busy", used_by, errors.get(mcp, ""), shared.get(devices.get(mcp), []), line, jobs=guests.get(mcp, []))
+            result.append(_with_process(entry, states.get(mcp, [])))
             continue
         holders = [f"{claim.agent}: {claim.purpose}, {times[claim.resource].describe()}" for claim in claims if devices.get(mcp) in claim.hardware()]
-        if mcp == PROFILING and (jobs := main_client().request("jobs")["areas"].get("profiling")):
+        if mcp == PROFILING and (jobs := answer["areas"].get("profiling")):
             holders = [f"{jobs} single job{'s' if jobs > 1 else ''}"]
+        holders += guests.get(mcp, [])
         error = errors.get(mcp, "")
         status = "busy" if holders else "error" if error else "idle"
-        result.append(McpStatus(mcp, status, holders, error, shared.get(devices.get(mcp), []), line))
+        result.append(_with_process(McpStatus(mcp, status, holders, error, shared.get(devices.get(mcp), []), line), states.get(mcp, [])))
     if has_local_llm():
         jobs = [job for job in Queue().records(100) if job.status in ("waiting", "running")]
         users = [f"{job.who}: {job.what[:200]} ({job.status})" for job in jobs]
         error = _local_llm_error()
-        result.append(McpStatus(LOCAL_LLM, "busy" if jobs else "error" if error else "idle", users, error))
+        result.append(_with_process(McpStatus(LOCAL_LLM, "busy" if jobs else "error" if error else "idle", users, error), states.get(LOCAL_LLM, [])))
     return result

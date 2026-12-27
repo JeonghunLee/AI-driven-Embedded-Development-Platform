@@ -46,6 +46,8 @@ flowchart LR
 
 ### Why Use a Main MCP
 
+<br/>
+
 | Reason | Without it |
 |---|---|
 | **One user for each board** | Two agents flash the same board, and both results are wrong |
@@ -56,37 +58,54 @@ flowchart LR
 
 ### Tools
 
+<br/>
+
 | Tool | Purpose |
 |---|---|
 | **`get_mcp_status`** | Which Sub MCPs are free, used by a pipeline, or have an error, and who waits for them |
 | **`get_job_status`** | What runs now: the current step, how long already, and how long it still takes |
 | **`get_job_results`** | The latest results of all pipelines, no matter who started them |
 | `get_devices` | The devices and who uses them |
+| `get_usb_adapters` | What is connected to the USB: FTDI chips, Digilent devices, and UART adapters. It opens nothing |
 | `lock_device`, `unlock_device` | Reserve a device for your own work, see [Device Locks](device-locks.md) |
 | `get_system_info` | OS, CPU, memory, and disk of the server |
 
 !!! abstract "Status `pipeline`"
     When a pipeline starts, **every Sub MCP that it uses gets the status `pipeline`** and names the pipeline, the run, and the step, until the run ends. This includes the adapter that the board is connected through, because it is the same hardware. All others stay `idle`.
+    A **test** is not a pipeline: with `hil`, its board and instruments show `busy`. With `mock`, it uses no device, so it is only in the first lines of the output.
 
-```text
-Sub MCPs:
-  pipeline  Build MCP
-            used by pipeline/Board-ESP32 in ~/workspace/mcp/pipeline_runner/Board-ESP32/firmware, run-001, test.tick
-  idle      Target Board MCP sim-1
-  pipeline  Target Board MCP Board-ESP32 (same hardware as ft2232)
-            used by pipeline/Board-ESP32 in ~/workspace/mcp/pipeline_runner/Board-ESP32/firmware, run-001, test.tick
-  pipeline  Equipment MCP ft2232 (same hardware as Board-ESP32)
-            used by pipeline/Board-ESP32 in ~/workspace/mcp/pipeline_runner/Board-ESP32/firmware, run-001, test.tick
-```
+!!! example "The pipeline `hello` on the virtual board `sim-1`"
+    A part of the output of `lnxdev-main_mcp status`:
 
-In a terminal, `lnxdev-main_mcp status` shows the same status, and `lnxdev-main_mcp use` reserves a device for a command.
+    ```text
+    Sub MCPs:
+      pipeline  Build MCP
+                used by pipeline/hello in ~/workspace/project-main, run-001 of 3, test.print, running for 5 s, usually 8 s, about 3 s left, all runs about 18 s
+      pipeline  Target Board MCP sim-1
+                used by pipeline/hello in ~/workspace/project-main, run-001 of 3, test.print, running for 5 s, usually 8 s, about 3 s left, all runs about 18 s
+      idle      Target Board MCP Sim-ESP32
+      idle      Local LLM MCP
+    ```
+
+    | On the screen | Meaning |
+    |---|---|
+    | **`pipeline`** | The status of this Sub MCP |
+    | `pipeline/hello in ...` | Which pipeline, and the folder of its project |
+    | `run-001 of 3`, `test.print` | The run, and the step that runs now |
+    | **`about 3 s left`** | The rest of this run. It is shown only after 5 earlier runs that passed, see [Time Estimates](#time-estimates) |
+    | `all runs about 18 s` | The rest of all runs that were started together |
+
+In a terminal, `lnxdev-main_mcp status` shows the same status, and [`lnxdev-main_mcp use`](device-locks.md#use-from-a-terminal) reserves a device for a command. How to find all programs and read their status is in [Find Them](../workspace.md#find-them).
 
 ### Available Now
+
+<br/>
 
 | Part | Today | Planned |
 |---|---|---|
 | **Service** | `lnxdev-main_mcp` always runs; `systemd` is its watchdog | - |
 | **[Status](#one-place-for-every-status)** | Every board, instrument, pipeline, and test in use; it survives a restart | - |
+| **[Status of all Sub MCPs](#the-main-mcp-knows-every-sub-mcp)** | Who uses them, who waits, what is missing, is the process alive, and which single job runs | Git |
 | **[Waiting line](#who-gets-a-device)** | Pipelines, tests, and the Sub Agent wait for a device in the order in which they came; the start of the next one is estimated | - |
 | [Time estimate](#time-estimates) | How long a run already lasts, and how long it still takes, from at least 5 earlier runs | - |
 | Local LLM | The only [queue for jobs](local-llm.md), `fifo` or `priority` | - |
@@ -102,6 +121,8 @@ In a terminal, `lnxdev-main_mcp status` shows the same status, and `lnxdev-main_
 
 !!! question "Why is there no queue for every Sub MCP?"
     A single job, such as reading a register, takes a moment, so nobody has to stand in line for it. What takes long is a pipeline or a repeated test, and it does not wait for a Sub MCP but for a **board**. So the line is at the device. The local LLM is different: one answer can take a minute, and all agents share one model.
+
+    A board gets a queue [only if it is needed](#queue-only-if-needed).
 
 ## Remote Access
 
@@ -123,6 +144,61 @@ In a terminal, `lnxdev-main_mcp status` shows the same status, and `lnxdev-main_
 
 <br/>
 
+!!! warning "The status is the most important part"
+    Everything else depends on it. If the status is wrong, two jobs use the same board, and nobody can trust the results:
+
+    | The status is used for | Without a correct status |
+    |---|---|
+    | **Give a device to one job** | Two jobs flash the same board. A test then fails although the firmware is good |
+    | **Plan the work** | An agent waits for a busy board, although another one is free |
+    | **Order of the waiting jobs** | Nobody knows who is next |
+    | Time estimate | Nobody knows when the board is free |
+    | Find a missing cable or tool | It looks like an error of the firmware |
+
+    So every job must register at the Main MCP **before** it touches a device, also a command in a terminal: `lnxdev-main_mcp use`.
+
+### The Main MCP Knows Every Sub MCP
+
+**The Main MCP must know the status of all Sub MCPs.** An agent asks only the Main MCP, never a Sub MCP. What the Main MCP does not know, nobody sees:
+
+```mermaid
+flowchart LR
+    AG["AI Agent"] -->|"one question: <br/> get_mcp_status"| MAIN["MAIN MCP <br/> status of <br/> all Sub MCPs"]
+    MAIN --- B["Build MCP"]
+    MAIN --- P["Profiling MCP"]
+    MAIN --- T["Target Board MCP <br/> one for each board"]
+    MAIN --- D["Debug MCP"]
+    MAIN --- E["Equipment MCP <br/> one for each instrument"]
+    MAIN --- L["Local LLM MCP"]
+    MAIN -.-|planned| G["Git MCP"]
+
+    classDef entry fill:#1c7ed633,stroke:#1c7ed6,stroke-width:2px
+    classDef focus fill:#f08c0033,stroke:#f08c00,stroke-width:4px,font-weight:bold
+    classDef mcp fill:#7048e833,stroke:#7048e8,stroke-width:2px
+    classDef planned fill:#86868633,stroke:#868686,stroke-width:2px,stroke-dasharray:5 5
+    class AG entry
+    class MAIN focus
+    class B,P,T,D,E,L mcp
+    class G planned
+```
+
+| What the Main MCP should know | Today | Planned |
+|---|---|---|
+| **Who uses it** | **Yes**: the pipeline with its run and step, or the agent that has reserved the board or the instrument | - |
+| **Who waits, and for how long** | **Yes**, for boards and instruments | - |
+| **Is a tool or a cable missing?** | **Yes**, as `error`. It is checked when somebody asks | Checked all the time, by the [Monitor MCP](#monitor-mcp) |
+| **Is its process alive?** | **Yes**, as `process`: `not started`, `running for 3 min`, or `no sign of life for 8 s`, and how often it was started again. After a crash, or after 30 seconds without a sign of life, the Main MCP starts it again | - |
+| **Which single job runs in it?** | **Yes**, as `jobs`, for example `gdb, running for 3 s`. It runs in the process of the board, but the Debug MCP is `busy` too | - |
+| Git MCP | No, the local LLM does its work | With a status of its own |
+
+!!! info "`not started` is normal"
+    A Sub MCP starts with its first job, and the one of a board when the board is reserved. Without work there is no process. Only the name of a job is shown, never its text or its files.
+
+!!! warning "`idle` does not mean that the board answers"
+    It means that nobody uses it, and that nothing is known to be missing. Only a test tells whether the firmware runs.
+
+The [GitHub MCP](github-mcp.md) is not in this list: it is a server of GitHub, and the agent uses it directly.
+
 ### One Place for Every Status
 
 --8<-- "README.md:status-place"
@@ -134,6 +210,23 @@ In a terminal, `lnxdev-main_mcp status` shows the same status, and `lnxdev-main_
 ### Who Gets a Device
 
 --8<-- "README.md:scheduler"
+
+### Queue Only If Needed
+
+**The boards and instruments have no queue, because they do not need one.** The status and the waiting line are enough. A queue is added only when there is so much work that they are not enough any more. Without this need, it is not used.
+
+| | Has a queue? | Why |
+|---|---|---|
+| **[Local LLM](local-llm.md)** | **Yes** | All agents share one model, and one answer takes long. So many jobs really wait |
+| Boards and instruments | No | Few jobs wait at the same time, and the waiting line keeps their order |
+| Other Sub MCPs | No | A single job takes only a moment |
+
+!!! question "When would a board need one?"
+    - Jobs often end because their waiting time is over.
+    - Several jobs wait for the same board most of the time; `lnxdev-main_mcp status` shows them as `waiting 1.`, `waiting 2.`
+    - Agents have to stay connected only to wait.
+
+    Then the queue of the local LLM is the example: an order (`fifo` or `priority`), a limit, and a job number, so that the agent can go on with other work. The status still decides whether the board is free.
 
 ### What a Lock Is
 

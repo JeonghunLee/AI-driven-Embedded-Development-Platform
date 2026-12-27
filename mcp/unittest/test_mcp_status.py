@@ -146,6 +146,24 @@ def test_local_llm(config, tmp_path, monkeypatch):
     assert read_mcp_status()[-1].status == "idle"
 
 
+def test_processes_and_jobs(config, main_mcp, monkeypatch):
+    """GDB runs in the process of the board, but the Debug MCP shows it. A process that hangs is an error."""
+    now = datetime.now().timestamp()
+    state = {"since": now - 60, "silent_seconds": 0, "restarts": 0, "jobs": []}
+    sub_mcps = [
+        state | {"kind": "device", "name": "sim-1", "state": "running", "restarts": 2, "jobs": [{"action": "gdb", "state": "running", "since": now - 3}]},
+        state | {"kind": "area", "name": "build", "state": "silent", "silent_seconds": 8},
+        state | {"kind": "device", "name": "removed", "state": "running"},  # no longer in devices.toml
+    ]
+    monkeypatch.setattr(main_mcp.sub_mcps, "jobs", lambda: {"ok": True, "areas": {}, "sub_mcps": sub_mcps})
+    status = {entry.name: entry for entry in read_mcp_status()}
+    board, debug, build = status["Target Board MCP sim-1"], status["Debug MCP"], status["Build MCP"]
+    assert board.process == "running for 1 min, was started again 2 times" and board.jobs == ["gdb, running for 3 s"]
+    assert debug.status == "busy" and debug.used_by == ["sim-1: gdb, running for 3 s"]
+    assert build.status == "error" and "no sign of life for 8 s" in build.error
+    assert status["Profiling MCP"].process == "not started"
+
+
 def test_status_during_a_lock_and_a_pipeline(config, connect, tmp_path):
     async def scenario():
         async with connect("claude") as claude, connect("codex") as codex:

@@ -17,6 +17,7 @@ PRIORITIES = ("high", "normal", "low")
 MOST_ATTEMPTS = 2  # a request that stops the Sub MCP twice is given up
 LOG_BYTES = 1024 * 1024  # a larger log.txt becomes log.old.txt at the next start
 SILENT_SECONDS = 30  # a Sub MCP that has not asked for work for so long hangs
+WARN_SECONDS = 5  # it asks twice a second, so the status already shows this silence
 
 
 @dataclass
@@ -28,6 +29,7 @@ class Request:
     body: dict | None = None  # None: the place is taken, but the input is not ready
     state: str = "waiting"  # then "running" and "answered"; "cancelled" while the Sub MCP still has to stop it
     attempts: int = 0
+    started: float = 0  # when the Sub MCP took it, in seconds since 1970
     response: dict | None = None
 
 
@@ -50,6 +52,14 @@ class RequestQueue:
     def unanswered(self) -> int:
         with self._changed:
             return self._count("waiting", "running")
+
+    def jobs(self) -> list[dict]:
+        """Return what the Sub MCP works on, and what waits: only the name of each action, never its arguments."""
+        with self._changed:
+            return [
+                {"action": str(request.body.get("action", "")), "state": request.state, "since": request.started}
+                for request in self._requests.values() if request.body and request.state in ("waiting", "running")
+            ]  # fmt: skip
 
     def submit(self, client: str, entry: dict) -> dict:
         """Add a request, or the body of one that is known. Submitting the same request again changes nothing."""
@@ -116,6 +126,7 @@ class RequestQueue:
             if request:
                 request.state = "running"
                 request.attempts += 1
+                request.started = time.time()
             return {"ok": True, "request": request and {"id": request.id, "body": request.body}, "cancelled": cancelled}
 
     def respond(self, request_id: str, response: dict) -> dict:
@@ -154,6 +165,8 @@ class SubMcpProcess:
         self._process: subprocess.Popen | None = None
         self._environment: dict[str, str] | None = None
         self._last_sign = 0.0
+        self._since = 0.0  # when the current process was started, in seconds since 1970
+        self._restarts = 0
         self._closed = False
 
     def _log(self) -> int | None:
@@ -182,7 +195,7 @@ class SubMcpProcess:
         finally:
             if log is not None:
                 os.close(log)
-        self._last_sign = time.monotonic()
+        self._last_sign, self._since = time.monotonic(), time.time()
 
     def start(self, environment: dict[str, str] | None = None) -> None:
         with self._mutex:
@@ -197,6 +210,18 @@ class SubMcpProcess:
                 return False
             self._last_sign = time.monotonic()
             return True
+
+    def state(self) -> dict:
+        """Tell whether the process is alive, for the status."""
+        with self._mutex:
+            silent = time.monotonic() - self._last_sign
+            if self._process is None:
+                state = "not started"
+            elif self._process.poll() is not None:
+                state = "ended"
+            else:
+                state = "silent" if silent >= WARN_SECONDS else "running"
+            return {"state": state, "since": self._since, "silent_seconds": round(silent), "restarts": self._restarts}
 
     def _end(self, wait_seconds: float) -> None:
         self._process.stdin.close()
@@ -218,6 +243,7 @@ class SubMcpProcess:
             print(f"{self._command[2]} has ended or hangs. It is started again.", file=sys.stderr, flush=True)
             self._end(0)
             self._queue.start_again()
+            self._restarts += 1
             self._start()
 
     def close(self) -> None:

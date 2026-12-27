@@ -30,6 +30,7 @@ flowchart LR
         M6["Git MCP"]
         M7["Local LLM MCP"]
         M8["GitHub MCP <br/> official"]
+        M9["Monitor MCP <br/> planned"]
     end
     subgraph Native["Linux native tools"]
         N1["make, gcc, pytest"]
@@ -43,6 +44,7 @@ flowchart LR
     end
     AGENT["AI Agent"]
     MAIN --> M1 & M2 & M3 & M4 & M5 & M6 & M7
+    MAIN -.->|planned| M9
     M1 --> N1
     M2 --> N2
     M3 --> N3
@@ -57,14 +59,21 @@ flowchart LR
     classDef mcp fill:#f08c0033,stroke:#f08c00,stroke-width:2px
     classDef native fill:#0c859933,stroke:#0c8599,stroke-width:2px
     class MAIN focus
+    classDef planned fill:#86868633,stroke:#868686,stroke-width:2px,stroke-dasharray:5 5
     class M1,M2,M3,M4,M5,M6,M7,M8 mcp
+    class M9 planned
     class N1,N2,N3,N4,N5,N6,N7,N8 native
     class AGENT entry
     style Sub fill:#f08c0011,stroke:#f08c00,stroke-dasharray:5 5
     style Native fill:#0c859911,stroke:#0c8599,stroke-dasharray:5 5
 ```
 
+!!! info "The Monitor MCP is a Sub MCP too"
+    It has no Linux tools of its own, because it does no jobs: it **checks the other Sub MCPs**. It is **planned**. Until then, the Main MCP starts a dead Sub MCP again, see [Monitor MCP](main-mcp.md#monitor-mcp).
+
 ### Why Use Sub MCPs
+
+<br/>
 
 | Reason | What it means |
 |---|---|
@@ -76,6 +85,8 @@ flowchart LR
 
 ### Available Now
 
+<br/>
+
 | Sub MCP | Area | Tools today | Shown in `get_mcp_status` |
 |---|---|---|---|
 | [Build MCP](#build-mcp) | CI | Yes | Yes |
@@ -86,7 +97,7 @@ flowchart LR
 | [Git MCP](#git-mcp) | Commit, push, pull request | Through the local LLM | No |
 | **GitHub MCP**, see [GitHub MCP](github-mcp.md) | Issues, and pull requests if allowed | Yes, those of GitHub | No: the agent uses it directly, not through the Main MCP |
 | Local LLM MCP, see [Local LLM](local-llm.md) | Connects the local LLM | Yes | Yes |
-| Monitor MCP | Checks the other Sub MCPs, and restarts one that is dead | Planned; the Main MCP does it today | No |
+| [Monitor MCP](main-mcp.md#monitor-mcp) | Checks the other Sub MCPs, and restarts one that is dead | Planned; the Main MCP does it today | No |
 
 !!! info "Processes of their own"
     The **Build MCP**, the **Profiling MCP**, the **Local LLM MCP**, and the **Target Board MCPs** and **Equipment MCPs**, one for each reserved board or instrument, are processes of their own, which the Main MCP starts. Each one starts with its first job. The process of a board also does its debug and firmware profiling jobs.
@@ -94,7 +105,7 @@ flowchart LR
 
 ### Status
 
-`get_mcp_status` shows it, see [MCP Overview](overview.md#list-of-mcp-tools):
+The [Main MCP must know the status of every Sub MCP](main-mcp.md#the-main-mcp-knows-every-sub-mcp). `get_mcp_status` shows it, see [MCP Overview](overview.md#list-of-mcp-tools):
 
 --8<-- "README.md:sub-mcp-status"
 
@@ -376,8 +387,19 @@ flowchart LR
 
 A Digilent device needs the [Adept Runtime and WaveForms](https://digilent.com/reference/software/waveforms/waveforms-3/start) for Linux. In WSL, Windows also has to pass the USB device on with [usbipd-win](https://learn.microsoft.com/windows/wsl/connect-usb); meanwhile, Windows programs cannot use it.
 
-!!! danger "usbipd and Wireshark on the same PC"
-    Wireshark can install **USBPcap**, and `usbipd` reports that the two do not work together. One PC stopped with a blue screen (`0x139`) around a `usbipd detach`. If `usbipd list` shows this warning, save your work before you attach or detach a device, or remove USBPcap first.
+!!! danger "Avoid WSL for real devices: usbipd and USBPcap conflict"
+    **WSL is a risk as soon as a USB device is used.** WSL cannot see USB itself, so Windows has to pass every device on with `usbipd`. Then two drivers want the same USB devices:
+
+    | Driver on Windows | Why it is there |
+    |---|---|
+    | **`usbipd`** | Passes the USB device on to WSL. Without it, WSL has no board and no instrument |
+    | **USBPcap** | Records USB on Windows. Wireshark can install it |
+
+    **The two do not work together**; `usbipd` reports this itself. One PC with both has stopped with a **blue screen** (`0x139`) twice, and unsaved work is lost then.
+
+    1. **Best: use a PC with Linux.** It needs neither of the two: Linux sees USB directly, and records it with `usbmon`. See [Why Linux](../why-linux.md).
+    2. If it has to be WSL, **remove USBPcap first**. Wireshark still records networks without it.
+    3. Save your work before you attach or detach a device, and do only one of these at a time.
 
 #### Download the Digilent packages
 
@@ -410,7 +432,25 @@ lnxdev-board-test run "CT-DIGILENT-*" --fixture-mode hil       # the real device
 ```
 
 !!! failure "`xdg-desktop-menu: No writable system menu directory found`"
-    WaveForms wants to add itself to the menu of a desktop, and the server has none. Its installation then stops at the last step. Create the two folders as above, then finish it with `sudo dpkg --configure digilent.waveforms`.
+    **What it means:** WaveForms wants to put its **icon into the start menu** of a desktop. WSL and a server have no desktop, so the folder for the menu does not exist. It has nothing to do with the instrument or with USB.
+
+    **Is it a problem?** Only if the installation stopped there. Look at the first two letters:
+
+    ```bash
+    dpkg -l digilent.waveforms
+    ```
+
+    | First letters | Meaning | What to do |
+    |---|---|---|
+    | **`ii`** | Installed completely | Nothing. You can forget the message |
+    | `iF`, `iU` | Stopped before the end | Create the folders, and finish the installation as below |
+
+    ```bash
+    sudo mkdir -p /etc/xdg/menus /usr/share/desktop-directories
+    sudo dpkg --configure -a
+    ```
+
+    The task `Setup: Install Missing Tools` creates the folders by itself.
 
 !!! success "Checked with an Analog Discovery 2"
     Adept Runtime 2.30.1 and WaveForms 3.25.1 on Ubuntu 24.04 in WSL: the 6 tests that only measure passed on the real device.

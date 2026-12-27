@@ -33,6 +33,7 @@ Content…
 |---|---|
 | Start with `# Title`, then `<br/>`, then one `!!! abstract` box | See every page in `docs/` |
 | Put `<br/>` on its own line after each `##` heading | `## Install` → blank line → `<br/>` |
+| Never put a table directly below a heading, also below `###` and `####`: first a sentence that explains it, or at least `<br/>` | `### Find Them` → `<br/>` → sentence → table |
 | Put the most-used content first, reference material last | Usage → Configuration → Troubleshooting → Structure |
 | End with links to the next pages, or a `!!! success` box for results | `!!! success "Next"` |
 
@@ -95,6 +96,7 @@ Every screen capture needs all of this:
 | **A box with a table** "On the screen / Meaning" below the picture | A picture alone does not explain itself |
 | Alternative text that tells what is on it | For search and for readers who cannot see it |
 | Real output only; say so if colors were added | Invented screens become wrong instructions |
+| The way to this screen above the picture, with arrows: **Settings → Pages → Source** | The reader has to find it first |
 | No account, host name, IP address, serial number, or token | The site is public |
 | Pictures of the pages in `docs/tests/` are in `docs/tests/imgs/`, all others in `docs/imgs/` | The site takes the result pages and their pictures from `main`, and the rest from the latest tag |
 

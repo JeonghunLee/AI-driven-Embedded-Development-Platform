@@ -29,7 +29,7 @@ wrdata result.txt vdb(OUT)
     fixture_id="FIXTURE-025",
     fixture_mode="mock",
     description="Make the files for the factory with KiCad, and check them with Gerbv: all layers, size, and holes",
-    picture="The board that KiCad has exported: blue is the copper on the front, and white are the holes. The holes must be in the middle of their pads, and everything must lie inside the black frame. This is what the manufacturer would get.",
+    picture="A small example board that KiCad has exported, not the AM62 board: blue is the copper on the front, and the red circles are the holes. The holes must be in the middle of their pads, and everything must lie inside the black frame. This is what the manufacturer would get.",
     terms=["Gerber", "Drill file", "Ring", "Layout"],
     why="KiCad makes the files, and another program, Gerbv, reads them. If KiCad checked its own files, both could have the same mistake. This is the last check before an order.",
     measured="`files` is the number of files in the archive, `width_mm` and `height_mm` the size, `holes` their number, and `ring_mm` the narrowest copper around a hole.",
@@ -40,13 +40,14 @@ def test_kicad_factory_files(fixture_025: Fixture025, ct_result: CTResultRecorde
     with zipfile.ZipFile(folder / "filter.zip") as archive:
         names = set(archive.namelist())
     ct_result.metrics["files"] = len(names)
-    with ct_result.sub_test("The archive has all files", pcb.drawing(folder, "filter")):
-        assert not NEEDED - names
     left, lower, right, upper = pcb.layer(folder / "filter-Edge_Cuts.gbr", SIZE).box()
+    holes, size = read_drill(folder / "filter.drl"), (right - left, upper - lower)
+    title = f"Example board from KiCad: {size[0]:.1f} x {size[1]:.1f} mm, {len(holes)} holes"
+    with ct_result.sub_test("The archive has all files", pcb.drawing(folder, "filter", title=title, size=size, holes=holes)):
+        assert not NEEDED - names
     ct_result.metrics.update({"width_mm": round(right - left, 2), "height_mm": round(upper - lower, 2)})
     with ct_result.sub_test("Size of the board"):
         assert (right - left, upper - lower) == pytest.approx(SIZE, abs=0.2)
-    holes = read_drill(folder / "filter.drl")
     smallest = min(ring(hole, pcb.layer(folder / f"filter-{side}_Cu.gbr", SIZE)) for side in "FB" for hole in holes)
     ct_result.metrics.update({"holes": len(holes), "ring_mm": round(smallest, 2)})
     with ct_result.sub_test("Copper around each hole"):

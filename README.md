@@ -241,7 +241,7 @@ AI agents never connect to a Sub MCP directly.
 
 | Field | Content |
 | :--- | :--- |
-| Status | `idle`, `pipeline` (a pipeline uses it), `busy` (an agent or a single job uses it), or `error` (a tool or a cable is missing) |
+| Status | `idle`, `pipeline` (a pipeline uses it), `busy` (an agent, a test with `hil`, or a single job uses it), or `error` (a tool or a cable is missing) |
 | Used by | The agent and its purpose, or the pipeline with the run and the step |
 | **Waiting** | The jobs in the waiting line, the next one first |
 | **Time now** | How long the run or the lock already lasts |
@@ -256,7 +256,7 @@ AI agents never connect to a Sub MCP directly.
     | :--- | :--- |
     | `idle` | Nobody uses it, and nothing is missing |
     | `pipeline` | A pipeline run uses its board, instrument, or tools |
-    | `busy` | An agent has reserved the device, or it does a single job |
+    | `busy` | An agent has reserved the device, a test with `hil` uses it, or it does a single job |
     | `error` | A tool or a device is missing; with the reason |
 
     - **Every board has its own Target Board MCP, and every instrument its own Equipment MCP.** So a pipeline on board A does not block board B or its instruments.
@@ -271,7 +271,7 @@ AI agents never connect to a Sub MCP directly.
 <!-- --8<-- [end:status-place] -->
 
 <!-- --8<-- [start:scheduler] -->
-**The status decides who gets a device**, and nothing else is needed:
+**The status decides who gets a device**, and nothing else is needed. The Main MCP looks whether somebody uses it; `error` does not refuse a job, it only tells why it will probably fail:
 
 ```mermaid
 ---
@@ -312,7 +312,7 @@ flowchart LR
 - **First come, first served.** Who waits keeps the place. A new job cannot overtake, not even in the moment when the device becomes free.
 - **A repeated test lets others go first between two runs**, then waits up to 10 minutes for its next turn. So a test that runs overnight does not block everybody. A pipeline keeps its board until its last run, because the board has its firmware.
 - An agent that calls `lock_device` does not wait: the call fails at once and says who uses the device, or who is next.
-- There are no priorities. Only the **local LLM** has a queue with priorities.
+- There are no priorities. Only the **local LLM** has a queue with priorities. The devices would get one only if it is needed.
 <!-- --8<-- [end:scheduler] -->
 
 <!-- --8<-- [start:two-ways] -->
@@ -440,7 +440,7 @@ flowchart LR
     F{"Same work, <br/> same device, <br/> passed?"}
     N{"Enough <br/> runs?"}
     E["ESTIMATE <br/> usual time to slow time"]
-    U["unknown"]
+    U["No estimate <br/> only the time now"]
     S["Success rate only"]
     L["Time left, and <br/> START OF A WAITING JOB"]
     R --> F -->|yes, the latest| N -->|yes| E
@@ -464,7 +464,7 @@ flowchart LR
 
 - The Pipeline Runner measures the time of every step and saves it in the report. The statistics are calculated from these reports, so they survive a restart of the server.
 - Only passed runs of the same work on the same device count, for example the same pipeline step on the same board, and only the latest ones, because the build time changes with the code. Failed runs count only for the success rate.
-- An estimate is a range from the usual time to the slow time, with the number of runs behind it. With too few runs, the status says `unknown` instead of a guess.
+- An estimate is a range from the usual time to the slow time, with the number of runs behind it. With fewer than 5 runs, the status shows only how long the run already lasts, and no guess.
 - The next job in the waiting line starts when the run before it ends, so its start is estimated in the same way.
 - A run that takes longer than the slow time is shown as `longer than usual`. It ends only at the time limits of its steps.
 <!-- --8<-- [end:time-estimates] -->
@@ -809,7 +809,7 @@ The local LLM works on command of Claude Code or Codex: it runs the pipelines, c
 | Pipeline Runner | A command without MCP that does most of the work: runs a defined pipeline directly with the Linux native tools, repeats it fast, saves the reports and logs with Mock and HIL apart, publishes them if asked, and reports to the Main MCP |
 | Monitor MCP | **Planned**; the Main MCP does a part of it today. Checks every other Sub MCP and its devices, reports to the Main MCP, and restarts a Sub MCP that is dead |
 | Watchdog (`systemd`) | Restarts the Main MCP when it crashes or hangs, later also the Monitor MCP |
-| Sub MCP (Slave) | Runs the single jobs of one area: build, profiling, target board (one Sub MCP for each board), debug, equipment (one for each instrument), Git, local LLM. A status that each one reports itself is **planned** |
+| Sub MCP (Slave) | Runs the single jobs of one area: build, profiling, target board (one Sub MCP for each board), debug, equipment (one for each instrument), Git, local LLM. The Main MCP shows the process and the job of each one in the status |
 | Test Framework | Test / Validation |
 | Test Interface | Connection to targets and equipment |
 | Embedded Target | Device under test |

@@ -38,6 +38,8 @@ flowchart LR
 
 ### On the Server
 
+<br/>
+
 | Check | Command | You should see |
 |---|---|---|
 | **The Main MCP runs** | [`lnxdev-main_mcp status`](#commands) | `The Main MCP is running` |
@@ -126,6 +128,8 @@ You can add names, for example for a second project. They work in `lock_dir`, `r
     The agents would lose the connection and the list of what is in use.
 
 ### Version Control
+
+<br/>
 
 | Folder | Git | If it is deleted |
 |---|---|---|
@@ -216,25 +220,65 @@ lnxdev-config --check                          # is it connected?
 
 ### Automate a Board
 
-Everything that belongs to a board has **the same name**, here `board-a`. So you see at once what belongs together, and a new board is a copy with another name.
+Everything that belongs to a board has **the same name**, `Board-<name>`, for example `Board-STM32`. So you see at once what belongs together, and a new board is a copy with another name.
+
+!!! info "Where the name is set"
+    You choose the name in **one place**: the entry in `mcp/configs/devices.toml`. The others only refer to it:
+
+    ```toml
+    [devices.Board-STM32]            # mcp/configs/devices.toml: this is the name
+    serial = "/dev/ttyACM0"
+    openocd = "Board-STM32.cfg"      # the file mcp/configs/Board-STM32.cfg
+    ```
+
+    ```toml
+    device = "Board-STM32"           # mcp/pipeline_runner/Board-STM32/Board-STM32.toml: the board of this pipeline
+    ```
+
+    | Place | Must it be the same? |
+    |---|---|
+    | **`[devices.Board-<name>]`** | **This sets the name** |
+    | `device` in the settings of the pipeline | **Yes**, otherwise the board is not found |
+    | Names of the `.cfg` file and of the pipeline | No, but the same name shows what belongs together |
+
+    `lnxdev-config --write --board Board-STM32=/dev/ttyACM0` writes the entry with its UART for you, while the board is connected. To rename a board, change the entry and `device`.
+
+!!! info "Where the name of an instrument is set"
+    It works in the same way, but each kind of instrument has a file of its own, `mcp/configs/pytest.test_equipments.<kind>.toml`:
+
+    ```toml
+    [equipment.digilent]             # mcp/configs/pytest.test_equipments.digilent.toml: this is the name
+    digilent = "auto"
+    usb_id = "0403:6014"
+    ```
+
+    | Folder or file | What it has |
+    |---|---|
+    | **`mcp/configs/pytest.test_equipments.<kind>.toml`** | **Your settings.** `[equipment.<name>]` sets the name |
+    | `mcp/pytest/test_equipments/<kind>/` | The Python code of the tests that uses the instrument |
+    | `mcp/sub_mcp/equipment/` | On the server, the log of each instrument. In the repository, the source of the Equipment MCP |
+
+    `digilent` is only an example, others are `ft2232`, `saleae`, `wifi-sniffer`, or `psu-1`. If you rename one, change it also in `equipments = ["ft2232"]` of a board, in `[uses_hil]` of `tests.toml`, and in the limits of a board.
 
 | Step | What | Where |
 |---|---|---|
 | 1 | Project of the board | `project-main/`, or a folder with the name of the project |
 | 2 | Compiler and other programs | `mcp/tools/` |
-| 3 | UART, SSH, GDB, and power of the board | `[devices.board-a]` in `mcp/configs/devices.toml`, see [Device Locks](tools/device-locks.md#register-devices) |
-| 4 | Debug probe: an [OpenOCD configuration](tools/serial-and-gdb.md#openocd) | `mcp/configs/board-a.cfg`, and `openocd = "board-a.cfg"` in `devices.toml` |
+| 3 | UART, SSH, GDB, and power of the board | `[devices.Board-<name>]` in `mcp/configs/devices.toml`, see [Device Locks](tools/device-locks.md#register-devices) |
+| 4 | Debug probe: an [OpenOCD configuration](tools/serial-and-gdb.md#openocd) | `mcp/configs/Board-<name>.cfg`, and `openocd = "Board-<name>.cfg"` in `devices.toml` |
 | 5 | Instruments, and their combination with interfaces | `mcp/pytest/test_equipments/`, `mcp/pytest/fixtures/` |
-| **6** | **Build, flash, and test** | `mcp/pipeline_runner/board-a/`, with `board-a.toml` and `board-a.sh`, see [Pipeline Runner](tools/pipeline.md#configure) |
+| **6** | **Build, flash, and test** | `mcp/pipeline_runner/Board-<name>/`, with `Board-<name>.toml` and `Board-<name>.sh`, see [Pipeline Runner](tools/pipeline.md#configure) |
 | 7 | Tests in Python, if texts and limits are not enough | `mcp/pytest/test_cases/`, see [Pytest](pytest_framework.md) and [Fixtures](test-framework/fixtures.md#add-your-own) |
-| 8 | Run it and read the report | `lnxdev-pipeline run board-a`, then `result/<job_id>/` |
+| 8 | Run it and read the report | `lnxdev-pipeline run Board-<name>`, then `result/<job_id>/` |
 
-The log of its Target Board MCP is in `mcp/sub_mcp/boards/board-a/`.
+The log of its Target Board MCP is in `mcp/sub_mcp/boards/Board-<name>/`.
 
 !!! note "Not automatic yet"
     Programs directly in `mcp/tools/` are found. For a toolchain, add its `bin` folder to `tools` in `mcp/pipeline_runner/pipeline_runner.toml`. OpenOCD starts by itself for a board with `openocd` in `devices.toml`.
 
 ### Take Turns
+
+<br/>
 
 | Step | Command |
 |---|---|
@@ -275,13 +319,13 @@ flowchart LR
 
 ### What a Process Name Tells You
 
-A process name has up to three parts, for example `lnxdev-sub_mcp_boards board-a`:
+A process name has up to three parts, for example `lnxdev-sub_mcp_boards Board-<name>`:
 
 | Part | Example | Meaning |
 |---|---|---|
 | **Prefix** | `lnxdev-` | Short for *Linux development*. Every program of this server has it, so you can tell it apart from all others |
 | **Program** | `sub_mcp_boards` | What it does. `main_mcp` is the Main MCP, `agent_mcp` the connection of an agent, and `sub_mcp_...` a Sub MCP |
-| Device | `board-a` | Only if the program works for one board or instrument: its name in `devices.toml` |
+| Device | `Board-<name>` | Only if the program works for one board or instrument: its [name in the settings](#automate-a-board) |
 
 There are two groups:
 
@@ -312,26 +356,166 @@ They are in `~/.local/bin`.
 | [`lnxdev-config`](tools/device-locks.md#register-devices) | Writes the settings of connected devices | You |
 | [`lnxdev-mcp-pr`](tools/local-llm.md#write-pull-requests) | Pull requests, only if you want them | The AI agent |
 
+### Settings of the Commands
+
+Which command needs settings before you use it, and where they are saved. All files are **on the server**:
+
+| Command | Do you have to set something? | Where it is saved |
+|---|---|---|
+| `lnxdev-main_mcp` | No, the installation does it. Later your boards and instruments | `devices.toml`, `pytest.test_equipments.<kind>.toml`, `server.toml` |
+| **`lnxdev-agent_mcp`** | **Yes**, once in each AI agent | In the settings of the agent, see [Connect an Agent](mcp-server.md#connect-an-agent) |
+| `lnxdev-board-test` | `mock`: no. **`hil`: yes**, the board, the instruments, and which test uses them | `devices.toml`, `pytest.test_equipments.<kind>.toml`, and `[uses_hil]` in `mcp/pytest/tests.toml` |
+| **`lnxdev-pipeline`** | **Yes**, for each pipeline of your own | `mcp/pipeline_runner/<name>/<name>.toml` and `<name>.sh` |
+| **`lnxdev-mcp-issues`** | **Yes**: the repository, a token, and the entry in `cron` | `[issues]` in `server.toml`, the file `github-token`, `crontab -e` |
+| `lnxdev-github-mcp` | Only for more than issues | `[github]` in `server.toml`, the file `github-token` |
+| `lnxdev-pytest` | No | - |
+| `lnxdev-report` | No. Once `lnxdev-report install` for Word | `mcp/tools/pandoc` |
+| `lnxdev-thermal` | No, everything is in its options | - |
+| **`lnxdev-pcb-order`** | `look`: no. **All others: yes**, a key of PCBWay | The file `pcbway-key` |
+| `lnxdev-config` | No, it **writes** settings | `devices.toml`, `pytest.test_equipments.<kind>.toml` |
+| `lnxdev-mcp-pr` | The local LLM, and `gh auth login` to open the pull request | `[local_llm]` in `server.toml` |
+
+The files are in these folders:
+
+| Folder | Files | In Git? |
+|---|---|---|
+| **`~/workspace/mcp/configs/`** | `devices.toml`, `server.toml`, `pytest.test_equipments.<kind>.toml` | No, internal details. Make a backup |
+| `~/workspace/mcp/pipeline_runner/`, `~/workspace/mcp/pytest/` | Pipelines and `tests.toml` | A [local one](#version-control) on the server |
+| **`~/.config/lnxdev-mcp/`** | `github-token`, `pcbway-key`; `devices.toml` is only a link to the file in `mcp/configs/` | **Never: they are secret.** Only you may read them, with `chmod 600` |
+
+!!! tip "An update keeps your settings"
+    The installation creates `devices.toml` and `server.toml` only if there are none. See [Version Control](#version-control).
+
 ### Sub MCPs
 
 The Main MCP starts them, so you never type their names. The part after `sub_mcp_` is the folder of the source.
 
 | Process name | Sub MCP | Source in `mcp/sub_mcp/` | Runs |
 |---|---|---|---|
-| **[`lnxdev-sub_mcp_boards board-a`](tools/sub-mcp.md#target-board-mcp)** | Target Board MCP, one for each board | `boards/` | While the board is reserved |
-| **[`lnxdev-sub_mcp_equipment digilent`](tools/sub-mcp.md#equipment-mcp)** | Equipment MCP, one for each instrument | `equipment/` | While the instrument is reserved |
+| **[`lnxdev-sub_mcp_boards Board-<name>`](tools/sub-mcp.md#target-board-mcp)** | Target Board MCP, one for each board | `boards/` | While the board is reserved |
+| **[`lnxdev-sub_mcp_equipment <name>`](tools/sub-mcp.md#equipment-mcp)** | Equipment MCP, one for each instrument | `equipment/` | While the instrument is reserved |
 | [`lnxdev-sub_mcp_build`](tools/sub-mcp.md#build-mcp) | Build MCP | `build/` | From its first job on |
 | [`lnxdev-sub_mcp_profiling`](tools/sub-mcp.md#profiling-mcp) | Profiling MCP | `profiling/` | From its first job on |
 | [`lnxdev-sub_mcp_local_llm`](tools/local-llm.md) | Local LLM MCP | `local_llm/` | From its first job on |
 
+!!! example "Several boards and instruments at the same time"
+    Each reserved board has a process of its own. The name does not switch the board, it only tells which one it is:
+
+    ```text
+    lnxdev-sub_mcp_boards Board-ESP32
+    lnxdev-sub_mcp_boards Board-STM32
+    ```
+
+    Instruments are the same: `lnxdev-sub_mcp_equipment digilent` and `lnxdev-sub_mcp_equipment psu-1`.
+
+    | Goal | How |
+    |---|---|
+    | **Add a board** | `[devices.Board-<name>]` in `mcp/configs/devices.toml`, see [where the name is set](#automate-a-board) |
+    | **Add an instrument** | `[equipment.<name>]` in `mcp/configs/pytest.test_equipments.<kind>.toml` |
+    | **Use a board** | Run its pipeline, such as `lnxdev-pipeline run Board-ESP32`. `device` in the settings of the pipeline names the board |
+    | See what is in use | `lnxdev-main_mcp status` |
+
 ### Find Them
+
+<br/>
+
+What runs on the server now, and is it well? There are **two steps**, because a process that runs can still wait or have a problem:
+
+```mermaid
+flowchart LR
+    FIND["1. FIND <br/> which programs run? <br/> ps, htop, pgrep"] --> STATE["2. STATUS <br/> what do they do? <br/> lnxdev-main_mcp status"]
+    STATE --> OK["idle, pipeline, busy <br/> all is well"]
+    STATE --> BAD["error <br/> tool or cable <br/> is missing"]
+    BAD --> LOG["log.txt <br/> of this Sub MCP"]
+
+    classDef focus fill:#f08c0033,stroke:#f08c00,stroke-width:4px,font-weight:bold
+    classDef result fill:#2f9e4433,stroke:#2f9e44,stroke-width:2px
+    classDef problem fill:#e0313133,stroke:#e03131,stroke-width:2px
+    classDef entry fill:#1c7ed633,stroke:#1c7ed6,stroke-width:2px
+    class FIND,STATE focus
+    class OK result
+    class BAD problem
+    class LOG entry
+```
+
+#### Step 1: Find the Programs
+
+<br/>
+
+`ps` and `htop` are programs of Linux. They show every process, so search for the prefix `lnxdev-`:
+
+```bash
+ps -aux | grep lnxdev-          # all programs of this server
+```
 
 | Goal | How |
 |---|---|
-| **All programs of this server** | `ps -aux \| grep lnxdev-` |
-| The same in `htop` | Press `F4` and type `lnxdev` |
+| All programs in `htop` | Press `F4` and type `lnxdev` |
 | Only the Sub MCPs | `pgrep -af ^lnxdev-sub_mcp` |
 | Count the connected agents | `pgrep -fc ^lnxdev-agent_mcp` |
+
+!!! example "A server where nothing is tested, with one connected agent"
+    ```text
+        PID STAT     ELAPSED %CPU   RSS COMMAND
+        397 Ss         12:36  0.2 69364 lnxdev-main_mcp
+        497 Ssl+       12:35  0.1 80712 lnxdev-agent_mcp
+        509 Ssl+       12:35  0.1 35572 lnxdev-github-mcp stdio --toolsets issues
+    ```
+
+    | On the screen | Meaning |
+    |---|---|
+    | **`lnxdev-main_mcp`** | **Must always be there.** If not, see the table below |
+    | `lnxdev-agent_mcp` | One for each connected AI agent |
+    | No `lnxdev-sub_mcp_...` | Normal: they run only while they are needed, see [Sub MCPs](#sub-mcps) |
+    | `STAT` | `S` waits for work, which is normal. `R` uses the CPU now. `D` waits for a device or a disk. `T` is stopped, and `Z` has ended |
+    | `ELAPSED`, `%CPU`, `RSS` | How long it runs, how much of the CPU it needs, and its memory in KiB |
+
+#### Step 2: Check Their Status
+
+<br/>
+
+`ps` does not know what a program is doing. The Main MCP knows it for every board, instrument, and Sub MCP, also for those that do not run now:
+
+```bash
+lnxdev-main_mcp status
+```
+
+!!! example "The same server: the USB devices are not connected"
+    A part of the output:
+
+    ```text
+    The Main MCP is running. Nothing is in use.
+
+    Sub MCPs:
+      idle      Build MCP
+      idle      Target Board MCP sim-1
+      error     Equipment MCP digilent: No Digilent device is connected to the server.
+      error     Equipment MCP ft2232 (same hardware as Board-ESP32): No device with the USB ID 0403:6010 is connected to the server.
+      idle      Local LLM MCP
+    ```
+
+| Status | Meaning | What to do |
+|---|---|---|
+| **`idle`** | Nobody uses it, and nothing is missing | You can use it |
+| **`pipeline`** | A pipeline uses it. The line below names the run and the step | Wait, or let your job wait with `--wait <seconds>` |
+| **`busy`** | An agent has reserved it, a test with `hil` uses it, or it does a single job | The same |
+| **`error`** | A tool or a cable is missing. The reason is in the same line | Correct it. For a USB device, see [Settings and Devices](install-tools.md#settings-and-devices) |
+
+An AI agent asks the same with `get_mcp_status`, and with `get_job_status` how long a run still takes.
+
+#### If Something Is Wrong
+
+<br/>
+
+| Problem | Look here |
+|---|---|
+| **`lnxdev-main_mcp` is not there** | `systemctl --user status lnxdev-main_mcp`. It normally starts again by itself |
+| A Sub MCP had an error | `~/workspace/mcp/sub_mcp/<folder>/log.txt`, see [Files of Each MCP](#files-of-each-mcp) |
+| A run failed | `report.md` in `~/workspace/result/<job_id>/` |
+| Tests from GitHub issues do not start | `~/workspace/mcp/main_mcp/issues.log` |
+
+!!! danger "Do not end them with `kill`"
+    A job can be writing to the flash of a board. End a pipeline with `stop_pipeline`, or with `Ctrl+C` in its terminal, and never stop the Main MCP to get a device.
 
 !!! success "Next"
     Build and test the project with a [pipeline](tools/pipeline.md).

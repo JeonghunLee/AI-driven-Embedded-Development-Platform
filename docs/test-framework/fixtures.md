@@ -296,6 +296,8 @@ with connected(tcpdump, perf, network):
 
 ### Ready Today
 
+<br/>
+
 | Part | In | Shows |
 |---|---|---|
 | **Firmware profiler** | `FIXTURE-018` | In which functions the **target board** spends its time, through JTAG |

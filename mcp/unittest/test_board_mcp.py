@@ -83,6 +83,32 @@ def test_a_job_that_was_cut_off_is_not_repeated(connect, board, main_mcp):
     asyncio.run(scenario())
 
 
+def test_the_status_shows_the_process_and_its_job(connect, board, main_mcp):
+    async def scenario():
+        async with connect("claude") as claude, connect("codex") as codex:
+            async def status():
+                result = await codex.call_tool("get_mcp_status", {})
+                return next(entry for entry in result.structured_content["result"] if entry["name"] == "Target Board MCP board-s")
+
+            before = await status()
+            assert (before["process"], before["jobs"]) == ("not started", [])
+            await ok(claude, "lock_device", purpose="test")
+            waiting = asyncio.create_task(call(claude, "read_uart_log", wait_for="secret text", timeout_seconds=50))
+            async with asyncio.timeout(15):
+                while not (busy := await status())["jobs"]:
+                    await asyncio.sleep(0.05)
+            assert busy["status"] == "busy" and busy["process"].startswith("running for ")
+            assert busy["jobs"][0].startswith("read_uart, running for ") and "secret" not in str(busy)
+            os.kill(board_process(main_mcp).pid, signal.SIGKILL)
+            assert (await waiting).is_error
+            async with asyncio.timeout(15):
+                while "was started again 1 time" not in (after := await status())["process"]:
+                    await asyncio.sleep(0.05)
+            assert after["jobs"] == []
+
+    asyncio.run(scenario())
+
+
 def test_a_pipeline_of_the_agent_uses_the_same_process(connect, board):
     async def scenario():
         async with connect("claude") as claude:

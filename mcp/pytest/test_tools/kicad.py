@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import csv
+import html
 import json
 import os
 import re
@@ -101,14 +102,21 @@ class KiCad:
         """Return the resistors, capacitors, and so on of a circuit diagram as lines for ngspice, without the connectors."""
         return [line for line in self.netlist(file).splitlines() if line[:1].isalpha() and not line.startswith("J")]
 
-    def drawing(self, file: Path) -> str:
-        """Return the circuit diagram as an SVG picture, cut to the circuit."""
+    def drawing(self, file: Path, title: str = "", note: str = "") -> str:
+        """Return the circuit diagram as an SVG picture, cut to the circuit, with a title and a note above it."""
         folder = self._new_folder()
         self._cli("sch", "export", "svg", "--exclude-drawing-sheet", "-o", str(folder), str(file), folder=file.parent)
         svg = "\n".join(line.rstrip() for line in next(folder.glob("*.svg")).read_text(encoding="utf-8").splitlines()) + "\n"
         used = file.read_text(encoding="utf-8").partition("\n  (wire")[2]  # behind the library of the symbols
         places = [(float(x), float(y)) for x, y in re.findall(r"\((?:at|xy) (-?[\d.]+) (-?[\d.]+)", used)]
         (left, right), (top, bottom) = ((min(axis) - BORDER, max(axis) + BORDER) for axis in zip(*places))
+        letter = (right - left) / 40
+        top -= 4 * letter
+        words = "".join(
+            f'<text x="{left + letter:.2f}" y="{top + line * letter:.2f}" font-size="{size * letter:.2f}" font-family="system-ui, sans-serif" fill="#212529"{more}>{html.escape(text)}</text>'
+            for text, line, size, more in ((title, 1.8, 1.2, ' font-weight="bold"'), (note, 3.4, 1, ""))
+        )
+        svg = svg.replace("</svg>", f"{words}</svg>")
         size = f'width="{WIDTH}" height="{WIDTH * (bottom - top) / (right - left):.0f}" viewBox="{left:.2f} {top:.2f} {right - left:.2f} {bottom - top:.2f}"'
         return re.sub(r'width="[^"]+" height="[^"]+" viewBox="[^"]+"', size, svg[svg.index("<svg") :], count=1)
 

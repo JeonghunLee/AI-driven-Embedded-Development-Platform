@@ -340,6 +340,8 @@ Pipelines differ in what is connected to the board. Describe it once in `devices
 
 ### Test Interface
 
+<br/>
+
 | Connection | Setting of the board | Steps |
 |---|---|---|
 | **FTDI or other USB to UART adapter** | `serial = "/dev/serial/by-id/..."` | `expect`, `send`, `uart_command` |
@@ -365,6 +367,8 @@ link = { ssh_command = ["ethtool", "eth0"], expect = "Link detected: yes" }
     The login must work without a password and without a question. Log in once by hand as the account that runs the pipeline, so that the key of the board is known. Set the port and the key in `~/.ssh/config`.
 
 ### Test Equipment
+
+<br/>
 
 | Connection | Setting | Steps |
 |---|---|---|

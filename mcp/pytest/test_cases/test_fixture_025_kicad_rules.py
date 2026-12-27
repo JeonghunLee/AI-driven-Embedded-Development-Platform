@@ -21,7 +21,7 @@ def change(file: Path, pattern: str, new: str) -> Path:
     fixture_id="FIXTURE-025",
     fixture_mode="mock",
     description="ERC with KiCad: the circuit diagram has no mistake, and a pin without a connection is found",
-    picture="The circuit diagram that is checked: a connector, a resistor, and a capacitor. Every pin should end at a line. A pin without a line is often forgotten, and the board then does not work.",
+    picture="The small example circuit that is checked, not the one of the AM62 board: a connector, a resistor, and a capacitor. Every pin should end at a line. The line OUT at pin 2 of the connector is no mistake: lines with the same name are connected, so it belongs to the OUT behind the resistor. A pin without a line is often forgotten, and the board then does not work.",
     terms=["ERC", "Circuit diagram"],
     why="A forgotten line in the diagram is also missing on the board, because the layout is made from the diagram. It is the cheapest moment to find it. The test removes a line on purpose, to show that the check really works.",
     measured="`mistakes` is the number that KiCad has found in the good diagram: it must be 0.",
@@ -31,7 +31,7 @@ def test_kicad_circuit_rules(fixture_025: Fixture025, ct_result: CTResultRecorde
     circuit = kicad.project("filter") / "filter.kicad_sch"
     mistakes = kicad.check_circuit(circuit)
     ct_result.metrics["mistakes"] = len(mistakes)
-    with ct_result.sub_test("No mistake in the circuit diagram", kicad.drawing(circuit)):
+    with ct_result.sub_test("No mistake in the circuit diagram", kicad.drawing(circuit, f"Example circuit: {len(mistakes)} mistakes found by KiCad (ERC)", "OUT at pin 2 is not cut off: lines with the same name are connected")):
         assert not mistakes
     with ct_result.sub_test("A forgotten line is found"):
         change(circuit, r"^  \(wire \(pts \(xy 55\.88 48\.26\).*$", "")

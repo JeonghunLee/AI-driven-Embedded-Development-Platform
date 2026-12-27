@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import html
 import math
 import re
 import shutil
@@ -17,6 +18,7 @@ TIMEOUT = 120
 DPI = 508  # 20 points for each millimeter
 SCALE = DPI / 25.4
 WIDTH = 720  # of the picture in a report
+POINTS = 72 / 25.4  # of an SVG picture of Gerbv for each mm
 MARGIN = 1.0  # mm around the board in a picture
 HARMLESS = "Unknown RS-274X extension"  # Gerbv does not know the names of layers that newer programs write
 LAYERS = ((".drl", "#ffffffff"), ("-F_Cu.gbr", "#1c7ed6b0"), ("-B_Cu.gbr", "#f08c00b0"), ("-Edge_Cuts.gbr", "#212529ff"))
@@ -126,14 +128,55 @@ class PCBTools:
         """Draw one file for the factory on a board of this size in mm."""
         return Picture(read_png(self._export("png", [(path, "#000000ff")], size).read_bytes()))
 
-    def drawing(self, folder: Path, name: str = "board") -> str:
-        """Return all layers of a board as one SVG picture."""
+    def drawing(self, folder: Path, name: str = "board", title: str = "", size: tuple[float, float] | None = None, holes: list[Hole] | None = None) -> str:
+        """Return all layers of a board as one SVG picture: with a title, its measured size in mm, and a red number at each hole."""
         svg = self._export("svg", [(folder / f"{name}{end}", color) for end, color in LAYERS]).read_text(encoding="utf-8")
         svg = svg[svg.index("<svg") :]
         width, height = map(float, re.search(r'width="([\d.]+)(?:pt)?" height="([\d.]+)(?:pt)?"', svg).groups())
-        size = f'width="{WIDTH}" height="{WIDTH * height / width:.0f}"'  # Gerbv makes it as small as the real board
-        svg = re.sub(r'width="[^"]+" height="[^"]+"', size, svg, count=1)
-        return svg.replace(">", '><rect width="100%" height="100%" fill="#ffffff"/>', 1)  # also visible on a dark page
+        left, lower = map(float, re.search(r"matrix\(72, 0, 0, -72, ([-\d.]+), ([-\d.]+)\)", svg).groups())  # the corner 0, 0 of the board
+        unit = width / 100  # so that the text has the same size for each board
+        notes = _legend(title, unit) + _marks(holes or [], left, lower, unit) + (_dimensions(size, left, lower, unit) if size else "")
+        top, side, bottom = 11 * unit, (9 * unit if size else 0), (6 * unit if size else 0)
+        box = (0, -top, width + side, height + top + bottom)
+        head = f'width="{WIDTH}" height="{WIDTH * box[3] / box[2]:.0f}" viewBox="{" ".join(f"{value:.2f}" for value in box)}"'  # Gerbv makes it as small as the real board
+        svg = re.sub(r'width="[^"]+" height="[^"]+" viewBox="[^"]+"', head, svg, count=1)
+        paper = f'<rect x="0" y="{-top:.2f}" width="{box[2]:.2f}" height="{box[3]:.2f}" fill="#ffffff"/>'  # also visible on a dark page
+        return svg.replace(">", f">{paper}", 1).replace("</svg>", f'<g font-family="system-ui, sans-serif">{notes}</g></svg>')
+
+
+def _text(x: float, y: float, size: float, text: str, more: str = "") -> str:
+    return f'<text x="{x:.2f}" y="{y:.2f}" font-size="{size:.2f}" fill="#212529" {more}>{html.escape(text)}</text>'
+
+
+def _legend(title: str, unit: float) -> str:
+    parts, x = [_text(2.5 * unit, -7 * unit, 2.8 * unit, title, 'font-weight="bold"')], 2.5 * unit
+    for name, color in (("Copper on the front", "#1c7ed6"), ("Copper on the back", "#f08c00"), ("Edge of the board", "#212529")):
+        parts.append(f'<rect x="{x:.2f}" y="{-4 * unit:.2f}" width="{2 * unit:.2f}" height="{2 * unit:.2f}" fill="{color}"/>')
+        parts.append(_text(x + 2.8 * unit, -2.3 * unit, 2.2 * unit, name))
+        x += 26 * unit
+    return "".join(parts)
+
+
+def _marks(holes: list[Hole], left: float, lower: float, unit: float) -> str:
+    parts = []
+    for number, hole in enumerate(holes, 1):
+        x, y, radius = left + hole.x * POINTS, lower - hole.y * POINTS, hole.diameter / 2 * POINTS
+        parts.append(f'<circle cx="{x:.2f}" cy="{y:.2f}" r="{radius:.2f}" fill="none" stroke="#e03131" stroke-width="{0.5 * unit:.2f}"/>')
+        parts.append(_text(x - radius - 1.8 * unit, y + 0.8 * unit, 2.4 * unit, str(number), 'text-anchor="end" font-weight="bold" style="fill:#e03131"'))
+    return "".join(parts)
+
+
+def _dimensions(size: tuple[float, float], left: float, lower: float, unit: float) -> str:
+    right, upper = left + size[0] * POINTS, lower - size[1] * POINTS
+    below, beside, tick = lower + 3 * unit, right + 3 * unit, unit
+    lines = f"M{left:.2f} {below:.2f}H{right:.2f}M{left:.2f} {below - tick:.2f}v{2 * tick:.2f}M{right:.2f} {below - tick:.2f}v{2 * tick:.2f}"
+    lines += f"M{beside:.2f} {lower:.2f}V{upper:.2f}M{beside - tick:.2f} {lower:.2f}h{2 * tick:.2f}M{beside - tick:.2f} {upper:.2f}h{2 * tick:.2f}"
+    x, y = beside + 3.2 * unit, (lower + upper) / 2
+    return (
+        f'<path d="{lines}" stroke="#e03131" stroke-width="{0.4 * unit:.2f}" fill="none"/>'
+        + _text((left + right) / 2, below + 3.2 * unit, 2.8 * unit, f"{size[0]:.1f} mm", 'text-anchor="middle" font-weight="bold"')
+        + _text(x, y, 2.8 * unit, f"{size[1]:.1f} mm", f'text-anchor="middle" font-weight="bold" transform="rotate(-90 {x:.2f} {y:.2f})"')
+    )
 
 
 def read_png(data: bytes) -> list[bytes]:
