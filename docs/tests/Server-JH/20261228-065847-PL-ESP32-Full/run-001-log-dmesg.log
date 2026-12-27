@@ -1,0 +1,38 @@
+[79431.156951] info: vhci_hcd: unlink->seqnum 1714594
+[79431.156958] info: vhci_hcd: urb->status -104
+[79431.157596] info: vhci_hcd: unlink->seqnum 1714595
+[79431.157599] info: vhci_hcd: urb->status -104
+[79434.790321] info: vhci_hcd: unlink->seqnum 1714829
+[79434.790329] info: vhci_hcd: urb->status -104
+[79434.791888] info: vhci_hcd: unlink->seqnum 1714830
+[79434.791894] info: vhci_hcd: urb->status -104
+[79440.512564] info: vhci_hcd: unlink->seqnum 1717448
+[79440.512571] info: vhci_hcd: urb->status -104
+[79440.519063] info: vhci_hcd: unlink->seqnum 1717450
+[79440.519069] info: vhci_hcd: the urb (seqnum 1717450) was already given back
+[79441.434368] info: vhci_hcd: unlink->seqnum 1717538
+[79441.434376] info: vhci_hcd: urb->status -104
+[79441.440861] info: vhci_hcd: unlink->seqnum 1717539
+[79441.440868] info: vhci_hcd: the urb (seqnum 1717539) was already given back
+[79450.318014] info: vhci_hcd: unlink->seqnum 1720036
+[79450.318021] info: vhci_hcd: urb->status -104
+[79450.318789] info: vhci_hcd: unlink->seqnum 1720037
+[79450.318793] info: vhci_hcd: the urb (seqnum 1720037) was already given back
+[79454.899479] info: vhci_hcd: unlink->seqnum 1720488
+[79454.900240] info: vhci_hcd: urb->status -104
+[79454.900947] info: vhci_hcd: unlink->seqnum 1720490
+[79454.900951] info: vhci_hcd: the urb (seqnum 1720490) was already given back
+[79457.637063] info: vhci_hcd: unlink->seqnum 1721734
+[79457.637069] info: vhci_hcd: urb->status -104
+[79457.637863] info: vhci_hcd: unlink->seqnum 1721736
+[79457.637868] info: vhci_hcd: urb->status -104
+[79460.132972] info: vhci_hcd: unlink->seqnum 1722902
+[79460.132980] info: vhci_hcd: urb->status -104
+[79460.134090] info: vhci_hcd: unlink->seqnum 1722904
+[79460.134095] info: vhci_hcd: urb->status -104
+[79461.827520] info: vhci_hcd: unlink->seqnum 1723658
+[79461.827527] info: vhci_hcd: urb->status -104
+[79462.805631] info: vhci_hcd: unlink->seqnum 1724116
+[79462.805637] info: vhci_hcd: urb->status -104
+[79462.806574] info: vhci_hcd: unlink->seqnum 1724118
+[79462.806580] info: vhci_hcd: urb->status -104

@@ -1,0 +1,9 @@
+passed build.CI-ESP32-001.environment 7 s
+passed build.CI-ESP32-001.defaults 0 s
+passed build.CI-ESP32-001.build 14.8 s
+passed build.CI-ESP32-001.keep 0.1 s
+passed deploy.CD-ESP32-001.flash 27 s
+passed deploy.CD-ESP32-001.boot 0 s
+passed test.uart 10.1 s
+passed test.jtag 8.9 s
+failed test.firmware 13.2 s Exit code 1.

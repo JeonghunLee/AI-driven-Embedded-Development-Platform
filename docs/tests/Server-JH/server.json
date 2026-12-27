@@ -1,8 +1,8 @@
 {
   "server": "Server-JH",
   "former_names": "",
-  "version": "v0.17.0",
-  "updated": "2026-12-28 02:57",
+  "version": "v0.17.0 + 4 commits (c5b8bc8)",
+  "updated": "2026-12-28 07:00",
   "system": [
     [
       "OS",
@@ -26,13 +26,13 @@
     ],
     [
       "Disk",
-      "1007 GiB, 916 GiB free"
+      "1007 GiB, 909 GiB free"
     ]
   ],
   "software": [
     [
       "Version of this software",
-      "v0.17.0"
+      "v0.17.0 + 4 commits (c5b8bc8)"
     ],
     [
       "Tests from GitHub issues",
@@ -97,8 +97,8 @@
     [
       "Build",
       "idf.py",
-      "6.1.1",
-      "Installed"
+      "-",
+      "Does not work"
     ],
     [
       "Virtual board",
@@ -885,6 +885,18 @@
     [
       "CT-ESP32-006",
       "Send a command letter by letter with pauses, as from a computer that is very busy: the ESP32 must still run it",
+      "Yes",
+      "Yes"
+    ],
+    [
+      "CT-ESP32-007",
+      "Switch a pin of the ESP32 1000 times a second, and measure the same pin inside the chip",
+      "Yes",
+      "Yes"
+    ],
+    [
+      "CT-ESP32-008",
+      "One SPI controller of the ESP32 sends to another one through its pins, in both directions, at 0.1, 1, and 4 MHz",
       "Yes",
       "Yes"
     ],

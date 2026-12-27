@@ -1,0 +1,52 @@
+....F                                                                    [100%]
+=================================== FAILURES ===================================
+___________________________________ test_spi ___________________________________
+
+fixture_020 = Fixture020(uart=<test_interfaces.uart.hil.hil_board_uart.HILBoardUART object at 0x7e49267c69c0>, backtrace=<test_tools.backtrace.Backtrace object at 0x7e49267c6690>, mode='hil')
+ct_result = CTResultRecorder(metrics={'transfers': 60, 'wrong': 40}, statistics={}, sub_tests=[{'name': 'All transfers were made',...PASS', 'svg': '', 'vcd': ''}, {'name': 'Both directions have the right data', 'status': 'FAIL', 'svg': '', 'vcd': ''}])
+
+    @​pytest.mark.ct(
+        test_id="CT-ESP32-008",
+        category="communication",
+        fixture_id="FIXTURE-020",
+        fixture_mode="mock",
+        description="One SPI controller of the ESP32 sends to another one through its pins, in both directions, at 0.1, 1, and 4 MHz",
+        outputs="GPIO 18, 19, 21, and 23 of the ESP32",
+    )
+    def test_spi(fixture_020: Fixture020, ct_result: CTResultRecorder) -> None:
+        found = values(fixture_020.uart.test("spi", b"spi error=", 5), "spi")
+        ct_result.metrics.update({"transfers": found["transfers"], "wrong": found["wrong"]})
+        with ct_result.sub_test("All transfers were made"):
+            assert found["error"] == 0 and found["transfers"] == 60, found
+        with ct_result.sub_test("Both directions have the right data"):
+>           assert found["wrong"] == 0, found
+E           AssertionError: {'error': 0, 'transfers': 60, 'wrong': 40}
+E           assert 40 == 0
+
+../mcp/pytest/test_cases/test_fixture_020_esp32_firmware.py:134: AssertionError
+PASS CT-ESP32-001 HIL
+  free_bytes 261020
+  lowest_bytes 261020
+  largest_bytes 131072
+  stack_bytes 5308
+  lost_bytes 0
+PASS CT-ESP32-005 HIL
+  echo_percent 0.0
+  work_percent 25.0
+  IDLE0_percent 99.9
+  IDLE1_percent 74.7
+  ipc1_percent 0.0
+  Tmr_Svc_percent 0.0
+  main_percent 0.0
+  ipc0_percent 0.0
+  esp_timer_percent 0.0
+PASS CT-ESP32-006 HIL
+PASS CT-ESP32-007 HIL
+  frequency_hz 1000
+  high_percent 25.0
+FAIL CT-ESP32-008 HIL
+  transfers 60
+  wrong 40
+=========================== short test summary info ============================
+FAILED ../mcp/pytest/test_cases/test_fixture_020_esp32_firmware.py::test_spi
+1 failed, 4 passed in 9.26s
