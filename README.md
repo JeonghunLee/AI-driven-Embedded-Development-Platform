@@ -30,6 +30,7 @@ This branch belongs to Server-JH: only this server writes here. Do not merge, ed
 | [20261228-021713-board-test](docs/tests/Server-JH/20261228-021713-board-test.md) | Server-JH | CT-DIGILENT-015 | - | MOCK | **passed** | 0 of 2 |
 | [20261228-021702-board-test](docs/tests/Server-JH/20261228-021702-board-test.md) | Server-JH | CT-DIGILENT-014 | - | MOCK | **passed** | 0 of 2 |
 | [20261228-021651-board-test](docs/tests/Server-JH/20261228-021651-board-test.md) | Server-JH | CT-DIGILENT-013 | - | MOCK | **passed** | 0 of 2 |
+| [20261228-021648-PL-ESP32-Full](docs/tests/Server-JH/20261228-021648-PL-ESP32-Full.md) | Server-JH | - | PL-ESP32-Full | HIL BD-ESP32 | **passed** | 0 of 10 |
 | [20261228-021640-board-test](docs/tests/Server-JH/20261228-021640-board-test.md) | Server-JH | CT-DIGILENT-012 | - | MOCK | **passed** | 0 of 2 |
 | [20261228-021629-board-test](docs/tests/Server-JH/20261228-021629-board-test.md) | Server-JH | CT-DIGILENT-011 | - | MOCK | **passed** | 0 of 2 |
 | [20261228-021619-board-test](docs/tests/Server-JH/20261228-021619-board-test.md) | Server-JH | CT-DIGILENT-010 | - | MOCK | **passed** | 0 of 2 |
@@ -103,6 +104,5 @@ This branch belongs to Server-JH: only this server writes here. Do not merge, ed
 | [20261228-015254-board-test](docs/tests/Server-JH/20261228-015254-board-test.md) | Server-JH | CT-UART-001 | - | MOCK | **passed** | 0 of 1 |
 | [20261228-015140-CD-ESP32-002](docs/tests/Server-JH/20261228-015140-CD-ESP32-002.md) | Server-JH | - | CD-ESP32-002 | MOCK BD-Sim-ESP32 | **passed** | 0 of 10 |
 | [20261228-015129-board-test](docs/tests/Server-JH/20261228-015129-board-test.md) | Server-JH | CT-PROFILE-001 | - | HIL ft2232 | **passed** | 0 of 3 |
-| [20261228-015111-board-test](docs/tests/Server-JH/20261228-015111-board-test.md) | Server-JH | CT-JTAG-004 | - | HIL ft2232 | **passed** | 0 of 3 |
 
-The latest 100 of 242 reports. All are in `docs/tests`.
+The latest 100 of 243 reports. All are in `docs/tests`.
