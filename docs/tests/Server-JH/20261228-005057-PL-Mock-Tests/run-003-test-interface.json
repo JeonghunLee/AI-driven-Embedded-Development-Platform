@@ -1,0 +1,443 @@
+{
+  "run_id": "20261228-005057-PL-Mock-Tests",
+  "server": "Server-JH",
+  "started": "2026-12-28T00:51:21+09:00",
+  "step": "test.interface",
+  "status": "passed",
+  "seconds": 1.6,
+  "values": {},
+  "tests": {
+    "CT-JTAG-001": {
+      "mode": "mock",
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 0.0,
+      "values": {
+        "reads": [
+          10,
+          10,
+          10
+        ],
+        "no_answer": [
+          0,
+          0,
+          0
+        ],
+        "different": [
+          1,
+          1,
+          1
+        ]
+      },
+      "description": "Read the chip number of the target board 10 times through JTAG",
+      "category": "communication",
+      "fixture_id": "",
+      "picture": "",
+      "sources": "",
+      "why": "",
+      "measured": "",
+      "terms": {},
+      "hw_ids": []
+    },
+    "CT-JTAG-002": {
+      "mode": "mock",
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 0.0,
+      "values": {
+        "stops": [
+          5,
+          5,
+          5
+        ],
+        "slowest_stop_ms": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "description": "Stop the processor of the target board and let it continue, 5 times",
+      "category": "debug",
+      "fixture_id": "",
+      "picture": "",
+      "sources": "",
+      "why": "",
+      "measured": "",
+      "terms": {},
+      "hw_ids": []
+    },
+    "CT-JTAG-003": {
+      "mode": "mock",
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 0.0,
+      "values": {
+        "resets": [
+          5,
+          5,
+          5
+        ],
+        "wrong_start": [
+          0,
+          0,
+          0
+        ]
+      },
+      "description": "Restart the target board and stop it at its first instruction, 5 times",
+      "category": "debug",
+      "fixture_id": "",
+      "picture": "",
+      "sources": "",
+      "why": "",
+      "measured": "",
+      "terms": {},
+      "hw_ids": []
+    },
+    "CT-JTAG-004": {
+      "mode": "mock",
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 0.002,
+      "values": {
+        "words": [
+          1024,
+          1024,
+          1024
+        ],
+        "wrong_words": [
+          0,
+          0,
+          0
+        ]
+      },
+      "description": "Write patterns to free RAM of the target board and read them back",
+      "category": "debug",
+      "fixture_id": "",
+      "picture": "",
+      "sources": "",
+      "why": "",
+      "measured": "",
+      "terms": {},
+      "hw_ids": []
+    },
+    "CT-NETWORK-001": {
+      "mode": "mock",
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 0.0,
+      "values": {
+        "bytes_transferred": [
+          33,
+          33,
+          33
+        ],
+        "packet_count": [
+          1,
+          1,
+          1
+        ],
+        "latency_ms": [
+          1.25,
+          1.25,
+          1.25
+        ],
+        "integrity_error": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "port": [
+          9000,
+          9000,
+          9000
+        ]
+      },
+      "description": "Send a network packet and read it back",
+      "category": "communication",
+      "fixture_id": "",
+      "picture": "",
+      "sources": "",
+      "why": "",
+      "measured": "",
+      "terms": {},
+      "hw_ids": []
+    },
+    "CT-NETWORK-002": {
+      "mode": "mock",
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 0.0,
+      "values": {
+        "connections": [
+          5,
+          5,
+          5
+        ],
+        "slowest_connection_ms": [
+          1.25,
+          1.25,
+          1.25
+        ]
+      },
+      "description": "Connect 5 times to the SSH port of the target board, and record the packets and the CPU time",
+      "category": "communication",
+      "fixture_id": "FIXTURE-014",
+      "picture": "",
+      "sources": "",
+      "why": "",
+      "measured": "",
+      "terms": {},
+      "hw_ids": []
+    },
+    "CT-UART-001": {
+      "mode": "mock",
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 0.0,
+      "values": {
+        "expected_baudrate": [
+          921600,
+          921600,
+          921600
+        ],
+        "measured_baudrate": [
+          921596.667,
+          921596.667,
+          921596.667
+        ],
+        "error": [
+          3.6168981481902543e-06,
+          3.6168981481902543e-06,
+          3.6168981481902543e-06
+        ],
+        "jitter": [
+          0.00021701388888888888,
+          0.00021701388888888888,
+          0.00021701388888888888
+        ],
+        "mean": [
+          921596.6666666666,
+          921596.6666666666,
+          921596.6666666666
+        ],
+        "median": [
+          921602.5,
+          921602.5,
+          921602.5
+        ],
+        "min": [
+          921490.0,
+          921490.0,
+          921490.0
+        ],
+        "max": [
+          921690.0,
+          921690.0,
+          921690.0
+        ],
+        "stddev": [
+          67.55656066503748,
+          67.55656066503748,
+          67.55656066503748
+        ]
+      },
+      "description": "Data and bit timing of a UART",
+      "category": "timing",
+      "fixture_id": "FIXTURE-001",
+      "picture": "",
+      "sources": "",
+      "why": "",
+      "measured": "",
+      "terms": {},
+      "hw_ids": []
+    },
+    "CT-UART-002": {
+      "mode": "mock",
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 0.0,
+      "values": {
+        "bytes": [
+          1252,
+          1252,
+          1252
+        ],
+        "wrong_bytes": [
+          0,
+          0,
+          0
+        ]
+      },
+      "description": "Send patterns to the target board through its UART and get the same back",
+      "category": "communication",
+      "fixture_id": "",
+      "picture": "",
+      "sources": "",
+      "why": "",
+      "measured": "",
+      "terms": {},
+      "hw_ids": []
+    },
+    "CT-UART-003": {
+      "mode": "mock",
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 0.0,
+      "values": {
+        "period_ms": [
+          1000.0,
+          1000.0,
+          1000.0
+        ],
+        "jitter_ms": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "description": "The target board sends its tick once a second, and none is missing",
+      "category": "timing",
+      "fixture_id": "",
+      "picture": "",
+      "sources": "",
+      "why": "",
+      "measured": "",
+      "terms": {},
+      "hw_ids": []
+    },
+    "CT-UART-004": {
+      "mode": "mock",
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 0.0,
+      "values": {
+        "starts": [
+          3,
+          3,
+          3
+        ],
+        "slowest_start_ms": [
+          0,
+          0,
+          0
+        ]
+      },
+      "description": "Restart the target board through JTAG and wait for its first text on the UART, 3 times",
+      "category": "communication",
+      "fixture_id": "FIXTURE-018",
+      "picture": "",
+      "sources": "",
+      "why": "",
+      "measured": "",
+      "terms": {},
+      "hw_ids": []
+    },
+    "CT-UART-005": {
+      "mode": "mock",
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 0.003,
+      "values": {
+        "baudrate": [
+          116279.06976744185,
+          116279.06976744185,
+          116279.06976744185
+        ],
+        "error_percent": [
+          0.9366925064599352,
+          0.9366925064599352,
+          0.9366925064599352
+        ]
+      },
+      "description": "Send text through the UART, and check its bits and their time with the logic analyzer of a Digilent",
+      "category": "timing",
+      "fixture_id": "FIXTURE-031",
+      "picture": "The TX pin of the UART. High is idle, and each byte begins with a low start bit. All single bits should have the same width. A narrower or wider one is an error of the clock.",
+      "sources": "",
+      "why": "",
+      "measured": "",
+      "terms": {},
+      "hw_ids": []
+    },
+    "CT-USB-001": {
+      "mode": "mock",
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 0.0,
+      "values": {
+        "bytes_transferred": [
+          256,
+          256,
+          256
+        ],
+        "packet_count": [
+          4,
+          4,
+          4
+        ],
+        "max_packet_size": [
+          64,
+          64,
+          64
+        ],
+        "bus_voltage": [
+          5.0,
+          5.0,
+          5.0
+        ],
+        "integrity_error": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "endpoint": [
+          1,
+          1,
+          1
+        ],
+        "transfer_count": [
+          1,
+          1,
+          1
+        ]
+      },
+      "description": "Send USB data and read it back",
+      "category": "communication",
+      "fixture_id": "FIXTURE-002",
+      "picture": "",
+      "sources": "",
+      "why": "",
+      "measured": "",
+      "terms": {},
+      "hw_ids": []
+    }
+  },
+  "failure": "",
+  "issues": [
+    {
+      "level": "error",
+      "line": 11,
+      "count": 1,
+      "text": "error 3.6168981481902543e-06"
+    },
+    {
+      "level": "error",
+      "line": 23,
+      "count": 2,
+      "text": "integrity_error 0.0"
+    }
+  ],
+  "log": "run-003-test-interface.log"
+}

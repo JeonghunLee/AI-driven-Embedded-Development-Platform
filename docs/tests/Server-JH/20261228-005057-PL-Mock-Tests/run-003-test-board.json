@@ -1,0 +1,349 @@
+{
+  "run_id": "20261228-005057-PL-Mock-Tests",
+  "server": "Server-JH",
+  "started": "2026-12-28T00:51:30+09:00",
+  "step": "test.board",
+  "status": "passed",
+  "seconds": 1.7,
+  "values": {},
+  "tests": {
+    "CT-BENCH-001": {
+      "mode": "mock",
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 0.0,
+      "values": {
+        "voltage": [
+          3.31,
+          3.31,
+          3.31
+        ],
+        "current": [
+          0.12,
+          0.12,
+          0.12
+        ]
+      },
+      "description": "Voltage and current of the board after power on, and none after power off",
+      "category": "functional",
+      "fixture_id": "FIXTURE-005",
+      "picture": "",
+      "sources": "",
+      "why": "",
+      "measured": "",
+      "terms": {},
+      "hw_ids": []
+    },
+    "CT-BENCH-002": {
+      "mode": "mock",
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 0.003,
+      "values": {
+        "D0_edges": [
+          600,
+          600,
+          600
+        ],
+        "D0_hertz": [
+          1000.0,
+          1000.0,
+          1000.0
+        ]
+      },
+      "description": "Edges and frequency of the digital signals of the board",
+      "category": "timing",
+      "fixture_id": "FIXTURE-005",
+      "picture": "Each line is one signal of the board, from the moment before power on. It stays low until the board starts, and then changes regularly. A line that never changes: look at the wire and at the supply first.",
+      "sources": "",
+      "why": "",
+      "measured": "",
+      "terms": {},
+      "hw_ids": []
+    },
+    "CT-BENCH-003": {
+      "mode": "mock",
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 0.001,
+      "values": {
+        "D0_first_edge_fastest": [
+          0.2,
+          0.2,
+          0.2
+        ],
+        "D0_first_edge_slowest": [
+          0.2,
+          0.2,
+          0.2
+        ]
+      },
+      "description": "Time from power on to the first edge, in five starts",
+      "category": "timing",
+      "fixture_id": "FIXTURE-005",
+      "picture": "",
+      "sources": "",
+      "why": "",
+      "measured": "",
+      "terms": {},
+      "hw_ids": []
+    },
+    "CT-BENCH-004": {
+      "mode": "mock",
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 0.001,
+      "values": {
+        "A0_min": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "A0_max": [
+          3.3,
+          3.3,
+          3.3
+        ]
+      },
+      "description": "Lowest and highest voltage of the analog signals",
+      "category": "functional",
+      "fixture_id": "FIXTURE-005",
+      "picture": "The voltages of the board after power on. They rise once and then stay flat. A dip or a slow rise points to the supply or to a load that is too high.",
+      "sources": "",
+      "why": "",
+      "measured": "",
+      "terms": {},
+      "hw_ids": []
+    },
+    "CT-BENCH-005": {
+      "mode": "mock",
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 0.0,
+      "values": {
+        "dmm-1": [
+          1.8,
+          1.8,
+          1.8
+        ]
+      },
+      "description": "Values of other instruments, such as a multimeter",
+      "category": "functional",
+      "fixture_id": "FIXTURE-005",
+      "picture": "",
+      "sources": "",
+      "why": "",
+      "measured": "",
+      "terms": {},
+      "hw_ids": []
+    },
+    "CT-BENCH-006": {
+      "mode": "mock",
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 0.0,
+      "values": {
+        "DIO1": [
+          1,
+          1,
+          1
+        ]
+      },
+      "description": "Drive inputs of the board with a Digilent, and check the levels that it answers",
+      "category": "functional",
+      "fixture_id": "FIXTURE-005",
+      "picture": "",
+      "sources": "",
+      "why": "",
+      "measured": "",
+      "terms": {},
+      "hw_ids": []
+    },
+    "CT-ESP32-001": {
+      "mode": "mock",
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 0.0,
+      "values": {
+        "free_bytes": [
+          280000,
+          280000,
+          280000
+        ],
+        "lowest_bytes": [
+          270000,
+          270000,
+          270000
+        ],
+        "largest_bytes": [
+          110000,
+          110000,
+          110000
+        ],
+        "stack_bytes": [
+          4000,
+          4000,
+          4000
+        ],
+        "lost_bytes": [
+          0,
+          0,
+          0
+        ]
+      },
+      "description": "Measure the free memory of the ESP32, and whether a test uses it up",
+      "category": "functional",
+      "fixture_id": "FIXTURE-020",
+      "picture": "",
+      "sources": "",
+      "why": "",
+      "measured": "",
+      "terms": {},
+      "hw_ids": []
+    },
+    "CT-ESP32-002": {
+      "mode": "mock",
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 0.0,
+      "values": {
+        "networks": [
+          3,
+          3,
+          3
+        ],
+        "strongest_dbm": [
+          -50,
+          -50,
+          -50
+        ]
+      },
+      "description": "The radio of the ESP32 receives Wi-Fi networks, without joining one or showing its name",
+      "category": "communication",
+      "fixture_id": "FIXTURE-020",
+      "picture": "",
+      "sources": "",
+      "why": "",
+      "measured": "",
+      "terms": {},
+      "hw_ids": []
+    },
+    "CT-ESP32-003": {
+      "mode": "mock",
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 0.0,
+      "values": {
+        "reset_reason": [
+          4,
+          4,
+          4
+        ]
+      },
+      "description": "Crash the firmware on purpose: the report names the function, and the board starts again",
+      "category": "functional",
+      "fixture_id": "FIXTURE-020",
+      "picture": "",
+      "sources": "",
+      "why": "",
+      "measured": "",
+      "terms": {},
+      "hw_ids": []
+    },
+    "CT-ESP32-004": {
+      "mode": "mock",
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 0.0,
+      "values": {
+        "reset_reason": [
+          5,
+          5,
+          5
+        ]
+      },
+      "description": "Let the firmware hang on purpose: the watchdog finds the function and restarts the board",
+      "category": "functional",
+      "fixture_id": "FIXTURE-020",
+      "picture": "",
+      "sources": "",
+      "why": "",
+      "measured": "",
+      "terms": {},
+      "hw_ids": []
+    },
+    "CT-ESP32-005": {
+      "mode": "mock",
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 0.0,
+      "values": {
+        "main_percent": [
+          0.1,
+          0.1,
+          0.1
+        ],
+        "echo_percent": [
+          0.2,
+          0.2,
+          0.2
+        ],
+        "work_percent": [
+          25.0,
+          25.0,
+          25.0
+        ],
+        "IDLE0_percent": [
+          99.0,
+          99.0,
+          99.0
+        ],
+        "IDLE1_percent": [
+          74.8,
+          74.8,
+          74.8
+        ]
+      },
+      "description": "FreeRTOS measures the time of each task: the task work needs a quarter of one processor",
+      "category": "timing",
+      "fixture_id": "FIXTURE-020",
+      "picture": "",
+      "sources": "",
+      "why": "",
+      "measured": "",
+      "terms": {},
+      "hw_ids": []
+    },
+    "CT-ESP32-006": {
+      "mode": "mock",
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 0.0,
+      "values": {},
+      "description": "Send a command letter by letter with pauses, as from a computer that is very busy: the ESP32 must still run it",
+      "category": "communication",
+      "fixture_id": "FIXTURE-020",
+      "picture": "",
+      "sources": "",
+      "why": "",
+      "measured": "",
+      "terms": {},
+      "hw_ids": []
+    }
+  },
+  "failure": "",
+  "issues": [],
+  "log": "run-003-test-board.log"
+}
