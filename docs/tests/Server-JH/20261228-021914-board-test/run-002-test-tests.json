@@ -1,0 +1,37 @@
+{
+  "run_id": "20261228-021914-board-test",
+  "server": "Server-JH",
+  "started": "2026-12-28T02:19:16+09:00",
+  "step": "test.tests",
+  "status": "passed",
+  "seconds": 1.7,
+  "values": {},
+  "tests": {
+    "CT-DIGILENT-026": {
+      "mode": "mock",
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 0.004,
+      "values": {
+        "trigger_error_samples": [
+          0,
+          0,
+          0
+        ]
+      },
+      "description": "Trigger the logic analyzer on a rising edge of DIO 0",
+      "category": "functional",
+      "fixture_id": "FIXTURE-028",
+      "picture": "A square wave of 1 kHz. The recording waits for a rising edge of DIO 0, so there must be one exactly in the middle, at 2000 \u00b5s. If it is somewhere else, the trigger did not work.",
+      "sources": "",
+      "why": "",
+      "measured": "",
+      "terms": {},
+      "hw_ids": []
+    }
+  },
+  "failure": "",
+  "issues": [],
+  "log": "run-002-test-tests.log"
+}
