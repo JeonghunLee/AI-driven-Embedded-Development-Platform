@@ -1,0 +1,38 @@
+{
+  "run_id": "20261228-023154-board-test",
+  "server": "Server-JH",
+  "started": "2026-12-28T02:31:56+09:00",
+  "step": "test.tests",
+  "status": "passed",
+  "seconds": 1.4,
+  "values": {},
+  "tests": {
+    "CT-TOOL-005": {
+      "mode": "mock",
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 0.0,
+      "values": {},
+      "description": "A C program crashes on purpose after it has used the UART, and gdb names the function",
+      "category": "functional",
+      "fixture_id": "FIXTURE-021",
+      "picture": "",
+      "sources": "",
+      "why": "",
+      "measured": "",
+      "terms": {},
+      "hw_ids": []
+    }
+  },
+  "failure": "",
+  "issues": [
+    {
+      "level": "error",
+      "line": 3,
+      "count": 1,
+      "text": "crash Thread 1 \"board_client\" received signal SIGSEGV, Segmentation fault.; #0  crash_client () at board_client.c:88; #1  main ()"
+    }
+  ],
+  "log": "run-002-test-tests.log"
+}
