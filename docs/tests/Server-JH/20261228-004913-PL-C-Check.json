@@ -1,0 +1,94 @@
+{
+  "run_id": "20261228-004913-PL-C-Check",
+  "server": "Server-JH",
+  "kind": "pipeline",
+  "pipeline": "PL-C-Check",
+  "test_id": "",
+  "fixture_mode": "",
+  "board": "no board",
+  "target_board": "none",
+  "equipment": "none",
+  "hw_ids": [],
+  "source": "",
+  "builds": {},
+  "ci_cd": {},
+  "started": "2026-12-28T00:49:13+09:00",
+  "ended": "2026-12-28T00:49:21+09:00",
+  "total_seconds": 7.4,
+  "statistics": {
+    "runs": 3,
+    "failed_runs": 0,
+    "failure_percent": 0.0,
+    "lowest_percent": 0,
+    "highest_percent": 56.2,
+    "failures_by_step": {}
+  },
+  "failed_steps": [],
+  "last_run": [
+    {
+      "step": "build.build",
+      "status": "passed",
+      "seconds": 0.0,
+      "values": {},
+      "started": "2026-12-28T00:49:18+09:00",
+      "log": "run-003-build-build.log",
+      "json": "run-003-build-build.json",
+      "tests": []
+    },
+    {
+      "step": "test.size",
+      "status": "passed",
+      "seconds": 0.0,
+      "values": {
+        ".text": 1127.0
+      },
+      "started": "2026-12-28T00:49:18+09:00",
+      "log": "run-003-test-size.log",
+      "json": "run-003-test-size.json",
+      "tests": []
+    },
+    {
+      "step": "test.unit",
+      "status": "passed",
+      "seconds": 0.0,
+      "values": {},
+      "started": "2026-12-28T00:49:18+09:00",
+      "log": "run-003-test-unit.log",
+      "json": "run-003-test-unit.json",
+      "tests": []
+    },
+    {
+      "step": "test.memory",
+      "status": "passed",
+      "seconds": 0.6,
+      "values": {},
+      "started": "2026-12-28T00:49:18+09:00",
+      "log": "run-003-profiling-memory.log",
+      "json": "run-003-profiling-memory.json",
+      "tests": []
+    },
+    {
+      "step": "test.threads",
+      "status": "passed",
+      "seconds": 1.4,
+      "values": {},
+      "started": "2026-12-28T00:49:19+09:00",
+      "log": "run-003-profiling-threads.log",
+      "json": "run-003-profiling-threads.json",
+      "tests": []
+    },
+    {
+      "step": "test.coverage",
+      "status": "passed",
+      "seconds": 0.1,
+      "values": {
+        "executed": 100.0
+      },
+      "started": "2026-12-28T00:49:20+09:00",
+      "log": "run-003-test-coverage.log",
+      "json": "run-003-test-coverage.json",
+      "tests": []
+    }
+  ],
+  "tests": {}
+}

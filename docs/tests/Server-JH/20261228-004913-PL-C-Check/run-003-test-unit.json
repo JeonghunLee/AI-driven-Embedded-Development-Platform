@@ -1,0 +1,13 @@
+{
+  "run_id": "20261228-004913-PL-C-Check",
+  "server": "Server-JH",
+  "started": "2026-12-28T00:49:18+09:00",
+  "step": "test.unit",
+  "status": "passed",
+  "seconds": 0.0,
+  "values": {},
+  "tests": {},
+  "failure": "",
+  "issues": [],
+  "log": "run-003-test-unit.log"
+}
