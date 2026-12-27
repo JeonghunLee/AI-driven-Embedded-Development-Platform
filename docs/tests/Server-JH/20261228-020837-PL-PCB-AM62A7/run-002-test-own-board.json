@@ -1,0 +1,64 @@
+{
+  "run_id": "20261228-020837-PL-PCB-AM62A7",
+  "server": "Server-JH",
+  "started": "2026-12-28T02:10:18+09:00",
+  "step": "test.own-board",
+  "status": "passed",
+  "seconds": 14.1,
+  "values": {},
+  "tests": {
+    "DV-DRC-007": {
+      "mode": "mock",
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 12.29,
+      "values": {
+        "blocks": [
+          35,
+          35,
+          35
+        ],
+        "parts_with_block_percent": [
+          98.1,
+          98.1,
+          98.1
+        ],
+        "removed_parts": [
+          47,
+          47,
+          47
+        ],
+        "free_pins": [
+          20,
+          20,
+          20
+        ],
+        "lines_to_check": [
+          17,
+          17,
+          17
+        ]
+      },
+      "description": "Take a block out of the reference board of TI for the AM62A7: HDMI goes, and the rest stays as it is",
+      "category": "functional",
+      "fixture_id": "FIXTURE-039",
+      "picture": "",
+      "sources": "[Processor AM62A7](https://www.ti.com/product/AM62A7), [board SK-AM62A-LP](https://www.ti.com/tool/SK-AM62A-LP), [design files SPRR491](https://www.ti.com/lit/zip/SPRR491) of Texas Instruments",
+      "why": "An own board starts with the board of TI, and what is not needed is taken out. Then it must be clear which parts belong to a block, which pins of the processor become free, and that nothing else was cut. The pages of the circuit diagram of TI give the blocks, and the layout gives the connections.",
+      "measured": "`parts_with_block_percent` is the share of parts whose page in the circuit diagram was found. `removed_parts` and `free_pins` belong to HDMI, and `lines_to_check` are its lines that end in the rest of the board.",
+      "terms": {
+        "Block": "The parts of a board for one purpose, such as HDMI. Here it is one page of the circuit diagram.",
+        "Circuit diagram": "The drawing of which part is connected to which. It says nothing about where a part is on the board.",
+        "Layout": "The real board: the place of the parts, the tracks, the layers, and the holes.",
+        "Netlist": "The circuit as a list: each connection with the pins that belong to it. Diagram, layout, and simulation are compared through it."
+      },
+      "hw_ids": [
+        "HW-AM62A7-002"
+      ]
+    }
+  },
+  "failure": "",
+  "issues": [],
+  "log": "run-002-test-own-board.log"
+}
