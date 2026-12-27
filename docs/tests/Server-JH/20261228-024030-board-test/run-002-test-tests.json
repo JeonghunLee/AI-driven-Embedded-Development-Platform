@@ -1,0 +1,41 @@
+{
+  "run_id": "20261228-024030-board-test",
+  "server": "Server-JH",
+  "started": "2026-12-28T02:40:32+09:00",
+  "step": "test.tests",
+  "status": "passed",
+  "seconds": 2.0,
+  "values": {},
+  "tests": {
+    "DV-SIM-007": {
+      "mode": "mock",
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 0.54,
+      "values": {
+        "less_at_90mhz_db": [
+          19.1,
+          19.1,
+          19.1
+        ]
+      },
+      "description": "Simulate a clock with ngspice, and show with GNU Radio which frequencies it sends out with fast and slow edges",
+      "category": "functional",
+      "fixture_id": "FIXTURE-036",
+      "picture": "The frequencies inside a clock of 10 MHz, up to 210 MHz. Slower edges have less at high frequencies, so the board disturbs radios less. If both lines are the same, the edges are not really slower.",
+      "sources": "",
+      "why": "A clock of 10 MHz also sends at much higher frequencies and can disturb radio and Wi-Fi. Then a product is not allowed to be sold. Slower edges help without a slower clock, and the simulation shows how much.",
+      "measured": "`less_at_90mhz_db` tells how much smaller the signal at 90 MHz becomes with slow edges.",
+      "terms": {
+        "Edge": "The change of a digital signal from 0 to 1 or back. How fast it is decides about disturbances, not only the frequency of the clock.",
+        "Harmonics": "The multiples of the clock frequency that are always inside a clock with sharp edges: 10 MHz also sends 30, 50, 70 MHz, and more.",
+        "dB": "Decibel, the size of a signal compared with another one: -3 dB is 71 % of the voltage, -20 dB is 10 %."
+      },
+      "hw_ids": []
+    }
+  },
+  "failure": "",
+  "issues": [],
+  "log": "run-002-test-tests.log"
+}
