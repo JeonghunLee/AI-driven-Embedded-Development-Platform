@@ -1,8 +1,8 @@
 {
   "server": "Server-JH",
   "former_names": "",
-  "version": "v0.16.1 + 14 commits (2ccf2d7)",
-  "updated": "2026-12-28 02:01",
+  "version": "v0.16.1 + 18 commits (f237aa8)",
+  "updated": "2026-12-28 02:03",
   "system": [
     [
       "OS",
@@ -32,7 +32,7 @@
   "software": [
     [
       "Version of this software",
-      "v0.16.1 + 14 commits (2ccf2d7)"
+      "v0.16.1 + 18 commits (f237aa8)"
     ],
     [
       "Tests from GitHub issues",
@@ -428,7 +428,7 @@
       "Tests From GitHub Issues",
       "pipelines",
       "PL-server-check, PL-hello, PL-Sim-ESP32, CI-ESP32-002, CD-ESP32-002, PL-ESP32-Full, PL-ESP32-Check, PL-ESP32-Profile, PL-ESP32-Crash, PL-ESP32-Radio",
-      "The only pipelines that an issue can start, besides PL-PCB-Check and PL-FPGA-Check, which only read files"
+      "The only pipelines that an issue can start, besides PL-PCB-Check, PL-PCB-AM62A7, and PL-FPGA-Check, which only read files"
     ],
     [
       "Tests From GitHub Issues",
@@ -1309,8 +1309,32 @@
       "Not implemented yet"
     ],
     [
+      "DV-DRC-009",
+      "Compare the list of parts of the TI board for the AM62A7 with its layout, and make the list for the own board without HDMI",
+      "Yes",
+      "Not implemented yet"
+    ],
+    [
+      "DV-DRC-010",
+      "DRC with KiCad for the own board made from the TI board for the AM62A7: no track, via, or pad is too close to another; a mistake in an LPDDR4 track is found",
+      "Yes",
+      "Not implemented yet"
+    ],
+    [
+      "DV-DRC-011",
+      "Make the files for the factory from the TI board for the AM62A7 with 12 layers: every hole is where TI has it, and lies on copper",
+      "Yes",
+      "Not implemented yet"
+    ],
+    [
       "DV-ERC-001",
       "ERC with KiCad: the circuit diagram has no mistake, and a pin without a connection is found",
+      "Yes",
+      "Not implemented yet"
+    ],
+    [
+      "DV-ERC-002",
+      "Check the circuit of the TI board for the AM62A7: each I2C line has a pull-up resistor, and each supply a capacitor",
       "Yes",
       "Not implemented yet"
     ],
@@ -1401,6 +1425,12 @@
     [
       "DV-SIM-010",
       "Check our impedance calculation with the reference board of TI for the AM62A7: USB, HDMI, camera, and LPDDR4 tracks",
+      "Yes",
+      "Not implemented yet"
+    ],
+    [
+      "DV-SIM-011",
+      "Simulate bits of LPDDR4 through the longest data track of the TI board for the AM62A7, and through a track with a wrong width",
       "Yes",
       "Not implemented yet"
     ]
@@ -1525,6 +1555,12 @@
       "none",
       "Yes",
       "No"
+    ],
+    [
+      "PL-PCB-AM62A7",
+      "none",
+      "Yes",
+      "Yes"
     ],
     [
       "PL-PCB-Check",
