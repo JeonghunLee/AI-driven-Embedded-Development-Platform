@@ -131,7 +131,7 @@ They use the installed server. Run them in the window **on the server**:
 | `Main MCP: Restart` | Restarts the service, for example after a change of `lock_dir` | `systemctl --user restart lnxdev-main_mcp` |
 | `Main MCP: Log` | Shows the last 50 lines of the service | `journalctl --user -u lnxdev-main_mcp -n 50` |
 | `Board Test: List` | Shows all [tests](pytest_framework.md) and your own groups | `lnxdev-board-test list` |
-| **`Board Test: Run`** | Asks for a Test ID and the number of runs, and runs it without hardware (`mock`) | `lnxdev-board-test run CT-UART-001` |
+| **`Board Test: Run`** | Asks for a TEST_ID and the number of runs, and runs it without hardware (`mock`) | `lnxdev-board-test run CT-UART-001` |
 | `Pipeline: List` | Shows the [pipelines](tools/pipeline.md) and their steps | `lnxdev-pipeline list` |
 | **`Pipeline: Run`** | Asks for a pipeline and the number of runs, and runs it | `lnxdev-pipeline run hello` |
 

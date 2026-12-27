@@ -65,6 +65,7 @@ The source is in `mcp/`, with `main_mcp/` for the Main MCP, `pipeline_runner/` f
 | **`pipeline_runner/`** | `pipeline.py` | Runs build, deploy, flash, and test, and finds errors and warnings |
 | | `pipeline_cli.py` | Runs pipelines without MCP |
 | | `script.py`, `step.py` | Run the script of a pipeline, and its command `step` |
+| | `builds.py` | The builds that a CI_ID has kept for a CD_ID |
 | | `reports.py` | Reports after the last run, for example to the local LLM |
 | | `server_info.py` | Describes this server for the page [Results by Server](tests/remote-server.md): version, system, programs, boards, tests, and pipelines |
 | | `db_branch.py` | Publishes reports on the branches `db_result_00`, ..., see [Test Results](tests/index.md) |

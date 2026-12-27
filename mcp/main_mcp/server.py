@@ -24,6 +24,7 @@ from main_mcp.config import (
     tests_folder,
     load_config,
     load_local_llm_config,
+    load_ids,
     load_pipeline,
     load_pipelines,
     load_result_dir,
@@ -642,8 +643,14 @@ class Pipeline:
 
 @mcp.tool(annotations=ToolAnnotations(read_only_hint=True))
 def get_pipelines() -> list[Pipeline]:
-    """List the configured pipelines and the steps of their build, deploy, and test stages."""
+    """List the configured pipelines and the steps of their build, deploy, and test stages, and every CI_ID and CD_ID.
+
+    run_pipeline also runs one CI_ID (build and verify) or CD_ID (bring the kept build onto a board) alone.
+    """
     good, bad = load_pipelines()
+    ci_ids, cd_ids, wrong = load_ids()
+    ids = [Pipeline(ci.ci_id, str(ci.directory), None, [name for name, _ in ci.steps], [], None, [], []) for ci in ci_ids.values()]
+    ids += [Pipeline(cd.cd_id, "", cd.board, [], [cd.ci_id, *(name for name, _ in cd.steps)], ci_ids[cd.ci_id].firmware, [], []) for cd in cd_ids.values()]
     return [
         Pipeline(
             name=name,
@@ -658,7 +665,7 @@ def get_pipelines() -> list[Pipeline]:
             report=config.report,
         )
         for name, config in good.items()
-    ] + [Pipeline(name, "", None, [], [], None, [], [], error=reason) for name, reason in bad.items()]
+    ] + ids + [Pipeline(name, "", None, [], [], None, [], [], error=reason) for name, reason in (bad | wrong).items()]
 
 
 @dataclass
@@ -827,7 +834,7 @@ class TestList:
 
 @mcp.tool(annotations=ToolAnnotations(read_only_hint=True))
 def get_test_list() -> TestList:
-    """List the tests in mcp/pytest by Test ID, and the groups of tests.toml. run_test runs them."""
+    """List the tests in mcp/pytest by TEST_ID, and the groups of tests.toml. run_test runs them."""
     tests = [
         TestInfo(test["test_id"], test["description"], ["mock", "hil"] if test["hil"] else ["mock"],
                  "wires: " + test["wiring"] if "wiring" in test else "drives " + test["outputs"] if "outputs" in test else "")
@@ -838,7 +845,7 @@ def get_test_list() -> TestList:
 
 @mcp.tool(annotations=ToolAnnotations(destructive_hint=True))
 def run_test(
-    test_id: Annotated[str, Field(description="A Test ID such as CT-UART-001, a group such as CT-UART-*, or a group of tests.toml")],
+    test_id: Annotated[str, Field(description="A TEST_ID such as CT-UART-001, a group such as CT-UART-*, or a group of tests.toml")],
     fixture_mode: Annotated[Literal["mock", "hil"], Field(description="hil uses real hardware: ask the user first")] = "mock",
     repeat: Annotated[int, Field(ge=1, le=1000, description="Number of runs, to find rare failures")] = 1,
     interval_seconds: Annotated[float, Field(ge=0, le=3600, description="Pause between two runs; 0 is as fast as possible. Compare both to find out whether a failure depends on the speed")] = 0,

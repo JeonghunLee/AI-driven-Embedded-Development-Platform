@@ -1,0 +1,91 @@
+# CI_ID and CD_ID: how the source is built and verified, and onto which board a build is brought.
+#
+#     lnxdev-pipeline run CI-HELLO-001            # build and verify, and keep the build
+#     lnxdev-pipeline run CD-HELLO-001            # the newest kept build onto its board
+#     lnxdev-pipeline run CD-HELLO-001@6a48ae7    # the build of this commit
+#
+# In the script of a pipeline: step build --ci CI-HELLO-001, and step flash --cd CD-HELLO-001
+#
+# A CI_ID has:
+#   description  what it builds
+#   directory    where its steps run (default: directory in pipeline_runner.toml)
+#   steps        each one as after the command "step" in a script, but without a shell; one after another
+#   firmware     what CD flashes, a path in directory; leave it out for a program of Linux
+#   keep         other files that CD needs, such as "build/app" or "build/*.bin"
+# A passed build is kept in result/builds/<CI_ID>/<commit>/.
+#
+# A CD_ID has:
+#   description  what it brings where
+#   build        the CI_ID of the build
+#   board        a name of devices.toml
+#   steps        what follows after the flash; commands run in the folder of the kept build,
+#                for example "copy scp build/app root@board.example:/usr/bin/"
+
+[CI-HELLO-001]
+description = "Example firmware and its size"
+steps = [
+    "build make",
+    "size --max .text=2000 arm-none-eabi-size -A hello.elf",
+]
+firmware = "hello.elf"
+
+[CI-ESP32-001]
+description = "Firmware of the real ESP32"
+directory = "{mcp}/pipeline_runner/Board-ESP32/firmware"
+steps = [
+    "defaults bash -c '[ build-board/sdkconfig -nt sdkconfig.defaults ] || rm -f build-board/sdkconfig'",  # it would hide changed defaults
+    "build --timeout 900 idf.py -B build-board -D SDKCONFIG=build-board/sdkconfig build",
+]
+firmware = "build-board/esp32_test.elf"
+keep = [
+    "build-board/flasher_args.json",
+    "build-board/*.bin",
+    "build-board/bootloader/bootloader.bin",
+    "build-board/partition_table/partition-table.bin",
+]
+
+[CI-ESP32-002]
+description = "Firmware of the virtual ESP32"
+directory = "{mcp}/pipeline_runner/Board-ESP32/firmware"
+steps = [
+    "defaults bash -c '[ build-sim/sdkconfig -nt sdkconfig.defaults ] || rm -f build-sim/sdkconfig'",
+    "build --timeout 900 idf.py -B build-sim -D SDKCONFIG=build-sim/sdkconfig build",
+]
+firmware = "build-sim/esp32_test.elf"
+keep = [
+    "build-sim/flasher_args.json",
+    "build-sim/*.bin",
+    "build-sim/bootloader/bootloader.bin",
+    "build-sim/partition_table/partition-table.bin",
+]
+
+[CI-C-001]
+description = "C library: size, unit test, memory, threads, coverage"
+directory = "{mcp}/pipeline_runner/C-Check/src"
+steps = [
+    "build make",
+    "size --max .text=20000 size -A build/test_ring",
+    "unit build/test_ring",
+    "memory --with memcheck build/test_ring",
+    "threads --with helgrind build/test_ring",
+    "coverage --min executed=90 make -s coverage",
+]
+keep = ["build/test_ring"]
+
+[CD-HELLO-001]
+description = "Example firmware onto the virtual board"
+build = "CI-HELLO-001"
+board = "sim-1"
+steps = ["boot --expect tick"]
+
+[CD-ESP32-001]
+description = "Firmware onto the real ESP32, through JTAG"
+build = "CI-ESP32-001"
+board = "Board-ESP32"
+steps = ["boot --expect boot --timeout 30"]
+
+[CD-ESP32-002]
+description = "Firmware onto the virtual ESP32"
+build = "CI-ESP32-002"
+board = "Sim-ESP32"
+steps = ["boot --expect boot --timeout 30"]

@@ -43,6 +43,7 @@ nav:
           - Overview: target-board.md
           - Virtual Board (QEMU): tools/virtual-board.md
           - ESP32 (ESP-IDF): tools/esp32.md
+      - Code Modification: code-modification.md
   - CI/CD/CT Pipeline:
       - Overview: pipeline/overview.md
       - Continuous Integration (CI): pipeline/ci.md

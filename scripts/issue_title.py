@@ -1,10 +1,13 @@
-"""Print a short title and labels for an issue of the form "Test Request" or "Pipeline Request": the title says what to run, the labels how.
+"""Print a short title and labels for an issue of the forms "CI", "CD", "Test", and "Pipeline Request": the title says what to run, the labels how.
 
     [TEST-REQUEST] CT-UART-001: fails sometimes
     id:CT-UART-001,mode:mock,repeat:10,interval:5,server:Server-JH
 
     [PIPELINE-REQUEST] hello
     pipeline:hello,repeat:10,server:Server-JH
+
+    [CD-REQUEST] CD-HELLO-001: go back
+    cd:CD-HELLO-001,commit:6a48ae7,repeat:1,server:Server-JH
 
 .github/workflows/issue_title.yml runs it. Anyone can write an issue, so only the choices of the form are taken over.
 """
@@ -14,9 +17,11 @@ import re
 from pathlib import Path
 
 FORMS = Path(__file__).resolve().parents[1] / ".github" / "ISSUE_TEMPLATE"
-TEST, PIPELINE = "[TEST-REQUEST]", "[PIPELINE-REQUEST]"  # an issue asks for a test or for a pipeline, never for both
-FORM_OF = {TEST: FORMS / "test_request.yml", PIPELINE: FORMS / "pipeline_request.yml"}
-QUESTIONS = {TEST: ("Test ID", "Fixture Mode"), PIPELINE: ("Pipeline ID",)}
+CI, CD, TEST, PIPELINE = "[CI-REQUEST]", "[CD-REQUEST]", "[TEST-REQUEST]", "[PIPELINE-REQUEST]"  # an issue asks for exactly one of them
+FORM_OF = {prefix: FORMS / f"{prefix[1:-1].lower().replace('-', '_')}.yml" for prefix in (CI, CD, TEST, PIPELINE)}
+QUESTIONS = {CI: ("CI_ID",), CD: ("CD_ID",), TEST: ("TEST_ID", "Fixture Mode"), PIPELINE: ("PIPELINE_ID",)}
+LABELS = {CI: "ci", CD: "cd", PIPELINE: "pipeline"}
+COMMIT = re.compile(r"[0-9a-f]{7,40}")
 COMMON = ("Server", "Number of runs", "Pause between runs (seconds)")
 ANY_SERVER = "Any server"
 ALL_TESTS = "All tests"
@@ -27,21 +32,30 @@ def choices(form: str, question: str) -> list[str]:
     return re.findall(r"^        - (.+)$", entry[1], re.MULTILINE) if entry else []
 
 
+def _answer(body: str, question: str) -> str:
+    answer = re.search(rf"^### {re.escape(question)}\s*\n+(.+)$", body.replace("\r\n", "\n"), re.MULTILINE)
+    return answer[1].strip() if answer else ""
+
+
 def describe(title: str, body: str) -> tuple[str, list[str]]:
     """Return the title and the labels, or nothing if the issue was not written with the form.
 
     The labels start nothing: the issue runner needs test:repeat, which only a maintainer adds.
     """
-    prefix = PIPELINE if title.startswith(PIPELINE) else TEST
+    prefix = next((prefix for prefix in FORM_OF if title.startswith(prefix)), TEST)
     form, values = FORM_OF[prefix].read_text(encoding="utf-8"), []
     for question in (*COMMON, *QUESTIONS[prefix]):
-        answer = re.search(rf"^### {re.escape(question)}\s*\n+(.+)$", body.replace("\r\n", "\n"), re.MULTILINE)
-        if not answer or answer[1].strip() not in choices(form, question):
+        values.append(_answer(body, question))
+        if values[-1] not in choices(form, question):
             return "", []
-        values.append(answer[1].strip())
+    commit = _answer(body, "Commit") if prefix == CD else ""
+    if commit in ("", "_No response_"):  # GitHub writes this for an empty answer
+        commit = ""
+    elif not COMMIT.fullmatch(commit):
+        return "", []
     server, runs, pause, name, *mode = values
-    if prefix == PIPELINE:
-        labels = [f"pipeline:{name}"]
+    if prefix in LABELS:
+        labels = [f"{LABELS[prefix]}:{name}"] + ([f"commit:{commit}"] if commit else [])
     else:
         labels = [f"id:{name}" if name != ALL_TESTS else "id:CT-*", f"mode:{mode[0]}"]
         name = name if name != ALL_TESTS else "all tests"

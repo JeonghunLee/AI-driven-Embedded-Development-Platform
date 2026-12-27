@@ -16,6 +16,7 @@ from main_mcp.config import (
     PipelineConfig,
     PipelineStep,
     load_config,
+    load_ids,
     load_pipeline,
     load_pipelines,
     load_result_dir,
@@ -28,7 +29,7 @@ from main_mcp.process_name import show_command
 from pipeline_runner.db_branch import PLACE
 from pipeline_runner.pipeline import PipelineReport, StepReport
 from pipeline_runner.reports import send_reports
-from pipeline_runner.results import ResultFolder, describe_statistics, measure
+from pipeline_runner.results import ResultFolder, build_rows, describe_statistics, measure
 from sub_mcp.boards.devices import JOB_LOCK_SECONDS, board_label, lock_for, locks, pipeline_runs, uses_hardware
 from sub_mcp.build.build_state import SameBuild
 
@@ -197,6 +198,8 @@ def summarize(config: PipelineConfig, reports: list[PipelineReport], stopped: st
         print(f"Stopped: {stopped}")
     if reports:
         print(f"{board_label(config)}: {describe_statistics(measure(reports))}", flush=True)
+        for row in build_rows(reports[-1].builds):
+            print(row.replace(" |", ":", 1), flush=True)
     if folder:
         print(f"Results: {folder}", flush=True)
 
@@ -253,9 +256,9 @@ def start_command(work: Callable[[], int]) -> int:
 def main() -> int:
     parser = argparse.ArgumentParser(prog="lnxdev-pipeline", description=__doc__)
     commands = parser.add_subparsers(dest="action", required=True)
-    commands.add_parser("list", help="show the configured pipelines and their steps")
+    commands.add_parser("list", help="show the configured pipelines and their steps, and every CI_ID and CD_ID")
     command = commands.add_parser("run", help="run a pipeline, one step after another")
-    command.add_argument("pipeline")
+    command.add_argument("pipeline", help="a PIPELINE_ID, a CI_ID, or a CD_ID, also with a commit such as CD-ESP32-001@6a48ae7")
     command.add_argument("-b", "--board", metavar="BOARD", help="another board from boards of the pipeline (default: its device)")
     command.add_argument("--worktree", help="directory name, only if the pipeline directory has {worktree}")
     command.add_argument("--test-id", metavar="ID", help="only this test of the boards, or a group such as CT-UART-*")
@@ -272,7 +275,12 @@ def main() -> int:
         good, bad = load_pipelines()
         for config in good.values():
             print(describe_pipeline(config))
-        for reason in bad.values():
+        ci_ids, cd_ids, wrong = load_ids()
+        for ci in ci_ids.values():
+            print(f"{ci.ci_id}: {ci.description}, in {ci.directory}")
+        for cd in cd_ids.values():
+            print(f"{cd.cd_id}: {cd.description}, {cd.ci_id} onto {cd.board}")
+        for reason in (bad | wrong).values():
             print(f"Not usable: {reason}", file=sys.stderr)
         return PASSED
 

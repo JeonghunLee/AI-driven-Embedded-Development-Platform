@@ -46,13 +46,49 @@ Then `step boot --expect "boot" --timeout 30` waits until the board has started.
 
 <br/>
 
-**Planned.** A `CD_ID` names a board and the `CI_ID` whose build it gets:
+A `CD_ID` names a board and the `CI_ID` whose build it gets. These are ready:
 
-| CD_ID | Build of | Board | Way |
+<!-- ids -->
+
+| CD_ID | What it does | Build of | Board |
 |---|---|---|---|
-| `CD-ESP32-001` | `CI-ESP32-001` | `Board-ESP32` | JTAG |
-| `CD-ESP32-002` | `CI-ESP32-002` | `Sim-ESP32` | QEMU |
-| `CD-HELLO-001` | `CI-HELLO-001` | `sim-1` | QEMU |
+| `CD-ESP32-001` | Firmware onto the real ESP32, through JTAG | CI-ESP32-001 | **Board-ESP32** (real) |
+| `CD-ESP32-002` | Firmware onto the virtual ESP32 | CI-ESP32-002 | Sim-ESP32 (virtual) |
+| `CD-HELLO-001` | Example firmware onto the virtual board | CI-HELLO-001 | sim-1 (virtual) |
+
+<!-- /ids -->
+
+They are in the same file as the `CI_ID`s, `mcp/pipeline_runner/ci_cd_ids.toml`:
+
+```toml
+[CD-HELLO-001]
+description = "Example firmware onto the virtual board"
+build = "CI-HELLO-001"
+board = "sim-1"
+steps = ["boot --expect tick"]
+```
+
+| Setting | Meaning | Default |
+|---|---|---|
+| **`build`** | The `CI_ID` | Needed |
+| **`board`** | A name of `devices.toml` | Needed |
+| `steps` | What follows after the flash, such as waiting for the start | None |
+| `description` | For lists and forms | Empty |
+
+```bash
+lnxdev-pipeline run CD-HELLO-001            # the newest build that has passed
+lnxdev-pipeline run CD-HELLO-001@6a48ae7    # the build of this commit
+```
+
+!!! example "A board with Linux"
+    Without `firmware` in the `CI_ID`, nothing is flashed. The commands in `steps` run in the folder of the kept build, so they only copy:
+
+    ```toml
+    [CD-APP-001]
+    build = "CI-APP-001"
+    board = "Board-Linux"
+    steps = ["copy scp build/app root@board.example:/usr/bin/"]
+    ```
 
 | Advantage | Example |
 |---|---|
@@ -66,9 +102,9 @@ If CI has no passed build, the run is refused before anything is written.
 
 <br/>
 
-| Question | Today | With the `CD_ID`, **Planned** |
+| Question | Without a `CD_ID` | With a `CD_ID` |
 |---|---|---|
-| **Does the source still fit?** | With `--continuous`, a change of the source or of the toolchain builds and flashes again | CI builds the new commit, and CD deploys it |
+| **Does the source still fit?** | With `--continuous`, a change of the source or of the toolchain builds and flashes again | The same, and the report shows the commit |
 | **Does the board have this firmware?** | The checksum of an ESP32 is compared; another firmware is flashed again | The report names the `CI_ID` and the commit on the board |
 
 !!! danger "Flashing changes a real board"

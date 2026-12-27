@@ -2,7 +2,7 @@
 
 It reads and writes the issues with the official GitHub MCP. Runs once and exits, so start it from cron or a systemd
 timer. Issue titles, bodies, and comments are never read: anyone can write them. Labels, which need write access,
-select a test, or a configured pipeline.
+select a test, a CI_ID, a CD_ID, or a configured pipeline.
 """
 
 import re
@@ -15,6 +15,8 @@ from datetime import datetime, timedelta
 from mcp.server.mcpserver.exceptions import ToolError
 
 from main_mcp.config import (
+    CD_ID,
+    CI_ID,
     FIXTURE_MODES,
     IssuesConfig,
     PipelineConfig,
@@ -33,15 +35,16 @@ from main_mcp.locks import DeviceBusy, when_free
 from main_mcp.process_name import show_command
 from pipeline_runner import db_branch, github
 from pipeline_runner.pipeline import PipelineReport
-from pipeline_runner.results import ResultFolder, describe_interval, describe_statistics, measure, redact
+from pipeline_runner.results import ResultFolder, build_rows, describe_interval, describe_statistics, measure, redact
 from pipeline_runner.test_results import summary_table
-from sub_mcp.boards.devices import lock_for, locks, pipeline_runs, tested_hardware
+from sub_mcp.boards.devices import lock_for, locks, pipeline_runs, tested_hardware, uses_hardware
 from sub_mcp.local_llm.work import describe_problems, summarize
 from sub_mcp.local_llm.work_queue import ticket
 
 AGENT = "issue-runner"
 REPEAT, RUNNING, PASSED, NEEDS_AGENT = "test:repeat", "test:running", "test:passed", "needs-agent"
 PIPELINE_PREFIX, TEST_PREFIX, MODE_PREFIX, REPEAT_PREFIX = "pipeline:", "id:", "mode:", "repeat:"
+CI_PREFIX, CD_PREFIX, COMMIT_PREFIX = "ci:", "cd:", "commit:"
 SERVER_PREFIX = "server:"  # without it, any server can take the issue
 INTERVAL_PREFIX, MOST_INTERVAL = "interval:", 60  # seconds; the runner does nothing else meanwhile
 LOCAL_LLM = "local-llm"
@@ -128,22 +131,43 @@ def select_pipeline(config: IssuesConfig, labels: set[str]) -> PipelineConfig:
         for prefix in (PIPELINE_PREFIX, TEST_PREFIX, MODE_PREFIX)
     )
     if len(tests) > 1 or len(modes) > 1:
-        raise ToolError(f"The issue can have only one label {TEST_PREFIX}<Test ID> and one {MODE_PREFIX}<mock or hil>.")
+        raise ToolError(f"The issue can have only one label {TEST_PREFIX}<TEST_ID> and one {MODE_PREFIX}<mock or hil>.")
     if modes and modes[0] not in FIXTURE_MODES:
         raise ToolError(f"The label {MODE_PREFIX}<mode> must be {' or '.join(MODE_PREFIX + mode for mode in FIXTURE_MODES)}.")
     if modes == ["hil"] and not config.hil:
         raise ToolError("Tests with real hardware are not enabled for issues on this server.")
     if names and tests:
-        raise ToolError(f"Choose a pipeline or a test, not both: a pipeline has its own tests. Remove the label {PIPELINE_PREFIX}<name> or {TEST_PREFIX}<Test ID>.")
+        raise ToolError(f"Choose a pipeline or a test, not both: a pipeline has its own tests. Remove the label {PIPELINE_PREFIX}<name> or {TEST_PREFIX}<TEST_ID>.")
+    if ids := [label for label in labels if label.startswith((CI_PREFIX, CD_PREFIX, COMMIT_PREFIX))]:
+        if names or tests or modes:
+            raise ToolError("An issue has exactly one of CI_ID, CD_ID, TEST_ID, and PIPELINE_ID. For several of them, use a pipeline.")
+        return select_id(config, ids)
     if not names and tests:  # only tests: a single job, which needs no pipeline
         return load_tests(tests[0], modes[0] if modes else "mock")
     if len(names) != 1:
-        raise ToolError(f"The issue needs one label {TEST_PREFIX}<Test ID> for a test, or {PIPELINE_PREFIX}<name> for a pipeline.")
+        raise ToolError(f"The issue needs one label {TEST_PREFIX}<TEST_ID> for a test, or {PIPELINE_PREFIX}<name> for a pipeline.")
     pipelines, _ = load_pipelines()
     if names[0] not in config.pipelines or names[0] not in pipelines:
         raise ToolError("The pipeline of this issue is not enabled for issues.")
     pipeline = select_test(load_pipeline(names[0]), None, modes[0] if modes else None)
     return select_worktree(pipeline, config.worktree or None if "{worktree}" in str(pipeline.directory) else None)
+
+
+def select_id(config: IssuesConfig, labels: list[str]) -> PipelineConfig:
+    """Return the job of a CI_ID or CD_ID. A commit only selects one of the builds that this server has made itself."""
+    ids = [label for label in labels if not label.startswith(COMMIT_PREFIX)]
+    commits = [label.removeprefix(COMMIT_PREFIX) for label in labels if label.startswith(COMMIT_PREFIX)]
+    if len(ids) != 1 or len(commits) > 1:
+        raise ToolError(f"The issue needs one label {CI_PREFIX}<CI_ID>, or {CD_PREFIX}<CD_ID> with at most one {COMMIT_PREFIX}<commit>.")
+    prefix, name = (CI_PREFIX, ids[0].removeprefix(CI_PREFIX)) if ids[0].startswith(CI_PREFIX) else (CD_PREFIX, ids[0].removeprefix(CD_PREFIX))
+    if not (CI_ID if prefix == CI_PREFIX else CD_ID).fullmatch(name) or name not in config.pipelines:
+        raise ToolError("The CI_ID or CD_ID of this issue is not enabled for issues.")
+    if commits and prefix == CI_PREFIX:
+        raise ToolError("A commit is only for a CD_ID: CI builds the source as it is on the server.")
+    job = load_pipeline(f"{name}@{commits[0]}" if commits else name)
+    if uses_hardware(job) and not config.hil:
+        raise ToolError("Real boards are not enabled for issues on this server.")
+    return job
 
 
 def select_repeat(config: IssuesConfig, labels: set[str]) -> int:
@@ -217,7 +241,7 @@ def write_comment(pipeline: PipelineConfig, job: ResultFolder, reports: list[Pip
         known = db_branch.describe_tests(job.tests)
         tests = {name: test | known[name] for name, test in job.tests.items()}
         lines += [*(redact(line) for line in summary_table(tests, links.page or None)[:MOST_LINES]), ""]
-    if pipeline.kind == "pipeline":
+    if pipeline.kind != "test":
         lines += ["| Step | Passed | Failed | Skipped |", "|---|---|---|---|"]
         lines += [f"| `{name}` | {count['passed']} | {count['failed']} | {count['skipped']} |" for name, count in counts.items()]
         lines.append("")
@@ -227,8 +251,9 @@ def write_comment(pipeline: PipelineConfig, job: ResultFolder, reports: list[Pip
         "",
         "| Item | Value |",
         "|---|---|",
-        f"| Pipeline ID | {f'`{pipeline.name}`' if pipeline.kind == 'pipeline' else '-'} |",
-        *([f"| Test ID | {test} |"] if (test := pipeline.variables.get("TEST_ID")) else []),
+        *(f"| {row} |" for row in build_rows(reports[-1].builds)),
+        *([f"| PIPELINE_ID | {f'`{pipeline.name}`' if pipeline.kind == 'pipeline' else '-'} |"] if pipeline.kind in ("pipeline", "test") else []),
+        *([f"| TEST_ID | {test} |"] if (test := pipeline.variables.get("TEST_ID")) else []),
         *([f"| Fixture Mode | {mode} |"] if (mode := pipeline.variables.get("FIXTURE_MODE")) else []),
         f"| **Target Board** | {target_board} |",
         f"| Equipment | {equipment} |",

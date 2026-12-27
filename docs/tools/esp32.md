@@ -174,7 +174,7 @@ lnxdev-pipeline run Board-ESP32-Check --approved --repeat 20 --interval 5    # t
 
 Only the first test leaves the board alone. The others stop or restart the processor, so use them only on a board that is free for tests.
 
-| Test ID | Checks | Changes the board |
+| TEST_ID | Checks | Changes the board |
 |---|---|---|
 | **`CT-JTAG-001`** | The chip number is always the same | No |
 | `CT-JTAG-002` | Stop and continue the processor | Stops it for a moment |
@@ -205,7 +205,7 @@ Some things only the chip itself can test. So the test starts them with a text o
 lnxdev-board-test run "CT-ESP32-*" --fixture-mode hil --approved
 ```
 
-| Test ID | Checks | Result on 2026-12-26 |
+| TEST_ID | Checks | Result on 2026-12-26 |
 |---|---|---|
 | `CT-ESP32-001` | Free memory, and that nothing is lost in 10 requests | 266 kB free, 0 lost |
 | **`CT-ESP32-002`** | The radio receives Wi-Fi networks | 5 to 7 networks |

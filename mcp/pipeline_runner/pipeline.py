@@ -10,20 +10,23 @@ import os
 import re
 import signal
 import subprocess
+import sys
 import tempfile
 import threading
 import time
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
 from contextlib import AbstractContextManager, nullcontext
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import Literal, Protocol
 
 from mcp.server.mcpserver.exceptions import ToolError
 
-from main_mcp.config import PipelineConfig, PipelineStep, parse_script_step, pause_seconds
+from main_mcp.config import FIXTURE_MODES, TEST_ID, CiId, PipelineConfig, PipelineStep, find_cd, find_ci, parse_script_step, pause_seconds, tests_folder
+from pipeline_runner.builds import Builds
 from pipeline_runner.results import ResultFolder
 from pipeline_runner.script import StepServer, script_command, script_environment
+from sub_mcp.build.build_state import source_name
 from sub_mcp.profiling import kernel_state
 from sub_mcp.profiling.kernel_log import KernelMessage, as_text, last_moment, read_server, select
 from sub_mcp.profiling.profiler import profiler_command, profiler_failure, profiler_output, profiler_result
@@ -87,6 +90,7 @@ class PipelineReport:
     passed: bool
     steps: list[StepReport]
     stopped: bool = False  # by stop_pipeline, so passed says nothing
+    builds: dict[str, str] = field(default_factory=dict)  # each CI_ID with the commit that it has kept, each CD_ID with the build on the board
 
 
 class DeviceActions(Protocol):
@@ -224,6 +228,8 @@ class Run:
         self._done = threading.Event()
         self._stop = threading.Event()
         self._script_stopped = False
+        self._built: dict[str, Path] = {}  # the build of each CI_ID in this run
+        self._built_again = False  # although only tests should run
         stages = {"build": config.build, "deploy": config.deploy, "test": config.test, "check": config.check}
         steps = [StepReport(stage, step.name) for stage, group in stages.items() for step in group]
         if self._firmware and not config.script:
@@ -330,18 +336,17 @@ class Run:
         flash = (stage, name) == ("deploy", "flash") and not entry.keys() - {"pause_seconds"}
         if message["check"]:
             stage = "check"
+        if entry.keys() & {"ci", "cd"}:
+            return self._id_step(message)
+        if entry.keys() & {"tests", "mode"}:
+            entry = self._test_ids(name, entry, message["environment"])
         if flash and (stage == "check" or not self._firmware):
             raise ToolError("step flash needs firmware in the TOML file, and is not possible in on_failure.")
         step = None if flash else parse_script_step(config, stage, name, entry)
-        with self._mutex:
-            names, number, first = {report.name for report in self._report.steps}, 2, name
-            while name in names:  # for example in a loop
-                name, number = f"{first}-{number}", number + 1
-            report = StepReport(stage, name)
-            self._report.steps.append(report)
-            if skipped := stage in self._skipped:
-                report.status, report.failure = "skipped", SAME_BUILD
-        if skipped:
+        report = self._add_step(stage, name)
+        name = report.name
+        if stage in self._skipped:
+            self._skip(report)
             if flash:
                 self._actions.restart(config.device)
         elif not self._pause(report, pause):
@@ -355,8 +360,130 @@ class Run:
                 self._step(report, lambda log: self._command(report, step, log, directory, environment), step.values)
             else:
                 self._device_step(report, lambda: self._test(step), step)
-        text = f"{report.status} {stage}.{name} {report.seconds:g} s {report.failure}".rstrip()
-        return {"ok": report.status != "failed" and report.failure != STOPPED, "text": text}
+        return _answer([report])
+
+    def _add_step(self, stage: str, name: str) -> StepReport:
+        with self._mutex:
+            names, number, first = {report.name for report in self._report.steps}, 2, name
+            while name in names:  # for example in a loop
+                name, number = f"{first}-{number}", number + 1
+            report = StepReport(stage, name)
+            self._report.steps.append(report)
+            return report
+
+    def _skip(self, report: StepReport) -> None:
+        with self._mutex:
+            report.status, report.failure = "skipped", SAME_BUILD
+
+    def _test_ids(self, name: str, entry: dict, environment: dict[str, str]) -> dict:
+        """Return the settings of a step that runs tests by their TEST_ID."""
+        where = f"{name} of {self.config.name}.sh"
+        ids = [text.strip() for text in entry.get("tests", "").split(",")]
+        if wrong := [text for text in ids if not TEST_ID.fullmatch(text)]:
+            raise ToolError(f"{where}: {wrong[0]!r} is not a TEST_ID such as CT-UART-001 or CT-UART-*.")
+        chosen, wanted = self.config.variables.get("FIXTURE_MODE"), entry.get("mode")
+        if chosen and wanted and chosen != wanted:
+            raise ToolError(f"{where} always uses --mode {wanted}, so {chosen} cannot be chosen.")
+        mode = wanted or environment.get("FIXTURE_MODE") or "mock"
+        if mode not in FIXTURE_MODES:
+            raise ToolError(f"{where}: --mode must be {' or '.join(FIXTURE_MODES)}.")
+        pytest = Path(sys.executable).with_name("lnxdev-pytest")
+        program = [str(pytest)] if pytest.exists() else [sys.executable, "-m", "pytest"]  # when the server itself is developed
+        command = [*program, "-q", str(tests_folder() / "test_cases"), "--test-id", ",".join(ids), "--fixture-mode", mode]
+        return {key: value for key, value in entry.items() if key not in ("tests", "mode")} | {"command": command}
+
+    def _id_step(self, message: dict) -> dict:
+        """Do all steps of a CI_ID or CD_ID. Each one is in the report, with the ID in its name."""
+        entry = message["entry"]
+        if message["check"] or len(entry.keys() - {"pause_seconds"}) != 1:
+            raise ToolError("--ci and --cd need no other options, and are not possible in on_failure.")
+        pause = pause_seconds(f"{message['name']} of {self.config.name}.sh", entry)
+        steps = self._do_ci(entry["ci"], pause, message["environment"]) if "ci" in entry else self._do_cd(entry["cd"], pause, message["environment"])
+        reports = []
+        for report in steps:
+            reports.append(report)
+            if report.status == "failed" or report.failure == STOPPED:
+                break
+        return _answer(reports)
+
+    def _do_ci(self, ci_id: str, pause: float, environment: dict[str, str]) -> Iterator[StepReport]:
+        """Build, verify, and keep the build. The caller stops after a failure, so a bad build is never kept."""
+        ci, builds = find_ci(ci_id), Builds(self._results.path.parent)
+        if "build" in self._skipped and (source := source_name(ci.directory)):
+            try:
+                self._built[ci_id] = builds.find(ci_id, source)
+            except ToolError:
+                pass  # its source is not in the directory of the pipeline, and has changed
+            else:
+                report = self._add_step("build", ci_id)
+                self._skip(report)
+                self._note(ci_id, self._built[ci_id].name)
+                yield report
+                return
+        self._built_again = "build" in self._skipped
+        with builds.building(ci_id, self._stop):
+            source = source_name(ci.directory)  # before the build: a change during it belongs to the next one
+            for number, (name, entry) in enumerate(ci.steps):
+                step = parse_script_step(self.config, "build", name, entry)
+                report = self._add_step("build", f"{ci_id}.{name}")
+                if self._pause(report, step.pause_seconds + (0 if number else pause)):
+                    self._step(report, lambda log: self._command(report, step, log, ci.directory, environment), step.values)
+                yield report
+            report = self._add_step("build", f"{ci_id}.keep")
+            self._device_step(report, lambda: self._keep_build(builds, ci, source))
+            yield report
+
+    def _keep_build(self, builds: Builds, ci: CiId, source: str | None) -> tuple[str, str]:
+        self._built[ci.ci_id] = folder = builds.keep(ci, source, self._results.path.name)
+        self._note(ci.ci_id, folder.name)
+        return "", f"{ci.ci_id} is kept in {folder}.\n"
+
+    def _note(self, name: str, build: str) -> None:
+        with self._mutex:
+            self._report.builds[name] = build
+
+    def _do_cd(self, text: str, pause: float, environment: dict[str, str]) -> Iterator[StepReport]:
+        """Bring a kept build onto the board. Without a commit, the one of this run, or else the newest."""
+        cd, ci, wanted = find_cd(text)
+        if cd.board != self.config.device:
+            raise ToolError(f"{cd.cd_id} is for {cd.board}, but the board of {self.config.name} is {self.config.device or 'not set: add device'}.")
+        report = self._add_step("deploy", f"{cd.cd_id}.{'flash' if ci.firmware else 'build'}")
+        try:
+            build = None if wanted else self._built.get(ci.ci_id)
+            build = build or Builds(self._results.path.parent).find(ci.ci_id, wanted)
+        except ToolError as exc:
+            with self._mutex:
+                report.status, report.failure = "failed", str(exc)
+            yield report
+            return
+        device, name = self.config.device, f"{ci.ci_id}@{build.name}"
+        if ci.firmware:  # GDB and the profiler need the symbols of this build
+            self._firmware = build / ci.firmware
+            self.config = replace(self.config, firmware=str(self._firmware))
+        if "deploy" in self._skipped and not self._built_again:
+            reason = self._actions.other_firmware(device, self._firmware) if ci.firmware else ""
+            if not reason:
+                self._skip(report)
+                self._note(cd.cd_id, name)
+                if ci.firmware:
+                    self._actions.restart(device)
+                yield report
+                return
+            self._flash_reason = f"{reason} So it is flashed again.\n"
+        if self._pause(report, pause):
+            self._device_step(report, self._flash if ci.firmware else lambda: ("", f"The build is in {build}.\n"))
+        if report.status == "passed":
+            self._note(cd.cd_id, name)
+        yield report
+        for step_name, entry in cd.steps:
+            step = parse_script_step(self.config, "deploy" if entry.get("command") else "test", step_name, entry)
+            report = self._add_step("deploy", f"{cd.cd_id}.{step_name}")
+            if self._pause(report, step.pause_seconds):
+                if step.command:
+                    self._step(report, lambda log: self._command(report, step, log, build, environment), step.values)
+                else:
+                    self._device_step(report, lambda: self._test(step), step)
+            yield report
 
     def _skip_stages(self) -> None:
         with self._mutex:
@@ -494,7 +621,7 @@ class Run:
         command, output = step.command, profiler_output(step.profiler, log)
         if step.profiler:
             command = profiler_command(step.profiler, command, output)
-        opens_uart = self.config.device and report.stage in ("test", "check") and any("lnxdev-pytest" in part for part in step.command)
+        opens_uart = self.config.device and report.stage in ("test", "check") and any("lnxdev-pytest" in part or part == "--test-id" for part in step.command)
         with self._actions.uart_for_tests(self.config.device) if opens_uart else nullcontext():
             failure = run_command(command, directory or self.config.directory, step.timeout_seconds, log, stop, environment)
         if step.profiler:
@@ -574,6 +701,16 @@ class Run:
         return not failure
 
 
+def _answer(reports: list[StepReport]) -> dict:
+    """Tell the script how its step ended."""
+    lines = [f"{report.status} {report.stage}.{report.name} {report.seconds:g} s {report.failure}".rstrip() for report in reports]
+    return {"ok": all(report.status != "failed" and report.failure != STOPPED for report in reports), "text": "\n".join(lines)}
+
+
+def _kind(config: PipelineConfig) -> str:
+    return config.kind[0].upper() + config.kind[1:]
+
+
 def _test_folder(step: PipelineStep) -> str:
     if step.gdb:
         return "debug"
@@ -611,9 +748,9 @@ class PipelineRuns:
                 if run.done:
                     continue
                 if (run.config.name, run.config.directory) == (config.name, config.directory):
-                    raise ToolError(f"{config.kind.capitalize()} {config.name} is still running in {config.directory}.")
+                    raise ToolError(f"{_kind(config)} {config.name} is still running in {config.directory}.")
                 if config.device and run.config.device == config.device:
-                    raise ToolError(f"{run.config.kind.capitalize()} {run.config.name} is still using {config.device}.")
+                    raise ToolError(f"{_kind(run.config)} {run.config.name} is still using {config.device}.")
             run_id = len(self._runs) + 1
             self._runs[run_id] = Run(run_id, config, self._actions, results, same_build)
             return run_id

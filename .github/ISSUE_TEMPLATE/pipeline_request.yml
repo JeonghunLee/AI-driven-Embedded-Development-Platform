@@ -29,8 +29,8 @@ body:
   - type: dropdown
     id: pipeline
     attributes:
-      label: Pipeline ID
-      description: The table below says what each one does. It has its own tests and its own board, so there is no Test ID to choose. A pipeline with a real board has to be enabled by the owner of the server.
+      label: PIPELINE_ID
+      description: The table below says what each one does. It has its own tests and its own board, so there is no TEST_ID to choose. A pipeline with a real board has to be enabled by the owner of the server.
       options:
         - Board-ESP32
         - Board-ESP32-Check
@@ -87,7 +87,7 @@ body:
       value: |
         **What is supported?** More about the [pipelines](https://jeonghunlee.github.io/MCP-based-Linux-Development-Server/tools/pipeline.html)
 
-        | Pipeline ID | What it does | Board |
+        | PIPELINE_ID | What it does | Board |
         | --- | --- | --- |
         | Board-ESP32 | Builds the test firmware with ESP-IDF, writes it to a real ESP32 through JTAG, and tests its UART and a breakpoint | **Board-ESP32** (real) |
         | Board-ESP32-Check | Checks in less than a minute whether the real ESP32 is healthy: its firmware runs, USB-UART and USB-JTAG work, and the firmware goes on afterwards | **Board-ESP32** (real) |
@@ -99,7 +99,7 @@ body:
         | Crash-Report | Runs a firmware that crashes on purpose on the virtual board, and finds with GDB where it is and which address was wrong | sim-1 (virtual) |
         | FPGA-Check | Simulates an FPGA from the inside to the outside: first one part alone, then its connection, then all together | None |
         | Firmware-Size | Builds the example firmware and fails when it needs more memory than allowed | None |
-        | Mock-Tests | Runs many Test IDs in a fixed order, without hardware: the connections, then the instruments, then the board | None |
+        | Mock-Tests | Runs many TEST_IDs in a fixed order, without hardware: the connections, then the instruments, then the board | None |
         | Network-Speed | Measures the network inside the server with iperf3, and shows its slow services | None |
         | PCB-Check | Checks a circuit board in the order in which it is made: circuit diagram, layout, simulation, tracks, files for the factory | None |
         | Sim-ESP32 | Builds the test firmware with ESP-IDF, runs it on a virtual ESP32 (QEMU), and tests its UART and a breakpoint | Sim-ESP32 (virtual) |

@@ -29,6 +29,24 @@ def source_state(directory: Path) -> str | None:
     return state.hexdigest()
 
 
+def source_name(directory: Path) -> str | None:
+    """Return the commit, such as 6a48ae7, or 6a48ae7+3f2c if there are uncommitted changes. None: not in Git."""
+    command = ["git", "-C", str(directory)]
+    try:
+        top = subprocess.run([*command, "rev-parse", "--show-toplevel"], capture_output=True, text=True, check=True, timeout=60).stdout.strip()
+        ignored = subprocess.run([*command, "check-ignore", "-q", str(directory)], capture_output=True, timeout=60).returncode == 0
+        commit = subprocess.run([*command, "rev-parse", "--short=7", "HEAD"], capture_output=True, text=True, check=True, timeout=60).stdout.strip()
+        changes = subprocess.run(["git", "-C", top, "status", "--porcelain"], capture_output=True, check=True, timeout=60).stdout
+    except (OSError, subprocess.SubprocessError):
+        return None
+    if ignored:
+        return None  # another repository around it says nothing about this source
+    if not changes:
+        return commit
+    state = source_state(directory)
+    return f"{commit}+{state[:4]}" if state else None
+
+
 def programs_state(path: str) -> list[tuple[str, int]]:
     """Return when a program was last added, updated, or removed in each folder of the search path."""
     found = []

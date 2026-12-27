@@ -174,7 +174,7 @@ def test_selected_test_and_mode(pipeline, tmp_path):
     assert chosen.read_text().splitlines() == ["all mock", "CT-UART-* mock", "CT-UART-001 hil"]
     for text, script, arguments in (
         ("--approved", script, ["--fixture-mode", "hil"]),
-        ("not a Test ID", script, ["--test-id", "x; y"]),
+        ("not a TEST_ID", script, ["--test-id", "x; y"]),
         ("does not use $TEST_ID", "step one true", ["--test-id", "CT-UART-001"]),
     ):
         process = subprocess.run(pipeline(script, "", *arguments), capture_output=True, text=True, stdin=subprocess.DEVNULL, timeout=30)
@@ -403,7 +403,7 @@ def test_instruments_are_locked_only_with_real_hardware(pipeline, tmp_path):
     assert run([*command, "--test-id", "CT-FTDI-*", "--fixture-mode", "hil", "--approved"], 0)["board"] == "HIL ft2232"
     for arguments in (["--test-id", "CT-UART-001"], []):  # nothing tells which instrument this one uses
         process = subprocess.run([*command, "--fixture-mode", "hil", "--approved", *arguments], capture_output=True, text=True)
-        assert process.returncode and "needs one of these Test IDs for hil: CT-FTDI-*" in process.stderr
+        assert process.returncode and "needs one of these TEST_IDs for hil: CT-FTDI-*" in process.stderr
 
     lock = [sys.executable, "-m", "main_mcp.main_mcp", "use", "ft2232", *command, "--test-id", "CT-FTDI-001", "--fixture-mode"]
     process = subprocess.run([*lock, "hil", "--approved"], capture_output=True, text=True)

@@ -16,11 +16,11 @@ This project is the **upgrade of AI-driven-CI-CT**: the same tests, now on a Lin
 
 <br/>
 
-[AI-driven-CI-CT](https://jeonghunlee.github.io/AI-driven-CI-CT/) is a **test framework for embedded software**. Every test has a **Test ID**, such as `CT-UART-001`, and runs in one of two modes: `mock` without hardware, or `hil` with real hardware.
+[AI-driven-CI-CT](https://jeonghunlee.github.io/AI-driven-CI-CT/) is a **test framework for embedded software**. Every test has a **TEST_ID**, such as `CT-UART-001`, and runs in one of two modes: `mock` without hardware, or `hil` with real hardware.
 
 ```mermaid
 flowchart LR
-    VS["VS Code"] --> RUN["Tests with a Test ID <br/> mock or hil"]
+    VS["VS Code"] --> RUN["Tests with a TEST_ID <br/> mock or hil"]
     AI["AI Agent <br/> local MCP"] --> RUN
     GH["GitHub <br/> issue, self-hosted runner"] --> RUN
     RUN --> RES["Report <br/> with MkDocs"]
@@ -39,7 +39,7 @@ It tells **whether** a test passes. Two needs were left open: many agents that s
 
 <br/>
 
-This server takes over the tests, with the same Test IDs, and adds what is around them:
+This server takes over the tests, with the same TEST_IDs, and adds what is around them:
 
 | | AI-driven-CI-CT | This project |
 |---|---|---|

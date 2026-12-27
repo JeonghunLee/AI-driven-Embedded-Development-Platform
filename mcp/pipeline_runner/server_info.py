@@ -26,6 +26,7 @@ from main_mcp.config import (
     load_config,
     load_db_branch_config,
     load_github_toolsets,
+    load_ids,
     load_issues_config,
     load_local_llm_config,
     load_pipelines,
@@ -280,7 +281,7 @@ def interface_rows(board: str, entry: DeviceEntry, states: dict[str, str]) -> li
 
 
 def test_rows(entries: dict[str, DeviceEntry], states: dict[str, str]) -> list[list[str]]:
-    """Return Test ID, what it checks, and whether it can run here in mock and in hil mode."""
+    """Return TEST_ID, what it checks, and whether it can run here in mock and in hil mode."""
     try:
         tests, uses = read_tests(tests_folder()), load_tests().uses_hil
     except (ToolError, OSError):
@@ -336,7 +337,10 @@ def pipeline_rows(entries: dict[str, DeviceEntry], states: dict[str, str], progr
         name: [name, config.device or "none", "No: it has only one step" if has_one_step(config) else can_run(config.device), "Yes" if name in issues else "No"]
         for name, config in good.items()
     }
-    rows |= {name: [name, "-", "No: its settings are wrong", "No"] for name in bad}
+    ci_ids, cd_ids, wrong = load_ids()
+    rows |= {name: [name, "none", "Yes", "Yes" if name in issues else "No"] for name in ci_ids}
+    rows |= {name: [name, cd.board, can_run(cd.board), "Yes" if name in issues else "No"] for name, cd in cd_ids.items()}
+    rows |= {name: [name, "-", "No: its settings are wrong", "No"] for name in bad | wrong}
     return [rows[name] for name in sorted(rows)]
 
 

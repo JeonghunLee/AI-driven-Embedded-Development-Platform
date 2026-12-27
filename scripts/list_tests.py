@@ -1,4 +1,4 @@
-"""Write the supported tests and pipelines into the forms "Test Request" and "Pipeline Request" and into the documentation, and the programs of the checklist into Install Tools.
+"""Write the supported tests and pipelines into the forms "Test Request" and "Pipeline Request", every CI_ID and CD_ID into theirs and into the documentation, and the programs of the checklist into Install Tools.
 
     python scripts/list_tests.py          # after a change in mcp/pytest/ or of the pipelines
     python scripts/list_tests.py --check  # only tell whether something is missing
@@ -18,6 +18,8 @@ from sub_mcp.boards.known_tests import group_of, hil_text, is_simulation, names_
 
 FORM = ROOT / ".github" / "ISSUE_TEMPLATE" / "test_request.yml"
 PIPELINE_FORM = FORM.with_name("pipeline_request.yml")
+CI_FORM, CD_FORM = FORM.with_name("ci_request.yml"), FORM.with_name("cd_request.yml")
+PIPELINE_PAGES = ROOT / "docs" / "pipeline"
 PAGES = ROOT / "docs" / "test-framework"
 TOOLS = ROOT / "docs" / "install-tools.md"
 GROUPS = {
@@ -33,7 +35,7 @@ GROUPS = {
 
 
 def form_table(tests: list[dict]) -> list[str]:
-    lines = ["| Test ID | What it checks | mock | hil |", "| --- | --- | --- | --- |"]
+    lines = ["| TEST_ID | What it checks | mock | hil |", "| --- | --- | --- | --- |"]
     for name, what in GROUPS.items():
         count = sum(group_of(test) == name for test in tests)
         some = [test for test in tests if group_of(test) == name]
@@ -45,7 +47,7 @@ def form_table(tests: list[dict]) -> list[str]:
 
 def pipeline_table(folder: Path) -> list[str]:
     """Return what each pipeline does: the first sentence of its README."""
-    lines = ["| Pipeline ID | What it does | Board |", "| --- | --- | --- |"]
+    lines = ["| PIPELINE_ID | What it does | Board |", "| --- | --- | --- |"]
     for path in sorted(folder.glob("*/*.toml"), key=lambda path: path.parent.name):
         text = (path.parent / "README.md").read_text(encoding="utf-8").split("\n\n")[1]
         text = re.sub(r"\[([^\]]+)\]\([^)]+\)", r"\1", " ".join(text.split()).replace("**", ""))
@@ -55,6 +57,22 @@ def pipeline_table(folder: Path) -> list[str]:
     return lines
 
 
+def id_rows(root: Path) -> tuple[list[list[str]], list[list[str]]]:
+    """Return each CI_ID with what it builds, and each CD_ID with what it does, its CI_ID, and its board."""
+    entries = tomllib.loads((root / "mcp" / "pipeline_runner" / "ci_cd_ids.toml").read_text(encoding="utf-8"))
+    real = lambda board: f"{board} (virtual)" if board.lower().startswith("sim-") else f"**{board}** (real)"  # noqa: E731
+    ci = [[name, entry["description"]] for name, entry in sorted(entries.items()) if name.startswith("CI-")]
+    return ci, [[name, entry["description"], entry["build"], real(entry["board"])] for name, entry in sorted(entries.items()) if name.startswith("CD-")]
+
+
+def replace_table(form: str, head: str, rows: list[list[str]]) -> str:
+    """Write the rows of the table below its two head lines."""
+    lines = "".join(f"        | {' | '.join(row)} |\n" for row in rows)
+    text, count = re.subn(rf"(^        \| {head} \|[^\n]*\n        \| ---[^\n]*\n)(?:        \|[^\n]*\n)*", lambda match: match[1] + lines, form, count=1, flags=re.MULTILINE)
+    assert count == 1, f"The form has no table {head}"
+    return text
+
+
 def fixture_text(test: dict) -> str:
     return f"`{test['fixture_id']}`" if test.get("fixture_id") else "-"  # a single part
 
@@ -62,7 +80,7 @@ def fixture_text(test: dict) -> str:
 def page_table(tests: list[dict], group: str) -> str:
     """Return the table of a group for the pages of the test framework. OTHER are the interfaces and their combinations."""
     some = [test for test in tests if (group_of(test) == group if group in GROUPS else group_of(test) not in GROUPS)]
-    lines = ["| Test ID | What it checks | Fixture | mock | hil |", "|---|---|---|---|---|"]
+    lines = ["| TEST_ID | What it checks | Fixture | mock | hil |", "|---|---|---|---|---|"]
     lines += [f"| `{test['test_id']}` | {test['description']} | {fixture_text(test)} | **Yes** | {hil_text(test)} |" for test in some]
     return "\n".join(lines)
 
@@ -85,7 +103,7 @@ def tool_table(kind: str) -> str:
 
 
 def short_list(names: list[str]) -> str:
-    """Return sorted Test IDs, with "to" only between numbers that follow each other."""
+    """Return sorted TEST_IDs, with "to" only between numbers that follow each other."""
     runs: list[list[str]] = []
     for name in names:
         group, number = name.rsplit("-", 1)
@@ -133,11 +151,19 @@ def updated(root: Path = ROOT) -> dict[Path, str]:
     names = [f"CT-{name}-*" for name, count in sorted(groups.items()) if count > 1] + [test["test_id"] for test in tests]
     form = replace_options(form, "test_id", ["All tests", *settings["test_groups"], *names])
     table = "".join(f"        {line}\n" for line in form_table(tests))
-    form = re.sub(r"^        \| Test ID \|.*?(?=^\s*$)", lambda _: table, form, count=1, flags=re.MULTILINE | re.DOTALL)
+    form = re.sub(r"^        \| TEST_ID \|.*?(?=^\s*$)", lambda _: table, form, count=1, flags=re.MULTILINE | re.DOTALL)
     table_of_pipelines = "".join(f"        {line}\n" for line in pipeline_table(root / "mcp" / "pipeline_runner"))
     other = replace_options(PIPELINE_FORM.read_text(encoding="utf-8"), "pipeline", pipelines)
-    other = re.sub(r"^        \| Pipeline ID \|.*?(?=^\s*$)", lambda _: table_of_pipelines, other, count=1, flags=re.MULTILINE | re.DOTALL)
+    other = re.sub(r"^        \| PIPELINE_ID \|.*?(?=^\s*$)", lambda _: table_of_pipelines, other, count=1, flags=re.MULTILINE | re.DOTALL)
     texts = {FORM: form, PIPELINE_FORM: other}
+    for path, name, rows in zip((CI_FORM, CD_FORM), ("CI_ID", "CD_ID"), id_rows(root)):
+        text = replace_options(path.read_text(encoding="utf-8"), name.lower(), [row[0] for row in rows])
+        texts[path] = replace_table(text, name, rows)
+        page = PIPELINE_PAGES / f"{name[:2].lower()}.md"
+        table = "\n".join(f"| `{row[0]}` | {' | '.join(row[1:])} |" for row in rows)
+        pattern = r"(<!-- ids -->\n\n\|[^\n]*\n\|[^\n]*\n).*?\n*(<!-- /ids -->)"
+        texts[page], count = re.subn(pattern, lambda match: f"{match[1]}{table}\n\n{match[2]}", page.read_text(encoding="utf-8"), flags=re.DOTALL)
+        assert count == 1, f"{page} has no table of IDs"
     for path in sorted(PAGES.glob("*.md")):
         page = path.read_text(encoding="utf-8")
         page = re.sub(r"(<!-- tests:(\w+) -->\n).*?(<!-- /tests:\2 -->)",
