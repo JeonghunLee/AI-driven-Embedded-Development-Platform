@@ -16,10 +16,10 @@ from main_mcp.config import load_result_dir
 from pipeline_runner.result_folders import NO_BOARD
 from pipeline_runner.pipeline import find_issues
 from sub_mcp.equipment.capture_svg import logic_chart
-from sub_mcp.equipment.capture_vcd import read_vcd
+from sub_mcp.equipment.capture_vcd import Level, read_vcd
 
 NAME = re.compile(r"[A-Za-z_][A-Za-z0-9_$]{0,99}")
-MOST_BYTES = 200_000_000  # of the waveform, so that a testbench without an end does not fill the disk
+MOST_BYTES = 200_000_000  # of the waveform and of the output, so that a testbench without an end does not fill the disk
 READ_BYTES = 50_000_000
 POINTS = 2000  # in a picture
 LOG_END = 4000
@@ -48,19 +48,23 @@ def simulate(sources: list[str], top: str, seconds: float) -> dict:
     with tempfile.TemporaryDirectory(prefix="simulation-") as folder:
         Path(folder, "lnxdev_waves.v").write_text(WAVES.format(top=top), encoding="ascii")
         folders = [argument for parent in dict.fromkeys(file.parent for file in files) for argument in ("-I", str(parent))]
-        compiled, log = _run([compiler, "-g2012", "-Wall", "-Wno-timescale", *folders, "-s", top, "-s", "lnxdev_waves", "-o", "simulation",
-                              *map(str, files), "lnxdev_waves.v"], folder, seconds)  # fmt: skip
+        log = Path(folder, "output.log")
+        compiled = _run([compiler, "-g2012", "-Wall", "-Wno-timescale", *folders, "-s", top, "-s", "lnxdev_waves", "-o", "simulation",
+                              *map(str, files), "lnxdev_waves.v"], folder, seconds, log)  # fmt: skip
         failure = "" if compiled == 0 else "It could not be compiled."
         if not failure:
-            code, output = _run(["prlimit", f"--fsize={MOST_BYTES}", runner, "-n", "simulation"], folder, seconds)
-            log += output
+            code = _run(["prlimit", f"--fsize={MOST_BYTES}", runner, "-n", "simulation"], folder, seconds, log)
             if code is None:
                 failure = f"The testbench did not end within {seconds:g} seconds. Does it call $finish?"
             elif code == -signal.SIGXFSZ:
-                failure = f"The waveform has more than {MOST_BYTES // 1_000_000} MB."
+                failure = f"The waveform or the output has more than {MOST_BYTES // 1_000_000} MB."
             elif code:
                 failure = f"Exit code {code}."
-        issues = find_issues(log)
+        with log.open(encoding="utf-8", errors="replace") as lines:
+            issues = find_issues(lines)  # of the whole output, because an early error decides whether it has passed
+        with log.open("rb") as file:
+            file.seek(max(0, log.stat().st_size - 4 * LOG_END))  # a character has up to 4 bytes
+            output = file.read().decode(errors="replace")[-LOG_END:]
         if not failure and (errors := [issue for issue in issues if issue.level == "error"]):
             failure = errors[0].text
         waveform = None
@@ -69,12 +73,12 @@ def simulate(sources: list[str], top: str, seconds: float) -> dict:
             waveform.parent.mkdir(parents=True, exist_ok=True)
             shutil.move(waves, waveform)
     return {"passed": not failure, "failure": failure, "waveform": waveform and str(waveform),
-            "issues": [asdict(issue) for issue in issues], "output": log[-LOG_END:]}  # fmt: skip
+            "issues": [asdict(issue) for issue in issues], "output": output}  # fmt: skip
 
 
-def _run(command: list[str], folder: str, seconds: float) -> tuple[int | None, str]:
-    """Return the exit code, or None after the time limit, and what the command has printed."""
-    with tempfile.TemporaryFile() as log:
+def _run(command: list[str], folder: str, seconds: float, output: Path) -> int | None:
+    """Return the exit code, or None after the time limit. What the command prints is added to the output."""
+    with output.open("ab") as log:
         process = subprocess.Popen(command, cwd=folder, stdin=subprocess.DEVNULL, stdout=log, stderr=subprocess.STDOUT, start_new_session=True)
         try:
             code = process.wait(seconds)
@@ -86,9 +90,7 @@ def _run(command: list[str], folder: str, seconds: float) -> tuple[int | None, s
             except ProcessLookupError:
                 pass
             process.wait()
-        size = log.seek(0, os.SEEK_END)
-        log.seek(max(0, size - 1_000_000))
-        return code, log.read().decode(errors="replace")
+        return code
 
 
 def waveform(file: str, signals: list[str], start_ns: float, end_ns: float | None, limit: int) -> dict:
@@ -118,11 +120,11 @@ def waveform(file: str, signals: list[str], start_ns: float, end_ns: float | Non
     changes, truncated = {}, False
     for name in chosen:
         before = [value for time, value in found[name] if time <= start_ns]
-        rows = [(start_ns, before[-1] if before else None)] + [(time, value) for time, value in found[name] if start_ns < time <= end]
+        rows = [(start_ns, before[-1] if before else "x")] + [(time, value) for time, value in found[name] if start_ns < time <= end]
         truncated |= len(rows) > limit
         changes[name] = [{"time_ns": time, "value": value} for time, value in rows[:limit]]
     rate = POINTS / (end - start_ns)
-    rows = [(name, _levels(found[name], start_ns, rate)) for name in chosen if {value for _, value in found[name]} <= {0, 1, None}]
+    rows = [(name, _levels(found[name], start_ns, rate)) for name in chosen if {value for _, value in found[name]} <= {0, 1, "x", "z"}]
     picture = None
     if rows:
         picture = path.with_name(f"{path.stem}-{datetime.now():%H%M%S-%f}.svg")
@@ -130,11 +132,12 @@ def waveform(file: str, signals: list[str], start_ns: float, end_ns: float | Non
     return {"signals": changes, "all_signals": sorted(found), "end_ns": last, "truncated": truncated, "svg": picture and str(picture)}
 
 
-def _levels(changes: list[tuple[float, int | None]], start: float, rate: float) -> list[int]:
-    levels, position, value = [], 0, 0
+def _levels(changes: list[tuple[float, Level]], start: float, rate: float) -> list[Level]:
+    levels: list[Level] = []
+    position, value = 0, "x"  # nothing is known before the first value
     for index in range(POINTS):
         while position < len(changes) and changes[position][0] <= start + index / rate:
-            value = changes[position][1] or 0
+            value = changes[position][1]
             position += 1
         levels.append(value)
     return levels

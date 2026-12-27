@@ -728,7 +728,7 @@ def run_rtl_simulation(
 ) -> RtlSimulation:
     """Simulate the logic of an FPGA (RTL) with Icarus Verilog and record all signals. No FPGA and no lock are needed.
 
-    It fails if the testbench calls $fatal, or prints a line with an error. Look at the signals with get_waveform.
+    It fails if the testbench calls $fatal, or prints a line with an error anywhere in its output. Look at the signals with get_waveform.
     """
     return RtlSimulation(**build_job("simulate", sources=sources, top=top, seconds=timeout_seconds))
 
@@ -736,7 +736,7 @@ def run_rtl_simulation(
 @dataclass
 class SignalChange:
     time_ns: float
-    value: int | None  # None: unknown or not driven
+    value: int | Literal["x", "z"]  # x: unknown, also a bus with only some known bits; z: not driven (high impedance)
 
 
 @dataclass
@@ -745,7 +745,7 @@ class RecordedWaveform:
     all_signals: list[str]
     end_ns: float
     truncated: bool  # a signal has more changes than limit
-    svg: str | None  # a picture of the signals with one bit, for people
+    svg: str | None  # a picture of the signals with one bit, for people; x is a box, z a dashed line
 
 
 @mcp.tool(annotations=ToolAnnotations(read_only_hint=False, destructive_hint=False))

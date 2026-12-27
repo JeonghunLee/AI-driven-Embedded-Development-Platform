@@ -73,6 +73,22 @@ def test_a_wrong_logic_fails(simulate):
     assert result["failure"] == "It could not be compiled." and result["issues"] and result["waveform"] is None
 
 
+def test_an_early_error_before_a_long_output_fails(simulate):
+    long = 'repeat (30000) $display("ok, one more line of a long output of the testbench"); $display("the end"); $finish;'
+    [result] = simulate(BENCH.replace("END", f'$display("ERROR: early"); {long}'))
+    assert not result["passed"] and result["failure"] == "ERROR: early" and [issue["text"] for issue in result["issues"]] == ["ERROR: early"]
+    assert "ERROR" not in result["output"] and "the end" in result["output"] and len(result["output"]) == 4000
+    assert simulate(BENCH.replace("END", long))[0]["passed"]
+
+
+def test_unknown_and_not_driven_signals(simulate):
+    bench = "`timescale 1ns/1ps\nmodule bench;\n reg a = 0;\n initial begin #10 a = 1'bx; #10 a = 1; #10 a = 1'bz; #10 a = 0; #10 $finish; end\nendmodule\n"
+    _, wave = simulate(bench, {})
+    assert [(change["time_ns"], change["value"]) for change in wave["signals"]["a"]] == [(0, 0), (10, "x"), (20, 1), (30, "z"), (40, 0)]
+    svg = Path(wave["svg"]).read_text()
+    assert ">X</text>" in svg and ">Z</text>" in svg
+
+
 def test_a_testbench_without_an_end(simulate):
     [result] = simulate(BENCH.replace("always #5", "always #5000000").replace("END", ""), timeout_seconds=1)
     assert "did not end within 1 seconds" in result["failure"]

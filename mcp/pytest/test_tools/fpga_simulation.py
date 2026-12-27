@@ -12,7 +12,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from sub_mcp.equipment.capture_svg import logic_chart
-from sub_mcp.equipment.capture_vcd import Waves, read_vcd
+from sub_mcp.equipment.capture_vcd import Level, Waves, read_vcd
 
 FOLDER = Path(__file__).with_name("fpga")
 TIMEOUT = 120
@@ -43,7 +43,7 @@ def missing_program() -> str:
 
 @dataclass(frozen=True)
 class Simulation:
-    signals: dict[str, list[tuple[float, int | None]]]  # each change: (time in ns, value); None is unknown or not driven
+    signals: dict[str, list[tuple[float, Level]]]  # each change: (time in ns, value)
     vcd: str
     answer: dict = field(default_factory=dict)  # what the bench has seen
 
@@ -53,18 +53,18 @@ class Simulation:
 
     def high_time(self, name: str, start: float, end: float) -> float:
         """Return how many nanoseconds a signal is high between two times."""
-        changes = [*self.signals[name], (float("inf"), None)]
+        changes = [*self.signals[name], (float("inf"), "x")]
         return sum(
             max(0.0, min(end, after) - max(start, time)) for (time, value), (after, _) in zip(changes, changes[1:]) if value == 1
         )
 
-    def value(self, name: str, moment: float) -> int | None:
-        return next((value for time, value in reversed(self.signals[name]) if time <= moment), None)
+    def value(self, name: str, moment: float) -> Level:
+        return next((value for time, value in reversed(self.signals[name]) if time <= moment), "x")
 
     def waves(self, title: str, names: list[str], start: float, end: float) -> Waves:
         """Draw signals with one bit. The file for GTKWave has all signals and the whole time."""
         rate = POINTS / (end - start)
-        rows = [(name, [self.value(name, start + index / rate) or 0 for index in range(POINTS)]) for name in names]
+        rows = [(name, [self.value(name, start + index / rate) for index in range(POINTS)]) for name in names]
         return Waves(logic_chart(title, rows, rate * 1e9), self.vcd)
 
 
