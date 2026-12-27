@@ -20,7 +20,7 @@
 | Part | State | Tried with |
 |---|---|---|
 | **[Main MCP](../tools/main-mcp.md)**: status, locks, waiting line, time estimates | Works | **Real** boards |
-| Connection of an agent **through SSH** with STDIO, and the installation through SSH | Works | Installed with the VS Code tasks. Then agents without a shell, two of them at the same time, have used 44 of the 50 tools, with a virtual board, the local LLM, a simulation, and a real Analog Discovery 2. An ESP32 was read through JTAG with a command. The server was WSL, on the same PC. **Not tried** between two computers, and not with Codex |
+| Connection of an agent **through SSH** with STDIO, and the installation through SSH | Works | Installed with the VS Code tasks. Then agents without a shell, two of them at the same time, have used 44 of the 50 tools, with a virtual board, the local LLM, a simulation, and a real Analog Discovery 2. An ESP32 was read through JTAG with a command. The server was WSL, on the same PC. Also on a new Ubuntu 24.04 server in a virtual machine: first key with a password, installation, an agent with a test, and a restart. **Not tried** with a second real computer, and not with Codex |
 | **[Monitor](../tools/monitor.md)**: Sub MCPs, cables, runs without progress | Works | A pretended port, no real cable |
 | **[Sub MCPs](../tools/sub-mcp.md)**: build, boards, debug, profiling, equipment | Works | **Real** boards; see the instruments below |
 | [Local LLM](../tools/local-llm.md) | Works | Ollama on the server |
