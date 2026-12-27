@@ -34,7 +34,7 @@ from main_mcp.config import (
     load_tools_dir,
     tests_folder,
 )
-from main_mcp.mcp_status import is_board
+from main_mcp.config import has_connection, is_board
 from pipeline_runner.results import redact
 from sub_mcp.boards.known_tests import read_tests
 from main_mcp.config import LINUX
@@ -278,6 +278,8 @@ def interface_rows(board: str, entry: DeviceEntry, states: dict[str, str]) -> li
         rows.append(["GDB server", board, through or "debug probe", "-", UNKNOWN])
     if entry.ssh:
         rows.append(["Network", board, "SSH", "-", UNKNOWN])
+    if not has_connection(entry):  # a board that measures others, such as the Wi-Fi sniffer
+        rows.append(["Used as an instrument", board, through, "-", state])
     if entry.power:
         rows.append(["Power", board, entry.power.supply, f"up to {entry.power.max_current:g} A", UNKNOWN])
     return rows

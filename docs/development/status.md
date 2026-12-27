@@ -43,10 +43,11 @@
 | Part | State | Tried with |
 |---|---|---|
 | **ESP32**: flash, UART, JTAG, crash, watchdog, FreeRTOS, radio | Works | **Real** |
+| **ESP32-S3** as the Wi-Fi sniffer | Works | **Real** |
+| ESP32-S3: UART, flash, and JTAG | Not set up | Only its USB port is connected |
 | Virtual Cortex-M3, ESP32, and ARM64 Linux | Works | Virtual |
 | **FT2232H** | Works | **Real**: only the tests without wires |
 | **Analog Discovery 2** | Works | **Real**: the 6 tests that measure and the 9 that drive its digital pins. The 14 with wires only with `mock` |
-| **Wi-Fi sniffer** | Works | **Real** |
 | Cortex-M with a debug probe | Works | `mock` |
 | Board with Linux: console, SSH, network | Works | Virtual |
 | Saleae, power supply, multimeter, thermal camera | Works | `mock` |

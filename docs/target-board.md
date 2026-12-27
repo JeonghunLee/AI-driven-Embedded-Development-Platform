@@ -55,18 +55,29 @@ flowchart LR
 
 ### Boards in Use
 
-Every board `Board-<name>` in your settings is supported if it has UART, SSH, JTAG, or SWD. `Board-ESP32` is the example that is connected here. For others, such as `Board-Linux` and `Board-Bench`, there are [example settings](workspace.md#example-settings), which are not tried with real hardware yet.
+Every board `Board-<name>` in your settings is supported if it has UART, SSH, JTAG, or SWD. `Board-ESP32` and `Board-ESP32-S3` are connected here. For others, such as `Board-Linux` and `Board-Bench`, there are [example settings](workspace.md#example-settings), which are not tried with real hardware yet.
 
 | Board | Real or virtual | What it does here | Connection |
 |---|---|---|---|
 | **ESP32** | Real | The board that is tested: `Board-ESP32` | USB-UART and USB-JTAG through an [FTDI adapter](test-framework/test-equipment.md#ftdi) |
-| **ESP32-S3** (DevKitC-1) | Real | The [Wi-Fi sniffer](test-framework/test-equipment.md#wi-fi-sniffer): it listens to the ESP32 | Its own USB port |
+| **ESP32-S3** (DevKitC-1) | Real | The second board, `Board-ESP32-S3`. It also works as the [Wi-Fi sniffer](test-framework/test-equipment.md#wi-fi-sniffer) and listens to the ESP32 | Its own USB port |
 | **ESP32**, imitated | Virtual | The same firmware without hardware: `Sim-ESP32` | QEMU |
 | **ARM64 with Linux** | Virtual | Linux with a console and a network: [`Sim-Linux`](tools/virtual-board.md#virtual-board-with-linux) | QEMU |
 | **Cortex-M3** | Virtual | A small example: `sim-1` | QEMU |
 
 !!! info "The ESP32-S3 is a board and an instrument"
-    It is a real board with its own firmware. In a test it **measures** another board, so its settings are in the test equipment, and the ESP32 is the **Target Board** of the result.
+    It is a real board with its own firmware, and has a `BOARD_ID` as every board. Its firmware makes it the instrument `wifi-sniffer`, which belongs to it:
+
+    ```toml
+    [devices.Board-ESP32-S3]
+    description = "ESP32-S3-DevKitC-1 with the firmware wifisniffer"
+    equipments = ["wifi-sniffer"]
+    ```
+
+    Both are **one hardware**: who locks the board also has the sniffer. In a test with `CT-SNIFFER-*` it **measures**, so the ESP32 is the **Target Board** of the result.
+
+!!! warning "What `Board-ESP32-S3` cannot do yet"
+    No UART, flash, or JTAG, because only its right USB port is connected. This port sends the Wi-Fi frames of **all devices around it**, so never enter it as `serial`: they would get into a log. For its log and for new firmware, connect the left port **UART**, see [USB Ports](test-framework/test-equipment.md#usb-ports-of-the-esp32-s3).
 
 ## Main MCP to Pipeline
 

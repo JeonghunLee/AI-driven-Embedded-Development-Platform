@@ -21,7 +21,7 @@ from typing import Any
 
 from mcp.server.mcpserver.exceptions import ToolError
 
-from main_mcp.config import DeviceEntry, PipelineConfig, PipelineStep, bus_bytes, load_config, load_pipelines, load_result_dir
+from main_mcp.config import DeviceEntry, PipelineConfig, PipelineStep, bus_bytes, has_connection, load_config, load_pipelines, load_result_dir
 from main_mcp.locks import Holder, LockManager, main_client
 from main_mcp.mcp_status import BUILD, DEBUG, NO_BOARD, PROFILING, device_mcp, is_board
 from main_mcp.sub_mcp import ask
@@ -663,7 +663,7 @@ def tested_hardware(config: PipelineConfig) -> tuple[str, str]:
     boards = [f"{name} (virtual)" if entries[name].target else name for name in names if is_board(entries[name])]
     instruments = [name for name in names if not is_board(entries[name])]
     if not boards:
-        boards = [f"{name}, connected to {used}" for used in instruments for name, entry in entries.items() if used in entry.equipments]
+        boards = [f"{name}, connected to {used}" for used in instruments for name, entry in entries.items() if used in entry.equipments and has_connection(entry)]  # a board that only measures is the instrument
     imitated = config.variables.get("FIXTURE_MODE") == "mock"
     return ", ".join(boards) or ("imitated (mock)" if imitated else "none"), ", ".join(instruments) or ("imitated (mock)" if imitated else "none")
 
