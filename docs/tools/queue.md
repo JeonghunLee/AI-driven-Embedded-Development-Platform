@@ -53,7 +53,7 @@ flowchart LR
     - Several jobs wait for the same board most of the time; `lnxdev-main_mcp status` shows them as `waiting 1.`, `waiting 2.`
     - Agents have to stay connected only to wait.
 
-    Then the queue of the local LLM is the example: an order (`fifo` or `priority`), a limit, and a job number, so that the agent can go on with other work. The status still decides whether the board is free.
+    Then the queue of the local LLM is the example: an order (`fifo` or `priority`), a limit, and a `RUN_ID`, so that the agent can go on with other work. The status still decides whether the board is free.
 
 ## No Deadlock
 

@@ -201,6 +201,44 @@ By default, WSL cannot reach an Ollama that listens on `127.0.0.1` of Windows. O
 
 <br/>
 
+To **delegate** means to hand over work. The AI agent says what to do, goes on with its own work, and reads a short report at the end:
+
+```mermaid
+flowchart LR
+    A["AI Agent <br/> delegate_work"] -->|"through SSH"| Q["WAIT <br/> until the board <br/> is free, lock it"]
+    subgraph Server["On the server, without the AI agent"]
+        Q --> R["RUN the pipeline, <br/> also many times"] --> U["Unlock <br/> the board"] --> L["LOCAL LLM <br/> sorts and sums up <br/> the logs"]
+    end
+    L --> P["Report"] -->|get_delegated_work| B["AI Agent <br/> finds the cause"]
+
+    classDef entry fill:#1c7ed633,stroke:#1c7ed6,stroke-width:2px
+    classDef result fill:#2f9e4433,stroke:#2f9e44,stroke-width:2px
+    classDef focus fill:#f08c0033,stroke:#f08c00,stroke-width:4px,font-weight:bold
+    class A,B entry
+    class Q,U,P result
+    class R,L focus
+    style Server fill:#f08c0011,stroke:#f08c00,stroke-dasharray:5 5
+```
+
+!!! info "How to read the picture"
+    | In the picture | Meaning |
+    |---|---|
+    | **`delegate_work`** | Returns a [`RUN_ID`](../ids.md) at once. The AI agent does not wait |
+    | **Wait, run, unlock** | A program does this, not the model. So a wrong answer cannot start a wrong command |
+    | **Local LLM** | Gets the errors and warnings from the logs, and sums them up. If there are none, it has nothing to do |
+    | AI agent at the end | Reads the short report, and opens a log only where the report points to |
+
+!!! question "delegate_work or run_pipeline"
+    Both run the same pipeline, and keep the results in the same way:
+
+    | | `run_pipeline` | **`delegate_work`** |
+    |---|---|---|
+    | Lock the board | The AI agent, before it | **By itself**: it waits, locks, and unlocks |
+    | Repeat | One run | **1 to 1000 runs**, with the failure rate |
+    | Read the logs | The AI agent | **The local LLM first**, then the AI agent only where needed |
+    | Commit and push | No | Only when you have asked for it |
+    | Best for | One quick run while you work on the board | Many runs, or a run beside other work |
+
 | Tool | Work |
 |---|---|
 | `delegate_work` | Run a [pipeline](pipeline.md) once or many times, summarize its logs, and optionally commit and push; with `continuous`, it only tests again while the source stays the same |
@@ -219,7 +257,7 @@ By default, WSL cannot reach an Ollama that listens on `127.0.0.1` of Windows. O
 
 | Behavior | Detail |
 |---|---|
-| Background | `ask_local_llm` returns a job number at once; the agent works on and collects the answers later |
+| Background | `ask_local_llm` returns a `RUN_ID` at once; the agent works on and collects the answers later |
 | Device | The job locks it, waits while it is in use, and releases it after the runs |
 | End | Jobs end when the agent disconnects |
 | Files | The server reads them, so the agent does not spend its own context on them |
