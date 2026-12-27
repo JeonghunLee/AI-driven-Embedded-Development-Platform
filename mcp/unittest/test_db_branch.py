@@ -499,7 +499,7 @@ def test_older_pages_get_the_titles_of_today(tmp_path, monkeypatch):
     assert titles_of_today(list(new), data, tmp_path / "r.md") == new  # a page of today stays as it is
 
 
-def test_every_result_has_its_date_and_run_time(tmp_path, monkeypatch):
+def test_every_result_has_its_date_and_run_time(remote, tmp_path, monkeypatch):
     monkeypatch.syspath_prepend(Path(__file__).parents[2] / "scripts")
     from add_results import when
 
