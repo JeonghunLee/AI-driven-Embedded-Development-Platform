@@ -1,0 +1,6 @@
+.                                                                        [100%]
+PASS DV-DRC-004 MOCK
+  holes 7
+  front_ring_mm 0.35
+  back_ring_mm 0.35
+1 passed in 0.86s
