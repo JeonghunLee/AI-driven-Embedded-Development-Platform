@@ -176,7 +176,7 @@ def test_status_during_a_lock_and_a_pipeline(config, connect, tmp_path):
             assert locked["Target Board MCP sim-1"] == ("busy", ["claude: find a crash"])
             assert locked["Build MCP"] == ("idle", [])
 
-            await call(claude, "run_pipeline", pipeline="measure")
+            run = await call(claude, "run_pipeline", pipeline="measure")
             async with asyncio.timeout(10):
                 while "build.wait" not in str((running := await read(codex))["Build MCP"]):
                     await asyncio.sleep(0.05)
