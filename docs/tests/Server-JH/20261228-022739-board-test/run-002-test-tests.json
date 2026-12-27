@@ -1,0 +1,42 @@
+{
+  "run_id": "20261228-022739-board-test",
+  "server": "Server-JH",
+  "started": "2026-12-28T02:27:43+09:00",
+  "step": "test.tests",
+  "status": "passed",
+  "seconds": 3.4,
+  "values": {},
+  "tests": {
+    "CT-PROFILE-007": {
+      "mode": "mock",
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 2.009,
+      "values": {
+        "mbit_per_s": [
+          7222.13181149116,
+          8732.540253162786,
+          8732.540253162786
+        ],
+        "repeated_packets": [
+          0,
+          0,
+          0
+        ]
+      },
+      "description": "Measure with iperf3 how fast TCP is inside the server",
+      "category": "timing",
+      "fixture_id": "",
+      "picture": "Above, one bar for the speed in each part of the time, from 0; the green line is the average. Bars of the same height are good. A short bar means that the sender had to wait, for example because the processor was busy or packets were lost. Below, each point is the change to the bar before in percent: near 0 is steady.",
+      "sources": "",
+      "why": "",
+      "measured": "",
+      "terms": {},
+      "hw_ids": []
+    }
+  },
+  "failure": "",
+  "issues": [],
+  "log": "run-002-test-tests.log"
+}
