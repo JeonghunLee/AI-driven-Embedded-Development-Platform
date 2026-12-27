@@ -4,6 +4,7 @@ This branch belongs to Server-JH: only this server writes here. Do not merge, ed
 
 | Job | Server | CT_ID or DV_ID | Test Pipeline | Board | Result | Failed runs |
 |---|---|---|---|---|---|---|
+| [20261228-020335-PL-C-Profile](docs/tests/Server-JH/20261228-020335-PL-C-Profile.md) | Server-JH | - | PL-C-Profile | no board | **passed** | 0 of 2 |
 | [20261228-020323-PL-C-Check](docs/tests/Server-JH/20261228-020323-PL-C-Check.md) | Server-JH | - | PL-C-Check | no board | **passed** | 0 of 2 |
 | [20261228-020313-PL-server-check](docs/tests/Server-JH/20261228-020313-PL-server-check.md) | Server-JH | - | PL-server-check | no board | **passed** | 0 of 2 |
 | [20261228-020251-PL-hello](docs/tests/Server-JH/20261228-020251-PL-hello.md) | Server-JH | - | PL-hello | MOCK BD-Sim-1 | **passed** | 0 of 2 |
@@ -103,6 +104,5 @@ This branch belongs to Server-JH: only this server writes here. Do not merge, ed
 | [20261228-012953-PL-ESP32-Crash](docs/tests/Server-JH/20261228-012953-PL-ESP32-Crash.md) | Server-JH | - | PL-ESP32-Crash | HIL BD-ESP32 | **passed** | 0 of 3 |
 | [20261228-012917-PL-ESP32-Check](docs/tests/Server-JH/20261228-012917-PL-ESP32-Check.md) | Server-JH | - | PL-ESP32-Check | HIL BD-ESP32 | **passed** | 0 of 3 |
 | [20261228-012842-PL-ESP32-Check](docs/tests/Server-JH/20261228-012842-PL-ESP32-Check.md) | Server-JH | - | PL-ESP32-Check | HIL BD-ESP32 | **passed** | 0 of 3 |
-| [20261228-012832-CD-ESP32-001](docs/tests/Server-JH/20261228-012832-CD-ESP32-001.md) | Server-JH | - | CD-ESP32-001 | HIL BD-ESP32 | **passed** | 0 of 1 |
 
-The latest 100 of 168 reports. All are in `docs/tests`.
+The latest 100 of 169 reports. All are in `docs/tests`.
