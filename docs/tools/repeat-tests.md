@@ -8,8 +8,10 @@
 
 ```mermaid
 flowchart LR
-    ISSUE["GitHub issue <br/> test:repeat"] --> RUN["lnxdev-mcp-issues <br/> repeats the test <br/> or the pipeline"]
-    RUN --> OK{"All passed?"}
+    ISSUE["GitHub issue <br/> test:repeat"] --> RUN["lnxdev-mcp-issues <br/> finds the issue"]
+    RUN --> MAIN["MAIN MCP <br/> registers the job, <br/> reserves the board"]
+    MAIN --> PR["Pipeline Runner <br/> repeats the test <br/> or the pipeline"]
+    PR --> OK{"All passed?"}
     OK -->|yes| PASS["test:passed"]
     OK -->|no| LLM["Local LLM <br/> groups failures"]
     LLM --> AGENT["needs-agent <br/> AI agent analyzes"]
@@ -19,8 +21,19 @@ flowchart LR
     classDef focus fill:#f08c0033,stroke:#f08c00,stroke-width:4px,font-weight:bold
     class ISSUE entry
     class PASS,LLM,AGENT result
-    class RUN focus
+    class RUN,PR mcp
+    class MAIN focus
+    classDef mcp fill:#f08c0033,stroke:#f08c00,stroke-width:2px
 ```
+
+!!! info "What the picture shows"
+    | Step | Who does it |
+    |---|---|
+    | 1. Find the issue | `lnxdev-mcp-issues` on the server asks GitHub every 10 minutes. No AI agent and no SSH is needed |
+    | **2. Reserve the board** | The **Main MCP**. If another job uses the board, a pipeline is tried again after 10 minutes, and a test waits for its instrument up to 10 minutes |
+    | 3. Build, flash, test | The Pipeline Runner |
+    | **4. Show status and result** | The **Main MCP**: `get_job_status` and `get_job_results` show this job to every agent |
+    | 5. Answer | A comment in the issue. Failures are summarized by the local LLM |
 
 !!! info "Terms"
     | Term | Meaning |

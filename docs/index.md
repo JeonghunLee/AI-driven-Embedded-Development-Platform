@@ -177,7 +177,7 @@ A self-hosted runner of GitHub Actions runs fixed steps on a computer with board
 
 <br/>
 
-The local LLM and all MCP servers run on the **Linux development server**; the AI agents are remote. The **Main MCP** (Master) decides what runs. Most of the work is a **pipeline**, which runs without MCP. Single jobs go to the **Sub MCPs** (Slaves).
+The local LLM and all MCP servers run on the **Linux development server**; the AI agents are remote and reach it **only through SSH**. The **Main MCP** (Master) decides what runs. Most of the work is a **pipeline**, which runs without MCP. Single jobs go to the **Sub MCPs** (Slaves).
 
 !!! info "The whole system"
     What works today, with its limits, is listed in [Main MCP](tools/main-mcp.md#available-now) and [Sub MCP](tools/sub-mcp.md#available-now).
@@ -237,7 +237,7 @@ flowchart LR
 
 | Rule | Detail |
 |---|---|
-| One way in | Agents talk only to the Main MCP, never to a Sub MCP |
+| **One way in** | Agents connect only through SSH. Their MCP requests go to the Main MCP, never to a Sub MCP |
 | **Status** | All connections see the same one, so a board is given to one job at a time |
 | One agent for each project | A rule for the agents |
 
