@@ -57,7 +57,7 @@ nav:
       - Linux Analysis: linux-analysis.md
   - Test Results:
       - Overview: tests/index.md
-      - Remote Server:      # scripts/add_results.py adds one entry for each server
+      - Results by Server:      # scripts/add_results.py adds one entry for each server
           - All Servers: tests/remote-server.md
       - Pytest Results: tests/pytest-results.md
       - Pipeline Results: tests/pipeline-results.md

@@ -1,4 +1,4 @@
-"""Describe this server for the page Remote Server: system, programs, interfaces, and equipment.
+"""Describe this server for the page Results by Server: system, programs, interfaces, and equipment.
 
 The page can be public, so nothing here names the host, an address, an account, a port, or a serial number. It opens no
 device and changes nothing.

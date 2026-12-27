@@ -14,7 +14,7 @@
 |---|---|
 | **[Pytest Results](pytest-results.md)** | Tests of the Target Board and its instruments, by Test ID |
 | **[Pipeline Results](pipeline-results.md)** | Several steps in order, such as build, flash, and test, by pipeline |
-| **[Remote Server](remote-server.md)** | Operating system, installed programs, interfaces, and equipment of the server that ran the tests |
+| **[Results by Server](remote-server.md)** | Operating system, installed programs, interfaces, and equipment of the server that ran the tests |
 
 Each result names its **Target Board**, the equipment, the mode (`mock` or `hil`), and the tested commit, and leads back to these pages.
 
@@ -76,7 +76,7 @@ What a job stores on the branch, in `docs/tests/<server>/`:
 | `<job_id>/*.svg` | **Captures**: the pictures of the last run |
 | `<job_id>/*.log` | **Log**: the related logs of the last run and of the first failed run, the last 300 lines of each. Only with `publish_details = true` |
 | `settings/` | The [settings files](remote-server.md#saved-settings) and own pipelines of the server, without private values |
-| `server.json` | What the server says about itself, see [Remote Server](remote-server.md) |
+| `server.json` | What the server says about itself, see [Results by Server](remote-server.md) |
 
 !!! info "Log and JSON on a result page"
     A **log** is what a step has written, such as the output of pytest or the text of the USB-UART. It shows why a run has failed. The **JSON** has the same numbers as the page, in a form that a program can read. Both are closed boxes at the end of each result page: click one to open it.

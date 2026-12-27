@@ -133,7 +133,7 @@ def test_logs_are_files_on_the_branch(remote, tmp_path, monkeypatch):
     clone.mkdir()
     git("init", "--quiet", folder=clone)
     git("remote", "add", "origin", str(remote), folder=clone)
-    (clone / "mkdocs.yml").write_text("repo_url: https://github.com/owner/name\nnav:\n      - Remote Server:\n          - All Servers: tests/remote-server.md\n")
+    (clone / "mkdocs.yml").write_text("repo_url: https://github.com/owner/name\nnav:\n      - Results by Server:\n          - All Servers: tests/remote-server.md\n")
     for name in ("index.md", "pytest-results.md", "pipeline-results.md", "remote-server.md"):
         (tmp_path / name).write_text("<!-- result-tabs -->")
     script = Path(__file__).parents[2] / "scripts" / "add_results.py"
@@ -266,7 +266,7 @@ def test_results_in_the_documentation(remote, tmp_path, monkeypatch):
     for name in ("index.md", "pytest-results.md", "pipeline-results.md", "remote-server.md"):
         (tmp_path / name).write_text("# Test Results\n\n<!-- result-tabs -->\n<!-- issue-table -->\n## Local\n<!-- db-list -->\n<!-- server-list -->\n### Continuous\n<!-- continuous-table -->\n### Recent\n<!-- recent-table -->\n")
     script = Path(__file__).parents[2] / "scripts" / "add_results.py"
-    (clone / "mkdocs.yml").write_text("repo_url: https://github.com/owner/name\nnav:\n      - Remote Server:\n          - All Servers: tests/remote-server.md\n      - Next: a.md\n")
+    (clone / "mkdocs.yml").write_text("repo_url: https://github.com/owner/name\nnav:\n      - Results by Server:\n          - All Servers: tests/remote-server.md\n      - Next: a.md\n")
     subprocess.run([sys.executable, str(script), "--index", str(index)], cwd=clone, check=True)
     menu = "          - All Servers: tests/remote-server.md\n          - server-a: tests/server-a/server.md\n      - Next: a.md\n"
     assert (clone / "mkdocs.yml").read_text().endswith(menu)
