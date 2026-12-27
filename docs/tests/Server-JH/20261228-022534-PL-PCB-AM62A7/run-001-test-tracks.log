@@ -1,0 +1,14 @@
+..                                                                       [100%]
+PASS DV-SIM-010 MOCK
+  largest_difference_percent 3.6
+PASS DV-DRC-008 MOCK
+  lpddr4_byte_0_ps 0.16
+  lpddr4_byte_1_ps 0.42
+  lpddr4_byte_2_ps 0.12
+  lpddr4_byte_3_ps 0.21
+  lpddr4_clock_and_commands_ps 0.26
+  usb_0_ps 0.05
+  usb_1_ps 2.05
+  camera_ps 0.67
+  hdmi_ps 0.26
+2 passed in 6.59s
