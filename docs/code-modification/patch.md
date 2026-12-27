@@ -36,7 +36,7 @@ flowchart LR
 |---|---|
 | **proposed** | Waits for your approval |
 | **approved** | The source is being changed |
-| **verified** | Has passed CI, CD, and CT |
+| **verified** | Has passed CI, CD, and CT, with a [build that has the patch](approval.md#what-the-server-checks) |
 | **rejected** | Not approved, or it has not helped. It stays, so that nobody tries it again |
 
 ## Tools

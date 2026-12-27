@@ -3,6 +3,7 @@
 import json
 import re
 import shutil
+import subprocess
 from datetime import datetime, timedelta
 from pathlib import Path
 
@@ -33,6 +34,41 @@ def job(folder, name, minutes=0, mode="mock", **tests):
 
 def report(records, job_id, tests=(), title="UART loses a byte", cause="It does not wait.", places=("src/uart.c:42",), commit="6a48ae7"):
     return records.report_bug(title, job_id, list(tests), cause, list(places), commit, 12, "claude")
+
+
+def ran(folder, job_id, **builds):
+    (folder / BOARD / job_id / "run-001").mkdir()
+    (folder / BOARD / job_id / "run-001" / "report.json").write_text(json.dumps({"builds": {key.replace("_", "-"): value for key, value in builds.items()}}))
+    return job_id
+
+
+def test_the_tested_build_must_have_the_patch(records, tmp_path):
+    project = tmp_path / "project"
+
+    def git(*arguments):
+        return subprocess.run(["git", "-C", project, "-c", "user.name=a", "-c", "user.email=a@example.com", *arguments], check=True, capture_output=True, text=True).stdout.strip()
+
+    def commit(text):
+        (project / "src" / "uart.c").write_text(text)
+        git("add", "src")
+        git("commit", "-qm", text)
+        return git("rev-parse", "--short=7", "HEAD")
+
+    (project / "src").mkdir()
+    git("init", "-q")
+    old, other, new = commit("old\n"), commit("other\n"), commit("new\n")
+    failed = ran(tmp_path, job(tmp_path, "first", -5, mode="hil", CT_UART_001=(0, 1)), CD_HELLO_001=f"CI-HELLO-001@{old}")
+    patch = records.propose_patch(report(records, failed, commit=old).bug_id, "Wait", DIFF, "claude")
+    records.update_patch(patch.patch_id, "approved", "", "", "", "claude")
+    for minutes, build, change, reason in ((1, old, "", "is the build with BUG-UART-001"), (2, other, "", "is not in the commit"), (3, new, other, "not the commit"), (4, None, "", "does not tell which build")):
+        tested = job(tmp_path, "again", minutes, mode="hil", CT_UART_001=(1, 0))
+        if build:
+            ran(tmp_path, tested, CD_HELLO_001=f"CI-HELLO-001@{build}")
+        with pytest.raises(ToolError, match=reason):
+            records.update_patch(patch.patch_id, "verified", "", tested, change, "claude")
+    good = ran(tmp_path, job(tmp_path, "good", 5, mode="hil", CT_UART_001=(1, 0)), CD_HELLO_001=f"CI-HELLO-001@{new}")
+    assert records.update_patch(patch.patch_id, "verified", "", good, new, "claude").tested == f"CI-HELLO-001@{new}"
+    assert git("status", "--porcelain", "--", "src") == ""
 
 
 def test_a_job_of_the_same_second_is_not_after_the_approval(records, tmp_path):

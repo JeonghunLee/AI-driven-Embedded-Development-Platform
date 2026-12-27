@@ -10,8 +10,10 @@ import fcntl
 import json
 import os
 import re
+import subprocess
+import tempfile
 from collections.abc import Iterator
-from contextlib import contextmanager
+from contextlib import contextmanager, suppress
 from dataclasses import asdict, dataclass, field
 from datetime import datetime
 from pathlib import Path
@@ -66,6 +68,7 @@ class Patch:
     approved: str = ""  # time, as at the start of a job_id
     verified_job: str = ""
     commit: str = ""  # of the change
+    tested: str = ""  # the build that has passed, such as CI-HELLO-001@6a48ae7
     # A copy of what the bug says, because the project is also read where result/ does not exist
     bug: str = ""  # its title
     mode: str = ""
@@ -149,6 +152,7 @@ class Records:
                 raise ToolError("Write the reason, so that nobody tries this patch again.")
             if state == "verified":
                 self._check(bug, patch, job_id)
+                patch.tested = self._check_build(bug, patch, job_id, commit)
                 patch.verified_job, bug.state = job_id, "closed"
                 results = self._tests(job_id)
                 for test in patch.tests:
@@ -156,7 +160,7 @@ class Records:
             if state == "approved":
                 patch.approved = f"{datetime.now():%Y%m%d-%H%M%S}"
             patch.state, patch.commit = state, commit or patch.commit
-            why = " ".join(reason.split())[:500] or (f"passed in {job_id}" if state == "verified" else "")
+            why = " ".join(reason.split())[:500] or (f"passed in {job_id} with {patch.tested or 'a source that the job does not name'}" if state == "verified" else "")
             patch.history.append(f"{_now()} {state}, written by {agent}" + (f": {why}" if why else ""))
             self._save(patch)
             self._save(bug)
@@ -198,6 +202,36 @@ class Records:
                 raise ToolError(f"{name} has failed in {test['failed']} runs of {job_id}, so {bug.bug_id} is not fixed. Reject the patch and propose another one.")
             if test["passed"] < bug.runs:
                 raise ToolError(f"{name} has passed only {test['passed']} times in {job_id}. {bug.bug_id} was found in {bug.runs} runs, so repeat it as often.")
+
+    def _builds(self, job_id: str) -> set[str]:
+        """Return which builds the runs of a job have used, such as CI-HELLO-001@6a48ae7."""
+        found = set()
+        with suppress(ToolError):
+            for path in find_job(self._results, job_id).glob("run-*/report.json"):
+                with suppress(OSError, ValueError, AttributeError):
+                    for name, build in json.loads(path.read_text(encoding="utf-8")).get("builds", {}).items():
+                        found.add(build if "@" in build else f"{name}@{build}")
+        return found
+
+    def _check_build(self, bug: Bug, patch: Patch, job_id: str, commit: str) -> str:
+        """The tested build must not be the one with the bug, and if its commit is known, the patch must be in it."""
+        builds = self._builds(job_id)
+        if not builds:
+            if bug.mode == "hil":
+                raise ToolError(f"{job_id} does not tell which build was on the board. Run the CI_ID, the CD_ID, and the test in one pipeline.")
+            return ""
+        old = self._builds(bug.job_id)
+        for build in sorted(builds):
+            ci_id, _, source = build.partition("@")
+            if len([other for other in builds if other.startswith(f"{ci_id}@")]) > 1:
+                raise ToolError(f"The runs of {job_id} have used several builds of {ci_id}. Test one build as often as needed.")
+            if build in old or bug.commit and _same(source, bug.commit):
+                raise ToolError(f"{job_id} has tested {build}, which is the build with {bug.bug_id}. Build the changed source first.")
+            if commit and COMMIT.fullmatch(source) and not _same(source, commit):
+                raise ToolError(f"{job_id} has tested {build}, not the commit {commit}.")
+            if COMMIT.fullmatch(source) and self._pages and not _contains(self._pages.parent, source, patch.diff):
+                raise ToolError(f"{patch.patch_id} is not in the commit {source} that {job_id} has tested. If the change became another one, propose it.")
+        return ", ".join(sorted(builds))
 
     def bugs(self) -> list[Bug]:
         return [Bug(**data) for data in _read_all(self._results, BUG_ID, "bugs", "bug.json")]
@@ -287,7 +321,7 @@ def patch_page(patch: Patch) -> str:
         ("PATCH_ID", patch.patch_id), ("State", f"**{patch.state}**"), ("BUG_ID", f"{patch.bug_id}: {patch.bug}" if patch.bug else patch.bug_id),
         ("ISSUE_ID", f"#{patch.issue}" if patch.issue else ""), ("TEST_ID", ", ".join(test["test_id"] for test in patch.tests)),
         ("Fixture Mode", patch.mode), ("Analysis", _cell(patch.root_cause)), ("Source", ", ".join(f"`{place}`" for place in patch.references)),
-        ("Fix", patch.summary), ("Commit", patch.commit), ("Failed in", patch.failed_job), ("Verified in", patch.verified_job),
+        ("Fix", patch.summary), ("Commit", patch.commit), ("Failed in", patch.failed_job), ("Verified in", patch.verified_job), ("Tested build", patch.tested),
     ]  # fmt: skip
     tests = "| TEST_ID | What it tests | Before the patch | After the patch |\n|---|---|---|---|\n" + "".join(
         f"| {test['test_id']} | {_cell(test['description']) or '-'} | {test['before']} | {test['after'] or 'Not verified yet'} |\n" for test in patch.tests
@@ -322,6 +356,22 @@ def public_patches(patches: list[Patch], details: bool) -> list[dict]:
         | {key: [redact(text) for text in value] if isinstance(value := getattr(patch, key), list) else redact(value) for key in texts}
         for patch in patches
     ]
+
+
+def _same(source: str, commit: str) -> bool:
+    """A commit can be written with more or fewer digits."""
+    return bool(COMMIT.fullmatch(source)) and (source.startswith(commit) or commit.startswith(source))
+
+
+def _contains(project: Path, commit: str, diff: str) -> bool:
+    """Tell whether a commit has the change of a diff. A commit of another repository says nothing against it."""
+    git = ["git", "-C", str(project)]
+    with tempfile.TemporaryDirectory(prefix="patch-") as folder:
+        environment = {**os.environ, "GIT_INDEX_FILE": f"{folder}/index"}  # so the project itself stays as it is
+        if subprocess.run([*git, "read-tree", commit], env=environment, stdin=subprocess.DEVNULL, capture_output=True, timeout=60).returncode:
+            return True
+        apply = [*git, "apply", "--cached", "--reverse", "--check", "-"]
+        return not subprocess.run(apply, env=environment, input=diff.rstrip("\n").encode() + b"\n", capture_output=True, timeout=60).returncode
 
 
 def _result(test: dict) -> str:
