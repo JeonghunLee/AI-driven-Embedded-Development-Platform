@@ -27,7 +27,7 @@ The bug was found in a job on the server itself, without an issue.
 
 ### Continuous Patches
 
-One row for each patch, also those of GitHub issues, with its state today.
+One row for each patch, also those of GitHub issues, with its state today. **Log** and **JSON** are of the job that has verified the patch, or before that of the one that has failed.
 
 <!-- continuous-table -->
 

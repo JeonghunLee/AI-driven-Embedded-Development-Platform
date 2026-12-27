@@ -346,7 +346,7 @@ def test_wrong_bus_steps(entry, reason):
         _parse_step("test.a", "a", entry)
 
 
-@pytest.mark.parametrize("entry", ['digilent = "a b"', "digilent = 210321", 'digilent = "auto"\nserial = "/dev/x"'])
+@pytest.mark.parametrize("entry", ['digilent = "a b"', "digilent = 210321", 'digilent = "auto"\nserial = "/dev/x"', 'digilent = "auto"\nopenocd = "x.cfg"'])
 def test_wrong_configuration(tmp_path, monkeypatch, entry):
     path = tmp_path / "devices.toml"
     path.write_text(f"[devices.scope]\n{entry}\n")

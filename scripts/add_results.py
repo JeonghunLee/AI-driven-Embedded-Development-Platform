@@ -940,13 +940,13 @@ def patch_parts(patches: list[tuple[str, dict]], results: list[dict], known: dic
     """Return the tables of the page Patch Results. patches has the name of the server and what it has published of a patch."""
     if not patches:
         return dict.fromkeys(("issue-table", "db-list", "server-list", "continuous-table", "recent-table"), "There are no patches yet.") | {"patch-details": ""}
-    jobs = {data["run_id"]: data["server"] for data in results}
+    runs = {data["run_id"]: data for data in results}
     of_issues, local, rows, recent, details = [], [], [], [], []
     url = repository()
     for server, patch in sorted(patches, key=lambda entry: (entry[1]["date"], entry[1]["patch_id"]), reverse=True):
         def job(key: str) -> str:
             name = _text(patch[key])
-            return f"[{name}]({jobs[name]}/{name}.md)" if name in jobs else name or "-"
+            return f"[{name}]({runs[name]['server']}/{name}.md)" if name in runs else name or "-"
 
         issue = {"run_id": "", "issue": patch["issue"]}
         title = f"{_text(patch['patch_id'])} on {known.get(server, server)}"
@@ -955,7 +955,9 @@ def patch_parts(patches: list[tuple[str, dict]], results: list[dict], known: dic
         branch = patch.get("db_branch", "-")
         stored = f"[{branch}]({url}/blob/{branch}/{RESULTS}/{server}/{PATCH_FILE})" if url and branch != "-" else branch
         name, bug, state = f"**[{_text(patch['patch_id'])}](#{anchor})**", _text(patch["bug_id"]), f"**{_text(patch['state'])}**"
-        place = [_text(patch["mode"]), _text(patch["date"]), server_link(server, known), stored]
+        run = runs.get(_text(patch["verified_run"])) or runs.get(_text(patch["failed_run"]))  # the newest one of the two
+        files = job_cells(run, [test["test_id"] for test in tests if test["test_id"] in run.get("tests", {})]).split(" | ") if run else ["-", "-"]
+        place = [*files, _text(patch["mode"]), _text(patch["date"]), server_link(server, known), stored]
         found = "<br/>".join(_text(test["test_id"]) for test in tests)
         rows.append(_line([name, state, bug, found, "<br/>".join(_text(test["description"]) or "-" for test in tests), _text(patch.get("root_cause", "")) or "Only on the server", *place]))
         ends = ["<br/>".join(_text(test[key]) or "Not verified yet" for test in tests) for key in ("before", "after")]
@@ -979,11 +981,11 @@ def patch_parts(patches: list[tuple[str, dict]], results: list[dict], known: dic
         details.append("")
     states = [patch["state"] for _, patch in patches]
     count = f"**Patches: {len(patches)}**, " + ", ".join(f"{states.count(state)} {state}" for state in ("proposed", "approved", "verified", "rejected")) + "."
-    columns = "PATCH_ID | State | BUG_ID | CT_ID or DV_ID | Before the patch | After the patch | Mode | Date | Server | DB Branch |"
+    columns = "PATCH_ID | State | BUG_ID | CT_ID or DV_ID | Before the patch | After the patch | Log | JSON | Mode | Date | Server | DB Branch |"
     return {
         "issue-table": _table(f"| GitHub Issue | {columns}", of_issues) if of_issues else "There are no patches of GitHub issues yet.",
         **place_parts(local, known, servers, "Patches"),
-        "continuous-table": f"{count}\n\n" + _table("| PATCH_ID | State | BUG_ID | CT_ID or DV_ID | What it tests | Analysis | Mode | Date | Server | DB Branch |", rows),
+        "continuous-table": f"{count}\n\n" + _table("| PATCH_ID | State | BUG_ID | CT_ID or DV_ID | What it tests | Analysis | Log | JSON | Mode | Date | Server | DB Branch |", rows),
         "recent-table": recent_table(f"| {columns}", recent),
         "patch-details": "\n".join(details),
     }
