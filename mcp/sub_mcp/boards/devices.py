@@ -25,6 +25,7 @@ from main_mcp.config import DeviceEntry, PipelineConfig, PipelineStep, bus_bytes
 from main_mcp.locks import Holder, LockManager, main_client
 from main_mcp.mcp_status import BUILD, DEBUG, NO_BOARD, PROFILING, device_mcp, is_board
 from main_mcp.sub_mcp import ask
+from pipeline_runner.result_folders import board_of, board_of_job
 from pipeline_runner.pipeline import NotAvailable, PipelineRuns
 from sub_mcp.boards.console import log_in
 from sub_mcp.boards.qemu import ESP32, QemuTarget, read_firmware
@@ -497,7 +498,7 @@ def _capture_logic(device: str, digital: list[int], analog: list[int], seconds: 
     files: dict[str, str | None] = {"svg": None, "vcd": None, "analog_svg": None}
     if results := load_result_dir():
         now = datetime.now()
-        base = results / "captures" / f"{now:%Y%m%d-%H%M%S-%f}-{device}"
+        base = results / board_of(device) / "captures" / f"{now:%Y%m%d-%H%M%S-%f}-{device}"
         title = f"{device}, {now:%Y-%m-%d %H:%M:%S}"
         texts = {}
         if digital:
@@ -598,7 +599,7 @@ def _capture_waveform(device: str, channels: list[int], sample_rate: float, samp
     if results := load_result_dir():
         now = datetime.now()
         part = important_part(columns, [entry.frequency_hz for entry in described], rate, 0.01 * range_volts)
-        base = results / "captures" / f"{now:%Y%m%d-%H%M%S-%f}-{device}"
+        base = results / board_of(device) / "captures" / f"{now:%Y%m%d-%H%M%S-%f}-{device}"
         try:
             files = save_capture(base, f"{device}, {now:%Y-%m-%d %H:%M:%S}", channels, rate, columns, part)
         except OSError as exc:
@@ -812,6 +813,9 @@ class PipelineActions:
 
     def label(self, config: PipelineConfig) -> str:
         return board_label(config)
+
+    def folder(self, config: PipelineConfig) -> str:
+        return board_of_job(config, _other_devices(config))
 
     def begin(self, device: str) -> None:
         board_job(device, "begin_run")

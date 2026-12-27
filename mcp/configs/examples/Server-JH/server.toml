@@ -14,7 +14,7 @@ pipelines_dir = "{mcp}/pipeline_runner"
 workspace = "~/workspace"
 # Your project for the target board; replace project-main with its name
 project = "{workspace}/project-main"
-# Reports, logs, captures, and drafts
+# One folder for each board, with its jobs, builds, bugs, patches, reports, captures, and drafts
 result = "{workspace}/result"
 # Settings, pipelines, tools, and files of the MCPs that are running
 mcp = "{workspace}/mcp"
@@ -32,7 +32,7 @@ queue = "fifo"          # or "priority": high before normal before low
 queue_limit = 3         # with this many waiting jobs, agents do the work themselves
 think = false           # some models reason anyway
 # The only directory that the local LLM may write files to
-output_dir = "{result}/drafts"
+output_dir = "{result}/*/drafts"  # * is a board, or no-board
 
 # What agents can use of the official GitHub MCP, with lnxdev-github-mcp.
 [github]

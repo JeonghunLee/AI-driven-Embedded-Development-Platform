@@ -359,11 +359,11 @@ def handle(config: IssuesConfig, number: int, labels: set[str], received: dateti
                     summary = summarize_issue(number, failures)
                     details += f"\n## Summary by the local LLM (unverified)\n\n```text\n{summary}\n```\n"
             if results := load_result_dir():
-                folder = results / "reports"
+                folder = results / job.folder / "reports"
                 folder.mkdir(parents=True, exist_ok=True)
                 name = f"{datetime.now():%Y%m%d-%H%M%S}-issue-{number}.md"
                 (folder / name).write_text(text + details, encoding="utf-8")
-                text += f"\nFull report: `result/reports/{name}` on the development server.\n"
+                text += f"\nFull report: `result/{job.folder}/reports/{name}` on the development server.\n"
             if config.publish_details:
                 text += redact(details)[:50_000]
             if all(report.passed for report in reports):

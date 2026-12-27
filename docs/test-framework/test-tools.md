@@ -450,7 +450,7 @@ Tests with an oscilloscope, a logic analyzer, or a simulation save two files for
 
 ```bash
 sudo apt install gtkwave
-gtkwave ~/workspace/result/<job_id>/run-001/test/CT-DIGILENT-004-1.vcd
+gtkwave ~/workspace/result/<BOARD_ID>/<JOB_ID>/run-001/test/CT-DIGILENT-004-1.vcd
 ```
 
 Double-click a signal to show it. For voltages, select `Data Format`, then `Analog` and `Step` in its context menu.
@@ -628,6 +628,24 @@ With `--exit-code-violations`, a broken rule fails the step.
 | `CT-PCB-008` | Gives the circuit diagram itself to [ngspice](#ngspice). So a wrong value in the drawing is found, and nobody types the circuit again |
 | `CT-PCB-009` | [Changes a value](#change-and-simulate-again) in the diagram and simulates again, three times |
 | `CT-PCB-010` | **Compares** the layout with the diagram, and lists the parts to buy. Then a value, a part, and a connection are wrong, and all three must be found |
+
+#### Versions of a Design
+
+A **PCB_ID** is one version of a board: `PCB-AM62A7-001`, then `-002` after an improvement. They are defined in `mcp/pipeline_runner/pcb_ids.toml`:
+
+```toml
+[PCB-AM62A7-002]
+description = "Own board, from the reference board of TI"
+based_on = "PCB-AM62A7-001"
+changes = "Without HDMI"
+tests = ["CT-PCB-019"]
+```
+
+| Rule | Why |
+|---|---|
+| **Never change an old version**, add the next number | You can go back, and see which change has made a result better or worse |
+| The results are in `result/pcb/<PCB_ID>/` | The versions can be compared |
+| If several versions name the same test, the newest one gets the result | The test itself decides which files it reads, so change it together with the version |
 
 To check your own design, copy its folder to `mcp/pytest/test_tools/pcb/<name>/`, and use `fixture_025.kicad.project("<name>")` in a test.
 

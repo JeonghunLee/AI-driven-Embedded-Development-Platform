@@ -748,7 +748,7 @@ class RecordedWaveform:
 
 @mcp.tool(annotations=ToolAnnotations(read_only_hint=False, destructive_hint=False))
 def get_waveform(
-    file: Annotated[str, Field(description=".vcd file of run_rtl_simulation, or another one in result/captures")],
+    file: Annotated[str, Field(description=".vcd file of run_rtl_simulation, or another one in captures/ of a board")],
     signals: Annotated[list[str], Field(max_length=32, description="Signals of the top module; empty: the first 16")] = [],
     start_ns: Annotated[float, Field(ge=0)] = 0,
     end_ns: Annotated[float | None, Field(gt=0, description="None: until the end")] = None,
@@ -1046,6 +1046,7 @@ def delegate_work(
     on = f" on {config.device}" if board else ""
     what = f"Run pipeline {pipeline}{on}{times} in {config.directory}{', commit' * commit}{', push' * push}"
     ticket = Ticket(llm, _agent(ctx), what, priority, waits=False)
+    ticket.folder = results.folder
     device = _device_for(ticket, config.device)
     job_id = _start(
         "work",
@@ -1100,7 +1101,7 @@ def get_bugs(
 @mcp.tool(annotations=ToolAnnotations(read_only_hint=False, destructive_hint=False))
 def report_bug(
     title: Annotated[str, Field(description="One line, such as: UART loses the last byte")],
-    job_id: Annotated[str, Field(description="Folder name in result/ of the job in which the test has failed")],
+    job_id: Annotated[str, Field(description="JOB_ID, the folder name of the job in which the test has failed")],
     root_cause: Annotated[str, Field(description="Why it fails, and what proves it")],
     references: Annotated[list[str], Field(description="Places in the source, such as src/uart.c:42")],
     ctx: Context,

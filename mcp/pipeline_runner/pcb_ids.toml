@@ -1,0 +1,16 @@
+# PCB_ID: each version of a circuit board while it is still a design. The number is the version: a better board gets the next one.
+#
+#   description  what the board is
+#   changes      what is different from the version before
+#   based_on     the PCB_ID that it was made from; leave it out for the first version
+#   tests        the TEST_IDs that check this design. If several versions have the same test, the newest one gets the result
+#
+# Results are in result/pcb/<PCB_ID>/, so the versions can be compared. Never change an old version: add a new one.
+
+[PCB-FILTER-001]
+description = "Low-pass filter, the small example in mcp/pytest/test_tools/pcb/filter"
+tests = ["CT-PCB-001", "CT-PCB-003", "CT-PCB-004", "CT-PCB-005", "CT-PCB-006", "CT-PCB-007", "CT-PCB-008", "CT-PCB-009", "CT-PCB-010"]
+
+[PCB-AM62A7-001]
+description = "Reference board of TI for the AM62A7, as TI publishes it: the start of an own design"
+tests = ["CT-PCB-016", "CT-PCB-017", "CT-PCB-018", "CT-PCB-019"]

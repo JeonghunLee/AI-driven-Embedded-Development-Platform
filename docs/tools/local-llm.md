@@ -133,7 +133,7 @@ The local LLM is not an MCP server. It is the Sub Agent of the AI agents, and th
     queue = "fifo"
     queue_limit = 3
     think = false
-    output_dir = "~/workspace/result/drafts"
+    output_dir = "~/workspace/result/*/drafts"
     ```
 
 ### Settings
@@ -150,7 +150,7 @@ The local LLM is not an MCP server. It is the Sub Agent of the AI agents, and th
 | `queue` | `"fifo"` | `"fifo"`: in the order of the requests. `"priority"`: high, then normal, then low |
 | `queue_limit` | `3` | With this many waiting jobs, new ones are refused and the agent does the work itself |
 | `think` | `false` | Let the model reason first: slower, sometimes better |
-| `output_dir` | none | The only directory that it may write files to, such as `result/drafts` in the [workspace](../workspace.md) |
+| `output_dir` | none | The only directory that it may write files to, such as `result/*/drafts` in the [workspace](../workspace.md). The `*` is one folder, that of a board or `no-board` |
 
 !!! tip "Change the model at any time"
     Edit the file. The next call uses the new settings, without a restart.
@@ -308,7 +308,7 @@ D. Result (finished)
    2. Result Time: 2026-01-15 10:00:01 +0900
 ```
 
-With `result_dir`, reports are also saved in `result/reports`. A result keeps its last 4000 characters.
+With `result_dir`, reports are also saved in `result/<BOARD_ID>/reports`. A result keeps its last 4000 characters.
 
 !!! example "Prompt"
     Let the local LLM check its serial log, /proc/meminfo, and /proc/interrupts for problems.

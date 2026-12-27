@@ -268,7 +268,7 @@ Everything that belongs to a board has **the same name**, `Board-<name>`, for ex
 | 5 | Instruments, and their combination with interfaces | `mcp/pytest/test_equipments/`, `mcp/pytest/fixtures/` |
 | **6** | **Build, flash, and test** | `mcp/pipeline_runner/Board-<name>/`, with `Board-<name>.toml` and `Board-<name>.sh`, see [Pipeline Runner](tools/pipeline.md#configure) |
 | 7 | Tests in Python, if texts and limits are not enough | `mcp/pytest/test_cases/`, see [Pytest](pytest_framework.md) and [Fixtures](test-framework/fixtures.md#add-your-own) |
-| 8 | Run it and read the report | `lnxdev-pipeline run Board-<name>`, then `result/<job_id>/` |
+| 8 | Run it and read the report | `lnxdev-pipeline run Board-<name>`, then `result/<BOARD_ID>/<JOB_ID>/` |
 
 The log of its Target Board MCP is in `mcp/sub_mcp/boards/Board-<name>/`.
 
@@ -511,7 +511,7 @@ An AI agent asks the same with `get_mcp_status`, and with `get_job_status` how l
 |---|---|
 | **`lnxdev-main_mcp` is not there** | `systemctl --user status lnxdev-main_mcp`. It normally starts again by itself |
 | A Sub MCP had an error | `~/workspace/mcp/sub_mcp/<folder>/log.txt`, see [Files of Each MCP](#files-of-each-mcp) |
-| A run failed | `report.md` in `~/workspace/result/<job_id>/` |
+| A run failed | `report.md` in `~/workspace/result/<BOARD_ID>/<JOB_ID>/` |
 | Tests from GitHub issues do not start | `~/workspace/mcp/main_mcp/issues.log` |
 
 !!! danger "Do not end them with `kill`"

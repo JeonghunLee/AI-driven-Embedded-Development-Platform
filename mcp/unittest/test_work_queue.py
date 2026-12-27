@@ -129,7 +129,7 @@ def test_collect_logs_and_report(connect, ollama, tmp_path):
             assert report.startswith("A. AI Agent: codex\nB. Date and Time: 20")
             assert "C. Request\n   1. Request: check the boot log and proc\n   1. Request Time: 20" in report
             assert "   4. Result: " in report and "      boot ok\n   4. Result Time: 20" in report
-            [saved] = (tmp_path / "result" / "reports").iterdir()
+            [saved] = (tmp_path / "result" / "no-board" / "reports").iterdir()
             assert saved.read_text() == report
 
     asyncio.run(scenario())

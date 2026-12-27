@@ -12,6 +12,7 @@ from mcp.server.mcpserver.exceptions import ToolError
 from pipeline_runner import issues
 from pipeline_runner.bugs import Records
 
+BOARD = "board-a"
 DIFF = "--- a/src/uart.c\n+++ b/src/uart.c\n@@ -1 +1 @@\n-old\n+new\n"
 
 
@@ -24,9 +25,9 @@ def records(tmp_path):
 def job(folder, name, minutes=0, mode="mock", **tests):
     """Write the report of a job, minutes from now. A test is written as CT_UART_001=(passed, failed)."""
     job_id = f"{datetime.now() + timedelta(minutes=minutes):%Y%m%d-%H%M%S}-{name}"
-    (folder / job_id).mkdir()
+    (folder / BOARD / job_id).mkdir(parents=True)
     data = {key.replace("_", "-"): {"mode": mode, "passed": passed, "failed": failed} for key, (passed, failed) in tests.items()}
-    (folder / job_id / "report.json").write_text(json.dumps({"tests": data}))
+    (folder / BOARD / job_id / "report.json").write_text(json.dumps({"tests": data}))
     return job_id
 
 
@@ -58,7 +59,7 @@ def test_from_a_failure_to_a_verified_patch(records, tmp_path):
     records.update_patch(patch.patch_id, "verified", "", good, "abcdef1", "claude")
     assert records.bug(bug.bug_id).state == "closed" and records.patch(patch.patch_id).commit == "abcdef1"
 
-    page = (tmp_path / "bugs" / "BUG-UART-001" / "bug.md").read_text()
+    page = (tmp_path / BOARD / "bugs" / "BUG-UART-001" / "bug.md").read_text()
     assert "src/uart.c:42" in page and "It does not wait." in page and "#12" in page and "PATCH-UART-001" in page
     folder = tmp_path / "project" / "patches"
     page = (folder / "PATCH-UART-001" / "patch.md").read_text()

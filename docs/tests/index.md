@@ -37,7 +37,7 @@ Each result names its **Target Board**, the equipment, the mode (`mock` or `hil`
 | Use it to | Keep a history, and compare several servers | Analyze one job in detail |
 
 ```bash
-scp -r dev-server:workspace/result/<job_id> .
+scp -r dev-server:workspace/result/<BOARD_ID>/<JOB_ID> .
 ```
 
 ```mermaid
@@ -109,7 +109,7 @@ What a job stores on the branch, in `docs/tests/<server>/`:
 |---|---|
 | The site | Is built again after every job, from the latest release and all DB Branches; this needs one or two minutes |
 | Comment in an issue | Waits until the page can be opened, and then links to it |
-| GitHub cannot be reached | The result of the pipeline stays the same, and the report is in `result/<job_id>` as always |
+| GitHub cannot be reached | The result of the pipeline stays the same, and the report is in `result/<BOARD_ID>/<JOB_ID>` as always |
 
 !!! danger "The results can be public"
     Published are the [saved settings](remote-server.md#saved-settings) of the server without private values, the names of the pipeline, board, and steps, times, measured values, the tested commit, and all SVG files of the job. Logs, error lines, the summary, and own pipelines are only published with `publish_details = true` in `[db_branch]`; that hides the home directory, account, host name, IP and MAC addresses, and the serial numbers in `/dev/serial/by-id`, but not other internal details.

@@ -101,7 +101,7 @@ def test_build_only(connect, project, main_mcp, monkeypatch):
             assert again == build
 
     asyncio.run(scenario())
-    [job] = (project / "result").iterdir()
+    [job] = (project / "result").glob("*/*")
     assert job.name.endswith("-good-build")  # does not count as a run of the pipeline
     assert json.loads((job / "report.json").read_text())["device"] is None
     assert area_process(main_mcp, "build").poll() is None

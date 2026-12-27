@@ -49,6 +49,14 @@ Each kind of work, and each result of it, has an ID of its own:
 | **PIPELINE_ID** | A list of steps in a fixed order: CI, CD, tests, or only tests | **Run everything** with one command | `Board-ESP32` |
 | **BUG_ID** | A problem that has to be fixed. It is written **after the analysis** of a failed `TEST_ID` | **Keep** what fails, where in the source, and why, until it is fixed | `BUG-UART-001` |
 | **PATCH_ID** | One change of the target source for a `BUG_ID` | **Fix** the bug: propose, approve, and prove the change | `PATCH-UART-001` |
+| **PCB_ID** | One **version** of a circuit board design. A better board gets the next number | **Improve** a board step by step, and compare the results of its versions | `PCB-AM62A7-001` |
+
+Two more names say where a result is kept:
+
+| Name | Definition | Example |
+|---|---|---|
+| **BOARD_ID** | The name of a real or virtual board in `devices.toml`. Everything that its jobs share is in its folder: builds, bugs, patches, reports, and captures | `Board-ESP32` |
+| **JOB_ID** | One execution: its time, and what ran. The server gives it | `20260115-100000-hello` |
 
 ```mermaid
 flowchart LR
@@ -83,19 +91,20 @@ flowchart LR
 | ID | Defined in | Run it | Label of an issue | Results |
 |---|---|---|---|---|
 | **ISSUE_ID** | GitHub gives the number | The label `test:repeat` starts what the issue asks for | - | A comment in the issue |
-| **CI_ID** | `mcp/pipeline_runner/ci_cd_ids.toml` | `lnxdev-pipeline run CI-HELLO-001` | `ci:` | `result/builds/` |
+| **CI_ID** | `mcp/pipeline_runner/ci_cd_ids.toml` | `lnxdev-pipeline run CI-HELLO-001` | `ci:` | `result/<BOARD_ID>/builds/` |
 | **CD_ID** | The same file | `lnxdev-pipeline run CD-HELLO-001` | `cd:` | On the board |
 | **TEST_ID** | The marker of a test in `mcp/pytest/` | `lnxdev-board-test run CT-UART-001` | `id:` | [Pytest Results](../tests/pytest-results.md) |
 | **PIPELINE_ID** | The folder in `mcp/pipeline_runner/` | `lnxdev-pipeline run hello` | `pipeline:` | [Pipeline Results](../tests/pipeline-results.md) |
-| **BUG_ID** | Written after the analysis of a failed `TEST_ID` | `report_bug`, `get_bugs` | - | `result/bugs/`; the answer to an issue names it |
+| **PCB_ID** | `mcp/pipeline_runner/pcb_ids.toml` | With its tests: `lnxdev-board-test run "CT-PCB-*"`, or `lnxdev-pipeline run PCB-Check` | - | `result/pcb/<PCB_ID>/` |
+| **BUG_ID** | Written after the analysis of a failed `TEST_ID` | `report_bug`, `get_bugs` | - | `result/<BOARD_ID>/bugs/`; the answer to an issue names it |
 | **PATCH_ID** | Written for a `BUG_ID` | `propose_patch`, `update_patch` | - | `project-main/patches/`, and [Patch Results](../tests/patch-results.md) |
 
 !!! info "How a name is built"
     | Part | In `CI-ESP32-001` | Meaning |
     |---|---|---|
-    | **Kind** | `CI` | `CI`, `CD`, `CT` for a `TEST_ID`, `BUG`, or `PATCH` |
+    | **Kind** | `CI` | `CI`, `CD`, `CT` for a `TEST_ID`, `BUG`, `PATCH`, or `PCB` |
     | **Group** | `ESP32` | The board or the function, such as `UART` |
-    | **Number** | `001` | Always three digits |
+    | **Number** | `001` | Always three digits. For a `PCB_ID` it is the version |
 
     Two are different: a `PIPELINE_ID` is the name of its folder, such as `Board-ESP32` or `hello`, and an `ISSUE_ID` is the number that GitHub gives, such as `#12`.
 
@@ -170,7 +179,7 @@ CD needs no source and no toolchain, only the build that CI has kept:
 
 | Part | Meaning |
 |---|---|
-| `result/builds/CI-ESP32-001/6a48ae7/` | The kept build: `CI_ID`, then the commit of the source |
+| `result/Board-ESP32/builds/CI-ESP32-001/6a48ae7/` | The kept build: `CI_ID`, then the commit of the source |
 | `CD-ESP32-001` | Deploys the newest build of its `CI_ID` that has passed |
 | `CD-ESP32-001@6a48ae7` | Deploys the build of this commit, for example to go back to the one of last week |
 
@@ -240,7 +249,7 @@ flowchart LR
 | **Root Cause Analysis** | **`BUG_ID`** | `bug.md`: why it fails, written by an AI agent | Works |
 | **Recommended Fix** | **`PATCH_ID`** | `patch.md` and `patch.diff`: the change, its history, and in tables its `BUG_ID`, each `TEST_ID` with what it tests and its result before and after, and the analysis | Works |
 
-The folders of the first four are in `result/<job_id>/run-001/`. Bugs and patches do not belong to a single job, so they get folders of their own: `result/bugs/BUG-UART-001/`, and in your project `patches/PATCH-UART-001/`. The table `patches/PATCHES.md` lists all patches, and the site shows them in [Patch Results](../tests/patch-results.md).
+The folders of the first four are in `result/<BOARD_ID>/<JOB_ID>/run-001/`. Bugs and patches do not belong to a single job, so they are next to the jobs of the board: `result/Board-ESP32/bugs/BUG-UART-001/`, and in your project `patches/PATCH-UART-001/`. The table `patches/PATCHES.md` lists all patches, and the site shows them in [Patch Results](../tests/patch-results.md).
 
 | State of a bug | Meaning |
 |---|---|

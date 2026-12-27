@@ -1,5 +1,6 @@
 """Failure rates, and the folder in which the runs of a pipeline keep their logs and reports."""
 
+import fcntl
 import getpass
 import json
 import math
@@ -17,6 +18,8 @@ from urllib.parse import quote
 
 from mcp.server.mcpserver.exceptions import ToolError
 
+from main_mcp.config import PCB_ID
+from pipeline_runner.result_folders import NO_BOARD, find_job, find_jobs
 from pipeline_runner.test_results import TestStatistics, read_tests, test_table
 
 if TYPE_CHECKING:
@@ -94,15 +97,14 @@ def estimate_end(results: Path | None, pipeline: str, directory: str, device: st
 def _durations(results: Path, pipeline: str, directory: str, device: str | None) -> list[float]:
     durations: list[float] = []
     steps = None  # of the latest run; older runs count only if the pipeline was the same
-    # The names start with the time, so the latest jobs come first.
-    for job in sorted(results.glob("[0-9]*-*/report.json"), reverse=True):
+    for job in find_jobs(results, "report.json"):
         if not re.fullmatch(rf"\d{{8}}-\d{{6}}-{re.escape(pipeline)}(-\d+)?", job.parent.name):
             continue
         summary = _read(job)
         if [summary.get(key, "") for key in ("pipeline", "directory", "device")] != [pipeline, directory, device]:
             continue
-        for path in sorted(job.parent.glob("run-*/reports/report.json"), key=lambda path: (len(path.parts[-3]), path), reverse=True):
-            report = _read(path)
+        for path in sorted(job.parent.glob("run-*"), key=lambda path: (len(path.name), path), reverse=True):
+            report = _read(path / "report.json") or _read(path / "reports" / "report.json")  # until version 0.13
             if not report.get("passed"):
                 continue
             names = [(step["stage"], step["name"], step["status"]) for step in report["steps"]]
@@ -122,10 +124,12 @@ def _read(path: Path) -> dict:
 
 
 class ResultFolder:
-    """<results>/<job_id> with one folder for each run, and the statistics of all of them in report.json."""
+    """<results>/<BOARD_ID>/<job_id> with one folder for each run, and the statistics of all of them in report.json."""
 
-    def __init__(self, pipeline: str, results: Path, device: str | None = None, board: str = "") -> None:
-        self._pipeline, self._results, self._device, self.board = pipeline, results, device, board
+    def __init__(self, pipeline: str, results: Path, device: str | None = None, board: str = "", folder: str = NO_BOARD) -> None:
+        """folder is the BOARD_ID, and board how the reports call it, such as "HIL Board-ESP32"."""
+        self.results, self.folder, self._folder = results, folder, results / folder
+        self._pipeline, self._device, self.board = pipeline, device, board
         self._started = 0
         self._finished = 0
         self._failed: list[str] = []
@@ -148,25 +152,23 @@ class ResultFolder:
             folder = self.path / f"run-{self._started:03}"
             folder.mkdir()
         except OSError as exc:
-            raise ToolError(f"Cannot write to {self._results}: {exc.strerror}") from exc
+            raise ToolError(f"Cannot write to {self._folder}: {exc.strerror}") from exc
         return folder
 
     def _create(self) -> Path:
-        self._results.mkdir(parents=True, exist_ok=True)
+        self._folder.mkdir(parents=True, exist_ok=True)
         name, number = f"{datetime.now():%Y%m%d-%H%M%S}-{self._pipeline}", 1
-        while True:  # agents share the results, so another one may have started in the same second
-            path = self._results / (name if number == 1 else f"{name}-{number}")
-            try:
-                path.mkdir()
-                return path
-            except FileExistsError:
+        with (self.results / ".lock").open("w") as file:  # another agent may start in the same second, also on another board
+            fcntl.flock(file, fcntl.LOCK_EX)
+            while find_job(self.results, job := name if number == 1 else f"{name}-{number}"):
                 number += 1
+            path = self._folder / job
+            path.mkdir()
+        return path
 
     def finish_run(self, folder: Path, report: "PipelineReport") -> None:
         """Save the report of a run and update the statistics. A stopped run says nothing about the board."""
-        reports = folder / "reports"
-        reports.mkdir(exist_ok=True)
-        _write(reports / "report.json", asdict(report))
+        _write(folder / "report.json", asdict(report))
         if report.stopped:
             return
         self._finished += 1
@@ -183,6 +185,7 @@ class ResultFolder:
             "directory": report.directory,
             "device": self._device,
             "board": self.board,
+            "pcb_id": self.pcb_id,
             "statistics": asdict(statistics),
             "interval_seconds": self.interval,
             "failed_runs": self._failed,
@@ -191,6 +194,12 @@ class ResultFolder:
         _write(self.path / "report.json", self.summary)
         self._text = self._page(statistics, folder.name, report)
         _replace(self.path / "report.md", self._text)
+
+    @property
+    def pcb_id(self) -> str:
+        """The version of the PCB that was checked, or ""."""
+        name = self.folder.rpartition("/")[2]
+        return name if PCB_ID.fullmatch(name) else ""
 
     @property
     def tests(self) -> dict[str, dict]:
@@ -230,6 +239,7 @@ class ResultFolder:
             "|---|---|",
             f"| **Result** | {describe_statistics(statistics)} |",
             f"| Pause between runs | {describe_interval(self.interval)} |",
+            *([f"| PCB_ID | {self.pcb_id} |"] if self.pcb_id else []),
             f"| Job | {self.path.name} |",
             f"| Directory | {_code(report.directory)} |",
             *(f"| {row} |" for row in build_rows(report.builds)),

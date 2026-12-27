@@ -12,7 +12,7 @@
 #   steps        each one as after the command "step" in a script, but without a shell; one after another
 #   firmware     what CD flashes, a path in directory; leave it out for a program of Linux
 #   keep         other files that CD needs, such as "build/app" or "build/*.bin"
-# A passed build is kept in result/builds/<CI_ID>/<commit>/.
+# A passed build is kept in result/<BOARD_ID>/builds/<CI_ID>/<commit>/, with the board of the first CD_ID that uses it.
 #
 # A CD_ID has:
 #   description  what it brings where

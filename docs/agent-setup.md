@@ -163,7 +163,7 @@ You give each AI Agent a role in the prompt. An agent can change its role, and b
     Claude Code and Codex are different models, so they notice different problems. What both report is probably real, and where they disagree, look yourself.
 
 !!! example "Prompt for both agents"
-    You are a reviewer. Review the branch feat/uart-timeout against main, and write your findings to ~/workspace/result/reviews/uart-timeout-claude.md. Do not read the review of the other agent before yours is finished.
+    You are a reviewer. Review the branch feat/uart-timeout against main, and write your findings to ~/workspace/result/Board-ESP32/reviews/uart-timeout-claude.md. Do not read the review of the other agent before yours is finished.
 
 !!! warning "Keep the first reviews independent"
     An agent that has read the other review tends to agree with it. Compare the two only after both are finished.

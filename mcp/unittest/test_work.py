@@ -127,7 +127,7 @@ test = {{ unit = {{ command = ["sh", "-c", "echo x >> ../runs; [ $(wc -l < ../ru
     result = delegate(connect, pipeline="flaky", worktree=None, repeat=5, continuous=True)
     assert result["statistics"]["failed_runs"] == 1
     assert (tmp_path / "builds").read_text().count("x") == 2  # the first run, and the one after the failure
-    [page] = (tmp_path / "result").glob("*-flaky/report.md")
+    [page] = (tmp_path / "result").glob("*/*-flaky/report.md")
     assert "1 of 5 runs failed" in page.read_text()
     assert page.read_text().endswith("## Summary by small (local LLM, unverified)\n\n> grouped 1\n")
 

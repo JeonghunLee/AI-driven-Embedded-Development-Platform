@@ -37,7 +37,7 @@ python -m pytest
 - A pipeline connects at least two steps, runs them one after another, and reports; repeating it is an option. Run one test of `mcp/pytest`, also repeated, with `lnxdev-board-test run <TEST_ID> --repeat <n>` or `run_test`, never as a pipeline.
 - Run configured pipelines with the command `lnxdev-pipeline run <name>`, or with `run_pipeline` if you have no shell (build, then deploy and flash, then test), and do other work meanwhile. Analyze from the errors and warnings in the report, and read code or logs only where they point. To find rare failures, repeat only the tests with `--continuous`, and see what is free with `get_mcp_status` or `lnxdev-main_mcp status`.
 - Look into `get_bugs` before you analyze a failed test. After the analysis, record a problem of the target source with `report_bug` (`BUG_ID`), and the fix with `propose_patch` (`PATCH_ID`). Change the source only after the user has approved the patch, then record it with `update_patch`; `verified` needs a job in which the tests of the bug have passed as often as they ran before. Name both in the commit message, and commit `patches/` of the project with the change; the server writes these files, so never edit them by hand.
-- Every work has an ID: `CI_ID` (build and verify), `CD_ID` (bring a kept build onto a board), `TEST_ID` (tests), and `PIPELINE_ID` (all together). Run one CI_ID or CD_ID alone with `lnxdev-pipeline run CI-HELLO-001`; both are defined in `mcp/pipeline_runner/ci_cd_ids.toml`, and the builds are in `result/builds/<CI_ID>/<commit>/`.
+- Every work has an ID: `CI_ID` (build and verify), `CD_ID` (bring a kept build onto a board), `TEST_ID` (tests), and `PIPELINE_ID` (all together). A `PCB_ID` is one version of a circuit board design, in `mcp/pipeline_runner/pcb_ids.toml`: never change an old version, add the next number. Run one CI_ID or CD_ID alone with `lnxdev-pipeline run CI-HELLO-001`; both are defined in `mcp/pipeline_runner/ci_cd_ids.toml`, and the builds are in `result/<BOARD_ID>/builds/<CI_ID>/<commit>/`.
 - After a failure, look at the kernel first: `get_kernel_log` (`dmesg`), then `get_kernel_state` (`/proc`, `/sys`), and only then at the app. A board with Linux is asked on its UART console before SSH, see `docs/linux-analysis.md`.
 - Create a fixture in `mcp/pytest/fixtures/` only for a custom test that combines two or more functions. A function belongs to the Test Interface, Test Equipment, Test Tools, or Profiler; one device can have several, such as the wave generator and the oscilloscope of a Digilent. A test with a single one names it in its marker, such as `profiler="iperf3"`, and has no fixture.
 - When adding or changing an MCP tool, update the tool lists in `README.md` and `docs/tools/overview.md` as well.
@@ -59,7 +59,7 @@ Claude Code and Codex are the AI Agents: they give commands and analyze. The loc
 - All agents share one queue, `fifo` or `priority`. When it is short, use the local LLM. When a call says that it is busy, do the task yourself.
 - Set `commit` and `push` in `delegate_work` only when the user asked for it.
 - Every job is recorded with who asked, when, what, and each result with its time. Pass on the report from `get_local_llm_report` as it is, and add your analysis separately.
-- Name the input with `files`, and let it write files with `output_file` in `result/drafts`. Do not read long input or retype output yourself.
+- Name the input with `files`, and let it write files with `output_file` in `result/<BOARD_ID>/drafts`. Do not read long input or retype output yourself.
 - Summaries and drafts can be wrong. Check important facts in the results, and review the diff before committing.
 - If an answer is wrong twice, or `[local_llm]` is not configured, do the task yourself.
 - Never send it secrets.
@@ -69,7 +69,7 @@ Claude Code and Codex are the AI Agents: they give commands and analyze. The loc
 The user gives each AI Agent a role. Both can have the same role or work on the same task.
 
 - **Developer:** designs and writes the change in the project, on a work branch.
-- **Reviewer:** looks for mistakes and other solutions, and changes nothing. With two reviewers, finish and save your own review as `result/reviews/<branch>-<agent>.md` before you read the other one. Then compare: say where you agree, and keep a different opinion with its reason instead of adopting the other one.
+- **Reviewer:** looks for mistakes and other solutions, and changes nothing. With two reviewers, finish and save your own review as `result/<BOARD_ID>/reviews/<branch>-<agent>.md` before you read the other one. Then compare: say where you agree, and keep a different opinion with its reason instead of adopting the other one.
 - **Analyst:** finds the root cause from the reports of the Sub Agent.
 
 ## Documentation
@@ -158,27 +158,21 @@ There are two projects: `project-main` for the target board, and the source of t
 │       ├── git/               # Git MCP (a helper, only if needed; today the command git)
 │       ├── monitor/           # Monitor MCP: log of what it has noticed
 │       └── local-llm/         # Local LLM MCP: log, queue, and history
-└── result/
-    ├── <job_id>/              # for example 20260115-100000-hello
-    │   ├── report.json        # statistics of all runs; report.md is for people
-    │   └── run-001/           # one folder for each run
-    │       ├── build/         # CI: output of the build
-    │       ├── deploy/        # CD: output of deploy and flash
-    │       ├── test/          # CT: output of the tests
-    │       ├── debug/         # GDB output and crash dumps
-    │       ├── profiling/
-    │       ├── logs/          # UART output
-    │       └── reports/       # result of the run as JSON
-    ├── builds/                # CI/CD: builds that CI has kept, and CD brings onto a board
-    │   └── <CI_ID>/<commit>/  # for example CI-HELLO-001/6a48ae7
-    ├── bugs/                  # bugs that a test has found
-    │   └── <BUG_ID>/          # bug.md: failed job, TEST_ID, and analysis
-    ├── patches/               # state of each patch, for the server
-    │   └── <PATCH_ID>/        # patch.json; to read and commit it: project-main/patches/
-    ├── reports/               # reports of the local LLM and of GitHub issues
-    ├── reviews/               # reviews by the AI agents
-    ├── captures/              # recorded waveforms: .svg, .csv, .mat for MATLAB, and .vcd for GTKWave
-    └── drafts/                # files written by the local LLM
+└── result/                    # one folder for each BOARD_ID, a name of devices.toml
+    ├── <BOARD_ID>/            # for example Board-ESP32; no-board for work without a board
+    │   ├── <JOB_ID>/          # one execution: its time and name, for example 20260115-100000-hello
+    │   │   ├── report.json    # statistics of all runs; report.md is for people
+    │   │   └── run-001/       # report.json, and only the folders that this run needed:
+    │   │                      # build/, deploy/, test/, debug/ (GDB), profiling/, and logs/ (UART)
+    │   ├── builds/            # CI/CD: <CI_ID>/<commit>/, builds that CI has kept, and CD brings onto the board
+    │   ├── bugs/              # <BUG_ID>/bug.md: failed job, TEST_ID, and analysis
+    │   ├── patches/           # <PATCH_ID>/patch.json: state for the server; to read and commit it: project-main/patches/
+    │   ├── reports/           # reports of the local LLM and of GitHub issues
+    │   ├── reviews/           # reviews by the AI agents
+    │   ├── captures/          # recorded waveforms: .svg, .csv, .mat for MATLAB, and .vcd for GTKWave
+    │   └── drafts/            # files written by the local LLM
+    └── pcb/                   # circuit boards that are still a design
+        └── <PCB_ID>/          # one version, for example PCB-FILTER-001; inside as for a board
 ```
 
 ```bash
@@ -186,8 +180,8 @@ git fetch origin
 git switch -c feat/build-tool origin/main                # one branch for each task
 ```
 
-- The local LLM writes its drafts in `result/drafts`. Claude Code or Codex reviews them, copies what is good into the project, then has it tested and committed with `delegate_work`.
-- Read the results of other agents in `result/`. Each pipeline job has its own folder with `report.json`.
+- The local LLM writes its drafts in `result/<BOARD_ID>/drafts`. Claude Code or Codex reviews them, copies what is good into the project, then has it tested and committed with `delegate_work`.
+- Read the results of other agents in `result/`. Each job has its own folder with `report.json`, below its board.
 - `mcp/` and `result/` are shared and not in the repository of a project. Never put secrets there, and never copy the files of `mcp/configs/` from the server into a repository. `mcp/` in this repository has only defaults for all servers.
 - Give everything that belongs to a board the same name: `[devices.board-a]`, `mcp/pipeline_runner/board-a/board-a.toml` with `board-a.sh`, `mcp/configs/board-a.cfg`.
 - Do not change the installed server in `~/.local/share/lnxdev-mcp` by hand. Change it in this repository, and install it with `scripts/install_server.py`.

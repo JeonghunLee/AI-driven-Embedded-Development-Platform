@@ -148,14 +148,14 @@ test = {{ unit = {shell("echo tested")} }}
                 assert Path(report["steps"][0]["log"]).read_text().strip() == str(tmp_path / name)
 
     asyncio.run(scenario())
-    jobs = list((tmp_path / "result").iterdir())  # kept after the connection has closed
+    jobs = list((tmp_path / "result" / "no-board").iterdir())  # kept after the connection has closed
     assert len(jobs) == 2 and all("-one" in job.name for job in jobs)  # also when both start in the same second
     for job in jobs:
         assert json.loads((job / "report.json").read_text())["statistics"]["runs"] == 1
         files = {str(path.relative_to(job)) for path in job.rglob("*") if path.is_file()}
         run = "run-001"
-        assert files == {"report.json", "report.md", f"{run}/build/where.log", f"{run}/test/unit.log", f"{run}/reports/report.json"}
-        assert json.loads((job / run / "reports" / "report.json").read_text())["passed"]
+        assert files == {"report.json", "report.md", f"{run}/build/where.log", f"{run}/test/unit.log", f"{run}/report.json"}
+        assert json.loads((job / run / "report.json").read_text())["passed"]
 
 
 def test_same_pipeline_of_two_agents_runs_once(connect, configure):

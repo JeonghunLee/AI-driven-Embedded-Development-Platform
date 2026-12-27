@@ -13,6 +13,7 @@ from pathlib import Path
 from mcp.server.mcpserver.exceptions import ToolError
 
 from main_mcp.config import load_result_dir
+from pipeline_runner.result_folders import NO_BOARD
 from pipeline_runner.pipeline import find_issues
 from sub_mcp.equipment.capture_svg import logic_chart
 from sub_mcp.equipment.capture_vcd import read_vcd
@@ -64,7 +65,7 @@ def simulate(sources: list[str], top: str, seconds: float) -> dict:
             failure = errors[0].text
         waveform = None
         if (waves := Path(folder, "waves.vcd")).is_file():
-            waveform = results / "captures" / f"{datetime.now():%Y%m%d-%H%M%S-%f}-{top}.vcd"
+            waveform = results / NO_BOARD / "captures" / f"{datetime.now():%Y%m%d-%H%M%S-%f}-{top}.vcd"
             waveform.parent.mkdir(parents=True, exist_ok=True)
             shutil.move(waves, waveform)
     return {"passed": not failure, "failure": failure, "waveform": waveform and str(waveform),
@@ -94,8 +95,8 @@ def waveform(file: str, signals: list[str], start_ns: float, end_ns: float | Non
     """Return the changes of some signals in a part of the time, and draw those with one bit."""
     results = load_result_dir()
     path = Path(file).resolve()
-    if not results or path.suffix != ".vcd" or (results.resolve() / "captures") not in path.parents or not path.is_file():
-        raise ToolError(f"{file} is not a .vcd file in result/captures of the server.")
+    if not results or path.suffix != ".vcd" or not path.match(f"{results.resolve()}/*/captures/*.vcd") or not path.is_file():
+        raise ToolError(f"{file} is not a .vcd file in result/<BOARD_ID>/captures of the server.")
     if path.stat().st_size > READ_BYTES:
         raise ToolError(f"The waveform has more than {READ_BYTES // 1_000_000} MB. Simulate a shorter time, or open it with GTKWave.")
     try:

@@ -157,6 +157,7 @@ An AI agent works in two ways, and chooses one for each task:
 mcp/pipeline_runner/
 ├── pipeline_runner.toml   # settings for all pipelines
 ├── ci_cd_ids.toml         # every CI_ID and CD_ID
+├── pcb_ids.toml           # every PCB_ID, the versions of the circuit boards
 └── hello/
     ├── hello.toml         # settings of this pipeline
     ├── hello.sh           # its steps, from top to bottom
@@ -250,7 +251,7 @@ The report goes to these places after a run. A report that fails never changes t
 
 | Place | When | What |
 |---|---|---|
-| **`result/<job_id>/`** | Always | `report.md` for people, `report.json` for agents, and all logs |
+| **`result/<BOARD_ID>/<JOB_ID>/`** | Always | `report.md` for people, `report.json` for agents, and all logs |
 | Who started it | Always | Each step, and the result folder |
 | **Main MCP** | Always | The latest 50 jobs, in `get_job_results` and `lnxdev-main_mcp status` |
 | One file for people | `report = ["html"]`, `["docx"]` | `report.html` or `report.docx` for Word, with the pictures in it, see below |

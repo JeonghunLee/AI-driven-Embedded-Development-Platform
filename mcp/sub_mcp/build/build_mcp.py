@@ -16,6 +16,7 @@ from main_mcp.config import PipelineConfig, load_pipeline, load_result_dir, sele
 from main_mcp.locks import main_client
 from main_mcp.mcp_status import BUILD, SINGLE_BUILD
 from main_mcp.sub_mcp import area_job, serve_area
+from pipeline_runner.result_folders import board_of
 from pipeline_runner.pipeline import Issue, PipelineReport, PipelineRuns, StepReport
 from sub_mcp.boards.devices import JOB_LOCK_SECONDS, PipelineActions, locks, run_name
 
@@ -55,7 +56,7 @@ def _build(pipeline: str, worktree: str | None, agent: str, search_path: str) ->
     config = replace(config, build=steps)
     runs = PipelineRuns(_BuildActions(agent))
     # The name keeps builds out of the statistics of the whole pipeline.
-    results = runs.result_folder(replace(config, name=f"{pipeline}-build"), load_result_dir())
+    results = runs.result_folder(replace(config, name=f"{pipeline}-build"), load_result_dir(), board_of(device) if (device := load_pipeline(pipeline, one_step=True).device) else "")
     run_id = runs.start(config, results)
     _all_runs.append(runs)
     _builds[threading.get_ident()] = runs, run_id
