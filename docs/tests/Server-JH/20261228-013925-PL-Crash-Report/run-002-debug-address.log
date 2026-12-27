@@ -1,0 +1,4 @@
+fault () at hello.s:60
+60	    b fault
+$1 = 0x90000000
+[Inferior 1 (process 1) detached]
