@@ -55,7 +55,7 @@ flowchart LR
 | Each tool and driver is used in its own way | **One simple way with MCP**: the AI agent asks, the server does it on the board, and the result comes back as text | **Works** |
 | **No `valgrind`**: wrong use of memory is found late | `memcheck` and `helgrind` around any step or test | **Works** |
 | Many tools only have a window, which a test cannot use | `strace`, `ltrace`, `perf`, and `gdb` write text, which goes into the report | **Works** |
-| **The kernel is closed** | `dmesg`, `/proc`, and `/sys` tell what the kernel sees; `ftrace`, eBPF, and LTTng show what happens inside it, see [Linux Analysis](test-framework/linux-analysis.md) | **Works**; the last three were not tried with a real kernel yet |
+| **The kernel is closed** | `dmesg`, `/proc`, and `/sys` tell what the kernel sees; `ftrace`, eBPF, and LTTng show what happens inside it, see [Linux Analysis](linux-analysis.md) | **Works**; the last three were not tried with a real kernel yet |
 | USB is recorded with USBPcap, an extra driver that can disturb others | `usbmon` belongs to the kernel | Implemented, not tried with a real device yet; not possible in WSL |
 | Network packets need an extra driver | `tcpdump` starts and stops with the test | Implemented, not tried with a real board yet |
 | Somebody is logged in and works on the same PC | A server without a screen: services, SSH, and locks for each device | **Works** |

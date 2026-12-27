@@ -486,6 +486,7 @@ lnxdev-pipeline run hello -t 480     # again and again for 480 minutes, for exam
 | `-w 600` | `0`: end at once | Waits for a board or an instrument in use, in seconds |
 | `-m hil` | What the pipeline sets | `mock` or `hil`, for a pipeline that uses `$FIXTURE_MODE` |
 | `--test-id CT-UART-001` | What the pipeline sets | Only this test, for a pipeline that uses `$TEST_ID` |
+| `--worktree NAME` | None | Name of the folder, only for a pipeline whose `directory` has `{worktree}` |
 | `--publish` | Off | Shows the result on this site, which is **public**, see [Test Results](../tests/index.md) |
 | `--approved` | Off: it asks | For real hardware without a terminal, only after the user has approved it |
 | `--json` | Off: text | Prints the result as JSON |
@@ -547,7 +548,7 @@ With `-c`, a run after the first one skips build, deploy, and flash:
 | `issues` | Lines of the logs that look like errors or warnings, errors first |
 | `log` | Path of the full log of a step, for example for the [Local LLM](local-llm.md) |
 | `logs/_uart.log` | What the board printed during the whole run (the last 32 KiB), also while other steps ran. If the run failed and there are errors in it, the report has a step `diagnose.uart` |
-| **`diagnose.dmesg`**, `diagnose.dmesg-board` | First after a failure: what the kernel of the server and of the board has reported, see [Linux Analysis](../test-framework/linux-analysis.md) |
+| **`diagnose.dmesg`**, `diagnose.dmesg-board` | First after a failure: what the kernel of the server and of the board has reported, see [Linux Analysis](../linux-analysis.md) |
 | `diagnose.proc-sys`, `diagnose.proc-sys-board` | Next: what is unusual in `/proc` and `/sys`, such as full memory or heat |
 | Crash | If a test fails and the virtual board has crashed, the crash dump is added |
 | End | Commands stop when the agent disconnects |

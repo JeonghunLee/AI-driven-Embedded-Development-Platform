@@ -65,7 +65,7 @@ flowchart TD
             subgraph M3["Target Board MCP: one for each board"]
                 S3["STATUS <br/> CD: deploy, flash, reset <br/> CT: target test <br/> Collect logs"] --> N3["ssh, openocd <br/> pyserial <br/> cat /proc, /sys <br/> qemu-system"]
             end
-            subgraph M4["Debug MCP: planned"]
+            subgraph M4["Debug MCP: runs in the Target Board MCP"]
                 S4["STATUS <br/> GDB, registers <br/> crash dump"] --> N4["gdb-multiarch <br/> openocd"]
             end
             subgraph M5["Equipment MCP: one for each instrument"]
@@ -199,7 +199,7 @@ flowchart TD
 
 ### 1.1 Main MCP and Sub MCP
 
-Parts marked as **planned** do not exist yet. What already works is listed in "Available Now" of [Main MCP](docs/tools/main-mcp.md#available-now) and [Sub MCP](docs/tools/sub-mcp.md#available-now).
+What works today is listed in "Available Now" of [Main MCP](docs/tools/main-mcp.md#available-now) and [Sub MCP](docs/tools/sub-mcp.md#available-now).
 
 <!-- --8<-- [start:mcp-servers] -->
 | MCP Server | Role | Area | Linux native tools |
@@ -211,7 +211,7 @@ Parts marked as **planned** do not exist yet. What already works is listed in "A
 | Build MCP | Slave | **CI**: build, unit test, and RTL simulation | What the pipeline calls, such as `make`, `cmake`, `ninja`, `gcc`, `pytest`; `iverilog` with cocotb |
 | Profiling MCP | Slave | **Kernel**: messages and state. **App**: CPU, functions, memory, packets | Its MCP tools: `dmesg`, `/proc`, `/sys`, `perf`. In a pipeline or a test also `valgrind`, `strace`, `ltrace`, `gprof`, `uftrace`, `vmstat`, `tcpdump` |
 | Target Board MCP, one for each board | Slave | **CD**: deploy, flash, reset. **CT**: target test. **Collect logs of the board**: UART log, commands on the UART console and through SSH, `/proc`, `/sys` | `ssh`, `openocd`, `cat` for `/proc` and `/sys`, `qemu-system-arm` and `qemu-system-xtensa` for virtual boards; Python: pyserial |
-| Debug MCP | Slave | GDB, registers, crash dump. Its jobs run in the Target Board MCP; a process of its own is **planned** | `gdb-multiarch`, `openocd` |
+| Debug MCP | Slave | GDB, registers, crash dump. Its jobs run in the Target Board MCP, because only one process can hold the connection to a board | `gdb-multiarch`, `openocd` |
 | Equipment MCP, one for each instrument | Slave | **CT**: equipment test with oscilloscope, logic analyzer, power supply, multimeter | SCPI over the network or a serial port, built in; Digilent WaveForms SDK; Logic 2 for a Saleae |
 | Git MCP | Slave | A helper, only if needed: commit and push. The command `git` does it, by the agent or the local LLM | `git`, `gh` |
 | GitHub MCP, the official one of GitHub | Slave; the agent uses it directly, without the Main MCP | Issues, and pull requests if allowed | `github-mcp-server` |
@@ -545,7 +545,7 @@ A summary never replaces its log: it can be wrong, so AI agents check important 
 | Circuit Board | KiCad / Gerbv / FastHenry / FastCap / openEMS / GNU Radio / Xyce |
 | Test Framework | pytest / cocotb |
 | Waveform Analysis | GTKWave / Python / Digilent WaveForms / Saleae Logic 2 |
-| Kernel Analysis | dmesg / `/proc` / `/sys` / ftrace / eBPF / LTTng, see [Linux Analysis](https://jeonghunlee.github.io/MCP-based-Linux-Development-Server/test-framework/linux-analysis.html) |
+| Kernel Analysis | dmesg / `/proc` / `/sys` / ftrace / eBPF / LTTng, see [Linux Analysis](https://jeonghunlee.github.io/MCP-based-Linux-Development-Server/linux-analysis.html) |
 | Packets | tcpdump |
 | Automation | systemd / cron / GitHub Actions |
 <!-- --8<-- [end:environment] -->
@@ -742,7 +742,7 @@ The rules for all agents are in `AGENTS.md`. Claude Code loads it through `CLAUD
 │   └── sub_mcp/               # Sub MCPs
 │       ├── build/             # Build MCP: log
 │       ├── boards/            # Target Board MCP: one folder with a log for each board
-│       ├── debug/             # Debug MCP (planned; its jobs run in the Target Board MCP)
+│       ├── debug/             # Debug MCP (empty: its jobs run in the Target Board MCP)
 │       ├── profiling/         # Profiling MCP: log
 │       ├── equipment/         # Equipment MCP: one folder with a log for each instrument
 │       ├── git/               # Git MCP (a helper, only if needed; today the command git)

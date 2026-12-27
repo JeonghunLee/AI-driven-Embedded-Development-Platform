@@ -118,7 +118,7 @@ The [Main MCP must know the status of every Sub MCP](main-mcp.md#the-main-mcp-kn
 
 <br/>
 
-What each one does, with which Linux tools, and what is planned.
+What each one does, and with which Linux tools.
 
 ### Build MCP
 
@@ -327,8 +327,8 @@ flowchart LR
 
 | | Tools |
 |---|---|
-| **Kernel** | `get_kernel_log`, `get_kernel_state`, see [Kernel Analysis](../test-framework/linux-analysis.md#kernel-analysis) |
-| **App** | `get_cpu_profile`, `get_memory_usage`, see [App Analysis](../test-framework/linux-analysis.md#app-analysis) |
+| **Kernel** | `get_kernel_log`, `get_kernel_state`, see [Kernel Analysis](../linux-analysis.md#kernel-analysis) |
+| **App** | `get_cpu_profile`, `get_memory_usage`, see [App Analysis](../linux-analysis.md#app-analysis) |
 | **Firmware** | `profile_firmware`, see [Profiler](../test-framework/profiler.md) |
 
 For a board, the jobs run in its Target Board MCP, because only one process can use its console.

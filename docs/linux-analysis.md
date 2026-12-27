@@ -33,8 +33,8 @@ flowchart TB
 !!! abstract "Two goals"
     | Goal | Question | Begin with |
     |---|---|---|
-    | **A stable system** | Does it run for days without a crash, a lost device, or full memory? | [`dmesg`, `/proc`, and `/sys`](#kernel-analysis) on the console; for a program [memcheck](test-tools.md#memcheck) and [helgrind](test-tools.md#helgrind) |
-    | **Performance** | Is it fast enough, and what is slow? | The [Profiler](profiler.md), such as [perf](profiler.md#perf) |
+    | **A stable system** | Does it run for days without a crash, a lost device, or full memory? | [`dmesg`, `/proc`, and `/sys`](#kernel-analysis) on the console; for a program [memcheck](test-framework/test-tools.md#memcheck) and [helgrind](test-framework/test-tools.md#helgrind) |
+    | **Performance** | Is it fast enough, and what is slow? | The [Profiler](test-framework/profiler.md), such as [perf](test-framework/profiler.md#perf) |
 
     Make it stable first: times of a system with errors tell little.
 
@@ -65,9 +65,9 @@ Go from the top to the bottom, and stop as soon as the cause is found. **Most of
 |---|---|---|---|---|
 | **1** | **`dmesg`** | **What has the kernel reported?** | Console or SSH | [get_kernel_log](#dmesg), and automatically after a failure |
 | **2** | **`/proc`, `/sys`** | **How are memory, load, heat, network, and USB now?** | Console or SSH | [get_kernel_state](#proc-and-sys), and automatically after a failure |
-| 3 | `ftrace` | Which program ran when, and which interrupts came? | Administrator | [`--with ftrace`](profiler.md#ftrace) |
-| 4 | eBPF | How long did each program wait for a processor? | `root` | [`--with bpftrace`](profiler.md#bpftrace) |
-| 5 | LTTng | The same over a longer time, together with events of your app | Session daemon | [`--with lttng`](profiler.md#lttng) |
+| 3 | `ftrace` | Which program ran when, and which interrupts came? | Administrator | [`--with ftrace`](test-framework/profiler.md#ftrace) |
+| 4 | eBPF | How long did each program wait for a processor? | `root` | [`--with bpftrace`](test-framework/profiler.md#bpftrace) |
+| 5 | LTTng | The same over a longer time, together with events of your app | Session daemon | [`--with lttng`](test-framework/profiler.md#lttng) |
 
 ### Console First
 
@@ -131,7 +131,7 @@ Shows how the kernel is doing at this moment.
 |---|---|
 | **AI agent** | `get_kernel_state()`, or `get_kernel_state("Board-Linux")` |
 | **In a pipeline** | Automatically after a failure. The files are in `logs/`; the report names only what is unusual |
-| Other files of `/proc` and `/sys` | [`collect_logs`](../tools/local-llm.md), or `step info --uart "cat /proc/interrupts"` |
+| Other files of `/proc` and `/sys` | [`collect_logs`](tools/local-llm.md), or `step info --uart "cat /proc/interrupts"` |
 
 `warnings` has only what is unusual:
 
@@ -164,18 +164,18 @@ The kernel is fine, but one program is wrong or slow. These tools need no admini
 
 | Question | Tool | Kind |
 |---|---|---|
-| **Where did it crash?** | [gdb](test-tools.md#gdb) | Mistake |
-| **Is memory used wrongly?** | [memcheck](test-tools.md#memcheck) | Mistake |
-| **Do threads disturb each other?** | [helgrind](test-tools.md#helgrind) | Mistake |
-| **What does it ask the kernel for, and where does it wait?** | [strace](test-tools.md#strace) | Mistake |
-| Which library functions does it call? | [ltrace](test-tools.md#ltrace) | Mistake |
-| Which packets does it send? | [tcpdump](test-tools.md#tcpdump) | Mistake |
-| **Which function needs the time?** | [perf](profiler.md#perf), [gprof](profiler.md#gprof), [uftrace](profiler.md#uftrace) | Slow |
-| **How much of the processor and disk does it use, second by second?** | [pidstat](profiler.md#pidstat) | Slow |
-| Who asks for the memory? | [massif](profiler.md#massif) | Slow |
+| **Where did it crash?** | [gdb](test-framework/test-tools.md#gdb) | Mistake |
+| **Is memory used wrongly?** | [memcheck](test-framework/test-tools.md#memcheck) | Mistake |
+| **Do threads disturb each other?** | [helgrind](test-framework/test-tools.md#helgrind) | Mistake |
+| **What does it ask the kernel for, and where does it wait?** | [strace](test-framework/test-tools.md#strace) | Mistake |
+| Which library functions does it call? | [ltrace](test-framework/test-tools.md#ltrace) | Mistake |
+| Which packets does it send? | [tcpdump](test-framework/test-tools.md#tcpdump) | Mistake |
+| **Which function needs the time?** | [perf](test-framework/profiler.md#perf), [gprof](test-framework/profiler.md#gprof), [uftrace](test-framework/profiler.md#uftrace) | Slow |
+| **How much of the processor and disk does it use, second by second?** | [pidstat](test-framework/profiler.md#pidstat) | Slow |
+| Who asks for the memory? | [massif](test-framework/profiler.md#massif) | Slow |
 
 !!! tip "strace is the border"
     `strace` shows each call from an app to the kernel. If such a call returns an error or takes very long, continue with the [Kernel Analysis](#kernel-analysis).
 
 !!! success "Next"
-    Every tool has its own section in [Test Tools](test-tools.md) and [Profiler](profiler.md). How the automatic check after a failure appears in a report is in [Pipeline Runner](../tools/pipeline.md#run-with-mcp).
+    Every tool has its own section in [Test Tools](test-framework/test-tools.md) and [Profiler](test-framework/profiler.md). How the automatic check after a failure appears in a report is in [Pipeline Runner](tools/pipeline.md#run-with-mcp).

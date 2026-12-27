@@ -4,7 +4,7 @@
 
 !!! abstract "Profiler"
     Find out where **firmware** and **Linux processes** spend their time and memory, how fast the **network** is, and what is slow when a computer **starts**.
-    To find out what is **wrong** instead of slow, use the [Test Tools](test-tools.md). Which one to use first is in [Linux Analysis](linux-analysis.md).
+    To find out what is **wrong** instead of slow, use the [Test Tools](test-tools.md). Which one to use first is in [Linux Analysis](../linux-analysis.md).
 
 ```mermaid
 flowchart LR
@@ -339,7 +339,7 @@ Lists the Linux processes that use the most memory.
 
 <br/>
 
-They look **inside the kernel**. Read [`dmesg`, `/proc`, and `/sys`](linux-analysis.md#kernel-analysis) first: most causes are already there.
+They look **inside the kernel**. Read [`dmesg`, `/proc`, and `/sys`](../linux-analysis.md#kernel-analysis) first: most causes are already there.
 
 !!! warning "Permissions, and what was tried"
     | Profiler | Needs | Tried with the real program |
