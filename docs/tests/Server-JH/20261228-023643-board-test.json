@@ -1,0 +1,102 @@
+{
+  "run_id": "20261228-023643-board-test",
+  "server": "Server-JH",
+  "kind": "test",
+  "pipeline": "DV-DRC-011",
+  "test_id": "DV-DRC-011",
+  "fixture_mode": "mock",
+  "board": "MOCK",
+  "target_board": "imitated (mock)",
+  "equipment": "imitated (mock)",
+  "hw_ids": [
+    "HW-AM62A7-002"
+  ],
+  "source": "not in Git yet",
+  "environment": {
+    "Server": "Server-JH",
+    "Server OS": "Ubuntu 24.04.3 LTS, x86_64, kernel 6.6.87.2-microsoft-standard-WSL2",
+    "Server hardware": "Intel(R) Core(TM) i7-9750H CPU @ 2.60GHz, 12 threads, 16 GiB, WSL on a Windows PC",
+    "Server software": "v0.16.1 + 18 commits (f237aa8)",
+    "**BOARD_ID**": "imitated (mock)",
+    "HW_ID": "HW-AM62A7-002",
+    "Source of the board": "not in Git yet",
+    "Equipment": "imitated (mock)",
+    "Fixture Mode": "mock"
+  },
+  "interval_seconds": 0,
+  "builds": {},
+  "ci_cd": {},
+  "started": "2026-12-28T02:36:43+09:00",
+  "ended": "2026-12-28T02:37:27+09:00",
+  "total_seconds": 44.8,
+  "last_run_seconds": 21.9,
+  "statistics": {
+    "runs": 2,
+    "failed_runs": 0,
+    "failure_percent": 0.0,
+    "lowest_percent": 0,
+    "highest_percent": 65.8,
+    "failures_by_step": {}
+  },
+  "failed_steps": [],
+  "last_run": [
+    {
+      "step": "test.tests",
+      "status": "passed",
+      "seconds": 21.8,
+      "values": {},
+      "started": "2026-12-28T02:37:06+09:00",
+      "log": "run-002-test-tests.log",
+      "json": "run-002-test-tests.json",
+      "tests": [
+        "DV-DRC-011"
+      ]
+    }
+  ],
+  "tests": {
+    "DV-DRC-011": {
+      "mode": "mock",
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 20.191,
+      "values": {
+        "holes": [
+          4010,
+          4010,
+          4010
+        ],
+        "largest_error_mm": [
+          0.002,
+          0.002,
+          0.002
+        ],
+        "own_holes": [
+          3925,
+          3925,
+          3925
+        ],
+        "copper_layers": [
+          12,
+          12,
+          12
+        ]
+      },
+      "description": "Make the files for the factory from the TI board for the AM62A7 with 12 layers: every hole is where TI has it, and lies on copper",
+      "category": "functional",
+      "fixture_id": "FIXTURE-039",
+      "picture": "",
+      "sources": "[Processor AM62A7](https://www.ti.com/product/AM62A7), [board SK-AM62A-LP](https://www.ti.com/tool/SK-AM62A-LP), [design files SPRR491](https://www.ti.com/lit/zip/SPRR491) of Texas Instruments",
+      "why": "The factory gets one file for each copper layer and one for the holes. TI has published the place of every hole for the test in the factory, so the files of KiCad can be compared with it, hole by hole. A drill file that is moved by 0.5 mm must be found.",
+      "measured": "`holes` are all holes of the board of TI, `largest_error_mm` the largest distance to the place in the list of TI, `own_holes` those of the board without HDMI, and `copper_layers` the files with copper.",
+      "terms": {
+        "Gerber": "The file format for the factory. One file for each layer: copper, solder mask, print, and the edge of the board.",
+        "Drill file": "The list of all holes with place and size, for the drilling machine of the factory.",
+        "IPC-D-356": "A list of all pins with the connection that each one belongs to. The factory tests the finished board with it."
+      },
+      "hw_ids": [
+        "HW-AM62A7-002"
+      ]
+    }
+  }
+}

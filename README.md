@@ -4,6 +4,7 @@ This branch belongs to Server-JH: only this server writes here. Do not merge, ed
 
 | Job | Server | CT_ID or DV_ID | Test Pipeline | Board | Result | Failed runs |
 |---|---|---|---|---|---|---|
+| [20261228-023643-board-test](docs/tests/Server-JH/20261228-023643-board-test.md) | Server-JH | DV-DRC-011 | - | MOCK | **passed** | 0 of 2 |
 | [20261228-023548-board-test](docs/tests/Server-JH/20261228-023548-board-test.md) | Server-JH | DV-DRC-010 | - | MOCK | **passed** | 0 of 2 |
 | [20261228-023528-board-test](docs/tests/Server-JH/20261228-023528-board-test.md) | Server-JH | DV-DRC-009 | - | MOCK | **passed** | 0 of 2 |
 | [20261228-023507-board-test](docs/tests/Server-JH/20261228-023507-board-test.md) | Server-JH | DV-DRC-008 | - | MOCK | **passed** | 0 of 2 |
@@ -103,6 +104,5 @@ This branch belongs to Server-JH: only this server writes here. Do not merge, ed
 | [20261228-021651-board-test](docs/tests/Server-JH/20261228-021651-board-test.md) | Server-JH | CT-DIGILENT-013 | - | MOCK | **passed** | 0 of 2 |
 | [20261228-021648-PL-ESP32-Full](docs/tests/Server-JH/20261228-021648-PL-ESP32-Full.md) | Server-JH | - | PL-ESP32-Full | HIL BD-ESP32 | **passed** | 0 of 10 |
 | [20261228-021640-board-test](docs/tests/Server-JH/20261228-021640-board-test.md) | Server-JH | CT-DIGILENT-012 | - | MOCK | **passed** | 0 of 2 |
-| [20261228-021629-board-test](docs/tests/Server-JH/20261228-021629-board-test.md) | Server-JH | CT-DIGILENT-011 | - | MOCK | **passed** | 0 of 2 |
 
-The latest 100 of 314 reports. All are in `docs/tests`.
+The latest 100 of 315 reports. All are in `docs/tests`.

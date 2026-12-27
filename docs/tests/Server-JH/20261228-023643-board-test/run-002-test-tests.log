@@ -1,0 +1,7 @@
+.                                                                        [100%]
+PASS DV-DRC-011 MOCK
+  holes 4010
+  largest_error_mm 0.002
+  own_holes 3925
+  copper_layers 12
+1 passed in 20.54s
