@@ -4,6 +4,7 @@ This branch belongs to Server-JH: only this server writes here. Do not merge, ed
 
 | Job | Server | CT_ID or DV_ID | Test Pipeline | Board | Result | Failed runs |
 |---|---|---|---|---|---|---|
+| [20261228-021426-board-test](docs/tests/Server-JH/20261228-021426-board-test.md) | Server-JH | CT-BRIDGE-001 | - | MOCK | **passed** | 0 of 2 |
 | [20261228-021416-board-test](docs/tests/Server-JH/20261228-021416-board-test.md) | Server-JH | CT-BENCH-006 | - | MOCK | **passed** | 0 of 2 |
 | [20261228-021405-board-test](docs/tests/Server-JH/20261228-021405-board-test.md) | Server-JH | CT-BENCH-005 | - | MOCK | **passed** | 0 of 2 |
 | [20261228-021354-board-test](docs/tests/Server-JH/20261228-021354-board-test.md) | Server-JH | CT-BENCH-004 | - | MOCK | **passed** | 0 of 2 |
@@ -103,6 +104,5 @@ This branch belongs to Server-JH: only this server writes here. Do not merge, ed
 | [20261228-014430-CI-ESP32-002](docs/tests/Server-JH/20261228-014430-CI-ESP32-002.md) | Server-JH | - | CI-ESP32-002 | no board | **passed** | 0 of 1 |
 | [20261228-014423-CD-HELLO-001](docs/tests/Server-JH/20261228-014423-CD-HELLO-001.md) | Server-JH | - | CD-HELLO-001 | MOCK BD-Sim-1 | **passed** | 0 of 1 |
 | [20261228-014416-CI-HELLO-001](docs/tests/Server-JH/20261228-014416-CI-HELLO-001.md) | Server-JH | - | CI-HELLO-001 | no board | **passed** | 0 of 1 |
-| [20261228-014410-board-test](docs/tests/Server-JH/20261228-014410-board-test.md) | Server-JH | CT-ESP32-002 | - | HIL ft2232 | **passed** | 0 of 3 |
 
-The latest 100 of 202 reports. All are in `docs/tests`.
+The latest 100 of 203 reports. All are in `docs/tests`.
