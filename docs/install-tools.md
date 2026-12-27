@@ -221,7 +221,7 @@ Every package is in one of these files, so a new server gets the same ones:
 |  | `pidstat` | Which process loads the processor, and which the disk; also iostat | `sysstat` |
 |  | `fio` | Speed of the disk | `fio` |
 |  | `cyclictest` | How late Linux reacts | `rt-tests` |
-|  | `trace-cmd` | What happens inside the kernel (ftrace) | `trace-cmd` |
+|  | `trace-cmd` | What happens inside the kernel (ftrace); works only for root | `trace-cmd` |
 |  | `bpftrace` | Small programs inside the kernel (eBPF); works only for root | `bpftrace` |
 |  | `lttng` | Events that programs send (LTTng) | `lttng-tools` |
 |  | `babeltrace2` | Read the events of LTTng | `babeltrace2` |
@@ -291,7 +291,7 @@ See [ESP32](tools/esp32.md) and [Local LLM](tools/local-llm.md). ESP-IDF also co
 |  | `usbmon` | USB transfers; the kernel must have it | `sudo setfacl -m "u:$USER:r" /dev/usbmon*` |
 | **Profilers** | `perf` | Functions that need the CPU | `sudo sysctl kernel.perf_event_paranoid=2` |
 |  | `cyclictest` | How late Linux reacts | `echo "$USER - rtprio 80" | sudo tee /etc/security/limits.d/lnxdev.conf` |
-|  | `trace-cmd` | What happens inside the kernel (ftrace) | `sudo chgrp -R "$(id -gn)" /sys/kernel/tracing && sudo chmod -R g+rwX /sys/kernel/tracing` |
+|  | `trace-cmd` | What happens inside the kernel (ftrace); works only for root | `Only root can use it: run it on a board through SSH, or by hand with sudo` |
 |  | `bpftrace` | Small programs inside the kernel (eBPF); works only for root | `Only root can use it: run it on a board through SSH, or by hand with sudo` |
 
 <!-- /tools:permission -->

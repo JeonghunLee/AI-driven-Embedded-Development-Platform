@@ -6,8 +6,10 @@ import subprocess
 from pathlib import Path
 
 import pytest
+from mcp.server.mcpserver.exceptions import ToolError
 
 from sub_mcp.equipment.capture_svg import time_chart
+from sub_mcp.profiling import profiler
 from sub_mcp.profiling.profiler import (
     profiler_command,
     profiler_result,
@@ -148,3 +150,23 @@ def test_sysstat_around_a_command(tmp_path, profiler):
     assert found and "Nothing was measured" not in found[0]
     if profiler == "pidstat":
         assert any("% of a processor  sh (" in line for line in found), found  # another test can need more of it
+
+
+@pytest.mark.parametrize("name", ["ftrace", "bpftrace"])
+def test_the_kernel_is_only_for_root(name, monkeypatch, tmp_path):
+    monkeypatch.setattr(profiler.shutil, "which", lambda program: f"/usr/bin/{program}")
+    monkeypatch.setattr(profiler.os, "geteuid", lambda: 1000, raising=False)
+    with pytest.raises(ToolError, match="only for root"):
+        profiler.profiler_command(name, ["true"], tmp_path / "out")
+    monkeypatch.setattr(profiler.os, "geteuid", lambda: 0, raising=False)
+    assert "true" in profiler.profiler_command(name, ["true"], tmp_path / "out")
+
+
+def test_lttng_without_events(tmp_path):
+    """babeltrace2 fails when nothing was recorded. The step keeps the exit code of the program, and shows no errors."""
+    fake = tmp_path / "lttng"
+    fake.write_text("#!/bin/sh\nexit 0\n")
+    fake.chmod(0o755)
+    output = tmp_path / "out.txt"
+    result = subprocess.run(["sh", "-c", profiler.LTTNG, str(fake), str(output), "sh", "-c", "exit 3"], capture_output=True, text=True)
+    assert (result.returncode, result.stderr) == (3, "") and profiler.profiler_result("lttng", output)[0].startswith("No events")

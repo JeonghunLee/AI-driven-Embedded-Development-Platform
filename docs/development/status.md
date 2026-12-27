@@ -45,7 +45,7 @@
 | **ESP32**: flash, UART, JTAG, crash, watchdog, FreeRTOS, radio | Works | **Real** |
 | Virtual Cortex-M3, ESP32, and ARM64 Linux | Works | Virtual |
 | **FT2232H** | Works | **Real**: only the tests without wires |
-| **Analog Discovery 2** | Works | **Real**: only the tests that measure; outputs and wires with `mock` |
+| **Analog Discovery 2** | Works | **Real**: the 6 tests that measure and the 9 that drive its digital pins. The 14 with wires only with `mock` |
 | **Wi-Fi sniffer** | Works | **Real** |
 | Cortex-M with a debug probe | Works | `mock` |
 | Board with Linux: console, SSH, network | Works | Virtual |
@@ -69,7 +69,8 @@
 |---|---|---|
 | gdb, valgrind, strace, ltrace, tcpdump, perf, uftrace, iperf3 | Works | The real programs |
 | pidstat, iostat, fio, cyclictest | Works | The real programs, in the CI on GitHub |
-| ftrace, bpftrace, LTTng | Works | Recorded output only: they need permissions |
+| ftrace, bpftrace | Works, only for `root` | The real programs, on the server as `root` |
+| LTTng | Works | The real program with the events of a program; events of the kernel were not tried |
 | Wireshark in a test | **Planned** | - |
 
 !!! question "How is this list kept right"
