@@ -1,0 +1,5 @@
+.                                                                        [100%]
+PASS CT-PROFILE-003 MOCK
+  heap_bytes 5400.0
+  heap_with_mistake_bytes 1005400.0
+1 passed in 0.32s

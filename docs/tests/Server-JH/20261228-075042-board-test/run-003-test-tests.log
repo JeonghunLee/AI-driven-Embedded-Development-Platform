@@ -1,0 +1,5 @@
+.                                                                        [100%]
+PASS CT-PROFILE-003 HIL
+  heap_bytes 4368.0
+  heap_with_mistake_bytes 1000272.0
+1 passed in 3.27s
