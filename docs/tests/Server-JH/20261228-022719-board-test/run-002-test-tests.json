@@ -1,0 +1,42 @@
+{
+  "run_id": "20261228-022719-board-test",
+  "server": "Server-JH",
+  "started": "2026-12-28T02:27:21+09:00",
+  "step": "test.tests",
+  "status": "passed",
+  "seconds": 1.4,
+  "values": {},
+  "tests": {
+    "CT-PROFILE-003": {
+      "mode": "mock",
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 0.0,
+      "values": {
+        "heap_bytes": [
+          5400.0,
+          5400.0,
+          5400.0
+        ],
+        "heap_with_mistake_bytes": [
+          1005400.0,
+          1005400.0,
+          1005400.0
+        ]
+      },
+      "description": "Measure with massif the memory of a C program that talks to the UART: one megabyte more is found",
+      "category": "functional",
+      "fixture_id": "FIXTURE-021",
+      "picture": "",
+      "sources": "",
+      "why": "",
+      "measured": "",
+      "terms": {},
+      "hw_ids": []
+    }
+  },
+  "failure": "",
+  "issues": [],
+  "log": "run-002-test-tests.log"
+}
