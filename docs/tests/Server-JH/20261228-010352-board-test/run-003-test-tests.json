@@ -1,0 +1,505 @@
+{
+  "run_id": "20261228-010352-board-test",
+  "server": "Server-JH",
+  "started": "2026-12-28T01:04:08+09:00",
+  "step": "test.tests",
+  "status": "passed",
+  "seconds": 8.5,
+  "values": {},
+  "tests": {
+    "CT-FTDI-001": {
+      "mode": "mock",
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 0.117,
+      "values": {
+        "channels": [
+          2,
+          2,
+          2
+        ],
+        "bytes_per_channel": [
+          1024,
+          1024,
+          1024
+        ],
+        "integrity_error": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "description": "Check each MPSSE channel with the loopback inside the chip",
+      "category": "communication",
+      "fixture_id": "",
+      "picture": "",
+      "sources": "",
+      "why": "",
+      "measured": "",
+      "terms": {},
+      "hw_ids": []
+    },
+    "CT-FTDI-002": {
+      "mode": "mock",
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 0.101,
+      "values": {
+        "channels": [
+          2,
+          2,
+          2
+        ],
+        "commands_per_channel": [
+          3,
+          3,
+          3
+        ]
+      },
+      "description": "Check that the MPSSE engine of each channel answers invalid commands",
+      "category": "functional",
+      "fixture_id": "",
+      "picture": "",
+      "sources": "",
+      "why": "",
+      "measured": "",
+      "terms": {},
+      "hw_ids": []
+    },
+    "CT-FTDI-003": {
+      "mode": "mock",
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 0.173,
+      "values": {
+        "sizes": [
+          11,
+          11,
+          11
+        ],
+        "largest_bytes": [
+          1024,
+          1024,
+          1024
+        ]
+      },
+      "description": "Loop back transfers around the USB packet limits",
+      "category": "communication",
+      "fixture_id": "",
+      "picture": "",
+      "sources": "",
+      "why": "",
+      "measured": "",
+      "terms": {},
+      "hw_ids": []
+    },
+    "CT-FTDI-004": {
+      "mode": "mock",
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 0.586,
+      "values": {
+        "patterns": [
+          5,
+          5,
+          5
+        ],
+        "bit_errors": [
+          0,
+          0,
+          0
+        ]
+      },
+      "description": "Loop back fixed and random bit patterns",
+      "category": "communication",
+      "fixture_id": "",
+      "picture": "",
+      "sources": "",
+      "why": "",
+      "measured": "",
+      "terms": {},
+      "hw_ids": []
+    },
+    "CT-FTDI-005": {
+      "mode": "mock",
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 0.106,
+      "values": {
+        "values": [
+          58,
+          58,
+          58
+        ]
+      },
+      "description": "Loop back 1 to 8 single bits",
+      "category": "communication",
+      "fixture_id": "",
+      "picture": "",
+      "sources": "",
+      "why": "",
+      "measured": "",
+      "terms": {},
+      "hw_ids": []
+    },
+    "CT-FTDI-006": {
+      "mode": "mock",
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 0.339,
+      "values": {
+        "clock_50000hz": [
+          49832.23926765232,
+          49964.02858314195,
+          49953.22769372633
+        ],
+        "clock_100000hz": [
+          99808.978873042,
+          99835.22921981469,
+          99835.22921981469
+        ],
+        "clock_200000hz": [
+          199256.23328922573,
+          199329.94286863162,
+          199300.05588757512
+        ]
+      },
+      "description": "Measure the MPSSE shift clock from the transfer time",
+      "category": "timing",
+      "fixture_id": "",
+      "picture": "The clock that was asked for, and the one that was measured. The two lines should lie on each other. The measured one is a little lower, because the time of USB is included.",
+      "sources": "",
+      "why": "",
+      "measured": "",
+      "terms": {},
+      "hw_ids": []
+    },
+    "CT-FTDI-007": {
+      "mode": "mock",
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 1.061,
+      "values": {
+        "max_clock_hz": [
+          30000000,
+          30000000,
+          30000000
+        ]
+      },
+      "description": "Loop back data from 10 kHz to the 30 MHz maximum clock",
+      "category": "communication",
+      "fixture_id": "",
+      "picture": "",
+      "sources": "",
+      "why": "",
+      "measured": "",
+      "terms": {},
+      "hw_ids": []
+    },
+    "CT-FTDI-008": {
+      "mode": "mock",
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 0.149,
+      "values": {
+        "FT2232H A_kib_per_s": [
+          2279.2273610986554,
+          2594.828701703851,
+          2594.828701703851
+        ],
+        "FT2232H B_kib_per_s": [
+          2188.4474104768897,
+          2724.004117495546,
+          2724.004117495546
+        ],
+        "bytes_per_channel": [
+          65536,
+          65536,
+          65536
+        ]
+      },
+      "description": "Measure the loopback throughput at the maximum clock",
+      "category": "timing",
+      "fixture_id": "",
+      "picture": "The speed of each block of 1 KiB. The line goes up and down, because USB shares its time with other devices. Single low points are normal; a low line as a whole points to the USB connection.",
+      "sources": "",
+      "why": "",
+      "measured": "",
+      "terms": {},
+      "hw_ids": []
+    },
+    "CT-FTDI-009": {
+      "mode": "mock",
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 0.062,
+      "values": {
+        "median_ms": [
+          0.08304999937536195,
+          0.10924999878625385,
+          0.10924999878625385
+        ],
+        "max_ms": [
+          0.1599000024725683,
+          0.2643000043462962,
+          0.1599000024725683
+        ],
+        "round_trips": [
+          100,
+          100,
+          100
+        ]
+      },
+      "description": "Measure the round trip time of one byte",
+      "category": "timing",
+      "fixture_id": "",
+      "picture": "The time for one byte to the chip and back, 100 times. Most points should be at the same height. Single peaks come from USB and the operating system, not from the chip.",
+      "sources": "",
+      "why": "",
+      "measured": "",
+      "terms": {},
+      "hw_ids": []
+    },
+    "CT-FTDI-010": {
+      "mode": "mock",
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 0.271,
+      "values": {
+        "rounds": [
+          20,
+          20,
+          20
+        ],
+        "bytes_per_channel": [
+          10240,
+          10240,
+          10240
+        ]
+      },
+      "description": "Use channels A and B at the same time with different data",
+      "category": "communication",
+      "fixture_id": "",
+      "picture": "",
+      "sources": "",
+      "why": "",
+      "measured": "",
+      "terms": {},
+      "hw_ids": []
+    },
+    "CT-FTDI-011": {
+      "mode": "mock",
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 1.009,
+      "values": {
+        "opens_per_channel": [
+          10,
+          10,
+          10
+        ]
+      },
+      "description": "Open and close each channel 10 times",
+      "category": "functional",
+      "fixture_id": "",
+      "picture": "",
+      "sources": "",
+      "why": "",
+      "measured": "",
+      "terms": {},
+      "hw_ids": []
+    },
+    "CT-FTDI-012": {
+      "mode": "mock",
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 0.101,
+      "values": {
+        "driven_pins": [
+          32,
+          32,
+          32
+        ],
+        "values": [
+          20,
+          20,
+          20
+        ]
+      },
+      "description": "Drive the free GPIO pins of each MPSSE channel and read them back",
+      "category": "functional",
+      "fixture_id": "",
+      "picture": "",
+      "sources": "",
+      "why": "",
+      "measured": "",
+      "terms": {},
+      "hw_ids": []
+    },
+    "CT-FTDI-013": {
+      "mode": "mock",
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 0.449,
+      "values": {
+        "bytes_per_transfer": [
+          256,
+          256,
+          256
+        ]
+      },
+      "description": "Transfer SPI data at four clocks with the loopback inside the chip",
+      "category": "communication",
+      "fixture_id": "",
+      "picture": "",
+      "sources": "",
+      "why": "",
+      "measured": "",
+      "terms": {},
+      "hw_ids": []
+    },
+    "CT-FTDI-014": {
+      "mode": "mock",
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 0.124,
+      "values": {
+        "devices": [
+          0,
+          0,
+          0
+        ]
+      },
+      "description": "Check the I2C lines and scan the bus for devices",
+      "category": "communication",
+      "fixture_id": "",
+      "picture": "",
+      "sources": "",
+      "why": "",
+      "measured": "",
+      "terms": {},
+      "hw_ids": []
+    },
+    "CT-FTDI-015": {
+      "mode": "mock",
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 0.107,
+      "values": {
+        "patterns": [
+          4,
+          4,
+          4
+        ]
+      },
+      "description": "Shift JTAG data through the TAP states with the loopback inside the chip",
+      "category": "communication",
+      "fixture_id": "",
+      "picture": "",
+      "sources": "",
+      "why": "",
+      "measured": "",
+      "terms": {},
+      "hw_ids": []
+    },
+    "CT-FTDI-016": {
+      "mode": "mock",
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 0.0,
+      "values": {
+        "bytes_per_rate": [
+          256,
+          256,
+          256
+        ]
+      },
+      "description": "Send UART data from TXD to RXD at five baud rates",
+      "category": "communication",
+      "fixture_id": "",
+      "picture": "",
+      "sources": "",
+      "why": "",
+      "measured": "",
+      "terms": {},
+      "hw_ids": []
+    },
+    "CT-FTDI-017": {
+      "mode": "mock",
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 0.068,
+      "values": {
+        "rounds": [
+          5,
+          5,
+          5
+        ]
+      },
+      "description": "Keep SPI open on one channel while the other one sends UART data: neither changes the data of the other",
+      "category": "communication",
+      "fixture_id": "FIXTURE-033",
+      "picture": "",
+      "sources": "",
+      "why": "",
+      "measured": "",
+      "terms": {},
+      "hw_ids": []
+    },
+    "CT-FTDI-018": {
+      "mode": "mock",
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 0.209,
+      "values": {
+        "devices_off": [
+          0,
+          0,
+          0
+        ],
+        "devices_on": [
+          0,
+          0,
+          0
+        ]
+      },
+      "description": "Switch a pin on one channel, as if it enabled a chip, and scan the I2C bus on the other one each time",
+      "category": "functional",
+      "fixture_id": "FIXTURE-034",
+      "picture": "",
+      "sources": "",
+      "why": "",
+      "measured": "",
+      "terms": {},
+      "hw_ids": []
+    }
+  },
+  "failure": "",
+  "issues": [
+    {
+      "level": "error",
+      "line": 39,
+      "count": 1,
+      "text": "integrity_error 0.0"
+    }
+  ],
+  "log": "run-003-test-tests.log"
+}
