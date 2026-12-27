@@ -111,6 +111,7 @@ class Device:
     input_only_pins: dict[str, str]  # never use these pins as outputs, and why
     channels: dict[str, list[str]]  # of an FTDI chip, and what each one can do
     equipments: list[str]  # instruments that this board is connected through; they are locked with it
+    hw_id: str  # the version of the design that this board was made from
 
 
 @dataclass
@@ -172,6 +173,7 @@ def get_devices() -> list[Device]:
                 | {f"{other} {pin}": why for other in entry.equipments for pin, why in config.devices[other].input_only_pins.items()},
                 channels=entry.channels,
                 equipments=entry.equipments,
+                hw_id=entry.hw_id,
             )
         )
     return devices

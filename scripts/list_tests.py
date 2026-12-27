@@ -1,4 +1,4 @@
-"""Write the supported tests and pipelines into the forms "Test Request" and "Pipeline Request", every CI_ID and CD_ID into theirs and into the documentation, and the programs of the checklist into Install Tools.
+"""Write the supported tests and pipelines into the forms "Test Request" and "Pipeline Request", every CI_ID, CD_ID, and HW_ID into theirs and into the documentation, and the programs of the checklist into Install Tools.
 
     python scripts/list_tests.py          # after a change in mcp/pytest/ or of the pipelines
     python scripts/list_tests.py --check  # only tell whether something is missing
@@ -14,22 +14,25 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "mcp"))
 
 from main_mcp.checklist import ITEMS  # noqa: E402
-from sub_mcp.boards.known_tests import group_of, hil_text, is_simulation, names_of, read_fixtures, read_tests  # noqa: E402
+from sub_mcp.boards.known_tests import DESIGN_PIPELINES, group_of, hil_text, is_simulation, names_of, read_fixtures, read_tests  # noqa: E402
 
 FORM = ROOT / ".github" / "ISSUE_TEMPLATE" / "test_request.yml"
 PIPELINE_FORM = FORM.with_name("pipeline_request.yml")
 CI_CD_FORM = FORM.with_name("ci_cd_request.yml")
 PIPELINE_PAGES = ROOT / "docs" / "pipeline"
-PAGES = ROOT / "docs" / "test-framework"
+PAGES = [ROOT / "docs" / "test-framework", ROOT / "docs" / "hardware"]
 TOOLS = ROOT / "docs" / "install-tools.md"
 GROUPS = {
     "FTDI": "Adapters with an FT2232H, FT4232H, or FT232H, such as an ESP-Prog: the chip, SPI, I2C, JTAG, GPIO, and UART",
     "DIGILENT": "Analog Discovery 2: oscilloscope, logic analyzer, generators, and supplies",
     "SALEAE": "Saleae logic analyzer: digital and analog recording, and decoding",
     "SNIFFER": "Wi-Fi sniffer: frames, signal, and repeated frames of the target board, heard by an ESP32-S3",
-    "FPGA": "FPGA: loading, and simulation of its logic with waveforms and the FIFO of an FT2232H",
+    "FPGA": "FPGA: loading it through JTAG",
     "BENCH": "Bench of a board: power supply, start time, digital and analog signals with a Saleae, pins with a Digilent, and multimeters",
-    "PCB": "Circuit board that is still a file: rules of the design with KiCad, circuits with ngspice, tracks with FastHenry and FastCap, the files for the factory with Gerbv, and a comparison with a real board of TI, the SK-AM62A-LP for the AM62A7 (CT-PCB-016 and 017)",
+    "ERC": "Circuit diagram: Electrical Rule Check with KiCad",
+    "DRC": "Layout: Design Rule Check with KiCad, comparison with the circuit diagram, the files for the factory with Gerbv, and a real board of TI, the SK-AM62A-LP for the AM62A7",
+    "SIM": "Circuit simulation with ngspice and Xyce, and the tracks with FastHenry, FastCap, and openEMS",
+    "RTL": "Logic of an FPGA with cocotb and Icarus Verilog: waveforms, and the FIFO of an FT2232H",
     "THERMAL": "Thermal camera on the target board: parts, hot spots, rise, and final temperature",
 }
 
@@ -39,8 +42,10 @@ def form_table(tests: list[dict]) -> list[str]:
     for name, what in GROUPS.items():
         count = sum(group_of(test) == name for test in tests)
         some = [test for test in tests if group_of(test) == name]
+        if not some:
+            continue
         hil = "**Yes**" if any(test["hil"] for test in some) else "Not needed" if all(test["simulation"] for test in some) else "Not yet"
-        lines.append(f"| CT-{name}-* | {count} tests. {what} | **Yes** | {hil} |")
+        lines.append(f"| {some[0]['test_id'].rsplit('-', 1)[0]}-* | {count} test{'s' if count > 1 else ''}. {what} | **Yes** | {hil} |")
     others = [test for test in tests if group_of(test) not in GROUPS]
     return lines + [f"| {test['test_id']} | {test['description']} | **Yes** | {hil_text(test)} |" for test in others]
 
@@ -49,6 +54,8 @@ def pipeline_table(folder: Path) -> list[str]:
     """Return what each pipeline does: the first sentence of its README."""
     lines = ["| PIPELINE_ID | What it does | Board |", "| --- | --- | --- |"]
     for path in sorted(folder.glob("*/*.toml"), key=lambda path: path.parent.name):
+        if path.parent.name in DESIGN_PIPELINES:
+            continue
         text = (path.parent / "README.md").read_text(encoding="utf-8").split("\n\n")[1]
         text = re.sub(r"\[([^\]]+)\]\([^)]+\)", r"\1", " ".join(text.split()).replace("**", ""))
         device = tomllib.loads(path.read_text(encoding="utf-8")).get("device")
@@ -133,6 +140,16 @@ def fixture_table(tests: list[dict], root: Path) -> str:
     return "\n".join(lines)
 
 
+def hw_table(root: Path) -> str:
+    """Return each version of a design with what it is, what has changed, and its tests."""
+    entries = tomllib.loads((root / "mcp" / "pipeline_runner" / "hw_ids.toml").read_text(encoding="utf-8"))
+    lines = ["| HW_ID | What it is | Based on | Changes | Tests |", "|---|---|---|---|---|"]
+    for name, entry in sorted(entries.items()):
+        based_on = f"`{entry['based_on']}`" if "based_on" in entry else "-"
+        lines.append(f"| `{name}` | {entry['description']} | {based_on} | {entry.get('changes', '-')} | {short_list(sorted(entry['tests']))} |")
+    return "\n".join(lines)
+
+
 def replace_options(form: str, name: str, options: list[str]) -> str:
     pattern = rf"(^    id: {name}\n.*?^      options:\n)(?:^        - [^\n]+\n)+"
     lines = "".join(f"        - {option}\n" for option in options)
@@ -144,13 +161,14 @@ def replace_options(form: str, name: str, options: list[str]) -> str:
 def updated(root: Path = ROOT) -> dict[Path, str]:
     """Return the text that the files should have."""
     tests = read_tests(root / "mcp" / "pytest")
-    pipelines = sorted({path.parent.name for path in (root / "mcp" / "pipeline_runner").glob("*/*.toml")})
+    board_tests = [test for test in tests if test["test_id"].startswith("CT-")]  # an issue cannot ask for the check of a design
+    pipelines = sorted({path.parent.name for path in (root / "mcp" / "pipeline_runner").glob("*/*.toml")} - {*DESIGN_PIPELINES})
     form = FORM.read_text(encoding="utf-8")
     settings = tomllib.loads((root / "mcp" / "pytest" / "tests.toml").read_text(encoding="utf-8"))
-    groups = Counter(group_of(test) for test in tests)  # a group of one test is only this test
-    names = [f"CT-{name}-*" for name, count in sorted(groups.items()) if count > 1] + [test["test_id"] for test in tests]
+    groups = Counter(test["test_id"].rsplit("-", 1)[0] for test in board_tests)  # a group of one test is only this test
+    names = [f"{name}-*" for name, count in sorted(groups.items()) if count > 1] + [test["test_id"] for test in board_tests]
     form = replace_options(form, "test_id", ["All tests", *settings["test_groups"], *names])
-    table = "".join(f"        {line}\n" for line in form_table(tests))
+    table = "".join(f"        {line}\n" for line in form_table(board_tests))
     form = re.sub(r"^        \| TEST_ID \|.*?(?=^\s*$)", lambda _: table, form, count=1, flags=re.MULTILINE | re.DOTALL)
     table_of_pipelines = "".join(f"        {line}\n" for line in pipeline_table(root / "mcp" / "pipeline_runner"))
     other = replace_options(PIPELINE_FORM.read_text(encoding="utf-8"), "pipeline", pipelines)
@@ -165,12 +183,13 @@ def updated(root: Path = ROOT) -> dict[Path, str]:
         pattern = r"(<!-- ids -->\n\n\|[^\n]*\n\|[^\n]*\n).*?\n*(<!-- /ids -->)"
         texts[page], count = re.subn(pattern, lambda match: f"{match[1]}{table}\n\n{match[2]}", page.read_text(encoding="utf-8"), flags=re.DOTALL)
         assert count == 1, f"{page} has no table of IDs"
-    for path in sorted(PAGES.glob("*.md")):
+    for path in sorted(path for folder in PAGES for path in folder.glob("*.md")):
         page = path.read_text(encoding="utf-8")
         page = re.sub(r"(<!-- tests:(\w+) -->\n).*?(<!-- /tests:\2 -->)",
                       lambda match: f"{match[1]}\n{page_table(tests, match[2])}\n\n{match[3]}", page, flags=re.DOTALL)  # fmt: skip
         texts[path] = re.sub(r"(<!-- fixtures -->\n).*?(<!-- /fixtures -->)",
                              lambda match: f"{match[1]}\n{fixture_table(tests, root)}\n\n{match[2]}", page, flags=re.DOTALL)  # fmt: skip
+        texts[path] = re.sub(r"(<!-- hw-ids -->\n).*?(<!-- /hw-ids -->)", lambda match: f"{match[1]}\n{hw_table(root)}\n\n{match[2]}", texts[path], flags=re.DOTALL)
     texts[TOOLS] = re.sub(r"(<!-- tools:(\w+) -->\n).*?(<!-- /tools:\2 -->)",
                           lambda match: f"{match[1]}\n{tool_table(match[2])}\n\n{match[3]}", TOOLS.read_text(encoding="utf-8"), flags=re.DOTALL)  # fmt: skip
     return texts

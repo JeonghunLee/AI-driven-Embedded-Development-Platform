@@ -40,6 +40,7 @@ from pipeline_runner.pipeline import PipelineReport
 from pipeline_runner.results import ResultFolder, build_rows, describe_interval, describe_statistics, measure, redact
 from pipeline_runner.test_results import summary_table
 from sub_mcp.boards.devices import lock_for, locks, pipeline_runs, tested_hardware, uses_hardware
+from sub_mcp.boards.known_tests import DESIGN_PIPELINES
 from sub_mcp.local_llm.work import describe_problems, summarize
 from sub_mcp.local_llm.work_queue import ticket
 
@@ -134,6 +135,8 @@ def select_pipeline(config: IssuesConfig, labels: set[str]) -> PipelineConfig:
     )
     if len(tests) > 1 or len(modes) > 1:
         raise ToolError(f"The issue can have only one label {TEST_PREFIX}<TEST_ID> and one {MODE_PREFIX}<mock or hil>.")
+    if [name for name in tests if name.startswith("DV-")] or {*names} & {*DESIGN_PIPELINES}:
+        raise ToolError("Checks of a hardware design do not run for issues. Start them on the server, for example with: lnxdev-pipeline run PCB-Check")
     if modes and modes[0] not in FIXTURE_MODES:
         raise ToolError(f"The label {MODE_PREFIX}<mode> must be {' or '.join(MODE_PREFIX + mode for mode in FIXTURE_MODES)}.")
     if modes == ["hil"] and not config.hil:

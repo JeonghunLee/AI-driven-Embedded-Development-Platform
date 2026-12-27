@@ -10,7 +10,7 @@ PERIODS = 5
 
 
 @pytest.mark.ct(
-    test_id="CT-FPGA-002",
+    test_id="DV-RTL-001",
     category="timing",
     fixture_id="FIXTURE-022",
     fixture_mode="mock",

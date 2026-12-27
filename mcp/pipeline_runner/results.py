@@ -18,7 +18,7 @@ from urllib.parse import quote
 
 from mcp.server.mcpserver.exceptions import ToolError
 
-from main_mcp.config import PCB_ID
+from main_mcp.config import HW_ID, load_config
 from pipeline_runner.result_folders import NO_BOARD, find_job, find_jobs
 from pipeline_runner.test_results import TestStatistics, read_tests, test_table
 
@@ -185,7 +185,7 @@ class ResultFolder:
             "directory": report.directory,
             "device": self._device,
             "board": self.board,
-            "pcb_id": self.pcb_id,
+            "hw_id": self.hw_id,
             "statistics": asdict(statistics),
             "interval_seconds": self.interval,
             "failed_runs": self._failed,
@@ -196,10 +196,16 @@ class ResultFolder:
         _replace(self.path / "report.md", self._text)
 
     @property
-    def pcb_id(self) -> str:
-        """The version of the PCB that was checked, or ""."""
+    def hw_id(self) -> str:
+        """The version of the design that was checked, or from which the board was made, or ""."""
         name = self.folder.rpartition("/")[2]
-        return name if PCB_ID.fullmatch(name) else ""
+        if HW_ID.fullmatch(name):
+            return name
+        try:
+            entry = load_config().devices.get(name)
+        except ToolError:
+            return ""
+        return entry.hw_id if entry else ""
 
     @property
     def tests(self) -> dict[str, dict]:
@@ -239,7 +245,7 @@ class ResultFolder:
             "|---|---|",
             f"| **Result** | {describe_statistics(statistics)} |",
             f"| Pause between runs | {describe_interval(self.interval)} |",
-            *([f"| PCB_ID | {self.pcb_id} |"] if self.pcb_id else []),
+            *([f"| HW_ID | {self.hw_id} |"] if self.hw_id else []),
             f"| Job | {self.path.name} |",
             f"| Directory | {_code(report.directory)} |",
             *(f"| {row} |" for row in build_rows(report.builds)),

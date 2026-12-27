@@ -150,3 +150,13 @@ def test_the_answer_to_an_issue_names_only_the_id(records, tmp_path, monkeypatch
     assert issues._known_bugs(Job) == []
     monkeypatch.setattr(issues, "load_result_dir", lambda: None)
     assert issues._known_bugs(Job) == []
+
+
+def test_the_state_is_never_written_into_the_project(records, tmp_path, monkeypatch):
+    """Here the project is below the results, so its folder patches/ looks like that of a board. The order in which folders are found must not matter."""
+    found = Path.glob
+    monkeypatch.setattr(Path, "glob", lambda self, pattern: sorted(found(self, pattern), reverse=True))  # "project" before "board-a"
+    bug = report(records, job(tmp_path, "first", CT_USB_001=(0, 1)))
+    patch = records.propose_patch(bug.bug_id, "One", DIFF, "claude").patch_id
+    records.update_patch(patch, "approved", "", "", "", "claude")
+    assert records.patch(patch).state == "approved" and not list((tmp_path / "project").rglob("*.json"))

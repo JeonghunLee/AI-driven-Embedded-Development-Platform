@@ -135,7 +135,7 @@ def test_logs_are_files_on_the_branch(remote, tmp_path, monkeypatch):
     git("init", "--quiet", folder=clone)
     git("remote", "add", "origin", str(remote), folder=clone)
     (clone / "mkdocs.yml").write_text("repo_url: https://github.com/owner/name\nnav:\n      - Results by Server:\n          - All Servers: tests/remote-server.md\n")
-    for name in ("index.md", "ci-cd-results.md", "pytest-results.md", "pipeline-results.md", "patch-results.md", "remote-server.md"):
+    for name in ("index.md", "ci-cd-results.md", "pytest-results.md", "pipeline-results.md", "patch-results.md", "hardware-results.md", "remote-server.md"):
         (tmp_path / name).write_text("<!-- result-tabs -->")
     script = Path(__file__).parents[2] / "scripts" / "add_results.py"
     subprocess.run([sys.executable, str(script), "--index", str(tmp_path / "index.md")], cwd=clone, check=True)
@@ -264,7 +264,7 @@ def test_results_in_the_documentation(remote, tmp_path, monkeypatch):
     git("init", "--quiet", folder=clone)
     git("remote", "add", "origin", str(remote), folder=clone)
     index = tmp_path / "index.md"
-    for name in ("index.md", "ci-cd-results.md", "pytest-results.md", "pipeline-results.md", "patch-results.md", "remote-server.md"):
+    for name in ("index.md", "ci-cd-results.md", "pytest-results.md", "pipeline-results.md", "patch-results.md", "hardware-results.md", "remote-server.md"):
         (tmp_path / name).write_text("# Test Results\n\n<!-- result-tabs -->\n<!-- issue-table -->\n## Local\n<!-- db-list -->\n<!-- server-list -->\n### Continuous\n<!-- continuous-table -->\n### Recent\n<!-- recent-table -->\n")
     script = Path(__file__).parents[2] / "scripts" / "add_results.py"
     (clone / "mkdocs.yml").write_text("repo_url: https://github.com/owner/name\nnav:\n      - Results by Server:\n          - All Servers: tests/remote-server.md\n      - Next: a.md\n")
@@ -316,7 +316,7 @@ def test_ci_cd_results_have_their_own_page(remote, tmp_path, monkeypatch):
     git("init", "--quiet", folder=clone)
     git("remote", "add", "origin", str(remote), folder=clone)
     (clone / "mkdocs.yml").write_text("repo_url: https://github.com/owner/name\nnav:\n      - CI/CD Results:\n          - All Servers: tests/ci-cd-results.md\n      - Next: a.md\n")
-    for name in ("index.md", "ci-cd-results.md", "pytest-results.md", "pipeline-results.md", "patch-results.md", "remote-server.md"):
+    for name in ("index.md", "ci-cd-results.md", "pytest-results.md", "pipeline-results.md", "patch-results.md", "hardware-results.md", "remote-server.md"):
         (tmp_path / name).write_text("<!-- ci-cd-table -->\n## Recent\n<!-- ci-cd-recent -->\n<!-- recent-table -->\n")
     script = Path(__file__).parents[2] / "scripts" / "add_results.py"
     subprocess.run([sys.executable, str(script), "--index", str(tmp_path / "index.md")], cwd=clone, check=True)
@@ -451,7 +451,7 @@ def test_patches_have_their_own_page(remote, tmp_path, monkeypatch, details):
     git("init", "--quiet", folder=clone)
     git("remote", "add", "origin", str(remote), folder=clone)
     (clone / "mkdocs.yml").write_text("repo_url: https://github.com/owner/name\n")
-    for name in ("index.md", "ci-cd-results.md", "pytest-results.md", "pipeline-results.md", "patch-results.md", "remote-server.md"):
+    for name in ("index.md", "ci-cd-results.md", "pytest-results.md", "pipeline-results.md", "patch-results.md", "hardware-results.md", "remote-server.md"):
         (tmp_path / name).write_text("<!-- patch-table -->\n## Each\n<!-- patch-details -->\n")
     script = Path(__file__).parents[2] / "scripts" / "add_results.py"
     subprocess.run([sys.executable, str(script), "--index", str(tmp_path / "index.md")], cwd=clone, check=True)
@@ -626,3 +626,26 @@ def test_version_links_to_github(tmp_path, monkeypatch):
     assert "[44 commits](https://github.com/a/b/compare/v0.7.0...506ebdc)" in text and "[506ebdc](https://github.com/a/b/commit/506ebdc)" in text
     for other in ("from the source", "v1.0 (x)](https://other.example)"):
         assert version_links(other, config) == other
+
+
+def test_hardware_results_name_the_version(tmp_path, monkeypatch):
+    """The newest result of each test counts for its design. Tests with mock, and calculations without a design, do not belong to one."""
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.syspath_prepend(Path(__file__).parents[2] / "scripts")
+    from add_results import hw_parts
+
+    def result(day, **tests):
+        data = {name.replace("_", "-"): {"mode": mode, "passed": not failed, "failed": failed, "hw_id": hw_id} for name, (mode, failed, hw_id) in tests.items()}
+        return {"job_id": f"2026010{day}-100000-t", "server": "s", "board": "none", "pipeline": f"job-{day}", "db_branch": "db_result_00", "tests": data}
+
+    jobs = [
+        result(1, DV_ERC_001=("mock", 1, "HW-APP-001"), DV_DRC_001=("mock", 1, "HW-APP-001")),
+        result(2, DV_ERC_001=("mock", 0, "HW-APP-001"), DV_SIM_001=("mock", 0, "")),
+        result(3, CT_UART_002=("hil", 0, "HW-APP-002"), CT_UART_001=("mock", 0, "HW-APP-002")),
+    ]
+    parts = hw_parts(jobs, {})
+    first, second = parts["hw-table"].splitlines()[2:4]
+    assert first.startswith("| **HW-APP-001** | [passed](s/20260102-100000-t.md), 1 of 1 | [failed](s/20260101-100000-t.md), 0 of 1 | - | - | - | 2026-01-02 10:00 |")
+    assert second.startswith("| **HW-APP-002** | - | - | - | - | [passed](s/20260103-100000-t.md), 1 of 1 |")
+    assert len(parts["hw-recent"].splitlines()) == 5 and "**failed** | 0 of 2" in parts["hw-recent"]
+    assert "no results" in hw_parts([], {})["hw-table"]

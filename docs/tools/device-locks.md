@@ -334,6 +334,7 @@ All are optional. Write only what is really connected:
 | `gdb` | `"localhost:3333"` | Instead of `openocd`: a GDB server that you start yourself. Only GDB |
 | **`ssh`** | `"root@board.example"` | Commands on a board with Linux. Keys and ports come from `~/.ssh/config` |
 | **`console`** | `"linux"` | Tells that a shell of Linux is open on `serial`. The kernel is then asked [there first](../linux-analysis.md#console-first), and through `ssh` only if it does not answer |
+| `hw_id` | `"HW-APP-001"` | The [version of the design](../hardware/overview.md) that the board was made from. Its results name it |
 | `equipments` | `["ft2232"]` | Instruments that belong to the board; they are locked together |
 | `power` | `{ supply = "psu-1", channel = 1, max_current = 0.5 }` | Switches the board on and off. Above `max_current` in ampere, a pipeline switches it off |
 | `limits` | `voltage = { min = 3.2, max = 3.4 }` | What the tests `CT-BENCH-*` accept, see [Bench](../test-framework/test-equipment.md#bench) |

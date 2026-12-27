@@ -17,6 +17,7 @@ watch:
 nav:
   - Overview:
       - System Architecture: index.md
+      - ID Structure: ids.md
       - Pipeline Plan: pipeline-plan.md
       - Source Structure: source-structure.md
   - Getting Started:
@@ -51,6 +52,14 @@ nav:
       - Continuous Testing (CT): pipeline/ct.md
       - Pipeline Runner: tools/pipeline.md
       - GitHub Issue-driven Workflow: tools/repeat-tests.md
+  - Hardware Verification:
+      - Overview: hardware/overview.md
+      - "Schematic: ERC": hardware/schematic.md
+      - "PCB Layout: DRC": hardware/layout.md
+      - Circuit Simulation: hardware/simulation.md
+      - RTL Verification: hardware/rtl.md
+      - Waveform Analysis: hardware/waveform.md
+      - Order and Finished Board: hardware/board.md
   - Test Automation:
       - Pytest Framework:
           - Overview: pytest_framework.md
@@ -70,6 +79,7 @@ nav:
       - Test Results:
           - Pytest Results: tests/pytest-results.md
           - Pipeline Results: tests/pipeline-results.md
+      - Hardware Results: tests/hardware-results.md
       - Patch Results: tests/patch-results.md
   - Go To My Profile Page: https://jeonghunlee.github.io/project_ai.html#mcp-based-linux-development-server
 

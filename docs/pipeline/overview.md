@@ -34,106 +34,18 @@ flowchart LR
     | **[CD](cd.md)**, Continuous Deployment | Is exactly this build on the board, and does it start? | A running board |
     | **[CT](ct.md)**, Continuous Testing | Does the board do what it should, also after 100 runs? | Results of tests |
 
-## All IDs
+## IDs of a Pipeline
 
 <br/>
 
-Each kind of work, and each result of it, has an ID of its own:
-
-| ID | Definition | Used for | Example |
-|---|---|---|---|
-| **ISSUE_ID** | Number of a [GitHub issue](../tools/repeat-tests.md) | **Ask** for a run from outside, and get the answer in the same place | `#12` |
-| **CI_ID** | Steps that build and verify one source | **Build**, find mistakes without a board, and keep the build for CD | `CI-ESP32-001` |
-| **CD_ID** | One board, and the `CI_ID` whose build it gets | **Deploy and flash**, also an older build to go back | `CD-ESP32-001` |
-| **TEST_ID** | One test with [pytest](../pytest_framework.md), or a group of them | **Check** one function of the board, once or many times | `CT-UART-001` |
-| **PIPELINE_ID** | A list of steps in a fixed order: CI, CD, tests, or only tests | **Run everything** with one command | `Board-ESP32` |
-| **BUG_ID** | A problem that has to be fixed. It is written **after the analysis** of a failed `TEST_ID` | **Keep** what fails, where in the source, and why, until it is fixed | `BUG-UART-001` |
-| **PATCH_ID** | One change of the target source for a `BUG_ID` | **Fix** the bug: propose, approve, and prove the change | `PATCH-UART-001` |
-| **PCB_ID** | One **version** of a circuit board design. A better board gets the next number | **Improve** a board step by step, and compare the results of its versions | `PCB-AM62A7-001` |
-
-Two more names say where a result is kept:
-
-| Name | Definition | Example |
+| ID | Stage | Example |
 |---|---|---|
-| **BOARD_ID** | The name of a real or virtual board in `devices.toml`. Everything that its jobs share is in its folder: builds, bugs, patches, reports, and captures | `Board-ESP32` |
-| **JOB_ID** | One execution: its time, and what ran. The server gives it | `20260115-100000-hello` |
+| **CI_ID** | Build and verify one source, and keep the build | `CI-ESP32-001` |
+| **CD_ID** | Bring this build onto one board | `CD-ESP32-001` |
+| **TEST_ID** | Check one function, once or many times | `CT-UART-001` |
+| **PIPELINE_ID** | Several of them in a fixed order | `Board-ESP32` |
 
-```mermaid
-flowchart LR
-    I["ISSUE_ID"] -->|asks for| P["PIPELINE_ID"]
-    P --> CI["CI_ID"]
-    P --> CD["CD_ID"]
-    P --> T["TEST_ID"]
-    CI -->|build| CD
-    T -->|failed, <br/> analyzed| B["BUG_ID"]
-    B --> F["PATCH_ID"]
-    F -->|build and <br/> test again| P
-
-    classDef entry fill:#1c7ed633,stroke:#1c7ed6,stroke-width:2px
-    classDef build fill:#7048e833,stroke:#7048e8,stroke-width:2px
-    classDef focus fill:#f08c0066,stroke:#f08c00,stroke-width:4px,font-weight:bold
-    class I entry
-    class CI,CD,T build
-    class P,B,F focus
-```
-
-!!! info "How to read the picture"
-    | From | To | Why |
-    |---|---|---|
-    | ISSUE_ID | PIPELINE_ID | An issue can also ask for only one `CI_ID`, `CD_ID`, or `TEST_ID` |
-    | CI_ID | CD_ID | CD takes exactly the build that CI has kept |
-    | **TEST_ID** | **BUG_ID** | A bug always names the test that shows it. Without this test, nobody can prove that it is fixed |
-    | **BUG_ID** | **PATCH_ID** | A bug can need several patches, and a patch belongs to one bug |
-    | PATCH_ID | PIPELINE_ID | The same test must pass now |
-
-### Use Them
-
-| ID | Defined in | Run it | Label of an issue | Results |
-|---|---|---|---|---|
-| **ISSUE_ID** | GitHub gives the number | The label `test:repeat` starts what the issue asks for | - | A comment in the issue |
-| **CI_ID** | `mcp/pipeline_runner/ci_cd_ids.toml` | `lnxdev-pipeline run CI-HELLO-001` | `ci:` | `result/<BOARD_ID>/builds/` |
-| **CD_ID** | The same file | `lnxdev-pipeline run CD-HELLO-001` | `cd:` | On the board |
-| **TEST_ID** | The marker of a test in `mcp/pytest/` | `lnxdev-board-test run CT-UART-001` | `id:` | [Pytest Results](../tests/pytest-results.md) |
-| **PIPELINE_ID** | The folder in `mcp/pipeline_runner/` | `lnxdev-pipeline run hello` | `pipeline:` | [Pipeline Results](../tests/pipeline-results.md) |
-| **PCB_ID** | `mcp/pipeline_runner/pcb_ids.toml` | With its tests: `lnxdev-board-test run "CT-PCB-*"`, or `lnxdev-pipeline run PCB-Check` | - | `result/pcb/<PCB_ID>/` |
-| **BUG_ID** | Written after the analysis of a failed `TEST_ID` | `report_bug`, `get_bugs` | - | `result/<BOARD_ID>/bugs/`; the answer to an issue names it |
-| **PATCH_ID** | Written for a `BUG_ID` | `propose_patch`, `update_patch` | - | `project-main/patches/`, and [Patch Results](../tests/patch-results.md) |
-
-!!! info "How a name is built"
-    | Part | In `CI-ESP32-001` | Meaning |
-    |---|---|---|
-    | **Kind** | `CI` | `CI`, `CD`, `CT` for a `TEST_ID`, `BUG`, `PATCH`, or `PCB` |
-    | **Group** | `ESP32` | The board or the function, such as `UART` |
-    | **Number** | `001` | Always three digits. For a `PCB_ID` it is the version |
-
-    Two are different: a `PIPELINE_ID` is the name of its folder, such as `Board-ESP32` or `hello`, and an `ISSUE_ID` is the number that GitHub gives, such as `#12`.
-
-!!! question "ISSUE_ID or BUG_ID"
-    | | **ISSUE_ID** | **BUG_ID** |
-    |---|---|---|
-    | **Is** | A **request** or a question | A **problem to fix**, whose cause is known |
-    | **Comes** | Before the run | After a failed test and its analysis |
-    | **Without the other** | All tests of the issue passed: there is no bug | An agent found the bug without an issue |
-
-    If both exist, each one names the other.
-
-!!! question "Why an ID for each"
-    | Reason | Example |
-    |---|---|
-    | **Each one can run alone** | Only build, or only flash the board again |
-    | **Each one can be used again** | One `CI_ID` for several boards, one `TEST_ID` in several pipelines |
-    | **A failure says where it belongs** | `CI-ESP32-001` failed: the source. `CD-ESP32-001` failed: the connection to the board |
-
-!!! question "Why TEST_ID, and not CT_ID"
-    CI and CD are **one job** each: build this source, flash this board. CT is **divided into many small tests**, and each one has its own ID:
-
-    | Divided by | Example |
-    |---|---|
-    | **Function** | `CT-UART-*`, `CT-JTAG-*`, `CT-NETWORK-*`, `CT-PROFILE-*` |
-    | **Single check** | `CT-UART-001`, `CT-UART-002`, ... |
-    | **With or without hardware** | The same `TEST_ID` as `mock` or `hil` |
-
-    So a failure names the exact check, only this one is repeated, and one `TEST_ID` fits into several pipelines. `CT` is the stage, and `TEST_ID` is a single test in it.
+Every other ID, how the names are built, and where each result is kept: **[ID Structure](../ids.md)**.
 
 ### Combine Them
 

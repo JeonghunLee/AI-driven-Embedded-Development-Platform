@@ -17,7 +17,7 @@ from pathlib import Path
 
 RESULTS = "docs/tests"
 MARKER = "<!-- result-tabs -->"
-PARTS = ("issue-table", "db-list", "server-list", "continuous-table", "recent-table", "patch-table", "patch-details", "ci-cd-table", "ci-cd-recent")  # markers of the pages Pytest, Pipeline, Patch, and CI/CD Results
+PARTS = ("issue-table", "db-list", "server-list", "continuous-table", "recent-table", "patch-table", "patch-details", "ci-cd-table", "ci-cd-recent", "hw-table", "hw-recent")  # markers of the pages Pytest, Pipeline, Patch, CI/CD, and Hardware Results
 ROWS = 50  # in each tab
 ALL_ROWS = 200  # of the GitHub issues
 RECENT = 30
@@ -26,6 +26,8 @@ PAGES = {"test": ("pytest-results.md", "Pytest Results"), "pipeline": ("pipeline
 SERVER_FILE, SERVER_PAGE = "server.json", "remote-server.md"
 PATCH_FILE, PATCH_PAGE = "patches.json", "patch-results.md"
 CI_CD, CI_CD_PAGE, CI_CD_TITLE = "ci-cd", "ci-cd-results.md", "CI/CD Results"  # CI_ID and CD_ID; each server has its own page as well
+HW_PAGE = "hardware-results.md"  # each version of a design
+HW_ID = re.compile(r"HW-[A-Z0-9]+-\d{3}")
 CI_CD_ID = re.compile(r"(?:CI|CD)-[A-Z0-9]+-\d{3}")
 EARLIER_ISSUES = {  # before results had the number of their issue
     "20261226-085004-board-test": 9, "20261226-085144-board-test": 10, "20261226-130508-board-test": 11,
@@ -239,6 +241,51 @@ def ci_cd_page(server: str, results: list[dict], known: dict[str, str]) -> str:
     return "\n".join(lines) + "\n"
 
 
+HW_KINDS = {"ERC": "ERC", "DRC": "DRC", "SIM": "Simulation", "RTL": "RTL", "HIL": "Real Board (HIL)"}  # columns of the page Hardware Results
+
+
+def hw_tests(data: dict) -> list[tuple[str, str, str, bool]]:
+    """Return HW_ID, kind, TEST_ID, and whether it has passed, for each test of a design, and of a real board that was made from one."""
+    found = []
+    for name, test in data.get("tests", {}).items():
+        kind = name.split("-")[1] if name.startswith("DV-") else "HIL" if test.get("mode") == "hil" else ""
+        if kind in HW_KINDS and HW_ID.fullmatch(test.get("hw_id", "")) and (test["passed"] or test["failed"]):
+            found.append((test["hw_id"], kind, name, not test["failed"]))
+    return found
+
+
+def hw_parts(results: list[dict], known: dict[str, str]) -> dict[str, str]:
+    """Return the tables of the page Hardware Results: the newest result of each test counts."""
+    state: dict[tuple[str, str], dict[str, dict[str, tuple[bool, str]]]] = {}  # HW_ID and server: kind: TEST_ID: passed, and its page
+    ends, recent = {}, []
+    for data in sorted(results, key=lambda data: data["job_id"], reverse=True):
+        page, place = f"{data['server']}/{data['job_id']}.md", f"{server_link(data['server'], known)} | {branch_link(data)} |"
+        jobs: dict[str, list[bool]] = {}
+        for hw_id, kind, name, passed in hw_tests(data):
+            key = (hw_id, known.get(data["server"], data["server"]))
+            ends.setdefault(key, f"{date_of(data)} | {place}")
+            state.setdefault(key, {}).setdefault(kind, {}).setdefault(name, (passed, page))
+            jobs.setdefault(hw_id, []).append(passed)
+        for hw_id, passes in sorted(jobs.items()):
+            result = "passed" if all(passes) else "failed"
+            recent.append(f"| **{hw_id}** | [{_text(test_of(data)[1])}]({page}) | {data.get('target_board', data['board'])} | **{result}** | {sum(passes)} of {len(passes)} | {date_of(data)} | {place}")
+
+    def cell(tests: dict[str, tuple[bool, str]]) -> str:
+        if not tests:
+            return "-"
+        wrong = [page for passed, page in tests.values() if not passed]
+        return f"[{'failed' if wrong else 'passed'}]({(wrong or [page for _, page in tests.values()])[0]}), {len(tests) - len(wrong)} of {len(tests)}"
+
+    rows = [f"| **{key[0]}** | {' | '.join(cell(kinds.get(kind, {})) for kind in HW_KINDS)} | {ends[key]}" for key, kinds in sorted(state.items())]
+    if not rows:
+        return dict.fromkeys(("hw-table", "hw-recent"), "There are no results yet.")
+    count = f"Latest {RECENT} of {len(recent)}.\n\n" if len(recent) > RECENT else ""
+    return {
+        "hw-table": _table(f"| HW_ID | {' | '.join(HW_KINDS.values())} | Latest Date | Server | DB Branch |", rows),
+        "hw-recent": count + _table("| HW_ID | Job | Target Board | Result | Tests passed | Date | Server | DB Branch |", recent[:RECENT]),
+    }
+
+
 def fill(text: str, tables: str | dict[str, str]) -> str:
     """Put the tables of a page in the place of their markers."""
     if isinstance(tables, str):
@@ -368,8 +415,10 @@ TEST_KINDS = [  # title, what they check, and the groups: the middle of the TEST
         "UART": "Serial connection", "JTAG": "Debug connection to the processor", "USB": "USB connection", "NETWORK": "Network connection"}),
     ("Target Board", "The board itself and its firmware.", {"ESP32": "ESP32 with our test firmware", "BENCH": "Voltage, current, and signals of a board"}),
     ("Test Equipment", "The instruments, so that you can trust what they measure.", {
-        "FTDI": "FTDI adapter", "DIGILENT": "Digilent Analog Discovery 2", "SALEAE": "Saleae logic analyzer", "SNIFFER": "Wi-Fi sniffer that hears the board", "FPGA": "FPGA, also its logic in a simulation"}),
-    ("PCB Tools", "The circuit board: its design, and its heat.", {"PCB": "Circuit and factory files, before the board is made", "THERMAL": "Thermal camera"}),
+        "FTDI": "FTDI adapter", "DIGILENT": "Digilent Analog Discovery 2", "SALEAE": "Saleae logic analyzer", "SNIFFER": "Wi-Fi sniffer that hears the board", "FPGA": "Loading an FPGA"}),
+    ("Hardware Verification", "A design that is still a file, and the heat of the finished board.", {
+        "ERC": "Circuit diagram", "DRC": "Layout, and the files for the factory", "SIM": "Circuit simulation", "RTL": "Logic of an FPGA",
+        "THERMAL": "Thermal camera"}),
     ("Test Tools and Profilers", "Linux tools that watch a test while it runs.", {"TOOL": "Test tools, such as strace and gdb", "PROFILE": "Profilers: where the time is spent"}),
     ("Several Parts Together", "Data goes through more than one connection.", {
         "BRIDGE": "From USB to UART", "GATEWAY": "From USB to the network", "SOFTCORE": "Processor inside an FPGA", "SYSTEM": "Everything at once"}),
@@ -382,7 +431,7 @@ def test_tables(rows: list[list[str]]) -> list[str]:
         return ["", "None."]
     groups: dict[str, list[list[str]]] = {}
     for row in rows:
-        groups.setdefault(row[0].removeprefix("CT-").rsplit("-", 1)[0], []).append(row)
+        groups.setdefault(row[0].partition("-")[2].rsplit("-", 1)[0], []).append(row)
     known = {name for _, _, names in TEST_KINDS for name in names}
     others = {name: "" for name in groups if name not in known}
     overview = ["", "| Kind | Group | Tests | Can run with `mock` | Can run with `hil` |", "|---|---|---|---|---|"]
@@ -393,7 +442,7 @@ def test_tables(rows: list[list[str]]) -> list[str]:
             continue
         lines += ["", f"### {title}", *(["", about] if about else [])]
         for name in found:
-            group, test = groups[name], "CT-" + re.sub(r"[^\w-]", "", name)
+            group, test = groups[name], re.sub(r"[^\w-]", "", groups[name][0][0].rsplit("-", 1)[0])
             mock, hil = (sum(row[column] == "Yes" for row in group) for column in (2, 3))
             overview.append(f"| {f'**{title}**' if name == found[0] else ''} | [`{test}-*`](#{test.lower()}) | {len(group)} | {mock} | {f'**{hil}**' if hil else 0} |")
             lines += ["", f"#### {test}", *(["", f"{names[name]}."] if names[name] else []), "", "| TEST_ID | What it checks | mock | hil |", "|---|---|---|---|", *map(_row, group)]
@@ -641,14 +690,14 @@ def collect(root: Path) -> dict[str, str | dict[str, str]]:
     tabs = "\n\n".join(tab(branch, own, known) for branch, own in branches.items()) or "There are no results yet."
     add_ways_back(results, root, known)
     found = [(server, patch) for server, own in patches.items() for patch in own]
-    return {"index.md": tabs, CI_CD_PAGE: ci_cd_parts(results, known), PATCH_PAGE: patch_parts(found, results, known), SERVER_PAGE: server_table(servers, results, root, known)} | {
+    return {"index.md": tabs, CI_CD_PAGE: ci_cd_parts(results, known), HW_PAGE: hw_parts(results, known), PATCH_PAGE: patch_parts(found, results, known), SERVER_PAGE: server_table(servers, results, root, known)} | {
         name: result_parts(results, kind, known, servers) for kind, (name, _) in PAGES.items()
     }
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Add the test results of all db branches to the documentation.")
-    parser.add_argument("--index", type=Path, default=Path(RESULTS) / "index.md", help="the page that gets the tabs; the pages for CI/CD, tests, pipelines, and patches are next to it")
+    parser.add_argument("--index", type=Path, default=Path(RESULTS) / "index.md", help="the page that gets the tabs; the pages for CI/CD, hardware, tests, pipelines, and patches are next to it")
     index = parser.parse_args().index
     Path(RESULTS).mkdir(parents=True, exist_ok=True)
     for name, tables in collect(Path()).items():

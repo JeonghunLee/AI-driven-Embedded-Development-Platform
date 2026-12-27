@@ -39,12 +39,12 @@ def missing() -> list[str]:
     found += [f"docs/tools/pipeline.md: the pipeline {path.stem} is missing" for path in sorted((ROOT / "mcp/pipeline_runner").glob("*/*.toml"))
               if path.stem == path.parent.name and not re.search(rf"^\| \**`{path.stem}`\** \|", pipelines, re.MULTILINE)]
     source = "".join(path.read_text(encoding="utf-8") for path in (ROOT / "mcp/pytest/test_cases").rglob("*.py"))
-    tests = Counter(name.split("-")[1] for name in set(re.findall(r'test_id="(CT-[A-Z0-9]+-\d+)"', source)))
+    tests = Counter(name.split("-")[1] for name in set(re.findall(r'test_id="((?:CT|DV)-[A-Z0-9]+-\d+)"', source)))
     for path in sorted((ROOT / "docs").rglob("*.md")):
         for number, line in enumerate(read(path).split("\n"), 1):
-            for group, count in re.findall(r"`CT-([A-Z0-9]+)-\*`.*?\b\d+ of (\d+) (?:tests|passed)", line):
+            for group, count in re.findall(r"`(?:CT|DV)-([A-Z0-9]+)-\*`.*?\b\d+ of (\d+) (?:tests|passed)", line):
                 if int(count) != tests[group]:
-                    found.append(f"{path.relative_to(ROOT).as_posix()}:{number}: there are {tests[group]} tests CT-{group}-*, not {count}")
+                    found.append(f"{path.relative_to(ROOT).as_posix()}:{number}: there are {tests[group]} tests {group}-*, not {count}")
     return found
 
 

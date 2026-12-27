@@ -766,8 +766,8 @@ The rules for all agents are in `AGENTS.md`. Claude Code loads it through `CLAUD
     │   ├── reviews/           # reviews by the AI agents
     │   ├── captures/          # recorded waveforms: .svg, .csv, .mat for MATLAB, and .vcd for GTKWave
     │   └── drafts/            # files written by the local LLM
-    └── pcb/                   # circuit boards that are still a design
-        └── <PCB_ID>/          # one version, for example PCB-FILTER-001; inside as for a board
+    └── hw/                    # hardware designs that are still files: circuit boards, and the logic of FPGAs
+        └── <HW_ID>/           # one version, for example HW-FILTER-001; inside as for a board
 ```
 
 | Who | Works in | Role |
@@ -789,7 +789,7 @@ Each folder has **one kind of author**:
 | `mcp/main_mcp/`, `mcp/sub_mcp/` | The running MCPs | Nobody edits them by hand |
 | `result/<BOARD_ID>/<JOB_ID>/` | Pipelines and jobs | Everything about one job is in one place, also when it repeats 100 times |
 | `builds/`, `bugs/`, `patches/` next to the jobs | The server | All jobs of a board share them: many jobs use one build, and a bug needs the job that failed and the one that verifies the fix |
-| `result/pcb/<PCB_ID>/` | PCB checks | A design has versions and no firmware. Each version keeps its own results, so they can be compared |
+| `result/hw/<HW_ID>/` | Design verification | A design has versions and no firmware. Each version keeps its own results, so they can be compared |
 
 The local LLM works on command of Claude Code or Codex: it runs the pipelines, collects the logs, commits, and writes the pull requests. Its drafts go to `result/<BOARD_ID>/drafts`. The agents analyze its reports.
 <!-- --8<-- [end:workspace] -->

@@ -41,11 +41,9 @@ body:
         - C-Check
         - C-Profile
         - Crash-Report
-        - FPGA-Check
         - Firmware-Size
         - Mock-Tests
         - Network-Speed
-        - PCB-Check
         - Sim-ESP32
         - Sim-ESP32-Full
         - Sim-Linux
@@ -101,11 +99,9 @@ body:
         | C-Check | Builds a small C library, a ring buffer as for a UART, and checks it with the tools of Linux: size, unit test, memory errors, thread errors, and coverage | None |
         | C-Profile | Measures the program of `C-Check` with four profilers, one after another | None |
         | Crash-Report | Runs a firmware that crashes on purpose on the virtual board, and finds with GDB where it is and which address was wrong | sim-1 (virtual) |
-        | FPGA-Check | Simulates an FPGA from the inside to the outside: first one part alone, then its connection, then all together | None |
         | Firmware-Size | Builds the example firmware and fails when it needs more memory than allowed | None |
         | Mock-Tests | Runs many TEST_IDs in a fixed order, without hardware: the connections, then the instruments, then the board | None |
         | Network-Speed | Measures the network inside the server with iperf3, and shows its slow services | None |
-        | PCB-Check | Checks a circuit board in the order in which it is made: circuit diagram, layout, simulation, tracks, files for the factory | None |
         | Sim-ESP32 | Builds the test firmware with ESP-IDF, runs it on a virtual ESP32 (QEMU), and tests its UART and a breakpoint | Sim-ESP32 (virtual) |
         | Sim-ESP32-Full | Builds, starts, and tests the firmware on a virtual ESP32 (QEMU), only with IDs: `CI_ID`, `CD_ID`, and `TEST_ID` | Sim-ESP32 (virtual) |
         | Sim-Linux | Starts Linux on a virtual ARM64 board (QEMU) and asks it on its UART console, as on a real board: memory, kernel messages, network driver, and the speed of the network | Sim-Linux (virtual) |

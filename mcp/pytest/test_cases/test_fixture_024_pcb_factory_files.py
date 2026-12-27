@@ -14,7 +14,7 @@ COPPER = {"front": "board-F_Cu.gbr", "back": "board-B_Cu.gbr"}
 
 
 @pytest.mark.ct(
-    test_id="CT-PCB-003",
+    test_id="DV-DRC-003",
     category="functional",
     fixture_id="FIXTURE-024",
     fixture_mode="mock",
@@ -43,7 +43,7 @@ def test_pcb_layers(fixture_024: Fixture024, ct_result: CTResultRecorder, tmp_pa
 
 
 @pytest.mark.ct(
-    test_id="CT-PCB-004",
+    test_id="DV-DRC-004",
     category="functional",
     fixture_id="FIXTURE-024",
     fixture_mode="mock",

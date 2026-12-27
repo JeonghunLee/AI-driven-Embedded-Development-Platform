@@ -12,7 +12,7 @@ VALUES = {"1k": 1000, "2k": 2000, "10k": 10000}
 
 
 @pytest.mark.ct(
-    test_id="CT-PCB-009",
+    test_id="DV-SIM-004",
     category="functional",
     fixture_id="FIXTURE-025",
     fixture_mode="mock",
@@ -43,7 +43,7 @@ def test_kicad_change_and_simulate(fixture_025: Fixture025, ct_result: CTResultR
 
 
 @pytest.mark.ct(
-    test_id="CT-PCB-010",
+    test_id="DV-DRC-002",
     category="functional",
     fixture_id="FIXTURE-025",
     fixture_mode="mock",

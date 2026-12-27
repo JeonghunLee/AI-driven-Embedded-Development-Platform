@@ -15,7 +15,7 @@ from test_tools.stackup import RULES
 
 
 @pytest.mark.ct(
-    test_id="CT-PCB-016",
+    test_id="DV-SIM-010",
     category="functional",
     fixture_id="FIXTURE-039",
     fixture_mode="mock",
@@ -40,7 +40,7 @@ def test_reference_impedance(fixture_039: Fixture039, ct_result: CTResultRecorde
 
 
 @pytest.mark.ct(
-    test_id="CT-PCB-017",
+    test_id="DV-DRC-006",
     category="functional",
     fixture_id="FIXTURE-039",
     fixture_mode="mock",
@@ -64,7 +64,7 @@ def test_reference_import(fixture_039: Fixture039, ct_result: CTResultRecorder) 
 
 
 @pytest.mark.ct(
-    test_id="CT-PCB-018",
+    test_id="DV-DRC-007",
     category="functional",
     fixture_id="FIXTURE-039",
     fixture_mode="mock",
@@ -103,7 +103,7 @@ def test_reference_without_block(fixture_039: Fixture039, ct_result: CTResultRec
 
 
 @pytest.mark.ct(
-    test_id="CT-PCB-019",
+    test_id="DV-DRC-008",
     category="functional",
     fixture_id="FIXTURE-039",
     fixture_mode="mock",

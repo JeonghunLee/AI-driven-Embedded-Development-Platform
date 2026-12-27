@@ -12,7 +12,7 @@ VOLT = 3.3
 
 
 @pytest.mark.ct(
-    test_id="CT-PCB-001",
+    test_id="DV-SIM-001",
     category="functional",
     fixture_id="FIXTURE-024",
     fixture_mode="mock",
@@ -36,7 +36,7 @@ def test_pcb_low_pass(fixture_024: Fixture024, ct_result: CTResultRecorder) -> N
 
 
 @pytest.mark.ct(
-    test_id="CT-PCB-002",
+    test_id="DV-SIM-002",
     category="timing",
     fixture_id="FIXTURE-024",
     fixture_mode="mock",

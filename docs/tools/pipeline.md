@@ -157,7 +157,7 @@ An AI agent works in two ways, and chooses one for each task:
 mcp/pipeline_runner/
 ├── pipeline_runner.toml   # settings for all pipelines
 ├── ci_cd_ids.toml         # every CI_ID and CD_ID
-├── pcb_ids.toml           # every PCB_ID, the versions of the circuit boards
+├── hw_ids.toml            # every HW_ID, the versions of the designs
 └── hello/
     ├── hello.toml         # settings of this pipeline
     ├── hello.sh           # its steps, from top to bottom

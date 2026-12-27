@@ -43,13 +43,16 @@ flowchart LR
 
 <br/>
 
-The three forms ask for different [IDs](../pipeline/overview.md#all-ids), and each one has only its own choices:
+The three forms ask for different [IDs](../ids.md#all-ids), and each one has only its own choices:
 
 | Form | You choose | Example | The answer has |
 |---|---|---|---|
 | **CI/CD Request** | One **CI_ID**, one **CD_ID**, or both | Does the source still build, and does it start on the board? | The kept build, and which build is on the board |
 | **Test Request** | One **TEST_ID** or a group, `mock` or `hil` | Is the UART right in 100 of 100 runs? | The failure rate |
 | **Pipeline Request** | One **PIPELINE_ID**. Its steps, tests, and board are fixed | Does the firmware still build, start, and pass its tests? | The result of all its steps |
+
+!!! note "No hardware verification"
+    The [checks of a design](../hardware/overview.md), `DV-*`, `PCB-Check`, and `FPGA-Check`, are not in the forms, and the server refuses their labels. A design has no board and no rare failures that need many runs. Start them on the server.
 
 All of them also have the server, the number of runs, and the pause. For CI, CD, and tests together, choose a pipeline. An issue with the labels of several forms is not started, and the server answers why.
 

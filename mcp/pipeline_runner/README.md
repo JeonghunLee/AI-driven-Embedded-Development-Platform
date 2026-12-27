@@ -8,7 +8,7 @@ Each pipeline has its own folder, so that everyone can manage it separately:
 ```text
 pipeline_runner/
 ├── ci_cd_ids.toml         # every CI_ID and CD_ID: what is built, and onto which board it goes
-├── pcb_ids.toml           # every PCB_ID: the versions of the circuit boards, and their tests
+├── hw_ids.toml            # every HW_ID: the versions of the designs, and their tests
 ├── pipeline_runner.toml   # settings for all pipelines: where the tools are, where to report
 ├── *.py                   # source that runs them, only in the repository
 └── board-a/

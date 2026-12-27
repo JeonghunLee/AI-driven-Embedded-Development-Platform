@@ -252,8 +252,8 @@ class Records:
     def _save(self, record: Bug | Patch) -> None:
         board = self._results / board_of_result(self._results, record.job_id if isinstance(record, Bug) else record.failed_job)
         folder, name = (board / "bugs" / record.bug_id, "bug") if isinstance(record, Bug) else (board / "patches" / record.patch_id, "patch")
-        if known := next(iter(find(self._results, f"{folder.parent.name}/{folder.name}")), None):
-            folder = known  # its job can be deleted meanwhile
+        if known := next(iter(find(self._results, f"{folder.parent.name}/{folder.name}/{name}.json")), None):
+            folder = known.parent  # its job can be deleted meanwhile
         folder.mkdir(parents=True, exist_ok=True)
         _replace(folder / f"{name}.json", json.dumps(asdict(record), indent=2) + "\n")
         if isinstance(record, Bug):

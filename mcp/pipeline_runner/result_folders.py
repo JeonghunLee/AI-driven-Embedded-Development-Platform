@@ -1,7 +1,7 @@
 """Where results are kept: <results>/<BOARD_ID>/<JOB_ID>/, and next to the jobs what they share.
 
 A BOARD_ID is a name of devices.toml. builds/, bugs/, patches/, captures/, reports/, reviews/, and drafts/ belong to
-the board as well. Work without a board is in no-board/. A PCB that is still a design is in pcb/<PCB_ID>/ instead.
+the board as well. Work without a board is in no-board/. A hardware design that is no board yet is in hw/<HW_ID>/.
 """
 
 import json
@@ -9,11 +9,11 @@ import re
 from fnmatch import fnmatchcase
 from pathlib import Path
 
-from main_mcp.config import PipelineConfig, is_board, load_config, load_ids, load_pcb_ids
+from main_mcp.config import PipelineConfig, is_board, load_config, load_hw_ids, load_ids
 
-NO_BOARD, PCB = "no-board", "pcb"
-NO_PCB = "no-pcb"  # a calculation without a design
-PCB_TEST = re.compile(r"CT-PCB-(?:\d{3}|\*)")
+NO_BOARD, HW = "no-board", "hw"
+NO_HW = "no-hw"  # a calculation without a design
+DESIGN_TEST = re.compile(r"\bDV-(?:\*|[A-Z0-9]+-(?:\d{3}|\*))")
 JOB = "[0-9]*-*"  # the names start with the time
 
 
@@ -36,22 +36,28 @@ def board_of_job(config: PipelineConfig, instruments: list[str]) -> str:
         return board_of(config.device)
     if config.kind == "CI":
         return board_of_build(config.name)
-    if tests := set(PCB_TEST.findall(f"{config.script} {config.variables.get('TEST_ID', '')}")):
-        return f"{PCB}/{pcb_of_tests(tests)}"
+    if tests := set(DESIGN_TEST.findall(f"{config.script} {config.variables.get('TEST_ID', '')}")):
+        return f"{HW}/{hw_of_tests(tests)}"
     boards = [board_of(name) for name in instruments]
     return next((board for board in boards if board != NO_BOARD), NO_BOARD)
 
 
-def pcb_of_tests(tests: set[str]) -> str:
-    """Return the PCB_ID that most of these tests check. Of several versions, it is the newest."""
-    found = {name: sum(any(fnmatchcase(test, wanted) for wanted in tests) for test in entry.get("tests", [])) for name, entry in load_pcb_ids().items()}
-    best = max(found, key=lambda name: (found[name], name), default=NO_PCB)
-    return best if found.get(best) else NO_PCB
+def hw_of_tests(tests: set[str]) -> str:
+    """Return the HW_ID that most of these tests check. Of several versions, it is the newest."""
+    found = {name: sum(any(fnmatchcase(test, wanted) for wanted in tests) for test in entry.get("tests", [])) for name, entry in load_hw_ids().items()}
+    best = max(found, key=lambda name: (found[name], name), default=NO_HW)
+    return best if found.get(best) else NO_HW
+
+
+def hw_of_test(test_id: str) -> str:
+    """Return the HW_ID that a single test checks, or "" for a calculation without a design."""
+    name = hw_of_tests({test_id})
+    return "" if name == NO_HW else name
 
 
 def find(results: Path, pattern: str) -> list[Path]:
-    """Return what matches in the folders of all boards and of all PCBs."""
-    return [*results.glob(f"*/{pattern}"), *results.glob(f"{PCB}/*/{pattern}")]
+    """Return what matches in the folders of all boards and of all designs."""
+    return [*results.glob(f"*/{pattern}"), *results.glob(f"{HW}/*/{pattern}")]
 
 
 def find_jobs(results: Path, file: str) -> list[Path]:
