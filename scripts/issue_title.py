@@ -1,4 +1,4 @@
-"""Print a short title and labels for an issue of the forms "CI", "CD", "Test", and "Pipeline Request": the title says what to run, the labels how.
+"""Print a short title and labels for an issue of the forms "CI/CD", "Test", and "Pipeline Request": the title says what to run, the labels how.
 
     [TEST-REQUEST] CT-UART-001: fails sometimes
     id:CT-UART-001,mode:mock,repeat:10,interval:5,server:Server-JH
@@ -6,7 +6,10 @@
     [PIPELINE-REQUEST] hello
     pipeline:hello,repeat:10,server:Server-JH
 
-    [CD-REQUEST] CD-HELLO-001: go back
+    [CI-CD-REQUEST] CI-HELLO-001, CD-HELLO-001: new compiler
+    ci:CI-HELLO-001,cd:CD-HELLO-001,repeat:1,server:Server-JH
+
+    [CI-CD-REQUEST] CD-HELLO-001: go back
     cd:CD-HELLO-001,commit:6a48ae7,repeat:1,server:Server-JH
 
 .github/workflows/issue_title.yml runs it. Anyone can write an issue, so only the choices of the form are taken over.
@@ -17,10 +20,10 @@ import re
 from pathlib import Path
 
 FORMS = Path(__file__).resolve().parents[1] / ".github" / "ISSUE_TEMPLATE"
-CI, CD, TEST, PIPELINE = "[CI-REQUEST]", "[CD-REQUEST]", "[TEST-REQUEST]", "[PIPELINE-REQUEST]"  # an issue asks for exactly one of them
-FORM_OF = {prefix: FORMS / f"{prefix[1:-1].lower().replace('-', '_')}.yml" for prefix in (CI, CD, TEST, PIPELINE)}
-QUESTIONS = {CI: ("CI_ID",), CD: ("CD_ID",), TEST: ("TEST_ID", "Fixture Mode"), PIPELINE: ("PIPELINE_ID",)}
-LABELS = {CI: "ci", CD: "cd", PIPELINE: "pipeline"}
+CI_CD, TEST, PIPELINE = "[CI-CD-REQUEST]", "[TEST-REQUEST]", "[PIPELINE-REQUEST]"  # an issue asks for exactly one of them
+FORM_OF = {prefix: FORMS / f"{prefix[1:-1].lower().replace('-', '_')}.yml" for prefix in (CI_CD, TEST, PIPELINE)}
+QUESTIONS = {CI_CD: ("CI_ID", "CD_ID"), TEST: ("TEST_ID", "Fixture Mode"), PIPELINE: ("PIPELINE_ID",)}
+NOT_CHOSEN = ("No CI", "No CD")
 COMMIT = re.compile(r"[0-9a-f]{7,40}")
 COMMON = ("Server", "Number of runs", "Pause between runs (seconds)")
 ANY_SERVER = "Any server"
@@ -48,14 +51,19 @@ def describe(title: str, body: str) -> tuple[str, list[str]]:
         values.append(_answer(body, question))
         if values[-1] not in choices(form, question):
             return "", []
-    commit = _answer(body, "Commit") if prefix == CD else ""
+    commit = _answer(body, "Commit") if prefix == CI_CD else ""
     if commit in ("", "_No response_"):  # GitHub writes this for an empty answer
         commit = ""
     elif not COMMIT.fullmatch(commit):
         return "", []
     server, runs, pause, name, *mode = values
-    if prefix in LABELS:
-        labels = [f"{LABELS[prefix]}:{name}"] + ([f"commit:{commit}"] if commit else [])
+    if prefix == CI_CD:
+        ids = [answer for answer in values[3:] if answer not in NOT_CHOSEN]
+        if not ids or commit and [answer[:3] for answer in ids] != ["CD-"]:  # CI builds the source as it is
+            return "", []
+        name, labels = ", ".join(ids), [f"{answer[:2].lower()}:{answer}" for answer in ids] + ([f"commit:{commit}"] if commit else [])
+    elif prefix == PIPELINE:
+        labels = [f"pipeline:{name}"]
     else:
         labels = [f"id:{name}" if name != ALL_TESTS else "id:CT-*", f"mode:{mode[0]}"]
         name = name if name != ALL_TESTS else "all tests"

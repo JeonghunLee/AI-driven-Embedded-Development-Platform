@@ -39,20 +39,28 @@ flowchart LR
     | **You do not need the server** | Ask for a test in the browser, and read the answer there |
     | **Request and result stay together** | Months later, the issue still shows what was tested, and how |
 
-## Four Forms
+## Three Forms
 
 <br/>
 
-An issue asks for **exactly one [ID](../pipeline/overview.md#all-ids)**. So there are four forms, and each one has only its own choices:
+The three forms ask for different [IDs](../pipeline/overview.md#all-ids), and each one has only its own choices:
 
 | Form | You choose | Example | The answer has |
 |---|---|---|---|
-| **CI Request** | One **CI_ID** | Does the source still build? | The commit of the kept build |
-| **CD Request** | One **CD_ID**, and a commit if it is not the newest build | Go back to the firmware of last week | Which build is on the board |
+| **CI/CD Request** | One **CI_ID**, one **CD_ID**, or both | Does the source still build, and does it start on the board? | The kept build, and which build is on the board |
 | **Test Request** | One **TEST_ID** or a group, `mock` or `hil` | Is the UART right in 100 of 100 runs? | The failure rate |
 | **Pipeline Request** | One **PIPELINE_ID**. Its steps, tests, and board are fixed | Does the firmware still build, start, and pass its tests? | The result of all its steps |
 
-All of them also have the server, the number of runs, and the pause. For CI, CD, and tests together, choose a pipeline. An issue with the labels of several is not started, and the server answers why.
+All of them also have the server, the number of runs, and the pause. For CI, CD, and tests together, choose a pipeline. An issue with the labels of several forms is not started, and the server answers why.
+
+| In the CI/CD Request you choose | The server |
+|---|---|
+| Only a **CI_ID** | Builds and verifies the source, and keeps the build |
+| Only a **CD_ID** | Brings the newest kept build onto the board, or an older one with its **commit**, for example to go back |
+| **Both** | Builds first, then brings this new build onto the board. After a failed build, the board stays as it is |
+
+!!! info "Which CI_ID and CD_ID belong together"
+    Each CD_ID uses the build of one CI_ID, see the table in [CD](../pipeline/cd.md). Another combination is refused, and the answer names the right one.
 
 !!! warning "CI builds the source as it is on the server"
     A form cannot choose a branch: nobody can bring another source onto the server with an issue. Somebody with access to the server has to update it first.
@@ -69,7 +77,7 @@ All of them also have the server, the number of runs, and the pause. For CI, CD,
 | `pipeline:hello` | GitHub, from the form | The **PIPELINE_ID**. Only for a pipeline, which does several steps such as build, flash, and test. Without this label, only the test runs |
 | `ci:CI-ESP32-001` | GitHub, from the form | The **CI_ID** to build and verify |
 | `cd:CD-ESP32-001` | GitHub, from the form | The **CD_ID** to bring onto its board. A real board also needs `hil = true` in `[issues]` |
-| `commit:6a48ae7` | GitHub, from the form | Only with `cd:`: an older build that this server has kept |
+| `commit:6a48ae7` | GitHub, from the form | Only with `cd:` and without `ci:`: an older build that this server has kept |
 | `mode:mock`, `mode:hil` | GitHub, from the form | Without or with real hardware. `mode:hil` also needs `hil = true` in `[issues]` |
 | `repeat:10` | GitHub, from the form | Number of runs, up to `most_repeats` in `[issues]`; without it, `repeat` |
 | `interval:5` | GitHub, from the form | Pause between two runs in seconds, up to 60; without it, as fast as possible |
@@ -132,7 +140,7 @@ Each server looks for its own issues. A new one, here `Server-Lab`, needs a name
     lnxdev-config --server --publish
     ```
 
-4. **In the repository**, add the name to the list **Server** in **all four** forms, `ci_request.yml`, `cd_request.yml`, `test_request.yml`, and `pipeline_request.yml` in `.github/ISSUE_TEMPLATE/`, and merge this into `main`.
+4. **In the repository**, add the name to the list **Server** in **all three** forms, `ci_cd_request.yml`, `test_request.yml`, and `pipeline_request.yml` in `.github/ISSUE_TEMPLATE/`, and merge this into `main`.
 
     ```yaml
     options:

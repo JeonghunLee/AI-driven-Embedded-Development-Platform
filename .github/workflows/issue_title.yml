@@ -1,6 +1,6 @@
 name: Title and labels of a request
 
-# Writes the choices of the forms "CI", "CD", "Test", and "Pipeline Request" into the title and the labels. It starts no test.
+# Writes the choices of the forms "CI/CD", "Test", and "Pipeline Request" into the title and the labels. It starts no test.
 on:
   issues:
     types: [opened]
@@ -11,7 +11,7 @@ permissions:
 
 jobs:
   title:
-    if: startsWith(github.event.issue.title, '[CI-REQUEST]') || startsWith(github.event.issue.title, '[CD-REQUEST]') || startsWith(github.event.issue.title, '[TEST-REQUEST]') || startsWith(github.event.issue.title, '[PIPELINE-REQUEST]')
+    if: startsWith(github.event.issue.title, '[CI-CD-REQUEST]') || startsWith(github.event.issue.title, '[TEST-REQUEST]') || startsWith(github.event.issue.title, '[PIPELINE-REQUEST]')
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:

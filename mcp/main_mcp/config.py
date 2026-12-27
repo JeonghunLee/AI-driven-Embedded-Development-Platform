@@ -625,6 +625,18 @@ def load_id(name: str) -> PipelineConfig:
     return replace(_parse_pipeline(name, cd.cd_id, entry, folders, f"step flash --cd {name}\n"), kind="CD")
 
 
+def load_ci_cd(ci_id: str, cd_id: str) -> PipelineConfig:
+    """Return the job that builds with a CI_ID, then brings this build onto the board of a CD_ID."""
+    ci, (cd, needed, _) = find_ci(ci_id), find_cd(cd_id)
+    if needed.ci_id != ci.ci_id:
+        raise ToolError(f"{cd_id} uses the build of {needed.ci_id}, not of {ci_id}. Choose {needed.ci_id} with it.")
+    path, data = _read_config()
+    file = load_pipelines_dir() / COMMON
+    entry = (_read_file(file) if file.exists() else {}) | {"directory": str(ci.directory), "device": cd.board}
+    name, script = f"{ci_id}-{cd_id}", f"step build --ci {ci_id}\nstep flash --cd {cd_id}\n"
+    return replace(_parse_pipeline(name, name, entry, _load_folders(path, data), script), kind="CD")
+
+
 def load_pipelines() -> tuple[dict[str, PipelineConfig], dict[str, str]]:
     """Return the pipelines, and why files in pipelines_dir cannot be used. A bad file does not stop the others."""
     path, data = _read_config()
