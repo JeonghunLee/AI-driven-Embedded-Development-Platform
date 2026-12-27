@@ -423,6 +423,27 @@ def test_answer_to_an_issue_links_to_the_page(remote, tmp_path, monkeypatch, sit
     assert "git ls-remote failed" in capsys.readouterr().err
 
 
+def test_answer_and_page_show_ci_and_cd_before_the_tests(remote, tmp_path, monkeypatch):
+    from datetime import datetime
+
+    from pipeline_runner.results import ci_cd_results
+
+    def run(boot):
+        steps = [StepReport("build", "CI-ESP32-001.build", "passed", seconds=9.5), StepReport("build", "CI-ESP32-001.keep", "passed", seconds=0.5)]
+        steps += [StepReport("deploy", "CD-ESP32-001.flash", "passed", seconds=4), StepReport("deploy", "CD-ESP32-001.boot", boot, seconds=1), StepReport("test", "uart", "passed")]
+        return replace(reports[0], steps=steps, passed=boot == "passed", builds={"CI-ESP32-001": "6a48ae7", "CD-ESP32-001": "CI-ESP32-001@6a48ae7"})
+
+    pipeline, (results, reports) = load_pipeline("hello"), job(tmp_path)
+    assert not ci_cd_results(reports)  # a pipeline without these IDs has no such table
+    reports = [run("failed"), run("passed")]
+    now = datetime.now().astimezone()
+    text = issues.write_comment(pipeline, results, reports, issues.Times(None, now, now, now), issues.Links())
+    page = db_branch.public_page(db_branch.public_data(pipeline, results, reports, "server-a"), [])
+    for shown in (text, page):
+        assert "| **PASS** | 2 of 2 | 6a48ae7 | 10 |" in shown and "| **FAIL** | 1 of 2 | CI-ESP32-001@6a48ae7 | 5 |" in shown
+    assert text.index("## CI / CD Summary") < text.index("| CI-ESP32-001 |") < text.index("| CD-ESP32-001 |") < text.index("## Test Summary")
+
+
 def test_page_describes_each_test():
     values = {"mode": "mock", "passed": 2, "failed": 1, "skipped": 0, "seconds": 0.5, "values": {"error": [0.01, 0.03, 0.02]}}
     test = values | {"description": "Check it", "category": "timing", "fixture_id": "FIXTURE-001", "picture": "A flat line is right.", "sources": "[Board](https://example.com/board)", "why": "It breaks often.", "measured": "`error` is small.", "terms": {"Edge": "A change."}}

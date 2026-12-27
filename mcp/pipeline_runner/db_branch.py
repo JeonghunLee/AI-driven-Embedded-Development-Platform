@@ -26,7 +26,7 @@ from pipeline_runner.bugs import Records, public_patches
 from pipeline_runner.github import read_token
 from pipeline_runner.pipeline import PipelineReport
 from pipeline_runner.result_folders import hw_of_test, run_files
-from pipeline_runner.results import ResultFolder, Statistics, build_rows, describe_statistics, failed_steps, measure, redact
+from pipeline_runner.results import ResultFolder, Statistics, build_rows, ci_cd_results, ci_cd_table, describe_statistics, failed_steps, measure, redact
 from pipeline_runner.server_info import describe_server
 from pipeline_runner.test_results import summary_table
 from sub_mcp.boards.devices import tested_hardware
@@ -223,6 +223,7 @@ def public_data(config: PipelineConfig, results: ResultFolder, reports: list[Pip
         "hw_ids": results.hw_ids,
         "source": _source(config.directory),
         "builds": reports[-1].builds,
+        "ci_cd": ci_cd_results(reports),
         "statistics": asdict(measure(reports)),
         "failed_steps": sorted(set(failed)),
         "last_run": [
@@ -264,6 +265,8 @@ def public_page(data: dict, captures: list[tuple[str, str]]) -> str:
         *(f"| {row} |" for row in build_rows(data.get("builds", {}))),
         *([f"| Failed steps | {', '.join(data['failed_steps'])} |"] if data["failed_steps"] else []),
     ]
+    if data.get("ci_cd"):
+        lines += ["", "## CI / CD", "", *ci_cd_table(data["ci_cd"])]
     if tests:
         lines += ["", "## Tests", "", *summary_table(tests, "")]
     for name, test in tests.items():
