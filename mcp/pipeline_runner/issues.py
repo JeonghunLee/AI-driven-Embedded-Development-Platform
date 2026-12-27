@@ -378,13 +378,14 @@ def write_comment(pipeline: PipelineConfig, job: ResultFolder, reports: list[Pip
         lines += [f"| `{name}` | {count['passed']} | {count['failed']} | {count['skipped']} |" for name, count in counts.items()]
         lines.append("")
     target_board, equipment = tested_hardware(pipeline)
+    name = f"[`{pipeline.name}`]({links.page or links.address})" if links.page or links.address else f"`{pipeline.name}`"
     lines += [
         "### Test envs",
         "",
         "| Item | Value |",
         "|---|---|",
         *(f"| {row} |" for row in build_rows(reports[-1].builds)),
-        *([f"| PIPELINE_ID | {f'`{pipeline.name}`' if pipeline.kind == 'pipeline' else '-'} |"] if pipeline.kind in ("pipeline", "test") else []),
+        *([f"| PIPELINE_ID | {name if pipeline.kind == 'pipeline' else '-'} |"] if pipeline.kind in ("pipeline", "test") else []),
         *([f"| {id_name(test.split(','))} | {test.replace(',', ', ')} |"] if (test := pipeline.variables.get("TEST_ID")) else []),
         *([f"| Fixture Mode | {mode} |"] if (mode := pipeline.variables.get("FIXTURE_MODE")) else []),
         *([f"| Known BUG_ID | {', '.join(known_bugs)} |"] if (known_bugs := _known_bugs(job)) else []),

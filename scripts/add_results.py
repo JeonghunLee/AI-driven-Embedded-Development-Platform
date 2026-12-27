@@ -105,6 +105,12 @@ def repository(config: Path = Path("mkdocs.yml")) -> str:
     return address[1] if address else ""
 
 
+def pipeline_link(name: str) -> str:
+    """Link a pipeline to its folder on GitHub, with its settings, its steps, and its README. A server can also have pipelines of its own."""
+    known = JOB.fullmatch(name) and Path("mcp/pipeline_runner", name, f"{name}.toml").is_file()
+    return f"[{name}]({url}/tree/main/mcp/pipeline_runner/{name})" if known and (url := repository()) else name
+
+
 def issue_of(data: dict) -> int | None:
     """Return the number of the GitHub issue that asked for a result, or None if it was started on the server."""
     number = data.get("issue", EARLIER_ISSUES.get(data["run_id"]))
@@ -174,7 +180,7 @@ def result_rows(results: list[dict], kind: str, known: dict[str, str], issue: bo
 def continuous_table(results: list[dict], kind: str, known: dict[str, str]) -> str:
     """Return one row for each test, or pipeline, and mode: the latest result, and how often it has run. Results are sorted, the newest first."""
     found: dict[tuple[str, str, str], list] = {}  # the newest result, whether it passed, its address, and all runs
-    used: dict[tuple[str, str, str], set[str]] = {}  # the pipelines that ran a test
+    used: dict[tuple[str, str, str], dict[str, str]] = {}  # the pipelines that ran a test, with the newest result of each
     for data in results:
         page = f"{data['server']}/{data['run_id']}.md"
         if kind == "pipeline":
@@ -189,15 +195,15 @@ def continuous_table(results: list[dict], kind: str, known: dict[str, str]) -> s
             if runs:  # a test that was only skipped has no result
                 found.setdefault(key, [data, not failed, address, 0])[3] += runs
                 if kind_of(data) == "pipeline":
-                    used.setdefault(key, set()).add(data["pipeline"])
+                    used.setdefault(key, {}).setdefault(data["pipeline"], address)
     if not found:
         return "There are no results yet."
     rows = []
     for key, (data, passed, address, runs) in sorted(found.items(), key=lambda item: item[0]):
         group, name, mode = key
-        other = f"{build_links(data)} | {test_links(data)}" if kind == "pipeline" else ", ".join(sorted(used.get(key, ()))) or "-"
+        other = f"{build_links(data)} | {test_links(data)}" if kind == "pipeline" else ", ".join(f"[{pipeline}]({place})" for pipeline, place in sorted(used.get(key, {}).items())) or "-"
         rows.append(
-            f"| {group} | **{re.sub(r'[|<>`]', ' ', name)}** | {other} | {mode} | **{'passed' if passed else 'failed'}** | {when(data, address)} | {runs} "
+            f"| {group} | **[{re.sub(r'[|<>`]', ' ', name)}]({address})** | {other} | {mode} | **{'passed' if passed else 'failed'}** | {when(data, address)} | {runs} "
             f"| {server_link(data['server'], known)} | {branch_link(data)} |"
         )
     head = "| Category | CT_ID or DV_ID | PIPELINE_ID |" if kind == "test" else "| Target Board | PIPELINE_ID | CI_ID, CD_ID | CT_ID or DV_ID |"
@@ -278,7 +284,7 @@ def ci_cd_state(results: list[dict], known: dict[str, str]) -> str:
         for name in CI_CD_ID.findall(data["pipeline"]):
             state.setdefault((name.startswith("CD"), name, known.get(data["server"], data["server"])), [data, 0])[1] += data["statistics"]["runs"]
     rows = [
-        f"| {data.get('target_board', data['board']) if on_board else '-'} | **{name}** | {_text(data.get('builds', {}).get(name, '-'))} | {mode_of(data) if on_board else '-'} "
+        f"| {data.get('target_board', data['board']) if on_board else '-'} | **[{name}]({data['server']}/{data['run_id']}.md)** | {_text(data.get('builds', {}).get(name, '-'))} | {mode_of(data) if on_board else '-'} "
         f"| **{'failed' if data['statistics']['failed_runs'] else 'passed'}** | {when(data, data['server'] + '/' + data['run_id'] + '.md')} | {runs} "
         f"| {server_link(data['server'], known)} | {branch_link(data)} |"
         for (on_board, name, _), (data, runs) in sorted(state.items(), key=lambda entry: entry[0])
@@ -405,9 +411,10 @@ def row(data: dict, known: dict[str, str]) -> str:
     if not JOB.fullmatch(data["run_id"]) or not JOB.fullmatch(data["server"]):
         raise ValueError("not a name")
     result = "failed" if statistics["failed_runs"] else "passed"
-    test_id, pipeline = names_of(data)
+    address = f"{data['server']}/{data['run_id']}.md"
+    test_id, pipeline = (name if name == "-" else f"[{name}]({address})" for name in names_of(data))
     return (
-        f"| {when(data, data['server'] + '/' + data['run_id'] + '.md')} | {test_id} | {pipeline} | {server_link(data['server'], known)} | {data.get('target_board', data['board'])} | {data.get('fixture_mode') or '-'} "
+        f"| {when(data, address)} | {test_id} | {pipeline} | {server_link(data['server'], known)} | {data.get('target_board', data['board'])} | {data.get('fixture_mode') or '-'} "
         f"| **{result}** | {statistics['failed_runs']} of {statistics['runs']} |"
     )
 
@@ -498,6 +505,7 @@ def add_ways_back(results: list[dict], root: Path, known: dict[str, str]) -> Non
         lines = in_order_of_today(titles_of_today(lines, data, page), data)
         same = [other for other in results if test_of(other) == test_of(data)]
         lines = [f"| Server | {server_link(data['server'], known, '../')} |" if line == f"| Server | {data['server']} |" else line for line in lines]
+        lines = [f"| PIPELINE_ID | {pipeline_link(data['pipeline'])} |" if line == f"| PIPELINE_ID | {data['pipeline']} |" else line for line in lines]
         if issue := issue_link(data):
             place = next((number for number, line in enumerate(lines) if line.startswith("| Server | ")), None)
             if place is not None:
@@ -724,7 +732,7 @@ def server_page(data: dict, results: list[dict], known: dict[str, str], patches:
             continue
         if key == "software":
             rows = [[name, version_links(value)] for name, value in rows]
-        rows = [_row(row) for row in rows]
+        rows = [f"| {pipeline_link(row[0])} {_row(row[1:])}" if key == "pipelines" else _row(row) for row in rows]
         if key == "equipment" and data[key] and len(data[key][0]) == 5:  # from version 0.8.0, without the board
             columns = ("Name", "Equipment", "USB ID", "Can do", "State")
         table = [_row(list(columns)), "|" + "---|" * len(columns), *rows] if rows else ["None."]

@@ -272,7 +272,7 @@ def test_results_in_the_documentation(remote, tmp_path, monkeypatch):
     assert (clone / "mkdocs.yml").read_text().endswith(menu)
     page = (clone / "docs/tests/index.md").read_text()
     assert page.index('=== "db_result_01: server-a"') < page.index('=== "db_result_00: server-a"')
-    assert re.search(rf"{names[1]}\.md\)<br/>[\d.]+ s \| - \|", page) and f" | - | hello | [server-a](server-a/server.md) | none | - | **failed** | 1 of 1 |" in page
+    assert re.search(rf"{names[1]}\.md\)<br/>[\d.]+ s \| - \|", page) and f" | - | [hello](server-a/{names[1]}.md) | [server-a](server-a/server.md) | none | - | **failed** | 1 of 1 |" in page
     page = (clone / "docs/tests/pipeline-results.md").read_text()
     issues, local = page.split("## Local")
     assert "**Jobs of GitHub issues: 1**, 0 passed, 1 failed." in issues and f"{names[0]}.md" not in issues
@@ -282,7 +282,7 @@ def test_results_in_the_documentation(remote, tmp_path, monkeypatch):
     assert "| **[db_result_00](https://github.com/owner/name/tree/db_result_00)** | 1 |" in branches
     assert "| **[server-a](server-a/server.md)** |" in branches
     continuous, recent = continuous.split("### Recent")
-    assert f"| none | **hello** | - | - | mock | **passed** | [" in continuous and re.search(rf"\]\(server-a/{names[0]}\.md\)<br/>[\d.]+ s \| 1 \| \[server-a\]", continuous)
+    assert f"| none | **[hello](server-a/{names[0]}.md)** | - | - | mock | **passed** | [" in continuous and re.search(rf"\]\(server-a/{names[0]}\.md\)<br/>[\d.]+ s \| 1 \| \[server-a\]", continuous)
     assert f"| [hello](server-a/{names[0]}.md) |" in recent
     assert f"[db_result_00](https://github.com/owner/name/blob/db_result_00/docs/tests/server-a/{names[0]}.md)" in recent
     assert "| GitHub Issue | [#12](" in (clone / f"docs/tests/server-a/{names[1]}.md").read_text()
@@ -330,11 +330,11 @@ def test_ci_cd_results_have_their_own_page(remote, tmp_path, monkeypatch):
     assert "**Jobs of GitHub issues: 1**, 1 passed" in of_issue
     assert f"| **{issue}** | [CI-APP-001]({second}) | [CD-APP-001]({second}) | none | mock | **passed** | 0 of 1 |" in of_issue
     assert "/tree/db_result_00)** | 1 |" in local and "| **[server-a](server-a/server.md)** |" in local
-    assert "| - | **CI-APP-001** | 89abcde | - | **passed** | [" in state and f"]({second})<br/>" in state and " s | 2 | [server-a](server-a/server.md) |" in state  # also the job of the issue
-    assert state.index("**CI-APP-001**") < state.index("| none | **CD-APP-001** | 89abcde |")
+    assert f"| - | **[CI-APP-001]({second})** | 89abcde | - | **passed** | [" in state and f"]({second})<br/>" in state and " s | 2 | [server-a](server-a/server.md) |" in state  # also the job of the issue
+    assert state.index("**[CI-APP-001]") < state.index(f"| none | **[CD-APP-001]({second})** | 89abcde |")
     assert f"| [CI-APP-001]({first}) | - | - | - | **passed** | 0 of 1 |" in recent and second not in recent
     server = (clone / "docs/tests/server-a/server.md").read_text().split('=== "CI/CD Results"')[1].split('=== "CT')[0]
-    assert "**CI-APP-001** | 89abcde" in server and "**Latest 2 of 2 jobs**" in server and f"| {issue} |" in server and f"(../{first})" in server
+    assert f"**[CI-APP-001](../{second})** | 89abcde" in server and "**Latest 2 of 2 jobs**" in server and f"| {issue} |" in server and f"(../{first})" in server
     assert "CI-APP-001" not in (clone / "docs/tests/pipeline-results.md").read_text()
     text = (clone / f"docs/tests/server-a/{names[0]}.md").read_text()
     assert "all [CI/CD Results](../ci-cd-results.md)" in text and "| CI_ID CI-APP-001 | build 1234567 |" in text and "PIPELINE_ID" not in text
@@ -355,13 +355,13 @@ def test_continuous_tests_count_all_runs(tmp_path, monkeypatch):
     assert row.startswith("| [CT-A-001](s/20260101-100000-t.md#ct-a-001), [CT-A-002](") and "| [all-of-it](s/20260101-100000-t.md) | MOCK | mock | **passed** | 0 of 5 |" in row
     [row] = result_rows([inside], "pipeline", {})
     assert row.startswith("| [all-of-it](s/20260101-100000-t.md) | - | [CT-A-001](") and "| **failed** | 5 of 5 |" in row
-    assert "| MOCK | **all-of-it** | - | [CT-A-001](" in continuous_table([inside], "pipeline", {})
+    assert "| MOCK | **[all-of-it](s/20260101-100000-t.md)** | - | [CT-A-001](" in continuous_table([inside], "pipeline", {})
     table = continuous_table([result(2, 9, 1), inside], "test", {})
-    assert "| timing | **CT-A-001** | all-of-it | mock | **failed** | [2026-01-02 10:00](s/20260102-100000-t.md#ct-a-001) | 15 | s | db_result_00 |" in table
+    assert "| timing | **[CT-A-001](s/20260102-100000-t.md#ct-a-001)** | [all-of-it](s/20260101-100000-t.md#ct-a-001) | mock | **failed** | [2026-01-02 10:00](s/20260102-100000-t.md#ct-a-001) | 15 | s | db_result_00 |" in table
     assert "CT-A-002" not in table
     named = result(3, 1, 0)  # the links to the designs of others are only in the page of the result
     named["tests"]["CT-A-001"]["sources"] = "[Board](https://example.com/b) of | Example"
-    assert "| **CT-A-001** | all-of-it |" in continuous_table([named, inside], "test", {})
+    assert "| **[CT-A-001](s/20260103-100000-t.md#ct-a-001)** | [all-of-it](s/20260101-100000-t.md#ct-a-001) |" in continuous_table([named, inside], "test", {})
     [row] = result_rows([named | {"statistics": {"runs": 1, "failed_runs": 0}, "test_id": "CT-A-*"}], "test", {})
     assert row.startswith("| [CT-A-*](s/20260103-100000-t.md) | - |")
 
@@ -511,6 +511,15 @@ def test_every_result_has_its_date_and_run_time(remote, tmp_path, monkeypatch):
     old = {"run_id": "20260115-100000-x", "statistics": {"runs": 1}, "last_run": [{"seconds": 1.5}, {"seconds": 2}]}
     assert when(old | {"total_seconds": 125}, "x.md") == "[2026-01-15 10:00](x.md)<br/>2 min 5 s"
     assert when(old) == "2026-01-15 10:00<br/>about 3.5 s" and when(old | {"statistics": {"runs": 2}}) == "2026-01-15 10:00"
+
+
+def test_a_pipeline_links_to_its_folder(monkeypatch):
+    monkeypatch.syspath_prepend(Path(__file__).parents[2] / "scripts")
+    monkeypatch.chdir(Path(__file__).parents[2])
+    from add_results import pipeline_link, repository
+
+    assert pipeline_link("hello") == f"[hello]({repository()}/tree/main/mcp/pipeline_runner/hello)" and repository()
+    assert pipeline_link("only-on-a-server") == "only-on-a-server" and pipeline_link("../hello") == "../hello"
 
 
 def test_each_part_leads_to_its_list(monkeypatch):
