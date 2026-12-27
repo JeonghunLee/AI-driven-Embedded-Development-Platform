@@ -1,0 +1,7 @@
+.                                                                        [100%]
+PASS CT-SNIFFER-005 MOCK
+  frames 205
+  repeated 123
+  damaged 0
+  repeated_percent 60.0
+1 passed in 0.39s
