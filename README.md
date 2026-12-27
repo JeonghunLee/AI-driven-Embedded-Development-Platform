@@ -4,6 +4,7 @@ This branch belongs to Server-JH: only this server writes here. Do not merge, ed
 
 | Job | Server | CT_ID or DV_ID | Test Pipeline | Board | Result | Failed runs |
 |---|---|---|---|---|---|---|
+| [20261228-074242-board-test](docs/tests/Server-JH/20261228-074242-board-test.md) | Server-JH | CT-FTDI-001 | - | HIL ft2232 | **passed** | 0 of 3 |
 | [20261228-074220-board-test](docs/tests/Server-JH/20261228-074220-board-test.md) | Server-JH | CT-ESP32-008 | - | HIL ft2232 | **passed** | 0 of 3 |
 | [20261228-074156-board-test](docs/tests/Server-JH/20261228-074156-board-test.md) | Server-JH | CT-ESP32-007 | - | HIL ft2232 | **passed** | 0 of 3 |
 | [20261228-074129-board-test](docs/tests/Server-JH/20261228-074129-board-test.md) | Server-JH | CT-ESP32-006 | - | HIL ft2232 | **passed** | 0 of 3 |
@@ -103,6 +104,5 @@ This branch belongs to Server-JH: only this server writes here. Do not merge, ed
 | [20261228-022849-board-test](docs/tests/Server-JH/20261228-022849-board-test.md) | Server-JH | CT-SALEAE-002 | - | MOCK | **passed** | 0 of 2 |
 | [20261228-022839-board-test](docs/tests/Server-JH/20261228-022839-board-test.md) | Server-JH | CT-SALEAE-001 | - | MOCK | **passed** | 0 of 2 |
 | [20261228-022829-board-test](docs/tests/Server-JH/20261228-022829-board-test.md) | Server-JH | CT-PROFILE-011 | - | MOCK | **passed** | 0 of 2 |
-| [20261228-022819-board-test](docs/tests/Server-JH/20261228-022819-board-test.md) | Server-JH | CT-PROFILE-010 | - | MOCK | **passed** | 0 of 2 |
 
-The latest 100 of 375 reports. All are in `docs/tests`.
+The latest 100 of 376 reports. All are in `docs/tests`.
