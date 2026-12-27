@@ -132,4 +132,4 @@ body:
         - label: "MkDocs Result: page on the documentation site, linked in the answer"
         - label: "Markdown: the report on the DB Branch in GitHub"
         - label: "Log: all logs and the kept build; they stay on the server, and a maintainer sends them"
-        - label: "Local LLM: summary of the failures (a maintainer adds the label `local-llm`)"
+        - label: "Local LLM: summary of the failures (always made if a run fails; it stays on the server, and a maintainer sends it)"

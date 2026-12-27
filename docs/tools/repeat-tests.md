@@ -191,6 +191,13 @@ Do it once, step by step, in [Setup GitHub](../github-setup.md).
 !!! info "Issue text is never read"
     Anyone can write an issue, but labels need triage access to the repository. The runner uses only the labels.
 
+!!! info "Who analyzes the result"
+    | Step | Who | Starts by itself |
+    |---|---|---|
+    | Run, count, write the comment and the label | The program `lnxdev-mcp-issues`, without AI | Yes |
+    | If a run has failed: group the failures into a short summary in the full report on the server | The [Local LLM](local-llm.md) | Yes, if it is [set up](local-llm.md) |
+    | Find the cause, and propose a fix | An AI agent. It reads the report and the logs of the failed runs through SSH | No, you ask it, for example *"Analyze the issues with needs-agent"* |
+
 !!! warning "Details can be internal"
     By default, comments contain only counts. `publish_details = true` also posts error lines and the summary. It hides the home directory, account name, IP and MAC addresses, but not other internal details.
 

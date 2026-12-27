@@ -119,9 +119,9 @@ repeat = 6
 
 
 def test_failures_are_counted(run, tmp_path):
-    output, edits, [comment] = run(["pipeline:flaky", "local-llm"])
+    output, edits, [comment] = run(["pipeline:flaky"])
     assert output == "#7: needs-agent\n"
-    assert edits == [["local-llm", "pipeline:flaky", "test:running"], ["local-llm", "needs-agent", "pipeline:flaky"]]
+    assert edits == [["pipeline:flaky", "test:running"], ["needs-agent", "pipeline:flaky"]]
     assert "2 of 6 runs failed: 33.3% (95% confidence: 9.7% to 70%)" in comment
     assert "| `test.unit` | 4 | 2 | 0 |" in comment
     assert "10.1.2.3" not in comment and "ERROR" not in comment  # details stay on the server

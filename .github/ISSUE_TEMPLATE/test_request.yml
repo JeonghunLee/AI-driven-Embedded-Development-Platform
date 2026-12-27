@@ -271,4 +271,4 @@ body:
         - label: "Markdown: the report on the DB Branch in GitHub"
         - label: "SVG: captures of the important part of a waveform, if the test makes some"
         - label: "Log: all logs, CSV, and MAT files; they stay on the server, and a maintainer sends them"
-        - label: "Local LLM: summary of the failures (a maintainer adds the label `local-llm`)"
+        - label: "Local LLM: summary of the failures (always made if a run fails; it stays on the server, and a maintainer sends it)"
