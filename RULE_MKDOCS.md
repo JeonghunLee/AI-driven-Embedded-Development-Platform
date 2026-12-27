@@ -99,7 +99,7 @@ Every screen capture needs all of this:
 | Real output only; say so if colors were added | Invented screens become wrong instructions |
 | The way to this screen above the picture, with arrows: **Settings → Pages → Source** | The reader has to find it first |
 | No account, host name, IP address, serial number, or token | The site is public |
-| Pictures of the pages in `docs/tests/` are in `docs/tests/imgs/`, all others in `docs/imgs/` | The site takes the result pages and their pictures from `main`, and the rest from the latest tag |
+| Pictures of the pages in `docs/tests/` are in `docs/tests/imgs/`, all others in `docs/imgs/` | The site takes the result pages, their pictures, `1_basic.css`, and `hw_ids.toml` from `main`, and the rest from the latest tag |
 
 **`!!!` works only in MkDocs.** GitHub shows it as plain text. In issues, comments, pull requests, releases, and `README.md`, use tables and headings, or the boxes of GitHub:
 
