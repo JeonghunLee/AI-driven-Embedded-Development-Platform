@@ -51,6 +51,18 @@ def test_states_and_steps(items, monkeypatch, capsys):
     assert "[-] never" in output and "never shown" not in output
 
 
+def test_the_design_of_a_reference_board(monkeypatch, tmp_path):
+    """Without its files, the tests of a circuit board are skipped, so the checklist names them."""
+    monkeypatch.setattr(checklist, "load_tools_dir", lambda: tmp_path)
+    monkeypatch.setattr(checklist, "_kicad", lambda: True)
+    designs = [item for item in checklist.ITEMS if item.name.endswith(" design")]
+    assert [item.name for item in designs] == ["AM62A7 design", "ESP32-S3 design"]
+    folder = tmp_path / "boards" / "ESP32-S3"
+    folder.mkdir(parents=True)
+    (folder / "board.kicad_pcb").touch()
+    assert [item.find() for item in designs] == [False, True]
+
+
 def test_install_only_missing_packages(items, monkeypatch, capsys):
     started = []
     monkeypatch.setattr(checklist.shutil, "which", lambda name: name)

@@ -52,14 +52,14 @@ Run them in the VS Code window **on the server**:
 | **4** | `Setup: Checklist` again | Shows what is left: [a way of its own](#a-way-of-its-own) and [permissions](#permissions) | `lnxdev-config --check` |
 
 !!! example "Screen: the checklist of a server"
-    The programs and permissions of a server in WSL. Five programs are missing, and the end of the list tells how to get them. Two others are only for root. The colors were added for this page. The list goes on with [the devices](#settings-and-devices).
+    The programs, designs, and permissions of a server in WSL. Five programs are missing, and the end of the list tells how to get them. Two others are only for root. The colors were added for this page. The list goes on with [the devices](#settings-and-devices).
 
-    ![Checklist with 54 tools in 10 groups: gh, gtkwave, pidstat, fio, and cyclictest are missing, trace-cmd and bpftrace have no permission, usbmon is not possible, all others are OK](imgs/setup_checklist.png)
+    ![Checklist with 56 entries in 10 groups: gh, gtkwave, pidstat, fio, and cyclictest are missing, trace-cmd and bpftrace have no permission, usbmon is not possible, all others are OK](imgs/setup_checklist.png)
 
     | On the screen | Meaning |
     |---|---|
     | First column | `[x]` ready, `[ ]` something to do, `[-]` not needed or not possible here |
-    | **Name** | The program or permission |
+    | **Name** | The program or permission. A name with `design`, such as `ESP32-S3 design`, means the files of a reference board. Without them, the tests of this board are skipped |
     | **State** | See the table below |
     | Last column | What you need it for. If you do not need this, you can leave it out |
     | **Below the list** | What is missing, divided into the same four kinds as this page |
@@ -68,7 +68,7 @@ Run them in the VS Code window **on the server**:
     An example of a new server. Each part tells you what to do:
 
     ```text
-    47 of 54 are ready or not needed.
+    49 of 56 are ready or not needed.
 
     Automatic: the task "Setup: Install Missing Tools", or lnxdev-config --check --install
       gdb ngspice kicad
@@ -104,8 +104,8 @@ The screens of this page come from a server with an ESP32:
 
 ```text
 Instruments in the settings
-  [x] ft2232            Connected            FT2232H on ESP-Prog, 0403:6010
   [x] digilent          Connected            Analog Discovery 2, 0403:6014
+  [x] ft2232            Connected            FT2232H on ESP-Prog, 0403:6010
   [x] wifi-sniffer      Connected            ESP32-S3 that listens to the Wi-Fi of the board on ESP32-S3-DevKitC-1, 303a:4001
 
 Boards in the settings
@@ -115,9 +115,9 @@ Boards in the settings
 ```
 
 !!! example "Screen: the devices of a server"
-    The end of the same list. Everything is connected, so tests with real hardware can start.
+    The end of the same list. Everything in the settings is connected, so tests with real hardware can start. One more USB device is connected, but not in the settings.
 
-    ![Three instruments and the two real boards are connected, the three virtual boards need no hardware](imgs/setup_checklist_devices.png)
+    ![Three instruments and the two real boards are connected, the three virtual boards need no hardware, and a CP2102N is not in the settings](imgs/setup_checklist_devices.png)
 
     | On the screen | Meaning |
     |---|---|
@@ -125,7 +125,8 @@ Boards in the settings
     | **Boards in the settings** | One line for each connection of each `BD-<name>`. Here `BD-ESP32` has a UART and a JTAG. Both use the `ft2232`, so without it both are `Not connected` |
     | `No hardware needed` | The virtual boards `BD-Sim-1`, `BD-Sim-ESP32`, and `BD-Sim-Linux` can be tested at once |
     | `Used as an instrument` | The `BD-ESP32-S3` is not tested: it is the `wifi-sniffer` |
-    | **Below the list** | Only if something is `Not connected`: the commands for Windows that attach a device to WSL again |
+    | **Connected, but new** | Linux sees a USB device that nobody has described. Here it is the second USB port of the ESP32-S3 board, with the chip CP2102N. The tests do not need it, so it can stay like this |
+    | **Below the list** | What to do. If something is `Not connected`, also the commands for Windows that attach a device to WSL again |
 
 | State | Meaning | What to do |
 |---|---|---|
@@ -264,6 +265,8 @@ Every package is in one of these files, so a new server gets the same ones:
 | **PCB tools** | `fasthenry` | Resistance and inductance of a track | `bash scripts/setup_pcb_tools.sh copper` |
 |  | `fastcap` | Capacitance between tracks | `bash scripts/setup_pcb_tools.sh copper` |
 |  | `pcb-python` | Impedance of a track from the layers of the board | `bash scripts/setup_pcb_tools.sh copper` |
+|  | `AM62A7 design` | Reference board of TI, for the tests of PL-PCB-AM62A7 | `bash scripts/setup_pcb_tools.sh boards` |
+|  | `ESP32-S3 design` | Reference board of Espressif, for the tests of PL-PCB-ESP32S3 | `bash scripts/setup_pcb_tools.sh boards` |
 |  | `gnuradio-python` | Frequencies of a signal, with GNU Radio (2.3 GB) | `bash scripts/setup_pcb_tools.sh gnuradio` |
 |  | `openems-python` | Fields of fast signals, with openEMS (2.6 GB) | `bash scripts/setup_pcb_tools.sh openems` |
 |  | `Xyce` | Simulate a very large circuit | `bash scripts/setup_pcb_tools.sh xyce` |
