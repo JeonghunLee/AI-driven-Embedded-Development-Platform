@@ -4,6 +4,7 @@ This branch belongs to Server-JH: only this server writes here. Do not merge, ed
 
 | Job | Server | CT_ID or DV_ID | Test Pipeline | Board | Result | Failed runs |
 |---|---|---|---|---|---|---|
+| [20261228-014106-board-test](docs/tests/Server-JH/20261228-014106-board-test.md) | Server-JH | CT-DIGILENT-001 | - | HIL digilent | **passed** | 0 of 3 |
 | [20261228-014100-PL-Network-Speed](docs/tests/Server-JH/20261228-014100-PL-Network-Speed.md) | Server-JH | - | PL-Network-Speed | no board | **passed** | 0 of 2 |
 | [20261228-014028-PL-Mock-Tests](docs/tests/Server-JH/20261228-014028-PL-Mock-Tests.md) | Server-JH | - | PL-Mock-Tests | no board | **passed** | 0 of 2 |
 | [20261228-014021-PL-Firmware-Size](docs/tests/Server-JH/20261228-014021-PL-Firmware-Size.md) | Server-JH | - | PL-Firmware-Size | no board | **passed** | 0 of 2 |

@@ -1,0 +1,52 @@
+{
+  "run_id": "20261228-014106-board-test",
+  "server": "Server-JH",
+  "started": "2026-12-28T01:41:21+09:00",
+  "step": "test.tests",
+  "status": "passed",
+  "seconds": 3.3,
+  "values": {},
+  "tests": {
+    "CT-DIGILENT-001": {
+      "mode": "hil",
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 1.03,
+      "values": {
+        "usb_voltage": [
+          5.123504273504273,
+          5.123504273504273,
+          5.123504273504273
+        ],
+        "usb_current": [
+          0.31222153846153844,
+          0.31248,
+          0.31222153846153844
+        ],
+        "temperature": [
+          45.75,
+          46.0,
+          45.75
+        ],
+        "samples": [
+          20,
+          20,
+          20
+        ]
+      },
+      "description": "Read the USB supply and temperature of the Digilent device",
+      "category": "functional",
+      "fixture_id": "",
+      "picture": "Ten readings of the instrument itself. The line should be almost flat; the axis is enlarged, so small steps are normal. A falling voltage points to the USB cable or the hub.",
+      "sources": "",
+      "why": "",
+      "measured": "",
+      "terms": {},
+      "hw_ids": []
+    }
+  },
+  "failure": "",
+  "issues": [],
+  "log": "run-003-test-tests.log"
+}
