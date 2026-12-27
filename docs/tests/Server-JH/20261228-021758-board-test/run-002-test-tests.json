@@ -1,0 +1,62 @@
+{
+  "run_id": "20261228-021758-board-test",
+  "server": "Server-JH",
+  "started": "2026-12-28T02:18:00+09:00",
+  "step": "test.tests",
+  "status": "passed",
+  "seconds": 1.5,
+  "values": {},
+  "tests": {
+    "CT-DIGILENT-019": {
+      "mode": "mock",
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 0.0,
+      "values": {
+        "scope_channels": [
+          2,
+          2,
+          2
+        ],
+        "wave_channels": [
+          2,
+          2,
+          2
+        ],
+        "digital_inputs": [
+          16,
+          16,
+          16
+        ],
+        "digital_outputs": [
+          16,
+          16,
+          16
+        ],
+        "scope_buffer": [
+          8192,
+          8192,
+          8192
+        ],
+        "logic_buffer": [
+          4096,
+          4096,
+          4096
+        ]
+      },
+      "description": "Read the channels and buffer sizes of the Digilent device",
+      "category": "functional",
+      "fixture_id": "",
+      "picture": "",
+      "sources": "",
+      "why": "",
+      "measured": "",
+      "terms": {},
+      "hw_ids": []
+    }
+  },
+  "failure": "",
+  "issues": [],
+  "log": "run-002-test-tests.log"
+}
