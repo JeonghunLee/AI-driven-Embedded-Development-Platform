@@ -162,15 +162,19 @@ There are two projects: `project-main` for the target board, and the source of t
     ├── <job_id>/              # for example 20260115-100000-hello
     │   ├── report.json        # statistics of all runs; report.md is for people
     │   └── run-001/           # one folder for each run
-    │       ├── build/
-    │       ├── deploy/
-    │       ├── test/
+    │       ├── build/         # CI: output of the build
+    │       ├── deploy/        # CD: output of deploy and flash
+    │       ├── test/          # CT: output of the tests
     │       ├── debug/         # GDB output and crash dumps
     │       ├── profiling/
     │       ├── logs/          # UART output
     │       └── reports/       # result of the run as JSON
-    ├── bugs/, patches/        # BUG_ID: bug.md with the root cause; PATCH_ID: only data, its pages are in project-main/patches/
-    ├── builds/                # builds that CI has kept for CD: <CI_ID>/<commit>/
+    ├── builds/                # CI/CD: builds that CI has kept, and CD brings onto a board
+    │   └── <CI_ID>/<commit>/  # for example CI-HELLO-001/6a48ae7
+    ├── bugs/                  # bugs that a test has found
+    │   └── <BUG_ID>/          # bug.md: failed job, TEST_ID, and analysis
+    ├── patches/               # state of each patch, for the server
+    │   └── <PATCH_ID>/        # patch.json; to read and commit it: project-main/patches/
     ├── reports/               # reports of the local LLM and of GitHub issues
     ├── reviews/               # reviews by the AI agents
     ├── captures/              # recorded waveforms: .svg, .csv, .mat for MATLAB, and .vcd for GTKWave
