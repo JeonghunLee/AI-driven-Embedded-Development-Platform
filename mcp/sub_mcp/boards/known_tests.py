@@ -3,7 +3,7 @@
 import ast
 from pathlib import Path
 
-DESIGN_PIPELINES = ("PCB-Check", "FPGA-Check")  # they check a hardware design, and an issue asks for the HW_ID instead
+DESIGN_PIPELINES = ("PCB-Check", "FPGA-Check")  # they only read the files of a design, so an issue can ask for them without an entry in the settings
 SINGLE = {"interface": "interfaces", "equipment": "equipments", "tool": "tools", "profiler": "profilers"}
 
 

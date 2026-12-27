@@ -1,4 +1,4 @@
-"""Write the supported tests and pipelines into the forms "Test Request" and "Pipeline Request", every CI_ID, CD_ID, and HW_ID into theirs and into the documentation, and the programs of the checklist into Install Tools and requirements-apt.txt.
+"""Write the supported tests and pipelines into the forms "CT Request" and "Pipeline Request", every CI_ID, CD_ID, and HW_ID into theirs and into the documentation, and the programs of the checklist into Install Tools and requirements-apt.txt.
 
     python scripts/list_tests.py          # after a change in mcp/pytest/ or of the pipelines
     python scripts/list_tests.py --check  # only tell whether something is missing
@@ -15,9 +15,9 @@ sys.path.insert(0, str(ROOT / "mcp"))
 
 from main_mcp.checklist import ITEMS  # noqa: E402
 from main_mcp.config import id_name  # noqa: E402
-from sub_mcp.boards.known_tests import DESIGN_PIPELINES, group_of, hil_text, is_simulation, names_of, read_fixtures, read_tests  # noqa: E402
+from sub_mcp.boards.known_tests import group_of, hil_text, is_simulation, names_of, read_fixtures, read_tests  # noqa: E402
 
-FORM = ROOT / ".github" / "ISSUE_TEMPLATE" / "test_request.yml"
+FORM = ROOT / ".github" / "ISSUE_TEMPLATE" / "ct_request.yml"
 PIPELINE_FORM = FORM.with_name("pipeline_request.yml")
 CI_CD_FORM = FORM.with_name("ci_cd_request.yml")
 HW_FORM = FORM.with_name("hardware_request.yml")
@@ -54,17 +54,15 @@ def form_table(tests: list[dict]) -> list[str]:
 
 
 def ids_of(script: Path) -> list[str]:
-    """Return every CI_ID, CD_ID, and CT_ID that the script of a pipeline names, in its order. Steps without an ID are not listed."""
+    """Return every CI_ID, CD_ID, CT_ID, and DV_ID that the script of a pipeline names, in its order. Steps without an ID are not listed."""
     lines = [line for line in script.read_text(encoding="utf-8").splitlines() if not line.lstrip().startswith("#")] if script.is_file() else []
-    return list(dict.fromkeys(re.findall(r"\b(?:CI|CD|CT)-[A-Z0-9]+-(?:\d{3}|\*)", "\n".join(lines))))
+    return list(dict.fromkeys(re.findall(r"\b(?:CI|CD|CT|DV)-[A-Z0-9]+-(?:\d{3}|\*)", "\n".join(lines))))
 
 
 def pipeline_table(folder: Path) -> list[str]:
     """Return what each pipeline does: the first sentence of its README."""
-    lines = ["| PIPELINE_ID | What it does | Board | CI_ID, CD_ID, CT_ID |", "| --- | --- | --- | --- |"]
+    lines = ["| PIPELINE_ID | What it does | Board | CI_ID, CD_ID, CT_ID, DV_ID |", "| --- | --- | --- | --- |"]
     for path in sorted(folder.glob("*/*.toml"), key=lambda path: path.parent.name):
-        if path.parent.name in DESIGN_PIPELINES:
-            continue
         text = (path.parent / "README.md").read_text(encoding="utf-8").split("\n\n")[1]
         text = re.sub(r"\[([^\]]+)\]\([^)]+\)", r"\1", " ".join(text.split()).replace("**", ""))
         device = tomllib.loads(path.read_text(encoding="utf-8")).get("device")
@@ -192,7 +190,7 @@ def updated(root: Path = ROOT) -> dict[Path, str]:
     """Return the text that the files should have."""
     tests = read_tests(root / "mcp" / "pytest")
     board_tests = [test for test in tests if test["test_id"].startswith("CT-")]  # for a design, an issue asks for its HW_ID
-    pipelines = sorted({path.parent.name for path in (root / "mcp" / "pipeline_runner").glob("*/*.toml")} - {*DESIGN_PIPELINES})
+    pipelines = sorted({path.parent.name for path in (root / "mcp" / "pipeline_runner").glob("*/*.toml")})
     form = FORM.read_text(encoding="utf-8")
     settings = tomllib.loads((root / "mcp" / "pytest" / "tests.toml").read_text(encoding="utf-8"))
     groups = Counter(test["test_id"].rsplit("-", 1)[0] for test in board_tests)  # a group of one test is only this test
@@ -215,7 +213,7 @@ def updated(root: Path = ROOT) -> dict[Path, str]:
         assert count == 1, f"{page} has no table of IDs"
     designs = [(name, entry) for name, entry in designs_of(root) if entry.get("tests")]
     texts[HW_FORM] = replace_options(HW_FORM.read_text(encoding="utf-8"), "hw_id", [name for name, _ in designs])
-    texts[HW_FORM] = replace_table(texts[HW_FORM], "HW_ID", [[name, entry["description"], short_list(sorted(entry["tests"]))] for name, entry in designs])
+    texts[HW_FORM] = replace_table(texts[HW_FORM], "HW_ID", [[name, "FPGA" if all(test.startswith("DV-RTL-") for test in entry["tests"]) else "PCB", entry["description"], short_list(sorted(entry["tests"]))] for name, entry in designs])
     for path in sorted(path for folder in PAGES for path in folder.glob("*.md")):
         page = path.read_text(encoding="utf-8")
         page = re.sub(r"(<!-- tests:(\w+) -->\n).*?(<!-- /tests:\2 -->)",

@@ -10,7 +10,7 @@
     |---|---|
     | **[GitHub Issue](#github-issue)** | Started by a request on GitHub |
     | **[Local Hardware Result](#local-hardware-result)** | Started by a person or an AI agent, directly on the server |
-    | **[Continuous Hardware](#continuous-hardware)** | The state today: one row for each version of a design |
+    | **[Continuous Hardware](#continuous-hardware)** | The state today: each board (`BOARD_ID`) with its designs (`HW_ID`) |
     | **[Recent Hardware](#recent-hardware)** | The latest 30 jobs |
 
 ```mermaid
@@ -39,7 +39,7 @@ flowchart LR
 !!! abstract "GitHub Issue"
     All checks of one `HW_ID`, asked for with a [GitHub Issue](https://github.com/JeonghunLee/MCP-based-Linux-Development-Server/issues), with the form [Hardware Request](https://github.com/JeonghunLee/MCP-based-Linux-Development-Server/issues/new?template=hardware_request.yml). See [GitHub Issue-driven Workflow](../tools/repeat-tests.md).
 
-A **Test Request** for a real board is here as well: it counts for every design in this board.
+A **CT Request** for a real board is here as well: it counts for every design in this board.
 
 <!-- issue-table -->
 
@@ -67,6 +67,8 @@ A **Test Request** for a real board is here as well: it counts for every design 
 !!! info "Terms"
     | Column | Meaning |
     |---|---|
+    | **BOARD_ID** | The board that has this design, from `hw_ids` in `devices.toml`. *Not in a board yet*: until now it is only a design |
+    | **HW_ID** | The design in this board, with its version: a PCB, a module, or the logic of an FPGA |
     | **ERC** | Electrical Rule Check of the circuit diagram, `DV-ERC-*` |
     | **DRC** | Design Rule Check of the layout and of the files for the factory, `DV-DRC-*` |
     | **Simulation** | The circuit and its tracks, `DV-SIM-*` |
@@ -76,7 +78,7 @@ A **Test Request** for a real board is here as well: it counts for every design 
 
 ### Continuous Hardware
 
-One row for each version of a design on a server. The newest result of each test counts, also when an issue has asked for it. A failed cell leads to the job that has failed.
+One row for each version of a design on a server, sorted by its board. The newest result of each test counts, also when an issue has asked for it. A failed cell leads to the job that has failed.
 
 <!-- continuous-table -->
 

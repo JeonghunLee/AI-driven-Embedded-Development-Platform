@@ -7,9 +7,9 @@ body:
   - type: markdown
     attributes:
       value: |
-        This form starts nothing. A maintainer reads it and adds the label `test:repeat`. Then the server runs **all checks of this design** and answers here, with a link to the result and its pictures.
+        This form starts nothing. A maintainer reads it and adds the label `test:repeat`. Then the server runs **all checks of this design**, a PCB or the logic of an FPGA, and answers here with a link to the result, its pictures, and its logs. For all steps from the circuit diagram to the files for the factory, use the Pipeline Request with `PCB-Check`.
 
-        The checks read the files of the design in this repository. For a test of a **real board**, use the Test Request.
+        The checks read the files of the design in this repository. For a test of a **real board**, use the CT Request.
 
         **Title:** leave it, or add a few words. It becomes short, for example `[HARDWARE-REQUEST] HW-FILTER-001: new layout`. Your other choices become labels.
 
@@ -74,12 +74,12 @@ body:
       value: |
         **What is supported?** More about the [verification of hardware](https://jeonghunlee.github.io/MCP-based-Linux-Development-Server/hardware/overview.html)
 
-        | HW_ID | What it is | Checks |
-        | --- | --- | --- |
-        | HW-AM62A7-001 | Reference board of TI for the AM62A7, as TI publishes it: the start of an own design | `DV-DRC-006` to `008`, `DV-SIM-010` |
-        | HW-FIFO-001 | FIFO between an FT2232H and an FPGA, in mcp/pytest/test_tools/fpga/fifo_link.v | `DV-RTL-002` to `005` |
-        | HW-FILTER-001 | Low-pass filter, the small example in mcp/pytest/test_tools/pcb/filter | `DV-DRC-001` to `005`, `DV-ERC-001`, `DV-SIM-001`, `003`, `004` |
-        | HW-PWM-001 | PWM in an FPGA, the small example in mcp/pytest/test_tools/fpga/pwm.v | `DV-RTL-001` |
+        | HW_ID | Kind | What it is | Checks |
+        | --- | --- | --- | --- |
+        | HW-AM62A7-001 | PCB | Reference board of TI for the AM62A7, as TI publishes it: the start of an own design | `DV-DRC-006` to `008`, `DV-SIM-010` |
+        | HW-FIFO-001 | FPGA | FIFO between an FT2232H and an FPGA, in mcp/pytest/test_tools/fpga/fifo_link.v | `DV-RTL-002` to `005` |
+        | HW-FILTER-001 | PCB | Low-pass filter, the small example in mcp/pytest/test_tools/pcb/filter | `DV-DRC-001` to `005`, `DV-ERC-001`, `DV-SIM-001`, `003`, `004` |
+        | HW-PWM-001 | FPGA | PWM in an FPGA, the small example in mcp/pytest/test_tools/fpga/pwm.v | `DV-RTL-001` |
 
   - type: textarea
     id: reason

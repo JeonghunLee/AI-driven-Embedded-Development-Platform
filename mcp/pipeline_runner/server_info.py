@@ -37,7 +37,7 @@ from main_mcp.config import (
 )
 from main_mcp.config import has_connection, is_board
 from pipeline_runner.results import redact
-from sub_mcp.boards.known_tests import read_tests
+from sub_mcp.boards.known_tests import DESIGN_PIPELINES, read_tests
 from main_mcp.config import LINUX
 from sub_mcp.boards.qemu import ESP32
 from sub_mcp.equipment.usb import digilent_error, usb_error
@@ -165,7 +165,7 @@ def read_settings(entries: dict[str, DeviceEntry]) -> list[list[str]]:
         issues = load_issues_config()
         add("Tests From GitHub Issues",
             ("hil", issues.hil, "Whether an issue can start tests with real hardware"),
-            ("pipelines", issues.pipelines, "The only pipelines that an issue can start"),
+            ("pipelines", issues.pipelines, "The only pipelines that an issue can start, besides PCB-Check and FPGA-Check, which only read files"),
             ("repeat", issues.repeat, "Number of runs, if the issue does not say it"),
             ("most_repeats", issues.most_repeats, "The highest number of runs that an issue can ask for"),
             ("publish_details", issues.publish_details, "Whether error lines are written into the issue"))  # fmt: skip
@@ -333,7 +333,7 @@ def pipeline_rows(entries: dict[str, DeviceEntry], states: dict[str, str], progr
     except ToolError:
         return []
     try:
-        issues = load_issues_config().pipelines
+        issues = [*load_issues_config().pipelines, *DESIGN_PIPELINES]
     except ToolError:
         issues = []
     missing = {row[1] for row in programs if row[3] != INSTALLED}

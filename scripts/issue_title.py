@@ -1,6 +1,6 @@
-"""Print a short title and labels for an issue of the forms "CI/CD", "Test", "Pipeline", "Hardware", and "Patch Request": the title says what to run, the labels how.
+"""Print a short title and labels for an issue of the forms "CI/CD", "CT", "Pipeline", "Hardware", and "Patch Request": the title says what to run, the labels how.
 
-    [TEST-REQUEST] CT-UART-001: fails sometimes
+    [CT-REQUEST] CT-UART-001: fails sometimes
     id:CT-UART-001,mode:mock,repeat:10,interval:5,server:Server-JH
 
     [PIPELINE-REQUEST] hello
@@ -26,9 +26,9 @@ import re
 from pathlib import Path
 
 FORMS = Path(__file__).resolve().parents[1] / ".github" / "ISSUE_TEMPLATE"
-CI_CD, TEST, PIPELINE, HARDWARE, PATCH = "[CI-CD-REQUEST]", "[TEST-REQUEST]", "[PIPELINE-REQUEST]", "[HARDWARE-REQUEST]", "[PATCH-REQUEST]"  # an issue asks for exactly one of them
-FORM_OF = {prefix: FORMS / f"{prefix[1:-1].lower().replace('-', '_')}.yml" for prefix in (CI_CD, TEST, PIPELINE, HARDWARE, PATCH)}
-QUESTIONS = {CI_CD: ("CI_ID", "CD_ID"), TEST: ("CT_ID", "Fixture Mode"), PIPELINE: ("PIPELINE_ID",), HARDWARE: ("HW_ID",), PATCH: ()}
+CI_CD, CT, PIPELINE, HARDWARE, PATCH = "[CI-CD-REQUEST]", "[CT-REQUEST]", "[PIPELINE-REQUEST]", "[HARDWARE-REQUEST]", "[PATCH-REQUEST]"  # an issue asks for exactly one of them
+FORM_OF = {prefix: FORMS / f"{prefix[1:-1].lower().replace('-', '_')}.yml" for prefix in (CI_CD, CT, PIPELINE, HARDWARE, PATCH)}
+QUESTIONS = {CI_CD: ("CI_ID", "CD_ID"), CT: ("CT_ID", "Fixture Mode"), PIPELINE: ("PIPELINE_ID",), HARDWARE: ("HW_ID",), PATCH: ()}
 NOT_CHOSEN = ("No CI", "No CD")
 COMMIT = re.compile(r"[0-9a-f]{7,40}")
 RECORD = re.compile(r"(PATCH|BUG)-[A-Z0-9]+-\d{3}")  # only the server knows which ones exist
@@ -54,7 +54,7 @@ def describe(title: str, body: str) -> tuple[str, list[str]]:
 
     The labels start nothing: the issue runner needs test:repeat, which only a maintainer adds.
     """
-    prefix = next((prefix for prefix in FORM_OF if title.startswith(prefix)), TEST)
+    prefix = next((prefix for prefix in FORM_OF if title.startswith(prefix)), CT)
     form, values = FORM_OF[prefix].read_text(encoding="utf-8"), []
     for question in (*COMMON, *QUESTIONS[prefix]):
         values.append(_answer(body, question) or _answer(body, OLD_NAMES.get(question, question)))

@@ -9,7 +9,7 @@
     | Section | What it shows |
     |---|---|
     | **[GitHub Issue](#github-issue)** | Started by a request on GitHub |
-    | **[Local Test Result](#local-test-result)** | Started by a person or an AI agent, directly on the server |
+    | **[Local CT Result](#local-ct-result)** | Started by a person or an AI agent, directly on the server |
     | **[Continuous Tests](#continuous-tests)** | The state today: one row for each test, and how often it has run |
     | **[Recent Tests](#recent-tests)** | The latest 30 jobs |
 
@@ -24,11 +24,11 @@ Select the **number** to open the issue with the request and the answer, the **C
 
 <!-- issue-table -->
 
-## Local Test Result
+## Local CT Result
 
 <br/>
 
-!!! abstract "Local Test Result"
+!!! abstract "Local CT Result"
     Tests that were started on the server itself, without an issue. They are here when they were started with `--publish`:
 
     ```bash
