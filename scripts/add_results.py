@@ -170,11 +170,11 @@ def continuous_table(results: list[dict], kind: str, known: dict[str, str]) -> s
         group, name, mode = key
         other = test_links(data) if kind == "pipeline" else ", ".join(sorted(used.get(key, ()))) or "-"
         rows.append(
-            f"| {group} | **{re.sub(r'[|<>`]', ' ', name)}**{sources.get(key, '')} | {other} | {mode} | **{'passed' if passed else 'failed'}**, [{date_of(data)}]({address}) | {runs} "
+            f"| {group} | **{re.sub(r'[|<>`]', ' ', name)}**{sources.get(key, '')} | {other} | {mode} | **{'passed' if passed else 'failed'}** | [{date_of(data)}]({address}) | {runs} "
             f"| {server_link(data['server'], known)} | {branch_link(data)} |"
         )
     head = "| Category | Test ID | Pipeline ID |" if kind == "test" else "| Target Board | Pipeline ID | Test ID |"
-    return _table(f"{head} Mode | Latest | Execution Count | Server | DB Branch |", rows)
+    return _table(f"{head} Mode | Latest Result | Latest Date | Execution Count | Server | DB Branch |", rows)
 
 
 def result_parts(results: list[dict], kind: str, known: dict[str, str], servers: dict[str, dict]) -> dict[str, str]:

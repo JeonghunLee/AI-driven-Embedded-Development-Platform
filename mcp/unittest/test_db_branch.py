@@ -282,7 +282,7 @@ def test_results_in_the_documentation(remote, tmp_path, monkeypatch):
     assert "| **[db_result_00](https://github.com/owner/name/tree/db_result_00)** | 1 |" in branches
     assert "| **[server-a](server-a/server.md)** |" in branches
     continuous, recent = continuous.split("### Recent")
-    assert f"| none | **hello** | - | mock | **passed**, [" in continuous and f"](server-a/{names[0]}.md) | 1 | [server-a]" in continuous
+    assert f"| none | **hello** | - | mock | **passed** | [" in continuous and f"](server-a/{names[0]}.md) | 1 | [server-a]" in continuous
     assert f"| [hello](server-a/{names[0]}.md) |" in recent
     assert f"[db_result_00](https://github.com/owner/name/blob/db_result_00/docs/tests/server-a/{names[0]}.md)" in recent
     assert "| GitHub Issue | [#12](" in (clone / f"docs/tests/server-a/{names[1]}.md").read_text()
@@ -318,7 +318,7 @@ def test_continuous_tests_count_all_runs(tmp_path, monkeypatch):
     assert row.startswith("| [all-of-it](s/20260101-100000-t.md) | [CT-A-001](") and "| **failed** | 5 of 5 |" in row
     assert "| MOCK | **all-of-it** | [CT-A-001](" in continuous_table([inside], "pipeline", {})
     table = continuous_table([result(2, 9, 1), inside], "test", {})
-    assert "| timing | **CT-A-001** | all-of-it | mock | **failed**, [2026-01-02 10:00](s/20260102-100000-t.md#ct-a-001) | 15 | s | db_result_00 |" in table
+    assert "| timing | **CT-A-001** | all-of-it | mock | **failed** | [2026-01-02 10:00](s/20260102-100000-t.md#ct-a-001) | 15 | s | db_result_00 |" in table
     assert "CT-A-002" not in table
     named = result(3, 1, 0)
     named["tests"]["CT-A-001"]["sources"] = "[Board](https://example.com/b) of | Example"
