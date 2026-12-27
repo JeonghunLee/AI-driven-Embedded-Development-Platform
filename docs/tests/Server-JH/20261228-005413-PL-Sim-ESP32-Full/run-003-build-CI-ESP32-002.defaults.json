@@ -1,0 +1,13 @@
+{
+  "run_id": "20261228-005413-PL-Sim-ESP32-Full",
+  "server": "Server-JH",
+  "started": "2026-12-28T00:54:45+09:00",
+  "step": "build.CI-ESP32-002.defaults",
+  "status": "passed",
+  "seconds": 0.0,
+  "values": {},
+  "tests": {},
+  "failure": "",
+  "issues": [],
+  "log": "run-003-build-CI-ESP32-002.defaults.log"
+}
