@@ -4,6 +4,7 @@ This branch belongs to Server-JH: only this server writes here. Do not merge, ed
 
 | Job | Server | CT_ID or DV_ID | Test Pipeline | Board | Result | Failed runs |
 |---|---|---|---|---|---|---|
+| [20261228-072312-CD-ESP32-001](docs/tests/Server-JH/20261228-072312-CD-ESP32-001.md) | Server-JH | - | CD-ESP32-001 | HIL BD-ESP32 | **passed** | 0 of 1 |
 | [20261228-072256-CI-ESP32-001](docs/tests/Server-JH/20261228-072256-CI-ESP32-001.md) | Server-JH | - | CI-ESP32-001 | no board | **passed** | 0 of 1 |
 | [20261228-072220-PL-ESP32](docs/tests/Server-JH/20261228-072220-PL-ESP32.md) | Server-JH | - | PL-ESP32 | HIL BD-ESP32 | **passed** | 0 of 1 |
 | [20261228-072208-CD-ESP32-001](docs/tests/Server-JH/20261228-072208-CD-ESP32-001.md) | Server-JH | - | CD-ESP32-001 | HIL BD-ESP32 | **passed** | 0 of 1 |
@@ -103,6 +104,5 @@ This branch belongs to Server-JH: only this server writes here. Do not merge, ed
 | [20261228-022444-board-test](docs/tests/Server-JH/20261228-022444-board-test.md) | Server-JH | CT-FTDI-014 | - | MOCK | **passed** | 0 of 2 |
 | [20261228-022433-board-test](docs/tests/Server-JH/20261228-022433-board-test.md) | Server-JH | CT-FTDI-013 | - | MOCK | **passed** | 0 of 2 |
 | [20261228-022422-board-test](docs/tests/Server-JH/20261228-022422-board-test.md) | Server-JH | CT-FTDI-012 | - | MOCK | **passed** | 0 of 2 |
-| [20261228-022319-board-test](docs/tests/Server-JH/20261228-022319-board-test.md) | Server-JH | DV-DRC-007,DV-DRC-009,DV-DRC-010,DV-DRC-011 | - | MOCK | **passed** | 0 of 1 |
 
-The latest 100 of 352 reports. All are in `docs/tests`.
+The latest 100 of 353 reports. All are in `docs/tests`.
