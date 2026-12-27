@@ -100,6 +100,41 @@ def test_slow_command(fixture_020: Fixture020, ct_result: CTResultRecorder) -> N
             assert found["free"] > 0
 
 
+@pytest.mark.ct(
+    test_id="CT-ESP32-007",
+    category="timing",
+    fixture_id="FIXTURE-020",
+    fixture_mode="mock",
+    description="Switch a pin of the ESP32 1000 times a second, and measure the same pin inside the chip",
+    outputs="GPIO 4 of the ESP32, until its next restart",
+)
+def test_gpio(fixture_020: Fixture020, ct_result: CTResultRecorder) -> None:
+    found = values(fixture_020.uart.test("gpio", b"gpio error=", 5), "gpio")
+    ct_result.metrics.update({"frequency_hz": found["frequency"], "high_percent": found["high"] / 10})
+    with ct_result.sub_test("The pin switches 1000 times a second"):
+        assert found["error"] == 0 and 995 <= found["frequency"] <= 1005, found
+    with ct_result.sub_test("It is high for a quarter of the time"):
+        assert 240 <= found["high"] <= 260, found
+
+
+@pytest.mark.ct(
+    test_id="CT-ESP32-008",
+    category="communication",
+    fixture_id="FIXTURE-020",
+    fixture_mode="mock",
+    description="One SPI controller of the ESP32 sends to another one through its pins, in both directions, at 0.1, 1, and 4 MHz",
+    outputs="GPIO 18, 19, 21, and 23 of the ESP32",
+)
+def test_spi(fixture_020: Fixture020, ct_result: CTResultRecorder) -> None:
+    found = values(fixture_020.uart.test("spi", b"spi error=", 5), "spi")
+    ct_result.metrics.update({name: value for name, value in found.items() if name != "error"})
+    with ct_result.sub_test("All transfers were made"):
+        assert found["error"] == 0 and found["transfers"] == 60, found
+    for speed, text in (("100k", "0.1 MHz"), ("1m", "1 MHz"), ("4m", "4 MHz")):
+        with ct_result.sub_test(f"Right data in both directions at {text}"):
+            assert found[f"wrong_out_{speed}"] == found[f"wrong_in_{speed}"] == 0, found
+
+
 def check_restart(fixture: Fixture020, ct_result: CTResultRecorder, name: str, cause: bytes, reason: int) -> None:
     output = fixture.uart.test(name, b"tick 1\r", 15)
     functions = fixture.backtrace.functions(output)

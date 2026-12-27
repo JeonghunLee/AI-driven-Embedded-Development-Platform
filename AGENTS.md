@@ -50,7 +50,7 @@ Claude Code and Codex are the AI Agents: they give commands and analyze. The loc
 | Sub Agent (Local LLM) | AI Agent (Claude Code / Codex) |
 | :--- | :--- |
 | Run pipelines: build, deploy, flash, test; repeat them to measure how likely a failure is | Decide what to run, and find the root cause of failures |
-| Collect UART logs, `/proc`, and `/sys` | Analyze what the errors and warnings point to |
+| Collect UART logs, `/proc`, and `/sys`, and analyze them first: sort the errors and warnings, and summarize | Analyze what they point to |
 | Commit, push, and write pull requests | Decide when to commit, check the diff, and merge |
 | Summaries, comments, documentation, simple code and tests | Architecture, difficult and security-related code, review |
 | - | Hardware decisions |
@@ -66,11 +66,18 @@ Claude Code and Codex are the AI Agents: they give commands and analyze. The loc
 
 ### Roles
 
-The user gives each AI Agent a role. Both can have the same role or work on the same task.
+There are four roles. The Local LLM has its own; the user gives each AI Agent one of the others. Both can have the same one or work on the same task.
 
-- **Developer:** designs and writes the change in the project, on a work branch.
-- **Reviewer:** looks for mistakes and other solutions, and changes nothing. With two reviewers, finish and save your own review as `result/<BOARD_ID>/reviews/<branch>-<agent>.md` before you read the other one. Then compare: say where you agree, and keep a different opinion with its reason instead of adopting the other one.
-- **Analyst:** finds the root cause from the reports of the Sub Agent.
+| Role | Who | Does |
+| :--- | :--- | :--- |
+| **Local LLM** | Ollama | Analyzes logs, and summarizes the results of repeated tests |
+| **Analyst** | Claude Code or Codex | Finds the root cause of a failure |
+| **Development Agent** | Claude Code or Codex | Implements the tests and the target board, and makes the patch |
+| **Review Agent** | Claude Code or Codex | Reviews the target code, finds defects, and checks that the documents agree with it |
+
+- **Analyst:** starts from the summary of the Local LLM, and records the root cause with `report_bug`. It changes no source.
+- **Development Agent:** works on a work branch, and records its change for a `BUG_ID` with `propose_patch`.
+- **Review Agent:** changes nothing, neither the source nor the documents; it reports what does not agree. With two Review Agents, finish and save your own review as `result/<BOARD_ID>/reviews/<branch>-<agent>.md` before you read the other one. Then compare: say where you agree, and keep a different opinion with its reason instead of adopting the other one.
 
 ## Skills
 
@@ -201,7 +208,7 @@ git switch -c feat/build-tool origin/main                # one branch for each t
 - Do not change the installed server in `~/.local/share/lnxdev-mcp` by hand. Change it in this repository, and install it with `scripts/install_server.py`.
 - Before you start, run `git status`. If there are uncommitted changes that are not yours, another agent is still working: change nothing and ask the user.
 - When you hand over the project, tell the user what is not committed. Never discard changes of another agent.
-- A reviewer reads the branch and changes nothing in the project.
+- A Review Agent reads the branch and changes nothing in the project.
 
 ## GitHub
 

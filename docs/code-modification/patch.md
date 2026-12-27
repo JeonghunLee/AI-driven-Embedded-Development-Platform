@@ -110,8 +110,16 @@ The agent names the recipe, `apply_patch(patch_id="PT-UART-001", recipe="meta-ap
 !!! note "Paths in the patch"
     Yocto applies it in the source folder of the recipe (`S`). So the paths in the diff start there, such as `a/src/uart.c`.
 
-!!! warning "Not tried with a real Yocto build"
-    The tests check the files that are written, and that Git can apply the patch. `bitbake` was not run.
+!!! success "Tried with a real Yocto build"
+    On 2026-12-28 with Yocto 5.0 (scarthgap) and a small recipe `hello`, whose program had a wrong greeting.
+
+    | Step | Result |
+    |---|---|
+    | `bitbake hello` without the patch | Built, from the source with `puts("helo")` |
+    | The function behind `apply_patch`, with the recipe | Wrote the two files above, on the branch `fix/pt-hello-001` |
+    | `bitbake hello` again | `Applying patch 'PT-HELLO-001.patch'`, and the new program prints `hello` |
+
+    **Not tried:** an image with the program on a real board.
 
 ## Where It Is Kept
 

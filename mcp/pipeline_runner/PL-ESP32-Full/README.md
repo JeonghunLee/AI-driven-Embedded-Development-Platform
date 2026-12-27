@@ -16,4 +16,4 @@ Board: `BD-ESP32` (real board, needs approval). One after another; a step that f
 | `flash` | CD: writes this build to the board | `CD-ESP32-001` |
 | `uart` | CT: the UART | `CT-UART-002`, `CT-UART-003` |
 | `jtag` | CT: USB-JTAG | `CT-JTAG-*` |
-| `firmware` | CT: memory, tasks, and long run of the firmware | `CT-ESP32-001`, `CT-ESP32-005`, `CT-ESP32-006` |
+| `firmware` | CT: memory, tasks, a slow command, a pin that switches, and SPI | `CT-ESP32-001`, `CT-ESP32-005`, `CT-ESP32-006`, `CT-ESP32-007`, `CT-ESP32-008` |

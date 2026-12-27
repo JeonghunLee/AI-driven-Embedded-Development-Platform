@@ -86,9 +86,13 @@ flowchart LR
 | Local LLM (Ollama) | AI agent (Claude Code / Codex) |
 |---|---|
 | Run and repeat pipelines: build, deploy, flash, test | Decide what to run, and find the root cause of failures |
-| Collect UART logs, `/proc`, and `/sys` | Analyze what the errors and warnings point to |
+| **Collect and analyze logs** (UART, `/proc`, `/sys`): sort the errors and warnings | Analyze what they point to |
+| **Summarize the results of repeated tests** | Decide with it whether a patch has helped |
 | Commit, push, and write pull requests | Decide when to commit, check the diff, and merge |
 | Summaries, documentation, simple code and tests | Architecture, difficult code, and review |
+
+!!! info "Four roles"
+    The **Local LLM** is one of them. The AI agent is the **Analyst**, the **Development Agent**, or the **Review Agent**, see [Roles of the AI Agents](../agent-setup.md#roles-of-the-ai-agents).
 
 !!! info "Agents know these rules"
     The MCP server sends them to every agent that connects, and `AGENTS.md` describes them in detail.

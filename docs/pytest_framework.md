@@ -121,7 +121,7 @@ With `hil`, the tests first run once in `mock`, so a test that is broken itself 
 | **Processor and RAM of the target board**, `CT-JTAG-002` to `004` | **Yes** | **Passed** on 2026-12-26 and 2026-12-27 with an ESP32 |
 | **Profilers**, `CT-PROFILE-001` to `004`, and **test tools**, `CT-TOOL-001` to `006` | **Yes** | **Passed** on 2026-12-26 and 2026-12-27 with an ESP32 |
 | Profilers of the server, `CT-PROFILE-007` to `011` | Not needed: they measure the server itself, with `mock` | cyclictest (`010`) was not tried anywhere |
-| **Wi-Fi, memory, crash, watchdog, and FreeRTOS of an ESP32**, `CT-ESP32-001` to `006` | **Yes** | **Passed** on 2026-12-26 and 2026-12-27 |
+| **Wi-Fi, memory, crash, watchdog, FreeRTOS, a pin, and SPI of an ESP32**, `CT-ESP32-001` to `008` | **Yes** | **Passed** on 2026-12-26 to 2026-12-28 |
 | Network of the target board, `CT-NETWORK-002` | **Yes** | Not yet: needs a board with Linux, and the permission of `tcpdump` |
 | Wi-Fi sniffer, `CT-SNIFFER-*` | **Yes** | **Passed** on 2026-12-26 and 2026-12-27: all 5, with an ESP32 that sends and an ESP32-S3 that listens |
 | USB of the target board, FPGA, and thermal camera | Not yet: only `mock` | The hardware is missing |
