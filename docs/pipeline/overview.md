@@ -141,11 +141,12 @@ CD needs no source and no toolchain, only the build that CI has kept:
 
 ```mermaid
 flowchart LR
-    T["CT_ID <br/> failed"] --> N["AI agent <br/> analyzes"]
+    T["CT_ID <br/> failed"] --> N["AI agent analyzes <br/> the failure"]
     N -->|a problem of <br/> the source| B["BUG_ID <br/> source, root cause"]
-    B --> P["PATCH_ID <br/> recommended fix"]
-    P --> A{"You <br/> approve?"}
-    A -->|no| P
+    B --> H["AI agent analyzes <br/> the BUG_ID"]
+    H --> P["PATCH_ID <br/> recommended fix"]
+    P --> A{"YOU <br/> approve?"}
+    A -->|no, another way| H
     A -->|yes| C["Change the <br/> target source"]
     C --> V["Same CI_ID, <br/> CD_ID, CT_ID"]
     V -->|failed| N
@@ -156,8 +157,8 @@ flowchart LR
     classDef result fill:#2f9e4433,stroke:#2f9e44,stroke-width:2px
     classDef focus fill:#f08c0066,stroke:#f08c00,stroke-width:4px,font-weight:bold
     class T entry
-    class N,A,C,V build
-    class B,P focus
+    class N,H,B,P,C,V build
+    class A focus
     class D result
 ```
 
@@ -166,7 +167,7 @@ flowchart LR
     |---|---|
     | **AI agent analyzes** | Is it the source at all? A cable that is not plugged in, or a mistake in the test itself, gets no `BUG_ID` |
     | **BUG_ID** | One problem, also if it appears in 30 of 100 runs. It names its `CT_ID`, or several of them |
-    | **PATCH_ID** | A proposal first. The source is changed only after you have approved it, see [Code Modification](../code-modification.md) |
+    | **PATCH_ID** | What the AI agent makes from the `BUG_ID`: a proposal first. The source is changed only after you have approved it, see [Code Modification](../code-modification.md) |
     | Same CI_ID, CD_ID, CT_ID | The test that has found the bug must pass now, as often as it was repeated before |
     | Failed again | The root cause was wrong or not complete. The bug stays open and gets another `PATCH_ID` |
 

@@ -8,8 +8,9 @@
 
 ```mermaid
 flowchart LR
-    P["Proposal"] --> Y{"YOU <br/> approve?"}
-    Y -->|yes| C["Change"]
+    B["BUG_ID"] --> P["PATCH_ID <br/> proposed"] --> Y{"YOU <br/> approve?"}
+    Y -->|no| N["rejected"]
+    Y -->|yes| C["Apply <br/> the patch"]
     C --> S["Same test, <br/> as often as before"]
     S --> R["REGRESSION <br/> all other tests"]
     R --> V["verified, <br/> then merge"]
@@ -17,9 +18,9 @@ flowchart LR
     classDef entry fill:#1c7ed633,stroke:#1c7ed6,stroke-width:2px
     classDef result fill:#2f9e4433,stroke:#2f9e44,stroke-width:2px
     classDef focus fill:#f08c0033,stroke:#f08c00,stroke-width:4px,font-weight:bold
-    class P entry
+    class B,P entry
     class Y,R focus
-    class C,S,V result
+    class C,S,V,N result
 ```
 
 !!! info "How to read the picture"
