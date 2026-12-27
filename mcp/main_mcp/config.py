@@ -76,7 +76,7 @@ class DeviceEntry:
     limits: dict[str, dict[str, float]] = field(default_factory=dict)  # "min" and "max" of what the bench measures on a board
     drive: dict[str, list[int]] = field(default_factory=dict)  # levels that a Digilent gives to pins of a board, one after another
     allow_outputs: bool = False  # tests may drive the pins and supplies of this instrument
-    hw_id: str = ""  # the version of the design that a board was made from
+    hw_ids: tuple[str, ...] = ()  # the designs in a board, each with its version: the PCB, modules, and the logic of an FPGA
     equipments: list[str] = field(default_factory=list)  # instruments that a board is connected through; locked with it
     power: "PowerConfig | None" = None  # what switches the power of a board
 
@@ -1158,8 +1158,13 @@ def load_config() -> DeviceConfig:
         if type(entry.get("allow_outputs", False)) is not bool:
             raise ToolError(f"allow_outputs of {name} in {path} must be true or false.")
         _check_bench(f"{name} in {path}", entry, name in equipment)
-        if "hw_id" in entry and (name in equipment or not HW_ID.fullmatch(str(entry["hw_id"]))):
-            raise ToolError(f"hw_id of {name} in {path} is only for boards, and must be a name such as HW-APP-001.")
+        if "hw_id" in entry:
+            raise ToolError(f'hw_id of {name} in {path} is a list now: hw_ids = ["HW-APP-001"].')
+        designs = entry.get("hw_ids", [])
+        if name in equipment and designs or not isinstance(designs, list) or not all(isinstance(design, str) and HW_ID.fullmatch(design) for design in designs):
+            raise ToolError(f'hw_ids of {name} in {path} is only for boards, and must be a list of names such as ["HW-APP-001", "HW-FILTER-001"].')
+        if len({design.rpartition("-")[0] for design in designs}) < len(designs):
+            raise ToolError(f"hw_ids of {name} in {path} has a design twice. A board has only one version of it.")
         used = entry.get("equipments", [])
         if not isinstance(used, list) or not all(isinstance(other, str) for other in used):
             raise ToolError(f'equipments of {name} in {path} must be a list of names such as ["ft2232"].')
@@ -1204,7 +1209,7 @@ def load_config() -> DeviceConfig:
                 usb_id=entry.get("usb_id"),
                 serial_number=entry.get("serial_number"),
                 board=str(entry.get("board", "")),
-                hw_id=entry.get("hw_id", ""),
+                hw_ids=tuple(entry.get("hw_ids", ())),
                 equipments=entry.get("equipments", []),
                 query=entry.get("query", ""),
                 logic2=entry.get("logic2"),

@@ -27,7 +27,7 @@ flowchart LR
     end
     subgraph THING["WHAT IS TESTED"]
         B["BOARD_ID <br/> board"]
-        H["HW_ID <br/> design"] -->|is built as| B
+        H["HW_ID <br/> PCB, module, <br/> FPGA logic"] -->|are in| B
     end
     CICD --> B
     CT -->|tests| B
@@ -55,7 +55,7 @@ flowchart LR
     |---|---|
     | **Request** | Somebody asks for a run on GitHub. One issue asks for **one** of three: a `PIPELINE_ID`, `CT_ID`s, or a `CI_ID`, a `CD_ID`, or both. Each has its own [form](specification/issue-forms.md) |
     | **Work** | Is defined once and runs as often as you want |
-    | **What is tested** | **`HW_ID`**: one version of a design as files, such as a PCB. **`BOARD_ID`**: a board that runs. A `DV_ID` checks the design, and a `CT_ID` tests the board |
+    | **What is tested** | **`BOARD_ID`**: the whole board. **`HW_ID`**: one design in it, such as its PCB, a module, or the logic of an FPGA; a board has one or several. A `DV_ID` checks one `HW_ID`, and a `CT_ID` tests the whole board |
     | **JOB_ID** | **Keeps the results** of one execution. It leads to nothing else: you look into it |
     | **BUG_ID, PATCH_ID** | Come after a **failed `CT_ID` or `DV_ID`**: first the analysis, then the change, and then the same test again |
 
@@ -71,8 +71,8 @@ flowchart LR
 | | **CD_ID** | One board, and the `CI_ID` whose build it gets | **Deploy and flash** with its [flash settings](pipeline/cd.md#flash-settings-of-a-cd_id), also an older build to go back | `CD-ESP32-001` |
 | | **CT_ID** | One test of a **board** with [pytest](pytest_framework.md), or a group of them | **Check** one function of the board, with `mock` or `hil` | `CT-UART-001` |
 | | **DV_ID** | One test of a **design** with pytest, or a group of them: a circuit board (PCB), or the logic of an FPGA | **Check** one property of the design, before a board exists | `DV-ERC-001` |
-| **What is tested** | **HW_ID** | One **version** of a hardware design: a circuit board, or the logic of an FPGA | **Improve** a design step by step, and compare its versions | `HW-AM62A7-001` |
-| | **BOARD_ID** | The name of a real or virtual board in `devices.toml` | **Keep together** what its jobs share: builds, bugs, patches, reports, and captures | `Board-ESP32` |
+| **What is tested** | **HW_ID** | One **version** of a hardware design: the PCB of a board, a module such as a filter, or the logic of an FPGA | **Improve** a design step by step, and compare its versions | `HW-AM62A7-001` |
+| | **BOARD_ID** | The name of a **whole** board, real or virtual, in `devices.toml`. It has one or several `HW_ID`s | **Keep together** what its jobs share: builds, bugs, patches, reports, and captures | `Board-ESP32` |
 | **Record** | **JOB_ID** | One execution: its time, and what ran | **Find** one result again | `20260115-100000-hello` |
 | | **BUG_ID** | A problem that has to be fixed, written **after the analysis** of a failed `CT_ID` or `DV_ID` | **Keep** what fails, where in the source, and why, until it is fixed | `BUG-UART-001` |
 | | **PATCH_ID** | One change of the target source for a `BUG_ID` | **Fix** the bug: propose, approve, and prove the change | `PATCH-UART-001` |
@@ -125,7 +125,7 @@ The name of a test starts with its kind:
 | CI_ID | CD_ID | CD takes exactly the build that CI has kept |
 | CD_ID | BOARD_ID | Each `CD_ID` names its board |
 | **HW_ID** | **HW_ID** | `based_on`: the version that it was made from |
-| **HW_ID** | **BOARD_ID** | `hw_id` in `devices.toml`: the board was made from this version |
+| **HW_ID** | **BOARD_ID** | `hw_ids` in `devices.toml`: the designs in this board, each with its version. A design that is not built yet has no `BOARD_ID` |
 | HW_ID | DV_ID | `tests`: the `DV-*` tests that verify this design |
 | **CT_ID, DV_ID** | **BUG_ID** | A bug always names the test that shows it. Without this test, nobody can prove that it is fixed |
 | **BUG_ID** | **PATCH_ID** | A bug can need several patches, and a patch belongs to one bug |
@@ -157,7 +157,7 @@ The folders of the workspace have the same names:
 ~/workspace/
 ├── project-main/patches/<PATCH_ID>/        # the patch, to read and to commit
 ├── mcp/
-│   ├── configs/devices.toml                # BOARD_ID, and the hw_id of a board
+│   ├── configs/devices.toml                # BOARD_ID, and the hw_ids of a board
 │   ├── pipeline_runner/
 │   │   ├── <PIPELINE_ID>/                  # settings and steps
 │   │   ├── ci_cd_ids.toml                  # CI_ID and CD_ID
@@ -220,7 +220,8 @@ The folders of the workspace have the same names:
     So a failure names the exact check, only this one is repeated, and one `CT_ID` fits into several pipelines.
 
 !!! question "Why HW_ID, and not PCB_ID"
-    Not every hardware design is a circuit board: the logic of an FPGA also has versions, and its own checks. One ID for both keeps them together.
+    Not every hardware design is a circuit board: the logic of an FPGA also has versions, and its own checks. One ID for both keeps them together. The [picture of a board with its designs](hardware/overview.md#board_id-hw_id-and-dv_id) shows how they belong together.
 
 !!! success "Next"
+    See which [MCP tool takes which ID](tools/ids.md).
     See how CI, CD, and tests are [combined in a pipeline](pipeline/overview.md#combine-them), or [verify a design](hardware/overview.md).

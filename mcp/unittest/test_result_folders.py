@@ -21,7 +21,7 @@ pipelines_dir = "{folder}/pipelines"
 [devices.board-a]
 target = "qemu-mps2-an385"
 equipments = ["scope"]
-hw_id = "HW-APP-001"
+hw_ids = ["HW-APP-001", "HW-OTHER-001"]
 """
 EQUIPMENT = """
 [equipment.scope]
@@ -78,7 +78,23 @@ def test_jobs_are_found_everywhere(folders):
     assert len(set(names)) == 3  # also when they start in the same second: other pages link to a job without its board
     assert [path.parent.name for path in result_folders.find_jobs(results, "report.json")] == [*sorted(names, reverse=True), old.name]
     assert [result_folders.board_of_result(results, name) for name in (*names, old.name)] == ["board-a", "hw/HW-APP-001", "no-board", "board-a"]
-    assert result_folders.find_job(results, "../devices.toml") is None and [job.hw_id for job in jobs] == ["HW-APP-001", "HW-APP-001", ""]  # the board was made from this version
+    assert result_folders.find_job(results, "../devices.toml") is None and [job.hw_ids for job in jobs] == [["HW-APP-001", "HW-OTHER-001"], ["HW-APP-001"], []]  # a board has several designs
+
+
+@pytest.mark.parametrize(
+    ("line", "message"),
+    [
+        ('hw_id = "HW-APP-001"', "is a list now"),
+        ('hw_ids = "HW-APP-001"', "must be a list"),
+        ('hw_ids = ["HW-APP"]', "must be a list"),
+        ('hw_ids = ["HW-APP-001", "HW-APP-002"]', "a design twice"),
+    ],
+)
+def test_wrong_designs_of_a_board(folders, line, message):
+    path = folders / "devices.toml"
+    path.write_text(path.read_text().replace('hw_ids = ["HW-APP-001", "HW-OTHER-001"]', line))
+    with pytest.raises(ToolError, match=message):
+        config.load_config()
 
 
 def test_a_bug_is_next_to_the_job_that_has_shown_it(folders):

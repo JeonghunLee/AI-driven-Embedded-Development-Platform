@@ -14,7 +14,7 @@
 ```mermaid
 flowchart LR
     D["HW_ID <br/> version of a design"] --> DV["DV tests <br/> ERC, DRC, SIM, RTL"]
-    D -->|is built as| B["Real board <br/> with hw_id"]
+    D -->|is part of| B["Real board <br/> with hw_ids"]
     B --> CT["CT tests <br/> hil"]
     DV --> R["Hardware Results <br/> this page"]
     CT --> R
@@ -28,7 +28,7 @@ flowchart LR
 ```
 
 !!! info "What the picture shows"
-    A design is checked twice: first as files, later as a real board. Both results are in the row of the same `HW_ID`, so you see whether a mistake was already in the design.
+    A design is checked twice: first as files, later as a part of a real board. Both results are in the row of the same `HW_ID`, so you see whether a mistake was already in the design.
 
 !!! info "Terms"
     | Column | Meaning |
@@ -37,7 +37,7 @@ flowchart LR
     | **DRC** | Design Rule Check of the layout and of the files for the factory, `DV-DRC-*` |
     | **Simulation** | The circuit and its tracks, `DV-SIM-*` |
     | **RTL** | The logic of an FPGA, `DV-RTL-*` |
-    | **Real Board (HIL)** | Tests with `hil` on a board that names this version with `hw_id` in `devices.toml` |
+    | **Real Board (HIL)** | Tests with `hil` on a board that names this version in `hw_ids` of `devices.toml`. They count for every design in the board |
     | `-` | There is no such test for this design, or it has not run yet |
 
 ## State Today

@@ -40,6 +40,7 @@ nav:
           - Crash Analysis: tools/crash-analysis.md
           - GitHub MCP: tools/github-mcp.md
       - Local LLM: tools/local-llm.md
+      - IDs in the MCP: tools/ids.md
   - Development Environment:
       - Development Servers: development-servers.md
       - Workspace Structure: workspace-structure.md
@@ -64,6 +65,7 @@ nav:
       - Waveform Analysis: hardware/waveform.md
       - Order and Finished Board: hardware/board.md
   - Test Automation:
+      - Overview: test-automation.md
       - Pytest Framework:
           - Overview: pytest_framework.md
           - Test Interfaces: test-framework/test-interface.md
