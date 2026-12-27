@@ -1,0 +1,5 @@
+.                                                                        [100%]
+PASS CT-FTDI-016 MOCK
+  bytes_per_rate 256
+  wiring TXD to RXD of FT2232H B
+1 passed in 0.13s
