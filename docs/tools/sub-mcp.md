@@ -608,7 +608,7 @@ The tests `CT-THERMAL-*` in [Thermal Camera](../hardware/board.md#thermal-camera
     The Analog Discovery 2 measures from -25 V to +25 V. Connect the grounds first, and never connect it to mains voltage.
 
 !!! note "What was tested with real devices"
-    The tests of the server use a simulated Digilent device and a simulated power supply. The board tests that only measure also passed on a real Analog Discovery 2. A real power supply was not tested yet.
+    The tests of the server use a simulated Digilent device and a simulated power supply. The board tests that only measure, and the 9 that drive its digital pins, also passed on a real Analog Discovery 2; those with wires were not tried. A real power supply was not tested yet.
 
 ### Git MCP
 
