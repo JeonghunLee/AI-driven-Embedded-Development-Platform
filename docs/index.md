@@ -119,7 +119,7 @@ flowchart LR
 
 | Area | Role |
 |---|---|
-| MCP server | Runs on Linux and serves agents over STDIO, locally or through SSH |
+| MCP server | Runs on Linux and serves the agents with STDIO, through SSH |
 | Device locks | Give one agent at a time exclusive use of a board or instrument |
 | Virtual board | Runs Cortex-M3 firmware in QEMU, with flash, reset, and UART |
 | Crash analysis | Reports the fault type, its cause, and the instruction that failed |
@@ -530,7 +530,7 @@ config:
 ---
 flowchart LR
     RUN["Pipeline run"]
-    subgraph Store["result / job ID"]
+    subgraph Store["result / RUN_ID"]
         R1["report.json <br/> statistics"]
         R2["report.md <br/> MOCK or HIL"]
         R3["Logs, unchanged"]

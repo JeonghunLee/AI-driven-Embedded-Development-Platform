@@ -72,7 +72,7 @@ def test_local_llm_listens_without_a_lock_of_the_agent(connect, board, tmp_path)
                 while "locked by local LLM for codex" not in (await call(claude, "lock_device", purpose="x")).content[0].text:
                     await asyncio.sleep(0.05)
             os.write(board, b"boot ok")
-            arguments = {"job_id": job["job_id"], "wait_seconds": 20}
+            arguments = {"run_id": job["run_id"], "wait_seconds": 20}
             done = (await codex.call_tool("get_local_llm_result", arguments)).structured_content
             assert done["record"]["results"][-1]["text"] == "boot ok"
             assert not (await call(claude, "lock_device", purpose="x")).is_error

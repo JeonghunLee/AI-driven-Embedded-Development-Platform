@@ -25,21 +25,21 @@ def records(tmp_path):
 
 def job(folder, name, minutes=0, mode="mock", **tests):
     """Write the report of a job, minutes from now. A test is written as CT_UART_001=(passed, failed)."""
-    job_id = f"{datetime.now() + timedelta(minutes=minutes):%Y%m%d-%H%M%S}-{name}"
-    (folder / BOARD / job_id).mkdir(parents=True)
+    run_id = f"{datetime.now() + timedelta(minutes=minutes):%Y%m%d-%H%M%S}-{name}"
+    (folder / BOARD / run_id).mkdir(parents=True)
     data = {key.replace("_", "-"): {"mode": mode, "passed": passed, "failed": failed} for key, (passed, failed) in tests.items()}
-    (folder / BOARD / job_id / "report.json").write_text(json.dumps({"tests": data}))
-    return job_id
+    (folder / BOARD / run_id / "report.json").write_text(json.dumps({"tests": data}))
+    return run_id
 
 
-def report(records, job_id, tests=(), title="UART loses a byte", cause="It does not wait.", places=("src/uart.c:42",), commit="6a48ae7"):
-    return records.report_bug(title, job_id, list(tests), cause, list(places), commit, 12, "claude")
+def report(records, run_id, tests=(), title="UART loses a byte", cause="It does not wait.", places=("src/uart.c:42",), commit="6a48ae7"):
+    return records.report_bug(title, run_id, list(tests), cause, list(places), commit, 12, "claude")
 
 
-def ran(folder, job_id, **builds):
-    (folder / BOARD / job_id / "run-001").mkdir()
-    (folder / BOARD / job_id / "run-001" / "report.json").write_text(json.dumps({"builds": {key.replace("_", "-"): value for key, value in builds.items()}}))
-    return job_id
+def ran(folder, run_id, **builds):
+    (folder / BOARD / run_id / "run-001").mkdir()
+    (folder / BOARD / run_id / "run-001" / "report.json").write_text(json.dumps({"builds": {key.replace("_", "-"): value for key, value in builds.items()}}))
+    return run_id
 
 
 def test_the_tested_build_must_have_the_patch(records, tmp_path):
@@ -204,3 +204,12 @@ def test_the_state_is_never_written_into_the_project(records, tmp_path, monkeypa
     patch = records.propose_patch(bug.bug_id, "One", DIFF, "claude").patch_id
     records.update_patch(patch, "approved", "", "", "", "claude")
     assert records.patch(patch).state == "approved" and not list((tmp_path / "project").rglob("*.json"))
+
+
+def test_older_records_can_still_be_read(records, tmp_path):
+    """They call the RUN_ID job_id."""
+    run_id = job(tmp_path, "first", CT_UART_001=(0, 1))
+    bug = report(records, run_id)
+    [file] = tmp_path.glob("*/bugs/*/bug.json")
+    file.write_text(file.read_text().replace('"run_id"', '"job_id"'))
+    assert records.bug(bug.bug_id) == bug and records.bugs() == [bug] and bug.run_id == run_id

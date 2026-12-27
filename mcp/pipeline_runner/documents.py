@@ -106,7 +106,7 @@ def find_job(name: str | None) -> Path:
 def main() -> int:
     parser = argparse.ArgumentParser(prog="lnxdev-report", description="Turn the report of a job into one HTML or Word file.")
     parser.add_argument("action", choices=[*FORMATS, "install"], help="the format, or install to download Pandoc into mcp/tools")
-    parser.add_argument("job", nargs="?", help="the JOB_ID, which is the name of its folder below the board; without it, the latest job")
+    parser.add_argument("job", nargs="?", help="the RUN_ID, which is the name of its folder below the board; without it, the latest job")
     arguments = parser.parse_args()
     show_command()
     try:

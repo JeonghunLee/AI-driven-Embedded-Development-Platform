@@ -8,7 +8,7 @@ import time
 import threading
 from collections.abc import Callable, Iterator
 from contextlib import contextmanager
-from dataclasses import dataclass, field, replace
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Annotated, Literal
 
@@ -53,7 +53,7 @@ from sub_mcp.boards.devices import (
 )
 from sub_mcp.boards.board_test import TestJobs, TestResult
 from sub_mcp.boards.known_tests import read_tests
-from sub_mcp.build.build_mcp import build, build_config, build_job
+from sub_mcp.build.build_mcp import build, build_config, build_folder, build_job
 from sub_mcp.build.build_state import SameBuild
 from sub_mcp.debug.cortex_m import CrashDump
 from sub_mcp.equipment.digilent import ChannelResult
@@ -218,7 +218,7 @@ def get_job_status() -> list[JobStatus]:
 
 @dataclass
 class JobResult:
-    job_id: str
+    run_id: str
     pipeline: str
     board: str  # with MOCK or HIL
     directory: str
@@ -567,7 +567,7 @@ def get_local_llm() -> LocalLlm:
 
 @dataclass
 class LocalLlmJob:
-    job_id: int
+    run_id: str
     finished: bool
     record: JobRecord  # who asked, when, what, and the results
     result: LocalLlmResult | None  # None until the job has finished
@@ -612,22 +612,22 @@ def ask_local_llm(
         _add_answers(ticket, result)
         return result
 
-    job_id = _start("llm", llm_jobs, ticket, run)
-    return _llm_job(job_id, wait_seconds)
+    run_id = _start("llm", llm_jobs, ticket, run)
+    return _llm_job(run_id, wait_seconds)
 
 
 @mcp.tool(annotations=ToolAnnotations(read_only_hint=True))
 def get_local_llm_result(
-    job_id: int,
+    run_id: str,
     wait_seconds: Annotated[float, Field(ge=0, le=50, description="Wait this long for the job to finish")] = 0,
 ) -> LocalLlmJob:
     """Get the answers of a job started with ask_local_llm. Wait only when there is no other work left."""
-    return _llm_job(job_id, wait_seconds)
+    return _llm_job(run_id, wait_seconds)
 
 
-def _llm_job(job_id: int, wait_seconds: float) -> LocalLlmJob:
-    result = llm_jobs.result(job_id, wait_seconds)
-    return LocalLlmJob(job_id, result is not None, tickets["llm", job_id].record, result)
+def _llm_job(run_id: str, wait_seconds: float) -> LocalLlmJob:
+    result = llm_jobs.result(run_id, wait_seconds)
+    return LocalLlmJob(run_id, result is not None, tickets["llm", run_id].record, result)
 
 
 @dataclass
@@ -674,7 +674,7 @@ def get_pipelines() -> list[Pipeline]:
 
 @dataclass
 class BuildStatus:
-    build_id: int
+    run_id: str
     finished: bool
     report: PipelineReport | None  # None while it runs; get_job_status shows the current step
 
@@ -692,23 +692,31 @@ def build_project(
 
     Use it to check whether the code compiles. The build ends with this connection.
     """
-    check_project(build_config(pipeline, worktree).directory)  # reports a wrong name at once
+    config = build_config(pipeline, worktree)  # reports a wrong name at once
+    check_project(config.directory)
     agent = _agent(ctx)
-    return _build_status(build_jobs.start(lambda: build(pipeline, worktree, agent)), wait_seconds)
+    results = build_folder(pipeline_runs, pipeline, config)
+    run_id = results.reserve()
+    try:
+        build_jobs.start(run_id, lambda: build(pipeline, worktree, agent, results.path))
+    except ToolError:
+        results.discard()
+        raise
+    return _build_status(run_id, wait_seconds)
 
 
 @mcp.tool(annotations=ToolAnnotations(read_only_hint=True))
 def get_build_status(
-    build_id: int,
+    run_id: str,
     wait_seconds: Annotated[float, Field(ge=0, le=50, description="Wait this long for the build to finish")] = 0,
 ) -> BuildStatus:
     """Get the result of build_project, with the errors and warnings of each step."""
-    return _build_status(build_id, wait_seconds)
+    return _build_status(run_id, wait_seconds)
 
 
-def _build_status(build_id: int, wait_seconds: float) -> BuildStatus:
-    report = build_jobs.result(build_id, wait_seconds)
-    return BuildStatus(build_id, report is not None, report and replace(report, run_id=build_id))
+def _build_status(run_id: str, wait_seconds: float) -> BuildStatus:
+    report = build_jobs.result(run_id, wait_seconds)
+    return BuildStatus(run_id, report is not None, report)
 
 
 @dataclass
@@ -798,7 +806,7 @@ def run_pipeline(
 
 @mcp.tool(annotations=ToolAnnotations(read_only_hint=True))
 def get_pipeline_result(
-    run_id: int,
+    run_id: str,
     wait_seconds: Annotated[float, Field(ge=0, le=50, description="Wait this long for the run to finish")] = 0,
 ) -> PipelineReport:
     """Get the state of a pipeline run, with the errors and warnings found in the log of each step.
@@ -810,7 +818,7 @@ def get_pipeline_result(
 
 
 @mcp.tool(annotations=ToolAnnotations(destructive_hint=True))
-def stop_pipeline(run_id: int) -> PipelineReport:
+def stop_pipeline(run_id: str) -> PipelineReport:
     """Stop a run that run_pipeline has started. Build and test commands end at once, other steps are finished first.
 
     Deploying and flashing are never cut off, because that could leave a board that does not start.
@@ -865,17 +873,17 @@ def run_test(
 
 @mcp.tool(annotations=ToolAnnotations(read_only_hint=True))
 def get_test_result(
-    job_id: int,
+    run_id: str,
     wait_seconds: Annotated[float, Field(ge=0, le=50, description="Wait this long for the end")] = 0,
 ) -> TestResult:
     """Get the result of run_test: how many runs failed, how likely a failure is, and the first errors."""
-    return test_jobs.result(job_id, wait_seconds)
+    return test_jobs.result(run_id, wait_seconds)
 
 
 @mcp.tool(annotations=ToolAnnotations(destructive_hint=True))
-def stop_test(job_id: int) -> TestResult:
+def stop_test(run_id: str) -> TestResult:
     """Stop the tests that run_test has started. The current run is not counted."""
-    return test_jobs.stop(job_id)
+    return test_jobs.stop(run_id)
 
 
 def _add_answers(ticket: Ticket, result: LocalLlmResult) -> None:
@@ -887,8 +895,8 @@ def _add_answers(ticket: Ticket, result: LocalLlmResult) -> None:
         ticket.add("Not processed in time", "\n".join(result.unprocessed))
 
 
-def _start(kind: str, jobs: JobList, ticket: Ticket, function: Callable) -> int:
-    """Run a job in the background and close its record."""
+def _start(kind: str, jobs: JobList, ticket: Ticket, function: Callable) -> str:
+    """Run a job in the background and close its record. Its id is the RUN_ID."""
 
     def run():
         try:
@@ -900,12 +908,12 @@ def _start(kind: str, jobs: JobList, ticket: Ticket, function: Callable) -> int:
         return result
 
     try:
-        job_id = jobs.start(run)
+        run_id = jobs.start(ticket.record.id, run)
     except ToolError as exc:
         ticket.finish(str(exc))
         raise
-    tickets[kind, job_id] = ticket
-    return job_id
+    tickets[kind, run_id] = ticket
+    return run_id
 
 
 @mcp.tool(annotations=ToolAnnotations(read_only_hint=True))
@@ -918,12 +926,12 @@ def get_local_llm_jobs(limit: Annotated[int, Field(ge=1, le=100)] = 20) -> list[
 
 
 @mcp.tool(annotations=ToolAnnotations(read_only_hint=True))
-def get_local_llm_report(id: Annotated[str, Field(description="The id in the record of the job")]) -> str:
+def get_local_llm_report(run_id: Annotated[str, Field(description="RUN_ID, the id in the record of the job")]) -> str:
     """Get the report of a local LLM job: the agent, the request, and every result with its time.
 
     Pass it on as it is, without rewording it.
     """
-    return format_report(Queue().find(id))
+    return format_report(Queue().find(run_id))
 
 
 @mcp.tool(annotations=ToolAnnotations(read_only_hint=True))
@@ -989,7 +997,7 @@ def collect_logs(
 
 @dataclass
 class DelegatedWork:
-    job_id: int
+    run_id: str
     finished: bool
     record: JobRecord  # who asked, when, what, and the results
     result: WorkResult | None  # None until the work is finished
@@ -1047,33 +1055,35 @@ def delegate_work(
     times = f" {repeat} times" if repeat > 1 else ""
     on = f" on {config.device}" if board else ""
     what = f"Run pipeline {pipeline}{on}{times} in {config.directory}{', commit' * commit}{', push' * push}"
-    ticket = Ticket(llm, _agent(ctx), what, priority, waits=False)
+    ticket = Ticket(llm, _agent(ctx), what, priority, waits=False, run_id=results.reserve())
     ticket.folder = results.folder
     device = _device_for(ticket, config.device)
-    job_id = _start(
-        "work",
-        work_jobs,
-        ticket,
-        lambda: finish_work(ticket, device, run, repeat, results, build, llm, changes, push),
-    )
-    return _work(job_id, wait_seconds)
+
+    def work() -> WorkResult:
+        try:
+            return finish_work(ticket, device, run, repeat, results, build, llm, changes, push)
+        finally:
+            results.discard()
+
+    run_id = _start("work", work_jobs, ticket, work)
+    return _work(run_id, wait_seconds)
 
 
 @mcp.tool(annotations=ToolAnnotations(read_only_hint=True))
 def get_delegated_work(
-    job_id: int,
+    run_id: str,
     wait_seconds: Annotated[float, Field(ge=0, le=50, description="Wait this long for the work to finish")] = 0,
 ) -> DelegatedWork:
     """Get the result of delegate_work: the pipeline report, a summary of the problems, and the commit.
 
     Analyze from the errors and warnings in the report. The summary is unverified.
     """
-    return _work(job_id, wait_seconds)
+    return _work(run_id, wait_seconds)
 
 
-def _work(job_id: int, wait_seconds: float) -> DelegatedWork:
-    result = work_jobs.result(job_id, wait_seconds)
-    return DelegatedWork(job_id, result is not None, tickets["work", job_id].record, result)
+def _work(run_id: str, wait_seconds: float) -> DelegatedWork:
+    result = work_jobs.result(run_id, wait_seconds)
+    return DelegatedWork(run_id, result is not None, tickets["work", run_id].record, result)
 
 
 def _records() -> Records:
@@ -1103,7 +1113,7 @@ def get_bugs(
 @mcp.tool(annotations=ToolAnnotations(read_only_hint=False, destructive_hint=False))
 def report_bug(
     title: Annotated[str, Field(description="One line, such as: UART loses the last byte")],
-    job_id: Annotated[str, Field(description="JOB_ID, the folder name of the job in which the test has failed")],
+    run_id: Annotated[str, Field(description="RUN_ID of the run in which the test has failed, as from run_test")],
     root_cause: Annotated[str, Field(description="Why it fails, and what proves it")],
     references: Annotated[list[str], Field(description="Places in the source, such as src/uart.c:42")],
     ctx: Context,
@@ -1115,7 +1125,7 @@ def report_bug(
 
     Not for a cable, a missing device, a mistake in the test itself, or a build that fails.
     """
-    return _records().report_bug(title, job_id, test_ids or [], root_cause, references, commit, issue, _agent(ctx))
+    return _records().report_bug(title, run_id, test_ids or [], root_cause, references, commit, issue, _agent(ctx))
 
 
 @mcp.tool(annotations=ToolAnnotations(read_only_hint=False, destructive_hint=False))
@@ -1141,11 +1151,11 @@ def update_patch(
     ],
     ctx: Context,
     reason: Annotated[str, Field(description="Needed for rejected")] = "",
-    job_id: Annotated[str, Field(description="Needed for verified: the job in which the tests of the bug have passed, as often as they ran before. It must have used a build with the patch; with hil, a job without CI_ID or CD_ID is refused")] = "",
+    run_id: Annotated[str, Field(description="Needed for verified: the job in which the tests of the bug have passed, as often as they ran before. It must have used a build with the patch; with hil, a job without CI_ID or CD_ID is refused")] = "",
     commit: Annotated[str, Field(description="Commit of the change")] = "",
 ) -> Patch:
     """Record what happened to a patch. Change the source of the target only while its patch is approved."""
-    return _records().update_patch(patch_id, state, reason, job_id, commit, _agent(ctx))
+    return _records().update_patch(patch_id, state, reason, run_id, commit, _agent(ctx))
 
 
 def main() -> None:

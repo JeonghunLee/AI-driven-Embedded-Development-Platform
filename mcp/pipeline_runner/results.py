@@ -9,6 +9,7 @@ import re
 import socket
 from collections import Counter
 from collections.abc import Iterable
+from contextlib import suppress
 from dataclasses import asdict, dataclass
 from datetime import datetime, timedelta
 from statistics import median
@@ -124,7 +125,7 @@ def _read(path: Path) -> dict:
 
 
 class ResultFolder:
-    """<results>/<BOARD_ID>/<job_id> with one folder for each run, and the statistics of all of them in report.json."""
+    """<results>/<BOARD_ID>/<RUN_ID> with one folder for each run, and the statistics of all of them in report.json."""
 
     def __init__(self, pipeline: str, results: Path, device: str | None = None, board: str = "", folder: str = NO_BOARD) -> None:
         """folder is the BOARD_ID, and board how the reports call it, such as "HIL Board-ESP32"."""
@@ -140,14 +141,28 @@ class ResultFolder:
         self._text = ""  # of the page, without the summary
         self.planned: int | None = None  # number of runs, if it is known
         self.interval = 0.0  # seconds of pause between two runs
-        self.path: Path | None = None  # created by the first run
+        self.path: Path | None = None  # its name is the RUN_ID; created by reserve() or the first run
         self.summary: dict | None = None  # of all finished runs, as in report.json
+
+    def reserve(self) -> str:
+        """Create the folder and return its name, the RUN_ID. All repetitions belong to it."""
+        if self.path is None:
+            try:
+                self.path = self._create()
+            except OSError as exc:
+                raise ToolError(f"Cannot write to {self._folder}: {exc.strerror}") from exc
+        return self.path.name
+
+    def discard(self) -> None:
+        """Delete the folder again if nothing has run."""
+        if self.path and not self._started:
+            with suppress(OSError):  # not empty
+                self.path.rmdir()
 
     def add_run(self) -> Path:
         """Create the folder of the next run."""
+        self.reserve()
         try:
-            if self.path is None:
-                self.path = self._create()
             self._started += 1
             folder = self.path / f"run-{self._started:03}"
             folder.mkdir()
@@ -180,7 +195,7 @@ class ResultFolder:
         self._read_tests(folder)
         statistics = estimate(self._finished, len(self._failed), self._steps)
         self.summary = {
-            "job_id": self.path.name,
+            "run_id": self.path.name,
             "pipeline": self._pipeline,
             "directory": report.directory,
             "device": self._device,

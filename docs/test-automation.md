@@ -16,7 +16,7 @@ flowchart LR
     end
     START --> CT["PYTEST FRAMEWORK <br/> CT_ID, mock or hil"]
     CT -->|tests| B["BOARD_ID <br/> the whole board"]
-    CT -->|each run <br/> is kept| J[("JOB_ID <br/> results")]
+    CT -->|each run <br/> is kept| J[("RUN_ID <br/> results")]
     J -->|failed| G["ANALYSIS GUIDE <br/> kernel, firmware, <br/> time, network, hardware"]
     G -->|cause found| BUG["BUG_ID <br/> problem"]
 
@@ -36,7 +36,7 @@ flowchart LR
     |---|---|
     | **Who starts it** | Four ways, and all of them run the same tests |
     | **Pytest Framework** | Runs one `CT_ID` or a group, once or many times |
-    | **JOB_ID** | Keeps the results: values, pictures, and logs |
+    | **RUN_ID** | The job that was started. It keeps the results: values, pictures, and logs |
     | **Analysis Guide** | Only after a failure: it names the first place to look |
     | **BUG_ID** | Is written after the analysis, when the cause is known. The change comes [after your approval](code-modification/approval.md) |
 

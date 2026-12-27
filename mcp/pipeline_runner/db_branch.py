@@ -20,7 +20,7 @@ from pathlib import Path
 
 from mcp.server.mcpserver.exceptions import ToolError
 
-from main_mcp.config import DbBranchConfig, PipelineConfig, id_name, load_db_branch_config, load_result_dir, tests_folder
+from main_mcp.config import DbBranchConfig, PipelineConfig, id_name, load_db_branch_config, load_result_dir, new_names, tests_folder
 from main_mcp.saved_settings import FILE, own_pipelines, public_files
 from pipeline_runner.bugs import Records, public_patches
 from pipeline_runner.github import read_token
@@ -65,7 +65,7 @@ def publish(config: PipelineConfig, results: ResultFolder, reports: list[Pipelin
     if issue:
         data["issue"] = issue
     images = [(title, path) for title, path in results.captures if path.stat().st_size <= IMAGE_BYTES][:MOST_IMAGES]
-    files = {f"{data['job_id']}/{_image_name(path, results.path)}": path for _, path in images}
+    files = {f"{data['run_id']}/{_image_name(path, results.path)}": path for _, path in images}
     captures = [(_title(title), name) for (title, _), name in zip(images, files)]
     page = public_page(data, captures)
     logs = {}
@@ -76,7 +76,7 @@ def publish(config: PipelineConfig, results: ResultFolder, reports: list[Pipelin
         if summary:
             page += f"\n## Summary by the Local LLM (unverified)\n\n{_block(redact(summary))}"
         if logs:  # scripts/add_results.py shows the text of each file here
-            page += "\n## Log\n\n" + "".join(f"- [{title}]({data['job_id']}/{name})\n" for name, (title, _) in logs.items())
+            page += "\n## Log\n\n" + "".join(f"- [{title}]({data['run_id']}/{name})\n" for name, (title, _) in logs.items())
     try:
         server, saved = describe_server(settings.server, settings.former_names), _saved_files(settings)
     except Exception as exc:  # the result is more important
@@ -85,18 +85,18 @@ def publish(config: PipelineConfig, results: ResultFolder, reports: list[Pipelin
     for attempt in range(1, ATTEMPTS + 1):
         with tempfile.TemporaryDirectory(prefix="db-branch-") as folder:
             branch = _open(Path(folder), settings)
-            _add(Path(folder), data, page, files, {f"{data['job_id']}/{name}": text for name, (_, text) in logs.items()})
+            _add(Path(folder), data, page, files, {f"{data['run_id']}/{name}": text for name, (_, text) in logs.items()})
             if server:
                 _add_server(Path(folder), server, saved)
             _add_patches(Path(folder), settings)
-            if _push(Path(folder), settings, branch, f"result: {settings.server} {data['job_id']}", attempt == ATTEMPTS):
+            if _push(Path(folder), settings, branch, f"result: {settings.server} {data['run_id']}", attempt == ATTEMPTS):
                 published = Published(
-                    f"https://github.com/{settings.repository}/blob/{branch}/{FOLDER}/{settings.server}/{data['job_id']}.md"
+                    f"https://github.com/{settings.repository}/blob/{branch}/{FOLDER}/{settings.server}/{data['run_id']}.md"
                 )
                 raw = f"https://raw.githubusercontent.com/{settings.repository}/{branch}/{FOLDER}/{settings.server}"
                 published.captures = [(title, f"{raw}/{name}") for title, name in captures]
                 if settings.site:
-                    published.page = f"{settings.site}/tests/{settings.server}/{data['job_id']}.html"
+                    published.page = f"{settings.site}/tests/{settings.server}/{data['run_id']}.html"
                     published.problem = _build_site(settings.repository)
                 return published
     raise AssertionError  # the last attempt returns or raises
@@ -211,7 +211,7 @@ def public_data(config: PipelineConfig, results: ResultFolder, reports: list[Pip
     target_board, equipment = tested_hardware(config)
     hw_ids = lambda name: list(filter(None, [hw_of_test(name)])) if name.startswith("DV-") else results.hw_ids  # noqa: E731
     return {
-        "job_id": results.path.name,
+        "run_id": results.path.name,
         "server": server,
         "kind": {"test": "test", "CI": "ci-cd", "CD": "ci-cd"}.get(config.kind, "pipeline"),  # which page shows it
         "pipeline": config.name if config.kind != "test" else config.variables["TEST_ID"],
@@ -240,7 +240,7 @@ MEASURED, PICTURE = "**What the values mean:**", "**What the picture shows:**"
 
 def public_page(data: dict, captures: list[tuple[str, str]]) -> str:
     """Return the result page: a summary, then the description, values, and pictures of each test."""
-    statistics, day, tests = data["statistics"], data["job_id"], data["tests"]
+    statistics, day, tests = data["statistics"], data["run_id"], data["tests"]
     result = "FAIL" if statistics["failed_runs"] else "PASS"
     lines = [
         f"# {data['test_id'] or data['pipeline']} Test Result",
@@ -397,13 +397,13 @@ def _open(folder: Path, settings: DbBranchConfig) -> str:
 
 def _add(folder: Path, data: dict, page: str, images: dict[str, Path], logs: dict[str, str]) -> None:
     target = folder / FOLDER / data["server"]
-    (target / data["job_id"] if images or logs else target).mkdir(parents=True, exist_ok=True)
+    (target / data["run_id"] if images or logs else target).mkdir(parents=True, exist_ok=True)
     for name, image in images.items():
         (target / name).write_bytes(image.read_bytes())
     for name, text in logs.items():
         (target / name).write_text(text, encoding="utf-8")
-    (target / f"{data['job_id']}.md").write_text(page, encoding="utf-8")
-    (target / f"{data['job_id']}.json").write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
+    (target / f"{data['run_id']}.md").write_text(page, encoding="utf-8")
+    (target / f"{data['run_id']}.json").write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
     (folder / "README.md").write_text(_overview(folder, data["server"]), encoding="utf-8")
 
 
@@ -412,13 +412,13 @@ def _overview(folder: Path, server: str) -> str:
     reports = []
     for path in (folder / FOLDER).glob("*/*.json"):
         try:
-            data = json.loads(path.read_text(encoding="utf-8"))
+            data = new_names(json.loads(path.read_text(encoding="utf-8")))
             passed = "failed" if data["statistics"]["failed_runs"] else "passed"
             test_id = data.get("test_id") or "-"
             pipeline = data["pipeline"] if data["pipeline"] != test_id else "-"  # a single test has no pipeline
-            row = f"| [{data['job_id']}]({FOLDER}/{data['server']}/{data['job_id']}.md) | {data['server']} | {test_id} | {pipeline} "
+            row = f"| [{data['run_id']}]({FOLDER}/{data['server']}/{data['run_id']}.md) | {data['server']} | {test_id} | {pipeline} "
             row += f"| {data['board']} | **{passed}** | {data['statistics']['failed_runs']} of {data['statistics']['runs']} |"
-            reports.append((data["job_id"], row))
+            reports.append((data["run_id"], row))
         except (OSError, ValueError, KeyError, TypeError):
             continue  # a file that somebody has changed
     reports.sort(reverse=True)

@@ -85,7 +85,7 @@ class NotAvailable(Exception):
 
 @dataclass
 class PipelineReport:
-    run_id: int
+    run_id: str  # RUN_ID, the name of the result folder; all repetitions have the same
     pipeline: str
     directory: str
     folder: str  # logs and report of this run on the development server
@@ -214,7 +214,7 @@ def run_command(
 
 class Run:
     def __init__(
-        self, run_id: int, config: PipelineConfig, actions: DeviceActions, results: ResultFolder, same_build: bool
+        self, config: PipelineConfig, actions: DeviceActions, results: ResultFolder, same_build: bool
     ) -> None:
         self.config = config
         self._skipped = ("build", "deploy") if same_build else ()  # stages
@@ -245,7 +245,7 @@ class Run:
         if self._firmware and not config.script:
             position = len(config.build) + len(config.deploy)
             steps.insert(position, StepReport("deploy", "flash"))
-        self._report = PipelineReport(run_id, config.name, str(config.directory), str(self._folder), False, False, steps)
+        self._report = PipelineReport(results.reserve(), config.name, str(config.directory), str(self._folder), False, False, steps)
         threading.Thread(target=self._run, daemon=True).start()
 
     @property
@@ -756,7 +756,7 @@ class PipelineRuns:
 
     def __init__(self, actions: DeviceActions) -> None:
         self._actions = actions
-        self._runs: dict[int, Run] = {}
+        self._runs: dict[str, Run] = {}  # the newest repetition of each RUN_ID
         self._mutex = threading.Lock()
         self._temporary: tempfile.TemporaryDirectory | None = None
 
@@ -771,8 +771,8 @@ class PipelineRuns:
                 results = Path(self._temporary.name)
         return ResultFolder(config.name, results, config.device, self._actions.label(config), folder or self._actions.folder(config))
 
-    def start(self, config: PipelineConfig, results: ResultFolder, same_build: bool = False) -> int:
-        """Start a run. same_build skips build, deploy, and flash, because the board already has this build."""
+    def start(self, config: PipelineConfig, results: ResultFolder, same_build: bool = False) -> str:
+        """Start a run and return its RUN_ID. same_build skips build, deploy, and flash, because the board already has this build."""
         if config.device:
             self._actions.require_lock(config.device)
         with self._mutex:
@@ -783,19 +783,19 @@ class PipelineRuns:
                     raise ToolError(f"{_kind(config)} {config.name} is still running in {config.directory}.")
                 if config.device and run.config.device == config.device:
                     raise ToolError(f"{_kind(run.config)} {run.config.name} is still using {config.device}.")
-            run_id = len(self._runs) + 1
-            self._runs[run_id] = Run(run_id, config, self._actions, results, same_build)
-            return run_id
+            run = Run(config, self._actions, results, same_build)
+            self._runs[results.reserve()] = run
+            return results.reserve()
 
-    def report(self, run_id: int, wait_seconds: float) -> PipelineReport:
+    def report(self, run_id: str, wait_seconds: float) -> PipelineReport:
         return self._find(run_id).report(wait_seconds)
 
-    def stop(self, run_id: int) -> PipelineReport:
+    def stop(self, run_id: str) -> PipelineReport:
         run = self._find(run_id)
         run.stop()
         return run.report(STOP_SECONDS)
 
-    def request_stop(self, run_id: int) -> None:
+    def request_stop(self, run_id: str) -> None:
         self._find(run_id).stop()
 
     def close(self) -> None:
@@ -804,7 +804,7 @@ class PipelineRuns:
         if self._temporary:
             self._temporary.cleanup()
 
-    def _find(self, run_id: int) -> Run:
+    def _find(self, run_id: str) -> Run:
         with self._mutex:
             if run_id not in self._runs:
                 raise ToolError(f"No pipeline run {run_id} in this connection.")

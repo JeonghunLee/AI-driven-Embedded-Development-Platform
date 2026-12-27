@@ -1,4 +1,4 @@
-"""Where results are kept: <results>/<BOARD_ID>/<JOB_ID>/, and next to the jobs what they share.
+"""Where results are kept: <results>/<BOARD_ID>/<RUN_ID>/, and next to the jobs what they share.
 
 A BOARD_ID is a name of devices.toml. builds/, bugs/, patches/, captures/, reports/, reviews/, and drafts/ belong to
 the board as well. Work without a board is in no-board/. A hardware design that is no board yet is in hw/<HW_ID>/.
@@ -68,15 +68,15 @@ def find_jobs(results: Path, file: str) -> list[Path]:
     return sorted([*find(results, f"{JOB}/{file}"), *results.glob(f"{JOB}/{file}")], key=lambda path: path.parent.name, reverse=True)
 
 
-def find_job(results: Path, job_id: str) -> Path | None:
-    if not re.fullmatch(r"\d[\w.-]*", job_id):
+def find_job(results: Path, run_id: str) -> Path | None:
+    if not re.fullmatch(r"\d[\w.-]*", run_id):
         return None
-    return next((path for path in (*find(results, job_id), results / job_id) if path.is_dir()), None)
+    return next((path for path in (*find(results, run_id), results / run_id) if path.is_dir()), None)
 
 
-def board_of_result(results: Path, job_id: str) -> str:
+def board_of_result(results: Path, run_id: str) -> str:
     """Return the board of a job that has finished."""
-    folder = find_job(results, job_id)
+    folder = find_job(results, run_id)
     if folder and folder.parent != results:
         return folder.parent.relative_to(results).as_posix()
     try:

@@ -16,7 +16,7 @@ config:
 flowchart LR
     A["AI Agent"] --> SSH["SSH <br/> to the server"]
     subgraph MM["MAIN MCP"]
-        S["lnxdev-agent_mcp <br/> all tools"] -->|local <br/> socket| M["lnxdev-main_mcp <br/> BOARD_ID, JOB_ID"]
+        S["lnxdev-agent_mcp <br/> all tools"] -->|local <br/> socket| M["lnxdev-main_mcp <br/> BOARD_ID, RUN_ID"]
     end
     SSH -->|STDIO| S
     M --> BU["Build MCP <br/> CI_ID"]
@@ -38,8 +38,8 @@ flowchart LR
 !!! info "What the picture shows"
     | In the picture | Meaning |
     |---|---|
-    | **Main MCP** | Knows every board (`BOARD_ID`) and who uses it, and the results of all jobs (`JOB_ID`) |
-    | **SSH**, then **STDIO** | The agent runs on another PC. It starts `ssh`, which starts the program on the server and passes its input and output on. An agent on the server itself needs no SSH |
+    | **Main MCP** | Knows every board (`BOARD_ID`) and who uses it, and the results of all jobs (`RUN_ID`) |
+    | **SSH**, then **STDIO** | The agent runs on another PC. It starts `ssh`, which starts the program on the server and passes its input and output on. |
     | `lnxdev-agent_mcp` | The part of the Main MCP that speaks STDIO, one for each agent. It has all tools |
     | `lnxdev-main_mcp` | The part that all agents share, so everybody sees the same status |
     | **The others** | Each one works only with the IDs of its own job |
@@ -57,7 +57,7 @@ flowchart LR
 | **CI_ID**, **CD_ID**, **PIPELINE_ID** | Pipeline Runner, Local LLM | `run_pipeline`, `delegate_work` | `pipeline` | `get_pipelines` |
 | **CT_ID**, **DV_ID** | Target Board | `run_test` | `test_id` | `get_test_list` |
 | | Pipeline Runner | `get_bugs`, `report_bug` | `test_id`, `test_ids` | `get_test_list` |
-| **JOB_ID** | Pipeline Runner | `report_bug`, `update_patch` | `job_id` | `get_job_results` |
+| **RUN_ID** | All that start work | `get_test_result`, `get_pipeline_result`, ..., `report_bug`, `update_patch` | `run_id` | The start returns it; later `get_job_results` |
 | **BUG_ID** | Pipeline Runner | `propose_patch` | `bug_id` | `get_bugs` |
 | **PATCH_ID** | Pipeline Runner | `update_patch` | `patch_id` | `get_bugs` |
 | **ISSUE_ID** | GitHub MCP | Its own tools | Number of the issue | `list_issues` |
@@ -67,29 +67,25 @@ flowchart LR
 !!! info "An instrument is no BOARD_ID"
     Instruments such as an oscilloscope have a name in the settings too, and tools take it in the same field `device`. Only boards have a `BOARD_ID`, with their own folder in `result/`.
 
-## Numbers That Are No JOB_ID
+## RUN_ID: From the Start to the Result
 
 <br/>
 
-A tool that starts work in the background returns a **short number**, so that the agent can ask for the result. It is only valid in this connection:
+A tool that starts work returns its **`RUN_ID`** at once. Use the same one everywhere:
 
-| Started with | Number | Ask with |
+| Start it with | Ask with this `run_id` | Stop it with |
 |---|---|---|
-| `run_test` | `job_id`: 1, 2, ... | `get_test_result`, `stop_test` |
-| `run_pipeline` | `run_id`: 1, 2, ... | `get_pipeline_result`, `stop_pipeline` |
-| `build_project` | `build_id`: 1, 2, ... | `get_build_status` |
-| `delegate_work` | `job_id`: 1, 2, ... | `get_delegated_work` |
-| `ask_local_llm`, `collect_logs` | `job_id`: 1, 2, ... | `get_local_llm_result` |
+| `run_test` | `get_test_result` | `stop_test` |
+| `run_pipeline` | `get_pipeline_result` | `stop_pipeline` |
+| `build_project` | `get_build_status` | - |
+| `delegate_work` | `get_delegated_work`, `get_local_llm_report` | - |
+| `ask_local_llm`, `collect_logs` | `get_local_llm_result`, `get_local_llm_report` | - |
 
-!!! warning "Do not give this number to report_bug"
-    | | Short number | JOB_ID |
-    |---|---|---|
-    | Example | `1` | `20260115-100000-hello` |
-    | **Valid** | Until the agent disconnects | As long as the results are kept |
-    | Valid for | This agent | All agents and people |
-    | **Use it for** | The result of work that you have just started | `report_bug`, `update_patch`, and the folder in `result/` |
+!!! info "One ID for the tools and the folder"
+    `RUN_ID` is also the name of the folder in `result/`, for example `20260115-100000-board-test`. So `report_bug` and `update_patch` take it too. Only `ask_local_llm` and `collect_logs` have no folder, because they run no test: their report is `result/<BOARD_ID>/reports/<RUN_ID>.txt`.
 
-    `get_job_results` shows the `JOB_ID` of every finished job. It is also the name of the result folder.
+!!! warning "Only the agent that has started it can ask with a tool"
+    `get_test_result` and the others know the jobs of their own connection. After a new connection, or for the job of another agent, look with `get_job_results`, or into the folder.
 
 ## An Example
 
@@ -97,13 +93,13 @@ A tool that starts work in the background returns a **short number**, so that th
 
 | Step | Call | IDs |
 |---|---|---|
-| 1. Test the board | `run_test(test_id="CT-UART-001")` | `CT_ID` |
-| 2. It has failed: find the job | `get_job_results()` | `JOB_ID`, `BOARD_ID` |
+| 1. Test the board | `run_test(test_id="CT-UART-001")` | `CT_ID`, then a new `RUN_ID` |
+| 2. Has it failed? | `get_test_result(run_id="<RUN_ID>")` | `RUN_ID` |
 | 3. Is it known? | `get_bugs(test_id="CT-UART-001")` | `CT_ID`, `BUG_ID` |
-| 4. Record the problem after the analysis | `report_bug(job_id="<JOB_ID>", test_ids=["CT-UART-001"], ...)` | `JOB_ID`, then a new `BUG_ID` |
+| 4. Record the problem after the analysis | `report_bug(run_id="<RUN_ID>", test_ids=["CT-UART-001"], ...)` | `RUN_ID`, then a new `BUG_ID` |
 | 5. Recommend a change | `propose_patch(bug_id="<BUG_ID>", ...)` | `BUG_ID`, then a new `PATCH_ID` |
-| 6. After the approval: build, flash, and test again | `run_pipeline(pipeline="<PIPELINE_ID>")` | `PIPELINE_ID`, then a new `JOB_ID` |
-| 7. The test has passed | `update_patch(patch_id="<PATCH_ID>", state="verified", job_id="<JOB_ID>")` | `PATCH_ID`, `JOB_ID` |
+| 6. After the approval: build, flash, and test again | `run_pipeline(pipeline="<PIPELINE_ID>")` | `PIPELINE_ID`, then a new `RUN_ID` |
+| 7. The test has passed | `update_patch(patch_id="<PATCH_ID>", state="verified", run_id="<RUN_ID>")` | `PATCH_ID`, `RUN_ID` |
 
 !!! success "Next"
     Read what each ID means in [ID Structure](../ids.md), or how a problem becomes a [bug](../code-modification/bug.md) and a [patch](../code-modification/patch.md).

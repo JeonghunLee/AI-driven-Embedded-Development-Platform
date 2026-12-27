@@ -94,7 +94,7 @@ lnxdev-main_mcp use board-a ~/.local/share/lnxdev-mcp/bin/python -m serial.tools
 ```
 
 !!! note "Where UART output is saved"
-    `read_uart_log` keeps it only in memory, until `unlock_device`. A pipeline saves it in `result/<BOARD_ID>/<JOB_ID>/`, so do not run one on a board whose output must not be kept. Opening the port can reset boards such as the ESP32.
+    `read_uart_log` keeps it only in memory, until `unlock_device`. A pipeline saves it in `result/<BOARD_ID>/<RUN_ID>/`, so do not run one on a board whose output must not be kept. Opening the port can reset boards such as the ESP32.
 
 !!! info "Blog, in Korean: Serial port over USB"
     | Post | Topic |

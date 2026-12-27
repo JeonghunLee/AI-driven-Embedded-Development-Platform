@@ -38,7 +38,7 @@ Each result names its **Target Board**, the equipment, the mode (`mock` or `hil`
 | Use it to | Keep a history, and compare several servers | Analyze one job in detail |
 
 ```bash
-scp -r dev-server:workspace/result/<BOARD_ID>/<JOB_ID> .
+scp -r dev-server:workspace/result/<BOARD_ID>/<RUN_ID> .
 ```
 
 ```mermaid
@@ -81,10 +81,10 @@ What a job stores on the branch, in `docs/tests/<server>/`:
 
 | File | Content |
 |---|---|
-| `<job_id>.md` | **Report**: the result page |
-| `<job_id>.json` | **JSON**: the summary of the report, for programs |
-| `<job_id>/*.svg` | **Captures**: the pictures of the last run |
-| `<job_id>/*.log` | **Log**: the related logs of the last run and of the first failed run, the last 300 lines of each. Only with `publish_details = true` |
+| `<RUN_ID>.md` | **Report**: the result page |
+| `<RUN_ID>.json` | **JSON**: the summary of the report, for programs |
+| `<RUN_ID>/*.svg` | **Captures**: the pictures of the last run |
+| `<RUN_ID>/*.log` | **Log**: the related logs of the last run and of the first failed run, the last 300 lines of each. Only with `publish_details = true` |
 | `settings/` | The [settings files](remote-server.md#saved-settings) and own pipelines of the server, without private values |
 | `patches.json` | The [patches](patch-results.md) of the project, never with the change itself |
 | `server.json` | What the server says about itself, see [Results by Server](remote-server.md) |
@@ -117,7 +117,7 @@ What a job stores on the branch, in `docs/tests/<server>/`:
 |---|---|
 | The site | Is built again after every job, from the latest release and all DB Branches; this needs one or two minutes |
 | Comment in an issue | Waits until the page can be opened, and then links to it |
-| GitHub cannot be reached | The result of the pipeline stays the same, and the report is in `result/<BOARD_ID>/<JOB_ID>` as always |
+| GitHub cannot be reached | The result of the pipeline stays the same, and the report is in `result/<BOARD_ID>/<RUN_ID>` as always |
 
 !!! danger "The results can be public"
     Published are the [saved settings](remote-server.md#saved-settings) of the server without private values, the names of the pipeline, board, and steps, times, measured values, the tested commit, and all SVG files of the job. Logs, error lines, the summary, and own pipelines are only published with `publish_details = true` in `[db_branch]`; that hides the home directory, account, host name, IP and MAC addresses, and the serial numbers in `/dev/serial/by-id`, but not other internal details.

@@ -38,7 +38,7 @@ flowchart LR
 | **Test** | `CT-UART-003`, failed in 1 of 1 runs |
 | **Place in the source** | `main/main.c:31` |
 | **Root cause** | Adds 2 instead of 1 |
-| Job | The `JOB_ID` with all logs |
+| Job | The `RUN_ID` with all logs |
 | Issue | `#12`, if it came from GitHub |
 
 It is kept in `result/<BOARD_ID>/bugs/<BUG_ID>/`, as `bug.md` for people and `bug.json` for programs, see [Result Data Format](../specification/result-format.md#records-of-bugs-and-patches).

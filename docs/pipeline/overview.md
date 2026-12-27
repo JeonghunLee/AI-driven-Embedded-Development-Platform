@@ -179,7 +179,7 @@ Tried on 2026-12-27 with a real ESP32 on an ESP-Prog, through UART and JTAG. A m
 | **Root Cause Analysis** | **`BUG_ID`** | `bug.md`: why it fails, written by an AI agent | Works |
 | **Recommended Fix** | **`PATCH_ID`** | `patch.md` and `patch.diff`: the change, its history, and in tables its `BUG_ID`, each `CT_ID` with what it tests and its result before and after, and the analysis | Works |
 
-The folders of the first four are in `result/<BOARD_ID>/<JOB_ID>/run-001/`. Bugs and patches do not belong to a single job, so they are next to the jobs of the board: `result/Board-ESP32/bugs/BUG-UART-001/`, and in your project `patches/PATCH-UART-001/`. The table `patches/PATCHES.md` lists all patches, and the site shows them in [Patch Results](../tests/patch-results.md).
+The folders of the first four are in `result/<BOARD_ID>/<RUN_ID>/run-001/`. Bugs and patches do not belong to a single job, so they are next to the jobs of the board: `result/Board-ESP32/bugs/BUG-UART-001/`, and in your project `patches/PATCH-UART-001/`. The table `patches/PATCHES.md` lists all patches, and the site shows them in [Patch Results](../tests/patch-results.md).
 
 Their states are in [BUG Management](../code-modification/bug.md#states) and [PATCH Management](../code-modification/patch.md#states), and what the server checks in [Approval & Verification](../code-modification/approval.md).
 

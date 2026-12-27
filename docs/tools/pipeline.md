@@ -251,7 +251,7 @@ The report goes to these places after a run. A report that fails never changes t
 
 | Place | When | What |
 |---|---|---|
-| **`result/<BOARD_ID>/<JOB_ID>/`** | Always | `report.md` for people, `report.json` for agents, and all logs |
+| **`result/<BOARD_ID>/<RUN_ID>/`** | Always | `report.md` for people, `report.json` for agents, and all logs |
 | Who started it | Always | Each step, and the result folder |
 | **Main MCP** | Always | The latest 50 jobs, in `get_job_results` and `lnxdev-main_mcp status` |
 | One file for people | `report = ["html"]`, `["docx"]` | `report.html` or `report.docx` for Word, with the pictures in it, see below |
@@ -272,7 +272,7 @@ One file for somebody without access to the server:
 |---|---|
 | `lnxdev-report install` | Once: downloads Pandoc into `mcp/tools`, without administrator rights |
 | **`lnxdev-report html`** | Writes `report.html` of the latest job |
-| `lnxdev-report docx <job_id>` | Writes `report.docx` of this job |
+| `lnxdev-report docx <RUN_ID>` | Writes `report.docx` of this job |
 
 ### Steps
 
@@ -628,7 +628,7 @@ With `-c`, a run after the first one skips build, deploy, and flash:
 | End | Commands stop when the agent disconnects |
 
 !!! tip "Keep the results"
-    Set `result_dir` in `server.toml`; the installation does it. Every job then keeps its folder `<job_id>` in the shared [workspace](../workspace.md), with `report.json` for all runs and `run-001`, `run-002`, ... for the logs of each run.
+    Set `result_dir` in `server.toml`; the installation does it. Every job then keeps its folder `<RUN_ID>` in the shared [workspace](../workspace.md), with `report.json` for all runs and `run-001`, `run-002`, ... for the logs of each run.
     Without it, they are deleted when the agent disconnects.
 
 !!! warning "Issues are found by keywords"

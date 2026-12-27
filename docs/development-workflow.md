@@ -45,7 +45,7 @@ flowchart LR
 | **5. Test** | First `mock`, then the real board with `hil` | `CT_ID` | [CT](pipeline/ct.md) |
 | **6. Analyze** | Only after a failure: find the cause | `BUG_ID` | [Test & Analysis Guide](linux-analysis.md), [BUG Management](code-modification/bug.md) |
 | **7. Correct** | Propose, approve, change, and run the same tests again | `PATCH_ID` | [PATCH Management](code-modification/patch.md), [Approval & Verification](code-modification/approval.md) |
-| **8. Look at the results** | Every job is kept | `JOB_ID` | [Execution Results](tests/index.md) |
+| **8. Look at the results** | Every job is kept | `RUN_ID` | [Execution Results](tests/index.md) |
 
 !!! example "Try it without a board"
     The virtual ESP32 does all steps: `lnxdev-pipeline run Sim-ESP32-Full`. The same way with a real ESP32, and a real mistake in its firmware, is in [A Bug on a Real Board](pipeline/overview.md#example-a-bug-on-a-real-board).
