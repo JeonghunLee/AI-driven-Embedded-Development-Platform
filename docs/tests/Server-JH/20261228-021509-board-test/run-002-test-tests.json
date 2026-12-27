@@ -1,0 +1,42 @@
+{
+  "run_id": "20261228-021509-board-test",
+  "server": "Server-JH",
+  "started": "2026-12-28T02:15:11+09:00",
+  "step": "test.tests",
+  "status": "passed",
+  "seconds": 1.5,
+  "values": {},
+  "tests": {
+    "CT-DIGILENT-004": {
+      "mode": "mock",
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 0.004,
+      "values": {
+        "frequency_hz": [
+          10000.0,
+          10000.0,
+          10000.0
+        ],
+        "duty": [
+          0.49951171875,
+          0.49951171875,
+          0.49951171875
+        ]
+      },
+      "description": "Drive DIO 0 with the pattern generator and read it with the logic analyzer",
+      "category": "timing",
+      "fixture_id": "FIXTURE-028",
+      "picture": "A square wave of 10 kHz: one period takes 100 \u00b5s, and the high and low parts have the same length. A line that stays on one level: something else holds the pin.",
+      "sources": "",
+      "why": "",
+      "measured": "",
+      "terms": {},
+      "hw_ids": []
+    }
+  },
+  "failure": "",
+  "issues": [],
+  "log": "run-002-test-tests.log"
+}
