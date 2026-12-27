@@ -10,18 +10,18 @@
 flowchart LR
     I["ISSUE_ID <br/> request"] ==>|everything| P
     I ==>|only tests| T
-    I -->|only build| CI
-    I -->|only flash| CD
+    I ==>|only CI/CD| CICD
     subgraph WORK["WORK: can be repeated"]
-        P["PIPELINE_ID"] --> CI["CI_ID <br/> build"]
-        P --> CD["CD_ID <br/> flash"]
+        P["PIPELINE_ID"] --> CICD
         P --> T["TEST_ID <br/> CT-*, DV-*"]
-        CI -->|build| CD
+        subgraph CICD["CI/CD"]
+            CI["CI_ID <br/> build"] --> CD["CD_ID <br/> flash"]
+        end
     end
     subgraph THING["WHAT IS TESTED"]
         H["HW_ID <br/> design"] -->|is built as| B["BOARD_ID <br/> board"]
     end
-    CD --> B
+    CICD --> B
     T -->|CT| B
     T -->|DV| H
     WORK -->|each run| J["JOB_ID"]
@@ -37,6 +37,7 @@ flowchart LR
     class CI,CD,T,P build
     class H,B focus
     class J,BUG,F result
+    style CICD fill:#7048e822,stroke:#7048e8
     style WORK fill:#7048e811,stroke:#7048e8,stroke-dasharray:5 5
     style THING fill:#f08c0011,stroke:#f08c00,stroke-dasharray:5 5
 ```
