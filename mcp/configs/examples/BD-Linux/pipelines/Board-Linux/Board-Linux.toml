@@ -1,3 +1,0 @@
-# Settings of the pipeline "BD-Linux". Its steps are in BD-Linux.sh.
-device = "BD-Linux"
-timeout_seconds = 600

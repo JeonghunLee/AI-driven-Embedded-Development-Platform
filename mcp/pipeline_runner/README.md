@@ -11,13 +11,13 @@ pipeline_runner/
 ├── hw_ids.toml            # every HW_ID: the versions of the designs, and their tests
 ├── pipeline_runner.toml   # settings for all pipelines: where the tools are, where to report
 ├── *.py                   # source that runs them, only in the repository
-└── BD-A/
-    ├── BD-A.toml       # settings of this pipeline: board, firmware
-    ├── BD-A.sh         # its steps, from top to bottom
+└── PL-A/
+    ├── PL-A.toml       # settings of this pipeline: board, firmware
+    ├── PL-A.sh         # its steps, from top to bottom
     └── README.md          # what it is for
 ```
 
-Run it with `lnxdev-pipeline run BD-A`, and see all of them with `lnxdev-pipeline list`.
+Run it with `lnxdev-pipeline run PL-A`, and see all of them with `lnxdev-pipeline list`.
 
 ## Rules
 

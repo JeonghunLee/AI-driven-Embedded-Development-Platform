@@ -1,4 +1,4 @@
-# Steps of the pipeline "BD-Linux", from top to bottom. Its settings are in BD-Linux.toml.
+# Steps of the pipeline "PL-Linux", from top to bottom. Its settings are in PL-Linux.toml.
 # After a failure it measures the current, so that a missing supply is found at once.
 
 on_failure() {

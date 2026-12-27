@@ -16,6 +16,12 @@ def test_a_server_gets_the_new_names(tmp_path):
         (runner / name / f"{name}.toml").write_text("# mine\n")
         (runner / name / f"{name}.sh").write_text("step build true\n")
     (configs / "Board-ESP32.cfg").write_text("adapter")
+    (runner / "my-own/my-own.toml").write_text('device = "Board-ESP32"\ndirectory = "{mcp}/pipeline_runner/Board-ESP32/firmware"\n')
+    (runner / "hello/hello.toml").write_text('# mine\ndevice = "sim-1"\n')
+    for folder in ("server-check", "../../../installed/files/pipeline_runner/server-check"):  # nobody has changed it, so the installation brings the new one
+        (runner / folder).mkdir(parents=True)
+        (runner / folder / "server-check.toml").write_text('device = "sim-1"\n')
+        (runner / folder / "server-check.sh").write_text("step build true\n")
     settings = '[devices.sim-1]\ntarget = "qemu-esp32"\n[devices.Board-ESP32]  # Board-ESP32 is mine\nopenocd = "Board-ESP32.cfg"\n[devices.Board-ESP32.limits]\nx = 1\n[devices.ft2232]\nboard = "Board-ESP32"\n'
     (configs / "devices.toml").write_text(settings)
     (configs / "devices.toml").chmod(0o600)
@@ -28,7 +34,9 @@ def test_a_server_gets_the_new_names(tmp_path):
     assert (configs / "devices.toml").read_text() == settings.replace("[devices.sim-1]", "[devices.BD-Sim-1]").replace("[devices.Board-ESP32", "[devices.BD-ESP32").replace('"Board-ESP32', '"BD-ESP32')
     assert (configs / "devices.toml.before-v0.17").read_text() == settings and (configs / "devices.toml").stat().st_mode & 0o777 == 0o600
     assert (configs / "server.toml").read_text() == 'name = "hello"\n[issues]\npipelines = ["PL-server-check", "PL-hello",\n    "PL-ESP32", "CI-ESP32-001", "my-own"]\n'
-    assert sorted(path.name for path in runner.iterdir()) == ["PL-ESP32", "PL-hello", "my-own"] and (runner / "PL-ESP32/PL-ESP32.toml").read_text() == "# mine\n"
+    assert sorted(path.name for path in runner.iterdir()) == ["PL-ESP32", "PL-hello", "PL-server-check", "my-own"] and (runner / "PL-ESP32/PL-ESP32.toml").read_text() == "# mine\n"
+    assert (runner / "my-own/my-own.toml").read_text() == 'device = "BD-ESP32"\ndirectory = "{mcp}/pipeline_runner/PL-ESP32/firmware"\n'
+    assert (runner / "PL-hello/PL-hello.toml").read_text() == '# mine\ndevice = "BD-Sim-1"\n' and (runner / "PL-server-check/PL-server-check.toml").read_text() == 'device = "sim-1"\n'
     assert not list((runner / "PL-ESP32/firmware").iterdir()) and (configs / "BD-ESP32.cfg").is_file()
     assert sorted(path.name for path in (workspace / "result").iterdir()) == ["BD-ESP32", "BD-Sim-1"]
     assert run() == ""  # the second time, there is nothing to do

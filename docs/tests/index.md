@@ -15,11 +15,24 @@
 | **[Results by Server](remote-server.md)** | One page for each server, with all kinds of results below as tabs, and what the server is: operating system, boards, equipment, and programs |
 | **[Pipeline Results](pipeline-results.md)** | Several steps in order, such as build, flash, and test, by `PIPELINE_ID` |
 | **[CI/CD Results](ci-cd-results.md)** | Builds and what is on the boards, by `CI_ID` and `CD_ID` |
-| **[CT Results](pytest-results.md)** | Tests of the Target Board and its instruments with Pytest, by `CT_ID` |
+| **[CT Results](pytest-results.md)** | Tests of a board and its instruments with Pytest, by `CT_ID` |
 | **[Patch Results](patch-results.md)** | Patches of the target source, with the test that has found the bug and the analysis, by `PATCH_ID` |
 | **[Hardware Results](hardware-results.md)** | Checks of each version of a design, by `HW_ID` |
 
-Each result names its **Target Board**, the equipment, the mode (`mock` or `hil`), and the tested commit, and leads back to these pages.
+Each result names its **`BOARD_ID`**, the equipment, the mode (`mock` or `hil`), the tested commit, and **when it ran and how long**, and leads back to these pages.
+
+!!! info "Read an ID, and select it"
+    The first two letters say what it is, see [ID Structure](../ids.md). In the results, every ID is a link:
+
+    | ID | Leads to |
+    |---|---|
+    | **`PL-`** `PIPELINE_ID` | The result of this job; on the page of the result, its settings and steps on GitHub |
+    | **`CI-`**, **`CD-`** | The result of this job; on the page of the result, what [CI](../pipeline/ci.md) and [CD](../pipeline/cd.md) are |
+    | **`CT-`**, **`DV-`** | This test in the result |
+    | **`BD-`** `BOARD_ID` | The board with its settings, on the page of its server |
+    | **`HW-`** `HW_ID` | The newest result of this design |
+    | **`PT-`** `PATCH_ID` | The patch with its bug, tests, and analysis |
+    | **`#12`** GitHub Issue | The request and the answer |
 
 !!! info "Every page of a kind has the same parts"
     **Each server stores its own results**, so Pipeline, CI/CD, CT, Patch, and Hardware Results are built in the same way:

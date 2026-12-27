@@ -1,4 +1,0 @@
-# Settings of the pipeline "BD-Bench". Its steps are in BD-Bench.sh.
-device = "BD-Bench"
-directory = "{mcp}/pytest"
-uses = ["dmm-1"]

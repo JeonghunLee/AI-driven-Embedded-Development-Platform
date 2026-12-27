@@ -111,8 +111,8 @@ The repository has complete settings for typical servers, so a new server does n
 | `Sim-Boards` | `BD-Sim-1`, `BD-Sim-ESP32` | - | `PL-hello`, `PL-Sim-ESP32` | Needs none |
 | **`BD-ESP32`** | ESP32 with USB-UART and USB-JTAG | ESP-Prog (FT2232H) | `PL-ESP32`, and `-Check`, `-Crash`, and `-Profile` of it | Yes |
 | `Server-JH` | Both of them | ESP-Prog, Analog Discovery 2, Wi-Fi sniffer | All of the repository; also a `server.toml` | Yes |
-| `BD-Linux` | Board with Linux: USB-UART, SSH, power | Power supply | `BD-Linux`: power on, login, memory, network, errors | No |
-| `BD-Bench` | A board that is measured | Power supply, multimeter, Digilent, Saleae | `BD-Bench`: voltage, start, signals | No |
+| `BD-Linux` | Board with Linux: USB-UART, SSH, power | Power supply | `PL-Linux`: power on, login, memory, network, errors | No |
+| `BD-Bench` | A board that is measured | Power supply, multimeter, Digilent, Saleae | `PL-Bench`: voltage, start, signals | No |
 
 ```bash
 lnxdev-config --example                        # list
@@ -165,7 +165,7 @@ Everything that belongs to a board has **the same name** after its [two letters]
     |---|---|
     | **`[devices.BD-<name>]`** | **This sets the name** |
     | `device` in the settings of the pipeline | **Yes**, otherwise the board is not found |
-    | Names of the `.cfg` file and of the pipeline | No, but the same name shows what belongs together |
+    | Name of the `.cfg` file, `BD-<name>.cfg`, and of the pipeline, `PL-<name>` | No, but the same name after the letters shows what belongs together |
 
     `lnxdev-config --write --board BD-ESP32=/dev/ttyUSB1` writes the entry with its UART for you, while the board is connected. To rename a board, change the entry and `device`.
 
@@ -193,9 +193,9 @@ Everything that belongs to a board has **the same name** after its [two letters]
 | 3 | UART, SSH, GDB, and power of the board | `[devices.BD-<name>]` in `mcp/configs/devices.toml`, see [Device Locks](tools/device-locks.md#register-devices) |
 | 4 | Debug probe: an [OpenOCD configuration](tools/serial-and-gdb.md#openocd) | `mcp/configs/BD-<name>.cfg`, and `openocd = "BD-<name>.cfg"` in `devices.toml` |
 | 5 | Instruments, and their combination with interfaces | `mcp/pytest/test_equipments/`, `mcp/pytest/fixtures/` |
-| **6** | **Build, flash, and test** | `mcp/pipeline_runner/BD-<name>/`, with `BD-<name>.toml` and `BD-<name>.sh`, see [Pipeline Runner](tools/pipeline.md#configure) |
+| **6** | **Build, flash, and test** | `mcp/pipeline_runner/PL-<name>/`, with `PL-<name>.toml` and `PL-<name>.sh`, see [Pipeline Runner](tools/pipeline.md#configure) |
 | 7 | Tests in Python, if texts and limits are not enough | `mcp/pytest/test_cases/`, see [Pytest](pytest_framework.md) and [Fixtures](test-framework/fixtures.md#add-your-own) |
-| 8 | Run it and read the report | `lnxdev-pipeline run BD-<name>`, then `result/<BOARD_ID>/<RUN_ID>/` |
+| 8 | Run it and read the report | `lnxdev-pipeline run PL-<name>`, then `result/<BOARD_ID>/<RUN_ID>/` |
 
 The log of its Target Board MCP is in `mcp/sub_mcp/boards/BD-<name>/`.
 

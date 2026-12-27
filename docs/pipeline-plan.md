@@ -427,7 +427,7 @@ An AI agent writes a pipeline as soon as it needs the same steps more than once,
 1. Create one folder in `mcp/pipeline_runner/`, with a TOML file and a script of the same name.
 
     ```bash
-    # mcp/pipeline_runner/smoke/smoke.sh, with the board in smoke.toml
+    # mcp/pipeline_runner/PL-smoke/PL-smoke.sh, with the board in smoke.toml
     step flash
     step boot --power cycle --expect "login:" --timeout 60
     step memory --uart "cat /proc/meminfo" --min MemAvailable=100000
@@ -438,7 +438,7 @@ An AI agent writes a pipeline as soon as it needs the same steps more than once,
 3. Start it with the command of the runner, or with `run_pipeline`.
 
     ```bash
-    lnxdev-pipeline run smoke -b BD-A -n 100   # BD-A is in boards of smoke.toml
+    lnxdev-pipeline run PL-smoke -b BD-A -n 100   # BD-A is in boards of smoke.toml
     ```
 
 | Rule | Detail |

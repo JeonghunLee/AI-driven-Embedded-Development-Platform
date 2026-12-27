@@ -66,6 +66,13 @@ def rename_in(text: str, names: dict[str, str]) -> str:
     return text
 
 
+def changed_files(folder: Path, original: Path) -> list[Path]:
+    """Return the files of pipelines that somebody has written or changed on the server. The installation replaces all others."""
+    files = [path for path in (*folder.glob("*.toml"), *folder.glob("*/*.toml"), *folder.glob("*/*.sh")) if path.is_file()]
+    same = lambda path: (before := original / path.relative_to(folder)).is_file() and before.read_bytes() == path.read_bytes()  # noqa: E731
+    return [path for path in sorted(files) if not same(path)]
+
+
 def main(workspace: Path, installed: Path) -> None:
     configs, results = workspace / "mcp/configs", workspace / "result"
     devices = configs / "devices.toml"
@@ -81,6 +88,14 @@ def main(workspace: Path, installed: Path) -> None:
     rename_pipelines(installed / "files/pipeline_runner")
     for file in [devices, *sorted(configs.glob("pytest.test_equipments.*.toml"))]:
         if file.is_file() and (new := rename_in(old := file.read_text(encoding="utf-8"), boards)) != old:
+            write(file, new)
+    for file in changed_files(workspace / "mcp/pipeline_runner", installed / "files/pipeline_runner"):
+        new = old = file.read_text(encoding="utf-8")
+        if file.suffix == ".toml":
+            new = rename_in(new, boards)
+        for name, today in pipelines.items():  # such as directory = "{mcp}/pipeline_runner/Board-ESP32/firmware"
+            new = re.sub(rf"(pipeline_runner/){re.escape(name)}(?=[/\"'\s]|$)", rf"\g<1>{today}", new)
+        if new != old:
             write(file, new)
     server = configs / "server.toml"
     if server.is_file():

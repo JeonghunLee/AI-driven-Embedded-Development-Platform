@@ -80,7 +80,7 @@ power = { supply = "psu-1", channel = 1, max_current = 0.5 }
 
 | Setting | Meaning | How to find the value |
 | :--- | :--- | :--- |
-| `[devices.<name>]` | The `BOARD_ID`. The pipeline, the `.cfg` file, and the results use the same name | Choose it, such as `BD-ESP32` |
+| `[devices.BD-<name>]` | The `BOARD_ID`. The `.cfg` file and the results use the same name, and its pipelines begin with `PL-<name>` | Choose the name after `BD-`, such as `BD-ESP32`; a virtual board is `BD-Sim-<name>` |
 | `serial`, `baudrate` | The UART | `lnxdev-config`. Prefer a name in `/dev/serial/by-id/`: it stays the same after connecting again |
 | `openocd` | File for the debug probe, in this folder | [Make it](#2-a-debug-probe-boardcfg) |
 | `equipments` | Adapters and instruments that the board is connected through. They are locked together with it | Their names in `[equipment.<name>]` |

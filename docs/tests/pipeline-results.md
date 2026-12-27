@@ -18,10 +18,10 @@
 
     | Part of the page | Shows | Log and JSON |
     |---|---|---|
-    | **PIPELINE Summary** | Passed or failed, the board, and the builds | JSON of the whole job |
+    | **PIPELINE Summary** | Passed or failed, the board, the builds, and when it ran and how long | JSON of the whole job |
     | **CI / CD** | Each `CI_ID` and `CD_ID` | One link for each of their steps |
     | **CT** | Each `CT_ID` | Of the step that has run it |
-    | **Steps of the Last Run** | Every step in its order | Of each step |
+    | **Steps of the Last Run** | Every step in its order, when it started, and how long it took | Of each step |
     | **Other Logs** | What belongs to no step, such as the UART | The log |
     | **CT Details** | Values and pictures of each `CT_ID` | - |
 

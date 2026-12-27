@@ -20,7 +20,7 @@ It is a **macro**: a fixed list of steps, written once in a file and started wit
     |---|---|---|
     | **What it names** | A pipeline: **several steps** in order | **One test**: a single check |
     | Example | `PL-hello`, `PL-ESP32`, `PL-Mock-Tests` | `CT-UART-001` |
-    | Where the name comes from | The folder in `mcp/pipeline_runner/`: `hello/PL-hello.toml` | The marker of the test in `mcp/pytest/`: `CT`, the group, and a number |
+    | Where the name comes from | The folder in `mcp/pipeline_runner/`: `PL-hello/PL-hello.toml` | The marker of the test in `mcp/pytest/`: `CT`, the group, and a number |
     | Run it | `lnxdev-pipeline run PL-hello` | `lnxdev-board-test run CT-UART-001` |
     | Results | [Pipeline Results](../tests/pipeline-results.md) | [CT Results](../tests/pytest-results.md) |
 

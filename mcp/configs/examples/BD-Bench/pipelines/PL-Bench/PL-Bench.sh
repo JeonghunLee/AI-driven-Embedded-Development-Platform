@@ -1,4 +1,4 @@
-# Steps of the pipeline "BD-Bench", from top to bottom. Its settings are in BD-Bench.toml.
+# Steps of the pipeline "PL-Bench", from top to bottom. Its settings are in PL-Bench.toml.
 # The supply first: with a wrong voltage, nothing else has to be measured.
 
 tests() { lnxdev-pytest -q "$MCP_DIR/pytest" --fixture-mode hil --test-id "$1"; }
