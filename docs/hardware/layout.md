@@ -51,6 +51,9 @@ flowchart LR
 | `DV-DRC-006` | Check the import of KiCad with the reference board of TI for the AM62A7: every connection is the same as in the list of TI | `FIXTURE-039` | **Yes** | Not needed |
 | `DV-DRC-007` | Take a block out of the reference board of TI for the AM62A7: HDMI goes, and the rest stays as it is | `FIXTURE-039` | **Yes** | Not needed |
 | `DV-DRC-008` | Measure the fast tracks of the reference board of TI for the AM62A7: LPDDR4, USB, camera, and HDMI | `FIXTURE-039` | **Yes** | Not needed |
+| `DV-DRC-009` | Compare the list of parts of the TI board for the AM62A7 with its layout, and make the list for the own board without HDMI | `FIXTURE-039` | **Yes** | Not needed |
+| `DV-DRC-010` | DRC with KiCad for the own board made from the TI board for the AM62A7: no track, via, or pad is too close to another; a mistake in an LPDDR4 track is found | `FIXTURE-039` | **Yes** | Not needed |
+| `DV-DRC-011` | Make the files for the factory from the TI board for the AM62A7 with 12 layers: every hole is where TI has it, and lies on copper | `FIXTURE-039` | **Yes** | Not needed |
 
 <!-- /tests:DRC -->
 
@@ -113,7 +116,34 @@ Shows and exports the Gerber files, layer by layer. This is the last look at wha
 
 <br/>
 
-The small examples show how a tool works. Whether its result is **right for a real board** shows a board that already works: **SK-AM62A-LP**, the starter kit of TI for the **AM62A7**, with 12 layers and LPDDR4. TI publishes its layout, its layers, and the impedance of its tracks. The board itself is not checked, because it is known to be good. It has two uses: it checks **our tools**, and it is the **start of an own board**, see [Start an Own Board](#start-an-own-board).
+The small examples show how a tool works. Whether its result is **right for a real board** shows a board that already works: **SK-AM62A-LP**, the starter kit of TI for the **AM62A7**, with 12 layers and LPDDR4. TI publishes its layout, its layers, and the impedance of its tracks. The board itself is known to be good. It has two uses: it checks **our tools**, and it is the **start of an own board**, see [Start an Own Board](#start-an-own-board). The pipeline `PL-PCB-AM62A7` goes the whole way:
+
+```mermaid
+flowchart LR
+    TI["HW-AM62A7-001 <br/> board of TI"] --> I["import <br/> DV-DRC-006"]
+    I --> C["circuit <br/> DV-ERC-002"]
+    C --> O["own-board <br/> DV-DRC-007"]
+    O --> P["parts <br/> DV-DRC-009"]
+    P --> L["layout <br/> DV-DRC-010"]
+    L --> T["tracks <br/> DV-DRC-008, DV-SIM-010"]
+    T --> S["signal <br/> DV-SIM-011"]
+    S --> F["factory <br/> DV-DRC-011"]
+    F --> OWN["HW-AM62A7-002 <br/> own board without HDMI"]
+
+    classDef entry fill:#1c7ed633,stroke:#1c7ed6,stroke-width:2px
+    classDef result fill:#2f9e4433,stroke:#2f9e44,stroke-width:2px
+    classDef mcp fill:#7048e833,stroke:#7048e8,stroke-width:2px
+    class TI entry
+    class I,C,O,P,L,T,S,F mcp
+    class OWN result
+```
+
+!!! info "What the picture shows"
+    | In the picture | Meaning |
+    |---|---|
+    | **Blue** | The board as TI publishes it |
+    | **Violet** | The steps of the pipeline and their `DV_ID`s. A step that fails ends the run |
+    | **Green** | The own board: 47 parts less, and everything else as good as before |
 
 !!! example "Screen: our calculation and the values of TI"
     The picture of `DV-SIM-010`.
@@ -133,6 +163,23 @@ The small examples show how a tool works. Whether its result is **right for a re
 | `DV-DRC-006` | KiCad reads the layout of another program (Allegro) without a mistake: all 5576 pins are connected as in the list of TI |
 | `DV-DRC-007` | A block can be taken out: without HDMI, all other parts, connections, and fast tracks stay as they are, and KiCad reads the smaller board |
 | `DV-DRC-008` | The fast tracks are measured from pin to pin, and a track that is 2 mm too long is found |
+| `DV-ERC-002` | Each I2C line has a pull-up resistor and each supply a capacitor, also without HDMI. A resistor that is taken out is found |
+| `DV-DRC-009` | The list of parts and the layout name the same 1482 parts, and the list for the own board has no HDMI chip any more |
+| `DV-DRC-010` | DRC with the values of TI, 0.075 mm between two tracks: the own board has no mistake, and a detour in one memory track is found |
+| `DV-DRC-011` | The files for the factory have all 12 layers, and all 4010 holes are where TI has them, within 0.01 mm |
+| `DV-SIM-011` | Bits of the LPDDR4 arrive through the longest track, and a track with the wrong width is worse |
+
+!!! example "Screen: bits at the memory"
+    The picture of `DV-SIM-011`.
+
+    ![Voltage at the memory for the track of TI and for a track of 80 ohm](../imgs/pcb_memory_bits.svg)
+
+    | On the screen | Meaning |
+    |---|---|
+    | **Track of TI** | Every bit reaches its full voltage |
+    | **Wrong track, 80 ohm** | A single bit does not reach it, and the voltage swings afterwards. Less is left to tell a 1 from a 0 |
+
+    The output, the edge, and the pins are typical values of our own, not a model of TI or Micron. So compare the two lines, and do not take the voltages as those of the real board.
 
 ### Start an Own Board
 
@@ -151,6 +198,7 @@ Take the board of TI, remove what you do not need, and keep the values of the di
 cd ~/workspace/mcp/pytest/test_tools
 pcb-python board_design.py blocks                        # 1. which blocks the board has
 pcb-python board_design.py remove "HDMI INTERFACE" --layout ~/own.kicad_pcb    # 2. what goes away; saves the smaller layout
+pcb-python board_design.py circuit                       # missing pull-up resistors and capacitors
 pcb-python board_design.py tracks                        # 3. the values to keep
 pcb-python board_design.py tracks --own ~/own.kicad_pcb  # 4. after each change: compare the own layout
 ```
@@ -179,6 +227,7 @@ An own layout may differ as much as the one of TI, or 1 % of the time of one bit
 !!! warning "What it does not do"
     - The **circuit diagram** cannot be changed: TI has it only for OrCAD and as PDF, and KiCad opens neither. Draw the blocks that you keep again in KiCad. Only the layout can be changed directly.
     - 28 of 1482 parts, mostly capacitors of supplies, could not be given to a page. The report lists them: look at them yourself.
+    - The DRC does not look at the **copper areas**: the import gives them other distances than TI did. Fill them again in KiCad and check them there. The lines that ended at HDMI are not checked either.
     - The length of the vias and of the wires inside the chips is not included.
     - The names of the tracks in `GROUPS` belong to this board. Another board needs its own.
 

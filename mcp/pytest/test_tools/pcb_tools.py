@@ -230,9 +230,20 @@ def read_drill(path: Path) -> list[Hole]:
             tool = line
         elif found := re.fullmatch(r"X(-?\d*\.\d*)Y(-?\d*\.\d*)", line):
             holes.append(Hole(float(found[1]), float(found[2]), tools[tool]))
+        elif found := re.fullmatch(r"X(-?[\d.]+)Y(-?[\d.]+)G85X(-?[\d.]+)Y(-?[\d.]+)", line):  # a long hole: from here to there
+            x1, y1, x2, y2 = map(float, found.groups())
+            holes.append(Hole((x1 + x2) / 2, (y1 + y2) / 2, tools[tool]))
         elif line.startswith("X"):
             raise ValueError(f"{path.name} has a line that is not understood: {line}")
     return holes
+
+
+def read_pads(path: Path) -> set[tuple[float, float]]:
+    """Return the places in mm, exact to 0.01 mm, at which a Gerber file of KiCad has a pad or a via."""
+    text = path.read_text(encoding="ascii")
+    if "%FSLAX46Y46*%" not in text or "%MOMM*%" not in text:
+        raise ValueError(f"{path.name} is not in mm with 6 decimals")
+    return {(round(int(x) / 1e6, 2), round(int(y) / 1e6, 2)) for x, y in re.findall(r"X(-?\d+)Y(-?\d+)D03\*", text)}
 
 
 def ring(hole: Hole, copper: Picture, x: float = 0, y: float = 0) -> float:

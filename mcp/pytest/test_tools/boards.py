@@ -20,6 +20,9 @@ if TYPE_CHECKING:
     from test_tools.board_design import Design
 
 
+TENTH_MIL = 0.00254  # mm, the unit of the list for the factory
+
+
 @dataclass(frozen=True)
 class Source:
     title: str
@@ -111,6 +114,12 @@ class Board:
             if line[:3] in ("317", "327") and part and part != "VIA":
                 pins[part, line[27:31].strip()] = line[3:17].strip()
         return pins
+
+    def factory_holes(self) -> list[tuple[float, float, float]]:
+        """Return x, y, and diameter in mm of every hole that TI has given to the factory. A long hole has the place of its middle."""
+        text = next(self._folder.glob("*.ipc")).read_text(encoding="latin-1")
+        found = re.findall(r"(?m)^3[16]7.{17}.*?D(\d{4})[PU].*?X([+-]\d+)Y([+-]\d+)", text)
+        return [(int(x) * TENTH_MIL, int(y) * TENTH_MIL, int(size) * TENTH_MIL) for size, x, y in found]
 
 
 def groups(pins: dict[tuple[str, str], str], none: str = "N/C") -> set[frozenset[tuple[str, str]]]:

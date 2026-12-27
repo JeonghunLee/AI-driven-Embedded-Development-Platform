@@ -192,6 +192,7 @@ These pipelines are ready; the installation adds them:
 | `PL-Crash-Report` | A firmware crashes on purpose on `BD-Sim-1`, and GDB finds the place and the wrong address | None |
 | `PL-UART-Stress` | Short and long texts to `BD-Sim-1`, also after a pause; made for many runs | None |
 | `PL-PCB-Check` | Circuit diagram, layout, simulation, tracks, and files for the factory, in this order | None |
+| `PL-PCB-AM62A7` | An own circuit board from the one of TI for the AM62A7: circuit, parts, layout, signals, and files for the factory; see [Reference Board of TI](../hardware/layout.md#reference-board-of-ti) | None |
 | `PL-FPGA-Check` | Simulates an FPGA: one part, its connection, then all together | None |
 | `PL-Thermal-Check` | Temperatures of a circuit board, with images of an imitated camera | None |
 | `PL-Network-Speed` | TCP and UDP inside the server, and its slow services | None |

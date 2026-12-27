@@ -14,7 +14,13 @@ tests = ["DV-ERC-001", "DV-DRC-001", "DV-DRC-002", "DV-DRC-003", "DV-DRC-004", "
 
 [HW-AM62A7-001]
 description = "Reference board of TI for the AM62A7, as TI publishes it: the start of an own design"
-tests = ["DV-DRC-006", "DV-DRC-007", "DV-DRC-008", "DV-SIM-010"]
+tests = ["DV-DRC-006", "DV-DRC-008", "DV-ERC-002", "DV-SIM-010", "DV-SIM-011"]
+
+[HW-AM62A7-002]
+description = "Own board, made from the reference board of TI for the AM62A7"
+based_on = "HW-AM62A7-001"
+changes = "Without HDMI: 47 parts less"
+tests = ["DV-DRC-007", "DV-DRC-009", "DV-DRC-010", "DV-DRC-011"]
 
 [HW-PWM-001]
 description = "PWM in an FPGA, the small example in mcp/pytest/test_tools/fpga/pwm.v"

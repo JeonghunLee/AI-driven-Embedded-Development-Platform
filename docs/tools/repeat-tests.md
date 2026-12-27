@@ -83,7 +83,7 @@ The five forms ask for different [IDs](../ids.md#all-ids), and each one has only
 !!! info "Hardware Request: files, not boards"
     The [checks of a design](../hardware/overview.md) read its files in the repository, so they need no board and no entry in the settings. One run is usually enough. For a real board, use the CT Request.
 
-    `PL-PCB-Check` (from the circuit diagram to the files for the factory) and `PL-FPGA-Check` have several steps, so they are in the Pipeline Request.
+    `PL-PCB-Check` and `PL-PCB-AM62A7` (from the circuit to the files for the factory) and `PL-FPGA-Check` have several steps, so they are in the Pipeline Request.
 
 !!! info "Patch Request: the same test again"
     | Step | What the server does |
