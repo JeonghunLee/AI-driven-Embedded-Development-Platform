@@ -51,6 +51,7 @@ def test_all_tests_pass_with_mock(tmp_path, monkeypatch):
         "037": (xyce.missing_program() or no_circuits, 1, True),
         "038": (fields.missing_program() or copper.missing_program(), 1, True),
         "039": (stackup.missing_program() or not boards.folder_of("AM62A7"), 9, True),
+        "040": (missing_kicad() or no_circuits or not boards.folder_of("ESP32-S3"), 5, True),
     }
     with ThreadPoolExecutor(2) as pool:  # those of a design calculate for a long time
         runs = list(pool.map(lambda wanted: start(tmp_path, "--test-id", wanted), ("DV-*", "CT-*")))
@@ -89,6 +90,13 @@ def test_all_tests_pass_with_mock(tmp_path, monkeypatch):
     assert result["sub_tests"] == [
         {"name": "DIO 0", "status": "PASS", "capture": "run-001-test-CT-DIGILENT-004-1.svg", "waveform": "run-001-test-CT-DIGILENT-004-1.vcd"}
     ]
+
+
+def test_every_term_is_explained():
+    """The reports leave out a term that is not in terms.py, so nobody would notice it."""
+    known = (SOURCE / "terms.py").read_text(encoding="utf-8")
+    used = {word for path in SOURCE.glob("test_cases/test_*.py") for words in re.findall(r"terms=\[(.*?)\]", path.read_text(encoding="utf-8"), re.DOTALL) for word in re.findall(r'"([^"]+)"', words)}
+    assert len(used) > 30 and not [word for word in sorted(used) if f'"{word}": ' not in known]
 
 
 def test_a_group_leaves_out_what_the_settings_do_not_allow(tmp_path):

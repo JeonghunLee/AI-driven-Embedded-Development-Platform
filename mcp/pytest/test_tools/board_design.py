@@ -26,11 +26,11 @@ from itertools import count
 from pathlib import Path
 from xml.etree import ElementTree
 
-POWER = re.compile(r"[AD]?GND|V(CC|DD|BUS|MAIN|PP|IN|HDMI|SYS)|SOC_DVDD|LDO_|CAN_IO_|.*(VBUS|EARTH|SHIELD)")
+POWER = re.compile(r"[AD]?GND|ESP_3V3$|V(CC|DD|BUS|MAIN|PP|IN|HDMI|SYS)|SOC_DVDD|LDO_|CAN_IO_|.*(VBUS|EARTH|SHIELD)")
 PASSIVE = re.compile(r"(R|C|L|FB|FL|TP|RA)\d")
 ALLOWED = 0.01  # of a bit: how different the lengths of an own board may be, if the reference is not worse; our own choice
 NOT_MOUNTED = "not mounted"  # DNI in the list of parts: the place is there, but no part
-NOT_BOUGHT = re.compile(r"(ACC|FID|LBL|LOGO|MH|PCB)\d+$")  # in the list of parts, but not a part of the circuit
+NOT_BOUGHT = re.compile(r"(ACC|FID|LBL|LOGO|MH|PCB)\d+$|PCB$")  # in the list of parts, but not a part of the circuit
 WITH_PULL_UP = ("TPD12S016",)  # chips with pull-up resistors inside, from their data sheets
 PS_PER_MM = 5.9  # inside the board, permittivity 3.14; a track outside is faster
 
@@ -53,8 +53,23 @@ GROUPS = {
         Group("USB 1", r"SOC_USB1_D[PM]", ("U18", "L4"), 2083),
         Group("Camera", r"CSI0_RX(CLK)?[NP]\d?", ("U18", "U8"), 400),
         Group("HDMI", r"HDMI_(TX\d|CLK)[+-]", ("U13", "J5"), 673),
-    ]
+    ],
+    "ESP32-S3": [Group("USB", r"GPIO(19|20)", ("U4", "J4"), 83333)],  # USB full speed, 12 Mbit/s
 }  # fmt: skip
+
+# The frames in the circuit diagram of a small board, which has all of them on one page.
+BLOCKS = {
+    "ESP32-S3": {
+        "MODULE": "U4 R24 C1 C2 R5 C6",
+        "USB TO UART": "J2 D1 D2 D3 D4 C3 U3 R7 R9 C11 R14 R16 R18 R19 C12",
+        "AUTO PROGRAM": "Q1 Q2 R8 R10 R12 R13",
+        "ESP USB": "J4 D7 D8 D9 D10 C15",
+        "POWER": "U2 C7 C8 C9 C10 R11 D5",
+        "RGB LED": "D6 R17",
+        "BUTTONS": "SW1 SW2 C13 C14",
+        "PIN HEADERS": "J1 J3",
+    }
+}
 
 
 @dataclass
@@ -114,8 +129,8 @@ def read_parts(text: str) -> dict[str, Part]:
     return parts
 
 
-def read_values(file: Path) -> dict[str, str]:
-    """Return the value and the number of the manufacturer of each part, from the list of parts."""
+def read_list(file: Path) -> dict[str, tuple[str, str]]:
+    """Return the value and the number of the manufacturer of each part, from the list of parts. With several manufacturers, the first one counts."""
     space = "{http://schemas.openxmlformats.org/spreadsheetml/2006/main}"
     with zipfile.ZipFile(file) as archive:
         texts = ["".join(text.text or "" for text in entry.iter(f"{space}t")) for entry in ElementTree.fromstring(archive.read("xl/sharedStrings.xml"))]
@@ -128,13 +143,19 @@ def read_values(file: Path) -> dict[str, str]:
             if value is not None:
                 cells[re.match(r"[A-Z]+", cell.get("r"))[0]] = texts[int(value.text)] if cell.get("t") == "s" else value.text
         rows.append(cells)
-    column = {title.strip(): letter for letter, title in rows[0].items()}
+    first = next(number for number, row in enumerate(rows) if "Part Reference" in {title.strip() for title in row.values()})
+    column = {title.strip(): letter for letter, title in rows[first].items()}
+    number_of = column.get("Mfr_part_number") or column["Manufacturer Part #"]
     result = {}
-    for row in rows[1:]:
-        value, number = row.get(column["Value"], ""), row.get(column["Mfr_part_number"], "")
+    for row in rows[first + 1 :]:
         for name in row.get(column["Part Reference"], "").replace(",", " ").split():
-            result[name] = NOT_MOUNTED if value == "DNI" else number or value
+            result.setdefault(name, (row.get(column["Value"], ""), row.get(number_of, "")))
     return result
+
+
+def read_values(file: Path) -> dict[str, str]:
+    """Return what to buy for each part: the number of the manufacturer, or the value if there is none."""
+    return {name: NOT_MOUNTED if value == "DNI" else number or value for name, (value, number) in read_list(file).items()}
 
 
 def find_blocks(parts: dict[str, Part], pages: dict[str, str]) -> None:
@@ -176,6 +197,7 @@ def find_blocks(parts: dict[str, Part], pages: dict[str, str]) -> None:
 class Design:
     def __init__(self, folder: Path, text: str = "") -> None:
         self.folder, self.name, self.values = folder, folder.name, {}
+        self.ratings: dict[str, str] = {}  # the value of each part, such as 10K(1%)
         self.text = text or (folder / "board.kicad_pcb").read_text(encoding="utf-8")
         self.parts = read_parts(self.text)
         self.nets: dict[str, set[tuple[str, str]]] = defaultdict(set)
@@ -192,11 +214,22 @@ class Design:
 
     def read_diagram(self) -> None:
         """Read the pages of the circuit diagram, and the values of the parts."""
-        command = [shutil.which("pcb-python") or sys.executable, str(Path(__file__).resolve()), "text", str(next(self.folder.glob("*_SCH.pdf")))]
+        command = [shutil.which("pcb-python") or sys.executable, str(Path(__file__).resolve()), "text", str(next(self.folder.glob("*SCH*.pdf")))]
         pages = json.loads(subprocess.run(command, check=True, stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=120).stdout)
+        bill = next(self.folder.glob("*BOM*.xlsx"))
+        self.values = read_values(bill)
+        self.ratings = {name: value for name, (value, _) in read_list(bill).items()}
+        if self.name in BLOCKS:
+            for block, names in BLOCKS[self.name].items():
+                for name in names.split():
+                    self.parts[name].block = block
+            for name in re.findall(r"([A-Z]+\d+)\s+[\d.]+\w*(?:/\w+)?\(\d+%\)\(NC\)", "\n".join(pages)):  # an empty place, which is not in the list
+                self.values.setdefault(name, NOT_MOUNTED)
+            for part in self.parts.values():
+                part.block = part.block or "NOT FOUND"
+            return
         titles = read_titles(pages)
         find_blocks(self.parts, {title: pages[number - 1] for number, title in titles.items()})
-        self.values = read_values(next(self.folder.glob("*_BOM.xlsx")))
 
     def blocks(self) -> dict[str, list[Part]]:
         found = defaultdict(list)
@@ -215,7 +248,7 @@ class Design:
         for net in sorted({net for part in parts for net in part.pads.values() if net}):
             rest = {(name, pin) for name, pin in self.nets[net] if name not in names}
             consumers = sorted({name for name, _ in rest if not PASSIVE.match(name)})
-            if len(rest) < 2 and not POWER.match(net):
+            if not rest or len(rest) < 2 and not POWER.match(net):
                 result.gone.append(net)
             if POWER.match(net):
                 if len(consumers) < 2:

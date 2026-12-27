@@ -22,6 +22,16 @@ based_on = "HW-AM62A7-001"
 changes = "Without HDMI: 47 parts less"
 tests = ["DV-DRC-007", "DV-DRC-009", "DV-DRC-010", "DV-DRC-011"]
 
+[HW-ESP32S3-001]
+description = "Board ESP32-S3-DevKitC-1 v1.1 of Espressif, as Espressif publishes it: the start of an own design"
+tests = ["DV-DRC-012"]
+
+[HW-ESP32S3-002]
+description = "Own board with an ESP32-S3, made from the board of Espressif"
+based_on = "HW-ESP32S3-001"
+changes = "Only the USB port of the chip: without the USB-UART chip and its port 21 parts less, and the capacitor C15 at the 5 V is mounted"
+tests = ["DV-ERC-003", "DV-DRC-013", "DV-DRC-014", "DV-SIM-012"]
+
 [HW-PWM-001]
 description = "PWM in an FPGA, the small example in mcp/pytest/test_tools/fpga/pwm.v"
 tests = ["DV-RTL-001"]

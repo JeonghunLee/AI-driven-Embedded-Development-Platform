@@ -238,6 +238,18 @@ def read_drill(path: Path) -> list[Hole]:
     return holes
 
 
+def largest_error(wanted: list[tuple[float, float, float]], holes: list) -> float:
+    """Return how far the nearest hole of the same size is away from a wanted place, at most 1 mm."""
+    fields: dict[tuple[int, int], list] = {}
+    for hole in holes:
+        fields.setdefault((round(hole.x), round(hole.y)), []).append(hole)
+    worst = 0.0
+    for x, y, size in wanted:
+        beside = [hole for column in (-1, 0, 1) for row in (-1, 0, 1) for hole in fields.get((round(x) + column, round(y) + row), [])]
+        worst = max(worst, min((((hole.x - x) ** 2 + (hole.y - y) ** 2) ** 0.5 for hole in beside if abs(hole.diameter - size) < 0.02), default=1.0))
+    return worst
+
+
 def read_pads(path: Path) -> set[tuple[float, float]]:
     """Return the places in mm, exact to 0.01 mm, at which a Gerber file of KiCad has a pad or a via."""
     text = path.read_text(encoding="ascii")

@@ -118,6 +118,8 @@ An `HW_ID` is one design: the PCB of a board, a module such as a filter, or the 
 |---|---|---|---|---|
 | `HW-AM62A7-001` | Reference board of TI for the AM62A7, as TI publishes it: the start of an own design | - | - | `DV-DRC-006`, `008`, `DV-ERC-002`, `DV-SIM-010`, `011` |
 | `HW-AM62A7-002` | Own board, made from the reference board of TI for the AM62A7 | `HW-AM62A7-001` | Without HDMI: 47 parts less | `DV-DRC-007`, `009` to `011` |
+| `HW-ESP32S3-001` | Board ESP32-S3-DevKitC-1 v1.1 of Espressif, as Espressif publishes it: the start of an own design | - | - | `DV-DRC-012` |
+| `HW-ESP32S3-002` | Own board with an ESP32-S3, made from the board of Espressif | `HW-ESP32S3-001` | Only the USB port of the chip: without the USB-UART chip and its port 21 parts less, and the capacitor C15 at the 5 V is mounted | `DV-DRC-013`, `014`, `DV-ERC-003`, `DV-SIM-012` |
 | `HW-FIFO-001` | FIFO between an FT2232H and an FPGA, in mcp/pytest/test_tools/fpga/fifo_link.v | - | - | `DV-RTL-002` to `005` |
 | `HW-FILTER-001` | Low-pass filter, the small example in mcp/pytest/test_tools/pcb/filter | - | - | `DV-DRC-001` to `005`, `DV-ERC-001`, `DV-SIM-001`, `003`, `004` |
 | `HW-PWM-001` | PWM in an FPGA, the small example in mcp/pytest/test_tools/fpga/pwm.v | - | - | `DV-RTL-001` |
@@ -168,11 +170,12 @@ lnxdev-board-test run "DV-*"          # all checks of all designs
 lnxdev-board-test run "DV-ERC-*"      # only one kind
 lnxdev-pipeline run PL-PCB-Check      # circuit diagram, layout, simulation, tracks, files for the factory; with a small filter
 lnxdev-pipeline run PL-PCB-AM62A7     # the same way with a real board, the one of TI for the AM62A7
+lnxdev-pipeline run PL-PCB-ESP32S3    # and with a small one, that of Espressif for the ESP32-S3
 lnxdev-pipeline run PL-FPGA-Check     # the logic of an FPGA, from the inside to the outside
 ```
 
 !!! note "Only when you name them"
-    `lnxdev-board-test run` without an ID runs the tests of boards, `CT-*`. A [GitHub issue](../tools/repeat-tests.md#five-forms) starts all checks of one `HW_ID`, with the form **Hardware Request**, or `PL-PCB-Check`, `PL-PCB-AM62A7`, and `PL-FPGA-Check` with the form **Pipeline Request**.
+    `lnxdev-board-test run` without an ID runs the tests of boards, `CT-*`. A [GitHub issue](../tools/repeat-tests.md#five-forms) starts all checks of one `HW_ID`, with the form **Hardware Request**, or `PL-PCB-Check`, `PL-PCB-AM62A7`, `PL-PCB-ESP32S3`, and `PL-FPGA-Check` with the form **Pipeline Request**.
 
 | Where | What |
 |---|---|
@@ -211,7 +214,7 @@ Until version 0.13, the checks of designs were tests with `CT`. Older results ke
 sudo add-apt-repository ppa:kicad/kicad-10.0-releases
 sudo apt install --no-install-recommends kicad ngspice gerbv
 bash scripts/setup_pcb_tools.sh                     # FastHenry, FastCap, and the symbols of KiCad; one minute
-bash scripts/setup_pcb_tools.sh boards              # the reference board of TI, 180 MB
+bash scripts/setup_pcb_tools.sh boards              # the reference boards of TI and Espressif, 180 MB
 bash scripts/setup_pcb_tools.sh gnuradio openems    # large: 2.3 GB and 2.6 GB
 lnxdev-board-test run "DV-*"
 ```

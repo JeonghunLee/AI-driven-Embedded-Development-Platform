@@ -56,6 +56,7 @@ flowchart LR
 | `DV-SIM-009` | Calculate the impedance of a track with openEMS from 1 to 5 GHz, in air and on FR4, and compare it with FastHenry and FastCap | `FIXTURE-038` | **Yes** | Not needed |
 | `DV-SIM-010` | Check our impedance calculation with the reference board of TI for the AM62A7: USB, HDMI, camera, and LPDDR4 tracks | `FIXTURE-039` | **Yes** | Not needed |
 | `DV-SIM-011` | Simulate bits of LPDDR4 through the longest data track of the TI board for the AM62A7, and through a track with a wrong width | `FIXTURE-039` | **Yes** | Not needed |
+| `DV-SIM-012` | Simulate the reset pin of the ESP32-S3 when the supply starts: with the parts of the board, and without the capacitor | `FIXTURE-040` | **Yes** | Not needed |
 
 <!-- /tests:SIM -->
 

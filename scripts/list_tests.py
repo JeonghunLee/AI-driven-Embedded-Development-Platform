@@ -33,7 +33,7 @@ GROUPS = {
     "FPGA": "FPGA: loading it through JTAG",
     "BENCH": "Bench of a board: power supply, start time, digital and analog signals with a Saleae, pins with a Digilent, and multimeters",
     "ERC": "Circuit diagram: Electrical Rule Check with KiCad",
-    "DRC": "Layout: Design Rule Check with KiCad, comparison with the circuit diagram, the files for the factory with Gerbv, and a real board of TI, the SK-AM62A-LP for the AM62A7",
+    "DRC": "Layout: Design Rule Check with KiCad, comparison with the circuit diagram, the files for the factory with Gerbv, and two real boards, of TI for the AM62A7 and of Espressif for the ESP32-S3",
     "SIM": "Circuit simulation with ngspice and Xyce, and the tracks with FastHenry, FastCap, and openEMS",
     "RTL": "Logic of an FPGA with cocotb and Icarus Verilog: waveforms, and the FIFO of an FT2232H",
     "THERMAL": "Thermal camera on the target board: parts, hot spots, rise, and final temperature",
