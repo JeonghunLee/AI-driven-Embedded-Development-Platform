@@ -117,9 +117,12 @@ def test_a_local_llm_mcp_that_hangs_is_started_again(main_mcp, ollama, monkeypat
     assert ask("first 0") == "the answer"
     first = main_mcp.sub_mcps.local_llm.process._process.pid
     os.kill(first, signal.SIGSTOP)
-    main_mcp.sub_mcps.local_llm.process._last_sign -= 60
+    main_mcp.sub_mcps.local_llm.process._last_sign -= 10
+    assert main_mcp.sub_mcps.local_llm.process.state()["state"] == "silent"  # shown before it is started again
+    main_mcp.sub_mcps.local_llm.process._last_sign -= 50
     assert ask("second 0") == "the answer"
     assert main_mcp.sub_mcps.local_llm.process._process.pid != first
+    assert main_mcp.sub_mcps.local_llm.process.state()["restarts"] == 1
 
 
 def test_requests_of_an_agent_that_is_gone_are_stopped(main_mcp, ollama):

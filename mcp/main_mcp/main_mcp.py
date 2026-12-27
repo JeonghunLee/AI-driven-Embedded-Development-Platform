@@ -288,10 +288,13 @@ class SubMcps:
         return sub_mcp.queue if sub_mcp else RequestQueue()  # an ended one knows no request
 
     def jobs(self) -> dict:
-        """Return the number of unfinished jobs of each area."""
+        """Return the number of unfinished jobs of each area, and for each Sub MCP its process and its jobs."""
         with self._mutex:
             areas = [(area, sub_mcp.queue.unanswered()) for (area, _), sub_mcp in self.areas.items()]
-        return {"ok": True, "areas": {name: sum(count for area, count in areas if area == name) for name in AREAS}}
+            known = [("local_llm", "", self.local_llm), *(("area", area, sub_mcp) for (area, _), sub_mcp in self.areas.items()),
+                     *(("device", name, sub_mcp) for name, sub_mcp in self.boards.items())]  # fmt: skip
+        states = [{"kind": kind, "name": name, **sub_mcp.process.state(), "jobs": sub_mcp.queue.jobs()} for kind, name, sub_mcp in known]
+        return {"ok": True, "areas": {name: sum(count for area, count in areas if area == name) for name in AREAS}, "sub_mcps": states}
 
     def of_process(self, pid: int) -> RequestQueue | None:
         return next((sub_mcp.queue for sub_mcp in self.all() if sub_mcp.process.is_process(pid)), None)
@@ -490,7 +493,7 @@ def describe_result(job: dict) -> str:
 
 def _print_status() -> int:
     from main_mcp.locks import main_client
-    from main_mcp.mcp_status import read_mcp_status, run_time
+    from main_mcp.mcp_status import NOT_STARTED, read_mcp_status, run_time
 
     claims = main_client().status()
     print("The Main MCP is running." + ("" if claims else " Nothing is in use."))
@@ -509,6 +512,10 @@ def _print_status() -> int:
         print(f"  {entry.status:<9} {entry.name}{same}" + (f": {entry.error}" if entry.error else ""))
         for user in entry.used_by:
             print(f"            used by {user}")
+        for job in entry.jobs:
+            print(f"            job {job}")
+        if entry.process != NOT_STARTED:
+            print(f"            process {entry.process}")
         for number, waiter in enumerate(entry.waiting, start=1):
             print(f"            waiting {number}. {waiter}")
     return 0

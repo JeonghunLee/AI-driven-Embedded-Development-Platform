@@ -312,7 +312,7 @@ flowchart LR
 - **First come, first served.** Who waits keeps the place. A new job cannot overtake, not even in the moment when the device becomes free.
 - **A repeated test lets others go first between two runs**, then waits up to 10 minutes for its next turn. So a test that runs overnight does not block everybody. A pipeline keeps its board until its last run, because the board has its firmware.
 - An agent that calls `lock_device` does not wait: the call fails at once and says who uses the device, or who is next.
-- There are no priorities. Only the **local LLM** has a queue with priorities. A queue for the devices is **planned**, for the time when there are many jobs.
+- There are no priorities. Only the **local LLM** has a queue with priorities. The devices would get one only if it is needed.
 <!-- --8<-- [end:scheduler] -->
 
 <!-- --8<-- [start:two-ways] -->
@@ -809,7 +809,7 @@ The local LLM works on command of Claude Code or Codex: it runs the pipelines, c
 | Pipeline Runner | A command without MCP that does most of the work: runs a defined pipeline directly with the Linux native tools, repeats it fast, saves the reports and logs with Mock and HIL apart, publishes them if asked, and reports to the Main MCP |
 | Monitor MCP | **Planned**; the Main MCP does a part of it today. Checks every other Sub MCP and its devices, reports to the Main MCP, and restarts a Sub MCP that is dead |
 | Watchdog (`systemd`) | Restarts the Main MCP when it crashes or hangs, later also the Monitor MCP |
-| Sub MCP (Slave) | Runs the single jobs of one area: build, profiling, target board (one Sub MCP for each board), debug, equipment (one for each instrument), Git, local LLM. A status that each one reports itself is **planned** |
+| Sub MCP (Slave) | Runs the single jobs of one area: build, profiling, target board (one Sub MCP for each board), debug, equipment (one for each instrument), Git, local LLM. The Main MCP shows the process and the job of each one in the status |
 | Test Framework | Test / Validation |
 | Test Interface | Connection to targets and equipment |
 | Embedded Target | Device under test |

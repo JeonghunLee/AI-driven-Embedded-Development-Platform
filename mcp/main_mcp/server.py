@@ -228,7 +228,8 @@ def get_mcp_status() -> list[McpStatus]:
 
     "pipeline" means that a pipeline run uses it, "busy" that someone holds the device or that the area or the local LLM has single jobs, "idle" that nothing is
     registered, and "error" that a tool or a cable is missing or that Ollama does not answer. It does not check whether a device that is connected
-    also works. Single calls such as run_gdb show only as a busy device. Each user has the time since its start and, from earlier runs, the time that is
+    also works. "process" tells whether the process of a Sub MCP is alive and how often it was started again; "not started" is normal
+    without a job. "jobs" are its single jobs now; run_gdb also shows the Debug MCP as busy. Each user has the time since its start and, from earlier runs, the time that is
     left. The jobs that wait for a device are in the order in which they get it.
     """
     return read_mcp_status()

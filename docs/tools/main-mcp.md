@@ -105,9 +105,8 @@ In a terminal, `lnxdev-main_mcp status` shows the same status, and [`lnxdev-main
 |---|---|---|
 | **Service** | `lnxdev-main_mcp` always runs; `systemd` is its watchdog | - |
 | **[Status](#one-place-for-every-status)** | Every board, instrument, pipeline, and test in use; it survives a restart | - |
-| **[Status of all Sub MCPs](#the-main-mcp-knows-every-sub-mcp)** | Who uses them, who waits, and what is missing | Is the process alive, which single job runs, and Git |
+| **[Status of all Sub MCPs](#the-main-mcp-knows-every-sub-mcp)** | Who uses them, who waits, what is missing, is the process alive, and which single job runs | Git |
 | **[Waiting line](#who-gets-a-device)** | Pipelines, tests, and the Sub Agent wait for a device in the order in which they came; the start of the next one is estimated | - |
-| [Queue for the devices](#queue-for-the-devices) | Not needed yet: the status and the waiting line are enough | **Yes**, when there are many jobs |
 | [Time estimate](#time-estimates) | How long a run already lasts, and how long it still takes, from at least 5 earlier runs | - |
 | Local LLM | The only [queue for jobs](local-llm.md), `fifo` or `priority` | - |
 | [One agent for each project](#one-agent-for-each-project) | A rule for the agents | Checked by the Main MCP |
@@ -123,7 +122,7 @@ In a terminal, `lnxdev-main_mcp status` shows the same status, and [`lnxdev-main
 !!! question "Why is there no queue for every Sub MCP?"
     A single job, such as reading a register, takes a moment, so nobody has to stand in line for it. What takes long is a pipeline or a repeated test, and it does not wait for a Sub MCP but for a **board**. So the line is at the device. The local LLM is different: one answer can take a minute, and all agents share one model.
 
-    With many jobs, the line is no longer enough. Then a [queue for the devices](#queue-for-the-devices) is **planned**.
+    A board gets a queue [only if it is needed](#queue-only-if-needed).
 
 ## Remote Access
 
@@ -188,9 +187,12 @@ flowchart LR
 | **Who uses it** | **Yes**: the pipeline with its run and step, or the agent that has reserved the board or the instrument | - |
 | **Who waits, and for how long** | **Yes**, for boards and instruments | - |
 | **Is a tool or a cable missing?** | **Yes**, as `error`. It is checked when somebody asks | Checked all the time, by the [Monitor MCP](#monitor-mcp) |
-| Is its process alive? | It is started again after a crash, or after 30 seconds without a sign of life. The status does not show this, only the log | Shown in the status |
-| Which single job runs in it? | Only that the board is `busy`, or the number of jobs. A single `run_gdb` shows the board as `busy`, but not the Debug MCP | Each Sub MCP reports its job itself |
+| **Is its process alive?** | **Yes**, as `process`: `not started`, `running for 3 min`, or `no sign of life for 8 s`, and how often it was started again. After a crash, or after 30 seconds without a sign of life, the Main MCP starts it again | - |
+| **Which single job runs in it?** | **Yes**, as `jobs`, for example `gdb, running for 3 s`. It runs in the process of the board, but the Debug MCP is `busy` too | - |
 | Git MCP | No, the local LLM does its work | With a status of its own |
+
+!!! info "`not started` is normal"
+    A Sub MCP starts with its first job, and the one of a board when the board is reserved. Without work there is no process. Only the name of a job is shown, never its text or its files.
 
 !!! warning "`idle` does not mean that the board answers"
     It means that nobody uses it, and that nothing is known to be missing. Only a test tells whether the firmware runs.
@@ -209,55 +211,22 @@ The [GitHub MCP](github-mcp.md) is not in this list: it is a server of GitHub, a
 
 --8<-- "README.md:scheduler"
 
-### Queue for the Devices
+### Queue Only If Needed
 
-**Planned.** Today, the status and the waiting line are enough, because few jobs wait at the same time. When there is more work, for example with many boards, agents, and tests at night, the Main MCP gets a queue:
+**The boards and instruments have no queue, because they do not need one.** The status and the waiting line are enough. A queue is added only when there is so much work that they are not enough any more. Without this need, it is not used.
 
-```mermaid
-flowchart LR
-    J["Many jobs <br/> agents, cron, <br/> GitHub issues"] --> Q["QUEUE, planned <br/> saves the jobs, <br/> with priority"]
-    Q -->|next job| ST["STATUS <br/> of the device <br/> idle?"]
-    ST -->|yes| RUN["Pipeline or test"]
-    ST -.->|no: stays in the queue| Q
-    RUN -->|status idle again| ST
-
-    classDef entry fill:#1c7ed633,stroke:#1c7ed6,stroke-width:2px
-    classDef result fill:#2f9e4433,stroke:#2f9e44,stroke-width:2px
-    classDef focus fill:#f08c0033,stroke:#f08c00,stroke-width:4px,font-weight:bold
-    classDef planned fill:#7048e833,stroke:#7048e8,stroke-width:2px,stroke-dasharray:5 5
-    class J entry
-    class Q planned
-    class ST focus
-    class RUN result
-```
-
-| | Waiting line, today | Queue, planned |
+| | Has a queue? | Why |
 |---|---|---|
-| **Who waits** | The program itself: it must keep running | The job is saved, and the agent can disconnect |
-| **After a restart of the server** | The waiting jobs are lost | The jobs are still there |
-| Order | First come, first served | Also with priority, for example a short test before a long one |
-| Time limit | It gives up after `--wait`, or one hour with `delegate_work` | It waits until it is its turn |
-| Who starts the job | The program that waits | The Main MCP |
+| **[Local LLM](local-llm.md)** | **Yes** | All agents share one model, and one answer takes long. So many jobs really wait |
+| Boards and instruments | No | Few jobs wait at the same time, and the waiting line keeps their order |
+| Other Sub MCPs | No | A single job takes only a moment |
 
-!!! example "The local LLM already works like this"
-    The [local LLM](local-llm.md) is the model for this plan. All agents share **one** Ollama, and one answer takes long, so it has had a queue from the start. A board that many jobs want is the same case:
-
-    | | Local LLM, today | Boards and instruments, planned |
-    |---|---|---|
-    | **What is shared** | One model | One board |
-    | **Order** | `queue = "fifo"` or `"priority"`: high, normal, low | The same |
-    | **Too many jobs** | `queue_limit = 3`: a new job is refused, and the agent does the work itself | A limit as well, but nobody else can do the work of a board |
-    | **Agent meanwhile** | Gets a job number at once, works on, and collects the answer later | The same |
-    | See the jobs | `get_local_llm_jobs` | In `lnxdev-main_mcp status` |
-    | When the agent disconnects | Its jobs end | **New:** the jobs are saved and go on |
-
-!!! info "The queue does not replace the status"
-    A queue only knows the **order** of the jobs. Whether the board is free is still decided by the status. So the status comes first, and the queue is built on it.
-
-!!! question "When is it time for the queue?"
+!!! question "When would a board need one?"
     - Jobs often end because their waiting time is over.
     - Several jobs wait for the same board most of the time; `lnxdev-main_mcp status` shows them as `waiting 1.`, `waiting 2.`
     - Agents have to stay connected only to wait.
+
+    Then the queue of the local LLM is the example: an order (`fifo` or `priority`), a limit, and a job number, so that the agent can go on with other work. The status still decides whether the board is free.
 
 ### What a Lock Is
 

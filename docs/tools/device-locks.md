@@ -16,7 +16,7 @@
     | A pipeline | `pipeline` | Nobody else |
     | Nobody, but a tool or a cable is missing | `error` | It can be reserved, but the job will probably fail |
 
-    **So a correct status is what matters most**, see [Status and Waiting Line](main-mcp.md#status-and-waiting-line). For many jobs, a [queue](main-mcp.md#queue-for-the-devices) on top of it is **planned**.
+    **So a correct status is what matters most**, see [Status and Waiting Line](main-mcp.md#status-and-waiting-line). There is no queue for the devices: it would be added [only if it is needed](main-mcp.md#queue-only-if-needed).
 
     An agent reads the status to **plan** its work. It never decides by itself that a device is free: only the Main MCP does, when it looks and reserves in one step.
 
