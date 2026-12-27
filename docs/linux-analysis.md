@@ -139,6 +139,16 @@ Shows what the kernel and its drivers have reported.
 | Always shown | A lost USB device, a program that crashed, full memory, and a disk error, also if the kernel gives them a low level |
 | **In a pipeline** | Automatically after a failure: `diagnose.dmesg` for the server, `diagnose.dmesg-board` for the board |
 
+!!! warning "This user may not read the messages of the kernel"
+    Ubuntu shows them only to administrators, because they can help an attacker. WSL shows them to everybody. To allow it on the server, also after a restart, an administrator runs:
+
+    ```bash
+    echo "kernel.dmesg_restrict = 0" | sudo tee /etc/sysctl.d/60-lnxdev.conf
+    sudo sysctl --system
+    ```
+
+    Then **every** user of the server can read them. Without it, everything else still works, only `get_kernel_log` and `diagnose.dmesg` of the server do not. A board is not affected.
+
 !!! example "Prompt"
     The test on Board-Linux failed. Read its kernel log first, and tell me whether a driver is the cause.
 

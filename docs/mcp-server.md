@@ -115,6 +115,7 @@ Then open a second VS Code window **on the server**, with **Remote-SSH: Connect 
 | `Permission denied` in step 2 | The key is not on the server | Run `Setup: Copy SSH Key` again |
 | `Python 3.11 or later with venv is required` | It is missing on the server | `sudo apt install python3 python3-venv` on the server |
 | The Main MCP does not run | The service has stopped | `Main MCP: Log` shows why, then `Main MCP: Restart` |
+| `get_kernel_log` may not read the messages of the kernel | Ubuntu allows `dmesg` only for administrators. WSL does not have this limit | [Allow it](linux-analysis.md#dmesg), if you want the agent to see them |
 | `error` for a board or an instrument | The cable or a program is missing; the reason is in the same line | Connect or install it, then `Main MCP: Status` again |
 | `lnxdev` is missing or not connected | The agent is not registered, or uses an old path | [Connect an Agent](#connect-an-agent) again, and start a new conversation |
 
@@ -237,7 +238,14 @@ Install the agent first, as in [Setup AI Agents](agent-setup.md). Replace `dev-s
     | `sshd` on the server | The package `openssh-server` of Ubuntu. It checks your key, and starts `lnxdev-agent_mcp` |
     | `lnxdev-agent_mcp` | Speaks only STDIO, and does not know that SSH is in between |
 
-    Tried with Claude Code and a server in WSL on the same PC: login with a key, installation, and an agent without a shell that has locked a virtual board, run a test three times and a pipeline, and read the results. A connection between **two computers** was not tried yet.
+    Tried with Claude Code and two servers:
+
+    | Server | What worked |
+    |---|---|
+    | Ubuntu in WSL, on the same PC | Login with a key, installation, and an agent without a shell that has locked a virtual board, run a test three times and a pipeline, and read the results |
+    | A **new Ubuntu 24.04 server** in a virtual machine (QEMU), with its own kernel, network, and SSH server | The first key was copied with a password, then the installation, an agent that has run a test three times, and the Main MCP that started by itself after the power was switched off and on |
+
+    A server on a **second real computer** was not tried yet.
 
 !!! tip "The agent says that it has no lnxdev tools"
     The connection through SSH takes one or two seconds. `claude -p`, which answers once and ends, does not wait for it: the server is still `pending`. Let it wait:
@@ -246,7 +254,7 @@ Install the agent first, as in [Setup AI Agents](agent-setup.md). Replace `dev-s
     MCP_CONNECTION_NONBLOCKING=false claude -p "Show the status of the server with get_mcp_status."
     ```
 
-    In a normal session, look with `/mcp` whether `lnxdev` is connected.
+    In a normal session, look with `/mcp` whether `lnxdev` is connected. On a very slow server the connection can take longer than `claude -p` waits, even with this setting: the emulated one needed 20 to 35 seconds. Use a normal session there.
 
 !!! warning "The server needs an SSH server"
     `sudo apt install openssh-server` installs it, and it listens on **every network** of the server at once. If only your own PC may connect, for example with WSL and `networkingMode=mirrored`, write this file **before** the installation:
