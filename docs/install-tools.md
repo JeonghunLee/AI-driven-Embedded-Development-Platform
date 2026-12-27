@@ -162,7 +162,7 @@ Every package is in one of these files, so a new server gets the same ones:
 | File | What is in it | Installed by | Where |
 |---|---|---|---|
 | **`requirements-apt.txt`** | All [packages of Ubuntu](#automatic) | `lnxdev-config --check --install` | The system, with `sudo` |
-| **`pyproject.toml`** | Python packages of the server, and of the tests of boards | `Setup: Install on Server`, or on WSL | `~/.local/share/lnxdev-mcp` |
+| **`pyproject.toml`** | Python packages of the server, and of the tests of boards | `Setup: Install on Server` | `~/.local/share/lnxdev-mcp` |
 | **`requirements.txt`** | The same, and those to change the server: tests and MkDocs | `bash scripts/setup.sh` | `.venv` of this repository |
 | **`requirements-pcb.txt`** | Python packages of the PCB tools | `bash scripts/setup_pcb_tools.sh copper` | `~/workspace/mcp/tools/pcb-calculation` |
 
@@ -259,7 +259,7 @@ Every package is in one of these files, so a new server gets the same ones:
 | **Base** | `pandoc` | Reports as Word and other files | `lnxdev-report install` |
 | **ESP32** | `idf.py` | Build, flash, and debug an ESP32, also the virtual one | `bash scripts/setup_esp_idf.sh` |
 | **Test tools** | `usbmon` | USB transfers; the kernel must have it | `sudo modprobe usbmon` |
-| **FPGA tools** | `cocotb` | Python part of the same simulation | It comes with the server: Setup: Install on Server, or on WSL |
+| **FPGA tools** | `cocotb` | Python part of the same simulation | It comes with the server: Setup: Install on Server |
 | **PCB tools** | `fasthenry` | Resistance and inductance of a track | `bash scripts/setup_pcb_tools.sh copper` |
 |  | `fastcap` | Capacitance between tracks | `bash scripts/setup_pcb_tools.sh copper` |
 |  | `pcb-python` | Impedance of a track from the layers of the board | `bash scripts/setup_pcb_tools.sh copper` |

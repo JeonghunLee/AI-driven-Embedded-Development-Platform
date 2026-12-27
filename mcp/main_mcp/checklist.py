@@ -163,7 +163,7 @@ ITEMS = [
     Item("Test tools", "usbmon", "USB transfers; the kernel must have it", possible=_kernel_has_usbmon, how="sudo modprobe usbmon", find=lambda: Path("/dev/usbmon0").exists(),
          allowed=lambda: os.access("/dev/usbmon0", os.R_OK), permission='sudo setfacl -m "u:$USER:r" /dev/usbmon*     # until the next restart'),
     Item("FPGA tools", "iverilog", "Simulate the logic of an FPGA", "iverilog"),
-    Item("FPGA tools", "cocotb", "Python part of the same simulation", how="It comes with the server: Setup: Install on Server, or on WSL", find=_cocotb),
+    Item("FPGA tools", "cocotb", "Python part of the same simulation", how="It comes with the server: Setup: Install on Server", find=_cocotb),
     Item("PCB tools", "ngspice", "Simulate an analog circuit", "ngspice"),
     Item("PCB tools", "gerbv", "Check the files for the factory", "gerbv"),
     Item("PCB tools", "kicad-cli", "Check a design, and make the files for the factory", "kicad", repository="ppa:kicad/kicad-10.0-releases", find=_kicad),

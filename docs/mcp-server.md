@@ -79,9 +79,12 @@ Run them in the VS Code window **on your PC**, in this order:
 
 | Order | Task | What it does | It asks for |
 |---|---|---|---|
-| **1** | `Setup: Copy SSH Key`<br/>not for WSL | Lets your PC log in to the server without a password | The server, and its password once |
-| **2** | **`Setup: Install on Server`**, or<br/>**`Setup: Install on WSL`** | Installs the server and the [workspace](workspace.md), and starts the Main MCP | The server; nothing for WSL, which must be named `Ubuntu` |
+| **1** | `Setup: Copy SSH Key` | Lets your PC log in to the server without a password | The server, and its password once |
+| **2** | **`Setup: Install on Server`** | Installs the server and the [workspace](workspace.md), and starts the Main MCP | The server |
 | **3** | No task: [connect an agent](#connect-an-agent) in a terminal | Registers `lnxdev` with Claude Code or Codex | - |
+
+!!! info "The server is a Linux server"
+    The installation goes only through SSH, to a Linux computer with Ubuntu. For a trial without one, Ubuntu in WSL also works if it has an [SSH server](#connect-an-agent), and is installed in the same way. WSL has limits that a real server does not have, for example with USB, see [Why Linux](why-linux.md).
 
 Two more Setup Tasks are only for special cases:
 
@@ -98,7 +101,7 @@ The installation ends with a checklist of the programs for the tests, such as Ki
 
 First look at the end of the output of step 2. It must be `Ready.`, and above it `The Main MCP is running`.
 
-Then open a second VS Code window **on the server**, with **Remote-SSH: Connect to Host** or **WSL: Connect to WSL**, and open a copy of this repository there. Run these tasks:
+Then open a second VS Code window **on the server**, with **Remote-SSH: Connect to Host**, and open a copy of this repository there. Run these tasks:
 
 | Order | Check | Task | You should see |
 |---|---|---|---|
@@ -186,12 +189,6 @@ The same installation in a terminal, without VS Code. You clone this repository 
 
         ```bash
         python scripts/install_server.py dev-server
-        ```
-
-    === "WSL on this PC"
-
-        ```bash
-        python scripts/install_server.py --wsl Ubuntu
         ```
 
     === "This Linux computer"
