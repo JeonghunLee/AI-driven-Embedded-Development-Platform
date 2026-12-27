@@ -72,16 +72,18 @@ The five forms ask for different [IDs](../ids.md#all-ids), and each one has only
 | Form | You choose | Example | The answer has |
 |---|---|---|---|
 | **CI/CD Request** | One **CI_ID**, one **CD_ID**, or both | Does the source still build, and does it start on the board? | **CI / CD Summary**: the kept build, and which build is on the board |
-| **Test Request** | One **CT_ID** or a group, `mock` or `hil` | Is the UART right in 100 of 100 runs? | The failure rate |
+| **CT Request** | One **CT_ID** or a group, `mock` or `hil` | Is the UART right in 100 of 100 runs? | The failure rate |
 | **Pipeline Request** | One **PIPELINE_ID**. Its steps, tests, and board are fixed | Does the firmware still build, start, and pass its tests? | **CI / CD Summary**: each `CI_ID` and `CD_ID` with its result, build, and time. **CT Summary**: each `CT_ID`. **PIPELINE Summary**: the result of all steps |
 | **Hardware Request** | One **HW_ID**. All its `DV_ID`s run | Is this version of the design right? | **Hardware Summary**: how many checks have passed. **DV Summary**: each `DV_ID` with its pictures |
 | **Patch Request** | One **PATCH_ID** or **BUG_ID** | Does the patch help? Is the bug still there? | **Patch Summary**: the state, and how often the test failed before and now |
 
 !!! note "Which CI_ID and CD_ID does a pipeline have?"
-    The table in the form lists the `CI_ID`, `CD_ID`, and `CT_ID` of each pipeline. A `-` means that its steps have no IDs: it builds and tests with commands of its own, and the answer then has no CI / CD Summary.
+    The table in the form lists the `CI_ID`, `CD_ID`, `CT_ID`, and `DV_ID` of each pipeline. A `-` means that its steps have no IDs: it builds and tests with commands of its own, and the answer then has no CI / CD Summary.
 
 !!! info "Hardware Request: files, not boards"
-    The [checks of a design](../hardware/overview.md) read its files in the repository, so they need no board and no entry in the settings. One run is usually enough. For a real board, use the Test Request.
+    The [checks of a design](../hardware/overview.md) read its files in the repository, so they need no board and no entry in the settings. One run is usually enough. For a real board, use the CT Request.
+
+    `PCB-Check` (from the circuit diagram to the files for the factory) and `FPGA-Check` have several steps, so they are in the Pipeline Request.
 
 !!! info "Patch Request: the same test again"
     | Step | What the server does |
@@ -177,11 +179,11 @@ Each server looks for its own issues. A new one, here `Server-Lab`, needs a name
 
 <br/>
 
-The title of a request is short: only the CT_ID, such as `[TEST-REQUEST] CT-UART-001`, or the pipeline, such as `[PIPELINE-REQUEST] hello`. The labels have the pipeline, the mode, the number of runs, and the result. So the search of GitHub finds each request:
+The title of a request is short: only the CT_ID, such as `[CT-REQUEST] CT-UART-001`, or the pipeline, such as `[PIPELINE-REQUEST] hello`. The labels have the pipeline, the mode, the number of runs, and the result. So the search of GitHub finds each request:
 
 | Find | Search |
 |---|---|
-| **All test requests** | [`is:issue label:test-request`](https://github.com/JeonghunLee/MCP-based-Linux-Development-Server/issues?q=is%3Aissue+label%3Atest-request) |
+| **All CT requests** | [`is:issue label:ct-request`](https://github.com/JeonghunLee/MCP-based-Linux-Development-Server/issues?q=is%3Aissue+label%3Act-request) |
 | **All pipeline requests** | [`is:issue label:pipeline-request`](https://github.com/JeonghunLee/MCP-based-Linux-Development-Server/issues?q=is%3Aissue+label%3Apipeline-request) |
 | All hardware requests | [`is:issue label:hardware-request`](https://github.com/JeonghunLee/MCP-based-Linux-Development-Server/issues?q=is%3Aissue+label%3Ahardware-request) |
 | All patch requests | [`is:issue label:patch-request`](https://github.com/JeonghunLee/MCP-based-Linux-Development-Server/issues?q=is%3Aissue+label%3Apatch-request) |
@@ -190,7 +192,7 @@ The title of a request is short: only the CT_ID, such as `[TEST-REQUEST] CT-UART
 | One CI_ID or CD_ID | [`is:issue in:title "CI-ESP32-001"`](https://github.com/JeonghunLee/MCP-based-Linux-Development-Server/issues?q=is%3Aissue+in%3Atitle+%22CI-ESP32-001%22) |
 | One group of tests | [`is:issue in:title "CT-FTDI"`](https://github.com/JeonghunLee/MCP-based-Linux-Development-Server/issues?q=is%3Aissue+in%3Atitle+%22CT-FTDI%22) |
 | One server | [`is:issue label:"server:Server-JH"`](https://github.com/JeonghunLee/MCP-based-Linux-Development-Server/issues?q=is%3Aissue+label%3A%22server%3AServer-JH%22) |
-| Real boards only | [`is:issue label:test-request label:"mode:hil"`](https://github.com/JeonghunLee/MCP-based-Linux-Development-Server/issues?q=is%3Aissue+label%3Atest-request+label%3A%22mode%3Ahil%22) |
+| Real boards only | [`is:issue label:ct-request label:"mode:hil"`](https://github.com/JeonghunLee/MCP-based-Linux-Development-Server/issues?q=is%3Aissue+label%3Act-request+label%3A%22mode%3Ahil%22) |
 | **Failed, needs an analysis** | [`is:issue label:needs-agent`](https://github.com/JeonghunLee/MCP-based-Linux-Development-Server/issues?q=is%3Aissue+label%3Aneeds-agent) |
 | One CT_ID that failed | [`is:issue in:title "CT-UART-001" label:needs-agent`](https://github.com/JeonghunLee/MCP-based-Linux-Development-Server/issues?q=is%3Aissue+in%3Atitle+%22CT-UART-001%22+label%3Aneeds-agent) |
 | Passed | [`is:issue label:"test:passed"`](https://github.com/JeonghunLee/MCP-based-Linux-Development-Server/issues?q=is%3Aissue+label%3A%22test%3Apassed%22) |

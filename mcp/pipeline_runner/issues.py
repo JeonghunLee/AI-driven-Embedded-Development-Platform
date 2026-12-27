@@ -181,7 +181,7 @@ def select_pipeline(config: IssuesConfig, labels: set[str]) -> PipelineConfig:
     )
     if len(tests) > 1 or len(modes) > 1:
         raise ToolError(f"The issue can have only one label {TEST_PREFIX}<CT_ID> and one {MODE_PREFIX}<mock or hil>.")
-    if [name for name in tests if name.startswith("DV-")] or {*names} & {*DESIGN_PIPELINES}:
+    if [name for name in tests if name.startswith("DV-")]:
         raise ToolError(f"For the checks of a hardware design, use the form Hardware Request, which gives the label {HW_PREFIX}<HW_ID>.")
     if modes and modes[0] not in FIXTURE_MODES:
         raise ToolError(f"The label {MODE_PREFIX}<mode> must be {' or '.join(MODE_PREFIX + mode for mode in FIXTURE_MODES)}.")
@@ -203,7 +203,7 @@ def select_pipeline(config: IssuesConfig, labels: set[str]) -> PipelineConfig:
     if len(names) != 1:
         raise ToolError(f"The issue needs one label {TEST_PREFIX}<CT_ID> for a test, or {PIPELINE_PREFIX}<name> for a pipeline.")
     pipelines, _ = load_pipelines()
-    if names[0] not in config.pipelines or names[0] not in pipelines:
+    if names[0] not in (*config.pipelines, *DESIGN_PIPELINES) or names[0] not in pipelines:
         raise ToolError(f"The pipeline of this issue is not enabled for issues. {ENABLE}")
     pipeline = select_test(load_pipeline(names[0]), None, modes[0] if modes else None)
     return select_worktree(pipeline, config.worktree or None if "{worktree}" in str(pipeline.directory) else None)
@@ -359,7 +359,8 @@ def write_comment(pipeline: PipelineConfig, job: ResultFolder, reports: list[Pip
     for report in reports:
         for step in report.steps:
             counts.setdefault(f"{step.stage}.{step.name}", Counter())[step.status] += 1
-    lines = [f"# {RESULT_OF.get(pipeline.kind, 'Test Result')}: {sum(report.passed for report in reports)} of {len(reports)} runs passed", ""]
+    title = RESULT_OF.get(pipeline.kind) or short_name(job.tests or [pipeline.variables.get("TEST_ID", "")]) + " Result"
+    lines = [f"# {title}: {sum(report.passed for report in reports)} of {len(reports)} runs passed", ""]
     if links.index:
         lines += [f"Go to the [Execution Results Index]({links.index})", ""]
     lines += [*times.table(), ""]

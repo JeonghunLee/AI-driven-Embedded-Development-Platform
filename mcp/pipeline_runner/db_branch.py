@@ -216,8 +216,6 @@ def public_logs(results: ResultFolder, reports: list[PipelineReport]) -> dict[st
 def public_steps(data: dict, report: PipelineReport, logs: dict[str, tuple[str, str]], details: bool) -> dict[str, str]:
     """Return the JSON file of each step of the last run, and write the names of both files into the data. Texts of errors are published only like logs."""
     files = {}
-    if data["pipeline"] == data["test_id"]:  # a single test has no other steps
-        return files
     for step, entry in zip(report.steps, data["last_run"]):
         if not step.log or not (path := step_file(Path(step.log))):
             continue  # it did not run
@@ -279,7 +277,8 @@ def public_page(data: dict, captures: list[tuple[str, str]]) -> str:
     steps = data["last_run"] if any("json" in step for step in data["last_run"]) else []
     result = "FAIL" if statistics["failed_runs"] else "PASS"
     kind = data.get("kind", "test")
-    title, summary = {"pipeline": ("Pipeline Result", "PIPELINE Summary"), "ci-cd": ("CI/CD Result", "CI/CD Summary")}.get(kind, ("Test Result", f"{short_name(tests or [data['test_id']])} Summary"))
+    word = short_name(tests or [data["test_id"]])
+    title, summary = {"pipeline": ("Pipeline Result", "PIPELINE Summary"), "ci-cd": ("CI/CD Result", "CI/CD Summary")}.get(kind, (f"{word} Result", f"{word} Summary"))
     lines = [
         f"# {data['pipeline'] if kind == 'pipeline' else data['test_id'] or data['pipeline']} {title}",
         "",
@@ -331,7 +330,7 @@ def public_page(data: dict, captures: list[tuple[str, str]]) -> str:
         lines += ["", "## Captures"]
     for title, link in others:
         lines += ["", f"### {title}", "", f"![{title}]({link})"]
-    if data["pipeline"] == data["test_id"]:  # a single test has no other steps
+    if data["pipeline"] == data["test_id"] and not steps:  # a test of before each step had its files
         return "\n".join(lines) + "\n"
     lines += ["", "## Steps of the Last Run", "", "| Step | Result | Seconds | Values | Log | JSON |", "|---|---|---|---|---|---|"]
     for step in data["last_run"]:

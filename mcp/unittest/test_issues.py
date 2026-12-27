@@ -144,7 +144,7 @@ def test_an_issue_that_runs_again_loses_its_earlier_result(run):
 
 def test_number_of_runs_in_a_label(run):
     _, _, [comment] = run(["pipeline:good", "repeat:3"])
-    assert "Test Result: 3 of 3 runs passed" in comment
+    assert "Pipeline Result: 3 of 3 runs passed" in comment
 
 
 DB_BRANCH = '[db_branch]\nrepository = "owner/name"\nserver = "Server-A"\n'

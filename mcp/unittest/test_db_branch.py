@@ -733,13 +733,13 @@ def test_hardware_results_name_the_version(tmp_path, monkeypatch):
         result(2, DV_ERC_001=("mock", 0, "HW-APP-001"), DV_SIM_001=("mock", 0)),
         result(3, CT_UART_002=("hil", 0, "HW-APP-002", "HW-FILTER-001"), CT_UART_001=("mock", 0, "HW-APP-002")),
     ]
-    parts = hw_parts(jobs, {}, {})
-    first, second, module = parts["continuous-table"].splitlines()[2:5]
-    assert first.startswith("| **HW-APP-001** | [passed](s/20260102-100000-t.md), 1 of 1 | [failed](s/20260101-100000-t.md), 0 of 1 | - | - | - | 2026-01-02 10:00 |")
-    assert second.startswith("| **HW-APP-002** | - | - | - | - | [passed](s/20260103-100000-t.md), 1 of 1 |")
-    assert module.startswith("| **HW-FILTER-001** | - | - | - | - | [passed](s/20260103-100000-t.md), 1 of 1 |")  # a board has several designs
+    parts = hw_parts(jobs, {}, {"s": {"system": [["OS", "Linux"]], "interfaces": [], "equipment": [], "settings": [["Board: board-a", "hw_ids", "HW-APP-002, HW-FILTER-001", ""], ["Board: board-a", "target", "real board", ""]]}})
+    second, module, first = parts["continuous-table"].splitlines()[2:5]
+    assert first.startswith("| Not in a board yet | **HW-APP-001** | [passed](s/20260102-100000-t.md), 1 of 1 | [failed](s/20260101-100000-t.md), 0 of 1 | - | - | - | 2026-01-02 10:00 |")
+    assert second.startswith("| board-a | **HW-APP-002** | - | - | - | - | [passed](s/20260103-100000-t.md), 1 of 1 |")
+    assert module.startswith("| board-a | **HW-FILTER-001** | - | - | - | - | [passed](s/20260103-100000-t.md), 1 of 1 |")  # a board has several designs
     assert len(parts["recent-table"].splitlines()) == 6 and "**failed** | 0 of 2" in parts["recent-table"]
-    assert "| **HW-FILTER-001** | [CT-UART-002](s/20260103-100000-t.md#ct-uart-002) | none | **passed** | 1 of 1 |" in parts["recent-table"]
+    assert "| board-a | **HW-FILTER-001** | [CT-UART-002](s/20260103-100000-t.md#ct-uart-002) | **passed** | 1 of 1 |" in parts["recent-table"]
     assert "no results" in hw_parts([], {}, {})["continuous-table"]
 
 
