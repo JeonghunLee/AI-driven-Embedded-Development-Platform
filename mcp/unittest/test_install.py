@@ -51,7 +51,7 @@ def test_install_and_update(install):
     }
     assert not [path for path in (workspace / "mcp").rglob("*.py") if "pytest" not in path.parts] and (workspace / "project-main" / "hello.s").exists()
     assert {path.name for path in (workspace / "mcp" / "configs").iterdir()} == {
-        "README.md", "supported_list.txt", "devices.toml", "Board-ESP32.cfg", "server.toml", "pytest.test_equipments.digilent.toml",
+        "SKILL.md", "supported_list.txt", "devices.toml", "Board-ESP32.cfg", "server.toml", "pytest.test_equipments.digilent.toml",
         "pytest.test_equipments.ftdi.toml", "pytest.test_equipments.power_supply.toml", "pytest.test_equipments.saleae.toml",
         "pytest.test_equipments.wifi_sniffer.toml", "examples",
     }
@@ -75,6 +75,9 @@ def test_install_and_update(install):
     hello.write_text("# mine\n" + hello.read_text())
     (workspace / "project-main").rename(workspace / "my-board")
     (workspace / "mcp/tools/README.md").unlink()
+    for name in ("configs/README.md", "configs/examples/README.md"):  # of an older version; the second one was changed on the server
+        (home / ".local/share/lnxdev-mcp/files" / name).write_text("# old\n")
+        (workspace / "mcp" / name).write_text("# old\n" if name == "configs/README.md" else "# mine\n")
     conftest = workspace / "mcp/pytest/conftest.py"
     newest = conftest.read_text()
     for path in (conftest, home / ".local/share/lnxdev-mcp/files/pytest/conftest.py"):
@@ -86,6 +89,8 @@ def test_install_and_update(install):
     assert second.returncode == 0, second.stdout + second.stderr
     assert "pytest/conftest.py is updated" in second.stdout and conftest.read_text() == newest
     assert "hello/hello.toml is kept" in second.stdout and "tools/README.md is new" in second.stdout
+    assert not (workspace / "mcp/configs/README.md").exists() and (workspace / "mcp/configs/examples/README.md").read_text() == "# mine\n"
+    assert (workspace / "mcp/configs/Board-ESP32.cfg").is_file()
     assert hello.read_text().startswith("# mine") and not (workspace / "project-main").exists()
     assert f"in {workspace}/my-board" in pipelines()
     assert token.read_text() == "secret\n" and token.stat().st_mode & 0o777 == 0o600 and "secret" not in second.stdout
@@ -96,3 +101,13 @@ def test_wrong_target(install):
     for arguments in ([], ["-oProxyCommand=x"], ["a", "--local"], ["a;b"]):
         assert run(*arguments).returncode == 2
     assert run("other").returncode == 9
+
+
+def test_agents_find_the_skill_of_the_settings():
+    root = Path(__file__).parents[2]
+    head = (root / "mcp/configs/SKILL.md").read_text(encoding="utf-8").split("---\n")[1]
+    assert "name: make-configs\n" in head and "description: " in head
+    for folder in (".claude", ".agents"):
+        text = (root / folder / "skills/make-configs/SKILL.md").read_text(encoding="utf-8")
+        assert text.split("---\n")[1] == head and "`mcp/configs/SKILL.md`" in text
+    assert "| `make-configs`: " in (root / "AGENTS.md").read_text(encoding="utf-8")

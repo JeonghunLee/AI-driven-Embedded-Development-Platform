@@ -92,8 +92,9 @@ while IFS= read -r -d '' file; do
     cp "$file" "$before"
 done < <(find "$root"/mcp/{configs,pipeline_runner,tools,pytest} -type f -not -path '*/__pycache__/*' \
     \( -not -path '*/pipeline_runner/*.py' -o -path '*/pipeline_runner/*/*.py' \) -print0 | sort -z)
-# Tests that are no longer in the repository would use a CT_ID twice. A changed one is kept.
-if [[ -d "$installed/files/pytest" ]]; then
+# Tests that are no longer in the repository would use a CT_ID twice, and SKILL.md has replaced the README.md of the settings.
+# A changed file is kept.
+if [[ -d "$installed/files/pytest" && -d "$installed/files/configs" ]]; then
     while IFS= read -r -d '' before; do
         name="${before#"$installed/files/"}"
         target="$workspace/mcp/$name"
@@ -104,7 +105,7 @@ if [[ -d "$installed/files/pytest" ]]; then
         else
             echo "   mcp/$name is kept, because it was changed on the server. The repository no longer has it."
         fi
-    done < <(find "$installed/files/pytest" -type f -print0 | sort -z)
+    done < <(find "$installed"/files/{pytest,configs} -type f \( -path "$installed/files/pytest/*" -o -name README.md \) -print0 | sort -z)
 fi
 # The pipeline "hello" builds an example until there is a project.
 if [[ -d "$workspace/project-main" && -z "$(ls -A "$workspace/project-main")" ]]; then

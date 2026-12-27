@@ -130,6 +130,20 @@ lnxdev-config --check                          # is it connected?
 !!! abstract "Example or saved settings?"
     An example is for a **new** kind of server. To bring back a server that you had before, take its [saved settings](tests/remote-server.md#saved-settings).
 
+### Skill for the Settings
+
+Claude Code and Codex know **how to make the settings files** from a skill: a file `SKILL.md` with the steps and the rules for one kind of work. So you can ask *"Add my new board"* without explaining the files.
+
+| File | Purpose |
+|---|---|
+| **`mcp/configs/SKILL.md`** | The text: which file, the steps, a template for each file, how to find the values, and the check. The installation also copies it to the server |
+| `.claude/skills/make-configs/SKILL.md` | Lets Claude Code find it |
+| `.agents/skills/make-configs/SKILL.md` | Lets Codex find it |
+| `AGENTS.md`, section *Skills* | Tells both agents when to read it |
+
+!!! note "One text"
+    The two files for the agents have only the name, the description, and the way to the text. Change only `mcp/configs/SKILL.md`; a test checks that name and description are the same in all three.
+
 ### Automate a Board
 
 Everything that belongs to a board has **the same name**, `Board-<name>`, for example `Board-ESP32`. So you see at once what belongs together, and a new board is a copy with another name.
