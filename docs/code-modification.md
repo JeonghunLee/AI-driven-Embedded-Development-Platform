@@ -3,35 +3,49 @@
 <br/>
 
 !!! abstract "Code Modification"
-    How the source of your project is changed: an AI agent finds the cause, proposes a fix, and changes the source **only after you have approved it**. Then CI, CD, and CT prove the change.
+    After CI, CD, and CT, an AI agent analyzes the failure and records it as a **`BUG_ID`**. From this `BUG_ID` it analyzes how to fix the bug, and creates the patch, the **`PATCH_ID`**. The source is changed **only after you have approved the patch**; then CI, CD, and CT prove it.
     [Target Boards](target-board.md) · [CI/CD/CT Pipeline](pipeline/overview.md) · [Linux Analysis](linux-analysis.md)
 
 ```mermaid
 flowchart LR
-    F["Failure <br/> or new wish"] --> P["AI agent <br/> what to change, and why"]
-    P --> A{"You <br/> approve?"}
-    A -->|no| P
-    A -->|yes| C["CHANGE <br/> on a work branch"]
-    C --> V["CI, CD, CT"]
-    V -->|failed| P
-    V -->|passed| M["Merge <br/> into main"]
+    Q["REQUEST <br/> AI Agent, issue, <br/> or command"] --> M["MAIN MCP"] --> V["CI, CD, CT <br/> RUN_ID"]
+    V -->|failed| N["AI Agent analyzes <br/> THE FAILURE"]
+    N --> B["BUG_ID <br/> root cause, <br/> place in the source"]
+    B --> H["AI Agent analyzes <br/> THE BUG_ID: <br/> how to fix it"]
+    H --> P["PATCH_ID <br/> patch is created, <br/> source unchanged"]
+    P --> A{"YOU <br/> approve?"}
+    A -->|no, another way| H
+    A -->|yes| C["Apply the patch <br/> on a work branch"]
+    C -->|test again| M
+    V -->|"passed <br/> with the patch"| D["PATCH_ID verified <br/> BUG_ID closed"]
 
     classDef entry fill:#1c7ed633,stroke:#1c7ed6,stroke-width:2px
     classDef build fill:#7048e833,stroke:#7048e8,stroke-width:2px
     classDef result fill:#2f9e4433,stroke:#2f9e44,stroke-width:2px
     classDef focus fill:#f08c0066,stroke:#f08c00,stroke-width:4px,font-weight:bold
-    class F entry
-    class P,V build
-    class A,C focus
-    class M result
+    class Q,N,H entry
+    class V,B,P,C build
+    class M,A focus
+    class D result
 ```
 
+!!! danger "No patch without your approval"
+    The AI agent may analyze, and write the `BUG_ID` and the `PATCH_ID`, by itself. **It changes the source only after you have said yes.** One approval is for one patch: if it does not help, the next one needs a new approval.
+
 !!! info "How to read the picture"
-    | In the picture | Meaning |
-    |---|---|
-    | **You approve?** | The agent says what it wants to change and why, and waits. **One approval is for one change** |
-    | **Change** | On a branch of its own, never directly on `main` |
-    | CI, CD, CT | Build, flash, and test. After a failure, the next change needs a new approval |
+    | Step | Who | What happens | MCP tool |
+    |---|---|---|---|
+    | **1. CI, CD, CT** | The server | Builds, flashes, and tests. A test fails: the `RUN_ID` has all logs | `run_pipeline`, `run_test` |
+    | **2. Analyze the failure** | AI agent | Looks for the root cause in the report and the logs. A loose cable or a wrong test ends here | `get_bugs`, `get_job_log` |
+    | **3. `BUG_ID`** | AI agent | Records the root cause and the place in the source, for the test that has failed | `report_bug` |
+    | **4. Analyze the `BUG_ID`** | AI agent | Reads the root cause, the place in the source, and the patches that were rejected before, and finds out how to fix it | `get_bugs` |
+    | **5. `PATCH_ID`** | AI agent | Creates the patch from this `BUG_ID`, as a proposal. **Without a `BUG_ID` there is no `PATCH_ID`** | `propose_patch` |
+    | **6. Approval** | **You** | Read the patch, and say yes or no | `update_patch`: `approved` or `rejected` |
+    | 7. Apply | AI agent | Changes the source on a branch of its own, never directly on `main` | - |
+    | 8. Same test again | The server | As often as before. Only then the patch is `verified` and the bug `closed` | `run_pipeline`, `update_patch`: `verified` |
+
+!!! note "A new feature"
+    Nothing has failed, so it has no `BUG_ID` and no `PATCH_ID`. It needs your approval in the same way: the agent says what it wants to change and why, and waits.
 
 ## Where the Source Is
 
@@ -55,7 +69,7 @@ flowchart LR
     git switch -c fix/uart-timeout origin/main
     ```
 
-4. **Change only what was approved.**
+4. **Change only what was approved**: the diff of the `PATCH_ID`, and nothing else.
 5. **Commit it on the branch**, if you ask for it.
 6. **Verify it**, from the fastest to the slowest:
 

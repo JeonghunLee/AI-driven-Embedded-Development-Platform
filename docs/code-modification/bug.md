@@ -8,18 +8,20 @@
 
 ```mermaid
 flowchart LR
-    T["CT_ID or DV_ID <br/> failed"] --> G["Known? <br/> get_bugs"]
+    X["CI, CD, CT <br/> RUN_ID"] -->|failed| T["CT_ID or DV_ID"] --> G["Known? <br/> get_bugs"]
     G -->|yes| O["Existing BUG_ID"]
-    G -->|no| A["Analysis"]
+    G -->|no| A["AI Agent analyzes <br/> the failure"]
     A --> R["REPORT_BUG <br/> new BUG_ID"]
-    R --> P["PATCH_ID"]
+    R --> H["AI Agent analyzes <br/> the BUG_ID"]
+    O --> H
+    H --> P["PATCH_ID <br/> needs your approval"]
 
     classDef entry fill:#1c7ed633,stroke:#1c7ed6,stroke-width:2px
     classDef result fill:#2f9e4433,stroke:#2f9e44,stroke-width:2px
     classDef focus fill:#f08c0033,stroke:#f08c00,stroke-width:4px,font-weight:bold
-    class T entry
+    class X,T entry
     class R focus
-    class G,O,A,P result
+    class G,O,A,H,P result
 ```
 
 !!! info "How to read the picture"
