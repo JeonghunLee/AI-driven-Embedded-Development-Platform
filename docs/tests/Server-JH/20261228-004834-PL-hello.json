@@ -1,0 +1,179 @@
+{
+  "run_id": "20261228-004834-PL-hello",
+  "server": "Server-JH",
+  "kind": "pipeline",
+  "pipeline": "PL-hello",
+  "test_id": "",
+  "fixture_mode": "",
+  "board": "MOCK BD-Sim-1",
+  "target_board": "BD-Sim-1 (virtual)",
+  "equipment": "none",
+  "hw_ids": [],
+  "source": "",
+  "builds": {},
+  "ci_cd": {},
+  "started": "2026-12-28T00:48:34+09:00",
+  "ended": "2026-12-28T00:48:55+09:00",
+  "total_seconds": 21.3,
+  "statistics": {
+    "runs": 3,
+    "failed_runs": 0,
+    "failure_percent": 0.0,
+    "lowest_percent": 0,
+    "highest_percent": 56.2,
+    "failures_by_step": {}
+  },
+  "failed_steps": [],
+  "last_run": [
+    {
+      "step": "build.build",
+      "status": "passed",
+      "seconds": 0.0,
+      "values": {},
+      "started": "2026-12-28T00:48:48+09:00",
+      "log": "run-003-build-build.log",
+      "json": "run-003-build-build.json",
+      "tests": []
+    },
+    {
+      "step": "deploy.flash",
+      "status": "passed",
+      "seconds": 0.0,
+      "values": {},
+      "started": "2026-12-28T00:48:48+09:00",
+      "log": "run-003-deploy-flash.log",
+      "json": "run-003-deploy-flash.json",
+      "tests": []
+    },
+    {
+      "step": "test.file",
+      "status": "passed",
+      "seconds": 1.5,
+      "values": {},
+      "started": "2026-12-28T00:48:49+09:00",
+      "log": "run-003-test-file.log",
+      "json": "run-003-test-file.json",
+      "tests": []
+    },
+    {
+      "step": "test.uart",
+      "status": "passed",
+      "seconds": 1.5,
+      "values": {
+        "error": 3.6168981481902543e-06,
+        "jitter": 0.00021701388888888888
+      },
+      "started": "2026-12-28T00:48:50+09:00",
+      "log": "run-003-test-uart.log",
+      "json": "run-003-test-uart.json",
+      "tests": [
+        "CT-UART-001"
+      ]
+    },
+    {
+      "step": "test.boot",
+      "status": "passed",
+      "seconds": 0.0,
+      "values": {},
+      "started": "2026-12-28T00:48:52+09:00",
+      "log": "run-003-test-boot.log",
+      "json": "run-003-test-boot.json",
+      "tests": []
+    },
+    {
+      "step": "test.echo",
+      "status": "passed",
+      "seconds": 0.0,
+      "values": {},
+      "started": "2026-12-28T00:48:52+09:00",
+      "log": "run-003-test-echo.log",
+      "json": "run-003-test-echo.json",
+      "tests": []
+    },
+    {
+      "step": "test.print",
+      "status": "passed",
+      "seconds": 0.7,
+      "values": {},
+      "started": "2026-12-28T00:48:52+09:00",
+      "log": "run-003-debug-print.log",
+      "json": "run-003-debug-print.json",
+      "tests": []
+    },
+    {
+      "step": "test.hot-spots",
+      "status": "passed",
+      "seconds": 3.0,
+      "values": {},
+      "started": "2026-12-28T00:48:52+09:00",
+      "log": "run-003-profiling-hot-spots.log",
+      "json": "run-003-profiling-hot-spots.json",
+      "tests": []
+    }
+  ],
+  "tests": {
+    "CT-UART-001": {
+      "mode": "mock",
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 0.0,
+      "values": {
+        "expected_baudrate": [
+          921600,
+          921600,
+          921600
+        ],
+        "measured_baudrate": [
+          921596.667,
+          921596.667,
+          921596.667
+        ],
+        "error": [
+          3.6168981481902543e-06,
+          3.6168981481902543e-06,
+          3.6168981481902543e-06
+        ],
+        "jitter": [
+          0.00021701388888888888,
+          0.00021701388888888888,
+          0.00021701388888888888
+        ],
+        "mean": [
+          921596.6666666666,
+          921596.6666666666,
+          921596.6666666666
+        ],
+        "median": [
+          921602.5,
+          921602.5,
+          921602.5
+        ],
+        "min": [
+          921490.0,
+          921490.0,
+          921490.0
+        ],
+        "max": [
+          921690.0,
+          921690.0,
+          921690.0
+        ],
+        "stddev": [
+          67.55656066503748,
+          67.55656066503748,
+          67.55656066503748
+        ]
+      },
+      "description": "Data and bit timing of a UART",
+      "category": "timing",
+      "fixture_id": "FIXTURE-001",
+      "picture": "",
+      "sources": "",
+      "why": "",
+      "measured": "",
+      "terms": {},
+      "hw_ids": []
+    }
+  }
+}
