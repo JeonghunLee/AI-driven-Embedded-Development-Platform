@@ -1,0 +1,6 @@
+passed build.build 3.5 s
+passed deploy.flash 0.1 s
+passed test.boot 0.3 s
+passed test.tick 3.1 s
+passed test.echo 0 s
+passed test.breakpoint 1 s
