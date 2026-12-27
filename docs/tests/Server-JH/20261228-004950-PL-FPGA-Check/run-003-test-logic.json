@@ -1,0 +1,64 @@
+{
+  "run_id": "20261228-004950-PL-FPGA-Check",
+  "server": "Server-JH",
+  "started": "2026-12-28T00:50:25+09:00",
+  "step": "test.logic",
+  "status": "passed",
+  "seconds": 2.3,
+  "values": {},
+  "tests": {
+    "DV-RTL-001": {
+      "mode": "mock",
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 0.626,
+      "values": {
+        "periods": [
+          14,
+          14,
+          14
+        ],
+        "period_ns_min": [
+          2000.0,
+          2000.0,
+          2000.0
+        ],
+        "period_ns_max": [
+          2000.0,
+          2000.0,
+          2000.0
+        ],
+        "duty_25": [
+          25.0,
+          25.0,
+          25.0
+        ],
+        "duty_50": [
+          50.0,
+          50.0,
+          50.0
+        ],
+        "duty_80": [
+          80.0,
+          80.0,
+          80.0
+        ]
+      },
+      "description": "Simulate a PWM in an FPGA, and check its period and three duties in the waveform",
+      "category": "timing",
+      "fixture_id": "FIXTURE-022",
+      "picture": "The output has five periods for each duty: high for 25, 50, and then 80 % of 2 \u00b5s. The distance between rising edges must always be the same. If not, look at the counter in pwm.v.",
+      "sources": "",
+      "why": "",
+      "measured": "",
+      "terms": {},
+      "hw_ids": [
+        "HW-PWM-001"
+      ]
+    }
+  },
+  "failure": "",
+  "issues": [],
+  "log": "run-003-test-logic.log"
+}

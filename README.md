@@ -4,6 +4,7 @@ This branch belongs to Server-JH: only this server writes here. Do not merge, ed
 
 | Job | Server | CT_ID or DV_ID | Test Pipeline | Board | Result | Failed runs |
 |---|---|---|---|---|---|---|
+| [20261228-004950-PL-FPGA-Check](docs/tests/Server-JH/20261228-004950-PL-FPGA-Check.md) | Server-JH | - | PL-FPGA-Check | no board | **passed** | 0 of 3 |
 | [20261228-004939-PL-Crash-Report](docs/tests/Server-JH/20261228-004939-PL-Crash-Report.md) | Server-JH | - | PL-Crash-Report | MOCK BD-Sim-1 | **passed** | 0 of 3 |
 | [20261228-004927-PL-C-Profile](docs/tests/Server-JH/20261228-004927-PL-C-Profile.md) | Server-JH | - | PL-C-Profile | no board | **passed** | 0 of 3 |
 | [20261228-004913-PL-C-Check](docs/tests/Server-JH/20261228-004913-PL-C-Check.md) | Server-JH | - | PL-C-Check | no board | **passed** | 0 of 3 |
