@@ -4,6 +4,7 @@ This branch belongs to Server-JH: only this server writes here. Do not merge, ed
 
 | Job | Server | CT_ID or DV_ID | Test Pipeline | Board | Result | Failed runs |
 |---|---|---|---|---|---|---|
+| [20261228-075822-board-test](docs/tests/Server-JH/20261228-075822-board-test.md) | Server-JH | CT-TOOL-004 | - | HIL ft2232 | **passed** | 0 of 3 |
 | [20261228-075752-board-test](docs/tests/Server-JH/20261228-075752-board-test.md) | Server-JH | CT-TOOL-003 | - | HIL ft2232 | **passed** | 0 of 3 |
 | [20261228-075718-board-test](docs/tests/Server-JH/20261228-075718-board-test.md) | Server-JH | CT-TOOL-002 | - | HIL ft2232 | **passed** | 0 of 3 |
 | [20261228-075641-board-test](docs/tests/Server-JH/20261228-075641-board-test.md) | Server-JH | CT-TOOL-001 | - | HIL ft2232 | **passed** | 0 of 3 |
@@ -103,6 +104,5 @@ This branch belongs to Server-JH: only this server writes here. Do not merge, ed
 | [20261228-023329-board-test](docs/tests/Server-JH/20261228-023329-board-test.md) | Server-JH | DV-DRC-002 | - | MOCK | **passed** | 0 of 2 |
 | [20261228-023315-board-test](docs/tests/Server-JH/20261228-023315-board-test.md) | Server-JH | DV-DRC-001 | - | MOCK | **passed** | 0 of 2 |
 | [20261228-023305-board-test](docs/tests/Server-JH/20261228-023305-board-test.md) | Server-JH | CT-USB-001 | - | MOCK | **passed** | 0 of 2 |
-| [20261228-023255-board-test](docs/tests/Server-JH/20261228-023255-board-test.md) | Server-JH | CT-UART-005 | - | MOCK | **passed** | 0 of 2 |
 
-The latest 100 of 402 reports. All are in `docs/tests`.
+The latest 100 of 403 reports. All are in `docs/tests`.
