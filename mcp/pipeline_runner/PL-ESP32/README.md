@@ -8,3 +8,19 @@ The firmware is in `firmware/`; the pipeline `PL-Sim-ESP32` runs the same one wi
 ```bash
 lnxdev-pipeline run PL-ESP32 --approved
 ```
+
+## Steps
+
+Board: `BD-ESP32` (real board, needs approval). One after another; a step that fails ends the run.
+
+| Step | What it does | ID |
+|---|---|---|
+| `build` | CI: builds with ESP-IDF | - |
+| `flash` | CD: writes the flash through JTAG and compares it | - |
+| `boot` | CT: the firmware starts | - |
+| `tick` | It keeps running | - |
+| `echo` | The board also receives | - |
+| `breakpoint` | GDB stops it in the function `tick` | - |
+| `jtag` | USB-JTAG | `CT-JTAG-*` |
+| `hot-spots` | Which functions need the time | - |
+| `after-debug` | The board still works after all of this | - |

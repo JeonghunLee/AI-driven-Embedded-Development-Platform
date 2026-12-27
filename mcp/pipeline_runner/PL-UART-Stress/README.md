@@ -6,3 +6,17 @@ rare errors of a UART only show up in many runs.
 ```bash
 lnxdev-pipeline run PL-UART-Stress --repeat 50
 ```
+
+## Steps
+
+Board: `BD-Sim-1` (virtual board). One after another; a step that fails ends the run.
+
+| Step | What it does | ID |
+|---|---|---|
+| `build` | Builds the firmware | - |
+| `flash` | Starts it on the virtual board | - |
+| `boot` | The firmware starts | - |
+| `echo-1` | One character | - |
+| `echo-text` | A long text | - |
+| `echo-pause` | A quiet line does not stop it | - |
+| `alive` | It still runs | - |

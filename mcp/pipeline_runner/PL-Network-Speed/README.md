@@ -6,3 +6,13 @@ Measures the network inside the server with iperf3, and shows its slow services.
 ```bash
 lnxdev-pipeline run PL-Network-Speed --minutes 10 --interval 30
 ```
+
+## Steps
+
+Board: none. One after another; a step that fails ends the run.
+
+| Step | What it does | ID |
+|---|---|---|
+| `start` | Which services were slow when the server started | `CT-PROFILE-009` |
+| `tcp` | How fast | `CT-PROFILE-007` |
+| `udp` | How many packets are lost | `CT-PROFILE-008` |
