@@ -148,7 +148,7 @@ With `hil`, the tests first run once in `mock`, so a test that is broken itself 
 
 ### USB-UART of the Target Board
 
-These tests need the [test firmware](tools/esp32.md) of the pipeline `Board-ESP32` on the board, and `serial` in `devices.toml`.
+These tests need the [test firmware](tools/esp32.md) of the pipeline `PL-ESP32` on the board, and `serial` in `devices.toml`.
 
 | CT_ID | Checks | Result on 2026-12-26 |
 |---|---|---|

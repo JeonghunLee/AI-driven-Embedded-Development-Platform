@@ -137,8 +137,8 @@ Write what you want in plain words, in any language. The agent chooses the tools
 | Goal | Prompt |
 |---|---|
 | **Check the setup** | Show the devices of lnxdev and whether the local LLM is ready. |
-| Build and test | Let the local LLM run the hello pipeline, and explain any failure. |
-| Find a rare failure | Repeat the hello pipeline 50 times and tell me how likely it fails. |
+| Build and test | Let the local LLM run the PL-hello pipeline, and explain any failure. |
+| Find a rare failure | Repeat the PL-hello pipeline 50 times and tell me how likely it fails. |
 | Hand over easy work | Let the local LLM summarize this log, and continue with the fix meanwhile. |
 | Review | You are a reviewer. Review this branch against main, and change nothing. |
 
@@ -169,7 +169,7 @@ You give each AI Agent a role in the prompt. An agent can change its role, and b
     Claude Code and Codex are different models, so they notice different problems. What both report is probably real, and where they disagree, look yourself.
 
 !!! example "Prompt for both agents"
-    You are a reviewer. Review the branch feat/uart-timeout against main, and write your findings to ~/workspace/result/Board-ESP32/reviews/uart-timeout-claude.md. Do not read the review of the other agent before yours is finished.
+    You are a reviewer. Review the branch feat/uart-timeout against main, and write your findings to ~/workspace/result/BD-ESP32/reviews/uart-timeout-claude.md. Do not read the review of the other agent before yours is finished.
 
 !!! warning "Keep the first reviews independent"
     An agent that has read the other review tends to agree with it. Compare the two only after both are finished.

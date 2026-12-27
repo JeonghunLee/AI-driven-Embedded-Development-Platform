@@ -5,7 +5,7 @@
 # scpi is a network address, or a serial port such as "/dev/ttyUSB1".
 # A board uses it with power = { supply = "psu-1", ... } in devices.toml.
 # [equipment.psu-1]
-# description = "Power supply of board-a"
+# description = "Power supply of BD-A"
 # scpi = "psu.example:5025"
 
 # Another instrument with SCPI, such as a multimeter. A limit with its name in devices.toml checks the answer.

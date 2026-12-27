@@ -90,13 +90,13 @@ Run them in the VS Code window **on the server**:
 
 The second part of the list compares the settings in `mcp/configs` with what is really connected. It opens no device.
 
-!!! info "`Board-ESP32` is only an example"
-    Every board in your settings is checked in the same way. Its name is `Board-<name>`. You choose it in `mcp/configs/devices.toml`, see [where the name is set](workspace.md#automate-a-board):
+!!! info "`BD-ESP32` is only an example"
+    Every board in your settings is checked in the same way. Its name is `BD-<name>`. You choose it in `mcp/configs/devices.toml`, see [where the name is set](workspace.md#automate-a-board):
 
     | Name | Meaning |
     |---|---|
-    | **`Board-<name>`** | Any real board with UART, SSH, JTAG, or SWD, such as `Board-ESP32` or `Board-Linux` |
-    | `Sim-<name>`, `sim-1` | A virtual board in QEMU |
+    | **`BD-<name>`** | Any real board with UART, SSH, JTAG, or SWD, such as `BD-ESP32` or `BD-Linux` |
+    | `BD-Sim-<name>` | A virtual board in QEMU, such as `BD-Sim-1` |
 
     Each connection of a board has its own line. To add your board, see [Check Workspace](workspace.md#example-settings).
 
@@ -109,9 +109,9 @@ Instruments in the settings
   [x] wifi-sniffer      Connected            ESP32-S3 that listens to the Wi-Fi of the board on ESP32-S3-DevKitC-1, 303a:4001
 
 Boards in the settings
-  [x] sim-1             No hardware needed   Virtual UART and GDB, QEMU
-  [x] Board-ESP32       Connected            USB-UART, ft2232
-  [x] Board-ESP32       Connected            USB-JTAG or SWD, ft2232
+  [x] BD-Sim-1          No hardware needed   Virtual UART and GDB, QEMU
+  [x] BD-ESP32          Connected            USB-UART, ft2232
+  [x] BD-ESP32          Connected            USB-JTAG or SWD, ft2232
 ```
 
 !!! example "Screen: the devices are not connected"
@@ -122,8 +122,8 @@ Boards in the settings
     | On the screen | Meaning |
     |---|---|
     | **Instruments in the settings** | The three USB devices are in the settings, but Linux does not see them |
-    | **Boards in the settings** | One line for each connection of each `Board-<name>`. Here `Board-ESP32` has a UART and a JTAG. Both use the `ft2232`, so both are missing with it |
-    | `No hardware needed` | The virtual boards `sim-1` and `Sim-ESP32` can be tested at once |
+    | **Boards in the settings** | One line for each connection of each `BD-<name>`. Here `BD-ESP32` has a UART and a JTAG. Both use the `ft2232`, so both are missing with it |
+    | `No hardware needed` | The virtual boards `BD-Sim-1` and `BD-Sim-ESP32` can be tested at once |
     | **Below the list** | The commands for Windows that attach a device to WSL again |
 
 | State | Meaning | What to do |

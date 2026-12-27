@@ -38,10 +38,10 @@ MCP-based-Linux-Development-Server/
 ├── mcp/                             # the MCPs, pipelines, and tests; same folder names as ~/workspace/mcp/ on a server
 │   ├── configs/                     # default settings: devices.toml, server.toml, pytest.test_equipments.<name>.toml
 │   │   ├── SKILL.md                 # skill for AI agents: how to make these files
-│   │   └── examples/                # complete settings for typical servers, one folder for each, such as Board-ESP32/
+│   │   └── examples/                # complete settings for typical servers, one folder for each, such as BD-ESP32/
 │   ├── main_mcp/                    # source of the Main MCP; server.py defines all MCP tools
 │   ├── pipeline_runner/             # source that runs pipelines without MCP; hw_ids.toml and ci_cd_ids.toml define IDs
-│   │   └── <name>/                  # one pipeline: <name>.toml, <name>.sh, README.md
+│   │   └── PL-<name>/               # one pipeline: PL-<name>.toml, PL-<name>.sh, README.md
 │   ├── pytest/                      # tests of the boards; tests.toml: instruments, groups, and time limit
 │   │   ├── fixtures/                # combinations of interfaces and instruments
 │   │   ├── profilers/               # profilers, such as iperf3
@@ -64,7 +64,7 @@ MCP-based-Linux-Development-Server/
 ├── scripts/                         # installation, keys, and checks of the documentation
 ├── docs/                            # pages of this site
 ├── .github/
-│   ├── ISSUE_TEMPLATE/              # forms for issues: test, pipeline, CI/CD, feature
+│   ├── ISSUE_TEMPLATE/              # forms for issues: CT, pipeline, CI/CD, hardware, patch, feature
 │   ├── workflows/                   # CI, site and release, title of issues
 │   └── pull_request_template.md
 ├── .vscode/
@@ -122,7 +122,7 @@ The source is in `mcp/`, with `main_mcp/` for the Main MCP, `pipeline_runner/` f
 | | `job_logs.py` | The stored files of a job by lines, for `get_job_log` |
 | | `test_results.py` | Results of the single tests, also from JUnit files |
 | | `results.py` | Failure rates, and the result folder of each job |
-| | `issues.py` | Repeats pipelines for labeled GitHub issues |
+| | `issues.py` | Runs what a labeled GitHub issue asks for: tests, a pipeline, a `CI_ID` or `CD_ID`, the checks of an `HW_ID`, or the test of a bug or patch |
 | | `github.py` | Installs and starts the official GitHub MCP |
 | | `pcb_order.py` | Price and shopping cart of a PCB manufacturer |
 | `sub_mcp/boards/` | `board_mcp.py` | The Target Board MCP: single jobs of one reserved board |
@@ -181,6 +181,7 @@ They are only in the repository, in `scripts/`.
 | `add_results.py`, `show_results.py` | Put the test results of the DB Branches into this site; `--index` names another page for them |
 | `issue_title.py` | Title and labels of a request in an issue |
 | `setup_workspace.sh`, `lnxdev-main_mcp.service` | Only used by `install_server.py`: the folders on the server, and the service of the Main MCP |
+| `rename_ids.py` | Only used by `setup_workspace.sh`: gives the pipelines and boards of an older server their letters `PL-` and `BD-`, see [ID Structure](ids.md#all-ids) |
 
 ## Commands
 

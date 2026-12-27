@@ -1,3 +1,0 @@
-# Settings of the pipeline "UART-Stress". Its steps are in UART-Stress.sh.
-device = "sim-1"
-firmware = "hello.elf"

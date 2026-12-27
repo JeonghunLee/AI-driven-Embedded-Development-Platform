@@ -4,7 +4,7 @@
 
 !!! abstract "Results by Server"
     The Linux servers that did the work. Select a server to see **all its results**, then its software version, operating system, interfaces, equipment, and the tests and pipelines that it can run.
-    Go Back to the [Execution Results](index.md) · [CI/CD Results](ci-cd-results.md) · [CT Results](pytest-results.md) · [Pipeline Results](pipeline-results.md)
+    Go Back to the [Execution Results](index.md) · [CI/CD Results](ci-cd-results.md) · [CT Results](pytest-results.md) · [Pipeline Results](pipeline-results.md) · [Patch Results](patch-results.md) · [Hardware Results](hardware-results.md)
 
 !!! info "Terms"
     | Term | Meaning |

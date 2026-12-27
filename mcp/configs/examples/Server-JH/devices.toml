@@ -1,23 +1,23 @@
 # Example "Server-JH": all boards of a server that is really used
 # Take it with: lnxdev-config --example Server-JH --write
 
-[devices.sim-1]
+[devices.BD-Sim-1]
 description = "QEMU Cortex-M3 board"
 target = "qemu-mps2-an385"
 
-[devices.Sim-ESP32]
+[devices.BD-Sim-ESP32]
 # Needs scripts/setup_esp_idf.sh
 description = "QEMU ESP32"
 target = "qemu-esp32"
 
-[devices.Board-ESP32]
-# JTAG on channel A of the ESP-Prog, UART on channel B. Board-ESP32.cfg is already in mcp/configs
+[devices.BD-ESP32]
+# JTAG on channel A of the ESP-Prog, UART on channel B. BD-ESP32.cfg is already in mcp/configs
 description = "ESP32 at the ESP-Prog"
 serial = "/dev/ttyUSB1"
-openocd = "Board-ESP32.cfg"
+openocd = "BD-ESP32.cfg"
 equipments = ["ft2232"]
 
-[devices.Board-ESP32-S3]
+[devices.BD-ESP32-S3]
 # A board that also measures: it is the Wi-Fi sniffer. Without "serial", because its USB port sends the frames of all devices around it, which must not get into a log
 description = "ESP32-S3-DevKitC-1 with the firmware wifisniffer"
 equipments = ["wifi-sniffer"]

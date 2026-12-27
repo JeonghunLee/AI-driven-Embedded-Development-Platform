@@ -1,3 +1,0 @@
-# Settings of the pipeline "hello". Its steps are in hello.sh.
-device = "sim-1"
-firmware = "hello.elf"

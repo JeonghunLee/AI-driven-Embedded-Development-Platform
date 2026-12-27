@@ -1,0 +1,3 @@
+# Settings of the pipeline "PL-Thermal-Check". Its steps are in PL-Thermal-Check.sh.
+directory = "{mcp}/pytest"
+timeout_seconds = 300

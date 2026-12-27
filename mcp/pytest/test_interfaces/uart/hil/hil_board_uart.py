@@ -1,4 +1,4 @@
-"""The UART of a real board with the test firmware of mcp/pipeline_runner/Board-ESP32: it ticks, and sends back what it gets."""
+"""The UART of a real board with the test firmware of mcp/pipeline_runner/PL-ESP32: it ticks, and sends back what it gets."""
 
 from __future__ import annotations
 

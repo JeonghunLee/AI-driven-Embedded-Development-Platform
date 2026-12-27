@@ -111,9 +111,9 @@ body:
 
         | CD_ID | What it does | Build of | Board |
         | --- | --- | --- | --- |
-        | CD-ESP32-001 | Firmware onto the real ESP32, through JTAG | CI-ESP32-001 | **Board-ESP32** (real) |
-        | CD-ESP32-002 | Firmware onto the virtual ESP32 | CI-ESP32-002 | Sim-ESP32 (virtual) |
-        | CD-HELLO-001 | Example firmware onto the virtual board | CI-HELLO-001 | sim-1 (virtual) |
+        | CD-ESP32-001 | Firmware onto the real ESP32, through JTAG | CI-ESP32-001 | **BD-ESP32** (real) |
+        | CD-ESP32-002 | Firmware onto the virtual ESP32 | CI-ESP32-002 | BD-Sim-ESP32 (virtual) |
+        | CD-HELLO-001 | Example firmware onto the virtual board | CI-HELLO-001 | BD-Sim-1 (virtual) |
 
 
   - type: textarea

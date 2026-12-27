@@ -3,7 +3,7 @@
 <br/>
 
 !!! abstract "Implementation Status"
-    What works today, and with what it was tried. State of 2026-12-27.
+    What works today, and with what it was tried. State of 2026-12-28.
     [Development Roadmap](roadmap.md) · [Pipeline Plan](../pipeline-plan.md) · [Source Structure](../source-structure.md)
 
 !!! info "Terms"
@@ -39,10 +39,11 @@
 | [Approval of a patch](../code-modification/approval.md#approve-a-patch) with `lnxdev-patch`, and `apply_patch` with its [options](../code-modification/patch.md#options): `ask` or `auto`, branch, commit, push | Works | Git projects made for the tests |
 | The whole way from a failed test to `verified`, with the MCP tools of an installed server | Works | A practice project with the virtual board, with `ask` and `auto`. The target source had no real bug yet |
 | The same for [Yocto](../code-modification/patch.md#yocto) | Works | The files that are written. **Not tried** with `bitbake` |
-| [Pipelines](../tools/pipeline.md), also repeated | Works | **Real** ESP32: all six `Board-ESP32*`, also CI, CD, and CT only with IDs |
+| [Pipelines](../tools/pipeline.md), also repeated | Works | **Real** ESP32: all six `PL-ESP32*`, also CI, CD, and CT only with IDs |
 | CT Request on GitHub | Works | A real issue, [#103](https://github.com/JeonghunLee/MCP-based-Linux-Development-Server/issues/103), with `mock` |
 | **Pipeline Request on GitHub** | Works | A real issue, [#104](https://github.com/JeonghunLee/MCP-based-Linux-Development-Server/issues/104), with the **real** ESP32: CI, CD, and CT |
 | CI/CD Request on GitHub | Works | A real issue, [#102](https://github.com/JeonghunLee/MCP-based-Linux-Development-Server/issues/102), with the virtual ESP32 |
+| Hardware Request and Patch Request on GitHub | Works | An imitated GitHub. **Not tried** with a real issue |
 
 ## Execution Results
 

@@ -42,7 +42,7 @@ flowchart LR
     | **Request** | An agent asks with `run_test` for one test, or with `run_pipeline`; an issue with its label, and you with a command |
     | **Main MCP** | Takes every request, no matter who asks. It registers the job and lets it start when nothing that it needs is in use; otherwise the request waits or is refused |
     | Sub MCPs, dotted | Left out: a pipeline runs its steps itself. The Sub MCPs of its area only show the status `pipeline` |
-    | **Again** | While the build stays the same, only CT runs: `lnxdev-pipeline run hello -n 100 -c` |
+    | **Again** | While the build stays the same, only CT runs: `lnxdev-pipeline run PL-hello -n 100 -c` |
     | **Look for the cause** | Automatically, in this order, see [Kernel Analysis](../linux-analysis.md#kernel-analysis) |
     | Report | How often each test failed, with the errors and warnings |
 
@@ -72,7 +72,7 @@ flowchart LR
 
 ### Find a Mistake of the Firmware Without a Board
 
-`Sim-ESP32-Full` builds the firmware, starts it on the virtual ESP32, and lets the UART tests talk to it.
+`PL-Sim-ESP32-Full` builds the firmware, starts it on the virtual ESP32, and lets the UART tests talk to it.
 
 ```mermaid
 flowchart LR
@@ -100,7 +100,7 @@ flowchart LR
 
 | In mock mode, the UART is | When |
 |---|---|
-| **Your firmware on the virtual ESP32** | The pipeline has `device = "Sim-ESP32"`, and the test is `CT-UART-002` or `CT-UART-003` |
+| **Your firmware on the virtual ESP32** | The pipeline has `device = "BD-Sim-ESP32"`, and the test is `CT-UART-002` or `CT-UART-003` |
 | An imitation in Python | In all other cases, also with `lnxdev-board-test` |
 
 !!! warning "What QEMU cannot show"

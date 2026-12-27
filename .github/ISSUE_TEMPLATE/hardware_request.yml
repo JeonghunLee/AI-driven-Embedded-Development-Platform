@@ -7,7 +7,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        This form starts nothing. A maintainer reads it and adds the label `test:repeat`. Then the server runs **all checks of this design**, a PCB or the logic of an FPGA, and answers here with a link to the result, its pictures, and its logs. For all steps from the circuit diagram to the files for the factory, use the Pipeline Request with `PCB-Check`.
+        This form starts nothing. A maintainer reads it and adds the label `test:repeat`. Then the server runs **all checks of this design**, a PCB or the logic of an FPGA, and answers here with a link to the result, its pictures, and its logs. For all steps from the circuit diagram to the files for the factory, use the Pipeline Request with `PL-PCB-Check`.
 
         The checks read the files of the design in this repository. For a test of a **real board**, use the CT Request.
 

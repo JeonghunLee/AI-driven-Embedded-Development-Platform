@@ -169,7 +169,7 @@ def test_only_a_test_needs_no_pipeline(run, tmp_path):
     output, edits, [comment] = run(["id:CT-UART-001", "mode:mock", "repeat:2", "interval:1"])
     assert "| Pause between runs | 1 s |" in comment
     assert output == "#7: test:passed\n", comment
-    assert "2 of 2 runs passed" in comment and "| CT_ID | CT-UART-001 |" in comment and "| **Target Board** | imitated (mock) |" in comment
+    assert "2 of 2 runs passed" in comment and "| CT_ID | CT-UART-001 |" in comment and "| **BOARD_ID** | imitated (mock) |" in comment
     assert "| PIPELINE_ID | - |" in comment and "| Step |" not in comment
 
 
@@ -250,7 +250,7 @@ def test_main_mcp_keeps_what_github_has_to_get(run, tmp_path, monkeypatch):
     [job] = main.request("results")["jobs"]
     [report] = (tmp_path / "result").glob(f"*/{job['run_id']}/report.json")
     assert job["issue"] == json.loads(report.read_text())["issue"] == 7
-    assert "| ISSUE_ID | #7 |" in report.with_suffix(".md").read_text()
+    assert "| GitHub Issue | #7 |" in report.with_suffix(".md").read_text()
     assert main.request("issues")["issues"] == []
 
     (tmp_path / "offline").touch()  # GitHub cannot be reached when the runs are finished
@@ -285,9 +285,9 @@ def test_an_issue_that_an_agent_works_on_waits(run, tmp_path, monkeypatch):
     assert "waiting" in output and "claude" in output and not edits and not comments
 
 
-@pytest.mark.parametrize("labels", [["pipeline:secret"], ["pipeline:../x"], ["pipeline:single"], ["id:CT-A-001; x"], ["id:DV-ERC-001"], ["pipeline:PCB-Check"], ["id:CT-UART-001", "mode:hil"], [], ["pipeline:good", "pipeline:flaky"],
+@pytest.mark.parametrize("labels", [["pipeline:secret"], ["pipeline:../x"], ["pipeline:single"], ["id:CT-A-001; x"], ["id:DV-ERC-001"], ["pipeline:PL-PCB-Check"], ["id:CT-UART-001", "mode:hil"], [], ["pipeline:good", "pipeline:flaky"],
     ["pipeline:good", "mode:hil"], ["pipeline:good", "mode:x"], ["pipeline:good", "repeat:101"], ["pipeline:good", "interval:61"], ["pipeline:good", "interval:x"], ["pipeline:good", "id:CT-A-001", "id:CT-A-002"],
-    ["hw:HW-NONE-001"], ["hw:HW-A-001", "pipeline:good"], ["patch:PATCH-UART-001"], ["bug:x`y"], ["bug:BUG-UART-001", "mode:mock"], ["patch:PATCH-UART-001", "bug:BUG-UART-001"],
+    ["hw:HW-NONE-001"], ["hw:HW-A-001", "pipeline:good"], ["patch:PT-UART-001"], ["bug:x`y"], ["bug:BG-UART-001", "mode:mock"], ["patch:PT-UART-001", "bug:BG-UART-001"],
     ["pipeline:good", "id:CT-A-001"]])  # a pipeline or a test, not both
 def test_only_enabled_pipelines_start(run, tmp_path, labels):
     output, edits, [comment] = run(labels)

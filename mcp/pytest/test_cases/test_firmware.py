@@ -1,4 +1,4 @@
-"""Checks the firmware file of the pipeline "hello". It needs no board, so it has no fixture and no ct marker."""
+"""Checks the firmware file of the pipeline "PL-hello". It needs no board, so it has no fixture and no ct marker."""
 
 from pathlib import Path
 

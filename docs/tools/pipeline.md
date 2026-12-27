@@ -19,19 +19,19 @@ It is a **macro**: a fixed list of steps, written once in a file and started wit
     | | **PIPELINE_ID** | **CT_ID** |
     |---|---|---|
     | **What it names** | A pipeline: **several steps** in order | **One test**: a single check |
-    | Example | `hello`, `Board-ESP32`, `Mock-Tests` | `CT-UART-001` |
-    | Where the name comes from | The folder in `mcp/pipeline_runner/`: `hello/hello.toml` | The marker of the test in `mcp/pytest/`: `CT`, the group, and a number |
-    | Run it | `lnxdev-pipeline run hello` | `lnxdev-board-test run CT-UART-001` |
+    | Example | `PL-hello`, `PL-ESP32`, `PL-Mock-Tests` | `CT-UART-001` |
+    | Where the name comes from | The folder in `mcp/pipeline_runner/`: `PL-hello/PL-hello.toml` | The marker of the test in `mcp/pytest/`: `CT`, the group, and a number |
+    | Run it | `lnxdev-pipeline run PL-hello` | `lnxdev-board-test run CT-UART-001` |
     | Results | [Pipeline Results](../tests/pipeline-results.md) | [CT Results](../tests/pytest-results.md) |
 
-    **A pipeline can contain tests:** one of its steps then runs one or many CT_IDs. `hello` runs `CT-UART-001` among its other steps, `Mock-Tests` runs many, and `Firmware-Size` has none, because it only builds and measures the size. See [CT_IDs in a Pipeline](#ct_ids-in-a-pipeline).
+    **A pipeline can contain tests:** one of its steps then runs one or many CT_IDs. `PL-hello` runs `CT-UART-001` among its other steps, `PL-Mock-Tests` runs many, and `PL-Firmware-Size` has none, because it only builds and measures the size. See [CT_IDs in a Pipeline](#ct_ids-in-a-pipeline).
 
 ```mermaid
 flowchart LR
     subgraph REQ["REQUEST: one of these"]
         RA["AI Agent <br/> through SSH"]
-        RG["GitHub Issue <br/> label pipeline:hello"]
-        RP["Pipeline command <br/> lnxdev-pipeline run hello"]
+        RG["GitHub Issue <br/> label pipeline:PL-hello"]
+        RP["Pipeline command <br/> lnxdev-pipeline run PL-hello"]
     end
     RA & RG & RP --> MAIN["MAIN MCP <br/> registers the job, <br/> gives the board"]
     MAIN -.- SUB["Sub MCPs <br/> left out here"]
@@ -61,7 +61,7 @@ flowchart LR
 | Part | What it does | Example |
 |---|---|---|
 | **CI** | Builds the firmware | `make` |
-| **CD** | Deploys the files and flashes the board | `hello.elf` on `sim-1` |
+| **CD** | Deploys the files and flashes the board | `hello.elf` on `BD-Sim-1` |
 | **CT** | Tests the running board, once or many times | Wait for `tick` on the UART |
 | Check | Looks for the cause, only after a failure | Measure the supply voltage |
 | **Report** | Lists errors, warnings, and the failure rate | `report.md`, `report.json` |
@@ -70,8 +70,8 @@ Not every part is needed, but one step alone is not a pipeline: the runner refus
 
 | You want | Use | Example |
 |---|---|---|
-| **Several steps in order**, such as build, flash, and test | Pipeline | `lnxdev-pipeline run hello` |
-| The same, many times | Pipeline with the option `--repeat` | `lnxdev-pipeline run hello --repeat 10` |
+| **Several steps in order**, such as build, flash, and test | Pipeline | `lnxdev-pipeline run PL-hello` |
+| The same, many times | Pipeline with the option `--repeat` | `lnxdev-pipeline run PL-hello --repeat 10` |
 | **One test, also many times** | [Board test](../pytest_framework.md) of the Target Board MCP | `lnxdev-board-test run CT-UART-001 --repeat 100` |
 | **Only a build** | A [`CI_ID`](../pipeline/ci.md#define-a-ci_id), also with [`build_project`](sub-mcp.md#build-mcp) of the Build MCP | `lnxdev-pipeline run CI-HELLO-001` |
 
@@ -132,8 +132,8 @@ flowchart TB
 !!! info "How to read the picture"
     | Pipeline | When | Example |
     |---|---|---|
-    | **Build, deploy, and test** | The source has changed | `hello`, `Board-ESP32` |
-    | **Only tests** | The firmware stays the same, and several tests run in a fixed order | `Mock-Tests`, `Board-ESP32-Check` |
+    | **Build, deploy, and test** | The source has changed | `PL-hello`, `PL-ESP32` |
+    | **Only tests** | The firmware stays the same, and several tests run in a fixed order | `PL-Mock-Tests`, `PL-ESP32-Check` |
 
     You choose the steps, for example also only build and deploy. A **single** test needs no pipeline: `lnxdev-board-test run CT-UART-001`.
 
@@ -174,9 +174,9 @@ mcp/pipeline_runner/
 ├── pipeline_runner.toml   # settings for all pipelines
 ├── ci_cd_ids.toml         # every CI_ID and CD_ID
 ├── hw_ids.toml            # every HW_ID, the versions of the designs
-└── hello/
-    ├── hello.toml         # settings of this pipeline
-    ├── hello.sh           # its steps, from top to bottom
+└── PL-hello/
+    ├── PL-hello.toml      # settings of this pipeline
+    ├── PL-hello.sh        # its steps, from top to bottom
     └── README.md          # what it is for
 ```
 
@@ -184,44 +184,44 @@ These pipelines are ready; the installation adds them:
 
 | Pipeline | What it does | Hardware |
 |---|---|---|
-| **`hello`** | Builds the example firmware, flashes it onto the virtual board `sim-1`, and tests it | None |
-| `Mock-Tests` | Runs many CT_IDs in a fixed order: connections, instruments, board | None |
-| `C-Check` | CI of a small C library: build, size, unit test, memory errors, thread errors, coverage | None |
-| `C-Profile` | Measures the same program with time, strace, callgrind, and massif | None |
-| `Firmware-Size` | Only CI: builds the example firmware and fails when it grows too much | None |
-| `Crash-Report` | A firmware crashes on purpose on `sim-1`, and GDB finds the place and the wrong address | None |
-| `UART-Stress` | Short and long texts to `sim-1`, also after a pause; made for many runs | None |
-| `PCB-Check` | Circuit diagram, layout, simulation, tracks, and files for the factory, in this order | None |
-| `FPGA-Check` | Simulates an FPGA: one part, its connection, then all together | None |
-| `Thermal-Check` | Temperatures of a circuit board, with images of an imitated camera | None |
-| `Network-Speed` | TCP and UDP inside the server, and its slow services | None |
-| `server-check` | Looks which programs are installed, and whether the Main MCP answers; changes nothing | None |
-| `Sim-ESP32` | Builds the ESP32 firmware and tests it on a virtual ESP32, see [ESP32](esp32.md) | None |
-| `Sim-ESP32-Full` | The same only with IDs: `CI_ID`, `CD_ID`, and `CT_ID`. The tests talk to the firmware in QEMU | None |
-| `Sim-Linux` | Starts Linux on a virtual ARM64 board, and checks memory, kernel, and network on its console, see [Virtual Board With Linux](virtual-board.md#virtual-board-with-linux) | None |
-| `Board-ESP32-Full` | CI, CD, and tests of the real ESP32, only with IDs | **Real, needs an approval** |
-| `Board-ESP32` | The same on the real ESP32: writes its flash, then tests it | **Real, needs an approval** |
-| `Board-ESP32-Check` | Checks in less than a minute whether the real ESP32 is healthy | **Real, needs an approval** |
-| `Board-ESP32-Crash` | Lets the ESP32 crash and hang on purpose; it names the cause and starts again | **Real, needs an approval** |
-| `Board-ESP32-Profile` | Memory, tasks, and functions of the ESP32 | **Real, needs an approval** |
-| `Board-ESP32-Radio` | An ESP32-S3 listens to the Wi-Fi of the ESP32 | **Two real boards, needs an approval** |
+| **`PL-hello`** | Builds the example firmware, flashes it onto the virtual board `BD-Sim-1`, and tests it | None |
+| `PL-Mock-Tests` | Runs many CT_IDs in a fixed order: connections, instruments, board | None |
+| `PL-C-Check` | CI of a small C library: build, size, unit test, memory errors, thread errors, coverage | None |
+| `PL-C-Profile` | Measures the same program with time, strace, callgrind, and massif | None |
+| `PL-Firmware-Size` | Only CI: builds the example firmware and fails when it grows too much | None |
+| `PL-Crash-Report` | A firmware crashes on purpose on `BD-Sim-1`, and GDB finds the place and the wrong address | None |
+| `PL-UART-Stress` | Short and long texts to `BD-Sim-1`, also after a pause; made for many runs | None |
+| `PL-PCB-Check` | Circuit diagram, layout, simulation, tracks, and files for the factory, in this order | None |
+| `PL-FPGA-Check` | Simulates an FPGA: one part, its connection, then all together | None |
+| `PL-Thermal-Check` | Temperatures of a circuit board, with images of an imitated camera | None |
+| `PL-Network-Speed` | TCP and UDP inside the server, and its slow services | None |
+| `PL-server-check` | Looks which programs are installed, and whether the Main MCP answers; changes nothing | None |
+| `PL-Sim-ESP32` | Builds the ESP32 firmware and tests it on a virtual ESP32, see [ESP32](esp32.md) | None |
+| `PL-Sim-ESP32-Full` | The same only with IDs: `CI_ID`, `CD_ID`, and `CT_ID`. The tests talk to the firmware in QEMU | None |
+| `PL-Sim-Linux` | Starts Linux on a virtual ARM64 board, and checks memory, kernel, and network on its console, see [Virtual Board With Linux](virtual-board.md#virtual-board-with-linux) | None |
+| `PL-ESP32-Full` | CI, CD, and tests of the real ESP32, only with IDs | **Real, needs an approval** |
+| `PL-ESP32` | The steps of `PL-Sim-ESP32` on the real ESP32: writes its flash, then tests its UART and JTAG | **Real, needs an approval** |
+| `PL-ESP32-Check` | Checks in less than a minute whether the real ESP32 is healthy | **Real, needs an approval** |
+| `PL-ESP32-Crash` | Lets the ESP32 crash and hang on purpose; it names the cause and starts again | **Real, needs an approval** |
+| `PL-ESP32-Profile` | Memory, tasks, and functions of the ESP32 | **Real, needs an approval** |
+| `PL-ESP32-Radio` | An ESP32-S3 listens to the Wi-Fi of the ESP32 | **Two real boards, needs an approval** |
 
 !!! success "Tried with the real boards"
-    `Board-ESP32` **passed** on 2026-12-26 on `Server-JH`. `Board-ESP32-Full`, `-Check`, `-Profile`, `-Crash`, and `-Radio` **passed** on 2026-12-27. See [Pipeline Results](../tests/pipeline-results.md).
+    `PL-ESP32` **passed** on 2026-12-26 on `Server-JH`. `PL-ESP32-Full`, `-Check`, `-Profile`, `-Crash`, and `-Radio` **passed** on 2026-12-27. See [Pipeline Results](../tests/pipeline-results.md).
 
 !!! tip "Start with an example"
     Copy the folder of the pipeline that is closest to yours, and give the folder and its two files a new name. Pipelines for a board with Linux and a bench with instruments come with the [example settings](../workspace.md#example-settings).
 
-`hello` is the simplest one, on a [Virtual Board](virtual-board.md):
+`PL-hello` is the simplest one, on a [Virtual Board](virtual-board.md):
 
 ```toml
-# hello.toml
-device = "sim-1"
+# PL-hello.toml
+device = "BD-Sim-1"
 firmware = "hello.elf"
 ```
 
 ```bash
-# hello.sh
+# PL-hello.sh
 step build make                                  # CI
 step flash                                       # CD
 step boot --expect "tick"                        # CT
@@ -255,7 +255,7 @@ step hot-spots --profile 3
 | `directory` | Yes | Where the script starts |
 | `timeout_seconds` | Yes | Limit of the whole script, 3600 by default |
 | `device` | No | The board under test. `lnxdev-pipeline` and `delegate_work` lock it; before `run_pipeline`, the agent locks it |
-| `boards` | No | Other boards that the same firmware is meant for, such as `["Board-B"]`. `-b Board-B` chooses one. Only list boards with the same chip and the same wiring |
+| `boards` | No | Other boards that the same firmware is meant for, such as `["BD-B"]`. `-b BD-B` chooses one. Only list boards with the same chip and the same wiring |
 | `firmware` | No | ELF file for `step flash` and for the symbols of GDB |
 | `uses` | No | Instruments that the script uses besides the power supply of the board; the run locks them |
 | `test_groups` | No | Your own names for several CT_IDs, for example `smoke = ["CT-UART-001", "CT-USB-*"]` for `--test-id smoke` |
@@ -274,7 +274,7 @@ The report goes to these places after a run. A report that fails never changes t
 | Local LLM | `report = ["local-llm"]` | A summary of the errors and warnings in `report.md`, once after the last run |
 | **DB Branch on GitHub** | `report = ["db-branch"]` | The report and SVG captures, on this site as well, see [Execution Results](../tests/index.md) |
 | DB Branch, only for this run | `--publish` of `lnxdev-pipeline run` and `lnxdev-board-test run` | The same, without a change of the settings |
-| GitHub issue | Label `test:repeat` | See [GitHub Issue-driven Workflow](repeat-tests.md); not in `report` yet |
+| GitHub issue | Label `test:repeat` | See [GitHub Issue-driven Workflow](repeat-tests.md). It needs no `report` |
 
 `report.md` has one row for **each test** of all runs: how often it passed and failed, and between which limits its values were. The tests of `mcp/pytest/` do this by themselves. For other test programs, let them write a **JUnit** file whose name starts with `$RUN_PREFIX`:
 
@@ -323,10 +323,10 @@ step board     --test "CT-ESP32-001" --mode hil
 
 | Name | What it is | Where its results are |
 |---|---|---|
-| **PIPELINE_ID** | The name of the pipeline, for example `Mock-Tests` | [Pipeline Results](../tests/pipeline-results.md), with the CT_IDs inside it |
+| **PIPELINE_ID** | The name of the pipeline, for example `PL-Mock-Tests` | [Pipeline Results](../tests/pipeline-results.md), with the CT_IDs inside it |
 | **CT_ID** | One test, for example `CT-UART-001`; it can run alone or in several pipelines | [CT Results](../tests/pytest-results.md), with the PIPELINE_ID that ran it |
 
-`Mock-Tests` is an example that needs no hardware: connections, then instruments, then the board.
+`PL-Mock-Tests` is an example that needs no hardware: connections, then instruments, then the board.
 
 !!! abstract "Fixtures in a pipeline"
     A CT_ID with a [fixture](../test-framework/fixtures.md) is **one step**. Inside it, the fixture can use several devices at the same time, such as one board that sends and another one that listens. The next step starts when the fixture has closed all of them.
@@ -365,12 +365,12 @@ step echo --pause 5 --send "#" --expect "#"      # starts 5 seconds after boot h
 
 ### Steps in devices.toml
 
-The older format, with all steps in `[pipelines.<name>]` of `devices.toml`, still works. The examples in the rest of this page use it.
+The older format, with all steps in `[pipelines.PL-<name>]` of `devices.toml`, still works. The examples in the rest of this page use it.
 
 ```toml
-[pipelines.smoke]
+[pipelines.PL-smoke]
 directory = "~/workspace/project-main"
-device = "sim-1"
+device = "BD-Sim-1"
 firmware = "hello.elf"
 build = { firmware = { command = ["make"] } }
 test = { boot = { expect = "tick" } }
@@ -422,7 +422,7 @@ Pipelines differ in what is connected to the board. Describe it once in `devices
 |---|---|---|
 | **FTDI or other USB to UART adapter** | `serial = "/dev/serial/by-id/..."` | `expect`, `send`, `uart_command` |
 | **Ethernet**, for a board with Linux | `ssh = "root@board.example"` | `ssh_command` |
-| **Debug probe with OpenOCD**, such as FTDI JTAG | `openocd = "board-a.cfg"`, see [OpenOCD](serial-and-gdb.md#openocd) | `flash`, `gdb` |
+| **Debug probe with OpenOCD**, such as FTDI JTAG | `openocd = "BD-A.cfg"`, see [OpenOCD](serial-and-gdb.md#openocd) | `flash`, `gdb` |
 | Virtual board | `target = "qemu-mps2-an385"` | `expect`, `send`, `gdb`, `profile_seconds`, `power = "cycle"` |
 
 A `uart_command` needs an open shell on the console of the board. If the board asks for a login without a password, add a step before it: `login = { send = "root\n", expect = "# " }`. Never put a password into a pipeline.
@@ -430,11 +430,11 @@ A `uart_command` needs an open shell on the console of the board. If the board a
 An `ssh_command` waits until the login works, for example after a boot, and then runs once. Put UART steps before it, because they still work when the network does not:
 
 ```toml
-[pipelines.network]
+[pipelines.PL-network]
 directory = "~/workspace/project-main"
-device = "board-a"
+device = "BD-A"
 
-[pipelines.network.test]
+[pipelines.PL-network.test]
 boot = { power = "cycle", expect = "login:", timeout_seconds = 60 }
 link = { ssh_command = ["ethtool", "eth0"], expect = "Link detected: yes" }
 ```
@@ -468,22 +468,22 @@ digilent = "auto"
 
 ```toml
 # devices.toml
-[devices.board-a]
+[devices.BD-A]
 serial = "/dev/ttyUSB0"
-openocd = "board-a.cfg"
+openocd = "BD-A.cfg"
 power = { supply = "psu-1", channel = 1, max_current = 0.5 }
 
-[pipelines.board]
+[pipelines.PL-board]
 directory = "~/workspace/project-main"
-device = "board-a"
+device = "BD-A"
 firmware = "app.elf"          # flashed with OpenOCD after the deploy steps
 
-[pipelines.board.test]
+[pipelines.PL-board.test]
 boot = { power = "cycle", expect = "login:", timeout_seconds = 60 }
 login = { send = "root\n", expect = "# " }
 memory = { uart_command = ["cat", "/proc/meminfo"], values = { MemAvailable = { min = 100000 } } }
 
-[pipelines.board.check]
+[pipelines.PL-board.check]
 supply = { power = "measure" }
 rail = { measure = "digilent", channels = ["1"], values = { volts = { min = 3.2, max = 3.4 } } }
 ```
@@ -559,17 +559,17 @@ In a terminal, or through an AI agent.
 **The name is enough.** Everything else has a default:
 
 ```bash
-lnxdev-pipeline list                 # the pipelines and all their steps
-lnxdev-pipeline run hello            # one run
-lnxdev-pipeline run hello -n 100     # 100 runs, and the failure rate
-lnxdev-pipeline run hello -t 480     # again and again for 480 minutes, for example overnight
+lnxdev-pipeline list                    # the pipelines and all their steps
+lnxdev-pipeline run PL-hello            # one run
+lnxdev-pipeline run PL-hello -n 100     # 100 runs, and the failure rate
+lnxdev-pipeline run PL-hello -t 480     # again and again for 480 minutes, for example overnight
 ```
 
 | Option | Default | What it does |
 |---|---|---|
 | **`-n 100`** | `1` | Number of runs |
 | **`-t 480`** | No limit | Starts no further run after this time, in minutes. Without `-n`, it runs as often as possible |
-| `-b Board-B` | The `device` of the pipeline | Runs on another board, which must be in `boards` of the pipeline |
+| `-b BD-B` | The `device` of the pipeline | Runs on another board, which must be in `boards` of the pipeline |
 | `-i 5` | `0`: as fast as possible | Pause between two runs, in seconds, see [Speed of the Repetition](../pytest_framework.md#speed-of-the-repetition) |
 | `-x` | Off: do all runs | Ends at the first failure |
 | **`-c`** | Off: do all steps | Same build: after a run that passed, only test again |
@@ -581,7 +581,7 @@ lnxdev-pipeline run hello -t 480     # again and again for 480 minutes, for exam
 | `--approved` | Off: it asks | For real hardware without a terminal, only after the user has approved it |
 | `--json` | Off: text | Prints the result as JSON |
 
-They can be combined: `lnxdev-pipeline run hello -n 100 -x -c`.
+They can be combined: `lnxdev-pipeline run PL-hello -n 100 -x -c`.
 
 !!! tip "Long names"
     The short options also have long names, which are easier to read in a script: `-n` is `--repeat`, `-t` is `--minutes`, `-i` is `--interval`, `-x` is `--stop-on-failure`, `-c` is `--continuous`, `-w` is `--wait`, `-b` is `--board`, and `-m` is `--fixture-mode`.
@@ -623,7 +623,7 @@ With `-c`, a run after the first one skips build, deploy, and flash:
 ### Run With MCP
 
 !!! example "Prompt"
-    Lock sim-1, run the hello pipeline, and fix the errors and warnings it reports.
+    Lock BD-Sim-1, run the PL-hello pipeline, and fix the errors and warnings it reports.
 
 | Behavior | Detail |
 |---|---|

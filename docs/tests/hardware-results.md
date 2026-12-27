@@ -74,6 +74,7 @@ A **CT Request** for a real board is here as well: it counts for every design in
     | **Simulation** | The circuit and its tracks, `DV-SIM-*` |
     | **RTL** | The logic of an FPGA, `DV-RTL-*` |
     | **Real Board (HIL)** | Tests with `hil` on a board that names this version in `hw_ids` of `devices.toml`. They count for every design in the board |
+    | **Date, Run Time** | When the job started, and how long all of its runs took. *about*: an older result, for which only the times of the steps are known |
     | `-` | There is no such test for this design, or it has not run yet |
 
 ### Continuous Hardware

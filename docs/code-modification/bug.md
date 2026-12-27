@@ -28,7 +28,7 @@ flowchart LR
     | In the picture | Meaning |
     |---|---|
     | **Known?** | Look first, so that nobody analyzes the same failure twice |
-    | Analysis | With the [Test & Analysis Guide](../linux-analysis.md). A loose cable or a wrong test gets no `BUG_ID` |
+    | Analysis | See [Firmware Analysis](../analysis/firmware.md) and [Linux Analysis](../linux-analysis.md). A loose cable or a wrong test gets no `BUG_ID` |
 
 ## What a Bug Has
 
@@ -36,7 +36,7 @@ flowchart LR
 
 | Part | Example |
 |---|---|
-| **Name** | `BUG-UART-001`: the group of its test, and the next free number |
+| **Name** | `BG-UART-001`: the group of its test, and the next free number |
 | **Test** | `CT-UART-003`, failed in 1 of 1 runs |
 | **Place in the source** | `main/main.c:31` |
 | **Root cause** | Adds 2 instead of 1 |

@@ -38,7 +38,7 @@ flowchart LR
 
 | Field | Type | Meaning |
 |---|---|---|
-| `run_id` | Text | The `RUN_ID`: start and name, such as `20260115-100000-hello` |
+| `run_id` | Text | The `RUN_ID`: start and name, such as `20260115-100000-PL-hello` |
 | `pipeline` | Text | The `PIPELINE_ID`, `CI_ID`, or `CD_ID`; `board-test` for a single test |
 | `directory` | Text | Where the commands ran |
 | `device` | Text or `null` | The `BOARD_ID` in `devices.toml` |
@@ -121,7 +121,7 @@ The folder of a job has **only files**. Each name is `<repetition>-<kind>-<name>
 
 ```bash
 ls ~/workspace/result/<BOARD_ID>/<RUN_ID>/run-*-test-CT-UART-001.json      # one test in all repetitions
-ls ~/workspace/result/<BOARD_ID>/<RUN_ID>/run-037-*                           # everything of one repetition
+ls ~/workspace/result/<BOARD_ID>/<RUN_ID>/run-037-*                        # everything of one repetition
 ```
 
 !!! info "Many repetitions"

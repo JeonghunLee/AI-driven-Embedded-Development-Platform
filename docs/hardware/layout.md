@@ -149,10 +149,10 @@ Take the board of TI, remove what you do not need, and keep the values of the di
 
 ```bash
 cd ~/workspace/mcp/pytest/test_tools
-pcb-python board_design.py blocks                      # 1. which blocks the board has
+pcb-python board_design.py blocks                        # 1. which blocks the board has
 pcb-python board_design.py remove "HDMI INTERFACE" --layout ~/own.kicad_pcb    # 2. what goes away; saves the smaller layout
-pcb-python board_design.py tracks                      # 3. the values to keep
-pcb-python board_design.py tracks --own ~/own.kicad_pcb    # 4. after each change: compare the own layout
+pcb-python board_design.py tracks                        # 3. the values to keep
+pcb-python board_design.py tracks --own ~/own.kicad_pcb  # 4. after each change: compare the own layout
 ```
 
 `pcb-python` is in `~/workspace/mcp/tools`. The report of step 2 for HDMI:

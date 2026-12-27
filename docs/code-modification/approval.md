@@ -48,10 +48,10 @@ flowchart LR
 <br/>
 
 ```bash
-lnxdev-patch list                              # which patches wait for me?
-lnxdev-patch show PATCH-UART-001               # bug, analysis, and change
-lnxdev-patch approve PATCH-UART-001            # shows it again, and asks: type yes
-lnxdev-patch reject PATCH-UART-001 "Too slow"  # with the reason, for the next patch
+lnxdev-patch list                           # which patches wait for me?
+lnxdev-patch show PT-UART-001               # bug, analysis, and change
+lnxdev-patch approve PT-UART-001            # shows it again, and asks: type yes
+lnxdev-patch reject PT-UART-001 "Too slow"  # with the reason, for the next patch
 ```
 
 Then tell the AI agent to go on. Without a terminal, for example when an agent starts it, `approve` ends with an error.
@@ -107,8 +107,8 @@ A regression is an old function that a new change has broken. There is **no spec
 |---|---|---|
 | **After every change** | `lnxdev-board-test run smoke` | Seconds, without a board |
 | **Before a patch is `verified`** | The test of the bug, as often as before | Depends on the bug |
-| **Before the merge** | The pipeline of the board, such as `lnxdev-pipeline run Board-ESP32-Full --approved` | Minutes |
-| A rare failure | `lnxdev-pipeline run Sim-ESP32 -n 100 --continuous` | Longer |
+| **Before the merge** | The pipeline of the board, such as `lnxdev-pipeline run PL-ESP32-Full --approved` | Minutes |
+| A rare failure | `lnxdev-pipeline run PL-Sim-ESP32 -n 100 --continuous` | Longer |
 
 | Question | Answer |
 |---|---|

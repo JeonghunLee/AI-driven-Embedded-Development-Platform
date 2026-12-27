@@ -1,4 +1,4 @@
-"""ESP32: the image for QEMU, and which programs are used. The board itself is tested by the pipelines Sim-ESP32 and Board-ESP32."""
+"""ESP32: the image for QEMU, and which programs are used. The board itself is tested by the pipelines PL-Sim-ESP32 and PL-ESP32."""
 
 import json
 from pathlib import Path
@@ -44,7 +44,7 @@ def test_openocd_of_espressif_only_for_its_boards(tmp_path, monkeypatch):
     monkeypatch.setattr(openocd, "find_tool", lambda name: name)
     other = tmp_path / "board-a.cfg"
     other.write_text("source [find target/stm32f4x.cfg]\n")
-    board = Path(__file__).parents[1] / "configs" / "Board-ESP32.cfg"
+    board = Path(__file__).parents[1] / "configs" / "BD-ESP32.cfg"
     assert openocd.openocd_command(str(other))[0] == "openocd" and openocd.openocd_command(str(board))[0] == "openocd-esp32"
 
 

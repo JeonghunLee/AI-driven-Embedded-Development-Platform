@@ -51,17 +51,17 @@ def test_install_and_update(install):
     }
     assert not [path for path in (workspace / "mcp").rglob("*.py") if "pytest" not in path.parts] and (workspace / "project-main" / "hello.s").exists()
     assert {path.name for path in (workspace / "mcp" / "configs").iterdir()} == {
-        "SKILL.md", "supported_list.txt", "devices.toml", "Board-ESP32.cfg", "server.toml", "pytest.test_equipments.digilent.toml",
+        "SKILL.md", "supported_list.txt", "devices.toml", "BD-ESP32.cfg", "server.toml", "pytest.test_equipments.digilent.toml",
         "pytest.test_equipments.ftdi.toml", "pytest.test_equipments.power_supply.toml", "pytest.test_equipments.saleae.toml",
         "pytest.test_equipments.wifi_sniffer.toml", "examples",
     }
-    assert (workspace / "mcp/configs/examples/Board-ESP32/devices.toml").is_file() and (workspace / "mcp/pipeline_runner/C-Check/src/ring.c").is_file()
+    assert (workspace / "mcp/configs/examples/BD-ESP32/devices.toml").is_file() and (workspace / "mcp/pipeline_runner/PL-C-Check/src/ring.c").is_file()
 
     def pipelines():
         command = [home / ".local/bin/lnxdev-pipeline", "list"]
         return subprocess.run(command, env={**os.environ, "HOME": str(home)}, capture_output=True, text=True, check=True).stdout
 
-    assert f"hello: MOCK sim-1, in {workspace}/project-main" in pipelines()
+    assert f"PL-hello: MOCK BD-Sim-1, in {workspace}/project-main" in pipelines()
     tests = subprocess.run([home / ".local/bin/lnxdev-board-test", "list"], env={**os.environ, "HOME": str(home)}, capture_output=True, text=True)
     assert "CT-UART-001" in tests.stdout and "smoke" in tests.stdout, tests.stderr
     assert "step boot" in pipelines()
@@ -70,7 +70,7 @@ def test_install_and_update(install):
     subprocess.run(pytest_command, cwd=workspace / "project-main", check=True, env={**os.environ, "HOME": str(home)})
 
     # An update keeps what belongs to the server, and a project with another name gets no second folder.
-    settings, hello = workspace / "mcp/configs/server.toml", workspace / "mcp/pipeline_runner/hello/hello.toml"
+    settings, hello = workspace / "mcp/configs/server.toml", workspace / "mcp/pipeline_runner/PL-hello/PL-hello.toml"
     settings.write_text(settings.read_text().replace("project-main", "my-board"))
     hello.write_text("# mine\n" + hello.read_text())
     (workspace / "project-main").rename(workspace / "my-board")
@@ -88,9 +88,9 @@ def test_install_and_update(install):
     second = run("me@server", "--no-service")
     assert second.returncode == 0, second.stdout + second.stderr
     assert "pytest/conftest.py is updated" in second.stdout and conftest.read_text() == newest
-    assert "hello/hello.toml is kept" in second.stdout and "tools/README.md is new" in second.stdout
+    assert "PL-hello/PL-hello.toml is kept" in second.stdout and "tools/README.md is new" in second.stdout
     assert not (workspace / "mcp/configs/README.md").exists() and (workspace / "mcp/configs/examples/README.md").read_text() == "# mine\n"
-    assert (workspace / "mcp/configs/Board-ESP32.cfg").is_file()
+    assert (workspace / "mcp/configs/BD-ESP32.cfg").is_file()
     assert hello.read_text().startswith("# mine") and not (workspace / "project-main").exists()
     assert f"in {workspace}/my-board" in pipelines()
     assert token.read_text() == "secret\n" and token.stat().st_mode & 0o777 == 0o600 and "secret" not in second.stdout

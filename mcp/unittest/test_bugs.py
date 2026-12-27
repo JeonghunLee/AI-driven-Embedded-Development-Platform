@@ -59,7 +59,7 @@ def test_the_tested_build_must_have_the_patch(records, tmp_path):
     failed = ran(tmp_path, job(tmp_path, "first", -5, mode="hil", CT_UART_001=(0, 1)), CD_HELLO_001=f"CI-HELLO-001@{old}")
     patch = records.propose_patch(report(records, failed, commit=old).bug_id, "Wait", DIFF, "claude")
     records.update_patch(patch.patch_id, "approved", "", "", "", "claude")
-    for minutes, build, change, reason in ((1, old, "", "is the build with BUG-UART-001"), (2, other, "", "is not in the commit"), (3, new, other, "not the commit"), (4, None, "", "does not tell which build")):
+    for minutes, build, change, reason in ((1, old, "", "is the build with BG-UART-001"), (2, other, "", "is not in the commit"), (3, new, other, "not the commit"), (4, None, "", "does not tell which build")):
         tested = job(tmp_path, "again", minutes, mode="hil", CT_UART_001=(1, 0))
         if build:
             ran(tmp_path, tested, CD_HELLO_001=f"CI-HELLO-001@{build}")
@@ -81,9 +81,9 @@ def test_a_job_of_the_same_second_is_not_after_the_approval(records, tmp_path):
 def test_from_a_failure_to_a_verified_patch(records, tmp_path):
     failed = job(tmp_path, "first", -5, CT_UART_001=(7, 3), CT_UART_002=(10, 0))
     bug = report(records, failed)
-    assert (bug.bug_id, bug.state, bug.test_ids, bug.failed, bug.runs) == ("BUG-UART-001", "open", ["CT-UART-001"], 3, 10)
+    assert (bug.bug_id, bug.state, bug.test_ids, bug.failed, bug.runs) == ("BG-UART-001", "open", ["CT-UART-001"], 3, 10)
     patch = records.propose_patch(bug.bug_id, "Wait for the end", DIFF, "claude")
-    assert (patch.patch_id, patch.state) == ("PATCH-UART-001", "proposed")
+    assert (patch.patch_id, patch.state) == ("PT-UART-001", "proposed")
     with pytest.raises(ToolError, match="is not finished yet"):
         records.propose_patch(bug.bug_id, "Another one", DIFF, "codex")
     with pytest.raises(ToolError, match="Possible now: approved or rejected"):
@@ -102,19 +102,19 @@ def test_from_a_failure_to_a_verified_patch(records, tmp_path):
     records.update_patch(patch.patch_id, "verified", "", good, "abcdef1", "claude")
     assert records.bug(bug.bug_id).state == "closed" and records.patch(patch.patch_id).commit == "abcdef1"
 
-    page = (tmp_path / BOARD / "bugs" / "BUG-UART-001" / "bug.md").read_text()
-    assert "src/uart.c:42" in page and "It does not wait." in page and "#12" in page and "PATCH-UART-001" in page
+    page = (tmp_path / BOARD / "bugs" / "BG-UART-001" / "bug.md").read_text()
+    assert "src/uart.c:42" in page and "It does not wait." in page and "#12" in page and "PT-UART-001" in page
     folder = tmp_path / "project" / "patches"
-    page = (folder / "PATCH-UART-001.md").read_text()
-    for text in ("BUG-UART-001: UART loses a byte", "It does not wait.", "`src/uart.c:42`", "| failed in 3 of 10 runs | passed in 10 of 10 runs |"):
+    page = (folder / "PT-UART-001.md").read_text()
+    for text in ("BG-UART-001: UART loses a byte", "It does not wait.", "`src/uart.c:42`", "| failed in 3 of 10 runs | passed in 10 of 10 runs |"):
         assert text in page
-    assert "| [PATCH-UART-001](PATCH-UART-001.md) | **verified** | BUG-UART-001" in (folder / "PATCHES.md").read_text()
+    assert "| [PT-UART-001](PT-UART-001.md) | **verified** | BG-UART-001" in (folder / "PATCHES.md").read_text()
     assert "+new" in page and f"passed in {good}" in page
-    assert (folder / "PATCH-UART-001.diff").read_text() == DIFF
-    assert sorted(path.name for path in folder.iterdir()) == ["PATCH-UART-001.diff", "PATCH-UART-001.md", "PATCHES.md"]  # no folders
-    assert report(records, failed).bug_id == "BUG-UART-002"  # it has come back
+    assert (folder / "PT-UART-001.diff").read_text() == DIFF
+    assert sorted(path.name for path in folder.iterdir()) == ["PATCHES.md", "PT-UART-001.diff", "PT-UART-001.md"]  # no folders
+    assert report(records, failed).bug_id == "BG-UART-002"  # it has come back
     with pytest.raises(ToolError, match="is closed"):
-        records.propose_patch("BUG-UART-001", "x", DIFF, "claude")
+        records.propose_patch("BG-UART-001", "x", DIFF, "claude")
 
 
 def test_the_page_tells_what_the_test_checks(records, tmp_path, monkeypatch):
@@ -122,12 +122,12 @@ def test_the_page_tells_what_the_test_checks(records, tmp_path, monkeypatch):
     bug = report(records, job(tmp_path, "first", CT_UART_003=(0, 1)), cause="First line | with a bar\nSecond line")
     records.propose_patch(bug.bug_id, "Fix", DIFF, "claude")
     folder = tmp_path / "project" / "patches"
-    page = (folder / "PATCH-UART-001.md").read_text()
+    page = (folder / "PT-UART-001.md").read_text()
     assert "First line \\| with a bar<br/>Second line" in page and "| Not verified yet |" in page
     assert re.search(r"\| CT-UART-003 \| \w.+ \| failed in 1 of 1 runs", page)
     shutil.rmtree(folder)  # as on a branch without it
-    records.update_patch("PATCH-UART-001", "rejected", "Too slow", "", "", "claude")
-    assert "Too slow" in (folder / "PATCH-UART-001.md").read_text()
+    records.update_patch("PT-UART-001", "rejected", "Too slow", "", "", "claude")
+    assert "Too slow" in (folder / "PT-UART-001.md").read_text()
     with pytest.raises(ToolError, match="There is no project"):
         Records(tmp_path, tmp_path / "none" / "patches").propose_patch(bug.bug_id, "Fix", DIFF, "claude")
 
@@ -136,9 +136,9 @@ def test_a_number_of_the_project_is_not_used_again(records, tmp_path):
     """The results of the server can be deleted, but the project still has the patch."""
     folder = tmp_path / "project" / "patches"
     folder.mkdir(parents=True, exist_ok=True)
-    (folder / "PATCH-UART-004.md").write_text("x")
+    (folder / "PT-UART-004.md").write_text("x")
     bug = report(records, job(tmp_path, "first", CT_UART_001=(0, 1)))
-    assert records.propose_patch(bug.bug_id, "Fix", DIFF, "claude").patch_id == "PATCH-UART-005"
+    assert records.propose_patch(bug.bug_id, "Fix", DIFF, "claude").patch_id == "PT-UART-005"
 
 
 def test_a_rejected_patch_stays(records, tmp_path):
@@ -148,7 +148,7 @@ def test_a_rejected_patch_stays(records, tmp_path):
         records.update_patch(first, "rejected", " ", "", "", "claude")
     records.update_patch(first, "rejected", "Too slow", "", "", "claude")
     second = records.propose_patch(bug.bug_id, "Two", DIFF, "claude").patch_id
-    assert records.bug(bug.bug_id).patches == [first, second] == ["PATCH-USB-001", "PATCH-USB-002"]
+    assert records.bug(bug.bug_id).patches == [first, second] == ["PT-USB-001", "PT-USB-002"]
     assert "Too slow" in records.patch(first).history[-1] and records.bug(bug.bug_id).state == "open"
 
 
@@ -178,10 +178,10 @@ def test_only_real_jobs_and_names(records, tmp_path):
     for name in ("../x", "20260101-000000-none"):
         with pytest.raises(ToolError, match=re.escape(name)):
             report(records, name)
-    with pytest.raises(ToolError, match="must look like BUG-UART-001"):
+    with pytest.raises(ToolError, match="must look like BG-UART-001"):
         records.bug("../../x")
-    with pytest.raises(ToolError, match="There is no BUG-UART-009"):
-        records.propose_patch("BUG-UART-009", "x", DIFF, "claude")
+    with pytest.raises(ToolError, match="There is no BG-UART-009"):
+        records.propose_patch("BG-UART-009", "x", DIFF, "claude")
     with pytest.raises(ToolError, match="needs? result_dir"):
         Records(None)
     bug = report(records, job(tmp_path, "first", CT_UART_001=(0, 1)))
@@ -198,7 +198,7 @@ def test_the_answer_to_an_issue_names_only_the_id(records, tmp_path, monkeypatch
     class Job:
         tests = {"CT-UART-001": {"failed": 1}}
 
-    assert issues._known_bugs(Job) == ["`BUG-UART-001`"]
+    assert issues._known_bugs(Job) == ["`BG-UART-001`"]
     Job.tests = {"CT-UART-001": {"failed": 0}}
     assert issues._known_bugs(Job) == []
     monkeypatch.setattr(issues, "load_result_dir", lambda: None)

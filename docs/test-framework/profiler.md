@@ -97,14 +97,14 @@ Shows in which functions the firmware spends its time.
 | Checked with | `CT-PROFILE-001` |
 
 !!! example "Prompt"
-    Flash hello.elf on sim-1 and show in which functions it spends its time.
+    Flash hello.elf on BD-Sim-1 and show in which functions it spends its time.
 
 !!! note "Limits"
     It needs the symbols in the ELF file. QEMU does not model cycle timing, so compare shares, not durations.
 
 #### On a Real Board
 
-Name the ELF file that runs on the board: `profile_firmware("Board-ESP32", 25, "/.../esp32_test.elf")`. In a pipeline, `step hot-spots --profile 25` knows it already.
+Name the ELF file that runs on the board: `profile_firmware("BD-ESP32", 25, "/.../esp32_test.elf")`. In a pipeline, `step hot-spots --profile 25` knows it already.
 
 | About | Details |
 |---|---|
@@ -114,7 +114,7 @@ Name the ELF file that runs on the board: `profile_firmware("Board-ESP32", 25, "
 | **Wrong firmware** | An ESP32 tells the checksum of its firmware. If it is another build, nothing is measured, because the names would be wrong |
 
 !!! example "Screen: hot spots of the real ESP32"
-    The result of `step hot-spots --profile 10` in the pipeline `Board-ESP32`. The colors were added for this page.
+    The result of `step hot-spots --profile 10` in the pipeline `PL-ESP32`. The colors were added for this page.
 
     ![Shares of the functions: esp_cpu_wait_for_intr 88.6 percent, busy 10.2 percent, and two others with 0.6 percent](../imgs/profiler_hot_spots.png)
 
@@ -415,7 +415,7 @@ Sends data as fast as possible, and measures how much arrives.
 
 #### iperf3 With a Linux Board
 
-The server receives, and the board sends. So the board needs no open port. The steps are from the pipeline `Sim-Linux`:
+The server receives, and the board sends. So the board needs no open port. The steps are from the pipeline `PL-Sim-Linux`:
 
 ```bash
 iperf3 -s -1 -B 127.0.0.1 -p "$port" > "$RUN_PREFIX-log-iperf3-server.txt" &      # the server, for one test

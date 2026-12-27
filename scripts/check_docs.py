@@ -16,6 +16,10 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 OLD_WORDS = {"Set Up": "Setup", "Set up": "Setup, or Create", "Supported Tests": "Pytest", "Repeat Tests]": "GitHub Issue-driven Workflow]", "Repeat with GitHub Issues": "GitHub Issue-driven Workflow"}
+WRONG_LETTERS = {  # what begins with PL- is a pipeline, and with BD- a board
+    r"pipeline_runner/(?!PL-|<)[\w-]+/|lnxdev-pipeline run (?!PL-|CI-|CD-|<|\")\w[\w-]*|BD-[\w<>-]+\.sh|pipeline:(?!PL-|<)\w[\w-]*|\[pipelines\.(?!PL-)|pipeline_runner/<name>": "PL- in the name of the pipeline",
+    r"\[devices\.(?!BD-|<)[\w-]+|devices\.PL-|device = \"(?!BD-|<)|PL-[\w<>-]+\.cfg|<board>\.cfg|result/PL-": "BD- in the name of the board",
+}
 MENU_NAMES = {"Pipeline": "Pipeline Runner", "Workspace": "Check Workspace", "Profiling": "Profilers"}  # or in small letters
 
 
@@ -176,6 +180,8 @@ def problems() -> list[str]:
                 if name not in commands and not name.startswith("lnxdev-sub_mcp"):
                     found.append(f"{where} the command {name} does not exist")
             found += [f"{where} write {new} instead of {word}" for word, new in OLD_WORDS.items() if word in line and "RULE_" not in where]
+            if "still finds" not in line:
+                found += [f"{where} write {hint}: {match[0]}" for wrong, hint in WRONG_LETTERS.items() for match in re.finditer(wrong, line)]
             found += [f"{where} the menu says {new}, not {name}" for name, new in MENU_NAMES.items() if f"[{name}](" in line]
     listed = set(re.findall(r"^\|[^|]*\| `([a-z_]+)` \|", read("docs/tools/overview.md"), re.MULTILINE))
     found += [f"docs/tools/overview.md: the tool {name} is missing" for name in sorted(tools() - listed)]

@@ -101,10 +101,10 @@ Tell the server that a shell of Linux is open on the serial port:
 
 ```toml
 # devices.toml
-[devices.Board-Linux]
+[devices.BD-Linux]
 serial = "/dev/ttyUSB0"
 console = "linux"            # Linux answers on this port
-console_login = { user = "root", password_file = "~/.config/lnxdev-mcp/Board-Linux.password" }   # optional: if it asks for a login
+console_login = { user = "root", password_file = "~/.config/lnxdev-mcp/BD-Linux.password" }   # optional: if it asks for a login
 ssh = "root@board.example"   # optional: used if the console does not answer
 ```
 
@@ -114,7 +114,7 @@ ssh = "root@board.example"   # optional: used if the console does not answer
 If the board shows `login:`, write its password into a file on the server that only your account can read:
 
 ```bash
-(umask 077; read -rsp "Password: " word; printf '%s\n' "$word" > ~/.config/lnxdev-mcp/Board-Linux.password)
+(umask 077; read -rsp "Password: " word; printf '%s\n' "$word" > ~/.config/lnxdev-mcp/BD-Linux.password)
 ```
 
 | `console_login` | Default | Meaning |
@@ -126,7 +126,7 @@ If the board shows `login:`, write its password into a file on the server that o
     It is never written into `devices.toml`, a log, a result, or the saved settings, and an AI agent does not see it. A file that other accounts can read is refused. A login that fails is not tried again by itself, so that the account does not get locked.
 
 !!! tip "Try it without a board"
-    [`Sim-Linux`](tools/virtual-board.md#virtual-board-with-linux) is a virtual ARM64 board whose Linux answers on the console.
+    [`BD-Sim-Linux`](tools/virtual-board.md#virtual-board-with-linux) is a virtual ARM64 board whose Linux answers on the console.
 
 ### dmesg
 
@@ -134,7 +134,7 @@ Shows what the kernel and its drivers have reported.
 
 | About | Details |
 |---|---|
-| **AI agent** | `get_kernel_log()` for this server, `get_kernel_log("Board-Linux")` for a board that is locked |
+| **AI agent** | `get_kernel_log()` for this server, `get_kernel_log("BD-Linux")` for a board that is locked |
 | `level` | `err`, `warn` (default), or `info` |
 | `limit` | The newest 100 messages, up to 1000. **`older_not_shown`** in the answer says how many more there are |
 | Always shown | A lost USB device, a program that crashed, full memory, and a disk error, also if the kernel gives them a low level |
@@ -155,7 +155,7 @@ Shows what the kernel and its drivers have reported.
     Then **every** user of the server can read them. Without it, everything else still works, only `get_kernel_log` and `diagnose.dmesg` of the server do not. A board is not affected.
 
 !!! example "Prompt"
-    The test on Board-Linux failed. Read its kernel log first, and tell me whether a driver is the cause.
+    The test on BD-Linux failed. Read its kernel log first, and tell me whether a driver is the cause.
 
 ### /proc and /sys
 
@@ -163,7 +163,7 @@ Shows how the kernel is doing at this moment.
 
 | About | Details |
 |---|---|
-| **AI agent** | `get_kernel_state()`, or `get_kernel_state("Board-Linux")` |
+| **AI agent** | `get_kernel_state()`, or `get_kernel_state("BD-Linux")` |
 | **In a pipeline** | Automatically after a failure. The files are `run-001-log-dmesg.log` and `run-001-log-proc-sys.log`; the report names only what is unusual |
 | Other files of `/proc` and `/sys` | [`collect_logs`](tools/local-llm.md), or `step info --uart "cat /proc/interrupts"` |
 

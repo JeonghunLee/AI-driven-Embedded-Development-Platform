@@ -211,8 +211,8 @@ flowchart LR
 | `pipeline` | What happens |
 |---|---|
 | **A `CI_ID`**, such as `CI-HELLO-001` | The same as `lnxdev-pipeline run CI-HELLO-001` |
-| A table `[pipelines.<name>.build]` in `devices.toml` | Only its `build` steps run |
-| A pipeline with a script, such as `hello` | Refused: its steps are known only while it runs. Use its `CI_ID` |
+| A table `[pipelines.PL-<name>.build]` in `devices.toml` | Only its `build` steps run |
+| A pipeline with a script, such as `PL-hello` | Refused: its steps are known only while it runs. Use its `CI_ID` |
 | A `CD_ID` | Refused: it writes onto a board |
 
 - The same pipeline never builds twice in one directory at the same time, also not while a pipeline run uses it.
@@ -450,7 +450,7 @@ A Digilent device needs the [Adept Runtime and WaveForms](https://digilent.com/r
     | **`usbipd`** | Passes the USB device on to WSL. Without it, WSL has no board and no instrument |
     | **USBPcap** | Records USB on Windows. Wireshark can install it |
 
-    **The two do not work together**; `usbipd` reports this itself. One PC with both has stopped with a **blue screen** (`0x139`) twice, and unsaved work is lost then.
+    **The two do not work together**; `usbipd` reports this itself. One PC with both has stopped with a **blue screen** twice (`0x139` and `0x10D`), and unsaved work is lost then.
 
     1. **Best: use a PC with Linux.** It needs neither of the two: Linux sees USB directly, and records it with `usbmon`. See [Why Linux](../why-linux.md).
     2. If it has to be WSL, **remove USBPcap first**. Wireshark still records networks without it.
@@ -563,11 +563,11 @@ step spectrum --max hz=1010 matlab -batch "run('analysis/spectrum.m')"
 The tests `CT-BENCH-*` switch a board on and measure it with its power supply, a Saleae logic analyzer, and other instruments with SCPI. What they measure is decided by the **limits of the board** in `devices.toml`: a test without a limit is left out of the group and named in the output.
 
 ```toml
-[devices.board-a]
+[devices.BD-A]
 power = { supply = "psu-1", channel = 1, max_current = 0.5 }
 equipments = ["saleae", "dmm-1"]          # locked together with the board
 
-[devices.board-a.limits]
+[devices.BD-A.limits]
 voltage = { min = 3.2, max = 3.4 }
 D0_hertz = { min = 990, max = 1010 }
 D0_first_edge = { max = 0.3 }

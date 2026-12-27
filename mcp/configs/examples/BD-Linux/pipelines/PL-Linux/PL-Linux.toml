@@ -1,0 +1,3 @@
+# Settings of the pipeline "PL-Linux". Its steps are in PL-Linux.sh.
+device = "BD-Linux"
+timeout_seconds = 600

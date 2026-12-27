@@ -22,9 +22,9 @@ def test_lists_have_exactly_what_exists():
     for option in ("- CT-UART-001", "- CT-FTDI-*", "- CT-FTDI-016", "- CT-DIGILENT-028"):
         assert f"        {option}\n" in form
     other = PIPELINES.read_text(encoding="utf-8")
-    assert "        - hello\n" in other and "| Board-ESP32 | Builds the test firmware" in other
+    assert "        - PL-hello\n" in other and "| PL-ESP32 | Builds the test firmware" in other
     assert "| CI-ESP32-001, CD-ESP32-001, CT-UART-002, CT-UART-003, CT-JTAG-*, CT-ESP32-001" in other
-    assert "DV-" not in form and "        - PCB-Check\n" in other and "        - FPGA-Check\n" in other  # a design has a form of its own
+    assert "DV-" not in form and "        - PL-PCB-Check\n" in other and "        - PL-FPGA-Check\n" in other  # a design has a form of its own
     assert "PIPELINE_ID" not in form and "label: CT_ID" not in other  # nobody can choose both
 
 
@@ -52,13 +52,13 @@ def test_title_and_labels_show_the_choices_of_a_test():
 
 
 def test_title_and_labels_show_the_choices_of_a_pipeline():
-    title, labels = "[PIPELINE-REQUEST] hello", "pipeline:hello,repeat:10"
-    assert title_of("[PIPELINE-REQUEST] ", pipeline="hello") == [title, labels]
-    assert title_of("[PIPELINE-REQUEST] new compiler", pipeline="hello", server="Server-JH") == [f"{title}: new compiler", labels + ",server:Server-JH"]
-    assert title_of("[PIPELINE-REQUEST] hello: new compiler", pipeline="hello") == [f"{title}: new compiler", labels]  # not twice
-    assert title_of("[PIPELINE-REQUEST] hello", pipeline="hello") == [title, labels]
+    title, labels = "[PIPELINE-REQUEST] PL-hello", "pipeline:PL-hello,repeat:10"
+    assert title_of("[PIPELINE-REQUEST] ", pipeline="PL-hello") == [title, labels]
+    assert title_of("[PIPELINE-REQUEST] new compiler", pipeline="PL-hello", server="Server-JH") == [f"{title}: new compiler", labels + ",server:Server-JH"]
+    assert title_of("[PIPELINE-REQUEST] PL-hello: new compiler", pipeline="PL-hello") == [f"{title}: new compiler", labels]  # not twice
+    assert title_of("[PIPELINE-REQUEST] PL-hello", pipeline="PL-hello") == [title, labels]
     assert title_of("[PIPELINE-REQUEST]", pipeline="$(touch x)") == [""]  # not a choice of the form
-    assert title_of("[PIPELINE-REQUEST]", pipeline="hello", test_id="CT-UART-001") == [title, labels]  # a CT_ID is not looked at
+    assert title_of("[PIPELINE-REQUEST]", pipeline="PL-hello", test_id="CT-UART-001") == [title, labels]  # a CT_ID is not looked at
 
 
 def test_title_and_labels_of_a_ci_id_and_a_cd_id():
@@ -78,9 +78,9 @@ def test_title_and_labels_of_a_design_and_a_patch():
     assert title_of("[HARDWARE-REQUEST] new layout", hw="HW-FILTER-001", runs="1") == ["[HARDWARE-REQUEST] HW-FILTER-001: new layout", "hw:HW-FILTER-001,repeat:1"]
     assert title_of("[HARDWARE-REQUEST]", hw="HW-NONE-001", runs="1") == title_of("[HARDWARE-REQUEST]", hw="HW-FILTER-001", runs="50") == [""]
     form = "[PATCH-REQUEST]"
-    assert title_of(form, record="PATCH-UART-001", runs="As often as before", server="Server-JH") == [f"{form} PATCH-UART-001", "patch:PATCH-UART-001,server:Server-JH"]
-    assert title_of(f"{form} again", record="BUG-UART-001", runs="50") == [f"{form} BUG-UART-001: again", "bug:BUG-UART-001,repeat:50"]
-    for wrong in ("PATCH-UART-001,test:repeat", "UART", "_No response_", ""):
+    assert title_of(form, record="PT-UART-001", runs="As often as before", server="Server-JH") == [f"{form} PT-UART-001", "patch:PT-UART-001,server:Server-JH"]
+    assert title_of(f"{form} again", record="BG-UART-001", runs="50") == [f"{form} BG-UART-001: again", "bug:BG-UART-001,repeat:50"]
+    for wrong in ("PT-UART-001,test:repeat", "UART", "_No response_", ""):
         assert title_of(form, record=wrong) == [""]
 
 

@@ -144,7 +144,7 @@ def test_examples(make, plug, tmp_path, name):  # noqa: F811
     """Every example fits to a new installation, keeps what is there, and adds nothing twice."""
     folder, run = make
     shutil.copytree(EXAMPLES, folder / "examples")
-    shutil.copy(EXAMPLES.parent / "Board-ESP32.cfg", folder)
+    shutil.copy(EXAMPLES.parent / "BD-ESP32.cfg", folder)
     pipelines = tmp_path / "pipelines"
     (folder / "server.toml").write_text(f'pipelines_dir = "{pipelines}"\n[folders]\nmcp = "{tmp_path}"\nproject = "{tmp_path}"\n')
     pipelines.mkdir()
@@ -161,7 +161,7 @@ def test_examples(make, plug, tmp_path, name):  # noqa: F811
     good, bad = load_pipelines()
     assert not bad and set(good) == {path.stem for path in (EXAMPLES / name).glob("pipelines/*/*.toml")}
     assert not any(entry.allow_outputs for entry in devices.values())
-    assert ("psu.example" in output.split("Set these")[-1]) == (name in ("Board-Linux", "Board-Bench"))
+    assert ("psu.example" in output.split("Set these")[-1]) == (name in ("BD-Linux", "BD-Bench"))
     code, output = run("--example", name, "--write")
     assert code == 0 and "Nothing to add" in output and load_config().devices == devices
 
@@ -169,11 +169,11 @@ def test_examples(make, plug, tmp_path, name):  # noqa: F811
 def test_example_with_the_connected_adapter(make, plug, tmp_path):  # noqa: F811
     folder, run = make
     shutil.copytree(EXAMPLES, folder / "examples")
-    shutil.copy(EXAMPLES.parent / "Board-ESP32.cfg", folder)
+    shutil.copy(EXAMPLES.parent / "BD-ESP32.cfg", folder)
     (folder / "server.toml").write_text(f'[folders]\nmcp = "{tmp_path}"\n')
     plug("1-2", "0403:6010", ["ttyUSB7"], manufacturer="FTDI", product="Dual RS232-HS", bcdDevice="0700")
-    assert run("--example", "Board-ESP32", "--write")[0] == 0
-    assert "ttyUSB1" not in load_config().devices["Board-ESP32"].serial
+    assert run("--example", "BD-ESP32", "--write")[0] == 0
+    assert "ttyUSB1" not in load_config().devices["BD-ESP32"].serial
     assert run("--example", "nothing")[0] == 1
 
 
@@ -192,7 +192,7 @@ def test_templates_of_the_skill_are_correct_settings(tmp_path, monkeypatch):
     (tmp_path / "server.toml").write_text(f'[folders]\nmcp = "{tmp_path}"\n{server}')
     monkeypatch.setenv("LNXDEV_MCP_CONFIG", str(tmp_path / "devices.toml"))
     devices = config.load_config().devices
-    assert devices["board-a"].power.supply == "psu-1" and devices["board-a"].equipments == ["ft2232"]
+    assert devices["BD-A"].power.supply == "psu-1" and devices["BD-A"].equipments == ["ft2232"]
     assert config.load_db_branch_config().server == "server-a"
     # A wrong name in these entries gives no message, so look at the names here.
     known = {field.name for field in dataclasses.fields(config.DeviceEntry)}

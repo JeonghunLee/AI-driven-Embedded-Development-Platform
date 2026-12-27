@@ -42,9 +42,9 @@ flowchart LR
 !!! info "Who asks: always through the Main MCP"
     | Request from | How it reaches the Main MCP | Example |
     |---|---|---|
-    | **AI Agent** | Through SSH, with an MCP tool or the command | `run_pipeline("Board-ESP32")` |
-    | **GitHub Issue** | The program `lnxdev-mcp-issues` on the server brings the request, see [GitHub Issue-driven Workflow](../tools/repeat-tests.md) | Labels `pipeline:Board-ESP32` and `test:repeat` |
-    | **Pipeline command** | You in a terminal, or cron. The command registers itself at the Main MCP | `lnxdev-pipeline run Board-ESP32` |
+    | **AI Agent** | Through SSH, with an MCP tool or the command | `run_pipeline("PL-ESP32")` |
+    | **GitHub Issue** | The program `lnxdev-mcp-issues` on the server brings the request, see [GitHub Issue-driven Workflow](../tools/repeat-tests.md) | Labels `pipeline:PL-ESP32` and `test:repeat` |
+    | **Pipeline command** | You in a terminal, or cron. The command registers itself at the Main MCP | `lnxdev-pipeline run PL-ESP32` |
 
     The **Main MCP** registers each job with its `RUN_ID`, gives a board to only one job at a time, and knows the results of all of them. The Sub MCPs are left out in the picture: a pipeline runs its steps itself.
 
@@ -64,7 +64,7 @@ flowchart LR
 | **CI_ID** | Build and verify one source, and keep the build | `CI-ESP32-001` |
 | **CD_ID** | Bring this build onto one board | `CD-ESP32-001` |
 | **CT_ID** | Check one function, once or many times | `CT-UART-001` |
-| **PIPELINE_ID** | Several of them in a fixed order | `Board-ESP32` |
+| **PIPELINE_ID** | Several of them in a fixed order | `PL-ESP32` |
 
 Every other ID, how the names are built, and where each result is kept: **[ID Structure](../ids.md)**.
 
@@ -82,7 +82,7 @@ A `PIPELINE_ID` contains what you want:
 The script of a pipeline names them instead of the single commands:
 
 ```bash
-# my-board/my-board.sh, with device = "Board-ESP32" in my-board.toml
+# PL-my-board/PL-my-board.sh, with device = "BD-ESP32" in PL-my-board.toml
 step build --ci CI-ESP32-001
 step flash --cd CD-ESP32-001
 step test  --test "CT-UART-*,CT-JTAG-*"
@@ -112,7 +112,7 @@ CD needs no source and no toolchain, only the build that CI has kept:
 
 | Part | Meaning |
 |---|---|
-| `result/Board-ESP32/builds/CI-ESP32-001/6a48ae7/` | The kept build: `CI_ID`, then the commit of the source |
+| `result/BD-ESP32/builds/CI-ESP32-001/6a48ae7/` | The kept build: `CI_ID`, then the commit of the source |
 | `CD-ESP32-001` | Deploys the newest build of its `CI_ID` that has passed |
 | `CD-ESP32-001@6a48ae7` | Deploys the build of this commit, for example to go back to the one of last week |
 
@@ -136,8 +136,8 @@ CD needs no source and no toolchain, only the build that CI has kept:
 
 | ID | What it is | Example |
 |---|---|---|
-| **BUG_ID** | A problem that has to be fixed: the `CT_ID` that shows it, where in the source, and why | `BUG-UART-001` |
-| **PATCH_ID** | The change of the target source that fixes this bug | `PATCH-UART-001` |
+| **BUG_ID** | A problem that has to be fixed: the `CT_ID` that shows it, where in the source, and why | `BG-UART-001` |
+| **PATCH_ID** | The change of the target source that fixes this bug | `PT-UART-001` |
 
 ```mermaid
 flowchart LR
@@ -181,13 +181,13 @@ Tried on 2026-12-27 with a real ESP32 on an ESP-Prog, through UART and JTAG. A m
 | 2. Test it | `CT-UART-002`, `CT-UART-003`, `CT-JTAG-*`, `CT-ESP32-*` | 12 tests passed |
 | 3. Build and flash the one with the mistake | The same `CI_ID` and `CD_ID` | Passed: it builds and starts, so CI and CD do not see the mistake |
 | 4. Test it | `CT-UART-003` | **Failed**: `3, 5, 6, 7, 9, 10`, so 4 and 8 are missing |
-| 5. Write down the cause | `BUG-UART-001` | `main.c`, line 31: adds 2 instead of 1 |
-| 6. Propose the change | `PATCH-UART-001` | Approved by the user |
+| 5. Write down the cause | `BG-UART-001` | `main.c`, line 31: adds 2 instead of 1 |
+| 6. Propose the change | `PT-UART-001` | Approved by the user |
 | 7. Build, flash, and test again | The same IDs | **Passed**: the patch is `verified`, the bug is `closed` |
 | 8. Go back to the first build | `CD-ESP32-001@<build>` | Passed, without building it again |
 
 !!! success "What this shows"
-    A firmware can build and start, and still be wrong. Only CT has found it, and the same test has proven the patch. The virtual ESP32 (`Sim-ESP32`) finds the same mistake without a board.
+    A firmware can build and start, and still be wrong. Only CT has found it, and the same test has proven the patch. The virtual ESP32 (`BD-Sim-ESP32`) finds the same mistake without a board.
 
 ### What Belongs to Which ID
 
@@ -201,9 +201,9 @@ Tried on 2026-12-27 with a real ESP32 on an ESP-Prog, through UART and JTAG. A m
 | **Root Cause Analysis** | **`BUG_ID`** | `bug.md`: why it fails, written by an AI agent | Works |
 | **Recommended Fix** | **`PATCH_ID`** | `<PATCH_ID>.md` and `<PATCH_ID>.diff`: the change, its history, and in tables its `BUG_ID`, each `CT_ID` with what it tests and its result before and after, and the analysis | Works |
 
-The files of the first four are in `result/<BOARD_ID>/<RUN_ID>/`, and start with the repetition, such as `run-001-test-CT-UART-001.json`. Bugs and patches do not belong to a single job, so they are next to the jobs of the board: `result/Board-ESP32/bugs/BUG-UART-001/`, and in your project `patches/PATCH-UART-001.md`. The table `patches/PATCHES.md` lists all patches, and the site shows them in [Patch Results](../tests/patch-results.md).
+The files of the first four are in `result/<BOARD_ID>/<RUN_ID>/`, and start with the repetition, such as `run-001-test-CT-UART-001.json`. Bugs and patches do not belong to a single job, so they are next to the jobs of the board: `result/BD-ESP32/bugs/BG-UART-001/`, and in your project `patches/PT-UART-001.md`. The table `patches/PATCHES.md` lists all patches, and the site shows them in [Patch Results](../tests/patch-results.md).
 
 Their states are in [BUG Management](../code-modification/bug.md#states) and [PATCH Management](../code-modification/patch.md#states), and what the server checks in [Approval & Verification](../code-modification/approval.md).
 
 !!! success "Next"
-    Start with [CI](ci.md), or run the ready pipeline `hello` with the [Pipeline Runner](../tools/pipeline.md).
+    Start with [CI](ci.md), or run the ready pipeline `PL-hello` with the [Pipeline Runner](../tools/pipeline.md).

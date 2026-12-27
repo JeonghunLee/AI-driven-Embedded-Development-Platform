@@ -11,7 +11,7 @@ from pipeline_runner.job_logs import MOST_CHARACTERS, read_log
 
 @pytest.fixture
 def job(tmp_path):
-    folder = tmp_path / "result" / "board-a" / "20260115-100000-hello"
+    folder = tmp_path / "result" / "board-a" / "20260115-100000-PL-hello"
     folder.mkdir(parents=True)
     (folder / "run-001-log-uart.log").write_text("".join(f"tick {number}\n" for number in range(1, 5001)) + "Error: i2c\n")
     (folder / "run-001-test-a.vcd").write_bytes(b"\0")

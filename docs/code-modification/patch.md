@@ -76,7 +76,7 @@ push = false
 | | `"auto"` | A patch is approved at once, and nobody is asked. The history of the patch says so |
 | **`apply`** | **`"source"`** (default) | The files of the source are changed |
 | | `"yocto"` | Only the patch file is added to a recipe. The source stays as it is |
-| **`branch`** | **`true`** (default) | Each patch gets a branch of its own, such as `fix/patch-uart-001`, from the present commit |
+| **`branch`** | **`true`** (default) | Each patch gets a branch of its own, such as `fix/pt-uart-001`, from the present commit |
 | | `false` | The branch that is checked out is used |
 | **`commit`** | **`false`** (default), `true` | Commit the change, with its page in `patches/` |
 | **`push`** | **`false`** (default), `true` | Push the branch to `origin`. Needs `commit = true` |
@@ -100,12 +100,12 @@ Yocto applies patches itself while it builds. So the patch is only added, and th
 
 ```text
 meta-app/recipes-app/hello/
-├── hello_%.bbappend              # gets the line SRC_URI += "file://PATCH-UART-001.patch"
+├── hello_%.bbappend              # gets the line SRC_URI += "file://PT-UART-001.patch"
 └── files/
-    └── PATCH-UART-001.patch      # new
+    └── PT-UART-001.patch         # new
 ```
 
-The agent names the recipe, `apply_patch(patch_id="PATCH-UART-001", recipe="meta-app/recipes-app/hello/hello_%.bbappend")`. It has to be in the project. A `.bbappend` without `FILESEXTRAPATHS` gets this line too, because Yocto would not find the file otherwise.
+The agent names the recipe, `apply_patch(patch_id="PT-UART-001", recipe="meta-app/recipes-app/hello/hello_%.bbappend")`. It has to be in the project. A `.bbappend` without `FILESEXTRAPATHS` gets this line too, because Yocto would not find the file otherwise.
 
 !!! note "Paths in the patch"
     Yocto applies it in the source folder of the recipe (`S`). So the paths in the diff start there, such as `a/src/uart.c`.
@@ -122,8 +122,8 @@ The commit message names both, also with `commit = true`, so that Git still show
 ```text
 fix: wait for the end of the UART transfer
 
-Bug: BUG-UART-001
-Patch: PATCH-UART-001
+Bug: BG-UART-001
+Patch: PT-UART-001
 ```
 
 The patch is kept in your project, so that it stays with the source:
@@ -131,9 +131,9 @@ The patch is kept in your project, so that it stays with the source:
 ```text
 project-main/
 └── patches/
-    ├── PATCHES.md             # one table with all patches
-    ├── PATCH-UART-001.md      # BUG_ID, CT_ID or DV_ID, what it tests, before and after, analysis
-    └── PATCH-UART-001.diff    # the change
+    ├── PATCHES.md          # one table with all patches
+    ├── PT-UART-001.md      # BUG_ID, CT_ID or DV_ID, what it tests, before and after, analysis
+    └── PT-UART-001.diff    # the change
 ```
 
 !!! info "Commit this folder"

@@ -107,7 +107,7 @@ Then open a second VS Code window **on the server**, with **Remote-SSH: Connect 
 |---|---|---|---|
 | **4** | **The Main MCP runs** | `Main MCP: Status` | `The Main MCP is running`, and `idle` for your boards |
 | **5** | A test works, without hardware | `Board Test: Run` with `CT-UART-001` | `0 of 1 runs failed` |
-| **6** | A whole pipeline works | `Pipeline: Run` with `hello` | `passed` for every step; needs the tools of the [Virtual Board](tools/virtual-board.md) |
+| **6** | A whole pipeline works | `Pipeline: Run` with `PL-hello` | `passed` for every step; needs the tools of the [Virtual Board](tools/virtual-board.md) |
 | **7** | The agent is connected | No task: `claude mcp list` on your PC | `lnxdev` with `Connected` |
 
 | You see | Cause | What to do |
@@ -143,7 +143,7 @@ They use the installed server. Run them in the window **on the server**:
 | `Board Test: List` | Shows all [tests](pytest_framework.md) and your own groups | `lnxdev-board-test list` |
 | **`Board Test: Run`** | Asks for a CT_ID and the number of runs, and runs it without hardware (`mock`) | `lnxdev-board-test run CT-UART-001` |
 | `Pipeline: List` | Shows the [pipelines](tools/pipeline.md) and their steps | `lnxdev-pipeline list` |
-| **`Pipeline: Run`** | Asks for a pipeline and the number of runs, and runs it | `lnxdev-pipeline run hello` |
+| **`Pipeline: Run`** | Asks for a pipeline and the number of runs, and runs it | `lnxdev-pipeline run PL-hello` |
 
 ### Documentation Tasks
 
@@ -198,7 +198,7 @@ The same installation in a terminal, without VS Code. You clone this repository 
         python3 scripts/install_server.py --local
         ```
 
-4. Describe your boards on the server in `~/workspace/mcp/configs/devices.toml`, see [Device Locks](tools/device-locks.md#register-devices). A virtual board and the pipeline `hello` are already there. For an ESP32, a board with Linux, or a bench, start with the [example settings](workspace.md#example-settings). For a server that had settings before, take its [saved settings](tests/remote-server.md#saved-settings).
+4. Describe your boards on the server in `~/workspace/mcp/configs/devices.toml`, see [Device Locks](tools/device-locks.md#register-devices). A virtual board and the pipeline `PL-hello` are already there. For an ESP32, a board with Linux, or a bench, start with the [example settings](workspace.md#example-settings). For a server that had settings before, take its [saved settings](tests/remote-server.md#saved-settings).
 
 | The script | On the server |
 |---|---|

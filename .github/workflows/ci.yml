@@ -16,7 +16,7 @@ concurrency:
 jobs:
   repository:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20  # some computers of GitHub need a little more than 10
     steps:
       - uses: actions/checkout@v7
         with:

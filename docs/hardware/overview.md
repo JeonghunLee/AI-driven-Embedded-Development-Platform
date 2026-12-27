@@ -65,7 +65,7 @@ flowchart LR
 !!! info "What the picture shows"
     | ID | Stands for | Example |
     |---|---|---|
-    | **BOARD_ID** | The **whole board**, real or virtual | `Board-ESP32` |
+    | **BOARD_ID** | The **whole board**, real or virtual | `BD-ESP32` |
     | **HW_ID** | **One design** in it, with its version | `HW-FILTER-001` |
     | **DV_ID** | One **check of an `HW_ID`**, on files | `DV-DRC-001` |
     | **CT_ID** | One **test of the whole board** | `CT-UART-001` |
@@ -152,7 +152,7 @@ tests = ["DV-DRC-008"]
 A finished board names **all designs in it** in `devices.toml`. Then its tests with real hardware appear beside the checks of each design:
 
 ```toml
-[devices.board-a]
+[devices.BD-A]
 hw_ids = ["HW-AM62A7-002", "HW-FILTER-001"]
 ```
 
@@ -165,12 +165,12 @@ The rules are in [BOARD_ID, HW_ID, and DV_ID](#board_id-hw_id-and-dv_id).
 ```bash
 lnxdev-board-test run "DV-*"          # all checks of all designs
 lnxdev-board-test run "DV-ERC-*"      # only one kind
-lnxdev-pipeline run PCB-Check         # circuit diagram, layout, simulation, tracks, files for the factory
-lnxdev-pipeline run FPGA-Check        # the logic of an FPGA, from the inside to the outside
+lnxdev-pipeline run PL-PCB-Check      # circuit diagram, layout, simulation, tracks, files for the factory
+lnxdev-pipeline run PL-FPGA-Check     # the logic of an FPGA, from the inside to the outside
 ```
 
 !!! note "Only when you name them"
-    `lnxdev-board-test run` without an ID runs the tests of boards, `CT-*`. A [GitHub issue](../tools/repeat-tests.md#five-forms) starts all checks of one `HW_ID`, with the form **Hardware Request**, or `PCB-Check` and `FPGA-Check` with the form **Pipeline Request**.
+    `lnxdev-board-test run` without an ID runs the tests of boards, `CT-*`. A [GitHub issue](../tools/repeat-tests.md#five-forms) starts all checks of one `HW_ID`, with the form **Hardware Request**, or `PL-PCB-Check` and `PL-FPGA-Check` with the form **Pipeline Request**.
 
 | Where | What |
 |---|---|

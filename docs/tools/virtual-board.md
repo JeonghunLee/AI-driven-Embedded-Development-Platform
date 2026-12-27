@@ -46,7 +46,7 @@ flowchart LR
 3. Add a virtual board to `~/workspace/mcp/configs/devices.toml`.
 
     ```toml
-    [devices.sim-1]
+    [devices.BD-Sim-1]
     description = "QEMU Cortex-M3 board"
     target = "qemu-mps2-an385"
     ```
@@ -58,7 +58,7 @@ flowchart LR
 Ask the agent, for example:
 
 !!! example "Prompt"
-    Lock sim-1, flash /home/me/workspace/project-main/hello.elf, and show the UART log until "tick" appears.
+    Lock BD-Sim-1, flash /home/me/workspace/project-main/hello.elf, and show the UART log until "tick" appears.
 
 | Behavior | Detail |
 |---|---|
@@ -74,7 +74,7 @@ Ask the agent, for example:
 
 <br/>
 
-`Sim-Linux` is an ARM64 board that runs a small Linux in QEMU. It answers on its **UART console**, so the [Linux Analysis](../linux-analysis.md) can be tried without a real board.
+`BD-Sim-Linux` is an ARM64 board that runs a small Linux in QEMU. It answers on its **UART console**, so the [Linux Analysis](../linux-analysis.md) can be tried without a real board.
 
 ```mermaid
 flowchart LR
@@ -108,7 +108,7 @@ flowchart LR
 2. Add the board to `devices.toml`.
 
     ```toml
-    [devices.Sim-Linux]
+    [devices.BD-Sim-Linux]
     description = "QEMU ARM64 board with Linux"
     target = "qemu-arm64-linux"
     ```
@@ -116,10 +116,10 @@ flowchart LR
 3. Run its pipeline: start, memory, kernel messages, network, and `iperf3`.
 
     ```bash
-    lnxdev-pipeline run Sim-Linux
+    lnxdev-pipeline run PL-Sim-Linux
     ```
 
-| | `Sim-Linux` |
+| | `BD-Sim-Linux` |
 |---|---|
 | **Works** | `flash_firmware`, `reset_target`, `read_uart_log`, `get_kernel_log`, `step --uart` |
 | **Does not work** | Registers, GDB, crash dump, profile, and SSH |

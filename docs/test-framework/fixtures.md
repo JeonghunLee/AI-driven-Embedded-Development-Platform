@@ -366,10 +366,10 @@ def test_tcp(iperf, ct_result): ...
 
 | Field | For |
 |---|---|
-| `interface` | One [Test Interfaces](test-interface.md) |
+| `interface` | One [Test Interface](test-interface.md) |
 | `equipment` | One [instrument](test-equipment.md) |
 | `tool` | One [Test Tool](test-tools.md) |
-| `profiler` | One [Profilers](profiler.md) |
+| `profiler` | One [Profiler](profiler.md) |
 
 The name of the argument gives you the part, already connected. These are ready in `mcp/pytest/single_parts.py`:
 
@@ -402,10 +402,10 @@ Everything else is the same: CT_ID, `mock` and `hil`, results, repeating, and is
 2. Create `test_cases/test_fixture_<number>_<name>.py` with the marker `ct` and a new CT_ID.
 3. Run it without hardware: `lnxdev-board-test run CT-NAME-001`.
 4. For `hil`, name its instruments in `[uses_hil]` of `tests.toml`, so that a run locks them.
-5. In this repository, run `python scripts/list_tests.py`. It updates these pages and the form for GitHub issues.
+5. In this repository, run `python scripts/list_tests.py`. It updates these pages and the forms for GitHub issues.
 
 !!! warning "Same number everywhere"
     The file, `FIXTURE_META`, the fixture, and the test need the same number. Otherwise no test starts, and the message names the file.
 
 !!! success "Next"
-    A test has failed? Continue with the [Test & Analysis Guide](../linux-analysis.md).
+    A test has failed? Continue with [Firmware Analysis](../analysis/firmware.md) or [Linux Analysis](../linux-analysis.md).

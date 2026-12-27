@@ -6,7 +6,7 @@ import subprocess
 from pathlib import Path
 
 # The records of the patches are in the project, but they are no source: writing one does not change a build.
-SOURCE = [":(top)", ":(top,exclude)patches/PATCH-*", ":(top,exclude)patches/PATCHES.md"]
+SOURCE = [":(top)", ":(top,exclude)patches/PT-*", ":(top,exclude)patches/PATCHES.md"]
 
 
 def source_state(directory: Path) -> str | None:

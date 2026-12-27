@@ -1,0 +1,4 @@
+# Settings of the pipeline "PL-ESP32-Check". Its steps are in PL-ESP32-Check.sh.
+device = "BD-ESP32"
+directory = "{mcp}/pipeline_runner/PL-ESP32/firmware"
+timeout_seconds = 300

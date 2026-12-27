@@ -122,7 +122,7 @@ Only `price` needs the address, for the shipping:
 
 The files are the same for every manufacturer, so only the upload is by hand:
 
-1. Check the design and make the files: `lnxdev-pipeline run PCB-Check`, or for your own board the steps of [PCB Layout](layout.md).
+1. Check the design and make the files: `lnxdev-pipeline run PL-PCB-Check`, or for your own board the steps of [PCB Layout](layout.md).
 2. Look once more at size, layers, and holes. This sends nothing: `lnxdev-pcb-order look board.zip`
 3. Upload the `.zip` on the website, and compare the size and the number of layers there with step 2.
 

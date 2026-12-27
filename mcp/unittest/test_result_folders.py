@@ -105,7 +105,7 @@ def test_a_bug_is_next_to_the_job_that_has_shown_it(folders):
         (job.path / "report.json").write_text(json.dumps({"tests": {"DV-SIM-001": {"mode": "mock", "passed": 0, "failed": 1}}}))
         bugs.append(Records(results).report_bug("Too close", job.path.name, [], "Two tracks.", [f"{folder}:1"], "", None, "claude").bug_id)
         assert (results / folder / "bugs" / bugs[-1] / "bug.md").is_file()
-    assert bugs == ["BUG-SIM-001", "BUG-SIM-002"] == [bug.bug_id for bug in Records(results).bugs()]
+    assert bugs == ["BG-SIM-001", "BG-SIM-002"] == [bug.bug_id for bug in Records(results).bugs()]
 
 
 def test_drafts_are_below_a_board(folders):

@@ -3,14 +3,14 @@
 <br/>
 
 !!! abstract "GitHub Issue-driven Workflow"
-    Label a GitHub issue to run a [test](../pytest_framework.md) or a [pipeline](pipeline.md) many times and find failures that happen only sometimes.
+    Ask in a GitHub issue for a [test](../pytest_framework.md), a [pipeline](pipeline.md), CI/CD, the checks of a design, or the test of a patch. With many runs, it finds failures that happen only sometimes.
     The [Local LLM](local-llm.md) groups the failures, and an AI agent analyzes only the issues that need it.
 
 ```mermaid
 flowchart LR
     ISSUE["GitHub issue <br/> REQUEST <br/> test:repeat"] --> RUN["lnxdev-mcp-issues <br/> brings the request"]
     RUN -->|request| MAIN["MAIN MCP <br/> registers the issue, <br/> gives the board, <br/> keeps the answer"]
-    MAIN --> PR["Pipeline Runner <br/> repeats the test <br/> or the pipeline"]
+    MAIN --> PR["Pipeline Runner <br/> runs it, once <br/> or many times"]
     PR --> OK{"All passed?"}
     OK -->|yes| PASS["test:passed"]
     OK -->|no| LLM["Local LLM <br/> groups failures"]
@@ -53,7 +53,7 @@ flowchart LR
     | **Label** | A small colored mark on an issue. Here, labels are the settings of the test and show its state |
     | **Runner** | `lnxdev-mcp-issues` on your server: it looks for the label `test:repeat` and runs the test |
     | **CT_ID** | The name of a test, such as `CT-UART-001` |
-    | **PIPELINE_ID** | The name of a pipeline, such as `Board-ESP32`: several steps one after another, with its own tests |
+    | **PIPELINE_ID** | The name of a pipeline, such as `PL-ESP32`: several steps one after another, with its own tests |
     | **Failure rate** | How many of the runs failed. The range behind it shows how sure this number is |
 
 !!! question "Why is this important"
@@ -83,7 +83,7 @@ The five forms ask for different [IDs](../ids.md#all-ids), and each one has only
 !!! info "Hardware Request: files, not boards"
     The [checks of a design](../hardware/overview.md) read its files in the repository, so they need no board and no entry in the settings. One run is usually enough. For a real board, use the CT Request.
 
-    `PCB-Check` (from the circuit diagram to the files for the factory) and `FPGA-Check` have several steps, so they are in the Pipeline Request.
+    `PL-PCB-Check` (from the circuit diagram to the files for the factory) and `PL-FPGA-Check` have several steps, so they are in the Pipeline Request.
 
 !!! info "Patch Request: the same test again"
     | Step | What the server does |
@@ -179,16 +179,17 @@ Each server looks for its own issues. A new one, here `Server-Lab`, needs a name
 
 <br/>
 
-The title of a request is short: only the CT_ID, such as `[CT-REQUEST] CT-UART-001`, or the pipeline, such as `[PIPELINE-REQUEST] hello`. The labels have the pipeline, the mode, the number of runs, and the result. So the search of GitHub finds each request:
+The title of a request is short: only its ID, such as `[CT-REQUEST] CT-UART-001` or `[PIPELINE-REQUEST] PL-hello`. The labels have the ID, the mode, the number of runs, and the result. So the search of GitHub finds each request:
 
 | Find | Search |
 |---|---|
 | **All CT requests** | [`is:issue label:ct-request`](https://github.com/JeonghunLee/MCP-based-Linux-Development-Server/issues?q=is%3Aissue+label%3Act-request) |
 | **All pipeline requests** | [`is:issue label:pipeline-request`](https://github.com/JeonghunLee/MCP-based-Linux-Development-Server/issues?q=is%3Aissue+label%3Apipeline-request) |
+| All CI/CD requests | [`is:issue label:ci-cd-request`](https://github.com/JeonghunLee/MCP-based-Linux-Development-Server/issues?q=is%3Aissue+label%3Aci-cd-request) |
 | All hardware requests | [`is:issue label:hardware-request`](https://github.com/JeonghunLee/MCP-based-Linux-Development-Server/issues?q=is%3Aissue+label%3Ahardware-request) |
 | All patch requests | [`is:issue label:patch-request`](https://github.com/JeonghunLee/MCP-based-Linux-Development-Server/issues?q=is%3Aissue+label%3Apatch-request) |
 | One CT_ID | [`is:issue in:title "CT-UART-001"`](https://github.com/JeonghunLee/MCP-based-Linux-Development-Server/issues?q=is%3Aissue+in%3Atitle+%22CT-UART-001%22) |
-| One pipeline | [`is:issue label:"pipeline:hello"`](https://github.com/JeonghunLee/MCP-based-Linux-Development-Server/issues?q=is%3Aissue+label%3A%22pipeline%3Ahello%22) |
+| One pipeline | [`is:issue label:"pipeline:PL-hello"`](https://github.com/JeonghunLee/MCP-based-Linux-Development-Server/issues?q=is%3Aissue+label%3A%22pipeline%3APL-hello%22) |
 | One CI_ID or CD_ID | [`is:issue in:title "CI-ESP32-001"`](https://github.com/JeonghunLee/MCP-based-Linux-Development-Server/issues?q=is%3Aissue+in%3Atitle+%22CI-ESP32-001%22) |
 | One group of tests | [`is:issue in:title "CT-FTDI"`](https://github.com/JeonghunLee/MCP-based-Linux-Development-Server/issues?q=is%3Aissue+in%3Atitle+%22CT-FTDI%22) |
 | One server | [`is:issue label:"server:Server-JH"`](https://github.com/JeonghunLee/MCP-based-Linux-Development-Server/issues?q=is%3Aissue+label%3A%22server%3AServer-JH%22) |

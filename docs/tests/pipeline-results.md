@@ -18,10 +18,10 @@
 
     | Part of the page | Shows | Log and JSON |
     |---|---|---|
-    | **PIPELINE Summary** | Passed or failed, the board, and the builds | JSON of the whole job |
+    | **PIPELINE Summary** | Passed or failed, the board, the builds, and when it ran and how long | JSON of the whole job |
     | **CI / CD** | Each `CI_ID` and `CD_ID` | One link for each of their steps |
     | **CT** | Each `CT_ID` | Of the step that has run it |
-    | **Steps of the Last Run** | Every step in its order | Of each step |
+    | **Steps of the Last Run** | Every step in its order, when it started, and how long it took | Of each step |
     | **Other Logs** | What belongs to no step, such as the UART | The log |
     | **CT Details** | Values and pictures of each `CT_ID` | - |
 
@@ -44,7 +44,7 @@ Select the **number** to open the issue with the request and the answer, the **P
     Pipelines that were started on the server itself, without an issue. They are here when they were started with `--publish`:
 
     ```bash
-    lnxdev-pipeline run Sim-ESP32 --publish
+    lnxdev-pipeline run PL-Sim-ESP32 --publish
     ```
 
 !!! info "Stored in a DB Branch"
@@ -65,7 +65,7 @@ Select the **number** to open the issue with the request and the answer, the **P
     | **CT_ID** | The [tests](pytest-results.md) inside the pipeline: one, many, or none. `-` means that its steps test the board directly |
     | **Step** | One of them, such as `build.build` or `deploy.flash` |
     | **CI, CD, CT** | Build the software, put it on the board, and test it |
-    | **Target Board** | The board that was tested |
+    | **BOARD_ID** | The board that was tested |
     | **Mode** | `hil` (hardware in the loop) uses the real board, `mock` only imitates it |
     | **Latest Result** | `passed` or `failed` in the newest job |
     | **Date, Run Time** | When the job started, with a link to its results, and how long all of its runs took. *about*: an older result, for which only the times of the steps are known |

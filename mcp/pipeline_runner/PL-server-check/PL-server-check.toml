@@ -1,0 +1,2 @@
+# Settings of the pipeline "PL-server-check". Its steps are in PL-server-check.sh.
+timeout_seconds = 120

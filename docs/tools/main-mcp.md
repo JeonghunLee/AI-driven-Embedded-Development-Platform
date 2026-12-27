@@ -83,23 +83,23 @@ flowchart LR
     When a pipeline starts, **every Sub MCP that it uses gets the status `pipeline`** and names the pipeline, the run, and the step, until the run ends. This includes the adapter that the board is connected through, because it is the same hardware. All others stay `idle`.
     A **test** is not a pipeline: with `hil`, its board and instruments show `busy`. With `mock`, it uses no device, so it is only in the first lines of the output.
 
-!!! example "The pipeline `hello` on the virtual board `sim-1`"
+!!! example "The pipeline `PL-hello` on the virtual board `BD-Sim-1`"
     A part of the output of `lnxdev-main_mcp status`:
 
     ```text
     Sub MCPs:
       pipeline  Build MCP
-                used by pipeline/hello in ~/workspace/project-main, run-001 of 3, test.print, running for 5 s, usually 8 s, about 3 s left, all runs about 18 s
-      pipeline  Target Board MCP sim-1
-                used by pipeline/hello in ~/workspace/project-main, run-001 of 3, test.print, running for 5 s, usually 8 s, about 3 s left, all runs about 18 s
-      idle      Target Board MCP Sim-ESP32
+                used by pipeline/PL-hello in ~/workspace/project-main, run-001 of 3, test.print, running for 5 s, usually 8 s, about 3 s left, all runs about 18 s
+      pipeline  Target Board MCP BD-Sim-1
+                used by pipeline/PL-hello in ~/workspace/project-main, run-001 of 3, test.print, running for 5 s, usually 8 s, about 3 s left, all runs about 18 s
+      idle      Target Board MCP BD-Sim-ESP32
       idle      Local LLM MCP
     ```
 
     | On the screen | Meaning |
     |---|---|
     | **`pipeline`** | The status of this Sub MCP |
-    | `pipeline/hello in ...` | Which pipeline, and the folder of its project |
+    | `pipeline/PL-hello in ...` | Which pipeline, and the folder of its project |
     | `run-001 of 3`, `test.print` | The run, and the step that runs now |
     | **`about 3 s left`** | The rest of this run. It is shown only after 5 earlier runs that passed, see [Time Estimates](queue.md#time-estimates) |
     | `all runs about 18 s` | The rest of all runs that were started together |
@@ -128,7 +128,7 @@ The report names the errors. `get_job_log` shows everything that was stored, als
 | Nothing changes | It only reads, and needs no lock |
 
 !!! example "Prompt"
-    Job 20260115-100000-hello failed in run 3. Read the UART log of run-003 and of run-002, which has passed, and tell me the first difference.
+    Job 20260115-100000-PL-hello failed in run 3. Read the UART log of run-003 and of run-002, which has passed, and tell me the first difference.
 
 ### Available Now
 
