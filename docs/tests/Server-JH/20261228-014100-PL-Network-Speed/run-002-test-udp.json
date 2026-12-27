@@ -1,0 +1,47 @@
+{
+  "run_id": "20261228-014100-PL-Network-Speed",
+  "server": "Server-JH",
+  "started": "2026-12-28T01:41:15+09:00",
+  "step": "test.udp",
+  "status": "passed",
+  "seconds": 3.6,
+  "values": {},
+  "tests": {
+    "CT-PROFILE-008": {
+      "mode": "mock",
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 2.019,
+      "values": {
+        "mbit_per_s": [
+          49.954590341551956,
+          49.956562655398436,
+          49.956562655398436
+        ],
+        "lost_percent": [
+          0,
+          0,
+          0
+        ],
+        "jitter_ms": [
+          0.010688149681336748,
+          0.011356649013593336,
+          0.011356649013593336
+        ]
+      },
+      "description": "Measure with iperf3 how many packets of UDP are lost at 50 Mbit/s inside the server",
+      "category": "communication",
+      "fixture_id": "",
+      "picture": "",
+      "sources": "",
+      "why": "",
+      "measured": "",
+      "terms": {},
+      "hw_ids": []
+    }
+  },
+  "failure": "",
+  "issues": [],
+  "log": "run-002-test-udp.log"
+}

@@ -1,0 +1,169 @@
+{
+  "run_id": "20261228-014100-PL-Network-Speed",
+  "server": "Server-JH",
+  "kind": "pipeline",
+  "pipeline": "PL-Network-Speed",
+  "test_id": "",
+  "fixture_mode": "",
+  "board": "no board",
+  "target_board": "none",
+  "equipment": "none",
+  "hw_ids": [],
+  "source": "not in Git yet",
+  "environment": {
+    "Server": "Server-JH",
+    "Server OS": "Ubuntu 24.04.3 LTS, x86_64, kernel 6.6.87.2-microsoft-standard-WSL2",
+    "Server hardware": "Intel(R) Core(TM) i7-9750H CPU @ 2.60GHz, 12 threads, 16 GiB, WSL on a Windows PC",
+    "Server software": "v0.16.1 + 14 commits (2ccf2d7)",
+    "**BOARD_ID**": "none",
+    "HW_ID": "-",
+    "Source of the board": "not in Git yet",
+    "Equipment": "none",
+    "Fixture Mode": "-"
+  },
+  "interval_seconds": 0,
+  "builds": {},
+  "ci_cd": {},
+  "started": "2026-12-28T01:41:00+09:00",
+  "ended": "2026-12-28T01:41:19+09:00",
+  "total_seconds": 19.4,
+  "last_run_seconds": 9.7,
+  "statistics": {
+    "runs": 2,
+    "failed_runs": 0,
+    "failure_percent": 0.0,
+    "lowest_percent": 0,
+    "highest_percent": 65.8,
+    "failures_by_step": {}
+  },
+  "failed_steps": [],
+  "last_run": [
+    {
+      "step": "test.start",
+      "status": "passed",
+      "seconds": 2.3,
+      "values": {},
+      "started": "2026-12-28T01:41:09+09:00",
+      "log": "run-002-test-start.log",
+      "json": "run-002-test-start.json",
+      "tests": [
+        "CT-PROFILE-009"
+      ]
+    },
+    {
+      "step": "test.tcp",
+      "status": "passed",
+      "seconds": 3.6,
+      "values": {},
+      "started": "2026-12-28T01:41:12+09:00",
+      "log": "run-002-test-tcp.log",
+      "json": "run-002-test-tcp.json",
+      "tests": [
+        "CT-PROFILE-007"
+      ]
+    },
+    {
+      "step": "test.udp",
+      "status": "passed",
+      "seconds": 3.6,
+      "values": {},
+      "started": "2026-12-28T01:41:15+09:00",
+      "log": "run-002-test-udp.log",
+      "json": "run-002-test-udp.json",
+      "tests": [
+        "CT-PROFILE-008"
+      ]
+    }
+  ],
+  "tests": {
+    "CT-PROFILE-007": {
+      "mode": "mock",
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 2.01,
+      "values": {
+        "mbit_per_s": [
+          7685.14960208941,
+          7948.9531411840235,
+          7685.14960208941
+        ],
+        "repeated_packets": [
+          0,
+          0,
+          0
+        ]
+      },
+      "description": "Measure with iperf3 how fast TCP is inside the server",
+      "category": "timing",
+      "fixture_id": "",
+      "picture": "Above, one bar for the speed in each part of the time, from 0; the green line is the average. Bars of the same height are good. A short bar means that the sender had to wait, for example because the processor was busy or packets were lost. Below, each point is the change to the bar before in percent: near 0 is steady.",
+      "sources": "",
+      "why": "",
+      "measured": "",
+      "terms": {},
+      "hw_ids": []
+    },
+    "CT-PROFILE-008": {
+      "mode": "mock",
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 2.019,
+      "values": {
+        "mbit_per_s": [
+          49.954590341551956,
+          49.956562655398436,
+          49.956562655398436
+        ],
+        "lost_percent": [
+          0,
+          0,
+          0
+        ],
+        "jitter_ms": [
+          0.010688149681336748,
+          0.011356649013593336,
+          0.011356649013593336
+        ]
+      },
+      "description": "Measure with iperf3 how many packets of UDP are lost at 50 Mbit/s inside the server",
+      "category": "communication",
+      "fixture_id": "",
+      "picture": "",
+      "sources": "",
+      "why": "",
+      "measured": "",
+      "terms": {},
+      "hw_ids": []
+    },
+    "CT-PROFILE-009": {
+      "mode": "mock",
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 0.707,
+      "values": {
+        "ready_after_s": [
+          6.75782,
+          6.75782,
+          6.75782
+        ],
+        "services": [
+          35,
+          35,
+          35
+        ]
+      },
+      "description": "Show with systemd-analyze which services were slow when the server started",
+      "category": "timing",
+      "fixture_id": "",
+      "picture": "One bar for each of the slowest services, from the moment it began until it was ready. A long bar is slow. Look first at a bar where others begin only after its end: they have waited for it.",
+      "sources": "",
+      "why": "",
+      "measured": "",
+      "terms": {},
+      "hw_ids": []
+    }
+  }
+}
