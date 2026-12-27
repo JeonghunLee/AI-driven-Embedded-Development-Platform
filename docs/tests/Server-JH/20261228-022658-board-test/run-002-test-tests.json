@@ -1,0 +1,42 @@
+{
+  "run_id": "20261228-022658-board-test",
+  "server": "Server-JH",
+  "started": "2026-12-28T02:27:00+09:00",
+  "step": "test.tests",
+  "status": "passed",
+  "seconds": 1.6,
+  "values": {},
+  "tests": {
+    "CT-PROFILE-001": {
+      "mode": "mock",
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 0.0,
+      "values": {
+        "samples": [
+          100,
+          100,
+          100
+        ],
+        "busy_percent": [
+          25.0,
+          25.0,
+          25.0
+        ]
+      },
+      "description": "Measure through JTAG where the firmware spends its time: a quarter in the function busy",
+      "category": "timing",
+      "fixture_id": "FIXTURE-018",
+      "picture": "",
+      "sources": "",
+      "why": "",
+      "measured": "",
+      "terms": {},
+      "hw_ids": []
+    }
+  },
+  "failure": "",
+  "issues": [],
+  "log": "run-002-test-tests.log"
+}
