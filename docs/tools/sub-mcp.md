@@ -31,10 +31,12 @@ flowchart LR
         M3["Target Board MCP <br/> one for each board"]
         M4["Debug MCP"]
         M5["Equipment MCP <br/> one for each instrument"]
-        M6["Git MCP <br/> helper, if needed"]
+        M6["Git MCP <br/> helper: commit, push"]
         M7["Local LLM MCP"]
-        M8["GitHub MCP <br/> official"]
         M9["Monitor MCP <br/> checks the others"]
+    end
+    subgraph Own["A server of its own, not started by the MAIN MCP"]
+        M8["GitHub MCP, official <br/> issues, pull requests if allowed"]
     end
     subgraph Native["Linux native tools"]
         N1["make, gcc, pytest"]
@@ -42,11 +44,12 @@ flowchart LR
         N3["ssh, openocd, pyserial, QEMU"]
         N4["gdb-multiarch, openocd"]
         N5["SCPI, WaveForms SDK, Logic 2 API"]
-        N6["git, gh"]
+        N6["git"]
         N7["ollama"]
         N8["github-mcp-server"]
     end
-    MAIN --> M1 & M2 & M3 & M4 & M5 & M6 & M7
+    MAIN --> M1 & M2 & M3 & M4 & M5 & M7
+    MAIN -.->|only if needed| M6
     M9 -->|reports| MAIN
     M1 --> N1
     M2 --> N2
@@ -55,7 +58,7 @@ flowchart LR
     M5 --> N5
     M6 --> N6
     M7 --> N7
-    SSH -->|STDIO, <br/> its own server| M8 --> N8
+    SSH -->|STDIO| M8 --> N8
 
     classDef entry fill:#1c7ed633,stroke:#1c7ed6,stroke-width:2px
     classDef focus fill:#f08c0066,stroke:#f08c00,stroke-width:4px,font-weight:bold
@@ -67,6 +70,7 @@ flowchart LR
     class AGENT,SSH entry
     style MM fill:#f08c0011,stroke:#f08c00,stroke-width:3px
     style Sub fill:#f08c0011,stroke:#f08c00,stroke-dasharray:5 5
+    style Own fill:#f08c0011,stroke:#f08c00,stroke-width:2px
     style Native fill:#0c859911,stroke:#0c8599,stroke-dasharray:5 5
 ```
 
@@ -78,6 +82,16 @@ flowchart LR
     | **3. Main MCP to the Sub MCP** | The Main MCP starts the Sub MCP and gives it the job, if the device is free |
 
     The agent never talks to a Sub MCP directly. Only the **GitHub MCP** is a server of its own, `lnxdev-github-mcp`, because it needs no device of this server.
+
+!!! info "Git MCP and GitHub MCP are two different things"
+    | | Works on | Does | Started by | Today |
+    |---|---|---|---|---|
+    | **Git MCP** | Your folder on the server | Commit and push | It would be the Main MCP | Does not exist: the command `git` does it |
+    | **GitHub MCP** | The website GitHub | Issues, and pull requests if allowed | The AI agent, through SSH | **Works**, the official one |
+
+    The GitHub MCP works **without the Main MCP**, because it uses no board. Only a test that an issue starts needs the Main MCP: `lnxdev-mcp-issues` reserves the board there.
+
+    More in [Git MCP](#git-mcp) and [GitHub MCP](github-mcp.md).
 
 !!! info "The Monitor MCP is a Sub MCP too"
     It has no Linux tools of its own, because it does no jobs: it **checks the other Sub MCPs**. The Main MCP starts it together with itself, see [Monitor MCP](monitor.md#monitor-mcp).
@@ -105,10 +119,11 @@ flowchart LR
 | [Debug MCP](#debug-mcp) | GDB, registers, crash dump | Yes | Yes |
 | [Profiling MCP](#profiling-mcp) | CPU, memory, packets | Yes | Yes |
 | [Equipment MCP](#equipment-mcp) | Instruments | Yes | Yes, one for each instrument |
-| [Git MCP](#git-mcp) | A helper: commit and push | Not needed: `git` does it | No |
-| **GitHub MCP**, see [GitHub MCP](github-mcp.md) | Issues, and pull requests if allowed | Yes, those of GitHub | No: the agent uses it directly, not through the Main MCP |
+| [Git MCP](#git-mcp) | A helper: commit and push | None: it does not exist, and the command `git` does it | No |
 | Local LLM MCP, see [Local LLM](local-llm.md) | Connects the local LLM | Yes | Yes |
 | [Monitor MCP](monitor.md#monitor-mcp) | Checks the other Sub MCPs, cables, and runs | Works by itself; no tools | Yes, with its events |
+
+The [GitHub MCP](github-mcp.md) is not in this table, because it is no Sub MCP: the agent uses it directly, not through the Main MCP.
 
 !!! info "Processes of their own"
     The **Build MCP**, the **Profiling MCP**, the **Local LLM MCP**, and the **Target Board MCPs** and **Equipment MCPs**, one for each reserved board or instrument, are processes of their own, which the Main MCP starts. Each one starts with its first job. The process of a board also does its debug and firmware profiling jobs.
@@ -650,7 +665,7 @@ A **helper**, which is added only if it is needed. The [GitHub MCP](github-mcp.m
 !!! question "Why does the GitHub MCP not do all of it?"
     A commit starts with the changed files in **your folder**, and the GitHub MCP sees only what is already on GitHub. This server also allows it only issues and pull requests.
 
-This is what a Git MCP would do:
+This is what a Git MCP would do. Issues and pull requests are not in it, because they belong to the GitHub MCP:
 
 ```mermaid
 ---
@@ -664,17 +679,14 @@ flowchart LR
     subgraph Do["Does"]
         D0["Commit"]
         D1["Push"]
-        D2["Pull request, issue"]
     end
     subgraph With["Linux native tools"]
         N0["git"]
-        N1["gh"]
     end
     O["GitHub"]
-    M --> D0 & D1 & D2
+    M --> D0 & D1
     D0 & D1 --> N0
-    D2 --> N1
-    N0 & N1 --> O
+    N0 -->|push| O
 
     classDef entry fill:#1c7ed633,stroke:#1c7ed6,stroke-width:2px
     classDef result fill:#2f9e4433,stroke:#2f9e44,stroke-width:2px
@@ -683,8 +695,8 @@ flowchart LR
     classDef native fill:#0c859933,stroke:#0c8599,stroke-width:2px
     class Q entry
     class M focus
-    class D0,D1,D2 mcp
-    class N0,N1 native
+    class D0,D1 mcp
+    class N0 native
     class O result
     style Do fill:#f08c0011,stroke:#f08c00,stroke-dasharray:5 5
     style With fill:#0c859911,stroke:#0c8599,stroke-dasharray:5 5

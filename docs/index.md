@@ -339,9 +339,11 @@ flowchart LR
         M3["Target Board MCP <br/> one for each board"]
         M4["Debug MCP"]
         M5["Equipment MCP <br/> one for each instrument"]
-        M6["Git MCP"]
+        M6["Git MCP <br/> helper: commit, push"]
         M7["Local LLM MCP"]
-        M8["GitHub MCP <br/> official"]
+    end
+    subgraph Own["A server of its own, not started by the MAIN MCP"]
+        M8["GitHub MCP, official <br/> issues, pull requests if allowed"]
     end
     subgraph Native["Linux native tools"]
         N1["make, gcc, pytest"]
@@ -349,11 +351,12 @@ flowchart LR
         N3["ssh, openocd, pyserial, QEMU"]
         N4["gdb-multiarch, openocd"]
         N5["SCPI, WaveForms SDK, Logic 2 API"]
-        N6["git, gh"]
+        N6["git"]
         N7["ollama"]
         N8["github-mcp-server"]
     end
-    MAIN --> M1 & M2 & M3 & M4 & M5 & M6 & M7
+    MAIN --> M1 & M2 & M3 & M4 & M5 & M7
+    MAIN -.->|only if needed| M6
     M1 --> N1
     M2 --> N2
     M3 --> N3
@@ -361,7 +364,7 @@ flowchart LR
     M5 --> N5
     M6 --> N6
     M7 --> N7
-    SSH -->|STDIO, <br/> its own server| M8 --> N8
+    SSH -->|STDIO| M8 --> N8
 
     classDef entry fill:#1c7ed633,stroke:#1c7ed6,stroke-width:2px
     classDef focus fill:#f08c0066,stroke:#f08c00,stroke-width:4px,font-weight:bold
@@ -373,10 +376,11 @@ flowchart LR
     class AGENT,SSH entry
     style MM fill:#f08c0011,stroke:#f08c00,stroke-width:3px
     style Sub fill:#f08c0011,stroke:#f08c00,stroke-dasharray:5 5
+    style Own fill:#f08c0011,stroke:#f08c00,stroke-width:2px
     style Native fill:#0c859911,stroke:#0c8599,stroke-dasharray:5 5
 ```
 
-Each **Sub MCP** does the single jobs of one area with the Linux native tools and keeps its own status. While a pipeline uses its area, its status is `pipeline`. The [GitHub MCP](tools/github-mcp.md) is the official one of GitHub, which the agent uses directly. Details: [Sub MCP](tools/sub-mcp.md).
+Each **Sub MCP** does the single jobs of one area with the Linux native tools and keeps its own status. While a pipeline uses its area, its status is `pipeline`. The [GitHub MCP](tools/github-mcp.md) is no Sub MCP: it is the official server of GitHub, which the agent uses directly. The Git MCP is only a helper for commit and push, and does not exist today, because the command `git` does it. Details: [Sub MCP](tools/sub-mcp.md).
 
 ### Monitoring
 

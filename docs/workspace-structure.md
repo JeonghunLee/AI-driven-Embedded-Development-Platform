@@ -50,17 +50,17 @@ You can add names, for example for a second project. They work in `lock_dir`, `r
 
 <br/>
 
-`main_mcp/` is the Main MCP, and `sub_mcp/` has one folder for each Sub MCP. An MCP that is not a process of its own has no files, so its folder is empty:
+`main_mcp/` is the Main MCP, and `sub_mcp/` has one folder for each Sub MCP. An MCP that is not a process of its own has no files, and so no folder:
 
 | Folder | MCP | Files | Today |
 |---|---|---|---|
 | **`main_mcp/`** | [Main MCP](tools/main-mcp.md) | Its socket, `state.json` with what is in use, and `results.json` with the latest results | Yes |
 | `sub_mcp/build/` | [Build MCP](tools/sub-mcp.md#build-mcp) | `log.txt` | Yes |
 | `sub_mcp/boards/<name>/` | [Target Board MCP](tools/sub-mcp.md#target-board-mcp) | `log.txt`, one folder for each board | Yes |
-| `sub_mcp/debug/` | [Debug MCP](tools/sub-mcp.md#debug-mcp) | - | Yes, without files: its jobs run in the Target Board MCP, because only one process can hold the connection to a board |
+| No folder | [Debug MCP](tools/sub-mcp.md#debug-mcp) | - | Yes: its jobs run in the Target Board MCP, because only one process can hold the connection to a board |
 | `sub_mcp/profiling/` | [Profiling MCP](tools/sub-mcp.md#profiling-mcp) | `log.txt` | Yes |
 | `sub_mcp/equipment/<name>/` | [Equipment MCP](tools/sub-mcp.md#equipment-mcp) | `log.txt`, one folder for each instrument | Yes |
-| `sub_mcp/git/` | [Git MCP](tools/sub-mcp.md#git-mcp) | - | Only if needed; the command `git` does it |
+| No folder | [Git MCP](tools/sub-mcp.md#git-mcp) | - | Does not exist; the command `git` does it |
 | `sub_mcp/monitor/` | [Monitor MCP](tools/monitor.md#monitor-mcp) | `log.txt` with all events, such as a missing cable | Yes |
 | `sub_mcp/local-llm/` | [Local LLM MCP](tools/local-llm.md) | `log.txt`, the queue, and `history.jsonl` | Yes |
 

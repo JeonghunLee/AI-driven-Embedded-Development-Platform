@@ -44,7 +44,7 @@ flowchart LR
 
     `lnxdev-mcp-issues` is a program and no agent: it reads and answers the issue with the GitHub MCP, and reserves the board directly at the Main MCP.
 
-| | GitHub MCP | The other [Sub MCPs](sub-mcp.md) |
+| | GitHub MCP | The [Sub MCPs](sub-mcp.md) |
 |---|---|---|
 | **Work** | Issues; pull requests only if you allow them | Boards, instruments, builds, logs |
 | Who wrote it | GitHub | This project |
