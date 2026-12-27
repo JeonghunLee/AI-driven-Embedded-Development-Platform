@@ -1,0 +1,5 @@
+.                                                                        [100%]
+PASS CT-JTAG-002 HIL
+  stops 5
+  slowest_stop_ms 164.4
+1 passed in 1.13s
