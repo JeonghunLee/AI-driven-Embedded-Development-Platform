@@ -1,0 +1,42 @@
+{
+  "run_id": "20261228-075157-board-test",
+  "server": "Server-JH",
+  "started": "2026-12-28T07:52:42+09:00",
+  "step": "test.tests",
+  "status": "passed",
+  "seconds": 18.8,
+  "values": {},
+  "tests": {
+    "CT-SNIFFER-001": {
+      "mode": "hil",
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 14.05,
+      "values": {
+        "frames": [
+          6772,
+          6788,
+          6772
+        ],
+        "skipped_at_the_start_bytes": [
+          0,
+          0,
+          0
+        ]
+      },
+      "description": "Receive Wi-Fi frames through USB: complete, in the order of time, and only of the chosen channel",
+      "category": "communication",
+      "fixture_id": "FIXTURE-026",
+      "picture": "",
+      "sources": "",
+      "why": "",
+      "measured": "",
+      "terms": {},
+      "hw_ids": []
+    }
+  },
+  "failure": "",
+  "issues": [],
+  "log": "run-003-test-tests.log"
+}
