@@ -473,7 +473,7 @@ Repeated tests are the main work of the local LLM.
 
     **After a failure**, the kernel of the board is asked on its UART console, also about its network, before SSH is tried, see [Linux Analysis](linux-analysis.md#console-first). If the console asks for a login, the password comes from a file.
 
-    **Planned:** pipelines of the AI agents with an approval of the definition. A step names a building block with its `CI_ID`, `CD_ID`, or `TEST_ID`, so the format with `use` is not needed. Today the Main MCP already registers every run and keeps two runs off the same board. `lnxdev-main_mcp status` shows the current step and which Sub MCPs have the status `pipeline`.
+    A step names a building block with its `CI_ID`, `CD_ID`, or `TEST_ID`. The Main MCP registers every run and keeps two runs off the same board. `lnxdev-main_mcp status` shows the current step and which Sub MCPs have the status `pipeline`.
 
 ### Continuous Test
 

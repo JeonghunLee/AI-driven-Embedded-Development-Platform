@@ -117,10 +117,10 @@ With `hil`, the tests first run once in `mock`, so a test that is broken itself 
 | **Digilent**, `CT-DIGILENT-*` | **Yes**: 6 of 29 tests use only inputs | Passed on a real Analog Discovery 2. Needs [Adept and WaveForms](tools/sub-mcp.md#download-the-digilent-packages) for Linux on the server, in WSL too; those of Windows are not enough |
 | Bench, `CT-BENCH-*` | **Yes** | Not yet |
 | **USB-JTAG of the target board**, `CT-JTAG-001` | **Yes**: only the chip number | Works with an ESP32. **1 of 421 runs failed** on 2026-12-26: a read had no answer. That was with the old firmware, and before the test discarded an old byte of the adapter. Since then, **0 of 500 runs failed**. This does not prove the cause: a failure that rare stays away in 500 runs with a chance of about 30%. See [issue 9](https://github.com/JeonghunLee/MCP-based-Linux-Development-Server/issues/9) |
-| **USB-UART of the target board**, `CT-UART-002` to `004` | **Yes** | **Passed** on 2026-12-26 with an ESP32 |
-| **Processor and RAM of the target board**, `CT-JTAG-002` to `004` | **Yes** | **Passed** on 2026-12-26 with an ESP32 |
+| **USB-UART of the target board**, `CT-UART-002` to `004` | **Yes** | **Passed** on 2026-12-26 with an ESP32; `002` and `003` again on 2026-12-27, when `003` also [found a mistake in the firmware](pipeline/overview.md#example-a-bug-on-a-real-board) |
+| **Processor and RAM of the target board**, `CT-JTAG-002` to `004` | **Yes** | **Passed** on 2026-12-26 and 2026-12-27 with an ESP32 |
 | **Profiler and test tools**, `CT-PROFILE-*`, `CT-TOOL-*` | **Yes** | **Passed** on 2026-12-26 with an ESP32 |
-| **Wi-Fi, memory, crash, watchdog, and FreeRTOS of an ESP32**, `CT-ESP32-001` to `006` | **Yes** | **Passed** on 2026-12-26 |
+| **Wi-Fi, memory, crash, watchdog, and FreeRTOS of an ESP32**, `CT-ESP32-001` to `006` | **Yes** | **Passed** on 2026-12-26 and 2026-12-27 |
 | Network of the target board, `CT-NETWORK-002` | **Yes** | Not yet: needs a board with Linux, and the permission of `tcpdump` |
 | Wi-Fi sniffer, `CT-SNIFFER-*` | **Yes** | **Passed** on 2026-12-26: all 4, with an ESP32 that sends and an ESP32-S3 that listens |
 | USB of the target board, FPGA, and thermal camera | Not yet: only `mock` | The hardware is missing |
