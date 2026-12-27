@@ -203,3 +203,15 @@ def test_issue_selects_an_id(server, tmp_path):
     (tmp_path / "pipelines" / "ci_cd_ids.toml").write_text(IDS.replace("sim-1", "board-b"))
     with pytest.raises(ToolError, match="Real boards are not enabled"):
         issues.select_pipeline(allowed, {"cd:CD-APP-001"})
+
+
+def test_a_patch_record_is_no_source(tmp_path):
+    (tmp_path / "project").mkdir()
+    first = commit(tmp_path, "one")
+    folder = tmp_path / "project" / "patches"
+    (folder / "PATCH-UART-001").mkdir(parents=True)
+    (folder / "PATCH-UART-001" / "patch.md").write_text("x")
+    (folder / "PATCHES.md").write_text("x")
+    assert source_name(tmp_path / "project") == first
+    (folder / "0001-from-somebody.patch").write_text("x")
+    assert source_name(tmp_path / "project") != first

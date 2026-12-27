@@ -134,7 +134,7 @@ def test_logs_are_files_on_the_branch(remote, tmp_path, monkeypatch):
     git("init", "--quiet", folder=clone)
     git("remote", "add", "origin", str(remote), folder=clone)
     (clone / "mkdocs.yml").write_text("repo_url: https://github.com/owner/name\nnav:\n      - Results by Server:\n          - All Servers: tests/remote-server.md\n")
-    for name in ("index.md", "pytest-results.md", "pipeline-results.md", "remote-server.md"):
+    for name in ("index.md", "pytest-results.md", "pipeline-results.md", "patch-results.md", "remote-server.md"):
         (tmp_path / name).write_text("<!-- result-tabs -->")
     script = Path(__file__).parents[2] / "scripts" / "add_results.py"
     subprocess.run([sys.executable, str(script), "--index", str(tmp_path / "index.md")], cwd=clone, check=True)
@@ -263,7 +263,7 @@ def test_results_in_the_documentation(remote, tmp_path, monkeypatch):
     git("init", "--quiet", folder=clone)
     git("remote", "add", "origin", str(remote), folder=clone)
     index = tmp_path / "index.md"
-    for name in ("index.md", "pytest-results.md", "pipeline-results.md", "remote-server.md"):
+    for name in ("index.md", "pytest-results.md", "pipeline-results.md", "patch-results.md", "remote-server.md"):
         (tmp_path / name).write_text("# Test Results\n\n<!-- result-tabs -->\n<!-- issue-table -->\n## Local\n<!-- db-list -->\n<!-- server-list -->\n### Continuous\n<!-- continuous-table -->\n### Recent\n<!-- recent-table -->\n")
     script = Path(__file__).parents[2] / "scripts" / "add_results.py"
     (clone / "mkdocs.yml").write_text("repo_url: https://github.com/owner/name\nnav:\n      - Results by Server:\n          - All Servers: tests/remote-server.md\n      - Next: a.md\n")
@@ -397,6 +397,39 @@ def test_page_describes_each_test():
     parts = ["**Terms:**\n\n- **Edge**: A change.\n", "**Why this test:** It breaks", "| error |", "**What the values mean:** `error` is", "**What the picture shows:**"]
     assert sorted(parts, key=page.index) == parts
     assert page.index("### CT-A-001") < page.index("**What the picture shows:** A flat line is right.") < page.index("![Wave](x/wave.svg)") < page.index("## Captures") < page.index("![other]")
+
+
+@pytest.mark.parametrize("details", [False, True])
+def test_patches_have_their_own_page(remote, tmp_path, monkeypatch, details):
+    from pipeline_runner.bugs import Records
+
+    records = tmp_path / "result"
+    text = (tmp_path / "devices.toml").read_text()
+    (tmp_path / "devices.toml").write_text(f'result_dir = "{records}"\n' + text + f"publish_details = {str(details).lower()}\n")
+    results, reports = job(tmp_path)
+    report = json.loads((results.path / "report.json").read_text())
+    report["tests"] = {"CT-UART-001": {"mode": "mock", "passed": 7, "failed": 3, "values": {"jitter": [1, 2, 2]}}}
+    (results.path / "report.json").write_text(json.dumps(report))
+    bug = Records(records).report_bug("UART loses a byte", results.path.name, [], "It does | not wait at 10.0.0.1.\nReally.", ["src/uart.c:42"], "", 12, "claude")
+    Records(records).propose_patch(bug.bug_id, "Wait for the end", "--- a/x\n+++ b/x\n@@ -1 +1 @@\n-old\n+secret_line\n", "claude")
+    db_branch.publish(load_pipeline("hello"), results, reports)
+
+    clone = tmp_path / "clone"
+    clone.mkdir()
+    git("init", "--quiet", folder=clone)
+    git("remote", "add", "origin", str(remote), folder=clone)
+    (clone / "mkdocs.yml").write_text("repo_url: https://github.com/owner/name\n")
+    for name in ("index.md", "pytest-results.md", "pipeline-results.md", "patch-results.md", "remote-server.md"):
+        (tmp_path / name).write_text("<!-- patch-table -->\n## Each\n<!-- patch-details -->\n")
+    script = Path(__file__).parents[2] / "scripts" / "add_results.py"
+    subprocess.run([sys.executable, str(script), "--index", str(tmp_path / "index.md")], cwd=clone, check=True)
+    table, each = (clone / "docs/tests/patch-results.md").read_text().split("## Each")
+    assert "**Patches: 1**, 1 proposed, 0 approved" in table
+    assert "| **[PATCH-UART-001](#patch-uart-001-on-server-a)** | **proposed** | BUG-UART-001" in table and "### PATCH-UART-001 on server-a" in each
+    assert "failed in 3 of 10 runs (jitter = 1 to 2) | Not verified yet |" in each and f"]({'server-a'}/{results.path.name}.md)" in each
+    assert "[#12](https://github.com/owner/name/issues/12)" in each
+    assert ("It does \\| not wait at &lt;address>.<br/>Really." in each) == details == ("src/uart.c:42" in each) == ("Only on the server" not in table)
+    assert "secret_line" not in git("log", "--all", "-p", folder=remote)
 
 
 def test_each_server_describes_itself(remote, tmp_path, monkeypatch, capsys):

@@ -36,7 +36,7 @@ python -m pytest
 - Work in two ways: **1. pipelines** for known steps that repeat, **2. MCP tools** for a single new question. Prefer a pipeline.
 - A pipeline connects at least two steps, runs them one after another, and reports; repeating it is an option. Run one test of `mcp/pytest`, also repeated, with `lnxdev-board-test run <TEST_ID> --repeat <n>` or `run_test`, never as a pipeline.
 - Run configured pipelines with the command `lnxdev-pipeline run <name>`, or with `run_pipeline` if you have no shell (build, then deploy and flash, then test), and do other work meanwhile. Analyze from the errors and warnings in the report, and read code or logs only where they point. To find rare failures, repeat only the tests with `--continuous`, and see what is free with `get_mcp_status` or `lnxdev-main_mcp status`.
-- Look into `get_bugs` before you analyze a failed test. After the analysis, record a problem of the target source with `report_bug` (`BUG_ID`), and the fix with `propose_patch` (`PATCH_ID`). Change the source only after the user has approved the patch, then record it with `update_patch`; `verified` needs a job in which the tests of the bug have passed as often as they ran before. Name both in the commit message.
+- Look into `get_bugs` before you analyze a failed test. After the analysis, record a problem of the target source with `report_bug` (`BUG_ID`), and the fix with `propose_patch` (`PATCH_ID`). Change the source only after the user has approved the patch, then record it with `update_patch`; `verified` needs a job in which the tests of the bug have passed as often as they ran before. Name both in the commit message, and commit `patches/` of the project with the change; the server writes these files, so never edit them by hand.
 - Every work has an ID: `CI_ID` (build and verify), `CD_ID` (bring a kept build onto a board), `TEST_ID` (tests), and `PIPELINE_ID` (all together). Run one CI_ID or CD_ID alone with `lnxdev-pipeline run CI-HELLO-001`; both are defined in `mcp/pipeline_runner/ci_cd_ids.toml`, and the builds are in `result/builds/<CI_ID>/<commit>/`.
 - After a failure, look at the kernel first: `get_kernel_log` (`dmesg`), then `get_kernel_state` (`/proc`, `/sys`), and only then at the app. A board with Linux is asked on its UART console before SSH, see `docs/linux-analysis.md`.
 - Create a fixture in `mcp/pytest/fixtures/` only for a custom test that combines two or more functions. A function belongs to the Test Interface, Test Equipment, Test Tools, or Profiler; one device can have several, such as the wave generator and the oscilloscope of a Digilent. A test with a single one names it in its marker, such as `profiler="iperf3"`, and has no fixture.
@@ -137,6 +137,7 @@ There are two projects: `project-main` for the target board, and the source of t
 ```text
 ~/workspace/
 ├── project-main/              # the project for the target board (Git)
+│   └── patches/               # PATCHES.md: all patches; <PATCH_ID>/: patch.md with bug, tests, and analysis, and patch.diff
 ├── mcp/                       # everything that automates the boards
 │   ├── configs/               # devices.toml: boards; <board>.cfg: OpenOCD; pytest.test_equipments.<name>.toml: instruments; server.toml: the server
 │   ├── pipeline_runner/       # settings for all pipelines, and one folder for each pipeline
@@ -168,7 +169,7 @@ There are two projects: `project-main` for the target board, and the source of t
     │       ├── profiling/
     │       ├── logs/          # UART output
     │       └── reports/       # result of the run as JSON
-    ├── bugs/, patches/        # BUG_ID and PATCH_ID: bug.md with the root cause, patch.md with the fix
+    ├── bugs/, patches/        # BUG_ID: bug.md with the root cause; PATCH_ID: only data, its pages are in project-main/patches/
     ├── builds/                # builds that CI has kept for CD: <CI_ID>/<commit>/
     ├── reports/               # reports of the local LLM and of GitHub issues
     ├── reviews/               # reviews by the AI agents

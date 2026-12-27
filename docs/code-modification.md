@@ -90,6 +90,20 @@ Bug: BUG-UART-001
 Patch: PATCH-UART-001
 ```
 
+The patch is kept in your project, so that it stays with the source:
+
+```text
+project-main/
+└── patches/
+    ├── PATCHES.md             # one table with all patches
+    └── PATCH-UART-001/
+        ├── patch.md           # BUG_ID, TEST_ID, what it tests, before and after, analysis
+        └── patch.diff         # the change
+```
+
+!!! info "Commit this folder"
+    Commit it together with the change, and once more after the patch is **verified**, because the result is added then. These files are no source: they do not change the name of a build. [Patch Results](tests/patch-results.md) shows all patches on this site.
+
 !!! note "A new feature has no BUG_ID"
     It is changed in the same steps, but nothing has failed before.
 

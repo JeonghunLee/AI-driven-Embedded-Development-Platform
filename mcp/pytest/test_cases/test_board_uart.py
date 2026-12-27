@@ -60,4 +60,4 @@ def test_ticks(uart: BoardUart, ct_result: CTResultRecorder) -> None:
     with ct_result.sub_test("No tick is missing"):
         assert numbers == list(range(numbers[0], numbers[0] + TICKS)), numbers
     with ct_result.sub_test("One second between two ticks"):
-        assert abs(sum(periods) / len(periods) - 1000) < 10 and max(periods) - min(periods) < 50, periods
+        assert abs(sum(periods) / len(periods) - 1000) < uart.period_ms and max(periods) - min(periods) < uart.jitter_ms, periods

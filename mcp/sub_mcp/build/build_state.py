@@ -5,6 +5,9 @@ import os
 import subprocess
 from pathlib import Path
 
+# The records of the patches are in the project, but they are no source: writing one does not change a build.
+SOURCE = [":(top)", ":(top,exclude)patches/PATCH-*", ":(top,exclude)patches/PATCHES.md"]
+
 
 def source_state(directory: Path) -> str | None:
     """Return a checksum of the commit, the uncommitted changes, and new files, or None if it is not known.
@@ -20,8 +23,8 @@ def source_state(directory: Path) -> str | None:
     try:
         top = Path(git("rev-parse", "--show-toplevel").decode().rstrip("\n"))
         state = hashlib.sha256(git("rev-parse", "HEAD"))
-        state.update(git("diff", "HEAD", "--binary", "--no-ext-diff", "--submodule=diff"))
-        for name in git("-C", str(top), "ls-files", "--others", "--exclude-standard", "-z").split(b"\0")[:-1]:
+        state.update(git("diff", "HEAD", "--binary", "--no-ext-diff", "--submodule=diff", "--", *SOURCE))
+        for name in git("-C", str(top), "ls-files", "--others", "--exclude-standard", "-z", "--", *SOURCE).split(b"\0")[:-1]:
             info = (top / name.decode(errors="surrogateescape")).lstat()
             state.update(name + f" {info.st_size} {info.st_mtime_ns}\n".encode())
     except (OSError, subprocess.SubprocessError):
@@ -36,7 +39,7 @@ def source_name(directory: Path) -> str | None:
         top = subprocess.run([*command, "rev-parse", "--show-toplevel"], capture_output=True, text=True, check=True, timeout=60).stdout.strip()
         ignored = subprocess.run([*command, "check-ignore", "-q", str(directory)], capture_output=True, timeout=60).returncode == 0
         commit = subprocess.run([*command, "rev-parse", "--short=7", "HEAD"], capture_output=True, text=True, check=True, timeout=60).stdout.strip()
-        changes = subprocess.run(["git", "-C", top, "status", "--porcelain"], capture_output=True, check=True, timeout=60).stdout
+        changes = subprocess.run(["git", "-C", top, "status", "--porcelain", "--untracked-files=all", "--", *SOURCE], capture_output=True, check=True, timeout=60).stdout
     except (OSError, subprocess.SubprocessError):
         return None
     if ignored:

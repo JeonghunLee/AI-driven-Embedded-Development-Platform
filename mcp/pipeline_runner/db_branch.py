@@ -20,8 +20,9 @@ from pathlib import Path
 
 from mcp.server.mcpserver.exceptions import ToolError
 
-from main_mcp.config import DbBranchConfig, PipelineConfig, load_db_branch_config, tests_folder
+from main_mcp.config import DbBranchConfig, PipelineConfig, load_db_branch_config, load_result_dir, tests_folder
 from main_mcp.saved_settings import FILE, own_pipelines, public_files
+from pipeline_runner.bugs import Records, public_patches
 from pipeline_runner.github import read_token
 from pipeline_runner.pipeline import PipelineReport
 from pipeline_runner.results import ResultFolder, Statistics, build_rows, describe_statistics, failed_steps, measure, redact
@@ -35,6 +36,7 @@ PLACE = "db-branch"  # in "report" of a pipeline
 API = "https://api.github.com"
 FOLDER = "docs/tests"  # as in AI-driven-CI-CT
 SERVER_FILE = "server.json"  # in the folder of each server: what the page Results by Server shows
+PATCH_FILE = "patches.json"  # next to it: the page Patch Results shows it
 SETTINGS = "settings"  # next to it: the settings files, without private values
 MOST_REPORTS = 1000  # on one branch; then the server takes the next free number, so that no branch grows without end
 MOST_ROWS = 100  # in the overview of a branch
@@ -85,6 +87,7 @@ def publish(config: PipelineConfig, results: ResultFolder, reports: list[Pipelin
             _add(Path(folder), data, page, files, {f"{data['job_id']}/{name}": text for name, (_, text) in logs.items()})
             if server:
                 _add_server(Path(folder), server, saved)
+            _add_patches(Path(folder), settings)
             if _push(Path(folder), settings, branch, f"result: {settings.server} {data['job_id']}", attempt == ATTEMPTS):
                 published = Published(
                     f"https://github.com/{settings.repository}/blob/{branch}/{FOLDER}/{settings.server}/{data['job_id']}.md"
@@ -106,6 +109,7 @@ def publish_server() -> str:
         with tempfile.TemporaryDirectory(prefix="db-branch-") as folder:
             branch = _open(Path(folder), settings)
             _add_server(Path(folder), server, saved)
+            _add_patches(Path(folder), settings)
             if _push(Path(folder), settings, branch, f"server: {settings.server}", attempt == ATTEMPTS):
                 return _build_site(settings.repository) if settings.site else ""
     raise AssertionError  # the last attempt returns or raises
@@ -140,6 +144,16 @@ def _add_server(folder: Path, server: dict, saved: dict[str, str]) -> None:
     for name, text in saved.items():
         (target / SETTINGS / name).parent.mkdir(parents=True, exist_ok=True)
         (target / SETTINGS / name).write_text(text, encoding="utf-8")
+
+
+def _add_patches(folder: Path, settings: DbBranchConfig) -> None:
+    results = load_result_dir()
+    if results is None or not (patches := Records(results).patches()):
+        return
+    target = folder / FOLDER / settings.server
+    target.mkdir(parents=True, exist_ok=True)
+    data = {"server": settings.server, "patches": public_patches(patches, settings.publish_details)}
+    (target / PATCH_FILE).write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
 
 def _build_site(repository: str) -> str:
@@ -370,7 +384,7 @@ def _open(folder: Path, settings: DbBranchConfig) -> str:
         servers = {name.removeprefix(f"{FOLDER}/").split("/")[0] for name in names}
         if not servers or not servers <= {settings.server, *settings.former_names}:
             continue  # of another server
-        if sum(name.endswith(".json") and not name.endswith(f"/{SERVER_FILE}") for name in names) >= MOST_REPORTS:
+        if sum(name.endswith(".json") and not name.endswith((f"/{SERVER_FILE}", f"/{PATCH_FILE}")) for name in names) >= MOST_REPORTS:
             break
         _run(folder, "checkout", "--quiet", "--detach", "FETCH_HEAD")
         return branch

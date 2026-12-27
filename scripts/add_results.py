@@ -17,13 +17,14 @@ from pathlib import Path
 
 RESULTS = "docs/tests"
 MARKER = "<!-- result-tabs -->"
-PARTS = ("issue-table", "db-list", "server-list", "continuous-table", "recent-table")  # markers of the pages Pytest and Pipeline Results
+PARTS = ("issue-table", "db-list", "server-list", "continuous-table", "recent-table", "patch-table", "patch-details")  # markers of the pages Pytest, Pipeline, and Patch Results
 ROWS = 50  # in each tab
 ALL_ROWS = 200  # of the GitHub issues
 RECENT = 30
 MOST_TESTS = 4  # of a pipeline in one row; the result page has all
 PAGES = {"test": ("pytest-results.md", "Pytest Results"), "pipeline": ("pipeline-results.md", "Pipeline Results")}
 SERVER_FILE, SERVER_PAGE = "server.json", "remote-server.md"
+PATCH_FILE, PATCH_PAGE = "patches.json", "patch-results.md"
 EARLIER_ISSUES = {  # before results had the number of their issue
     "20261226-085004-board-test": 9, "20261226-085144-board-test": 10, "20261226-130508-board-test": 11,
     "20261226-131434-board-test": 12, "20261226-133004-board-test": 13, "20261226-141330-board-test": 14,
@@ -203,7 +204,7 @@ def fill(text: str, tables: str | dict[str, str]) -> str:
     if isinstance(tables, str):
         return text.replace(MARKER, tables)
     for part in PARTS:
-        text = text.replace(f"<!-- {part} -->", tables[part])
+        text = text.replace(f"<!-- {part} -->", tables.get(part, f"<!-- {part} -->"))
     return text
 
 
@@ -480,8 +481,57 @@ def server_table(servers: dict[str, dict], results: list[dict], root: Path, know
     return "\n".join(lines) if len(lines) > 2 else "No server has described itself yet."
 
 
-def read_branch(branch: str, results: list[dict], root: Path, servers: dict[str, dict]) -> list[dict]:
-    """Return the results of a branch, copy its files to root, and add their data to the results and servers."""
+def _text(text: object) -> str:
+    """Return a text of a patch for one cell of a table."""
+    return "<br/>".join(line.strip() for line in str(text).replace("&", "&amp;").replace("<", "&lt;").replace("|", "\\|").splitlines() if line.strip())
+
+
+def _line(cells: list[str]) -> str:
+    """Return a row of a table. Its cells are already made safe with _text, and can have links and several lines."""
+    return "| " + " | ".join(cells) + " |"
+
+
+def patch_parts(patches: list[tuple[str, dict]], results: list[dict], known: dict[str, str]) -> dict[str, str]:
+    """Return the tables of the page Patch Results. patches has the name of the server and what it has published of a patch."""
+    if not patches:
+        return {"patch-table": "There are no patches yet.", "patch-details": ""}
+    jobs = {data["job_id"]: data["server"] for data in results}
+    rows, details = [], []
+    for server, patch in sorted(patches, key=lambda entry: (entry[1]["date"], entry[1]["patch_id"]), reverse=True):
+        def job(key: str) -> str:
+            name = _text(patch[key])
+            return f"[{name}]({jobs[name]}/{name}.md)" if name in jobs else name or "-"
+
+        issue = {"job_id": "", "issue": patch["issue"]}
+        title = f"{_text(patch['patch_id'])} on {known.get(server, server)}"
+        anchor = re.sub(r"[^\w-]", "", title.lower().replace(" ", "-"))
+        tests = patch["tests"]
+        rows.append(_line([
+            f"**[{_text(patch['patch_id'])}](#{anchor})**", f"**{_text(patch['state'])}**", _text(patch["bug_id"]),
+            "<br/>".join(_text(test["test_id"]) for test in tests), "<br/>".join(_text(test["description"]) or "-" for test in tests),
+            _text(patch.get("root_cause", "")) or "Only on the server", _text(patch["mode"]), _text(patch["date"]), server_link(server, known),
+        ]))  # fmt: skip
+        facts = [
+            ("State", f"**{_text(patch['state'])}**"), ("BUG_ID", ": ".join(filter(None, (_text(patch["bug_id"]), _text(patch.get("bug", "")))))),
+            ("ISSUE_ID", issue_link(issue)), ("Analysis", _text(patch.get("root_cause", ""))),
+            ("Source", ", ".join(_text(place) for place in patch.get("references", []))), ("Fix", _text(patch.get("summary", ""))),
+            ("Commit", _text(patch["commit"])), ("Failed in", job("failed_job")), ("Verified in", job("verified_job")),
+        ]  # fmt: skip
+        details += [f"### {title}", "", "<br/>", "", "| Item | Content |", "|---|---|", *(_line([name, text]) for name, text in facts if text), ""]
+        details += ["| TEST_ID | What it tests | Mode | Before the patch | After the patch |", "|---|---|---|---|---|"]
+        details += [
+            _line([_text(test["test_id"]), _text(test["description"]) or "-", _text(patch["mode"]), _text(test["before"]), _text(test["after"]) or "Not verified yet"])
+            for test in tests
+        ]
+        details.append("")
+    columns = "| PATCH_ID | State | BUG_ID | TEST_ID | What it tests | Analysis | Mode | Date | Server |"
+    states = [patch["state"] for _, patch in patches]
+    count = f"**Patches: {len(patches)}**, " + ", ".join(f"{states.count(state)} {state}" for state in ("proposed", "approved", "verified", "rejected")) + "."
+    return {"patch-table": f"{count}\n\n{_table(columns, rows)}", "patch-details": "\n".join(details)}
+
+
+def read_branch(branch: str, results: list[dict], root: Path, servers: dict[str, dict], patches: dict[str, list[dict]]) -> list[dict]:
+    """Return the results of a branch, copy its files to root, and add their data to the results, servers, and patches."""
     names = [name for name in git("ls-tree", "-r", "--name-only", f"origin/{branch}", f"{RESULTS}/").splitlines()]
     if names:
         files = subprocess.run(["git", "archive", f"origin/{branch}", RESULTS], check=True, stdout=subprocess.PIPE).stdout
@@ -497,6 +547,11 @@ def read_branch(branch: str, results: list[dict], root: Path, servers: dict[str,
                         if data["server"] not in servers:  # the newest branch comes first
                             server_page(data, [], {})  # a description that makes no page is not used
                             servers[data["server"]] = data
+                    continue
+                if name.endswith(f"/{PATCH_FILE}"):
+                    if JOB.fullmatch(data["server"]) and data["server"] not in patches:  # the newest branch comes first and has all of them
+                        patch_parts([(data["server"], patch) for patch in data["patches"]], [], {})  # one that makes no table is not used
+                        patches[data["server"]] = data["patches"]
                     continue
                 row(data, {})  # a result without everything that a row needs is not used
                 data["db_branch"] = branch
@@ -534,11 +589,13 @@ def collect(root: Path) -> dict[str, str | dict[str, str]]:
     """Copy the results of all db branches to docs/tests in root, and return the tables for the pages of the results."""
     results: list[dict] = []
     servers: dict[str, dict] = {}
-    branches = {branch: read_branch(branch, results, root, servers) for branch in fetch()}
+    patches: dict[str, list[dict]] = {}
+    branches = {branch: read_branch(branch, results, root, servers, patches) for branch in fetch()}
     known = known_servers(servers)
     tabs = "\n\n".join(tab(branch, own, known) for branch, own in branches.items()) or "There are no results yet."
     add_ways_back(results, root, known)
-    return {"index.md": tabs, SERVER_PAGE: server_table(servers, results, root, known)} | {
+    found = [(server, patch) for server, own in patches.items() for patch in own]
+    return {"index.md": tabs, PATCH_PAGE: patch_parts(found, results, known), SERVER_PAGE: server_table(servers, results, root, known)} | {
         name: result_parts(results, kind, known, servers) for kind, (name, _) in PAGES.items()
     }
 

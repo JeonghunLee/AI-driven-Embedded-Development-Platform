@@ -14,6 +14,7 @@
 |---|---|
 | **[Pytest Results](pytest-results.md)** | Tests of the Target Board and its instruments, by TEST_ID |
 | **[Pipeline Results](pipeline-results.md)** | Several steps in order, such as build, flash, and test, by pipeline |
+| **[Patch Results](patch-results.md)** | Patches of the target source, with the test that has found the bug and the analysis |
 | **[Results by Server](remote-server.md)** | Operating system, installed programs, interfaces, and equipment of the server that ran the tests |
 
 Each result names its **Target Board**, the equipment, the mode (`mock` or `hil`), and the tested commit, and leads back to these pages.
@@ -76,6 +77,7 @@ What a job stores on the branch, in `docs/tests/<server>/`:
 | `<job_id>/*.svg` | **Captures**: the pictures of the last run |
 | `<job_id>/*.log` | **Log**: the related logs of the last run and of the first failed run, the last 300 lines of each. Only with `publish_details = true` |
 | `settings/` | The [settings files](remote-server.md#saved-settings) and own pipelines of the server, without private values |
+| `patches.json` | The [patches](patch-results.md) of the project, never with the change itself |
 | `server.json` | What the server says about itself, see [Results by Server](remote-server.md) |
 
 !!! info "Log and JSON on a result page"

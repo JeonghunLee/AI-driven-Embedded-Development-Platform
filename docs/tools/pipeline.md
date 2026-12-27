@@ -180,6 +180,8 @@ These pipelines are ready; the installation adds them:
 | `Network-Speed` | TCP and UDP inside the server, and its slow services | None |
 | `server-check` | Looks which programs are installed, and whether the Main MCP answers; changes nothing | None |
 | `Sim-ESP32` | Builds the ESP32 firmware and tests it on a virtual ESP32, see [ESP32](esp32.md) | None |
+| `Sim-ESP32-Full` | The same only with IDs: `CI_ID`, `CD_ID`, and `TEST_ID`. The tests talk to the firmware in QEMU | None |
+| `Board-ESP32-Full` | CI, CD, and tests of the real ESP32, only with IDs. Not yet tried | **Real, needs an approval** |
 | `Board-ESP32` | The same on the real ESP32: writes its flash, then tests it | **Real, needs an approval** |
 | `Board-ESP32-Check` | Checks in less than a minute whether the real ESP32 is healthy | **Real, needs an approval** |
 | `Board-ESP32-Crash` | Lets the ESP32 crash and hang on purpose; it names the cause and starts again | **Real, needs an approval** |

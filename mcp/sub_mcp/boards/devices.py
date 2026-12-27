@@ -26,9 +26,9 @@ from main_mcp.locks import Holder, LockManager, main_client
 from main_mcp.mcp_status import BUILD, DEBUG, NO_BOARD, PROFILING, device_mcp, is_board
 from main_mcp.sub_mcp import ask
 from pipeline_runner.pipeline import NotAvailable, PipelineRuns
-from sub_mcp.boards.qemu import QemuTarget
+from sub_mcp.boards.qemu import ESP32, QemuTarget
 from sub_mcp.boards.ssh import run_ssh_command
-from sub_mcp.boards.uart import LOG_LIMIT, Uart, open_serial
+from sub_mcp.boards.uart import LOG_LIMIT, SharedUart, Uart, open_serial
 from sub_mcp.debug.cortex_m import to_hex
 from sub_mcp.debug import openocd
 from sub_mcp.debug.elf import checksum, read_elf
@@ -46,6 +46,7 @@ JOB_LOCK_SECONDS = 86400  # a job releases the device when it ends
 # Running virtual boards, open serial ports, and opened Digilent devices, guarded by the device locks.
 boards: dict[str, QemuTarget] = {}
 ports: dict[str, Uart] = {}
+_shared: dict[str, SharedUart] = {}  # the UART of a virtual ESP32 while tests use it
 scopes: dict[str, Digilent] = {}
 _begin: dict[str, int] = {}  # where the UART output of the current run begins
 _earlier: dict[str, str] = {}  # UART output of the current run from before the port was given to a test
@@ -169,6 +170,25 @@ def _free_uart(device: str) -> None:
             _earlier[device] = (_earlier.get(device, "") + port.text(_begin.get(device, 0)))[-LOG_LIMIT:]
             _close_port(device)
             _begin[device] = 0  # the next port starts to count again
+
+
+def _share_uart(device: str) -> str:
+    """Let a test program talk to the firmware on a virtual ESP32. Return the address of its UART."""
+    _end_share(device)
+    with locks.holding(device):
+        uart = running_board(device).uart
+
+    def write(data: bytes) -> None:
+        with locks.holding(device):
+            uart.write(data)
+
+    _shared[device] = SharedUart(uart, write)
+    return _shared[device].path
+
+
+def _end_share(device: str) -> None:
+    if share := _shared.pop(device, None):
+        share.close()
 
 
 def _flash(device: str, firmware: str) -> None:
@@ -727,6 +747,8 @@ def _diagnose(device: str) -> tuple[str, str] | None:
 BOARD_ACTIONS: dict[str, Callable] = {
     "connect": _connect,
     "free_uart": _free_uart,
+    "share_uart": _share_uart,
+    "end_share": _end_share,
     "flash": _flash,
     "reset": _reset,
     "other_firmware": _other_firmware,
@@ -797,14 +819,21 @@ class PipelineActions:
             board_job(device, "reset")
 
     @contextmanager
-    def uart_for_tests(self, device: str) -> Iterator[None]:
-        """Leave the USB-UART of a real board to the tests of one step."""
+    def uart_for_tests(self, device: str) -> Iterator[str]:
+        """Leave the USB-UART of a real board to the tests of one step. For a virtual ESP32, return the address of its UART."""
+        if find_device(device).target == ESP32:
+            address = board_job(device, "share_uart")
+            try:
+                yield address
+            finally:
+                board_job(device, "end_share")
+            return
         if not find_device(device).serial:
-            yield
+            yield ""
             return
         board_job(device, "free_uart")
         try:
-            yield
+            yield ""
         finally:
             board_job(device, "connect")
 

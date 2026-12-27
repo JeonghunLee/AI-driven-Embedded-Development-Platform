@@ -27,6 +27,7 @@ from main_mcp.config import (
     load_ids,
     load_pipeline,
     load_pipelines,
+    load_patches_dir,
     load_result_dir,
     select_board,
     select_worktree,
@@ -1072,6 +1073,10 @@ def _work(job_id: int, wait_seconds: float) -> DelegatedWork:
     return DelegatedWork(job_id, result is not None, tickets["work", job_id].record, result)
 
 
+def _records() -> Records:
+    return Records(load_result_dir(), load_patches_dir())
+
+
 @dataclass
 class BugWithPatches:
     bug: Bug
@@ -1087,7 +1092,7 @@ def get_bugs(
 
     Look here before you analyze a failed test: it can be known, and rejected patches show what has not helped.
     """
-    records = Records(load_result_dir())
+    records = _records()
     chosen = [bug for bug in records.bugs() if state in (None, bug.state) and (test_id is None or test_id in bug.test_ids)]
     return [BugWithPatches(bug, [records.patch(name) for name in bug.patches]) for bug in chosen]
 
@@ -1107,7 +1112,7 @@ def report_bug(
 
     Not for a cable, a missing device, a mistake in the test itself, or a build that fails.
     """
-    return Records(load_result_dir()).report_bug(title, job_id, test_ids or [], root_cause, references, commit, issue, _agent(ctx))
+    return _records().report_bug(title, job_id, test_ids or [], root_cause, references, commit, issue, _agent(ctx))
 
 
 @mcp.tool(annotations=ToolAnnotations(read_only_hint=False, destructive_hint=False))
@@ -1117,8 +1122,11 @@ def propose_patch(
     diff: Annotated[str, Field(description="The change as a unified diff, as git diff prints it")],
     ctx: Context,
 ) -> Patch:
-    """Record a recommended fix for a bug (PATCH_ID). It changes no source: show it to the user and wait for the approval."""
-    return Records(load_result_dir()).propose_patch(bug_id, summary, diff, _agent(ctx))
+    """Record a recommended fix for a bug (PATCH_ID). It changes no source: show it to the user and wait for the approval.
+
+    The project gets a page in patches/<PATCH_ID>/ with the bug, its tests, and the analysis. Commit it together with the change.
+    """
+    return _records().propose_patch(bug_id, summary, diff, _agent(ctx))
 
 
 @mcp.tool(annotations=ToolAnnotations(read_only_hint=False, destructive_hint=False))
@@ -1134,7 +1142,7 @@ def update_patch(
     commit: Annotated[str, Field(description="Commit of the change")] = "",
 ) -> Patch:
     """Record what happened to a patch. Change the source of the target only while its patch is approved."""
-    return Records(load_result_dir()).update_patch(patch_id, state, reason, job_id, commit, _agent(ctx))
+    return _records().update_patch(patch_id, state, reason, job_id, commit, _agent(ctx))
 
 
 def main() -> None:

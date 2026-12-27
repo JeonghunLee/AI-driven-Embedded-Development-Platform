@@ -88,7 +88,7 @@ flowchart LR
 | **TEST_ID** | The marker of a test in `mcp/pytest/` | `lnxdev-board-test run CT-UART-001` | `id:` | [Pytest Results](../tests/pytest-results.md) |
 | **PIPELINE_ID** | The folder in `mcp/pipeline_runner/` | `lnxdev-pipeline run hello` | `pipeline:` | [Pipeline Results](../tests/pipeline-results.md) |
 | **BUG_ID** | Written after the analysis of a failed `TEST_ID` | `report_bug`, `get_bugs` | - | `result/bugs/`; the answer to an issue names it |
-| **PATCH_ID** | Written for a `BUG_ID` | `propose_patch`, `update_patch` | - | `result/patches/` |
+| **PATCH_ID** | Written for a `BUG_ID` | `propose_patch`, `update_patch` | - | `project-main/patches/`, and [Patch Results](../tests/patch-results.md) |
 
 !!! info "How a name is built"
     | Part | In `CI-ESP32-001` | Meaning |
@@ -238,9 +238,9 @@ flowchart LR
 | **Logs** | `CI_ID`, `CD_ID`, `TEST_ID` | `build/`, `deploy/`, `logs/`, with a list of errors and warnings | Works |
 | **Source Code References** | **`BUG_ID`** | `bug.md`: file, line, and commit behind the failure | Works |
 | **Root Cause Analysis** | **`BUG_ID`** | `bug.md`: why it fails, written by an AI agent | Works |
-| **Recommended Fix** | **`PATCH_ID`** | `patch.md` and `patch.diff`: the change, its history, and the job that has proved it | Works |
+| **Recommended Fix** | **`PATCH_ID`** | `patch.md` and `patch.diff`: the change, its history, and in tables its `BUG_ID`, each `TEST_ID` with what it tests and its result before and after, and the analysis | Works |
 
-The folders of the first four are in `result/<job_id>/run-001/`. Bugs and patches do not belong to a single job, so they get folders of their own: `result/bugs/BUG-UART-001/` and `result/patches/PATCH-UART-001/`.
+The folders of the first four are in `result/<job_id>/run-001/`. Bugs and patches do not belong to a single job, so they get folders of their own: `result/bugs/BUG-UART-001/`, and in your project `patches/PATCH-UART-001/`. The table `patches/PATCHES.md` lists all patches, and the site shows them in [Patch Results](../tests/patch-results.md).
 
 | State of a bug | Meaning |
 |---|---|
