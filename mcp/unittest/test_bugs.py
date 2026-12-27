@@ -35,6 +35,14 @@ def report(records, job_id, tests=(), title="UART loses a byte", cause="It does 
     return records.report_bug(title, job_id, list(tests), cause, list(places), commit, 12, "claude")
 
 
+def test_a_job_of_the_same_second_is_not_after_the_approval(records, tmp_path):
+    patch = records.propose_patch(report(records, job(tmp_path, "first", -5, CT_UART_001=(0, 1))).bug_id, "Wait", DIFF, "claude")
+    approved = records.update_patch(patch.patch_id, "approved", "", "", "", "claude").approved
+    (tmp_path / BOARD / job(tmp_path, "x", 1, CT_UART_001=(1, 0))).rename(tmp_path / BOARD / f"{approved}-same")
+    with pytest.raises(ToolError, match="did not start after"):
+        records.update_patch(patch.patch_id, "verified", "", f"{approved}-same", "", "claude")
+
+
 def test_from_a_failure_to_a_verified_patch(records, tmp_path):
     failed = job(tmp_path, "first", -5, CT_UART_001=(7, 3), CT_UART_002=(10, 0))
     bug = report(records, failed)
@@ -48,7 +56,7 @@ def test_from_a_failure_to_a_verified_patch(records, tmp_path):
     records.update_patch(patch.patch_id, "approved", "", "", "", "claude")
 
     for minutes, mode, result, reason in (
-        (-1, "mock", (10, 0), "before the patch was approved"),
+        (-1, "mock", (10, 0), "did not start after the patch was approved"),
         (1, "hil", (10, 0), "in the mode mock"),
         (2, "mock", (9, 1), "is not fixed"),
         (3, "mock", (1, 0), "repeat it as often"),

@@ -188,8 +188,8 @@ class Records:
     def _check(self, bug: Bug, patch: Patch, job_id: str) -> None:
         """The tests that have shown the bug must pass, in the same mode, and at least as often as they ran before."""
         tests = self._tests(job_id)
-        if JOB_ID.fullmatch(job_id)[1] < patch.approved:
-            raise ToolError(f"{job_id} ran before the patch was approved. Test the changed source.")
+        if JOB_ID.fullmatch(job_id)[1] <= patch.approved:  # both in whole seconds, so the same second proves nothing
+            raise ToolError(f"{job_id} did not start after the patch was approved. Test the changed source.")
         for name in bug.test_ids:
             test = tests.get(name)
             if not test or test["mode"] != bug.mode:
