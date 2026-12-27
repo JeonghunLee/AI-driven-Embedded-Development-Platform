@@ -1,0 +1,4 @@
+Toolchain: GNU Binutils for ARM
+Program: make: GNU Make 4.3
+Program: arm-none-eabi-as: GNU assembler (2.42-1ubuntu1+23) 2.42
+Program: arm-none-eabi-ld: GNU ld (2.42-1ubuntu1+23) 2.42

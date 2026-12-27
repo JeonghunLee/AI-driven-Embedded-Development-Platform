@@ -4,6 +4,7 @@ This branch belongs to Server-JH: only this server writes here. Do not merge, ed
 
 | Job | Server | CT_ID or DV_ID | Test Pipeline | Board | Result | Failed runs |
 |---|---|---|---|---|---|---|
+| [20261228-014501-CI-HELLO-001](docs/tests/Server-JH/20261228-014501-CI-HELLO-001.md) | Server-JH | - | CI-HELLO-001 | no board | **passed** | 0 of 1 |
 | [20261228-014451-CI-C-001](docs/tests/Server-JH/20261228-014451-CI-C-001.md) | Server-JH | - | CI-C-001 | no board | **passed** | 0 of 1 |
 | [20261228-014443-CD-ESP32-002](docs/tests/Server-JH/20261228-014443-CD-ESP32-002.md) | Server-JH | - | CD-ESP32-002 | MOCK BD-Sim-ESP32 | **passed** | 0 of 1 |
 | [20261228-014430-CI-ESP32-002](docs/tests/Server-JH/20261228-014430-CI-ESP32-002.md) | Server-JH | - | CI-ESP32-002 | no board | **passed** | 0 of 1 |
@@ -103,6 +104,5 @@ This branch belongs to Server-JH: only this server writes here. Do not merge, ed
 | [20261228-004939-PL-Crash-Report](docs/tests/Server-JH/20261228-004939-PL-Crash-Report.md) | Server-JH | - | PL-Crash-Report | MOCK BD-Sim-1 | **passed** | 0 of 3 |
 | [20261228-004927-PL-C-Profile](docs/tests/Server-JH/20261228-004927-PL-C-Profile.md) | Server-JH | - | PL-C-Profile | no board | **passed** | 0 of 3 |
 | [20261228-004913-PL-C-Check](docs/tests/Server-JH/20261228-004913-PL-C-Check.md) | Server-JH | - | PL-C-Check | no board | **passed** | 0 of 3 |
-| [20261228-004902-PL-server-check](docs/tests/Server-JH/20261228-004902-PL-server-check.md) | Server-JH | - | PL-server-check | no board | **passed** | 0 of 3 |
 
-The latest 100 of 108 reports. All are in `docs/tests`.
+The latest 100 of 109 reports. All are in `docs/tests`.
