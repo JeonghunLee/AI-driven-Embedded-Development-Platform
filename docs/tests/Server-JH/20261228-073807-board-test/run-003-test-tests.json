@@ -1,0 +1,52 @@
+{
+  "run_id": "20261228-073807-board-test",
+  "server": "Server-JH",
+  "started": "2026-12-28T07:38:23+09:00",
+  "step": "test.tests",
+  "status": "passed",
+  "seconds": 4.8,
+  "values": {},
+  "tests": {
+    "CT-DIGILENT-027": {
+      "mode": "hil",
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 2.156,
+      "values": {
+        "rate_100000": [
+          100000.0,
+          100000.0,
+          100000.0
+        ],
+        "rate_1000000": [
+          1000000.0,
+          1000000.0,
+          1000000.0
+        ],
+        "rate_10000000": [
+          10000000.0,
+          10000000.0,
+          10000000.0
+        ],
+        "rate_100000000": [
+          100000000.0,
+          100000000.0,
+          100000000.0
+        ]
+      },
+      "description": "Capture both open oscilloscope channels at four sample rates",
+      "category": "timing",
+      "fixture_id": "",
+      "picture": "The noise of both open inputs at different sample rates. All pictures should be close to 0 V. A wave of 50 or 60 Hz comes from the mains and a wire that is still connected.",
+      "sources": "",
+      "why": "",
+      "measured": "",
+      "terms": {},
+      "hw_ids": []
+    }
+  },
+  "failure": "",
+  "issues": [],
+  "log": "run-003-test-tests.log"
+}
