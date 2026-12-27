@@ -1,0 +1,49 @@
+{
+  "run_id": "20261228-023937-board-test",
+  "server": "Server-JH",
+  "started": "2026-12-28T02:39:39+09:00",
+  "step": "test.tests",
+  "status": "passed",
+  "seconds": 1.9,
+  "values": {},
+  "tests": {
+    "DV-SIM-003": {
+      "mode": "mock",
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 0.377,
+      "values": {
+        "parts": [
+          2,
+          2,
+          2
+        ],
+        "cutoff_hz": [
+          1591.6,
+          1591.6,
+          1591.6
+        ]
+      },
+      "description": "Simulate the circuit diagram of KiCad itself with ngspice, and check its cutoff frequency",
+      "category": "functional",
+      "fixture_id": "FIXTURE-025",
+      "picture": "How much of a signal passes the circuit that is drawn in KiCad. The line should be flat on the left and be 3 dB lower at 1592 Hz. If not, the diagram has a wrong value or connection.",
+      "sources": "",
+      "why": "Often a circuit is simulated in one file and drawn again in another one, and the two become different. Here the diagram itself is simulated, so what is tested is also what is built.",
+      "measured": "`parts` is the number of simulated parts. `cutoff_hz` must be near 1592 Hz, the value of the formula for 1 kOhm and 100 nF.",
+      "terms": {
+        "Circuit diagram": "The drawing of which part is connected to which. It says nothing about where a part is on the board.",
+        "Netlist": "The circuit as a list: each connection with the pins that belong to it. Diagram, layout, and simulation are compared through it.",
+        "Simulation": "Calculating what a circuit does before it is built. A mistake then costs a minute, not a new board.",
+        "Cutoff frequency": "The frequency where a filter lets only 71 % of the voltage (-3 dB) pass. Slower signals pass, faster ones are held back."
+      },
+      "hw_ids": [
+        "HW-FILTER-001"
+      ]
+    }
+  },
+  "failure": "",
+  "issues": [],
+  "log": "run-002-test-tests.log"
+}
