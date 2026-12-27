@@ -1,0 +1,88 @@
+{
+  "run_id": "20261228-023329-board-test",
+  "server": "Server-JH",
+  "kind": "test",
+  "pipeline": "DV-DRC-002",
+  "test_id": "DV-DRC-002",
+  "fixture_mode": "mock",
+  "board": "MOCK",
+  "target_board": "imitated (mock)",
+  "equipment": "imitated (mock)",
+  "hw_ids": [
+    "HW-FILTER-001"
+  ],
+  "source": "not in Git yet",
+  "environment": {
+    "Server": "Server-JH",
+    "Server OS": "Ubuntu 24.04.3 LTS, x86_64, kernel 6.6.87.2-microsoft-standard-WSL2",
+    "Server hardware": "Intel(R) Core(TM) i7-9750H CPU @ 2.60GHz, 12 threads, 16 GiB, WSL on a Windows PC",
+    "Server software": "v0.16.1 + 18 commits (f237aa8)",
+    "**BOARD_ID**": "imitated (mock)",
+    "HW_ID": "HW-FILTER-001",
+    "Source of the board": "not in Git yet",
+    "Equipment": "imitated (mock)",
+    "Fixture Mode": "mock"
+  },
+  "interval_seconds": 0,
+  "builds": {},
+  "ci_cd": {},
+  "started": "2026-12-28T02:33:29+09:00",
+  "ended": "2026-12-28T02:33:39+09:00",
+  "total_seconds": 9.3,
+  "last_run_seconds": 4.9,
+  "statistics": {
+    "runs": 2,
+    "failed_runs": 0,
+    "failure_percent": 0.0,
+    "lowest_percent": 0,
+    "highest_percent": 65.8,
+    "failures_by_step": {}
+  },
+  "failed_steps": [],
+  "last_run": [
+    {
+      "step": "test.tests",
+      "status": "passed",
+      "seconds": 4.8,
+      "values": {},
+      "started": "2026-12-28T02:33:34+09:00",
+      "log": "run-002-test-tests.log",
+      "json": "run-002-test-tests.json",
+      "tests": [
+        "DV-DRC-002"
+      ]
+    }
+  ],
+  "tests": {
+    "DV-DRC-002": {
+      "mode": "mock",
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 3.263,
+      "values": {
+        "parts": [
+          3,
+          3,
+          3
+        ]
+      },
+      "description": "Compare the layout with the circuit diagram: a changed value, a forgotten part, and a wrong connection are found; list the parts to buy",
+      "category": "functional",
+      "fixture_id": "FIXTURE-025",
+      "picture": "",
+      "sources": "",
+      "why": "After a late change in the diagram, the layout is easily forgotten, and the factory builds the old version. The test makes three such mistakes on purpose, and each one must be found.",
+      "measured": "`parts` is the number of parts to buy.",
+      "terms": {
+        "Layout": "The real board: the place of the parts, the tracks, the layers, and the holes.",
+        "Circuit diagram": "The drawing of which part is connected to which. It says nothing about where a part is on the board.",
+        "Netlist": "The circuit as a list: each connection with the pins that belong to it. Diagram, layout, and simulation are compared through it.",
+        "BOM": "Bill of materials: the list of all parts to buy, with their values and numbers."
+      },
+      "hw_ids": [
+        "HW-FILTER-001"
+      ]
+    }
+  }
+}
