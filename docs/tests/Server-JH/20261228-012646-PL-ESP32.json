@@ -1,0 +1,261 @@
+{
+  "run_id": "20261228-012646-PL-ESP32",
+  "server": "Server-JH",
+  "kind": "pipeline",
+  "pipeline": "PL-ESP32",
+  "test_id": "",
+  "fixture_mode": "",
+  "board": "HIL BD-ESP32",
+  "target_board": "BD-ESP32",
+  "equipment": "none",
+  "hw_ids": [],
+  "source": "not in Git yet",
+  "environment": {
+    "Server": "Server-JH",
+    "Server OS": "Ubuntu 24.04.3 LTS, x86_64, kernel 6.6.87.2-microsoft-standard-WSL2",
+    "Server hardware": "Intel(R) Core(TM) i7-9750H CPU @ 2.60GHz, 12 threads, 16 GiB, WSL on a Windows PC",
+    "Server software": "v0.16.1 + 14 commits (2ccf2d7)",
+    "**BOARD_ID**": "BD-ESP32",
+    "HW_ID": "-",
+    "Source of the board": "not in Git yet",
+    "Equipment": "none",
+    "Fixture Mode": "hil"
+  },
+  "interval_seconds": 0,
+  "builds": {},
+  "ci_cd": {},
+  "started": "2026-12-28T01:26:46+09:00",
+  "ended": "2026-12-28T01:27:14+09:00",
+  "total_seconds": 27.1,
+  "last_run_seconds": 27.1,
+  "statistics": {
+    "runs": 1,
+    "failed_runs": 0,
+    "failure_percent": 0.0,
+    "lowest_percent": 0,
+    "highest_percent": 79.3,
+    "failures_by_step": {}
+  },
+  "failed_steps": [],
+  "last_run": [
+    {
+      "step": "build.build",
+      "status": "passed",
+      "seconds": 2.8,
+      "values": {},
+      "started": "2026-12-28T01:26:46+09:00",
+      "log": "run-001-build-build.log",
+      "json": "run-001-build-build.json",
+      "tests": []
+    },
+    {
+      "step": "deploy.flash",
+      "status": "passed",
+      "seconds": 3.0,
+      "values": {},
+      "started": "2026-12-28T01:26:49+09:00",
+      "log": "run-001-deploy-flash.log",
+      "json": "run-001-deploy-flash.json",
+      "tests": []
+    },
+    {
+      "step": "test.boot",
+      "status": "passed",
+      "seconds": 0.0,
+      "values": {},
+      "started": "2026-12-28T01:26:52+09:00",
+      "log": "run-001-test-boot.log",
+      "json": "run-001-test-boot.json",
+      "tests": []
+    },
+    {
+      "step": "test.tick",
+      "status": "passed",
+      "seconds": 2.4,
+      "values": {},
+      "started": "2026-12-28T01:26:52+09:00",
+      "log": "run-001-test-tick.log",
+      "json": "run-001-test-tick.json",
+      "tests": []
+    },
+    {
+      "step": "test.echo",
+      "status": "passed",
+      "seconds": 0.0,
+      "values": {},
+      "started": "2026-12-28T01:26:55+09:00",
+      "log": "run-001-test-echo.log",
+      "json": "run-001-test-echo.json",
+      "tests": []
+    },
+    {
+      "step": "test.breakpoint",
+      "status": "passed",
+      "seconds": 3.6,
+      "values": {},
+      "started": "2026-12-28T01:26:55+09:00",
+      "log": "run-001-debug-breakpoint.log",
+      "json": "run-001-debug-breakpoint.json",
+      "tests": []
+    },
+    {
+      "step": "test.jtag",
+      "status": "passed",
+      "seconds": 4.6,
+      "values": {},
+      "started": "2026-12-28T01:26:59+09:00",
+      "log": "run-001-test-jtag.log",
+      "json": "run-001-test-jtag.json",
+      "tests": [
+        "CT-JTAG-001",
+        "CT-JTAG-002",
+        "CT-JTAG-003",
+        "CT-JTAG-004"
+      ]
+    },
+    {
+      "step": "test.hot-spots",
+      "status": "passed",
+      "seconds": 10.3,
+      "values": {},
+      "started": "2026-12-28T01:27:03+09:00",
+      "log": "run-001-profiling-hot-spots.log",
+      "json": "run-001-profiling-hot-spots.json",
+      "tests": []
+    },
+    {
+      "step": "test.after-debug",
+      "status": "passed",
+      "seconds": 0.0,
+      "values": {},
+      "started": "2026-12-28T01:27:13+09:00",
+      "log": "run-001-test-after-debug.log",
+      "json": "run-001-test-after-debug.json",
+      "tests": []
+    }
+  ],
+  "tests": {
+    "CT-JTAG-001": {
+      "mode": "hil",
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 0.085,
+      "values": {
+        "reads": [
+          10,
+          10,
+          10
+        ],
+        "no_answer": [
+          0,
+          0,
+          0
+        ],
+        "different": [
+          1,
+          1,
+          1
+        ]
+      },
+      "description": "Read the chip number of the target board 10 times through JTAG",
+      "category": "communication",
+      "fixture_id": "",
+      "picture": "",
+      "sources": "",
+      "why": "",
+      "measured": "",
+      "terms": {},
+      "hw_ids": []
+    },
+    "CT-JTAG-002": {
+      "mode": "hil",
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 0.541,
+      "values": {
+        "stops": [
+          5,
+          5,
+          5
+        ],
+        "slowest_stop_ms": [
+          115.6,
+          115.6,
+          115.6
+        ]
+      },
+      "description": "Stop the processor of the target board and let it continue, 5 times",
+      "category": "debug",
+      "fixture_id": "",
+      "picture": "",
+      "sources": "",
+      "why": "",
+      "measured": "",
+      "terms": {},
+      "hw_ids": []
+    },
+    "CT-JTAG-003": {
+      "mode": "hil",
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 1.897,
+      "values": {
+        "resets": [
+          5,
+          5,
+          5
+        ],
+        "wrong_start": [
+          0,
+          0,
+          0
+        ]
+      },
+      "description": "Restart the target board and stop it at its first instruction, 5 times",
+      "category": "debug",
+      "fixture_id": "",
+      "picture": "",
+      "sources": "",
+      "why": "",
+      "measured": "",
+      "terms": {},
+      "hw_ids": []
+    },
+    "CT-JTAG-004": {
+      "mode": "hil",
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 0.34,
+      "values": {
+        "words": [
+          1024,
+          1024,
+          1024
+        ],
+        "wrong_words": [
+          0,
+          0,
+          0
+        ],
+        "kbyte_per_s": [
+          49.5,
+          49.5,
+          49.5
+        ]
+      },
+      "description": "Write patterns to free RAM of the target board and read them back",
+      "category": "debug",
+      "fixture_id": "",
+      "picture": "",
+      "sources": "",
+      "why": "",
+      "measured": "",
+      "terms": {},
+      "hw_ids": []
+    }
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "run_id": "20261228-012646-PL-ESP32",
+  "server": "Server-JH",
+  "started": "2026-12-28T01:26:49+09:00",
+  "step": "deploy.flash",
+  "status": "passed",
+  "seconds": 3.0,
+  "values": {},
+  "tests": {},
+  "failure": "",
+  "issues": [],
+  "log": "run-001-deploy-flash.log"
+}
