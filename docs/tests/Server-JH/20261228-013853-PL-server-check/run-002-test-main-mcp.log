@@ -1,0 +1,36 @@
+The Main MCP is running.
+runner/issue-runner: issue-runner, issues, since 2026-12-27T16:30:02+00:00, running for 8 min 54 s
+issue/105: issue-runner, issue #105, since 2026-12-27T16:30:03+00:00, 20261228-013027-board-test, running for 8 min 53 s
+BD-ESP32: lnxdev-pipeline, pipeline PL-ESP32-Radio, since 2026-12-27T16:38:20+00:00, running for 36 s
+pipeline/PL-ESP32-Radio in ~/workspace/mcp/pytest: pipeline, BD-ESP32, since 2026-12-27T16:38:20+00:00, run-001 of 3, test.signal, running for 36 s
+wifi-sniffer: pipeline, PL-ESP32-Radio, since 2026-12-27T16:38:20+00:00, running for 36 s
+pipeline/PL-server-check in ~/workspace/project-main: pipeline, no board, since 2026-12-27T16:38:55+00:00, run-002 of 2, test.main-mcp, running for 1 s
+
+Latest results:
+  passed  PL-server-check, no board: 0 of 1 runs failed, ~/workspace/result/no-board/20261228-013853-PL-server-check
+  passed  PL-hello, MOCK BD-Sim-1: 0 of 2 runs failed, ~/workspace/result/BD-Sim-1/20261228-013832-PL-hello
+  passed  board-test, HIL ft2232: 0 of 10 runs failed, ~/workspace/result/BD-ESP32/20261228-013027-board-test, issue #105
+  passed  PL-ESP32-Radio, HIL BD-ESP32: 0 of 3 runs failed, ~/workspace/result/BD-ESP32/20261228-013533-PL-ESP32-Radio
+  passed  PL-ESP32-Profile, HIL BD-ESP32: 0 of 3 runs failed, ~/workspace/result/BD-ESP32/20261228-013325-PL-ESP32-Profile
+
+Sub MCPs:
+  pipeline  Build MCP
+            used by pipeline/PL-server-check in ~/workspace/project-main, run-002 of 2, test.main-mcp, running for 1 s
+  idle      Profiling MCP
+  pipeline  Debug MCP
+            used by pipeline/PL-server-check in ~/workspace/project-main, run-002 of 2, test.main-mcp, running for 1 s
+  idle      Target Board MCP BD-Sim-1
+  pipeline  Target Board MCP BD-ESP32 (same hardware as ft2232)
+            used by pipeline/PL-ESP32-Radio in ~/workspace/mcp/pytest, run-001 of 3, test.signal, running for 36 s
+  idle      Target Board MCP BD-Sim-ESP32
+  pipeline  Target Board MCP BD-ESP32-S3 (same hardware as wifi-sniffer)
+            used by pipeline/PL-ESP32-Radio in ~/workspace/mcp/pytest, run-001 of 3, test.signal, running for 36 s
+  idle      Target Board MCP BD-Sim-Linux
+  idle      Equipment MCP digilent
+  pipeline  Equipment MCP ft2232 (same hardware as BD-ESP32)
+            used by pipeline/PL-ESP32-Radio in ~/workspace/mcp/pytest, run-001 of 3, test.signal, running for 36 s
+  pipeline  Equipment MCP wifi-sniffer (same hardware as BD-ESP32-S3)
+            used by pipeline/PL-ESP32-Radio in ~/workspace/mcp/pytest, run-001 of 3, test.signal, running for 36 s
+  idle      Local LLM MCP
+  idle      Monitor MCP
+            process running for 14 min 36 s

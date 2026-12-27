@@ -1,0 +1,10 @@
+perf: /usr/bin/perf
+valgrind: /usr/bin/valgrind
+strace: /usr/bin/strace
+ltrace: ~/workspace/mcp/tools/ltrace
+gdb: /usr/bin/gdb
+vmstat: /usr/bin/vmstat
+tcpdump: /usr/bin/tcpdump
+iperf3: /usr/bin/iperf3
+gprof: /usr/bin/gprof
+uftrace: /usr/bin/uftrace

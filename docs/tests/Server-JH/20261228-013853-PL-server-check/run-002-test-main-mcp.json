@@ -1,0 +1,44 @@
+{
+  "run_id": "20261228-013853-PL-server-check",
+  "server": "Server-JH",
+  "started": "2026-12-28T01:38:55+09:00",
+  "step": "test.main-mcp",
+  "status": "passed",
+  "seconds": 1.1,
+  "values": {},
+  "tests": {},
+  "failure": "",
+  "issues": [
+    {
+      "level": "error",
+      "line": 10,
+      "count": 1,
+      "text": "passed  PL-server-check, no board: 0 of 1 runs failed, ~/workspace/result/no-board/20261228-013853-PL-server-check"
+    },
+    {
+      "level": "error",
+      "line": 11,
+      "count": 1,
+      "text": "passed  PL-hello, MOCK BD-Sim-1: 0 of 2 runs failed, ~/workspace/result/BD-Sim-1/20261228-013832-PL-hello"
+    },
+    {
+      "level": "error",
+      "line": 12,
+      "count": 1,
+      "text": "passed  board-test, HIL ft2232: 0 of 10 runs failed, ~/workspace/result/BD-ESP32/20261228-013027-board-test, issue #105"
+    },
+    {
+      "level": "error",
+      "line": 13,
+      "count": 1,
+      "text": "passed  PL-ESP32-Radio, HIL BD-ESP32: 0 of 3 runs failed, ~/workspace/result/BD-ESP32/20261228-013533-PL-ESP32-Radio"
+    },
+    {
+      "level": "error",
+      "line": 14,
+      "count": 1,
+      "text": "passed  PL-ESP32-Profile, HIL BD-ESP32: 0 of 3 runs failed, ~/workspace/result/BD-ESP32/20261228-013325-PL-ESP32-Profile"
+    }
+  ],
+  "log": "run-002-test-main-mcp.log"
+}
