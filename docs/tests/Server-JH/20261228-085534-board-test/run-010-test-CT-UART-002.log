@@ -1,0 +1,11 @@
+CT-UART-002, mock: PASS after 0 s, ended 2026-12-28 08:55:49
+
+--- Steps of the test ---
+PASS Pattern all values
+PASS Pattern text
+PASS Pattern same bits
+PASS Pattern random
+
+--- Values ---
+bytes = 1252
+wrong_bytes = 0
