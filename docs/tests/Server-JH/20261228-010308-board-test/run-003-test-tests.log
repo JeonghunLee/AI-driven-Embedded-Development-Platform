@@ -1,0 +1,15 @@
+....                                                                     [100%]
+PASS CT-JTAG-001 MOCK
+  reads 10
+  no_answer 0
+  different 1
+PASS CT-JTAG-002 MOCK
+  stops 5
+  slowest_stop_ms 0.0
+PASS CT-JTAG-003 MOCK
+  resets 5
+  wrong_start 0
+PASS CT-JTAG-004 MOCK
+  words 1024
+  wrong_words 0
+4 passed in 0.22s
