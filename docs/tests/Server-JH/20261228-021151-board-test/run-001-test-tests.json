@@ -1,0 +1,211 @@
+{
+  "run_id": "20261228-021151-board-test",
+  "server": "Server-JH",
+  "started": "2026-12-28T02:11:53+09:00",
+  "step": "test.tests",
+  "status": "passed",
+  "seconds": 15.9,
+  "values": {},
+  "tests": {
+    "CT-ESP32-001": {
+      "mode": "hil",
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 0.299,
+      "values": {
+        "free_bytes": [
+          262020,
+          262020,
+          262020
+        ],
+        "lowest_bytes": [
+          262020,
+          262020,
+          262020
+        ],
+        "largest_bytes": [
+          131072,
+          131072,
+          131072
+        ],
+        "stack_bytes": [
+          5300,
+          5300,
+          5300
+        ],
+        "lost_bytes": [
+          0,
+          0,
+          0
+        ]
+      },
+      "description": "Measure the free memory of the ESP32, and whether a test uses it up",
+      "category": "functional",
+      "fixture_id": "FIXTURE-020",
+      "picture": "",
+      "sources": "",
+      "why": "",
+      "measured": "",
+      "terms": {},
+      "hw_ids": []
+    },
+    "CT-ESP32-002": {
+      "mode": "hil",
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 5.319,
+      "values": {
+        "networks": [
+          5,
+          5,
+          5
+        ],
+        "strongest_dbm": [
+          -37,
+          -37,
+          -37
+        ]
+      },
+      "description": "The radio of the ESP32 receives Wi-Fi networks, without joining one or showing its name",
+      "category": "communication",
+      "fixture_id": "FIXTURE-020",
+      "picture": "",
+      "sources": "",
+      "why": "",
+      "measured": "",
+      "terms": {},
+      "hw_ids": []
+    },
+    "CT-ESP32-003": {
+      "mode": "hil",
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 0.546,
+      "values": {
+        "reset_reason": [
+          4,
+          4,
+          4
+        ]
+      },
+      "description": "Crash the firmware on purpose: the report names the function, and the board starts again",
+      "category": "functional",
+      "fixture_id": "FIXTURE-020",
+      "picture": "",
+      "sources": "",
+      "why": "",
+      "measured": "",
+      "terms": {},
+      "hw_ids": []
+    },
+    "CT-ESP32-004": {
+      "mode": "hil",
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 0.9,
+      "values": {
+        "reset_reason": [
+          5,
+          5,
+          5
+        ]
+      },
+      "description": "Let the firmware hang on purpose: the watchdog finds the function and restarts the board",
+      "category": "functional",
+      "fixture_id": "FIXTURE-020",
+      "picture": "",
+      "sources": "",
+      "why": "",
+      "measured": "",
+      "terms": {},
+      "hw_ids": []
+    },
+    "CT-ESP32-005": {
+      "mode": "hil",
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 2.032,
+      "values": {
+        "echo_percent": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "work_percent": [
+          25.0,
+          25.0,
+          25.0
+        ],
+        "IDLE0_percent": [
+          99.9,
+          99.9,
+          99.9
+        ],
+        "IDLE1_percent": [
+          74.7,
+          74.7,
+          74.7
+        ],
+        "ipc1_percent": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "Tmr_Svc_percent": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "main_percent": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "ipc0_percent": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "esp_timer_percent": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "description": "FreeRTOS measures the time of each task: the task work needs a quarter of one processor",
+      "category": "timing",
+      "fixture_id": "FIXTURE-020",
+      "picture": "",
+      "sources": "",
+      "why": "",
+      "measured": "",
+      "terms": {},
+      "hw_ids": []
+    },
+    "CT-ESP32-006": {
+      "mode": "hil",
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 1.786,
+      "values": {},
+      "description": "Send a command letter by letter with pauses, as from a computer that is very busy: the ESP32 must still run it",
+      "category": "communication",
+      "fixture_id": "FIXTURE-020",
+      "picture": "",
+      "sources": "",
+      "why": "",
+      "measured": "",
+      "terms": {},
+      "hw_ids": []
+    }
+  },
+  "failure": "",
+  "issues": [],
+  "log": "run-001-test-tests.log"
+}
