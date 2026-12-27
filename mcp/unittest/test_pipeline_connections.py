@@ -232,7 +232,7 @@ test = { hang = { uart_command = ["sleep", "60"], timeout_seconds = 1 }, end = {
     assert report(result)["board"] == "HIL board-l" and report(result)["statistics"]["runs"] == 2
     folder = Path(report(result)["folder"])
     assert folder.parent == tmp_path / "result" / "board-l" and folder.name.endswith("-info")
-    assert {path.name for path in folder.iterdir()} == {"report.json", "report.md", "run-001", "run-002"}
+    assert {"report.json", "report.md", "run-001-report.json", "run-002-report.json"} <= {path.name for path in folder.iterdir()} and all(path.is_file() for path in folder.iterdir())
     assert json.loads((folder / "report.json").read_text())["statistics"]["runs"] == 2
     done = steps(result, 1)
     assert [step["status"] for step in done.values()] == ["passed", "passed", "passed", "skipped", "passed", "passed"]
@@ -293,17 +293,17 @@ test = { block = { send = "sleep 30\\n", expect = "never", timeout_seconds = 1 }
     def logs(name):
         result = run("run", name, "--approved", "--json")
         assert result.returncode == 1, result.stdout + result.stderr
-        return steps(result), {path.name: path.read_text() for path in (Path(report(result)["folder"]) / "run-001" / "logs").glob("*")}
+        return steps(result), {path.name.removeprefix("run-001-"): path.read_text() for path in Path(report(result)["folder"]).glob("run-001-*")}
 
     done, files = logs("kernel")
     assert [issue["text"] for issue in done["diagnose.dmesg-board"]["issues"]] == ["mmc0: I/O error"]
-    assert "==> /proc/loadavg" in files["_proc-sys-board.log"]
-    assert "started" in files["_uart.log"] and "mmc0" not in files["_uart.log"]
+    assert "==> /proc/loadavg" in files["log-proc-sys-board.log"]
+    assert "started" in files["log-uart.log"] and "mmc0" not in files["log-uart.log"]
     assert not (tmp_path / "calls").exists()  # the console has answered
 
     assert not [name for name in logs("compile")[1] if name.endswith("-board.log")]  # the board had no part in it
 
-    assert "mmc0" in logs("no-shell")[1]["_dmesg-board.log"] and (tmp_path / "calls").exists()
+    assert "mmc0" in logs("no-shell")[1]["log-dmesg-board.log"] and (tmp_path / "calls").exists()
 
 
 def test_ssh_commands(config, run, tmp_path, monkeypatch):
@@ -428,7 +428,7 @@ other = {{ {opens}] }}
     done = steps(result)
     assert [done[f"test.{name}"]["status"] for name in ("before", "own", "after")] == ["passed"] * 3, result.stdout
     assert done["test.other"]["status"] == "failed"  # any other program is still kept out
-    [log] = tmp_path.glob("result/*/*/run-001/logs/_uart.log")
+    [log] = tmp_path.glob("result/*/*/run-001-log-uart.log")
     assert log.read_text().count("login:") == 2  # also what came before the port was given away
 
 

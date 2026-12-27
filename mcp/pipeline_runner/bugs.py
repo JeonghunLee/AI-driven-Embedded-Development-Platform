@@ -21,7 +21,7 @@ from typing import Literal
 
 from mcp.server.mcpserver.exceptions import ToolError
 
-from pipeline_runner.result_folders import board_of_result, find, find_job
+from pipeline_runner.result_folders import board_of_result, find, find_job, run_reports
 
 from main_mcp.config import TEST_ID, id_name, new_names, tests_folder
 from pipeline_runner.results import redact
@@ -207,7 +207,7 @@ class Records:
         """Return which builds the runs of a job have used, such as CI-HELLO-001@6a48ae7."""
         found = set()
         with suppress(ToolError):
-            for path in find_job(self._results, run_id).glob("run-*/report.json"):
+            for path in run_reports(find_job(self._results, run_id)):
                 with suppress(OSError, ValueError, AttributeError):
                     for name, build in json.loads(path.read_text(encoding="utf-8")).get("builds", {}).items():
                         found.add(build if "@" in build else f"{name}@{build}")

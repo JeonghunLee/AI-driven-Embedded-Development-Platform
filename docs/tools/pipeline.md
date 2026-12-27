@@ -260,10 +260,10 @@ The report goes to these places after a run. A report that fails never changes t
 | DB Branch, only for this run | `--publish` of `lnxdev-pipeline run` and `lnxdev-board-test run` | The same, without a change of the settings |
 | GitHub issue | Label `test:repeat` | See [GitHub Issue-driven Workflow](repeat-tests.md); not in `report` yet |
 
-`report.md` has one row for **each test** of all runs: how often it passed and failed, and between which limits its values were. The tests of `mcp/pytest/` do this by themselves. For other test programs, let them write a **JUnit** file into `$RUN_DIR/test/`:
+`report.md` has one row for **each test** of all runs: how often it passed and failed, and between which limits its values were. The tests of `mcp/pytest/` do this by themselves. For other test programs, let them write a **JUnit** file whose name starts with `$RUN_PREFIX`:
 
 ```bash
-step unit pytest --junitxml "$RUN_DIR/test/unit.xml"       # also: ctest --output-junit, gtest --gtest_output=xml:
+step unit pytest --junitxml "$RUN_PREFIX-test-unit.xml"       # also: ctest --output-junit, gtest --gtest_output=xml:
 ```
 
 One file for somebody without access to the server:
@@ -292,7 +292,7 @@ A step has a name and does one thing. A name can tell its stage, such as `build.
 | `--with perf`, `gdb`, `tcpdump`, ..., before a command | `profiler`, see [Test Tools](../test-framework/test-tools.md) and [Profilers](../test-framework/profiler.md) |
 | `--min NAME=NUMBER`, `--max NAME=NUMBER` | `values` |
 
-Scripts know the folders of `server.toml` as variables, such as `$PROJECT_DIR` and `$MCP_DIR`, and also `$DEVICE`, `$FIRMWARE`, and `$RUN_DIR`.
+Scripts know the folders of `server.toml` as variables, such as `$PROJECT_DIR` and `$MCP_DIR`, and also `$DEVICE`, `$FIRMWARE`, `$RUN_DIR` (the folder of the job), and `$RUN_PREFIX`, with which each file of this repetition starts, for example `"$RUN_PREFIX-log-server.txt"`.
 
 ### CT_IDs in a Pipeline
 
@@ -621,14 +621,14 @@ With `-c`, a run after the first one skips build, deploy, and flash:
 | Instruments | A run locks them itself; the agent locks only the board |
 | `issues` | Lines of the logs that look like errors or warnings, errors first |
 | `log` | Path of the full log of a step, for example for the [Local LLM](local-llm.md) |
-| `logs/_uart.log` | What the board printed during the whole run (the last 32 KiB), also while other steps ran. If the run failed and there are errors in it, the report has a step `diagnose.uart` |
+| `run-001-log-uart.log` | What the board printed during the whole run (the last 32 KiB), also while other steps ran. If the run failed and there are errors in it, the report has a step `diagnose.uart` |
 | **`diagnose.dmesg`**, `diagnose.dmesg-board` | First after a failure: what the kernel of the server and of the board has reported, see [Linux Analysis](../linux-analysis.md) |
 | `diagnose.proc-sys`, `diagnose.proc-sys-board` | Next: what is unusual in `/proc` and `/sys`, such as full memory or heat |
 | Crash | If a test fails and the virtual board has crashed, the crash dump is added |
 | End | Commands stop when the agent disconnects |
 
 !!! tip "Keep the results"
-    Set `result_dir` in `server.toml`; the installation does it. Every job then keeps its folder `<RUN_ID>` in the shared [workspace](../workspace.md), with `report.json` for all runs and `run-001`, `run-002`, ... for the logs of each run.
+    Set `result_dir` in `server.toml`; the installation does it. Every job then keeps its folder `<RUN_ID>` in the shared [workspace](../workspace.md), with `report.json` for all runs and the files of each run, which start with `run-001-`, `run-002-`, ...
     Without it, they are deleted when the agent disconnects.
 
 !!! warning "Issues are found by keywords"

@@ -27,7 +27,7 @@ def start(tmp_path, *arguments, ftdi="", devices=""):
     (tmp_path / "pytest.test_equipments.ftdi.toml").write_text(FTDI.format(ftdi))
     clean = {key: value for key, value in os.environ.items() if not key.startswith("PYTEST")}
     command = [sys.executable, "-m", "pytest", "-q", str(SOURCE / "test_cases"), *arguments]
-    environment = {**clean, "LNXDEV_MCP_CONFIG": str(config), "RUN_DIR": str(tmp_path)}
+    environment = {**clean, "LNXDEV_MCP_CONFIG": str(config), "RUN_PREFIX": str(tmp_path / "run-001")}
     process = subprocess.run(command, cwd=tmp_path, env=environment, capture_output=True, text=True, timeout=90)
     return process.returncode, process.stdout + process.stderr
 
@@ -55,7 +55,7 @@ def test_all_tests_pass_with_mock(tmp_path, monkeypatch):
     with ThreadPoolExecutor(2) as pool:  # those of a design calculate for a long time
         runs = list(pool.map(lambda wanted: start(tmp_path, "--test-id", wanted), ("DV-*", "CT-*")))
     assert [code for code, _ in runs] == [0, 0], "\n".join(output for _, output in runs)
-    results = [json.loads(path.read_text()) for path in (tmp_path / "test").glob("*.json")]
+    results = [json.loads(path.read_text()) for path in tmp_path.glob("run-001-test-*.json")]
     count = sum(path.read_text(encoding="utf-8").count("test_id=") for path in SOURCE.glob("test_cases/test_*.py"))
     skipped = 0
     if missing_program() and "CI" not in os.environ:  # the simulation of an FPGA needs Icarus Verilog
@@ -78,16 +78,16 @@ def test_all_tests_pass_with_mock(tmp_path, monkeypatch):
     count -= skipped
     assert skipped == sum(int(found) for _, output in runs for found in re.findall(r"(\d+) skipped", output))
     assert len(results) == count >= 52 and {(result["status"], result["mode"]) for result in results} == {("PASS", "mock")}
-    assert (tmp_path / "test" / "CT-DIGILENT-002-1.svg").read_text().startswith("<svg")
-    pattern = (tmp_path / "test" / "CT-DIGILENT-004-1.vcd").read_text()
+    assert (tmp_path / "run-001-test-CT-DIGILENT-002-1.svg").read_text().startswith("<svg")
+    pattern = (tmp_path / "run-001-test-CT-DIGILENT-004-1.vcd").read_text()
     assert "$var wire 1 ! DIO_0 $end" in pattern and pattern.count("\n1!") > 30
     known = {test["test_id"]: test for test in read_tests(SOURCE)}
     with_picture = {result["test_id"] for result in results if any("capture" in entry for entry in result["sub_tests"])}
     assert len(with_picture) > 30 and not [name for name in with_picture if not known[name].get("picture")]  # each is explained
     assert not [name for name, test in known.items() if name.startswith(("DV-ERC-", "DV-DRC-", "DV-SIM-")) and not (test["terms"] and test.get("why") and test.get("measured"))]
-    result = json.loads((tmp_path / "test" / "CT-DIGILENT-004.json").read_text())
+    result = json.loads((tmp_path / "run-001-test-CT-DIGILENT-004.json").read_text())
     assert result["sub_tests"] == [
-        {"name": "DIO 0", "status": "PASS", "capture": "CT-DIGILENT-004-1.svg", "waveform": "CT-DIGILENT-004-1.vcd"}
+        {"name": "DIO 0", "status": "PASS", "capture": "run-001-test-CT-DIGILENT-004-1.svg", "waveform": "run-001-test-CT-DIGILENT-004-1.vcd"}
     ]
 
 

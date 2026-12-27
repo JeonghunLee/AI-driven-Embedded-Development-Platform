@@ -99,7 +99,7 @@ PIPELINE_ID  Board-ESP32
 ```
 
 !!! info "run-001 is no ID"
-    A job that is repeated 100 times has **one** `RUN_ID`. Inside its folder, each repetition has a number: `run-001` to `run-100`.
+    A job that is repeated 100 times has **one** `RUN_ID`. Inside its folder, the files of each repetition start with its number: `run-001` to `run-100`.
 
     Each repetition is **stored separately**, with its own results and logs, so one failure among 100 runs can still be examined.
 
@@ -111,19 +111,21 @@ A pipeline has several IDs. All of them are kept below its one `RUN_ID`:
 
 ```text
 RUN_ID  20260115-100000-Board-ESP32
-├── report.json                 PIPELINE_ID, BOARD_ID, HW_ID, and the statistics of all repetitions
-├── run-001                     first repetition
-│   ├── report.json             each step with its CI_ID or CD_ID, and which build was on the board
-│   ├── test/<CT_ID>.json       result of each test
-│   └── logs/                   UART
-└── run-002                     second repetition, with the same files
+├── report.json                              PIPELINE_ID, BOARD_ID, HW_ID, and the statistics of all repetitions
+├── run-001-report.json                      first repetition: each step with its CI_ID or CD_ID, and the build on the board
+├── run-001-build-CI-ESP32-001.build.log     output of CI
+├── run-001-deploy-CD-ESP32-001.flash.log    output of CD
+├── run-001-test-CT-UART-001.json            result of one CT_ID
+├── run-001-log-uart.log                     what the board has printed
+├── run-002-report.json                      second repetition
+└── run-002-test-CT-UART-001.json
 ```
 
 | Recorded ID | Where | Answers |
 |---|---|---|
 | **PIPELINE_ID** | `report.json` | What was started |
-| **CI_ID**, **CD_ID** | `run-001/report.json` | Which build was made, and which one was on the board |
-| **CT_ID**, **DV_ID** | `report.json` for all repetitions, `run-001/test/` for one | Which test has failed, and how often |
+| **CI_ID**, **CD_ID** | `run-001-report.json` | Which build was made, and which one was on the board |
+| **CT_ID**, **DV_ID** | `report.json` for all repetitions, `run-001-test-<CT_ID>.json` for one | Which test has failed, and how often |
 | **BOARD_ID**, **HW_ID** | `report.json` | On which board, with which version of the hardware |
 
 All fields are in the [Result Format](specification/result-format.md).
@@ -218,7 +220,7 @@ The folders of the workspace have the same names:
 │   └── pytest/test_cases/                  # CT_ID or DV_ID, in the marker of each test
 └── result/
     ├── <BOARD_ID>/
-    │   ├── <RUN_ID>/run-001/test/<CT_ID>.json
+    │   ├── <RUN_ID>/run-001-test-<CT_ID>.json
     │   ├── builds/<CI_ID>/<commit>/        # CD_ID takes the build from here
     │   ├── bugs/<BUG_ID>/
     │   └── patches/<PATCH_ID>/

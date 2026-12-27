@@ -10,8 +10,8 @@
 flowchart LR
     J["result/BOARD_ID/ <br/> RUN_ID/"] --> R["report.json <br/> ALL RUNS"]
     J --> M["report.md <br/> for people"]
-    J --> N["run-001/ <br/> report.json"]
-    N --> L["build/, deploy/, test/, <br/> debug/, profiling/, logs/"]
+    J --> N["run-001-report.json"]
+    N --> L["run-001-* <br/> build, deploy, test, check, <br/> debug, profiling, log"]
 
     classDef entry fill:#1c7ed633,stroke:#1c7ed6,stroke-width:2px
     classDef result fill:#2f9e4433,stroke:#2f9e44,stroke-width:2px
@@ -25,8 +25,8 @@ flowchart LR
     | In the picture | Meaning |
     |---|---|
     | **`report.json` of the job** | Numbers of all runs together: how often it failed |
-    | **`report.json` of a run** | Every step of this one run, with its log |
-    | Folders | Only those that the run needed |
+    | **`run-001-report.json`** | Every step of this one run, with its log |
+    | **`run-001-*`** | The other files of this run, see [Names of the Files](#names-of-the-files) |
 
     The checks of a design are in `result/hw/<HW_ID>/<RUN_ID>/`, with the same files.
 
@@ -53,11 +53,11 @@ flowchart LR
 
 <br/>
 
-`result/<BOARD_ID>/<RUN_ID>/run-001/report.json`:
+`result/<BOARD_ID>/<RUN_ID>/run-001-report.json`:
 
 | Field | Meaning |
 |---|---|
-| `run_id`, `pipeline`, `directory`, `folder` | `run_id` is the `RUN_ID` of the whole job; `folder` is this repetition |
+| `run_id`, `pipeline`, `directory`, `folder`, `repetition` | `run_id` is the `RUN_ID` of the whole job; `folder` is its folder |
 | **`finished`, `passed`, `stopped`** | The result. After `stopped`, `passed` says nothing |
 | **`steps`** | One entry for each step, see below |
 | `builds` | Each `CI_ID` with the build that it has kept, and each `CD_ID` with the build on the board |
@@ -74,6 +74,31 @@ Each entry of `steps`:
 | `log`, `log_end` | Path of the log; its end only for a step that failed |
 | `values` | Numbers that have a limit |
 | `profile` | The top lines of a profiler |
+
+## Names of the Files
+
+<br/>
+
+The folder of a job has **only files**. Each name is `<repetition>-<kind>-<name>`, so files that belong together are next to each other:
+
+| Kind | Content | Example |
+|---|---|---|
+| `build-` | Output of a build step | `run-001-build-CI-ESP32-001.build.log` |
+| `deploy-` | Output of deploying and flashing | `run-001-deploy-CD-ESP32-001.flash.log` |
+| **`test-`** | Result of each `CT_ID` or `DV_ID`, its pictures and waveforms, and the output of a test step | `run-001-test-CT-UART-001.json`, `run-001-test-CT-DIGILENT-004-1.vcd` |
+| `check-` | Output of a check at the end | `run-001-check-boot.log` |
+| `debug-` | GDB, and the reason of a crash | `run-001-debug-crash.log` |
+| `profiling-` | Output of a profiler | `run-001-profiling-speed.log` |
+| `log-` | UART, kernel, and the script itself | `run-001-log-uart.log`, `run-001-log-dmesg.log`, `run-001-log-proc-sys.log`, `run-001-log-script.log` |
+
+```bash
+ls ~/workspace/result/<BOARD_ID>/<RUN_ID>/run-*-test-CT-UART-001.json      # one test in all repetitions
+ls ~/workspace/result/<BOARD_ID>/<RUN_ID>/run-037-*                           # everything of one repetition
+```
+
+!!! info "Many repetitions"
+    A job with 500 repetitions has about 3000 files. Start with `report.md`: it names the failed repetitions and links to their logs.
+    Until v0.14.1, each repetition had its own folder `run-001/` with `build/`, `deploy/`, `test/`, `debug/`, `profiling/`, and `logs/`. These older results stay as they are.
 
 ## Record of a Build
 

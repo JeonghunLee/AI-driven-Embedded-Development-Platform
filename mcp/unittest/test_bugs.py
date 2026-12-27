@@ -37,8 +37,7 @@ def report(records, run_id, tests=(), title="UART loses a byte", cause="It does 
 
 
 def ran(folder, run_id, **builds):
-    (folder / BOARD / run_id / "run-001").mkdir()
-    (folder / BOARD / run_id / "run-001" / "report.json").write_text(json.dumps({"builds": {key.replace("_", "-"): value for key, value in builds.items()}}))
+    (folder / BOARD / run_id / "run-001-report.json").write_text(json.dumps({"builds": {key.replace("_", "-"): value for key, value in builds.items()}}))
     return run_id
 
 

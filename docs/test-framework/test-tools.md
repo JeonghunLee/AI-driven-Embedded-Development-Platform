@@ -69,7 +69,7 @@ flowchart LR
 | **What has the kernel reported?** | [dmesg](../linux-analysis.md#dmesg) | Kernel of the server or the board |
 | What happens inside the kernel? | [ftrace](profiler.md#ftrace), [bpftrace](profiler.md#bpftrace), [LTTng](profiler.md#lttng) | Kernel |
 
-`step` is a line in the script of a [pipeline](../tools/pipeline.md#steps). Names with `_`, such as `run_gdb`, are MCP tools for an AI agent. The most important lines are in the report, and the whole output is in `run-001/profiling/`.
+`step` is a line in the script of a [pipeline](../tools/pipeline.md#steps). Names with `_`, such as `run_gdb`, are MCP tools for an AI agent. The most important lines are in the report, and the whole output is in `run-001-profiling-*`.
 
 ### Debug
 
@@ -246,7 +246,7 @@ Records the packets of the network while a step or a test runs.
 |---|---|
 | **How** | `step network --with tcpdump ./app` |
 | **Report shows** | Packets of each connection |
-| File | `run-001/profiling/network.pcap` |
+| File | `run-001-profiling-network.pcap` |
 | On a Linux board | `tcpdump -i eth0 -c 1000 -w /tmp/board.pcap`, then copy the file. It shows what the board really received |
 | Checked with | `CT-NETWORK-002`, not tried with a real board yet |
 

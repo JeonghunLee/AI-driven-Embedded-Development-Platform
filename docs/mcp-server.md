@@ -240,7 +240,16 @@ Install the agent first, as in [Setup AI Agents](agent-setup.md). Replace `dev-s
     | `sshd` on the server | The package `openssh-server` of Ubuntu. It checks your key, and starts `lnxdev-agent_mcp` |
     | `lnxdev-agent_mcp` | Speaks only STDIO, and does not know that SSH is in between |
 
-    Tried with Claude Code and a server in WSL on the same PC: login with a key, installation, all tools, and a test. A connection between **two computers** was not tried yet.
+    Tried with Claude Code and a server in WSL on the same PC: login with a key, installation, and an agent without a shell that has locked a virtual board, run a test three times and a pipeline, and read the results. A connection between **two computers** was not tried yet.
+
+!!! tip "The agent says that it has no lnxdev tools"
+    The connection through SSH takes one or two seconds. `claude -p`, which answers once and ends, does not wait for it: the server is still `pending`. Let it wait:
+
+    ```bash
+    MCP_CONNECTION_NONBLOCKING=false claude -p "Show the status of the server with get_mcp_status."
+    ```
+
+    In a normal session, look with `/mcp` whether `lnxdev` is connected.
 
 !!! warning "The server needs an SSH server"
     `sudo apt install openssh-server` installs it, and it listens on **every network** of the server at once. If only your own PC may connect, for example with WSL and `networkingMode=mirrored`, write this file **before** the installation:

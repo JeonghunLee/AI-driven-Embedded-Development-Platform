@@ -66,7 +66,7 @@ flowchart LR
 | **[Network Profilers](#network-profilers)** | **How fast is the network, and is something lost?** | [iperf3](#iperf3) |
 | **[Boot Profilers](#boot-profilers)** | **What is slow when the computer starts?** | [bootchart](#bootchart) |
 
-`--with` belongs to a [step of a pipeline](../tools/pipeline.md#steps). The most important lines are in the report, and the whole output is in `run-001/profiling/`. For a program on a Linux board, use `step load --ssh "..."`.
+`--with` belongs to a [step of a pipeline](../tools/pipeline.md#steps). The most important lines are in the report, and the whole output is in `run-001-profiling-<step>.log`. For a program on a Linux board, use `step load --ssh "..."`.
 
 !!! info "Blog, in Korean: Profile and trace"
     | Post | Topic |
@@ -370,7 +370,7 @@ Records which program runs when, and each interrupt. It is built into the kernel
 |---|---|
 | **Pipeline** | `step late --with ftrace ./app` |
 | **Report shows** | How often each program got a processor, and the number of each interrupt |
-| Whole trace | `run-001/profiling/`, a file for `trace-cmd report` or KernelShark |
+| Whole trace | `run-001-profiling-*`, a file for `trace-cmd report` or KernelShark |
 | Package | `trace-cmd` |
 
 ### bpftrace
@@ -418,7 +418,7 @@ Sends data as fast as possible, and measures how much arrives.
 The server receives, and the board sends. So the board needs no open port. The steps are from the pipeline `Sim-Linux`:
 
 ```bash
-iperf3 -s -1 -B 127.0.0.1 -p "$port" > "$RUN_DIR/iperf3-server.txt" &      # the server, for one test
+iperf3 -s -1 -B 127.0.0.1 -p "$port" > "$RUN_PREFIX-log-iperf3-server.txt" &      # the server, for one test
 step speed --uart "sh -c 'iperf3 -c 10.0.2.2 -p $port -t 3 -f m | awk \"/receiver/ {print \\\"mbits\\\", \\\$7}\"'" --min mbits=10 --timeout 30
 ```
 

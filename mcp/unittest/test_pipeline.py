@@ -154,8 +154,8 @@ test = {{ unit = {shell("echo tested")} }}
         assert json.loads((job / "report.json").read_text())["statistics"]["runs"] == 1
         files = {str(path.relative_to(job)) for path in job.rglob("*") if path.is_file()}
         run = "run-001"
-        assert files == {"report.json", "report.md", f"{run}/build/where.log", f"{run}/test/unit.log", f"{run}/report.json"}
-        assert json.loads((job / run / "report.json").read_text())["passed"]
+        assert files == {"report.json", "report.md", f"{run}-build-where.log", f"{run}-test-unit.log", f"{run}-report.json"}
+        assert json.loads((job / f"{run}-report.json").read_text())["passed"]
 
 
 def test_same_pipeline_of_two_agents_runs_once(connect, configure):
@@ -262,8 +262,8 @@ alive = {{ send = "#", expect = "#", timeout_seconds = 2 }}
                 "build.firmware", "deploy.flash", "test.boot", "test.echo", "test.gdb", "test.profile",
             ]  # fmt: skip
             assert "delay" in Path(report["steps"][-1]["log"]).read_text()
-            folders = [Path(step["log"]).parent.name for step in report["steps"]]
-            assert folders == ["build", "deploy", "logs", "logs", "debug", "profiling"]
+            kinds = [Path(step["log"]).name.split("-")[2] for step in report["steps"]]  # run-001-build-firmware.log
+            assert kinds == ["build", "deploy", "test", "test", "debug", "profiling"]
 
             report = await ok(claude, "get_pipeline_result", run_id=crash["run_id"], wait_seconds=30)
             assert report["finished"] and not report["passed"]
@@ -377,7 +377,7 @@ deploy = {{ copy = {shell(wait.replace("NAME", "last"))} }}
             assert [step["status"] for step in report["steps"]] == ["skipped", "skipped"]
             assert report["steps"][0]["failure"] == "Stopped by stop_pipeline."
             assert Path(report["steps"][0]["log"]).read_text() == "started\n"
-            assert not Path(report["folder"]).parent.joinpath("report.json").exists()  # no statistics
+            assert not Path(report["folder"], "report.json").exists()  # no statistics
             assert (await ok(claude, "get_job_status"))["result"] == []
 
             for pipeline, file in (("deployed", "deploy"), ("last", "last")):

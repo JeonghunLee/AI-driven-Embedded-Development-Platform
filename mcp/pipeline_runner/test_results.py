@@ -1,6 +1,6 @@
 """Results of the single tests of a job: how often each one failed, and between which limits its values were.
 
-They come from the folder "test" of each run: <TEST ID>.json of mcp/pytest, and JUnit files (*.xml), which pytest
+They come from the files of each repetition: run-001-test-<TEST ID>.json of mcp/pytest, and JUnit files (*.xml), which pytest
 --junitxml, CTest, GoogleTest, and most other test programs can write.
 """
 
@@ -12,6 +12,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from main_mcp.config import TEST_ID, id_name
+from pipeline_runner.result_folders import run_files
 
 MOST_TESTS = 1000
 MOST_VALUES = 30  # of one test
@@ -91,7 +92,7 @@ def _read_junit(path: Path) -> list[OneTest]:
 def read_tests(run: Path) -> list[OneTest]:
     """Return the results of the tests of one run. A damaged file is left out: the step itself has the result of the run."""
     tests: list[OneTest] = []
-    for path in sorted((run / "test").glob("*")):
+    for path in [*run_files(run, "test-*.json"), *run_files(run, "*.xml")]:
         try:
             if path.suffix == ".json":
                 tests.append(_read_json(path))

@@ -161,9 +161,9 @@ There are two projects: `project-main` for the target board, and the source of t
 └── result/                    # one folder for each BOARD_ID, a name of devices.toml
     ├── <BOARD_ID>/            # for example Board-ESP32; no-board for work without a board
     │   ├── <RUN_ID>/          # one execution: its time and name, for example 20260115-100000-hello
-    │   │   ├── report.json    # statistics of all runs; report.md is for people
-    │   │   └── run-001/       # report.json, and only the folders that this run needed:
-    │   │                      # build/, deploy/, test/, debug/ (GDB), profiling/, and logs/ (UART)
+    │   │   ├── report.json    # statistics of all repetitions; report.md is for people
+    │   │   └── run-001-*      # files of the first repetition, without folders: run-001-report.json, and by kind
+    │   │                      # build-, deploy-, test-, check-, debug- (GDB), profiling-, and log- (UART), such as run-001-log-uart.log
     │   ├── builds/            # CI/CD: <CI_ID>/<commit>/, builds that CI has kept, and CD brings onto the board
     │   ├── bugs/              # <BUG_ID>/bug.md: failed job, CT_ID, and analysis
     │   ├── patches/           # <PATCH_ID>/patch.json: state for the server; to read and commit it: project-main/patches/

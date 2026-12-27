@@ -149,7 +149,7 @@ Shows how the kernel is doing at this moment.
 | About | Details |
 |---|---|
 | **AI agent** | `get_kernel_state()`, or `get_kernel_state("Board-Linux")` |
-| **In a pipeline** | Automatically after a failure. The files are in `logs/`; the report names only what is unusual |
+| **In a pipeline** | Automatically after a failure. The files are `run-001-log-dmesg.log` and `run-001-log-proc-sys.log`; the report names only what is unusual |
 | Other files of `/proc` and `/sys` | [`collect_logs`](tools/local-llm.md), or `step info --uart "cat /proc/interrupts"` |
 
 `warnings` has only what is unusual:

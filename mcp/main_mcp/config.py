@@ -509,7 +509,7 @@ TEST_SCRIPT = """
 pytest="$(dirname "$LDM_PYTHON")/lnxdev-pytest"
 [ -x "$pytest" ] || pytest="$(dirname "$LDM_PYTHON")/pytest"  # when the server itself is developed
 if [ "$FIXTURE_MODE" = hil ]; then
-    step mock env -u RUN_DIR "$pytest" -q "$MCP_DIR/pytest/test_cases" --test-id "$TEST_ID" --fixture-mode mock
+    step mock env -u RUN_PREFIX "$pytest" -q "$MCP_DIR/pytest/test_cases" --test-id "$TEST_ID" --fixture-mode mock
 fi
 step tests "$pytest" -q "$MCP_DIR/pytest/test_cases" --test-id "$TEST_ID" --fixture-mode "$FIXTURE_MODE"
 """

@@ -44,7 +44,7 @@ def test_a_failed_run_begins_with_the_kernel(pipeline, dmesg):  # noqa: F811
     script = f"on_failure() {{ step look true; }}\nstep build true\nstep test sh -c 'cat >> {dmesg} <<END\n{DURING}END\nexit 1'\n"
     [report] = run(pipeline(script), 1)["runs"]
     step = next(StepReport(**entry) for entry in report["steps"] if entry["stage"] == "diagnose")
-    assert step.name == "dmesg" and step.log.endswith("_dmesg.log")
+    assert step.name == "dmesg" and step.log.endswith("run-001-log-dmesg.log")
     assert [(issue["level"], issue["text"]) for issue in step.issues] == [
         ("error", "app: user-level error"), ("warning", "usb 1-1: USB disconnect, device number 3"), ("warning", "ftdi_sio ttyUSB0: lost packets"),
     ]  # fmt: skip

@@ -68,6 +68,21 @@ def find_jobs(results: Path, file: str) -> list[Path]:
     return sorted([*find(results, f"{JOB}/{file}"), *results.glob(f"{JOB}/{file}")], key=lambda path: path.parent.name, reverse=True)
 
 
+def run_file(run: Path, name: str) -> Path:
+    """Return a file of one repetition: run is <RUN_ID>/run-001, and the files are <RUN_ID>/run-001-<name>."""
+    return run.with_name(f"{run.name}-{name}")
+
+
+def run_files(run: Path, pattern: str) -> list[Path]:
+    return sorted(run.parent.glob(f"{run.name}-{pattern}"))
+
+
+def run_reports(job: Path) -> list[Path]:
+    """Return the report.json of all repetitions, the newest first. Until v0.14.1, each had its own folder."""
+    found = [(path, path.name) for path in job.glob("run-*-report.json")] + [(path, path.parent.name) for path in job.glob("run-*/report.json")]
+    return [path for path, name in sorted(found, key=lambda entry: int((re.match(r"run-(\d+)", entry[1]) or [0, 0])[1]), reverse=True)]
+
+
 def find_job(results: Path, run_id: str) -> Path | None:
     if not re.fullmatch(r"\d[\w.-]*", run_id):
         return None
