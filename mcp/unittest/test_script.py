@@ -49,6 +49,20 @@ def steps(report):
     return [(f"{step['stage']}.{step['name']}", step["status"]) for step in report["steps"]]
 
 
+def test_a_run_without_a_real_test_has_not_passed(pipeline):
+    """Without a program that the tests need, all of them are skipped, and pytest ends with 0."""
+    script = """
+ct() { echo "SKIPPED [1] test_a.py:3: KiCad is missing: install it"; echo "{\\"test_id\\": \\"$1\\", \\"status\\": \\"$2\\"}" > "$RUN_PREFIX-test-$1.json"; }
+export -f ct
+step circuit bash -c 'ct DV-ERC-001 SKIP'
+"""
+    [report] = run(pipeline(script), 1)["runs"]
+    assert steps(report) == [("test.circuit", "skipped"), ("test.nothing-tested", "failed")]
+    assert report["steps"][0]["failure"] == "Every test of this step was skipped. KiCad is missing: install it"
+    [report] = run(pipeline(script + "step layout bash -c 'ct DV-DRC-001 PASS'\n"), 0)["runs"]
+    assert steps(report) == [("test.circuit", "skipped"), ("test.layout", "passed")]
+
+
 def test_order_loops_and_environment(pipeline, tmp_path):
     script = """
 step build.app sh -c 'echo built > out'
