@@ -1,0 +1,62 @@
+{
+  "run_id": "20261228-021448-board-test",
+  "server": "Server-JH",
+  "started": "2026-12-28T02:14:50+09:00",
+  "step": "test.tests",
+  "status": "passed",
+  "seconds": 1.5,
+  "values": {},
+  "tests": {
+    "CT-DIGILENT-002": {
+      "mode": "mock",
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 0.044,
+      "values": {
+        "ch1_offset_v": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "ch1_noise_v": [
+          0.002,
+          0.002,
+          0.002
+        ],
+        "ch2_offset_v": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "ch2_noise_v": [
+          0.002,
+          0.002,
+          0.002
+        ],
+        "samples": [
+          8192,
+          8192,
+          8192
+        ],
+        "sample_rate": [
+          1000000.0,
+          1000000.0,
+          1000000.0
+        ]
+      },
+      "description": "Capture both oscilloscope channels with open inputs",
+      "category": "functional",
+      "fixture_id": "",
+      "picture": "The noise of an input with nothing connected. It should stay close to 0 V. A large wave means that a wire is still connected and works as an antenna.",
+      "sources": "",
+      "why": "",
+      "measured": "",
+      "terms": {},
+      "hw_ids": []
+    }
+  },
+  "failure": "",
+  "issues": [],
+  "log": "run-002-test-tests.log"
+}
