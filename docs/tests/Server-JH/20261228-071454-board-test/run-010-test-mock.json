@@ -1,0 +1,13 @@
+{
+  "run_id": "20261228-071454-board-test",
+  "server": "Server-JH",
+  "started": "2026-12-28T07:15:54+09:00",
+  "step": "test.mock",
+  "status": "passed",
+  "seconds": 3.5,
+  "values": {},
+  "tests": {},
+  "failure": "",
+  "issues": [],
+  "log": "run-010-test-mock.log"
+}

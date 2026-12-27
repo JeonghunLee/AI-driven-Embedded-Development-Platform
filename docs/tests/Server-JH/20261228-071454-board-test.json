@@ -1,0 +1,119 @@
+{
+  "run_id": "20261228-071454-board-test",
+  "server": "Server-JH",
+  "kind": "test",
+  "pipeline": "CT-ESP32-008",
+  "test_id": "CT-ESP32-008",
+  "fixture_mode": "hil",
+  "board": "HIL ft2232",
+  "target_board": "BD-ESP32, connected to ft2232",
+  "equipment": "ft2232",
+  "hw_ids": [],
+  "source": "not in Git yet",
+  "environment": {
+    "Server": "Server-JH",
+    "Server OS": "Ubuntu 24.04.3 LTS, x86_64, kernel 6.6.87.2-microsoft-standard-WSL2",
+    "Server hardware": "Intel(R) Core(TM) i7-9750H CPU @ 2.60GHz, 12 threads, 16 GiB, WSL on a Windows PC",
+    "Server software": "v0.17.0 + 5 commits (88749e1)",
+    "**BOARD_ID**": "BD-ESP32, connected to ft2232",
+    "HW_ID": "-",
+    "Source of the board": "not in Git yet",
+    "Equipment": "ft2232",
+    "Fixture Mode": "hil"
+  },
+  "interval_seconds": 0,
+  "builds": {},
+  "ci_cd": {},
+  "started": "2026-12-28T07:14:54+09:00",
+  "ended": "2026-12-28T07:16:01+09:00",
+  "total_seconds": 67.8,
+  "last_run_seconds": 7.8,
+  "statistics": {
+    "runs": 10,
+    "failed_runs": 0,
+    "failure_percent": 0.0,
+    "lowest_percent": 0,
+    "highest_percent": 27.8,
+    "failures_by_step": {}
+  },
+  "failed_steps": [],
+  "last_run": [
+    {
+      "step": "test.mock",
+      "status": "passed",
+      "seconds": 3.5,
+      "values": {},
+      "started": "2026-12-28T07:15:54+09:00",
+      "log": "run-010-test-mock.log",
+      "json": "run-010-test-mock.json",
+      "tests": []
+    },
+    {
+      "step": "test.tests",
+      "status": "passed",
+      "seconds": 4.1,
+      "values": {},
+      "started": "2026-12-28T07:15:57+09:00",
+      "log": "run-010-test-tests.log",
+      "json": "run-010-test-tests.json",
+      "tests": [
+        "CT-ESP32-008"
+      ]
+    }
+  ],
+  "tests": {
+    "CT-ESP32-008": {
+      "mode": "hil",
+      "passed": 10,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 0.175,
+      "values": {
+        "transfers": [
+          60,
+          60,
+          60
+        ],
+        "wrong_out_100k": [
+          0,
+          0,
+          0
+        ],
+        "wrong_in_100k": [
+          0,
+          0,
+          0
+        ],
+        "wrong_out_1m": [
+          0,
+          0,
+          0
+        ],
+        "wrong_in_1m": [
+          0,
+          0,
+          0
+        ],
+        "wrong_out_4m": [
+          0,
+          0,
+          0
+        ],
+        "wrong_in_4m": [
+          0,
+          0,
+          0
+        ]
+      },
+      "description": "One SPI controller of the ESP32 sends to another one through its pins, in both directions, at 0.1, 1, and 4 MHz",
+      "category": "communication",
+      "fixture_id": "FIXTURE-020",
+      "picture": "",
+      "sources": "",
+      "why": "",
+      "measured": "",
+      "terms": {},
+      "hw_ids": []
+    }
+  }
+}
