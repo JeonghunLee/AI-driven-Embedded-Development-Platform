@@ -2,7 +2,7 @@
 
     python scripts/check_docs.py
 
-It finds commands, their options, MCP tools, modules, scripts, and pipelines that do not exist or are missing, wrong numbers of tests,
+It finds commands, their options, MCP tools, settings, fields of the results and of the issue forms, pages without an entry in the menu, modules, scripts, and pipelines that do not exist or are missing, wrong numbers of tests,
 old names, and links with another name than the menu.
 """
 
@@ -63,6 +63,35 @@ def options() -> list[str]:
     return found
 
 
+def fields_of(path: str, names: set[str]) -> set[str]:
+    """Return the fields of these dataclasses."""
+    classes = [node for node in ast.walk(ast.parse(read(path))) if isinstance(node, ast.ClassDef) and node.name in names]
+    return {entry.target.id for node in classes for entry in node.body if isinstance(entry, ast.AnnAssign) and not entry.target.id.startswith("_")}
+
+
+def keys_of(path: str, key: str) -> set[str]:
+    """Return the keys of the dictionaries in the source that have this one."""
+    found = [{entry.value for entry in node.keys if isinstance(entry, ast.Constant)} for node in ast.walk(ast.parse(read(path))) if isinstance(node, ast.Dict)]
+    return set().union(*(keys for keys in found if key in keys))
+
+
+def specification() -> list[str]:
+    """Return what the pages of System Specification do not name, and the pages that are not in the menu."""
+    runner, folder = "mcp/pipeline_runner", "docs/specification"
+    results = fields_of(f"{runner}/pipeline.py", {"Issue", "StepReport", "PipelineReport"}) | fields_of(f"{runner}/bugs.py", {"Bug", "Patch"})
+    results |= fields_of(f"{runner}/results.py", {"Statistics"}) | fields_of(f"{runner}/test_results.py", {"TestStatistics"})
+    results |= keys_of(f"{runner}/results.py", "interval_seconds") | keys_of(f"{runner}/builds.py", "sha256")
+    settings = {name if not isinstance(value, dict) else f"[{name}]" for name, value in tomllib.loads(read("mcp/configs/server.toml")).items()}
+    settings |= set(re.findall(r"^# (\[\w+\])$", read("mcp/configs/server.toml"), re.MULTILINE))
+    forms = {label.strip("\"'") for form in ("test", "pipeline", "ci_cd") for label in re.findall(r"^      label: (.+)$", read(f".github/ISSUE_TEMPLATE/{form}_request.yml"), re.MULTILINE)}
+    found = []
+    for page, names, quote in ((f"{folder}/result-format.md", results, "`"), (f"{folder}/configuration.md", settings, "`"), (f"{folder}/issue-forms.md", forms, "")):
+        found += [f"{page}: {name} is missing" for name in sorted(names) if f"{quote}{name}{quote}" not in read(page)]
+    menu = read("mkdocs.yml")
+    pages = [path.relative_to(ROOT / "docs").as_posix() for path in sorted((ROOT / "docs").rglob("*.md"))]
+    return found + [f"mkdocs.yml: {page} is not in the menu" for page in pages if f": {page}\n" not in menu and not re.match(r"tests/[^/]+/", page)]
+
+
 def problems() -> list[str]:
     commands, found = set(tomllib.loads(read("pyproject.toml"))["project"]["scripts"]), []
     pages = [*ROOT.glob("*.md"), *(ROOT / "docs").rglob("*.md"), *(ROOT / "mcp").rglob("*.md")]
@@ -77,8 +106,8 @@ def problems() -> list[str]:
     listed = set(re.findall(r"^\|[^|]*\| `([a-z_]+)` \|", read("docs/tools/overview.md"), re.MULTILINE))
     found += [f"docs/tools/overview.md: the tool {name} is missing" for name in sorted(tools() - listed)]
     found += [f"docs/tools/overview.md: the tool {name} does not exist" for name in sorted(listed - tools())]
-    names = read("docs/workspace.md")
-    return found + missing() + options() + [f"docs/workspace.md: the command {name} is missing in Process Names" for name in sorted(commands) if f"| [`{name}`](" not in names.replace("**", "")]
+    names = read("docs/specification/cli.md")
+    return found + missing() + options() + specification() + [f"docs/specification/cli.md: the command {name} is missing" for name in sorted(commands) if f"| [`{name}`](" not in names.replace("**", "")]
 
 
 if __name__ == "__main__":

@@ -60,7 +60,8 @@ def test_a_job_is_below_its_board(folders):
 
     assert folder("board-a") == folder(None, ["psu", "scope"]) == "board-a"  # an instrument belongs to the board that it is connected to
     assert folder() == folder(None, ["psu"]) == "no-board"
-    assert folder(TEST_ID="DV-SIM-002") == folder(script='tests "DV-SIM-001,DV-DRC-003,DV-SIM-002"') == "hw/HW-APP-002"  # the newest version
+    assert folder(TEST_ID="DV-SIM-002") == folder(script='tests "DV-SIM-001,DV-SIM-002"') == "hw/HW-APP-002"  # the newest version
+    assert folder(TEST_ID="DV-*") == folder(script='tests "DV-SIM-001,DV-DRC-003"') == "hw/several-hw"  # not all of them in the folder of one design
     assert folder(TEST_ID="DV-DRC-003") == "hw/HW-OTHER-001" and folder(TEST_ID="DV-SIM-004") == "hw/no-hw"
 
 

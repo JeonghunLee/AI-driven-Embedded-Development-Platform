@@ -1,0 +1,78 @@
+# Configuration
+
+<br/>
+
+!!! abstract "Configuration"
+    All settings are TOML files on the server. This page tells which file has which setting, and which ones are secret.
+    [CLI Commands](cli.md) · [Workspace Structure](../workspace-structure.md) · [Register Devices](../tools/device-locks.md#register-devices)
+
+## Settings Files
+
+<br/>
+
+| File in `~/workspace/mcp/` | What it sets | Explained in |
+|---|---|---|
+| **`configs/devices.toml`** | Boards: serial port, OpenOCD, SSH, power, limits | [Settings of a Board](../tools/device-locks.md#settings-of-a-board) |
+| **`configs/server.toml`** | The server itself | [Below](#settings-of-the-server) |
+| `configs/pytest.test_equipments.<kind>.toml` | Instruments | [Settings of an Instrument](../tools/device-locks.md#settings-of-an-instrument) |
+| `configs/<board>.cfg` | OpenOCD: debug probe and chip | [OpenOCD](../tools/serial-and-gdb.md#openocd) |
+| **`pipeline_runner/ci_cd_ids.toml`** | Each `CI_ID` with its environment, and each `CD_ID` with its flash settings | [CI](../pipeline/ci.md#define-a-ci_id), [CD](../pipeline/cd.md#define-a-cd_id) |
+| `pipeline_runner/hw_ids.toml` | Each `HW_ID`, a version of a hardware design | [HW_ID](../hardware/overview.md#hw_id-versions-of-a-design) |
+| `pipeline_runner/pipeline_runner.toml` | What is the same for all pipelines | [Settings](../tools/pipeline.md#settings) |
+| `pipeline_runner/<name>/<name>.toml` | One pipeline; its steps are in `<name>.sh` | [Pipeline Runner](../tools/pipeline.md#configure) |
+| `pytest/tests.toml` | Time limit of a test, its instruments, and groups of tests | [Pytest](../pytest_framework.md) |
+
+!!! question "Why several files"
+    Files with **your equipment** (`configs/`) stay on the server. Files with **pipelines and IDs** have no private data, so they can be in Git and on this site.
+
+## Settings of the Server
+
+<br/>
+
+The tables of `server.toml`:
+
+| Table or setting | Meaning | Explained in |
+|---|---|---|
+| `lock_dir` | Files of the running MCPs. Restart the Main MCP after a change | [Workspace Structure](../workspace-structure.md#files-of-each-mcp) |
+| `result_dir` | Where all results are kept | [Result Data Format](result-format.md) |
+| `pipelines_dir` | The folder `pipeline_runner` | [Pipeline Runner](../tools/pipeline.md#configure) |
+| **`[folders]`** | Names of folders, used as `{name}` in all other paths | [Folder Names](../workspace-structure.md#folder-names) |
+| `[local_llm]` | Model, time limit, and queue of the local LLM | [Local LLM](../tools/local-llm.md#settings) |
+| `[github]` | What an agent may use of the GitHub MCP | [GitHub MCP](../tools/github-mcp.md) |
+| `[issues]` | Which pipelines and tests an issue may start, and `hil` | [GitHub Issue-driven Workflow](../tools/repeat-tests.md#setup) |
+| `[db_branch]` | Where results are published, and the name of this server | [Results](../tests/index.md#setup) |
+
+## Settings of the Commands
+
+<br/>
+
+Which command needs settings before you use it, and where they are saved. All files are **on the server**:
+
+| Command | Do you have to set something? | Where it is saved |
+|---|---|---|
+| `lnxdev-main_mcp` | No, the installation does it. Later your boards and instruments | `devices.toml`, `pytest.test_equipments.<kind>.toml`, `server.toml` |
+| **`lnxdev-agent_mcp`** | **Yes**, once in each AI agent | In the settings of the agent, see [Connect an Agent](../mcp-server.md#connect-an-agent) |
+| `lnxdev-board-test` | `mock`: no. **`hil`: yes**, the board, the instruments, and which test uses them | `devices.toml`, `pytest.test_equipments.<kind>.toml`, and `[uses_hil]` in `mcp/pytest/tests.toml` |
+| **`lnxdev-pipeline`** | **Yes**, for each pipeline of your own | `mcp/pipeline_runner/<name>/<name>.toml` and `<name>.sh` |
+| **`lnxdev-mcp-issues`** | **Yes**: the repository, a token, and the entry in `cron` | `[issues]` in `server.toml`, the file `github-token`, `crontab -e` |
+| `lnxdev-github-mcp` | Only for more than issues | `[github]` in `server.toml`, the file `github-token` |
+| `lnxdev-pytest` | No | - |
+| `lnxdev-report` | No. Once `lnxdev-report install` for Word | `mcp/tools/pandoc` |
+| `lnxdev-thermal` | No, everything is in its options | - |
+| **`lnxdev-pcb-order`** | `look`: no. **All others: yes**, a key of PCBWay | The file `pcbway-key` |
+| `lnxdev-config` | No, it **writes** settings | `devices.toml`, `pytest.test_equipments.<kind>.toml` |
+| `lnxdev-mcp-pr` | The local LLM, and `gh auth login` to open the pull request | `[local_llm]` in `server.toml` |
+
+The files are in these folders:
+
+| Folder | Files | In Git? |
+|---|---|---|
+| **`~/workspace/mcp/configs/`** | `devices.toml`, `server.toml`, `pytest.test_equipments.<kind>.toml` | No, internal details. Make a backup |
+| `~/workspace/mcp/pipeline_runner/`, `~/workspace/mcp/pytest/` | Pipelines and `tests.toml` | A [local one](../workspace-structure.md#version-control) on the server |
+| **`~/.config/lnxdev-mcp/`** | `github-token`, `pcbway-key`; `devices.toml` is only a link to the file in `mcp/configs/` | **Never: they are secret.** Only you may read them, with `chmod 600` |
+
+!!! tip "An update keeps your settings"
+    The installation creates `devices.toml` and `server.toml` only if there are none. See [Version Control](../workspace-structure.md#version-control).
+
+!!! success "Next"
+    What a job leaves behind: [Result Data Format](result-format.md).

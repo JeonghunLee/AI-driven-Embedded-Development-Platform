@@ -68,29 +68,6 @@ All of them also have the server, the number of runs, and the pause. For CI, CD,
 !!! warning "CI builds the source as it is on the server"
     A form cannot choose a branch: nobody can bring another source onto the server with an issue. Somebody with access to the server has to update it first.
 
-## Labels
-
-<br/>
-
-| Label | Set by | Meaning |
-|---|---|---|
-| **`test:repeat`** | You | Run the tests at the next start of the runner |
-| **`server:Server-JH`** | GitHub, from the form | The [server](../tests/remote-server.md) that runs it. All others leave the issue alone. Without this label, the first server that sees it takes it |
-| **`id:CT-UART-001`**, `id:CT-FTDI-*` | GitHub, from the form | The [TEST_ID](../pytest_framework.md) or group to run |
-| `pipeline:hello` | GitHub, from the form | The **PIPELINE_ID**. Only for a pipeline, which does several steps such as build, flash, and test. Without this label, only the test runs |
-| `ci:CI-ESP32-001` | GitHub, from the form | The **CI_ID** to build and verify |
-| `cd:CD-ESP32-001` | GitHub, from the form | The **CD_ID** to bring onto its board. A real board also needs `hil = true` in `[issues]` |
-| `commit:6a48ae7` | GitHub, from the form | Only with `cd:` and without `ci:`: an older build that this server has kept |
-| `mode:mock`, `mode:hil` | GitHub, from the form | Without or with real hardware. `mode:hil` also needs `hil = true` in `[issues]` |
-| `repeat:10` | GitHub, from the form | Number of runs, up to `most_repeats` in `[issues]`; without it, `repeat` |
-| `interval:5` | GitHub, from the form | Pause between two runs in seconds, up to 60; without it, as fast as possible |
-| `local-llm` | You | Let the local LLM group the failures |
-| `test:running` | Runner | The runs have started |
-| `test:passed` | Runner | Every run passed |
-| `needs-agent` | Runner | At least one run failed, or the runs were interrupted |
-
-To repeat the tests, add `test:repeat` again.
-
 ## Choose the Server
 
 <br/>

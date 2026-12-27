@@ -1,0 +1,79 @@
+# Implementation Status
+
+<br/>
+
+!!! abstract "Implementation Status"
+    What works today, and with what it was tried. State of 2026-12-27.
+    [Development Roadmap](roadmap.md) · [Pipeline Plan](../pipeline-plan.md) · [Source Structure](../source-structure.md)
+
+!!! info "Terms"
+    | Term | Meaning |
+    |---|---|
+    | **Works** | Implemented, and its tests pass |
+    | **Tried with** | `mock` is only simulated, *virtual* is a board in QEMU, **real** is real hardware |
+    | **Planned** | Not implemented |
+
+## Server
+
+<br/>
+
+| Part | State | Tried with |
+|---|---|---|
+| **[Main MCP](../tools/main-mcp.md)**: status, locks, waiting line, time estimates | Works | **Real** boards |
+| **[Monitor](../tools/monitor.md)**: Sub MCPs, cables, runs without progress | Works | A pretended port, no real cable |
+| **[Sub MCPs](../tools/sub-mcp.md)**: build, boards, debug, profiling, equipment | Works | **Real** boards; see the instruments below |
+| [Local LLM](../tools/local-llm.md) | Works | Ollama on the server |
+| [GitHub MCP](../tools/github-mcp.md), and [tests from issues](../tools/repeat-tests.md) | Works | **Real** boards |
+
+## CI, CD, and CT
+
+<br/>
+
+| Part | State | Tried with |
+|---|---|---|
+| **`CI_ID`** with its environment, **`CD_ID`** with its flash settings | Works | **Real** ESP32 |
+| **`BUG_ID`** and **`PATCH_ID`** | Works | **Real** ESP32 |
+| [Pipelines](../tools/pipeline.md), also repeated | Works | **Real** ESP32 |
+| CI/CD Request on GitHub | Works | Only in the tests of the server |
+
+## Boards and Instruments
+
+<br/>
+
+| Part | State | Tried with |
+|---|---|---|
+| **ESP32**: flash, UART, JTAG, crash, watchdog, FreeRTOS, radio | Works | **Real** |
+| Virtual Cortex-M3, ESP32, and ARM64 Linux | Works | Virtual |
+| **FT2232H** | Works | **Real**: only the tests without wires |
+| **Analog Discovery 2** | Works | **Real**: only the tests that measure; outputs and wires with `mock` |
+| **Wi-Fi sniffer** | Works | **Real** |
+| Cortex-M with a debug probe | Works | `mock` |
+| Board with Linux: console, SSH, network | Works | Virtual |
+| Saleae, power supply, multimeter, thermal camera | Works | `mock` |
+| FPGA with a real board | **Planned** | - |
+
+## Hardware Verification
+
+<br/>
+
+| Part | State | Tried with |
+|---|---|---|
+| **ERC, DRC, simulation, RTL**: all `DV-*` tests | Works | Real programs, such as KiCad and ngspice |
+| Order at PCBWay | Works | An imitated manufacturer. The real one needs a key |
+
+## Tools of the Server
+
+<br/>
+
+| Part | State | Tried with |
+|---|---|---|
+| gdb, valgrind, strace, ltrace, tcpdump, perf, uftrace, iperf3 | Works | The real programs |
+| pidstat, iostat, fio, cyclictest | Works | The real programs, in the CI on GitHub |
+| ftrace, bpftrace, LTTng | Works | Recorded output only: they need permissions |
+| Wireshark in a test | **Planned** | - |
+
+!!! question "How is this list kept right"
+    `scripts/check_docs.py` compares the documents with the source in every CI: commands, options, MCP tools, settings, fields of the results, and forms. Whether something was tried with real hardware is written by hand, see [HIL](../pytest_framework.md#hil-what-works-with-real-hardware).
+
+!!! success "Next"
+    What comes next: [Development Roadmap](roadmap.md).

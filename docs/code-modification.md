@@ -74,38 +74,13 @@ flowchart LR
 
 <br/>
 
-Each change that fixes a failure has two IDs, see [From a Failure to a Patch](pipeline/overview.md#from-a-failure-to-a-patch):
+A change that fixes a failure has two records. A new feature has none, because nothing has failed before.
 
-| ID | Has | Written in |
-|---|---|---|
-| **`BUG_ID`**, such as `BUG-UART-001` | Its `TEST_ID` and how often it failed, file and line, root cause | After the analysis, before step 1 |
-| **`PATCH_ID`**, such as `PATCH-UART-001` | Its `BUG_ID`, the change as a diff, your approval, the tests that it has passed | Steps 4 to 7 |
-
-The commit message names both, so that Git still shows years later why a line was changed:
-
-```text
-fix: wait for the end of the UART transfer
-
-Bug: BUG-UART-001
-Patch: PATCH-UART-001
-```
-
-The patch is kept in your project, so that it stays with the source:
-
-```text
-project-main/
-└── patches/
-    ├── PATCHES.md             # one table with all patches
-    └── PATCH-UART-001/
-        ├── patch.md           # BUG_ID, TEST_ID, what it tests, before and after, analysis
-        └── patch.diff         # the change
-```
-
-!!! info "Commit this folder"
-    Commit it together with the change, and once more after the patch is **verified**, because the result is added then. These files are no source: they do not change the name of a build. [Patch Results](tests/patch-results.md) shows all patches on this site.
-
-!!! note "A new feature has no BUG_ID"
-    It is changed in the same steps, but nothing has failed before.
+| Page | Answers |
+|---|---|
+| **[BUG Management](code-modification/bug.md)** | What is wrong, where, and which test shows it? |
+| **[PATCH Management](code-modification/patch.md)** | What is changed, and where is the change kept? |
+| **[Approval & Verification](code-modification/approval.md)** | Who has to agree, and how is it proven? |
 
 ## Who Does What
 

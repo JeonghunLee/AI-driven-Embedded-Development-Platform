@@ -5,6 +5,7 @@ timer. Issue titles, bodies, and comments are never read: anyone can write them.
 select a test, a CI_ID, a CD_ID, or a configured pipeline.
 """
 
+import argparse
 import re
 import sys
 import time
@@ -386,6 +387,7 @@ def handle(config: IssuesConfig, number: int, labels: set[str], received: dateti
 
 def main() -> int:
     show_command()
+    argparse.ArgumentParser(prog="lnxdev-mcp-issues", description="Run the tests and pipelines of the GitHub issues with the label test:repeat, once. It has no options: cron starts it.").parse_args()
     try:
         config = load_issues_config()
         # Only one runner at a time, even if cron starts the next one early.

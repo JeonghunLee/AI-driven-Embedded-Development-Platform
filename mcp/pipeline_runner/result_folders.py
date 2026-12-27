@@ -13,6 +13,7 @@ from main_mcp.config import PipelineConfig, is_board, load_config, load_hw_ids, 
 
 NO_BOARD, HW = "no-board", "hw"
 NO_HW = "no-hw"  # a calculation without a design
+SEVERAL_HW = "several-hw"  # one job with the tests of different designs, such as DV-*
 DESIGN_TEST = re.compile(r"\bDV-(?:\*|[A-Z0-9]+-(?:\d{3}|\*))")
 JOB = "[0-9]*-*"  # the names start with the time
 
@@ -43,9 +44,11 @@ def board_of_job(config: PipelineConfig, instruments: list[str]) -> str:
 
 
 def hw_of_tests(tests: set[str]) -> str:
-    """Return the HW_ID that most of these tests check. Of several versions, it is the newest."""
+    """Return the HW_ID that these tests check. Of several versions, it is the one with the most of them, and then the newest."""
     found = {name: sum(any(fnmatchcase(test, wanted) for wanted in tests) for test in entry.get("tests", [])) for name, entry in load_hw_ids().items()}
     best = max(found, key=lambda name: (found[name], name), default=NO_HW)
+    if len({name.rpartition("-")[0] for name, count in found.items() if count}) > 1:
+        return SEVERAL_HW
     return best if found.get(best) else NO_HW
 
 

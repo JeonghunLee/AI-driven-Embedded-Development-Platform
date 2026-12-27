@@ -1,0 +1,81 @@
+# Monitor
+
+<br/>
+
+!!! abstract "Monitor"
+    Two parts look after the server all the time: the **Monitor MCP** finds dead Sub MCPs, missing cables, and runs that make no progress; the **watchdog** starts the Main MCP again.
+    [Role and Status](main-mcp.md) · [Queue Management](queue.md) · [Sub MCP](sub-mcp.md)
+
+```mermaid
+---
+config:
+  layout: elk
+  flowchart:
+    curve: step
+---
+flowchart LR
+    WD["WATCHDOG <br/> systemd"]
+    MAIN["MAIN MCP"]
+    MON["MONITOR MCP <br/> a Sub MCP"]
+    subgraph Checked["Checked"]
+        SUB["Other Sub MCPs"]
+        RUN["Pipeline runs"]
+        DEV["Devices, cables"]
+    end
+    WD -->|restart when dead| MAIN
+    MAIN -->|start, restart| MON
+    MAIN -->|restart when dead| SUB
+    MON -->|check| RUN & DEV
+    MON -->|check| SUB
+    MON -->|report| MAIN
+
+    classDef focus fill:#f08c0066,stroke:#f08c00,stroke-width:4px,font-weight:bold
+    classDef mcp fill:#f08c0033,stroke:#f08c00,stroke-width:2px
+    classDef target fill:#e6498033,stroke:#e64980,stroke-width:2px
+    class WD,MON focus
+    class MAIN,SUB,RUN mcp
+    class DEV target
+    style Checked fill:#f08c0011,stroke:#f08c00,stroke-dasharray:5 5
+```
+
+!!! info "How to read the picture"
+    | In the picture | Meaning |
+    |---|---|
+    | **Watchdog** | `systemd` of Linux. It starts the Main MCP again if it is dead |
+    | **Monitor MCP** | Only looks and reports. It never opens a UART or an instrument, and never ends a run |
+    | Checked | Each Sub MCP every second, cables, tools, and runs every 10 seconds, and the local LLM every minute |
+
+## Monitor MCP
+
+<br/>
+
+--8<-- "README.md:monitor-mcp"
+
+!!! example "Screen: a serial port was missing for 10 seconds"
+    A part of `lnxdev-main_mcp status`, after the port is back. It was tried with a pretended port, not with a real cable:
+
+    ```text
+    Sub MCPs:
+      idle      Target Board MCP Board-X
+                event 2026-12-27 09:12:37 /dev/ttyUSB0 does not exist. Is the cable connected?
+                event 2026-12-27 09:12:47 works again
+      idle      Monitor MCP
+                process running for 27 s
+    ```
+
+    | On the screen | Meaning |
+    |---|---|
+    | **`idle`** | Now all is well |
+    | **`event`** | What happened before. Without the Monitor MCP, nobody would know why a test has failed at this time |
+    | `process running for ...` | The Monitor MCP is alive |
+
+    All events are also in `~/workspace/mcp/sub_mcp/monitor/log.txt`.
+
+## Watchdog
+
+<br/>
+
+--8<-- "README.md:watchdog"
+
+!!! success "Next"
+    How a finding appears in the status: [The Main MCP Knows Every Sub MCP](main-mcp.md#the-main-mcp-knows-every-sub-mcp).

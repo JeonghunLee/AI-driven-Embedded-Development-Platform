@@ -381,7 +381,7 @@ These are the pipelines to start with. Add your own for each purpose:
 
 ### One After Another on a Board
 
-A run needs its board for itself. **The status in the Main MCP decides:** if it is `idle`, the run starts; if not, it waits in line. Details: [Who Gets a Device](tools/main-mcp.md#who-gets-a-device).
+A run needs its board for itself. **The status in the Main MCP decides:** if it is `idle`, the run starts; if not, it waits in line. Details: [Who Gets a Device](tools/queue.md#who-gets-a-device).
 
 | Step | What happens |
 |---|---|
@@ -513,7 +513,7 @@ This also holds for a pipeline that an agent starts, such as `full`. The report 
 |---|---|
 | Firmware | The build of one fixed commit of `project-main`, built in a folder of its own in `result/<BOARD_ID>/<JOB_ID>`, never the files that an agent is just changing; so the project does not stay reserved |
 | New commit | When its CI has passed, the current run ends, CD flashes the new firmware, and the count starts again; results of different builds are never mixed |
-| **Priority** | None: first come, first served, see [Who Gets a Device](tools/main-mcp.md#who-gets-a-device) |
+| **Priority** | None: first come, first served, see [Who Gets a Device](tools/queue.md#who-gets-a-device) |
 | Flash | Once for each build, not for each run, because flash memory wears out; again only when the firmware on the board is different or unknown |
 | New failure | The local LLM compares it with the known groups; a new one is reported to the AI agent and gets its own GitHub issue |
 | Known failure | Only counted in its existing issue, so that the same failure does not create hundreds of issues |
