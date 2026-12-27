@@ -48,9 +48,10 @@ from pipeline_runner import db_branch, github
 from pipeline_runner.bugs import BUG_ID, PATCH_ID, Bug, Patch, Records
 from pipeline_runner.pipeline import PipelineReport
 from pipeline_runner.result_folders import find_job, hw_of_tests
-from pipeline_runner.results import ResultFolder, build_rows, ci_cd_results, ci_cd_table, describe_interval, describe_statistics, measure, redact
+from pipeline_runner.results import ResultFolder, ci_cd_results, ci_cd_table, environment_table, failed_steps, redact, result_table
+from pipeline_runner.run_environment import describe_environment
 from pipeline_runner.test_results import summary_table
-from sub_mcp.boards.devices import lock_for, locks, pipeline_runs, tested_hardware, uses_hardware
+from sub_mcp.boards.devices import lock_for, locks, pipeline_runs, uses_hardware
 from sub_mcp.boards.known_tests import DESIGN_PIPELINES
 from sub_mcp.local_llm.work import describe_problems, summarize
 from sub_mcp.local_llm.work_queue import ticket
@@ -363,42 +364,37 @@ def write_comment(pipeline: PipelineConfig, job: ResultFolder, reports: list[Pip
     lines = [f"# {title}: {sum(report.passed for report in reports)} of {len(reports)} runs passed", ""]
     if links.index:
         lines += [f"Go to all {_list(links, title.replace('Result', 'Results'))} or to the [Execution Results Index]({links.index})", ""]
-    lines += [*times.table(), ""]
+    environment = (job.environment or describe_environment(pipeline, job.board, job.hw_ids)) | ({"Server": links.server} if links.server else {})
+    lines += [*environment_table(environment, reports[-1].builds), "", *times.table(), ""]
     files = f"{links.page.removesuffix('.html') or links.address.removesuffix('.md')}/" if links.address else ""
     lines += describe_request(labels, job.tests, job.path.name)
+    name = f"[`{pipeline.name}`]({links.page or links.address})" if links.page or links.address else f"`{pipeline.name}`"
+    ids = [("PIPELINE_ID", name)] if pipeline.kind == "pipeline" else []
+    if test := pipeline.variables.get("TEST_ID"):
+        ids.append((id_name(test.split(",")), test.replace(",", ", ")))
+    if known_bugs := _known_bugs(job):
+        ids.append(("Known BUG_ID", ", ".join(known_bugs)))
+    if job.summary:
+        failed = {step for report in reports for step in failed_steps(report)}
+        summary = {"pipeline": "PIPELINE Summary", "test": f"{title.removesuffix(' Result')} Summary"}.get(pipeline.kind, "CI/CD Summary")
+        lines += result_table(summary, job.summary, job.path.name, ids, failed)
+        lines += [f"| Result page | {links.result} |"] if links.result else []
+        lines += [f"| DB Branch | [report on GitHub]({links.address}) |"] if links.address else []
+        lines.append("")
     if ci_cd := ci_cd_results(reports):
-        lines += ["## CI / CD Summary", "", *_way(links, "CI/CD Results", title), *ci_cd_table(ci_cd, links.steps, files), ""]
+        lines += ["## CI / CD", "", *_way(links, "CI/CD Results", title), *ci_cd_table(ci_cd, links.steps, files), ""]
     known: dict[str, dict[str, str]] = {}
     if job.tests:
         known = db_branch.describe_tests(job.tests)
         tests = {name: test | known[name] for name, test in job.tests.items()}
-        lines += [f"## {short_name(tests)} Summary", "", *_way(links, f"{short_name(tests)} Results", title), *(redact(line) for line in summary_table(tests, links.page or None, links.steps, files)[:MOST_LINES]), ""]
+        lines += [f"## {short_name(tests)}", "", *_way(links, f"{short_name(tests)} Results", title), *(redact(line) for line in summary_table(tests, links.page or None, links.steps, files)[:MOST_LINES]), ""]
     if pipeline.kind != "test":
-        lines += ["## PIPELINE Summary" if pipeline.kind == "pipeline" else "## Steps", "", "| Step | Passed | Failed | Skipped |", "|---|---|---|---|"]
-        lines += [f"| `{name}` | {count['passed']} | {count['failed']} | {count['skipped']} |" for name, count in counts.items()]
-        lines.append("")
-    target_board, equipment = tested_hardware(pipeline)
-    name = f"[`{pipeline.name}`]({links.page or links.address})" if links.page or links.address else f"`{pipeline.name}`"
-    lines += [
-        "### Test envs",
-        "",
-        "| Item | Value |",
-        "|---|---|",
-        *(f"| {row} |" for row in build_rows(reports[-1].builds)),
-        *([f"| PIPELINE_ID | {name if pipeline.kind == 'pipeline' else '-'} |"] if pipeline.kind in ("pipeline", "test") else []),
-        *([f"| {id_name(test.split(','))} | {test.replace(',', ', ')} |"] if (test := pipeline.variables.get("TEST_ID")) else []),
-        *([f"| Fixture Mode | {mode} |"] if (mode := pipeline.variables.get("FIXTURE_MODE")) else []),
-        *([f"| Known BUG_ID | {', '.join(known_bugs)} |"] if (known_bugs := _known_bugs(job)) else []),
-        f"| **BOARD_ID** | {target_board} |",
-        f"| Equipment | {equipment} |",
-        *([f"| Server | {links.server} |"] if links.server else []),
-        f"| Failure rate | {describe_statistics(measure(reports))} |",
-        f"| Pause between runs | {describe_interval(job.interval)} |",
-        *([f"| Result page | {links.result} |"] if links.result else []),
-        *([f"| DB Branch | [report on GitHub]({links.address}) |"] if links.address else []),
-    ]
+        lines += ["## Steps", "", "| Step | Passed | Failed | Skipped | Seconds in the last run |", "|---|---|---|---|---:|"]
+        seconds = {f"{step.stage}.{step.name}": step.seconds for step in reports[-1].steps}
+        lines += [f"| `{name}` | {count['passed']} | {count['failed']} | {count['skipped']} | {seconds.get(name, 0):g} |" for name, count in counts.items()]
+        lines += [f"| **Total** | | | | **{reports[-1].total_seconds:g}** |", ""]
     if links.captures:
-        lines += ["", "### Captures", ""]
+        lines += ["## Captures", ""]
     groups: dict[str, list[tuple[str, str]]] = {}
     for title, address in links.captures:
         name, _, part = title.rpartition(": ")

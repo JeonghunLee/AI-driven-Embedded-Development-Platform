@@ -34,6 +34,40 @@ Each result names its **`BOARD_ID`**, the equipment, the mode (`mock` or `hil`),
     | **`PT-`** `PATCH_ID` | The patch with its bug, tests, and analysis |
     | **`#12`** GitHub Issue | The request and the answer |
 
+## Format of a Result
+
+<br/>
+
+Every result has the same parts in the same order: the page of a result on this site, the answer to a GitHub issue, and `report.md` on the server. Pipeline, CI/CD, CT, and Hardware Results differ only in the parts that they do not need.
+
+| Order | Part | Shows |
+|---|---|---|
+| **1** | **Environment** | Where it has run, see below |
+| **2** | **Summary** | `PASS` or `FAIL`, the failure rate, the IDs, the `RUN_ID`, the execution date, and the **total time** of all runs with their pauses |
+| 3 | CI / CD | Each `CI_ID` and `CD_ID` with its build |
+| 4 | CT or DV | Each `CT_ID` or `DV_ID` with its result and time |
+| 5 | Steps | Each step with its time, and the total |
+| 6 | Other Logs, Details, Captures | Logs of no step, the values, and the pictures |
+
+The answer to an issue also has **Request Latency** after the environment: how long the request has waited. For a design, a bug, or a patch, **Hardware Summary** or **Patch Summary** follows.
+
+!!! info "Environment: always the first table"
+    | Row | Example | Why it is there |
+    |---|---|---|
+    | **Server** | `Server-JH` | A result belongs to its server; the name leads to its page |
+    | **Server OS**, **hardware**, **software** | Ubuntu 24.04, kernel, processor, and the version of this software | They are recorded at the time of the run, so a later update does not change an old result |
+    | **`BOARD_ID`** | `BD-ESP32` | Real, virtual, or imitated |
+    | `HW_ID` | `HW-FILTER-001` | The versions of the designs |
+    | **Source of the board** | `6a48ae7`, or `not in Git yet` | The Git commit of the firmware. It appears by itself as soon as your project is in Git; `-dirty` means that files were changed after the commit |
+    | Equipment, Fixture Mode | `ft2232`, `hil` | What has measured, and whether it was real |
+    | `CI_ID`, `CD_ID` | `CI-ESP32-001` | Which build was made, and which one is on the board |
+
+    A `-` means that the row does not apply.
+
+## Parts of a List
+
+<br/>
+
 !!! info "Every page of a kind has the same parts"
     **Each server stores its own results**, so Pipeline, CI/CD, CT, Patch, and Hardware Results are built in the same way:
 

@@ -26,7 +26,8 @@ from pipeline_runner.bugs import Records, public_patches
 from pipeline_runner.github import read_token
 from pipeline_runner.pipeline import PipelineReport
 from pipeline_runner.result_folders import hw_of_test, run_files, step_file
-from pipeline_runner.results import ResultFolder, Statistics, build_rows, ci_cd_results, ci_cd_table, describe_statistics, describe_time, failed_steps, file_links, measure, redact
+from pipeline_runner.results import ResultFolder, ci_cd_results, ci_cd_table, environment_table, failed_steps, file_links, measure, redact, result_table
+from pipeline_runner.run_environment import describe_environment
 from pipeline_runner.server_info import describe_server
 from pipeline_runner.test_results import summary_table
 from sub_mcp.boards.devices import tested_hardware
@@ -251,6 +252,7 @@ def public_data(config: PipelineConfig, results: ResultFolder, reports: list[Pip
     failed, known = [name for report in reports for name in failed_steps(report)], describe_tests(results.tests)
     target_board, equipment = tested_hardware(config)
     hw_ids = lambda name: list(filter(None, [hw_of_test(name)])) if name.startswith("DV-") else results.hw_ids  # noqa: E731
+    environment = (results.environment or describe_environment(config, results.board, results.hw_ids)) | {"Server": server}
     return {
         "run_id": results.path.name,
         "server": server,
@@ -262,10 +264,13 @@ def public_data(config: PipelineConfig, results: ResultFolder, reports: list[Pip
         "target_board": target_board,
         "equipment": equipment,
         "hw_ids": results.hw_ids,
-        "source": _source(config.directory),
+        "source": environment["Source of the board"],
+        "environment": environment,
+        "interval_seconds": results.interval,
         "builds": reports[-1].builds,
         "ci_cd": ci_cd_results(reports),
         **{key: (results.summary or {}).get(key) for key in ("started", "ended", "total_seconds")},  # of all runs, with the pauses
+        "last_run_seconds": reports[-1].total_seconds,
         "statistics": asdict(measure(reports)),
         "failed_steps": sorted(set(failed)),
         "last_run": [
@@ -282,36 +287,21 @@ MEASURED, PICTURE = "**What the values mean:**", "**What the picture shows:**"
 
 
 def public_page(data: dict, captures: list[tuple[str, str]], more: str = "") -> str:
-    """Return the result page: first all tables, with a link to each log and JSON file, then more, and at last the values and pictures of each test."""
-    statistics, day, tests = data["statistics"], data["run_id"], data["tests"]
+    """Return the result page: the environment, the summary, all tables with a link to each log and JSON file, then more, and at last the values and pictures of each test."""
+    day, tests = data["run_id"], data["tests"]
     steps = data["last_run"] if any("json" in step for step in data["last_run"]) else []
-    result = "FAIL" if statistics["failed_runs"] else "PASS"
     kind = data.get("kind", "test")
     word = short_name(tests or [data["test_id"]])
     title, summary = {"pipeline": ("Pipeline Result", "PIPELINE Summary"), "ci-cd": ("CI/CD Result", "CI/CD Summary")}.get(kind, (f"{word} Result", f"{word} Summary"))
+    ids = [("PIPELINE_ID", data["pipeline"])] if data["pipeline"] != data["test_id"] and kind != "ci-cd" else []
+    ids += [(id_name([data["test_id"]]), data["test_id"])] if data["test_id"] else []
     lines = [
         f"# {data['pipeline'] if kind == 'pipeline' else data['test_id'] or data['pipeline']} {title}",
         "",
-        f"## {summary}",
+        *environment_table(data.get("environment", {}), data.get("builds", {})),
         "",
-        "| Item | Value |",
-        "|---|---|",
-        f"| Result | **{result}** |",
-        f"| Runs | {describe_statistics(Statistics(**statistics))} |",
-        *([f"| PIPELINE_ID | {data['pipeline']} |"] if data["pipeline"] != data["test_id"] and data.get("kind") != "ci-cd" else []),
-        *([f"| {id_name([data['test_id']])} | {data['test_id']} |"] if data["test_id"] else []),
-        *([f"| Fixture Mode | {data['fixture_mode']} |"] if data["fixture_mode"] else []),
-        f"| **BOARD_ID** | {data['target_board']} |",
-        f"| Equipment | {data['equipment']} |",
-        *([f"| HW_ID | {', '.join(data['hw_ids'])} |"] if data.get("hw_ids") else []),
-        f"| Server | {data['server']} |",
-        f"| **Execution date** | {_moment(data.get('started')) or f'{day[:4]}-{day[4:6]}-{day[6:8]} {day[9:11]}:{day[11:13]}'} |",
-        *([f"| **Run time** | {describe_time(data['total_seconds'])}, until {_moment(data['ended'])} |"] if data.get("total_seconds") is not None else []),
-        f"| Execution ID | {day} |",
+        *result_table(summary, data, day, ids, data["failed_steps"]),
         f"| Report | [JSON]({day}.json) |",
-        *([f"| Test Source | {data['source']} |"] if data["source"] else []),
-        *(f"| {row} |" for row in build_rows(data.get("builds", {}))),
-        *([f"| Failed steps | {', '.join(data['failed_steps'])} |"] if data["failed_steps"] else []),
     ]
     if data.get("ci_cd"):
         lines += ["", "## CI / CD", "", *ci_cd_table(data["ci_cd"], data["last_run"], f"{data['run_id']}/")]
@@ -322,6 +312,8 @@ def public_page(data: dict, captures: list[tuple[str, str]], more: str = "") -> 
     for step in steps or (data["last_run"] if data["pipeline"] != data["test_id"] else []):
         values = ", ".join(f"{name} = {value:g}" for name, value in step["values"].items())
         lines.append(f"| {step['step']} | {step['status']} | {_moment(step.get('started')) or '-'} | {step['seconds']:g} | {values or '-'} | {file_links([step], data['run_id'] + '/')} |")
+    if (steps or data["pipeline"] != data["test_id"]) and data.get("last_run_seconds") is not None:
+        lines.append(f"| **Total** | | | **{data['last_run_seconds']:g}** | | | |")
     lines += more.rstrip("\n").split("\n") if more else []
     lines += ["", f"## {word} Details"] if tests else []
     for name, test in tests.items():
@@ -377,16 +369,6 @@ def describe_tests(names: Iterable[str]) -> dict[str, dict]:
 
 def _block(text: str) -> str:
     return "```text\n" + text.replace("```", "'''")[:20_000] + "\n```\n"
-
-
-def _source(directory: Path) -> str:
-    """Return the tested commit, if the project is in Git."""
-    command = ["git", "-C", str(directory), "describe", "--always", "--dirty", "--exclude=*"]
-    try:
-        process = subprocess.run(command, capture_output=True, text=True, timeout=30)
-    except (OSError, subprocess.TimeoutExpired):
-        return ""
-    return process.stdout.strip() if process.returncode == 0 else ""
 
 
 def remote_url(repository: str) -> str:

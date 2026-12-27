@@ -122,6 +122,7 @@ The source is in `mcp/`, with `main_mcp/` for the Main MCP, `pipeline_runner/` f
 | | `job_logs.py` | The stored files of a job by lines, for `get_job_log` |
 | | `test_results.py` | Results of the single tests, also from JUnit files |
 | | `results.py` | Failure rates, and the result folder of each job |
+| | `run_environment.py` | Where a job has run: server, board, its source, and equipment; the first table of every result |
 | | `issues.py` | Runs what a labeled GitHub issue asks for: tests, a pipeline, a `CI_ID` or `CD_ID`, the checks of an `HW_ID`, or the test of a bug or patch |
 | | `github.py` | Installs and starts the official GitHub MCP |
 | | `pcb_order.py` | Price and shopping cart of a PCB manufacturer |

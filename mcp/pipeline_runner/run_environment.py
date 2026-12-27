@@ -1,0 +1,62 @@
+"""Where a job has run: the server, the board, its source, and the instruments. Every result begins with it."""
+
+from __future__ import annotations
+
+import subprocess
+from functools import cache
+from pathlib import Path
+
+from mcp.server.mcpserver.exceptions import ToolError
+
+from main_mcp.config import PipelineConfig, load_db_branch_config, load_patches_dir
+from pipeline_runner.server_info import read_system, software_version
+from sub_mcp.boards.devices import tested_hardware
+
+NO_GIT = "not in Git yet"
+
+
+@cache
+def _server() -> dict[str, str]:
+    system = dict(read_system())
+    return {
+        "Server OS": f"{system['OS']}, kernel {system['Kernel']}",
+        "Server hardware": f"{system['Processor']}, {system['Memory']}, {system['Runs in']}",
+        "Server software": software_version(),
+    }
+
+
+def git_commit(directory: Path) -> str:
+    """Return the commit of a project, with "-dirty" if files have changed since. Empty: it is not in Git."""
+    try:
+        process = subprocess.run(["git", "-C", str(directory), "describe", "--always", "--dirty", "--exclude=*"], capture_output=True, text=True, timeout=30)
+    except (OSError, subprocess.TimeoutExpired):
+        return ""
+    return process.stdout.strip() if process.returncode == 0 else ""
+
+
+def board_source(config: PipelineConfig) -> str:
+    """Return the commit of the source of the target board: that of the pipeline, or the project of the server."""
+    try:
+        patches = load_patches_dir()
+    except ToolError:
+        patches = None
+    places = [*([config.directory] if config.kind != "test" else []), *([patches.parent] if patches else [])]
+    return next(filter(None, map(git_commit, places)), NO_GIT)
+
+
+def describe_environment(config: PipelineConfig, label: str, hw_ids: list[str]) -> dict[str, str]:
+    """Return the same rows for every kind of result. "-": it does not apply. label is that of the board, such as "HIL BD-ESP32"."""
+    try:
+        server = load_db_branch_config().server
+    except ToolError:
+        server = ""
+    board, equipment = tested_hardware(config)
+    return {
+        "Server": server or "-",
+        **_server(),
+        "**BOARD_ID**": board,
+        "HW_ID": ", ".join(hw_ids) or "-",
+        "Source of the board": board_source(config),
+        "Equipment": equipment,
+        "Fixture Mode": config.variables.get("FIXTURE_MODE") or (mode if (mode := label.partition(" ")[0].lower()) in ("hil", "mock") else "-"),
+    }

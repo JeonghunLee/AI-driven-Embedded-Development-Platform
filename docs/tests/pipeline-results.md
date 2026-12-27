@@ -14,14 +14,15 @@
     | **[Recent Pipelines](#recent-pipelines)** | The latest 30 jobs |
 
 !!! info "One page has everything of a pipeline"
-    A pipeline contains CI, CD, and CT, so its result page has all of them, always in this order. The first line leads back to this list, and the parts **CI / CD** and **CT** lead to the [CI/CD Results](ci-cd-results.md) and the [CT Results](pytest-results.md):
+    A pipeline contains CI, CD, and CT, so its result page has all of them, always in this order. It is the [format of every result](index.md#format-of-a-result). The first line leads back to this list, and the parts **CI / CD** and **CT** lead to the [CI/CD Results](ci-cd-results.md) and the [CT Results](pytest-results.md):
 
     | Part of the page | Shows | Log and JSON |
     |---|---|---|
-    | **PIPELINE Summary** | Passed or failed, the board, the builds, and when it ran and how long | JSON of the whole job |
+    | **Environment** | The server, the board, its source, the equipment, and the builds | - |
+    | **PIPELINE Summary** | Passed or failed, and when it ran and the **total time** | JSON of the whole job |
     | **CI / CD** | Each `CI_ID` and `CD_ID` | One link for each of their steps |
     | **CT** | Each `CT_ID` | Of the step that has run it |
-    | **Steps of the Last Run** | Every step in its order, when it started, and how long it took | Of each step |
+    | **Steps of the Last Run** | Every step in its order, when it started, and how long it took, with the total | Of each step |
     | **Other Logs** | What belongs to no step, such as the UART | The log |
     | **CT Details** | Values and pictures of each `CT_ID` | - |
 
@@ -68,7 +69,7 @@ Select the **number** to open the issue with the request and the answer, the **P
     | **BOARD_ID** | The board that was tested |
     | **Mode** | `hil` (hardware in the loop) uses the real board, `mock` only imitates it |
     | **Latest Result** | `passed` or `failed` in the newest job |
-    | **Date, Run Time** | When the job started, with a link to its results, and how long all of its runs took. *about*: an older result, for which only the times of the steps are known |
+    | **Date, Total Time** | When the job started, with a link to its results, and how long all of its runs took. *about*: an older result, for which only the times of the steps are known |
     | **Execution Count** | How often it has run, in all results together |
     | **Failed runs** | How many of the runs of one job failed. One is enough for the result `failed` |
 

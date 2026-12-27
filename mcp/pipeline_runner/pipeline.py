@@ -808,7 +808,12 @@ class PipelineRuns:
                         prefix="lnxdev-mcp-result-", ignore_cleanup_errors=True
                     )
                 results = Path(self._temporary.name)
-        return ResultFolder(config.name, results, config.device, self._actions.label(config), folder or self._actions.folder(config))
+        job = ResultFolder(config.name, results, config.device, self._actions.label(config), folder or self._actions.folder(config))
+        from pipeline_runner.run_environment import describe_environment  # it needs the devices, which need this module
+
+        with suppress(ToolError, KeyError):  # a board that is not in the settings
+            job.environment = describe_environment(config, job.board, job.hw_ids)
+        return job
 
     def start(self, config: PipelineConfig, results: ResultFolder, same_build: bool = False) -> str:
         """Start a run and return its RUN_ID. same_build skips build, deploy, and flash, because the board already has this build."""

@@ -71,14 +71,14 @@ The five forms ask for different [IDs](../ids.md#all-ids), and each one has only
 
 | Form | You choose | Example | The answer has |
 |---|---|---|---|
-| **CI/CD Request** | One **CI_ID**, one **CD_ID**, or both | Does the source still build, and does it start on the board? | **CI / CD Summary**: the kept build, and which build is on the board |
+| **CI/CD Request** | One **CI_ID**, one **CD_ID**, or both | Does the source still build, and does it start on the board? | **CI / CD**: the kept build, and which build is on the board |
 | **CT Request** | One **CT_ID** or a group, `mock` or `hil` | Is the UART right in 100 of 100 runs? | The failure rate |
-| **Pipeline Request** | One **PIPELINE_ID**. Its steps, tests, and board are fixed | Does the firmware still build, start, and pass its tests? | **CI / CD Summary**: each `CI_ID` and `CD_ID` with its result, build, and time. **CT Summary**: each `CT_ID`. **PIPELINE Summary**: the result of all steps |
-| **Hardware Request** | One **HW_ID**. All its `DV_ID`s run | Is this version of the design right? | **Hardware Summary**: how many checks have passed. **DV Summary**: each `DV_ID` with its pictures |
+| **Pipeline Request** | One **PIPELINE_ID**. Its steps, tests, and board are fixed | Does the firmware still build, start, and pass its tests? | **CI / CD**: each `CI_ID` and `CD_ID` with its result, build, and time. **CT**: each `CT_ID`. **Steps**: the result of all steps |
+| **Hardware Request** | One **HW_ID**. All its `DV_ID`s run | Is this version of the design right? | **Hardware Summary**: how many checks have passed. **DV**: each `DV_ID` with its pictures |
 | **Patch Request** | One **PATCH_ID** or **BUG_ID** | Does the patch help? Is the bug still there? | **Patch Summary**: the state, and how often the test failed before and now |
 
 !!! note "Which CI_ID and CD_ID does a pipeline have?"
-    The table in the form lists the `CI_ID`, `CD_ID`, `CT_ID`, and `DV_ID` of each pipeline. A `-` means that its steps have no IDs: it builds and tests with commands of its own, and the answer then has no CI / CD Summary.
+    The table in the form lists the `CI_ID`, `CD_ID`, `CT_ID`, and `DV_ID` of each pipeline. A `-` means that its steps have no IDs: it builds and tests with commands of its own, and the answer then has no part CI / CD.
 
 !!! info "Hardware Request: files, not boards"
     The [checks of a design](../hardware/overview.md) read its files in the repository, so they need no board and no entry in the settings. One run is usually enough. For a real board, use the CT Request.

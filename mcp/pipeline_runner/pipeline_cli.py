@@ -29,7 +29,7 @@ from main_mcp.process_name import show_command
 from pipeline_runner.db_branch import PLACE
 from pipeline_runner.pipeline import PipelineReport, StepReport
 from pipeline_runner.reports import send_reports
-from pipeline_runner.results import ResultFolder, build_rows, describe_statistics, measure
+from pipeline_runner.results import ResultFolder, build_rows, describe_statistics, describe_time, describe_total, measure
 from sub_mcp.boards.devices import JOB_LOCK_SECONDS, board_label, lock_for, locks, pipeline_runs, uses_hardware
 from sub_mcp.build.build_state import SameBuild
 
@@ -113,6 +113,8 @@ def run_once(config: PipelineConfig, results: ResultFolder, progress: bool, same
             if progress:
                 print_step(step)
         if report.finished:
+            if progress and not report.stopped:
+                print(f"  total    {describe_time(report.total_seconds)}", flush=True)
             return report
 
 
@@ -175,7 +177,7 @@ def run_config(config: PipelineConfig, arguments: argparse.Namespace) -> int:
         stopped = "Interrupted. A run that was not finished is not counted."
         return INTERRUPTED
     finally:
-        summarize(config, reports, stopped, str(results.path) if saved and results.path else None, text)
+        summarize(config, reports, stopped, str(results.path) if saved and results.path else None, text, results.summary)
         if config.device and locks.held(config.device):
             locks.release(config.device)
     for line in send_reports(config, results, reports, AGENT):  # the board is free again
@@ -185,12 +187,13 @@ def run_config(config: PipelineConfig, arguments: argparse.Namespace) -> int:
     return PASSED if all(report.passed for report in reports) else FAILED
 
 
-def summarize(config: PipelineConfig, reports: list[PipelineReport], stopped: str, folder: str | None, text: bool) -> None:
+def summarize(config: PipelineConfig, reports: list[PipelineReport], stopped: str, folder: str | None, text: bool, times: dict | None = None) -> None:
     if not text:
         result = {
             "pipeline": config.name,
             "board": board_label(config),
             "statistics": asdict(measure(reports)) if reports else None,
+            **{key: (times or {}).get(key) for key in ("started", "ended", "total_seconds")},
             "stopped": stopped,
             "folder": folder,
             "runs": [asdict(report) for report in reports],
@@ -201,6 +204,8 @@ def summarize(config: PipelineConfig, reports: list[PipelineReport], stopped: st
         print(f"Stopped: {stopped}")
     if reports:
         print(f"{board_label(config)}: {describe_statistics(measure(reports))}", flush=True)
+        if times:
+            print(f"Total time: {describe_total(times)}", flush=True)
         for row in build_rows(reports[-1].builds):
             print(row.replace(" |", ":", 1), flush=True)
     if folder:

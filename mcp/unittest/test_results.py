@@ -74,7 +74,7 @@ def test_page_for_people(tmp_path):
         steps = [StepReport("test", "boot", "passed", 1, values={"voltage": 5.01})] if passed else [step]
         results.finish_run(folder, PipelineReport(1, "ct", "/p", str(folder), True, passed, steps))
     page = (results.path / "report.md").read_text()
-    assert page.startswith("# ct: HIL board-a\n") and "51 of 52 runs failed" in page
+    assert page.startswith("# ct: HIL board-a\n\n## Environment\n") and "| **Result** | **FAIL** |" in page and "51 of 52 runs failed" in page
     assert "| run-001 | test.boot | `a \\| b 'c'` | `Kernel panic` | [log](run-001-test-boot.log) |" in page
     assert page.count("[log]") == 50 and "Only the first 50 of 51" in page
     assert "| test.boot | passed | 0 | 1 | voltage = 5.01 |" in page
