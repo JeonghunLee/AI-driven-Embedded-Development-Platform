@@ -252,7 +252,7 @@ def as_text(rows: list[Row]) -> str:
     if own := [item for item in missing if not item.package and not item.file]:
         lines += ["", "With a way of its own:", *(f"  {item.name:17} {item.how}" for item in own)]
     if closed := [row.item for row in rows if row.state == NO_PERMISSION]:
-        lines += ["", "Permissions, which only you decide:", *(f"  {item.permission}" for item in closed)]
+        lines += ["", "Permissions, which only you decide:", *(f"  {item.name:17} {item.permission}" for item in closed)]
     return "\n".join(lines[1:])
 
 

@@ -116,15 +116,15 @@ Name the ELF file that runs on the board: `profile_firmware("BD-ESP32", 25, "/..
 !!! example "Screen: hot spots of the real ESP32"
     The result of `step hot-spots --profile 10` in the pipeline `PL-ESP32`. The colors were added for this page.
 
-    ![Shares of the functions: esp_cpu_wait_for_intr 88.6 percent, busy 10.2 percent, and two others with 0.6 percent](../imgs/profiler_hot_spots.png)
+    ![Shares of the functions: esp_cpu_wait_for_intr 86.3 percent, busy 11.9 percent, and two others with about 1 percent](../imgs/profiler_hot_spots.png)
 
     | On the screen | Meaning |
     |---|---|
     | **`esp_cpu_wait_for_intr`** | The processor has nothing to do and waits. A high value is good: the board has time left |
     | **`busy`** | The hot spot: the function of our test firmware that computes on purpose |
-    | `0.6%` | Seen in a single sample. Do not draw conclusions from it |
+    | `0.6%`, `1.2%` | Seen in one or two samples. Do not draw conclusions from it |
 
-    `busy` uses 25% of **one** of the two processors, so about 12.5% of both. The screen shows 10.2%, because 10 seconds give only few samples. Measure longer for a better value.
+    `busy` uses 25% of **one** of the two processors, so about 12.5% of both. The screen shows 11.9%, because 10 seconds give only few samples. Measure longer for a better value.
 
 !!! success "Checked on 2026-12-26"
     The test firmware works for exactly **25%** of the time in the function `busy`. `CT-PROFILE-001` measured **21% to 24%** on the real ESP32, in 4 runs with about 200 samples each. All were a little too low, so do not rely on differences of a few percent.
