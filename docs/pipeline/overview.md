@@ -8,10 +8,13 @@
 
 ```mermaid
 flowchart LR
-    SRC["Source"] --> CI["CI <br/> build and check"]
-    CI -->|BUILD ID| CD["CD <br/> deploy and flash"]
-    CD -->|BUILD ID <br/> on the board| CT["CT <br/> test the board, <br/> once or many times"]
-    CT -->|TEST ID <br/> and BUILD ID| REP["REPORT"]
+    SRC["Source"] --> CI
+    subgraph PIPE["PIPELINE_ID: any combination"]
+        CI["CI_ID <br/> build and verify"]
+        CI -->|build| CD["CD_ID <br/> deploy and flash"]
+        CD -->|running <br/> board| CT["TEST_ID <br/> test the board, <br/> once or many times"]
+    end
+    CT -->|results| REP["REPORT"]
 
     classDef entry fill:#1c7ed633,stroke:#1c7ed6,stroke-width:2px
     classDef build fill:#7048e833,stroke:#7048e8,stroke-width:2px
@@ -21,6 +24,7 @@ flowchart LR
     class CI,CD build
     class CT focus
     class REP result
+    style PIPE fill:#f08c0011,stroke:#f08c00,stroke-dasharray:5 5
 ```
 
 !!! info "How to read the picture"
@@ -30,48 +34,61 @@ flowchart LR
     | **[CD](cd.md)**, Continuous Deployment | Is exactly this build on the board, and does it start? | A running board |
     | **[CT](ct.md)**, Continuous Testing | Does the board do what it should, also after 100 runs? | Results of tests |
 
-## Three IDs
+## Four IDs
 
 <br/>
 
-A build is not a test. So CI and CD are named by a **BUILD ID**, and only CT has a **TEST ID**:
+Each kind of work has an ID of its own:
 
-| | **BUILD ID** | **TEST ID** | **Pipeline ID** |
+| ID | What it does | Example | State |
 |---|---|---|---|
-| **Stage** | CI and CD | CT | All of them |
-| **What it names** | **What** is built and on the board | **Which check** runs | **Which steps** run, and in which order |
-| Example | `BUILD-Board-ESP32-6a48ae7` | `CT-UART-001` | `Board-ESP32` |
-| Changes | With every change of the source | Never | Never |
-| State | **Planned** | Works | Works |
+| **CI_ID** | **Build and verify** the source, before it is integrated into `main` | `CI-ESP32-001` | **Planned** |
+| **CD_ID** | **Deploy and flash** the build of a `CI_ID` onto a board | `CD-ESP32-001` | **Planned** |
+| **TEST_ID** | **Run one or several tests**, with [pytest](../pytest_framework.md) | `CT-UART-001` | Works |
+| **PIPELINE_ID** | **Manage them together**, in the order that you choose | `Board-ESP32` | Works |
 
-!!! question "Why a BUILD ID"
+!!! question "Why an ID for each"
     | Reason | Example |
     |---|---|
-    | **A result belongs to a build** | `CT-UART-001` failed: with which firmware? |
-    | **CD can prove what is on the board** | The board still runs the build of yesterday |
-    | **Two builds can be compared** | 0 of 100 runs failed before the change, and 4 of 100 after it |
+    | **Each one can run alone** | Only build, or only flash the board again |
+    | **Each one can be used again** | One `CI_ID` for several boards, one `TEST_ID` in several pipelines |
+    | **A failure says where it belongs** | `CI-ESP32-001` failed: the source. `CD-ESP32-001` failed: the connection to the board |
 
-### BUILD ID
+### Combine Them
 
-**Planned.** Its parts:
+A `PIPELINE_ID` contains what you want:
 
-| Part | Example | Meaning |
-|---|---|---|
-| `BUILD` | `BUILD` | Tells it apart from a TEST ID, which begins with `CT` |
-| Pipeline ID | `Board-ESP32` | What was built, and for which board |
-| Commit | `6a48ae7` | The commit of the source in Git |
-| `+` and a checksum | `+3f2c` | Only if there are changes without a commit |
+| You want | In the pipeline |
+|---|---|
+| **Everything** | `CI_ID`, then `CD_ID`, then `TEST_ID` |
+| **Only CI and CD** | `CI_ID`, then `CD_ID` |
+| **Test a board that is ready** | Only `TEST_ID`, several of them |
+| **Flash again, then test** | `CD_ID`, then `TEST_ID` |
 
-How each stage uses it:
+**Planned:** the script of a pipeline names them instead of the single commands:
 
-| Stage | Needs | Gives |
-|---|---|---|
-| **CI** | The source | **A new BUILD ID.** The build is kept in `result/builds/<BUILD ID>/` |
-| **CD** | **Only the BUILD ID**, no source and no toolchain | This build on the board |
-| **CT** | The TEST ID; the BUILD ID is that of the board | A result with both IDs |
+```bash
+# Board-ESP32.sh
+step build --ci CI-ESP32-001
+step flash --cd CD-ESP32-001
+step test  --test "CT-UART-*,CT-JTAG-*"
+```
+
+!!! note "One ID alone needs no pipeline"
+    A pipeline connects at least two steps. A single `TEST_ID` runs with `lnxdev-board-test run CT-UART-001`, also many times.
+
+### From CI to CD
+
+**Planned.** CD needs no source and no toolchain, only the build that CI has kept:
+
+| Part | Meaning |
+|---|---|
+| `result/builds/CI-ESP32-001/6a48ae7/` | The kept build: `CI_ID`, then the commit of the source |
+| `CD-ESP32-001` | Deploys the newest build of its `CI_ID` that has passed |
+| `CD-ESP32-001@6a48ae7` | Deploys the build of this commit, for example to go back to the one of last week |
 
 !!! note "Until then"
-    A run is found by its folder `result/<job_id>/`. A [published result](../tests/index.md) has the commit, and before a repeated test the server compares the checksum of the firmware on the board with the build.
+    CI and CD are steps in the script of a pipeline, such as `step build make` and `step flash`. A run is found by its folder `result/<job_id>/`.
 
 !!! success "Next"
     Start with [CI](ci.md), or run the ready pipeline `hello` with the [Pipeline Runner](../tools/pipeline.md).

@@ -3,14 +3,14 @@
 <br/>
 
 !!! abstract "Continuous Integration (CI)"
-    Builds the source after each change and checks the result. **No board is needed.**
+    Builds and verifies the source after each change, before it is integrated into `main`. **No board is needed.** Its name is a [`CI_ID`](overview.md#four-ids).
     [Overview](overview.md) · [CD](cd.md) · [Toolchains](../toolchains.md)
 
 ```mermaid
 flowchart LR
     SRC["Source"] --> B["BUILD"]
     B --> C["Check the build <br/> size, unit test, memory"]
-    C --> ID["Build with <br/> a BUILD ID"]
+    C --> ID["Kept build <br/> for CD"]
 
     classDef entry fill:#1c7ed633,stroke:#1c7ed6,stroke-width:2px
     classDef build fill:#7048e833,stroke:#7048e8,stroke-width:2px
@@ -27,7 +27,7 @@ flowchart LR
     |---|---|
     | **Build** | The [toolchain](../toolchains.md) turns the source into firmware or a program |
     | Check the build | What can be found without a board, in seconds |
-    | [BUILD ID](overview.md#build-id) | **Planned:** the name of this build in CD, CT, and the report |
+    | Kept build | **Planned:** CI keeps the build, so that [CD needs nothing else](overview.md#from-ci-to-cd) |
 
 ## What CI Checks
 
@@ -42,6 +42,24 @@ flowchart LR
 | **Do threads disturb each other?** | `step threads --with helgrind build/test_ring` | Data that is used without a lock |
 
 Ready examples: `Firmware-Size`, and `C-Check` with all of them, see [Pipeline Runner](../tools/pipeline.md#configure).
+
+## Define a CI_ID
+
+<br/>
+
+**Planned.** A `CI_ID` is `CI`, a group, and a number, as a `TEST_ID` is `CT`, a group, and a number:
+
+| CI_ID | Builds and verifies | Today in the pipeline |
+|---|---|---|
+| `CI-ESP32-001` | Firmware of the real ESP32 | `Board-ESP32` |
+| `CI-ESP32-002` | Firmware of the virtual ESP32 | `Sim-ESP32` |
+| `CI-HELLO-001` | Example firmware and its size | `hello`, `Firmware-Size` |
+| `CI-C-001` | C library: size, unit test, memory, threads, coverage | `C-Check` |
+
+| Integration | Who |
+|---|---|
+| **Build and verify** the work branch | The `CI_ID` |
+| **Merge** it into `main` | The AI agent or you, only after the `CI_ID` has passed |
 
 ## Two Kinds of CI
 

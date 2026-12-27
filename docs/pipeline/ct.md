@@ -3,12 +3,12 @@
 <br/>
 
 !!! abstract "Continuous Testing (CT)"
-    Tests the running board, once or many times, and looks for the cause after a failure. This is where a **TEST ID** belongs.
+    Tests the running board, once or many times, and looks for the cause after a failure. Its tests have a [`TEST_ID`](overview.md#four-ids).
     [Overview](overview.md) · [Pytest Framework](../pytest_framework.md) · [Linux Analysis](../linux-analysis.md)
 
 ```mermaid
 flowchart LR
-    BOARD["Board with <br/> the build of CD"] --> T["TEST <br/> steps and TEST IDs"]
+    BOARD["Board with <br/> the build of CD"] --> T["TEST <br/> steps and TEST_ID"]
     T -->|again| T
     T -->|failed| A["Look for the cause <br/> 1. dmesg <br/> 2. /proc, /sys <br/> 3. own checks"]
     T -->|passed| R["Report"]
@@ -35,7 +35,7 @@ flowchart LR
 
 <br/>
 
-| | A check in a step | A test with a **TEST ID** |
+| | A check in a step | A test with a **`TEST_ID`** |
 |---|---|---|
 | **For** | One text or one number | Several functions together, such as UART and oscilloscope |
 | **Written as** | `--expect`, `--min`, `--max` | Python, with [pytest](../pytest_framework.md) |

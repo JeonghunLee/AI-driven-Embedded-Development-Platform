@@ -3,7 +3,7 @@
 <br/>
 
 !!! abstract "Continuous Deployment (CD)"
-    Brings the build of [CI](ci.md) onto the board and makes sure that it starts.
+    Brings the build of [CI](ci.md) onto the board and makes sure that it starts. Its name is a [`CD_ID`](overview.md#four-ids).
     [Overview](overview.md) · [CT](ct.md) · [Target Boards](../target-board.md)
 
 ```mermaid
@@ -42,32 +42,34 @@ flowchart LR
 
 Then `step boot --expect "boot" --timeout 30` waits until the board has started.
 
-## Only the BUILD ID
+## Define a CD_ID
 
 <br/>
 
-**Planned.** CD takes a build that CI has kept, so it needs nothing but its [BUILD ID](overview.md#build-id):
+**Planned.** A `CD_ID` names a board and the `CI_ID` whose build it gets:
 
-```bash
-lnxdev-pipeline run Board-ESP32 --build-id BUILD-Board-ESP32-6a48ae7    # skips CI
-```
+| CD_ID | Build of | Board | Way |
+|---|---|---|---|
+| `CD-ESP32-001` | `CI-ESP32-001` | `Board-ESP32` | JTAG |
+| `CD-ESP32-002` | `CI-ESP32-002` | `Sim-ESP32` | QEMU |
+| `CD-HELLO-001` | `CI-HELLO-001` | `sim-1` | QEMU |
 
 | Advantage | Example |
 |---|---|
-| **Nothing is built again** | The board gets exactly the firmware that CI has checked |
-| **Go back at once** | The new firmware is bad: deploy the BUILD ID of last week |
-| **The same build on several boards** | CI once, then CD for each board |
+| **Nothing is built again** | The board gets exactly the firmware that CI has verified |
+| **Go back at once** | The new firmware is bad: `CD-ESP32-001@6a48ae7` deploys the build of an older commit |
+| **The same build on several boards** | One `CI_ID`, and a `CD_ID` for each board |
 
-If the BUILD ID is unknown, or belongs to another board, the run is refused before anything is written.
+If CI has no passed build, the run is refused before anything is written.
 
 ## Is the Right Build on the Board
 
 <br/>
 
-| Question | Today | With the [BUILD ID](overview.md#build-id), **Planned** |
+| Question | Today | With the `CD_ID`, **Planned** |
 |---|---|---|
-| **Does the source still fit?** | With `--continuous`, a change of the source or of the toolchain builds and flashes again | The BUILD ID is another one |
-| **Does the board have this firmware?** | The checksum of an ESP32 is compared; another firmware is flashed again | The report names the build on the board |
+| **Does the source still fit?** | With `--continuous`, a change of the source or of the toolchain builds and flashes again | CI builds the new commit, and CD deploys it |
+| **Does the board have this firmware?** | The checksum of an ESP32 is compared; another firmware is flashed again | The report names the `CI_ID` and the commit on the board |
 
 !!! danger "Flashing changes a real board"
     An AI agent asks the user first. In a terminal, `--approved` is only for a run that the user has approved. Virtual boards need no approval.
