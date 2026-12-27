@@ -219,38 +219,18 @@ The same installation in a terminal, without VS Code. You clone this repository 
 
 <br/>
 
-Install the agent first, as in [Setup AI Agents](agent-setup.md). Replace `dev-server` with a host from your `~/.ssh/config`.
+Install the agent first, as in [Setup AI Agents](agent-setup.md). Replace `dev-server` with a host from your `~/.ssh/config`. An agent connects **only through SSH**, also to a server on the same PC.
 
-=== "Claude Code (SSH)"
+=== "Claude Code"
 
     ```bash
     claude mcp add lnxdev -- ssh -T dev-server .local/bin/lnxdev-agent_mcp
     ```
 
-=== "Claude Code (local)"
-
-    ```bash
-    claude mcp add lnxdev -- ~/.local/bin/lnxdev-agent_mcp
-    ```
-
-=== "Codex (SSH)"
+=== "Codex"
 
     ```bash
     codex mcp add lnxdev -- ssh -T dev-server .local/bin/lnxdev-agent_mcp
-    ```
-
-=== "Codex (local)"
-
-    ```bash
-    codex mcp add lnxdev -- ~/.local/bin/lnxdev-agent_mcp
-    ```
-
-=== "Windows to WSL"
-
-    Run it in Windows, with your WSL user name and distribution. For Codex, write `codex` instead of `claude`.
-
-    ```powershell
-    claude mcp add lnxdev -- wsl.exe -d Ubuntu -- /home/USER/.local/bin/lnxdev-agent_mcp
     ```
 
 !!! info "Who does what"
@@ -259,7 +239,6 @@ Install the agent first, as in [Setup AI Agents](agent-setup.md). Replace `dev-s
     | `ssh` on your PC | The agent starts it. It connects to the server, and passes input and output on |
     | `sshd` on the server | The package `openssh-server` of Ubuntu. It checks your key, and starts `lnxdev-agent_mcp` |
     | `lnxdev-agent_mcp` | Speaks only STDIO, and does not know that SSH is in between |
-    | `wsl.exe` | Takes the place of SSH when the server is a WSL on the same PC |
 
     Tried with Claude Code and a server in WSL on the same PC: login with a key, installation, all tools, and a test. A connection between **two computers** was not tried yet.
 
@@ -382,7 +361,7 @@ The remote server needs a GitHub SSH key to push. It can have **its own key**, o
     No private key is copied in either way. To revoke the own key of the server, delete it in the repository under **Settings > Deploy keys**.
 
 !!! note "WSL on this PC"
-    Agent forwarding is only for SSH. With `wsl.exe`, WSL needs its own key; with an SSH server in WSL, it can use the key of your PC as well.
+    Agent forwarding is only for SSH. A WSL with an SSH server can use the key of your PC as well.
 
 !!! note "Pull requests need more"
     An SSH key can push, but not open pull requests or read issues. Issues need the [GitHub MCP](tools/github-mcp.md), and pull requests the GitHub CLI with `gh auth login`.
