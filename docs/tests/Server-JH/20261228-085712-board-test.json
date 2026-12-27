@@ -1,0 +1,97 @@
+{
+  "run_id": "20261228-085712-board-test",
+  "server": "Server-JH",
+  "kind": "test",
+  "pipeline": "CT-ESP32-007",
+  "test_id": "CT-ESP32-007",
+  "fixture_mode": "hil",
+  "board": "HIL ft2232",
+  "target_board": "BD-ESP32, connected to ft2232",
+  "equipment": "ft2232",
+  "hw_ids": [],
+  "source": "not in Git yet",
+  "environment": {
+    "Server": "Server-JH",
+    "Server OS": "Ubuntu 24.04.3 LTS, x86_64, kernel 6.6.87.2-microsoft-standard-WSL2",
+    "Server hardware": "Intel(R) Core(TM) i7-9750H CPU @ 2.60GHz, 12 threads, 16 GiB, WSL on a Windows PC",
+    "Server software": "v0.17.0 + 18 commits (8a03740)",
+    "**BOARD_ID**": "BD-ESP32, connected to ft2232",
+    "HW_ID": "-",
+    "Source of the board": "not in Git yet",
+    "Equipment": "ft2232",
+    "Fixture Mode": "hil"
+  },
+  "interval_seconds": 0,
+  "builds": {},
+  "ci_cd": {},
+  "started": "2026-12-28T08:57:12+09:00",
+  "ended": "2026-12-28T08:57:58+09:00",
+  "total_seconds": 46.5,
+  "last_run_seconds": 4.6,
+  "statistics": {
+    "runs": 10,
+    "failed_runs": 0,
+    "failure_percent": 0.0,
+    "lowest_percent": 0,
+    "highest_percent": 27.8,
+    "failures_by_step": {}
+  },
+  "failed_steps": [],
+  "last_run": [
+    {
+      "step": "test.mock",
+      "status": "passed",
+      "seconds": 1.4,
+      "values": {},
+      "started": "2026-12-28T08:57:54+09:00",
+      "log": "run-010-test-mock.log",
+      "json": "run-010-test-mock.json",
+      "tests": []
+    },
+    {
+      "step": "test.tests",
+      "status": "passed",
+      "seconds": 3.1,
+      "values": {},
+      "started": "2026-12-28T08:57:55+09:00",
+      "log": "run-010-test-tests.log",
+      "json": "run-010-test-tests.json",
+      "tests": [
+        "CT-ESP32-007"
+      ]
+    }
+  ],
+  "tests": {
+    "CT-ESP32-007": {
+      "mode": "hil",
+      "passed": 10,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 1.03,
+      "values": {
+        "frequency_hz": [
+          1000,
+          1000,
+          1000
+        ],
+        "high_percent": [
+          25.0,
+          25.0,
+          25.0
+        ]
+      },
+      "description": "Switch a pin of the ESP32 1000 times a second, and measure the same pin inside the chip",
+      "category": "timing",
+      "fixture_id": "FIXTURE-020",
+      "picture": "",
+      "sources": "",
+      "why": "",
+      "measured": "",
+      "terms": {},
+      "hw_ids": [],
+      "log": "run-010-test-CT-ESP32-007.log",
+      "json": "run-010-test-CT-ESP32-007.json"
+    }
+  },
+  "issue": 129
+}
