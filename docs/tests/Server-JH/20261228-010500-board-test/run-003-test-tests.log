@@ -1,0 +1,19 @@
+...                                                                      [100%]
+PASS CT-SALEAE-001 MOCK
+  channels 4
+  seconds 0.5
+  D0_edges 0
+  D1_edges 0
+  D2_edges 0
+  D3_edges 0
+PASS CT-SALEAE-002 MOCK
+  noise_volt 0.02
+  A0_min -0.01
+  A0_max 0.01
+  A1_min -0.01
+  A1_max 0.01
+PASS CT-SALEAE-003 MOCK
+  decoded_rows 6
+  errors 0
+  text tick
+3 passed in 0.28s

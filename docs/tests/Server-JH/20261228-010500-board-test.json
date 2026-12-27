@@ -1,0 +1,164 @@
+{
+  "run_id": "20261228-010500-board-test",
+  "server": "Server-JH",
+  "kind": "test",
+  "pipeline": "CT-SALEAE-*",
+  "test_id": "CT-SALEAE-*",
+  "fixture_mode": "mock",
+  "board": "MOCK",
+  "target_board": "imitated (mock)",
+  "equipment": "imitated (mock)",
+  "hw_ids": [],
+  "source": "",
+  "builds": {},
+  "ci_cd": {},
+  "started": "2026-12-28T01:05:00+09:00",
+  "ended": "2026-12-28T01:05:11+09:00",
+  "total_seconds": 11.1,
+  "statistics": {
+    "runs": 3,
+    "failed_runs": 0,
+    "failure_percent": 0.0,
+    "lowest_percent": 0,
+    "highest_percent": 56.2,
+    "failures_by_step": {}
+  },
+  "failed_steps": [],
+  "last_run": [
+    {
+      "step": "test.tests",
+      "status": "passed",
+      "seconds": 4.5,
+      "values": {},
+      "started": "2026-12-28T01:05:07+09:00",
+      "log": "run-003-test-tests.log",
+      "json": "run-003-test-tests.json",
+      "tests": [
+        "CT-SALEAE-001",
+        "CT-SALEAE-002",
+        "CT-SALEAE-003"
+      ]
+    }
+  ],
+  "tests": {
+    "CT-SALEAE-001": {
+      "mode": "mock",
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 0.002,
+      "values": {
+        "channels": [
+          4,
+          4,
+          4
+        ],
+        "seconds": [
+          0.5,
+          0.5,
+          0.5
+        ],
+        "D0_edges": [
+          0,
+          0,
+          0
+        ],
+        "D1_edges": [
+          0,
+          0,
+          0
+        ],
+        "D2_edges": [
+          0,
+          0,
+          0
+        ],
+        "D3_edges": [
+          0,
+          0,
+          0
+        ]
+      },
+      "description": "Record four digital channels of a Saleae with open inputs",
+      "category": "functional",
+      "fixture_id": "",
+      "picture": "Four digital inputs with nothing connected. Each line should stay low. A line that changes has a wire connected.",
+      "sources": "",
+      "why": "",
+      "measured": "",
+      "terms": {},
+      "hw_ids": []
+    },
+    "CT-SALEAE-002": {
+      "mode": "mock",
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 0.002,
+      "values": {
+        "noise_volt": [
+          0.02,
+          0.02,
+          0.02
+        ],
+        "A0_min": [
+          -0.01,
+          -0.01,
+          -0.01
+        ],
+        "A0_max": [
+          0.01,
+          0.01,
+          0.01
+        ],
+        "A1_min": [
+          -0.01,
+          -0.01,
+          -0.01
+        ],
+        "A1_max": [
+          0.01,
+          0.01,
+          0.01
+        ]
+      },
+      "description": "Record two analog channels of a Saleae with open inputs, and measure their noise",
+      "category": "functional",
+      "fixture_id": "",
+      "picture": "The noise of two analog inputs with nothing connected. It should stay close to 0 V. A large wave means that a wire is still connected.",
+      "sources": "",
+      "why": "",
+      "measured": "",
+      "terms": {},
+      "hw_ids": []
+    },
+    "CT-SALEAE-003": {
+      "mode": "mock",
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 0.0,
+      "values": {
+        "decoded_rows": [
+          6,
+          6,
+          6
+        ],
+        "errors": [
+          0,
+          0,
+          0
+        ]
+      },
+      "description": "Decode a UART of 115200 baud on channel 0 of a Saleae",
+      "category": "communication",
+      "fixture_id": "",
+      "picture": "",
+      "sources": "",
+      "why": "",
+      "measured": "",
+      "terms": {},
+      "hw_ids": []
+    }
+  }
+}
