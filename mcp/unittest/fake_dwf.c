@@ -1,5 +1,5 @@
 /* A Digilent device for the tests, without hardware. Channel 1 has 3.3 V, channel 2 a square wave of 1 kHz.
-   It has only functions that measure, so the tests fail if the code tries to drive an output.
+   Only SPI and I2C drive pins. They are noted in "calls" when they begin, and "free" when all pins are released.
    FAKE_DWF is a folder: the file "calls" logs openings and closings; the files "absent", "used", and "broken" change
    what the device does. */
 #include <math.h>
@@ -78,3 +78,44 @@ int FDwfDigitalInStatusData(int handle, unsigned short *data, int bytes) {
         data[i] = 8 | (fmod(i * divider / 1e8, 1e-3) >= 0.5e-3);
     return 1;
 }
+
+/* SPI: a flash that answers 9f with its ID, ef 40 18. I2C: a sensor at 0x68 whose register 0x75 has the value 0x68. */
+static int driven = 0;
+static void drive(void) { if (!driven) note("drive"); driven = 1; }
+int FDwfDigitalSpiReset(int handle) { return 1; }
+int FDwfDigitalSpiFrequencySet(int handle, double hertz) { return hertz > 0; }
+int FDwfDigitalSpiClockSet(int handle, int pin) { return pin == 0; }
+int FDwfDigitalSpiDataSet(int handle, int line, int pin) { return pin == line + 1; }
+int FDwfDigitalSpiIdleSet(int handle, int line, int idle) { return idle == 3; }
+int FDwfDigitalSpiModeSet(int handle, int mode) { return mode == 0; }
+int FDwfDigitalSpiOrderSet(int handle, int order) { return order == 1; }
+int FDwfDigitalSpiSelectSet(int handle, int pin, int level) { return pin == 3 && level == 1; }
+int FDwfDigitalSpiWriteRead(int handle, int type, int bits, unsigned char *sent, int count, unsigned char *got, int size) {
+    static const unsigned char id[] = {0, 0xef, 0x40, 0x18};
+    drive();
+    for (int i = 0; i < size; i++) got[i] = sent[0] == 0x9f && i < 4 ? id[i] : 0xff;
+    return type == 1 && bits == 8 && !is("broken");
+}
+static int reg = 0;
+int FDwfDigitalI2cReset(int handle) { return 1; }
+int FDwfDigitalI2cRateSet(int handle, double hertz) { return hertz > 0; }
+int FDwfDigitalI2cSclSet(int handle, int pin) { return pin == 4; }
+int FDwfDigitalI2cSdaSet(int handle, int pin) { return pin == 5; }
+int FDwfDigitalI2cClear(int handle, int *free) { *free = !is("no-pull-up"); return 1; }
+int FDwfDigitalI2cWrite(int handle, unsigned char address, unsigned char *data, int count, int *refused) {
+    drive();
+    *refused = address >> 1 != 0x68;
+    if (count) reg = data[0];
+    return 1;
+}
+int FDwfDigitalI2cRead(int handle, unsigned char address, unsigned char *data, int count, int *refused) {
+    drive();
+    *refused = address >> 1 != 0x68;
+    for (int i = 0; i < count; i++) data[i] = reg == 0x75 ? 0x68 : 0;
+    return 1;
+}
+int FDwfDigitalI2cWriteRead(int handle, unsigned char address, unsigned char *out, int sent, unsigned char *in, int count, int *refused) {
+    return FDwfDigitalI2cWrite(handle, address, out, sent, refused) && FDwfDigitalI2cRead(handle, address, in, count, refused);
+}
+int FDwfDigitalOutReset(int handle) { return 1; }
+int FDwfDigitalOutConfigure(int handle, int start) { if (driven && !start) note("free"); driven = 0; return 1; }

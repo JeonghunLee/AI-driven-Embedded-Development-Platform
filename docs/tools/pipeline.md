@@ -284,6 +284,7 @@ A step has a name and does one thing. A name can tell its stage, such as `build.
 | `--expect`, `--send`, `--power`, `--gdb` | The same name |
 | `--uart "..."`, `--ssh "..."` | `uart_command`, `ssh_command` |
 | **`--measure INSTRUMENT`**, `--channels 1,2` | `measure`, `channels`, see [Measure in a Step](#measure-in-a-step) |
+| **`--spi INSTRUMENT`**, **`--i2c INSTRUMENT`** | `spi`, `i2c`, with `address`, `read`, and `hertz`, see [Send on SPI and I2C](#send-on-spi-and-i2c) |
 | `--profile`, `--timeout`, `--off-seconds` | `profile_seconds`, `timeout_seconds`, `off_seconds` |
 | **`--pause SECONDS`**, for every step | `pause_seconds`, see [Order and Pauses](#order-and-pauses) |
 | `--with perf`, `gdb`, `tcpdump`, ..., before a command | `profiler`, see [Test Tools](../test-framework/test-tools.md) and [Profilers](../test-framework/profiler.md) |
@@ -490,6 +491,34 @@ step clock  --measure saleae   --channels D0,A1 --min D0_hertz=990 --max D0_hert
 | Saleae | `D0`, `A0`, ... | The same, and `A0_min`, `A0_max` in volts |
 
 With several voltage channels, the names end with the channel: `volts_1`, `volts_2`. The log of the step has all values, also those without a limit. A measuring step never switches an output on.
+
+#### Send on SPI and I2C
+
+`--spi` and `--i2c` send bytes with a Digilent device and compare the answer, for example to see whether a chip on the board is alive.
+
+```bash
+# uses = ["digilent"] in the TOML file
+step flash-id --spi digilent --channels D0,D1,D2,D3 --send "9f 00 00 00" --expect "ef 40"
+step sensor   --i2c digilent --channels D4,D5 --address 0x68 --send "75" --read 1 --expect "68"
+```
+
+| Option | Default | Meaning |
+|---|---|---|
+| `--channels` | Needed | The pins. SPI: clock, MOSI, MISO, select. I2C: SCL, SDA |
+| `--send` | None | Bytes in hexadecimal. SPI returns one byte for each byte that it sends, so send `00` for each byte to read |
+| `--address` | Needed for I2C | The 7-bit address, from `0x08` to `0x77` |
+| `--read` | `0` | I2C only: how many bytes to read after `--send` |
+| `--expect` | None | Bytes that must be in the answer |
+| `--min`, `--max` | None | Limits of a single byte: `byte_0`, `byte_1`, ... |
+| `--hertz` | `100000` | The clock |
+
+SPI uses mode 0 with the highest bit first. After each step, all pins are released.
+
+!!! danger "These steps drive pins with 3.3 V"
+    A board with 1.8 V can be damaged. So the step runs only when `allow_outputs = true` is set for this instrument, never on a pin in `input_only_pins` (such as `DIO3`), and only after your approval. It is not possible in a `check` step.
+
+!!! warning "Not yet tried with a real device"
+    It is tested with an imitated WaveForms SDK. A real chip on real wires has not answered yet.
 
 A real board with `openocd` is flashed with `firmware`, after the `deploy` steps. Without `openocd`, leave out `firmware` and flash it with a `deploy` command.
 

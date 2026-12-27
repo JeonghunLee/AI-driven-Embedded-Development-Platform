@@ -471,9 +471,9 @@ Repeated tests are the main work of the local LLM.
     After a failure on the board, `check` steps measure with the instruments. `run_pipeline` and `delegate_work` use the same code through MCP.
     Each pipeline has its own folder in `mcp/pipeline_runner/`, with its settings and a script, as in [Pipeline Runner](tools/pipeline.md#configure).
 
-    **After a failure**, the kernel of the board is asked on its UART console, also about its network, before SSH is tried, see [Linux Analysis](linux-analysis.md#console-first).
+    **After a failure**, the kernel of the board is asked on its UART console, also about its network, before SSH is tried, see [Linux Analysis](linux-analysis.md#console-first). If the console asks for a login, the password comes from a file.
 
-    **Planned:** steps that send on SPI and I2C; the format with `use`, and pipelines of the AI agents with an approval of the definition; login on the console with a password from a file; the ARM64 virtual board with Linux. Today the Main MCP already registers every run and keeps two runs off the same board. `lnxdev-main_mcp status` shows the current step and which Sub MCPs have the status `pipeline`.
+    **Planned:** the format with `use`, and pipelines of the AI agents with an approval of the definition; the ARM64 virtual board with Linux. Today the Main MCP already registers every run and keeps two runs off the same board. `lnxdev-main_mcp status` shows the current step and which Sub MCPs have the status `pipeline`.
 
 ### Continuous Test
 

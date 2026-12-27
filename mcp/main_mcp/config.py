@@ -47,6 +47,7 @@ class DeviceEntry:
     scpi: str | None = None  # host:port or serial port of an instrument
     ssh: str | None = None  # user@host of the Linux on the board; keys and ports come from ~/.ssh/config
     console: str = ""  # "linux": a shell of Linux is open on the serial port, so the kernel can be asked there
+    console_login: dict[str, str] = field(default_factory=dict)  # "user" and "password_file", if the console asks for a login
     digilent: str | None = None  # "auto" or the serial number of a Digilent device
     usb_id: str | None = None  # "vendor:product" of an instrument, to see if it is connected
     serial_number: str | None = None  # needed only if several instruments have the same usb_id
@@ -121,6 +122,15 @@ class PipelineStep:
     pause_seconds: float = 0  # the runner waits this long before the step
     measure: str = ""  # an instrument that measures; the run locks it
     channels: list[str] = field(default_factory=list)  # of this instrument, such as "1" or "D0"
+    spi: str = ""  # an instrument that sends on SPI; the run locks it
+    i2c: str = ""  # the same on I2C
+    address: str = ""  # of the I2C device, such as "0x68"
+    read: int = 0  # bytes to read on I2C
+    hertz: float = 100_000  # of the clock of SPI and I2C
+
+    @property
+    def instrument(self) -> str:
+        return self.measure or self.spi or self.i2c
 
 
 @dataclass
@@ -770,7 +780,9 @@ def _check_step(where: str, stage: str, step: PipelineStep, device: str | None, 
         return
     if stage not in ("test", "check"):
         raise ToolError(f"{where} needs a command.")
-    if step.measure:
+    if (step.spi or step.i2c) and stage == "check":
+        raise ToolError(f"{where} may only measure and read.")
+    if step.instrument:
         return
     if not device:
         raise ToolError(f"{where} needs a device.")
@@ -785,8 +797,8 @@ def parse_script_step(config: PipelineConfig, stage: str, name: str, entry: dict
     where = f"{stage}.{name} of {config.name}.sh"
     step = _parse_step(where, name, entry)
     _check_step(where, stage, step, config.device, config.firmware)
-    if step.measure and step.measure not in config.uses:
-        raise ToolError(f'{where} needs uses = ["{step.measure}"] in {config.name}.toml, so that the run locks the instrument.')
+    if step.instrument and step.instrument not in config.uses:
+        raise ToolError(f'{where} needs uses = ["{step.instrument}"] in {config.name}.toml, so that the run locks the instrument.')
     return step
 
 
@@ -815,18 +827,22 @@ def _parse_step(where: str, name: str, entry: object) -> PipelineStep:
         value = entry.get(key, [])
         if not isinstance(value, list) or not all(isinstance(item, str) for item in value):
             raise ToolError(f'{key} of {where} must be a list of texts such as ["make", "all"].')
-    for key in ("send", "expect", "power", "profiler", "measure"):
+    for key in ("send", "expect", "power", "profiler", "measure", "spi", "i2c", "address"):
         if not isinstance(entry.get(key, ""), str):
             raise ToolError(f"{key} of {where} must be text.")
     for key in ("profile_seconds", "timeout_seconds", "off_seconds"):
         if type(entry.get(key, 1)) not in (int, float) or not 0 < entry.get(key, 1) <= 86400:
             raise ToolError(f"{key} of {where} must be a positive number.")
     pause_seconds(where, entry)
-    kinds = [key for key in ("command", "uart_command", "ssh_command", "power", "gdb", "profile_seconds", "measure") if entry.get(key)]
+    kinds = [key for key in ("command", "uart_command", "ssh_command", "power", "gdb", "profile_seconds", "measure", "spi", "i2c") if entry.get(key)]
     if len(kinds) > 1 or not (kinds or entry.get("expect")):
-        raise ToolError(f"{where} needs one of command, uart_command, ssh_command, power, gdb, profile_seconds, measure, or expect.")
+        raise ToolError(f"{where} needs one of command, uart_command, ssh_command, power, gdb, profile_seconds, measure, spi, i2c, or expect.")
     kind = kinds[0] if kinds else ""
-    if entry.get("send") and kind or entry.get("expect") and kind in ("command", "profile_seconds", "measure"):
+    if kind in ("spi", "i2c"):
+        _check_bus(where, kind, entry)
+    elif bus := entry.keys() & {"address", "read", "hertz"}:
+        raise ToolError(f"{min(bus)} of {where} needs spi or i2c.")
+    elif entry.get("send") and kind or entry.get("expect") and kind in ("command", "profile_seconds", "measure"):
         raise ToolError(f"{where} cannot combine {kind} with send or expect.")
     if kind == "uart_command" and any(ord(char) < 32 or ord(char) == 127 for item in entry[kind] for char in item):
         raise ToolError(f"uart_command of {where} must not contain line breaks or control characters.")
@@ -839,15 +855,15 @@ def _parse_step(where: str, name: str, entry: object) -> PipelineStep:
             raise ToolError(f"{where} can combine expect only with power that is switched on.")
     if "off_seconds" in entry and entry.get("power") != "cycle":
         raise ToolError(f'off_seconds of {where} needs power = "cycle".')
-    if entry.get("channels") and kind != "measure":
-        raise ToolError(f"channels of {where} needs measure.")
+    if entry.get("channels") and kind not in ("measure", "spi", "i2c"):
+        raise ToolError(f"channels of {where} needs measure, spi, or i2c.")
     if entry.get("uses") and kind != "command":
         raise ToolError(f"uses of {where} needs a command.")
     if entry.get("profiler") and (kind != "command" or entry["profiler"] not in PROFILERS):
         raise ToolError(f"profiler of {where} needs a command and must be one of {', '.join(PROFILERS)}.")
     values = entry.get("values", {})
-    if values and (kind not in ("command", "uart_command", "ssh_command", "power", "measure") or entry.get("power") == "off"):
-        raise ToolError(f"values of {where} needs a command, uart_command, ssh_command, measure, or power that is measured.")
+    if values and (kind not in ("command", "uart_command", "ssh_command", "power", "measure", "spi", "i2c") or entry.get("power") == "off"):
+        raise ToolError(f"values of {where} needs a command, uart_command, ssh_command, measure, spi, i2c, or power that is measured.")
     if not isinstance(values, dict) or not all(_is_limit(limit) for limit in values.values()):
         raise ToolError(f"values of {where} must look like {{ MemAvailable = {{ min = 100000 }} }}, with min, max, or both.")
     return PipelineStep(
@@ -863,12 +879,46 @@ def _parse_step(where: str, name: str, entry: object) -> PipelineStep:
         power=entry.get("power", ""),
         off_seconds=entry.get("off_seconds", 2),
         values=values,
-        uses=[entry["measure"]] if kind == "measure" else entry.get("uses", []),
+        uses=[entry[kind]] if kind in ("measure", "spi", "i2c") else entry.get("uses", []),
         measure=entry.get("measure", ""),
         channels=entry.get("channels", []),
+        spi=entry.get("spi", ""),
+        i2c=entry.get("i2c", ""),
+        address=entry.get("address", ""),
+        read=entry.get("read", 0),
+        hertz=entry.get("hertz", 100_000),
         profiler=entry.get("profiler", ""),
         pause_seconds=pause_seconds(where, entry),
     )
+
+
+def bus_bytes(text: str) -> bytes:
+    """Return the bytes of a text such as "9f 00 00"."""
+    if not re.fullmatch(r"([0-9A-Fa-f]{2}(\s+|$))+", text):
+        raise ToolError(f"{text!r} must be bytes such as 9f 00 00.")
+    return bytes.fromhex(text)
+
+
+def _check_bus(where: str, kind: str, entry: dict) -> None:
+    channels, count, read, hertz = entry.get("channels", []), {"spi": 4, "i2c": 2}[kind], entry.get("read", 0), entry.get("hertz", 1)
+    names = "clock, MOSI, MISO, and select, such as D0,D1,D2,D3" if kind == "spi" else "SCL and SDA, such as D4,D5"
+    if len(set(channels)) != count or len(channels) != count or not all(re.fullmatch(r"D(1[0-5]|\d)", channel) for channel in channels):
+        raise ToolError(f"channels of {where} must be the pins {names}.")
+    try:
+        sent = bus_bytes(entry["send"]) if entry.get("send") else b""
+        bus_bytes(entry.get("expect") or "00")
+    except ToolError as exc:
+        raise ToolError(f"{where}: {exc}") from None
+    if type(read) is not int or not 0 <= read <= 256 or len(sent) > 256:
+        raise ToolError(f"{where} can send and read up to 256 bytes.")
+    if type(hertz) not in (int, float) or not 0 < hertz <= 10_000_000:
+        raise ToolError(f"hertz of {where} must be up to 10000000.")
+    if kind == "spi" and (not sent or read or entry.get("address")):
+        raise ToolError(f"{where} needs send, and neither read nor address: SPI returns as many bytes as it sends. Send 00 for each byte to read.")
+    if kind == "i2c" and not (sent or read):
+        raise ToolError(f"{where} needs send, read, or both.")
+    if kind == "i2c" and (not re.fullmatch(r"0x[0-9A-Fa-f]{2}", entry.get("address", "")) or not 0x08 <= int(entry["address"], 16) <= 0x77):
+        raise ToolError(f"address of {where} must be the 7-bit address, from 0x08 to 0x77.")
 
 
 def _parse_power(where: str, entry: dict, devices: dict) -> PowerConfig | None:
@@ -941,7 +991,7 @@ def load_config() -> DeviceConfig:
     devices = devices | {name: entry for name, (_, entry) in equipment.items()}
     for name, entry in devices.items():
         path = equipment[name][0] if name in equipment else main_path
-        if name in equipment and (board := entry.keys() & {"target", "serial", "gdb", "openocd", "power", "ssh", "console"}):
+        if name in equipment and (board := entry.keys() & {"target", "serial", "gdb", "openocd", "power", "ssh", "console", "console_login"}):
             raise ToolError(f"{name} in {path} has {', '.join(sorted(board))}, which is for a board. Boards are in {main_path}.")
         # The name becomes a file name in lock_dir.
         if not DEVICE_NAME.fullmatch(name):
@@ -965,6 +1015,14 @@ def load_config() -> DeviceConfig:
             raise ToolError(f"ssh of {name} in {path} must look like root@board.example.")
         if "console" in entry and (entry["console"] != "linux" or "serial" not in entry):
             raise ToolError(f'console of {name} in {path} can only be "linux", for a board with a serial port and an open shell on it.')
+        if "console_login" in entry:
+            login = entry["console_login"]
+            if "console" not in entry or not isinstance(login, dict) or not {"user"} <= login.keys() <= {"user", "password_file"}:
+                raise ToolError(f'console_login of {name} in {path} must look like {{ user = "root", password_file = "~/.config/lnxdev-mcp/{name}.password" }}, and needs console = "linux".')
+            if not re.fullmatch(r"[a-z_][a-z0-9_-]{0,31}", str(login["user"])):
+                raise ToolError(f"user in console_login of {name} in {path} must be the name of an account.")
+            if not Path(str(login.get("password_file", "/"))).expanduser().is_absolute():
+                raise ToolError(f"password_file in console_login of {name} in {path} must be an absolute path.")
         if "usb_id" in entry and not re.fullmatch(r"[0-9a-f]{4}:[0-9a-f]{4}", str(entry["usb_id"])):
             raise ToolError(f'usb_id of {name} in {path} must look like "0403:6010", in small letters as lsusb shows it.')
         if "serial_number" in entry and (not isinstance(entry["serial_number"], str) or "usb_id" not in entry):
@@ -1011,6 +1069,7 @@ def load_config() -> DeviceConfig:
                 scpi=entry.get("scpi"),
                 ssh=entry.get("ssh"),
                 console=entry.get("console", ""),
+                console_login=entry.get("console_login", {}),
                 digilent=entry.get("digilent"),
                 usb_id=entry.get("usb_id"),
                 serial_number=entry.get("serial_number"),
