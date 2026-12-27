@@ -1,0 +1,5 @@
+.                                                                        [100%]
+PASS CT-BENCH-001 MOCK
+  voltage 3.31
+  current 0.12
+1 passed in 0.11s

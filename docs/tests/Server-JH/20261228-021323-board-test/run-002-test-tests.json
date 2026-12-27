@@ -1,0 +1,42 @@
+{
+  "run_id": "20261228-021323-board-test",
+  "server": "Server-JH",
+  "started": "2026-12-28T02:13:24+09:00",
+  "step": "test.tests",
+  "status": "passed",
+  "seconds": 1.4,
+  "values": {},
+  "tests": {
+    "CT-BENCH-001": {
+      "mode": "mock",
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 0.0,
+      "values": {
+        "voltage": [
+          3.31,
+          3.31,
+          3.31
+        ],
+        "current": [
+          0.12,
+          0.12,
+          0.12
+        ]
+      },
+      "description": "Voltage and current of the board after power on, and none after power off",
+      "category": "functional",
+      "fixture_id": "FIXTURE-005",
+      "picture": "",
+      "sources": "",
+      "why": "",
+      "measured": "",
+      "terms": {},
+      "hw_ids": []
+    }
+  },
+  "failure": "",
+  "issues": [],
+  "log": "run-002-test-tests.log"
+}
