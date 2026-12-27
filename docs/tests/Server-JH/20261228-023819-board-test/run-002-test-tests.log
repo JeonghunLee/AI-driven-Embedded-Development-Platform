@@ -1,0 +1,6 @@
+.                                                                        [100%]
+PASS DV-RTL-002 MOCK
+  megabytes_per_second_without_pauses 29.0
+  wrong_bytes 0
+  megabytes_per_second_with_pauses 17.3
+1 passed in 5.29s
