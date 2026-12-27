@@ -183,6 +183,31 @@ flowchart LR
     | **`PATCH_ID` and findings** | The two go back and forth until the review has nothing left. The one who has written a change does not judge it alone |
     | To you | You decide with the change and its review in front of you |
 
+#### Connect a Review Agent
+
+It needs no server of its own. **Start a second agent and give it the role**: each agent opens its own connection through SSH, and the one Main MCP gives the boards to one of them after the other. So both can be connected at the same time.
+
+1. Let the Development Agent commit its work on a branch.
+
+2. Start the second agent in the same project. Codex is a good choice when Claude Code has written the change, because it is another model. In VS Code, open its own panel. In a terminal, start it so that it can only read:
+
+    === "Codex"
+        ```bash
+        codex exec --sandbox read-only -o review.md \
+          "You are the Review Agent. Review the branch feat/uart-timeout against main."
+        ```
+
+        `AGENTS.md` tells it what this role does. The findings are in `review.md`.
+
+    === "Claude Code"
+        ```bash
+        claude --permission-mode plan
+        ```
+
+        Then write the same sentence as the first prompt.
+
+3. Give the findings to the Development Agent. It checks each one, and corrects what is right.
+
 | Way of working | When | How |
 |---|---|---|
 | Split | The tasks are independent | Each agent gets its own project, or its own branch in the same project, one agent after the other |

@@ -541,7 +541,7 @@ def test_a_pipeline_links_to_its_folder(monkeypatch):
 
 def test_every_id_in_a_table_is_a_link(monkeypatch):
     monkeypatch.syspath_prepend(str(Path(__file__).parents[2] / "scripts"))
-    from add_results import link_ids
+    from add_results import link_ids, link_tables
 
     def link(line):
         return link_ids(line, "../", "server.md#boards", {"CT-UART-001": "#ct-uart-001"})
@@ -551,6 +551,9 @@ def test_every_id_in_a_table_is_a_link(monkeypatch):
     assert link("| CD-A-001 | on the board: CI-A-001@6a48ae7 |") == "| [CD-A-001](../../pipeline/cd.md) | on the board: [CI-A-001](../../pipeline/ci.md)@6a48ae7 |"
     for same in ("| RUN_ID | 20260115-100000-PL-hello |", "| build.CI-A-001.build | passed |", "| [CT-UART-001](x.md) | `BD-A` |", "| [Log](run-001-build-CI-A-001.keep.log) |", "| CT-UART-* |", "BD-ESP32 is a board"):
         assert link(same) == same  # a longer name, a link, code, a group, or no table
+    assert link("| BD-Lab.v2 | BD-ESP32.cfg |") == "| [BD-Lab.v2](server.md#boards) | BD-ESP32.cfg |"  # a name with a dot, and a file
+    page = ["| CI-A-001 |", "````text", "| CI-A-001 |", "```", "| CI-A-001 |", "````", "| BD-A | BD-B |"]
+    assert link_tables(page, "../", {"BD-A"}, {}) == ["| [CI-A-001](../../pipeline/ci.md) |", *page[1:6], "| [BD-A](#setup-target-board) | BD-B |"]
 
 
 def test_each_part_leads_to_its_list(monkeypatch):

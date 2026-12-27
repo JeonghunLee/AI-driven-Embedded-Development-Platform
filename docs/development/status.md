@@ -38,7 +38,7 @@
 | **`BUG_ID`** and **`PATCH_ID`** | Works | **Real** ESP32 |
 | [Approval of a patch](../code-modification/approval.md#approve-a-patch) with `lnxdev-patch`, and `apply_patch` with its [options](../code-modification/patch.md#options): `ask` or `auto`, branch, commit, push | Works | Git projects made for the tests |
 | The whole way from a failed test to `verified`, with the MCP tools of an installed server | Works | A practice project with the virtual board, with `ask` and `auto`. The target source had no real bug yet |
-| The same for [Yocto](../code-modification/patch.md#yocto) | Works | The files that are written. **Not tried** with `bitbake` |
+| The same for [Yocto](../code-modification/patch.md#yocto) | Works | A real build with `bitbake` (Yocto 5.0) applied the patch, and the program was right. **Not tried** on a board |
 | [Pipelines](../tools/pipeline.md), also repeated | Works | **Real** ESP32: all six `PL-ESP32*`, also CI, CD, and CT only with IDs |
 | CT Request on GitHub | Works | A real issue, [#103](https://github.com/JeonghunLee/MCP-based-Linux-Development-Server/issues/103), with `mock` |
 | **Pipeline Request on GitHub** | Works | A real issue, [#104](https://github.com/JeonghunLee/MCP-based-Linux-Development-Server/issues/104), with the **real** ESP32: CI, CD, and CT |

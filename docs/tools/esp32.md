@@ -208,7 +208,7 @@ Some things only the chip itself can test. So the test starts them with a text o
 lnxdev-board-test run "CT-ESP32-*" --fixture-mode hil --approved
 ```
 
-| CT_ID | Checks | Result on 2026-12-26 |
+| CT_ID | Checks | Result on 2026-12-26, if no other date is named |
 |---|---|---|
 | `CT-ESP32-001` | Free memory, and that nothing is lost in 10 requests | 266 kB free, 0 lost |
 | **`CT-ESP32-002`** | The radio receives Wi-Fi networks | 5 to 7 networks |

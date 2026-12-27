@@ -133,6 +133,7 @@ static void talk_by_spi(void)
     static DMA_ATTR uint8_t question[SIZE], asked[SIZE + SPARE], reply[SIZE + SPARE], answer[SIZE];
     spi_bus_config_t bus = {.mosi_io_num = SPI_MOSI, .miso_io_num = SPI_MISO, .sclk_io_num = SPI_CLOCK, .quadwp_io_num = -1, .quadhd_io_num = -1};
     spi_slave_interface_config_t chip = {.spics_io_num = SPI_CS, .queue_size = 1, .mode = 1};
+    static spi_slave_transaction_t wait;  // static: after an error, the driver still has it until spi_slave_free
     int transfers = 0, wrong_out[3] = {0}, wrong_in[3] = {0};
     esp_err_t error = spi_slave_initialize(SPI3_HOST, &bus, &chip, SPI_DMA_CH_AUTO);
     bool has_slave = !error, has_bus = false;
@@ -155,12 +156,13 @@ static void talk_by_spi(void)
         }
         for (int time = 0; time < TIMES && !error; time++) {
             for (int byte = 0; byte < SIZE; byte++) {
-                question[byte] = byte * 7 + time;
+                question[byte] = byte * 7 + time * 13;  // from the tenth transfer on, the first bit is the other one
                 reply[byte] = ~question[byte] ^ (byte << 3);
                 asked[byte] = ~question[byte];  // so that old data is never right
                 answer[byte] = ~reply[byte];
             }
-            spi_slave_transaction_t wait = {.length = (SIZE + SPARE) * 8, .tx_buffer = reply, .rx_buffer = asked}, *done;
+            wait = (spi_slave_transaction_t){.length = (SIZE + SPARE) * 8, .tx_buffer = reply, .rx_buffer = asked};
+            spi_slave_transaction_t *done;
             spi_transaction_t send = {.length = SIZE * 8, .tx_buffer = question, .rx_buffer = answer};
             error = spi_slave_queue_trans(SPI3_HOST, &wait, pdMS_TO_TICKS(100));
             if (!error) error = spi_device_transmit(master, &send);

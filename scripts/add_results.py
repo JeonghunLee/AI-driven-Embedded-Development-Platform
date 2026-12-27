@@ -117,28 +117,46 @@ def pipeline_link(name: str) -> str:
     return f"[{name}]({url}/tree/main/mcp/pipeline_runner/{name})" if known and (url := repository()) else name
 
 
-ANY_ID = re.compile(r"(?<![\w.#/-])(PL|CI|CD|CT|DV|BD|HW)-[A-Za-z0-9](?:[\w-]*\w)?(?![\w.*/-])", re.ASCII)
+ANY_ID = re.compile(r"(?<![\w.#/-])(?:(?:PL|CI|CD|CT|DV|HW)-[A-Za-z0-9](?:[\w-]*\w)?|BD-[A-Za-z0-9](?:[\w.-]*\w)?)(?![\w.*/-])", re.ASCII)
+A_FILE = re.compile(r"\.(cfg|toml|json|md|log|svg|csv|mat|vcd|txt)$")  # the name of a board can have a dot too
 LINKED = re.compile(r"(\[[^\]]*\]\([^)]*\)|`[^`]*`)")  # what has a link already, or is code
 
 
-def link_ids(line: str, folder: str, boards: str = "", tests: dict[str, str] | None = None) -> str:
+def link_ids(line: str, folder: str, boards: str | set[str] = "", tests: dict[str, str] | None = None) -> str:
     """Link every ID in the row of a table that has no link yet. An ID inside a longer name, such as a RUN_ID or a step, stays as it is.
 
-    folder leads to docs/tests, boards to the page with the boards of this server, and tests gives the address of each CT_ID and DV_ID.
+    folder leads to docs/tests, boards to the page with the boards of this server (or it is their names, on that page itself), and tests gives the address of each CT_ID and DV_ID.
     """
 
     def link(match: re.Match) -> str:
-        name, kind = match[0], match[1]
+        name, kind = match[0], match[0][:2]
+        if A_FILE.search(name):
+            return name
         if kind == "PL":
             return pipeline_link(name)
         address = {
-            "CI": f"{folder}../pipeline/ci.md", "CD": f"{folder}../pipeline/cd.md", "HW": f"{folder}{HW_PAGE}", "BD": boards,
+            "CI": f"{folder}../pipeline/ci.md", "CD": f"{folder}../pipeline/cd.md", "HW": f"{folder}{HW_PAGE}", "BD": boards if isinstance(boards, str) else "#setup-target-board" if name in boards else "",
         }.get(kind) or (tests or {}).get(name)  # fmt: skip
         return f"[{name}]({address})" if address else name
 
     if not line.startswith("|"):
         return line
     return "".join(part if number % 2 else ANY_ID.sub(link, part) for number, part in enumerate(LINKED.split(line)))
+
+
+def link_tables(lines: list[str], folder: str, boards: str | set[str], tests: dict[str, str]) -> list[str]:
+    """Link the IDs in all tables of a page. A text in a code block stays as it is, also when it looks like a table."""
+    result, fence = [], ""
+    for line in lines:
+        mark = re.match(r" *(`{3,})", line)
+        if mark and not fence:
+            fence = mark[1]
+        elif mark and mark[1].startswith(fence) and not line.strip(" `"):
+            fence = ""
+        elif not fence:
+            line = link_ids(line, folder, boards, tests)
+        result.append(line)
+    return result
 
 
 def issue_of(data: dict) -> int | None:
@@ -554,7 +572,7 @@ def add_ways_back(results: list[dict], root: Path, known: dict[str, str]) -> Non
             if place is not None:
                 lines.insert(place, f"| GitHub Issue | {issue} |")
         server = known.get(data["server"])
-        lines = [link_ids(line, "../", f"../{server}/server.md#setup-target-board" if server else "", {name: f"#{name.lower()}" for name in data.get("tests", {})}) for line in lines]
+        lines = link_tables(lines, "../", f"../{server}/server.md#setup-target-board" if server else "", {name: f"#{name.lower()}" for name in data.get("tests", {})})
         lines = with_lists(lines, title)
         lines[1:1] = ["", f"{back} · See the [other results of this test](#other-results)"]
         lines += ["", "## Other Results", "", f"The latest results of {test_of(data)[0]}, {data['board']}:", ""]
@@ -793,8 +811,7 @@ def server_page(data: dict, results: list[dict], known: dict[str, str], patches:
     for result in sorted((result for result in results if known.get(result["server"], result["server"]) == data["server"]), key=lambda result: result["run_id"], reverse=True):
         for name in result.get("tests", {}):
             tests.setdefault(name, f"../{result['server']}/{result['run_id']}.md#{name.lower()}")
-    boards = {row[1] for row in data["interfaces"]}
-    lines = [link_ids(line, "../", "#setup-target-board" if boards & {*re.findall(r"BD-[\w-]+", line)} else "", tests) for line in lines]
+    lines = link_tables(lines, "../", {row[1] for row in data["interfaces"]}, tests)
     return "\n".join(lines) + "\n"
 
 
