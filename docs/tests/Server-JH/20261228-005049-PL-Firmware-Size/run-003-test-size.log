@@ -1,0 +1,14 @@
+hello.elf  :
+section           size   addr
+.text              156      0
+.persistent          0   4252
+.noinit              0   4252
+.debug_aranges      32      0
+.debug_info         38      0
+.debug_abbrev       20      0
+.debug_line         87      0
+.debug_str          55      0
+.ARM.attributes     33      0
+Total              421
+
+
