@@ -9,7 +9,7 @@
 ```mermaid
 flowchart LR
     TEST["Test case"] --> FIX["Fixture"]
-    FIX --> IF["TEST INTERFACE <br/> USB-UART, USB, <br/> network, USB-JTAG"]
+    FIX --> IF["TEST INTERFACE <br/> USB-UART, USB-JTAG, <br/> SWD, Ethernet, USB, <br/> Wi-Fi, SPI, I2C, GPIO"]
     IF <-->|write, read| DUT["TARGET BOARD <br/> mock or real"]
 
     classDef entry fill:#1c7ed633,stroke:#1c7ed6,stroke-width:2px
@@ -32,7 +32,7 @@ flowchart LR
 
 <br/>
 
-Every interface has the same methods, from `TestInterface` in `test_interfaces/base.py`. So a test does not know which one it uses.
+Every interface in `test_interfaces/` has the same methods, from `TestInterface` in `test_interfaces/base.py`. So a test does not know which one it uses.
 
 | Method | Does |
 |---|---|
@@ -41,16 +41,53 @@ Every interface has the same methods, from `TestInterface` in `test_interfaces/b
 | **`read(size=-1)`** | Return the received bytes |
 | `execute(command)` | Send a text and read the answer |
 
-## Available Interfaces
+## All Interfaces
 
 <br/>
 
-| Interface | `mock` | `hil` with a real board |
-|---|---|---|
-| **USB-UART** | Answers with the same data, and has a bit timing | **Echo, ticks, and start** of a board, through an [FT2232H](../pytest_framework.md#usb-uart-of-the-target-board) |
-| USB | Bulk transfers with packet sizes | Not yet: needs a board with USB |
-| Network | Packets with address, port, and delay | Ready, but **not tried**: needs a board with Linux and SSH |
-| **USB-JTAG** | Connection, transferred data, and chip number | **Chip number, processor, and RAM**, with an [FT2232H](../pytest_framework.md#usb-jtag-of-the-target-board) |
+Each kind of connection to a board, also those that are not ready yet:
+
+| Interface | Used for | Tests | `mock` | `hil` with a real board |
+|---|---|---|---|---|
+| **[USB-UART](../pytest_framework.md#usb-uart-of-the-target-board)** | Console and log of the board | `CT-UART-*` | **Yes** | **Yes**: echo, ticks, and start of an ESP32 |
+| **[USB-JTAG](../pytest_framework.md#usb-jtag-of-the-target-board)** | Flash, debug, chip number, processor, and RAM | `CT-JTAG-*` | **Yes** | **Yes**, with an ESP32 |
+| **SWD** | The same for an ARM processor, with two wires | None; the steps `flash` and `--gdb` use it through [OpenOCD](../tools/serial-and-gdb.md#openocd) | - | Ready, but **not tried**: needs a Cortex-M board and a debug probe |
+| **Ethernet** | SSH, packets, and speed of a board with Linux | `CT-NETWORK-*`, `CT-GATEWAY-001` | **Yes** | `CT-NETWORK-002` is ready, but **not tried**: needs a board with Linux |
+| **USB** | Transfer data with a USB port of the board | `CT-USB-001`, `CT-BRIDGE-001` | **Yes** | Not yet: needs a board with USB |
+| **Wi-Fi** | Radio of the board | `CT-ESP32-002`, [`CT-SNIFFER-*`](test-equipment.md#wi-fi-sniffer) | **Yes** | **Yes**, with an ESP32 |
+| **SPI, I2C, GPIO** | Chips and pins of the board | [`CT-FTDI-*`](test-equipment.md#ftdi-tests), [`CT-DIGILENT-*`](test-equipment.md#digilent) | **Yes** | Only the adapter itself, not a chip on a board. For a board there are the steps [`--spi` and `--i2c`](../tools/pipeline.md#send-on-spi-and-i2c), not tried yet |
+| **[HDMI](#hdmi)** | Picture that the board shows | **Planned** | **Planned** | **Planned**: needs a board with HDMI and a capture device |
+
+!!! info "One connection, several names"
+    In the source and in the names of the tests, Ethernet is `network`: `test_interfaces/network/` and `CT-NETWORK-*`.
+
+### FTDI
+
+**One FTDI adapter is several interfaces.** Each channel of the chip does one of them at a time, so an FT2232H can be JTAG and UART of the same board:
+
+| Interface of the adapter | Pins of the channel | Test of the adapter | Used with a real board |
+|---|---|---|---|
+| **UART** | TXD, RXD | `CT-FTDI-016` | **Yes**: `CT-UART-*` |
+| **JTAG** | TCK, TDI, TDO, TMS | `CT-FTDI-015` | **Yes**: `CT-JTAG-*` |
+| **SPI** | SCK, MOSI, MISO, CS | `CT-FTDI-013` | Not yet |
+| **I2C** | SCL, SDA | `CT-FTDI-014` | Not yet |
+| **GPIO** | Every free pin | `CT-FTDI-012` | Not yet |
+| UART and SPI at the same time | Two channels | `CT-FTDI-017` | Not yet |
+| GPIO and I2C at the same time | Two channels | `CT-FTDI-018` | Not yet |
+
+Which chip has which channels is in [Chips](test-equipment.md#chips), and the pin numbers are in [Pins](test-equipment.md#pins). An FTDI adapter is on the page Test Equipment as well, because the tests also check the adapter itself.
+
+### HDMI
+
+**Planned: nothing of it exists yet.** The server would record the output of the board with an HDMI capture device on its USB, and a test would check it:
+
+| Planned test | Question |
+|---|---|
+| Signal | Does the board send a picture at all? |
+| Resolution and frame rate | Is it the mode that was set, such as 1920x1080 with 60 pictures a second? |
+| Content | Is the picture black, frozen, or different from the expected one? |
+
+What the server can check today is only the design of the connection: `DV-DRC-008` measures the [HDMI tracks of a circuit board](../hardware/layout.md).
 
 !!! info "A real target board today"
     Use the steps of a [pipeline](../tools/pipeline.md) for it: `--expect` and `--send` for the UART, `--ssh` for the network, and `--gdb` for JTAG. Look at a board yourself with [Serial and GDB](../tools/serial-and-gdb.md).

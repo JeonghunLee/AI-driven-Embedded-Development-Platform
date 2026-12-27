@@ -13,6 +13,7 @@
 | What | State | Waits for |
 |---|---|---|
 | Tests with a real FPGA | **Planned** | A board with an FPGA |
+| Test of the [HDMI output](../test-framework/test-interface.md#hdmi) of a board | **Planned** | A board with HDMI, and a capture device |
 
 ## To Be Tried
 
