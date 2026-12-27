@@ -92,7 +92,7 @@ flowchart TD
             L1["Local LLM, Ollama <br/> plan and register <br/> sort failures <br/> report to AI Agent"]
         end
 
-        subgraph Store["Result storage: result / BOARD_ID / JOB_ID"]
+        subgraph Store["Result storage: result / BOARD_ID / RUN_ID"]
             R1[("Reports <br/> MOCK and HIL apart <br/> who, when, results")]
             R2[("Logs, unchanged <br/> UART <br/> profile")]
             R3[("Local LLM <br/> analysis summary")]
@@ -496,7 +496,7 @@ flowchart LR
 <!-- --8<-- [end:no-deadlock] -->
 
 <!-- --8<-- [start:result-folder] -->
-Every pipeline, test, and build has its own folder `result/<BOARD_ID>/<JOB_ID>/`, outside Git. The Pipeline Runner saves its runs there itself. A single tool such as `read_register` only returns its answer; waveforms are in `result/<BOARD_ID>/captures/`, and reports of the local LLM in `result/<BOARD_ID>/reports`. Each folder has three separate parts:
+Every pipeline, test, and build has its own folder `result/<BOARD_ID>/<RUN_ID>/`, outside Git. The Pipeline Runner saves its runs there itself. A single tool such as `read_register` only returns its answer; waveforms are in `result/<BOARD_ID>/captures/`, and reports of the local LLM in `result/<BOARD_ID>/reports`. Each folder has three separate parts:
 
 | Part | Folder | Content |
 | :--- | :--- | :--- |
@@ -755,7 +755,7 @@ The rules for all agents are in `AGENTS.md`. Claude Code loads it through `CLAUD
 │       └── local-llm/         # Local LLM MCP: log, queue, and history
 └── result/                    # one folder for each BOARD_ID, a name of devices.toml
     ├── <BOARD_ID>/            # for example Board-ESP32; no-board for work without a board
-    │   ├── <JOB_ID>/          # one execution: its time and name, for example 20260115-100000-hello
+    │   ├── <RUN_ID>/          # one execution: its time and name, for example 20260115-100000-hello
     │   │   ├── report.json    # statistics of all runs; report.md is for people
     │   │   └── run-001/       # report.json, and only the folders that this run needed:
     │   │                      # build/, deploy/, test/, debug/ (GDB), profiling/, and logs/ (UART)
@@ -787,7 +787,7 @@ Each folder has **one kind of author**:
 | `mcp/tools/` | The user | Programs that pipelines and MCPs use; they are installed, not written |
 | `mcp/pytest/` | The user and AI agents | Tests of the boards that the pipelines run, and the fixtures that connect the interfaces and instruments |
 | `mcp/main_mcp/`, `mcp/sub_mcp/` | The running MCPs | Nobody edits them by hand |
-| `result/<BOARD_ID>/<JOB_ID>/` | Pipelines and jobs | Everything about one job is in one place, also when it repeats 100 times |
+| `result/<BOARD_ID>/<RUN_ID>/` | Pipelines and jobs | Everything about one job is in one place, also when it repeats 100 times |
 | `builds/`, `bugs/`, `patches/` next to the jobs | The server | All jobs of a board share them: many jobs use one build, and a bug needs the job that failed and the one that verifies the fix |
 | `result/hw/<HW_ID>/` | Design verification | A design has versions and no firmware. Each version keeps its own results, so they can be compared |
 

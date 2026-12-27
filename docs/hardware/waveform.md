@@ -15,7 +15,7 @@ Tests with an oscilloscope, a logic analyzer, or a simulation save two files for
 
 ```bash
 sudo apt install gtkwave
-gtkwave ~/workspace/result/<BOARD_ID>/<JOB_ID>/run-001/test/CT-DIGILENT-004-1.vcd
+gtkwave ~/workspace/result/<BOARD_ID>/<RUN_ID>/run-001/test/CT-DIGILENT-004-1.vcd
 ```
 
 Double-click a signal to show it. For voltages, select `Data Format`, then `Analog` and `Step` in its context menu.

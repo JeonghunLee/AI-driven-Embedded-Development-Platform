@@ -8,7 +8,7 @@
 
 ```mermaid
 flowchart LR
-    J["result/BOARD_ID/ <br/> JOB_ID/"] --> R["report.json <br/> ALL RUNS"]
+    J["result/BOARD_ID/ <br/> RUN_ID/"] --> R["report.json <br/> ALL RUNS"]
     J --> M["report.md <br/> for people"]
     J --> N["run-001/ <br/> report.json"]
     N --> L["build/, deploy/, test/, <br/> debug/, profiling/, logs/"]
@@ -28,17 +28,17 @@ flowchart LR
     | **`report.json` of a run** | Every step of this one run, with its log |
     | Folders | Only those that the run needed |
 
-    The checks of a design are in `result/hw/<HW_ID>/<JOB_ID>/`, with the same files.
+    The checks of a design are in `result/hw/<HW_ID>/<RUN_ID>/`, with the same files.
 
 ## Report of a Job
 
 <br/>
 
-`result/<BOARD_ID>/<JOB_ID>/report.json`:
+`result/<BOARD_ID>/<RUN_ID>/report.json`:
 
 | Field | Type | Meaning |
 |---|---|---|
-| `job_id` | Text | Start and name, such as `20260115-100000-hello` |
+| `job_id` | Text | The `RUN_ID`: start and name, such as `20260115-100000-hello` |
 | `pipeline` | Text | The `PIPELINE_ID`, `CI_ID`, or `CD_ID`; `board-test` for a single test |
 | `directory` | Text | Where the commands ran |
 | `device` | Text or `null` | The `BOARD_ID` in `devices.toml` |
@@ -53,11 +53,11 @@ flowchart LR
 
 <br/>
 
-`result/<BOARD_ID>/<JOB_ID>/run-001/report.json`:
+`result/<BOARD_ID>/<RUN_ID>/run-001/report.json`:
 
 | Field | Meaning |
 |---|---|
-| `run_id`, `pipeline`, `directory`, `folder` | Which run, and where its files are |
+| `run_id`, `pipeline`, `directory`, `folder` | `run_id` is the `RUN_ID` of the whole job; `folder` is this repetition |
 | **`finished`, `passed`, `stopped`** | The result. After `stopped`, `passed` says nothing |
 | **`steps`** | One entry for each step, see below |
 | `builds` | Each `CI_ID` with the build that it has kept, and each `CD_ID` with the build on the board |

@@ -251,7 +251,7 @@ The report goes to these places after a run. A report that fails never changes t
 
 | Place | When | What |
 |---|---|---|
-| **`result/<BOARD_ID>/<JOB_ID>/`** | Always | `report.md` for people, `report.json` for agents, and all logs |
+| **`result/<BOARD_ID>/<RUN_ID>/`** | Always | `report.md` for people, `report.json` for agents, and all logs |
 | Who started it | Always | Each step, and the result folder |
 | **Main MCP** | Always | The latest 50 jobs, in `get_job_results` and `lnxdev-main_mcp status` |
 | One file for people | `report = ["html"]`, `["docx"]` | `report.html` or `report.docx` for Word, with the pictures in it, see below |

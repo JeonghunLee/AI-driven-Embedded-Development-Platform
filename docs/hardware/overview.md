@@ -174,7 +174,7 @@ lnxdev-pipeline run FPGA-Check        # the logic of an FPGA, from the inside to
 
 | Where | What |
 |---|---|
-| `result/hw/<HW_ID>/<JOB_ID>/` | Report, pictures, and logs of each job |
+| `result/hw/<HW_ID>/<RUN_ID>/` | Report, pictures, and logs of each job |
 | [Hardware Results](../tests/hardware-results.md) | The published results of each version |
 
 ### Former Names

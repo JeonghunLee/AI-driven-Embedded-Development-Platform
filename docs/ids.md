@@ -32,7 +32,7 @@ flowchart LR
     CICD --> B
     CT -->|tests| B
     DV -->|checks| H
-    WORK -->|each run <br/> is kept| J[("JOB_ID <br/> results")]
+    WORK -->|each run <br/> is kept| J[("RUN_ID <br/> results")]
     CT & DV -->|failed, <br/> analyzed| BUG["BUG_ID <br/> problem"]
     BUG --> F["PATCH_ID <br/> change"]
     F -->|build and <br/> test again| P
@@ -56,7 +56,7 @@ flowchart LR
     | **Request** | Somebody asks for a run on GitHub. One issue asks for **one** of three: a `PIPELINE_ID`, `CT_ID`s, or a `CI_ID`, a `CD_ID`, or both. Each has its own [form](specification/issue-forms.md) |
     | **Work** | Is defined once and runs as often as you want |
     | **What is tested** | **`BOARD_ID`**: the whole board. **`HW_ID`**: one design in it, such as its PCB, a module, or the logic of an FPGA; a board has one or several. A `DV_ID` checks one `HW_ID`, and a `CT_ID` tests the whole board |
-    | **JOB_ID** | **Keeps the results** of one execution. It leads to nothing else: you look into it |
+    | **RUN_ID** | One job that was really started, and where its results are kept. You look into it |
     | **BUG_ID, PATCH_ID** | Come after a **failed `CT_ID` or `DV_ID`**: first the analysis, then the change, and then the same test again |
 
 ## All IDs
@@ -73,9 +73,33 @@ flowchart LR
 | | **DV_ID** | One test of a **design** with pytest, or a group of them: a circuit board (PCB), or the logic of an FPGA | **Check** one property of the design, before a board exists | `DV-ERC-001` |
 | **What is tested** | **HW_ID** | One **version** of a hardware design: the PCB of a board, a module such as a filter, or the logic of an FPGA | **Improve** a design step by step, and compare its versions | `HW-AM62A7-001` |
 | | **BOARD_ID** | The name of a **whole** board, real or virtual, in `devices.toml`. It has one or several `HW_ID`s | **Keep together** what its jobs share: builds, bugs, patches, reports, and captures | `Board-ESP32` |
-| **Record** | **JOB_ID** | One execution: its time, and what ran | **Find** one result again | `20260115-100000-hello` |
+| **Record** | **RUN_ID** | One job that was started: its time, and what ran. All its repetitions belong to it | **Ask** for its result, and find it again later | `20260115-100000-hello` |
 | | **BUG_ID** | A problem that has to be fixed, written **after the analysis** of a failed `CT_ID` or `DV_ID` | **Keep** what fails, where in the source, and why, until it is fixed | `BUG-UART-001` |
 | | **PATCH_ID** | One change of the target source for a `BUG_ID` | **Fix** the bug: propose, approve, and prove the change | `PATCH-UART-001` |
+
+### Choose, Then Run
+
+Most IDs are a **choice**: what should run. The `RUN_ID` is the job that was really **started**:
+
+| | Choice | Job |
+|---|---|---|
+| **ID** | `PIPELINE_ID`, `CI_ID`, `CD_ID`, `CT_ID`, `DV_ID` | **`RUN_ID`** |
+| **Question** | What should run? | What did run, and when? |
+| How many | Defined once | A new one with each start |
+| Example | `Board-ESP32` | `20260115-100000-Board-ESP32` |
+
+```text
+PIPELINE_ID  Board-ESP32
+├── RUN_ID  20260115-100000-Board-ESP32      started in the morning, repeated 3 times
+│   ├── run-001
+│   ├── run-002
+│   └── run-003
+└── RUN_ID  20260115-180000-Board-ESP32      started again in the evening
+    └── run-001
+```
+
+!!! info "run-001 is no ID"
+    A job that is repeated 100 times has **one** `RUN_ID`. Inside its folder, each repetition has a number: `run-001` to `run-100`.
 
 ## How a Name Is Built
 
@@ -98,7 +122,7 @@ Most names have three parts: `CI-ESP32-001`.
 | **HW_ID** | `HW-<DESIGN>-<NNN>` | The **version** of the design | You |
 | **BUG_ID** | `BUG-<GROUP>-<NNN>` | The next free one of the server; the group is that of the test | The server |
 | **PATCH_ID** | `PATCH-<GROUP>-<NNN>` | The same | The server |
-| **JOB_ID** | `<date>-<time>-<name>` | None: the time makes it unique | The server |
+| **RUN_ID** | `<date>-<time>-<name>` | None: the time makes it unique | The server |
 | **PIPELINE_ID** | The name of its folder | None | You |
 | **BOARD_ID** | The name in `devices.toml`; virtual boards start with `Sim-` | None | You |
 | **ISSUE_ID** | `#<number>` | The next one of the repository | GitHub |
@@ -129,7 +153,9 @@ The name of a test starts with its kind:
 | HW_ID | DV_ID | `tests`: the `DV-*` tests that verify this design |
 | **CT_ID, DV_ID** | **BUG_ID** | A bug always names the test that shows it. Without this test, nobody can prove that it is fixed |
 | **BUG_ID** | **PATCH_ID** | A bug can need several patches, and a patch belongs to one bug |
-| PATCH_ID | JOB_ID | The job in which the same test has passed proves the patch |
+| PIPELINE_ID, CI_ID, CD_ID, CT_ID, DV_ID | RUN_ID | Each start gives a new one |
+| **RUN_ID** | **BUG_ID** | The job in which the test has failed |
+| PATCH_ID | RUN_ID | The job in which the same test has passed proves the patch |
 
 ## Where They Are Defined and Used
 
@@ -144,7 +170,7 @@ The name of a test starts with its kind:
 | **CT_ID** | The marker of a test in `mcp/pytest/` | `lnxdev-board-test run CT-UART-001` | `id:` | [Pytest Results](tests/pytest-results.md) |
 | **HW_ID** | `mcp/pipeline_runner/hw_ids.toml` | With its tests: `lnxdev-board-test run "DV-*"`, or `lnxdev-pipeline run PCB-Check` | - | [Hardware Results](tests/hardware-results.md) |
 | **BOARD_ID** | `mcp/configs/devices.toml` | - | - | [Results by Server](tests/remote-server.md) |
-| **JOB_ID** | The server gives it | - | - | Its own page |
+| **RUN_ID** | The server gives it at the start | Returned by `run_test`, `run_pipeline`, `build_project`, and `delegate_work` | - | Its own page |
 | **DV_ID** | The marker of a test in `mcp/pytest/` | `lnxdev-board-test run DV-ERC-001` | - | [Hardware Results](tests/hardware-results.md) |
 | **BUG_ID** | Written after the analysis of a failed `CT_ID` or `DV_ID` | `report_bug`, `get_bugs` | - | [Patch Results](tests/patch-results.md); the answer to an issue names it |
 | **PATCH_ID** | Written for a `BUG_ID` | `propose_patch`, `update_patch` | - | [Patch Results](tests/patch-results.md) |
@@ -165,12 +191,12 @@ The folders of the workspace have the same names:
 │   └── pytest/test_cases/                  # CT_ID or DV_ID, in the marker of each test
 └── result/
     ├── <BOARD_ID>/
-    │   ├── <JOB_ID>/run-001/test/<CT_ID>.json
+    │   ├── <RUN_ID>/run-001/test/<CT_ID>.json
     │   ├── builds/<CI_ID>/<commit>/        # CD_ID takes the build from here
     │   ├── bugs/<BUG_ID>/
     │   └── patches/<PATCH_ID>/
     ├── no-board/                           # jobs without a board; inside as above
-    └── hw/<HW_ID>/<JOB_ID>/                # design verification, for each version
+    └── hw/<HW_ID>/<RUN_ID>/                # design verification, for each version
 ```
 
 !!! question "Why designs are separate"
