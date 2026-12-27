@@ -1,0 +1,6 @@
+.                                                                        [100%]
+PASS CT-TOOL-004 HIL
+  errors_without_mistake 0.0
+  errors_with_mistake 40.0
+  found Possible data race during read of size 8 at 0x404108 by thread #2
+1 passed in 2.03s
