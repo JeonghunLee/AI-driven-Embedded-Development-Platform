@@ -4,6 +4,7 @@ This branch belongs to Server-JH: only this server writes here. Do not merge, ed
 
 | Job | Server | CT_ID or DV_ID | Test Pipeline | Board | Result | Failed runs |
 |---|---|---|---|---|---|---|
+| [20261228-014152-board-test](docs/tests/Server-JH/20261228-014152-board-test.md) | Server-JH | CT-DIGILENT-003 | - | HIL digilent | **passed** | 0 of 3 |
 | [20261228-014146-PL-UART-Stress](docs/tests/Server-JH/20261228-014146-PL-UART-Stress.md) | Server-JH | - | PL-UART-Stress | MOCK BD-Sim-1 | **passed** | 0 of 2 |
 | [20261228-014131-board-test](docs/tests/Server-JH/20261228-014131-board-test.md) | Server-JH | CT-DIGILENT-002 | - | HIL digilent | **passed** | 0 of 3 |
 | [20261228-014126-PL-Thermal-Check](docs/tests/Server-JH/20261228-014126-PL-Thermal-Check.md) | Server-JH | - | PL-Thermal-Check | no board | **passed** | 0 of 2 |
