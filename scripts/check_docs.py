@@ -114,14 +114,19 @@ def ids_and_counts() -> list[str]:
     return found
 
 
-def pictures() -> list[str]:
-    """Return the pictures without an explanation, and the pages that do not say what comes next."""
+def pictures_and_examples() -> list[str]:
+    """Return the pictures without an explanation, the examples with a wrong syntax, and the pages that do not say what comes next."""
     found = []
     for path in sorted((ROOT / "docs").rglob("*.md")):
         name, page = path.relative_to(ROOT).as_posix(), read(path)
         if re.match(r"docs/tests/[^/]+/", name):  # a page of a result, written by a program
             continue
         found += [f"{name}:{page[:entry.start()].count(chr(10)) + 1}: the picture has no explanation below it" for entry in re.finditer(r"```mermaid\n(?:(?!```).)*```\n\s*(?=#|\Z)", page, re.DOTALL)]
+        for entry in re.finditer(r"^( *)```toml[^\n]*\n(.*?)^\1```", page, re.DOTALL | re.MULTILINE):  # people copy the examples
+            try:
+                tomllib.loads("\n".join(line.removeprefix(entry[1]) for line in entry[2].split("\n")))
+            except tomllib.TOMLDecodeError as exc:
+                found.append(f"{name}:{page[:entry.start()].count(chr(10)) + 1}: the example is no TOML: {exc}")
         if '!!! success "Next"' not in page and not name.startswith("docs/tests/"):
             found.append(f'{name}: the box "Next" is missing')
     return found
@@ -142,7 +147,7 @@ def problems() -> list[str]:
     found += [f"docs/tools/overview.md: the tool {name} is missing" for name in sorted(tools() - listed)]
     found += [f"docs/tools/overview.md: the tool {name} does not exist" for name in sorted(listed - tools())]
     names = read("docs/specification/cli.md")
-    return found + missing() + options() + specification() + ids_and_counts() + pictures() + [f"docs/specification/cli.md: the command {name} is missing" for name in sorted(commands) if f"| [`{name}`](" not in names.replace("**", "")]
+    return found + missing() + options() + specification() + ids_and_counts() + pictures_and_examples() + [f"docs/specification/cli.md: the command {name} is missing" for name in sorted(commands) if f"| [`{name}`](" not in names.replace("**", "")]
 
 
 if __name__ == "__main__":

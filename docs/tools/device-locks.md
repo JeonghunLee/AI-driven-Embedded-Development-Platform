@@ -224,7 +224,7 @@ None of them changes an entry that exists. An example also adds its pipeline in 
 
     ```toml
     # devices.toml
-    [devices.Board-<name>]
+    [devices.Board-Example]   # choose the name
     description = "What it is, for people"
     serial = "/dev/serial/by-id/usb-..."
     baudrate = 115200
