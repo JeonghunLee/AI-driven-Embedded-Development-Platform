@@ -1,0 +1,15 @@
+DV-DRC-013, mock: PASS after 0.417 s, ended 2026-12-28 08:46:57
+
+--- Steps of the test ---
+PASS Every part belongs to a block
+PASS All other parts and their connections stay
+PASS The lines to the rest end at the module, a button, or a pin header
+PASS The tracks of the USB port stay
+PASS Layout and list have the same parts
+PASS The USB-UART chip is not bought any more, the module is
+
+--- Values ---
+removed_parts = 21
+own_mounted = 25
+kinds_less = 5
+usb_difference_mm = 0.32

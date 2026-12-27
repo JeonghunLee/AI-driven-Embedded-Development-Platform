@@ -1,0 +1,47 @@
+{
+  "run_id": "20261228-084648-PL-PCB-ESP32S3",
+  "server": "Server-JH",
+  "started": "2026-12-28T08:46:57+09:00",
+  "step": "test.reset",
+  "status": "passed",
+  "seconds": 2.4,
+  "values": {},
+  "tests": {
+    "DV-SIM-012": {
+      "mode": "mock",
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 0.493,
+      "values": {
+        "later_ms": [
+          13.46,
+          13.46,
+          13.46
+        ],
+        "later_without_ms": [
+          -0.16,
+          -0.16,
+          -0.16
+        ]
+      },
+      "description": "Simulate the reset pin of the ESP32-S3 when the supply starts: with the parts of the board, and without the capacitor",
+      "category": "timing",
+      "fixture_id": "FIXTURE-040",
+      "picture": "The voltage at the reset pin after the supply is switched on. With the capacitor, it rises slowly, and the chip starts only when the supply is ready for a long time. Without it, the pin rises together with the supply.",
+      "sources": "[Module ESP32-S3-WROOM-1](https://www.espressif.com/en/products/modules/esp32-s3), [board ESP32-S3-DevKitC-1](https://docs.espressif.com/projects/esp-dev-kits/en/latest/esp32s3/esp32-s3-devkitc-1/user_guide_v1.1.html), [design files](https://documentation.espressif.com/ESP32-S3-DevKitC-1_Reference_Design.zip) of Espressif",
+      "why": "The chip must not start before its supply is stable. The resistor R5 and the capacitor C6 hold the reset pin low for a moment. Their values are read from the list of parts of the board, so a wrong part would change the result. This is the most frequent mistake on own boards with an ESP32: they start only sometimes.",
+      "measured": "`later_ms` is the time from 3.0 V at the supply, the lowest one for the module, to a 1 at the reset pin. `later_without_ms` is the same without the capacitor. The data sheet needs at least 0.05 ms. The supply rises in 1 ms, which is our own assumption.",
+      "terms": {
+        "Reset": "As long as this pin is low, the chip stands still. When it becomes high, the chip starts from the beginning.",
+        "RC circuit": "A resistor that charges a capacitor. The larger both are, the slower the voltage rises: 10 kOhm and 1 uF need about 10 ms."
+      },
+      "hw_ids": [
+        "HW-ESP32S3-002"
+      ]
+    }
+  },
+  "failure": "",
+  "issues": [],
+  "log": "run-001-test-reset.log"
+}

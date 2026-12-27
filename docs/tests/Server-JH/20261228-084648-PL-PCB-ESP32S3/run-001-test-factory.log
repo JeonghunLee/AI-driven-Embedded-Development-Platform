@@ -1,0 +1,8 @@
+.                                                                        [100%]
+PASS DV-DRC-014 MOCK
+  clearance_mm 0.125
+  mistakes 0
+  found 2
+  holes 309
+  own_holes 294
+1 passed in 5.76s

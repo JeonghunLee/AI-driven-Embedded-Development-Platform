@@ -1,0 +1,7 @@
+.                                                                        [100%]
+PASS DV-DRC-013 MOCK
+  removed_parts 21
+  own_mounted 25
+  kinds_less 5
+  usb_difference_mm 0.32
+1 passed in 0.76s

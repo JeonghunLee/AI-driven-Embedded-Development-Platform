@@ -1,0 +1,5 @@
+passed test.import 4.2 s
+passed test.circuit 2.3 s
+passed test.own-board 2.3 s
+passed test.reset 2.4 s
+passed test.factory 7.3 s
