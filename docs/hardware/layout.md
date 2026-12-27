@@ -120,21 +120,17 @@ The small examples show how a tool works. Whether its result is **right for a re
 
 ```mermaid
 flowchart LR
-    TI["HW-AM62A7-001 <br/> board of TI"] --> I["import <br/> DV-DRC-006"]
-    I --> C["circuit <br/> DV-ERC-002"]
-    C --> O["own-board <br/> DV-DRC-007"]
-    O --> P["parts <br/> DV-DRC-009"]
-    P --> L["layout <br/> DV-DRC-010"]
-    L --> T["tracks <br/> DV-DRC-008, DV-SIM-010"]
-    T --> S["signal <br/> DV-SIM-011"]
-    S --> F["factory <br/> DV-DRC-011"]
-    F --> OWN["HW-AM62A7-002 <br/> own board without HDMI"]
+    TI["HW-AM62A7-001 <br/> board of TI"] --> C["Circuit <br/> import, circuit"]
+    C --> L["Own layout <br/> own-board, parts, layout"]
+    L --> S["Signals <br/> tracks, signal"]
+    S --> F["Factory <br/> 12 layers, 4010 holes"]
+    F --> OWN["HW-AM62A7-002 <br/> own board"]
 
     classDef entry fill:#1c7ed633,stroke:#1c7ed6,stroke-width:2px
     classDef result fill:#2f9e4433,stroke:#2f9e44,stroke-width:2px
     classDef mcp fill:#7048e833,stroke:#7048e8,stroke-width:2px
     class TI entry
-    class I,C,O,P,L,T,S,F mcp
+    class C,L,S,F mcp
     class OWN result
 ```
 
@@ -142,8 +138,8 @@ flowchart LR
     | In the picture | Meaning |
     |---|---|
     | **Blue** | The board as TI publishes it |
-    | **Violet** | The steps of the pipeline and their `DV_ID`s. A step that fails ends the run |
-    | **Green** | The own board: 47 parts less, and everything else as good as before |
+    | **Violet** | The eight steps of the pipeline, in this order. A step that fails ends the run. The table below has their `DV_ID`s |
+    | **Green** | The own board without HDMI: 47 parts less, and everything else as good as before |
 
 !!! example "Screen: our calculation and the values of TI"
     The picture of `DV-SIM-010`.

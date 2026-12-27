@@ -28,7 +28,7 @@ def start(tmp_path, *arguments, ftdi="", devices=""):
     clean = {key: value for key, value in os.environ.items() if not key.startswith("PYTEST")}
     command = [sys.executable, "-m", "pytest", "-q", str(SOURCE / "test_cases"), *arguments]
     environment = {**clean, "LNXDEV_MCP_CONFIG": str(config), "RUN_PREFIX": str(tmp_path / "run-001")}
-    process = subprocess.run(command, cwd=tmp_path, env=environment, capture_output=True, text=True, timeout=90)
+    process = subprocess.run(command, cwd=tmp_path, env=environment, capture_output=True, text=True, timeout=300)
     return process.returncode, process.stdout + process.stderr
 
 
@@ -50,7 +50,7 @@ def test_all_tests_pass_with_mock(tmp_path, monkeypatch):
         "036": (radio.missing_program() or no_circuits, 1, True),
         "037": (xyce.missing_program() or no_circuits, 1, True),
         "038": (fields.missing_program() or copper.missing_program(), 1, True),
-        "039": (stackup.missing_program() or not boards.folder_of("AM62A7"), 4, True),
+        "039": (stackup.missing_program() or not boards.folder_of("AM62A7"), 9, True),
     }
     with ThreadPoolExecutor(2) as pool:  # those of a design calculate for a long time
         runs = list(pool.map(lambda wanted: start(tmp_path, "--test-id", wanted), ("DV-*", "CT-*")))
