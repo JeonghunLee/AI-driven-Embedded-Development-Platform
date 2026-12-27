@@ -4,6 +4,7 @@ This branch belongs to Server-JH: only this server writes here. Do not merge, ed
 
 | Job | Server | CT_ID or DV_ID | Test Pipeline | Board | Result | Failed runs |
 |---|---|---|---|---|---|---|
+| [20261228-014211-board-test](docs/tests/Server-JH/20261228-014211-board-test.md) | Server-JH | CT-DIGILENT-019 | - | HIL digilent | **passed** | 0 of 3 |
 | [20261228-014201-PL-Sim-ESP32](docs/tests/Server-JH/20261228-014201-PL-Sim-ESP32.md) | Server-JH | - | PL-Sim-ESP32 | MOCK BD-Sim-ESP32 | **passed** | 0 of 2 |
 | [20261228-014152-board-test](docs/tests/Server-JH/20261228-014152-board-test.md) | Server-JH | CT-DIGILENT-003 | - | HIL digilent | **passed** | 0 of 3 |
 | [20261228-014146-PL-UART-Stress](docs/tests/Server-JH/20261228-014146-PL-UART-Stress.md) | Server-JH | - | PL-UART-Stress | MOCK BD-Sim-1 | **passed** | 0 of 2 |
