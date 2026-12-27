@@ -67,6 +67,7 @@ nav:
           - All Servers: tests/remote-server.md
       - Pytest Results: tests/pytest-results.md
       - Pipeline Results: tests/pipeline-results.md
+  - Patch Results: tests/patch-results.md
   - Go To My Profile Page: https://jeonghunlee.github.io/project_ai.html#mcp-based-linux-development-server
 
 plugins:

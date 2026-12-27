@@ -53,7 +53,8 @@ flowchart LR
 | USB-UART: start, text, and echo | **Passed** | **Passed** |
 | Breakpoint with GDB | **Passed** | **Passed** |
 | `CT-JTAG-001` to `CT-JTAG-004` | Only as `mock` | **Passed** |
-| [USB-UART tests](../pytest_framework.md#usb-uart-of-the-target-board) `CT-UART-002` to `004` | Only as `mock` | **Passed** |
+| [USB-UART tests](../pytest_framework.md#usb-uart-of-the-target-board) `CT-UART-002` and `003` | [With the firmware in QEMU](../pipeline/ct.md#find-a-mistake-of-the-firmware-without-a-board) | **Passed** |
+| `CT-UART-004` | Only as `mock` | **Passed** |
 | [Tests inside the firmware](#tests-inside-the-firmware) `CT-ESP32-001` to `006` | Only as `mock` | **Passed** |
 | [Profilers](../test-framework/profiler.md#on-a-real-board) | `profile_firmware` | **Passed**: 21% to 24% measured, 25% expected |
 
@@ -80,6 +81,7 @@ flowchart LR
     | Goal | Command |
     |---|---|
     | **Test without hardware** | `lnxdev-pipeline run Sim-ESP32` |
+    | The same with IDs: `CI_ID`, `CD_ID`, `TEST_ID` | `lnxdev-pipeline run Sim-ESP32-Full` |
     | Test the real board, after the approval of the user | `lnxdev-pipeline run Board-ESP32 --approved` |
     | Only the JTAG tests, without a new firmware | `lnxdev-board-test run "CT-JTAG-*" --fixture-mode hil --approved` |
 

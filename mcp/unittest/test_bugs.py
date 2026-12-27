@@ -2,7 +2,9 @@
 
 import json
 import re
+import shutil
 from datetime import datetime, timedelta
+from pathlib import Path
 
 import pytest
 from mcp.server.mcpserver.exceptions import ToolError
@@ -15,7 +17,8 @@ DIFF = "--- a/src/uart.c\n+++ b/src/uart.c\n@@ -1 +1 @@\n-old\n+new\n"
 
 @pytest.fixture
 def records(tmp_path):
-    return Records(tmp_path)
+    (tmp_path / "project").mkdir()
+    return Records(tmp_path, tmp_path / "project" / "patches")
 
 
 def job(folder, name, minutes=0, mode="mock", **tests):
@@ -57,12 +60,31 @@ def test_from_a_failure_to_a_verified_patch(records, tmp_path):
 
     page = (tmp_path / "bugs" / "BUG-UART-001" / "bug.md").read_text()
     assert "src/uart.c:42" in page and "It does not wait." in page and "#12" in page and "PATCH-UART-001" in page
-    page = (tmp_path / "patches" / "PATCH-UART-001" / "patch.md").read_text()
+    folder = tmp_path / "project" / "patches"
+    page = (folder / "PATCH-UART-001" / "patch.md").read_text()
+    for text in ("BUG-UART-001: UART loses a byte", "It does not wait.", "`src/uart.c:42`", "| failed in 3 of 10 runs | passed in 10 of 10 runs |"):
+        assert text in page
+    assert "| [PATCH-UART-001](PATCH-UART-001/patch.md) | **verified** | BUG-UART-001" in (folder / "PATCHES.md").read_text()
     assert "+new" in page and f"passed in {good}" in page
-    assert (tmp_path / "patches" / "PATCH-UART-001" / "patch.diff").read_text() == DIFF
+    assert (folder / "PATCH-UART-001" / "patch.diff").read_text() == DIFF
     assert report(records, failed).bug_id == "BUG-UART-002"  # it has come back
     with pytest.raises(ToolError, match="is closed"):
         records.propose_patch("BUG-UART-001", "x", DIFF, "claude")
+
+
+def test_the_page_tells_what_the_test_checks(records, tmp_path, monkeypatch):
+    monkeypatch.setattr("pipeline_runner.bugs.tests_folder", lambda: Path(__file__).parents[1] / "pytest")
+    bug = report(records, job(tmp_path, "first", CT_UART_003=(0, 1)), cause="First line | with a bar\nSecond line")
+    records.propose_patch(bug.bug_id, "Fix", DIFF, "claude")
+    folder = tmp_path / "project" / "patches"
+    page = (folder / "PATCH-UART-001" / "patch.md").read_text()
+    assert "First line \\| with a bar<br/>Second line" in page and "| Not verified yet |" in page
+    assert re.search(r"\| CT-UART-003 \| \w.+ \| failed in 1 of 1 runs", page)
+    shutil.rmtree(folder)  # as on a branch without it
+    records.update_patch("PATCH-UART-001", "rejected", "Too slow", "", "", "claude")
+    assert "Too slow" in (folder / "PATCH-UART-001" / "patch.md").read_text()
+    with pytest.raises(ToolError, match="There is no project"):
+        Records(tmp_path, tmp_path / "none" / "patches").propose_patch(bug.bug_id, "Fix", DIFF, "claude")
 
 
 def test_a_rejected_patch_stays(records, tmp_path):

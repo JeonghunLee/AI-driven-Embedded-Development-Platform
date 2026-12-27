@@ -19,6 +19,8 @@ def hardware_seconds() -> float:
 
 
 class HILBoardUART(TestInterface):
+    period_ms, jitter_ms = 10, 50  # how much the tick may differ from one second
+
     def __init__(self) -> None:
         self._port = None
         self._received = bytearray()

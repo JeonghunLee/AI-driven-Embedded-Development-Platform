@@ -1,9 +1,13 @@
 """UART output collected in the background, from a virtual board or a serial port."""
 
 import re
+import select
+import socket
+import tempfile
 import threading
 import time
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
+from contextlib import contextmanager
 
 import serial
 from mcp.server.mcpserver.exceptions import ToolError
@@ -97,6 +101,25 @@ class Uart:
             with self._changed:
                 self._answers = [other for other in self._answers if other is not answer]
 
+    @contextmanager
+    def listening(self) -> Iterator[Callable[[], bytes]]:
+        """Return a function that gives all output since its last call. The log keeps it as well."""
+        new = bytearray()
+
+        def take() -> bytes:
+            with self._changed:
+                data = bytes(new)
+                new.clear()
+                return data
+
+        with self._changed:
+            self._answers.append(new)
+        try:
+            yield take
+        finally:
+            with self._changed:
+                self._answers = [other for other in self._answers if other is not new]
+
     def _find(self, needle: bytes, since: int) -> bool:
         start = max(0, len(self._log) - (self._total - since))
         return self._log.find(needle, start) >= 0
@@ -135,6 +158,50 @@ class Uart:
             else:
                 self._closed = True
             self._changed.notify_all()
+
+
+class SharedUart:
+    """Gives the UART of a virtual board to a test program, through a socket that only this account can open."""
+
+    def __init__(self, uart: Uart, write: Callable[[bytes], None]) -> None:
+        self._uart, self._write = uart, write
+        self._folder = tempfile.TemporaryDirectory(prefix="ldm-uart-")
+        self.path = f"{self._folder.name}/uart"
+        self._socket = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+        self._socket.bind(self.path)
+        self._socket.listen()
+        self._socket.settimeout(0.1)
+        self._ended = threading.Event()
+        self._thread = threading.Thread(target=self._serve, daemon=True)
+        self._thread.start()
+
+    def close(self) -> None:
+        self._ended.set()
+        self._thread.join()
+        self._socket.close()
+        self._folder.cleanup()
+
+    def _serve(self) -> None:
+        while not self._ended.is_set():
+            try:
+                connection, _ = self._socket.accept()
+            except TimeoutError:
+                continue
+            with connection, self._uart.listening() as take:
+                try:
+                    self._carry(connection, take)
+                except (OSError, ToolError):
+                    pass  # the test program has ended, or the board has stopped: the test sees a closed connection
+
+    def _carry(self, connection: socket.socket, take: Callable[[], bytes]) -> None:
+        connection.settimeout(5)
+        while not self._ended.is_set() and not self._uart.closed:
+            if select.select([connection], [], [], 0.005)[0]:
+                if not (data := connection.recv(4096)):
+                    return
+                self._write(data)
+            if data := take():
+                connection.sendall(data)
 
 
 def open_serial(path: str, baudrate: int) -> Uart:

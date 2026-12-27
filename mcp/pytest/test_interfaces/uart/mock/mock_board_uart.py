@@ -4,6 +4,8 @@ from .mock_uart import MockUARTInterface
 class MockBoardUART(MockUARTInterface):
     """A board that ticks once a second, without waiting for it, and sends back what it gets."""
 
+    period_ms, jitter_ms = 10, 50
+
     def __init__(self) -> None:
         super().__init__(baudrate=115_200)
 

@@ -3,11 +3,12 @@
 A combination of two or more parts for a custom test belongs in fixtures/.
 """
 
+import os
 from collections.abc import Iterator
 
 import pytest
 
-from conftest import effective_fixture_mode
+from conftest import CTResultRecorder, effective_fixture_mode
 from fixtures.compose import connected
 from profilers.iperf import Iperf, missing_program
 from test_equipments.digilent.hil import HILWaveFormsController
@@ -22,7 +23,7 @@ from test_interfaces.jtag.hil import HILChipNumber, HILProcessor
 from test_interfaces.jtag.mock import MockChipNumber, MockProcessor
 from test_interfaces.network.mock import MockNetworkInterface
 from test_interfaces.uart.hil import HILBoardUART
-from test_interfaces.uart.mock import MockBoardUART
+from test_interfaces.uart.mock import ADDRESS, MockBoardUART, VirtualBoardUART
 
 # It is read without starting a test. hil tells whether real hardware works, and board what devices.toml has to describe.
 # JTAG has no "instrument": allow_outputs = true would also allow every other test to drive pins. Its permission is a channel
@@ -45,14 +46,20 @@ PARTS = {
 Digilent = MockWaveFormsController | HILWaveFormsController
 Ftdi = MockFTDIController | HILFTDIController
 Saleae = MockLogic2 | HILLogic2Controller
-BoardUart = MockBoardUART | HILBoardUART
+BoardUart = MockBoardUART | VirtualBoardUART | HILBoardUART
 Processor = MockProcessor | HILProcessor
 JtagChain = MockChipNumber | HILChipNumber
 
 
 @pytest.fixture
-def uart(request: pytest.FixtureRequest) -> Iterator[BoardUart]:
-    part = HILBoardUART() if effective_fixture_mode(request) == "hil" else MockBoardUART()
+def uart(request: pytest.FixtureRequest, ct_result: CTResultRecorder) -> Iterator[BoardUart]:
+    """In mock mode, this is the virtual ESP32 of the pipeline if there is one, and else an imitation."""
+    if effective_fixture_mode(request) == "hil":
+        part = HILBoardUART()
+    elif os.environ.get(ADDRESS):
+        part, ct_result.statistics["board"] = VirtualBoardUART(), "virtual ESP32"
+    else:
+        part = MockBoardUART()
     with connected(part):
         yield part
 
