@@ -4,6 +4,7 @@ This branch belongs to Server-JH: only this server writes here. Do not merge, ed
 
 | Job | Server | CT_ID or DV_ID | Test Pipeline | Board | Result | Failed runs |
 |---|---|---|---|---|---|---|
+| [20261228-075546-board-test](docs/tests/Server-JH/20261228-075546-board-test.md) | Server-JH | CT-SNIFFER-005 | - | HIL ft2232 wifi-sniffer | **passed** | 0 of 3 |
 | [20261228-075455-board-test](docs/tests/Server-JH/20261228-075455-board-test.md) | Server-JH | CT-SNIFFER-004 | - | HIL ft2232 wifi-sniffer | **passed** | 0 of 3 |
 | [20261228-075406-board-test](docs/tests/Server-JH/20261228-075406-board-test.md) | Server-JH | CT-SNIFFER-003 | - | HIL ft2232 wifi-sniffer | **passed** | 0 of 3 |
 | [20261228-075313-board-test](docs/tests/Server-JH/20261228-075313-board-test.md) | Server-JH | CT-SNIFFER-002 | - | HIL ft2232 wifi-sniffer | **passed** | 0 of 3 |
@@ -103,6 +104,5 @@ This branch belongs to Server-JH: only this server writes here. Do not merge, ed
 | [20261228-023245-board-test](docs/tests/Server-JH/20261228-023245-board-test.md) | Server-JH | CT-UART-004 | - | MOCK | **passed** | 0 of 2 |
 | [20261228-023235-board-test](docs/tests/Server-JH/20261228-023235-board-test.md) | Server-JH | CT-UART-003 | - | MOCK | **passed** | 0 of 2 |
 | [20261228-023225-board-test](docs/tests/Server-JH/20261228-023225-board-test.md) | Server-JH | CT-UART-002 | - | MOCK | **passed** | 0 of 2 |
-| [20261228-023215-board-test](docs/tests/Server-JH/20261228-023215-board-test.md) | Server-JH | CT-UART-001 | - | MOCK | **passed** | 0 of 2 |
 
-The latest 100 of 398 reports. All are in `docs/tests`.
+The latest 100 of 399 reports. All are in `docs/tests`.
