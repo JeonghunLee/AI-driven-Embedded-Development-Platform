@@ -8,8 +8,15 @@
 
 ```mermaid
 flowchart LR
-    B["Build <br/> of CI"] --> L["Reserve <br/> the board"]
-    L --> F["DEPLOY <br/> AND FLASH"]
+    subgraph REQ["REQUEST: one of these"]
+        RA["AI Agent <br/> through SSH"]
+        RG["GitHub Issue <br/> label cd:CD-ESP32-001"]
+        RP["Pipeline command <br/> lnxdev-pipeline run <br/> CD-ESP32-001"]
+    end
+    RA & RG & RP --> MAIN["MAIN MCP <br/> registers the job, <br/> RESERVES THE BOARD"]
+    MAIN -.- SUB["Sub MCPs <br/> left out here"]
+    MAIN ==>|board is reserved| F["DEPLOY <br/> AND FLASH"]
+    B["Build <br/> of CI"] --> F
     F --> S["Board starts"]
     S --> CT["CT"]
 
@@ -17,16 +24,22 @@ flowchart LR
     classDef build fill:#7048e833,stroke:#7048e8,stroke-width:2px
     classDef result fill:#2f9e4433,stroke:#2f9e44,stroke-width:2px
     classDef focus fill:#f08c0066,stroke:#f08c00,stroke-width:4px,font-weight:bold
-    class B entry
-    class L,S build
-    class F focus
+    classDef skip fill:none,stroke:#868e96,stroke-dasharray:5 5
+    class SUB skip
+    class B,RA,RG,RP entry
+    class F,S build
+    class MAIN focus
     class CT result
+    style REQ fill:#1c7ed611,stroke:#1c7ed6,stroke-width:2px
 ```
 
 !!! info "How to read the picture"
     | In the picture | Meaning |
     |---|---|
-    | **Reserve the board** | The run does it itself, so nobody else uses the board until the end of CT |
+    | **Request** | An agent asks with `run_pipeline`, an issue with its label, and you with the command. A real board needs your approval |
+    | **Main MCP** | Takes every request, no matter who asks. It registers the job and lets it start when nothing that it needs is in use; otherwise the request waits or is refused |
+    | Sub MCPs, dotted | Left out: a pipeline runs its steps itself. The Sub MCPs of its area only show the status `pipeline` |
+    | **Reserve the board** | The run asks the Main MCP for it by itself, so nobody else uses the board until the end of CT |
     | **Deploy and flash** | *Deploy* copies files to a board with Linux; *flash* writes firmware into the memory of the board |
     | Board starts | A text on the UART shows it |
 

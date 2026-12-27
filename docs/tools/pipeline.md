@@ -4,7 +4,7 @@
 
 !!! abstract "Pipeline Runner"
     Runs **two or more steps in order**, from the first to the last, and reports the result: build (**CI**), deploy and flash (**CD**), and test (**CT**).
-    One command starts it, **without MCP** or through it. The agent analyzes only the **errors and warnings**. A single test is a job of [Pytest](../pytest_framework.md).
+    One command in a terminal, an MCP tool, or a GitHub issue starts it, and the **Main MCP** registers it. The agent analyzes only the **errors and warnings**. A single test is a job of [Pytest](../pytest_framework.md).
     [CI/CD/CT Pipeline](../pipeline/overview.md) · [Pipeline Plan](../pipeline-plan.md) · [GitHub Issue-driven Workflow](repeat-tests.md)
 
 ## What Is a Pipeline
@@ -28,21 +28,35 @@ It is a **macro**: a fixed list of steps, written once in a file and started wit
 
 ```mermaid
 flowchart LR
-    AGENT["AI Agent"] -->|lnxdev-pipeline| CI["CI <br/> Build"]
+    subgraph REQ["REQUEST: one of these"]
+        RA["AI Agent <br/> through SSH"]
+        RG["GitHub Issue <br/> label pipeline:hello"]
+        RP["Pipeline command <br/> lnxdev-pipeline run hello"]
+    end
+    RA & RG & RP --> MAIN["MAIN MCP <br/> registers the job, <br/> gives the board"]
+    MAIN -.- SUB["Sub MCPs <br/> left out here"]
+    MAIN ==>|start| CI["CI <br/> Build"]
     CI --> CD["CD <br/> Deploy, then flash"]
     CD --> T1["CT <br/> Test Interface <br/> UART, GDB"]
     T1 -->|only after a failure| T2["Check <br/> Test Equipment <br/> power, scripts"]
     T1 --> ISSUES["ERRORS AND <br/> WARNINGS"]
     T2 --> ISSUES
+    ISSUES -->|result| MAIN
     ISSUES --> FIX["AI Agent <br/> analyzes and fixes"]
 
     classDef entry fill:#1c7ed633,stroke:#1c7ed6,stroke-width:2px
     classDef result fill:#2f9e4433,stroke:#2f9e44,stroke-width:2px
     classDef focus fill:#f08c0033,stroke:#f08c00,stroke-width:4px,font-weight:bold
-    class AGENT,FIX entry
-    class CI,CD,T1,T2 result
-    class ISSUES focus
+    classDef skip fill:none,stroke:#868e96,stroke-dasharray:5 5
+    class SUB skip
+    class RA,RG,RP,FIX entry
+    class CI,CD,T1,T2,ISSUES result
+    class MAIN focus
+    style REQ fill:#1c7ed611,stroke:#1c7ed6,stroke-width:2px
 ```
+
+!!! info "Every request goes through the Main MCP"
+    An AI agent, a GitHub issue, and the command `lnxdev-pipeline` all do the same: they ask the **Main MCP**, which registers the job and gives the board. So two requests never use the same board at the same time. The Sub MCPs are left out in the picture, because a pipeline runs its steps itself.
 
 | Part | What it does | Example |
 |---|---|---|
@@ -67,13 +81,13 @@ Most work on a board is the same few steps, again and again. With single MCP too
 
 ```mermaid
 flowchart TB
-    subgraph Tools["Single MCP tools: the agent takes part in every step"]
+    subgraph Tools["Single MCP tools: the agent takes part in every step, and each call goes through the MAIN MCP"]
         direction LR
         A1["AI Agent"] --> B1["Build"] --> A2["AI Agent"] --> F1["Flash"] --> A3["AI Agent"] --> T1["Test"] --> A4["AI Agent"]
     end
     subgraph Pipe["Pipeline: the agent takes part at the start and the end"]
         direction LR
-        P1["AI Agent"] --> B2["Build"] --> F2["Flash"] --> T2["TEST <br/> repeated"] --> R["REPORT"] --> P2["AI Agent"]
+        P1["REQUEST <br/> AI Agent, issue, command"] --> M1["MAIN MCP"] --> B2["Build"] --> F2["Flash"] --> T2["TEST <br/> repeated"] --> R["REPORT"] --> P2["AI Agent"]
     end
     Tools ~~~ Pipe
 
@@ -81,6 +95,7 @@ flowchart TB
     classDef result fill:#2f9e4433,stroke:#2f9e44,stroke-width:2px
     classDef focus fill:#f08c0033,stroke:#f08c00,stroke-width:4px,font-weight:bold
     class A1,A2,A3,A4,P1,P2 entry
+    class M1 focus
     class B1,F1,T1,B2,F2 result
     class T2,R focus
     style Tools fill:#1c7ed611,stroke:#1c7ed6,stroke-dasharray:5 5
@@ -93,11 +108,11 @@ flowchart TB
 flowchart TB
     subgraph All["Build, deploy, and test: after a change of the source"]
         direction LR
-        S1["Start"] --> B["CI <br/> Build"] --> F["CD <br/> Deploy, flash"] --> T["TEST"] --> R1["REPORT"]
+        S1["REQUEST"] --> MA["MAIN MCP"] --> B["CI <br/> Build"] --> F["CD <br/> Deploy, flash"] --> T["TEST"] --> R1["REPORT"]
     end
     subgraph Only["Only tests: the board already has its firmware"]
         direction LR
-        S2["Start"] --> T1["TEST 1 <br/> CT-UART-002"] --> T2["TEST 2 <br/> CT-JTAG-001"] --> T3["TEST 3 <br/> CT-ESP32-001"] --> R2["REPORT"]
+        S2["REQUEST"] --> MO["MAIN MCP"] --> T1["TEST 1 <br/> CT-UART-002"] --> T2["TEST 2 <br/> CT-JTAG-001"] --> T3["TEST 3 <br/> CT-ESP32-001"] --> R2["REPORT"]
     end
     All ~~~ Only
 
@@ -106,6 +121,7 @@ flowchart TB
     classDef result fill:#2f9e4433,stroke:#2f9e44,stroke-width:2px
     classDef focus fill:#f08c0033,stroke:#f08c00,stroke-width:4px,font-weight:bold
     class S1,S2 entry
+    class MA,MO focus
     class B,F build
     class R1,R2 result
     class T,T1,T2,T3 focus
