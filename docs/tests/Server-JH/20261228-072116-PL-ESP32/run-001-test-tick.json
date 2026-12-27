@@ -1,0 +1,13 @@
+{
+  "run_id": "20261228-072116-PL-ESP32",
+  "server": "Server-JH",
+  "started": "2026-12-28T07:21:23+09:00",
+  "step": "test.tick",
+  "status": "passed",
+  "seconds": 2.4,
+  "values": {},
+  "tests": {},
+  "failure": "",
+  "issues": [],
+  "log": "run-001-test-tick.log"
+}
