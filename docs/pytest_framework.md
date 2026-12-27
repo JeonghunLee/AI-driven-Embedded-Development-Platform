@@ -88,7 +88,7 @@ Without `-i`, the next run starts as soon as the last one has ended. That can be
 |---|---|---|
 | Terminal, also for a pipeline | `-i 5` | 3600 s |
 | AI agent | `interval_seconds` of `run_test` | 3600 s |
-| [GitHub issue](tools/repeat-tests.md#labels) | Label `interval:5`, from the form | 60 s |
+| [GitHub issue](specification/issue-forms.md#labels) | Label `interval:5`, from the form | 60 s |
 
 The pause is in the report of the job, so that results of different speeds are not mixed up. It is only **between** two runs, not between the steps inside a test.
 

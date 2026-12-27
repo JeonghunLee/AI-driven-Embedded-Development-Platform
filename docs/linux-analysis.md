@@ -5,6 +5,7 @@
 !!! abstract "Linux Analysis"
     Find the cause of a problem on a Linux board or on this server. The **kernel** and the **application** are analyzed apart, with different tools.
     [Kernel Analysis](#kernel-analysis) · [App Analysis](#app-analysis)
+    For other problems: [Firmware](analysis/firmware.md) · [Performance](analysis/performance.md) · [Network](analysis/network.md) · [Hardware](analysis/hardware.md)
 
 ```mermaid
 flowchart TB

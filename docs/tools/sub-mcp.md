@@ -68,7 +68,7 @@ flowchart LR
 ```
 
 !!! info "The Monitor MCP is a Sub MCP too"
-    It has no Linux tools of its own, because it does no jobs: it **checks the other Sub MCPs**. The Main MCP starts it together with itself, see [Monitor MCP](main-mcp.md#monitor-mcp).
+    It has no Linux tools of its own, because it does no jobs: it **checks the other Sub MCPs**. The Main MCP starts it together with itself, see [Monitor MCP](monitor.md#monitor-mcp).
 
 ### Why Use Sub MCPs
 
@@ -96,7 +96,7 @@ flowchart LR
 | [Git MCP](#git-mcp) | A helper: commit and push | Not needed: `git` does it | No |
 | **GitHub MCP**, see [GitHub MCP](github-mcp.md) | Issues, and pull requests if allowed | Yes, those of GitHub | No: the agent uses it directly, not through the Main MCP |
 | Local LLM MCP, see [Local LLM](local-llm.md) | Connects the local LLM | Yes | Yes |
-| [Monitor MCP](main-mcp.md#monitor-mcp) | Checks the other Sub MCPs, cables, and runs | Works by itself; no tools | Yes, with its events |
+| [Monitor MCP](monitor.md#monitor-mcp) | Checks the other Sub MCPs, cables, and runs | Works by itself; no tools | Yes, with its events |
 
 !!! info "Processes of their own"
     The **Build MCP**, the **Profiling MCP**, the **Local LLM MCP**, and the **Target Board MCPs** and **Equipment MCPs**, one for each reserved board or instrument, are processes of their own, which the Main MCP starts. Each one starts with its first job. The process of a board also does its debug and firmware profiling jobs.

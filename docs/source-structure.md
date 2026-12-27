@@ -48,7 +48,7 @@ MCP-based-Linux-Development-Server/
 
 <br/>
 
-The source is in `mcp/`, with `main_mcp/` for the Main MCP, `pipeline_runner/` for the pipelines, which are no MCP, and **one folder in `sub_mcp/` for each Sub MCP**, like the folders of the running MCPs in the [workspace](workspace.md#files-of-each-mcp). **Start reading at `server.py`**: it defines every MCP tool in one short function and leaves the work to the other modules.
+The source is in `mcp/`, with `main_mcp/` for the Main MCP, `pipeline_runner/` for the pipelines, which are no MCP, and **one folder in `sub_mcp/` for each Sub MCP**, like the folders of the running MCPs in the [workspace](workspace-structure.md#files-of-each-mcp). **Start reading at `server.py`**: it defines every MCP tool in one short function and leaves the work to the other modules.
 
 | Folder | Module | Task |
 |---|---|---|

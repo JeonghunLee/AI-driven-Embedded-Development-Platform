@@ -5,7 +5,7 @@
 !!! abstract "Check Workspace"
     There are **two projects**: one for the target board and one for this MCP server. **One AI agent at a time** works in each. The workspace has the project of the board, everything that automates it, and the results. The source of this server and the installed server are outside.
     [Install and Connect](mcp-server.md) creates it. Check it afterwards.
-    [Check](#check-after-the-installation) · [Folders](#folders) · [Work in the Workspace](#work-in-the-workspace) · [Process Names](#process-names)
+    [Check](#check-after-the-installation) · [Folders](workspace-structure.md) · [Work in the Workspace](#work-in-the-workspace) · [Process Names](#process-names)
 
 ```mermaid
 flowchart LR
@@ -42,12 +42,12 @@ flowchart LR
 
 | Check | Command | You should see |
 |---|---|---|
-| **The Main MCP runs** | [`lnxdev-main_mcp status`](#commands) | `The Main MCP is running` |
+| **The Main MCP runs** | [`lnxdev-main_mcp status`](specification/cli.md#commands) | `The Main MCP is running` |
 | It starts again by itself | `systemctl --user is-enabled lnxdev-main_mcp` | `enabled` |
 | **The folders exist** | `ls ~/workspace` | `mcp`, `project-main`, `result` |
-| Your boards are registered | [`lnxdev-main_mcp status`](#commands) | A line `Target Board MCP` for each board, without `error` |
-| The pipelines can be used | [`lnxdev-pipeline list`](#commands) | `hello` and your own ones, and no line `Not usable` |
-| The tests are there | [`lnxdev-board-test list`](#commands) | `CT-UART-001` and the others |
+| Your boards are registered | [`lnxdev-main_mcp status`](specification/cli.md#commands) | A line `Target Board MCP` for each board, without `error` |
+| The pipelines can be used | [`lnxdev-pipeline list`](specification/cli.md#commands) | `hello` and your own ones, and no line `Not usable` |
+| The tests are there | [`lnxdev-board-test list`](specification/cli.md#commands) | `CT-UART-001` and the others |
 
 ### With the AI Agent
 
@@ -60,100 +60,6 @@ Ask it in a new conversation:
 
 !!! tip "Something is missing"
     Run the [installation](mcp-server.md#install-from-the-repository) again. It creates what is missing and keeps your files.
-
-## Folders
-
-<br/>
-
-What is where, who fills it, and what to back up.
-
-### Structure and Roles
-
---8<-- "README.md:workspace"
-
-### Folder Names
-
-The names of the folders are in one place, `[folders]` in `mcp/configs/server.toml`. Other paths use them as `{name}`:
-
-```toml
-lock_dir = "{mcp}"
-result_dir = "{result}"
-pipelines_dir = "{mcp}/pipeline_runner"
-
-[folders]
-workspace = "~/workspace"
-project = "{workspace}/project-main"
-result = "{workspace}/result"
-mcp = "{workspace}/mcp"
-programs = "~/.local/bin"
-
-```
-
-A pipeline then has `directory = "{project}"`.
-
-| Name | Keeps |
-|---|---|
-| **`project`** | Your project for the target board |
-| `result` | Reports, logs, captures, and drafts of all jobs |
-| `mcp` | Settings, pipelines, tools, tests, and the [files of the running MCPs](#files-of-each-mcp) |
-| `programs` | The installed commands, such as `lnxdev-pytest` |
-
-You can add names, for example for a second project. They work in `lock_dir`, `result_dir`, `pipelines_dir`, `output_dir`, and the `directory` and each `command` of a pipeline, also in `mcp/pipeline_runner/`. A name can use the names above it.
-
-!!! tip "Rename a folder"
-    Wait until no job runs, rename the folder, and change its line in `[folders]`. The next run uses it. Only after a change of `lock_dir`, restart the Main MCP.
-
-### Files of Each MCP
-
-`main_mcp/` is the Main MCP, and `sub_mcp/` has one folder for each Sub MCP. An MCP that is not a process of its own has no files, so its folder is empty:
-
-| Folder | MCP | Files | Today |
-|---|---|---|---|
-| **`main_mcp/`** | [Main MCP](tools/main-mcp.md) | Its socket, `state.json` with what is in use, and `results.json` with the latest results | Yes |
-| `sub_mcp/build/` | [Build MCP](tools/sub-mcp.md#build-mcp) | `log.txt` | Yes |
-| `sub_mcp/boards/<name>/` | [Target Board MCP](tools/sub-mcp.md#target-board-mcp) | `log.txt`, one folder for each board | Yes |
-| `sub_mcp/debug/` | [Debug MCP](tools/sub-mcp.md#debug-mcp) | - | Yes, without files: its jobs run in the Target Board MCP, because only one process can hold the connection to a board |
-| `sub_mcp/profiling/` | [Profiling MCP](tools/sub-mcp.md#profiling-mcp) | `log.txt` | Yes |
-| `sub_mcp/equipment/<name>/` | [Equipment MCP](tools/sub-mcp.md#equipment-mcp) | `log.txt`, one folder for each instrument | Yes |
-| `sub_mcp/git/` | [Git MCP](tools/sub-mcp.md#git-mcp) | - | Only if needed; the command `git` does it |
-| `sub_mcp/monitor/` | [Monitor MCP](tools/main-mcp.md#monitor-mcp) | `log.txt` with all events, such as a missing cable | Yes |
-| `sub_mcp/local-llm/` | [Local LLM MCP](tools/local-llm.md) | `log.txt`, the queue, and `history.jsonl` | Yes |
-
-`log.txt` shows when the MCP was started and its errors. Above 1 MB, it becomes `log.old.txt`.
-
-!!! info "Tasks of each Sub MCP"
-    See [Sub MCP](tools/sub-mcp.md). `mcp/pipeline_runner/` keeps the definitions of the pipelines. They run without MCP, so their logs are only in `result/`.
-
-!!! warning "Do not delete them while the Main MCP runs"
-    The agents would lose the connection and the list of what is in use.
-
-### Version Control
-
-<br/>
-
-| Folder | Git | If it is deleted |
-|---|---|---|
-| `project-main/` | Its own repository | Clone it again |
-| **`mcp/pipeline_runner/`, `mcp/pytest/`** | **A local repository** in `mcp/`, without a remote | Lost without a backup |
-| `mcp/configs/` | No, internal details | Lost without a backup |
-| `mcp/tools/` | No, too large | Install the programs again |
-| `mcp/main_mcp/`, `mcp/sub_mcp/` | No | Created again; only the history of the local LLM is lost |
-| `result/` | No | Old results are lost |
-
-Pipelines and tests are your work, so keep their history. Create the repository once. It leaves out the other folders:
-
-```bash
-cd ~/workspace/mcp
-git init
-printf '%s\n' /configs/ /tools/ /main_mcp/ /sub_mcp/ > .gitignore
-git add . && git commit -m "chore: start the history of the pipelines and tests"
-```
-
-!!! warning "Keep internal details out of Git"
-    `mcp/configs/` describes internal equipment, and logs can contain internal details. Never push the repository in `mcp/` to a public place.
-
-!!! tip "Backup"
-    A local repository is on the same disk. Copy it, and `mcp/configs/`, to another place from time to time.
 
 ## Work in the Workspace
 
@@ -169,7 +75,7 @@ From the first project to several agents.
     python scripts/install_server.py dev-server
     ```
 
-2. Put your project for the target board into `~/workspace/project-main`. At first, it has the example firmware of the pipeline `hello`, so remove both. The name is only an example: use the name of your project, and set it in [Folder Names](#folder-names).
+2. Put your project for the target board into `~/workspace/project-main`. At first, it has the example firmware of the pipeline `hello`, so remove both. The name is only an example: use the name of your project, and set it in [Folder Names](workspace-structure.md#folder-names).
 
 3. Connect the agents to `~/.local/bin/lnxdev-agent_mcp`, as in [Connect an Agent](mcp-server.md#connect-an-agent).
 
@@ -330,60 +236,11 @@ There are two groups:
 
 | Group | Who starts it | Do you type it? |
 |---|---|---|
-| **[Commands](#commands)** | You, an AI agent, `cron`, or `systemd` | Yes |
+| **[Commands](specification/cli.md#commands)** | You, an AI agent, `cron`, or `systemd` | Yes |
 | [Sub MCPs](#sub-mcps) | The Main MCP | No, you only see it in `ps` and `htop` |
 
 !!! tip "One name for one program"
     The command and the process have the same name. **Select a process name in the tables to open its page.**
-
-### Commands
-
-They are in `~/.local/bin`.
-
-| Process name and command | What it does | Used by |
-|---|---|---|
-| **[`lnxdev-main_mcp`](tools/main-mcp.md)** | Main MCP; `status` and `use` for you | `systemd`, you |
-| **[`lnxdev-agent_mcp`](mcp-server.md#connect-an-agent)** | Connection of one AI agent | The AI agent |
-| **[`lnxdev-board-test`](pytest_framework.md#run-a-test)** | [Tests](pytest_framework.md): one test or a group, also repeated | You, the AI agent |
-| **[`lnxdev-pipeline`](tools/pipeline.md#run-without-mcp)** | [Pipelines](tools/pipeline.md): two or more steps in order | You, the AI agent, cron |
-| [`lnxdev-mcp-issues`](tools/repeat-tests.md) | [Tests from GitHub issues](tools/repeat-tests.md) | cron |
-| [`lnxdev-github-mcp`](tools/github-mcp.md) | [GitHub MCP](tools/github-mcp.md) | The AI agent |
-| [`lnxdev-pytest`](pytest_framework.md) | Pytest of the installed server | A step of a pipeline |
-| [`lnxdev-report`](tools/pipeline.md#reports) | [Report](tools/pipeline.md#reports) as HTML or Word | You |
-| [`lnxdev-thermal`](tools/sub-mcp.md#thermal-images-of-the-target-board) | [Thermal images](tools/sub-mcp.md#thermal-images-of-the-target-board) | A pipeline, you |
-| [`lnxdev-pcb-order`](hardware/board.md#order-with-pcbway) | [Price and shopping cart](hardware/board.md#order-the-board) of a PCB manufacturer | You |
-| [`lnxdev-config`](tools/device-locks.md#register-devices) | Writes the settings of connected devices | You |
-| [`lnxdev-mcp-pr`](tools/local-llm.md#write-pull-requests) | Pull requests, only if you want them | The AI agent |
-
-### Settings of the Commands
-
-Which command needs settings before you use it, and where they are saved. All files are **on the server**:
-
-| Command | Do you have to set something? | Where it is saved |
-|---|---|---|
-| `lnxdev-main_mcp` | No, the installation does it. Later your boards and instruments | `devices.toml`, `pytest.test_equipments.<kind>.toml`, `server.toml` |
-| **`lnxdev-agent_mcp`** | **Yes**, once in each AI agent | In the settings of the agent, see [Connect an Agent](mcp-server.md#connect-an-agent) |
-| `lnxdev-board-test` | `mock`: no. **`hil`: yes**, the board, the instruments, and which test uses them | `devices.toml`, `pytest.test_equipments.<kind>.toml`, and `[uses_hil]` in `mcp/pytest/tests.toml` |
-| **`lnxdev-pipeline`** | **Yes**, for each pipeline of your own | `mcp/pipeline_runner/<name>/<name>.toml` and `<name>.sh` |
-| **`lnxdev-mcp-issues`** | **Yes**: the repository, a token, and the entry in `cron` | `[issues]` in `server.toml`, the file `github-token`, `crontab -e` |
-| `lnxdev-github-mcp` | Only for more than issues | `[github]` in `server.toml`, the file `github-token` |
-| `lnxdev-pytest` | No | - |
-| `lnxdev-report` | No. Once `lnxdev-report install` for Word | `mcp/tools/pandoc` |
-| `lnxdev-thermal` | No, everything is in its options | - |
-| **`lnxdev-pcb-order`** | `look`: no. **All others: yes**, a key of PCBWay | The file `pcbway-key` |
-| `lnxdev-config` | No, it **writes** settings | `devices.toml`, `pytest.test_equipments.<kind>.toml` |
-| `lnxdev-mcp-pr` | The local LLM, and `gh auth login` to open the pull request | `[local_llm]` in `server.toml` |
-
-The files are in these folders:
-
-| Folder | Files | In Git? |
-|---|---|---|
-| **`~/workspace/mcp/configs/`** | `devices.toml`, `server.toml`, `pytest.test_equipments.<kind>.toml` | No, internal details. Make a backup |
-| `~/workspace/mcp/pipeline_runner/`, `~/workspace/mcp/pytest/` | Pipelines and `tests.toml` | A [local one](#version-control) on the server |
-| **`~/.config/lnxdev-mcp/`** | `github-token`, `pcbway-key`; `devices.toml` is only a link to the file in `mcp/configs/` | **Never: they are secret.** Only you may read them, with `chmod 600` |
-
-!!! tip "An update keeps your settings"
-    The installation creates `devices.toml` and `server.toml` only if there are none. See [Version Control](#version-control).
 
 ### Sub MCPs
 
@@ -395,7 +252,7 @@ The Main MCP starts them, so you never type their names. The part after `sub_mcp
 | **[`lnxdev-sub_mcp_equipment <name>`](tools/sub-mcp.md#equipment-mcp)** | Equipment MCP, one for each instrument | `equipment/` | While the instrument is reserved |
 | [`lnxdev-sub_mcp_build`](tools/sub-mcp.md#build-mcp) | Build MCP | `build/` | From its first job on |
 | [`lnxdev-sub_mcp_profiling`](tools/sub-mcp.md#profiling-mcp) | Profiling MCP | `profiling/` | From its first job on |
-| [`lnxdev-sub_mcp_monitor`](tools/main-mcp.md#monitor-mcp) | Monitor MCP | `monitor/` | Always, beside the Main MCP |
+| [`lnxdev-sub_mcp_monitor`](tools/monitor.md#monitor-mcp) | Monitor MCP | `monitor/` | Always, beside the Main MCP |
 | [`lnxdev-sub_mcp_local_llm`](tools/local-llm.md) | Local LLM MCP | `local_llm/` | From its first job on |
 
 !!! example "Several boards and instruments at the same time"
@@ -510,7 +367,7 @@ An AI agent asks the same with `get_mcp_status`, and with `get_job_status` how l
 | Problem | Look here |
 |---|---|
 | **`lnxdev-main_mcp` is not there** | `systemctl --user status lnxdev-main_mcp`. It normally starts again by itself |
-| A Sub MCP had an error | `~/workspace/mcp/sub_mcp/<folder>/log.txt`, see [Files of Each MCP](#files-of-each-mcp) |
+| A Sub MCP had an error | `~/workspace/mcp/sub_mcp/<folder>/log.txt`, see [Files of Each MCP](workspace-structure.md#files-of-each-mcp) |
 | A run failed | `report.md` in `~/workspace/result/<BOARD_ID>/<JOB_ID>/` |
 | Tests from GitHub issues do not start | `~/workspace/mcp/main_mcp/issues.log` |
 

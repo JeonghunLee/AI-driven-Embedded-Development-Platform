@@ -16,7 +16,7 @@
     | A pipeline | `pipeline` | Nobody else |
     | Nobody, but a tool or a cable is missing | `error` | It can be reserved, but the job will probably fail |
 
-    **So a correct status is what matters most**, see [Status and Waiting Line](main-mcp.md#status-and-waiting-line). There is no queue for the devices: it would be added [only if it is needed](main-mcp.md#queue-only-if-needed).
+    **So a correct status is what matters most**, see [Status and Waiting Line](main-mcp.md#status-and-waiting-line). There is no queue for the devices: it would be added [only if it is needed](queue.md#queue-only-if-needed).
 
     An agent reads the status to **plan** its work. It never decides by itself that a device is free: only the Main MCP does, when it looks and reserves in one step.
 
@@ -85,7 +85,7 @@ A queue only puts **single calls** in order. To debug, an agent flashes the boar
 
 While a pipeline runs, its Sub MCPs show `pipeline`, so everyone sees that the board is in use and by which run. The status **shows** it; the lock behind it **prevents** that somebody else gets the board. A `lock_device` meanwhile fails at once and names the run.
 
-Both are one entry in the Main MCP: it looks whether the status is `idle` and changes it in **one step**, so two jobs never get the same board. See [Who Gets a Device](main-mcp.md#who-gets-a-device).
+Both are one entry in the Main MCP: it looks whether the status is `idle` and changes it in **one step**, so two jobs never get the same board. See [Who Gets a Device](queue.md#who-gets-a-device).
 
 ## How a Device Is Given Out
 
@@ -171,7 +171,7 @@ All of them are on the server in `~/workspace/mcp/configs/`. The [installation](
 | **`devices.toml`** | Boards; it grows with every board |
 | **`Board-<name>.cfg`** | OpenOCD: the debug probe and the processor of one board. Only for boards with JTAG or SWD |
 | **`pytest.test_equipments.<kind>.toml`** | Instruments, one file for each kind: `saleae`, `digilent`, `ftdi`, `power_supply`, `wifi_sniffer` |
-| `server.toml` | Everything else: the [names of the folders](../workspace.md#folder-names), the [local LLM](local-llm.md), and [repeated tests](repeat-tests.md) |
+| `server.toml` | Everything else: the [names of the folders](../workspace-structure.md#folder-names), the [local LLM](local-llm.md), and [repeated tests](repeat-tests.md) |
 
 !!! warning "Keep the real files private"
     They describe internal equipment, so do not commit them. An update of the server never changes them. Set `LNXDEV_MCP_CONFIG` to use another path.

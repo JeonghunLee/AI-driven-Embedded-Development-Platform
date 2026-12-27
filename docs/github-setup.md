@@ -221,7 +221,7 @@ Create these in **your repository → Issues → Labels → New label**. The lab
 | `local-llm` | The local LLM groups the failures |
 | `pipeline:<name>` | One for each [pipeline](tools/pipeline.md) that issues may start |
 
-The meaning of each one is in [GitHub Issue-driven Workflow](tools/repeat-tests.md#labels).
+The meaning of each one is in [GitHub Issue-driven Workflow](specification/issue-forms.md#labels).
 
 !!! danger "Labels start programs on your server"
     Everybody with triage access can add them. Never add `test:repeat` to an issue template: then anyone could start the tests.

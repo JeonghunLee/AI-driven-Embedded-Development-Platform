@@ -181,37 +181,7 @@ Tried on 2026-12-27 with a real ESP32 on an ESP-Prog, through UART and JTAG. A m
 
 The folders of the first four are in `result/<BOARD_ID>/<JOB_ID>/run-001/`. Bugs and patches do not belong to a single job, so they are next to the jobs of the board: `result/Board-ESP32/bugs/BUG-UART-001/`, and in your project `patches/PATCH-UART-001/`. The table `patches/PATCHES.md` lists all patches, and the site shows them in [Patch Results](../tests/patch-results.md).
 
-| State of a bug | Meaning |
-|---|---|
-| **open** | Analyzed, and has to be fixed |
-| **closed** | A patch has passed the `TEST_ID` of the bug |
-
-| State of a patch | Meaning |
-|---|---|
-| **proposed** | Waits for your approval |
-| **approved** | The source is being changed |
-| **verified** | Has passed CI, CD, and CT |
-| **rejected** | Not approved, or it has not helped. It stays, so that nobody tries it again |
-
-### What the Server Checks
-
-An AI agent writes these records with the [MCP tools](../tools/overview.md) `report_bug`, `propose_patch`, and `update_patch`. The server compares them with the results:
-
-| The agent says | The server accepts it only if |
-|---|---|
-| **There is a bug** | The `TEST_ID` has really failed in this job, and a root cause and a place in the source are given |
-| **It is a new bug** | No open bug has the same test and the same place |
-| **The patch is approved** | It was proposed before. **The server cannot see your approval**: the agent must ask you |
-| **The patch is verified** | A job **after** the approval has passed the same tests, in the same mode, and at least as often as before |
-
-!!! example "Why as often as before"
-    A test failed in 3 of 100 runs. After the patch it passes once: this proves nothing, because it passed 97 times before as well. So 100 runs are needed.
-
-!!! question "Why are they not a part of the PIPELINE_ID"
-    A pipeline runs by itself, and a patch needs your approval. So a pipeline ends with the results, and an agent analyzes them. The patch comes after it, and the same pipeline then runs again.
-
-!!! note "A build that fails has no BUG_ID"
-    The compiler already names the file and the line, and nothing reaches the board. So it is corrected at once, as a part of the change that has caused it.
+Their states are in [BUG Management](../code-modification/bug.md#states) and [PATCH Management](../code-modification/patch.md#states), and what the server checks in [Approval & Verification](../code-modification/approval.md).
 
 !!! success "Next"
     Start with [CI](ci.md), or run the ready pipeline `hello` with the [Pipeline Runner](../tools/pipeline.md).

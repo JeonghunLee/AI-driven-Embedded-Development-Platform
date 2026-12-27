@@ -156,7 +156,7 @@ A self-hosted runner of GitHub Actions runs fixed steps on a computer with board
 | **Install the server and connect an agent** | [Install and Connect](mcp-server.md) |
 | Let the server work with GitHub issues and results | [Setup GitHub](github-setup.md) |
 | Give each AI agent a role | [Roles of the AI Agents](agent-setup.md#roles-of-the-ai-agents) |
-| Create the folders for projects, tools, and results | [Check Workspace](workspace.md) |
+| Create the folders for projects, tools, and results | [Workspace Structure](workspace-structure.md), then [Check Workspace](workspace.md) |
 | Find your way in the source code | [Source Structure](source-structure.md) |
 | See every tool | [MCP Overview](tools/overview.md) |
 | Share boards between agents | [Device Locks](tools/device-locks.md) |
@@ -547,7 +547,7 @@ flowchart LR
 ```
 <!-- --8<-- [end:diagram-results] -->
 
-Everything about one job is in one folder. A summary never replaces its log. Details: [Check Workspace](workspace.md).
+Everything about one job is in one folder. A summary never replaces its log. Details: [Workspace Structure](workspace-structure.md) and [Result Data Format](specification/result-format.md).
 
 ## Component Roles
 

@@ -103,6 +103,7 @@ tests = ["DV-DRC-008"]
 |---|---|
 | **Never change an old version**, add the next number | You can go back, and see which change has made a result better or worse |
 | If several versions name the same test, the newest one gets the result | The test itself decides which files it reads, so change it together with the version |
+| A job that checks **different designs**, such as `DV-*`, is in `result/hw/several-hw/` | No design gets the results of another one. [Hardware Results](../tests/hardware-results.md) still shows one row for each `HW_ID` |
 | A test that belongs to no design is in `result/hw/no-hw/` | It checks a tool, such as the calculation of a track |
 
 ### Connect It With a Real Board
