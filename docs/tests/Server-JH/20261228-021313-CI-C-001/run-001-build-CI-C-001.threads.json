@@ -1,0 +1,13 @@
+{
+  "run_id": "20261228-021313-CI-C-001",
+  "server": "Server-JH",
+  "started": "2026-12-28T02:13:13+09:00",
+  "step": "build.CI-C-001.threads",
+  "status": "passed",
+  "seconds": 1.0,
+  "values": {},
+  "tests": {},
+  "failure": "",
+  "issues": [],
+  "log": "run-001-build-CI-C-001.threads.log"
+}
