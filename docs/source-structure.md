@@ -81,6 +81,7 @@ The source is in `mcp/`, with `main_mcp/` for the Main MCP, `pipeline_runner/` f
 | | `result_folders.py` | Finds the folder of a result: its BOARD_ID, or its HW_ID |
 | | `db_branch.py` | Publishes reports on the branches `db_result_00`, ..., see [Execution Results](tests/index.md) |
 | | `documents.py` | The report as one HTML or Word file |
+| | `job_logs.py` | The stored files of a job by lines, for `get_job_log` |
 | | `test_results.py` | Results of the single tests, also from JUnit files |
 | | `results.py` | Failure rates, and the result folder of each job |
 | | `issues.py` | Repeats pipelines for labeled GitHub issues |
