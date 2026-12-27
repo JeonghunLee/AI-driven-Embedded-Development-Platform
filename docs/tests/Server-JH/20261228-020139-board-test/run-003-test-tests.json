@@ -1,0 +1,42 @@
+{
+  "run_id": "20261228-020139-board-test",
+  "server": "Server-JH",
+  "started": "2026-12-28T02:01:52+09:00",
+  "step": "test.tests",
+  "status": "passed",
+  "seconds": 4.1,
+  "values": {},
+  "tests": {
+    "CT-UART-004": {
+      "mode": "hil",
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 2.686,
+      "values": {
+        "starts": [
+          3,
+          3,
+          3
+        ],
+        "slowest_start_ms": [
+          511,
+          513,
+          511
+        ]
+      },
+      "description": "Restart the target board through JTAG and wait for its first text on the UART, 3 times",
+      "category": "communication",
+      "fixture_id": "FIXTURE-018",
+      "picture": "",
+      "sources": "",
+      "why": "",
+      "measured": "",
+      "terms": {},
+      "hw_ids": []
+    }
+  },
+  "failure": "",
+  "issues": [],
+  "log": "run-003-test-tests.log"
+}
