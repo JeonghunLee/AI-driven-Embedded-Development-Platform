@@ -15,8 +15,10 @@ config:
 ---
 flowchart LR
     A["AI Agent"] --> SSH["SSH <br/> to the server"]
-    SSH -->|STDIO| S["lnxdev-agent_mcp <br/> all tools"]
-    S -->|local <br/> socket| M["MAIN MCP <br/> BOARD_ID, JOB_ID"]
+    subgraph MM["MAIN MCP"]
+        S["lnxdev-agent_mcp <br/> all tools"] -->|local <br/> socket| M["lnxdev-main_mcp <br/> BOARD_ID, JOB_ID"]
+    end
+    SSH -->|STDIO| S
     M --> BU["Build MCP <br/> CI_ID"]
     M --> TB["Target Board MCP <br/> BOARD_ID, CT_ID, DV_ID"]
     M --> PR["Pipeline Runner <br/> PIPELINE_ID, CI_ID, CD_ID, <br/> BUG_ID, PATCH_ID"]
@@ -30,6 +32,7 @@ flowchart LR
     class A,SSH,S entry
     class BU,TB,PR,DE,LL,G mcp
     class M focus
+    style MM fill:#f08c0011,stroke:#f08c00,stroke-width:3px
 ```
 
 !!! info "What the picture shows"
@@ -37,7 +40,8 @@ flowchart LR
     |---|---|
     | **Main MCP** | Knows every board (`BOARD_ID`) and who uses it, and the results of all jobs (`JOB_ID`) |
     | **SSH**, then **STDIO** | The agent runs on another PC. It starts `ssh`, which starts the program on the server and passes its input and output on. An agent on the server itself needs no SSH |
-    | **lnxdev-agent_mcp** | One process for each agent. It has the tools, and passes the calls on |
+    | `lnxdev-agent_mcp` | The part of the Main MCP that speaks STDIO, one for each agent. It has all tools |
+    | `lnxdev-main_mcp` | The part that all agents share, so everybody sees the same status |
     | **The others** | Each one works only with the IDs of its own job |
     | **GitHub MCP** | A second connection of the agent, so the Main MCP does not see its calls |
 

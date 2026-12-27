@@ -22,13 +22,13 @@ flowchart TD
     end
 
     subgraph Server["Linux Development Server"]
-        subgraph Access["Remote access to STDIO"]
+        subgraph Access["Remote access"]
             C1["SSH server"]
-            C3["lnxdev-agent_mcp <br/> one for each connection"]
         end
 
-        subgraph Main["MASTER"]
-            MCP["MAIN MCP <br/> lnxdev-main_mcp <br/> one, always running"]
+        subgraph Main["MAIN MCP: Master"]
+            C3["lnxdev-agent_mcp <br/> STDIO, one for each agent"]
+            MCP["lnxdev-main_mcp <br/> one for all agents, <br/> always running"]
             JOBS["DEVICE STATUS <br/> who uses which board <br/> and instrument"]
             SCHED["WAITING LINE <br/> of each device <br/> first come, first served"]
             STAT["LATEST RESULTS <br/> time estimate"]

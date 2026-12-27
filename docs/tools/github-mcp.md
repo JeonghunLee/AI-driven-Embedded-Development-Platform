@@ -16,8 +16,10 @@ config:
 flowchart LR
     AG["AI Agent"] ==> SSH["SSH <br/> to the server"]
     SSH ==>|STDIO| GH["GITHUB MCP <br/> lnxdev-github-mcp"]
-    SSH -->|STDIO| LD["lnxdev-agent_mcp"]
-    LD -->|local socket| MAIN["MAIN MCP"]
+    subgraph MM["MAIN MCP"]
+        LD["lnxdev-agent_mcp"] -->|local socket| MAIN["lnxdev-main_mcp"]
+    end
+    SSH -->|STDIO| LD
     MAIN --> SUB["Other Sub MCPs <br/> boards, builds"]
     RUN["lnxdev-mcp-issues <br/> tests from issues"] ==>|STDIO| GH
     RUN -->|local socket| MAIN
@@ -31,6 +33,7 @@ flowchart LR
     class GH focus
     class LD,MAIN,SUB mcp
     class WEB result
+    style MM fill:#f08c0011,stroke:#f08c00,stroke-width:3px
 ```
 
 !!! info "The AI agent has two connections, both through SSH with STDIO"

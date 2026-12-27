@@ -21,8 +21,10 @@ config:
 ---
 flowchart LR
     AGENT["AI Agent"] ==> SSH["SSH <br/> to the server"]
-    SSH ==>|STDIO| CON["lnxdev-agent_mcp <br/> one for each connection"]
-    CON ==>|local socket| MAIN["MAIN MCP"]
+    subgraph MM["MAIN MCP: Master"]
+        CON["lnxdev-agent_mcp <br/> STDIO, one for each agent"] ==>|local socket| MAIN["lnxdev-main_mcp <br/> status, one for all agents"]
+    end
+    SSH ==>|STDIO| CON
     subgraph Sub["SUB MCP: Slaves"]
         M1["Build MCP"]
         M2["Profiling MCP"]
@@ -63,6 +65,7 @@ flowchart LR
     class CON,M1,M2,M3,M4,M5,M6,M7,M8,M9 mcp
     class N1,N2,N3,N4,N5,N6,N7,N8 native
     class AGENT,SSH entry
+    style MM fill:#f08c0011,stroke:#f08c00,stroke-width:3px
     style Sub fill:#f08c0011,stroke:#f08c00,stroke-dasharray:5 5
     style Native fill:#0c859911,stroke:#0c8599,stroke-dasharray:5 5
 ```
@@ -70,8 +73,8 @@ flowchart LR
 !!! info "How the AI agent reaches a Sub MCP"
     | Step | Connection |
     |---|---|
-    | **1. AI agent to `lnxdev-agent_mcp`** | **STDIO**: the agent starts this program and talks to it through its standard input and output. From another PC, SSH carries the same STDIO |
-    | **2. `lnxdev-agent_mcp` to the Main MCP** | A local Unix socket. STDIO belongs to one agent only, but all agents share **one** Main MCP |
+    | **1. AI agent to the Main MCP** | **STDIO**: the agent starts `lnxdev-agent_mcp` and talks to it through its standard input and output. From another PC, this goes through SSH |
+    | **2. Inside the Main MCP** | STDIO belongs to one agent only, but all agents need the **same** status. So each agent has its own `lnxdev-agent_mcp`, and all of them ask the one `lnxdev-main_mcp` through a local Unix socket |
     | **3. Main MCP to the Sub MCP** | The Main MCP starts the Sub MCP and gives it the job, if the device is free |
 
     The agent never talks to a Sub MCP directly. Only the **GitHub MCP** is a server of its own, `lnxdev-github-mcp`, because it needs no device of this server.
