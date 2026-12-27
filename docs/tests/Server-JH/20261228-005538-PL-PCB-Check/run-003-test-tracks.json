@@ -1,0 +1,95 @@
+{
+  "run_id": "20261228-005538-PL-PCB-Check",
+  "server": "Server-JH",
+  "started": "2026-12-28T00:56:47+09:00",
+  "step": "test.tracks",
+  "status": "passed",
+  "seconds": 8.0,
+  "values": {},
+  "tests": {
+    "DV-SIM-005": {
+      "mode": "mock",
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 4.341,
+      "values": {
+        "ohm_0.4mm": [
+          88.5,
+          88.5,
+          88.5
+        ],
+        "ohm_1.0mm": [
+          49.5,
+          49.5,
+          49.5
+        ],
+        "ohm_2.0mm": [
+          29.4,
+          29.4,
+          29.4
+        ]
+      },
+      "description": "Calculate the impedance of tracks from their inductance with FastHenry and their capacitance with FastCap",
+      "category": "functional",
+      "fixture_id": "FIXTURE-035",
+      "picture": "The impedance of a track in air for three widths: calculated from its shape, and with a formula. Both lines should lie on each other and fall to the right, because a wider track has a lower impedance.",
+      "sources": "",
+      "why": "Fast signals such as USB need a track with the right impedance, and the width of the track decides about it. FastHenry and FastCap calculate it from the shape. The values are compared with a formula for a case where the formula is known to be right.",
+      "measured": "`ohm_...mm` is the impedance of a track with this width, in air.",
+      "terms": {
+        "Impedance": "How much a track holds back a fast signal, in ohm. It comes from the width of the track, the distance to the copper below it, and the material. It is not the resistance that a multimeter shows.",
+        "Inductance and capacitance": "What a track stores while a signal passes: a magnetic field and an electric field. Together they give its impedance and its speed.",
+        "Cross section": "A cut through the board, seen from the side: width and thickness of the tracks, and the distance to the copper planes."
+      },
+      "hw_ids": []
+    },
+    "DV-SIM-006": {
+      "mode": "mock",
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 1.267,
+      "values": {
+        "resistance_mohm": [
+          246.3,
+          246.3,
+          246.3
+        ],
+        "impedance_ohm": [
+          49.5,
+          49.5,
+          49.5
+        ],
+        "peak_v_10ohm": [
+          5.8,
+          5.8,
+          5.8
+        ],
+        "peak_v_fitting": [
+          3.3,
+          3.3,
+          3.3
+        ]
+      },
+      "description": "Give the calculated track to ngspice: a fast edge overshoots, and a resistor that fits the track stops it",
+      "category": "functional",
+      "fixture_id": "FIXTURE-035",
+      "picture": "The voltage at the end of a track after a fast edge. Without a fitting resistor the line jumps far above 3.3 V and swings; with it, the line rises once and stays. A large peak disturbs or damages the chip at the end.",
+      "sources": "",
+      "why": "At a fast edge, a track is no longer a simple wire: the signal comes back from its end, and the voltage jumps too high. The cure is one small resistor. The test shows the mistake and the cure, with the track that was calculated from its shape.",
+      "measured": "`impedance_ohm` belongs to the track. `peak_v_10ohm` is the highest voltage with a resistor that is too small, and `peak_v_fitting` with the right one; the signal has 3.3 V. `resistance_mohm` is the normal resistance of a thin track.",
+      "terms": {
+        "Impedance": "How much a track holds back a fast signal, in ohm. It comes from the width of the track, the distance to the copper below it, and the material. It is not the resistance that a multimeter shows.",
+        "Edge": "The change of a digital signal from 0 to 1 or back. How fast it is decides about disturbances, not only the frequency of the clock.",
+        "Reflection": "A part of a fast signal runs back where the impedance of the track changes, like an echo. The signal then swings.",
+        "Overshoot": "A voltage that is above its final value for a short time. Above the limit of a chip, it disturbs or damages it.",
+        "Matching resistor": "A small resistor at the start of a track. Together with the output of the chip, it has the impedance of the track, so nothing is reflected."
+      },
+      "hw_ids": []
+    }
+  },
+  "failure": "",
+  "issues": [],
+  "log": "run-003-test-tracks.log"
+}
