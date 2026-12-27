@@ -1,0 +1,13 @@
+{
+  "run_id": "20261228-084458-PL-ESP32-Full",
+  "server": "Server-JH",
+  "started": "2026-12-28T08:44:58+09:00",
+  "step": "build.CI-ESP32-001.environment",
+  "status": "passed",
+  "seconds": 4.0,
+  "values": {},
+  "tests": {},
+  "failure": "",
+  "issues": [],
+  "log": "run-001-build-CI-ESP32-001.environment.log"
+}

@@ -1,0 +1,16 @@
+CT-ESP32-005, hil: PASS after 2.022 s, ended 2026-12-28 08:45:52
+
+--- Steps of the test ---
+PASS The task work needs a quarter
+PASS Both processors have time left
+
+--- Values ---
+echo_percent = 0.0
+work_percent = 25.0
+IDLE0_percent = 99.9
+IDLE1_percent = 74.7
+ipc1_percent = 0.0
+Tmr_Svc_percent = 0.0
+main_percent = 0.0
+ipc0_percent = 0.0
+esp_timer_percent = 0.0

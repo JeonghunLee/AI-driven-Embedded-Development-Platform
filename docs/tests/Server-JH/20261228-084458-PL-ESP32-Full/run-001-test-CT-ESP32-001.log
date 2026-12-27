@@ -1,0 +1,12 @@
+CT-ESP32-001, hil: PASS after 0.297 s, ended 2026-12-28 08:45:49
+
+--- Steps of the test ---
+PASS Enough memory is free
+PASS Nothing is lost
+
+--- Values ---
+free_bytes = 260980
+lowest_bytes = 260980
+largest_bytes = 131072
+stack_bytes = 5300
+lost_bytes = 0
