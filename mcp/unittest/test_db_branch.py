@@ -450,8 +450,10 @@ def test_answer_and_page_show_ci_and_cd_before_the_tests(remote, tmp_path, monke
     page = db_branch.public_page(db_branch.public_data(pipeline, results, reports, "server-a"), [])
     for shown in (text, page):
         assert "| **PASS** | 2 of 2 | 6a48ae7 | 10 |" in shown and "| **FAIL** | 1 of 2 | CI-ESP32-001@6a48ae7 | 5 |" in shown
-    assert text.index("## CI / CD Summary") < text.index("| CI-ESP32-001 |") < text.index("| CD-ESP32-001 |") < text.index("## PIPELINE Summary")
-    assert page.startswith("# PL-hello Pipeline Result\n\n## PIPELINE Summary\n")
+        parts = ["## Environment", "| **BOARD_ID** |", "## PIPELINE Summary", "| **Result** | **", "| **Total time** |", "## CI / CD", "| CI-ESP32-001 |", "| CD-ESP32-001 |", "## Steps"]
+        assert (places := [shown.index(part, shown.index("## Environment")) for part in parts]) == sorted(places), shown
+        assert "| **Total** |" in shown[shown.index("## Steps") :]
+    assert page.startswith("# PL-hello Pipeline Result\n\n## Environment\n")
 
 
 def test_each_step_links_its_log_and_its_json(remote, tmp_path, monkeypatch):
@@ -507,7 +509,7 @@ def test_every_result_has_its_date_and_run_time(remote, tmp_path, monkeypatch):
     data = db_branch.public_data(load_pipeline("PL-hello"), results, reports, "server-a")
     assert data["started"] and data["ended"] and data["total_seconds"] >= 0
     page = db_branch.public_page(data | {"started": "2026-01-15T10:00:42+09:00", "ended": "2026-01-15T10:02:47+09:00", "total_seconds": 125}, [])
-    assert "| **Execution date** | 2026-01-15 10:00:42 |" in page and "| **Run time** | 2 min 5 s, until 2026-01-15 10:02:47 |" in page
+    assert "| **Execution date** | 2026-01-15 10:00:42 |" in page and "| **Total time** | 2 min 5 s, from 2026-01-15 10:00:42 to 2026-01-15 10:02:47 |" in page
     old = {"run_id": "20260115-100000-x", "statistics": {"runs": 1}, "last_run": [{"seconds": 1.5}, {"seconds": 2}]}
     assert when(old | {"total_seconds": 125}, "x.md") == "[2026-01-15 10:00](x.md)<br/>2 min 5 s"
     assert when(old) == "2026-01-15 10:00<br/>about 3.5 s" and when(old | {"statistics": {"runs": 2}}) == "2026-01-15 10:00"

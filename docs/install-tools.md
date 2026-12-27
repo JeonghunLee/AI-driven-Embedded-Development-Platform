@@ -52,9 +52,9 @@ Run them in the VS Code window **on the server**:
 | **4** | `Setup: Checklist` again | Shows what is left: [a way of its own](#a-way-of-its-own) and [permissions](#permissions) | `lnxdev-config --check` |
 
 !!! example "Screen: the checklist of a server"
-    The programs and permissions of a server in WSL. This picture is from an earlier version with 47 entries; the list is longer today. Three programs are missing, and the end of the list tells how to get them. The colors were added for this page. The list goes on with [the devices](#settings-and-devices).
+    The programs and permissions of a server in WSL. Five programs are missing, and the end of the list tells how to get them. Two others are only for root. The colors were added for this page. The list goes on with [the devices](#settings-and-devices).
 
-    ![Checklist with 47 tools in 10 groups: gh, tshark, and gtkwave are missing, usbmon is not possible, all others are OK](imgs/setup_checklist.png)
+    ![Checklist with 54 tools in 10 groups: gh, gtkwave, pidstat, fio, and cyclictest are missing, trace-cmd and bpftrace have no permission, usbmon is not possible, all others are OK](imgs/setup_checklist.png)
 
     | On the screen | Meaning |
     |---|---|
@@ -68,7 +68,7 @@ Run them in the VS Code window **on the server**:
     An example of a new server. Each part tells you what to do:
 
     ```text
-    40 of 47 are ready or not needed.
+    47 of 54 are ready or not needed.
 
     Automatic: the task "Setup: Install Missing Tools", or lnxdev-config --check --install
       gdb ngspice kicad
@@ -83,7 +83,7 @@ Run them in the VS Code window **on the server**:
       idf.py            bash scripts/setup_esp_idf.sh     # in this repository
 
     Permissions, which only you decide:
-      sudo setcap cap_net_raw,cap_net_admin=eip "$(command -v tcpdump)"     # every user can then see all packets
+      tcpdump           sudo setcap cap_net_raw,cap_net_admin=eip "$(command -v tcpdump)"     # every user can then see all packets
     ```
 
 ### Settings and Devices
@@ -114,17 +114,18 @@ Boards in the settings
   [x] BD-ESP32          Connected            USB-JTAG or SWD, ft2232
 ```
 
-!!! example "Screen: the devices are not connected"
-    The same server while no USB device is attached to WSL. Even with all programs, a test with real hardware would fail.
+!!! example "Screen: the devices of a server"
+    The end of the same list. Everything is connected, so tests with real hardware can start.
 
-    ![Three instruments and the real board are not connected, the two virtual boards need no hardware](imgs/setup_checklist_devices.png)
+    ![Three instruments and the two real boards are connected, the three virtual boards need no hardware](imgs/setup_checklist_devices.png)
 
     | On the screen | Meaning |
     |---|---|
-    | **Instruments in the settings** | The three USB devices are in the settings, but Linux does not see them |
-    | **Boards in the settings** | One line for each connection of each `BD-<name>`. Here `BD-ESP32` has a UART and a JTAG. Both use the `ft2232`, so both are missing with it |
-    | `No hardware needed` | The virtual boards `BD-Sim-1` and `BD-Sim-ESP32` can be tested at once |
-    | **Below the list** | The commands for Windows that attach a device to WSL again |
+    | **Instruments in the settings** | The three USB devices are in the settings, and Linux sees them |
+    | **Boards in the settings** | One line for each connection of each `BD-<name>`. Here `BD-ESP32` has a UART and a JTAG. Both use the `ft2232`, so without it both are `Not connected` |
+    | `No hardware needed` | The virtual boards `BD-Sim-1`, `BD-Sim-ESP32`, and `BD-Sim-Linux` can be tested at once |
+    | `Used as an instrument` | The `BD-ESP32-S3` is not tested: it is the `wifi-sniffer` |
+    | **Below the list** | Only if something is `Not connected`: the commands for Windows that attach a device to WSL again |
 
 | State | Meaning | What to do |
 |---|---|---|

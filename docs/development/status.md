@@ -25,7 +25,7 @@
 | [Skill for the settings](../workspace.md#skill-for-the-settings), so that agents can make the settings files | Works | Claude Code has found and read it. **Not tried** with Codex |
 | **[Sub MCPs](../tools/sub-mcp.md)**: build, boards, debug, profiling, equipment | Works | **Real** boards; see the instruments below |
 | [Local LLM](../tools/local-llm.md) | Works | Ollama on the server |
-| [GitHub MCP](../tools/github-mcp.md), and [tests from issues](../tools/repeat-tests.md) | Works | **Real** boards. All real requests have passed, so a real failure with `needs-agent` and a summary of the local LLM was only tried with an imitated GitHub |
+| [GitHub MCP](../tools/github-mcp.md), and [tests from issues](../tools/repeat-tests.md) | Works | **Real** boards. Real requests have passed, and some have failed and got `needs-agent`, such as 1 of 10 runs of `CT-SNIFFER-002`. The full report on the server then had the summary of the local LLM (`BG-ESP32-001`) |
 | An issue that is [kept by the Main MCP](../tools/repeat-tests.md): interrupted runs, no internet | Works | An imitated GitHub |
 
 ## CI, CD, and CT
@@ -43,7 +43,7 @@
 | CT Request on GitHub | Works | A real issue, [#103](https://github.com/JeonghunLee/MCP-based-Linux-Development-Server/issues/103), with `mock` |
 | **Pipeline Request on GitHub** | Works | A real issue, [#104](https://github.com/JeonghunLee/MCP-based-Linux-Development-Server/issues/104), with the **real** ESP32: CI, CD, and CT |
 | CI/CD Request on GitHub | Works | A real issue, [#102](https://github.com/JeonghunLee/MCP-based-Linux-Development-Server/issues/102), with the virtual ESP32 |
-| Hardware Request and Patch Request on GitHub | Works | An imitated GitHub. **Not tried** with a real issue |
+| Hardware Request and Patch Request on GitHub | Works | **Real** issues: `HW-FILTER-001`, `HW-FIFO-001`, `HW-PWM-001`, and `HW-AM62A7-001`, and the `BUG_ID` `BG-ESP32-001` on the real ESP32. **Not tried**: a `PATCH_ID` |
 
 ## Execution Results
 

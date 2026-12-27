@@ -9,15 +9,16 @@ from test_equipments.settings import board_with
 
 
 def firmware_of(board: str) -> Path:
-    """Return the firmware of the pipeline that has the name of the board."""
+    """Return the firmware of the pipeline that belongs to the board: PL-ESP32 for BD-ESP32."""
     from main_mcp.config import load_pipelines
 
-    pipeline = load_pipelines()[0].get(board)
+    name = f"PL-{board.removeprefix('BD-')}"
+    pipeline = load_pipelines()[0].get(name)
     if not pipeline or not pipeline.firmware:
-        raise RuntimeError(f"No pipeline {board} with a firmware, so the names of the functions are unknown.")
+        raise RuntimeError(f"No pipeline {name} with a firmware, so the names of the functions are unknown.")
     firmware = Path(pipeline.directory) / pipeline.firmware
     if not firmware.is_file():
-        raise RuntimeError(f"The firmware is not built. Run: lnxdev-pipeline run {board} --approved")
+        raise RuntimeError(f"The firmware is not built. Run: lnxdev-pipeline run {name} --approved")
     return firmware
 
 

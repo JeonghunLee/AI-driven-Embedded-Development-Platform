@@ -143,6 +143,7 @@ class ResultFolder:
         self._text = ""  # of the page, without the summary
         self.planned: int | None = None  # number of runs, if it is known
         self.interval = 0.0  # seconds of pause between two runs
+        self.environment: dict[str, str] = {}  # server, board, source, and instruments: the first table of the page
         self.issue: int | None = None  # ISSUE_ID of the GitHub issue that has asked for the job
         self.path: Path | None = None  # its name is the RUN_ID; created by reserve() or the first run
         self.summary: dict | None = None  # of all finished runs, as in report.json
@@ -203,6 +204,7 @@ class ResultFolder:
             "directory": report.directory,
             "device": self._device,
             "board": self.board,
+            "environment": self.environment,
             "hw_ids": self.hw_ids,
             "issue": self.issue,
             "started": started,
@@ -263,16 +265,11 @@ class ResultFolder:
         lines = [
             f"# {self._pipeline}: {self.board}",
             "",
-            "| | |",
-            "|---|---|",
-            f"| **Result** | {describe_statistics(statistics)} |",
-            f"| **Total time** | {describe_time(self.summary['total_seconds'])}, from {_clock(self.summary['started'])} to {_clock(self.summary['ended'])} |",
-            f"| Pause between runs | {describe_interval(self.interval)} |",
-            *([f"| HW_ID | {', '.join(self.hw_ids)} |"] if self.hw_ids else []),
+            *environment_table(self.environment, report.builds),
+            "",
+            *result_table("Summary", self.summary, self.path.name, failed=self._steps),
             *([f"| GitHub Issue | #{self.issue} |"] if self.issue else []),
-            f"| Job | {self.path.name} |",
             f"| Directory | {_code(report.directory)} |",
-            *(f"| {row} |" for row in build_rows(report.builds)),
         ]
         if self._failures:
             lines += ["", "## Failures", "", "| Run | Step | Reason | First error or warning | Log |", "|---|---|---|---|---|"]
@@ -285,12 +282,13 @@ class ResultFolder:
             if len(self._failed) > len(self._failures):
                 lines += ["", f"Only the first {len(self._failures)} of {len(self._failed)} failed runs are listed."]
         lines += test_table(self.tests)
-        lines += ["", f"## Last Run: {last}, {describe_time(report.total_seconds)}", "", "| Step | Result | Pause before | Seconds | Values | Log | JSON |", "|---|---|---|---|---|---|---|"]
+        lines += ["", "## Steps of the Last Run", "", "| Step | Result | Pause before | Seconds | Values | Log | JSON |", "|---|---|---|---|---|---|---|"]
         for step in report.steps:
             values = ", ".join(f"{name} = {value:g}" for name, value in step.values.items())
             found = [("Log", step.log), ("JSON", step.log and step_file(Path(step.log)))]
             files = [f"[{title}]({_link(self.path, str(path))})" if path else "-" for title, path in found]
             lines.append(f"| {step.stage}.{step.name} | {step.status} | {step.pause_seconds:g} | {step.seconds:g} | {values} | {' | '.join(files)} |")
+        lines.append(f"| **Total** | | | **{report.total_seconds:g}** | | | |")
         if self.captures:
             lines += ["", f"## Captures: {last}"]
         for title, path in self.captures[:MAX_CAPTURES]:
@@ -343,6 +341,27 @@ def build_rows(builds: dict[str, str]) -> list[str]:
     return [f"{name[:2]}_ID {name} | {'build' if name.startswith('CI') else 'on the board:'} {build}" for name, build in builds.items()]
 
 
+def environment_table(environment: dict[str, str], builds: dict[str, str]) -> list[str]:
+    """Return the first part of every result: where it has run, and with which builds."""
+    rows = [f"| {name} | {value} |" for name, value in environment.items()]
+    return ["## Environment", "", "| Item | Value |", "|---|---|", *rows, *(f"| {row} |" for row in build_rows(builds))]
+
+
+def result_table(title: str, summary: dict, run_id: str, ids: Iterable[tuple[str, str]] = (), failed: Iterable[str] = ()) -> list[str]:
+    """Return the second part of every result: passed or failed, how often, which IDs, when, and how long."""
+    statistics = Statistics(**summary["statistics"])
+    return [
+        f"## {title}", "", "| Item | Value |", "|---|---|",
+        f"| **Result** | **{'FAIL' if statistics.failed_runs else 'PASS'}** |",
+        f"| Runs | {describe_statistics(statistics)} |",
+        *([f"| Failed steps | {', '.join(names)} |"] if (names := sorted(failed)) else []),
+        *(f"| {name} | {value} |" for name, value in ids),
+        f"| RUN_ID | {run_id} |",
+        *([f"| **Execution date** | {_clock(summary['started'])} |", f"| **Total time** | {describe_total(summary)} |"] if summary.get("total_seconds") is not None else []),
+        f"| Pause between runs | {describe_interval(summary.get('interval_seconds') or 0)} |",
+    ]  # fmt: skip
+
+
 def _times(begin: tuple[datetime, float]) -> tuple[str, str, float]:
     """Return the start, the end, and the seconds between them. A clock that is set meanwhile does not change the seconds."""
     seconds = time.monotonic() - begin[1]
@@ -359,6 +378,11 @@ def describe_time(seconds: float) -> str:
         return f"{seconds:g} s"
     minutes, rest = divmod(round(seconds), 60)
     return f"{minutes} min {rest} s" if minutes < 60 else f"{minutes // 60} h {minutes % 60} min"
+
+
+def describe_total(summary: dict) -> str:
+    """Return how long all runs of a job took together, with the pauses, and when."""
+    return f"{describe_time(summary['total_seconds'])}, from {_clock(summary['started'])} to {_clock(summary['ended'])}"
 
 
 def describe_interval(seconds: float) -> str:
