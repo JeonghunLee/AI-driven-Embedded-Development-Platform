@@ -20,6 +20,12 @@ flowchart LR
     class SERVER focus
 ```
 
+!!! info "How to read the picture"
+    | In the picture | Meaning |
+    |---|---|
+    | **STDIO** | The agent talks to the MCP server through its input and output, so no port is open |
+    | SSH | Only if the agent runs on another computer than the server |
+
 ## VS Code Tasks
 
 <br/>
@@ -268,6 +274,12 @@ flowchart LR
     class SRV focus
     class GH result
 ```
+
+!!! info "How to read the picture"
+    | In the picture | Meaning |
+    |---|---|
+    | **1. Log in** | From your PC to the server, with the SSH key of your PC |
+    | **2. Commit, push** | From the server to GitHub. The server has a key of its own, or uses that of your PC while you are connected |
 
 ### PC to Server
 

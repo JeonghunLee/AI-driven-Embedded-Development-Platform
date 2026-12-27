@@ -58,6 +58,13 @@ flowchart LR
     class DUMP focus
 ```
 
+!!! info "How to read the picture"
+    | In the picture | Meaning |
+    |---|---|
+    | **`lock_device`** | Before everything that touches the board |
+    | Fix and rebuild | The board stays locked during this loop, so nobody else changes it |
+    | **`unlock_device`** | Never forget it: others wait for the board |
+
 ### List of MCP Tools
 
 Each tool belongs to the [Main MCP](main-mcp.md), to one [Sub MCP](sub-mcp.md), or to the [Pipeline Runner](pipeline.md). Today all of them are called through one server, `lnxdev-agent_mcp`.

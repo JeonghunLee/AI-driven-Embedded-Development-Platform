@@ -608,3 +608,6 @@ The adapter can send eight bits at the same time to an FPGA or CPLD. That is muc
 
 !!! note "Speed in the simulation"
     It shows only that the logic wastes no clocks: up to one byte for each clock. A real adapter reaches about 40 MB/s because of USB.
+
+!!! success "Next"
+    Look at the program and the network: [Test Tools](test-tools.md).

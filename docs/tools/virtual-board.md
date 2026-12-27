@@ -20,6 +20,13 @@ flowchart LR
     class QEMU focus
 ```
 
+!!! info "How to read the picture"
+    | In the picture | Meaning |
+    |---|---|
+    | **hello.elf** | The same file that a real board would get |
+    | QEMU | Imitates the processor on the server. No cable and no approval is needed |
+    | tick | The firmware writes it again and again, so a test sees that it is alive |
+
 ## Setup
 
 <br/>

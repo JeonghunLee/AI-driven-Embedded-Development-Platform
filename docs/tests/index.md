@@ -57,6 +57,13 @@ flowchart LR
     class DA,DB focus
 ```
 
+!!! info "How to read the picture"
+    | In the picture | Meaning |
+    |---|---|
+    | **DB Branch** | Each server writes only onto its own one, so two servers never disturb each other |
+    | Result page | This site reads all DB Branches and shows them together |
+    | Comment | Only for a job that a GitHub issue has started |
+
 ## DB Branches
 
 <br/>

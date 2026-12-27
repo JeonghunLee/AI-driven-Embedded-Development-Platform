@@ -72,6 +72,13 @@ flowchart LR
     class RES result
 ```
 
+!!! info "How to read the picture"
+    | In the picture | Meaning |
+    |---|---|
+    | **Fixture** | Prepares everything that a test needs, and cleans up after it |
+    | Four kinds on the left | A fixture combines at least two functions of them |
+    | Mode | The same test runs with an imitated or with a real device |
+
 ## Available Fixtures
 
 <br/>
@@ -397,3 +404,6 @@ Everything else is the same: TEST_ID, `mock` and `hil`, results, repeating, and 
 
 !!! warning "Same number everywhere"
     The file, `FIXTURE_META`, the fixture, and the test need the same number. Otherwise no test starts, and the message names the file.
+
+!!! success "Next"
+    A test has failed? Continue with the [Test & Analysis Guide](../linux-analysis.md).

@@ -22,6 +22,13 @@ flowchart LR
     class SERVER focus
 ```
 
+!!! info "How to read the picture"
+    | In the picture | Meaning |
+    |---|---|
+    | **`server.py`** | Every MCP tool starts here. It only checks the request, and leaves the work to the others |
+    | Devices, CI / CD / CT, Sub Agent | The modules that do the work, in `sub_mcp/` and `pipeline_runner/` |
+    | `config.py` | Reads the settings again for every call, so a change needs no restart |
+
 ## Repository
 
 <br/>

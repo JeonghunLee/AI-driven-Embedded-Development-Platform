@@ -53,6 +53,15 @@ flowchart LR
     style Boards fill:#e6498011,stroke:#e64980,stroke-dasharray:5 5
 ```
 
+!!! info "How to read the picture"
+    | In the picture | Meaning |
+    |---|---|
+    | **Main MCP** | Everybody asks it first, so two jobs never use one board at the same time |
+    | **1. Pipeline Runner** | For steps that you know and repeat |
+    | 2. Sub MCP | For a single new question |
+    | Linux native tools | Both ways use the same programs |
+    | HIL, MOCK | The real and the virtual board are used in the same way |
+
 ### Boards in Use
 
 Every board `Board-<name>` in your settings is supported if it has UART, SSH, JTAG, or SWD. `Board-ESP32` and `Board-ESP32-S3` are connected here. For others, such as `Board-Linux` and `Board-Bench`, there are [example settings](workspace.md#example-settings), which are not tried with real hardware yet.

@@ -25,6 +25,14 @@ flowchart LR
     class P4 focus
 ```
 
+!!! info "How to read the picture"
+    | In the picture | Meaning |
+    |---|---|
+    | Build to reset | The new firmware gets onto the board and starts |
+    | **UART, then SSH** | UART works from the first moment, SSH only after Linux has started |
+    | Local LLM | Sorts the failures, so that the AI agent reads one report and not all logs |
+    | Dotted arrow | Many runs, to find a failure that is rare |
+
 ## How It Works
 
 <br/>
@@ -295,6 +303,12 @@ flowchart LR
     class I1,I2,I3,I4 result
     class E1,E2,B entry
 ```
+
+!!! info "How to read the picture"
+    | In the picture | Meaning |
+    |---|---|
+    | **FTDI, Ethernet** | The pipeline talks to the board itself |
+    | SCPI, Digilent, Saleae | The pipeline talks to an instrument, which supplies or measures the board |
 
 ### Test Interface
 

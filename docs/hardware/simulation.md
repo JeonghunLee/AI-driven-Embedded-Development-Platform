@@ -213,3 +213,6 @@ Shows which frequencies a signal contains. A clock of 10 MHz also sends at 30, 5
 
 !!! note "No receiver here"
     GNU Radio can also receive **real** radio signals of a board. This needs a receiver, called SDR, which this server does not have. So the test uses only a calculated signal.
+
+!!! success "Next"
+    Check the logic of an FPGA in [RTL Verification](rtl.md), or go on to [Waveform Analysis](waveform.md).

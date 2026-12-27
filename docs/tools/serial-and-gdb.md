@@ -21,6 +21,12 @@ flowchart LR
     class BOARD focus
 ```
 
+!!! info "How to read the picture"
+    | In the picture | Meaning |
+    |---|---|
+    | **Serial port** | Text of the firmware. The processor goes on |
+    | **OpenOCD** | Looks into the processor, and can stop it. It needs a debug probe |
+
 ## Real Board Setup
 
 <br/>

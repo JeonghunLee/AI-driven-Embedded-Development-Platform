@@ -24,6 +24,14 @@ flowchart LR
     class ISSUE,DB,SITE result
 ```
 
+!!! info "How to read the picture"
+    | In the picture | Meaning |
+    |---|---|
+    | **Token** | The key of the server for GitHub. It is a file on the server, never in Git |
+    | Issues | The server reads the labels, and answers in a comment |
+    | Contents | The server pushes the results onto its DB Branch |
+    | cron | Looks for new issues. GitHub never connects to your server |
+
 ## What You Need
 
 <br/>
