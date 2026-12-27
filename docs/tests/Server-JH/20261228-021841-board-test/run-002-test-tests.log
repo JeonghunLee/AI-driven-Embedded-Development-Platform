@@ -1,0 +1,6 @@
+.                                                                        [100%]
+PASS CT-DIGILENT-023 MOCK
+  frequency_hz 1000000.0
+  duty 0.49951171875
+  sample_rate 100000000.0
+1 passed in 0.13s

@@ -1,0 +1,47 @@
+{
+  "run_id": "20261228-021841-board-test",
+  "server": "Server-JH",
+  "started": "2026-12-28T02:18:43+09:00",
+  "step": "test.tests",
+  "status": "passed",
+  "seconds": 1.7,
+  "values": {},
+  "tests": {
+    "CT-DIGILENT-023": {
+      "mode": "mock",
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 0.005,
+      "values": {
+        "frequency_hz": [
+          1000000.0,
+          1000000.0,
+          1000000.0
+        ],
+        "duty": [
+          0.49951171875,
+          0.49951171875,
+          0.49951171875
+        ],
+        "sample_rate": [
+          100000000.0,
+          100000000.0,
+          100000000.0
+        ]
+      },
+      "description": "Generate 1 MHz and sample it at 100 MHz",
+      "category": "timing",
+      "fixture_id": "FIXTURE-028",
+      "picture": "A square wave of 1 MHz: one period takes 1 \u00b5s. Every period should look the same. Single longer or shorter parts are errors of the sampling.",
+      "sources": "",
+      "why": "",
+      "measured": "",
+      "terms": {},
+      "hw_ids": []
+    }
+  },
+  "failure": "",
+  "issues": [],
+  "log": "run-002-test-tests.log"
+}
