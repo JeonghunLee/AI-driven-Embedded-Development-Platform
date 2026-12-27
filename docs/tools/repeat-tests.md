@@ -1,8 +1,8 @@
-# Repeat with GitHub Issues
+# GitHub Issue-driven Testing
 
 <br/>
 
-!!! abstract "Repeat with GitHub Issues"
+!!! abstract "GitHub Issue-driven Testing"
     Label a GitHub issue to run a [test](../pytest_framework.md) or a [pipeline](pipeline.md) many times and find failures that happen only sometimes.
     The [Local LLM](local-llm.md) groups the failures, and an AI agent analyzes only the issues that need it.
 

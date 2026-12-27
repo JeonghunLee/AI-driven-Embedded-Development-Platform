@@ -432,7 +432,7 @@ def version_links(text: str, config: Path = Path("mkdocs.yml")) -> str:
 
 def server_page(data: dict, results: list[dict], known: dict[str, str]) -> str:
     """Return the page of one server, with its latest results."""
-    lines = [f"# {data['server']}", "", "Go Back to all [Remote Servers](../remote-server.md)", "", f"Software version **{version_links(data['version'])}**, described on {data['updated']}."]
+    lines = [f"# {data['server']}", "", "Go Back to [Results by Server](../remote-server.md)", "", f"Software version **{version_links(data['version'])}**, described on {data['updated']}."]
     if former := [old for old, name in known.items() if name == data["server"] != old]:
         lines += ["", f"Its name was {', '.join(former)} before. Older results are in the folder with this name."]
     for title, key, columns in SERVER_TABLES:

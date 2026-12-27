@@ -5,7 +5,7 @@
 !!! abstract "Pipeline Runner"
     Runs **two or more steps in order**, from the first to the last, and reports the result: build (**CI**), deploy and flash (**CD**), and test (**CT**).
     One command starts it, **without MCP** or through it. The agent analyzes only the **errors and warnings**. A single test is a job of [Pytest](../pytest_framework.md).
-    [Pipeline Plan](../pipeline-plan.md) · [Repeat with GitHub Issues](repeat-tests.md)
+    [Pipeline Plan](../pipeline-plan.md) · [GitHub Issue-driven Testing](repeat-tests.md)
 
 ## What Is a Pipeline
 
@@ -217,7 +217,7 @@ The report goes to these places after a run. A report that fails never changes t
 | Local LLM | `report = ["local-llm"]` | A summary of the errors and warnings in `report.md`, once after the last run |
 | **DB Branch on GitHub** | `report = ["db-branch"]` | The report and SVG captures, on this site as well, see [Test Results](../tests/index.md) |
 | DB Branch, only for this run | `--publish` of `lnxdev-pipeline run` and `lnxdev-board-test run` | The same, without a change of the settings |
-| GitHub issue | Label `test:repeat` | See [Repeat with GitHub Issues](repeat-tests.md); not in `report` yet |
+| GitHub issue | Label `test:repeat` | See [GitHub Issue-driven Testing](repeat-tests.md); not in `report` yet |
 
 `report.md` has one row for **each test** of all runs: how often it passed and failed, and between which limits its values were. The tests of `mcp/pytest/` do this by themselves. For other test programs, let them write a **JUnit** file into `$RUN_DIR/test/`:
 
@@ -245,7 +245,7 @@ A step has a name and does one thing. A name can tell its stage, such as `build.
 | **`--measure INSTRUMENT`**, `--channels 1,2` | `measure`, `channels`, see [Measure in a Step](#measure-in-a-step) |
 | `--profile`, `--timeout`, `--off-seconds` | `profile_seconds`, `timeout_seconds`, `off_seconds` |
 | **`--pause SECONDS`**, for every step | `pause_seconds`, see [Order and Pauses](#order-and-pauses) |
-| `--with perf`, `gdb`, `tcpdump`, ..., before a command | `profiler`, see [Test Tools](../test-framework/test-tools.md) and [Profiler](../test-framework/profiler.md) |
+| `--with perf`, `gdb`, `tcpdump`, ..., before a command | `profiler`, see [Test Tools](../test-framework/test-tools.md) and [Profilers](../test-framework/profiler.md) |
 | `--min NAME=NUMBER`, `--max NAME=NUMBER` | `values` |
 
 Scripts know the folders of `server.toml` as variables, such as `$PROJECT_DIR` and `$MCP_DIR`, and also `$DEVICE`, `$FIRMWARE`, and `$RUN_DIR`.
@@ -564,4 +564,4 @@ With `-c`, a run after the first one skips build, deploy, and flash:
     On real hardware, agents must ask for approval before `run_pipeline`. Do not use `lnxdev-main_mcp use` for the same device inside a step: it would wait for the lock of the run.
 
 !!! success "Next"
-    Repeat a pipeline from a GitHub issue with [Repeat with GitHub Issues](repeat-tests.md). Explain a crash with [Crash Analysis](crash-analysis.md), or look closer with [Serial and GDB](serial-and-gdb.md) and [Profiler](../test-framework/profiler.md).
+    Repeat a pipeline from a GitHub issue with [GitHub Issue-driven Testing](repeat-tests.md). Explain a crash with [Crash Analysis](crash-analysis.md), or look closer with [Serial and GDB](serial-and-gdb.md) and [Profilers](../test-framework/profiler.md).

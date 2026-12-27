@@ -4,7 +4,7 @@
 
 !!! abstract "Test Tools"
     Programs that find the cause of a problem: **Linux Tools** for software and communication, **FPGA Tools** for programmable logic, **PCB Tools** for the circuit board.
-    To **measure the performance**, use the [Profiler](profiler.md).
+    To **measure the performance**, use the [Profilers](profiler.md).
 
 | Group | Question | Tools | State |
 |---|---|---|---|
@@ -371,7 +371,7 @@ sudo setfacl -m "u:$USER:r" /dev/usbmon*       # until the next restart
 A tool that is missing or has no permission makes the step fail, and the log shows the reason.
 
 !!! success "Next"
-    Measure the performance with the [Profiler](profiler.md).
+    Measure the performance with the [Profilers](profiler.md).
 
 ## FPGA Tools
 
@@ -1056,4 +1056,13 @@ Shows which frequencies a signal contains. A clock of 10 MHz also sends at 30, 5
 
 #### Python for PCB Data
 
-**Planned.** Reads the parts and their positions from KiCad, compares simulation and measurement, and writes the report. For example, it can give the places of the parts to the [thermal camera](#thermal-camera), so that a hot spot gets the name of a part.
+Python connects the programs above:
+
+| Task | How |
+|---|---|
+| **Name the part at a hot spot** | `lnxdev-thermal load.csv -b board.kicad_pcb` reads the places of the parts from the layout, see [Name the Hot Part](../tools/sub-mcp.md#name-the-hot-part) |
+| Compare a simulation with a formula or a second program | The tests [`CT-PCB-*`](#pcb-tests), for example ngspice with Xyce |
+| Report | Every test writes its values and pictures into the [report](../tools/pipeline.md#reports) |
+
+!!! note "Tried with"
+    The filter board of our tests, and the reference board of TI with 649 parts on its upper side, which takes 9 seconds to read. No image of a real thermal camera was used yet.

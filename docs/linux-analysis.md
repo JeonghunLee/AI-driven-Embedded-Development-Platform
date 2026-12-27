@@ -34,7 +34,7 @@ flowchart TB
     | Goal | Question | Begin with |
     |---|---|---|
     | **A stable system** | Does it run for days without a crash, a lost device, or full memory? | [`dmesg`, `/proc`, and `/sys`](#kernel-analysis) on the console; for a program [memcheck](test-framework/test-tools.md#memcheck) and [helgrind](test-framework/test-tools.md#helgrind) |
-    | **Performance** | Is it fast enough, and what is slow? | The [Profiler](test-framework/profiler.md), such as [perf](test-framework/profiler.md#perf) |
+    | **Performance** | Is it fast enough, and what is slow? | The [Profilers](test-framework/profiler.md), such as [perf](test-framework/profiler.md#perf) |
 
     Make it stable first: times of a system with errors tell little.
 
@@ -178,4 +178,4 @@ The kernel is fine, but one program is wrong or slow. These tools need no admini
     `strace` shows each call from an app to the kernel. If such a call returns an error or takes very long, continue with the [Kernel Analysis](#kernel-analysis).
 
 !!! success "Next"
-    Every tool has its own section in [Test Tools](test-framework/test-tools.md) and [Profiler](test-framework/profiler.md). How the automatic check after a failure appears in a report is in [Pipeline Runner](tools/pipeline.md#run-with-mcp).
+    Every tool has its own section in [Test Tools](test-framework/test-tools.md) and [Profilers](test-framework/profiler.md). How the automatic check after a failure appears in a report is in [Pipeline Runner](tools/pipeline.md#run-with-mcp).

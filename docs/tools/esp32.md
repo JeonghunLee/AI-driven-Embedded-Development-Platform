@@ -1,8 +1,8 @@
-# ESP32 with ESP-IDF
+# ESP32 (ESP-IDF)
 
 <br/>
 
-!!! abstract "ESP32 with ESP-IDF"
+!!! abstract "ESP32 (ESP-IDF)"
     Build our own firmware with ESP-IDF, run it on a **virtual ESP32** (`Sim-ESP32`) and on the **real board** (`Board-ESP32`), and test the board through **USB-JTAG** and **USB-UART**.
     [Boards](../target-board.md) · [Pipeline Runner](pipeline.md) · [Virtual Board](virtual-board.md)
 
@@ -55,7 +55,7 @@ flowchart LR
 | `CT-JTAG-001` to `CT-JTAG-004` | Only as `mock` | **Passed** |
 | [USB-UART tests](../pytest_framework.md#usb-uart-of-the-target-board) `CT-UART-002` to `004` | Only as `mock` | **Passed** |
 | [Tests inside the firmware](#tests-inside-the-firmware) `CT-ESP32-001` to `006` | Only as `mock` | **Passed** |
-| [Profiler](../test-framework/profiler.md#on-a-real-board) | `profile_firmware` | **Passed**: 21% to 24% measured, 25% expected |
+| [Profilers](../test-framework/profiler.md#on-a-real-board) | `profile_firmware` | **Passed**: 21% to 24% measured, 25% expected |
 
 ## Run It
 
@@ -143,7 +143,7 @@ They are in `~/workspace/mcp/tools/`, so nothing is installed into the system.
     | `test.echo` | The board also receives: it sends back the character `#` |
     | `test.breakpoint` | GDB can stop the firmware in the function `tick` |
     | `test.jtag` | The four JTAG tests below |
-    | `test.hot-spots` | The [Profiler](../test-framework/profiler.md#on-a-real-board) can measure the firmware |
+    | `test.hot-spots` | The [Profilers](../test-framework/profiler.md#on-a-real-board) can measure the firmware |
     | **`test.after-debug`** | The board still works after all of this |
 
     `0` seconds means that the text was already there. The first step that fails is where you look for the cause.

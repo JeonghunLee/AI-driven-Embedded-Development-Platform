@@ -1,10 +1,10 @@
-# Pytest
+# Pytest Framework
 
 <br/>
 
-!!! abstract "Pytest"
+!!! abstract "Pytest Framework"
     Tests of the **target board** and of its instruments. Each test has a **Test ID**, and runs without hardware (`mock`) or with it (`hil`).
-    Details: [Test Interface](test-framework/test-interface.md) · [Test Equipment](test-framework/test-equipment.md) · [Test Tools](test-framework/test-tools.md) · [Profiler](test-framework/profiler.md) · [Fixtures](test-framework/fixtures.md) · [Pytest Results](tests/pytest-results.md)
+    Details: [Test Interfaces](test-framework/test-interface.md) · [Test Equipment](test-framework/test-equipment.md) · [Test Tools](test-framework/test-tools.md) · [Profilers](test-framework/profiler.md) · [Fixtures](test-framework/fixtures.md) · [Pytest Results](tests/pytest-results.md)
 
 ## Architecture
 
@@ -39,10 +39,10 @@ flowchart LR
 | **Test ID** | In the marker of each test | Only the identifier: it tells one test from another |
 | Test case | `test_cases/` | One scenario with its checks |
 | **[Fixture](test-framework/fixtures.md)** | `fixtures/` | Only for a test that combines two or more functions: connects them, and releases them |
-| [Test Interface](test-framework/test-interface.md) | `test_interfaces/` | Talks to the target board |
+| [Test Interfaces](test-framework/test-interface.md) | `test_interfaces/` | Talks to the target board |
 | [Test Equipment](test-framework/test-equipment.md) | `test_equipments/` | Measures or controls the target board |
 | [Test Tools](test-framework/test-tools.md) | `test_tools/` | Record why a test fails |
-| [Profiler](test-framework/profiler.md) | `profilers/` | Measures where the time goes |
+| [Profilers](test-framework/profiler.md) | `profilers/` | Measures where the time goes |
 | Settings | `tests.toml` | Instruments of the `hil` tests, your own groups, time limit |
 
 ## Run a Test
@@ -164,7 +164,7 @@ These tests need the [test firmware](tools/esp32.md) of the pipeline `Board-ESP3
 
 | Group | What it checks | Tests |
 |---|---|---|
-| `CT-UART-*`, `CT-USB-001`, `CT-TOOL-*`, `CT-PROFILE-*`, ... | Interfaces of the target board and their combinations | [Test Interface](test-framework/test-interface.md#tests) |
+| `CT-UART-*`, `CT-USB-001`, `CT-TOOL-*`, `CT-PROFILE-*`, ... | Interfaces of the target board and their combinations | [Test Interfaces](test-framework/test-interface.md#tests) |
 | `CT-BENCH-*` | A real board with power supply, logic analyzer, and multimeter | [Bench](test-framework/test-equipment.md#bench) |
 | `CT-FTDI-*` | Adapters with an FT2232H, FT4232H, or FT232H | [FTDI](test-framework/test-equipment.md#ftdi) |
 | `CT-DIGILENT-*` | Analog Discovery 2 | [Digilent](test-framework/test-equipment.md#digilent) |

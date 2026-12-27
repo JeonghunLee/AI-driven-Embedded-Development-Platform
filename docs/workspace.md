@@ -273,7 +273,7 @@ Everything that belongs to a board has **the same name**, `Board-<name>`, for ex
 The log of its Target Board MCP is in `mcp/sub_mcp/boards/Board-<name>/`.
 
 !!! note "Not automatic yet"
-    Programs directly in `mcp/tools/` are found. For a toolchain, add its `bin` folder to `tools` in `mcp/pipeline_runner/pipeline_runner.toml`. OpenOCD starts by itself for a board with `openocd` in `devices.toml`.
+    Programs directly in `mcp/tools/` are found. For a [toolchain](toolchains.md#add-your-own), add its `bin` folder to `tools` in `mcp/pipeline_runner/pipeline_runner.toml`. OpenOCD starts by itself for a board with `openocd` in `devices.toml`.
 
 ### Take Turns
 

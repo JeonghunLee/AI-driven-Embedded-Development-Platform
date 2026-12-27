@@ -1,8 +1,8 @@
-# Profiler
+# Profilers
 
 <br/>
 
-!!! abstract "Profiler"
+!!! abstract "Profilers"
     Find out where **firmware** and **Linux processes** spend their time and memory, how fast the **network** is, and what is slow when a computer **starts**.
     To find out what is **wrong** instead of slow, use the [Test Tools](test-tools.md). Which one to use first is in [Linux Analysis](../linux-analysis.md).
 

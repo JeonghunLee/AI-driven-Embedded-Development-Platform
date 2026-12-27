@@ -45,7 +45,7 @@ for command in lnxdev-agent_mcp lnxdev-main_mcp lnxdev-config lnxdev-pipeline ln
     ln -sfn "$installed/bin/$command" "$bin/$command"
 done
 echo "$commit" > "$installed/commit"
-echo "$version" > "$installed/version"  # shown on the page Remote Server
+echo "$version" > "$installed/version"  # shown on the page Results by Server
 echo "   $commit in $installed"
 
 echo "3. Files"

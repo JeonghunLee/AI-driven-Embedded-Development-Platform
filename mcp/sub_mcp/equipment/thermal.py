@@ -13,6 +13,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from main_mcp.process_name import show_command
+from sub_mcp.equipment.board_parts import SIDES, Layout, read_layout
 from sub_mcp.equipment.capture_svg import heat_map
 
 MIN_COLUMNS = 8  # fewer numbers in a line are a header, such as "Emissivity;0.95"
@@ -130,11 +131,50 @@ def final_temperature(temperatures: Sequence[float], seconds_between: float) -> 
     return (mean_after - factor * mean_before) / (1 - factor), -step * seconds_between / math.log(factor)
 
 
+@dataclass(frozen=True)
+class View:
+    """Where the board is in the image. The camera looks straight at it, and its upper edge is at the top."""
+
+    layout: Layout
+    place: Area
+
+    def part_at(self, x: int, y: int) -> str:
+        """Name the part at a pixel."""
+        across = (x + 0.5 - self.place.x) * self.layout.width / self.place.width
+        down = (y + 0.5 - self.place.y) * self.layout.height / self.place.height
+        if not (0 <= across <= self.layout.width and 0 <= down <= self.layout.height):
+            return "outside of the board"
+        if not (found := self.layout.nearest(across, down)):
+            return "no part on this side"
+        part, distance = found
+        name = f"{part.name} ({part.value})" if part.value else part.name
+        return name if distance == 0 else f"{distance:.1f} mm from {name}"
+
+    def area(self, name: str) -> Area:
+        """Return the pixels of a part."""
+        part, wide, high = self.layout.find(name), self.place.width / self.layout.width, self.place.height / self.layout.height
+        left, top = math.floor(part.left * wide), math.floor(part.top * high)
+        right, bottom = math.ceil(part.right * wide), math.ceil(part.bottom * high)
+        left, top = max(left, 0), max(top, 0)  # a connector can stand out over the edge
+        right, bottom = min(right, self.place.width), min(bottom, self.place.height)
+        return Area(name, self.place.x + left, self.place.y + top, right - left, bottom - top)
+
+
+def parse_view(text: str) -> Area:
+    if not re.fullmatch(r"\d+,\d+,[1-9]\d*,[1-9]\d*", text):
+        raise argparse.ArgumentTypeError(f"{text!r} is not a place such as 10,5,140,110 (x, y, width, height)")
+    return Area("board", *map(int, text.split(",")))
+
+
 def parse_area(text: str) -> Area:
     match = re.fullmatch(r"([A-Za-z_][\w.-]*)=(\d+),(\d+),(\d+),(\d+)", text)
     if not match:
         raise argparse.ArgumentTypeError(f"{text!r} is not an area such as cpu=40,30,20,15 (x, y, width, height)")
     return Area(match[1], *map(int, match.groups()[1:]))
+
+
+def describe(view: View | None, x: int, y: int) -> str:
+    return f", {view.part_at(x, y)}" if view else ""
 
 
 def main() -> int:
@@ -145,28 +185,41 @@ def main() -> int:
                         help="a part of the board, such as cpu=40,30,20,15; can be repeated")  # fmt: skip
     parser.add_argument("--limit", type=float, help="list the places above this temperature, and count them as hot_spots")
     parser.add_argument("--svg", type=Path, help="draw the image with its areas")
+    parser.add_argument("-b", "--board", type=Path, metavar="FILE", help="layout of KiCad (.kicad_pcb): name the part at each hot place. Default: none")
+    parser.add_argument("-p", "--part", action="append", default=[], metavar="NAME", help="with --board: the temperature of a part, such as U1; can be repeated")
+    parser.add_argument("-v", "--view", type=parse_view, metavar="X,Y,WIDTH,HEIGHT", help="with --board: where the board is in the image. Default: it fills the image")
+    parser.add_argument("-s", "--side", choices=SIDES, default="top", help="with --board: the side that the camera sees. Default: %(default)s")
     arguments = parser.parse_args()
+    if arguments.board is None and (arguments.part or arguments.view or arguments.side != "top"):
+        parser.error("--part, --view, and --side need --board")
     show_command()
     try:
         image = read_csv(arguments.image)
         rise = image.rise_since(read_csv(arguments.before)) if arguments.before else None
+        view, areas = None, arguments.area
+        if arguments.board:
+            place = arguments.view or Area("board", 0, 0, image.width, image.height)
+            image.part(place)  # refuses a place outside of the image
+            view = View(read_layout(arguments.board, arguments.side), place)
+            areas = [*areas, *map(view.area, arguments.part)]
         highest, x, y = image.hottest()
-        lines = [f"size {image.width} x {image.height} pixels", f"highest {highest:.2f} at x={x} y={y}"]
+        lines = [f"size {image.width} x {image.height} pixels", f"highest {highest:.2f} at x={x} y={y}{describe(view, x, y)}"]
         lines += [f"mean {image.mean():.2f}", f"lowest {image.lowest():.2f}"]
         if rise:
-            lines.append("rise {:.2f} at x={} y={}".format(*rise.hottest()))
-        for area in arguments.area:
+            most, x, y = rise.hottest()
+            lines.append(f"rise {most:.2f} at x={x} y={y}{describe(view, x, y)}")
+        for area in areas:
             lines.append(f"{area.name} {image.part(area).hottest()[0]:.2f}")
             if rise:
                 lines.append(f"{area.name}_rise {rise.part(area).hottest()[0]:.2f}")
         if arguments.limit is not None:
             spots = image.hot_spots(arguments.limit)
             lines.append(f"hot_spots {len(spots)}")
-            lines += [f"  {spot.highest:.2f} at x={spot.x} y={spot.y}, {spot.pixels} pixels" for spot in spots[:10]]
+            lines += [f"  {spot.highest:.2f} at x={spot.x} y={spot.y}, {spot.pixels} pixels{describe(view, spot.x, spot.y)}" for spot in spots[:10]]
         if arguments.svg:
             arguments.svg.parent.mkdir(parents=True, exist_ok=True)
-            areas = [(area.name, area.x, area.y, area.width, area.height) for area in arguments.area]
-            arguments.svg.write_text(heat_map(f"{arguments.image.stem}, highest {highest:.1f} °C", image.rows, areas), encoding="utf-8")
+            places = [(area.name, area.x, area.y, area.width, area.height) for area in areas]
+            arguments.svg.write_text(heat_map(f"{arguments.image.stem}, highest {highest:.1f} °C", image.rows, places), encoding="utf-8")
     except (OSError, ValueError) as exc:
         print(f"lnxdev-thermal: {exc}", file=sys.stderr)
         return 2

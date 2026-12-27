@@ -12,10 +12,10 @@
 
     | Where | Functions, for example |
     |---|---|
-    | **[Test Interface](test-interface.md)** | USB-UART, USB-JTAG, network, bulk transfer of USB |
+    | **[Test Interfaces](test-interface.md)** | USB-UART, USB-JTAG, network, bulk transfer of USB |
     | **[Test Equipment](test-equipment.md)** | Wave generator, oscilloscope, logic analyzer, and power supply of the Analog Discovery 2; SPI, I2C, and GPIO of the FT2232H |
     | **[Test Tools](test-tools.md)** | `tcpdump`, `strace`, `gdb`, `ngspice` |
-    | **[Profiler](profiler.md)** | `perf`, `massif`, `iperf3` |
+    | **[Profilers](profiler.md)** | `perf`, `massif`, `iperf3` |
 
     The FT2232H also has several: USB-JTAG, USB-UART, SPI, I2C, and GPIO. Only its USB-UART is **one** function. USB-JTAG on channel A and the USB-UART on channel B are **two**, as in `FIXTURE-018`.
 
@@ -255,7 +255,7 @@ The test itself stays short, because it only uses `fixture_010.uart`, `fixture_0
 
 <br/>
 
-[Test Tools](test-tools.md) and the [Profiler](profiler.md) are parts of a fixture like an instrument: they start **before** the test and stop **after** it. So one test gives the result **and** what is needed to explain it.
+[Test Tools](test-tools.md) and the [Profilers](profiler.md) are parts of a fixture like an instrument: they start **before** the test and stop **after** it. So one test gives the result **and** what is needed to explain it.
 
 ```mermaid
 flowchart LR
@@ -357,10 +357,10 @@ def test_tcp(iperf, ct_result): ...
 
 | Field | For |
 |---|---|
-| `interface` | One [Test Interface](test-interface.md) |
+| `interface` | One [Test Interfaces](test-interface.md) |
 | `equipment` | One [instrument](test-equipment.md) |
 | `tool` | One [Test Tool](test-tools.md) |
-| `profiler` | One [Profiler](profiler.md) |
+| `profiler` | One [Profilers](profiler.md) |
 
 The name of the argument gives you the part, already connected. These are ready in `mcp/pytest/single_parts.py`:
 

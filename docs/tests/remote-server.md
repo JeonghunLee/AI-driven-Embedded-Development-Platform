@@ -1,8 +1,8 @@
-# Remote Server
+# Results by Server
 
 <br/>
 
-!!! abstract "Remote Server"
+!!! abstract "Results by Server"
     The Linux servers that ran the tests. Select a server to see its software version, operating system, interfaces, equipment, and the tests and pipelines that it can run.
     Go Back to the [Test Results](index.md) · [Pytest Results](pytest-results.md) · [Pipeline Results](pipeline-results.md)
 
@@ -71,7 +71,7 @@ The page of each server has four sections for its settings, with the values that
 | **Settings**: GitHub MCP | `server.toml`, `[github]` | See [GitHub MCP](../tools/github-mcp.md) |
 | **Setup Target Board** | `devices.toml` | See [Target Board](../target-board.md) |
 | **Setup Equipment** | `pytest.test_equipments.<name>.toml` | See [Test Equipment](../test-framework/test-equipment.md) |
-| **Setup Interface** | `devices.toml`: `serial`, `openocd`, `ssh`, and `power` of a board | See [Test Interface](../test-framework/test-interface.md) |
+| **Setup Interface** | `devices.toml`: `serial`, `openocd`, `ssh`, and `power` of a board | See [Test Interfaces](../test-framework/test-interface.md) |
 
 After a change, run `lnxdev-config --server --publish`, so that the page shows it.
 
@@ -82,7 +82,7 @@ After a change, run `lnxdev-config --server --publish`, so that the page shows i
 
 <br/>
 
-Nobody writes these pages. **Each server describes itself**, and sends this with every published result. The site then adds it to this list and to the menu below **Remote Server**.
+Nobody writes these pages. **Each server describes itself**, and sends this with every published result. The site then adds it to this list and to the menu below **Results by Server**.
 
 ```mermaid
 flowchart LR

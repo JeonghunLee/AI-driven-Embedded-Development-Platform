@@ -540,7 +540,7 @@ A summary never replaces its log: it can be wrong, so AI agents check important 
 | Build | What your project uses, such as GCC, Make, CMake, Ninja |
 | Cross Compilation | GCC for ARM / ESP-IDF for the ESP32 |
 | Debug | GDB / OpenOCD |
-| Profiling | perf / Valgrind / strace / gprof / uftrace, see [Profiler](https://jeonghunlee.github.io/MCP-based-Linux-Development-Server/test-framework/profiler.html) |
+| Profiling | perf / Valgrind / strace / gprof / uftrace, see [Profilers](https://jeonghunlee.github.io/MCP-based-Linux-Development-Server/test-framework/profiler.html) |
 | Simulation | QEMU / Icarus Verilog / ngspice |
 | Circuit Board | KiCad / Gerbv / FastHenry / FastCap / openEMS / GNU Radio / Xyce |
 | Test Framework | pytest / cocotb |
