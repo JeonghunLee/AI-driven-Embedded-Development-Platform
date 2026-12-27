@@ -1,0 +1,47 @@
+{
+  "run_id": "20261228-023052-board-test",
+  "server": "Server-JH",
+  "started": "2026-12-28T02:30:54+09:00",
+  "step": "test.tests",
+  "status": "passed",
+  "seconds": 1.5,
+  "values": {},
+  "tests": {
+    "CT-THERMAL-004": {
+      "mode": "mock",
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 0.144,
+      "values": {
+        "highest_rise": [
+          45.16,
+          45.16,
+          45.16
+        ],
+        "x": [
+          62,
+          62,
+          62
+        ],
+        "y": [
+          52,
+          52,
+          52
+        ]
+      },
+      "description": "Compare the board before and under load, and find what warms up",
+      "category": "functional",
+      "fixture_id": "",
+      "picture": "Only the difference between before and under load. Light places have not changed. The dark ones have become warmer, and so belong to the work that was started.",
+      "sources": "",
+      "why": "",
+      "measured": "",
+      "terms": {},
+      "hw_ids": []
+    }
+  },
+  "failure": "",
+  "issues": [],
+  "log": "run-002-test-tests.log"
+}
