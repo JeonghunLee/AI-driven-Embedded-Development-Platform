@@ -92,8 +92,10 @@ def _project(directory: Path) -> Path:
 
 
 def lock_name(name: str) -> str:
-    """Return the name of a device or a project at the Main MCP. A project is the folder that a pipeline works in."""
+    """Return the name of a device, a project, or an issue at the Main MCP. A project is the folder that a pipeline works in."""
     if name not in load_config().devices:
+        if issue := re.fullmatch(r"issue-([1-9]\d*)", name):
+            return f"issue/{issue[1]}"
         projects = {folder for config in load_pipelines()[0].values() if (folder := _project(config.directory)).name == name}
         if len(projects) == 1:
             return f"project/{projects.pop()}"

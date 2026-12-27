@@ -143,6 +143,7 @@ class ResultFolder:
         self._text = ""  # of the page, without the summary
         self.planned: int | None = None  # number of runs, if it is known
         self.interval = 0.0  # seconds of pause between two runs
+        self.issue: int | None = None  # ISSUE_ID of the GitHub issue that has asked for the job
         self.path: Path | None = None  # its name is the RUN_ID; created by reserve() or the first run
         self.summary: dict | None = None  # of all finished runs, as in report.json
 
@@ -203,6 +204,7 @@ class ResultFolder:
             "device": self._device,
             "board": self.board,
             "hw_ids": self.hw_ids,
+            "issue": self.issue,
             "started": started,
             "ended": ended,
             "total_seconds": total,
@@ -267,6 +269,7 @@ class ResultFolder:
             f"| **Total time** | {describe_time(self.summary['total_seconds'])}, from {_clock(self.summary['started'])} to {_clock(self.summary['ended'])} |",
             f"| Pause between runs | {describe_interval(self.interval)} |",
             *([f"| HW_ID | {', '.join(self.hw_ids)} |"] if self.hw_ids else []),
+            *([f"| ISSUE_ID | #{self.issue} |"] if self.issue else []),
             f"| Job | {self.path.name} |",
             f"| Directory | {_code(report.directory)} |",
             *(f"| {row} |" for row in build_rows(report.builds)),

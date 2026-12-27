@@ -3,6 +3,9 @@
 It reads and writes the issues with the official GitHub MCP. Runs once and exits, so start it from cron or a systemd
 timer. Issue titles, bodies, and comments are never read: anyone can write them. Labels, which need write access,
 select a test, a CI_ID, a CD_ID, or a configured pipeline.
+
+An issue is only a request to the Main MCP. The Main MCP registers it, keeps its state and its answer, and gives the
+board; the labels on GitHub only show this state.
 """
 
 import argparse
@@ -33,7 +36,7 @@ from main_mcp.config import (
     select_test,
     select_worktree,
 )
-from main_mcp.locks import DeviceBusy, when_free
+from main_mcp.locks import DeviceBusy, main_client, when_free
 from main_mcp.process_name import show_command
 from pipeline_runner import db_branch, github
 from pipeline_runner.bugs import Records
@@ -53,6 +56,7 @@ SERVER_PREFIX = "server:"  # without it, any server can take the issue
 INTERVAL_PREFIX, MOST_INTERVAL = "interval:", 60  # seconds; the runner does nothing else meanwhile
 LOCK_SECONDS = 3600
 WAIT_SECONDS = 600  # for a device that is in use; then the issue waits for the next start
+INTERRUPTED = "The runs were interrupted. See the output of the issue runner on the development server.\n"
 MOST_LINES = 200  # of the table of tests in a comment; the result page has all
 
 
@@ -112,6 +116,36 @@ def change_labels(config: IssuesConfig, number: int, remove: str, add: str = "")
     answer = github.call("issue_read", config.repository, method="get_labels", issue_number=number)
     labels = {label["name"] for label in answer["labels"]} - {remove} | ({add} if add else set())
     github.call("issue_write", config.repository, method="update", issue_number=number, labels=sorted(labels))
+
+
+def register(number: int, label: str, answer: str = "") -> None:
+    """Tell the Main MCP what GitHub has to get for this issue: a label, and a comment. No label: GitHub has everything."""
+    main_client().request("issue", issue=number, label=label, answer=answer)
+
+
+def deliver(config: IssuesConfig, number: int, label: str, answer: str) -> None:
+    """Bring GitHub to the state of the Main MCP. What has arrived is not sent again."""
+    if answer:
+        comment(config, number, answer)
+        register(number, label)
+    change_labels(config, number, RUNNING, label)
+    register(number, "")
+
+
+def deliver_open(config: IssuesConfig) -> None:
+    """Finish what an earlier start could not: it was stopped during the runs, or GitHub was not reached."""
+    for entry in main_client().request("issues")["issues"]:
+        number, label, answer = entry["number"], entry["label"], entry["answer"]
+        try:
+            if answer == INTERRUPTED:
+                labels = github.call("issue_read", config.repository, method="get_labels", issue_number=number)["labels"]
+                if RUNNING not in {name["name"] for name in labels}:
+                    register(number, "")  # stopped before the first run: the issue still has test:repeat
+                    continue
+            deliver(config, number, label, answer)
+            print(f"#{number}: {label}, answered later", flush=True)
+        except ToolError as exc:
+            print(f"#{number}: GitHub has no answer yet: {exc}", file=sys.stderr)
 
 
 def is_for_this_server(labels: set[str]) -> bool:
@@ -200,15 +234,16 @@ def select_interval(labels: set[str]) -> int:
     return int(numbers[0])
 
 
-def repeat_pipeline(pipeline: PipelineConfig, count: int, purpose: str, interval: int = 0) -> tuple[list[PipelineReport], ResultFolder]:
+def repeat_pipeline(pipeline: PipelineConfig, count: int, number: int, interval: int = 0) -> tuple[list[PipelineReport], ResultFolder]:
     reports, results = [], pipeline_runs.result_folder(pipeline, load_result_dir())
-    results.planned, results.interval = count, interval
-    for number in range(count):
-        if number:
+    results.planned, results.interval, results.issue = count, interval, number
+    for index in range(count):
+        if index:
             time.sleep(interval)
         if pipeline.device:
-            lock_for(pipeline.device, AGENT, purpose, LOCK_SECONDS)  # extends the lock
+            lock_for(pipeline.device, AGENT, f"issue #{number}", LOCK_SECONDS)  # extends the lock
         run_id = when_free(lambda: pipeline_runs.start(pipeline, results), WAIT_SECONDS)
+        locks.progress(f"issue/{number}", run_id)  # get_job_status shows which RUN_ID belongs to the issue
         while not (report := pipeline_runs.report(run_id, 60)).finished:
             pass
         reports.append(report)
@@ -325,15 +360,27 @@ def link_result(pipeline: PipelineConfig, job: ResultFolder, reports: list[Pipel
     return links
 
 
-def release(pipeline: PipelineConfig) -> None:
-    if pipeline.device and locks.held(pipeline.device):
+def release(name: str | None) -> None:
+    if name and locks.held(name):
         try:
-            locks.release(pipeline.device)
+            locks.release(name)
         except ToolError:
             pass  # expired
 
 
 def handle(config: IssuesConfig, number: int, labels: set[str], received: datetime | None = None) -> str:
+    """Hand the request to the Main MCP, and do it once the Main MCP has given the issue and the board."""
+    try:
+        locks.acquire(f"issue/{number}", AGENT, f"issue #{number}", 7 * 86400)
+    except DeviceBusy as exc:
+        return f"waiting: {exc}"  # an agent works on it
+    try:
+        return _handle(config, number, labels, received)
+    finally:
+        release(f"issue/{number}")
+
+
+def _handle(config: IssuesConfig, number: int, labels: set[str], received: datetime | None) -> str:
     try:
         pipeline, repeat, interval = select_pipeline(config, labels), select_repeat(config, labels), select_interval(labels)
     except ToolError as exc:
@@ -349,11 +396,12 @@ def handle(config: IssuesConfig, number: int, labels: set[str], received: dateti
             return f"waiting: {exc}"  # keeps the label, so the next start tries again
     result = NEEDS_AGENT
     try:
+        register(number, NEEDS_AGENT, INTERRUPTED)  # what GitHub gets if this program is stopped now
         change_labels(config, number, REPEAT, RUNNING)
         try:
             started = datetime.now().astimezone()
-            reports, job = repeat_pipeline(pipeline, repeat, purpose, interval)
-            release(pipeline)  # the board is not needed for the report
+            reports, job = repeat_pipeline(pipeline, repeat, number, interval)
+            release(pipeline.device)  # the board is not needed for the report
             tested = datetime.now().astimezone()
             links = link_result(pipeline, job, reports, number)
             times = Times(received, started, tested, datetime.now().astimezone())
@@ -375,14 +423,19 @@ def handle(config: IssuesConfig, number: int, labels: set[str], received: dateti
                 result = PASSED
         except DeviceBusy as exc:
             change_labels(config, number, RUNNING, REPEAT)
+            register(number, "")
             return f"waiting: {exc}"
         except (ToolError, OSError) as exc:
-            text = "The runs were interrupted. See the output of the issue runner on the development server.\n"
+            text = INTERRUPTED
             print(f"#{number}: {exc}", file=sys.stderr)
-        comment(config, number, text)
-        change_labels(config, number, RUNNING, result)
+        register(number, result, text)
+        try:
+            deliver(config, number, result, text)
+        except ToolError as exc:
+            print(f"#{number}: {exc}", file=sys.stderr)
+            return f"{result}, but GitHub was not reached: the next start answers"
     finally:
-        release(pipeline)
+        release(pipeline.device)
     return result
 
 
@@ -393,6 +446,7 @@ def main() -> int:
         config = load_issues_config()
         # Only one runner at a time, even if cron starts the next one early.
         locks.acquire(f"runner/{AGENT}", AGENT, "issues", 7 * 86400)
+        deliver_open(config)
         for number, labels, received in open_issues(config):
             if not is_for_this_server(labels):
                 continue

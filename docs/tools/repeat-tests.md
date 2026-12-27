@@ -8,8 +8,8 @@
 
 ```mermaid
 flowchart LR
-    ISSUE["GitHub issue <br/> test:repeat"] --> RUN["lnxdev-mcp-issues <br/> finds the issue"]
-    RUN --> MAIN["MAIN MCP <br/> registers the job, <br/> reserves the board"]
+    ISSUE["GitHub issue <br/> REQUEST <br/> test:repeat"] --> RUN["lnxdev-mcp-issues <br/> brings the request"]
+    RUN -->|request| MAIN["MAIN MCP <br/> registers the issue, <br/> gives the board, <br/> keeps the answer"]
     MAIN --> PR["Pipeline Runner <br/> repeats the test <br/> or the pipeline"]
     PR --> OK{"All passed?"}
     OK -->|yes| PASS["test:passed"]
@@ -30,10 +30,21 @@ flowchart LR
     | Step | Who does it |
     |---|---|
     | 1. Find the issue | `lnxdev-mcp-issues` on the server asks GitHub every 10 minutes. No AI agent and no SSH is needed |
-    | **2. Reserve the board** | The **Main MCP**. If another job uses the board, a pipeline is tried again after 10 minutes, and a test waits for its instrument up to 10 minutes |
+    | **2. Take the request** | The **Main MCP** registers the issue and gives the board. If another job uses the board, a pipeline is tried again after 10 minutes, and a test waits for its instrument up to 10 minutes |
     | 3. Build, flash, test | The Pipeline Runner |
     | **4. Show status and result** | The **Main MCP**: `get_job_status` and `get_job_results` show this job to every agent |
-    | 5. Answer | A comment in the issue. Failures are summarized by the local LLM |
+    | 5. Answer | The Main MCP keeps the answer until GitHub has it: a comment and a label. Failures are summarized by the local LLM |
+
+!!! info "GitHub only makes the request"
+    The **Main MCP** knows the real state. The labels in the issue only show it:
+
+    | What happens | Main MCP | GitHub |
+    |---|---|---|
+    | The runs have started | The issue is in use, with its `RUN_ID`, see `get_job_status` | `test:running` |
+    | **The server stops during the runs** | Still knows the issue | At the next start of `lnxdev-mcp-issues`: `needs-agent`, with a comment that the runs were interrupted |
+    | **No internet when the runs end** | Keeps the answer | The next start sends it. No test runs again for that |
+    | An AI agent analyzes the issue | Reserved with `lock_device("issue-104")` | The tests of this issue wait |
+    | Later | `get_job_results` and `report.json` name the `issue` of each job | The comment names the result |
 
 !!! info "Terms"
     | Term | Meaning |

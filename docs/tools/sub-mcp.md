@@ -89,7 +89,7 @@ flowchart LR
     | **Git MCP** | Your folder on the server | Commit and push | It would be the Main MCP | Does not exist: the command `git` does it |
     | **GitHub MCP** | The website GitHub | Issues, and pull requests if allowed | The AI agent, through SSH | **Works**, the official one |
 
-    The GitHub MCP works **without the Main MCP**, because it uses no board. Only a test that an issue starts needs the Main MCP: `lnxdev-mcp-issues` reserves the board there.
+    The GitHub MCP works **without the Main MCP**, because it uses no board. An issue is only a **request**: `lnxdev-mcp-issues` brings it to the Main MCP, which registers it and gives the board, see [GitHub Issue-driven Workflow](repeat-tests.md).
 
     More in [Git MCP](#git-mcp) and [GitHub MCP](github-mcp.md).
 

@@ -12,7 +12,7 @@ from pathlib import Path
 import pytest
 from mcp.server.mcpserver.exceptions import ToolError
 
-from main_mcp.locks import LockManager
+from main_mcp.locks import LockManager, main_client
 from pipeline_runner import github, issues
 
 TESTS = Path(__file__).parents[1] / "pytest"
@@ -54,6 +54,8 @@ def issue_write(owner: str, repo: str, method: str, issue_number: int, labels: l
 
 @mcp.tool()
 def add_issue_comment(owner: str, repo: str, issue_number: int, body: str) -> str:
+    if (folder / "offline").exists():
+        raise RuntimeError("no internet")
     log("add_issue_comment", body=body)
     return "{{}}"
 
@@ -64,9 +66,9 @@ mcp.run("stdio")
 
 @pytest.fixture
 def run(tmp_path):
-    def _run(labels, settings=""):
+    def _run(labels, settings="", state="test:repeat"):
         (tmp_path / "github.log").write_text("")
-        (tmp_path / "labels.json").write_text(json.dumps(["test:repeat", *labels]))
+        (tmp_path / "labels.json").write_text(json.dumps([state, *labels]))
         server = tmp_path / "tools" / "github-mcp-server"
         server.parent.mkdir(exist_ok=True)
         server.write_text(FAKE.format(python=sys.executable, folder=tmp_path))
@@ -110,7 +112,8 @@ repeat = 6
         assert result.returncode == 0, result.stderr
         calls = [json.loads(line) for line in (tmp_path / "github.log").read_text().splitlines()]
         assert all(call["arguments"] == ["stdio", "--toolsets", "issues"] and call["token"] == "secret" for call in calls)
-        assert calls[0]["repo"] == "owner/name" and calls[0]["fields"] == ["number", "labels", "updated_at"]  # never the text
+        [asked] = [call for call in calls if call["tool"] == "list_issues"]
+        assert asked["repo"] == "owner/name" and asked["fields"] == ["number", "labels", "updated_at"]  # never the text
         edits = [call["labels"] for call in calls if call["tool"] == "issue_write"]
         comments = [call["body"] for call in calls if call["tool"] == "add_issue_comment"]
         return result.stdout, edits, comments
@@ -177,6 +180,49 @@ def test_success_and_busy_device(run, tmp_path, monkeypatch):
     output, edits, comments = run(["pipeline:good"])
     locks.release("board-a")
     assert "waiting" in output and not edits and not comments
+
+
+def test_main_mcp_keeps_what_github_has_to_get(run, tmp_path, monkeypatch):
+    """GitHub only makes the request: the answer is not lost, and an issue never says "running" when nothing runs."""
+    run(["pipeline:good", "repeat:2"])
+    monkeypatch.setenv("LNXDEV_MCP_CONFIG", str(tmp_path / "devices.toml"))
+    main = main_client()
+    [job] = main.request("results")["jobs"]
+    [report] = (tmp_path / "result").glob(f"*/{job['run_id']}/report.json")
+    assert job["issue"] == json.loads(report.read_text())["issue"] == 7
+    assert "| ISSUE_ID | #7 |" in report.with_suffix(".md").read_text()
+    assert main.request("issues")["issues"] == []
+
+    (tmp_path / "offline").touch()  # GitHub cannot be reached when the runs are finished
+    output, edits, comments = run(["pipeline:good", "repeat:2"])
+    assert "the next start answers" in output and not comments and edits == [["pipeline:good", "repeat:2", "test:running"]]
+    [kept] = main.request("issues")["issues"]
+    assert kept["number"] == 7 and kept["label"] == "test:passed" and "2 of 2 runs passed" in kept["answer"]
+    (tmp_path / "offline").unlink()
+    output, edits, [comment] = run(["pipeline:good"], state="test:running")
+    assert output == "#7: test:passed, answered later\n" and comment == kept["answer"]
+    assert edits == [["pipeline:good", "test:passed"]] and main.request("issues")["issues"] == []
+
+    issues.register(7, "needs-agent", issues.INTERRUPTED)  # the runner was killed during the runs
+    output, edits, [comment] = run(["pipeline:good"], state="test:running")
+    assert comment == issues.INTERRUPTED and edits == [["needs-agent", "pipeline:good"]]
+
+    issues.register(7, "needs-agent", issues.INTERRUPTED)  # killed before the first run: it simply runs now
+    output, _, [comment] = run(["pipeline:good", "repeat:2"])
+    assert output == "#7: test:passed\n" and "2 of 2 runs passed" in comment
+
+
+def test_an_issue_that_an_agent_works_on_waits(run, tmp_path, monkeypatch):
+    from sub_mcp.boards.devices import lock_name
+
+    run([])  # writes the settings
+    monkeypatch.setenv("LNXDEV_MCP_CONFIG", str(tmp_path / "devices.toml"))
+    assert lock_name("issue-7") == "issue/7" and lock_name("issue-x") == "issue-x"
+    locks = LockManager(lambda _: None)
+    locks.acquire(lock_name("issue-7"), "claude", "analyze", 60)
+    output, edits, comments = run(["pipeline:good"])
+    locks.release("issue/7")
+    assert "waiting" in output and "claude" in output and not edits and not comments
 
 
 @pytest.mark.parametrize("labels", [["pipeline:secret"], ["pipeline:../x"], ["pipeline:single"], ["id:CT-A-001; x"], ["id:DV-ERC-001"], ["pipeline:PCB-Check"], ["id:CT-UART-001", "mode:hil"], [], ["pipeline:good", "pipeline:flaky"],
