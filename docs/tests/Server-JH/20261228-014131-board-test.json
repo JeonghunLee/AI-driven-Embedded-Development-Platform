@@ -1,0 +1,114 @@
+{
+  "run_id": "20261228-014131-board-test",
+  "server": "Server-JH",
+  "kind": "test",
+  "pipeline": "CT-DIGILENT-002",
+  "test_id": "CT-DIGILENT-002",
+  "fixture_mode": "hil",
+  "board": "HIL digilent",
+  "target_board": "none",
+  "equipment": "digilent",
+  "hw_ids": [],
+  "source": "not in Git yet",
+  "environment": {
+    "Server": "Server-JH",
+    "Server OS": "Ubuntu 24.04.3 LTS, x86_64, kernel 6.6.87.2-microsoft-standard-WSL2",
+    "Server hardware": "Intel(R) Core(TM) i7-9750H CPU @ 2.60GHz, 12 threads, 16 GiB, WSL on a Windows PC",
+    "Server software": "v0.16.1 + 14 commits (2ccf2d7)",
+    "**BOARD_ID**": "none",
+    "HW_ID": "-",
+    "Source of the board": "not in Git yet",
+    "Equipment": "digilent",
+    "Fixture Mode": "hil"
+  },
+  "interval_seconds": 0,
+  "builds": {},
+  "ci_cd": {},
+  "started": "2026-12-28T01:41:31+09:00",
+  "ended": "2026-12-28T01:41:45+09:00",
+  "total_seconds": 13.7,
+  "last_run_seconds": 4.4,
+  "statistics": {
+    "runs": 3,
+    "failed_runs": 0,
+    "failure_percent": 0.0,
+    "lowest_percent": 0,
+    "highest_percent": 56.2,
+    "failures_by_step": {}
+  },
+  "failed_steps": [],
+  "last_run": [
+    {
+      "step": "test.mock",
+      "status": "passed",
+      "seconds": 1.6,
+      "values": {},
+      "started": "2026-12-28T01:41:41+09:00",
+      "log": "run-003-test-mock.log",
+      "json": "run-003-test-mock.json",
+      "tests": []
+    },
+    {
+      "step": "test.tests",
+      "status": "passed",
+      "seconds": 2.7,
+      "values": {},
+      "started": "2026-12-28T01:41:42+09:00",
+      "log": "run-003-test-tests.log",
+      "json": "run-003-test-tests.json",
+      "tests": [
+        "CT-DIGILENT-002"
+      ]
+    }
+  ],
+  "tests": {
+    "CT-DIGILENT-002": {
+      "mode": "hil",
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 0.567,
+      "values": {
+        "ch1_offset_v": [
+          -0.003052666582841335,
+          0.0032186649277499463,
+          -0.001054589105712961
+        ],
+        "ch1_noise_v": [
+          0.004611850302158658,
+          0.00563396489253276,
+          0.00563396489253276
+        ],
+        "ch2_offset_v": [
+          -0.01177703341544267,
+          0.0030652970024526442,
+          -0.005948859899750498
+        ],
+        "ch2_noise_v": [
+          0.006884873948903177,
+          0.010391349325761018,
+          0.010391349325761018
+        ],
+        "samples": [
+          8192,
+          8192,
+          8192
+        ],
+        "sample_rate": [
+          1000000.0,
+          1000000.0,
+          1000000.0
+        ]
+      },
+      "description": "Capture both oscilloscope channels with open inputs",
+      "category": "functional",
+      "fixture_id": "",
+      "picture": "The noise of an input with nothing connected. It should stay close to 0 V. A large wave means that a wire is still connected and works as an antenna.",
+      "sources": "",
+      "why": "",
+      "measured": "",
+      "terms": {},
+      "hw_ids": []
+    }
+  }
+}
