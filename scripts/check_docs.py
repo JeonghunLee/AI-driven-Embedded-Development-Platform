@@ -3,7 +3,7 @@
     python scripts/check_docs.py
 
 It finds commands, their options, MCP tools and their number, IDs, settings, fields of the results and of the issue forms, pages without an entry in the menu, modules, scripts, and pipelines that do not exist or are missing, wrong numbers of tests,
-old names, and links with another name than the menu. It also finds options of a step, tools for --with, virtual boards, and examples
+old names, and links with another name than the menu. It also finds pictures that are not readable in the dark mode, options of a step, tools for --with, virtual boards, and examples
 of settings that the source has and the lists in the documents do not.
 """
 
@@ -153,6 +153,9 @@ def pictures_and_examples() -> list[str]:
                 tomllib.loads("\n".join(line.removeprefix(entry[1]) for line in entry[2].split("\n")))
             except tomllib.TOMLDecodeError as exc:
                 found.append(f"{name}:{page[:entry.start()].count(chr(10)) + 1}: the example is no TOML: {exc}")
+        for number, line in enumerate(page.split("\n"), 1):  # Material makes the text light in the dark mode, so it needs a transparent fill
+            if re.match(r"\s*(classDef|style) ", line) and re.search(r"fill:#(?![0-9a-fA-F]{8}\b)|[ ,]color:", line):
+                found.append(f"{name}:{number}: the text of the picture is not readable in the dark mode: use a transparent fill such as #1c7ed633, and no color")
         if '!!! success "Next"' not in page and not name.startswith("docs/tests/"):
             found.append(f'{name}: the box "Next" is missing')
     return found
