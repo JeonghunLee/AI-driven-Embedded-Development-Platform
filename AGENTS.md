@@ -30,6 +30,7 @@ python -m pytest
 ## Working Rules
 
 - Change only what was requested.
+- Get the approval of the user before each change of the project source: say what you want to change and why, and wait. One approval is for one change, also when CI/CD/CT has failed after it.
 - Use the Linux CLI directly for file management, Git, builds, and unit tests. Use MCP tools for hardware, test equipment, shared resources, and external services.
 - Give every easy task to the local LLM first, as described in [Division of Work](#division-of-work).
 - Work in two ways: **1. pipelines** for known steps that repeat, **2. MCP tools** for a single new question. Prefer a pipeline.
