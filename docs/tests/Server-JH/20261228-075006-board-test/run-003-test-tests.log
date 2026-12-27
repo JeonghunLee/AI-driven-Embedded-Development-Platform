@@ -1,0 +1,5 @@
+.                                                                        [100%]
+PASS CT-PROFILE-002 HIL
+  wrong_answers 0
+  functions 50.00% PyTuple_Pack (python3.12); 50.00% 0x00000000001f6891 (python3.12)
+1 passed in 4.12s

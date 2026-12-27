@@ -1,0 +1,5 @@
+.                                                                        [100%]
+PASS CT-PROFILE-002 MOCK
+  wrong_answers 0
+  functions 61.50% _PyEval_EvalFrameDefault (python3.12); 20.10% read (libc.so.6)
+1 passed in 0.20s
