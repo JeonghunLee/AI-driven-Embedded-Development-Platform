@@ -34,7 +34,7 @@
 | **`CI_ID`** with its environment, **`CD_ID`** with its flash settings | Works | **Real** ESP32 |
 | **`BUG_ID`** and **`PATCH_ID`** | Works | **Real** ESP32 |
 | [Pipelines](../tools/pipeline.md), also repeated | Works | **Real** ESP32 |
-| CI/CD Request on GitHub | Works | Only in the tests of the server |
+| CI/CD Request on GitHub | Works | A real issue, [#102](https://github.com/JeonghunLee/MCP-based-Linux-Development-Server/issues/102), with the virtual ESP32 |
 
 ## Boards and Instruments
 
