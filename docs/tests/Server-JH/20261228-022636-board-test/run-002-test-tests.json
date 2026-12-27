@@ -1,0 +1,64 @@
+{
+  "run_id": "20261228-022636-board-test",
+  "server": "Server-JH",
+  "started": "2026-12-28T02:26:37+09:00",
+  "step": "test.tests",
+  "status": "passed",
+  "seconds": 1.6,
+  "values": {},
+  "tests": {
+    "CT-NETWORK-001": {
+      "mode": "mock",
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 0.0,
+      "values": {
+        "bytes_transferred": [
+          33,
+          33,
+          33
+        ],
+        "packet_count": [
+          1,
+          1,
+          1
+        ],
+        "latency_ms": [
+          1.25,
+          1.25,
+          1.25
+        ],
+        "integrity_error": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "port": [
+          9000,
+          9000,
+          9000
+        ]
+      },
+      "description": "Send a network packet and read it back",
+      "category": "communication",
+      "fixture_id": "",
+      "picture": "",
+      "sources": "",
+      "why": "",
+      "measured": "",
+      "terms": {},
+      "hw_ids": []
+    }
+  },
+  "failure": "",
+  "issues": [
+    {
+      "level": "error",
+      "line": 6,
+      "count": 1,
+      "text": "integrity_error 0.0"
+    }
+  ],
+  "log": "run-002-test-tests.log"
+}
