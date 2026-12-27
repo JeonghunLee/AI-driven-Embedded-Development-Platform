@@ -4,6 +4,7 @@ This branch belongs to Server-JH: only this server writes here. Do not merge, ed
 
 | Job | Server | CT_ID or DV_ID | Test Pipeline | Board | Result | Failed runs |
 |---|---|---|---|---|---|---|
+| [20261228-022646-board-test](docs/tests/Server-JH/20261228-022646-board-test.md) | Server-JH | CT-NETWORK-002 | - | MOCK | **passed** | 0 of 2 |
 | [20261228-022636-board-test](docs/tests/Server-JH/20261228-022636-board-test.md) | Server-JH | CT-NETWORK-001 | - | MOCK | **passed** | 0 of 2 |
 | [20261228-022624-board-test](docs/tests/Server-JH/20261228-022624-board-test.md) | Server-JH | CT-JTAG-004 | - | MOCK | **passed** | 0 of 2 |
 | [20261228-022612-board-test](docs/tests/Server-JH/20261228-022612-board-test.md) | Server-JH | CT-JTAG-003 | - | MOCK | **passed** | 0 of 2 |
@@ -103,6 +104,5 @@ This branch belongs to Server-JH: only this server writes here. Do not merge, ed
 | [20261228-020344-PL-Crash-Report](docs/tests/Server-JH/20261228-020344-PL-Crash-Report.md) | Server-JH | - | PL-Crash-Report | MOCK BD-Sim-1 | **passed** | 0 of 2 |
 | [20261228-020335-PL-C-Profile](docs/tests/Server-JH/20261228-020335-PL-C-Profile.md) | Server-JH | - | PL-C-Profile | no board | **passed** | 0 of 2 |
 | [20261228-020323-PL-C-Check](docs/tests/Server-JH/20261228-020323-PL-C-Check.md) | Server-JH | - | PL-C-Check | no board | **passed** | 0 of 2 |
-| [20261228-020313-PL-server-check](docs/tests/Server-JH/20261228-020313-PL-server-check.md) | Server-JH | - | PL-server-check | no board | **passed** | 0 of 2 |
 
-The latest 100 of 266 reports. All are in `docs/tests`.
+The latest 100 of 267 reports. All are in `docs/tests`.

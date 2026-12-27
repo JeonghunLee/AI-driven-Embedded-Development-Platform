@@ -1,0 +1,42 @@
+{
+  "run_id": "20261228-022646-board-test",
+  "server": "Server-JH",
+  "started": "2026-12-28T02:26:48+09:00",
+  "step": "test.tests",
+  "status": "passed",
+  "seconds": 1.5,
+  "values": {},
+  "tests": {
+    "CT-NETWORK-002": {
+      "mode": "mock",
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 0.0,
+      "values": {
+        "connections": [
+          5,
+          5,
+          5
+        ],
+        "slowest_connection_ms": [
+          1.25,
+          1.25,
+          1.25
+        ]
+      },
+      "description": "Connect 5 times to the SSH port of the target board, and record the packets and the CPU time",
+      "category": "communication",
+      "fixture_id": "FIXTURE-014",
+      "picture": "",
+      "sources": "",
+      "why": "",
+      "measured": "",
+      "terms": {},
+      "hw_ids": []
+    }
+  },
+  "failure": "",
+  "issues": [],
+  "log": "run-002-test-tests.log"
+}
