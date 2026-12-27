@@ -1,0 +1,44 @@
+{
+  "run_id": "20261228-013935-PL-FPGA-Check",
+  "server": "Server-JH",
+  "started": "2026-12-28T01:40:11+09:00",
+  "step": "test.signals",
+  "status": "passed",
+  "seconds": 2.2,
+  "values": {},
+  "tests": {
+    "DV-RTL-005": {
+      "mode": "mock",
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 0.586,
+      "values": {
+        "megabytes_per_second_without_pauses": [
+          49.2,
+          49.2,
+          49.2
+        ],
+        "samples": [
+          32,
+          32,
+          32
+        ]
+      },
+      "description": "FIFO of an FT2232H and a simulated FPGA: signals inside the FPGA are recorded and sent",
+      "category": "functional",
+      "fixture_id": "FIXTURE-022",
+      "picture": "The pins between the adapter and the FPGA; low means active. The FPGA reads while oe_n and rd_n are low, and writes while wr_n is low. oe_n and wr_n must never be low together, because then two outputs would work against each other.",
+      "sources": "",
+      "why": "",
+      "measured": "",
+      "terms": {},
+      "hw_ids": [
+        "HW-FIFO-001"
+      ]
+    }
+  },
+  "failure": "",
+  "issues": [],
+  "log": "run-002-test-signals.log"
+}
