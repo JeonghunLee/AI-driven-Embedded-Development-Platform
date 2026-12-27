@@ -1,0 +1,10 @@
+DV-DRC-006, mock: PASS after 0.151 s, ended 2026-12-28 08:54:16
+
+--- Steps of the test ---
+PASS No pin is lost
+PASS Every connection is the same
+PASS Two exchanged pins are found
+
+--- Values ---
+pins = 5576
+connections = 1054

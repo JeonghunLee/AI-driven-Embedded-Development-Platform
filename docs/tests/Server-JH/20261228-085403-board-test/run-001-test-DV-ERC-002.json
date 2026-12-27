@@ -1,0 +1,50 @@
+{
+  "run_id": "20261228-085403-board-test",
+  "server": "Server-JH",
+  "test_id": "DV-ERC-002",
+  "status": "PASS",
+  "mode": "mock",
+  "seconds": 5.44,
+  "category": "functional",
+  "fixture_id": "FIXTURE-039",
+  "ended": "2026-12-28T08:54:10+09:00",
+  "interfaces": [],
+  "equipments": [],
+  "tools": [
+    "KiCad",
+    "Cross Section",
+    "ngspice"
+  ],
+  "metrics": {
+    "i2c_lines": 36,
+    "supplies": 17
+  },
+  "statistics": {},
+  "sub_tests": [
+    {
+      "name": "Board of TI: every I2C line has a pull-up resistor",
+      "status": "PASS"
+    },
+    {
+      "name": "Board of TI: every supply has a capacitor",
+      "status": "PASS"
+    },
+    {
+      "name": "Own board without HDMI: every I2C line has a pull-up resistor",
+      "status": "PASS"
+    },
+    {
+      "name": "Own board without HDMI: every supply has a capacitor",
+      "status": "PASS"
+    },
+    {
+      "name": "A pull-up resistor that is taken out is found",
+      "status": "PASS"
+    },
+    {
+      "name": "Capacitors that are taken out are found",
+      "status": "PASS"
+    }
+  ],
+  "log": "run-001-test-DV-ERC-002.log"
+}

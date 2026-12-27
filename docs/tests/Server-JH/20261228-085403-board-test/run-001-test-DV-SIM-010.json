@@ -1,0 +1,66 @@
+{
+  "run_id": "20261228-085403-board-test",
+  "server": "Server-JH",
+  "test_id": "DV-SIM-010",
+  "status": "PASS",
+  "mode": "mock",
+  "seconds": 0.572,
+  "category": "functional",
+  "fixture_id": "FIXTURE-039",
+  "ended": "2026-12-28T08:54:16+09:00",
+  "interfaces": [],
+  "equipments": [],
+  "tools": [
+    "KiCad",
+    "Cross Section",
+    "ngspice"
+  ],
+  "metrics": {
+    "largest_difference_percent": 3.6
+  },
+  "statistics": {},
+  "sub_tests": [
+    {
+      "name": "All kinds of tracks are calculated",
+      "status": "PASS",
+      "capture": "run-001-test-DV-SIM-010-1.svg"
+    },
+    {
+      "name": "LPDDR4 data: 40 ohm",
+      "status": "PASS"
+    },
+    {
+      "name": "Single track, inside: 50 ohm",
+      "status": "PASS"
+    },
+    {
+      "name": "Single track, outside: 50 ohm",
+      "status": "PASS"
+    },
+    {
+      "name": "LPDDR4 clock: 66 ohm",
+      "status": "PASS"
+    },
+    {
+      "name": "LPDDR4 strobe: 80 ohm",
+      "status": "PASS"
+    },
+    {
+      "name": "USB, inside: 90 ohm",
+      "status": "PASS"
+    },
+    {
+      "name": "USB: 90 ohm",
+      "status": "PASS"
+    },
+    {
+      "name": "Cameras, inside: 100 ohm",
+      "status": "PASS"
+    },
+    {
+      "name": "HDMI and cameras: 100 ohm",
+      "status": "PASS"
+    }
+  ],
+  "log": "run-001-test-DV-SIM-010.log"
+}
