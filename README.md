@@ -6,6 +6,7 @@ This branch belongs to Server-JH: only this server writes here. Do not merge, ed
 |---|---|---|---|---|---|---|
 | [20261228-005752-CD-ESP32-002](docs/tests/Server-JH/20261228-005752-CD-ESP32-002.md) | Server-JH | - | CD-ESP32-002 | MOCK BD-Sim-ESP32 | **passed** | 0 of 1 |
 | [20261228-005731-CI-ESP32-002](docs/tests/Server-JH/20261228-005731-CI-ESP32-002.md) | Server-JH | - | CI-ESP32-002 | no board | **passed** | 0 of 1 |
+| [20261228-005721-board-test](docs/tests/Server-JH/20261228-005721-board-test.md) | Server-JH | DV-DRC-006,DV-DRC-007,DV-DRC-008,DV-SIM-010 | - | MOCK | **passed** | 0 of 1 |
 | [20261228-005721-CD-HELLO-001](docs/tests/Server-JH/20261228-005721-CD-HELLO-001.md) | Server-JH | - | CD-HELLO-001 | MOCK BD-Sim-1 | **passed** | 0 of 1 |
 | [20261228-005711-CI-HELLO-001](docs/tests/Server-JH/20261228-005711-CI-HELLO-001.md) | Server-JH | - | CI-HELLO-001 | no board | **passed** | 0 of 1 |
 | [20261228-005538-PL-PCB-Check](docs/tests/Server-JH/20261228-005538-PL-PCB-Check.md) | Server-JH | - | PL-PCB-Check | no board | **passed** | 0 of 3 |
