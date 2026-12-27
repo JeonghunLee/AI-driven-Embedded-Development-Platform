@@ -54,6 +54,17 @@ Each kind of work has an ID of its own:
     | **Each one can be used again** | One `CI_ID` for several boards, one `TEST_ID` in several pipelines |
     | **A failure says where it belongs** | `CI-ESP32-001` failed: the source. `CD-ESP32-001` failed: the connection to the board |
 
+!!! question "Why TEST_ID, and not CT_ID"
+    CI and CD are **one job** each: build this source, flash this board. CT is **divided into many small tests**, and each one has its own ID:
+
+    | Divided by | Example |
+    |---|---|
+    | **Function** | `CT-UART-*`, `CT-JTAG-*`, `CT-NETWORK-*`, `CT-PROFILE-*` |
+    | **Single check** | `CT-UART-001`, `CT-UART-002`, ... |
+    | **With or without hardware** | The same `TEST_ID` as `mock` or `hil` |
+
+    So a failure names the exact check, only this one is repeated, and one `TEST_ID` fits into several pipelines. `CT` is the stage, and `TEST_ID` is a single test in it.
+
 ### Combine Them
 
 A `PIPELINE_ID` contains what you want:
