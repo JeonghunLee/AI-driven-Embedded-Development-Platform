@@ -378,13 +378,13 @@ class JobList(Generic[Result]):
         with self._lock:
             if sum(not job.done for job in self._jobs.values()) >= MAX_UNFINISHED_JOBS:
                 raise ToolError(f"{MAX_UNFINISHED_JOBS} jobs are waiting already. Collect their results first.")
-            job_id = len(self._jobs) + 1
-            self._jobs[job_id] = Job(function)
-            return job_id
+            run_id = len(self._jobs) + 1
+            self._jobs[run_id] = Job(function)
+            return run_id
 
-    def result(self, job_id: int, wait_seconds: float) -> Result | None:
+    def result(self, run_id: int, wait_seconds: float) -> Result | None:
         with self._lock:
-            job = self._jobs.get(job_id)
+            job = self._jobs.get(run_id)
         if job is None:
-            raise ToolError(f"No job {job_id} in this connection.")
+            raise ToolError(f"No job {run_id} in this connection.")
         return job.result(wait_seconds)

@@ -60,8 +60,8 @@ def delegate(connect, **arguments):
             started = await claude.call_tool("delegate_work", arguments_)
             if started.is_error:
                 return started.content[0].text
-            job_id = started.structured_content["job_id"]
-            done = await claude.call_tool("get_delegated_work", {"job_id": job_id, "wait_seconds": 20})
+            run_id = started.structured_content["run_id"]
+            done = await claude.call_tool("get_delegated_work", {"run_id": run_id, "wait_seconds": 20})
             assert not done.is_error, done.content
             return done.structured_content["result"]
 
@@ -174,10 +174,10 @@ def test_jobs_lock_the_device_and_take_turns(connect, board_pipeline):
     async def scenario():
         async with connect("claude") as claude, connect("codex") as codex:
             jobs = [
-                (client, (await call(client, "delegate_work", pipeline="board", repeat=2))["job_id"])
+                (client, (await call(client, "delegate_work", pipeline="board", repeat=2))["run_id"])
                 for client in (claude, claude, codex)
             ]
-            results = [await call(client, "get_delegated_work", job_id=job, wait_seconds=30) for client, job in jobs]
+            results = [await call(client, "get_delegated_work", run_id=job, wait_seconds=30) for client, job in jobs]
             assert all(result["result"]["passed"] for result in results), results
             texts = [[entry["text"] for entry in result["record"]["results"]] for result in results]
             assert texts[0][0] == "board-a is locked for this job."
@@ -202,7 +202,7 @@ def test_agent_keeps_its_own_lock(connect, board_pipeline):
                 while await holder(claude) != "local LLM for claude":
                     await asyncio.sleep(0.02)
             await call(claude, "lock_device", device="board-a", purpose="debug")
-            done = await call(claude, "get_delegated_work", job_id=job["job_id"], wait_seconds=20)
+            done = await call(claude, "get_delegated_work", run_id=job["run_id"], wait_seconds=20)
             assert done["result"]["passed"] and await holder(claude) == "claude"
 
     asyncio.run(scenario())

@@ -45,7 +45,7 @@ def ollama(tmp_path, connect):
 async def ask(client, task, priority="normal"):
     result = await client.call_tool("ask_local_llm", {"task": task, "text": "x", "priority": priority})
     assert not result.is_error, result.content
-    return result.structured_content["job_id"]
+    return result.structured_content["run_id"]
 
 
 async def jobs(client):
@@ -75,8 +75,8 @@ def test_order_across_agents(connect, ollama, tmp_path, queue, expected):
                 ("codex", "b", "waiting"),
                 ("codex", "high", "waiting"),
             ]
-            for client, job_id in ((codex, last), (codex, 1), (claude, 2)):
-                done = await client.call_tool("get_local_llm_result", {"job_id": job_id, "wait_seconds": 20})
+            for client, run_id in ((codex, last), (codex, 1), (claude, 2)):
+                done = await client.call_tool("get_local_llm_result", {"run_id": run_id, "wait_seconds": 20})
                 record = done.structured_content["record"]
                 assert record["status"] == "finished" and [r["text"] for r in record["results"]] == ["the answer"]
                 assert record["requested_at"] <= record["started_at"] <= record["finished_at"]
@@ -99,7 +99,7 @@ def test_busy_queue_is_left_to_the_agent(connect, ollama, tmp_path):
             await ask(claude, "b")
             result = await codex.call_tool("ask_local_llm", {"task": "c", "text": "x"})
             assert result.is_error and "Do this task yourself" in result.content[0].text
-            await claude.call_tool("get_local_llm_result", {"job_id": 2, "wait_seconds": 20})
+            await claude.call_tool("get_local_llm_result", {"run_id": 2, "wait_seconds": 20})
             await ask(codex, "c")  # there is room again
 
     asyncio.run(scenario())
@@ -148,8 +148,8 @@ def test_jobs_of_a_killed_server_do_not_block_others(connect, ollama, tmp_path):
                     os.kill(json.loads(path.read_text())["pid"], signal.SIGKILL)
             except Exception:
                 pass  # the connection is gone
-            job_id = await ask(codex, "next")
-            done = await codex.call_tool("get_local_llm_result", {"job_id": job_id, "wait_seconds": 20})
+            run_id = await ask(codex, "next")
+            done = await codex.call_tool("get_local_llm_result", {"run_id": run_id, "wait_seconds": 20})
             assert done.structured_content["finished"]
             assert [(job["what"], job["status"]) for job in await jobs(codex)] == [
                 ("next", "finished"),

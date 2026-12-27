@@ -567,7 +567,7 @@ def get_local_llm() -> LocalLlm:
 
 @dataclass
 class LocalLlmJob:
-    job_id: int
+    run_id: int
     finished: bool
     record: JobRecord  # who asked, when, what, and the results
     result: LocalLlmResult | None  # None until the job has finished
@@ -612,22 +612,22 @@ def ask_local_llm(
         _add_answers(ticket, result)
         return result
 
-    job_id = _start("llm", llm_jobs, ticket, run)
-    return _llm_job(job_id, wait_seconds)
+    run_id = _start("llm", llm_jobs, ticket, run)
+    return _llm_job(run_id, wait_seconds)
 
 
 @mcp.tool(annotations=ToolAnnotations(read_only_hint=True))
 def get_local_llm_result(
-    job_id: int,
+    run_id: int,
     wait_seconds: Annotated[float, Field(ge=0, le=50, description="Wait this long for the job to finish")] = 0,
 ) -> LocalLlmJob:
     """Get the answers of a job started with ask_local_llm. Wait only when there is no other work left."""
-    return _llm_job(job_id, wait_seconds)
+    return _llm_job(run_id, wait_seconds)
 
 
-def _llm_job(job_id: int, wait_seconds: float) -> LocalLlmJob:
-    result = llm_jobs.result(job_id, wait_seconds)
-    return LocalLlmJob(job_id, result is not None, tickets["llm", job_id].record, result)
+def _llm_job(run_id: int, wait_seconds: float) -> LocalLlmJob:
+    result = llm_jobs.result(run_id, wait_seconds)
+    return LocalLlmJob(run_id, result is not None, tickets["llm", run_id].record, result)
 
 
 @dataclass
@@ -865,17 +865,17 @@ def run_test(
 
 @mcp.tool(annotations=ToolAnnotations(read_only_hint=True))
 def get_test_result(
-    job_id: int,
+    run_id: int,
     wait_seconds: Annotated[float, Field(ge=0, le=50, description="Wait this long for the end")] = 0,
 ) -> TestResult:
     """Get the result of run_test: how many runs failed, how likely a failure is, and the first errors."""
-    return test_jobs.result(job_id, wait_seconds)
+    return test_jobs.result(run_id, wait_seconds)
 
 
 @mcp.tool(annotations=ToolAnnotations(destructive_hint=True))
-def stop_test(job_id: int) -> TestResult:
+def stop_test(run_id: int) -> TestResult:
     """Stop the tests that run_test has started. The current run is not counted."""
-    return test_jobs.stop(job_id)
+    return test_jobs.stop(run_id)
 
 
 def _add_answers(ticket: Ticket, result: LocalLlmResult) -> None:
@@ -900,12 +900,12 @@ def _start(kind: str, jobs: JobList, ticket: Ticket, function: Callable) -> int:
         return result
 
     try:
-        job_id = jobs.start(run)
+        run_id = jobs.start(run)
     except ToolError as exc:
         ticket.finish(str(exc))
         raise
-    tickets[kind, job_id] = ticket
-    return job_id
+    tickets[kind, run_id] = ticket
+    return run_id
 
 
 @mcp.tool(annotations=ToolAnnotations(read_only_hint=True))
@@ -989,7 +989,7 @@ def collect_logs(
 
 @dataclass
 class DelegatedWork:
-    job_id: int
+    run_id: int
     finished: bool
     record: JobRecord  # who asked, when, what, and the results
     result: WorkResult | None  # None until the work is finished
@@ -1050,30 +1050,30 @@ def delegate_work(
     ticket = Ticket(llm, _agent(ctx), what, priority, waits=False)
     ticket.folder = results.folder
     device = _device_for(ticket, config.device)
-    job_id = _start(
+    run_id = _start(
         "work",
         work_jobs,
         ticket,
         lambda: finish_work(ticket, device, run, repeat, results, build, llm, changes, push),
     )
-    return _work(job_id, wait_seconds)
+    return _work(run_id, wait_seconds)
 
 
 @mcp.tool(annotations=ToolAnnotations(read_only_hint=True))
 def get_delegated_work(
-    job_id: int,
+    run_id: int,
     wait_seconds: Annotated[float, Field(ge=0, le=50, description="Wait this long for the work to finish")] = 0,
 ) -> DelegatedWork:
     """Get the result of delegate_work: the pipeline report, a summary of the problems, and the commit.
 
     Analyze from the errors and warnings in the report. The summary is unverified.
     """
-    return _work(job_id, wait_seconds)
+    return _work(run_id, wait_seconds)
 
 
-def _work(job_id: int, wait_seconds: float) -> DelegatedWork:
-    result = work_jobs.result(job_id, wait_seconds)
-    return DelegatedWork(job_id, result is not None, tickets["work", job_id].record, result)
+def _work(run_id: int, wait_seconds: float) -> DelegatedWork:
+    result = work_jobs.result(run_id, wait_seconds)
+    return DelegatedWork(run_id, result is not None, tickets["work", run_id].record, result)
 
 
 def _records() -> Records:

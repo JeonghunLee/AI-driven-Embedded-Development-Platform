@@ -25,7 +25,7 @@ from sub_mcp.local_llm.work import describe_problems
 class TestResult:
     __test__ = False  # not for pytest
 
-    job_id: int
+    run_id: int
     test_id: str
     board: str  # MOCK, or HIL with the instruments
     finished: bool
@@ -51,20 +51,20 @@ class TestJobs:
         self._jobs.append(_Job(config, repeat, interval))
         return len(self._jobs)
 
-    def result(self, job_id: int, wait_seconds: float = 0) -> TestResult:
-        job = self._find(job_id)
+    def result(self, run_id: int, wait_seconds: float = 0) -> TestResult:
+        job = self._find(run_id)
         job.thread.join(wait_seconds)
-        return job.result(job_id)
+        return job.result(run_id)
 
-    def stop(self, job_id: int) -> TestResult:
-        job = self._find(job_id)
+    def stop(self, run_id: int) -> TestResult:
+        job = self._find(run_id)
         job.stop()
-        return self.result(job_id, 10)
+        return self.result(run_id, 10)
 
-    def _find(self, job_id: int) -> "_Job":
-        if not 1 <= job_id <= len(self._jobs):
-            raise ToolError(f"No test job {job_id} in this connection.")
-        return self._jobs[job_id - 1]
+    def _find(self, run_id: int) -> "_Job":
+        if not 1 <= run_id <= len(self._jobs):
+            raise ToolError(f"No run {run_id} in this connection.")
+        return self._jobs[run_id - 1]
 
 
 class _Job:
@@ -104,10 +104,10 @@ class _Job:
             self._end.set()
             pipeline_runs.request_stop(self._run_id)
 
-    def result(self, job_id: int) -> TestResult:
+    def result(self, run_id: int) -> TestResult:
         reports = list(self._reports)
         return TestResult(
-            job_id, self._config.variables["TEST_ID"], board_label(self._config), not self.thread.is_alive(), self._repeat,
+            run_id, self._config.variables["TEST_ID"], board_label(self._config), not self.thread.is_alive(), self._repeat,
             len(reports), sum(not report.passed for report in reports),
             describe_statistics(measure(reports)) if reports else "no run has ended yet", str(self._results.path or ""),
             [line for line in test_table(self._results.tests) if line] if reports else [],

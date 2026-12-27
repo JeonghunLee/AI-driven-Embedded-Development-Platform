@@ -39,7 +39,7 @@ flowchart LR
     | In the picture | Meaning |
     |---|---|
     | **Main MCP** | Knows every board (`BOARD_ID`) and who uses it, and the results of all jobs (`JOB_ID`) |
-    | **SSH**, then **STDIO** | The agent runs on another PC. It starts `ssh`, which starts the program on the server and passes its input and output on. An agent on the server itself needs no SSH |
+    | **SSH**, then **STDIO** | The agent runs on another PC. It starts `ssh`, which starts the program on the server and passes its input and output on. |
     | `lnxdev-agent_mcp` | The part of the Main MCP that speaks STDIO, one for each agent. It has all tools |
     | `lnxdev-main_mcp` | The part that all agents share, so everybody sees the same status |
     | **The others** | Each one works only with the IDs of its own job |
@@ -75,13 +75,13 @@ A tool that starts work in the background returns a **short number**, so that th
 
 | Started with | Number | Ask with |
 |---|---|---|
-| `run_test` | `job_id`: 1, 2, ... | `get_test_result`, `stop_test` |
+| `run_test` | `run_id`: 1, 2, ... | `get_test_result`, `stop_test` |
 | `run_pipeline` | `run_id`: 1, 2, ... | `get_pipeline_result`, `stop_pipeline` |
 | `build_project` | `build_id`: 1, 2, ... | `get_build_status` |
-| `delegate_work` | `job_id`: 1, 2, ... | `get_delegated_work` |
-| `ask_local_llm`, `collect_logs` | `job_id`: 1, 2, ... | `get_local_llm_result` |
+| `delegate_work` | `run_id`: 1, 2, ... | `get_delegated_work` |
+| `ask_local_llm`, `collect_logs` | `run_id`: 1, 2, ... | `get_local_llm_result` |
 
-!!! warning "Do not give this number to report_bug"
+!!! warning "A run_id is not a JOB_ID"
     | | Short number | JOB_ID |
     |---|---|---|
     | Example | `1` | `20260115-100000-hello` |

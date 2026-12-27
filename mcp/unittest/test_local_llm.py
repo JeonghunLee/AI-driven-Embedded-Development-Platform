@@ -139,21 +139,21 @@ def test_agent_works_while_the_local_llm_is_busy(connect, ollama):
             first = await call("ask_local_llm", task="Count", text="slow-ish ERROR")
             second = await call("ask_local_llm", task="Count", text="ERROR ERROR")
             record = first.pop("record")
-            assert first == {"job_id": 1, "finished": False, "result": None}
+            assert first == {"run_id": 1, "finished": False, "result": None}
             assert (record["who"], record["what"], record["finished_at"]) == ("claude", "Count", None)
             assert not second["finished"]
 
             # Even while one call waits for the answer, other tools respond.
-            waiting = asyncio.create_task(call("get_local_llm_result", job_id=1, wait_seconds=10))
+            waiting = asyncio.create_task(call("get_local_llm_result", run_id=1, wait_seconds=10))
             await call("get_system_info")
             assert not (await call("lock_device", device="board-a", purpose="test")).get("finished")
             assert not waiting.done() and time.monotonic() - start < 1
 
             done = await waiting
             assert done["finished"] and done["result"]["answers"][0]["answer"] == "found 1"
-            done = await call("get_local_llm_result", job_id=2, wait_seconds=10)
+            done = await call("get_local_llm_result", run_id=2, wait_seconds=10)
             assert done["result"]["answers"][0]["answer"] == "found 2"
-            assert (await client.call_tool("get_local_llm_result", {"job_id": 9})).is_error
+            assert (await client.call_tool("get_local_llm_result", {"run_id": 9})).is_error
 
     asyncio.run(scenario())
 
@@ -168,8 +168,8 @@ def test_parallel_jobs(connect, ollama, tmp_path):
             start = time.monotonic()
             for _ in range(2):
                 await client.call_tool("ask_local_llm", {"task": "Count", "text": "slow-ish"})
-            for job_id in (2, 3):
-                result = await client.call_tool("get_local_llm_result", {"job_id": job_id, "wait_seconds": 10})
+            for run_id in (2, 3):
+                result = await client.call_tool("get_local_llm_result", {"run_id": run_id, "wait_seconds": 10})
                 assert result.structured_content["finished"]
             return time.monotonic() - start
 
