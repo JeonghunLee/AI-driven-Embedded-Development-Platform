@@ -49,6 +49,8 @@ def describe_step(step: PipelineStep) -> str:
         text = f"power {step.power}"
     elif step.gdb:
         text = f"GDB: {'; '.join(step.gdb)}"
+    elif step.measure:
+        text = f"measure with {step.measure}" + (f", {' '.join(step.channels)}" if step.channels else "")
     elif step.profile_seconds:
         text = f"profile for {step.profile_seconds:g} s"
     else:

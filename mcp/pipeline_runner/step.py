@@ -12,7 +12,8 @@ import sys
 USAGE = """step <name> <command> [arguments ...]     run a command
 step <name> --with TOOL <command>          run it with perf, memcheck, helgrind, massif, callgrind,
                                           gprof, uftrace,
-                                          strace, ltrace, gdb, time, vmstat, tcpdump, or usbmon
+                                          strace, ltrace, gdb, time, vmstat, pidstat, iostat,
+                                          tcpdump, usbmon, ftrace, bpftrace, or lttng
 step flash                                flash the firmware of the TOML file
 step <name> --expect TEXT [--send TEXT]   wait for a text on the UART
 step <name> --uart "COMMAND"              run a command on the console of the board
@@ -20,10 +21,12 @@ step <name> --ssh "COMMAND"               run a command on the board through SSH
 step <name> --power cycle|on|off|measure  use the power supply of the board
 step <name> --gdb "COMMAND" ...           run GDB commands, in this order
 step <name> --profile SECONDS             measure where the firmware spends its time
+step <name> --measure INSTRUMENT [--channels 1,2 or D0,A1]
+                                          measure with an instrument of "uses", and check it with --min and --max
 Also: --pause SECONDS before the step, --timeout SECONDS, --off-seconds SECONDS,
       --min NAME=NUMBER, --max NAME=NUMBER"""
 
-TEXTS = {"--expect": "expect", "--send": "send", "--power": "power", "--with": "profiler"}
+TEXTS = {"--expect": "expect", "--send": "send", "--power": "power", "--with": "profiler", "--measure": "measure"}
 NUMBERS = {"--profile": "profile_seconds", "--timeout": "timeout_seconds", "--pause": "pause_seconds", "--off-seconds": "off_seconds"}
 COMMANDS = {"--uart": "uart_command", "--ssh": "ssh_command"}
 
@@ -46,6 +49,8 @@ def parse(arguments: list[str]) -> tuple[str, dict]:
             entry[NUMBERS[option]] = float(value)
         elif option in COMMANDS:
             entry[COMMANDS[option]] = shlex.split(value)
+        elif option == "--channels":
+            entry["channels"] = value.split(",")
         elif option == "--gdb":
             entry.setdefault("gdb", []).append(value)
         elif option in ("--min", "--max"):

@@ -1,0 +1,61 @@
+"""Messages of the Linux kernel (dmesg), of this server or of a board. They come first when the kernel or a driver may be the cause."""
+
+import re
+import subprocess
+from dataclasses import dataclass
+
+from mcp.server.mcpserver.exceptions import ToolError
+
+LEVELS = ("emerg", "alert", "crit", "err", "warn", "notice", "info", "debug")
+COMMAND = ["dmesg", "-r"]  # raw: the level is a number, also with the dmesg of BusyBox on a board
+# The newest ones for a serial console, which carries only about 11 KB in a second.
+CONSOLE_COMMAND = ["sh", "-c", "dmesg -r | tail -n 300"]
+# Important although the kernel gives them a low level.
+IMPORTANT = re.compile(r"segfault|general protection|traps:|out of memory|oom-kill|i/o error|USB disconnect|vhci_hcd|link is down|hung task|watchdog", re.IGNORECASE)
+NOISE = re.compile(r"WSL \(\d+\) ERROR: CheckConnection")  # WSL looks for the internet again and again
+
+
+@dataclass
+class KernelMessage:
+    seconds: float  # since the start of the kernel
+    level: str
+    text: str
+
+
+def parse(text: str) -> list[KernelMessage]:
+    found = []
+    for line in text.splitlines():
+        if match := re.match(r"<(\d+)>\[\s*(\d+\.\d+)\]\s?(.*)", line):
+            number, seconds, message = match.groups()
+            if not NOISE.search(message):
+                found.append(KernelMessage(float(seconds), LEVELS[int(number) & 7], message[:500]))
+    return found
+
+
+def read_server() -> list[KernelMessage]:
+    try:
+        done = subprocess.run(COMMAND, stdin=subprocess.DEVNULL, capture_output=True, text=True, errors="replace", timeout=10)
+    except (OSError, subprocess.TimeoutExpired) as exc:
+        raise ToolError(f"Cannot run dmesg: {exc}") from exc
+    if done.returncode:
+        raise ToolError("This user may not read the messages of the kernel. On Ubuntu: sudo sysctl kernel.dmesg_restrict=0")
+    return parse(done.stdout)
+
+
+def select(messages: list[KernelMessage], level: str, since: float = -1) -> list[KernelMessage]:
+    """Return the messages of this level and the more important ones, after a time."""
+    lowest = LEVELS.index(level)
+    return [entry for entry in messages if entry.seconds > since and (LEVELS.index(entry.level) <= lowest or IMPORTANT.search(entry.text))]
+
+
+def as_text(messages: list[KernelMessage]) -> str:
+    return "".join(f"[{entry.seconds:12.6f}] {entry.level}: {entry.text}\n" for entry in messages)
+
+
+def last_moment() -> float | None:
+    """Return the time of the newest message, or None if they cannot be read."""
+    try:
+        messages = read_server()
+    except ToolError:
+        return None
+    return messages[-1].seconds if messages else -1

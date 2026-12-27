@@ -38,6 +38,8 @@ PARTS = {
     "Thermal Camera": {"field": "equipment", "hil": False},
     "iperf3": {"field": "profiler", "hil": False},
     "systemd-analyze": {"field": "profiler", "hil": False},
+    "cyclictest": {"field": "profiler", "hil": False},
+    "fio": {"field": "profiler", "hil": False},
 }
 
 Digilent = MockWaveFormsController | HILWaveFormsController

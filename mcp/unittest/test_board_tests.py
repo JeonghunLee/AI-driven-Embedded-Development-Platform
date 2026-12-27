@@ -35,7 +35,9 @@ def start(tmp_path, *arguments, ftdi="", devices=""):
 def test_all_tests_pass_with_mock(tmp_path, monkeypatch):
     monkeypatch.syspath_prepend(SOURCE)
     from profilers.boot_chart import missing_program as missing_systemd
+    from profilers.disk import missing_program as missing_fio
     from profilers.iperf import missing_program as missing_iperf
+    from profilers.latency import missing_program as missing_latency
     from sub_mcp.boards.known_tests import read_tests
     from test_tools import boards, copper, fields, radio, stackup, xyce
     from test_tools.fpga_simulation import missing_program
@@ -70,6 +72,10 @@ def test_all_tests_pass_with_mock(tmp_path, monkeypatch):
         skipped, results = skipped + 2, [result for result in results if result["test_id"] not in ("CT-PROFILE-007", "CT-PROFILE-008")]
     if missing_systemd() and "CI" not in os.environ:
         skipped, results = skipped + 1, [result for result in results if result["test_id"] != "CT-PROFILE-009"]
+    if missing_latency():  # also in CI, where real-time programs are not allowed
+        skipped, results = skipped + 1, [result for result in results if result["test_id"] != "CT-PROFILE-010"]
+    if missing_fio() and "CI" not in os.environ:
+        skipped, results = skipped + 1, [result for result in results if result["test_id"] != "CT-PROFILE-011"]
     count -= skipped
     assert skipped == sum(int(found) for _, output in runs for found in re.findall(r"(\d+) skipped", output))
     assert len(results) == count >= 52 and {(result["status"], result["mode"]) for result in results} == {("PASS", "mock")}

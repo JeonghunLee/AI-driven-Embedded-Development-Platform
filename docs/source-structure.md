@@ -82,8 +82,11 @@ The source is in `mcp/`, with `main_mcp/` for the Main MCP, `pipeline_runner/` f
 | | `qemu.py` | Virtual boards: Cortex-M3 and ESP32 |
 | `sub_mcp/build/` | `build_mcp.py` | The Build MCP: only the build steps of a pipeline |
 | | `build_state.py` | Tells whether the source has changed since the last run |
+| | `rtl_simulation.py` | Simulates Verilog with Icarus Verilog, and reads the waveform |
 | `sub_mcp/profiling/` | `profiling_mcp.py` | The Profiling MCP: single jobs without a board |
-| | `profiler.py` | CPU and memory use of processes |
+| | `kernel_log.py` | Kernel: messages of `dmesg`, of this server or of a board |
+| | `kernel_state.py` | Kernel: memory, load, heat, network, and USB from `/proc` and `/sys` |
+| | `profiler.py` | App: CPU and memory use of processes, and the profilers of `step --with` |
 | | `record.py` | Runs a command while another program records, such as `tcpdump` |
 | | `system.py` | CPU, memory, and system information |
 | `sub_mcp/monitor/` | `monitor_mcp.py` | The Monitor MCP: finds dead Sub MCPs, missing cables, and runs without progress |
@@ -95,6 +98,7 @@ The source is in `mcp/`, with `main_mcp/` for the Main MCP, `pipeline_runner/` f
 | `sub_mcp/equipment/` | `equipment_mcp.py` | The Equipment MCP: measurements of one reserved instrument |
 | | `scpi.py` | Controls power supplies |
 | | `digilent.py` | Measures with a Digilent device; it has no functions for outputs |
+| | `logic2.py`, `logic_capture.py` | Records with a Saleae through the program Logic 2, and reads edges and protocols |
 | | `capture_files.py`, `capture_svg.py`, `capture_vcd.py` | Save a recorded waveform as CSV, for MATLAB, as SVG, and for GTKWave |
 | | `thermal.py` | Analyzes the pictures of a thermal camera |
 | | `usb.py` | Tells apart FTDI chips and other USB adapters without opening them |

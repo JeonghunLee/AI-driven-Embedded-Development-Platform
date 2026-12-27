@@ -4,7 +4,7 @@
 
 !!! abstract "Profiler"
     Find out where **firmware** and **Linux processes** spend their time and memory, how fast the **network** is, and what is slow when a computer **starts**.
-    To find out what is **wrong** instead of slow, use the [Test Tools](test-tools.md).
+    To find out what is **wrong** instead of slow, use the [Test Tools](test-tools.md). Which one to use first is in [Linux Analysis](../linux-analysis.md).
 
 ```mermaid
 flowchart LR
@@ -57,18 +57,14 @@ flowchart LR
 |  | **How long does it take, and how much memory does it need?** | [time](#time) |
 |  | **Who asks for the memory?** | [massif](#massif) |
 | **[Server Monitors](#server-monitors)** | **Is the whole server busy?** | [vmstat](#vmstat) |
+|  | **Which process loads the processor and the disk, second by second?** | [pidstat](#pidstat), [iostat](#iostat) |
 |  | **Which process uses the most memory?** | [get_memory_usage](#get_memory_usage) |
+|  | **How fast is the disk?** | [fio](#fio) |
+| **[Kernel Profilers](#kernel-profilers)** | **How late does Linux react in the worst case?** | [cyclictest](#cyclictest) |
+|  | **Which program ran when, and which interrupts came?** | [ftrace](#ftrace), [LTTng](#lttng) |
+|  | **How long did each program wait for a processor?** | [bpftrace](#bpftrace) (eBPF) |
 | **[Network Profilers](#network-profilers)** | **How fast is the network, and is something lost?** | [iperf3](#iperf3) |
 | **[Boot Profilers](#boot-profilers)** | **What is slow when the computer starts?** | [bootchart](#bootchart) |
-
-These are **Planned**, and are not ready:
-
-| Profiler | Question | Status |
-|---|---|---|
-| `cyclictest` | How late does Linux react in the worst case? | **Planned** |
-| `fio` | How fast is the disk or the flash memory? | **Planned** |
-| `pidstat`, `iostat` | Which process loads the processor and the disk over time? | **Planned** |
-| `ftrace`, LTTng | What happens inside the kernel, and when? | **Planned**: needs an administrator |
 
 `--with` belongs to a [step of a pipeline](../tools/pipeline.md#steps). The most important lines are in the report, and the whole output is in `run-001/profiling/`. For a program on a Linux board, use `step load --ssh "..."`.
 
@@ -288,6 +284,39 @@ Shows the load of the whole computer while a step runs.
 | Use it when | A program is slow only sometimes |
 | Checked with | `CT-TOOL-002` |
 
+### pidstat
+
+Shows once a second how much each process uses the processor and the disk.
+
+| About | Details |
+|---|---|
+| **Pipeline** | `step load --with pidstat ./app` |
+| **Report shows** | The processes that needed the processor most on average, with their memory and what they wrote |
+| Use it when | Another program may disturb the test |
+| Package | `sysstat` |
+
+### iostat
+
+Shows once a second how busy each disk is.
+
+| About | Details |
+|---|---|
+| **Pipeline** | `step disk --with iostat ./app` |
+| **Report shows** | The busiest disks, and the slowest write |
+| Use it when | A program waits although the processor is free |
+| Package | `sysstat` |
+
+### fio
+
+Measures how fast the disk writes one large file, and reads small blocks at random places.
+
+| About | Details |
+|---|---|
+| **Test** | `lnxdev-board-test run CT-PROFILE-011` |
+| **Result** | Megabytes per second, reads per second, and the slowest read |
+| Use it when | Logs or results are written too slowly, or a memory card may be worn out |
+| Package | `fio` |
+
 ### get_memory_usage
 
 Lists the Linux processes that use the most memory.
@@ -305,6 +334,67 @@ Lists the Linux processes that use the most memory.
     | [Kernel dmesg 및 debug 관련정보](https://ahyuo79.blogspot.com/2016/02/kernel-message.html) | Messages of the kernel, `dmesg` |
 
     All posts: [Debug-Kernel](https://ahyuo79.blogspot.com/search/label/Debug-Kernel) · [Debug-Info](https://ahyuo79.blogspot.com/search/label/Debug-Info)
+
+## Kernel Profilers
+
+<br/>
+
+They look **inside the kernel**. Read [`dmesg`, `/proc`, and `/sys`](../linux-analysis.md#kernel-analysis) first: most causes are already there.
+
+!!! warning "Permissions, and what was tried"
+    | Profiler | Needs | Tried with the real program |
+    |---|---|---|
+    | `cyclictest` | Permission for real-time priority | No |
+    | `ftrace` | Access to `/sys/kernel/tracing` | No |
+    | `bpftrace` | `root` | No |
+    | LTTng | Its session daemon; `root` or the group `tracing` for events of the kernel | No |
+
+    Without the permission, the test is skipped or the step tells what is missing. `lnxdev-config --check` shows it for your server.
+
+### cyclictest
+
+Measures how late Linux wakes up a program that has to run every millisecond.
+
+| About | Details |
+|---|---|
+| **Test** | `lnxdev-board-test run CT-PROFILE-010` |
+| **Result** | The average and the longest delay in microseconds, and a picture of how often each delay was seen |
+| Look at | **The longest delay**, not the average: one late reaction is enough to miss a deadline |
+| Package | `rt-tests` |
+
+### ftrace
+
+Records which program runs when, and each interrupt. It is built into the kernel.
+
+| About | Details |
+|---|---|
+| **Pipeline** | `step late --with ftrace ./app` |
+| **Report shows** | How often each program got a processor, and the number of each interrupt |
+| Whole trace | `run-001/profiling/`, a file for `trace-cmd report` or KernelShark |
+| Package | `trace-cmd` |
+
+### bpftrace
+
+Uses **eBPF**: a small, checked program runs inside the kernel and adds up the times there, so that little data has to be saved.
+
+| About | Details |
+|---|---|
+| **Pipeline** | `step wait --with bpftrace ./app` |
+| **Report shows** | The programs that waited longest for a processor, with the longest and the average time |
+| Use it when | A program is late although it has little to compute |
+| Package | `bpftrace` |
+
+### LTTng
+
+Records events of the kernel and of your own app on one time line, also over a longer time.
+
+| About | Details |
+|---|---|
+| **Pipeline** | `step long --with lttng ./app` |
+| **Report shows** | The most frequent events |
+| Without `root` | Only the events that your app sends |
+| Look at the whole trace | [Trace Compass](https://ahyuo79.blogspot.com/2019/10/trace-compass.html), post in Korean |
+| Packages | `lttng-tools`, `babeltrace2` |
 
 ## Network Profilers
 

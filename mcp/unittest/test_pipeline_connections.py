@@ -256,6 +256,56 @@ test = { hang = { uart_command = ["sleep", "60"], timeout_seconds = 1 }, end = {
     assert run("run", "info", "--approved").returncode == 0  # the console can be used again
 
 
+def test_the_kernel_is_asked_on_the_console_first(config, request, run, tmp_path, monkeypatch):
+    """ssh is a script that notes each call: it is needed only when no shell answers on the console."""
+    tools = tmp_path / "bin"
+    tools.mkdir()
+    (tools / "ssh").write_text(f"""#!/bin/sh
+echo x >> {tmp_path}/calls
+while [ "$1" != -- ]; do shift; done
+exec sh -c "$3"
+""")
+    (tools / "dmesg").write_text("#!/bin/sh\necho '<3>[    7.000000] mmc0: I/O error'\n")
+    for tool in tools.iterdir():
+        tool.chmod(0o755)
+    monkeypatch.setenv("PATH", f"{tools}:{os.environ['PATH']}")
+    request.getfixturevalue("console")  # its shell needs this PATH
+    path = tmp_path / "devices.toml"
+    path.write_text(path.read_text().replace("[devices.board-l]", '[devices.board-l]\nconsole = "linux"\nssh = "root@board.example"'))
+    config("""
+[pipelines.kernel]
+directory = "DIR"
+device = "board-l"
+test = { boot = { uart_command = ["echo", "started"], expect = "never" }, end = { command = ["true"] } }
+
+[pipelines.compile]
+directory = "DIR"
+device = "board-l"
+build = { make = { command = ["false"] } }
+test = { end = { command = ["true"] } }
+
+[pipelines.no-shell]
+directory = "DIR"
+device = "board-l"
+test = { block = { send = "sleep 30\\n", expect = "never", timeout_seconds = 1 }, end = { command = ["true"] } }
+""")
+
+    def logs(name):
+        result = run("run", name, "--approved", "--json")
+        assert result.returncode == 1, result.stdout + result.stderr
+        return steps(result), {path.name: path.read_text() for path in (Path(report(result)["folder"]) / "run-001" / "logs").glob("*")}
+
+    done, files = logs("kernel")
+    assert [issue["text"] for issue in done["diagnose.dmesg-board"]["issues"]] == ["mmc0: I/O error"]
+    assert "==> /proc/loadavg" in files["_proc-sys-board.log"]
+    assert "started" in files["_uart.log"] and "mmc0" not in files["_uart.log"]
+    assert not (tmp_path / "calls").exists()  # the console has answered
+
+    assert not [name for name in logs("compile")[1] if name.endswith("-board.log")]  # the board had no part in it
+
+    assert "mmc0" in logs("no-shell")[1]["_dmesg-board.log"] and (tmp_path / "calls").exists()
+
+
 def test_ssh_commands(config, run, tmp_path, monkeypatch):
     """ssh is a script that behaves like it: the board refuses the first two logins, as during a boot."""
     tools = tmp_path / "bin"
@@ -300,7 +350,7 @@ test = { login = { ssh_command = ["true"] }, end = { command = ["true"] } }
     assert done["test.missing"]["status"] == "skipped"
     assert "did not end within 1 seconds" in done["test.hang"]["failure"]
     calls = (tmp_path / "calls").read_text()
-    assert calls.count("echo") == 1  # only the login is repeated, never the command
+    assert calls.count("Speed: 1000") == 1  # only the login is repeated, never the command
     assert "Permission denied" in steps(run("run", "locked", "--approved", "--json"))["test.login"]["failure"]
     assert "through SSH: true" in run("list").stdout
 

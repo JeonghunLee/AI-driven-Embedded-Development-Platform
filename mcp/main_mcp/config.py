@@ -22,7 +22,7 @@ EQUIPMENT_FILES = "pytest.test_equipments.*.toml"  # like the folders mcp/pytest
 FIXTURE_MODES = ("mock", "hil")
 TEST_ID = re.compile(r"CT-(\*|[A-Z0-9]+-(\d{3}|\*))")
 TEST_GROUP = re.compile(r"[a-z][a-z0-9-]*")
-PROFILERS = ("perf", "memcheck", "helgrind", "massif", "callgrind", "gprof", "uftrace", "strace", "ltrace", "gdb", "time", "vmstat", "tcpdump", "usbmon")
+PROFILERS = ("perf", "memcheck", "helgrind", "massif", "callgrind", "gprof", "uftrace", "strace", "ltrace", "gdb", "time", "vmstat", "pidstat", "iostat", "tcpdump", "usbmon", "ftrace", "bpftrace", "lttng")
 POWER = ("cycle", "on", "off", "measure")
 GDB_ADDRESS = re.compile(r"[A-Za-z0-9.-]+:[0-9]{1,5}")  # GDB would run "| command" as a program
 SSH_HOST = re.compile(r"(?:[A-Za-z0-9_][\w.-]*@)?[A-Za-z0-9][\w.-]*")  # ssh would read "-o..." as an option
@@ -40,6 +40,7 @@ class DeviceEntry:
     openocd: str | None = None  # path of an OpenOCD configuration; the server starts OpenOCD itself
     scpi: str | None = None  # host:port or serial port of an instrument
     ssh: str | None = None  # user@host of the Linux on the board; keys and ports come from ~/.ssh/config
+    console: str = ""  # "linux": a shell of Linux is open on the serial port, so the kernel can be asked there
     digilent: str | None = None  # "auto" or the serial number of a Digilent device
     usb_id: str | None = None  # "vendor:product" of an instrument, to see if it is connected
     serial_number: str | None = None  # needed only if several instruments have the same usb_id
@@ -112,6 +113,8 @@ class PipelineStep:
     uses: list[str]  # instruments that a command uses; the run locks them
     profiler: str = ""  # one of PROFILERS, which runs the command
     pause_seconds: float = 0  # the runner waits this long before the step
+    measure: str = ""  # an instrument that measures; the run locks it
+    channels: list[str] = field(default_factory=list)  # of this instrument, such as "1" or "D0"
 
 
 @dataclass
@@ -598,6 +601,8 @@ def _check_step(where: str, stage: str, step: PipelineStep, device: str | None, 
         return
     if stage not in ("test", "check"):
         raise ToolError(f"{where} needs a command.")
+    if step.measure:
+        return
     if not device:
         raise ToolError(f"{where} needs a device.")
     if step.gdb and not firmware:
@@ -611,6 +616,8 @@ def parse_script_step(config: PipelineConfig, stage: str, name: str, entry: dict
     where = f"{stage}.{name} of {config.name}.sh"
     step = _parse_step(where, name, entry)
     _check_step(where, stage, step, config.device, config.firmware)
+    if step.measure and step.measure not in config.uses:
+        raise ToolError(f'{where} needs uses = ["{step.measure}"] in {config.name}.toml, so that the run locks the instrument.')
     return step
 
 
@@ -635,22 +642,22 @@ def _parse_step(where: str, name: str, entry: object) -> PipelineStep:
         raise ToolError(f'{where} must be a table such as {{ command = ["make"] }}.')
     if unknown := entry.keys() - {field.name for field in fields(PipelineStep)} | entry.keys() & {"name"}:
         raise ToolError(f"Unknown setting in {where}: {', '.join(sorted(unknown))}.")
-    for key in ("command", "gdb", "uart_command", "ssh_command", "uses"):
+    for key in ("command", "gdb", "uart_command", "ssh_command", "uses", "channels"):
         value = entry.get(key, [])
         if not isinstance(value, list) or not all(isinstance(item, str) for item in value):
             raise ToolError(f'{key} of {where} must be a list of texts such as ["make", "all"].')
-    for key in ("send", "expect", "power", "profiler"):
+    for key in ("send", "expect", "power", "profiler", "measure"):
         if not isinstance(entry.get(key, ""), str):
             raise ToolError(f"{key} of {where} must be text.")
     for key in ("profile_seconds", "timeout_seconds", "off_seconds"):
         if type(entry.get(key, 1)) not in (int, float) or not 0 < entry.get(key, 1) <= 86400:
             raise ToolError(f"{key} of {where} must be a positive number.")
     pause_seconds(where, entry)
-    kinds = [key for key in ("command", "uart_command", "ssh_command", "power", "gdb", "profile_seconds") if entry.get(key)]
+    kinds = [key for key in ("command", "uart_command", "ssh_command", "power", "gdb", "profile_seconds", "measure") if entry.get(key)]
     if len(kinds) > 1 or not (kinds or entry.get("expect")):
-        raise ToolError(f"{where} needs one of command, uart_command, ssh_command, power, gdb, profile_seconds, or expect.")
+        raise ToolError(f"{where} needs one of command, uart_command, ssh_command, power, gdb, profile_seconds, measure, or expect.")
     kind = kinds[0] if kinds else ""
-    if entry.get("send") and kind or entry.get("expect") and kind in ("command", "profile_seconds"):
+    if entry.get("send") and kind or entry.get("expect") and kind in ("command", "profile_seconds", "measure"):
         raise ToolError(f"{where} cannot combine {kind} with send or expect.")
     if kind == "uart_command" and any(ord(char) < 32 or ord(char) == 127 for item in entry[kind] for char in item):
         raise ToolError(f"uart_command of {where} must not contain line breaks or control characters.")
@@ -663,13 +670,15 @@ def _parse_step(where: str, name: str, entry: object) -> PipelineStep:
             raise ToolError(f"{where} can combine expect only with power that is switched on.")
     if "off_seconds" in entry and entry.get("power") != "cycle":
         raise ToolError(f'off_seconds of {where} needs power = "cycle".')
+    if entry.get("channels") and kind != "measure":
+        raise ToolError(f"channels of {where} needs measure.")
     if entry.get("uses") and kind != "command":
         raise ToolError(f"uses of {where} needs a command.")
     if entry.get("profiler") and (kind != "command" or entry["profiler"] not in PROFILERS):
         raise ToolError(f"profiler of {where} needs a command and must be one of {', '.join(PROFILERS)}.")
     values = entry.get("values", {})
-    if values and (kind not in ("command", "uart_command", "ssh_command", "power") or entry.get("power") == "off"):
-        raise ToolError(f"values of {where} needs a command, uart_command, ssh_command, or power that is measured.")
+    if values and (kind not in ("command", "uart_command", "ssh_command", "power", "measure") or entry.get("power") == "off"):
+        raise ToolError(f"values of {where} needs a command, uart_command, ssh_command, measure, or power that is measured.")
     if not isinstance(values, dict) or not all(_is_limit(limit) for limit in values.values()):
         raise ToolError(f"values of {where} must look like {{ MemAvailable = {{ min = 100000 }} }}, with min, max, or both.")
     return PipelineStep(
@@ -685,7 +694,9 @@ def _parse_step(where: str, name: str, entry: object) -> PipelineStep:
         power=entry.get("power", ""),
         off_seconds=entry.get("off_seconds", 2),
         values=values,
-        uses=entry.get("uses", []),
+        uses=[entry["measure"]] if kind == "measure" else entry.get("uses", []),
+        measure=entry.get("measure", ""),
+        channels=entry.get("channels", []),
         profiler=entry.get("profiler", ""),
         pause_seconds=pause_seconds(where, entry),
     )
@@ -761,7 +772,7 @@ def load_config() -> DeviceConfig:
     devices = devices | {name: entry for name, (_, entry) in equipment.items()}
     for name, entry in devices.items():
         path = equipment[name][0] if name in equipment else main_path
-        if name in equipment and (board := entry.keys() & {"target", "serial", "gdb", "openocd", "power", "ssh"}):
+        if name in equipment and (board := entry.keys() & {"target", "serial", "gdb", "openocd", "power", "ssh", "console"}):
             raise ToolError(f"{name} in {path} has {', '.join(sorted(board))}, which is for a board. Boards are in {main_path}.")
         # The name becomes a file name in lock_dir.
         if not DEVICE_NAME.fullmatch(name):
@@ -783,6 +794,8 @@ def load_config() -> DeviceConfig:
             raise ToolError(f"gdb of {name} in {path} must look like localhost:3333.")
         if "ssh" in entry and not SSH_HOST.fullmatch(str(entry["ssh"])):
             raise ToolError(f"ssh of {name} in {path} must look like root@board.example.")
+        if "console" in entry and (entry["console"] != "linux" or "serial" not in entry):
+            raise ToolError(f'console of {name} in {path} can only be "linux", for a board with a serial port and an open shell on it.')
         if "usb_id" in entry and not re.fullmatch(r"[0-9a-f]{4}:[0-9a-f]{4}", str(entry["usb_id"])):
             raise ToolError(f'usb_id of {name} in {path} must look like "0403:6010", in small letters as lsusb shows it.')
         if "serial_number" in entry and (not isinstance(entry["serial_number"], str) or "usb_id" not in entry):
@@ -828,6 +841,7 @@ def load_config() -> DeviceConfig:
                 openocd=_openocd_file(entry.get("openocd"), main_path, data),
                 scpi=entry.get("scpi"),
                 ssh=entry.get("ssh"),
+                console=entry.get("console", ""),
                 digilent=entry.get("digilent"),
                 usb_id=entry.get("usb_id"),
                 serial_number=entry.get("serial_number"),

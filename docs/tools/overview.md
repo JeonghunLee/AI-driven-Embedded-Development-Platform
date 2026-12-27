@@ -62,7 +62,7 @@ flowchart LR
 
 Each tool belongs to the [Main MCP](main-mcp.md), to one [Sub MCP](sub-mcp.md), or to the [Pipeline Runner](pipeline.md). Today all of them are called through one server, `lnxdev-agent_mcp`.
 
-There are **39 tools**:
+There are **46 tools**:
 
 | MCP | Tools | What they do |
 |---|---|---|
@@ -71,20 +71,19 @@ There are **39 tools**:
 | **[Local LLM MCP](local-llm.md)** | 8 | Easy work, logs, and reports |
 | [Pipeline Runner](pipeline.md) | 4 | Start, stop, and results of pipelines |
 | [Debug MCP](sub-mcp.md#debug-mcp) | 3 | Registers, crash dump, and GDB |
-| [Equipment MCP](sub-mcp.md#equipment-mcp) | 3 | Voltage, current, and waveforms |
-| [Profiling MCP](sub-mcp.md#profiling-mcp) | 3 | Firmware, CPU, and memory |
-| [Build MCP](sub-mcp.md#build-mcp) | 2 | Build, and its result |
+| [Equipment MCP](sub-mcp.md#equipment-mcp) | 6 | Voltage, current, waveforms, logic signals, and protocols |
+| [Profiling MCP](sub-mcp.md#profiling-mcp) | 5 | Kernel messages and state, firmware, CPU, and memory |
+| [Build MCP](sub-mcp.md#build-mcp) | 4 | Build, and its result; simulation of an FPGA |
 
 !!! info "The server can do more than these tools"
     A tool is for a **single question**. Most measurements are tests, so they have no tool of their own: an agent starts them with `run_test` or `run_pipeline`.
 
     | You want | How |
     |---|---|
-    | SPI, I2C, GPIO, logic signals, generators, Saleae, Wi-Fi sniffer | `run_test` with the test of the [Test Interface](../test-framework/test-interface.md) or [Test Equipment](../test-framework/test-equipment.md) |
-    | FPGA simulation, and check of a PCB | `run_test` with a test of the [Test Tools](../test-framework/test-tools.md) |
+    | Send on SPI, I2C, or GPIO, generators, Wi-Fi sniffer | `run_test` with the test of the [Test Interface](../test-framework/test-interface.md) or [Test Equipment](../test-framework/test-equipment.md) |
+    | Prepared FPGA tests, and check of a PCB | `run_test` with a test of the [Test Tools](../test-framework/test-tools.md) |
     | `valgrind`, `strace`, `tcpdump`, `iperf3`, `gprof` | A step of a [pipeline](pipeline.md), or a test with a [Profiler](../test-framework/profiler.md) |
     | Read and write GitHub issues | A server of its own: [GitHub MCP](github-mcp.md) |
-    | Simulate the logic of an FPGA with a tool of its own | **Planned**: `run_rtl_simulation` and `get_waveform`. Today, use the tests `CT-FPGA-*` |
 
 All tools, sorted by MCP:
 
@@ -96,10 +95,12 @@ All tools, sorted by MCP:
 | **Main MCP** | `get_mcp_status` | Which areas are free, and who waits for them: build, profiling, debug, the local LLM, and each board and instrument | No |
 | **Main MCP** | `get_devices` | Shared devices and who has locked them | No |
 | **Main MCP** | `get_usb_adapters` | FTDI chips, Digilent devices, and UART adapters on the USB, with id and serial number; opens nothing | No |
-| **Main MCP** | `lock_device` | Lock a device for exclusive use, or extend the lock | No |
-| **Main MCP** | `unlock_device` | Release a device; a virtual board stops | Yes |
+| **Main MCP** | `lock_device` | Lock a device or a [project](main-mcp.md#one-agent-for-each-project) for exclusive use, or extend the lock | No |
+| **Main MCP** | `unlock_device` | Release a device or a project; a virtual board stops | Yes |
 | Build MCP | `build_project` | Run only the build steps of a pipeline, in the background; [not for one with a script](sub-mcp.md#build-mcp) | No |
 | Build MCP | `get_build_status` | Result of a build, with the errors and warnings of each step | No |
+| Build MCP | `run_rtl_simulation` | Simulate Verilog files with their testbench in Icarus Verilog | No |
+| Build MCP | `get_waveform` | Changes of the signals in a simulation, or in another `.vcd` file | No |
 | Target Board MCP | `flash_firmware` | Load an ELF file onto a device and start it | Yes |
 | Target Board MCP | `reset_target` | Reset a device and restart its firmware | Yes |
 | Target Board MCP | `read_uart_log` | UART output since the last flash or reset, or since a serial port was locked | Yes |
@@ -114,6 +115,11 @@ All tools, sorted by MCP:
 | Equipment MCP | `measure_voltage` | DC voltage with a Digilent device or an SCPI power supply | Yes |
 | Equipment MCP | `measure_current` | Current at the output of an SCPI power supply | Yes |
 | Equipment MCP | `capture_waveform` | Record voltages with a Digilent device: limits, mean, frequency, and files as SVG, CSV, for MATLAB, and for GTKWave | Yes |
+| Equipment MCP | `measure_value` | One number of an SCPI instrument such as a multimeter | Yes |
+| Equipment MCP | `capture_logic` | Logic levels with a Saleae or a Digilent device: edges, frequency, and files as SVG and for GTKWave | Yes |
+| Equipment MCP | `decode_protocol` | What a UART, SPI, or I2C has sent, with a Saleae | Yes |
+| Profiling MCP | `get_kernel_log` | **First look after a failure:** messages of the kernel (`dmesg`) of this server or of a board | Only for a board |
+| Profiling MCP | `get_kernel_state` | Memory, load, heat, network errors, disk, and USB from `/proc` and `/sys` | Only for a board |
 | Profiling MCP | `profile_firmware` | Functions in which firmware spends its time | Yes |
 | Profiling MCP | `get_cpu_profile` | Functions in which a Linux process spends its CPU time | No |
 | Profiling MCP | `get_memory_usage` | Linux processes that use the most memory | No |
@@ -168,10 +174,10 @@ The MCP tools use Linux native tools as well. They only add the status, the wait
 
 | Sub MCP | Starts these Linux native tools |
 |---|---|
-| Build MCP | `make`, `cmake`, `ninja`, `gcc` |
+| Build MCP | `make`, `cmake`, `ninja`, `gcc`, `iverilog` |
 | Target Board MCP | `openocd`, `ssh`, `qemu-system-arm`, `qemu-system-xtensa`; pyserial for the UART |
 | Debug MCP | `gdb-multiarch`, `openocd` |
-| Profiling MCP | `perf`, and files in `/proc` |
+| Profiling MCP | `dmesg`, files in `/proc` and `/sys`, and `perf` |
 | Equipment MCP | Digilent WaveForms SDK; SCPI commands for power supplies |
 | Local LLM MCP | `ollama`, `git`, `gh` |
 

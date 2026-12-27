@@ -204,6 +204,8 @@ lnxdev-config --example                                    # list: Board-ESP32, 
 lnxdev-config --example Board-ESP32                        # only show
 lnxdev-config --example Board-ESP32 --write                # add it
 lnxdev-config --write --board Board-ESP32=/dev/ttyUSB1     # add a board with its UART
+lnxdev-config --supported                                  # which boards, chips, and instruments are known
+lnxdev-config --product ft2232=ESP-Prog                    # say what a new FTDI chip is built into
 ```
 
 None of them changes an entry that exists. An example also adds its pipeline in `mcp/pipeline_runner/`.
@@ -331,6 +333,7 @@ All are optional. Write only what is really connected:
 | **`openocd`** | `"Board-ESP32.cfg"` | Flash, reset, registers, and GDB through a debug probe |
 | `gdb` | `"localhost:3333"` | Instead of `openocd`: a GDB server that you start yourself. Only GDB |
 | **`ssh`** | `"root@board.example"` | Commands on a board with Linux. Keys and ports come from `~/.ssh/config` |
+| **`console`** | `"linux"` | Tells that a shell of Linux is open on `serial`. The kernel is then asked [there first](../linux-analysis.md#console-first), and through `ssh` only if it does not answer |
 | `equipments` | `["ft2232"]` | Instruments that belong to the board; they are locked together |
 | `power` | `{ supply = "psu-1", channel = 1, max_current = 0.5 }` | Switches the board on and off. Above `max_current` in ampere, a pipeline switches it off |
 | `limits` | `voltage = { min = 3.2, max = 3.4 }` | What the tests `CT-BENCH-*` accept, see [Bench](../test-framework/test-equipment.md#bench) |

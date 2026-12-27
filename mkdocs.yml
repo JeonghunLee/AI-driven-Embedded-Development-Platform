@@ -51,6 +51,8 @@ nav:
           - Fixtures: test-framework/fixtures.md
       - Pipeline Runner: tools/pipeline.md
       - Repeat with GitHub Issues: tools/repeat-tests.md
+  - How To Test:
+      - Linux Analysis: linux-analysis.md
   - Test Results:
       - Overview: tests/index.md
       - Remote Server:      # scripts/add_results.py adds one entry for each server

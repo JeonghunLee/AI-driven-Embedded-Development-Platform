@@ -7,15 +7,18 @@ could damage a board. Even so, opening a device ends what another program has le
 import ctypes
 import math
 import time
-from ctypes import byref, c_byte, c_double, c_int, c_ubyte
+from ctypes import byref, c_byte, c_double, c_int, c_ubyte, c_uint, c_uint16
 from dataclasses import dataclass
 
 from mcp.server.mcpserver.exceptions import ToolError
+
+from sub_mcp.equipment.logic_capture import SaleaeCapture
 
 LIBRARY = "libdwf.so"
 SETTLE_SECONDS = 2  # the inputs need this after opening the device and after a change of the range
 RANGES = (5, 50)  # volt from the lowest to the highest value, so 50 is -25 V to +25 V
 MIN_SAMPLES = 16
+PINS = 16  # DIO0 to DIO15
 
 _DONE = 2  # DwfStateDone
 _SINGLE = 0  # acqmodeSingle
@@ -121,6 +124,38 @@ class Digilent:
             self._call("FDwfAnalogInStatusData", self._handle, c_int(channel - 1), values, c_int(samples))
             result.append(list(values))
         return real_rate.value, result
+
+    def capture_logic(self, pins: list[int], seconds: float) -> tuple[float, SaleaeCapture]:
+        """Return the real sample rate and the levels of the pins DIO0 to DIO15. All pins stay inputs."""
+        if wrong := [pin for pin in pins if not 0 <= pin < PINS]:
+            raise ToolError(f"The device has the pins 0 to {PINS - 1}, not {wrong[0]}.")
+        clock, samples = c_double(), c_int()
+        self._call("FDwfDigitalInReset", self._handle)
+        self._call("FDwfDigitalInInternalClockInfo", self._handle, byref(clock))
+        self._call("FDwfDigitalInSampleFormatSet", self._handle, c_int(16))
+        self._call("FDwfDigitalInBufferSizeInfo", self._handle, byref(samples))
+        divider = max(1, math.ceil(clock.value * seconds / samples.value))  # as fast as the memory allows
+        rate = clock.value / divider
+        count = min(samples.value, max(MIN_SAMPLES, round(seconds * rate)))
+        self._call("FDwfDigitalInDividerSet", self._handle, c_uint(divider))
+        self._call("FDwfDigitalInBufferSizeSet", self._handle, c_int(count))
+        self._call("FDwfDigitalInTriggerPositionSet", self._handle, c_uint(count))
+        self._call("FDwfDigitalInConfigure", self._handle, c_int(1), c_int(1))
+        state, deadline = c_ubyte(), time.monotonic() + count / rate + 2
+        while True:
+            self._call("FDwfDigitalInStatus", self._handle, c_int(1), byref(state))
+            if state.value == _DONE:
+                break
+            if time.monotonic() > deadline:
+                raise ToolError("The Digilent device did not finish the recording.")
+            time.sleep(0.005)
+        words = (c_uint16 * count)()
+        self._call("FDwfDigitalInStatusData", self._handle, words, c_int(ctypes.sizeof(words)))
+        changes: dict[int, list[tuple[float, int]]] = {}
+        for pin in pins:
+            levels = [word >> pin & 1 for word in words]
+            changes[pin] = [(index / rate, level) for index, level in enumerate(levels) if index == 0 or level != levels[index - 1]]
+        return rate, SaleaeCapture(count / rate, changes)
 
     def _configure(
         self, channels: list[int], sample_rate: float, samples: int, range_volts: int, trigger: Trigger | None

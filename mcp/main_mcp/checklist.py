@@ -3,6 +3,7 @@
 import ctypes.util
 import importlib.util
 import os
+import resource
 import shutil
 import subprocess
 from collections.abc import Callable
@@ -76,6 +77,15 @@ def _cocotb() -> bool:
 
 def _may_use_perf() -> bool:
     return int(Path("/proc/sys/kernel/perf_event_paranoid").read_text()) <= 2 or os.geteuid() == 0
+
+
+def _may_use_real_time() -> bool:
+    limit = resource.getrlimit(resource.RLIMIT_RTPRIO)[0]
+    return os.geteuid() == 0 or limit == resource.RLIM_INFINITY or limit >= 80
+
+
+def _may_trace() -> bool:
+    return os.access("/sys/kernel/tracing/tracing_on", os.R_OK | os.W_OK)
 
 
 def _may_capture() -> bool:
@@ -168,6 +178,15 @@ ITEMS = [
     Item("Profilers", "uftrace", "Exact time of each call of a function", "uftrace"),
     Item("Profilers", "systemd-analyze", "What was slow when the server started", "systemd"),
     Item("Profilers", "iperf3", "Speed of the network", "iperf3"),
+    Item("Profilers", "pidstat", "Which process loads the processor, and which the disk; also iostat", "sysstat"),
+    Item("Profilers", "fio", "Speed of the disk", "fio"),
+    Item("Profilers", "cyclictest", "How late Linux reacts", "rt-tests", allowed=_may_use_real_time,
+         permission='echo "$USER - rtprio 80" | sudo tee /etc/security/limits.d/lnxdev.conf     # then log in again'),
+    Item("Profilers", "trace-cmd", "What happens inside the kernel (ftrace)", "trace-cmd", allowed=_may_trace,
+         permission='sudo chgrp -R "$(id -gn)" /sys/kernel/tracing && sudo chmod -R g+rwX /sys/kernel/tracing     # until the next restart; every program of this user can then watch the kernel'),
+    Item("Profilers", "bpftrace", "Small programs inside the kernel (eBPF); works only for root", "bpftrace", allowed=lambda: os.geteuid() == 0, permission="Only root can use it: run it on a board through SSH, or by hand with sudo"),
+    Item("Profilers", "lttng", "Events that programs send (LTTng)", "lttng-tools"),
+    Item("Profilers", "babeltrace2", "Read the events of LTTng", "babeltrace2"),
     Item("Equipment", "Adept Runtime", "USB connection to a Digilent device", file="digilent.adept.runtime_*amd64.deb",
          download="https://digilent.com/reference/software/adept/runtime-previous-versions",
          find=lambda: bool(ctypes.util.find_library("dmgr")), needed=_any_device(lambda entry: entry.digilent)),

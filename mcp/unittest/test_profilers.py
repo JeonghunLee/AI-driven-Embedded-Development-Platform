@@ -1,12 +1,23 @@
 """Speed of the network, and the start of the server: how the answers of the programs are read."""
 
 import json
+import shutil
+import subprocess
 from pathlib import Path
 
 import pytest
 
 from sub_mcp.equipment.capture_svg import time_chart
-from sub_mcp.profiling.profiler import summarize_calls
+from sub_mcp.profiling.profiler import (
+    profiler_command,
+    profiler_result,
+    summarize_calls,
+    summarize_disks,
+    summarize_events,
+    summarize_kernel,
+    summarize_processes,
+    summarize_waiting,
+)
 
 
 @pytest.fixture(autouse=True)
@@ -63,3 +74,77 @@ def test_bars_begin_at_zero_and_the_change_is_drawn_as_points():
     for ends, values in (([], []), ([1], [1, 2]), ([1], [0])):
         with pytest.raises(ValueError):
             bar_chart("Speed", "", "", ends, values)
+
+
+PIDSTAT = """Linux 6.6 (server) 	12/27/26 	_x86_64_	(12 CPU)
+
+# Time        UID       PID    %usr %system  %guest   %wait    %CPU   CPU  minflt/s  majflt/s     VSZ     RSS   %MEM   kB_rd/s   kB_wr/s kB_ccwr/s iodelay  Command
+09:54:49     1000       399    90.00   10.00    0.00    0.00  100.00     7    158.42      0.00 1941688    2000   2.03      0.00    500.00      0.00       0  my app
+09:54:49        0         7     1.00    0.00    0.00    0.00    1.00     5      2.97      0.00    3124     900   0.01     -1.00     -1.00     -1.00       0  other
+
+# Time        UID       PID    %usr %system  %guest   %wait    %CPU   CPU  minflt/s  majflt/s     VSZ     RSS   %MEM   kB_rd/s   kB_wr/s kB_ccwr/s iodelay  Command
+09:54:50     1000       399    50.00    0.00    0.00    0.00   50.00     7    158.42      0.00 1941688    3000   2.03      0.00      0.00      0.00       0  my app
+"""
+IOSTAT = """Linux 6.6 (server) 	12/27/26 	_x86_64_	(12 CPU)
+
+Device            r/s     rkB/s   rrqm/s  %rrqm r_await rareq-sz     w/s     wkB/s   wrqm/s  %wrqm w_await wareq-sz  aqu-sz  %util
+sda              0.00      0.00     0.00   0.00    0.00     0.00    0.00      0.00     0.00   0.00    0.00     0.00    0.00   0.00
+sdd             10.00    100.00     0.00   0.00    0.10    10.00   20.00    400.00     0.00   0.00    2.50    20.00    0.10  20.00
+
+Device            r/s     rkB/s   rrqm/s  %rrqm r_await rareq-sz     w/s     wkB/s   wrqm/s  %wrqm w_await wareq-sz  aqu-sz  %util
+sdd              0.00      0.00     0.00   0.00    0.00     0.00   40.00    800.00     0.00   0.00    9.50    20.00    0.10  60.00
+"""
+
+
+def test_sysstat():
+    assert summarize_processes(PIDSTAT.splitlines()) == [
+        "75.0% of a processor  my app (399), 3000 KiB of memory, 500 KiB written",
+        "0.5% of a processor  other (7), 900 KiB of memory, 0 KiB written",
+    ]
+    assert summarize_disks(IOSTAT.splitlines()) == ["sdd: 40% busy, at most 60%, 50 KiB/s read, 600 KiB/s written, a write took at most 9.5 ms"]
+    assert summarize_processes([]) == summarize_disks([]) == []
+
+
+def test_events_of_the_kernel_and_of_programs():
+    report = """cpus=2
+          <idle>-0     [001]  100.000001: sched_switch:         swapper/1:0 [120] R ==> my app:399 [120]
+          my app-399   [001]  100.000200: irq_handler_entry:    irq=24 name=xhci_hcd
+          my app-399   [001]  100.000300: sched_switch:         prev_comm=my app prev_pid=399 prev_prio=120 prev_state=S ==> next_comm=other next_pid=7 next_prio=120
+          other-7      [001]  100.000400: sched_switch:         other:7 [120] S ==> my app:399 [120]
+"""
+    assert summarize_kernel(report) == [
+        "3 changes of the running program, 1 interrupts", "2 times  my app got a processor", "1 times  other got a processor", "1 interrupts  xhci_hcd",
+    ]  # fmt: skip
+    events = ["[10:00:00.1] (+?.?????????) server my_app:begin: { cpu_id = 1 }, { size = 5 }", "[10:00:00.2] (+0.1) server sched_switch: { cpu_id = 1 }, { }"]
+    assert summarize_events(events * 2) == ["4 events", "2 times  my_app:begin", "2 times  sched_switch"]
+    assert "No events" in summarize_events([])[0]
+    maps = ["@longest_us[my app]: 90", "@longest_us[other]: 1200", "@wait_us[my app]: count 5, average 10, total 50", "@wait_us[other]: count 2, average 700, total 1400"]
+    assert summarize_waiting(maps)[0] == "other waited at most 1200 µs for a processor, 700 µs on average" and len(summarize_waiting(maps)) == 2
+
+
+def test_latency_and_disk():
+    from profilers.disk import read_speed
+    from profilers.latency import read_latency
+
+    found = read_latency("# Histogram\n000003 000100\n000004 000000\n000050 000001\n# Total: 000000101\n# Min Latencies: 00003\n# Avg Latencies: 00004\n# Max Latencies: 00050\n")
+    assert (found.average, found.highest, found.histogram) == (4, 50, {3: 100, 50: 1})
+    with pytest.raises(RuntimeError, match="no result"):
+        read_latency("")
+    job = {"read": {"bw_bytes": 4096000, "iops": 1000.0, "clat_ns": {"mean": 90000.0, "max": 5000000}}}
+    speed = read_speed("note: something\n" + json.dumps({"jobs": [job]}), "read")
+    assert (speed.operations_per_second, speed.average_us, speed.slowest_us) == (1000, 90, 5000)
+    with pytest.raises(RuntimeError, match="no result"):
+        read_speed("", "read")
+
+
+@pytest.mark.parametrize("profiler", ["pidstat", "iostat"])
+def test_sysstat_around_a_command(tmp_path, profiler):
+    if not shutil.which(profiler):
+        pytest.skip("not installed: sysstat")
+    output = tmp_path / profiler
+    command = profiler_command(profiler, ["sh", "-c", "timeout 2.5 sh -c 'while :; do :; done'; exit 3"], output)
+    assert subprocess.run(command, timeout=30).returncode == 3  # that of the command, not of the profiler
+    found = profiler_result(profiler, output)
+    assert found and "Nothing was measured" not in found[0]
+    if profiler == "pidstat":
+        assert "% of a processor  sh (" in found[0], found

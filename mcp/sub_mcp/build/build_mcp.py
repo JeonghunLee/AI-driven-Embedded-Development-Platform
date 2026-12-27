@@ -1,4 +1,4 @@
-"""The Build MCP: runs only the build steps of a pipeline.
+"""The Build MCP: runs only the build steps of a pipeline, and simulates Verilog.
 
 The Main MCP starts this process with the first request and keeps its queues. build() is the side of the client.
 """
@@ -18,6 +18,8 @@ from main_mcp.mcp_status import BUILD, SINGLE_BUILD
 from main_mcp.sub_mcp import area_job, serve_area
 from pipeline_runner.pipeline import Issue, PipelineReport, PipelineRuns, StepReport
 from sub_mcp.boards.devices import JOB_LOCK_SECONDS, PipelineActions, locks, run_name
+
+from sub_mcp.build.rtl_simulation import simulate, waveform
 
 
 class _BuildActions(PipelineActions):
@@ -77,7 +79,7 @@ def _end() -> None:
         runs.close()
 
 
-ACTIONS = {"build": _build}
+ACTIONS = {"build": _build, "simulate": simulate, "waveform": waveform}
 
 
 def build(pipeline: str, worktree: str | None, agent: str) -> PipelineReport:
@@ -85,6 +87,10 @@ def build(pipeline: str, worktree: str | None, agent: str) -> PipelineReport:
     report = area_job("build", ACTIONS, "build", pipeline=pipeline, worktree=worktree, agent=agent, search_path=search_path)
     steps = [StepReport(**step | {"issues": [Issue(**issue) for issue in step["issues"]]}) for step in report["steps"]]
     return PipelineReport(**report | {"steps": steps})
+
+
+def build_job(action: str, **arguments: object) -> dict:
+    return area_job("build", ACTIONS, action, **arguments)
 
 
 if __name__ == "__main__":

@@ -177,8 +177,8 @@ A self-hosted runner of GitHub Actions runs fixed steps on a computer with board
 
 The local LLM and all MCP servers run on the **Linux development server**; the AI agents are remote. The **Main MCP** (Master) decides what runs. Most of the work is a **pipeline**, which runs without MCP. Single jobs go to the **Sub MCPs** (Slaves).
 
-!!! info "Planned system"
-    The picture shows the whole plan. What works today is listed in [Main MCP](tools/main-mcp.md#available-now) and [Sub MCP](tools/sub-mcp.md#available-now).
+!!! info "The whole system"
+    What works today, with its limits, is listed in [Main MCP](tools/main-mcp.md#available-now) and [Sub MCP](tools/sub-mcp.md#available-now).
 
 --8<-- "README.md:architecture"
 

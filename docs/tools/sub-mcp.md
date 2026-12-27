@@ -118,7 +118,7 @@ The [Main MCP must know the status of every Sub MCP](main-mcp.md#the-main-mcp-kn
 
 <br/>
 
-What each one does, with which Linux tools, and what is planned.
+What each one does, and with which Linux tools.
 
 ### Build MCP
 
@@ -136,7 +136,7 @@ flowchart LR
     subgraph Do["Does"]
         D0["Build"]
         D1["Unit test"]
-        D2["RTL simulation <br/> as CT-FPGA tests"]
+        D2["RTL simulation"]
     end
     subgraph With["Linux native tools"]
         N0["make, cmake, ninja <br/> gcc"]
@@ -166,8 +166,8 @@ flowchart LR
 
 | | Tools |
 |---|---|
-| **Today** | `build_project`, `get_build_status` |
-| Planned | `run_rtl_simulation`, `get_waveform` |
+| **Build** | `build_project`, `get_build_status` |
+| **RTL simulation** | `run_rtl_simulation`, `get_waveform` |
 
 `build_project` runs only the `build` steps of a [pipeline](pipeline.md), for example to check whether a change compiles. It needs no board and no lock.
 
@@ -327,8 +327,11 @@ flowchart LR
 
 | | Tools |
 |---|---|
-| **Today** | `profile_firmware`, `get_cpu_profile`, `get_memory_usage`, see [Profiler](../test-framework/profiler.md) |
-| Planned | `ftrace` with `trace-cmd`, and `tshark` |
+| **Kernel** | `get_kernel_log`, `get_kernel_state`, see [Kernel Analysis](../linux-analysis.md#kernel-analysis) |
+| **App** | `get_cpu_profile`, `get_memory_usage`, see [App Analysis](../linux-analysis.md#app-analysis) |
+| **Firmware** | `profile_firmware`, see [Profiler](../test-framework/profiler.md) |
+
+For a board, the jobs run in its Target Board MCP, because only one process can use its console.
 
 ### Equipment MCP
 
@@ -376,13 +379,20 @@ flowchart LR
 
 | | Tools |
 |---|---|
-| **Today** | `measure_voltage`, `measure_current`, `capture_waveform`. Pipelines also switch an SCPI power supply, and use other instruments with your scripts, see [Test Equipment](pipeline.md#test-equipment). Tests also use a Saleae and a multimeter, see [Bench](../test-framework/test-equipment.md#bench). |
-| Planned | MCP tools for logic signals, a Saleae, and multimeters |
+| **Today** | `measure_voltage`, `measure_current`, `capture_waveform`, `measure_value`, `capture_logic`, `decode_protocol`. Pipelines also switch an SCPI power supply, and measure with `step <name> --measure`, see [Test Equipment](pipeline.md#test-equipment). Tests use the same instruments, see [Bench](../test-framework/test-equipment.md#bench). |
 
-| Instrument | Setting in `pytest.test_equipments.<name>.toml` | Voltage | Current | Waveform |
-|---|---|---|---|---|
-| **Digilent**, for example Analog Discovery 2 | `digilent = "auto"`, or the serial number if there are several | Yes | No | Yes |
-| Power supply with SCPI | `scpi = "psu.example:5025"` | Yes | Yes | No |
+| Instrument | Setting in `pytest.test_equipments.<name>.toml` | Voltage | Current | Waveform | Logic signals | Protocol |
+|---|---|---|---|---|---|---|
+| **Digilent**, for example Analog Discovery 2 | `digilent = "auto"`, or the serial number if there are several | Yes | No | Yes | Yes, `DIO0` to `DIO15` | No |
+| Power supply with SCPI | `scpi = "psu.example:5025"` | Yes | Yes | No | No | No |
+| **Multimeter with SCPI** | `scpi`, and `query = "MEAS:VOLT:DC?"` | What `query` asks for | What `query` asks for | No | No | No |
+| **Saleae** | `logic2 = "127.0.0.1:10430"` | As analog channels | No | As analog channels | Yes | UART, SPI, I2C |
+
+!!! example "Prompt"
+    Lock the Saleae, record channels 0 and 1, and tell me the frequency of the clock. Then decode the UART on channel 2 with 115200 baud.
+
+!!! warning "Tried without hardware only"
+    `measure_value`, `capture_logic`, and `decode_protocol` have passed with imitated instruments. They were not tried with a real multimeter, Saleae, or Digilent device yet.
 
 A Digilent device needs the [Adept Runtime and WaveForms](https://digilent.com/reference/software/waveforms/waveforms-3/start) for Linux. In WSL, Windows also has to pass the USB device on with [usbipd-win](https://learn.microsoft.com/windows/wsl/connect-usb); meanwhile, Windows programs cannot use it.
 

@@ -14,14 +14,14 @@ import uuid
 from collections import Counter
 from collections.abc import Callable, Iterator
 from contextlib import contextmanager
-from dataclasses import asdict
+from dataclasses import asdict, replace
 from datetime import datetime
 from pathlib import Path
 from typing import Any
 
 from mcp.server.mcpserver.exceptions import ToolError
 
-from main_mcp.config import DeviceEntry, PipelineConfig, PipelineStep, load_config, load_result_dir
+from main_mcp.config import DeviceEntry, PipelineConfig, PipelineStep, load_config, load_pipelines, load_result_dir
 from main_mcp.locks import Holder, LockManager, main_client
 from main_mcp.mcp_status import BUILD, DEBUG, NO_BOARD, PROFILING, device_mcp, is_board
 from main_mcp.sub_mcp import ask
@@ -35,7 +35,11 @@ from sub_mcp.debug.elf import checksum, read_elf
 from sub_mcp.debug.gdb import run_gdb
 from sub_mcp.equipment.capture_files import important_part, save_capture
 from sub_mcp.equipment.digilent import Digilent, Trigger, describe
+from sub_mcp.equipment.logic2 import HILLogic2Controller
+from sub_mcp.equipment.logic_capture import SaleaeCapture
 from sub_mcp.equipment.scpi import PowerSupply, Scpi
+from sub_mcp.profiling import kernel_state
+from sub_mcp.profiling.kernel_log import COMMAND, CONSOLE_COMMAND, KernelMessage, parse, select
 
 JOB_LOCK_SECONDS = 86400  # a job releases the device when it ends
 
@@ -76,6 +80,30 @@ def find_device(device: str) -> DeviceEntry:
     if device not in config.devices:
         raise ToolError(f"Unknown device {device!r}. Use get_devices to list the devices.")
     return config.devices[device]
+
+
+def _project(directory: Path) -> Path:
+    """Return the folder of the Git repository that a directory belongs to."""
+    return next((folder for folder in (directory, *directory.parents) if (folder / ".git").exists()), directory)
+
+
+def lock_name(name: str) -> str:
+    """Return the name of a device or a project at the Main MCP. A project is the folder that a pipeline works in."""
+    if name not in load_config().devices:
+        projects = {folder for config in load_pipelines()[0].values() if (folder := _project(config.directory)).name == name}
+        if len(projects) == 1:
+            return f"project/{projects.pop()}"
+        if projects:
+            raise ToolError(f"There are several projects with the name {name}: {', '.join(sorted(map(str, projects)))}.")
+    return name
+
+
+def check_project(directory: Path) -> None:
+    """Refuse to work in a project that another agent has reserved."""
+    name = f"project/{_project(directory)}"
+    for claim in main_client().status():
+        if claim.resource == name and not locks.held(name):
+            raise ToolError(f"The project {_project(directory).name} is reserved by {claim.agent} for {claim.purpose!r} until {claim.expires_at}. Only one agent works in a project at a time.")
 
 
 def connected_uart(device: str) -> Uart:
@@ -384,11 +412,130 @@ def _capture(device: str, channels: list[int], sample_rate: float, samples: int,
     if not entry.digilent:
         raise ToolError(f"{device} is not an instrument that this tool can use. See digilent in pytest.test_equipments.digilent.toml.")
     with locks.holding(device):
-        if device in scopes and scopes[device].failed:
-            scopes.pop(device).close()
-        if device not in scopes:
-            scopes[device] = Digilent(entry.digilent)  # stays open until the device is released
-        return scopes[device].capture(channels, sample_rate, samples, range_volts, trigger)
+        return _opened_digilent(device, entry).capture(channels, sample_rate, samples, range_volts, trigger)
+
+
+def _opened_digilent(device: str, entry: DeviceEntry) -> Digilent:
+    if device in scopes and scopes[device].failed:
+        scopes.pop(device).close()
+    if device not in scopes:
+        scopes[device] = Digilent(entry.digilent)  # stays open until the device is released
+    return scopes[device]
+
+
+def _measure_value(device: str) -> float:
+    """Ask an SCPI instrument the question in its settings, for example the voltage of a multimeter."""
+    entry = find_device(device)
+    if not entry.query:
+        raise ToolError(f'{device} needs scpi and a query such as "MEAS:VOLT:DC?" in pytest.test_equipments.<name>.toml.')
+    with locks.holding(device), Scpi(entry.scpi, entry.baudrate) as connection:
+        answer = connection.query(entry.query)
+    try:
+        value = float(answer.split(",")[0])
+    except ValueError:
+        raise ToolError(f"{device} answered {answer[:100]!r} instead of a number.") from None
+    if not abs(value) < 9.9e37:  # SCPI has this number for "overload", and another one for "no number"
+        raise ToolError(f"{device} is out of its range, or its input is open.")
+    return value
+
+
+@contextmanager
+def _logic2(device: str, entry: DeviceEntry) -> Iterator[HILLogic2Controller]:
+    analyzer = HILLogic2Controller(device, entry)
+    try:
+        analyzer.connect()
+        try:
+            yield analyzer
+        finally:
+            analyzer.disconnect()
+    except ToolError:
+        raise
+    except Exception as exc:  # Logic 2 has many errors of its own
+        raise ToolError(f"{device}: {exc}") from exc
+
+
+def _record_logic(device: str, digital: list[int], analog: list[int], seconds: float | None) -> tuple[float, SaleaeCapture]:
+    entry = find_device(device)
+    if entry.logic2:
+        entry = replace(entry, capture_seconds=seconds or entry.capture_seconds)
+        with locks.holding(device), _logic2(device, entry) as analyzer:
+            return entry.sample_rate if digital else entry.analog_sample_rate, analyzer.capture(digital, analog)
+    if not entry.digilent:
+        raise ToolError(f"{device} cannot record logic signals. It needs logic2 or digilent in pytest.test_equipments.<name>.toml.")
+    if analog:
+        raise ToolError(f"Use capture_waveform for the voltages of {device}.")
+    with locks.holding(device):
+        return _opened_digilent(device, entry).capture_logic(digital, seconds or 0.01)
+
+
+def _capture_logic(device: str, digital: list[int], analog: list[int], seconds: float | None = None) -> dict:
+    rate, capture = _record_logic(device, digital, analog, seconds)
+    files: dict[str, str | None] = {"svg": None, "vcd": None, "analog_svg": None}
+    if results := load_result_dir():
+        now = datetime.now()
+        base = results / "captures" / f"{now:%Y%m%d-%H%M%S-%f}-{device}"
+        title = f"{device}, {now:%Y-%m-%d %H:%M:%S}"
+        texts = {}
+        if digital:
+            waves = capture.digital_waves(title)
+            texts |= {"svg": (f"{base}.svg", waves.svg), "vcd": (f"{base}.vcd", waves.vcd)}
+        if analog:
+            texts["analog_svg"] = (f"{base}-analog.svg", capture.analog_waves(title).svg)
+        try:
+            base.parent.mkdir(parents=True, exist_ok=True)
+            for key, (name, text) in texts.items():
+                Path(name).write_text(text, encoding="utf-8")
+                files[key] = name
+        except OSError as exc:
+            raise ToolError(f"Cannot write {base}: {exc.strerror}") from exc
+    return {**files, "seconds": capture.seconds, "sample_rate": rate, "values": capture.metrics()}
+
+
+# The names of a protocol in Logic 2, and of its signals there.
+PROTOCOLS = {
+    "uart": ("Async Serial", {"data": "Input Channel"}, {"data"}),
+    "spi": ("SPI", {"mosi": "MOSI", "miso": "MISO", "clock": "Clock", "enable": "Enable"}, {"clock"}),
+    "i2c": ("I2C", {"sda": "SDA", "scl": "SCL"}, {"sda", "scl"}),
+}
+
+
+def _decode_protocol(device: str, protocol: str, signals: dict[str, int], baudrate: int, seconds: float | None = None) -> list[dict]:
+    name, known, needed = PROTOCOLS[protocol]
+    if signals.keys() - known.keys() or needed - signals.keys():
+        raise ToolError(f"{protocol} has the signals {', '.join(known)}, and needs {', '.join(sorted(needed))}.")
+    entry = find_device(device)
+    if not entry.logic2:
+        raise ToolError(f"{device} cannot decode a protocol. Only a Saleae with logic2 can.")
+    settings: dict[str, object] = {known[signal]: channel for signal, channel in signals.items()}
+    if protocol == "uart":
+        settings["Bit Rate (Bits/s)"] = baudrate
+    entry = replace(entry, capture_seconds=seconds or entry.capture_seconds)
+    with locks.holding(device), _logic2(device, entry) as analyzer:
+        return analyzer.decode(name, settings, sorted(set(signals.values())))
+
+
+def _measure(device: str, channels: list[str]) -> dict[str, float]:
+    """Return what an instrument measures now, for a step of a pipeline. The names are those of its limits."""
+    entry = find_device(device)
+    if entry.query:
+        return {"value": _measure_value(device)}
+    if channels and all(re.fullmatch(r"[DA]\d+", channel) for channel in channels):
+        numbers = {kind: [int(channel[1:]) for channel in channels if channel[0] == kind] for kind in "DA"}
+        return _record_logic(device, numbers["D"], numbers["A"], None)[1].metrics()
+    if wrong := [channel for channel in channels if not re.fullmatch(r"[1-9]\d?", channel)]:
+        raise ToolError(f"{wrong[0]!r} is not a channel such as 1 for a voltage, or D0 or A0 for a logic analyzer.")
+    if entry.logic2:
+        raise ToolError(f"{device} needs channels such as D0 or A0.")
+    found: dict[str, float] = {}
+    for channel in channels or [None]:
+        end = f"_{channel}" if len(channels) > 1 else ""
+        number = channel and int(channel)
+        if entry.scpi:
+            found[f"volts{end}"], found[f"amperes{end}"] = _measure_supply(device, number)
+        else:
+            voltage = _measure_voltage(device, number)
+            found |= {f"volts{end}": voltage["volts"], f"volts_min{end}": voltage["minimum"], f"volts_max{end}": voltage["maximum"]}
+    return found
 
 
 def _capture_waveform(device: str, channels: list[int], sample_rate: float, samples: int, range_volts: int,
@@ -525,6 +672,40 @@ def _test(device: str, firmware: str | None, step: dict) -> tuple[str, str]:
     return f"{step.expect!r} did not appear on the UART within {step.timeout_seconds:g} seconds.", log
 
 
+def _kernel_log(device: str) -> list[dict]:
+    """Read all messages of the kernel on a board with Linux."""
+    return [asdict(message) for message in parse(_ask_kernel(device, COMMAND, CONSOLE_COMMAND))]
+
+
+def _kernel_state(device: str) -> str:
+    return _ask_kernel(device, kernel_state.COMMAND, kernel_state.COMMAND)
+
+
+def _ask_kernel(device: str, command: list[str], console_command: list[str]) -> str:
+    """Ask on the serial console, which works without the network of the board, and through SSH if it does not answer."""
+    entry = find_device(device)
+    if not entry.ssh and not entry.console:
+        raise ToolError(f'{device} has neither ssh nor console = "linux" in the configuration, so its kernel cannot be asked.')
+    with locks.holding(device):
+        pass
+    problem = ""
+    ways = []
+    if entry.console:
+        ways.append(lambda: run_uart_command(device, console_command, 10))
+    if entry.ssh:
+        ways.append(lambda: run_ssh_command(entry.ssh, command, 10))
+    for ask in ways:
+        try:
+            code, output = ask()
+        except ToolError as exc:
+            problem = str(exc)
+            continue
+        if not code:
+            return output
+        problem = output[-300:].strip()
+    raise ToolError(f"The kernel of {device} did not answer: {problem}")
+
+
 def _diagnose(device: str) -> tuple[str, str] | None:
     probe = find_device(device).openocd
     with locks.holding(device):
@@ -558,10 +739,16 @@ BOARD_ACTIONS: dict[str, Callable] = {
     "measure_voltage": _measure_voltage,
     "measure_current": _measure_current,
     "capture_waveform": _capture_waveform,
+    "measure_value": _measure_value,
+    "capture_logic": _capture_logic,
+    "decode_protocol": _decode_protocol,
+    "measure": _measure,
     "begin_run": _begin_run,
     "uart_of_run": _uart_of_run,
     "test": _test,
     "diagnose": _diagnose,
+    "kernel_log": _kernel_log,
+    "kernel_state": _kernel_state,
 }
 
 
@@ -637,6 +824,24 @@ class PipelineActions:
     def test(self, device: str, firmware: Path | None, step: PipelineStep) -> tuple[str, str]:
         failure, log = board_job(device, "test", firmware=firmware and str(firmware), step=asdict(step))
         return failure, log
+
+    def measure(self, instrument: str, channels: list[str]) -> tuple[str, str]:
+        try:
+            values = board_job(instrument, "measure", channels=channels)
+        finally:
+            if instrument not in _in_sub_mcp and instrument in scopes:  # a script of the next step may open it
+                scopes.pop(instrument).close()
+        return "", "".join(f"{name} = {value:g}\n" for name, value in values.items())
+
+    def kernel_log(self, device: str) -> list[KernelMessage]:
+        entry = find_device(device)
+        if not entry.ssh and not entry.console:
+            return []
+        return select([KernelMessage(**entry) for entry in board_job(device, "kernel_log")], "warn")[-50:]
+
+    def kernel_state(self, device: str) -> str:
+        entry = find_device(device)
+        return board_job(device, "kernel_state") if entry.ssh or entry.console else ""
 
     def diagnose(self, device: str) -> tuple[str, str] | None:
         return board_job(device, "diagnose")

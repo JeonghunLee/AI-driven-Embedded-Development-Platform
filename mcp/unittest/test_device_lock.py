@@ -159,3 +159,28 @@ def test_rejects_unknown_devices_and_bad_timeouts(connect, tmp_path):
             assert "No configuration" in result.content[0].text
 
     asyncio.run(scenario())
+
+
+def test_one_agent_for_each_project(connect, tmp_path):
+    project = tmp_path / "project-main"
+    (project / ".git").mkdir(parents=True)
+    (project / "app").mkdir()
+    with (tmp_path / "devices.toml").open("a") as file:
+        file.write(f'\n[pipelines.app]\ndirectory = "{project}/app"\nbuild = {{ one = {{ command = ["true"] }}, two = {{ command = ["true"] }} }}\n')
+
+    async def scenario():
+        async with connect("codex") as codex, connect("claude") as claude:
+            async def build(client):
+                return await client.call_tool("build_project", {"pipeline": "app", "wait_seconds": 10})
+
+            assert not (await build(claude)).is_error  # nobody has reserved it
+            assert not (await lock(codex, "project-main")).is_error
+            assert "locked by codex" in (await lock(claude, "project-main")).content[0].text
+            for refused in (await build(claude), await claude.call_tool("run_pipeline", {"pipeline": "app"})):
+                assert refused.is_error and "reserved by codex for 'test'" in refused.content[0].text
+            assert not (await build(codex)).is_error
+            assert (await unlock(claude, "project-main")).is_error
+            assert not (await unlock(codex, "project-main")).is_error
+            assert not (await build(claude)).is_error
+
+    asyncio.run(scenario())
