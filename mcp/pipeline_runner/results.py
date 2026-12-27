@@ -7,6 +7,7 @@ import math
 import os
 import re
 import socket
+import time
 from collections import Counter
 from collections.abc import Iterable
 from contextlib import suppress
@@ -132,6 +133,7 @@ class ResultFolder:
         self.results, self.folder, self._folder = results, folder, results / folder
         self._pipeline, self._device, self.board = pipeline, device, board
         self._started = 0
+        self._first = self._begin = (datetime.now().astimezone(), time.monotonic())  # of the job, and of the repetition that runs
         self._finished = 0
         self._failed: list[str] = []
         self._failures: list[tuple[str, PipelineReport]] = []  # the first ones, for the page
@@ -162,6 +164,9 @@ class ResultFolder:
     def add_run(self) -> Path:
         """Return the start of all files of the next repetition: <RUN_ID>/run-001. See run_file."""
         self.reserve()
+        self._begin = (datetime.now().astimezone(), time.monotonic())
+        if not self._started:
+            self._first = self._begin
         self._started += 1
         return self.path / f"run-{self._started:03}"
 
@@ -178,6 +183,7 @@ class ResultFolder:
 
     def finish_run(self, run: Path, report: "PipelineReport") -> None:
         """Save the report of a run and update the statistics. A stopped run says nothing about the board."""
+        report.started, report.ended, report.total_seconds = _times(self._begin)
         _write(run_file(run, "report.json"), asdict(report))
         if report.stopped:
             return
@@ -189,6 +195,7 @@ class ResultFolder:
                 self._failures.append((run.name, report))
         self._read_tests(run)
         statistics = estimate(self._finished, len(self._failed), self._steps)
+        started, ended, total = _times(self._first)
         self.summary = {
             "run_id": self.path.name,
             "pipeline": self._pipeline,
@@ -196,6 +203,9 @@ class ResultFolder:
             "device": self._device,
             "board": self.board,
             "hw_ids": self.hw_ids,
+            "started": started,
+            "ended": ended,
+            "total_seconds": total,
             "statistics": asdict(statistics),
             "interval_seconds": self.interval,
             "failed_runs": self._failed,
@@ -254,6 +264,7 @@ class ResultFolder:
             "| | |",
             "|---|---|",
             f"| **Result** | {describe_statistics(statistics)} |",
+            f"| **Total time** | {describe_time(self.summary['total_seconds'])}, from {_clock(self.summary['started'])} to {_clock(self.summary['ended'])} |",
             f"| Pause between runs | {describe_interval(self.interval)} |",
             *([f"| HW_ID | {', '.join(self.hw_ids)} |"] if self.hw_ids else []),
             f"| Job | {self.path.name} |",
@@ -271,7 +282,7 @@ class ResultFolder:
             if len(self._failed) > len(self._failures):
                 lines += ["", f"Only the first {len(self._failures)} of {len(self._failed)} failed runs are listed."]
         lines += test_table(self.tests)
-        lines += ["", f"## Last Run: {last}", "", "| Step | Result | Pause before | Seconds | Values |", "|---|---|---|---|---|"]
+        lines += ["", f"## Last Run: {last}, {describe_time(report.total_seconds)}", "", "| Step | Result | Pause before | Seconds | Values |", "|---|---|---|---|---|"]
         for step in report.steps:
             values = ", ".join(f"{name} = {value:g}" for name, value in step.values.items())
             lines.append(f"| {step.stage}.{step.name} | {step.status} | {step.pause_seconds:g} | {step.seconds:g} | {values} |")
@@ -286,6 +297,24 @@ class ResultFolder:
 def build_rows(builds: dict[str, str]) -> list[str]:
     """Return two columns for each CI_ID and CD_ID: which build CI has kept, and which one is on the board."""
     return [f"{name[:2]}_ID {name} | {'build' if name.startswith('CI') else 'on the board:'} {build}" for name, build in builds.items()]
+
+
+def _times(begin: tuple[datetime, float]) -> tuple[str, str, float]:
+    """Return the start, the end, and the seconds between them. A clock that is set meanwhile does not change the seconds."""
+    seconds = time.monotonic() - begin[1]
+    return begin[0].isoformat(timespec="seconds"), (begin[0] + timedelta(seconds=seconds)).isoformat(timespec="seconds"), round(seconds, 1)
+
+
+def _clock(moment: str) -> str:
+    return moment[:19].replace("T", " ")
+
+
+def describe_time(seconds: float) -> str:
+    """Return for example "8.3 s", "4 min 57 s", or "2 h 5 min"."""
+    if seconds < 60:
+        return f"{seconds:g} s"
+    minutes, rest = divmod(round(seconds), 60)
+    return f"{minutes} min {rest} s" if minutes < 60 else f"{minutes // 60} h {minutes % 60} min"
 
 
 def describe_interval(seconds: float) -> str:

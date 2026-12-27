@@ -37,6 +37,7 @@ class TestResult:
     tests: list[str] = field(default_factory=list)  # one row for each test
     failures: str = ""  # what failed, how often, and the first errors
     stopped: str = ""  # why it ended early
+    total_seconds: float = 0  # from the start of the first run to the end of the last one, with the pauses
 
 
 class TestJobs:
@@ -113,6 +114,7 @@ class _Job:
             describe_statistics(measure(reports)) if reports else "no run has ended yet", str(self._results.path or ""),
             [line for line in test_table(self._results.tests) if line] if reports else [],
             describe_problems(reports) if reports else "", self._stopped,
+            (self._results.summary or {}).get("total_seconds", 0),
         )  # fmt: skip
 
 

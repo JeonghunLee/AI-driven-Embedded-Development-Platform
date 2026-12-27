@@ -44,10 +44,15 @@ flowchart LR
 | `device` | Text or `null` | The `BOARD_ID` in `devices.toml` |
 | `board` | Text | `MOCK` or `HIL` with the devices, or `no board` |
 | `hw_ids` | List | The design that was checked, or all designs in the board; can be empty |
+| **`started`, `ended`** | Text | Start of the first run and end of the last one, with the time zone, such as `2026-01-15T10:00:00+09:00` |
+| **`total_seconds`** | Number | The total time of the job, from `started` to `ended`, with the pauses between the runs |
 | **`statistics`** | Table | `runs`, `failed_runs`, `failure_percent`, the range `lowest_percent` to `highest_percent` with 95% confidence, and `failures_by_step` |
 | `interval_seconds` | Number | Pause between two runs |
 | `failed_runs` | List | Numbers of the runs that failed |
 | `tests` | Table | For each `CT_ID` or `DV_ID`: `mode`, how often it `passed`, `failed`, and was `skipped`, `seconds` of the last run, and `values` with the smallest, largest, and last number |
+
+!!! info "Stopped jobs and older results"
+    A run that was stopped is not counted, so its time is only in its own report, `run-00x-report.json`. Results until v0.15.0 have no total time.
 
 ## Report of a Run
 
@@ -59,6 +64,7 @@ flowchart LR
 |---|---|
 | `run_id`, `pipeline`, `directory`, `folder`, `repetition` | `run_id` is the `RUN_ID` of the whole job; `folder` is its folder |
 | **`finished`, `passed`, `stopped`** | The result. After `stopped`, `passed` says nothing |
+| **`started`, `ended`, `total_seconds`** | The total time of this run. It is a little more than the sum of its steps, because saving the logs takes time too |
 | **`steps`** | One entry for each step, see below |
 | `builds` | Each `CI_ID` with the build that it has kept, and each `CD_ID` with the build on the board |
 
