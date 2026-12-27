@@ -4,6 +4,7 @@ This branch belongs to Server-JH: only this server writes here. Do not merge, ed
 
 | Job | Server | CT_ID or DV_ID | Test Pipeline | Board | Result | Failed runs |
 |---|---|---|---|---|---|---|
+| [20261228-020609-PL-UART-Stress](docs/tests/Server-JH/20261228-020609-PL-UART-Stress.md) | Server-JH | - | PL-UART-Stress | MOCK BD-Sim-1 | **passed** | 0 of 2 |
 | [20261228-020548-PL-Thermal-Check](docs/tests/Server-JH/20261228-020548-PL-Thermal-Check.md) | Server-JH | - | PL-Thermal-Check | no board | **passed** | 0 of 2 |
 | [20261228-020520-PL-Network-Speed](docs/tests/Server-JH/20261228-020520-PL-Network-Speed.md) | Server-JH | - | PL-Network-Speed | no board | **passed** | 0 of 2 |
 | [20261228-020451-PL-ESP32](docs/tests/Server-JH/20261228-020451-PL-ESP32.md) | Server-JH | - | PL-ESP32 | HIL BD-ESP32 | **passed** | 0 of 1 |
@@ -103,6 +104,5 @@ This branch belongs to Server-JH: only this server writes here. Do not merge, ed
 | [20261228-013903-PL-C-Check](docs/tests/Server-JH/20261228-013903-PL-C-Check.md) | Server-JH | - | PL-C-Check | no board | **passed** | 0 of 2 |
 | [20261228-013853-PL-server-check](docs/tests/Server-JH/20261228-013853-PL-server-check.md) | Server-JH | - | PL-server-check | no board | **passed** | 0 of 2 |
 | [20261228-013832-PL-hello](docs/tests/Server-JH/20261228-013832-PL-hello.md) | Server-JH | - | PL-hello | MOCK BD-Sim-1 | **passed** | 0 of 2 |
-| [20261228-013820-PL-ESP32-Radio](docs/tests/Server-JH/20261228-013820-PL-ESP32-Radio.md) | Server-JH | - | PL-ESP32-Radio | HIL BD-ESP32 | **passed** | 0 of 3 |
 
-The latest 100 of 177 reports. All are in `docs/tests`.
+The latest 100 of 178 reports. All are in `docs/tests`.
