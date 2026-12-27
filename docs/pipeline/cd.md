@@ -3,7 +3,7 @@
 <br/>
 
 !!! abstract "Continuous Deployment (CD)"
-    Brings the build of [CI](ci.md) onto the board and makes sure that it starts. Its name is a [`CD_ID`](overview.md#four-ids).
+    Brings the build of [CI](ci.md) onto the board and makes sure that it starts. Its name is a [`CD_ID`](overview.md#all-ids).
     [Overview](overview.md) · [CT](ct.md) · [Target Boards](../target-board.md)
 
 ```mermaid

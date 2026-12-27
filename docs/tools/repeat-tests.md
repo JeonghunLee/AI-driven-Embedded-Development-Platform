@@ -43,7 +43,7 @@ flowchart LR
 
 <br/>
 
-An issue asks for **exactly one [ID](../pipeline/overview.md#four-ids)**. So there are four forms, and each one has only its own choices:
+An issue asks for **exactly one [ID](../pipeline/overview.md#all-ids)**. So there are four forms, and each one has only its own choices:
 
 | Form | You choose | Example | The answer has |
 |---|---|---|---|
