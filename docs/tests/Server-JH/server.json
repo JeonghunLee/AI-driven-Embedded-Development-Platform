@@ -97,8 +97,8 @@
     [
       "Build",
       "idf.py",
-      "-",
-      "Does not work"
+      "6.1.1",
+      "Installed"
     ],
     [
       "Virtual board",
