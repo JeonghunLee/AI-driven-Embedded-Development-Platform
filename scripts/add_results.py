@@ -13,6 +13,7 @@ import json
 import re
 import subprocess
 import tarfile
+from collections.abc import Iterable
 from pathlib import Path
 
 RESULTS = "docs/tests"
@@ -112,9 +113,9 @@ def mode_of(data: dict) -> str:
     return data.get("fixture_mode") or (word if word in ("mock", "hil") else "-")
 
 
-def test_links(data: dict) -> str:
-    """Link the tests inside a pipeline. A pipeline can have one CT_ID or DV_ID, many, or none."""
-    page, names = f"{data['server']}/{data['run_id']}.md", sorted(data.get("tests", {}))
+def test_links(data: dict, only: Iterable[str] | None = None) -> str:
+    """Link the tests inside a job, or only some of them. A pipeline can have one CT_ID or DV_ID, many, or none."""
+    page, names = f"{data['server']}/{data['run_id']}.md", sorted(data.get("tests", {}) if only is None else only)
     links = ", ".join(f"[{re.sub(r'[^\w*.-]', ' ', name)}]({page}#{name.lower()})" for name in names[:MOST_TESTS])
     return f"{links}, and [{len(names) - MOST_TESTS} more]({page}#tests)" if len(names) > MOST_TESTS else links or "-"
 
@@ -258,15 +259,15 @@ def hw_parts(results: list[dict], known: dict[str, str]) -> dict[str, str]:
     ends, recent = {}, []
     for data in sorted(results, key=lambda data: data["run_id"], reverse=True):
         page, place = f"{data['server']}/{data['run_id']}.md", f"{server_link(data['server'], known)} | {branch_link(data)} |"
-        jobs: dict[str, list[bool]] = {}
+        jobs: dict[str, dict[str, bool]] = {}
         for hw_id, kind, name, passed in hw_tests(data):
             key = (hw_id, known.get(data["server"], data["server"]))
             ends.setdefault(key, f"{date_of(data)} | {place}")
             state.setdefault(key, {}).setdefault(kind, {}).setdefault(name, (passed, page))
-            jobs.setdefault(hw_id, []).append(passed)
+            jobs.setdefault(hw_id, {})[name] = passed
         for hw_id, passes in sorted(jobs.items()):
-            result = "passed" if all(passes) else "failed"
-            recent.append(f"| **{hw_id}** | [{_text(test_of(data)[1])}]({page}) | {data.get('target_board', data['board'])} | **{result}** | {sum(passes)} of {len(passes)} | {date_of(data)} | {place}")
+            result = "passed" if all(passes.values()) else "failed"
+            recent.append(f"| **{hw_id}** | {test_links(data, passes)} | {data.get('target_board', data['board'])} | **{result}** | {sum(passes.values())} of {len(passes)} | {date_of(data)} | {place}")
 
     def cell(tests: dict[str, tuple[bool, str]]) -> str:
         if not tests:
@@ -280,7 +281,7 @@ def hw_parts(results: list[dict], known: dict[str, str]) -> dict[str, str]:
     count = f"Latest {RECENT} of {len(recent)}.\n\n" if len(recent) > RECENT else ""
     return {
         "hw-table": _table(f"| HW_ID | {' | '.join(HW_KINDS.values())} | Latest Date | Server | DB Branch |", rows),
-        "hw-recent": count + _table("| HW_ID | Job | Target Board | Result | Tests passed | Date | Server | DB Branch |", recent[:RECENT]),
+        "hw-recent": count + _table("| HW_ID | DV_ID or CT_ID | Target Board | Result | Tests passed | Date | Server | DB Branch |", recent[:RECENT]),
     }
 
 

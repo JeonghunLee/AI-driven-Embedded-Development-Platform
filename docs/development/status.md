@@ -22,6 +22,7 @@
 | **[Main MCP](../tools/main-mcp.md)**: status, locks, waiting line, time estimates | Works | **Real** boards |
 | Connection of an agent **through SSH** with STDIO, and the installation through SSH | Works | Installed with the VS Code tasks. Then agents without a shell, two of them at the same time, have used 44 of the 50 tools that existed then, with a virtual board, the local LLM, a simulation, and a real Analog Discovery 2. An ESP32 was read through JTAG with a command. The server was WSL, on the same PC. Also on a new Ubuntu 24.04 server in a virtual machine: first key with a password, installation, an agent with a test, and a restart. **Not tried** with a second real computer, and not with Codex |
 | **[Monitor](../tools/monitor.md)**: Sub MCPs, cables, runs without progress | Works | A pretended port, no real cable |
+| [Skill for the settings](../workspace.md#skill-for-the-settings), so that agents can make the settings files | Works | Claude Code has found and read it. **Not tried** with Codex |
 | **[Sub MCPs](../tools/sub-mcp.md)**: build, boards, debug, profiling, equipment | Works | **Real** boards; see the instruments below |
 | [Local LLM](../tools/local-llm.md) | Works | Ollama on the server |
 | [GitHub MCP](../tools/github-mcp.md), and [tests from issues](../tools/repeat-tests.md) | Works | **Real** boards. All real requests have passed, so a real failure with `needs-agent` and a summary of the local LLM was only tried with an imitated GitHub |
@@ -36,6 +37,7 @@
 | **`CI_ID`** with its environment, **`CD_ID`** with its flash settings | Works | **Real** ESP32 |
 | **`BUG_ID`** and **`PATCH_ID`** | Works | **Real** ESP32 |
 | [Approval of a patch](../code-modification/approval.md#approve-a-patch) with `lnxdev-patch`, and `apply_patch` with its [options](../code-modification/patch.md#options): `ask` or `auto`, branch, commit, push | Works | Git projects made for the tests |
+| The whole way from a failed test to `verified`, with the MCP tools of an installed server | Works | A practice project with the virtual board, with `ask` and `auto`. The target source had no real bug yet |
 | The same for [Yocto](../code-modification/patch.md#yocto) | Works | The files that are written. **Not tried** with `bitbake` |
 | [Pipelines](../tools/pipeline.md), also repeated | Works | **Real** ESP32: all six `Board-ESP32*`, also CI, CD, and CT only with IDs |
 | Test Request on GitHub | Works | A real issue, [#103](https://github.com/JeonghunLee/MCP-based-Linux-Development-Server/issues/103), with `mock` |
