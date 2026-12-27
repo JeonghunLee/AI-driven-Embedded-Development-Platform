@@ -24,6 +24,14 @@ flowchart LR
     class ISSUE,DB,SITE result
 ```
 
+!!! info "How to read the picture"
+    | In the picture | Meaning |
+    |---|---|
+    | **Token** | The key of the server for GitHub. It is a file on the server, never in Git |
+    | Issues | The server reads the labels, and answers in a comment |
+    | Contents | The server pushes the results onto its DB Branch |
+    | cron | Looks for new issues. GitHub never connects to your server |
+
 ## What You Need
 
 <br/>
@@ -239,13 +247,13 @@ Then add the repository to `~/workspace/mcp/configs/server.toml`:
 ```toml
 [issues]
 repository = "owner/name"
-pipelines = ["hello"]     # tests with mock need no entry here
+pipelines = ["hello", "CI-HELLO-001", "CD-HELLO-001"]     # tests with mock need no entry here
 repeat = 10               # without a label such as repeat:50
 ```
 
 | Setting | Meaning |
 |---|---|
-| **`pipelines`** | Pipelines that issues may start without further approval |
+| **`pipelines`** | Every `PIPELINE_ID`, `CI_ID`, and `CD_ID` that issues may start without further approval. All others are refused: `is not enabled for issues` |
 | `most_repeats` | The highest number of runs in a label |
 | `hil = true` | Issues may also use **real hardware**. Leave it off if that is not acceptable |
 

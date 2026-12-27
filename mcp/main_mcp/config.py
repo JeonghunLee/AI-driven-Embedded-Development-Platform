@@ -140,9 +140,14 @@ class PipelineStep:
         return self.measure or self.spi or self.i2c
 
 
-def is_board(entry: DeviceEntry) -> bool:
-    """An entry without a connection to a board is an instrument."""
+def has_connection(entry: DeviceEntry) -> bool:
+    """Return whether the server can work with this board itself, and not only measure with it."""
     return bool(entry.target or entry.serial or entry.gdb or entry.openocd or entry.power or entry.ssh)
+
+
+def is_board(entry: DeviceEntry) -> bool:
+    """An entry without a connection to a board is an instrument. A board can also be used only as an instrument, such as an ESP32-S3 that is the Wi-Fi sniffer."""
+    return has_connection(entry) or bool(entry.equipments)
 
 
 @dataclass

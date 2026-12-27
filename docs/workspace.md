@@ -32,6 +32,13 @@ flowchart LR
     class RES result
 ```
 
+!!! info "How to read the picture"
+    | In the picture | Meaning |
+    |---|---|
+    | **What you fill** | Your source, and the settings and steps for it |
+    | What runs | The installation brings it. Do not change it by hand |
+    | Result | Written by the server. Read it, but do not edit it |
+
 ## Check After the Installation
 
 <br/>
@@ -222,6 +229,11 @@ flowchart LR
     class CMD,PROC,PAGE result
 ```
 
+!!! info "How to read the picture"
+    | In the picture | Meaning |
+    |---|---|
+    | **One name** | The command that you type, the process that you see, and the page that explains it have the same name |
+
 ### What a Process Name Tells You
 
 A process name has up to three parts, for example `lnxdev-sub_mcp_boards Board-<name>`:
@@ -294,6 +306,13 @@ flowchart LR
     class BAD problem
     class LOG entry
 ```
+
+!!! info "How to read the picture"
+    | In the picture | Meaning |
+    |---|---|
+    | **1. Find** | Shows only that a program runs |
+    | **2. Status** | Shows what it does, and whether something is missing |
+    | log.txt | Tells the reason of an `error` |
 
 #### Step 1: Find the Programs
 

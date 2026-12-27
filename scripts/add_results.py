@@ -471,7 +471,7 @@ def board_tables(rows: list[list[str]], interfaces: list[list[str]], equipment: 
 
     An instrument can be a board itself, such as an ESP32-S3 that is the Wi-Fi sniffer.
     """
-    instruments = [row for row in equipment if any(cell.startswith(BOARD_USB) for cell in row)]
+    instruments = [row for row in equipment if any(cell.startswith(BOARD_USB) for cell in row) and row[2] == "no board"]  # not yet registered as a board
     names = [*dict.fromkeys([row[0].removeprefix(BOARD) for row in rows if row[0].startswith(BOARD)] + [row[1] for row in interfaces])]
     if not names and not instruments:
         return ["", "None."]

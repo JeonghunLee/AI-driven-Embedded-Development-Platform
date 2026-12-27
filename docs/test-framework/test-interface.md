@@ -22,6 +22,12 @@ flowchart LR
     class DUT target
 ```
 
+!!! info "How to read the picture"
+    | In the picture | Meaning |
+    |---|---|
+    | **Test interface** | The connection through which a test talks to the board |
+    | mock or real | The test does not notice the difference |
+
 ## Common Contract
 
 <br/>
@@ -96,3 +102,6 @@ Every interface has the same methods, from `TestInterface` in `test_interfaces/b
 | `CT-USB-001` | Send USB data and read it back | `FIXTURE-002` | **Yes** | Not yet |
 
 <!-- /tests:OTHER -->
+
+!!! success "Next"
+    Measure the board from outside: [Test Equipment](test-equipment.md).

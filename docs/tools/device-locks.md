@@ -110,6 +110,14 @@ flowchart LR
     class H,L focus
 ```
 
+!!! info "How to read the picture"
+    | In the picture | Meaning |
+    |---|---|
+    | **Delegates work** | The pipeline locks the board itself, and can wait for it |
+    | **Debugs itself** | The agent calls `lock_device`. If the board is in use, it fails at once and says who has it |
+    | Waiting line | First come, first served |
+    | Released | Also after a failure, and when the connection ends |
+
 ### Who Locks
 
 <br/>
@@ -216,7 +224,7 @@ None of them changes an entry that exists. An example also adds its pipeline in 
 
     ```toml
     # devices.toml
-    [devices.Board-<name>]
+    [devices.Board-Example]   # choose the name
     description = "What it is, for people"
     serial = "/dev/serial/by-id/usb-..."
     baudrate = 115200
@@ -334,8 +342,9 @@ All are optional. Write only what is really connected:
 | `gdb` | `"localhost:3333"` | Instead of `openocd`: a GDB server that you start yourself. Only GDB |
 | **`ssh`** | `"root@board.example"` | Commands on a board with Linux. Keys and ports come from `~/.ssh/config` |
 | **`console`** | `"linux"` | Tells that a shell of Linux is open on `serial`. The kernel is then asked [there first](../linux-analysis.md#console-first), and through `ssh` only if it does not answer |
+| `console_login` | `{ user = "root", password_file = "~/.config/lnxdev-mcp/Board-Linux.password" }` | Only with `console`, if it asks for a login. The password is in a file of its own, see [Console First](../linux-analysis.md#console-first) |
 | `hw_id` | `"HW-APP-001"` | The [version of the design](../hardware/overview.md) that the board was made from. Its results name it |
-| `equipments` | `["ft2232"]` | Instruments that belong to the board; they are locked together |
+| `equipments` | `["ft2232"]` | Instruments that belong to the board; they are locked together. A board can have only this, if it [measures others](../target-board.md#boards-in-use) |
 | `power` | `{ supply = "psu-1", channel = 1, max_current = 0.5 }` | Switches the board on and off. Above `max_current` in ampere, a pipeline switches it off |
 | `limits` | `voltage = { min = 3.2, max = 3.4 }` | What the tests `CT-BENCH-*` accept, see [Bench](../test-framework/test-equipment.md#bench) |
 | `drive` | `{ DIO0 = [0, 1] }` | Levels that a Digilent gives to pins of the board, one after another |

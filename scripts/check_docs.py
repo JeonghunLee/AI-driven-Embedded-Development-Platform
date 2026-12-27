@@ -2,7 +2,7 @@
 
     python scripts/check_docs.py
 
-It finds commands, their options, MCP tools, settings, fields of the results and of the issue forms, pages without an entry in the menu, modules, scripts, and pipelines that do not exist or are missing, wrong numbers of tests,
+It finds commands, their options, MCP tools and their number, IDs, settings, fields of the results and of the issue forms, pages without an entry in the menu, modules, scripts, and pipelines that do not exist or are missing, wrong numbers of tests,
 old names, and links with another name than the menu.
 """
 
@@ -87,9 +87,49 @@ def specification() -> list[str]:
     found = []
     for page, names, quote in ((f"{folder}/result-format.md", results, "`"), (f"{folder}/configuration.md", settings, "`"), (f"{folder}/issue-forms.md", forms, "")):
         found += [f"{page}: {name} is missing" for name in sorted(names) if f"{quote}{name}{quote}" not in read(page)]
+    page = "docs/tools/device-locks.md"  # as a line of a table, not only in an example
+    listed = {name for line in read(page).split("\n") if line.startswith("| ") for name in re.findall(r"`(\w+)`", line.split(" | ")[0])}
+    found += [f"{page}: the setting {name} is missing in the tables" for name in sorted(fields_of("mcp/main_mcp/config.py", {"DeviceEntry"}) - listed)]
     menu = read("mkdocs.yml")
     pages = [path.relative_to(ROOT / "docs").as_posix() for path in sorted((ROOT / "docs").rglob("*.md"))]
     return found + [f"mkdocs.yml: {page} is not in the menu" for page in pages if f": {page}\n" not in menu and not re.match(r"tests/[^/]+/", page)]
+
+
+def ids_and_counts() -> list[str]:
+    """Return the IDs in the documents that do not exist, and a wrong number of MCP tools."""
+    tests = "".join(read(path) for path in (ROOT / "mcp/pytest").rglob("*.py"))
+    known = set(re.findall(r"\b(?:(?:CT|DV)-[A-Z0-9]+|FIXTURE)-\d{3}\b", tests)) | set(tomllib.loads(read("mcp/pipeline_runner/ci_cd_ids.toml")))
+    found = []
+    for path in sorted([*ROOT.glob("*.md"), *(ROOT / "docs").rglob("*.md")]):
+        for number, line in enumerate(read(path).split("\n"), 1):
+            if "Planned" in line or "are not used" in line or re.match(r"\| `CT-.*`DV-", line):  # not written yet, removed, or the old name of a test
+                continue
+            wrong = set(re.findall(r"\b(?:(?:CT|DV|CI|CD)-[A-Z0-9]+|FIXTURE)-\d{3}\b", line)) - known
+            found += [f"{path.relative_to(ROOT).as_posix()}:{number}: {name} does not exist" for name in sorted(wrong) if name.split("-")[1] not in ("APP", "NAME")]  # examples
+    page = read("docs/tools/overview.md")
+    rows = Counter(re.findall(r"^\| \**([\w ]+?)\** \| `[a-z_]+` \|", page, re.MULTILINE))
+    counts = {name: int(count) for name, count in re.findall(r"^\| \**\[([\w ]+)\]\([^)]*\)\** \| (\d+) \|", page, re.MULTILINE)}
+    if rows != counts or f"**{len(tools())} tools**" not in page:
+        found.append(f"docs/tools/overview.md: there are {len(tools())} tools: {dict(rows)}")
+    return found
+
+
+def pictures_and_examples() -> list[str]:
+    """Return the pictures without an explanation, the examples with a wrong syntax, and the pages that do not say what comes next."""
+    found = []
+    for path in sorted((ROOT / "docs").rglob("*.md")):
+        name, page = path.relative_to(ROOT).as_posix(), read(path)
+        if re.match(r"docs/tests/[^/]+/", name):  # a page of a result, written by a program
+            continue
+        found += [f"{name}:{page[:entry.start()].count(chr(10)) + 1}: the picture has no explanation below it" for entry in re.finditer(r"```mermaid\n(?:(?!```).)*```\n\s*(?=#|\Z)", page, re.DOTALL)]
+        for entry in re.finditer(r"^( *)```toml[^\n]*\n(.*?)^\1```", page, re.DOTALL | re.MULTILINE):  # people copy the examples
+            try:
+                tomllib.loads("\n".join(line.removeprefix(entry[1]) for line in entry[2].split("\n")))
+            except tomllib.TOMLDecodeError as exc:
+                found.append(f"{name}:{page[:entry.start()].count(chr(10)) + 1}: the example is no TOML: {exc}")
+        if '!!! success "Next"' not in page and not name.startswith("docs/tests/"):
+            found.append(f'{name}: the box "Next" is missing')
+    return found
 
 
 def problems() -> list[str]:
@@ -107,7 +147,7 @@ def problems() -> list[str]:
     found += [f"docs/tools/overview.md: the tool {name} is missing" for name in sorted(tools() - listed)]
     found += [f"docs/tools/overview.md: the tool {name} does not exist" for name in sorted(listed - tools())]
     names = read("docs/specification/cli.md")
-    return found + missing() + options() + specification() + [f"docs/specification/cli.md: the command {name} is missing" for name in sorted(commands) if f"| [`{name}`](" not in names.replace("**", "")]
+    return found + missing() + options() + specification() + ids_and_counts() + pictures_and_examples() + [f"docs/specification/cli.md: the command {name} is missing" for name in sorted(commands) if f"| [`{name}`](" not in names.replace("**", "")]
 
 
 if __name__ == "__main__":

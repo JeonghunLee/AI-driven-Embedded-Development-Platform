@@ -193,3 +193,6 @@ These designs were opened with `kicad-cli pcb import` or with KiCad on this serv
 
 !!! warning "Do not publish the files of TI"
     `scripts/setup_pcb_tools.sh boards` downloads the design of the AM62A7 from TI to your server, with its source in `SOURCE.txt`. The files belong to TI and are not in this repository.
+
+!!! success "Next"
+    Calculate how the circuit behaves: [Circuit Simulation](simulation.md).

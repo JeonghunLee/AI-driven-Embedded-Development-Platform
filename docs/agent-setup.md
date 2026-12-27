@@ -20,6 +20,12 @@ flowchart LR
     class USE result
 ```
 
+!!! info "How to read the picture"
+    | In the picture | Meaning |
+    |---|---|
+    | **Install, sign in, connect** | Only once for each AI agent |
+    | Give a task | From then on, write what you want in your own language. The agent chooses the MCP tools |
+
 ## Install and Connect
 
 <br/>

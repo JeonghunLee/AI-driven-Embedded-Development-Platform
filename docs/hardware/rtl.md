@@ -76,3 +76,6 @@ Without Icarus Verilog, these tests are skipped. Loading a real FPGA is `CT-FPGA
 
 !!! note "Verilator"
     Verilator is another simulator, and much faster for large designs. It is not used here: the logic of these tests is small. cocotb can control both.
+
+!!! success "Next"
+    Look at the signals of a simulation: [Waveform Analysis](waveform.md).

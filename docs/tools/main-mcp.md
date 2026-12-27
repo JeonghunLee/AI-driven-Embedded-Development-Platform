@@ -44,6 +44,14 @@ flowchart LR
     style Main fill:#f08c0011,stroke:#f08c00,stroke-dasharray:5 5
 ```
 
+!!! info "How to read the picture"
+    | In the picture | Meaning |
+    |---|---|
+    | **Status** | The center of everything: it knows who uses which board and instrument |
+    | Waiting line | Who comes while the board is in use waits here |
+    | **1. Pipeline Runner**, 2. Sub MCP | The two ways to work with a free board |
+    | Latest results | From earlier runs, it estimates how long the present one still takes |
+
 ### Why Use a Main MCP
 
 <br/>

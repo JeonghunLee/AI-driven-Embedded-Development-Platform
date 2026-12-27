@@ -441,7 +441,7 @@ Leave both files in **Downloads**, and run the task [`Setup: Install Missing Too
 sudo mkdir -p /etc/xdg/menus /usr/share/desktop-directories    # a server without a desktop does not have them
 sudo apt install --no-install-recommends ./digilent.adept.runtime_*.deb ./digilent.waveforms_*.deb
 lnxdev-board-test run "CT-DIGILENT-*" --fixture-mode mock      # 29 tests without the device
-lnxdev-board-test run "CT-DIGILENT-*" --fixture-mode hil       # the real device; 6 tests while allow_outputs is false
+lnxdev-board-test run "CT-DIGILENT-*" --fixture-mode hil       # the real device; 6 tests while allow_outputs is false, 15 with true
 ```
 
 !!! failure "`xdg-desktop-menu: No writable system menu directory found`"
@@ -466,7 +466,7 @@ lnxdev-board-test run "CT-DIGILENT-*" --fixture-mode hil       # the real device
     The task `Setup: Install Missing Tools` creates the folders by itself.
 
 !!! success "Checked with an Analog Discovery 2"
-    Adept Runtime 2.30.1 and WaveForms 3.25.1 on Ubuntu 24.04 in WSL: the 6 tests that only measure passed on the real device.
+    Adept Runtime 2.30.1 and WaveForms 3.25.1 on Ubuntu 24.04 in WSL: the 6 tests that only measure passed on the real device, and the 9 that drive its digital pins. Those with [wires](../test-framework/test-equipment.md#wires) were not tried.
 
 !!! example "Prompt"
     Lock scope-2 and measure the voltage on channel 1. Then record channel 2 from a rising edge at 1.5 V and tell me the frequency.

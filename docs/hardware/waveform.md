@@ -38,3 +38,6 @@ Double-click a signal to show it. For voltages, select `Data Format`, then `Anal
 
 !!! note "Python decides, GTKWave only shows"
     GTKWave needs a screen and cannot tell whether a signal is right. So a test never waits for it. For MATLAB, `capture_waveform` also saves a `.mat` file.
+
+!!! success "Next"
+    Order the design and test it: [Order and Finished Board](board.md).

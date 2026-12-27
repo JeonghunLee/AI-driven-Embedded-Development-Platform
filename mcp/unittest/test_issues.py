@@ -260,14 +260,17 @@ serial = "/dev/ttyUSB0"
 equipments = ["ft2232"]
 [devices.sim-1]
 target = "qemu-mps2-an385"
+[devices.board-s3]
+equipments = ["sniffer"]
 """)
-    (tmp_path / "pytest.test_equipments.ftdi.toml").write_text('[equipment.ft2232]\nusb_id = "0403:6010"\n')
+    (tmp_path / "pytest.test_equipments.ftdi.toml").write_text('[equipment.ft2232]\nusb_id = "0403:6010"\n[equipment.sniffer]\nusb_id = "303a:4001"\n')
     monkeypatch.setenv("LNXDEV_MCP_CONFIG", str(config))
 
     def hardware(device, uses, mode):
         return tested_hardware(PipelineConfig("a", tmp_path, device, None, [], [], [], [], uses=uses, variables={"FIXTURE_MODE": mode}))
 
     assert hardware(None, ["ft2232"], "hil") == ("board-a, connected to ft2232", "ft2232")
+    assert hardware(None, ["ft2232", "sniffer"], "hil") == ("board-a, connected to ft2232", "ft2232, sniffer")  # board-s3 measures: it is not the target
     assert hardware("board-a", ["ft2232"], "hil") == ("board-a", "ft2232")
     assert hardware("sim-1", [], "mock") == ("sim-1 (virtual)", "imitated (mock)")
     assert hardware(None, [], "mock") == ("imitated (mock)", "imitated (mock)")

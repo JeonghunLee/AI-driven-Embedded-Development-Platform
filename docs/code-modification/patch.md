@@ -21,6 +21,13 @@ flowchart LR
     class V,R result
 ```
 
+!!! info "How to read the picture"
+    | In the picture | Meaning |
+    |---|---|
+    | **approved** | Only you can bring a patch into this state. Before it, the source is not changed |
+    | verified | The server accepts it only after the tests of the bug have passed |
+    | rejected | You did not want it, or it did not help. The record stays, so nobody proposes it again |
+
 ## States
 
 <br/>

@@ -16,3 +16,8 @@ description = "ESP32 at the ESP-Prog"
 serial = "/dev/ttyUSB1"
 openocd = "Board-ESP32.cfg"
 equipments = ["ft2232"]
+
+[devices.Board-ESP32-S3]
+# A board that also measures: it is the Wi-Fi sniffer. Without "serial", because its USB port sends the frames of all devices around it, which must not get into a log
+description = "ESP32-S3-DevKitC-1 with the firmware wifisniffer"
+equipments = ["wifi-sniffer"]

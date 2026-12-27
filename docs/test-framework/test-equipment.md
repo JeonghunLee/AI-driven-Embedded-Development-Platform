@@ -428,7 +428,7 @@ flowchart LR
 <br/>
 
 !!! abstract "Wi-Fi Sniffer"
-    An ESP32-S3 that **listens to the Wi-Fi of the target board** and sends what it hears to the server through USB. Its firmware is the project [wifisniffer](https://github.com/JeonghunLee/wifisniffer).
+    The board `Board-ESP32-S3`, which **listens to the Wi-Fi of the target board** and sends what it hears to the server through USB. Its firmware is the project [wifisniffer](https://github.com/JeonghunLee/wifisniffer).
 
 !!! note "Copyright"
     **wifisniffer: Copyright © JeonghunLee.** The author of this project wrote it. Its source is not part of this repository, and this server only reads what it sends. The firmware is licensed under the [Apache License 2.0](https://github.com/JeonghunLee/wifisniffer/blob/main/LICENSE): you may use, change, and pass it on when you keep the license and this notice, and mark the files that you changed.
@@ -608,3 +608,6 @@ The adapter can send eight bits at the same time to an FPGA or CPLD. That is muc
 
 !!! note "Speed in the simulation"
     It shows only that the logic wastes no clocks: up to one byte for each clock. A real adapter reaches about 40 MB/s because of USB.
+
+!!! success "Next"
+    Look at the program and the network: [Test Tools](test-tools.md).

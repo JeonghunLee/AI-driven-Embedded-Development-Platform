@@ -87,3 +87,6 @@ EasyEDA is a program in the browser for circuit diagrams and layouts. You can dr
     `kicad-cli` cannot read EasyEDA. The Python module of KiCad 10 can, but it was tried with a public example and is not reliable: the program crashed, and the check then showed hundreds of mistakes. So look at an imported design yourself before you order it. The way through the window has not been tried on this server yet.
 
 If you only need the check of the files for the factory, export **Gerber** from EasyEDA and look at them with [Gerbv](layout.md#gerbv).
+
+!!! success "Next"
+    Check the board itself: [PCB Layout: DRC](layout.md).

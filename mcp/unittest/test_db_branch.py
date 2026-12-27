@@ -370,6 +370,17 @@ def test_instrument_that_is_a_board_is_in_the_table_of_boards(monkeypatch):
         "| **board-a** | Real | USB-UART | Connected |",
         "| **ESP32-S3-DevKitC-1** | Real, used as the instrument [wifi-sniffer](#setup-equipment) | USB | Connected |",
     ]
+    lines = board_tables([], [["Used as an instrument", "board-s3", "wifi-sniffer", "-", "Connected"]], [[*sniffer[:2], "board-s3", *sniffer[3:]]])
+    assert lines[3:] == ["| **board-s3** | Real | Used as an instrument | Connected |"]  # registered as a board, so it is there only once
+
+
+def test_a_board_that_only_measures():
+    from main_mcp.config import DeviceEntry, is_board
+    from pipeline_runner.server_info import interface_rows
+
+    board = DeviceEntry("", None, None, 115200, None, equipments=["wifi-sniffer"])
+    assert is_board(board) and interface_rows("board-s3", board, {"wifi-sniffer": "Connected"}) == [["Used as an instrument", "board-s3", "wifi-sniffer", "-", "Connected"]]
+    assert not is_board(DeviceEntry("", None, None, 115200, None, usb_id="303a:4001"))
 
 
 @pytest.mark.parametrize(

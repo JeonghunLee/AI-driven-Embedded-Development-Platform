@@ -20,6 +20,12 @@ flowchart LR
     class DUMP focus
 ```
 
+!!! info "How to read the picture"
+    | In the picture | Meaning |
+    |---|---|
+    | **pc** | The address of the instruction that failed |
+    | addr2line | Finds the line of the source for this address. It needs the ELF file of exactly this build |
+
 ## Try It
 
 <br/>
