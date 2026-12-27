@@ -45,7 +45,10 @@ def bench_board() -> tuple[str, Limits]:
 
 def missing_limit(pattern: str) -> str:
     """Return why a test of the bench cannot run, or "" if the board has a limit for it."""
-    name, limits = bench_board()
+    try:
+        name, limits = bench_board()
+    except RuntimeError:  # such a test alone says it as an error
+        return "one board with limits in devices.toml"
     if select(limits, pattern):
         return ""
     example = "the name of an instrument with a query" if pattern == "other" else pattern.split("|")[0].replace("*", "0")

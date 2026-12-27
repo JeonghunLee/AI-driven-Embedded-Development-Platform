@@ -100,6 +100,11 @@ def test_a_group_leaves_out_what_the_settings_do_not_allow(tmp_path):
     assert "CT-FTDI-012" not in output and output.count("::") == 16
 
 
+def test_a_server_without_a_bench_runs_the_other_tests(tmp_path):
+    output = start(tmp_path, "--test-id", "CT-BENCH-*,CT-FTDI-001", "--fixture-mode", "hil", "--collect-only")[1]
+    assert "INTERNALERROR" not in output and "NOT RUN CT-BENCH-" in output and output.count("::") == 1, output
+
+
 def test_several_test_ids(tmp_path):
     output = start(tmp_path, "--test-id", "CT-UART-001,CT-THERMAL-*", "--collect-only")[1]
     assert output.count("::") == 6 and "uart_timing" in output
