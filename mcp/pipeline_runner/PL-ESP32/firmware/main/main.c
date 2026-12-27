@@ -78,8 +78,8 @@ static void show_tasks(void)
     printf("\n");
 }
 
-// Switches a pin 1000 times a second, a quarter of the time high, and measures the same pin again: its edges in one
-// second, and its level in thousandths. The signal stays until the next restart, so that an instrument can measure it too.
+// Switches a pin 1000 times a second, a quarter of the time high, and measures the same pin again: its edges during
+// a second, and its level in thousandths. The signal stays until the next restart, so that an instrument can measure it too.
 static void switch_pin(void)
 {
     ledc_timer_config_t clock = {.speed_mode = LEDC_LOW_SPEED_MODE, .duty_resolution = LEDC_TIMER_10_BIT, .timer_num = LEDC_TIMER_0, .freq_hz = 1000, .clk_cfg = LEDC_AUTO_CLK};
@@ -89,6 +89,7 @@ static void switch_pin(void)
     pcnt_unit_handle_t counter = NULL;
     pcnt_channel_handle_t edges = NULL;
     int count = 0;
+    int64_t passed = 1;
     uint32_t high = 0, samples = 0;
     esp_err_t error = pcnt_new_unit(&limits, &counter);
     if (!error) error = pcnt_new_channel(counter, &input, &edges);
@@ -100,6 +101,7 @@ static void switch_pin(void)
     if (!error) error = pcnt_unit_clear_count(counter);
     if (!error) error = pcnt_unit_start(counter);
     if (!error) {
+        pcnt_unit_clear_count(counter);
         int64_t begin = esp_timer_get_time();
         while (esp_timer_get_time() - begin < 20000) {  // 20 periods
             high += gpio_get_level(SIGNAL_PIN);
@@ -107,6 +109,7 @@ static void switch_pin(void)
         }
         while (esp_timer_get_time() - begin < 1000000) vTaskDelay(1);
         error = pcnt_unit_get_count(counter, &count);
+        passed = esp_timer_get_time() - begin;  // a delay ends only at a tick of FreeRTOS, so it is longer than a second
     }
     if (counter) {
         pcnt_unit_stop(counter);
@@ -114,7 +117,7 @@ static void switch_pin(void)
         if (edges) pcnt_del_channel(edges);
         pcnt_del_unit(counter);
     }
-    printf("gpio error=%d frequency=%d high=%lu\n", error, count, samples ? (unsigned long)(1000 * high / samples) : 0UL);
+    printf("gpio error=%d frequency=%d high=%lu\n", error, (int)((count * 1000000LL + passed / 2) / passed), samples ? (unsigned long)(1000 * high / samples) : 0UL);
 }
 
 // One SPI controller of the chip is the master and another one the chip that answers, on the same four pins.
