@@ -20,7 +20,7 @@
 | Part | State | Tried with |
 |---|---|---|
 | **[Main MCP](../tools/main-mcp.md)**: status, locks, waiting line, time estimates | Works | **Real** boards |
-| Connection of an agent **through SSH** with STDIO, and the installation through SSH | Works | Claude Code and a server in WSL, both on one PC. **Not tried** between two computers, and not with Codex |
+| Connection of an agent **through SSH** with STDIO, and the installation through SSH | Works | Installed with the VS Code tasks. Then two agents without a shell have used 36 tools at the same time, and an ESP32 was read through JTAG. The server was WSL, on the same PC. **Not tried** between two computers, and not with Codex |
 | **[Monitor](../tools/monitor.md)**: Sub MCPs, cables, runs without progress | Works | A pretended port, no real cable |
 | **[Sub MCPs](../tools/sub-mcp.md)**: build, boards, debug, profiling, equipment | Works | **Real** boards; see the instruments below |
 | [Local LLM](../tools/local-llm.md) | Works | Ollama on the server |

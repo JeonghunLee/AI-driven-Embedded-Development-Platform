@@ -1,7 +1,6 @@
 """Install the MCP server and the workspace on a Linux server, from this repository. Run it again to update.
 
     python scripts/install_server.py my-server       # through SSH: a host from ~/.ssh/config, or user@server
-    python scripts/install_server.py --wsl Ubuntu    # WSL on this Windows PC
     python scripts/install_server.py --local         # this Linux computer
 
 It sends the last commit, runs scripts/setup_workspace.sh on the server, and leaves no source there.
@@ -28,13 +27,11 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="Install the MCP server and the workspace on a Linux server.")
     target = parser.add_mutually_exclusive_group(required=True)
     target.add_argument("host", nargs="?", help="a host from ~/.ssh/config, or user@server")
-    target.add_argument("--wsl", metavar="DISTRIBUTION", help="WSL on this Windows PC, for example Ubuntu")
     target.add_argument("--local", action="store_true", help="this Linux computer")
     parser.add_argument("--no-service", action="store_true", help="do not start the Main MCP")
     arguments = parser.parse_args()
-    for name in (arguments.host, arguments.wsl):
-        if name and not HOST.fullmatch(name):
-            parser.error(f"invalid name {name!r}")
+    if arguments.host and not HOST.fullmatch(arguments.host):
+        parser.error(f"invalid name {arguments.host!r}")
 
     commit = git("rev-parse", "--short", "HEAD").decode().strip()
     if git("status", "--porcelain", "--", *CONTENT):
@@ -45,8 +42,6 @@ def main() -> int:
     script = f"{UNPACK} --commit {commit} --version {version}{' --no-service' if arguments.no_service else ''}"
     if arguments.local:
         command, name = ["bash", "-c", script], "this computer"
-    elif arguments.wsl:
-        command, name = ["wsl.exe", "-d", arguments.wsl, "--exec", "bash", "-c", script], arguments.wsl
     else:
         command, name = ["ssh", arguments.host, f"bash -c {shlex.quote(script)}"], arguments.host
     print(f"Installing {version} on {name}", flush=True)
