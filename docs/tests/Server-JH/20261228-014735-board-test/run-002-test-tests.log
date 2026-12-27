@@ -1,0 +1,4 @@
+.                                                                        [100%]
+PASS CT-FTDI-013 MOCK
+  bytes_per_transfer 256
+1 passed in 0.62s
