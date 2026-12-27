@@ -1,0 +1,42 @@
+{
+  "run_id": "20261228-075455-board-test",
+  "server": "Server-JH",
+  "started": "2026-12-28T07:55:26+09:00",
+  "step": "test.tests",
+  "status": "passed",
+  "seconds": 11.2,
+  "values": {},
+  "tests": {
+    "CT-SNIFFER-004": {
+      "mode": "hil",
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 7.034,
+      "values": {
+        "heard": [
+          3371,
+          3405,
+          3405
+        ],
+        "recorded": [
+          3289,
+          3295,
+          3295
+        ]
+      },
+      "description": "A recording has only the frames of the target board, without content and without other addresses",
+      "category": "functional",
+      "fixture_id": "FIXTURE-026",
+      "picture": "",
+      "sources": "",
+      "why": "",
+      "measured": "",
+      "terms": {},
+      "hw_ids": []
+    }
+  },
+  "failure": "",
+  "issues": [],
+  "log": "run-003-test-tests.log"
+}
