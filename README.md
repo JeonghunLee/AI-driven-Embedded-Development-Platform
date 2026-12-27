@@ -5,6 +5,7 @@ This branch belongs to Server-JH: only this server writes here. Do not merge, ed
 | Job | Server | CT_ID or DV_ID | Test Pipeline | Board | Result | Failed runs |
 |---|---|---|---|---|---|---|
 | [20261228-014516-CI-ESP32-002](docs/tests/Server-JH/20261228-014516-CI-ESP32-002.md) | Server-JH | - | CI-ESP32-002 | no board | **passed** | 0 of 1 |
+| [20261228-014511-board-test](docs/tests/Server-JH/20261228-014511-board-test.md) | Server-JH | CT-ESP32-004 | - | HIL ft2232 | **passed** | 0 of 3 |
 | [20261228-014509-CD-HELLO-001](docs/tests/Server-JH/20261228-014509-CD-HELLO-001.md) | Server-JH | - | CD-HELLO-001 | MOCK BD-Sim-1 | **passed** | 0 of 1 |
 | [20261228-014501-CI-HELLO-001](docs/tests/Server-JH/20261228-014501-CI-HELLO-001.md) | Server-JH | - | CI-HELLO-001 | no board | **passed** | 0 of 1 |
 | [20261228-014451-CI-C-001](docs/tests/Server-JH/20261228-014451-CI-C-001.md) | Server-JH | - | CI-C-001 | no board | **passed** | 0 of 1 |
@@ -103,6 +104,5 @@ This branch belongs to Server-JH: only this server writes here. Do not merge, ed
 | [20261228-005057-PL-Mock-Tests](docs/tests/Server-JH/20261228-005057-PL-Mock-Tests.md) | Server-JH | - | PL-Mock-Tests | no board | **passed** | 0 of 3 |
 | [20261228-005049-PL-Firmware-Size](docs/tests/Server-JH/20261228-005049-PL-Firmware-Size.md) | Server-JH | - | PL-Firmware-Size | no board | **passed** | 0 of 3 |
 | [20261228-005005-board-test](docs/tests/Server-JH/20261228-005005-board-test.md) | Server-JH | CT-UART-001 | - | MOCK | **passed** | 0 of 50 |
-| [20261228-004950-PL-FPGA-Check](docs/tests/Server-JH/20261228-004950-PL-FPGA-Check.md) | Server-JH | - | PL-FPGA-Check | no board | **passed** | 0 of 3 |
 
-The latest 100 of 112 reports. All are in `docs/tests`.
+The latest 100 of 113 reports. All are in `docs/tests`.

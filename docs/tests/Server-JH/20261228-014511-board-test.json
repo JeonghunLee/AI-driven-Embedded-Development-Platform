@@ -1,0 +1,89 @@
+{
+  "run_id": "20261228-014511-board-test",
+  "server": "Server-JH",
+  "kind": "test",
+  "pipeline": "CT-ESP32-004",
+  "test_id": "CT-ESP32-004",
+  "fixture_mode": "hil",
+  "board": "HIL ft2232",
+  "target_board": "BD-ESP32, connected to ft2232",
+  "equipment": "ft2232",
+  "hw_ids": [],
+  "source": "not in Git yet",
+  "environment": {
+    "Server": "Server-JH",
+    "Server OS": "Ubuntu 24.04.3 LTS, x86_64, kernel 6.6.87.2-microsoft-standard-WSL2",
+    "Server hardware": "Intel(R) Core(TM) i7-9750H CPU @ 2.60GHz, 12 threads, 16 GiB, WSL on a Windows PC",
+    "Server software": "v0.16.1 + 14 commits (2ccf2d7)",
+    "**BOARD_ID**": "BD-ESP32, connected to ft2232",
+    "HW_ID": "-",
+    "Source of the board": "not in Git yet",
+    "Equipment": "ft2232",
+    "Fixture Mode": "hil"
+  },
+  "interval_seconds": 0,
+  "builds": {},
+  "ci_cd": {},
+  "started": "2026-12-28T01:45:11+09:00",
+  "ended": "2026-12-28T01:45:26+09:00",
+  "total_seconds": 15.2,
+  "last_run_seconds": 5.1,
+  "statistics": {
+    "runs": 3,
+    "failed_runs": 0,
+    "failure_percent": 0.0,
+    "lowest_percent": 0,
+    "highest_percent": 56.2,
+    "failures_by_step": {}
+  },
+  "failed_steps": [],
+  "last_run": [
+    {
+      "step": "test.mock",
+      "status": "passed",
+      "seconds": 1.8,
+      "values": {},
+      "started": "2026-12-28T01:45:21+09:00",
+      "log": "run-003-test-mock.log",
+      "json": "run-003-test-mock.json",
+      "tests": []
+    },
+    {
+      "step": "test.tests",
+      "status": "passed",
+      "seconds": 3.1,
+      "values": {},
+      "started": "2026-12-28T01:45:23+09:00",
+      "log": "run-003-test-tests.log",
+      "json": "run-003-test-tests.json",
+      "tests": [
+        "CT-ESP32-004"
+      ]
+    }
+  ],
+  "tests": {
+    "CT-ESP32-004": {
+      "mode": "hil",
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 0.912,
+      "values": {
+        "reset_reason": [
+          5,
+          5,
+          5
+        ]
+      },
+      "description": "Let the firmware hang on purpose: the watchdog finds the function and restarts the board",
+      "category": "functional",
+      "fixture_id": "FIXTURE-020",
+      "picture": "",
+      "sources": "",
+      "why": "",
+      "measured": "",
+      "terms": {},
+      "hw_ids": []
+    }
+  }
+}
