@@ -1,0 +1,7 @@
+.                                                                        [100%]
+PASS DV-SIM-009 MOCK
+  air_ohm 92.5
+  fr4_ohm 51.9
+  effective_permittivity 3.36
+  air_ohm_fasthenry_fastcap 94.6
+1 passed in 14.24s

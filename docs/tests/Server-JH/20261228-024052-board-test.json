@@ -1,0 +1,99 @@
+{
+  "run_id": "20261228-024052-board-test",
+  "server": "Server-JH",
+  "kind": "test",
+  "pipeline": "DV-SIM-009",
+  "test_id": "DV-SIM-009",
+  "fixture_mode": "mock",
+  "board": "MOCK",
+  "target_board": "imitated (mock)",
+  "equipment": "imitated (mock)",
+  "hw_ids": [],
+  "source": "not in Git yet",
+  "environment": {
+    "Server": "Server-JH",
+    "Server OS": "Ubuntu 24.04.3 LTS, x86_64, kernel 6.6.87.2-microsoft-standard-WSL2",
+    "Server hardware": "Intel(R) Core(TM) i7-9750H CPU @ 2.60GHz, 12 threads, 16 GiB, WSL on a Windows PC",
+    "Server software": "v0.16.1 + 18 commits (f237aa8)",
+    "**BOARD_ID**": "imitated (mock)",
+    "HW_ID": "-",
+    "Source of the board": "not in Git yet",
+    "Equipment": "imitated (mock)",
+    "Fixture Mode": "mock"
+  },
+  "interval_seconds": 0,
+  "builds": {},
+  "ci_cd": {},
+  "started": "2026-12-28T02:40:52+09:00",
+  "ended": "2026-12-28T02:41:23+09:00",
+  "total_seconds": 31.1,
+  "last_run_seconds": 15.5,
+  "statistics": {
+    "runs": 2,
+    "failed_runs": 0,
+    "failure_percent": 0.0,
+    "lowest_percent": 0,
+    "highest_percent": 65.8,
+    "failures_by_step": {}
+  },
+  "failed_steps": [],
+  "last_run": [
+    {
+      "step": "test.tests",
+      "status": "passed",
+      "seconds": 15.4,
+      "values": {},
+      "started": "2026-12-28T02:41:07+09:00",
+      "log": "run-002-test-tests.log",
+      "json": "run-002-test-tests.json",
+      "tests": [
+        "DV-SIM-009"
+      ]
+    }
+  ],
+  "tests": {
+    "DV-SIM-009": {
+      "mode": "mock",
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 14.126,
+      "values": {
+        "air_ohm": [
+          92.5,
+          92.5,
+          92.5
+        ],
+        "fr4_ohm": [
+          51.9,
+          51.9,
+          51.9
+        ],
+        "effective_permittivity": [
+          3.36,
+          3.36,
+          3.36
+        ],
+        "air_ohm_fasthenry_fastcap": [
+          94.6,
+          94.6,
+          94.6
+        ]
+      },
+      "description": "Calculate the impedance of a track with openEMS from 1 to 5 GHz, in air and on FR4, and compare it with FastHenry and FastCap",
+      "category": "functional",
+      "fixture_id": "FIXTURE-038",
+      "picture": "The impedance of a track of 3 mm for each frequency. The lines should be nearly flat. On the board material (FR4) it is about 50 ohm, much lower than in air. A line that goes up and down means reflections: the track then disturbs its own signal.",
+      "sources": "",
+      "why": "FastHenry and FastCap look at a slow signal. openEMS calculates the fields around the track up to 5 GHz, as they are with USB 3 or Wi-Fi. Two ways that agree show that neither is used wrongly.",
+      "measured": "`air_ohm` and `fr4_ohm` are the impedance in air and on the board. `effective_permittivity` tells how much FR4 slows the signal down. `air_ohm_fasthenry_fastcap` is the result of the other way.",
+      "terms": {
+        "Impedance": "How much a track holds back a fast signal, in ohm. It comes from the width of the track, the distance to the copper below it, and the material. It is not the resistance that a multimeter shows.",
+        "FR4": "The usual material of a board, glass fiber with resin. A signal in it is about half as fast as in air.",
+        "Effective permittivity": "How much the board slows a signal down, for a track with board on one side and air on the other. 1 is air.",
+        "Reflection": "A part of a fast signal runs back where the impedance of the track changes, like an echo. The signal then swings."
+      },
+      "hw_ids": []
+    }
+  }
+}
