@@ -34,6 +34,7 @@ REFERENCE = re.compile(r"(?!/|~)[^\s:|`]+:[1-9]\d*(-[1-9]\d*)?")  # src/uart.c:4
 COMMIT = re.compile(r"[0-9a-f]{7,40}")
 BugState = Literal["open", "closed"]
 PatchState = Literal["proposed", "approved", "verified", "rejected"]
+AUTOMATIC = 'automatically: approval = "auto" in the settings of the server, nobody was asked'
 NEXT = {"proposed": ("approved", "rejected"), "approved": ("verified", "rejected"), "verified": (), "rejected": ()}
 
 
@@ -117,7 +118,8 @@ class Records:
             self._save(bug)
         return bug
 
-    def propose_patch(self, bug_id: str, summary: str, diff: str, agent: str) -> Patch:
+    def propose_patch(self, bug_id: str, summary: str, diff: str, agent: str, automatic: bool = False) -> Patch:
+        """With automatic, the settings of the server approve the patch at once."""
         summary = _line(summary, "summary")
         if not re.search(r"^@@ .*@@", diff, re.MULTILINE) or not re.search(r"^\+\+\+ ", diff, re.MULTILINE):
             raise ToolError("diff must be a unified diff, as git diff prints it.")
@@ -135,6 +137,9 @@ class Records:
                 [f"{_now()} proposed by {agent}"], bug=bug.title, mode=bug.mode, tests=self._contents(bug),
                 root_cause=bug.root_cause, references=bug.references, issue=bug.issue, failed_run=bug.run_id,
             )  # fmt: skip
+            if automatic:
+                patch.state, patch.approved = "approved", f"{datetime.now():%Y%m%d-%H%M%S}"
+                patch.history.append(f"{_now()} approved, {AUTOMATIC}")
             bug.patches.append(patch.patch_id)
             self._save(patch)
             self._save(bug)

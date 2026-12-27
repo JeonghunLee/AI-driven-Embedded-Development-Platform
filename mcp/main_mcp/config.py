@@ -432,6 +432,15 @@ def load_github_toolsets() -> list[str]:
     return toolsets
 
 
+def load_patch_approval() -> str:
+    """Return who approves a patch of the target source: "ask" is the user, "auto" lets an agent apply its own patches."""
+    path, data = _read_config(server=True)
+    entry = data.get("patches", {})
+    if not isinstance(entry, dict) or entry.keys() - {"approval"} or (approval := entry.get("approval", "ask")) not in ("ask", "auto"):
+        raise ToolError(f'[patches] in {path} must look like approval = "ask" or approval = "auto".')
+    return approval
+
+
 def has_db_branch() -> bool:
     return "db_branch" in _read_config(server=True)[1]
 

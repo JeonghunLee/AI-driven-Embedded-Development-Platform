@@ -26,6 +26,7 @@ from main_mcp.config import (
     load_config,
     load_db_branch_config,
     load_github_toolsets,
+    load_patch_approval,
     load_ids,
     load_issues_config,
     load_local_llm_config,
@@ -189,6 +190,10 @@ def read_settings(entries: dict[str, DeviceEntry]) -> list[list[str]]:
             ("queue_limit", model.queue_limit, "With this many waiting jobs, the agents do the work themselves"))  # fmt: skip
     except ToolError:
         add("Local LLM", ("[local_llm]", False, "The agents do all work themselves"))
+    try:
+        add("Code Modification", ("approval", load_patch_approval(), "ask: a person approves each patch; auto: AI agents apply their patches without asking"))
+    except ToolError:
+        pass
     try:
         add("GitHub MCP", ("toolsets", load_github_toolsets(), "What AI agents can use on GitHub"))
     except ToolError:

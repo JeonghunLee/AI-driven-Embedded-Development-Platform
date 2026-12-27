@@ -195,6 +195,56 @@ def test_the_answer_to_an_issue_names_only_the_id(records, tmp_path, monkeypatch
     assert issues._known_bugs(Job) == []
 
 
+def test_only_the_user_approves_unless_the_settings_say_auto(records, tmp_path, monkeypatch):
+    """The tools as an agent uses them, and the command of the user in a real terminal."""
+    import os
+    import pty
+    import sys
+    from types import SimpleNamespace
+
+    from main_mcp import server
+
+    settings = tmp_path / "devices.toml"
+    text = f'result_dir = "{tmp_path}"\n[folders]\nproject = "{tmp_path}/project"\n'
+    settings.write_text(text)
+    monkeypatch.setenv("LNXDEV_MCP_CONFIG", str(settings))
+    agent = SimpleNamespace(session=SimpleNamespace(client_params=None))
+    command = [sys.executable, "-m", "pipeline_runner.patch_cli"]
+
+    def terminal(answer, *arguments):
+        """Run the command with a terminal as its input."""
+        ours, theirs = pty.openpty()
+        os.write(ours, f"{answer}\n".encode())
+        try:
+            return subprocess.run([*command, *arguments], stdin=theirs, capture_output=True, text=True, timeout=30)
+        finally:
+            os.close(ours)
+            os.close(theirs)
+
+    bug = report(records, job(tmp_path, "first", -5, CT_UART_001=(0, 1)))
+    patch = server.propose_patch(bug.bug_id, "Wait", DIFF, agent)
+    assert patch.state == "proposed" and not patch.approved
+    with pytest.raises(ToolError, match="Only the user can approve"):
+        server.update_patch(patch.patch_id, "approved", agent)
+    refused = subprocess.run([*command, "approve", patch.patch_id], input="yes\n", capture_output=True, text=True, timeout=30)
+    assert refused.returncode == 1 and "Only a person" in refused.stderr
+    assert terminal("no", "approve", patch.patch_id).returncode == 1 and records.patch(patch.patch_id).state == "proposed"
+    listed = subprocess.run([*command, "list"], capture_output=True, text=True, timeout=30).stdout
+    assert f"{patch.patch_id}  proposed" in listed and 'approval = "ask"' in listed
+    done = terminal("yes", "approve", patch.patch_id)
+    assert done.returncode == 0 and "+new" in done.stdout, done.stderr
+    assert "approved, written by the user in a terminal" in records.patch(patch.patch_id).history[-1]
+    assert terminal("yes", "approve", patch.patch_id).returncode == 1  # already done
+    assert terminal("", "reject", patch.patch_id, "Too slow").returncode == 0
+
+    settings.write_text(text + '[patches]\napproval = "auto"\n')
+    patch = server.propose_patch(bug.bug_id, "Wait longer", DIFF, agent)
+    assert patch.state == "approved" and patch.approved and "nobody was asked" in patch.history[-1]
+    settings.write_text(text + '[patches]\napproval = "yes"\n')
+    with pytest.raises(ToolError, match="must look like"):
+        server.update_patch(patch.patch_id, "approved", agent)
+
+
 def test_the_state_is_never_written_into_the_project(records, tmp_path, monkeypatch):
     """Here the project is below the results, so its folder patches/ looks like that of a board. The order in which folders are found must not matter."""
     found = Path.glob

@@ -36,6 +36,10 @@ think = false           # some models reason anyway
 # The only directory that the local LLM may write files to
 output_dir = "{result}/*/drafts"  # * is a board, or no-board
 
+# Who approves a patch (PATCH_ID) before an AI agent changes the source of your project.
+[patches]
+approval = "ask"        # you, with: lnxdev-patch approve <PATCH_ID>. "auto": the agent applies its patches without asking
+
 # What agents can use of the official GitHub MCP, with lnxdev-github-mcp.
 [github]
 toolsets = ["issues"]   # add "pull_requests" to use pull requests as well
