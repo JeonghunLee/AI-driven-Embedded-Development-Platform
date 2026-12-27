@@ -1,0 +1,6 @@
+.                                                                        [100%]
+PASS DV-SIM-004 MOCK
+  cutoff_hz_1k 1591.6
+  cutoff_hz_2k 795.8
+  cutoff_hz_10k 159.2
+1 passed in 1.91s

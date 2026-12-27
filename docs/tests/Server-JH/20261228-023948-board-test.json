@@ -1,0 +1,98 @@
+{
+  "run_id": "20261228-023948-board-test",
+  "server": "Server-JH",
+  "kind": "test",
+  "pipeline": "DV-SIM-004",
+  "test_id": "DV-SIM-004",
+  "fixture_mode": "mock",
+  "board": "MOCK",
+  "target_board": "imitated (mock)",
+  "equipment": "imitated (mock)",
+  "hw_ids": [
+    "HW-FILTER-001"
+  ],
+  "source": "not in Git yet",
+  "environment": {
+    "Server": "Server-JH",
+    "Server OS": "Ubuntu 24.04.3 LTS, x86_64, kernel 6.6.87.2-microsoft-standard-WSL2",
+    "Server hardware": "Intel(R) Core(TM) i7-9750H CPU @ 2.60GHz, 12 threads, 16 GiB, WSL on a Windows PC",
+    "Server software": "v0.16.1 + 18 commits (f237aa8)",
+    "**BOARD_ID**": "imitated (mock)",
+    "HW_ID": "HW-FILTER-001",
+    "Source of the board": "not in Git yet",
+    "Equipment": "imitated (mock)",
+    "Fixture Mode": "mock"
+  },
+  "interval_seconds": 0,
+  "builds": {},
+  "ci_cd": {},
+  "started": "2026-12-28T02:39:48+09:00",
+  "ended": "2026-12-28T02:39:55+09:00",
+  "total_seconds": 6.6,
+  "last_run_seconds": 3.3,
+  "statistics": {
+    "runs": 2,
+    "failed_runs": 0,
+    "failure_percent": 0.0,
+    "lowest_percent": 0,
+    "highest_percent": 65.8,
+    "failures_by_step": {}
+  },
+  "failed_steps": [],
+  "last_run": [
+    {
+      "step": "test.tests",
+      "status": "passed",
+      "seconds": 3.2,
+      "values": {},
+      "started": "2026-12-28T02:39:52+09:00",
+      "log": "run-002-test-tests.log",
+      "json": "run-002-test-tests.json",
+      "tests": [
+        "DV-SIM-004"
+      ]
+    }
+  ],
+  "tests": {
+    "DV-SIM-004": {
+      "mode": "mock",
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 1.656,
+      "values": {
+        "cutoff_hz_1k": [
+          1591.6,
+          1591.6,
+          1591.6
+        ],
+        "cutoff_hz_2k": [
+          795.8,
+          795.8,
+          795.8
+        ],
+        "cutoff_hz_10k": [
+          159.2,
+          159.2,
+          159.2
+        ]
+      },
+      "description": "Change a resistor in the circuit diagram of KiCad, and simulate it again with ngspice after each change",
+      "category": "functional",
+      "fixture_id": "FIXTURE-025",
+      "picture": "First the small example circuit, not the one of the AM62 board: a source, a resistor, and a capacitor. Then the same circuit with three resistors. Each line should be flat on the left and fall on the right. A larger resistor makes it fall earlier. If all lines are the same, the change did not reach the simulation.",
+      "sources": "",
+      "why": "Developing a circuit means: change a value, look at the result, and change it again. The test does this three times without a window, so an agent or a pipeline can do it as well.",
+      "measured": "`cutoff_hz_...` is the cutoff frequency for each resistor. Twice the resistor gives half the frequency.",
+      "terms": {
+        "Circuit diagram": "The drawing of which part is connected to which. It says nothing about where a part is on the board.",
+        "Simulation": "Calculating what a circuit does before it is built. A mistake then costs a minute, not a new board.",
+        "Cutoff frequency": "The frequency where a filter lets only 71 % of the voltage (-3 dB) pass. Slower signals pass, faster ones are held back.",
+        "dB": "Decibel, the size of a signal compared with another one: -3 dB is 71 % of the voltage, -20 dB is 10 %."
+      },
+      "hw_ids": [
+        "HW-FILTER-001"
+      ]
+    }
+  }
+}
