@@ -1,0 +1,49 @@
+{
+  "run_id": "20261228-023423-board-test",
+  "server": "Server-JH",
+  "started": "2026-12-28T02:34:25+09:00",
+  "step": "test.tests",
+  "status": "passed",
+  "seconds": 1.8,
+  "values": {},
+  "tests": {
+    "DV-DRC-006": {
+      "mode": "mock",
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 0.167,
+      "values": {
+        "pins": [
+          5576,
+          5576,
+          5576
+        ],
+        "connections": [
+          1054,
+          1054,
+          1054
+        ]
+      },
+      "description": "Check the import of KiCad with the reference board of TI for the AM62A7: every connection is the same as in the list of TI",
+      "category": "functional",
+      "fixture_id": "FIXTURE-039",
+      "picture": "",
+      "sources": "[Processor AM62A7](https://www.ti.com/product/AM62A7), [board SK-AM62A-LP](https://www.ti.com/tool/SK-AM62A-LP), [design files SPRR491](https://www.ti.com/lit/zip/SPRR491) of Texas Instruments",
+      "why": "To start with a board that works and change it, KiCad must first read it without a mistake. The board of TI was made with another program, Allegro. TI also publishes a list of all connections for the test in the factory, so every single pin can be compared. Two pins are exchanged on purpose, to show that a mistake would be found.",
+      "measured": "`pins` is the number of compared pins, and `connections` the number of groups of pins that belong together.",
+      "terms": {
+        "Allegro": "The PCB program of Cadence, which many large companies use, also TI. KiCad can read its files.",
+        "Layout": "The real board: the place of the parts, the tracks, the layers, and the holes.",
+        "Netlist": "The circuit as a list: each connection with the pins that belong to it. Diagram, layout, and simulation are compared through it.",
+        "IPC-D-356": "A list of all pins with the connection that each one belongs to. The factory tests the finished board with it."
+      },
+      "hw_ids": [
+        "HW-AM62A7-001"
+      ]
+    }
+  },
+  "failure": "",
+  "issues": [],
+  "log": "run-002-test-tests.log"
+}
