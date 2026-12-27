@@ -16,34 +16,43 @@ config:
 flowchart LR
     A["AI Agent"] --> SSH["SSH <br/> to the server"]
     subgraph MM["MAIN MCP"]
-        S["lnxdev-agent_mcp <br/> all tools"] -->|local <br/> socket| M["lnxdev-main_mcp <br/> BOARD_ID, RUN_ID"]
+        S["lnxdev-agent_mcp <br/> all tools"] -->|local <br/> socket| M["lnxdev-main_mcp <br/> BOARD_ID, HW_ID, RUN_ID"]
     end
     SSH -->|STDIO| S
     M --> BU["Build MCP <br/> CI_ID"]
     M --> TB["Target Board MCP <br/> BOARD_ID, CT_ID, DV_ID"]
     M --> PR["Pipeline Runner <br/> PIPELINE_ID, CI_ID, CD_ID, <br/> BUG_ID, PATCH_ID"]
     M --> DE["Debug, Profiling MCP <br/> BOARD_ID"]
-    M --> LL["Local LLM MCP <br/> PIPELINE_ID"]
-    SSH -->|STDIO| G["GitHub MCP <br/> ISSUE_ID"]
+    M --> EQ["Equipment MCP <br/> no ID, the name of the instrument"]
+    M --> LL["Local LLM MCP <br/> PIPELINE_ID, CI_ID, CD_ID"]
+    subgraph Own["WITHOUT THE MAIN MCP"]
+        G["GitHub MCP <br/> ISSUE_ID"]
+    end
+    SSH -->|STDIO| G
+    I["lnxdev-mcp-issues <br/> program, started by cron"] -->|reads and answers <br/> ISSUE_ID| G
+    I -->|reserves the board, <br/> then starts the test| M
 
     classDef entry fill:#1c7ed633,stroke:#1c7ed6,stroke-width:2px
     classDef mcp fill:#7048e833,stroke:#7048e8,stroke-width:2px
     classDef focus fill:#f08c0066,stroke:#f08c00,stroke-width:4px,font-weight:bold
-    class A,SSH,S entry
-    class BU,TB,PR,DE,LL,G mcp
+    class A,SSH,S,I entry
+    class BU,TB,PR,DE,EQ,LL,G mcp
     class M focus
     style MM fill:#f08c0011,stroke:#f08c00,stroke-width:3px
+    style Own fill:#7048e811,stroke:#7048e8,stroke-dasharray:5 5
 ```
 
 !!! info "What the picture shows"
     | In the picture | Meaning |
     |---|---|
-    | **Main MCP** | Knows every board (`BOARD_ID`) and who uses it, and the results of all jobs (`RUN_ID`) |
+    | **Main MCP** | Knows every board (`BOARD_ID`) with its designs (`HW_ID`) and who uses it, and the results of all jobs (`RUN_ID`) |
     | **SSH**, then **STDIO** | The agent runs on another PC. It starts `ssh`, which starts the program on the server and passes its input and output on. |
     | `lnxdev-agent_mcp` | The part of the Main MCP that speaks STDIO, one for each agent. It has all tools |
     | `lnxdev-main_mcp` | The part that all agents share, so everybody sees the same status |
     | **The others** | Each one works only with the IDs of its own job |
-    | **GitHub MCP** | A second connection of the agent, so the Main MCP does not see its calls |
+    | **GitHub MCP** | Works **without the Main MCP**: a second connection of the agent, through the same SSH. It uses no board |
+    | `lnxdev-mcp-issues` | Turns an `ISSUE_ID` into a test: it reads the issue with the GitHub MCP, and reserves the board at the Main MCP. The test gets a `RUN_ID` like every other |
+    | Git MCP | Not in the picture, because it does not exist: the command `git` commits and pushes |
 
 ## Which Tool Takes Which ID
 

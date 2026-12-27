@@ -72,15 +72,16 @@ flowchart TD
                 S5["STATUS <br/> CT: equipment test <br/> voltage, current, waveform"] --> N5["SCPI <br/> WaveForms SDK <br/> Logic 2 API"]
             end
             subgraph M7["Git MCP: a helper, only if needed"]
-                S7["STATUS <br/> commit, push <br/> pull request"] --> N7["git, gh"]
+                S7["STATUS <br/> commit, push"] --> N7["git"]
             end
             subgraph M6["Local LLM MCP"]
                 Q6@{ shape: das, label: "JOB QUEUE <br/> FIFO or Priority" }
                 Q6 --> S6["STATUS <br/> jobs, reports"] --> N6["ollama"]
             end
-            subgraph M8["GitHub MCP: official"]
-                S9["Issues <br/> pull requests, if allowed"] --> N9["github-mcp-server"]
-            end
+        end
+
+        subgraph M8["GitHub MCP: official, a server of its own"]
+            S9["Issues <br/> pull requests, if allowed"] --> N9["github-mcp-server"]
         end
 
         subgraph Virtual["MOCK: virtual board"]
@@ -213,8 +214,8 @@ What works today is listed in "Available Now" of [Main MCP](docs/tools/main-mcp.
 | Target Board MCP, one for each board | Slave | **CD**: deploy, flash, reset. **CT**: target test. **Collect logs of the board**: UART log, commands on the UART console and through SSH, `/proc`, `/sys` | `ssh`, `openocd`, `cat` for `/proc` and `/sys`, `qemu-system-arm` and `qemu-system-xtensa` for virtual boards; Python: pyserial |
 | Debug MCP | Slave | GDB, registers, crash dump. Its jobs run in the Target Board MCP, because only one process can hold the connection to a board | `gdb-multiarch`, `openocd` |
 | Equipment MCP, one for each instrument | Slave | **CT**: equipment test with oscilloscope, logic analyzer, power supply, multimeter | SCPI over the network or a serial port, built in; Digilent WaveForms SDK; Logic 2 for a Saleae |
-| Git MCP | Slave | A helper, only if needed: commit and push. The command `git` does it, by the agent or the local LLM | `git`, `gh` |
-| GitHub MCP, the official one of GitHub | Slave; the agent uses it directly, without the Main MCP | Issues, and pull requests if allowed | `github-mcp-server` |
+| Git MCP | Slave | A helper, only if needed: commit and push. It does not exist today: the command `git` does it, by the agent or the local LLM | `git` |
+| GitHub MCP, the official one of GitHub | A server of its own, no Sub MCP: the agent uses it directly, without the Main MCP | Issues, and pull requests if allowed | `github-mcp-server` |
 | Local LLM MCP | Slave | The only one with a **job queue** (FIFO or priority): one answer takes long, and there is one model. Its jobs and reports | `ollama` |
 <!-- --8<-- [end:mcp-servers] -->
 
@@ -739,6 +740,7 @@ The rules for all agents are in `AGENTS.md`. Claude Code loads it through `CLAUD
 │   └── patches/               # PATCHES.md: all patches; <PATCH_ID>/: patch.md with bug, tests, and analysis, and patch.diff
 ├── mcp/                       # everything that automates the boards
 │   ├── configs/               # devices.toml: boards; <board>.cfg: OpenOCD; pytest.test_equipments.<name>.toml: instruments; server.toml: the server
+│   │   └── examples/          # complete settings for typical servers, one folder for each
 │   ├── pipeline_runner/       # settings for all pipelines, and one folder for each pipeline
 │   │   └── <name>/            # <name>.toml: settings; <name>.sh: steps; README.md
 │   ├── tools/                 # programs that they use, such as toolchains and OpenOCD
@@ -746,15 +748,15 @@ The rules for all agents are in `AGENTS.md`. Claude Code loads it through `CLAUD
 │   │   ├── fixtures/          # combinations of interfaces and instruments
 │   │   ├── test_interfaces/   # communication: uart/, usb/, jtag/, and network/, with mock/ and hil/
 │   │   ├── test_equipments/   # instruments: ftdi/, digilent/, saleae/, fpga/, thermal_camera/, and wifi_sniffer/, with mock/ and hil/
+│   │   ├── test_tools/        # test tools, such as backtrace, KiCad, and FPGA simulation
+│   │   ├── profilers/         # profilers, such as iperf3
 │   │   └── test_cases/        # tests: test_fixture_001_uart_timing.py
 │   ├── main_mcp/              # Main MCP: its socket, what is in use, and the latest results
-│   └── sub_mcp/               # Sub MCPs
+│   └── sub_mcp/               # Sub MCPs; the Debug MCP has no folder, because its jobs run in the Target Board MCP
 │       ├── build/             # Build MCP: log
 │       ├── boards/            # Target Board MCP: one folder with a log for each board
-│       ├── debug/             # Debug MCP (empty: its jobs run in the Target Board MCP)
 │       ├── profiling/         # Profiling MCP: log
 │       ├── equipment/         # Equipment MCP: one folder with a log for each instrument
-│       ├── git/               # Git MCP (a helper, only if needed; today the command git)
 │       ├── monitor/           # Monitor MCP: log of what it has noticed
 │       └── local-llm/         # Local LLM MCP: log, queue, and history
 └── result/                    # one folder for each BOARD_ID, a name of devices.toml
