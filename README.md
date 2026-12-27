@@ -4,6 +4,7 @@ This branch belongs to Server-JH: only this server writes here. Do not merge, ed
 
 | Job | Server | CT_ID or DV_ID | Test Pipeline | Board | Result | Failed runs |
 |---|---|---|---|---|---|---|
+| [20261228-073744-board-test](docs/tests/Server-JH/20261228-073744-board-test.md) | Server-JH | CT-DIGILENT-019 | - | HIL digilent | **passed** | 0 of 3 |
 | [20261228-073720-board-test](docs/tests/Server-JH/20261228-073720-board-test.md) | Server-JH | CT-DIGILENT-003 | - | HIL digilent | **passed** | 0 of 3 |
 | [20261228-073650-board-test](docs/tests/Server-JH/20261228-073650-board-test.md) | Server-JH | CT-DIGILENT-002 | - | HIL digilent | **passed** | 0 of 3 |
 | [20261228-073618-board-test](docs/tests/Server-JH/20261228-073618-board-test.md) | Server-JH | CT-DIGILENT-001 | - | HIL digilent | **passed** | 0 of 3 |
@@ -103,6 +104,5 @@ This branch belongs to Server-JH: only this server writes here. Do not merge, ed
 | [20261228-022646-board-test](docs/tests/Server-JH/20261228-022646-board-test.md) | Server-JH | CT-NETWORK-002 | - | MOCK | **passed** | 0 of 2 |
 | [20261228-022636-board-test](docs/tests/Server-JH/20261228-022636-board-test.md) | Server-JH | CT-NETWORK-001 | - | MOCK | **passed** | 0 of 2 |
 | [20261228-022624-board-test](docs/tests/Server-JH/20261228-022624-board-test.md) | Server-JH | CT-JTAG-004 | - | MOCK | **passed** | 0 of 2 |
-| [20261228-022612-board-test](docs/tests/Server-JH/20261228-022612-board-test.md) | Server-JH | CT-JTAG-003 | - | MOCK | **passed** | 0 of 2 |
 
-The latest 100 of 364 reports. All are in `docs/tests`.
+The latest 100 of 365 reports. All are in `docs/tests`.
