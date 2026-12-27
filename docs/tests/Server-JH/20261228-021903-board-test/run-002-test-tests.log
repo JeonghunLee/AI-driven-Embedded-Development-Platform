@@ -1,0 +1,7 @@
+.                                                                        [100%]
+PASS CT-DIGILENT-025 MOCK
+  frequency_at_1mhz 100000.0
+  frequency_at_5mhz 100000.0
+  frequency_at_20mhz 100000.0
+  frequency_at_50mhz 100000.0
+1 passed in 0.14s

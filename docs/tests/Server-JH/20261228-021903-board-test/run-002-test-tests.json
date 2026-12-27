@@ -1,0 +1,52 @@
+{
+  "run_id": "20261228-021903-board-test",
+  "server": "Server-JH",
+  "started": "2026-12-28T02:19:05+09:00",
+  "step": "test.tests",
+  "status": "passed",
+  "seconds": 1.5,
+  "values": {},
+  "tests": {
+    "CT-DIGILENT-025": {
+      "mode": "mock",
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 0.017,
+      "values": {
+        "frequency_at_1mhz": [
+          100000.0,
+          100000.0,
+          100000.0
+        ],
+        "frequency_at_5mhz": [
+          100000.0,
+          100000.0,
+          100000.0
+        ],
+        "frequency_at_20mhz": [
+          100000.0,
+          100000.0,
+          100000.0
+        ],
+        "frequency_at_50mhz": [
+          100000.0,
+          100000.0,
+          100000.0
+        ]
+      },
+      "description": "Measure one 100 kHz pattern at four logic sample rates",
+      "category": "timing",
+      "fixture_id": "FIXTURE-028",
+      "picture": "The same signal of 100 kHz, sampled at different rates. The period is always 10 \u00b5s. With a lower rate, the edges are less exact, which is normal.",
+      "sources": "",
+      "why": "",
+      "measured": "",
+      "terms": {},
+      "hw_ids": []
+    }
+  },
+  "failure": "",
+  "issues": [],
+  "log": "run-002-test-tests.log"
+}
