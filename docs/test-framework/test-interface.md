@@ -107,6 +107,8 @@ What the server can check today is only the design of the connection: `DV-DRC-00
 | `CT-ESP32-004` | Let the firmware hang on purpose: the watchdog finds the function and restarts the board | `FIXTURE-020` | **Yes** | Drives the reset line, and stops the firmware |
 | `CT-ESP32-005` | FreeRTOS measures the time of each task: the task work needs a quarter of one processor | `FIXTURE-020` | **Yes** | **Yes** |
 | `CT-ESP32-006` | Send a command letter by letter with pauses, as from a computer that is very busy: the ESP32 must still run it | `FIXTURE-020` | **Yes** | **Yes** |
+| `CT-ESP32-007` | Switch a pin of the ESP32 1000 times a second, and measure the same pin inside the chip | `FIXTURE-020` | **Yes** | Drives GPIO 4 of the ESP32, until its next restart |
+| `CT-ESP32-008` | One SPI controller of the ESP32 sends to another one through its pins, in both directions, at 0.1, 1, and 4 MHz | `FIXTURE-020` | **Yes** | Drives GPIO 18, 19, 21, and 23 of the ESP32 |
 | `CT-GATEWAY-001` | Forward USB data to the network and check every packet | `FIXTURE-008` | **Yes** | Not yet |
 | `CT-JTAG-001` | Read the chip number of the target board 10 times through JTAG | - | **Yes** | Drives TCK, TDI, and TMS of the JTAG channel |
 | `CT-JTAG-002` | Stop the processor of the target board and let it continue, 5 times | - | **Yes** | Drives the JTAG channel, and stops the processor |
