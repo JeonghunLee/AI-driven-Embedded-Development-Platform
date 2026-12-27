@@ -451,7 +451,7 @@ An AI agent writes a pipeline as soon as it needs the same steps more than once,
 | Part | Rule |
 |---|---|
 | Definition | One folder for each pipeline, in `mcp/pipeline_runner/`, separate from the device settings, with a version, the steps, their time limits, and the devices |
-| Run | Every start has its own job ID, status, logs, and report, and records the version of the definition; a run that fails or is stopped does not change another |
+| Run | Every start has its own `RUN_ID`, status, logs, and report, and records the version of the definition; a run that fails or is stopped does not change another |
 | Order | A step starts only when the steps that it needs have passed; after a failure the later steps are skipped, but logs are still collected |
 | Control | With the command, or through MCP: `get_pipelines` lists the definitions, `run_pipeline` starts a run, `get_pipeline_result` returns its result, and `stop_pipeline` ends it |
 | Statistics | Time and success rate are kept for each pipeline and step |
@@ -521,7 +521,7 @@ The Main MCP compares the build before every run and starts only what is needed:
 | Same firmware | The checksum of the firmware that the Main MCP flashed last on this board |
 | Unknown firmware | After a flash that failed or was interrupted, or after someone used the board outside the Main MCP |
 
-This also holds for a pipeline that an agent starts, such as `full`. The report then shows CI and CD as `reused`, with the job ID of the run that did the work, and never as passed again. An agent can ask for a new build.
+This also holds for a pipeline that an agent starts, such as `full`. The report then shows CI and CD as `reused`, with the `RUN_ID` of the job that did the work, and never as passed again. An agent can ask for a new build.
 
 | Behavior | Detail |
 |---|---|

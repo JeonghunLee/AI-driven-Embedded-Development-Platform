@@ -1226,3 +1226,11 @@ def load_config() -> DeviceConfig:
             for name, entry in devices.items()
         },
     )
+
+
+OLD_FIELDS = {"job_id": "run_id", "failed_job": "failed_run", "verified_job": "verified_run"}
+
+
+def new_names(data: dict) -> dict:
+    """Return stored data with the names of today. Files from before the RUN_ID call it job_id."""
+    return {OLD_FIELDS.get(key, key): value for key, value in data.items()}

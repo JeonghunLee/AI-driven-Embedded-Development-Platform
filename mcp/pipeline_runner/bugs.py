@@ -23,7 +23,7 @@ from mcp.server.mcpserver.exceptions import ToolError
 
 from pipeline_runner.result_folders import board_of_result, find, find_job
 
-from main_mcp.config import TEST_ID, id_name, tests_folder
+from main_mcp.config import TEST_ID, id_name, new_names, tests_folder
 from pipeline_runner.results import redact
 from pipeline_runner.test_results import _values
 from sub_mcp.boards.known_tests import read_tests
@@ -44,7 +44,7 @@ class Bug:
     title: str
     test_ids: list[str]
     mode: str  # of the failed test, "mock" or "hil"; the patch has to pass in the same one
-    job_id: str  # the job in which it has failed
+    run_id: str  # the job in which it has failed
     failed: int
     runs: int
     root_cause: str
@@ -65,8 +65,8 @@ class Patch:
     diff: str
     proposed_by: str
     history: list[str]  # when each state has started, and why
-    approved: str = ""  # time, as at the start of a job_id
-    verified_job: str = ""
+    approved: str = ""  # time, as at the start of a run_id
+    verified_run: str = ""
     commit: str = ""  # of the change
     tested: str = ""  # the build that has passed, such as CI-HELLO-001@6a48ae7
     # A copy of what the bug says, because the project is also read where result/ does not exist
@@ -76,7 +76,7 @@ class Patch:
     root_cause: str = ""
     references: list[str] = field(default_factory=list)
     issue: int | None = None
-    failed_job: str = ""
+    failed_run: str = ""
 
 
 class Records:
@@ -88,16 +88,16 @@ class Records:
         self._pages = pages
 
     def report_bug(
-        self, title: str, job_id: str, test_ids: list[str], root_cause: str, references: list[str],
+        self, title: str, run_id: str, test_ids: list[str], root_cause: str, references: list[str],
         commit: str, issue: int | None, agent: str,
     ) -> Bug:  # fmt: skip
-        tests = self._tests(job_id)
+        tests = self._tests(run_id)
         failed = [name for name, test in tests.items() if test["failed"] and TEST_ID.fullmatch(name)]
         if not failed:
-            raise ToolError(f"No CT_ID or DV_ID has failed in {job_id}, so there is no bug to record.")
+            raise ToolError(f"No CT_ID or DV_ID has failed in {run_id}, so there is no bug to record.")
         chosen = list(dict.fromkeys(test_ids)) or failed
         if wrong := [name for name in chosen if name not in failed]:
-            raise ToolError(f"{wrong[0]} has not failed in {job_id}. Failed: {', '.join(failed)}.")
+            raise ToolError(f"{wrong[0]} has not failed in {run_id}. Failed: {', '.join(failed)}.")
         if len({tests[name]["mode"] for name in chosen}) > 1:
             raise ToolError("Record a bug for tests of the same mode.")
         title, root_cause = _line(title, "title"), _text(root_cause, "root_cause")
@@ -111,7 +111,7 @@ class Records:
                     raise ToolError(f"This is already {bug.bug_id}: the same test and the same place in the source.")
             worst = max((tests[name] for name in chosen), key=lambda test: test["failed"])
             bug = Bug(
-                self._new("BUG", chosen[0].split("-")[1]), "open", title, chosen, worst["mode"], job_id, worst["failed"],
+                self._new("BUG", chosen[0].split("-")[1]), "open", title, chosen, worst["mode"], run_id, worst["failed"],
                 worst["failed"] + worst["passed"], root_cause, references, commit, issue, agent, _now(),
             )  # fmt: skip
             self._save(bug)
@@ -133,14 +133,14 @@ class Records:
             patch = Patch(
                 self._new("PATCH", bug_id.split("-")[1]), bug_id, "proposed", summary, diff, agent,
                 [f"{_now()} proposed by {agent}"], bug=bug.title, mode=bug.mode, tests=self._contents(bug),
-                root_cause=bug.root_cause, references=bug.references, issue=bug.issue, failed_job=bug.job_id,
+                root_cause=bug.root_cause, references=bug.references, issue=bug.issue, failed_run=bug.run_id,
             )  # fmt: skip
             bug.patches.append(patch.patch_id)
             self._save(patch)
             self._save(bug)
         return patch
 
-    def update_patch(self, patch_id: str, state: PatchState, reason: str, job_id: str, commit: str, agent: str) -> Patch:
+    def update_patch(self, patch_id: str, state: PatchState, reason: str, run_id: str, commit: str, agent: str) -> Patch:
         if commit and not COMMIT.fullmatch(commit):
             raise ToolError("commit must have 7 to 40 characters, such as 6a48ae7.")
         with self._locked():
@@ -151,16 +151,16 @@ class Records:
             if state == "rejected" and not reason.strip():
                 raise ToolError("Write the reason, so that nobody tries this patch again.")
             if state == "verified":
-                self._check(bug, patch, job_id)
-                patch.tested = self._check_build(bug, patch, job_id, commit)
-                patch.verified_job, bug.state = job_id, "closed"
-                results = self._tests(job_id)
+                self._check(bug, patch, run_id)
+                patch.tested = self._check_build(bug, patch, run_id, commit)
+                patch.verified_run, bug.state = run_id, "closed"
+                results = self._tests(run_id)
                 for test in patch.tests:
                     test["after"] = _result(results[test["test_id"]])
             if state == "approved":
                 patch.approved = f"{datetime.now():%Y%m%d-%H%M%S}"
             patch.state, patch.commit = state, commit or patch.commit
-            why = " ".join(reason.split())[:500] or (f"passed in {job_id} with {patch.tested or 'a source that the job does not name'}" if state == "verified" else "")
+            why = " ".join(reason.split())[:500] or (f"passed in {run_id} with {patch.tested or 'a source that the job does not name'}" if state == "verified" else "")
             patch.history.append(f"{_now()} {state}, written by {agent}" + (f": {why}" if why else ""))
             self._save(patch)
             self._save(bug)
@@ -173,7 +173,7 @@ class Records:
         except (ToolError, OSError, ValueError, KeyError, SyntaxError):
             known = {}
         try:
-            results = self._tests(bug.job_id)
+            results = self._tests(bug.run_id)
         except ToolError:
             results = {}  # somebody has deleted the old job
         return [
@@ -189,48 +189,48 @@ class Records:
     def patches(self) -> list[Patch]:
         return [Patch(**data) for data in _read_all(self._results, PATCH_ID, "patches", "patch.json")]
 
-    def _check(self, bug: Bug, patch: Patch, job_id: str) -> None:
+    def _check(self, bug: Bug, patch: Patch, run_id: str) -> None:
         """The tests that have shown the bug must pass, in the same mode, and at least as often as they ran before."""
-        tests = self._tests(job_id)
-        if RUN_ID.fullmatch(job_id)[1] <= patch.approved:  # both in whole seconds, so the same second proves nothing
-            raise ToolError(f"{job_id} did not start after the patch was approved. Test the changed source.")
+        tests = self._tests(run_id)
+        if RUN_ID.fullmatch(run_id)[1] <= patch.approved:  # both in whole seconds, so the same second proves nothing
+            raise ToolError(f"{run_id} did not start after the patch was approved. Test the changed source.")
         for name in bug.test_ids:
             test = tests.get(name)
             if not test or test["mode"] != bug.mode:
-                raise ToolError(f"{job_id} has not run {name} in the mode {bug.mode}, in which {bug.bug_id} was found.")
+                raise ToolError(f"{run_id} has not run {name} in the mode {bug.mode}, in which {bug.bug_id} was found.")
             if test["failed"]:
-                raise ToolError(f"{name} has failed in {test['failed']} runs of {job_id}, so {bug.bug_id} is not fixed. Reject the patch and propose another one.")
+                raise ToolError(f"{name} has failed in {test['failed']} runs of {run_id}, so {bug.bug_id} is not fixed. Reject the patch and propose another one.")
             if test["passed"] < bug.runs:
-                raise ToolError(f"{name} has passed only {test['passed']} times in {job_id}. {bug.bug_id} was found in {bug.runs} runs, so repeat it as often.")
+                raise ToolError(f"{name} has passed only {test['passed']} times in {run_id}. {bug.bug_id} was found in {bug.runs} runs, so repeat it as often.")
 
-    def _builds(self, job_id: str) -> set[str]:
+    def _builds(self, run_id: str) -> set[str]:
         """Return which builds the runs of a job have used, such as CI-HELLO-001@6a48ae7."""
         found = set()
         with suppress(ToolError):
-            for path in find_job(self._results, job_id).glob("run-*/report.json"):
+            for path in find_job(self._results, run_id).glob("run-*/report.json"):
                 with suppress(OSError, ValueError, AttributeError):
                     for name, build in json.loads(path.read_text(encoding="utf-8")).get("builds", {}).items():
                         found.add(build if "@" in build else f"{name}@{build}")
         return found
 
-    def _check_build(self, bug: Bug, patch: Patch, job_id: str, commit: str) -> str:
+    def _check_build(self, bug: Bug, patch: Patch, run_id: str, commit: str) -> str:
         """The tested build must not be the one with the bug, and if its commit is known, the patch must be in it."""
-        builds = self._builds(job_id)
+        builds = self._builds(run_id)
         if not builds:
             if bug.mode == "hil":
-                raise ToolError(f"{job_id} does not tell which build was on the board. Run the CI_ID, the CD_ID, and the test in one pipeline.")
+                raise ToolError(f"{run_id} does not tell which build was on the board. Run the CI_ID, the CD_ID, and the test in one pipeline.")
             return ""
-        old = self._builds(bug.job_id)
+        old = self._builds(bug.run_id)
         for build in sorted(builds):
             ci_id, _, source = build.partition("@")
             if len([other for other in builds if other.startswith(f"{ci_id}@")]) > 1:
-                raise ToolError(f"The runs of {job_id} have used several builds of {ci_id}. Test one build as often as needed.")
+                raise ToolError(f"The runs of {run_id} have used several builds of {ci_id}. Test one build as often as needed.")
             if build in old or bug.commit and _same(source, bug.commit):
-                raise ToolError(f"{job_id} has tested {build}, which is the build with {bug.bug_id}. Build the changed source first.")
+                raise ToolError(f"{run_id} has tested {build}, which is the build with {bug.bug_id}. Build the changed source first.")
             if commit and COMMIT.fullmatch(source) and not _same(source, commit):
-                raise ToolError(f"{job_id} has tested {build}, not the commit {commit}.")
+                raise ToolError(f"{run_id} has tested {build}, not the commit {commit}.")
             if COMMIT.fullmatch(source) and self._pages and not _contains(self._pages.parent, source, patch.diff):
-                raise ToolError(f"{patch.patch_id} is not in the commit {source} that {job_id} has tested. If the change became another one, propose it.")
+                raise ToolError(f"{patch.patch_id} is not in the commit {source} that {run_id} has tested. If the change became another one, propose it.")
         return ", ".join(sorted(builds))
 
     def bugs(self) -> list[Bug]:
@@ -252,17 +252,17 @@ class Records:
             raise ToolError(f"{name!r} must look like {'BUG' if pattern is BUG_ID else 'PATCH'}-UART-001.")
         try:
             [path] = find(self._results, f"{folder}/{name}/{file}")
-            return json.loads(path.read_text(encoding="utf-8"))
+            return new_names(json.loads(path.read_text(encoding="utf-8")))
         except (OSError, ValueError) as exc:
             raise ToolError(f"There is no {name}.") from exc
 
-    def _tests(self, job_id: str) -> dict[str, dict]:
-        if not RUN_ID.fullmatch(job_id):
-            raise ToolError(f"{job_id!r} is not the RUN_ID of a result, such as 20260115-100000-board-test.")
+    def _tests(self, run_id: str) -> dict[str, dict]:
+        if not RUN_ID.fullmatch(run_id):
+            raise ToolError(f"{run_id!r} is not the RUN_ID of a result, such as 20260115-100000-board-test.")
         try:
-            return json.loads((find_job(self._results, job_id) / "report.json").read_text(encoding="utf-8"))["tests"]
+            return json.loads((find_job(self._results, run_id) / "report.json").read_text(encoding="utf-8"))["tests"]
         except (OSError, ValueError, KeyError, TypeError) as exc:
-            raise ToolError(f"There is no result {job_id}.") from exc
+            raise ToolError(f"There is no result {run_id}.") from exc
 
     @contextmanager
     def _locked(self) -> Iterator[None]:
@@ -284,7 +284,7 @@ class Records:
         return f"{kind}-{group}-{number:03}"
 
     def _save(self, record: Bug | Patch) -> None:
-        board = self._results / board_of_result(self._results, record.job_id if isinstance(record, Bug) else record.failed_job)
+        board = self._results / board_of_result(self._results, record.run_id if isinstance(record, Bug) else record.failed_run)
         folder, name = (board / "bugs" / record.bug_id, "bug") if isinstance(record, Bug) else (board / "patches" / record.patch_id, "patch")
         if known := next(iter(find(self._results, f"{folder.parent.name}/{folder.name}/{name}.json")), None):
             folder = known.parent  # its job can be deleted meanwhile
@@ -309,7 +309,7 @@ class Records:
 def bug_page(bug: Bug) -> str:
     rows = [
         ("State", f"**{bug.state}**"), (id_name(bug.test_ids), ", ".join(bug.test_ids)), ("Fixture Mode", bug.mode),
-        ("Failed", f"{bug.failed} of {bug.runs} runs, in {bug.job_id}"), ("ISSUE_ID", f"#{bug.issue}" if bug.issue else ""),
+        ("Failed", f"{bug.failed} of {bug.runs} runs, in {bug.run_id}"), ("ISSUE_ID", f"#{bug.issue}" if bug.issue else ""),
         ("Commit with the bug", bug.commit), ("PATCH_ID", ", ".join(bug.patches)), ("Found", f"{bug.found}, by {bug.found_by}"),
     ]  # fmt: skip
     places = "".join(f"- `{place}`\n" for place in bug.references)
@@ -321,7 +321,7 @@ def patch_page(patch: Patch) -> str:
         ("PATCH_ID", patch.patch_id), ("State", f"**{patch.state}**"), ("BUG_ID", f"{patch.bug_id}: {patch.bug}" if patch.bug else patch.bug_id),
         ("ISSUE_ID", f"#{patch.issue}" if patch.issue else ""), (id_name(test["test_id"] for test in patch.tests), ", ".join(test["test_id"] for test in patch.tests)),
         ("Fixture Mode", patch.mode), ("Analysis", _cell(patch.root_cause)), ("Source", ", ".join(f"`{place}`" for place in patch.references)),
-        ("Fix", patch.summary), ("Commit", patch.commit), ("Failed in", patch.failed_job), ("Verified in", patch.verified_job), ("Tested build", patch.tested),
+        ("Fix", patch.summary), ("Commit", patch.commit), ("Failed in", patch.failed_run), ("Verified in", patch.verified_run), ("Tested build", patch.tested),
     ]  # fmt: skip
     tests = f"| {id_name(test['test_id'] for test in patch.tests)} | What it tests | Before the patch | After the patch |\n|---|---|---|---|\n" + "".join(
         f"| {test['test_id']} | {_cell(test['description']) or '-'} | {test['before']} | {test['after'] or 'Not verified yet'} |\n" for test in patch.tests
@@ -348,7 +348,7 @@ def patch_list(patches: list[Patch]) -> str:
 
 def public_patches(patches: list[Patch], details: bool) -> list[dict]:
     """Return what the site shows: never the diff, and the texts about the source only with details."""
-    keys = ["patch_id", "state", "bug_id", "issue", "mode", "commit", "failed_job", "verified_job"]
+    keys = ["patch_id", "state", "bug_id", "issue", "mode", "commit", "failed_run", "verified_run"]
     texts = ["bug", "root_cause", "references", "summary"] if details else []
     return [
         {key: getattr(patch, key) for key in keys}
@@ -396,7 +396,7 @@ def _read_all(results: Path, pattern: re.Pattern, folder: str, file: str) -> lis
     for path in sorted(find(results, f"{folder}/*/{file}"), key=lambda path: path.parent.name):
         if pattern.fullmatch(path.parent.name):
             try:
-                found.append(json.loads(path.read_text(encoding="utf-8")))
+                found.append(new_names(json.loads(path.read_text(encoding="utf-8"))))
             except (OSError, ValueError):
                 pass  # damaged; the others still count
     return found

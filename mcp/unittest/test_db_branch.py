@@ -142,7 +142,7 @@ def test_logs_are_files_on_the_branch(remote, tmp_path, monkeypatch):
     page = (clone / f"{folder}.md").read_text()
     assert '??? example "run-001/logs/_uart.log"\n\n    ```text\n    run 1 at <address>' in page
     assert "--8<--" not in page and page.index("## Log") < page.index("## JSON") < page.index("## Other Results")
-    assert '"job_id": "' in page and '"db_branch"' not in page
+    assert '"run_id": "' in page and '"db_branch"' not in page
 
 
 def test_each_server_has_its_own_branch(remote, tmp_path, monkeypatch):
@@ -341,7 +341,7 @@ def test_continuous_tests_count_all_runs(tmp_path, monkeypatch):
 
     def result(day, passed, failed, skipped=0):
         test = {"mode": "mock", "category": "timing", "passed": passed, "failed": failed, "skipped": skipped}
-        return {"job_id": f"2026010{day}-100000-t", "server": "s", "board": "MOCK", "kind": "test", "db_branch": "db_result_00", "tests": {"CT-A-001": test, "CT-A-002": test | {"passed": 0, "failed": 0}}}
+        return {"run_id": f"2026010{day}-100000-t", "server": "s", "board": "MOCK", "kind": "test", "db_branch": "db_result_00", "tests": {"CT-A-001": test, "CT-A-002": test | {"passed": 0, "failed": 0}}}
 
     inside = result(1, 5, 0) | {"kind": "pipeline", "pipeline": "all-of-it", "statistics": {"runs": 5, "failed_runs": 5}}
     [row] = result_rows([inside], "test", {})
@@ -429,7 +429,7 @@ def test_page_describes_each_test():
     values = {"mode": "mock", "passed": 2, "failed": 1, "skipped": 0, "seconds": 0.5, "values": {"error": [0.01, 0.03, 0.02]}}
     test = values | {"description": "Check it", "category": "timing", "fixture_id": "FIXTURE-001", "picture": "A flat line is right.", "sources": "[Board](https://example.com/board)", "why": "It breaks often.", "measured": "`error` is small.", "terms": {"Edge": "A change."}}
     data = {
-        "job_id": "20260115-100000-board-test", "server": "server-a", "pipeline": "CT-A-001", "test_id": "CT-A-001", "source": "",
+        "run_id": "20260115-100000-board-test", "server": "server-a", "pipeline": "CT-A-001", "test_id": "CT-A-001", "source": "",
         "fixture_mode": "mock", "board": "MOCK", "target_board": "sim-1 (virtual)", "equipment": "none", "failed_steps": [], "last_run": [], "tests": {"CT-A-001": test},
         "statistics": {"runs": 3, "failed_runs": 1, "failure_percent": 33.3, "lowest_percent": 6, "highest_percent": 79, "failures_by_step": {}},
     }  # fmt: skip
@@ -582,7 +582,7 @@ def test_a_server_with_a_new_name_keeps_its_results(monkeypatch, tmp_path):
 
     keys = ("system", "software", "programs", "interfaces", "equipment", "tests", "pipelines")
     new = {"server": "Server-JH", "former_names": "server-a, ../x", "version": "v1.0", "updated": "today"} | {key: [] for key in keys} | {"system": [["OS", "Ubuntu"]]}
-    result = {"server": "server-a", "job_id": "20260101-000000-x", "test_id": "CT-A-001", "pipeline": "CT-A-001", "board": "b", "statistics": {"runs": 1, "failed_runs": 0}}
+    result = {"server": "server-a", "run_id": "20260101-000000-x", "test_id": "CT-A-001", "pipeline": "CT-A-001", "board": "b", "statistics": {"runs": 1, "failed_runs": 0}}
     known = known_servers({"Server-JH": new})
     assert known == {"server-a": "Server-JH", "Server-JH": "Server-JH"}
     assert known_servers({"Server-JH": new, "server-a": {}})["server-a"] == "server-a"  # another server really has this name
@@ -647,7 +647,7 @@ def test_hardware_results_name_the_version(tmp_path, monkeypatch):
 
     def result(day, **tests):
         data = {name.replace("_", "-"): {"mode": mode, "passed": not failed, "failed": failed, "hw_ids": hw_ids} for name, (mode, failed, *hw_ids) in tests.items()}
-        return {"job_id": f"2026010{day}-100000-t", "server": "s", "board": "none", "pipeline": f"job-{day}", "db_branch": "db_result_00", "tests": data}
+        return {"run_id": f"2026010{day}-100000-t", "server": "s", "board": "none", "pipeline": f"job-{day}", "db_branch": "db_result_00", "tests": data}
 
     jobs = [
         result(1, DV_ERC_001=("mock", 1, "HW-APP-001"), DV_DRC_001=("mock", 1, "HW-APP-001")),
@@ -661,3 +661,16 @@ def test_hardware_results_name_the_version(tmp_path, monkeypatch):
     assert module.startswith("| **HW-FILTER-001** | - | - | - | - | [passed](s/20260103-100000-t.md), 1 of 1 |")  # a board has several designs
     assert len(parts["hw-recent"].splitlines()) == 6 and "**failed** | 0 of 2" in parts["hw-recent"]
     assert "no results" in hw_parts([], {})["hw-table"]
+
+
+def test_older_results_get_the_name_of_today(tmp_path, monkeypatch):
+    """Published results from before the RUN_ID call it job_id."""
+    monkeypatch.syspath_prepend(Path(__file__).parents[2] / "scripts")
+    from add_results import use_new_names
+
+    data, page = tmp_path / "a.json", tmp_path / "a.md"
+    data.write_text('{"job_id": "20260101-100000-t", "failed_job": "x", "verified_job": ""}')
+    page.write_text('The job_id in a text stays.\n\n"job_id": "20260101-100000-t"\n')
+    use_new_names([data, page, tmp_path / "missing.json"])
+    assert json.loads(data.read_text()) == {"run_id": "20260101-100000-t", "failed_run": "x", "verified_run": ""}
+    assert page.read_text() == 'The job_id in a text stays.\n\n"run_id": "20260101-100000-t"\n'

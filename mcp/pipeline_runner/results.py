@@ -195,7 +195,7 @@ class ResultFolder:
         self._read_tests(folder)
         statistics = estimate(self._finished, len(self._failed), self._steps)
         self.summary = {
-            "job_id": self.path.name,
+            "run_id": self.path.name,
             "pipeline": self._pipeline,
             "directory": report.directory,
             "device": self._device,

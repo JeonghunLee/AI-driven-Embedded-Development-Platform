@@ -25,7 +25,7 @@ from dataclasses import asdict, dataclass, field
 from datetime import datetime
 from pathlib import Path
 
-from main_mcp.config import DEVICE_NAME
+from main_mcp.config import DEVICE_NAME, new_names
 from main_mcp.process_name import show_command, show_mcp
 from main_mcp.request_queue import RequestQueue, SubMcpProcess
 
@@ -233,14 +233,14 @@ class Results:
         self._path = directory / RESULTS
         self._mutex = threading.Lock()
         try:
-            self._jobs = [dict(job) for job in json.loads(self._path.read_text(encoding="utf-8"))][-MOST_RESULTS:]
-        except (OSError, ValueError, TypeError):
+            self._jobs = [new_names(job) for job in json.loads(self._path.read_text(encoding="utf-8"))][-MOST_RESULTS:]
+        except (OSError, ValueError, TypeError, AttributeError):
             self._jobs = []
 
     def add(self, job: dict) -> dict:
         """Add a job, or update it after its next run."""
         statistics = job["statistics"]
-        entry = {key: str(job[key] or "")[:500] for key in ("job_id", "pipeline", "board", "directory", "folder")}
+        entry = {key: str(job[key] or "")[:500] for key in ("run_id", "pipeline", "board", "directory", "folder")}
         entry |= {"runs": int(statistics["runs"]), "failed_runs": int(statistics["failed_runs"])}
         entry["ended"] = datetime.now().astimezone().isoformat(timespec="seconds")
         with self._mutex:

@@ -81,10 +81,10 @@ What a job stores on the branch, in `docs/tests/<server>/`:
 
 | File | Content |
 |---|---|
-| `<job_id>.md` | **Report**: the result page |
-| `<job_id>.json` | **JSON**: the summary of the report, for programs |
-| `<job_id>/*.svg` | **Captures**: the pictures of the last run |
-| `<job_id>/*.log` | **Log**: the related logs of the last run and of the first failed run, the last 300 lines of each. Only with `publish_details = true` |
+| `<RUN_ID>.md` | **Report**: the result page |
+| `<RUN_ID>.json` | **JSON**: the summary of the report, for programs |
+| `<RUN_ID>/*.svg` | **Captures**: the pictures of the last run |
+| `<RUN_ID>/*.log` | **Log**: the related logs of the last run and of the first failed run, the last 300 lines of each. Only with `publish_details = true` |
 | `settings/` | The [settings files](remote-server.md#saved-settings) and own pipelines of the server, without private values |
 | `patches.json` | The [patches](patch-results.md) of the project, never with the change itself |
 | `server.json` | What the server says about itself, see [Results by Server](remote-server.md) |

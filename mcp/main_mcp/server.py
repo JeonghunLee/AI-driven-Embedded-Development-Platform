@@ -231,7 +231,7 @@ class JobResult:
 @mcp.tool(annotations=ToolAnnotations(read_only_hint=True))
 def get_job_results() -> list[JobResult]:
     """Show the latest results of all pipelines, also those that another agent, a terminal, or cron has started."""
-    return [JobResult(run_id=job.pop("job_id"), **job) for job in main_client().request("results")["jobs"]]
+    return [JobResult(**job) for job in main_client().request("results")["jobs"]]
 
 
 @mcp.tool(annotations=ToolAnnotations(read_only_hint=True))

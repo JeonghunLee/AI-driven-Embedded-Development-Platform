@@ -54,7 +54,7 @@ class Builds:
                 copy = new / file.relative_to(ci.directory)
                 copy.parent.mkdir(parents=True, exist_ok=True)
                 shutil.copy2(file, copy)
-            about = {"ci_id": ci.ci_id, "source": name, "built": datetime.now().astimezone().isoformat(), "job_id": job,
+            about = {"ci_id": ci.ci_id, "source": name, "built": datetime.now().astimezone().isoformat(), "run_id": job,
                      "firmware": ci.firmware, "sha256": checksum.hexdigest(), "environment": environment or {}}  # fmt: skip
             (new / FILE).write_text(json.dumps(about, indent=2) + "\n", encoding="utf-8")
             if (folder / name).exists():  # the same commit was built again

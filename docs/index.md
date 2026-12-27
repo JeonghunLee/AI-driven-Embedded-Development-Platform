@@ -530,7 +530,7 @@ config:
 ---
 flowchart LR
     RUN["Pipeline run"]
-    subgraph Store["result / job ID"]
+    subgraph Store["result / RUN_ID"]
         R1["report.json <br/> statistics"]
         R2["report.md <br/> MOCK or HIL"]
         R3["Logs, unchanged"]

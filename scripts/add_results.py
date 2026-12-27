@@ -52,7 +52,7 @@ def fetch() -> list[str]:
 
 
 def date_of(data: dict) -> str:
-    day = data["job_id"]
+    day = data["run_id"]
     return f"{day[:4]}-{day[4:6]}-{day[6:8]} {day[9:11]}:{day[11:13]}"
 
 
@@ -87,7 +87,7 @@ def repository(config: Path = Path("mkdocs.yml")) -> str:
 
 def issue_of(data: dict) -> int | None:
     """Return the number of the GitHub issue that asked for a result, or None if it was started on the server."""
-    number = data.get("issue", EARLIER_ISSUES.get(data["job_id"]))
+    number = data.get("issue", EARLIER_ISSUES.get(data["run_id"]))
     return number if type(number) is int else None
 
 
@@ -99,7 +99,7 @@ def issue_link(data: dict) -> str:
 def branch_link(data: dict) -> str:
     """Link the report on the DB Branch."""
     branch, url = data.get("db_branch", "-"), repository()
-    return f"[{branch}]({url}/blob/{branch}/{RESULTS}/{data['server']}/{data['job_id']}.md)" if url and branch != "-" else branch
+    return f"[{branch}]({url}/blob/{branch}/{RESULTS}/{data['server']}/{data['run_id']}.md)" if url and branch != "-" else branch
 
 
 def _table(columns: str, rows: list[str]) -> str:
@@ -114,7 +114,7 @@ def mode_of(data: dict) -> str:
 
 def test_links(data: dict) -> str:
     """Link the tests inside a pipeline. A pipeline can have one CT_ID or DV_ID, many, or none."""
-    page, names = f"{data['server']}/{data['job_id']}.md", sorted(data.get("tests", {}))
+    page, names = f"{data['server']}/{data['run_id']}.md", sorted(data.get("tests", {}))
     links = ", ".join(f"[{re.sub(r'[^\w*.-]', ' ', name)}]({page}#{name.lower()})" for name in names[:MOST_TESTS])
     return f"{links}, and [{len(names) - MOST_TESTS} more]({page}#tests)" if len(names) > MOST_TESTS else links or "-"
 
@@ -122,7 +122,7 @@ def test_links(data: dict) -> str:
 def result_rows(results: list[dict], kind: str, known: dict[str, str], issue: bool = False) -> list[str]:
     rows = []
     for data in results:
-        failed, runs, page = data["statistics"]["failed_runs"], data["statistics"]["runs"], f"{data['server']}/{data['job_id']}.md"
+        failed, runs, page = data["statistics"]["failed_runs"], data["statistics"]["runs"], f"{data['server']}/{data['run_id']}.md"
         inside = kind_of(data) == "pipeline"
         if kind == "pipeline":
             names = f"[{data['pipeline']}]({page}) | {test_links(data)}"
@@ -144,7 +144,7 @@ def continuous_table(results: list[dict], kind: str, known: dict[str, str]) -> s
     found: dict[tuple[str, str, str], list] = {}  # the newest result, whether it passed, its address, and all runs
     used: dict[tuple[str, str, str], set[str]] = {}  # the pipelines that ran a test
     for data in results:
-        page = f"{data['server']}/{data['job_id']}.md"
+        page = f"{data['server']}/{data['run_id']}.md"
         if kind == "pipeline":
             runs, failed = data["statistics"]["runs"], data["statistics"]["failed_runs"]
             entries = [((data.get("target_board", data["board"]), data["pipeline"], mode_of(data)), runs, failed, page)]
@@ -177,7 +177,7 @@ def result_parts(results: list[dict], kind: str, known: dict[str, str], servers:
 
     Pytest Results also have the tests that ran inside a pipeline.
     """
-    own = sorted((data for data in results if kind_of(data) == kind or kind == "test" and data.get("tests")), key=lambda data: data["job_id"], reverse=True)
+    own = sorted((data for data in results if kind_of(data) == kind or kind == "test" and data.get("tests")), key=lambda data: data["run_id"], reverse=True)
     issues, local = [data for data in own if issue_of(data) is not None], [data for data in own if issue_of(data) is None]
     name, columns = "CT_ID | PIPELINE_ID" if kind == "test" else "PIPELINE_ID | CT_ID", "Target Board | Mode | Result | Failed runs | Date | Server | DB Branch |"
     rows = result_rows(issues, kind, known, True)
@@ -206,7 +206,7 @@ def result_parts(results: list[dict], kind: str, known: dict[str, str], servers:
 def ci_cd_parts(results: list[dict], known: dict[str, str], server: str = "") -> dict[str, str]:
     """Return the tables of the page CI/CD Results. With the name of a server only its results, for the page in its folder."""
     own = [data for data in results if kind_of(data) == CI_CD and (not server or known.get(data["server"], data["server"]) == server)]
-    own.sort(key=lambda data: data["job_id"], reverse=True)
+    own.sort(key=lambda data: data["run_id"], reverse=True)
     if not own:
         return dict.fromkeys(("ci-cd-table", "ci-cd-recent"), "There are no results yet.")
     folder = "../" if server else ""
@@ -214,7 +214,7 @@ def ci_cd_parts(results: list[dict], known: dict[str, str], server: str = "") ->
     recent = []
     for data in own:
         statistics, builds = data["statistics"], data.get("builds", {})
-        names, page = CI_CD_ID.findall(data["pipeline"]), f"{folder}{data['server']}/{data['job_id']}.md"
+        names, page = CI_CD_ID.findall(data["pipeline"]), f"{folder}{data['server']}/{data['run_id']}.md"
         end = f"**{'failed' if statistics['failed_runs'] else 'passed'}** |"
         place = f"{server_link(data['server'], known, folder)} | {branch_link(data)} |"
         for name in names:
@@ -259,8 +259,8 @@ def hw_parts(results: list[dict], known: dict[str, str]) -> dict[str, str]:
     """Return the tables of the page Hardware Results: the newest result of each test counts."""
     state: dict[tuple[str, str], dict[str, dict[str, tuple[bool, str]]]] = {}  # HW_ID and server: kind: DV_ID: passed, and its page
     ends, recent = {}, []
-    for data in sorted(results, key=lambda data: data["job_id"], reverse=True):
-        page, place = f"{data['server']}/{data['job_id']}.md", f"{server_link(data['server'], known)} | {branch_link(data)} |"
+    for data in sorted(results, key=lambda data: data["run_id"], reverse=True):
+        page, place = f"{data['server']}/{data['run_id']}.md", f"{server_link(data['server'], known)} | {branch_link(data)} |"
         jobs: dict[str, list[bool]] = {}
         for hw_id, kind, name, passed in hw_tests(data):
             key = (hw_id, known.get(data["server"], data["server"]))
@@ -306,12 +306,12 @@ def names_of(data: dict) -> tuple[str, str]:
 
 def row(data: dict, known: dict[str, str]) -> str:
     statistics = data["statistics"]
-    if not JOB.fullmatch(data["job_id"]) or not JOB.fullmatch(data["server"]):
+    if not JOB.fullmatch(data["run_id"]) or not JOB.fullmatch(data["server"]):
         raise ValueError("not a name")
     result = "failed" if statistics["failed_runs"] else "passed"
     test_id, pipeline = names_of(data)
     return (
-        f"| [{date_of(data)}]({data['server']}/{data['job_id']}.md) | {test_id} | {pipeline} | {server_link(data['server'], known)} | {data.get('target_board', data['board'])} | {data.get('fixture_mode') or '-'} "
+        f"| [{date_of(data)}]({data['server']}/{data['run_id']}.md) | {test_id} | {pipeline} | {server_link(data['server'], known)} | {data.get('target_board', data['board'])} | {data.get('fixture_mode') or '-'} "
         f"| **{result}** | {statistics['failed_runs']} of {statistics['runs']} |"
     )
 
@@ -336,11 +336,11 @@ def add_ways_back(results: list[dict], root: Path, known: dict[str, str]) -> Non
 
     The files on the db branches stay as they are, so this also works for older results.
     """
-    results.sort(key=lambda data: data["job_id"], reverse=True)
+    results.sort(key=lambda data: data["run_id"], reverse=True)
     for data in results:
         file, title = (PAGES | {CI_CD: (CI_CD_PAGE, CI_CD_TITLE)})[kind_of(data)]
         back = f"Go Back to the [Execution Results Index](../index.md) or to all [{title}](../{file})"
-        page = root / RESULTS / data["server"] / f"{data['job_id']}.md"
+        page = root / RESULTS / data["server"] / f"{data['run_id']}.md"
         lines = page.read_text(encoding="utf-8").rstrip().split("\n")
         same = [other for other in results if test_of(other) == test_of(data)]
         lines = [f"| Server | {server_link(data['server'], known, '../')} |" if line == f"| Server | {data['server']} |" else line for line in lines]
@@ -350,13 +350,13 @@ def add_ways_back(results: list[dict], root: Path, known: dict[str, str]) -> Non
                 lines.insert(place + 1, f"| GitHub Issue | {issue} |")
         lines[1:1] = ["", f"{back} · See the [other results of this test](#other-results)"]
         report = json.dumps({key: value for key, value in data.items() if key != "db_branch"}, indent=2, ensure_ascii=False)
-        lines += ["", "## JSON", "", f"The summary of the report, for programs: [{data['job_id']}.json]({data['job_id']}.json)", ""]
+        lines += ["", "## JSON", "", f"The summary of the report, for programs: [{data['run_id']}.json]({data['run_id']}.json)", ""]
         lines += box("Summary of the report", "json", report).split("\n")
         lines += ["", "## Other Results", "", f"The latest results of {test_of(data)[0]}, {data['board']}:", ""]
         lines += ["| Date | Server | Result | Failed runs |", "|---|---|---|---|"]
         for other in same[:SAME]:
             statistics, date = other["statistics"], date_of(other)
-            link = f"**{date}, this page**" if other is data else f"[{date}](../{other['server']}/{other['job_id']}.md)"
+            link = f"**{date}, this page**" if other is data else f"[{date}](../{other['server']}/{other['run_id']}.md)"
             result = "failed" if statistics["failed_runs"] else "passed"
             lines.append(f"| {link} | {server_link(other['server'], known, '../')} | **{result}** | {statistics['failed_runs']} of {statistics['runs']} |")
         text = make_boxes("\n".join(lines))
@@ -586,14 +586,14 @@ def patch_parts(patches: list[tuple[str, dict]], results: list[dict], known: dic
     """Return the tables of the page Patch Results. patches has the name of the server and what it has published of a patch."""
     if not patches:
         return {"patch-table": "There are no patches yet.", "patch-details": ""}
-    jobs = {data["job_id"]: data["server"] for data in results}
+    jobs = {data["run_id"]: data["server"] for data in results}
     rows, details = [], []
     for server, patch in sorted(patches, key=lambda entry: (entry[1]["date"], entry[1]["patch_id"]), reverse=True):
         def job(key: str) -> str:
             name = _text(patch[key])
             return f"[{name}]({jobs[name]}/{name}.md)" if name in jobs else name or "-"
 
-        issue = {"job_id": "", "issue": patch["issue"]}
+        issue = {"run_id": "", "issue": patch["issue"]}
         title = f"{_text(patch['patch_id'])} on {known.get(server, server)}"
         anchor = re.sub(r"[^\w-]", "", title.lower().replace(" ", "-"))
         tests = patch["tests"]
@@ -606,7 +606,7 @@ def patch_parts(patches: list[tuple[str, dict]], results: list[dict], known: dic
             ("State", f"**{_text(patch['state'])}**"), ("BUG_ID", ": ".join(filter(None, (_text(patch["bug_id"]), _text(patch.get("bug", "")))))),
             ("ISSUE_ID", issue_link(issue)), ("Analysis", _text(patch.get("root_cause", ""))),
             ("Source", ", ".join(_text(place) for place in patch.get("references", []))), ("Fix", _text(patch.get("summary", ""))),
-            ("Commit", _text(patch["commit"])), ("Failed in", job("failed_job")), ("Verified in", job("verified_job")),
+            ("Commit", _text(patch["commit"])), ("Failed in", job("failed_run")), ("Verified in", job("verified_run")),
         ]  # fmt: skip
         details += [f"### {title}", "", "<br/>", "", "| Item | Content |", "|---|---|", *(_line([name, text]) for name, text in facts if text), ""]
         details += ["| CT_ID or DV_ID | What it tests | Mode | Before the patch | After the patch |", "|---|---|---|---|---|"]
@@ -621,6 +621,19 @@ def patch_parts(patches: list[tuple[str, dict]], results: list[dict], known: dic
     return {"patch-table": f"{count}\n\n{_table(columns, rows)}", "patch-details": "\n".join(details)}
 
 
+OLD_FIELD = re.compile(r'"(job_id|failed_job|verified_job)":')
+NEW_FIELDS = {"job_id": '"run_id":', "failed_job": '"failed_run":', "verified_job": '"verified_run":'}
+
+
+def use_new_names(files: list[Path]) -> None:
+    """Older results call the RUN_ID job_id. The site shows one name; the files on the db branches stay as they are."""
+    for path in files:
+        if path.suffix in (".json", ".md") and path.is_file():
+            old = path.read_bytes().decode("utf-8", "surrogateescape")
+            if (new := OLD_FIELD.sub(lambda match: NEW_FIELDS[match[1]], old)) != old:
+                path.write_bytes(new.encode("utf-8", "surrogateescape"))
+
+
 def read_branch(branch: str, results: list[dict], root: Path, servers: dict[str, dict], patches: dict[str, list[dict]]) -> list[dict]:
     """Return the results of a branch, copy its files to root, and add their data to the results, servers, and patches."""
     names = [name for name in git("ls-tree", "-r", "--name-only", f"origin/{branch}", f"{RESULTS}/").splitlines()]
@@ -628,6 +641,7 @@ def read_branch(branch: str, results: list[dict], root: Path, servers: dict[str,
         files = subprocess.run(["git", "archive", f"origin/{branch}", RESULTS], check=True, stdout=subprocess.PIPE).stdout
         with tarfile.open(fileobj=io.BytesIO(files)) as archive:
             archive.extractall(root, filter="data")
+        use_new_names([root / name for name in names])
     own = []
     for name in names:
         if name.endswith(".json"):
@@ -656,7 +670,7 @@ def read_branch(branch: str, results: list[dict], root: Path, servers: dict[str,
 
 def tab(branch: str, own: list[dict], known: dict[str, str]) -> str:
     """Return one tab with the latest results of a branch."""
-    rows = [row(data, known) for data in sorted(own, key=lambda data: data["job_id"], reverse=True)]
+    rows = [row(data, known) for data in sorted(own, key=lambda data: data["run_id"], reverse=True)]
     count = f"Latest {ROWS} of {len(rows)} jobs." if len(rows) > ROWS else f"{len(rows)} jobs."
     lines = [count, "", RESULT_HEAD, "|" + "---|" * (RESULT_HEAD.count("|") - 1)]
     lines += rows[:ROWS]

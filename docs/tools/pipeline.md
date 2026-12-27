@@ -272,7 +272,7 @@ One file for somebody without access to the server:
 |---|---|
 | `lnxdev-report install` | Once: downloads Pandoc into `mcp/tools`, without administrator rights |
 | **`lnxdev-report html`** | Writes `report.html` of the latest job |
-| `lnxdev-report docx <job_id>` | Writes `report.docx` of this job |
+| `lnxdev-report docx <RUN_ID>` | Writes `report.docx` of this job |
 
 ### Steps
 
@@ -628,7 +628,7 @@ With `-c`, a run after the first one skips build, deploy, and flash:
 | End | Commands stop when the agent disconnects |
 
 !!! tip "Keep the results"
-    Set `result_dir` in `server.toml`; the installation does it. Every job then keeps its folder `<job_id>` in the shared [workspace](../workspace.md), with `report.json` for all runs and `run-001`, `run-002`, ... for the logs of each run.
+    Set `result_dir` in `server.toml`; the installation does it. Every job then keeps its folder `<RUN_ID>` in the shared [workspace](../workspace.md), with `report.json` for all runs and `run-001`, `run-002`, ... for the logs of each run.
     Without it, they are deleted when the agent disconnects.
 
 !!! warning "Issues are found by keywords"
