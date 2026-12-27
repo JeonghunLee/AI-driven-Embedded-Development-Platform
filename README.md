@@ -4,6 +4,7 @@ This branch belongs to Server-JH: only this server writes here. Do not merge, ed
 
 | Job | Server | CT_ID or DV_ID | Test Pipeline | Board | Result | Failed runs |
 |---|---|---|---|---|---|---|
+| [20261228-010540-board-test](docs/tests/Server-JH/20261228-010540-board-test.md) | Server-JH | CT-ESP32-* | - | MOCK | **passed** | 0 of 3 |
 | [20261228-010521-board-test](docs/tests/Server-JH/20261228-010521-board-test.md) | Server-JH | CT-BENCH-* | - | MOCK | **passed** | 0 of 3 |
 | [20261228-010500-board-test](docs/tests/Server-JH/20261228-010500-board-test.md) | Server-JH | CT-SALEAE-* | - | MOCK | **passed** | 0 of 3 |
 | [20261228-010426-board-test](docs/tests/Server-JH/20261228-010426-board-test.md) | Server-JH | CT-DIGILENT-* | - | MOCK | **passed** | 0 of 3 |
