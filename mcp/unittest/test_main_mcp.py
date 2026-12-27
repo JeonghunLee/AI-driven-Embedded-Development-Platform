@@ -117,6 +117,29 @@ def test_bad_messages_do_not_stop_it(service, tmp_path):
     assert claims() == {}
 
 
+def test_another_process_cannot_take_the_name_of_a_client(service, tmp_path):
+    first = service()
+    mine = LockManager(lambda name: None)
+    mine.acquire("board-a", "claude", "test", 600)
+    script = """import json, socket, sys
+connection = socket.socket(socket.AF_UNIX)
+connection.connect(sys.argv[1])
+connection.sendall(json.dumps({"action": "hello", "client": sys.argv[2], "claims": []}).encode() + b"\\n")
+print(connection.makefile().readline())
+"""
+
+    def steal():
+        address = str(tmp_path / "run" / "main_mcp" / "main.sock")
+        return json.loads(subprocess.run([sys.executable, "-c", script, address, claims()["board-a"].client], capture_output=True, text=True, check=True, timeout=30).stdout)
+
+    assert not steal()["ok"] and claims()["board-a"].agent == "claude"
+    first.kill()
+    first.wait()
+    service()
+    eventually(lambda: "board-a" in claims())  # this process connects again with its own name
+    assert not steal()["ok"] and claims()["board-a"].agent == "claude"
+
+
 def test_signs_of_life_for_the_watchdog(service, tmp_path):
     with socket.socket(socket.AF_UNIX, socket.SOCK_DGRAM) as systemd:
         systemd.bind(str(tmp_path / "notify"))

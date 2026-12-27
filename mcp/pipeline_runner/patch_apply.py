@@ -40,12 +40,15 @@ def _git(project: Path, *arguments: str, text: str | None = None) -> str:
     return done.stdout.strip()
 
 
-def _check_recipe(project: Path, recipe: str) -> Path:
+def _check_recipe(project: Path, recipe: str, patch: Patch) -> Path:
     if not RECIPE.fullmatch(recipe) or ".." in Path(recipe).parts:
         raise ToolError('recipe needs the path of a .bb or .bbappend file in the project, such as meta-app/recipes-app/hello/hello_%.bbappend.')
     path = project / recipe
     if not path.is_file() or not path.resolve().is_relative_to(project.resolve()):
         raise ToolError(f"There is no recipe {recipe} in {project}.")
+    name = f"{patch.patch_id}.patch"
+    if (path.parent / "files" / name).exists() or name in path.read_text(encoding="utf-8"):
+        raise ToolError(f"{name} is already in {recipe}.")
     return path
 
 
@@ -53,8 +56,6 @@ def _add_to_recipe(project: Path, recipe: Path, patch: Patch) -> list[str]:
     """Add the patch file, and name it in the recipe."""
     name, text = f"{patch.patch_id}.patch", recipe.read_text(encoding="utf-8")
     file = recipe.parent / "files" / name
-    if file.exists() or name in text:
-        raise ToolError(f"{name} is already in {recipe.relative_to(project)}.")
     lines = [""]
     if recipe.suffix == ".bbappend" and "FILESEXTRAPATHS" not in text:  # else Yocto looks only next to the .bb file
         lines.append('FILESEXTRAPATHS:prepend := "${THISDIR}/files:"')
@@ -83,7 +84,7 @@ def bring_in(project: Path, patch: Patch, config: PatchesConfig, recipe: str = "
             raise ToolError("The project is on no branch.")
         branch = before
     diff = patch.diff.rstrip("\n") + "\n"
-    place = _check_recipe(project, recipe) if yocto else None
+    place = _check_recipe(project, recipe, patch) if yocto else None
     if not yocto:
         _git(project, "apply", "--check", "-", text=diff)
     if config.branch:
