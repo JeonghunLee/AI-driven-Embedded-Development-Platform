@@ -101,18 +101,18 @@ Give AI agents such as **Claude Code** and **Codex** controlled access to a Linu
 
 ```mermaid
 flowchart LR
-    AGENT["AI Agent <br/> Claude Code / Codex"] -->|command| MCP["MCP Server"]
+    AGENT["AI Agent <br/> Claude Code / Codex"] -->|command| SSH["SSH <br/> to the server"] -->|STDIO| MCP["MAIN MCP"]
     MCP --> LLM["Sub Agent <br/> Local LLM, queue"]
     LLM --> CI["CI / CD / CT <br/> build, flash, test"]
     LLM --> GIT["Git <br/> commit, push"]
     LLM --> LOGS["Logs <br/> UART, /proc, /sys"]
     CI & GIT & LOGS --> REPORT["Report"]
-    REPORT -.->|analysis| AGENT
+    REPORT -.->|through SSH, <br/> analysis| AGENT
 
     classDef entry fill:#1c7ed633,stroke:#1c7ed6,stroke-width:2px
     classDef result fill:#2f9e4433,stroke:#2f9e44,stroke-width:2px
     classDef focus fill:#f08c0033,stroke:#f08c00,stroke-width:4px,font-weight:bold
-    class AGENT entry
+    class AGENT,SSH entry
     class LLM,CI,GIT,LOGS result
     class MCP,REPORT focus
 ```
@@ -439,8 +439,9 @@ flowchart LR
     PIPE["1. PIPELINE RUNNER <br/> CI / CD / CT <br/> repeated tests"]
     SUB["2. SUB MCP <br/> single jobs: Git, <br/> logs, profiles"]
     TOOLS["Linux native tools"]
-    AGENT -->|request| MAIN
-    AGENT a1@<-->|response, status| MAIN
+    AGENT -->|request| SSH["SSH <br/> to the server"] -->|STDIO| MAIN
+    AGENT a1@<-->|response, status| SSH
+    SSH a2@<--> MAIN
     MAIN -->|request| RQ --> LLM
     %% Drawn from left to right for the layout, with only the left arrowhead
     MAIN b1@<-->|plan, report| RS
@@ -455,11 +456,11 @@ flowchart LR
     classDef mcp fill:#f08c0033,stroke:#f08c00,stroke-width:2px
     classDef native fill:#0c859933,stroke:#0c8599,stroke-width:2px
     classDef back marker-end:none
-    class AGENT,LLM entry
+    class AGENT,SSH,LLM entry
     class MAIN,PIPE,SUB focus
     class RQ,RS,ST mcp
     class TOOLS native
-    class a1,b1,b2,b3,b4 back
+    class a1,a2,b1,b2,b3,b4 back
     style Link fill:#f08c0011,stroke:#f08c00,stroke-dasharray:5 5
 ```
 

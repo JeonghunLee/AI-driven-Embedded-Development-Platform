@@ -73,7 +73,7 @@ flowchart LR
 !!! info "How the AI agent reaches a Sub MCP"
     | Step | Connection |
     |---|---|
-    | **1. AI agent to the Main MCP** | **STDIO**: the agent starts `lnxdev-agent_mcp` and talks to it through its standard input and output. From another PC, this goes through SSH |
+    | **1. AI agent to the Main MCP** | **STDIO through SSH**: the agent starts `lnxdev-agent_mcp` on the server with SSH, and talks to it through its standard input and output |
     | **2. Inside the Main MCP** | STDIO belongs to one agent only, but all agents need the **same** status. So each agent has its own `lnxdev-agent_mcp`, and all of them ask the one `lnxdev-main_mcp` through a local Unix socket |
     | **3. Main MCP to the Sub MCP** | The Main MCP starts the Sub MCP and gives it the job, if the device is free |
 
