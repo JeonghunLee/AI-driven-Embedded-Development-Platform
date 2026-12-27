@@ -1,0 +1,7 @@
+.                                                                        [100%]
+PASS DV-SIM-006 MOCK
+  resistance_mohm 246.3
+  impedance_ohm 49.5
+  peak_v_10ohm 5.8
+  peak_v_fitting 3.3
+1 passed in 0.90s
