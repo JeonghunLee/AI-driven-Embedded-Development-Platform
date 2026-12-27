@@ -24,7 +24,7 @@ from main_mcp.config import DbBranchConfig, PipelineConfig, load_db_branch_confi
 from main_mcp.saved_settings import FILE, own_pipelines, public_files
 from pipeline_runner.github import read_token
 from pipeline_runner.pipeline import PipelineReport
-from pipeline_runner.results import ResultFolder, Statistics, describe_statistics, failed_steps, measure, redact
+from pipeline_runner.results import ResultFolder, Statistics, build_rows, describe_statistics, failed_steps, measure, redact
 from pipeline_runner.server_info import describe_server
 from pipeline_runner.test_results import summary_table
 from sub_mcp.boards.devices import tested_hardware
@@ -50,7 +50,7 @@ class Published:
     address: str  # of the report on the branch
     page: str = ""  # of the MkDocs site, which shows it a little later; empty without a site
     problem: str = ""  # why the site is not built again
-    captures: list[tuple[str, str]] = field(default_factory=list)  # "<Test ID>: <name>", and the address of the picture
+    captures: list[tuple[str, str]] = field(default_factory=list)  # "<TEST_ID>: <name>", and the address of the picture
 
 
 def publish(config: PipelineConfig, results: ResultFolder, reports: list[PipelineReport], summary: str = "", issue: int | None = None) -> Published:
@@ -197,14 +197,15 @@ def public_data(config: PipelineConfig, results: ResultFolder, reports: list[Pip
     return {
         "job_id": results.path.name,
         "server": server,
-        "kind": config.kind,
-        "pipeline": config.name if config.kind == "pipeline" else config.variables["TEST_ID"],
+        "kind": "test" if config.kind == "test" else "pipeline",  # a CI_ID or CD_ID is shown with the pipelines
+        "pipeline": config.name if config.kind != "test" else config.variables["TEST_ID"],
         "test_id": config.variables.get("TEST_ID", ""),
         "fixture_mode": config.variables.get("FIXTURE_MODE", ""),
         "board": results.board,
         "target_board": target_board,
         "equipment": equipment,
         "source": _source(config.directory),
+        "builds": reports[-1].builds,
         "statistics": asdict(measure(reports)),
         "failed_steps": sorted(set(failed)),
         "last_run": [
@@ -233,8 +234,8 @@ def public_page(data: dict, captures: list[tuple[str, str]]) -> str:
         "|---|---|",
         f"| Result | **{result}** |",
         f"| Runs | {describe_statistics(Statistics(**statistics))} |",
-        *([f"| Pipeline ID | {data['pipeline']} |"] if data["pipeline"] != data["test_id"] else []),
-        *([f"| Test ID | {data['test_id']} |"] if data["test_id"] else []),
+        *([f"| PIPELINE_ID | {data['pipeline']} |"] if data["pipeline"] != data["test_id"] else []),
+        *([f"| TEST_ID | {data['test_id']} |"] if data["test_id"] else []),
         *([f"| Fixture Mode | {data['fixture_mode']} |"] if data["fixture_mode"] else []),
         f"| **Target Board** | {data['target_board']} |",
         f"| Equipment | {data['equipment']} |",
@@ -242,6 +243,7 @@ def public_page(data: dict, captures: list[tuple[str, str]]) -> str:
         f"| Execution date | {day[:4]}-{day[4:6]}-{day[6:8]} {day[9:11]}:{day[11:13]} |",
         f"| Execution ID | {day} |",
         *([f"| Test Source | {data['source']} |"] if data["source"] else []),
+        *(f"| {row} |" for row in build_rows(data.get("builds", {}))),
         *([f"| Failed steps | {', '.join(data['failed_steps'])} |"] if data["failed_steps"] else []),
     ]
     if tests:
@@ -403,7 +405,7 @@ def _overview(folder: Path, server: str) -> str:
             continue  # a file that somebody has changed
     reports.sort(reverse=True)
     lines = [f"# Test Results of {server}", "", f"This branch belongs to {server}: only this server writes here. Do not merge, edit, or delete this branch.", ""]
-    lines += ["| Job | Server | Test ID | Test Pipeline | Board | Result | Failed runs |", "|---|---|---|---|---|---|---|"]
+    lines += ["| Job | Server | TEST_ID | Test Pipeline | Board | Result | Failed runs |", "|---|---|---|---|---|---|---|"]
     lines += [row for _, row in reports[:MOST_ROWS]]
     if len(reports) > MOST_ROWS:
         lines += ["", f"The latest {MOST_ROWS} of {len(reports)} reports. All are in `{FOLDER}`."]

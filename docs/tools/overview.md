@@ -123,8 +123,8 @@ All tools, sorted by MCP:
 | Profiling MCP | `profile_firmware` | Functions in which firmware spends its time | Yes |
 | Profiling MCP | `get_cpu_profile` | Functions in which a Linux process spends its CPU time | No |
 | Profiling MCP | `get_memory_usage` | Linux processes that use the most memory | No |
-| Pipeline Runner | `get_pipelines` | Configured pipelines and their steps | No |
-| Pipeline Runner | `run_pipeline` | Build, deploy, flash, and test in the background, one step after another | If it uses a device |
+| Pipeline Runner | `get_pipelines` | Configured pipelines and their steps, and every CI_ID and CD_ID | No |
+| Pipeline Runner | `run_pipeline` | Build, deploy, flash, and test in the background, one step after another; also one CI_ID or CD_ID alone | If it uses a device |
 | Pipeline Runner | `get_pipeline_result` | State of a run, with the errors and warnings of each step | No |
 | Pipeline Runner | `stop_pipeline` | Stop a run of this connection; deploying and flashing are finished first | No |
 | Local LLM MCP | `get_local_llm` | Configured model and installed models | No |

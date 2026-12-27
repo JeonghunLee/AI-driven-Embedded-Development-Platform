@@ -37,13 +37,13 @@
     | **Test tools or a profiler beside them** | Network + `tcpdump` + `perf` | **Yes** |
     | A single function | Only `iperf3`, or only the oscilloscope | **No**: the test names the part itself, see [A Test Without a Fixture](#a-test-without-a-fixture) |
 
-!!! warning "Do not confuse the Test ID with the fixture"
+!!! warning "Do not confuse the TEST_ID with the fixture"
     | Name | What it is |
     |---|---|
-    | **Test ID** | The **identifier of a test**: it only tells one test from another. Every test has one |
+    | **TEST_ID** | The **identifier of a test**: it only tells one test from another. Every test has one |
     | **Fixture** | What a test **uses**: two or more combined functions. A test can have one, or none |
 
-    | Test ID | The test uses | Fixture |
+    | TEST_ID | The test uses | Fixture |
     |---|---|---|
     | `CT-DIGILENT-005` | Wave generator + oscilloscope | **`FIXTURE-027`** |
     | `CT-UART-005` | USB-UART + logic analyzer | **`FIXTURE-031`** |
@@ -172,7 +172,7 @@ flowchart TB
 | **The test fails** | Everything is released in reverse order |
 | The fixture has no `hil` mode | The run stops. It never uses `mock` instead without telling you |
 | A test of a group needs wires, or drives pins that the settings do not allow | It is left out in `hil`, and the output says `NOT RUN` with the reason |
-| Two tests have the same Test ID, or the numbers do not match | No test starts, and the message names the test |
+| Two tests have the same TEST_ID, or the numbers do not match | No test starts, and the message names the test |
 | Somebody else uses the instrument | The run does not start; `--wait <seconds>` waits for it |
 
 ### Structure of a Fixture
@@ -304,7 +304,7 @@ with connected(tcpdump, perf, network):
 | In a fixture | In a pipeline step with `--with` |
 |---|---|
 | **The test itself can check it**, for example "exactly 10 packets" | Only the report shows it |
-| Belongs to one Test ID, and also works when it is repeated or started from an issue | Belongs to one step |
+| Belongs to one TEST_ID, and also works when it is repeated or started from an issue | Belongs to one step |
 | Written once in the fixture | One word before any command |
 
 ### Ready Today
@@ -377,7 +377,7 @@ The name of the argument gives you the part, already connected. These are ready 
 | `profiler="iperf3"` | `iperf` | Not yet |
 | `profiler="systemd-analyze"` | - | Not yet |
 
-Everything else is the same: Test ID, `mock` and `hil`, results, repeating, and issues.
+Everything else is the same: TEST_ID, `mock` and `hil`, results, repeating, and issues.
 
 ### A Test With a Fixture
 
@@ -390,7 +390,7 @@ Everything else is the same: Test ID, `mock` and `hil`, results, repeating, and 
 ```
 
 1. Create `fixtures/fixture_<number>_<name>.py` with `FIXTURE_META` and the fixture `fixture_<number>`.
-2. Create `test_cases/test_fixture_<number>_<name>.py` with the marker `ct` and a new Test ID.
+2. Create `test_cases/test_fixture_<number>_<name>.py` with the marker `ct` and a new TEST_ID.
 3. Run it without hardware: `lnxdev-board-test run CT-NAME-001`.
 4. For `hil`, name its instruments in `[uses_hil]` of `tests.toml`, so that a run locks them.
 5. In this repository, run `python scripts/list_tests.py`. It updates these pages and the form for GitHub issues.

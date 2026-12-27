@@ -232,6 +232,7 @@ class ResultFolder:
             f"| Pause between runs | {describe_interval(self.interval)} |",
             f"| Job | {self.path.name} |",
             f"| Directory | {_code(report.directory)} |",
+            *(f"| {row} |" for row in build_rows(report.builds)),
         ]
         if self._failures:
             lines += ["", "## Failures", "", "| Run | Step | Reason | First error or warning | Log |", "|---|---|---|---|---|"]
@@ -254,6 +255,11 @@ class ResultFolder:
             title = re.sub(r"[\[\]\n|`]", " ", title)
             lines += ["", f"**{title}**", "", f"![{title}]({_link(self.path, str(path))})"]
         return "\n".join(lines) + "\n"
+
+
+def build_rows(builds: dict[str, str]) -> list[str]:
+    """Return two columns for each CI_ID and CD_ID: which build CI has kept, and which one is on the board."""
+    return [f"{name[:2]}_ID {name} | {'build' if name.startswith('CI') else 'on the board:'} {build}" for name, build in builds.items()]
 
 
 def describe_interval(seconds: float) -> str:

@@ -475,7 +475,7 @@ Double-click a signal to show it. For voltages, select `Data Format`, then `Anal
 
 <!-- tests:FPGA -->
 
-| Test ID | What it checks | Fixture | mock | hil |
+| TEST_ID | What it checks | Fixture | mock | hil |
 |---|---|---|---|---|
 | `CT-FPGA-001` | Program the FPGA and check the JTAG data path | `FIXTURE-004` | **Yes** | Not yet |
 | `CT-FPGA-002` | Simulate a PWM in an FPGA, and check its period and three duties in the waveform | `FIXTURE-022` | **Yes** | Not needed |
@@ -568,7 +568,7 @@ lnxdev-board-test run "CT-PCB-*"
 
 <!-- tests:PCB -->
 
-| Test ID | What it checks | Fixture | mock | hil |
+| TEST_ID | What it checks | Fixture | mock | hil |
 |---|---|---|---|---|
 | `CT-PCB-001` | Simulate a low-pass filter with ngspice, and check its cutoff frequency with two capacitors | `FIXTURE-024` | **Yes** | Not needed |
 | `CT-PCB-002` | Simulate the start of a 3.3 V supply with ngspice: time, overshoot, and final voltage | `FIXTURE-024` | **Yes** | Not needed |
@@ -1025,7 +1025,7 @@ The camera shows **where** it is hot, not why. Measure the voltage and current t
 
 <!-- tests:THERMAL -->
 
-| Test ID | What it checks | Fixture | mock | hil |
+| TEST_ID | What it checks | Fixture | mock | hil |
 |---|---|---|---|---|
 | `CT-THERMAL-001` | Take a thermal image of the board and check its range | - | **Yes** | Not yet |
 | `CT-THERMAL-002` | Check the temperature of each part of the board under load | - | **Yes** | Not yet |

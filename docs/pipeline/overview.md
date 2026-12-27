@@ -40,12 +40,12 @@ flowchart LR
 
 Each kind of work has an ID of its own:
 
-| ID | What it does | Example | State |
-|---|---|---|---|
-| **CI_ID** | **Build and verify** the source, before it is integrated into `main` | `CI-ESP32-001` | **Planned** |
-| **CD_ID** | **Deploy and flash** the build of a `CI_ID` onto a board | `CD-ESP32-001` | **Planned** |
-| **TEST_ID** | **Run one or several tests**, with [pytest](../pytest_framework.md) | `CT-UART-001` | Works |
-| **PIPELINE_ID** | **Manage them together**, in the order that you choose | `Board-ESP32` | Works |
+| ID | What it does | Example |
+|---|---|---|
+| **CI_ID** | **Build and verify** the source, before it is integrated into `main` | `CI-ESP32-001` |
+| **CD_ID** | **Deploy and flash** the build of a `CI_ID` onto a board | `CD-ESP32-001` |
+| **TEST_ID** | **Run one or several tests**, with [pytest](../pytest_framework.md) | `CT-UART-001` |
+| **PIPELINE_ID** | **Manage them together**, in the order that you choose | `Board-ESP32` |
 
 !!! question "Why an ID for each"
     | Reason | Example |
@@ -76,21 +76,36 @@ A `PIPELINE_ID` contains what you want:
 | **Test a board that is ready** | Only `TEST_ID`, several of them |
 | **Flash again, then test** | `CD_ID`, then `TEST_ID` |
 
-**Planned:** the script of a pipeline names them instead of the single commands:
+The script of a pipeline names them instead of the single commands:
 
 ```bash
-# Board-ESP32.sh
+# my-board/my-board.sh, with device = "Board-ESP32" in my-board.toml
 step build --ci CI-ESP32-001
 step flash --cd CD-ESP32-001
 step test  --test "CT-UART-*,CT-JTAG-*"
 ```
 
+!!! info "What the script says"
+    | Option | Meaning |
+    |---|---|
+    | `--ci CI-ESP32-001` | All steps of this `CI_ID`, then the build is kept |
+    | `--cd CD-ESP32-001` | The build of **this run**; without CI in the script, the newest one that has passed |
+    | `--test "..."` | One `TEST_ID`, several with commas, or a group with `*` |
+    | `--mode hil` | Tests with the real board. Default: `mock`, or what `--fixture-mode` says |
+
 !!! note "One ID alone needs no pipeline"
-    A pipeline connects at least two steps. A single `TEST_ID` runs with `lnxdev-board-test run CT-UART-001`, also many times.
+    A pipeline connects at least two steps. One ID runs by itself, also many times:
+
+    ```bash
+    lnxdev-pipeline list                    # shows every CI_ID and CD_ID
+    lnxdev-pipeline run CI-ESP32-001
+    lnxdev-pipeline run CD-ESP32-001        # a real board asks you first
+    lnxdev-board-test run CT-UART-001
+    ```
 
 ### From CI to CD
 
-**Planned.** CD needs no source and no toolchain, only the build that CI has kept:
+CD needs no source and no toolchain, only the build that CI has kept:
 
 | Part | Meaning |
 |---|---|
@@ -98,8 +113,60 @@ step test  --test "CT-UART-*,CT-JTAG-*"
 | `CD-ESP32-001` | Deploys the newest build of its `CI_ID` that has passed |
 | `CD-ESP32-001@6a48ae7` | Deploys the build of this commit, for example to go back to the one of last week |
 
-!!! note "Until then"
-    CI and CD are steps in the script of a pipeline, such as `step build make` and `step flash`. A run is found by its folder `result/<job_id>/`.
+!!! note "Name of a kept build"
+    | Name | Source |
+    |---|---|
+    | `6a48ae7` | Exactly this commit |
+    | `6a48ae7+3f2c` | This commit with changes that are not committed. Files that Git ignores do not count |
+    | `build-1a2b3c4d` | Not in Git: a checksum of the kept files |
+
+    Only a build whose steps have **all passed** is kept. Nothing deletes old builds: remove folders that you no longer need.
+
+!!! note "Without an ID"
+    `step build make` and `step flash` still work in a script, but keep no build.
+
+## What an ID Gives You
+
+<br/>
+
+```mermaid
+flowchart LR
+    P["PIPELINE_ID"] --> CI["CI_ID"]
+    P --> CD["CD_ID"]
+    P --> T["TEST_ID"]
+    T --> R["Test Results <br/> Debugger Results <br/> Profiler Results"]
+    CI --> L["Logs"]
+    CD --> L
+    R --> L
+    L --> S["Source Code <br/> References"]
+    S --> C["Root Cause <br/> Analysis"]
+    C --> F["Recommended Fix"]
+
+    classDef entry fill:#1c7ed633,stroke:#1c7ed6,stroke-width:2px
+    classDef build fill:#7048e833,stroke:#7048e8,stroke-width:2px
+    classDef result fill:#2f9e4433,stroke:#2f9e44,stroke-width:2px
+    classDef focus fill:#f08c0066,stroke:#f08c00,stroke-width:4px,font-weight:bold
+    class P entry
+    class CI,CD,T build
+    class R,L result
+    class S,C,F focus
+```
+
+!!! info "How to read the picture"
+    | Result | Of | Where | State |
+    |---|---|---|---|
+    | **Test Results** | `TEST_ID` | `test/`, and the page of the job on this site | Works |
+    | **Debugger Results** | `TEST_ID` | `debug/`: GDB, and the reason of a crash | Works |
+    | **Profiler Results** | `TEST_ID` | `profiling/` | Works |
+    | **Logs** | Every ID | `build/`, `deploy/`, `logs/`, with a list of errors and warnings | Works |
+    | **Source Code References** | Every ID | File and line behind an error | **Planned**. Today the AI agent looks for them |
+    | **Root Cause Analysis** | Every ID | Why it failed, written by an AI agent | **Planned**. Today it is in the answer of the agent, not in the report |
+    | **Recommended Fix** | Every ID | What to change, see [Code Modification](../code-modification.md) | **Planned**. It is only a proposal: you approve it |
+
+    The folders are in `result/<job_id>/run-001/`.
+
+!!! question "Why the last three belong to every ID"
+    A build or a flash can fail as well. `CI-ESP32-001` failed: the compiler names a file and a line, and there is a cause and a fix, although no test has run.
 
 !!! success "Next"
     Start with [CI](ci.md), or run the ready pipeline `hello` with the [Pipeline Runner](../tools/pipeline.md).

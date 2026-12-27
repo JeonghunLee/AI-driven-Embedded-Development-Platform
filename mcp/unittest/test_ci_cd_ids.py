@@ -1,0 +1,205 @@
+"""CI_ID and CD_ID: CI keeps a passed build, and CD brings exactly this build onto the board."""
+
+import json
+import shutil
+import subprocess
+import sys
+
+import pytest
+from mcp.server.mcpserver.exceptions import ToolError
+
+from main_mcp import config
+from pipeline_runner import issues
+from pipeline_runner.builds import Builds
+from sub_mcp.build.build_state import source_name
+from test_pipeline import FIRMWARE, needs_board
+
+IDS = """
+[CI-APP-001]
+description = "An app"
+steps = ["build sh -c 'cat source > app'", "size --max bytes=5 sh -c 'echo bytes $(wc -c < app)'"]
+keep = ["app"]
+
+[CD-APP-001]
+description = "The app onto the board"
+build = "CI-APP-001"
+board = "sim-1"
+steps = ["copy cp app ../../../board"]
+"""
+
+
+@pytest.fixture
+def server(tmp_path, connect, monkeypatch):
+    """A server with a project in Git. Return a function that runs lnxdev-pipeline."""
+    settings = tmp_path / "devices.toml"
+    monkeypatch.setenv("LNXDEV_MCP_CONFIG", str(settings))
+    settings.write_text(
+        f'pipelines_dir = "{tmp_path}/pipelines"\nresult_dir = "{tmp_path}/result"\n{settings.read_text()}'
+        f'\n[folders]\nproject = "{tmp_path}/project"\nmcp = "{tmp_path}"\n'
+    )
+    (tmp_path / "pipelines" / "job").mkdir(parents=True)
+    (tmp_path / "pipelines" / "pipeline_runner.toml").write_text('directory = "{project}"\n')
+    (tmp_path / "pipelines" / "ci_cd_ids.toml").write_text(IDS)
+    (tmp_path / "project").mkdir()
+    (tmp_path / "project" / ".gitignore").write_text("app\n*.o\n*.elf\n")
+    commit(tmp_path, "one")
+
+    def _run(name, code=0, *arguments):
+        command = [sys.executable, "-m", "pipeline_runner.pipeline_cli", "run", name, "--json", *arguments]
+        process = subprocess.run(command, capture_output=True, text=True, timeout=110)
+        assert process.returncode == code, process.stdout + process.stderr
+        return json.loads(process.stdout)["runs"] if process.stdout else process.stderr
+
+    return _run
+
+
+def commit(folder, text):
+    git = ["git", "-C", str(folder / "project"), "-c", "user.name=a", "-c", "user.email=a@example.com"]
+    subprocess.run([*git, "init", "-q"], check=True)
+    (folder / "project" / "source").write_text(text)
+    subprocess.run([*git, "add", "-A"], check=True)
+    subprocess.run([*git, "commit", "-q", "-m", text], check=True)
+    return source_name(folder / "project")
+
+
+def write_job(folder, script, settings='device = "sim-1"'):
+    (folder / "pipelines" / "job" / "job.toml").write_text(settings)
+    (folder / "pipelines" / "job" / "job.sh").write_text(script)
+
+
+def steps(report):
+    return [(f"{step['stage']}.{step['name']}", step["status"]) for step in report["steps"]]
+
+
+def test_ci_keeps_builds_and_cd_goes_back(server, tmp_path):
+    assert "has no passed build yet" in server("CD-APP-001", 2)
+    first = source_name(tmp_path / "project")
+    [report] = server("CI-APP-001")
+    assert steps(report) == [("build.CI-APP-001.build", "passed"), ("build.CI-APP-001.size", "passed"), ("build.CI-APP-001.keep", "passed")]
+    assert report["builds"] == {"CI-APP-001": first}
+    second = commit(tmp_path, "two")
+    server("CI-APP-001")
+    builds = tmp_path / "result" / "builds" / "CI-APP-001"
+    assert sorted(path.name for path in builds.iterdir()) == sorted([".lock", first, second])
+
+    commit(tmp_path, "too long")
+    [report] = server("CI-APP-001", 1)  # the check fails, so nothing is kept
+    assert steps(report)[-1] == ("build.CI-APP-001.size", "failed") and report["builds"] == {}
+
+    [report] = server("CD-APP-001")
+    assert steps(report) == [("deploy.CD-APP-001.build", "passed"), ("deploy.CD-APP-001.copy", "passed")]
+    assert (tmp_path / "result" / "board").read_text() == "two" and report["builds"] == {"CD-APP-001": f"CI-APP-001@{second}"}
+    server(f"CD-APP-001@{first}")
+    assert (tmp_path / "result" / "board").read_text() == "one"
+    assert f"on the board: CI-APP-001@{first}" in max((tmp_path / "result").glob("*-CD-APP-001*/report.md")).read_text()
+    assert "no passed build of 0000000" in server("CD-APP-001@0000000", 2)
+    assert "is not a build" in server("CD-APP-001@../../x", 2)
+
+
+def test_names_of_builds(server, tmp_path):
+    project, name = tmp_path / "project", source_name(tmp_path / "project")
+    assert len(name) == 7
+    (project / "source").write_text("2")
+    changed = source_name(project)
+    assert changed.startswith(f"{name}+") and config.BUILD.fullmatch(changed)
+    (project / "source").write_text("3")
+    assert source_name(project) != changed
+    assert source_name(tmp_path) is None
+    ci, builds = config.find_ci("CI-APP-001"), Builds(tmp_path / "result")
+    with pytest.raises(ToolError, match="should keep app"):
+        builds.keep(ci, None, "job")
+    (project / "app").write_text("x")
+    folder = builds.keep(ci, None, "job")  # without Git
+    assert config.BUILD.fullmatch(folder.name) and folder == builds.keep(ci, None, "job") == builds.find("CI-APP-001")
+
+
+@needs_board
+def test_pipeline_with_all_ids(server, tmp_path):
+    """The board runs the kept build, also when tests are repeated, and GDB has its symbols."""
+    for name in ("Makefile", "hello.s"):
+        shutil.copy(FIRMWARE / name, tmp_path / "project")
+    name = commit(tmp_path, "firmware")
+    (tmp_path / "pipelines" / "ci_cd_ids.toml").write_text(
+        '[CI-HELLO-001]\nsteps = ["build make"]\nfirmware = "hello.elf"\n'
+        '[CD-HELLO-001]\nbuild = "CI-HELLO-001"\nboard = "sim-1"\nsteps = ["boot --expect tick"]\n'
+    )
+    write_job(tmp_path, 'step build --ci CI-HELLO-001\nstep flash --cd CD-HELLO-001\nrm -f hello.elf\nstep print --gdb "break print" --gdb continue --gdb bt --expect print\n')
+    first, second = server("job", 0, "--repeat", "2", "--continuous")
+    assert steps(first) == [
+        ("build.CI-HELLO-001.build", "passed"), ("build.CI-HELLO-001.keep", "passed"),
+        ("deploy.CD-HELLO-001.flash", "passed"), ("deploy.CD-HELLO-001.boot", "passed"), ("test.print", "passed"),
+    ]  # fmt: skip
+    assert first["builds"] == second["builds"] == {"CI-HELLO-001": name, "CD-HELLO-001": f"CI-HELLO-001@{name}"}
+
+
+def test_steps_with_ids(server, tmp_path):
+    write_job(tmp_path, "step build --ci CI-APP-001\nstep flash --cd CD-APP-001\n", "")
+    [report] = server("job", 1)
+    assert "is for sim-1" in str(report["steps"][-1])
+    write_job(tmp_path, "step build --ci CI-NONE-001\nstep two true\n", "")
+    assert "Unknown CI_ID" in str(server("job", 1))
+    write_job(tmp_path, 'step one true\nstep tests --test "CT-X;-1"\n', "")
+    assert "is not a TEST_ID" in str(server("job", 1))
+    write_job(tmp_path, "step one true\nstep tests --test CT-X-001 --mode hil\n", "")
+    assert "always uses --mode hil" in str(server("job", 1, "--fixture-mode", "mock"))
+    folder = tmp_path / "pytest" / "test_cases"
+    folder.mkdir(parents=True)
+    (folder.parent / "conftest.py").write_text("def pytest_addoption(parser):\n    parser.addoption('--test-id')\n    parser.addoption('--fixture-mode')\n")
+    (folder / "test_x.py").write_text("def test_x(request):\n    assert request.config.getoption('--test-id') == 'CT-X-001,CT-Y-*'\n")
+    write_job(tmp_path, 'step one true\nstep tests --test "CT-X-001, CT-Y-*"\n', "")
+    [report] = server("job")
+    assert steps(report)[-1] == ("test.tests", "passed")
+
+
+@pytest.mark.parametrize(
+    "text, reason",
+    [
+        ('[CI-A-1]\nsteps = ["a true"]\nkeep = ["a"]', "must have a name such as"),
+        ('[CI-A-001]\nsteps = ["a true"]', "firmware or keep"),
+        ('[CI-A-001]\nsteps = ["a true"]\nkeep = ["../a"]', "inside the directory"),
+        ('[CI-A-001]\nsteps = ["a --expect b"]\nkeep = ["a"]', "CI has no board"),
+        ('[CI-A-001]\nsteps = ["a true", "a true"]\nkeep = ["a"]', "different names"),
+        ('[CD-A-001]\nbuild = "CI-A-001"\nboard = "sim-1"', "is a CI_ID of this file"),
+        ('[CD-A-001]\nbuild = "CI-A-001"', "needs a board"),
+        ("[CD-A-001]\ncolour = 1", "Unknown setting"),
+    ],
+)
+def test_wrong_definitions(server, tmp_path, text, reason):
+    (tmp_path / "pipelines" / "ci_cd_ids.toml").write_text(text)
+    [found] = config.load_ids()[2].values()
+    assert reason in found
+
+
+def test_ids_of_this_repository_are_right(monkeypatch, tmp_path):
+    settings = tmp_path / "devices.toml"
+    settings.write_text(f'pipelines_dir = "{FIRMWARE.parents[1]}/mcp/pipeline_runner"\n[folders]\nproject = "{tmp_path}"\nmcp = "{tmp_path}"\nprograms = "{tmp_path}"\n')
+    monkeypatch.setenv("LNXDEV_MCP_CONFIG", str(settings))
+    ci_ids, cd_ids, bad = config.load_ids()
+    assert not bad and "CI-ESP32-001" in ci_ids and cd_ids["CD-ESP32-001"].board == "Board-ESP32"
+
+
+def test_issue_selects_an_id(server, tmp_path):
+    allowed = config.IssuesConfig("a/b", ["CI-APP-001", "CD-APP-001", "job"], 1, 10, "", False, False)
+    assert issues.select_pipeline(allowed, {"ci:CI-APP-001"}).kind == "CI"
+    with pytest.raises(ToolError, match="no passed build"):
+        issues.select_pipeline(allowed, {"cd:CD-APP-001"})
+    server("CI-APP-001")
+    name = source_name(tmp_path / "project")
+    assert f"CD-APP-001@{name}" in issues.select_pipeline(allowed, {"cd:CD-APP-001", f"commit:{name}"}).script
+    for labels, reason in (
+        ({"cd:CD-APP-001", "commit:1234567"}, "no passed build of"),
+        ({"cd:CD-APP-001", "commit:x; rm"}, "is not a build"),
+        ({"ci:CI-APP-001", "commit:1234567"}, "only for a CD_ID"),
+        ({"ci:CI-APP-001", "cd:CD-APP-001"}, "needs one label"),
+        ({"ci:CI-APP-001", "id:CT-UART-001"}, "exactly one of"),
+        ({"ci:CI-APP-002"}, "not enabled"),
+        ({"ci:CD-APP-001"}, "not enabled"),
+        ({"commit:1234567"}, "needs one label"),
+    ):
+        with pytest.raises(ToolError, match=reason):
+            issues.select_pipeline(allowed, labels)
+    text = (tmp_path / "devices.toml").read_text().replace("[devices.board-b]", '[devices.board-b]\nserial = "/dev/none"')
+    (tmp_path / "devices.toml").write_text(text)
+    (tmp_path / "pipelines" / "ci_cd_ids.toml").write_text(IDS.replace("sim-1", "board-b"))
+    with pytest.raises(ToolError, match="Real boards are not enabled"):
+        issues.select_pipeline(allowed, {"cd:CD-APP-001"})

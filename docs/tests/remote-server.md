@@ -11,7 +11,7 @@
     |---|---|
     | **Remote Server** | A Linux computer with boards. You and the AI agents work on it from another PC |
     | **Version** | The release of this software on the server, and how many commits it is ahead of it |
-    | **Supported Test IDs** | The tests that can run there. `mock` needs no hardware; `hil` needs the instrument |
+    | **Supported TEST_IDs** | The tests that can run there. `mock` needs no hardware; `hil` needs the instrument |
     | **Supported Pipelines** | The [pipelines](../tools/pipeline.md) that are set up there |
     | **Interface** | The connection to the Target Board: UART, JTAG, USB, or network |
     | **Equipment** | An instrument that measures or controls the board, such as an oscilloscope |
@@ -101,7 +101,7 @@ flowchart LR
 
 | Goal | Do this on the server |
 |---|---|
-| **Add a server** | Give it a new name with `server = "Server-JH"` in `[db_branch]` of `server.toml`, then run `lnxdev-config --server --publish`. Add the name to both forms, so that issues can choose it: all steps are in [Add a Server](../tools/repeat-tests.md#add-a-server) |
+| **Add a server** | Give it a new name with `server = "Server-JH"` in `[db_branch]` of `server.toml`, then run `lnxdev-config --server --publish`. Add the name to all four forms, so that issues can choose it: all steps are in [Add a Server](../tools/repeat-tests.md#add-a-server) |
 | **Rename a server** | Change `server`, and write the old name into `former_names = ["server-a"]`. The site then shows the old results under the new name |
 | See what would be sent | `lnxdev-config --server` |
 | Update it at once, for example after an installation | `lnxdev-config --server --publish` |

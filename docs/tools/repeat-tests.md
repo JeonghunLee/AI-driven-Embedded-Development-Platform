@@ -28,8 +28,8 @@ flowchart LR
     | **Issue** | A page on GitHub for one question or task, with comments |
     | **Label** | A small colored mark on an issue. Here, labels are the settings of the test and show its state |
     | **Runner** | `lnxdev-mcp-issues` on your server: it looks for the label `test:repeat` and runs the test |
-    | **Test ID** | The name of a test, such as `CT-UART-001` |
-    | **Pipeline ID** | The name of a pipeline, such as `Board-ESP32`: several steps one after another, with its own tests |
+    | **TEST_ID** | The name of a test, such as `CT-UART-001` |
+    | **PIPELINE_ID** | The name of a pipeline, such as `Board-ESP32`: several steps one after another, with its own tests |
     | **Failure rate** | How many of the runs failed. The range behind it shows how sure this number is |
 
 !!! question "Why is this important"
@@ -39,18 +39,23 @@ flowchart LR
     | **You do not need the server** | Ask for a test in the browser, and read the answer there |
     | **Request and result stay together** | Months later, the issue still shows what was tested, and how |
 
-## Two Forms
+## Four Forms
 
 <br/>
 
-An issue asks for **a test or a pipeline, never for both**. So there are two forms, and each one has only its own choices:
+An issue asks for **exactly one [ID](../pipeline/overview.md#four-ids)**. So there are four forms, and each one has only its own choices:
 
-| Form | You choose | Example |
-|---|---|---|
-| **Test Request** | One **Test ID** or a group, `mock` or `hil` | Is the UART right in 100 of 100 runs? |
-| **Pipeline Request** | One **Pipeline ID**. Its steps, tests, and board are fixed | Does the firmware still build, start, and pass its tests? |
+| Form | You choose | Example | The answer has |
+|---|---|---|---|
+| **CI Request** | One **CI_ID** | Does the source still build? | The commit of the kept build |
+| **CD Request** | One **CD_ID**, and a commit if it is not the newest build | Go back to the firmware of last week | Which build is on the board |
+| **Test Request** | One **TEST_ID** or a group, `mock` or `hil` | Is the UART right in 100 of 100 runs? | The failure rate |
+| **Pipeline Request** | One **PIPELINE_ID**. Its steps, tests, and board are fixed | Does the firmware still build, start, and pass its tests? | The result of all its steps |
 
-Both also have the server, the number of runs, and the pause. An issue with the labels of both is not started, and the server answers why.
+All of them also have the server, the number of runs, and the pause. For CI, CD, and tests together, choose a pipeline. An issue with the labels of several is not started, and the server answers why.
+
+!!! warning "CI builds the source as it is on the server"
+    A form cannot choose a branch: nobody can bring another source onto the server with an issue. Somebody with access to the server has to update it first.
 
 ## Labels
 
@@ -60,8 +65,11 @@ Both also have the server, the number of runs, and the pause. An issue with the 
 |---|---|---|
 | **`test:repeat`** | You | Run the tests at the next start of the runner |
 | **`server:Server-JH`** | GitHub, from the form | The [server](../tests/remote-server.md) that runs it. All others leave the issue alone. Without this label, the first server that sees it takes it |
-| **`id:CT-UART-001`**, `id:CT-FTDI-*` | GitHub, from the form | The [Test ID](../pytest_framework.md) or group to run |
-| `pipeline:hello` | GitHub, from the form | The **Pipeline ID**. Only for a pipeline, which does several steps such as build, flash, and test. Without this label, only the test runs |
+| **`id:CT-UART-001`**, `id:CT-FTDI-*` | GitHub, from the form | The [TEST_ID](../pytest_framework.md) or group to run |
+| `pipeline:hello` | GitHub, from the form | The **PIPELINE_ID**. Only for a pipeline, which does several steps such as build, flash, and test. Without this label, only the test runs |
+| `ci:CI-ESP32-001` | GitHub, from the form | The **CI_ID** to build and verify |
+| `cd:CD-ESP32-001` | GitHub, from the form | The **CD_ID** to bring onto its board. A real board also needs `hil = true` in `[issues]` |
+| `commit:6a48ae7` | GitHub, from the form | Only with `cd:`: an older build that this server has kept |
 | `mode:mock`, `mode:hil` | GitHub, from the form | Without or with real hardware. `mode:hil` also needs `hil = true` in `[issues]` |
 | `repeat:10` | GitHub, from the form | Number of runs, up to `most_repeats` in `[issues]`; without it, `repeat` |
 | `interval:5` | GitHub, from the form | Pause between two runs in seconds, up to 60; without it, as fast as possible |
@@ -71,24 +79,6 @@ Both also have the server, the number of runs, and the pause. An issue with the 
 | `needs-agent` | Runner | At least one run failed, or the runs were interrupted |
 
 To repeat the tests, add `test:repeat` again.
-
-## Four IDs in an Issue
-
-<br/>
-
-**Planned.** Today there is a form for a test and one for a pipeline. CI and CD get their own, so that each [ID](../pipeline/overview.md#four-ids) can be started from outside:
-
-| Form | You choose | Label | The answer has | State |
-|---|---|---|---|---|
-| **CI Request** | `CI_ID`, branch or commit | `ci:CI-ESP32-001` | Errors and warnings, and the commit of the kept build | **Planned** |
-| **CD Request** | `CD_ID`, and a commit if it is not the newest build | `cd:CD-ESP32-001` | Which build is on the board now | **Planned** |
-| **Test Request** | `TEST_ID`, one or a group | `id:CT-UART-001` | Failure rate | Works |
-| **Pipeline Request** | `PIPELINE_ID` | `pipeline:Board-ESP32` | Result of all its steps | Works |
-
-An issue has **exactly one** of them. For CI, CD, and tests together, choose a pipeline.
-
-!!! warning "Text of an issue is never trusted"
-    The server accepts only an ID that it knows, and only a commit whose build it has made itself. A `CD_ID` with a real board needs `hil = true` in `[issues]`, and a maintainer who adds `test:repeat`.
 
 ## Choose the Server
 
@@ -142,7 +132,7 @@ Each server looks for its own issues. A new one, here `Server-Lab`, needs a name
     lnxdev-config --server --publish
     ```
 
-4. **In the repository**, add the name to the list **Server** in **both** forms, `test_request.yml` and `pipeline_request.yml` in `.github/ISSUE_TEMPLATE/`, and merge this into `main`.
+4. **In the repository**, add the name to the list **Server** in **all four** forms, `ci_request.yml`, `cd_request.yml`, `test_request.yml`, and `pipeline_request.yml` in `.github/ISSUE_TEMPLATE/`, and merge this into `main`.
 
     ```yaml
     options:
@@ -154,25 +144,26 @@ Each server looks for its own issues. A new one, here `Server-Lab`, needs a name
 5. Try it: make an issue with **Server-Lab** and `CT-UART-001` in `mock` mode, and add the label `test:repeat`.
 
 !!! warning "A server without a name"
-    It takes only issues without a `server:` label. If the name is missing in only one of the forms, a test of the repository fails, so both lists stay the same.
+    It takes only issues without a `server:` label. If the name is missing in only one of the forms, a test of the repository fails, so all lists stay the same.
 
 ## Find a Request
 
 <br/>
 
-The title of a request is short: only the Test ID, such as `[TEST-REQUEST] CT-UART-001`, or the pipeline, such as `[PIPELINE-REQUEST] hello`. The labels have the pipeline, the mode, the number of runs, and the result. So the search of GitHub finds each request:
+The title of a request is short: only the TEST_ID, such as `[TEST-REQUEST] CT-UART-001`, or the pipeline, such as `[PIPELINE-REQUEST] hello`. The labels have the pipeline, the mode, the number of runs, and the result. So the search of GitHub finds each request:
 
 | Find | Search |
 |---|---|
 | **All test requests** | [`is:issue label:test-request`](https://github.com/JeonghunLee/MCP-based-Linux-Development-Server/issues?q=is%3Aissue+label%3Atest-request) |
 | **All pipeline requests** | [`is:issue label:pipeline-request`](https://github.com/JeonghunLee/MCP-based-Linux-Development-Server/issues?q=is%3Aissue+label%3Apipeline-request) |
-| One Test ID | [`is:issue in:title "CT-UART-001"`](https://github.com/JeonghunLee/MCP-based-Linux-Development-Server/issues?q=is%3Aissue+in%3Atitle+%22CT-UART-001%22) |
+| One TEST_ID | [`is:issue in:title "CT-UART-001"`](https://github.com/JeonghunLee/MCP-based-Linux-Development-Server/issues?q=is%3Aissue+in%3Atitle+%22CT-UART-001%22) |
 | One pipeline | [`is:issue label:"pipeline:hello"`](https://github.com/JeonghunLee/MCP-based-Linux-Development-Server/issues?q=is%3Aissue+label%3A%22pipeline%3Ahello%22) |
+| One CI_ID or CD_ID | [`is:issue in:title "CI-ESP32-001"`](https://github.com/JeonghunLee/MCP-based-Linux-Development-Server/issues?q=is%3Aissue+in%3Atitle+%22CI-ESP32-001%22) |
 | One group of tests | [`is:issue in:title "CT-FTDI"`](https://github.com/JeonghunLee/MCP-based-Linux-Development-Server/issues?q=is%3Aissue+in%3Atitle+%22CT-FTDI%22) |
 | One server | [`is:issue label:"server:Server-JH"`](https://github.com/JeonghunLee/MCP-based-Linux-Development-Server/issues?q=is%3Aissue+label%3A%22server%3AServer-JH%22) |
 | Real boards only | [`is:issue label:test-request label:"mode:hil"`](https://github.com/JeonghunLee/MCP-based-Linux-Development-Server/issues?q=is%3Aissue+label%3Atest-request+label%3A%22mode%3Ahil%22) |
 | **Failed, needs an analysis** | [`is:issue label:needs-agent`](https://github.com/JeonghunLee/MCP-based-Linux-Development-Server/issues?q=is%3Aissue+label%3Aneeds-agent) |
-| One Test ID that failed | [`is:issue in:title "CT-UART-001" label:needs-agent`](https://github.com/JeonghunLee/MCP-based-Linux-Development-Server/issues?q=is%3Aissue+in%3Atitle+%22CT-UART-001%22+label%3Aneeds-agent) |
+| One TEST_ID that failed | [`is:issue in:title "CT-UART-001" label:needs-agent`](https://github.com/JeonghunLee/MCP-based-Linux-Development-Server/issues?q=is%3Aissue+in%3Atitle+%22CT-UART-001%22+label%3Aneeds-agent) |
 | Passed | [`is:issue label:"test:passed"`](https://github.com/JeonghunLee/MCP-based-Linux-Development-Server/issues?q=is%3Aissue+label%3A%22test%3Apassed%22) |
 | Running now | [`is:issue label:"test:running"`](https://github.com/JeonghunLee/MCP-based-Linux-Development-Server/issues?q=is%3Aissue+label%3A%22test%3Arunning%22) |
 
@@ -198,16 +189,16 @@ Do it once, step by step, in [Setup GitHub](../github-setup.md).
 |---|---|
 | Result | A comment with one row for each test: what it checks, its result, and a link to its values. Below are the failure rate with its likely range (95 % confidence), the board, and the pictures. A pipeline also lists its steps |
 | Times | How long the request waited for the server, and how long the runs and the report took |
-| **Links** | The Test IDs link to the page of this job on this site, and the first line to the index of all [Test Results](../tests/index.md). Each result page leads back to this index. It needs `[db_branch]` in `server.toml` |
+| **Links** | The TEST_IDs link to the page of this job on this site, and the first line to the index of all [Test Results](../tests/index.md). Each result page leads back to this index. It needs `[db_branch]` in `server.toml` |
 | Full report | `result/reports`, with the failures and the summary, if `result_dir` is set; the logs of each run are in `result/<job_id>` |
 | Device in use | A board of a pipeline: the issue keeps its label and waits for the next start. An instrument of a test: the runner waits up to 10 minutes; if it is still in use, the label is `test:repeat` again |
 
 !!! danger "Labels start programs on your server"
-    Tests in `mock` mode, and pipelines listed in `pipelines`, run without further approval, so list a real board only if that is acceptable.
+    Tests in `mock` mode, and every PIPELINE_ID, CI_ID, and CD_ID listed in `pipelines`, run without further approval, so list a real board only if that is acceptable.
     Never add `test:repeat` to an issue template: then anyone could start the tests.
 
 !!! tip "Ask for a test or a pipeline"
-    The form **Test Request** lists the Test IDs, and **Pipeline Request** the pipelines. They start nothing: a maintainer reads the issue and adds the label `test:repeat`. GitHub writes the Test ID or the Pipeline ID into the title and all choices into the labels. These labels start nothing. After a new pipeline or test, run `python scripts/list_tests.py`, which updates both forms. The form **Pipeline Request** shows all pipelines of the repository, but a server runs only those in `pipelines` of its `[issues]`; for another one it answers `Not started`.
+    Each form lists its IDs. They start nothing: a maintainer reads the issue and adds the label `test:repeat`. GitHub writes the ID into the title and all choices into the labels. These labels start nothing. After a new ID, run `python scripts/list_tests.py`, which updates the forms. They show everything in the repository, but a server runs only the pipelines, CI_IDs, and CD_IDs in `pipelines` of its `[issues]`; for another one it answers `Not started`.
 
 !!! info "Issue text is never read"
     Anyone can write an issue, but labels need triage access to the repository. The runner uses only the labels.

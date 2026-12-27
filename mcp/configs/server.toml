@@ -41,6 +41,7 @@ output_dir = "{result}/drafts"
 toolsets = ["issues"]   # add "pull_requests" to use pull requests as well
 
 # Repeat a pipeline for GitHub issues labeled test:repeat and pipeline:<name>. Used by lnxdev-mcp-issues.
+# "pipelines" can also have a CI_ID or CD_ID, such as "CI-HELLO-001"; a CD_ID with a real board also needs hil = true.
 # Pipelines listed here run without further approval, so list only those that may.
 # [issues]
 # repository = "owner/name"

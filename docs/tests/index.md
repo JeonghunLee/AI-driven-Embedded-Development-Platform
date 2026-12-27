@@ -12,7 +12,7 @@
 
 | Page | Shows |
 |---|---|
-| **[Pytest Results](pytest-results.md)** | Tests of the Target Board and its instruments, by Test ID |
+| **[Pytest Results](pytest-results.md)** | Tests of the Target Board and its instruments, by TEST_ID |
 | **[Pipeline Results](pipeline-results.md)** | Several steps in order, such as build, flash, and test, by pipeline |
 | **[Results by Server](remote-server.md)** | Operating system, installed programs, interfaces, and equipment of the server that ran the tests |
 

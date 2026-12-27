@@ -64,7 +64,7 @@ def run_estimate(claim: Claim) -> TimeEstimate | None:
     """Estimate when a run ends. Its claim has the name "pipeline/<name> in <directory>", or "test/..." for a test job."""
     kind, _, rest = claim.resource.partition("/")
     name, found, directory = rest.partition(" in ")
-    if not found or kind not in ("pipeline", "test"):
+    if not found or kind not in ("pipeline", "test", "CI", "CD"):
         return None
     device = None if claim.purpose == NO_BOARD else claim.purpose
     return estimate_end(load_result_dir(), name, directory, device, claim.since)

@@ -23,13 +23,13 @@ def test_lists_have_exactly_what_exists():
         assert f"        {option}\n" in form
     other = PIPELINES.read_text(encoding="utf-8")
     assert "        - hello\n" in other and "| Board-ESP32 | Builds the test firmware" in other
-    assert "Pipeline ID" not in form and "label: Test ID" not in other  # nobody can choose both
+    assert "PIPELINE_ID" not in form and "label: TEST_ID" not in other  # nobody can choose both
 
 
 def title_of(title, server="Any server", runs="10", pause="0", **choices):
     answers = {"Server": server, "Number of runs": runs, "Pause between runs (seconds)": pause}
-    answers |= {"Pipeline ID": choices["pipeline"]} if "pipeline" in choices else {"Test ID": "CT-UART-001", "Fixture Mode": "mock"}
-    answers |= {{"test_id": "Test ID", "mode": "Fixture Mode", "pipeline": "Pipeline ID"}[name]: value for name, value in choices.items()}
+    answers |= {} if choices.keys() & {"ci", "cd", "pipeline"} else {"TEST_ID": "CT-UART-001", "Fixture Mode": "mock"}
+    answers |= {{"test_id": "TEST_ID", "mode": "Fixture Mode", "pipeline": "PIPELINE_ID", "ci": "CI_ID", "cd": "CD_ID", "commit": "Commit"}[name]: value for name, value in choices.items()}
     body = "\r\n\r\n".join(f"### {question}\r\n\r\n{answer}" for question, answer in answers.items())
     environment = {**os.environ, "TITLE": title, "BODY": body}
     command = [sys.executable, str(ROOT / "scripts" / "issue_title.py")]
@@ -53,9 +53,18 @@ def test_title_and_labels_show_the_choices_of_a_pipeline():
     assert title_of("[PIPELINE-REQUEST] ", pipeline="hello") == [title, labels]
     assert title_of("[PIPELINE-REQUEST] new compiler", pipeline="hello", server="Server-JH") == [f"{title}: new compiler", labels + ",server:Server-JH"]
     assert title_of("[PIPELINE-REQUEST]", pipeline="$(touch x)") == [""]  # not a choice of the form
-    assert title_of("[PIPELINE-REQUEST]", pipeline="hello", test_id="CT-UART-001") == [title, labels]  # a Test ID is not looked at
+    assert title_of("[PIPELINE-REQUEST]", pipeline="hello", test_id="CT-UART-001") == [title, labels]  # a TEST_ID is not looked at
 
 
-def test_both_forms_have_the_same_servers():
-    servers = [re.search(r"label: Server\n.*?options:\n((?: +- [^\n]+\n)+)", form.read_text(encoding="utf-8"), re.DOTALL)[1] for form in (FORM, PIPELINES)]
-    assert servers[0] == servers[1] and "- Any server\n" in servers[0]
+def test_title_and_labels_of_a_ci_id_and_a_cd_id():
+    assert title_of("[CI-REQUEST] new compiler", ci="CI-HELLO-001", runs="1") == ["[CI-REQUEST] CI-HELLO-001: new compiler", "ci:CI-HELLO-001,repeat:1"]
+    title, labels = "[CD-REQUEST] CD-ESP32-001", "cd:CD-ESP32-001"
+    assert title_of("[CD-REQUEST]", cd="CD-ESP32-001", commit="_No response_") == [title, labels + ",repeat:10"]
+    assert title_of("[CD-REQUEST]", cd="CD-ESP32-001", commit="6a48ae7") == [title, labels + ",commit:6a48ae7,repeat:10"]
+    assert title_of("[CD-REQUEST]", cd="CD-ESP32-001", commit="6a48ae7,test:repeat") == [""]
+    assert title_of("[CD-REQUEST]", cd="CI-HELLO-001") == [""]
+
+
+def test_all_forms_have_the_same_servers():
+    servers = [re.search(r"label: Server\n.*?options:\n((?: +- [^\n]+\n)+)", form.read_text(encoding="utf-8"), re.DOTALL)[1] for form in sorted(FORM.parent.glob("*_request.yml")) if form.name != "feature_request.yml"]
+    assert len(servers) == 4 and len(set(servers)) == 1 and "- Any server\n" in servers[0]

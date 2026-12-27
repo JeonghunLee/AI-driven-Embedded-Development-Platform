@@ -10,17 +10,23 @@ from pathlib import Path
 
 from mcp.server.mcpserver.exceptions import ToolError
 
+from pipeline_runner.step import parse
+
 DEFAULT_PATH = Path("~/.config/lnxdev-mcp/devices.toml")
 DEFAULT_LOCK_DIR = Path("~/workspace/mcp")
 TARGETS = ("qemu-mps2-an385", "qemu-esp32")
 STAGES = ("build", "deploy", "test", "check")
 REPORTS = ("local-llm", "db-branch", "html", "docx")  # where a pipeline can also report; the result folder and the Main MCP always get the result
 COMMON = "pipeline_runner.toml"  # in pipelines_dir: settings for all pipelines
+IDS = "ci_cd_ids.toml"  # in pipelines_dir: every CI_ID and CD_ID
 COMMON_SETTINGS = {"directory", "tools", "report", "timeout_seconds"}
 GITHUB_TOOLSETS = ("issues", "pull_requests")
 EQUIPMENT_FILES = "pytest.test_equipments.*.toml"  # like the folders mcp/pytest/test_equipments/*
 FIXTURE_MODES = ("mock", "hil")
 TEST_ID = re.compile(r"CT-(\*|[A-Z0-9]+-(\d{3}|\*))")
+CI_ID = re.compile(r"CI-[A-Z0-9]+-\d{3}")
+CD_ID = re.compile(r"CD-[A-Z0-9]+-\d{3}")
+BUILD = re.compile(r"[0-9a-f]{7,40}(\+[0-9a-f]{4})?|build-[0-9a-f]{8}")  # the name of a kept build: its commit, and "+" with uncommitted changes
 TEST_GROUP = re.compile(r"[a-z][a-z0-9-]*")
 PROFILERS = ("perf", "memcheck", "helgrind", "massif", "callgrind", "gprof", "uftrace", "strace", "ltrace", "gdb", "time", "vmstat", "pidstat", "iostat", "tcpdump", "usbmon", "ftrace", "bpftrace", "lttng")
 POWER = ("cycle", "on", "off", "measure")
@@ -131,11 +137,34 @@ class PipelineConfig:
     script: str = ""  # the text of <name>.sh, whose steps are known only when it runs, instead of the four stages
     uses: list[str] = field(default_factory=list)  # instruments that the script uses; the run locks them
     timeout_seconds: float = 3600  # of the whole script
-    uses_hil: dict[str, list[str]] = field(default_factory=dict)  # instruments of a Test ID or group, used only in hil mode
-    test_groups: dict[str, list[str]] = field(default_factory=dict)  # own names for several Test IDs
+    uses_hil: dict[str, list[str]] = field(default_factory=dict)  # instruments of a TEST_ID or group, used only in hil mode
+    test_groups: dict[str, list[str]] = field(default_factory=dict)  # own names for several TEST_IDs
     variables: dict[str, str] = field(default_factory=dict)  # the folders and the search path of the tools, for the script
     boards: list[str] = field(default_factory=list)  # other boards that the same firmware and steps are meant for
-    kind: str = "pipeline"  # or "test": only tests of mcp/pytest, a single job that also uses the runner
+    kind: str = "pipeline"  # or "test": only tests of mcp/pytest, a single job that also uses the runner; "CI" or "CD": one ID
+
+
+@dataclass
+class CiId:
+    """Builds and verifies a source. A passed build is kept for CD."""
+
+    ci_id: str
+    description: str
+    directory: Path
+    steps: list[tuple[str, dict]]  # names, and settings as in a TOML file
+    firmware: str | None  # path in directory
+    keep: list[str]  # other files that CD needs
+
+
+@dataclass
+class CdId:
+    """Brings the build of a CI_ID onto a board."""
+
+    cd_id: str
+    description: str
+    ci_id: str
+    board: str
+    steps: list[tuple[str, dict]]  # after the flash
 
 
 @dataclass
@@ -395,16 +424,17 @@ def select_test(config: PipelineConfig, test_id: str | None, mode: str | None) -
     wanted = config.test_groups.get(test_id, [test_id]) if test_id else []
     if wrong := [name for name in wanted if not TEST_ID.fullmatch(name)]:
         groups = f" or a group of {config.name}: {', '.join(config.test_groups)}" if config.test_groups else ""
-        raise ToolError(f"{wrong[0]!r} is not a Test ID such as CT-UART-001 or CT-UART-*{groups}.")
+        raise ToolError(f"{wrong[0]!r} is not a TEST_ID such as CT-UART-001 or CT-UART-*{groups}.")
     test_id = ",".join(wanted)
     chosen = {name: value for name, value in (("TEST_ID", test_id), ("FIXTURE_MODE", mode)) if value}
-    if missing := [f"${name}" for name in chosen if name not in config.script]:
+    reads = {"FIXTURE_MODE": "--test "}  # step --test takes the mode by itself
+    if missing := [f"${name}" for name in chosen if name not in config.script and reads.get(name, name) not in config.script]:
         raise ToolError(f"The script of {config.name} does not use {' and '.join(missing)}, so it always runs the same tests.")
     uses = config.uses
     if mode == "hil" and config.uses_hil:
         names = [names for name in wanted for key, names in config.uses_hil.items() if fnmatchcase(name, key)]
         if not wanted or not all(any(fnmatchcase(name, key) for key in config.uses_hil) for name in wanted):
-            raise ToolError(f"{config.name} needs one of these Test IDs for hil: {', '.join(config.uses_hil)}.")
+            raise ToolError(f"{config.name} needs one of these TEST_IDs for hil: {', '.join(config.uses_hil)}.")
         uses = list(dict.fromkeys(uses + sum(names, [])))
         chosen["EQUIPMENTS"] = ",".join(uses)  # if there are several of a kind, the tests take the one that is locked
     return replace(config, uses=uses, variables={**config.variables, **chosen})
@@ -450,6 +480,134 @@ def load_test_groups() -> dict[str, list[str]]:
     return _test_job().test_groups
 
 
+def load_ids() -> tuple[dict[str, CiId], dict[str, CdId], dict[str, str]]:
+    """Return every CI_ID and CD_ID, and why some cannot be used."""
+    path, data = _read_config()
+    folder, folders = _directory("pipelines_dir", path, data), _load_folders(path, data)
+    if folder is None or not (folder / IDS).exists():
+        return {}, {}, {}
+    try:
+        entries = _read_file(folder / IDS)
+        common = _read_file(folder / COMMON) if (folder / COMMON).exists() else {}
+    except ToolError as exc:
+        return {}, {}, {IDS: str(exc)}
+    ci_ids: dict[str, CiId] = {}
+    cd_ids: dict[str, CdId] = {}
+    bad: dict[str, str] = {}
+    for name, entry in entries.items():
+        where = f"[{name}] in {folder / IDS}"
+        try:
+            if CI_ID.fullmatch(name):
+                ci_ids[name] = _parse_ci(where, name, entry, common, folders)
+            elif CD_ID.fullmatch(name):
+                cd_ids[name] = _parse_cd(where, name, entry, folders)
+            else:
+                raise ToolError(f"{where} must have a name such as CI-ESP32-001 or CD-ESP32-001.")
+        except ToolError as exc:
+            bad[name] = str(exc)
+    for name in [name for name, cd in cd_ids.items() if cd.ci_id not in ci_ids]:
+        bad[name] = f"[{name}] in {folder / IDS} needs a build, which is a CI_ID of this file."
+        del cd_ids[name]
+    return ci_ids, cd_ids, bad
+
+
+def _id_table(where: str, entry: object, texts: tuple[str, ...], lists: tuple[str, ...]) -> dict:
+    if not isinstance(entry, dict):
+        raise ToolError(f"{where} must be a table.")
+    if unknown := entry.keys() - {*texts, *lists}:
+        raise ToolError(f"Unknown setting in {where}: {', '.join(sorted(unknown))}.")
+    for key in texts:
+        if not isinstance(entry.get(key, ""), str):
+            raise ToolError(f"{key} of {where} must be text.")
+    for key in lists:
+        value = entry.get(key, [])
+        if not isinstance(value, list) or not all(isinstance(item, str) for item in value):
+            raise ToolError(f"{key} of {where} must be a list of texts.")
+    return entry
+
+
+def _id_steps(where: str, lines: list[str], folders: dict[str, str]) -> list[tuple[str, dict]]:
+    """Read steps that are written as after the command "step"."""
+    steps = []
+    for line in lines:
+        try:
+            name, entry = parse(shlex.split(line))
+        except ValueError as exc:
+            raise ToolError(f"steps of {where}: {line!r}: {exc}.") from exc
+        if "command" in entry:
+            entry["command"] = _expand_command(entry["command"], folders)
+        _parse_step(f"step {name} of {where}", name, entry)
+        steps.append((name, entry))
+    if len({name for name, _ in steps}) < len(steps):
+        raise ToolError(f"steps of {where} need different names.")
+    return steps
+
+
+def _parse_ci(where: str, name: str, entry: object, common: dict, folders: dict[str, str]) -> CiId:
+    entry = _id_table(where, entry, ("description", "directory", "firmware"), ("steps", "keep"))
+    directory = Path(_expand(entry.get("directory") or common.get("directory", ""), folders, f"directory of {where}")).expanduser()
+    if not directory.is_absolute() or "{worktree}" in str(directory):
+        raise ToolError(f"{where} needs a directory with an absolute path.")
+    steps, firmware, keep = _id_steps(where, entry.get("steps", []), folders), entry.get("firmware") or None, entry.get("keep", [])
+    if not steps or not all(step.get("command") for _, step in steps):
+        raise ToolError(f'{where} needs steps with commands, such as steps = ["build make"]. CI has no board.')
+    if not firmware and not keep:
+        raise ToolError(f"{where} needs firmware or keep: the files that CD gets.")
+    for text in [*([firmware] if firmware else []), *keep]:
+        if not text or Path(text).is_absolute() or ".." in Path(text).parts:
+            raise ToolError(f"{text!r} of {where} must be a path inside the directory.")
+    return CiId(name, entry.get("description", ""), directory, steps, firmware, keep)
+
+
+def _parse_cd(where: str, name: str, entry: object, folders: dict[str, str]) -> CdId:
+    entry = _id_table(where, entry, ("description", "build", "board"), ("steps",))
+    if not CI_ID.fullmatch(entry.get("build", "")):
+        raise ToolError(f'{where} needs a build, such as build = "CI-ESP32-001".')
+    if not DEVICE_NAME.fullmatch(entry.get("board", "")):
+        raise ToolError(f"{where} needs a board, which is a name of devices.toml.")
+    return CdId(name, entry.get("description", ""), entry["build"], entry["board"], _id_steps(where, entry.get("steps", []), folders))
+
+
+def find_ci(name: str) -> CiId:
+    ci_ids, _, bad = load_ids()
+    if name not in ci_ids:
+        raise ToolError(bad.get(name) or bad.get(IDS) or f"Unknown CI_ID {name!r}. Known: {', '.join(ci_ids) or 'none'}.")
+    return ci_ids[name]
+
+
+def find_cd(text: str) -> tuple[CdId, CiId, str | None]:
+    """Read a CD_ID, or a CD_ID with a build such as CD-ESP32-001@6a48ae7. Without it, the newest build is meant."""
+    name, at, build = text.partition("@")
+    ci_ids, cd_ids, bad = load_ids()
+    if name not in cd_ids:
+        raise ToolError(bad.get(name) or bad.get(IDS) or f"Unknown CD_ID {name!r}. Known: {', '.join(cd_ids) or 'none'}.")
+    if at and not BUILD.fullmatch(build):
+        raise ToolError(f"{build!r} is not a build. Write the commit, for example {name}@6a48ae7.")
+    return cd_ids[name], ci_ids[cd_ids[name].ci_id], build or None
+
+
+def is_id(name: str) -> bool:
+    return bool(CI_ID.fullmatch(name) or CD_ID.fullmatch(name.partition("@")[0]))
+
+
+def load_id(name: str) -> PipelineConfig:
+    """Return the job for a single CI_ID or CD_ID. It uses the runner, but is no pipeline."""
+    path, data = _read_config()
+    folders, file = _load_folders(path, data), load_pipelines_dir() / COMMON
+    common = _read_file(file) if file.exists() else {}
+    if CI_ID.fullmatch(name):
+        ci = find_ci(name)
+        return replace(_parse_pipeline(name, name, common | {"directory": str(ci.directory)}, folders, f"step build --ci {name}\n"), kind="CI")
+    cd, ci, build = find_cd(name)
+    from pipeline_runner.builds import Builds  # it needs this module
+
+    if not (results := load_result_dir()):
+        raise ToolError(f"{name} needs result_dir in the configuration, where CI keeps its builds.")
+    Builds(results).find(ci.ci_id, build)  # refuse it before the board is reserved
+    entry = common | {"directory": str(file.parent), "device": cd.board}  # it needs no source
+    return replace(_parse_pipeline(name, cd.cd_id, entry, folders, f"step flash --cd {name}\n"), kind="CD")
+
+
 def load_pipelines() -> tuple[dict[str, PipelineConfig], dict[str, str]]:
     """Return the pipelines, and why files in pipelines_dir cannot be used. A bad file does not stop the others."""
     path, data = _read_config()
@@ -465,7 +623,7 @@ def load_pipelines() -> tuple[dict[str, PipelineConfig], dict[str, str]]:
         common = _read_file(folder / COMMON) if (folder / COMMON).exists() else {}
         if unknown := common.keys() - COMMON_SETTINGS:
             raise ToolError(f"{folder / COMMON} cannot set {', '.join(sorted(unknown))} for all pipelines.")
-        for file in sorted(set(folder.glob("*.toml")) - {folder / COMMON}):
+        for file in sorted(set(folder.glob("*.toml")) - {folder / COMMON, folder / IDS}):
             bad[file.stem] = f"Move {file} into a folder of its own: {file.stem}/{file.name}, with {file.stem}.sh."
         for own in sorted(folder.iterdir()):
             name = own.name
@@ -500,7 +658,12 @@ def has_one_step(config: PipelineConfig) -> bool:
 
 
 def load_pipeline(name: str, one_step: bool = False) -> PipelineConfig:
-    """Return a pipeline. It connects at least two steps; only the Build MCP also takes one with a single build step."""
+    """Return a pipeline. It connects at least two steps; only the Build MCP also takes one with a single build step.
+
+    A CI_ID or CD_ID is accepted as well: everything that runs a pipeline can run one of them alone.
+    """
+    if is_id(name) and load_pipelines_dir():
+        return load_id(name)
     good, bad = load_pipelines()
     if name in bad:
         raise ToolError(bad[name])
@@ -509,7 +672,7 @@ def load_pipeline(name: str, one_step: bool = False) -> PipelineConfig:
     if not one_step and has_one_step(good[name]):
         raise ToolError(
             f"{name} has only one step. A pipeline connects at least two, such as build and test. "
-            "For one test, also repeated, use run_test or lnxdev-board-test; for one build, build_project."
+            "For one test, also repeated, use run_test or lnxdev-board-test; for one CI_ID or CD_ID, use it instead of the pipeline; for one build, build_project."
         )
     return good[name]
 

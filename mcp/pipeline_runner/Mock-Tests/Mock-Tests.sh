@@ -1,5 +1,5 @@
 # Steps of the pipeline "Mock-Tests", from top to bottom. Its settings are in Mock-Tests.toml.
-# Each step runs several Test IDs. Everything is imitated, so it needs no hardware and no approval.
+# Each step runs several TEST_IDs. Everything is imitated, so it needs no hardware and no approval.
 
 tests() { lnxdev-pytest -q "$MCP_DIR/pytest/test_cases" --fixture-mode mock --test-id "$1"; }
 export -f tests

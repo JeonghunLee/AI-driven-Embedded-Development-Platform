@@ -29,7 +29,7 @@ body:
   - type: dropdown
     id: test_id
     attributes:
-      label: Test ID
+      label: TEST_ID
       description: One test, or a group such as CT-FTDI-*.
       options:
         - All tests
@@ -225,7 +225,7 @@ body:
       value: |
         **What is supported?** More about the [tests](https://jeonghunlee.github.io/MCP-based-Linux-Development-Server/pytest_framework.html)
 
-        | Test ID | What it checks | mock | hil |
+        | TEST_ID | What it checks | mock | hil |
         | --- | --- | --- | --- |
         | CT-FTDI-* | 18 tests. Adapters with an FT2232H, FT4232H, or FT232H, such as an ESP-Prog: the chip, SPI, I2C, JTAG, GPIO, and UART | **Yes** | **Yes** |
         | CT-DIGILENT-* | 29 tests. Analog Discovery 2: oscilloscope, logic analyzer, generators, and supplies | **Yes** | **Yes** |

@@ -27,7 +27,7 @@ flowchart LR
     |---|---|
     | **Build** | The [toolchain](../toolchains.md) turns the source into firmware or a program |
     | Check the build | What can be found without a board, in seconds |
-    | Kept build | **Planned:** CI keeps the build, so that [CD needs nothing else](overview.md#from-ci-to-cd) |
+    | Kept build | CI keeps the build, so that [CD needs nothing else](overview.md#from-ci-to-cd) |
 
 ## What CI Checks
 
@@ -47,14 +47,44 @@ Ready examples: `Firmware-Size`, and `C-Check` with all of them, see [Pipeline R
 
 <br/>
 
-**Planned.** A `CI_ID` is `CI`, a group, and a number, as a `TEST_ID` is `CT`, a group, and a number:
+A `CI_ID` is `CI`, a group, and a number, as a `TEST_ID` is `CT`, a group, and a number. These are ready:
 
-| CI_ID | Builds and verifies | Today in the pipeline |
+<!-- ids -->
+
+| CI_ID | Builds and verifies |
+|---|---|
+| `CI-C-001` | C library: size, unit test, memory, threads, coverage |
+| `CI-ESP32-001` | Firmware of the real ESP32 |
+| `CI-ESP32-002` | Firmware of the virtual ESP32 |
+| `CI-HELLO-001` | Example firmware and its size |
+
+<!-- /ids -->
+
+Every `CI_ID` and `CD_ID` is in one file, `mcp/pipeline_runner/ci_cd_ids.toml`:
+
+```toml
+[CI-HELLO-001]
+description = "Example firmware and its size"
+steps = [
+    "build make",
+    "size --max .text=2000 arm-none-eabi-size -A hello.elf",
+]
+firmware = "hello.elf"
+```
+
+| Setting | Meaning | Default |
 |---|---|---|
-| `CI-ESP32-001` | Firmware of the real ESP32 | `Board-ESP32` |
-| `CI-ESP32-002` | Firmware of the virtual ESP32 | `Sim-ESP32` |
-| `CI-HELLO-001` | Example firmware and its size | `hello`, `Firmware-Size` |
-| `CI-C-001` | C library: size, unit test, memory, threads, coverage | `C-Check` |
+| **`steps`** | What it does, in this order. Each one is written as after `step` in a [script](../tools/pipeline.md#steps), but without a shell | Needed |
+| **`firmware`** | The file that CD flashes | None, for a program of Linux |
+| `keep` | Other files that CD needs, such as `"build/*.bin"` | None. One of `firmware` and `keep` is needed |
+| `directory` | Where the source is | `directory` in `pipeline_runner.toml` |
+| `description` | For lists and forms | Empty |
+
+Then build, verify, and keep it:
+
+```bash
+lnxdev-pipeline run CI-HELLO-001
+```
 
 | Integration | Who |
 |---|---|

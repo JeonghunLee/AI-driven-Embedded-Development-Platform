@@ -7,7 +7,7 @@ from pathlib import Path
 
 from mcp.server.mcpserver.exceptions import ToolError
 
-from main_mcp.config import DeviceEntry, load_config, load_pipelines
+from main_mcp.config import DeviceEntry, load_config, load_ids, load_pipelines
 from main_mcp.mcp_status import is_board
 from sub_mcp.equipment.usb import UsbAdapter, read_adapters
 
@@ -37,7 +37,7 @@ def settings_rows(is_known) -> list[tuple[str, str, str, str]]:
             for interface, _, through, _, state in interface_rows(name, entry, states):
                 rows.append(("Boards in the settings", name, state, f"{interface}, {through}"))
     rows += [("Connected, but new", adapter.id, NEW, _describe(adapter)) for adapter in read_adapters() if not _is_used(adapter, entries, is_known)]
-    rows += [("Pipelines", name, WRONG, reason) for name, reason in load_pipelines()[1].items()]
+    rows += [("Pipelines", name, WRONG, reason) for name, reason in (load_pipelines()[1] | load_ids()[2]).items()]
     return rows
 
 

@@ -211,7 +211,7 @@ read -rsp "Token: " token && printf '%s\n' "$token" > "$file"; unset token
 
 ### Labels
 
-Create these in **your repository → Issues → Labels → New label**. The labels `id:`, `mode:`, and `repeat:` are created by GitHub from the forms **Test Request** and **Pipeline Request**.
+Create these in **your repository → Issues → Labels → New label**. The labels `id:`, `mode:`, and `repeat:` are created by GitHub from the forms, also `ci:`, `cd:`, `commit:`, and `pipeline:`.
 
 | Label | Needed for |
 |---|---|
