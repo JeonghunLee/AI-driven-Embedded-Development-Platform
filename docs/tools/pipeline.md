@@ -15,6 +15,17 @@ A **pipeline** connects **at least two steps**, runs them one after another, and
 
 It is a **macro**: a fixed list of steps, written once in a file and started with one command. Each step starts only when the one before has ended.
 
+!!! info "Pipeline ID and Test ID"
+    | | **Pipeline ID** | **Test ID** |
+    |---|---|---|
+    | **What it names** | A pipeline: **several steps** in order | **One test**: a single check |
+    | Example | `hello`, `Board-ESP32`, `Mock-Tests` | `CT-UART-001` |
+    | Where the name comes from | The folder in `mcp/pipeline_runner/`: `hello/hello.toml` | The marker of the test in `mcp/pytest/`: `CT`, the group, and a number |
+    | Run it | `lnxdev-pipeline run hello` | `lnxdev-board-test run CT-UART-001` |
+    | Results | [Pipeline Results](../tests/pipeline-results.md) | [Pytest Results](../tests/pytest-results.md) |
+
+    **A pipeline can contain tests:** one of its steps then runs one or many Test IDs. `hello` runs `CT-UART-001` among its other steps, `Mock-Tests` runs many, and `Firmware-Size` has none, because it only builds and measures the size. See [Test IDs in a Pipeline](#test-ids-in-a-pipeline).
+
 ```mermaid
 flowchart LR
     AGENT["AI Agent"] -->|lnxdev-pipeline| CI["CI <br/> Build"]
@@ -142,7 +153,7 @@ These pipelines are ready; the installation adds them:
     All five pipelines `Board-ESP32` and `Board-ESP32-...` **passed** on 2026-12-26 on `Server-JH`, one run each. See [Pipeline Results](../tests/pipeline-results.md).
 
 !!! tip "Start with an example"
-    Copy the folder of the pipeline that is closest to yours, and give the folder and its two files a new name. Pipelines for an STM32, a board with Linux, and a bench with instruments come with the [example settings](../workspace.md#example-settings).
+    Copy the folder of the pipeline that is closest to yours, and give the folder and its two files a new name. Pipelines for a board with Linux and a bench with instruments come with the [example settings](../workspace.md#example-settings).
 
 `hello` is the simplest one, on a [Virtual Board](virtual-board.md):
 

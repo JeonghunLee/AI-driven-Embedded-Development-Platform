@@ -76,40 +76,53 @@ flowchart LR
 
 <br/>
 
+All of them work with `mock`. The list is made from the source, so it shows what really exists:
+
+| Column | Value | Meaning |
+|---|---|---|
+| **hil** | **Yes** | The code for the real devices exists |
+| | Not yet | Only `mock` exists. A real device cannot be used yet |
+| | Not needed | Programs that only calculate, such as a simulation. There is no hardware to use |
+| **Tried with real hardware** | **Passed**, with a date | At least one of its tests has passed with the real devices. See each result in [Pytest Results](../tests/pytest-results.md) |
+| | No | The code exists, but nobody has run it with the real devices. It can still have mistakes |
+
+!!! note "Missing numbers"
+    Some numbers are not used, for example `FIXTURE-003`: these fixtures were removed, or are not written yet. Nothing is missing on your server.
+
 <!-- fixtures -->
 
-| Fixture | Combines | hil | Tests |
-|---|---|---|---|
-| `FIXTURE-001` | USB-UART + Saleae | Not yet | `CT-UART-001` |
-| `FIXTURE-002` | USB (bulk transfer) + Digilent | Not yet | `CT-USB-001` |
-| `FIXTURE-004` | USB-JTAG + FPGA | Not yet | `CT-FPGA-001` |
-| `FIXTURE-005` | Power Supply + Saleae + Digilent + SCPI | **Yes** | `CT-BENCH-001` to `006` |
-| `FIXTURE-007` | USB-UART + USB (bulk transfer) + Saleae + Digilent | Not yet | `CT-BRIDGE-001` |
-| `FIXTURE-008` | USB (bulk transfer) + Network + Digilent | Not yet | `CT-GATEWAY-001` |
-| `FIXTURE-009` | USB-UART + FPGA + Saleae | Not yet | `CT-SOFTCORE-001` |
-| `FIXTURE-010` | USB-UART + USB (bulk transfer) + Network + USB-JTAG + FPGA + Saleae + Digilent | Not yet | `CT-SYSTEM-001` |
-| `FIXTURE-014` | Network + tcpdump + perf | **Yes** | `CT-NETWORK-002` |
-| `FIXTURE-018` | USB-UART (FT2232H channel B) + USB-JTAG (FT2232H channel A) + Firmware | **Yes** | `CT-PROFILE-001`, `CT-UART-004` |
-| `FIXTURE-019` | USB-UART (FT2232H channel B) + strace + vmstat + perf | **Yes** | `CT-PROFILE-002`, `CT-TOOL-001`, `002` |
-| `FIXTURE-020` | USB-UART (FT2232H channel B) + Backtrace | **Yes** | `CT-ESP32-001` to `006` |
-| `FIXTURE-021` | USB-UART (FT2232H channel B) + memcheck + helgrind + gdb + ltrace + massif + time | **Yes** | `CT-PROFILE-003`, `004`, `CT-TOOL-003` to `006` |
-| `FIXTURE-022` | cocotb + Icarus Verilog | Not yet | `CT-FPGA-002` to `006` |
-| `FIXTURE-024` | ngspice + Gerbv | Not yet | `CT-PCB-001` to `004` |
-| `FIXTURE-025` | KiCad + ngspice + Gerbv | Not yet | `CT-PCB-005` to `010` |
-| `FIXTURE-026` | USB-UART + Wi-Fi Sniffer | **Yes** | `CT-SNIFFER-001` to `004` |
-| `FIXTURE-027` | Digilent Wave Generator + Digilent Oscilloscope | **Yes** | `CT-DIGILENT-005`, `007` to `009`, `013` to `015` |
-| `FIXTURE-028` | Digilent Pattern Generator + Digilent Logic Analyzer | **Yes** | `CT-DIGILENT-004`, `012`, `021` to `026` |
-| `FIXTURE-029` | Digilent Power Supply + Digilent Oscilloscope | **Yes** | `CT-DIGILENT-006`, `018` |
-| `FIXTURE-030` | Digilent Power Supply + Digilent I2C | **Yes** | `CT-DIGILENT-017` |
-| `FIXTURE-031` | USB-UART + Digilent Logic Analyzer | Not yet | `CT-UART-005` |
-| `FIXTURE-032` | Digilent Power Supply + Digilent Pattern Generator + Digilent Logic Analyzer + Digilent Oscilloscope | **Yes** | `CT-DIGILENT-029` |
-| `FIXTURE-033` | FT2232H SPI + FT2232H USB-UART | **Yes** | `CT-FTDI-017` |
-| `FIXTURE-034` | FT2232H I2C + FT2232H GPIO | **Yes** | `CT-FTDI-018` |
-| `FIXTURE-035` | FastHenry + FastCap + ngspice | Not yet | `CT-PCB-011`, `012` |
-| `FIXTURE-036` | ngspice + GNU Radio | Not yet | `CT-PCB-013` |
-| `FIXTURE-037` | ngspice + Xyce | Not yet | `CT-PCB-014` |
-| `FIXTURE-038` | openEMS + FastHenry + FastCap | Not yet | `CT-PCB-015` |
-| `FIXTURE-039` | KiCad + Cross Section | Not yet | `CT-PCB-016` to `019` |
+| Fixture | Combines | hil | Tried with real hardware | Tests |
+|---|---|---|---|---|
+| `FIXTURE-001` | USB-UART + Saleae | Not yet | - | `CT-UART-001` |
+| `FIXTURE-002` | USB (bulk transfer) + Digilent | Not yet | - | `CT-USB-001` |
+| `FIXTURE-004` | USB-JTAG + FPGA | Not yet | - | `CT-FPGA-001` |
+| `FIXTURE-005` | Power Supply + Saleae + Digilent + SCPI | **Yes** | No | `CT-BENCH-001` to `006` |
+| `FIXTURE-007` | USB-UART + USB (bulk transfer) + Saleae + Digilent | Not yet | - | `CT-BRIDGE-001` |
+| `FIXTURE-008` | USB (bulk transfer) + Network + Digilent | Not yet | - | `CT-GATEWAY-001` |
+| `FIXTURE-009` | USB-UART + FPGA + Saleae | Not yet | - | `CT-SOFTCORE-001` |
+| `FIXTURE-010` | USB-UART + USB (bulk transfer) + Network + USB-JTAG + FPGA + Saleae + Digilent | Not yet | - | `CT-SYSTEM-001` |
+| `FIXTURE-014` | Network + tcpdump + perf | **Yes** | No | `CT-NETWORK-002` |
+| `FIXTURE-018` | USB-UART (FT2232H channel B) + USB-JTAG (FT2232H channel A) + Firmware | **Yes** | **Passed**, 2026-12-26 | `CT-PROFILE-001`, `CT-UART-004` |
+| `FIXTURE-019` | USB-UART (FT2232H channel B) + strace + vmstat + perf | **Yes** | **Passed**, 2026-12-26 | `CT-PROFILE-002`, `CT-TOOL-001`, `002` |
+| `FIXTURE-020` | USB-UART (FT2232H channel B) + Backtrace | **Yes** | **Passed**, 2026-12-26 | `CT-ESP32-001` to `006` |
+| `FIXTURE-021` | USB-UART (FT2232H channel B) + memcheck + helgrind + gdb + ltrace + massif + time | **Yes** | **Passed**, 2026-12-26 | `CT-PROFILE-003`, `004`, `CT-TOOL-003` to `006` |
+| `FIXTURE-022` | cocotb + Icarus Verilog | Not needed | - | `CT-FPGA-002` to `006` |
+| `FIXTURE-024` | ngspice + Gerbv | Not needed | - | `CT-PCB-001` to `004` |
+| `FIXTURE-025` | KiCad + ngspice + Gerbv | Not needed | - | `CT-PCB-005` to `010` |
+| `FIXTURE-026` | USB-UART + Wi-Fi Sniffer | **Yes** | **Passed**, 2026-12-26 | `CT-SNIFFER-001` to `004` |
+| `FIXTURE-027` | Digilent Wave Generator + Digilent Oscilloscope | **Yes** | No | `CT-DIGILENT-005`, `007` to `009`, `013` to `015` |
+| `FIXTURE-028` | Digilent Pattern Generator + Digilent Logic Analyzer | **Yes** | No | `CT-DIGILENT-004`, `012`, `021` to `026` |
+| `FIXTURE-029` | Digilent Power Supply + Digilent Oscilloscope | **Yes** | No | `CT-DIGILENT-006`, `018` |
+| `FIXTURE-030` | Digilent Power Supply + Digilent I2C | **Yes** | No | `CT-DIGILENT-017` |
+| `FIXTURE-031` | USB-UART + Digilent Logic Analyzer | Not yet | - | `CT-UART-005` |
+| `FIXTURE-032` | Digilent Power Supply + Digilent Pattern Generator + Digilent Logic Analyzer + Digilent Oscilloscope | **Yes** | No | `CT-DIGILENT-029` |
+| `FIXTURE-033` | FT2232H SPI + FT2232H USB-UART | **Yes** | No | `CT-FTDI-017` |
+| `FIXTURE-034` | FT2232H I2C + FT2232H GPIO | **Yes** | No | `CT-FTDI-018` |
+| `FIXTURE-035` | FastHenry + FastCap + ngspice | Not needed | - | `CT-PCB-011`, `012` |
+| `FIXTURE-036` | ngspice + GNU Radio | Not needed | - | `CT-PCB-013` |
+| `FIXTURE-037` | ngspice + Xyce | Not needed | - | `CT-PCB-014` |
+| `FIXTURE-038` | openEMS + FastHenry + FastCap | Not needed | - | `CT-PCB-015` |
+| `FIXTURE-039` | KiCad + Cross Section | Not needed | - | `CT-PCB-016` to `019` |
 
 <!-- /fixtures -->
 
