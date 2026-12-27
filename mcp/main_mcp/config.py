@@ -615,7 +615,7 @@ def load_ids() -> tuple[dict[str, CiId], dict[str, CdId], dict[str, str]]:
 
 
 def load_hw_ids() -> dict[str, dict]:
-    """Return every HW_ID with its description, changes, based_on, and tests."""
+    """Return every HW_ID with its description, board, changes, based_on, and tests."""
     path, data = _read_config()
     folder = _directory("pipelines_dir", path, data)
     if folder is None or not (folder / HW_IDS).exists():
@@ -625,7 +625,9 @@ def load_hw_ids() -> dict[str, dict]:
         where = f"[{name}] in {folder / HW_IDS}"
         if not HW_ID.fullmatch(name):
             raise ToolError(f"{where} must have a name such as HW-FILTER-001.")
-        _id_table(where, entry, ("description", "changes", "based_on"), ("tests",))
+        _id_table(where, entry, ("description", "board", "changes", "based_on"), ("tests",))
+        if (board := entry.get("board")) and not re.fullmatch(r"BD-[A-Za-z0-9][\w.-]*", board):
+            raise ToolError(f"board of {where} must be a BOARD_ID such as BD-AM62A7.")
         if (before := entry.get("based_on")) and before not in entries:
             raise ToolError(f"{where} is based on {before}, which is not in this file.")
     return entries

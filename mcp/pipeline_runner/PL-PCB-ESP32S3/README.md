@@ -12,7 +12,7 @@ lnxdev-pipeline run PL-PCB-ESP32S3
 
 ## Steps
 
-Board: none. One after another; a step that fails ends the run.
+Board: `BD-ESP32-S3`, the EVM of Espressif, only as files (`HW-ESP32S3-001`, and the own `HW-ESP32S3-002`). No board is needed. One after another; a step that fails ends the run.
 
 | Step | What it does | ID |
 |---|---|---|

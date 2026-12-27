@@ -15,6 +15,7 @@ from main_mcp.config import PipelineConfig, is_board, load_config, load_hw_ids, 
 
 NO_BOARD, HW = "no-board", "hw"
 NO_HW = "no-hw"  # a calculation without a design
+ONLY_DESIGN = "(only its design)"  # no board was used; scripts/add_results.py knows it
 STEP_FILE = ".step.json"  # of a step whose name is also the name of a test; otherwise .json
 SEVERAL_HW = "several-hw"  # one job with the tests of different designs, such as DV-*
 DESIGN_TEST = re.compile(r"\bDV-(?:\*|[A-Z0-9]+-(?:\d{3}|\*))")
@@ -55,6 +56,15 @@ def hw_of_tests(tests: set[str]) -> str:
     return best if found.get(best) else NO_HW
 
 
+def board_of_designs(board: str, hw_ids: list[str]) -> str:
+    """Return the tested board. If there was none, it is the board that these designs belong to, of which only the files were checked."""
+    if board not in ("none", "imitated (mock)"):
+        return board
+    designs = load_hw_ids()
+    found = {designs[name]["board"] for name in hw_ids if designs.get(name, {}).get("board")}
+    return f"{', '.join(sorted(found))} {ONLY_DESIGN}" if found else board
+
+
 def hw_of_test(test_id: str) -> str:
     """Return the HW_ID that a single test checks, or "" for a calculation without a design."""
     name = hw_of_tests({test_id})
@@ -83,6 +93,15 @@ def step_file(log: Path) -> Path | None:
 
 def run_files(run: Path, pattern: str) -> list[Path]:
     return sorted(run.parent.glob(f"{run.name}-{pattern}"))
+
+
+def test_file(run: Path, test_id: str, ending: str) -> Path | None:
+    """Return the log or the JSON file of one CT_ID or DV_ID in a repetition: run-001-test-CT-UART-001.log."""
+    path = run_file(run, f"test-{test_id}{ending}")
+    return path if path.is_file() else None
+
+
+test_file.__test__ = False  # pytest must not collect it
 
 
 def run_reports(job: Path) -> list[Path]:

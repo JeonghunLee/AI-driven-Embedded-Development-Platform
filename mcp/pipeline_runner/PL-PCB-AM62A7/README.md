@@ -12,7 +12,7 @@ lnxdev-pipeline run PL-PCB-AM62A7
 
 ## Steps
 
-Board: none. One after another; a step that fails ends the run.
+Board: `BD-AM62A7`, the EVM of TI, only as files (`HW-AM62A7-001`, and the own `HW-AM62A7-002`). No board is needed. One after another; a step that fails ends the run.
 
 | Step | What it does | ID |
 |---|---|---|

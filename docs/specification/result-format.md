@@ -95,13 +95,39 @@ Every step that has run has two files with the same name: `run-001-test-uart.log
 | `status`, `started`, `seconds`, `pause_seconds` | `passed`, `failed`, or `skipped`, and when and how long |
 | `failure`, `issues` | Why it has failed, and the errors and warnings of its log |
 | `values`, `profile` | Numbers that have a limit, and the top lines of a profiler |
-| **`tests`** | Each `CT_ID` or `DV_ID` that this step has run. Their own results are in `run-001-test-<CT_ID>.json` |
+| **`tests`** | Each `CT_ID` or `DV_ID` that this step has run. Each has files of its own, see [Each Test](#each-test) |
 | `log` | The name of its log |
 
 The table **Steps of the Last Run** of a [published result](../tests/index.md) links both files, and so do the tables of the `CI_ID`s, `CD_ID`s, and `CT_ID`s, and the answer to a GitHub issue. A step without output has a log that says so. The published JSON has the results of the tests inside. The log, `failure`, and `issues` are published only with `publish_details = true`.
 
 !!! note "A step with the name of a test"
-    `run-001-test-CT-UART-001.json` is then the result of the test, and the step has `run-001-test-CT-UART-001.step.json`. A step that never started has no files.
+    `run-001-test-CT-UART-001.json` is then the result of the test, and the step has `run-001-test-CT-UART-001.step.json`. Both share the log of the step. A step that never started has no files.
+
+## Each Test
+
+<br/>
+
+Every `CT_ID` and `DV_ID` has two files of its own in each repetition, also when one step runs several of them:
+
+| File | Content |
+|---|---|
+| **`run-001-test-CT-JTAG-002.log`** | For people: the result, each step of the test, the measured values, what the test has printed, and why it has failed or was skipped |
+| **`run-001-test-CT-JTAG-002.json`** | For programs: the same result with `status`, `mode`, `seconds`, `metrics`, `statistics`, and `sub_tests` |
+
+```text
+CT-JTAG-002, hil: PASS after 0.539 s, ended 2026-12-28 07:47:17
+
+--- Steps of the test ---
+PASS Stop 1
+PASS Continue 1
+...
+
+--- Values ---
+stops = 5
+slowest_stop_ms = 114.7
+```
+
+A [published result](../tests/index.md) links both next to the `CT_ID`: in the table **CT**, in **CT Details**, and in the list of the [CT Results](../tests/pytest-results.md). Tests of other programs, which come from a JUnit file, have only the files of their step.
 
 ## Names of the Files
 
@@ -114,7 +140,7 @@ The folder of a job has **only files**. Each name is `<repetition>-<kind>-<name>
 | `build-` | Output of a build step | `run-001-build-CI-ESP32-001.build.log` |
 | `deploy-` | Output of deploying and flashing | `run-001-deploy-CD-ESP32-001.flash.log` |
 | **The same name with `.json`** | Next to the log of **each step**: its result, see [Each Step](#each-step) | `run-001-build-CI-ESP32-001.build.json` |
-| **`test-`** | Result of each `CT_ID` or `DV_ID`, its pictures and waveforms, and the output of a test step | `run-001-test-CT-UART-001.json`, `run-001-test-CT-DIGILENT-004-1.vcd` |
+| **`test-`** | Result of each `CT_ID` or `DV_ID`, its pictures and waveforms, and the output of a test step | `run-001-test-CT-UART-001.log`, `run-001-test-CT-UART-001.json`, `run-001-test-CT-DIGILENT-004-1.vcd` |
 | `check-` | Output of a check at the end | `run-001-check-boot.log` |
 | `debug-` | GDB, and the reason of a crash | `run-001-debug-crash.log` |
 | `profiling-` | Output of a profiler | `run-001-profiling-speed.log` |

@@ -119,10 +119,17 @@ def test_drafts_are_below_a_board(folders):
 
 
 def test_wrong_hw_ids(folders):
-    for text, reason in (("[HW-1]\n", "must have a name"), ('[HW-A-002]\ndescription = "x"\nbased_on = "HW-A-001"\n', "which is not in this file"), ('[HW-A-001]\nsize = "x"\n', "Unknown setting")):
+    for text, reason in (("[HW-1]\n", "must have a name"), ('[HW-A-002]\ndescription = "x"\nbased_on = "HW-A-001"\n', "which is not in this file"), ('[HW-A-001]\nsize = "x"\n', "Unknown setting"), ('[HW-A-001]\nboard = "x"\n', "must be a BOARD_ID")):
         (folders / "pipelines" / "hw_ids.toml").write_text(text)
         with pytest.raises(ToolError, match=reason):
             config.load_hw_ids()
+
+
+def test_a_design_names_its_board(folders):
+    (folders / "pipelines" / "hw_ids.toml").write_text('[HW-A-001]\nboard = "BD-A"\n[HW-A-002]\nbased_on = "HW-A-001"\n')
+    of = result_folders.board_of_designs
+    assert of("none", ["HW-A-001"]) == of("imitated (mock)", ["HW-A-001", "HW-A-002"]) == "BD-A (only its design)"
+    assert of("none", ["HW-A-002"]) == "none" and of("BD-B", ["HW-A-001"]) == "BD-B"
 
 
 def test_each_hw_id_has_real_tests():

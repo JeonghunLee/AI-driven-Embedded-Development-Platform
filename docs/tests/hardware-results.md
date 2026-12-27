@@ -67,7 +67,7 @@ A **CT Request** for a real board is here as well: it counts for every design in
 !!! info "Terms"
     | Column | Meaning |
     |---|---|
-    | **BOARD_ID** | The board that has this design, from `hw_ids` in `devices.toml`. *Not in a board yet*: until now it is only a design |
+    | **BOARD_ID** | The board that has this design, from `hw_ids` in `devices.toml`, or from `board` in [`hw_ids.toml`](../hardware/overview.md#hw_id-versions-of-a-design). *Only its design*: the board exists, such as the EVM `BD-AM62A7` of TI, but only its files were checked. *Not in a board yet*: nobody has built it |
     | **HW_ID** | The design in this board, with its version: a PCB, a module, or the logic of an FPGA |
     | **ERC** | Electrical Rule Check of the circuit diagram, `DV-ERC-*` |
     | **DRC** | Design Rule Check of the layout and of the files for the factory, `DV-DRC-*` |

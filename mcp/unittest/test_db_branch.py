@@ -357,7 +357,7 @@ def test_continuous_tests_count_all_runs(tmp_path, monkeypatch):
     assert row.startswith("| [all-of-it](s/20260101-100000-t.md) | - | [CT-A-001](") and "| **failed** | 5 of 5 |" in row
     assert "| MOCK | **[all-of-it](s/20260101-100000-t.md)** | - | [CT-A-001](" in continuous_table([inside], "pipeline", {})
     table = continuous_table([result(2, 9, 1), inside], "test", {})
-    assert "| timing | **[CT-A-001](s/20260102-100000-t.md#ct-a-001)** | [all-of-it](s/20260101-100000-t.md#ct-a-001) | mock | **failed** | [2026-01-02 10:00](s/20260102-100000-t.md#ct-a-001) | 15 | s | db_result_00 |" in table
+    assert "| timing | **[CT-A-001](s/20260102-100000-t.md#ct-a-001)** | [all-of-it](s/20260101-100000-t.md#ct-a-001) | mock | **failed** | - | [JSON](s/20260102-100000-t.json) | [2026-01-02 10:00](s/20260102-100000-t.md#ct-a-001) | 15 | s | db_result_00 |" in table
     assert "CT-A-002" not in table
     named = result(3, 1, 0)  # the links to the designs of others are only in the page of the result
     named["tests"]["CT-A-001"]["sources"] = "[Board](https://example.com/b) of | Example"
@@ -420,7 +420,7 @@ def test_answer_to_an_issue_links_to_the_page(remote, tmp_path, monkeypatch, sit
 
     text, name = answer(), results.path.name
     page = f"https://owner.github.io/name/tests/server-a/{name}.html"
-    assert text.startswith(f"# Pipeline Result: 1 of 1 runs passed\n\nGo to all [Pipeline Results](https://owner.github.io/name/tests/pipeline-results.html) or to the [Execution Results Index](https://owner.github.io/name/tests/index.html)")
+    assert text.startswith(f"# Pipeline Result: 1 of 1 runs passed\n\nGo Back to all [Pipeline Results](https://owner.github.io/name/tests/pipeline-results.html) or to the [Execution Results Index](https://owner.github.io/name/tests/index.html)")
     assert f"| Result page | [{name}]({page}) |" in text and "| Server | server-a |" in text
     assert f"/blob/db_result_00/docs/tests/server-a/{name}.md) |" in text and "| **BOARD_ID** | none |" in text
 
@@ -477,14 +477,57 @@ def test_each_step_links_its_log_and_its_json(remote, tmp_path, monkeypatch):
         page, step = show(remote, f"db_result_00:{folder}.md"), json.loads(show(remote, f"db_result_00:{folder}/run-001-test-unit.json"))
         shown = f"[Log]({results.path.name}/run-001-test-unit.log)" if details else "-"
         assert f"| test.unit | failed | 2026-01-15 10:00:00 | 1.5 | volt = 3.3 | {shown} | [JSON]({results.path.name}/run-001-test-unit.json) |" in page
-        files = f"{shown} | [JSON]({results.path.name}/run-001-test-unit.json) |"
-        assert re.search(rf"\| \[CT-UART-001\].* {re.escape(files)}", page)  # the step that has run this test
+        assert re.search(rf"\| \[CT-UART-001\].* - \| {re.escape(f'[JSON]({results.path.name}/run-001-test-CT-UART-001.json) |')}", page)  # its own one
         shown = f"[build]({results.path.name}/run-001-build-CI-A-001.build.log)" if details else "-"
         assert f"| {shown} | [build]({results.path.name}/run-001-build-CI-A-001.build.json) |" in page
         assert not details or "printed nothing" in show(remote, f"db_result_00:{folder}/run-001-build-CI-A-001.build.log")
         assert "| check.never | waiting | - | 0 | - | - | - |" in page
         assert step["step"] == "test.unit" and step["status"] == "failed" and step["started"] == saved["started"]
         assert step.get("failure") == ("broken at <address>" if details else None)
+
+
+def test_each_test_links_its_own_log_and_json(remote, tmp_path, monkeypatch):
+    """Several tests run in one step, but each of them has files of its own: in the table, in its details, and in the lists of the site."""
+    results, reports = job(tmp_path, "broken")
+    log = results.path / "run-001-test-unit.log"
+    log.write_text("output of the step\n")
+    log.with_suffix(".json").write_text(json.dumps({"started": "2026-01-15T10:00:00+09:00", "tests": ["CT-UART-001", "CT-UART-002"]}))
+    reports[0].steps[0].log = str(log)
+    for name in ("CT-UART-001", "CT-UART-002"):
+        path = results.path / f"run-001-test-{name}.json"
+        path.write_text(json.dumps({"test_id": name, "status": "PASS", "seconds": 1, "mode": "mock", "metrics": {"errors": 0}, "statistics": {}, "sub_tests": [{"name": "at 10.1.2.3", "status": "PASS"}]}))
+        path.with_suffix(".log").write_text(f"{name}, mock: PASS at 10.1.2.3\n")
+    results.finish_run(results.path / "run-001", reports[0])
+    assert "[Log](run-001-test-CT-UART-002.log) | [JSON](run-001-test-CT-UART-002.json) |" in (results.path / "report.md").read_text()
+    folder, day = "docs/tests/server-a", results.path.name
+    for details in (False, True):
+        configure(tmp_path, monkeypatch, f'server = "server-a"\npublish_details = {str(details).lower()}')
+        published = db_branch.publish(load_pipeline("PL-hello"), results, reports)
+        page = show(remote, f"db_result_00:{folder}/{day}.md")
+        for name in ("CT-UART-001", "CT-UART-002"):
+            shown, saved = f"[Log]({day}/run-001-test-{name}.log)" if details else "-", f"[JSON]({day}/run-001-test-{name}.json)"
+            assert re.search(rf"\| \[{name}\].* {re.escape(f'{shown} | {saved} |')}", page)
+            assert f"| JSON | {saved} |" in page[page.index(f"### {name}") :]
+            assert (f"| Log | {shown} |" in page) == details
+            data = json.loads(show(remote, f"db_result_00:{folder}/{day}/run-001-test-{name}.json"))
+            assert data["test_id"] == name and data["metrics"] == {"errors": 0}
+            assert data.get("sub_tests") == ([{"name": "at <address>", "status": "PASS"}] if details else None)
+        assert published.tests["CT-UART-001"]["json"] == "run-001-test-CT-UART-001.json"
+        if details:
+            assert show(remote, f"db_result_00:{folder}/{day}/run-001-test-CT-UART-001.log").strip() == "CT-UART-001, mock: PASS at <address>"
+            assert "run-001-test-CT-UART-001.log" not in page.partition("## Other Logs")[2].partition("\n## ")[0]
+
+
+def test_details_of_older_tests_get_their_files(monkeypatch):
+    monkeypatch.syspath_prepend(Path(__file__).parents[2] / "scripts")
+    from add_results import with_files
+
+    page = ["### CT-A-001", "", "| Item | Value |", "|---|---|", "| Result | PASS |", "", "## Captures"]
+    step = {"step": "test.a", "tests": ["CT-A-001"], "log": "run-001-test-a.log", "json": "run-001-test-a.json"}
+    data = {"run_id": "r", "server": "s", "tests": {"CT-A-001": {}}, "last_run": [step]}
+    new = with_files(page, data)
+    assert new[5:7] == ["| Log | [Log](r/run-001-test-a.log) |", "| JSON | [JSON](r/run-001-test-a.json) |"] and with_files(new, data) == new
+    assert with_files(page, data | {"last_run": [{"step": "test.a"}]})[5:7] == ["| JSON | [JSON](r.json) |", ""]  # before each step had its files
 
 
 def test_older_pages_get_the_titles_of_today(tmp_path, monkeypatch):
@@ -560,11 +603,12 @@ def test_each_part_leads_to_its_list(monkeypatch):
     monkeypatch.syspath_prepend(Path(__file__).parents[2] / "scripts")
     from add_results import with_lists
 
-    page = with_lists(["## CI / CD", "## CT", "## CT Details"], "Pipeline Results")
-    assert page == ["## CI / CD", "", "Go to all [CI/CD Results](../ci-cd-results.md)", "## CT", "", "Go to all [CT Results](../pytest-results.md)", "## CT Details"]
+    page = with_lists(["## CI / CD", "## CT", "## CT Details", "### CT-UART-001", "### DV-ERC-001"], "Pipeline Results")
+    assert page == ["## CI / CD", "", "Go Back to all [CI/CD Results](../ci-cd-results.md)", "## CT", "", "Go Back to all [CT Results](../pytest-results.md)", "## CT Details",
+                    "### CT-UART-001", "", "Go Back to all [CT Results](../pytest-results.md)", "### DV-ERC-001", "", "Go Back to all [Hardware Results](../hardware-results.md)"]  # fmt: skip
     assert with_lists(["## CT"], "CT Results") == ["## CT"]  # the top of the page has it
     links = issues.Links(index="https://a/tests/index.html")
-    assert issues._way(links, "CT Results", "Pipeline Result") == ["Go to all [CT Results](https://a/tests/pytest-results.html)", ""]
+    assert issues._way(links, "CT Results", "Pipeline Result") == ["Go Back to all [CT Results](https://a/tests/pytest-results.html)", ""]
     assert issues._way(links, "CT Results", "CT Result") == issues._way(issues.Links(), "CT Results", "Pipeline Result") == []
 
 
@@ -822,6 +866,10 @@ def test_hardware_results_name_the_version(tmp_path, monkeypatch):
     assert len(parts["recent-table"].splitlines()) == 6 and "**failed** | 0 of 2" in parts["recent-table"]
     assert "| board-a | **[HW-FILTER-001](s/20260103-100000-t.md)** | [CT-UART-002](s/20260103-100000-t.md#ct-uart-002) | **passed** | 1 of 1 |" in parts["recent-table"]
     assert "no results" in hw_parts([], {}, {})["continuous-table"]
+    (tmp_path / "mcp" / "pipeline_runner").mkdir(parents=True)
+    (tmp_path / "mcp" / "pipeline_runner" / "hw_ids.toml").write_text('[HW-APP-001]\nboard = "BD-APP"\n')  # an EVM: built by somebody else
+    parts = hw_parts(jobs, {}, {})
+    assert "| [BD-APP](../hardware/overview.md#hw_id-versions-of-a-design) (only its design) | **[HW-APP-001](" in parts["continuous-table"]
 
 
 def test_older_results_get_the_name_of_today(tmp_path, monkeypatch):

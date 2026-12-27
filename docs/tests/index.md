@@ -146,12 +146,13 @@ What a job stores on the branch, in `docs/tests/<server>/`:
 | `<RUN_ID>/*.svg` | **Captures**: the pictures of the last run |
 | `<RUN_ID>/*.log` | **Log**: the related logs of the last run and of the first failed run, the last 300 lines of each. Only with `publish_details = true` |
 | `<RUN_ID>/*.json` | **JSON** of each step of the last run: its result, its time, and its tests |
+| `<RUN_ID>/run-*-test-<CT_ID>.log`, `.json` | **Log and JSON of each `CT_ID` and `DV_ID`** of the last run, also when several of them ran in one step. The log only with `publish_details = true` |
 | `settings/` | The [settings files](remote-server.md#saved-settings) and own pipelines of the server, without private values |
 | `patches.json` | The [patches](patch-results.md) of the project, never with the change itself |
 | `server.json` | What the server says about itself, see [Results by Server](remote-server.md) |
 
 !!! info "Log and JSON on a result page"
-    A **log** is what a step has written, such as the output of pytest or the text of the USB-UART. It shows why a run has failed. The **JSON** has the same numbers as the page, in a form that a program can read. **The tables link both**, next to each `CI_ID`, `CD_ID`, `CT_ID`, and step. The JSON of the whole job is in the first table.
+    A **log** is what a step or a test has written, such as the output of pytest or the text of the USB-UART. It shows why a run has failed. The **JSON** has the same numbers as the page, in a form that a program can read. **The tables link both**, next to each `CI_ID`, `CD_ID`, `CT_ID`, and step, and so do the details of each test. **Each `CT_ID` and `DV_ID` has its own two files.** Results until v0.17.0 link those of the step that has run the test. The JSON of the whole job is in the summary.
 
 | Reason for a branch of its own | Otherwise |
 |---|---|

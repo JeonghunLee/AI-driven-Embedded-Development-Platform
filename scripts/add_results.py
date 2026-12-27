@@ -13,6 +13,7 @@ import json
 import re
 import subprocess
 import tarfile
+import tomllib
 from collections.abc import Iterable
 from pathlib import Path
 
@@ -28,6 +29,7 @@ SERVER_FILE, SERVER_PAGE = "server.json", "remote-server.md"
 PATCH_FILE, PATCH_PAGE = "patches.json", "patch-results.md"
 CI_CD, CI_CD_PAGE, CI_CD_TITLE = "ci-cd", "ci-cd-results.md", "CI/CD Results"  # CI_ID and CD_ID
 HW_PAGE = "hardware-results.md"  # each version of a design
+ONLY_DESIGN = "(only its design)"  # as in result_folders.py
 HW_ID = re.compile(r"HW-[A-Z0-9]+-\d{3}")
 CI_CD_ID = re.compile(r"(?:CI|CD)-[A-Z0-9]+-\d{3}")
 EARLIER_ISSUES = {  # before results had the number of their issue
@@ -105,9 +107,20 @@ def repository(config: Path = Path("mkdocs.yml")) -> str:
     return address[1] if address else ""
 
 
+def design_link(hw_id: str, folder: str = "") -> str:
+    """Name the board that is built from a design, such as an evaluation board. "" if nobody has built it yet."""
+    file = Path("mcp/pipeline_runner/hw_ids.toml")
+    board = tomllib.loads(file.read_text(encoding="utf-8")).get(hw_id, {}).get("board") if file.is_file() else None
+    return f"[{board}]({folder}../hardware/overview.md#hw_id-versions-of-a-design) {ONLY_DESIGN}" if board else ""
+
+
 def board_link(data: dict, known: dict[str, str], folder: str = "") -> str:
     """Link a board to its connections and settings, on the page of its server."""
     board, server = data.get("target_board", data["board"]), known.get(data["server"])
+    if board in ("none", "imitated (mock)") or board.endswith(ONLY_DESIGN):  # a design was checked: name the board that it belongs to
+        names = [test["hw_ids"] for name, test in data.get("tests", {}).items() if name.startswith("DV-") and test.get("hw_ids")]
+        if links := {design_link(hw_id, folder) for hw_ids in names for hw_id in hw_ids} - {""}:
+            return ", ".join(sorted(links))
     return f"[{board}]({folder}{server}/server.md#setup-target-board)" if server and board not in ("none", "-", "") and "[" not in board else board
 
 
@@ -225,6 +238,21 @@ def result_rows(results: list[dict], kind: str, known: dict[str, str], issue: bo
     return rows
 
 
+def files_of(data: dict, name: str) -> dict[str, str]:
+    """Return the names of the log and the JSON file of a test: its own, or in older results those of the step that has run it."""
+    test = data["tests"][name]
+    if test.get("json"):
+        return test
+    return next((step for step in reversed(data.get("last_run", [])) if name in step.get("tests", ()) and step.get("json")), {})
+
+
+def file_cells(data: dict, name: str, folder: str) -> str:
+    """Return the cells Log and JSON of a test. Until each step had its files, the JSON was only that of the whole job."""
+    files, job = files_of(data, name), f"{folder}{data['run_id']}"
+    log = f"[Log]({job}/{files['log']})" if files.get("log") else "-"
+    return f"{log} | [JSON]({job}/{files['json']})" if files else f"{log} | [JSON]({job}.json)"
+
+
 def continuous_table(results: list[dict], kind: str, known: dict[str, str]) -> str:
     """Return one row for each test, or pipeline, and mode: the latest result, and how often it has run. Results are sorted, the newest first."""
     found: dict[tuple[str, str, str], list] = {}  # the newest result, whether it passed, its address, and all runs
@@ -253,11 +281,13 @@ def continuous_table(results: list[dict], kind: str, known: dict[str, str]) -> s
             group = board_link(data, known)
         other = f"{build_links(data)} | {test_links(data)}" if kind == "pipeline" else ", ".join(f"[{pipeline}]({place})" for pipeline, place in sorted(used.get(key, {}).items())) or "-"
         rows.append(
-            f"| {group} | **[{re.sub(r'[|<>`]', ' ', name)}]({address})** | {other} | {mode} | **{'passed' if passed else 'failed'}** | {when(data, address)} | {runs} "
+            f"| {group} | **[{re.sub(r'[|<>`]', ' ', name)}]({address})** | {other} | {mode} | **{'passed' if passed else 'failed'}** "
+            + (f"| {file_cells(data, name, data['server'] + '/')} " if kind == "test" else "")
+            + f"| {when(data, address)} | {runs} "
             f"| {server_link(data['server'], known)} | {branch_link(data)} |"
         )
     head = "| Category | CT_ID or DV_ID | PIPELINE_ID |" if kind == "test" else "| BOARD_ID | PIPELINE_ID | CI_ID, CD_ID | CT_ID or DV_ID |"
-    return _table(f"{head} Mode | Latest Result | Latest Date, Total Time | Execution Count | Server | DB Branch |", rows)
+    return _table(f"{head} Mode | Latest Result |{' Log | JSON |' if kind == 'test' else ''} Latest Date, Total Time | Execution Count | Server | DB Branch |", rows)
 
 
 def result_parts(results: list[dict], kind: str, known: dict[str, str], servers: dict[str, dict]) -> dict[str, str]:
@@ -389,7 +419,7 @@ def board_of_design(data: dict, hw_id: str, known: dict[str, str], boards: dict[
     """Return the board with this design, or that it is only a design until now. A test with real hardware names its board itself."""
     real = data["board"].partition(" ")
     board = boards.get((known.get(data["server"], data["server"]), hw_id)) or (real[2] if real[0] == "HIL" else "")
-    return board_link(data | {"target_board": board}, known) if board else "Not in a board yet"
+    return board_link(data | {"target_board": board}, known) if board else design_link(hw_id) or "Not in a board yet"
 
 
 def hw_rows(data: dict, known: dict[str, str], boards: dict[tuple[str, str], str]) -> list[str]:
@@ -527,17 +557,33 @@ def titles_of_today(lines: list[str], data: dict, page: Path) -> list[str]:
     return lines
 
 
+def with_files(lines: list[str], data: dict) -> list[str]:
+    """Link the log and the JSON file in the details of each test. Pages of today have both already."""
+    names = {f"### {name}": name for name in data.get("tests", {})}
+    found, name = [], ""
+    for number, line in enumerate(lines):
+        found.append(line)
+        if line.startswith("#"):
+            name = names.get(line, "")
+        elif name and line.startswith("| Result |") and not "".join(lines[number + 1 : number + 2]).startswith(("| Log |", "| JSON |")):
+            log, saved = file_cells(data, name, "").split(" | ")
+            found += [f"| Log | {log} |"] * (log != "-") + [f"| JSON | {saved} |"]
+    return found
+
+
 LISTS = {"## CI / CD": ((CI_CD_TITLE, CI_CD_PAGE),), "## CT": ((PAGES["test"][1], PAGES["test"][0]),), "## DV": (("Hardware Results", HW_PAGE),)}
+A_TEST = re.compile(r"### (CT|DV)-[A-Z0-9]+-\d{3}")  # the details of one test
 LISTS["## CT and DV"] = LISTS["## CT"] + LISTS["## DV"]
 
 
 def with_lists(lines: list[str], own: str) -> list[str]:
-    """Lead from each part of a pipeline to the list of its kind. own is the list at the top of the page, which is not repeated."""
+    """Lead from each part of a result, and from each test, back to the list of its kind. own is the list at the top of the page, which is repeated only for a test, because the lists lead there."""
     found = []
     for line in lines:
         found.append(line)
-        if links := [f"[{title}](../{page})" for title, page in LISTS.get(line, ()) if title != own]:
-            found += ["", f"Go to all {' or '.join(links)}"]
+        test = A_TEST.fullmatch(line)
+        if links := [f"[{title}](../{page})" for title, page in LISTS.get(f"## {test[1]}" if test else line, ()) if test or title != own]:
+            found += ["", f"Go Back to all {' or '.join(links)}"]
     return found
 
 
@@ -561,7 +607,7 @@ def add_ways_back(results: list[dict], root: Path, known: dict[str, str]) -> Non
         back = f"Go Back to all [{title}](../{file}) or to the [Execution Results Index](../index.md)"
         page = root / RESULTS / data["server"] / f"{data['run_id']}.md"
         lines = page.read_text(encoding="utf-8").rstrip().split("\n")
-        lines = in_order_of_today(titles_of_today(lines, data, page), data)
+        lines = with_files(in_order_of_today(titles_of_today(lines, data, page), data), data)
         same = [other for other in results if test_of(other) == test_of(data)]
         lines = [f"| Server | {server_link(data['server'], known, '../')} |" if line == f"| Server | {data['server']} |" else line for line in lines]
         lines = [f"| PIPELINE_ID | {pipeline_link(data['pipeline'])} |" if line == f"| PIPELINE_ID | {data['pipeline']} |" else line for line in lines]
@@ -878,7 +924,7 @@ def patch_parts(patches: list[tuple[str, dict]], results: list[dict], known: dic
             ("Source", ", ".join(_text(place) for place in patch.get("references", []))), ("Fix", _text(patch.get("summary", ""))),
             ("Commit", _text(patch["commit"])), ("Failed in", job("failed_run")), ("Verified in", job("verified_run")),
         ]  # fmt: skip
-        details += [f"### {title}", "", "<br/>", "", "| Item | Content |", "|---|---|", *(_line([name, text]) for name, text in facts if text), ""]
+        details += [f"### {title}", "", "Go Back to all [Patch Results](#continuous-patches)", "", "| Item | Content |", "|---|---|", *(_line([name, text]) for name, text in facts if text), ""]
         details += ["| CT_ID or DV_ID | What it tests | Mode | Before the patch | After the patch |", "|---|---|---|---|---|"]
         details += [
             _line([_text(test["test_id"]), _text(test["description"]) or "-", _text(patch["mode"]), _text(test["before"]), _text(test["after"]) or "Not verified yet"])

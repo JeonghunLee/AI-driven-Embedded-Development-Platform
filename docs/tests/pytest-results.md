@@ -54,6 +54,7 @@ Select the **number** to open the issue with the request and the answer, the **C
     | **BOARD_ID** | The board that was tested |
     | **Mode** | `hil` (hardware in the loop) uses the real board, `mock` only imitates it |
     | **Latest Result** | `passed` or `failed` in the newest job |
+    | **Log**, **JSON** | What this test has written, and its result for programs, both of the newest job. `-` means that this older result has no log |
     | **Date, Total Time** | When the job started, with a link to its results, and how long all of its runs took. *about*: an older result, for which only the times of the steps are known |
     | **Execution Count** | How often it has run, in all results together |
     | **Failed runs** | How many of the runs of one job failed. One is enough for the result `failed` |

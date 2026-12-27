@@ -104,6 +104,9 @@ def test_firmware_on_the_board_is_compared_without_writing(probe, tmp_path):
     assert "Verify Failed" in openocd.other_firmware(config, tmp_path / "bad.elf")
     commands = probe()
     assert commands[-2:] == ["reset run", "end running"] and not any(line.startswith("program") for line in commands)
+    with pytest.raises(ToolError, match="braces"):  # it would become another command of OpenOCD
+        openocd.other_firmware(config, tmp_path / "a}; shutdown; {.elf")
+    assert not probe()
 
 
 async def call(client, tool, **arguments):

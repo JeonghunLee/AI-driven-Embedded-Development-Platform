@@ -21,10 +21,10 @@
     | **Environment** | The server, the board, its source, the equipment, and the builds | - |
     | **PIPELINE Summary** | Passed or failed, and when it ran and the **total time** | JSON of the whole job |
     | **CI / CD** | Each `CI_ID` and `CD_ID` | One link for each of their steps |
-    | **CT** | Each `CT_ID` | Of the step that has run it |
+    | **CT** | Each `CT_ID` | Of each test |
     | **Steps of the Last Run** | Every step in its order, when it started, and how long it took, with the total | Of each step |
     | **Other Logs** | What belongs to no step, such as the UART | The log |
-    | **CT Details** | Values and pictures of each `CT_ID` | - |
+    | **CT Details** | Values and pictures of each `CT_ID`. The `CT_ID`s of the [CT Results](pytest-results.md) lead here | Of each test |
 
 ## GitHub Issue
 

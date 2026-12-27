@@ -79,10 +79,10 @@ body:
 
         | HW_ID | Kind | What it is | Checks |
         | --- | --- | --- | --- |
-        | HW-AM62A7-001 | PCB | Reference board of TI for the AM62A7, as TI publishes it: the start of an own design | `DV-DRC-006`, `008`, `DV-ERC-002`, `DV-SIM-010`, `011` |
-        | HW-AM62A7-002 | PCB | Own board, made from the reference board of TI for the AM62A7 | `DV-DRC-007`, `009` to `011` |
-        | HW-ESP32S3-001 | PCB | Board ESP32-S3-DevKitC-1 v1.1 of Espressif, as Espressif publishes it: the start of an own design | `DV-DRC-012` |
-        | HW-ESP32S3-002 | PCB | Own board with an ESP32-S3, made from the board of Espressif | `DV-DRC-013`, `014`, `DV-ERC-003`, `DV-SIM-012` |
+        | HW-AM62A7-001 | PCB | EVM SK-AM62A-LP of TI for the AM62A7, as TI publishes it: the start of an own design | `DV-DRC-006`, `008`, `DV-ERC-002`, `DV-SIM-010`, `011` |
+        | HW-AM62A7-002 | PCB | Own board, made from the EVM of TI for the AM62A7 | `DV-DRC-007`, `009` to `011` |
+        | HW-ESP32S3-001 | PCB | EVM ESP32-S3-DevKitC-1 v1.1 of Espressif, as Espressif publishes it: the start of an own design | `DV-DRC-012` |
+        | HW-ESP32S3-002 | PCB | Own board with an ESP32-S3, made from the EVM of Espressif | `DV-DRC-013`, `014`, `DV-ERC-003`, `DV-SIM-012` |
         | HW-FIFO-001 | FPGA | FIFO between an FT2232H and an FPGA, in mcp/pytest/test_tools/fpga/fifo_link.v | `DV-RTL-002` to `005` |
         | HW-FILTER-001 | PCB | Low-pass filter, the small example in mcp/pytest/test_tools/pcb/filter | `DV-DRC-001` to `005`, `DV-ERC-001`, `DV-SIM-001`, `003`, `004` |
         | HW-PWM-001 | FPGA | PWM in an FPGA, the small example in mcp/pytest/test_tools/fpga/pwm.v | `DV-RTL-001` |
