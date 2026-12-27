@@ -116,7 +116,7 @@ git push origin v0.1.0
 - The Main MCP (`lnxdev-main_mcp`) always runs and gives each device to one process. Commands in a terminal that use a device must go through it. Do not use this for a device that you have locked yourself: it would wait for your own lock.
 
   ```bash
-  lnxdev-main_mcp use --wait 600 board-a python -m pytest tests/hil
+  lnxdev-main_mcp use --wait 600 BD-A python -m pytest tests/hil
   lnxdev-main_mcp status
   ```
 
@@ -173,8 +173,8 @@ There are two projects: `project-main` for the target board, and the source of t
 │       ├── monitor/           # Monitor MCP: log of what it has noticed
 │       └── local-llm/         # Local LLM MCP: log, queue, and history
 └── result/                    # one folder for each BOARD_ID, a name of devices.toml
-    ├── <BOARD_ID>/            # for example Board-ESP32; no-board for work without a board
-    │   ├── <RUN_ID>/          # one execution: its time and name, for example 20260115-100000-hello
+    ├── <BOARD_ID>/            # for example BD-ESP32; no-board for work without a board
+    │   ├── <RUN_ID>/          # one execution: its time and name, for example 20260115-100000-PL-hello
     │   │   ├── report.json    # statistics of all repetitions; report.md is for people
     │   │   └── run-001-*      # files of the first repetition, without folders: run-001-report.json, and by kind
     │   │                      # build-, deploy-, test-, check-, debug- (GDB), profiling-, and log- (UART), such as run-001-log-uart.log
@@ -197,7 +197,7 @@ git switch -c feat/build-tool origin/main                # one branch for each t
 - The local LLM writes its drafts in `result/<BOARD_ID>/drafts`. Claude Code or Codex reviews them, copies what is good into the project, then has it tested and committed with `delegate_work`.
 - Read the results of other agents in `result/`. Each job has its own folder with `report.json`, below its board.
 - `mcp/` and `result/` are shared and not in the repository of a project. Never put secrets there, and never copy the files of `mcp/configs/` from the server into a repository. `mcp/` in this repository has only defaults for all servers.
-- Give everything that belongs to a board the same name: `[devices.board-a]`, `mcp/pipeline_runner/board-a/board-a.toml` with `board-a.sh`, `mcp/configs/board-a.cfg`.
+- Give everything that belongs to a board the same name: `[devices.BD-A]`, `mcp/configs/BD-A.cfg`, and its pipelines `PL-A`, such as `mcp/pipeline_runner/PL-A/PL-A.toml` with `PL-A.sh`.
 - Do not change the installed server in `~/.local/share/lnxdev-mcp` by hand. Change it in this repository, and install it with `scripts/install_server.py`.
 - Before you start, run `git status`. If there are uncommitted changes that are not yours, another agent is still working: change nothing and ask the user.
 - When you hand over the project, tell the user what is not committed. Never discard changes of another agent.

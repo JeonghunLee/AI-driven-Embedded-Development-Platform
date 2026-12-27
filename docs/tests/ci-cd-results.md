@@ -71,7 +71,7 @@ Select the **number** to open the issue with the request and the answer, or the 
     | **CI_ID** | What is built and verified, such as `CI-HELLO-001` |
     | **CD_ID** | Which build is brought onto which board, such as `CD-HELLO-001` |
     | **Build** | The commit of the source from which it was built. `-` means that nothing was built or written, for example after a failure |
-    | **Target Board** | The board that got the build. `-` for a `CI_ID`, because it only builds |
+    | **BOARD_ID** | The board that got the build. `-` for a `CI_ID`, because it only builds |
     | **Mode** | `hil` (hardware in the loop) is a real board, `mock` a virtual one |
     | **Latest Result** | `passed` or `failed` in the newest job |
     | **Date, Run Time** | When the job started, with a link to its results, and how long all of its runs took. *about*: an older result, for which only the times of the steps are known |

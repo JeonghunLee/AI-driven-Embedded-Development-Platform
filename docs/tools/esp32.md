@@ -3,7 +3,7 @@
 <br/>
 
 !!! abstract "ESP32 (ESP-IDF)"
-    Build our own firmware with ESP-IDF, run it on a **virtual ESP32** (`Sim-ESP32`) and on the **real board** (`Board-ESP32`), and test the board through **USB-JTAG** and **USB-UART**.
+    Build our own firmware with ESP-IDF, run it on a **virtual ESP32** (`BD-Sim-ESP32`) and on the **real board** (`BD-ESP32`), and test the board through **USB-JTAG** and **USB-UART**.
     [Boards](../target-board.md) · [Pipeline Runner](pipeline.md) · [Virtual Board](virtual-board.md)
 
 !!! success "Works"
@@ -12,8 +12,8 @@
 ```mermaid
 flowchart LR
     SRC["ESP-IDF project"] -->|idf.py build| BIN["Firmware"]
-    BIN --> SIM["Sim-ESP32 <br/> QEMU"]
-    BIN -->|flash through USB-JTAG| REAL["Board-ESP32 <br/> real ESP32"]
+    BIN --> SIM["BD-Sim-ESP32 <br/> QEMU"]
+    BIN -->|flash through USB-JTAG| REAL["BD-ESP32 <br/> real ESP32"]
     SIM --> REP["Report"]
     REAL -->|JTAG tests| REP
 
@@ -46,7 +46,7 @@ flowchart LR
 
 <br/>
 
-| Part | Virtual: `Sim-ESP32` | Real: `Board-ESP32` |
+| Part | Virtual: `BD-Sim-ESP32` | Real: `BD-ESP32` |
 |---|---|---|
 | Build with ESP-IDF | **Passed** | **Passed** |
 | Flash | **Passed** | **Passed**, through USB-JTAG |
@@ -71,7 +71,7 @@ flowchart LR
 2. Register the boards in `~/workspace/mcp/configs/devices.toml`. The examples are in [`devices.toml`](https://github.com/JeonghunLee/MCP-based-Linux-Development-Server/blob/main/mcp/configs/devices.toml).
 
     ```toml
-    [devices.Sim-ESP32]
+    [devices.BD-Sim-ESP32]
     description = "QEMU ESP32"
     target = "qemu-esp32"
     ```
@@ -80,9 +80,9 @@ flowchart LR
 
     | Goal | Command |
     |---|---|
-    | **Test without hardware** | `lnxdev-pipeline run Sim-ESP32` |
-    | The same with IDs: `CI_ID`, `CD_ID`, `CT_ID` | `lnxdev-pipeline run Sim-ESP32-Full` |
-    | Test the real board, after the approval of the user | `lnxdev-pipeline run Board-ESP32 --approved` |
+    | **Test without hardware** | `lnxdev-pipeline run PL-Sim-ESP32` |
+    | The same with IDs: `CI_ID`, `CD_ID`, `CT_ID` | `lnxdev-pipeline run PL-Sim-ESP32-Full` |
+    | Test the real board, after the approval of the user | `lnxdev-pipeline run PL-ESP32 --approved` |
     | Only the JTAG tests, without a new firmware | `lnxdev-board-test run "CT-JTAG-*" --fixture-mode hil --approved` |
 
 The first build takes about a minute.
@@ -95,9 +95,9 @@ Everything that belongs to a board has the same name.
 
 | | Virtual | Real |
 |---|---|---|
-| Board in `devices.toml` | `Sim-ESP32` | `Board-ESP32` |
-| Pipeline | `lnxdev-pipeline run Sim-ESP32` | `lnxdev-pipeline run Board-ESP32` |
-| OpenOCD | - | `mcp/configs/Board-ESP32.cfg` |
+| Board in `devices.toml` | `BD-Sim-ESP32` | `BD-ESP32` |
+| Pipeline | `lnxdev-pipeline run PL-Sim-ESP32` | `lnxdev-pipeline run PL-ESP32` |
+| OpenOCD | - | `mcp/configs/BD-ESP32.cfg` |
 | Approval | Not needed | Needed before every job that flashes or resets |
 
 ## Tools
@@ -109,8 +109,8 @@ They are in `~/workspace/mcp/tools/`, so nothing is installed into the system.
 | Tool | Used for | Why this one |
 |---|---|---|
 | ESP-IDF v6.1.1 | `idf.py build` | Has the compiler for the ESP32 |
-| `qemu-system-xtensa` of Espressif | `Sim-ESP32` | The QEMU of Ubuntu has no ESP32 |
-| `openocd-esp32` of Espressif | Flash and debug `Board-ESP32` | The OpenOCD 0.12 of Ubuntu can stop an ESP32, but cannot write its flash |
+| `qemu-system-xtensa` of Espressif | `BD-Sim-ESP32` | The QEMU of Ubuntu has no ESP32 |
+| `openocd-esp32` of Espressif | Flash and debug `BD-ESP32` | The OpenOCD 0.12 of Ubuntu can stop an ESP32, but cannot write its flash |
 | `xtensa-esp32-elf-gdb` | Breakpoints and variables | Part of ESP-IDF |
 
 !!! info "Blog, in Korean: ESP32 and ESP-IDF"
@@ -126,14 +126,14 @@ They are in `~/workspace/mcp/tools/`, so nothing is installed into the system.
 
 <br/>
 
-| Stage | `Sim-ESP32` | `Board-ESP32` |
+| Stage | `BD-Sim-ESP32` | `BD-ESP32` |
 |---|---|---|
 | CI | Build | Build |
 | CD | Make the flash image, start QEMU | Write the flash through JTAG and check it |
 | CT | The firmware starts and prints its text on the UART | The same text on the UART, then the JTAG tests |
 
 !!! example "Screen: all steps on the real board"
-    The last part of the report of `lnxdev-pipeline run Board-ESP32`. The colors were added for this page.
+    The last part of the report of `lnxdev-pipeline run PL-ESP32`. The colors were added for this page.
 
     ![Nine steps from build to after-debug, all passed, with their seconds](../imgs/esp32_pipeline.png)
 
@@ -152,11 +152,11 @@ They are in `~/workspace/mcp/tools/`, so nothing is installed into the system.
 
 ### Quick Check
 
-`Board-ESP32-Check` is only CT: it tests the board without building and **without writing the flash**. One run takes about 10 seconds, so it can repeat often.
+`PL-ESP32-Check` is only CT: it tests the board without building and **without writing the flash**. One run takes about 10 seconds, so it can repeat often.
 
 ```bash
-lnxdev-pipeline run Board-ESP32-Check --approved                             # once
-lnxdev-pipeline run Board-ESP32-Check --approved --repeat 20 --interval 5    # to find a rare failure
+lnxdev-pipeline run PL-ESP32-Check --approved                             # once
+lnxdev-pipeline run PL-ESP32-Check --approved --repeat 20 --interval 5    # to find a rare failure
 ```
 
 | Step | Pause before | What it proves |
@@ -168,7 +168,7 @@ lnxdev-pipeline run Board-ESP32-Check --approved --repeat 20 --interval 5    # t
 | **`test.after-jtag`** | 2 s | The firmware goes on afterwards |
 
 !!! note "Before the first run"
-    The board needs our test firmware. Run the pipeline `Board-ESP32` once.
+    The board needs our test firmware. Run the pipeline `PL-ESP32` once.
 
 ## JTAG Tests
 
@@ -183,7 +183,7 @@ Only the first test leaves the board alone. The others stop or restart the proce
 | `CT-JTAG-003` | After a reset, the firmware starts at its beginning | Restarts it |
 | `CT-JTAG-004` | A value written to the RAM is read back | Writes the RAM |
 
-Two more checks are steps of the pipeline `Board-ESP32`, because they need the firmware that was just built: a **breakpoint** in `tick()`, and the **content of the flash**, which is compared after writing.
+Two more checks are steps of the pipeline `PL-ESP32`, because they need the firmware that was just built: a **breakpoint** in `tick()`, and the **content of the flash**, which is compared after writing.
 
 !!! bug "Found by these tests"
     `CT-JTAG-001` failed each time directly after OpenOCD had used the adapter: one old byte was left in the FT2232H. The test now discards it first.

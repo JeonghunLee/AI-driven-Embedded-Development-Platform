@@ -41,11 +41,11 @@ flowchart LR
 2. Add the connections to `~/workspace/mcp/configs/devices.toml`. All of them are optional.
 
     ```toml
-    [devices.board-a]
+    [devices.BD-A]
     description = "Example target board"
     serial = "/dev/ttyUSB0"
     baudrate = 115200
-    openocd = "board-a.cfg"
+    openocd = "BD-A.cfg"
     ```
 
 3. For `openocd`, write the configuration of your probe and processor, see [OpenOCD](#openocd).
@@ -83,14 +83,14 @@ Copy the entry of `ports` to `serial` in `devices.toml`. If an adapter is not `u
 | `unlock_device` | Closes the port and drops the log |
 
 !!! example "Prompt"
-    Lock board-a, send "version" over UART, and show the reply.
+    Lock BD-A, send "version" over UART, and show the reply.
 
 ### Watch It Yourself
 
 To see the output live in your own terminal, without an agent and without saving it, reserve the board and start the terminal of pyserial. Leave it with `Ctrl+]`.
 
 ```bash
-lnxdev-main_mcp use board-a ~/.local/share/lnxdev-mcp/bin/python -m serial.tools.miniterm --rts 0 --dtr 0 /dev/ttyUSB1 115200
+lnxdev-main_mcp use BD-A ~/.local/share/lnxdev-mcp/bin/python -m serial.tools.miniterm --rts 0 --dtr 0 /dev/ttyUSB1 115200
 ```
 
 !!! note "Where UART output is saved"
@@ -110,7 +110,7 @@ lnxdev-main_mcp use board-a ~/.local/share/lnxdev-mcp/bin/python -m serial.tools
 
 OpenOCD connects a debug probe, such as an ESP-Prog or a J-Link, with the JTAG or SWD pins of the board. The server **starts it for each job** and ends it afterwards, so you do not start anything yourself.
 
-1. Save the configuration as `~/workspace/mcp/configs/board-a.cfg`, with the name of the board. OpenOCD has files for most probes and processors; this is the important part of `Board-ESP32.cfg`, for an ESP32 at an ESP-Prog. The whole file is already there:
+1. Save the configuration as `~/workspace/mcp/configs/BD-A.cfg`, with the name of the board. OpenOCD has files for most probes and processors; this is the important part of `BD-ESP32.cfg`, for an ESP32 at an ESP-Prog. The whole file is already there:
 
     ```tcl
     adapter driver ftdi              # the debug probe
@@ -119,7 +119,7 @@ OpenOCD connects a debug probe, such as an ESP-Prog or a J-Link, with the JTAG o
     source [find target/esp32.cfg]   # the processor
     ```
 
-2. Name it in `devices.toml` with `openocd = "board-a.cfg"`. If the probe is in a `pytest.test_equipments.<name>.toml`, add `equipments = ["ft2232"]`, so that both are locked together.
+2. Name it in `devices.toml` with `openocd = "BD-A.cfg"`. If the probe is in a `pytest.test_equipments.<name>.toml`, add `equipments = ["ft2232"]`, so that both are locked together.
 
 3. Lock the board, then try `read_register` with `pc`.
 
@@ -131,10 +131,10 @@ OpenOCD connects a debug probe, such as an ESP-Prog or a J-Link, with the JTAG o
 | `get_crash_dump` | Explains a fault, only for a Cortex-M. A pipeline does this by itself after a failed test |
 | `run_gdb` | GDB starts OpenOCD by itself; the firmware goes on when GDB leaves |
 
-`Board-ESP32.cfg` for an ESP32 at an ESP-Prog is already there.
+`BD-ESP32.cfg` for an ESP32 at an ESP-Prog is already there.
 
 !!! warning "Name the USB ID of the probe"
-    Some files of OpenOCD open several USB IDs. `interface/ftdi/esp_ftdi.cfg` also takes `0403:6014`, so without the ESP-Prog it would send JTAG signals to an **Analog Discovery 2**. So write the adapter into your own file with only `ftdi vid_pid 0x0403 0x6010`, as in `Board-ESP32.cfg`.
+    Some files of OpenOCD open several USB IDs. `interface/ftdi/esp_ftdi.cfg` also takes `0403:6014`, so without the ESP-Prog it would send JTAG signals to an **Analog Discovery 2**. So write the adapter into your own file with only `ftdi vid_pid 0x0403 0x6010`, as in `BD-ESP32.cfg`.
 
 !!! tip "The JTAG scan chain fails"
     Check the power of the board first. The ESP-Prog opens without it, but every bit that it reads is 0.
@@ -158,7 +158,7 @@ OpenOCD connects a debug probe, such as an ESP-Prog or a J-Link, with the JTAG o
 `run_gdb` attaches, runs a list of commands, removes its breakpoints, and lets the firmware continue.
 
 !!! example "Prompt"
-    On sim-1, stop hello.elf in the function print and show the backtrace and registers.
+    On BD-Sim-1, stop hello.elf in the function print and show the backtrace and registers.
 
 | Group | Allowed commands |
 |---|---|

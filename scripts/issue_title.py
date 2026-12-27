@@ -3,8 +3,8 @@
     [CT-REQUEST] CT-UART-001: fails sometimes
     id:CT-UART-001,mode:mock,repeat:10,interval:5,server:Server-JH
 
-    [PIPELINE-REQUEST] hello
-    pipeline:hello,repeat:10,server:Server-JH
+    [PIPELINE-REQUEST] PL-hello
+    pipeline:PL-hello,repeat:10,server:Server-JH
 
     [CI-CD-REQUEST] CI-HELLO-001, CD-HELLO-001: new compiler
     ci:CI-HELLO-001,cd:CD-HELLO-001,repeat:1,server:Server-JH
@@ -15,8 +15,8 @@
     [HARDWARE-REQUEST] HW-FILTER-001
     hw:HW-FILTER-001,repeat:1,server:Server-JH
 
-    [PATCH-REQUEST] PATCH-UART-001
-    patch:PATCH-UART-001,server:Server-JH
+    [PATCH-REQUEST] PT-UART-001
+    patch:PT-UART-001,server:Server-JH
 
 .github/workflows/issue_title.yml runs it. Anyone can write an issue, so only the choices of the form are taken over.
 """
@@ -31,7 +31,7 @@ FORM_OF = {prefix: FORMS / f"{prefix[1:-1].lower().replace('-', '_')}.yml" for p
 QUESTIONS = {CI_CD: ("CI_ID", "CD_ID"), CT: ("CT_ID", "Fixture Mode"), PIPELINE: ("PIPELINE_ID",), HARDWARE: ("HW_ID",), PATCH: ()}
 NOT_CHOSEN = ("No CI", "No CD")
 COMMIT = re.compile(r"[0-9a-f]{7,40}")
-RECORD = re.compile(r"(PATCH|BUG)-[A-Z0-9]+-\d{3}")  # only the server knows which ones exist
+RECORD = re.compile(r"(PT|BG)-[A-Z0-9]+-\d{3}")  # only the server knows which ones exist
 AS_BEFORE = "As often as before"
 COMMON = ("Server", "Number of runs", "Pause between runs (seconds)")
 ANY_SERVER = "Any server"
@@ -79,7 +79,7 @@ def describe(title: str, body: str) -> tuple[str, list[str]]:
     elif prefix == PATCH:
         if not (record := RECORD.fullmatch(name)):
             return "", []
-        labels = [f"{record[1].lower()}:{name}"]
+        labels = [f"{'patch' if record[1] == 'PT' else 'bug'}:{name}"]
     else:
         labels = [f"id:{name}" if name != ALL_TESTS else "id:CT-*", f"mode:{mode[0]}"]
         name = name if name != ALL_TESTS else "all tests"

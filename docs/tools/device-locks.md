@@ -162,13 +162,13 @@ A pipeline locks its **instruments** itself in all three cases: with the command
 
 | | Server A | Server B | Server C |
 |---|---|---|---|
-| **Boards** | `Board-ESP32` | `Board-Linux` | Only the virtual board `sim-1` |
+| **Boards** | `BD-ESP32` | `BD-Linux` | Only the virtual board `BD-Sim-1` |
 | **Connected through** | FTDI adapter: JTAG and UART | UART and SSH | Nothing |
 | **Instruments** | FTDI adapter, Digilent | Power supply with a network address | None |
 | **Files with entries** | `devices.toml`, `...ftdi.toml`, `...digilent.toml` | `devices.toml`, `...power_supply.toml` | `devices.toml` |
 
 !!! info "The names are examples"
-    Name your boards `Board-<name>`, for example after the processor. The name may contain letters, digits, `.`, `_`, and `-`, and can be used only once on a server. Everything that belongs to a board has the same name, see [Check Workspace](../workspace.md).
+    Name your boards `BD-<name>`, for example after the processor. The name may contain letters, digits, `.`, `_`, and `-`, and can be used only once on a server. Everything that belongs to a board has the same name, see [Check Workspace](../workspace.md).
 
 ### Where the Settings Are
 
@@ -177,7 +177,7 @@ All of them are on the server in `~/workspace/mcp/configs/`. The [installation](
 | File | Content |
 |---|---|
 | **`devices.toml`** | Boards; it grows with every board |
-| **`Board-<name>.cfg`** | OpenOCD: the debug probe and the processor of one board. Only for boards with JTAG or SWD |
+| **`BD-<name>.cfg`** | OpenOCD: the debug probe and the processor of one board. Only for boards with JTAG or SWD |
 | **`pytest.test_equipments.<kind>.toml`** | Instruments, one file for each kind: `saleae`, `digilent`, `ftdi`, `power_supply`, `wifi_sniffer` |
 | `server.toml` | Everything else: the [names of the folders](../workspace-structure.md#folder-names), the [local LLM](local-llm.md), and [repeated tests](repeat-tests.md) |
 
@@ -208,10 +208,10 @@ Take the way that fits your server:
 | Anything else | Write the entry by hand, with the tabs below |
 
 ```bash
-lnxdev-config --example                                    # list: Board-ESP32, Board-Linux, Board-Bench, ...
-lnxdev-config --example Board-ESP32                        # only show
-lnxdev-config --example Board-ESP32 --write                # add it
-lnxdev-config --write --board Board-ESP32=/dev/ttyUSB1     # add a board with its UART
+lnxdev-config --example                                    # list: BD-ESP32, BD-Linux, BD-Bench, ...
+lnxdev-config --example BD-ESP32                        # only show
+lnxdev-config --example BD-ESP32 --write                # add it
+lnxdev-config --write --board BD-ESP32=/dev/ttyUSB1     # add a board with its UART
 lnxdev-config --supported                                  # which boards, chips, and instruments are known
 lnxdev-config --product ft2232=ESP-Prog                    # say what a new FTDI chip is built into
 ```
@@ -224,7 +224,7 @@ None of them changes an entry that exists. An example also adds its pipeline in 
 
     ```toml
     # devices.toml
-    [devices.Board-Example]   # choose the name
+    [devices.BD-Example]   # choose the name
     description = "What it is, for people"
     serial = "/dev/serial/by-id/usb-..."
     baudrate = 115200
@@ -232,16 +232,16 @@ None of them changes an entry that exists. An example also adds its pipeline in 
 
 === "Microcontroller with JTAG"
 
-    With a debug probe, the server can also flash, reset, read registers, and use GDB. It starts OpenOCD itself, with the file `Board-ESP32.cfg` for the probe and the processor, see [OpenOCD](serial-and-gdb.md#openocd).
+    With a debug probe, the server can also flash, reset, read registers, and use GDB. It starts OpenOCD itself, with the file `BD-ESP32.cfg` for the probe and the processor, see [OpenOCD](serial-and-gdb.md#openocd).
 
     Here the probe is an FTDI adapter, which is an instrument with an entry of its own. `equipments` makes both **one hardware**: who locks one of them also has the other.
 
     ```toml
     # devices.toml
-    [devices.Board-ESP32]
+    [devices.BD-ESP32]
     description = "ESP32 at the ESP-Prog"
     serial = "/dev/serial/by-id/usb-FTDI_...-if01-port0"
-    openocd = "Board-ESP32.cfg"
+    openocd = "BD-ESP32.cfg"
     equipments = ["ft2232"]
     ```
 
@@ -266,7 +266,7 @@ None of them changes an entry that exists. An example also adds its pipeline in 
 
     ```toml
     # devices.toml
-    [devices.Board-Linux]
+    [devices.BD-Linux]
     description = "Board with Linux"
     serial = "/dev/ttyUSB0"
     ssh = "root@board.example"
@@ -286,13 +286,13 @@ None of them changes an entry that exists. An example also adds its pipeline in 
 
     ```toml
     # devices.toml
-    [devices.Board-Bench]
+    [devices.BD-Bench]
     description = "Board on the bench"
     serial = "/dev/ttyUSB0"
     equipments = ["digilent", "saleae"]
     power = { supply = "psu-1", channel = 1, max_current = 0.5 }
 
-    [devices.Board-Bench.limits]
+    [devices.BD-Bench.limits]
     voltage = { min = 3.2, max = 3.4 }
     current = { max = 0.3 }
     ```
@@ -301,11 +301,11 @@ None of them changes an entry that exists. An example also adds its pipeline in 
 
 === "No hardware"
 
-    A virtual board runs in QEMU and needs no approval. `sim-1` is there after the installation.
+    A virtual board runs in QEMU and needs no approval. `BD-Sim-1` is there after the installation.
 
     ```toml
     # devices.toml
-    [devices.sim-1]
+    [devices.BD-Sim-1]
     description = "QEMU Cortex-M3 board"
     target = "qemu-mps2-an385"
     ```
@@ -338,11 +338,11 @@ All are optional. Write only what is really connected:
 | `description` | `"ESP32 at the ESP-Prog"` | Text for people and agents |
 | **`serial`** | `"/dev/ttyUSB0"` | UART: read and write the console |
 | `baudrate` | `115200` | Speed of the UART |
-| **`openocd`** | `"Board-ESP32.cfg"` | Flash, reset, registers, and GDB through a debug probe |
+| **`openocd`** | `"BD-ESP32.cfg"` | Flash, reset, registers, and GDB through a debug probe |
 | `gdb` | `"localhost:3333"` | Instead of `openocd`: a GDB server that you start yourself. Only GDB |
 | **`ssh`** | `"root@board.example"` | Commands on a board with Linux. Keys and ports come from `~/.ssh/config` |
 | **`console`** | `"linux"` | Tells that a shell of Linux is open on `serial`. The kernel is then asked [there first](../linux-analysis.md#console-first), and through `ssh` only if it does not answer |
-| `console_login` | `{ user = "root", password_file = "~/.config/lnxdev-mcp/Board-Linux.password" }` | Only with `console`, if it asks for a login. The password is in a file of its own, see [Console First](../linux-analysis.md#console-first) |
+| `console_login` | `{ user = "root", password_file = "~/.config/lnxdev-mcp/BD-Linux.password" }` | Only with `console`, if it asks for a login. The password is in a file of its own, see [Console First](../linux-analysis.md#console-first) |
 | `hw_ids` | `["HW-APP-001"]` | The [designs in this board](../hardware/overview.md), each with its version: the PCB, modules, and the logic of an FPGA. Its results name them |
 | `equipments` | `["ft2232"]` | Instruments that belong to the board; they are locked together. A board can have only this, if it [measures others](../target-board.md#boards-in-use) |
 | `power` | `{ supply = "psu-1", channel = 1, max_current = 0.5 }` | Switches the board on and off. Above `max_current` in ampere, a pipeline switches it off |
@@ -381,13 +381,13 @@ An adapter that is only the UART of a board needs no entry of its own: `serial` 
 `lnxdev-main_mcp use` reserves a device, runs a command, and releases the device when the command has ended:
 
 ```bash
-lnxdev-main_mcp use --wait 600 Board-ESP32 python -m pytest tests/hil
+lnxdev-main_mcp use --wait 600 BD-ESP32 python -m pytest tests/hil
 ```
 
 | Goal | Command |
 |---|---|
 | **See what is in use, by whom, who waits, and which Sub MCPs are free** | `lnxdev-main_mcp status` |
-| Reserve a device for one command | `lnxdev-main_mcp use Board-ESP32 openocd -f Board-ESP32.cfg` |
+| Reserve a device for one command | `lnxdev-main_mcp use BD-ESP32 openocd -f BD-ESP32.cfg` |
 | Check the service | `systemctl --user status lnxdev-main_mcp` |
 | Run it without `systemd` | `lnxdev-main_mcp serve` |
 | Run it with another directory than `lock_dir` in `server.toml`, for example to try it out | `lnxdev-main_mcp serve --dir /tmp/try` |

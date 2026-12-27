@@ -45,7 +45,7 @@ def supported_list() -> str:
     lines += ["BOARDS", ""]
     lines += ["  Virtual board   target = \"qemu-mps2-an385\"   UART, GDB, flash, reset, profile", ""]
     lines += ["  Any real board  serial, gdb, ssh, power        UART, GDB, SSH, power supply", "",
-              "  Board with a debug probe   openocd = \"board-a.cfg\"   flash, reset, registers, GDB; crash dump of a Cortex-M", ""]
+              "  Board with a debug probe   openocd = \"BD-A.cfg\"   flash, reset, registers, GDB; crash dump of a Cortex-M", ""]
     lines += ["PRODUCTS WITH AN FTDI CHIP   lnxdev-config --write --product ft2232=ESP-Prog", ""]
     for name, product in PRODUCTS.items():
         channels = ", ".join(f"{channel}: {' '.join(functions)}" for channel, functions in product.channels.items())
@@ -176,7 +176,7 @@ def make(products: dict[str, str], boards: dict[str, str], write: bool) -> None:
             found_new.append((adapter, name))
             print(f"{text}: new, {name}")
         else:
-            print(f"{text}: only a UART. Use it for a board with --board board-a={adapter.ports[0] if adapter.ports else '/dev/ttyUSB0'}")
+            print(f"{text}: only a UART. Use it for a board with --board BD-A={adapter.ports[0] if adapter.ports else '/dev/ttyUSB0'}")
 
     new_names = {name for _, name in found_new}
     for name, product in products.items():
@@ -306,7 +306,7 @@ def main() -> int:
     parser.add_argument("--product", action="append", default=[], metavar="NAME=PRODUCT",
                         help=f"what a new FTDI chip is built into, for example ft2232=ESP-Prog; known: {', '.join(PRODUCTS)}")  # fmt: skip
     parser.add_argument("--board", action="append", default=[], metavar="NAME=PORT",
-                        help="add a board with its UART, for example board-a=/dev/ttyUSB0")  # fmt: skip
+                        help="add a board with its UART, for example BD-A=/dev/ttyUSB0")  # fmt: skip
     parser.add_argument("--supported", action="store_true", help="show the supported boards, chips, and instruments")
     parser.add_argument("--server", action="store_true", help="show the description of this server for the page Results by Server")
     parser.add_argument("--publish", action="store_true", help="with --server: send it to the DB Branch, which can be public")
@@ -338,7 +338,7 @@ def main() -> int:
             return restore_settings(arguments.restore, arguments.repository, arguments.write)
         if arguments.server:
             return show_server(arguments.publish)
-        make(_pairs(arguments.product, "ft2232=ESP-Prog"), _pairs(arguments.board, "board-a=/dev/ttyUSB0"), arguments.write)
+        make(_pairs(arguments.product, "ft2232=ESP-Prog"), _pairs(arguments.board, "BD-A=/dev/ttyUSB0"), arguments.write)
     except (ToolError, OSError) as exc:
         print(exc, file=sys.stderr)
         return 1

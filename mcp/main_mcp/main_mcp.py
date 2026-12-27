@@ -43,7 +43,7 @@ MESSAGE_LIMIT = 16 * 1024 * 1024  # a request to the local LLM contains its inpu
 
 @dataclass
 class Claim:
-    resource: str  # a device, or for example pipeline/hello in /home/me/project
+    resource: str  # a device, or for example pipeline/PL-hello in /home/me/project
     client: str  # the process that uses it; stays the same when it connects again
     pid: int
     process_start: str | None

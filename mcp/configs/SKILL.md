@@ -33,8 +33,8 @@ Never edit `supported_list.txt`: every update replaces it.
    Without `--write`, it only shows the entry.
 
    ```bash
-   lnxdev-config --example Board-ESP32 --write         # a typical server
-   lnxdev-config --write --board board-a=/dev/ttyUSB1  # a board and its UART
+   lnxdev-config --example BD-ESP32 --write         # a typical server
+   lnxdev-config --write --board BD-A=/dev/ttyUSB1  # a board and its UART
    lnxdev-config --write --product ft2232=ESP-Prog     # an FTDI adapter, and what it is built into
    ```
 
@@ -54,11 +54,11 @@ A change applies to the next call. Only after a change of `lock_dir`, the Main M
 
 | Example | Boards | Instruments | Tried with real hardware |
 | :--- | :--- | :--- | :--- |
-| `Sim-Boards` | `sim-1`, `Sim-ESP32`, `Sim-Linux` | - | Needs none |
-| `Board-ESP32` | ESP32 with USB-UART and USB-JTAG | ESP-Prog (FT2232H) | Yes |
-| `Server-JH` | `sim-1`, `Sim-ESP32`, `Board-ESP32`, `Board-ESP32-S3` | ESP-Prog, Analog Discovery 2, Wi-Fi sniffer | Yes |
-| `Board-Linux` | Board with Linux: UART, SSH, power | Power supply | No |
-| `Board-Bench` | Board that is measured | Power supply, multimeter, Digilent, Saleae | No |
+| `Sim-Boards` | `BD-Sim-1`, `BD-Sim-ESP32`, `BD-Sim-Linux` | - | Needs none |
+| `BD-ESP32` | ESP32 with USB-UART and USB-JTAG | ESP-Prog (FT2232H) | Yes |
+| `Server-JH` | `BD-Sim-1`, `BD-Sim-ESP32`, `BD-ESP32`, `BD-ESP32-S3` | ESP-Prog, Analog Discovery 2, Wi-Fi sniffer | Yes |
+| `BD-Linux` | Board with Linux: UART, SSH, power | Power supply | No |
+| `BD-Bench` | Board that is measured | Power supply, multimeter, Digilent, Saleae | No |
 
 They are in `examples/`. For one of your own, make a folder there on the server.
 
@@ -67,11 +67,11 @@ They are in `examples/`. For one of your own, make a folder there on the server.
 One table for each board. All connections are optional: write only what is really connected.
 
 ```toml
-[devices.board-a]
+[devices.BD-A]
 description = "Example target board"
 serial = "/dev/ttyUSB0"
 baudrate = 115200
-openocd = "board-a.cfg"
+openocd = "BD-A.cfg"
 equipments = ["ft2232"]
 ssh = "root@board.example"
 console = "linux"
@@ -80,7 +80,7 @@ power = { supply = "psu-1", channel = 1, max_current = 0.5 }
 
 | Setting | Meaning | How to find the value |
 | :--- | :--- | :--- |
-| `[devices.<name>]` | The `BOARD_ID`. The pipeline, the `.cfg` file, and the results use the same name | Choose it, such as `Board-ESP32` |
+| `[devices.<name>]` | The `BOARD_ID`. The pipeline, the `.cfg` file, and the results use the same name | Choose it, such as `BD-ESP32` |
 | `serial`, `baudrate` | The UART | `lnxdev-config`. Prefer a name in `/dev/serial/by-id/`: it stays the same after connecting again |
 | `openocd` | File for the debug probe, in this folder | [Make it](#2-a-debug-probe-boardcfg) |
 | `equipments` | Adapters and instruments that the board is connected through. They are locked together with it | Their names in `[equipment.<name>]` |
@@ -93,7 +93,7 @@ The file has comments for more settings, such as `hw_ids`, `console_login`, and 
 
 ## 2. A debug probe: `<board>.cfg`
 
-1. Copy `Board-ESP32.cfg` to `<board>.cfg`, with the name of the board.
+1. Copy `BD-ESP32.cfg` to `<board>.cfg`, with the name of the board.
 2. Change the adapter: `ftdi vid_pid` is the USB ID from `lsusb`, and `ftdi channel` the channel with JTAG. Always keep
    the USB ID: without it, OpenOCD can open another device with an FTDI chip.
    For a probe without an FTDI chip, such as an ST-Link or a J-Link, replace all lines of the adapter by its file:
@@ -129,7 +129,7 @@ B = ["uart"]
 ADBUS2 = "The TDO buffer of the ESP-Prog drives this pin"
 
 [equipment.psu-1]
-description = "Power supply of board-a"
+description = "Power supply of BD-A"
 scpi = "psu.example:5025"
 ```
 

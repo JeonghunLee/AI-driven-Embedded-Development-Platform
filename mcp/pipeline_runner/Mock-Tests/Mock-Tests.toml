@@ -1,3 +1,0 @@
-# Settings of the pipeline "Mock-Tests". Its steps are in Mock-Tests.sh.
-directory = "{mcp}/pytest"
-timeout_seconds = 600

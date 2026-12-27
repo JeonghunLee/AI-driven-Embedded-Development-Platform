@@ -53,7 +53,7 @@ flowchart LR
 | It starts again by itself | `systemctl --user is-enabled lnxdev-main_mcp` | `enabled` |
 | **The folders exist** | `ls ~/workspace` | `mcp`, `project-main`, `result` |
 | Your boards are registered | [`lnxdev-main_mcp status`](specification/cli.md#commands) | A line `Target Board MCP` for each board, without `error` |
-| The pipelines can be used | [`lnxdev-pipeline list`](specification/cli.md#commands) | `hello` and your own ones, and no line `Not usable` |
+| The pipelines can be used | [`lnxdev-pipeline list`](specification/cli.md#commands) | `PL-hello` and your own ones, and no line `Not usable` |
 | The tests are there | [`lnxdev-board-test list`](specification/cli.md#commands) | `CT-UART-001` and the others |
 
 ### With the AI Agent
@@ -62,7 +62,7 @@ Ask it in a new conversation:
 
 | Check | Ask | You should see |
 |---|---|---|
-| **The agent is connected** | "Show the devices of lnxdev" | Your boards and `sim-1` |
+| **The agent is connected** | "Show the devices of lnxdev" | Your boards and `BD-Sim-1` |
 | The local LLM is ready, if you use it | "Is the local LLM ready?" | The configured model is installed |
 
 !!! tip "Something is missing"
@@ -82,7 +82,7 @@ From the first project to several agents.
     python scripts/install_server.py dev-server
     ```
 
-2. Put your project for the target board into `~/workspace/project-main`. At first, it has the example firmware of the pipeline `hello`, so remove both. The name is only an example: use the name of your project, and set it in [Folder Names](workspace-structure.md#folder-names).
+2. Put your project for the target board into `~/workspace/project-main`. At first, it has the example firmware of the pipeline `PL-hello`, so remove both. The name is only an example: use the name of your project, and set it in [Folder Names](workspace-structure.md#folder-names).
 
 3. Connect the agents through SSH to `~/.local/bin/lnxdev-agent_mcp`, as in [Connect an Agent](mcp-server.md#connect-an-agent).
 
@@ -108,16 +108,16 @@ The repository has complete settings for typical servers, so a new server does n
 
 | Example | Boards | Instruments | Pipelines | Tried with real hardware |
 |---|---|---|---|---|
-| `Sim-Boards` | `sim-1`, `Sim-ESP32` | - | `hello`, `Sim-ESP32` | Needs none |
-| **`Board-ESP32`** | ESP32 with USB-UART and USB-JTAG | ESP-Prog (FT2232H) | `Board-ESP32`, and `-Check`, `-Crash`, and `-Profile` of it | Yes |
+| `Sim-Boards` | `BD-Sim-1`, `BD-Sim-ESP32` | - | `PL-hello`, `PL-Sim-ESP32` | Needs none |
+| **`BD-ESP32`** | ESP32 with USB-UART and USB-JTAG | ESP-Prog (FT2232H) | `PL-ESP32`, and `-Check`, `-Crash`, and `-Profile` of it | Yes |
 | `Server-JH` | Both of them | ESP-Prog, Analog Discovery 2, Wi-Fi sniffer | All of the repository; also a `server.toml` | Yes |
-| `Board-Linux` | Board with Linux: USB-UART, SSH, power | Power supply | `Board-Linux`: power on, login, memory, network, errors | No |
-| `Board-Bench` | A board that is measured | Power supply, multimeter, Digilent, Saleae | `Board-Bench`: voltage, start, signals | No |
+| `BD-Linux` | Board with Linux: USB-UART, SSH, power | Power supply | `BD-Linux`: power on, login, memory, network, errors | No |
+| `BD-Bench` | A board that is measured | Power supply, multimeter, Digilent, Saleae | `BD-Bench`: voltage, start, signals | No |
 
 ```bash
 lnxdev-config --example                        # list
-lnxdev-config --example Board-ESP32            # only show
-lnxdev-config --example Board-ESP32 --write    # add to your settings
+lnxdev-config --example BD-ESP32            # only show
+lnxdev-config --example BD-ESP32 --write    # add to your settings
 lnxdev-config --check                          # is it connected?
 ```
 
@@ -146,28 +146,28 @@ Claude Code and Codex know **how to make the settings files** from a skill: a fi
 
 ### Automate a Board
 
-Everything that belongs to a board has **the same name**, `Board-<name>`, for example `Board-ESP32`. So you see at once what belongs together, and a new board is a copy with another name.
+Everything that belongs to a board has **the same name** after its [two letters](ids.md#all-ids), for example the board `BD-ESP32` and its pipeline `PL-ESP32`. So you see at once what belongs together, and a new board is a copy with another name.
 
 !!! info "Where the name is set"
     You choose the name in **one place**: the entry in `mcp/configs/devices.toml`. The others only refer to it:
 
     ```toml
-    [devices.Board-ESP32]            # mcp/configs/devices.toml: this is the name
+    [devices.BD-ESP32]            # mcp/configs/devices.toml: this is the name
     serial = "/dev/ttyUSB1"
-    openocd = "Board-ESP32.cfg"      # the file mcp/configs/Board-ESP32.cfg
+    openocd = "BD-ESP32.cfg"      # the file mcp/configs/BD-ESP32.cfg
     ```
 
     ```toml
-    device = "Board-ESP32"           # mcp/pipeline_runner/Board-ESP32/Board-ESP32.toml: the board of this pipeline
+    device = "BD-ESP32"           # mcp/pipeline_runner/PL-ESP32/PL-ESP32.toml: the board of this pipeline
     ```
 
     | Place | Must it be the same? |
     |---|---|
-    | **`[devices.Board-<name>]`** | **This sets the name** |
+    | **`[devices.BD-<name>]`** | **This sets the name** |
     | `device` in the settings of the pipeline | **Yes**, otherwise the board is not found |
     | Names of the `.cfg` file and of the pipeline | No, but the same name shows what belongs together |
 
-    `lnxdev-config --write --board Board-ESP32=/dev/ttyUSB1` writes the entry with its UART for you, while the board is connected. To rename a board, change the entry and `device`.
+    `lnxdev-config --write --board BD-ESP32=/dev/ttyUSB1` writes the entry with its UART for you, while the board is connected. To rename a board, change the entry and `device`.
 
 !!! info "Where the name of an instrument is set"
     It works in the same way, but each kind of instrument has a file of its own, `mcp/configs/pytest.test_equipments.<kind>.toml`:
@@ -190,14 +190,14 @@ Everything that belongs to a board has **the same name**, `Board-<name>`, for ex
 |---|---|---|
 | 1 | Project of the board | `project-main/`, or a folder with the name of the project |
 | 2 | Compiler and other programs | `mcp/tools/` |
-| 3 | UART, SSH, GDB, and power of the board | `[devices.Board-<name>]` in `mcp/configs/devices.toml`, see [Device Locks](tools/device-locks.md#register-devices) |
-| 4 | Debug probe: an [OpenOCD configuration](tools/serial-and-gdb.md#openocd) | `mcp/configs/Board-<name>.cfg`, and `openocd = "Board-<name>.cfg"` in `devices.toml` |
+| 3 | UART, SSH, GDB, and power of the board | `[devices.BD-<name>]` in `mcp/configs/devices.toml`, see [Device Locks](tools/device-locks.md#register-devices) |
+| 4 | Debug probe: an [OpenOCD configuration](tools/serial-and-gdb.md#openocd) | `mcp/configs/BD-<name>.cfg`, and `openocd = "BD-<name>.cfg"` in `devices.toml` |
 | 5 | Instruments, and their combination with interfaces | `mcp/pytest/test_equipments/`, `mcp/pytest/fixtures/` |
-| **6** | **Build, flash, and test** | `mcp/pipeline_runner/Board-<name>/`, with `Board-<name>.toml` and `Board-<name>.sh`, see [Pipeline Runner](tools/pipeline.md#configure) |
+| **6** | **Build, flash, and test** | `mcp/pipeline_runner/BD-<name>/`, with `BD-<name>.toml` and `BD-<name>.sh`, see [Pipeline Runner](tools/pipeline.md#configure) |
 | 7 | Tests in Python, if texts and limits are not enough | `mcp/pytest/test_cases/`, see [Pytest](pytest_framework.md) and [Fixtures](test-framework/fixtures.md#add-your-own) |
-| 8 | Run it and read the report | `lnxdev-pipeline run Board-<name>`, then `result/<BOARD_ID>/<RUN_ID>/` |
+| 8 | Run it and read the report | `lnxdev-pipeline run BD-<name>`, then `result/<BOARD_ID>/<RUN_ID>/` |
 
-The log of its Target Board MCP is in `mcp/sub_mcp/boards/Board-<name>/`.
+The log of its Target Board MCP is in `mcp/sub_mcp/boards/BD-<name>/`.
 
 !!! note "Not automatic yet"
     Programs directly in `mcp/tools/` are found. For a [toolchain](toolchains.md#add-your-own), add its `bin` folder to `tools` in `mcp/pipeline_runner/pipeline_runner.toml`. OpenOCD starts by itself for a board with `openocd` in `devices.toml`.
@@ -250,13 +250,13 @@ flowchart LR
 
 ### What a Process Name Tells You
 
-A process name has up to three parts, for example `lnxdev-sub_mcp_boards Board-<name>`:
+A process name has up to three parts, for example `lnxdev-sub_mcp_boards BD-<name>`:
 
 | Part | Example | Meaning |
 |---|---|---|
 | **Prefix** | `lnxdev-` | Short for *Linux development*. Every program of this server has it, so you can tell it apart from all others |
 | **Program** | `sub_mcp_boards` | What it does. `main_mcp` is the Main MCP, `agent_mcp` the connection of an agent, and `sub_mcp_...` a Sub MCP |
-| Device | `Board-<name>` | Only if the program works for one board or instrument: its [name in the settings](#automate-a-board) |
+| Device | `BD-<name>` | Only if the program works for one board or instrument: its [name in the settings](#automate-a-board) |
 
 There are two groups:
 
@@ -274,7 +274,7 @@ The Main MCP starts them, so you never type their names. The part after `sub_mcp
 
 | Process name | Sub MCP | Source in `mcp/sub_mcp/` | Runs |
 |---|---|---|---|
-| **[`lnxdev-sub_mcp_boards Board-<name>`](tools/sub-mcp.md#target-board-mcp)** | Target Board MCP, one for each board | `boards/` | While the board is reserved |
+| **[`lnxdev-sub_mcp_boards BD-<name>`](tools/sub-mcp.md#target-board-mcp)** | Target Board MCP, one for each board | `boards/` | While the board is reserved |
 | **[`lnxdev-sub_mcp_equipment <name>`](tools/sub-mcp.md#equipment-mcp)** | Equipment MCP, one for each instrument | `equipment/` | While the instrument is reserved |
 | [`lnxdev-sub_mcp_build`](tools/sub-mcp.md#build-mcp) | Build MCP | `build/` | From its first job on |
 | [`lnxdev-sub_mcp_profiling`](tools/sub-mcp.md#profiling-mcp) | Profiling MCP | `profiling/` | From its first job on |
@@ -285,17 +285,17 @@ The Main MCP starts them, so you never type their names. The part after `sub_mcp
     Each reserved board has a process of its own. The name does not switch the board, it only tells which one it is:
 
     ```text
-    lnxdev-sub_mcp_boards Board-ESP32
-    lnxdev-sub_mcp_boards Board-Linux
+    lnxdev-sub_mcp_boards BD-ESP32
+    lnxdev-sub_mcp_boards BD-Linux
     ```
 
     Instruments are the same: `lnxdev-sub_mcp_equipment digilent` and `lnxdev-sub_mcp_equipment psu-1`.
 
     | Goal | How |
     |---|---|
-    | **Add a board** | `[devices.Board-<name>]` in `mcp/configs/devices.toml`, see [where the name is set](#automate-a-board) |
+    | **Add a board** | `[devices.BD-<name>]` in `mcp/configs/devices.toml`, see [where the name is set](#automate-a-board) |
     | **Add an instrument** | `[equipment.<name>]` in `mcp/configs/pytest.test_equipments.<kind>.toml` |
-    | **Use a board** | Run its pipeline, such as `lnxdev-pipeline run Board-ESP32`. `device` in the settings of the pipeline names the board |
+    | **Use a board** | Run its pipeline, such as `lnxdev-pipeline run PL-ESP32`. `device` in the settings of the pipeline names the board |
     | See what is in use | `lnxdev-main_mcp status` |
 
 ### Find Them
@@ -378,9 +378,9 @@ lnxdev-main_mcp status
 
     Sub MCPs:
       idle      Build MCP
-      idle      Target Board MCP sim-1
+      idle      Target Board MCP BD-Sim-1
       error     Equipment MCP digilent: No Digilent device is connected to the server.
-      error     Equipment MCP ft2232 (same hardware as Board-ESP32): No device with the USB ID 0403:6010 is connected to the server.
+      error     Equipment MCP ft2232 (same hardware as BD-ESP32): No device with the USB ID 0403:6010 is connected to the server.
       idle      Local LLM MCP
     ```
 

@@ -63,10 +63,10 @@ The same job, a test of the UART that is repeated 10 times, as each page describ
 
 | Page | What it says about this job |
 |---|---|
-| **Configuration** | `[devices.Board-ESP32]` in `devices.toml` says at which port the board is |
+| **Configuration** | `[devices.BD-ESP32]` in `devices.toml` says at which port the board is |
 | **CLI Commands** | `lnxdev-board-test run CT-UART-002 -m hil -n 10 --approved` |
 | **GitHub Issue Forms** | The labels `id:CT-UART-002`, `mode:hil`, and `repeat:10`, and `test:repeat` from a maintainer |
-| **Result Data Format** | `result/Board-ESP32/<RUN_ID>/report.json`, with `run-001-*` to `run-010-*` |
+| **Result Data Format** | `result/BD-ESP32/<RUN_ID>/report.json`, with `run-001-*` to `run-010-*` |
 
 !!! warning "These names are fixed"
     Scripts, issues, and AI agents depend on them. CI compares the commands, the settings, and the tools on these pages with the source, so a name that has changed is noticed.

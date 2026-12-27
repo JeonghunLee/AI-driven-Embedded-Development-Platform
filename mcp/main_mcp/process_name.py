@@ -7,7 +7,7 @@ from setproctitle import setproctitle
 
 
 def show_command() -> None:
-    """Show a command without the paths: lnxdev-pipeline run hello."""
+    """Show a command without the paths: lnxdev-pipeline run PL-hello."""
     setproctitle(" ".join([Path(sys.argv[0]).name, *sys.argv[1:]]))
 
 
@@ -25,6 +25,6 @@ def show_mcp(name: str) -> None:
 
 
 def show_sub_mcp() -> None:
-    """Show a Sub MCP with the name of its folder, and with its device if it has one: lnxdev-sub_mcp_boards sim-1."""
+    """Show a Sub MCP with the name of its folder, and with its device if it has one: lnxdev-sub_mcp_boards BD-Sim-1."""
     folder = Path(sys.argv[0]).parent.name
     setproctitle(" ".join([f"lnxdev-sub_mcp_{folder}", *sys.argv[2:]]))  # the first argument is the socket

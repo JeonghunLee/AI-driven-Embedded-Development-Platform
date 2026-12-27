@@ -1,0 +1,3 @@
+# Settings of the pipeline "PL-PCB-Check". Its steps are in PL-PCB-Check.sh.
+directory = "{mcp}/pytest"
+timeout_seconds = 600

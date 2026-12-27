@@ -12,13 +12,13 @@
             "id": "pipeline",
             "type": "promptString",
             "description": "Name of the pipeline, see Pipeline: List",
-            "default": "hello"
+            "default": "PL-hello"
         },
         {
             "id": "patch",
             "type": "promptString",
             "description": "PATCH_ID, see Patch: List",
-            "default": "PATCH-UART-001"
+            "default": "PT-UART-001"
         },
         {
             "id": "test",

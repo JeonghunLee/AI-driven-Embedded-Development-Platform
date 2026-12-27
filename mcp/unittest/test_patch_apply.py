@@ -58,10 +58,10 @@ def project(tmp_path, monkeypatch):
 def test_a_new_branch_without_a_commit_is_the_default(project):
     name = project.patch()
     done = server.apply_patch(name, AGENT)
-    assert (done.branch, done.files, done.commit, done.pushed) == ("fix/patch-uart-001", ["src/uart.c"], "", False)
+    assert (done.branch, done.files, done.commit, done.pushed) == ("fix/pt-uart-001", ["src/uart.c"], "", False)
     assert project.source() == "new\n" and project.git("branch", "--show-current") == done.branch
     assert project.git("log", "--format=%s") == "first"
-    assert "applied to the source on the branch fix/patch-uart-001" in project.records.patch(name).history[-1]
+    assert "applied to the source on the branch fix/pt-uart-001" in project.records.patch(name).history[-1]
     assert not server.main_client().status()  # the project is free again
 
 
@@ -73,7 +73,7 @@ def test_commit_and_push_on_the_present_branch(project):
     name = project.patch()
     done = server.apply_patch(name, AGENT)
     assert done.branch == "work" and done.pushed and not done.warnings and project.records.patch(name).commit == done.commit
-    assert project.git("log", "-1", "--format=%B").splitlines() == ["fix: Wait", "", "Bug: BUG-UART-001", f"Patch: {name}"]
+    assert project.git("log", "-1", "--format=%B").splitlines() == ["fix: Wait", "", "Bug: BG-UART-001", f"Patch: {name}"]
     assert project.git("rev-parse", "origin/work") == project.git("rev-parse", "HEAD")
     kept = project.git("ls-tree", "-r", "--name-only", "HEAD")
     assert f"patches/{name}.diff" in kept and f"patches/{name}.md" in kept and "patches/PATCHES.md" in kept

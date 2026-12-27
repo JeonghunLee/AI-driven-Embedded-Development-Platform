@@ -41,12 +41,12 @@ flowchart LR
 |---|---|---|---|
 | **How fast is it (TCP)?** | [iperf3](../test-framework/profiler.md#iperf3), `CT-PROFILE-007` | Near the speed of the cable, such as 940 Mbit/s for 1 Gbit/s | Inside the server |
 | **How many packets are lost (UDP), and how irregular do they arrive?** | [iperf3](../test-framework/profiler.md#iperf3), `CT-PROFILE-008` | No lost packets, and a small jitter | Inside the server |
-| **How fast is the board?** | [iperf3 with a Linux board](../test-framework/profiler.md#iperf3-with-a-linux-board), a step of the pipeline `Sim-Linux` | What your board needs | With the virtual board |
+| **How fast is the board?** | [iperf3 with a Linux board](../test-framework/profiler.md#iperf3-with-a-linux-board), a step of the pipeline `PL-Sim-Linux` | What your board needs | With the virtual board |
 | How long does a connection take? | `CT-NETWORK-002`: `slowest_connection_ms` | A few milliseconds in the same network | No: it needs a board with Linux |
 | Is the server itself slow? | [vmstat](../test-framework/profiler.md#vmstat), [perf](../test-framework/profiler.md#perf) | The processor has time left | **Yes** |
 
 ```bash
-lnxdev-pipeline run Network-Speed --minutes 10 --interval 30   # lowest and highest speed
+lnxdev-pipeline run PL-Network-Speed --minutes 10 --interval 30   # lowest and highest speed
 ```
 
 !!! tip "Measure inside the server first"
@@ -107,7 +107,7 @@ Open the file with [Wireshark](../test-framework/test-tools.md#wireshark) on you
 | Does the radio of the board receive? | `CT-ESP32-002` | It finds networks |
 
 ```bash
-lnxdev-pipeline run Board-ESP32-Radio --approved   # sniffer, radio, signal, repeats
+lnxdev-pipeline run PL-ESP32-Radio --approved   # sniffer, radio, signal, repeats
 ```
 
 ## Together in a Fixture

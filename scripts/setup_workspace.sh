@@ -49,6 +49,7 @@ echo "$version" > "$installed/version"  # shown on the page Results by Server
 echo "   $commit in $installed"
 
 echo "3. Files"
+python3 "$root/scripts/rename_ids.py" "$workspace" "$installed"  # names from before v0.17
 config="$HOME/.config/lnxdev-mcp/devices.toml"
 if [[ -e "$config" ]]; then
     echo "   $config is kept."
@@ -105,9 +106,9 @@ if [[ -d "$installed/files/pytest" && -d "$installed/files/configs" ]]; then
         else
             echo "   mcp/$name is kept, because it was changed on the server. The repository no longer has it."
         fi
-    done < <(find "$installed"/files/{pytest,configs} -type f \( -path "$installed/files/pytest/*" -o -name README.md \) -print0 | sort -z)
+    done < <(find "$installed"/files/{pytest,configs} -type f \( -path "$installed/files/pytest/*" -o -path "$installed/files/configs/examples/*" -o -name README.md \) -print0 | sort -z)
 fi
-# The pipeline "hello" builds an example until there is a project.
+# The pipeline "PL-hello" builds an example until there is a project.
 if [[ -d "$workspace/project-main" && -z "$(ls -A "$workspace/project-main")" ]]; then
     cp "$root"/examples/firmware/{Makefile,hello.s} "$workspace/project-main/"
     echo "   project-main has the example firmware. Replace it with your project."

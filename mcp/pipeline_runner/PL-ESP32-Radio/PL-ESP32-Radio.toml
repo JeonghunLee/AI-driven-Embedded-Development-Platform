@@ -1,0 +1,5 @@
+# Settings of the pipeline "PL-ESP32-Radio". Its steps are in PL-ESP32-Radio.sh.
+device = "BD-ESP32"
+directory = "{mcp}/pytest"
+uses = ["wifi-sniffer"]
+timeout_seconds = 600

@@ -38,7 +38,7 @@ flowchart LR
 
 | Field | Type | Meaning |
 |---|---|---|
-| `run_id` | Text | The `RUN_ID`: start and name, such as `20260115-100000-hello` |
+| `run_id` | Text | The `RUN_ID`: start and name, such as `20260115-100000-PL-hello` |
 | `pipeline` | Text | The `PIPELINE_ID`, `CI_ID`, or `CD_ID`; `board-test` for a single test |
 | `directory` | Text | Where the commands ran |
 | `device` | Text or `null` | The `BOARD_ID` in `devices.toml` |

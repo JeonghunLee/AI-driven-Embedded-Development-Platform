@@ -143,7 +143,7 @@ def test_names_in_the_process_list(service, tmp_path):
     for arguments, name in (
         (["/x/sub_mcp/equipment/equipment_mcp.py", "digilent"], "lnxdev-sub_mcp_equipment digilent"),
         (["/x/sub_mcp/local_llm/llm_mcp.py"], "lnxdev-sub_mcp_local_llm"),
-        (["/x/bin/lnxdev-pipeline", "run", "hello"], "lnxdev-pipeline run hello"),
+        (["/x/bin/lnxdev-pipeline", "run", "PL-hello"], "lnxdev-pipeline run PL-hello"),
     ):
         command = [sys.executable, "-c", code, *arguments]
         assert subprocess.run(command, capture_output=True, text=True, check=True).stdout.strip() == name

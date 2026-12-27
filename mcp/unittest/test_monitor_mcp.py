@@ -59,7 +59,7 @@ def test_a_cable_is_reported_once_and_when_it_is_back():
 def test_a_run_without_progress(monkeypatch):
     estimate = TimeEstimate(5, 80.0, 100.0, "", "")
     monkeypatch.setattr(monitor_mcp, "run_estimate", lambda claim: estimate)
-    monitor, name = Monitor(), "pipeline/hello in /project"
+    monitor, name = Monitor(), "pipeline/PL-hello in /project"
 
     def look(progress, now):
         monitor.look_at_runs([Claim(name, "c", 1, None, "a", "p", "", "", progress), Claim("Board-X", "c", 1, None, "a", "p", "", "")], now)

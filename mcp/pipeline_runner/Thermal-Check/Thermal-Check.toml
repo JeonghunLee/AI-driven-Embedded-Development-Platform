@@ -1,3 +1,0 @@
-# Settings of the pipeline "Thermal-Check". Its steps are in Thermal-Check.sh.
-directory = "{mcp}/pytest"
-timeout_seconds = 300

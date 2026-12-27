@@ -291,7 +291,7 @@ config:
     curve: step
 ---
 flowchart LR
-    START["lnxdev-pipeline <br/> run hello"]
+    START["lnxdev-pipeline <br/> run PL-hello"]
     REG["Register at <br/> the Main MCP"]
     subgraph Steps["Pipeline: strictly one after another"]
         S1["CI <br/> build"] --> S2["CD <br/> deploy, flash"] --> S3["CT <br/> UART, SSH, GDB <br/> equipment"]

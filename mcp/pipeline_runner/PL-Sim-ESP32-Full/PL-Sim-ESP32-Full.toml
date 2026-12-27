@@ -1,0 +1,3 @@
+# Settings of the pipeline "PL-Sim-ESP32-Full". Its steps are in PL-Sim-ESP32-Full.sh, and its IDs in ../ci_cd_ids.toml.
+device = "BD-Sim-ESP32"
+timeout_seconds = 1800

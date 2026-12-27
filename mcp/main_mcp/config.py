@@ -792,6 +792,11 @@ def load_ci_cd(ci_id: str, cd_id: str) -> PipelineConfig:
     return replace(_parse_pipeline(name, name, entry, _load_folders(path, data), script), kind="CD")
 
 
+def name_of_today(name: str) -> str:
+    """Return the PIPELINE_ID for a name from before v0.17, which had no letters in front: "hello", or "Board-ESP32"."""
+    return name if name.startswith("PL-") else f"PL-{name.removeprefix('Board-')}"
+
+
 def load_pipelines() -> tuple[dict[str, PipelineConfig], dict[str, str]]:
     """Return the pipelines, and why files in pipelines_dir cannot be used. A bad file does not stop the others."""
     path, data = _read_config()
@@ -849,6 +854,8 @@ def load_pipeline(name: str, one_step: bool = False) -> PipelineConfig:
     if is_id(name) and load_pipelines_dir():
         return load_id(name)
     good, bad = load_pipelines()
+    if name not in good and name not in bad and (today := name_of_today(name)) in good | bad:
+        name = today
     if name in bad:
         raise ToolError(bad[name])
     if name not in good:
@@ -1172,7 +1179,7 @@ def load_config() -> DeviceConfig:
             if entry.keys() & {"target", "gdb"}:
                 raise ToolError(f"{name} in {path} has openocd, which already gives it flash, reset, and GDB. Remove target and gdb.")
             if not isinstance(entry["openocd"], str) or not re.fullmatch(r"[\w./{}+ -]+\.cfg", entry["openocd"]):
-                raise ToolError(f"openocd of {name} in {path} must be a file such as board-a.cfg.")
+                raise ToolError(f"openocd of {name} in {path} must be a file such as BD-A.cfg.")
         if not str(entry.get("serial", "/")).startswith("/"):
             raise ToolError(f"serial of {name} in {path} must be an absolute path such as /dev/ttyUSB0.")
         if type(entry.get("baudrate", 1)) is not int:

@@ -224,7 +224,7 @@ def recorded(label: str) -> tuple[Bug, Patch | None]:
     records, name = Records(load_result_dir()), label.partition(":")[2]
     pattern = PATCH_ID if label.startswith(PATCH_PREFIX) else BUG_ID
     if not pattern.fullmatch(name):  # the label is not repeated in the answer
-        raise ToolError(f"The issue needs a label such as {PATCH_PREFIX}PATCH-UART-001 or {BUG_PREFIX}BUG-UART-001.")
+        raise ToolError(f"The issue needs a label such as {PATCH_PREFIX}PT-UART-001 or {BUG_PREFIX}BG-UART-001.")
     patch = records.patch(name) if pattern is PATCH_ID else None
     return records.bug(patch.bug_id if patch else name), patch
 
@@ -389,7 +389,7 @@ def write_comment(pipeline: PipelineConfig, job: ResultFolder, reports: list[Pip
         *([f"| {id_name(test.split(','))} | {test.replace(',', ', ')} |"] if (test := pipeline.variables.get("TEST_ID")) else []),
         *([f"| Fixture Mode | {mode} |"] if (mode := pipeline.variables.get("FIXTURE_MODE")) else []),
         *([f"| Known BUG_ID | {', '.join(known_bugs)} |"] if (known_bugs := _known_bugs(job)) else []),
-        f"| **Target Board** | {target_board} |",
+        f"| **BOARD_ID** | {target_board} |",
         f"| Equipment | {equipment} |",
         *([f"| Server | {links.server} |"] if links.server else []),
         f"| Failure rate | {describe_statistics(measure(reports))} |",

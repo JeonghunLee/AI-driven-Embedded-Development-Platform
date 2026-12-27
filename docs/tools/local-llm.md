@@ -248,7 +248,7 @@ flowchart LR
 | `ask_local_llm` | Any other easy task on text or files |
 
 !!! example "Prompt"
-    Let the local LLM run the hello pipeline, and commit it if everything passes.
+    Let the local LLM run the PL-hello pipeline, and commit it if everything passes.
 
 !!! example "Prompt"
     Let the local LLM list every warning and error in /home/me/logs/build.log, then check the important ones yourself.
@@ -340,7 +340,7 @@ C. Request
    1. Request: check the serial log and the memory of the server
    1. Request Time: 2026-01-15 10:00:00 +0900
 D. Result (finished)
-   1. Result: UART log of board-a
+   1. Result: UART log of BD-A
       boot
       ERROR i2c timeout
    1. Result Time: 2026-01-15 10:00:01 +0900

@@ -1,9 +1,9 @@
 """Decide about the patches that AI agents propose: lnxdev-patch
 
     lnxdev-patch list                                  # the patches that wait for you
-    lnxdev-patch show    PATCH-UART-001                # the bug, its cause, and the change
-    lnxdev-patch approve PATCH-UART-001                # shows the change and asks; needs a terminal
-    lnxdev-patch reject  PATCH-UART-001 "Too slow"
+    lnxdev-patch show    PT-UART-001                # the bug, its cause, and the change
+    lnxdev-patch approve PT-UART-001                # shows the change and asks; needs a terminal
+    lnxdev-patch reject  PT-UART-001 "Too slow"
 
 An AI agent cannot approve its own patch, unless approval = "auto" is set in [patches] of server.toml.
 """

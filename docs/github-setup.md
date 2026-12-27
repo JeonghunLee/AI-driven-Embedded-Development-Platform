@@ -246,7 +246,7 @@ Then add the repository to `~/workspace/mcp/configs/server.toml`:
 ```toml
 [issues]
 repository = "owner/name"
-pipelines = ["hello", "CI-HELLO-001", "CD-HELLO-001"]     # tests with mock need no entry here
+pipelines = ["PL-hello", "CI-HELLO-001", "CD-HELLO-001"]     # tests with mock need no entry here
 repeat = 10               # without a label such as repeat:50
 ```
 

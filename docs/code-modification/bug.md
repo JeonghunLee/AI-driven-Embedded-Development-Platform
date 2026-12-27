@@ -36,7 +36,7 @@ flowchart LR
 
 | Part | Example |
 |---|---|
-| **Name** | `BUG-UART-001`: the group of its test, and the next free number |
+| **Name** | `BG-UART-001`: the group of its test, and the next free number |
 | **Test** | `CT-UART-003`, failed in 1 of 1 runs |
 | **Place in the source** | `main/main.c:31` |
 | **Root cause** | Adds 2 instead of 1 |

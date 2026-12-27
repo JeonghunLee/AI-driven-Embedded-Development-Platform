@@ -73,7 +73,7 @@ A **profiler** measures where the time or the memory goes. Begin with the first 
 | 3. Is it better now? | The same test after the change, with the same number of seconds | Differences of a few percent mean nothing |
 
 ```bash
-lnxdev-pipeline run Board-ESP32-Profile --approved      # memory, tasks, and functions, one after another
+lnxdev-pipeline run PL-ESP32-Profile --approved      # memory, tasks, and functions, one after another
 ```
 
 ### A Profiler in a Fixture

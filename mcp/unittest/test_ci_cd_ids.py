@@ -240,7 +240,7 @@ def test_ids_of_this_repository_are_right(monkeypatch, tmp_path):
     settings.write_text(f'pipelines_dir = "{FIRMWARE.parents[1]}/mcp/pipeline_runner"\n[folders]\nproject = "{tmp_path}"\nmcp = "{tmp_path}"\nprograms = "{tmp_path}"\n')
     monkeypatch.setenv("LNXDEV_MCP_CONFIG", str(settings))
     ci_ids, cd_ids, bad = config.load_ids()
-    assert not bad and "CI-ESP32-001" in ci_ids and cd_ids["CD-ESP32-001"].board == "Board-ESP32"
+    assert not bad and "CI-ESP32-001" in ci_ids and cd_ids["CD-ESP32-001"].board == "BD-ESP32"
 
 
 def test_issue_selects_an_id(server, tmp_path):
@@ -291,8 +291,8 @@ def test_a_patch_record_is_no_source(tmp_path):
     first = commit(tmp_path, "one")
     folder = tmp_path / "project" / "patches"
     folder.mkdir()
-    (folder / "PATCH-UART-001.md").write_text("x")
-    (folder / "PATCH-UART-001.diff").write_text("x")
+    (folder / "PT-UART-001.md").write_text("x")
+    (folder / "PT-UART-001.diff").write_text("x")
     (folder / "PATCHES.md").write_text("x")
     assert source_name(tmp_path / "project") == first
     (folder / "0001-from-somebody.patch").write_text("x")

@@ -91,7 +91,7 @@ Most of the work of an AI agent is a pipeline: a ready one, or one that the agen
 | Runs | All steps in one go, directly with the Linux native tools | One tool of a Sub MCP |
 | Between two steps | Nothing: no Sub MCP, no language model | The agent reads the result and decides |
 | Result | One report at the end; progress in between | The answer of the tool |
-| Example | `hello` 100 times during the night | Read one register after a crash |
+| Example | `PL-hello` 100 times during the night | Read one register after a crash |
 
 | Rule | Detail |
 |---|---|
@@ -438,7 +438,7 @@ An AI agent writes a pipeline as soon as it needs the same steps more than once,
 3. Start it with the command of the runner, or with `run_pipeline`.
 
     ```bash
-    lnxdev-pipeline run smoke -b board-a -n 100   # board-a is in boards of smoke.toml
+    lnxdev-pipeline run smoke -b BD-A -n 100   # BD-A is in boards of smoke.toml
     ```
 
 | Rule | Detail |

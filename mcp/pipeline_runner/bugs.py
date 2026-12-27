@@ -28,7 +28,7 @@ from pipeline_runner.results import redact
 from pipeline_runner.test_results import _values
 from sub_mcp.boards.known_tests import read_tests
 
-BUG_ID, PATCH_ID = re.compile(r"BUG-[A-Z0-9]+-\d{3}"), re.compile(r"PATCH-[A-Z0-9]+-\d{3}")
+BUG_ID, PATCH_ID = re.compile(r"BG-[A-Z0-9]+-\d{3}"), re.compile(r"PT-[A-Z0-9]+-\d{3}")
 RUN_ID = re.compile(r"(\d{8}-\d{6})-[\w.-]+")
 REFERENCE = re.compile(r"(?!/|~)[^\s:|`]+:[1-9]\d*(-[1-9]\d*)?")  # src/uart.c:42, or src/uart.c:42-51
 COMMIT = re.compile(r"[0-9a-f]{7,40}")
@@ -112,7 +112,7 @@ class Records:
                     raise ToolError(f"This is already {bug.bug_id}: the same test and the same place in the source.")
             worst = max((tests[name] for name in chosen), key=lambda test: test["failed"])
             bug = Bug(
-                self._new("BUG", chosen[0].split("-")[1]), "open", title, chosen, worst["mode"], run_id, worst["failed"],
+                self._new("BG", chosen[0].split("-")[1]), "open", title, chosen, worst["mode"], run_id, worst["failed"],
                 worst["failed"] + worst["passed"], root_cause, references, commit, issue, agent, _now(),
             )  # fmt: skip
             self._save(bug)
@@ -133,7 +133,7 @@ class Records:
                 if self.patch(name).state in ("proposed", "approved"):
                     raise ToolError(f"{name} for {bug_id} is not finished yet. Verify or reject it first.")
             patch = Patch(
-                self._new("PATCH", bug_id.split("-")[1]), bug_id, "proposed", summary, diff, agent,
+                self._new("PT", bug_id.split("-")[1]), bug_id, "proposed", summary, diff, agent,
                 [f"{_now()} proposed by {agent}"], bug=bug.title, mode=bug.mode, tests=self._contents(bug),
                 root_cause=bug.root_cause, references=bug.references, issue=bug.issue, failed_run=bug.run_id,
             )  # fmt: skip
@@ -262,7 +262,7 @@ class Records:
 
     def _read(self, pattern: re.Pattern, name: str, folder: str, file: str) -> dict:
         if not pattern.fullmatch(name):
-            raise ToolError(f"{name!r} must look like {'BUG' if pattern is BUG_ID else 'PATCH'}-UART-001.")
+            raise ToolError(f"{name!r} must look like {'BG' if pattern is BUG_ID else 'PT'}-UART-001.")
         try:
             [path] = find(self._results, f"{folder}/{name}/{file}")
             return new_names(json.loads(path.read_text(encoding="utf-8")))
@@ -290,7 +290,7 @@ class Records:
     def _new(self, kind: str, group: str) -> str:
         """The numbers count for all boards, because the patches of all of them are in one project."""
         name = f"{kind}-{group}-[0-9][0-9][0-9]"
-        found = [*find(self._results, f"{'bugs' if kind == 'BUG' else 'patches'}/{name}"), *(self._pages.glob(f"{name}.md") if self._pages else ())]
+        found = [*find(self._results, f"{'bugs' if kind == 'BG' else 'patches'}/{name}"), *(self._pages.glob(f"{name}.md") if self._pages else ())]
         numbers = [int(path.stem[-3:]) for path in found]
         if (number := max(numbers, default=0) + 1) > 999:
             raise ToolError(f"{kind}-{group} has no free number.")
@@ -322,7 +322,7 @@ class Records:
 def bug_page(bug: Bug) -> str:
     rows = [
         ("State", f"**{bug.state}**"), (id_name(bug.test_ids), ", ".join(bug.test_ids)), ("Fixture Mode", bug.mode),
-        ("Failed", f"{bug.failed} of {bug.runs} runs, in {bug.run_id}"), ("ISSUE_ID", f"#{bug.issue}" if bug.issue else ""),
+        ("Failed", f"{bug.failed} of {bug.runs} runs, in {bug.run_id}"), ("GitHub Issue", f"#{bug.issue}" if bug.issue else ""),
         ("Commit with the bug", bug.commit), ("PATCH_ID", ", ".join(bug.patches)), ("Found", f"{bug.found}, by {bug.found_by}"),
     ]  # fmt: skip
     places = "".join(f"- `{place}`\n" for place in bug.references)
@@ -332,7 +332,7 @@ def bug_page(bug: Bug) -> str:
 def patch_page(patch: Patch) -> str:
     rows = [
         ("PATCH_ID", patch.patch_id), ("State", f"**{patch.state}**"), ("BUG_ID", f"{patch.bug_id}: {patch.bug}" if patch.bug else patch.bug_id),
-        ("ISSUE_ID", f"#{patch.issue}" if patch.issue else ""), (id_name(test["test_id"] for test in patch.tests), ", ".join(test["test_id"] for test in patch.tests)),
+        ("GitHub Issue", f"#{patch.issue}" if patch.issue else ""), (id_name(test["test_id"] for test in patch.tests), ", ".join(test["test_id"] for test in patch.tests)),
         ("Fixture Mode", patch.mode), ("Analysis", _cell(patch.root_cause)), ("Source", ", ".join(f"`{place}`" for place in patch.references)),
         ("Fix", patch.summary), ("Commit", patch.commit), ("Failed in", patch.failed_run), ("Verified in", patch.verified_run), ("Tested build", patch.tested),
     ]  # fmt: skip

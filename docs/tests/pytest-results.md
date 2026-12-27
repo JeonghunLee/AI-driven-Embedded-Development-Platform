@@ -51,7 +51,7 @@ Select the **number** to open the issue with the request and the answer, the **C
     | **CT_ID** | The name of a test, such as `CT-JTAG-001`. With `*`, it is a group of tests |
     | **PIPELINE_ID** | The [pipeline](pipeline-results.md) that ran the test as one of its steps. `-` means that the test ran alone |
     | **Category** | What a test looks at: `functional`, `communication`, `timing`, or `debug` |
-    | **Target Board** | The board that was tested |
+    | **BOARD_ID** | The board that was tested |
     | **Mode** | `hil` (hardware in the loop) uses the real board, `mock` only imitates it |
     | **Latest Result** | `passed` or `failed` in the newest job |
     | **Date, Run Time** | When the job started, with a link to its results, and how long all of its runs took. *about*: an older result, for which only the times of the steps are known |

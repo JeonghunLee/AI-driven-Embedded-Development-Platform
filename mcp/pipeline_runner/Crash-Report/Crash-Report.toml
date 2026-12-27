@@ -1,3 +1,0 @@
-# Settings of the pipeline "Crash-Report". Its steps are in Crash-Report.sh.
-device = "sim-1"
-firmware = "crash.elf"

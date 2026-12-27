@@ -301,7 +301,7 @@ def public_page(data: dict, captures: list[tuple[str, str]], more: str = "") -> 
         *([f"| PIPELINE_ID | {data['pipeline']} |"] if data["pipeline"] != data["test_id"] and data.get("kind") != "ci-cd" else []),
         *([f"| {id_name([data['test_id']])} | {data['test_id']} |"] if data["test_id"] else []),
         *([f"| Fixture Mode | {data['fixture_mode']} |"] if data["fixture_mode"] else []),
-        f"| **Target Board** | {data['target_board']} |",
+        f"| **BOARD_ID** | {data['target_board']} |",
         f"| Equipment | {data['equipment']} |",
         *([f"| HW_ID | {', '.join(data['hw_ids'])} |"] if data.get("hw_ids") else []),
         f"| Server | {data['server']} |",

@@ -42,7 +42,7 @@ toolsets = ["issues"]   # add "pull_requests" to use pull requests as well
 # Pipelines listed here run without further approval, so list only those that may.
 [issues]
 repository = "owner/name"
-pipelines = ["server-check", "hello", "Sim-ESP32"]   # virtual ones only
+pipelines = ["PL-server-check", "PL-hello", "PL-Sim-ESP32"]   # virtual ones only
 repeat = 10              # without a label such as repeat:50
 most_repeats = 100       # the highest number in this label
 publish_details = false   # true also posts error lines and the summary to the issue
@@ -62,6 +62,6 @@ publish_details = false   # true also publishes the logs, error lines, and the s
 [patches]
 approval = "ask"        # you approve each one: lnxdev-patch approve <PATCH_ID>. "auto": agents apply patches without asking
 apply = "source"        # change the source. "yocto": only add the patch as a file to a recipe, and name it in SRC_URI
-branch = true           # a new branch such as fix/patch-uart-001; false: the branch that is checked out
+branch = true           # a new branch such as fix/pt-uart-001; false: the branch that is checked out
 commit = false          # true: commit the change and its page in patches/
 push = false            # true: also push the branch; needs commit = true

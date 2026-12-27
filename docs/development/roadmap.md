@@ -46,7 +46,7 @@ flowchart LR
 | **6. Own application** | Your application in `project-main` | CI, CD, CT, and after a real failure [`BUG_ID` and `PATCH_ID`](../code-modification.md), with the first entry in [Patch Results](../tests/patch-results.md) | **Planned** | Your decision what the application does |
 
 !!! tip "Without hardware first"
-    Each new function is tried on the [virtual ESP32](../tools/esp32.md#pipelines) with `Sim-ESP32-Full` where QEMU has it, and only then on the real board.
+    Each new function is tried on the [virtual ESP32](../tools/esp32.md#pipelines) with `PL-Sim-ESP32-Full` where QEMU has it, and only then on the real board.
 
 ## To Be Tried
 

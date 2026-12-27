@@ -16,7 +16,7 @@ body:
 
         **It approves and applies nothing.** Only the owner of the server approves a patch, and the server tests the source that it has.
 
-        **Title:** leave it, or add a few words. It becomes short, for example `[PATCH-REQUEST] PATCH-UART-001: before the release`. Your other choices become labels.
+        **Title:** leave it, or add a few words. It becomes short, for example `[PATCH-REQUEST] PT-UART-001: before the release`. Your other choices become labels.
 
   # Add the name of each new server here: "server" in [db_branch] of its server.toml.
   - type: dropdown
@@ -35,8 +35,8 @@ body:
     id: patch_id
     attributes:
       label: PATCH_ID or BUG_ID
-      description: Such as PATCH-UART-001 or BUG-UART-001. See the [Patch Results](https://jeonghunlee.github.io/MCP-based-Linux-Development-Server/tests/patch-results.html). Choose the server that has it.
-      placeholder: PATCH-UART-001
+      description: Such as PT-UART-001 or BG-UART-001. See the [Patch Results](https://jeonghunlee.github.io/MCP-based-Linux-Development-Server/tests/patch-results.html). Choose the server that has it.
+      placeholder: PT-UART-001
     validations:
       required: true
 

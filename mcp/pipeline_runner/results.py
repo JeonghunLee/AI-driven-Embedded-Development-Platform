@@ -129,7 +129,7 @@ class ResultFolder:
     """<results>/<BOARD_ID>/<RUN_ID> with the files of all repetitions, such as run-001-report.json, and the statistics of all of them in report.json."""
 
     def __init__(self, pipeline: str, results: Path, device: str | None = None, board: str = "", folder: str = NO_BOARD) -> None:
-        """folder is the BOARD_ID, and board how the reports call it, such as "HIL Board-ESP32"."""
+        """folder is the BOARD_ID, and board how the reports call it, such as "HIL BD-ESP32"."""
         self.results, self.folder, self._folder = results, folder, results / folder
         self._pipeline, self._device, self.board = pipeline, device, board
         self._started = 0
@@ -269,7 +269,7 @@ class ResultFolder:
             f"| **Total time** | {describe_time(self.summary['total_seconds'])}, from {_clock(self.summary['started'])} to {_clock(self.summary['ended'])} |",
             f"| Pause between runs | {describe_interval(self.interval)} |",
             *([f"| HW_ID | {', '.join(self.hw_ids)} |"] if self.hw_ids else []),
-            *([f"| ISSUE_ID | #{self.issue} |"] if self.issue else []),
+            *([f"| GitHub Issue | #{self.issue} |"] if self.issue else []),
             f"| Job | {self.path.name} |",
             f"| Directory | {_code(report.directory)} |",
             *(f"| {row} |" for row in build_rows(report.builds)),

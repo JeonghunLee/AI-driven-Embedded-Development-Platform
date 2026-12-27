@@ -11,13 +11,13 @@ pipeline_runner/
 ├── hw_ids.toml            # every HW_ID: the versions of the designs, and their tests
 ├── pipeline_runner.toml   # settings for all pipelines: where the tools are, where to report
 ├── *.py                   # source that runs them, only in the repository
-└── board-a/
-    ├── board-a.toml       # settings of this pipeline: board, firmware
-    ├── board-a.sh         # its steps, from top to bottom
+└── BD-A/
+    ├── BD-A.toml       # settings of this pipeline: board, firmware
+    ├── BD-A.sh         # its steps, from top to bottom
     └── README.md          # what it is for
 ```
 
-Run it with `lnxdev-pipeline run board-a`, and see all of them with `lnxdev-pipeline list`.
+Run it with `lnxdev-pipeline run BD-A`, and see all of them with `lnxdev-pipeline list`.
 
 ## Rules
 
@@ -65,13 +65,13 @@ with which each file of this repetition starts.
 ## Example
 
 ```toml
-# board-a/board-a.toml
-device = "board-a"
+# PL-A/PL-A.toml
+device = "BD-A"
 report = ["local-llm"]
 ```
 
 ```bash
-# board-a/board-a.sh
+# PL-A/PL-A.sh
 on_failure() {
     step supply --power measure
 }

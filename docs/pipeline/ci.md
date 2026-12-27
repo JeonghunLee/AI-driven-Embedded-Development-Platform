@@ -55,7 +55,7 @@ flowchart LR
 | **Is memory used rightly?** | `step memory --with memcheck build/test_ring` | Leaks, and access outside the memory |
 | **Do threads disturb each other?** | `step threads --with helgrind build/test_ring` | Data that is used without a lock |
 
-Ready examples: `Firmware-Size`, and `C-Check` with all of them, see [Pipeline Runner](../tools/pipeline.md#configure).
+Ready examples: `PL-Firmware-Size`, and `PL-C-Check` with all of them, see [Pipeline Runner](../tools/pipeline.md#configure).
 
 ## Define a CI_ID
 

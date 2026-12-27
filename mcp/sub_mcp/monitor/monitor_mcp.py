@@ -36,7 +36,7 @@ class Monitor:
     """What was found, and what has changed since the last look."""
 
     problems: dict[str, str] = field(default_factory=dict)  # by the name of the MCP
-    stalled: dict[str, str] = field(default_factory=dict)  # by the resource, such as "pipeline/hello in /home/me/project"
+    stalled: dict[str, str] = field(default_factory=dict)  # by the resource, such as "pipeline/PL-hello in /home/me/project"
     _events: list[dict] = field(default_factory=list)
     _restarts: dict[tuple[str, str], int] | None = None
     _progress: dict[tuple[str, str], tuple[str, float]] = field(default_factory=dict)

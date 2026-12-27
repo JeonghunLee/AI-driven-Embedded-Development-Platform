@@ -53,7 +53,7 @@ flowchart LR
     | **Label** | A small colored mark on an issue. Here, labels are the settings of the test and show its state |
     | **Runner** | `lnxdev-mcp-issues` on your server: it looks for the label `test:repeat` and runs the test |
     | **CT_ID** | The name of a test, such as `CT-UART-001` |
-    | **PIPELINE_ID** | The name of a pipeline, such as `Board-ESP32`: several steps one after another, with its own tests |
+    | **PIPELINE_ID** | The name of a pipeline, such as `PL-ESP32`: several steps one after another, with its own tests |
     | **Failure rate** | How many of the runs failed. The range behind it shows how sure this number is |
 
 !!! question "Why is this important"
@@ -83,7 +83,7 @@ The five forms ask for different [IDs](../ids.md#all-ids), and each one has only
 !!! info "Hardware Request: files, not boards"
     The [checks of a design](../hardware/overview.md) read its files in the repository, so they need no board and no entry in the settings. One run is usually enough. For a real board, use the CT Request.
 
-    `PCB-Check` (from the circuit diagram to the files for the factory) and `FPGA-Check` have several steps, so they are in the Pipeline Request.
+    `PL-PCB-Check` (from the circuit diagram to the files for the factory) and `PL-FPGA-Check` have several steps, so they are in the Pipeline Request.
 
 !!! info "Patch Request: the same test again"
     | Step | What the server does |
@@ -179,7 +179,7 @@ Each server looks for its own issues. A new one, here `Server-Lab`, needs a name
 
 <br/>
 
-The title of a request is short: only the CT_ID, such as `[CT-REQUEST] CT-UART-001`, or the pipeline, such as `[PIPELINE-REQUEST] hello`. The labels have the pipeline, the mode, the number of runs, and the result. So the search of GitHub finds each request:
+The title of a request is short: only the CT_ID, such as `[CT-REQUEST] CT-UART-001`, or the pipeline, such as `[PIPELINE-REQUEST] PL-hello`. The labels have the pipeline, the mode, the number of runs, and the result. So the search of GitHub finds each request:
 
 | Find | Search |
 |---|---|
@@ -188,7 +188,7 @@ The title of a request is short: only the CT_ID, such as `[CT-REQUEST] CT-UART-0
 | All hardware requests | [`is:issue label:hardware-request`](https://github.com/JeonghunLee/MCP-based-Linux-Development-Server/issues?q=is%3Aissue+label%3Ahardware-request) |
 | All patch requests | [`is:issue label:patch-request`](https://github.com/JeonghunLee/MCP-based-Linux-Development-Server/issues?q=is%3Aissue+label%3Apatch-request) |
 | One CT_ID | [`is:issue in:title "CT-UART-001"`](https://github.com/JeonghunLee/MCP-based-Linux-Development-Server/issues?q=is%3Aissue+in%3Atitle+%22CT-UART-001%22) |
-| One pipeline | [`is:issue label:"pipeline:hello"`](https://github.com/JeonghunLee/MCP-based-Linux-Development-Server/issues?q=is%3Aissue+label%3A%22pipeline%3Ahello%22) |
+| One pipeline | [`is:issue label:"pipeline:PL-hello"`](https://github.com/JeonghunLee/MCP-based-Linux-Development-Server/issues?q=is%3Aissue+label%3A%22pipeline%3APL-hello%22) |
 | One CI_ID or CD_ID | [`is:issue in:title "CI-ESP32-001"`](https://github.com/JeonghunLee/MCP-based-Linux-Development-Server/issues?q=is%3Aissue+in%3Atitle+%22CI-ESP32-001%22) |
 | One group of tests | [`is:issue in:title "CT-FTDI"`](https://github.com/JeonghunLee/MCP-based-Linux-Development-Server/issues?q=is%3Aissue+in%3Atitle+%22CT-FTDI%22) |
 | One server | [`is:issue label:"server:Server-JH"`](https://github.com/JeonghunLee/MCP-based-Linux-Development-Server/issues?q=is%3Aissue+label%3A%22server%3AServer-JH%22) |

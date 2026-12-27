@@ -65,9 +65,9 @@ A `CD_ID` names a board and the `CI_ID` whose build it gets. These are ready:
 
 | CD_ID | What it does | Build of | Board |
 |---|---|---|---|
-| `CD-ESP32-001` | Firmware onto the real ESP32, through JTAG | CI-ESP32-001 | **Board-ESP32** (real) |
-| `CD-ESP32-002` | Firmware onto the virtual ESP32 | CI-ESP32-002 | Sim-ESP32 (virtual) |
-| `CD-HELLO-001` | Example firmware onto the virtual board | CI-HELLO-001 | sim-1 (virtual) |
+| `CD-ESP32-001` | Firmware onto the real ESP32, through JTAG | CI-ESP32-001 | **BD-ESP32** (real) |
+| `CD-ESP32-002` | Firmware onto the virtual ESP32 | CI-ESP32-002 | BD-Sim-ESP32 (virtual) |
+| `CD-HELLO-001` | Example firmware onto the virtual board | CI-HELLO-001 | BD-Sim-1 (virtual) |
 
 <!-- /ids -->
 
@@ -77,7 +77,7 @@ They are in the same file as the `CI_ID`s, `mcp/pipeline_runner/ci_cd_ids.toml`:
 [CD-HELLO-001]
 description = "Example firmware onto the virtual board"
 build = "CI-HELLO-001"
-board = "sim-1"
+board = "BD-Sim-1"
 steps = ["boot --expect tick"]
 ```
 
@@ -100,7 +100,7 @@ lnxdev-pipeline run CD-HELLO-001@6a48ae7    # the build of this commit
     ```toml
     [CD-APP-001]
     build = "CI-APP-001"
-    board = "Board-Linux"
+    board = "BD-Linux"
     steps = ["copy scp build/app root@board.example:/usr/bin/"]
     ```
 
@@ -122,7 +122,7 @@ A wrong setting can write the wrong firmware onto a board. Each `CD_ID` therefor
 [CD-ESP32-001.flash]
 method = "openocd"
 chip = "esp32"
-config = "Board-ESP32.cfg"
+config = "BD-ESP32.cfg"
 speed_khz = 1000
 ```
 
