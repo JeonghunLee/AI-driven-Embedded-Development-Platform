@@ -1,0 +1,229 @@
+{
+  "run_id": "20261228-013533-PL-ESP32-Radio",
+  "server": "Server-JH",
+  "kind": "pipeline",
+  "pipeline": "PL-ESP32-Radio",
+  "test_id": "",
+  "fixture_mode": "",
+  "board": "HIL BD-ESP32",
+  "target_board": "BD-ESP32",
+  "equipment": "wifi-sniffer",
+  "hw_ids": [],
+  "source": "not in Git yet",
+  "environment": {
+    "Server": "Server-JH",
+    "Server OS": "Ubuntu 24.04.3 LTS, x86_64, kernel 6.6.87.2-microsoft-standard-WSL2",
+    "Server hardware": "Intel(R) Core(TM) i7-9750H CPU @ 2.60GHz, 12 threads, 16 GiB, WSL on a Windows PC",
+    "Server software": "v0.16.1 + 14 commits (2ccf2d7)",
+    "**BOARD_ID**": "BD-ESP32",
+    "HW_ID": "-",
+    "Source of the board": "not in Git yet",
+    "Equipment": "wifi-sniffer",
+    "Fixture Mode": "hil"
+  },
+  "interval_seconds": 0,
+  "builds": {},
+  "ci_cd": {},
+  "started": "2026-12-28T01:35:33+09:00",
+  "ended": "2026-12-28T01:38:10+09:00",
+  "total_seconds": 157.7,
+  "last_run_seconds": 54.6,
+  "statistics": {
+    "runs": 3,
+    "failed_runs": 0,
+    "failure_percent": 0.0,
+    "lowest_percent": 0,
+    "highest_percent": 56.2,
+    "failures_by_step": {}
+  },
+  "failed_steps": [],
+  "last_run": [
+    {
+      "step": "test.alive",
+      "status": "passed",
+      "seconds": 0.8,
+      "values": {},
+      "started": "2026-12-28T01:37:16+09:00",
+      "log": "run-003-test-alive.log",
+      "json": "run-003-test-alive.json",
+      "tests": []
+    },
+    {
+      "step": "test.sniffer",
+      "status": "passed",
+      "seconds": 18.8,
+      "values": {},
+      "started": "2026-12-28T01:37:17+09:00",
+      "log": "run-003-test-sniffer.log",
+      "json": "run-003-test-sniffer.json",
+      "tests": [
+        "CT-SNIFFER-001"
+      ]
+    },
+    {
+      "step": "test.radio",
+      "status": "passed",
+      "seconds": 8.6,
+      "values": {},
+      "started": "2026-12-28T01:37:36+09:00",
+      "log": "run-003-test-radio.log",
+      "json": "run-003-test-radio.json",
+      "tests": [
+        "CT-ESP32-002"
+      ]
+    },
+    {
+      "step": "test.signal",
+      "status": "passed",
+      "seconds": 11.6,
+      "values": {},
+      "started": "2026-12-28T01:37:46+09:00",
+      "log": "run-003-test-signal.log",
+      "json": "run-003-test-signal.json",
+      "tests": [
+        "CT-SNIFFER-002"
+      ]
+    },
+    {
+      "step": "test.repeats",
+      "status": "passed",
+      "seconds": 11.6,
+      "values": {},
+      "started": "2026-12-28T01:37:59+09:00",
+      "log": "run-003-test-repeats.log",
+      "json": "run-003-test-repeats.json",
+      "tests": [
+        "CT-SNIFFER-003"
+      ]
+    }
+  ],
+  "tests": {
+    "CT-ESP32-002": {
+      "mode": "hil",
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 5.328,
+      "values": {
+        "networks": [
+          6,
+          7,
+          7
+        ],
+        "strongest_dbm": [
+          -39,
+          -39,
+          -39
+        ]
+      },
+      "description": "The radio of the ESP32 receives Wi-Fi networks, without joining one or showing its name",
+      "category": "communication",
+      "fixture_id": "FIXTURE-020",
+      "picture": "",
+      "sources": "",
+      "why": "",
+      "measured": "",
+      "terms": {},
+      "hw_ids": []
+    },
+    "CT-SNIFFER-001": {
+      "mode": "hil",
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 14.036,
+      "values": {
+        "frames": [
+          6738,
+          6763,
+          6738
+        ],
+        "skipped_at_the_start_bytes": [
+          0,
+          0,
+          0
+        ]
+      },
+      "description": "Receive Wi-Fi frames through USB: complete, in the order of time, and only of the chosen channel",
+      "category": "communication",
+      "fixture_id": "FIXTURE-026",
+      "picture": "",
+      "sources": "",
+      "why": "",
+      "measured": "",
+      "terms": {},
+      "hw_ids": []
+    },
+    "CT-SNIFFER-002": {
+      "mode": "hil",
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 7.045,
+      "values": {
+        "frames": [
+          3288,
+          3292,
+          3292
+        ],
+        "signal_dbm": [
+          -41.0793795620438,
+          -41.05079075425791,
+          -41.058019441069256
+        ],
+        "weakest_dbm": [
+          -42,
+          -42,
+          -42
+        ]
+      },
+      "description": "Hear the target board, and measure how strong its signal is",
+      "category": "functional",
+      "fixture_id": "FIXTURE-026",
+      "picture": "The signal of the board over time. Closer to 0 is stronger: -50 dBm is good, and below -80 dBm frames get lost. A sudden step means that the board, its antenna, or something between them has moved.",
+      "sources": "",
+      "why": "",
+      "measured": "",
+      "terms": {},
+      "hw_ids": []
+    },
+    "CT-SNIFFER-003": {
+      "mode": "hil",
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 7.039,
+      "values": {
+        "to_everyone": [
+          98,
+          100,
+          98
+        ],
+        "without_answer": [
+          3177,
+          3188,
+          3177
+        ],
+        "to_everyone_repeated_percent": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "without_answer_repeated_percent": [
+          96.85237645577588,
+          96.86323713927227,
+          96.85237645577588
+        ]
+      },
+      "description": "The target board sends a frame again when nobody answers, and never one that is for everyone",
+      "category": "functional",
+      "fixture_id": "FIXTURE-026",
+      "picture": "",
+      "sources": "",
+      "why": "",
+      "measured": "",
+      "terms": {},
+      "hw_ids": []
+    }
+  }
+}

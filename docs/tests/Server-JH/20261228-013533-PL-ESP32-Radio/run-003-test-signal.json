@@ -1,0 +1,47 @@
+{
+  "run_id": "20261228-013533-PL-ESP32-Radio",
+  "server": "Server-JH",
+  "started": "2026-12-28T01:37:46+09:00",
+  "step": "test.signal",
+  "status": "passed",
+  "seconds": 11.6,
+  "values": {},
+  "tests": {
+    "CT-SNIFFER-002": {
+      "mode": "hil",
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 7.045,
+      "values": {
+        "frames": [
+          3288,
+          3292,
+          3292
+        ],
+        "signal_dbm": [
+          -41.0793795620438,
+          -41.05079075425791,
+          -41.058019441069256
+        ],
+        "weakest_dbm": [
+          -42,
+          -42,
+          -42
+        ]
+      },
+      "description": "Hear the target board, and measure how strong its signal is",
+      "category": "functional",
+      "fixture_id": "FIXTURE-026",
+      "picture": "The signal of the board over time. Closer to 0 is stronger: -50 dBm is good, and below -80 dBm frames get lost. A sudden step means that the board, its antenna, or something between them has moved.",
+      "sources": "",
+      "why": "",
+      "measured": "",
+      "terms": {},
+      "hw_ids": []
+    }
+  },
+  "failure": "",
+  "issues": [],
+  "log": "run-003-test-signal.log"
+}

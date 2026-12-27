@@ -1,0 +1,6 @@
+.                                                                        [100%]
+PASS CT-SNIFFER-002 HIL
+  frames 3292
+  signal_dbm -41.058019441069256
+  weakest_dbm -42
+1 passed in 9.35s
