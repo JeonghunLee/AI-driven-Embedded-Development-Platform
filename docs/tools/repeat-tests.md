@@ -203,6 +203,9 @@ Do it once, step by step, in [Setup GitHub](../github-setup.md).
 | Behavior | Detail |
 |---|---|
 | Result | A comment with one row for each test: what it checks, its result, and a link to its values. Below are the failure rate with its likely range (95 % confidence), the board, and the pictures. A pipeline also lists its steps |
+| **State** | One label at a time: `test:repeat`, `test:running`, then `test:passed` or `needs-agent`. New runs replace the earlier result; the comments keep both |
+| Open or closed | The server never closes an issue. Close it yourself when you have read the answer |
+| Without `test:repeat` | Nothing runs, and the issue has no answer. The form alone starts nothing |
 | Times | How long the request waited for the server, and how long the runs and the report took |
 | **Links** | The CT_IDs link to the page of this job on this site, and the first line to the index of all [Execution Results](../tests/index.md). Each result page leads back to this index. It needs `[db_branch]` in `server.toml` |
 | Full report | `result/<BOARD_ID>/reports`, with the failures and the summary, if `result_dir` is set; the logs of each run are in `result/<BOARD_ID>/<RUN_ID>` |

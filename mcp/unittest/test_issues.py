@@ -133,6 +133,13 @@ def test_failures_are_counted(run, tmp_path):
     assert "No [local_llm] table" in report.read_text()
 
 
+def test_an_issue_that_runs_again_loses_its_earlier_result(run):
+    _, edits, _ = run(["pipeline:flaky", "test:passed"])
+    assert edits == [["pipeline:flaky", "test:running"], ["needs-agent", "pipeline:flaky"]]
+    _, edits, _ = run(["pipeline:good", "needs-agent"])
+    assert edits[-1] == ["pipeline:good", "test:passed"]
+
+
 def test_number_of_runs_in_a_label(run):
     _, _, [comment] = run(["pipeline:good", "repeat:3"])
     assert "Test Result: 3 of 3 runs passed" in comment

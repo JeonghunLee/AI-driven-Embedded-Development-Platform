@@ -36,7 +36,7 @@ flowchart LR
 | Commit | - | - | Only for a `CD_ID` alone: an older build | The newest build |
 | Number of runs | Yes | Yes | Yes | `10` |
 | Pause between runs (seconds) | Yes | Yes | Yes | `0` |
-| Branch / Tag / Commit | Yes | Yes | - | Has to be filled in |
+| Branch / Tag / Commit | Yes | Yes | - | `main` |
 | Purpose (optional) | Yes | Yes | Yes | Empty |
 | Report Outputs | Yes | Yes | Yes | None |
 
@@ -72,7 +72,7 @@ flowchart LR
 | `test:passed` | Runner | Every run passed |
 | `needs-agent` | Runner | At least one run failed, or the runs were interrupted |
 
-To repeat the tests, add `test:repeat` again.
+To repeat the tests, add `test:repeat` again. The earlier `test:passed` or `needs-agent` is then removed.
 
 !!! success "Next"
     Ask for a test: [GitHub Issue-driven Workflow](../tools/repeat-tests.md).

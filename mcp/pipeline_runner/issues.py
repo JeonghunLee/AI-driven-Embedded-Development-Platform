@@ -114,7 +114,8 @@ def comment(config: IssuesConfig, number: int, text: str) -> None:
 def change_labels(config: IssuesConfig, number: int, remove: str, add: str = "") -> None:
     """The GitHub MCP sets all labels at once, so read them again: someone may have changed them during the runs."""
     answer = github.call("issue_read", config.repository, method="get_labels", issue_number=number)
-    labels = {label["name"] for label in answer["labels"]} - {remove} | ({add} if add else set())
+    old = {remove, RUNNING, PASSED, NEEDS_AGENT} if add else {remove}  # an issue has one state: not the result of earlier runs as well
+    labels = {label["name"] for label in answer["labels"]} - old | ({add} if add else set())
     github.call("issue_write", config.repository, method="update", issue_number=number, labels=sorted(labels))
 
 
