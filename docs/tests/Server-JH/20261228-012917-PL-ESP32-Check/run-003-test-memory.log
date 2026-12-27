@@ -1,0 +1,5 @@
+tick 58
+tick 59
+#tick 60
+!test memory
+memory free=262020 lowest=262020 largest=13107
