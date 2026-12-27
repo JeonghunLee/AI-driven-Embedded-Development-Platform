@@ -165,7 +165,7 @@ A self-hosted runner of GitHub Actions runs fixed steps on a computer with board
 | Find out why firmware crashed | [Crash Analysis](tools/crash-analysis.md) |
 | Find slow code | [Profilers](test-framework/profiler.md) |
 | Build, flash, and test in one go | [Pipeline Runner](tools/pipeline.md) |
-| Repeat tests from a GitHub issue | [GitHub Issue-driven Testing](tools/repeat-tests.md) |
+| Repeat tests from a GitHub issue | [GitHub Issue-driven Workflow](tools/repeat-tests.md) |
 | **See how work reaches the board** | [Target Board](target-board.md) |
 | Hand work to a local LLM | [Local LLM](tools/local-llm.md) |
 | Understand the parts | [Main MCP](tools/main-mcp.md), [Sub MCP](tools/sub-mcp.md), [Pipeline Plan](pipeline-plan.md) |

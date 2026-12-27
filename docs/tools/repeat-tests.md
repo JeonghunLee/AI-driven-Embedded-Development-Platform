@@ -1,8 +1,8 @@
-# GitHub Issue-driven Testing
+# GitHub Issue-driven Workflow
 
 <br/>
 
-!!! abstract "GitHub Issue-driven Testing"
+!!! abstract "GitHub Issue-driven Workflow"
     Label a GitHub issue to run a [test](../pytest_framework.md) or a [pipeline](pipeline.md) many times and find failures that happen only sometimes.
     The [Local LLM](local-llm.md) groups the failures, and an AI agent analyzes only the issues that need it.
 
@@ -71,6 +71,40 @@ Both also have the server, the number of runs, and the pause. An issue with the 
 | `needs-agent` | Runner | At least one run failed, or the runs were interrupted |
 
 To repeat the tests, add `test:repeat` again.
+
+## BUILD ID in an Issue
+
+<br/>
+
+**Planned.** Both forms get a field for a [BUILD ID](../pipeline/overview.md#build-id), which may stay empty:
+
+| Form | Field is empty | With a BUILD ID |
+|---|---|---|
+| **Pipeline Request** | CI builds the source, and the answer names the new BUILD ID | **CI is skipped.** CD deploys this build, then CT tests it |
+| **Test Request** with `hil` | The test uses the firmware that is on the board, and the answer names it | The test starts only if this build is on the board |
+
+```mermaid
+flowchart LR
+    I1["Issue 1 <br/> Pipeline ID"] --> A1["Answer <br/> BUILD ID, result"]
+    A1 -->|copy the BUILD ID| I2["ISSUE 2 <br/> BUILD ID"]
+    I2 --> A2["Answer <br/> the same build, <br/> tested again"]
+
+    classDef entry fill:#1c7ed633,stroke:#1c7ed6,stroke-width:2px
+    classDef result fill:#2f9e4433,stroke:#2f9e44,stroke-width:2px
+    classDef focus fill:#f08c0066,stroke:#f08c00,stroke-width:4px,font-weight:bold
+    class I1 entry
+    class A1,A2 result
+    class I2 focus
+```
+
+!!! info "How to read the picture"
+    | In the picture | Meaning |
+    |---|---|
+    | **Issue 1** | Asks for a pipeline as today. The answer tells which build was made and tested |
+    | **Issue 2** | Asks for the same build again, for example 100 times during the night |
+
+!!! warning "Text of an issue is never trusted"
+    The server accepts only a BUILD ID that has the right form and that it has built itself. Real boards still need `hil = true` in `[issues]`, and a maintainer who adds `test:repeat`.
 
 !!! example "Screen: a request and its answer"
     [Issue 8](https://github.com/JeonghunLee/MCP-based-Linux-Development-Server/issues/8), from the top to the bottom. It is from before single tests had no pipeline any more, so it still shows the pipeline `ct`.
