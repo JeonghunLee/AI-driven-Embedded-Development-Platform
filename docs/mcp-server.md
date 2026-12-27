@@ -253,6 +253,16 @@ Install the agent first, as in [Setup AI Agents](agent-setup.md). Replace `dev-s
     claude mcp add lnxdev -- wsl.exe -d Ubuntu -- /home/USER/.local/bin/lnxdev-agent_mcp
     ```
 
+!!! info "Who does what"
+    | Part | Job |
+    |---|---|
+    | `ssh` on your PC | The agent starts it. It connects to the server, and passes input and output on |
+    | `sshd` on the server | The package `openssh-server` of Ubuntu. It checks your key, and starts `lnxdev-agent_mcp` |
+    | `lnxdev-agent_mcp` | Speaks only STDIO, and does not know that SSH is in between |
+    | `wsl.exe` | Takes the place of SSH when the server is a WSL on the same PC |
+
+    Until now, agents were only connected with `wsl.exe`. The way through SSH is ready, but **not tried yet**.
+
 !!! warning "SSH key login"
     SSH must log in with a key, because STDIO cannot answer a password prompt. Set it up in [PC to Server](#pc-to-server).
 
