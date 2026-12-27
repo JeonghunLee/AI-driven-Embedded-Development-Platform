@@ -1,0 +1,2 @@
+lsusb: /usr/bin/lsusb
+warning: gtkwave is not installed: window for .vcd files

@@ -1,0 +1,27 @@
+The Main MCP is running.
+pipeline/PL-server-check in ~/workspace/project-main: pipeline, no board, since 2026-12-27T15:49:05+00:00, run-003 of 3, test.main-mcp, running for 2 s
+
+Latest results:
+  passed  PL-server-check, no board: 0 of 2 runs failed, ~/workspace/result/no-board/20261228-004902-PL-server-check
+  passed  PL-hello, MOCK BD-Sim-1: 0 of 3 runs failed, ~/workspace/result/BD-Sim-1/20261228-004834-PL-hello
+  passed  CI-ESP32-001, no board: 0 of 1 runs failed, ~/workspace/result/BD-ESP32/20261228-004804-CI-ESP32-001
+  passed  CD-ESP32-001, HIL BD-ESP32: 0 of 1 runs failed, ~/workspace/result/BD-ESP32/20261228-004753-CD-ESP32-001
+  passed  CI-ESP32-001, no board: 0 of 1 runs failed, ~/workspace/result/BD-ESP32/20261228-004741-CI-ESP32-001
+
+Sub MCPs:
+  pipeline  Build MCP
+            used by pipeline/PL-server-check in ~/workspace/project-main, run-003 of 3, test.main-mcp, running for 2 s
+  idle      Profiling MCP
+  pipeline  Debug MCP
+            used by pipeline/PL-server-check in ~/workspace/project-main, run-003 of 3, test.main-mcp, running for 2 s
+  idle      Target Board MCP BD-Sim-1
+  idle      Target Board MCP BD-ESP32 (same hardware as ft2232)
+  idle      Target Board MCP BD-Sim-ESP32
+  idle      Target Board MCP BD-ESP32-S3 (same hardware as wifi-sniffer)
+  idle      Target Board MCP BD-Sim-Linux
+  idle      Equipment MCP digilent
+  idle      Equipment MCP ft2232 (same hardware as BD-ESP32)
+  idle      Equipment MCP wifi-sniffer (same hardware as BD-ESP32-S3)
+  idle      Local LLM MCP
+  idle      Monitor MCP
+            process running for 5 min 37 s
