@@ -1,0 +1,75 @@
+{
+  "run_id": "20261228-010836-board-test",
+  "server": "Server-JH",
+  "started": "2026-12-28T01:08:41+09:00",
+  "step": "test.tests",
+  "status": "passed",
+  "seconds": 2.2,
+  "values": {},
+  "tests": {
+    "CT-SYSTEM-001": {
+      "mode": "mock",
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 0.0,
+      "values": {
+        "links_checked": [
+          4,
+          4,
+          4
+        ],
+        "uart_error": [
+          3.6168981481902543e-06,
+          3.6168981481902543e-06,
+          3.6168981481902543e-06
+        ],
+        "uart_jitter": [
+          0.00021701388888888888,
+          0.00021701388888888888,
+          0.00021701388888888888
+        ],
+        "usb_bus_voltage": [
+          5.0,
+          5.0,
+          5.0
+        ],
+        "network_latency_ms": [
+          1.25,
+          1.25,
+          1.25
+        ],
+        "integrity_error": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "description": "Check every interface and instrument in one system test",
+      "category": "functional",
+      "fixture_id": "FIXTURE-010",
+      "picture": "",
+      "sources": "",
+      "why": "",
+      "measured": "",
+      "terms": {},
+      "hw_ids": []
+    }
+  },
+  "failure": "",
+  "issues": [
+    {
+      "level": "error",
+      "line": 4,
+      "count": 1,
+      "text": "uart_error 3.6168981481902543e-06"
+    },
+    {
+      "level": "error",
+      "line": 8,
+      "count": 1,
+      "text": "integrity_error 0.0"
+    }
+  ],
+  "log": "run-003-test-tests.log"
+}
