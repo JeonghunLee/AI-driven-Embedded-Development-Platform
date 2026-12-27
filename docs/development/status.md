@@ -25,7 +25,7 @@
 | [Skill for the settings](../workspace.md#skill-for-the-settings), so that agents can make the settings files | Works | Claude Code has found and read it. **Not tried** with Codex |
 | **[Sub MCPs](../tools/sub-mcp.md)**: build, boards, debug, profiling, equipment | Works | **Real** boards; see the instruments below |
 | [Local LLM](../tools/local-llm.md) | Works | Ollama on the server |
-| [GitHub MCP](../tools/github-mcp.md), and [tests from issues](../tools/repeat-tests.md) | Works | **Real** boards. All real requests have passed, so a real failure with `needs-agent` and a summary of the local LLM was only tried with an imitated GitHub |
+| [GitHub MCP](../tools/github-mcp.md), and [tests from issues](../tools/repeat-tests.md) | Works | **Real** boards. Real requests have passed, and some have failed and got `needs-agent`, such as 1 of 10 runs of `CT-SNIFFER-002`. The summary of the local LLM in such an answer was only tried with an imitated GitHub |
 | An issue that is [kept by the Main MCP](../tools/repeat-tests.md): interrupted runs, no internet | Works | An imitated GitHub |
 
 ## CI, CD, and CT
