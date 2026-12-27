@@ -329,7 +329,7 @@ flowchart LR
 |---|---|
 | **Kernel** | `get_kernel_log`, `get_kernel_state`, see [Kernel Analysis](../linux-analysis.md#kernel-analysis) |
 | **App** | `get_cpu_profile`, `get_memory_usage`, see [App Analysis](../linux-analysis.md#app-analysis) |
-| **Firmware** | `profile_firmware`, see [Profiler](../test-framework/profiler.md) |
+| **Firmware** | `profile_firmware`, see [Profilers](../test-framework/profiler.md) |
 
 For a board, the jobs run in its Target Board MCP, because only one process can use its console.
 
@@ -566,7 +566,27 @@ lnxdev-thermal load.csv --before idle.csv --area cpu=48,38,24,24 --limit 60 --sv
 | `--limit 60` | `hot_spots`: the number of places above 60 °C, with a list |
 | `--svg board.svg` | A picture with the areas and the hottest place |
 
-In a pipeline, the numbers can have limits, so a board that gets too hot fails the step:
+##### Name the Hot Part
+
+With the layout of KiCad, every hot place gets the name of its part. KiCad does not have to be installed on the server.
+
+```bash
+lnxdev-thermal load.csv -b board.kicad_pcb -p U1 --limit 60
+```
+
+| Option | Default | What it does |
+|---|---|---|
+| **`-b board.kicad_pcb`** (`--board`) | None | Names the part at each hot place, such as `80.00 at x=31 y=22, 12 pixels, U1 (Regulator)`, or the nearest part with its distance |
+| `-p U1` (`--part`) | None | The temperature of this part, for `--max`. No pixels have to be counted. Repeat it for each part |
+| `-v 10,5,140,110` (`--view`) | The board fills the image | Where the board is in the image: x, y, width, and height in pixels |
+| `-s bottom` (`--side`) | `top` | The side that the camera sees |
+
+!!! warning "The camera must look straight at the board"
+    A turned or slanted board gives the wrong names. The place of a part is the rectangle around its pads, so check it in the picture of `--svg` first.
+
+##### In a Pipeline
+
+The numbers can have limits, so a board that gets too hot fails the step:
 
 ```bash
 step heat --max cpu=85 --max hot_spots=1 lnxdev-thermal load.csv --area cpu=48,38,24,24 --limit 60

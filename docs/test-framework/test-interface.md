@@ -1,8 +1,8 @@
-# Test Interface
+# Test Interfaces
 
 <br/>
 
-!!! abstract "Test Interface"
+!!! abstract "Test Interfaces"
     The connection to the **target board**: a test sends data through it and reads the answer.
     The same test works with an imitated board (`mock`) and a real one (`hil`). [Fixtures](fixtures.md) connect it.
 

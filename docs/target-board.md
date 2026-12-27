@@ -1,8 +1,8 @@
-# Target Board
+# Target Boards
 
 <br/>
 
-!!! abstract "Target Board"
+!!! abstract "Target Boards"
     How work really reaches the board. There are **two ways**, and both start at the [Main MCP](tools/main-mcp.md): **1. Main MCP → Pipeline** and **2. Main MCP → Sub MCP**.
     Claude Code, Codex, and the [Local LLM](tools/local-llm.md) all use the same two ways.
 

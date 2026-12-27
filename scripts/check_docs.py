@@ -14,8 +14,8 @@ from collections import Counter
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-OLD_WORDS = {"Set Up": "Setup", "Set up": "Setup, or Create", "Supported Tests": "Pytest", "Repeat Tests]": "Repeat with GitHub Issues]"}
-MENU_NAMES = {"Pipeline": "Pipeline Runner", "Workspace": "Check Workspace", "Profiling": "Profiler"}  # or in small letters
+OLD_WORDS = {"Set Up": "Setup", "Set up": "Setup, or Create", "Supported Tests": "Pytest", "Repeat Tests]": "GitHub Issue-driven Testing]", "Repeat with GitHub Issues": "GitHub Issue-driven Testing"}
+MENU_NAMES = {"Pipeline": "Pipeline Runner", "Workspace": "Check Workspace", "Profiling": "Profilers"}  # or in small letters
 
 
 def read(path: str | Path) -> str:

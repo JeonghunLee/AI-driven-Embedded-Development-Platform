@@ -71,7 +71,7 @@ The page of each server has four sections for its settings, with the values that
 | **Settings**: GitHub MCP | `server.toml`, `[github]` | See [GitHub MCP](../tools/github-mcp.md) |
 | **Setup Target Board** | `devices.toml` | See [Target Board](../target-board.md) |
 | **Setup Equipment** | `pytest.test_equipments.<name>.toml` | See [Test Equipment](../test-framework/test-equipment.md) |
-| **Setup Interface** | `devices.toml`: `serial`, `openocd`, `ssh`, and `power` of a board | See [Test Interface](../test-framework/test-interface.md) |
+| **Setup Interface** | `devices.toml`: `serial`, `openocd`, `ssh`, and `power` of a board | See [Test Interfaces](../test-framework/test-interface.md) |
 
 After a change, run `lnxdev-config --server --publish`, so that the page shows it.
 

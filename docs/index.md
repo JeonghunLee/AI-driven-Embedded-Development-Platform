@@ -49,7 +49,7 @@ This server takes over the tests, with the same Test IDs, and adds what is aroun
 | Steps | Tests | Build, deploy, flash, tests, and checks after a failure, in a [pipeline](tools/pipeline.md) |
 | **Who corrects the code** | A person, or an agent on the same PC | **The AI agent, each time with the approval of the user**: it changes the source, and then CI/CD/CT runs. If something fails, it proposes the next change |
 | **Start from outside** | A GitHub issue, on a self-hosted runner | **A [GitHub issue](tools/repeat-tests.md) starts the CT on this server**, also many times, and the result comes back as a comment |
-| Tools | Interfaces, instruments, and fixtures | The same, and [Test Tools](test-framework/test-tools.md) such as GDB and `tcpdump`, and a [Profiler](test-framework/profiler.md) |
+| Tools | Interfaces, instruments, and fixtures | The same, and [Test Tools](test-framework/test-tools.md) such as GDB and `tcpdump`, and a [Profilers](test-framework/profiler.md) |
 | Result | Pass or fail, with a report | Also how likely a failure is, and what points to its cause |
 
 See [Pytest](pytest_framework.md) for all tests that came from there.
@@ -143,7 +143,7 @@ A self-hosted runner of GitHub Actions runs fixed steps on a computer with board
 | After a failure | The job ends | `on_failure` measures at once, and the agent can keep the board and debug it with GDB |
 | Next step | Fixed in the workflow | The agent decides from the result |
 | Rare failures | One run for each start | Repeats only the tests, and tells how likely the failure is |
-| Linux tools | What the workflow has written down | `perf`, Valgrind, `strace`, GDB, `tcpdump`, `/proc`, see [Test Tools](test-framework/test-tools.md) and [Profiler](test-framework/profiler.md) |
+| Linux tools | What the workflow has written down | `perf`, Valgrind, `strace`, GDB, `tcpdump`, `/proc`, see [Test Tools](test-framework/test-tools.md) and [Profilers](test-framework/profiler.md) |
 | Boards | One job for each runner | Several agents and commands share them with [locks](tools/device-locks.md) |
 
 ### Where to Start
@@ -163,9 +163,9 @@ A self-hosted runner of GitHub Actions runs fixed steps on a computer with board
 | Run firmware without hardware | [Virtual Board](tools/virtual-board.md) |
 | Use a serial port or GDB | [Serial and GDB](tools/serial-and-gdb.md) |
 | Find out why firmware crashed | [Crash Analysis](tools/crash-analysis.md) |
-| Find slow code | [Profiler](test-framework/profiler.md) |
+| Find slow code | [Profilers](test-framework/profiler.md) |
 | Build, flash, and test in one go | [Pipeline Runner](tools/pipeline.md) |
-| Repeat tests from a GitHub issue | [Repeat with GitHub Issues](tools/repeat-tests.md) |
+| Repeat tests from a GitHub issue | [GitHub Issue-driven Testing](tools/repeat-tests.md) |
 | **See how work reaches the board** | [Target Board](target-board.md) |
 | Hand work to a local LLM | [Local LLM](tools/local-llm.md) |
 | Understand the parts | [Main MCP](tools/main-mcp.md), [Sub MCP](tools/sub-mcp.md), [Pipeline Plan](pipeline-plan.md) |

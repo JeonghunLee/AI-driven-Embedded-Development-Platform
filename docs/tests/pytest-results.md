@@ -18,7 +18,7 @@
 <br/>
 
 !!! abstract "GitHub Issue"
-    The same tests, but asked for with a [GitHub Issue](https://github.com/JeonghunLee/MCP-based-Linux-Development-Server/issues), from anywhere and without a login on the server. The server runs it and answers in the issue. See [Repeat with GitHub Issues](../tools/repeat-tests.md).
+    The same tests, but asked for with a [GitHub Issue](https://github.com/JeonghunLee/MCP-based-Linux-Development-Server/issues), from anywhere and without a login on the server. The server runs it and answers in the issue. See [GitHub Issue-driven Testing](../tools/repeat-tests.md).
 
 Select the **number** to open the issue with the request and the answer, the **Test ID** to see the result, or the **Pipeline ID** to see the whole pipeline.
 

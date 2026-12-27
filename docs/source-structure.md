@@ -101,6 +101,7 @@ The source is in `mcp/`, with `main_mcp/` for the Main MCP, `pipeline_runner/` f
 | | `logic2.py`, `logic_capture.py` | Records with a Saleae through the program Logic 2, and reads edges and protocols |
 | | `capture_files.py`, `capture_svg.py`, `capture_vcd.py` | Save a recorded waveform as CSV, for MATLAB, as SVG, and for GTKWave |
 | | `thermal.py` | Analyzes the pictures of a thermal camera |
+| | `board_parts.py` | Reads the places of the parts from a layout of KiCad, to name a hot part |
 | | `usb.py` | Tells apart FTDI chips and other USB adapters without opening them |
 | `sub_mcp/local_llm/` | `llm_mcp.py` | The Local LLM MCP: takes requests from the Main MCP and returns the responses |
 | | `local_llm.py` | Talks to Ollama; the model gets and returns only text |
@@ -145,7 +146,7 @@ They are only in the repository, in `scripts/`.
 | `lnxdev-report` | `documents.py` | You, to get the report of a job as HTML or Word, see [Reports](tools/pipeline.md#reports) |
 | `lnxdev-pytest` | `process_name.py` | A step of a pipeline: pytest with a name of its own in `htop` |
 | `lnxdev-github-mcp` | `github.py` | An agent, and the issue runner, see [GitHub MCP](tools/github-mcp.md) |
-| `lnxdev-mcp-issues` | `issues.py` | cron, see [Repeat with GitHub Issues](tools/repeat-tests.md) |
+| `lnxdev-mcp-issues` | `issues.py` | cron, see [GitHub Issue-driven Testing](tools/repeat-tests.md) |
 
 All names, also those that `htop` shows, are in [Process Names](workspace.md#process-names).
 

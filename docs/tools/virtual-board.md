@@ -1,8 +1,8 @@
-# Virtual Board
+# Virtual Board (QEMU)
 
 <br/>
 
-!!! abstract "Virtual Board"
+!!! abstract "Virtual Board (QEMU)"
     Flash, reset, and debug firmware **without hardware** on a Cortex-M3 board (`mps2-an385`) emulated by QEMU.
     When firmware fails, continue with [Crash Analysis](crash-analysis.md). For a virtual ESP32, see [ESP32](esp32.md).
 
