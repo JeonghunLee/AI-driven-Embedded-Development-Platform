@@ -7,26 +7,33 @@
     [CI/CD/CT Pipeline](pipeline/overview.md) · [Hardware Verification](hardware/overview.md) · [Execution Results](tests/index.md)
 
 ```mermaid
+---
+config:
+  layout: elk
+  flowchart:
+    curve: step
+---
 flowchart LR
-    I["ISSUE_ID <br/> request"] ==>|everything| P
+    I["ISSUE_ID <br/> request"] ==>|only CI/CD| CICD
+    I ==>|everything| P
     I ==>|only tests| T
-    I ==>|only CI/CD| CICD
     subgraph WORK["WORK: can be repeated"]
-        P["PIPELINE_ID"] --> CICD
-        P --> T["TEST_ID <br/> CT-*, DV-*"]
         subgraph CICD["CI/CD"]
             CI["CI_ID <br/> build"] --> CD["CD_ID <br/> flash"]
         end
+        P["PIPELINE_ID"] --> CICD
+        P --> T["TEST_ID <br/> CT-*, DV-*"]
     end
     subgraph THING["WHAT IS TESTED"]
-        H["HW_ID <br/> design"] -->|is built as| B["BOARD_ID <br/> board"]
+        B["BOARD_ID <br/> board"]
+        H["HW_ID <br/> design"] -->|is built as| B
     end
     CICD --> B
     T -->|CT| B
     T -->|DV| H
-    WORK -->|each run| J["JOB_ID"]
-    J -->|failed, <br/> analyzed| BUG["BUG_ID"]
-    BUG --> F["PATCH_ID"]
+    WORK -->|each run <br/> is kept| J[("JOB_ID <br/> results")]
+    T -->|failed, <br/> analyzed| BUG["BUG_ID <br/> problem"]
+    BUG --> F["PATCH_ID <br/> change"]
     F -->|build and <br/> test again| P
 
     classDef entry fill:#1c7ed633,stroke:#1c7ed6,stroke-width:2px
@@ -48,7 +55,8 @@ flowchart LR
     | **Request** | Somebody asks for a run on GitHub. One issue asks for **one** of three: a `PIPELINE_ID`, `TEST_ID`s of a board, or a `CI_ID`, a `CD_ID`, or both. Each has its own [form](specification/issue-forms.md) |
     | **Work** | Is defined once and runs as often as you want |
     | **What is tested** | A design as files, or a board that was made from it |
-    | **JOB_ID, BUG_ID, PATCH_ID** | Records: each one is made once, and stays |
+    | **JOB_ID** | **Keeps the results** of one execution. It leads to nothing else: you look into it |
+    | **BUG_ID, PATCH_ID** | Come after a **failed `TEST_ID`**: first the analysis, then the change, and then the same test again |
 
 ## All IDs
 
