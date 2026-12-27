@@ -3,7 +3,9 @@
 import json
 import shutil
 import subprocess
+import tomllib
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 from mcp.server.mcpserver.exceptions import ToolError
@@ -170,3 +172,20 @@ def test_lttng_without_events(tmp_path):
     output = tmp_path / "out.txt"
     result = subprocess.run(["sh", "-c", profiler.LTTNG, str(fake), str(output), "sh", "-c", "exit 3"], capture_output=True, text=True)
     assert (result.returncode, result.stderr) == (3, "") and profiler.profiler_result("lttng", output)[0].startswith("No events")
+
+
+def test_firmware_belongs_to_the_board(monkeypatch, tmp_path):
+    """BD-ESP32 finds the firmware of PL-ESP32."""
+    import main_mcp.config as config
+    from profilers.firmware_profiler import firmware_of
+
+    good = {"PL-ESP32": SimpleNamespace(directory=str(tmp_path), firmware="board.elf")}
+    monkeypatch.setattr(config, "load_pipelines", lambda: (good, {}))
+    with pytest.raises(RuntimeError, match="lnxdev-pipeline run PL-ESP32 --approved"):
+        firmware_of("BD-ESP32")
+    (tmp_path / "board.elf").touch()
+    assert firmware_of("BD-ESP32") == tmp_path / "board.elf"
+    with pytest.raises(RuntimeError, match="No pipeline PL-A with"):
+        firmware_of("BD-A")
+    settings = Path(__file__).resolve().parents[1] / "pipeline_runner" / "PL-ESP32" / "PL-ESP32.toml"
+    assert {"device": "BD-ESP32", "firmware": "build-board/esp32_test.elf"}.items() <= tomllib.loads(settings.read_text(encoding="utf-8")).items()
