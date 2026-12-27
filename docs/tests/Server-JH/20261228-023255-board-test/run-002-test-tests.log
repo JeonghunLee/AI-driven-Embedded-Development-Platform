@@ -1,0 +1,5 @@
+.                                                                        [100%]
+PASS CT-UART-005 MOCK
+  baudrate 116279.06976744185
+  error_percent 0.9366925064599352
+1 passed in 0.12s

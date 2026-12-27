@@ -1,0 +1,42 @@
+{
+  "run_id": "20261228-023255-board-test",
+  "server": "Server-JH",
+  "started": "2026-12-28T02:32:57+09:00",
+  "step": "test.tests",
+  "status": "passed",
+  "seconds": 1.4,
+  "values": {},
+  "tests": {
+    "CT-UART-005": {
+      "mode": "mock",
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 0.003,
+      "values": {
+        "baudrate": [
+          116279.06976744185,
+          116279.06976744185,
+          116279.06976744185
+        ],
+        "error_percent": [
+          0.9366925064599352,
+          0.9366925064599352,
+          0.9366925064599352
+        ]
+      },
+      "description": "Send text through the UART, and check its bits and their time with the logic analyzer of a Digilent",
+      "category": "timing",
+      "fixture_id": "FIXTURE-031",
+      "picture": "The TX pin of the UART. High is idle, and each byte begins with a low start bit. All single bits should have the same width. A narrower or wider one is an error of the clock.",
+      "sources": "",
+      "why": "",
+      "measured": "",
+      "terms": {},
+      "hw_ids": []
+    }
+  },
+  "failure": "",
+  "issues": [],
+  "log": "run-002-test-tests.log"
+}
