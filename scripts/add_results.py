@@ -306,7 +306,7 @@ PROGRAM_KINDS = [  # title, what they are for, and the use of each program
     ("Build", "Make firmware and programs from the source.", {
         "gcc": "Programs of the server", "make": "Runs the build of a project", "cmake": "Prepares the build of a project",
         "arm-none-eabi-as": "Assembler for Cortex-M boards", "arm-none-eabi-gcc": "C compiler for Cortex-M boards", "idf.py": "ESP-IDF, for ESP32 boards"}),
-    ("Virtual Board", "Run firmware without hardware.", {"qemu-system-arm": "Imitates a Cortex-M3 board", "qemu-system-xtensa": "Imitates an ESP32"}),
+    ("Virtual Board", "Run firmware without hardware.", {"qemu-system-arm": "Imitates a Cortex-M3 board", "qemu-system-xtensa": "Imitates an ESP32", "qemu-system-aarch64": "Imitates an ARM64 board with Linux"}),
     ("Debug", "Flash a board, stop it, and look inside.", {
         "openocd": "Flash and debug through JTAG or SWD", "openocd-esp32": "The same, for an ESP32", "gdb": "Programs of the server", "gdb-multiarch": "Firmware of a board"}),
     ("Test Tools", "Find out why a program fails.", {

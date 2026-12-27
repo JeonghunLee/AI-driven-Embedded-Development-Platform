@@ -102,12 +102,30 @@ Tell the server that a shell of Linux is open on the serial port:
 # devices.toml
 [devices.Board-Linux]
 serial = "/dev/ttyUSB0"
-console = "linux"            # a shell is open on this port
+console = "linux"            # Linux answers on this port
+console_login = { user = "root", password_file = "~/.config/lnxdev-mcp/Board-Linux.password" }   # optional: if it asks for a login
 ssh = "root@board.example"   # optional: used if the console does not answer
 ```
 
-!!! warning "Only for a console with an open shell"
-    The server types commands on this port. Leave `console` out for a board without Linux, such as an ESP32: its firmware would receive the text. If the board asks for a login, let it log in on the serial port by itself.
+!!! warning "Only for a board with Linux"
+    The server types commands on this port. Leave `console` out for a board without Linux, such as an ESP32: its firmware would receive the text.
+
+If the board shows `login:`, write its password into a file on the server that only your account can read:
+
+```bash
+(umask 077; read -rsp "Password: " word; printf '%s\n' "$word" > ~/.config/lnxdev-mcp/Board-Linux.password)
+```
+
+| `console_login` | Default | Meaning |
+|---|---|---|
+| `user` | Needed | The account on the board |
+| `password_file` | None | The file with the password in one line. Leave it out if the account has none |
+
+!!! danger "The password stays in this file"
+    It is never written into `devices.toml`, a log, a result, or the saved settings, and an AI agent does not see it. A file that other accounts can read is refused. A login that fails is not tried again by itself, so that the account does not get locked.
+
+!!! tip "Try it without a board"
+    [`Sim-Linux`](tools/virtual-board.md#virtual-board-with-linux) is a virtual ARM64 board whose Linux answers on the console.
 
 ### dmesg
 

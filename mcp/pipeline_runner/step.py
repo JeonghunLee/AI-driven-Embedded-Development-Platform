@@ -27,12 +27,18 @@ step <name> --gdb "COMMAND" ...           run GDB commands, in this order
 step <name> --profile SECONDS             measure where the firmware spends its time
 step <name> --measure INSTRUMENT [--channels 1,2 or D0,A1]
                                           measure with an instrument of "uses", and check it with --min and --max
+step <name> --spi INSTRUMENT --channels D0,D1,D2,D3 --send "9f 00 00 00" [--expect "ef 40"]
+                                          send on SPI; the pins are clock, MOSI, MISO, and select
+step <name> --i2c INSTRUMENT --channels D4,D5 --address 0x68 [--send "75"] [--read 1] [--expect "68"]
+                                          write and read on I2C; the pins are SCL and SDA
+                                          both: --hertz NUMBER of the clock, default 100000
 Also: --pause SECONDS before the step, --timeout SECONDS, --off-seconds SECONDS,
       --min NAME=NUMBER, --max NAME=NUMBER"""
 
 TEXTS = {"--expect": "expect", "--send": "send", "--power": "power", "--with": "profiler", "--measure": "measure",
-         "--ci": "ci", "--cd": "cd", "--test": "tests", "--mode": "mode"}
-NUMBERS = {"--profile": "profile_seconds", "--timeout": "timeout_seconds", "--pause": "pause_seconds", "--off-seconds": "off_seconds"}
+         "--ci": "ci", "--cd": "cd", "--test": "tests", "--mode": "mode",
+         "--spi": "spi", "--i2c": "i2c", "--address": "address"}
+NUMBERS = {"--profile": "profile_seconds", "--timeout": "timeout_seconds", "--pause": "pause_seconds", "--off-seconds": "off_seconds", "--hertz": "hertz"}
 COMMANDS = {"--uart": "uart_command", "--ssh": "ssh_command"}
 
 
@@ -54,6 +60,8 @@ def parse(arguments: list[str]) -> tuple[str, dict]:
             entry[NUMBERS[option]] = float(value)
         elif option in COMMANDS:
             entry[COMMANDS[option]] = shlex.split(value)
+        elif option == "--read":
+            entry["read"] = int(value)
         elif option == "--channels":
             entry["channels"] = value.split(",")
         elif option == "--gdb":

@@ -80,6 +80,7 @@ The source is in `mcp/`, with `main_mcp/` for the Main MCP, `pipeline_runner/` f
 | | `board_test.py`, `known_tests.py` | Single tests of `mcp/pytest`: `lnxdev-board-test`, and the list of all tests |
 | | **`devices.py`** | What the server and the commands do with devices: lock, flash, UART commands, power |
 | | `uart.py` | Collects UART output of a serial port or virtual board |
+| | `console.py` | Logs in on the serial console of a board with Linux |
 | | `ssh.py` | Commands on the Linux of a board |
 | | `qemu.py` | Virtual boards: Cortex-M3 and ESP32 |
 | `sub_mcp/build/` | `build_mcp.py` | The Build MCP: only the build steps of a pipeline |
@@ -100,6 +101,7 @@ The source is in `mcp/`, with `main_mcp/` for the Main MCP, `pipeline_runner/` f
 | `sub_mcp/equipment/` | `equipment_mcp.py` | The Equipment MCP: measurements of one reserved instrument |
 | | `scpi.py` | Controls power supplies |
 | | `digilent.py` | Measures with a Digilent device; it has no functions for outputs |
+| | `digilent_bus.py` | Sends on SPI and I2C with a Digilent device, only with `allow_outputs = true` |
 | | `logic2.py`, `logic_capture.py` | Records with a Saleae through the program Logic 2, and reads edges and protocols |
 | | `capture_files.py`, `capture_svg.py`, `capture_vcd.py` | Save a recorded waveform as CSV, for MATLAB, as SVG, and for GTKWave |
 | | `thermal.py` | Analyzes the pictures of a thermal camera |
@@ -121,6 +123,7 @@ They are only in the repository, in `scripts/`.
 |---|---|
 | **`install_server.py`** | Installs or updates a server from this PC; it starts `setup_workspace.sh` there |
 | `setup.sh` | Creates the `.venv` for developing the server, and runs the tests |
+| `setup_linux_board.py` | Makes the small Linux of the virtual ARM64 board |
 | `setup_esp_idf.sh` | Installs ESP-IDF with QEMU and OpenOCD for the ESP32 |
 | `setup_pcb_tools.sh` | Installs FastHenry, FastCap, the symbols of KiCad, a reference board of TI, GNU Radio, openEMS, and Xyce, without `sudo` |
 | `copy_ssh_key.sh`, `setup_github_ssh.sh` | Login on the server, and from the server to GitHub, without a password |

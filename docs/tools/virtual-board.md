@@ -4,7 +4,7 @@
 
 !!! abstract "Virtual Board (QEMU)"
     Flash, reset, and debug firmware **without hardware** on a Cortex-M3 board (`mps2-an385`) emulated by QEMU.
-    When firmware fails, continue with [Crash Analysis](crash-analysis.md). For a virtual ESP32, see [ESP32](esp32.md).
+    When firmware fails, continue with [Crash Analysis](crash-analysis.md). For a virtual ESP32, see [ESP32](esp32.md). For a board with Linux, see [Virtual Board With Linux](#virtual-board-with-linux).
 
 ```mermaid
 flowchart LR
@@ -62,6 +62,65 @@ Ask the agent, for example:
 
 !!! note "Limits of emulation"
     QEMU does not reproduce exact timing, power behavior, or board-specific peripherals.
+
+## Virtual Board With Linux
+
+<br/>
+
+`Sim-Linux` is an ARM64 board that runs a small Linux in QEMU. It answers on its **UART console**, so the [Linux Analysis](../linux-analysis.md) can be tried without a real board.
+
+```mermaid
+flowchart LR
+    K["vmlinuz <br/> kernel"] -->|step flash| Q["QEMU <br/> ARM64, 2 cores"]
+    R["initrd.gz <br/> small Alpine Linux"] --> Q
+    Q <-->|UART console| C["Commands <br/> dmesg, /proc, /sys"]
+    Q <-->|network| N["This server <br/> 10.0.2.2"]
+
+    classDef entry fill:#1c7ed633,stroke:#1c7ed6,stroke-width:2px
+    classDef result fill:#2f9e4433,stroke:#2f9e44,stroke-width:2px
+    classDef focus fill:#f08c0033,stroke:#f08c00,stroke-width:4px,font-weight:bold
+    class K,R entry
+    class C,N result
+    class Q focus
+```
+
+!!! info "How to read the picture"
+    | In the picture | Meaning |
+    |---|---|
+    | **vmlinuz** | The kernel. It takes the place of the firmware, so you can test your own kernel in the same way |
+    | **initrd.gz** | All programs. They are in memory only: each start is like new |
+    | **UART console** | The server types commands here, as on a real board |
+    | **10.0.2.2** | The address of this server, as the board sees it |
+
+1. Make the small Linux once, in the source of this project. It downloads about 25 MB from Alpine Linux, compares the checksums, and needs no `sudo`.
+
+    ```bash
+    python3 scripts/setup_linux_board.py
+    ```
+
+2. Add the board to `devices.toml`.
+
+    ```toml
+    [devices.Sim-Linux]
+    description = "QEMU ARM64 board with Linux"
+    target = "qemu-arm64-linux"
+    ```
+
+3. Run its pipeline: start, memory, kernel messages, network, and `iperf3`.
+
+    ```bash
+    lnxdev-pipeline run Sim-Linux
+    ```
+
+| | `Sim-Linux` |
+|---|---|
+| **Works** | `flash_firmware`, `reset_target`, `read_uart_log`, `get_kernel_log`, `step --uart` |
+| **Does not work** | Registers, GDB, crash dump, profile, and SSH |
+| **Needs** | `qemu-system-aarch64`, which is in the package `qemu-system-arm` |
+| **Tried** | On 2026-12-27: all seven steps passed, one run. CI does not start this board, because the Linux is not downloaded there |
+
+!!! warning "Not a measurement of a real board"
+    QEMU calculates every ARM instruction on this computer. So the speed of the network and of programs says nothing about your board.
 
 !!! success "Next"
     Debug with [Serial and GDB](serial-and-gdb.md), or find out why firmware fails with [Crash Analysis](crash-analysis.md).

@@ -108,6 +108,7 @@ class DeviceActions(Protocol):
     def flash(self, device: str, firmware: Path) -> tuple[str, str]: ...
     def test(self, device: str, firmware: Path | None, step: PipelineStep) -> tuple[str, str]: ...
     def measure(self, instrument: str, channels: list[str]) -> tuple[str, str]: ...
+    def transfer(self, step: PipelineStep) -> tuple[str, str]: ...
     def kernel_log(self, device: str) -> list[KernelMessage]: ...
     def kernel_state(self, device: str) -> str: ...
     def diagnose(self, device: str) -> tuple[str, str] | None: ...
@@ -640,6 +641,8 @@ class Run:
     def _test(self, step: PipelineStep) -> tuple[str, str]:
         if step.measure:
             return self._actions.measure(step.measure, step.channels)
+        if step.spi or step.i2c:
+            return self._actions.transfer(step)
         return self._actions.test(self.config.device, self._firmware, step)
 
     def _diagnose(self) -> None:
@@ -718,7 +721,7 @@ def _test_folder(step: PipelineStep) -> str:
         return "debug"
     if step.profile_seconds or step.profiler:
         return "profiling"
-    return "test" if step.command or step.power or step.measure else "logs"
+    return "test" if step.command or step.power or step.instrument else "logs"
 
 
 class PipelineRuns:

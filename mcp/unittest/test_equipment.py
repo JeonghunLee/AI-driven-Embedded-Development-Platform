@@ -15,7 +15,7 @@ from xml.etree import ElementTree
 
 import pytest
 
-from main_mcp.config import ToolError, load_config
+from main_mcp.config import ToolError, _parse_step, load_config
 from sub_mcp.equipment.capture_files import important_part
 from sub_mcp.equipment.digilent import describe
 from test_bench import SALEAE
@@ -285,6 +285,65 @@ def test_steps_of_a_pipeline_measure(connect, bench, monkeypatch):
 
     (job / "rails.toml").write_text(f'directory = "{folder}"\nuses = ["psu"]\n')
     assert "needs uses = " in run("--approved").stdout
+
+
+BUS = """
+step id --spi scope --channels D0,D1,D2,D3 --send "9f 00 00 00" --expect "ef 40" --max byte_3=24
+step who --i2c scope --channels D4,D5 --address 0x68 --send 75 --read 1 --expect 68
+step wake --i2c scope --channels D4,D5 --address 0x68 --send "6b 00"
+step other --i2c scope --channels D4,D5 --address 0x50 --read 1
+step wrong --spi scope --channels D0,D1,D2,D3 --send "9f 00 00 00" --expect "c2 20"
+"""
+
+
+def test_steps_send_on_spi_and_i2c(connect, bench, monkeypatch):
+    folder, _ = bench
+    config = folder / "devices.toml"
+    monkeypatch.setenv("LNXDEV_MCP_CONFIG", str(config))
+    text = f'pipelines_dir = "{folder}/pipelines"\n{config.read_text()}'
+    config.write_text(text)
+    job = folder / "pipelines" / "bus"
+    job.mkdir(parents=True)
+    (job / "bus.toml").write_text(f'directory = "{folder}"\nuses = ["scope"]\n')
+    (job / "bus.sh").write_text(BUS)
+
+    def run():
+        command = [sys.executable, "-m", "pipeline_runner.pipeline_cli", "run", "bus", "--json", "--approved"]
+        result = subprocess.run(command, capture_output=True, text=True, timeout=60, stdin=subprocess.DEVNULL)
+        assert result.stdout, result.stderr
+        return {step["name"]: step for step in json.loads(result.stdout)["runs"][0]["steps"]}
+
+    assert "set allow_outputs = true" in run()["id"]["failure"] and not (folder / "calls").exists()
+    config.write_text(text.replace('[devices.scope]\n', '[devices.scope]\nallow_outputs = true\ninput_only_pins = { DIO3 = "the board drives it" }\n'))
+    assert "must not drive DIO3: the board drives it" in run()["id"]["failure"] and not (folder / "calls").exists()
+    config.write_text(text.replace('[devices.scope]\n', '[devices.scope]\nallow_outputs = true\n'))
+    steps = run()
+    assert [step["status"] for step in steps.values()] == ["passed"] * 3 + ["failed"], steps  # the first failure ends the run
+    assert steps["id"]["values"] == {"byte_3": 24} and "0x50 has not acknowledged" in steps["other"]["failure"]
+    assert (folder / "calls").read_text().split() == ["open", "0", "drive", "free", "close"] * 4
+    (job / "bus.sh").write_text("\n".join([BUS.splitlines()[-1], "step after true"]))
+    assert run()["wrong"]["failure"] == "Received 00 ef 40 18, expected c2 20."
+    (folder / "no-pull-up").touch()
+    (job / "bus.sh").write_text("\n".join([BUS.splitlines()[2], "step after true"]))
+    assert "pull-up" in run()["who"]["failure"]
+
+
+@pytest.mark.parametrize(
+    "entry, reason",
+    [
+        ({"spi": "scope", "channels": ["D0"], "send": "9f"}, "clock, MOSI, MISO"),
+        ({"spi": "scope", "channels": ["D0", "D0", "D1", "D2"], "send": "9f"}, "clock, MOSI, MISO"),
+        ({"spi": "scope", "channels": ["D0", "D1", "D2", "D3"]}, "needs send"),
+        ({"spi": "scope", "channels": ["D0", "D1", "D2", "D3"], "send": "9f0"}, "must be bytes"),
+        ({"i2c": "scope", "channels": ["D4", "D16"], "address": "0x68", "read": 1}, "SCL and SDA"),
+        ({"i2c": "scope", "channels": ["D4", "D5"], "address": "0xD0", "read": 1}, "7-bit address"),
+        ({"i2c": "scope", "channels": ["D4", "D5"], "address": "0x68"}, "needs send, read"),
+        ({"expect": "x", "read": 1}, "needs spi or i2c"),
+    ],
+)
+def test_wrong_bus_steps(entry, reason):
+    with pytest.raises(ToolError, match=reason):
+        _parse_step("test.a", "a", entry)
 
 
 @pytest.mark.parametrize("entry", ['digilent = "a b"', "digilent = 210321", 'digilent = "auto"\nserial = "/dev/x"'])

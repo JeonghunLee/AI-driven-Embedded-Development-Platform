@@ -1,4 +1,4 @@
-# Example "Sim-Boards": two virtual boards, no hardware
+# Example "Sim-Boards": three virtual boards, no hardware
 # Take it with: lnxdev-config --example Sim-Boards --write
 
 [devices.sim-1]
@@ -9,3 +9,8 @@ target = "qemu-mps2-an385"
 # Needs scripts/setup_esp_idf.sh
 description = "QEMU ESP32"
 target = "qemu-esp32"
+
+[devices.Sim-Linux]
+# Needs scripts/setup_linux_board.py
+description = "QEMU ARM64 board with Linux"
+target = "qemu-arm64-linux"

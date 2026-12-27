@@ -12,6 +12,8 @@
 # gdb = "localhost:3333"       # instead of openocd: a GDB server that you start yourself, only for GDB
 # equipments = ["ft2232"]      # serial or gdb goes through this adapter of pytest.test_equipments.ftdi.toml; both are locked together
 # ssh = "root@board.example"   # a board with Linux; the login must work without a password
+# console = "linux"            # Linux answers on serial, so its kernel is asked there first
+# console_login = { user = "root", password_file = "~/.config/lnxdev-mcp/board-a.password" }   # if it asks for a login
 # power = { supply = "psu-1", channel = 1, max_current = 0.5 }   # psu-1 is in pytest.test_equipments.power_supply.toml; above this current in ampere, the output is switched off
 # What the tests CT-BENCH-* measure on this board; a test without a limit is left out. See docs/tools/sub-mcp.md
 # [devices.board-a.limits]
@@ -38,3 +40,8 @@ target = "qemu-mps2-an385"
 # [devices.Sim-ESP32]
 # description = "QEMU ESP32"
 # target = "qemu-esp32"
+
+# A virtual ARM64 board with Linux. Requires scripts/setup_linux_board.py.
+# [devices.Sim-Linux]
+# description = "QEMU ARM64 board with Linux"
+# target = "qemu-arm64-linux"

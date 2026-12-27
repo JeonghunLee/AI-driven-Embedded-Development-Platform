@@ -21,18 +21,20 @@ from typing import Any
 
 from mcp.server.mcpserver.exceptions import ToolError
 
-from main_mcp.config import DeviceEntry, PipelineConfig, PipelineStep, load_config, load_pipelines, load_result_dir
+from main_mcp.config import DeviceEntry, PipelineConfig, PipelineStep, bus_bytes, load_config, load_pipelines, load_result_dir
 from main_mcp.locks import Holder, LockManager, main_client
 from main_mcp.mcp_status import BUILD, DEBUG, NO_BOARD, PROFILING, device_mcp, is_board
 from main_mcp.sub_mcp import ask
 from pipeline_runner.pipeline import NotAvailable, PipelineRuns
-from sub_mcp.boards.qemu import ESP32, QemuTarget
+from sub_mcp.boards.console import log_in
+from sub_mcp.boards.qemu import ESP32, QemuTarget, read_firmware
 from sub_mcp.boards.ssh import run_ssh_command
 from sub_mcp.boards.uart import LOG_LIMIT, SharedUart, Uart, open_serial
 from sub_mcp.debug.cortex_m import to_hex
 from sub_mcp.debug import openocd
-from sub_mcp.debug.elf import checksum, read_elf
+from sub_mcp.debug.elf import checksum
 from sub_mcp.debug.gdb import run_gdb
+from sub_mcp.equipment import digilent_bus
 from sub_mcp.equipment.capture_files import important_part, save_capture
 from sub_mcp.equipment.digilent import Digilent, Trigger, describe
 from sub_mcp.equipment.logic2 import HILLogic2Controller
@@ -213,7 +215,7 @@ def _other_firmware(device: str, firmware: str) -> str:
                 return openocd.other_firmware(entry.openocd, Path(firmware), lambda: _new_log(device))
             if entry.target is None:
                 return ""  # flashed by a command of the pipeline
-            return "" if running_board(device).firmware_checksum == checksum(read_elf(Path(firmware))) else "The virtual board runs another firmware."
+            return "" if running_board(device).firmware_checksum == checksum(read_firmware(Path(firmware), entry.target)) else "The virtual board runs another firmware."
         except ToolError as exc:
             return str(exc)
 
@@ -310,6 +312,8 @@ def run_uart_command(device: str, command: list[str], timeout_seconds: float) ->
     """Run a command in the shell on the serial console and return its exit code and output."""
     with locks.holding(device):
         uart = connected_uart(device)
+    if login := find_device(device).console_login:
+        log_in(uart, login["user"], login.get("password_file", ""))
     mark = f"ldm-{uuid.uuid4().hex[:12]}"
     # The console echoes this line. There the marks are followed by a space or a quote, so only the output matches.
     line = f"printf '%s:start\\n' {mark}; {shlex.join(command)}; printf '\\n%s:end:%d\\n' {mark} $?\n"
@@ -558,6 +562,34 @@ def _measure(device: str, channels: list[str]) -> dict[str, float]:
     return found
 
 
+def _transfer(device: str, step: dict) -> tuple[str, str]:
+    """Send on SPI or I2C. Return why the answer is wrong, or "", and the log."""
+    entry, step = find_device(device), PipelineStep(**step)
+    if not entry.digilent:
+        raise ToolError(f"{device} cannot send on SPI or I2C. Only a Digilent device can.")
+    pins = [int(channel[1:]) for channel in step.channels]
+    if not entry.allow_outputs:
+        raise ToolError(f"This step drives the pins {', '.join(step.channels)} of {device} with 3.3 V. Check the wires, then set allow_outputs = true for it.")
+    if locked := [f"DIO{pin}: {entry.input_only_pins[f'DIO{pin}']}" for pin in pins if f"DIO{pin}" in entry.input_only_pins]:
+        raise ToolError(f"{device} must not drive {locked[0]}.")
+    sent = bus_bytes(step.send) if step.send else b""
+    with locks.holding(device):
+        try:
+            scope = _opened_digilent(device, entry)
+            if step.spi:
+                received = digilent_bus.spi(scope, *pins, sent, step.hertz)
+            else:
+                received = digilent_bus.i2c(scope, *pins, int(step.address, 16), sent, step.read, step.hertz)
+        finally:
+            if device in scopes:  # nothing stays driven until the next step
+                scopes.pop(device).close()
+    log = f"sent: {sent.hex(' ') or '-'}\nreceived: {received.hex(' ') or '-'}\n"
+    log += "".join(f"byte_{index} = {value}\n" for index, value in enumerate(received))
+    if step.expect and bus_bytes(step.expect) not in received:
+        return f"Received {received.hex(' ') or 'nothing'}, expected {bus_bytes(step.expect).hex(' ')}.", log
+    return "", log
+
+
 def _capture_waveform(device: str, channels: list[int], sample_rate: float, samples: int, range_volts: int,
                       trigger: dict | None = None) -> dict:  # fmt: skip
     rate, columns = _capture(device, channels, sample_rate, samples, range_volts, trigger and Trigger(**trigger))
@@ -765,6 +797,7 @@ BOARD_ACTIONS: dict[str, Callable] = {
     "capture_logic": _capture_logic,
     "decode_protocol": _decode_protocol,
     "measure": _measure,
+    "transfer": _transfer,
     "begin_run": _begin_run,
     "uart_of_run": _uart_of_run,
     "test": _test,
@@ -861,6 +894,10 @@ class PipelineActions:
             if instrument not in _in_sub_mcp and instrument in scopes:  # a script of the next step may open it
                 scopes.pop(instrument).close()
         return "", "".join(f"{name} = {value:g}\n" for name, value in values.items())
+
+    def transfer(self, step: PipelineStep) -> tuple[str, str]:
+        failure, log = board_job(step.instrument, "transfer", step=asdict(step))
+        return failure, log
 
     def kernel_log(self, device: str) -> list[KernelMessage]:
         entry = find_device(device)

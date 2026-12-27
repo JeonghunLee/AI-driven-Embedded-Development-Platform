@@ -410,8 +410,25 @@ Sends data as fast as possible, and measures how much arrives.
 |---|---|
 | **Test** | `lnxdev-board-test run CT-PROFILE-007` for TCP, `CT-PROFILE-008` for UDP |
 | **Result shows** | TCP: speed, and packets that were sent again. UDP: lost packets and jitter |
-| Where | Both ends run inside the server. A Linux board as the other end is **Planned** |
+| Where | The tests run both ends inside the server. For a Linux board as the other end, see [below](#iperf3-with-a-linux-board) |
 | Fixture | None: it is a [single part](fixtures.md#a-test-without-a-fixture) |
+
+#### iperf3 With a Linux Board
+
+The server receives, and the board sends. So the board needs no open port. The steps are from the pipeline `Sim-Linux`:
+
+```bash
+iperf3 -s -1 -B 127.0.0.1 -p "$port" > "$RUN_DIR/iperf3-server.txt" &      # the server, for one test
+step speed --uart "sh -c 'iperf3 -c 10.0.2.2 -p $port -t 3 -f m | awk \"/receiver/ {print \\\"mbits\\\", \\\$7}\"'" --min mbits=10 --timeout 30
+```
+
+| Change for a real board | To |
+|---|---|
+| `10.0.2.2` | The address of the server in the network of the board |
+| `-B 127.0.0.1` | The same address, so that the board can reach it |
+| `--min mbits=10` | What your network needs, such as `900` for 1 Gbit/s |
+
+Tried with the virtual board on 2026-12-27, not yet with a real one.
 
 !!! example "Screen: speed of TCP inside Server-JH"
     The picture of `CT-PROFILE-007`: 7.2 Gbit/s on average.
