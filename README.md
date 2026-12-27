@@ -4,6 +4,7 @@ This branch belongs to Server-JH: only this server writes here. Do not merge, ed
 
 | Job | Server | CT_ID or DV_ID | Test Pipeline | Board | Result | Failed runs |
 |---|---|---|---|---|---|---|
+| [20261228-022909-board-test](docs/tests/Server-JH/20261228-022909-board-test.md) | Server-JH | CT-SNIFFER-001 | - | MOCK | **passed** | 0 of 2 |
 | [20261228-022859-board-test](docs/tests/Server-JH/20261228-022859-board-test.md) | Server-JH | CT-SALEAE-003 | - | MOCK | **passed** | 0 of 2 |
 | [20261228-022849-board-test](docs/tests/Server-JH/20261228-022849-board-test.md) | Server-JH | CT-SALEAE-002 | - | MOCK | **passed** | 0 of 2 |
 | [20261228-022839-board-test](docs/tests/Server-JH/20261228-022839-board-test.md) | Server-JH | CT-SALEAE-001 | - | MOCK | **passed** | 0 of 2 |
@@ -103,6 +104,5 @@ This branch belongs to Server-JH: only this server writes here. Do not merge, ed
 | [20261228-021005-board-test](docs/tests/Server-JH/20261228-021005-board-test.md) | Server-JH | CT-JTAG-001 | - | HIL ft2232 | **passed** | 0 of 10 |
 | [20261228-020837-PL-PCB-AM62A7](docs/tests/Server-JH/20261228-020837-PL-PCB-AM62A7.md) | Server-JH | - | PL-PCB-AM62A7 | no board | **passed** | 0 of 2 |
 | [20261228-020747-PL-PCB-Check](docs/tests/Server-JH/20261228-020747-PL-PCB-Check.md) | Server-JH | - | PL-PCB-Check | no board | **passed** | 0 of 2 |
-| [20261228-020723-PL-Sim-Linux](docs/tests/Server-JH/20261228-020723-PL-Sim-Linux.md) | Server-JH | - | PL-Sim-Linux | MOCK BD-Sim-Linux | **passed** | 0 of 2 |
 
-The latest 100 of 280 reports. All are in `docs/tests`.
+The latest 100 of 281 reports. All are in `docs/tests`.
