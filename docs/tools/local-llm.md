@@ -29,7 +29,7 @@ flowchart LR
     end
     LLM["LOCAL LLM: Sub Agent <br/> sorts failures <br/> writes summaries"]
     PIPE["1. PIPELINE RUNNER <br/> CI / CD / CT <br/> repeated tests"]
-    SUB["2. SUB MCP <br/> single jobs: Git, <br/> logs, profiles"]
+    SUB["2. SUB MCP <br/> single jobs, <br/> such as UART logs"]
     TOOLS["Linux native tools"]
     AGENT -->|request| SSH["SSH <br/> to the server"] -->|STDIO| MAIN
     AGENT a1@<-->|response, status| SSH
@@ -102,9 +102,11 @@ The local LLM has the same **two ways** to the tools as an AI agent, and no thir
 
 | | **1. Pipeline** | 2. Sub MCP |
 |---|---|---|
-| For | Known steps, often repeated: CI, CD, CT | A single job: commit, push, read a log, take a profile |
+| For | Known steps, often repeated: CI, CD, CT | A single job: read the log of a board |
 | Native tools are used by | The [Pipeline Runner](pipeline.md), directly | The [Sub MCP](sub-mcp.md) of the area |
-| Today | `delegate_work` starts the pipeline | `collect_logs` reads the UART through the Target Board MCP, and files itself. Commit and push run inside the server `lnxdev-agent_mcp`, with the command `git` |
+| Today | `delegate_work` starts the pipeline | `collect_logs` reads the UART through the Target Board MCP, and files itself |
+
+Commit and push need no Sub MCP: they run inside the server `lnxdev-agent_mcp`, with the command `git`.
 
 The local LLM is not an MCP server. It is the Sub Agent of the AI agents, and the Local LLM MCP, a [Sub MCP](sub-mcp.md), only connects it. How a job runs:
 

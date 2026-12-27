@@ -211,7 +211,7 @@ What works today is listed in "Available Now" of [Main MCP](docs/tools/main-mcp.
 | **Watchdog** (`systemd`, not an MCP server) | Watchdog | Restarts the Main MCP when it crashes or hangs | `systemd` |
 | Build MCP | Slave | **CI**: build, unit test, and RTL simulation | What the pipeline calls, such as `make`, `cmake`, `ninja`, `gcc`, `pytest`; `iverilog` with cocotb |
 | Profiling MCP | Slave | **Kernel**: messages and state. **App**: CPU, functions, memory, packets | Its MCP tools: `dmesg`, `/proc`, `/sys`, `perf`. In a pipeline or a test also `valgrind`, `strace`, `ltrace`, `gprof`, `uftrace`, `vmstat`, `tcpdump` |
-| Target Board MCP, one for each board | Slave | **CD**: deploy, flash, reset. **CT**: target test. **Collect logs of the board**: UART log, commands on the UART console and through SSH, `/proc`, `/sys` | `ssh`, `openocd`, `cat` for `/proc` and `/sys`, `qemu-system-arm` and `qemu-system-xtensa` for virtual boards; Python: pyserial |
+| Target Board MCP, one for each board | Slave | **CD**: deploy, flash, reset. **CT**: target test. **Collect logs of the board**: UART log, commands on the UART console and through SSH, `/proc`, `/sys` | `ssh`, `openocd`, `cat` for `/proc` and `/sys`, `qemu-system-arm`, `qemu-system-aarch64`, and `qemu-system-xtensa` for virtual boards; Python: pyserial |
 | Debug MCP | Slave | GDB, registers, crash dump. Its jobs run in the Target Board MCP, because only one process can hold the connection to a board | `gdb-multiarch`, `openocd` |
 | Equipment MCP, one for each instrument | Slave | **CT**: equipment test with oscilloscope, logic analyzer, power supply, multimeter | SCPI over the network or a serial port, built in; Digilent WaveForms SDK; Logic 2 for a Saleae |
 | Git MCP | Slave | A helper, only if needed: commit and push. It does not exist today: the command `git` does it, by the agent or the local LLM | `git` |
@@ -387,14 +387,15 @@ flowchart LR
     | In parallel | Several virtual boards at the same time | One job for each board |
 
     - Every virtual board has its own Target Board MCP, like a real one. So status, pipelines, and reports work in the same way, and the whole system can be tried without hardware.
-    - There are two kinds of virtual boards:
+    - There are three kinds of virtual boards:
 
         | Virtual board | Runs | Tests |
         | :--- | :--- | :--- |
         | Cortex-M3 (`qemu-mps2-an385`) | Firmware without an operating system | Boot, UART, GDB, crash dump, profile |
         | ESP32 (`qemu-esp32`) | Firmware of ESP-IDF with FreeRTOS | Boot, UART, GDB |
+        | ARM64 (`qemu-arm64-linux`) | A small Linux, or your own kernel | Boot, UART console, memory, kernel messages, network |
 
-    - A virtual board with Linux does not exist. Test applications for Linux on a real board through SSH.
+    - The virtual board with Linux has no SSH. Commands go to its UART console.
     - **The Main MCP sets the type from the settings of the board:** one with `target = "qemu-..."` in `devices.toml` is Mock, every other one is HIL. Neither an agent nor the local LLM can choose or change it.
     - Every job, status, log, report, summary, and GitHub issue shows `MOCK` or `HIL`. Pass rates, statistics, and time estimates are calculated for each type and **never added together**.
     - **A test with `hil` first runs once with `mock`.** If that fails, the hardware is not touched, so a real board is not used for an error that is already known. A pipeline runs only on the board in its settings, for example `Sim-ESP32` on the virtual one and `Board-ESP32` on the real one.
@@ -498,11 +499,11 @@ flowchart LR
 <!-- --8<-- [end:no-deadlock] -->
 
 <!-- --8<-- [start:result-folder] -->
-Every pipeline, test, and build has its own folder `result/<BOARD_ID>/<RUN_ID>/`, outside Git. The Pipeline Runner saves its runs there itself. A single tool such as `read_register` only returns its answer; waveforms are in `result/<BOARD_ID>/captures/`, and reports of the local LLM in `result/<BOARD_ID>/reports`. Each folder has three separate parts:
+Every pipeline, test, and build has its own folder `result/<BOARD_ID>/<RUN_ID>/`, outside Git. The Pipeline Runner saves its runs there itself. A single tool such as `read_register` only returns its answer; waveforms are in `result/<BOARD_ID>/captures/`, and reports of the local LLM in `result/<BOARD_ID>/reports`. The files of a pipeline or a test have three separate parts:
 
 | Part | File | Content |
 | :--- | :--- | :--- |
-| Report | `report.json`, `run-001-report.json` | The board with `MOCK` or `HIL`, the pipeline, the failure rate, and each step with its result and time. Who asked is only in the reports of the local LLM |
+| Report | `report.json`, `run-001-report.json` | The board with `MOCK` or `HIL`, the pipeline, the failure rate, and each step with its result and time. A job of a GitHub issue has the number of the issue. Which AI agent asked is only in the reports of the local LLM |
 | Log | `run-001-build-*`, `run-001-test-*`, `run-001-log-*`, `run-001-profiling-*` | Output of each step, UART, and profiles, unchanged |
 | Analysis summary | At the end of `report.md` | What the local LLM found, marked as unverified. Only with `report = ["local-llm"]` or `delegate_work` |
 <!-- --8<-- [end:result-folder] -->
@@ -688,7 +689,7 @@ Embedded Target / Test Equipment
 | USB | Transfer data with the board | No, only `mock` |
 | SPI, I2C, GPIO | Tests of an FTDI adapter and a Digilent; not a connection to a board yet | Only the loopback inside the FTDI chip |
 | SCPI | Power supply and multimeter | No |
-| Digilent WaveForms SDK | Oscilloscope, logic analyzer, waveform generator | **Yes**, only its inputs |
+| Digilent WaveForms SDK | Oscilloscope, logic analyzer, waveform generator | **Yes**, its inputs and its digital pins; the tests with wires only with `mock` |
 | Saleae Logic 2 Automation API | Logic analyzer | No |
 <!-- --8<-- [end:interfaces] -->
 
@@ -829,7 +830,7 @@ The local LLM works on command of Claude Code or Codex: it runs the pipelines, c
 | Component | Role |
 | :--- | :--- |
 | AI Agent (Codex / Claude Code) | Command / Analysis / Difficult development / Review |
-| Sub Agent (Local LLM, Ollama) | Takes jobs from its queue, registers pipelines, sorts failures, and reports to the AI agent: repeated tests, CI / CD / CT, Git, logs, and profiles |
+| Sub Agent (Local LLM, Ollama) | Takes jobs from its queue, sorts failures, and reports to the AI agent. Programs of the server run its jobs: repeated tests, CI / CD / CT, Git, and logs |
 | Linux Native Tools | Execution |
 | Main MCP (Master) | Status of every board, instrument, and pipeline, and who uses it / Gives each device to one job at a time / Waiting line, first come, first served / Latest results and time estimates / Starts the Sub MCPs, again when they are dead |
 | Pipeline Runner | A command without MCP that does most of the work: runs a defined pipeline directly with the Linux native tools, repeats it fast, saves the reports and logs with Mock and HIL apart, publishes them if asked, and reports to the Main MCP |

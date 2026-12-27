@@ -94,7 +94,7 @@
 | Wireshark in a test | Works | **Real** ESP32 and ESP32-S3: `tshark` reads the recorded Wi-Fi |
 
 !!! question "How is this list kept right"
-    `scripts/check_docs.py` compares the documents with the source in every CI: commands, options, MCP tools, settings, fields of the results, and forms. Whether something was tried with real hardware is written by hand, see [HIL](../pytest_framework.md#hil-what-works-with-real-hardware).
+    `scripts/check_docs.py` compares the documents with the source in every CI: commands, options, the options of `step`, MCP tools, virtual boards, settings and their examples, fields of the results, and forms. Whether something was tried with real hardware is written by hand, see [HIL](../pytest_framework.md#hil-what-works-with-real-hardware).
 
 !!! success "Next"
     What comes next: [Development Roadmap](roadmap.md).
