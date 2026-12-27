@@ -1,0 +1,10 @@
+.                                                                        [100%]
+PASS CT-USB-001 MOCK
+  bytes_transferred 256
+  packet_count 4
+  max_packet_size 64
+  bus_voltage 5.0
+  integrity_error 0.0
+  endpoint 1
+  transfer_count 1
+1 passed in 0.13s
