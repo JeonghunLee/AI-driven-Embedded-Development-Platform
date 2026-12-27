@@ -1,0 +1,9 @@
+..                                                                       [100%]
+PASS CT-THERMAL-004 MOCK
+  highest_rise 45.16
+  x 62
+  y 52
+PASS CT-THERMAL-005 MOCK
+  final 60.4225561836235
+  time_constant_s 40.000236116264404
+2 passed in 1.18s

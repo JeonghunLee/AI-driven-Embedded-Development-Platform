@@ -1,0 +1,47 @@
+{
+  "run_id": "20261228-020548-PL-Thermal-Check",
+  "server": "Server-JH",
+  "started": "2026-12-28T02:05:55+09:00",
+  "step": "test.image",
+  "status": "passed",
+  "seconds": 1.8,
+  "values": {},
+  "tests": {
+    "CT-THERMAL-001": {
+      "mode": "mock",
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 0.148,
+      "values": {
+        "highest": [
+          25.2,
+          25.2,
+          25.2
+        ],
+        "mean": [
+          25.00006875,
+          25.00006875,
+          25.00006875
+        ],
+        "lowest": [
+          24.77,
+          24.77,
+          24.77
+        ]
+      },
+      "description": "Take a thermal image of the board and check its range",
+      "category": "functional",
+      "fixture_id": "",
+      "picture": "The temperatures of the board without a load: light is cold, dark is hot. The colors should be even. A dark spot already here is a part that gets warm without work.",
+      "sources": "",
+      "why": "",
+      "measured": "",
+      "terms": {},
+      "hw_ids": []
+    }
+  },
+  "failure": "",
+  "issues": [],
+  "log": "run-002-test-image.log"
+}
