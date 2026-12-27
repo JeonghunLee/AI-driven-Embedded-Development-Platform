@@ -4,6 +4,7 @@ This branch belongs to Server-JH: only this server writes here. Do not merge, ed
 
 | Job | Server | CT_ID or DV_ID | Test Pipeline | Board | Result | Failed runs |
 |---|---|---|---|---|---|---|
+| [20261228-014637-board-test](docs/tests/Server-JH/20261228-014637-board-test.md) | Server-JH | CT-DIGILENT-020 | - | MOCK | **passed** | 0 of 2 |
 | [20261228-014626-board-test](docs/tests/Server-JH/20261228-014626-board-test.md) | Server-JH | CT-FTDI-001 | - | HIL ft2232 | **passed** | 0 of 3 |
 | [20261228-014619-board-test](docs/tests/Server-JH/20261228-014619-board-test.md) | Server-JH | CT-DIGILENT-013 | - | MOCK | **passed** | 0 of 2 |
 | [20261228-014600-board-test](docs/tests/Server-JH/20261228-014600-board-test.md) | Server-JH | CT-ESP32-006 | - | HIL ft2232 | **passed** | 0 of 3 |
@@ -103,6 +104,5 @@ This branch belongs to Server-JH: only this server writes here. Do not merge, ed
 | [20261228-005523-board-test](docs/tests/Server-JH/20261228-005523-board-test.md) | Server-JH | DV-RTL-001 | - | MOCK | **passed** | 0 of 10 |
 | [20261228-005503-PL-Sim-Linux](docs/tests/Server-JH/20261228-005503-PL-Sim-Linux.md) | Server-JH | - | PL-Sim-Linux | MOCK BD-Sim-Linux | **passed** | 0 of 3 |
 | [20261228-005428-board-test](docs/tests/Server-JH/20261228-005428-board-test.md) | Server-JH | DV-RTL-002,DV-RTL-003,DV-RTL-004,DV-RTL-005 | - | MOCK | **passed** | 0 of 1 |
-| [20261228-005413-PL-Sim-ESP32-Full](docs/tests/Server-JH/20261228-005413-PL-Sim-ESP32-Full.md) | Server-JH | - | PL-Sim-ESP32-Full | MOCK BD-Sim-ESP32 | **passed** | 0 of 3 |
 
-The latest 100 of 121 reports. All are in `docs/tests`.
+The latest 100 of 122 reports. All are in `docs/tests`.
