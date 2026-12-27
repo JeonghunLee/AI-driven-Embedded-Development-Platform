@@ -1,0 +1,47 @@
+{
+  "run_id": "20261228-014848-board-test",
+  "server": "Server-JH",
+  "started": "2026-12-28T01:48:58+09:00",
+  "step": "test.tests",
+  "status": "passed",
+  "seconds": 2.0,
+  "values": {},
+  "tests": {
+    "CT-FTDI-008": {
+      "mode": "hil",
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 0.503,
+      "values": {
+        "FT2232H A_kib_per_s": [
+          341.50956696514066,
+          364.01350409945445,
+          341.50956696514066
+        ],
+        "FT2232H B_kib_per_s": [
+          341.19507037483527,
+          355.9260752123298,
+          342.78975736711845
+        ],
+        "bytes_per_channel": [
+          65536,
+          65536,
+          65536
+        ]
+      },
+      "description": "Measure the loopback throughput at the maximum clock",
+      "category": "timing",
+      "fixture_id": "",
+      "picture": "The speed of each block of 1 KiB. The line goes up and down, because USB shares its time with other devices. Single low points are normal; a low line as a whole points to the USB connection.",
+      "sources": "",
+      "why": "",
+      "measured": "",
+      "terms": {},
+      "hw_ids": []
+    }
+  },
+  "failure": "",
+  "issues": [],
+  "log": "run-003-test-tests.log"
+}
