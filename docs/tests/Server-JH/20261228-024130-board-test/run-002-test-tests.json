@@ -1,0 +1,44 @@
+{
+  "run_id": "20261228-024130-board-test",
+  "server": "Server-JH",
+  "started": "2026-12-28T02:41:32+09:00",
+  "step": "test.tests",
+  "status": "passed",
+  "seconds": 2.2,
+  "values": {},
+  "tests": {
+    "DV-SIM-010": {
+      "mode": "mock",
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 0.55,
+      "values": {
+        "largest_difference_percent": [
+          3.6,
+          3.6,
+          3.6
+        ]
+      },
+      "description": "Check our impedance calculation with the reference board of TI for the AM62A7: USB, HDMI, camera, and LPDDR4 tracks",
+      "category": "functional",
+      "fixture_id": "FIXTURE-039",
+      "picture": "Each point is one kind of track of the reference board. The calculated impedance should lie on the line of the value that TI has ordered. The board works, so a point far away means that our calculation is wrong.",
+      "sources": "[Processor AM62A7](https://www.ti.com/product/AM62A7), [board SK-AM62A-LP](https://www.ti.com/tool/SK-AM62A-LP), [design files SPRR491](https://www.ti.com/lit/zip/SPRR491) of Texas Instruments",
+      "why": "The small examples show only that a tool works, not that it is right for a real board. TI has built this board, it works, and TI has published which impedance it ordered from the factory. So it is a yardstick for **our calculation**. The board itself is not judged. If our calculation is right here, it can be used for an own board.",
+      "measured": "`largest_difference_percent` is the largest difference between our calculation and the value of TI, over 9 kinds of tracks. The factory itself allows about 10 %.",
+      "terms": {
+        "Impedance": "How much a track holds back a fast signal, in ohm. It comes from the width of the track, the distance to the copper below it, and the material. It is not the resistance that a multimeter shows.",
+        "Cross section": "A cut through the board, seen from the side: width and thickness of the tracks, and the distance to the copper planes.",
+        "Differential pair": "Two tracks for one signal, always with opposite voltages. USB, HDMI, cameras, and fast memory use them, because disturbances cancel out.",
+        "LPDDR4": "Fast memory (DRAM) that is soldered next to the processor. Its tracks need the right impedance and equal lengths."
+      },
+      "hw_ids": [
+        "HW-AM62A7-001"
+      ]
+    }
+  },
+  "failure": "",
+  "issues": [],
+  "log": "run-002-test-tests.log"
+}
