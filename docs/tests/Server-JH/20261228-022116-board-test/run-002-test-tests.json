@@ -1,0 +1,54 @@
+{
+  "run_id": "20261228-022116-board-test",
+  "server": "Server-JH",
+  "started": "2026-12-28T02:21:18+09:00",
+  "step": "test.tests",
+  "status": "passed",
+  "seconds": 1.7,
+  "values": {},
+  "tests": {
+    "CT-FTDI-001": {
+      "mode": "mock",
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 0.117,
+      "values": {
+        "channels": [
+          2,
+          2,
+          2
+        ],
+        "bytes_per_channel": [
+          1024,
+          1024,
+          1024
+        ],
+        "integrity_error": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "description": "Check each MPSSE channel with the loopback inside the chip",
+      "category": "communication",
+      "fixture_id": "",
+      "picture": "",
+      "sources": "",
+      "why": "",
+      "measured": "",
+      "terms": {},
+      "hw_ids": []
+    }
+  },
+  "failure": "",
+  "issues": [
+    {
+      "level": "error",
+      "line": 5,
+      "count": 1,
+      "text": "integrity_error 0.0"
+    }
+  ],
+  "log": "run-002-test-tests.log"
+}
