@@ -1,0 +1,410 @@
+{
+  "run_id": "20261228-010046-board-test",
+  "server": "Server-JH",
+  "kind": "test",
+  "pipeline": "DV-SIM-*",
+  "test_id": "DV-SIM-*",
+  "fixture_mode": "mock",
+  "board": "MOCK",
+  "target_board": "imitated (mock)",
+  "equipment": "imitated (mock)",
+  "hw_ids": [],
+  "source": "",
+  "builds": {},
+  "ci_cd": {},
+  "started": "2026-12-28T01:00:46+09:00",
+  "ended": "2026-12-28T01:01:58+09:00",
+  "total_seconds": 71.4,
+  "statistics": {
+    "runs": 2,
+    "failed_runs": 0,
+    "failure_percent": 0.0,
+    "lowest_percent": 0,
+    "highest_percent": 65.8,
+    "failures_by_step": {}
+  },
+  "failed_steps": [],
+  "last_run": [
+    {
+      "step": "test.tests",
+      "status": "passed",
+      "seconds": 38.3,
+      "values": {},
+      "started": "2026-12-28T01:01:19+09:00",
+      "log": "run-002-test-tests.log",
+      "json": "run-002-test-tests.json",
+      "tests": [
+        "DV-SIM-001",
+        "DV-SIM-002",
+        "DV-SIM-003",
+        "DV-SIM-004",
+        "DV-SIM-005",
+        "DV-SIM-006",
+        "DV-SIM-007",
+        "DV-SIM-008",
+        "DV-SIM-009",
+        "DV-SIM-010"
+      ]
+    }
+  ],
+  "tests": {
+    "DV-SIM-001": {
+      "mode": "mock",
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 0.021,
+      "values": {
+        "cutoff_hz_100nF": [
+          1591.6,
+          1591.6,
+          1591.6
+        ],
+        "cutoff_hz_220nF": [
+          723.4,
+          723.4,
+          723.4
+        ]
+      },
+      "description": "Simulate a low-pass filter with ngspice, and check its cutoff frequency with two capacitors",
+      "category": "functional",
+      "fixture_id": "FIXTURE-024",
+      "picture": "How much of a signal passes the filter: 0 dB is all of it. Each line should be flat on the left and fall on the right. The filter with the larger capacitor falls earlier. If a line falls at the wrong place, a resistor or capacitor has the wrong value.",
+      "sources": "",
+      "why": "A filter with a wrong part looks fine on the board, but it lets noise through or cuts off the signal. The simulation shows this before the board is ordered. Two capacitors are used, because a test that always finds the same value would prove nothing.",
+      "measured": "`cutoff_hz_...` is the frequency where the output has fallen by 3 dB, for each capacitor. A capacitor that is ten times larger gives a tenth of the frequency.",
+      "terms": {
+        "Low-pass filter": "A resistor and a capacitor that let slow signals pass and hold back fast ones, for example noise in front of an analog input.",
+        "Cutoff frequency": "The frequency where a filter lets only 71 % of the voltage (-3 dB) pass. Slower signals pass, faster ones are held back.",
+        "dB": "Decibel, the size of a signal compared with another one: -3 dB is 71 % of the voltage, -20 dB is 10 %.",
+        "Simulation": "Calculating what a circuit does before it is built. A mistake then costs a minute, not a new board."
+      },
+      "hw_ids": [
+        "HW-FILTER-001"
+      ]
+    },
+    "DV-SIM-002": {
+      "mode": "mock",
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 0.055,
+      "values": {
+        "ready_ms": [
+          0.956,
+          0.956,
+          0.956
+        ],
+        "highest_v": [
+          3.3717,
+          3.3717,
+          3.3717
+        ],
+        "final_v": [
+          3.2901,
+          3.2901,
+          3.2901
+        ]
+      },
+      "description": "Simulate the start of a 3.3 V supply with ngspice: time, overshoot, and final voltage",
+      "category": "timing",
+      "fixture_id": "FIXTURE-024",
+      "picture": "The voltage of a supply after it is switched on. The line should rise without a step back, and then stay at 3.3 V. A peak above 3.3 V can damage a chip; then use a slower start or another capacitor.",
+      "sources": "",
+      "why": "When a board is switched on, its supply can rise too far for a moment. That is enough to damage a chip, and a multimeter is too slow to show it. A supply that rises too slowly lets a processor start wrongly.",
+      "measured": "`ready_ms` is the time until the voltage is right, `highest_v` the highest voltage on the way, and `final_v` the voltage at the end.",
+      "terms": {
+        "Overshoot": "A voltage that is above its final value for a short time. Above the limit of a chip, it disturbs or damages it.",
+        "Simulation": "Calculating what a circuit does before it is built. A mistake then costs a minute, not a new board."
+      },
+      "hw_ids": []
+    },
+    "DV-SIM-003": {
+      "mode": "mock",
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 0.375,
+      "values": {
+        "parts": [
+          2,
+          2,
+          2
+        ],
+        "cutoff_hz": [
+          1591.6,
+          1591.6,
+          1591.6
+        ]
+      },
+      "description": "Simulate the circuit diagram of KiCad itself with ngspice, and check its cutoff frequency",
+      "category": "functional",
+      "fixture_id": "FIXTURE-025",
+      "picture": "How much of a signal passes the circuit that is drawn in KiCad. The line should be flat on the left and be 3 dB lower at 1592 Hz. If not, the diagram has a wrong value or connection.",
+      "sources": "",
+      "why": "Often a circuit is simulated in one file and drawn again in another one, and the two become different. Here the diagram itself is simulated, so what is tested is also what is built.",
+      "measured": "`parts` is the number of simulated parts. `cutoff_hz` must be near 1592 Hz, the value of the formula for 1 kOhm and 100 nF.",
+      "terms": {
+        "Circuit diagram": "The drawing of which part is connected to which. It says nothing about where a part is on the board.",
+        "Netlist": "The circuit as a list: each connection with the pins that belong to it. Diagram, layout, and simulation are compared through it.",
+        "Simulation": "Calculating what a circuit does before it is built. A mistake then costs a minute, not a new board.",
+        "Cutoff frequency": "The frequency where a filter lets only 71 % of the voltage (-3 dB) pass. Slower signals pass, faster ones are held back."
+      },
+      "hw_ids": [
+        "HW-FILTER-001"
+      ]
+    },
+    "DV-SIM-004": {
+      "mode": "mock",
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 1.801,
+      "values": {
+        "cutoff_hz_1k": [
+          1591.6,
+          1591.6,
+          1591.6
+        ],
+        "cutoff_hz_2k": [
+          795.8,
+          795.8,
+          795.8
+        ],
+        "cutoff_hz_10k": [
+          159.2,
+          159.2,
+          159.2
+        ]
+      },
+      "description": "Change a resistor in the circuit diagram of KiCad, and simulate it again with ngspice after each change",
+      "category": "functional",
+      "fixture_id": "FIXTURE-025",
+      "picture": "First the small example circuit, not the one of the AM62 board: a source, a resistor, and a capacitor. Then the same circuit with three resistors. Each line should be flat on the left and fall on the right. A larger resistor makes it fall earlier. If all lines are the same, the change did not reach the simulation.",
+      "sources": "",
+      "why": "Developing a circuit means: change a value, look at the result, and change it again. The test does this three times without a window, so an agent or a pipeline can do it as well.",
+      "measured": "`cutoff_hz_...` is the cutoff frequency for each resistor. Twice the resistor gives half the frequency.",
+      "terms": {
+        "Circuit diagram": "The drawing of which part is connected to which. It says nothing about where a part is on the board.",
+        "Simulation": "Calculating what a circuit does before it is built. A mistake then costs a minute, not a new board.",
+        "Cutoff frequency": "The frequency where a filter lets only 71 % of the voltage (-3 dB) pass. Slower signals pass, faster ones are held back.",
+        "dB": "Decibel, the size of a signal compared with another one: -3 dB is 71 % of the voltage, -20 dB is 10 %."
+      },
+      "hw_ids": [
+        "HW-FILTER-001"
+      ]
+    },
+    "DV-SIM-005": {
+      "mode": "mock",
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 2.779,
+      "values": {
+        "ohm_0.4mm": [
+          88.5,
+          88.5,
+          88.5
+        ],
+        "ohm_1.0mm": [
+          49.5,
+          49.5,
+          49.5
+        ],
+        "ohm_2.0mm": [
+          29.4,
+          29.4,
+          29.4
+        ]
+      },
+      "description": "Calculate the impedance of tracks from their inductance with FastHenry and their capacitance with FastCap",
+      "category": "functional",
+      "fixture_id": "FIXTURE-035",
+      "picture": "The impedance of a track in air for three widths: calculated from its shape, and with a formula. Both lines should lie on each other and fall to the right, because a wider track has a lower impedance.",
+      "sources": "",
+      "why": "Fast signals such as USB need a track with the right impedance, and the width of the track decides about it. FastHenry and FastCap calculate it from the shape. The values are compared with a formula for a case where the formula is known to be right.",
+      "measured": "`ohm_...mm` is the impedance of a track with this width, in air.",
+      "terms": {
+        "Impedance": "How much a track holds back a fast signal, in ohm. It comes from the width of the track, the distance to the copper below it, and the material. It is not the resistance that a multimeter shows.",
+        "Inductance and capacitance": "What a track stores while a signal passes: a magnetic field and an electric field. Together they give its impedance and its speed.",
+        "Cross section": "A cut through the board, seen from the side: width and thickness of the tracks, and the distance to the copper planes."
+      },
+      "hw_ids": []
+    },
+    "DV-SIM-006": {
+      "mode": "mock",
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 0.767,
+      "values": {
+        "resistance_mohm": [
+          246.3,
+          246.3,
+          246.3
+        ],
+        "impedance_ohm": [
+          49.5,
+          49.5,
+          49.5
+        ],
+        "peak_v_10ohm": [
+          5.8,
+          5.8,
+          5.8
+        ],
+        "peak_v_fitting": [
+          3.3,
+          3.3,
+          3.3
+        ]
+      },
+      "description": "Give the calculated track to ngspice: a fast edge overshoots, and a resistor that fits the track stops it",
+      "category": "functional",
+      "fixture_id": "FIXTURE-035",
+      "picture": "The voltage at the end of a track after a fast edge. Without a fitting resistor the line jumps far above 3.3 V and swings; with it, the line rises once and stays. A large peak disturbs or damages the chip at the end.",
+      "sources": "",
+      "why": "At a fast edge, a track is no longer a simple wire: the signal comes back from its end, and the voltage jumps too high. The cure is one small resistor. The test shows the mistake and the cure, with the track that was calculated from its shape.",
+      "measured": "`impedance_ohm` belongs to the track. `peak_v_10ohm` is the highest voltage with a resistor that is too small, and `peak_v_fitting` with the right one; the signal has 3.3 V. `resistance_mohm` is the normal resistance of a thin track.",
+      "terms": {
+        "Impedance": "How much a track holds back a fast signal, in ohm. It comes from the width of the track, the distance to the copper below it, and the material. It is not the resistance that a multimeter shows.",
+        "Edge": "The change of a digital signal from 0 to 1 or back. How fast it is decides about disturbances, not only the frequency of the clock.",
+        "Reflection": "A part of a fast signal runs back where the impedance of the track changes, like an echo. The signal then swings.",
+        "Overshoot": "A voltage that is above its final value for a short time. Above the limit of a chip, it disturbs or damages it.",
+        "Matching resistor": "A small resistor at the start of a track. Together with the output of the chip, it has the impedance of the track, so nothing is reflected."
+      },
+      "hw_ids": []
+    },
+    "DV-SIM-007": {
+      "mode": "mock",
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 0.538,
+      "values": {
+        "less_at_90mhz_db": [
+          19.1,
+          19.1,
+          19.1
+        ]
+      },
+      "description": "Simulate a clock with ngspice, and show with GNU Radio which frequencies it sends out with fast and slow edges",
+      "category": "functional",
+      "fixture_id": "FIXTURE-036",
+      "picture": "The frequencies inside a clock of 10 MHz, up to 210 MHz. Slower edges have less at high frequencies, so the board disturbs radios less. If both lines are the same, the edges are not really slower.",
+      "sources": "",
+      "why": "A clock of 10 MHz also sends at much higher frequencies and can disturb radio and Wi-Fi. Then a product is not allowed to be sold. Slower edges help without a slower clock, and the simulation shows how much.",
+      "measured": "`less_at_90mhz_db` tells how much smaller the signal at 90 MHz becomes with slow edges.",
+      "terms": {
+        "Edge": "The change of a digital signal from 0 to 1 or back. How fast it is decides about disturbances, not only the frequency of the clock.",
+        "Harmonics": "The multiples of the clock frequency that are always inside a clock with sharp edges: 10 MHz also sends 30, 50, 70 MHz, and more.",
+        "dB": "Decibel, the size of a signal compared with another one: -3 dB is 71 % of the voltage, -20 dB is 10 %."
+      },
+      "hw_ids": []
+    },
+    "DV-SIM-008": {
+      "mode": "mock",
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 0.131,
+      "values": {
+        "delay_ns_ngspice": [
+          380.5,
+          380.5,
+          380.5
+        ],
+        "delay_ns_xyce": [
+          380.5,
+          380.5,
+          380.5
+        ]
+      },
+      "description": "Calculate a line of 600 parts with ngspice and with Xyce: both must give the same delay",
+      "category": "functional",
+      "fixture_id": "FIXTURE-037",
+      "picture": "The voltage at the end of a long line after a step at its start. Both lines should lie on each other. If they differ, one of the simulators has a wrong setting, and neither result should be trusted.",
+      "sources": "",
+      "why": "A simulator can be wrong, for example because of a wrong setting. ngspice and Xyce were written by different people. If both give the same result and a formula agrees, it can be trusted. Xyce is made for very large circuits.",
+      "measured": "`delay_ns_ngspice` and `delay_ns_xyce` are the time until half of the step has arrived at the end of the line.",
+      "terms": {
+        "Simulation": "Calculating what a circuit does before it is built. A mistake then costs a minute, not a new board.",
+        "Step": "A voltage that jumps from one value to another. The answer to it shows the delay of a circuit."
+      },
+      "hw_ids": []
+    },
+    "DV-SIM-009": {
+      "mode": "mock",
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 28.195,
+      "values": {
+        "air_ohm": [
+          92.5,
+          92.5,
+          92.5
+        ],
+        "fr4_ohm": [
+          51.9,
+          51.9,
+          51.9
+        ],
+        "effective_permittivity": [
+          3.36,
+          3.36,
+          3.36
+        ],
+        "air_ohm_fasthenry_fastcap": [
+          94.6,
+          94.6,
+          94.6
+        ]
+      },
+      "description": "Calculate the impedance of a track with openEMS from 1 to 5 GHz, in air and on FR4, and compare it with FastHenry and FastCap",
+      "category": "functional",
+      "fixture_id": "FIXTURE-038",
+      "picture": "The impedance of a track of 3 mm for each frequency. The lines should be nearly flat. On the board material (FR4) it is about 50 ohm, much lower than in air. A line that goes up and down means reflections: the track then disturbs its own signal.",
+      "sources": "",
+      "why": "FastHenry and FastCap look at a slow signal. openEMS calculates the fields around the track up to 5 GHz, as they are with USB 3 or Wi-Fi. Two ways that agree show that neither is used wrongly.",
+      "measured": "`air_ohm` and `fr4_ohm` are the impedance in air and on the board. `effective_permittivity` tells how much FR4 slows the signal down. `air_ohm_fasthenry_fastcap` is the result of the other way.",
+      "terms": {
+        "Impedance": "How much a track holds back a fast signal, in ohm. It comes from the width of the track, the distance to the copper below it, and the material. It is not the resistance that a multimeter shows.",
+        "FR4": "The usual material of a board, glass fiber with resin. A signal in it is about half as fast as in air.",
+        "Effective permittivity": "How much the board slows a signal down, for a track with board on one side and air on the other. 1 is air.",
+        "Reflection": "A part of a fast signal runs back where the impedance of the track changes, like an echo. The signal then swings."
+      },
+      "hw_ids": []
+    },
+    "DV-SIM-010": {
+      "mode": "mock",
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 1.266,
+      "values": {
+        "largest_difference_percent": [
+          3.6,
+          3.6,
+          3.6
+        ]
+      },
+      "description": "Check our impedance calculation with the reference board of TI for the AM62A7: USB, HDMI, camera, and LPDDR4 tracks",
+      "category": "functional",
+      "fixture_id": "FIXTURE-039",
+      "picture": "Each point is one kind of track of the reference board. The calculated impedance should lie on the line of the value that TI has ordered. The board works, so a point far away means that our calculation is wrong.",
+      "sources": "[Processor AM62A7](https://www.ti.com/product/AM62A7), [board SK-AM62A-LP](https://www.ti.com/tool/SK-AM62A-LP), [design files SPRR491](https://www.ti.com/lit/zip/SPRR491) of Texas Instruments",
+      "why": "The small examples show only that a tool works, not that it is right for a real board. TI has built this board, it works, and TI has published which impedance it ordered from the factory. So it is a yardstick for **our calculation**. The board itself is not judged. If our calculation is right here, it can be used for an own board.",
+      "measured": "`largest_difference_percent` is the largest difference between our calculation and the value of TI, over 9 kinds of tracks. The factory itself allows about 10 %.",
+      "terms": {
+        "Impedance": "How much a track holds back a fast signal, in ohm. It comes from the width of the track, the distance to the copper below it, and the material. It is not the resistance that a multimeter shows.",
+        "Cross section": "A cut through the board, seen from the side: width and thickness of the tracks, and the distance to the copper planes.",
+        "Differential pair": "Two tracks for one signal, always with opposite voltages. USB, HDMI, cameras, and fast memory use them, because disturbances cancel out.",
+        "LPDDR4": "Fast memory (DRAM) that is soldered next to the processor. Its tracks need the right impedance and equal lengths."
+      },
+      "hw_ids": [
+        "HW-AM62A7-001"
+      ]
+    }
+  }
+}

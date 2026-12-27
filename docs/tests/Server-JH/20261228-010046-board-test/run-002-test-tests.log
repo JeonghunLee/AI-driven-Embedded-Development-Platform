@@ -1,0 +1,37 @@
+..........                                                               [100%]
+PASS DV-SIM-001 MOCK
+  cutoff_hz_100nF 1591.6
+  cutoff_hz_220nF 723.4
+PASS DV-SIM-002 MOCK
+  ready_ms 0.956
+  highest_v 3.3717
+  final_v 3.2901
+PASS DV-SIM-004 MOCK
+  cutoff_hz_1k 1591.6
+  cutoff_hz_2k 795.8
+  cutoff_hz_10k 159.2
+PASS DV-SIM-003 MOCK
+  parts 2
+  cutoff_hz 1591.6
+PASS DV-SIM-005 MOCK
+  ohm_0.4mm 88.5
+  ohm_1.0mm 49.5
+  ohm_2.0mm 29.4
+PASS DV-SIM-006 MOCK
+  resistance_mohm 246.3
+  impedance_ohm 49.5
+  peak_v_10ohm 5.8
+  peak_v_fitting 3.3
+PASS DV-SIM-007 MOCK
+  less_at_90mhz_db 19.1
+PASS DV-SIM-008 MOCK
+  delay_ns_ngspice 380.5
+  delay_ns_xyce 380.5
+PASS DV-SIM-009 MOCK
+  air_ohm 92.5
+  fr4_ohm 51.9
+  effective_permittivity 3.36
+  air_ohm_fasthenry_fastcap 94.6
+PASS DV-SIM-010 MOCK
+  largest_difference_percent 3.6
+10 passed in 36.61s
