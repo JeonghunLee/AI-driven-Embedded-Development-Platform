@@ -1,0 +1,19 @@
+.....                                                                    [100%]
+PASS CT-THERMAL-003 MOCK
+  hot_spots 2
+PASS CT-THERMAL-001 MOCK
+  highest 25.2
+  mean 25.00006875
+  lowest 24.77
+PASS CT-THERMAL-002 MOCK
+  cpu 70.2
+  power 53.17
+  memory 40.52
+PASS CT-THERMAL-004 MOCK
+  highest_rise 45.16
+  x 62
+  y 52
+PASS CT-THERMAL-005 MOCK
+  final 60.4225561836235
+  time_constant_s 40.000236116264404
+5 passed in 2.10s

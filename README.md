@@ -4,6 +4,7 @@ This branch belongs to Server-JH: only this server writes here. Do not merge, ed
 
 | Job | Server | CT_ID or DV_ID | Test Pipeline | Board | Result | Failed runs |
 |---|---|---|---|---|---|---|
+| [20261228-010710-board-test](docs/tests/Server-JH/20261228-010710-board-test.md) | Server-JH | CT-THERMAL-* | - | MOCK | **passed** | 0 of 3 |
 | [20261228-010633-board-test](docs/tests/Server-JH/20261228-010633-board-test.md) | Server-JH | CT-PROFILE-* | - | MOCK | **passed** | 0 of 3 |
 | [20261228-010616-board-test](docs/tests/Server-JH/20261228-010616-board-test.md) | Server-JH | CT-TOOL-* | - | MOCK | **passed** | 0 of 3 |
 | [20261228-010556-board-test](docs/tests/Server-JH/20261228-010556-board-test.md) | Server-JH | CT-SNIFFER-* | - | MOCK | **passed** | 0 of 3 |
