@@ -1,0 +1,4 @@
+[79613.780880] info: vhci_hcd: unlink->seqnum 1749508
+[79613.780888] info: vhci_hcd: urb->status -104
+[79613.781650] info: vhci_hcd: unlink->seqnum 1749509
+[79613.781654] info: vhci_hcd: the urb (seqnum 1749509) was already given back

@@ -1,0 +1,26 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+___________________________________ test_spi ___________________________________
+
+fixture_020 = Fixture020(uart=<test_interfaces.uart.hil.hil_board_uart.HILBoardUART object at 0x7d5cac522360>, backtrace=<test_tools.backtrace.Backtrace object at 0x7d5cac397770>, mode='hil')
+ct_result = CTResultRecorder(metrics={}, statistics={}, sub_tests=[])
+
+    @​pytest.mark.ct(
+        test_id="CT-ESP32-008",
+        category="communication",
+        fixture_id="FIXTURE-020",
+        fixture_mode="mock",
+        description="One SPI controller of the ESP32 sends to another one through its pins, in both directions, at 0.1, 1, and 4 MHz",
+        outputs="GPIO 18, 19, 21, and 23 of the ESP32",
+    )
+    def test_spi(fixture_020: Fixture020, ct_result: CTResultRecorder) -> None:
+        found = values(fixture_020.uart.test("spi", b"spi error=", 5), "spi")
+>       ct_result.metrics.update({"transfers": found["transfers"], "wrong": found["wrong"]})
+                                                                            ^^^^^^^^^^^^^^
+E       KeyError: 'wrong'
+
+test_cases/test_fixture_020_esp32_firmware.py:130: KeyError
+FAIL CT-ESP32-008 HIL
+=========================== short test summary info ============================
+FAILED test_cases/test_fixture_020_esp32_firmware.py::test_spi - KeyError: 'w...
+1 failed in 1.21s
