@@ -1,0 +1,42 @@
+{
+  "run_id": "20261228-021557-board-test",
+  "server": "Server-JH",
+  "started": "2026-12-28T02:15:59+09:00",
+  "step": "test.tests",
+  "status": "passed",
+  "seconds": 1.6,
+  "values": {},
+  "tests": {
+    "CT-DIGILENT-008": {
+      "mode": "mock",
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 0.188,
+      "values": {
+        "level_v": [
+          1.0000289013772399,
+          1.0000289013772399,
+          1.0000289013772399
+        ],
+        "distortion": [
+          0.00033276936776900065,
+          0.00033276936776900065,
+          0.00033276936776900065
+        ]
+      },
+      "description": "Check the level and distortion of a sine wave with the spectrum analyzer",
+      "category": "functional",
+      "fixture_id": "FIXTURE-027",
+      "picture": "The first picture shows which frequencies are in the signal: one high peak at 1 kHz is right, and more peaks at 2 or 3 kHz are distortion. The second picture shows the same signal over time.",
+      "sources": "",
+      "why": "",
+      "measured": "",
+      "terms": {},
+      "hw_ids": []
+    }
+  },
+  "failure": "",
+  "issues": [],
+  "log": "run-002-test-tests.log"
+}
