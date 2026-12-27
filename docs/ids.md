@@ -14,9 +14,10 @@ config:
     curve: step
 ---
 flowchart LR
-    I["ISSUE_ID <br/> request"] ==>|only CI/CD| CICD
-    I ==>|everything| P
-    I ==>|only tests| CT
+    I["ISSUE_ID <br/> request"] ==> M["MAIN MCP <br/> registers the job, <br/> reserves the board"]
+    M ==>|only CI/CD| CICD
+    M ==>|everything| P
+    M ==>|only tests| CT
     subgraph WORK["WORK: can be repeated"]
         subgraph CICD["CI/CD"]
             CI["CI_ID <br/> build"] --> CD["CD_ID <br/> flash"]
@@ -43,7 +44,7 @@ flowchart LR
     classDef focus fill:#f08c0066,stroke:#f08c00,stroke-width:4px,font-weight:bold
     class I entry
     class CI,CD,CT,DV,P build
-    class H,B focus
+    class H,B,M focus
     class J,BUG,F result
     style CICD fill:#7048e822,stroke:#7048e8
     style WORK fill:#7048e811,stroke:#7048e8,stroke-dasharray:5 5
@@ -54,6 +55,7 @@ flowchart LR
     | Part | Meaning |
     |---|---|
     | **Request** | Somebody asks for a run on GitHub. One issue asks for **one** of three: a `PIPELINE_ID`, `CT_ID`s, or a `CI_ID`, a `CD_ID`, or both. Each has its own [form](specification/issue-forms.md) |
+    | **MAIN MCP** | Every job is registered here first, whether an issue, an AI agent, or a person has started it. It reserves the board, so a board has only one job at a time |
     | **Work** | Is defined once and runs as often as you want |
     | **What is tested** | **`BOARD_ID`**: the whole board. **`HW_ID`**: one design in it, such as its PCB, a module, or the logic of an FPGA; a board has one or several. A `DV_ID` checks one `HW_ID`, and a `CT_ID` tests the whole board |
     | **RUN_ID** | One job that was really started, and where its results are kept. You look into it |
@@ -87,6 +89,35 @@ Most IDs are a **choice**: what should run. The `RUN_ID` is the job that was rea
 | **Question** | What should run? | What did run, and when? |
 | How many | Defined once | A new one with each start |
 | Example | `Board-ESP32` | `20260115-100000-Board-ESP32` |
+
+Between the two is the **Main MCP**:
+
+```mermaid
+flowchart LR
+    C["CHOICE <br/> PIPELINE_ID, CI_ID, <br/> CD_ID, CT_ID, DV_ID"] --> M["MAIN MCP <br/> registers the job, <br/> reserves the board"]
+    M -->|free| R["Pipeline Runner <br/> runs it, also repeated"]
+    M -->|in use| W["Waits, or is refused"]
+    R --> J[("RUN_ID <br/> a folder with files")]
+    R -->|status, result| M
+
+    classDef build fill:#7048e833,stroke:#7048e8,stroke-width:2px
+    classDef focus fill:#f08c0066,stroke:#f08c00,stroke-width:4px,font-weight:bold
+    classDef mcp fill:#f08c0033,stroke:#f08c00,stroke-width:2px
+    classDef result fill:#2f9e4433,stroke:#2f9e44,stroke-width:2px
+    class C build
+    class M focus
+    class R,W mcp
+    class J result
+```
+
+!!! info "When the board is in use"
+    | Started by | What happens |
+    |---|---|
+    | `delegate_work`, `collect_logs` | Wait in the line of the board |
+    | `lnxdev-pipeline`, `lnxdev-board-test` | Wait only with `--wait <seconds>`, otherwise they are refused |
+    | A GitHub issue | See [GitHub Issue-driven Workflow](tools/repeat-tests.md) |
+
+The folder of a job has only files, and the files of each repetition start with its number:
 
 ```text
 PIPELINE_ID  Board-ESP32
