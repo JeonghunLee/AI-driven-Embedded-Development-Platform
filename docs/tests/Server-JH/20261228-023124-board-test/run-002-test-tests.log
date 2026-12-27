@@ -1,0 +1,5 @@
+.                                                                        [100%]
+PASS CT-TOOL-002 MOCK
+  wrong_answers 0
+  load Processor: 5% busy, 0% waiting for disks; Longest queue for the processors: 1; Lowest free memory: 8000000 KiB; Swapped: 0 KiB/s in all, 3 seconds measured
+1 passed in 0.12s
