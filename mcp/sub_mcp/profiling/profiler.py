@@ -32,19 +32,38 @@ class ProcessMemory:
 PACKAGES = {  # on Ubuntu; the names are those of PROFILERS in config.py
     "perf": "linux-tools-generic", "memcheck": "valgrind", "helgrind": "valgrind", "massif": "valgrind", "callgrind": "valgrind", "strace": "strace",
     "ltrace": "ltrace", "gdb": "gdb", "time": "time", "vmstat": "procps", "tcpdump": "tcpdump", "usbmon": "tcpdump",
-    "gprof": "binutils", "uftrace": "uftrace",
+    "gprof": "binutils", "uftrace": "uftrace", "pidstat": "sysstat", "iostat": "sysstat", "ftrace": "trace-cmd",
+    "lttng": "lttng-tools", "bpftrace": "bpftrace",
 }  # fmt: skip
-PROGRAMS = {"memcheck": "valgrind", "helgrind": "valgrind", "massif": "valgrind", "callgrind": "valgrind", "usbmon": "tcpdump"}
-ENDINGS = {"tcpdump": "pcap", "usbmon": "usb.pcap"}  # Wireshark opens them, and Ubuntu lets tcpdump write only .pcap
+PROGRAMS = {"memcheck": "valgrind", "helgrind": "valgrind", "massif": "valgrind", "callgrind": "valgrind", "usbmon": "tcpdump", "ftrace": "trace-cmd"}
+ENDINGS = {"tcpdump": "pcap", "usbmon": "usb.pcap", "ftrace": "trace.dat"}  # Wireshark opens them, and Ubuntu lets tcpdump write only .pcap
 FOUND = {"memcheck": "memory errors", "helgrind": "thread errors"}  # what makes a step fail
 MEMORY_ERROR = 99  # exit code of valgrind
 TOP_LINES = 10
 NOT_PREPARED = "Nothing was measured: build the program with gcc -pg"
+TOO_SHORT = "Nothing was measured: the command took less than a second"
+KERNEL_EVENTS = ("sched:sched_switch", "irq:irq_handler_entry")  # which program runs, and each interrupt
 # Both run the program, write what they measured into a file, and return the exit code of the program.
 GPROF = '''out=$1; shift; GMON_OUT_PREFIX="$out" "$@"; code=$?
 for data in "$out".[0-9]*; do [ -f "$data" ] && "$0" -b -p "$(command -v "$1")" "$data"; done > "$out"; exit $code'''
 UFTRACE = '''out=$1; shift; "$0" record -d "$out.data" -- "$@"; code=$?
 "$0" report --no-pager -s self -d "$out.data" > "$out"; exit $code'''
+# eBPF: a small program inside the kernel, which adds up how long each program has waited for a processor.
+EBPF = """tracepoint:sched:sched_wakeup, tracepoint:sched:sched_wakeup_new { @begin[args->pid] = nsecs; }
+tracepoint:sched:sched_switch /@begin[args->next_pid]/ {
+    @wait_us[args->next_comm] = stats((nsecs - @begin[args->next_pid]) / 1000);
+    @longest_us[args->next_comm] = max((nsecs - @begin[args->next_pid]) / 1000);
+    delete(@begin[args->next_pid]);
+}
+END { clear(@begin); }"""
+# Events that programs of the user send, and those of the kernel if this user may record them.
+LTTNG = '''out=$1; shift; name=lnxdev-$$; rm -rf "$out.data"
+{ "$0" create "$name" --output="$out.data" && "$0" enable-event -u -a -s "$name"; } > /dev/null || exit 126
+"$0" enable-event -k sched_switch,irq_handler_entry -s "$name" > /dev/null 2>&1
+"$0" start "$name" > /dev/null || { "$0" destroy "$name" > /dev/null; exit 126; }
+"$@"; code=$?
+"$0" destroy "$name" > /dev/null
+babeltrace2 "$out.data" > "$out"; exit $code'''
 RECORD = Path(__file__).with_name("record.py")
 
 
@@ -108,6 +127,20 @@ def profiler_command(profiler: str, command: list[str], output: Path) -> list[st
                     "--args", *command]  # fmt: skip
         case "vmstat":
             return [*record, "sh", "-c", 'exec "$0" -n -w 1 > "$1"', program, str(output), "--", *command]
+        case "pidstat" | "iostat":
+            options = "-h -u -r -d" if profiler == "pidstat" else "-x -d -k -y"
+            return [*record, "sh", "-c", f'LC_ALL=C S_COLORS=never exec "$0" {options} 1 > "$1"', program, str(output), "--", *command]
+        case "ftrace":
+            events = (word for event in KERNEL_EVENTS for word in ("-e", event))
+            return [*record, program, "record", *events, "-o", str(output), "--", *command]
+        case "bpftrace":
+            if os.geteuid():
+                raise ToolError("bpftrace (eBPF) works only for root. Use dmesg, /proc, /sys, or ftrace, or run it on a board through SSH.")
+            return [*record, program, "-o", str(output), "-e", EBPF, "--", *command]
+        case "lttng":
+            if not shutil.which("babeltrace2"):
+                raise ToolError("babeltrace2 is not installed. On Ubuntu: sudo apt install babeltrace2")
+            return ["sh", "-c", LTTNG, program, str(output), *command]
     interface = "usbmon0" if profiler == "usbmon" else "any"
     return [*record, program, "-i", interface, "-n", "--immediate-mode", "-U", "-w", str(output), "--", *command]
 
@@ -123,6 +156,8 @@ def profiler_result(profiler: str, output: Path) -> list[str]:
         return [f"{entry.percent:.2f}% {entry.function} ({entry.module})" for entry in entries]
     if profiler in ("tcpdump", "usbmon"):
         return summarize_packets(_read_with([shutil.which("tcpdump"), "-n", "-q", "-t", "-r", str(output)]))
+    if profiler == "ftrace":
+        return summarize_kernel(_read_with([find_program("trace-cmd") or "trace-cmd", "report", "-i", str(output)]))
     if profiler == "callgrind":
         return summarize_calls(_read_with([shutil.which("callgrind_annotate") or "callgrind_annotate", "--auto=no", "--threshold=100", str(output)]))
     lines = output.read_text(encoding="utf-8", errors="replace").splitlines()
@@ -143,6 +178,14 @@ def profiler_result(profiler: str, output: Path) -> list[str]:
             return [line for line in lines if re.match(r"#\d+ |Thread \d+ |Program (received|terminated)", line)][:TOP_LINES]
         case "vmstat":
             return summarize_load(lines)
+        case "pidstat":
+            return summarize_processes(lines) or [TOO_SHORT]
+        case "iostat":
+            return summarize_disks(lines) or [TOO_SHORT]
+        case "lttng":
+            return summarize_events(lines)
+        case "bpftrace":
+            return summarize_waiting(lines)
     return lines[:TOP_LINES]
 
 
@@ -227,6 +270,78 @@ def summarize_load(lines: list[str]) -> list[str]:
         f"Lowest free memory: {min(row['free'] for row in rows)} KiB",
         f"Swapped: {sum(row['si'] + row['so'] for row in rows)} KiB/s in all, {len(rows)} seconds measured",
     ]
+
+
+def _tables(lines: list[str], first: str) -> list[dict[str, str]]:
+    """Return the rows of the tables of sysstat, with the names of their columns. first is the name of the first column."""
+    names, rows = [], []
+    for line in lines:
+        words = line.lstrip("# ").split()
+        if words[:1] == [first]:
+            names = words
+        elif names and len(words) >= len(names):  # a name of a program can have spaces
+            rows.append(dict(zip(names, [*words[: len(names) - 1], " ".join(words[len(names) - 1 :])])))
+    return rows
+
+
+def summarize_processes(lines: list[str]) -> list[str]:
+    """Return the programs that needed the most of the processors, on average over the whole time."""
+    rows = _tables(lines, "Time")
+    seconds = len({row["Time"] for row in rows})
+    use: Counter[tuple[str, str]] = Counter()
+    written: Counter[tuple[str, str]] = Counter()
+    memory: dict[tuple[str, str], int] = {}
+    for row in rows:
+        key = row["Command"], row["PID"]
+        use[key] += float(row["%CPU"])
+        written[key] += max(0.0, float(row.get("kB_wr/s", 0)))  # -1: this user may not see it
+        memory[key] = max(memory.get(key, 0), int(row["RSS"]))
+    return [
+        f"{percent / seconds:.1f}% of a processor  {name} ({pid}), {memory[name, pid]} KiB of memory, {written[name, pid]:.0f} KiB written"
+        for (name, pid), percent in use.most_common(TOP_LINES)
+    ]
+
+
+def summarize_disks(lines: list[str]) -> list[str]:
+    """Return how busy each disk was. The busiest is first, and those without work are left out."""
+    disks: dict[str, list[dict[str, str]]] = {}
+    for row in _tables(lines, "Device"):
+        disks.setdefault(row["Device"], []).append(row)
+    if not disks:
+        return []
+    found = []
+    for name, rows in disks.items():
+        busy, read, write, wait = ([float(row[key]) for row in rows] for key in ("%util", "rkB/s", "wkB/s", "w_await"))
+        if any(read) or any(write):
+            text = f"{name}: {sum(busy) / len(busy):.0f}% busy, at most {max(busy):.0f}%, {sum(read) / len(read):.0f} KiB/s read, "
+            found.append((max(busy), f"{text}{sum(write) / len(write):.0f} KiB/s written, a write took at most {max(wait):.1f} ms"))
+    return [text for _, text in sorted(found, reverse=True)][:TOP_LINES] or ["No disk had work"]
+
+
+def summarize_kernel(text: str) -> list[str]:
+    """Count in a report of trace-cmd how often each program got a processor, and each interrupt."""
+    switches = Counter(re.findall(r"sched_switch:.*?==> (?:next_comm=)?(.+?)(?::\d+ \[| next_pid=)", text))
+    interrupts = Counter(re.findall(r"irq_handler_entry:\s+irq=\d+ name=(\S+)", text))
+    result = [f"{switches.total()} changes of the running program, {interrupts.total()} interrupts"]
+    result += [f"{count} times  {name} got a processor" for name, count in switches.most_common(5)]
+    return result + [f"{count} interrupts  {name}" for name, count in interrupts.most_common(TOP_LINES - len(result))]
+
+
+def summarize_waiting(lines: list[str]) -> list[str]:
+    """Return the programs that waited longest for a processor, from the maps of our eBPF program."""
+    text = "\n".join(lines)
+    longest = {name: int(value) for name, value in re.findall(r"^@longest_us\[(.+)\]: (\d+)", text, re.MULTILINE)}
+    average = {name: int(value) for name, value in re.findall(r"^@wait_us\[(.+)\]: count \d+, average (\d+)", text, re.MULTILINE)}
+    top = sorted(longest.items(), key=lambda entry: -entry[1])[:TOP_LINES]
+    return [f"{name} waited at most {value} µs for a processor, {average.get(name, 0)} µs on average" for name, value in top]
+
+
+def summarize_events(lines: list[str]) -> list[str]:
+    """Count the events that babeltrace2 has written, by their name."""
+    names = Counter(match[1] for line in lines if (match := re.match(r"\[[^\]]+\] \([^)]*\) (?:\S+ )?(\w+(?::\w+)?): \{", line)))
+    if not names:
+        return ["No events: the program has no LTTng tracepoints, and events of the kernel need the group tracing"]
+    return [f"{names.total()} events", *(f"{count} times  {name}" for name, count in names.most_common(TOP_LINES - 1))]
 
 
 def parse_perf_report(text: str) -> list[ProfileEntry]:

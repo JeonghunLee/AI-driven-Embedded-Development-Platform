@@ -24,6 +24,8 @@ from mcp.server.mcpserver.exceptions import ToolError
 from main_mcp.config import PipelineConfig, PipelineStep, parse_script_step, pause_seconds
 from pipeline_runner.results import ResultFolder
 from pipeline_runner.script import StepServer, script_command, script_environment
+from sub_mcp.profiling import kernel_state
+from sub_mcp.profiling.kernel_log import KernelMessage, as_text, last_moment, read_server, select
 from sub_mcp.profiling.profiler import profiler_command, profiler_failure, profiler_output, profiler_result
 
 MAX_ISSUES = 50
@@ -101,6 +103,9 @@ class DeviceActions(Protocol):
     def progress(self, config: PipelineConfig, text: str) -> None: ...
     def flash(self, device: str, firmware: Path) -> tuple[str, str]: ...
     def test(self, device: str, firmware: Path | None, step: PipelineStep) -> tuple[str, str]: ...
+    def measure(self, instrument: str, channels: list[str]) -> tuple[str, str]: ...
+    def kernel_log(self, device: str) -> list[KernelMessage]: ...
+    def kernel_state(self, device: str) -> str: ...
     def diagnose(self, device: str) -> tuple[str, str] | None: ...
     def finished(self, job: dict) -> None: ...
 
@@ -201,6 +206,8 @@ class Run:
         self.config = config
         self._skipped = ("build", "deploy") if same_build else ()  # stages
         self._flash_reason = ""
+        self._kernel_since = last_moment()
+        self._uart_log = ""
         self._release = actions.reserve(config)
         self._actions = actions
         self._results = results
@@ -250,6 +257,10 @@ class Run:
             if passed and self._firmware and not config.script and "deploy" not in self._skipped and not self._stop.is_set():
                 passed = self._device_step(self._find("deploy", "flash"), self._flash)
             passed = passed and self._stage("test", config.test)
+            if not passed and not self._stop.is_set():
+                self._keep_uart_log()
+                self._save_kernel_log()  # first of all: a driver or the memory can be the cause of everything else
+                self._save_kernel_state()
             if not passed and not self._stop.is_set() and (self._find_started("deploy") or self._find_started("test")):
                 for step in config.check:  # each one is a separate hint, so go on after a failure
                     if not self._stop.is_set():
@@ -355,11 +366,74 @@ class Run:
         if self._firmware and "deploy" in self._skipped:
             self._actions.restart(self.config.device)
 
+    def _keep_uart_log(self) -> None:
+        """Keep the log from before the kernel is asked: its answers come on the console as well, and would push out the start."""
+        if self._used_board():
+            try:
+                self._uart_log = self._actions.uart_log(self.config.device)
+            except ToolError:
+                pass
+
+    def _used_board(self) -> bool:
+        return bool(self.config.device and (self._find_started("deploy") or self._find_started("test")))
+
+    def _save_kernel_log(self) -> None:
+        """Keep what the kernel has reported: on this server during the run, and on a board with Linux since its start."""
+        found = []
+        if self._kernel_since is not None:
+            try:
+                found.append(("dmesg", select(read_server(), "warn", self._kernel_since)))
+            except ToolError:
+                pass
+        if self._used_board():
+            try:
+                found.append(("dmesg-board", self._actions.kernel_log(self.config.device)))
+            except ToolError:
+                pass
+        for name, messages in found:
+            if not messages:
+                continue
+            path = self._folder / "logs" / f"_{name}.log"  # no step can have this name
+            try:
+                path.parent.mkdir(exist_ok=True)
+                path.write_text(as_text(messages), encoding="utf-8")
+            except OSError:
+                continue
+            issues = [
+                Issue("error" if entry.level in ("emerg", "alert", "crit", "err") else "warning", number, 1, entry.text[:300])
+                for number, entry in enumerate(messages, 1)
+            ]
+            issues.sort(key=lambda issue: issue.level != "error")
+            with self._mutex:
+                self._report.steps.append(StepReport("diagnose", name, "passed", issues=issues[:MAX_ISSUES], log=str(path)))
+
+    def _save_kernel_state(self) -> None:
+        """Keep what /proc and /sys tell at the moment of the failure. Only something unusual is in the report."""
+        texts = {"proc-sys": kernel_state.read_server()}
+        if self._used_board():
+            try:
+                texts["proc-sys-board"] = self._actions.kernel_state(self.config.device)
+            except ToolError:
+                pass
+        for name, text in texts.items():
+            if not text:
+                continue
+            path = self._folder / "logs" / f"_{name}.log"
+            try:
+                path.parent.mkdir(exist_ok=True)
+                path.write_text(text, encoding="utf-8")
+            except OSError:
+                continue
+            if warnings := kernel_state.parse(text).warnings:
+                issues = [Issue("warning", 1, 1, warning) for warning in warnings]
+                with self._mutex:
+                    self._report.steps.append(StepReport("diagnose", name, "passed", issues=issues, log=str(path)))
+
     def _save_uart_log(self, device: str) -> None:
         """Keep what the board printed during the whole run: a crash during another step appears only there."""
         path = self._folder / "logs" / "_uart.log"  # no step can have this name
         try:
-            if not (text := self._actions.uart_log(device)):
+            if not (text := self._uart_log or self._actions.uart_log(device)):
                 return
             path.parent.mkdir(exist_ok=True)
             path.write_text(text, encoding="utf-8")
@@ -435,6 +509,8 @@ class Run:
         return failure, self._flash_reason + text
 
     def _test(self, step: PipelineStep) -> tuple[str, str]:
+        if step.measure:
+            return self._actions.measure(step.measure, step.channels)
         return self._actions.test(self.config.device, self._firmware, step)
 
     def _diagnose(self) -> None:
@@ -503,7 +579,7 @@ def _test_folder(step: PipelineStep) -> str:
         return "debug"
     if step.profile_seconds or step.profiler:
         return "profiling"
-    return "test" if step.command or step.power else "logs"
+    return "test" if step.command or step.power or step.measure else "logs"
 
 
 class PipelineRuns:

@@ -242,6 +242,7 @@ A step has a name and does one thing. A name can tell its stage, such as `build.
 | No option, only a command | `command` |
 | `--expect`, `--send`, `--power`, `--gdb` | The same name |
 | `--uart "..."`, `--ssh "..."` | `uart_command`, `ssh_command` |
+| **`--measure INSTRUMENT`**, `--channels 1,2` | `measure`, `channels`, see [Measure in a Step](#measure-in-a-step) |
 | `--profile`, `--timeout`, `--off-seconds` | `profile_seconds`, `timeout_seconds`, `off_seconds` |
 | **`--pause SECONDS`**, for every step | `pause_seconds`, see [Order and Pauses](#order-and-pauses) |
 | `--with perf`, `gdb`, `tcpdump`, ..., before a command | `profiler`, see [Test Tools](../test-framework/test-tools.md) and [Profiler](../test-framework/profiler.md) |
@@ -386,7 +387,8 @@ link = { ssh_command = ["ethtool", "eth0"], expect = "Link detected: yes" }
 | Connection | Setting | Steps |
 |---|---|---|
 | **Power supply with SCPI** | `scpi = "psu.example:5025"` or a serial port such as `"/dev/ttyUSB1"`; the board gets `power` | `power` |
-| Digilent, Saleae, multimeter, oscilloscope | An own entry in `pytest.test_equipments.<name>.toml`, for its lock | `command` with your script, `uses`, and `values` |
+| Digilent, Saleae, multimeter | An own entry in `pytest.test_equipments.<name>.toml` | **`measure`** with `values` |
+| Any other instrument | The same, for its lock | `command` with your script, `uses`, and `values` |
 
 ```toml
 # pytest.test_equipments.power_supply.toml
@@ -399,6 +401,7 @@ scpi = "psu.example:5025"
 # pytest.test_equipments.digilent.toml
 [equipment.digilent]
 description = "Digilent oscilloscope and logic analyzer"
+digilent = "auto"
 ```
 
 ```toml
@@ -420,8 +423,30 @@ memory = { uart_command = ["cat", "/proc/meminfo"], values = { MemAvailable = { 
 
 [pipelines.board.check]
 supply = { power = "measure" }
-rail = { command = ["python3", "tests/measure_rail.py"], uses = ["digilent"], values = { rail = { min = 3.2, max = 3.4 } } }
+rail = { measure = "digilent", channels = ["1"], values = { volts = { min = 3.2, max = 3.4 } } }
 ```
+
+#### Measure in a Step
+
+`--measure` reads an instrument, and `--min` and `--max` decide whether the step passes. No script is needed. Name the instrument in `uses`, so that the run locks it.
+
+```bash
+# uses = ["psu-1", "dmm-1", "digilent", "saleae"] in the TOML file
+step supply --measure psu-1    --min volts=4.9 --max amperes=0.5
+step core   --measure dmm-1    --min value=1.75 --max value=1.85
+step rail   --measure digilent --channels 1 --min volts=3.2 --max volts=3.4
+step clock  --measure saleae   --channels D0,A1 --min D0_hertz=990 --max D0_hertz=1010
+```
+
+| Instrument | `--channels` | Names for `--min` and `--max` |
+|---|---|---|
+| Power supply | The output, such as `1`. Default: the selected one | `volts`, `amperes` |
+| Multimeter with `query` | None | `value` |
+| Digilent, voltage | `1` or `2`. Default: `1` | `volts`, `volts_min`, `volts_max` |
+| Digilent, logic | `D0` to `D15` | `D0_edges`, `D0_first_edge` in seconds, `D0_hertz` |
+| Saleae | `D0`, `A0`, ... | The same, and `A0_min`, `A0_max` in volts |
+
+With several voltage channels, the names end with the channel: `volts_1`, `volts_2`. The log of the step has all values, also those without a limit. A measuring step never switches an output on.
 
 A real board with `openocd` is flashed with `firmware`, after the `deploy` steps. Without `openocd`, leave out `firmware` and flash it with a `deploy` command.
 
@@ -522,6 +547,8 @@ With `-c`, a run after the first one skips build, deploy, and flash:
 | `issues` | Lines of the logs that look like errors or warnings, errors first |
 | `log` | Path of the full log of a step, for example for the [Local LLM](local-llm.md) |
 | `logs/_uart.log` | What the board printed during the whole run (the last 32 KiB), also while other steps ran. If the run failed and there are errors in it, the report has a step `diagnose.uart` |
+| **`diagnose.dmesg`**, `diagnose.dmesg-board` | First after a failure: what the kernel of the server and of the board has reported, see [Linux Analysis](../test-framework/linux-analysis.md) |
+| `diagnose.proc-sys`, `diagnose.proc-sys-board` | Next: what is unusual in `/proc` and `/sys`, such as full memory or heat |
 | Crash | If a test fails and the virtual board has crashed, the crash dump is added |
 | End | Commands stop when the agent disconnects |
 

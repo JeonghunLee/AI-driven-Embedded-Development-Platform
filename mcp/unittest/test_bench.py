@@ -133,7 +133,7 @@ def test_too_much_current_switches_off(instrument, tmp_path, monkeypatch):
 
 
 def test_exports_of_logic2_that_cannot_be_used(tmp_path):
-    from test_equipments.saleae.captures import read_capture
+    from sub_mcp.equipment.logic_capture import read_capture
 
     path = tmp_path / "digital.csv"
     for text, reason in (

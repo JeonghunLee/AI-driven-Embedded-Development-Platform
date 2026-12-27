@@ -19,10 +19,10 @@ from contextlib import ExitStack
 from fnmatch import fnmatchcase
 
 from main_mcp.config import load_config
+from sub_mcp.equipment.logic_capture import SaleaeCapture
 from sub_mcp.equipment.scpi import PowerSupply, Scpi
 
 from .digilent.hil import HILWaveFormsController
-from .saleae.captures import SaleaeCapture
 from .saleae.hil import HILLogic2Controller
 
 OFF_SECONDS = 1.0

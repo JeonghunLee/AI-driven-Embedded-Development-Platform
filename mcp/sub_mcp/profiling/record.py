@@ -10,6 +10,8 @@ import tempfile
 import time
 
 START_SECONDS = 5
+END_SECONDS = 30  # ftrace writes its file only at the end
+READY = {"tcpdump": "listening on", "trace-cmd": "Hit Ctrl^C", "bpftrace": "Attach"}  # what a recorder says when it has started
 
 
 def text_of(file) -> str:
@@ -20,13 +22,15 @@ def text_of(file) -> str:
 def main() -> int:
     split = sys.argv.index("--")
     recorder, command = sys.argv[1:split], sys.argv[split + 1 :]
+    ready = next((text for name, text in READY.items() if recorder[0].endswith(name)), "")
     with tempfile.TemporaryFile() as messages:
-        recording = subprocess.Popen(recorder, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=messages)
+        output = messages if ready else subprocess.DEVNULL
+        recording = subprocess.Popen(recorder, stdin=subprocess.DEVNULL, stdout=output, stderr=messages)
         deadline = time.monotonic() + START_SECONDS
-        # tcpdump says when it listens. Another recorder says nothing and only has to stay alive for a moment.
-        while recording.poll() is None and "listening on" not in text_of(messages) and time.monotonic() < deadline:
+        # Another recorder than those in READY says nothing and only has to stay alive for a moment.
+        while recording.poll() is None and (not ready or ready not in text_of(messages)) and time.monotonic() < deadline:
             time.sleep(0.05)
-            if "tcpdump" not in recorder[0]:
+            if not ready:
                 break
         if recording.poll() is not None:
             print(f"{recorder[0]} could not record: {text_of(messages).strip()}", file=sys.stderr)
@@ -40,7 +44,7 @@ def main() -> int:
             time.sleep(0.3)  # the last packets are still on their way to tcpdump
         recording.send_signal(signal.SIGINT)
         try:
-            recording.wait(START_SECONDS)
+            recording.wait(END_SECONDS)
         except subprocess.TimeoutExpired:
             recording.kill()
     return code if code >= 0 else 128 - code

@@ -9,6 +9,8 @@ from pathlib import Path
 from typing import Any
 
 from main_mcp.sub_mcp import area_job, serve_area
+from sub_mcp.profiling import kernel_state
+from sub_mcp.profiling.kernel_log import read_server
 from sub_mcp.profiling.profiler import largest_processes, profile_process
 
 
@@ -20,7 +22,11 @@ def _memory(limit: int) -> list[dict]:
     return [asdict(entry) for entry in largest_processes(limit)]
 
 
-ACTIONS = {"cpu": _cpu, "memory": _memory}
+def _kernel_log() -> list[dict]:
+    return [asdict(message) for message in read_server()]
+
+
+ACTIONS = {"cpu": _cpu, "memory": _memory, "kernel_log": _kernel_log, "kernel_state": kernel_state.read_server}
 
 
 def profiling_job(action: str, **arguments: object) -> Any:

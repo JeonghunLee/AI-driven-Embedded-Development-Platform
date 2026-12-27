@@ -101,16 +101,16 @@ In a terminal, `lnxdev-main_mcp status` shows the same status, and [`lnxdev-main
 
 <br/>
 
-| Part | Today | Planned |
-|---|---|---|
-| **Service** | `lnxdev-main_mcp` always runs; `systemd` is its watchdog | - |
-| **[Status](#one-place-for-every-status)** | Every board, instrument, pipeline, and test in use; it survives a restart | - |
-| **[Status of all Sub MCPs](#the-main-mcp-knows-every-sub-mcp)** | Who uses them, who waits, what is missing, is the process alive, and which single job runs | - |
-| **[Waiting line](#who-gets-a-device)** | Pipelines, tests, and the Sub Agent wait for a device in the order in which they came; the start of the next one is estimated | - |
-| [Time estimate](#time-estimates) | How long a run already lasts, and how long it still takes, from at least 5 earlier runs | - |
-| Local LLM | The only [queue for jobs](local-llm.md), `fifo` or `priority` | - |
-| [One agent for each project](#one-agent-for-each-project) | A rule for the agents | Checked by the Main MCP |
-| **[Monitor MCP](#monitor-mcp)** | Checks the Sub MCPs, tools, cables, and runs all the time | - |
+| Part | Today |
+|---|---|
+| **Service** | `lnxdev-main_mcp` always runs; `systemd` is its watchdog |
+| **[Status](#one-place-for-every-status)** | Every board, instrument, pipeline, and test in use; it survives a restart |
+| **[Status of all Sub MCPs](#the-main-mcp-knows-every-sub-mcp)** | Who uses them, who waits, what is missing, is the process alive, and which single job runs |
+| **[Waiting line](#who-gets-a-device)** | Pipelines, tests, and the Sub Agent wait for a device in the order in which they came; the start of the next one is estimated |
+| [Time estimate](#time-estimates) | How long a run already lasts, and how long it still takes, from at least 5 earlier runs |
+| Local LLM | The only [queue for jobs](local-llm.md), `fifo` or `priority` |
+| [One agent for each project](#one-agent-for-each-project) | Reserved with `lock_device`; builds and pipelines of other agents are refused |
+| **[Monitor MCP](#monitor-mcp)** | Checks the Sub MCPs, tools, cables, and runs all the time |
 
 !!! abstract "Status, waiting line, and queue"
     | Term | Meaning |
@@ -180,14 +180,14 @@ flowchart LR
     class B,P,T,D,E,L,G mcp
 ```
 
-| What the Main MCP should know | Today | Planned |
-|---|---|---|
-| **Who uses it** | **Yes**: the pipeline with its run and step, or the agent that has reserved the board or the instrument | - |
-| **Who waits, and for how long** | **Yes**, for boards and instruments | - |
-| **Is a tool or a cable missing?** | **Yes**, as `error`. The [Monitor MCP](#monitor-mcp) also checks it all the time and writes down when it was missing | - |
-| **Is its process alive?** | **Yes**, as `process`: `not started`, `running for 3 min`, or `no sign of life for 8 s`, and how often it was started again. After a crash, or after 30 seconds without a sign of life, the Main MCP starts it again | - |
-| **Which single job runs in it?** | **Yes**, as `jobs`, for example `gdb, running for 3 s`. It runs in the process of the board, but the Debug MCP is `busy` too | - |
-| **Does a run make no progress?** | **Yes**, as `stalled`, from the [Monitor MCP](#monitor-mcp) | - |
+| What the Main MCP should know | Today |
+|---|---|
+| **Who uses it** | **Yes**: the pipeline with its run and step, or the agent that has reserved the board or the instrument |
+| **Who waits, and for how long** | **Yes**, for boards and instruments |
+| **Is a tool or a cable missing?** | **Yes**, as `error`. The [Monitor MCP](#monitor-mcp) also checks it all the time and writes down when it was missing |
+| **Is its process alive?** | **Yes**, as `process`: `not started`, `running for 3 min`, or `no sign of life for 8 s`, and how often it was started again. After a crash, or after 30 seconds without a sign of life, the Main MCP starts it again |
+| **Which single job runs in it?** | **Yes**, as `jobs`, for example `gdb, running for 3 s`. It runs in the process of the board, but the Debug MCP is `busy` too |
+| **Does a run make no progress?** | **Yes**, as `stalled`, from the [Monitor MCP](#monitor-mcp) |
 
 !!! info "`not started` is normal"
     A Sub MCP starts with its first job, and the one of a board when the board is reserved. Without work there is no process. Only the name of a job is shown, never its text or its files.

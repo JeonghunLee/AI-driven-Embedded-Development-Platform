@@ -53,6 +53,7 @@ PROGRAMS = [  # used for, program, how to ask for its version
     ("PCB tools", "ngspice", "--version"), ("PCB tools", "gerbv", "--version"), ("PCB tools", "kicad-cli", "version"),
     ("PCB tools", "fasthenry", ""), ("PCB tools", "fastcap", ""), ("PCB tools", "gnuradio-python", "--version"), ("PCB tools", "openems-python", "--version"), ("PCB tools", "Xyce", "-v"),
     ("Profilers", "perf", "--version"), ("Profilers", "time", "--version"), ("Profilers", "vmstat", "-V"), ("Profilers", "iperf3", "--version"), ("Profilers", "gprof", "--version"), ("Profilers", "uftrace", "--version"), ("Profilers", "systemd-analyze", "--version"),
+    ("Profilers", "pidstat", "-V"), ("Profilers", "fio", "--version"), ("Profilers", "cyclictest", ""), ("Profilers", "lttng", "--version"),
     ("Network", "ssh", "-V"), ("Network", "ethtool", "--version"), ("Network", "tcpdump", "--version"), ("Network", "tshark", "--version"),
     ("Signals", "sigrok-cli", "--version"), ("Signals", "gtkwave", "--version"),
     ("Local LLM", "ollama", "--version"), ("Base", "python3", "--version"), ("Base", "git", "--version"),

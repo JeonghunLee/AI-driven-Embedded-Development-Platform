@@ -59,3 +59,22 @@ int FDwfAnalogInStatusData(int handle, int channel, double *values, int count) {
         values[i] = limit(channel == 0 ? 3.3 : fmod(i / rate, 1e-3) < 0.5e-3 ? 3 : 0);
     return 1;
 }
+
+/* Logic: DIO0 has a square wave of 1 kHz, DIO3 is always high, all others are low. */
+static unsigned divider = 1;
+static int words = 4096;
+int FDwfDigitalInReset(int handle) { return 1; }
+int FDwfDigitalInInternalClockInfo(int handle, double *hertz) { *hertz = 1e8; return 1; }
+int FDwfDigitalInSampleFormatSet(int handle, int bits) { return bits == 16; }
+int FDwfDigitalInBufferSizeInfo(int handle, int *high) { *high = 4096; return 1; }
+int FDwfDigitalInDividerSet(int handle, unsigned value) { divider = value; return 1; }
+int FDwfDigitalInBufferSizeSet(int handle, int count) { words = count; return count <= 4096; }
+int FDwfDigitalInTriggerPositionSet(int handle, unsigned count) { return 1; }
+int FDwfDigitalInConfigure(int handle, int configure, int start) { return !is("broken"); }
+int FDwfDigitalInStatus(int handle, int read, unsigned char *state) { *state = 2; return 1; }
+int FDwfDigitalInStatusData(int handle, unsigned short *data, int bytes) {
+    if (bytes != 2 * words) return 0;
+    for (int i = 0; i < words; i++)
+        data[i] = 8 | (fmod(i * divider / 1e8, 1e-3) >= 0.5e-3);
+    return 1;
+}

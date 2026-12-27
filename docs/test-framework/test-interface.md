@@ -78,6 +78,8 @@ Every interface has the same methods, from `TestInterface` in `test_interfaces/b
 | `CT-PROFILE-007` | Measure with iperf3 how fast TCP is inside the server | - | **Yes** | Not yet |
 | `CT-PROFILE-008` | Measure with iperf3 how many packets of UDP are lost at 50 Mbit/s inside the server | - | **Yes** | Not yet |
 | `CT-PROFILE-009` | Show with systemd-analyze which services were slow when the server started | - | **Yes** | Not yet |
+| `CT-PROFILE-010` | Measure with cyclictest how late Linux wakes up a program that has to run every millisecond | - | **Yes** | Not yet |
+| `CT-PROFILE-011` | Measure with fio how fast the disk of the server writes a file, and reads small blocks at random places | - | **Yes** | Not yet |
 | `CT-SOFTCORE-001` | Program the FPGA soft core and measure its UART console | `FIXTURE-009` | **Yes** | Not yet |
 | `CT-SYSTEM-001` | Check every interface and instrument in one system test | `FIXTURE-010` | **Yes** | Not yet |
 | `CT-TOOL-001` | Count with strace what the test asks the kernel for while it talks to the UART | `FIXTURE-019` | **Yes** | **Yes** |

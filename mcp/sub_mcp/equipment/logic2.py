@@ -11,7 +11,7 @@ from typing import Any
 
 from main_mcp.config import DeviceEntry
 
-from ..captures import SaleaeCapture, read_capture
+from sub_mcp.equipment.logic_capture import SaleaeCapture, read_capture
 
 CONNECT_SECONDS = 15
 

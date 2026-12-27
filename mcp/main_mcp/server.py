@@ -33,22 +33,24 @@ from main_mcp.config import (
 from main_mcp.locks import Holder, main_client, when_free
 from main_mcp.mcp_status import McpStatus, read_mcp_status, run_time
 from main_mcp.process_name import show_mcp
-from pipeline_runner.pipeline import PipelineReport
+from pipeline_runner.pipeline import Issue, PipelineReport
 from pipeline_runner.reports import send_reports
 from pipeline_runner.results import TimeEstimate
 from pipeline_runner.server_info import software_version
 from sub_mcp.boards.devices import (
     JOB_LOCK_SECONDS,
     board_job,
+    check_project,
     connected_uart,
     find_device,
     lock_for,
+    lock_name,
     locks,
     pipeline_runs,
 )
 from sub_mcp.boards.board_test import TestJobs, TestResult
 from sub_mcp.boards.known_tests import read_tests
-from sub_mcp.build.build_mcp import build, build_config
+from sub_mcp.build.build_mcp import build, build_config, build_job
 from sub_mcp.build.build_state import SameBuild
 from sub_mcp.debug.cortex_m import CrashDump
 from sub_mcp.equipment.digilent import ChannelResult
@@ -65,6 +67,10 @@ from sub_mcp.local_llm.local_llm import (
 from sub_mcp.local_llm.work import GitWork, WorkResult, finish_work
 from sub_mcp.local_llm.work_queue import JobRecord, Priority, Queue, Ticket, format_report, waiting_requests
 from sub_mcp.profiling.profiler import ProcessMemory, ProfileEntry
+from sub_mcp.profiling.kernel_log import KernelMessage
+from sub_mcp.profiling.kernel_log import select as select_messages
+from sub_mcp.profiling.kernel_state import KernelState
+from sub_mcp.profiling.kernel_state import parse as parse_kernel_state
 from sub_mcp.profiling.profiling_mcp import profiling_job
 from sub_mcp.profiling.system import SystemInfo, read_system_info
 
@@ -254,14 +260,19 @@ def lock_device(
     Fails at once if the device is in use. Call again while holding the lock to extend it.
     The lock is released by unlock_device, at the timeout, or when this connection closes.
     In a terminal, reserve a device with: lnxdev-main_mcp use <device> <command>
+
+    Give the name of a project folder, such as project-main, to reserve the project before you change it: builds and
+    pipelines of other agents are then refused there.
     """
+    if (name := lock_name(device)) != device:
+        return locks.acquire(name, _agent(ctx), purpose, timeout_seconds)
     return lock_for(device, _agent(ctx), purpose, timeout_seconds, sub_mcp=True)
 
 
 @mcp.tool()
 def unlock_device(device: str) -> str:
-    """Release a device locked by this connection. A virtual board is stopped."""
-    locks.release(device)
+    """Release a device or a project locked by this connection. A virtual board is stopped."""
+    locks.release(lock_name(device))
     return f"{device} is unlocked."
 
 
@@ -445,6 +456,57 @@ def capture_waveform(
     ))  # fmt: skip
 
 
+@mcp.tool(annotations=ToolAnnotations(read_only_hint=False, destructive_hint=False))
+def measure_value(device: str) -> float:
+    """Read an SCPI instrument such as a multimeter: it answers the query of its settings. Requires lock_device."""
+    return board_job(device, "measure_value")
+
+
+@dataclass
+class LogicCapture:
+    svg: str | None  # a picture of the levels, for people; None without result_dir
+    vcd: str | None  # the same for GTKWave
+    analog_svg: str | None  # a picture of the voltages, with analog channels
+    seconds: float
+    sample_rate: float  # a signal faster than half of it is not seen correctly
+    values: dict[str, float]  # such as D0_edges, D0_hertz, D0_first_edge, A0_min, and A0_max
+
+
+CaptureSeconds = Annotated[
+    float | None, Field(gt=0, le=30, description="None: capture_seconds of a Saleae, or 0.01 with a Digilent device")
+]
+
+
+@mcp.tool(annotations=ToolAnnotations(read_only_hint=False, destructive_hint=False))
+def capture_logic(
+    device: str,
+    digital: Annotated[list[Annotated[int, Field(ge=0, le=15)]], Field(max_length=16)] = [0],
+    analog: Annotated[list[Annotated[int, Field(ge=0, le=15)]], Field(max_length=16, description="Only with a Saleae")] = [],
+    seconds: CaptureSeconds = None,
+) -> LogicCapture:
+    """Record logic levels with a Saleae or with the pins DIO0 to DIO15 of a Digilent device, and count edges and frequency.
+
+    Requires lock_device. It only measures: all pins are inputs. Give the user the path of the picture.
+    """
+    if not digital and not analog or len({*digital}) != len(digital) or len({*analog}) != len(analog):
+        raise ToolError("Name at least one channel, and each one once.")
+    return LogicCapture(**board_job(device, "capture_logic", digital=digital, analog=analog, seconds=seconds))
+
+
+@mcp.tool(annotations=ToolAnnotations(read_only_hint=False, destructive_hint=False))
+def decode_protocol(
+    device: str,
+    protocol: Literal["uart", "spi", "i2c"],
+    signals: Annotated[dict[str, Annotated[int, Field(ge=0, le=15)]], Field(
+        description="Channel of each signal. uart: data; spi: clock, mosi, miso, enable; i2c: sda, scl")],
+    baudrate: Annotated[int, Field(ge=1, description="Only for uart")] = 115200,
+    seconds: CaptureSeconds = None,
+    limit: Annotated[int, Field(ge=1, le=2000, description="Return only the first rows")] = 200,
+) -> list[dict[str, str]]:
+    """Record a bus with a Saleae and return what it has sent, decoded by its program Logic 2. Requires lock_device."""
+    return board_job(device, "decode_protocol", protocol=protocol, signals=signals, baudrate=baudrate, seconds=seconds)[:limit]
+
+
 @mcp.tool(annotations=ToolAnnotations(read_only_hint=True))
 def get_cpu_profile(
     pid: Annotated[int, Field(ge=1)], seconds: Annotated[int, Field(ge=1, le=30)] = 5
@@ -457,6 +519,28 @@ def get_cpu_profile(
 def get_memory_usage(limit: Annotated[int, Field(ge=1, le=100)] = 10) -> list[ProcessMemory]:
     """List the processes on the development server that use the most memory, with their PIDs."""
     return [ProcessMemory(**entry) for entry in profiling_job("memory", limit=limit)]
+
+
+@mcp.tool(annotations=ToolAnnotations(read_only_hint=True))
+def get_kernel_log(
+    device: Annotated[str | None, Field(description="A board with ssh or console = 'linux', which needs lock_device. None: this server")] = None,
+    level: Annotated[Literal["err", "warn", "info"], Field(description="This level and all more important ones")] = "warn",
+    limit: Annotated[int, Field(ge=1, le=1000, description="Only the newest ones")] = 100,
+) -> list[KernelMessage]:
+    """Read the messages of the Linux kernel (dmesg) of a board or of this server. Look here first if a driver, USB, memory, or a crash may be the cause.
+
+    Also returns messages of a lower level that matter, such as a segfault or a USB device that was disconnected.
+    """
+    entries = board_job(device, "kernel_log") if device else profiling_job("kernel_log")
+    return select_messages([KernelMessage(**entry) for entry in entries], level)[-limit:]
+
+
+@mcp.tool(annotations=ToolAnnotations(read_only_hint=True))
+def get_kernel_state(
+    device: Annotated[str | None, Field(description="A board with ssh or console = 'linux', which needs lock_device. None: this server")] = None,
+) -> KernelState:
+    """Read the state of the Linux kernel from /proc and /sys: memory, load, temperature, network errors, disk, and USB. Use it after get_kernel_log."""
+    return parse_kernel_state(board_job(device, "kernel_state") if device else profiling_job("kernel_state"))
 
 
 @dataclass
@@ -597,7 +681,7 @@ def build_project(
 
     Use it to check whether the code compiles. The build ends with this connection.
     """
-    build_config(pipeline, worktree)  # report a wrong name at once
+    check_project(build_config(pipeline, worktree).directory)  # reports a wrong name at once
     agent = _agent(ctx)
     return _build_status(build_jobs.start(lambda: build(pipeline, worktree, agent)), wait_seconds)
 
@@ -614,6 +698,55 @@ def get_build_status(
 def _build_status(build_id: int, wait_seconds: float) -> BuildStatus:
     report = build_jobs.result(build_id, wait_seconds)
     return BuildStatus(build_id, report is not None, report and replace(report, run_id=build_id))
+
+
+@dataclass
+class RtlSimulation:
+    passed: bool
+    failure: str
+    waveform: str | None  # .vcd file on the server, for get_waveform and for GTKWave
+    issues: list[Issue]
+    output: str  # the end of what the compiler and the testbench have printed
+
+
+@mcp.tool(annotations=ToolAnnotations(read_only_hint=False, destructive_hint=False))
+def run_rtl_simulation(
+    sources: Annotated[list[str], Field(min_length=1, max_length=200, description="Absolute paths of the .v and .sv files, with the testbench")],
+    top: Annotated[str, Field(description="Module of the testbench. It has to end itself with $finish")],
+    timeout_seconds: Annotated[float, Field(gt=0, le=45)] = 30,
+) -> RtlSimulation:
+    """Simulate the logic of an FPGA (RTL) with Icarus Verilog and record all signals. No FPGA and no lock are needed.
+
+    It fails if the testbench calls $fatal, or prints a line with an error. Look at the signals with get_waveform.
+    """
+    return RtlSimulation(**build_job("simulate", sources=sources, top=top, seconds=timeout_seconds))
+
+
+@dataclass
+class SignalChange:
+    time_ns: float
+    value: int | None  # None: unknown or not driven
+
+
+@dataclass
+class RecordedWaveform:
+    signals: dict[str, list[SignalChange]]  # the first entry is the value at the start
+    all_signals: list[str]
+    end_ns: float
+    truncated: bool  # a signal has more changes than limit
+    svg: str | None  # a picture of the signals with one bit, for people
+
+
+@mcp.tool(annotations=ToolAnnotations(read_only_hint=False, destructive_hint=False))
+def get_waveform(
+    file: Annotated[str, Field(description=".vcd file of run_rtl_simulation, or another one in result/captures")],
+    signals: Annotated[list[str], Field(max_length=32, description="Signals of the top module; empty: the first 16")] = [],
+    start_ns: Annotated[float, Field(ge=0)] = 0,
+    end_ns: Annotated[float | None, Field(gt=0, description="None: until the end")] = None,
+    limit: Annotated[int, Field(ge=1, le=2000, description="Most changes for each signal")] = 200,
+) -> RecordedWaveform:
+    """Read when signals have changed in a recorded waveform, and draw them. Ask only for the part that you need."""
+    return RecordedWaveform(**build_job("waveform", file=file, signals=signals, start_ns=start_ns, end_ns=end_ns, limit=limit))
 
 
 @mcp.tool(annotations=ToolAnnotations(destructive_hint=True))
@@ -635,6 +768,7 @@ def run_pipeline(
     and call get_pipeline_result later. With a shell, the command lnxdev-pipeline does the same without MCP.
     """
     config = select_board(select_worktree(load_pipeline(pipeline), worktree), board)
+    check_project(config.directory)
     results = pipeline_runs.result_folder(config, load_result_dir())
     run_id = pipeline_runs.start(config, results)
     if config.report:
@@ -882,6 +1016,7 @@ def delegate_work(
     if push and not commit:
         raise ToolError("push needs commit.")
     config = select_board(select_worktree(load_pipeline(pipeline), worktree), board)
+    check_project(config.directory)
     llm = load_local_llm_config()
     changes = GitWork(config.directory) if commit else None
     if config.device:

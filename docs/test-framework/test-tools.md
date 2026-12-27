@@ -72,7 +72,8 @@ flowchart LR
 | **Which USB transfers?** | [usbmon](#usbmon) | USB |
 | What is in the packets? | [Wireshark](#wireshark) | File of tcpdump or usbmon |
 | **What does the signal look like?** | [GTKWave](#gtkwave) | File of a test |
-| What happens inside the kernel? | `ftrace` | **Planned** |
+| **What has the kernel reported?** | [dmesg](linux-analysis.md#dmesg) | Kernel of the server or the board |
+| What happens inside the kernel? | [ftrace](profiler.md#ftrace), [bpftrace](profiler.md#bpftrace), [LTTng](profiler.md#lttng) | Kernel |
 
 `step` is a line in the script of a [pipeline](../tools/pipeline.md#steps). Names with `_`, such as `run_gdb`, are MCP tools for an AI agent. The most important lines are in the report, and the whole output is in `run-001/profiling/`.
 

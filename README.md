@@ -208,11 +208,11 @@ Parts marked as **planned** do not exist yet. What already works is listed in "A
 | **Pipeline Runner** (a command, not an MCP server) | Runner | **Most of the work**: runs a defined pipeline directly, fast and repeatedly | The tools of its steps |
 | **Monitor MCP** | Slave, monitor | Checks every other Sub MCP and its devices, reports to the Main MCP, and **has a dead one restarted**; notices missing cables and runs without progress | `/proc`, `/sys` |
 | **Watchdog** (`systemd`, not an MCP server) | Watchdog | Restarts the Main MCP when it crashes or hangs | `systemd` |
-| Build MCP | Slave | **CI**: build and unit test. RTL simulation runs as the tests `CT-FPGA-*`; tools of its own are **planned** | What the pipeline calls, such as `make`, `cmake`, `ninja`, `gcc`, `pytest`; `iverilog` with cocotb |
-| Profiling MCP | Slave | **Evaluate profile**: CPU, functions, memory, calls of the kernel, packets. `ftrace` and Wireshark are **planned** | Its MCP tools: `perf`, `/proc`. In a pipeline or a test also `valgrind`, `strace`, `ltrace`, `gprof`, `uftrace`, `vmstat`, `tcpdump` |
+| Build MCP | Slave | **CI**: build, unit test, and RTL simulation | What the pipeline calls, such as `make`, `cmake`, `ninja`, `gcc`, `pytest`; `iverilog` with cocotb |
+| Profiling MCP | Slave | **Kernel**: messages and state. **App**: CPU, functions, memory, packets | Its MCP tools: `dmesg`, `/proc`, `/sys`, `perf`. In a pipeline or a test also `valgrind`, `strace`, `ltrace`, `gprof`, `uftrace`, `vmstat`, `tcpdump` |
 | Target Board MCP, one for each board | Slave | **CD**: deploy, flash, reset. **CT**: target test. **Collect logs of the board**: UART log, commands on the UART console and through SSH, `/proc`, `/sys` | `ssh`, `openocd`, `cat` for `/proc` and `/sys`, `qemu-system-arm` and `qemu-system-xtensa` for virtual boards; Python: pyserial |
 | Debug MCP | Slave | GDB, registers, crash dump. Its jobs run in the Target Board MCP; a process of its own is **planned** | `gdb-multiarch`, `openocd` |
-| Equipment MCP, one for each instrument | Slave | **CT**: equipment test with oscilloscope, logic analyzer, power supply, multimeter | SCPI over the network or a serial port, built in; Digilent WaveForms SDK. A Saleae is used only by the tests; MCP tools for it are **planned** |
+| Equipment MCP, one for each instrument | Slave | **CT**: equipment test with oscilloscope, logic analyzer, power supply, multimeter | SCPI over the network or a serial port, built in; Digilent WaveForms SDK; Logic 2 for a Saleae |
 | Git MCP | Slave | A helper, only if needed: commit and push. The command `git` does it, by the agent or the local LLM | `git`, `gh` |
 | GitHub MCP, the official one of GitHub | Slave; the agent uses it directly, without the Main MCP | Issues, and pull requests if allowed | `github-mcp-server` |
 | Local LLM MCP | Slave | The only one with a **job queue** (FIFO or priority): one answer takes long, and there is one model. Its jobs and reports | `ollama` |
@@ -231,9 +231,9 @@ AI agents never connect to a Sub MCP directly.
 <!-- --8<-- [start:one-agent] -->
 **Only one AI agent should use a project at a time**, so that two agents never change, build, or test the same files at once. The projects are `project-main` for the target board and `MCP-based-Linux-Development-Server`, the source of this server.
 
-- Today this is a rule for the agents: they look at `git status` before they start, and change nothing if another agent has uncommitted work.
+- It is a rule for the agents: they look at `git status` before they start, and change nothing if another agent has uncommitted work.
 - The same pipeline or test never runs twice at once in the same folder; the Main MCP refuses it, or it waits.
-- **Planned:** the Main MCP keeps the owner of a project and refuses others.
+- An agent can reserve a project with `lock_device("project-main")`, the name of its folder. The Main MCP then refuses `build_project`, `run_pipeline`, and `delegate_work` of other agents there. Commands in a terminal are not refused, because the server cannot tell which agent has started them.
 <!-- --8<-- [end:one-agent] -->
 
 <!-- --8<-- [start:agents-sub-status] -->
@@ -545,7 +545,8 @@ A summary never replaces its log: it can be wrong, so AI agents check important 
 | Circuit Board | KiCad / Gerbv / FastHenry / FastCap / openEMS / GNU Radio / Xyce |
 | Test Framework | pytest / cocotb |
 | Waveform Analysis | GTKWave / Python / Digilent WaveForms / Saleae Logic 2 |
-| Packets | tcpdump; Wireshark is **planned** |
+| Kernel Analysis | dmesg / `/proc` / `/sys` / ftrace / eBPF / LTTng, see [Linux Analysis](https://jeonghunlee.github.io/MCP-based-Linux-Development-Server/test-framework/linux-analysis.html) |
+| Packets | tcpdump |
 | Automation | systemd / cron / GitHub Actions |
 <!-- --8<-- [end:environment] -->
 
@@ -586,7 +587,7 @@ Embedded Target / Test Equipment
 
 ## 4. MCP Tool Interface
 
-`get_system_info`, `get_job_status`, `get_job_results`, `get_mcp_status`, `get_devices`, `get_usb_adapters`, `lock_device`, `unlock_device`, `flash_firmware`, `reset_target`, `read_uart_log`, `write_uart`, `read_register`, `get_crash_dump`, `run_gdb`, `profile_firmware`, `get_cpu_profile`, `get_memory_usage`, `get_local_llm`, `ask_local_llm`, `get_local_llm_result`, `delegate_work`, `get_delegated_work`, `collect_logs`, `get_local_llm_jobs`, `get_local_llm_report`, `get_pipelines`, `build_project`, `get_build_status`, `measure_voltage`, `measure_current`, `capture_waveform`, `get_test_list`, `run_test`, `get_test_result`, `stop_test`, `run_pipeline`, `get_pipeline_result`, and `stop_pipeline` are implemented. `run_rtl_simulation` and `get_waveform` are proposed. The UART tools (pyserial) and `run_gdb` also support real boards. The other target and debug tools support a virtual QEMU board, or a real board with OpenOCD. With a real ESP32, flash, reset, registers, a breakpoint with GDB, and `profile_firmware` work. `get_crash_dump` explains only a Cortex-M, and was not tried with a real one.
+`get_system_info`, `get_job_status`, `get_job_results`, `get_mcp_status`, `get_devices`, `get_usb_adapters`, `lock_device`, `unlock_device`, `flash_firmware`, `reset_target`, `read_uart_log`, `write_uart`, `read_register`, `get_crash_dump`, `run_gdb`, `get_kernel_log`, `get_kernel_state`, `profile_firmware`, `get_cpu_profile`, `get_memory_usage`, `get_local_llm`, `ask_local_llm`, `get_local_llm_result`, `delegate_work`, `get_delegated_work`, `collect_logs`, `get_local_llm_jobs`, `get_local_llm_report`, `get_pipelines`, `build_project`, `get_build_status`, `run_rtl_simulation`, `get_waveform`, `measure_voltage`, `measure_current`, `capture_waveform`, `measure_value`, `capture_logic`, `decode_protocol`, `get_test_list`, `run_test`, `get_test_result`, `stop_test`, `run_pipeline`, `get_pipeline_result`, and `stop_pipeline` are implemented. The UART tools (pyserial) and `run_gdb` also support real boards. The other target and debug tools support a virtual QEMU board, or a real board with OpenOCD. With a real ESP32, flash, reset, registers, a breakpoint with GDB, and `profile_firmware` work. `get_crash_dump` explains only a Cortex-M, and was not tried with a real one.
 
 | MCP | Tool |
 | :--- | :--- |
@@ -598,6 +599,8 @@ Embedded Target / Test Equipment
 | **Main MCP** | `get_mcp_status` |
 | Build MCP | `build_project` |
 | Build MCP | `get_build_status` |
+| Build MCP | `run_rtl_simulation` |
+| Build MCP | `get_waveform` |
 | Target Board MCP | `flash_firmware` |
 | Target Board MCP | `reset_target` |
 | Target Board MCP | `read_uart_log` |
@@ -612,11 +615,14 @@ Embedded Target / Test Equipment
 | Equipment MCP | `measure_voltage` |
 | Equipment MCP | `measure_current` |
 | Equipment MCP | `capture_waveform` |
+| Equipment MCP | `measure_value` |
+| Equipment MCP | `capture_logic` |
+| Equipment MCP | `decode_protocol` |
+| Profiling MCP | `get_kernel_log` |
+| Profiling MCP | `get_kernel_state` |
 | Profiling MCP | `profile_firmware` |
 | Profiling MCP | `get_cpu_profile` |
 | Profiling MCP | `get_memory_usage` |
-| Build MCP | `run_rtl_simulation` (proposed) |
-| Build MCP | `get_waveform` (proposed) |
 | **Main MCP** | `lock_device` |
 | **Main MCP** | `unlock_device` |
 | Pipeline Runner | `get_pipelines` |
@@ -792,7 +798,7 @@ The local LLM works on command of Claude Code or Codex: it runs the pipelines, c
 | Approval for real hardware | `--approved` in a terminal, `hil = true` for issues. An AI agent has to ask the user: the server marks the tools that change something, but does not refuse them |
 | Commands | Started with an argument list, never as a shell command string. GDB allows only a fixed list |
 | Logs | Pipelines and tests keep the output of each step, and the local LLM keeps its jobs. Single MCP calls are not logged |
-| One agent for each project | A rule for the agents; a check by the Main MCP is **planned** |
+| One agent for each project | An agent reserves it with `lock_device`; the Main MCP then refuses builds and pipelines of the others |
 
 ## 10. Project Structure
 

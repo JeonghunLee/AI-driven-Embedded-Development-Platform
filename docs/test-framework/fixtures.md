@@ -326,7 +326,7 @@ with connected(tcpdump, perf, network):
 | **KiCad** | `FIXTURE-025` | The same from the circuit diagram to the files for the factory |
 | **FastHenry, FastCap, openEMS** | `FIXTURE-035`, `FIXTURE-038` | What the tracks themselves do: impedance and overshoot |
 | **GNU Radio, Xyce** | `FIXTURE-036`, `FIXTURE-037` | Frequencies of a signal, and very large circuits |
-| `usbmon`, `ftrace` | - | **Planned**: they need an administrator, and WSL has no `usbmon` |
+| `usbmon`, `ftrace` | - | Not in a fixture: they need an administrator, and WSL has no `usbmon`. Use them in a [step](../tools/pipeline.md#steps) |
 
 !!! tip "One tool at a time"
     Tools also measure each other. So in `FIXTURE-019`, each test starts only the one that it needs.

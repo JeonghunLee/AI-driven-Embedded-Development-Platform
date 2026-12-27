@@ -1,0 +1,181 @@
+# Linux Analysis
+
+<br/>
+
+!!! abstract "Linux Analysis"
+    Find the cause of a problem on a Linux board or on this server. The **kernel** and the **application** are analyzed apart, with different tools.
+    [Kernel Analysis](#kernel-analysis) · [App Analysis](#app-analysis)
+
+```mermaid
+flowchart TB
+    P["Something fails"] --> C["UART CONSOLE <br/> dmesg, then /proc and /sys"]
+    C --> Q{"Does the kernel <br/> report a problem?"}
+    Q -->|yes| K["KERNEL ANALYSIS <br/> driver, memory, heat, <br/> interrupts, scheduler"]
+    Q -->|no| A["APP ANALYSIS <br/> crash, memory, <br/> threads, slow functions"]
+
+    classDef entry fill:#1c7ed633,stroke:#1c7ed6,stroke-width:2px
+    classDef kernel fill:#7048e833,stroke:#7048e8,stroke-width:2px
+    classDef result fill:#2f9e4433,stroke:#2f9e44,stroke-width:2px
+    classDef focus fill:#f08c0066,stroke:#f08c00,stroke-width:4px,font-weight:bold
+    class P,Q entry
+    class C focus
+    class K kernel
+    class A result
+```
+
+!!! info "How to read the picture"
+    | In the picture | Meaning |
+    |---|---|
+    | **UART console** | Always the first look. Most problems are already explained there |
+    | Kernel analysis | The kernel or a driver is the cause: every program on the board can suffer |
+    | App analysis | The kernel is fine, so the mistake is in one program |
+
+!!! abstract "Two goals"
+    | Goal | Question | Begin with |
+    |---|---|---|
+    | **A stable system** | Does it run for days without a crash, a lost device, or full memory? | [`dmesg`, `/proc`, and `/sys`](#kernel-analysis) on the console; for a program [memcheck](test-tools.md#memcheck) and [helgrind](test-tools.md#helgrind) |
+    | **Performance** | Is it fast enough, and what is slow? | The [Profiler](profiler.md), such as [perf](profiler.md#perf) |
+
+    Make it stable first: times of a system with errors tell little.
+
+!!! info "Terms"
+    | Term | Meaning |
+    |---|---|
+    | **Kernel** | The core of Linux: drivers, memory, network, and which program runs when |
+    | **App** | A program that runs on top of the kernel, such as your own application |
+    | **UART console** | The serial line on which a board prints its start, and on which a shell takes commands |
+    | **`dmesg`** | Shows the messages of the kernel, for example of a driver that has failed |
+    | **`/proc`, `/sys`** | Files that the kernel makes up when they are read: memory, load, temperature, devices |
+    | **Trace** | A list of events with exact times, such as each interrupt |
+
+!!! question "Why is the kernel analyzed apart"
+    | Reason | Example |
+    |---|---|
+    | **The tools are different** | `gdb` and `valgrind` look into one program, and see nothing of a driver |
+    | **The permissions are different** | A program can be examined by its user; most of the kernel only by an administrator |
+    | **An app can look guilty** | A program stops with a read error, but the memory card is broken. Only `dmesg` tells it |
+
+## Kernel Analysis
+
+<br/>
+
+Go from the top to the bottom, and stop as soon as the cause is found. **Most of the time, the first two steps on the console are enough.**
+
+| Order | Tool | Question | Needs | How |
+|---|---|---|---|---|
+| **1** | **`dmesg`** | **What has the kernel reported?** | Console or SSH | [get_kernel_log](#dmesg), and automatically after a failure |
+| **2** | **`/proc`, `/sys`** | **How are memory, load, heat, network, and USB now?** | Console or SSH | [get_kernel_state](#proc-and-sys), and automatically after a failure |
+| 3 | `ftrace` | Which program ran when, and which interrupts came? | Administrator | [`--with ftrace`](profiler.md#ftrace) |
+| 4 | eBPF | How long did each program wait for a processor? | `root` | [`--with bpftrace`](profiler.md#bpftrace) |
+| 5 | LTTng | The same over a longer time, together with events of your app | Session daemon | [`--with lttng`](profiler.md#lttng) |
+
+### Console First
+
+The server asks a board in this order:
+
+```mermaid
+flowchart LR
+    Q["get_kernel_log, <br/> or a failed run"] --> U["1. UART CONSOLE"]
+    U -->|answers| R["Messages <br/> and state"]
+    U -->|no answer| S["2. SSH"]
+    S --> R
+
+    classDef entry fill:#1c7ed633,stroke:#1c7ed6,stroke-width:2px
+    classDef result fill:#2f9e4433,stroke:#2f9e44,stroke-width:2px
+    classDef focus fill:#f08c0066,stroke:#f08c00,stroke-width:4px,font-weight:bold
+    class Q,S entry
+    class U focus
+    class R result
+```
+
+!!! question "Why the console comes before SSH"
+    | | UART console | SSH |
+    |---|---|---|
+    | **Works without a network** | **Yes** | No |
+    | **Works while the board starts** | **Yes** | Only after the login service has started |
+    | **Shows the last words of a kernel that stops** | **Yes** | No, the connection is lost |
+    | Speed | About 11 KB in a second, so the newest 300 messages are read | Fast, all messages |
+
+Tell the server that a shell of Linux is open on the serial port:
+
+```toml
+# devices.toml
+[devices.Board-Linux]
+serial = "/dev/ttyUSB0"
+console = "linux"            # a shell is open on this port
+ssh = "root@board.example"   # optional: used if the console does not answer
+```
+
+!!! warning "Only for a console with an open shell"
+    The server types commands on this port. Leave `console` out for a board without Linux, such as an ESP32: its firmware would receive the text. If the board asks for a login, let it log in on the serial port by itself.
+
+### dmesg
+
+Shows what the kernel and its drivers have reported.
+
+| About | Details |
+|---|---|
+| **AI agent** | `get_kernel_log()` for this server, `get_kernel_log("Board-Linux")` for a board that is locked |
+| `level` | `err`, `warn` (default), or `info` |
+| Always shown | A lost USB device, a program that crashed, full memory, and a disk error, also if the kernel gives them a low level |
+| **In a pipeline** | Automatically after a failure: `diagnose.dmesg` for the server, `diagnose.dmesg-board` for the board |
+
+!!! example "Prompt"
+    The test on Board-Linux failed. Read its kernel log first, and tell me whether a driver is the cause.
+
+### /proc and /sys
+
+Shows how the kernel is doing at this moment.
+
+| About | Details |
+|---|---|
+| **AI agent** | `get_kernel_state()`, or `get_kernel_state("Board-Linux")` |
+| **In a pipeline** | Automatically after a failure. The files are in `logs/`; the report names only what is unusual |
+| Other files of `/proc` and `/sys` | [`collect_logs`](../tools/local-llm.md), or `step info --uart "cat /proc/interrupts"` |
+
+`warnings` has only what is unusual:
+
+| Warning | When | Often the reason for |
+|---|---|---|
+| **Memory** | Less than 5% is free | Programs that disappear |
+| **Disk** | More than 95% is used | Logs and results that are missing |
+| **Heat** | Above 90 °C | A processor that slows down or switches off |
+| **Waiting** | Programs waited more than 40% of the last 10 seconds for the processor, memory, or disk | Tests that are too late |
+| **Network errors** | The counter of a connection is not 0 | Lost packets, a bad cable |
+
+### Trace the Kernel
+
+Use a trace only if `dmesg`, `/proc`, and `/sys` have not shown the cause, for example when a program is sometimes a few milliseconds late:
+
+```bash
+step late --with ftrace   ./app     # which program ran instead, and which interrupts came
+step wait --with bpftrace ./app     # how long each program waited, added up in the kernel
+step long --with lttng    ./app     # a trace over a longer time
+```
+
+!!! warning "What was not tried yet"
+    `ftrace`, `bpftrace`, and LTTng need permissions that our test server does not give. Their commands and reports were tested only with recorded output. On a board, run them through SSH.
+
+## App Analysis
+
+<br/>
+
+The kernel is fine, but one program is wrong or slow. These tools need no administrator, except for `tcpdump`:
+
+| Question | Tool | Kind |
+|---|---|---|
+| **Where did it crash?** | [gdb](test-tools.md#gdb) | Mistake |
+| **Is memory used wrongly?** | [memcheck](test-tools.md#memcheck) | Mistake |
+| **Do threads disturb each other?** | [helgrind](test-tools.md#helgrind) | Mistake |
+| **What does it ask the kernel for, and where does it wait?** | [strace](test-tools.md#strace) | Mistake |
+| Which library functions does it call? | [ltrace](test-tools.md#ltrace) | Mistake |
+| Which packets does it send? | [tcpdump](test-tools.md#tcpdump) | Mistake |
+| **Which function needs the time?** | [perf](profiler.md#perf), [gprof](profiler.md#gprof), [uftrace](profiler.md#uftrace) | Slow |
+| **How much of the processor and disk does it use, second by second?** | [pidstat](profiler.md#pidstat) | Slow |
+| Who asks for the memory? | [massif](profiler.md#massif) | Slow |
+
+!!! tip "strace is the border"
+    `strace` shows each call from an app to the kernel. If such a call returns an error or takes very long, continue with the [Kernel Analysis](#kernel-analysis).
+
+!!! success "Next"
+    Every tool has its own section in [Test Tools](test-tools.md) and [Profiler](profiler.md). How the automatic check after a failure appears in a report is in [Pipeline Runner](../tools/pipeline.md#run-with-mcp).

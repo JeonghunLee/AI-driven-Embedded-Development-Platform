@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from collections.abc import Callable, Sequence
 
-from ..captures import SaleaeCapture
+from sub_mcp.equipment.logic_capture import SaleaeCapture
 
 
 class MockLogic2:
