@@ -126,7 +126,7 @@ def test_logs_are_files_on_the_branch(remote, tmp_path, monkeypatch):
     assert text.startswith("run 1 at <address> MAC: <mac> {<bytes>, b'ok'}\n/dev/serial/by-id/<adapter>\n") and "SECRET" not in text
     long = show(remote, f"db_result_00:{names[1]}")
     assert long.startswith("... the first 700 lines are only on the server\nline 700\n") and long.rstrip().endswith("line 999")
-    assert f"- [run-001-log-uart.log]({results.path.name}/run-001-log-uart.log)" in show(remote, f"db_result_00:{folder}.md")
+    assert f"| uart | run-001 | [Log]({results.path.name}/run-001-log-uart.log) |" in show(remote, f"db_result_00:{folder}.md")
 
     clone = tmp_path / "clone"
     clone.mkdir()
@@ -138,9 +138,8 @@ def test_logs_are_files_on_the_branch(remote, tmp_path, monkeypatch):
     script = Path(__file__).parents[2] / "scripts" / "add_results.py"
     subprocess.run([sys.executable, str(script), "--index", str(tmp_path / "index.md")], cwd=clone, check=True)
     page = (clone / f"{folder}.md").read_text()
-    assert '??? example "run-001-log-uart.log"\n\n    ```text\n    run 1 at <address>' in page
-    assert "--8<--" not in page and page.index("## Log") < page.index("## JSON") < page.index("## Other Results")
-    assert '"run_id": "' in page and '"db_branch"' not in page
+    assert page.index("## Steps of the Last Run") < page.index("## Other Logs") < page.index("## Other Results")
+    assert f"| Report | [JSON]({results.path.name}.json) |" in page and "```" not in page.partition("## Errors and Warnings")[0]  # links instead of long boxes
 
 
 def test_each_server_has_its_own_branch(remote, tmp_path, monkeypatch):
@@ -498,6 +497,19 @@ def test_older_pages_get_the_titles_of_today(tmp_path, monkeypatch):
     assert new[:4] == ["# hello Pipeline Result", "## PIPELINE Summary", "## CT", "| Step | Result | Seconds | Values | Log | JSON |"]
     assert new[5].endswith("| [Log](r/run-001-build-CI-A-001.build.log) | - |") and new[6].endswith("| - | - |")
     assert titles_of_today(list(new), data, tmp_path / "r.md") == new  # a page of today stays as it is
+
+
+def test_older_pages_get_the_order_of_today(monkeypatch):
+    monkeypatch.syspath_prepend(Path(__file__).parents[2] / "scripts")
+    from add_results import in_order_of_today
+
+    old = ["# x", "## PIPELINE Summary", "| Execution ID | r |", "## CT", "| table |", "", "### CT-A-001", "| Item |", "", "## Steps of the Last Run", "| a | [Log](r/run-001-test-a.log) |", "",
+           "## Log", "", "- [run-001-log-uart.log](r/run-001-log-uart.log)", "- [run-001-test-a.log](r/run-001-test-a.log)"]  # fmt: skip
+    data = {"run_id": "r", "tests": {"CT-A-001": {}}}
+    new = in_order_of_today(old, data)
+    assert [line for line in new if line.startswith("#")] == ["# x", "## PIPELINE Summary", "## CT", "## Steps of the Last Run", "## Other Logs", "## CT Details", "### CT-A-001"]
+    assert "| Report | [JSON](r.json) |" in new and "| uart | run-001 | [Log](r/run-001-log-uart.log) |" in new
+    assert sum("run-001-test-a.log" in line for line in new) == 1 and in_order_of_today(list(new), data) == new
 
 
 def test_page_describes_each_test():

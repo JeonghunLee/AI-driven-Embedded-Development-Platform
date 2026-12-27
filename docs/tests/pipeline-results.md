@@ -13,6 +13,18 @@
     | **[Continuous Pipelines](#continuous-pipelines)** | The state today: one row for each pipeline, and how often it has run |
     | **[Recent Pipelines](#recent-pipelines)** | The latest 30 jobs |
 
+!!! info "One page has everything of a pipeline"
+    A pipeline contains CI, CD, and CT, so its result page has all of them, always in this order:
+
+    | Part of the page | Shows | Log and JSON |
+    |---|---|---|
+    | **PIPELINE Summary** | Passed or failed, the board, and the builds | JSON of the whole job |
+    | **CI / CD** | Each `CI_ID` and `CD_ID` | One link for each of their steps |
+    | **CT** | Each `CT_ID` | Of the step that has run it |
+    | **Steps of the Last Run** | Every step in its order | Of each step |
+    | **Other Logs** | What belongs to no step, such as the UART | The log |
+    | **CT Details** | Values and pictures of each `CT_ID` | - |
+
 ## GitHub Issue
 
 <br/>

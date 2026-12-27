@@ -71,14 +71,14 @@ def publish(config: PipelineConfig, results: ResultFolder, reports: list[Pipelin
     images = [(title, path) for title, path in results.captures if path.stat().st_size <= IMAGE_BYTES][:MOST_IMAGES]
     files = {f"{data['run_id']}/{_image_name(path, results.path)}": path for _, path in images}
     captures = [(_title(title), name) for (title, _), name in zip(images, files)]
-    page = public_page(data, captures)
+    more = ""
     if settings.publish_details:
+        more += other_logs(data, logs)
         if problems := describe_problems(reports, warnings=True):
-            page += f"\n## Errors and Warnings\n\n{_block(redact(problems))}"
+            more += f"\n## Errors and Warnings\n\n{_block(redact(problems))}"
         if summary:
-            page += f"\n## Summary by the Local LLM (unverified)\n\n{_block(redact(summary))}"
-        if logs:  # scripts/add_results.py shows the text of each file here
-            page += "\n## Log\n\n" + "".join(f"- [{title}]({data['run_id']}/{name})\n" for name, (title, _) in logs.items())
+            more += f"\n## Summary by the Local LLM (unverified)\n\n{_block(redact(summary))}"
+    page = public_page(data, captures, more)
     try:
         server, saved = describe_server(settings.server, settings.former_names), _saved_files(settings)
     except Exception as exc:  # the result is more important
@@ -233,6 +233,15 @@ def public_steps(data: dict, report: PipelineReport, logs: dict[str, tuple[str, 
     return files
 
 
+def other_logs(data: dict, logs: dict[str, tuple[str, str]]) -> str:
+    """Return a table of the logs that belong to no step of the last run, such as the UART, or a step of the first failed run."""
+    rows = []
+    for name in logs.keys() - {step.get("log") for step in data["last_run"]}:
+        repetition, what = re.fullmatch(r"(?:(run-\d+)-)?(?:log-)?(.+)\.log", name).groups()
+        rows.append(f"| {what} | {repetition or '-'} | [Log]({data['run_id']}/{name}) |\n")
+    return "\n## Other Logs\n\n| Of | Run | Log |\n|---|---|---|\n" + "".join(sorted(rows)) if rows else ""
+
+
 def _file_name(name: str) -> str:
     return re.sub(r"[^\w./-]", "_", redact(name))
 
@@ -271,8 +280,8 @@ TERMS, WHY = "**Terms:**", "**Why this test:**"
 MEASURED, PICTURE = "**What the values mean:**", "**What the picture shows:**"
 
 
-def public_page(data: dict, captures: list[tuple[str, str]]) -> str:
-    """Return the result page: a summary, then the description, values, and pictures of each test."""
+def public_page(data: dict, captures: list[tuple[str, str]], more: str = "") -> str:
+    """Return the result page: first all tables, with a link to each log and JSON file, then more, and at last the values and pictures of each test."""
     statistics, day, tests = data["statistics"], data["run_id"], data["tests"]
     steps = data["last_run"] if any("json" in step for step in data["last_run"]) else []
     result = "FAIL" if statistics["failed_runs"] else "PASS"
@@ -297,6 +306,7 @@ def public_page(data: dict, captures: list[tuple[str, str]]) -> str:
         f"| Server | {data['server']} |",
         f"| Execution date | {day[:4]}-{day[4:6]}-{day[6:8]} {day[9:11]}:{day[11:13]} |",
         f"| Execution ID | {day} |",
+        f"| Report | [JSON]({day}.json) |",
         *([f"| Test Source | {data['source']} |"] if data["source"] else []),
         *(f"| {row} |" for row in build_rows(data.get("builds", {}))),
         *([f"| Failed steps | {', '.join(data['failed_steps'])} |"] if data["failed_steps"] else []),
@@ -305,6 +315,13 @@ def public_page(data: dict, captures: list[tuple[str, str]]) -> str:
         lines += ["", "## CI / CD", "", *ci_cd_table(data["ci_cd"], data["last_run"], f"{data['run_id']}/")]
     if tests:
         lines += ["", f"## {short_name(tests)}", "", *summary_table(tests, "", steps, f"{data['run_id']}/")]
+    if steps or data["pipeline"] != data["test_id"]:  # a test of before each step had its files
+        lines += ["", "## Steps of the Last Run", "", "| Step | Result | Seconds | Values | Log | JSON |", "|---|---|---|---|---|---|"]
+    for step in steps or (data["last_run"] if data["pipeline"] != data["test_id"] else []):
+        values = ", ".join(f"{name} = {value:g}" for name, value in step["values"].items())
+        lines.append(f"| {step['step']} | {step['status']} | {step['seconds']:g} | {values or '-'} | {file_links([step], data['run_id'] + '/')} |")
+    lines += more.rstrip("\n").split("\n") if more else []
+    lines += ["", f"## {word} Details"] if tests else []
     for name, test in tests.items():
         own = [(title.removeprefix(f"{name}: "), link) for title, link in captures if title.startswith(f"{name}: ")]
         facts = [("Description", test["description"]), ("Category", test["category"]), ("Fixture ID", test["fixture_id"])]
@@ -330,12 +347,6 @@ def public_page(data: dict, captures: list[tuple[str, str]]) -> str:
         lines += ["", "## Captures"]
     for title, link in others:
         lines += ["", f"### {title}", "", f"![{title}]({link})"]
-    if data["pipeline"] == data["test_id"] and not steps:  # a test of before each step had its files
-        return "\n".join(lines) + "\n"
-    lines += ["", "## Steps of the Last Run", "", "| Step | Result | Seconds | Values | Log | JSON |", "|---|---|---|---|---|---|"]
-    for step in data["last_run"]:
-        values = ", ".join(f"{name} = {value:g}" for name, value in step["values"].items())
-        lines.append(f"| {step['step']} | {step['status']} | {step['seconds']:g} | {values or '-'} | {file_links([step], data['run_id'] + '/')} |")
     return "\n".join(lines) + "\n"
 
 

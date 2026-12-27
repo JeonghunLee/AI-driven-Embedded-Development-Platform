@@ -393,19 +393,28 @@ def row(data: dict, known: dict[str, str]) -> str:
     )
 
 
-LOG = re.compile(r"^- \[([\w./-]+)\]\(([\w.-]+/[\w.-]+\.log)\)$", re.MULTILINE)  # a line of the section Log
+LOG = re.compile(r"- \[[\w./-]+\]\(([\w.-]+/(?:(run-\d+)-)?(?:log-)?([\w.-]+)\.log)\)")  # a line of the section Log of older pages
 
 
-def box(title: str, language: str, text: str) -> str:
-    """Return a closed box with a text of the db branch. Nothing in it may end the code block or include a file."""
-    text = text.replace("```", "'''").replace("8<", "8 <").rstrip().replace("\n", "\n    ")
-    return f'??? example "{title}"\n\n    ```{language}\n    {text}\n    ```\n'
-
-
-def show_log(match: re.Match, folder: Path) -> str:
-    """Show the text of a log below its name, instead of only a link to the file."""
-    path = folder / match[2]
-    return box(match[1], "text", path.read_text(encoding="utf-8")) if path.is_file() else match[0]
+def in_order_of_today(lines: list[str], data: dict) -> list[str]:
+    """Bring an older page into the order of today: all tables first, with links to the logs and the JSON, and the details of each test at the end."""
+    if "## Log" in lines:
+        start = lines.index("## Log")
+        end = next((number for number in range(start + 1, len(lines)) if lines[number] and not LOG.fullmatch(lines[number])), len(lines))
+        found, text = [LOG.fullmatch(line) for line in lines[start + 1 : end] if line], "\n".join(lines[:start] + lines[end:])
+        rows = sorted(f"| {match[3]} | {match[2] or '-'} | [Log]({match[1]}) |" for match in found if f"]({match[1]})" not in text)
+        lines[start:end] = ["## Other Logs", "", "| Of | Run | Log |", "|---|---|---|", *rows, ""] if rows else []
+    title = title_of_tests(data.get("tests") or [data.get("test_id") or ""])
+    if f"## {title}" in lines and f"## {title} Details" not in lines:
+        table = lines.index(f"## {title}")
+        end = next((number for number in range(table + 1, len(lines)) if lines[number].startswith("## ")), len(lines))
+        start = next((number for number in range(table, end) if lines[number].startswith("### ")), end)
+        details = lines[start:end]
+        lines = [*lines[:start], *lines[end:], "", f"## {title} Details", "", *details] if details else lines
+    place = next((number for number, line in enumerate(lines) if line.startswith("| Execution ID |")), None)
+    if place is not None and not lines[place + 1].startswith("| Report |"):
+        lines.insert(place + 1, f"| Report | [JSON]({data['run_id']}.json) |")
+    return lines
 
 
 def titles_of_today(lines: list[str], data: dict, page: Path) -> list[str]:
@@ -449,7 +458,7 @@ def add_ways_back(results: list[dict], root: Path, known: dict[str, str]) -> Non
         back = f"Go Back to the [Execution Results Index](../index.md) or to all [{title}](../{file})"
         page = root / RESULTS / data["server"] / f"{data['run_id']}.md"
         lines = page.read_text(encoding="utf-8").rstrip().split("\n")
-        lines = titles_of_today(lines, data, page)
+        lines = in_order_of_today(titles_of_today(lines, data, page), data)
         same = [other for other in results if test_of(other) == test_of(data)]
         lines = [f"| Server | {server_link(data['server'], known, '../')} |" if line == f"| Server | {data['server']} |" else line for line in lines]
         if issue := issue_link(data):
@@ -457,9 +466,6 @@ def add_ways_back(results: list[dict], root: Path, known: dict[str, str]) -> Non
             if place is not None:
                 lines.insert(place + 1, f"| GitHub Issue | {issue} |")
         lines[1:1] = ["", f"{back} · See the [other results of this test](#other-results)"]
-        report = json.dumps({key: value for key, value in data.items() if key != "db_branch"}, indent=2, ensure_ascii=False)
-        lines += ["", "## JSON", "", f"The summary of the report, for programs: [{data['run_id']}.json]({data['run_id']}.json)", ""]
-        lines += box("Summary of the report", "json", report).split("\n")
         lines += ["", "## Other Results", "", f"The latest results of {test_of(data)[0]}, {data['board']}:", ""]
         lines += ["| Date | Server | Result | Failed runs |", "|---|---|---|---|"]
         for other in same[:SAME]:
@@ -468,7 +474,6 @@ def add_ways_back(results: list[dict], root: Path, known: dict[str, str]) -> Non
             result = "failed" if statistics["failed_runs"] else "passed"
             lines.append(f"| {link} | {server_link(other['server'], known, '../')} | **{result}** | {statistics['failed_runs']} of {statistics['runs']} |")
         text = make_boxes("\n".join(lines))
-        text = LOG.sub(lambda match: show_log(match, page.parent), text)
         page.write_text(f"{text}\n\n{back}\n", encoding="utf-8")
 
 
