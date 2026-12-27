@@ -1,0 +1,85 @@
+{
+  "run_id": "20261228-020441-PL-Firmware-Size",
+  "server": "Server-JH",
+  "kind": "pipeline",
+  "pipeline": "PL-Firmware-Size",
+  "test_id": "",
+  "fixture_mode": "",
+  "board": "no board",
+  "target_board": "none",
+  "equipment": "none",
+  "hw_ids": [],
+  "source": "not in Git yet",
+  "environment": {
+    "Server": "Server-JH",
+    "Server OS": "Ubuntu 24.04.3 LTS, x86_64, kernel 6.6.87.2-microsoft-standard-WSL2",
+    "Server hardware": "Intel(R) Core(TM) i7-9750H CPU @ 2.60GHz, 12 threads, 16 GiB, WSL on a Windows PC",
+    "Server software": "v0.16.1 + 18 commits (f237aa8)",
+    "**BOARD_ID**": "none",
+    "HW_ID": "-",
+    "Source of the board": "not in Git yet",
+    "Equipment": "none",
+    "Fixture Mode": "-"
+  },
+  "interval_seconds": 0,
+  "builds": {},
+  "ci_cd": {},
+  "started": "2026-12-28T02:04:41+09:00",
+  "ended": "2026-12-28T02:04:41+09:00",
+  "total_seconds": 0.5,
+  "last_run_seconds": 0.2,
+  "statistics": {
+    "runs": 2,
+    "failed_runs": 0,
+    "failure_percent": 0.0,
+    "lowest_percent": 0,
+    "highest_percent": 65.8,
+    "failures_by_step": {}
+  },
+  "failed_steps": [],
+  "last_run": [
+    {
+      "step": "build.build",
+      "status": "passed",
+      "seconds": 0.0,
+      "values": {},
+      "started": "2026-12-28T02:04:41+09:00",
+      "log": "run-002-build-build.log",
+      "json": "run-002-build-build.json",
+      "tests": []
+    },
+    {
+      "step": "test.size",
+      "status": "passed",
+      "seconds": 0.0,
+      "values": {
+        ".text": 156.0
+      },
+      "started": "2026-12-28T02:04:41+09:00",
+      "log": "run-002-test-size.log",
+      "json": "run-002-test-size.json",
+      "tests": []
+    },
+    {
+      "step": "test.symbols",
+      "status": "passed",
+      "seconds": 0.0,
+      "values": {},
+      "started": "2026-12-28T02:04:41+09:00",
+      "log": "run-002-test-symbols.log",
+      "json": "run-002-test-symbols.json",
+      "tests": []
+    },
+    {
+      "step": "test.sections",
+      "status": "passed",
+      "seconds": 0.0,
+      "values": {},
+      "started": "2026-12-28T02:04:41+09:00",
+      "log": "run-002-test-sections.log",
+      "json": "run-002-test-sections.json",
+      "tests": []
+    }
+  ],
+  "tests": {}
+}
