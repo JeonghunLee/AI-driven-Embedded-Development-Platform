@@ -1,0 +1,7 @@
+.                                                                        [100%]
+PASS CT-SNIFFER-003 HIL
+  to_everyone 100
+  without_answer 3194
+  to_everyone_repeated_percent 0.0
+  without_answer_repeated_percent 96.86912961803381
+1 passed in 9.28s

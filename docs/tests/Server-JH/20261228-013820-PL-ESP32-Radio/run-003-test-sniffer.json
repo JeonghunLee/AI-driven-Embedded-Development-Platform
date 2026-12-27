@@ -1,0 +1,42 @@
+{
+  "run_id": "20261228-013820-PL-ESP32-Radio",
+  "server": "Server-JH",
+  "started": "2026-12-28T01:40:02+09:00",
+  "step": "test.sniffer",
+  "status": "passed",
+  "seconds": 17.8,
+  "values": {},
+  "tests": {
+    "CT-SNIFFER-001": {
+      "mode": "hil",
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 14.028,
+      "values": {
+        "frames": [
+          6696,
+          6745,
+          6696
+        ],
+        "skipped_at_the_start_bytes": [
+          0,
+          0,
+          0
+        ]
+      },
+      "description": "Receive Wi-Fi frames through USB: complete, in the order of time, and only of the chosen channel",
+      "category": "communication",
+      "fixture_id": "FIXTURE-026",
+      "picture": "",
+      "sources": "",
+      "why": "",
+      "measured": "",
+      "terms": {},
+      "hw_ids": []
+    }
+  },
+  "failure": "",
+  "issues": [],
+  "log": "run-003-test-sniffer.log"
+}
