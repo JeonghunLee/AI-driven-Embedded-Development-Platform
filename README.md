@@ -685,8 +685,11 @@ Embedded Target / Test Equipment
 | **USB-UART** | Console of the board, log of the firmware | **Yes**, ESP32 |
 | **USB-JTAG** | Flash, reset, registers, GDB, through OpenOCD | **Yes**, ESP32 |
 | SWD | The same for an ARM processor, through OpenOCD | No |
-| Network, SSH | Commands on a board with Linux | No |
+| Ethernet, with SSH | Commands on a board with Linux | No |
 | USB | Transfer data with the board | No, only `mock` |
+| Wi-Fi | Radio of the board, with a Wi-Fi sniffer | **Yes**, ESP32 |
+| HDMI | Picture that the board shows | **Planned** |
+| **FTDI adapter** | UART, JTAG, SPI, I2C, and GPIO, one for each channel | **Yes**, UART and JTAG of an ESP32 |
 | SPI, I2C, GPIO | Tests of an FTDI adapter and a Digilent; not a connection to a board yet | Only the loopback inside the FTDI chip |
 | SCPI | Power supply and multimeter | No |
 | Digilent WaveForms SDK | Oscilloscope, logic analyzer, waveform generator | **Yes**, its inputs and its digital pins; the tests with wires only with `mock` |

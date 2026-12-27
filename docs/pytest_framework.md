@@ -15,7 +15,7 @@ flowchart LR
     ID["CT_ID <br/> CT-UART-001"] -.->|identifies| CASE["Test case <br/> what is checked"]
     CASE -->|two or more functions| FIX["FIXTURE <br/> combines them"]
     CASE -->|one function| ONE["Without a fixture <br/> only this function"]
-    FIX --> IF["Test Interface <br/> USB-UART, USB-JTAG, <br/> USB, network"]
+    FIX --> IF["Test Interface <br/> USB-UART, USB-JTAG, <br/> Ethernet, USB, ..."]
     FIX --> EQ["Test Equipment <br/> FT2232H, Digilent, Saleae"]
     FIX --> TOOL["Test Tools, Profiler <br/> tcpdump, perf"]
     IF --> DUT["TARGET BOARD <br/> mock or real"]
