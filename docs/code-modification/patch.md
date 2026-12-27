@@ -132,9 +132,8 @@ The patch is kept in your project, so that it stays with the source:
 project-main/
 └── patches/
     ├── PATCHES.md             # one table with all patches
-    └── PATCH-UART-001/
-        ├── patch.md           # BUG_ID, CT_ID or DV_ID, what it tests, before and after, analysis
-        └── patch.diff         # the change
+    ├── PATCH-UART-001.md      # BUG_ID, CT_ID or DV_ID, what it tests, before and after, analysis
+    └── PATCH-UART-001.diff    # the change
 ```
 
 !!! info "Commit this folder"

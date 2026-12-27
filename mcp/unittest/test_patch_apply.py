@@ -75,7 +75,8 @@ def test_commit_and_push_on_the_present_branch(project):
     assert done.branch == "work" and done.pushed and not done.warnings and project.records.patch(name).commit == done.commit
     assert project.git("log", "-1", "--format=%B").splitlines() == ["fix: Wait", "", "Bug: BUG-UART-001", f"Patch: {name}"]
     assert project.git("rev-parse", "origin/work") == project.git("rev-parse", "HEAD")
-    assert f"patches/{name}/patch.diff" in project.git("ls-tree", "-r", "--name-only", "HEAD")
+    kept = project.git("ls-tree", "-r", "--name-only", "HEAD")
+    assert f"patches/{name}.diff" in kept and f"patches/{name}.md" in kept and "patches/PATCHES.md" in kept
 
 
 def test_a_failed_push_is_told(project):

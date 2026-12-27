@@ -243,7 +243,7 @@ The folders of the workspace have the same names:
 
 ```text
 ~/workspace/
-├── project-main/patches/<PATCH_ID>/        # the patch, to read and to commit
+├── project-main/patches/<PATCH_ID>.md      # the patch, to read and to commit; <PATCH_ID>.diff: the change
 ├── mcp/
 │   ├── configs/devices.toml                # BOARD_ID, and the hw_ids of a board
 │   ├── pipeline_runner/
