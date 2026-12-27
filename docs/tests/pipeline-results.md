@@ -4,7 +4,7 @@
 
 !!! abstract "Pipeline Results"
     Results of the **pipelines**: at least two steps in order, such as build, flash, and test.
-    Go Back to the [Execution Results](index.md) · [CI/CD Results](ci-cd-results.md) · [Pytest Results](pytest-results.md) · [What Is a Pipeline](../tools/pipeline.md)
+    Go Back to the [Execution Results](index.md) · [CI/CD Results](ci-cd-results.md) · [CT Results](pytest-results.md) · [What Is a Pipeline](../tools/pipeline.md)
 
     | Section | What it shows |
     |---|---|

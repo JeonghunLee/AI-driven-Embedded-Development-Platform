@@ -1,9 +1,9 @@
-# Pytest Results
+# CT Results
 
 <br/>
 
-!!! abstract "Pytest Results"
-    Tests of the **Target Board** and its instruments: one test or a group, once or repeatedly.
+!!! abstract "CT Results"
+    Continuous Testing (**CT**) with Pytest: tests of the **Target Board** and its instruments, one test or a group, once or repeatedly.
     Go Back to the [Execution Results](index.md) · [CI/CD Results](ci-cd-results.md) · [Pipeline Results](pipeline-results.md)
 
     | Section | What it shows |

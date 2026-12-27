@@ -290,9 +290,14 @@ def test_results_in_the_documentation(remote, tmp_path, monkeypatch):
     page = (clone / "docs/tests/remote-server.md").read_text()
     assert page.count("**[server-a](server-a/server.md)**") == 1  # one row, although both branches describe it
     page = (clone / "docs/tests/server-a/server.md").read_text()
-    titles = ["Operating System", "Settings", "Setup Target Board", "Setup Equipment", "Setup Interface", "Supported CT_IDs and DV_IDs"]
-    assert re.findall(r"^## (.+)$", page, re.MULTILINE)[:6] == titles
-    assert "## Installed Programs" in page and f"](../server-a/{names[1]}.md) | - | hello |" in page
+    titles = ["Results", "Operating System", "Settings", "Setup Target Board", "Setup Equipment", "Setup Interface", "Supported CT_IDs and DV_IDs"]
+    assert re.findall(r"^## (.+)$", page, re.MULTILINE)[:7] == titles
+    assert "## Installed Programs" in page and "## Latest Results" not in page
+    tabs = re.findall(r'^=== "(.+)"$', page, re.MULTILINE)
+    assert tabs == ["Pipeline Results", "CI/CD Results", "CT Results", "Patch Results", "Hardware Results"]
+    first = page.split('=== "CI/CD Results"')[0]
+    assert f"    | [hello](../server-a/{names[1]}.md) | - | none |" in first and "    All servers: [Pipeline Results](../pipeline-results.md)" in first
+    assert "[server-a](../server-a/server.md)" in first and "/blob/db_result_01/" in first and "| [#12](https://github.com/owner/name/issues/12) |" in first
     for name, other in (names, names[::-1]):
         text = (clone / f"docs/tests/server-a/{name}.md").read_text()
         assert text.split("\n")[2].startswith("Go Back to the [Execution Results Index](../index.md) or to all [Pipeline Results](../pipeline-results.md)")
@@ -301,7 +306,7 @@ def test_results_in_the_documentation(remote, tmp_path, monkeypatch):
 
 
 def test_ci_cd_results_have_their_own_page(remote, tmp_path, monkeypatch):
-    """Each server has its own page, also in the menu. The pipelines do not show them any more."""
+    """They are on their page and in a tab of their server. The pipelines do not show them."""
     names = []
     for kind, name, builds, issue in (("CI", "CI-APP-001", {"CI-APP-001": "1234567"}, None), ("CD", "CI-APP-001-CD-APP-001", {"CI-APP-001": "89abcde", "CD-APP-001": "89abcde"}, 12)):
         results, reports = job(tmp_path)
@@ -313,14 +318,14 @@ def test_ci_cd_results_have_their_own_page(remote, tmp_path, monkeypatch):
     clone.mkdir()
     git("init", "--quiet", folder=clone)
     git("remote", "add", "origin", str(remote), folder=clone)
-    (clone / "mkdocs.yml").write_text("repo_url: https://github.com/owner/name\nnav:\n      - CI/CD Results:\n          - All Servers: tests/ci-cd-results.md\n      - Next: a.md\n")
+    (clone / "mkdocs.yml").write_text("repo_url: https://github.com/owner/name\n\n")
     for name in ("index.md", "ci-cd-results.md", "pytest-results.md", "pipeline-results.md", "patch-results.md", "hardware-results.md", "remote-server.md"):
         (tmp_path / name).write_text("<!-- ci-cd-table -->\n## Recent\n<!-- ci-cd-recent -->\n<!-- recent-table -->\n")
     script = Path(__file__).parents[2] / "scripts" / "add_results.py"
     subprocess.run([sys.executable, str(script), "--index", str(tmp_path / "index.md")], cwd=clone, check=True)
-    assert "tests/ci-cd-results.md\n          - server-a: tests/server-a/ci-cd.md\n      - Next" in (clone / "mkdocs.yml").read_text()
-    for page, folder in (("ci-cd-results.md", ""), ("server-a/ci-cd.md", "../")):
-        state, recent = (clone / "docs/tests" / page).read_text().split("## Recent")
+    for page, folder in (("ci-cd-results.md", ""), ("server-a/server.md", "../")):
+        text = (clone / "docs/tests" / page).read_text()
+        state, recent = text.split('=== "CI/CD Results"')[1].split('=== "CT')[0].split("**Latest jobs**") if folder else text.split("## Recent")
         link = f"{folder}server-a/{names[1]}.md"
         assert "| **CI-APP-001** | - | 89abcde | **passed** | [" in state and f"]({link}) | 2 | [server-a]({folder}server-a/server.md) |" in state
         assert state.index("**CI-APP-001**") < state.index("| **CD-APP-001** | none | 89abcde | **passed** |")
