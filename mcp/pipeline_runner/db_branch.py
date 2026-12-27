@@ -20,7 +20,7 @@ from pathlib import Path
 
 from mcp.server.mcpserver.exceptions import ToolError
 
-from main_mcp.config import DbBranchConfig, PipelineConfig, load_db_branch_config, load_result_dir, tests_folder
+from main_mcp.config import DbBranchConfig, PipelineConfig, id_name, load_db_branch_config, load_result_dir, tests_folder
 from main_mcp.saved_settings import FILE, own_pipelines, public_files
 from pipeline_runner.bugs import Records, public_patches
 from pipeline_runner.github import read_token
@@ -53,7 +53,7 @@ class Published:
     address: str  # of the report on the branch
     page: str = ""  # of the MkDocs site, which shows it a little later; empty without a site
     problem: str = ""  # why the site is not built again
-    captures: list[tuple[str, str]] = field(default_factory=list)  # "<TEST_ID>: <name>", and the address of the picture
+    captures: list[tuple[str, str]] = field(default_factory=list)  # "<CT_ID>: <name>", and the address of the picture
 
 
 def publish(config: PipelineConfig, results: ResultFolder, reports: list[PipelineReport], summary: str = "", issue: int | None = None) -> Published:
@@ -252,7 +252,7 @@ def public_page(data: dict, captures: list[tuple[str, str]]) -> str:
         f"| Result | **{result}** |",
         f"| Runs | {describe_statistics(Statistics(**statistics))} |",
         *([f"| PIPELINE_ID | {data['pipeline']} |"] if data["pipeline"] != data["test_id"] and data.get("kind") != "ci-cd" else []),
-        *([f"| TEST_ID | {data['test_id']} |"] if data["test_id"] else []),
+        *([f"| {id_name([data['test_id']])} | {data['test_id']} |"] if data["test_id"] else []),
         *([f"| Fixture Mode | {data['fixture_mode']} |"] if data["fixture_mode"] else []),
         f"| **Target Board** | {data['target_board']} |",
         f"| Equipment | {data['equipment']} |",
@@ -423,7 +423,7 @@ def _overview(folder: Path, server: str) -> str:
             continue  # a file that somebody has changed
     reports.sort(reverse=True)
     lines = [f"# Test Results of {server}", "", f"This branch belongs to {server}: only this server writes here. Do not merge, edit, or delete this branch.", ""]
-    lines += ["| Job | Server | TEST_ID | Test Pipeline | Board | Result | Failed runs |", "|---|---|---|---|---|---|---|"]
+    lines += ["| Job | Server | CT_ID or DV_ID | Test Pipeline | Board | Result | Failed runs |", "|---|---|---|---|---|---|---|"]
     lines += [row for _, row in reports[:MOST_ROWS]]
     if len(reports) > MOST_ROWS:
         lines += ["", f"The latest {MOST_ROWS} of {len(reports)} reports. All are in `{FOLDER}`."]

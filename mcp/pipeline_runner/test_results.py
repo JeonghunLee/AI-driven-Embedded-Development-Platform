@@ -11,7 +11,7 @@ import xml.etree.ElementTree as ET
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from main_mcp.config import TEST_ID
+from main_mcp.config import TEST_ID, id_name
 
 MOST_TESTS = 1000
 MOST_VALUES = 30  # of one test
@@ -132,7 +132,7 @@ def test_table(tests: dict[str, dict]) -> list[str]:
 
 def summary_table(tests: dict[str, dict], page: str | None) -> list[str]:
     """Return one row for each test, the failed ones first. Each ID links to its part of the result page, "" is this page."""
-    lines = ["| TEST_ID | Description | Result | Passed runs | Time (s) |", "|---|---|---|---|---:|"]
+    lines = [f"| {id_name(tests)} | Description | Result | Passed runs | Time (s) |", "|---|---|---|---|---:|"]
     for name, test in sorted(tests.items(), key=lambda item: (not item[1]["failed"], item[0])):
         result = "**FAIL**" if test["failed"] else "**PASS**" if test["passed"] else "SKIP"
         shown = f"[{_cell(name)}]({page}#{name.lower()})" if page is not None and TEST_ID.fullmatch(name) else _cell(name)

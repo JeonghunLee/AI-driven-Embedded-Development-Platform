@@ -140,7 +140,7 @@ def test_steps_with_ids(server, tmp_path):
     write_job(tmp_path, "step build --ci CI-NONE-001\nstep two true\n", "")
     assert "Unknown CI_ID" in str(server("job", 1))
     write_job(tmp_path, 'step one true\nstep tests --test "CT-X;-1"\n', "")
-    assert "is not a TEST_ID" in str(server("job", 1))
+    assert "is not a CT_ID or DV_ID" in str(server("job", 1))
     write_job(tmp_path, "step one true\nstep tests --test CT-X-001 --mode hil\n", "")
     assert "always uses --mode hil" in str(server("job", 1, "--fixture-mode", "mock"))
     folder = tmp_path / "pytest" / "test_cases"

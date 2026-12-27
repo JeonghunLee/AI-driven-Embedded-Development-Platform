@@ -10,7 +10,7 @@
 flowchart LR
     P["Proposal"] --> Y{"YOU <br/> approve?"}
     Y -->|yes| C["Change"]
-    C --> S["Same TEST_ID, <br/> as often as before"]
+    C --> S["Same test, <br/> as often as before"]
     S --> R["REGRESSION <br/> all other tests"]
     R --> V["verified, <br/> then merge"]
 
@@ -26,7 +26,7 @@ flowchart LR
     | In the picture | Meaning |
     |---|---|
     | **You approve** | A program cannot do it for you |
-    | Same `TEST_ID` | Proves that this bug is gone |
+    | Same `CT_ID` or `DV_ID` | Proves that this bug is gone |
     | **Regression** | Proves that nothing else is broken |
 
 ## What Needs Your Approval
@@ -49,7 +49,7 @@ An AI agent writes these records with the [MCP tools](../tools/overview.md) `rep
 
 | The agent says | The server accepts it only if |
 |---|---|
-| **There is a bug** | The `TEST_ID` has really failed in this job, and a root cause and a place in the source are given |
+| **There is a bug** | The `CT_ID` or `DV_ID` has really failed in this job, and a root cause and a place in the source are given |
 | **It is a new bug** | No open bug has the same test and the same place |
 | **The patch is approved** | It was proposed before. **The server cannot see your approval**: the agent must ask you |
 | **The patch is verified** | A job **after** the approval has passed the same tests, in the same mode, and at least as often as before. Its **build must have the patch**, see below |
@@ -82,12 +82,12 @@ An AI agent writes these records with the [MCP tools](../tools/overview.md) `rep
 
 <br/>
 
-A regression is an old function that a new change has broken. There is **no special command**: run the tests that already exist, with their `TEST_ID` or `PIPELINE_ID`.
+A regression is an old function that a new change has broken. There is **no special command**: run the tests that already exist, with their `CT_ID`, `DV_ID`, or `PIPELINE_ID`.
 
 | When | Run | Time |
 |---|---|---|
 | **After every change** | `lnxdev-board-test run smoke` | Seconds, without a board |
-| **Before a patch is `verified`** | The `TEST_ID` of the bug, as often as before | Depends on the bug |
+| **Before a patch is `verified`** | The test of the bug, as often as before | Depends on the bug |
 | **Before the merge** | The pipeline of the board, such as `lnxdev-pipeline run Board-ESP32-Full --approved` | Minutes |
 | A rare failure | `lnxdev-pipeline run Sim-ESP32 -n 100 --continuous` | Longer |
 

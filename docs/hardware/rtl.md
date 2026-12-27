@@ -62,7 +62,7 @@ To test your own logic, put `<name>.v` and `bench_<name>.py` into `mcp/pytest/te
 
 <!-- tests:RTL -->
 
-| TEST_ID | What it checks | Fixture | mock | hil |
+| DV_ID | What it checks | Fixture | mock | hil |
 |---|---|---|---|---|
 | `DV-RTL-001` | Simulate a PWM in an FPGA, and check its period and three duties in the waveform | `FIXTURE-022` | **Yes** | Not needed |
 | `DV-RTL-002` | FIFO of an FT2232H and a simulated FPGA: 4096 random bytes come back, also with pauses | `FIXTURE-022` | **Yes** | Not needed |

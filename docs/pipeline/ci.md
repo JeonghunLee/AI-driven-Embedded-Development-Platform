@@ -47,7 +47,7 @@ Ready examples: `Firmware-Size`, and `C-Check` with all of them, see [Pipeline R
 
 <br/>
 
-A `CI_ID` is `CI`, a group, and a number, as a `TEST_ID` is `CT`, a group, and a number. These are ready:
+A `CI_ID` is `CI`, a group, and a number, as a `CT_ID` is `CT`, a group, and a number. These are ready:
 
 <!-- ids -->
 

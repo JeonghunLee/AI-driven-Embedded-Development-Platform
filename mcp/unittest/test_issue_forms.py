@@ -24,14 +24,14 @@ def test_lists_have_exactly_what_exists():
     other = PIPELINES.read_text(encoding="utf-8")
     assert "        - hello\n" in other and "| Board-ESP32 | Builds the test firmware" in other
     assert "DV-" not in form and "PCB-Check" not in other and "FPGA-Check" not in other  # designs are not checked for issues
-    assert "PIPELINE_ID" not in form and "label: TEST_ID" not in other  # nobody can choose both
+    assert "PIPELINE_ID" not in form and "label: CT_ID" not in other  # nobody can choose both
 
 
 def title_of(title, server="Any server", runs="10", pause="0", **choices):
     answers = {"Server": server, "Number of runs": runs, "Pause between runs (seconds)": pause}
-    answers |= {} if choices.keys() & {"ci", "cd", "pipeline"} else {"TEST_ID": "CT-UART-001", "Fixture Mode": "mock"}
-    answers |= {{"test_id": "TEST_ID", "mode": "Fixture Mode", "pipeline": "PIPELINE_ID", "ci": "CI_ID", "cd": "CD_ID", "commit": "Commit"}[name]: value for name, value in choices.items()}
-    body = "\r\n\r\n".join(f"### {question}\r\n\r\n{answer}" for question, answer in answers.items())
+    answers |= {} if choices.keys() & {"ci", "cd", "pipeline"} else {"CT_ID": "CT-UART-001", "Fixture Mode": "mock"}
+    answers |= {{"test_id": "CT_ID", "mode": "Fixture Mode", "pipeline": "PIPELINE_ID", "ci": "CI_ID", "cd": "CD_ID", "commit": "Commit", "old_id": "TEST_ID"}[name]: value for name, value in choices.items()}
+    body = "\r\n\r\n".join(f"### {question}\r\n\r\n{answer}" for question, answer in answers.items() if answer)
     environment = {**os.environ, "TITLE": title, "BODY": body}
     command = [sys.executable, str(ROOT / "scripts" / "issue_title.py")]
     return subprocess.run(command, env=environment, capture_output=True, text=True, check=True).stdout.strip().split("\n")
@@ -47,6 +47,7 @@ def test_title_and_labels_show_the_choices_of_a_test():
     assert title_of("[TEST-REQUEST]", test_id="CT-FTDI-*", mode="hil", runs="1") == ["[TEST-REQUEST] CT-FTDI-*", "id:CT-FTDI-*,mode:hil,repeat:1"]
     assert title_of("[TEST-REQUEST]", test_id="All tests") == ["[TEST-REQUEST] all tests", "id:CT-*,mode:mock,repeat:10"]
     assert title_of("[TEST-REQUEST]", mode="mock,test:repeat") == [""]
+    assert title_of("[TEST-REQUEST]", test_id="", old_id="CT-UART-001") == [title, labels]  # an issue from before the form had CT_ID
 
 
 def test_title_and_labels_show_the_choices_of_a_pipeline():
@@ -54,7 +55,7 @@ def test_title_and_labels_show_the_choices_of_a_pipeline():
     assert title_of("[PIPELINE-REQUEST] ", pipeline="hello") == [title, labels]
     assert title_of("[PIPELINE-REQUEST] new compiler", pipeline="hello", server="Server-JH") == [f"{title}: new compiler", labels + ",server:Server-JH"]
     assert title_of("[PIPELINE-REQUEST]", pipeline="$(touch x)") == [""]  # not a choice of the form
-    assert title_of("[PIPELINE-REQUEST]", pipeline="hello", test_id="CT-UART-001") == [title, labels]  # a TEST_ID is not looked at
+    assert title_of("[PIPELINE-REQUEST]", pipeline="hello", test_id="CT-UART-001") == [title, labels]  # a CT_ID is not looked at
 
 
 def test_title_and_labels_of_a_ci_id_and_a_cd_id():

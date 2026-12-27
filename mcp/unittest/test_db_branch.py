@@ -292,7 +292,7 @@ def test_results_in_the_documentation(remote, tmp_path, monkeypatch):
     page = (clone / "docs/tests/remote-server.md").read_text()
     assert page.count("**[server-a](server-a/server.md)**") == 1  # one row, although both branches describe it
     page = (clone / "docs/tests/server-a/server.md").read_text()
-    titles = ["Operating System", "Settings", "Setup Target Board", "Setup Equipment", "Setup Interface", "Supported TEST_IDs"]
+    titles = ["Operating System", "Settings", "Setup Target Board", "Setup Equipment", "Setup Interface", "Supported CT_IDs and DV_IDs"]
     assert re.findall(r"^## (.+)$", page, re.MULTILINE)[:6] == titles
     assert "## Installed Programs" in page and f"](../server-a/{names[1]}.md) | - | hello |" in page
     for name, other in (names, names[::-1]):
@@ -389,7 +389,7 @@ def test_a_board_that_only_measures():
         ({"test_id": "CT-A-001", "pipeline": "CT-A-001"}, ("CT-A-001", "-")),  # a single test
         ({"test_id": "", "pipeline": "hello"}, ("-", "hello")),
         ({"kind": "pipeline", "test_id": "", "pipeline": "hello", "tests": {"CT-B-001": {}, "CT-A-001": {}}}, ("CT-A-001, CT-B-001", "hello")),
-        ({"test_id": "CT-A-001", "pipeline": "hello"}, ("CT-A-001", "hello")),  # a pipeline with a TEST_ID
+        ({"test_id": "CT-A-001", "pipeline": "hello"}, ("CT-A-001", "hello")),  # a pipeline with a CT_ID
     ],
 )
 def test_test_id_and_pipeline_have_their_own_columns(data, names, monkeypatch):

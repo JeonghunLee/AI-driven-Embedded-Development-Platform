@@ -135,7 +135,7 @@ def select_pipeline(config: IssuesConfig, labels: set[str]) -> PipelineConfig:
         for prefix in (PIPELINE_PREFIX, TEST_PREFIX, MODE_PREFIX)
     )
     if len(tests) > 1 or len(modes) > 1:
-        raise ToolError(f"The issue can have only one label {TEST_PREFIX}<TEST_ID> and one {MODE_PREFIX}<mock or hil>.")
+        raise ToolError(f"The issue can have only one label {TEST_PREFIX}<CT_ID> and one {MODE_PREFIX}<mock or hil>.")
     if [name for name in tests if name.startswith("DV-")] or {*names} & {*DESIGN_PIPELINES}:
         raise ToolError("Checks of a hardware design do not run for issues. Start them on the server, for example with: lnxdev-pipeline run PCB-Check")
     if modes and modes[0] not in FIXTURE_MODES:
@@ -143,15 +143,15 @@ def select_pipeline(config: IssuesConfig, labels: set[str]) -> PipelineConfig:
     if modes == ["hil"] and not config.hil:
         raise ToolError("Tests with real hardware are not enabled for issues on this server.")
     if names and tests:
-        raise ToolError(f"Choose a pipeline or a test, not both: a pipeline has its own tests. Remove the label {PIPELINE_PREFIX}<name> or {TEST_PREFIX}<TEST_ID>.")
+        raise ToolError(f"Choose a pipeline or a test, not both: a pipeline has its own tests. Remove the label {PIPELINE_PREFIX}<name> or {TEST_PREFIX}<CT_ID>.")
     if ids := [label for label in labels if label.startswith((CI_PREFIX, CD_PREFIX, COMMIT_PREFIX))]:
         if names or tests or modes:
-            raise ToolError("An issue has either a CI_ID, a CD_ID, or both, or a TEST_ID, or a PIPELINE_ID. For other combinations, use a pipeline.")
+            raise ToolError("An issue has either a CI_ID, a CD_ID, or both, or a CT_ID, or a PIPELINE_ID. For other combinations, use a pipeline.")
         return select_id(config, ids)
     if not names and tests:  # only tests: a single job, which needs no pipeline
         return load_tests(tests[0], modes[0] if modes else "mock")
     if len(names) != 1:
-        raise ToolError(f"The issue needs one label {TEST_PREFIX}<TEST_ID> for a test, or {PIPELINE_PREFIX}<name> for a pipeline.")
+        raise ToolError(f"The issue needs one label {TEST_PREFIX}<CT_ID> for a test, or {PIPELINE_PREFIX}<name> for a pipeline.")
     pipelines, _ = load_pipelines()
     if names[0] not in config.pipelines or names[0] not in pipelines:
         raise ToolError(f"The pipeline of this issue is not enabled for issues. {ENABLE}")
@@ -265,7 +265,7 @@ def write_comment(pipeline: PipelineConfig, job: ResultFolder, reports: list[Pip
         "|---|---|",
         *(f"| {row} |" for row in build_rows(reports[-1].builds)),
         *([f"| PIPELINE_ID | {f'`{pipeline.name}`' if pipeline.kind == 'pipeline' else '-'} |"] if pipeline.kind in ("pipeline", "test") else []),
-        *([f"| TEST_ID | {test} |"] if (test := pipeline.variables.get("TEST_ID")) else []),
+        *([f"| CT_ID | {test} |"] if (test := pipeline.variables.get("TEST_ID")) else []),
         *([f"| Fixture Mode | {mode} |"] if (mode := pipeline.variables.get("FIXTURE_MODE")) else []),
         *([f"| Known BUG_ID | {', '.join(known_bugs)} |"] if (known_bugs := _known_bugs(job)) else []),
         f"| **Target Board** | {target_board} |",

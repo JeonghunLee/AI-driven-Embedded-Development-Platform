@@ -35,7 +35,7 @@ EARLIER_ISSUES = {  # before results had the number of their issue
 }  # fmt: skip
 SAME = 10  # other results of the same test on a result page
 JOB = re.compile(r"[\w.-]+")
-RESULT_HEAD = "| Date | TEST_ID | PIPELINE_ID, CI_ID, or CD_ID | Server | Target Board | Mode | Result | Failed runs |"
+RESULT_HEAD = "| Date | CT_ID or DV_ID | PIPELINE_ID, CI_ID, or CD_ID | Server | Target Board | Mode | Result | Failed runs |"
 
 
 def git(*arguments: str) -> str:
@@ -113,7 +113,7 @@ def mode_of(data: dict) -> str:
 
 
 def test_links(data: dict) -> str:
-    """Link the tests inside a pipeline. A pipeline can have one TEST_ID, many, or none."""
+    """Link the tests inside a pipeline. A pipeline can have one CT_ID or DV_ID, many, or none."""
     page, names = f"{data['server']}/{data['job_id']}.md", sorted(data.get("tests", {}))
     links = ", ".join(f"[{re.sub(r'[^\w*.-]', ' ', name)}]({page}#{name.lower()})" for name in names[:MOST_TESTS])
     return f"{links}, and [{len(names) - MOST_TESTS} more]({page}#tests)" if len(names) > MOST_TESTS else links or "-"
@@ -168,7 +168,7 @@ def continuous_table(results: list[dict], kind: str, known: dict[str, str]) -> s
             f"| {group} | **{re.sub(r'[|<>`]', ' ', name)}** | {other} | {mode} | **{'passed' if passed else 'failed'}** | [{date_of(data)}]({address}) | {runs} "
             f"| {server_link(data['server'], known)} | {branch_link(data)} |"
         )
-    head = "| Category | TEST_ID | PIPELINE_ID |" if kind == "test" else "| Target Board | PIPELINE_ID | TEST_ID |"
+    head = "| Category | CT_ID or DV_ID | PIPELINE_ID |" if kind == "test" else "| Target Board | PIPELINE_ID | CT_ID or DV_ID |"
     return _table(f"{head} Mode | Latest Result | Latest Date | Execution Count | Server | DB Branch |", rows)
 
 
@@ -179,7 +179,7 @@ def result_parts(results: list[dict], kind: str, known: dict[str, str], servers:
     """
     own = sorted((data for data in results if kind_of(data) == kind or kind == "test" and data.get("tests")), key=lambda data: data["job_id"], reverse=True)
     issues, local = [data for data in own if issue_of(data) is not None], [data for data in own if issue_of(data) is None]
-    name, columns = "TEST_ID | PIPELINE_ID" if kind == "test" else "PIPELINE_ID | TEST_ID", "Target Board | Mode | Result | Failed runs | Date | Server | DB Branch |"
+    name, columns = "CT_ID | PIPELINE_ID" if kind == "test" else "PIPELINE_ID | CT_ID", "Target Board | Mode | Result | Failed runs | Date | Server | DB Branch |"
     rows = result_rows(issues, kind, known, True)
     failed = sum("| **failed** |" in line for line in rows)
     count = f"**Jobs of GitHub issues: {len(issues)}**, {len(issues) - failed} passed, {failed} failed.\n\n"
@@ -245,7 +245,7 @@ HW_KINDS = {"ERC": "ERC", "DRC": "DRC", "SIM": "Simulation", "RTL": "RTL", "HIL"
 
 
 def hw_tests(data: dict) -> list[tuple[str, str, str, bool]]:
-    """Return HW_ID, kind, TEST_ID, and whether it has passed, for each test of a design, and of a real board that was made from one."""
+    """Return HW_ID, kind, DV_ID or CT_ID, and whether it has passed, for each test of a design, and of a real board that was made from one."""
     found = []
     for name, test in data.get("tests", {}).items():
         kind = name.split("-")[1] if name.startswith("DV-") else "HIL" if test.get("mode") == "hil" else ""
@@ -256,7 +256,7 @@ def hw_tests(data: dict) -> list[tuple[str, str, str, bool]]:
 
 def hw_parts(results: list[dict], known: dict[str, str]) -> dict[str, str]:
     """Return the tables of the page Hardware Results: the newest result of each test counts."""
-    state: dict[tuple[str, str], dict[str, dict[str, tuple[bool, str]]]] = {}  # HW_ID and server: kind: TEST_ID: passed, and its page
+    state: dict[tuple[str, str], dict[str, dict[str, tuple[bool, str]]]] = {}  # HW_ID and server: kind: DV_ID: passed, and its page
     ends, recent = {}, []
     for data in sorted(results, key=lambda data: data["job_id"], reverse=True):
         page, place = f"{data['server']}/{data['job_id']}.md", f"{server_link(data['server'], known)} | {branch_link(data)} |"
@@ -296,7 +296,7 @@ def fill(text: str, tables: str | dict[str, str]) -> str:
 
 
 def names_of(data: dict) -> tuple[str, str]:
-    """Return the TEST_ID and the pipeline, for two columns. A single test has no pipeline. A pipeline can have several TEST_IDs, or none."""
+    """Return the CT_ID or DV_ID and the pipeline, for two columns. A single test has no pipeline. A pipeline can have several tests, or none."""
     test_id, pipeline = data.get("test_id") or "", data["pipeline"]
     if kind_of(data) == "pipeline" and not test_id and (names := sorted(data.get("tests", {}))):
         test_id = ", ".join(names[:MOST_TESTS]) + (f", and {len(names) - MOST_TESTS} more" if len(names) > MOST_TESTS else "")
@@ -382,7 +382,7 @@ SERVER_TABLES = [  # title, key in server.json, columns
     ("Setup Target Board", "boards", ("Setting", "Value", "Meaning")),  # from the settings
     ("Setup Equipment", "equipment", ("Name", "Equipment", "Connected board", "USB ID", "Can do", "State")),  # with their settings
     ("Setup Interface", "interfaces", ("Interface", "Target Board", "Through", "Settings", "State")),
-    ("Supported TEST_IDs", "tests", ("TEST_ID", "What it checks", "mock", "hil")),
+    ("Supported CT_IDs and DV_IDs", "tests", ("CT_ID or DV_ID", "What it checks", "mock", "hil")),
     ("Supported Pipelines", "pipelines", ("Pipeline", "Target Board", "Can run", "From GitHub issues")),
     ("Installed Programs", "programs", ("Used for", "Program", "Version", "State")),
 ]
@@ -410,7 +410,7 @@ PROGRAM_KINDS = [  # title, what they are for, and the use of each program
 ]  # fmt: skip
 
 
-TEST_KINDS = [  # title, what they check, and the groups: the middle of the TEST_ID, and what it is about
+TEST_KINDS = [  # title, what they check, and the groups: the middle of the CT_ID or DV_ID, and what it is about
     ("Communication", "The connections to the Target Board.", {
         "UART": "Serial connection", "JTAG": "Debug connection to the processor", "USB": "USB connection", "NETWORK": "Network connection"}),
     ("Target Board", "The board itself and its firmware.", {"ESP32": "ESP32 with our test firmware", "BENCH": "Voltage, current, and signals of a board"}),
@@ -426,7 +426,7 @@ TEST_KINDS = [  # title, what they check, and the groups: the middle of the TEST
 
 
 def test_tables(rows: list[list[str]]) -> list[str]:
-    """Return an overview, and one table for each group of TEST_IDs, sorted by kind."""
+    """Return an overview, and one table for each group of CT_IDs or DV_IDs, sorted by kind."""
     if not rows:
         return ["", "None."]
     groups: dict[str, list[list[str]]] = {}
@@ -445,7 +445,7 @@ def test_tables(rows: list[list[str]]) -> list[str]:
             group, test = groups[name], re.sub(r"[^\w-]", "", groups[name][0][0].rsplit("-", 1)[0])
             mock, hil = (sum(row[column] == "Yes" for row in group) for column in (2, 3))
             overview.append(f"| {f'**{title}**' if name == found[0] else ''} | [`{test}-*`](#{test.lower()}) | {len(group)} | {mock} | {f'**{hil}**' if hil else 0} |")
-            lines += ["", f"#### {test}", *(["", f"{names[name]}."] if names[name] else []), "", "| TEST_ID | What it checks | mock | hil |", "|---|---|---|---|", *map(_row, group)]
+            lines += ["", f"#### {test}", *(["", f"{names[name]}."] if names[name] else []), "", f"| {test[:2]}_ID | What it checks | mock | hil |", "|---|---|---|---|", *map(_row, group)]
     return [*overview, *lines]
 
 
@@ -554,7 +554,7 @@ def server_page(data: dict, results: list[dict], known: dict[str, str]) -> str:
 
 def server_table(servers: dict[str, dict], results: list[dict], root: Path, known: dict[str, str]) -> str:
     """Write the page of each server, and return the table of all of them. Results are sorted, the newest first."""
-    lines = ["| Server | Version | OS | Target Board | Equipment | TEST_IDs | Pipelines | Latest result |", "|---|---|---|---|---|---|---|---|"]
+    lines = ["| Server | Version | OS | Target Board | Equipment | Tests | Pipelines | Latest result |", "|---|---|---|---|---|---|---|---|"]
     for name in sorted({*servers, *(known.get(data["server"], data["server"]) for data in results)}):
         latest = next((date_of(data) for data in results if known.get(data["server"], data["server"]) == name), "-")
         try:
@@ -608,13 +608,13 @@ def patch_parts(patches: list[tuple[str, dict]], results: list[dict], known: dic
             ("Commit", _text(patch["commit"])), ("Failed in", job("failed_job")), ("Verified in", job("verified_job")),
         ]  # fmt: skip
         details += [f"### {title}", "", "<br/>", "", "| Item | Content |", "|---|---|", *(_line([name, text]) for name, text in facts if text), ""]
-        details += ["| TEST_ID | What it tests | Mode | Before the patch | After the patch |", "|---|---|---|---|---|"]
+        details += ["| CT_ID or DV_ID | What it tests | Mode | Before the patch | After the patch |", "|---|---|---|---|---|"]
         details += [
             _line([_text(test["test_id"]), _text(test["description"]) or "-", _text(patch["mode"]), _text(test["before"]), _text(test["after"]) or "Not verified yet"])
             for test in tests
         ]
         details.append("")
-    columns = "| PATCH_ID | State | BUG_ID | TEST_ID | What it tests | Analysis | Mode | Date | Server |"
+    columns = "| PATCH_ID | State | BUG_ID | CT_ID or DV_ID | What it tests | Analysis | Mode | Date | Server |"
     states = [patch["state"] for _, patch in patches]
     count = f"**Patches: {len(patches)}**, " + ", ".join(f"{states.count(state)} {state}" for state in ("proposed", "approved", "verified", "rejected")) + "."
     return {"patch-table": f"{count}\n\n{_table(columns, rows)}", "patch-details": "\n".join(details)}

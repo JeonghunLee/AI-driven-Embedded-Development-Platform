@@ -14,6 +14,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "mcp"))
 
 from main_mcp.checklist import ITEMS  # noqa: E402
+from main_mcp.config import id_name  # noqa: E402
 from sub_mcp.boards.known_tests import DESIGN_PIPELINES, group_of, hil_text, is_simulation, names_of, read_fixtures, read_tests  # noqa: E402
 
 FORM = ROOT / ".github" / "ISSUE_TEMPLATE" / "test_request.yml"
@@ -39,7 +40,7 @@ GROUPS = {
 
 
 def form_table(tests: list[dict]) -> list[str]:
-    lines = ["| TEST_ID | What it checks | mock | hil |", "| --- | --- | --- | --- |"]
+    lines = ["| CT_ID | What it checks | mock | hil |", "| --- | --- | --- | --- |"]
     for name, what in GROUPS.items():
         count = sum(group_of(test) == name for test in tests)
         some = [test for test in tests if group_of(test) == name]
@@ -88,7 +89,7 @@ def fixture_text(test: dict) -> str:
 def page_table(tests: list[dict], group: str) -> str:
     """Return the table of a group for the pages of the test framework. OTHER are the interfaces and their combinations."""
     some = [test for test in tests if (group_of(test) == group if group in GROUPS else group_of(test) not in GROUPS)]
-    lines = ["| TEST_ID | What it checks | Fixture | mock | hil |", "|---|---|---|---|---|"]
+    lines = [f"| {id_name(test['test_id'] for test in some)} | What it checks | Fixture | mock | hil |", "|---|---|---|---|---|"]
     lines += [f"| `{test['test_id']}` | {test['description']} | {fixture_text(test)} | **Yes** | {hil_text(test)} |" for test in some]
     return "\n".join(lines)
 
@@ -129,7 +130,7 @@ def package_list() -> str:
 
 
 def short_list(names: list[str]) -> str:
-    """Return sorted TEST_IDs, with "to" only between numbers that follow each other."""
+    """Return sorted CT_IDs or DV_IDs, with "to" only between numbers that follow each other."""
     runs: list[list[str]] = []
     for name in names:
         group, number = name.rsplit("-", 1)
@@ -188,7 +189,7 @@ def updated(root: Path = ROOT) -> dict[Path, str]:
     names = [f"{name}-*" for name, count in sorted(groups.items()) if count > 1] + [test["test_id"] for test in board_tests]
     form = replace_options(form, "test_id", ["All tests", *settings["test_groups"], *names])
     table = "".join(f"        {line}\n" for line in form_table(board_tests))
-    form = re.sub(r"^        \| TEST_ID \|.*?(?=^\s*$)", lambda _: table, form, count=1, flags=re.MULTILINE | re.DOTALL)
+    form = re.sub(r"^        \| CT_ID \|.*?(?=^\s*$)", lambda _: table, form, count=1, flags=re.MULTILINE | re.DOTALL)
     table_of_pipelines = "".join(f"        {line}\n" for line in pipeline_table(root / "mcp" / "pipeline_runner"))
     other = replace_options(PIPELINE_FORM.read_text(encoding="utf-8"), "pipeline", pipelines)
     other = re.sub(r"^        \| PIPELINE_ID \|.*?(?=^\s*$)", lambda _: table_of_pipelines, other, count=1, flags=re.MULTILINE | re.DOTALL)

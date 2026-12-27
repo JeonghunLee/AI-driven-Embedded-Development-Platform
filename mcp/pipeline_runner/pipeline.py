@@ -390,11 +390,11 @@ class Run:
             report.status, report.failure = "skipped", SAME_BUILD
 
     def _test_ids(self, name: str, entry: dict, environment: dict[str, str]) -> dict:
-        """Return the settings of a step that runs tests by their TEST_ID."""
+        """Return the settings of a step that runs tests by their CT_ID or DV_ID."""
         where = f"{name} of {self.config.name}.sh"
         ids = [text.strip() for text in entry.get("tests", "").split(",")]
         if wrong := [text for text in ids if not TEST_ID.fullmatch(text)]:
-            raise ToolError(f"{where}: {wrong[0]!r} is not a TEST_ID such as CT-UART-001 or CT-UART-*.")
+            raise ToolError(f"{where}: {wrong[0]!r} is not a CT_ID or DV_ID such as CT-UART-001 or DV-ERC-*.")
         chosen, wanted = self.config.variables.get("FIXTURE_MODE"), entry.get("mode")
         if chosen and wanted and chosen != wanted:
             raise ToolError(f"{where} always uses --mode {wanted}, so {chosen} cannot be chosen.")

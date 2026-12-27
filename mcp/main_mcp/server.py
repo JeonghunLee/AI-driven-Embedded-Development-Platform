@@ -838,7 +838,7 @@ class TestList:
 
 @mcp.tool(annotations=ToolAnnotations(read_only_hint=True))
 def get_test_list() -> TestList:
-    """List the tests in mcp/pytest by TEST_ID, and the groups of tests.toml. run_test runs them."""
+    """List the tests in mcp/pytest by CT_ID (of a board) and DV_ID (of a design), and the groups of tests.toml. run_test runs them."""
     tests = [
         TestInfo(test["test_id"], test["description"], ["mock", "hil"] if test["hil"] else ["mock"],
                  "wires: " + test["wiring"] if "wiring" in test else "drives " + test["outputs"] if "outputs" in test else "")
@@ -849,7 +849,7 @@ def get_test_list() -> TestList:
 
 @mcp.tool(annotations=ToolAnnotations(destructive_hint=True))
 def run_test(
-    test_id: Annotated[str, Field(description="A TEST_ID such as CT-UART-001, a group such as CT-UART-*, or a group of tests.toml")],
+    test_id: Annotated[str, Field(description="A CT_ID such as CT-UART-001, a DV_ID such as DV-ERC-001, a group such as CT-UART-*, or a group of tests.toml")],
     fixture_mode: Annotated[Literal["mock", "hil"], Field(description="hil uses real hardware: ask the user first")] = "mock",
     repeat: Annotated[int, Field(ge=1, le=1000, description="Number of runs, to find rare failures")] = 1,
     interval_seconds: Annotated[float, Field(ge=0, le=3600, description="Pause between two runs; 0 is as fast as possible. Compare both to find out whether a failure depends on the speed")] = 0,
@@ -1089,7 +1089,7 @@ class BugWithPatches:
 @mcp.tool(annotations=ToolAnnotations(read_only_hint=True))
 def get_bugs(
     state: Annotated[BugState | None, Field(description="Only open or closed ones. None: all")] = "open",
-    test_id: Annotated[str | None, Field(description="Only bugs of this TEST_ID, such as CT-UART-001")] = None,
+    test_id: Annotated[str | None, Field(description="Only bugs of this CT_ID or DV_ID, such as CT-UART-001")] = None,
 ) -> list[BugWithPatches]:
     """List the recorded bugs (BUG_ID) with their root cause and their patches (PATCH_ID).
 
@@ -1107,7 +1107,7 @@ def report_bug(
     root_cause: Annotated[str, Field(description="Why it fails, and what proves it")],
     references: Annotated[list[str], Field(description="Places in the source, such as src/uart.c:42")],
     ctx: Context,
-    test_ids: Annotated[list[str] | None, Field(description="The TEST_IDs that show the bug. None: all that have failed in this job")] = None,
+    test_ids: Annotated[list[str] | None, Field(description="The CT_IDs or DV_IDs that show the bug. None: all that have failed in this job")] = None,
     commit: Annotated[str, Field(description="Commit of the source with the bug")] = "",
     issue: Annotated[int | None, Field(ge=1, description="Number of the GitHub issue, if there is one")] = None,
 ) -> Bug:

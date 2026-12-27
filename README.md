@@ -1,7 +1,7 @@
 # MCP-based Linux Development Server
 
 This project continues [AI-driven-CI-CT](https://jeonghunlee.github.io/AI-driven-CI-CT/), a test framework for embedded
-software: each test has a TEST_ID, such as `CT-UART-001`, and runs without hardware (`mock`) or with it (`hil`).
+software: each test has a CT_ID, such as `CT-UART-001`, and runs without hardware (`mock`) or with it (`hil`).
 This server runs the same tests for AI agents on one Linux computer, and adds shared boards, pipelines, repeated runs,
 and the search for the cause of a failure.
 
@@ -760,7 +760,7 @@ The rules for all agents are in `AGENTS.md`. Claude Code loads it through `CLAUD
     │   │   └── run-001/       # report.json, and only the folders that this run needed:
     │   │                      # build/, deploy/, test/, debug/ (GDB), profiling/, and logs/ (UART)
     │   ├── builds/            # CI/CD: <CI_ID>/<commit>/, builds that CI has kept, and CD brings onto the board
-    │   ├── bugs/              # <BUG_ID>/bug.md: failed job, TEST_ID, and analysis
+    │   ├── bugs/              # <BUG_ID>/bug.md: failed job, CT_ID, and analysis
     │   ├── patches/           # <PATCH_ID>/patch.json: state for the server; to read and commit it: project-main/patches/
     │   ├── reports/           # reports of the local LLM and of GitHub issues
     │   ├── reviews/           # reviews by the AI agents

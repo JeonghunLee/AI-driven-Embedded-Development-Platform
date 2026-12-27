@@ -61,7 +61,7 @@ Every interface has the same methods, from `TestInterface` in `test_interfaces/b
 
 <!-- tests:OTHER -->
 
-| TEST_ID | What it checks | Fixture | mock | hil |
+| CT_ID | What it checks | Fixture | mock | hil |
 |---|---|---|---|---|
 | `CT-BRIDGE-001` | Forward USB data to UART and measure both links | `FIXTURE-007` | **Yes** | Not yet |
 | `CT-ESP32-001` | Measure the free memory of the ESP32, and whether a test uses it up | `FIXTURE-020` | **Yes** | **Yes** |

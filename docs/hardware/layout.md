@@ -41,7 +41,7 @@ flowchart LR
 
 <!-- tests:DRC -->
 
-| TEST_ID | What it checks | Fixture | mock | hil |
+| DV_ID | What it checks | Fixture | mock | hil |
 |---|---|---|---|---|
 | `DV-DRC-001` | DRC with KiCad: the layout has no mistake; two tracks that are too close and a missing track are found | `FIXTURE-025` | **Yes** | Not needed |
 | `DV-DRC-002` | Compare the layout with the circuit diagram: a changed value, a forgotten part, and a wrong connection are found; list the parts to buy | `FIXTURE-025` | **Yes** | Not needed |

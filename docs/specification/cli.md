@@ -58,7 +58,7 @@ They are in `~/.local/bin`.
 
 ### lnxdev-board-test
 
-`lnxdev-board-test list` shows all tests. `lnxdev-board-test run <TEST_ID>` runs one test or a group such as `CT-JTAG-*`. It has the options of `lnxdev-pipeline run`, except `--continuous`, `--board`, `--worktree`, and `--test-id`. The default of `-m` is `mock`.
+`lnxdev-board-test list` shows all tests. `lnxdev-board-test run <CT_ID>` runs one test or a group such as `CT-JTAG-*`. It has the options of `lnxdev-pipeline run`, except `--continuous`, `--board`, `--worktree`, and `--test-id`. The default of `-m` is `mock`.
 
 ### lnxdev-main_mcp
 

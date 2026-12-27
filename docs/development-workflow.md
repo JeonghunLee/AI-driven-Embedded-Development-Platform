@@ -42,7 +42,7 @@ flowchart LR
 | **2. Reserve** | One AI agent takes the project and works on its own branch | - | [Code Modification](code-modification.md#change-it-step-by-step) |
 | **3. Build and verify** | Compiler, size, unit test, memory | `CI_ID` | [CI](pipeline/ci.md) |
 | **4. Deploy and flash** | The kept build goes onto the board | `CD_ID` | [CD](pipeline/cd.md) |
-| **5. Test** | First `mock`, then the real board with `hil` | `TEST_ID` | [CT](pipeline/ct.md) |
+| **5. Test** | First `mock`, then the real board with `hil` | `CT_ID` | [CT](pipeline/ct.md) |
 | **6. Analyze** | Only after a failure: find the cause | `BUG_ID` | [Test & Analysis Guide](linux-analysis.md), [BUG Management](code-modification/bug.md) |
 | **7. Correct** | Propose, approve, change, and run the same tests again | `PATCH_ID` | [PATCH Management](code-modification/patch.md), [Approval & Verification](code-modification/approval.md) |
 | **8. Look at the results** | Every job is kept | `JOB_ID` | [Execution Results](tests/index.md) |

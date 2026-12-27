@@ -286,7 +286,7 @@ def interface_rows(board: str, entry: DeviceEntry, states: dict[str, str]) -> li
 
 
 def test_rows(entries: dict[str, DeviceEntry], states: dict[str, str]) -> list[list[str]]:
-    """Return TEST_ID, what it checks, and whether it can run here in mock and in hil mode."""
+    """Return CT_ID or DV_ID, what it checks, and whether it can run here in mock and in hil mode."""
     try:
         tests, uses = read_tests(tests_folder()), load_tests().uses_hil
     except (ToolError, OSError):

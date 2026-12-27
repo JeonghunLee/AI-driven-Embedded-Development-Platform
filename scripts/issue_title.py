@@ -22,12 +22,13 @@ from pathlib import Path
 FORMS = Path(__file__).resolve().parents[1] / ".github" / "ISSUE_TEMPLATE"
 CI_CD, TEST, PIPELINE = "[CI-CD-REQUEST]", "[TEST-REQUEST]", "[PIPELINE-REQUEST]"  # an issue asks for exactly one of them
 FORM_OF = {prefix: FORMS / f"{prefix[1:-1].lower().replace('-', '_')}.yml" for prefix in (CI_CD, TEST, PIPELINE)}
-QUESTIONS = {CI_CD: ("CI_ID", "CD_ID"), TEST: ("TEST_ID", "Fixture Mode"), PIPELINE: ("PIPELINE_ID",)}
+QUESTIONS = {CI_CD: ("CI_ID", "CD_ID"), TEST: ("CT_ID", "Fixture Mode"), PIPELINE: ("PIPELINE_ID",)}
 NOT_CHOSEN = ("No CI", "No CD")
 COMMIT = re.compile(r"[0-9a-f]{7,40}")
 COMMON = ("Server", "Number of runs", "Pause between runs (seconds)")
 ANY_SERVER = "Any server"
 ALL_TESTS = "All tests"
+OLD_NAMES = {"CT_ID": "TEST_ID"}  # in issues that were written before the form has changed
 
 
 def choices(form: str, question: str) -> list[str]:
@@ -48,7 +49,7 @@ def describe(title: str, body: str) -> tuple[str, list[str]]:
     prefix = next((prefix for prefix in FORM_OF if title.startswith(prefix)), TEST)
     form, values = FORM_OF[prefix].read_text(encoding="utf-8"), []
     for question in (*COMMON, *QUESTIONS[prefix]):
-        values.append(_answer(body, question))
+        values.append(_answer(body, question) or _answer(body, OLD_NAMES.get(question, question)))
         if values[-1] not in choices(form, question):
             return "", []
     commit = _answer(body, "Commit") if prefix == CI_CD else ""

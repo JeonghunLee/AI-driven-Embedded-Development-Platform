@@ -15,8 +15,8 @@ A **pipeline** connects **at least two steps**, runs them one after another, and
 
 It is a **macro**: a fixed list of steps, written once in a file and started with one command. Each step starts only when the one before has ended.
 
-!!! info "PIPELINE_ID and TEST_ID"
-    | | **PIPELINE_ID** | **TEST_ID** |
+!!! info "PIPELINE_ID and CT_ID"
+    | | **PIPELINE_ID** | **CT_ID** |
     |---|---|---|
     | **What it names** | A pipeline: **several steps** in order | **One test**: a single check |
     | Example | `hello`, `Board-ESP32`, `Mock-Tests` | `CT-UART-001` |
@@ -24,7 +24,7 @@ It is a **macro**: a fixed list of steps, written once in a file and started wit
     | Run it | `lnxdev-pipeline run hello` | `lnxdev-board-test run CT-UART-001` |
     | Results | [Pipeline Results](../tests/pipeline-results.md) | [Pytest Results](../tests/pytest-results.md) |
 
-    **A pipeline can contain tests:** one of its steps then runs one or many TEST_IDs. `hello` runs `CT-UART-001` among its other steps, `Mock-Tests` runs many, and `Firmware-Size` has none, because it only builds and measures the size. See [TEST_IDs in a Pipeline](#test_ids-in-a-pipeline).
+    **A pipeline can contain tests:** one of its steps then runs one or many CT_IDs. `hello` runs `CT-UART-001` among its other steps, `Mock-Tests` runs many, and `Firmware-Size` has none, because it only builds and measures the size. See [CT_IDs in a Pipeline](#ct_ids-in-a-pipeline).
 
 ```mermaid
 flowchart LR
@@ -169,7 +169,7 @@ These pipelines are ready; the installation adds them:
 | Pipeline | What it does | Hardware |
 |---|---|---|
 | **`hello`** | Builds the example firmware, flashes it onto the virtual board `sim-1`, and tests it | None |
-| `Mock-Tests` | Runs many TEST_IDs in a fixed order: connections, instruments, board | None |
+| `Mock-Tests` | Runs many CT_IDs in a fixed order: connections, instruments, board | None |
 | `C-Check` | CI of a small C library: build, size, unit test, memory errors, thread errors, coverage | None |
 | `C-Profile` | Measures the same program with time, strace, callgrind, and massif | None |
 | `Firmware-Size` | Only CI: builds the example firmware and fails when it grows too much | None |
@@ -181,7 +181,7 @@ These pipelines are ready; the installation adds them:
 | `Network-Speed` | TCP and UDP inside the server, and its slow services | None |
 | `server-check` | Looks which programs are installed, and whether the Main MCP answers; changes nothing | None |
 | `Sim-ESP32` | Builds the ESP32 firmware and tests it on a virtual ESP32, see [ESP32](esp32.md) | None |
-| `Sim-ESP32-Full` | The same only with IDs: `CI_ID`, `CD_ID`, and `TEST_ID`. The tests talk to the firmware in QEMU | None |
+| `Sim-ESP32-Full` | The same only with IDs: `CI_ID`, `CD_ID`, and `CT_ID`. The tests talk to the firmware in QEMU | None |
 | `Sim-Linux` | Starts Linux on a virtual ARM64 board, and checks memory, kernel, and network on its console, see [Virtual Board With Linux](virtual-board.md#virtual-board-with-linux) | None |
 | `Board-ESP32-Full` | CI, CD, and tests of the real ESP32, only with IDs. Not yet tried | **Real, needs an approval** |
 | `Board-ESP32` | The same on the real ESP32: writes its flash, then tests it | **Real, needs an approval** |
@@ -242,8 +242,8 @@ step hot-spots --profile 3
 | `boards` | No | Other boards that the same firmware is meant for, such as `["Board-B"]`. `-b Board-B` chooses one. Only list boards with the same chip and the same wiring |
 | `firmware` | No | ELF file for `step flash` and for the symbols of GDB |
 | `uses` | No | Instruments that the script uses besides the power supply of the board; the run locks them |
-| `test_groups` | No | Your own names for several TEST_IDs, for example `smoke = ["CT-UART-001", "CT-USB-*"]` for `--test-id smoke` |
-| `uses_hil` | No | Instruments that a TEST_ID or a group uses, locked only with `--fixture-mode hil`, for example `"CT-FTDI-*" = ["ft2232"]` |
+| `test_groups` | No | Your own names for several CT_IDs, for example `smoke = ["CT-UART-001", "CT-USB-*"]` for `--test-id smoke` |
+| `uses_hil` | No | Instruments that a CT_ID or a group uses, locked only with `--fixture-mode hil`, for example `"CT-FTDI-*" = ["ft2232"]` |
 
 ### Reports
 
@@ -282,7 +282,7 @@ A step has a name and does one thing. A name can tell its stage, such as `build.
 |---|---|
 | No option, only a command | `command` |
 | **`--ci CI_ID`**, **`--cd CD_ID`** | Not in the table: only for scripts, see [Combine Them](../pipeline/overview.md#combine-them) |
-| **`--test TEST_ID`**, `--mode mock` or `hil` | Not in the table: only for scripts, see [TEST_IDs in a Pipeline](#test_ids-in-a-pipeline) |
+| **`--test CT_ID`** or `DV_ID`, `--mode mock` or `hil` | Not in the table: only for scripts, see [CT_IDs in a Pipeline](#ct_ids-in-a-pipeline) |
 | `--expect`, `--send`, `--power`, `--gdb` | The same name |
 | `--uart "..."`, `--ssh "..."` | `uart_command`, `ssh_command` |
 | **`--measure INSTRUMENT`**, `--channels 1,2` | `measure`, `channels`, see [Measure in a Step](#measure-in-a-step) |
@@ -294,9 +294,9 @@ A step has a name and does one thing. A name can tell its stage, such as `build.
 
 Scripts know the folders of `server.toml` as variables, such as `$PROJECT_DIR` and `$MCP_DIR`, and also `$DEVICE`, `$FIRMWARE`, and `$RUN_DIR`.
 
-### TEST_IDs in a Pipeline
+### CT_IDs in a Pipeline
 
-**One pipeline can run many TEST_IDs**, in the order that you choose. A step runs one TEST_ID, several with commas, or a group:
+**One pipeline can run many CT_IDs**, in the order that you choose. A step runs one CT_ID, several with commas, or a group. A DV_ID works in the same way:
 
 ```bash
 step interface --test "CT-UART-*,CT-JTAG-*"
@@ -307,17 +307,17 @@ step board     --test "CT-ESP32-001" --mode hil
 
 | Name | What it is | Where its results are |
 |---|---|---|
-| **PIPELINE_ID** | The name of the pipeline, for example `Mock-Tests` | [Pipeline Results](../tests/pipeline-results.md), with the TEST_IDs inside it |
-| **TEST_ID** | One test, for example `CT-UART-001`; it can run alone or in several pipelines | [Pytest Results](../tests/pytest-results.md), with the PIPELINE_ID that ran it |
+| **PIPELINE_ID** | The name of the pipeline, for example `Mock-Tests` | [Pipeline Results](../tests/pipeline-results.md), with the CT_IDs inside it |
+| **CT_ID** | One test, for example `CT-UART-001`; it can run alone or in several pipelines | [Pytest Results](../tests/pytest-results.md), with the PIPELINE_ID that ran it |
 
 `Mock-Tests` is an example that needs no hardware: connections, then instruments, then the board.
 
 !!! abstract "Fixtures in a pipeline"
-    A TEST_ID with a [fixture](../test-framework/fixtures.md) is **one step**. Inside it, the fixture can use several devices at the same time, such as one board that sends and another one that listens. The next step starts when the fixture has closed all of them.
+    A CT_ID with a [fixture](../test-framework/fixtures.md) is **one step**. Inside it, the fixture can use several devices at the same time, such as one board that sends and another one that listens. The next step starts when the fixture has closed all of them.
     Name every instrument of the fixture in `uses`, so that it stays reserved during the whole run.
 
 !!! note "The USB-UART belongs to one program at a time"
-    The runner keeps the USB-UART of `device` open, for `--expect` and for the log. For a step with `lnxdev-pytest`, it closes the USB-UART first and opens it again afterwards. So `--expect` and TEST_IDs work in the same pipeline.
+    The runner keeps the USB-UART of `device` open, for `--expect` and for the log. For a step with `lnxdev-pytest`, it closes the USB-UART first and opens it again afterwards. So `--expect` and CT_IDs work in the same pipeline.
     Write `lnxdev-pytest` directly in the step. Hidden in a function that `bash -c` calls, the runner does not recognize it and keeps the USB-UART.
     What the board prints during such a step is only in the log of the tests, and a later `--expect` does not see it.
     Another program that opens the USB-UART, such as `esptool`, fails in a pipeline with `device`. Leave out `device` there, and reserve the adapter with `uses = ["ft2232"]`.

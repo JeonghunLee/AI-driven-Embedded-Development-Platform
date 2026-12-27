@@ -439,7 +439,7 @@ An AI agent writes a pipeline as soon as it needs the same steps more than once,
 
 | Rule | Detail |
 |---|---|
-| Building blocks | A step names a `CI_ID`, `CD_ID`, or `TEST_ID`, see [Combine Them](pipeline/overview.md#combine-them) |
+| Building blocks | A step names a `CI_ID`, `CD_ID`, or `CT_ID`, see [Combine Them](pipeline/overview.md#combine-them) |
 | Own commands | A step can also have a `command` as an argument list, as in today's [Pipeline Runner](tools/pipeline.md) |
 | Check when reading | An unknown step or board, a missing time limit, or a pipeline that contains itself is an error; `get_pipelines` shows the reason and the pipeline does not start |
 | Change during a run | A running job keeps the version that it started with |
@@ -487,7 +487,7 @@ Repeated tests are the main work of the local LLM.
 
     **After a failure**, the kernel of the board is asked on its UART console, also about its network, before SSH is tried, see [Linux Analysis](linux-analysis.md#console-first). If the console asks for a login, the password comes from a file.
 
-    A step names a building block with its `CI_ID`, `CD_ID`, or `TEST_ID`. The Main MCP registers every run and keeps two runs off the same board. `lnxdev-main_mcp status` shows the current step and which Sub MCPs have the status `pipeline`.
+    A step names a building block with its `CI_ID`, `CD_ID`, or `CT_ID`. The Main MCP registers every run and keeps two runs off the same board. `lnxdev-main_mcp status` shows the current step and which Sub MCPs have the status `pipeline`.
 
 ### Continuous Test
 

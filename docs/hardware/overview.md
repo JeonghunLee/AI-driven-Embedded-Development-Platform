@@ -60,7 +60,7 @@ flowchart LR
     | **Belongs to** | A version of the design, `HW_ID` | A board, `BOARD_ID` |
     | **Results in** | `result/hw/<HW_ID>/` | `result/<BOARD_ID>/` |
 
-    Both are tests with pytest, so both are a [`TEST_ID`](../ids.md), run with the same commands, and can be steps of a pipeline.
+    Both are tests with pytest, a [`CT_ID` and a `DV_ID`](../ids.md). They run with the same commands and can be steps of a pipeline.
 
 !!! question "Why is this important"
     A mistake in software is corrected in minutes. A mistake in a PCB needs a new board, which takes weeks. These tools find it while it is still a file.

@@ -12,7 +12,7 @@ flowchart LR
     subgraph PIPE["PIPELINE_ID: any combination"]
         CI["CI_ID <br/> build and verify"]
         CI -->|build| CD["CD_ID <br/> deploy and flash"]
-        CD -->|running <br/> board| CT["TEST_ID <br/> test the board, <br/> once or many times"]
+        CD -->|running <br/> board| CT["CT_ID <br/> test the board, <br/> once or many times"]
     end
     CT -->|results| REP["REPORT"]
 
@@ -42,7 +42,7 @@ flowchart LR
 |---|---|---|
 | **CI_ID** | Build and verify one source, and keep the build | `CI-ESP32-001` |
 | **CD_ID** | Bring this build onto one board | `CD-ESP32-001` |
-| **TEST_ID** | Check one function, once or many times | `CT-UART-001` |
+| **CT_ID** | Check one function, once or many times | `CT-UART-001` |
 | **PIPELINE_ID** | Several of them in a fixed order | `Board-ESP32` |
 
 Every other ID, how the names are built, and where each result is kept: **[ID Structure](../ids.md)**.
@@ -53,10 +53,10 @@ A `PIPELINE_ID` contains what you want:
 
 | You want | In the pipeline |
 |---|---|
-| **Everything** | `CI_ID`, then `CD_ID`, then `TEST_ID` |
+| **Everything** | `CI_ID`, then `CD_ID`, then `CT_ID` |
 | **Only CI and CD** | `CI_ID`, then `CD_ID` |
-| **Test a board that is ready** | Only `TEST_ID`, several of them |
-| **Flash again, then test** | `CD_ID`, then `TEST_ID` |
+| **Test a board that is ready** | Only `CT_ID`, several of them |
+| **Flash again, then test** | `CD_ID`, then `CT_ID` |
 
 The script of a pipeline names them instead of the single commands:
 
@@ -72,7 +72,7 @@ step test  --test "CT-UART-*,CT-JTAG-*"
     |---|---|
     | `--ci CI-ESP32-001` | All steps of this `CI_ID`, then the build is kept |
     | `--cd CD-ESP32-001` | The build of **this run**; without CI in the script, the newest one that has passed |
-    | `--test "..."` | One `TEST_ID`, several with commas, or a group with `*` |
+    | `--test "..."` | One `CT_ID` or `DV_ID`, several with commas, or a group with `*` |
     | `--mode hil` | Tests with the real board. Default: `mock`, or what `--fixture-mode` says |
 
 !!! note "One ID alone needs no pipeline"
@@ -111,22 +111,22 @@ CD needs no source and no toolchain, only the build that CI has kept:
 
 <br/>
 
-`CI_ID`, `CD_ID`, `TEST_ID`, and `PIPELINE_ID` are work that can be repeated. `BUG_ID` and `PATCH_ID` are **records**: they come from a failure, and each one is made only once.
+`CI_ID`, `CD_ID`, `CT_ID`, and `PIPELINE_ID` are work that can be repeated. `BUG_ID` and `PATCH_ID` are **records**: they come from a failure, and each one is made only once.
 
 | ID | What it is | Example |
 |---|---|---|
-| **BUG_ID** | A problem that has to be fixed: the `TEST_ID` that shows it, where in the source, and why | `BUG-UART-001` |
+| **BUG_ID** | A problem that has to be fixed: the `CT_ID` that shows it, where in the source, and why | `BUG-UART-001` |
 | **PATCH_ID** | The change of the target source that fixes this bug | `PATCH-UART-001` |
 
 ```mermaid
 flowchart LR
-    T["TEST_ID <br/> failed"] --> N["AI agent <br/> analyzes"]
+    T["CT_ID <br/> failed"] --> N["AI agent <br/> analyzes"]
     N -->|a problem of <br/> the source| B["BUG_ID <br/> source, root cause"]
     B --> P["PATCH_ID <br/> recommended fix"]
     P --> A{"You <br/> approve?"}
     A -->|no| P
     A -->|yes| C["Change the <br/> target source"]
-    C --> V["Same CI_ID, <br/> CD_ID, TEST_ID"]
+    C --> V["Same CI_ID, <br/> CD_ID, CT_ID"]
     V -->|failed| N
     V -->|passed| D["Bug closed"]
 
@@ -144,9 +144,9 @@ flowchart LR
     | In the picture | Meaning |
     |---|---|
     | **AI agent analyzes** | Is it the source at all? A cable that is not plugged in, or a mistake in the test itself, gets no `BUG_ID` |
-    | **BUG_ID** | One problem, also if it appears in 30 of 100 runs. It names its `TEST_ID`, or several of them |
+    | **BUG_ID** | One problem, also if it appears in 30 of 100 runs. It names its `CT_ID`, or several of them |
     | **PATCH_ID** | A proposal first. The source is changed only after you have approved it, see [Code Modification](../code-modification.md) |
-    | Same CI_ID, CD_ID, TEST_ID | The test that has found the bug must pass now, as often as it was repeated before |
+    | Same CI_ID, CD_ID, CT_ID | The test that has found the bug must pass now, as often as it was repeated before |
     | Failed again | The root cause was wrong or not complete. The bug stays open and gets another `PATCH_ID` |
 
 ### Example: A Bug on a Real Board
@@ -171,13 +171,13 @@ Tried on 2026-12-27 with a real ESP32 on an ESP-Prog, through UART and JTAG. A m
 
 | Result | Of | Where | State |
 |---|---|---|---|
-| **Test Results** | `TEST_ID` | `test/`, and the page of the job on this site | Works |
-| **Debugger Results** | `TEST_ID` | `debug/`: GDB, and the reason of a crash | Works |
-| **Profiler Results** | `TEST_ID` | `profiling/` | Works |
-| **Logs** | `CI_ID`, `CD_ID`, `TEST_ID` | `build/`, `deploy/`, `logs/`, with a list of errors and warnings | Works |
+| **Test Results** | `CT_ID` | `test/`, and the page of the job on this site | Works |
+| **Debugger Results** | `CT_ID` | `debug/`: GDB, and the reason of a crash | Works |
+| **Profiler Results** | `CT_ID` | `profiling/` | Works |
+| **Logs** | `CI_ID`, `CD_ID`, `CT_ID` | `build/`, `deploy/`, `logs/`, with a list of errors and warnings | Works |
 | **Source Code References** | **`BUG_ID`** | `bug.md`: file, line, and commit behind the failure | Works |
 | **Root Cause Analysis** | **`BUG_ID`** | `bug.md`: why it fails, written by an AI agent | Works |
-| **Recommended Fix** | **`PATCH_ID`** | `patch.md` and `patch.diff`: the change, its history, and in tables its `BUG_ID`, each `TEST_ID` with what it tests and its result before and after, and the analysis | Works |
+| **Recommended Fix** | **`PATCH_ID`** | `patch.md` and `patch.diff`: the change, its history, and in tables its `BUG_ID`, each `CT_ID` with what it tests and its result before and after, and the analysis | Works |
 
 The folders of the first four are in `result/<BOARD_ID>/<JOB_ID>/run-001/`. Bugs and patches do not belong to a single job, so they are next to the jobs of the board: `result/Board-ESP32/bugs/BUG-UART-001/`, and in your project `patches/PATCH-UART-001/`. The table `patches/PATCHES.md` lists all patches, and the site shows them in [Patch Results](../tests/patch-results.md).
 
