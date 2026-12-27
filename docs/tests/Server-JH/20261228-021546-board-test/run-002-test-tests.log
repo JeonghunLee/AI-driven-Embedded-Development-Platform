@@ -1,0 +1,7 @@
+.                                                                        [100%]
+PASS CT-DIGILENT-007 MOCK
+  dc_v 0.5
+  ac_rms_v 0.7071096096080155
+  true_rms_v 0.8660277131824362
+  wiring W1 to 1+, GND to 1-
+1 passed in 0.14s
