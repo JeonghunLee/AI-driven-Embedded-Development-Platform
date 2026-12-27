@@ -8,16 +8,18 @@ from mcp.server.mcpserver.exceptions import ToolError
 
 LEVELS = ("emerg", "alert", "crit", "err", "warn", "notice", "info", "debug")
 COMMAND = ["dmesg", "-r"]  # raw: the level is a number, also with the dmesg of BusyBox on a board
-# The newest ones for a serial console, which carries only about 11 KB in a second.
-CONSOLE_COMMAND = ["sh", "-c", "dmesg -r | tail -n 300"]
+# A serial console carries only about 11 KB in a second: all warnings and errors, and then the newest messages.
+CONSOLE_COMMAND = ["sh", "-c", "dmesg -r | grep -E '^<([0-4]|[89]|1[0-2])>' | tail -n 300; dmesg -r | tail -n 300"]
 # Important although the kernel gives them a low level.
 IMPORTANT = re.compile(r"segfault|general protection|traps:|out of memory|oom-kill|i/o error|USB disconnect|vhci_hcd|link is down|hung task|watchdog", re.IGNORECASE)
+# USB through the network (usbipd) writes these for each read that a program has ended. They are not important, and there are thousands.
+ROUTINE = re.compile(r"vhci_hcd: (?:unlink->seqnum|urb->status -104\b|the urb \(seqnum \d+\) was already given back)")
 NOISE = re.compile(r"WSL \(\d+\) ERROR: CheckConnection")  # WSL looks for the internet again and again
 
 
 @dataclass
 class KernelMessage:
-    seconds: float  # since the start of the kernel
+    seconds: float  # since the start of the kernel; 0 if a board does not write the time
     level: str
     text: str
 
@@ -25,10 +27,10 @@ class KernelMessage:
 def parse(text: str) -> list[KernelMessage]:
     found = []
     for line in text.splitlines():
-        if match := re.match(r"<(\d+)>\[\s*(\d+\.\d+)\]\s?(.*)", line):
+        if match := re.match(r"<(\d+)>(?:\[\s*(\d+\.\d+)\])?\s?(.*)", line):
             number, seconds, message = match.groups()
             if not NOISE.search(message):
-                found.append(KernelMessage(float(seconds), LEVELS[int(number) & 7], message[:500]))
+                found.append(KernelMessage(float(seconds or 0), LEVELS[int(number) & 7], message))
     return found
 
 
@@ -45,7 +47,10 @@ def read_server() -> list[KernelMessage]:
 def select(messages: list[KernelMessage], level: str, since: float = -1) -> list[KernelMessage]:
     """Return the messages of this level and the more important ones, after a time."""
     lowest = LEVELS.index(level)
-    return [entry for entry in messages if entry.seconds > since and (LEVELS.index(entry.level) <= lowest or IMPORTANT.search(entry.text))]
+    return [
+        entry for entry in messages
+        if entry.seconds > since and (LEVELS.index(entry.level) <= lowest or IMPORTANT.search(entry.text) and not ROUTINE.search(entry.text))
+    ]  # fmt: skip
 
 
 def as_text(messages: list[KernelMessage]) -> str:

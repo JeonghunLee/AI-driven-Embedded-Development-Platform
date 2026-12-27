@@ -12,7 +12,8 @@ from mcp.server.mcpserver.exceptions import ToolError
 from sub_mcp.debug.elf import read_elf
 from sub_mcp.debug.esp32 import find_tool, is_esp32
 
-OUTPUT_LIMIT = 32 * 1024
+OUTPUT_LIMIT = 1024 * 1024  # in the log of a step; get the part for an agent with shorten()
+ANSWER_LIMIT = 32 * 1024
 
 # Commands that inspect or control the target. Others can run programs on the server
 # (shell, pipe, python, source, target), write files (dump, save), or end the target (kill).
@@ -31,6 +32,14 @@ def check_commands(commands: list[str]) -> None:
         # $_shell() runs a program from any expression.
         if "$_shell" in command or not command.isprintable():
             raise ToolError(f"GDB command {command!r} is not allowed.")
+
+
+def shorten(text: str) -> str:
+    """Return the start and the end: a backtrace is usually the last command."""
+    if len(text) <= ANSWER_LIMIT:
+        return text
+    half = ANSWER_LIMIT // 2
+    return f"{text[:half]}\n[{len(text) - 2 * half} characters left out]\n{text[-half:]}"
 
 
 def run_gdb(address: str, firmware: Path, commands: list[str], timeout_seconds: float) -> tuple[str, bool]:

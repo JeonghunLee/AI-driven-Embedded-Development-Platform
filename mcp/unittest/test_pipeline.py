@@ -404,6 +404,17 @@ def test_the_word_default_is_no_error():
     assert [issue.level for issue in find_issues(bad)] == ["error"] * 3
 
 
+def test_an_error_at_the_end_of_a_long_line():
+    line = "gcc " + "-I/some/folder " * 60
+    for number, word in enumerate(("error: no such file", "x" * 400 + " warning: old", "fatal")):
+        [issue] = find_issues(f"ok\n{line}{word}\n")
+        assert issue.level == ("warning" if number == 1 else "error") and issue.line == 2
+        assert word[-12:] in issue.text and issue.text.startswith("…") and len(issue.text) <= 300, issue.text
+    [issue] = find_issues("error: early " + "x" * 900)
+    assert issue.text.startswith("error: early") and len(issue.text) == 300
+    assert find_issues("x" * 900 + " 0 errors") == []
+
+
 def test_find_issues():
     log = "\n".join(
         [

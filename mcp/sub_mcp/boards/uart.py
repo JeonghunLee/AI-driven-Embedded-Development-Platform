@@ -12,7 +12,8 @@ from contextlib import contextmanager
 import serial
 from mcp.server.mcpserver.exceptions import ToolError
 
-LOG_LIMIT = 32 * 1024
+LOG_LIMIT = 32 * 1024  # what an agent gets with one call
+KEEP_LIMIT = 2 * 1024 * 1024  # what the log of a run can have: 3 minutes without a pause at 115200 baud
 ANSWER_LIMIT = 1024 * 1024
 
 
@@ -28,7 +29,7 @@ class Uart:
     ) -> None:
         self._receive, self._send, self._close = receive, send, close
         self._log = bytearray()
-        self._truncated = False
+        self._cut = 0  # the bytes before this position were not kept
         self._total = 0  # bytes received so far
         self._closed = False
         self._answers: list[bytearray] = []  # being received by exchange()
@@ -58,7 +59,7 @@ class Uart:
         with self._changed:
             self._drain()
             self._log.clear()
-            self._truncated = False
+            self._cut = 0
 
     def read_log(self, wait_for: str | None, timeout_seconds: float, since: int = 0) -> tuple[str, bool]:
         """Return the log and whether its start was dropped. Wait for text that arrives after since."""
@@ -66,12 +67,17 @@ class Uart:
             if wait_for:
                 needle = wait_for.encode()
                 self._changed.wait_for(lambda: self._find(needle, since) or self._closed, timeout_seconds)
-            return self._log.decode(errors="replace"), self._truncated
+            return self._log[-LOG_LIMIT:].decode(errors="replace"), self._cut > 0 or len(self._log) > LOG_LIMIT
 
     def text(self, since: int = 0) -> str:
         """Return the kept output that arrived after since."""
         with self._changed:
             return self._log[max(0, len(self._log) - (self._total - since)) :].decode(errors="replace")
+
+    def lost(self, since: int = 0) -> int:
+        """Return how many bytes after since are missing at the start of text()."""
+        with self._changed:
+            return max(0, self._cut - since)
 
     def contains(self, text: str, since: int = 0) -> bool:
         with self._changed:
@@ -81,7 +87,7 @@ class Uart:
         """Send data and return all output after it, until done matches or the time runs out.
 
         done is only tried when hint is near the end, so that long output stays cheap. Unlike the log,
-        the answer may be longer than LOG_LIMIT.
+        the answer has its own limit.
         """
         answer = bytearray()
 
@@ -152,9 +158,9 @@ class Uart:
                 self._total += len(data)
                 for answer in self._answers:
                     answer += data
-                if len(self._log) > LOG_LIMIT:
-                    del self._log[:-LOG_LIMIT]
-                    self._truncated = True
+                if len(self._log) > KEEP_LIMIT:
+                    del self._log[:-KEEP_LIMIT]
+                    self._cut = self._total - KEEP_LIMIT
             else:
                 self._closed = True
             self._changed.notify_all()

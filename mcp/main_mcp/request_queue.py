@@ -18,6 +18,7 @@ from pathlib import Path
 
 PRIORITIES = ("high", "normal", "low")
 MOST_ATTEMPTS = 2  # a request that stops the Sub MCP twice is given up
+OLD_LOG = "log.old.txt"
 LOG_BYTES = 1024 * 1024  # a larger log.txt becomes log.old.txt, also while the Sub MCP runs
 SILENT_SECONDS = 30  # a Sub MCP that has not asked for work for so long hangs
 WARN_SECONDS = 5  # it asks twice a second, so the status already shows this silence
@@ -196,6 +197,17 @@ def _end_all(processes: dict[int, str]) -> None:
                 os.kill(pid, signal.SIGKILL)
 
 
+def follow_log() -> None:
+    """In a Sub MCP: go on in a new log.txt after limit_log() has renamed the old one."""
+    with suppress(OSError):
+        path = Path(os.readlink("/proc/self/fd/2").removesuffix(" (deleted)"))
+        if path.name != OLD_LOG:
+            return
+        log = os.open(path.with_name("log.txt"), os.O_WRONLY | os.O_APPEND | os.O_CREAT | os.O_NOFOLLOW, 0o600)
+        os.dup2(log, 2)
+        os.close(log)
+
+
 class SubMcpProcess:
     """Starts a Sub MCP with its first request, and starts it again when it ends or hangs."""
 
@@ -224,18 +236,12 @@ class SubMcpProcess:
             return None
 
     def limit_log(self) -> None:
-        """Keep at most two times LOG_BYTES. The Sub MCP goes on: it appends to the same file, which is emptied after the copy."""
+        """Give a long log another name. No line is lost: the Sub MCP writes into the renamed file until follow_log() opens the new one."""
         path = self._folder / "log.txt"
         try:
             if path.lstat().st_size <= LOG_BYTES or path.is_symlink():
                 return
-            with path.open("rb+") as log:
-                log.seek(-LOG_BYTES, os.SEEK_END)
-                temporary = path.with_name(".log.old.tmp")
-                temporary.write_bytes(log.read())
-                temporary.chmod(0o600)
-                temporary.replace(path.with_name("log.old.txt"))
-                log.truncate(0)
+            path.replace(path.with_name(OLD_LOG))
         except OSError:
             pass  # there is no log yet, or the disk is full; the Sub MCP is more important
 

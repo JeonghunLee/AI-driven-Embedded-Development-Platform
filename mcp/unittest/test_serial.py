@@ -28,6 +28,28 @@ async def call(client, tool, **kwargs):
     return await client.call_tool(tool, {"device": "board-s", **kwargs})
 
 
+def test_the_log_of_a_run_is_longer_than_an_answer():
+    from sub_mcp.boards.uart import KEEP_LIMIT, Uart
+
+    parts = [b"first line\n", *[b"x" * 4096] * 100, b"last line\n"]
+
+    def receive():
+        if not parts:
+            raise BlockingIOError
+        return parts.pop(0)
+
+    uart = Uart(receive, lambda data: None, lambda: None)
+    short, truncated = uart.read_log("last line", 10)
+    assert truncated and len(short) == 32 * 1024 and "first" not in short
+    assert uart.text().startswith("first line") and len(uart.text()) > 400_000 and uart.lost() == 0
+    parts += [b"y" * 65536] * (KEEP_LIMIT // 65536 + 1) + [b"end"]
+    uart.read_log("end", 10)
+    assert len(uart.text()) == KEEP_LIMIT and uart.lost() == uart.position - KEEP_LIMIT and uart.lost(uart.position) == 0
+    uart.clear()
+    assert uart.lost() == 0 and uart.text() == ""
+    uart.close()
+
+
 def test_serial_port(connect, board):
     async def scenario():
         async with connect("codex") as codex:

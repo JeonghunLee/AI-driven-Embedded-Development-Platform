@@ -19,6 +19,7 @@ from mcp.server.mcpserver.exceptions import ToolError
 from main_mcp.config import config_path
 from main_mcp.locks import MainClient, main_client
 from main_mcp.process_name import show_sub_mcp
+from main_mcp.request_queue import follow_log
 
 PARALLEL_JOBS = 8
 
@@ -90,6 +91,7 @@ def serve(
     try:
         while True:
             message = requests.request("take", seconds=0.5)
+            follow_log()
             for request_id in message["cancelled"]:
                 if thread := running.get(request_id):
                     stop(thread.ident)
