@@ -45,7 +45,7 @@
 | **ESP32**: flash, UART, JTAG, crash, watchdog, FreeRTOS, radio | Works | **Real** |
 | Virtual Cortex-M3, ESP32, and ARM64 Linux | Works | Virtual |
 | **FT2232H** | Works | **Real**: only the tests without wires |
-| **Analog Discovery 2** | Works | **Real**: only the tests that measure; outputs and wires with `mock` |
+| **Analog Discovery 2** | Works | **Real**: the 6 tests that measure and the 9 that drive its digital pins. The 14 with wires only with `mock` |
 | **Wi-Fi sniffer** | Works | **Real** |
 | Cortex-M with a debug probe | Works | `mock` |
 | Board with Linux: console, SSH, network | Works | Virtual |

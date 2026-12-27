@@ -225,11 +225,11 @@ The Analog Discovery 2: several instruments in one box. Its real tests need Adep
 
 <br/>
 
-| Start with | Tests | Needs |
-|---|---|---|
-| **1. Only measure** | `CT-DIGILENT-001`, `002`, `003`, `019`, `027`, `028` | Nothing: leave all inputs open |
-| **2. Drive and read the same pin** | `CT-DIGILENT-004`, `012`, `020` to `026` | `allow_outputs = true`, and nothing connected to the DIO pins |
-| **3. With wires** | `CT-DIGILENT-005` to `011`, `013` to `018`, `029` | `allow_outputs = true`, and the wires below |
+| Start with | Tests | Needs | Tried with the real device |
+|---|---|---|---|
+| **1. Only measure** | `CT-DIGILENT-001`, `002`, `003`, `019`, `027`, `028` | Nothing: leave all inputs open | **Yes** |
+| **2. Drive and read the same pin** | `CT-DIGILENT-004`, `012`, `020` to `026` | `allow_outputs = true`, and nothing connected to the DIO pins | **Yes** |
+| **3. With wires** | `CT-DIGILENT-005` to `011`, `013` to `018`, `029` | `allow_outputs = true`, and the wires below | No |
 
 ### Wires
 
