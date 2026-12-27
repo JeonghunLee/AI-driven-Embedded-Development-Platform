@@ -1,0 +1,42 @@
+{
+  "run_id": "20261228-015049-board-test",
+  "server": "Server-JH",
+  "started": "2026-12-28T01:51:01+09:00",
+  "step": "test.tests",
+  "status": "passed",
+  "seconds": 3.4,
+  "values": {},
+  "tests": {
+    "CT-JTAG-003": {
+      "mode": "hil",
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 1.94,
+      "values": {
+        "resets": [
+          5,
+          5,
+          5
+        ],
+        "wrong_start": [
+          0,
+          0,
+          0
+        ]
+      },
+      "description": "Restart the target board and stop it at its first instruction, 5 times",
+      "category": "debug",
+      "fixture_id": "",
+      "picture": "",
+      "sources": "",
+      "why": "",
+      "measured": "",
+      "terms": {},
+      "hw_ids": []
+    }
+  },
+  "failure": "",
+  "issues": [],
+  "log": "run-003-test-tests.log"
+}
