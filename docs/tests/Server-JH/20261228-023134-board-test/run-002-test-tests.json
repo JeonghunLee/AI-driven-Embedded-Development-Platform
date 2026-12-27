@@ -1,0 +1,42 @@
+{
+  "run_id": "20261228-023134-board-test",
+  "server": "Server-JH",
+  "started": "2026-12-28T02:31:36+09:00",
+  "step": "test.tests",
+  "status": "passed",
+  "seconds": 1.4,
+  "values": {},
+  "tests": {
+    "CT-TOOL-003": {
+      "mode": "mock",
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 0.0,
+      "values": {
+        "errors_without_mistake": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "errors_with_mistake": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "description": "A C program talks to the UART under memcheck: no memory error, and a leak made on purpose is found",
+      "category": "functional",
+      "fixture_id": "FIXTURE-021",
+      "picture": "",
+      "sources": "",
+      "why": "",
+      "measured": "",
+      "terms": {},
+      "hw_ids": []
+    }
+  },
+  "failure": "",
+  "issues": [],
+  "log": "run-002-test-tests.log"
+}

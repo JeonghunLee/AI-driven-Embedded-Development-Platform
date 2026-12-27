@@ -4,6 +4,7 @@ This branch belongs to Server-JH: only this server writes here. Do not merge, ed
 
 | Job | Server | CT_ID or DV_ID | Test Pipeline | Board | Result | Failed runs |
 |---|---|---|---|---|---|---|
+| [20261228-023134-board-test](docs/tests/Server-JH/20261228-023134-board-test.md) | Server-JH | CT-TOOL-003 | - | MOCK | **passed** | 0 of 2 |
 | [20261228-023124-board-test](docs/tests/Server-JH/20261228-023124-board-test.md) | Server-JH | CT-TOOL-002 | - | MOCK | **passed** | 0 of 2 |
 | [20261228-023114-board-test](docs/tests/Server-JH/20261228-023114-board-test.md) | Server-JH | CT-TOOL-001 | - | MOCK | **passed** | 0 of 2 |
 | [20261228-023102-board-test](docs/tests/Server-JH/20261228-023102-board-test.md) | Server-JH | CT-THERMAL-005 | - | MOCK | **passed** | 0 of 2 |
@@ -103,6 +104,5 @@ This branch belongs to Server-JH: only this server writes here. Do not merge, ed
 | [20261228-021341-PL-ESP32-Full](docs/tests/Server-JH/20261228-021341-PL-ESP32-Full.md) | Server-JH | - | PL-ESP32-Full | HIL BD-ESP32 | **passed** | 0 of 1 |
 | [20261228-021333-board-test](docs/tests/Server-JH/20261228-021333-board-test.md) | Server-JH | CT-BENCH-002 | - | MOCK | **passed** | 0 of 2 |
 | [20261228-021323-board-test](docs/tests/Server-JH/20261228-021323-board-test.md) | Server-JH | CT-BENCH-001 | - | MOCK | **passed** | 0 of 2 |
-| [20261228-021313-CI-C-001](docs/tests/Server-JH/20261228-021313-CI-C-001.md) | Server-JH | - | CI-C-001 | no board | **passed** | 0 of 1 |
 
-The latest 100 of 294 reports. All are in `docs/tests`.
+The latest 100 of 295 reports. All are in `docs/tests`.
