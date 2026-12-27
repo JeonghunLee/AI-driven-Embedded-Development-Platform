@@ -159,9 +159,11 @@ A self-hosted runner of GitHub Actions runs fixed steps on a computer with board
 | Create the folders for projects, tools, and results | [Workspace Structure](workspace-structure.md), then [Check Workspace](workspace.md) |
 | Find your way in the source code | [Source Structure](source-structure.md) |
 | See every tool | [MCP Overview](tools/overview.md) |
+| See which tool takes which ID | [IDs in the MCP](tools/ids.md) |
 | Share boards between agents | [Device Locks](tools/device-locks.md) |
 | Run firmware without hardware | [Virtual Board](tools/virtual-board.md) |
 | Use a serial port or GDB | [Serial and GDB](tools/serial-and-gdb.md) |
+| **Test a board, and find out why a test fails** | [Test Automation](test-automation.md) |
 | Find out why firmware crashed | [Crash Analysis](tools/crash-analysis.md) |
 | Find slow code | [Profilers](test-framework/profiler.md) |
 | Build, flash, and test in one go | [Pipeline Runner](tools/pipeline.md) |
