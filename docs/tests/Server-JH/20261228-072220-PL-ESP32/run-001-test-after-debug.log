@@ -1,0 +1,28 @@
+e app
+I (356) cpu_start: GPIO 3 and 1 are used as console UART I/O pins
+I (356) cpu_start: Pro cpu start user code
+I (356) cpu_start: cpu freq: 160000000 Hz
+I (358) app_init: Application information:
+I (362) app_init: Project name:     esp32_test
+I (366) app_init: App version:      1
+I (369) app_init: Compile time:     Dec 28 2026 00:45:06
+I (374) app_init: ELF file SHA256:  1a5199dba...
+I (379) app_init: ESP-IDF:          v6.1.1
+I (382) efuse_init: Min chip rev:     v0.0
+I (386) efuse_init: Max chip rev:     v3.99 
+I (390) efuse_init: Chip rev:         v1.0
+I (394) heap_init: Initializing. RAM available for dynamic allocation:
+I (401) heap_init: At 3FFAE6E0 len 00001920 (6 KiB): DRAM
+I (406) heap_init: At 3FFB94D8 len 00026B28 (154 KiB): DRAM
+I (411) heap_init: At 3FFE0440 len 00003AE0 (14 KiB): D/IRAM
+I (416) heap_init: At 3FFE4350 len 0001BCB0 (111 KiB): D/IRAM
+I (417) heap_init: At 40098A34 len 000075CC (29 KiB): IRAM
+I (419) spi_flash: detected chip: generic
+I (419) spi_flash: flash io: dio
+I (422) main_task: Started on CPU0
+I (422) main_task: Calling app_main()
+reset reason=3
+boot
+tick 1
+tick 2
+tick 3

@@ -1,0 +1,32 @@
+Open On-Chip Debugger v0.12.0-esp32-20260831 (2026-08-31-22:04)
+Licensed under GNU GPL v2
+For bug reports, read
+	http://openocd.org/doc/doxygen/bugs.html
+DEPRECATED! use 'telnet port', not 'telnet_port'
+DEPRECATED! use 'tcl port' not 'tcl_port'
+DEPRECATED! use 'gdb port', not 'gdb_port'
+0x4008ae0e in esp_cpu_wait_for_intr () at ~/workspace/mcp/tools/esp-idf/components/esp_hw_support/cpu.c:64
+64	}
+Hardware assisted breakpoint 1 at 0x400dd308: file ~/workspace/mcp/pipeline_runner/PL-ESP32/firmware/main/main.c, line 42.
+[esp32.cpu0] Target halted, PC=0x400DD308, debug_reason=00000001
+Set GDB target to 'esp32.cpu0'
+[esp32.cpu1] Target halted, PC=0x4008AE0E, debug_reason=00000000
+[New Thread 1073412976]
+[Remote target exited]
+[New Thread 1073413208]
+[New Thread 1073413092]
+[New Thread 1073477256]
+[New Thread 1073474064]
+[New Thread 1073409688]
+[New Thread 1073411136]
+[New Thread 1073410832]
+[New Thread 1073413324]
+[Switching to Thread 1073412976]
+
+Thread 2 "No Name" hit Breakpoint 1, tick () at ~/workspace/mcp/pipeline_runner/PL-ESP32/firmware/main/main.c:42
+42	{
+#0  tick () at ~/workspace/mcp/pipeline_runner/PL-ESP32/firmware/main/main.c:42
+#1  0x400dd529 in app_main () at ~/workspace/mcp/pipeline_runner/PL-ESP32/firmware/main/main.c:311
+#2  0x400d51aa in main_task (args=0x0) at ~/workspace/mcp/tools/esp-idf/components/freertos/app_startup.c:206
+#3  0x40148751 in vPortTaskWrapper (pxCode=0x400d5148 <main_task>, pvParameters=0x0) at ~/workspace/mcp/tools/esp-idf/components/freertos/FreeRTOS-Kernel/portable/xtensa/port.c:147
+[Inferior 1 (Remote target) detached]
