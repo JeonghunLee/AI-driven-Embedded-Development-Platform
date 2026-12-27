@@ -1,0 +1,42 @@
+{
+  "run_id": "20261228-014702-board-test",
+  "server": "Server-JH",
+  "started": "2026-12-28T01:47:11+09:00",
+  "step": "test.tests",
+  "status": "passed",
+  "seconds": 1.8,
+  "values": {},
+  "tests": {
+    "CT-FTDI-003": {
+      "mode": "hil",
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 0.206,
+      "values": {
+        "sizes": [
+          11,
+          11,
+          11
+        ],
+        "largest_bytes": [
+          1024,
+          1024,
+          1024
+        ]
+      },
+      "description": "Loop back transfers around the USB packet limits",
+      "category": "communication",
+      "fixture_id": "",
+      "picture": "",
+      "sources": "",
+      "why": "",
+      "measured": "",
+      "terms": {},
+      "hw_ids": []
+    }
+  },
+  "failure": "",
+  "issues": [],
+  "log": "run-003-test-tests.log"
+}
