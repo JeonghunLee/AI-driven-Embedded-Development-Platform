@@ -55,7 +55,7 @@ flowchart LR
 | `CT-JTAG-001` to `CT-JTAG-004` | Only as `mock` | **Passed** |
 | [USB-UART tests](../pytest_framework.md#usb-uart-of-the-target-board) `CT-UART-002` and `003` | [With the firmware in QEMU](../pipeline/ct.md#find-a-mistake-of-the-firmware-without-a-board) | **Passed** |
 | `CT-UART-004` | Only as `mock` | **Passed** |
-| [Tests inside the firmware](#tests-inside-the-firmware) `CT-ESP32-001` to `006` | Only as `mock` | **Passed** |
+| [Tests inside the firmware](#tests-inside-the-firmware) `CT-ESP32-001` to `008` | Only as `mock` | **Passed** |
 | [Profilers](../test-framework/profiler.md#on-a-real-board) | `profile_firmware` | **Passed**: 21% to 24% measured, 25% expected |
 
 ## Run It
@@ -216,7 +216,41 @@ lnxdev-board-test run "CT-ESP32-*" --fixture-mode hil --approved
 | `CT-ESP32-004` | When the firmware hangs, the watchdog restarts the board and the report names the function | `hang_here`, called by `run_test` |
 | `CT-ESP32-005` | FreeRTOS measures the time of each task: `work` needs a quarter of one processor | `work` 25.0%, `IDLE0` 99.9%, `IDLE1` 74.5% |
 | `CT-ESP32-006` | A command that arrives letter by letter, as from a very busy computer, still runs | 0 of 10 runs failed, with 5, 30, and 100 ms between two letters |
+| **`CT-ESP32-007`** | A pin switches 1000 times a second, and the chip measures the same pin | On 2026-12-28: @G@ |
+| **`CT-ESP32-008`** | One SPI controller sends to another one through the pins, in both directions, at 0.1, 1, and 4 MHz | On 2026-12-28: @S@ |
 | [`CT-SNIFFER-*`](../test-framework/test-equipment.md#wi-fi-sniffer) | `!test radio`: the board sends 200 frames, and a second device listens | All 200 were sent |
+
+!!! info "How a pin can be tested without a wire"
+    Inside the ESP32, a pin can be an output of one part and an input of another part at the same time. So the signal leaves the first part, goes through the pin, and comes back into the second part.
+
+    | Test | Pins of the ESP32 | Sends | Receives |
+    |---|---|---|---|
+    | `CT-ESP32-007` | `GPIO 4` | The PWM generator (LEDC) | The pulse counter (PCNT), and the level of the pin |
+    | `CT-ESP32-008` | `GPIO 18` clock, `19` MISO, `21` chip select, `23` MOSI | Controller `SPI2` as master | Controller `SPI3` as the chip that answers |
+
+    **Leave these pins open.** They are outputs during the tests, and `GPIO 4` stays one until the next restart.
+
+    What they do not show: both sides have the same clock, so a wrong crystal is not seen. For that, an instrument has to measure the pin, see [Wires for the Next Tests](#wires-for-the-next-tests). I2C cannot be tested in this way: both sides drive the same line, and a pin takes only one output.
+
+### Wires for the Next Tests
+
+Connect them while the board has **no power**, and always connect the ground first. In these two tests the Analog Discovery 2 only listens, so `allow_outputs` stays `false`.
+
+| From the ESP32 | To the Analog Discovery 2 | For |
+|---|---|---|
+| `GND` | `GND` | Always |
+| `GPIO 4` | `DIO 0` | The 1 kHz signal, measured from outside |
+| `TX0` (`GPIO 1`) | `DIO 1` | The bits of the UART, `CT-UART-005` |
+
+Between pins of the ESP32 itself, for I2C: `GPIO 25` to `GPIO 26` (data), and `GPIO 27` to `GPIO 32` (clock). The firmware for it is not written yet.
+
+!!! bug "Found by `CT-ESP32-008`"
+    The first version of the SPI test had wrong data at two of three speeds. Both causes are worth knowing when an ESP32 is the chip that answers:
+
+    | Speed | What was wrong | Cause | Solution |
+    |---|---|---|---|
+    | 4 MHz | Only the first bit of the answer | The clock began together with chip select, too early for the chip | `cs_ena_pretrans = 1`: chip select one clock earlier |
+    | 0.1 MHz | The last bytes that the chip received | It reports the end with the last clock, before these bytes are in the memory | A receive buffer that is 4 bytes longer than the transfer, so that chip select ends it |
 
 !!! info "Wi-Fi without a password"
     The board only listens. It joins no network, and the result has only the number of networks and the strength of the strongest one, not the names.

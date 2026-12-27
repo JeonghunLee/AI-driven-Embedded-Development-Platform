@@ -127,11 +127,12 @@ def test_gpio(fixture_020: Fixture020, ct_result: CTResultRecorder) -> None:
 )
 def test_spi(fixture_020: Fixture020, ct_result: CTResultRecorder) -> None:
     found = values(fixture_020.uart.test("spi", b"spi error=", 5), "spi")
-    ct_result.metrics.update({"transfers": found["transfers"], "wrong": found["wrong"]})
+    ct_result.metrics.update({name: value for name, value in found.items() if name != "error"})
     with ct_result.sub_test("All transfers were made"):
         assert found["error"] == 0 and found["transfers"] == 60, found
-    with ct_result.sub_test("Both directions have the right data"):
-        assert found["wrong"] == 0, found
+    for speed, text in (("100k", "0.1 MHz"), ("1m", "1 MHz"), ("4m", "4 MHz")):
+        with ct_result.sub_test(f"Right data in both directions at {text}"):
+            assert found[f"wrong_out_{speed}"] == found[f"wrong_in_{speed}"] == 0, found
 
 
 def check_restart(fixture: Fixture020, ct_result: CTResultRecorder, name: str, cause: bytes, reason: int) -> None:

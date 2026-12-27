@@ -38,11 +38,11 @@ flowchart LR
 
 | Step | New in the firmware | Proves on the server | State | Waits for |
 |---|---|---|---|---|
-| **1. GPIO** | A command that switches a pin with a known frequency | Measure firmware from outside with the Analog Discovery 2: [`--measure`](../tools/pipeline.md#measure-in-a-step) and `capture_logic` with a real board | **Planned** | Two wires: the pin and ground |
+| **1. GPIO** | `!test gpio` switches a pin 1000 times a second: **works**, `CT-ESP32-007` | Measure firmware from outside with the Analog Discovery 2: [`--measure`](../tools/pipeline.md#measure-in-a-step) and `capture_logic` with a real board | Firmware **works**, measuring from outside is **Planned** | [Two wires](../tools/esp32.md#wires-for-the-next-tests): the pin and ground |
 | **2. UART signal** | Nothing | `FIXTURE-031` with `hil`, so that `CT-UART-005` checks the real bits | **Planned** | A wire to TX, and the `hil` part of the fixture |
-| **3. SPI and I2C** | The ESP32 answers as a chip | The steps [`--spi` and `--i2c`](../tools/pipeline.md#send-on-spi-and-i2c) | **Planned** | Wires, and your permission to switch outputs on |
+| **3. SPI and I2C** | The ESP32 answers as a chip. SPI **works** inside the chip, `CT-ESP32-008` | The steps [`--spi` and `--i2c`](../tools/pipeline.md#send-on-spi-and-i2c) | **Planned** | Wires, and your permission to switch outputs on |
 | **4. Wi-Fi speed** | Join a network, and send with TCP and UDP | [Performance and capture](../analysis/network.md) of a real board, with `iperf3` | **Planned** | A Wi-Fi network for tests. Its password stays on the server |
-| **5. ESP32-S3** | The test firmware for a second chip, and data through its USB | Two target boards at the same time, and `CT-USB-001` with `hil` | **Planned** | A cable to its left USB port. It cannot be the Wi-Fi sniffer meanwhile |
+| **5. ESP32-S3** | The test firmware for a second chip, and data through its USB | Two target boards at the same time, and `CT-USB-001` with `hil` | **Planned** | Your permission to write its flash. The cable at its left USB port is connected. It cannot be the Wi-Fi sniffer meanwhile |
 | **6. Own application** | Your application in `project-main` | CI, CD, CT, and after a real failure [`BUG_ID` and `PATCH_ID`](../code-modification.md), with the first entry in [Patch Results](../tests/patch-results.md) | **Planned** | Your decision what the application does |
 
 !!! tip "Without hardware first"
@@ -66,7 +66,7 @@ Implemented, but not proven with real hardware or a real account yet:
 | A patch in a recipe of [Yocto](../code-modification/patch.md#yocto) | A Yocto project and its long build |
 | A server on a second real computer | The computer. Until now it was WSL, and a virtual machine |
 | Patch Request with a `PATCH_ID` | A real bug of the target source, and its patch. A `BUG_ID` was tried |
-| UART, flash, and JTAG of the ESP32-S3 | A cable to its left USB port |
+| UART, flash, and JTAG of the ESP32-S3 | Your permission to write its flash: the Wi-Fi sniffer is in it |
 | Flash, debugging, and crash dump of a real Cortex-M | The board and a debug probe |
 | `usbmon` | Linux without WSL, and a USB device |
 

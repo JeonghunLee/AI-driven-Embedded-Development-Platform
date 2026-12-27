@@ -122,20 +122,24 @@ static void switch_pin(void)
 
 // One SPI controller of the chip is the master and another one the chip that answers, on the same four pins.
 // So the signals go through the pins without a wire. Both directions are compared, at three speeds.
+// What an ESP32 that answers needs. The test has found the last two:
+// - mode 1 or 3, because it uses DMA ("SPI Slave Driver" of ESP-IDF)
+// - chip select one clock before the first bit, or this bit is wrong at 4 MHz
+// - a buffer that is longer than the transfer. Else it reports the end with the last clock, and at 0.1 MHz the last bytes are missing
 static void talk_by_spi(void)
 {
-    enum { SIZE = 64, TIMES = 20 };
+    enum { SIZE = 64, TIMES = 20, SPARE = 4 };
     static const int speeds[] = {100000, 1000000, 4000000};
-    static DMA_ATTR uint8_t question[SIZE], asked[SIZE], reply[SIZE], answer[SIZE];
+    static DMA_ATTR uint8_t question[SIZE], asked[SIZE + SPARE], reply[SIZE + SPARE], answer[SIZE];
     spi_bus_config_t bus = {.mosi_io_num = SPI_MOSI, .miso_io_num = SPI_MISO, .sclk_io_num = SPI_CLOCK, .quadwp_io_num = -1, .quadhd_io_num = -1};
-    spi_slave_interface_config_t chip = {.spics_io_num = SPI_CS, .queue_size = 1};
-    int transfers = 0, wrong = 0;
+    spi_slave_interface_config_t chip = {.spics_io_num = SPI_CS, .queue_size = 1, .mode = 1};
+    int transfers = 0, wrong_out[3] = {0}, wrong_in[3] = {0};
     esp_err_t error = spi_slave_initialize(SPI3_HOST, &bus, &chip, SPI_DMA_CH_AUTO);
     bool has_slave = !error, has_bus = false;
     if (!error) error = spi_bus_initialize(SPI2_HOST, &bus, SPI_DMA_CH_AUTO);
     has_bus = has_slave && !error;
     for (int index = 0; index < 3 && !error; index++) {
-        spi_device_interface_config_t device = {.clock_speed_hz = speeds[index], .spics_io_num = SPI_CS, .queue_size = 1};
+        spi_device_interface_config_t device = {.clock_speed_hz = speeds[index], .mode = 1, .cs_ena_pretrans = 1, .cs_ena_posttrans = 1, .spics_io_num = SPI_CS, .queue_size = 1};
         spi_device_handle_t master = NULL;
         error = spi_bus_add_device(SPI2_HOST, &device, &master);
         // Each driver has set the pins for itself alone. Connect both: one output and one input for each pin.
@@ -156,20 +160,22 @@ static void talk_by_spi(void)
                 asked[byte] = ~question[byte];  // so that old data is never right
                 answer[byte] = ~reply[byte];
             }
-            spi_slave_transaction_t wait = {.length = SIZE * 8, .tx_buffer = reply, .rx_buffer = asked}, *done;
+            spi_slave_transaction_t wait = {.length = (SIZE + SPARE) * 8, .tx_buffer = reply, .rx_buffer = asked}, *done;
             spi_transaction_t send = {.length = SIZE * 8, .tx_buffer = question, .rx_buffer = answer};
             error = spi_slave_queue_trans(SPI3_HOST, &wait, pdMS_TO_TICKS(100));
             if (!error) error = spi_device_transmit(master, &send);
             if (!error) error = spi_slave_get_trans_result(SPI3_HOST, &done, pdMS_TO_TICKS(100));
             if (error) break;
             transfers++;
-            if (memcmp(question, asked, SIZE) || memcmp(reply, answer, SIZE)) wrong++;
+            if (memcmp(question, asked, SIZE)) wrong_out[index]++;
+            if (memcmp(reply, answer, SIZE)) wrong_in[index]++;
         }
         if (master) spi_bus_remove_device(master);
     }
     if (has_bus) spi_bus_free(SPI2_HOST);
     if (has_slave) spi_slave_free(SPI3_HOST);
-    printf("spi error=%d transfers=%d wrong=%d\n", error, transfers, wrong);
+    printf("spi error=%d transfers=%d wrong_out_100k=%d wrong_in_100k=%d wrong_out_1m=%d wrong_in_1m=%d wrong_out_4m=%d wrong_in_4m=%d\n", error, transfers,
+           wrong_out[0], wrong_in[0], wrong_out[1], wrong_in[1], wrong_out[2], wrong_in[2]);
 }
 
 // Listens for access points. Their names are not shown, and the board joins none of them.
