@@ -17,15 +17,15 @@ from pathlib import Path
 
 RESULTS = "docs/tests"
 MARKER = "<!-- result-tabs -->"
-PARTS = ("issue-table", "db-list", "server-list", "continuous-table", "recent-table", "patch-table", "patch-details", "ci-cd-table", "ci-cd-recent", "hw-table", "hw-recent")  # markers of the pages Pytest, Pipeline, Patch, CI/CD, and Hardware Results
+PARTS = ("issue-table", "db-list", "server-list", "continuous-table", "recent-table", "patch-table", "patch-details", "ci-cd-table", "ci-cd-recent", "hw-table", "hw-recent")  # markers of the pages CT, Pipeline, Patch, CI/CD, and Hardware Results
 ROWS = 50  # in each tab
 ALL_ROWS = 200  # of the GitHub issues
 RECENT = 30
 MOST_TESTS = 4  # of a pipeline in one row; the result page has all
-PAGES = {"test": ("pytest-results.md", "Pytest Results"), "pipeline": ("pipeline-results.md", "Pipeline Results")}
+PAGES = {"test": ("pytest-results.md", "CT Results"), "pipeline": ("pipeline-results.md", "Pipeline Results")}
 SERVER_FILE, SERVER_PAGE = "server.json", "remote-server.md"
 PATCH_FILE, PATCH_PAGE = "patches.json", "patch-results.md"
-CI_CD, CI_CD_PAGE, CI_CD_TITLE = "ci-cd", "ci-cd-results.md", "CI/CD Results"  # CI_ID and CD_ID; each server has its own page as well
+CI_CD, CI_CD_PAGE, CI_CD_TITLE = "ci-cd", "ci-cd-results.md", "CI/CD Results"  # CI_ID and CD_ID
 HW_PAGE = "hardware-results.md"  # each version of a design
 HW_ID = re.compile(r"HW-[A-Z0-9]+-\d{3}")
 CI_CD_ID = re.compile(r"(?:CI|CD)-[A-Z0-9]+-\d{3}")
@@ -173,9 +173,9 @@ def continuous_table(results: list[dict], kind: str, known: dict[str, str]) -> s
 
 
 def result_parts(results: list[dict], kind: str, known: dict[str, str], servers: dict[str, dict]) -> dict[str, str]:
-    """Return the tables of the page Pytest Results or Pipeline Results, by the names of their markers.
+    """Return the tables of the page CT Results or Pipeline Results, by the names of their markers.
 
-    Pytest Results also have the tests that ran inside a pipeline.
+    CT Results also have the tests that ran inside a pipeline.
     """
     own = sorted((data for data in results if kind_of(data) == kind or kind == "test" and data.get("tests")), key=lambda data: data["run_id"], reverse=True)
     issues, local = [data for data in own if issue_of(data) is not None], [data for data in own if issue_of(data) is None]
@@ -203,20 +203,19 @@ def result_parts(results: list[dict], kind: str, known: dict[str, str], servers:
     }
 
 
-def ci_cd_parts(results: list[dict], known: dict[str, str], server: str = "") -> dict[str, str]:
-    """Return the tables of the page CI/CD Results. With the name of a server only its results, for the page in its folder."""
-    own = [data for data in results if kind_of(data) == CI_CD and (not server or known.get(data["server"], data["server"]) == server)]
+def ci_cd_parts(results: list[dict], known: dict[str, str]) -> dict[str, str]:
+    """Return the tables of the page CI/CD Results."""
+    own = [data for data in results if kind_of(data) == CI_CD]
     own.sort(key=lambda data: data["run_id"], reverse=True)
     if not own:
         return dict.fromkeys(("ci-cd-table", "ci-cd-recent"), "There are no results yet.")
-    folder = "../" if server else ""
     state: dict[tuple[str, str], list] = {}  # the newest result of each ID and server, and all runs
     recent = []
     for data in own:
         statistics, builds = data["statistics"], data.get("builds", {})
-        names, page = CI_CD_ID.findall(data["pipeline"]), f"{folder}{data['server']}/{data['run_id']}.md"
+        names, page = CI_CD_ID.findall(data["pipeline"]), f"{data['server']}/{data['run_id']}.md"
         end = f"**{'failed' if statistics['failed_runs'] else 'passed'}** |"
-        place = f"{server_link(data['server'], known, folder)} | {branch_link(data)} |"
+        place = f"{server_link(data['server'], known)} | {branch_link(data)} |"
         for name in names:
             row_of = f"| **{name}** | {data.get('target_board', data['board']) if name.startswith('CD') else '-'} | {_text(builds.get(name, '-'))} | {end} [{date_of(data)}]({page}) |"
             state.setdefault((name, known.get(data["server"], data["server"])), [row_of, 0, place])[1] += statistics["runs"]
@@ -231,14 +230,6 @@ def ci_cd_parts(results: list[dict], known: dict[str, str], server: str = "") ->
         ),
         "ci-cd-recent": count + _table("| CI_ID | CD_ID | Issue | Result | Failed runs | Date | Server | DB Branch |", recent[:RECENT]),
     }
-
-
-def ci_cd_page(server: str, results: list[dict], known: dict[str, str]) -> str:
-    """Return the page CI/CD Results of one server."""
-    parts = ci_cd_parts(results, known, server)
-    lines = [f"# CI/CD Results of {server}", "", f"Go Back to all [{CI_CD_TITLE}](../{CI_CD_PAGE}) · See the [boards and programs of {server}](server.md)", ""]
-    lines += ["## State Today", "", "One row for each CI_ID and CD_ID.", "", parts["ci-cd-table"], "", "## Recent Jobs", "", "The newest first.", "", parts["ci-cd-recent"]]
-    return "\n".join(lines) + "\n"
 
 
 HW_KINDS = {"ERC": "ERC", "DRC": "DRC", "SIM": "Simulation", "RTL": "RTL", "HIL": "Real Board (HIL)"}  # columns of the page Hardware Results
@@ -521,11 +512,45 @@ def version_links(text: str, config: Path = Path("mkdocs.yml")) -> str:
     return f"{release} + [{count} commits]({url}/compare/{tag}...{commit}) ([{commit}]({url}/commit/{commit}))" if commit else release
 
 
-def server_page(data: dict, results: list[dict], known: dict[str, str]) -> str:
-    """Return the page of one server, with its latest results."""
+def server_results(server: str, results: list[dict], known: dict[str, str], patches: list[tuple[str, dict]]) -> list[str]:
+    """Return one tab for each kind of result, in the order of the menu, with only the results of this server."""
+    own = sorted((data for data in results if known.get(data["server"], data["server"]) == server), key=lambda data: data["run_id"], reverse=True)
+
+    def jobs(kind: str, names: str) -> list[tuple[str, str]]:
+        some = [data for data in own if kind_of(data) == kind or kind == "test" and data.get("tests")]
+        if not some:
+            return []
+        rows = [f"{line} {issue_link(data) or '-'} |" for line, data in zip(result_rows(some[:RECENT], kind, known), some)]
+        head = f"| {names} | Target Board | Mode | Result | Failed runs | Date | Server | DB Branch | Issue |"
+        return [("State today", continuous_table(some, kind, known)), (f"Latest {len(rows)} of {len(some)} jobs", _table(head, rows))]
+
+    ci_cd, hardware = ci_cd_parts(own, known), hw_parts(own, known)
+    mine = [(name, patch) for name, patch in patches if known.get(name, name) == server]
+    tabs = [
+        ("Pipeline Results", "pipeline-results.md", jobs("pipeline", "PIPELINE_ID | CT_ID")),
+        (CI_CD_TITLE, CI_CD_PAGE, [("State today", ci_cd["ci-cd-table"]), ("Latest jobs", ci_cd["ci-cd-recent"])] if any(kind_of(data) == CI_CD for data in own) else []),
+        ("CT Results", "pytest-results.md", jobs("test", "CT_ID or DV_ID | PIPELINE_ID")),
+        ("Patch Results", PATCH_PAGE, [("Patches", patch_parts(mine, own, known)["patch-table"].replace("](#", f"]({PATCH_PAGE}#"))] if mine else []),
+        ("Hardware Results", HW_PAGE, [("State today", hardware["hw-table"]), ("Latest jobs", hardware["hw-recent"])] if any(map(hw_tests, own)) else []),
+    ]
+    lines = []
+    for title, page, parts in tabs:
+        lines += [f'=== "{title}"', ""]
+        text = [line for name, table in parts for line in ("", f"**{name}**", "", *table.split("\n"))] or ["", "There are no results yet."]
+        text = [f"All servers: [{title}]({page})", *text]
+        lines += [f"    {re.sub(r'\]\((?!https?:|#)', '](../', line)}" if line else "" for line in text]
+        lines.append("")
+    return lines
+
+
+def server_page(data: dict, results: list[dict], known: dict[str, str], patches: list[tuple[str, dict]] = (), servers: list[str] = ()) -> str:
+    """Return the page of one server: its results, then what it is."""
     lines = [f"# {data['server']}", "", "Go Back to [Results by Server](../remote-server.md)", "", f"Software version **{version_links(data['version'])}**, described on {data['updated']}."]
     if former := [old for old, name in known.items() if name == data["server"] != old]:
         lines += ["", f"Its name was {', '.join(former)} before. Older results are in the folder with this name."]
+    if len(servers) > 1:
+        lines += ["", "**Change the server:** " + " · ".join(f"**{name}**" if name == data["server"] else f"[{name}](../{name}/server.md)" for name in servers)]
+    lines += ["", "## Results", "", "Select a kind of result:", "", *server_results(data["server"], results, known, patches)]
     for title, key, columns in SERVER_TABLES:
         settings = data.get("settings", [])  # from version 0.9.0
         if key == "boards":
@@ -544,28 +569,21 @@ def server_page(data: dict, results: list[dict], known: dict[str, str]) -> str:
         lines += ["", f"## {title}", *(["", "### This Software"] if key == "software" else []), "", *table]
         if key in ("software", "equipment"):
             lines += setting_tables(settings, EQUIPMENT if key == "equipment" else "")
-    lines += ["", "## Latest Results", ""]
-    own = [result for result in results if known.get(result["server"], result["server"]) == data["server"]][:SAME]
-    if own:
-        lines += [RESULT_HEAD, "|" + "---|" * (RESULT_HEAD.count("|") - 1), *(row(result, known).replace("](", "](../") for result in own)]
-    else:
-        lines.append("There are no results yet.")
     return "\n".join(lines) + "\n"
 
 
-def server_table(servers: dict[str, dict], results: list[dict], root: Path, known: dict[str, str]) -> str:
+def server_table(servers: dict[str, dict], results: list[dict], root: Path, known: dict[str, str], patches: list[tuple[str, dict]] = ()) -> str:
     """Write the page of each server, and return the table of all of them. Results are sorted, the newest first."""
     lines = ["| Server | Version | OS | Target Board | Equipment | Tests | Pipelines | Latest result |", "|---|---|---|---|---|---|---|---|"]
     for name in sorted({*servers, *(known.get(data["server"], data["server"]) for data in results)}):
         latest = next((date_of(data) for data in results if known.get(data["server"], data["server"]) == name), "-")
         try:
             data = servers[name]
-            page = server_page(data, results, known)
+            page = server_page(data, results, known, patches, sorted(servers))
             tests = f"{len(data['tests'])} mock, {sum(row[3] == 'Yes' for row in data['tests'])} hil"
             boards, instruments, pipelines = _names(data["interfaces"], 1), _names(data["equipment"], 0), _names(data["pipelines"], 0)
             cells = [version_links(data["version"]), data["system"][0][1], boards, instruments, tests, pipelines, latest]
             (root / RESULTS / name / "server.md").write_text(page, encoding="utf-8")
-            (root / RESULTS / name / "ci-cd.md").write_text(ci_cd_page(name, results, known), encoding="utf-8")
             lines.append(_row([f"**[{name}]({name}/server.md)**", *cells]))
         except (KeyError, IndexError, TypeError):  # only results, from before servers described themselves
             lines.append(_row([name, "not described", "-", "-", "-", "-", "-", latest]))
@@ -679,11 +697,8 @@ def tab(branch: str, own: list[dict], known: dict[str, str]) -> str:
 
 
 def server_menu(root: Path) -> dict[str, list[tuple[str, str]]]:
-    """Return title and page of each server that has described itself, for the two entries All Servers in the menu."""
-    return {
-        f"tests/{all_servers}": [(page.parent.name, f"tests/{page.parent.name}/{name}") for page in sorted((root / RESULTS).glob(f"*/{name}"))]
-        for all_servers, name in ((SERVER_PAGE, "server.md"), (CI_CD_PAGE, "ci-cd.md"))
-    }
+    """Return title and page of each server that has described itself, for the entry All Servers in the menu."""
+    return {f"tests/{SERVER_PAGE}": [(page.parent.name, f"tests/{page.parent.name}/server.md") for page in sorted((root / RESULTS).glob("*/server.md"))]}
 
 
 def add_to_menu(config: Path, menu: dict[str, list[tuple[str, str]]]) -> None:
@@ -705,7 +720,7 @@ def collect(root: Path) -> dict[str, str | dict[str, str]]:
     tabs = "\n\n".join(tab(branch, own, known) for branch, own in branches.items()) or "There are no results yet."
     add_ways_back(results, root, known)
     found = [(server, patch) for server, own in patches.items() for patch in own]
-    return {"index.md": tabs, CI_CD_PAGE: ci_cd_parts(results, known), HW_PAGE: hw_parts(results, known), PATCH_PAGE: patch_parts(found, results, known), SERVER_PAGE: server_table(servers, results, root, known)} | {
+    return {"index.md": tabs, CI_CD_PAGE: ci_cd_parts(results, known), HW_PAGE: hw_parts(results, known), PATCH_PAGE: patch_parts(found, results, known), SERVER_PAGE: server_table(servers, results, root, known, found)} | {
         name: result_parts(results, kind, known, servers) for kind, (name, _) in PAGES.items()
     }
 

@@ -58,6 +58,6 @@ The newest first. A job that has checked several designs has one row for each. J
 lnxdev-board-test run "DV-*" --publish
 ```
 
-Calculations that belong to no design are only in the [Pytest Results](pytest-results.md). Results with the [former names](../hardware/overview.md#former-names) are there as well.
+Calculations that belong to no design are only in the [CT Results](pytest-results.md). Results with the [former names](../hardware/overview.md#former-names) are there as well.
 
 <!-- hw-recent -->

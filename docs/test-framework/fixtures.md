@@ -90,7 +90,7 @@ All of them work with `mock`. The list is made from the source, so it shows what
 | **hil** | **Yes** | The code for the real devices exists |
 | | Not yet | Only `mock` exists. A real device cannot be used yet |
 | | Not needed | Programs that only calculate, such as a simulation. There is no hardware to use |
-| **Tried with real hardware** | **Passed**, with a date | At least one of its tests has passed with the real devices. See each result in [Pytest Results](../tests/pytest-results.md) |
+| **Tried with real hardware** | **Passed**, with a date | At least one of its tests has passed with the real devices. See each result in [CT Results](../tests/pytest-results.md) |
 | | No | The code exists, but nobody has run it with the real devices. It can still have mistakes |
 
 !!! note "Missing numbers"

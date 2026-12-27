@@ -3,7 +3,7 @@
 <br/>
 
 !!! abstract "CI/CD Results"
-    What **CI** has built, and what **CD** has brought onto the boards. Each server has its own page in the menu, because it has its own boards and keeps its own builds.
+    What **CI** has built, and what **CD** has brought onto the boards of all servers. For only one server, select it in [Results by Server](remote-server.md): its page has a tab for them.
     Go Back to the [Execution Results](index.md) · [CI](../pipeline/ci.md) · [CD](../pipeline/cd.md) · [Pipeline Results](pipeline-results.md)
 
     | Section | What it shows |

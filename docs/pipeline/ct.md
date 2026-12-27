@@ -55,7 +55,7 @@ flowchart LR
 | **For** | One text or one number | Several functions together, such as UART and oscilloscope |
 | **Written as** | `--expect`, `--min`, `--max` | Python, with [pytest](../pytest_framework.md) |
 | Example | `step boot --expect "tick"` | `step uart lnxdev-pytest "$MCP_DIR/pytest/test_cases" --test-id CT-UART-001` |
-| Results | [Pipeline Results](../tests/pipeline-results.md) | [Pytest Results](../tests/pytest-results.md) |
+| Results | [Pipeline Results](../tests/pipeline-results.md) | [CT Results](../tests/pytest-results.md) |
 
 ## Mock and HIL
 
