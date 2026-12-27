@@ -113,11 +113,17 @@ def mode_of(data: dict) -> str:
     return data.get("fixture_mode") or (word if word in ("mock", "hil") else "-")
 
 
+def title_of_tests(names: Iterable[str]) -> str:
+    """Return the title of the table of tests in a result page: CT, DV, or both."""
+    kinds = {"DV" if name.startswith("DV-") else "CT" for name in names}
+    return " and ".join(sorted(kinds)) or "CT"
+
+
 def test_links(data: dict, only: Iterable[str] | None = None) -> str:
     """Link the tests inside a job, or only some of them. A pipeline can have one CT_ID or DV_ID, many, or none."""
     page, names = f"{data['server']}/{data['run_id']}.md", sorted(data.get("tests", {}) if only is None else only)
     links = ", ".join(f"[{re.sub(r'[^\w*.-]', ' ', name)}]({page}#{name.lower()})" for name in names[:MOST_TESTS])
-    return f"{links}, and [{len(names) - MOST_TESTS} more]({page}#tests)" if len(names) > MOST_TESTS else links or "-"
+    return f"{links}, and [{len(names) - MOST_TESTS} more]({page}#{title_of_tests(names).lower().replace(' ', '-')})" if len(names) > MOST_TESTS else links or "-"
 
 
 def build_links(data: dict) -> str:
@@ -382,6 +388,25 @@ def show_log(match: re.Match, folder: Path) -> str:
     return box(match[1], "text", path.read_text(encoding="utf-8")) if path.is_file() else match[0]
 
 
+def titles_of_today(lines: list[str], data: dict, page: Path) -> list[str]:
+    """Give older pages the titles of today, and link the log of each step. The files on the db branches stay as they are."""
+    kind, tests, name = kind_of(data), title_of_tests(data.get("tests") or [data.get("test_id") or ""]), "pipeline"
+    title, summary = {"pipeline": ("Pipeline Result", "PIPELINE Summary"), CI_CD: ("CI/CD Result", "CI/CD Summary")}.get(kind, ("Test Result", f"{tests} Summary"))
+    new = {"## Test Summary": f"## {summary}", "## Tests": f"## {tests}"}
+    if lines[0].endswith(" Test Result") and kind != "test":
+        lines[0] = f"# {data[name] if kind == name else data.get('test_id') or data[name]} {title}"
+    lines = [new.get(line, line) for line in lines]
+    if (head := "| Step | Result | Seconds | Values |") in lines:
+        start = lines.index(head)
+        end = next((number for number in range(start, len(lines)) if not lines[number].startswith("|")), len(lines))
+        lines[start : start + 2] = [f"{head} Log | JSON |", "|---|---|---|---|---|---|"]
+        for number in range(start + 2, end):
+            step = lines[number].split("|")[1].strip().partition(".")[2]
+            log = next((path for path in sorted((page.parent / data["run_id"]).glob("run-*.log"), reverse=True) if step and re.fullmatch(rf"run-\d+-[a-z]+-{re.escape(step)}\.log", path.name)), None)
+            lines[number] += f" {f'[Log]({data["run_id"]}/{log.name})' if log else '-'} | - |"
+    return lines
+
+
 def add_ways_back(results: list[dict], root: Path, known: dict[str, str]) -> None:
     """Every result page links to the list of all results and to the other results of the same test.
 
@@ -393,6 +418,7 @@ def add_ways_back(results: list[dict], root: Path, known: dict[str, str]) -> Non
         back = f"Go Back to the [Execution Results Index](../index.md) or to all [{title}](../{file})"
         page = root / RESULTS / data["server"] / f"{data['run_id']}.md"
         lines = page.read_text(encoding="utf-8").rstrip().split("\n")
+        lines = titles_of_today(lines, data, page)
         same = [other for other in results if test_of(other) == test_of(data)]
         lines = [f"| Server | {server_link(data['server'], known, '../')} |" if line == f"| Server | {data['server']} |" else line for line in lines]
         if issue := issue_link(data):
@@ -738,7 +764,7 @@ def read_branch(branch: str, results: list[dict], root: Path, servers: dict[str,
         use_new_names([root / name for name in names])
     own = []
     for name in names:
-        if name.endswith(".json"):
+        if name.endswith(".json") and name.count("/") == 3:  # docs/tests/<server>/<RUN_ID>.json; the files of the steps are one folder below
             try:
                 data = json.loads((root / name).read_text(encoding="utf-8"))
                 if name.endswith(f"/{SERVER_FILE}"):

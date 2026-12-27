@@ -37,9 +37,9 @@ flowchart LR
 <br/>
 
 !!! abstract "GitHub Issue"
-    Tests of a **real board** that a [GitHub Issue](https://github.com/JeonghunLee/MCP-based-Linux-Development-Server/issues) has asked for. They count for every design in this board. See [GitHub Issue-driven Workflow](../tools/repeat-tests.md).
+    All checks of one `HW_ID`, asked for with a [GitHub Issue](https://github.com/JeonghunLee/MCP-based-Linux-Development-Server/issues), with the form [Hardware Request](https://github.com/JeonghunLee/MCP-based-Linux-Development-Server/issues/new?template=hardware_request.yml). See [GitHub Issue-driven Workflow](../tools/repeat-tests.md).
 
-A `DV_ID` checks only files and needs no board. Today it is started on the server, not by an issue.
+A **Test Request** for a real board is here as well: it counts for every design in this board.
 
 <!-- issue-table -->
 

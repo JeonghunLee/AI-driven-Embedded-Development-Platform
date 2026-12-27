@@ -41,6 +41,8 @@ flowchart LR
 !!! abstract "GitHub Issue"
     The test of a [GitHub Issue](https://github.com/JeonghunLee/MCP-based-Linux-Development-Server/issues) has failed, an AI agent has found the cause, and this patch corrects it. See [Bug, Issue, and Patch](../code-modification.md).
 
+To see whether a bug is still there, or whether a patch helps, run its test again with the form [Patch Request](https://github.com/JeonghunLee/MCP-based-Linux-Development-Server/issues/new?template=patch_request.yml).
+
 Select the **number** to open the issue, or the **PATCH_ID** to see the patch below.
 
 <!-- issue-table -->

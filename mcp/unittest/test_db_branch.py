@@ -421,7 +421,7 @@ def test_answer_to_an_issue_links_to_the_page(remote, tmp_path, monkeypatch, sit
 
     text, name = answer(), results.path.name
     page = f"https://owner.github.io/name/tests/server-a/{name}.html"
-    assert text.startswith(f"# Test Result: 1 of 1 runs passed\n\nGo to the [Execution Results Index](https://owner.github.io/name/tests/index.html)")
+    assert text.startswith(f"# Pipeline Result: 1 of 1 runs passed\n\nGo to the [Execution Results Index](https://owner.github.io/name/tests/index.html)")
     assert f"| Result page | [{name}]({page}) |" in text and "| Server | server-a |" in text
     assert f"/blob/db_result_00/docs/tests/server-a/{name}.md) |" in text and "| **Target Board** | none |" in text
 
@@ -451,7 +451,43 @@ def test_answer_and_page_show_ci_and_cd_before_the_tests(remote, tmp_path, monke
     page = db_branch.public_page(db_branch.public_data(pipeline, results, reports, "server-a"), [])
     for shown in (text, page):
         assert "| **PASS** | 2 of 2 | 6a48ae7 | 10 |" in shown and "| **FAIL** | 1 of 2 | CI-ESP32-001@6a48ae7 | 5 |" in shown
-    assert text.index("## CI / CD Summary") < text.index("| CI-ESP32-001 |") < text.index("| CD-ESP32-001 |") < text.index("## Test Summary")
+    assert text.index("## CI / CD Summary") < text.index("| CI-ESP32-001 |") < text.index("| CD-ESP32-001 |") < text.index("## PIPELINE Summary")
+    assert page.startswith("# hello Pipeline Result\n\n## PIPELINE Summary\n")
+
+
+def test_each_step_links_its_log_and_its_json(remote, tmp_path, monkeypatch):
+    results, reports = job(tmp_path, "broken at 10.1.2.3")
+    log = results.path / "run-001-test-unit.log"
+    log.write_text("output\n")
+    saved = {"started": "2026-01-15T10:00:00+09:00", "tests": ["CT-UART-001"]}
+    log.with_suffix(".json").write_text(json.dumps(saved))
+    reports[0].steps[0].log = str(log)
+    reports[0].steps.append(StepReport("check", "never"))
+    results.finish_run(results.path / "run-001", reports[0])
+    folder = f"docs/tests/server-a/{results.path.name}"
+    for details in (False, True):
+        configure(tmp_path, monkeypatch, f'server = "server-a"\npublish_details = {str(details).lower()}')
+        db_branch.publish(load_pipeline("hello"), results, reports)
+        page, step = show(remote, f"db_result_00:{folder}.md"), json.loads(show(remote, f"db_result_00:{folder}/run-001-test-unit.json"))
+        shown = f"[Log]({results.path.name}/run-001-test-unit.log)" if details else "-"
+        assert f"| test.unit | failed | 1.5 | volt = 3.3 | {shown} | [JSON]({results.path.name}/run-001-test-unit.json) |" in page
+        assert "| check.never | waiting | 0 | - | - | - |" in page
+        assert step["step"] == "test.unit" and step["status"] == "failed" and step["started"] == saved["started"]
+        assert step.get("failure") == ("broken at <address>" if details else None)
+
+
+def test_older_pages_get_the_titles_of_today(tmp_path, monkeypatch):
+    monkeypatch.syspath_prepend(Path(__file__).parents[2] / "scripts")
+    from add_results import titles_of_today
+
+    (tmp_path / "r").mkdir()
+    (tmp_path / "r" / "run-001-build-CI-A-001.build.log").touch()
+    old = ["# hello Test Result", "## Test Summary", "## Tests", "| Step | Result | Seconds | Values |", "|---|---|---|---|", "| build.CI-A-001.build | passed | 1 |  |", "| test.uart | passed | 1 |  |", ""]
+    data = {"run_id": "r", "pipeline": "hello", "kind": "pipeline", "tests": {"CT-UART-001": {}}}
+    new = titles_of_today(old, data, tmp_path / "r.md")
+    assert new[:4] == ["# hello Pipeline Result", "## PIPELINE Summary", "## CT", "| Step | Result | Seconds | Values | Log | JSON |"]
+    assert new[5].endswith("| [Log](r/run-001-build-CI-A-001.build.log) | - |") and new[6].endswith("| - | - |")
+    assert titles_of_today(list(new), data, tmp_path / "r.md") == new  # a page of today stays as it is
 
 
 def test_page_describes_each_test():

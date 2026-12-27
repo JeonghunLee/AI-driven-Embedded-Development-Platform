@@ -11,7 +11,7 @@ import xml.etree.ElementTree as ET
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from main_mcp.config import TEST_ID, id_name
+from main_mcp.config import TEST_ID, id_name, short_name
 from pipeline_runner.result_folders import run_files
 
 MOST_TESTS = 1000
@@ -116,11 +116,11 @@ def _values(values: dict[str, list[float]]) -> str:
 
 
 def test_table(tests: dict[str, dict]) -> list[str]:
-    """Return the section "Tests" of a report as lines of Markdown, the failed tests first. It has only names and numbers."""
+    """Return the section "CT" of a report, or "DV" for a design, as lines of Markdown, the failed tests first. It has only names and numbers."""
     if not tests:
         return []
     failed = sum(bool(test["failed"]) for test in tests.values())
-    lines = ["", "## Tests", "", f"{len(tests)} tests, " + (f"**{failed} of them failed**." if failed else "none failed.")]
+    lines = ["", f"## {short_name(tests)}", "", f"{len(tests)} tests, " + (f"**{failed} of them failed**." if failed else "none failed.")]
     lines += ["", "| Test | Mode | Passed | Failed | Skipped | Seconds | Values |", "|---|---|---|---|---|---|---|"]
     for name, test in sorted(tests.items(), key=lambda item: (not item[1]["failed"], item[0])):
         bad = f"**{test['failed']}**" if test["failed"] else "0"

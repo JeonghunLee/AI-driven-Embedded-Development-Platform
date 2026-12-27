@@ -1,0 +1,89 @@
+name: Patch Request
+description: Run the test that has found a bug again, to see whether the bug is still there or the patch helps
+title: "[PATCH-REQUEST] "
+labels:
+  - patch-request
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This form starts nothing. A maintainer reads it and adds the label `test:repeat`. Then the server runs the **same test or pipeline that has found the bug**, in the same mode, and answers here.
+
+        | You write | You want to know |
+        | --- | --- |
+        | A **PATCH_ID** | Does the test pass with this patch? |
+        | A **BUG_ID** | Is the bug still there? |
+
+        **It approves and applies nothing.** Only the owner of the server approves a patch, and the server tests the source that it has.
+
+        **Title:** leave it, or add a few words. It becomes short, for example `[PATCH-REQUEST] PATCH-UART-001: before the release`. Your other choices become labels.
+
+  # Add the name of each new server here: "server" in [db_branch] of its server.toml.
+  - type: dropdown
+    id: server
+    attributes:
+      label: Server
+      description: The development server that does it. Only this one has its boards and instruments, so choose it for a real board. See the [list of servers](https://jeonghunlee.github.io/MCP-based-Linux-Development-Server/tests/remote-server.html).
+      options:
+        - Any server
+        - Server-JH
+      default: 1
+    validations:
+      required: true
+
+  - type: input
+    id: patch_id
+    attributes:
+      label: PATCH_ID or BUG_ID
+      description: Such as PATCH-UART-001 or BUG-UART-001. See the [Patch Results](https://jeonghunlee.github.io/MCP-based-Linux-Development-Server/tests/patch-results.html). Choose the server that has it.
+      placeholder: PATCH-UART-001
+    validations:
+      required: true
+
+  - type: dropdown
+    id: repeat
+    attributes:
+      label: Number of runs
+      description: As often as before is the number of runs in which the bug was found. A patch needs at least as many to be verified.
+      options:
+        - As often as before
+        - 1
+        - 10
+        - 50
+        - 100
+      default: 0
+    validations:
+      required: true
+
+  - type: dropdown
+    id: interval
+    attributes:
+      label: Pause between runs (seconds)
+      description: 0 repeats as fast as possible. If a failure disappears with a pause, it depends on the speed.
+      options:
+        - 0
+        - 1
+        - 5
+        - 30
+        - 60
+      default: 0
+    validations:
+      required: true
+
+  - type: textarea
+    id: reason
+    attributes:
+      label: Purpose (optional)
+      description: Why do you need this run? The maintainer and the AI agent read it; it changes nothing. Do not add internal addresses, serial numbers, or keys.
+      placeholder: Is the lost byte really gone?
+
+  - type: checkboxes
+    id: reports
+    attributes:
+      label: Report Outputs
+      description: What you need. The answer always has the result and the failure rate.
+      options:
+        - label: "MkDocs Result: page on the documentation site, linked in the answer"
+        - label: "Markdown: the report on the DB Branch in GitHub"
+        - label: "Log: all logs of the runs; they stay on the server, and a maintainer sends them"
+        - label: "Local LLM: summary of the failures (always made if a run fails; it stays on the server, and a maintainer sends it)"

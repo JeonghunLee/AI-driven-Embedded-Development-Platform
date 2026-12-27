@@ -3,7 +3,7 @@
 <br/>
 
 !!! abstract "GitHub Issue Forms"
-    The exact fields of the three forms, and the labels that they become. The server reads **only the labels**, never the text of the issue.
+    The exact fields of the five forms, and the labels that they become. The server reads **only the labels**, never the text of the issue.
     [GitHub Issue-driven Workflow](../tools/repeat-tests.md) explains how to use them.
 
 ```mermaid
@@ -40,17 +40,30 @@ flowchart LR
 | Purpose (optional) | Yes | Yes | Yes | Empty |
 | Report Outputs | Yes | Yes | Yes | None |
 
+The two other forms have fewer fields:
+
+| Field | Hardware Request | Patch Request | Default |
+|---|---|---|---|
+| **What to run** | `HW_ID`: all its `DV_ID`s | `PATCH_ID` or `BUG_ID`, written by you | None for a patch |
+| **Server** | Yes | Yes. It must be the one that has found the bug | `Server-JH` |
+| Fixture Mode | Always `mock`: only files are read | The mode in which the bug was found | - |
+| Number of runs | `1` or `10` | `As often as before`, or a number | The first one |
+| Pause between runs (seconds) | Yes | Yes | `0` |
+| Purpose (optional), Report Outputs | Yes | Yes | Empty |
+
 | Form | File in `.github/ISSUE_TEMPLATE/` | Title begins with | First label |
 |---|---|---|---|
 | Test Request | `test_request.yml` | `[TEST-REQUEST]` | `test-request` |
 | Pipeline Request | `pipeline_request.yml` | `[PIPELINE-REQUEST]` | `pipeline-request` |
 | CI/CD Request | `ci_cd_request.yml` | `[CI-CD-REQUEST]` | `ci-cd-request` |
+| Hardware Request | `hardware_request.yml` | `[HARDWARE-REQUEST]` | `hardware-request` |
+| Patch Request | `patch_request.yml` | `[PATCH-REQUEST]` | `patch-request` |
 
 !!! warning "Branch / Tag / Commit does not choose the source"
-    It is information for the maintainer. The server builds the source that it has, see [Three Forms](../tools/repeat-tests.md#three-forms).
+    It is information for the maintainer. The server builds the source that it has, see [Five Forms](../tools/repeat-tests.md#five-forms).
 
 !!! info "The choices are written by a program"
-    `scripts/list_tests.py` writes every `CT_ID`, `PIPELINE_ID`, `CI_ID`, and `CD_ID` into the forms. The CI fails if one is missing.
+    `scripts/list_tests.py` writes every `CT_ID`, `PIPELINE_ID`, `CI_ID`, `CD_ID`, and `HW_ID` into the forms. The CI fails if one is missing. Only bugs and patches are written by you, because each server has its own.
 
 ## Labels
 
@@ -65,6 +78,8 @@ flowchart LR
 | `ci:CI-ESP32-001` | GitHub, from the form | The **CI_ID** to build and verify. It has to be in `pipelines` of [`[issues]`](configuration.md#settings-of-the-server) |
 | `cd:CD-ESP32-001` | GitHub, from the form | The **CD_ID** to bring onto its board. It has to be in `pipelines` as well, and a real board also needs `hil = true` in `[issues]` |
 | `commit:6a48ae7` | GitHub, from the form | Only with `cd:` and without `ci:`: an older build that this server has kept |
+| `hw:HW-FILTER-001` | GitHub, from the form | The **HW_ID** whose checks run |
+| `patch:PATCH-UART-001`, `bug:BUG-UART-001` | GitHub, from the form | What has found this bug runs again. Nothing is approved or applied. Without `repeat:`, it runs as often as before |
 | `mode:mock`, `mode:hil` | GitHub, from the form | Without or with real hardware. `mode:hil` also needs `hil = true` in `[issues]` |
 | `repeat:10` | GitHub, from the form | Number of runs, up to `most_repeats` in `[issues]`; without it, `repeat` |
 | `interval:5` | GitHub, from the form | Pause between two runs in seconds, up to 60; without it, as fast as possible |

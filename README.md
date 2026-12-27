@@ -499,11 +499,12 @@ flowchart LR
 <!-- --8<-- [end:no-deadlock] -->
 
 <!-- --8<-- [start:result-folder] -->
-Every pipeline, test, and build has its own folder `result/<BOARD_ID>/<RUN_ID>/`, outside Git. The Pipeline Runner saves its runs there itself. A single tool such as `read_register` only returns its answer; waveforms are in `result/<BOARD_ID>/captures/`, and reports of the local LLM in `result/<BOARD_ID>/reports`. The files of a pipeline or a test have three separate parts:
+Every pipeline, test, and build has its own folder `result/<BOARD_ID>/<RUN_ID>/`, outside Git. The Pipeline Runner saves its runs there itself. A single tool such as `read_register` only returns its answer; waveforms are in `result/<BOARD_ID>/captures/`, and reports of the local LLM in `result/<BOARD_ID>/reports`. The files of a pipeline or a test have separate parts:
 
 | Part | File | Content |
 | :--- | :--- | :--- |
 | Report | `report.json`, `run-001-report.json` | The board with `MOCK` or `HIL`, the pipeline, the failure rate, and each step with its result and time. A job of a GitHub issue has the number of the issue. Which AI agent asked is only in the reports of the local LLM |
+| Step | `run-001-build-*.json`, `run-001-test-*.json` | The result of each step next to its log: status, time, errors, values, and its tests |
 | Log | `run-001-build-*`, `run-001-test-*`, `run-001-log-*`, `run-001-profiling-*` | Output of each step, UART, and profiles, unchanged |
 | Analysis summary | At the end of `report.md` | What the local LLM found, marked as unverified. Only with `report = ["local-llm"]` or `delegate_work` |
 <!-- --8<-- [end:result-folder] -->

@@ -63,23 +63,35 @@ flowchart LR
     | **You do not need the server** | Ask for a test in the browser, and read the answer there |
     | **Request and result stay together** | Months later, the issue still shows what was tested, and how |
 
-## Three Forms
+## Five Forms
 
 <br/>
 
-The three forms ask for different [IDs](../ids.md#all-ids), and each one has only its own choices:
+The five forms ask for different [IDs](../ids.md#all-ids), and each one has only its own choices:
 
 | Form | You choose | Example | The answer has |
 |---|---|---|---|
 | **CI/CD Request** | One **CI_ID**, one **CD_ID**, or both | Does the source still build, and does it start on the board? | **CI / CD Summary**: the kept build, and which build is on the board |
 | **Test Request** | One **CT_ID** or a group, `mock` or `hil` | Is the UART right in 100 of 100 runs? | The failure rate |
-| **Pipeline Request** | One **PIPELINE_ID**. Its steps, tests, and board are fixed | Does the firmware still build, start, and pass its tests? | **CI / CD Summary**: each `CI_ID` and `CD_ID` with its result, build, and time. **Test Summary**: each `CT_ID`. Then the result of all steps |
+| **Pipeline Request** | One **PIPELINE_ID**. Its steps, tests, and board are fixed | Does the firmware still build, start, and pass its tests? | **CI / CD Summary**: each `CI_ID` and `CD_ID` with its result, build, and time. **CT Summary**: each `CT_ID`. **PIPELINE Summary**: the result of all steps |
+| **Hardware Request** | One **HW_ID**. All its `DV_ID`s run | Is this version of the design right? | **Hardware Summary**: how many checks have passed. **DV Summary**: each `DV_ID` with its pictures |
+| **Patch Request** | One **PATCH_ID** or **BUG_ID** | Does the patch help? Is the bug still there? | **Patch Summary**: the state, and how often the test failed before and now |
 
 !!! note "Which CI_ID and CD_ID does a pipeline have?"
     The table in the form lists the `CI_ID`, `CD_ID`, and `CT_ID` of each pipeline. A `-` means that its steps have no IDs: it builds and tests with commands of its own, and the answer then has no CI / CD Summary.
 
-!!! note "No hardware verification"
-    The [checks of a design](../hardware/overview.md), `DV-*`, `PCB-Check`, and `FPGA-Check`, are not in the forms, and the server refuses their labels. A design has no board and no rare failures that need many runs. Start them on the server.
+!!! info "Hardware Request: files, not boards"
+    The [checks of a design](../hardware/overview.md) read its files in the repository, so they need no board and no entry in the settings. One run is usually enough. For a real board, use the Test Request.
+
+!!! info "Patch Request: the same test again"
+    | Step | What the server does |
+    |---|---|
+    | 1. Find the bug | It reads its own record of the `BUG_ID`. Another server does not have it |
+    | 2. Run | **The same pipeline** that has found the bug, if it is in `pipelines`, or only its tests. The mode is the same, and without another choice also the number of runs |
+    | 3. Answer | Whether the bug is still there. Only IDs and numbers: the texts about the source stay on the server |
+
+!!! danger "A Patch Request approves and applies nothing"
+    Everybody can write an issue, so only the owner of the server approves a patch, with `lnxdev-patch approve`. The server tests the source that it has: apply the patch first. An AI agent then uses the `RUN_ID` of the answer to [verify the patch](../code-modification/approval.md).
 
 All of them also have the server, the number of runs, and the pause. For CI, CD, and tests together, choose a pipeline. An issue with the labels of several forms is not started, and the server answers why.
 
@@ -147,7 +159,7 @@ Each server looks for its own issues. A new one, here `Server-Lab`, needs a name
     lnxdev-config --server --publish
     ```
 
-4. **In the repository**, add the name to the list **Server** in **all three** forms, `ci_cd_request.yml`, `test_request.yml`, and `pipeline_request.yml` in `.github/ISSUE_TEMPLATE/`, and merge this into `main`.
+4. **In the repository**, add the name to the list **Server** in **all five** forms, `*_request.yml` except `feature_request.yml`, in `.github/ISSUE_TEMPLATE/`, and merge this into `main`.
 
     ```yaml
     options:
@@ -171,6 +183,8 @@ The title of a request is short: only the CT_ID, such as `[TEST-REQUEST] CT-UART
 |---|---|
 | **All test requests** | [`is:issue label:test-request`](https://github.com/JeonghunLee/MCP-based-Linux-Development-Server/issues?q=is%3Aissue+label%3Atest-request) |
 | **All pipeline requests** | [`is:issue label:pipeline-request`](https://github.com/JeonghunLee/MCP-based-Linux-Development-Server/issues?q=is%3Aissue+label%3Apipeline-request) |
+| All hardware requests | [`is:issue label:hardware-request`](https://github.com/JeonghunLee/MCP-based-Linux-Development-Server/issues?q=is%3Aissue+label%3Ahardware-request) |
+| All patch requests | [`is:issue label:patch-request`](https://github.com/JeonghunLee/MCP-based-Linux-Development-Server/issues?q=is%3Aissue+label%3Apatch-request) |
 | One CT_ID | [`is:issue in:title "CT-UART-001"`](https://github.com/JeonghunLee/MCP-based-Linux-Development-Server/issues?q=is%3Aissue+in%3Atitle+%22CT-UART-001%22) |
 | One pipeline | [`is:issue label:"pipeline:hello"`](https://github.com/JeonghunLee/MCP-based-Linux-Development-Server/issues?q=is%3Aissue+label%3A%22pipeline%3Ahello%22) |
 | One CI_ID or CD_ID | [`is:issue in:title "CI-ESP32-001"`](https://github.com/JeonghunLee/MCP-based-Linux-Development-Server/issues?q=is%3Aissue+in%3Atitle+%22CI-ESP32-001%22) |

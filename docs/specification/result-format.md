@@ -82,6 +82,26 @@ Each entry of `steps`:
 | `values` | Numbers that have a limit |
 | `profile` | The top lines of a profiler |
 
+## Each Step
+
+<br/>
+
+Every step that has run has two files with the same name: `run-001-test-uart.log` is its whole output, and `run-001-test-uart.json` its result.
+
+| Field | Meaning |
+|---|---|
+| `run_id`, `repetition`, `step` | Which job, which repetition, and which step, such as `test.uart` |
+| `status`, `started`, `seconds`, `pause_seconds` | `passed`, `failed`, or `skipped`, and when and how long |
+| `failure`, `issues` | Why it has failed, and the errors and warnings of its log |
+| `values`, `profile` | Numbers that have a limit, and the top lines of a profiler |
+| **`tests`** | Each `CT_ID` or `DV_ID` that this step has run. Their own results are in `run-001-test-<CT_ID>.json` |
+| `log` | The name of its log |
+
+The table **Steps of the Last Run** of a [published result](../tests/index.md) links both files. The published JSON has the results of the tests inside. The log, `failure`, and `issues` are published only with `publish_details = true`.
+
+!!! note "A step with the name of a test"
+    `run-001-test-CT-UART-001.json` is then the result of the test, and the step has `run-001-test-CT-UART-001.step.json`. A step that never started has no files.
+
 ## Names of the Files
 
 <br/>
@@ -92,6 +112,7 @@ The folder of a job has **only files**. Each name is `<repetition>-<kind>-<name>
 |---|---|---|
 | `build-` | Output of a build step | `run-001-build-CI-ESP32-001.build.log` |
 | `deploy-` | Output of deploying and flashing | `run-001-deploy-CD-ESP32-001.flash.log` |
+| **The same name with `.json`** | Next to the log of **each step**: its result, see [Each Step](#each-step) | `run-001-build-CI-ESP32-001.build.json` |
 | **`test-`** | Result of each `CT_ID` or `DV_ID`, its pictures and waveforms, and the output of a test step | `run-001-test-CT-UART-001.json`, `run-001-test-CT-DIGILENT-004-1.vcd` |
 | `check-` | Output of a check at the end | `run-001-check-boot.log` |
 | `debug-` | GDB, and the reason of a crash | `run-001-debug-crash.log` |

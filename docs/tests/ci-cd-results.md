@@ -38,7 +38,7 @@ A `CI_ID` or `CD_ID` that ran inside a pipeline is in the [Pipeline Results](pip
 <br/>
 
 !!! abstract "GitHub Issue"
-    The same builds and deployments, but asked for with a [GitHub Issue](https://github.com/JeonghunLee/MCP-based-Linux-Development-Server/issues), with the form [CI/CD Request](../tools/repeat-tests.md#three-forms). The server runs it and answers in the issue. See [GitHub Issue-driven Workflow](../tools/repeat-tests.md).
+    The same builds and deployments, but asked for with a [GitHub Issue](https://github.com/JeonghunLee/MCP-based-Linux-Development-Server/issues), with the form [CI/CD Request](../tools/repeat-tests.md#five-forms). The server runs it and answers in the issue. See [GitHub Issue-driven Workflow](../tools/repeat-tests.md).
 
 Select the **number** to open the issue with the request and the answer, or the **CI_ID** or **CD_ID** to see the result.
 
