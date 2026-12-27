@@ -1,0 +1,42 @@
+{
+  "run_id": "20261228-021343-board-test",
+  "server": "Server-JH",
+  "started": "2026-12-28T02:13:45+09:00",
+  "step": "test.tests",
+  "status": "passed",
+  "seconds": 1.7,
+  "values": {},
+  "tests": {
+    "CT-BENCH-003": {
+      "mode": "mock",
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 0.002,
+      "values": {
+        "D0_first_edge_fastest": [
+          0.2,
+          0.2,
+          0.2
+        ],
+        "D0_first_edge_slowest": [
+          0.2,
+          0.2,
+          0.2
+        ]
+      },
+      "description": "Time from power on to the first edge, in five starts",
+      "category": "timing",
+      "fixture_id": "FIXTURE-005",
+      "picture": "",
+      "sources": "",
+      "why": "",
+      "measured": "",
+      "terms": {},
+      "hw_ids": []
+    }
+  },
+  "failure": "",
+  "issues": [],
+  "log": "run-002-test-tests.log"
+}

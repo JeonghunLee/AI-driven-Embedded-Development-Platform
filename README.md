@@ -4,6 +4,7 @@ This branch belongs to Server-JH: only this server writes here. Do not merge, ed
 
 | Job | Server | CT_ID or DV_ID | Test Pipeline | Board | Result | Failed runs |
 |---|---|---|---|---|---|---|
+| [20261228-021343-board-test](docs/tests/Server-JH/20261228-021343-board-test.md) | Server-JH | CT-BENCH-003 | - | MOCK | **passed** | 0 of 2 |
 | [20261228-021333-board-test](docs/tests/Server-JH/20261228-021333-board-test.md) | Server-JH | CT-BENCH-002 | - | MOCK | **passed** | 0 of 2 |
 | [20261228-021323-board-test](docs/tests/Server-JH/20261228-021323-board-test.md) | Server-JH | CT-BENCH-001 | - | MOCK | **passed** | 0 of 2 |
 | [20261228-021313-CI-C-001](docs/tests/Server-JH/20261228-021313-CI-C-001.md) | Server-JH | - | CI-C-001 | no board | **passed** | 0 of 1 |
@@ -103,6 +104,5 @@ This branch belongs to Server-JH: only this server writes here. Do not merge, ed
 | [20261228-014324-PL-PCB-Check](docs/tests/Server-JH/20261228-014324-PL-PCB-Check.md) | Server-JH | - | PL-PCB-Check | no board | **passed** | 0 of 2 |
 | [20261228-014259-PL-Sim-Linux](docs/tests/Server-JH/20261228-014259-PL-Sim-Linux.md) | Server-JH | - | PL-Sim-Linux | MOCK BD-Sim-Linux | **passed** | 0 of 2 |
 | [20261228-014257-board-test](docs/tests/Server-JH/20261228-014257-board-test.md) | Server-JH | CT-DIGILENT-028 | - | HIL digilent | **passed** | 0 of 3 |
-| [20261228-014230-board-test](docs/tests/Server-JH/20261228-014230-board-test.md) | Server-JH | CT-DIGILENT-027 | - | HIL digilent | **passed** | 0 of 3 |
 
-The latest 100 of 197 reports. All are in `docs/tests`.
+The latest 100 of 198 reports. All are in `docs/tests`.
