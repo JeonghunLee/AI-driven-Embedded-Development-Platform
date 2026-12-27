@@ -1,0 +1,47 @@
+{
+  "run_id": "20261228-022246-board-test",
+  "server": "Server-JH",
+  "started": "2026-12-28T02:22:48+09:00",
+  "step": "test.tests",
+  "status": "passed",
+  "seconds": 1.5,
+  "values": {},
+  "tests": {
+    "CT-FTDI-009": {
+      "mode": "mock",
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 0.06,
+      "values": {
+        "median_ms": [
+          0.08400000297115184,
+          0.08430000161752105,
+          0.08430000161752105
+        ],
+        "max_ms": [
+          0.1703000016277656,
+          0.17740100156515837,
+          0.17740100156515837
+        ],
+        "round_trips": [
+          100,
+          100,
+          100
+        ]
+      },
+      "description": "Measure the round trip time of one byte",
+      "category": "timing",
+      "fixture_id": "",
+      "picture": "The time for one byte to the chip and back, 100 times. Most points should be at the same height. Single peaks come from USB and the operating system, not from the chip.",
+      "sources": "",
+      "why": "",
+      "measured": "",
+      "terms": {},
+      "hw_ids": []
+    }
+  },
+  "failure": "",
+  "issues": [],
+  "log": "run-002-test-tests.log"
+}
