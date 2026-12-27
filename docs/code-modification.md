@@ -78,7 +78,7 @@ flowchart LR
 
 | ID | Has | Written in |
 |---|---|---|
-| **`BUG_ID`**, such as `BUG-UART-001` | Which test failed and how often, file and line, root cause | Before step 1: nothing is changed yet |
+| **`BUG_ID`**, such as `BUG-UART-001` | Its `TEST_ID` and how often it failed, file and line, root cause | After the analysis, before step 1 |
 | **`PATCH_ID`**, such as `PATCH-UART-001` | Its `BUG_ID`, the change as a diff, your approval, the tests that it has passed | Steps 4 to 7 |
 
 The commit message names both, so that Git still shows years later why a line was changed:
