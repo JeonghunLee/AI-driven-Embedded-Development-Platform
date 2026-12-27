@@ -73,6 +73,7 @@ flowchart LR
 | **`get_mcp_status`** | Which Sub MCPs are free, used by a pipeline, or have an error, and who waits for them |
 | **`get_job_status`** | What runs now: the current step, how long already, and how long it still takes |
 | **`get_job_results`** | The latest results of all pipelines, no matter who started them |
+| **`get_job_log`** | The complete stored logs of one job, see [Read a Stored Log](#read-a-stored-log) |
 | `get_devices` | The devices and who uses them |
 | `get_usb_adapters` | What is connected to the USB: FTDI chips, Digilent devices, and UART adapters. It opens nothing |
 | `lock_device`, `unlock_device` | Reserve a device for your own work, see [Device Locks](device-locks.md) |
@@ -104,6 +105,30 @@ flowchart LR
     | `all runs about 18 s` | The rest of all runs that were started together |
 
 In a terminal, `lnxdev-main_mcp status` shows the same status, and [`lnxdev-main_mcp use`](device-locks.md#use-from-a-terminal) reserves a device for a command. How to find all programs and read their status is in [Find Them](../workspace.md#find-them).
+
+### Read a Stored Log
+
+<br/>
+
+The report names the errors. `get_job_log` shows everything that was stored, also to an agent without a shell:
+
+| Step | Call | Answer |
+|---|---|---|
+| **1. Find the job** | `get_job_results` | The latest jobs with their `run_id` |
+| **2. List its files** | `get_job_log(run_id)` | All files, with their size |
+| **3. Search** | `get_job_log(run_id, file="run-003-log-uart.log", search="error\|panic")` | Each line that fits, with its number |
+| **4. Read around it** | `get_job_log(run_id, file=..., start_line=480)` | 200 lines from there, up to 1000 with `most_lines` |
+| 5. Go on | `start_line` = `next_line` of the answer | The next part. Without `next_line`, nothing is left |
+
+| About | Details |
+|---|---|
+| **Whose jobs** | All of them, also those of another agent, a terminal, or a GitHub issue |
+| Which files | Text: `.log`, `.json`, `.md`, `.sh`, `.txt`, `.csv`, `.xml`. Only inside the folder of the job |
+| One answer | At most about 32 KiB, so a large log comes in parts |
+| Nothing changes | It only reads, and needs no lock |
+
+!!! example "Prompt"
+    Job 20260115-100000-hello failed in run 3. Read the UART log of run-003 and of run-002, which has passed, and tell me the first difference.
 
 ### Available Now
 

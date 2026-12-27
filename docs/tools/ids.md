@@ -57,7 +57,7 @@ flowchart LR
 | **CI_ID**, **CD_ID**, **PIPELINE_ID** | Pipeline Runner, Local LLM | `run_pipeline`, `delegate_work` | `pipeline` | `get_pipelines` |
 | **CT_ID**, **DV_ID** | Target Board | `run_test` | `test_id` | `get_test_list` |
 | | Pipeline Runner | `get_bugs`, `report_bug` | `test_id`, `test_ids` | `get_test_list` |
-| **RUN_ID** | All that start work | `get_test_result`, `get_pipeline_result`, ..., `report_bug`, `update_patch` | `run_id` | The start returns it; later `get_job_results` |
+| **RUN_ID** | All that start work | `get_test_result`, `get_pipeline_result`, ..., `report_bug`, `update_patch` | `run_id` | The start returns it; later `get_job_results`. `get_job_log` reads the files of the job |
 | **BUG_ID** | Pipeline Runner | `propose_patch` | `bug_id` | `get_bugs` |
 | **PATCH_ID** | Pipeline Runner | `update_patch` | `patch_id` | `get_bugs` |
 | **ISSUE_ID** | GitHub MCP | Its own tools | Number of the issue | `list_issues` |
