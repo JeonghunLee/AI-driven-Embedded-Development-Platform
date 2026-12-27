@@ -1,0 +1,15 @@
+{
+  "run_id": "20261228-005503-PL-Sim-Linux",
+  "server": "Server-JH",
+  "started": "2026-12-28T00:55:24+09:00",
+  "step": "test.memory",
+  "status": "passed",
+  "seconds": 0.2,
+  "values": {
+    "MemAvailable": 433776.0
+  },
+  "tests": {},
+  "failure": "",
+  "issues": [],
+  "log": "run-003-test-memory.log"
+}

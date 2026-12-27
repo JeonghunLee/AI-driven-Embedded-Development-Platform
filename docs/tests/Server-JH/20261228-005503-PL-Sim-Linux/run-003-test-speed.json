@@ -1,0 +1,15 @@
+{
+  "run_id": "20261228-005503-PL-Sim-Linux",
+  "server": "Server-JH",
+  "started": "2026-12-28T00:55:27+09:00",
+  "step": "test.speed",
+  "status": "passed",
+  "seconds": 3.3,
+  "values": {
+    "mbits": 255.0
+  },
+  "tests": {},
+  "failure": "",
+  "issues": [],
+  "log": "run-003-test-speed.log"
+}
