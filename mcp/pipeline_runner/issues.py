@@ -34,6 +34,7 @@ from main_mcp.config import (
 from main_mcp.locks import DeviceBusy, when_free
 from main_mcp.process_name import show_command
 from pipeline_runner import db_branch, github
+from pipeline_runner.bugs import Records
 from pipeline_runner.pipeline import PipelineReport
 from pipeline_runner.results import ResultFolder, build_rows, describe_interval, describe_statistics, measure, redact
 from pipeline_runner.test_results import summary_table
@@ -255,6 +256,7 @@ def write_comment(pipeline: PipelineConfig, job: ResultFolder, reports: list[Pip
         *([f"| PIPELINE_ID | {f'`{pipeline.name}`' if pipeline.kind == 'pipeline' else '-'} |"] if pipeline.kind in ("pipeline", "test") else []),
         *([f"| TEST_ID | {test} |"] if (test := pipeline.variables.get("TEST_ID")) else []),
         *([f"| Fixture Mode | {mode} |"] if (mode := pipeline.variables.get("FIXTURE_MODE")) else []),
+        *([f"| Known BUG_ID | {', '.join(known_bugs)} |"] if (known_bugs := _known_bugs(job)) else []),
         f"| **Target Board** | {target_board} |",
         f"| Equipment | {equipment} |",
         *([f"| Server | {links.server} |"] if links.server else []),
@@ -281,6 +283,14 @@ def write_comment(pipeline: PipelineConfig, job: ResultFolder, reports: list[Pip
             lines += [f"**{title}**", "", f"![{title}]({address})", ""]
         lines.append("</details>")
     return "\n".join(lines) + "\n"
+
+
+def _known_bugs(job: ResultFolder) -> list[str]:
+    """Return the open bugs of the tests that have failed. Their texts can be internal, so only the IDs are public."""
+    try:
+        return [f"`{bug.bug_id}`" for bug in Records(load_result_dir()).known(job.tests)]
+    except (ToolError, OSError, TypeError):
+        return []
 
 
 def link_result(pipeline: PipelineConfig, job: ResultFolder, reports: list[PipelineReport], number: int) -> Links:

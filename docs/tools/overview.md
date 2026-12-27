@@ -127,6 +127,10 @@ All tools, sorted by MCP:
 | Pipeline Runner | `run_pipeline` | Build, deploy, flash, and test in the background, one step after another; also one CI_ID or CD_ID alone | If it uses a device |
 | Pipeline Runner | `get_pipeline_result` | State of a run, with the errors and warnings of each step | No |
 | Pipeline Runner | `stop_pipeline` | Stop a run of this connection; deploying and flashing are finished first | No |
+| Pipeline Runner | `get_bugs` | Recorded bugs (BUG_ID) with their root cause and patches | No |
+| Pipeline Runner | `report_bug` | Record a problem of the source after the analysis of a failed test | No |
+| Pipeline Runner | `propose_patch` | Record a recommended fix (PATCH_ID); it changes no source | No |
+| Pipeline Runner | `update_patch` | Record that a patch is approved, verified, or rejected | No |
 | Local LLM MCP | `get_local_llm` | Configured model and installed models | No |
 | Local LLM MCP | `ask_local_llm` | Start an easy task; the answer is returned or written to a file | No |
 | Local LLM MCP | `get_local_llm_result` | Collect the answers of a started job | No |

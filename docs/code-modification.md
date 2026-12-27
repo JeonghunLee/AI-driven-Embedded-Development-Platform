@@ -74,7 +74,7 @@ flowchart LR
 
 <br/>
 
-**Planned.** Each change that fixes a failure has two IDs, see [From a Failure to a Patch](pipeline/overview.md#from-a-failure-to-a-patch):
+Each change that fixes a failure has two IDs, see [From a Failure to a Patch](pipeline/overview.md#from-a-failure-to-a-patch):
 
 | ID | Has | Written in |
 |---|---|---|

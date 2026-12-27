@@ -50,8 +50,6 @@ Each kind of work, and each result of it, has an ID of its own:
 | **BUG_ID** | A problem that has to be fixed. It is written **after the analysis** of a failed `TEST_ID` | **Keep** what fails, where in the source, and why, until it is fixed | `BUG-UART-001` |
 | **PATCH_ID** | One change of the target source for a `BUG_ID` | **Fix** the bug: propose, approve, and prove the change | `PATCH-UART-001` |
 
-`BUG_ID` and `PATCH_ID` are **Planned**. All others work.
-
 ```mermaid
 flowchart LR
     I["ISSUE_ID"] -->|asks for| P["PIPELINE_ID"]
@@ -89,8 +87,8 @@ flowchart LR
 | **CD_ID** | The same file | `lnxdev-pipeline run CD-HELLO-001` | `cd:` | On the board |
 | **TEST_ID** | The marker of a test in `mcp/pytest/` | `lnxdev-board-test run CT-UART-001` | `id:` | [Pytest Results](../tests/pytest-results.md) |
 | **PIPELINE_ID** | The folder in `mcp/pipeline_runner/` | `lnxdev-pipeline run hello` | `pipeline:` | [Pipeline Results](../tests/pipeline-results.md) |
-| **BUG_ID** | Written after the analysis of a failed `TEST_ID` | It is a record | **Planned** | `result/bugs/` |
-| **PATCH_ID** | Written for a `BUG_ID` | It is a record | **Planned** | `result/patches/` |
+| **BUG_ID** | Written after the analysis of a failed `TEST_ID` | `report_bug`, `get_bugs` | - | `result/bugs/`; the answer to an issue names it |
+| **PATCH_ID** | Written for a `BUG_ID` | `propose_patch`, `update_patch` | - | `result/patches/` |
 
 !!! info "How a name is built"
     | Part | In `CI-ESP32-001` | Meaning |
@@ -192,7 +190,7 @@ CD needs no source and no toolchain, only the build that CI has kept:
 
 <br/>
 
-**Planned.** `CI_ID`, `CD_ID`, `TEST_ID`, and `PIPELINE_ID` are work that can be repeated. `BUG_ID` and `PATCH_ID` are **records**: they come from a failure, and each one is made only once.
+`CI_ID`, `CD_ID`, `TEST_ID`, and `PIPELINE_ID` are work that can be repeated. `BUG_ID` and `PATCH_ID` are **records**: they come from a failure, and each one is made only once.
 
 | ID | What it is | Example |
 |---|---|---|
@@ -238,9 +236,9 @@ flowchart LR
 | **Debugger Results** | `TEST_ID` | `debug/`: GDB, and the reason of a crash | Works |
 | **Profiler Results** | `TEST_ID` | `profiling/` | Works |
 | **Logs** | `CI_ID`, `CD_ID`, `TEST_ID` | `build/`, `deploy/`, `logs/`, with a list of errors and warnings | Works |
-| **Source Code References** | **`BUG_ID`** | File, line, and commit behind the failure | **Planned** |
-| **Root Cause Analysis** | **`BUG_ID`** | Why it fails, written by an AI agent | **Planned** |
-| **Recommended Fix** | **`PATCH_ID`** | The change as a diff, who approved it, and which tests it has passed | **Planned** |
+| **Source Code References** | **`BUG_ID`** | `bug.md`: file, line, and commit behind the failure | Works |
+| **Root Cause Analysis** | **`BUG_ID`** | `bug.md`: why it fails, written by an AI agent | Works |
+| **Recommended Fix** | **`PATCH_ID`** | `patch.md` and `patch.diff`: the change, its history, and the job that has proved it | Works |
 
 The folders of the first four are in `result/<job_id>/run-001/`. Bugs and patches do not belong to a single job, so they get folders of their own: `result/bugs/BUG-UART-001/` and `result/patches/PATCH-UART-001/`.
 
@@ -255,6 +253,20 @@ The folders of the first four are in `result/<job_id>/run-001/`. Bugs and patche
 | **approved** | The source is being changed |
 | **verified** | Has passed CI, CD, and CT |
 | **rejected** | Not approved, or it has not helped. It stays, so that nobody tries it again |
+
+### What the Server Checks
+
+An AI agent writes these records with the [MCP tools](../tools/overview.md) `report_bug`, `propose_patch`, and `update_patch`. The server compares them with the results:
+
+| The agent says | The server accepts it only if |
+|---|---|
+| **There is a bug** | The `TEST_ID` has really failed in this job, and a root cause and a place in the source are given |
+| **It is a new bug** | No open bug has the same test and the same place |
+| **The patch is approved** | It was proposed before. **The server cannot see your approval**: the agent must ask you |
+| **The patch is verified** | A job **after** the approval has passed the same tests, in the same mode, and at least as often as before |
+
+!!! example "Why as often as before"
+    A test failed in 3 of 100 runs. After the patch it passes once: this proves nothing, because it passed 97 times before as well. So 100 runs are needed.
 
 !!! question "Why are they not a part of the PIPELINE_ID"
     A pipeline runs by itself, and a patch needs your approval. So a pipeline ends with the results, and an agent analyzes them. The patch comes after it, and the same pipeline then runs again.

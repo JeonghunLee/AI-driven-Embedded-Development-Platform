@@ -1,0 +1,129 @@
+"""BUG_ID and PATCH_ID: the server checks them with the results of the tests."""
+
+import json
+import re
+from datetime import datetime, timedelta
+
+import pytest
+from mcp.server.mcpserver.exceptions import ToolError
+
+from pipeline_runner import issues
+from pipeline_runner.bugs import Records
+
+DIFF = "--- a/src/uart.c\n+++ b/src/uart.c\n@@ -1 +1 @@\n-old\n+new\n"
+
+
+@pytest.fixture
+def records(tmp_path):
+    return Records(tmp_path)
+
+
+def job(folder, name, minutes=0, mode="mock", **tests):
+    """Write the report of a job, minutes from now. A test is written as CT_UART_001=(passed, failed)."""
+    job_id = f"{datetime.now() + timedelta(minutes=minutes):%Y%m%d-%H%M%S}-{name}"
+    (folder / job_id).mkdir()
+    data = {key.replace("_", "-"): {"mode": mode, "passed": passed, "failed": failed} for key, (passed, failed) in tests.items()}
+    (folder / job_id / "report.json").write_text(json.dumps({"tests": data}))
+    return job_id
+
+
+def report(records, job_id, tests=(), title="UART loses a byte", cause="It does not wait.", places=("src/uart.c:42",), commit="6a48ae7"):
+    return records.report_bug(title, job_id, list(tests), cause, list(places), commit, 12, "claude")
+
+
+def test_from_a_failure_to_a_verified_patch(records, tmp_path):
+    failed = job(tmp_path, "first", -5, CT_UART_001=(7, 3), CT_UART_002=(10, 0))
+    bug = report(records, failed)
+    assert (bug.bug_id, bug.state, bug.test_ids, bug.failed, bug.runs) == ("BUG-UART-001", "open", ["CT-UART-001"], 3, 10)
+    patch = records.propose_patch(bug.bug_id, "Wait for the end", DIFF, "claude")
+    assert (patch.patch_id, patch.state) == ("PATCH-UART-001", "proposed")
+    with pytest.raises(ToolError, match="is not finished yet"):
+        records.propose_patch(bug.bug_id, "Another one", DIFF, "codex")
+    with pytest.raises(ToolError, match="Possible now: approved or rejected"):
+        records.update_patch(patch.patch_id, "verified", "", failed, "", "claude")
+    records.update_patch(patch.patch_id, "approved", "", "", "", "claude")
+
+    for minutes, mode, result, reason in (
+        (-1, "mock", (10, 0), "before the patch was approved"),
+        (1, "hil", (10, 0), "in the mode mock"),
+        (2, "mock", (9, 1), "is not fixed"),
+        (3, "mock", (1, 0), "repeat it as often"),
+    ):
+        with pytest.raises(ToolError, match=reason):
+            records.update_patch(patch.patch_id, "verified", "", job(tmp_path, "again", minutes, mode, CT_UART_001=result), "", "claude")
+    good = job(tmp_path, "good", 4, CT_UART_001=(10, 0))
+    records.update_patch(patch.patch_id, "verified", "", good, "abcdef1", "claude")
+    assert records.bug(bug.bug_id).state == "closed" and records.patch(patch.patch_id).commit == "abcdef1"
+
+    page = (tmp_path / "bugs" / "BUG-UART-001" / "bug.md").read_text()
+    assert "src/uart.c:42" in page and "It does not wait." in page and "#12" in page and "PATCH-UART-001" in page
+    page = (tmp_path / "patches" / "PATCH-UART-001" / "patch.md").read_text()
+    assert "+new" in page and f"passed in {good}" in page
+    assert (tmp_path / "patches" / "PATCH-UART-001" / "patch.diff").read_text() == DIFF
+    assert report(records, failed).bug_id == "BUG-UART-002"  # it has come back
+    with pytest.raises(ToolError, match="is closed"):
+        records.propose_patch("BUG-UART-001", "x", DIFF, "claude")
+
+
+def test_a_rejected_patch_stays(records, tmp_path):
+    bug = report(records, job(tmp_path, "first", CT_USB_001=(0, 1)))
+    first = records.propose_patch(bug.bug_id, "One", DIFF, "claude").patch_id
+    with pytest.raises(ToolError, match="Write the reason"):
+        records.update_patch(first, "rejected", " ", "", "", "claude")
+    records.update_patch(first, "rejected", "Too slow", "", "", "claude")
+    second = records.propose_patch(bug.bug_id, "Two", DIFF, "claude").patch_id
+    assert records.bug(bug.bug_id).patches == [first, second] == ["PATCH-USB-001", "PATCH-USB-002"]
+    assert "Too slow" in records.patch(first).history[-1] and records.bug(bug.bug_id).state == "open"
+
+
+@pytest.mark.parametrize(
+    "change, reason",
+    [
+        ({"tests": ["CT-UART-002"]}, "has not failed"),
+        ({"cause": " "}, "after its analysis"),
+        ({"places": []}, "places in the source"),
+        ({"places": ["/etc/passwd:1"]}, "places in the source"),
+        ({"places": ["../a.c:1"]}, "places in the source"),
+        ({"places": ["src/uart.c"]}, "places in the source"),
+        ({"title": ""}, "one line"),
+        ({"commit": "main"}, "7 to 40"),
+    ],
+)
+def test_wrong_bugs(records, tmp_path, change, reason):
+    failed = job(tmp_path, "first", CT_UART_001=(0, 1), CT_UART_002=(1, 0))
+    with pytest.raises(ToolError, match=reason):
+        report(records, failed, **change)
+    assert records.bugs() == []
+
+
+def test_only_real_jobs_and_names(records, tmp_path):
+    with pytest.raises(ToolError, match="No TEST_ID has failed"):
+        report(records, job(tmp_path, "good", CT_UART_001=(1, 0)))
+    for name in ("../x", "20260101-000000-none"):
+        with pytest.raises(ToolError, match=re.escape(name)):
+            report(records, name)
+    with pytest.raises(ToolError, match="must look like BUG-UART-001"):
+        records.bug("../../x")
+    with pytest.raises(ToolError, match="There is no BUG-UART-009"):
+        records.propose_patch("BUG-UART-009", "x", DIFF, "claude")
+    with pytest.raises(ToolError, match="needs? result_dir"):
+        Records(None)
+    bug = report(records, job(tmp_path, "first", CT_UART_001=(0, 1)))
+    with pytest.raises(ToolError, match=f"already {bug.bug_id}"):
+        report(records, job(tmp_path, "second", 1, CT_UART_001=(0, 1)))
+    with pytest.raises(ToolError, match="unified diff"):
+        records.propose_patch(bug.bug_id, "x", "change it", "claude")
+
+
+def test_the_answer_to_an_issue_names_only_the_id(records, tmp_path, monkeypatch):
+    report(records, job(tmp_path, "first", CT_UART_001=(0, 1)))
+    monkeypatch.setattr(issues, "load_result_dir", lambda: tmp_path)
+
+    class Job:
+        tests = {"CT-UART-001": {"failed": 1}}
+
+    assert issues._known_bugs(Job) == ["`BUG-UART-001`"]
+    Job.tests = {"CT-UART-001": {"failed": 0}}
+    assert issues._known_bugs(Job) == []
+    monkeypatch.setattr(issues, "load_result_dir", lambda: None)
+    assert issues._known_bugs(Job) == []

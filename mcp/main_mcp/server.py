@@ -34,6 +34,7 @@ from main_mcp.config import (
 from main_mcp.locks import Holder, main_client, when_free
 from main_mcp.mcp_status import McpStatus, read_mcp_status, run_time
 from main_mcp.process_name import show_mcp
+from pipeline_runner.bugs import Bug, BugState, Patch, Records
 from pipeline_runner.pipeline import Issue, PipelineReport
 from pipeline_runner.reports import send_reports
 from pipeline_runner.results import TimeEstimate
@@ -1069,6 +1070,71 @@ def get_delegated_work(
 def _work(job_id: int, wait_seconds: float) -> DelegatedWork:
     result = work_jobs.result(job_id, wait_seconds)
     return DelegatedWork(job_id, result is not None, tickets["work", job_id].record, result)
+
+
+@dataclass
+class BugWithPatches:
+    bug: Bug
+    patches: list[Patch]
+
+
+@mcp.tool(annotations=ToolAnnotations(read_only_hint=True))
+def get_bugs(
+    state: Annotated[BugState | None, Field(description="Only open or closed ones. None: all")] = "open",
+    test_id: Annotated[str | None, Field(description="Only bugs of this TEST_ID, such as CT-UART-001")] = None,
+) -> list[BugWithPatches]:
+    """List the recorded bugs (BUG_ID) with their root cause and their patches (PATCH_ID).
+
+    Look here before you analyze a failed test: it can be known, and rejected patches show what has not helped.
+    """
+    records = Records(load_result_dir())
+    chosen = [bug for bug in records.bugs() if state in (None, bug.state) and (test_id is None or test_id in bug.test_ids)]
+    return [BugWithPatches(bug, [records.patch(name) for name in bug.patches]) for bug in chosen]
+
+
+@mcp.tool(annotations=ToolAnnotations(read_only_hint=False, destructive_hint=False))
+def report_bug(
+    title: Annotated[str, Field(description="One line, such as: UART loses the last byte")],
+    job_id: Annotated[str, Field(description="Folder name in result/ of the job in which the test has failed")],
+    root_cause: Annotated[str, Field(description="Why it fails, and what proves it")],
+    references: Annotated[list[str], Field(description="Places in the source, such as src/uart.c:42")],
+    ctx: Context,
+    test_ids: Annotated[list[str] | None, Field(description="The TEST_IDs that show the bug. None: all that have failed in this job")] = None,
+    commit: Annotated[str, Field(description="Commit of the source with the bug")] = "",
+    issue: Annotated[int | None, Field(ge=1, description="Number of the GitHub issue, if there is one")] = None,
+) -> Bug:
+    """Record a problem of the target source that has to be fixed (BUG_ID), after you have analyzed a failed test.
+
+    Not for a cable, a missing device, a mistake in the test itself, or a build that fails.
+    """
+    return Records(load_result_dir()).report_bug(title, job_id, test_ids or [], root_cause, references, commit, issue, _agent(ctx))
+
+
+@mcp.tool(annotations=ToolAnnotations(read_only_hint=False, destructive_hint=False))
+def propose_patch(
+    bug_id: str,
+    summary: Annotated[str, Field(description="One line: what is changed, and why this fixes the bug")],
+    diff: Annotated[str, Field(description="The change as a unified diff, as git diff prints it")],
+    ctx: Context,
+) -> Patch:
+    """Record a recommended fix for a bug (PATCH_ID). It changes no source: show it to the user and wait for the approval."""
+    return Records(load_result_dir()).propose_patch(bug_id, summary, diff, _agent(ctx))
+
+
+@mcp.tool(annotations=ToolAnnotations(read_only_hint=False, destructive_hint=False))
+def update_patch(
+    patch_id: str,
+    state: Annotated[
+        Literal["approved", "verified", "rejected"],
+        Field(description="approved: only after the user has said so. verified: the tests of the bug pass now, which also closes it. rejected: not wanted, or it has not helped"),
+    ],
+    ctx: Context,
+    reason: Annotated[str, Field(description="Needed for rejected")] = "",
+    job_id: Annotated[str, Field(description="Needed for verified: the job in which the tests of the bug have passed, as often as they ran before")] = "",
+    commit: Annotated[str, Field(description="Commit of the change")] = "",
+) -> Patch:
+    """Record what happened to a patch. Change the source of the target only while its patch is approved."""
+    return Records(load_result_dir()).update_patch(patch_id, state, reason, job_id, commit, _agent(ctx))
 
 
 def main() -> None:
