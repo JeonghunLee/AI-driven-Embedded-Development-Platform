@@ -1,0 +1,7 @@
+.                                                                        [100%]
+PASS CT-DIGILENT-013 MOCK
+  sine_rms_v 0.7071096096080155
+  square_rms_v 1.0000014687489214
+  triangle_rms_v 0.5773560426634505
+  wiring W1 to 1+, GND to 1-
+1 passed in 0.22s

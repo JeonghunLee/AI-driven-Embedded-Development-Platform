@@ -4,6 +4,7 @@ This branch belongs to Server-JH: only this server writes here. Do not merge, ed
 
 | Job | Server | CT_ID or DV_ID | Test Pipeline | Board | Result | Failed runs |
 |---|---|---|---|---|---|---|
+| [20261228-014619-board-test](docs/tests/Server-JH/20261228-014619-board-test.md) | Server-JH | CT-DIGILENT-013 | - | MOCK | **passed** | 0 of 2 |
 | [20261228-014600-board-test](docs/tests/Server-JH/20261228-014600-board-test.md) | Server-JH | CT-ESP32-006 | - | HIL ft2232 | **passed** | 0 of 3 |
 | [20261228-014553-board-test](docs/tests/Server-JH/20261228-014553-board-test.md) | Server-JH | CT-BENCH-005 | - | MOCK | **passed** | 0 of 2 |
 | [20261228-014538-CI-C-001](docs/tests/Server-JH/20261228-014538-CI-C-001.md) | Server-JH | - | CI-C-001 | no board | **passed** | 0 of 1 |
@@ -103,6 +104,5 @@ This branch belongs to Server-JH: only this server writes here. Do not merge, ed
 | [20261228-005413-PL-Sim-ESP32-Full](docs/tests/Server-JH/20261228-005413-PL-Sim-ESP32-Full.md) | Server-JH | - | PL-Sim-ESP32-Full | MOCK BD-Sim-ESP32 | **passed** | 0 of 3 |
 | [20261228-005257-PL-Sim-ESP32](docs/tests/Server-JH/20261228-005257-PL-Sim-ESP32.md) | Server-JH | - | PL-Sim-ESP32 | MOCK BD-Sim-ESP32 | **passed** | 0 of 3 |
 | [20261228-005241-board-test](docs/tests/Server-JH/20261228-005241-board-test.md) | Server-JH | DV-ERC-001,DV-DRC-001,DV-DRC-002,DV-DRC-003,DV-DRC-004,DV-DRC-005,DV-SIM-001,DV-SIM-003,DV-SIM-004 | - | MOCK | **passed** | 0 of 1 |
-| [20261228-005239-PL-UART-Stress](docs/tests/Server-JH/20261228-005239-PL-UART-Stress.md) | Server-JH | - | PL-UART-Stress | MOCK BD-Sim-1 | **passed** | 0 of 3 |
 
-The latest 100 of 118 reports. All are in `docs/tests`.
+The latest 100 of 119 reports. All are in `docs/tests`.
