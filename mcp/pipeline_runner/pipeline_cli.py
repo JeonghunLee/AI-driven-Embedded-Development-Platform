@@ -218,14 +218,14 @@ def _interval(text: str) -> float:
 
 
 def add_run_arguments(command: argparse.ArgumentParser) -> None:
-    command.add_argument("--repeat", type=_positive, metavar="N", help="number of runs, 1 without --minutes")
-    command.add_argument("--minutes", type=_minutes, metavar="M", help="start no further run after this time")
-    command.add_argument("--interval", type=_interval, default=0, metavar="SECONDS", help="pause between two runs; 0, the default, is as fast as possible")
-    command.add_argument("--stop-on-failure", action="store_true", help="end at the first run that fails")
-    command.add_argument("--wait", type=float, default=0, metavar="SECONDS", help="wait for a board or an instrument that is in use")
+    command.add_argument("-n", "--repeat", type=_positive, metavar="N", help="number of runs (default: 1; with -t, as many as fit)")
+    command.add_argument("-t", "--minutes", type=_minutes, metavar="M", help="start no further run after this time (default: no limit)")
+    command.add_argument("-i", "--interval", type=_interval, default=0, metavar="SECONDS", help="pause between two runs (default: 0, as fast as possible)")
+    command.add_argument("-x", "--stop-on-failure", action="store_true", help="end at the first run that fails (default: do all runs)")
+    command.add_argument("-w", "--wait", type=float, default=0, metavar="SECONDS", help="wait for a board or an instrument that is in use (default: 0, end at once)")
     command.add_argument("--approved", action="store_true", help="the user has approved this run on real hardware")
     command.add_argument("--publish", action="store_true", help="send the result to the DB Branch, which can be public, so that the site shows it")
-    command.add_argument("--json", action="store_true", help="print one JSON report at the end")
+    command.add_argument("--json", action="store_true", help="print one JSON report at the end (default: text)")
 
 
 def start_command(work: Callable[[], int]) -> int:
@@ -253,10 +253,10 @@ def main() -> int:
     command.add_argument("pipeline")
     command.add_argument("--worktree", help="directory name, only if the pipeline directory has {worktree}")
     command.add_argument("--test-id", metavar="ID", help="only this test of the boards, or a group such as CT-UART-*")
-    command.add_argument("--fixture-mode", choices=FIXTURE_MODES, help="hil uses real hardware")
+    command.add_argument("-m", "--fixture-mode", choices=FIXTURE_MODES, help="hil uses real hardware (default: what the pipeline sets)")
     add_run_arguments(command)
     command.add_argument(
-        "--continuous", action="store_true", help="after a passed run, only test again while the source stays the same"
+        "-c", "--continuous", action="store_true", help="after a passed run, only test again while the source stays the same (default: do all steps)"
     )
     arguments = parser.parse_args()
 

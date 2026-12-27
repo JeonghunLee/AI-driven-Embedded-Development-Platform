@@ -52,12 +52,13 @@ flowchart LR
 A board test is a single job of the [Target Board MCP](tools/sub-mcp.md#target-board-mcp). It builds and flashes nothing, so it can repeat a test often:
 
 ```bash
-lnxdev-board-test list                                              # all tests and your own groups
-lnxdev-board-test run CT-UART-001 --repeat 10                       # one test, 10 times, mock
-lnxdev-board-test run "CT-FTDI-*"                                   # one group
-lnxdev-board-test run smoke                                         # your own group in mcp/pytest/tests.toml
-lnxdev-board-test run CT-FTDI-001 --fixture-mode hil --approved --repeat 100
-lnxdev-board-test run CT-UART-001 --repeat 10 --interval 5          # with a pause of 5 seconds between two runs
+lnxdev-board-test list                          # all tests and your own groups
+lnxdev-board-test run CT-UART-001               # once, mock: these are the defaults
+lnxdev-board-test run CT-UART-001 -n 10         # 10 times
+lnxdev-board-test run "CT-FTDI-*"               # one group
+lnxdev-board-test run smoke                     # your own group in mcp/pytest/tests.toml
+lnxdev-board-test run CT-FTDI-001 -m hil -n 100 # real hardware: it asks first
+lnxdev-board-test run CT-UART-001 -n 10 -i 5    # with a pause of 5 seconds between two runs
 ```
 
 An AI agent does the same with `run_test` and reads the result with `get_test_result`.
@@ -69,13 +70,13 @@ An AI agent does the same with `run_test` and reads the result with `get_test_re
 | | Board test | [Pipeline Runner](tools/pipeline.md) |
 |---|---|---|
 | **What** | One test or a group | At least two steps in order, such as build, flash, and test |
-| Repeat | `--repeat` | `--repeat`, as an option |
+| Repeat | `-n`, 1 by default | `-n`, 1 by default |
 | Belongs to | Target Board MCP | Pipeline Runner |
 | Status of the Sub MCP | `busy` | `pipeline` |
 
 ### Speed of the Repetition
 
-Without `--interval`, the next run starts as soon as the last one has ended. That can be too fast for the hardware, for example when an adapter is not ready again. So compare both speeds with the same number of runs:
+Without `-i`, the next run starts as soon as the last one has ended. That can be too fast for the hardware, for example when an adapter is not ready again. So compare both speeds with the same number of runs:
 
 | Result | Likely cause |
 |---|---|
@@ -85,7 +86,7 @@ Without `--interval`, the next run starts as soon as the last one has ended. Tha
 
 | Where | How | Longest pause |
 |---|---|---|
-| Terminal, also for a pipeline | `--interval 5` | 3600 s |
+| Terminal, also for a pipeline | `-i 5` | 3600 s |
 | AI agent | `interval_seconds` of `run_test` | 3600 s |
 | [GitHub issue](tools/repeat-tests.md#labels) | Label `interval:5`, from the form | 60 s |
 
@@ -194,7 +195,7 @@ def test_uart_timing(fixture_001, ct_result): ...
 | `category` | Yes | `communication`, `timing`, `functional`, or `debug` |
 | `fixture_id` | If it combines two or more parts | The same number as in the names of the file and of the fixture |
 | `interface`, `equipment`, `tool`, or `profiler` | If it has a single part | The name of this part, [instead of a fixture](test-framework/fixtures.md#a-test-without-a-fixture) |
-| `fixture_mode` | Yes | The mode without `--fixture-mode` |
+| `fixture_mode` | Yes | The mode without `-m` |
 | `description` | Yes | What it checks, shown in the results |
 | `outputs` | If it drives pins or a supply | What it drives; a group leaves it out in `hil`, unless the settings allow it |
 | `picture` | If it saves a picture | What it shows, how it looks when all is right, and where to look otherwise. It is in the result page and in the answer to an issue |
