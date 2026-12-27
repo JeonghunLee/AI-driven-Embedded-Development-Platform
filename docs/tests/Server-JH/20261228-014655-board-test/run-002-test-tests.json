@@ -1,0 +1,47 @@
+{
+  "run_id": "20261228-014655-board-test",
+  "server": "Server-JH",
+  "started": "2026-12-28T01:46:57+09:00",
+  "step": "test.tests",
+  "status": "passed",
+  "seconds": 1.6,
+  "values": {},
+  "tests": {
+    "CT-DIGILENT-029": {
+      "mode": "mock",
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 0.035,
+      "values": {
+        "supply_v": [
+          3.3,
+          3.3,
+          3.3
+        ],
+        "drop_v": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "noise_v": [
+          0.0019999999999997797,
+          0.0019999999999997797,
+          0.0019999999999997797
+        ]
+      },
+      "description": "Supply 3.3 V, switch eight pins, and check that the pins are right and the supply stays stable",
+      "category": "functional",
+      "fixture_id": "FIXTURE-032",
+      "picture": "The supply V+ while eight pins switch. A flat line at 3.3 V is right. Dips at each edge mean that the circuit needs a capacitor at its supply.",
+      "sources": "",
+      "why": "",
+      "measured": "",
+      "terms": {},
+      "hw_ids": []
+    }
+  },
+  "failure": "",
+  "issues": [],
+  "log": "run-002-test-tests.log"
+}
