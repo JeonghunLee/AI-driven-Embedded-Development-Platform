@@ -732,6 +732,7 @@ The rules for all agents are in `AGENTS.md`. Claude Code loads it through `CLAUD
 ```text
 ~/workspace/
 ├── project-main/              # the project for the target board (Git)
+│   └── patches/               # PATCHES.md: all patches; <PATCH_ID>/: patch.md with bug, tests, and analysis, and patch.diff
 ├── mcp/                       # everything that automates the boards
 │   ├── configs/               # devices.toml: boards; <board>.cfg: OpenOCD; pytest.test_equipments.<name>.toml: instruments; server.toml: the server
 │   ├── pipeline_runner/       # settings for all pipelines, and one folder for each pipeline
@@ -756,13 +757,19 @@ The rules for all agents are in `AGENTS.md`. Claude Code loads it through `CLAUD
     ├── <job_id>/              # for example 20260115-100000-hello
     │   ├── report.json        # statistics of all runs; report.md is for people
     │   └── run-001/           # one folder for each run
-    │       ├── build/
-    │       ├── deploy/
-    │       ├── test/
+    │       ├── build/         # CI: output of the build
+    │       ├── deploy/        # CD: output of deploy and flash
+    │       ├── test/          # CT: output of the tests
     │       ├── debug/         # GDB output and crash dumps
     │       ├── profiling/
     │       ├── logs/          # UART output
     │       └── reports/       # result of the run as JSON
+    ├── builds/                # CI/CD: builds that CI has kept, and CD brings onto a board
+    │   └── <CI_ID>/<commit>/  # for example CI-HELLO-001/6a48ae7
+    ├── bugs/                  # bugs that a test has found
+    │   └── <BUG_ID>/          # bug.md: failed job, TEST_ID, and analysis
+    ├── patches/               # state of each patch, for the server
+    │   └── <PATCH_ID>/        # patch.json; to read and commit it: project-main/patches/
     ├── reports/               # reports of the local LLM and of GitHub issues
     ├── reviews/               # reviews by the AI agents
     ├── captures/              # recorded waveforms: .svg, .csv, .mat for MATLAB, and .vcd for GTKWave
@@ -787,6 +794,8 @@ Each folder has **one kind of author**:
 | `mcp/pytest/` | The user and AI agents | Tests of the boards that the pipelines run, and the fixtures that connect the interfaces and instruments |
 | `mcp/main_mcp/`, `mcp/sub_mcp/` | The running MCPs | Nobody edits them by hand |
 | `result/<job_id>/` | Pipelines and jobs | Everything about one job is in one place, also when it repeats 100 times |
+| `result/builds/` | CI | A build is used by many jobs, and CD can go back to an older one |
+| `result/bugs/`, `result/patches/` | The server, for `report_bug` and `propose_patch` | A bug and its patch need several jobs: the failed one, and the one that verifies the fix |
 
 The local LLM works on command of Claude Code or Codex: it runs the pipelines, collects the logs, commits, and writes the pull requests. Its drafts go to `result/drafts`. The agents analyze its reports.
 <!-- --8<-- [end:workspace] -->

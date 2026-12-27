@@ -211,7 +211,7 @@ def public_data(config: PipelineConfig, results: ResultFolder, reports: list[Pip
     return {
         "job_id": results.path.name,
         "server": server,
-        "kind": "test" if config.kind == "test" else "pipeline",  # a CI_ID or CD_ID is shown with the pipelines
+        "kind": {"test": "test", "CI": "ci-cd", "CD": "ci-cd"}.get(config.kind, "pipeline"),  # which page shows it
         "pipeline": config.name if config.kind != "test" else config.variables["TEST_ID"],
         "test_id": config.variables.get("TEST_ID", ""),
         "fixture_mode": config.variables.get("FIXTURE_MODE", ""),
@@ -248,7 +248,7 @@ def public_page(data: dict, captures: list[tuple[str, str]]) -> str:
         "|---|---|",
         f"| Result | **{result}** |",
         f"| Runs | {describe_statistics(Statistics(**statistics))} |",
-        *([f"| PIPELINE_ID | {data['pipeline']} |"] if data["pipeline"] != data["test_id"] else []),
+        *([f"| PIPELINE_ID | {data['pipeline']} |"] if data["pipeline"] != data["test_id"] and data.get("kind") != "ci-cd" else []),
         *([f"| TEST_ID | {data['test_id']} |"] if data["test_id"] else []),
         *([f"| Fixture Mode | {data['fixture_mode']} |"] if data["fixture_mode"] else []),
         f"| **Target Board** | {data['target_board']} |",

@@ -255,7 +255,7 @@ The report goes to these places after a run. A report that fails never changes t
 | **Main MCP** | Always | The latest 50 jobs, in `get_job_results` and `lnxdev-main_mcp status` |
 | One file for people | `report = ["html"]`, `["docx"]` | `report.html` or `report.docx` for Word, with the pictures in it, see below |
 | Local LLM | `report = ["local-llm"]` | A summary of the errors and warnings in `report.md`, once after the last run |
-| **DB Branch on GitHub** | `report = ["db-branch"]` | The report and SVG captures, on this site as well, see [Test Results](../tests/index.md) |
+| **DB Branch on GitHub** | `report = ["db-branch"]` | The report and SVG captures, on this site as well, see [Execution Results](../tests/index.md) |
 | DB Branch, only for this run | `--publish` of `lnxdev-pipeline run` and `lnxdev-board-test run` | The same, without a change of the settings |
 | GitHub issue | Label `test:repeat` | See [GitHub Issue-driven Workflow](repeat-tests.md); not in `report` yet |
 
@@ -560,7 +560,7 @@ lnxdev-pipeline run hello -t 480     # again and again for 480 minutes, for exam
 | `-m hil` | What the pipeline sets | `mock` or `hil`, for a pipeline that uses `$FIXTURE_MODE` |
 | `--test-id CT-UART-001` | What the pipeline sets | Only this test, for a pipeline that uses `$TEST_ID` |
 | `--worktree NAME` | None | Name of the folder, only for a pipeline whose `directory` has `{worktree}` |
-| `--publish` | Off | Shows the result on this site, which is **public**, see [Test Results](../tests/index.md) |
+| `--publish` | Off | Shows the result on this site, which is **public**, see [Execution Results](../tests/index.md) |
 | `--approved` | Off: it asks | For real hardware without a terminal, only after the user has approved it |
 | `--json` | Off: text | Prints the result as JSON |
 

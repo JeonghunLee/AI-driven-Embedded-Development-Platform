@@ -4,7 +4,7 @@
 
 !!! abstract "Results by Server"
     The Linux servers that ran the tests. Select a server to see its software version, operating system, interfaces, equipment, and the tests and pipelines that it can run.
-    Go Back to the [Test Results](index.md) · [Pytest Results](pytest-results.md) · [Pipeline Results](pipeline-results.md)
+    Go Back to the [Execution Results](index.md) · [CI/CD Results](ci-cd-results.md) · [Pytest Results](pytest-results.md) · [Pipeline Results](pipeline-results.md)
 
 !!! info "Terms"
     | Term | Meaning |
@@ -66,7 +66,7 @@ The page of each server has four sections for its settings, with the values that
 | Section on the page | File on the server, in `mcp/configs/` | Change |
 |---|---|---|
 | **Settings**: Tests From GitHub Issues | `server.toml`, `[issues]` | See [Setup GitHub](../github-setup.md) |
-| **Settings**: Results on This Site | `server.toml`, `[db_branch]` | See [Test Results](index.md#setup) |
+| **Settings**: Results on This Site | `server.toml`, `[db_branch]` | See [Execution Results](index.md#setup) |
 | **Settings**: Local LLM | `server.toml`, `[local_llm]` | See [Local LLM](../tools/local-llm.md) |
 | **Settings**: GitHub MCP | `server.toml`, `[github]` | See [GitHub MCP](../tools/github-mcp.md) |
 | **Setup Target Board** | `devices.toml` | See [Target Board](../target-board.md) |
@@ -82,7 +82,7 @@ After a change, run `lnxdev-config --server --publish`, so that the page shows i
 
 <br/>
 
-Nobody writes these pages. **Each server describes itself**, and sends this with every published result. The site then adds it to this list and to the menu below **Results by Server**.
+Nobody writes these pages. **Each server describes itself**, and sends this with every published result. The site then adds it to this list and to the menu, below **Results by Server** and **[CI/CD Results](ci-cd-results.md)**.
 
 ```mermaid
 flowchart LR
@@ -101,7 +101,7 @@ flowchart LR
 
 | Goal | Do this on the server |
 |---|---|
-| **Add a server** | Give it a new name with `server = "Server-JH"` in `[db_branch]` of `server.toml`, then run `lnxdev-config --server --publish`. Add the name to all four forms, so that issues can choose it: all steps are in [Add a Server](../tools/repeat-tests.md#add-a-server) |
+| **Add a server** | Give it a new name with `server = "Server-JH"` in `[db_branch]` of `server.toml`, then run `lnxdev-config --server --publish`. Add the name to all three forms, so that issues can choose it: all steps are in [Add a Server](../tools/repeat-tests.md#add-a-server) |
 | **Rename a server** | Change `server`, and write the old name into `former_names = ["server-a"]`. The site then shows the old results under the new name |
 | See what would be sent | `lnxdev-config --server` |
 | Update it at once, for example after an installation | `lnxdev-config --server --publish` |

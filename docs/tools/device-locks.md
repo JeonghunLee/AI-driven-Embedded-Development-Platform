@@ -380,6 +380,7 @@ lnxdev-main_mcp use --wait 600 Board-ESP32 python -m pytest tests/hil
 | Reserve a device for one command | `lnxdev-main_mcp use Board-ESP32 openocd -f Board-ESP32.cfg` |
 | Check the service | `systemctl --user status lnxdev-main_mcp` |
 | Run it without `systemd` | `lnxdev-main_mcp serve` |
+| Run it with another directory than `lock_dir` in `server.toml`, for example to try it out | `lnxdev-main_mcp serve --dir /tmp/try` |
 
 !!! warning "Not for a device that you already hold"
     While an agent holds the lock through MCP, `lnxdev-main_mcp use` for the same device waits or is refused.

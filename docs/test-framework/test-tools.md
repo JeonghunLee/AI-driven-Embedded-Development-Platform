@@ -961,7 +961,26 @@ lnxdev-pcb-order state W0002AS1
 | `state` | Shows which steps of the production are finished | The order number |
 | Pay | **Not possible with this command** | You do it on the website |
 
-Give `cart` the same options as `price`, for example `--color` and `--thickness`. `lnxdev-pcb-order price --help` shows all of them. The API does not name the currency of its prices, so check it in the shopping cart.
+Give `cart` the same options for the board as `price`:
+
+| Option | Default | Values |
+|---|---|---|
+| `--size` | Read from the files | `WIDTHxLENGTH` in mm, only for a board with a round outline |
+| `--quantity` | `5` | 5, 10, 15, up to 1000 |
+| `--thickness` | `1.6` | 0.4 to 2.0 mm |
+| `--track` | `6` | Smallest track and distance: 3, 4, 5, 6, or 8 mil; 6 mil are 0.15 mm |
+| `--color` | `Green` | Red, Yellow, Blue, White, Black, Purple, Matt black, Matt green |
+| `--finish` | `HASL lead free` | Surface of the pads: HASL with lead, Immersion gold, OSP |
+
+Only `price` needs the address, for the shipping:
+
+| Option | Default | Values |
+|---|---|---|
+| `--city`, `--postal-code` | None, required | Where it is sent to |
+| `--country`, `--country-name` | `KR`, `Korea, South` | Two letters, and the name |
+| `--carrier` | `dhl` | sf-express, ems, e-packet, china-post, fedex, standard |
+
+`cart` also needs `--days`, the days of production from the answer to `price`. The API does not name the currency of its prices, so check it in the shopping cart.
 
 !!! tip "Get a key"
     1. Register at [PCBWay](https://www.pcbway.com/), then ask for access to the API at the address on [its page](https://www.pcbway.com/api_cooperation.html). PCBWay decides who gets it.

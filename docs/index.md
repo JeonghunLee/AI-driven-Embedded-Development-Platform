@@ -529,7 +529,7 @@ flowchart LR
     subgraph People["For people"]
         P1["Markdown report"]
         P2["GitHub Issue"]
-        P3["MkDocs pages <br/> Test Results"]
+        P3["MkDocs pages <br/> Execution Results"]
     end
     AI["AI Agent <br/> analysis"]
     RUN --> R1 & R2 & R3

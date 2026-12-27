@@ -7,6 +7,7 @@ import subprocess
 import sys
 import threading
 from concurrent.futures import ThreadPoolExecutor
+from dataclasses import replace
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
 
@@ -134,7 +135,7 @@ def test_logs_are_files_on_the_branch(remote, tmp_path, monkeypatch):
     git("init", "--quiet", folder=clone)
     git("remote", "add", "origin", str(remote), folder=clone)
     (clone / "mkdocs.yml").write_text("repo_url: https://github.com/owner/name\nnav:\n      - Results by Server:\n          - All Servers: tests/remote-server.md\n")
-    for name in ("index.md", "pytest-results.md", "pipeline-results.md", "patch-results.md", "remote-server.md"):
+    for name in ("index.md", "ci-cd-results.md", "pytest-results.md", "pipeline-results.md", "patch-results.md", "remote-server.md"):
         (tmp_path / name).write_text("<!-- result-tabs -->")
     script = Path(__file__).parents[2] / "scripts" / "add_results.py"
     subprocess.run([sys.executable, str(script), "--index", str(tmp_path / "index.md")], cwd=clone, check=True)
@@ -263,7 +264,7 @@ def test_results_in_the_documentation(remote, tmp_path, monkeypatch):
     git("init", "--quiet", folder=clone)
     git("remote", "add", "origin", str(remote), folder=clone)
     index = tmp_path / "index.md"
-    for name in ("index.md", "pytest-results.md", "pipeline-results.md", "patch-results.md", "remote-server.md"):
+    for name in ("index.md", "ci-cd-results.md", "pytest-results.md", "pipeline-results.md", "patch-results.md", "remote-server.md"):
         (tmp_path / name).write_text("# Test Results\n\n<!-- result-tabs -->\n<!-- issue-table -->\n## Local\n<!-- db-list -->\n<!-- server-list -->\n### Continuous\n<!-- continuous-table -->\n### Recent\n<!-- recent-table -->\n")
     script = Path(__file__).parents[2] / "scripts" / "add_results.py"
     (clone / "mkdocs.yml").write_text("repo_url: https://github.com/owner/name\nnav:\n      - Results by Server:\n          - All Servers: tests/remote-server.md\n      - Next: a.md\n")
@@ -296,9 +297,40 @@ def test_results_in_the_documentation(remote, tmp_path, monkeypatch):
     assert "## Installed Programs" in page and f"](../server-a/{names[1]}.md) | - | hello |" in page
     for name, other in (names, names[::-1]):
         text = (clone / f"docs/tests/server-a/{name}.md").read_text()
-        assert text.split("\n")[2].startswith("Go Back to the [Test Results Index](../index.md) or to all [Pipeline Results](../pipeline-results.md)")
+        assert text.split("\n")[2].startswith("Go Back to the [Execution Results Index](../index.md) or to all [Pipeline Results](../pipeline-results.md)")
         assert f"](../server-a/{other}.md) | [server-a](../server-a/server.md) |" in text and text.count("this page") == 1
         assert (clone / f"docs/tests/server-a/{name}/run-001-wave_1.svg").exists()
+
+
+def test_ci_cd_results_have_their_own_page(remote, tmp_path, monkeypatch):
+    """Each server has its own page, also in the menu. The pipelines do not show them any more."""
+    names = []
+    for kind, name, builds, issue in (("CI", "CI-APP-001", {"CI-APP-001": "1234567"}, None), ("CD", "CI-APP-001-CD-APP-001", {"CI-APP-001": "89abcde", "CD-APP-001": "89abcde"}, 12)):
+        results, reports = job(tmp_path)
+        reports[0].builds = builds
+        config = replace(load_pipeline("hello"), kind=kind, name=name)
+        db_branch.publish(config, results, reports, issue=issue)
+        names.append(results.path.name)
+    clone = tmp_path / "clone"
+    clone.mkdir()
+    git("init", "--quiet", folder=clone)
+    git("remote", "add", "origin", str(remote), folder=clone)
+    (clone / "mkdocs.yml").write_text("repo_url: https://github.com/owner/name\nnav:\n      - CI/CD Results:\n          - All Servers: tests/ci-cd-results.md\n      - Next: a.md\n")
+    for name in ("index.md", "ci-cd-results.md", "pytest-results.md", "pipeline-results.md", "patch-results.md", "remote-server.md"):
+        (tmp_path / name).write_text("<!-- ci-cd-table -->\n## Recent\n<!-- ci-cd-recent -->\n<!-- recent-table -->\n")
+    script = Path(__file__).parents[2] / "scripts" / "add_results.py"
+    subprocess.run([sys.executable, str(script), "--index", str(tmp_path / "index.md")], cwd=clone, check=True)
+    assert "tests/ci-cd-results.md\n          - server-a: tests/server-a/ci-cd.md\n      - Next" in (clone / "mkdocs.yml").read_text()
+    for page, folder in (("ci-cd-results.md", ""), ("server-a/ci-cd.md", "../")):
+        state, recent = (clone / "docs/tests" / page).read_text().split("## Recent")
+        link = f"{folder}server-a/{names[1]}.md"
+        assert "| **CI-APP-001** | - | 89abcde | **passed** | [" in state and f"]({link}) | 2 | [server-a]({folder}server-a/server.md) |" in state
+        assert state.index("**CI-APP-001**") < state.index("| **CD-APP-001** | none | 89abcde | **passed** |")
+        assert f"| [CI-APP-001]({link}) | [CD-APP-001]({link}) | [#12](https://github.com/owner/name/issues/12) | **passed** | 0 of 1 |" in recent
+        assert f"| [CI-APP-001]({folder}server-a/{names[0]}.md) | - | - |" in recent
+    assert "CI-APP-001" not in (clone / "docs/tests/pipeline-results.md").read_text()
+    text = (clone / f"docs/tests/server-a/{names[0]}.md").read_text()
+    assert "all [CI/CD Results](../ci-cd-results.md)" in text and "| CI_ID CI-APP-001 | build 1234567 |" in text and "PIPELINE_ID" not in text
 
 
 def test_continuous_tests_count_all_runs(tmp_path, monkeypatch):
@@ -370,7 +402,7 @@ def test_answer_to_an_issue_links_to_the_page(remote, tmp_path, monkeypatch, sit
 
     text, name = answer(), results.path.name
     page = f"https://owner.github.io/name/tests/server-a/{name}.html"
-    assert text.startswith(f"# Test Result: 1 of 1 runs passed\n\nGo to the [Test Results Index](https://owner.github.io/name/tests/index.html)")
+    assert text.startswith(f"# Test Result: 1 of 1 runs passed\n\nGo to the [Execution Results Index](https://owner.github.io/name/tests/index.html)")
     assert f"| Result page | [{name}]({page}) |" in text and "| Server | server-a |" in text
     assert f"/blob/db_result_00/docs/tests/server-a/{name}.md) |" in text and "| **Target Board** | none |" in text
 
@@ -419,7 +451,7 @@ def test_patches_have_their_own_page(remote, tmp_path, monkeypatch, details):
     git("init", "--quiet", folder=clone)
     git("remote", "add", "origin", str(remote), folder=clone)
     (clone / "mkdocs.yml").write_text("repo_url: https://github.com/owner/name\n")
-    for name in ("index.md", "pytest-results.md", "pipeline-results.md", "patch-results.md", "remote-server.md"):
+    for name in ("index.md", "ci-cd-results.md", "pytest-results.md", "pipeline-results.md", "patch-results.md", "remote-server.md"):
         (tmp_path / name).write_text("<!-- patch-table -->\n## Each\n<!-- patch-details -->\n")
     script = Path(__file__).parents[2] / "scripts" / "add_results.py"
     subprocess.run([sys.executable, str(script), "--index", str(tmp_path / "index.md")], cwd=clone, check=True)

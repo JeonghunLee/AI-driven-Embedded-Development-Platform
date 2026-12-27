@@ -258,6 +258,15 @@ By default, WSL cannot reach an Ollama that listens on `127.0.0.1` of Windows. O
     lnxdev-mcp-pr --create --from-file /tmp/pr.md
     ```
 
+| Option | Default | Meaning |
+|---|---|---|
+| `--base` | `origin/main` | The branch to merge into |
+| `--issue` | None | Number of the issue that the pull request closes |
+| `--verification` | Empty | The commands that were run, and their results |
+| `--output` | The terminal | Write the draft to this file |
+| `--create` | Off | Open it on GitHub as a draft pull request |
+| `--from-file` | None | With `--create`: use this reviewed draft |
+
 !!! note "Large changes"
     Only the start of a long diff fits into the context, so the summary relies on the commit messages.
 

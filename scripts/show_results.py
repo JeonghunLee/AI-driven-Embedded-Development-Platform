@@ -13,7 +13,7 @@ from pathlib import Path
 from mkdocs.structure.files import File
 
 sys.path.insert(0, str(Path(__file__).parent))
-from add_results import MARKER, PARTS, SERVER_PAGE, collect, fill, git, server_menu  # noqa: E402
+from add_results import MARKER, PARTS, collect, fill, git, server_menu  # noqa: E402
 
 SECONDS = 120  # between two looks at GitHub
 
@@ -73,15 +73,15 @@ def on_config(config):
         folder, found = newer.pop(0)
         tables.clear()
         tables.update(found)
-    servers = server_menu(Path(folder.name)) if tables else []
+    menu = server_menu(Path(folder.name)) if tables else {}
 
     def add(entries: list) -> None:
         for entry in list(entries):
             for value in entry.values() if isinstance(entry, dict) else ():
                 if isinstance(value, list):
                     add(value)
-                elif value == f"tests/{SERVER_PAGE}" and len(entries) == 1:  # not twice after a reload
-                    entries += [{title: page} for title, page in servers]
+                elif value in menu and len(entries) == 1:  # not twice after a reload
+                    entries += [{title: page} for title, page in menu[value]]
 
     add(config.nav or [])
     return config
