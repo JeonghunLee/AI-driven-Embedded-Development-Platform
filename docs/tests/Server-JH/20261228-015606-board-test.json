@@ -1,0 +1,104 @@
+{
+  "run_id": "20261228-015606-board-test",
+  "server": "Server-JH",
+  "kind": "test",
+  "pipeline": "CT-SNIFFER-003",
+  "test_id": "CT-SNIFFER-003",
+  "fixture_mode": "hil",
+  "board": "HIL ft2232 wifi-sniffer",
+  "target_board": "BD-ESP32, connected to ft2232",
+  "equipment": "ft2232, wifi-sniffer",
+  "hw_ids": [],
+  "source": "not in Git yet",
+  "environment": {
+    "Server": "Server-JH",
+    "Server OS": "Ubuntu 24.04.3 LTS, x86_64, kernel 6.6.87.2-microsoft-standard-WSL2",
+    "Server hardware": "Intel(R) Core(TM) i7-9750H CPU @ 2.60GHz, 12 threads, 16 GiB, WSL on a Windows PC",
+    "Server software": "v0.16.1 + 14 commits (2ccf2d7)",
+    "**BOARD_ID**": "BD-ESP32, connected to ft2232",
+    "HW_ID": "-",
+    "Source of the board": "not in Git yet",
+    "Equipment": "ft2232, wifi-sniffer",
+    "Fixture Mode": "hil"
+  },
+  "interval_seconds": 0,
+  "builds": {},
+  "ci_cd": {},
+  "started": "2026-12-28T01:56:06+09:00",
+  "ended": "2026-12-28T01:56:46+09:00",
+  "total_seconds": 40.0,
+  "last_run_seconds": 12.1,
+  "statistics": {
+    "runs": 3,
+    "failed_runs": 0,
+    "failure_percent": 0.0,
+    "lowest_percent": 0,
+    "highest_percent": 56.2,
+    "failures_by_step": {}
+  },
+  "failed_steps": [],
+  "last_run": [
+    {
+      "step": "test.mock",
+      "status": "passed",
+      "seconds": 1.4,
+      "values": {},
+      "started": "2026-12-28T01:56:34+09:00",
+      "log": "run-003-test-mock.log",
+      "json": "run-003-test-mock.json",
+      "tests": []
+    },
+    {
+      "step": "test.tests",
+      "status": "passed",
+      "seconds": 10.5,
+      "values": {},
+      "started": "2026-12-28T01:56:36+09:00",
+      "log": "run-003-test-tests.log",
+      "json": "run-003-test-tests.json",
+      "tests": [
+        "CT-SNIFFER-003"
+      ]
+    }
+  ],
+  "tests": {
+    "CT-SNIFFER-003": {
+      "mode": "hil",
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 7.019,
+      "values": {
+        "to_everyone": [
+          99,
+          100,
+          100
+        ],
+        "without_answer": [
+          3183,
+          3192,
+          3183
+        ],
+        "to_everyone_repeated_percent": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "without_answer_repeated_percent": [
+          96.85830977065662,
+          96.8671679197995,
+          96.85830977065662
+        ]
+      },
+      "description": "The target board sends a frame again when nobody answers, and never one that is for everyone",
+      "category": "functional",
+      "fixture_id": "FIXTURE-026",
+      "picture": "",
+      "sources": "",
+      "why": "",
+      "measured": "",
+      "terms": {},
+      "hw_ids": []
+    }
+  }
+}
