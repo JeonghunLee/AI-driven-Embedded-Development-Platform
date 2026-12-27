@@ -442,8 +442,8 @@ An AI agent writes a pipeline as soon as it needs the same steps more than once,
 | Control | With the command, or through MCP: `get_pipelines` lists the definitions, `run_pipeline` starts a run, `get_pipeline_result` returns its result, and `stop_pipeline` ends it |
 | Statistics | Time and success rate are kept for each pipeline and step |
 
-!!! warning "The approval belongs to the content"
-    The Main MCP saves the checksum of an approved definition and refuses a changed one on a real board until the user approves it again.
+!!! warning "The approval belongs to one run"
+    An AI agent asks before each pipeline on a real board, and names the pipeline and the number of runs. If the pipeline has changed since then, it asks again. The Main MCP does not compare the content.
 
 ## Repeated Tests
 
