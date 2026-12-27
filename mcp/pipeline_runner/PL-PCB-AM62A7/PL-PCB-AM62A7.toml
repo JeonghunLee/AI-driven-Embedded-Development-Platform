@@ -1,0 +1,3 @@
+# Settings of the pipeline "PL-PCB-AM62A7". Its steps are in PL-PCB-AM62A7.sh.
+directory = "{mcp}/pytest"
+timeout_seconds = 600

@@ -2,6 +2,7 @@
 
     pcb-python board_design.py blocks                                   # the blocks, one for each page of the circuit diagram
     pcb-python board_design.py remove "HDMI INTERFACE" --layout new.kicad_pcb
+    pcb-python board_design.py circuit                                  # pull-up resistors and capacitors that are missing
     pcb-python board_design.py tracks                                   # what an own layout has to keep
     pcb-python board_design.py tracks --own new.kicad_pcb               # compare an own layout with it
 
@@ -28,6 +29,9 @@ from xml.etree import ElementTree
 POWER = re.compile(r"[AD]?GND|V(CC|DD|BUS|MAIN|PP|IN|HDMI|SYS)|SOC_DVDD|LDO_|CAN_IO_|.*(VBUS|EARTH|SHIELD)")
 PASSIVE = re.compile(r"(R|C|L|FB|FL|TP|RA)\d")
 ALLOWED = 0.01  # of a bit: how different the lengths of an own board may be, if the reference is not worse; our own choice
+NOT_MOUNTED = "not mounted"  # DNI in the list of parts: the place is there, but no part
+NOT_BOUGHT = re.compile(r"(ACC|FID|LBL|LOGO|MH|PCB)\d+$")  # in the list of parts, but not a part of the circuit
+WITH_PULL_UP = ("TPD12S016",)  # chips with pull-up resistors inside, from their data sheets
 PS_PER_MM = 5.9  # inside the board, permittivity 3.14; a track outside is faster
 
 
@@ -129,7 +133,7 @@ def read_values(file: Path) -> dict[str, str]:
     for row in rows[1:]:
         value, number = row.get(column["Value"], ""), row.get(column["Mfr_part_number"], "")
         for name in row.get(column["Part Reference"], "").replace(",", " ").split():
-            result[name] = "not mounted" if value == "DNI" else number or value
+            result[name] = NOT_MOUNTED if value == "DNI" else number or value
     return result
 
 
@@ -230,6 +234,10 @@ class Design:
             drop |= {*self._segments[net], *self._vias[net]}
         return re.sub(r"\n\t\((?:footprint |segment\n|via\n).*?\n\t\)", lambda item: "" if item[0] in drop else item[0], text, flags=re.DOTALL)
 
+    def tracks_only(self) -> str:
+        """Return the layout without its copper areas. KiCad gives them other distances when it imports them, and needs minutes for them."""
+        return re.sub(r"\n\t\(zone\n.*?\n\t\)", "", self.text, flags=re.DOTALL)
+
     def track(self, net: str, ends: tuple[str, str]) -> Track:
         """Follow the copper from one part to the other. Branches do not count. With several ways, the longest one is taken."""
         ways: dict[tuple, list] = defaultdict(list)
@@ -263,6 +271,41 @@ class Design:
             if width:
                 widths[f"{layer} {width:g}"] += part
         return Track(net, length, sum(layer == "via" for _, layer, _ in steps) // 2, dict(layers), dict(widths))
+
+    def mounted(self, name: str) -> bool:
+        return self.values.get(name) != NOT_MOUNTED
+
+    def missing_pull_ups(self) -> list[str]:
+        """Return the I2C lines between two mounted chips or connectors without a pull-up resistor. A resistor of 0 ohm is only a bridge."""
+        missing = []
+        for net in sorted(net for net in self.nets if re.search(r"(SDA|SCL)", net)):
+            line, wait, chips, pulled = {net}, [net], set(), False
+            while wait:
+                for name in sorted({name for name, _ in self.nets[wait.pop()]}):
+                    if not self.mounted(name) or name.startswith("TP"):
+                        continue
+                    if not re.match(r"R\d", name):
+                        chips.add(name)
+                        continue
+                    others = set(self.parts[name].pads.values()) - line
+                    if re.search(r"0R00|-070RL", self.values.get(name, "")):
+                        line |= others
+                        wait += others
+                    else:
+                        pulled = pulled or any(POWER.match(other) for other in others)
+            pulled = pulled or any(self.values.get(name, "").startswith(WITH_PULL_UP) for name in chips)
+            if len(chips) > 1 and not pulled:
+                missing.append(net)
+        return missing
+
+    def supplies_without_capacitor(self, pins: int = 10) -> list[str]:
+        """Return the supplies with at least so many pins of mounted parts, but no mounted capacitor."""
+        mounted = {net: [name for name, _ in found if self.mounted(name)] for net, found in self.nets.items() if POWER.match(net)}
+        return sorted(net for net, found in mounted.items() if len(found) >= pins and not any(re.match(r"C\d", name) for name in found))
+
+    def differences_to_the_list(self) -> list[str]:
+        """Return the parts that are only in the layout, or only in the list of parts."""
+        return sorted(self.parts.keys() ^ {name for name in self.values if not NOT_BOUGHT.match(name)})
 
     def tracks(self, group: Group) -> list[Track]:
         return [self.track(net, group.ends) for net in sorted(self.nets) if re.fullmatch(group.nets, net)]
@@ -316,6 +359,18 @@ def _shortest(ways: dict, start: tuple, end: tuple) -> tuple[float, list] | None
 def difference(tracks: list[Track]) -> float:
     """Return the largest difference in length in mm."""
     return max(track.length for track in tracks) - min(track.length for track in tracks)
+
+
+def longer(text: str, net: str, more: float) -> str:
+    """Return the layout with a detour in the longest piece of one track."""
+    ends = {item: [tuple(map(float, re.search(rf"\({key} ([-\d.]+) ([-\d.]+)\)", item).groups())) for key in ("start", "end")]
+            for item in re.findall(r"\n\t\(segment\n.*?\n\t\)", text, re.DOTALL) if f'"{net}"' in item}  # fmt: skip
+    piece = max(ends, key=lambda item: sum(abs(one - two) for one, two in zip(*ends[item])))
+    (x1, y1), (x2, y2) = ends[piece]
+    length = ((x2 - x1) ** 2 + (y2 - y1) ** 2) ** 0.5
+    side = (((length + more) / 2) ** 2 - (length / 2) ** 2) ** 0.5  # how far the corner of the detour is away
+    corner = f"{(x1 + x2) / 2 - (y2 - y1) / length * side:.6f} {(y1 + y2) / 2 + (x2 - x1) / length * side:.6f}"
+    return text.replace(piece, re.sub(r"\(end [^)]*\)", f"(end {corner})", piece) + re.sub(r"\(start [^)]*\)", f"(start {corner})", piece))
 
 
 def compare(own: Design, reference: Design, group: Group) -> list[str]:
@@ -389,6 +444,7 @@ def main() -> int:
     remove = commands.add_parser("remove", help="show what goes away with blocks")
     remove.add_argument("blocks", nargs="+", metavar="block")
     remove.add_argument("--layout", type=Path, help="save the layout without them as this file")
+    commands.add_parser("circuit", help="show missing pull-up resistors and capacitors")
     tracks = commands.add_parser("tracks", help="show the fast tracks")
     tracks.add_argument("--own", type=Path, help="compare this layout with the reference")
     commands.add_parser("text", help="only for this program: the text of a PDF").add_argument("file", type=Path)
@@ -412,6 +468,11 @@ def main() -> int:
             return 1 if problems else 0
         return 0
     design.read_diagram()
+    if args.command == "circuit":
+        problems = [f"{net}: no pull-up resistor" for net in design.missing_pull_ups()] + [f"{net}: no capacitor" for net in design.supplies_without_capacitor()]
+        problems += [f"{name}: only in the layout, or only in the list of parts" for name in design.differences_to_the_list()]
+        print("\n".join(problems) or "Every I2C line has its pull-up resistor, every supply its capacitor, and all parts are in the list.")
+        return 1 if problems else 0
     if args.command == "blocks":
         print(describe_blocks(design))
         return 0

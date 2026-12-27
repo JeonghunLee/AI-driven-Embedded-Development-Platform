@@ -130,7 +130,7 @@ All of them work with `mock`. The list is made from the source, so it shows what
 | `FIXTURE-036` | ngspice + GNU Radio | Not needed | - | `DV-SIM-007` |
 | `FIXTURE-037` | ngspice + Xyce | Not needed | - | `DV-SIM-008` |
 | `FIXTURE-038` | openEMS + FastHenry + FastCap | Not needed | - | `DV-SIM-009` |
-| `FIXTURE-039` | KiCad + Cross Section | Not needed | - | `DV-DRC-006` to `008`, `DV-SIM-010` |
+| `FIXTURE-039` | KiCad + Cross Section + ngspice | Not needed | - | `DV-DRC-006` to `011`, `DV-ERC-002`, `DV-SIM-010`, `011` |
 
 <!-- /fixtures -->
 

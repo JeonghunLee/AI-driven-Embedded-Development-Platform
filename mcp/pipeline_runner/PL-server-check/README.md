@@ -6,3 +6,16 @@ is missing is only a warning, with what needs it, because not every server needs
 ```bash
 lnxdev-pipeline run PL-server-check
 ```
+
+## Steps
+
+Board: none. One after another; a step that fails ends the run.
+
+| Step | What it does | ID |
+|---|---|---|
+| `python` | Pytest of the server | - |
+| `main-mcp` | The Main MCP answers | - |
+| `board` | Programs for real and virtual boards | - |
+| `profilers` | Programs that measure | - |
+| `reports` | Programs for reports and results | - |
+| `instruments` | Programs for instruments | - |

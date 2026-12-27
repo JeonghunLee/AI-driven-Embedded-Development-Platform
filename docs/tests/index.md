@@ -132,7 +132,7 @@ flowchart LR
 
 | DB Branch | Belongs to |
 |---|---|
-| `db_result_00` | **Server-JH**, also with the results of its former name `server-a` |
+| `db_result_00` | **Server-JH** |
 | `db_result_01` | The next server that publishes a result |
 
 After 1000 jobs, a server takes another free number and goes on there. The site still shows its older branch.

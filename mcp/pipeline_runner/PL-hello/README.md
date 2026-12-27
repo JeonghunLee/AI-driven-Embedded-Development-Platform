@@ -6,3 +6,18 @@ hardware. Delete this folder when `project-main` has your own project.
 ```bash
 lnxdev-pipeline run PL-hello
 ```
+
+## Steps
+
+Board: `BD-Sim-1` (virtual board). One after another; a step that fails ends the run.
+
+| Step | What it does | ID |
+|---|---|---|
+| `build` | CI: builds the example firmware | - |
+| `flash` | CD: starts it on the virtual board | - |
+| `file` | CT: the file is a firmware for this processor | - |
+| `uart` | Error and jitter of the UART | `CT-UART-001` |
+| `boot` | The firmware runs | - |
+| `echo` | It also receives | - |
+| `print` | GDB stops it in the function `print` | - |
+| `hot-spots` | Which functions need the time | - |

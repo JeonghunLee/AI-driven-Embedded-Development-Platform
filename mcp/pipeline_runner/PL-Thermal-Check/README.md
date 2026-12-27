@@ -5,3 +5,13 @@ Checks the temperatures of a circuit board, with images of an imitated camera.
 ```bash
 lnxdev-pipeline run PL-Thermal-Check
 ```
+
+## Steps
+
+Board: none. One after another; a step that fails ends the run.
+
+| Step | What it does | ID |
+|---|---|---|
+| `image` | The camera gives a useful image | `CT-THERMAL-001` |
+| `parts` | Each part, and places that are too warm | `CT-THERMAL-002`, `CT-THERMAL-003` |
+| `warm-up` | What warms up, and how warm it will become | `CT-THERMAL-004`, `CT-THERMAL-005` |

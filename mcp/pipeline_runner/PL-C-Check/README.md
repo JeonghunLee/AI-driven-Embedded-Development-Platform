@@ -8,3 +8,16 @@ It needs `gcc`, `make`, and `valgrind`, but no board.
 ```bash
 lnxdev-pipeline run PL-C-Check
 ```
+
+## Steps
+
+Board: none. One after another; a step that fails ends the run.
+
+| Step | What it does | ID |
+|---|---|---|
+| `build` | Builds the library and its test | - |
+| `size` | Fails if the program is larger than allowed | - |
+| `unit` | The unit test | - |
+| `memory` | Leaks, and access outside the memory (memcheck) | - |
+| `threads` | Two threads that use the same data without a lock (helgrind) | - |
+| `coverage` | At least 90% of the lines were run by the test | - |

@@ -7,3 +7,14 @@ Lets the real ESP32 crash and hang on purpose, and checks that it names the caus
 ```bash
 lnxdev-pipeline run PL-ESP32-Crash --approved
 ```
+
+## Steps
+
+Board: `BD-ESP32` (real board, needs approval). One after another; a step that fails ends the run.
+
+| Step | What it does | ID |
+|---|---|---|
+| `alive` | The firmware runs | - |
+| `crash` | The report names the function, then the board restarts | `CT-ESP32-003` |
+| `watchdog` | The watchdog finds the function that hangs | `CT-ESP32-004` |
+| `after` | The board works again without help | - |

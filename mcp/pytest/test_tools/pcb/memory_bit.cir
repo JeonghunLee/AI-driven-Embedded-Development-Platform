@@ -1,0 +1,14 @@
+* Bits of LPDDR4 go through a track: 40 ohm at the output, odt at the end inside the memory, 0.8 pF for each pin
+.param z0=40 td=150p odt=40
+V1 source 0 PWL(BITS)
+R1 source start 40
+C1 start 0 0.8p
+T1 start 0 end 0 Z0={z0} TD={td}
+R2 end 0 {odt}
+C2 end 0 0.8p
+.control
+tran 2p 11n
+linearize v(end)
+wrdata result.txt v(end)
+.endc
+.end

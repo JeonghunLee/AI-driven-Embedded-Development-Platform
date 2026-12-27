@@ -14,6 +14,8 @@ _FONT = "font-family=\"system-ui, sans-serif\""
 
 Series = tuple[str, Sequence[float], Sequence[float]]
 
+_LEGEND, _LETTER = 40, 7  # the line and the gap before and after a name in the legend, and the width of a letter
+
 
 def _text(x: float, y: float, value: str, size: int = 12, color: str = _MUTED, anchor: str = "start") -> str:
     return f'<text x="{x:.1f}" y="{y:.1f}" font-size="{size}" fill="{color}" text-anchor="{anchor}">{escape(value)}</text>'
@@ -96,7 +98,7 @@ def line_chart(title: str, x_label: str, y_label: str, series: Sequence[Series],
                 for x, y in zip(xs, ys, strict=True)
             ]
         if len(series) > 1:
-            x = _WIDTH - _RIGHT - 110 * (len(series) - index)
+            x = _WIDTH - _RIGHT - sum(_LEGEND + _LETTER * len(after) for after, _, _ in series[index:])
             body.append(f'<path d="M{x} 40h18" stroke="{COLORS[index]}" stroke-width="3"/>' + _text(x + 24, 44, name))
     return _document(height, title, body)
 

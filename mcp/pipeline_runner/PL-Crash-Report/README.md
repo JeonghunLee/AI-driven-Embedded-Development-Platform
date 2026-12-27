@@ -8,3 +8,15 @@ It needs the tools of the virtual board.
 ```bash
 lnxdev-pipeline run PL-Crash-Report
 ```
+
+## Steps
+
+Board: `BD-Sim-1` (virtual board). One after another; a step that fails ends the run.
+
+| Step | What it does | ID |
+|---|---|---|
+| `build` | Builds the firmware | - |
+| `flash` | Starts it on the virtual board | - |
+| `alive` | It runs before the crash | - |
+| `where` | The processor is in the handler of the fault | - |
+| `address` | The address that does not exist | - |

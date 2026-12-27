@@ -7,3 +7,14 @@ It needs Icarus Verilog, but no FPGA.
 ```bash
 lnxdev-pipeline run PL-FPGA-Check
 ```
+
+## Steps
+
+Board: none. One after another; a step that fails ends the run.
+
+| Step | What it does | ID |
+|---|---|---|
+| `logic` | One part alone: a PWM | `DV-RTL-001` |
+| `fifo` | The connection to the server | `DV-RTL-002`, `DV-RTL-003` |
+| `calculation` | A multiplier behind it, with all inputs | `DV-RTL-004` |
+| `signals` | Records signals inside the FPGA | `DV-RTL-005` |

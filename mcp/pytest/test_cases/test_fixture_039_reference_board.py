@@ -9,7 +9,7 @@ from sub_mcp.equipment.capture_svg import line_chart
 
 from conftest import CTResultRecorder
 from fixtures.fixture_039_reference_board import Fixture039, fixture_039
-from test_tools.board_design import GROUPS, PS_PER_MM, Design, compare, difference
+from test_tools.board_design import GROUPS, PS_PER_MM, Design, compare, difference, longer
 from test_tools.boards import groups
 from test_tools.stackup import RULES
 
@@ -124,19 +124,3 @@ def test_reference_tracks(fixture_039: Fixture039, ct_result: CTResultRecorder) 
         own = Design(design.folder, longer(design.text, "LPDDR4_DQ0", 2))
         problems = [problem for group in GROUPS["AM62A7"] for problem in compare(own, design, group)]
         assert len(problems) == 1 and problems[0].startswith("LPDDR4 byte 0") and problems[0].endswith("LPDDR4_DQ0")
-
-
-def longer(text: str, net: str, more: float) -> str:
-    """Return the layout with a detour in one track."""
-    pieces = [item for item in re.findall(r"\n\t\(segment\n.*?\n\t\)", text, re.DOTALL) if f'"{net}"' in item]
-    piece = max(pieces, key=lambda item: abs(_ends(item)[0][0] - _ends(item)[1][0]) + abs(_ends(item)[0][1] - _ends(item)[1][1]))
-    (x1, y1), (x2, y2) = _ends(piece)
-    length = ((x2 - x1) ** 2 + (y2 - y1) ** 2) ** 0.5
-    side = (((length + more) / 2) ** 2 - (length / 2) ** 2) ** 0.5  # how far the corner of the detour is away
-    corner = f"{(x1 + x2) / 2 - (y2 - y1) / length * side:.6f} {(y1 + y2) / 2 + (x2 - x1) / length * side:.6f}"
-    first, second = re.sub(r"\(end [^)]*\)", f"(end {corner})", piece), re.sub(r"\(start [^)]*\)", f"(start {corner})", piece)
-    return text.replace(piece, first + second)
-
-
-def _ends(piece: str) -> list[tuple[float, float]]:
-    return [tuple(map(float, re.search(rf"\({key} ([-\d.]+) ([-\d.]+)\)", piece).groups())) for key in ("start", "end")]

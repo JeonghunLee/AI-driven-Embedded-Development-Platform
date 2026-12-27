@@ -170,6 +170,22 @@ def pictures_and_examples() -> list[str]:
     return found
 
 
+def steps_of_the_pipelines() -> list[str]:
+    """Return what the script of a pipeline does, and its README does not say: each step, its IDs, and the board."""
+    found = []
+    for script in sorted((ROOT / "mcp/pipeline_runner").glob("PL-*/PL-*.sh")):
+        text = re.sub(r"^\s*#.*$", "", script.read_text(encoding="utf-8"), flags=re.MULTILINE)
+        rows = re.findall(r"^\| `([\w-]+)` \|", page := read(script.parent / "README.md"), re.MULTILINE)
+        steps = re.findall(r"^\s*(?:step|look) +([a-z][\w-]*)", text, re.MULTILINE)
+        ids = set(re.findall(r"\b(?:CI|CD|CT|DV)-[A-Z0-9]+-(?:\d+|\*)", text))
+        board = tomllib.loads(script.with_suffix(".toml").read_text(encoding="utf-8")).get("device")
+        where = script.parent.relative_to(ROOT).as_posix() + "/README.md:"
+        found += [f"{where} the steps are {', '.join(steps)}"] if rows != steps else []
+        found += [f"{where} the ID {name} is missing" for name in sorted(ids) if f"`{name}`" not in page]
+        found += [f"{where} the board {board} is missing"] if board and f"`{board}`" not in page else []
+    return found
+
+
 def problems() -> list[str]:
     commands, found = set(tomllib.loads(read("pyproject.toml"))["project"]["scripts"]), []
     pages = [*ROOT.glob("*.md"), *(ROOT / "docs").rglob("*.md"), *(ROOT / "mcp").rglob("*.md")]
@@ -187,7 +203,7 @@ def problems() -> list[str]:
     found += [f"docs/tools/overview.md: the tool {name} is missing" for name in sorted(tools() - listed)]
     found += [f"docs/tools/overview.md: the tool {name} does not exist" for name in sorted(listed - tools())]
     names = read("docs/specification/cli.md")
-    return found + missing() + options() + specification() + ids_and_counts() + lists_of_the_source() + pictures_and_examples() + [f"docs/specification/cli.md: the command {name} is missing" for name in sorted(commands) if f"| [`{name}`](" not in names.replace("**", "")]
+    return found + missing() + options() + specification() + ids_and_counts() + lists_of_the_source() + steps_of_the_pipelines() + pictures_and_examples() + [f"docs/specification/cli.md: the command {name} is missing" for name in sorted(commands) if f"| [`{name}`](" not in names.replace("**", "")]
 
 
 if __name__ == "__main__":

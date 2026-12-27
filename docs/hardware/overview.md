@@ -116,7 +116,8 @@ An `HW_ID` is one design: the PCB of a board, a module such as a filter, or the 
 
 | HW_ID | What it is | Based on | Changes | Tests |
 |---|---|---|---|---|
-| `HW-AM62A7-001` | Reference board of TI for the AM62A7, as TI publishes it: the start of an own design | - | - | `DV-DRC-006` to `008`, `DV-SIM-010` |
+| `HW-AM62A7-001` | Reference board of TI for the AM62A7, as TI publishes it: the start of an own design | - | - | `DV-DRC-006`, `008`, `DV-ERC-002`, `DV-SIM-010`, `011` |
+| `HW-AM62A7-002` | Own board, made from the reference board of TI for the AM62A7 | `HW-AM62A7-001` | Without HDMI: 47 parts less | `DV-DRC-007`, `009` to `011` |
 | `HW-FIFO-001` | FIFO between an FT2232H and an FPGA, in mcp/pytest/test_tools/fpga/fifo_link.v | - | - | `DV-RTL-002` to `005` |
 | `HW-FILTER-001` | Low-pass filter, the small example in mcp/pytest/test_tools/pcb/filter | - | - | `DV-DRC-001` to `005`, `DV-ERC-001`, `DV-SIM-001`, `003`, `004` |
 | `HW-PWM-001` | PWM in an FPGA, the small example in mcp/pytest/test_tools/fpga/pwm.v | - | - | `DV-RTL-001` |
@@ -126,11 +127,11 @@ An `HW_ID` is one design: the PCB of a board, a module such as a filter, or the 
 Add your own design, or the next version:
 
 ```toml
-[HW-AM62A7-002]
-description = "Own board, from the reference board of TI"
-based_on = "HW-AM62A7-001"
-changes = "Without HDMI"
-tests = ["DV-DRC-008"]
+[HW-AM62A7-003]
+description = "Own board, made from the reference board of TI for the AM62A7"
+based_on = "HW-AM62A7-002"
+changes = "Also without audio"
+tests = ["DV-DRC-010"]
 ```
 
 | Setting | Default | Meaning |
@@ -165,12 +166,13 @@ The rules are in [BOARD_ID, HW_ID, and DV_ID](#board_id-hw_id-and-dv_id).
 ```bash
 lnxdev-board-test run "DV-*"          # all checks of all designs
 lnxdev-board-test run "DV-ERC-*"      # only one kind
-lnxdev-pipeline run PL-PCB-Check      # circuit diagram, layout, simulation, tracks, files for the factory
+lnxdev-pipeline run PL-PCB-Check      # circuit diagram, layout, simulation, tracks, files for the factory; with a small filter
+lnxdev-pipeline run PL-PCB-AM62A7     # the same way with a real board, the one of TI for the AM62A7
 lnxdev-pipeline run PL-FPGA-Check     # the logic of an FPGA, from the inside to the outside
 ```
 
 !!! note "Only when you name them"
-    `lnxdev-board-test run` without an ID runs the tests of boards, `CT-*`. A [GitHub issue](../tools/repeat-tests.md#five-forms) starts all checks of one `HW_ID`, with the form **Hardware Request**, or `PL-PCB-Check` and `PL-FPGA-Check` with the form **Pipeline Request**.
+    `lnxdev-board-test run` without an ID runs the tests of boards, `CT-*`. A [GitHub issue](../tools/repeat-tests.md#five-forms) starts all checks of one `HW_ID`, with the form **Hardware Request**, or `PL-PCB-Check`, `PL-PCB-AM62A7`, and `PL-FPGA-Check` with the form **Pipeline Request**.
 
 | Where | What |
 |---|---|

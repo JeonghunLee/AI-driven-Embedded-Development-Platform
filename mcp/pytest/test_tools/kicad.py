@@ -120,11 +120,19 @@ class KiCad:
         size = f'width="{WIDTH}" height="{WIDTH * (bottom - top) / (right - left):.0f}" viewBox="{left:.2f} {top:.2f} {right - left:.2f} {bottom - top:.2f}"'
         return re.sub(r'width="[^"]+" height="[^"]+" viewBox="[^"]+"', size, svg[svg.index("<svg") :], count=1)
 
-    def factory_files(self, file: Path) -> Path:
+    def set_rules(self, file: Path, clearance: float, track: float, hole: float, edge: float, ignore: tuple[str, ...] = ()) -> None:
+        """Write the smallest distance, track, hole, and distance to the edge in mm that the factory can make beside a layout. The DRC uses them."""
+        rules = {"min_clearance": clearance, "min_track_width": track, "min_through_hole_diameter": hole, "min_hole_clearance": clearance, "min_hole_to_hole": clearance, "min_copper_edge_clearance": edge}
+        settings = {"board": {"design_settings": {"rules": rules, "rule_severities": dict.fromkeys(ignore, "ignore")}},
+                    "net_settings": {"classes": [{"name": "Default", "clearance": clearance, "track_width": track, "via_diameter": 0.45, "via_drill": hole}], "meta": {"version": 4}},
+                    "meta": {"filename": f"{file.stem}.kicad_pro", "version": 3}}  # fmt: skip
+        file.with_suffix(".kicad_pro").write_text(json.dumps(settings), encoding="utf-8")
+
+    def factory_files(self, file: Path, layers: str = LAYERS) -> Path:
         """Make a folder with <name>-F_Cu.gbr and so on, <name>.drl, and <name>.zip for the manufacturer."""
         folder = self._new_folder()
         target = f"{folder}{os.sep}"
-        self._cli("pcb", "export", "gerbers", "--layers", LAYERS, "--use-drill-file-origin", "--no-protel-ext", "-o", target, str(file), folder=file.parent)  # fmt: skip
+        self._cli("pcb", "export", "gerbers", "--layers", layers, "--use-drill-file-origin", "--no-protel-ext", "-o", target, str(file), folder=file.parent)  # fmt: skip
         self._cli("pcb", "export", "drill", "--drill-origin", "plot", "--excellon-units", "mm", "--excellon-zeros-format", "decimal", "-o", target, str(file), folder=file.parent)  # fmt: skip
         files = sorted(folder.iterdir())
         with zipfile.ZipFile(folder / f"{file.stem}.zip", "w", zipfile.ZIP_DEFLATED) as archive:

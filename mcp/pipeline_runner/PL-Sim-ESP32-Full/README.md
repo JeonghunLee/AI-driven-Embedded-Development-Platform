@@ -7,3 +7,13 @@ lnxdev-pipeline run PL-Sim-ESP32-Full
 ```
 
 A mistake in the firmware is found here, before a real board is needed: the tests talk to the firmware that runs in QEMU.
+
+## Steps
+
+Board: `BD-Sim-ESP32` (virtual board). One after another; a step that fails ends the run.
+
+| Step | What it does | ID |
+|---|---|---|
+| `build` | CI: builds the firmware and keeps it | `CI-ESP32-002` |
+| `flash` | CD: starts this build in QEMU | `CD-ESP32-002` |
+| `test` | CT: the UART | `CT-UART-002`, `CT-UART-003` |

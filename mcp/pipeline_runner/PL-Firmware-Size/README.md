@@ -7,3 +7,14 @@ It needs `binutils-arm-none-eabi`. For your project, change the name of the ELF 
 ```bash
 lnxdev-pipeline run PL-Firmware-Size
 ```
+
+## Steps
+
+Board: none. One after another; a step that fails ends the run.
+
+| Step | What it does | ID |
+|---|---|---|
+| `build` | Builds the firmware | - |
+| `size` | Fails if it is larger than allowed | - |
+| `symbols` | The start of the firmware is there | - |
+| `sections` | The parts of the file, for the log | - |

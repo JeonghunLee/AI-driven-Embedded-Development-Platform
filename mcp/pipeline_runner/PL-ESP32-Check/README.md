@@ -9,3 +9,15 @@ firmware goes on afterwards. A pause before the steps gives the board time.
 lnxdev-pipeline run PL-ESP32-Check --approved                             # once
 lnxdev-pipeline run PL-ESP32-Check --approved --repeat 20 --interval 5    # 20 times, with 5 seconds between two runs
 ```
+
+## Steps
+
+Board: `BD-ESP32` (real board, needs approval). One after another; a step that fails ends the run.
+
+| Step | What it does | ID |
+|---|---|---|
+| `alive` | The firmware runs | - |
+| `echo` | USB-UART works in both directions | - |
+| `memory` | The free memory, asked on the UART | - |
+| `jtag` | USB-JTAG works | `CT-JTAG-001`, `CT-JTAG-002`, `CT-JTAG-004` |
+| `after-jtag` | The firmware goes on after JTAG | - |
