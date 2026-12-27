@@ -1,0 +1,74 @@
+{
+  "run_id": "20261228-012832-CD-ESP32-001",
+  "server": "Server-JH",
+  "kind": "ci-cd",
+  "pipeline": "CD-ESP32-001",
+  "test_id": "",
+  "fixture_mode": "",
+  "board": "HIL BD-ESP32",
+  "target_board": "BD-ESP32",
+  "equipment": "none",
+  "hw_ids": [],
+  "source": "not in Git yet",
+  "environment": {
+    "Server": "Server-JH",
+    "Server OS": "Ubuntu 24.04.3 LTS, x86_64, kernel 6.6.87.2-microsoft-standard-WSL2",
+    "Server hardware": "Intel(R) Core(TM) i7-9750H CPU @ 2.60GHz, 12 threads, 16 GiB, WSL on a Windows PC",
+    "Server software": "v0.16.1 + 14 commits (2ccf2d7)",
+    "**BOARD_ID**": "BD-ESP32",
+    "HW_ID": "-",
+    "Source of the board": "not in Git yet",
+    "Equipment": "none",
+    "Fixture Mode": "hil"
+  },
+  "interval_seconds": 0,
+  "builds": {
+    "CD-ESP32-001": "CI-ESP32-001@build-1a26524a"
+  },
+  "ci_cd": {
+    "CD-ESP32-001": {
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 3.1,
+      "build": "CI-ESP32-001@build-1a26524a",
+      "description": "Firmware onto the real ESP32, through JTAG"
+    }
+  },
+  "started": "2026-12-28T01:28:32+09:00",
+  "ended": "2026-12-28T01:28:35+09:00",
+  "total_seconds": 3.3,
+  "last_run_seconds": 3.3,
+  "statistics": {
+    "runs": 1,
+    "failed_runs": 0,
+    "failure_percent": 0.0,
+    "lowest_percent": 0,
+    "highest_percent": 79.3,
+    "failures_by_step": {}
+  },
+  "failed_steps": [],
+  "last_run": [
+    {
+      "step": "deploy.CD-ESP32-001.flash",
+      "status": "passed",
+      "seconds": 3.1,
+      "values": {},
+      "started": "2026-12-28T01:28:32+09:00",
+      "log": "run-001-deploy-CD-ESP32-001.flash.log",
+      "json": "run-001-deploy-CD-ESP32-001.flash.json",
+      "tests": []
+    },
+    {
+      "step": "deploy.CD-ESP32-001.boot",
+      "status": "passed",
+      "seconds": 0.0,
+      "values": {},
+      "started": "2026-12-28T01:28:35+09:00",
+      "log": "run-001-deploy-CD-ESP32-001.boot.log",
+      "json": "run-001-deploy-CD-ESP32-001.boot.json",
+      "tests": []
+    }
+  ],
+  "tests": {}
+}
