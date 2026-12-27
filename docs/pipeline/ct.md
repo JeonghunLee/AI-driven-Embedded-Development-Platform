@@ -8,25 +8,40 @@
 
 ```mermaid
 flowchart LR
-    BOARD["Board with <br/> the build of CD"] --> T["TEST <br/> steps and CT_ID"]
+    subgraph REQ["REQUEST: one of these"]
+        RA["AI Agent <br/> through SSH"]
+        RG["GitHub Issue <br/> label id:CT-UART-001"]
+        RP["Pipeline command <br/> lnxdev-pipeline, or <br/> lnxdev-board-test"]
+    end
+    RA & RG & RP --> MAIN["MAIN MCP <br/> registers the job, <br/> gives the board"]
+    MAIN -.- SUB["Sub MCPs <br/> left out here"]
+    MAIN ==>|board is reserved| T["TEST <br/> steps and CT_ID"]
+    BOARD["Board with <br/> the build of CD"] --> T
     T -->|again| T
     T -->|failed| A["Look for the cause <br/> 1. dmesg <br/> 2. /proc, /sys <br/> 3. own checks"]
     T -->|passed| R["Report"]
     A --> R
+    R -->|result| MAIN
 
     classDef entry fill:#1c7ed633,stroke:#1c7ed6,stroke-width:2px
     classDef build fill:#7048e833,stroke:#7048e8,stroke-width:2px
     classDef result fill:#2f9e4433,stroke:#2f9e44,stroke-width:2px
     classDef focus fill:#f08c0066,stroke:#f08c00,stroke-width:4px,font-weight:bold
-    class BOARD entry
-    class T focus
-    class A build
+    classDef skip fill:none,stroke:#868e96,stroke-dasharray:5 5
+    class SUB skip
+    class BOARD,RA,RG,RP entry
+    class MAIN focus
+    class T,A build
     class R result
+    style REQ fill:#1c7ed611,stroke:#1c7ed6,stroke-width:2px
 ```
 
 !!! info "How to read the picture"
     | In the picture | Meaning |
     |---|---|
+    | **Request** | An agent asks with `run_test` for one test, or with `run_pipeline`; an issue with its label, and you with a command |
+    | **Main MCP** | Takes every request, no matter who asks. It registers the job and lets it start when nothing that it needs is in use; otherwise the request waits or is refused |
+    | Sub MCPs, dotted | Left out: a pipeline runs its steps itself. The Sub MCPs of its area only show the status `pipeline` |
     | **Again** | While the build stays the same, only CT runs: `lnxdev-pipeline run hello -n 100 -c` |
     | **Look for the cause** | Automatically, in this order, see [Kernel Analysis](../linux-analysis.md#kernel-analysis) |
     | Report | How often each test failed, with the errors and warnings |
@@ -61,6 +76,7 @@ flowchart LR
 
 ```mermaid
 flowchart LR
+    ASK["REQUEST <br/> AI Agent, GitHub Issue, <br/> or command"] --> MAIN["MAIN MCP"] --> CI
     CI["CI-ESP32-002 <br/> build"] --> CD["CD-ESP32-002 <br/> start in QEMU"]
     CD --> CT["CT-UART-002, CT-UART-003 <br/> mode mock"]
     CT <-->|UART| FW["Your firmware <br/> on the virtual ESP32"]
@@ -70,7 +86,7 @@ flowchart LR
     classDef step fill:#e3f2fd,stroke:#1565c0,color:#0d47a1
     classDef board fill:#e8f5e9,stroke:#2e7d32,color:#1b5e20
     classDef bug fill:#ffebee,stroke:#c62828,color:#b71c1c
-    class CI,CD,CT step
+    class ASK,MAIN,CI,CD,CT step
     class FW board
     class BUG bug
 ```

@@ -8,7 +8,15 @@
 
 ```mermaid
 flowchart LR
-    SRC["Source"] --> B["BUILD"]
+    subgraph REQ["REQUEST: one of these"]
+        RA["AI Agent <br/> through SSH"]
+        RG["GitHub Issue <br/> label ci:CI-ESP32-001"]
+        RP["Pipeline command <br/> lnxdev-pipeline run <br/> CI-ESP32-001"]
+    end
+    RA & RG & RP --> MAIN["MAIN MCP <br/> registers the job, <br/> no board needed"]
+    MAIN -.- SUB["Sub MCPs <br/> left out here"]
+    MAIN ==>|start| B["BUILD"]
+    SRC["Source"] --> B
     B --> C["Check the build <br/> size, unit test, memory"]
     C --> ID["Kept build <br/> for CD"]
 
@@ -16,15 +24,21 @@ flowchart LR
     classDef build fill:#7048e833,stroke:#7048e8,stroke-width:2px
     classDef result fill:#2f9e4433,stroke:#2f9e44,stroke-width:2px
     classDef focus fill:#f08c0066,stroke:#f08c00,stroke-width:4px,font-weight:bold
-    class SRC entry
-    class B focus
-    class C build
+    classDef skip fill:none,stroke:#868e96,stroke-dasharray:5 5
+    class SUB skip
+    class SRC,RA,RG,RP entry
+    class MAIN focus
+    class B,C build
     class ID result
+    style REQ fill:#1c7ed611,stroke:#1c7ed6,stroke-width:2px
 ```
 
 !!! info "How to read the picture"
     | In the picture | Meaning |
     |---|---|
+    | **Request** | An agent asks with `run_pipeline` or [`build_project`](../tools/sub-mcp.md#build-mcp), an issue with its label, and you with the command |
+    | **Main MCP** | Takes every request, no matter who asks. It registers the job and lets it start when nothing that it needs is in use; otherwise the request waits or is refused |
+    | Sub MCPs, dotted | Left out: a pipeline runs its steps itself. The Sub MCPs of its area only show the status `pipeline` |
     | **Build** | The [toolchain](../toolchains.md) turns the source into firmware or a program |
     | Check the build | What can be found without a board, in seconds |
     | Kept build | CI keeps the build, so that [CD needs nothing else](overview.md#from-ci-to-cd) |

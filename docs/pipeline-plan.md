@@ -10,6 +10,7 @@
 
 ```mermaid
 flowchart LR
+    P0["REQUEST <br/> AI Agent, issue, command"] --> PM["MAIN MCP"] --> P1
     P1["Build"] --> P2["Deploy"] --> P3["Flash"] --> P4["POWER ON <br/> RESET"]
     P4 -->|boot log| P5["UART analysis <br/> log, commands"]
     P5 -->|boot finished| P6["SSH analysis"]
@@ -20,14 +21,15 @@ flowchart LR
     classDef entry fill:#1c7ed633,stroke:#1c7ed6,stroke-width:2px
     classDef result fill:#2f9e4433,stroke:#2f9e44,stroke-width:2px
     classDef focus fill:#f08c0033,stroke:#f08c00,stroke-width:4px,font-weight:bold
-    class P7,P8 entry
-    class P1,P2,P3,P5,P6 result
-    class P4 focus
+    class P0,P7,P8 entry
+    class P1,P2,P3,P4,P5,P6 result
+    class PM focus
 ```
 
 !!! info "How to read the picture"
     | In the picture | Meaning |
     |---|---|
+    | **Request**, then **Main MCP** | An AI agent, a GitHub issue, or a command asks. The Main MCP registers the run and gives the board |
     | Build to reset | The new firmware gets onto the board and starts |
     | **UART, then SSH** | UART works from the first moment, SSH only after Linux has started |
     | Local LLM | Sorts the failures, so that the AI agent reads one report and not all logs |
@@ -45,8 +47,10 @@ An AI agent reaches the target board in **two ways**: **1. through a pipeline**,
 
 ```mermaid
 flowchart LR
-    A["AI AGENT <br/> chooses the way"] -->|"1. known steps"| P["Pipeline <br/> fast repetition"]
-    A -->|"2. new question"| M["Main MCP"] --> S["Sub MCP <br/> single job"]
+    A["AI AGENT <br/> chooses the way"] -->|SSH| M["MAIN MCP"]
+    G["GitHub Issue, <br/> command, cron"] -->|"only 1."| M
+    M -->|"1. known steps"| P["Pipeline Runner <br/> fast repetition"]
+    M -->|"2. new question"| S["Sub MCP <br/> single job"]
     P --> I["Test Interface"]
     S --> I
     I --> T["Target Board"]
@@ -55,9 +59,9 @@ flowchart LR
     classDef entry fill:#1c7ed633,stroke:#1c7ed6,stroke-width:2px
     classDef result fill:#2f9e4433,stroke:#2f9e44,stroke-width:2px
     classDef focus fill:#f08c0033,stroke:#f08c00,stroke-width:4px,font-weight:bold
-    class A focus
-    class P,M,S,I result
-    class T,E entry
+    class M focus
+    class P,S,I result
+    class A,G,T,E entry
 ```
 
 | Phase | 1. Pipeline | 2. Sub MCP |
@@ -495,6 +499,7 @@ CI and CD run once for each new build. **While the build stays the same, only CT
 
 ```mermaid
 flowchart LR
+    C0["REQUEST <br/> AI Agent, issue, command"] --> CM["MAIN MCP"] --> C2
     C1["New commit <br/> on main"] --> C2["CI <br/> build"] --> C3["CD <br/> flash"] --> C4["CT <br/> TESTS AGAIN <br/> AND AGAIN"]
     C4 -->|"same build: <br/> only CT"| C4
     C4 -->|new failure| C5["Local LLM <br/> sorts, reports"] --> C6["AI Agent <br/> root cause"]
@@ -502,12 +507,12 @@ flowchart LR
     classDef entry fill:#1c7ed633,stroke:#1c7ed6,stroke-width:2px
     classDef result fill:#2f9e4433,stroke:#2f9e44,stroke-width:2px
     classDef focus fill:#f08c0033,stroke:#f08c00,stroke-width:4px,font-weight:bold
-    class C1,C5,C6 entry
-    class C2,C3 result
-    class C4 focus
+    class C0,C1,C5,C6 entry
+    class C2,C3,C4 result
+    class CM focus
 ```
 
-The Main MCP compares the build before every run and starts only what is needed:
+The Pipeline Runner compares the build before every run and starts only what is needed:
 
 | Build | Firmware on the board | Runs |
 |---|---|---|

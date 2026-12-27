@@ -8,24 +8,45 @@
 
 ```mermaid
 flowchart LR
+    subgraph REQ["REQUEST: one of these"]
+        RA["AI Agent <br/> through SSH"]
+        RG["GitHub Issue <br/> label test:repeat"]
+        RP["Pipeline command <br/> lnxdev-pipeline, also cron"]
+    end
+    RA & RG & RP --> MAIN["MAIN MCP <br/> registers the job, <br/> gives the board"]
+    MAIN -.- SUB["Sub MCPs <br/> left out here"]
+    MAIN ==>|start| CI
     SRC["Source"] --> CI
     subgraph PIPE["PIPELINE_ID: any combination"]
         CI["CI_ID <br/> build and verify"]
         CI -->|build| CD["CD_ID <br/> deploy and flash"]
         CD -->|running <br/> board| CT["CT_ID <br/> test the board, <br/> once or many times"]
     end
-    CT -->|results| REP["REPORT"]
+    CT -->|results| REP["REPORT <br/> RUN_ID"]
+    REP -->|result| MAIN
 
     classDef entry fill:#1c7ed633,stroke:#1c7ed6,stroke-width:2px
     classDef build fill:#7048e833,stroke:#7048e8,stroke-width:2px
     classDef result fill:#2f9e4433,stroke:#2f9e44,stroke-width:2px
     classDef focus fill:#f08c0066,stroke:#f08c00,stroke-width:4px,font-weight:bold
-    class SRC entry
-    class CI,CD build
-    class CT focus
+    classDef skip fill:none,stroke:#868e96,stroke-dasharray:5 5
+    class SUB skip
+    class SRC,RA,RG,RP entry
+    class CI,CD,CT build
+    class MAIN focus
     class REP result
-    style PIPE fill:#f08c0011,stroke:#f08c00,stroke-dasharray:5 5
+    style PIPE fill:#7048e811,stroke:#7048e8,stroke-dasharray:5 5
+    style REQ fill:#1c7ed611,stroke:#1c7ed6,stroke-width:2px
 ```
+
+!!! info "Who asks: always through the Main MCP"
+    | Request from | How it reaches the Main MCP | Example |
+    |---|---|---|
+    | **AI Agent** | Through SSH, with an MCP tool or the command | `run_pipeline("Board-ESP32")` |
+    | **GitHub Issue** | The program `lnxdev-mcp-issues` on the server brings the request, see [GitHub Issue-driven Workflow](../tools/repeat-tests.md) | Labels `pipeline:Board-ESP32` and `test:repeat` |
+    | **Pipeline command** | You in a terminal, or cron. The command registers itself at the Main MCP | `lnxdev-pipeline run Board-ESP32` |
+
+    The **Main MCP** registers each job with its `RUN_ID`, gives a board to only one job at a time, and knows the results of all of them. The Sub MCPs are left out in the picture: a pipeline runs its steps itself.
 
 !!! info "How to read the picture"
     | Stage | Question | Ends with |
