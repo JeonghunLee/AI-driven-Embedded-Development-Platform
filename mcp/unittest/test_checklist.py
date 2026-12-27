@@ -103,6 +103,7 @@ def test_settings(monkeypatch, tmp_path, wsl):
     connected = [adapter("0403:6010", "FT2232H"), adapter("10c4:ea60", ports=[str(port)]), adapter("1a86:7523")]
     monkeypatch.setattr(check_settings, "load_config", lambda: SimpleNamespace(devices=devices))
     monkeypatch.setattr(check_settings, "load_pipelines", lambda: ({}, {"broken": "no steps"}))
+    monkeypatch.setattr(check_settings, "load_ids", lambda: ({}, {}, {"CI-A-001": "no firmware"}))
     monkeypatch.setattr(check_settings, "read_adapters", lambda: connected)
     monkeypatch.setattr(check_settings, "in_wsl", lambda: wsl)
     monkeypatch.setattr(server_info, "usb_error", lambda usb_id, number: "" if usb_id == "0403:6010" else "missing")
@@ -111,4 +112,4 @@ def test_settings(monkeypatch, tmp_path, wsl):
     assert "[x] ft2232" in lines["ft2232"] and "[ ] gone" in lines["gone"] and "Not connected" in lines["gone"]
     assert "[x] board-a" in lines["board-a"] and "USB-UART" in lines["board-a"] and "[x] sim-1" in lines["sim-1"]
     assert "Not in the settings" in lines["1a86:7523"] and "10c4:ea60" not in lines  # the board uses this one
-    assert "no steps" in lines["broken"] and ("usbipd attach" in text) == wsl
+    assert "no steps" in lines["broken"] and "no firmware" in lines["CI-A-001"] and ("usbipd attach" in text) == wsl
