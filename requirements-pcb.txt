@@ -1,0 +1,5 @@
+# Python packages of the PCB tools: impedance of tracks, and reading of PDF files.
+# scripts/setup_pcb_tools.sh installs them into an environment of their own, mcp/tools/pcb-calculation.
+numpy>=2,<3
+scipy>=1.14,<2
+pypdf>=5,<7

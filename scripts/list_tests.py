@@ -1,4 +1,4 @@
-"""Write the supported tests and pipelines into the forms "Test Request" and "Pipeline Request", every CI_ID, CD_ID, and HW_ID into theirs and into the documentation, and the programs of the checklist into Install Tools.
+"""Write the supported tests and pipelines into the forms "Test Request" and "Pipeline Request", every CI_ID, CD_ID, and HW_ID into theirs and into the documentation, and the programs of the checklist into Install Tools and requirements-apt.txt.
 
     python scripts/list_tests.py          # after a change in mcp/pytest/ or of the pipelines
     python scripts/list_tests.py --check  # only tell whether something is missing
@@ -22,6 +22,7 @@ CI_CD_FORM = FORM.with_name("ci_cd_request.yml")
 PIPELINE_PAGES = ROOT / "docs" / "pipeline"
 PAGES = [ROOT / "docs" / "test-framework", ROOT / "docs" / "hardware"]
 TOOLS = ROOT / "docs" / "install-tools.md"
+PACKAGES = ROOT / "requirements-apt.txt"
 GROUPS = {
     "FTDI": "Adapters with an FT2232H, FT4232H, or FT232H, such as an ESP-Prog: the chip, SPI, I2C, JTAG, GPIO, and UART",
     "DIGILENT": "Analog Discovery 2: oscilloscope, logic analyzer, generators, and supplies",
@@ -109,6 +110,24 @@ def tool_table(kind: str) -> str:
     return "\n".join(lines)
 
 
+def package_list() -> str:
+    """Return the packages of Ubuntu, in the same groups as in the checklist."""
+    lines, group = [
+        "# Packages of Ubuntu that the server uses. Written by scripts/list_tests.py from mcp/main_mcp/checklist.py: do not edit it by hand.",
+        "# Only what is missing:  lnxdev-config --check --install",
+        "# All of them:           sed 's/#.*//' requirements-apt.txt | xargs sudo apt install --no-install-recommends",
+    ], ""  # fmt: skip
+    for item in ITEMS:
+        if item.package:
+            if item.group != group:
+                lines += ["", f"# {item.group}"]
+            group = item.group
+            if item.repository:
+                lines.append(f"# first: sudo add-apt-repository {item.repository}")
+            lines.append(f"{item.package}  # " + (f"{item.name}: " if item.name != item.package else "") + item.purpose)
+    return "\n".join(lines) + "\n"
+
+
 def short_list(names: list[str]) -> str:
     """Return sorted TEST_IDs, with "to" only between numbers that follow each other."""
     runs: list[list[str]] = []
@@ -192,6 +211,7 @@ def updated(root: Path = ROOT) -> dict[Path, str]:
         texts[path] = re.sub(r"(<!-- hw-ids -->\n).*?(<!-- /hw-ids -->)", lambda match: f"{match[1]}\n{hw_table(root)}\n\n{match[2]}", texts[path], flags=re.DOTALL)
     texts[TOOLS] = re.sub(r"(<!-- tools:(\w+) -->\n).*?(<!-- /tools:\2 -->)",
                           lambda match: f"{match[1]}\n{tool_table(match[2])}\n\n{match[3]}", TOOLS.read_text(encoding="utf-8"), flags=re.DOTALL)  # fmt: skip
+    texts[PACKAGES] = package_list()
     return texts
 
 

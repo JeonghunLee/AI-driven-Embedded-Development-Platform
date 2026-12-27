@@ -85,7 +85,7 @@ PYTHON
     logged fastcap cmake --build fastcap/build -j "$jobs"
     cp fastcap/build/fastcap fastcap/build/cubegen "$tools/"
     [[ -x "$tools/pcb-calculation/bin/python" ]] || logged copper python3 -m venv "$tools/pcb-calculation"
-    logged copper "$tools/pcb-calculation/bin/python" -m pip install --quiet 'numpy>=2,<3' 'scipy>=1.14,<2' 'pypdf>=5,<7'
+    logged copper "$tools/pcb-calculation/bin/python" -m pip install --quiet -r "$source/requirements-pcb.txt"
     write pcb-python "exec \"$tools/pcb-calculation/bin/python\" \"\$@\""
 }
 

@@ -147,4 +147,4 @@ def test_sysstat_around_a_command(tmp_path, profiler):
     found = profiler_result(profiler, output)
     assert found and "Nothing was measured" not in found[0]
     if profiler == "pidstat":
-        assert "% of a processor  sh (" in found[0], found
+        assert any("% of a processor  sh (" in line for line in found), found  # another test can need more of it

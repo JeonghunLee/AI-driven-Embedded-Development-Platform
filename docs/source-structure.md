@@ -40,6 +40,7 @@ MCP-based-Linux-Development-Server/
 ├── .vscode/tasks.json     # VS Code Tasks
 ├── .github/               # CI, site and release, issue and pull request templates
 ├── AGENTS.md              # rules for all AI agents; CLAUDE.md loads it
+├── requirements*.txt       # packages of Ubuntu and Python, see Install Tools
 └── pyproject.toml         # version, dependencies, and commands
 ```
 

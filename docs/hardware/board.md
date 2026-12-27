@@ -110,8 +110,21 @@ Only `price` needs the address, for the shipping:
 | Manufacturer | Connection | What a program can do | Access |
 |---|---|---|---|
 | **PCBWay**, used here | [API for partners](https://api-partner.pcbway.com/) | Price, shopping cart, cancel, payment, and state of the production; each is a call of its own | Ask PCBWay for it |
-| JLCPCB, **Planned** | [API](https://api.jlcpcb.com/) | Price, order, and state of the production | Register and apply; free |
-| Aisler, **Planned** | [Plugin for KiCad](https://github.com/AislerHQ/PushForKiCad) | Uploads the files; you order on the website | None stated |
+| **Any other**, such as JLCPCB or Aisler | [By hand](#order-from-another-manufacturer) on its website | Makes and checks the files. You upload them | Your account there |
+
+!!! question "Why only PCBWay"
+    | Manufacturer | Reason |
+    |---|---|
+    | JLCPCB | It has an [API](https://api.jlcpcb.com/), but only for accounts that have applied for it. It can be added when you have one |
+    | Aisler | No public API. Its [plugin for KiCad](https://github.com/AislerHQ/PushForKiCad) uploads to an address that is not documented, so it can change at any time, and it cannot be tested without sending a design |
+
+### Order from Another Manufacturer
+
+The files are the same for every manufacturer, so only the upload is by hand:
+
+1. Check the design and make the files: `lnxdev-pipeline run PCB-Check`, or for your own board the steps of [PCB Layout](layout.md).
+2. Look once more at size, layers, and holes. This sends nothing: `lnxdev-pcb-order look board.zip`
+3. Upload the `.zip` on the website, and compare the size and the number of layers there with step 2.
 
 !!! danger "A program never pays"
     An order costs money and cannot be taken back once the production has started. The pipeline stops at the shopping cart, and a person checks the price, the files, and the address. The keys of the API stay on the server.

@@ -4,7 +4,7 @@ Programs for pipelines and MCPs that are not packages of the system, one folder 
 `gcc-arm-14.2/`. Programs directly in this folder are found by pipelines. For a toolchain, add its `bin` folder to `tools`
 in `mcp/pipeline_runner/pipeline_runner.toml`. The programs are installed on the server and not in Git.
 
-These come from Ubuntu with `sudo apt install <package>`:
+These come from Ubuntu with `sudo apt install <package>`. All packages of the server are in `requirements-apt.txt` of the repository:
 
 | Package | Used by |
 | :--- | :--- |

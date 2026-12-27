@@ -149,6 +149,24 @@ flowchart LR
     | Same CI_ID, CD_ID, TEST_ID | The test that has found the bug must pass now, as often as it was repeated before |
     | Failed again | The root cause was wrong or not complete. The bug stays open and gets another `PATCH_ID` |
 
+### Example: A Bug on a Real Board
+
+Tried on 2026-12-27 with a real ESP32 on an ESP-Prog, through UART and JTAG. A mistake was written into a **copy** of its test firmware: the counter leaves out every fourth number.
+
+| Step | ID | Result |
+|---|---|---|
+| 1. Build and flash the good firmware | `CI-ESP32-001`, `CD-ESP32-001` | Passed |
+| 2. Test it | `CT-UART-002`, `CT-UART-003`, `CT-JTAG-*`, `CT-ESP32-*` | 12 tests passed |
+| 3. Build and flash the one with the mistake | The same `CI_ID` and `CD_ID` | Passed: it builds and starts, so CI and CD do not see the mistake |
+| 4. Test it | `CT-UART-003` | **Failed**: `3, 5, 6, 7, 9, 10`, so 4 and 8 are missing |
+| 5. Write down the cause | `BUG-UART-001` | `main.c`, line 31: adds 2 instead of 1 |
+| 6. Propose the change | `PATCH-UART-001` | Approved by the user |
+| 7. Build, flash, and test again | The same IDs | **Passed**: the patch is `verified`, the bug is `closed` |
+| 8. Go back to the first build | `CD-ESP32-001@<build>` | Passed, without building it again |
+
+!!! success "What this shows"
+    A firmware can build and start, and still be wrong. Only CT has found it, and the same test has proven the patch. The virtual ESP32 (`Sim-ESP32`) finds the same mistake without a board.
+
 ### What Belongs to Which ID
 
 | Result | Of | Where | State |

@@ -442,8 +442,8 @@ An AI agent writes a pipeline as soon as it needs the same steps more than once,
 | Control | With the command, or through MCP: `get_pipelines` lists the definitions, `run_pipeline` starts a run, `get_pipeline_result` returns its result, and `stop_pipeline` ends it |
 | Statistics | Time and success rate are kept for each pipeline and step |
 
-!!! warning "The approval belongs to the content"
-    The Main MCP saves the checksum of an approved definition and refuses a changed one on a real board until the user approves it again.
+!!! warning "The approval belongs to one run"
+    An AI agent asks before each pipeline on a real board, and names the pipeline and the number of runs. If the pipeline has changed since then, it asks again. The Main MCP does not compare the content.
 
 ## Repeated Tests
 
@@ -473,7 +473,7 @@ Repeated tests are the main work of the local LLM.
 
     **After a failure**, the kernel of the board is asked on its UART console, also about its network, before SSH is tried, see [Linux Analysis](linux-analysis.md#console-first). If the console asks for a login, the password comes from a file.
 
-    **Planned:** pipelines of the AI agents with an approval of the definition. A step names a building block with its `CI_ID`, `CD_ID`, or `TEST_ID`, so the format with `use` is not needed. Today the Main MCP already registers every run and keeps two runs off the same board. `lnxdev-main_mcp status` shows the current step and which Sub MCPs have the status `pipeline`.
+    A step names a building block with its `CI_ID`, `CD_ID`, or `TEST_ID`. The Main MCP registers every run and keeps two runs off the same board. `lnxdev-main_mcp status` shows the current step and which Sub MCPs have the status `pipeline`.
 
 ### Continuous Test
 
