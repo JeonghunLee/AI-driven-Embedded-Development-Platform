@@ -150,39 +150,232 @@ A pipeline locks its **instruments** itself in all three cases: with the command
 
 <br/>
 
-1. Open `~/workspace/mcp/configs/devices.toml`, or `pytest.test_equipments.<name>.toml` for an instrument, on the Linux development server. The [installation](../mcp-server.md#install-from-the-repository) has created them.
+**Every server is different**: it has other boards, other instruments, and other serial ports. So each server has its own settings, and nothing on this page can be copied without a look at your own devices.
 
-2. List your devices. Changes apply to the next tool call.
+| | Server A | Server B | Server C |
+|---|---|---|---|
+| **Boards** | `Board-ESP32` | `Board-STM32`, `Board-Linux` | Only the virtual board `sim-1` |
+| **Connected through** | FTDI adapter: JTAG and UART | ST-Link; UART and SSH | Nothing |
+| **Instruments** | FTDI adapter, Digilent | Power supply with a network address | None |
+| **Files with entries** | `devices.toml`, `...ftdi.toml`, `...digilent.toml` | `devices.toml`, `...power_supply.toml` | `devices.toml` |
+
+!!! info "The names are examples"
+    Name your boards `Board-<name>`, for example after the processor. The name may contain letters, digits, `.`, `_`, and `-`, and can be used only once on a server. Everything that belongs to a board has the same name, see [Check Workspace](../workspace.md).
+
+### Where the Settings Are
+
+All of them are on the server in `~/workspace/mcp/configs/`. The [installation](../mcp-server.md#install-from-the-repository) has created the files:
+
+| File | Content |
+|---|---|
+| **`devices.toml`** | Boards; it grows with every board |
+| **`Board-<name>.cfg`** | OpenOCD: the debug probe and the processor of one board. Only for boards with JTAG or SWD |
+| **`pytest.test_equipments.<kind>.toml`** | Instruments, one file for each kind: `saleae`, `digilent`, `ftdi`, `power_supply`, `wifi_sniffer` |
+| `server.toml` | Everything else: the [names of the folders](../workspace.md#folder-names), the [local LLM](local-llm.md), and [repeated tests](repeat-tests.md) |
+
+!!! warning "Keep the real files private"
+    They describe internal equipment, so do not commit them. An update of the server never changes them. Set `LNXDEV_MCP_CONFIG` to use another path.
+
+### Step 1: See What Is Connected
+
+Connect the devices, and ask the server. This only looks and writes nothing:
+
+```bash
+lnxdev-config                    # USB adapters and instruments, and the entries for them
+ls -l /dev/serial/by-id/         # serial ports, with names that stay the same
+lsusb                            # vendor:product of each USB device, for usb_id
+```
+
+!!! tip "Use the name in `/dev/serial/by-id/`"
+    `/dev/ttyUSB0` can become `/dev/ttyUSB1` after a restart or when another cable is connected. Then the server talks to the **wrong board**. The long name belongs to the adapter and stays.
+
+### Step 2: Write the Entries
+
+Take the way that fits your server:
+
+| Your server | Way |
+|---|---|
+| It is like one of the examples | `lnxdev-config --example`, then change the values that it names |
+| USB adapters and instruments are connected | `lnxdev-config --write` finds them and adds their entries |
+| Anything else | Write the entry by hand, with the tabs below |
+
+```bash
+lnxdev-config --example                                    # list: Board-ESP32, Board-STM32, Board-Linux, Board-Bench, ...
+lnxdev-config --example Board-STM32                        # only show
+lnxdev-config --example Board-STM32 --write                # add it
+lnxdev-config --write --board Board-STM32=/dev/ttyUSB0     # add a board with its UART
+```
+
+None of them changes an entry that exists. An example also adds its pipeline in `mcp/pipeline_runner/`.
+
+=== "UART only"
+
+    The smallest entry: the server can read and write the console of the board.
 
     ```toml
+    # devices.toml
+    [devices.Board-<name>]
+    description = "What it is, for people"
+    serial = "/dev/serial/by-id/usb-..."
+    baudrate = 115200
+    ```
+
+=== "Microcontroller with JTAG or SWD"
+
+    With a debug probe, the server can also flash, reset, read registers, and use GDB. It starts OpenOCD itself.
+
+    ```toml
+    # devices.toml
     [devices.Board-STM32]
-    description = "Example target board"
+    description = "STM32F4 with ST-Link"
+    serial = "/dev/ttyACM0"
+    openocd = "Board-STM32.cfg"
+    ```
+
+    ```tcl
+    # Board-STM32.cfg: the probe, then the processor
+    source [find interface/stlink.cfg]
+    source [find target/stm32f4x.cfg]
+    ```
+
+=== "Through an FTDI adapter"
+
+    The adapter is an instrument with an entry of its own. `equipments` makes both **one hardware**: who locks one of them also has the other.
+
+    ```toml
+    # devices.toml
+    [devices.Board-ESP32]
+    description = "ESP32 at the ESP-Prog"
+    serial = "/dev/serial/by-id/usb-FTDI_...-if01-port0"
+    openocd = "Board-ESP32.cfg"
+    equipments = ["ft2232"]
+    ```
+
+    ```toml
+    # pytest.test_equipments.ftdi.toml
+    [equipment.ft2232]
+    description = "FT2232H"
+    usb_id = "0403:6010"
+    board = "ESP-Prog"
+
+    [equipment.ft2232.channels]
+    A = ["jtag"]
+    B = ["uart"]
+
+    [equipment.ft2232.input_only_pins]
+    ADBUS2 = "The TDO buffer of the ESP-Prog drives this pin"
+    ```
+
+=== "Board with Linux"
+
+    SSH must work **without a password**; try `ssh root@board.example` first. The power supply can switch the board off and on.
+
+    ```toml
+    # devices.toml
+    [devices.Board-Linux]
+    description = "Board with Linux"
+    serial = "/dev/ttyUSB0"
+    ssh = "root@board.example"
+    power = { supply = "psu-1", channel = 1, max_current = 1.5 }
     ```
 
     ```toml
     # pytest.test_equipments.power_supply.toml
     [equipment.psu-1]
+    description = "Power supply"
     scpi = "psu.example:5025"
     ```
 
-All settings are in two places: `mcp/configs/` for the server, the boards, and the equipment, and `mcp/pipeline_runner/` for the pipelines. The files in `~/workspace/mcp/configs/` are:
+=== "Board on a bench"
 
-| File | Content |
+    Instruments measure the board, and `limits` says what is right. A test without a limit is left out.
+
+    ```toml
+    # devices.toml
+    [devices.Board-Bench]
+    description = "Board on the bench"
+    serial = "/dev/ttyUSB0"
+    equipments = ["digilent", "saleae"]
+    power = { supply = "psu-1", channel = 1, max_current = 0.5 }
+
+    [devices.Board-Bench.limits]
+    voltage = { min = 3.2, max = 3.4 }
+    current = { max = 0.3 }
+    ```
+
+    The instruments `digilent`, `saleae`, and `psu-1` need entries in their own files, see [Settings of an Instrument](#settings-of-an-instrument).
+
+=== "No hardware"
+
+    A virtual board runs in QEMU and needs no approval. `sim-1` is there after the installation.
+
+    ```toml
+    # devices.toml
+    [devices.sim-1]
+    description = "QEMU Cortex-M3 board"
+    target = "qemu-mps2-an385"
+    ```
+
+### Step 3: Check
+
+```bash
+lnxdev-config --check            # is each board and instrument in the settings connected?
+lnxdev-main_mcp status           # is it free, and is something missing?
+```
+
+Changes apply to the next call; nothing has to be restarted. An agent sees the same with `get_devices` and `get_mcp_status`.
+
+| Message | What to do |
 |---|---|
-| **`devices.toml`** | Boards; it grows with every board |
-| **`pytest.test_equipments.<name>.toml`** | Test equipment, one file for each kind: `saleae`, `digilent`, `ftdi`, `power_supply`, `wifi_sniffer`. The name is that of its folder in `mcp/pytest/test_equipments/` |
-| `server.toml` | Everything else: the [names of the folders](../workspace.md#folder-names), the [local LLM](local-llm.md), and [repeated tests](repeat-tests.md) |
+| `Not connected` | Check the cable and the power. In WSL, attach the USB device again after each restart |
+| `serial ... must be an absolute path such as /dev/ttyUSB0` | `COM3` is a name of Windows. Take the port from step 1 |
+| `equipments ... has ft2232, which is in no pytest.test_equipments.*.toml` | Add the entry of the adapter, or correct its name |
+| `has openocd, which already gives it flash, reset, and GDB` | Remove `gdb` and `target` |
 
-`lnxdev-config` finds connected USB devices and shows their entries, and `lnxdev-config --write` adds them.
+!!! warning "A setting with a wrong name is ignored"
+    `serail = "/dev/ttyUSB0"` gives **no error**: the board then simply has no UART. If something is missing in `get_devices`, compare the names with the tables below.
 
-An instrument can have a `usb_id`, such as `"0403:6010"`, so that `get_mcp_status` tells whether it is connected. If several have the same one, add `serial_number`. List the pins that a board drives in `input_only_pins`; `get_devices` shows them, and they must never be used as outputs.
+### Settings of a Board
 
-If a board is connected through an instrument, such as the UART of an FTDI adapter, write `equipments = ["ft2232"]` at the board. Both are then one hardware: who locks one of them also has the other.
+All are optional. Write only what is really connected:
 
-A name can be used only once. Instruments in `devices.toml`, as in older versions, still work.
+| Setting | Example | What it gives |
+|---|---|---|
+| `description` | `"STM32F4 with ST-Link"` | Text for people and agents |
+| **`serial`** | `"/dev/ttyUSB0"` | UART: read and write the console |
+| `baudrate` | `115200` | Speed of the UART |
+| **`openocd`** | `"Board-STM32.cfg"` | Flash, reset, registers, and GDB through a debug probe |
+| `gdb` | `"localhost:3333"` | Instead of `openocd`: a GDB server that you start yourself. Only GDB |
+| **`ssh`** | `"root@board.example"` | Commands on a board with Linux. Keys and ports come from `~/.ssh/config` |
+| `equipments` | `["ft2232"]` | Instruments that belong to the board; they are locked together |
+| `power` | `{ supply = "psu-1", channel = 1, max_current = 0.5 }` | Switches the board on and off. Above `max_current` in ampere, a pipeline switches it off |
+| `limits` | `voltage = { min = 3.2, max = 3.4 }` | What the tests `CT-BENCH-*` accept, see [Bench](../test-framework/test-equipment.md#bench) |
+| `drive` | `{ DIO0 = [0, 1] }` | Levels that a Digilent gives to pins of the board, one after another |
+| `target` | `"qemu-mps2-an385"`, `"qemu-esp32"` | A virtual board. It has its own UART and GDB |
 
-!!! warning "Keep the real file private"
-    It describes internal equipment, so do not commit it. Set `LNXDEV_MCP_CONFIG` to use another path.
+### Settings of an Instrument
+
+An instrument is `[equipment.<name>]` in the file of its kind:
+
+| Setting | Example | For | What it gives |
+|---|---|---|---|
+| `description` | `"Analog Discovery 2"` | All | Text for people and agents |
+| **`usb_id`** | `"0403:6010"` | USB | Tells in the status whether it is connected. In small letters, as `lsusb` shows it |
+| `serial_number` | `"..."` | USB | Only if several have the same `usb_id` |
+| `board` | `"ESP-Prog"` | All | The product that it is built into |
+| **`scpi`** | `"psu.example:5025"`, `"/dev/ttyUSB1"` | Power supply, multimeter | Network address or serial port |
+| `query` | `"MEAS:VOLT:DC?"` | Multimeter | What it measures |
+| **`digilent`** | `"auto"` | Digilent | With several, the serial number instead of `auto` |
+| **`logic2`** | `"127.0.0.1:10430"` | Saleae | The program Logic 2, with its automation server on |
+| `sample_rate`, `analog_sample_rate`, `capture_seconds` | `10000000`, `625000`, `1.0` | Saleae | How fast and how long it records |
+| `channels` | `{ A = ["jtag"], B = ["uart"] }` | FTDI | What each channel is used for |
+| `input_only_pins` | `{ ADBUS2 = "why" }` | FTDI | Pins that the board drives. They must never be outputs |
+| `allow_outputs` | `false` | FTDI, Digilent | `true` lets tests drive its pins |
+
+!!! danger "Before `allow_outputs = true`"
+    Look at what is connected on **this** server. Two outputs on one pin can damage the board and the instrument.
+
+An adapter that is only the UART of a board needs no entry of its own: `serial` of the board is enough. Instruments in `devices.toml`, as in older versions, still work.
 
 ## Use from a Terminal
 

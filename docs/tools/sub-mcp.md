@@ -432,7 +432,25 @@ lnxdev-board-test run "CT-DIGILENT-*" --fixture-mode hil       # the real device
 ```
 
 !!! failure "`xdg-desktop-menu: No writable system menu directory found`"
-    WaveForms wants to add itself to the menu of a desktop, and the server has none. Its installation then stops at the last step. Create the two folders as above, then finish it with `sudo dpkg --configure digilent.waveforms`.
+    **What it means:** WaveForms wants to put its **icon into the start menu** of a desktop. WSL and a server have no desktop, so the folder for the menu does not exist. It has nothing to do with the instrument or with USB.
+
+    **Is it a problem?** Only if the installation stopped there. Look at the first two letters:
+
+    ```bash
+    dpkg -l digilent.waveforms
+    ```
+
+    | First letters | Meaning | What to do |
+    |---|---|---|
+    | **`ii`** | Installed completely | Nothing. You can forget the message |
+    | `iF`, `iU` | Stopped before the end | Create the folders, and finish the installation as below |
+
+    ```bash
+    sudo mkdir -p /etc/xdg/menus /usr/share/desktop-directories
+    sudo dpkg --configure -a
+    ```
+
+    The task `Setup: Install Missing Tools` creates the folders by itself.
 
 !!! success "Checked with an Analog Discovery 2"
     Adept Runtime 2.30.1 and WaveForms 3.25.1 on Ubuntu 24.04 in WSL: the 6 tests that only measure passed on the real device.
