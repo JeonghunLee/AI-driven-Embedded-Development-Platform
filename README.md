@@ -22,7 +22,7 @@ flowchart TD
     end
 
     subgraph Server["Linux Development Server"]
-        subgraph Access["Remote access"]
+        subgraph Access["Remote access: the only way in"]
             C1["SSH server"]
         end
 
@@ -124,11 +124,11 @@ flowchart TD
         E2["Power Supply <br/> Multimeter"]
     end
 
-    Agent <-->|"SSH <br/> command / report"| C1
-    C1 <-->|STDIO| C3
-    Agent ==>|"1. PIPELINE <br/> through SSH"| PR
-    C3 <-->|"2. SUB MCP <br/> request, answer"| MCP
-    Agent -->|"GitHub MCP <br/> directly, through SSH"| S9
+    Agent <==>|"SSH only <br/> command / report"| C1
+    C1 <-->|"2. SUB MCP <br/> STDIO"| C3
+    C1 ==>|"1. PIPELINE <br/> command"| PR
+    C3 <-->|"request, answer"| MCP
+    C1 <-->|"GitHub MCP <br/> STDIO"| S9
     N9 <-->|issues| V2
     WD <-->|"alive / restart"| MCP
     Status up3@<-->|check result| S8
@@ -554,10 +554,12 @@ A summary never replaces its log: it can be wrong, so AI agents check important 
 ## 3. MCP Transport
 
 <!-- --8<-- [start:transport] -->
-| Transport | Interface |
+There is **one way** for an AI agent: SSH, which carries STDIO. No other port is open for it.
+
+| Part | What it does |
 | :--- | :--- |
-| STDIO | `lnxdev-agent_mcp`, on the development server |
-| SSH + STDIO | Remote agent: SSH starts `lnxdev-agent_mcp` and carries its STDIO |
+| **SSH** | Connects the AI agent with the development server, and starts `lnxdev-agent_mcp` there |
+| **STDIO** | Carries the MCP messages inside this SSH connection |
 <!-- --8<-- [end:transport] -->
 
 ### 3.1 Remote AI Agent and STDIO

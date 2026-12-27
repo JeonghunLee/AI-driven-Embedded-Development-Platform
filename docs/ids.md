@@ -90,12 +90,14 @@ Most IDs are a **choice**: what should run. The `RUN_ID` is the job that was rea
 
 ```text
 PIPELINE_ID  Board-ESP32
-├── RUN_ID  20260115-100000-Board-ESP32      started in the morning, repeated 3 times
-│   ├── run-001
-│   ├── run-002
-│   └── run-003
-└── RUN_ID  20260115-180000-Board-ESP32      started again in the evening
-    └── run-001
+├── RUN_ID  20260115-100000-Board-ESP32      a folder: started in the morning, repeated 3 times
+│   ├── report.json                          all repetitions together
+│   ├── run-001-report.json, run-001-*       files of the first repetition
+│   ├── run-002-report.json, run-002-*       files of the second repetition
+│   └── run-003-report.json, run-003-*       files of the third repetition
+└── RUN_ID  20260115-180000-Board-ESP32      a folder: started again in the evening
+    ├── report.json
+    └── run-001-report.json, run-001-*
 ```
 
 !!! info "run-001 is no ID"
