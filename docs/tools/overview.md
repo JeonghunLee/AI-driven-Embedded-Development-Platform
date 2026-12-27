@@ -90,7 +90,7 @@ There are **51 tools**:
     |---|---|
     | Send on SPI, I2C, or GPIO, generators, Wi-Fi sniffer | `run_test` with the test of the [Test Interfaces](../test-framework/test-interface.md) or [Test Equipment](../test-framework/test-equipment.md) |
     | Check of a circuit board or of the logic of an FPGA | `run_test` with `DV-*`, see [Hardware Verification](../hardware/overview.md) |
-    | `valgrind`, `strace`, `tcpdump`, `iperf3`, `gprof` | A step of a [pipeline](pipeline.md), or a test with a [Profilers](../test-framework/profiler.md) |
+    | `valgrind`, `strace`, `tcpdump`, `iperf3`, `gprof` | A step of a [pipeline](pipeline.md), or a test with a [Profiler](../test-framework/profiler.md) |
     | Read and write GitHub issues | A server of its own: [GitHub MCP](github-mcp.md) |
 
 All tools, sorted by MCP:
@@ -187,11 +187,11 @@ The MCP tools use Linux native tools as well. They only add the status, the wait
 
 | Sub MCP | Starts these Linux native tools |
 |---|---|
-| Build MCP | `make`, `cmake`, `ninja`, `gcc`, `iverilog` |
+| Build MCP | `make`, `cmake`, `ninja`, `gcc`, `iverilog`, `vvp` |
 | Target Board MCP | `openocd`, `ssh`, `qemu-system-arm`, `qemu-system-xtensa`; pyserial for the UART |
 | Debug MCP | `gdb-multiarch`, `openocd` |
 | Profiling MCP | `dmesg`, files in `/proc` and `/sys`, and `perf` |
-| Equipment MCP | Digilent WaveForms SDK; SCPI commands for power supplies |
+| Equipment MCP | No program of Linux: the WaveForms SDK for Digilent, the program Logic 2 for Saleae, and SCPI commands for power supplies and multimeters |
 | Local LLM MCP | `ollama`, `git`, `gh` |
 
 !!! warning "Do not go around the lock"
