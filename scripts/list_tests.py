@@ -171,10 +171,10 @@ def designs_of(root: Path) -> list[tuple[str, dict]]:
 
 def hw_table(root: Path) -> str:
     """Return each version of a design with what it is, what has changed, and its tests."""
-    lines = ["| HW_ID | What it is | Based on | Changes | Tests |", "|---|---|---|---|---|"]
+    lines = ["| HW_ID | BOARD_ID | What it is | Based on | Changes | Tests |", "|---|---|---|---|---|---|"]
     for name, entry in designs_of(root):
         based_on = f"`{entry['based_on']}`" if "based_on" in entry else "-"
-        lines.append(f"| `{name}` | {entry['description']} | {based_on} | {entry.get('changes', '-')} | {short_list(sorted(entry['tests']))} |")
+        lines.append(f"| `{name}` | {f"`{entry['board']}`" if "board" in entry else 'Not built yet'} | {entry['description']} | {based_on} | {entry.get('changes', '-')} | {short_list(sorted(entry['tests']))} |")
     return "\n".join(lines)
 
 

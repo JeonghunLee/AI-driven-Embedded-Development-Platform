@@ -635,7 +635,8 @@ With `-c`, a run after the first one skips build, deploy, and flash:
 | Expected end | `get_job_status` and `lnxdev-main_mcp status` show the usual and the slow time, from the latest 30 passed runs with the same steps, folder, and device; with fewer than 5 runs they show nothing |
 | Order | Steps run one after another; different pipelines on different devices run at the same time |
 | Failure | All later steps are skipped, and the `check` steps run |
-| `skipped` | The step did not run, for example because the command is not installed on the board; `failure` has the reason |
+| `skipped` | The step did not run, for example because the command is not installed on the board, or all of its tests were skipped because a program is missing; `failure` has the reason |
+| `nothing-tested` | The run **has failed**, because every one of its tests was skipped. Else a missing program would look like a board without a mistake |
 | Instruments | A run locks them itself; the agent locks only the board |
 | `issues` | Lines of the logs that look like errors or warnings, errors first |
 | `log` | Path of the full log of a step, for example for the [Local LLM](local-llm.md) |

@@ -49,6 +49,8 @@ def test_mock_and_result(run, tmp_path):
     result = json.loads((tmp_path / "run-001-test-CT-UART-001.json").read_text())
     assert (result["status"], result["mode"], result["equipments"]) == ("PASS", "mock", ["Saleae"])
     assert f"jitter {result['metrics']['jitter']}" in output
+    log = (tmp_path / "run-001-test-CT-UART-001.log").read_text()
+    assert log.startswith("CT-UART-001, mock: PASS after ") and f"jitter = {result['metrics']['jitter']}" in log and "output" not in result
 
 
 def test_failure_with_sub_test(run, tmp_path):
@@ -65,6 +67,11 @@ def test_failure_with_sub_test(run, tmp_path):
     result = json.loads((tmp_path / "run-001-test-CT-UART-001.json").read_text())
     assert [(entry["name"], entry["status"]) for entry in result["sub_tests"]] == [("first", "PASS"), ("second", "FAIL")]
     assert (tmp_path / result["sub_tests"][0]["capture"]).read_text() == "<svg/>"
+    log = (tmp_path / "run-001-test-CT-UART-001.log").read_text()
+    assert "PASS first\nFAIL second\n" in log and "--- Why it has failed ---" in log and "assert False" in log
+    (tmp_path / "run-002-test-CT-UART-001.log").write_text("the output of a step with this name")
+    start(RUN_PREFIX=str(tmp_path / "run-002"))
+    assert (tmp_path / "run-002-test-CT-UART-001.log").read_text() == "the output of a step with this name"
 
 
 def test_real_hardware_is_never_replaced_by_mock(run):

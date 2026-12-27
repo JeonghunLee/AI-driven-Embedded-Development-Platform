@@ -178,11 +178,16 @@ class OpenOcd:
         return [int(word, 16) for line in WORDS.findall(text) for word in line.split()]
 
 
+def _check_path(firmware: Path) -> None:
+    """The path becomes part of a command of OpenOCD, where a brace would end it."""
+    if re.search(r"[{}\\\n]", str(firmware)):
+        raise ToolError("The path of the firmware must not contain braces, backslashes, or line breaks.")
+
+
 def flash(config: str, firmware: Path, before_start: Callable[[], None] = lambda: None, speed_khz: int = 0) -> None:
     """Write and check the firmware, then start it. before_start is called while the processor is stopped. speed_khz is only for this time."""
     read_elf(firmware)
-    if re.search(r"[{}\\\n]", str(firmware)):
-        raise ToolError("The path of the firmware must not contain braces, backslashes, or line breaks.")
+    _check_path(firmware)
     with OpenOcd(config) as board:
         if speed_khz:
             board.run(f"adapter speed {speed_khz}")
@@ -207,6 +212,7 @@ def other_firmware(config: str, firmware: Path, before_start: Callable[[], None]
     An ESP32 tells the checksum of what it runs. Any other board is restarted, because OpenOCD compares with a small
     program in the RAM of the board.
     """
+    _check_path(firmware)
     with OpenOcd(config) as board:
         if is_esp32(firmware):
             with board.paused():

@@ -74,6 +74,7 @@ flowchart LR
 |---|---|
 | The PCB of the board is an `HW_ID` too | Its size, holes, and tracks are checked like any other design |
 | A design that is not built yet has no `BOARD_ID` | It is checked before the board exists |
+| An evaluation board (**EVM**) has a `BOARD_ID`, also if you do not have it | It is a real board of another company, such as `BD-AM62A7`. The results then say *only its design*, because no board was used |
 | A board has only **one version** of each design | After a change, write the new number |
 | A failed `CT_ID` with `hil` counts for **every** `HW_ID` of the board | The test sees the whole board, and cannot tell which part is wrong. The analysis finds it |
 
@@ -114,15 +115,15 @@ An `HW_ID` is one design: the PCB of a board, a module such as a filter, or the 
 
 <!-- hw-ids -->
 
-| HW_ID | What it is | Based on | Changes | Tests |
-|---|---|---|---|---|
-| `HW-AM62A7-001` | Reference board of TI for the AM62A7, as TI publishes it: the start of an own design | - | - | `DV-DRC-006`, `008`, `DV-ERC-002`, `DV-SIM-010`, `011` |
-| `HW-AM62A7-002` | Own board, made from the reference board of TI for the AM62A7 | `HW-AM62A7-001` | Without HDMI: 47 parts less | `DV-DRC-007`, `009` to `011` |
-| `HW-ESP32S3-001` | Board ESP32-S3-DevKitC-1 v1.1 of Espressif, as Espressif publishes it: the start of an own design | - | - | `DV-DRC-012` |
-| `HW-ESP32S3-002` | Own board with an ESP32-S3, made from the board of Espressif | `HW-ESP32S3-001` | Only the USB port of the chip: without the USB-UART chip and its port 21 parts less, and the capacitor C15 at the 5 V is mounted | `DV-DRC-013`, `014`, `DV-ERC-003`, `DV-SIM-012` |
-| `HW-FIFO-001` | FIFO between an FT2232H and an FPGA, in mcp/pytest/test_tools/fpga/fifo_link.v | - | - | `DV-RTL-002` to `005` |
-| `HW-FILTER-001` | Low-pass filter, the small example in mcp/pytest/test_tools/pcb/filter | - | - | `DV-DRC-001` to `005`, `DV-ERC-001`, `DV-SIM-001`, `003`, `004` |
-| `HW-PWM-001` | PWM in an FPGA, the small example in mcp/pytest/test_tools/fpga/pwm.v | - | - | `DV-RTL-001` |
+| HW_ID | BOARD_ID | What it is | Based on | Changes | Tests |
+|---|---|---|---|---|---|
+| `HW-AM62A7-001` | `BD-AM62A7` | EVM SK-AM62A-LP of TI for the AM62A7, as TI publishes it: the start of an own design | - | - | `DV-DRC-006`, `008`, `DV-ERC-002`, `DV-SIM-010`, `011` |
+| `HW-AM62A7-002` | Not built yet | Own board, made from the EVM of TI for the AM62A7 | `HW-AM62A7-001` | Without HDMI: 47 parts less | `DV-DRC-007`, `009` to `011` |
+| `HW-ESP32S3-001` | `BD-ESP32-S3` | EVM ESP32-S3-DevKitC-1 v1.1 of Espressif, as Espressif publishes it: the start of an own design | - | - | `DV-DRC-012` |
+| `HW-ESP32S3-002` | Not built yet | Own board with an ESP32-S3, made from the EVM of Espressif | `HW-ESP32S3-001` | Only the USB port of the chip: without the USB-UART chip and its port 21 parts less, and the capacitor C15 at the 5 V is mounted | `DV-DRC-013`, `014`, `DV-ERC-003`, `DV-SIM-012` |
+| `HW-FIFO-001` | Not built yet | FIFO between an FT2232H and an FPGA, in mcp/pytest/test_tools/fpga/fifo_link.v | - | - | `DV-RTL-002` to `005` |
+| `HW-FILTER-001` | Not built yet | Low-pass filter, the small example in mcp/pytest/test_tools/pcb/filter | - | - | `DV-DRC-001` to `005`, `DV-ERC-001`, `DV-SIM-001`, `003`, `004` |
+| `HW-PWM-001` | Not built yet | PWM in an FPGA, the small example in mcp/pytest/test_tools/fpga/pwm.v | - | - | `DV-RTL-001` |
 
 <!-- /hw-ids -->
 
@@ -130,7 +131,7 @@ Add your own design, or the next version:
 
 ```toml
 [HW-AM62A7-003]
-description = "Own board, made from the reference board of TI for the AM62A7"
+description = "Own board, made from the EVM of TI for the AM62A7"
 based_on = "HW-AM62A7-002"
 changes = "Also without audio"
 tests = ["DV-DRC-010"]
@@ -139,6 +140,7 @@ tests = ["DV-DRC-010"]
 | Setting | Default | Meaning |
 |---|---|---|
 | **`description`** | Empty | What it is |
+| `board` | None: nobody has built it yet | The `BOARD_ID` of the board that is built from it, such as the EVM `BD-AM62A7` |
 | `based_on` | None: the first version | The version that it was made from |
 | `changes` | None | What is different from it |
 | **`tests`** | None | The `DV-*` tests that verify this design |

@@ -112,6 +112,8 @@ class MainClient:
             connection.connect(str(self._path))
             self._socket, self._file = connection, connection.makefile("rb")
             answer = self._send({"action": "hello", "client": self._id, "claims": list(self._claims.values())})
+            if "error" in answer:
+                raise ConnectionError(answer["error"])
             for resource in answer["lost"]:  # only if the Main MCP has lost its state
                 self._claims.pop(resource, None)
         except BaseException:

@@ -20,16 +20,16 @@ from pathlib import Path
 
 from mcp.server.mcpserver.exceptions import ToolError
 
-from main_mcp.config import DbBranchConfig, PipelineConfig, id_name, load_db_branch_config, load_result_dir, new_names, short_name, tests_folder
+from main_mcp.config import TEST_ID, DbBranchConfig, PipelineConfig, id_name, load_db_branch_config, load_result_dir, new_names, short_name, tests_folder
 from main_mcp.saved_settings import FILE, own_pipelines, public_files
 from pipeline_runner.bugs import Records, public_patches
 from pipeline_runner.github import read_token
 from pipeline_runner.pipeline import PipelineReport
-from pipeline_runner.result_folders import hw_of_test, run_files, step_file
+from pipeline_runner.result_folders import board_of_designs, hw_of_test, run_files, step_file, test_file
 from pipeline_runner.results import ResultFolder, ci_cd_results, ci_cd_table, environment_table, failed_steps, file_links, measure, redact, result_table
 from pipeline_runner.run_environment import describe_environment
 from pipeline_runner.server_info import describe_server
-from pipeline_runner.test_results import summary_table
+from pipeline_runner.test_results import files_of, summary_table
 from sub_mcp.boards.devices import tested_hardware
 from sub_mcp.boards.known_tests import read_tests
 from sub_mcp.local_llm.work import describe_problems
@@ -44,6 +44,7 @@ MOST_REPORTS = 1000  # on one branch; then the server takes the next free number
 MOST_ROWS = 100  # in the overview of a branch
 MOST_IMAGES, IMAGE_BYTES = 60, 1_000_000
 REPORT_DEPTH = 3  # docs/tests/<server>/<RUN_ID>.json; the files of the steps are one folder below
+MOST_TESTS = 300  # with a log and a JSON file of their own
 MOST_LOGS, LOG_LINES, LINE_CHARACTERS = 40, 300, 300  # the end of each log; the server keeps all of it
 ATTEMPTS = 6  # other servers may take the same free number at the same time
 GIT_SECONDS = 120
@@ -57,6 +58,7 @@ class Published:
     problem: str = ""  # why the site is not built again
     steps: list[dict] = field(default_factory=list)  # of the last run, with the names of the log and the JSON file
     captures: list[tuple[str, str]] = field(default_factory=list)  # "<CT_ID>: <name>", and the address of the picture
+    tests: dict[str, dict[str, str]] = field(default_factory=dict)  # the names of the log and the JSON file of each test
 
 
 def publish(config: PipelineConfig, results: ResultFolder, reports: list[PipelineReport], summary: str = "", issue: int | None = None) -> Published:
@@ -69,6 +71,7 @@ def publish(config: PipelineConfig, results: ResultFolder, reports: list[Pipelin
         data["issue"] = issue
     logs = public_logs(results, reports) if settings.publish_details else {}
     steps = public_steps(data, reports[-1], logs, settings.publish_details)
+    own = public_tests(data, results.path / reports[-1].repetition, settings.publish_details)
     images = [(title, path) for title, path in results.captures if path.stat().st_size <= IMAGE_BYTES][:MOST_IMAGES]
     files = {f"{data['run_id']}/{_image_name(path, results.path)}": path for _, path in images}
     captures = [(_title(title), name) for (title, _), name in zip(images, files)]
@@ -88,7 +91,7 @@ def publish(config: PipelineConfig, results: ResultFolder, reports: list[Pipelin
     for attempt in range(1, ATTEMPTS + 1):
         with tempfile.TemporaryDirectory(prefix="db-branch-") as folder:
             branch = _open(Path(folder), settings)
-            _add(Path(folder), data, page, files, {f"{data['run_id']}/{name}": text for name, text in ({name: text for name, (_, text) in logs.items()} | steps).items()})
+            _add(Path(folder), data, page, files, {f"{data['run_id']}/{name}": text for name, text in ({name: text for name, (_, text) in logs.items()} | steps | own).items()})
             if server:
                 _add_server(Path(folder), server, saved)
             _add_patches(Path(folder), settings)
@@ -98,6 +101,7 @@ def publish(config: PipelineConfig, results: ResultFolder, reports: list[Pipelin
                 )
                 raw = f"https://raw.githubusercontent.com/{settings.repository}/{branch}/{FOLDER}/{settings.server}"
                 published.steps = data["last_run"]
+                published.tests = {name: {key: test[key] for key in ("log", "json") if key in test} for name, test in data["tests"].items()}
                 published.captures = [(title, f"{raw}/{name}") for title, name in captures]
                 if settings.site:
                     published.page = f"{settings.site}/tests/{settings.server}/{data['run_id']}.html"
@@ -197,21 +201,56 @@ def public_logs(results: ResultFolder, reports: list[PipelineReport]) -> dict[st
     logs = {}
     steps = {Path(step.log).name for report in reports for step in report.steps if step.log}
     for repetition in dict.fromkeys((failed.repetition, reports[-1].repetition)):
+        of_tests = {test_file(results.path / repetition, name, ".log") for name in results.tests if TEST_ID.fullmatch(name)}
         for path in run_files(results.path / repetition, "*.log"):
-            lines = re.sub(r"\x1b\[[0-9;?]*[A-Za-z]", "", path.read_text(encoding="utf-8", errors="replace")).splitlines()
+            if path in of_tests and path.name not in steps:
+                continue  # see public_tests
+            lines = _lines(path)
             if len(logs) == MOST_LOGS:
                 break
             if not any(line.strip() for line in lines):
                 if path.name not in steps:
                     continue
                 lines = ["This step has printed nothing."]
-            lines = [re.sub(r"\bb(['\"])(?:(?!\1).)*\\x.*?\1", "<bytes>", line) for line in lines]  # can be addresses of other devices
-            text = [re.sub(r"[^\t\x20-\x7e\xa0-\uffff]", "?", line)[:LINE_CHARACTERS] for line in redact("\n".join(lines)).split("\n")]
-            if len(text) > LOG_LINES:
-                text = [f"... the first {len(text) - LOG_LINES} lines are only on the server", *text[-LOG_LINES:]]
             title = _file_name(path.relative_to(results.path).as_posix())
-            logs[title.replace("/", "-")] = (title, "\n".join(text) + "\n")
+            logs[title.replace("/", "-")] = (title, _public_text(lines))
     return logs
+
+
+def _lines(log: Path) -> list[str]:
+    return re.sub(r"\x1b\[[0-9;?]*[A-Za-z]", "", log.read_text(encoding="utf-8", errors="replace")).splitlines()
+
+
+def _public_text(lines: list[str]) -> str:
+    """Return the end of a log without internal details."""
+    lines = [re.sub(r"\bb(['\"])(?:(?!\1).)*\\x.*?\1", "<bytes>", line) for line in lines]  # can be addresses of other devices
+    text = [re.sub(r"[^\t\x20-\x7e\xa0-\uffff]", "?", line)[:LINE_CHARACTERS] for line in redact("\n".join(lines)).split("\n")]
+    if len(text) > LOG_LINES:
+        text = [f"... the first {len(text) - LOG_LINES} lines are only on the server", *text[-LOG_LINES:]]
+    return "\n".join(text) + "\n"
+
+
+def public_tests(data: dict, run: Path, details: bool) -> dict[str, str]:
+    """Return the log and the JSON file of each CT_ID and DV_ID of the last run, and write the names of both files into the data. Texts are published only with details."""
+    files = {}
+    for name in [name for name in data["tests"] if TEST_ID.fullmatch(name)][:MOST_TESTS]:
+        if not (path := test_file(run, name, ".json")):
+            continue  # not in the last run
+        try:
+            saved = json.loads(path.read_text(encoding="utf-8"))
+            public = {"run_id": data["run_id"], "server": data["server"], **{key: saved[key] for key in ("test_id", "status", "mode", "seconds")}}
+        except (OSError, ValueError, KeyError, TypeError):
+            continue
+        public |= {key: saved[key] for key in ("category", "fixture_id", "ended", "interfaces", "equipments", "tools", "metrics", "statistics") if key in saved}
+        if details:
+            public["sub_tests"] = [{key: redact(str(value)) for key, value in entry.items()} for entry in saved.get("sub_tests", [])]
+        entry = data["tests"][name]
+        if details and (log := test_file(run, name, ".log")):
+            entry["log"] = log.name
+            files[log.name] = _public_text(_lines(log))
+        entry["json"] = path.name
+        files[path.name] = json.dumps(public | {"log": entry.get("log", "")}, indent=2) + "\n"
+    return files
 
 
 def public_steps(data: dict, report: PipelineReport, logs: dict[str, tuple[str, str]], details: bool) -> dict[str, str]:
@@ -251,6 +290,7 @@ def public_data(config: PipelineConfig, results: ResultFolder, reports: list[Pip
     """Return what may be public: no paths, no addresses, and no text from logs."""
     failed, known = [name for report in reports for name in failed_steps(report)], describe_tests(results.tests)
     target_board, equipment = tested_hardware(config)
+    target_board = board_of_designs(target_board, results.hw_ids)
     hw_ids = lambda name: list(filter(None, [hw_of_test(name)])) if name.startswith("DV-") else results.hw_ids  # noqa: E731
     environment = (results.environment or describe_environment(config, results.board, results.hw_ids)) | {"Server": server}
     return {
@@ -321,15 +361,18 @@ def public_page(data: dict, captures: list[tuple[str, str]], more: str = "") -> 
         facts = [("Description", test["description"]), ("Category", test["category"]), ("Fixture ID", test["fixture_id"])]
         facts += [("Sources", test.get("sources"))]  # links to designs and data of others
         facts += [("Fixture mode", test["mode"]), ("Result", "FAIL" if test["failed"] else "PASS" if test["passed"] else "SKIP")]
+        if steps or test.get("json"):
+            links = file_links(files_of(name, test, steps), f"{data['run_id']}/").split(" | ")
+            facts += [(title, link) for title, link in zip(("Log", "JSON"), links) if link != "-"]
         lines += ["", f"### {_title(name)}", "", "| Item | Value |", "|---|---|"]
         lines += [f"| {title} | {value} |" for title, value in facts if value]
-        if test.get("terms"):
-            lines += ["", TERMS, "", *(f"- **{word}**: {meaning}" for word, meaning in test["terms"].items())]
-        if test.get("why"):
-            lines += ["", f"{WHY} {test['why']}"]
         if test["values"]:
             lines += ["", "| Measurement | Last run | Lowest | Highest |", "|---|---:|---:|---:|"]
             lines += [f"| {_title(key)} | {last:g} | {low:g} | {high:g} |" for key, (low, high, last) in test["values"].items()]
+        if test.get("terms"):  # the tables come first, and the explanations below them
+            lines += ["", TERMS, "", *(f"- **{word}**: {meaning}" for word, meaning in test["terms"].items())]
+        if test.get("why"):
+            lines += ["", f"{WHY} {test['why']}"]
         if test["values"] and test.get("measured"):
             lines += ["", f"{MEASURED} {test['measured']}"]
         if own and test.get("picture"):

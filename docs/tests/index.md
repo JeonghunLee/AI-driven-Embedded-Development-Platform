@@ -21,7 +21,7 @@
 
 Each result names its **`BOARD_ID`**, the equipment, the mode (`mock` or `hil`), the tested commit, and **when it ran and how long**, and leads back to these pages.
 
-!!! info "Read an ID, and select it"
+??? info "Read an ID, and select it"
     The first two letters say what it is, see [ID Structure](../ids.md). In the results, every ID is a link:
 
     | ID | Leads to |
@@ -51,7 +51,7 @@ Every result has the same parts in the same order: the page of a result on this 
 
 The answer to an issue also has **Request Latency** after the environment: how long the request has waited. For a design, a bug, or a patch, **Hardware Summary** or **Patch Summary** follows.
 
-!!! info "Environment: always the first table"
+??? info "Environment: always the first table"
     | Row | Example | Why it is there |
     |---|---|---|
     | **Server** | `Server-JH` | A result belongs to its server; the name leads to its page |
@@ -68,17 +68,22 @@ The answer to an issue also has **Request Latency** after the environment: how l
 
 <br/>
 
-!!! info "Every page of a kind has the same parts"
+??? info "Every page of a kind has the same parts"
     **Each server stores its own results**, so Pipeline, CI/CD, CT, Patch, and Hardware Results are built in the same way:
 
     | Part | Shows |
     |---|---|
     | **GitHub Issue** | What a request on GitHub has started |
-    | **Local ... Result** | What was started on a server: its DB Branch, and the server |
+    | **Local ... Result** | What was started on a server, in the next two tables |
     | **Continuous ...** | The state today, one row for each ID |
     | **Recent ...** | The latest 30 |
+    | **Explanations** | The terms, the DB Branch, and the server: closed boxes that open with a click, because the tables come first |
 
-!!! tip "Two ways to the same results"
+    **All tables have their columns in the same order**, so you find a value in the same place:
+    `BOARD_ID` → the other IDs → Mode → Result → Log → JSON → how many runs → Date, Total Time → Server → DB Branch.
+    Only a table of GitHub issues begins with the number of the issue, and a table of patches with the `PATCH_ID`.
+
+??? tip "Two ways to the same results"
     **By kind:** the pages Pipeline, CI/CD, CT, Patch, and Hardware Results show all servers together. **By server:** its page shows only its own results, and you change the kind with the tabs.
 
 ## Results by DB Branch
@@ -117,7 +122,7 @@ flowchart LR
     class DA,DB focus
 ```
 
-!!! info "How to read the picture"
+??? info "How to read the picture"
     | In the picture | Meaning |
     |---|---|
     | **DB Branch** | Each server writes only onto its own one, so two servers never disturb each other |
@@ -146,12 +151,13 @@ What a job stores on the branch, in `docs/tests/<server>/`:
 | `<RUN_ID>/*.svg` | **Captures**: the pictures of the last run |
 | `<RUN_ID>/*.log` | **Log**: the related logs of the last run and of the first failed run, the last 300 lines of each. Only with `publish_details = true` |
 | `<RUN_ID>/*.json` | **JSON** of each step of the last run: its result, its time, and its tests |
+| `<RUN_ID>/run-*-test-<CT_ID>.log`, `.json` | **Log and JSON of each `CT_ID` and `DV_ID`** of the last run, also when several of them ran in one step. The log only with `publish_details = true` |
 | `settings/` | The [settings files](remote-server.md#saved-settings) and own pipelines of the server, without private values |
 | `patches.json` | The [patches](patch-results.md) of the project, never with the change itself |
 | `server.json` | What the server says about itself, see [Results by Server](remote-server.md) |
 
-!!! info "Log and JSON on a result page"
-    A **log** is what a step has written, such as the output of pytest or the text of the USB-UART. It shows why a run has failed. The **JSON** has the same numbers as the page, in a form that a program can read. **The tables link both**, next to each `CI_ID`, `CD_ID`, `CT_ID`, and step. The JSON of the whole job is in the first table.
+??? info "Log and JSON on a result page"
+    A **log** is what a step or a test has written, such as the output of pytest or the text of the USB-UART. It shows why a run has failed. The **JSON** has the same numbers as the page, in a form that a program can read. **Every table with results links both**, and so do the details of each test. `9 Logs` means that the job has several: it leads to the table with the log of each test or step. **Each `CT_ID` and `DV_ID` has its own two files.** Results until v0.17.0 link those of the step that has run the test. The JSON of the whole job is in the summary.
 
 | Reason for a branch of its own | Otherwise |
 |---|---|

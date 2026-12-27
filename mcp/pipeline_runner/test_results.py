@@ -12,7 +12,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from main_mcp.config import TEST_ID, id_name, short_name
-from pipeline_runner.result_folders import run_files
+from pipeline_runner.result_folders import run_files, test_file
 
 MOST_TESTS = 1000
 MOST_VALUES = 30  # of one test
@@ -115,20 +115,30 @@ def _values(values: dict[str, list[float]]) -> str:
     )
 
 
-def test_table(tests: dict[str, dict]) -> list[str]:
-    """Return the section "CT" of a report, or "DV" for a design, as lines of Markdown, the failed tests first. It has only names and numbers."""
+def test_table(tests: dict[str, dict], run: Path | None = None) -> list[str]:
+    """Return the section "CT" of a report, or "DV" for a design, as lines of Markdown, the failed tests first. It has only names and numbers.
+
+    With run, the last repetition, each test links to its own log and JSON file next to the report.
+    """
     if not tests:
         return []
     failed = sum(bool(test["failed"]) for test in tests.values())
     lines = ["", f"## {short_name(tests)}", "", f"{len(tests)} tests, " + (f"**{failed} of them failed**." if failed else "none failed.")]
-    lines += ["", "| Test | Mode | Passed | Failed | Skipped | Seconds | Values |", "|---|---|---|---|---|---|---|"]
+    lines += ["", "| Test | Mode | Passed | Failed | Skipped | Seconds | Values |" + (" Log | JSON |" if run else ""), "|---|---|---|---|---|---|---|" + ("---|---|" if run else "")]
     for name, test in sorted(tests.items(), key=lambda item: (not item[1]["failed"], item[0])):
         bad = f"**{test['failed']}**" if test["failed"] else "0"
         lines.append(
             f"| {_cell(name)} | {test['mode'] or '-'} | {test['passed']} | {bad} | {test['skipped']} "
-            f"| {test['seconds']:g} | {_values(test['values'])} |"
+            f"| {test['seconds']:g} | {_values(test['values'])} |" + (f" {file_links([test_files(run, name)], '')} |" if run else "")
         )
     return lines
+
+
+def test_files(run: Path, name: str) -> dict[str, str]:
+    """Return the names of the log and the JSON file of a test in one repetition. A test of JUnit has none of its own."""
+    if not TEST_ID.fullmatch(name):
+        return {}
+    return {key: path.name for key in ("log", "json") if (path := test_file(run, name, f".{key}"))}
 
 
 def file_links(steps: list[dict], base: str, short: bool = False) -> str:
@@ -140,16 +150,26 @@ def file_links(steps: list[dict], base: str, short: bool = False) -> str:
     return " | ".join(cells)
 
 
+def files_of(name: str, test: dict, steps: list[dict]) -> list[dict]:
+    """Return what has the log and the JSON file of a test: the test itself, or else the step that has run it."""
+    if test.get("json"):
+        return [test]
+    return [step for step in steps if name in step.get("tests", ())]
+
+
 def summary_table(tests: dict[str, dict], page: str | None, steps: list[dict] = (), base: str = "") -> list[str]:
-    """Return one row for each test, the failed ones first. Each ID links to its part of the result page, "" is this page. steps are those of the last run, with the files of each."""
-    more = steps and base
+    """Return one row for each test, the failed ones first. Each ID links to its part of the result page, "" is this page.
+
+    A test links to its own log and JSON file, and an older one to those of its step. steps are those of the last run, with the files of each.
+    """
+    more = base and (steps or any(test.get("json") for test in tests.values()))
     lines = [f"| {id_name(tests)} | Description | Result | Passed runs | Time (s) |" + (" Log | JSON |" if more else ""), "|---|---|---|---|---:|" + ("---|---|" if more else "")]
     for name, test in sorted(tests.items(), key=lambda item: (not item[1]["failed"], item[0])):
         result = "**FAIL**" if test["failed"] else "**PASS**" if test["passed"] else "SKIP"
         shown = f"[{_cell(name)}]({page}#{name.lower()})" if page is not None and TEST_ID.fullmatch(name) else _cell(name)
         runs = test["passed"] + test["failed"] + test["skipped"]
-        lines.append(f"| {shown} | {_cell(test.get('description', ''))} | {result} | {test['passed']} of {runs} | {test['seconds']:g} |" + (f" {file_links([step for step in steps if name in step.get('tests', ())], base)} |" if more else ""))
+        lines.append(f"| {shown} | {_cell(test.get('description', ''))} | {result} | {test['passed']} of {runs} | {test['seconds']:g} |" + (f" {file_links(files_of(name, test, steps), base)} |" if more else ""))
     return lines
 
 
-test_table.__test__ = False
+test_table.__test__ = test_files.__test__ = False

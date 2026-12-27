@@ -7,7 +7,7 @@ from sub_mcp.debug.gdb import check_commands
 
 
 def test_allows_debugging_commands():
-    check_commands(["bt", "x/16wx $sp", "p/x value", "break main.c:12 if count > 3", "info registers", "c"])
+    check_commands(["bt", "x/16wx $sp", "p/x value", "break main.c:12 if count > 3", "info registers", "c", "frame", "f 2", "frame level 1", "frame function app_main"])
 
 
 @pytest.mark.parametrize(
@@ -28,6 +28,9 @@ def test_allows_debugging_commands():
         'break main if $_shell("id")',
         "bt\nshell id",
         " shell id",
+        "frame apply all shell id",
+        "f app 1 shell id",
+        "frame level 0 shell id",
         "i\tsh",
         "",
     ],

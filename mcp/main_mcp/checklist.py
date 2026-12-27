@@ -125,6 +125,11 @@ def _installed(name: str) -> Callable[[], bool]:
     return lambda: bool(find(name))
 
 
+def _design(name: str) -> Callable[[], bool]:
+    """Is the design of a reference board there? Without it, its tests are skipped."""
+    return lambda: (load_tools_dir() / "boards" / name / "board.kicad_pcb").is_file()
+
+
 def _has_local_llm() -> bool:
     try:
         return bool(load_local_llm_config())
@@ -170,6 +175,8 @@ ITEMS = [
     Item("PCB tools", "fasthenry", "Resistance and inductance of a track", how=f"{PCB_TOOLS} copper"),
     Item("PCB tools", "fastcap", "Capacitance between tracks", how=f"{PCB_TOOLS} copper"),
     Item("PCB tools", "pcb-python", "Impedance of a track from the layers of the board", how=f"{PCB_TOOLS} copper"),
+    Item("PCB tools", "AM62A7 design", "Reference board of TI, for the tests of PL-PCB-AM62A7", how=f"{PCB_TOOLS} boards", find=_design("AM62A7"), needed=_kicad),
+    Item("PCB tools", "ESP32-S3 design", "Reference board of Espressif, for the tests of PL-PCB-ESP32S3", how=f"{PCB_TOOLS} boards", find=_design("ESP32-S3"), needed=_kicad),
     Item("PCB tools", "gnuradio-python", "Frequencies of a signal, with GNU Radio (2.3 GB)", how=f"{PCB_TOOLS} gnuradio", needed=_installed("gnuradio-python")),
     Item("PCB tools", "openems-python", "Fields of fast signals, with openEMS (2.6 GB)", how=f"{PCB_TOOLS} openems", needed=_installed("openems-python")),
     Item("PCB tools", "Xyce", "Simulate a very large circuit", how=f"{PCB_TOOLS} xyce", needed=_installed("Xyce")),

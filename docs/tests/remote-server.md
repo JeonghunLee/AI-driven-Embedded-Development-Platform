@@ -6,7 +6,13 @@
     The Linux servers that did the work. Select a server to see **all its results**, then its software version, operating system, interfaces, equipment, and the tests and pipelines that it can run.
     Go Back to the [Execution Results](index.md) · [CI/CD Results](ci-cd-results.md) · [CT Results](pytest-results.md) · [Pipeline Results](pipeline-results.md) · [Patch Results](patch-results.md) · [Hardware Results](hardware-results.md)
 
-!!! info "Terms"
+## Servers
+
+<br/>
+
+<!-- result-tabs -->
+
+??? info "Terms"
     | Term | Meaning |
     |---|---|
     | **Remote Server** | A Linux computer with boards. You and the AI agents work on it from another PC |
@@ -22,7 +28,7 @@
     | **Installed Programs** | The programs that the tests and pipelines use, by kind: build, debug, test tools, and others |
     | WSL | Linux inside Windows. USB devices have to be attached to it first |
 
-!!! question "Why is this important"
+??? question "Why is this important"
     | Reason | Example |
     |---|---|
     | **A result belongs to its server** | A test can fail only because a program is missing or has another version |
@@ -30,13 +36,7 @@
     | **Servers are different** | Each one has its own instruments, tests, pipelines, and version |
     | You can compare servers | The same test passes on one and fails on the other |
 
-## Servers
-
-<br/>
-
-<!-- result-tabs -->
-
-!!! info "The results of one server"
+??? info "The results of one server"
     The page of a server begins with **Results**. Select the kind there, without going back to the menu:
 
     | Tab | Shows of this server |
@@ -49,7 +49,7 @@
 
     Each tab has the state today and the latest jobs. With several servers, **Change the server** is above the tabs.
 
-!!! example "Screen: the page of a server"
+??? example "Screen: the page of a server"
     Select a server in the list or in the menu.
 
     ![Page of Server-JH with the software version as links, the tabs of its results, and the menu of the sections](imgs/server.png)
@@ -69,7 +69,7 @@
 
 The page of each server has four sections for its settings, with the values that are in use there: **Settings** for this software, then **Setup Target Board**, **Setup Equipment**, and **Setup Interface**.
 
-!!! question "Why is this important"
+??? question "Why is this important"
     | Setting | What it explains |
     |---|---|
     | **`hil`** is `off` | A test with real hardware from an issue does not start |
@@ -174,7 +174,7 @@ flowchart LR
 | A pipeline with an address, an account, or a password in its files | Not saved; `lnxdev-config --server` names it |
 | Comments in the settings, tokens, SSH keys | Never |
 
-!!! note "Nothing is lost"
+??? note "Nothing is lost"
     A private value that the server already has stays. A file that changes is kept next to it as `<name>.before-restore`. If the result is not valid, everything stays as it was.
 
 !!! warning "Not saved yet"

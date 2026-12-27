@@ -309,6 +309,10 @@ class Run:
             if config.device:
                 self._save_uart_log(config.device)
             self._release()
+        if passed and _all_skipped(self._test_files()):
+            passed = False  # else a missing program would look like a design or a board without a mistake
+            with self._mutex:
+                self._report.steps.append(StepReport("test", "nothing-tested", "failed", failure="Nothing was tested: every test of this run was skipped. The steps say why."))
         with self._mutex:
             # A run that has failed or finished all steps before it was stopped keeps its result.
             self._report.stopped = self._stop.is_set() and self._ended_early()
@@ -745,6 +749,10 @@ class Run:
             text = file.read().decode(errors="replace")
         with log.open(encoding="utf-8", errors="replace") as file:
             issues, values = find_issues(file), {}  # of the whole log, however long it is
+        tests = [path for path, changed in self._test_files().items() if before.get(path) != changed]
+        if not failure and not skipped and _all_skipped(tests):
+            reasons = re.findall(r"(?m)^SKIPPED \[\d+\] [^:]+(?::\d+)?: (.+)$", _ANSI.sub("", text))
+            skipped = f"Every test of this step was skipped. {' '.join(dict.fromkeys(reasons))}".strip()[:500]
         if limits and not failure and not skipped:
             values, failure = check_values(text, limits)
         with self._mutex:
@@ -752,7 +760,7 @@ class Run:
             report.seconds = round(time.monotonic() - start, 1)
             report.failure, report.issues, report.values = failure or skipped, issues, values
             report.log_end = _ANSI.sub("", text)[-LOG_END:] if failure else ""
-        self._save_step(report, log, started, [path for path, changed in self._test_files().items() if before.get(path) != changed])
+        self._save_step(report, log, started, tests)
         return not failure
 
     def _test_files(self) -> dict[Path, int]:
@@ -769,6 +777,19 @@ class Run:
         data |= {"log": log.name, "tests": [test.name.removeprefix(f"{self._repetition.name}-test-").removesuffix(".json") for test in tests]}
         with suppress(OSError):  # the report of the run has it as well
             path.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
+
+
+def _all_skipped(paths: Iterable[Path]) -> bool:
+    """Return whether there are results of CT_IDs or DV_IDs, and all of these tests were skipped. The file of a step is not one of them."""
+    found = []
+    for path in paths:
+        try:
+            data = json.loads(path.read_text(encoding="utf-8"))
+            if "test_id" in data:
+                found.append(data["status"])
+        except (OSError, ValueError, KeyError, TypeError):
+            return False  # not known, so the result of the step counts
+    return bool(found) and set(found) == {"SKIP"}
 
 
 def _answer(reports: list[StepReport]) -> dict:

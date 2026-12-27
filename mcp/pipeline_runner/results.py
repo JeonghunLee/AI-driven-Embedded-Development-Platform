@@ -281,7 +281,7 @@ class ResultFolder:
                         lines.append(f"| {name} | {step.stage}.{step.name} | {_code(step.failure)} | {issue} | {log} |")
             if len(self._failed) > len(self._failures):
                 lines += ["", f"Only the first {len(self._failures)} of {len(self._failed)} failed runs are listed."]
-        lines += test_table(self.tests)
+        lines += test_table(self.tests, self.path / last)
         lines += ["", "## Steps of the Last Run", "", "| Step | Result | Pause before | Seconds | Values | Log | JSON |", "|---|---|---|---|---|---|---|"]
         for step in report.steps:
             values = ", ".join(f"{name} = {value:g}" for name, value in step.values.items())

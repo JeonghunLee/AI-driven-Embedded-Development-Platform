@@ -22,6 +22,8 @@ ALLOWED = frozenset(
     "break b tbreak hbreak watch rwatch awatch delete "
     "continue c step s next n stepi si nexti ni finish until advance".split()
 )
+# "frame apply all <command>" would run any other command, also shell. So only what selects a frame.
+FRAME = re.compile(r"(frame|f)( +(level +)?\d+| +function +[\w:~]+)?", re.ASCII)
 
 
 def check_commands(commands: list[str]) -> None:
@@ -29,6 +31,8 @@ def check_commands(commands: list[str]) -> None:
         name = re.match(r"[a-z]+(?=$|[ /])", command)
         if not name or name[0] not in ALLOWED:
             raise ToolError(f"GDB command {command!r} is not allowed. Allowed: {', '.join(sorted(ALLOWED))}.")
+        if name[0] in ("frame", "f") and not FRAME.fullmatch(command.rstrip()):
+            raise ToolError(f"GDB command {command!r} is not allowed. Allowed: frame, frame <number>, and frame function <name>.")
         # $_shell() runs a program from any expression.
         if "$_shell" in command or not command.isprintable():
             raise ToolError(f"GDB command {command!r} is not allowed.")

@@ -90,6 +90,7 @@ class Registry:
         self._mutex = threading.Lock()
         self._claims: dict[str, Claim] = {}
         self._connections: dict[str, object] = {}  # the current connection of each client
+        self._pids: dict[str, int] = {}  # the process of each connected client
         self._line: dict[str, Waiter] = {}  # not saved: after a restart the jobs ask again, with the time when they came
         try:
             saved = [Claim(**entry) for entry in json.loads(self._path.read_text(encoding="utf-8"))]
@@ -114,6 +115,11 @@ class Registry:
     def hello(self, connection: object, client: str, pid: int, claims: list[dict]) -> dict:
         """Connect a client. Its list replaces what is known, because it may have released something meanwhile."""
         with self._mutex:
+            # The status shows the names of the clients to every account, so a name alone proves nothing.
+            known = {claim.pid for claim in self._claims.values() if claim.client == client and process_start(claim.pid) == claim.process_start}
+            if known - {pid} or self._pids.get(client, pid) != pid:
+                return {"ok": False, "error": "this client belongs to another process"}
+            self._pids[client] = pid
             self._connections[client] = connection
             self._forget_dead()
             self._claims = {name: claim for name, claim in self._claims.items() if claim.client != client}
@@ -132,6 +138,7 @@ class Registry:
             if self._connections.get(client) is not connection:
                 return  # it has already connected again
             del self._connections[client]
+            self._pids.pop(client, None)
             self._line = {place: waiter for place, waiter in self._line.items() if waiter.client != client}
             self._claims = {name: claim for name, claim in self._claims.items() if claim.client != client}
             self._save()
@@ -446,8 +453,8 @@ class _Handler(socketserver.StreamRequestHandler):
                     message = json.loads(line)
                     action = message["action"]
                     if action == "hello":
-                        client = str(message["client"])
-                        answer = registry.hello(self, client, pid, message["claims"])
+                        answer = registry.hello(self, str(message["client"]), pid, message["claims"])
+                        client = str(message["client"]) if answer["ok"] else ""
                     elif action == "status":
                         answer = registry.status()
                     elif action == "results":
@@ -467,6 +474,8 @@ class _Handler(socketserver.StreamRequestHandler):
                         answer = registry.progress(client, message["resource"], str(message["text"])[:500])
                     elif action == "report":
                         answer = self.server.results.add(message["job"])
+                    elif action in ("issue", "issues") and uid != os.getuid():  # the answers go to GitHub in the name of this account
+                        answer = {"ok": False, "error": "only for the account of the Main MCP"}
                     elif action == "issue":
                         answer = self.server.issues.set(int(message["issue"]), str(message["label"]), str(message["answer"]))
                     elif action == "issues":

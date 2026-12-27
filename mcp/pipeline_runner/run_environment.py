@@ -9,6 +9,7 @@ from pathlib import Path
 from mcp.server.mcpserver.exceptions import ToolError
 
 from main_mcp.config import PipelineConfig, load_db_branch_config, load_patches_dir
+from pipeline_runner.result_folders import board_of_designs
 from pipeline_runner.server_info import read_system, software_version
 from sub_mcp.boards.devices import tested_hardware
 
@@ -54,7 +55,7 @@ def describe_environment(config: PipelineConfig, label: str, hw_ids: list[str]) 
     return {
         "Server": server or "-",
         **_server(),
-        "**BOARD_ID**": board,
+        "**BOARD_ID**": board_of_designs(board, hw_ids),
         "HW_ID": ", ".join(hw_ids) or "-",
         "Source of the board": board_source(config),
         "Equipment": equipment,

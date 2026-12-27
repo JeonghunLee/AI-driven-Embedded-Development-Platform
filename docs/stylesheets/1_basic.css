@@ -30,6 +30,16 @@
     font-weight: 700;
 }
 
+/* Narrow columns such as Log and JSON need no more than their text, so that a list with many columns fits. */
+.md-typeset table:not([class]) th {
+    min-width: 0;
+}
+
+.md-typeset table:not([class]) th,
+.md-typeset table:not([class]) td {
+    padding: 0.7em 0.8em;
+}
+
 .md-typeset table td {
     text-align: center;
     vertical-align: middle;

@@ -71,6 +71,7 @@ Indent the body by 4 spaces.
 | `!!! danger` | Hardware or safety risk | `"Tools that change device state"` |
 | `!!! success` | Results and outcomes | `"Next"` |
 | `??? example` | Collapsible long source: JSON files, full trees, schemas | `"Source: .vscode/tasks.json"` |
+| `??? info`, `??? question`, ... | Every explanation on a result page, `docs/tests/` | `"Terms"` |
 
 ```markdown
 !!! warning "Requirements"
@@ -113,6 +114,8 @@ Every screen capture needs all of this:
 | Keep each box to one topic | Several small boxes read better than one long box |
 | Tables and lists may go inside a box | Indent them by 4 spaces like any other body text |
 | Put a file over ~30 lines in `??? example` | Keeps the page short; the reader opens it only when needed |
+| In `docs/tests/`, close every explanation with `???`; only `abstract`, `warning`, and `danger` stay open | The reader comes for the results, and opens a box with a click on its title |
+| In `docs/tests/`, the tables come first, and the explanations below them | The result must be visible without scrolling past a text |
 
 ---
 

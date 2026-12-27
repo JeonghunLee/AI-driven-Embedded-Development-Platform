@@ -82,6 +82,7 @@ class Links:
     result: str = ""  # the item "Result page": the link, or why there is none
     steps: list[dict] = field(default_factory=list)  # of the last run, with the names of the log and the JSON file
     captures: list[tuple[str, str]] = field(default_factory=list)  # titles and addresses of the pictures
+    tests: dict[str, dict[str, str]] = field(default_factory=dict)  # the names of the log and the JSON file of each test
 
 
 @dataclass
@@ -363,7 +364,7 @@ def write_comment(pipeline: PipelineConfig, job: ResultFolder, reports: list[Pip
     title = RESULT_OF.get(pipeline.kind) or short_name(job.tests or [pipeline.variables.get("TEST_ID", "")]) + " Result"
     lines = [f"# {title}: {sum(report.passed for report in reports)} of {len(reports)} runs passed", ""]
     if links.index:
-        lines += [f"Go to all {_list(links, title.replace('Result', 'Results'))} or to the [Execution Results Index]({links.index})", ""]
+        lines += [f"Go Back to all {_list(links, title.replace('Result', 'Results'))} or to the [Execution Results Index]({links.index})", ""]
     environment = (job.environment or describe_environment(pipeline, job.board, job.hw_ids)) | ({"Server": links.server} if links.server else {})
     lines += [*environment_table(environment, reports[-1].builds), "", *times.table(), ""]
     files = f"{links.page.removesuffix('.html') or links.address.removesuffix('.md')}/" if links.address else ""
@@ -386,7 +387,7 @@ def write_comment(pipeline: PipelineConfig, job: ResultFolder, reports: list[Pip
     known: dict[str, dict[str, str]] = {}
     if job.tests:
         known = db_branch.describe_tests(job.tests)
-        tests = {name: test | known[name] for name, test in job.tests.items()}
+        tests = {name: test | known[name] | links.tests.get(name, {}) for name, test in job.tests.items()}
         lines += [f"## {short_name(tests)}", "", *_way(links, f"{short_name(tests)} Results", title), *(redact(line) for line in summary_table(tests, links.page or None, links.steps, files)[:MOST_LINES]), ""]
     if pipeline.kind != "test":
         lines += ["## Steps", "", "| Step | Passed | Failed | Skipped | Seconds in the last run |", "|---|---|---|---|---:|"]
@@ -424,7 +425,7 @@ def _list(links: Links, name: str) -> str:
 
 def _way(links: Links, name: str, title: str) -> list[str]:
     """Return the line below a title that leads to the list, unless the first line has done it already."""
-    return [f"Go to all {_list(links, name)}", ""] if links.index and name != title.replace("Result", "Results") else []
+    return [f"Go Back to all {_list(links, name)}", ""] if links.index and name != title.replace("Result", "Results") else []
 
 
 def _known_bugs(job: ResultFolder) -> list[str]:
@@ -445,7 +446,7 @@ def link_result(pipeline: PipelineConfig, job: ResultFolder, reports: list[Pipel
     except Exception as exc:  # the result of the runs is more important
         print(f"#{number}: No report on GitHub: {exc}", file=sys.stderr)
         return Links(result="not published, see the output of the issue runner on the server")
-    links = Links(address=published.address, server=settings.server, steps=published.steps, captures=published.captures)
+    links = Links(address=published.address, server=settings.server, steps=published.steps, captures=published.captures, tests=published.tests)
     if settings.site:
         links.index = f"{settings.site}/tests/index.html"
     if db_branch.wait_for_page(published):

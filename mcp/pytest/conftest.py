@@ -8,7 +8,7 @@ import json
 import os
 import re
 from collections.abc import Iterator
-from contextlib import contextmanager
+from contextlib import contextmanager, suppress
 from dataclasses import dataclass, field
 from datetime import datetime
 from fnmatch import fnmatchcase
@@ -176,8 +176,32 @@ def pytest_runtest_makereport(item, call):
             "metrics": result.metrics,
             "statistics": result.statistics,
             "sub_tests": result.sub_tests,
+            "output": _output(report),
         }
     )
+
+
+def _output(report: pytest.TestReport) -> str:
+    """Return what a test has printed, and why it has failed or was skipped."""
+    parts = [f"--- {title} ---\n{text.rstrip()}" for title, text in report.sections if text.strip()]
+    if not report.passed:
+        reason = report.longrepr[2] if isinstance(report.longrepr, tuple) else report.longreprtext
+        parts.append(f"--- {'Why it was skipped' if report.skipped else 'Why it has failed'} ---\n{reason.rstrip()}")
+    return "\n\n".join(parts)
+
+
+def _write_log(path: Path, result: dict, output: str) -> None:
+    """Write the log of one test. A step can have the name of its test: then the log of the step is already there, and stays."""
+    first = f"{result['test_id']}, {result['mode']}: "
+    with suppress(FileNotFoundError):
+        if not path.read_text(encoding="utf-8", errors="replace").startswith(first):
+            return
+    lines = [f"{first}{result['status']} after {result['seconds']:g} s, ended {result['ended'][:19].replace('T', ' ')}"]
+    if result["sub_tests"]:
+        lines += ["", "--- Steps of the test ---", *(f"{entry['status']} {entry['name']}" for entry in result["sub_tests"])]
+    if values := result["metrics"] | result["statistics"]:
+        lines += ["", "--- Values ---", *(f"{name} = {value}" for name, value in values.items())]
+    path.write_text("\n".join([*lines, *(["", output] if output else [])]) + "\n", encoding="utf-8")
 
 
 def pytest_terminal_summary(terminalreporter, config):
@@ -194,6 +218,7 @@ def pytest_sessionfinish(session):
     """In a pipeline, save each result next to the other files of this repetition."""
     if run := os.environ.get("RUN_PREFIX"):
         for result in session.config.stash[RESULTS]:
+            output = result.pop("output")
             path = Path(f"{run}-test-{result['test_id']}.json")
             for number, entry in enumerate(result["sub_tests"], 1):
                 if svg := entry.pop("svg"):
@@ -203,3 +228,4 @@ def pytest_sessionfinish(session):
                     entry["waveform"] = f"{path.stem}-{number}.vcd"
                     path.with_name(entry["waveform"]).write_text(waves, encoding="ascii")
             path.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
+            _write_log(path.with_suffix(".log"), result, output)

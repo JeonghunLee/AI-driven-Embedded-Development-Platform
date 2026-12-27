@@ -332,7 +332,7 @@ def run_uart_command(device: str, command: list[str], timeout_seconds: float) ->
         return int(match[2]), re.sub(r"\r+\n", "\n", match[1].decode(errors="replace"))
     if not uart.closed:
         uart.write(b"\x03")  # stop the command, so that the console can be used again
-    reason = "did not end" if f"{mark}:start".encode() in received else "did not start; is a shell open on the console?"
+    reason = "did not end." if f"{mark}:start".encode() in received else "did not start; is a shell open on the console?"
     text = received.decode(errors="replace").strip()
     raise ToolError(f"The command {reason} Waited {timeout_seconds:g} seconds. Received: {text[-2000:] or 'nothing'}")
 
