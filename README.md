@@ -4,6 +4,7 @@ This branch belongs to Server-JH: only this server writes here. Do not merge, ed
 
 | Job | Server | CT_ID or DV_ID | Test Pipeline | Board | Result | Failed runs |
 |---|---|---|---|---|---|---|
+| [20261228-004804-CI-ESP32-001](docs/tests/Server-JH/20261228-004804-CI-ESP32-001.md) | Server-JH | - | CI-ESP32-001 | no board | **passed** | 0 of 1 |
 | [20261228-004753-CD-ESP32-001](docs/tests/Server-JH/20261228-004753-CD-ESP32-001.md) | Server-JH | - | CD-ESP32-001 | HIL BD-ESP32 | **passed** | 0 of 1 |
 | [20261228-004741-CI-ESP32-001](docs/tests/Server-JH/20261228-004741-CI-ESP32-001.md) | Server-JH | - | CI-ESP32-001 | no board | **passed** | 0 of 1 |
 | [20261228-004707-PL-ESP32](docs/tests/Server-JH/20261228-004707-PL-ESP32.md) | Server-JH | - | PL-ESP32 | HIL BD-ESP32 | **passed** | 0 of 1 |
