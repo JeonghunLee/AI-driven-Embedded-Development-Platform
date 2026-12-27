@@ -3,7 +3,7 @@
 <br/>
 
 !!! abstract "Code Modification"
-    After CI, CD, and CT, an AI agent analyzes the failure and records it as a **`BUG_ID`**. From this `BUG_ID` it analyzes how to fix the bug, and creates the patch, the **`PATCH_ID`**. The source is changed **only after you have approved the patch**; then CI, CD, and CT prove it.
+    After CI, CD, and CT, an AI agent analyzes the failure and records it as a **`BUG_ID`**. From this `BUG_ID` it analyzes how to fix the bug, and creates the patch, the **`PATCH_ID`**. The source of the target board is changed **only after you have approved the patch**, unless you have switched to automatic; then CI, CD, and CT prove it.
     [Target Boards](target-board.md) · [CI/CD/CT Pipeline](pipeline/overview.md) · [Linux Analysis](linux-analysis.md)
 
 ```mermaid
@@ -13,9 +13,9 @@ flowchart LR
     N --> B["BUG_ID <br/> root cause, <br/> place in the source"]
     B --> H["AI Agent analyzes <br/> THE BUG_ID: <br/> how to fix it"]
     H --> P["PATCH_ID <br/> patch is created, <br/> source unchanged"]
-    P --> A{"YOU <br/> approve?"}
+    P --> A{"APPROVAL <br/> ask: you <br/> auto: at once"}
     A -->|no, another way| H
-    A -->|yes| C["Apply the patch <br/> on a work branch"]
+    A -->|yes| C["apply_patch <br/> source or Yocto, <br/> on a new branch"]
     C -->|test again| M
     V -->|"passed <br/> with the patch"| D["PATCH_ID verified <br/> BUG_ID closed"]
 
@@ -30,7 +30,7 @@ flowchart LR
 ```
 
 !!! danger "No patch without your approval"
-    The AI agent may analyze, and write the `BUG_ID` and the `PATCH_ID`, by itself. **It changes the source only after you have said yes.** One approval is for one patch: if it does not help, the next one needs a new approval.
+    The AI agent may analyze, and write the `BUG_ID` and the `PATCH_ID`, by itself. **It changes the source only after you have said yes**: `lnxdev-patch approve <PATCH_ID>`. One approval is for one patch: if it does not help, the next one needs a new approval. With `approval = "auto"` nobody is asked, see [Options](code-modification/patch.md#options).
 
 !!! info "How to read the picture"
     | Step | Who | What happens | MCP tool |
@@ -40,12 +40,12 @@ flowchart LR
     | **3. `BUG_ID`** | AI agent | Records the root cause and the place in the source, for the test that has failed | `report_bug` |
     | **4. Analyze the `BUG_ID`** | AI agent | Reads the root cause, the place in the source, and the patches that were rejected before, and finds out how to fix it | `get_bugs` |
     | **5. `PATCH_ID`** | AI agent | Creates the patch from this `BUG_ID`, as a proposal. **Without a `BUG_ID` there is no `PATCH_ID`** | `propose_patch` |
-    | **6. Approval** | **You** | Read the patch, and say yes or no | `update_patch`: `approved` or `rejected` |
-    | 7. Apply | AI agent | Changes the source on a branch of its own, never directly on `main` | - |
+    | **6. Approval** | **You** | Read the patch, and say yes or no in a terminal. With `auto`, the patch is approved at once | None: `lnxdev-patch` |
+    | 7. Apply | The server, when the AI agent asks for it | Applies exactly this patch to the source of the target board, or adds it to a recipe of Yocto. A branch, a commit, and a push are [options](code-modification/patch.md#options) | `apply_patch` |
     | 8. Same test again | The server | As often as before. Only then the patch is `verified` and the bug `closed` | `run_pipeline`, `update_patch`: `verified` |
 
 !!! note "A new feature"
-    Nothing has failed, so it has no `BUG_ID` and no `PATCH_ID`. It needs your approval in the same way: the agent says what it wants to change and why, and waits.
+    Nothing has failed, so it has no `BUG_ID` and no `PATCH_ID`, and the server cannot check it. It needs your approval in the same way: the agent says what it wants to change and why, and waits.
 
 ## Where the Source Is
 
@@ -61,6 +61,8 @@ flowchart LR
 
 <br/>
 
+For a `PATCH_ID`, `apply_patch` does steps 1 to 5, as the [options](code-modification/patch.md#options) say. For everything else, such as a new feature:
+
 1. **Reserve the project**, so that no other agent changes it: `lock_device("project-main")`.
 2. **Look for changes of others** with `git status`. If there are some, ask first.
 3. **Create a branch.**
@@ -69,7 +71,7 @@ flowchart LR
     git switch -c fix/uart-timeout origin/main
     ```
 
-4. **Change only what was approved**: the diff of the `PATCH_ID`, and nothing else.
+4. **Change only what was approved**, and nothing else.
 5. **Commit it on the branch**, if you ask for it.
 6. **Verify it**, from the fastest to the slowest:
 

@@ -22,7 +22,7 @@ It is a **macro**: a fixed list of steps, written once in a file and started wit
     | Example | `hello`, `Board-ESP32`, `Mock-Tests` | `CT-UART-001` |
     | Where the name comes from | The folder in `mcp/pipeline_runner/`: `hello/hello.toml` | The marker of the test in `mcp/pytest/`: `CT`, the group, and a number |
     | Run it | `lnxdev-pipeline run hello` | `lnxdev-board-test run CT-UART-001` |
-    | Results | [Pipeline Results](../tests/pipeline-results.md) | [Pytest Results](../tests/pytest-results.md) |
+    | Results | [Pipeline Results](../tests/pipeline-results.md) | [CT Results](../tests/pytest-results.md) |
 
     **A pipeline can contain tests:** one of its steps then runs one or many CT_IDs. `hello` runs `CT-UART-001` among its other steps, `Mock-Tests` runs many, and `Firmware-Size` has none, because it only builds and measures the size. See [CT_IDs in a Pipeline](#ct_ids-in-a-pipeline).
 
@@ -324,7 +324,7 @@ step board     --test "CT-ESP32-001" --mode hil
 | Name | What it is | Where its results are |
 |---|---|---|
 | **PIPELINE_ID** | The name of the pipeline, for example `Mock-Tests` | [Pipeline Results](../tests/pipeline-results.md), with the CT_IDs inside it |
-| **CT_ID** | One test, for example `CT-UART-001`; it can run alone or in several pipelines | [Pytest Results](../tests/pytest-results.md), with the PIPELINE_ID that ran it |
+| **CT_ID** | One test, for example `CT-UART-001`; it can run alone or in several pipelines | [CT Results](../tests/pytest-results.md), with the PIPELINE_ID that ran it |
 
 `Mock-Tests` is an example that needs no hardware: connections, then instruments, then the board.
 

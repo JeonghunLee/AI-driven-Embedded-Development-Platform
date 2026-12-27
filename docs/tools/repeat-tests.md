@@ -71,9 +71,12 @@ The three forms ask for different [IDs](../ids.md#all-ids), and each one has onl
 
 | Form | You choose | Example | The answer has |
 |---|---|---|---|
-| **CI/CD Request** | One **CI_ID**, one **CD_ID**, or both | Does the source still build, and does it start on the board? | The kept build, and which build is on the board |
+| **CI/CD Request** | One **CI_ID**, one **CD_ID**, or both | Does the source still build, and does it start on the board? | **CI / CD Summary**: the kept build, and which build is on the board |
 | **Test Request** | One **CT_ID** or a group, `mock` or `hil` | Is the UART right in 100 of 100 runs? | The failure rate |
-| **Pipeline Request** | One **PIPELINE_ID**. Its steps, tests, and board are fixed | Does the firmware still build, start, and pass its tests? | The result of all its steps |
+| **Pipeline Request** | One **PIPELINE_ID**. Its steps, tests, and board are fixed | Does the firmware still build, start, and pass its tests? | **CI / CD Summary**: each `CI_ID` and `CD_ID` with its result, build, and time. **Test Summary**: each `CT_ID`. Then the result of all steps |
+
+!!! note "Which CI_ID and CD_ID does a pipeline have?"
+    The table in the form lists the `CI_ID`, `CD_ID`, and `CT_ID` of each pipeline. A `-` means that its steps have no IDs: it builds and tests with commands of its own, and the answer then has no CI / CD Summary.
 
 !!! note "No hardware verification"
     The [checks of a design](../hardware/overview.md), `DV-*`, `PCB-Check`, and `FPGA-Check`, are not in the forms, and the server refuses their labels. A design has no board and no rare failures that need many runs. Start them on the server.
@@ -200,6 +203,9 @@ Do it once, step by step, in [Setup GitHub](../github-setup.md).
 | Behavior | Detail |
 |---|---|
 | Result | A comment with one row for each test: what it checks, its result, and a link to its values. Below are the failure rate with its likely range (95 % confidence), the board, and the pictures. A pipeline also lists its steps |
+| **State** | One label at a time: `test:repeat`, `test:running`, then `test:passed` or `needs-agent`. New runs replace the earlier result; the comments keep both |
+| Open or closed | The server never closes an issue. Close it yourself when you have read the answer |
+| Without `test:repeat` | Nothing runs, and the issue has no answer. The form alone starts nothing |
 | Times | How long the request waited for the server, and how long the runs and the report took |
 | **Links** | The CT_IDs link to the page of this job on this site, and the first line to the index of all [Execution Results](../tests/index.md). Each result page leads back to this index. It needs `[db_branch]` in `server.toml` |
 | Full report | `result/<BOARD_ID>/reports`, with the failures and the summary, if `result_dir` is set; the logs of each run are in `result/<BOARD_ID>/<RUN_ID>` |

@@ -15,6 +15,12 @@
             "default": "hello"
         },
         {
+            "id": "patch",
+            "type": "promptString",
+            "description": "PATCH_ID, see Patch: List",
+            "default": "PATCH-UART-001"
+        },
+        {
             "id": "test",
             "type": "promptString",
             "description": "CT_ID or group, see Board Test: List",
@@ -135,6 +141,20 @@
             "type": "process",
             "command": "${userHome}/.local/bin/lnxdev-pipeline",
             "args": ["run", "${input:pipeline}", "--repeat", "${input:repeat}"],
+            "problemMatcher": []
+        },
+        {
+            "label": "Patch: List",
+            "type": "process",
+            "command": "${userHome}/.local/bin/lnxdev-patch",
+            "args": ["list"],
+            "problemMatcher": []
+        },
+        {
+            "label": "Patch: Approve",
+            "type": "process",
+            "command": "${userHome}/.local/bin/lnxdev-patch",
+            "args": ["approve", "${input:patch}"],
             "problemMatcher": []
         },
         {

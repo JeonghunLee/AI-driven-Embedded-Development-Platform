@@ -290,9 +290,14 @@ def test_results_in_the_documentation(remote, tmp_path, monkeypatch):
     page = (clone / "docs/tests/remote-server.md").read_text()
     assert page.count("**[server-a](server-a/server.md)**") == 1  # one row, although both branches describe it
     page = (clone / "docs/tests/server-a/server.md").read_text()
-    titles = ["Operating System", "Settings", "Setup Target Board", "Setup Equipment", "Setup Interface", "Supported CT_IDs and DV_IDs"]
-    assert re.findall(r"^## (.+)$", page, re.MULTILINE)[:6] == titles
-    assert "## Installed Programs" in page and f"](../server-a/{names[1]}.md) | - | hello |" in page
+    titles = ["Results", "Operating System", "Settings", "Setup Target Board", "Setup Equipment", "Setup Interface", "Supported CT_IDs and DV_IDs"]
+    assert re.findall(r"^## (.+)$", page, re.MULTILINE)[:7] == titles
+    assert "## Installed Programs" in page and "## Latest Results" not in page
+    tabs = re.findall(r'^=== "(.+)"$', page, re.MULTILINE)
+    assert tabs == ["Pipeline Results", "CI/CD Results", "CT Results", "Patch Results", "Hardware Results"]
+    first = page.split('=== "CI/CD Results"')[0]
+    assert f"    | [hello](../server-a/{names[1]}.md) | - | none |" in first and "    All servers: [Pipeline Results](../pipeline-results.md)" in first
+    assert "[server-a](../server-a/server.md)" in first and "/blob/db_result_01/" in first and "| [#12](https://github.com/owner/name/issues/12) |" in first
     for name, other in (names, names[::-1]):
         text = (clone / f"docs/tests/server-a/{name}.md").read_text()
         assert text.split("\n")[2].startswith("Go Back to the [Execution Results Index](../index.md) or to all [Pipeline Results](../pipeline-results.md)")
@@ -301,7 +306,7 @@ def test_results_in_the_documentation(remote, tmp_path, monkeypatch):
 
 
 def test_ci_cd_results_have_their_own_page(remote, tmp_path, monkeypatch):
-    """Each server has its own page, also in the menu. The pipelines do not show them any more."""
+    """They are on their page and in a tab of their server. The pipelines do not show them."""
     names = []
     for kind, name, builds, issue in (("CI", "CI-APP-001", {"CI-APP-001": "1234567"}, None), ("CD", "CI-APP-001-CD-APP-001", {"CI-APP-001": "89abcde", "CD-APP-001": "89abcde"}, 12)):
         results, reports = job(tmp_path)
@@ -313,14 +318,14 @@ def test_ci_cd_results_have_their_own_page(remote, tmp_path, monkeypatch):
     clone.mkdir()
     git("init", "--quiet", folder=clone)
     git("remote", "add", "origin", str(remote), folder=clone)
-    (clone / "mkdocs.yml").write_text("repo_url: https://github.com/owner/name\nnav:\n      - CI/CD Results:\n          - All Servers: tests/ci-cd-results.md\n      - Next: a.md\n")
+    (clone / "mkdocs.yml").write_text("repo_url: https://github.com/owner/name\n\n")
     for name in ("index.md", "ci-cd-results.md", "pytest-results.md", "pipeline-results.md", "patch-results.md", "hardware-results.md", "remote-server.md"):
         (tmp_path / name).write_text("<!-- ci-cd-table -->\n## Recent\n<!-- ci-cd-recent -->\n<!-- recent-table -->\n")
     script = Path(__file__).parents[2] / "scripts" / "add_results.py"
     subprocess.run([sys.executable, str(script), "--index", str(tmp_path / "index.md")], cwd=clone, check=True)
-    assert "tests/ci-cd-results.md\n          - server-a: tests/server-a/ci-cd.md\n      - Next" in (clone / "mkdocs.yml").read_text()
-    for page, folder in (("ci-cd-results.md", ""), ("server-a/ci-cd.md", "../")):
-        state, recent = (clone / "docs/tests" / page).read_text().split("## Recent")
+    for page, folder in (("ci-cd-results.md", ""), ("server-a/server.md", "../")):
+        text = (clone / "docs/tests" / page).read_text()
+        state, recent = text.split('=== "CI/CD Results"')[1].split('=== "CT')[0].split("**Latest jobs**") if folder else text.split("## Recent")
         link = f"{folder}server-a/{names[1]}.md"
         assert "| **CI-APP-001** | - | 89abcde | **passed** | [" in state and f"]({link}) | 2 | [server-a]({folder}server-a/server.md) |" in state
         assert state.index("**CI-APP-001**") < state.index("| **CD-APP-001** | none | 89abcde | **passed** |")
@@ -421,6 +426,27 @@ def test_answer_to_an_issue_links_to_the_page(remote, tmp_path, monkeypatch, sit
     monkeypatch.setattr(db_branch, "remote_url", lambda repository: str(tmp_path / "missing"))
     assert "| Result page | not published" in answer()
     assert "git ls-remote failed" in capsys.readouterr().err
+
+
+def test_answer_and_page_show_ci_and_cd_before_the_tests(remote, tmp_path, monkeypatch):
+    from datetime import datetime
+
+    from pipeline_runner.results import ci_cd_results
+
+    def run(boot):
+        steps = [StepReport("build", "CI-ESP32-001.build", "passed", seconds=9.5), StepReport("build", "CI-ESP32-001.keep", "passed", seconds=0.5)]
+        steps += [StepReport("deploy", "CD-ESP32-001.flash", "passed", seconds=4), StepReport("deploy", "CD-ESP32-001.boot", boot, seconds=1), StepReport("test", "uart", "passed")]
+        return replace(reports[0], steps=steps, passed=boot == "passed", builds={"CI-ESP32-001": "6a48ae7", "CD-ESP32-001": "CI-ESP32-001@6a48ae7"})
+
+    pipeline, (results, reports) = load_pipeline("hello"), job(tmp_path)
+    assert not ci_cd_results(reports)  # a pipeline without these IDs has no such table
+    reports = [run("failed"), run("passed")]
+    now = datetime.now().astimezone()
+    text = issues.write_comment(pipeline, results, reports, issues.Times(None, now, now, now), issues.Links())
+    page = db_branch.public_page(db_branch.public_data(pipeline, results, reports, "server-a"), [])
+    for shown in (text, page):
+        assert "| **PASS** | 2 of 2 | 6a48ae7 | 10 |" in shown and "| **FAIL** | 1 of 2 | CI-ESP32-001@6a48ae7 | 5 |" in shown
+    assert text.index("## CI / CD Summary") < text.index("| CI-ESP32-001 |") < text.index("| CD-ESP32-001 |") < text.index("## Test Summary")
 
 
 def test_page_describes_each_test():

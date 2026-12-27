@@ -29,6 +29,12 @@ Implemented, but not proven with real hardware or a real account yet:
 | cyclictest, `CT-PROFILE-010` | The [permission](../test-framework/profiler.md#cyclictest) for real-time programs |
 | Events of the kernel with LTTng | The kernel modules of LTTng, which WSL does not have |
 | Order at PCBWay | A key of PCBWay |
+| A patch in a recipe of [Yocto](../code-modification/patch.md#yocto) | A Yocto project and its long build |
+| A server on a second real computer | The computer. Until now it was WSL, and a virtual machine |
+| An issue with a real failure: `needs-agent`, and the summary of the local LLM | A test that really fails |
+| UART, flash, and JTAG of the ESP32-S3 | A cable to its left USB port |
+| Flash, debugging, and crash dump of a real Cortex-M | The board and a debug probe |
+| `usbmon` | Linux without WSL, and a USB device |
 
 ## Only If Needed
 

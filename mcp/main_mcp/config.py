@@ -432,6 +432,35 @@ def load_github_toolsets() -> list[str]:
     return toolsets
 
 
+@dataclass
+class PatchesConfig:
+    """What happens with a PATCH_ID in the project of the target board."""
+
+    approval: str = "ask"  # "ask": the user approves each patch; "auto": an agent applies its own patches
+    apply: str = "source"  # or "yocto": add the patch as a file to a recipe
+    branch: bool = True  # a new branch for each patch
+    commit: bool = False
+    push: bool = False
+
+
+def load_patches_config() -> PatchesConfig:
+    path, data = _read_config(server=True)
+    entry = data.get("patches", {})
+    known = {"approval": ("ask", "auto"), "apply": ("source", "yocto"), "branch": (True, False), "commit": (True, False), "push": (True, False)}
+    if not isinstance(entry, dict):
+        raise ToolError(f"[patches] in {path} must be a table.")
+    if unknown := entry.keys() - known.keys():
+        raise ToolError(f"Unknown [patches] setting in {path}: {', '.join(sorted(unknown))}.")
+    for name, value in entry.items():
+        if not any(value is choice or isinstance(value, str) and value == choice for choice in known[name]):
+            choices = " or ".join(f'"{choice}"' if isinstance(choice, str) else str(choice).lower() for choice in known[name])
+            raise ToolError(f"{name} of [patches] in {path} must be {choices}.")
+    config = PatchesConfig(**entry)
+    if config.push and not config.commit:
+        raise ToolError(f"push of [patches] in {path} also needs commit = true.")
+    return config
+
+
 def has_db_branch() -> bool:
     return "db_branch" in _read_config(server=True)[1]
 

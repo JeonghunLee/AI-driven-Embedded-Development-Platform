@@ -3,14 +3,14 @@
 <br/>
 
 !!! abstract "Approval & Verification"
-    Two questions before a change counts: **did you agree to it**, and **do the tests prove it**? Also how old tests find new mistakes (regression testing).
+    Two questions before a change counts: **did you agree to it** (or allow it with `auto`), and **do the tests prove it**? Also how old tests find new mistakes (regression testing).
     [Code Modification](../code-modification.md) · [BUG Management](bug.md) · [PATCH Management](patch.md)
 
 ```mermaid
 flowchart LR
-    B["BUG_ID"] --> P["PATCH_ID <br/> proposed"] --> Y{"YOU <br/> approve?"}
+    B["BUG_ID"] --> P["PATCH_ID <br/> proposed"] --> Y{"APPROVAL <br/> ask: you <br/> auto: at once"}
     Y -->|no| N["rejected"]
-    Y -->|yes| C["Apply <br/> the patch"]
+    Y -->|yes| C["apply_patch"]
     C --> S["Same test, <br/> as often as before"]
     S --> R["REGRESSION <br/> all other tests"]
     R --> V["verified, <br/> then merge"]
@@ -26,7 +26,7 @@ flowchart LR
 !!! info "How to read the picture"
     | In the picture | Meaning |
     |---|---|
-    | **You approve** | A program cannot do it for you |
+    | **Approval** | With `ask`, a program cannot do it for you: the command needs a person in a terminal. With `auto`, nobody is asked |
     | Same `CT_ID` or `DV_ID` | Proves that this bug is gone |
     | **Regression** | Proves that nothing else is broken |
 
@@ -36,23 +36,41 @@ flowchart LR
 
 | Action | Approval | Checked by |
 |---|---|---|
-| **Change of your source** | Each one | The AI agent asks. The server cannot see your answer |
+| **A patch (`PATCH_ID`)** | Each one, or none with `approval = "auto"` in [`[patches]`](patch.md#options) | `lnxdev-patch approve`. Without it, `apply_patch` refuses the patch |
+| **Another change of your source**, such as a new feature | Each one | The AI agent asks. The server cannot see your answer |
 | **Flash or reset of a real board, a pipeline or a test with `hil`** | Each one, with the number of runs | In a terminal: `--approved`, otherwise nothing starts |
 | **Upload to a PCB manufacturer** | Each one, for exactly these files | `--approved` |
 | `hil` from a GitHub issue | Once, by the owner of the server | `hil = true` in [`[issues]`](../specification/configuration.md#settings-of-the-server) |
 | Virtual boards, `mock`, builds, and reading | None | - |
 
+## Approve a Patch
+
+<br/>
+
+```bash
+lnxdev-patch list                              # which patches wait for me?
+lnxdev-patch show PATCH-UART-001               # bug, analysis, and change
+lnxdev-patch approve PATCH-UART-001            # shows it again, and asks: type yes
+lnxdev-patch reject PATCH-UART-001 "Too slow"  # with the reason, for the next patch
+```
+
+Then tell the AI agent to go on. Without a terminal, for example when an agent starts it, `approve` ends with an error.
+
+!!! warning "A protection against mistakes, not against an attack"
+    An agent with a shell on the server works with your account. It could change the settings. `AGENTS.md` forbids it, and the history of each patch shows how it was approved.
+
 ## What the Server Checks
 
 <br/>
 
-An AI agent writes these records with the [MCP tools](../tools/overview.md) `report_bug`, `propose_patch`, and `update_patch`. The server compares them with the results:
+An AI agent writes these records with the [MCP tools](../tools/overview.md) `report_bug`, `propose_patch`, `apply_patch`, and `update_patch`. The server compares them with the results:
 
 | The agent says | The server accepts it only if |
 |---|---|
 | **There is a bug** | The `CT_ID` or `DV_ID` has really failed in this job, and a root cause and a place in the source are given |
 | **It is a new bug** | No open bug has the same test and the same place |
-| **The patch is approved** | It was proposed before. **The server cannot see your approval**: the agent must ask you |
+| **The patch is approved** | Never with `approval = "ask"`: only you can, with `lnxdev-patch approve <PATCH_ID>`. With `"auto"`, always |
+| **Apply the patch** | It is approved, and the project is free and has no changes that are not committed |
 | **The patch is verified** | A job **after** the approval has passed the same tests, in the same mode, and at least as often as before. Its **build must have the patch**, see below |
 
 !!! info "How the server knows that the patch was tested"
@@ -63,7 +81,7 @@ An AI agent writes these records with the [MCP tools](../tools/overview.md) `rep
     | **The build with the bug** | Refused |
     | Several builds of one `CI_ID` | Refused: test one build as often as needed |
     | Another commit than the one that the agent names | Refused |
-    | A commit of your project without the change of the patch | Refused |
+    | A commit of your project without the change of the patch, or without its file in a recipe of Yocto | Refused |
     | No build, with `hil` | Refused: nobody knows what was on the board. Run the `CI_ID`, the `CD_ID`, and the test in **one pipeline** |
     | No build, with `mock` | Accepted, and the history says that the source is not known |
     | Uncommitted changes, or a source without Git | Accepted if it is not the build with the bug. Whether the patch is in it cannot be checked |
@@ -74,7 +92,7 @@ An AI agent writes these records with the [MCP tools](../tools/overview.md) `rep
     A test failed in 3 of 100 runs. After the patch it passes once: this proves nothing, because it passed 97 times before as well. So 100 runs are needed.
 
 !!! question "Why are they not a part of the PIPELINE_ID"
-    A pipeline runs by itself, and a patch needs your approval. So a pipeline ends with the results, and an agent analyzes them. The patch comes after it, and the same pipeline then runs again.
+    A pipeline runs by itself, and a patch needs an analysis and your approval. So a pipeline ends with the results, and an agent analyzes them. The patch comes after it, and the same pipeline then runs again.
 
 !!! note "A build that fails has no BUG_ID"
     The compiler already names the file and the line, and nothing reaches the board. So it is corrected at once, as a part of the change that has caused it.
@@ -95,7 +113,7 @@ A regression is an old function that a new change has broken. There is **no spec
 | Question | Answer |
 |---|---|
 | **Which test do I add for a bug?** | None, if a test has found it: this one stays and finds it again. If a person has found the bug, write a test first |
-| **How do I see that something became worse?** | [Pytest Results](../tests/pytest-results.md) and [Pipeline Results](../tests/pipeline-results.md) show the failure rate of earlier jobs |
+| **How do I see that something became worse?** | [CT Results](../tests/pytest-results.md) and [Pipeline Results](../tests/pipeline-results.md) show the failure rate of earlier jobs |
 | How do I go back? | `lnxdev-pipeline run CD-ESP32-001@<commit> --approved` brings an older build onto the board |
 
 !!! success "Next"

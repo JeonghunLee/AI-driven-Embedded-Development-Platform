@@ -93,7 +93,7 @@ flowchart LR
     Nobody has to log in to the server. Fill in the [form of a GitHub issue](tools/repeat-tests.md). A maintainer starts it with the label `test:repeat`; the server runs the CT and answers in the same issue. The source is not changed.
 
 !!! warning "The user decides"
-    **Source:** an agent changes the source of the project only after the user has approved this change. One approval is for one change, not for the next one.
+    **Source:** an agent changes the source of the project only after the user has approved this change. One approval is for one change, not for the next one. For patches (`PATCH_ID`), the [settings](code-modification/patch.md#options) can allow it without a question.
 
     **Real hardware:** an agent asks the user before it changes a real board. An issue can use real hardware only if `hil` is allowed in the settings of the server.
 

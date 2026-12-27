@@ -40,6 +40,7 @@ The tables of `server.toml`:
 | `[local_llm]` | Model, time limit, and queue of the local LLM | [Local LLM](../tools/local-llm.md#settings) |
 | `[github]` | What an agent may use of the GitHub MCP | [GitHub MCP](../tools/github-mcp.md) |
 | `[issues]` | Which `PIPELINE_ID`, `CI_ID`, and `CD_ID` an issue may start, and `hil` | [GitHub Issue-driven Workflow](../tools/repeat-tests.md#setup) |
+| `[patches]` | How a patch gets into the source of the target board: `approval` (`ask` or `auto`), `apply` (`source` or `yocto`), `branch`, `commit`, and `push` | [PATCH Management](../code-modification/patch.md#options) |
 | `[db_branch]` | Where results are published, and the name of this server | [Results](../tests/index.md#setup) |
 
 ## Settings of the Commands
@@ -57,6 +58,7 @@ Which command needs settings before you use it, and where they are saved. All fi
 | **`lnxdev-mcp-issues`** | **Yes**: the repository, a token, and the entry in `cron` | `[issues]` in `server.toml`, the file `github-token`, `crontab -e` |
 | `lnxdev-github-mcp` | Only for more than issues | `[github]` in `server.toml`, the file `github-token` |
 | `lnxdev-pytest` | No | - |
+| `lnxdev-patch` | Yes, `[patches]` | `server.toml` |
 | `lnxdev-report` | No. Once `lnxdev-report install` for Word | `mcp/tools/pandoc` |
 | `lnxdev-thermal` | No, everything is in its options | - |
 | **`lnxdev-pcb-order`** | `look`: no. **All others: yes**, a key of PCBWay | The file `pcbway-key` |

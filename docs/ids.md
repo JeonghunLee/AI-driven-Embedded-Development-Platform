@@ -77,7 +77,7 @@ flowchart LR
 | | **BOARD_ID** | The name of a **whole** board, real or virtual, in `devices.toml`. It has one or several `HW_ID`s | **Keep together** what its jobs share: builds, bugs, patches, reports, and captures | `Board-ESP32` |
 | **Record** | **RUN_ID** | One job that was started: its time, and what ran. All its repetitions belong to it | **Ask** for its result, and find it again later | `20260115-100000-hello` |
 | | **BUG_ID** | A problem that has to be fixed, written **after the analysis** of a failed `CT_ID` or `DV_ID` | **Keep** what fails, where in the source, and why, until it is fixed | `BUG-UART-001` |
-| | **PATCH_ID** | One change of the target source for a `BUG_ID` | **Fix** the bug: propose, approve, and prove the change | `PATCH-UART-001` |
+| | **PATCH_ID** | One change of the target source for a `BUG_ID` | **Fix** the bug: propose, approve, apply, and prove the change | `PATCH-UART-001` |
 
 ### Choose, Then Run
 
@@ -229,13 +229,13 @@ The name of a test starts with its kind:
 | **PIPELINE_ID** | The folder in `mcp/pipeline_runner/` | `lnxdev-pipeline run hello` | `pipeline:` | [Pipeline Results](tests/pipeline-results.md) |
 | **CI_ID** | `mcp/pipeline_runner/ci_cd_ids.toml` | `lnxdev-pipeline run CI-HELLO-001` | `ci:` | [CI/CD Results](tests/ci-cd-results.md) |
 | **CD_ID** | The same file | `lnxdev-pipeline run CD-HELLO-001` | `cd:` | [CI/CD Results](tests/ci-cd-results.md) |
-| **CT_ID** | The marker of a test in `mcp/pytest/` | `lnxdev-board-test run CT-UART-001` | `id:` | [Pytest Results](tests/pytest-results.md) |
+| **CT_ID** | The marker of a test in `mcp/pytest/` | `lnxdev-board-test run CT-UART-001` | `id:` | [CT Results](tests/pytest-results.md) |
 | **HW_ID** | `mcp/pipeline_runner/hw_ids.toml` | With its tests: `lnxdev-board-test run "DV-*"`, or `lnxdev-pipeline run PCB-Check` | - | [Hardware Results](tests/hardware-results.md) |
 | **BOARD_ID** | `mcp/configs/devices.toml` | - | - | [Results by Server](tests/remote-server.md) |
 | **RUN_ID** | The server gives it at the start | Returned by `run_test`, `run_pipeline`, `build_project`, and `delegate_work` | - | Its own page |
 | **DV_ID** | The marker of a test in `mcp/pytest/` | `lnxdev-board-test run DV-ERC-001` | - | [Hardware Results](tests/hardware-results.md) |
 | **BUG_ID** | Written after the analysis of a failed `CT_ID` or `DV_ID` | `report_bug`, `get_bugs` | - | [Patch Results](tests/patch-results.md); the answer to an issue names it |
-| **PATCH_ID** | Written for a `BUG_ID` | `propose_patch`, `update_patch` | - | [Patch Results](tests/patch-results.md) |
+| **PATCH_ID** | Written for a `BUG_ID` | `propose_patch`, `apply_patch`, `update_patch`; for you, `lnxdev-patch` | - | [Patch Results](tests/patch-results.md) |
 
 ### Folders
 

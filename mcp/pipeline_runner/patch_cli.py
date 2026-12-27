@@ -1,0 +1,87 @@
+"""Decide about the patches that AI agents propose: lnxdev-patch
+
+    lnxdev-patch list                                  # the patches that wait for you
+    lnxdev-patch show    PATCH-UART-001                # the bug, its cause, and the change
+    lnxdev-patch approve PATCH-UART-001                # shows the change and asks; needs a terminal
+    lnxdev-patch reject  PATCH-UART-001 "Too slow"
+
+An AI agent cannot approve its own patch, unless approval = "auto" is set in [patches] of server.toml.
+"""
+
+import argparse
+import sys
+
+from mcp.server.mcpserver.exceptions import ToolError
+
+from main_mcp.config import load_patches_config, load_patches_dir, load_result_dir
+from main_mcp.process_name import show_command
+from pipeline_runner.bugs import Patch, Records
+
+USER = "the user in a terminal"
+
+
+def describe(patch: Patch) -> str:
+    """Return what a person needs to decide."""
+    tests = ", ".join(f"{test['test_id']} {test['before']}" for test in patch.tests)
+    return "\n".join([
+        f"{patch.patch_id} for {patch.bug_id}: {patch.state}",
+        f"  Bug:        {patch.bug}",
+        f"  Test:       {tests}",
+        f"  Root cause: {patch.root_cause}",
+        f"  Source:     {', '.join(patch.references)}",
+        f"  Fix:        {patch.summary}",
+        f"  By:         {patch.proposed_by}",
+        "",
+        patch.diff.rstrip(),
+    ])  # fmt: skip
+
+
+def approve(records: Records, name: str) -> str:
+    patch = records.patch(name)
+    if patch.state != "proposed":
+        raise ToolError(f"{name} is {patch.state}, so there is nothing to approve.")
+    if not sys.stdin.isatty():
+        raise ToolError("Only a person can approve a patch, in a terminal. An AI agent shows the patch to the user and waits.")
+    print(describe(patch))
+    print("\nThe AI agent may then change the source. Type yes to approve: ", end="", flush=True)
+    if sys.stdin.readline().strip().lower() != "yes":
+        raise ToolError("Not approved. The patch still waits; refuse it with: lnxdev-patch reject")
+    if records.patch(name).diff != patch.diff:
+        raise ToolError(f"{name} has changed meanwhile. Look at it again.")
+    records.update_patch(name, "approved", "", "", "", USER)
+    return f"{name} is approved. The AI agent can apply it now."
+
+
+def main() -> int:
+    show_command()
+    parser = argparse.ArgumentParser(prog="lnxdev-patch", description="Decide about the patches that AI agents propose.")
+    actions = parser.add_subparsers(dest="action", required=True)
+    actions.add_parser("list", help="the patches that wait for you or for their test").add_argument("--all", action="store_true", help="also the verified and rejected ones")
+    for action, text in (("show", "the bug, its cause, and the change"), ("approve", "show the change and ask; needs a terminal"), ("reject", "refuse it; it stays in the records")):
+        command = actions.add_parser(action, help=text)
+        command.add_argument("patch_id", metavar="PATCH_ID")
+        if action == "reject":
+            command.add_argument("reason", help="why, so that nobody proposes it again")
+    arguments = parser.parse_args()
+    try:
+        records = Records(load_result_dir(), load_patches_dir())
+        if arguments.action == "list":
+            patches = [patch for patch in records.patches() if arguments.all or patch.state in ("proposed", "approved")]
+            for patch in patches:
+                print(f"{patch.patch_id}  {patch.state:<9} {patch.bug_id}  {patch.summary}")
+            print(f'{len(patches) or "No"} patches. approval = "{load_patches_config().approval}" in [patches] of server.toml.')
+        elif arguments.action == "show":
+            print(describe(records.patch(arguments.patch_id)))
+        elif arguments.action == "approve":
+            print(approve(records, arguments.patch_id))
+        else:
+            records.update_patch(arguments.patch_id, "rejected", arguments.reason, "", "", USER)
+            print(f"{arguments.patch_id} is rejected.")
+    except ToolError as exc:
+        print(exc, file=sys.stderr)
+        return 1
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

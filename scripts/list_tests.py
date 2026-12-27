@@ -52,9 +52,15 @@ def form_table(tests: list[dict]) -> list[str]:
     return lines + [f"| {test['test_id']} | {test['description']} | **Yes** | {hil_text(test)} |" for test in others]
 
 
+def ids_of(script: Path) -> list[str]:
+    """Return every CI_ID, CD_ID, and CT_ID that the script of a pipeline names, in its order. Steps without an ID are not listed."""
+    lines = [line for line in script.read_text(encoding="utf-8").splitlines() if not line.lstrip().startswith("#")] if script.is_file() else []
+    return list(dict.fromkeys(re.findall(r"\b(?:CI|CD|CT)-[A-Z0-9]+-(?:\d{3}|\*)", "\n".join(lines))))
+
+
 def pipeline_table(folder: Path) -> list[str]:
     """Return what each pipeline does: the first sentence of its README."""
-    lines = ["| PIPELINE_ID | What it does | Board |", "| --- | --- | --- |"]
+    lines = ["| PIPELINE_ID | What it does | Board | CI_ID, CD_ID, CT_ID |", "| --- | --- | --- | --- |"]
     for path in sorted(folder.glob("*/*.toml"), key=lambda path: path.parent.name):
         if path.parent.name in DESIGN_PIPELINES:
             continue
@@ -62,7 +68,7 @@ def pipeline_table(folder: Path) -> list[str]:
         text = re.sub(r"\[([^\]]+)\]\([^)]+\)", r"\1", " ".join(text.split()).replace("**", ""))
         device = tomllib.loads(path.read_text(encoding="utf-8")).get("device")
         board = "None" if not device else f"{device} (virtual)" if device.lower().startswith("sim-") else f"**{device}** (real)"
-        lines.append(f"| {path.parent.name} | {re.split(r'(?<=[.])(?: |$)', text)[0].rstrip('.')} | {board} |")
+        lines.append(f"| {path.parent.name} | {re.split(r'(?<=[.])(?: |$)', text)[0].rstrip('.')} | {board} | {', '.join(ids_of(path.with_suffix('.sh'))) or '-'} |")
     return lines
 
 

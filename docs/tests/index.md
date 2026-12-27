@@ -12,14 +12,17 @@
 
 | Page | Shows |
 |---|---|
-| **[Results by Server](remote-server.md)** | Operating system, installed programs, interfaces, and equipment of the server that did the work |
-| **[CI/CD Results](ci-cd-results.md)** | Builds and what is on the boards, by `CI_ID` and `CD_ID`; one page for each server |
-| **[Pytest Results](pytest-results.md)** | Tests of the Target Board and its instruments, by CT_ID |
-| **[Pipeline Results](pipeline-results.md)** | Several steps in order, such as build, flash, and test, by pipeline |
+| **[Results by Server](remote-server.md)** | One page for each server, with all kinds of results below as tabs, and what the server is: operating system, boards, equipment, and programs |
+| **[Pipeline Results](pipeline-results.md)** | Several steps in order, such as build, flash, and test, by `PIPELINE_ID` |
+| **[CI/CD Results](ci-cd-results.md)** | Builds and what is on the boards, by `CI_ID` and `CD_ID` |
+| **[CT Results](pytest-results.md)** | Tests of the Target Board and its instruments with Pytest, by `CT_ID` |
+| **[Patch Results](patch-results.md)** | Patches of the target source, with the test that has found the bug and the analysis, by `PATCH_ID` |
 | **[Hardware Results](hardware-results.md)** | Checks of each version of a design, by `HW_ID` |
-| **[Patch Results](patch-results.md)** | Patches of the target source, with the test that has found the bug and the analysis |
 
 Each result names its **Target Board**, the equipment, the mode (`mock` or `hil`), and the tested commit, and leads back to these pages.
+
+!!! tip "Two ways to the same results"
+    **By kind:** the pages Pipeline, CI/CD, CT, Patch, and Hardware Results show all servers together. **By server:** its page shows only its own results, and you change the kind with the tabs.
 
 ## Results by DB Branch
 

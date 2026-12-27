@@ -27,6 +27,7 @@ from main_mcp.config import (
     load_ids,
     load_pipeline,
     load_pipelines,
+    load_patches_config,
     load_patches_dir,
     load_result_dir,
     select_board,
@@ -35,9 +36,10 @@ from main_mcp.config import (
 from main_mcp.locks import Holder, main_client, when_free
 from main_mcp.mcp_status import McpStatus, read_mcp_status, run_time
 from main_mcp.process_name import show_mcp
-from pipeline_runner.bugs import Bug, BugState, Patch, Records
+from pipeline_runner.bugs import AUTOMATIC, Bug, BugState, Patch, Records
 from pipeline_runner.documents import find_job
 from pipeline_runner.job_logs import LogPart, read_log
+from pipeline_runner.patch_apply import Applied, bring_in
 from pipeline_runner.pipeline import Issue, PipelineReport
 from pipeline_runner.reports import send_reports
 from pipeline_runner.results import TimeEstimate
@@ -50,6 +52,7 @@ from sub_mcp.boards.devices import (
     find_device,
     lock_for,
     lock_name,
+    project_name,
     locks,
     pipeline_runs,
 )
@@ -1163,11 +1166,46 @@ def propose_patch(
     diff: Annotated[str, Field(description="The change as a unified diff, as git diff prints it")],
     ctx: Context,
 ) -> Patch:
-    """Record a recommended fix for a bug (PATCH_ID). It changes no source: show it to the user and wait for the approval.
+    """Record a recommended fix for a bug (PATCH_ID). It changes no source.
+
+    Look at "state" of the answer. "proposed": show the patch to the user, who approves it with lnxdev-patch approve <PATCH_ID>, and
+    wait. "approved": the settings of the server allow patches without asking. Then use apply_patch.
 
     The project gets a page in patches/<PATCH_ID>/ with the bug, its tests, and the analysis. Commit it together with the change.
     """
-    return _records().propose_patch(bug_id, summary, diff, _agent(ctx))
+    return _records().propose_patch(bug_id, summary, diff, _agent(ctx), load_patches_config().approval == "auto")
+
+
+@mcp.tool(annotations=ToolAnnotations(destructive_hint=True))
+def apply_patch(
+    patch_id: str,
+    ctx: Context,
+    recipe: Annotated[str, Field(description='Only with apply = "yocto": the .bb or .bbappend file that gets the patch, relative to the project')] = "",
+) -> Applied:
+    """Apply an approved patch to the source of the target board, in the project on the server. It refuses every other patch.
+
+    [patches] in server.toml decides how: into the source or as a file of a Yocto recipe, on a new branch, with commit and push. It
+    changes nothing if the project has changes that are not committed, or if the patch does not fit.
+    """
+    records, folder = _records(), load_patches_dir()
+    if folder is None or not folder.parent.is_dir():
+        raise ToolError("There is no project. Set project in [folders] of server.toml.")
+    project, patch, config = folder.parent, records.patch(patch_id), load_patches_config()
+    name = project_name(project)
+    if busy := [claim for claim in main_client().status() if not claim.resource.startswith("project/") and str(project) in claim.resource]:
+        raise ToolError(f"{busy[0].resource} is still running, and would see the change in the middle of its work. Wait for its end.")
+    check_project(project)
+    mine = locks.held(name)
+    if not mine:
+        locks.acquire(name, _agent(ctx), f"apply {patch_id}", 600)
+    try:
+        done = bring_in(project, patch, config, recipe)
+        what = f"added to {recipe}" if recipe else "applied to the source"
+        records.applied(patch_id, f"{what} on the branch {done.branch} by {_agent(ctx)}", done.commit)
+    finally:
+        if not mine:
+            locks.release(name)
+    return done
 
 
 @mcp.tool(annotations=ToolAnnotations(read_only_hint=False, destructive_hint=False))
@@ -1175,14 +1213,21 @@ def update_patch(
     patch_id: str,
     state: Annotated[
         Literal["approved", "verified", "rejected"],
-        Field(description="approved: only after the user has said so. verified: the tests of the bug pass now, which also closes it. rejected: not wanted, or it has not helped"),
+        Field(description="approved: refused, unless the settings of the server have approval = \"auto\"; else only the user can do it. verified: the tests of the bug pass now, which also closes it. rejected: not wanted, or it has not helped"),
     ],
     ctx: Context,
     reason: Annotated[str, Field(description="Needed for rejected")] = "",
     run_id: Annotated[str, Field(description="Needed for verified: the job in which the tests of the bug have passed, as often as they ran before. It must have used a build with the patch; with hil, a job without CI_ID or CD_ID is refused")] = "",
     commit: Annotated[str, Field(description="Commit of the change")] = "",
 ) -> Patch:
-    """Record what happened to a patch. Change the source of the target only while its patch is approved."""
+    """Record what happened to a patch. Change the source of the target only while its patch is approved.
+
+    Never run lnxdev-patch approve yourself, and never change [patches] in server.toml: both are only for the user.
+    """
+    if state == "approved":
+        if load_patches_config().approval != "auto":
+            raise ToolError(f"Only the user can approve {patch_id}. Show the patch to the user, who approves it in a terminal with: lnxdev-patch approve {patch_id}")
+        reason = AUTOMATIC
     return _records().update_patch(patch_id, state, reason, run_id, commit, _agent(ctx))
 
 

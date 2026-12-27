@@ -41,7 +41,7 @@ from main_mcp.process_name import show_command
 from pipeline_runner import db_branch, github
 from pipeline_runner.bugs import Records
 from pipeline_runner.pipeline import PipelineReport
-from pipeline_runner.results import ResultFolder, build_rows, describe_interval, describe_statistics, measure, redact
+from pipeline_runner.results import ResultFolder, build_rows, ci_cd_results, ci_cd_table, describe_interval, describe_statistics, measure, redact
 from pipeline_runner.test_results import summary_table
 from sub_mcp.boards.devices import lock_for, locks, pipeline_runs, tested_hardware, uses_hardware
 from sub_mcp.boards.known_tests import DESIGN_PIPELINES
@@ -114,7 +114,8 @@ def comment(config: IssuesConfig, number: int, text: str) -> None:
 def change_labels(config: IssuesConfig, number: int, remove: str, add: str = "") -> None:
     """The GitHub MCP sets all labels at once, so read them again: someone may have changed them during the runs."""
     answer = github.call("issue_read", config.repository, method="get_labels", issue_number=number)
-    labels = {label["name"] for label in answer["labels"]} - {remove} | ({add} if add else set())
+    old = {remove, RUNNING, PASSED, NEEDS_AGENT} if add else {remove}  # an issue has one state: not the result of earlier runs as well
+    labels = {label["name"] for label in answer["labels"]} - old | ({add} if add else set())
     github.call("issue_write", config.repository, method="update", issue_number=number, labels=sorted(labels))
 
 
@@ -281,7 +282,10 @@ def write_comment(pipeline: PipelineConfig, job: ResultFolder, reports: list[Pip
     lines = [f"# Test Result: {sum(report.passed for report in reports)} of {len(reports)} runs passed", ""]
     if links.index:
         lines += [f"Go to the [Execution Results Index]({links.index})", ""]
-    lines += [*times.table(), "", "## Test Summary", ""]
+    lines += [*times.table(), ""]
+    if ci_cd := ci_cd_results(reports):
+        lines += ["## CI / CD Summary", "", *ci_cd_table(ci_cd), ""]
+    lines += ["## Test Summary", ""]
     known: dict[str, dict[str, str]] = {}
     if job.tests:
         known = db_branch.describe_tests(job.tests)

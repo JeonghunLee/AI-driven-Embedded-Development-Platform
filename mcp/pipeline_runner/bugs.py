@@ -34,6 +34,7 @@ REFERENCE = re.compile(r"(?!/|~)[^\s:|`]+:[1-9]\d*(-[1-9]\d*)?")  # src/uart.c:4
 COMMIT = re.compile(r"[0-9a-f]{7,40}")
 BugState = Literal["open", "closed"]
 PatchState = Literal["proposed", "approved", "verified", "rejected"]
+AUTOMATIC = 'automatically: approval = "auto" in the settings of the server, nobody was asked'
 NEXT = {"proposed": ("approved", "rejected"), "approved": ("verified", "rejected"), "verified": (), "rejected": ()}
 
 
@@ -117,7 +118,8 @@ class Records:
             self._save(bug)
         return bug
 
-    def propose_patch(self, bug_id: str, summary: str, diff: str, agent: str) -> Patch:
+    def propose_patch(self, bug_id: str, summary: str, diff: str, agent: str, automatic: bool = False) -> Patch:
+        """With automatic, the settings of the server approve the patch at once."""
         summary = _line(summary, "summary")
         if not re.search(r"^@@ .*@@", diff, re.MULTILINE) or not re.search(r"^\+\+\+ ", diff, re.MULTILINE):
             raise ToolError("diff must be a unified diff, as git diff prints it.")
@@ -135,6 +137,9 @@ class Records:
                 [f"{_now()} proposed by {agent}"], bug=bug.title, mode=bug.mode, tests=self._contents(bug),
                 root_cause=bug.root_cause, references=bug.references, issue=bug.issue, failed_run=bug.run_id,
             )  # fmt: skip
+            if automatic:
+                patch.state, patch.approved = "approved", f"{datetime.now():%Y%m%d-%H%M%S}"
+                patch.history.append(f"{_now()} approved, {AUTOMATIC}")
             bug.patches.append(patch.patch_id)
             self._save(patch)
             self._save(bug)
@@ -165,6 +170,14 @@ class Records:
             self._save(patch)
             self._save(bug)
         return patch
+
+    def applied(self, patch_id: str, text: str, commit: str) -> None:
+        """Keep where the patch was applied."""
+        with self._locked():
+            patch = self.patch(patch_id)
+            patch.commit = commit or patch.commit
+            patch.history.append(f"{_now()} {text}")
+            self._save(patch)
 
     def _contents(self, bug: Bug) -> list[dict[str, str]]:
         """Return what each test of a bug checks, and how it has failed."""
@@ -229,7 +242,7 @@ class Records:
                 raise ToolError(f"{run_id} has tested {build}, which is the build with {bug.bug_id}. Build the changed source first.")
             if commit and COMMIT.fullmatch(source) and not _same(source, commit):
                 raise ToolError(f"{run_id} has tested {build}, not the commit {commit}.")
-            if COMMIT.fullmatch(source) and self._pages and not _contains(self._pages.parent, source, patch.diff):
+            if COMMIT.fullmatch(source) and self._pages and not _contains(self._pages.parent, source, patch):
                 raise ToolError(f"{patch.patch_id} is not in the commit {source} that {run_id} has tested. If the change became another one, propose it.")
         return ", ".join(sorted(builds))
 
@@ -363,15 +376,18 @@ def _same(source: str, commit: str) -> bool:
     return bool(COMMIT.fullmatch(source)) and (source.startswith(commit) or commit.startswith(source))
 
 
-def _contains(project: Path, commit: str, diff: str) -> bool:
-    """Tell whether a commit has the change of a diff. A commit of another repository says nothing against it."""
+def _contains(project: Path, commit: str, patch: Patch) -> bool:
+    """Tell whether a commit has the change of a patch, or its file in a recipe of Yocto. A commit of another repository says nothing against it."""
     git = ["git", "-C", str(project)]
     with tempfile.TemporaryDirectory(prefix="patch-") as folder:
         environment = {**os.environ, "GIT_INDEX_FILE": f"{folder}/index"}  # so the project itself stays as it is
         if subprocess.run([*git, "read-tree", commit], env=environment, stdin=subprocess.DEVNULL, capture_output=True, timeout=60).returncode:
             return True
+        names = subprocess.run([*git, "ls-files", "--", f"*/files/{patch.patch_id}.patch"], env=environment, stdin=subprocess.DEVNULL, capture_output=True, timeout=60)
+        if names.stdout.strip():
+            return True
         apply = [*git, "apply", "--cached", "--reverse", "--check", "-"]
-        return not subprocess.run(apply, env=environment, input=diff.rstrip("\n").encode() + b"\n", capture_output=True, timeout=60).returncode
+        return not subprocess.run(apply, env=environment, input=patch.diff.rstrip("\n").encode() + b"\n", capture_output=True, timeout=60).returncode
 
 
 def _result(test: dict) -> str:

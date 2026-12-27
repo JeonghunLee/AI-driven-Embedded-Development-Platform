@@ -3,8 +3,8 @@
 <br/>
 
 !!! abstract "Results by Server"
-    The Linux servers that ran the tests. Select a server to see its software version, operating system, interfaces, equipment, and the tests and pipelines that it can run.
-    Go Back to the [Execution Results](index.md) · [CI/CD Results](ci-cd-results.md) · [Pytest Results](pytest-results.md) · [Pipeline Results](pipeline-results.md)
+    The Linux servers that did the work. Select a server to see **all its results**, then its software version, operating system, interfaces, equipment, and the tests and pipelines that it can run.
+    Go Back to the [Execution Results](index.md) · [CI/CD Results](ci-cd-results.md) · [CT Results](pytest-results.md) · [Pipeline Results](pipeline-results.md)
 
 !!! info "Terms"
     | Term | Meaning |
@@ -35,6 +35,19 @@
 <br/>
 
 <!-- result-tabs -->
+
+!!! info "The results of one server"
+    The page of a server begins with **Results**. Select the kind there, without going back to the menu:
+
+    | Tab | Shows of this server |
+    |---|---|
+    | **Pipeline Results** | Its pipelines, by `PIPELINE_ID` |
+    | **CI/CD Results** | Its builds, and what is on its boards, by `CI_ID` and `CD_ID` |
+    | **CT Results** | Its tests with Pytest, by `CT_ID` |
+    | **Patch Results** | Patches of bugs that were found there, by `PATCH_ID` |
+    | **Hardware Results** | Designs that were checked there, by `HW_ID` |
+
+    Each tab has the state today and the latest jobs. With several servers, **Change the server** is above the tabs.
 
 !!! example "Screen: the page of a server"
     Select a server in the list or in the menu.
@@ -82,7 +95,7 @@ After a change, run `lnxdev-config --server --publish`, so that the page shows i
 
 <br/>
 
-Nobody writes these pages. **Each server describes itself**, and sends this with every published result. The site then adds it to this list and to the menu, below **Results by Server** and **[CI/CD Results](ci-cd-results.md)**.
+Nobody writes these pages. **Each server describes itself**, and sends this with every published result. The site then adds it to this list and to the menu, below **Results by Server**.
 
 ```mermaid
 flowchart LR

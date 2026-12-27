@@ -66,6 +66,7 @@ def test_get_system_info_over_stdio():
         "get_bugs": True,
         "report_bug": False,
         "propose_patch": False,
+        "apply_patch": False,
         "update_patch": False,
         "get_test_list": True,
         "run_test": False,

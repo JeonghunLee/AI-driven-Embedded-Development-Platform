@@ -71,6 +71,8 @@ def describe(title: str, body: str) -> tuple[str, list[str]]:
     labels += [f"repeat:{runs}"] + ([f"interval:{pause}"] if pause != "0" else [])
     labels += [f"server:{server}"] if server != ANY_SERVER else []
     own = " ".join(title.removeprefix(prefix).split())
+    while own == name or own.startswith(f"{name}:"):  # somebody has written the ID into the title
+        own = own.removeprefix(name).removeprefix(":").strip()
     return (f"{prefix} {name}" + (f": {own}" if own else ""))[:250], labels
 
 
