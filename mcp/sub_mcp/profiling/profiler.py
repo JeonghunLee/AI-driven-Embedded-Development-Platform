@@ -63,7 +63,7 @@ LTTNG = '''out=$1; shift; name=lnxdev-$$; rm -rf "$out.data"
 "$0" start "$name" > /dev/null || { "$0" destroy "$name" > /dev/null; exit 126; }
 "$@"; code=$?
 "$0" destroy "$name" > /dev/null
-babeltrace2 "$out.data" > "$out"; exit $code'''
+if [ -n "$(find "$out.data" -name metadata 2> /dev/null)" ]; then babeltrace2 "$out.data" > "$out"; else : > "$out"; fi; exit $code'''
 RECORD = Path(__file__).with_name("record.py")
 
 
@@ -131,11 +131,13 @@ def profiler_command(profiler: str, command: list[str], output: Path) -> list[st
             options = "-h -u -r -d" if profiler == "pidstat" else "-x -d -k -y"
             return [*record, "sh", "-c", f'LC_ALL=C S_COLORS=never exec "$0" {options} 1 > "$1"', program, str(output), "--", *command]
         case "ftrace":
+            if os.geteuid():  # trace-cmd also writes to /proc/sys/kernel/ftrace_enabled, which only root may do
+                raise ToolError("ftrace (trace-cmd) works only for root. Use dmesg, /proc, and /sys, or run it on a board through SSH.")
             events = (word for event in KERNEL_EVENTS for word in ("-e", event))
             return [*record, program, "record", *events, "-o", str(output), "--", *command]
         case "bpftrace":
             if os.geteuid():
-                raise ToolError("bpftrace (eBPF) works only for root. Use dmesg, /proc, /sys, or ftrace, or run it on a board through SSH.")
+                raise ToolError("bpftrace (eBPF) works only for root. Use dmesg, /proc, and /sys, or run it on a board through SSH.")
             return [*record, program, "-o", str(output), "-e", EBPF, "--", *command]
         case "lttng":
             if not shutil.which("babeltrace2"):

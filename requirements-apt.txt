@@ -52,7 +52,7 @@ iperf3  # Speed of the network
 sysstat  # pidstat: Which process loads the processor, and which the disk; also iostat
 fio  # Speed of the disk
 rt-tests  # cyclictest: How late Linux reacts
-trace-cmd  # What happens inside the kernel (ftrace)
+trace-cmd  # What happens inside the kernel (ftrace); works only for root
 bpftrace  # Small programs inside the kernel (eBPF); works only for root
 lttng-tools  # lttng: Events that programs send (LTTng)
 babeltrace2  # Read the events of LTTng

@@ -345,9 +345,9 @@ They look **inside the kernel**. Read [`dmesg`, `/proc`, and `/sys`](../linux-an
     | Profiler | Needs | Tried with the real program |
     |---|---|---|
     | `cyclictest` | Permission for real-time priority | No |
-    | `ftrace` | Access to `/sys/kernel/tracing` | No |
-    | `bpftrace` | `root` | No |
-    | LTTng | Its session daemon; `root` or the group `tracing` for events of the kernel | No |
+    | `ftrace` | `root`. Access to `/sys/kernel/tracing` is not enough: `trace-cmd` also writes to `/proc/sys/kernel/ftrace_enabled` | **Yes**, on the server as `root` |
+    | `bpftrace` | `root` | **Yes**, on the server as `root` |
+    | LTTng | Its session daemon; `root` or the group `tracing` for events of the kernel | **Yes**, with the events of a program; not with those of the kernel |
 
     Without the permission, the test is skipped or the step tells what is missing. `lnxdev-config --check` shows it for your server.
 

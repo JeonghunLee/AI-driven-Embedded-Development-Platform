@@ -27,7 +27,7 @@ Implemented, but not proven with real hardware or a real account yet:
 | `CT-NETWORK-002` | The same, and the permission of `tcpdump` |
 | Outputs of the Analog Discovery 2, and `CT-UART-005` | Wires, and the permission to switch the outputs on |
 | Saleae, power supply, multimeter, and thermal camera | The instruments |
-| ftrace, bpftrace, and LTTng | Permissions of an administrator |
+| Events of the kernel with LTTng | The kernel modules of LTTng, which WSL does not have |
 | Order at PCBWay | A key of PCBWay |
 
 ## Only If Needed
