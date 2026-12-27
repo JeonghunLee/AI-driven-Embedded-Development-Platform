@@ -70,14 +70,14 @@ flowchart LR
 
 Each tool belongs to the [Main MCP](main-mcp.md), to one [Sub MCP](sub-mcp.md), or to the [Pipeline Runner](pipeline.md). Today all of them are called through one server, `lnxdev-agent_mcp`.
 
-There are **51 tools**:
+There are **52 tools**:
 
 | MCP | Tools | What they do |
 |---|---|---|
 | **[Main MCP](main-mcp.md)** | 9 | Status, results, logs, devices, and locks |
 | **[Target Board MCP](sub-mcp.md#target-board-mcp)** | 8 | Flash, reset, UART, and tests |
 | **[Local LLM MCP](local-llm.md)** | 8 | Easy work, logs, and reports |
-| **[Pipeline Runner](pipeline.md)** | 8 | Start, stop, and results of pipelines; [bugs and patches](../code-modification.md) |
+| **[Pipeline Runner](pipeline.md)** | 9 | Start, stop, and results of pipelines; [bugs and patches](../code-modification.md) |
 | [Debug MCP](sub-mcp.md#debug-mcp) | 3 | Registers, crash dump, and GDB |
 | [Equipment MCP](sub-mcp.md#equipment-mcp) | 6 | Voltage, current, waveforms, logic signals, and protocols |
 | [Profiling MCP](sub-mcp.md#profiling-mcp) | 5 | Kernel messages and state, firmware, CPU, and memory |
@@ -139,7 +139,8 @@ All tools, sorted by MCP:
 | Pipeline Runner | `get_bugs` | Recorded bugs (BUG_ID) with their root cause and patches | No |
 | Pipeline Runner | `report_bug` | Record a problem of the source after the analysis of a failed test | No |
 | Pipeline Runner | `propose_patch` | Record a recommended fix (PATCH_ID); it changes no source | No |
-| Pipeline Runner | `update_patch` | Record that a patch is approved, verified, or rejected | No |
+| Pipeline Runner | `apply_patch` | Apply an approved patch to the source of the target board, or add it to a recipe of Yocto, see [Options](../code-modification/patch.md#options) | Your approval of the patch, unless `auto` |
+| Pipeline Runner | `update_patch` | Record that a patch is verified or rejected | No |
 | Local LLM MCP | `get_local_llm` | Configured model and installed models | No |
 | Local LLM MCP | `ask_local_llm` | Start an easy task; the answer is returned or written to a file | No |
 | Local LLM MCP | `get_local_llm_result` | Collect the answers of a started job | No |

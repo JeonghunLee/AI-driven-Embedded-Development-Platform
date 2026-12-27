@@ -241,7 +241,7 @@ def test_only_the_user_approves_unless_the_settings_say_auto(records, tmp_path, 
     patch = server.propose_patch(bug.bug_id, "Wait longer", DIFF, agent)
     assert patch.state == "approved" and patch.approved and "nobody was asked" in patch.history[-1]
     settings.write_text(text + '[patches]\napproval = "yes"\n')
-    with pytest.raises(ToolError, match="must look like"):
+    with pytest.raises(ToolError, match="must be"):
         server.update_patch(patch.patch_id, "approved", agent)
 
 

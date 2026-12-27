@@ -68,7 +68,7 @@ flowchart LR
 | | Pipeline Runner | `get_bugs`, `report_bug` | `test_id`, `test_ids` | `get_test_list` |
 | **RUN_ID** | All that start work | `get_test_result`, `get_pipeline_result`, ..., `report_bug`, `update_patch` | `run_id` | The start returns it; later `get_job_results`. `get_job_log` reads the files of the job |
 | **BUG_ID** | Pipeline Runner | `propose_patch` | `bug_id` | `get_bugs` |
-| **PATCH_ID** | Pipeline Runner | `update_patch` | `patch_id` | `get_bugs` |
+| **PATCH_ID** | Pipeline Runner | `apply_patch`, `update_patch` | `patch_id` | `get_bugs` |
 | **ISSUE_ID** | GitHub MCP | Its own tools | Number of the issue | `list_issues` |
 | | Main | `lock_device`, `unlock_device`: reserve an issue before you analyze it, as `issue-104` | `device` | `get_job_results`: `issue` |
 | | Pipeline Runner | `report_bug`: the issue that has asked for the test | `issue` | GitHub |
@@ -108,8 +108,9 @@ A tool that starts work returns its **`RUN_ID`** at once. Use the same one every
 | 3. Is it known? | `get_bugs(test_id="CT-UART-001")` | `CT_ID`, `BUG_ID` |
 | 4. Record the problem after the analysis | `report_bug(run_id="<RUN_ID>", test_ids=["CT-UART-001"], ...)` | `RUN_ID`, then a new `BUG_ID` |
 | 5. Recommend a change | `propose_patch(bug_id="<BUG_ID>", ...)` | `BUG_ID`, then a new `PATCH_ID` |
-| 6. After the approval: build, flash, and test again | `run_pipeline(pipeline="<PIPELINE_ID>")` | `PIPELINE_ID`, then a new `RUN_ID` |
-| 7. The test has passed | `update_patch(patch_id="<PATCH_ID>", state="verified", run_id="<RUN_ID>")` | `PATCH_ID`, `RUN_ID` |
+| 6. After your approval with `lnxdev-patch approve`: apply it | `apply_patch(patch_id="<PATCH_ID>")` | `PATCH_ID` |
+| 7. Build, flash, and test again | `run_pipeline(pipeline="<PIPELINE_ID>")` | `PIPELINE_ID`, then a new `RUN_ID` |
+| 8. The test has passed | `update_patch(patch_id="<PATCH_ID>", state="verified", run_id="<RUN_ID>")` | `PATCH_ID`, `RUN_ID` |
 
 !!! success "Next"
     Read what each ID means in [ID Structure](../ids.md), or how a problem becomes a [bug](../code-modification/bug.md) and a [patch](../code-modification/patch.md).

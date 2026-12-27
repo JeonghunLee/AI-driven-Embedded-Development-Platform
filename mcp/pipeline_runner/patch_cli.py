@@ -13,7 +13,7 @@ import sys
 
 from mcp.server.mcpserver.exceptions import ToolError
 
-from main_mcp.config import load_patch_approval, load_patches_dir, load_result_dir
+from main_mcp.config import load_patches_config, load_patches_dir, load_result_dir
 from main_mcp.process_name import show_command
 from pipeline_runner.bugs import Patch, Records
 
@@ -49,7 +49,7 @@ def approve(records: Records, name: str) -> str:
     if records.patch(name).diff != patch.diff:
         raise ToolError(f"{name} has changed meanwhile. Look at it again.")
     records.update_patch(name, "approved", "", "", "", USER)
-    return f"{name} is approved. Tell the AI agent to apply it."
+    return f"{name} is approved. The AI agent can apply it now."
 
 
 def main() -> int:
@@ -69,7 +69,7 @@ def main() -> int:
             patches = [patch for patch in records.patches() if arguments.all or patch.state in ("proposed", "approved")]
             for patch in patches:
                 print(f"{patch.patch_id}  {patch.state:<9} {patch.bug_id}  {patch.summary}")
-            print(f'{len(patches) or "No"} patches. approval = "{load_patch_approval()}" in [patches] of server.toml.')
+            print(f'{len(patches) or "No"} patches. approval = "{load_patches_config().approval}" in [patches] of server.toml.')
         elif arguments.action == "show":
             print(describe(records.patch(arguments.patch_id)))
         elif arguments.action == "approve":

@@ -91,6 +91,11 @@ def _project(directory: Path) -> Path:
     return next((folder for folder in (directory, *directory.parents) if (folder / ".git").exists()), directory)
 
 
+def project_name(directory: Path) -> str:
+    """Return the name of the project of this directory at the Main MCP."""
+    return f"project/{_project(directory)}"
+
+
 def lock_name(name: str) -> str:
     """Return the name of a device, a project, or an issue at the Main MCP. A project is the folder that a pipeline works in."""
     if name not in load_config().devices:
@@ -106,7 +111,7 @@ def lock_name(name: str) -> str:
 
 def check_project(directory: Path) -> None:
     """Refuse to work in a project that another agent has reserved."""
-    name = f"project/{_project(directory)}"
+    name = project_name(directory)
     for claim in main_client().status():
         if claim.resource == name and not locks.held(name):
             raise ToolError(f"The project {_project(directory).name} is reserved by {claim.agent} for {claim.purpose!r} until {claim.expires_at}. Only one agent works in a project at a time.")

@@ -21,6 +21,7 @@ They are in `~/.local/bin`.
 | [`lnxdev-mcp-issues`](../tools/repeat-tests.md) | [Tests from GitHub issues](../tools/repeat-tests.md) | cron |
 | [`lnxdev-github-mcp`](../tools/github-mcp.md) | [GitHub MCP](../tools/github-mcp.md) | The AI agent |
 | [`lnxdev-pytest`](../pytest_framework.md) | Pytest of the installed server | A step of a pipeline |
+| [`lnxdev-patch`](../code-modification/approval.md#approve-a-patch) | Shows, [approves](../code-modification/approval.md#approve-a-patch), and rejects patches | You |
 | [`lnxdev-report`](../tools/pipeline.md#reports) | [Report](../tools/pipeline.md#reports) as HTML or Word | You |
 | [`lnxdev-thermal`](../tools/sub-mcp.md#thermal-images-of-the-target-board) | [Thermal images](../tools/sub-mcp.md#thermal-images-of-the-target-board) | A pipeline, you |
 | [`lnxdev-pcb-order`](../hardware/board.md#order-with-pcbway) | [Price and shopping cart](../hardware/board.md#order-the-board) of a PCB manufacturer | You |
@@ -81,6 +82,17 @@ Without options, it shows the entries for connected devices and changes nothing.
 | `--supported` | Supported boards, chips, and instruments |
 | `--server` | The description of this server; `--publish` with it sends it |
 | `--restore` | The [saved settings](../tests/remote-server.md#saved-settings) of a server; `--repository` names the place |
+
+### lnxdev-patch
+
+| Command | Meaning |
+|---|---|
+| **`list`** | The patches that wait for you or for their test. `--all` also shows the verified and rejected ones |
+| `show <PATCH_ID>` | The bug, its cause, and the change |
+| **`approve <PATCH_ID>`** | Shows the patch and asks. Needs a terminal and the answer `yes` |
+| `reject <PATCH_ID> "<reason>"` | Refuses it. It stays in the records |
+
+It ends with `0`, or with `1` if nothing was changed because of a mistake or another answer. See [Approve a Patch](../code-modification/approval.md#approve-a-patch).
 
 ### Other Commands
 

@@ -26,7 +26,7 @@ from main_mcp.config import (
     load_config,
     load_db_branch_config,
     load_github_toolsets,
-    load_patch_approval,
+    load_patches_config,
     load_ids,
     load_issues_config,
     load_local_llm_config,
@@ -191,7 +191,13 @@ def read_settings(entries: dict[str, DeviceEntry]) -> list[list[str]]:
     except ToolError:
         add("Local LLM", ("[local_llm]", False, "The agents do all work themselves"))
     try:
-        add("Code Modification", ("approval", load_patch_approval(), "ask: a person approves each patch; auto: AI agents apply their patches without asking"))
+        patches = load_patches_config()
+        add("Code Modification",
+            ("approval", patches.approval, "ask: a person approves each patch; auto: AI agents apply their patches without asking"),
+            ("apply", patches.apply, "source: change the source; yocto: add the patch to a recipe"),
+            ("branch", patches.branch, "Whether each patch gets a branch of its own"),
+            ("commit", patches.commit, "Whether the patch is committed at once"),
+            ("push", patches.push, "Whether the branch is pushed at once"))  # fmt: skip
     except ToolError:
         pass
     try:

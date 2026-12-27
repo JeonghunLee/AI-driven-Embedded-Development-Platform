@@ -105,6 +105,8 @@ The source is in `mcp/`, with `main_mcp/` for the Main MCP, `pipeline_runner/` f
 | | `pipeline_cli.py` | Runs pipelines without MCP |
 | | `script.py`, `step.py` | Run the script of a pipeline, and its command `step` |
 | | `bugs.py` | The records of each BUG_ID and PATCH_ID |
+| | `patch_apply.py` | Applies an approved patch to the source of the target board, or adds it to a recipe of Yocto |
+| | `patch_cli.py` | `lnxdev-patch`: the user shows, approves, and rejects patches |
 | | `builds.py` | The builds that a CI_ID has kept for a CD_ID |
 | | `build_environment.py` | Environment of a `CI_ID`: checks the programs before the build, and names their versions for `build.json` |
 | | `reports.py` | Reports after the last run, for example to the local LLM |
@@ -191,6 +193,7 @@ They are only in the repository, in `scripts/`.
 | `lnxdev-thermal` | `sub_mcp/equipment/thermal.py` | A step of a pipeline or a person, to analyze thermal images |
 | `lnxdev-pcb-order` | `pipeline_runner/pcb_order.py` | You, to get the price of a PCB and to fill the shopping cart |
 | `lnxdev-report` | `documents.py` | You, to get the report of a job as HTML or Word, see [Reports](tools/pipeline.md#reports) |
+| `lnxdev-patch` | `patch_cli.py` | You, to approve or reject a patch, see [Approval & Verification](code-modification/approval.md#approve-a-patch) |
 | `lnxdev-pytest` | `process_name.py` | A step of a pipeline: pytest with a name of its own in `htop` |
 | `lnxdev-github-mcp` | `github.py` | An agent, and the issue runner, see [GitHub MCP](tools/github-mcp.md) |
 | `lnxdev-mcp-issues` | `issues.py` | cron, see [GitHub Issue-driven Workflow](tools/repeat-tests.md) |
