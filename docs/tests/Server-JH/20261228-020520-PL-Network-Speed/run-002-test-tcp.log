@@ -1,0 +1,5 @@
+.                                                                        [100%]
+PASS CT-PROFILE-007 MOCK
+  mbit_per_s 5631.093799875875
+  repeated_packets 0
+1 passed in 2.19s
