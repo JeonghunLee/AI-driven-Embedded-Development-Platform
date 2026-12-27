@@ -1,0 +1,6 @@
+.                                                                        [100%]
+PASS CT-PROFILE-004 HIL
+  seconds 0.51
+  memory_kbytes 1536.0
+  waited 94.0
+1 passed in 0.86s
