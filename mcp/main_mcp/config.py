@@ -34,6 +34,12 @@ def id_name(tests: Iterable[str]) -> str:
     kinds = {test[:2] for test in tests}
     return "DV_ID" if kinds == {"DV"} else "CT_ID or DV_ID" if "DV" in kinds else "CT_ID"
 
+
+def short_name(tests: Iterable[str]) -> str:
+    """Return the title of a table of tests: CT, DV, or both."""
+    return id_name(tests).replace("_ID", "").replace(" or ", " and ")
+
+
 CI_ID = re.compile(r"CI-[A-Z0-9]+-\d{3}")
 CD_ID = re.compile(r"CD-[A-Z0-9]+-\d{3}")
 HW_ID = re.compile(r"HW-[A-Z0-9]+-\d{3}")  # the number is the version of the design
@@ -566,6 +572,11 @@ def _test_job() -> PipelineConfig:
 def load_tests(test_id: str = "CT-*", mode: str = "mock") -> PipelineConfig:
     """Return the job for a test, a group such as CT-UART-*, or a group of tests.toml."""
     return select_test(_test_job(), test_id, mode)
+
+
+def load_chosen_tests(test_ids: list[str], mode: str = "mock") -> PipelineConfig:
+    """Return the job for several tests, such as all checks of an HW_ID, or the tests that have found a bug."""
+    return select_test(replace(_test_job(), test_groups={"chosen": test_ids}), "chosen", mode)
 
 
 def load_test_groups() -> dict[str, list[str]]:

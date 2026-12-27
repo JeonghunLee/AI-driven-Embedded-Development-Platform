@@ -54,9 +54,9 @@ A change applies to the next call. Only after a change of `lock_dir`, the Main M
 
 | Example | Boards | Instruments | Tried with real hardware |
 | :--- | :--- | :--- | :--- |
-| `Sim-Boards` | `sim-1`, `Sim-ESP32` | - | Needs none |
+| `Sim-Boards` | `sim-1`, `Sim-ESP32`, `Sim-Linux` | - | Needs none |
 | `Board-ESP32` | ESP32 with USB-UART and USB-JTAG | ESP-Prog (FT2232H) | Yes |
-| `Server-JH` | All of the two above | ESP-Prog, Analog Discovery 2, Wi-Fi sniffer | Yes |
+| `Server-JH` | `sim-1`, `Sim-ESP32`, `Board-ESP32`, `Board-ESP32-S3` | ESP-Prog, Analog Discovery 2, Wi-Fi sniffer | Yes |
 | `Board-Linux` | Board with Linux: UART, SSH, power | Power supply | No |
 | `Board-Bench` | Board that is measured | Power supply, multimeter, Digilent, Saleae | No |
 

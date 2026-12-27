@@ -146,7 +146,8 @@ A pipeline has several IDs. All of them are kept below its one `RUN_ID`:
 RUN_ID  20260115-100000-Board-ESP32
 ├── report.json                              PIPELINE_ID, BOARD_ID, HW_ID, and the statistics of all repetitions
 ├── run-001-report.json                      first repetition: each step with its CI_ID or CD_ID, and the build on the board
-├── run-001-build-CI-ESP32-001.build.log     output of CI
+├── run-001-build-CI-ESP32-001.build.log     output of a step of CI
+├── run-001-build-CI-ESP32-001.build.json    result of this step
 ├── run-001-deploy-CD-ESP32-001.flash.log    output of CD
 ├── run-001-test-CT-UART-001.json            result of one CT_ID
 ├── run-001-log-uart.log                     what the board has printed
@@ -230,12 +231,12 @@ The name of a test starts with its kind:
 | **CI_ID** | `mcp/pipeline_runner/ci_cd_ids.toml` | `lnxdev-pipeline run CI-HELLO-001` | `ci:` | [CI/CD Results](tests/ci-cd-results.md) |
 | **CD_ID** | The same file | `lnxdev-pipeline run CD-HELLO-001` | `cd:` | [CI/CD Results](tests/ci-cd-results.md) |
 | **CT_ID** | The marker of a test in `mcp/pytest/` | `lnxdev-board-test run CT-UART-001` | `id:` | [CT Results](tests/pytest-results.md) |
-| **HW_ID** | `mcp/pipeline_runner/hw_ids.toml` | With its tests: `lnxdev-board-test run "DV-*"`, or `lnxdev-pipeline run PCB-Check` | - | [Hardware Results](tests/hardware-results.md) |
+| **HW_ID** | `mcp/pipeline_runner/hw_ids.toml` | With its tests: `lnxdev-board-test run "DV-*"`, or `lnxdev-pipeline run PCB-Check` | `hw:` | [Hardware Results](tests/hardware-results.md) |
 | **BOARD_ID** | `mcp/configs/devices.toml` | - | - | [Results by Server](tests/remote-server.md) |
 | **RUN_ID** | The server gives it at the start | Returned by `run_test`, `run_pipeline`, `build_project`, and `delegate_work` | - | Its own page |
-| **DV_ID** | The marker of a test in `mcp/pytest/` | `lnxdev-board-test run DV-ERC-001` | - | [Hardware Results](tests/hardware-results.md) |
-| **BUG_ID** | Written after the analysis of a failed `CT_ID` or `DV_ID` | `report_bug`, `get_bugs` | - | [Patch Results](tests/patch-results.md); the answer to an issue names it |
-| **PATCH_ID** | Written for a `BUG_ID` | `propose_patch`, `apply_patch`, `update_patch`; for you, `lnxdev-patch` | - | [Patch Results](tests/patch-results.md) |
+| **DV_ID** | The marker of a test in `mcp/pytest/` | `lnxdev-board-test run DV-ERC-001` | With its `HW_ID` | [Hardware Results](tests/hardware-results.md) |
+| **BUG_ID** | Written after the analysis of a failed `CT_ID` or `DV_ID` | `report_bug`, `get_bugs` | `bug:` | [Patch Results](tests/patch-results.md); the answer to an issue names it |
+| **PATCH_ID** | Written for a `BUG_ID` | `propose_patch`, `apply_patch`, `update_patch`; for you, `lnxdev-patch` | `patch:`, to test it again | [Patch Results](tests/patch-results.md) |
 
 ### Folders
 
@@ -243,7 +244,7 @@ The folders of the workspace have the same names:
 
 ```text
 ~/workspace/
-├── project-main/patches/<PATCH_ID>/        # the patch, to read and to commit
+├── project-main/patches/<PATCH_ID>.md      # the patch, to read and to commit; <PATCH_ID>.diff: the change
 ├── mcp/
 │   ├── configs/devices.toml                # BOARD_ID, and the hw_ids of a board
 │   ├── pipeline_runner/

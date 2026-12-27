@@ -20,13 +20,13 @@ from pathlib import Path
 
 from mcp.server.mcpserver.exceptions import ToolError
 
-from main_mcp.config import DbBranchConfig, PipelineConfig, id_name, load_db_branch_config, load_result_dir, new_names, tests_folder
+from main_mcp.config import DbBranchConfig, PipelineConfig, id_name, load_db_branch_config, load_result_dir, new_names, short_name, tests_folder
 from main_mcp.saved_settings import FILE, own_pipelines, public_files
 from pipeline_runner.bugs import Records, public_patches
 from pipeline_runner.github import read_token
 from pipeline_runner.pipeline import PipelineReport
-from pipeline_runner.result_folders import hw_of_test, run_files
-from pipeline_runner.results import ResultFolder, Statistics, build_rows, ci_cd_results, ci_cd_table, describe_statistics, failed_steps, measure, redact
+from pipeline_runner.result_folders import hw_of_test, run_files, step_file
+from pipeline_runner.results import ResultFolder, Statistics, build_rows, ci_cd_results, ci_cd_table, describe_statistics, describe_time, failed_steps, file_links, measure, redact
 from pipeline_runner.server_info import describe_server
 from pipeline_runner.test_results import summary_table
 from sub_mcp.boards.devices import tested_hardware
@@ -42,6 +42,7 @@ SETTINGS = "settings"  # next to it: the settings files, without private values
 MOST_REPORTS = 1000  # on one branch; then the server takes the next free number, so that no branch grows without end
 MOST_ROWS = 100  # in the overview of a branch
 MOST_IMAGES, IMAGE_BYTES = 60, 1_000_000
+REPORT_DEPTH = 3  # docs/tests/<server>/<RUN_ID>.json; the files of the steps are one folder below
 MOST_LOGS, LOG_LINES, LINE_CHARACTERS = 40, 300, 300  # the end of each log; the server keeps all of it
 ATTEMPTS = 6  # other servers may take the same free number at the same time
 GIT_SECONDS = 120
@@ -53,6 +54,7 @@ class Published:
     address: str  # of the report on the branch
     page: str = ""  # of the MkDocs site, which shows it a little later; empty without a site
     problem: str = ""  # why the site is not built again
+    steps: list[dict] = field(default_factory=list)  # of the last run, with the names of the log and the JSON file
     captures: list[tuple[str, str]] = field(default_factory=list)  # "<CT_ID>: <name>", and the address of the picture
 
 
@@ -64,19 +66,19 @@ def publish(config: PipelineConfig, results: ResultFolder, reports: list[Pipelin
     data = public_data(config, results, reports, settings.server)
     if issue:
         data["issue"] = issue
+    logs = public_logs(results, reports) if settings.publish_details else {}
+    steps = public_steps(data, reports[-1], logs, settings.publish_details)
     images = [(title, path) for title, path in results.captures if path.stat().st_size <= IMAGE_BYTES][:MOST_IMAGES]
     files = {f"{data['run_id']}/{_image_name(path, results.path)}": path for _, path in images}
     captures = [(_title(title), name) for (title, _), name in zip(images, files)]
-    page = public_page(data, captures)
-    logs = {}
+    more = ""
     if settings.publish_details:
-        logs = public_logs(results, reports)
+        more += other_logs(data, logs)
         if problems := describe_problems(reports, warnings=True):
-            page += f"\n## Errors and Warnings\n\n{_block(redact(problems))}"
+            more += f"\n## Errors and Warnings\n\n{_block(redact(problems))}"
         if summary:
-            page += f"\n## Summary by the Local LLM (unverified)\n\n{_block(redact(summary))}"
-        if logs:  # scripts/add_results.py shows the text of each file here
-            page += "\n## Log\n\n" + "".join(f"- [{title}]({data['run_id']}/{name})\n" for name, (title, _) in logs.items())
+            more += f"\n## Summary by the Local LLM (unverified)\n\n{_block(redact(summary))}"
+    page = public_page(data, captures, more)
     try:
         server, saved = describe_server(settings.server, settings.former_names), _saved_files(settings)
     except Exception as exc:  # the result is more important
@@ -85,7 +87,7 @@ def publish(config: PipelineConfig, results: ResultFolder, reports: list[Pipelin
     for attempt in range(1, ATTEMPTS + 1):
         with tempfile.TemporaryDirectory(prefix="db-branch-") as folder:
             branch = _open(Path(folder), settings)
-            _add(Path(folder), data, page, files, {f"{data['run_id']}/{name}": text for name, (_, text) in logs.items()})
+            _add(Path(folder), data, page, files, {f"{data['run_id']}/{name}": text for name, text in ({name: text for name, (_, text) in logs.items()} | steps).items()})
             if server:
                 _add_server(Path(folder), server, saved)
             _add_patches(Path(folder), settings)
@@ -94,6 +96,7 @@ def publish(config: PipelineConfig, results: ResultFolder, reports: list[Pipelin
                     f"https://github.com/{settings.repository}/blob/{branch}/{FOLDER}/{settings.server}/{data['run_id']}.md"
                 )
                 raw = f"https://raw.githubusercontent.com/{settings.repository}/{branch}/{FOLDER}/{settings.server}"
+                published.steps = data["last_run"]
                 published.captures = [(title, f"{raw}/{name}") for title, name in captures]
                 if settings.site:
                     published.page = f"{settings.site}/tests/{settings.server}/{data['run_id']}.html"
@@ -191,18 +194,56 @@ def public_logs(results: ResultFolder, reports: list[PipelineReport]) -> dict[st
     """Return the name, title, and end of each log of the last run, and of the first failed run, without internal details."""
     failed = next((report for report in reports if not report.passed), reports[-1])
     logs = {}
+    steps = {Path(step.log).name for report in reports for step in report.steps if step.log}
     for repetition in dict.fromkeys((failed.repetition, reports[-1].repetition)):
         for path in run_files(results.path / repetition, "*.log"):
             lines = re.sub(r"\x1b\[[0-9;?]*[A-Za-z]", "", path.read_text(encoding="utf-8", errors="replace")).splitlines()
-            if not any(line.strip() for line in lines) or len(logs) == MOST_LOGS:
-                continue
+            if len(logs) == MOST_LOGS:
+                break
+            if not any(line.strip() for line in lines):
+                if path.name not in steps:
+                    continue
+                lines = ["This step has printed nothing."]
             lines = [re.sub(r"\bb(['\"])(?:(?!\1).)*\\x.*?\1", "<bytes>", line) for line in lines]  # can be addresses of other devices
             text = [re.sub(r"[^\t\x20-\x7e\xa0-\uffff]", "?", line)[:LINE_CHARACTERS] for line in redact("\n".join(lines)).split("\n")]
             if len(text) > LOG_LINES:
                 text = [f"... the first {len(text) - LOG_LINES} lines are only on the server", *text[-LOG_LINES:]]
-            title = re.sub(r"[^\w./-]", "_", redact(path.relative_to(results.path).as_posix()))
+            title = _file_name(path.relative_to(results.path).as_posix())
             logs[title.replace("/", "-")] = (title, "\n".join(text) + "\n")
     return logs
+
+
+def public_steps(data: dict, report: PipelineReport, logs: dict[str, tuple[str, str]], details: bool) -> dict[str, str]:
+    """Return the JSON file of each step of the last run, and write the names of both files into the data. Texts of errors are published only like logs."""
+    files = {}
+    for step, entry in zip(report.steps, data["last_run"]):
+        if not step.log or not (path := step_file(Path(step.log))):
+            continue  # it did not run
+        try:
+            saved = json.loads(path.read_text(encoding="utf-8"))
+            tests = [redact(str(name)) for name in saved["tests"]]
+            public = {"run_id": data["run_id"], "server": data["server"], "started": str(saved["started"]), **entry, "tests": {name: data["tests"][name] for name in tests if name in data["tests"]}}
+        except (OSError, ValueError, KeyError, TypeError):
+            continue
+        if details:
+            public |= {"failure": redact(step.failure), "issues": [{key: redact(value) if isinstance(value, str) else value for key, value in asdict(issue).items()} for issue in step.issues]}
+        log, name = _file_name(Path(step.log).name), _file_name(path.name)
+        entry |= {"started": str(saved["started"]), "log": log if log in logs else "", "json": name, "tests": tests}
+        files[name] = json.dumps(public | {"log": entry["log"]}, indent=2) + "\n"
+    return files
+
+
+def other_logs(data: dict, logs: dict[str, tuple[str, str]]) -> str:
+    """Return a table of the logs that belong to no step of the last run, such as the UART, or a step of the first failed run."""
+    rows = []
+    for name in logs.keys() - {step.get("log") for step in data["last_run"]}:
+        repetition, what = re.fullmatch(r"(?:(run-\d+)-)?(?:log-)?(.+)\.log", name).groups()
+        rows.append(f"| {what} | {repetition or '-'} | [Log]({data['run_id']}/{name}) |\n")
+    return "\n## Other Logs\n\n| Of | Run | Log |\n|---|---|---|\n" + "".join(sorted(rows)) if rows else ""
+
+
+def _file_name(name: str) -> str:
+    return re.sub(r"[^\w./-]", "_", redact(name))
 
 
 def public_data(config: PipelineConfig, results: ResultFolder, reports: list[PipelineReport], server: str) -> dict:
@@ -224,6 +265,7 @@ def public_data(config: PipelineConfig, results: ResultFolder, reports: list[Pip
         "source": _source(config.directory),
         "builds": reports[-1].builds,
         "ci_cd": ci_cd_results(reports),
+        **{key: (results.summary or {}).get(key) for key in ("started", "ended", "total_seconds")},  # of all runs, with the pauses
         "statistics": asdict(measure(reports)),
         "failed_steps": sorted(set(failed)),
         "last_run": [
@@ -239,14 +281,18 @@ TERMS, WHY = "**Terms:**", "**Why this test:**"
 MEASURED, PICTURE = "**What the values mean:**", "**What the picture shows:**"
 
 
-def public_page(data: dict, captures: list[tuple[str, str]]) -> str:
-    """Return the result page: a summary, then the description, values, and pictures of each test."""
+def public_page(data: dict, captures: list[tuple[str, str]], more: str = "") -> str:
+    """Return the result page: first all tables, with a link to each log and JSON file, then more, and at last the values and pictures of each test."""
     statistics, day, tests = data["statistics"], data["run_id"], data["tests"]
+    steps = data["last_run"] if any("json" in step for step in data["last_run"]) else []
     result = "FAIL" if statistics["failed_runs"] else "PASS"
+    kind = data.get("kind", "test")
+    word = short_name(tests or [data["test_id"]])
+    title, summary = {"pipeline": ("Pipeline Result", "PIPELINE Summary"), "ci-cd": ("CI/CD Result", "CI/CD Summary")}.get(kind, (f"{word} Result", f"{word} Summary"))
     lines = [
-        f"# {data['test_id'] or data['pipeline']} Test Result",
+        f"# {data['pipeline'] if kind == 'pipeline' else data['test_id'] or data['pipeline']} {title}",
         "",
-        "## Test Summary",
+        f"## {summary}",
         "",
         "| Item | Value |",
         "|---|---|",
@@ -259,16 +305,25 @@ def public_page(data: dict, captures: list[tuple[str, str]]) -> str:
         f"| Equipment | {data['equipment']} |",
         *([f"| HW_ID | {', '.join(data['hw_ids'])} |"] if data.get("hw_ids") else []),
         f"| Server | {data['server']} |",
-        f"| Execution date | {day[:4]}-{day[4:6]}-{day[6:8]} {day[9:11]}:{day[11:13]} |",
+        f"| **Execution date** | {_moment(data.get('started')) or f'{day[:4]}-{day[4:6]}-{day[6:8]} {day[9:11]}:{day[11:13]}'} |",
+        *([f"| **Run time** | {describe_time(data['total_seconds'])}, until {_moment(data['ended'])} |"] if data.get("total_seconds") is not None else []),
         f"| Execution ID | {day} |",
+        f"| Report | [JSON]({day}.json) |",
         *([f"| Test Source | {data['source']} |"] if data["source"] else []),
         *(f"| {row} |" for row in build_rows(data.get("builds", {}))),
         *([f"| Failed steps | {', '.join(data['failed_steps'])} |"] if data["failed_steps"] else []),
     ]
     if data.get("ci_cd"):
-        lines += ["", "## CI / CD", "", *ci_cd_table(data["ci_cd"])]
+        lines += ["", "## CI / CD", "", *ci_cd_table(data["ci_cd"], data["last_run"], f"{data['run_id']}/")]
     if tests:
-        lines += ["", "## Tests", "", *summary_table(tests, "")]
+        lines += ["", f"## {short_name(tests)}", "", *summary_table(tests, "", steps, f"{data['run_id']}/")]
+    if steps or data["pipeline"] != data["test_id"]:  # a test of before each step had its files
+        lines += ["", "## Steps of the Last Run", "", "| Step | Result | Started | Seconds | Values | Log | JSON |", "|---|---|---|---|---|---|---|"]
+    for step in steps or (data["last_run"] if data["pipeline"] != data["test_id"] else []):
+        values = ", ".join(f"{name} = {value:g}" for name, value in step["values"].items())
+        lines.append(f"| {step['step']} | {step['status']} | {_moment(step.get('started')) or '-'} | {step['seconds']:g} | {values or '-'} | {file_links([step], data['run_id'] + '/')} |")
+    lines += more.rstrip("\n").split("\n") if more else []
+    lines += ["", f"## {word} Details"] if tests else []
     for name, test in tests.items():
         own = [(title.removeprefix(f"{name}: "), link) for title, link in captures if title.startswith(f"{name}: ")]
         facts = [("Description", test["description"]), ("Category", test["category"]), ("Fixture ID", test["fixture_id"])]
@@ -294,13 +349,12 @@ def public_page(data: dict, captures: list[tuple[str, str]]) -> str:
         lines += ["", "## Captures"]
     for title, link in others:
         lines += ["", f"### {title}", "", f"![{title}]({link})"]
-    if data["pipeline"] == data["test_id"]:  # a single test has no other steps
-        return "\n".join(lines) + "\n"
-    lines += ["", "## Steps of the Last Run", "", "| Step | Result | Seconds | Values |", "|---|---|---|---|"]
-    for step in data["last_run"]:
-        values = ", ".join(f"{name} = {value:g}" for name, value in step["values"].items())
-        lines.append(f"| {step['step']} | {step['status']} | {step['seconds']:g} | {values} |")
     return "\n".join(lines) + "\n"
+
+
+def _moment(text: str | None) -> str:
+    """Return for example "2026-01-15 10:00:42" from a time in a report."""
+    return text[:19].replace("T", " ") if text else ""
 
 
 def _title(text: str) -> str:
@@ -391,7 +445,7 @@ def _open(folder: Path, settings: DbBranchConfig) -> str:
         servers = {name.removeprefix(f"{FOLDER}/").split("/")[0] for name in names}
         if not servers or not servers <= {settings.server, *settings.former_names}:
             continue  # of another server
-        if sum(name.endswith(".json") and not name.endswith((f"/{SERVER_FILE}", f"/{PATCH_FILE}")) for name in names) >= MOST_REPORTS:
+        if sum(name.count("/") == REPORT_DEPTH and name.endswith(".json") and not name.endswith((f"/{SERVER_FILE}", f"/{PATCH_FILE}")) for name in names) >= MOST_REPORTS:
             break
         _run(folder, "checkout", "--quiet", "--detach", "FETCH_HEAD")
         return branch

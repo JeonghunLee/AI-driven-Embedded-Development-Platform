@@ -8,8 +8,10 @@
 
     | Section | What it shows |
     |---|---|
-    | **[State Today](#state-today)** | One row for each `CI_ID` and `CD_ID` of each server |
-    | **[Recent Jobs](#recent-jobs)** | The latest 30 jobs |
+    | **[GitHub Issue](#github-issue)** | Started by a request on GitHub |
+    | **[Local CI/CD Result](#local-cicd-result)** | Started by a person or an AI agent, directly on the server |
+    | **[Continuous CI/CD](#continuous-cicd)** | The state today: one row for each `CI_ID` and `CD_ID` of each server, and which build is on the board |
+    | **[Recent CI/CD](#recent-cicd)** | The latest 30 jobs |
 
 ```mermaid
 flowchart LR
@@ -29,14 +31,52 @@ flowchart LR
 !!! info "What the picture shows"
     CI keeps each build that has passed, and CD takes it from there without building again. So the same **Build** in the row of a `CI_ID` and of a `CD_ID` means that exactly this build is on the board.
 
+A `CI_ID` or `CD_ID` that ran inside a pipeline is in the [Pipeline Results](pipeline-results.md), not here.
+
+## GitHub Issue
+
+<br/>
+
+!!! abstract "GitHub Issue"
+    The same builds and deployments, but asked for with a [GitHub Issue](https://github.com/JeonghunLee/MCP-based-Linux-Development-Server/issues), with the form [CI/CD Request](../tools/repeat-tests.md#five-forms). The server runs it and answers in the issue. See [GitHub Issue-driven Workflow](../tools/repeat-tests.md).
+
+Select the **number** to open the issue with the request and the answer, or the **CI_ID** or **CD_ID** to see the result.
+
+<!-- issue-table -->
+
+## Local CI/CD Result
+
+<br/>
+
+!!! abstract "Local CI/CD Result"
+    A `CI_ID` or `CD_ID` that was started on the server itself, without an issue. They are here when they were started with `--publish`:
+
+    ```bash
+    lnxdev-pipeline run CI-HELLO-001 --publish
+    ```
+
+!!! info "Stored in a DB Branch"
+    **Each server stores its results itself**, in its own **DB Branch**: a Git branch that has only results, like a database. This site reads it, and nobody edits it. See [DB Branches](index.md#db-branches).
+
+<!-- db-list -->
+
+!!! info "Servers that ran them"
+    Each result belongs to the server that made it, with its own boards, instruments, and programs. Select a server to see all of them.
+
+<!-- server-list -->
+
 !!! info "Terms"
     | Term | Meaning |
     |---|---|
     | **CI_ID** | What is built and verified, such as `CI-HELLO-001` |
     | **CD_ID** | Which build is brought onto which board, such as `CD-HELLO-001` |
     | **Build** | The commit of the source from which it was built. `-` means that nothing was built or written, for example after a failure |
-    | **Issue** | The GitHub issue that asked for it, with the form [CI/CD Request](../tools/repeat-tests.md#three-forms). `-` means that it was started on the server |
+    | **Target Board** | The board that got the build. `-` for a `CI_ID`, because it only builds |
+    | **Mode** | `hil` (hardware in the loop) is a real board, `mock` a virtual one |
+    | **Latest Result** | `passed` or `failed` in the newest job |
+    | **Date, Run Time** | When the job started, with a link to its results, and how long all of its runs took. *about*: an older result, for which only the times of the steps are known |
     | **Execution Count** | How often it has run, in all results together |
+    | **Failed runs** | How many of the runs of one job failed. One is enough for the result `failed` |
 
 !!! question "Why is this important"
     | Reason | Example |
@@ -44,22 +84,14 @@ flowchart LR
     | **You see which build is on a board** | A test result is only useful when you know what was tested |
     | **You find the last good build** | With its commit you can [go back to it](../pipeline/cd.md) |
 
-## State Today
+### Continuous CI/CD
 
-<br/>
+One row for each `CI_ID` and `CD_ID` of a server, with its state today. The jobs of GitHub issues count here as well, because they also change what is on the board.
 
-A `CI_ID` or `CD_ID` that ran inside a pipeline is in the [Pipeline Results](pipeline-results.md), not here.
+<!-- continuous-table -->
 
-<!-- ci-cd-table -->
+### Recent CI/CD
 
-## Recent Jobs
+The latest 30 jobs, the newest first. A job can have both IDs: then the build of the `CI_ID` was brought onto the board of the `CD_ID`.
 
-<br/>
-
-The newest first. A job can have both: then the build of the `CI_ID` was brought onto the board of the `CD_ID`. Jobs that were started on the server are here when they were started with `--publish`:
-
-```bash
-lnxdev-pipeline run CI-HELLO-001 --publish
-```
-
-<!-- ci-cd-recent -->
+<!-- recent-table -->

@@ -290,8 +290,8 @@ class Records:
     def _new(self, kind: str, group: str) -> str:
         """The numbers count for all boards, because the patches of all of them are in one project."""
         name = f"{kind}-{group}-[0-9][0-9][0-9]"
-        found = [*find(self._results, f"{'bugs' if kind == 'BUG' else 'patches'}/{name}"), *(self._pages.glob(name) if self._pages else ())]
-        numbers = [int(path.name[-3:]) for path in found]
+        found = [*find(self._results, f"{'bugs' if kind == 'BUG' else 'patches'}/{name}"), *(self._pages.glob(f"{name}.md") if self._pages else ())]
+        numbers = [int(path.stem[-3:]) for path in found]
         if (number := max(numbers, default=0) + 1) > 999:
             raise ToolError(f"{kind}-{group} has no free number.")
         return f"{kind}-{group}-{number:03}"
@@ -311,11 +311,11 @@ class Records:
             return
         patches = self.patches()
         for patch in patches:
-            page = self._pages / patch.patch_id
-            if patch.patch_id == record.patch_id or not (page / "patch.md").exists():  # another branch may not have it
-                page.mkdir(parents=True, exist_ok=True)
-                _replace(page / "patch.diff", patch.diff.rstrip("\n") + "\n")
-                _replace(page / "patch.md", patch_page(patch))
+            page = self._pages / f"{patch.patch_id}.md"
+            if patch.patch_id == record.patch_id or not page.exists():  # another branch may not have it
+                self._pages.mkdir(parents=True, exist_ok=True)
+                _replace(page.with_suffix(".diff"), patch.diff.rstrip("\n") + "\n")
+                _replace(page, patch_page(patch))
         _replace(self._pages / "PATCHES.md", patch_list(patches))
 
 
@@ -347,7 +347,7 @@ def patch_page(patch: Patch) -> str:
 def patch_list(patches: list[Patch]) -> str:
     """Return one table with all patches of the project, the newest first."""
     rows = "".join(
-        f"| [{patch.patch_id}]({patch.patch_id}/patch.md) | **{patch.state}** | {patch.bug_id}: {patch.bug} "
+        f"| [{patch.patch_id}]({patch.patch_id}.md) | **{patch.state}** | {patch.bug_id}: {patch.bug} "
         f"| {'<br/>'.join(test['test_id'] + ': ' + (_cell(test['description']) or '-') for test in patch.tests)} "
         f"| {'<br/>'.join(test['before'] + ', then ' + (test['after'] or 'not verified yet') for test in patch.tests)} "
         f"| {_cell(patch.root_cause)} | {patch.summary} | {patch.commit or '-'} |\n"

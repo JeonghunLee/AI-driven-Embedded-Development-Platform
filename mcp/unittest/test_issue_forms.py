@@ -1,4 +1,4 @@
-"""The lists in the forms "Test Request" and "Pipeline Request" have exactly the pipelines and tests that exist."""
+"""The lists in the forms "CT Request" and "Pipeline Request" have exactly the pipelines and tests that exist."""
 
 import os
 import re
@@ -10,7 +10,7 @@ import pytest
 
 ROOT = Path(__file__).parents[2]
 PIPELINES = ROOT / ".github" / "ISSUE_TEMPLATE" / "pipeline_request.yml"
-FORM = ROOT / ".github" / "ISSUE_TEMPLATE" / "test_request.yml"
+FORM = ROOT / ".github" / "ISSUE_TEMPLATE" / "ct_request.yml"
 
 pytestmark = pytest.mark.skipif(not FORM.exists(), reason="only in the repository")
 
@@ -24,14 +24,14 @@ def test_lists_have_exactly_what_exists():
     other = PIPELINES.read_text(encoding="utf-8")
     assert "        - hello\n" in other and "| Board-ESP32 | Builds the test firmware" in other
     assert "| CI-ESP32-001, CD-ESP32-001, CT-UART-002, CT-UART-003, CT-JTAG-*, CT-ESP32-001" in other
-    assert "DV-" not in form and "PCB-Check" not in other and "FPGA-Check" not in other  # designs are not checked for issues
+    assert "DV-" not in form and "        - PCB-Check\n" in other and "        - FPGA-Check\n" in other  # a design has a form of its own
     assert "PIPELINE_ID" not in form and "label: CT_ID" not in other  # nobody can choose both
 
 
 def title_of(title, server="Any server", runs="10", pause="0", **choices):
     answers = {"Server": server, "Number of runs": runs, "Pause between runs (seconds)": pause}
-    answers |= {} if choices.keys() & {"ci", "cd", "pipeline"} else {"CT_ID": "CT-UART-001", "Fixture Mode": "mock"}
-    answers |= {{"test_id": "CT_ID", "mode": "Fixture Mode", "pipeline": "PIPELINE_ID", "ci": "CI_ID", "cd": "CD_ID", "commit": "Commit", "old_id": "TEST_ID"}[name]: value for name, value in choices.items()}
+    answers |= {} if choices.keys() & {"ci", "cd", "pipeline", "hw", "record"} else {"CT_ID": "CT-UART-001", "Fixture Mode": "mock"}
+    answers |= {{"test_id": "CT_ID", "mode": "Fixture Mode", "pipeline": "PIPELINE_ID", "ci": "CI_ID", "cd": "CD_ID", "commit": "Commit", "hw": "HW_ID", "record": "PATCH_ID or BUG_ID", "old_id": "TEST_ID"}[name]: value for name, value in choices.items()}
     body = "\r\n\r\n".join(f"### {question}\r\n\r\n{answer}" for question, answer in answers.items() if answer)
     environment = {**os.environ, "TITLE": title, "BODY": body}
     command = [sys.executable, str(ROOT / "scripts" / "issue_title.py")]
@@ -39,16 +39,16 @@ def title_of(title, server="Any server", runs="10", pause="0", **choices):
 
 
 def test_title_and_labels_show_the_choices_of_a_test():
-    title, labels = "[TEST-REQUEST] CT-UART-001", "id:CT-UART-001,mode:mock,repeat:10"
-    assert title_of("[TEST-REQUEST] ") == [title, labels]
-    assert title_of("[TEST-REQUEST] ", pause="5") == [title, labels + ",interval:5"]
-    assert title_of("[TEST-REQUEST] fails  sometimes") == [f"{title}: fails sometimes", labels]
-    assert title_of("[TEST-REQUEST] ", server="Server-JH") == [title, labels + ",server:Server-JH"]
-    assert title_of("[TEST-REQUEST] ", server="unknown") == [""]
-    assert title_of("[TEST-REQUEST]", test_id="CT-FTDI-*", mode="hil", runs="1") == ["[TEST-REQUEST] CT-FTDI-*", "id:CT-FTDI-*,mode:hil,repeat:1"]
-    assert title_of("[TEST-REQUEST]", test_id="All tests") == ["[TEST-REQUEST] all tests", "id:CT-*,mode:mock,repeat:10"]
-    assert title_of("[TEST-REQUEST]", mode="mock,test:repeat") == [""]
-    assert title_of("[TEST-REQUEST]", test_id="", old_id="CT-UART-001") == [title, labels]  # an issue from before the form had CT_ID
+    title, labels = "[CT-REQUEST] CT-UART-001", "id:CT-UART-001,mode:mock,repeat:10"
+    assert title_of("[CT-REQUEST] ") == [title, labels]
+    assert title_of("[CT-REQUEST] ", pause="5") == [title, labels + ",interval:5"]
+    assert title_of("[CT-REQUEST] fails  sometimes") == [f"{title}: fails sometimes", labels]
+    assert title_of("[CT-REQUEST] ", server="Server-JH") == [title, labels + ",server:Server-JH"]
+    assert title_of("[CT-REQUEST] ", server="unknown") == [""]
+    assert title_of("[CT-REQUEST]", test_id="CT-FTDI-*", mode="hil", runs="1") == ["[CT-REQUEST] CT-FTDI-*", "id:CT-FTDI-*,mode:hil,repeat:1"]
+    assert title_of("[CT-REQUEST]", test_id="All tests") == ["[CT-REQUEST] all tests", "id:CT-*,mode:mock,repeat:10"]
+    assert title_of("[CT-REQUEST]", mode="mock,test:repeat") == [""]
+    assert title_of("[CT-REQUEST]", test_id="", old_id="CT-UART-001") == [title, labels]  # an issue from before the form had CT_ID
 
 
 def test_title_and_labels_show_the_choices_of_a_pipeline():
@@ -74,6 +74,16 @@ def test_title_and_labels_of_a_ci_id_and_a_cd_id():
     assert title_of(form, ci="No CI", cd="CI-HELLO-001") == [""]
 
 
+def test_title_and_labels_of_a_design_and_a_patch():
+    assert title_of("[HARDWARE-REQUEST] new layout", hw="HW-FILTER-001", runs="1") == ["[HARDWARE-REQUEST] HW-FILTER-001: new layout", "hw:HW-FILTER-001,repeat:1"]
+    assert title_of("[HARDWARE-REQUEST]", hw="HW-NONE-001", runs="1") == title_of("[HARDWARE-REQUEST]", hw="HW-FILTER-001", runs="50") == [""]
+    form = "[PATCH-REQUEST]"
+    assert title_of(form, record="PATCH-UART-001", runs="As often as before", server="Server-JH") == [f"{form} PATCH-UART-001", "patch:PATCH-UART-001,server:Server-JH"]
+    assert title_of(f"{form} again", record="BUG-UART-001", runs="50") == [f"{form} BUG-UART-001: again", "bug:BUG-UART-001,repeat:50"]
+    for wrong in ("PATCH-UART-001,test:repeat", "UART", "_No response_", ""):
+        assert title_of(form, record=wrong) == [""]
+
+
 def test_all_forms_have_the_same_servers():
     servers = [re.search(r"label: Server\n.*?options:\n((?: +- [^\n]+\n)+)", form.read_text(encoding="utf-8"), re.DOTALL)[1] for form in sorted(FORM.parent.glob("*_request.yml")) if form.name != "feature_request.yml"]
-    assert len(servers) == 3 and len(set(servers)) == 1 and "- Any server\n" in servers[0]
+    assert len(servers) == 5 and len(set(servers)) == 1 and "- Any server\n" in servers[0]

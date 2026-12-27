@@ -3,7 +3,8 @@
     python scripts/check_docs.py
 
 It finds commands, their options, MCP tools and their number, IDs, settings, fields of the results and of the issue forms, pages without an entry in the menu, modules, scripts, and pipelines that do not exist or are missing, wrong numbers of tests,
-old names, and links with another name than the menu.
+old names, and links with another name than the menu. It also finds pictures that are not readable in the dark mode, options of a step, tools for --with, virtual boards, and examples
+of settings that the source has and the lists in the documents do not.
 """
 
 import ast
@@ -83,7 +84,7 @@ def specification() -> list[str]:
     results |= keys_of(f"{runner}/results.py", "interval_seconds") | keys_of(f"{runner}/builds.py", "sha256")
     settings = {name if not isinstance(value, dict) else f"[{name}]" for name, value in tomllib.loads(read("mcp/configs/server.toml")).items()}
     settings |= set(re.findall(r"^# (\[\w+\])$", read("mcp/configs/server.toml"), re.MULTILINE))
-    forms = {label.strip("\"'") for form in ("test", "pipeline", "ci_cd") for label in re.findall(r"^      label: (.+)$", read(f".github/ISSUE_TEMPLATE/{form}_request.yml"), re.MULTILINE)}
+    forms = {label.strip("\"'") for form in ("ct", "pipeline", "ci_cd", "hardware", "patch") for label in re.findall(r"^      label: (.+)$", read(f".github/ISSUE_TEMPLATE/{form}_request.yml"), re.MULTILINE)}
     found = []
     for page, names, quote in ((f"{folder}/result-format.md", results, "`"), (f"{folder}/configuration.md", settings, "`"), (f"{folder}/issue-forms.md", forms, "")):
         found += [f"{page}: {name} is missing" for name in sorted(names) if f"{quote}{name}{quote}" not in read(page)]
@@ -114,6 +115,36 @@ def ids_and_counts() -> list[str]:
     return found
 
 
+def lists_of_the_source() -> list[str]:
+    """Return what the source can do, and the lists in the documents that people and agents choose from do not have."""
+    def constants(path: str, names: set[str]) -> dict[str, object]:
+        nodes = [node for node in ast.parse(read(path)).body if isinstance(node, ast.Assign) and isinstance(node.targets[0], ast.Name)]
+        return {node.targets[0].id: ast.literal_eval(node.value) for node in nodes if node.targets[0].id in names}
+
+    source, runner = read("mcp/pipeline_runner/step.py"), "mcp/pipeline_runner/README.md"
+    steps = sorted(set(re.findall(r"--[a-z][a-z0-9-]*", source)))
+    profilers = constants("mcp/main_mcp/config.py", {"PROFILERS"})["PROFILERS"]
+    boards = sorted(set(re.findall(r'"(qemu-(?!system)[a-z0-9-]+-?[a-z0-9]*)"', read("mcp/main_mcp/config.py") + read("mcp/sub_mcp/boards/qemu.py"))) - {"qemu-spawner"})
+    parts = [node.name for node in ast.parse(read("mcp/pytest/single_parts.py")).body if isinstance(node, ast.FunctionDef) and any("fixture" in ast.unparse(entry) for entry in node.decorator_list)]
+    line = next(entry for entry in read("mcp/pytest/README.md").split("\n") if "single_parts.py" in entry)
+    skill = {match[1]: match[0] for match in re.finditer(r"^\| `([\w-]+)` \|.*$", read("mcp/configs/SKILL.md"), re.MULTILINE)}
+    found = [f"{page}: the option {name} of step is missing" for page in (runner, "docs/tools/pipeline.md") for name in steps if not re.search(rf"{name}(?![\w-])", read(page))]
+    for path in sorted([*ROOT.glob("*.md"), *(ROOT / "docs").rglob("*.md"), *(ROOT / "mcp").rglob("*.md")]):  # people copy these commands
+        for number, text in enumerate(read(path).split("\n"), 1):
+            for command in re.findall(r"\bstep (?:[a-z][\w-]* +)?(--[^`#]*)", text):
+                name = re.match(r"--[a-z0-9-]*", command)[0]
+                found += [f"{path.relative_to(ROOT).as_posix()}:{number}: step has no option {name}"] if name not in steps else []
+    found += [f"{page}: the tool {name} of --with is missing" for page in (runner, "docs/tools/pipeline.md") for name in profilers
+              if not any(f"`{name}`" in entry or f"--with {name}" in entry for entry in read(page).split("\n") if "--with" in entry)]
+    found += [f"{page}: the virtual board {name} is missing" for page in ("README.md", "mcp/configs/SKILL.md") for name in boards if f"`{name}`" not in read(page)]
+    found += [f"mcp/pytest/README.md: the part {name} of single_parts.py is missing" for name in parts if not re.search(rf"\b{name}\b", line)]
+    for path in sorted((ROOT / "mcp/configs/examples").glob("*/devices.toml")):
+        found += [f"mcp/configs/SKILL.md: the example {path.parent.name} has {name}" for name in tomllib.loads(path.read_text(encoding="utf-8"))["devices"]
+                  if name != path.parent.name and f"`{name}`" not in skill.get(path.parent.name, "")]
+        found += [f"mcp/configs/SKILL.md: the example {path.parent.name} is missing"] if path.parent.name not in skill else []
+    return found
+
+
 def pictures_and_examples() -> list[str]:
     """Return the pictures without an explanation, the examples with a wrong syntax, and the pages that do not say what comes next."""
     found = []
@@ -127,6 +158,9 @@ def pictures_and_examples() -> list[str]:
                 tomllib.loads("\n".join(line.removeprefix(entry[1]) for line in entry[2].split("\n")))
             except tomllib.TOMLDecodeError as exc:
                 found.append(f"{name}:{page[:entry.start()].count(chr(10)) + 1}: the example is no TOML: {exc}")
+        for number, line in enumerate(page.split("\n"), 1):  # Material makes the text light in the dark mode, so it needs a transparent fill
+            if re.match(r"\s*(classDef|style) ", line) and re.search(r"fill:#(?![0-9a-fA-F]{8}\b)|[ ,]color:", line):
+                found.append(f"{name}:{number}: the text of the picture is not readable in the dark mode: use a transparent fill such as #1c7ed633, and no color")
         if '!!! success "Next"' not in page and not name.startswith("docs/tests/"):
             found.append(f'{name}: the box "Next" is missing')
     return found
@@ -147,7 +181,7 @@ def problems() -> list[str]:
     found += [f"docs/tools/overview.md: the tool {name} is missing" for name in sorted(tools() - listed)]
     found += [f"docs/tools/overview.md: the tool {name} does not exist" for name in sorted(listed - tools())]
     names = read("docs/specification/cli.md")
-    return found + missing() + options() + specification() + ids_and_counts() + pictures_and_examples() + [f"docs/specification/cli.md: the command {name} is missing" for name in sorted(commands) if f"| [`{name}`](" not in names.replace("**", "")]
+    return found + missing() + options() + specification() + ids_and_counts() + lists_of_the_source() + pictures_and_examples() + [f"docs/specification/cli.md: the command {name} is missing" for name in sorted(commands) if f"| [`{name}`](" not in names.replace("**", "")]
 
 
 if __name__ == "__main__":

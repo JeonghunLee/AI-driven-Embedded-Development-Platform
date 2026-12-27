@@ -40,7 +40,7 @@
 | The whole way from a failed test to `verified`, with the MCP tools of an installed server | Works | A practice project with the virtual board, with `ask` and `auto`. The target source had no real bug yet |
 | The same for [Yocto](../code-modification/patch.md#yocto) | Works | The files that are written. **Not tried** with `bitbake` |
 | [Pipelines](../tools/pipeline.md), also repeated | Works | **Real** ESP32: all six `Board-ESP32*`, also CI, CD, and CT only with IDs |
-| Test Request on GitHub | Works | A real issue, [#103](https://github.com/JeonghunLee/MCP-based-Linux-Development-Server/issues/103), with `mock` |
+| CT Request on GitHub | Works | A real issue, [#103](https://github.com/JeonghunLee/MCP-based-Linux-Development-Server/issues/103), with `mock` |
 | **Pipeline Request on GitHub** | Works | A real issue, [#104](https://github.com/JeonghunLee/MCP-based-Linux-Development-Server/issues/104), with the **real** ESP32: CI, CD, and CT |
 | CI/CD Request on GitHub | Works | A real issue, [#102](https://github.com/JeonghunLee/MCP-based-Linux-Development-Server/issues/102), with the virtual ESP32 |
 
@@ -94,7 +94,7 @@
 | Wireshark in a test | Works | **Real** ESP32 and ESP32-S3: `tshark` reads the recorded Wi-Fi |
 
 !!! question "How is this list kept right"
-    `scripts/check_docs.py` compares the documents with the source in every CI: commands, options, MCP tools, settings, fields of the results, and forms. Whether something was tried with real hardware is written by hand, see [HIL](../pytest_framework.md#hil-what-works-with-real-hardware).
+    `scripts/check_docs.py` compares the documents with the source in every CI: commands, options, the options of `step`, MCP tools, virtual boards, settings and their examples, fields of the results, and forms. Whether something was tried with real hardware is written by hand, see [HIL](../pytest_framework.md#hil-what-works-with-real-hardware).
 
 !!! success "Next"
     What comes next: [Development Roadmap](roadmap.md).

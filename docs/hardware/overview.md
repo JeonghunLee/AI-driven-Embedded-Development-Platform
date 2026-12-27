@@ -170,7 +170,7 @@ lnxdev-pipeline run FPGA-Check        # the logic of an FPGA, from the inside to
 ```
 
 !!! note "Only when you name them"
-    `lnxdev-board-test run` without an ID runs the tests of boards, `CT-*`. A [GitHub issue](../tools/repeat-tests.md) cannot start the checks of designs.
+    `lnxdev-board-test run` without an ID runs the tests of boards, `CT-*`. A [GitHub issue](../tools/repeat-tests.md#five-forms) starts all checks of one `HW_ID`, with the form **Hardware Request**, or `PCB-Check` and `FPGA-Check` with the form **Pipeline Request**.
 
 | Where | What |
 |---|---|

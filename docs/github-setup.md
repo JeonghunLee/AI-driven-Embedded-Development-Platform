@@ -169,7 +169,7 @@ On GitHub, open **Your picture → Settings → Developer settings → Personal 
     | 1 | **Repository access → Only select repositories** | Opens the list of repositories |
     | 2 | **Select repositories →** your repository | The one with your issues. Only this one is in the list |
     | 3 | **Permissions → Add permissions → Contents → Access: Read and write** | Test results on the DB Branch. Without `[db_branch]`, remove it with the **x** |
-    | 4 | **Permissions → Add permissions → Issues → Access: Read and write** | Test requests, labels, and results as comments |
+    | 4 | **Permissions → Add permissions → Issues → Access: Read and write** | Requests, labels, and results as comments |
 
     Then select **Generate token**, and **copy the token at once**: GitHub shows it only this one time. If you have lost it, [renew it](#renew-the-token).
 
@@ -225,7 +225,7 @@ Create these in **your repository → Issues → Labels → New label**. The lab
 |---|---|
 | **`test:repeat`** | Starts the tests; only a maintainer adds it |
 | `test:running`, `test:passed`, `needs-agent` | The server shows the state |
-| `test-request`, `pipeline-request`, `ci-cd-request` | All requests from each form |
+| `ct-request`, `pipeline-request`, `ci-cd-request`, `hardware-request`, `patch-request` | All requests from each form |
 | `pipeline:<name>` | One for each [pipeline](tools/pipeline.md) that issues may start |
 
 The meaning of each one is in [GitHub Issue-driven Workflow](specification/issue-forms.md#labels).
@@ -302,7 +302,7 @@ The server creates the [DB Branch](tests/index.md#db-branches) for the results b
 
 <br/>
 
-1. Open a [new issue](https://github.com/JeonghunLee/MCP-based-Linux-Development-Server/issues/new/choose) with the form **Test Request**, and choose `CT-UART-001`, and `mock`.
+1. Open a [new issue](https://github.com/JeonghunLee/MCP-based-Linux-Development-Server/issues/new/choose) with the form **CT Request**, and choose `CT-UART-001`, and `mock`.
 2. Look at the issue: GitHub has written the title and the labels `id:CT-UART-001`, `mode:mock`, and `repeat:…`.
 3. Add the label **`test:repeat`**.
 4. Wait up to 10 minutes. The label changes to `test:running`, then to `test:passed`, and a comment shows the result.

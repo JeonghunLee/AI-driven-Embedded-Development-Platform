@@ -6,6 +6,7 @@ device, the check steps then look for the cause.
 
 import atexit
 import copy
+import json
 import os
 import re
 import signal
@@ -15,8 +16,9 @@ import tempfile
 import threading
 import time
 from collections.abc import Callable, Iterable, Iterator
-from contextlib import AbstractContextManager, nullcontext
-from dataclasses import dataclass, field, replace
+from contextlib import AbstractContextManager, nullcontext, suppress
+from dataclasses import asdict, dataclass, field, replace
+from datetime import datetime
 from pathlib import Path
 from typing import Literal, Protocol
 
@@ -25,7 +27,7 @@ from mcp.server.mcpserver.exceptions import ToolError
 from main_mcp.config import FIXTURE_MODES, TEST_ID, CiId, Environment, PipelineConfig, PipelineStep, check_flash, find_cd, find_ci, parse_script_step, pause_seconds, tests_folder
 from pipeline_runner import build_environment
 from pipeline_runner.builds import Builds
-from pipeline_runner.result_folders import run_file
+from pipeline_runner.result_folders import STEP_FILE, run_file, run_files
 from pipeline_runner.results import ResultFolder
 from pipeline_runner.script import StepServer, script_command, script_environment
 from sub_mcp.build.build_state import source_name
@@ -729,6 +731,7 @@ class Run:
             report.status, report.log = "running", str(log)
         self._actions.progress(self.config, f"{self._results.progress(self._repetition)}, {report.stage}.{report.name}")
         start, skipped = time.monotonic(), ""
+        started, before = datetime.now().astimezone().isoformat(timespec="seconds"), self._test_files()
         try:
             failure = action(log)
         except NotAvailable as exc:
@@ -749,7 +752,23 @@ class Run:
             report.seconds = round(time.monotonic() - start, 1)
             report.failure, report.issues, report.values = failure or skipped, issues, values
             report.log_end = _ANSI.sub("", text)[-LOG_END:] if failure else ""
+        self._save_step(report, log, started, [path for path, changed in self._test_files().items() if before.get(path) != changed])
         return not failure
+
+    def _test_files(self) -> dict[Path, int]:
+        """Return the results of the CT_IDs and DV_IDs of this repetition, and when each was written."""
+        return {path: path.stat().st_mtime_ns for path in run_files(self._repetition, "test-*.json")}
+
+    def _save_step(self, report: StepReport, log: Path, started: str, tests: list[Path]) -> None:
+        """Write the result of a step next to its log: run-001-test-uart.json next to run-001-test-uart.log."""
+        path = log.with_suffix(".json")
+        if path.exists():  # a step can have the name of its test
+            path = log.with_suffix(STEP_FILE)
+        data = {"run_id": self._results.path.name, "repetition": self._repetition.name, "step": f"{report.stage}.{report.name}", "started": started}
+        data |= {key: value for key, value in asdict(report).items() if key not in ("stage", "name", "log", "log_end")}
+        data |= {"log": log.name, "tests": [test.name.removeprefix(f"{self._repetition.name}-test-").removesuffix(".json") for test in tests]}
+        with suppress(OSError):  # the report of the run has it as well
+            path.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
 
 
 def _answer(reports: list[StepReport]) -> dict:

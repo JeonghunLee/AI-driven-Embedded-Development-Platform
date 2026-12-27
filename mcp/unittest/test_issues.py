@@ -76,9 +76,11 @@ def run(tmp_path):
         # Every third run fails, naming the home directory and an address.
         flaky = "echo x >> runs; [ $(( $(wc -l < runs) % 3 )) -ne 0 ] || { echo ERROR 10.1.2.3 in $HOME/a; exit 1; }"
         config = tmp_path / "devices.toml"
+        designs = f'pipelines_dir = "{tmp_path}/pipeline_runner"' if (tmp_path / "pipeline_runner").exists() else ""
         config.write_text(f"""
 lock_dir = "{tmp_path}"
 result_dir = "{tmp_path}/result"
+{designs}
 [devices.board-a]
 [pipelines.flaky]
 directory = "{tmp_path}"
@@ -142,7 +144,7 @@ def test_an_issue_that_runs_again_loses_its_earlier_result(run):
 
 def test_number_of_runs_in_a_label(run):
     _, _, [comment] = run(["pipeline:good", "repeat:3"])
-    assert "Test Result: 3 of 3 runs passed" in comment
+    assert "Pipeline Result: 3 of 3 runs passed" in comment
 
 
 DB_BRANCH = '[db_branch]\nrepository = "owner/name"\nserver = "Server-A"\n'
@@ -169,6 +171,57 @@ def test_only_a_test_needs_no_pipeline(run, tmp_path):
     assert output == "#7: test:passed\n", comment
     assert "2 of 2 runs passed" in comment and "| CT_ID | CT-UART-001 |" in comment and "| **Target Board** | imitated (mock) |" in comment
     assert "| PIPELINE_ID | - |" in comment and "| Step |" not in comment
+
+
+def test_all_checks_of_a_design(run, tmp_path):
+    (tmp_path / "pytest").symlink_to(TESTS)
+    (tmp_path / "pipeline_runner").mkdir()
+    (tmp_path / "pipeline_runner" / "hw_ids.toml").write_text("""
+[HW-PWM-001]
+description = "Old"
+tests = ["DV-RTL-001"]
+[HW-PWM-002]
+description = "New, with the same file"
+based_on = "HW-PWM-001"
+tests = ["DV-RTL-001", "DV-RTL-002"]
+""")
+    output, edits, [comment] = run(["hw:HW-PWM-002", "repeat:1"])
+    assert "## Hardware Summary" in comment, comment
+    assert "| **HW_ID** | HW-PWM-002 |" in comment and "of 2 |" in comment and "| DV_ID | DV-RTL-001, DV-RTL-002 |" in comment
+    assert list((tmp_path / "result" / "hw").glob("HW-PWM-002/*/report.json"))
+    _, _, [comment] = run(["hw:HW-PWM-001"])
+    assert comment.startswith("Not started.")
+
+
+def test_a_patch_request_runs_what_has_found_the_bug(run, tmp_path):
+    """It only tests: the state of the bug and of the patch stays as it is."""
+    from pipeline_runner.bugs import Records
+
+    (tmp_path / "pytest").symlink_to(TESTS)
+    records = Records(tmp_path / "result")
+    bugs = []
+    for number, (pipeline, runs) in enumerate({"board-test": 3, "good": 2, "secret": 1}.items()):
+        folder = tmp_path / "result" / "no-board" / f"2026010{number + 1}-100000-{pipeline}"
+        folder.mkdir(parents=True)
+        (folder / "report.json").write_text(json.dumps({"pipeline": pipeline, "tests": {"CT-UART-001": {"mode": "mock", "passed": runs - 1, "failed": 1}}}))
+        bugs.append(records.report_bug("Internal text", folder.name, [], "Internal cause", [f"src/uart.c:{number + 1}"], "", None, "claude"))
+    patch = records.propose_patch(bugs[0].bug_id, "Internal fix", "--- a/x\n+++ b/x\n@@ -1 +1 @@\n-old\n+new\n", "claude")
+
+    output, _, [comment] = run([f"patch:{patch.patch_id}"])
+    assert output == "#7: test:passed\n", comment
+    assert "3 of 3 runs passed" in comment and f"| **PATCH_ID** | {patch.patch_id}, proposed |" in comment  # as often as before
+    assert "| When it was found | 1 of 3 runs failed |" in comment and "| CT-UART-001 now | 0 of 3 runs failed |" in comment
+    assert "**The bug did not appear**" in comment and "Internal" not in comment
+    assert records.patch(patch.patch_id).state == "proposed" and records.bug(bugs[0].bug_id).state == "open"
+    records.update_patch(patch.patch_id, "approved", "", "", "", "user")
+    _, _, [comment] = run([f"patch:{patch.patch_id}", "repeat:1"])
+    assert "An AI agent can now verify the patch" in comment and "1 of 1 runs passed" in comment
+    records.update_patch(patch.patch_id, "rejected", "wrong", "", "", "user")
+    assert "was rejected" in run([f"patch:{patch.patch_id}"])[2][0]
+
+    _, _, [comment] = run([f"bug:{bugs[1].bug_id}"])  # the pipeline runs again, but without this test
+    assert "| PIPELINE_ID | `good` |" in comment and "a test of this bug has not run" in comment
+    assert "not enabled for issues" in run([f"bug:{bugs[2].bug_id}"])[2][0] and not (tmp_path / "secret-ran").exists()
 
 
 def test_published_details_are_redacted(run):
@@ -234,6 +287,7 @@ def test_an_issue_that_an_agent_works_on_waits(run, tmp_path, monkeypatch):
 
 @pytest.mark.parametrize("labels", [["pipeline:secret"], ["pipeline:../x"], ["pipeline:single"], ["id:CT-A-001; x"], ["id:DV-ERC-001"], ["pipeline:PCB-Check"], ["id:CT-UART-001", "mode:hil"], [], ["pipeline:good", "pipeline:flaky"],
     ["pipeline:good", "mode:hil"], ["pipeline:good", "mode:x"], ["pipeline:good", "repeat:101"], ["pipeline:good", "interval:61"], ["pipeline:good", "interval:x"], ["pipeline:good", "id:CT-A-001", "id:CT-A-002"],
+    ["hw:HW-NONE-001"], ["hw:HW-A-001", "pipeline:good"], ["patch:PATCH-UART-001"], ["bug:x`y"], ["bug:BUG-UART-001", "mode:mock"], ["patch:PATCH-UART-001", "bug:BUG-UART-001"],
     ["pipeline:good", "id:CT-A-001"]])  # a pipeline or a test, not both
 def test_only_enabled_pipelines_start(run, tmp_path, labels):
     output, edits, [comment] = run(labels)

@@ -1,15 +1,15 @@
-name: Test Request
+name: CT Request
 description: Repeat one test, or a group of tests. For several steps such as build, flash, and test, use Pipeline Request
-title: "[TEST-REQUEST] "
+title: "[CT-REQUEST] "
 labels:
-  - test-request
+  - ct-request
 body:
   - type: markdown
     attributes:
       value: |
         This form starts nothing. A maintainer reads it and adds the label `test:repeat`. Then the server runs the test and answers here, with a link to the **MkDocs Result**.
 
-        **Title:** leave it, or add a few words. It becomes short, for example `[TEST-REQUEST] CT-UART-001: fails sometimes`. Your other choices become labels.
+        **Title:** leave it, or add a few words. It becomes short, for example `[CT-REQUEST] CT-UART-001: fails sometimes`. Your other choices become labels.
 
   # Add the name of each new server here: "server" in [db_branch] of its server.toml.
   - type: dropdown

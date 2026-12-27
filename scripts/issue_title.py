@@ -1,6 +1,6 @@
-"""Print a short title and labels for an issue of the forms "CI/CD", "Test", and "Pipeline Request": the title says what to run, the labels how.
+"""Print a short title and labels for an issue of the forms "CI/CD", "CT", "Pipeline", "Hardware", and "Patch Request": the title says what to run, the labels how.
 
-    [TEST-REQUEST] CT-UART-001: fails sometimes
+    [CT-REQUEST] CT-UART-001: fails sometimes
     id:CT-UART-001,mode:mock,repeat:10,interval:5,server:Server-JH
 
     [PIPELINE-REQUEST] hello
@@ -12,6 +12,12 @@
     [CI-CD-REQUEST] CD-HELLO-001: go back
     cd:CD-HELLO-001,commit:6a48ae7,repeat:1,server:Server-JH
 
+    [HARDWARE-REQUEST] HW-FILTER-001
+    hw:HW-FILTER-001,repeat:1,server:Server-JH
+
+    [PATCH-REQUEST] PATCH-UART-001
+    patch:PATCH-UART-001,server:Server-JH
+
 .github/workflows/issue_title.yml runs it. Anyone can write an issue, so only the choices of the form are taken over.
 """
 
@@ -20,11 +26,13 @@ import re
 from pathlib import Path
 
 FORMS = Path(__file__).resolve().parents[1] / ".github" / "ISSUE_TEMPLATE"
-CI_CD, TEST, PIPELINE = "[CI-CD-REQUEST]", "[TEST-REQUEST]", "[PIPELINE-REQUEST]"  # an issue asks for exactly one of them
-FORM_OF = {prefix: FORMS / f"{prefix[1:-1].lower().replace('-', '_')}.yml" for prefix in (CI_CD, TEST, PIPELINE)}
-QUESTIONS = {CI_CD: ("CI_ID", "CD_ID"), TEST: ("CT_ID", "Fixture Mode"), PIPELINE: ("PIPELINE_ID",)}
+CI_CD, CT, PIPELINE, HARDWARE, PATCH = "[CI-CD-REQUEST]", "[CT-REQUEST]", "[PIPELINE-REQUEST]", "[HARDWARE-REQUEST]", "[PATCH-REQUEST]"  # an issue asks for exactly one of them
+FORM_OF = {prefix: FORMS / f"{prefix[1:-1].lower().replace('-', '_')}.yml" for prefix in (CI_CD, CT, PIPELINE, HARDWARE, PATCH)}
+QUESTIONS = {CI_CD: ("CI_ID", "CD_ID"), CT: ("CT_ID", "Fixture Mode"), PIPELINE: ("PIPELINE_ID",), HARDWARE: ("HW_ID",), PATCH: ()}
 NOT_CHOSEN = ("No CI", "No CD")
 COMMIT = re.compile(r"[0-9a-f]{7,40}")
+RECORD = re.compile(r"(PATCH|BUG)-[A-Z0-9]+-\d{3}")  # only the server knows which ones exist
+AS_BEFORE = "As often as before"
 COMMON = ("Server", "Number of runs", "Pause between runs (seconds)")
 ANY_SERVER = "Any server"
 ALL_TESTS = "All tests"
@@ -46,7 +54,7 @@ def describe(title: str, body: str) -> tuple[str, list[str]]:
 
     The labels start nothing: the issue runner needs test:repeat, which only a maintainer adds.
     """
-    prefix = next((prefix for prefix in FORM_OF if title.startswith(prefix)), TEST)
+    prefix = next((prefix for prefix in FORM_OF if title.startswith(prefix)), CT)
     form, values = FORM_OF[prefix].read_text(encoding="utf-8"), []
     for question in (*COMMON, *QUESTIONS[prefix]):
         values.append(_answer(body, question) or _answer(body, OLD_NAMES.get(question, question)))
@@ -57,7 +65,8 @@ def describe(title: str, body: str) -> tuple[str, list[str]]:
         commit = ""
     elif not COMMIT.fullmatch(commit):
         return "", []
-    server, runs, pause, name, *mode = values
+    server, runs, pause, *rest = values
+    name, *mode = rest or [_answer(body, "PATCH_ID or BUG_ID")]
     if prefix == CI_CD:
         ids = [answer for answer in values[3:] if answer not in NOT_CHOSEN]
         if not ids or commit and [answer[:3] for answer in ids] != ["CD-"]:  # CI builds the source as it is
@@ -65,10 +74,16 @@ def describe(title: str, body: str) -> tuple[str, list[str]]:
         name, labels = ", ".join(ids), [f"{answer[:2].lower()}:{answer}" for answer in ids] + ([f"commit:{commit}"] if commit else [])
     elif prefix == PIPELINE:
         labels = [f"pipeline:{name}"]
+    elif prefix == HARDWARE:
+        labels = [f"hw:{name}"]
+    elif prefix == PATCH:
+        if not (record := RECORD.fullmatch(name)):
+            return "", []
+        labels = [f"{record[1].lower()}:{name}"]
     else:
         labels = [f"id:{name}" if name != ALL_TESTS else "id:CT-*", f"mode:{mode[0]}"]
         name = name if name != ALL_TESTS else "all tests"
-    labels += [f"repeat:{runs}"] + ([f"interval:{pause}"] if pause != "0" else [])
+    labels += ([f"repeat:{runs}"] if runs != AS_BEFORE else []) + ([f"interval:{pause}"] if pause != "0" else [])
     labels += [f"server:{server}"] if server != ANY_SERVER else []
     own = " ".join(title.removeprefix(prefix).split())
     while own == name or own.startswith(f"{name}:"):  # somebody has written the ID into the title

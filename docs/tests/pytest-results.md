@@ -9,7 +9,7 @@
     | Section | What it shows |
     |---|---|
     | **[GitHub Issue](#github-issue)** | Started by a request on GitHub |
-    | **[Local Test Result](#local-test-result)** | Started by a person or an AI agent, directly on the server |
+    | **[Local CT Result](#local-ct-result)** | Started by a person or an AI agent, directly on the server |
     | **[Continuous Tests](#continuous-tests)** | The state today: one row for each test, and how often it has run |
     | **[Recent Tests](#recent-tests)** | The latest 30 jobs |
 
@@ -24,11 +24,11 @@ Select the **number** to open the issue with the request and the answer, the **C
 
 <!-- issue-table -->
 
-## Local Test Result
+## Local CT Result
 
 <br/>
 
-!!! abstract "Local Test Result"
+!!! abstract "Local CT Result"
     Tests that were started on the server itself, without an issue. They are here when they were started with `--publish`:
 
     ```bash
@@ -36,12 +36,12 @@ Select the **number** to open the issue with the request and the answer, the **C
     ```
 
 !!! info "Stored in a DB Branch"
-    A **DB Branch** is a Git branch that stores only test results, like a database. The server pushes each result there, and this site reads it. Nobody edits it. See [DB Branches](index.md#db-branches).
+    **Each server stores its results itself**, in its own **DB Branch**: a Git branch that has only results, like a database. This site reads it, and nobody edits it. See [DB Branches](index.md#db-branches).
 
 <!-- db-list -->
 
 !!! info "Servers that ran them"
-    Each result belongs to the server that ran it, with its own boards, instruments, and programs. Select a server to see all of them.
+    Each result belongs to the server that made it, with its own boards, instruments, and programs. Select a server to see all of them.
 
 <!-- server-list -->
 
@@ -54,7 +54,7 @@ Select the **number** to open the issue with the request and the answer, the **C
     | **Target Board** | The board that was tested |
     | **Mode** | `hil` (hardware in the loop) uses the real board, `mock` only imitates it |
     | **Latest Result** | `passed` or `failed` in the newest job |
-    | **Latest Date** | When this job ran, with a link to its results |
+    | **Date, Run Time** | When the job started, with a link to its results, and how long all of its runs took. *about*: an older result, for which only the times of the steps are known |
     | **Execution Count** | How often it has run, in all results together |
     | **Failed runs** | How many of the runs of one job failed. One is enough for the result `failed` |
 
