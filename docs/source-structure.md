@@ -35,20 +35,51 @@ flowchart LR
 
 ```text
 MCP-based-Linux-Development-Server/
-├── mcp/                   # the same folders as on a server
-│   ├── configs/  tools/  pytest/   # default files; configs/examples/ has complete settings for typical servers
-│   ├── main_mcp/          # source of the Main MCP, with the tools
-│   ├── pipeline_runner/   # the pipelines, and the source that runs them without MCP
-│   ├── sub_mcp/           # source of the Sub MCPs, one folder each
-│   └── unittest/          # tests of the MCPs themselves, one file for each part
-├── examples/firmware/     # small firmware for the virtual board
-├── scripts/               # installation, keys, and the documentation; not on the server
-├── docs/                  # this site, with mkdocs.yml
-├── .vscode/tasks.json     # VS Code Tasks
-├── .github/               # CI, site and release, issue and pull request templates
-├── AGENTS.md              # rules for all AI agents; CLAUDE.md loads it
-├── requirements*.txt       # packages of Ubuntu and Python, see Install Tools
-└── pyproject.toml         # version, dependencies, and commands
+├── mcp/                             # the MCPs, pipelines, and tests; same folder names as ~/workspace/mcp/ on a server
+│   ├── configs/                     # default settings: devices.toml, server.toml, pytest.test_equipments.<name>.toml
+│   │   └── examples/                # complete settings for typical servers, one folder for each, such as Board-ESP32/
+│   ├── main_mcp/                    # source of the Main MCP; server.py defines all MCP tools
+│   ├── pipeline_runner/             # source that runs pipelines without MCP; hw_ids.toml and ci_cd_ids.toml define IDs
+│   │   └── <name>/                  # one pipeline: <name>.toml, <name>.sh, README.md
+│   ├── pytest/                      # tests of the boards; tests.toml: instruments, groups, and time limit
+│   │   ├── fixtures/                # combinations of interfaces and instruments
+│   │   ├── profilers/               # profilers, such as iperf3
+│   │   ├── test_cases/              # the tests, such as test_fixture_001_uart_timing.py
+│   │   ├── test_equipments/         # instruments: digilent/, fpga/, ftdi/, saleae/, thermal_camera/, wifi_sniffer/
+│   │   ├── test_interfaces/         # communication: jtag/, network/, uart/, usb/
+│   │   └── test_tools/              # test tools, such as backtrace, KiCad, and FPGA simulation
+│   ├── sub_mcp/                     # source of the Sub MCPs
+│   │   ├── boards/                  # Target Board MCP
+│   │   ├── build/                   # Build MCP
+│   │   ├── debug/                   # Debug MCP
+│   │   ├── equipment/               # Equipment MCP
+│   │   ├── local_llm/               # Local LLM MCP
+│   │   ├── monitor/                 # Monitor MCP
+│   │   └── profiling/               # Profiling MCP
+│   ├── tools/                       # only a README.md; the programs are installed on the server
+│   └── unittest/                    # tests of the MCPs themselves; not installed on the server
+├── examples/
+│   └── firmware/                    # small firmware for the virtual board: hello.s, Makefile
+├── scripts/                         # installation, keys, and checks of the documentation
+├── docs/                            # pages of this site
+├── .github/
+│   ├── ISSUE_TEMPLATE/              # forms for issues: test, pipeline, CI/CD, feature
+│   ├── workflows/                   # CI, site and release, title of issues
+│   └── pull_request_template.md
+├── .vscode/
+│   └── tasks.json                   # VS Code Tasks, such as Setup: Install on Server
+├── .codex/
+│   └── config.toml                  # connects Codex with the MCP server
+├── AGENTS.md                        # rules for all AI agents
+├── CLAUDE.md                        # loads AGENTS.md for Claude Code
+├── README.md                        # overview; some pages of this site include parts of it
+├── RULE_MKDOCS.md                   # rules for writing the pages in docs/
+├── mkdocs.yml                       # menu and settings of this site
+├── pyproject.toml                   # version, dependencies, and commands
+├── requirements.txt                 # Python packages for development
+├── requirements-apt.txt             # packages of Ubuntu
+├── requirements-pcb.txt             # Python packages of the PCB tools
+└── LICENSE                          # GPL-3.0
 ```
 
 ## Server Modules

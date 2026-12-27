@@ -12,6 +12,8 @@ pytest/
 ├── single_parts.py      # parts that a test uses alone, without a fixture: digilent, ftdi, saleae, camera, network, iperf
 ├── test_interfaces/     # communication with the board: uart/, usb/, jtag/, and network/, each with {mock,hil}/
 ├── test_equipments/     # instruments: ftdi/, digilent/, saleae/, fpga/, thermal_camera/, and wifi_sniffer/, with mock/ and hil/
+├── test_tools/          # test tools, such as backtrace, KiCad, and FPGA simulation
+├── profilers/           # profilers, such as iperf3
 └── test_cases/          # tests: test_fixture_001_uart_timing.py
 ```
 
