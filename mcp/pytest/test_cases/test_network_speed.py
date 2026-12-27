@@ -2,7 +2,7 @@
 
 import pytest
 
-from sub_mcp.equipment.capture_svg import line_chart
+from sub_mcp.equipment.capture_svg import bar_chart
 
 from conftest import CTResultRecorder
 from profilers import Iperf
@@ -14,12 +14,12 @@ from profilers import Iperf
     profiler="iperf3",
     fixture_mode="mock",
     description="Measure with iperf3 how fast TCP is inside the server",
-    picture="The speed over time. An even line is good. A deep notch means that the sender had to wait, for example because the processor was busy or packets were lost.",
+    picture="Above, one bar for the speed in each part of the time, from 0; the green line is the average. Bars of the same height are good. A short bar means that the sender had to wait, for example because the processor was busy or packets were lost. Below, each point is the change to the bar before in percent: near 0 is steady.",
 )
 def test_tcp(iperf: Iperf, ct_result: CTResultRecorder) -> None:
     speed = iperf.tcp(seconds=2)
     ct_result.metrics.update({"mbit_per_s": speed.bits_per_second / 1e6, "repeated_packets": speed.repeated})
-    picture = line_chart("Speed of TCP", "Time (s)", "Speed (Gbit/s)", [("TCP", speed.times, [part / 1e9 for part in speed.parts])])
+    picture = bar_chart("Speed of TCP", "Time (s)", "Speed (Gbit/s)", speed.times, [part / 1e9 for part in speed.parts])
     with ct_result.sub_test("Faster than a cable of 1 Gbit/s", picture):  # otherwise the server would limit each measurement of a board
         assert speed.bits_per_second > 1e9
 
