@@ -54,9 +54,9 @@ def job(tmp_path, failure="", image=False):
     results = ResultFolder("hello", tmp_path / "result", "sim-1", "MOCK sim-1")
     folder = results.add_run()
     step = StepReport("test", "unit", "failed" if failure else "passed", failure=failure, seconds=1.5, values={"volt": 3.3})
-    report = PipelineReport(run_id=1, pipeline="hello", directory=str(tmp_path), folder=str(folder), steps=[step], finished=True, passed=not failure)
+    report = PipelineReport(run_id=1, pipeline="hello", directory=str(tmp_path), folder=str(results.path), repetition=folder.name, steps=[step], finished=True, passed=not failure)
     if image:
-        (folder / "wave 1.svg").write_text("<svg/>")
+        Path(f"{folder}-wave 1.svg").write_text("<svg/>")
     results.finish_run(folder, report)
     return results, [report]
 
@@ -108,14 +108,12 @@ def test_logs_are_files_on_the_branch(remote, tmp_path, monkeypatch):
     results, reports = job(tmp_path, "broken")
     for number, passed in ((2, True), (3, True)):
         folder = results.add_run()
-        reports.append(PipelineReport(run_id=number, pipeline="hello", directory=str(tmp_path), folder=str(folder), steps=[], finished=True, passed=passed))
+        reports.append(PipelineReport(run_id=number, pipeline="hello", directory=str(tmp_path), folder=str(results.path), repetition=folder.name, steps=[], finished=True, passed=passed))
         results.finish_run(folder, reports[-1])
     for number in (1, 2, 3):
-        logs = results.path / f"run-00{number}" / "logs"
-        logs.mkdir()
-        (logs / "_uart.log").write_text(f"\x1b[32mrun {number}\x1b[0m at 10.1.2.3 MAC: 24:0a:c4:11:22:33 {{b'\\xaa4\\x12', b'ok'}}\n/dev/serial/by-id/usb-FTDI_FT4SECRET-if00\n```\n--8<-- x")
-        (logs / "empty.log").write_text("\n")
-    (results.path / "run-003/logs/long.log").write_text("".join(f"line {number}\n" for number in range(1000)))
+        (results.path / f"run-00{number}-log-uart.log").write_text(f"\x1b[32mrun {number}\x1b[0m at 10.1.2.3 MAC: 24:0a:c4:11:22:33 {{b'\\xaa4\\x12', b'ok'}}\n/dev/serial/by-id/usb-FTDI_FT4SECRET-if00\n```\n--8<-- x")
+        (results.path / f"run-00{number}-empty.log").write_text("\n")
+    (results.path / "run-003-log-long.log").write_text("".join(f"line {number}\n" for number in range(1000)))
     db_branch.publish(load_pipeline("hello"), results, reports)
     assert not [name for name in files(remote, "db_result_00") if name.endswith(".log")]
 
@@ -123,12 +121,12 @@ def test_logs_are_files_on_the_branch(remote, tmp_path, monkeypatch):
     db_branch.publish(load_pipeline("hello"), results, reports)
     folder = f"docs/tests/server-a/{results.path.name}"
     names = [name for name in files(remote, "db_result_00") if name.endswith(".log")]
-    assert names == [f"{folder}/{name}" for name in ("run-001-logs-_uart.log", "run-003-logs-_uart.log", "run-003-logs-long.log")]
+    assert names == [f"{folder}/{name}" for name in ("run-001-log-uart.log", "run-003-log-long.log", "run-003-log-uart.log")]
     text = show(remote, f"db_result_00:{names[0]}")
     assert text.startswith("run 1 at <address> MAC: <mac> {<bytes>, b'ok'}\n/dev/serial/by-id/<adapter>\n") and "SECRET" not in text
-    long = show(remote, f"db_result_00:{names[2]}")
+    long = show(remote, f"db_result_00:{names[1]}")
     assert long.startswith("... the first 700 lines are only on the server\nline 700\n") and long.rstrip().endswith("line 999")
-    assert f"- [run-001/logs/_uart.log]({results.path.name}/run-001-logs-_uart.log)" in show(remote, f"db_result_00:{folder}.md")
+    assert f"- [run-001-log-uart.log]({results.path.name}/run-001-log-uart.log)" in show(remote, f"db_result_00:{folder}.md")
 
     clone = tmp_path / "clone"
     clone.mkdir()
@@ -140,7 +138,7 @@ def test_logs_are_files_on_the_branch(remote, tmp_path, monkeypatch):
     script = Path(__file__).parents[2] / "scripts" / "add_results.py"
     subprocess.run([sys.executable, str(script), "--index", str(tmp_path / "index.md")], cwd=clone, check=True)
     page = (clone / f"{folder}.md").read_text()
-    assert '??? example "run-001/logs/_uart.log"\n\n    ```text\n    run 1 at <address>' in page
+    assert '??? example "run-001-log-uart.log"\n\n    ```text\n    run 1 at <address>' in page
     assert "--8<--" not in page and page.index("## Log") < page.index("## JSON") < page.index("## Other Results")
     assert '"run_id": "' in page and '"db_branch"' not in page
 

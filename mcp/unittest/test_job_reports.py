@@ -5,6 +5,7 @@ import os
 import shutil
 import zipfile
 from datetime import datetime, timedelta
+from pathlib import Path
 
 import pytest
 
@@ -24,10 +25,10 @@ JUNIT = """<testsuites><testsuite name="s">
 def ct(folder, name, status="PASS", **values):
     data = {
         "test_id": name, "status": status, "mode": "hil", "seconds": 0.25, "metrics": values, "statistics": {"text": "a", "bad": None},
-        "sub_tests": [{"name": "Channel A", "status": status, "capture": f"{name}-1.svg"}, {"name": "B", "status": status}],
+        "sub_tests": [{"name": "Channel A", "status": status, "capture": f"{folder.name}-test-{name}-1.svg"}, {"name": "B", "status": status}],
     }  # fmt: skip
-    (folder / "test" / f"{name}.json").write_text(json.dumps(data))
-    (folder / "test" / f"{name}-1.svg").write_text('<svg xmlns="http://www.w3.org/2000/svg" width="9" height="9"><path d="M0 0H9"/></svg>')
+    Path(f"{folder}-test-{name}.json").write_text(json.dumps(data))
+    Path(f"{folder}-test-{name}-1.svg").write_text('<svg xmlns="http://www.w3.org/2000/svg" width="9" height="9"><path d="M0 0H9"/></svg>')
 
 
 @pytest.fixture
@@ -35,13 +36,12 @@ def job(tmp_path):
     results = ResultFolder("ct", tmp_path / "result", None, "HIL ft2232")
     for number, status in enumerate(("PASS", "FAIL", "PASS")):
         folder = results.add_run()
-        (folder / "test").mkdir()
         ct(folder, "CT-FTDI-002", rate=5)
         ct(folder, "CT-FTDI-004", status, latency=1.5 + number)
         if number == 2:
-            (folder / "test" / "unit.xml").write_text(JUNIT)
-            (folder / "test" / "broken.xml").write_text("<a>")
-            (folder / "test" / "broken.json").write_text("{}")
+            Path(f"{folder}-test-unit.xml").write_text(JUNIT)
+            Path(f"{folder}-test-broken.xml").write_text("<a>")
+            Path(f"{folder}-test-broken.json").write_text("{}")
         steps = [StepReport("test", "tests", "passed" if status == "PASS" else "failed", 1)]
         results.finish_run(folder, PipelineReport(1, "ct", "/p", str(folder), True, status == "PASS", steps))
     return results
@@ -55,19 +55,18 @@ def test_tests_of_all_runs(job):
     assert page.index("| CT-FTDI-004 |") < page.index("| CT-FTDI-002 |")  # the failed ones first
     assert "| uart.echo[a\\|b] | - | 1 | 0 | 0 | 0.5 |  |" in page and "| other | - | 0 | 0 | 1 |" in page
     assert "secret text" not in page
-    assert "![CT-FTDI-002: Channel A](run-003/test/CT-FTDI-002-1.svg)" in page and "run-001/test" not in page
+    assert "![CT-FTDI-002: Channel A](run-003-test-CT-FTDI-002-1.svg)" in page and "run-001-test-" not in page
     tests = json.loads((job.path / "report.json").read_text())["tests"]
     assert tests["CT-FTDI-004"]["values"] == {"latency": [1.5, 3.5, 3.5]}
 
 
 def test_too_large_or_missing_results(tmp_path):
-    assert read_tests(tmp_path) == []
-    (tmp_path / "test").mkdir()
-    (tmp_path / "test" / "bomb.xml").write_text(
+    assert read_tests(tmp_path / "run-001") == []
+    (tmp_path / "run-001-test-bomb.xml").write_text(
         '<!DOCTYPE a [<!ENTITY a "aaaaaaaaaa">' + "".join(f'<!ENTITY {chr(98 + n)} "{f"&{chr(97 + n)};" * 10}">' for n in range(9))
         + ']><testsuite><testcase name="&j;"/></testsuite>'
     )
-    assert read_tests(tmp_path) == []
+    assert read_tests(tmp_path / "run-001") == []
 
 
 def test_times_of_a_request():
@@ -90,7 +89,7 @@ def test_one_file_for_people(job, tmp_path, monkeypatch):
     with (job.path / "report.md").open("a") as file:
         file.write("\n<script>alert(1)</script>\n\ntext <img src=x onerror=alert(2)>\n")
     page = documents.convert(documents.find_job(None), "html").read_text()
-    assert "<table>" in page and "CT-FTDI-004" in page and "run-003/test" not in page  # the pictures are in the file
+    assert "<table>" in page and "CT-FTDI-004" in page and "run-003-test-" not in page  # the pictures are in the file
     assert "<script>" not in page and "<img src=x" not in page and ("<svg" in page or "data:image/svg+xml" in page)
     with zipfile.ZipFile(documents.convert(documents.find_job(job.path.name), "docx")) as file:
         assert "CT-FTDI-004" in file.read("word/document.xml").decode()

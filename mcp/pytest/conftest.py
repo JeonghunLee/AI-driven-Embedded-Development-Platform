@@ -191,16 +191,15 @@ def pytest_terminal_summary(terminalreporter, config):
 
 
 def pytest_sessionfinish(session):
-    """In a pipeline, save each result in the folder of the run."""
-    if folder := os.environ.get("RUN_DIR"):
+    """In a pipeline, save each result next to the other files of this repetition."""
+    if run := os.environ.get("RUN_PREFIX"):
         for result in session.config.stash[RESULTS]:
-            path = Path(folder) / "test" / f"{result['test_id']}.json"
-            path.parent.mkdir(exist_ok=True)
+            path = Path(f"{run}-test-{result['test_id']}.json")
             for number, entry in enumerate(result["sub_tests"], 1):
                 if svg := entry.pop("svg"):
-                    entry["capture"] = f"{result['test_id']}-{number}.svg"
+                    entry["capture"] = f"{path.stem}-{number}.svg"
                     path.with_name(entry["capture"]).write_text(svg, encoding="utf-8")
                 if waves := entry.pop("vcd"):
-                    entry["waveform"] = f"{result['test_id']}-{number}.vcd"
+                    entry["waveform"] = f"{path.stem}-{number}.vcd"
                     path.with_name(entry["waveform"]).write_text(waves, encoding="ascii")
             path.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")

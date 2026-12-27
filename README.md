@@ -499,10 +499,10 @@ flowchart LR
 <!-- --8<-- [start:result-folder] -->
 Every pipeline, test, and build has its own folder `result/<BOARD_ID>/<RUN_ID>/`, outside Git. The Pipeline Runner saves its runs there itself. A single tool such as `read_register` only returns its answer; waveforms are in `result/<BOARD_ID>/captures/`, and reports of the local LLM in `result/<BOARD_ID>/reports`. Each folder has three separate parts:
 
-| Part | Folder | Content |
+| Part | File | Content |
 | :--- | :--- | :--- |
-| Report | `report.json`, `run-001/reports/` | The board with `MOCK` or `HIL`, the pipeline, the failure rate, and each step with its result and time. Who asked is only in the reports of the local LLM |
-| Log | `run-001/build/`, `test/`, `logs/`, `profiling/` | Output of each step, UART, and profiles, unchanged |
+| Report | `report.json`, `run-001-report.json` | The board with `MOCK` or `HIL`, the pipeline, the failure rate, and each step with its result and time. Who asked is only in the reports of the local LLM |
+| Log | `run-001-build-*`, `run-001-test-*`, `run-001-log-*`, `run-001-profiling-*` | Output of each step, UART, and profiles, unchanged |
 | Analysis summary | At the end of `report.md` | What the local LLM found, marked as unverified. Only with `report = ["local-llm"]` or `delegate_work` |
 <!-- --8<-- [end:result-folder] -->
 
@@ -757,9 +757,9 @@ The rules for all agents are in `AGENTS.md`. Claude Code loads it through `CLAUD
 └── result/                    # one folder for each BOARD_ID, a name of devices.toml
     ├── <BOARD_ID>/            # for example Board-ESP32; no-board for work without a board
     │   ├── <RUN_ID>/          # one execution: its time and name, for example 20260115-100000-hello
-    │   │   ├── report.json    # statistics of all runs; report.md is for people
-    │   │   └── run-001/       # report.json, and only the folders that this run needed:
-    │   │                      # build/, deploy/, test/, debug/ (GDB), profiling/, and logs/ (UART)
+    │   │   ├── report.json    # statistics of all repetitions; report.md is for people
+    │   │   └── run-001-*      # files of the first repetition, without folders: run-001-report.json, and by kind
+    │   │                      # build-, deploy-, test-, check-, debug- (GDB), profiling-, and log- (UART), such as run-001-log-uart.log
     │   ├── builds/            # CI/CD: <CI_ID>/<commit>/, builds that CI has kept, and CD brings onto the board
     │   ├── bugs/              # <BUG_ID>/bug.md: failed job, CT_ID, and analysis
     │   ├── patches/           # <PATCH_ID>/patch.json: state for the server; to read and commit it: project-main/patches/

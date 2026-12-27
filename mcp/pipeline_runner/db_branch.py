@@ -25,7 +25,7 @@ from main_mcp.saved_settings import FILE, own_pipelines, public_files
 from pipeline_runner.bugs import Records, public_patches
 from pipeline_runner.github import read_token
 from pipeline_runner.pipeline import PipelineReport
-from pipeline_runner.result_folders import hw_of_test
+from pipeline_runner.result_folders import hw_of_test, run_files
 from pipeline_runner.results import ResultFolder, Statistics, build_rows, describe_statistics, failed_steps, measure, redact
 from pipeline_runner.server_info import describe_server
 from pipeline_runner.test_results import summary_table
@@ -191,8 +191,8 @@ def public_logs(results: ResultFolder, reports: list[PipelineReport]) -> dict[st
     """Return the name, title, and end of each log of the last run, and of the first failed run, without internal details."""
     failed = next((report for report in reports if not report.passed), reports[-1])
     logs = {}
-    for folder in dict.fromkeys((Path(failed.folder), Path(reports[-1].folder))):
-        for path in sorted(folder.rglob("*.log")):
+    for repetition in dict.fromkeys((failed.repetition, reports[-1].repetition)):
+        for path in run_files(results.path / repetition, "*.log"):
             lines = re.sub(r"\x1b\[[0-9;?]*[A-Za-z]", "", path.read_text(encoding="utf-8", errors="replace")).splitlines()
             if not any(line.strip() for line in lines) or len(logs) == MOST_LOGS:
                 continue

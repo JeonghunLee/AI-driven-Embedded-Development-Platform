@@ -129,3 +129,14 @@ def test_each_hw_id_has_real_tests():
     source = "".join(path.read_text(encoding="utf-8") for path in (MCP / "pytest" / "test_cases").glob("*.py"))
     for name, entry in tomllib.loads((MCP / "pipeline_runner" / "hw_ids.toml").read_text(encoding="utf-8")).items():
         assert config.HW_ID.fullmatch(name) and entry["description"] and not set(entry["tests"]) - set(re.findall(r'test_id="(DV-[A-Z]+-\d+)"', source))
+
+
+def test_files_of_the_repetitions(tmp_path):
+    """The newest repetition first. Older results have a folder for each one."""
+    for name in ("run-002-report.json", "run-1000-report.json", "run-010-report.json", "run-010-test-a.json", "run-0100-test-a.json"):
+        (tmp_path / name).touch()
+    (tmp_path / "run-011").mkdir()
+    (tmp_path / "run-011" / "report.json").touch()
+    found = [path.relative_to(tmp_path).as_posix() for path in result_folders.run_reports(tmp_path)]
+    assert found == ["run-1000-report.json", "run-011/report.json", "run-010-report.json", "run-002-report.json"]
+    assert [path.name for path in result_folders.run_files(tmp_path / "run-010", "test-*.json")] == ["run-010-test-a.json"]

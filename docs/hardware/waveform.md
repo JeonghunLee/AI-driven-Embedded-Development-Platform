@@ -6,7 +6,7 @@
     **GTKWave** shows the signals of a **simulation**, so that you can zoom and measure times. It also opens the recordings of an oscilloscope or a logic analyzer, because they are `.vcd` files as well.
     [Hardware Verification](overview.md) · [RTL Verification](rtl.md) · [Test Equipment](../test-framework/test-equipment.md)
 
-Tests with an oscilloscope, a logic analyzer, or a simulation save two files for each waveform in `run-001/test/`:
+Tests with an oscilloscope, a logic analyzer, or a simulation save two files for each waveform in the folder of the job:
 
 | File | Shows | Open it with |
 |---|---|---|
@@ -15,7 +15,7 @@ Tests with an oscilloscope, a logic analyzer, or a simulation save two files for
 
 ```bash
 sudo apt install gtkwave
-gtkwave ~/workspace/result/<BOARD_ID>/<RUN_ID>/run-001/test/CT-DIGILENT-004-1.vcd
+gtkwave ~/workspace/result/<BOARD_ID>/<RUN_ID>/run-001-test-CT-DIGILENT-004-1.vcd
 ```
 
 Double-click a signal to show it. For voltages, select `Data Format`, then `Analog` and `Step` in its context menu.

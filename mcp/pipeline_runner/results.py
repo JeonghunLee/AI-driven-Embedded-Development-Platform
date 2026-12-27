@@ -20,7 +20,7 @@ from urllib.parse import quote
 from mcp.server.mcpserver.exceptions import ToolError
 
 from main_mcp.config import HW_ID, load_config
-from pipeline_runner.result_folders import NO_BOARD, find_job, find_jobs
+from pipeline_runner.result_folders import NO_BOARD, find_job, find_jobs, run_file, run_files, run_reports
 from pipeline_runner.test_results import TestStatistics, read_tests, test_table
 
 if TYPE_CHECKING:
@@ -104,8 +104,8 @@ def _durations(results: Path, pipeline: str, directory: str, device: str | None)
         summary = _read(job)
         if [summary.get(key, "") for key in ("pipeline", "directory", "device")] != [pipeline, directory, device]:
             continue
-        for path in sorted(job.parent.glob("run-*"), key=lambda path: (len(path.name), path), reverse=True):
-            report = _read(path / "report.json") or _read(path / "reports" / "report.json")  # until version 0.13
+        for path in run_reports(job.parent):
+            report = _read(path)
             if not report.get("passed"):
                 continue
             names = [(step["stage"], step["name"], step["status"]) for step in report["steps"]]
@@ -125,7 +125,7 @@ def _read(path: Path) -> dict:
 
 
 class ResultFolder:
-    """<results>/<BOARD_ID>/<RUN_ID> with one folder for each run, and the statistics of all of them in report.json."""
+    """<results>/<BOARD_ID>/<RUN_ID> with the files of all repetitions, such as run-001-report.json, and the statistics of all of them in report.json."""
 
     def __init__(self, pipeline: str, results: Path, device: str | None = None, board: str = "", folder: str = NO_BOARD) -> None:
         """folder is the BOARD_ID, and board how the reports call it, such as "HIL Board-ESP32"."""
@@ -160,15 +160,10 @@ class ResultFolder:
                 self.path.rmdir()
 
     def add_run(self) -> Path:
-        """Create the folder of the next run."""
+        """Return the start of all files of the next repetition: <RUN_ID>/run-001. See run_file."""
         self.reserve()
-        try:
-            self._started += 1
-            folder = self.path / f"run-{self._started:03}"
-            folder.mkdir()
-        except OSError as exc:
-            raise ToolError(f"Cannot write to {self._folder}: {exc.strerror}") from exc
-        return folder
+        self._started += 1
+        return self.path / f"run-{self._started:03}"
 
     def _create(self) -> Path:
         self._folder.mkdir(parents=True, exist_ok=True)
@@ -181,18 +176,18 @@ class ResultFolder:
             path.mkdir()
         return path
 
-    def finish_run(self, folder: Path, report: "PipelineReport") -> None:
+    def finish_run(self, run: Path, report: "PipelineReport") -> None:
         """Save the report of a run and update the statistics. A stopped run says nothing about the board."""
-        _write(folder / "report.json", asdict(report))
+        _write(run_file(run, "report.json"), asdict(report))
         if report.stopped:
             return
         self._finished += 1
         self._steps.update(failed_steps(report))
         if not report.passed:
-            self._failed.append(folder.name)
+            self._failed.append(run.name)
             if len(self._failures) < MAX_FAILURES:
-                self._failures.append((folder.name, report))
-        self._read_tests(folder)
+                self._failures.append((run.name, report))
+        self._read_tests(run)
         statistics = estimate(self._finished, len(self._failed), self._steps)
         self.summary = {
             "run_id": self.path.name,
@@ -207,7 +202,7 @@ class ResultFolder:
             "tests": self.tests,
         }
         _write(self.path / "report.json", self.summary)
-        self._text = self._page(statistics, folder.name, report)
+        self._text = self._page(statistics, run.name, report)
         _replace(self.path / "report.md", self._text)
 
     @property
@@ -227,18 +222,18 @@ class ResultFolder:
         """The results of each test in all finished runs, as in report.json."""
         return {name: asdict(test) for name, test in self._tests.items()}
 
-    def _read_tests(self, folder: Path) -> None:
+    def _read_tests(self, run: Path) -> None:
         self.captures = []
-        for test in read_tests(folder):
+        for test in read_tests(run):
             self._tests.setdefault(test.name, TestStatistics()).add(test)
             self.captures += [(f"{test.name}: {title}", path) for title, path in test.captures if path.is_file()]
         known = {path for _, path in self.captures}
-        others = [path for path in sorted(folder.rglob("*.svg")) if path not in known]
-        self.captures += [(path.stem, path) for path in others]
+        others = [path for path in run_files(run, "*.svg") if path not in known]
+        self.captures += [(path.stem.removeprefix(f"{run.name}-"), path) for path in others]
 
-    def progress(self, folder: Path) -> str:
+    def progress(self, run: Path) -> str:
         """Return for example "run-037 of 100, 2 failed"."""
-        text = folder.name
+        text = run.name
         if self.planned and self.planned > 1:
             text += f" of {self.planned}"
         return text + (f", {len(self._failed)} failed" if self._failed else "")

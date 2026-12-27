@@ -171,15 +171,15 @@ Tried on 2026-12-27 with a real ESP32 on an ESP-Prog, through UART and JTAG. A m
 
 | Result | Of | Where | State |
 |---|---|---|---|
-| **Test Results** | `CT_ID` | `test/`, and the page of the job on this site | Works |
-| **Debugger Results** | `CT_ID` | `debug/`: GDB, and the reason of a crash | Works |
-| **Profiler Results** | `CT_ID` | `profiling/` | Works |
-| **Logs** | `CI_ID`, `CD_ID`, `CT_ID` | `build/`, `deploy/`, `logs/`, with a list of errors and warnings | Works |
+| **Test Results** | `CT_ID` | `test-*`, and the page of the job on this site | Works |
+| **Debugger Results** | `CT_ID` | `debug-*`: GDB, and the reason of a crash | Works |
+| **Profiler Results** | `CT_ID` | `profiling-*` | Works |
+| **Logs** | `CI_ID`, `CD_ID`, `CT_ID` | `build-*`, `deploy-*`, `log-*`, with a list of errors and warnings | Works |
 | **Source Code References** | **`BUG_ID`** | `bug.md`: file, line, and commit behind the failure | Works |
 | **Root Cause Analysis** | **`BUG_ID`** | `bug.md`: why it fails, written by an AI agent | Works |
 | **Recommended Fix** | **`PATCH_ID`** | `patch.md` and `patch.diff`: the change, its history, and in tables its `BUG_ID`, each `CT_ID` with what it tests and its result before and after, and the analysis | Works |
 
-The folders of the first four are in `result/<BOARD_ID>/<RUN_ID>/run-001/`. Bugs and patches do not belong to a single job, so they are next to the jobs of the board: `result/Board-ESP32/bugs/BUG-UART-001/`, and in your project `patches/PATCH-UART-001/`. The table `patches/PATCHES.md` lists all patches, and the site shows them in [Patch Results](../tests/patch-results.md).
+The files of the first four are in `result/<BOARD_ID>/<RUN_ID>/`, and start with the repetition, such as `run-001-test-CT-UART-001.json`. Bugs and patches do not belong to a single job, so they are next to the jobs of the board: `result/Board-ESP32/bugs/BUG-UART-001/`, and in your project `patches/PATCH-UART-001/`. The table `patches/PATCHES.md` lists all patches, and the site shows them in [Patch Results](../tests/patch-results.md).
 
 Their states are in [BUG Management](../code-modification/bug.md#states) and [PATCH Management](../code-modification/patch.md#states), and what the server checks in [Approval & Verification](../code-modification/approval.md).
 

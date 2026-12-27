@@ -112,7 +112,7 @@ def test_all_measurements_with_the_real_controllers(instrument, tmp_path, monkey
     state, log = instrument
     code, output = bench(tmp_path, monkeypatch, ALL)
     assert code == 0 and "5 passed" in output, output
-    result = json.loads((tmp_path / "test" / "CT-BENCH-002.json").read_text())
+    result = json.loads((tmp_path / "run-001-test-CT-BENCH-002.json").read_text())
     assert result["statistics"]["D0_hertz"] == pytest.approx(1000) and result["sub_tests"][0]["capture"]
     assert "INST:NSEL 1" in log and not state["on"]  # off at the end
     closed = (tmp_path / "saleae.log").read_text()

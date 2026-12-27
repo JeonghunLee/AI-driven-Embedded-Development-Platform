@@ -25,6 +25,7 @@ from mcp.server.mcpserver.exceptions import ToolError
 from main_mcp.config import FIXTURE_MODES, TEST_ID, CiId, Environment, PipelineConfig, PipelineStep, check_flash, find_cd, find_ci, parse_script_step, pause_seconds, tests_folder
 from pipeline_runner import build_environment
 from pipeline_runner.builds import Builds
+from pipeline_runner.result_folders import run_file
 from pipeline_runner.results import ResultFolder
 from pipeline_runner.script import StepServer, script_command, script_environment
 from sub_mcp.build.build_state import source_name
@@ -88,11 +89,12 @@ class PipelineReport:
     run_id: str  # RUN_ID, the name of the result folder; all repetitions have the same
     pipeline: str
     directory: str
-    folder: str  # logs and report of this run on the development server
+    folder: str  # of the job on the development server, with the files of all repetitions
     finished: bool
     passed: bool
     steps: list[StepReport]
     stopped: bool = False  # by stop_pipeline, so passed says nothing
+    repetition: str = "run-001"  # the files in the folder start with it
     builds: dict[str, str] = field(default_factory=dict)  # each CI_ID with the commit that it has kept, each CD_ID with the build on the board
 
 
@@ -228,11 +230,11 @@ class Run:
         try:
             if config.device:
                 actions.begin(config.device)
-            self._folder = results.add_run()
+            self._repetition = results.add_run()
         except ToolError:
             self._release()
             raise
-        self._folders = {step.name: _test_folder(step) for step in [*config.test, *config.check]}
+        self._kinds = {step.name: _kind_of_step(step) for step in [*config.test, *config.check]}
         self._firmware = config.directory / config.firmware if config.firmware else None
         self._mutex = threading.Lock()
         self._done = threading.Event()
@@ -245,7 +247,7 @@ class Run:
         if self._firmware and not config.script:
             position = len(config.build) + len(config.deploy)
             steps.insert(position, StepReport("deploy", "flash"))
-        self._report = PipelineReport(results.reserve(), config.name, str(config.directory), str(self._folder), False, False, steps)
+        self._report = PipelineReport(results.reserve(), config.name, str(config.directory), str(self._repetition.parent), False, False, steps, repetition=self._repetition.name)
         threading.Thread(target=self._run, daemon=True).start()
 
     @property
@@ -301,7 +303,7 @@ class Run:
             report = copy.deepcopy(self._report)
         report.finished = True
         try:
-            self._results.finish_run(self._folder, report)
+            self._results.finish_run(self._repetition, report)
             if self._results.summary and not report.stopped:
                 self._actions.finished({**self._results.summary, "folder": str(self._results.path)})
         except (OSError, ToolError):
@@ -310,13 +312,16 @@ class Run:
             self._report.finished = True
             self._done.set()
 
+    def _file(self, name: str) -> Path:
+        """Its name starts with the repetition and then its kind, such as run-001-test-boot.log."""
+        return run_file(self._repetition, name)
+
     def _run_script(self) -> bool:
         """Run the script of the pipeline. A step that failed counts, even if the script goes on after it."""
-        script, log = self._folder.parent / f"{self.config.name}.sh", self._folder / "logs" / "_script.log"
+        script, log = self._repetition.parent / f"{self.config.name}.sh", self._file("log-script.log")
         script.write_text(self.config.script, encoding="utf-8")  # so a change of the original cannot change this run; all runs of the job have the same
-        log.parent.mkdir(exist_ok=True)
         with StepServer(self._script_step) as server:
-            environment = script_environment({**self.config.variables, "RUN_DIR": str(self._folder)}, server)
+            environment = script_environment({**self.config.variables, "RUN_DIR": str(self._repetition.parent), "RUN_PREFIX": str(self._repetition)}, server)
             failure = run_command(script_command(script), self.config.directory, self.config.timeout_seconds, log,
                                   self._stop, environment, limited=False)  # fmt: skip
         self._script_stopped = failure == STOPPED
@@ -368,7 +373,7 @@ class Run:
         elif flash:
             self._device_step(report, self._flash)
         else:
-            self._folders[name] = _test_folder(step)
+            self._kinds[name] = _kind_of_step(step)
             if step.command:
                 directory, environment = Path(message["directory"]), message["environment"]
                 self._step(report, lambda log: self._command(report, step, log, directory, environment), step.values)
@@ -548,9 +553,8 @@ class Run:
         for name, messages in found:
             if not messages:
                 continue
-            path = self._folder / "logs" / f"_{name}.log"  # no step can have this name
+            path = self._file(f"log-{name}.log")  # a step has another prefix
             try:
-                path.parent.mkdir(exist_ok=True)
                 path.write_text(as_text(messages), encoding="utf-8")
             except OSError:
                 continue
@@ -573,9 +577,8 @@ class Run:
         for name, text in texts.items():
             if not text:
                 continue
-            path = self._folder / "logs" / f"_{name}.log"
+            path = self._file(f"log-{name}.log")
             try:
-                path.parent.mkdir(exist_ok=True)
                 path.write_text(text, encoding="utf-8")
             except OSError:
                 continue
@@ -586,11 +589,10 @@ class Run:
 
     def _save_uart_log(self, device: str) -> None:
         """Keep what the board printed during the whole run: a crash during another step appears only there."""
-        path = self._folder / "logs" / "_uart.log"  # no step can have this name
+        path = self._file("log-uart.log")
         try:
             if not (text := self._uart_log or self._actions.uart_log(device)):
                 return
-            path.parent.mkdir(exist_ok=True)
             path.write_text(text, encoding="utf-8")
         except (OSError, ToolError):
             return
@@ -632,7 +634,7 @@ class Run:
         with self._mutex:
             report.status, report.pause_seconds = "running", seconds
         self._actions.progress(
-            self.config, f"{self._results.progress(self._folder)}, pause of {seconds:g} s before {report.stage}.{report.name}"
+            self.config, f"{self._results.progress(self._repetition)}, pause of {seconds:g} s before {report.stage}.{report.name}"
         )
         if self._stop.wait(seconds):
             with self._mutex:
@@ -694,22 +696,21 @@ class Run:
     def _step(
         self, report: StepReport, action: Callable[[Path], str], limits: dict[str, dict[str, float]] | None = None
     ) -> bool:
-        folder = report.stage
-        if folder in ("test", "check"):
-            folder = self._folders[report.name]
-        elif folder == "diagnose":
-            folder = "debug"
+        kind = report.stage
+        if kind in ("test", "check"):
+            kind = self._kinds[report.name] or kind
+        elif kind == "diagnose":
+            kind = "debug"
         try:
-            log = self._folder / folder / f"{report.name}.log"
-            log.parent.mkdir(exist_ok=True)
+            log = self._file(f"{kind}-{report.name}.log")
             log.touch()
         except OSError as exc:
             with self._mutex:
-                report.status, report.failure = "failed", f"Cannot write to {self._folder}: {exc.strerror}"
+                report.status, report.failure = "failed", f"Cannot write to {self._repetition.parent}: {exc.strerror}"
             return False
         with self._mutex:
             report.status, report.log = "running", str(log)
-        self._actions.progress(self.config, f"{self._results.progress(self._folder)}, {report.stage}.{report.name}")
+        self._actions.progress(self.config, f"{self._results.progress(self._repetition)}, {report.stage}.{report.name}")
         start, skipped = time.monotonic(), ""
         try:
             failure = action(log)
@@ -743,12 +744,13 @@ def _kind(config: PipelineConfig) -> str:
     return config.kind[0].upper() + config.kind[1:]
 
 
-def _test_folder(step: PipelineStep) -> str:
+def _kind_of_step(step: PipelineStep) -> str:
+    """Return the start of the name of its log, or "" for the stage of the step."""
     if step.gdb:
         return "debug"
     if step.profile_seconds or step.profiler:
         return "profiling"
-    return "test" if step.command or step.power or step.instrument else "logs"
+    return ""
 
 
 class PipelineRuns:

@@ -44,9 +44,9 @@ def change(path, old, new):
 def test_mock_and_result(run, tmp_path):
     _, start = run
     (tmp_path / "run").mkdir()
-    code, output = start("--test-id", "CT-UART-*", RUN_DIR=str(tmp_path / "run"))
+    code, output = start("--test-id", "CT-UART-*", RUN_PREFIX=str(tmp_path / "run-001"))
     assert code == 0 and "PASS CT-UART-001 MOCK" in output, output
-    result = json.loads((tmp_path / "run" / "test" / "CT-UART-001.json").read_text())
+    result = json.loads((tmp_path / "run-001-test-CT-UART-001.json").read_text())
     assert (result["status"], result["mode"], result["equipments"]) == ("PASS", "mock", ["Saleae"])
     assert f"jitter {result['metrics']['jitter']}" in output
 
@@ -60,11 +60,11 @@ def test_failure_with_sub_test(run, tmp_path):
         assert False
 """)
     (tmp_path / "run").mkdir()
-    code, output = start(RUN_DIR=str(tmp_path / "run"))
+    code, output = start(RUN_PREFIX=str(tmp_path / "run-001"))
     assert code == 1 and "FAIL CT-UART-001 MOCK" in output, output
-    result = json.loads((tmp_path / "run" / "test" / "CT-UART-001.json").read_text())
+    result = json.loads((tmp_path / "run-001-test-CT-UART-001.json").read_text())
     assert [(entry["name"], entry["status"]) for entry in result["sub_tests"]] == [("first", "PASS"), ("second", "FAIL")]
-    assert (tmp_path / "run" / "test" / result["sub_tests"][0]["capture"]).read_text() == "<svg/>"
+    assert (tmp_path / result["sub_tests"][0]["capture"]).read_text() == "<svg/>"
 
 
 def test_real_hardware_is_never_replaced_by_mock(run):

@@ -57,7 +57,8 @@ You decide what a pipeline does and how many there are. Only these rules apply:
 
 Steps always run one after another. Each one can have `--timeout SECONDS`, and `--pause SECONDS` to wait before it
 starts, for example `step flash --pause 2` or `step echo --pause 5 --send "#" --expect "#"`. The script knows the folders of `server.toml`, such as `$PROJECT_DIR` and
-`$MCP_DIR`, and also `$DEVICE`, `$FIRMWARE`, and `$RUN_DIR`.
+`$MCP_DIR`, and also `$DEVICE`, `$FIRMWARE`, `$RUN_DIR` (the folder of the job), and `$RUN_PREFIX`,
+with which each file of this repetition starts.
 
 ## Example
 
