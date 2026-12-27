@@ -6,6 +6,7 @@ import sys
 
 import pytest
 
+from sub_mcp.equipment.board_parts import read_layout
 from sub_mcp.equipment.thermal import Area, ThermalImage, final_temperature, read_csv
 
 
@@ -54,3 +55,44 @@ def test_command(tmp_path):
     assert picture.startswith("<svg") and ">cpu</text>" in picture and "80.0 °C" in picture
     result = subprocess.run([*command, "--area", "cpu=9,9,9,9"], cwd=tmp_path, capture_output=True, text=True)
     assert result.returncode == 2 and "the area cpu is outside" in result.stderr
+
+
+LAYOUT = """(kicad_pcb (version 20240108)
+  (gr_rect (start 100 50) (end 200 110) (layer "Edge.Cuts"))
+  (footprint "lib:QFN" (layer "F.Cu") (at 135 75 90)
+    (property "Reference" "U1" (at 0 0)) (property "Value" "Regulator \\"5V\\"" (at 0 0))
+    (pad "1" smd rect (at -4 0 90) (size 2 1) (layers "F.Cu")) (pad "2" smd rect (at 4 0 90) (size 2 1) (layers "F.Cu")))
+  (footprint "lib:R" (layer "F.Cu") (at 195 105) (fp_text reference "R1" (at 0 0)) (pad "1" smd rect (at 0 0) (size 2 2)))
+  (footprint "lib:C" (layer "B.Cu") (at 110 60) (property "Reference" "C1" (at 0 0)) (pad "1" smd rect (at 0 0) (size 2 2)))
+  (footprint "logo" (layer "F.Cu") (at 110 60) (property "Reference" "G1" (at 0 0))))
+"""
+
+
+def test_parts_of_a_layout(tmp_path):
+    (tmp_path / "x.kicad_pcb").write_text(LAYOUT)
+    top, below = read_layout(tmp_path / "x.kicad_pcb"), read_layout(tmp_path / "x.kicad_pcb", "bottom")
+    assert (top.width, top.height, [part.name for part in top.parts], [part.name for part in below.parts]) == (100, 60, ["U1", "R1"], ["C1"])
+    part = top.find("U1")  # turned by 90 degrees: it is high, not wide
+    assert (part.left, part.top, part.right, part.bottom) == pytest.approx((34.5, 20, 35.5, 30)) and part.value.startswith("Regulator")
+    assert (below.parts[0].left, below.parts[0].right) == (89, 91)  # seen from below
+    assert top.nearest(35, 25) == (part, pytest.approx(0)) and top.nearest(38.5, 25) == (part, pytest.approx(3))
+    for text, reason in (("(kicad_pcb", "not complete"), ("(x)", "not a layout"), ("(kicad_pcb)", "no outline")):
+        (tmp_path / "bad.kicad_pcb").write_text(text)
+        with pytest.raises(ValueError, match=reason):
+            read_layout(tmp_path / "bad.kicad_pcb")
+
+
+def test_a_hot_spot_gets_the_name_of_a_part(tmp_path):
+    (tmp_path / "x.kicad_pcb").write_text(LAYOUT)
+    (tmp_path / "board.csv").write_text("\n".join(",".join(map(str, row)) for row in image().rows))
+
+    def run(*options):
+        return subprocess.run([sys.executable, "-m", "sub_mcp.equipment.thermal", "board.csv", *options], cwd=tmp_path, capture_output=True, text=True)
+
+    lines = run("-b", "x.kicad_pcb", "-p", "U1", "--limit", "40").stdout.splitlines()
+    assert 'highest 80.00 at x=3 y=2, U1 (Regulator \\"5V\\")' in lines and "U1 80.00" in lines
+    assert lines[-1].endswith("1 pixels, R1")
+    assert "highest 80.00 at x=3 y=2, outside of the board" in run("-b", "x.kicad_pcb", "-v", "5,0,5,6").stdout
+    for options, reason in ((["-p", "U1"], "need --board"), (["-b", "x.kicad_pcb", "-p", "C1"], "no part C1"), (["-b", "x.kicad_pcb", "-v", "5,0,9,6"], "outside")):
+        refused = run(*options)
+        assert refused.returncode == 2 and reason in refused.stderr
