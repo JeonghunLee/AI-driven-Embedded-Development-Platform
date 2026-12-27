@@ -20,7 +20,8 @@ config:
     curve: step
 ---
 flowchart LR
-    AGENT["AI Agent"] ==>|STDIO| CON["lnxdev-agent_mcp <br/> one for each connection"]
+    AGENT["AI Agent"] ==> SSH["SSH <br/> to the server"]
+    SSH ==>|STDIO| CON["lnxdev-agent_mcp <br/> one for each connection"]
     CON ==>|local socket| MAIN["MAIN MCP"]
     subgraph Sub["SUB MCP: Slaves"]
         M1["Build MCP"]
@@ -52,7 +53,7 @@ flowchart LR
     M5 --> N5
     M6 --> N6
     M7 --> N7
-    AGENT -->|STDIO, <br/> its own server| M8 --> N8
+    SSH -->|STDIO, <br/> its own server| M8 --> N8
 
     classDef entry fill:#1c7ed633,stroke:#1c7ed6,stroke-width:2px
     classDef focus fill:#f08c0066,stroke:#f08c00,stroke-width:4px,font-weight:bold
@@ -61,7 +62,7 @@ flowchart LR
     class MAIN focus
     class CON,M1,M2,M3,M4,M5,M6,M7,M8,M9 mcp
     class N1,N2,N3,N4,N5,N6,N7,N8 native
-    class AGENT entry
+    class AGENT,SSH entry
     style Sub fill:#f08c0011,stroke:#f08c00,stroke-dasharray:5 5
     style Native fill:#0c859911,stroke:#0c8599,stroke-dasharray:5 5
 ```

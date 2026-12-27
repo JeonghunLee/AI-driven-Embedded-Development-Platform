@@ -14,8 +14,9 @@ config:
     curve: step
 ---
 flowchart LR
-    AG["AI Agent"] ==>|STDIO| GH["GITHUB MCP <br/> lnxdev-github-mcp"]
-    AG -->|STDIO| LD["lnxdev-agent_mcp"]
+    AG["AI Agent"] ==> SSH["SSH <br/> to the server"]
+    SSH ==>|STDIO| GH["GITHUB MCP <br/> lnxdev-github-mcp"]
+    SSH -->|STDIO| LD["lnxdev-agent_mcp"]
     LD -->|local socket| MAIN["MAIN MCP"]
     MAIN --> SUB["Other Sub MCPs <br/> boards, builds"]
     RUN["lnxdev-mcp-issues <br/> tests from issues"] ==>|STDIO| GH
@@ -26,13 +27,13 @@ flowchart LR
     classDef result fill:#2f9e4433,stroke:#2f9e44,stroke-width:2px
     classDef focus fill:#f08c0066,stroke:#f08c00,stroke-width:4px,font-weight:bold
     classDef mcp fill:#f08c0033,stroke:#f08c00,stroke-width:2px
-    class AG,RUN entry
+    class AG,SSH,RUN entry
     class GH focus
     class LD,MAIN,SUB mcp
     class WEB result
 ```
 
-!!! info "The AI agent has two connections, both with STDIO"
+!!! info "The AI agent has two connections, both through SSH with STDIO"
     | Connection | For |
     |---|---|
     | **To the GitHub MCP**, a server of its own | Issues. It does not go through the Main MCP: no board is used, so there is nothing to lock |
