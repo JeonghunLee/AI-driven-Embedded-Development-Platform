@@ -4,6 +4,7 @@ This branch belongs to Server-JH: only this server writes here. Do not merge, ed
 
 | Job | Server | CT_ID or DV_ID | Test Pipeline | Board | Result | Failed runs |
 |---|---|---|---|---|---|---|
+| [20261228-022601-board-test](docs/tests/Server-JH/20261228-022601-board-test.md) | Server-JH | CT-JTAG-002 | - | MOCK | **passed** | 0 of 2 |
 | [20261228-022550-board-test](docs/tests/Server-JH/20261228-022550-board-test.md) | Server-JH | CT-JTAG-001 | - | MOCK | **passed** | 0 of 2 |
 | [20261228-022538-board-test](docs/tests/Server-JH/20261228-022538-board-test.md) | Server-JH | CT-GATEWAY-001 | - | MOCK | **passed** | 0 of 2 |
 | [20261228-022527-board-test](docs/tests/Server-JH/20261228-022527-board-test.md) | Server-JH | CT-FTDI-018 | - | MOCK | **passed** | 0 of 2 |
@@ -103,6 +104,5 @@ This branch belongs to Server-JH: only this server writes here. Do not merge, ed
 | [20261228-020251-PL-hello](docs/tests/Server-JH/20261228-020251-PL-hello.md) | Server-JH | - | PL-hello | MOCK BD-Sim-1 | **passed** | 0 of 2 |
 | [20261228-020139-board-test](docs/tests/Server-JH/20261228-020139-board-test.md) | Server-JH | CT-UART-004 | - | HIL ft2232 | **passed** | 0 of 3 |
 | [20261228-020105-board-test](docs/tests/Server-JH/20261228-020105-board-test.md) | Server-JH | CT-UART-003 | - | HIL ft2232 | **passed** | 0 of 3 |
-| [20261228-020048-board-test](docs/tests/Server-JH/20261228-020048-board-test.md) | Server-JH | CT-UART-002 | - | HIL ft2232 | **passed** | 0 of 3 |
 
-The latest 100 of 262 reports. All are in `docs/tests`.
+The latest 100 of 263 reports. All are in `docs/tests`.
