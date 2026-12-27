@@ -97,6 +97,9 @@ class PipelineReport:
     stopped: bool = False  # by stop_pipeline, so passed says nothing
     repetition: str = "run-001"  # the files in the folder start with it
     builds: dict[str, str] = field(default_factory=dict)  # each CI_ID with the commit that it has kept, each CD_ID with the build on the board
+    started: str = ""  # of this repetition, with the time zone
+    ended: str = ""
+    total_seconds: float = 0  # from started to ended: all steps, the pauses, and the work between them
 
 
 class DeviceActions(Protocol):
@@ -320,7 +323,7 @@ class Run:
         except (OSError, ToolError):
             pass  # the agent still gets the report
         with self._mutex:  # only now, because the next run can start as soon as this one is finished
-            self._report.finished = True
+            self._report = report  # finished, and with its times
             self._done.set()
 
     def _file(self, name: str) -> Path:

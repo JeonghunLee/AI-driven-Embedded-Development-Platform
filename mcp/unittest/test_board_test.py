@@ -5,6 +5,7 @@ import json
 import subprocess
 import sys
 import time
+from datetime import datetime
 from pathlib import Path
 
 import pytest
@@ -99,7 +100,15 @@ def test_pause_between_runs(settings, flaky):
     result = json.loads(done.stdout)
     assert result["statistics"]["runs"] == 2 and seconds >= 3, done.stderr
     report = Path(result["folder"], "report.json")
-    assert json.loads(report.read_text())["interval_seconds"] == 3
+    summary = json.loads(report.read_text())
+    assert summary["interval_seconds"] == 3
+    runs = [json.loads(Path(result["folder"], f"run-00{number}-report.json").read_text()) for number in (1, 2)]
+    for entry in (summary, *runs):  # the total time of the job has the pause, that of a run has not
+        length = datetime.fromisoformat(entry["ended"]) - datetime.fromisoformat(entry["started"])
+        assert abs(length.total_seconds() - entry["total_seconds"]) <= 1 and entry["total_seconds"] > 0
+    assert summary["started"] == runs[0]["started"] and summary["ended"] >= runs[1]["ended"]
+    assert seconds >= summary["total_seconds"] >= sum(run["total_seconds"] for run in runs) + 2.9
+    assert "| **Total time** | " in report.with_suffix(".md").read_text()
     assert "| Pause between runs | 3 s |" in report.with_suffix(".md").read_text()
     begin = time.monotonic()
     assert command("run", "CT-A-001", "--repeat", "1", "--interval", "60").returncode == 1  # the third run fails

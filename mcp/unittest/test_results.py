@@ -5,7 +5,7 @@ import json
 import pytest
 
 from pipeline_runner.pipeline import Issue, PipelineReport, StepReport
-from pipeline_runner.results import ResultFolder, estimate_end
+from pipeline_runner.results import ResultFolder, describe_time, estimate_end
 
 SINCE = "2026-01-15T10:00:00+00:00"
 
@@ -59,6 +59,10 @@ def test_changed_pipeline_and_latest_runs(add, tmp_path):
     assert (estimate := estimate_end(tmp_path, "ct", "/p", "sim-1", SINCE)).runs == 30 and estimate.usual_seconds == 10
     add(*[20] * 4, step="login")  # its steps are different, so the old runs do not count any more
     assert estimate_end(tmp_path, "ct", "/p", "sim-1", SINCE) is None
+
+
+def test_time_for_people():
+    assert [describe_time(seconds) for seconds in (8.3, 59.9, 297, 3599.8, 7512)] == ["8.3 s", "59.9 s", "4 min 57 s", "1 h 0 min", "2 h 5 min"]
 
 
 def test_page_for_people(tmp_path):
