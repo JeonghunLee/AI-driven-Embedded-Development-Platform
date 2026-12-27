@@ -2,7 +2,7 @@
 
     python scripts/check_docs.py
 
-It finds commands, MCP tools, modules, scripts, and pipelines that do not exist or are missing, wrong numbers of tests,
+It finds commands, their options, MCP tools, modules, scripts, and pipelines that do not exist or are missing, wrong numbers of tests,
 old names, and links with another name than the menu.
 """
 
@@ -48,6 +48,21 @@ def missing() -> list[str]:
     return found
 
 
+def options() -> list[str]:
+    """Return the options of commands and scripts that no document names."""
+    pages = "".join(read(path) for path in [*ROOT.glob("*.md"), *(ROOT / "docs").rglob("*.md"), *(ROOT / "mcp").rglob("*.md")])
+    found = []
+    for path in sorted([*(ROOT / "mcp").rglob("*.py"), *(ROOT / "scripts").glob("*.py")]):
+        if "unittest" in path.parts:
+            continue
+        for node in ast.walk(ast.parse(read(path))):
+            if isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute) and node.func.attr == "add_argument":
+                names = [arg.value for arg in node.args if isinstance(arg, ast.Constant) and str(arg.value).startswith("--")]
+                found += [f"{path.relative_to(ROOT).as_posix()}:{node.lineno}: no document names the option {name}" for name in names
+                          if not re.search(rf"(?<![\w-]){name}(?![\w-])", pages)]
+    return found
+
+
 def problems() -> list[str]:
     commands, found = set(tomllib.loads(read("pyproject.toml"))["project"]["scripts"]), []
     pages = [*ROOT.glob("*.md"), *(ROOT / "docs").rglob("*.md"), *(ROOT / "mcp").rglob("*.md")]
@@ -63,7 +78,7 @@ def problems() -> list[str]:
     found += [f"docs/tools/overview.md: the tool {name} is missing" for name in sorted(tools() - listed)]
     found += [f"docs/tools/overview.md: the tool {name} does not exist" for name in sorted(listed - tools())]
     names = read("docs/workspace.md")
-    return found + missing() + [f"docs/workspace.md: the command {name} is missing in Process Names" for name in sorted(commands) if f"| [`{name}`](" not in names.replace("**", "")]
+    return found + missing() + options() + [f"docs/workspace.md: the command {name} is missing in Process Names" for name in sorted(commands) if f"| [`{name}`](" not in names.replace("**", "")]
 
 
 if __name__ == "__main__":

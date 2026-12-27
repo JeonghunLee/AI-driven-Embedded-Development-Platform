@@ -129,7 +129,7 @@ They are only in the repository, in `scripts/`.
 | `copy_ssh_key.sh`, `setup_github_ssh.sh` | Login on the server, and from the server to GitHub, without a password |
 | `list_tests.py` | Writes the supported tests into the issue form and these pages |
 | `check_docs.py` | Checks that the documents agree with the source |
-| `add_results.py`, `show_results.py` | Put the test results of the DB Branches into this site |
+| `add_results.py`, `show_results.py` | Put the test results of the DB Branches into this site; `--index` names another page for them |
 | `issue_title.py` | Title and labels of a test request |
 
 ## Commands
