@@ -463,6 +463,11 @@ def test_each_step_links_its_log_and_its_json(remote, tmp_path, monkeypatch):
     log.with_suffix(".json").write_text(json.dumps(saved))
     reports[0].steps[0].log = str(log)
     reports[0].steps.append(StepReport("check", "never"))
+    silent = results.path / "run-001-build-CI-A-001.build.log"
+    silent.touch()
+    silent.with_suffix(".json").write_text(json.dumps(saved | {"tests": []}))
+    reports[0].steps.append(StepReport("build", "CI-A-001.build", "passed", log=str(silent)))
+    (results.path / "run-001-test-CT-UART-001.json").write_text(json.dumps({"test_id": "CT-UART-001", "status": "PASS", "seconds": 1, "mode": "mock", "metrics": {}, "statistics": {}, "sub_tests": []}))
     results.finish_run(results.path / "run-001", reports[0])
     folder = f"docs/tests/server-a/{results.path.name}"
     for details in (False, True):
@@ -471,6 +476,11 @@ def test_each_step_links_its_log_and_its_json(remote, tmp_path, monkeypatch):
         page, step = show(remote, f"db_result_00:{folder}.md"), json.loads(show(remote, f"db_result_00:{folder}/run-001-test-unit.json"))
         shown = f"[Log]({results.path.name}/run-001-test-unit.log)" if details else "-"
         assert f"| test.unit | failed | 1.5 | volt = 3.3 | {shown} | [JSON]({results.path.name}/run-001-test-unit.json) |" in page
+        files = f"{shown} | [JSON]({results.path.name}/run-001-test-unit.json) |"
+        assert re.search(rf"\| \[CT-UART-001\].* {re.escape(files)}", page)  # the step that has run this test
+        shown = f"[build]({results.path.name}/run-001-build-CI-A-001.build.log)" if details else "-"
+        assert f"| {shown} | [build]({results.path.name}/run-001-build-CI-A-001.build.json) |" in page
+        assert not details or "printed nothing" in show(remote, f"db_result_00:{folder}/run-001-build-CI-A-001.build.log")
         assert "| check.never | waiting | 0 | - | - | - |" in page
         assert step["step"] == "test.unit" and step["status"] == "failed" and step["started"] == saved["started"]
         assert step.get("failure") == ("broken at <address>" if details else None)

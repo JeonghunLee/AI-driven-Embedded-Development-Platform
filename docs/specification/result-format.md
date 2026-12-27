@@ -97,7 +97,7 @@ Every step that has run has two files with the same name: `run-001-test-uart.log
 | **`tests`** | Each `CT_ID` or `DV_ID` that this step has run. Their own results are in `run-001-test-<CT_ID>.json` |
 | `log` | The name of its log |
 
-The table **Steps of the Last Run** of a [published result](../tests/index.md) links both files. The published JSON has the results of the tests inside. The log, `failure`, and `issues` are published only with `publish_details = true`.
+The table **Steps of the Last Run** of a [published result](../tests/index.md) links both files, and so do the tables of the `CI_ID`s, `CD_ID`s, and `CT_ID`s, and the answer to a GitHub issue. A step without output has a log that says so. The published JSON has the results of the tests inside. The log, `failure`, and `issues` are published only with `publish_details = true`.
 
 !!! note "A step with the name of a test"
     `run-001-test-CT-UART-001.json` is then the result of the test, and the step has `run-001-test-CT-UART-001.step.json`. A step that never started has no files.

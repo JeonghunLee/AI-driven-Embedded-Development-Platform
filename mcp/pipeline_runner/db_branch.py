@@ -26,7 +26,7 @@ from pipeline_runner.bugs import Records, public_patches
 from pipeline_runner.github import read_token
 from pipeline_runner.pipeline import PipelineReport
 from pipeline_runner.result_folders import hw_of_test, run_files, step_file
-from pipeline_runner.results import ResultFolder, Statistics, build_rows, ci_cd_results, ci_cd_table, describe_statistics, failed_steps, measure, redact
+from pipeline_runner.results import ResultFolder, Statistics, build_rows, ci_cd_results, ci_cd_table, describe_statistics, failed_steps, file_links, measure, redact
 from pipeline_runner.server_info import describe_server
 from pipeline_runner.test_results import summary_table
 from sub_mcp.boards.devices import tested_hardware
@@ -54,6 +54,7 @@ class Published:
     address: str  # of the report on the branch
     page: str = ""  # of the MkDocs site, which shows it a little later; empty without a site
     problem: str = ""  # why the site is not built again
+    steps: list[dict] = field(default_factory=list)  # of the last run, with the names of the log and the JSON file
     captures: list[tuple[str, str]] = field(default_factory=list)  # "<CT_ID>: <name>", and the address of the picture
 
 
@@ -95,6 +96,7 @@ def publish(config: PipelineConfig, results: ResultFolder, reports: list[Pipelin
                     f"https://github.com/{settings.repository}/blob/{branch}/{FOLDER}/{settings.server}/{data['run_id']}.md"
                 )
                 raw = f"https://raw.githubusercontent.com/{settings.repository}/{branch}/{FOLDER}/{settings.server}"
+                published.steps = data["last_run"]
                 published.captures = [(title, f"{raw}/{name}") for title, name in captures]
                 if settings.site:
                     published.page = f"{settings.site}/tests/{settings.server}/{data['run_id']}.html"
@@ -192,11 +194,16 @@ def public_logs(results: ResultFolder, reports: list[PipelineReport]) -> dict[st
     """Return the name, title, and end of each log of the last run, and of the first failed run, without internal details."""
     failed = next((report for report in reports if not report.passed), reports[-1])
     logs = {}
+    steps = {Path(step.log).name for report in reports for step in report.steps if step.log}
     for repetition in dict.fromkeys((failed.repetition, reports[-1].repetition)):
         for path in run_files(results.path / repetition, "*.log"):
             lines = re.sub(r"\x1b\[[0-9;?]*[A-Za-z]", "", path.read_text(encoding="utf-8", errors="replace")).splitlines()
-            if not any(line.strip() for line in lines) or len(logs) == MOST_LOGS:
-                continue
+            if len(logs) == MOST_LOGS:
+                break
+            if not any(line.strip() for line in lines):
+                if path.name not in steps:
+                    continue
+                lines = ["This step has printed nothing."]
             lines = [re.sub(r"\bb(['\"])(?:(?!\1).)*\\x.*?\1", "<bytes>", line) for line in lines]  # can be addresses of other devices
             text = [re.sub(r"[^\t\x20-\x7e\xa0-\uffff]", "?", line)[:LINE_CHARACTERS] for line in redact("\n".join(lines)).split("\n")]
             if len(text) > LOG_LINES:
@@ -223,7 +230,7 @@ def public_steps(data: dict, report: PipelineReport, logs: dict[str, tuple[str, 
         if details:
             public |= {"failure": redact(step.failure), "issues": [{key: redact(value) if isinstance(value, str) else value for key, value in asdict(issue).items()} for issue in step.issues]}
         log, name = _file_name(Path(step.log).name), _file_name(path.name)
-        entry |= {"log": log if log in logs else "", "json": name}
+        entry |= {"log": log if log in logs else "", "json": name, "tests": tests}
         files[name] = json.dumps(public | {"log": entry["log"]}, indent=2) + "\n"
     return files
 
@@ -269,6 +276,7 @@ MEASURED, PICTURE = "**What the values mean:**", "**What the picture shows:**"
 def public_page(data: dict, captures: list[tuple[str, str]]) -> str:
     """Return the result page: a summary, then the description, values, and pictures of each test."""
     statistics, day, tests = data["statistics"], data["run_id"], data["tests"]
+    steps = data["last_run"] if any("json" in step for step in data["last_run"]) else []
     result = "FAIL" if statistics["failed_runs"] else "PASS"
     kind = data.get("kind", "test")
     title, summary = {"pipeline": ("Pipeline Result", "PIPELINE Summary"), "ci-cd": ("CI/CD Result", "CI/CD Summary")}.get(kind, ("Test Result", f"{short_name(tests or [data['test_id']])} Summary"))
@@ -295,9 +303,9 @@ def public_page(data: dict, captures: list[tuple[str, str]]) -> str:
         *([f"| Failed steps | {', '.join(data['failed_steps'])} |"] if data["failed_steps"] else []),
     ]
     if data.get("ci_cd"):
-        lines += ["", "## CI / CD", "", *ci_cd_table(data["ci_cd"])]
+        lines += ["", "## CI / CD", "", *ci_cd_table(data["ci_cd"], data["last_run"], f"{data['run_id']}/")]
     if tests:
-        lines += ["", f"## {short_name(tests)}", "", *summary_table(tests, "")]
+        lines += ["", f"## {short_name(tests)}", "", *summary_table(tests, "", steps, f"{data['run_id']}/")]
     for name, test in tests.items():
         own = [(title.removeprefix(f"{name}: "), link) for title, link in captures if title.startswith(f"{name}: ")]
         facts = [("Description", test["description"]), ("Category", test["category"]), ("Fixture ID", test["fixture_id"])]
@@ -328,8 +336,7 @@ def public_page(data: dict, captures: list[tuple[str, str]]) -> str:
     lines += ["", "## Steps of the Last Run", "", "| Step | Result | Seconds | Values | Log | JSON |", "|---|---|---|---|---|---|"]
     for step in data["last_run"]:
         values = ", ".join(f"{name} = {value:g}" for name, value in step["values"].items())
-        files = [f"[{title}]({data['run_id']}/{step[key]})" if step.get(key) else "-" for title, key in (("Log", "log"), ("JSON", "json"))]
-        lines.append(f"| {step['step']} | {step['status']} | {step['seconds']:g} | {values or '-'} | {' | '.join(files)} |")
+        lines.append(f"| {step['step']} | {step['status']} | {step['seconds']:g} | {values or '-'} | {file_links([step], data['run_id'] + '/')} |")
     return "\n".join(lines) + "\n"
 
 

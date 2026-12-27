@@ -79,6 +79,7 @@ class Links:
     address: str = ""  # on the db branch
     server: str = ""
     result: str = ""  # the item "Result page": the link, or why there is none
+    steps: list[dict] = field(default_factory=list)  # of the last run, with the names of the log and the JSON file
     captures: list[tuple[str, str]] = field(default_factory=list)  # titles and addresses of the pictures
 
 
@@ -362,14 +363,15 @@ def write_comment(pipeline: PipelineConfig, job: ResultFolder, reports: list[Pip
     if links.index:
         lines += [f"Go to the [Execution Results Index]({links.index})", ""]
     lines += [*times.table(), ""]
+    files = f"{links.page.removesuffix('.html') or links.address.removesuffix('.md')}/" if links.address else ""
     lines += describe_request(labels, job.tests, job.path.name)
     if ci_cd := ci_cd_results(reports):
-        lines += ["## CI / CD Summary", "", *ci_cd_table(ci_cd), ""]
+        lines += ["## CI / CD Summary", "", *ci_cd_table(ci_cd, links.steps, files), ""]
     known: dict[str, dict[str, str]] = {}
     if job.tests:
         known = db_branch.describe_tests(job.tests)
         tests = {name: test | known[name] for name, test in job.tests.items()}
-        lines += [f"## {short_name(tests)} Summary", "", *(redact(line) for line in summary_table(tests, links.page or None)[:MOST_LINES]), ""]
+        lines += [f"## {short_name(tests)} Summary", "", *(redact(line) for line in summary_table(tests, links.page or None, links.steps, files)[:MOST_LINES]), ""]
     if pipeline.kind != "test":
         lines += ["## PIPELINE Summary" if pipeline.kind == "pipeline" else "## Steps", "", "| Step | Passed | Failed | Skipped |", "|---|---|---|---|"]
         lines += [f"| `{name}` | {count['passed']} | {count['failed']} | {count['skipped']} |" for name, count in counts.items()]
@@ -431,7 +433,7 @@ def link_result(pipeline: PipelineConfig, job: ResultFolder, reports: list[Pipel
     except Exception as exc:  # the result of the runs is more important
         print(f"#{number}: No report on GitHub: {exc}", file=sys.stderr)
         return Links(result="not published, see the output of the issue runner on the server")
-    links = Links(address=published.address, server=settings.server, captures=published.captures)
+    links = Links(address=published.address, server=settings.server, steps=published.steps, captures=published.captures)
     if settings.site:
         links.index = f"{settings.site}/tests/index.html"
     if db_branch.wait_for_page(published):

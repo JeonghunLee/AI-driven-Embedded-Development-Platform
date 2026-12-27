@@ -396,6 +396,15 @@ def titles_of_today(lines: list[str], data: dict, page: Path) -> list[str]:
     if lines[0].endswith(" Test Result") and kind != "test":
         lines[0] = f"# {data[name] if kind == name else data.get('test_id') or data[name]} {title}"
     lines = [new.get(line, line) for line in lines]
+    if (head := "| CI_ID / CD_ID | Description | Result | Passed runs | Build | Time (s) |") in lines:
+        start = lines.index(head)
+        lines[start : start + 2] = [f"{head} Log |", "|---|---|---|---|---|---:|---|"]
+        for number in range(start + 2, len(lines)):
+            if not lines[number].startswith("|"):
+                break
+            job = lines[number].split("|")[1].strip()
+            logs = {path.name.removesuffix(".log").rpartition(".")[2]: path.name for path in sorted((page.parent / data["run_id"]).glob(f"run-*-{job}.*.log"))}
+            lines[number] += f" {', '.join(f'[{step}]({data["run_id"]}/{file})' for step, file in logs.items()) or '-'} |"
     if (head := "| Step | Result | Seconds | Values |") in lines:
         start = lines.index(head)
         end = next((number for number in range(start, len(lines)) if not lines[number].startswith("|")), len(lines))

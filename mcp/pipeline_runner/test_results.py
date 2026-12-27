@@ -131,14 +131,24 @@ def test_table(tests: dict[str, dict]) -> list[str]:
     return lines
 
 
-def summary_table(tests: dict[str, dict], page: str | None) -> list[str]:
-    """Return one row for each test, the failed ones first. Each ID links to its part of the result page, "" is this page."""
-    lines = [f"| {id_name(tests)} | Description | Result | Passed runs | Time (s) |", "|---|---|---|---|---:|"]
+def file_links(steps: list[dict], base: str, short: bool = False) -> str:
+    """Return the columns Log and JSON for steps of a published job. base is where their files are. With short, each link has the name of its step."""
+    cells = []
+    for title, key in (("Log", "log"), ("JSON", "json")):
+        links = [f"[{step['step'].rpartition('.')[2] if short else title}]({base}{step[key]})" for step in steps if step.get(key)]
+        cells.append(", ".join(links) or "-")
+    return " | ".join(cells)
+
+
+def summary_table(tests: dict[str, dict], page: str | None, steps: list[dict] = (), base: str = "") -> list[str]:
+    """Return one row for each test, the failed ones first. Each ID links to its part of the result page, "" is this page. steps are those of the last run, with the files of each."""
+    more = steps and base
+    lines = [f"| {id_name(tests)} | Description | Result | Passed runs | Time (s) |" + (" Log | JSON |" if more else ""), "|---|---|---|---|---:|" + ("---|---|" if more else "")]
     for name, test in sorted(tests.items(), key=lambda item: (not item[1]["failed"], item[0])):
         result = "**FAIL**" if test["failed"] else "**PASS**" if test["passed"] else "SKIP"
         shown = f"[{_cell(name)}]({page}#{name.lower()})" if page is not None and TEST_ID.fullmatch(name) else _cell(name)
         runs = test["passed"] + test["failed"] + test["skipped"]
-        lines.append(f"| {shown} | {_cell(test.get('description', ''))} | {result} | {test['passed']} of {runs} | {test['seconds']:g} |")
+        lines.append(f"| {shown} | {_cell(test.get('description', ''))} | {result} | {test['passed']} of {runs} | {test['seconds']:g} |" + (f" {file_links([step for step in steps if name in step.get('tests', ())], base)} |" if more else ""))
     return lines
 
 
