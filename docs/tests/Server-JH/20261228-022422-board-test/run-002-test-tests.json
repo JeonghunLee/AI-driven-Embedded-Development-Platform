@@ -1,0 +1,42 @@
+{
+  "run_id": "20261228-022422-board-test",
+  "server": "Server-JH",
+  "started": "2026-12-28T02:24:24+09:00",
+  "step": "test.tests",
+  "status": "passed",
+  "seconds": 1.6,
+  "values": {},
+  "tests": {
+    "CT-FTDI-012": {
+      "mode": "mock",
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 0.101,
+      "values": {
+        "driven_pins": [
+          32,
+          32,
+          32
+        ],
+        "values": [
+          20,
+          20,
+          20
+        ]
+      },
+      "description": "Drive the free GPIO pins of each MPSSE channel and read them back",
+      "category": "functional",
+      "fixture_id": "",
+      "picture": "",
+      "sources": "",
+      "why": "",
+      "measured": "",
+      "terms": {},
+      "hw_ids": []
+    }
+  },
+  "failure": "",
+  "issues": [],
+  "log": "run-002-test-tests.log"
+}
