@@ -24,7 +24,7 @@ python -m pytest
 ```
 
 - The virtual board tests need `qemu-system-arm`, `binutils-arm-none-eabi`, and `gdb-multiarch`. They are skipped when these are missing, except in CI.
-- Add server dependencies to `pyproject.toml` and development tools to `requirements.txt`, each with a version range. Do not paste `pip freeze` output into it.
+- Add server dependencies to `pyproject.toml`, development tools to `requirements.txt`, and those of the PCB tools to `requirements-pcb.txt`, each with a version range. A package of Ubuntu belongs into `mcp/main_mcp/checklist.py`; `scripts/list_tests.py` then writes `requirements-apt.txt`. Do not paste `pip freeze` output into it.
 - The installed server is outside the workspace, in `~/.local/share/lnxdev-mcp`, with its commands in `~/.local/bin`. It does not use the `.venv` of the source.
 
 ## Working Rules

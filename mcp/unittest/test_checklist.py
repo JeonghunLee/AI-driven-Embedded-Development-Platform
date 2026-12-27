@@ -1,6 +1,7 @@
 """lnxdev-config --check: the checklist of programs and permissions."""
 
 import sys
+from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
@@ -84,6 +85,13 @@ def test_every_tool_of_the_steps_is_in_the_list():
     assert set(profiler.PACKAGES.values()) <= packages
     assert {"python3-venv", "g++", "cmake", "cron", "usbutils", "acl", "tshark", "gtkwave", "gh"} <= packages  # scripts and pages use them
     assert all(item.package or item.how or item.permission or (item.download and item.file) for item in checklist.ITEMS)
+
+
+def test_every_package_of_the_ci_is_in_the_list():
+    text = (Path(__file__).parents[2] / ".github" / "workflows" / "ci.yml").read_text()
+    [line] = [line for line in text.splitlines() if "apt-get install" in line]
+    names = set(line.partition("--no-install-recommends")[2].split())
+    assert names and names - {item.package for item in checklist.ITEMS} == {"pandoc"}  # lnxdev-report install brings it
 
 
 def adapter(usb_id, chip="", ports=()):

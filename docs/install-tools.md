@@ -153,6 +153,28 @@ Boards in the settings
 !!! danger "`usbmon` does not work in WSL"
     The kernel of WSL is built without it, and no installation changes this. The checklist shows `[-]` and `not possible`. To record USB transfers, use a computer with only Linux. All other tools of this page also work in WSL. See all [limits of WSL](why-linux.md#limits-of-wsl).
 
+## Lists of Packages
+
+<br/>
+
+Every package is in one of these files, so a new server gets the same ones:
+
+| File | What is in it | Installed by | Where |
+|---|---|---|---|
+| **`requirements-apt.txt`** | All [packages of Ubuntu](#automatic) | `lnxdev-config --check --install` | The system, with `sudo` |
+| **`pyproject.toml`** | Python packages of the server, and of the tests of boards | `Setup: Install on Server`, or on WSL | `~/.local/share/lnxdev-mcp` |
+| **`requirements.txt`** | The same, and those to change the server: tests and MkDocs | `bash scripts/setup.sh` | `.venv` of this repository |
+| **`requirements-pcb.txt`** | Python packages of the PCB tools | `bash scripts/setup_pcb_tools.sh copper` | `~/workspace/mcp/tools/pcb-calculation` |
+
+!!! info "Why several files"
+    Each one belongs to an environment of its own. An update of the PCB tools can then not break the server, and nothing is installed into the Python of the system.
+
+!!! tip "Add a package"
+    | Package | Where to add it |
+    |---|---|
+    | **Ubuntu** | `mcp/main_mcp/checklist.py`, then `python scripts/list_tests.py`. It writes `requirements-apt.txt` and the table below |
+    | **Python** | The file of its environment, with a range of versions such as `>=5,<7` |
+
 ## Automatic
 
 <br/>
