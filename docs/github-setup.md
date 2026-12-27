@@ -217,7 +217,7 @@ Create these in **your repository → Issues → Labels → New label**. The lab
 |---|---|
 | **`test:repeat`** | Starts the tests; only a maintainer adds it |
 | `test:running`, `test:passed`, `needs-agent` | The server shows the state |
-| `test-request`, `pipeline-request` | All requests from each form |
+| `test-request`, `pipeline-request`, `ci-cd-request` | All requests from each form |
 | `local-llm` | The local LLM groups the failures |
 | `pipeline:<name>` | One for each [pipeline](tools/pipeline.md) that issues may start |
 

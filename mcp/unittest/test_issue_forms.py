@@ -57,14 +57,18 @@ def test_title_and_labels_show_the_choices_of_a_pipeline():
 
 
 def test_title_and_labels_of_a_ci_id_and_a_cd_id():
-    assert title_of("[CI-REQUEST] new compiler", ci="CI-HELLO-001", runs="1") == ["[CI-REQUEST] CI-HELLO-001: new compiler", "ci:CI-HELLO-001,repeat:1"]
-    title, labels = "[CD-REQUEST] CD-ESP32-001", "cd:CD-ESP32-001"
-    assert title_of("[CD-REQUEST]", cd="CD-ESP32-001", commit="_No response_") == [title, labels + ",repeat:10"]
-    assert title_of("[CD-REQUEST]", cd="CD-ESP32-001", commit="6a48ae7") == [title, labels + ",commit:6a48ae7,repeat:10"]
-    assert title_of("[CD-REQUEST]", cd="CD-ESP32-001", commit="6a48ae7,test:repeat") == [""]
-    assert title_of("[CD-REQUEST]", cd="CI-HELLO-001") == [""]
+    form = "[CI-CD-REQUEST]"
+    assert title_of(f"{form} new compiler", ci="CI-HELLO-001", cd="No CD", runs="1") == [f"{form} CI-HELLO-001: new compiler", "ci:CI-HELLO-001,repeat:1"]
+    assert title_of(form, ci="CI-HELLO-001", cd="CD-HELLO-001") == [f"{form} CI-HELLO-001, CD-HELLO-001", "ci:CI-HELLO-001,cd:CD-HELLO-001,repeat:10"]
+    title, labels = f"{form} CD-ESP32-001", "cd:CD-ESP32-001"
+    assert title_of(form, ci="No CI", cd="CD-ESP32-001", commit="_No response_") == [title, labels + ",repeat:10"]
+    assert title_of(form, ci="No CI", cd="CD-ESP32-001", commit="6a48ae7") == [title, labels + ",commit:6a48ae7,repeat:10"]
+    assert title_of(form, ci="No CI", cd="CD-ESP32-001", commit="6a48ae7,test:repeat") == [""]
+    assert title_of(form, ci="CI-ESP32-001", cd="CD-ESP32-001", commit="6a48ae7") == [""]  # it is built now
+    assert title_of(form, ci="No CI", cd="No CD") == [""]
+    assert title_of(form, ci="No CI", cd="CI-HELLO-001") == [""]
 
 
 def test_all_forms_have_the_same_servers():
     servers = [re.search(r"label: Server\n.*?options:\n((?: +- [^\n]+\n)+)", form.read_text(encoding="utf-8"), re.DOTALL)[1] for form in sorted(FORM.parent.glob("*_request.yml")) if form.name != "feature_request.yml"]
-    assert len(servers) == 4 and len(set(servers)) == 1 and "- Any server\n" in servers[0]
+    assert len(servers) == 3 and len(set(servers)) == 1 and "- Any server\n" in servers[0]

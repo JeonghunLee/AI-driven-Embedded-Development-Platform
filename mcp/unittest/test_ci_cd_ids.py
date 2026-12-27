@@ -183,15 +183,20 @@ def test_issue_selects_an_id(server, tmp_path):
     assert issues.select_pipeline(allowed, {"ci:CI-APP-001"}).kind == "CI"
     with pytest.raises(ToolError, match="no passed build"):
         issues.select_pipeline(allowed, {"cd:CD-APP-001"})
-    server("CI-APP-001")
+    both = issues.select_pipeline(allowed, {"ci:CI-APP-001", "cd:CD-APP-001"})  # needs no build from before
+    reports, results = issues.repeat_pipeline(both, 1, "test")
+    assert reports[0].passed and [f"{step.stage}.{step.name}" for step in reports[0].steps][-1].startswith("deploy.CD-APP-001"), reports[0]
+    assert (tmp_path / "result" / "board").exists() and results.path.name.endswith("CI-APP-001-CD-APP-001")
     name = source_name(tmp_path / "project")
     assert f"CD-APP-001@{name}" in issues.select_pipeline(allowed, {"cd:CD-APP-001", f"commit:{name}"}).script
     for labels, reason in (
         ({"cd:CD-APP-001", "commit:1234567"}, "no passed build of"),
         ({"cd:CD-APP-001", "commit:x; rm"}, "is not a build"),
         ({"ci:CI-APP-001", "commit:1234567"}, "only for a CD_ID"),
-        ({"ci:CI-APP-001", "cd:CD-APP-001"}, "needs one label"),
-        ({"ci:CI-APP-001", "id:CT-UART-001"}, "exactly one of"),
+        ({"ci:CI-APP-001", "cd:CD-APP-001", "commit:1234567"}, "without a CI_ID"),
+        ({"ci:CI-APP-001", "ci:CI-APP-002"}, "needs one label"),
+        ({"ci:CI-APP-002", "cd:CD-APP-001"}, "not enabled"),
+        ({"ci:CI-APP-001", "id:CT-UART-001"}, "either a CI_ID"),
         ({"ci:CI-APP-002"}, "not enabled"),
         ({"ci:CD-APP-001"}, "not enabled"),
         ({"commit:1234567"}, "needs one label"),
@@ -203,6 +208,17 @@ def test_issue_selects_an_id(server, tmp_path):
     (tmp_path / "pipelines" / "ci_cd_ids.toml").write_text(IDS.replace("sim-1", "board-b"))
     with pytest.raises(ToolError, match="Real boards are not enabled"):
         issues.select_pipeline(allowed, {"cd:CD-APP-001"})
+
+
+def test_issue_with_ci_and_cd(server, tmp_path):
+    ids = tmp_path / "pipelines" / "ci_cd_ids.toml"
+    ids.write_text(IDS + '\n[CI-APP-002]\ndescription = "Another app"\nsteps = ["build false"]\nkeep = ["app"]\n')
+    allowed = config.IssuesConfig("a/b", ["CI-APP-001", "CI-APP-002", "CD-APP-001"], 1, 10, "", False, False)
+    with pytest.raises(ToolError, match="uses the build of CI-APP-001, not of CI-APP-002"):
+        issues.select_pipeline(allowed, {"ci:CI-APP-002", "cd:CD-APP-001"})
+    ids.write_text(IDS.replace("bytes=5", "bytes=0"))  # the build is too large
+    reports, _ = issues.repeat_pipeline(issues.select_pipeline(allowed, {"ci:CI-APP-001", "cd:CD-APP-001"}), 1, "test")
+    assert not reports[0].passed and not (tmp_path / "result" / "board").exists()  # the board stays as it is
 
 
 def test_a_patch_record_is_no_source(tmp_path):

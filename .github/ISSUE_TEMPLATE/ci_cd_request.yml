@@ -1,15 +1,21 @@
-name: CI Request
-description: Build and verify the source on the server, without a board. For several steps with a board, use Pipeline Request
-title: "[CI-REQUEST] "
+name: CI/CD Request
+description: Build and verify the source (CI), bring a build onto a board (CD), or both, one after the other
+title: "[CI-CD-REQUEST] "
 labels:
-  - ci-request
+  - ci-cd-request
 body:
   - type: markdown
     attributes:
       value: |
-        This form starts nothing. A maintainer reads it and adds the label `test:repeat`. Then the server builds and verifies the source, keeps the build for CD, and answers here with the errors and warnings.
+        This form starts nothing. A maintainer reads it and adds the label `test:repeat`. Then the server does it, and answers here with the result, the kept build, and which build is on the board.
 
-        **Title:** leave it, or add a few words. It becomes short, for example `[CI-REQUEST] CI-HELLO-001: after the new compiler`. Your other choices become labels.
+        | You choose | The server |
+        | --- | --- |
+        | Only a **CI_ID** | Builds and verifies the source, and keeps the build |
+        | Only a **CD_ID** | Brings a kept build onto the board. Nothing is built |
+        | **Both** | Builds first, then brings this new build onto the board. The CD_ID must use this CI_ID, see the table below |
+
+        **Title:** leave it, or add a few words. It becomes short, for example `[CI-CD-REQUEST] CI-HELLO-001, CD-HELLO-001: new compiler`. Your other choices become labels.
 
   # Add the name of each new server here: "server" in [db_branch] of its server.toml.
   - type: dropdown
@@ -32,12 +38,35 @@ body:
       label: CI_ID
       description: What to build and verify. The source is taken as it is on the server.
       options:
+        - No CI
         - CI-C-001
         - CI-ESP32-001
         - CI-ESP32-002
         - CI-HELLO-001
+      default: 0
     validations:
       required: true
+
+  - type: dropdown
+    id: cd_id
+    attributes:
+      label: CD_ID
+      description: Onto which board. A real board has to be enabled by the owner of the server.
+      options:
+        - No CD
+        - CD-ESP32-001
+        - CD-ESP32-002
+        - CD-HELLO-001
+      default: 0
+    validations:
+      required: true
+
+  - type: input
+    id: commit
+    attributes:
+      label: Commit
+      description: Only for a CD_ID without a CI_ID, to bring an older build onto the board. It has 7 to 40 characters, such as 6a48ae7. Leave it empty for the newest build that has passed.
+      placeholder: 6a48ae7
 
   - type: dropdown
     id: repeat
@@ -71,7 +100,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        **What is supported?** More about [CI](https://jeonghunlee.github.io/MCP-based-Linux-Development-Server/pipeline/ci.html)
+        **What is supported?** More about [CI](https://jeonghunlee.github.io/MCP-based-Linux-Development-Server/pipeline/ci.html) and [CD](https://jeonghunlee.github.io/MCP-based-Linux-Development-Server/pipeline/cd.html)
 
         | CI_ID | What it builds and verifies |
         | --- | --- |
@@ -80,13 +109,19 @@ body:
         | CI-ESP32-002 | Firmware of the virtual ESP32 |
         | CI-HELLO-001 | Example firmware and its size |
 
+        | CD_ID | What it does | Build of | Board |
+        | --- | --- | --- | --- |
+        | CD-ESP32-001 | Firmware onto the real ESP32, through JTAG | CI-ESP32-001 | **Board-ESP32** (real) |
+        | CD-ESP32-002 | Firmware onto the virtual ESP32 | CI-ESP32-002 | Sim-ESP32 (virtual) |
+        | CD-HELLO-001 | Example firmware onto the virtual board | CI-HELLO-001 | sim-1 (virtual) |
+
 
   - type: textarea
     id: reason
     attributes:
       label: Purpose (optional)
       description: Why do you need this run? The maintainer and the AI agent read it; it changes nothing. Do not add internal addresses, serial numbers, or keys.
-      placeholder: Does the firmware still build after the change?
+      placeholder: Does the firmware still build and start after the change?
 
   - type: checkboxes
     id: reports

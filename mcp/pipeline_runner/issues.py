@@ -26,6 +26,7 @@ from main_mcp.config import (
     load_local_llm_config,
     load_pipeline,
     load_pipelines,
+    load_ci_cd,
     load_result_dir,
     load_tests,
     select_test,
@@ -141,7 +142,7 @@ def select_pipeline(config: IssuesConfig, labels: set[str]) -> PipelineConfig:
         raise ToolError(f"Choose a pipeline or a test, not both: a pipeline has its own tests. Remove the label {PIPELINE_PREFIX}<name> or {TEST_PREFIX}<TEST_ID>.")
     if ids := [label for label in labels if label.startswith((CI_PREFIX, CD_PREFIX, COMMIT_PREFIX))]:
         if names or tests or modes:
-            raise ToolError("An issue has exactly one of CI_ID, CD_ID, TEST_ID, and PIPELINE_ID. For several of them, use a pipeline.")
+            raise ToolError("An issue has either a CI_ID, a CD_ID, or both, or a TEST_ID, or a PIPELINE_ID. For other combinations, use a pipeline.")
         return select_id(config, ids)
     if not names and tests:  # only tests: a single job, which needs no pipeline
         return load_tests(tests[0], modes[0] if modes else "mock")
@@ -155,17 +156,20 @@ def select_pipeline(config: IssuesConfig, labels: set[str]) -> PipelineConfig:
 
 
 def select_id(config: IssuesConfig, labels: list[str]) -> PipelineConfig:
-    """Return the job of a CI_ID or CD_ID. A commit only selects one of the builds that this server has made itself."""
-    ids = [label for label in labels if not label.startswith(COMMIT_PREFIX)]
+    """Return the job of a CI_ID, a CD_ID, or both, one after the other. A commit only selects one of the builds that this server has made itself."""
+    ci_ids, cd_ids = ([label.removeprefix(prefix) for label in labels if label.startswith(prefix)] for prefix in (CI_PREFIX, CD_PREFIX))
     commits = [label.removeprefix(COMMIT_PREFIX) for label in labels if label.startswith(COMMIT_PREFIX)]
-    if len(ids) != 1 or len(commits) > 1:
-        raise ToolError(f"The issue needs one label {CI_PREFIX}<CI_ID>, or {CD_PREFIX}<CD_ID> with at most one {COMMIT_PREFIX}<commit>.")
-    prefix, name = (CI_PREFIX, ids[0].removeprefix(CI_PREFIX)) if ids[0].startswith(CI_PREFIX) else (CD_PREFIX, ids[0].removeprefix(CD_PREFIX))
-    if not (CI_ID if prefix == CI_PREFIX else CD_ID).fullmatch(name) or name not in config.pipelines:
+    if not ci_ids + cd_ids or max(len(ci_ids), len(cd_ids), len(commits)) > 1:
+        raise ToolError(f"The issue needs one label {CI_PREFIX}<CI_ID>, one label {CD_PREFIX}<CD_ID>, or one of each, and at most one {COMMIT_PREFIX}<commit>.")
+    if not all(CI_ID.fullmatch(name) for name in ci_ids) or not all(CD_ID.fullmatch(name) for name in cd_ids) or {*ci_ids, *cd_ids} - {*config.pipelines}:
         raise ToolError("The CI_ID or CD_ID of this issue is not enabled for issues.")
-    if commits and prefix == CI_PREFIX:
-        raise ToolError("A commit is only for a CD_ID: CI builds the source as it is on the server.")
-    job = load_pipeline(f"{name}@{commits[0]}" if commits else name)
+    if commits and ci_ids:
+        raise ToolError("A commit is only for a CD_ID without a CI_ID: CI builds the source as it is on the server.")
+    if ci_ids and cd_ids:
+        job = load_ci_cd(ci_ids[0], cd_ids[0])
+    else:
+        [name] = ci_ids + cd_ids
+        job = load_pipeline(f"{name}@{commits[0]}" if commits else name)
     if uses_hardware(job) and not config.hil:
         raise ToolError("Real boards are not enabled for issues on this server.")
     return job

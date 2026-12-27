@@ -18,7 +18,7 @@ from sub_mcp.boards.known_tests import group_of, hil_text, is_simulation, names_
 
 FORM = ROOT / ".github" / "ISSUE_TEMPLATE" / "test_request.yml"
 PIPELINE_FORM = FORM.with_name("pipeline_request.yml")
-CI_FORM, CD_FORM = FORM.with_name("ci_request.yml"), FORM.with_name("cd_request.yml")
+CI_CD_FORM = FORM.with_name("ci_cd_request.yml")
 PIPELINE_PAGES = ROOT / "docs" / "pipeline"
 PAGES = ROOT / "docs" / "test-framework"
 TOOLS = ROOT / "docs" / "install-tools.md"
@@ -156,9 +156,10 @@ def updated(root: Path = ROOT) -> dict[Path, str]:
     other = replace_options(PIPELINE_FORM.read_text(encoding="utf-8"), "pipeline", pipelines)
     other = re.sub(r"^        \| PIPELINE_ID \|.*?(?=^\s*$)", lambda _: table_of_pipelines, other, count=1, flags=re.MULTILINE | re.DOTALL)
     texts = {FORM: form, PIPELINE_FORM: other}
-    for path, name, rows in zip((CI_FORM, CD_FORM), ("CI_ID", "CD_ID"), id_rows(root)):
-        text = replace_options(path.read_text(encoding="utf-8"), name.lower(), [row[0] for row in rows])
-        texts[path] = replace_table(text, name, rows)
+    texts[CI_CD_FORM] = CI_CD_FORM.read_text(encoding="utf-8")
+    for name, rows in zip(("CI_ID", "CD_ID"), id_rows(root)):
+        text = replace_options(texts[CI_CD_FORM], name.lower(), [f"No {name[:2]}", *(row[0] for row in rows)])  # GitHub does not allow "None"
+        texts[CI_CD_FORM] = replace_table(text, name, rows)
         page = PIPELINE_PAGES / f"{name[:2].lower()}.md"
         table = "\n".join(f"| `{row[0]}` | {' | '.join(row[1:])} |" for row in rows)
         pattern = r"(<!-- ids -->\n\n\|[^\n]*\n\|[^\n]*\n).*?\n*(<!-- /ids -->)"
