@@ -1,0 +1,42 @@
+{
+  "run_id": "20261228-014928-board-test",
+  "server": "Server-JH",
+  "started": "2026-12-28T01:49:38+09:00",
+  "step": "test.tests",
+  "status": "passed",
+  "seconds": 2.0,
+  "values": {},
+  "tests": {
+    "CT-FTDI-010": {
+      "mode": "hil",
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 0.313,
+      "values": {
+        "rounds": [
+          20,
+          20,
+          20
+        ],
+        "bytes_per_channel": [
+          10240,
+          10240,
+          10240
+        ]
+      },
+      "description": "Use channels A and B at the same time with different data",
+      "category": "communication",
+      "fixture_id": "",
+      "picture": "",
+      "sources": "",
+      "why": "",
+      "measured": "",
+      "terms": {},
+      "hw_ids": []
+    }
+  },
+  "failure": "",
+  "issues": [],
+  "log": "run-003-test-tests.log"
+}
