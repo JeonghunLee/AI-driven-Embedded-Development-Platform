@@ -1,0 +1,11 @@
+0x40088556 in esp_cpu_wait_for_intr () at ~/workspace/mcp/tools/esp-idf/components/esp_hw_support/cpu.c:64
+64	}
+Breakpoint 1 at 0x400db3f8: file ~/workspace/mcp/pipeline_runner/PL-ESP32/firmware/main/main.c, line 30.
+
+Thread 1 hit Breakpoint 1, tick () at ~/workspace/mcp/pipeline_runner/PL-ESP32/firmware/main/main.c:30
+30	{
+#0  tick () at ~/workspace/mcp/pipeline_runner/PL-ESP32/firmware/main/main.c:30
+#1  0x400db5f9 in app_main () at ~/workspace/mcp/pipeline_runner/PL-ESP32/firmware/main/main.c:197
+#2  0x400d4a28 in main_task (args=0x0) at ~/workspace/mcp/tools/esp-idf/components/freertos/app_startup.c:206
+#3  0x40141c81 in vPortTaskWrapper (pxCode=0x400d49c4 <main_task>, pvParameters=0x0) at ~/workspace/mcp/tools/esp-idf/components/freertos/FreeRTOS-Kernel/portable/xtensa/port.c:147
+[Inferior 1 (process 1) detached]
