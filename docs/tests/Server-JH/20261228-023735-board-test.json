@@ -1,0 +1,86 @@
+{
+  "run_id": "20261228-023735-board-test",
+  "server": "Server-JH",
+  "kind": "test",
+  "pipeline": "DV-ERC-001",
+  "test_id": "DV-ERC-001",
+  "fixture_mode": "mock",
+  "board": "MOCK",
+  "target_board": "imitated (mock)",
+  "equipment": "imitated (mock)",
+  "hw_ids": [
+    "HW-FILTER-001"
+  ],
+  "source": "not in Git yet",
+  "environment": {
+    "Server": "Server-JH",
+    "Server OS": "Ubuntu 24.04.3 LTS, x86_64, kernel 6.6.87.2-microsoft-standard-WSL2",
+    "Server hardware": "Intel(R) Core(TM) i7-9750H CPU @ 2.60GHz, 12 threads, 16 GiB, WSL on a Windows PC",
+    "Server software": "v0.16.1 + 18 commits (f237aa8)",
+    "**BOARD_ID**": "imitated (mock)",
+    "HW_ID": "HW-FILTER-001",
+    "Source of the board": "not in Git yet",
+    "Equipment": "imitated (mock)",
+    "Fixture Mode": "mock"
+  },
+  "interval_seconds": 0,
+  "builds": {},
+  "ci_cd": {},
+  "started": "2026-12-28T02:37:35+09:00",
+  "ended": "2026-12-28T02:37:40+09:00",
+  "total_seconds": 5.3,
+  "last_run_seconds": 2.7,
+  "statistics": {
+    "runs": 2,
+    "failed_runs": 0,
+    "failure_percent": 0.0,
+    "lowest_percent": 0,
+    "highest_percent": 65.8,
+    "failures_by_step": {}
+  },
+  "failed_steps": [],
+  "last_run": [
+    {
+      "step": "test.tests",
+      "status": "passed",
+      "seconds": 2.6,
+      "values": {},
+      "started": "2026-12-28T02:37:37+09:00",
+      "log": "run-002-test-tests.log",
+      "json": "run-002-test-tests.json",
+      "tests": [
+        "DV-ERC-001"
+      ]
+    }
+  ],
+  "tests": {
+    "DV-ERC-001": {
+      "mode": "mock",
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 1.0,
+      "values": {
+        "mistakes": [
+          0,
+          0,
+          0
+        ]
+      },
+      "description": "ERC with KiCad: the circuit diagram has no mistake, and a pin without a connection is found",
+      "category": "functional",
+      "fixture_id": "FIXTURE-025",
+      "picture": "The small example circuit that is checked, not the one of the AM62 board: a connector, a resistor, and a capacitor. Every pin should end at a line. The line OUT at pin 2 of the connector is no mistake: lines with the same name are connected, so it belongs to the OUT behind the resistor. A pin without a line is often forgotten, and the board then does not work.",
+      "sources": "",
+      "why": "A forgotten line in the diagram is also missing on the board, because the layout is made from the diagram. It is the cheapest moment to find it. The test removes a line on purpose, to show that the check really works.",
+      "measured": "`mistakes` is the number that KiCad has found in the good diagram: it must be 0.",
+      "terms": {
+        "ERC": "Electrical rule check: looks for mistakes in the circuit diagram, such as a pin without a connection.",
+        "Circuit diagram": "The drawing of which part is connected to which. It says nothing about where a part is on the board."
+      },
+      "hw_ids": [
+        "HW-FILTER-001"
+      ]
+    }
+  }
+}
