@@ -20,7 +20,7 @@
 | Part | State | Tried with |
 |---|---|---|
 | **[Main MCP](../tools/main-mcp.md)**: status, locks, waiting line, time estimates | Works | **Real** boards |
-| Connection of an agent **through SSH** with STDIO, and the installation through SSH | Works | Installed with the VS Code tasks. Then two agents without a shell have used 36 tools at the same time, and an ESP32 was read through JTAG. The server was WSL, on the same PC. **Not tried** between two computers, and not with Codex |
+| Connection of an agent **through SSH** with STDIO, and the installation through SSH | Works | Installed with the VS Code tasks. Then agents without a shell, two of them at the same time, have used 44 of the 50 tools, with a virtual board, the local LLM, a simulation, and a real Analog Discovery 2. An ESP32 was read through JTAG with a command. The server was WSL, on the same PC. **Not tried** between two computers, and not with Codex |
 | **[Monitor](../tools/monitor.md)**: Sub MCPs, cables, runs without progress | Works | A pretended port, no real cable |
 | **[Sub MCPs](../tools/sub-mcp.md)**: build, boards, debug, profiling, equipment | Works | **Real** boards; see the instruments below |
 | [Local LLM](../tools/local-llm.md) | Works | Ollama on the server |
@@ -35,6 +35,7 @@
 | **`CI_ID`** with its environment, **`CD_ID`** with its flash settings | Works | **Real** ESP32 |
 | **`BUG_ID`** and **`PATCH_ID`** | Works | **Real** ESP32 |
 | [Pipelines](../tools/pipeline.md), also repeated | Works | **Real** ESP32 |
+| Test Request on GitHub | Works | A real issue, [#103](https://github.com/JeonghunLee/MCP-based-Linux-Development-Server/issues/103), with `mock` |
 | CI/CD Request on GitHub | Works | A real issue, [#102](https://github.com/JeonghunLee/MCP-based-Linux-Development-Server/issues/102), with the virtual ESP32 |
 
 ## Boards and Instruments

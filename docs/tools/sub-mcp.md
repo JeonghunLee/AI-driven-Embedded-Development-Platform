@@ -417,8 +417,13 @@ flowchart LR
 !!! example "Prompt"
     Lock the Saleae, record channels 0 and 1, and tell me the frequency of the clock. Then decode the UART on channel 2 with 115200 baud.
 
-!!! warning "Tried without hardware only"
-    `measure_value`, `capture_logic`, and `decode_protocol` have passed with imitated instruments. They were not tried with a real multimeter, Saleae, or Digilent device yet.
+!!! info "What was tried with real hardware"
+    | Tool | Real device | Only imitated |
+    |---|---|---|
+    | `measure_voltage`, `capture_waveform`, `capture_logic` | **Analog Discovery 2**, its inputs without wires | Saleae, power supply |
+    | `measure_current` | - | Power supply |
+    | `measure_value` | - | Multimeter |
+    | `decode_protocol` | - | Saleae |
 
 A Digilent device needs the [Adept Runtime and WaveForms](https://digilent.com/reference/software/waveforms/waveforms-3/start) for Linux. In WSL, Windows also has to pass the USB device on with [usbipd-win](https://learn.microsoft.com/windows/wsl/connect-usb); meanwhile, Windows programs cannot use it.
 
