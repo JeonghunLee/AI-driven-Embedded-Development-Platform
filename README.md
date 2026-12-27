@@ -7,6 +7,7 @@ This branch belongs to Server-JH: only this server writes here. Do not merge, ed
 | [20261228-014021-PL-Firmware-Size](docs/tests/Server-JH/20261228-014021-PL-Firmware-Size.md) | Server-JH | - | PL-Firmware-Size | no board | **passed** | 0 of 2 |
 | [20261228-013935-PL-FPGA-Check](docs/tests/Server-JH/20261228-013935-PL-FPGA-Check.md) | Server-JH | - | PL-FPGA-Check | no board | **passed** | 0 of 2 |
 | [20261228-013925-PL-Crash-Report](docs/tests/Server-JH/20261228-013925-PL-Crash-Report.md) | Server-JH | - | PL-Crash-Report | MOCK BD-Sim-1 | **passed** | 0 of 2 |
+| [20261228-013921-board-test](docs/tests/Server-JH/20261228-013921-board-test.md) | Server-JH | CT-UART-001 | - | MOCK | **passed** | 0 of 50 |
 | [20261228-013915-PL-C-Profile](docs/tests/Server-JH/20261228-013915-PL-C-Profile.md) | Server-JH | - | PL-C-Profile | no board | **passed** | 0 of 2 |
 | [20261228-013903-PL-C-Check](docs/tests/Server-JH/20261228-013903-PL-C-Check.md) | Server-JH | - | PL-C-Check | no board | **passed** | 0 of 2 |
 | [20261228-013853-PL-server-check](docs/tests/Server-JH/20261228-013853-PL-server-check.md) | Server-JH | - | PL-server-check | no board | **passed** | 0 of 2 |
