@@ -2,7 +2,6 @@
 
 import json
 import os
-import shutil
 import signal
 import socket
 import subprocess
@@ -258,14 +257,15 @@ def test_a_long_log_is_moved_while_the_sub_mcp_runs(sub_mcp, tmp_path, monkeypat
 
 def test_nothing_of_a_sub_mcp_that_hangs_stays(sub_mcp, tmp_path, monkeypatch):
     """Also what a step has started. But OpenOCD finishes what it writes, and other processes are not touched."""
-    (tmp_path / "openocd").symlink_to(shutil.which("sleep"))
+    (tmp_path / "openocd").write_text(f"#!{sys.executable}\nimport time\ntime.sleep(61)\n")  # the process gets the name of the file
+    (tmp_path / "openocd").chmod(0o755)
     process = sub_mcp(
         "import os, signal, subprocess, sys, time\n"
         "from pathlib import Path\n"
         "folder = Path(sys.argv[1])\n"
         "if not (folder / 'pids').exists():\n"
         "    shell = subprocess.Popen(['bash', '-c', 'sleep 60 & echo $!; wait'], stdout=subprocess.PIPE, text=True, start_new_session=True)\n"
-        "    openocd = subprocess.Popen([folder / 'openocd', '61'])\n"
+        "    openocd = subprocess.Popen([folder / 'openocd'])\n"
         "    (folder / 'new').write_text(f'{shell.pid} {shell.stdout.readline().strip()} {openocd.pid}')\n"
         "    (folder / 'new').rename(folder / 'pids')\n"
         "    os.kill(os.getpid(), signal.SIGSTOP)\n"
