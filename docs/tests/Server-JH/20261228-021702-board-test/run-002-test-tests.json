@@ -1,0 +1,47 @@
+{
+  "run_id": "20261228-021702-board-test",
+  "server": "Server-JH",
+  "started": "2026-12-28T02:17:04+09:00",
+  "step": "test.tests",
+  "status": "passed",
+  "seconds": 1.6,
+  "values": {},
+  "tests": {
+    "CT-DIGILENT-014": {
+      "mode": "mock",
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 0.035,
+      "values": {
+        "ch1_level_v": [
+          1.000000000000002,
+          1.000000000000002,
+          1.000000000000002
+        ],
+        "ch2_level_v": [
+          0.9999999999999979,
+          0.9999999999999979,
+          0.9999999999999979
+        ],
+        "phase_deg": [
+          90.00000000000003,
+          90.00000000000003,
+          90.00000000000003
+        ]
+      },
+      "description": "Generate two sine waves with a 90 degree phase and measure both channels",
+      "category": "timing",
+      "fixture_id": "FIXTURE-027",
+      "picture": "Two sine waves of the same height. One is a quarter of a period ahead of the other, which is 90 degrees. Two equal lines mean that both inputs are on the same generator.",
+      "sources": "",
+      "why": "",
+      "measured": "",
+      "terms": {},
+      "hw_ids": []
+    }
+  },
+  "failure": "",
+  "issues": [],
+  "log": "run-002-test-tests.log"
+}

@@ -1,0 +1,7 @@
+.                                                                        [100%]
+PASS CT-DIGILENT-014 MOCK
+  ch1_level_v 1.000000000000002
+  ch2_level_v 0.9999999999999979
+  phase_deg 90.00000000000003
+  wiring W1 to 1+, W2 to 2+, GND to 1- and 2-
+1 passed in 0.16s
