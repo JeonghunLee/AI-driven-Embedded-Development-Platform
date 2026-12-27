@@ -8,7 +8,10 @@
 
     | Section | What it shows |
     |---|---|
-    | **[All Patches](#all-patches)** | One row for each `PATCH_ID` |
+    | **[GitHub Issue](#github-issue)** | Patches for a bug that a GitHub issue has found |
+    | **[Local Patch Result](#local-patch-result)** | Patches for a bug that was found directly on the server |
+    | **[Continuous Patches](#continuous-patches)** | The state today: one row for each `PATCH_ID`, with its analysis |
+    | **[Recent Patches](#recent-patches)** | The latest 30, with the test before and after |
     | **[Each Patch](#each-patch)** | Its bug, its tests before and after, and the analysis |
     | **[Where They Are Kept](#where-they-are-kept)** | In your project, on the server, and on this site |
 
@@ -31,13 +34,33 @@ flowchart LR
 !!! note "What the picture shows"
     A patch never stands alone: it always has the test that has found the bug, and the same test has to pass afterwards. The record is in your project, and a summary of it is on this page.
 
-## All Patches
+## GitHub Issue
 
 <br/>
 
-Select a **PATCH_ID** to see the patch below.
+!!! abstract "GitHub Issue"
+    The test of a [GitHub Issue](https://github.com/JeonghunLee/MCP-based-Linux-Development-Server/issues) has failed, an AI agent has found the cause, and this patch corrects it. See [Bug, Issue, and Patch](../code-modification.md).
 
-<!-- patch-table -->
+Select the **number** to open the issue, or the **PATCH_ID** to see the patch below.
+
+<!-- issue-table -->
+
+## Local Patch Result
+
+<br/>
+
+!!! abstract "Local Patch Result"
+    The bug was found in a job that was started on the server itself, without an issue.
+
+!!! info "Stored in a DB Branch"
+    **Each server stores its results itself**, in its own **DB Branch**: a Git branch that has only results, like a database. This site reads it, and nobody edits it. See [DB Branches](index.md#db-branches).
+
+<!-- db-list -->
+
+!!! info "Servers that ran them"
+    Each result belongs to the server that made it, with its own boards, instruments, and programs. Select a server to see all of them.
+
+<!-- server-list -->
 
 !!! info "States"
     | State | Meaning |
@@ -46,6 +69,18 @@ Select a **PATCH_ID** to see the patch below.
     | **approved** | The source is being changed |
     | **verified** | The tests of the bug pass now, at least as often as they ran before |
     | **rejected** | Not wanted, or it has not helped. It stays, so that nobody tries it again |
+
+### Continuous Patches
+
+One row for each patch, also those of GitHub issues, with its state today.
+
+<!-- continuous-table -->
+
+### Recent Patches
+
+The latest 30, the newest first.
+
+<!-- recent-table -->
 
 ## Each Patch
 

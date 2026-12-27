@@ -36,12 +36,12 @@ Select the **number** to open the issue with the request and the answer, the **P
     ```
 
 !!! info "Stored in a DB Branch"
-    A **DB Branch** is a Git branch that stores only test results, like a database. The server pushes each result there, and this site reads it. Nobody edits it. See [DB Branches](index.md#db-branches).
+    **Each server stores its results itself**, in its own **DB Branch**: a Git branch that has only results, like a database. This site reads it, and nobody edits it. See [DB Branches](index.md#db-branches).
 
 <!-- db-list -->
 
 !!! info "Servers that ran them"
-    Each result belongs to the server that ran it, with its own boards, instruments, and programs. Select a server to see all of them.
+    Each result belongs to the server that made it, with its own boards, instruments, and programs. Select a server to see all of them.
 
 <!-- server-list -->
 

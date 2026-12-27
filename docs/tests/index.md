@@ -21,6 +21,16 @@
 
 Each result names its **Target Board**, the equipment, the mode (`mock` or `hil`), and the tested commit, and leads back to these pages.
 
+!!! info "Every page of a kind has the same parts"
+    **Each server stores its own results**, so Pipeline, CI/CD, CT, Patch, and Hardware Results are built in the same way:
+
+    | Part | Shows |
+    |---|---|
+    | **GitHub Issue** | What a request on GitHub has started |
+    | **Local ... Result** | What was started on a server: its DB Branch, and the server |
+    | **Continuous ...** | The state today, one row for each ID |
+    | **Recent ...** | The latest 30 |
+
 !!! tip "Two ways to the same results"
     **By kind:** the pages Pipeline, CI/CD, CT, Patch, and Hardware Results show all servers together. **By server:** its page shows only its own results, and you change the kind with the tabs.
 
