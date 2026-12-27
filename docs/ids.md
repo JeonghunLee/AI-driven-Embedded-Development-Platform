@@ -151,7 +151,7 @@ Most names have three parts: `CI-ESP32-001`.
 | **HW_ID** | `HW-<DESIGN>-<NNN>` | The **version** of the design | You |
 | **BUG_ID** | `BUG-<GROUP>-<NNN>` | The next free one of the server; the group is that of the test | The server |
 | **PATCH_ID** | `PATCH-<GROUP>-<NNN>` | The same | The server |
-| **RUN_ID** | `<date>-<time>-<name>` | None: the time makes it unique | The server |
+| **RUN_ID** | `<date>-<time>-<name>` | None: the time makes it unique. A second job with this name in the same second gets `-2` at the end, on all boards together | The server |
 | **PIPELINE_ID** | The name of its folder | None | You |
 | **BOARD_ID** | The name in `devices.toml`; virtual boards start with `Sim-` | None | You |
 | **ISSUE_ID** | `#<number>` | The next one of the repository | GitHub |

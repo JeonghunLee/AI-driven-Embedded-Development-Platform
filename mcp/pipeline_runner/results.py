@@ -20,7 +20,7 @@ from urllib.parse import quote
 from mcp.server.mcpserver.exceptions import ToolError
 
 from main_mcp.config import HW_ID, load_config
-from pipeline_runner.result_folders import NO_BOARD, find_job, find_jobs, run_file, run_files, run_reports
+from pipeline_runner.result_folders import NO_BOARD, find_job, find_jobs, job_folders, run_file, run_files, run_reports
 from pipeline_runner.test_results import TestStatistics, read_tests, test_table
 
 if TYPE_CHECKING:
@@ -170,7 +170,7 @@ class ResultFolder:
         name, number = f"{datetime.now():%Y%m%d-%H%M%S}-{self._pipeline}", 1
         with (self.results / ".lock").open("w") as file:  # another agent may start in the same second, also on another board
             fcntl.flock(file, fcntl.LOCK_EX)
-            while find_job(self.results, job := name if number == 1 else f"{name}-{number}"):
+            while job_folders(self.results, job := name if number == 1 else f"{name}-{number}"):
                 number += 1
             path = self._folder / job
             path.mkdir()

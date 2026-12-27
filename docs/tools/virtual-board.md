@@ -63,7 +63,7 @@ Ask the agent, for example:
 | Behavior | Detail |
 |---|---|
 | Firmware file | An absolute path to a 32-bit ARM ELF file on the Linux development server |
-| UART log | Keeps the last 32 KiB and starts again at every flash or reset |
+| UART log | Keeps the last 2 MiB, of which `read_uart_log` returns the last 32 KiB, and starts again at every flash or reset |
 | UART input | `hello.elf` echoes what `write_uart` sends |
 | End of the lock | Stops the board; its firmware and log are gone |
 

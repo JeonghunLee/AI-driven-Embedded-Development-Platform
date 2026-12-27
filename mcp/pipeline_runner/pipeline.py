@@ -35,6 +35,7 @@ from sub_mcp.profiling.kernel_log import KernelMessage, as_text, last_moment, re
 from sub_mcp.profiling.profiler import profiler_command, profiler_failure, profiler_output, profiler_result
 
 MAX_ISSUES = 50
+ISSUE_LENGTH = 300
 LOG_READ_LIMIT = 8 * 1024 * 1024
 LOG_END = 2000
 STOPPED = "Stopped by stop_pipeline."
@@ -121,6 +122,15 @@ class DeviceActions(Protocol):
     def finished(self, job: dict) -> None: ...
 
 
+def _part_around(text: str, word: str) -> str:
+    """Return a text that is short enough for a report. If the word comes late, the part around it."""
+    end = text.find(word) + len(word)
+    if end <= ISSUE_LENGTH:
+        return text[:ISSUE_LENGTH]
+    start = min(end - ISSUE_LENGTH // 2, len(text) - ISSUE_LENGTH + 1)
+    return "…" + text[start : start + ISSUE_LENGTH - 1]
+
+
 def find_issues(log: str | Iterable[str]) -> list[Issue]:
     """Collect the lines that look like errors and warnings, each different text once. A long log can be an open file."""
     issues: dict[str, Issue] = {}
@@ -128,12 +138,13 @@ def find_issues(log: str | Iterable[str]) -> list[Issue]:
     for number, line in enumerate(log.splitlines() if isinstance(log, str) else log, start=1):
         if not _MAYBE.search(line):
             continue
-        text = _ANSI.sub("", line).strip()[:300]
-        checked = _NO_ISSUE.sub("", text)
-        level = "error" if _ERROR.search(checked) else "warning" if _WARNING.search(checked) else None
+        checked = _NO_ISSUE.sub("", _ANSI.sub("", line).strip())  # the whole line: the error can be at its end
+        match = _ERROR.search(checked)
+        level = "error" if match else "warning" if (match := _WARNING.search(checked)) else None
         # A compiler warning may mention an error, for example "warning: ... [-Werror=...]".
         if level == "error" and re.search(r"\bwarning:", checked, re.IGNORECASE):
             level = "warning"
+        text = _part_around(_ANSI.sub("", line).strip(), match.group()) if match else ""
         if level and text in issues:
             issues[text].count += 1
         elif level and found[level] < MAX_ISSUES:
@@ -331,7 +342,7 @@ class Run:
             if not failure and not self._report.steps:
                 failure = "The script has no step, so nothing was tested."
             if failure and not self._script_stopped:  # a command that is not a step, or a mistake in the script
-                text = log.read_text(encoding="utf-8", errors="replace")[-LOG_READ_LIMIT:]
+                text = log.read_text(encoding="utf-8", errors="replace")
                 self._report.steps.append(
                     StepReport("test", "script", "failed", 0, failure, find_issues(text), str(log), text[-LOG_END:])
                 )
@@ -542,7 +553,7 @@ class Run:
         found = []
         if self._kernel_since is not None:
             try:
-                found.append(("dmesg", select(read_server(), "warn", self._kernel_since)))
+                found.append(("dmesg", select(read_server(), "debug", self._kernel_since)))
             except ToolError:
                 pass
         if self._used_board():
@@ -558,10 +569,13 @@ class Run:
                 path.write_text(as_text(messages), encoding="utf-8")
             except OSError:
                 continue
+            important = {id(entry) for entry in select(messages, "warn")}  # the file has all of them
             issues = [
-                Issue("error" if entry.level in ("emerg", "alert", "crit", "err") else "warning", number, 1, entry.text[:300])
-                for number, entry in enumerate(messages, 1)
-            ]
+                Issue("error" if entry.level in ("emerg", "alert", "crit", "err") else "warning", number, 1, entry.text[:ISSUE_LENGTH])
+                for number, entry in enumerate(messages, 1) if id(entry) in important
+            ]  # fmt: skip
+            if not issues:
+                continue
             issues.sort(key=lambda issue: issue.level != "error")
             with self._mutex:
                 self._report.steps.append(StepReport("diagnose", name, "passed", issues=issues[:MAX_ISSUES], log=str(path)))
@@ -723,7 +737,8 @@ class Run:
         with log.open("rb") as file:
             file.seek(max(0, log.stat().st_size - LOG_READ_LIMIT))
             text = file.read().decode(errors="replace")
-        issues, values = find_issues(text), {}
+        with log.open(encoding="utf-8", errors="replace") as file:
+            issues, values = find_issues(file), {}  # of the whole log, however long it is
         if limits and not failure and not skipped:
             values, failure = check_values(text, limits)
         with self._mutex:

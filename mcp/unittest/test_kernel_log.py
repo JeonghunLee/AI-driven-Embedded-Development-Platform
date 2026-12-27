@@ -28,6 +28,21 @@ def test_levels_and_noise():
     assert len(kernel_log.select(messages, "info")) == 6 and kernel_log.parse("no kernel") == []
 
 
+def test_routine_messages_of_usb_do_not_hide_a_warning():
+    many = "".join(f"<6>[  {20 + number}.5] vhci_hcd: unlink->seqnum {number}\n<6>[  {20 + number}.6] vhci_hcd: urb->status -104\n" for number in range(200))
+    text = DURING + many + "<6>[  900.0] vhci_hcd: the urb (seqnum 7) was already given back\n<6>[  901.0] vhci_hcd: connection closed\n"
+    found = kernel_log.select(kernel_log.parse(text), "warn", since=11)
+    assert [entry.seconds for entry in found] == [12, 13, 901]
+    assert len(kernel_log.select(kernel_log.parse(text), "info")) > 400  # still there for who asks for everything
+
+
+def test_long_messages_and_a_kernel_without_time():
+    [entry] = kernel_log.select(kernel_log.parse("<6>[   10.0] " + "x" * 700 + " segfault"), "warn")
+    assert entry.text.endswith("segfault")
+    [entry] = kernel_log.select(kernel_log.parse("<3>mmc0: I/O error\n<6>random: ready"), "warn")
+    assert (entry.seconds, entry.level, entry.text) == (0, "err", "mmc0: I/O error")
+
+
 @pytest.fixture
 def dmesg(tmp_path, monkeypatch):
     """A dmesg that prints the file "kernel"."""
@@ -48,7 +63,9 @@ def test_a_failed_run_begins_with_the_kernel(pipeline, dmesg):  # noqa: F811
     assert [(issue["level"], issue["text"]) for issue in step.issues] == [
         ("error", "app: user-level error"), ("warning", "usb 1-1: USB disconnect, device number 3"), ("warning", "ftdi_sio ttyUSB0: lost packets"),
     ]  # fmt: skip
-    assert "old:" not in open(step.log).read()  # only what is new
+    log = open(step.log).read()
+    assert "old:" not in log  # only what is new, but all of it: also what is no warning
+    assert "new high-speed USB device" in log and [log.splitlines()[issue["line"] - 1].split(": ", 1)[1] for issue in step.issues] == [issue["text"] for issue in step.issues]
 
 
 def test_a_passed_run_and_a_quiet_kernel_add_nothing(pipeline, dmesg):  # noqa: F811

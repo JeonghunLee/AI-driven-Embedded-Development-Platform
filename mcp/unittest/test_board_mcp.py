@@ -168,6 +168,6 @@ def test_each_board_has_its_own_log(connect, board, main_mcp, tmp_path):
 
     asyncio.run(scenario())
     assert log.read_text().endswith("sub_mcp.boards.board_mcp is started.\n") and len(log.read_text()) < 1000
-    assert (log.parent / "log.old.txt").stat().st_size == LOG_BYTES  # only the end is kept
+    assert (log.parent / "log.old.txt").stat().st_size == LOG_BYTES + 1  # nothing is lost
     message = {"board": "../x", "config": "", "request": {}}
     assert "invalid name" in main_mcp.sub_mcps.submit("client", os.getuid(), message)["error"]

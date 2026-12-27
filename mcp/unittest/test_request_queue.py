@@ -247,11 +247,18 @@ def until(condition):
 
 def test_a_long_log_is_moved_while_the_sub_mcp_runs(sub_mcp, tmp_path, monkeypatch):
     monkeypatch.setattr(request_queue, "LOG_BYTES", 1000)
-    process = sub_mcp("import sys\nfor number in range(200): print('line', number, file=sys.stderr)\nsys.stdin.readline()")
+    process = sub_mcp(  # it writes all the time, also while its log gets another name, and looks for the new one only sometimes
+        "import sys\nfrom main_mcp.request_queue import follow_log\n"
+        "for number in range(60000):\n    print('line', number, file=sys.stderr, flush=True)\n    if number % 500 == 0: follow_log()\n"
+        "follow_log()\nprint('last', file=sys.stderr, flush=True)\nsys.stdin.readline()"
+    )
     log, old = tmp_path / "folder" / "log.txt", tmp_path / "folder" / "log.old.txt"
-    until(lambda: "line 199" in log.read_text())
+    until(lambda: "line 999\n" in log.read_text())
     process.limit_log()
-    assert log.stat().st_size == 0 and old.stat().st_size == 1000 and old.read_text().endswith("line 199\n")
+    until(lambda: log.exists() and log.read_text().endswith("last\n"))
+    lines = (old.read_text() + log.read_text()).splitlines()
+    assert lines[1:] == [f"line {number}" for number in range(60000)] + ["last"]  # none is missing, and none is there twice
+    assert old.stat().st_size > 1000 and log.stat().st_mode & 0o777 == 0o600
     assert process.state()["state"] == "running" and process.state()["restarts"] == 0
 
 

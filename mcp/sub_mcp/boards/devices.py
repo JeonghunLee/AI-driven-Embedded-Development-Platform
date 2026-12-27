@@ -30,7 +30,7 @@ from pipeline_runner.pipeline import NotAvailable, PipelineRuns
 from sub_mcp.boards.console import log_in
 from sub_mcp.boards.qemu import ESP32, QemuTarget, read_firmware
 from sub_mcp.boards.ssh import run_ssh_command
-from sub_mcp.boards.uart import LOG_LIMIT, SharedUart, Uart, open_serial
+from sub_mcp.boards.uart import KEEP_LIMIT, SharedUart, Uart, open_serial
 from sub_mcp.debug.cortex_m import to_hex
 from sub_mcp.debug import openocd
 from sub_mcp.debug.elf import checksum
@@ -42,7 +42,7 @@ from sub_mcp.equipment.logic2 import HILLogic2Controller
 from sub_mcp.equipment.logic_capture import SaleaeCapture
 from sub_mcp.equipment.scpi import PowerSupply, Scpi
 from sub_mcp.profiling import kernel_state
-from sub_mcp.profiling.kernel_log import COMMAND, CONSOLE_COMMAND, KernelMessage, parse, select
+from sub_mcp.profiling.kernel_log import COMMAND, CONSOLE_COMMAND, KernelMessage, parse
 
 JOB_LOCK_SECONDS = 86400  # a job releases the device when it ends
 
@@ -170,7 +170,7 @@ def _free_uart(device: str) -> None:
     """Close the serial port, so that a test can open it. The next action opens it again."""
     with locks.holding(device):
         if port := ports.get(device):
-            _earlier[device] = (_earlier.get(device, "") + port.text(_begin.get(device, 0)))[-LOG_LIMIT:]
+            _earlier[device] = (_earlier.get(device, "") + port.text(_begin.get(device, 0)))[-KEEP_LIMIT:]
             _close_port(device)
             _begin[device] = 0  # the next port starts to count again
 
@@ -681,7 +681,9 @@ def _uart_of_run(device: str) -> str:
     with locks.holding(device):
         if device not in ports and device not in boards:
             return _earlier.get(device, "")
-        return _earlier.get(device, "") + connected_uart(device).text(_begin.get(device, 0))
+        uart, since = connected_uart(device), _begin.get(device, 0)
+        missing = f"[{lost} older bytes were not kept]\n" if (lost := uart.lost(since)) else ""
+        return _earlier.get(device, "") + missing + uart.text(since)
 
 
 def _test(device: str, firmware: str | None, step: dict) -> tuple[str, str]:
@@ -727,7 +729,8 @@ def _test(device: str, firmware: str | None, step: dict) -> tuple[str, str]:
 
 def _kernel_log(device: str) -> list[dict]:
     """Read all messages of the kernel on a board with Linux."""
-    return [asdict(message) for message in parse(_ask_kernel(device, COMMAND, CONSOLE_COMMAND))]
+    lines = dict.fromkeys(_ask_kernel(device, COMMAND, CONSOLE_COMMAND).splitlines())  # the console gives some of them twice
+    return [asdict(message) for message in sorted(parse("\n".join(lines)), key=lambda message: message.seconds)]
 
 
 def _kernel_state(device: str) -> str:
@@ -907,7 +910,7 @@ class PipelineActions:
         entry = find_device(device)
         if not entry.ssh and not entry.console:
             return []
-        return select([KernelMessage(**entry) for entry in board_job(device, "kernel_log")], "warn")[-50:]
+        return [KernelMessage(**entry) for entry in board_job(device, "kernel_log")]
 
     def kernel_state(self, device: str) -> str:
         entry = find_device(device)

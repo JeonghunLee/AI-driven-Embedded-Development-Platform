@@ -140,3 +140,17 @@ def test_files_of_the_repetitions(tmp_path):
     found = [path.relative_to(tmp_path).as_posix() for path in result_folders.run_reports(tmp_path)]
     assert found == ["run-1000-report.json", "run-011/report.json", "run-010-report.json", "run-002-report.json"]
     assert [path.name for path in result_folders.run_files(tmp_path / "run-010", "test-*.json")] == ["run-010-test-a.json"]
+
+
+def test_a_run_id_exists_only_once(tmp_path):
+    """Many agents start in the same second, on different boards."""
+    from concurrent.futures import ThreadPoolExecutor
+
+    boards = ("board-a", "board-b", "no-board", "hw/HW-APP-001")
+    jobs = [ResultFolder("job", tmp_path, folder=boards[number % 4]) for number in range(40)]
+    with ThreadPoolExecutor(20) as pool:
+        names = list(pool.map(lambda job: job.reserve(), jobs))
+    assert len(set(names)) == 40 and all(result_folders.find_job(tmp_path, job.path.name) == job.path for job in jobs)
+    (tmp_path / "board-c" / names[0]).mkdir(parents=True)  # a person has copied a result
+    with pytest.raises(ToolError, match="exists more than once, in: .*board-c"):
+        result_folders.find_job(tmp_path, names[0])

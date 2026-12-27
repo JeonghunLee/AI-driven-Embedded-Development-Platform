@@ -20,7 +20,7 @@ from main_mcp.locks import MainClient
 from main_mcp.main_mcp import Claim
 from main_mcp.mcp_status import LOCAL_LLM, describe_seconds, local_llm_missing, missing_parts, run_estimate
 from main_mcp.process_name import show_sub_mcp
-from main_mcp.request_queue import SILENT_SECONDS
+from main_mcp.request_queue import SILENT_SECONDS, follow_log
 
 LOOK_SECONDS = 1  # at the processes
 CHECK_SECONDS = 10  # of cables, tools, and runs
@@ -145,6 +145,7 @@ def main() -> int:
             monitor.give_back(events)
             print(exc, file=sys.stderr, flush=True)
         time.sleep(LOOK_SECONDS)
+        follow_log()
     print("The checks do not go on, so this process ends.", file=sys.stderr, flush=True)
     os._exit(1)
 

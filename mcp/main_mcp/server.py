@@ -56,6 +56,7 @@ from sub_mcp.boards.known_tests import read_tests
 from sub_mcp.build.build_mcp import build, build_config, build_folder, build_job
 from sub_mcp.build.build_state import SameBuild
 from sub_mcp.debug.cortex_m import CrashDump
+from sub_mcp.debug.gdb import shorten
 from sub_mcp.equipment.digilent import ChannelResult
 from sub_mcp.equipment.usb import UsbAdapter, read_adapters
 from sub_mcp.local_llm.local_llm import (
@@ -365,9 +366,8 @@ def run_gdb(
     The device is paused while GDB is attached and runs again afterwards. Breakpoints are removed.
     Only commands that inspect or control the device are allowed.
     """
-    return GdbResult(
-        *board_job(device, "gdb", firmware=firmware, commands=commands, timeout_seconds=timeout_seconds)
-    )
+    output, timed_out = board_job(device, "gdb", firmware=firmware, commands=commands, timeout_seconds=timeout_seconds)
+    return GdbResult(shorten(output), timed_out)
 
 
 @dataclass

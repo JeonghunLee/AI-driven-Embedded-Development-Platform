@@ -9,6 +9,8 @@ import re
 from fnmatch import fnmatchcase
 from pathlib import Path
 
+from mcp.server.mcpserver.exceptions import ToolError
+
 from main_mcp.config import PipelineConfig, is_board, load_config, load_hw_ids, load_ids
 
 NO_BOARD, HW = "no-board", "hw"
@@ -83,10 +85,19 @@ def run_reports(job: Path) -> list[Path]:
     return [path for path, name in sorted(found, key=lambda entry: int((re.match(r"run-(\d+)", entry[1]) or [0, 0])[1]), reverse=True)]
 
 
-def find_job(results: Path, run_id: str) -> Path | None:
+def job_folders(results: Path, run_id: str) -> list[Path]:
+    """Return every folder with this RUN_ID. ResultFolder never makes a second one, but a person can copy one."""
     if not re.fullmatch(r"\d[\w.-]*", run_id):
-        return None
-    return next((path for path in (*find(results, run_id), results / run_id) if path.is_dir()), None)
+        return []
+    return [path for path in (*find(results, run_id), results / run_id) if path.is_dir()]
+
+
+def find_job(results: Path, run_id: str) -> Path | None:
+    found = job_folders(results, run_id)
+    if len(found) > 1:
+        places = ", ".join(path.parent.relative_to(results).as_posix() for path in found)
+        raise ToolError(f"{run_id} exists more than once, in: {places}. Delete or rename the copy.")
+    return found[0] if found else None
 
 
 def board_of_result(results: Path, run_id: str) -> str:
