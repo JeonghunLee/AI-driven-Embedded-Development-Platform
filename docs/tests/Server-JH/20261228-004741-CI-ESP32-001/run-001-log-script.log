@@ -1,0 +1,4 @@
+passed build.CI-ESP32-001.environment 2.6 s
+passed build.CI-ESP32-001.defaults 0 s
+passed build.CI-ESP32-001.build 2.7 s
+passed build.CI-ESP32-001.keep 0 s
