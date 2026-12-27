@@ -48,6 +48,7 @@ body:
         - PCB-Check
         - Sim-ESP32
         - Sim-ESP32-Full
+        - Sim-Linux
         - Thermal-Check
         - UART-Stress
         - hello
@@ -107,6 +108,7 @@ body:
         | PCB-Check | Checks a circuit board in the order in which it is made: circuit diagram, layout, simulation, tracks, files for the factory | None |
         | Sim-ESP32 | Builds the test firmware with ESP-IDF, runs it on a virtual ESP32 (QEMU), and tests its UART and a breakpoint | Sim-ESP32 (virtual) |
         | Sim-ESP32-Full | Builds, starts, and tests the firmware on a virtual ESP32 (QEMU), only with IDs: `CI_ID`, `CD_ID`, and `TEST_ID` | Sim-ESP32 (virtual) |
+        | Sim-Linux | Starts Linux on a virtual ARM64 board (QEMU) and asks it on its UART console, as on a real board: memory, kernel messages, network driver, and the speed of the network | Sim-Linux (virtual) |
         | Thermal-Check | Checks the temperatures of a circuit board, with images of an imitated camera | None |
         | UART-Stress | Sends short and long texts to the virtual board, also after a pause, and waits for the echo | sim-1 (virtual) |
         | hello | Builds the example firmware, flashes it onto the virtual board `sim-1`, and tests it (CI / CD / CT) | sim-1 (virtual) |

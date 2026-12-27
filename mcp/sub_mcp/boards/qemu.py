@@ -1,4 +1,4 @@
-"""Virtual target boards emulated by QEMU: a Cortex-M3 (mps2-an385), and an ESP32."""
+"""Virtual target boards emulated by QEMU: a Cortex-M3 (mps2-an385), an ESP32, and an ARM64 board with Linux."""
 
 import json
 import re
@@ -18,6 +18,7 @@ from typing import Any
 
 from mcp.server.mcpserver.exceptions import ToolError
 
+from main_mcp.config import LINUX
 from sub_mcp.boards.uart import Uart
 from sub_mcp.debug.cortex_m import CrashDump, decode, to_hex
 from sub_mcp.debug.elf import Functions, checksum, read_arm_firmware, read_elf
@@ -34,9 +35,30 @@ _spawner = ThreadPoolExecutor(max_workers=1, thread_name_prefix="qemu-spawner")
 def find_qemu(target: str) -> str:
     if target == ESP32:
         return find_tool("qemu-system-xtensa")
-    if program := shutil.which("qemu-system-arm"):
+    if target != LINUX and (program := shutil.which("qemu-system-arm")):
+        return program
+    if target == LINUX and (program := shutil.which("qemu-system-aarch64")):
         return program
     raise ToolError("qemu-system-arm is not installed. On Ubuntu: sudo apt install qemu-system-arm")
+
+
+def read_firmware(path: Path, target: str) -> bytes:
+    """Read what runs on a virtual board: an ELF file, or the kernel of Linux."""
+    if target == ESP32:
+        return read_elf(path)
+    if target != LINUX:
+        return read_arm_firmware(path)
+    if not path.is_absolute():
+        raise ToolError(f"{path} must be an absolute path.")
+    try:
+        data = path.read_bytes()
+    except OSError as exc:
+        raise ToolError(f"Cannot read {path}: {exc.strerror}. On the server: python3 scripts/setup_linux_board.py") from exc
+    if data[56:60] != b"ARM\x64" and data[4:8] != b"zimg":  # Image, or a compressed one that starts itself
+        raise ToolError(f"{path} is not a kernel for ARM64, such as vmlinuz or Image.")
+    if not path.with_name("initrd.gz").is_file():
+        raise ToolError(f"{path} needs a root file system next to it, with the name initrd.gz.")
+    return data
 
 
 def _parse_registers(text: str) -> dict[str, int]:
@@ -55,8 +77,8 @@ class QemuTarget:
 
     def __init__(self, firmware: Path, target: str = ARM) -> None:
         self._target, program = target, find_qemu(target)
-        data = read_elf(firmware) if target == ESP32 else read_arm_firmware(firmware)
-        self._functions, self.firmware_checksum = Functions(data), checksum(data)
+        data = read_firmware(firmware, target)
+        self._functions, self.firmware_checksum = None if target == LINUX else Functions(data), checksum(data)
         image = flash_image(firmware) if target == ESP32 else b""
 
         self._stderr = tempfile.TemporaryFile()
@@ -69,6 +91,13 @@ class QemuTarget:
                 "-machine", "esp32", "-drive", f"file={flash},if=mtd,format=raw",
                 "-global", "driver=timer.esp32.timg,property=wdt_disable,value=true",  # as idf.py does
             ]  # fmt: skip
+        elif target == LINUX:
+            machine = [
+                "-machine", "virt", "-cpu", "cortex-a53", "-smp", "2", "-m", "512",
+                "-kernel", str(firmware), "-initrd", str(firmware.with_name("initrd.gz")),
+                "-append", "console=ttyAMA0 rdinit=/init panic=-1",  # restart after a crash of the kernel, as a real board does
+                "-netdev", "user,id=net", "-device", "virtio-net-pci,netdev=net,romfile=",  # it sees this server as 10.0.2.2
+            ]  # fmt: skip
         else:
             machine = ["-machine", "mps2-an385", "-kernel", str(firmware)]
         self._uart_socket, uart = socket.socketpair()
@@ -80,7 +109,7 @@ class QemuTarget:
             command = [
                 *no_core_dump,
                 "setpriv", "--pdeathsig", "KILL", program, *machine,
-                "-nodefaults", "-display", "none", "-nic", "none",
+                "-nodefaults", "-display", "none", *([] if target == LINUX else ["-nic", "none"]),
                 "-chardev", f"socket,id=uart,fd={uart.fileno()}", "-serial", "chardev:uart",
                 "-chardev", f"socket,id=qmp,fd={qmp.fileno()}", "-mon", "chardev=qmp,mode=control",
                 "-chardev", f"socket,id=gdb,path={self.gdb_address},server=on,wait=off", "-gdb", "chardev:gdb",
@@ -132,6 +161,7 @@ class QemuTarget:
 
     def profile(self, seconds: float) -> Counter[str]:
         """Count how often each function is running when the board is sampled."""
+        self._refuse_linux()
         samples: Counter[str] = Counter()
         end = time.monotonic() + seconds
         while time.monotonic() < end:
@@ -139,11 +169,17 @@ class QemuTarget:
             time.sleep(0.005)
         return samples
 
+    def _refuse_linux(self) -> None:
+        if self._target == LINUX:
+            raise ToolError("This board runs Linux. Ask it on its console, for example with get_kernel_log or a uart_command.")
+
     def read_registers(self) -> dict[str, int]:
+        self._refuse_linux()
         with self._paused():
             return self._read_registers()
 
     def read_word(self, address: int) -> int:
+        self._refuse_linux()
         with self._paused():
             words = self._read_words(address, 1)
         if not words:
@@ -151,6 +187,7 @@ class QemuTarget:
         return words[0]
 
     def crash_dump(self) -> CrashDump:
+        self._refuse_linux()
         if self._target == ESP32 and self.running:
             raise ToolError("Only faults of a Cortex-M processor can be explained. The ESP32 prints its own report on the UART.")
         try:

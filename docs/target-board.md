@@ -62,6 +62,7 @@ Every board `Board-<name>` in your settings is supported if it has UART, SSH, JT
 | **ESP32** | Real | The board that is tested: `Board-ESP32` | USB-UART and USB-JTAG through an [FTDI adapter](test-framework/test-equipment.md#ftdi) |
 | **ESP32-S3** (DevKitC-1) | Real | The [Wi-Fi sniffer](test-framework/test-equipment.md#wi-fi-sniffer): it listens to the ESP32 | Its own USB port |
 | **ESP32**, imitated | Virtual | The same firmware without hardware: `Sim-ESP32` | QEMU |
+| **ARM64 with Linux** | Virtual | Linux with a console and a network: [`Sim-Linux`](tools/virtual-board.md#virtual-board-with-linux) | QEMU |
 | **Cortex-M3** | Virtual | A small example: `sim-1` | QEMU |
 
 !!! info "The ESP32-S3 is a board and an instrument"

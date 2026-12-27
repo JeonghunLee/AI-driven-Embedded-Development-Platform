@@ -27,12 +27,12 @@ from main_mcp.mcp_status import BUILD, DEBUG, NO_BOARD, PROFILING, device_mcp, i
 from main_mcp.sub_mcp import ask
 from pipeline_runner.pipeline import NotAvailable, PipelineRuns
 from sub_mcp.boards.console import log_in
-from sub_mcp.boards.qemu import ESP32, QemuTarget
+from sub_mcp.boards.qemu import ESP32, QemuTarget, read_firmware
 from sub_mcp.boards.ssh import run_ssh_command
 from sub_mcp.boards.uart import LOG_LIMIT, SharedUart, Uart, open_serial
 from sub_mcp.debug.cortex_m import to_hex
 from sub_mcp.debug import openocd
-from sub_mcp.debug.elf import checksum, read_elf
+from sub_mcp.debug.elf import checksum
 from sub_mcp.debug.gdb import run_gdb
 from sub_mcp.equipment import digilent_bus
 from sub_mcp.equipment.capture_files import important_part, save_capture
@@ -215,7 +215,7 @@ def _other_firmware(device: str, firmware: str) -> str:
                 return openocd.other_firmware(entry.openocd, Path(firmware), lambda: _new_log(device))
             if entry.target is None:
                 return ""  # flashed by a command of the pipeline
-            return "" if running_board(device).firmware_checksum == checksum(read_elf(Path(firmware))) else "The virtual board runs another firmware."
+            return "" if running_board(device).firmware_checksum == checksum(read_firmware(Path(firmware), entry.target)) else "The virtual board runs another firmware."
         except ToolError as exc:
             return str(exc)
 

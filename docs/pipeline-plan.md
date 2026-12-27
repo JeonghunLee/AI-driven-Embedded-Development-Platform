@@ -133,7 +133,7 @@ The same pipelines run on a virtual board in QEMU (**Mock**) and on a real board
 | **Power on reset** | Starts QEMU again | Switches the power off and on, or uses the reset line |
 | UART analysis | Serial output of QEMU | UART of the board |
 | UART commands | ARM64 board with Linux; skipped on the Cortex-M3 | Boards with a serial console |
-| SSH analysis | Runs on the ARM64 board with Linux; skipped on the Cortex-M3 | Runs on boards with Linux |
+| SSH analysis | None: the ARM64 board answers on its console | Runs on boards with Linux |
 | Ethernet and `perf` | Only the function: the link is virtual, and QEMU has no real CPU counters | Speed, errors, and performance of the real hardware |
 | Equipment test | Skipped: there is nothing to measure | Runs if defined |
 
@@ -425,7 +425,7 @@ An AI agent writes a pipeline as soon as it needs the same steps more than once,
 
 | Rule | Detail |
 |---|---|
-| Building blocks | `use` names a step from [Steps](#steps) or another pipeline, so `full` is only `ci`, `cd`, and `ct` |
+| Building blocks | A step names a `CI_ID`, `CD_ID`, or `TEST_ID`, see [Combine Them](pipeline/overview.md#combine-them) |
 | Own commands | A step can also have a `command` as an argument list, as in today's [Pipeline Runner](tools/pipeline.md) |
 | Check when reading | An unknown step or board, a missing time limit, or a pipeline that contains itself is an error; `get_pipelines` shows the reason and the pipeline does not start |
 | Change during a run | A running job keeps the version that it started with |
@@ -473,7 +473,7 @@ Repeated tests are the main work of the local LLM.
 
     **After a failure**, the kernel of the board is asked on its UART console, also about its network, before SSH is tried, see [Linux Analysis](linux-analysis.md#console-first). If the console asks for a login, the password comes from a file.
 
-    **Planned:** the format with `use`, and pipelines of the AI agents with an approval of the definition; the ARM64 virtual board with Linux. Today the Main MCP already registers every run and keeps two runs off the same board. `lnxdev-main_mcp status` shows the current step and which Sub MCPs have the status `pipeline`.
+    **Planned:** pipelines of the AI agents with an approval of the definition. A step names a building block with its `CI_ID`, `CD_ID`, or `TEST_ID`, so the format with `use` is not needed. Today the Main MCP already registers every run and keeps two runs off the same board. `lnxdev-main_mcp status` shows the current step and which Sub MCPs have the status `pipeline`.
 
 ### Continuous Test
 

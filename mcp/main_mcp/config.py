@@ -14,7 +14,8 @@ from pipeline_runner.step import parse
 
 DEFAULT_PATH = Path("~/.config/lnxdev-mcp/devices.toml")
 DEFAULT_LOCK_DIR = Path("~/workspace/mcp")
-TARGETS = ("qemu-mps2-an385", "qemu-esp32")
+LINUX = "qemu-arm64-linux"
+TARGETS = ("qemu-mps2-an385", "qemu-esp32", LINUX)
 STAGES = ("build", "deploy", "test", "check")
 REPORTS = ("local-llm", "db-branch", "html", "docx")  # where a pipeline can also report; the result folder and the Main MCP always get the result
 COMMON = "pipeline_runner.toml"  # in pipelines_dir: settings for all pipelines
@@ -1068,7 +1069,7 @@ def load_config() -> DeviceConfig:
                 openocd=_openocd_file(entry.get("openocd"), main_path, data),
                 scpi=entry.get("scpi"),
                 ssh=entry.get("ssh"),
-                console=entry.get("console", ""),
+                console="linux" if entry.get("target") == LINUX else entry.get("console", ""),
                 console_login=entry.get("console_login", {}),
                 digilent=entry.get("digilent"),
                 usb_id=entry.get("usb_id"),
