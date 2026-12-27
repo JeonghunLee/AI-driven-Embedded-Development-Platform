@@ -2,7 +2,7 @@
 
     python scripts/check_docs.py
 
-It finds commands, their options, MCP tools, settings, fields of the results and of the issue forms, pages without an entry in the menu, modules, scripts, and pipelines that do not exist or are missing, wrong numbers of tests,
+It finds commands, their options, MCP tools and their number, IDs, settings, fields of the results and of the issue forms, pages without an entry in the menu, modules, scripts, and pipelines that do not exist or are missing, wrong numbers of tests,
 old names, and links with another name than the menu.
 """
 
@@ -92,6 +92,25 @@ def specification() -> list[str]:
     return found + [f"mkdocs.yml: {page} is not in the menu" for page in pages if f": {page}\n" not in menu and not re.match(r"tests/[^/]+/", page)]
 
 
+def ids_and_counts() -> list[str]:
+    """Return the IDs in the documents that do not exist, and a wrong number of MCP tools."""
+    tests = "".join(read(path) for path in (ROOT / "mcp/pytest").rglob("*.py"))
+    known = set(re.findall(r"\b(?:(?:CT|DV)-[A-Z0-9]+|FIXTURE)-\d{3}\b", tests)) | set(tomllib.loads(read("mcp/pipeline_runner/ci_cd_ids.toml")))
+    found = []
+    for path in sorted([*ROOT.glob("*.md"), *(ROOT / "docs").rglob("*.md")]):
+        for number, line in enumerate(read(path).split("\n"), 1):
+            if "Planned" in line or "are not used" in line or re.match(r"\| `CT-.*`DV-", line):  # not written yet, removed, or the old name of a test
+                continue
+            wrong = set(re.findall(r"\b(?:(?:CT|DV|CI|CD)-[A-Z0-9]+|FIXTURE)-\d{3}\b", line)) - known
+            found += [f"{path.relative_to(ROOT).as_posix()}:{number}: {name} does not exist" for name in sorted(wrong) if name.split("-")[1] not in ("APP", "NAME")]  # examples
+    page = read("docs/tools/overview.md")
+    rows = Counter(re.findall(r"^\| \**([\w ]+?)\** \| `[a-z_]+` \|", page, re.MULTILINE))
+    counts = {name: int(count) for name, count in re.findall(r"^\| \**\[([\w ]+)\]\([^)]*\)\** \| (\d+) \|", page, re.MULTILINE)}
+    if rows != counts or f"**{len(tools())} tools**" not in page:
+        found.append(f"docs/tools/overview.md: there are {len(tools())} tools: {dict(rows)}")
+    return found
+
+
 def problems() -> list[str]:
     commands, found = set(tomllib.loads(read("pyproject.toml"))["project"]["scripts"]), []
     pages = [*ROOT.glob("*.md"), *(ROOT / "docs").rglob("*.md"), *(ROOT / "mcp").rglob("*.md")]
@@ -107,7 +126,7 @@ def problems() -> list[str]:
     found += [f"docs/tools/overview.md: the tool {name} is missing" for name in sorted(tools() - listed)]
     found += [f"docs/tools/overview.md: the tool {name} does not exist" for name in sorted(listed - tools())]
     names = read("docs/specification/cli.md")
-    return found + missing() + options() + specification() + [f"docs/specification/cli.md: the command {name} is missing" for name in sorted(commands) if f"| [`{name}`](" not in names.replace("**", "")]
+    return found + missing() + options() + specification() + ids_and_counts() + [f"docs/specification/cli.md: the command {name} is missing" for name in sorted(commands) if f"| [`{name}`](" not in names.replace("**", "")]
 
 
 if __name__ == "__main__":

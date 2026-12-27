@@ -172,7 +172,7 @@ step wait --with bpftrace ./app     # how long each program waited, added up in 
 step long --with lttng    ./app     # a trace over a longer time
 ```
 
-!!! warning "What was not tried yet"
+!!! warning "Only by hand on the server"
     `ftrace`, `bpftrace`, and LTTng need permissions that the server does not give to its own programs. They were tried there by hand: `ftrace` and `bpftrace` as `root`, LTTng with the events of a program, but not with those of the kernel. On a board, run them through SSH.
 
 ## App Analysis

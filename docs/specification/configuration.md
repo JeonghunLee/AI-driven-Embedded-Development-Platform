@@ -39,7 +39,7 @@ The tables of `server.toml`:
 | **`[folders]`** | Names of folders, used as `{name}` in all other paths | [Folder Names](../workspace-structure.md#folder-names) |
 | `[local_llm]` | Model, time limit, and queue of the local LLM | [Local LLM](../tools/local-llm.md#settings) |
 | `[github]` | What an agent may use of the GitHub MCP | [GitHub MCP](../tools/github-mcp.md) |
-| `[issues]` | Which pipelines and tests an issue may start, and `hil` | [GitHub Issue-driven Workflow](../tools/repeat-tests.md#setup) |
+| `[issues]` | Which `PIPELINE_ID`, `CI_ID`, and `CD_ID` an issue may start, and `hil` | [GitHub Issue-driven Workflow](../tools/repeat-tests.md#setup) |
 | `[db_branch]` | Where results are published, and the name of this server | [Results](../tests/index.md#setup) |
 
 ## Settings of the Commands

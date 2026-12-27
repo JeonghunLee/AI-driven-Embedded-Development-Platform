@@ -154,9 +154,12 @@ def select_pipeline(config: IssuesConfig, labels: set[str]) -> PipelineConfig:
         raise ToolError(f"The issue needs one label {TEST_PREFIX}<TEST_ID> for a test, or {PIPELINE_PREFIX}<name> for a pipeline.")
     pipelines, _ = load_pipelines()
     if names[0] not in config.pipelines or names[0] not in pipelines:
-        raise ToolError("The pipeline of this issue is not enabled for issues.")
+        raise ToolError(f"The pipeline of this issue is not enabled for issues. {ENABLE}")
     pipeline = select_test(load_pipeline(names[0]), None, modes[0] if modes else None)
     return select_worktree(pipeline, config.worktree or None if "{worktree}" in str(pipeline.directory) else None)
+
+
+ENABLE = "The owner of the server can add it to `pipelines` in `[issues]` of `server.toml`. Then add the label `test:repeat` again."
 
 
 def select_id(config: IssuesConfig, labels: list[str]) -> PipelineConfig:
@@ -166,7 +169,7 @@ def select_id(config: IssuesConfig, labels: list[str]) -> PipelineConfig:
     if not ci_ids + cd_ids or max(len(ci_ids), len(cd_ids), len(commits)) > 1:
         raise ToolError(f"The issue needs one label {CI_PREFIX}<CI_ID>, one label {CD_PREFIX}<CD_ID>, or one of each, and at most one {COMMIT_PREFIX}<commit>.")
     if not all(CI_ID.fullmatch(name) for name in ci_ids) or not all(CD_ID.fullmatch(name) for name in cd_ids) or {*ci_ids, *cd_ids} - {*config.pipelines}:
-        raise ToolError("The CI_ID or CD_ID of this issue is not enabled for issues.")
+        raise ToolError(f"The CI_ID or CD_ID of this issue is not enabled for issues. {ENABLE}")
     if commits and ci_ids:
         raise ToolError("A commit is only for a CD_ID without a CI_ID: CI builds the source as it is on the server.")
     if ci_ids and cd_ids:

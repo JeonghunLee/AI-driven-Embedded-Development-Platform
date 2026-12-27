@@ -62,14 +62,14 @@ flowchart LR
 
 Each tool belongs to the [Main MCP](main-mcp.md), to one [Sub MCP](sub-mcp.md), or to the [Pipeline Runner](pipeline.md). Today all of them are called through one server, `lnxdev-agent_mcp`.
 
-There are **46 tools**:
+There are **50 tools**:
 
 | MCP | Tools | What they do |
 |---|---|---|
 | **[Main MCP](main-mcp.md)** | 8 | Status, results, devices, and locks |
 | **[Target Board MCP](sub-mcp.md#target-board-mcp)** | 8 | Flash, reset, UART, and tests |
 | **[Local LLM MCP](local-llm.md)** | 8 | Easy work, logs, and reports |
-| [Pipeline Runner](pipeline.md) | 4 | Start, stop, and results of pipelines |
+| **[Pipeline Runner](pipeline.md)** | 8 | Start, stop, and results of pipelines; [bugs and patches](../code-modification.md) |
 | [Debug MCP](sub-mcp.md#debug-mcp) | 3 | Registers, crash dump, and GDB |
 | [Equipment MCP](sub-mcp.md#equipment-mcp) | 6 | Voltage, current, waveforms, logic signals, and protocols |
 | [Profiling MCP](sub-mcp.md#profiling-mcp) | 5 | Kernel messages and state, firmware, CPU, and memory |

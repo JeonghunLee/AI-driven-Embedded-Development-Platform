@@ -27,6 +27,7 @@ Implemented, but not proven with real hardware or a real account yet:
 | `CT-NETWORK-002` | The same, and the permission of `tcpdump` |
 | The 14 tests of the Analog Discovery 2 [with wires](../test-framework/test-equipment.md#wires), and `CT-UART-005` | Wires, and the permission to switch the outputs on |
 | Saleae, power supply, multimeter, and thermal camera | The instruments |
+| cyclictest, `CT-PROFILE-010` | The [permission](../test-framework/profiler.md#cyclictest) for real-time programs |
 | Events of the kernel with LTTng | The kernel modules of LTTng, which WSL does not have |
 | Order at PCBWay | A key of PCBWay |
 
