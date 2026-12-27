@@ -26,7 +26,7 @@ from pipeline_runner.bugs import Records, public_patches
 from pipeline_runner.github import read_token
 from pipeline_runner.pipeline import PipelineReport
 from pipeline_runner.result_folders import hw_of_test, run_files, step_file
-from pipeline_runner.results import ResultFolder, Statistics, build_rows, ci_cd_results, ci_cd_table, describe_statistics, failed_steps, file_links, measure, redact
+from pipeline_runner.results import ResultFolder, Statistics, build_rows, ci_cd_results, ci_cd_table, describe_statistics, describe_time, failed_steps, file_links, measure, redact
 from pipeline_runner.server_info import describe_server
 from pipeline_runner.test_results import summary_table
 from sub_mcp.boards.devices import tested_hardware
@@ -228,7 +228,7 @@ def public_steps(data: dict, report: PipelineReport, logs: dict[str, tuple[str, 
         if details:
             public |= {"failure": redact(step.failure), "issues": [{key: redact(value) if isinstance(value, str) else value for key, value in asdict(issue).items()} for issue in step.issues]}
         log, name = _file_name(Path(step.log).name), _file_name(path.name)
-        entry |= {"log": log if log in logs else "", "json": name, "tests": tests}
+        entry |= {"started": str(saved["started"]), "log": log if log in logs else "", "json": name, "tests": tests}
         files[name] = json.dumps(public | {"log": entry["log"]}, indent=2) + "\n"
     return files
 
@@ -265,6 +265,7 @@ def public_data(config: PipelineConfig, results: ResultFolder, reports: list[Pip
         "source": _source(config.directory),
         "builds": reports[-1].builds,
         "ci_cd": ci_cd_results(reports),
+        **{key: (results.summary or {}).get(key) for key in ("started", "ended", "total_seconds")},  # of all runs, with the pauses
         "statistics": asdict(measure(reports)),
         "failed_steps": sorted(set(failed)),
         "last_run": [
@@ -304,7 +305,8 @@ def public_page(data: dict, captures: list[tuple[str, str]], more: str = "") -> 
         f"| Equipment | {data['equipment']} |",
         *([f"| HW_ID | {', '.join(data['hw_ids'])} |"] if data.get("hw_ids") else []),
         f"| Server | {data['server']} |",
-        f"| Execution date | {day[:4]}-{day[4:6]}-{day[6:8]} {day[9:11]}:{day[11:13]} |",
+        f"| **Execution date** | {_moment(data.get('started')) or f'{day[:4]}-{day[4:6]}-{day[6:8]} {day[9:11]}:{day[11:13]}'} |",
+        *([f"| **Run time** | {describe_time(data['total_seconds'])}, until {_moment(data['ended'])} |"] if data.get("total_seconds") is not None else []),
         f"| Execution ID | {day} |",
         f"| Report | [JSON]({day}.json) |",
         *([f"| Test Source | {data['source']} |"] if data["source"] else []),
@@ -316,10 +318,10 @@ def public_page(data: dict, captures: list[tuple[str, str]], more: str = "") -> 
     if tests:
         lines += ["", f"## {short_name(tests)}", "", *summary_table(tests, "", steps, f"{data['run_id']}/")]
     if steps or data["pipeline"] != data["test_id"]:  # a test of before each step had its files
-        lines += ["", "## Steps of the Last Run", "", "| Step | Result | Seconds | Values | Log | JSON |", "|---|---|---|---|---|---|"]
+        lines += ["", "## Steps of the Last Run", "", "| Step | Result | Started | Seconds | Values | Log | JSON |", "|---|---|---|---|---|---|---|"]
     for step in steps or (data["last_run"] if data["pipeline"] != data["test_id"] else []):
         values = ", ".join(f"{name} = {value:g}" for name, value in step["values"].items())
-        lines.append(f"| {step['step']} | {step['status']} | {step['seconds']:g} | {values or '-'} | {file_links([step], data['run_id'] + '/')} |")
+        lines.append(f"| {step['step']} | {step['status']} | {_moment(step.get('started')) or '-'} | {step['seconds']:g} | {values or '-'} | {file_links([step], data['run_id'] + '/')} |")
     lines += more.rstrip("\n").split("\n") if more else []
     lines += ["", f"## {word} Details"] if tests else []
     for name, test in tests.items():
@@ -348,6 +350,11 @@ def public_page(data: dict, captures: list[tuple[str, str]], more: str = "") -> 
     for title, link in others:
         lines += ["", f"### {title}", "", f"![{title}]({link})"]
     return "\n".join(lines) + "\n"
+
+
+def _moment(text: str | None) -> str:
+    """Return for example "2026-01-15 10:00:42" from a time in a report."""
+    return text[:19].replace("T", " ") if text else ""
 
 
 def _title(text: str) -> str:

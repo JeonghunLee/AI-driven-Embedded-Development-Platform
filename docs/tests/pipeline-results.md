@@ -14,7 +14,7 @@
     | **[Recent Pipelines](#recent-pipelines)** | The latest 30 jobs |
 
 !!! info "One page has everything of a pipeline"
-    A pipeline contains CI, CD, and CT, so its result page has all of them, always in this order:
+    A pipeline contains CI, CD, and CT, so its result page has all of them, always in this order. The first line leads back to this list, and the parts **CI / CD** and **CT** lead to the [CI/CD Results](ci-cd-results.md) and the [CT Results](pytest-results.md):
 
     | Part of the page | Shows | Log and JSON |
     |---|---|---|
@@ -68,7 +68,7 @@ Select the **number** to open the issue with the request and the answer, the **P
     | **Target Board** | The board that was tested |
     | **Mode** | `hil` (hardware in the loop) uses the real board, `mock` only imitates it |
     | **Latest Result** | `passed` or `failed` in the newest job |
-    | **Latest Date** | When this job ran, with a link to its results |
+    | **Date, Run Time** | When the job started, with a link to its results, and how long all of its runs took. *about*: an older result, for which only the times of the steps are known |
     | **Execution Count** | How often it has run, in all results together |
     | **Failed runs** | How many of the runs of one job failed. One is enough for the result `failed` |
 

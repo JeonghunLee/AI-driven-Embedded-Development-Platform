@@ -74,7 +74,7 @@ Select the **number** to open the issue with the request and the answer, or the 
     | **Target Board** | The board that got the build. `-` for a `CI_ID`, because it only builds |
     | **Mode** | `hil` (hardware in the loop) is a real board, `mock` a virtual one |
     | **Latest Result** | `passed` or `failed` in the newest job |
-    | **Latest Date** | When this job ran, with a link to its results |
+    | **Date, Run Time** | When the job started, with a link to its results, and how long all of its runs took. *about*: an older result, for which only the times of the steps are known |
     | **Execution Count** | How often it has run, in all results together |
     | **Failed runs** | How many of the runs of one job failed. One is enough for the result `failed` |
 

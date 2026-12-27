@@ -81,7 +81,7 @@ def test_report_and_overview(remote, tmp_path):
     folder = f"docs/tests/server-a/{name}"
     assert files(remote, "db_result_00") == ["README.md", f"{folder}.json", f"{folder}.md", f"{folder}/run-001-wave_1.svg", "docs/tests/server-a/server.json", "docs/tests/server-a/settings/devices.toml"]
     page = show(remote, f"db_result_00:{folder}.md")
-    assert "0 of 1 runs failed" in page and "| test.unit | passed | 1.5 | volt = 3.3 |" in page
+    assert "0 of 1 runs failed" in page and "| test.unit | passed | - | 1.5 | volt = 3.3 |" in page
     assert f"({name}/run-001-wave_1.svg)" in page
     assert f"| [{name}]({folder}.md) | server-a | - | hello | MOCK sim-1 | **passed** | 0 of 1 |" in show(remote, "db_result_00:README.md")
     assert "secret-token" not in git("log", "--all", "-p", folder=remote)
@@ -272,7 +272,7 @@ def test_results_in_the_documentation(remote, tmp_path, monkeypatch):
     assert (clone / "mkdocs.yml").read_text().endswith(menu)
     page = (clone / "docs/tests/index.md").read_text()
     assert page.index('=== "db_result_01: server-a"') < page.index('=== "db_result_00: server-a"')
-    assert f"](server-a/{names[1]}.md) | - | hello | [server-a](server-a/server.md) | none | - | **failed** | 1 of 1 |" in page
+    assert re.search(rf"{names[1]}\.md\)<br/>[\d.]+ s \| - \|", page) and f" | - | hello | [server-a](server-a/server.md) | none | - | **failed** | 1 of 1 |" in page
     page = (clone / "docs/tests/pipeline-results.md").read_text()
     issues, local = page.split("## Local")
     assert "**Jobs of GitHub issues: 1**, 0 passed, 1 failed." in issues and f"{names[0]}.md" not in issues
@@ -282,7 +282,7 @@ def test_results_in_the_documentation(remote, tmp_path, monkeypatch):
     assert "| **[db_result_00](https://github.com/owner/name/tree/db_result_00)** | 1 |" in branches
     assert "| **[server-a](server-a/server.md)** |" in branches
     continuous, recent = continuous.split("### Recent")
-    assert f"| none | **hello** | - | - | mock | **passed** | [" in continuous and f"](server-a/{names[0]}.md) | 1 | [server-a]" in continuous
+    assert f"| none | **hello** | - | - | mock | **passed** | [" in continuous and re.search(rf"\]\(server-a/{names[0]}\.md\)<br/>[\d.]+ s \| 1 \| \[server-a\]", continuous)
     assert f"| [hello](server-a/{names[0]}.md) |" in recent
     assert f"[db_result_00](https://github.com/owner/name/blob/db_result_00/docs/tests/server-a/{names[0]}.md)" in recent
     assert "| GitHub Issue | [#12](" in (clone / f"docs/tests/server-a/{names[1]}.md").read_text()
@@ -301,8 +301,8 @@ def test_results_in_the_documentation(remote, tmp_path, monkeypatch):
     assert "[server-a](../server-a/server.md)" in first and "/blob/db_result_01/" in first and "| [#12](https://github.com/owner/name/issues/12) |" in first
     for name, other in (names, names[::-1]):
         text = (clone / f"docs/tests/server-a/{name}.md").read_text()
-        assert text.split("\n")[2].startswith("Go Back to the [Execution Results Index](../index.md) or to all [Pipeline Results](../pipeline-results.md)")
-        assert f"](../server-a/{other}.md) | [server-a](../server-a/server.md) |" in text and text.count("this page") == 1
+        assert text.split("\n")[2].startswith("Go Back to all [Pipeline Results](../pipeline-results.md) or to the [Execution Results Index](../index.md)")
+        assert f"](../server-a/{other}.md)<br/>" in text and " s | [server-a](../server-a/server.md) |" in text and text.count("this page") == 1
         assert (clone / f"docs/tests/server-a/{name}/run-001-wave_1.svg").exists()
 
 
@@ -330,7 +330,7 @@ def test_ci_cd_results_have_their_own_page(remote, tmp_path, monkeypatch):
     assert "**Jobs of GitHub issues: 1**, 1 passed" in of_issue
     assert f"| **{issue}** | [CI-APP-001]({second}) | [CD-APP-001]({second}) | none | mock | **passed** | 0 of 1 |" in of_issue
     assert "/tree/db_result_00)** | 1 |" in local and "| **[server-a](server-a/server.md)** |" in local
-    assert "| - | **CI-APP-001** | 89abcde | - | **passed** | [" in state and f"]({second}) | 2 | [server-a](server-a/server.md) |" in state  # also the job of the issue
+    assert "| - | **CI-APP-001** | 89abcde | - | **passed** | [" in state and f"]({second})<br/>" in state and " s | 2 | [server-a](server-a/server.md) |" in state  # also the job of the issue
     assert state.index("**CI-APP-001**") < state.index("| none | **CD-APP-001** | 89abcde |")
     assert f"| [CI-APP-001]({first}) | - | - | - | **passed** | 0 of 1 |" in recent and second not in recent
     server = (clone / "docs/tests/server-a/server.md").read_text().split('=== "CI/CD Results"')[1].split('=== "CT')[0]
@@ -420,7 +420,7 @@ def test_answer_to_an_issue_links_to_the_page(remote, tmp_path, monkeypatch, sit
 
     text, name = answer(), results.path.name
     page = f"https://owner.github.io/name/tests/server-a/{name}.html"
-    assert text.startswith(f"# Pipeline Result: 1 of 1 runs passed\n\nGo to the [Execution Results Index](https://owner.github.io/name/tests/index.html)")
+    assert text.startswith(f"# Pipeline Result: 1 of 1 runs passed\n\nGo to all [Pipeline Results](https://owner.github.io/name/tests/pipeline-results.html) or to the [Execution Results Index](https://owner.github.io/name/tests/index.html)")
     assert f"| Result page | [{name}]({page}) |" in text and "| Server | server-a |" in text
     assert f"/blob/db_result_00/docs/tests/server-a/{name}.md) |" in text and "| **Target Board** | none |" in text
 
@@ -474,13 +474,13 @@ def test_each_step_links_its_log_and_its_json(remote, tmp_path, monkeypatch):
         db_branch.publish(load_pipeline("hello"), results, reports)
         page, step = show(remote, f"db_result_00:{folder}.md"), json.loads(show(remote, f"db_result_00:{folder}/run-001-test-unit.json"))
         shown = f"[Log]({results.path.name}/run-001-test-unit.log)" if details else "-"
-        assert f"| test.unit | failed | 1.5 | volt = 3.3 | {shown} | [JSON]({results.path.name}/run-001-test-unit.json) |" in page
+        assert f"| test.unit | failed | 2026-01-15 10:00:00 | 1.5 | volt = 3.3 | {shown} | [JSON]({results.path.name}/run-001-test-unit.json) |" in page
         files = f"{shown} | [JSON]({results.path.name}/run-001-test-unit.json) |"
         assert re.search(rf"\| \[CT-UART-001\].* {re.escape(files)}", page)  # the step that has run this test
         shown = f"[build]({results.path.name}/run-001-build-CI-A-001.build.log)" if details else "-"
         assert f"| {shown} | [build]({results.path.name}/run-001-build-CI-A-001.build.json) |" in page
         assert not details or "printed nothing" in show(remote, f"db_result_00:{folder}/run-001-build-CI-A-001.build.log")
-        assert "| check.never | waiting | 0 | - | - | - |" in page
+        assert "| check.never | waiting | - | 0 | - | - | - |" in page
         assert step["step"] == "test.unit" and step["status"] == "failed" and step["started"] == saved["started"]
         assert step.get("failure") == ("broken at <address>" if details else None)
 
@@ -497,6 +497,32 @@ def test_older_pages_get_the_titles_of_today(tmp_path, monkeypatch):
     assert new[:4] == ["# hello Pipeline Result", "## PIPELINE Summary", "## CT", "| Step | Result | Seconds | Values | Log | JSON |"]
     assert new[5].endswith("| [Log](r/run-001-build-CI-A-001.build.log) | - |") and new[6].endswith("| - | - |")
     assert titles_of_today(list(new), data, tmp_path / "r.md") == new  # a page of today stays as it is
+
+
+def test_every_result_has_its_date_and_run_time(tmp_path, monkeypatch):
+    monkeypatch.syspath_prepend(Path(__file__).parents[2] / "scripts")
+    from add_results import when
+
+    results, reports = job(tmp_path)
+    data = db_branch.public_data(load_pipeline("hello"), results, reports, "server-a")
+    assert data["started"] and data["ended"] and data["total_seconds"] >= 0
+    page = db_branch.public_page(data | {"started": "2026-01-15T10:00:42+09:00", "ended": "2026-01-15T10:02:47+09:00", "total_seconds": 125}, [])
+    assert "| **Execution date** | 2026-01-15 10:00:42 |" in page and "| **Run time** | 2 min 5 s, until 2026-01-15 10:02:47 |" in page
+    old = {"run_id": "20260115-100000-x", "statistics": {"runs": 1}, "last_run": [{"seconds": 1.5}, {"seconds": 2}]}
+    assert when(old | {"total_seconds": 125}, "x.md") == "[2026-01-15 10:00](x.md)<br/>2 min 5 s"
+    assert when(old) == "2026-01-15 10:00<br/>about 3.5 s" and when(old | {"statistics": {"runs": 2}}) == "2026-01-15 10:00"
+
+
+def test_each_part_leads_to_its_list(monkeypatch):
+    monkeypatch.syspath_prepend(Path(__file__).parents[2] / "scripts")
+    from add_results import with_lists
+
+    page = with_lists(["## CI / CD", "## CT", "## CT Details"], "Pipeline Results")
+    assert page == ["## CI / CD", "", "Go to all [CI/CD Results](../ci-cd-results.md)", "## CT", "", "Go to all [CT Results](../pytest-results.md)", "## CT Details"]
+    assert with_lists(["## CT"], "CT Results") == ["## CT"]  # the top of the page has it
+    links = issues.Links(index="https://a/tests/index.html")
+    assert issues._way(links, "CT Results", "Pipeline Result") == ["Go to all [CT Results](https://a/tests/pytest-results.html)", ""]
+    assert issues._way(links, "CT Results", "CT Result") == issues._way(issues.Links(), "CT Results", "Pipeline Result") == []
 
 
 def test_older_pages_get_the_order_of_today(monkeypatch):

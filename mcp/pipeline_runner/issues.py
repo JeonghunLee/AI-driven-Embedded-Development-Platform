@@ -362,17 +362,17 @@ def write_comment(pipeline: PipelineConfig, job: ResultFolder, reports: list[Pip
     title = RESULT_OF.get(pipeline.kind) or short_name(job.tests or [pipeline.variables.get("TEST_ID", "")]) + " Result"
     lines = [f"# {title}: {sum(report.passed for report in reports)} of {len(reports)} runs passed", ""]
     if links.index:
-        lines += [f"Go to the [Execution Results Index]({links.index})", ""]
+        lines += [f"Go to all {_list(links, title.replace('Result', 'Results'))} or to the [Execution Results Index]({links.index})", ""]
     lines += [*times.table(), ""]
     files = f"{links.page.removesuffix('.html') or links.address.removesuffix('.md')}/" if links.address else ""
     lines += describe_request(labels, job.tests, job.path.name)
     if ci_cd := ci_cd_results(reports):
-        lines += ["## CI / CD Summary", "", *ci_cd_table(ci_cd, links.steps, files), ""]
+        lines += ["## CI / CD Summary", "", *_way(links, "CI/CD Results", title), *ci_cd_table(ci_cd, links.steps, files), ""]
     known: dict[str, dict[str, str]] = {}
     if job.tests:
         known = db_branch.describe_tests(job.tests)
         tests = {name: test | known[name] for name, test in job.tests.items()}
-        lines += [f"## {short_name(tests)} Summary", "", *(redact(line) for line in summary_table(tests, links.page or None, links.steps, files)[:MOST_LINES]), ""]
+        lines += [f"## {short_name(tests)} Summary", "", *_way(links, f"{short_name(tests)} Results", title), *(redact(line) for line in summary_table(tests, links.page or None, links.steps, files)[:MOST_LINES]), ""]
     if pipeline.kind != "test":
         lines += ["## PIPELINE Summary" if pipeline.kind == "pipeline" else "## Steps", "", "| Step | Passed | Failed | Skipped |", "|---|---|---|---|"]
         lines += [f"| `{name}` | {count['passed']} | {count['failed']} | {count['skipped']} |" for name, count in counts.items()]
@@ -414,6 +414,20 @@ def write_comment(pipeline: PipelineConfig, job: ResultFolder, reports: list[Pip
             lines += [f"**{title}**", "", f"![{title}]({address})", ""]
         lines.append("</details>")
     return "\n".join(lines) + "\n"
+
+
+LISTS = {"Pipeline Results": "pipeline-results", "CI/CD Results": "ci-cd-results", "CT Results": "pytest-results", "DV Results": "hardware-results"}  # pages of the site
+
+
+def _list(links: Links, name: str) -> str:
+    """Return a link to the list of all results of a kind. A job with CT_IDs and DV_IDs is in the one of the CT_IDs."""
+    page = LISTS.get(name, LISTS["CT Results"])
+    return f"[{'Hardware Results' if page == 'hardware-results' else name}]({links.index.removesuffix('index.html')}{page}.html)"
+
+
+def _way(links: Links, name: str, title: str) -> list[str]:
+    """Return the line below a title that leads to the list, unless the first line has done it already."""
+    return [f"Go to all {_list(links, name)}", ""] if links.index and name != title.replace("Result", "Results") else []
 
 
 def _known_bugs(job: ResultFolder) -> list[str]:
