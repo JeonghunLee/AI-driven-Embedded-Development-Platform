@@ -45,8 +45,8 @@ _ECHO = re.compile(r"^.*\bldm-[0-9a-f]{12}\b.*$", re.MULTILINE)  # commands that
 _ANSI = re.compile(r"\x1b\[[0-9;?]*[A-Za-z]")
 _NO_ISSUE = re.compile(r"\b(?:0|no) (?:errors?|warnings?|failed|failures?)\b", re.IGNORECASE)
 _ERROR = re.compile(
-    r"\b(?:errors?|fatal|failed|failures?|\w*fault|panic|\w*exception|traceback|undefined reference|\w*assert\w*)\b"
-    r"|(?<!-)\b\w+Error\b",  # not the compiler option -Werror
+    r"\b(?:errors?|fatal|failed|failures?|(?!\w*default\b)\w*fault|panic|\w*exception|traceback|undefined reference|\w*assert\w*)\b"
+    r"|(?<!-)\b\w+Error\b",  # not the compiler option -Werror, and above not the word "default"
     re.IGNORECASE,
 )
 _MAYBE = re.compile(r"\x1b|error|fatal|fail|fault|panic|exception|traceback|undefined|assert|warn", re.IGNORECASE)  # every line that the others can find, but faster

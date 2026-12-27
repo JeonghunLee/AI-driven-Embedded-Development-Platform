@@ -397,6 +397,13 @@ deploy = {{ copy = {shell(wait.replace("NAME", "last"))} }}
     asyncio.run(scenario())
 
 
+def test_the_word_default_is_no_error():
+    good = "python -m esptool --chip esp32 --before default-reset --after hard-reset write-flash\nuse_default\nThe default is 3"
+    assert find_issues(good) == []
+    bad = "Segmentation fault\nHardFault at 0x10\nBusFault, default handler"
+    assert [issue.level for issue in find_issues(bad)] == ["error"] * 3
+
+
 def test_find_issues():
     log = "\n".join(
         [
