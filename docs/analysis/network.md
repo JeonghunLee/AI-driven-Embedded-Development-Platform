@@ -41,7 +41,7 @@ flowchart LR
 | **Is the Wi-Fi signal strong enough?** | [Wi-Fi sniffer](../test-framework/test-equipment.md#wi-fi-sniffer) | `CT-SNIFFER-002` | **Real ESP32** |
 | **Does the board repeat its frames?** | [Wi-Fi sniffer](../test-framework/test-equipment.md#wi-fi-sniffer) | `CT-SNIFFER-003` | **Real ESP32** |
 | Does the radio of an ESP32 receive? | Test inside the firmware | `CT-ESP32-002` | **Real ESP32** |
-| Look into a recording with a window | Wireshark | **Planned**, see [Test Equipment](../test-framework/test-equipment.md) | - |
+| **Does another program see the same in the recording?** | [Wireshark](../test-framework/test-tools.md#wireshark) | `CT-SNIFFER-005` | **Real ESP32** |
 
 !!! danger "Recordings contain other people"
     The air is shared, so a sniffer also hears your neighbors. The tests keep only the frames of your own board, see [Privacy](../test-framework/test-equipment.md#privacy). Never publish a raw recording.

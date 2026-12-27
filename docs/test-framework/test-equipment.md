@@ -471,8 +471,8 @@ flowchart LR
 |---|---|
 | Read the frames, and the tests with an imitated sniffer | **Works** with `mock` |
 | Build the firmware on the server | **Works** with ESP-IDF 6.1.1, although it was written for 5.4 |
-| The tests with `hil`: a real ESP32 sends, and a real ESP32-S3 hears it | **Passed** on 2026-12-26: all 4 |
-| Look at a recording with Wireshark | **Planned** |
+| The tests with `hil`: a real ESP32 sends, and a real ESP32-S3 hears it | **Passed**: `CT-SNIFFER-001` to `004` on 2026-12-26, `005` on 2026-12-27 |
+| Read a recording with [Wireshark](test-tools.md#wireshark) | **Passed** on 2026-12-27: `CT-SNIFFER-005`, 3 of 3 runs, about 3280 frames of a real ESP32 in each |
 
 ### How the Test Works
 
@@ -540,6 +540,7 @@ The board (DevKitC-1) has two ports, and they do different things.
 | `CT-SNIFFER-002` | Hear the target board, and measure how strong its signal is | `FIXTURE-026` | **Yes** | **Yes** |
 | `CT-SNIFFER-003` | The target board sends a frame again when nobody answers, and never one that is for everyone | `FIXTURE-026` | **Yes** | **Yes** |
 | `CT-SNIFFER-004` | A recording has only the frames of the target board, without content and without other addresses | `FIXTURE-026` | **Yes** | **Yes** |
+| `CT-SNIFFER-005` | Read the recording of the target board with Wireshark: no damaged frame, only this sender, and as many repeated frames as the server has counted | `FIXTURE-006` | **Yes** | **Yes** |
 
 <!-- /tests:SNIFFER -->
 

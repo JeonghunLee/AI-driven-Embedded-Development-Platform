@@ -1,6 +1,7 @@
 site_name: MCP-based Linux Development Server
 site_description: Linux development server for AI agents over MCP
 site_author: Jeonghun Lee
+site_url: !ENV [SITE_URL, ""]  # only for the public site, which needs it for sitemap.xml; it would change the local address
 docs_dir: docs
 
 repo_url: https://github.com/JeonghunLee/MCP-based-Linux-Development-Server

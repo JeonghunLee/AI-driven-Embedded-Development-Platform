@@ -34,7 +34,7 @@
 |---|---|---|
 | **`CI_ID`** with its environment, **`CD_ID`** with its flash settings | Works | **Real** ESP32 |
 | **`BUG_ID`** and **`PATCH_ID`** | Works | **Real** ESP32 |
-| [Pipelines](../tools/pipeline.md), also repeated | Works | **Real** ESP32 |
+| [Pipelines](../tools/pipeline.md), also repeated | Works | **Real** ESP32: all six `Board-ESP32*`, also CI, CD, and CT only with IDs |
 | Test Request on GitHub | Works | A real issue, [#103](https://github.com/JeonghunLee/MCP-based-Linux-Development-Server/issues/103), with `mock` |
 | CI/CD Request on GitHub | Works | A real issue, [#102](https://github.com/JeonghunLee/MCP-based-Linux-Development-Server/issues/102), with the virtual ESP32 |
 
@@ -75,7 +75,7 @@
 | cyclictest | Written | **Not tried**: neither the server nor the CI allows real-time programs |
 | ftrace, bpftrace | Works, only for `root` | The real programs, on the server as `root` |
 | LTTng | Works | The real program with the events of a program; events of the kernel were not tried |
-| Wireshark in a test | **Planned** | - |
+| Wireshark in a test | Works | **Real** ESP32 and ESP32-S3: `tshark` reads the recorded Wi-Fi |
 
 !!! question "How is this list kept right"
     `scripts/check_docs.py` compares the documents with the source in every CI: commands, options, MCP tools, settings, fields of the results, and forms. Whether something was tried with real hardware is written by hand, see [HIL](../pytest_framework.md#hil-what-works-with-real-hardware).
