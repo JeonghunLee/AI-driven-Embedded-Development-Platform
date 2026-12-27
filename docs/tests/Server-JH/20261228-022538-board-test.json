@@ -1,0 +1,109 @@
+{
+  "run_id": "20261228-022538-board-test",
+  "server": "Server-JH",
+  "kind": "test",
+  "pipeline": "CT-GATEWAY-001",
+  "test_id": "CT-GATEWAY-001",
+  "fixture_mode": "mock",
+  "board": "MOCK",
+  "target_board": "imitated (mock)",
+  "equipment": "imitated (mock)",
+  "hw_ids": [],
+  "source": "not in Git yet",
+  "environment": {
+    "Server": "Server-JH",
+    "Server OS": "Ubuntu 24.04.3 LTS, x86_64, kernel 6.6.87.2-microsoft-standard-WSL2",
+    "Server hardware": "Intel(R) Core(TM) i7-9750H CPU @ 2.60GHz, 12 threads, 16 GiB, WSL on a Windows PC",
+    "Server software": "v0.16.1 + 18 commits (f237aa8)",
+    "**BOARD_ID**": "imitated (mock)",
+    "HW_ID": "-",
+    "Source of the board": "not in Git yet",
+    "Equipment": "imitated (mock)",
+    "Fixture Mode": "mock"
+  },
+  "interval_seconds": 0,
+  "builds": {},
+  "ci_cd": {},
+  "started": "2026-12-28T02:25:38+09:00",
+  "ended": "2026-12-28T02:25:42+09:00",
+  "total_seconds": 3.3,
+  "last_run_seconds": 1.6,
+  "statistics": {
+    "runs": 2,
+    "failed_runs": 0,
+    "failure_percent": 0.0,
+    "lowest_percent": 0,
+    "highest_percent": 65.8,
+    "failures_by_step": {}
+  },
+  "failed_steps": [],
+  "last_run": [
+    {
+      "step": "test.tests",
+      "status": "passed",
+      "seconds": 1.5,
+      "values": {},
+      "started": "2026-12-28T02:25:40+09:00",
+      "log": "run-002-test-tests.log",
+      "json": "run-002-test-tests.json",
+      "tests": [
+        "CT-GATEWAY-001"
+      ]
+    }
+  ],
+  "tests": {
+    "CT-GATEWAY-001": {
+      "mode": "mock",
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 0.0,
+      "values": {
+        "message_count": [
+          8,
+          8,
+          8
+        ],
+        "bytes_forwarded": [
+          64,
+          64,
+          64
+        ],
+        "network_latency_ms": [
+          1.25,
+          1.25,
+          1.25
+        ],
+        "usb_bus_voltage": [
+          5.0,
+          5.0,
+          5.0
+        ],
+        "integrity_error": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "usb_transfers": [
+          8,
+          8,
+          8
+        ],
+        "network_packets": [
+          8,
+          8,
+          8
+        ]
+      },
+      "description": "Forward USB data to the network and check every packet",
+      "category": "communication",
+      "fixture_id": "FIXTURE-008",
+      "picture": "",
+      "sources": "",
+      "why": "",
+      "measured": "",
+      "terms": {},
+      "hw_ids": []
+    }
+  }
+}
