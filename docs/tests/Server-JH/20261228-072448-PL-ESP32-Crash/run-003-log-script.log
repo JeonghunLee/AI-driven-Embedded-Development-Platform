@@ -1,0 +1,4 @@
+passed test.alive 0.4 s
+passed test.crash 3 s
+passed test.watchdog 4 s
+passed test.after 0 s
