@@ -72,6 +72,18 @@ The user gives each AI Agent a role. Both can have the same role or work on the 
 - **Reviewer:** looks for mistakes and other solutions, and changes nothing. With two reviewers, finish and save your own review as `result/<BOARD_ID>/reviews/<branch>-<agent>.md` before you read the other one. Then compare: say where you agree, and keep a different opinion with its reason instead of adopting the other one.
 - **Analyst:** finds the root cause from the reports of the Sub Agent.
 
+## Skills
+
+A skill is a file `SKILL.md`: the steps and rules for one kind of work. It starts with its `name` and a `description` that says when to use it. **Claude Code and Codex both read the whole `SKILL.md` before they start such work**, and follow it.
+
+| Skill | Read it before you | File |
+| :--- | :--- | :--- |
+| `make-configs`: how to make the settings files | make or change a file in `mcp/configs/`: for a board, a debug probe, an instrument, or the server | `mcp/configs/SKILL.md`; on a server `~/workspace/mcp/configs/SKILL.md` |
+
+- The text is only in the folder that it describes. `.claude/skills/<name>/SKILL.md` for Claude Code and `.agents/skills/<name>/SKILL.md` for Codex have the same `name` and `description`, and lead to it. If your agent does not list the skill, open the file in the table.
+- A new skill needs these three files and a line in this table. Do not write a `README.md` with the same content next to it.
+- When a setting, an example, or `lnxdev-config` changes, update the skill with it.
+
 ## Documentation
 
 The MkDocs site is configured in `mkdocs.yml`, with pages in `docs/`. `docs/index.md`, `docs/tools/main-mcp.md`, and `docs/tools/sub-mcp.md` include the README sections between `--8<--` markers, so edit those in `README.md` and keep the markers.
@@ -140,6 +152,7 @@ There are two projects: `project-main` for the target board, and the source of t
 │   └── patches/               # PATCHES.md: all patches; <PATCH_ID>/: patch.md with bug, tests, and analysis, and patch.diff
 ├── mcp/                       # everything that automates the boards
 │   ├── configs/               # devices.toml: boards; <board>.cfg: OpenOCD; pytest.test_equipments.<name>.toml: instruments; server.toml: the server
+│   │   ├── SKILL.md           # skill for AI agents: how to make these files
 │   │   └── examples/          # complete settings for typical servers, one folder for each
 │   ├── pipeline_runner/       # settings for all pipelines, and one folder for each pipeline
 │   │   └── <name>/            # <name>.toml: settings; <name>.sh: steps; README.md

@@ -741,6 +741,7 @@ The rules for all agents are in `AGENTS.md`. Claude Code loads it through `CLAUD
 │   └── patches/               # PATCHES.md: all patches; <PATCH_ID>/: patch.md with bug, tests, and analysis, and patch.diff
 ├── mcp/                       # everything that automates the boards
 │   ├── configs/               # devices.toml: boards; <board>.cfg: OpenOCD; pytest.test_equipments.<name>.toml: instruments; server.toml: the server
+│   │   ├── SKILL.md           # skill for AI agents: how to make these files
 │   │   └── examples/          # complete settings for typical servers, one folder for each
 │   ├── pipeline_runner/       # settings for all pipelines, and one folder for each pipeline
 │   │   └── <name>/            # <name>.toml: settings; <name>.sh: steps; README.md

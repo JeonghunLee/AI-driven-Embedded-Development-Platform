@@ -37,6 +37,7 @@ flowchart LR
 MCP-based-Linux-Development-Server/
 ├── mcp/                             # the MCPs, pipelines, and tests; same folder names as ~/workspace/mcp/ on a server
 │   ├── configs/                     # default settings: devices.toml, server.toml, pytest.test_equipments.<name>.toml
+│   │   ├── SKILL.md                 # skill for AI agents: how to make these files
 │   │   └── examples/                # complete settings for typical servers, one folder for each, such as Board-ESP32/
 │   ├── main_mcp/                    # source of the Main MCP; server.py defines all MCP tools
 │   ├── pipeline_runner/             # source that runs pipelines without MCP; hw_ids.toml and ci_cd_ids.toml define IDs
@@ -68,6 +69,10 @@ MCP-based-Linux-Development-Server/
 │   └── pull_request_template.md
 ├── .vscode/
 │   └── tasks.json                   # VS Code Tasks, such as Setup: Install on Server
+├── .claude/
+│   └── skills/make-configs/         # lets Claude Code find mcp/configs/SKILL.md
+├── .agents/
+│   └── skills/make-configs/         # the same for Codex
 ├── .codex/
 │   └── config.toml                  # connects Codex with the MCP server
 ├── AGENTS.md                        # rules for all AI agents

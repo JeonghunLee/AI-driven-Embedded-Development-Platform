@@ -1,5 +1,7 @@
 """lnxdev-config, with a copy of the files in which Linux describes USB devices."""
 
+import dataclasses
+import re
 import shutil
 import sys
 import tomllib
@@ -7,7 +9,7 @@ from pathlib import Path
 
 import pytest
 
-from main_mcp import make_config
+from main_mcp import config, make_config
 from main_mcp.config import load_config, load_pipelines
 from sub_mcp.equipment import usb
 from test_usb import plug  # noqa: F401, a fixture
@@ -180,3 +182,22 @@ def test_example_of_the_server():
     values = tomllib.loads((EXAMPLES / "Server-JH/server.toml").read_text(encoding="utf-8"))
     assert values["issues"]["hil"] is False and values["issues"]["repository"] == values["db_branch"]["repository"] == "owner/name"
     assert tomllib.loads((EXAMPLES.parent / "server.toml").read_text(encoding="utf-8")).items() <= values.items()
+
+
+def test_templates_of_the_skill_are_correct_settings(tmp_path, monkeypatch):
+    text = (EXAMPLES.parent / "SKILL.md").read_text(encoding="utf-8")
+    board, equipment, server = re.findall(r"^```toml\n(.*?)^```$", text, re.MULTILINE | re.DOTALL)
+    (tmp_path / "devices.toml").write_text(board)
+    (tmp_path / "pytest.test_equipments.ftdi.toml").write_text(equipment)
+    (tmp_path / "server.toml").write_text(f'[folders]\nmcp = "{tmp_path}"\n{server}')
+    monkeypatch.setenv("LNXDEV_MCP_CONFIG", str(tmp_path / "devices.toml"))
+    devices = config.load_config().devices
+    assert devices["board-a"].power.supply == "psu-1" and devices["board-a"].equipments == ["ft2232"]
+    assert config.load_db_branch_config().server == "server-a"
+    # A wrong name in these entries gives no message, so look at the names here.
+    known = {field.name for field in dataclasses.fields(config.DeviceEntry)}
+    entries = [*tomllib.loads(board)["devices"].values(), *tomllib.loads(equipment)["equipment"].values()]
+    assert not {name for entry in entries for name in entry} - known
+    # Each file of the settings is named, and each example.
+    names = [path.name for path in EXAMPLES.parent.iterdir() if path.suffix == ".toml"] + [path.name for path in EXAMPLES.iterdir()]
+    assert not [name for name in names if f"`{name}`" not in text]
