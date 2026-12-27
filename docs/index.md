@@ -47,7 +47,7 @@ This server takes over the tests, with the same names, and adds what is around t
 | Runs on | A PC with Windows, Linux, or macOS, or a runner | One Linux development server, always on |
 | Used by | A person, an agent, or a GitHub workflow | Several agents at the same time, which share boards: the [status](tools/device-locks.md) says who uses one, and the others wait in line |
 | Steps | Tests | Build, deploy, flash, tests, and checks after a failure, in a [pipeline](tools/pipeline.md) |
-| **Who corrects the code** | A person, or an agent on the same PC | **The AI agent, each time with the approval of the user**: it changes the source, and then CI/CD/CT runs. If something fails, it proposes the next change |
+| **Who corrects the code** | A person, or an agent on the same PC | **The AI agent, with the approval of the user**: a failure becomes a `BUG_ID`, and its fix a `PATCH_ID`. After the change, CI/CD/CT runs again. The [settings](code-modification/patch.md#options) can allow patches without a question |
 | **Start from outside** | A GitHub issue, on a self-hosted runner | **A [GitHub issue](tools/repeat-tests.md) starts the CT on this server**, also many times, and the result comes back as a comment |
 | Tools | Interfaces, instruments, and fixtures | The same, and [Test Tools](test-framework/test-tools.md) such as GDB and `tcpdump`, and a [Profilers](test-framework/profiler.md) |
 | Result | Pass or fail, with a report | Also how likely a failure is, and what points to its cause |
@@ -73,7 +73,7 @@ flowchart LR
 
 !!! info "What the picture shows"
     The AI agent proposes a change and waits for the **approval of the user**. Then it changes the source, and the [pipeline](tools/pipeline.md) builds it (CI), flashes it (CD), and tests it (CT).
-    After a failure, the agent reads the errors and warnings and proposes the next change, which needs a new approval.
+    After a failure, the agent reads the errors and warnings and proposes the next change, which needs a new approval. For a failure, the change is a `PATCH_ID`, see [Code Modification](code-modification.md).
 
 **2. A test from outside, with a GitHub issue**
 
@@ -121,7 +121,7 @@ flowchart LR
 |---|---|
 | MCP server | Runs on Linux and serves the agents with STDIO, through SSH |
 | Device locks | Give one agent at a time exclusive use of a board or instrument |
-| Virtual board | Runs Cortex-M3 firmware in QEMU, with flash, reset, and UART |
+| Virtual board | Runs firmware for a Cortex-M3 or an ESP32, or a small ARM64 Linux, in QEMU, with flash, reset, and UART |
 | Crash analysis | Reports the fault type, its cause, and the instruction that failed |
 | Serial and GDB | Connect to real and virtual boards |
 | Profiling | Shows where firmware and Linux processes spend their time |
@@ -418,7 +418,7 @@ flowchart LR
     style Checked fill:#f08c0011,stroke:#f08c00,stroke-dasharray:5 5
 ```
 
-A part that is dead cannot report it itself, so another one checks it. The watchdog of the Main MCP works today; missing cables and tools are shown by `get_mcp_status`.
+A part that is dead cannot report it itself, so another one checks it. Both work today: the watchdog starts the Main MCP again, and the Monitor MCP finds dead Sub MCPs, missing cables, and runs without progress. `get_mcp_status` shows what they have found.
 
 ### Local LLM
 
@@ -439,7 +439,7 @@ flowchart LR
         RS["RESPONSE QUEUE <br/> FIFO"]
         ST["STATUS <br/> idle, busy, error"]
     end
-    LLM["LOCAL LLM: Sub Agent <br/> plans the work <br/> sorts and summarizes"]
+    LLM["LOCAL LLM: Sub Agent <br/> sorts failures <br/> writes summaries"]
     PIPE["1. PIPELINE RUNNER <br/> CI / CD / CT <br/> repeated tests"]
     SUB["2. SUB MCP <br/> single jobs: Git, <br/> logs, profiles"]
     TOOLS["Linux native tools"]
@@ -448,11 +448,11 @@ flowchart LR
     SSH a2@<--> MAIN
     MAIN -->|request| RQ --> LLM
     %% Drawn from left to right for the layout, with only the left arrowhead
-    MAIN b1@<-->|plan, report| RS
+    MAIN b1@<-->|report| RS
     RS b2@<--> LLM
     MAIN b3@<-->|status| ST
     ST b4@<--> LLM
-    MAIN <-->|registered plan| PIPE & SUB
+    MAIN <-->|registered job| PIPE & SUB
     PIPE & SUB <--> TOOLS
 
     classDef entry fill:#1c7ed633,stroke:#1c7ed6,stroke-width:2px
@@ -535,7 +535,7 @@ config:
 ---
 flowchart LR
     RUN["Pipeline run"]
-    subgraph Store["result / RUN_ID"]
+    subgraph Store["result / BOARD_ID / RUN_ID"]
         R1["report.json <br/> statistics"]
         R2["report.md <br/> MOCK or HIL"]
         R3["Logs, unchanged"]

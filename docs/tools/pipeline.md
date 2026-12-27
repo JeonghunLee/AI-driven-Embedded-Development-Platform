@@ -145,7 +145,7 @@ What a pipeline gives you, with or without a build:
 | **Same order every time** | The steps run strictly one after another, so two runs can be compared |
 | **Rare failures** | Many equal runs show how often a test fails, for example 3 of 100 |
 | Fewer tokens | The agent reads one report with errors and warnings, not the output of every step |
-| No MCP needed | An agent, a person, `cron`, or GitHub Actions starts the same command |
+| No AI agent needed | A person, `cron`, or GitHub Actions starts the same command. Only the Main MCP has to run |
 | Safe sharing | The board is reserved for the whole run, and nobody else can use it in between |
 | Time for other work | The agent can write code while the pipeline runs |
 
@@ -544,7 +544,7 @@ A real board with `openocd` is flashed with `firmware`, after the `deploy` steps
     `max_current` in ampere is required. If two measurements in a row are above it, the run switches the output off and fails. This check is slow, so also set the limit on the power supply itself.
 
 !!! note "Digilent and Saleae"
-    There is no step of its own for them yet. The tests [`CT-BENCH-*`](../test-framework/test-equipment.md#bench) use both, in a step such as `step signals lnxdev-pytest "$MCP_DIR/pytest" --test-id "CT-BENCH-002" --fixture-mode hil`. For a single measurement with a Digilent device see [Equipment MCP](sub-mcp.md#equipment-mcp). `tests/measure_rail.py` is your script, for example with the Digilent WaveForms SDK. It prints lines such as `rail 3.31`, and `values` checks them.
+    For one measurement, use `--measure`, as [above](#measure-in-a-step). The tests [`CT-BENCH-*`](../test-framework/test-equipment.md#bench) use several instruments together, in a step such as `step signals lnxdev-pytest "$MCP_DIR/pytest" --test-id "CT-BENCH-002" --fixture-mode hil`. Without a pipeline, an AI agent measures with the [Equipment MCP](sub-mcp.md#equipment-mcp). For any other instrument, write a script that prints lines such as `rail 3.31`, and check them with `--min` and `--max`.
 
 ## Run a Pipeline
 

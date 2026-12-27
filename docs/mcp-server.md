@@ -24,7 +24,7 @@ flowchart LR
     | In the picture | Meaning |
     |---|---|
     | **STDIO** | The agent talks to the MCP server through its input and output, so no port is open |
-    | SSH | Only if the agent runs on another computer than the server |
+    | **SSH** | The only way of an agent to the server, also if both are on the same PC |
 
 ## VS Code Tasks
 

@@ -38,7 +38,7 @@ flowchart LR
     sudo usermod -aG dialout "$USER"
     ```
 
-2. Add the connections to `~/.config/lnxdev-mcp/devices.toml`. All of them are optional.
+2. Add the connections to `~/workspace/mcp/configs/devices.toml`. All of them are optional.
 
     ```toml
     [devices.board-a]

@@ -8,10 +8,10 @@ Claude Code loads this file through `@AGENTS.md` in `CLAUDE.md`. Keep shared rul
 This project exposes the build, debug, test, and hardware control features of a Linux development server to AI agents over MCP.
 See `README.md` for the architecture and the MCP tool list.
 
-- The MCP server is in `mcp/main_mcp/` and `mcp/sub_mcp/`, the pipelines and the source that runs them are in `mcp/pipeline_runner/`, and its own tests are in `mcp/unittest/`. Tests of boards are in `mcp/pytest/`, and `--fixture-mode hil` needs the approval of the user. The implemented tools are listed in `docs/tools/overview.md`; the others in the README are proposed.
+- The MCP server is in `mcp/main_mcp/` and `mcp/sub_mcp/`, the pipelines and the source that runs them are in `mcp/pipeline_runner/`, and its own tests are in `mcp/unittest/`. Tests of boards are in `mcp/pytest/`, and `--fixture-mode hil` needs the approval of the user. The implemented tools are listed in `docs/tools/overview.md`.
 - The server uses the STDIO transport. Never write to stdout in server code, because it carries protocol messages.
 - Assume Ubuntu / Linux for development, execution, and testing, even if the current host is Windows. Write commands, scripts, and paths for Linux (bash), and verify them on Linux.
-- The project uses Python 3.11 or later. Build commands are undecided; add them here once they are chosen.
+- The project uses Python 3.11 or later. It needs no build: `scripts/setup.sh` installs it for development, and `scripts/install_server.py` on a server.
 
 ## Python Environment
 
@@ -86,7 +86,7 @@ A skill is a file `SKILL.md`: the steps and rules for one kind of work. It start
 
 ## Documentation
 
-The MkDocs site is configured in `mkdocs.yml`, with pages in `docs/`. `docs/index.md`, `docs/tools/main-mcp.md`, and `docs/tools/sub-mcp.md` include the README sections between `--8<--` markers, so edit those in `README.md` and keep the markers.
+The MkDocs site is configured in `mkdocs.yml`, with pages in `docs/`. Several pages, such as `docs/index.md` and `docs/tools/main-mcp.md`, include sections of `README.md` with `--8<-- "README.md:<section>"`. Edit those in `README.md`, and keep its markers.
 
 ```bash
 python -m mkdocs serve -a 127.0.0.1:8000

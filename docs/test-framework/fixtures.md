@@ -119,7 +119,7 @@ All of them work with `mock`. The list is made from the source, so it shows what
 | `FIXTURE-025` | KiCad + ngspice + Gerbv | Not needed | - | `DV-DRC-001`, `002`, `005`, `DV-ERC-001`, `DV-SIM-003`, `004` |
 | `FIXTURE-026` | USB-UART + Wi-Fi Sniffer | **Yes** | **Passed**, 2026-12-26 | `CT-SNIFFER-001` to `004` |
 | `FIXTURE-027` | Digilent Wave Generator + Digilent Oscilloscope | **Yes** | No | `CT-DIGILENT-005`, `007` to `009`, `013` to `015` |
-| `FIXTURE-028` | Digilent Pattern Generator + Digilent Logic Analyzer | **Yes** | No | `CT-DIGILENT-004`, `012`, `021` to `026` |
+| `FIXTURE-028` | Digilent Pattern Generator + Digilent Logic Analyzer | **Yes** | **Passed**, 2026-12-27 | `CT-DIGILENT-004`, `012`, `021` to `026` |
 | `FIXTURE-029` | Digilent Power Supply + Digilent Oscilloscope | **Yes** | No | `CT-DIGILENT-006`, `018` |
 | `FIXTURE-030` | Digilent Power Supply + Digilent I2C | **Yes** | No | `CT-DIGILENT-017` |
 | `FIXTURE-031` | USB-UART + Digilent Logic Analyzer | Not yet | - | `CT-UART-005` |

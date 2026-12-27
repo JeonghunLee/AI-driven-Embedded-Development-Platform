@@ -420,7 +420,7 @@ An AI agent writes a pipeline as soon as it needs the same steps more than once,
 | Own `command` on the server | Needs the approval of the user, also for Mock, because it runs on the development server |
 | Limits | Every step and the whole run have a time limit; the current limit of the power supply is in the board settings and cannot be raised |
 | Place | `mcp/pipeline_runner/`, like all pipelines; it cannot replace one of the user with the same name |
-| Local LLM | Chooses from the pipelines and sets the number of runs, but defines none |
+| Local LLM | Neither defines nor chooses a pipeline: the AI agent names it, with the number of runs |
 
 ### Add a Pipeline
 
@@ -467,12 +467,12 @@ An AI agent writes a pipeline as soon as it needs the same steps more than once,
 
 <br/>
 
-Repeated tests are the main work of the local LLM.
+The Pipeline Runner repeats the tests, and the local LLM reads the logs of the failures.
 
 | Who | Does |
 |---|---|
 | AI Agent | Gives the command, for example 100 runs on one board, and finds the root cause at the end |
-| Local LLM | Plans the test and registers it, then sorts the failures and reports; it is free for other jobs while the test runs |
+| Local LLM | Sorts the failures and reports; it is free for other jobs while the test runs |
 | Main MCP | Knows who uses the board, and shows the run and the time that is left. The Pipeline Runner counts and calculates the failure rate, because a language model can lose count |
 
 | Behavior | Detail |
@@ -481,10 +481,10 @@ Repeated tests are the main work of the local LLM.
 | Progress | The agents see it at any time, for example run 37 of 100 with 2 failures |
 | Results | Every run has its own number, result, and log |
 | Other work | A pipeline keeps its board until its last run. A test gives its instruments to the next job in the waiting line between two runs |
-| Follow-up | The local LLM can ask for more logs or runs, within the limits that the AI agent gave |
+| Follow-up | The AI agent reads the report, and starts more runs if it needs them |
 
 !!! info "Available now"
-    The command **`lnxdev-pipeline`** runs pipelines without MCP and repeats them. Its steps run strictly one after another: build, deploy, flash, UART log, UART commands with limits, power on reset with an SCPI power supply, SSH commands, GDB, and any command, for example a script for a Digilent device. See [Pipeline Runner](tools/pipeline.md).
+    The command **`lnxdev-pipeline`** runs pipelines without MCP and repeats them. Its steps run strictly one after another: build, deploy, flash, UART log, UART commands with limits, power on reset with an SCPI power supply, SSH commands, GDB, measurements with an instrument, and any command. See [Pipeline Runner](tools/pipeline.md).
     With `--continuous`, only the tests are repeated while the source, the programs, and the firmware on the board stay the same.
     After a failure on the board, `check` steps measure with the instruments. `run_pipeline` and `delegate_work` use the same code through MCP.
     Each pipeline has its own folder in `mcp/pipeline_runner/`, with its settings and a script, as in [Pipeline Runner](tools/pipeline.md#configure).

@@ -3,7 +3,7 @@
 Writing rules for the MkDocs site under `docs/`.
 Follow them when adding or editing any page, so every page looks and reads the same.
 
-`docs/index.md`, `docs/tools/main-mcp.md`, and `docs/tools/sub-mcp.md` include sections of `README.md`; edit those in `README.md` (see [Links and structure](#7-links-and-structure)).
+Several pages, such as `docs/index.md` and `docs/tools/main-mcp.md`, include sections of `README.md`; edit those in `README.md` (see [Links and structure](#7-links-and-structure)).
 
 ---
 
@@ -292,7 +292,7 @@ These `mkdocs.yml` `markdown_extensions` entries support the rules above. Do not
 | `pymdownx.details` | `???` collapsible boxes |
 | `pymdownx.superfences` (mermaid fence) | Mermaid diagrams and code inside boxes and tabs |
 | `pymdownx.tabbed` (`alternate_style: true`) | `===` content tabs |
-| `pymdownx.snippets` (`check_paths: true`) | README sections in `docs/index.md`, `docs/tools/main-mcp.md`, and `docs/tools/sub-mcp.md` |
+| `pymdownx.snippets` (`check_paths: true`) | README sections in several pages, such as `docs/index.md` |
 | `pymdownx.emoji` | Icons such as `:fontawesome-brands-github:` |
 | `md_in_html` | HTML blocks with Markdown inside |
 
