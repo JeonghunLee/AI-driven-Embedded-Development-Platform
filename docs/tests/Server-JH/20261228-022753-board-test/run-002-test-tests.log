@@ -1,0 +1,6 @@
+.                                                                        [100%]
+PASS CT-PROFILE-008 MOCK
+  mbit_per_s 49.95041928506438
+  lost_percent 0
+  jitter_ms 0.006876957535979432
+1 passed in 2.15s
