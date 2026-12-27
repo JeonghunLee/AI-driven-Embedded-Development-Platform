@@ -1,0 +1,24 @@
+# Settings of a development server, written by lnxdev-config. Private ones are only named.
+
+[devices.BD-Sim-1]
+description = "QEMU Cortex-M3 board"
+target = "qemu-mps2-an385"
+
+[devices.BD-ESP32]
+description = "ESP32 at the ESP-Prog"
+baudrate = 115200
+openocd = "BD-ESP32.cfg"
+equipments = ["ft2232"]
+# private: serial
+
+[devices.BD-Sim-ESP32]
+description = "QEMU ESP32"
+target = "qemu-esp32"
+
+[devices.BD-ESP32-S3]
+description = "ESP32-S3-DevKitC-1 with the firmware wifisniffer"
+equipments = ["wifi-sniffer"]
+
+[devices.BD-Sim-Linux]
+description = "QEMU ARM64 board with Linux"
+target = "qemu-arm64-linux"

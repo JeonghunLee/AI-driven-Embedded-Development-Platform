@@ -1,0 +1,1578 @@
+{
+  "server": "Server-JH",
+  "former_names": "",
+  "version": "v0.16.1 + 8 commits (538c643)",
+  "updated": "2026-12-28 00:44",
+  "system": [
+    [
+      "OS",
+      "Ubuntu 24.04.3 LTS, x86_64"
+    ],
+    [
+      "Kernel",
+      "6.6.87.2-microsoft-standard-WSL2"
+    ],
+    [
+      "Runs in",
+      "WSL on a Windows PC"
+    ],
+    [
+      "Processor",
+      "Intel(R) Core(TM) i7-9750H CPU @ 2.60GHz, 12 threads"
+    ],
+    [
+      "Memory",
+      "16 GiB"
+    ],
+    [
+      "Disk",
+      "1007 GiB, 916 GiB free"
+    ]
+  ],
+  "software": [
+    [
+      "Version of this software",
+      "v0.16.1 + 8 commits (538c643)"
+    ],
+    [
+      "Tests from GitHub issues",
+      "mock and hil"
+    ],
+    [
+      "Model of the local LLM",
+      "qwen3.5:4b"
+    ],
+    [
+      "Python package mcp",
+      "2.4.1"
+    ],
+    [
+      "Python package pytest",
+      "9.2.0"
+    ],
+    [
+      "Python package pyserial",
+      "3.5"
+    ],
+    [
+      "Python package pyusb",
+      "1.3.1"
+    ],
+    [
+      "Python package cocotb",
+      "2.1.0"
+    ]
+  ],
+  "programs": [
+    [
+      "Build",
+      "gcc",
+      "13.3.0",
+      "Installed"
+    ],
+    [
+      "Build",
+      "make",
+      "4.3",
+      "Installed"
+    ],
+    [
+      "Build",
+      "cmake",
+      "3.28.3",
+      "Installed"
+    ],
+    [
+      "Build",
+      "arm-none-eabi-as",
+      "2.42",
+      "Installed"
+    ],
+    [
+      "Build",
+      "arm-none-eabi-gcc",
+      "-",
+      "Not installed"
+    ],
+    [
+      "Build",
+      "idf.py",
+      "6.1.1",
+      "Installed"
+    ],
+    [
+      "Virtual board",
+      "qemu-system-arm",
+      "8.2.2",
+      "Installed"
+    ],
+    [
+      "Virtual board",
+      "qemu-system-xtensa",
+      "9.2.2",
+      "Installed"
+    ],
+    [
+      "Virtual board",
+      "qemu-system-aarch64",
+      "8.2.2",
+      "Installed"
+    ],
+    [
+      "Debug",
+      "openocd",
+      "0.12.0",
+      "Installed"
+    ],
+    [
+      "Debug",
+      "openocd-esp32",
+      "0.12.0",
+      "Installed"
+    ],
+    [
+      "Debug",
+      "gdb",
+      "15.1",
+      "Installed"
+    ],
+    [
+      "Debug",
+      "gdb-multiarch",
+      "15.1",
+      "Installed"
+    ],
+    [
+      "Test tools",
+      "strace",
+      "6.8",
+      "Installed"
+    ],
+    [
+      "Test tools",
+      "ltrace",
+      "0.7.3",
+      "Installed"
+    ],
+    [
+      "Test tools",
+      "valgrind",
+      "3.22.0",
+      "Installed"
+    ],
+    [
+      "Test tools",
+      "trace-cmd",
+      "-",
+      "Does not work"
+    ],
+    [
+      "Test tools",
+      "iverilog",
+      "12.0",
+      "Installed"
+    ],
+    [
+      "PCB tools",
+      "ngspice",
+      "42",
+      "Installed"
+    ],
+    [
+      "PCB tools",
+      "gerbv",
+      "-",
+      "Installed"
+    ],
+    [
+      "PCB tools",
+      "kicad-cli",
+      "10.0.9",
+      "Installed"
+    ],
+    [
+      "PCB tools",
+      "fasthenry",
+      "-",
+      "Does not work"
+    ],
+    [
+      "PCB tools",
+      "fastcap",
+      "-",
+      "Does not work"
+    ],
+    [
+      "PCB tools",
+      "gnuradio-python",
+      "3.14.10",
+      "Installed"
+    ],
+    [
+      "PCB tools",
+      "openems-python",
+      "3.12.15",
+      "Installed"
+    ],
+    [
+      "PCB tools",
+      "Xyce",
+      "7.10.0",
+      "Installed"
+    ],
+    [
+      "Profilers",
+      "perf",
+      "6.8.12",
+      "Installed"
+    ],
+    [
+      "Profilers",
+      "time",
+      "-",
+      "Installed"
+    ],
+    [
+      "Profilers",
+      "vmstat",
+      "4.0.4",
+      "Installed"
+    ],
+    [
+      "Profilers",
+      "iperf3",
+      "3.16",
+      "Installed"
+    ],
+    [
+      "Profilers",
+      "gprof",
+      "2.42",
+      "Installed"
+    ],
+    [
+      "Profilers",
+      "uftrace",
+      "0.15",
+      "Installed"
+    ],
+    [
+      "Profilers",
+      "systemd-analyze",
+      "255.4",
+      "Installed"
+    ],
+    [
+      "Profilers",
+      "pidstat",
+      "-",
+      "Not installed"
+    ],
+    [
+      "Profilers",
+      "fio",
+      "-",
+      "Not installed"
+    ],
+    [
+      "Profilers",
+      "cyclictest",
+      "-",
+      "Not installed"
+    ],
+    [
+      "Profilers",
+      "lttng",
+      "2.13.11",
+      "Installed"
+    ],
+    [
+      "Network",
+      "ssh",
+      "9.6p1",
+      "Installed"
+    ],
+    [
+      "Network",
+      "ethtool",
+      "6.7",
+      "Installed"
+    ],
+    [
+      "Network",
+      "tcpdump",
+      "4.99.4",
+      "Installed"
+    ],
+    [
+      "Network",
+      "tshark",
+      "4.2.2",
+      "Installed"
+    ],
+    [
+      "Signals",
+      "sigrok-cli",
+      "-",
+      "Not installed"
+    ],
+    [
+      "Signals",
+      "gtkwave",
+      "-",
+      "Not installed"
+    ],
+    [
+      "Local LLM",
+      "ollama",
+      "0.40.26",
+      "Installed"
+    ],
+    [
+      "Base",
+      "python3",
+      "3.12.3",
+      "Installed"
+    ],
+    [
+      "Base",
+      "git",
+      "2.43.0",
+      "Installed"
+    ],
+    [
+      "Signals",
+      "WaveForms SDK",
+      "-",
+      "Installed"
+    ]
+  ],
+  "interfaces": [
+    [
+      "Virtual UART and GDB",
+      "BD-Sim-1",
+      "QEMU",
+      "qemu-mps2-an385",
+      "No hardware needed"
+    ],
+    [
+      "USB-UART",
+      "BD-ESP32",
+      "ft2232",
+      "115200 baud",
+      "Connected"
+    ],
+    [
+      "USB-JTAG or SWD",
+      "BD-ESP32",
+      "ft2232",
+      "OpenOCD",
+      "Connected"
+    ],
+    [
+      "Virtual UART and GDB",
+      "BD-Sim-ESP32",
+      "QEMU",
+      "qemu-esp32",
+      "No hardware needed"
+    ],
+    [
+      "Used as an instrument",
+      "BD-ESP32-S3",
+      "wifi-sniffer",
+      "-",
+      "Connected"
+    ],
+    [
+      "Virtual UART and GDB",
+      "BD-Sim-Linux",
+      "QEMU",
+      "qemu-arm64-linux",
+      "No hardware needed"
+    ]
+  ],
+  "equipment": [
+    [
+      "digilent",
+      "Analog Discovery 2",
+      "no board",
+      "0403:6014",
+      "oscilloscope, logic analyzer, generators, supplies",
+      "Connected"
+    ],
+    [
+      "ft2232",
+      "FT2232H on ESP-Prog",
+      "BD-ESP32",
+      "0403:6010",
+      "A: jtag, B: uart",
+      "Connected"
+    ],
+    [
+      "wifi-sniffer",
+      "ESP32-S3 that listens to the Wi-Fi of the board on ESP32-S3-DevKitC-1",
+      "BD-ESP32-S3",
+      "303a:4001",
+      "-",
+      "Connected"
+    ]
+  ],
+  "settings": [
+    [
+      "Tests From GitHub Issues",
+      "hil",
+      "on",
+      "Whether an issue can start tests with real hardware"
+    ],
+    [
+      "Tests From GitHub Issues",
+      "pipelines",
+      "PL-server-check, PL-hello, PL-Sim-ESP32, CI-ESP32-002, CD-ESP32-002, PL-ESP32-Full, PL-ESP32-Check, PL-ESP32-Profile, PL-ESP32-Crash, PL-ESP32-Radio",
+      "The only pipelines that an issue can start, besides PL-PCB-Check and PL-FPGA-Check, which only read files"
+    ],
+    [
+      "Tests From GitHub Issues",
+      "repeat",
+      "1",
+      "Number of runs, if the issue does not say it"
+    ],
+    [
+      "Tests From GitHub Issues",
+      "most_repeats",
+      "100",
+      "The highest number of runs that an issue can ask for"
+    ],
+    [
+      "Tests From GitHub Issues",
+      "publish_details",
+      "off",
+      "Whether error lines are written into the issue"
+    ],
+    [
+      "Results on This Site",
+      "server",
+      "Server-JH",
+      "The name of this server"
+    ],
+    [
+      "Results on This Site",
+      "former_names",
+      "none",
+      "Names that it had before"
+    ],
+    [
+      "Results on This Site",
+      "publish_details",
+      "on",
+      "Whether logs and error lines are published"
+    ],
+    [
+      "Local LLM",
+      "model",
+      "qwen3.5:4b",
+      "The model that does the easy work"
+    ],
+    [
+      "Local LLM",
+      "context_tokens",
+      "8192",
+      "Longest input and answer together"
+    ],
+    [
+      "Local LLM",
+      "timeout_seconds",
+      "300",
+      "Time limit of one job"
+    ],
+    [
+      "Local LLM",
+      "parallel_jobs",
+      "1",
+      "Jobs at the same time"
+    ],
+    [
+      "Local LLM",
+      "queue",
+      "fifo",
+      "fifo: first come, first served; priority: important jobs first"
+    ],
+    [
+      "Local LLM",
+      "queue_limit",
+      "3",
+      "With this many waiting jobs, the agents do the work themselves"
+    ],
+    [
+      "Code Modification",
+      "approval",
+      "ask",
+      "ask: a person approves each patch; auto: AI agents apply their patches without asking"
+    ],
+    [
+      "Code Modification",
+      "apply",
+      "source",
+      "source: change the source; yocto: add the patch to a recipe"
+    ],
+    [
+      "Code Modification",
+      "branch",
+      "on",
+      "Whether each patch gets a branch of its own"
+    ],
+    [
+      "Code Modification",
+      "commit",
+      "off",
+      "Whether the patch is committed at once"
+    ],
+    [
+      "Code Modification",
+      "push",
+      "off",
+      "Whether the branch is pushed at once"
+    ],
+    [
+      "GitHub MCP",
+      "toolsets",
+      "issues",
+      "What AI agents can use on GitHub"
+    ],
+    [
+      "Board: BD-Sim-1",
+      "target",
+      "qemu-mps2-an385",
+      "Virtual with QEMU, or real"
+    ],
+    [
+      "Board: BD-Sim-1",
+      "equipments",
+      "none",
+      "Connected through these; they are locked together"
+    ],
+    [
+      "Board: BD-ESP32",
+      "target",
+      "real board",
+      "Virtual with QEMU, or real"
+    ],
+    [
+      "Board: BD-ESP32",
+      "equipments",
+      "ft2232",
+      "Connected through these; they are locked together"
+    ],
+    [
+      "Board: BD-ESP32",
+      "baudrate",
+      "115200",
+      "Speed of the UART"
+    ],
+    [
+      "Board: BD-Sim-ESP32",
+      "target",
+      "qemu-esp32",
+      "Virtual with QEMU, or real"
+    ],
+    [
+      "Board: BD-Sim-ESP32",
+      "equipments",
+      "none",
+      "Connected through these; they are locked together"
+    ],
+    [
+      "Board: BD-ESP32-S3",
+      "target",
+      "real board",
+      "Virtual with QEMU, or real"
+    ],
+    [
+      "Board: BD-ESP32-S3",
+      "equipments",
+      "wifi-sniffer",
+      "Connected through these; they are locked together"
+    ],
+    [
+      "Board: BD-Sim-Linux",
+      "target",
+      "qemu-arm64-linux",
+      "Virtual with QEMU, or real"
+    ],
+    [
+      "Board: BD-Sim-Linux",
+      "equipments",
+      "none",
+      "Connected through these; they are locked together"
+    ],
+    [
+      "Equipment: digilent",
+      "allow_outputs",
+      "off",
+      "Whether tests may drive its pins and supplies"
+    ],
+    [
+      "Equipment: ft2232",
+      "allow_outputs",
+      "off",
+      "Whether tests may drive its pins and supplies"
+    ],
+    [
+      "Equipment: ft2232",
+      "channels",
+      "A: jtag, B: uart",
+      "What each channel is used for"
+    ],
+    [
+      "Equipment: ft2232",
+      "input_only_pins",
+      "ADBUS2",
+      "Never driven, because it would damage something"
+    ],
+    [
+      "Equipment: wifi-sniffer",
+      "allow_outputs",
+      "off",
+      "Whether tests may drive its pins and supplies"
+    ]
+  ],
+  "tests": [
+    [
+      "CT-BENCH-001",
+      "Voltage and current of the board after power on, and none after power off",
+      "Yes",
+      "No: BD-A is not registered"
+    ],
+    [
+      "CT-BENCH-002",
+      "Edges and frequency of the digital signals of the board",
+      "Yes",
+      "No: BD-A is not registered"
+    ],
+    [
+      "CT-BENCH-003",
+      "Time from power on to the first edge, in five starts",
+      "Yes",
+      "No: BD-A is not registered"
+    ],
+    [
+      "CT-BENCH-004",
+      "Lowest and highest voltage of the analog signals",
+      "Yes",
+      "No: BD-A is not registered"
+    ],
+    [
+      "CT-BENCH-005",
+      "Values of other instruments, such as a multimeter",
+      "Yes",
+      "No: BD-A is not registered"
+    ],
+    [
+      "CT-BENCH-006",
+      "Drive inputs of the board with a Digilent, and check the levels that it answers",
+      "Yes",
+      "No: BD-A is not registered"
+    ],
+    [
+      "CT-BRIDGE-001",
+      "Forward USB data to UART and measure both links",
+      "Yes",
+      "Not implemented yet"
+    ],
+    [
+      "CT-DIGILENT-001",
+      "Read the USB supply and temperature of the Digilent device",
+      "Yes",
+      "Yes"
+    ],
+    [
+      "CT-DIGILENT-002",
+      "Capture both oscilloscope channels with open inputs",
+      "Yes",
+      "Yes"
+    ],
+    [
+      "CT-DIGILENT-003",
+      "Capture the 16 digital inputs with the logic analyzer",
+      "Yes",
+      "Yes"
+    ],
+    [
+      "CT-DIGILENT-004",
+      "Drive DIO 0 with the pattern generator and read it with the logic analyzer",
+      "Yes",
+      "Off: it drives pins, and allow_outputs is false"
+    ],
+    [
+      "CT-DIGILENT-005",
+      "Generate a sine wave on W1 and measure it on oscilloscope channel 1",
+      "Yes",
+      "Off: it drives pins, and allow_outputs is false"
+    ],
+    [
+      "CT-DIGILENT-006",
+      "Set the V+ supply and measure it on oscilloscope channel 2",
+      "Yes",
+      "Off: it drives pins, and allow_outputs is false"
+    ],
+    [
+      "CT-DIGILENT-007",
+      "Measure DC, AC RMS, and true RMS of a known signal with the voltmeter",
+      "Yes",
+      "Off: it drives pins, and allow_outputs is false"
+    ],
+    [
+      "CT-DIGILENT-008",
+      "Check the level and distortion of a sine wave with the spectrum analyzer",
+      "Yes",
+      "Off: it drives pins, and allow_outputs is false"
+    ],
+    [
+      "CT-DIGILENT-009",
+      "Start the oscilloscope capture on a rising edge at 0.5 V",
+      "Yes",
+      "Off: it drives pins, and allow_outputs is false"
+    ],
+    [
+      "CT-DIGILENT-010",
+      "Send UART data from DIO 1 and receive it on DIO 2",
+      "Yes",
+      "Off: it drives pins, and allow_outputs is false"
+    ],
+    [
+      "CT-DIGILENT-011",
+      "Measure a 1 kOhm resistor with the impedance analyzer",
+      "Yes",
+      "Off: it drives pins, and allow_outputs is false"
+    ],
+    [
+      "CT-DIGILENT-012",
+      "Drive an 8-pin pattern on DIO 8 to 15 and check every pin",
+      "Yes",
+      "Off: it drives pins, and allow_outputs is false"
+    ],
+    [
+      "CT-DIGILENT-013",
+      "Generate sine, square, and triangle waves on W1 and check their RMS values",
+      "Yes",
+      "Off: it drives pins, and allow_outputs is false"
+    ],
+    [
+      "CT-DIGILENT-014",
+      "Generate two sine waves with a 90 degree phase and measure both channels",
+      "Yes",
+      "Off: it drives pins, and allow_outputs is false"
+    ],
+    [
+      "CT-DIGILENT-015",
+      "Sweep W1 from 100 Hz to 100 kHz and check a flat response with the network analyzer",
+      "Yes",
+      "Off: it drives pins, and allow_outputs is false"
+    ],
+    [
+      "CT-DIGILENT-016",
+      "Send SPI data at 1 MHz and read it back on MISO",
+      "Yes",
+      "Off: it drives pins, and allow_outputs is false"
+    ],
+    [
+      "CT-DIGILENT-017",
+      "Check that the I2C bus is idle and scan it for devices",
+      "Yes",
+      "Off: it drives pins, and allow_outputs is false"
+    ],
+    [
+      "CT-DIGILENT-018",
+      "Set the V- supply to -3.3 V and measure it on oscilloscope channel 2",
+      "Yes",
+      "Off: it drives pins, and allow_outputs is false"
+    ],
+    [
+      "CT-DIGILENT-019",
+      "Read the channels and buffer sizes of the Digilent device",
+      "Yes",
+      "Yes"
+    ],
+    [
+      "CT-DIGILENT-020",
+      "Drive each digital pin and read the level of all pins back",
+      "Yes",
+      "Off: it drives pins, and allow_outputs is false"
+    ],
+    [
+      "CT-DIGILENT-021",
+      "Generate four duty cycles and measure them on the same pins",
+      "Yes",
+      "Off: it drives pins, and allow_outputs is false"
+    ],
+    [
+      "CT-DIGILENT-022",
+      "Generate two signals with a 90 degree phase and measure the shift",
+      "Yes",
+      "Off: it drives pins, and allow_outputs is false"
+    ],
+    [
+      "CT-DIGILENT-023",
+      "Generate 1 MHz and sample it at 100 MHz",
+      "Yes",
+      "Off: it drives pins, and allow_outputs is false"
+    ],
+    [
+      "CT-DIGILENT-024",
+      "Generate 100 Hz and sample it at 50 kHz",
+      "Yes",
+      "Off: it drives pins, and allow_outputs is false"
+    ],
+    [
+      "CT-DIGILENT-025",
+      "Measure one 100 kHz pattern at four logic sample rates",
+      "Yes",
+      "Off: it drives pins, and allow_outputs is false"
+    ],
+    [
+      "CT-DIGILENT-026",
+      "Trigger the logic analyzer on a rising edge of DIO 0",
+      "Yes",
+      "Off: it drives pins, and allow_outputs is false"
+    ],
+    [
+      "CT-DIGILENT-027",
+      "Capture both open oscilloscope channels at four sample rates",
+      "Yes",
+      "Yes"
+    ],
+    [
+      "CT-DIGILENT-028",
+      "Compare the resolution of the 5 V and 50 V oscilloscope ranges",
+      "Yes",
+      "Yes"
+    ],
+    [
+      "CT-DIGILENT-029",
+      "Supply 3.3 V, switch eight pins, and check that the pins are right and the supply stays stable",
+      "Yes",
+      "Off: it drives pins, and allow_outputs is false"
+    ],
+    [
+      "CT-ESP32-001",
+      "Measure the free memory of the ESP32, and whether a test uses it up",
+      "Yes",
+      "Yes"
+    ],
+    [
+      "CT-ESP32-002",
+      "The radio of the ESP32 receives Wi-Fi networks, without joining one or showing its name",
+      "Yes",
+      "Yes"
+    ],
+    [
+      "CT-ESP32-003",
+      "Crash the firmware on purpose: the report names the function, and the board starts again",
+      "Yes",
+      "Yes"
+    ],
+    [
+      "CT-ESP32-004",
+      "Let the firmware hang on purpose: the watchdog finds the function and restarts the board",
+      "Yes",
+      "Yes"
+    ],
+    [
+      "CT-ESP32-005",
+      "FreeRTOS measures the time of each task: the task work needs a quarter of one processor",
+      "Yes",
+      "Yes"
+    ],
+    [
+      "CT-ESP32-006",
+      "Send a command letter by letter with pauses, as from a computer that is very busy: the ESP32 must still run it",
+      "Yes",
+      "Yes"
+    ],
+    [
+      "CT-FPGA-001",
+      "Program the FPGA and check the JTAG data path",
+      "Yes",
+      "Not implemented yet"
+    ],
+    [
+      "CT-FTDI-001",
+      "Check each MPSSE channel with the loopback inside the chip",
+      "Yes",
+      "Yes"
+    ],
+    [
+      "CT-FTDI-002",
+      "Check that the MPSSE engine of each channel answers invalid commands",
+      "Yes",
+      "Yes"
+    ],
+    [
+      "CT-FTDI-003",
+      "Loop back transfers around the USB packet limits",
+      "Yes",
+      "Yes"
+    ],
+    [
+      "CT-FTDI-004",
+      "Loop back fixed and random bit patterns",
+      "Yes",
+      "Yes"
+    ],
+    [
+      "CT-FTDI-005",
+      "Loop back 1 to 8 single bits",
+      "Yes",
+      "Yes"
+    ],
+    [
+      "CT-FTDI-006",
+      "Measure the MPSSE shift clock from the transfer time",
+      "Yes",
+      "Yes"
+    ],
+    [
+      "CT-FTDI-007",
+      "Loop back data from 10 kHz to the 30 MHz maximum clock",
+      "Yes",
+      "Yes"
+    ],
+    [
+      "CT-FTDI-008",
+      "Measure the loopback throughput at the maximum clock",
+      "Yes",
+      "Yes"
+    ],
+    [
+      "CT-FTDI-009",
+      "Measure the round trip time of one byte",
+      "Yes",
+      "Yes"
+    ],
+    [
+      "CT-FTDI-010",
+      "Use channels A and B at the same time with different data",
+      "Yes",
+      "Yes"
+    ],
+    [
+      "CT-FTDI-011",
+      "Open and close each channel 10 times",
+      "Yes",
+      "Yes"
+    ],
+    [
+      "CT-FTDI-012",
+      "Drive the free GPIO pins of each MPSSE channel and read them back",
+      "Yes",
+      "Off: it drives pins, and allow_outputs is false"
+    ],
+    [
+      "CT-FTDI-013",
+      "Transfer SPI data at four clocks with the loopback inside the chip",
+      "Yes",
+      "Off: it drives pins, and allow_outputs is false"
+    ],
+    [
+      "CT-FTDI-014",
+      "Check the I2C lines and scan the bus for devices",
+      "Yes",
+      "Off: it drives pins, and allow_outputs is false"
+    ],
+    [
+      "CT-FTDI-015",
+      "Shift JTAG data through the TAP states with the loopback inside the chip",
+      "Yes",
+      "Off: it drives pins, and allow_outputs is false"
+    ],
+    [
+      "CT-FTDI-016",
+      "Send UART data from TXD to RXD at five baud rates",
+      "Yes",
+      "Off: it drives pins, and allow_outputs is false"
+    ],
+    [
+      "CT-FTDI-017",
+      "Keep SPI open on one channel while the other one sends UART data: neither changes the data of the other",
+      "Yes",
+      "Off: it drives pins, and allow_outputs is false"
+    ],
+    [
+      "CT-FTDI-018",
+      "Switch a pin on one channel, as if it enabled a chip, and scan the I2C bus on the other one each time",
+      "Yes",
+      "Off: it drives pins, and allow_outputs is false"
+    ],
+    [
+      "CT-GATEWAY-001",
+      "Forward USB data to the network and check every packet",
+      "Yes",
+      "Not implemented yet"
+    ],
+    [
+      "CT-JTAG-001",
+      "Read the chip number of the target board 10 times through JTAG",
+      "Yes",
+      "Yes"
+    ],
+    [
+      "CT-JTAG-002",
+      "Stop the processor of the target board and let it continue, 5 times",
+      "Yes",
+      "Yes"
+    ],
+    [
+      "CT-JTAG-003",
+      "Restart the target board and stop it at its first instruction, 5 times",
+      "Yes",
+      "Yes"
+    ],
+    [
+      "CT-JTAG-004",
+      "Write patterns to free RAM of the target board and read them back",
+      "Yes",
+      "Yes"
+    ],
+    [
+      "CT-NETWORK-001",
+      "Send a network packet and read it back",
+      "Yes",
+      "Not implemented yet"
+    ],
+    [
+      "CT-NETWORK-002",
+      "Connect 5 times to the SSH port of the target board, and record the packets and the CPU time",
+      "Yes",
+      "No: board-linux is not registered"
+    ],
+    [
+      "CT-PROFILE-001",
+      "Measure through JTAG where the firmware spends its time: a quarter in the function busy",
+      "Yes",
+      "Yes"
+    ],
+    [
+      "CT-PROFILE-002",
+      "Find with perf the functions of the test that need the most CPU time",
+      "Yes",
+      "Yes"
+    ],
+    [
+      "CT-PROFILE-003",
+      "Measure with massif the memory of a C program that talks to the UART: one megabyte more is found",
+      "Yes",
+      "Yes"
+    ],
+    [
+      "CT-PROFILE-004",
+      "Measure the time and the memory of a C program that talks to the UART",
+      "Yes",
+      "Yes"
+    ],
+    [
+      "CT-PROFILE-007",
+      "Measure with iperf3 how fast TCP is inside the server",
+      "Yes",
+      "Not implemented yet"
+    ],
+    [
+      "CT-PROFILE-008",
+      "Measure with iperf3 how many packets of UDP are lost at 50 Mbit/s inside the server",
+      "Yes",
+      "Not implemented yet"
+    ],
+    [
+      "CT-PROFILE-009",
+      "Show with systemd-analyze which services were slow when the server started",
+      "Yes",
+      "Not implemented yet"
+    ],
+    [
+      "CT-PROFILE-010",
+      "Measure with cyclictest how late Linux wakes up a program that has to run every millisecond",
+      "Yes",
+      "Not implemented yet"
+    ],
+    [
+      "CT-PROFILE-011",
+      "Measure with fio how fast the disk of the server writes a file, and reads small blocks at random places",
+      "Yes",
+      "Not implemented yet"
+    ],
+    [
+      "CT-SALEAE-001",
+      "Record four digital channels of a Saleae with open inputs",
+      "Yes",
+      "No: saleae is not registered"
+    ],
+    [
+      "CT-SALEAE-002",
+      "Record two analog channels of a Saleae with open inputs, and measure their noise",
+      "Yes",
+      "No: saleae is not registered"
+    ],
+    [
+      "CT-SALEAE-003",
+      "Decode a UART of 115200 baud on channel 0 of a Saleae",
+      "Yes",
+      "No: saleae is not registered"
+    ],
+    [
+      "CT-SNIFFER-001",
+      "Receive Wi-Fi frames through USB: complete, in the order of time, and only of the chosen channel",
+      "Yes",
+      "Yes"
+    ],
+    [
+      "CT-SNIFFER-002",
+      "Hear the target board, and measure how strong its signal is",
+      "Yes",
+      "Yes"
+    ],
+    [
+      "CT-SNIFFER-003",
+      "The target board sends a frame again when nobody answers, and never one that is for everyone",
+      "Yes",
+      "Yes"
+    ],
+    [
+      "CT-SNIFFER-004",
+      "A recording has only the frames of the target board, without content and without other addresses",
+      "Yes",
+      "Yes"
+    ],
+    [
+      "CT-SNIFFER-005",
+      "Read the recording of the target board with Wireshark: no damaged frame, only this sender, and as many repeated frames as the server has counted",
+      "Yes",
+      "Yes"
+    ],
+    [
+      "CT-SOFTCORE-001",
+      "Program the FPGA soft core and measure its UART console",
+      "Yes",
+      "Not implemented yet"
+    ],
+    [
+      "CT-SYSTEM-001",
+      "Check every interface and instrument in one system test",
+      "Yes",
+      "Not implemented yet"
+    ],
+    [
+      "CT-THERMAL-001",
+      "Take a thermal image of the board and check its range",
+      "Yes",
+      "Not implemented yet"
+    ],
+    [
+      "CT-THERMAL-002",
+      "Check the temperature of each part of the board under load",
+      "Yes",
+      "Not implemented yet"
+    ],
+    [
+      "CT-THERMAL-003",
+      "Find the places that are much warmer than the board",
+      "Yes",
+      "Not implemented yet"
+    ],
+    [
+      "CT-THERMAL-004",
+      "Compare the board before and under load, and find what warms up",
+      "Yes",
+      "Not implemented yet"
+    ],
+    [
+      "CT-THERMAL-005",
+      "Predict the final temperature of the processor from its warm-up",
+      "Yes",
+      "Not implemented yet"
+    ],
+    [
+      "CT-TOOL-001",
+      "Count with strace what the test asks the kernel for while it talks to the UART",
+      "Yes",
+      "Yes"
+    ],
+    [
+      "CT-TOOL-002",
+      "Measure with vmstat how busy the server is while the test talks to the UART",
+      "Yes",
+      "Yes"
+    ],
+    [
+      "CT-TOOL-003",
+      "A C program talks to the UART under memcheck: no memory error, and a leak made on purpose is found",
+      "Yes",
+      "Yes"
+    ],
+    [
+      "CT-TOOL-004",
+      "A C program with two threads talks to the UART under helgrind: a race made on purpose is found",
+      "Yes",
+      "Yes"
+    ],
+    [
+      "CT-TOOL-005",
+      "A C program crashes on purpose after it has used the UART, and gdb names the function",
+      "Yes",
+      "Yes"
+    ],
+    [
+      "CT-TOOL-006",
+      "Count with ltrace the library functions that a C program calls while it talks to the UART",
+      "Yes",
+      "Yes"
+    ],
+    [
+      "CT-UART-001",
+      "Data and bit timing of a UART",
+      "Yes",
+      "Not implemented yet"
+    ],
+    [
+      "CT-UART-002",
+      "Send patterns to the target board through its UART and get the same back",
+      "Yes",
+      "Yes"
+    ],
+    [
+      "CT-UART-003",
+      "The target board sends its tick once a second, and none is missing",
+      "Yes",
+      "Yes"
+    ],
+    [
+      "CT-UART-004",
+      "Restart the target board through JTAG and wait for its first text on the UART, 3 times",
+      "Yes",
+      "Yes"
+    ],
+    [
+      "CT-UART-005",
+      "Send text through the UART, and check its bits and their time with the logic analyzer of a Digilent",
+      "Yes",
+      "Not implemented yet"
+    ],
+    [
+      "CT-USB-001",
+      "Send USB data and read it back",
+      "Yes",
+      "Not implemented yet"
+    ],
+    [
+      "DV-DRC-001",
+      "DRC with KiCad: the layout has no mistake; two tracks that are too close and a missing track are found",
+      "Yes",
+      "Not implemented yet"
+    ],
+    [
+      "DV-DRC-002",
+      "Compare the layout with the circuit diagram: a changed value, a forgotten part, and a wrong connection are found; list the parts to buy",
+      "Yes",
+      "Not implemented yet"
+    ],
+    [
+      "DV-DRC-003",
+      "Read the files for the factory with Gerbv: every layer, the size of the board, and copper near the edge",
+      "Yes",
+      "Not implemented yet"
+    ],
+    [
+      "DV-DRC-004",
+      "Compare the holes with the copper on both sides, and find a drill file that is moved by 0.5 mm",
+      "Yes",
+      "Not implemented yet"
+    ],
+    [
+      "DV-DRC-005",
+      "Make the files for the factory with KiCad, and check them with Gerbv: all layers, size, and holes",
+      "Yes",
+      "Not implemented yet"
+    ],
+    [
+      "DV-DRC-006",
+      "Check the import of KiCad with the reference board of TI for the AM62A7: every connection is the same as in the list of TI",
+      "Yes",
+      "Not implemented yet"
+    ],
+    [
+      "DV-DRC-007",
+      "Take a block out of the reference board of TI for the AM62A7: HDMI goes, and the rest stays as it is",
+      "Yes",
+      "Not implemented yet"
+    ],
+    [
+      "DV-DRC-008",
+      "Measure the fast tracks of the reference board of TI for the AM62A7: LPDDR4, USB, camera, and HDMI",
+      "Yes",
+      "Not implemented yet"
+    ],
+    [
+      "DV-ERC-001",
+      "ERC with KiCad: the circuit diagram has no mistake, and a pin without a connection is found",
+      "Yes",
+      "Not implemented yet"
+    ],
+    [
+      "DV-RTL-001",
+      "Simulate a PWM in an FPGA, and check its period and three duties in the waveform",
+      "Yes",
+      "Not implemented yet"
+    ],
+    [
+      "DV-RTL-002",
+      "FIFO of an FT2232H and a simulated FPGA: 4096 random bytes come back, also with pauses",
+      "Yes",
+      "Not implemented yet"
+    ],
+    [
+      "DV-RTL-003",
+      "FIFO of an FT2232H and a simulated FPGA: a counter arrives without lost bytes, also with pauses",
+      "Yes",
+      "Not implemented yet"
+    ],
+    [
+      "DV-RTL-004",
+      "FIFO of an FT2232H and a simulated FPGA: all 256 inputs of a multiplier give the right result",
+      "Yes",
+      "Not implemented yet"
+    ],
+    [
+      "DV-RTL-005",
+      "FIFO of an FT2232H and a simulated FPGA: signals inside the FPGA are recorded and sent",
+      "Yes",
+      "Not implemented yet"
+    ],
+    [
+      "DV-SIM-001",
+      "Simulate a low-pass filter with ngspice, and check its cutoff frequency with two capacitors",
+      "Yes",
+      "Not implemented yet"
+    ],
+    [
+      "DV-SIM-002",
+      "Simulate the start of a 3.3 V supply with ngspice: time, overshoot, and final voltage",
+      "Yes",
+      "Not implemented yet"
+    ],
+    [
+      "DV-SIM-003",
+      "Simulate the circuit diagram of KiCad itself with ngspice, and check its cutoff frequency",
+      "Yes",
+      "Not implemented yet"
+    ],
+    [
+      "DV-SIM-004",
+      "Change a resistor in the circuit diagram of KiCad, and simulate it again with ngspice after each change",
+      "Yes",
+      "Not implemented yet"
+    ],
+    [
+      "DV-SIM-005",
+      "Calculate the impedance of tracks from their inductance with FastHenry and their capacitance with FastCap",
+      "Yes",
+      "Not implemented yet"
+    ],
+    [
+      "DV-SIM-006",
+      "Give the calculated track to ngspice: a fast edge overshoots, and a resistor that fits the track stops it",
+      "Yes",
+      "Not implemented yet"
+    ],
+    [
+      "DV-SIM-007",
+      "Simulate a clock with ngspice, and show with GNU Radio which frequencies it sends out with fast and slow edges",
+      "Yes",
+      "Not implemented yet"
+    ],
+    [
+      "DV-SIM-008",
+      "Calculate a line of 600 parts with ngspice and with Xyce: both must give the same delay",
+      "Yes",
+      "Not implemented yet"
+    ],
+    [
+      "DV-SIM-009",
+      "Calculate the impedance of a track with openEMS from 1 to 5 GHz, in air and on FR4, and compare it with FastHenry and FastCap",
+      "Yes",
+      "Not implemented yet"
+    ],
+    [
+      "DV-SIM-010",
+      "Check our impedance calculation with the reference board of TI for the AM62A7: USB, HDMI, camera, and LPDDR4 tracks",
+      "Yes",
+      "Not implemented yet"
+    ]
+  ],
+  "pipelines": [
+    [
+      "CD-ESP32-001",
+      "BD-ESP32",
+      "Yes, after approval",
+      "No"
+    ],
+    [
+      "CD-ESP32-002",
+      "BD-Sim-ESP32",
+      "Yes",
+      "Yes"
+    ],
+    [
+      "CD-HELLO-001",
+      "BD-Sim-1",
+      "Yes",
+      "No"
+    ],
+    [
+      "CI-C-001",
+      "none",
+      "Yes",
+      "No"
+    ],
+    [
+      "CI-ESP32-001",
+      "none",
+      "Yes",
+      "No"
+    ],
+    [
+      "CI-ESP32-002",
+      "none",
+      "Yes",
+      "Yes"
+    ],
+    [
+      "CI-HELLO-001",
+      "none",
+      "Yes",
+      "No"
+    ],
+    [
+      "PL-C-Check",
+      "none",
+      "Yes",
+      "No"
+    ],
+    [
+      "PL-C-Profile",
+      "none",
+      "Yes",
+      "No"
+    ],
+    [
+      "PL-Crash-Report",
+      "BD-Sim-1",
+      "Yes",
+      "No"
+    ],
+    [
+      "PL-ESP32",
+      "BD-ESP32",
+      "Yes, after approval",
+      "No"
+    ],
+    [
+      "PL-ESP32-Check",
+      "BD-ESP32",
+      "Yes, after approval",
+      "Yes"
+    ],
+    [
+      "PL-ESP32-Crash",
+      "BD-ESP32",
+      "Yes, after approval",
+      "Yes"
+    ],
+    [
+      "PL-ESP32-Full",
+      "BD-ESP32",
+      "Yes, after approval",
+      "Yes"
+    ],
+    [
+      "PL-ESP32-Profile",
+      "BD-ESP32",
+      "Yes, after approval",
+      "Yes"
+    ],
+    [
+      "PL-ESP32-Radio",
+      "BD-ESP32",
+      "Yes, after approval",
+      "Yes"
+    ],
+    [
+      "PL-FPGA-Check",
+      "none",
+      "Yes",
+      "Yes"
+    ],
+    [
+      "PL-Firmware-Size",
+      "none",
+      "Yes",
+      "No"
+    ],
+    [
+      "PL-Mock-Tests",
+      "none",
+      "Yes",
+      "No"
+    ],
+    [
+      "PL-Network-Speed",
+      "none",
+      "Yes",
+      "No"
+    ],
+    [
+      "PL-PCB-Check",
+      "none",
+      "Yes",
+      "Yes"
+    ],
+    [
+      "PL-Sim-ESP32",
+      "BD-Sim-ESP32",
+      "Yes",
+      "Yes"
+    ],
+    [
+      "PL-Sim-ESP32-Full",
+      "BD-Sim-ESP32",
+      "Yes",
+      "No"
+    ],
+    [
+      "PL-Sim-Linux",
+      "BD-Sim-Linux",
+      "Yes",
+      "No"
+    ],
+    [
+      "PL-Thermal-Check",
+      "none",
+      "Yes",
+      "No"
+    ],
+    [
+      "PL-UART-Stress",
+      "BD-Sim-1",
+      "Yes",
+      "No"
+    ],
+    [
+      "PL-hello",
+      "BD-Sim-1",
+      "Yes",
+      "Yes"
+    ],
+    [
+      "PL-server-check",
+      "none",
+      "Yes",
+      "Yes"
+    ]
+  ]
+}
