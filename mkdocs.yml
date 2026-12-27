@@ -53,7 +53,7 @@ nav:
           - Fixtures: test-framework/fixtures.md
       - Pipeline Runner: tools/pipeline.md
       - GitHub Issue-driven Testing: tools/repeat-tests.md
-  - How To Test:
+  - Test & Analysis Guide:
       - Linux Analysis: linux-analysis.md
   - Test Results:
       - Overview: tests/index.md
