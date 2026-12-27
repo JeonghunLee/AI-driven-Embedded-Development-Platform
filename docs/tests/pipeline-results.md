@@ -13,6 +13,18 @@
     | **[Continuous Pipelines](#continuous-pipelines)** | The state today: one row for each pipeline, and how often it has run |
     | **[Recent Pipelines](#recent-pipelines)** | The latest 30 jobs |
 
+!!! info "One page has everything of a pipeline"
+    A pipeline contains CI, CD, and CT, so its result page has all of them, always in this order. The first line leads back to this list, and the parts **CI / CD** and **CT** lead to the [CI/CD Results](ci-cd-results.md) and the [CT Results](pytest-results.md):
+
+    | Part of the page | Shows | Log and JSON |
+    |---|---|---|
+    | **PIPELINE Summary** | Passed or failed, the board, and the builds | JSON of the whole job |
+    | **CI / CD** | Each `CI_ID` and `CD_ID` | One link for each of their steps |
+    | **CT** | Each `CT_ID` | Of the step that has run it |
+    | **Steps of the Last Run** | Every step in its order | Of each step |
+    | **Other Logs** | What belongs to no step, such as the UART | The log |
+    | **CT Details** | Values and pictures of each `CT_ID` | - |
+
 ## GitHub Issue
 
 <br/>
@@ -56,7 +68,7 @@ Select the **number** to open the issue with the request and the answer, the **P
     | **Target Board** | The board that was tested |
     | **Mode** | `hil` (hardware in the loop) uses the real board, `mock` only imitates it |
     | **Latest Result** | `passed` or `failed` in the newest job |
-    | **Latest Date** | When this job ran, with a link to its results |
+    | **Date, Run Time** | When the job started, with a link to its results, and how long all of its runs took. *about*: an older result, for which only the times of the steps are known |
     | **Execution Count** | How often it has run, in all results together |
     | **Failed runs** | How many of the runs of one job failed. One is enough for the result `failed` |
 

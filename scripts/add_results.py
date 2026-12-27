@@ -36,7 +36,7 @@ EARLIER_ISSUES = {  # before results had the number of their issue
 }  # fmt: skip
 SAME = 10  # other results of the same test on a result page
 JOB = re.compile(r"[\w.-]+")
-RESULT_HEAD = "| Date | CT_ID or DV_ID | PIPELINE_ID, CI_ID, or CD_ID | Server | Target Board | Mode | Result | Failed runs |"
+RESULT_HEAD = "| Date, Run Time | CT_ID or DV_ID | PIPELINE_ID, CI_ID, or CD_ID | Server | Target Board | Mode | Result | Failed runs |"
 
 
 def git(*arguments: str) -> str:
@@ -55,6 +55,25 @@ def fetch() -> list[str]:
 def date_of(data: dict) -> str:
     day = data["run_id"]
     return f"{day[:4]}-{day[4:6]}-{day[6:8]} {day[9:11]}:{day[11:13]}"
+
+
+def run_time(data: dict) -> str:
+    """Return how long all runs of a job took. Older results have only the time of each step, which is enough for a single run."""
+    seconds, about = data.get("total_seconds"), ""
+    if type(seconds) not in (int, float):
+        if data.get("statistics", {}).get("runs") != 1 or not data.get("last_run"):
+            return ""
+        seconds, about = round(sum(step["seconds"] for step in data["last_run"]), 1), "about "
+    if seconds < 60:
+        return f"{about}{seconds:g} s"
+    minutes, rest = divmod(round(seconds), 60)
+    return about + (f"{minutes} min {rest} s" if minutes < 60 else f"{minutes // 60} h {minutes % 60} min")
+
+
+def when(data: dict, address: str = "") -> str:
+    """Return the cell with the date, which can be a link, and below it how long the job took."""
+    date = f"[{date_of(data)}]({address})" if address else date_of(data)
+    return "<br/>".join(filter(None, (date, run_time(data))))
 
 
 def test_of(data: dict) -> tuple[str, str]:
@@ -146,7 +165,7 @@ def result_rows(results: list[dict], kind: str, known: dict[str, str], issue: bo
             names = f"[{data.get('test_id') or data['pipeline']}]({page}) | -"
         rows.append(
             (f"| **{issue_link(data)}** " if issue else "")
-            + f"| {names} | {data.get('target_board', data['board'])} | {mode_of(data)} | **{'failed' if failed else 'passed'}** | {failed} of {runs} | {date_of(data)} "
+            + f"| {names} | {data.get('target_board', data['board'])} | {mode_of(data)} | **{'failed' if failed else 'passed'}** | {failed} of {runs} | {when(data)} "
             f"| {server_link(data['server'], known)} | {branch_link(data)} |"
         )
     return rows
@@ -178,11 +197,11 @@ def continuous_table(results: list[dict], kind: str, known: dict[str, str]) -> s
         group, name, mode = key
         other = f"{build_links(data)} | {test_links(data)}" if kind == "pipeline" else ", ".join(sorted(used.get(key, ()))) or "-"
         rows.append(
-            f"| {group} | **{re.sub(r'[|<>`]', ' ', name)}** | {other} | {mode} | **{'passed' if passed else 'failed'}** | [{date_of(data)}]({address}) | {runs} "
+            f"| {group} | **{re.sub(r'[|<>`]', ' ', name)}** | {other} | {mode} | **{'passed' if passed else 'failed'}** | {when(data, address)} | {runs} "
             f"| {server_link(data['server'], known)} | {branch_link(data)} |"
         )
     head = "| Category | CT_ID or DV_ID | PIPELINE_ID |" if kind == "test" else "| Target Board | PIPELINE_ID | CI_ID, CD_ID | CT_ID or DV_ID |"
-    return _table(f"{head} Mode | Latest Result | Latest Date | Execution Count | Server | DB Branch |", rows)
+    return _table(f"{head} Mode | Latest Result | Latest Date, Run Time | Execution Count | Server | DB Branch |", rows)
 
 
 def result_parts(results: list[dict], kind: str, known: dict[str, str], servers: dict[str, dict]) -> dict[str, str]:
@@ -192,7 +211,7 @@ def result_parts(results: list[dict], kind: str, known: dict[str, str], servers:
     """
     own = sorted((data for data in results if kind_of(data) == kind or kind == "test" and data.get("tests")), key=lambda data: data["run_id"], reverse=True)
     issues, local = [data for data in own if issue_of(data) is not None], [data for data in own if issue_of(data) is None]
-    name, columns = "CT_ID | PIPELINE_ID" if kind == "test" else "PIPELINE_ID | CI_ID, CD_ID | CT_ID", "Target Board | Mode | Result | Failed runs | Date | Server | DB Branch |"
+    name, columns = "CT_ID | PIPELINE_ID" if kind == "test" else "PIPELINE_ID | CI_ID, CD_ID | CT_ID", "Target Board | Mode | Result | Failed runs | Date, Run Time | Server | DB Branch |"
     rows = result_rows(issues, kind, known, True)
     return {
         "issue-table": issue_table(f"| Issue | {name} | {columns}", rows),
@@ -235,7 +254,7 @@ def place_parts(local: list[dict], known: dict[str, str], servers: dict[str, dic
     }
 
 
-CI_CD_COLUMNS = "CI_ID | CD_ID | Target Board | Mode | Result | Failed runs | Date | Server | DB Branch |"
+CI_CD_COLUMNS = "CI_ID | CD_ID | Target Board | Mode | Result | Failed runs | Date, Run Time | Server | DB Branch |"
 
 
 def ci_cd_rows(results: list[dict], known: dict[str, str]) -> list[str]:
@@ -247,7 +266,7 @@ def ci_cd_rows(results: list[dict], known: dict[str, str]) -> list[str]:
         board = f"{data.get('target_board', data['board'])} | {mode_of(data)}" if links[1] != "-" else "- | -"
         rows.append(
             f"| {' | '.join(links)} | {board} | **{'failed' if statistics['failed_runs'] else 'passed'}** | {statistics['failed_runs']} of {statistics['runs']} "
-            f"| {date_of(data)} | {server_link(data['server'], known)} | {branch_link(data)} |"
+            f"| {when(data)} | {server_link(data['server'], known)} | {branch_link(data)} |"
         )
     return rows
 
@@ -260,11 +279,11 @@ def ci_cd_state(results: list[dict], known: dict[str, str]) -> str:
             state.setdefault((name.startswith("CD"), name, known.get(data["server"], data["server"])), [data, 0])[1] += data["statistics"]["runs"]
     rows = [
         f"| {data.get('target_board', data['board']) if on_board else '-'} | **{name}** | {_text(data.get('builds', {}).get(name, '-'))} | {mode_of(data) if on_board else '-'} "
-        f"| **{'failed' if data['statistics']['failed_runs'] else 'passed'}** | [{date_of(data)}]({data['server']}/{data['run_id']}.md) | {runs} "
+        f"| **{'failed' if data['statistics']['failed_runs'] else 'passed'}** | {when(data, data['server'] + '/' + data['run_id'] + '.md')} | {runs} "
         f"| {server_link(data['server'], known)} | {branch_link(data)} |"
         for (on_board, name, _), (data, runs) in sorted(state.items(), key=lambda entry: entry[0])
     ]
-    return _table("| Target Board | CI_ID or CD_ID | Build | Mode | Latest Result | Latest Date | Execution Count | Server | DB Branch |", rows) if rows else "There are no results yet."
+    return _table("| Target Board | CI_ID or CD_ID | Build | Mode | Latest Result | Latest Date, Run Time | Execution Count | Server | DB Branch |", rows) if rows else "There are no results yet."
 
 
 def ci_cd_parts(results: list[dict], known: dict[str, str], servers: dict[str, dict]) -> dict[str, str]:
@@ -296,7 +315,7 @@ def hw_tests(data: dict) -> list[tuple[str, str, str, bool]]:
     return found
 
 
-HW_COLUMNS = "BOARD_ID | HW_ID | DV_ID or CT_ID | Result | Tests passed | Date | Server | DB Branch |"
+HW_COLUMNS = "BOARD_ID | HW_ID | DV_ID or CT_ID | Result | Tests passed | Date, Run Time | Server | DB Branch |"
 
 
 def boards_of_designs(servers: dict[str, dict]) -> dict[tuple[str, str], str]:
@@ -323,7 +342,7 @@ def hw_rows(data: dict, known: dict[str, str], boards: dict[tuple[str, str], str
         jobs.setdefault(hw_id, {})[name] = passed
     return [
         f"| {board_of_design(data, hw_id, known, boards)} | **{hw_id}** | {test_links(data, passes)} | **{'passed' if all(passes.values()) else 'failed'}** "
-        f"| {sum(passes.values())} of {len(passes)} | {date_of(data)} | {server_link(data['server'], known)} | {branch_link(data)} |"
+        f"| {sum(passes.values())} of {len(passes)} | {when(data)} | {server_link(data['server'], known)} | {branch_link(data)} |"
         for hw_id, passes in sorted(jobs.items())
     ]
 
@@ -338,7 +357,7 @@ def hw_state(results: list[dict], known: dict[str, str], boards: dict[tuple[str,
             key = (hw_id, known.get(data["server"], data["server"]))
             if places.get(key, "Not ").startswith("Not "):  # an older job can be the one with the real board
                 places[key] = board_of_design(data, hw_id, known, boards)
-            ends.setdefault(key, f"{date_of(data)} | {place}")
+            ends.setdefault(key, f"{when(data)} | {place}")
             state.setdefault(key, {}).setdefault(kind, {}).setdefault(name, (passed, page))
 
     def cell(tests: dict[str, tuple[bool, str]]) -> str:
@@ -348,7 +367,7 @@ def hw_state(results: list[dict], known: dict[str, str], boards: dict[tuple[str,
         return f"[{'failed' if wrong else 'passed'}]({(wrong or [page for _, page in tests.values()])[0]}), {len(tests) - len(wrong)} of {len(tests)}"
 
     rows = [f"| {places[key]} | **{key[0]}** | {' | '.join(cell(kinds.get(kind, {})) for kind in HW_KINDS)} | {ends[key]}" for key, kinds in sorted(state.items(), key=lambda entry: (places[entry[0]].startswith("Not "), places[entry[0]], entry[0]))]
-    return _table(f"| BOARD_ID | HW_ID | {' | '.join(HW_KINDS.values())} | Latest Date | Server | DB Branch |", rows) if rows else "There are no results yet."
+    return _table(f"| BOARD_ID | HW_ID | {' | '.join(HW_KINDS.values())} | Latest Date, Run Time | Server | DB Branch |", rows) if rows else "There are no results yet."
 
 
 def hw_parts(results: list[dict], known: dict[str, str], servers: dict[str, dict]) -> dict[str, str]:
@@ -388,24 +407,35 @@ def row(data: dict, known: dict[str, str]) -> str:
     result = "failed" if statistics["failed_runs"] else "passed"
     test_id, pipeline = names_of(data)
     return (
-        f"| [{date_of(data)}]({data['server']}/{data['run_id']}.md) | {test_id} | {pipeline} | {server_link(data['server'], known)} | {data.get('target_board', data['board'])} | {data.get('fixture_mode') or '-'} "
+        f"| {when(data, data['server'] + '/' + data['run_id'] + '.md')} | {test_id} | {pipeline} | {server_link(data['server'], known)} | {data.get('target_board', data['board'])} | {data.get('fixture_mode') or '-'} "
         f"| **{result}** | {statistics['failed_runs']} of {statistics['runs']} |"
     )
 
 
-LOG = re.compile(r"^- \[([\w./-]+)\]\(([\w.-]+/[\w.-]+\.log)\)$", re.MULTILINE)  # a line of the section Log
+LOG = re.compile(r"- \[[\w./-]+\]\(([\w.-]+/(?:(run-\d+)-)?(?:log-)?([\w.-]+)\.log)\)")  # a line of the section Log of older pages
 
 
-def box(title: str, language: str, text: str) -> str:
-    """Return a closed box with a text of the db branch. Nothing in it may end the code block or include a file."""
-    text = text.replace("```", "'''").replace("8<", "8 <").rstrip().replace("\n", "\n    ")
-    return f'??? example "{title}"\n\n    ```{language}\n    {text}\n    ```\n'
-
-
-def show_log(match: re.Match, folder: Path) -> str:
-    """Show the text of a log below its name, instead of only a link to the file."""
-    path = folder / match[2]
-    return box(match[1], "text", path.read_text(encoding="utf-8")) if path.is_file() else match[0]
+def in_order_of_today(lines: list[str], data: dict) -> list[str]:
+    """Bring an older page into the order of today: all tables first, with links to the logs and the JSON, and the details of each test at the end."""
+    if "## Log" in lines:
+        start = lines.index("## Log")
+        end = next((number for number in range(start + 1, len(lines)) if lines[number] and not LOG.fullmatch(lines[number])), len(lines))
+        found, text = [LOG.fullmatch(line) for line in lines[start + 1 : end] if line], "\n".join(lines[:start] + lines[end:])
+        rows = sorted(f"| {match[3]} | {match[2] or '-'} | [Log]({match[1]}) |" for match in found if f"]({match[1]})" not in text)
+        lines[start:end] = ["## Other Logs", "", "| Of | Run | Log |", "|---|---|---|", *rows, ""] if rows else []
+    title = title_of_tests(data.get("tests") or [data.get("test_id") or ""])
+    if f"## {title}" in lines and f"## {title} Details" not in lines:
+        table = lines.index(f"## {title}")
+        end = next((number for number in range(table + 1, len(lines)) if lines[number].startswith("## ")), len(lines))
+        start = next((number for number in range(table, end) if lines[number].startswith("### ")), end)
+        details = lines[start:end]
+        lines = [*lines[:start], *lines[end:], "", f"## {title} Details", "", *details] if details else lines
+    place = next((number for number, line in enumerate(lines) if line.startswith("| Execution ID |")), None)
+    if place is not None and not lines[place + 1].startswith("| Report |"):
+        lines.insert(place + 1, f"| Report | [JSON]({data['run_id']}.json) |")
+        if time := run_time(data):
+            lines.insert(place, f"| **Run time** | {time} |")
+    return lines
 
 
 def titles_of_today(lines: list[str], data: dict, page: Path) -> list[str]:
@@ -438,6 +468,20 @@ def titles_of_today(lines: list[str], data: dict, page: Path) -> list[str]:
     return lines
 
 
+LISTS = {"## CI / CD": ((CI_CD_TITLE, CI_CD_PAGE),), "## CT": ((PAGES["test"][1], PAGES["test"][0]),), "## DV": (("Hardware Results", HW_PAGE),)}
+LISTS["## CT and DV"] = LISTS["## CT"] + LISTS["## DV"]
+
+
+def with_lists(lines: list[str], own: str) -> list[str]:
+    """Lead from each part of a pipeline to the list of its kind. own is the list at the top of the page, which is not repeated."""
+    found = []
+    for line in lines:
+        found.append(line)
+        if links := [f"[{title}](../{page})" for title, page in LISTS.get(line, ()) if title != own]:
+            found += ["", f"Go to all {' or '.join(links)}"]
+    return found
+
+
 def add_ways_back(results: list[dict], root: Path, known: dict[str, str]) -> None:
     """Every result page links to the list of all results and to the other results of the same test.
 
@@ -446,29 +490,28 @@ def add_ways_back(results: list[dict], root: Path, known: dict[str, str]) -> Non
     results.sort(key=lambda data: data["run_id"], reverse=True)
     for data in results:
         file, title = (PAGES | {CI_CD: (CI_CD_PAGE, CI_CD_TITLE)})[kind_of(data)]
-        back = f"Go Back to the [Execution Results Index](../index.md) or to all [{title}](../{file})"
+        if kind_of(data) == "test" and title_of_tests(data.get("tests") or [data.get("test_id") or ""]) == "DV":
+            file, title = HW_PAGE, "Hardware Results"
+        back = f"Go Back to all [{title}](../{file}) or to the [Execution Results Index](../index.md)"
         page = root / RESULTS / data["server"] / f"{data['run_id']}.md"
         lines = page.read_text(encoding="utf-8").rstrip().split("\n")
-        lines = titles_of_today(lines, data, page)
+        lines = in_order_of_today(titles_of_today(lines, data, page), data)
         same = [other for other in results if test_of(other) == test_of(data)]
         lines = [f"| Server | {server_link(data['server'], known, '../')} |" if line == f"| Server | {data['server']} |" else line for line in lines]
         if issue := issue_link(data):
             place = next((number for number, line in enumerate(lines) if line.startswith("| Server | ")), None)
             if place is not None:
                 lines.insert(place + 1, f"| GitHub Issue | {issue} |")
+        lines = with_lists(lines, title)
         lines[1:1] = ["", f"{back} · See the [other results of this test](#other-results)"]
-        report = json.dumps({key: value for key, value in data.items() if key != "db_branch"}, indent=2, ensure_ascii=False)
-        lines += ["", "## JSON", "", f"The summary of the report, for programs: [{data['run_id']}.json]({data['run_id']}.json)", ""]
-        lines += box("Summary of the report", "json", report).split("\n")
         lines += ["", "## Other Results", "", f"The latest results of {test_of(data)[0]}, {data['board']}:", ""]
-        lines += ["| Date | Server | Result | Failed runs |", "|---|---|---|---|"]
+        lines += ["| Date, Run Time | Server | Result | Failed runs |", "|---|---|---|---|"]
         for other in same[:SAME]:
             statistics, date = other["statistics"], date_of(other)
-            link = f"**{date}, this page**" if other is data else f"[{date}](../{other['server']}/{other['run_id']}.md)"
+            link = "<br/>".join(filter(None, (f"**{date}, this page**" if other is data else f"[{date}](../{other['server']}/{other['run_id']}.md)", run_time(other))))
             result = "failed" if statistics["failed_runs"] else "passed"
             lines.append(f"| {link} | {server_link(other['server'], known, '../')} | **{result}** | {statistics['failed_runs']} of {statistics['runs']} |")
         text = make_boxes("\n".join(lines))
-        text = LOG.sub(lambda match: show_log(match, page.parent), text)
         page.write_text(f"{text}\n\n{back}\n", encoding="utf-8")
 
 
@@ -638,7 +681,7 @@ def server_results(server: str, results: list[dict], known: dict[str, str], patc
         if not some:
             return []
         rows = [f"{line} {issue_link(data) or '-'} |" for line, data in zip(result_rows(some[:RECENT], kind, known), some)]
-        head = f"| {names} | Target Board | Mode | Result | Failed runs | Date | Server | DB Branch | Issue |"
+        head = f"| {names} | Target Board | Mode | Result | Failed runs | Date, Run Time | Server | DB Branch | Issue |"
         return [("State today", continuous_table(some, kind, known)), (f"Latest {len(rows)} of {len(some)} jobs", _table(head, rows))]
 
     built, hardware = [data for data in own if kind_of(data) == CI_CD], [data for data in own if hw_tests(data)]
