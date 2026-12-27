@@ -4,6 +4,7 @@ This branch belongs to Server-JH: only this server writes here. Do not merge, ed
 
 | Job | Server | CT_ID or DV_ID | Test Pipeline | Board | Result | Failed runs |
 |---|---|---|---|---|---|---|
+| [20261228-014553-board-test](docs/tests/Server-JH/20261228-014553-board-test.md) | Server-JH | CT-BENCH-005 | - | MOCK | **passed** | 0 of 2 |
 | [20261228-014538-CI-C-001](docs/tests/Server-JH/20261228-014538-CI-C-001.md) | Server-JH | - | CI-C-001 | no board | **passed** | 0 of 1 |
 | [20261228-014534-board-test](docs/tests/Server-JH/20261228-014534-board-test.md) | Server-JH | CT-ESP32-005 | - | HIL ft2232 | **passed** | 0 of 3 |
 | [20261228-014530-CD-ESP32-002](docs/tests/Server-JH/20261228-014530-CD-ESP32-002.md) | Server-JH | - | CD-ESP32-002 | MOCK BD-Sim-ESP32 | **passed** | 0 of 1 |
@@ -103,6 +104,5 @@ This branch belongs to Server-JH: only this server writes here. Do not merge, ed
 | [20261228-005241-board-test](docs/tests/Server-JH/20261228-005241-board-test.md) | Server-JH | DV-ERC-001,DV-DRC-001,DV-DRC-002,DV-DRC-003,DV-DRC-004,DV-DRC-005,DV-SIM-001,DV-SIM-003,DV-SIM-004 | - | MOCK | **passed** | 0 of 1 |
 | [20261228-005239-PL-UART-Stress](docs/tests/Server-JH/20261228-005239-PL-UART-Stress.md) | Server-JH | - | PL-UART-Stress | MOCK BD-Sim-1 | **passed** | 0 of 3 |
 | [20261228-005215-PL-Thermal-Check](docs/tests/Server-JH/20261228-005215-PL-Thermal-Check.md) | Server-JH | - | PL-Thermal-Check | no board | **passed** | 0 of 3 |
-| [20261228-005140-PL-Network-Speed](docs/tests/Server-JH/20261228-005140-PL-Network-Speed.md) | Server-JH | - | PL-Network-Speed | no board | **passed** | 0 of 3 |
 
-The latest 100 of 116 reports. All are in `docs/tests`.
+The latest 100 of 117 reports. All are in `docs/tests`.
