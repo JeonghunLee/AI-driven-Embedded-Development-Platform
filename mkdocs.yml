@@ -86,6 +86,7 @@ nav:
       - PATCH Management: code-modification/patch.md
       - Approval & Verification: code-modification/approval.md
   - System Specification:
+      - Overview: specification/overview.md
       - CLI Commands: specification/cli.md
       - Configuration: specification/configuration.md
       - GitHub Issue Forms: specification/issue-forms.md
