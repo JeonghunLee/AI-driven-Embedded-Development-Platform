@@ -94,7 +94,7 @@ Each entry of `steps`:
 | File | Fields |
 |---|---|
 | `result/<BOARD_ID>/bugs/<BUG_ID>/bug.json` | `bug_id`, `state`, `title`, `test_ids`, `mode`, `job_id`, `failed`, `runs`, `root_cause`, `references`, `commit`, `issue`, `found_by`, `found`, `patches` |
-| `result/<BOARD_ID>/patches/<PATCH_ID>/patch.json` | `patch_id`, `bug_id`, `state`, `summary`, `diff`, `proposed_by`, `history`, `approved`, `verified_job`, `commit`, and a copy of the bug: `bug`, `mode`, `tests`, `root_cause`, `references`, `issue`, `failed_job` |
+| `result/<BOARD_ID>/patches/<PATCH_ID>/patch.json` | `patch_id`, `bug_id`, `state`, `summary`, `diff`, `proposed_by`, `history`, `approved`, `verified_job`, `commit`, `tested` (the build that has passed), and a copy of the bug: `bug`, `mode`, `tests`, `root_cause`, `references`, `issue`, `failed_job` |
 
 !!! warning "Only read these files"
     The server writes them and compares them with the jobs. A file that was changed by hand makes the record wrong. See [BUG Management](../code-modification/bug.md) and [PATCH Management](../code-modification/patch.md).

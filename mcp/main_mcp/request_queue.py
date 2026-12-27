@@ -2,20 +2,23 @@
 
 A client submits a request and asks for its response. The Sub MCP takes the requests one after another and responds.
 Nothing is saved: after a restart of the Main MCP, the clients submit again what has no response yet.
+But a job that can change something is never done twice: its client gets an error instead.
 """
 
 import os
+import signal
 import subprocess
 import sys
 import threading
 import time
+from contextlib import suppress
 from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
 
 PRIORITIES = ("high", "normal", "low")
 MOST_ATTEMPTS = 2  # a request that stops the Sub MCP twice is given up
-LOG_BYTES = 1024 * 1024  # a larger log.txt becomes log.old.txt at the next start
+LOG_BYTES = 1024 * 1024  # a larger log.txt becomes log.old.txt, also while the Sub MCP runs
 SILENT_SECONDS = 30  # a Sub MCP that has not asked for work for so long hangs
 WARN_SECONDS = 5  # it asks twice a second, so the status already shows this silence
 
@@ -61,10 +64,15 @@ class RequestQueue:
                 for request in self._requests.values() if request.body and request.state in ("waiting", "running")
             ]  # fmt: skip
 
-    def submit(self, client: str, entry: dict) -> dict:
-        """Add a request, or the body of one that is known. Submitting the same request again changes nothing."""
+    def submit(self, client: str, entry: dict, again: bool = False) -> dict:
+        """Add a request, or the body of one that is known. Submitting the same request again changes nothing.
+
+        again: a Main MCP that has ended can have got it as well, and nobody knows how far it came.
+        """
         with self._changed:
             request = self._requests.get(entry["id"])
+            if request is None and again and self._attempts == 1:
+                return {"ok": True}  # it stays unknown, so its client reports that the job was lost
             if request is None:
                 waiting = self._count("waiting")
                 if entry["limit"] is not None and waiting >= entry["limit"]:
@@ -154,6 +162,40 @@ class RequestQueue:
             self._changed.notify_all()
 
 
+def _descendants(pid: int) -> dict[int, str]:
+    """Return the processes that a process has started, and those that they have started, each with its start time."""
+    parents: dict[int, list[tuple[int, str]]] = {}
+    for entry in Path("/proc").iterdir():
+        if entry.name.isdecimal() and (found := _process(int(entry.name))):
+            parents.setdefault(found[1], []).append((int(entry.name), found[2]))
+    known, new = {}, [pid]
+    while new:
+        children = parents.get(new.pop(), [])
+        known.update(children)
+        new += [child for child, _ in children]
+    return known
+
+
+def _process(pid: int) -> tuple[str, int, str] | None:
+    """Return the name, the parent, and the start time of a process."""
+    try:
+        text = Path(f"/proc/{pid}/stat").read_text(errors="replace")
+    except OSError:
+        return None
+    fields = text[text.rindex(")") + 2 :].split()
+    return text[text.index("(") + 1 : text.rindex(")")], int(fields[1]), fields[19]
+
+
+def _end_all(processes: dict[int, str]) -> None:
+    """End what a Sub MCP has left. The start time shows that a number was not given to another process meanwhile."""
+    for pid, started in processes.items():
+        found = _process(pid)
+        # OpenOCD ends by itself when its pipe closes, but first it finishes what it writes: half a firmware stops a board.
+        if found and found[2] == started and not found[0].startswith("openocd"):
+            with suppress(ProcessLookupError, PermissionError):
+                os.kill(pid, signal.SIGKILL)
+
+
 class SubMcpProcess:
     """Starts a Sub MCP with its first request, and starts it again when it ends or hangs."""
 
@@ -176,14 +218,29 @@ class SubMcpProcess:
             self._folder.mkdir(mode=0o700, parents=True, exist_ok=True)
             if self._folder.lstat().st_uid != os.getuid():  # someone else could have created it in /tmp
                 raise PermissionError(f"{self._folder} belongs to another account.")
-            if path.exists() and path.stat().st_size > LOG_BYTES:
-                path.replace(path.with_name("log.old.txt"))
             return os.open(path, os.O_WRONLY | os.O_APPEND | os.O_CREAT | os.O_NOFOLLOW, 0o600)
         except OSError as exc:
             print(f"Cannot write {path}: {exc}", file=sys.stderr, flush=True)
             return None
 
+    def limit_log(self) -> None:
+        """Keep at most two times LOG_BYTES. The Sub MCP goes on: it appends to the same file, which is emptied after the copy."""
+        path = self._folder / "log.txt"
+        try:
+            if path.lstat().st_size <= LOG_BYTES or path.is_symlink():
+                return
+            with path.open("rb+") as log:
+                log.seek(-LOG_BYTES, os.SEEK_END)
+                temporary = path.with_name(".log.old.tmp")
+                temporary.write_bytes(log.read())
+                temporary.chmod(0o600)
+                temporary.replace(path.with_name("log.old.txt"))
+                log.truncate(0)
+        except OSError:
+            pass  # there is no log yet, or the disk is full; the Sub MCP is more important
+
     def _start(self) -> None:
+        self.limit_log()
         log = self._log()
         try:
             if log is not None:
@@ -224,12 +281,15 @@ class SubMcpProcess:
             return {"state": state, "since": self._since, "silent_seconds": round(silent), "restarts": self._restarts}
 
     def _end(self, wait_seconds: float) -> None:
+        started = _descendants(self._process.pid)  # later nobody knows whose they were
         self._process.stdin.close()
         try:
             self._process.wait(wait_seconds)
         except subprocess.TimeoutExpired:
+            started |= _descendants(self._process.pid)
             self._process.kill()
             self._process.wait()
+        _end_all(started)
 
     def check(self) -> None:
         with self._mutex:

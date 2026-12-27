@@ -51,6 +51,16 @@ flowchart LR
 
 --8<-- "README.md:monitor-mcp"
 
+!!! info "What happens to the programs of a dead Sub MCP"
+    | Program | What the Main MCP does |
+    |---|---|
+    | **Builds, simulations, and profilers** that it has started | Ends them, also what they have started themselves. Nothing keeps a device or writes into a folder any more |
+    | **OpenOCD** | Leaves it alone: it finishes what it writes and then ends by itself. Half a firmware would stop the board |
+    | Its request | Is not repeated if it can change a board, an instrument, or a build: the agent gets an error. Only a question to the local LLM is asked once more |
+    | The lock | Stays with the agent that has it |
+
+    The same is true if the **Main MCP** itself ends: a job that it can have started is not done twice. Look at the state of the board, and start the job again yourself.
+
 !!! example "Screen: a serial port was missing for 10 seconds"
     A part of `lnxdev-main_mcp status`, after the port is back. It was tried with a pretended port, not with a real cable:
 

@@ -9,12 +9,14 @@ import sys
 import threading
 import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
 
 import pytest
 
 from main_mcp.config import ToolError, load_local_llm_config
-from main_mcp.locks import main_client
-from main_mcp.request_queue import RequestQueue
+from main_mcp.locks import MainClient, main_client
+from main_mcp import request_queue
+from main_mcp.request_queue import RequestQueue, SubMcpProcess
 from sub_mcp.local_llm.local_llm import run_task
 from sub_mcp.local_llm.work_queue import ticket
 
@@ -215,3 +217,113 @@ def test_order_places_and_limit():
     queue.submit("b", entry("low", 5, by_priority=True, priority="low"))
     queue.submit("b", entry("high", 6, by_priority=True, priority="high"))
     assert queue.take(0)["request"]["id"] == "high"
+
+
+@pytest.fixture
+def sub_mcp(tmp_path, monkeypatch):
+    """Start a program in place of a Sub MCP."""
+    started = []
+
+    def start(text):
+        (tmp_path / "pretended.py").write_text(text)
+        environment = {**os.environ, "PYTHONPATH": f"{tmp_path}:{Path(request_queue.__file__).parents[1]}"}
+        process = SubMcpProcess("pretended", [str(tmp_path)], RequestQueue(attempts=1), tmp_path / "folder")
+        process.start(environment)
+        started.append(process)
+        return process
+
+    yield start
+    for process in started:
+        process.close()
+
+
+def until(condition):
+    end = time.monotonic() + 20
+    while not (found := condition()):
+        assert time.monotonic() < end
+        time.sleep(0.05)
+    return found
+
+
+def test_a_long_log_is_moved_while_the_sub_mcp_runs(sub_mcp, tmp_path, monkeypatch):
+    monkeypatch.setattr(request_queue, "LOG_BYTES", 1000)
+    process = sub_mcp("import sys\nfor number in range(200): print('line', number, file=sys.stderr)\nsys.stdin.readline()")
+    log, old = tmp_path / "folder" / "log.txt", tmp_path / "folder" / "log.old.txt"
+    until(lambda: "line 199" in log.read_text())
+    process.limit_log()
+    assert log.stat().st_size == 0 and old.stat().st_size == 1000 and old.read_text().endswith("line 199\n")
+    assert process.state()["state"] == "running" and process.state()["restarts"] == 0
+
+
+def test_nothing_of_a_sub_mcp_that_hangs_stays(sub_mcp, tmp_path, monkeypatch):
+    """Also what a step has started. But OpenOCD finishes what it writes, and other processes are not touched."""
+    (tmp_path / "openocd").write_text(f"#!{sys.executable}\nimport time\ntime.sleep(61)\n")  # the process gets the name of the file
+    (tmp_path / "openocd").chmod(0o755)
+    process = sub_mcp(
+        "import os, signal, subprocess, sys, time\n"
+        "from pathlib import Path\n"
+        "folder = Path(sys.argv[1])\n"
+        "if not (folder / 'pids').exists():\n"
+        "    shell = subprocess.Popen(['bash', '-c', 'sleep 60 & echo $!; wait'], stdout=subprocess.PIPE, text=True, start_new_session=True)\n"
+        "    openocd = subprocess.Popen([folder / 'openocd'])\n"
+        "    (folder / 'new').write_text(f'{shell.pid} {shell.stdout.readline().strip()} {openocd.pid}')\n"
+        "    (folder / 'new').rename(folder / 'pids')\n"
+        "    os.kill(os.getpid(), signal.SIGSTOP)\n"
+        "sys.stdin.readline()\n"
+    )
+    shell, child, openocd = (int(pid) for pid in until(lambda: (tmp_path / "pids").exists() and (tmp_path / "pids").read_text()).split())
+    other = subprocess.Popen(["sleep", "62"])
+
+    def runs(pid):
+        found = request_queue._process(pid)
+        return bool(found) and "Z" not in Path(f"/proc/{pid}/stat").read_text().rpartition(")")[2]
+
+    try:
+        assert runs(shell) and runs(child) and runs(openocd)
+        time.sleep(0.2)
+        monkeypatch.setattr(request_queue, "SILENT_SECONDS", 0)
+        process.check()
+        until(lambda: not runs(shell) and not runs(child))
+        assert runs(openocd) and runs(other.pid) and process.state()["restarts"] == 1
+    finally:
+        for pid in (openocd, other.pid):
+            os.kill(pid, 9)
+        other.wait()
+
+
+@pytest.mark.parametrize(("attempts", "state"), [(1, "unknown"), (2, "waiting")])
+def test_a_request_that_was_sent_again(attempts, state):
+    """The Main MCP before may have started it. Only the local LLM may answer twice."""
+    queue = RequestQueue(attempts)
+    assert queue.submit("a", entry("flash", 1), again=True)["ok"] and queue.response("a", "flash")["state"] == state
+    queue.submit("a", entry("new", 2))
+    queue.submit("a", entry("new", 2), again=True)  # the same Main MCP knows it
+    assert queue.response("a", "new")["state"] == "waiting"
+
+
+def test_a_client_tells_what_the_main_mcp_can_have_got(tmp_path):
+    """The first Main MCP ends after it got a request, the second one while nobody asks."""
+    server, seen, ended = socket.socket(socket.AF_UNIX), [], threading.Semaphore(0)
+    server.bind(str(tmp_path / "s"))
+    server.listen()
+
+    def main_mcp():
+        for answers, takes_one_more in ((1, True), (3, False), (2, False)):  # hello is the first one each time
+            connection, _ = server.accept()
+            with connection, connection.makefile("rb") as lines:
+                for _ in range(answers):
+                    seen.append(json.loads(lines.readline()))
+                    connection.sendall(b'{"ok": true, "lost": []}\n')
+                if takes_one_more:
+                    seen.append(json.loads(lines.readline()))
+            ended.release()
+
+    threading.Thread(target=main_mcp, daemon=True).start()
+    client = MainClient(tmp_path / "s")
+    client.request("submit", n=1)
+    client.request("submit", n=2)
+    assert ended.acquire(timeout=10) and ended.acquire(timeout=10)
+    client.request("submit", n=3)
+    sent = [(message["n"], message.get("again", False)) for message in seen if message["action"] == "submit"]
+    assert sent == [(1, False), (1, True), (2, False), (3, False)]
+    server.close()

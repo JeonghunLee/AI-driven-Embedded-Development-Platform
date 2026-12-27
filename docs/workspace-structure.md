@@ -64,7 +64,7 @@ You can add names, for example for a second project. They work in `lock_dir`, `r
 | `sub_mcp/monitor/` | [Monitor MCP](tools/monitor.md#monitor-mcp) | `log.txt` with all events, such as a missing cable | Yes |
 | `sub_mcp/local-llm/` | [Local LLM MCP](tools/local-llm.md) | `log.txt`, the queue, and `history.jsonl` | Yes |
 
-`log.txt` shows when the MCP was started and its errors. Above 1 MB, it becomes `log.old.txt`.
+`log.txt` shows when the MCP was started and its errors. Above 1 MB, its end becomes `log.old.txt`, also while the MCP runs. So each MCP keeps at most about 2 MB.
 
 !!! info "Tasks of each Sub MCP"
     See [Sub MCP](tools/sub-mcp.md). `mcp/pipeline_runner/` keeps the definitions of the pipelines. They run without MCP, so their logs are only in `result/`.

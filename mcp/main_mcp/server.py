@@ -1141,7 +1141,7 @@ def update_patch(
     ],
     ctx: Context,
     reason: Annotated[str, Field(description="Needed for rejected")] = "",
-    job_id: Annotated[str, Field(description="Needed for verified: the job in which the tests of the bug have passed, as often as they ran before")] = "",
+    job_id: Annotated[str, Field(description="Needed for verified: the job in which the tests of the bug have passed, as often as they ran before. It must have used a build with the patch; with hil, a job without CI_ID or CD_ID is refused")] = "",
     commit: Annotated[str, Field(description="Commit of the change")] = "",
 ) -> Patch:
     """Record what happened to a patch. Change the source of the target only while its patch is approved."""

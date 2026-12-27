@@ -357,7 +357,7 @@ class SubMcps:
                     folder = self._directory / "sub_mcp" / kind / board
                     self.boards[board] = SubMcp(f"sub_mcp.{kind}.{name}_mcp", arguments, folder, client, attempts=1)
                 sub_mcp = self.boards[board]
-        answer = sub_mcp.queue.submit(client, message["request"])
+        answer = sub_mcp.queue.submit(client, message["request"], message.get("again", False))
         sub_mcp.process.start(environment)
         return answer
 
@@ -374,6 +374,8 @@ class SubMcps:
             lost = [(sub.client, name) for name, sub in self.boards.items() if self._registry.owner(name) != sub.client]
         for client, name in lost:
             self.end_boards(client, name)
+        for sub_mcp in self.all():
+            sub_mcp.process.limit_log()
         if self.monitor:
             self.monitor.process.check()
             if self.monitor.process.state()["state"] == "running":

@@ -52,7 +52,22 @@ An AI agent writes these records with the [MCP tools](../tools/overview.md) `rep
 | **There is a bug** | The `TEST_ID` has really failed in this job, and a root cause and a place in the source are given |
 | **It is a new bug** | No open bug has the same test and the same place |
 | **The patch is approved** | It was proposed before. **The server cannot see your approval**: the agent must ask you |
-| **The patch is verified** | A job **after** the approval has passed the same tests, in the same mode, and at least as often as before |
+| **The patch is verified** | A job **after** the approval has passed the same tests, in the same mode, and at least as often as before. Its **build must have the patch**, see below |
+
+!!! info "How the server knows that the patch was tested"
+    Passed tests alone prove nothing if they ran with the old build. So the server looks at the builds of the job:
+
+    | The job has tested | Answer |
+    |---|---|
+    | **The build with the bug** | Refused |
+    | Several builds of one `CI_ID` | Refused: test one build as often as needed |
+    | Another commit than the one that the agent names | Refused |
+    | A commit of your project without the change of the patch | Refused |
+    | No build, with `hil` | Refused: nobody knows what was on the board. Run the `CI_ID`, the `CD_ID`, and the test in **one pipeline** |
+    | No build, with `mock` | Accepted, and the history says that the source is not known |
+    | Uncommitted changes, or a source without Git | Accepted if it is not the build with the bug. Whether the patch is in it cannot be checked |
+
+    The page of the patch shows the **Tested build**.
 
 !!! example "Why as often as before"
     A test failed in 3 of 100 runs. After the patch it passes once: this proves nothing, because it passed 97 times before as well. So 100 runs are needed.
