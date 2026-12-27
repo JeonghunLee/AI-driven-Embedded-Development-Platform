@@ -1,0 +1,31 @@
+{
+  "run_id": "20261228-014600-board-test",
+  "server": "Server-JH",
+  "started": "2026-12-28T01:46:14+09:00",
+  "step": "test.tests",
+  "status": "passed",
+  "seconds": 4.1,
+  "values": {},
+  "tests": {
+    "CT-ESP32-006": {
+      "mode": "hil",
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 1.799,
+      "values": {},
+      "description": "Send a command letter by letter with pauses, as from a computer that is very busy: the ESP32 must still run it",
+      "category": "communication",
+      "fixture_id": "FIXTURE-020",
+      "picture": "",
+      "sources": "",
+      "why": "",
+      "measured": "",
+      "terms": {},
+      "hw_ids": []
+    }
+  },
+  "failure": "",
+  "issues": [],
+  "log": "run-003-test-tests.log"
+}
