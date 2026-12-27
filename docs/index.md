@@ -215,8 +215,10 @@ flowchart LR
         A2["Codex"]
     end
     W1["SSH"]
-    CON["lnxdev-agent_mcp <br/> one for each connection"]
-    MAIN["MAIN MCP <br/> status of every device"]
+    subgraph MM["MAIN MCP: Master"]
+        CON["lnxdev-agent_mcp <br/> STDIO, one for each agent"]
+        MAIN["lnxdev-main_mcp <br/> status of every device"]
+    end
     A1 & A2 --> W1
     W1 <-->|STDIO| CON
     CON <-->|what is free, <br/> what is in use| MAIN
@@ -228,6 +230,7 @@ flowchart LR
     class A1,A2 entry
     class W1,CON native
     class MAIN focus
+    style MM fill:#f08c0011,stroke:#f08c00,stroke-width:3px
     style Agent fill:#1c7ed611,stroke:#1c7ed6,stroke-dasharray:5 5
 ```
 <!-- --8<-- [end:diagram-remote-access] -->
@@ -325,8 +328,11 @@ config:
     curve: step
 ---
 flowchart LR
-    AGENT["AI Agent"] ==>|STDIO| CON["lnxdev-agent_mcp <br/> one for each connection"]
-    CON ==>|local socket| MAIN["MAIN MCP"]
+    AGENT["AI Agent"] ==> SSH["SSH <br/> to the server"]
+    subgraph MM["MAIN MCP: Master"]
+        CON["lnxdev-agent_mcp <br/> STDIO, one for each agent"] ==>|local socket| MAIN["lnxdev-main_mcp <br/> status, one for all agents"]
+    end
+    SSH ==>|STDIO| CON
     subgraph Sub["SUB MCP: Slaves"]
         M1["Build MCP"]
         M2["Profiling MCP"]
@@ -355,7 +361,7 @@ flowchart LR
     M5 --> N5
     M6 --> N6
     M7 --> N7
-    AGENT -->|STDIO, <br/> its own server| M8 --> N8
+    SSH -->|STDIO, <br/> its own server| M8 --> N8
 
     classDef entry fill:#1c7ed633,stroke:#1c7ed6,stroke-width:2px
     classDef focus fill:#f08c0066,stroke:#f08c00,stroke-width:4px,font-weight:bold
@@ -364,7 +370,8 @@ flowchart LR
     class MAIN focus
     class CON,M1,M2,M3,M4,M5,M6,M7,M8 mcp
     class N1,N2,N3,N4,N5,N6,N7,N8 native
-    class AGENT entry
+    class AGENT,SSH entry
+    style MM fill:#f08c0011,stroke:#f08c00,stroke-width:3px
     style Sub fill:#f08c0011,stroke:#f08c00,stroke-dasharray:5 5
     style Native fill:#0c859911,stroke:#0c8599,stroke-dasharray:5 5
 ```

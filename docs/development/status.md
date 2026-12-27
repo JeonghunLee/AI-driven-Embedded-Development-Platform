@@ -20,6 +20,8 @@
 | Part | State | Tried with |
 |---|---|---|
 | **[Main MCP](../tools/main-mcp.md)**: status, locks, waiting line, time estimates | Works | **Real** boards |
+| Connection of an agent on **the same PC** (Windows to WSL), with STDIO | Works | Claude Code |
+| Connection of an agent from **another PC**, through SSH with STDIO | Ready, but **not tried** | - |
 | **[Monitor](../tools/monitor.md)**: Sub MCPs, cables, runs without progress | Works | A pretended port, no real cable |
 | **[Sub MCPs](../tools/sub-mcp.md)**: build, boards, debug, profiling, equipment | Works | **Real** boards; see the instruments below |
 | [Local LLM](../tools/local-llm.md) | Works | Ollama on the server |
