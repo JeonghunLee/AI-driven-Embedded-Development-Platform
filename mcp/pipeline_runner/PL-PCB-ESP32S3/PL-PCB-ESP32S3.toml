@@ -1,0 +1,3 @@
+# Settings of the pipeline "PL-PCB-ESP32S3". Its steps are in PL-PCB-ESP32S3.sh.
+directory = "{mcp}/pytest"
+timeout_seconds = 300

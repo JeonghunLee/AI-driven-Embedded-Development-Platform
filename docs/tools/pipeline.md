@@ -193,6 +193,7 @@ These pipelines are ready; the installation adds them:
 | `PL-UART-Stress` | Short and long texts to `BD-Sim-1`, also after a pause; made for many runs | None |
 | `PL-PCB-Check` | Circuit diagram, layout, simulation, tracks, and files for the factory, in this order | None |
 | `PL-PCB-AM62A7` | An own circuit board from the one of TI for the AM62A7: circuit, parts, layout, signals, and files for the factory; see [Reference Board of TI](../hardware/layout.md#reference-board-of-ti) | None |
+| `PL-PCB-ESP32S3` | An own circuit board from the one of Espressif for the ESP32-S3: circuit, parts, reset, and files for the factory; see [Board with an ESP32-S3](../hardware/layout.md#board-with-an-esp32-s3) | None |
 | `PL-FPGA-Check` | Simulates an FPGA: one part, its connection, then all together | None |
 | `PL-Thermal-Check` | Temperatures of a circuit board, with images of an imitated camera | None |
 | `PL-Network-Speed` | TCP and UDP inside the server, and its slow services | None |

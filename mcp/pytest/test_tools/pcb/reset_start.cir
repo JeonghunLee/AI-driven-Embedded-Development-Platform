@@ -1,0 +1,10 @@
+* The reset pin of a module when the supply starts: the pull-up resistor charges the capacitor
+.param r=10k c=1u ramp=1m
+V1 supply 0 PWL(0 0 {ramp} 3.3)
+R1 supply reset {r}
+C1 reset 0 {c}
+.control
+tran 10u 60m
+wrdata result.txt v(reset)
+.endc
+.end

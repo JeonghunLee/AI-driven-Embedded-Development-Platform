@@ -165,7 +165,7 @@ def read_settings(entries: dict[str, DeviceEntry]) -> list[list[str]]:
         issues = load_issues_config()
         add("Tests From GitHub Issues",
             ("hil", issues.hil, "Whether an issue can start tests with real hardware"),
-            ("pipelines", issues.pipelines, "The only pipelines that an issue can start, besides PL-PCB-Check, PL-PCB-AM62A7, and PL-FPGA-Check, which only read files"),
+            ("pipelines", issues.pipelines, "The only pipelines that an issue can start, besides PL-PCB-Check, PL-PCB-AM62A7, PL-PCB-ESP32S3, and PL-FPGA-Check, which only read files"),
             ("repeat", issues.repeat, "Number of runs, if the issue does not say it"),
             ("most_repeats", issues.most_repeats, "The highest number of runs that an issue can ask for"),
             ("publish_details", issues.publish_details, "Whether error lines are written into the issue"))  # fmt: skip

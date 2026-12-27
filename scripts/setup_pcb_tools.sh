@@ -4,7 +4,7 @@
 #   copper     FastHenry and FastCap: resistance, inductance, and capacitance of tracks, and the
 #              calculation of their impedance (1 minute; needs gcc, g++, cmake, python3-venv)
 #   libraries  Symbols and footprints of KiCad, to draw your own circuits
-#   boards     The reference board of TI for the AM62A7, from ti.com, to check the tools and to start an own board (180 MB; needs KiCad and copper)
+#   boards     The reference boards of TI for the AM62A7 and of Espressif for the ESP32-S3, from ti.com and espressif.com, to check the tools and to start an own board (180 MB; needs KiCad and copper)
 #   gnuradio   GNU Radio: signals and spectra (2.3 GB)
 #   openems    openEMS: fields of fast signals (2.6 GB, is built here)
 #   xyce       Xyce: very large circuits (is built here, takes long)

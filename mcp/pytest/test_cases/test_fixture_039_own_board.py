@@ -11,7 +11,7 @@ from sub_mcp.equipment.capture_svg import line_chart
 from conftest import CTResultRecorder
 from fixtures.fixture_039_reference_board import Fixture039, fixture_039
 from test_tools.board_design import GROUPS, NOT_MOUNTED, PS_PER_MM, Design, longer
-from test_tools.pcb_tools import FOLDER, read_drill, read_pads
+from test_tools.pcb_tools import FOLDER, largest_error, read_drill, read_pads
 from test_tools.stackup import RULES
 
 NOT_NEEDED = ["HDMI INTERFACE"]  # the block that the own board does not have
@@ -166,18 +166,6 @@ def names(text: str) -> dict[str, str]:
 
 def near(place: tuple[float, float], pads: set[tuple[float, float]]) -> bool:
     return any((round(place[0] + x, 2), round(place[1] + y, 2)) in pads for x in (-0.01, 0, 0.01) for y in (-0.01, 0, 0.01))
-
-
-def largest_error(wanted: list[tuple[float, float, float]], holes: list) -> float:
-    """Return how far the nearest hole of the same size is away from a wanted place, at most 1 mm."""
-    fields: dict[tuple[int, int], list] = {}
-    for hole in holes:
-        fields.setdefault((round(hole.x), round(hole.y)), []).append(hole)
-    worst = 0.0
-    for x, y, size in wanted:
-        beside = [hole for column in (-1, 0, 1) for row in (-1, 0, 1) for hole in fields.get((round(x) + column, round(y) + row), [])]
-        worst = max(worst, min((((hole.x - x) ** 2 + (hole.y - y) ** 2) ** 0.5 for hole in beside if abs(hole.diameter - size) < 0.02), default=1.0))
-    return worst
 
 
 @pytest.mark.ct(

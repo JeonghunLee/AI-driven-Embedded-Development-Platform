@@ -54,6 +54,9 @@ flowchart LR
 | `DV-DRC-009` | Compare the list of parts of the TI board for the AM62A7 with its layout, and make the list for the own board without HDMI | `FIXTURE-039` | **Yes** | Not needed |
 | `DV-DRC-010` | DRC with KiCad for the own board made from the TI board for the AM62A7: no track, via, or pad is too close to another; a mistake in an LPDDR4 track is found | `FIXTURE-039` | **Yes** | Not needed |
 | `DV-DRC-011` | Make the files for the factory from the TI board for the AM62A7 with 12 layers: every hole is where TI has it, and lies on copper | `FIXTURE-039` | **Yes** | Not needed |
+| `DV-DRC-012` | Check the import of KiCad with the board of Espressif for the ESP32-S3: every connection and every hole is the same as in its own files | `FIXTURE-040` | **Yes** | Not needed |
+| `DV-DRC-013` | Take the USB-UART chip and its port out of the ESP32-S3 board: the rest stays as it is, and the list of parts fits | `FIXTURE-040` | **Yes** | Not needed |
+| `DV-DRC-014` | DRC and the files for the factory for the own ESP32-S3 board: nothing is too close, a mistake in a USB track is found, and no hole is new | `FIXTURE-040` | **Yes** | Not needed |
 
 <!-- /tests:DRC -->
 
@@ -238,6 +241,80 @@ These designs were opened with `kicad-cli pcb import` or with KiCad on this serv
 
 !!! warning "Do not publish the files of TI"
     `scripts/setup_pcb_tools.sh boards` downloads the design of the AM62A7 from TI to your server, with its source in `SOURCE.txt`. The files belong to TI and are not in this repository.
+
+## Board with an ESP32-S3
+
+<br/>
+
+The same way with a small board: the **ESP32-S3-DevKitC-1** of Espressif, with 2 layers and 48 parts. It has two USB ports. One of them needs the USB-UART chip CP2102N, and the other one leads directly to the ESP32-S3, which has a USB controller of its own for the firmware, the console, and JTAG. **So the own board has only this one.**
+
+```mermaid
+flowchart LR
+    E["HW-ESP32S3-001 <br/> board of Espressif <br/> 48 places"] --> I["import <br/> pins and holes"]
+    I --> C["circuit <br/> rules of Espressif"]
+    C --> O["own-board <br/> 21 parts less"]
+    O --> R["reset <br/> after the supply"]
+    R --> F["factory <br/> DRC, files"]
+    F --> OWN["HW-ESP32S3-002 <br/> own board"]
+
+    classDef entry fill:#1c7ed633,stroke:#1c7ed6,stroke-width:2px
+    classDef result fill:#2f9e4433,stroke:#2f9e44,stroke-width:2px
+    classDef mcp fill:#7048e833,stroke:#7048e8,stroke-width:2px
+    class E entry
+    class I,C,O,R,F mcp
+    class OWN result
+```
+
+!!! info "What the picture shows"
+    | In the picture | Meaning |
+    |---|---|
+    | **Blue** | The board as Espressif publishes it, version 1.1 |
+    | **Violet** | The five steps of the pipeline `PL-PCB-ESP32S3`, in this order |
+    | **Green** | The own board: one USB port, and 25 mounted parts instead of 44 |
+
+| Test | What it shows |
+|---|---|
+| `DV-DRC-012` | KiCad reads the layout of another program (PADS): all 203 pins and all 309 holes are as in the files of Espressif |
+| `DV-ERC-003` | Reset, supply, start pins, and USB follow the rules of Espressif, on both boards. Six mistakes that were made on purpose are found |
+| `DV-DRC-013` | The second port goes with 21 parts, everything else stays, and the list of parts fits |
+| `DV-SIM-012` | The chip starts 13 ms after its supply is ready; at least 0.05 ms are needed |
+| `DV-DRC-014` | DRC with the smallest values of the board of Espressif: no mistake, and a detour in a USB track is found |
+
+!!! example "Screen: the reset pin when the supply starts"
+    The picture of `DV-SIM-012`.
+
+    ![Voltage at the reset pin: with the capacitor it rises slowly, without it at once](../imgs/pcb_reset_start.svg)
+
+    | On the screen | Meaning |
+    |---|---|
+    | **With R5 and C6** | The pin rises slowly. The chip starts when it reaches about 2.5 V, long after the supply is ready |
+    | **Without C6** | The pin rises with the supply, so the chip starts too early. Such a board starts only sometimes |
+
+!!! question "Why must C15 be mounted on the own board?"
+    Both USB ports share the capacitor `C3` at their 5 V, and it belongs to the port that goes away. Espressif has left a second place, `C15`, empty beside the other port. The own board needs the capacitor there. Without it, `DV-ERC-003` fails.
+
+!!! note "What the import does not bring along"
+    KiCad 10 leaves out the edge of the board when it reads a file of PADS. `boards.py` takes it from the same file. The test compares the result with the drill file that Espressif has given to its factory.
+
+```bash
+cd ~/workspace/mcp/pytest/test_tools
+pcb-python board_design.py --board ESP32-S3 blocks
+pcb-python board_design.py --board ESP32-S3 remove "USB TO UART" "AUTO PROGRAM" --layout ~/own-s3.kicad_pcb
+```
+
+!!! warning "Not checked"
+    - **Copper areas:** the import gives them other distances. Fill them again in the window of KiCad, and look at the result.
+    - **The antenna:** keep the free space around it as on the board of Espressif.
+    - **The way through the factory:** nothing was ordered or built.
+
+!!! quote "Source"
+    | What | Where |
+    |---|---|
+    | Board and its circuit diagram | [User guide of the ESP32-S3-DevKitC-1 v1.1](https://docs.espressif.com/projects/esp-dev-kits/en/latest/esp32s3/esp32-s3-devkitc-1/user_guide_v1.1.html) |
+    | Layout, drill file, and list of parts | [Reference design](https://documentation.espressif.com/ESP32-S3-DevKitC-1_Reference_Design.zip) |
+    | Rules for the circuit | [Hardware Design Guidelines of the ESP32-S3](https://docs.espressif.com/projects/esp-hardware-design-guidelines/en/latest/esp32s3/index.html) |
+
+    The files belong to Espressif. They are only on the server and not in this repository.
 
 !!! success "Next"
     Calculate how the circuit behaves: [Circuit Simulation](simulation.md).

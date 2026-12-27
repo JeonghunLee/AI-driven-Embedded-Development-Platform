@@ -80,6 +80,7 @@
 |---|---|---|
 | **ERC, DRC, simulation, RTL**: all `DV-*` tests | Works | Real programs, such as KiCad and ngspice |
 | An own circuit board from the one of TI: `PL-PCB-AM62A7` | Works | The real design of the SK-AM62A-LP with 12 layers: circuit rules, list of parts, DRC, signals, and files for the factory. **Not checked**: copper areas. Nothing was built from it |
+| An own circuit board with an ESP32-S3: `PL-PCB-ESP32S3` | Works | The real design of the ESP32-S3-DevKitC-1 v1.1: all pins and holes as in the files of Espressif, circuit rules, DRC, reset, and files for the factory. **Not checked**: copper areas and the antenna. Nothing was built from it |
 | Order at PCBWay | Works | An imitated manufacturer. The real one needs a key |
 
 ## Tools of the Server

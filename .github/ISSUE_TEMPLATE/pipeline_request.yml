@@ -47,6 +47,7 @@ body:
         - PL-Network-Speed
         - PL-PCB-AM62A7
         - PL-PCB-Check
+        - PL-PCB-ESP32S3
         - PL-Sim-ESP32
         - PL-Sim-ESP32-Full
         - PL-Sim-Linux
@@ -108,6 +109,7 @@ body:
         | PL-Network-Speed | Measures the network inside the server with iperf3, and shows its slow services | None | CT-PROFILE-009, CT-PROFILE-007, CT-PROFILE-008 |
         | PL-PCB-AM62A7 | The way to an own circuit board, with a real one: it starts with the board of TI for the AM62A7 (SK-AM62A-LP, 12 layers, LPDDR4), takes HDMI out, and checks the rest from the circuit to the files for the factory | None | DV-DRC-006, DV-ERC-002, DV-DRC-007, DV-DRC-009, DV-DRC-010, DV-DRC-008, DV-SIM-010, DV-SIM-011, DV-DRC-011 |
         | PL-PCB-Check | Checks a circuit board in the order in which it is made: circuit diagram, layout, simulation, tracks, files for the factory | None | DV-ERC-001, DV-DRC-002, DV-DRC-001, DV-SIM-003, DV-SIM-002, DV-SIM-005, DV-SIM-006, DV-DRC-005, DV-DRC-004 |
+        | PL-PCB-ESP32S3 | The way to an own board with an ESP32-S3: it starts with the board of Espressif, the ESP32-S3-DevKitC-1 v1.1 (2 layers, 48 parts), takes the USB-UART chip and its USB port out, and checks the rest from the circuit to the files for the factory | None | DV-DRC-012, DV-ERC-003, DV-DRC-013, DV-SIM-012, DV-DRC-014 |
         | PL-Sim-ESP32 | Builds the test firmware with ESP-IDF, runs it on a virtual ESP32 (QEMU), and tests its UART and a breakpoint | BD-Sim-ESP32 (virtual) | - |
         | PL-Sim-ESP32-Full | Builds, starts, and tests the firmware on a virtual ESP32 (QEMU), only with IDs: `CI_ID`, `CD_ID`, and `CT_ID` | BD-Sim-ESP32 (virtual) | CI-ESP32-002, CD-ESP32-002, CT-UART-002, CT-UART-003 |
         | PL-Sim-Linux | Starts Linux on a virtual ARM64 board (QEMU) and asks it on its UART console, as on a real board: memory, kernel messages, network driver, and the speed of the network | BD-Sim-Linux (virtual) | - |

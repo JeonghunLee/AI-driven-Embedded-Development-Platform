@@ -3,7 +3,7 @@
 import ast
 from pathlib import Path
 
-DESIGN_PIPELINES = ("PL-PCB-Check", "PL-PCB-AM62A7", "PL-FPGA-Check")  # they only read the files of a design, so an issue can ask for them without an entry in the settings
+DESIGN_PIPELINES = ("PL-PCB-Check", "PL-PCB-AM62A7", "PL-PCB-ESP32S3", "PL-FPGA-Check")  # they only read the files of a design, so an issue can ask for them without an entry in the settings
 SINGLE = {"interface": "interfaces", "equipment": "equipments", "tool": "tools", "profiler": "profilers"}
 
 
