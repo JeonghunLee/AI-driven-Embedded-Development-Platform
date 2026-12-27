@@ -1,0 +1,8 @@
+PING <address> (<address>): 56 data bytes
+64 bytes from <address>: seq=0 ttl=255 time=13.521 ms
+64 bytes from <address>: seq=1 ttl=255 time=1.018 ms
+64 bytes from <address>: seq=2 ttl=255 time=0.940 ms
+
+--- <address> ping statistics ---
+3 packets transmitted, 3 packets received, 0% packet loss
+round-trip min/avg/max = 0.940/5.159/13.521 ms
