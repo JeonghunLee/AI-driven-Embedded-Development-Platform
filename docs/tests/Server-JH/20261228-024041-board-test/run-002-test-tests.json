@@ -1,0 +1,45 @@
+{
+  "run_id": "20261228-024041-board-test",
+  "server": "Server-JH",
+  "started": "2026-12-28T02:40:43+09:00",
+  "step": "test.tests",
+  "status": "passed",
+  "seconds": 1.6,
+  "values": {},
+  "tests": {
+    "DV-SIM-008": {
+      "mode": "mock",
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 0.161,
+      "values": {
+        "delay_ns_ngspice": [
+          380.5,
+          380.5,
+          380.5
+        ],
+        "delay_ns_xyce": [
+          380.5,
+          380.5,
+          380.5
+        ]
+      },
+      "description": "Calculate a line of 600 parts with ngspice and with Xyce: both must give the same delay",
+      "category": "functional",
+      "fixture_id": "FIXTURE-037",
+      "picture": "The voltage at the end of a long line after a step at its start. Both lines should lie on each other. If they differ, one of the simulators has a wrong setting, and neither result should be trusted.",
+      "sources": "",
+      "why": "A simulator can be wrong, for example because of a wrong setting. ngspice and Xyce were written by different people. If both give the same result and a formula agrees, it can be trusted. Xyce is made for very large circuits.",
+      "measured": "`delay_ns_ngspice` and `delay_ns_xyce` are the time until half of the step has arrived at the end of the line.",
+      "terms": {
+        "Simulation": "Calculating what a circuit does before it is built. A mistake then costs a minute, not a new board.",
+        "Step": "A voltage that jumps from one value to another. The answer to it shows the delay of a circuit."
+      },
+      "hw_ids": []
+    }
+  },
+  "failure": "",
+  "issues": [],
+  "log": "run-002-test-tests.log"
+}
