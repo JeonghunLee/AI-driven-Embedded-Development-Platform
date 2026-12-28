@@ -257,7 +257,7 @@ step hot-spots --profile 3
 | **`report`** | Yes | Where to report besides the result folder, see [Reports](#reports) |
 | `directory` | Yes | Where the script starts |
 | `timeout_seconds` | Yes | Limit of the whole script, 3600 by default |
-| `interval_seconds` | Yes | [Interval](../pytest_framework.md#speed-of-the-repetition): time between two runs when the pipeline is repeated, 0 to 600. 0 by default, as fast as possible |
+| `interval_seconds` | Yes | [Run interval](../pytest_framework.md#speed-of-the-repetition): time between two runs when the pipeline is repeated, 0 to 600. 0 by default, as fast as possible |
 | `device` | No | The board under test. `delegate_work` locks it; before `run_pipeline`, the agent locks it |
 | `boards` | No | Other boards that the same firmware is meant for, such as `["BD-B"]`. `-b BD-B` chooses one. Only list boards with the same chip and the same wiring |
 | `firmware` | No | ELF file for `step flash` and for the symbols of GDB |
@@ -308,7 +308,7 @@ A step has a name and does one thing. A name can tell its stage, such as `build.
 | **`--measure INSTRUMENT`**, `--channels 1,2` | `measure`, `channels`, see [Measure in a Step](#measure-in-a-step) |
 | **`--spi INSTRUMENT`**, **`--i2c INSTRUMENT`** | `spi`, `i2c`, with `address`, `read`, and `hertz`, see [Send on SPI and I2C](#send-on-spi-and-i2c) |
 | `--profile`, `--timeout`, `--off-seconds` | `profile_seconds`, `timeout_seconds`, `off_seconds` |
-| **`--pause SECONDS`**, for every step | `pause_seconds`, see [Order, Pause, and Interval](#order-pause-and-interval) |
+| **`--pause SECONDS`**, for every step | `pause_seconds`, see [Step Pause and Run Interval](#step-pause-and-run-interval) |
 | `--with TOOL`, before a command: `perf`, `memcheck`, `helgrind`, `massif`, `callgrind`, `gprof`, `uftrace`, `strace`, `ltrace`, `gdb`, `time`, `vmstat`, `pidstat`, `iostat`, `tcpdump`, `usbmon`, `ftrace`, `bpftrace`, `lttng`. `bpftrace=FILE.bt` runs [your own eBPF program](../test-framework/profiler.md#your-own-ebpf-program) | `profiler`, see [Test Tools](../test-framework/test-tools.md) and [Profilers](../test-framework/profiler.md) |
 | `--min NAME=NUMBER`, `--max NAME=NUMBER` | `values` |
 
@@ -342,33 +342,33 @@ step board     --test "CT-ESP32-001" --mode hil
     What the board prints during such a step is only in the log of the tests, and a later `--expect` does not see it.
     Another program that opens the USB-UART, such as `esptool`, fails in a pipeline with `device`. Leave out `device` there, and reserve the adapter with `uses = ["ft2232"]`.
 
-### Order, Pause, and Interval
+### Step Pause and Run Interval
 
 !!! abstract "Order"
     **Steps always run one after another**, from top to bottom. The runner accepts only one step at a time: the next one starts when the one before it has ended. So no two steps use the board at the same time.
 
 !!! note "The unit is a run"
-    A **run** goes once through all steps. A pause is inside a run, and an interval between two runs. `-n 3` makes three runs with one [`RUN_ID`](../ids.md), and their files begin with `run-001`, `run-002`, and `run-003`.
+    A **run** goes once through all steps. A **step pause** is inside a run, before one step. A **run interval** is between two runs. `-n 3` makes three runs with one [`RUN_ID`](../ids.md), and their files begin with `run-001`, `run-002`, and `run-003`.
 
 In these pictures **time goes to the right**, and the server and **each device have their own row**. The signal is high while a step runs there. Every pipeline with a build starts on the server: `build`, then `flash`, then the tests.
 
-#### Pause
+#### Step Pause
 
 ![Two rows: the server builds, then the board has flash, a pause of 2 seconds, boot, a pause of 5 seconds, and echo](../imgs/timing_pause.svg)
 
-A pause is **inside** a run, before one step. Here, `boot` has `--pause 2`, and `echo` has `--pause 5`.
+A step pause is **inside** a run, before one step. Here, `boot` has `--pause 2`, and `echo` has `--pause 5`.
 
-#### Interval
+#### Run Interval
 
 ![Two rows: run 1 with build, flash, and boot, an interval of 5 seconds, and run 2 with all steps again](../imgs/timing_interval.svg)
 
-The interval is **between** two runs. It is counted from the end of a run, and there is none after the last one. With `0`, run 2 starts at once. The second build is short, because the source is the same.
+The run interval is **between** two runs. It is counted from the end of a run, and there is none after the last one. With `0`, run 2 starts at once. The second build is short, because the source is the same.
 
-#### Interval with --continuous
+#### Run Interval with --continuous
 
 ![Two rows: only run 1 has build and flash, runs 2 and 3 have only the test boot](../imgs/timing_continuous.svg)
 
-With `--continuous`, only run 1 builds and flashes. The others only test. The next two pictures use it as well. The interval stays the same.
+With `--continuous`, only run 1 builds and flashes. The others only test. The next two pictures use it as well. The run interval stays the same.
 
 #### Board and Instrument
 
@@ -380,10 +380,10 @@ An instrument is one more row. The step `measure` uses both devices at the same 
 
 ![Pipeline PL-A uses BD-A and digilent, and pipeline PL-B uses BD-B at the same time with another interval](../imgs/timing_two_pipelines.svg)
 
-`PL-A` and `PL-B` have no device in common, so they run at the same time, each with its own interval. If both needed `BD-A`, the second one would [wait](device-locks.md).
+`PL-A` and `PL-B` have no device in common, so they run at the same time, each with its own run interval. If both needed `BD-A`, the second one would [wait](device-locks.md).
 
-!!! info "Pause or interval"
-    | | **Pause** | **Interval** |
+!!! info "Step pause or run interval"
+    | | **Step Pause** | **Run Interval** |
     |---|---|---|
     | Where | Before **one step** | Between **two runs** |
     | For what | The board needs time inside a run, for example until its power is stable or its network is up | The board or an adapter needs time to recover before everything starts again |
@@ -391,7 +391,7 @@ An instrument is one more row. The step `measure` uses both devices at the same 
     | Only once, at the start | - | `-i 10` of `lnxdev-cli run`, `interval_seconds` of `delegate_work`, or the label `interval:10` |
     | Default | `0`: the next step starts at once | `0`: the next run starts at once |
 
-    There is no interval after the last run, and none when the pipeline runs only once.
+    There is no run interval after the last run, and none when the pipeline runs only once.
 
 ```bash
 step flash
@@ -404,8 +404,8 @@ step echo --pause 5 --send "#" --expect "#"      # starts 5 seconds after boot h
 | Without `--pause` | The next step starts at once |
 | Time of the step | Does not contain the pause; the report has an own column **Pause before** |
 | `timeout_seconds` of the script | Contains all pauses, so raise it for long ones |
-| During a pause | The board and the instruments stay reserved, the status says `pause of 5 s before test.echo`, and the run can be stopped |
-| **Interval** (`interval_seconds`, `--interval`) | Is something else: the time between two **runs** |
+| During a step pause | The board and the instruments stay reserved, the status says `pause of 5 s before test.echo`, and the run can be stopped |
+| **Run interval** (`interval_seconds`, `--interval`) | Is something else: the time between two **runs** |
 
 !!! tip "Pause or text?"
     When the board prints something, wait for it with `--expect`: that is as fast as the board and never too short. Use a pause only when there is nothing to wait for.

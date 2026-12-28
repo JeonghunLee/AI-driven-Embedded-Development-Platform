@@ -114,7 +114,7 @@ The first two letters of the ID say what runs, so the ID comes first and its opt
 |---|---|---|
 | `-n`, `--repeat` | Number of runs | `1`; with `-t`, as many as fit |
 | `-t`, `--minutes` | Start no further run after this time | No limit |
-| `-i`, `--interval` | Interval: time between two runs, in seconds | `interval_seconds` in the settings of the pipeline or of the tests, else `0` |
+| `-i`, `--interval` | Run interval: time between two runs, in seconds | `interval_seconds` in the settings of the pipeline or of the tests, else `0` |
 | `-x`, `--stop-on-failure` | End at the first run that fails | All runs |
 | `-c`, `--continuous` | After a passed run, only test again while the source stays the same | All steps |
 | `-b`, `--board` | Another board from `boards` of the pipeline | Its `device` |

@@ -3,7 +3,7 @@
 # Time limit of one run
 timeout_seconds = 600
 
-# Interval: seconds between two runs when a test is repeated, 0 to 600. 0 starts the next run at once.
+# Run interval: seconds between two runs when a test is repeated, 0 to 600. 0 starts the next run at once.
 # Raise it if a board or an adapter needs time after a run. It is only the default: "-i 5" of lnxdev-cli run, interval_seconds
 # of an AI agent, and the label "interval:5" of a GitHub issue come first.
 interval_seconds = 0

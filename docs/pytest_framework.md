@@ -93,9 +93,9 @@ Without `-i`, the next run starts as soon as the last one has ended. That can be
 | AI agent, a pipeline | `interval_seconds` of `delegate_work`; the board stays locked in the pause | 600 s |
 | [GitHub issue](specification/issue-forms.md#labels) | Label `interval:5`, from the form | 60 s |
 
-**Interval** is the time between two runs, and **pause** the time before [one step](tools/pipeline.md#order-pause-and-interval). The interval in the settings is the default. What you give at the start, also `0`, comes first.
+**Run interval** is the time between two runs. A pipeline also has a [**step pause**](tools/pipeline.md#step-pause-and-run-interval), the time before one step. The run interval in the settings is the default. What you give at the start, also `0`, comes first.
 
-The interval is in the report of the job, so that results of different speeds are not mixed up. It is only **between** two runs, not between the steps inside a test.
+The run interval is in the report of the job, so that results of different speeds are not mixed up. It is only **between** two runs, not between the steps inside a test.
 
 !!! note "Rare failures need many runs"
     A failure in 1 of 60 runs needs about 180 runs at each speed before a difference means something.

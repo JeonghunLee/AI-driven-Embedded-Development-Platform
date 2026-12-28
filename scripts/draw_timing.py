@@ -10,7 +10,7 @@ from html import escape
 from pathlib import Path
 
 IMAGES = Path(__file__).parents[1] / "docs" / "imgs"
-LEFT, SECOND, HEAD, ROW, HIGH, ARROWS, GAP = 104, 25, 34, 42, 28, 34, 14  # pixels
+LEFT, SECOND, HEAD, ROW, HIGH, ARROWS, GAP = 104, 25, 34, 42, 28, 48, 14  # pixels
 BLUE, PAUSE, INTERVAL, GREY, BLACK = "#1c7ed6", "#e8590c", "#9c36b5", "#495057", "#212529"
 
 # name: pipelines, each with its name, its rows (device, steps with begin and end), its runs, its pauses, and its intervals
@@ -59,7 +59,8 @@ def arrow(y: float, words: str, color: str, top: float, begin: float, end: float
     return [
         *(f'<line x1="{x:g}" y1="{top:g}" x2="{x:g}" y2="{y + 6:g}" stroke="{color}" stroke-dasharray="4 3"/>' for x in (left, right)),
         f'<path d="M{left:g} {y:g} H{right:g} M{left + 7:g} {y - 4:g} L{left:g} {y:g} L{left + 7:g} {y + 4:g} M{right - 7:g} {y - 4:g} L{right:g} {y:g} L{right - 7:g} {y + 4:g}" fill="none" stroke="{color}" stroke-width="2"/>',
-        text((left + right) / 2, y + 19, f"{words} {end - begin} s", color, weight="bold", size=12),
+        text((left + right) / 2, y + 18, words, color, weight="bold", size=11),
+        text((left + right) / 2, y + 32, f"{end - begin} s", color, weight="bold", size=12),
     ]
 
 
@@ -93,9 +94,9 @@ def draw(pipelines: list) -> str:
             parts.append(f'<rect x="10" y="{base - HIGH + 1}" width="{LEFT - 22}" height="{HIGH - 2}" rx="4" fill="{GREY}"/>')
             parts.append(text(LEFT / 2 - 1, base - 9, device, "#ffffff", weight="bold"))
         for begin, stop in pauses:
-            parts += arrow(low + 8, "PAUSE", PAUSE, top + HEAD, begin, stop)
+            parts += arrow(low + 8, "STEP PAUSE", PAUSE, top + HEAD, begin, stop)
         for begin, stop in intervals:
-            parts += arrow(low + 8, "INTERVAL", INTERVAL, top + HEAD, begin, stop)
+            parts += arrow(low + 8, "RUN INTERVAL", INTERVAL, top + HEAD, begin, stop)
         top = low + ARROWS + GAP
     parts.append(f'<path d="M{LEFT} {axis} H{at(end) + 10:g} m-8 -5 l8 5 l-8 5" fill="none" stroke="{GREY}" stroke-width="2"/>')
     parts.append(text(LEFT - 14, axis + 5, "Time", GREY, "end", "bold", 13))
