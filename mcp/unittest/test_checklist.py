@@ -51,6 +51,14 @@ def test_states_and_steps(items, monkeypatch, capsys):
     assert "[-] never" in output and "never shown" not in output
 
 
+def test_an_installed_program_is_ready_also_without_its_device():
+    def hang():
+        raise checklist.subprocess.TimeoutExpired("waveforms", 60)
+
+    states = [checklist.check(Item("WaveForms SDK", "x", "x", find=find, needed=lambda: False)) for find in (lambda: True, lambda: False, hang)]
+    assert states == [OK, NOT_NEEDED, NOT_NEEDED]
+
+
 def test_a_program_that_hangs_does_not_end_the_list():
     def hang():
         raise checklist.subprocess.TimeoutExpired("kicad-cli", 60)
@@ -143,6 +151,22 @@ def test_install_a_downloaded_file(items, monkeypatch, capsys, tmp_path, package
         assert code == 0 and started[-1][-1] == str(tmp_path / "Downloads" / "vendor.tool_1.0_amd64.deb")
     else:  # a file with the right name, but another content, is never installed as root
         assert code and len(started) == 1 and started[0][0] == "dpkg-deb"
+
+
+@pytest.mark.parametrize(("is_there", "answer", "installed"), [(False, None, False), (True, "1", True), (True, "", False)])
+def test_a_download_for_a_device_that_is_not_in_the_settings(monkeypatch, capsys, is_there, answer, installed):
+    """apt does not have it, so the link is always shown. It is installed only if a person chooses it."""
+    vendor = Item("Equipment", "vendor", "x", file="vendor.tool_*amd64.deb", download="https://vendor.example/", find=lambda: False, needed=lambda: False)
+    monkeypatch.setattr(checklist, "ITEMS", [vendor])
+    monkeypatch.setattr(checklist, "downloaded", lambda item: Path("/x/vendor.tool_1_amd64.deb") if is_there else None)
+    monkeypatch.setattr(checklist.shutil, "which", lambda name: name)
+    monkeypatch.setattr(sys, "stdin", SimpleNamespace(isatty=lambda: True))
+    monkeypatch.setattr("builtins.input", lambda _: answer)
+    started = []
+    monkeypatch.setattr(checklist.subprocess, "run", lambda command, **_: started.append(command) or SimpleNamespace(returncode=0, stdout="vendor.tool"))
+    code, output = command(monkeypatch, capsys, "--check", "--install")
+    assert code == 0 and "[-] vendor" in output and "Only if you want to connect such a device" in output
+    assert ("https://vendor.example/" in output) != is_there and bool(started) == installed
 
 
 def test_every_tool_of_the_steps_is_in_the_list():
