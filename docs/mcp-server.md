@@ -619,7 +619,7 @@ The Wi-Fi sniffer brings only the source of its firmware. Writing it to the ESP3
 |  | `gnuradio-python` | Frequencies of a signal, with GNU Radio (2.4 GB) | `lnxdev-cli install gnuradio` |
 |  | `openems-python` | Fields of fast signals, with openEMS (3 GB) | `lnxdev-cli install openems` |
 |  | `Xyce` | Simulate a very large circuit | `lnxdev-cli install xyce` |
-| **Reference boards** | `AM62A7 design` | Board of TI to start an own one from, for the tests of PL-PCB-AM62A7 | `lnxdev-cli install boards` |
+| **Target reference boards** | `AM62A7 design` | Board of TI to start an own one from, for the tests of PL-PCB-AM62A7 | `lnxdev-cli install boards` |
 |  | `ESP32-S3 design` | Board of Espressif to start an own one from, for the tests of PL-PCB-ESP32S3 | `lnxdev-cli install boards` |
 | **Local LLM** | `ollama` | Easy work of the agents | See the page Local LLM of the documentation |
 
