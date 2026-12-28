@@ -8,7 +8,7 @@ It needs `gcc`, `make`, `strace`, and `valgrind`, but no board.
 Ask the AI agent to run `PL-C-Profile`. In a terminal, where it comes after all agents and issues:
 
 ```bash
-lnxdev-pipeline run PL-C-Profile
+lnxdev-cli run PL-C-Profile
 ```
 
 ## Steps

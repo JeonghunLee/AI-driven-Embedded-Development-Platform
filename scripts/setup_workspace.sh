@@ -40,7 +40,7 @@ bin="$HOME/.local/bin"
 "$installed/bin/python" -m pip install --quiet --disable-pip-version-check "$root[pytest]"
 "$installed/bin/python" -m pip install --quiet --disable-pip-version-check --no-deps --force-reinstall "$root"
 mkdir -p "$bin"
-for command in lnxdev-agent_mcp lnxdev-main_mcp lnxdev-config lnxdev-pipeline lnxdev-board-test lnxdev-mcp-pr lnxdev-mcp-issues lnxdev-github-mcp \
+for command in lnxdev-agent_mcp lnxdev-main_mcp lnxdev-cli lnxdev-config lnxdev-pipeline lnxdev-board-test lnxdev-mcp-pr lnxdev-mcp-issues lnxdev-github-mcp \
     lnxdev-thermal lnxdev-pcb-order lnxdev-patch lnxdev-report lnxdev-pytest; do
     ln -sfn "$installed/bin/$command" "$bin/$command"
 done
@@ -54,8 +54,10 @@ config="$HOME/.config/lnxdev-mcp/devices.toml"
 if [[ -e "$config" ]]; then
     echo "   $config is kept."
 else
-    [[ ! -L "$config" ]] || fail "$config is a link to a file that does not exist."
     target="$workspace/mcp/configs/devices.toml"
+    # The link of an earlier installation stays when somebody deletes the workspace, and is right again below.
+    [[ ! -L "$config" || "$(readlink "$config")" == "$target" ]] \
+        || fail "$config is a link to a file that does not exist: $(readlink "$config"). If you no longer need it: rm $config"
     if [[ ! -e "$target" ]]; then
         (umask 077; cp "$root/mcp/configs/devices.toml" "$target")
         escaped="$(printf '%s' "$workspace" | sed 's/[&|\\]/\\&/g')"  # these characters mean something to sed
@@ -63,7 +65,7 @@ else
             "$root/mcp/configs/server.toml" > "$workspace/mcp/configs/server.toml")
     fi
     mkdir -p "$(dirname "$config")"
-    ln -s "$target" "$config"
+    ln -sfn "$target" "$config"
     echo "   Describe your boards in $target"
     mkdir -p "$workspace/project-main"
 fi
@@ -114,7 +116,7 @@ if [[ -d "$workspace/project-main" && -z "$(ls -A "$workspace/project-main")" ]]
     cp "$root"/examples/firmware/{Makefile,hello.s} "$workspace/project-main/"
     echo "   project-main has the example firmware. Replace it with your project."
 fi
-"$bin/lnxdev-pipeline" list >/dev/null || fail "correct $config first."
+"$bin/lnxdev-cli" list >/dev/null || fail "correct $config first."
 
 echo "4. Main MCP"
 if ! $service; then
@@ -131,11 +133,11 @@ else
     systemctl --user restart lnxdev-main_mcp
     [[ "$(loginctl show-user "$(id -un)" -P Linger 2>/dev/null)" == yes ]] || loginctl enable-linger 2>/dev/null \
         || echo "   It stops when you log out. To keep it running: sudo loginctl enable-linger $USER"
-    "$bin/lnxdev-main_mcp" status | sed 's/^/   /'
+    "$bin/lnxdev-cli" status | sed 's/^/   /'
 fi
 
 echo "5. Checklist"
-"$bin/lnxdev-config" --check | sed 's/^/   /'
+"$bin/lnxdev-cli" config --check | sed 's/^/   /'
 
 cat <<MSG
 

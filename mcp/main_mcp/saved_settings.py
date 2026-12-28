@@ -84,7 +84,7 @@ def _table(path: tuple[str, ...], values: dict, private: set[tuple[str, ...]]) -
 
 def as_toml(values: dict, private: set[tuple[str, ...]]) -> str:
     lines = _table((), values, private)
-    return "\n".join(["# Settings of a development server, written by lnxdev-config. Private ones are only named.", *lines]) + "\n"
+    return "\n".join(["# Settings of a development server, written by lnxdev-cli config. Private ones are only named.", *lines]) + "\n"
 
 
 def public_toml(text: str) -> str:

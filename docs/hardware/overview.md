@@ -221,7 +221,7 @@ Until version 0.13, the checks of designs were tests with `CT`. Older results ke
 | **Works** | [openEMS](simulation.md#openems) | Does a fast signal arrive in the right shape? | No package: `scripts/setup_pcb_tools.sh openems` |
 | **Works**, without a receiver | [GNU Radio](simulation.md#gnu-radio) | Which frequencies does a signal contain? | `scripts/setup_pcb_tools.sh gnuradio`, without `sudo` |
 | **Works** | [Xyce](simulation.md#xyce) | The same as ngspice, for very large circuits | No package: `scripts/setup_pcb_tools.sh xyce` |
-| Only `mock` | [Thermal Camera](board.md#thermal-camera) | Does a part of the finished board get too hot? | `lnxdev-thermal` belongs to this server; a real camera is missing |
+| Only `mock` | [Thermal Camera](board.md#thermal-camera) | Does a part of the finished board get too hot? | `lnxdev-cli thermal` belongs to this server; a real camera is missing |
 
 [Python](board.md#python-for-pcb-data) connects them and is already there.
 

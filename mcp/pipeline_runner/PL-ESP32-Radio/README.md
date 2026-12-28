@@ -8,7 +8,7 @@ Checks the Wi-Fi of the real ESP32 with a second board, an ESP32-S3 with
 Ask the AI agent to run `PL-ESP32-Radio`. In a terminal, where it comes after all agents and issues:
 
 ```bash
-lnxdev-pipeline run PL-ESP32-Radio --approved
+lnxdev-cli run PL-ESP32-Radio --approved
 ```
 
 ## Steps

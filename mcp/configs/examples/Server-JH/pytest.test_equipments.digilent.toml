@@ -1,5 +1,5 @@
 # Example "Server-JH": measures voltages and signals
-# Take it with: lnxdev-config --example Server-JH --write
+# Take it with: lnxdev-cli config --example Server-JH --write
 
 [equipment.digilent]
 # It can only measure. allow_outputs = true lets tests drive its pins: first check what is connected

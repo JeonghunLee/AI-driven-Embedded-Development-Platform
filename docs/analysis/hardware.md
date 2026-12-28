@@ -107,14 +107,14 @@ A [thermal camera](../hardware/board.md#thermal-camera) shows the temperature of
 Save the picture of any camera as CSV, with one temperature for each pixel. Then the server names the hot part:
 
 ```bash
-lnxdev-thermal load.csv --before idle.csv --limit 60 --svg heat.svg     # how hot, and how much warmer
-lnxdev-thermal load.csv -b board.kicad_pcb -p U1 --limit 60             # name the hot part
+lnxdev-cli thermal load.csv --before idle.csv --limit 60 --svg heat.svg     # how hot, and how much warmer
+lnxdev-cli thermal load.csv -b board.kicad_pcb -p U1 --limit 60             # name the hot part
 ```
 
 A pipeline fails when a part is too warm:
 
 ```bash
-step heat --max cpu=85 --max hot_spots=1 lnxdev-thermal load.csv --area cpu=48,38,24,24 --limit 60
+step heat --max cpu=85 --max hot_spots=1 lnxdev-cli thermal load.csv --area cpu=48,38,24,24 --limit 60
 ```
 
 | Heat | Power | Look at |

@@ -83,7 +83,7 @@ flowchart LR
     Only two have none: an `ISSUE_ID` is the number of GitHub, such as `#12`, and a `RUN_ID` begins with its time, then the ID that ran: `20260115-100000-PL-ESP32-Full`.
 
 !!! info "Names until v0.16"
-    Pipelines and boards had no letters: `Board-ESP32` was a board **and** a pipeline. The site shows older results with the names of today; only their `RUN_ID` stays, because it is the name of the folder. `lnxdev-pipeline run hello` still finds `PL-hello`.
+    Pipelines and boards had no letters: `Board-ESP32` was a board **and** a pipeline. The site shows older results with the names of today; only their `RUN_ID` stays, because it is the name of the folder. `lnxdev-cli run hello` still finds `PL-hello`.
 
     **On a server**, the installation renames the boards in `devices.toml`, their folders in `result/`, and the pipelines that come with this software. It keeps the old settings as `devices.toml.before-v0.17`. Pipelines of your own keep their names, so rename them yourself: the folder and the files in it.
 
@@ -136,7 +136,7 @@ flowchart LR
     | Started by | What happens |
     |---|---|
     | `delegate_work`, `collect_logs` | Wait in the line of the board |
-    | `lnxdev-pipeline`, `lnxdev-board-test` | Wait only with `--wait <seconds>`, [behind all others](tools/device-locks.md#commands-come-last), otherwise they are refused |
+    | `lnxdev-cli run` | Wait only with `--wait <seconds>`, [behind all others](tools/device-locks.md#commands-come-last), otherwise they are refused |
     | A GitHub issue | See [GitHub Issue-driven Workflow](tools/repeat-tests.md) |
 
 The folder of a job has only files, and the files of each repetition start with its number:
@@ -259,7 +259,7 @@ The name of a test starts with its kind:
 | **RUN_ID** | The server gives it at the start | Returned by `run_test`, `run_pipeline`, `build_project`, and `delegate_work` | - | Its own page |
 | **DV_ID** | The marker of a test in `mcp/pytest/` | `run_test("DV-ERC-001")` | With its `HW_ID` | [Hardware Results](tests/hardware-results.md) |
 | **BUG_ID** | Written after the analysis of a failed `CT_ID` or `DV_ID` | `report_bug`, `get_bugs` | `bug:` | [Patch Results](tests/patch-results.md); the answer to an issue names it |
-| **PATCH_ID** | Written for a `BUG_ID` | `propose_patch`, `apply_patch`, `update_patch`; for you, `lnxdev-patch` | `patch:`, to test it again | [Patch Results](tests/patch-results.md) |
+| **PATCH_ID** | Written for a `BUG_ID` | `propose_patch`, `apply_patch`, `update_patch`; for you, `lnxdev-cli patch` | `patch:`, to test it again | [Patch Results](tests/patch-results.md) |
 
 ### Folders
 

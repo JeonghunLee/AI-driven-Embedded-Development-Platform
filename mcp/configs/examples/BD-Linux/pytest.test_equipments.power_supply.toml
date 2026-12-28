@@ -1,5 +1,5 @@
 # Example "BD-Linux": switches the board on and off
-# Take it with: lnxdev-config --example BD-Linux --write
+# Take it with: lnxdev-cli config --example BD-Linux --write
 
 [equipment.psu-1]
 description = "Power supply"

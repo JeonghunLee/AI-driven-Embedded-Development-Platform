@@ -5,6 +5,7 @@ So a wrong answer of a small model cannot start a wrong command.
 """
 
 import re
+import time
 from collections import Counter
 from collections.abc import Callable
 from contextlib import AbstractContextManager
@@ -113,6 +114,7 @@ def finish_work(
     device: AbstractContextManager[None],
     run: Callable[[bool], PipelineReport],
     repeat: int,
+    interval: float,
     results: ResultFolder,
     build: SameBuild | None,
     config: LocalLlmConfig,
@@ -122,7 +124,9 @@ def finish_work(
     """Run the pipeline while holding the device (with build, only test again if nothing has changed), measure and summarize its failures, and commit if every run passed."""
     reports, stopped = [], ""
     with device:
-        for _ in range(repeat):
+        for number in range(repeat):
+            if number:
+                time.sleep(interval)
             try:
                 same_build = build is not None and build.check(bool(reports) and reports[-1].passed)
                 reports.append(run(same_build))

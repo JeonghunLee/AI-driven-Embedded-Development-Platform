@@ -38,7 +38,7 @@ output_dir = "{result}/*/drafts"  # * is a board, or no-board
 
 # What happens with a patch (PATCH_ID) for the source of the target board, in the project of [folders].
 [patches]
-approval = "ask"        # you approve each one: lnxdev-patch approve <PATCH_ID>. "auto": agents apply patches without asking
+approval = "ask"        # you approve each one: lnxdev-cli patch approve <PATCH_ID>. "auto": agents apply patches without asking
 apply = "source"        # change the source. "yocto": only add the patch as a file to a recipe, and name it in SRC_URI
 branch = true           # a new branch such as fix/pt-uart-001; false: the branch that is checked out
 commit = false          # true: commit the change and its page in patches/

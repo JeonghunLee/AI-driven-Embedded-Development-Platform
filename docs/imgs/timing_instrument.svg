@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 903 252" width="903" height="252" font-family="Roboto, Arial, sans-serif">
+<rect width="903" height="252" rx="6" fill="#ffffff"/>
+<line x1="104" y1="34" x2="104" y2="227" stroke="#e9ecef"/>
+<text x="104" y="242" fill="#495057" text-anchor="middle" font-weight="normal" font-size="12">0 s</text>
+<line x1="154" y1="34" x2="154" y2="227" stroke="#e9ecef"/>
+<text x="154" y="242" fill="#495057" text-anchor="middle" font-weight="normal" font-size="12">2 s</text>
+<line x1="204" y1="34" x2="204" y2="227" stroke="#e9ecef"/>
+<text x="204" y="242" fill="#495057" text-anchor="middle" font-weight="normal" font-size="12">4 s</text>
+<line x1="254" y1="34" x2="254" y2="227" stroke="#e9ecef"/>
+<text x="254" y="242" fill="#495057" text-anchor="middle" font-weight="normal" font-size="12">6 s</text>
+<line x1="304" y1="34" x2="304" y2="227" stroke="#e9ecef"/>
+<text x="304" y="242" fill="#495057" text-anchor="middle" font-weight="normal" font-size="12">8 s</text>
+<line x1="354" y1="34" x2="354" y2="227" stroke="#e9ecef"/>
+<text x="354" y="242" fill="#495057" text-anchor="middle" font-weight="normal" font-size="12">10 s</text>
+<line x1="404" y1="34" x2="404" y2="227" stroke="#e9ecef"/>
+<text x="404" y="242" fill="#495057" text-anchor="middle" font-weight="normal" font-size="12">12 s</text>
+<line x1="454" y1="34" x2="454" y2="227" stroke="#e9ecef"/>
+<text x="454" y="242" fill="#495057" text-anchor="middle" font-weight="normal" font-size="12">14 s</text>
+<line x1="504" y1="34" x2="504" y2="227" stroke="#e9ecef"/>
+<text x="504" y="242" fill="#495057" text-anchor="middle" font-weight="normal" font-size="12">16 s</text>
+<line x1="554" y1="34" x2="554" y2="227" stroke="#e9ecef"/>
+<text x="554" y="242" fill="#495057" text-anchor="middle" font-weight="normal" font-size="12">18 s</text>
+<line x1="604" y1="34" x2="604" y2="227" stroke="#e9ecef"/>
+<text x="604" y="242" fill="#495057" text-anchor="middle" font-weight="normal" font-size="12">20 s</text>
+<line x1="654" y1="34" x2="654" y2="227" stroke="#e9ecef"/>
+<text x="654" y="242" fill="#495057" text-anchor="middle" font-weight="normal" font-size="12">22 s</text>
+<line x1="704" y1="34" x2="704" y2="227" stroke="#e9ecef"/>
+<text x="704" y="242" fill="#495057" text-anchor="middle" font-weight="normal" font-size="12">24 s</text>
+<line x1="754" y1="34" x2="754" y2="227" stroke="#e9ecef"/>
+<text x="754" y="242" fill="#495057" text-anchor="middle" font-weight="normal" font-size="12">26 s</text>
+<line x1="804" y1="34" x2="804" y2="227" stroke="#e9ecef"/>
+<text x="804" y="242" fill="#495057" text-anchor="middle" font-weight="normal" font-size="12">28 s</text>
+<line x1="854" y1="34" x2="854" y2="227" stroke="#e9ecef"/>
+<text x="854" y="242" fill="#495057" text-anchor="middle" font-weight="normal" font-size="12">30 s</text>
+<text x="90" y="24" fill="#1c7ed6" text-anchor="end" font-weight="bold" font-size="15">PL-A</text>
+<rect x="104" y="8" width="425" height="200" fill="#1c7ed6" fill-opacity="0.08"/>
+<text x="316.5" y="25" fill="#1c7ed6" text-anchor="middle" font-weight="bold" font-size="14">RUN 1</text>
+<rect x="654" y="8" width="200" height="200" fill="#1c7ed6" fill-opacity="0.08"/>
+<text x="754" y="25" fill="#1c7ed6" text-anchor="middle" font-weight="bold" font-size="14">RUN 2</text>
+<rect x="104" y="42" width="125" height="28" fill="#a5d1f5"/>
+<text x="166.5" y="61" fill="#212529" text-anchor="middle" font-weight="normal" font-size="14">build</text>
+<path d="M104 70 H104 V42 H229 V70 H879" fill="none" stroke="#1c7ed6" stroke-width="2"/>
+<rect x="10" y="43" width="82" height="26" rx="4" fill="#495057"/>
+<text x="51" y="61" fill="#ffffff" text-anchor="middle" font-weight="bold" font-size="14">Server</text>
+<rect x="229" y="84" width="100" height="28" fill="#a5d1f5"/>
+<text x="279" y="103" fill="#212529" text-anchor="middle" font-weight="normal" font-size="14">flash</text>
+<rect x="379" y="84" width="75" height="28" fill="#a5d1f5"/>
+<text x="416.5" y="103" fill="#212529" text-anchor="middle" font-weight="normal" font-size="14">boot</text>
+<rect x="454" y="84" width="75" height="28" fill="#a5d1f5"/>
+<text x="491.5" y="103" fill="#212529" text-anchor="middle" font-weight="normal" font-size="14">measure</text>
+<rect x="704" y="84" width="75" height="28" fill="#a5d1f5"/>
+<text x="741.5" y="103" fill="#212529" text-anchor="middle" font-weight="normal" font-size="14">boot</text>
+<rect x="779" y="84" width="75" height="28" fill="#a5d1f5"/>
+<text x="816.5" y="103" fill="#212529" text-anchor="middle" font-weight="normal" font-size="14">measure</text>
+<path d="M104 112 H229 V84 H329 V112 H379 V84 H454 V112 H454 V84 H529 V112 H704 V84 H779 V112 H779 V84 H854 V112 H879" fill="none" stroke="#1c7ed6" stroke-width="2"/>
+<rect x="10" y="85" width="82" height="26" rx="4" fill="#495057"/>
+<text x="51" y="103" fill="#ffffff" text-anchor="middle" font-weight="bold" font-size="14">BD-A</text>
+<rect x="454" y="126" width="75" height="28" fill="#a5d1f5"/>
+<text x="491.5" y="145" fill="#212529" text-anchor="middle" font-weight="normal" font-size="14">measure</text>
+<rect x="779" y="126" width="75" height="28" fill="#a5d1f5"/>
+<text x="816.5" y="145" fill="#212529" text-anchor="middle" font-weight="normal" font-size="14">measure</text>
+<path d="M104 154 H454 V126 H529 V154 H779 V126 H854 V154 H879" fill="none" stroke="#1c7ed6" stroke-width="2"/>
+<rect x="10" y="127" width="82" height="26" rx="4" fill="#495057"/>
+<text x="51" y="145" fill="#ffffff" text-anchor="middle" font-weight="bold" font-size="14">digilent</text>
+<line x1="329" y1="34" x2="329" y2="174" stroke="#e8590c" stroke-dasharray="4 3"/>
+<line x1="379" y1="34" x2="379" y2="174" stroke="#e8590c" stroke-dasharray="4 3"/>
+<path d="M329 168 H379 M336 164 L329 168 L336 172 M372 164 L379 168 L372 172" fill="none" stroke="#e8590c" stroke-width="2"/>
+<text x="354" y="186" fill="#e8590c" text-anchor="middle" font-weight="bold" font-size="11">PAUSE IN RUN</text>
+<text x="354" y="200" fill="#e8590c" text-anchor="middle" font-weight="bold" font-size="12">2 s</text>
+<line x1="654" y1="34" x2="654" y2="174" stroke="#e8590c" stroke-dasharray="4 3"/>
+<line x1="704" y1="34" x2="704" y2="174" stroke="#e8590c" stroke-dasharray="4 3"/>
+<path d="M654 168 H704 M661 164 L654 168 L661 172 M697 164 L704 168 L697 172" fill="none" stroke="#e8590c" stroke-width="2"/>
+<text x="679" y="186" fill="#e8590c" text-anchor="middle" font-weight="bold" font-size="11">PAUSE IN RUN</text>
+<text x="679" y="200" fill="#e8590c" text-anchor="middle" font-weight="bold" font-size="12">2 s</text>
+<line x1="529" y1="34" x2="529" y2="174" stroke="#9c36b5" stroke-dasharray="4 3"/>
+<line x1="654" y1="34" x2="654" y2="174" stroke="#9c36b5" stroke-dasharray="4 3"/>
+<path d="M529 168 H654 M536 164 L529 168 L536 172 M647 164 L654 168 L647 172" fill="none" stroke="#9c36b5" stroke-width="2"/>
+<text x="591.5" y="186" fill="#9c36b5" text-anchor="middle" font-weight="bold" font-size="11">RUN INTERVAL</text>
+<text x="591.5" y="200" fill="#9c36b5" text-anchor="middle" font-weight="bold" font-size="12">5 s</text>
+<path d="M104 222 H889 m-8 -5 l8 5 l-8 5" fill="none" stroke="#495057" stroke-width="2"/>
+<text x="90" y="227" fill="#495057" text-anchor="end" font-weight="bold" font-size="13">Time</text>
+</svg>

@@ -76,7 +76,7 @@ The page of each server has four sections for its settings, with the values that
 After a change, run this on the server, so that the page shows it:
 
 ```bash
-lnxdev-config --server --publish
+lnxdev-cli config --server --publish
 ```
 
 !!! danger "Never on the page"
@@ -117,18 +117,18 @@ flowchart LR
 | Update it later | Nothing: the next published result does it |
 | Take the saved settings, for example after a new installation | See [Saved Settings](#saved-settings) |
 | Add a pipeline | Create its folder in `mcp/pipeline_runner` |
-| Add a board or an instrument | Add it to `mcp/configs`, for example with `lnxdev-config --write` |
+| Add a board or an instrument | Add it to `mcp/configs`, for example with `lnxdev-cli config --write` |
 
 See what would be sent. This sends nothing:
 
 ```bash
-lnxdev-config --server
+lnxdev-cli config --server
 ```
 
 Send it at once, for example after an installation or a new name:
 
 ```bash
-lnxdev-config --server --publish
+lnxdev-cli config --server --publish
 ```
 
 !!! warning "One name for each server"
@@ -146,7 +146,7 @@ Each server also saves its **settings files and its own pipelines** on its own [
 ```mermaid
 flowchart LR
     OLD["Server-JH <br/> mcp/configs"] -->|"without private values"| DB[("db_result_00 <br/> settings")]
-    DB -->|"lnxdev-config --restore"| NEW["New installation <br/> mcp/configs"]
+    DB -->|"lnxdev-cli config --restore"| NEW["New installation <br/> mcp/configs"]
     YOU["You"] -->|"private values"| NEW
 
     classDef entry fill:#1c7ed633,stroke:#1c7ed6,stroke-width:2px
@@ -162,14 +162,14 @@ flowchart LR
 2. Look at the saved settings. This changes nothing.
 
     ```bash
-    lnxdev-config --restore Server-JH --repository JeonghunLee/AI-driven-Embedded-Development-Platform
+    lnxdev-cli config --restore Server-JH --repository JeonghunLee/AI-driven-Embedded-Development-Platform
     ```
 
 3. Take them, then set the private values that the command names.
 
     ```bash
-    lnxdev-config --restore Server-JH --repository JeonghunLee/AI-driven-Embedded-Development-Platform --write
-    lnxdev-config --check
+    lnxdev-cli config --restore Server-JH --repository JeonghunLee/AI-driven-Embedded-Development-Platform --write
+    lnxdev-cli config --check
     ```
 
 | Setting | On the DB Branch |
@@ -178,7 +178,7 @@ flowchart LR
 | Serial port, `serial_number`, `ssh`, network addresses | **Only the name**, such as `# private: serial`. A serial port is found again if the board names its instrument in `equipments` and it is connected |
 | `allow_outputs`, and `hil` of `[issues]` | **Only the name**: decide again on the new server whether programs may drive pins and use real boards |
 | **Own pipelines**: settings, steps, and README | **Saved** with `publish_details = true`, because each server has other ones. Those of the repository come with the installation |
-| A pipeline with an address, an account, or a password in its files | Not saved; `lnxdev-config --server` names it |
+| A pipeline with an address, an account, or a password in its files | Not saved; `lnxdev-cli config --server` names it |
 | Comments in the settings, tokens, SSH keys | Never |
 
 ??? note "Nothing is lost"

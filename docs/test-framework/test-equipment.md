@@ -54,7 +54,7 @@ flowchart LR
 | **[Power Supply](#power-supply)** | Switches a board, and measures its current | `CT-BENCH-001`, `003` | **Yes** | **Yes**, not tried with a real one yet |
 | **[Multimeter](#multimeter)** | One exact value | `CT-BENCH-005` | **Yes** | **Yes**, not tried with a real one yet |
 | **[Bench](#bench)** | A board with several of these instruments | `CT-BENCH-*` | **Yes** | **Yes**, not tried with real ones yet |
-| **[Thermal Camera](../hardware/board.md#thermal-camera)** | **Heat inspection of the PCB**: hot spots and parts that get too warm | `CT-THERMAL-*` | **Yes** | Not yet; images from a file with `lnxdev-thermal` |
+| **[Thermal Camera](../hardware/board.md#thermal-camera)** | **Heat inspection of the PCB**: hot spots and parts that get too warm | `CT-THERMAL-*` | **Yes** | Not yet; images from a file with `lnxdev-cli thermal` |
 | **[Wi-Fi Sniffer](#wi-fi-sniffer)** | What the board really sends by radio, how strong, and how often again | `CT-SNIFFER-*` | **Yes** | **Yes**: passed with an ESP32 and an ESP32-S3 |
 | **[FPGA](#fpga)** | Logic that you program yourself | `CT-FPGA-*` | **Yes** | Not yet |
 

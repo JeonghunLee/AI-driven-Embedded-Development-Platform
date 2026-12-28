@@ -1,8 +1,8 @@
 # CI_ID and CD_ID: how the source is built and verified, and onto which board a build is brought.
 #
-#     lnxdev-pipeline run CI-HELLO-001            # build and verify, and keep the build
-#     lnxdev-pipeline run CD-HELLO-001            # the newest kept build onto its board
-#     lnxdev-pipeline run CD-HELLO-001@6a48ae7    # the build of this commit
+#     lnxdev-cli run CI-HELLO-001            # build and verify, and keep the build
+#     lnxdev-cli run CD-HELLO-001            # the newest kept build onto its board
+#     lnxdev-cli run CD-HELLO-001@6a48ae7    # the build of this commit
 #
 # In the script of a pipeline: step build --ci CI-HELLO-001, and step flash --cd CD-HELLO-001
 #

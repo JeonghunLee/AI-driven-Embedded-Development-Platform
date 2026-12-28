@@ -18,6 +18,7 @@ saleae = ["logic2-automation>=2.4,<3"]  # only with a Saleae logic analyzer
 [project.scripts]
 lnxdev-agent_mcp = "main_mcp.server:main"
 lnxdev-main_mcp = "main_mcp.main_mcp:main"
+lnxdev-cli = "sub_mcp.cli.cli:main"
 lnxdev-config = "main_mcp.make_config:main"
 lnxdev-pipeline = "pipeline_runner.pipeline_cli:main"
 lnxdev-board-test = "sub_mcp.boards.board_test:main"

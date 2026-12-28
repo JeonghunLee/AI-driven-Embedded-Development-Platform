@@ -18,7 +18,7 @@ pytest/
 └── test_cases/          # tests: test_fixture_001_uart_timing.py
 ```
 
-The AI agent runs them with `run_test`, and lists all of them with `get_test_list`. The command `lnxdev-board-test run "CT-FTDI-*"` is only for a quick try: it comes after all agents and issues.
+The AI agent runs them with `run_test`, and lists all of them with `get_test_list`. The command `lnxdev-cli run "CT-FTDI-*"` is only for a quick try: it comes after all agents and issues.
 Instruments for `hil` and your own groups are in `tests.toml`. As one step of a pipeline:
 
 ```bash

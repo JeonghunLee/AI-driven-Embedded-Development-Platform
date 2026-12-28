@@ -289,7 +289,7 @@ def lock_device(
 
     Fails at once if the device is in use. Call again while holding the lock to extend it.
     The lock is released by unlock_device, at the timeout, or when this connection closes.
-    In a terminal, reserve a device with: lnxdev-main_mcp use <device> <command>
+    In a terminal, reserve a device with: lnxdev-cli use <device> <command>
 
     Give the name of a project folder, such as project-main, to reserve the project before you change it: builds and
     pipelines of other agents are then refused there. Give issue-<number>, such as issue-104, before you analyze a GitHub
@@ -818,7 +818,7 @@ def run_pipeline(
 
     If the pipeline uses a device, call lock_device first, with a timeout that covers the whole run.
     A run locks the instruments that it uses itself. Continue with other work, or run pipelines for other devices,
-    and call get_pipeline_result later. Use this, not the command lnxdev-pipeline: a command stops when an agent or an issue needs its board.
+    and call get_pipeline_result later. Use this, not the command lnxdev-cli run: a command stops when an agent or an issue needs its board.
     """
     config = select_board(select_worktree(load_pipeline(pipeline), worktree), board)
     results = pipeline_runs.result_folder(config, load_result_dir())
@@ -893,7 +893,7 @@ def run_test(
     test_id: Annotated[str, Field(description="A CT_ID such as CT-UART-001, a DV_ID such as DV-ERC-001, a group such as CT-UART-*, or a group of tests.toml")],
     fixture_mode: Annotated[Literal["mock", "hil"], Field(description="hil uses real hardware: ask the user first")] = "mock",
     repeat: Annotated[int, Field(ge=1, le=1000, description="Number of runs, to find rare failures")] = 1,
-    interval_seconds: Annotated[float, Field(ge=0, le=3600, description="Pause between two runs; 0 is as fast as possible. Compare both to find out whether a failure depends on the speed")] = 0,
+    sec_run_interval: Annotated[float | None, Field(ge=0, le=3600, description="Pause between two runs; 0 is as fast as possible. None: sec_run_interval of tests.toml. Compare both to find out whether a failure depends on the speed")] = None,
     wait_seconds: Annotated[float, Field(ge=0, le=50, description="Wait this long for the result")] = 0,
 ) -> TestResult:
     """Run one test or a group in the background, once or repeatedly. It builds and flashes nothing.
@@ -901,7 +901,9 @@ def run_test(
     It locks the instruments that it uses itself. Continue with other work, and call get_test_result later.
     For several steps one after another, such as build, flash, and test, use run_pipeline.
     """
-    return test_jobs.result(test_jobs.start(load_tests(test_id, fixture_mode), repeat, interval_seconds), wait_seconds)
+    config = load_tests(test_id, fixture_mode)
+    interval = config.sec_run_interval if sec_run_interval is None else sec_run_interval
+    return test_jobs.result(test_jobs.start(config, repeat, interval), wait_seconds)
 
 
 @mcp.tool(annotations=ToolAnnotations(read_only_hint=True))
@@ -1052,6 +1054,9 @@ def delegate_work(
     continuous: Annotated[
         bool, Field(description="Build and flash once, and only test again while the source stays the same")
     ] = False,
+    sec_run_interval: Annotated[
+        float | None, Field(ge=0, le=600, description="Pause between two runs, in which the device stays locked; 0 is as fast as possible. None: sec_run_interval of the pipeline. Compare both to find out whether a failure depends on the speed")
+    ] = None,
     commit: Annotated[bool, Field(description="Commit the current changes of the worktree if every run passes")] = False,
     push: Annotated[bool, Field(description="Also push the branch. Needs commit")] = False,
     priority: Annotated[Priority, Field(description="For the summary and the commit message, in a priority queue")] = "normal",
@@ -1077,7 +1082,8 @@ def delegate_work(
 
     results = pipeline_runs.result_folder(config, load_result_dir())
 
-    results.planned = repeat
+    interval = config.sec_run_interval if sec_run_interval is None else sec_run_interval
+    results.planned, results.interval = repeat, interval
     build = SameBuild(config.directory, config.variables.get("PATH")) if continuous else None
 
     def run(same_build: bool) -> PipelineReport:
@@ -1095,7 +1101,7 @@ def delegate_work(
 
     def work() -> WorkResult:
         try:
-            return finish_work(ticket, device, run, repeat, results, build, llm, changes, push)
+            return finish_work(ticket, device, run, repeat, interval, results, build, llm, changes, push)
         finally:
             results.discard()
 
@@ -1171,7 +1177,7 @@ def propose_patch(
 ) -> Patch:
     """Record a recommended fix for a bug (PATCH_ID). It changes no source.
 
-    Look at "state" of the answer. "proposed": show the patch to the user, who approves it with lnxdev-patch approve <PATCH_ID>, and
+    Look at "state" of the answer. "proposed": show the patch to the user, who approves it with lnxdev-cli patch approve <PATCH_ID>, and
     wait. "approved": the settings of the server allow patches without asking. Then use apply_patch.
 
     The project gets patches/<PATCH_ID>.md with the bug, its tests, and the analysis, and <PATCH_ID>.diff. Commit them together with the change.
@@ -1225,11 +1231,11 @@ def update_patch(
 ) -> Patch:
     """Record what happened to a patch. Change the source of the target only while its patch is approved.
 
-    Never run lnxdev-patch approve yourself, and never change [patches] in server.toml: both are only for the user.
+    Never run lnxdev-cli patch approve yourself, and never change [patches] in server.toml: both are only for the user.
     """
     if state == "approved":
         if load_patches_config().approval != "auto":
-            raise ToolError(f"Only the user can approve {patch_id}. Show the patch to the user, who approves it in a terminal with: lnxdev-patch approve {patch_id}")
+            raise ToolError(f"Only the user can approve {patch_id}. Show the patch to the user, who approves it in a terminal with: lnxdev-cli patch approve {patch_id}")
         reason = AUTOMATIC
     return _records().update_patch(patch_id, state, reason, run_id, commit, _agent(ctx))
 

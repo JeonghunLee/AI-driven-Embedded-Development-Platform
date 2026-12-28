@@ -35,7 +35,7 @@ A **VS Code Task** is a command of this repository that you start from a menu in
 | Group | Tasks | What for | When |
 |---|---|---|---|
 | **[Setup Tasks](#setup-tasks)** | `This: Setup-1: ...` to `Server: Setup-5: ...` | Install the server, then [check it](#check-the-installation) | Once, and again for an update |
-| [Server Tasks](#server-tasks) | `Server: Main MCP: ...`, `Server: Board Test: ...`, `Server: Pipeline: ...` | Use the installed server | Every day |
+| [Server Tasks](#server-tasks) | `Server: CLI: ...`, `Server: Main MCP: ...`, `Server: Patch: ...` | Use the installed server | Every day |
 | [Documentation Tasks](#documentation-tasks) | `This: Mkdocs: ...` | Read and check this site | When you read or write pages |
 | [Development Tasks](#development-tasks) | `This: Test: ...`, `This: Firmware: ...` | Change the source of this server | Only for developers |
 
@@ -86,11 +86,12 @@ Run them in the VS Code window **on your PC**, in this order:
 !!! info "The server is a Linux server"
     The installation goes only through SSH, to a Linux computer with Ubuntu. For a trial without one, Ubuntu in WSL also works if it has an [SSH server](#connect-an-agent), and is installed in the same way. WSL has limits that a real server does not have, for example with USB, see [Why Linux](why-linux.md).
 
-Two more Setup Tasks are only for special cases:
+Three more Setup Tasks are only for special cases:
 
 | Task | Only if | Run it in |
 |---|---|---|
 | `Server: Setup-5: GitHub SSH Key` | The local LLM commits and pushes, see [Server to GitHub](#server-to-github) | Window on the server |
+| `This: Setup: Attach USB to WSL` | The server is WSL on this PC. After each restart it gives [your USB devices](why-linux.md#commands-that-only-wsl-needs) to WSL | Window on your PC, Windows |
 | `This: Setup: Install venv on this` | You change the source of this server. It creates `.venv` and runs the tests; it does **not** install the server. On Windows it only creates `.venv`, for the documents | Linux, WSL, or Windows |
 
 ### Tools for the Tests
@@ -105,9 +106,9 @@ Then open a second VS Code window **on the server**, with **Remote-SSH: Connect 
 
 | Order | Check | Task | You should see |
 |---|---|---|---|
-| **4** | **The Main MCP runs** | `Server: Main MCP: Status` | `The Main MCP is running`, and `idle` for your boards |
-| **5** | A test works, without hardware | `Server: Board Test: Run` with `CT-UART-001` | `0 of 1 runs failed` |
-| **6** | A whole pipeline works | `Server: Pipeline: Run` with `PL-hello` | `passed` for every step; needs the tools of the [Virtual Board](tools/virtual-board.md) |
+| **4** | **The Main MCP runs** | `Server: CLI: Status` | `The Main MCP is running`, and `idle` for your boards |
+| **5** | A test works, without hardware | `Server: CLI: Run` with `CT-UART-001` | `0 of 1 runs failed` |
+| **6** | A whole pipeline works | `Server: CLI: Run` with `PL-hello` | `passed` for every step; needs the tools of the [Virtual Board](tools/virtual-board.md) |
 | **7** | The agent is connected | No task: `claude mcp list` on your PC | `lnxdev` with `Connected` |
 
 | You see | Cause | What to do |
@@ -116,7 +117,7 @@ Then open a second VS Code window **on the server**, with **Remote-SSH: Connect 
 | `Python 3.11 or later with venv is required` | It is missing on the server | `sudo apt install python3 python3-venv` on the server |
 | The Main MCP does not run | The service has stopped | `Server: Main MCP: Log` shows why, then `Server: Main MCP: Restart` |
 | `get_kernel_log` may not read the messages of the kernel | Ubuntu allows `dmesg` only for administrators. WSL does not have this limit | [Allow it](linux-analysis.md#dmesg), if you want the agent to see them |
-| `error` for a board or an instrument | The cable or a program is missing; the reason is in the same line | Connect or install it, then `Server: Main MCP: Status` again |
+| `error` for a board or an instrument | The cable or a program is missing; the reason is in the same line | Connect or install it, then `Server: CLI: Status` again |
 | `lnxdev` is missing or not connected | The agent is not registered, or uses an old path | [Connect an Agent](#connect-an-agent) again, and start a new conversation |
 
 !!! tip "More checks"
@@ -137,15 +138,14 @@ They use the installed server. Run them in the window **on the server**:
 
 | Task | What it does | Terminal |
 |---|---|---|
-| **`Server: Main MCP: Status`** | Shows what is in use, by whom, and what has an error | `lnxdev-main_mcp status` |
+| **`Server: CLI: Status`** | Shows what is in use, by whom, and what has an error | `lnxdev-cli status` |
 | `Server: Main MCP: Restart` | Restarts the service, for example after a change of `lock_dir` | `systemctl --user restart lnxdev-main_mcp` |
 | `Server: Main MCP: Log` | Shows the last 50 lines of the service | `journalctl --user -u lnxdev-main_mcp -n 50` |
-| `Server: Board Test: List` | Shows all [tests](pytest_framework.md) and your own groups | `lnxdev-board-test list` |
-| **`Server: Board Test: Run`** | Asks for a CT_ID and the number of runs, and runs it without hardware (`mock`) | `lnxdev-board-test run CT-UART-001` |
-| `Server: Pipeline: List` | Shows the [pipelines](tools/pipeline.md) and their steps | `lnxdev-pipeline list` |
-| **`Server: Pipeline: Run`** | Asks for a pipeline and the number of runs, and runs it | `lnxdev-pipeline run PL-hello` |
+| `Server: CLI: List` | Shows all [pipelines](tools/pipeline.md) with their steps, `CI_ID`s, `CD_ID`s, [tests](pytest_framework.md), and your own groups | `lnxdev-cli list` |
+| **`Server: CLI: Run`** | Asks for an ID and the number of runs, and runs it. Tests run without hardware (`mock`) | `lnxdev-cli run PL-hello` |
+| `Server: Patch: List`, `Approve` | Shows the [patches](code-modification/patch.md) that wait, and approves one | `lnxdev-cli patch list` |
 
-`Server: Board Test: Run` and `Server: Pipeline: Run` are commands, so they [come last](tools/device-locks.md#commands-come-last): they stop when an AI agent or a GitHub issue needs their board.
+`Server: CLI: Run` is a command, so it [comes last](tools/device-locks.md#commands-come-last): it stops when an AI agent or a GitHub issue needs its board. If the board is in use, it says [by whom and since when](specification/cli.md#if-something-is-in-use).
 
 ### Documentation Tasks
 
@@ -206,7 +206,7 @@ The same installation in a terminal, without VS Code. You clone this repository 
 |---|---|
 | Installs the server | In `~/.local/share/lnxdev-mcp`, with its commands in `~/.local/bin` |
 | Creates the workspace | With the files of `mcp/` in this repository. An update replaces only files that nobody has changed on the server |
-| Creates `devices.toml` and `server.toml` | Only if there is no `devices.toml`; `~/.config/lnxdev-mcp/devices.toml` is a link to it |
+| Creates `devices.toml` and `server.toml` | Only if there is no `devices.toml`; `~/.config/lnxdev-mcp/devices.toml` is a link to it. If you have deleted the workspace, both are made again |
 | **Starts the Main MCP** | As the service `lnxdev-main_mcp` of your account; `systemd` restarts it when it is dead. With `--no-service` it is not started |
 
 !!! tip "Update"

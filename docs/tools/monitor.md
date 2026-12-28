@@ -70,7 +70,7 @@ flowchart LR
     The same is true if the **Main MCP** itself ends: a job that it can have started is not done twice. Look at the state of the board, and start the job again yourself.
 
 !!! example "Screen: a serial port was missing for 10 seconds"
-    A part of `lnxdev-main_mcp status`, after the port is back. It was tried with a pretended port, not with a real cable:
+    A part of `lnxdev-cli status`, after the port is back. It was tried with a pretended port, not with a real cable:
 
     ```text
     Sub MCPs:

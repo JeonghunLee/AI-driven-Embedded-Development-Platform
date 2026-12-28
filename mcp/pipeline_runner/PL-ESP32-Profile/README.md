@@ -7,7 +7,7 @@ Measures memory, tasks, and functions of the real ESP32, from the outside to the
 Ask the AI agent to run `PL-ESP32-Profile`. In a terminal, where it comes after all agents and issues:
 
 ```bash
-lnxdev-pipeline run PL-ESP32-Profile --approved
+lnxdev-cli run PL-ESP32-Profile --approved
 ```
 
 ## Steps

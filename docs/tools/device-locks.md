@@ -12,7 +12,7 @@
     | Who uses the device | Status in `get_mcp_status` | Who may start |
     |---|---|---|
     | Nobody | `idle` | The first one who asks |
-    | An agent with `lock_device`, `lnxdev-main_mcp use`, or a test with `hil` | `busy` | Nobody else |
+    | An agent with `lock_device`, `lnxdev-cli use`, or a test with `hil` | `busy` | Nobody else |
     | A pipeline | `pipeline` | Nobody else |
     | Nobody, but a tool or a cable is missing | `error` | It can be reserved, but the job will probably fail |
 
@@ -73,6 +73,17 @@ flowchart LR
 !!! question "Why the project as well?"
     Two builds in one folder overwrite each other's files. Then a board can get the firmware of **another** request, and its test says nothing. This can happen although the boards are different.
 
+Everywhere that two jobs could meet:
+
+| Place | Can two jobs disturb each other? | What the server does |
+|---|---|---|
+| **[Target board](../target-board.md)** | **Yes** | One job at a time, for all its runs |
+| **[Test equipment](../test-framework/test-equipment.md)** | **Yes**: one connection and one setting | One job at a time. A board and an instrument that are the same hardware count as one |
+| **[Test interfaces](../test-framework/test-interface.md)**: UART, USB, JTAG | **Yes**, they belong to the board | Reserved with the board or the adapter. In `mock`, nothing is reserved |
+| **[Test tools](../test-framework/test-tools.md)** | No: each job has its own process, files, and ports | Nothing |
+| **[Profilers](../test-framework/profiler.md)** | **Only `ftrace`**: the kernel has one buffer, so a second recording is empty and cuts off the first one | One step at a time; another one waits up to 10 minutes. Other profilers run side by side, but a busy server makes their times longer |
+| **Source of the target board** | Only while it is **built**. It is changed only with [patches](../code-modification/patch.md) | The project is reserved for the build |
+
 A job that only tests does not reserve the project. A `CD_ID` alone does not either: it takes a [build that CI has kept](../pipeline/cd.md).
 
 ### If It Is in Use
@@ -95,7 +106,7 @@ What a second job does while the first one runs:
 ### Commands Come Last
 
 !!! warning "Commands are not recommended"
-    Use an **AI agent** or a **GitHub issue**. `lnxdev-pipeline` and `lnxdev-board-test` are only for a quick try in a terminal and for `cron`.
+    Use an **AI agent** or a **GitHub issue**. `lnxdev-cli run` is only for a quick try in a terminal and for `cron`.
 
 The **CLI MCP** is the Sub MCP of these commands. An agent or an issue never has to wait until a long command is finished:
 
@@ -111,19 +122,19 @@ The stopped run does not count in the statistics.
 
 | Command | An agent or an issue needs its device |
 |---|---|
-| `lnxdev-pipeline`, `lnxdev-board-test` | It stops, as above |
-| `lnxdev-main_mcp use` | **It is not stopped**, because nobody knows whether its program is just writing the flash. The agent is told who uses the device |
+| `lnxdev-cli run` | It stops, as above |
+| `lnxdev-cli use` | **It is not stopped**, because nobody knows whether its program is just writing the flash. The agent is told who uses the device |
 
 `get_mcp_status` shows the running and the waiting commands as `CLI MCP`. It has no process of its own: the command itself does the work, so its output and ++ctrl+c++ stay in the terminal.
 
 ### Commands That Do Not Ask
 
-A command that starts with `lnxdev-` asks the Main MCP. `make` or `openocd` does not. Start it with [`lnxdev-main_mcp use`](#use-from-a-terminal), then it does:
+A command that starts with `lnxdev-` asks the Main MCP. `make` or `openocd` does not. Start it with [`lnxdev-cli use`](#use-from-a-terminal), then it does:
 
 | Typed directly | What the Main MCP can do |
 |---|---|
 | A program that opens the board: `openocd`, `minicom`, `idf.py flash` | It sees in Linux that the port is open, shows `busy` with the name of the program, and gives the board to nobody |
-| A build: `make`, `idf.py build` | **Nothing.** A build opens no port, so nobody can see that it runs. Always use `lnxdev-main_mcp use project-main make` |
+| A build: `make`, `idf.py build` | **Nothing.** A build opens no port, so nobody can see that it runs. Always use `lnxdev-cli use project-main make` |
 
 !!! warning "Limits"
     The Main MCP looks at the ports only when a job wants the board and when somebody reads the status. It does not see the programs of another Linux account, such as `root`, and it cannot stop a program that starts in the middle of a job.
@@ -238,7 +249,7 @@ flowchart LR
 | `lnxdev-mcp-issues` | The test or pipeline itself | It waits in line for up to 10 minutes, then the issue is tried again at the next start | After the last run |
 | `collect_logs` with a serial port | The Sub Agent | It waits, as above | After listening for `uart_seconds` |
 | `run_pipeline`, `run_gdb`, and other device tools | The AI Agent, with `lock_device` | `lock_device` fails at once | `unlock_device` |
-| `lnxdev-pipeline`, `lnxdev-board-test`, `lnxdev-main_mcp use` | The command itself, also the instruments | It ends at once, or waits with `--wait`, [behind all others](#commands-come-last) | After the last run, or when an agent or issue needs it |
+| `lnxdev-cli run`, `lnxdev-cli use` | The command itself, also the instruments | It ends at once, or waits with `--wait`, [behind all others](#commands-come-last) | After the last run, or when an agent or issue needs it |
 
 A pipeline locks its **instruments** itself in all three cases: with the command, `delegate_work`, and `run_pipeline`.
 
@@ -298,7 +309,7 @@ All of them are on the server in `~/workspace/mcp/configs/`. The [installation](
 Connect the devices, and ask the server. This only looks and writes nothing:
 
 ```bash
-lnxdev-config                    # USB adapters and instruments, and the entries for them
+lnxdev-cli config                    # USB adapters and instruments, and the entries for them
 ls -l /dev/serial/by-id/         # serial ports, with names that stay the same
 lsusb                            # vendor:product of each USB device, for usb_id
 ```
@@ -312,17 +323,17 @@ Take the way that fits your server:
 
 | Your server | Way |
 |---|---|
-| It is like one of the examples | `lnxdev-config --example`, then change the values that it names |
-| USB adapters and instruments are connected | `lnxdev-config --write` finds them and adds their entries |
+| It is like one of the examples | `lnxdev-cli config --example`, then change the values that it names |
+| USB adapters and instruments are connected | `lnxdev-cli config --write` finds them and adds their entries |
 | Anything else | Write the entry by hand, with the tabs below |
 
 ```bash
-lnxdev-config --example                                    # list: BD-ESP32, BD-Linux, BD-Bench, ...
-lnxdev-config --example BD-ESP32                           # only show
-lnxdev-config --example BD-ESP32 --write                   # add it
-lnxdev-config --write --board BD-ESP32=/dev/ttyUSB1        # add a board with its UART
-lnxdev-config --supported                                  # which boards, chips, and instruments are known
-lnxdev-config --product ft2232=ESP-Prog                    # say what a new FTDI chip is built into
+lnxdev-cli config --example                                    # list: BD-ESP32, BD-Linux, BD-Bench, ...
+lnxdev-cli config --example BD-ESP32                           # only show
+lnxdev-cli config --example BD-ESP32 --write                   # add it
+lnxdev-cli config --write --board BD-ESP32=/dev/ttyUSB1        # add a board with its UART
+lnxdev-cli config --supported                                  # which boards, chips, and instruments are known
+lnxdev-cli config --product ft2232=ESP-Prog                    # say what a new FTDI chip is built into
 ```
 
 None of them changes an entry that exists. An example also adds its pipeline in `mcp/pipeline_runner/`.
@@ -422,8 +433,8 @@ None of them changes an entry that exists. An example also adds its pipeline in 
 ### Step 3: Check
 
 ```bash
-lnxdev-config --check            # is each board and instrument in the settings connected?
-lnxdev-main_mcp status           # is it free, and is something missing?
+lnxdev-cli config --check            # is each board and instrument in the settings connected?
+lnxdev-cli status           # is it free, and is something missing?
 ```
 
 Changes apply to the next call; nothing has to be restarted. An agent sees the same with `get_devices` and `get_mcp_status`.
@@ -489,24 +500,24 @@ An adapter that is only the UART of a board needs no entry of its own: `serial` 
 
 <br/>
 
-`lnxdev-main_mcp use` reserves a device or a project, runs a command, and releases it when the command has ended:
+`lnxdev-cli use` reserves a device or a project, runs a command, and releases it when the command has ended:
 
 ```bash
-lnxdev-main_mcp use --wait 600 BD-ESP32 python -m pytest tests/hil
-lnxdev-main_mcp use --wait 600 project-main make
+lnxdev-cli use --wait 600 BD-ESP32 python -m pytest tests/hil
+lnxdev-cli use --wait 600 project-main make
 ```
 
 | Goal | Command |
 |---|---|
-| **See what is in use, by whom, who waits, and which Sub MCPs are free** | `lnxdev-main_mcp status` |
-| Reserve a device for one command | `lnxdev-main_mcp use BD-ESP32 openocd -f BD-ESP32.cfg` |
-| Reserve a project for one build | `lnxdev-main_mcp use project-main make` |
+| **See what is in use, by whom, who waits, and which Sub MCPs are free** | `lnxdev-cli status` |
+| Reserve a device for one command | `lnxdev-cli use BD-ESP32 openocd -f BD-ESP32.cfg` |
+| Reserve a project for one build | `lnxdev-cli use project-main make` |
 | Check the service | `systemctl --user status lnxdev-main_mcp` |
 | Run it without `systemd` | `lnxdev-main_mcp serve` |
 | Run it with another directory than `lock_dir` in `server.toml`, for example to try it out | `lnxdev-main_mcp serve --dir /tmp/try` |
 
 !!! warning "Not for a device that you already hold"
-    While an agent holds the lock through MCP, `lnxdev-main_mcp use` for the same device waits or is refused.
+    While an agent holds the lock through MCP, `lnxdev-cli use` for the same device waits or is refused.
 
 !!! warning "The Main MCP must run"
     Without it no device can be locked and no pipeline starts. The error message names the command that starts it.

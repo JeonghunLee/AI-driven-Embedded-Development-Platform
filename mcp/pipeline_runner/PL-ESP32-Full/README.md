@@ -5,7 +5,7 @@ Builds, flashes, and tests the firmware on a real ESP32, only with IDs: `CI_ID`,
 Ask the AI agent to run `PL-ESP32-Full`. In a terminal, where it comes after all agents and issues:
 
 ```bash
-lnxdev-pipeline run PL-ESP32-Full     # asks before it writes the board
+lnxdev-cli run PL-ESP32-Full     # asks before it writes the board
 ```
 
 ## Steps

@@ -9,6 +9,7 @@ import sys
 import tarfile
 import time
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 from mcp.server.mcpserver.exceptions import ToolError
@@ -290,6 +291,25 @@ def test_an_issue_waits_for_the_project(run, tmp_path, monkeypatch):
     assert "waiting" in answer and "locked by terminal" in answer and not (tmp_path / "secret-ran").exists()
     [comment] = [values["body"] for tool, values in told if tool == "add_issue_comment"]
     assert f"| Waiting for | the source folder `{tmp_path.name}` |" in comment and "| Used by | a command on the server |" in comment
+
+
+def test_a_run_that_waits_in_the_middle_tells_the_issue(run, tmp_path, monkeypatch):
+    run([])
+    monkeypatch.setenv("LNXDEV_MCP_CONFIG", str(tmp_path / "devices.toml"))
+    locks = LockManager(lambda _: None)
+    looks = iter([set(), {"board-a"}, {"board-a"}, set()])
+    told, reports = [], iter([SimpleNamespace(finished=False)] * 4 + [SimpleNamespace(finished=True)])
+    monkeypatch.setattr(issues.os, "getpid", lambda: 0)  # the board belongs to another process
+    locks.acquire("board-a", "codex", "debug", 60)
+    monkeypatch.setattr(issues, "waits_for", lambda _: next(looks))
+    monkeypatch.setattr(issues, "locks", SimpleNamespace(progress=lambda *_: None))
+    monkeypatch.setattr(issues, "pipeline_runs", SimpleNamespace(result_folder=lambda *_: SimpleNamespace(), start=lambda *_: "RUN", report=lambda *_: next(reports)))
+    monkeypatch.setattr(issues.github, "call", lambda tool, repository, **values: told.append((tool, values["body"])) or {"id": "5"})
+    issues.repeat_pipeline(issues.load_issues_config(), issues.load_pipelines()[0]["flaky"], 1, 7)
+    [(first, waiting), (second, started)] = told  # one comment, changed when the run goes on
+    assert first == "add_issue_comment" and "| Waiting for | `board-a` |" in waiting and "| Used by | an AI agent |" in waiting
+    assert "The run has begun" in waiting and "It goes on by itself" in waiting
+    assert second == "update_issue_comment" and "# Started after a wait of" in started
 
 
 def test_issues_behind_another_one_are_told(run, tmp_path, monkeypatch):

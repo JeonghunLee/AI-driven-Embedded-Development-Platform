@@ -11,7 +11,7 @@ flowchart LR
     subgraph REQ["REQUEST: one of these"]
         RA["AI Agent <br/> through SSH"]
         RG["GitHub Issue <br/> label test:repeat"]
-        RP["Command, comes last <br/> lnxdev-pipeline, cron"]
+        RP["Command, comes last <br/> lnxdev-cli run, cron"]
     end
     RA & RG & RP --> MAIN["MAIN MCP <br/> registers the job, <br/> gives the board"]
     MAIN -.- SUB["Sub MCPs <br/> left out here"]
@@ -44,7 +44,7 @@ flowchart LR
     |---|---|---|
     | **AI Agent** | Through SSH, with an MCP tool | `run_pipeline("PL-ESP32")` |
     | **GitHub Issue** | The program `lnxdev-mcp-issues` on the server brings the request, see [GitHub Issue-driven Workflow](../tools/repeat-tests.md) | Labels `pipeline:PL-ESP32` and `test:repeat` |
-    | **Pipeline command** | You in a terminal, or cron, through the CLI MCP. **Not recommended**: it [comes last](../tools/device-locks.md#commands-come-last) | `lnxdev-pipeline run PL-ESP32` |
+    | **Pipeline command** | You in a terminal, or cron, through the CLI MCP. **Not recommended**: it [comes last](../tools/device-locks.md#commands-come-last) | `lnxdev-cli run PL-ESP32` |
 
     The **Main MCP** registers each job with its `RUN_ID`, gives a board to only one job at a time, and knows the results of all of them. The Sub MCPs are left out in the picture: a pipeline runs its steps itself.
 
@@ -101,10 +101,10 @@ step test  --test "CT-UART-*,CT-JTAG-*"
 
     | ID | MCP tool of the AI agent | Command |
     |---|---|---|
-    | All | `get_pipelines`, `get_test_list` | `lnxdev-pipeline list` |
-    | `CI_ID` | `build_project("CI-ESP32-001")` | `lnxdev-pipeline run CI-ESP32-001` |
-    | `CD_ID` | `run_pipeline("CD-ESP32-001")` | `lnxdev-pipeline run CD-ESP32-001` |
-    | `CT_ID` | `run_test("CT-UART-001")` | `lnxdev-board-test run CT-UART-001` |
+    | All | `get_pipelines`, `get_test_list` | `lnxdev-cli list` |
+    | `CI_ID` | `build_project("CI-ESP32-001")` | `lnxdev-cli run CI-ESP32-001` |
+    | `CD_ID` | `run_pipeline("CD-ESP32-001")` | `lnxdev-cli run CD-ESP32-001` |
+    | `CT_ID` | `run_test("CT-UART-001")` | `lnxdev-cli run CT-UART-001` |
 
 ### From CI to CD
 

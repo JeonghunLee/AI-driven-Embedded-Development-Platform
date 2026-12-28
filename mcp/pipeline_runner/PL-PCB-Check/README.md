@@ -8,7 +8,7 @@ It needs KiCad, ngspice, and Gerbv, and for the tracks FastHenry and FastCap (`b
 Ask the AI agent to run `PL-PCB-Check`. In a terminal, where it comes after all agents and issues:
 
 ```bash
-lnxdev-pipeline run PL-PCB-Check
+lnxdev-cli run PL-PCB-Check
 ```
 
 ## Steps

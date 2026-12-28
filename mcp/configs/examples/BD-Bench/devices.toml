@@ -1,5 +1,5 @@
 # Example "BD-Bench": a board that several instruments measure, for the tests CT-BENCH-*
-# Take it with: lnxdev-config --example BD-Bench --write
+# Take it with: lnxdev-cli config --example BD-Bench --write
 
 [devices.BD-Bench]
 description = "Board on the bench"

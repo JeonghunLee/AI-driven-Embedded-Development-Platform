@@ -1,6 +1,6 @@
 {
     // "Server: ..." runs on the Linux server: open a VS Code Remote SSH window there. "This: ..." runs on this computer.
-    // "This: Setup: Install venv on this", "This: Setup-2: Install on Server", and the Mkdocs tasks also run on Windows, the others need Linux.
+    // "This: Setup: Install venv on this", "This: Setup-2: Install on Server", and the Mkdocs tasks also run on Windows. "Attach USB to WSL" is only for Windows.
     // Run "This: Setup-1: Copy SSH Key" on your own PC, in a window without a remote connection.
     "version": "2.0.0",
     "inputs": [
@@ -10,9 +10,9 @@
             "description": "Linux development server: a host from ~/.ssh/config, or user@server"
         },
         {
-            "id": "pipeline",
+            "id": "id",
             "type": "promptString",
-            "description": "Name of the pipeline, see Server: Pipeline: List",
+            "description": "ID: PL-, CI-, CD-, CT-, or DV-, see Server: CLI: List",
             "default": "PL-hello"
         },
         {
@@ -20,12 +20,6 @@
             "type": "promptString",
             "description": "PATCH_ID, see Server: Patch: List",
             "default": "PT-UART-001"
-        },
-        {
-            "id": "test",
-            "type": "promptString",
-            "description": "CT_ID or group, see Server: Board Test: List",
-            "default": "CT-UART-001"
         },
         {
             "id": "repeat",
@@ -69,6 +63,18 @@
             "problemMatcher": []
         },
         {
+            "label": "This: Setup: Attach USB to WSL",
+            "type": "process",
+            "command": "echo",
+            "args": ["Only for Windows with WSL. A server with Linux sees its USB devices itself."],
+            "windows": {
+                "command": "powershell.exe",
+                "args": ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "scripts/attach_usb.ps1"]
+            },
+            "options": { "cwd": "${workspaceFolder}" },
+            "problemMatcher": []
+        },
+        {
             "label": "This: Test: Pytest",
             "type": "shell",
             "command": ".venv/bin/python -m pytest",
@@ -102,15 +108,15 @@
         {
             "label": "Server: Setup-3: Checklist",
             "type": "process",
-            "command": "${userHome}/.local/bin/lnxdev-config",
-            "args": ["--check"],
+            "command": "${userHome}/.local/bin/lnxdev-cli",
+            "args": ["config", "--check"],
             "problemMatcher": []
         },
         {
             "label": "Server: Setup-4: Install Missing Tools",
             "type": "process",
-            "command": "${userHome}/.local/bin/lnxdev-config",
-            "args": ["--check", "--install"],
+            "command": "${userHome}/.local/bin/lnxdev-cli",
+            "args": ["config", "--check", "--install"],
             "problemMatcher": []
         },
         {
@@ -119,13 +125,6 @@
             "command": "bash",
             "args": ["scripts/setup_github_ssh.sh"],
             "options": { "cwd": "${workspaceFolder}" },
-            "problemMatcher": []
-        },
-        {
-            "label": "Server: Main MCP: Status",
-            "type": "process",
-            "command": "${userHome}/.local/bin/lnxdev-main_mcp",
-            "args": ["status"],
             "problemMatcher": []
         },
         {
@@ -141,45 +140,38 @@
             "problemMatcher": []
         },
         {
-            "label": "Server: Board Test: List",
+            "label": "Server: CLI: Status",
             "type": "process",
-            "command": "${userHome}/.local/bin/lnxdev-board-test",
+            "command": "${userHome}/.local/bin/lnxdev-cli",
+            "args": ["status"],
+            "problemMatcher": []
+        },
+        {
+            "label": "Server: CLI: List",
+            "type": "process",
+            "command": "${userHome}/.local/bin/lnxdev-cli",
             "args": ["list"],
             "problemMatcher": []
         },
         {
-            "label": "Server: Board Test: Run",
+            "label": "Server: CLI: Run",
             "type": "process",
-            "command": "${userHome}/.local/bin/lnxdev-board-test",
-            "args": ["run", "${input:test}", "--repeat", "${input:repeat}"],
-            "problemMatcher": []
-        },
-        {
-            "label": "Server: Pipeline: List",
-            "type": "process",
-            "command": "${userHome}/.local/bin/lnxdev-pipeline",
-            "args": ["list"],
-            "problemMatcher": []
-        },
-        {
-            "label": "Server: Pipeline: Run",
-            "type": "process",
-            "command": "${userHome}/.local/bin/lnxdev-pipeline",
-            "args": ["run", "${input:pipeline}", "--repeat", "${input:repeat}"],
+            "command": "${userHome}/.local/bin/lnxdev-cli",
+            "args": ["run", "${input:id}", "--repeat", "${input:repeat}"],
             "problemMatcher": []
         },
         {
             "label": "Server: Patch: List",
             "type": "process",
-            "command": "${userHome}/.local/bin/lnxdev-patch",
-            "args": ["list"],
+            "command": "${userHome}/.local/bin/lnxdev-cli",
+            "args": ["patch", "list"],
             "problemMatcher": []
         },
         {
             "label": "Server: Patch: Approve",
             "type": "process",
-            "command": "${userHome}/.local/bin/lnxdev-patch",
-            "args": ["approve", "${input:patch}"],
+            "command": "${userHome}/.local/bin/lnxdev-cli",
+            "args": ["patch", "approve", "${input:patch}"],
             "problemMatcher": []
         }
     ]

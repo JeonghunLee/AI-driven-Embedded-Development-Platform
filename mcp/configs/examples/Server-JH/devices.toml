@@ -1,5 +1,5 @@
 # Example "Server-JH": all boards of a server that is really used
-# Take it with: lnxdev-config --example Server-JH --write
+# Take it with: lnxdev-cli config --example Server-JH --write
 
 [devices.BD-Sim-1]
 description = "QEMU Cortex-M3 board"

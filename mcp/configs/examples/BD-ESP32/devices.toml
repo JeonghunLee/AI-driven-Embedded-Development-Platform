@@ -1,5 +1,5 @@
 # Example "BD-ESP32": a real ESP32 with USB-UART and USB-JTAG
-# Take it with: lnxdev-config --example BD-ESP32 --write
+# Take it with: lnxdev-cli config --example BD-ESP32 --write
 
 [devices.BD-ESP32]
 # JTAG on channel A of the ESP-Prog, UART on channel B. BD-ESP32.cfg is already in mcp/configs

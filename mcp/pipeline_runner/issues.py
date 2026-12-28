@@ -54,7 +54,7 @@ from pipeline_runner.result_folders import find_job, hw_of_tests
 from pipeline_runner.results import ResultFolder, ci_cd_results, ci_cd_table, environment_table, failed_steps, redact, result_table
 from pipeline_runner.run_environment import describe_environment
 from pipeline_runner.test_results import summary_table
-from sub_mcp.boards.devices import lock_for, locks, pipeline_runs, resources_of, uses_hardware
+from sub_mcp.boards.devices import lock_for, locks, pipeline_runs, resources_of, run_name, uses_hardware
 from sub_mcp.boards.known_tests import DESIGN_PIPELINES
 from sub_mcp.local_llm.work import describe_problems, summarize
 from sub_mcp.local_llm.work_queue import ticket
@@ -69,6 +69,7 @@ SERVER_PREFIX = "server:"  # without it, any server can take the issue
 INTERVAL_PREFIX, MOST_INTERVAL = "interval:", 60  # seconds; the runner does nothing else meanwhile
 LOCK_SECONDS = 3600
 RESULT_OF = {"pipeline": "Pipeline Result", "CI": "CI/CD Result", "CD": "CI/CD Result"}  # the title of the answer
+LOOK_SECONDS, TELL_AGAIN_SECONDS = 5, 60  # whether a run that has begun waits, and how often its comment is changed
 WAIT_SECONDS = 600  # for a device that is in use; then the issue waits for the next start
 INTERRUPTED = "The runs were interrupted. See the output of the issue runner on the development server.\n"
 MOST_LINES = 200  # of the table of tests in a comment; the result page has all
@@ -137,10 +138,16 @@ def user_of(claims: list[Claim], claim: Claim) -> tuple[str, str]:
         return f"{what}, {runs[0].progress.partition(',')[0] or 'just started'}", f"about {describe_seconds(left)}, from earlier runs" if left else "not known"
     if found := re.fullmatch(r"issue #\d+", claim.purpose):
         return found[0], "not known"
-    return "a command on the server" if claim.agent in ("terminal", "lnxdev-pipeline") else "an AI agent", "not known"
+    return "a command on the server" if claim.agent in ("terminal", "lnxdev-cli", "lnxdev-pipeline") else "an AI agent", "not known"
 
 
-def tell_waiting(config: IssuesConfig, number: int, wanted: set[str], reason: str = "") -> None:
+def waits_for(pipeline: PipelineConfig) -> set[str]:
+    """Return what a run that has begun waits for: a project that only its script knows."""
+    mine = [waiter for waiter in main_client().waiting() if (waiter.agent, waiter.purpose) == (pipeline.kind, pipeline.name)]
+    return {name for waiter in mine if run_name(pipeline) not in waiter.resources for name in waiter.resources}
+
+
+def tell_waiting(config: IssuesConfig, number: int, wanted: set[str], reason: str = "", begun: bool = False) -> None:
     """Tell in the issue what it waits for, so that nobody takes a busy server for one that does nothing.
 
     There is one comment for each wait. It is changed at each start of this program, and once more when the runs begin.
@@ -153,6 +160,7 @@ def tell_waiting(config: IssuesConfig, number: int, wanted: set[str], reason: st
             own = [claim for claim in busy if claim.client == client]
             names = [f"`{name}`" for name in (claim.resource for claim in own) if "/" not in name]
             names += [f"the source folder `{claim.resource.rpartition('/')[2]}`" for claim in own if claim.resource.startswith("project/")]
+            names += [f"the tool `{claim.resource.removeprefix('tool/')}`" for claim in own if claim.resource.startswith("tool/")]
             claim, what = own[0], ", ".join(names) or "the same request, which runs already"
             who, left = user_of(claims, claim)
             rows += [("Waiting for", what), ("Used by", who), ("In use since", _time(datetime.fromisoformat(claim.since).astimezone())), ("Time left", left)]
@@ -163,8 +171,10 @@ def tell_waiting(config: IssuesConfig, number: int, wanted: set[str], reason: st
         old = _notice(number)
         since = old["since"] if old else datetime.now().astimezone().isoformat(timespec="seconds")
         lines = ["# Waiting: the server is busy with other work", "", "| Item | Value |", "|---|---|", *(f"| {name} | {value} |" for name, value in rows)]
+        if begun:
+            lines.append("| State | The run has begun, and waits before its next step |")
         lines += [f"| Waiting since | {_time(datetime.fromisoformat(since))} |", f"| Last look | {_time(datetime.now().astimezone())} |", ""]
-        lines += ["This request is not lost. It starts by itself as soon as everything is free, and this comment then says so.", ""]
+        lines += [f"This request is not lost. It {'goes on' if begun else 'starts'} by itself as soon as everything is free, and this comment then says so.", ""]
         _write_notice(config, number, old, since, "\n".join(lines))
     except (ToolError, ValueError) as exc:  # the request itself is more important
         print(f"#{number}: No waiting message: {exc}", file=sys.stderr)
@@ -383,17 +393,17 @@ def select_repeat(config: IssuesConfig, labels: set[str]) -> int:
     return int(numbers[0])
 
 
-def select_interval(labels: set[str]) -> int:
-    """Return the pause between two runs in seconds: 0 without a label."""
+def select_interval(labels: set[str], pipeline: PipelineConfig) -> float:
+    """Return the pause between two runs in seconds. Without a label, it is the one of the pipeline."""
     numbers = [label.removeprefix(INTERVAL_PREFIX) for label in labels if label.startswith(INTERVAL_PREFIX)]
     if not numbers:
-        return 0
+        return pipeline.sec_run_interval
     if len(numbers) > 1 or not re.fullmatch(r"0|[1-9]\d?", numbers[0]) or int(numbers[0]) > MOST_INTERVAL:
         raise ToolError(f"The issue can have one label {INTERVAL_PREFIX}<seconds>, up to {MOST_INTERVAL}.")
     return int(numbers[0])
 
 
-def repeat_pipeline(config: IssuesConfig, pipeline: PipelineConfig, count: int, number: int, interval: int = 0) -> tuple[list[PipelineReport], ResultFolder]:
+def repeat_pipeline(config: IssuesConfig, pipeline: PipelineConfig, count: int, number: int, interval: float = 0) -> tuple[list[PipelineReport], ResultFolder]:
     reports, results = [], pipeline_runs.result_folder(pipeline, load_result_dir())
     results.planned, results.interval, results.issue = count, interval, number
     for index in range(count):
@@ -404,8 +414,17 @@ def repeat_pipeline(config: IssuesConfig, pipeline: PipelineConfig, count: int, 
         run_id = when_free(lambda: pipeline_runs.start(pipeline, results), WAIT_SECONDS, lambda _: tell_waiting(config, number, resources_of(pipeline)))
         tell_started(config, number)
         locks.progress(f"issue/{number}", run_id)  # get_job_status shows which RUN_ID belongs to the issue
-        while not (report := pipeline_runs.report(run_id, 60)).finished:
-            pass
+        told = None
+        while not (report := pipeline_runs.report(run_id, LOOK_SECONDS)).finished:
+            wanted = waits_for(pipeline)
+            if wanted and (told is None or time.monotonic() - told >= TELL_AGAIN_SECONDS):
+                tell_waiting(config, number, wanted, begun=True)
+                told = time.monotonic()
+            elif told is not None and not wanted:
+                tell_started(config, number)
+                told = None
+        if told is not None:
+            tell_started(config, number)
         reports.append(report)
     return reports, results
 
@@ -565,7 +584,8 @@ def handle(config: IssuesConfig, number: int, labels: set[str], received: dateti
 
 def _handle(config: IssuesConfig, number: int, labels: set[str], received: datetime | None) -> str:
     try:
-        pipeline, repeat, interval = select_pipeline(config, labels), select_repeat(config, labels), select_interval(labels)
+        pipeline, repeat = select_pipeline(config, labels), select_repeat(config, labels)
+        interval = select_interval(labels, pipeline)
     except ToolError as exc:
         comment(config, number, f"Not started. {exc}\n")
         change_labels(config, number, REPEAT)

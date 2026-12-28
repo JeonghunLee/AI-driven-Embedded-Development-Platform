@@ -5,7 +5,7 @@ Builds, starts, and tests the firmware on a virtual ESP32 (QEMU), only with IDs:
 Ask the AI agent to run `PL-Sim-ESP32-Full`. In a terminal, where it comes after all agents and issues:
 
 ```bash
-lnxdev-pipeline run PL-Sim-ESP32-Full
+lnxdev-cli run PL-Sim-ESP32-Full
 ```
 
 A mistake in the firmware is found here, before a real board is needed: the tests talk to the firmware that runs in QEMU.

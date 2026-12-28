@@ -49,7 +49,7 @@ flowchart LR
 | **`started`, `ended`** | Text | Start of the first run and end of the last one, with the time zone, such as `2026-01-15T10:00:00+09:00` |
 | **`total_seconds`** | Number | The total time of the job, from `started` to `ended`, with the pauses between the runs |
 | **`statistics`** | Table | `runs`, `failed_runs`, `failure_percent`, the range `lowest_percent` to `highest_percent` with 95% confidence, and `failures_by_step` |
-| `interval_seconds` | Number | Pause between two runs |
+| `sec_run_interval` | Number | Pause between two runs |
 | `failed_runs` | List | Numbers of the runs that failed |
 | `tests` | Table | For each `CT_ID` or `DV_ID`, and each other test in a JUnit file, by its class and name, such as `uart.echo`: `mode`, how often it `passed`, `failed`, and was `skipped`, `seconds` of the last run, and `values` with the smallest, largest, and last number |
 
@@ -76,7 +76,7 @@ Each entry of `steps`:
 |---|---|
 | `stage`, `name` | `build`, `deploy`, `test`, `check`, or `diagnose`, and the name of the step |
 | **`status`** | `waiting`, `running`, `passed`, `failed`, or `skipped` |
-| `seconds`, `pause_seconds` | How long it took, and the pause before it |
+| `seconds`, `sec_pause_in_run` | How long it took, and the pause before it |
 | **`failure`** | Why it failed or was skipped |
 | `issues` | Errors and warnings of the log: `level`, `line`, `count`, and `text` |
 | `log`, `log_end` | Path of the log; its end only for a step that failed |
@@ -92,7 +92,7 @@ Every step that has run has two files with the same name: `run-001-test-uart.log
 | Field | Meaning |
 |---|---|
 | `run_id`, `repetition`, `step` | Which job, which repetition, and which step, such as `test.uart` |
-| `status`, `started`, `seconds`, `pause_seconds` | `passed`, `failed`, or `skipped`, and when and how long |
+| `status`, `started`, `seconds`, `sec_pause_in_run` | `passed`, `failed`, or `skipped`, and when and how long |
 | `failure`, `issues` | Why it has failed, and the errors and warnings of its log |
 | `values`, `profile` | Numbers that have a limit, and the top lines of a profiler |
 | **`tests`** | Each `CT_ID` or `DV_ID` that this step has run. Each has files of its own, see [Each Test](#each-test) |

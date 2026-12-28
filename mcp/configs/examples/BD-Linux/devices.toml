@@ -1,5 +1,5 @@
 # Example "BD-Linux": a board with Linux: USB-UART, SSH, and a power supply
-# Take it with: lnxdev-config --example BD-Linux --write
+# Take it with: lnxdev-cli config --example BD-Linux --write
 
 [devices.BD-Linux]
 # The login of ssh must work without a password

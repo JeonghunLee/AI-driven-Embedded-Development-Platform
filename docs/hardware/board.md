@@ -48,13 +48,13 @@ flowchart LR
 
 ### Order with PCBWay
 
-The command `lnxdev-pcb-order` does one step at a time:
+The command `lnxdev-cli pcb-order` does one step at a time:
 
 ```bash
-lnxdev-pcb-order look  board.zip
-lnxdev-pcb-order price board.zip --quantity 5 --city Seoul --postal-code 04524
-lnxdev-pcb-order cart  board.zip --quantity 5 --days 3 --approved
-lnxdev-pcb-order state W0002AS1
+lnxdev-cli pcb-order look  board.zip
+lnxdev-cli pcb-order price board.zip --quantity 5 --city Seoul --postal-code 04524
+lnxdev-cli pcb-order cart  board.zip --quantity 5 --days 3 --approved
+lnxdev-cli pcb-order state W0002AS1
 ```
 
 | Step | What it does | What leaves the server |
@@ -123,7 +123,7 @@ Only `price` needs the address, for the shipping:
 The files are the same for every manufacturer, so only the upload is by hand:
 
 1. Check the design and make the files: `run_pipeline("PL-PCB-AM62A7")` for the board of TI, `PL-PCB-ESP32S3` for the one of Espressif, or for your own board the steps of [PCB Layout](layout.md).
-2. Look once more at size, layers, and holes. This sends nothing: `lnxdev-pcb-order look board.zip`
+2. Look once more at size, layers, and holes. This sends nothing: `lnxdev-cli pcb-order look board.zip`
 3. Upload the `.zip` on the website, and compare the size and the number of layers there with step 2.
 
 !!! danger "A program never pays"
@@ -179,7 +179,7 @@ Python connects the programs above:
 
 | Task | How |
 |---|---|
-| **Name the part at a hot spot** | `lnxdev-thermal load.csv -b board.kicad_pcb` reads the places of the parts from the layout, see [Name the Hot Part](../tools/sub-mcp.md#name-the-hot-part) |
+| **Name the part at a hot spot** | `lnxdev-cli thermal load.csv -b board.kicad_pcb` reads the places of the parts from the layout, see [Name the Hot Part](../tools/sub-mcp.md#name-the-hot-part) |
 | Compare a simulation with a formula or a second program | The tests [`DV-*`](overview.md#kinds-of-verification), for example ngspice with Xyce |
 | Report | Every test writes its values and pictures into the [report](../tools/pipeline.md#reports) |
 

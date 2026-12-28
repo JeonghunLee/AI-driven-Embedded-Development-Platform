@@ -4,6 +4,7 @@ import asyncio
 import json
 import subprocess
 import threading
+import time
 from http.server import BaseHTTPRequestHandler, HTTPServer
 
 import pytest
@@ -121,14 +122,23 @@ def test_continuous_and_summary_in_the_report(connect, worktree, tmp_path):
         file.write(f"""
 [pipelines.flaky]
 directory = "{work}"
+sec_run_interval = 0.5
 build = {{ app = {{ command = ["sh", "-c", "echo x >> ../builds"] }} }}
 test = {{ unit = {{ command = ["sh", "-c", "echo x >> ../runs; [ $(wc -l < ../runs) -ne 3 ]"] }} }}
 """)
+    begin = time.monotonic()
     result = delegate(connect, pipeline="flaky", worktree=None, repeat=5, continuous=True)
-    assert result["statistics"]["failed_runs"] == 1
+    assert result["statistics"]["failed_runs"] == 1 and time.monotonic() - begin >= 2  # four pauses
     assert (tmp_path / "builds").read_text().count("x") == 2  # the first run, and the one after the failure
     [page] = (tmp_path / "result").glob("*/*-flaky/report.md")
     assert "1 of 5 runs failed" in page.read_text()
+    [report] = (tmp_path / "result").glob("*/*-flaky/report.json")
+    assert json.loads(report.read_text())["sec_run_interval"] == 0.5  # of the pipeline
+    delegate(connect, pipeline="flaky", worktree=None, repeat=2, sec_run_interval=0)
+    pages = [json.loads(path.read_text()) for path in (tmp_path / "result").glob("*/*-flaky*/report.json")]
+    assert sorted(page["sec_run_interval"] for page in pages) == [0, 0.5]  # the agent decides
+    config.write_text(config.read_text().replace("sec_run_interval = 0.5", "sec_run_interval = 601"))
+    assert "sec_run_interval of" in delegate(connect, pipeline="flaky", worktree=None)
     assert page.read_text().endswith("## Summary by small (local LLM, unverified)\n\n> grouped 1\n")
 
 

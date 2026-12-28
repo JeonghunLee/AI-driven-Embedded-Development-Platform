@@ -247,7 +247,7 @@ flowchart LR
 
 | Tool | Work |
 |---|---|
-| `delegate_work` | Run a [pipeline](pipeline.md) once or many times, summarize its logs, and optionally commit and push; with `continuous`, it only tests again while the source stays the same |
+| `delegate_work` | Run a [pipeline](pipeline.md) once or many times, summarize its logs, and optionally commit and push; with `sec_run_interval`, it [pauses between two runs](../pytest_framework.md#speed-of-the-repetition); with `continuous`, it only tests again while the source stays the same |
 | `collect_logs` | Read the UART log of a locked board, or listen to its serial port; read `/proc`, `/sys`, and log files, and check them |
 | `ask_local_llm` | Any other easy task on text or files |
 

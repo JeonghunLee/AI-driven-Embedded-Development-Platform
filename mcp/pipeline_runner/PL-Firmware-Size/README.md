@@ -7,7 +7,7 @@ It needs `binutils-arm-none-eabi`. For your project, change the name of the ELF 
 Ask the AI agent to run `PL-Firmware-Size`. In a terminal, where it comes after all agents and issues:
 
 ```bash
-lnxdev-pipeline run PL-Firmware-Size
+lnxdev-cli run PL-Firmware-Size
 ```
 
 ## Steps

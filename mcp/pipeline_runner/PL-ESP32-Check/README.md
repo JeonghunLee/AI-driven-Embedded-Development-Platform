@@ -8,8 +8,8 @@ firmware goes on afterwards. A pause before the steps gives the board time.
 Ask the AI agent to run `PL-ESP32-Check`. In a terminal, where it comes after all agents and issues:
 
 ```bash
-lnxdev-pipeline run PL-ESP32-Check --approved                             # once
-lnxdev-pipeline run PL-ESP32-Check --approved --repeat 20 --interval 5    # 20 times, with 5 seconds between two runs
+lnxdev-cli run PL-ESP32-Check --approved                             # once
+lnxdev-cli run PL-ESP32-Check --approved --repeat 20 --interval 5    # 20 times, with 5 seconds between two runs
 ```
 
 ## Steps

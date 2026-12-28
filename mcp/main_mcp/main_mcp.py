@@ -27,7 +27,7 @@ from datetime import datetime
 from pathlib import Path
 
 from main_mcp.config import DEVICE_NAME, new_names
-from main_mcp.process_name import show_command, show_mcp
+from main_mcp.process_name import program, show_command, show_mcp, tell_new_name
 from main_mcp.request_queue import RequestQueue, SubMcpProcess
 
 # Each MCP has a folder of its own in lock_dir
@@ -665,6 +665,7 @@ def _use(arguments: argparse.Namespace) -> int:
     from main_mcp.config import load_config
     from main_mcp.locks import DeviceBusy, LockManager, this_is_a_command, when_free
     from sub_mcp.boards.devices import lock_name
+    from sub_mcp.cli.cli_mcp import describe_busy
 
     this_is_a_command(ENDS)  # nobody knows whether it can be stopped: it can be writing the flash
     name = lock_name(arguments.device)
@@ -676,7 +677,7 @@ def _use(arguments: argparse.Namespace) -> int:
     try:
         when_free(lambda: locks.acquire(name, "terminal", " ".join(arguments.command)[:200], 86400), arguments.wait)
     except DeviceBusy as exc:
-        print(exc, file=sys.stderr)
+        print(describe_busy(exc, arguments.wait), file=sys.stderr)
         return 2
     try:
         process = subprocess.Popen(arguments.command)
@@ -692,7 +693,7 @@ def _use(arguments: argparse.Namespace) -> int:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(prog="lnxdev-main_mcp", description=__doc__)
+    parser = argparse.ArgumentParser(prog=program("lnxdev-main_mcp"), description=__doc__)
     commands = parser.add_subparsers(dest="action", required=True)
     serve = commands.add_parser("serve", help="run the Main MCP; systemd does this")
     serve.add_argument("--dir", type=Path, help="instead of lock_dir in server.toml")
@@ -711,6 +712,8 @@ def main() -> int:
 
             show_mcp("main_mcp")
             return _serve(arguments.dir or load_config().lock_dir)
+        if Path(sys.argv[0]).name == "lnxdev-main_mcp":
+            tell_new_name(f"lnxdev-main_mcp {arguments.action}", f"lnxdev-cli {arguments.action}")
         if arguments.action == "status":
             return _print_status()
         if arguments.command[:1] == ["--"]:

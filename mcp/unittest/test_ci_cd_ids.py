@@ -32,7 +32,7 @@ steps = ["copy cp app ../../../../board"]
 
 @pytest.fixture
 def server(tmp_path, connect, monkeypatch):
-    """A server with a project in Git. Return a function that runs lnxdev-pipeline."""
+    """A server with a project in Git. Return a function that runs lnxdev-cli run."""
     settings = tmp_path / "devices.toml"
     monkeypatch.setenv("LNXDEV_MCP_CONFIG", str(settings))
     settings.write_text(

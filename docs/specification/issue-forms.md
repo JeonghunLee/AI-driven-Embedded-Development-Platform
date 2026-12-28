@@ -97,7 +97,7 @@ The two other forms have fewer fields:
 | `patch:PT-UART-001`, `bug:BG-UART-001` | GitHub, from the form | What has found this bug runs again. Nothing is approved or applied. Without `repeat:`, it runs as often as before |
 | `mode:mock`, `mode:hil` | GitHub, from the form | Without or with real hardware. `mode:hil` also needs `hil = true` in `[issues]` |
 | `repeat:10` | GitHub, from the form | Number of runs, up to `most_repeats` in `[issues]`; without it, `repeat` |
-| `interval:5` | GitHub, from the form | Pause between two runs in seconds, up to 60; without it, as fast as possible |
+| `interval:5` | GitHub, from the form | Pause between two runs in seconds, up to 60; without it, `sec_run_interval` of the pipeline, else as fast as possible |
 | `test:running` | Runner | The runs have started |
 | `test:passed` | Runner | Every run passed |
 | `needs-agent` | Runner | At least one run failed, or the runs were interrupted |

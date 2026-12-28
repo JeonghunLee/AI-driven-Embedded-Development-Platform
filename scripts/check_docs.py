@@ -17,7 +17,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 OLD_WORDS = {"Set Up": "Setup", "Set up": "Setup, or Create", "Supported Tests": "Pytest", "Repeat Tests]": "GitHub Issue-driven Workflow]", "Repeat with GitHub Issues": "GitHub Issue-driven Workflow"}
 WRONG_LETTERS = {  # what begins with PL- is a pipeline, and with BD- a board
-    r"pipeline_runner/(?!PL-|<)[\w-]+/|lnxdev-pipeline run (?!PL-|CI-|CD-|<|\")\w[\w-]*|BD-[\w<>-]+\.sh|pipeline:(?!PL-|<)\w[\w-]*|\[pipelines\.(?!PL-)|pipeline_runner/<name>": "PL- in the name of the pipeline",
+    r"pipeline_runner/(?!PL-|<)[\w-]+/|lnxdev-cli run (?!PL-|CI-|CD-|CT-|DV-|smoke|<|\")\w[\w-]*|BD-[\w<>-]+\.sh|pipeline:(?!PL-|<)\w[\w-]*|\[pipelines\.(?!PL-)|pipeline_runner/<name>": "PL- in the name of the pipeline",
     r"\[devices\.(?!BD-|<)[\w-]+|devices\.PL-|device = \"(?!BD-|<)|PL-[\w<>-]+\.cfg|<board>\.cfg|result/PL-": "BD- in the name of the board",
 }
 MENU_NAMES = {"Pipeline": "Pipeline Runner", "Workspace": "Check Workspace", "Profiling": "Profilers"}  # or in small letters
@@ -85,7 +85,7 @@ def specification() -> list[str]:
     runner, folder = "mcp/pipeline_runner", "docs/specification"
     results = fields_of(f"{runner}/pipeline.py", {"Issue", "StepReport", "PipelineReport"}) | fields_of(f"{runner}/bugs.py", {"Bug", "Patch"})
     results |= fields_of(f"{runner}/results.py", {"Statistics"}) | fields_of(f"{runner}/test_results.py", {"TestStatistics"})
-    results |= keys_of(f"{runner}/results.py", "interval_seconds") | keys_of(f"{runner}/builds.py", "sha256")
+    results |= keys_of(f"{runner}/results.py", "sec_run_interval") | keys_of(f"{runner}/builds.py", "sha256")
     settings = {name if not isinstance(value, dict) else f"[{name}]" for name, value in tomllib.loads(read("mcp/configs/server.toml")).items()}
     settings |= set(re.findall(r"^# (\[\w+\])$", read("mcp/configs/server.toml"), re.MULTILINE))
     forms = {label.strip("\"'") for form in ("ct", "pl", "ci_cd", "hw", "pt") for label in re.findall(r"^      label: (.+)$", read(f".github/ISSUE_TEMPLATE/{form}_request.yml"), re.MULTILINE)}
@@ -192,7 +192,7 @@ def problems() -> list[str]:
     for path in sorted(pages):
         for number, line in enumerate(read(path).split("\n"), 1):
             where = f"{path.relative_to(ROOT).as_posix()}:{number}:"
-            for name in re.findall(r"(?<!share/)(?<!config/)\blnxdev-[a-z][a-z_-]*[a-z]", line):
+            for name in re.findall(r"(?<!share/)(?<!config/)(?<!#)\blnxdev-[a-z][a-z_-]*[a-z]", line):
                 if name not in commands and not name.startswith("lnxdev-sub_mcp"):
                     found.append(f"{where} the command {name} does not exist")
             found += [f"{where} write {new} instead of {word}" for word, new in OLD_WORDS.items() if word in line and "RULE_" not in where]
@@ -203,7 +203,7 @@ def problems() -> list[str]:
     found += [f"docs/tools/overview.md: the tool {name} is missing" for name in sorted(tools() - listed)]
     found += [f"docs/tools/overview.md: the tool {name} does not exist" for name in sorted(listed - tools())]
     names = read("docs/specification/cli.md")
-    return found + missing() + options() + specification() + ids_and_counts() + lists_of_the_source() + steps_of_the_pipelines() + pictures_and_examples() + [f"docs/specification/cli.md: the command {name} is missing" for name in sorted(commands) if f"| [`{name}`](" not in names.replace("**", "")]
+    return found + missing() + options() + specification() + ids_and_counts() + lists_of_the_source() + steps_of_the_pipelines() + pictures_and_examples() + [f"docs/specification/cli.md: the command {name} is missing" for name in sorted(commands) if f"`{name}" not in names]
 
 
 if __name__ == "__main__":

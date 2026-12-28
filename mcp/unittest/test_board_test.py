@@ -1,4 +1,4 @@
-"""Single tests of mcp/pytest: the command lnxdev-board-test and the tools run_test, get_test_result, and stop_test."""
+"""Single tests of mcp/pytest: the command lnxdev-cli run and the tools run_test, get_test_result, and stop_test."""
 
 import asyncio
 import json
@@ -101,7 +101,7 @@ def test_pause_between_runs(settings, flaky):
     assert result["statistics"]["runs"] == 2 and seconds >= 3, done.stderr
     report = Path(result["folder"], "report.json")
     summary = json.loads(report.read_text())
-    assert summary["interval_seconds"] == 3
+    assert summary["sec_run_interval"] == 3
     runs = [json.loads(Path(result["folder"], f"run-00{number}-report.json").read_text()) for number in (1, 2)]
     for entry in (summary, *runs):  # the total time of the job has the pause, that of a run has not
         length = datetime.fromisoformat(entry["ended"]) - datetime.fromisoformat(entry["started"])
@@ -119,7 +119,7 @@ def test_pause_between_runs(settings, flaky):
 def test_stop_in_a_pause(settings, flaky, connect):
     async def scenario():
         async with connect("claude") as claude:
-            started = await ok(claude, "run_test", test_id="CT-A-001", repeat=2, interval_seconds=600)
+            started = await ok(claude, "run_test", test_id="CT-A-001", repeat=2, sec_run_interval=600)
             for _ in range(100):
                 if (await ok(claude, "get_test_result", run_id=started["run_id"]))["runs"] == 1:
                     break

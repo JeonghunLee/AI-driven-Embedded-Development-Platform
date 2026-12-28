@@ -24,18 +24,18 @@ Never edit `supported_list.txt`: every update replaces it.
 2. **Look at what is there.**
 
    ```bash
-   lnxdev-config                  # connected USB devices, and the entries that it would write
-   lnxdev-config --supported      # supported boards, chips, and instruments
-   lnxdev-config --example        # complete settings of typical servers
+   lnxdev-cli config                  # connected USB devices, and the entries that it would write
+   lnxdev-cli config --supported      # supported boards, chips, and instruments
+   lnxdev-cli config --example        # complete settings of typical servers
    ```
 
 3. **Let the server write the entry**, if it can. It adds only what is missing and never changes an entry that exists.
    Without `--write`, it only shows the entry.
 
    ```bash
-   lnxdev-config --example BD-ESP32 --write         # a typical server
-   lnxdev-config --write --board BD-A=/dev/ttyUSB1  # a board and its UART
-   lnxdev-config --write --product ft2232=ESP-Prog  # an FTDI adapter, and what it is built into
+   lnxdev-cli config --example BD-ESP32 --write         # a typical server
+   lnxdev-cli config --write --board BD-A=/dev/ttyUSB1  # a board and its UART
+   lnxdev-cli config --write --product ft2232=ESP-Prog  # an FTDI adapter, and what it is built into
    ```
 
 4. **Write the rest by hand**, with the templates below. Ask the user for what you cannot find out, such as the wiring or
@@ -43,7 +43,7 @@ Never edit `supported_list.txt`: every update replaces it.
 5. **Check it.** It shows wrong entries, missing programs, and devices that are not connected.
 
    ```bash
-   lnxdev-config --check
+   lnxdev-cli config --check
    ```
 
 6. **Tell the user** what you have written, and which values are still missing.
@@ -81,7 +81,7 @@ power = { supply = "psu-1", channel = 1, max_current = 0.5 }
 | Setting | Meaning | How to find the value |
 | :--- | :--- | :--- |
 | `[devices.BD-<name>]` | The `BOARD_ID`. The `.cfg` file and the results use the same name, and its pipelines begin with `PL-<name>` | Choose the name after `BD-`, such as `BD-ESP32`; a virtual board is `BD-Sim-<name>` |
-| `serial`, `baudrate` | The UART | `lnxdev-config`. Prefer a name in `/dev/serial/by-id/`: it stays the same after connecting again |
+| `serial`, `baudrate` | The UART | `lnxdev-cli config`. Prefer a name in `/dev/serial/by-id/`: it stays the same after connecting again |
 | `openocd` | File for the debug probe, in this folder | [Make it](#2-a-debug-probe-bd-namecfg) |
 | `esptool` | The chip of an ESP32 without a debug probe: flash and reset go through `serial` | `esp32`, `esp32s2`, or `esp32s3`; not together with `openocd` |
 | `equipments` | Adapters and instruments that the board is connected through. They are locked together with it | Their names in `[equipment.<name>]` |

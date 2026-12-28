@@ -29,7 +29,7 @@ def test_a_waiting_time_that_never_ends_is_refused(wrong):
 
 def test_defaults_and_dangerous_options():
     default = options()
-    assert (default.repeat, default.minutes, default.interval, default.wait) == (None, None, 0, 0)
+    assert (default.repeat, default.minutes, default.interval, default.wait) == (None, None, None, 0)  # None: sec_run_interval of the pipeline
     assert not (default.stop_on_failure or default.approved or default.publish or default.json)
     for short in ("-a", "-p"):  # approval and publishing are never typed by mistake
         with pytest.raises(SystemExit):

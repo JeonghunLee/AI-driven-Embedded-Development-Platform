@@ -120,7 +120,7 @@ def package_list() -> str:
     """Return the packages of Ubuntu, in the same groups as in the checklist."""
     lines, group = [
         "# Packages of Ubuntu that the server uses. Written by scripts/list_tests.py from mcp/main_mcp/checklist.py: do not edit it by hand.",
-        "# Only what is missing:  lnxdev-config --check --install",
+        "# Only what is missing:  lnxdev-cli config --check --install",
         "# All of them:           sed 's/#.*//' requirements-apt.txt | xargs sudo apt install --no-install-recommends",
     ], ""  # fmt: skip
     for item in ITEMS:

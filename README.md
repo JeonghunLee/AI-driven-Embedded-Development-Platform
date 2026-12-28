@@ -210,7 +210,7 @@ What works today is listed in "Available Now" of [Main MCP](docs/tools/main-mcp.
 | **Main MCP** | Master | **Status of every board, instrument, and pipeline**, gives each device to one job at a time, **waiting line for a device in use**, latest results, time estimates, starts the Sub MCPs, system information | - |
 | **Pipeline Runner** (a program, not an MCP server) | Runner | **Most of the work**: runs a defined pipeline directly, fast and repeatedly | The tools of its steps |
 | **Monitor MCP**, a Sub MCP | Slave, monitor | Checks every other Sub MCP and its devices, reports to the Main MCP, and **has a dead one restarted**; notices missing cables and runs without progress | `/proc`, `/sys` |
-| **CLI MCP**, a Sub MCP | Slave, commands | Registers the commands of a terminal at the Main MCP, **after all AI agents and GitHub issues**, and stops them when one of these needs their devices | `lnxdev-pipeline`, `lnxdev-board-test` |
+| **CLI MCP**, a Sub MCP | Slave, commands | Registers the commands of a terminal at the Main MCP, **after all AI agents and GitHub issues**, and stops them when one of these needs their devices | `lnxdev-cli run` |
 | **Watchdog** (`systemd`, not an MCP server) | Watchdog | Restarts the Main MCP when it crashes or hangs | `systemd` |
 | Build MCP | Slave | **CI**: build, unit test, and RTL simulation | What the pipeline calls, such as `make`, `cmake`, `ninja`, `gcc`, `pytest`; `iverilog` with cocotb |
 | Profiling MCP | Slave | **Kernel**: messages and state. **App**: CPU, functions, memory, packets | Its MCP tools: `dmesg`, `/proc`, `/sys`, `perf`. In a pipeline or a test also `valgrind`, `strace`, `ltrace`, `gprof`, `uftrace`, `vmstat`, `tcpdump` |
@@ -270,7 +270,7 @@ AI agents never connect to a Sub MCP directly.
 <!-- --8<-- [end:sub-mcp-status] -->
 
 <!-- --8<-- [start:status-place] -->
-**The Main MCP is the one place that knows who uses what.** Every job registers there before it touches a device, and the Main MCP changes the status only there. `get_mcp_status`, `get_devices`, and `lnxdev-main_mcp status` all read this one place, so they never show different states.
+**The Main MCP is the one place that knows who uses what.** Every job registers there before it touches a device, and the Main MCP changes the status only there. `get_mcp_status`, `get_devices`, and `lnxdev-cli status` all read this one place, so they never show different states.
 
 - The entry holds the device, who uses it, why, since when, and until when. For a pipeline run it also has the run, for example 37 of 100, and the step.
 - It is saved in a small file, so it survives a restart of the Main MCP.
@@ -371,7 +371,7 @@ flowchart LR
 - Runs on the same board also follow one after another. Runs on different boards can go in parallel.
 - **Its steps do not go through MCP.** The order is fixed, so no AI has to choose a tool in between. The run only registers with the Main MCP and reports its status.
 - An AI agent starts it with `delegate_work` or `run_pipeline`. Such a run ends when the agent disconnects. For a long one, for example overnight, use a GitHub issue: it needs no connection.
-- The command `lnxdev-pipeline` does the same, but **it is not recommended**: it comes last, and stops when an agent or an issue needs its board.
+- The command `lnxdev-cli run` does the same, but **it is not recommended**: it comes last, and stops when an agent or an issue needs its board.
 - It uses only the board and the tools of its own steps. The other Sub MCPs stay free.
 - The Sub MCPs are for single jobs, for example when an agent looks deeper into a failure.
 <!-- --8<-- [end:pipeline-macro] -->
@@ -380,7 +380,7 @@ flowchart LR
 **A lock is only a name for this status.** `lock_device` sets the device to `busy` for an agent that wants to work on it itself, for example to debug it, and `unlock_device` sets it back to `idle`. It has a time limit.
 
 - Several Sub MCPs use the same board: while the Target Board MCP tests board A, the Debug MCP must not halt it. So the status belongs to the **device**, not to the Sub MCP.
-- A person who works in a terminal, for example with `openocd`, also reserves the board first, with `lnxdev-main_mcp use`. The Main MCP sees other programs only if they have the port of a board open, and never a build that was typed directly.
+- A person who works in a terminal, for example with `openocd`, also reserves the board first, with `lnxdev-cli use`. The Main MCP sees other programs only if they have the port of a board open, and never a build that was typed directly.
 <!-- --8<-- [end:no-device-lock] -->
 
 <!-- --8<-- [start:mock-hil] -->
@@ -524,7 +524,7 @@ People do not have to read `result/` directly. There are three forms for them:
 | :--- | :--- | :--- |
 | MkDocs | Browsing all results | [This site](https://jeonghunlee.github.io/AI-driven-Embedded-Development-Platform/tests/index.html): a page for each published job with its pictures, and lists of all jobs with `mock` or `hil` |
 | GitHub Issue | Asking for a test and reading the answer | A comment of `lnxdev-mcp-issues`: each test, how often it failed, and a link to its page. The labels have `mode:mock` or `mode:hil` |
-| Report | Sharing one job | One file: `report.md`, or HTML and Word with `lnxdev-report` |
+| Report | Sharing one job | One file: `report.md`, or HTML and Word with `lnxdev-cli report` |
 <!-- --8<-- [end:result-forms] -->
 
 <!-- --8<-- [start:result-safety] -->
@@ -825,7 +825,7 @@ The local LLM works on command of Claude Code or Codex: it runs the pipelines, c
 | Time limits | Every lock and every step has one |
 | Outputs of instruments | Tests drive pins only with `allow_outputs = true` |
 | Approval for real hardware | `--approved` in a terminal, `hil = true` for issues. An AI agent has to ask the user: the server marks the tools that change something, but does not refuse them |
-| Approval for a patch | Only the user, with `lnxdev-patch approve`; `apply_patch` refuses all others. `approval = "auto"` in `[patches]` allows patches without asking |
+| Approval for a patch | Only the user, with `lnxdev-cli patch approve`; `apply_patch` refuses all others. `approval = "auto"` in `[patches]` allows patches without asking |
 | Commands | Started with an argument list, never as a shell command string. GDB allows only a fixed list |
 | Logs | Pipelines and tests keep the output of each step, and the local LLM keeps its jobs. Single MCP calls are not logged |
 | One agent for each project | An agent reserves it with `lock_device`; the Main MCP then refuses builds and pipelines of the others |

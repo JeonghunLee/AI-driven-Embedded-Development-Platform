@@ -6,7 +6,7 @@ hardware. Delete this folder when `project-main` has your own project.
 Ask the AI agent to run `PL-hello`. In a terminal, where it comes after all agents and issues:
 
 ```bash
-lnxdev-pipeline run PL-hello
+lnxdev-cli run PL-hello
 ```
 
 ## Steps

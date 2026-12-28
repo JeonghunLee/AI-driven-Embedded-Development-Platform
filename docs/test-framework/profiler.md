@@ -349,7 +349,7 @@ They look **inside the kernel**. Read [`dmesg`, `/proc`, and `/sys`](../linux-an
     | `bpftrace` | `root` | **Yes**, on the server as `root` |
     | LTTng | Its session daemon; `root` or the group `tracing` for events of the kernel | **Yes**, with the events of a program; not with those of the kernel |
 
-    Without the permission, the test is skipped or the step tells what is missing. `lnxdev-config --check` shows it for your server.
+    Without the permission, the test is skipped or the step tells what is missing. `lnxdev-cli config --check` shows it for your server.
 
 ### cyclictest
 
@@ -371,6 +371,7 @@ Records which program runs when, and each interrupt. It is built into the kernel
 | **Pipeline** | `step late --with ftrace ./app` |
 | **Report shows** | How often each program got a processor, and the number of each interrupt |
 | Whole trace | `run-001-profiling-*`, a file for `trace-cmd report` or KernelShark |
+| **One at a time** | The kernel has one buffer for it. A second step with `ftrace` [waits](../tools/device-locks.md#what-is-reserved) |
 | Package | `trace-cmd` |
 
 ### bpftrace (eBPF)
@@ -538,7 +539,7 @@ One bar for each service, from its begin until it is ready. The program `bootcha
 
 <br/>
 
-`lnxdev-config --check` shows what is missing, and `lnxdev-config --check --install` installs it, see [Install Tools](../install-tools.md). By hand:
+`lnxdev-cli config --check` shows what is missing, and `lnxdev-cli config --check --install` installs it, see [Install Tools](../install-tools.md). By hand:
 
 ```bash
 sudo apt install linux-tools-generic valgrind time procps iperf3 binutils uftrace

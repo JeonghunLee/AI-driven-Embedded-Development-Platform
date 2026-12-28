@@ -6,7 +6,7 @@ rare errors of a UART only show up in many runs.
 Ask the AI agent to run `PL-UART-Stress`. In a terminal, where it comes after all agents and issues:
 
 ```bash
-lnxdev-pipeline run PL-UART-Stress --repeat 50
+lnxdev-cli run PL-UART-Stress --repeat 50
 ```
 
 ## Steps

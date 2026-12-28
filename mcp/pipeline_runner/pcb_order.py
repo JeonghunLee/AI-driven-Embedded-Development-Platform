@@ -1,9 +1,9 @@
-"""Ask a manufacturer for the price of a circuit board, and put it into the shopping cart: lnxdev-pcb-order
+"""Ask a manufacturer for the price of a circuit board, and put it into the shopping cart: lnxdev-cli pcb-order
 
-    lnxdev-pcb-order look   board.zip                                  # what is in the files; sends nothing
-    lnxdev-pcb-order price  board.zip --quantity 5 --city Seoul --postal-code 04524
-    lnxdev-pcb-order cart   board.zip --quantity 5 --days 3 --approved # uploads the design
-    lnxdev-pcb-order state  W0002AS1
+    lnxdev-cli pcb-order look   board.zip                                  # what is in the files; sends nothing
+    lnxdev-cli pcb-order price  board.zip --quantity 5 --city Seoul --postal-code 04524
+    lnxdev-cli pcb-order cart   board.zip --quantity 5 --days 3 --approved # uploads the design
+    lnxdev-cli pcb-order state  W0002AS1
 
 It cannot pay: you check the shopping cart on the website of PCBWay, and pay there.
 """
@@ -22,7 +22,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 
-from main_mcp.process_name import show_command
+from main_mcp.process_name import program, show_command
 
 URL = "https://api-partner.pcbway.com/api/Pcb/"
 KEY_FILE = Path("~/.config/lnxdev-mcp/pcbway-key")
@@ -196,7 +196,7 @@ def _size(text: str) -> tuple[float, float]:
 
 
 def _parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(prog="lnxdev-pcb-order", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser = argparse.ArgumentParser(prog=program("lnxdev-pcb-order"), description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     actions = parser.add_subparsers(dest="action", required=True)
     files = argparse.ArgumentParser(add_help=False)
     files.add_argument("files", type=Path, help="ZIP file with the Gerber and drill files")
@@ -233,7 +233,7 @@ def main() -> int:
             if arguments.action != "look":
                 lines += _understood(lambda: {"price": price, "cart": cart}[arguments.action](board, arguments))
     except OrderError as error:
-        print(f"lnxdev-pcb-order: {error}", file=sys.stderr)
+        print(f"{program('lnxdev-pcb-order')}: {error}", file=sys.stderr)
         return 2
     print("\n".join(lines))
     return 0

@@ -15,7 +15,7 @@ from mcp.server.mcpserver.exceptions import ToolError
 from main_mcp.config import DeviceEntry, load_config, load_local_llm_config, load_tools_dir
 
 OK, MISSING, NO_PERMISSION, NOT_NEEDED, NOT_POSSIBLE = "OK", "MISSING", "NO PERMISSION", "not needed", "not possible"
-TASK = 'the task "Server: Setup-4: Install Missing Tools", or lnxdev-config --check --install'
+TASK = 'the task "Server: Setup-4: Install Missing Tools", or lnxdev-cli config --check --install'
 MENU_FOLDERS = ("/etc/xdg/menus", "/usr/share/desktop-directories")  # WaveForms does not install without them on a server
 PCB_TOOLS = "bash scripts/setup_pcb_tools.sh"  # in this repository
 OLDEST_KICAD = 8  # the first one that checks the rules without a window
@@ -147,7 +147,7 @@ ITEMS = [
     Item("Base", "g++", "Build FastCap, a PCB tool", "g++"),
     Item("Base", "cmake", "Build FastCap, a PCB tool", "cmake"),
     Item("Base", "make", "Build the example firmware", "make"),
-    Item("Base", "pandoc", "Reports as Word and other files", how="lnxdev-report install"),
+    Item("Base", "pandoc", "Reports as Word and other files", how="lnxdev-cli report install"),
     Item("Virtual board", "qemu-system-arm", "Virtual Cortex-M3 board", "qemu-system-arm"),
     Item("Virtual board", "arm-none-eabi-as", "Its example firmware", "binutils-arm-none-eabi"),
     Item("ESP32", "idf.py", "Build, flash, and debug an ESP32, also the virtual one", how="bash scripts/setup_esp_idf.sh     # in this repository"),

@@ -116,8 +116,8 @@ An AI agent runs CI, CD, and CT with `run_pipeline("PL-ESP32-S3")`, after your a
 
     ```bash
     cd ~/backup
-    lnxdev-main_mcp use BD-ESP32-S3 ~/workspace/mcp/tools/esptool --port "$P" --baud 230400 read-flash 0 0x800000 sniffer.bin   # before
-    lnxdev-main_mcp use BD-ESP32-S3 ~/workspace/mcp/tools/esptool --port "$P" write-flash 0 sniffer.bin                         # afterwards
+    lnxdev-cli use BD-ESP32-S3 ~/workspace/mcp/tools/esptool --port "$P" --baud 230400 read-flash 0 0x800000 sniffer.bin   # before
+    lnxdev-cli use BD-ESP32-S3 ~/workspace/mcp/tools/esptool --port "$P" write-flash 0 sniffer.bin                         # afterwards
     ```
 
     If reading stops with `Corrupt data`, the serial line has lost bytes: read again, slower or in several parts. Never write the board before the copy is complete.
@@ -169,7 +169,7 @@ They are in `~/workspace/mcp/tools/`, so nothing is installed into the system.
 | CT | The firmware starts and prints its text on the UART | The same text on the UART, then the JTAG tests |
 
 !!! example "Screen: all steps on the real board"
-    What `lnxdev-pipeline run PL-ESP32` prints. The colors were added for this page.
+    What `lnxdev-cli run PL-ESP32` prints. The colors were added for this page.
 
     ![Nine steps from build to after-debug, all passed, with their seconds and the total time](../imgs/esp32_pipeline.png)
 

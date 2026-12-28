@@ -82,6 +82,51 @@ def test_a_second_command_does_not_build_in_the_same_project(project, tmp_path):
     assert [entry.status for entry in read_mcp_status() if entry.name == "Project project"] == ["idle"]
 
 
+def test_an_issue_knows_what_its_run_waits_for(project, monkeypatch):
+    """Only the script of this pipeline knows that it builds here, so the run waits after it has begun."""
+    from pipeline_runner import issues
+
+    config = load_pipelines()[0]["only-tests"]
+    command = [sys.executable, "-m", "main_mcp.main_mcp", "use", "project", "sh", "-c", "touch build-runs; until [ -e build-go ]; do sleep 0.05; done"]
+    used = subprocess.Popen(command, cwd=project)
+    until(project / "build-runs")
+    release = pipeline_runs._actions.reserve(config)
+    assert issues.waits_for(config) == set()
+    stop, name = threading.Event(), project_name(project)
+    waiting = threading.Thread(target=pipeline_runs._actions.hold_project, args=(config, project, stop))
+    waiting.start()
+    end = time.monotonic() + 20
+    while issues.waits_for(config) != {name}:
+        assert time.monotonic() < end
+        time.sleep(0.05)
+    (project / "build-go").touch()
+    waiting.join(20)
+    assert used.wait(20) == 0 and issues.waits_for(config) == set()
+    release()
+
+
+def test_ftrace_belongs_to_one_job(project):
+    """The kernel has one buffer for it: a second recording at the same time is empty, and looks like a good one."""
+    good, order, stop = load_pipelines()[0], [], threading.Event()
+    actions, first, second = pipeline_runs._actions, good["first"], good["only-tests"]
+    releases = [actions.reserve(first), actions.reserve(second)]
+
+    def record():
+        with actions.tool(second, "ftrace", stop):
+            order.append("second")
+
+    with actions.tool(first, "ftrace", stop):
+        other = threading.Thread(target=record)
+        other.start()
+        time.sleep(1.2)
+        assert not order and any(claim.resource == "tool/ftrace" for claim in main_client().status())
+        order.append("first")
+    other.join(20)
+    assert order == ["first", "second"] and not any(claim.resource == "tool/ftrace" for claim in main_client().status())
+    for release in releases:
+        release()
+
+
 def test_project_of_an_agent(project, connect, tmp_path):
     async def scenario():
         async with connect("codex") as codex:

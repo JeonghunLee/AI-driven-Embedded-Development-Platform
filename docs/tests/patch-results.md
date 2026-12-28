@@ -73,7 +73,7 @@
     With each result that is sent with `--publish`, or at once with:
 
     ```bash
-    lnxdev-config --server --publish
+    lnxdev-cli config --server --publish
     ```
 
 !!! danger "This page can be public"

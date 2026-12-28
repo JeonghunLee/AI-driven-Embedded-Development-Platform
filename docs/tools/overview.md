@@ -196,7 +196,7 @@ The MCP tools use Linux native tools as well. They only add the status, the wait
 | Local LLM MCP | `ollama`, `git`, `gh` |
 
 !!! warning "Do not go around the lock"
-    `openocd` or a serial terminal in a shell can disturb the test of another agent. Reserve the device first: `lnxdev-main_mcp use BD-A openocd ...`
+    `openocd` or a serial terminal in a shell can disturb the test of another agent. Reserve the device first: `lnxdev-cli use BD-A openocd ...`
 
 !!! success "Next"
     Register your boards in [Device Locks](device-locks.md), or start without hardware on the [Virtual Board](virtual-board.md).

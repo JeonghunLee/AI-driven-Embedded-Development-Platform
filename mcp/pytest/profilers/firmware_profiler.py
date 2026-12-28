@@ -18,7 +18,7 @@ def firmware_of(board: str) -> Path:
         raise RuntimeError(f"No pipeline {name} with a firmware, so the names of the functions are unknown.")
     firmware = Path(pipeline.directory) / pipeline.firmware
     if not firmware.is_file():
-        raise RuntimeError(f"The firmware is not built. Run: lnxdev-pipeline run {name} --approved")
+        raise RuntimeError(f"The firmware is not built. Run: lnxdev-cli run {name} --approved")
     return firmware
 
 

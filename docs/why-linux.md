@@ -87,7 +87,7 @@ WSL is Linux, but Windows still owns the hardware. The same installation works o
     Every transfer goes through `usbipd`. With an FT2232H, `CT-FTDI-008` reached about 300 KiB/s in WSL, and about 2000 KiB/s on Windows with another driver. Never compare the speed of different servers.
 
 !!! danger "USB devices are gone after a restart"
-    After a restart of the PC or of WSL, or when you unplug the cable, give the device to WSL again in PowerShell: `usbipd attach --wsl --busid <id>`. Until then, the tests do not find it. This looks like a broken cable.
+    After a restart of the PC or of WSL, or when you unplug the cable, give the device to WSL again, with the task **`This: Setup: Attach USB to WSL`** or in PowerShell: `usbipd attach --wsl --busid <id>`. Until then, the tests do not find it. This looks like a broken cable.
 
 !!! danger "Windows cannot use the device meanwhile"
     A device belongs to WSL **or** to Windows. Close programs such as WaveForms in Windows before you attach it.
@@ -106,7 +106,7 @@ WSL is Linux, but Windows still owns the hardware. The same installation works o
     The tests of the UART measure with the second one. Do the same in a test of your own that compares a time with the board.
 
 !!! danger "`wsl --shutdown` stops everything"
-    It also ends the Main MCP, running tests, and the connections to the boards. Look at `lnxdev-main_mcp status` first.
+    It also ends the Main MCP, running tests, and the connections to the boards. Look at `lnxdev-cli status` first.
 
 !!! danger "`perf` complains about the kernel"
     Ubuntu has no `perf` for the kernel of WSL: `perf not found for kernel ...-microsoft`. This server finds one that works by itself. If you type `perf` yourself, you see this message.
@@ -138,11 +138,15 @@ On a computer with only Linux, you plug in the cable and nothing else. In WSL, e
     If USBPcap is installed, `usbipd` asks for `bind --force` instead. An AI agent or a script without these rights cannot do this step.
 
 !!! danger "WSL: attach the device again after each restart"
-    This needs no administrator. It is also needed after you unplug the cable, or use **another USB port**:
+    This needs no administrator. It is also needed after you unplug the cable. After a change to **another USB port**, share it there first.
+
+    Run the VS Code Task **`This: Setup: Attach USB to WSL`** in the window on your PC. It attaches every device that you have shared, one after another, and checks each one. If one fails, it stops there. For a single device, type:
 
     ```powershell
     usbipd attach --wsl --busid <id>
     ```
+
+    Then `lnxdev-cli status` shows the board as `idle` instead of `error`.
 
 !!! danger "WSL: the USB connection can break, even while flashing"
     `lsusb` no longer shows the board, but Windows still does. This happened three times on 2026-12-26 with the FT2232H, once in the middle of flashing: the board then sent nothing.

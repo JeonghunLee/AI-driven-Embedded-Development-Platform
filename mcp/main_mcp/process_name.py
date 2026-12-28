@@ -5,10 +5,28 @@ from pathlib import Path
 
 from setproctitle import setproctitle
 
+CLI = "lnxdev-cli"
+OLD_COMMANDS = {  # they work until the next release
+    "lnxdev-pipeline": CLI, "lnxdev-board-test": CLI, "lnxdev-config": f"{CLI} config", "lnxdev-patch": f"{CLI} patch",
+    "lnxdev-report": f"{CLI} report", "lnxdev-thermal": f"{CLI} thermal", "lnxdev-pcb-order": f"{CLI} pcb-order",
+}  # fmt: skip
+
+
+def program(name: str) -> str:
+    """Return the name for the help and the errors of a command: that of lnxdev-cli if it was started with it."""
+    return sys.argv[0] if sys.argv[0].startswith(CLI) else name
+
+
+def tell_new_name(old: str, new: str) -> None:
+    print(f"{old} is now {new}. The old name ends with the next release.", file=sys.stderr, flush=True)
+
 
 def show_command() -> None:
-    """Show a command without the paths: lnxdev-pipeline run PL-hello."""
-    setproctitle(" ".join([Path(sys.argv[0]).name, *sys.argv[1:]]))
+    """Show a command without the paths: lnxdev-cli run PL-hello."""
+    name = Path(sys.argv[0]).name
+    setproctitle(" ".join([name, *sys.argv[1:]]))
+    if name in OLD_COMMANDS:
+        tell_new_name(name, OLD_COMMANDS[name])
 
 
 def run_pytest() -> int:

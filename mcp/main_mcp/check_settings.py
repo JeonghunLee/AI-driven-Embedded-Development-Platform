@@ -1,4 +1,4 @@
-"""The second part of lnxdev-config --check: are the devices in the settings, connected, and are the pipelines right?
+"""The second part of lnxdev-cli config --check: are the devices in the settings, connected, and are the pipelines right?
 
 It opens no device and changes nothing.
 """
@@ -69,9 +69,9 @@ def as_text(is_known) -> str:
     if "Not connected" in states:
         lines += ["", "Not connected: check the cable and the power of the device."]
         if in_wsl():
-            lines += ["  In WSL, a device has to be attached again after each restart. In Windows:", "  usbipd list", "  usbipd attach --wsl --busid <id>"]
+            lines += ["  In WSL, a device has to be attached again after each restart. In Windows, the task \"This: Setup: Attach USB to WSL\", or:", "  usbipd list", "  usbipd attach --wsl --busid <id>"]
     if NEW in states:
-        lines += ["", 'Not in the settings: lnxdev-config shows the entry, and lnxdev-config --write adds it']
+        lines += ["", 'Not in the settings: lnxdev-cli config shows the entry, and lnxdev-cli config --write adds it']
     if WRONG in states:
         lines += ["", "Wrong: correct the file of this pipeline in mcp/pipeline_runner."]
     return "\n".join(lines[1:])

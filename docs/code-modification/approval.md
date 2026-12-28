@@ -36,7 +36,7 @@ flowchart LR
 
 | Action | Approval | Checked by |
 |---|---|---|
-| **A patch (`PATCH_ID`)** | Each one, or none with `approval = "auto"` in [`[patches]`](patch.md#options) | `lnxdev-patch approve`. Without it, `apply_patch` refuses the patch |
+| **A patch (`PATCH_ID`)** | Each one, or none with `approval = "auto"` in [`[patches]`](patch.md#options) | `lnxdev-cli patch approve`. Without it, `apply_patch` refuses the patch |
 | **Another change of your source**, such as a new feature | Each one | The AI agent asks. The server cannot see your answer |
 | **Flash or reset of a real board, a pipeline or a test with `hil`** | Each one, with the number of runs | In a terminal: `--approved`, otherwise nothing starts |
 | **Upload to a PCB manufacturer** | Each one, for exactly these files | `--approved` |
@@ -48,10 +48,10 @@ flowchart LR
 <br/>
 
 ```bash
-lnxdev-patch list                           # which patches wait for me?
-lnxdev-patch show PT-UART-001               # bug, analysis, and change
-lnxdev-patch approve PT-UART-001            # shows it again, and asks: type yes
-lnxdev-patch reject PT-UART-001 "Too slow"  # with the reason, for the next patch
+lnxdev-cli patch list                           # which patches wait for me?
+lnxdev-cli patch show PT-UART-001               # bug, analysis, and change
+lnxdev-cli patch approve PT-UART-001            # shows it again, and asks: type yes
+lnxdev-cli patch reject PT-UART-001 "Too slow"  # with the reason, for the next patch
 ```
 
 Then tell the AI agent to go on. Without a terminal, for example when an agent starts it, `approve` ends with an error.
@@ -69,7 +69,7 @@ An AI agent writes these records with the [MCP tools](../tools/overview.md) `rep
 |---|---|
 | **There is a bug** | The `CT_ID` or `DV_ID` has really failed in this job, and a root cause and a place in the source are given |
 | **It is a new bug** | No open bug has the same test and the same place |
-| **The patch is approved** | Never with `approval = "ask"`: only you can, with `lnxdev-patch approve <PATCH_ID>`. With `"auto"`, always |
+| **The patch is approved** | Never with `approval = "ask"`: only you can, with `lnxdev-cli patch approve <PATCH_ID>`. With `"auto"`, always |
 | **Apply the patch** | It is approved, and the project is free and has no changes that are not committed |
 | **The patch is verified** | A job **after** the approval has passed the same tests, in the same mode, and each of them at least as often as it ran before. Its **build must have the patch**, see below |
 

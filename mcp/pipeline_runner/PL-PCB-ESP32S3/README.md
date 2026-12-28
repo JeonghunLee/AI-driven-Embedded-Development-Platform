@@ -9,7 +9,7 @@ It needs KiCad and ngspice, and the files of Espressif: `bash scripts/setup_pcb_
 Ask the AI agent to run `PL-PCB-ESP32S3`. In a terminal, where it comes after all agents and issues:
 
 ```bash
-lnxdev-pipeline run PL-PCB-ESP32S3
+lnxdev-cli run PL-PCB-ESP32S3
 ```
 
 ## Steps

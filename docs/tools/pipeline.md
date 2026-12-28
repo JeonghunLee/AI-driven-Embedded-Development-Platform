@@ -31,7 +31,7 @@ flowchart LR
     subgraph REQ["REQUEST: one of these"]
         RA["AI Agent <br/> through SSH"]
         RG["GitHub Issue <br/> label pipeline:PL-hello"]
-        RP["Command, comes last <br/> lnxdev-pipeline run PL-hello"]
+        RP["Command, comes last <br/> lnxdev-cli run PL-hello"]
     end
     RA & RG & RP --> MAIN["MAIN MCP <br/> registers the job, <br/> gives the board"]
     MAIN -.- SUB["Sub MCPs <br/> left out here"]
@@ -242,7 +242,7 @@ step hot-spots --profile 3
 | **Number of steps** | A script with only one step is refused before it starts; one without a step fails |
 | `on_failure` | A function of the script that runs once after a failure, to find its cause; it can only measure and read |
 | Change | Used by the next run, without a restart; a running one keeps its version, which is also in its result folder |
-| Mistake in a file | Only this pipeline cannot run; `get_pipelines` and `lnxdev-pipeline list` show the reason |
+| Mistake in a file | Only this pipeline cannot run; `get_pipelines` and `lnxdev-cli list` show the reason |
 
 !!! danger "Who may write there"
     A script can run anything on the development server. Only files that the user has reviewed belong in `mcp/pipeline_runner/`.
@@ -257,6 +257,7 @@ step hot-spots --profile 3
 | **`report`** | Yes | Where to report besides the result folder, see [Reports](#reports) |
 | `directory` | Yes | Where the script starts |
 | `timeout_seconds` | Yes | Limit of the whole script, 3600 by default |
+| `sec_run_interval` | Yes | [Run interval](../pytest_framework.md#speed-of-the-repetition): time between two runs when the pipeline is repeated, 0 to 600. 0 by default, as fast as possible |
 | `device` | No | The board under test. `delegate_work` locks it; before `run_pipeline`, the agent locks it |
 | `boards` | No | Other boards that the same firmware is meant for, such as `["BD-B"]`. `-b BD-B` chooses one. Only list boards with the same chip and the same wiring |
 | `firmware` | No | ELF file for `step flash` and for the symbols of GDB |
@@ -272,11 +273,11 @@ The report goes to these places after a run. A report that fails never changes t
 |---|---|---|
 | **`result/<BOARD_ID>/<RUN_ID>/`** | Always | `report.md` for people, `report.json` for agents, and all logs |
 | Who started it | Always | Each step, and the result folder |
-| **Main MCP** | Always | The latest 50 jobs, in `get_job_results` and `lnxdev-main_mcp status` |
+| **Main MCP** | Always | The latest 50 jobs, in `get_job_results` and `lnxdev-cli status` |
 | One file for people | `report = ["html"]`, `["docx"]` | `report.html` or `report.docx` for Word, with the pictures in it, see below |
 | Local LLM | `report = ["local-llm"]` | A summary of the errors and warnings in `report.md`, once after the last run |
 | **DB Branch on GitHub** | `report = ["db-branch"]` | The report and SVG captures, on this site as well, see [Execution Results](../tests/index.md) |
-| DB Branch, only for this run | `--publish` of `lnxdev-pipeline run` and `lnxdev-board-test run` | The same, without a change of the settings |
+| DB Branch, only for this run | `--publish` of `lnxdev-cli run` | The same, without a change of the settings |
 | GitHub issue | Label `test:repeat` | See [GitHub Issue-driven Workflow](repeat-tests.md). It needs no `report` |
 
 `report.md` has one row for **each test** of all runs: how often it passed and failed, and between which limits its values were. The tests of `mcp/pytest/` do this by themselves. For other test programs, let them write a **JUnit** file whose name starts with `$RUN_PREFIX`:
@@ -289,9 +290,9 @@ One file for somebody without access to the server:
 
 | Command | What it does |
 |---|---|
-| `lnxdev-report install` | Once: downloads Pandoc into `mcp/tools`, without administrator rights |
-| **`lnxdev-report html`** | Writes `report.html` of the latest job |
-| `lnxdev-report docx <RUN_ID>` | Writes `report.docx` of this job |
+| `lnxdev-cli report install` | Once: downloads Pandoc into `mcp/tools`, without administrator rights |
+| **`lnxdev-cli report html`** | Writes `report.html` of the latest job |
+| `lnxdev-cli report docx <RUN_ID>` | Writes `report.docx` of this job |
 
 ### Steps
 
@@ -307,7 +308,7 @@ A step has a name and does one thing. A name can tell its stage, such as `build.
 | **`--measure INSTRUMENT`**, `--channels 1,2` | `measure`, `channels`, see [Measure in a Step](#measure-in-a-step) |
 | **`--spi INSTRUMENT`**, **`--i2c INSTRUMENT`** | `spi`, `i2c`, with `address`, `read`, and `hertz`, see [Send on SPI and I2C](#send-on-spi-and-i2c) |
 | `--profile`, `--timeout`, `--off-seconds` | `profile_seconds`, `timeout_seconds`, `off_seconds` |
-| **`--pause SECONDS`**, for every step | `pause_seconds`, see [Order and Pauses](#order-and-pauses) |
+| **`--pause SECONDS`**, for every step | `sec_pause_in_run`, see [Pause in Run and Run Interval](#pause-in-run-and-run-interval) |
 | `--with TOOL`, before a command: `perf`, `memcheck`, `helgrind`, `massif`, `callgrind`, `gprof`, `uftrace`, `strace`, `ltrace`, `gdb`, `time`, `vmstat`, `pidstat`, `iostat`, `tcpdump`, `usbmon`, `ftrace`, `bpftrace`, `lttng`. `bpftrace=FILE.bt` runs [your own eBPF program](../test-framework/profiler.md#your-own-ebpf-program) | `profiler`, see [Test Tools](../test-framework/test-tools.md) and [Profilers](../test-framework/profiler.md) |
 | `--min NAME=NUMBER`, `--max NAME=NUMBER` | `values` |
 
@@ -341,13 +342,56 @@ step board     --test "CT-ESP32-001" --mode hil
     What the board prints during such a step is only in the log of the tests, and a later `--expect` does not see it.
     Another program that opens the USB-UART, such as `esptool`, fails in a pipeline with `device`. Leave out `device` there, and reserve the adapter with `uses = ["ft2232"]`.
 
-### Order and Pauses
+### Pause in Run and Run Interval
 
 !!! abstract "Order"
     **Steps always run one after another**, from top to bottom. The runner accepts only one step at a time: the next one starts when the one before it has ended. So no two steps use the board at the same time.
 
-!!! note "Pause"
-    The time that the runner waits **before** a step starts. A board can need it, for example until its power is stable or its network is up.
+!!! note "The unit is a run"
+    A **run** goes once through all steps. A **pause in run** is inside a run, before one step. A **run interval** is between two runs. `-n 3` makes three runs with one [`RUN_ID`](../ids.md), and their files begin with `run-001`, `run-002`, and `run-003`.
+
+In these pictures **time goes to the right**, and the server and **each device have their own row**. The signal is high while a step runs there. Every pipeline with a build starts on the server: `build`, then `flash`, then the tests.
+
+#### Pause in Run
+
+![Two rows: the server builds, then the board has flash, a pause of 2 seconds, boot, a pause of 5 seconds, and echo](../imgs/timing_pause.svg)
+
+A pause in run is **inside** a run, before one step. Here, `boot` has `--pause 2`, and `echo` has `--pause 5`.
+
+#### Run Interval
+
+![Two rows: run 1 with build, flash, and boot, an interval of 5 seconds, and run 2 with all steps again](../imgs/timing_interval.svg)
+
+The run interval is **between** two runs. It is counted from the end of a run, and there is none after the last one. With `0`, run 2 starts at once. The second build is short, because the source is the same.
+
+#### Run Interval with --continuous
+
+![Two rows: only run 1 has build and flash, runs 2 and 3 have only the test boot](../imgs/timing_continuous.svg)
+
+With `--continuous`, only run 1 builds and flashes. The others only test. The next two pictures use it as well. The run interval stays the same.
+
+#### Board and Instrument
+
+![Three rows: the step measure uses the board and the instrument digilent at the same time](../imgs/timing_instrument.svg)
+
+An instrument is one more row. The step `measure` uses both devices at the same time. The steps themselves still run one after another.
+
+#### Two Pipelines at Once
+
+![Pipeline PL-A uses BD-A and digilent, and pipeline PL-B uses BD-B at the same time with another interval](../imgs/timing_two_pipelines.svg)
+
+`PL-A` and `PL-B` have no device in common, so they run at the same time, each with its own run interval. If both needed `BD-A`, the second one would [wait](device-locks.md).
+
+!!! info "Pause in run or run interval"
+    | | **Pause in Run** | **Run Interval** |
+    |---|---|---|
+    | Where | Before **one step** | Between **two runs** |
+    | For what | The board needs time inside a run, for example until its power is stable or its network is up | The board or an adapter needs time to recover before everything starts again |
+    | Setting | `--pause 2` of the step | `sec_run_interval = 10` in `PL-<name>.toml`, or for all in `pipeline_runner.toml` |
+    | Only once, at the start | - | `-i 10` of `lnxdev-cli run`, `sec_run_interval` of `delegate_work`, or the label `interval:10` |
+    | Default | `0`: the next step starts at once | `0`: the next run starts at once |
+
+    There is no run interval after the last run, and none when the pipeline runs only once.
 
 ```bash
 step flash
@@ -360,8 +404,8 @@ step echo --pause 5 --send "#" --expect "#"      # starts 5 seconds after boot h
 | Without `--pause` | The next step starts at once |
 | Time of the step | Does not contain the pause; the report has an own column **Pause before** |
 | `timeout_seconds` of the script | Contains all pauses, so raise it for long ones |
-| During a pause | The board and the instruments stay reserved, the status says `pause of 5 s before test.echo`, and the run can be stopped |
-| `--interval` of `lnxdev-pipeline` | Is something else: the pause between two **runs** |
+| During a pause in run | The board and the instruments stay reserved, the status says `pause of 5 s before test.echo`, and the run can be stopped |
+| **Run interval** (`sec_run_interval`, `--interval`) | Is something else: the time between two **runs** |
 
 !!! tip "Pause or text?"
     When the board prints something, wait for it with `--expect`: that is as fast as the board and never too short. Use a pause only when there is nothing to wait for.
@@ -401,7 +445,7 @@ test = { boot = { expect = "tick" } }
 
 Only output that arrives **during the run** counts for `expect`. What the board printed before, for example in an earlier run, does not let a test pass.
 
-Every step can set `pause_seconds`, the time to wait before it, and `timeout_seconds`. The default is 600 for a `command`, 60 for an `ssh_command`, and 10 for the others.
+Every step can set `sec_pause_in_run`, the time to wait before it, and `timeout_seconds`. The default is 600 for a `command`, 60 for an `ssh_command`, and 10 for the others.
 
 A `command`, `uart_command`, `ssh_command`, or `power` step can also check numbers with `values`:
 
@@ -561,15 +605,15 @@ Through an AI agent or a [GitHub issue](repeat-tests.md). A command in a termina
 !!! warning "Not recommended"
     A command [comes last](device-locks.md#commands-come-last): it waits behind all agents and issues, and stops when one of these needs its board. Use an AI agent or a GitHub issue.
 
-`lnxdev-pipeline` runs a pipeline from a shell or `cron`. It locks the board and the instruments itself, so do not lock them before.
+`lnxdev-cli run` runs a pipeline from a shell or `cron`. It locks the board and the instruments itself, so do not lock them before.
 
 **The name is enough.** Everything else has a default:
 
 ```bash
-lnxdev-pipeline list                    # the pipelines and all their steps
-lnxdev-pipeline run PL-hello            # one run
-lnxdev-pipeline run PL-hello -n 100     # 100 runs, and the failure rate
-lnxdev-pipeline run PL-hello -t 480     # again and again for 480 minutes, for example overnight
+lnxdev-cli list                    # the pipelines and all their steps
+lnxdev-cli run PL-hello            # one run
+lnxdev-cli run PL-hello -n 100     # 100 runs, and the failure rate
+lnxdev-cli run PL-hello -t 480     # again and again for 480 minutes, for example overnight
 ```
 
 | Option | Default | What it does |
@@ -588,7 +632,7 @@ lnxdev-pipeline run PL-hello -t 480     # again and again for 480 minutes, for e
 | `--approved` | Off: it asks | For real hardware without a terminal, only after the user has approved it |
 | `--json` | Off: text | Prints the result as JSON |
 
-They can be combined: `lnxdev-pipeline run PL-hello -n 100 -x -c`.
+They can be combined: `lnxdev-cli run PL-hello -n 100 -x -c`.
 
 !!! tip "Long names"
     The short options also have long names, which are easier to read in a script: `-n` is `--repeat`, `-t` is `--minutes`, `-i` is `--interval`, `-x` is `--stop-on-failure`, `-c` is `--continuous`, `-w` is `--wait`, `-b` is `--board`, and `-m` is `--fixture-mode`.
@@ -636,9 +680,9 @@ With `-c`, a run after the first one skips build, deploy, and flash:
 | Behavior | Detail |
 |---|---|
 | Background | `run_pipeline` returns at once, so the agent can work on something else |
-| **Stop** | `stop_pipeline` ends build and test commands at once, but lets deploying and flashing finish; the run is marked `stopped` and does not count in the statistics. Stop `lnxdev-pipeline` with ++ctrl+c++ |
+| **Stop** | `stop_pipeline` ends build and test commands at once, but lets deploying and flashing finish; the run is marked `stopped` and does not count in the statistics. Stop `lnxdev-cli run` with ++ctrl+c++ |
 | Progress | For repeated runs, the status shows for example `run-037 of 100, 2 failed, test.boot` |
-| Expected end | `get_job_status` and `lnxdev-main_mcp status` show the usual and the slow time, from the latest 30 passed runs with the same steps, folder, and device; with fewer than 5 runs they show nothing |
+| Expected end | `get_job_status` and `lnxdev-cli status` show the usual and the slow time, from the latest 30 passed runs with the same steps, folder, and device; with fewer than 5 runs they show nothing |
 | Order | Steps run one after another; different pipelines on different devices run at the same time |
 | Failure | All later steps are skipped, and the `check` steps run |
 | `skipped` | The step did not run, for example because the command is not installed on the board, or all of its tests were skipped because a program is missing; `failure` has the reason |
@@ -660,7 +704,7 @@ With `-c`, a run after the first one skips build, deploy, and flash:
     Words such as `error`, `fault`, and `warning` mark a line. A step passes or fails by its result, not by its issues.
 
 !!! danger "Pipelines can change real devices"
-    On real hardware, agents must ask for approval before `run_pipeline`. Do not use `lnxdev-main_mcp use` for the same device inside a step: it would wait for the lock of the run.
+    On real hardware, agents must ask for approval before `run_pipeline`. Do not use `lnxdev-cli use` for the same device inside a step: it would wait for the lock of the run.
 
 !!! success "Next"
     Repeat a pipeline from a GitHub issue with [GitHub Issue-driven Workflow](repeat-tests.md). Explain a crash with [Crash Analysis](crash-analysis.md), or look closer with [Serial and GDB](serial-and-gdb.md) and [Profilers](../test-framework/profiler.md).

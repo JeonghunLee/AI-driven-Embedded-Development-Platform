@@ -1,5 +1,5 @@
 # Example "BD-ESP32": its adapter
-# Take it with: lnxdev-config --example BD-ESP32 --write
+# Take it with: lnxdev-cli config --example BD-ESP32 --write
 
 [equipment.ft2232]
 description = "FT2232H"

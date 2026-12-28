@@ -511,6 +511,7 @@ def test_supply_errors_and_instruments_in_use(powered, run, tmp_path):
         other.stdout.readline()
         result = run("run", "power", "--approved")
         assert result.returncode == 2 and "psu-1 is locked by terminal" in result.stdout, result.stdout + result.stderr
+        assert "IN USE BY ANOTHER JOB" in result.stderr and "Used by  terminal" in result.stderr
         other.communicate(b"\n")
     assert len(list((tmp_path / "result").glob("*/*"))) == 1  # nothing for the run that did not start
     assert not powered.commands
@@ -534,7 +535,7 @@ test = { short = { command = ["true"] }, end = { command = ["true"] } }
             assert time.monotonic() < deadline
             time.sleep(0.05)
         busy = run("run", "short")
-        assert busy.returncode == 2 and "locked by lnxdev-pipeline" in busy.stderr
+        assert busy.returncode == 2 and "Used by  lnxdev-cli" in busy.stderr and "add --wait 600" in busy.stderr
         with run("run", "short", "--wait", "30", start=True) as waiting:
             assert "Waiting" in waiting.stderr.readline()
             process.send_signal(signal.SIGTERM)
