@@ -1,0 +1,32 @@
+{
+  "run_id": "20261228-223005-board-test",
+  "server": "Server-JH",
+  "test_id": "CT-DIGILENT-018",
+  "status": "PASS",
+  "mode": "mock",
+  "seconds": 0.02,
+  "category": "functional",
+  "fixture_id": "FIXTURE-029",
+  "ended": "2026-12-28T22:33:18+09:00",
+  "interfaces": [],
+  "equipments": [
+    "Digilent"
+  ],
+  "tools": [],
+  "metrics": {
+    "supply_v": -3.3,
+    "noise_v": 0.0019999999999997797
+  },
+  "statistics": {
+    "wiring": "V- to 2+, GND to 2-"
+  },
+  "sub_tests": [
+    {
+      "name": "V- supply",
+      "status": "PASS",
+      "capture": "run-010-test-CT-DIGILENT-018-1.svg",
+      "waveform": "run-010-test-CT-DIGILENT-018-1.vcd"
+    }
+  ],
+  "log": "run-010-test-CT-DIGILENT-018.log"
+}

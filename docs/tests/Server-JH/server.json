@@ -2,7 +2,7 @@
   "server": "Server-JH",
   "former_names": "",
   "version": "v0.20.0 + 12 commits (c785c7e)",
-  "updated": "2026-12-28 22:22",
+  "updated": "2026-12-28 22:33",
   "system": [
     [
       "OS",
@@ -26,7 +26,7 @@
     ],
     [
       "Disk",
-      "1007 GiB, 906 GiB free"
+      "1007 GiB, 904 GiB free"
     ]
   ],
   "software": [
@@ -205,8 +205,8 @@
     [
       "PCB tools",
       "gnuradio-python",
-      "-",
-      "Not installed"
+      "3.14.10",
+      "Installed"
     ],
     [
       "PCB tools",
@@ -414,7 +414,7 @@
       "BD-ESP32-S3",
       "303a:4001",
       "-",
-      "Not connected"
+      "Connected"
     ]
   ],
   "settings": [
@@ -1138,31 +1138,31 @@
       "CT-SNIFFER-001",
       "Receive Wi-Fi frames through USB: complete, in the order of time, and only of the chosen channel",
       "Yes",
-      "No: wifi-sniffer is not connected"
+      "Yes"
     ],
     [
       "CT-SNIFFER-002",
       "Hear the target board, and measure how strong its signal is",
       "Yes",
-      "No: wifi-sniffer is not connected"
+      "Yes"
     ],
     [
       "CT-SNIFFER-003",
       "The target board sends a frame again when nobody answers, and never one that is for everyone",
       "Yes",
-      "No: wifi-sniffer is not connected"
+      "Yes"
     ],
     [
       "CT-SNIFFER-004",
       "A recording has only the frames of the target board, without content and without other addresses",
       "Yes",
-      "No: wifi-sniffer is not connected"
+      "Yes"
     ],
     [
       "CT-SNIFFER-005",
       "Read the recording of the target board with Wireshark: no damaged frame, only this sender, and as many repeated frames as the server has counted",
       "Yes",
-      "No: wifi-sniffer is not connected"
+      "Yes"
     ],
     [
       "CT-SOFTCORE-001",
@@ -1499,7 +1499,7 @@
     [
       "CD-ESP32S3-001",
       "BD-ESP32-S3",
-      "No: wifi-sniffer is not connected",
+      "Yes, after approval",
       "No"
     ],
     [
@@ -1595,7 +1595,7 @@
     [
       "PL-ESP32-S3",
       "BD-ESP32-S3",
-      "No: wifi-sniffer is not connected",
+      "Yes, after approval",
       "No"
     ],
     [

@@ -1,0 +1,10 @@
+CT-SNIFFER-002, mock: PASS after 0.003 s, ended 2026-12-28 22:33:17
+
+--- Steps of the test ---
+PASS The board is heard
+PASS The signal is strong enough
+
+--- Values ---
+frames = 205
+signal_dbm = -48.18536585365854
+weakest_dbm = -52

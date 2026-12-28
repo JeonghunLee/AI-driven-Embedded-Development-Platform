@@ -1,0 +1,42 @@
+{
+  "run_id": "20261228-223005-board-test",
+  "server": "Server-JH",
+  "test_id": "CT-SNIFFER-001",
+  "status": "PASS",
+  "mode": "mock",
+  "seconds": 0.003,
+  "category": "communication",
+  "fixture_id": "FIXTURE-026",
+  "ended": "2026-12-28T22:33:17+09:00",
+  "interfaces": [
+    "USB-UART"
+  ],
+  "equipments": [
+    "Wi-Fi Sniffer"
+  ],
+  "tools": [],
+  "metrics": {},
+  "statistics": {
+    "frames": 574,
+    "skipped_at_the_start_bytes": 37
+  },
+  "sub_tests": [
+    {
+      "name": "Frames arrive",
+      "status": "PASS"
+    },
+    {
+      "name": "Nothing is damaged after the start",
+      "status": "PASS"
+    },
+    {
+      "name": "The time never goes back",
+      "status": "PASS"
+    },
+    {
+      "name": "Only the chosen channel",
+      "status": "PASS"
+    }
+  ],
+  "log": "run-010-test-CT-SNIFFER-001.log"
+}

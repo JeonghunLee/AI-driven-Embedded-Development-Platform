@@ -1,0 +1,11 @@
+CT-NETWORK-002, mock: PASS after 0 s, ended 2026-12-28 22:33:17
+
+--- Steps of the test ---
+PASS The board greets every time
+PASS tcpdump has seen every connection
+
+--- Values ---
+connections = 5
+slowest_connection_ms = 1.25
+packets = 50 packets in 5 connections
+functions = 61.50% _PyEval_EvalFrameDefault (python3.12); 20.10% read (libc.so.6)

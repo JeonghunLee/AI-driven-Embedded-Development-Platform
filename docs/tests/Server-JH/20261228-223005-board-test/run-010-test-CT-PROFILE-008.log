@@ -1,0 +1,10 @@
+CT-PROFILE-008, mock: PASS after 2.02 s, ended 2026-12-28 22:33:31
+
+--- Steps of the test ---
+PASS The speed is kept
+PASS At most 1 % is lost
+
+--- Values ---
+mbit_per_s = 49.95511461231417
+lost_percent = 0
+jitter_ms = 0.016885845284035635

@@ -1,0 +1,11 @@
+CT-SALEAE-002, mock: PASS after 0.001 s, ended 2026-12-28 22:33:32
+
+--- Steps of the test ---
+PASS Open analog inputs
+
+--- Values ---
+noise_volt = 0.02
+A0_min = -0.01
+A0_max = 0.01
+A1_min = -0.01
+A1_max = 0.01

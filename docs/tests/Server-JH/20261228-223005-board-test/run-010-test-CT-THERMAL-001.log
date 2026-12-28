@@ -1,0 +1,9 @@
+CT-THERMAL-001, mock: PASS after 0.121 s, ended 2026-12-28 22:33:32
+
+--- Steps of the test ---
+PASS Image
+
+--- Values ---
+highest = 25.2
+mean = 25.00006875
+lowest = 24.77

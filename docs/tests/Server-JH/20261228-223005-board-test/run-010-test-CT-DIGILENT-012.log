@@ -1,0 +1,14 @@
+CT-DIGILENT-012, mock: PASS after 0.015 s, ended 2026-12-28 22:33:18
+
+--- Steps of the test ---
+PASS DIO 8 to 15
+
+--- Values ---
+dio8_hz = 100000.0
+dio9_hz = 50000.0
+dio10_hz = 25000.0
+dio11_hz = 12500.0
+dio12_hz = 6250.0
+dio13_hz = 3125.0
+dio14_hz = 1562.5
+dio15_hz = 781.25

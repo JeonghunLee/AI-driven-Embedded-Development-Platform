@@ -1,0 +1,13 @@
+CT-DIGILENT-002, mock: PASS after 0.049 s, ended 2026-12-28 22:33:17
+
+--- Steps of the test ---
+PASS Channel 1
+PASS Channel 2
+
+--- Values ---
+ch1_offset_v = 0.0
+ch1_noise_v = 0.002
+ch2_offset_v = 0.0
+ch2_noise_v = 0.002
+samples = 8192
+sample_rate = 1000000.0

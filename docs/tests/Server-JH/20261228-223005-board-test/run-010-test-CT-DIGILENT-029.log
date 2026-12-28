@@ -1,0 +1,10 @@
+CT-DIGILENT-029, mock: PASS after 0.034 s, ended 2026-12-28 22:33:18
+
+--- Steps of the test ---
+PASS All pins switch
+PASS The supply stays stable
+
+--- Values ---
+supply_v = 3.3
+drop_v = 0.0
+noise_v = 0.0019999999999997797

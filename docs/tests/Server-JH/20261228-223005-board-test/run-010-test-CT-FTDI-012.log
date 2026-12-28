@@ -1,0 +1,10 @@
+CT-FTDI-012, mock: PASS after 0.101 s, ended 2026-12-28 22:33:20
+
+--- Steps of the test ---
+PASS FT2232H A
+PASS FT2232H B
+
+--- Values ---
+driven_pins = 32
+values = 20
+pins_not_driven = None

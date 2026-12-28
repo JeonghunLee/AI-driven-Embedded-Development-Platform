@@ -1,0 +1,12 @@
+CT-SALEAE-001, mock: PASS after 0.002 s, ended 2026-12-28 22:33:31
+
+--- Steps of the test ---
+PASS Open digital inputs
+
+--- Values ---
+channels = 4
+seconds = 0.5
+D0_edges = 0
+D1_edges = 0
+D2_edges = 0
+D3_edges = 0

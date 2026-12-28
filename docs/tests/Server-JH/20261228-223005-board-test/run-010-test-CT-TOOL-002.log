@@ -1,0 +1,9 @@
+CT-TOOL-002, mock: PASS after 0.001 s, ended 2026-12-28 22:33:17
+
+--- Steps of the test ---
+PASS The answers are right
+PASS The load was measured
+
+--- Values ---
+wrong_answers = 0
+load = Processor: 5% busy, 0% waiting for disks; Longest queue for the processors: 1; Lowest free memory: 8000000 KiB; Swapped: 0 KiB/s in all, 3 seconds measured

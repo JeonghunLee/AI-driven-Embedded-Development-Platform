@@ -1,0 +1,8 @@
+CT-FTDI-015, mock: PASS after 0.107 s, ended 2026-12-28 22:33:20
+
+--- Steps of the test ---
+PASS FT2232H A
+PASS FT2232H B
+
+--- Values ---
+patterns = 4

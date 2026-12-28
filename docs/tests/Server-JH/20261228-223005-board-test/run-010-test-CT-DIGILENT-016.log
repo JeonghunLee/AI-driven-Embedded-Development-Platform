@@ -1,0 +1,6 @@
+CT-DIGILENT-016, mock: PASS after 0 s, ended 2026-12-28 22:33:17
+
+--- Values ---
+bytes_sent = 256
+byte_errors = 0
+wiring = MOSI DIO 1 to MISO DIO 2. CS is DIO 3 and SCK is DIO 4

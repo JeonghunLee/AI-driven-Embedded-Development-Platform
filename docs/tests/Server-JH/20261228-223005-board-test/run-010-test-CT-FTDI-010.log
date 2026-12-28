@@ -1,0 +1,8 @@
+CT-FTDI-010, mock: PASS after 0.271 s, ended 2026-12-28 22:33:19
+
+--- Steps of the test ---
+PASS Both channels
+
+--- Values ---
+rounds = 20
+bytes_per_channel = 10240

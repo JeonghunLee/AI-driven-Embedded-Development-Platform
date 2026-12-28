@@ -1,0 +1,10 @@
+CT-FTDI-008, mock: PASS after 0.153 s, ended 2026-12-28 22:33:23
+
+--- Steps of the test ---
+PASS FT2232H A
+PASS FT2232H B
+
+--- Values ---
+FT2232H A_kib_per_s = 2478.7359942586068
+FT2232H B_kib_per_s = 2452.7710069611544
+bytes_per_channel = 65536

@@ -1,0 +1,4 @@
+CT-PROFILE-010, mock: SKIP after 0 s, ended 2026-12-28 22:33:23
+
+--- Why it was skipped ---
+Skipped: cyclictest needs a permission: echo "$USER - rtprio 80" | sudo tee /etc/security/limits.d/lnxdev.conf, then log in again

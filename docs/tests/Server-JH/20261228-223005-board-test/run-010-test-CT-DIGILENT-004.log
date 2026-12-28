@@ -1,0 +1,8 @@
+CT-DIGILENT-004, mock: PASS after 0.005 s, ended 2026-12-28 22:33:18
+
+--- Steps of the test ---
+PASS DIO 0
+
+--- Values ---
+frequency_hz = 10000.0
+duty = 0.49951171875

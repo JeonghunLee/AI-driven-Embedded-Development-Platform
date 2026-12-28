@@ -1,0 +1,9 @@
+CT-DIGILENT-005, mock: PASS after 0.017 s, ended 2026-12-28 22:33:18
+
+--- Steps of the test ---
+PASS Sine wave
+
+--- Values ---
+frequency_hz = 1000.0
+amplitude_v = 1.0019901304280685
+wiring = W1 to 1+, GND to 1-

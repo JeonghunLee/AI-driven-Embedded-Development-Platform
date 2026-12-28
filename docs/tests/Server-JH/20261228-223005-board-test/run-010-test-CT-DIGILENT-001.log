@@ -1,0 +1,12 @@
+CT-DIGILENT-001, mock: PASS after 1.004 s, ended 2026-12-28 22:33:17
+
+--- Steps of the test ---
+PASS USB voltage
+PASS Temperature
+
+--- Values ---
+usb_voltage = 5.0
+usb_current = 0.3
+temperature = 35.0
+device = Analog Discovery 2 (Mock)
+samples = 20

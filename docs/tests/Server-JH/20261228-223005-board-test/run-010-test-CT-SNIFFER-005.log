@@ -1,0 +1,14 @@
+CT-SNIFFER-005, mock: PASS after 0.352 s, ended 2026-12-28 22:33:17
+
+--- Steps of the test ---
+PASS The board is recorded
+PASS Wireshark reads every frame
+PASS Only the target board is in the recording
+PASS Wireshark counts the same repeated frames
+PASS An incomplete recording is an error, not a good result
+
+--- Values ---
+frames = 205
+repeated = 123
+damaged = 0
+repeated_percent = 60.0
