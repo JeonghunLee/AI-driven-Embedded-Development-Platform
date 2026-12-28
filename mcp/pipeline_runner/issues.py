@@ -149,9 +149,11 @@ def tell_waiting(config: IssuesConfig, number: int, wanted: set[str], reason: st
         claims = main_client().status()
         busy = [claim for claim in claims if claim.pid != os.getpid() and claim.hardware() & wanted]
         rows = [("Waiting for", reason)] if reason else []
-        for claim in busy:
-            kind, _, rest = claim.resource.partition("/")
-            what = f"the source folder `{rest.rpartition('/')[2]}`" if kind == "project" else "the same request, which runs already" if rest else f"`{claim.resource}`"
+        for client in dict.fromkeys(claim.client for claim in busy):  # one job can use several things
+            own = [claim for claim in busy if claim.client == client]
+            names = [f"`{name}`" for name in (claim.resource for claim in own) if "/" not in name]
+            names += [f"the source folder `{claim.resource.rpartition('/')[2]}`" for claim in own if claim.resource.startswith("project/")]
+            claim, what = own[0], ", ".join(names) or "the same request, which runs already"
             who, left = user_of(claims, claim)
             rows += [("Waiting for", what), ("Used by", who), ("In use since", _time(datetime.fromisoformat(claim.since).astimezone())), ("Time left", left)]
         if not rows:

@@ -251,16 +251,18 @@ def test_success_and_busy_device(run, tmp_path, monkeypatch):
     monkeypatch.setenv("LNXDEV_MCP_CONFIG", str(tmp_path / "devices.toml"))
     locks = LockManager(lambda _: None)
     locks.acquire("board-a", "codex", "debug", 60)
+    locks.acquire(f"pipeline/good in {tmp_path}", "codex", "board-a", 60)
     output, edits, comments = run(["pipeline:good"])
     assert "waiting" in output and not edits
     [comment] = comments  # so nobody takes a busy server for one that does nothing
     assert "# Waiting: the server is busy" in comment and "| Waiting for | `board-a` |" in comment
-    assert "| Used by | an AI agent |" in comment and "codex" not in comment and "debug" not in comment
+    assert comment.count("| Waiting for |") == 1 and "| Used by | a test, just started |" in comment and "codex" not in comment and "debug" not in comment
 
     output, _, comments = run(["pipeline:good"])
     [changed] = updates(tmp_path)  # the same comment, not another one
     assert "waiting" in output and not comments and changed["number"] == 991 and "# Waiting" in changed["body"]
     locks.release("board-a")
+    locks.release(f"pipeline/good in {tmp_path}")
 
     output, edits, [comment] = run(["pipeline:good"])
     [changed] = updates(tmp_path)
