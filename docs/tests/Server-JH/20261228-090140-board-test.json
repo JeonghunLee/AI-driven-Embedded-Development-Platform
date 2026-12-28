@@ -1,0 +1,106 @@
+{
+  "run_id": "20261228-090140-board-test",
+  "server": "Server-JH",
+  "kind": "test",
+  "pipeline": "DV-DRC-012",
+  "test_id": "DV-DRC-012",
+  "fixture_mode": "mock",
+  "board": "MOCK",
+  "target_board": "BD-ESP32-S3 (only its design)",
+  "equipment": "imitated (mock)",
+  "hw_ids": [
+    "HW-ESP32S3-001"
+  ],
+  "source": "not in Git yet",
+  "environment": {
+    "Server": "Server-JH",
+    "Server OS": "Ubuntu 24.04.3 LTS, x86_64, kernel 6.6.87.2-microsoft-standard-WSL2",
+    "Server hardware": "Intel(R) Core(TM) i7-9750H CPU @ 2.60GHz, 12 threads, 16 GiB, WSL on a Windows PC",
+    "Server software": "v0.17.0 + 18 commits (8a03740)",
+    "**BOARD_ID**": "BD-ESP32-S3 (only its design)",
+    "HW_ID": "HW-ESP32S3-001",
+    "Source of the board": "not in Git yet",
+    "Equipment": "imitated (mock)",
+    "Fixture Mode": "mock"
+  },
+  "interval_seconds": 0,
+  "builds": {},
+  "ci_cd": {},
+  "started": "2026-12-28T09:01:41+09:00",
+  "ended": "2026-12-28T09:01:45+09:00",
+  "total_seconds": 4.3,
+  "last_run_seconds": 4.3,
+  "statistics": {
+    "runs": 1,
+    "failed_runs": 0,
+    "failure_percent": 0.0,
+    "lowest_percent": 0,
+    "highest_percent": 79.3,
+    "failures_by_step": {}
+  },
+  "failed_steps": [],
+  "last_run": [
+    {
+      "step": "test.tests",
+      "status": "passed",
+      "seconds": 4.1,
+      "values": {},
+      "started": "2026-12-28T09:01:41+09:00",
+      "log": "run-001-test-tests.log",
+      "json": "run-001-test-tests.json",
+      "tests": [
+        "DV-DRC-012"
+      ]
+    }
+  ],
+  "tests": {
+    "DV-DRC-012": {
+      "mode": "mock",
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 2.477,
+      "values": {
+        "pins": [
+          203,
+          203,
+          203
+        ],
+        "connections": [
+          58,
+          58,
+          58
+        ],
+        "holes": [
+          309,
+          309,
+          309
+        ],
+        "largest_error_mm": [
+          0.001,
+          0.001,
+          0.001
+        ]
+      },
+      "description": "Check the import of KiCad with the board of Espressif for the ESP32-S3: every connection and every hole is the same as in its own files",
+      "category": "functional",
+      "fixture_id": "FIXTURE-040",
+      "picture": "",
+      "sources": "[Module ESP32-S3-WROOM-1](https://www.espressif.com/en/products/modules/esp32-s3), [board ESP32-S3-DevKitC-1](https://docs.espressif.com/projects/esp-dev-kits/en/latest/esp32s3/esp32-s3-devkitc-1/user_guide_v1.1.html), [design files](https://documentation.espressif.com/ESP32-S3-DevKitC-1_Reference_Design.zip) of Espressif",
+      "why": "The board was made with another program, PADS. KiCad reads its file, but leaves out the edge of the board, so our tool adds it. Before an own board starts from it, every pin is compared with the original file, and every hole with the drill file that Espressif has given to the factory. Two pins are exchanged on purpose, to show that a mistake would be found.",
+      "measured": "`pins` is the number of compared pins, `connections` the number of groups of pins that belong together, `holes` the number of holes, and `largest_error_mm` the largest distance to the place in the drill file, which has steps of 0.025 mm.",
+      "terms": {
+        "PADS": "The PCB program of Siemens, which Espressif uses. KiCad can read its text files (.asc).",
+        "Layout": "The real board: the place of the parts, the tracks, the layers, and the holes.",
+        "Netlist": "The circuit as a list: each connection with the pins that belong to it. Diagram, layout, and simulation are compared through it.",
+        "Drill file": "The list of all holes with place and size, for the drilling machine of the factory."
+      },
+      "hw_ids": [
+        "HW-ESP32S3-001"
+      ],
+      "log": "run-001-test-DV-DRC-012.log",
+      "json": "run-001-test-DV-DRC-012.json"
+    }
+  },
+  "issue": 131
+}

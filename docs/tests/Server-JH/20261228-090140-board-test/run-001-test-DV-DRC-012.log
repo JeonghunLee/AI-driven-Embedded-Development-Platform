@@ -1,0 +1,13 @@
+DV-DRC-012, mock: PASS after 2.477 s, ended 2026-12-28 09:01:44
+
+--- Steps of the test ---
+PASS Every pin and every connection is the same
+PASS Every hole is where Espressif has it
+PASS The board has its edge
+PASS Two exchanged pins are found
+
+--- Values ---
+pins = 203
+connections = 58
+holes = 309
+largest_error_mm = 0.001

@@ -4,6 +4,7 @@ This branch belongs to Server-JH: only this server writes here. Do not merge, ed
 
 | Job | Server | CT_ID or DV_ID | Test Pipeline | Board | Result | Failed runs |
 |---|---|---|---|---|---|---|
+| [20261228-090140-board-test](docs/tests/Server-JH/20261228-090140-board-test.md) | Server-JH | DV-DRC-012 | - | MOCK | **passed** | 0 of 1 |
 | [20261228-085930-board-test](docs/tests/Server-JH/20261228-085930-board-test.md) | Server-JH | CT-ESP32-008 | - | HIL ft2232 | **passed** | 0 of 10 |
 | [20261228-085712-board-test](docs/tests/Server-JH/20261228-085712-board-test.md) | Server-JH | CT-ESP32-007 | - | HIL ft2232 | **passed** | 0 of 10 |
 | [20261228-085534-board-test](docs/tests/Server-JH/20261228-085534-board-test.md) | Server-JH | CT-UART-* | - | MOCK | **passed** | 0 of 10 |
@@ -103,6 +104,5 @@ This branch belongs to Server-JH: only this server writes here. Do not merge, ed
 | [20261228-023927-board-test](docs/tests/Server-JH/20261228-023927-board-test.md) | Server-JH | DV-SIM-002 | - | MOCK | **passed** | 0 of 2 |
 | [20261228-023917-board-test](docs/tests/Server-JH/20261228-023917-board-test.md) | Server-JH | DV-SIM-001 | - | MOCK | **passed** | 0 of 2 |
 | [20261228-023906-board-test](docs/tests/Server-JH/20261228-023906-board-test.md) | Server-JH | DV-RTL-005 | - | MOCK | **passed** | 0 of 2 |
-| [20261228-023855-board-test](docs/tests/Server-JH/20261228-023855-board-test.md) | Server-JH | DV-RTL-004 | - | MOCK | **passed** | 0 of 2 |
 
-The latest 100 of 420 reports. All are in `docs/tests`.
+The latest 100 of 421 reports. All are in `docs/tests`.

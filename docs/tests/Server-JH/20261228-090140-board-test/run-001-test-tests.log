@@ -1,0 +1,7 @@
+.                                                                        [100%]
+PASS DV-DRC-012 MOCK
+  pins 203
+  connections 58
+  holes 309
+  largest_error_mm 0.001
+1 passed in 2.80s
