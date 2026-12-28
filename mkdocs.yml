@@ -56,6 +56,7 @@ nav:
       - Continuous Testing (CT): pipeline/ct.md
       - Pipeline Runner: tools/pipeline.md
       - GitHub Issue-driven Workflow: tools/repeat-tests.md
+      - Issue Labels: tools/issue-labels.md
   - Hardware Verification:
       - Overview: hardware/overview.md
       - "Schematic: ERC": hardware/schematic.md

@@ -384,15 +384,14 @@ read -rsp "Token: " token && printf '%s\n' "$token" > "$file"; unset token
 
 ### Labels
 
-Create these in **your repository → Issues → Labels → New label**. GitHub creates all others by itself from the forms: `CT_ID:`, `PIPELINE_ID:`, `CI_ID:`, `CD_ID:`, `commit:`, `BOARD_ID:`, `HW_ID:`, `PATCH_ID:`, `BUG_ID:`, `mode:`, `repeat:`, `interval:`, and `server:`.
+Create these ten once in **your repository → Issues → Labels → New label**. GitHub creates all others from the forms.
 
 | Label | Needed for |
 |---|---|
-| **`test:start`** | Starts the tests. GitHub adds it to a request of the owner; for all others, a maintainer adds it |
-| `test:running`, `test:passed`, `test:failed`, `test:error` | The server shows the state |
-| `ct-request`, `pl-request`, `ci-cd-request`, `hw-request`, `pt-request` | All requests from each form |
+| `test:start`, `test:running`, `test:passed`, `test:failed`, `test:error` | Start and state |
+| `ct-request`, `pl-request`, `ci-cd-request`, `hw-request`, `pt-request` | The form that was used |
 
-The meaning of each one is in [GitHub Issue-driven Workflow](specification/issue-forms.md#labels).
+What each label means: [Issue Labels](tools/issue-labels.md).
 
 !!! danger "Labels start programs on your server"
     Everybody with triage access can add them. Never add `test:start` to an issue template: then anyone could start the tests.

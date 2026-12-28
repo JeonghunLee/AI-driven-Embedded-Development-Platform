@@ -110,13 +110,7 @@ All of them also have the server, the number of runs, and the pause. For CI, CD,
     A form cannot choose a branch: nobody can bring another source onto the server with an issue. Somebody with access to the server has to update it first.
 
 !!! success "You need to know no label"
-    Only fill in the form. GitHub makes all labels from your answers, and the server changes them while it works. You read the title and the comments.
-
-    | Label | From | Tells |
-    |---|---|---|
-    | `PIPELINE_ID:`, `CI_ID:`, `CD_ID:`, `CT_ID:`, `HW_ID:`, `BOARD_ID:`, `BUG_ID:`, `PATCH_ID:` | Your answers | What runs, with the [same terms](../ids.md) as everywhere |
-    | `mode:`, `repeat:`, `interval:`, `server:` | Your answers | How, how often, and where |
-    | `test:start` → `test:running` → `test:passed`, `test:failed`, or `test:error` | GitHub and the server | How far it is |
+    Only fill in the form. GitHub makes all labels from your answers, and the server changes them while it works. What each one means: [Issue Labels](issue-labels.md).
 
 ## Choose the Server
 
@@ -198,7 +192,7 @@ The title of a request is short: only its ID, such as `[CT-REQUEST] CT-UART-001`
 | All HW requests | [`is:issue label:hw-request`](https://github.com/JeonghunLee/AI-driven-Embedded-Development-Platform/issues?q=is%3Aissue+label%3Ahw-request) |
 | All PT requests | [`is:issue label:pt-request`](https://github.com/JeonghunLee/AI-driven-Embedded-Development-Platform/issues?q=is%3Aissue+label%3Apt-request) |
 | One CT_ID | [`is:issue in:title "CT-UART-001"`](https://github.com/JeonghunLee/AI-driven-Embedded-Development-Platform/issues?q=is%3Aissue+in%3Atitle+%22CT-UART-001%22) |
-| One pipeline | [`is:issue label:"PIPELINE_ID:PL-hello"`](https://github.com/JeonghunLee/AI-driven-Embedded-Development-Platform/issues?q=is%3Aissue+label%3A%22pipeline%3APL-hello%22) |
+| One pipeline | [`is:issue label:"PIPELINE_ID:PL-hello"`](https://github.com/JeonghunLee/AI-driven-Embedded-Development-Platform/issues?q=is%3Aissue+label%3A%22PIPELINE_ID%3APL-hello%22) |
 | One CI_ID or CD_ID | [`is:issue in:title "CI-ESP32-001"`](https://github.com/JeonghunLee/AI-driven-Embedded-Development-Platform/issues?q=is%3Aissue+in%3Atitle+%22CI-ESP32-001%22) |
 | One group of tests | [`is:issue in:title "CT-FTDI"`](https://github.com/JeonghunLee/AI-driven-Embedded-Development-Platform/issues?q=is%3Aissue+in%3Atitle+%22CT-FTDI%22) |
 | One server | [`is:issue label:"server:Server-JH"`](https://github.com/JeonghunLee/AI-driven-Embedded-Development-Platform/issues?q=is%3Aissue+label%3A%22server%3AServer-JH%22) |
@@ -258,8 +252,8 @@ Do it once, step by step, in [Setup GitHub](../github-setup.md).
 !!! tip "Ask for a test or a pipeline"
     Each form lists its IDs. **A request of the owner of the repository starts by itself**: GitHub adds the label `test:start`. A request of anybody else waits until a maintainer has read it and adds the label. GitHub writes the ID into the title and all choices into the labels. These labels start nothing. After a new ID, run `python scripts/list_tests.py`, which updates the forms. They show everything in the repository, but a server runs only the pipelines, CI_IDs, and CD_IDs in `pipelines` of its `[issues]`; for another one it answers `Error: the request was not started`.
 
-!!! info "Issue text is never read"
-    Anyone can write an issue, but labels need triage access to the repository. The runner uses only the labels.
+!!! info "The text of others is never read"
+    Anyone can write an issue, but labels need triage access to the repository. So the runner uses the labels. Only if a request of the **owner of the repository** has none, it reads the choices of the form itself, see [Issue Labels](issue-labels.md#why-labels).
 
 !!! info "Who analyzes the result"
     | Step | Who | Starts by itself |

@@ -1,8 +1,9 @@
 """Repeat tests or pipelines for GitHub issues that carry the label test:start.
 
 It reads and writes the issues with the official GitHub MCP. Runs once and exits, so start it from cron or a systemd
-timer. Issue titles, bodies, and comments are never read: anyone can write them. Labels, which need write access,
-select a test, a CI_ID, a CD_ID, a configured pipeline, the checks of an HW_ID, or the tests of a bug or patch.
+timer. Labels, which need write access, select a test, a CI_ID, a CD_ID, a configured pipeline, the checks of an HW_ID,
+or the tests of a bug or patch. Normally GitHub Actions makes them from the form. If it has not, this program does it for
+the owner of the repository. The text of everybody else is never read: anyone can write an issue.
 
 An issue is only a request to the Main MCP. The Main MCP registers it, keeps its state and its answer, and gives the
 board; the labels on GitHub only show this state.
@@ -49,6 +50,7 @@ from main_mcp.mcp_status import RUNS, describe_seconds, run_time
 from main_mcp.process_name import program, show_command
 from pipeline_runner import db_branch, github
 from pipeline_runner.bugs import BUG_ID, PATCH_ID, Bug, Patch, Records
+from pipeline_runner.issue_form import PREFIXES, describe
 from pipeline_runner.pipeline import PipelineReport
 from pipeline_runner.result_folders import find_job, hw_of_tests
 from pipeline_runner.results import ResultFolder, ci_cd_results, ci_cd_table, environment_table, failed_steps, redact, result_table
@@ -80,6 +82,8 @@ INTERRUPTED = """# Error: the runs were interrupted
 | On the server | The end of `~/workspace/mcp/main_mcp/issues.log` |
 | To try again | Add the label `test:start` |
 """
+STATE_PREFIX = "test:"  # an issue with such a label was seen by GitHub Actions or by a server
+UNLABELED = timedelta(minutes=3), timedelta(days=7)  # GitHub Actions gets this time first; older issues are not started any more
 MOST_LINES = 200  # of the table of tests in a comment; the result page has all
 
 
@@ -116,12 +120,40 @@ class Times:
 
 
 def open_issues(config: IssuesConfig) -> list[tuple[int, set[str], datetime | None]]:
-    """Return the issues to test, their labels, and when they were changed. Their text is not even asked for."""
+    """Return the issues to test, their labels, and when they were changed."""
+    add_labels(config)
     answer = github.call(
         "list_issues", config.repository, state="OPEN", labels=[REPEAT], fields=["number", "labels", "updated_at"], perPage=100
     )
     issues = [(int(issue["number"]), set(issue.get("labels", [])), _moment(issue.get("updated_at"))) for issue in answer["issues"]]
     return sorted((issue for issue in issues if REPEAT in issue[1]), key=lambda issue: issue[0])
+
+
+def add_labels(config: IssuesConfig) -> None:
+    """Give the requests of the owner their labels, if GitHub Actions has not done it. Only their text is read.
+
+    GitHub says who has written an issue, so nobody else can start something here.
+    """
+    owner = config.repository.partition("/")[0].casefold()
+    answer = github.call("list_issues", config.repository, state="OPEN", fields=["number", "title", "user", "labels", "created_at"], perPage=100)
+    for issue in answer["issues"]:
+        number, labels, created = int(issue["number"]), set(issue.get("labels", [])), _moment(issue.get("created_at"))
+        if str((issue.get("user") or {}).get("login", "")).casefold() != owner or not str(issue.get("title", "")).startswith(PREFIXES):
+            continue
+        if any(label.startswith(STATE_PREFIX) for label in labels) or not created or not UNLABELED[0] <= datetime.now().astimezone() - created <= UNLABELED[1]:
+            continue
+        if (results := load_result_dir()) and any(results.glob(f"*/reports/*-issue-{number}.md")):  # it has its answer, and somebody has removed the label
+            continue
+        text = github.call("issue_read", config.repository, method="get", issue_number=number)
+        text = text.get("issue", text)
+        title, wanted = describe(str(text.get("title", "")), str(text.get("body") or ""))
+        if wanted and not is_for_this_server(set(wanted)):
+            continue
+        if not wanted:
+            comment(config, number, not_started("An answer of the form is missing or wrong. Make a new issue with the form."))
+        changes = {"title": title, "labels": sorted({*labels, *wanted, REPEAT})} if wanted else {"labels": sorted({*labels, ERROR})}
+        github.call("issue_write", config.repository, method="update", issue_number=number, **changes)
+        print(f"#{number}: had no labels, {'made from the form' if wanted else 'and the form is not complete'}", flush=True)
 
 
 def _moment(text: object) -> datetime | None:

@@ -127,6 +127,7 @@ The source is in `mcp/`, with `main_mcp/` for the Main MCP, `pipeline_runner/` f
 | | `results.py` | Failure rates, and the result folder of each job |
 | | `run_environment.py` | Where a job has run: server, board, its source, and equipment; the first table of every result |
 | | `issues.py` | Runs what a labeled GitHub issue asks for: tests, a pipeline, a `CI_ID` or `CD_ID`, the checks of an `HW_ID`, or the test of a bug or patch |
+| | `issue_form.py` | Reads the answers of a request form: the title and the labels. Used by GitHub Actions through `scripts/issue_title.py`, and by the server when an issue of the owner has no labels |
 | | `github.py` | Installs and starts the official GitHub MCP |
 | | `pcb_order.py` | Price and shopping cart of a PCB manufacturer |
 | `sub_mcp/boards/` | `board_mcp.py` | The Target Board MCP: single jobs of one reserved board |

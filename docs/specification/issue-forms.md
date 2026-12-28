@@ -3,7 +3,7 @@
 <br/>
 
 !!! abstract "GitHub Issue Forms"
-    The exact fields of the five forms, and the labels that they become. The server reads **only the labels**, never the text of the issue.
+    The exact fields of the five forms, and the labels that they become. The server decides by the **labels**. Without labels, it reads the form itself, but only in a request of the owner of the repository.
     [GitHub Issue-driven Workflow](../tools/repeat-tests.md) explains how to use them.
 
 ```mermaid
@@ -83,27 +83,7 @@ The two other forms have fewer fields:
 
 <br/>
 
-| Label | Set by | Meaning |
-|---|---|---|
-| **`test:start`** | GitHub, for a request of the owner; otherwise a maintainer | Run the tests at the next start of the runner |
-| **`server:Server-JH`** | GitHub, from the form | The [server](../tests/remote-server.md) that runs it. All others leave the issue alone. Without this label, the first server that sees it takes it |
-| **`CT_ID:CT-UART-001`**, `CT_ID:CT-FTDI-*` | GitHub, from the form | The [CT_ID](../pytest_framework.md) or group to run |
-| `PIPELINE_ID:PL-hello` | GitHub, from the form | The **PIPELINE_ID**. Only for a pipeline, which does several steps such as build, flash, and test. Without this label, only the test runs |
-| `CI_ID:CI-ESP32-001` | GitHub, from the form | The **CI_ID** to build and verify. It has to be in `pipelines` of [`[issues]`](configuration.md#settings-of-the-server) |
-| `CD_ID:CD-ESP32-001` | GitHub, from the form | The **CD_ID** to bring onto its board. It has to be in `pipelines` as well, and a real board also needs `hil = true` in `[issues]` |
-| `commit:6a48ae7` | GitHub, from the form | Only with `CD_ID:` and without `CI_ID:`: an older build that this server has kept |
-| `BOARD_ID:BD-Filter` | GitHub, from the form | The **BOARD_ID** of the design, to find all requests for one board |
-| `HW_ID:HW-PCB-FILTER-001` | GitHub, from the form | The **HW_ID** whose checks run |
-| `PATCH_ID:PT-UART-001`, `BUG_ID:BG-UART-001` | GitHub, from the form | What has found this bug runs again. Nothing is approved or applied. Without `repeat:`, it runs as often as before |
-| `mode:mock`, `mode:hil` | GitHub, from the form | Without or with real hardware. `mode:hil` also needs `hil = true` in `[issues]` |
-| `repeat:10` | GitHub, from the form | Number of runs, up to `most_repeats` in `[issues]`; without it, `repeat` |
-| `interval:5` | GitHub, from the form | Pause between two runs in seconds, up to 60; without it, `sec_run_interval` of the pipeline, else as fast as possible |
-| `test:running` | Runner | The runs have started |
-| `test:passed` | Runner | Every run passed |
-| `test:failed` | Runner | At least one run failed, or the runs were interrupted |
-| **`test:error`** | Runner; GitHub, if the form is wrong | **Not started.** The comment has the reason, for example a pipeline that this server does not allow |
-
-To repeat the tests, add `test:start` again. The earlier `test:passed`, `test:failed`, or `test:error` is then removed.
+GitHub makes all labels from the answers in the form. Each one is explained in [Issue Labels](../tools/issue-labels.md).
 
 !!! success "Next"
     Ask for a test: [GitHub Issue-driven Workflow](../tools/repeat-tests.md).

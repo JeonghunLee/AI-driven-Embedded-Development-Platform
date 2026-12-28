@@ -8,6 +8,7 @@ import subprocess
 import sys
 import tarfile
 import time
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -37,18 +38,24 @@ def labels():
 
 
 @mcp.tool()
-def list_issues(owner: str, repo: str, state: str, labels: list[str], fields: list[str], perPage: int) -> str:
+def list_issues(owner: str, repo: str, state: str, fields: list[str], perPage: int, labels: list[str] | None = None) -> str:
     log("list_issues", repo=f"{{owner}}/{{repo}}", state=state, fields=fields)
-    return json.dumps({{"issues": [{{"number": 7, "labels": json.loads((folder / "labels.json").read_text())}}]}})
+    issue = {{"number": 7, "labels": json.loads((folder / "labels.json").read_text())}}
+    if not labels and (folder / "issue.json").exists():
+        issue |= {{key: value for key, value in json.loads((folder / "issue.json").read_text()).items() if key in fields}}
+    return json.dumps({{"issues": [issue]}})
 
 
 @mcp.tool()
 def issue_read(owner: str, repo: str, method: str, issue_number: int) -> str:
+    if method == "get":
+        log("read the text")
+        return json.dumps({{"issue": json.loads((folder / "issue.json").read_text())}})
     return json.dumps({{"labels": [{{"name": name}} for name in labels()], "totalCount": len(labels())}})
 
 
 @mcp.tool()
-def issue_write(owner: str, repo: str, method: str, issue_number: int, labels: list[str]) -> str:
+def issue_write(owner: str, repo: str, method: str, issue_number: int, labels: list[str], title: str = "") -> str:
     log("issue_write", labels=labels, number=issue_number)
     (folder / "labels.json").write_text(json.dumps(labels))
     return "{{}}"
@@ -76,7 +83,7 @@ mcp.run("stdio")
 def run(tmp_path):
     def _run(labels, settings="", state="test:start"):
         (tmp_path / "github.log").write_text("")
-        (tmp_path / "labels.json").write_text(json.dumps([state, *labels]))
+        (tmp_path / "labels.json").write_text(json.dumps([*([state] if state else []), *labels]))
         server = tmp_path / "tools" / "github-mcp-server"
         server.parent.mkdir(exist_ok=True)
         server.write_text(FAKE.format(python=sys.executable, folder=tmp_path))
@@ -122,8 +129,8 @@ repeat = 6
         assert result.returncode == 0, result.stderr
         calls = [json.loads(line) for line in (tmp_path / "github.log").read_text().splitlines()]
         assert all(call["arguments"] == ["stdio", "--toolsets", "issues"] and call["token"] == "secret" for call in calls)
-        [asked] = [call for call in calls if call["tool"] == "list_issues"]
-        assert asked["repo"] == "owner/name" and asked["fields"] == ["number", "labels", "updated_at"]  # never the text
+        asked = [call for call in calls if call["tool"] == "list_issues"]
+        assert len(asked) == 2 and all(call["repo"] == "owner/name" and "body" not in call["fields"] for call in asked)  # not the text of everybody
         edits = [call["labels"] for call in calls if call["tool"] == "issue_write"]
         comments = [call["body"] for call in calls if call["tool"] == "add_issue_comment"]
         return result.stdout, edits, comments
@@ -139,7 +146,7 @@ def updates(folder):
 def test_failures_are_counted(run, tmp_path):
     output, edits, [comment] = run(["PIPELINE_ID:flaky"])
     assert output == "#7: test:failed\n"
-    assert edits == [["PIPELINE_ID:flaky", "test:running"], ["test:failed", "PIPELINE_ID:flaky"]]
+    assert edits == [["PIPELINE_ID:flaky", "test:running"], ["PIPELINE_ID:flaky", "test:failed"]]
     assert "2 of 6 runs failed: 33.3% (95% confidence: 9.7% to 70%)" in comment
     assert "| `test.unit` | 4 | 2 | 0 |" in comment
     assert "10.1.2.3" not in comment and "ERROR" not in comment  # details stay on the server
@@ -150,9 +157,49 @@ def test_failures_are_counted(run, tmp_path):
 
 def test_an_issue_that_runs_again_loses_its_earlier_result(run):
     _, edits, _ = run(["PIPELINE_ID:flaky", "test:passed"])
-    assert edits == [["PIPELINE_ID:flaky", "test:running"], ["test:failed", "PIPELINE_ID:flaky"]]
+    assert edits == [["PIPELINE_ID:flaky", "test:running"], ["PIPELINE_ID:flaky", "test:failed"]]
     _, edits, _ = run(["PIPELINE_ID:good", "test:failed", "test:error"])
     assert edits[-1] == ["PIPELINE_ID:good", "test:passed"]
+
+
+def without_labels(folder, user="owner", minutes=10, title="[PL-REQUEST] ", name="good", server="Any server"):
+    answers = {"Server": server, "PIPELINE_ID": name, "Number of runs": "1", "Pause between runs (seconds)": "0"}
+    created = (datetime.now(timezone.utc) - timedelta(minutes=minutes)).isoformat()
+    body = "\n\n".join(f"### {question}\n\n{answer}" for question, answer in answers.items())
+    (folder / "issue.json").write_text(json.dumps({"title": title, "body": body, "user": {"login": user}, "created_at": created}))
+    (folder / "github.log").write_text("")
+
+
+def test_a_request_of_the_owner_runs_without_any_label(run, tmp_path):
+    """GitHub Actions can be off or fail. The server then reads the form itself, and makes the labels."""
+    without_labels(tmp_path)
+    output, edits, [comment] = run([], state="")
+    assert "#7: test:passed" in output and edits[0] == ["PIPELINE_ID:good", "repeat:1", "test:start"]
+    assert edits[-1] == ["PIPELINE_ID:good", "repeat:1", "test:passed"] and comment.startswith("# Pipeline Result")
+
+    (tmp_path / "result/x/reports").mkdir(parents=True)
+    (tmp_path / "result/x/reports/20260101-100000-issue-7.md").touch()
+    assert run([], state="") == ("", [], [])  # it has its answer, and somebody has removed the labels
+
+
+@pytest.mark.parametrize(
+    "issue",
+    [{"user": "somebody"}, {"minutes": 1}, {"minutes": 8 * 24 * 60}, {"title": "a question"}, {"server": "Other"}],
+    ids=["not the owner", "GitHub Actions still works on it", "old", "no request", "another server"],
+)
+def test_without_labels_nothing_else_starts(run, tmp_path, issue):
+    without_labels(tmp_path, **issue)
+    assert run([], state="") == ("", [], [])
+    assert ("read the text" in (tmp_path / "github.log").read_text()) == ("server" in issue)  # the text of others is not even read
+
+
+def test_a_wrong_form_without_labels_gets_an_answer(run, tmp_path):
+    without_labels(tmp_path, name="good; x")
+    _, edits, [comment] = run([], state="")
+    assert edits == [["test:error"]] and comment.startswith("# Error: the request was not started")
+    without_labels(tmp_path, name="secret")  # a good form, but not allowed on this server
+    _, edits, [comment] = run([], state="")
+    assert edits[-1] == ["PIPELINE_ID:secret", "repeat:1", "test:error"] and "not enabled" in comment and not (tmp_path / "secret-ran").exists()
 
 
 def test_number_of_runs_in_a_label(run):
@@ -345,7 +392,7 @@ def test_main_mcp_keeps_what_github_has_to_get(run, tmp_path, monkeypatch):
 
     issues.register(7, "test:failed", issues.INTERRUPTED)  # the runner was killed during the runs
     output, edits, [comment] = run(["PIPELINE_ID:good"], state="test:running")
-    assert comment == issues.INTERRUPTED and edits == [["test:failed", "PIPELINE_ID:good"]]
+    assert comment == issues.INTERRUPTED and edits == [["PIPELINE_ID:good", "test:failed"]]
 
     issues.register(7, "test:failed", issues.INTERRUPTED)  # killed before the first run: it simply runs now
     output, _, [comment] = run(["PIPELINE_ID:good", "repeat:2"])
