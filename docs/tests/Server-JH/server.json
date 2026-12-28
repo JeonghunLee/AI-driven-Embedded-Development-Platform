@@ -1,8 +1,8 @@
 {
   "server": "Server-JH",
   "former_names": "",
-  "version": "v0.20.0 + 52 commits (3edcef11)",
-  "updated": "2026-12-29 00:32",
+  "version": "v0.21.0 + 12 commits (4ac5fbb7)",
+  "updated": "2026-12-29 08:11",
   "system": [
     [
       "OS",
@@ -26,13 +26,13 @@
     ],
     [
       "Disk",
-      "1007 GiB, 903 GiB free"
+      "1007 GiB, 899 GiB free"
     ]
   ],
   "software": [
     [
       "Version of this software",
-      "v0.20.0 + 52 commits (3edcef11)"
+      "v0.21.0 + 12 commits (4ac5fbb7)"
     ],
     [
       "Tests from GitHub issues",
@@ -319,7 +319,7 @@
     [
       "Signals",
       "gtkwave",
-      "-",
+      "3.3.116",
       "Installed"
     ],
     [
@@ -329,15 +329,21 @@
       "Installed"
     ],
     [
-      "Base",
+      "Server",
       "python3",
       "3.12.3",
       "Installed"
     ],
     [
-      "Base",
+      "Source control",
       "git",
       "2.43.0",
+      "Installed"
+    ],
+    [
+      "GitHub",
+      "gh",
+      "2.45.0",
       "Installed"
     ],
     [
