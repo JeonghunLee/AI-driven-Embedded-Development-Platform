@@ -350,31 +350,31 @@ step board     --test "CT-ESP32-001" --mode hil
 !!! note "The unit is a run"
     A **run** goes once through all steps. A pause is inside a run, and an interval between two runs. `-n 3` makes three runs with one [`RUN_ID`](../ids.md), and their files begin with `run-001`, `run-002`, and `run-003`.
 
-In these pictures **time goes down**, and the server and **each device have their own lane**. A box shows who works. Every pipeline with a build starts on the server: `build`, then `flash`, then the tests.
+In these pictures **time goes to the right**, and the server and **each device have their own row**. The signal is high while a step runs there. Every pipeline with a build starts on the server: `build`, then `flash`, then the tests.
 
 #### Pause
 
-![Two lanes: the server builds, then the board has flash, a pause of 2 seconds, boot, a pause of 5 seconds, and echo](../imgs/timing_pause.svg)
+![Two rows: the server builds, then the board has flash, a pause of 2 seconds, boot, a pause of 5 seconds, and echo](../imgs/timing_pause.svg)
 
 A pause is **inside** a run, before one step. Here, `boot` has `--pause 2`, and `echo` has `--pause 5`.
 
 #### Interval
 
-![Two lanes: run 1 with build, flash, and boot, an interval of 5 seconds, and run 2 with all steps again](../imgs/timing_interval.svg)
+![Two rows: run 1 with build, flash, and boot, an interval of 5 seconds, and run 2 with all steps again](../imgs/timing_interval.svg)
 
 The interval is **between** two runs. It is counted from the end of a run, and there is none after the last one. With `0`, run 2 starts at once. The second build is short, because the source is the same.
 
 #### Interval with --continuous
 
-![Two lanes: only run 1 has build and flash, runs 2 and 3 have only the test boot](../imgs/timing_continuous.svg)
+![Two rows: only run 1 has build and flash, runs 2 and 3 have only the test boot](../imgs/timing_continuous.svg)
 
 With `--continuous`, only run 1 builds and flashes. The others only test. The next two pictures use it as well. The interval stays the same.
 
 #### Board and Instrument
 
-![Three lanes: the step measure uses the board and the instrument digilent at the same time](../imgs/timing_instrument.svg)
+![Three rows: the step measure uses the board and the instrument digilent at the same time](../imgs/timing_instrument.svg)
 
-An instrument is one more lane. The step `measure` uses both devices at the same time. The steps themselves still run one after another.
+An instrument is one more row. The step `measure` uses both devices at the same time. The steps themselves still run one after another.
 
 #### Two Pipelines at Once
 
