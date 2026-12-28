@@ -1,0 +1,14 @@
+DV-DRC-011, mock: PASS after 21.748 s, ended 2026-12-29 00:26:11
+
+--- Steps of the test ---
+PASS There is one file for each of the 12 copper layers
+PASS Every hole is where TI has it
+PASS The own board has no new hole
+PASS Every via lies on copper of both sides
+PASS A drill file that is moved by 0.5 mm is found
+
+--- Values ---
+holes = 4010
+largest_error_mm = 0.002
+own_holes = 3910
+copper_layers = 12
