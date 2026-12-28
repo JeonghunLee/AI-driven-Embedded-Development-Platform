@@ -308,7 +308,7 @@ A step has a name and does one thing. A name can tell its stage, such as `build.
 | **`--spi INSTRUMENT`**, **`--i2c INSTRUMENT`** | `spi`, `i2c`, with `address`, `read`, and `hertz`, see [Send on SPI and I2C](#send-on-spi-and-i2c) |
 | `--profile`, `--timeout`, `--off-seconds` | `profile_seconds`, `timeout_seconds`, `off_seconds` |
 | **`--pause SECONDS`**, for every step | `pause_seconds`, see [Order and Pauses](#order-and-pauses) |
-| `--with TOOL`, before a command: `perf`, `memcheck`, `helgrind`, `massif`, `callgrind`, `gprof`, `uftrace`, `strace`, `ltrace`, `gdb`, `time`, `vmstat`, `pidstat`, `iostat`, `tcpdump`, `usbmon`, `ftrace`, `bpftrace`, `lttng` | `profiler`, see [Test Tools](../test-framework/test-tools.md) and [Profilers](../test-framework/profiler.md) |
+| `--with TOOL`, before a command: `perf`, `memcheck`, `helgrind`, `massif`, `callgrind`, `gprof`, `uftrace`, `strace`, `ltrace`, `gdb`, `time`, `vmstat`, `pidstat`, `iostat`, `tcpdump`, `usbmon`, `ftrace`, `bpftrace`, `lttng`. `bpftrace=FILE.bt` runs [your own eBPF program](../test-framework/profiler.md#your-own-ebpf-program) | `profiler`, see [Test Tools](../test-framework/test-tools.md) and [Profilers](../test-framework/profiler.md) |
 | `--min NAME=NUMBER`, `--max NAME=NUMBER` | `values` |
 
 Scripts know the folders of `server.toml` as variables, such as `$PROJECT_DIR` and `$MCP_DIR`, and also `$DEVICE`, `$FIRMWARE`, `$RUN_DIR` (the folder of the job), and `$RUN_PREFIX`, with which each file of this repetition starts, for example `"$RUN_PREFIX-log-server.txt"`.

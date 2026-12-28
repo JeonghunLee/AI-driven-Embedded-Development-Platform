@@ -141,7 +141,7 @@ class PipelineStep:
     off_seconds: float  # how long the power stays off in a cycle
     values: dict[str, dict[str, float]]  # limits "min" and "max" of numbers in the output
     uses: list[str]  # instruments that a command uses; the run locks them
-    profiler: str = ""  # one of PROFILERS, which runs the command
+    profiler: str = ""  # one of PROFILERS, which runs the command; "bpftrace=FILE.bt" with an own eBPF program
     pause_seconds: float = 0  # the runner waits this long before the step
     measure: str = ""  # an instrument that measures; the run locks it
     channels: list[str] = field(default_factory=list)  # of this instrument, such as "1" or "D0"
@@ -1040,8 +1040,11 @@ def _parse_step(where: str, name: str, entry: object) -> PipelineStep:
         raise ToolError(f"channels of {where} needs measure, spi, or i2c.")
     if entry.get("uses") and kind != "command":
         raise ToolError(f"uses of {where} needs a command.")
-    if entry.get("profiler") and (kind != "command" or entry["profiler"] not in PROFILERS):
+    profiler, own_program, script = entry.get("profiler", "").partition("=")
+    if profiler and (kind != "command" or profiler not in PROFILERS):
         raise ToolError(f"profiler of {where} needs a command and must be one of {', '.join(PROFILERS)}.")
+    if own_program and (profiler != "bpftrace" or not script.endswith(".bt") or script.startswith("-")):
+        raise ToolError(f"profiler of {where}: only bpftrace takes an own program, as bpftrace=FILE.bt.")
     values = entry.get("values", {})
     if values and (kind not in ("command", "uart_command", "ssh_command", "power", "measure", "spi", "i2c") or entry.get("power") == "off"):
         raise ToolError(f"values of {where} needs a command, uart_command, ssh_command, measure, spi, i2c, or power that is measured.")

@@ -52,7 +52,7 @@ You decide what a pipeline does and how many there are. Only these rules apply:
 | `step build --ci CI-HELLO-001` | Builds and verifies as in `ci_cd_ids.toml`, and keeps the build in `result/<BOARD_ID>/builds/` |
 | `step flash --cd CD-HELLO-001` | Brings this build, or the newest one, onto the board; `CD-HELLO-001@6a48ae7` the one of a commit |
 | `step uart --test "CT-UART-*"` | Runs tests of `mcp/pytest`; `--mode hil` with the real board |
-| `step speed --with perf ./app` | Runs a command with a Linux tool: `perf`, `memcheck`, `helgrind`, `massif`, `callgrind`, `gprof`, `uftrace`, `strace`, `ltrace`, `gdb`, `time`, `vmstat`, `pidstat`, `iostat`, `tcpdump`, `usbmon`, `ftrace`, `bpftrace`, or `lttng` |
+| `step speed --with perf ./app` | Runs a command with a Linux tool: `perf`, `memcheck`, `helgrind`, `massif`, `callgrind`, `gprof`, `uftrace`, `strace`, `ltrace`, `gdb`, `time`, `vmstat`, `pidstat`, `iostat`, `tcpdump`, `usbmon`, `ftrace`, `bpftrace`, or `lttng`. `bpftrace=FILE.bt` runs your own eBPF program |
 | `step rail --measure digilent --channels 1 --min volts=3.2 --max volts=3.4` | Measures with an instrument that is in `uses`, and checks the numbers |
 | `step chip --spi digilent --channels D0,D1,D2,D3 --send "9f 00 00 00" --expect "ef 40"` | Sends on SPI with a Digilent; `--i2c` with `--address`, `--read`, and `--hertz` does it on I2C. It drives pins, so the instrument needs `allow_outputs = true` |
 | `step hot-spots --profile 3` | Measures where the firmware spends its time, on a virtual board or on a real one with `openocd` |

@@ -14,6 +14,8 @@ step <name> --with TOOL <command>          run it with perf, memcheck, helgrind,
                                           gprof, uftrace,
                                           strace, ltrace, gdb, time, vmstat, pidstat, iostat,
                                           tcpdump, usbmon, ftrace, bpftrace, or lttng
+step <name> --with bpftrace=FILE.bt <command>
+                                          run it with your own eBPF program
 step flash                                flash the firmware of the TOML file
 step build --ci CI_ID                     build and verify, and keep the build, see ci_cd_ids.toml
 step flash --cd CD_ID[@COMMIT]            bring the newest kept build, or the one of a commit, onto the board

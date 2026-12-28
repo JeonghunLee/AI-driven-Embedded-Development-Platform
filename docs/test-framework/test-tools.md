@@ -198,7 +198,7 @@ Runs a small, checked program inside the kernel, which adds up the times there. 
 
 | About | Details |
 |---|---|
-| **How** | `step wait --with bpftrace ./app` |
+| **How** | `step wait --with bpftrace ./app`, or [your own program](profiler.md#your-own-ebpf-program) with `--with bpftrace=FILE.bt` |
 | **Report shows** | The programs that waited longest for a processor |
 | Use it when | A program is late although it has little to compute |
 | More | [Profilers: bpftrace](profiler.md#bpftrace-ebpf) |
