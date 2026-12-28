@@ -1,0 +1,13 @@
+{
+  "run_id": "20261228-121943-PL-ESP32-Radio",
+  "server": "Server-JH",
+  "started": "2026-12-28T12:19:43+09:00",
+  "step": "test.alive",
+  "status": "passed",
+  "seconds": 0.7,
+  "values": {},
+  "tests": {},
+  "failure": "",
+  "issues": [],
+  "log": "run-001-test-alive.log"
+}

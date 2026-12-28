@@ -1,0 +1,52 @@
+{
+  "run_id": "20261228-121943-PL-ESP32-Radio",
+  "server": "Server-JH",
+  "started": "2026-12-28T12:20:23+09:00",
+  "step": "test.repeats",
+  "status": "passed",
+  "seconds": 10.9,
+  "values": {},
+  "tests": {
+    "CT-SNIFFER-003": {
+      "mode": "hil",
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 7.025,
+      "values": {
+        "to_everyone": [
+          99,
+          99,
+          99
+        ],
+        "without_answer": [
+          3184,
+          3184,
+          3184
+        ],
+        "to_everyone_repeated_percent": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "without_answer_repeated_percent": [
+          96.85929648241206,
+          96.85929648241206,
+          96.85929648241206
+        ]
+      },
+      "description": "The target board sends a frame again when nobody answers, and never one that is for everyone",
+      "category": "functional",
+      "fixture_id": "FIXTURE-026",
+      "picture": "",
+      "sources": "",
+      "why": "",
+      "measured": "",
+      "terms": {},
+      "hw_ids": []
+    }
+  },
+  "failure": "",
+  "issues": [],
+  "log": "run-001-test-repeats.log"
+}

@@ -1,0 +1,10 @@
+CT-SNIFFER-002, hil: PASS after 7.025 s, ended 2026-12-28 12:20:21
+
+--- Steps of the test ---
+PASS The board is heard
+PASS The signal is strong enough
+
+--- Values ---
+frames = 3286
+signal_dbm = -38.935179549604385
+weakest_dbm = -40

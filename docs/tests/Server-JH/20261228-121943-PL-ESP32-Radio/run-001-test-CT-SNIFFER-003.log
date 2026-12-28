@@ -1,0 +1,12 @@
+CT-SNIFFER-003, hil: PASS after 7.025 s, ended 2026-12-28 12:20:33
+
+--- Steps of the test ---
+PASS Both kinds are heard
+PASS A frame to everyone is not repeated
+PASS A frame without an answer is repeated
+
+--- Values ---
+to_everyone = 99
+without_answer = 3184
+to_everyone_repeated_percent = 0.0
+without_answer_repeated_percent = 96.85929648241206
