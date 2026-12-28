@@ -3,7 +3,7 @@
 <br/>
 
 !!! abstract "Serial and GDB"
-    Talk to a board over its **serial port** (pyserial), and flash, reset, and debug it with **OpenOCD** and **GDB**.
+    Talk to a board over its **serial port** (pyserial), and flash, reset, and debug it with **OpenOCD** and **GDB**. An ESP32 without a debug probe is flashed and reset through its serial port, with **esptool**.
     The same tools work on real boards and on the [Virtual Board](virtual-board.md).
 
 ```mermaid
@@ -12,12 +12,14 @@ flowchart LR
     AGENT -->|flash_firmware, reset_target <br/> read_register, run_gdb| GDB["OpenOCD <br/> with a debug probe"]
     UART -->|pyserial| BOARD["Board"]
     GDB -->|JTAG / SWD| BOARD
+    AGENT -->|flash_firmware <br/> reset_target| ESP["esptool <br/> ESP32 without a debug probe"]
+    ESP -->|the same serial port| BOARD
 
     classDef entry fill:#1c7ed633,stroke:#1c7ed6,stroke-width:2px
     classDef result fill:#2f9e4433,stroke:#2f9e44,stroke-width:2px
     classDef focus fill:#f08c0033,stroke:#f08c00,stroke-width:4px,font-weight:bold
     class AGENT entry
-    class UART,GDB result
+    class UART,GDB,ESP result
     class BOARD focus
 ```
 
@@ -26,6 +28,7 @@ flowchart LR
     |---|---|
     | **Serial port** | Text of the firmware. The processor goes on |
     | **OpenOCD** | Looks into the processor, and can stop it. It needs a debug probe |
+    | **esptool** | Writes the flash of an ESP32 and restarts it. No registers and no GDB |
 
 ## Real Board Setup
 
@@ -49,6 +52,8 @@ flowchart LR
     ```
 
 3. For `openocd`, write the configuration of your probe and processor, see [OpenOCD](#openocd).
+
+    An ESP32 without a debug probe needs `esptool = "esp32s3"` instead, the name of its chip: flash and reset then go through `serial`. See [An ESP32-S3 without a Debug Probe](esp32.md#an-esp32-s3-without-a-debug-probe).
 
 !!! note "Virtual boards need no settings"
     Their UART and GDB connections are built in.

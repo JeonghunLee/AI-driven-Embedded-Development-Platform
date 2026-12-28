@@ -175,7 +175,7 @@ They are only in the repository, in `scripts/`.
 | **`install_server.py`** | Installs or updates a server from this PC; it starts `setup_workspace.sh` there |
 | `setup.sh` | Creates the `.venv` for developing the server, and runs the tests |
 | `setup_linux_board.py` | Makes the small Linux of the virtual ARM64 board |
-| `setup_esp_idf.sh` | Installs ESP-IDF with QEMU and OpenOCD for the ESP32 |
+| `setup_esp_idf.sh` | Installs ESP-IDF with esptool, and QEMU and OpenOCD for the ESP32 |
 | `setup_pcb_tools.sh` | Installs FastHenry, FastCap, the symbols of KiCad, a reference board of TI, GNU Radio, openEMS, and Xyce, without `sudo` |
 | `copy_ssh_key.sh`, `copy_ssh_key.ps1` for Windows, `setup_github_ssh.sh` | Login on the server, and from the server to GitHub, without a password |
 | `list_tests.py` | Writes the supported tests into the issue form and these pages |

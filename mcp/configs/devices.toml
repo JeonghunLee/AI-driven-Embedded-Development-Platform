@@ -9,6 +9,7 @@
 # serial = "/dev/ttyUSB0"
 # baudrate = 115200
 # openocd = "BD-A.cfg"      # debug probe: flash, reset, registers, GDB. The file is in this folder
+# esptool = "esp32s3"          # an ESP32 without a debug probe, instead of openocd: flash and reset through serial
 # gdb = "localhost:3333"       # instead of openocd: a GDB server that you start yourself, only for GDB
 # hw_ids = ["HW-APP-001"]      # the designs in this board, each with its version: the PCB, modules, and logic of an FPGA; see mcp/pipeline_runner/hw_ids.toml
 # equipments = ["ft2232"]      # serial or gdb goes through this adapter of pytest.test_equipments.ftdi.toml; both are locked together

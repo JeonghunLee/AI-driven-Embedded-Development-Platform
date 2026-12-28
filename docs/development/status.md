@@ -39,7 +39,7 @@
 | [Approval of a patch](../code-modification/approval.md#approve-a-patch) with `lnxdev-patch`, and `apply_patch` with its [options](../code-modification/patch.md#options): `ask` or `auto`, branch, commit, push | Works | Git projects made for the tests |
 | The whole way from a failed test to `verified`, with the MCP tools of an installed server | Works | A practice project with the virtual board, with `ask` and `auto`. The target source had no real bug yet |
 | The same for [Yocto](../code-modification/patch.md#yocto) | Works | A real build with `bitbake` (Yocto 5.0) applied the patch, and the program was right. **Not tried** on a board |
-| [Pipelines](../tools/pipeline.md), also repeated | Works | **Real** ESP32: all six `PL-ESP32*`, also CI, CD, and CT only with IDs |
+| [Pipelines](../tools/pipeline.md), also repeated | Works | **Real** ESP32: the six pipelines of `BD-ESP32`, and `PL-ESP32-S3` with the **real** ESP32-S3; also CI, CD, and CT only with IDs |
 | CT Request on GitHub | Works | A real issue, [#103](https://github.com/JeonghunLee/MCP-based-Linux-Development-Server/issues/103), with `mock` |
 | **Pipeline Request on GitHub** | Works | A real issue, [#104](https://github.com/JeonghunLee/MCP-based-Linux-Development-Server/issues/104), with the **real** ESP32: CI, CD, and CT |
 | CI/CD Request on GitHub | Works | A real issue, [#102](https://github.com/JeonghunLee/MCP-based-Linux-Development-Server/issues/102), with the virtual ESP32 |
@@ -62,7 +62,8 @@
 |---|---|---|
 | **ESP32**: flash, UART, JTAG, crash, watchdog, FreeRTOS, radio | Works | **Real** |
 | **ESP32-S3** as the Wi-Fi sniffer | Works | **Real** |
-| ESP32-S3: UART, flash, and JTAG | Not set up | Only its USB port is connected |
+| **ESP32-S3** as a target board: flash and reset [through its UART](../tools/esp32.md#an-esp32-s3-without-a-debug-probe), crash, watchdog, FreeRTOS, radio | Works | **Real** |
+| ESP32-S3: JTAG | Not set up | - |
 | Virtual Cortex-M3, ESP32, and ARM64 Linux | Works | Virtual |
 | **FT2232H** | Works | **Real**: only the tests without wires |
 | **Analog Discovery 2** | Works | **Real**: the 6 tests that measure and the 9 that drive its digital pins. The 14 with wires only with `mock` |

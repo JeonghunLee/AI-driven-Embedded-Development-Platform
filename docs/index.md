@@ -129,7 +129,7 @@ flowchart LR
 | Local LLM | Runs pipelines, collects logs, commits, and writes pull requests on command of an agent |
 
 !!! note "Current state"
-    Real boards support locks, UART, and SSH, and with [OpenOCD](tools/serial-and-gdb.md#openocd) also flash, reset, registers, GDB, and the crash dump of a Cortex-M. With a [real ESP32](tools/esp32.md#status), flash, reset, registers, a breakpoint with GDB, and firmware profiling passed. The crash dump was not tried with a real Cortex-M yet.
+    Real boards support locks, UART, and SSH, and with [OpenOCD](tools/serial-and-gdb.md#openocd) also flash, reset, registers, GDB, and the crash dump of a Cortex-M. An ESP32 [without a debug probe](tools/esp32.md#an-esp32-s3-without-a-debug-probe) is flashed and reset through its UART. With a [real ESP32](tools/esp32.md#status), flash, reset, registers, a breakpoint with GDB, and firmware profiling passed. The crash dump was not tried with a real Cortex-M yet.
 
 ### More Than a Self-Hosted Runner
 

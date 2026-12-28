@@ -226,6 +226,26 @@ def test_the_adapter_of_a_test_is_the_one_that_is_locked(tmp_path, monkeypatch):
     assert chosen == "ft4232" and instrument("ftdi")[0] == "ft4232" and instrument("digilent")[0] == "scope"
 
 
+def test_a_pipeline_never_tests_another_board(tmp_path, monkeypatch):
+    """Two real boards: the one of the pipeline is reserved, the other one is not."""
+    monkeypatch.syspath_prepend(SOURCE)
+    monkeypatch.setenv("LNXDEV_MCP_CONFIG", str(tmp_path / "devices.toml"))
+    from test_equipments.settings import board_with
+
+    (tmp_path / "devices.toml").write_text(
+        f'[folders]\nmcp = "{tmp_path}"\n[devices.BD-A]\nserial = "/dev/a"\nopenocd = "BD-A.cfg"\nequipments = ["ft2232"]\n'
+        '[devices.BD-B]\nserial = "/dev/b"\nesptool = "esp32s3"\n[devices.BD-Sim]\ntarget = "qemu-esp32"\n'
+    )
+    (tmp_path / "pytest.test_equipments.ftdi.toml").write_text('[equipment.ft2232]\nusb_id = "0403:6010"\n')
+    monkeypatch.setenv("DEVICE", "BD-B")
+    assert board_with("serial")[0] == "BD-B"
+    with pytest.raises(PermissionError, match="BD-B has no openocd"):
+        board_with("openocd")
+    for device in ("", "BD-Sim"):  # a test alone, or after a virtual board: the board at the adapter
+        monkeypatch.setenv("DEVICE", device)
+        assert board_with("serial")[0] == board_with("openocd")[0] == "BD-A"
+
+
 def test_an_analog_discovery_is_not_taken_for_an_ft232h(tmp_path, monkeypatch):
     from sub_mcp.equipment import usb
 

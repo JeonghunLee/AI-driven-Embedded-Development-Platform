@@ -51,6 +51,7 @@ flowchart LR
 |---|---|---|
 | **Virtual** | QEMU loads the firmware | `step flash` |
 | **Real, with a debug probe** | OpenOCD writes the flash through JTAG | `step flash` |
+| **Real ESP32, without a debug probe** | `esptool` writes the flash through USB-UART | `step flash` |
 | **Real, with Linux** | SSH copies the files | `step deploy scp app root@board.example:/usr/bin/` |
 
 Then `step boot --expect "boot" --timeout 30` waits until the board has started.
@@ -139,7 +140,7 @@ speed_khz = 1000
 | Other information | Where it is |
 |---|---|
 | **Addresses in the flash**, size, and mode | In the build: `flasher_args.json` of ESP-IDF, or the ELF file. The log of the flash shows those of ESP-IDF |
-| **Check after writing** | Always done by OpenOCD, so there is no setting |
+| **Check after writing** | Always done: OpenOCD compares the flash, and `esptool` the checksum of each file. So there is no setting |
 | **Serial port, serial number, and address** of the board | `devices.toml` on the server, because `ci_cd_ids.toml` is public |
 
 ## Is the Right Build on the Board

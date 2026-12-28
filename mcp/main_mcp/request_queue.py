@@ -191,8 +191,8 @@ def _end_all(processes: dict[int, str]) -> None:
     """End what a Sub MCP has left. The start time shows that a number was not given to another process meanwhile."""
     for pid, started in processes.items():
         found = _process(pid)
-        # OpenOCD ends by itself when its pipe closes, but first it finishes what it writes: half a firmware stops a board.
-        if found and found[2] == started and not found[0].startswith("openocd"):
+        # OpenOCD and esptool end by themselves, but first they finish what they write: half a firmware stops a board.
+        if found and found[2] == started and not found[0].startswith(("openocd", "esptool")):
             with suppress(ProcessLookupError, PermissionError):
                 os.kill(pid, signal.SIGKILL)
 

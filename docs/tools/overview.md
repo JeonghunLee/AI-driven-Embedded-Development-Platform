@@ -163,7 +163,7 @@ All tools, sorted by MCP:
     `jobs` names the single job that runs, and `process` tells whether the process of the Sub MCP is alive. A single `run_gdb` shows the board and the Debug MCP as `busy`. Git is not in the list, because the command `git` does this work. A device without any connection in `devices.toml` counts as an instrument.
 
 !!! info "Real and virtual boards"
-    `read_uart_log`, `write_uart`, and `run_gdb` work on both. `flash_firmware`, `reset_target`, `read_register`, `get_crash_dump` (Cortex-M), and `profile_firmware` need a [Virtual Board](virtual-board.md), or a real board with [OpenOCD](serial-and-gdb.md#openocd). On a real board, `profile_firmware` also needs the ELF file that runs on it.
+    `read_uart_log`, `write_uart`, and `run_gdb` work on both. `flash_firmware`, `reset_target`, `read_register`, `get_crash_dump` (Cortex-M), and `profile_firmware` need a [Virtual Board](virtual-board.md), or a real board with [OpenOCD](serial-and-gdb.md#openocd). An [ESP32 without a debug probe](esp32.md#an-esp32-s3-without-a-debug-probe) has `flash_firmware`, `reset_target`, and the UART, but no `run_gdb`. On a real board, `profile_firmware` also needs the ELF file that runs on it.
 
 !!! danger "Tools that change device state"
     `flash_firmware` and `reset_target` replace or restart the running firmware.
@@ -189,7 +189,7 @@ The MCP tools use Linux native tools as well. They only add the status, the wait
 | Sub MCP | Starts these Linux native tools |
 |---|---|
 | Build MCP | `make`, `cmake`, `ninja`, `gcc`, `iverilog`, `vvp` |
-| Target Board MCP | `openocd`, `ssh`, `qemu-system-arm`, `qemu-system-xtensa`, `qemu-system-aarch64`; pyserial for the UART |
+| Target Board MCP | `openocd`, `esptool`, `ssh`, `qemu-system-arm`, `qemu-system-xtensa`, `qemu-system-aarch64`; pyserial for the UART |
 | Debug MCP | `gdb-multiarch`, `openocd` |
 | Profiling MCP | `dmesg`, files in `/proc` and `/sys`, and `perf` |
 | Equipment MCP | No program of Linux: the WaveForms SDK for Digilent, the program Logic 2 for Saleae, and SCPI commands for power supplies and multimeters |

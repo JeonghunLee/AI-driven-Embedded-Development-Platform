@@ -29,10 +29,12 @@ def instrument(kind: str) -> tuple[str, DeviceEntry]:
 def board_with(connection: str, kind: str = "ftdi") -> tuple[str, DeviceEntry]:
     """Return the board of the pipeline, or else the one that is connected through an instrument, with "serial" or "openocd" in devices.toml."""
     devices = load_config().devices
-    if (name := os.environ.get("DEVICE")) in devices and getattr(devices[name], connection) and not devices[name].target:
+    if (name := os.environ.get("DEVICE")) in devices and not devices[name].target:
+        if not getattr(devices[name], connection):  # another board would be tested, which this run has not reserved
+            raise PermissionError(f"{name} has no {connection} in devices.toml, which these tests need.")
         return name, devices[name]
     name, _ = instrument(kind)
-    found = {device: entry for device, entry in load_config().devices.items() if getattr(entry, connection) and name in entry.equipments}
+    found = {device: entry for device, entry in devices.items() if getattr(entry, connection) and name in entry.equipments}
     if len(found) != 1:
         raise PermissionError(
             f'These tests need one board with {connection} and equipments = ["{name}"] in devices.toml. Found: {", ".join(found) or "none"}.'
