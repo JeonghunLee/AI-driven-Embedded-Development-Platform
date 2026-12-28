@@ -9,7 +9,7 @@ It needs KiCad and ngspice, and the board of TI: `bash scripts/setup_pcb_tools.s
 Ask the AI agent to run `PL-PCB-AM62A7`. In a terminal, where it comes after all agents and issues:
 
 ```bash
-lnxdev-pipeline run PL-PCB-AM62A7
+lnxdev-cli run PL-PCB-AM62A7
 ```
 
 ## Steps

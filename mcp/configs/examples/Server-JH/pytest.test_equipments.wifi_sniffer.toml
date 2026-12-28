@@ -1,5 +1,5 @@
 # Example "Server-JH": the second ESP32 listens to the first one
-# Take it with: lnxdev-config --example Server-JH --write
+# Take it with: lnxdev-cli config --example Server-JH --write
 
 [equipment.wifi-sniffer]
 # An ESP32-S3 with https://github.com/JeonghunLee/wifisniffer, Copyright (c) JeonghunLee, Apache-2.0

@@ -46,10 +46,10 @@ Run them in the VS Code window **on the server**:
 
 | Order | Task | What it does | Terminal |
 |---|---|---|---|
-| **1** | **`Server: Setup-3: Checklist`** | Shows what is there and what is missing: programs, permissions, and [the devices in the settings](#settings-and-devices). It changes nothing | `lnxdev-config --check` |
+| **1** | **`Server: Setup-3: Checklist`** | Shows what is there and what is missing: programs, permissions, and [the devices in the settings](#settings-and-devices). It changes nothing | `lnxdev-cli config --check` |
 | **2** | Your browser | [Download](#download-by-hand) the files that the checklist names; only with a Digilent device | - |
-| **3** | **`Server: Setup-4: Install Missing Tools`** | Installs all packages, adds the repository of KiCad, and installs the downloaded files. It asks for your password | `lnxdev-config --check --install` |
-| **4** | `Server: Setup-3: Checklist` again | Shows what is left: [a way of its own](#a-way-of-its-own) and [permissions](#permissions) | `lnxdev-config --check` |
+| **3** | **`Server: Setup-4: Install Missing Tools`** | Installs all packages, adds the repository of KiCad, and installs the downloaded files. It asks for your password | `lnxdev-cli config --check --install` |
+| **4** | `Server: Setup-3: Checklist` again | Shows what is left: [a way of its own](#a-way-of-its-own) and [permissions](#permissions) | `lnxdev-cli config --check` |
 
 !!! example "Screen: the checklist of a server"
     The programs, designs, and permissions of a server in WSL. Five programs are missing, and the end of the list tells how to get them. Two others are only for root. The colors were added for this page. The list goes on with [the devices](#settings-and-devices).
@@ -70,7 +70,7 @@ Run them in the VS Code window **on the server**:
     ```text
     49 of 56 are ready or not needed.
 
-    Automatic: the task "Server: Setup-4: Install Missing Tools", or lnxdev-config --check --install
+    Automatic: the task "Server: Setup-4: Install Missing Tools", or lnxdev-cli config --check --install
       gdb ngspice kicad
 
     Download by hand in a browser, then start the same task:
@@ -133,7 +133,7 @@ Boards in the settings
 | `Connected` | It is in the settings, and Linux sees it | Nothing |
 | `No hardware needed` | A virtual board | Nothing |
 | **`Not connected`** | It is in the settings, but Linux does not see it | Check cable and power. In WSL, attach it again with `usbipd` |
-| **`Not in the settings`** | It is connected, but nobody has described it | `lnxdev-config --write` |
+| **`Not in the settings`** | It is connected, but nobody has described it | `lnxdev-cli config --write` |
 | **`Wrong`** | The settings of a pipeline have a mistake | Correct the file that is named |
 | `Not checked` | Only a test can tell, such as a board with `ssh` | Run a test |
 
@@ -163,7 +163,7 @@ Every package is in one of these files, so a new server gets the same ones:
 
 | File | What is in it | Installed by | Where |
 |---|---|---|---|
-| **`requirements-apt.txt`** | All [packages of Ubuntu](#automatic) | `lnxdev-config --check --install` | The system, with `sudo` |
+| **`requirements-apt.txt`** | All [packages of Ubuntu](#automatic) | `lnxdev-cli config --check --install` | The system, with `sudo` |
 | **`pyproject.toml`** | Python packages of the server, and of the tests of boards | `This: Setup-2: Install on Server` | `~/.local/share/lnxdev-mcp` |
 | **`requirements.txt`** | The same, and those to change the server: tests and MkDocs | `This: Setup: Install venv on this` | `.venv` of this repository |
 | **`requirements-pcb.txt`** | Python packages of the PCB tools | `bash scripts/setup_pcb_tools.sh copper` | `~/workspace/mcp/tools/pcb-calculation` |
@@ -258,7 +258,7 @@ Every package is in one of these files, so a new server gets the same ones:
 
 | Group | Program | What you need it for | How |
 |---|---|---|---|
-| **Base** | `pandoc` | Reports as Word and other files | `lnxdev-report install` |
+| **Base** | `pandoc` | Reports as Word and other files | `lnxdev-cli report install` |
 | **ESP32** | `idf.py` | Build, flash, and debug an ESP32, also the virtual one | `bash scripts/setup_esp_idf.sh` |
 | **Test tools** | `usbmon` | USB transfers; the kernel must have it | `sudo modprobe usbmon` |
 | **FPGA tools** | `cocotb` | Python part of the same simulation | It comes with the server, by the task This: Setup-2: Install on Server |

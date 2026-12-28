@@ -105,14 +105,14 @@ The source is in `mcp/`, with `main_mcp/` for the Main MCP, `pipeline_runner/` f
 | | `process_name.py` | The names of our processes in `ps` and `htop` |
 | | `mcp_status.py` | Status of each Sub MCP: free, busy, or used by a pipeline |
 | | `saved_settings.py` | Which settings may be public, and how a new installation gets them back |
-| | `make_config.py` | `lnxdev-config`: writes the settings of the connected devices |
-| | `checklist.py`, `check_settings.py` | `lnxdev-config --check`: which programs are installed, and whether the settings match the connected devices |
+| | `make_config.py` | `lnxdev-cli config`: writes the settings of the connected devices |
+| | `checklist.py`, `check_settings.py` | `lnxdev-cli config --check`: which programs are installed, and whether the settings match the connected devices |
 | **`pipeline_runner/`** | `pipeline.py` | Runs build, deploy, flash, and test, and finds errors and warnings |
 | | `pipeline_cli.py` | Runs pipelines without MCP |
 | | `script.py`, `step.py` | Run the script of a pipeline, and its command `step` |
 | | `bugs.py` | The records of each BUG_ID and PATCH_ID |
 | | `patch_apply.py` | Applies an approved patch to the source of the target board, or adds it to a recipe of Yocto |
-| | `patch_cli.py` | `lnxdev-patch`: the user shows, approves, and rejects patches |
+| | `patch_cli.py` | `lnxdev-cli patch`: the user shows, approves, and rejects patches |
 | | `builds.py` | The builds that a CI_ID has kept for a CD_ID |
 | | `build_environment.py` | Environment of a `CI_ID`: checks the programs before the build, and names their versions for `build.json` |
 | | `reports.py` | Reports after the last run, for example to the local LLM |
@@ -128,7 +128,7 @@ The source is in `mcp/`, with `main_mcp/` for the Main MCP, `pipeline_runner/` f
 | | `github.py` | Installs and starts the official GitHub MCP |
 | | `pcb_order.py` | Price and shopping cart of a PCB manufacturer |
 | `sub_mcp/boards/` | `board_mcp.py` | The Target Board MCP: single jobs of one reserved board |
-| | `board_test.py`, `known_tests.py` | Single tests of `mcp/pytest`: `lnxdev-board-test`, and the list of all tests |
+| | `board_test.py`, `known_tests.py` | Single tests of `mcp/pytest`: `lnxdev-cli run <CT_ID>`, and the list of all tests |
 | | **`devices.py`** | What the server and the commands do with devices: lock, flash, UART commands, power |
 | | `uart.py` | Collects UART output of a serial port or virtual board |
 | | `console.py` | Logs in on the serial console of a board with Linux |
@@ -144,7 +144,8 @@ The source is in `mcp/`, with `main_mcp/` for the Main MCP, `pipeline_runner/` f
 | | `record.py` | Runs a command while another program records, such as `tcpdump` |
 | | `system.py` | CPU, memory, and system information |
 | `sub_mcp/monitor/` | `monitor_mcp.py` | The Monitor MCP: finds dead Sub MCPs, missing cables, and runs without progress |
-| `sub_mcp/cli/` | `cli_mcp.py` | The CLI MCP: commands of a terminal come last, and stop when an agent or an issue needs their devices |
+| `sub_mcp/cli/` | `cli.py` | `lnxdev-cli`: finds out what a command has to start, and starts it |
+| | `cli_mcp.py` | The CLI MCP: commands of a terminal come last, and stop when an agent or an issue needs their devices |
 | `sub_mcp/debug/` | `gdb.py` | Runs a limited set of GDB commands |
 | | `esp32.py` | Finds the ESP32 tools, and joins the parts of an ESP-IDF build into one flash image |
 | | `esptool.py` | Writes an ESP32 through its serial port, for a board without a debug probe |
@@ -181,10 +182,12 @@ They are only in the repository, in `scripts/`.
 | `setup_esp_idf.sh` | Installs ESP-IDF with esptool, and QEMU and OpenOCD for the ESP32 |
 | `setup_pcb_tools.sh` | Installs FastHenry, FastCap, the symbols of KiCad, a reference board of TI, GNU Radio, openEMS, and Xyce, without `sudo` |
 | `copy_ssh_key.sh`, `copy_ssh_key.ps1` for Windows, `setup_github_ssh.sh` | Login on the server, and from the server to GitHub, without a password |
+| `draw_timing.py` | Draws the timing diagrams in `docs/imgs/` |
 | `list_tests.py` | Writes the supported tests into the issue form and these pages |
 | `check_docs.py` | Checks that the documents agree with the source |
 | `add_results.py`, `show_results.py` | Put the test results of the DB Branches into this site; `--index` names another page for them |
 | `issue_title.py` | Title and labels of a request in an issue |
+| `attach_usb.ps1` for Windows | Gives the shared USB devices to WSL, one after another |
 | `setup_workspace.sh`, `lnxdev-main_mcp.service` | Only used by `install_server.py`: the folders on the server, and the service of the Main MCP |
 | `rename_ids.py` | Only used by `setup_workspace.sh`: gives the pipelines and boards of an older server their letters `PL-` and `BD-`, see [ID Structure](ids.md#all-ids) |
 
@@ -197,15 +200,10 @@ They are only in the repository, in `scripts/`.
 | Command | Module | Started by |
 |---|---|---|
 | **`lnxdev-agent_mcp`** | `server.py` | The AI agent, one process for each connection |
-| **`lnxdev-pipeline`** | `pipeline_cli.py` | You for a quick try, and cron, see [Pipeline Runner](tools/pipeline.md) |
-| **`lnxdev-main_mcp`** | `main_mcp.py` | `systemd`, always running; you, for `status` and `use` |
+| **`lnxdev-cli`** | `sub_mcp/cli/cli.py` | You: the [one command](specification/cli.md) for everything below, and cron |
+| **`lnxdev-main_mcp`** | `main_mcp.py` | `systemd`, always running |
 | `lnxdev-mcp-pr` | `pull_request.py` | An agent or you, see [Local LLM](tools/local-llm.md) |
-| `lnxdev-config` | `make_config.py`, `checklist.py` | A person, to write the settings of connected devices, and to check the installed tools |
-| `lnxdev-board-test` | `sub_mcp/boards/board_test.py` | A person for a quick try: one test or a group, also repeated |
-| `lnxdev-thermal` | `sub_mcp/equipment/thermal.py` | A step of a pipeline or a person, to analyze thermal images |
-| `lnxdev-pcb-order` | `pipeline_runner/pcb_order.py` | You, to get the price of a PCB and to fill the shopping cart |
-| `lnxdev-report` | `documents.py` | You, to get the report of a job as HTML or Word, see [Reports](tools/pipeline.md#reports) |
-| `lnxdev-patch` | `patch_cli.py` | You, to approve or reject a patch, see [Approval & Verification](code-modification/approval.md#approve-a-patch) |
+| `lnxdev-pipeline`, `lnxdev-board-test`, `lnxdev-config`, `lnxdev-patch`, `lnxdev-report`, `lnxdev-thermal`, `lnxdev-pcb-order` | - | **Old names** of parts of `lnxdev-cli`. They work until the next release, and tell the new name |
 | `lnxdev-pytest` | `process_name.py` | A step of a pipeline: pytest with a name of its own in `htop` |
 | `lnxdev-github-mcp` | `github.py` | An agent, and the issue runner, see [GitHub MCP](tools/github-mcp.md) |
 | `lnxdev-mcp-issues` | `issues.py` | cron, see [GitHub Issue-driven Workflow](tools/repeat-tests.md) |

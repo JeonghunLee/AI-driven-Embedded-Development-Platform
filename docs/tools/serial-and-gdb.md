@@ -95,7 +95,7 @@ Copy the entry of `ports` to `serial` in `devices.toml`. If an adapter is not `u
 To see the output live in your own terminal, without an agent and without saving it, reserve the board and start the terminal of pyserial. Leave it with `Ctrl+]`.
 
 ```bash
-lnxdev-main_mcp use BD-A ~/.local/share/lnxdev-mcp/bin/python -m serial.tools.miniterm --rts 0 --dtr 0 /dev/ttyUSB1 115200
+lnxdev-cli use BD-A ~/.local/share/lnxdev-mcp/bin/python -m serial.tools.miniterm --rts 0 --dtr 0 /dev/ttyUSB1 115200
 ```
 
 !!! note "Where UART output is saved"

@@ -52,7 +52,7 @@ flowchart LR
 
 !!! question "When would a board need one?"
     - Jobs often end because their waiting time is over.
-    - Several jobs wait for the same board most of the time; `lnxdev-main_mcp status` shows them as `waiting 1.`, `waiting 2.`
+    - Several jobs wait for the same board most of the time; `lnxdev-cli status` shows them as `waiting 1.`, `waiting 2.`
     - Agents have to stay connected only to wait.
 
     Then the queue of the local LLM is the example: an order (`fifo` or `priority`), a limit, and a `RUN_ID`, so that the agent can go on with other work. The status still decides whether the board is free.

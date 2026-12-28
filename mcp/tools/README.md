@@ -15,4 +15,4 @@ These come from Ubuntu with `sudo apt install <package>`. All packages of the se
 | `linux-tools-generic` | Profiling MCP (`perf`) |
 
 Two scripts of the repository fill this folder, without `sudo`: `scripts/setup_esp_idf.sh` with ESP-IDF, and
-`scripts/setup_pcb_tools.sh` with the PCB tools. `lnxdev-config --check` shows what is missing.
+`scripts/setup_pcb_tools.sh` with the PCB tools. `lnxdev-cli config --check` shows what is missing.

@@ -11,7 +11,7 @@ flowchart LR
     subgraph REQ["REQUEST: one of these"]
         RA["AI Agent <br/> through SSH"]
         RG["GitHub Issue <br/> label cd:CD-ESP32-001"]
-        RP["Command, comes last <br/> lnxdev-pipeline run <br/> CD-ESP32-001"]
+        RP["Command, comes last <br/> lnxdev-cli run <br/> CD-ESP32-001"]
     end
     RA & RG & RP --> MAIN["MAIN MCP <br/> registers the job, <br/> RESERVES THE BOARD"]
     MAIN -.- SUB["Sub MCPs <br/> left out here"]

@@ -27,12 +27,15 @@ CONNECT_SECONDS = 10  # a restart by the watchdog takes less
 ANSWER_SECONDS = 10
 CHECK_SECONDS = 0.5
 STOP_SECONDS = 45  # so long an agent or an issue waits until a command has stopped; it ends writing the flash first
+TELL_SECONDS = 30  # a new reason for waiting is not told more often
 TURN_SECONDS = 600  # a repeated test lets others go first between two runs, and waits this long for its next turn
 
 
 def _readable(resource: str) -> str:
-    """Return the name of a project instead of its whole path."""
-    return f"the project {Path(resource).name}" if resource.startswith("project/") else resource
+    """Return the name of a project instead of its whole path, and that of a tool without its kind."""
+    if resource.startswith("project/"):
+        return f"the project {Path(resource).name}"
+    return resource.removeprefix("tool/")
 
 
 def _first(resource: str) -> str:
@@ -46,8 +49,16 @@ def _how_long(claim: Claim) -> str:
     return f"since {since.astimezone():%H:%M:%S}, until it ends" if until - since >= timedelta(hours=23) else f"until {claim.expires_at}"
 
 
+def _clock(since: str) -> str:
+    return f"{datetime.fromisoformat(since).astimezone():%Y-%m-%d %H:%M:%S}"
+
+
 class DeviceBusy(ToolError):
-    """Someone else is using the device."""
+    """Someone else is using the device. The text is for agents; the fields are for the table of a command."""
+
+    def __init__(self, text: str, device: str = "", user: str = "", purpose: str = "", since: str = "") -> None:
+        super().__init__(text)
+        self.device, self.user, self.purpose, self.since = device, user, purpose, since
 
 
 _command = ""  # of this process
@@ -68,10 +79,14 @@ def when_free[T](
     tell: Callable[[str], None] = lambda text: print(text, file=sys.stderr, flush=True),
     stopped: Callable[[], bool] = lambda: False,
 ) -> T:
-    """Do an action that needs devices. While one of them is in use, wait in the line of the Main MCP and try again."""
+    """Do an action that needs devices. While one of them is in use, wait in the line of the Main MCP and try again.
+
+    It tells why it waits at the start, and again when the reason has changed.
+    """
     if wait_seconds <= 0:
         return action()
-    place, deadline, waiting = {"place": uuid.uuid4().hex, "since": time.time()}, time.monotonic() + wait_seconds, False
+    place, deadline = {"place": uuid.uuid4().hex, "since": time.time()}, time.monotonic() + wait_seconds
+    waiting, told = "", 0.0
     token = _place.set(place)
     try:
         while True:
@@ -80,9 +95,9 @@ def when_free[T](
             except DeviceBusy as exc:
                 if time.monotonic() >= deadline or stopped():
                     raise
-                if not waiting:
+                if not waiting or (str(exc) != waiting and time.monotonic() - told >= TELL_SECONDS):
                     tell(f"Waiting: {exc}")
-                    waiting = True
+                    waiting, told = str(exc), time.monotonic()
             time.sleep(0.5)
     finally:
         _place.reset(token)
@@ -200,7 +215,8 @@ class MainClient:
             answer = self._ask({"action": "claim", "claim": entry, "place": _place.get()})
             if answer.get("in_line"):
                 first = answer["holder"]
-                raise DeviceBusy(f"{_first(resource)} is kept for {first['agent']}, {first['purpose']!r}, which is next in the waiting line.")
+                raise DeviceBusy(f"{_first(resource)} is kept for {first['agent']}, {first['purpose']!r}, which is next in the waiting line.",
+                                 _readable(resource), first["agent"], f"{first['purpose']}, next in the waiting line")
             if not answer["ok"]:
                 return Claim(**answer["holder"])
             self._claims[resource] = entry
@@ -336,17 +352,21 @@ class LockManager:
             )
             if job and current:
                 main_client().wait(name, holder)
-                raise DeviceBusy(f"{_first(name)} is locked by {current.holder.agent} for {current.holder.purpose!r}.")
+                raise DeviceBusy(f"{_first(name)} is locked by {current.holder.agent} for {current.holder.purpose!r}.",
+                                 _readable(name), current.holder.agent, current.holder.purpose, _clock(current.holder.since))
             client = self._clients.setdefault(name, main_client()) if current else main_client()
             other = client.claim(name, holder, mcps)
             if other and other.command == STOPS and not _command:
                 other = self._after_command(client, name, holder, mcps)
             if other:
                 text = f"{_first(name)} is" if other.resource == name else f"{name} uses the same hardware as {other.resource}, which is"
-                raise DeviceBusy(f"{text} locked by {other.agent} for {other.purpose!r} {_how_long(other)}.")
+                raise DeviceBusy(f"{text} locked by {other.agent} for {other.purpose!r} {_how_long(other)}.",
+                                 _readable(name) if other.resource == name else f"{name}, the same hardware as {other.resource}",
+                                 other.agent, ", ".join(filter(None, (other.purpose, other.progress))), _clock(other.since))
             if not current and (program := unregistered_user(name)):
                 client.release(name)
-                raise DeviceBusy(f"{name} is used by {program}, which the Main MCP does not know. End it, or start it with: lnxdev-main_mcp use {name} <command>")
+                raise DeviceBusy(f"{name} is used by {program}, which the Main MCP does not know. End it, or start it with: lnxdev-cli use {name} <command>",
+                                 name, program, "a program that was started without the Main MCP")
             self._clients[name] = client
 
             timer = threading.Timer(timeout_seconds, self._expire, args=(name,))

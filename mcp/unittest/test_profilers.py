@@ -194,7 +194,7 @@ def test_firmware_belongs_to_the_board(monkeypatch, tmp_path):
 
     good = {"PL-ESP32": SimpleNamespace(directory=str(tmp_path), firmware="board.elf")}
     monkeypatch.setattr(config, "load_pipelines", lambda: (good, {}))
-    with pytest.raises(RuntimeError, match="lnxdev-pipeline run PL-ESP32 --approved"):
+    with pytest.raises(RuntimeError, match="lnxdev-cli run PL-ESP32 --approved"):
         firmware_of("BD-ESP32")
     (tmp_path / "board.elf").touch()
     assert firmware_of("BD-ESP32") == tmp_path / "board.elf"

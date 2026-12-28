@@ -438,7 +438,7 @@ An AI agent writes a pipeline as soon as it needs the same steps more than once,
 3. Start it with the command of the runner, or with `run_pipeline`.
 
     ```bash
-    lnxdev-pipeline run PL-smoke -b BD-A -n 100   # BD-A is in boards of PL-smoke.toml
+    lnxdev-cli run PL-smoke -b BD-A -n 100   # BD-A is in boards of PL-smoke.toml
     ```
 
 | Rule | Detail |
@@ -484,14 +484,14 @@ The Pipeline Runner repeats the tests, and the local LLM reads the logs of the f
 | Follow-up | The AI agent reads the report, and starts more runs if it needs them |
 
 !!! info "Available now"
-    The command **`lnxdev-pipeline`** runs pipelines without MCP and repeats them. Its steps run strictly one after another: build, deploy, flash, UART log, UART commands with limits, power on reset with an SCPI power supply, SSH commands, GDB, measurements with an instrument, and any command. See [Pipeline Runner](tools/pipeline.md).
+    The command **`lnxdev-cli run`** runs pipelines without MCP and repeats them. Its steps run strictly one after another: build, deploy, flash, UART log, UART commands with limits, power on reset with an SCPI power supply, SSH commands, GDB, measurements with an instrument, and any command. See [Pipeline Runner](tools/pipeline.md).
     With `--continuous`, only the tests are repeated while the source, the programs, and the firmware on the board stay the same.
     After a failure on the board, `check` steps measure with the instruments. `run_pipeline` and `delegate_work` use the same code through MCP.
     Each pipeline has its own folder in `mcp/pipeline_runner/`, with its settings and a script, as in [Pipeline Runner](tools/pipeline.md#configure).
 
     **After a failure**, the kernel of the board is asked on its UART console, also about its network, before SSH is tried, see [Linux Analysis](linux-analysis.md#console-first). If the console asks for a login, the password comes from a file.
 
-    A step names a building block with its `CI_ID`, `CD_ID`, or `CT_ID`. The Main MCP registers every run and keeps two runs off the same board. `lnxdev-main_mcp status` shows the current step and which Sub MCPs have the status `pipeline`.
+    A step names a building block with its `CI_ID`, `CD_ID`, or `CT_ID`. The Main MCP registers every run and keeps two runs off the same board. `lnxdev-cli status` shows the current step and which Sub MCPs have the status `pipeline`.
 
 ### Continuous Test
 

@@ -1,4 +1,4 @@
-"""lnxdev-config: write the settings of connected USB devices into the TOML files in mcp/configs, and check the programs.
+"""lnxdev-cli config: write the settings of connected USB devices into the TOML files in mcp/configs, and check the programs.
 
 It only reads what Linux knows about the devices and does not open them. Entries that exist are never changed.
 """
@@ -17,7 +17,7 @@ from mcp.server.mcpserver.exceptions import ToolError
 
 from main_mcp import check_settings, checklist
 from main_mcp.config import DEVICE_NAME, DeviceEntry, config_path, load_config, load_pipelines, load_pipelines_dir
-from main_mcp.process_name import show_command
+from main_mcp.process_name import program, show_command
 from sub_mcp.equipment.usb import CHIPS, FTDI_CHIPS, UsbAdapter, adapter_of, read_adapters
 
 
@@ -41,13 +41,13 @@ PRODUCTS = {
 
 def supported_list() -> str:
     """Return the text of mcp/configs/supported_list.txt."""
-    lines = ["Supported boards, chips, and instruments", "", "Written by: lnxdev-config --supported", ""]
+    lines = ["Supported boards, chips, and instruments", "", "Written by: lnxdev-cli config --supported", ""]
     lines += ["BOARDS", ""]
     lines += ["  Virtual board   target = \"qemu-mps2-an385\"   UART, GDB, flash, reset, profile", ""]
     lines += ["  Any real board  serial, gdb, ssh, power        UART, GDB, SSH, power supply", "",
               "  Board with a debug probe   openocd = \"BD-A.cfg\"   flash, reset, registers, GDB; crash dump of a Cortex-M",
               "  ESP32 without a probe      esptool = \"esp32s3\"    flash and reset through serial", ""]
-    lines += ["PRODUCTS WITH AN FTDI CHIP   lnxdev-config --write --product ft2232=ESP-Prog", ""]
+    lines += ["PRODUCTS WITH AN FTDI CHIP   lnxdev-cli config --write --product ft2232=ESP-Prog", ""]
     for name, product in PRODUCTS.items():
         channels = ", ".join(f"{channel}: {' '.join(functions)}" for channel, functions in product.channels.items())
         lines.append(f"  {name:<9} {product.chip:<8} {channels}")
@@ -283,7 +283,7 @@ def take_example(name: str, write: bool) -> int:
         print(f"\n{'Added to' if write else 'Would be added to'} {path}:\n\n{text}", end="")
     if check := [line for text in files.values() for line in text.splitlines() if re.match(r'\w+ = ".*(?:\.example\b|/dev/tty)', line)]:
         print("\n".join(["", "Set these to your own values:", *(f"  {line}" for line in check)]))
-    print("\nNothing to add." if not files else "\nWritten. Look at it with: lnxdev-config --check" if write else "\nNothing was written. Run it again with --write.")
+    print("\nNothing to add." if not files else "\nWritten. Look at it with: lnxdev-cli config --check" if write else "\nNothing was written. Run it again with --write.")
     return 0
 
 
@@ -298,12 +298,12 @@ def restore_settings(server: str, repository: str, write: bool) -> int:
     files = read_saved_settings(repository or load_db_branch_config().repository, server)
     ports = only_ports(tomllib.loads("\n".join(text for name, text in files.items() if name.startswith("pytest."))).get("equipment", {}))
     print("\n".join([f"Settings of {server}:", "", *restore(files, ports, write), ""]))
-    print("Written. Look at it with: lnxdev-config --check" if write else "Nothing was written. Run it again with --write.")
+    print("Written. Look at it with: lnxdev-cli config --check" if write else "Nothing was written. Run it again with --write.")
     return 0
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(prog="lnxdev-config", description=__doc__)
+    parser = argparse.ArgumentParser(prog=program("lnxdev-config"), description=__doc__)
     parser.add_argument("--write", action="store_true", help="write the entries; without it, they are only shown")
     parser.add_argument("--product", action="append", default=[], metavar="NAME=PRODUCT",
                         help=f"what a new FTDI chip is built into, for example ft2232=ESP-Prog; known: {', '.join(PRODUCTS)}")  # fmt: skip

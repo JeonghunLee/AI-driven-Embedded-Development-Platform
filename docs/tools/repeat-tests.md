@@ -93,7 +93,7 @@ The five forms ask for different [IDs](../ids.md#all-ids), and each one has only
     | 3. Answer | Whether the bug is still there. Only IDs and numbers: the texts about the source stay on the server |
 
 !!! danger "A PT Request approves and applies nothing"
-    Everybody can write an issue, so only the owner of the server approves a patch, with `lnxdev-patch approve`. The server tests the source that it has: apply the patch first. An AI agent then uses the `RUN_ID` of the answer to [verify the patch](../code-modification/approval.md).
+    Everybody can write an issue, so only the owner of the server approves a patch, with `lnxdev-cli patch approve`. The server tests the source that it has: apply the patch first. An AI agent then uses the `RUN_ID` of the answer to [verify the patch](../code-modification/approval.md).
 
 All of them also have the server, the number of runs, and the pause. For CI, CD, and tests together, choose a pipeline. An issue with the labels of several forms is not started, and the server answers why.
 
@@ -158,7 +158,7 @@ Each server looks for its own issues. A new one, here `Server-Lab`, needs a name
 3. **On the new server**, show it on this site. It takes the next free DB Branch by itself, such as `db_result_01`.
 
     ```bash
-    lnxdev-config --server --publish
+    lnxdev-cli config --server --publish
     ```
 
 4. **In the repository**, add the name to the list **Server** in **all five** forms, `*_request.yml` except `feature_request.yml`, in `.github/ISSUE_TEMPLATE/`, and merge this into `main`.
@@ -283,7 +283,9 @@ Last look       2026-01-15 10:12:08 (UTC+09:00)
 |---|---|
 | **When it comes** | At the first look of the server after the request, so up to 10 minutes after the label `test:repeat` |
 | **One comment for one wait** | Each later look changes the same comment. When the runs begin, it says **Started after a wait of ...**. The result is a new comment |
-| What it can wait for | A board, an instrument, the [source folder of a project](device-locks.md#what-is-reserved), an earlier request, or an AI agent that works on this issue |
+| **In the middle of a run** | A run that has begun can wait too, for example for a project that only its script knows. The comment then says so, with the reason, and is changed every minute until the run goes on |
+| **Reason** | `Waiting for` and `Used by`. If another job gets the device meanwhile, the comment names the new one |
+| What it can wait for | A board, an instrument, a tool such as `ftrace`, the [source folder of a project](device-locks.md#what-is-reserved), an earlier request, or an AI agent that works on this issue |
 | Time left | Only after 5 earlier runs that passed; else `not known` |
 | What is not public | What an AI agent or a person in a terminal does: the comment only says `an AI agent` or `a command on the server` |
 | Without internet | The request still waits and runs; only the comment is missing |

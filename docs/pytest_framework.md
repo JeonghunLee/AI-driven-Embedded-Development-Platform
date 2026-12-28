@@ -54,13 +54,13 @@ A board test is a single job of the [Target Board MCP](tools/sub-mcp.md#target-b
 The command in a terminal does the same, but it [comes last](tools/device-locks.md#commands-come-last) and is not recommended:
 
 ```bash
-lnxdev-board-test list                          # all tests and your own groups
-lnxdev-board-test run CT-UART-001               # once, mock: these are the defaults
-lnxdev-board-test run CT-UART-001 -n 10         # 10 times
-lnxdev-board-test run "CT-FTDI-*"               # one group
-lnxdev-board-test run smoke                     # your own group in mcp/pytest/tests.toml
-lnxdev-board-test run CT-FTDI-001 -m hil -n 100 # real hardware: it asks first
-lnxdev-board-test run CT-UART-001 -n 10 -i 5    # with a pause of 5 seconds between two runs
+lnxdev-cli list                          # all tests and your own groups
+lnxdev-cli run CT-UART-001               # once, mock: these are the defaults
+lnxdev-cli run CT-UART-001 -n 10         # 10 times
+lnxdev-cli run "CT-FTDI-*"               # one group
+lnxdev-cli run smoke                     # your own group in mcp/pytest/tests.toml
+lnxdev-cli run CT-FTDI-001 -m hil -n 100 # real hardware: it asks first
+lnxdev-cli run CT-UART-001 -n 10 -i 5    # with a pause of 5 seconds between two runs
 ```
 
 ### Test or Pipeline
@@ -87,10 +87,15 @@ Without `-i`, the next run starts as soon as the last one has ended. That can be
 | Where | How | Longest pause |
 |---|---|---|
 | Terminal, also for a pipeline | `-i 5` | 3600 s |
-| AI agent | `interval_seconds` of `run_test` | 3600 s |
+| **Settings of a pipeline**, for everyone who starts it | `interval_seconds = 5` in `PL-<name>.toml`, or for all in `pipeline_runner.toml` | 600 s |
+| **Settings of the tests**, for everyone who starts one | `interval_seconds = 5` in `mcp/pytest/tests.toml` | 600 s |
+| AI agent, one test | `interval_seconds` of `run_test` | 3600 s |
+| AI agent, a pipeline | `interval_seconds` of `delegate_work`; the board stays locked in the pause | 600 s |
 | [GitHub issue](specification/issue-forms.md#labels) | Label `interval:5`, from the form | 60 s |
 
-The pause is in the report of the job, so that results of different speeds are not mixed up. It is only **between** two runs, not between the steps inside a test.
+**Interval** is the time between two runs, and **pause** the time before [one step](tools/pipeline.md#order-pause-and-interval). The interval in the settings is the default. What you give at the start, also `0`, comes first.
+
+The interval is in the report of the job, so that results of different speeds are not mixed up. It is only **between** two runs, not between the steps inside a test.
 
 !!! note "Rare failures need many runs"
     A failure in 1 of 60 runs needs about 180 runs at each speed before a difference means something.

@@ -17,7 +17,7 @@ pipeline_runner/
     └── README.md          # what it is for
 ```
 
-The AI agent runs it with `run_pipeline` or `delegate_work`, and lists all of them with `get_pipelines`. The command `lnxdev-pipeline run PL-A` is only for a quick try: it comes after all agents and issues.
+The AI agent runs it with `run_pipeline` or `delegate_work`, and lists all of them with `get_pipelines`. The command `lnxdev-cli run PL-A` is only for a quick try: it comes after all agents and issues.
 
 ## Rules
 

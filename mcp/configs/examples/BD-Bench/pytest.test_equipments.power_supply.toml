@@ -1,5 +1,5 @@
 # Example "BD-Bench": supply and multimeter with SCPI
-# Take it with: lnxdev-config --example BD-Bench --write
+# Take it with: lnxdev-cli config --example BD-Bench --write
 
 [equipment.psu-1]
 description = "Power supply"

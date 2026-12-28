@@ -53,7 +53,7 @@ flowchart LR
 | **`apply_patch`** | Apply an approved patch in the project, as the options below say |
 | **`update_patch`** | Record `verified` or `rejected`, see [Approval & Verification](approval.md) |
 
-In a terminal, [`lnxdev-patch`](../specification/cli.md#lnxdev-patch) shows, approves, and rejects patches. In VS Code, these are the tasks `Server: Patch: List` and `Server: Patch: Approve`.
+In a terminal, [`lnxdev-cli patch`](../specification/cli.md#lnxdev-cli-patch) shows, approves, and rejects patches. In VS Code, these are the tasks `Server: Patch: List` and `Server: Patch: Approve`.
 
 ## Options
 
@@ -72,7 +72,7 @@ push = false
 
 | Option | Value | What happens |
 |---|---|---|
-| **`approval`** | **`"ask"`** (default) | You approve each patch with `lnxdev-patch approve <PATCH_ID>` |
+| **`approval`** | **`"ask"`** (default) | You approve each patch with `lnxdev-cli patch approve <PATCH_ID>` |
 | | `"auto"` | A patch is approved at once, and nobody is asked. The history of the patch says so |
 | **`apply`** | **`"source"`** (default) | The files of the source are changed |
 | | `"yocto"` | Only the patch file is added to a recipe. The source stays as it is |

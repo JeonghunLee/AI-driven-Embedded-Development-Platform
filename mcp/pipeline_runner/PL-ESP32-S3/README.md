@@ -7,7 +7,7 @@ Builds, flashes, and tests the firmware on a real ESP32-S3 through its USB-UART,
 Ask the AI agent to run `PL-ESP32-S3`. In a terminal, where it comes after all agents and issues:
 
 ```bash
-lnxdev-pipeline run PL-ESP32-S3     # asks before it writes the board
+lnxdev-cli run PL-ESP32-S3     # asks before it writes the board
 ```
 
 ## Steps

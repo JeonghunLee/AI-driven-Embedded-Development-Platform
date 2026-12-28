@@ -35,8 +35,8 @@ python -m pytest
 - Give every easy task to the local LLM first, as described in [Division of Work](#division-of-work).
 - Work in two ways: **1. pipelines** for known steps that repeat, **2. MCP tools** for a single new question. Prefer a pipeline.
 - A pipeline connects at least two steps, runs them one after another, and reports; repeating it is an option. Run one test of `mcp/pytest`, also repeated, with `run_test` and its `repeat`, never as a pipeline.
-- Run configured pipelines with the MCP tools `delegate_work` or `run_pipeline` (build, then deploy and flash, then test), and do other work meanwhile. Do not use the commands `lnxdev-pipeline` and `lnxdev-board-test`: they are for people and cron, come after all agents and issues, and stop when one of these needs their device. Analyze from the errors and warnings in the report, and read code or logs only where they point; `get_job_log` reads every stored log by its `run_id`, also without a shell. To find rare failures, repeat only the tests with `repeat` and `continuous` of `delegate_work`, and see what is free with `get_mcp_status`.
-- Look into `get_bugs` before you analyze a failed test. After the analysis, record a problem of the target source with `report_bug` (`BUG_ID`), and the fix with `propose_patch` (`PATCH_ID`). Only the user approves a patch, with `lnxdev-patch approve <PATCH_ID>`: never run this command and never change `[patches]` in `server.toml` yourself. Then apply it with `apply_patch`, never by hand; the settings decide about the branch, the commit, and the push in the project. With `approval = "auto"` go on without asking. With `update_patch`, `verified` needs a job in which the tests of the bug have passed as often as they ran before. Name both in the commit message, and commit `patches/` of the project with the change; the server writes these files, so never edit them by hand.
+- Run configured pipelines with the MCP tools `delegate_work` or `run_pipeline` (build, then deploy and flash, then test), and do other work meanwhile. Do not use the command `lnxdev-cli run`: it is for people and cron, comes after all agents and issues, and stops when one of these needs its device. Analyze from the errors and warnings in the report, and read code or logs only where they point; `get_job_log` reads every stored log by its `run_id`, also without a shell. To find rare failures, repeat only the tests with `repeat` and `continuous` of `delegate_work`, and see what is free with `get_mcp_status`.
+- Look into `get_bugs` before you analyze a failed test. After the analysis, record a problem of the target source with `report_bug` (`BUG_ID`), and the fix with `propose_patch` (`PATCH_ID`). Only the user approves a patch, with `lnxdev-cli patch approve <PATCH_ID>`: never run this command and never change `[patches]` in `server.toml` yourself. Then apply it with `apply_patch`, never by hand; the settings decide about the branch, the commit, and the push in the project. With `approval = "auto"` go on without asking. With `update_patch`, `verified` needs a job in which the tests of the bug have passed as often as they ran before. Name both in the commit message, and commit `patches/` of the project with the change; the server writes these files, so never edit them by hand.
 - Every work has an ID: `CI_ID` (build and verify), `CD_ID` (bring a kept build onto a board), `CT_ID` (test of a board, `CT-*`), `DV_ID` (test of a design such as a PCB, `DV-*`), and `PIPELINE_ID` (all together). Each start of one of them gives a new `RUN_ID`, the name of its result folder; the tools return and take it as `run_id`. All IDs are defined in `docs/ids.md`, and each kind begins with two letters of its own: `PL-` pipeline, `CI-`, `CD-`, `CT-`, `DV-`, `BD-` board, `HW-`, `BG-` bug, `PT-` patch. Give a new pipeline or board its letters. An `HW_ID` is one version of a hardware design (PCB, module, or FPGA logic), in `mcp/pipeline_runner/hw_ids.toml`; a board names all designs in it with `hw_ids`: never change an old version, add the next number. Run one CI_ID alone with `build_project`, and a CI_ID or CD_ID with `run_pipeline`; both are defined in `mcp/pipeline_runner/ci_cd_ids.toml`, and the builds are in `result/<BOARD_ID>/builds/<CI_ID>/<commit>/`.
 - After a failure, look at the kernel first: `get_kernel_log` (`dmesg`), then `get_kernel_state` (`/proc`, `/sys`), and only then at the app. A board with Linux is asked on its UART console before SSH, see `docs/linux-analysis.md`.
 - Create a fixture in `mcp/pytest/fixtures/` only for a custom test that combines two or more functions. A function belongs to the Test Interface, Test Equipment, Test Tools, or Profiler; one device can have several, such as the wave generator and the oscilloscope of a Digilent. A test with a single one names it in its marker, such as `profiler="iperf3"`, and has no fixture.
@@ -89,7 +89,7 @@ A skill is a file `SKILL.md`: the steps and rules for one kind of work. It start
 
 - The text is only in the folder that it describes. `.claude/skills/<name>/SKILL.md` for Claude Code and `.agents/skills/<name>/SKILL.md` for Codex have the same `name` and `description`, and lead to it. If your agent does not list the skill, open the file in the table.
 - A new skill needs these three files and a line in this table. Do not write a `README.md` with the same content next to it.
-- When a setting, an example, or `lnxdev-config` changes, update the skill with it.
+- When a setting, an example, or `lnxdev-cli config` changes, update the skill with it.
 
 ## Documentation
 
@@ -103,7 +103,7 @@ python scripts/check_docs.py       # commands, tools, and names agree with the s
 
 Define a new structure or feature in the documentation first, marked as **Planned**, then implement it. Agents work from these pages, so a wrong name there becomes wrong work.
 
-Every command and process starts with `lnxdev-`. Follow `RULE_MKDOCS.md` when adding or editing a page.
+Every command and process starts with `lnxdev-`. People type only `lnxdev-cli`. Follow `RULE_MKDOCS.md` when adding or editing a page.
 
 The site is public at <https://jeonghunlee.github.io/AI-driven-Embedded-Development-Platform/>. It is published by `.github/workflows/github_pages.yaml` only when a `v*` tag is pushed, not on merges to `main`. When a server has pushed test results to its own DB Branch (`db_result_00`, ...; one server each), it is built again from the latest tag with these results; never merge, edit, or delete these branches. The same workflow then creates the GitHub release, whose version the site header shows. Create and push tags only when the user asks.
 
@@ -114,17 +114,17 @@ git push origin v0.1.0
 
 ## Hardware Safety
 
-- Get user approval before any operation that changes device state, such as `flash_firmware`, `reset_target`, `write_uart`, `run_gdb`, `run_pipeline`, `lnxdev-pipeline`, `delegate_work`, `run_test` and `lnxdev-board-test` with `hil`, or power control. Virtual QEMU boards do not need approval.
-- `lnxdev-pcb-order cart` uploads a design to another company: get user approval for these files each time. Paying is only for the user.
+- Get user approval before any operation that changes device state, such as `flash_firmware`, `reset_target`, `write_uart`, `run_gdb`, `run_pipeline`, `delegate_work`, `lnxdev-cli run`, `run_test` with `hil`, or power control. Virtual QEMU boards do not need approval.
+- `lnxdev-cli pcb-order cart` uploads a design to another company: get user approval for these files each time. Paying is only for the user.
 - Lock shared devices (boards, JTAG, UART, test equipment) before use. Only one agent may use a device at a time.
-- Set `--approved` of `lnxdev-pipeline` only after the user has approved this pipeline and the number of runs or the time.
-- `lnxdev-pipeline`, `lnxdev-board-test`, `delegate_work`, and `collect_logs` lock the device themselves and release it after the runs. Do not lock it for them. `delegate_work` and `collect_logs` wait while another agent uses it; `lnxdev-pipeline` and `lnxdev-board-test` wait only with `--wait <seconds>`, behind all agents and issues. Otherwise waiting is first come, first served, and `get_mcp_status` shows how long the job before still takes.
+- Set `--approved` of `lnxdev-cli run` only after the user has approved this pipeline and the number of runs or the time.
+- `lnxdev-cli run`, `delegate_work`, and `collect_logs` lock the device themselves and release it after the runs. Do not lock it for them. `delegate_work` and `collect_logs` wait while another agent uses it; `lnxdev-cli run` waits only with `--wait <seconds>`, behind all agents and issues. Otherwise waiting is first come, first served, and `get_mcp_status` shows how long the job before still takes.
 - To work on a device yourself, for example to debug it, lock it with `lock_device` and release it with `unlock_device`, even on failure. The lock also ends at its timeout or when the connection closes, so extend it before a long operation.
 - The Main MCP (`lnxdev-main_mcp`) always runs and gives each device to one process. Commands in a terminal that use a device must go through it. Do not use this for a device that you have locked yourself: it would wait for your own lock.
 
   ```bash
-  lnxdev-main_mcp use --wait 600 BD-A python -m pytest tests/hil
-  lnxdev-main_mcp status
+  lnxdev-cli use --wait 600 BD-A python -m pytest tests/hil
+  lnxdev-cli status
   ```
 
 - Never stop the Main MCP or delete files in `mcp/` to get a device.
@@ -151,7 +151,7 @@ Write commit messages in English as `<type>: <summary>`, for example `feat: add 
 
 ### Workspace
 
-There are two projects: `project-main` for the target board, and the source of this server, which is only in this repository and not on the server. Only one AI Agent works in each of them at a time. Reserve a project on the server with `lock_device("project-main")` before you change it. Every build and flash of others is then refused there, your own MCP tools go on. Never type `make` directly in it: `lnxdev-main_mcp use project-main make`.
+There are two projects: `project-main` for the target board, and the source of this server, which is only in this repository and not on the server. Only one AI Agent works in each of them at a time. Reserve a project on the server with `lock_device("project-main")` before you change it. Every build and flash of others is then refused there, your own MCP tools go on. Never type `make` directly in it: `lnxdev-cli use project-main make`.
 
 ```text
 ~/workspace/

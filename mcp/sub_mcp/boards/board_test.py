@@ -1,6 +1,6 @@
-"""lnxdev-board-test: run one test of mcp/pytest or a group, once or repeatedly. It is a single job, not a pipeline.
+"""lnxdev-cli run CT-UART-001: run one test of mcp/pytest or a group, once or repeatedly. It is a single job, not a pipeline.
 
-Several steps one after another, such as build, flash, and test, are a pipeline: lnxdev-pipeline.
+Several steps one after another, such as build, flash, and test, are a pipeline: lnxdev-cli run PL-hello.
 """
 
 import argparse
@@ -12,6 +12,7 @@ from mcp.server.mcpserver.exceptions import ToolError
 
 from main_mcp.config import FIXTURE_MODES, PipelineConfig, load_result_dir, load_test_groups, load_tests, tests_folder
 from main_mcp.locks import TURN_SECONDS, when_free
+from main_mcp.process_name import program
 from pipeline_runner.pipeline import PipelineReport
 from pipeline_runner.pipeline_cli import PASSED, add_run_arguments, run_config, start_command
 from pipeline_runner.results import ResultFolder, describe_statistics, measure
@@ -119,7 +120,7 @@ class _Job:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(prog="lnxdev-board-test", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser = argparse.ArgumentParser(prog=program("lnxdev-board-test"), description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     commands = parser.add_subparsers(dest="action", required=True)
     commands.add_parser("list", help="show all tests and your own groups")
     command = commands.add_parser("run", help="run a test, a group such as CT-FTDI-*, or a group of your own in tests.toml")
@@ -137,7 +138,7 @@ def main() -> int:
             print(f"{name:16} {'group':10} {', '.join(tests)}")
         return PASSED
 
-    return start_command(work)
+    return start_command(work, getattr(arguments, "wait", 0))
 
 
 if __name__ == "__main__":

@@ -1,9 +1,9 @@
-"""Decide about the patches that AI agents propose: lnxdev-patch
+"""Decide about the patches that AI agents propose: lnxdev-cli patch
 
-    lnxdev-patch list                                  # the patches that wait for you
-    lnxdev-patch show    PT-UART-001                # the bug, its cause, and the change
-    lnxdev-patch approve PT-UART-001                # shows the change and asks; needs a terminal
-    lnxdev-patch reject  PT-UART-001 "Too slow"
+    lnxdev-cli patch list                               # the patches that wait for you
+    lnxdev-cli patch show    PT-UART-001                # the bug, its cause, and the change
+    lnxdev-cli patch approve PT-UART-001                # shows the change and asks; needs a terminal
+    lnxdev-cli patch reject  PT-UART-001 "Too slow"
 
 An AI agent cannot approve its own patch, unless approval = "auto" is set in [patches] of server.toml.
 """
@@ -14,7 +14,7 @@ import sys
 from mcp.server.mcpserver.exceptions import ToolError
 
 from main_mcp.config import load_patches_config, load_patches_dir, load_result_dir
-from main_mcp.process_name import show_command
+from main_mcp.process_name import program, show_command
 from pipeline_runner.bugs import Patch, Records
 
 USER = "the user in a terminal"
@@ -45,7 +45,7 @@ def approve(records: Records, name: str) -> str:
     print(describe(patch))
     print("\nThe AI agent may then change the source. Type yes to approve: ", end="", flush=True)
     if sys.stdin.readline().strip().lower() != "yes":
-        raise ToolError("Not approved. The patch still waits; refuse it with: lnxdev-patch reject")
+        raise ToolError("Not approved. The patch still waits; refuse it with: lnxdev-cli patch reject")
     if records.patch(name).diff != patch.diff:
         raise ToolError(f"{name} has changed meanwhile. Look at it again.")
     records.update_patch(name, "approved", "", "", "", USER)
@@ -54,7 +54,7 @@ def approve(records: Records, name: str) -> str:
 
 def main() -> int:
     show_command()
-    parser = argparse.ArgumentParser(prog="lnxdev-patch", description="Decide about the patches that AI agents propose.")
+    parser = argparse.ArgumentParser(prog=program("lnxdev-patch"), description="Decide about the patches that AI agents propose.")
     actions = parser.add_subparsers(dest="action", required=True)
     actions.add_parser("list", help="the patches that wait for you or for their test").add_argument("--all", action="store_true", help="also the verified and rejected ones")
     for action, text in (("show", "the bug, its cause, and the change"), ("approve", "show the change and ask; needs a terminal"), ("reject", "refuse it; it stays in the records")):

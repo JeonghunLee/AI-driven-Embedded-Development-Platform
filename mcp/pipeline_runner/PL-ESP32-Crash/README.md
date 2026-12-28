@@ -7,7 +7,7 @@ Lets the real ESP32 crash and hang on purpose, and checks that it names the caus
 Ask the AI agent to run `PL-ESP32-Crash`. In a terminal, where it comes after all agents and issues:
 
 ```bash
-lnxdev-pipeline run PL-ESP32-Crash --approved
+lnxdev-cli run PL-ESP32-Crash --approved
 ```
 
 ## Steps

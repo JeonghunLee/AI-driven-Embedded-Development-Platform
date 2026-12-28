@@ -69,7 +69,7 @@ def run(monkeypatch, capsys):
     monkeypatch.setattr(pcb_order, "show_command", lambda: None)
 
     def start(*arguments):
-        monkeypatch.setattr(sys, "argv", ["lnxdev-pcb-order", *map(str, arguments)])
+        monkeypatch.setattr(sys, "argv", ["lnxdev-cli pcb-order", *map(str, arguments)])
         code = pcb_order.main()
         output = capsys.readouterr()
         return code, output.out + output.err

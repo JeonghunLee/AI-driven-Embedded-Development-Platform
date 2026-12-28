@@ -11,7 +11,7 @@ python3 scripts/setup_linux_board.py
 Ask the AI agent to run `PL-Sim-Linux`. In a terminal, where it comes after all agents and issues:
 
 ```bash
-lnxdev-pipeline run PL-Sim-Linux
+lnxdev-cli run PL-Sim-Linux
 ```
 
 To test your own kernel, set `directory` and `firmware` in `PL-Sim-Linux.toml` to it. The file `initrd.gz` has to be in the same folder.

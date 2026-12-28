@@ -22,7 +22,7 @@ REPORTS = ("local-llm", "db-branch", "html", "docx")  # where a pipeline can als
 COMMON = "pipeline_runner.toml"  # in pipelines_dir: settings for all pipelines
 IDS = "ci_cd_ids.toml"  # in pipelines_dir: every CI_ID and CD_ID
 HW_IDS = "hw_ids.toml"  # next to it: every version of a hardware design
-COMMON_SETTINGS = {"directory", "tools", "report", "timeout_seconds"}
+COMMON_SETTINGS = {"directory", "tools", "report", "timeout_seconds", "interval_seconds"}
 GITHUB_TOOLSETS = ("issues", "pull_requests")
 EQUIPMENT_FILES = "pytest.test_equipments.*.toml"  # like the folders mcp/pytest/test_equipments/*
 FIXTURE_MODES = ("mock", "hil")
@@ -166,6 +166,9 @@ def is_board(entry: DeviceEntry) -> bool:
     return has_connection(entry) or bool(entry.equipments)
 
 
+MOST_INTERVAL = 600  # seconds between two runs, in which the board can stay locked
+
+
 @dataclass
 class PipelineConfig:
     name: str
@@ -184,6 +187,7 @@ class PipelineConfig:
     test_groups: dict[str, list[str]] = field(default_factory=dict)  # own names for several tests
     variables: dict[str, str] = field(default_factory=dict)  # the folders and the search path of the tools, for the script
     boards: list[str] = field(default_factory=list)  # other boards that the same firmware and steps are meant for
+    interval_seconds: float = 0  # between two runs, unless the one who starts them says something else
     kind: str = "pipeline"  # or "test": only tests of mcp/pytest, a single job that also uses the runner; "CI" or "CD": one ID
 
 
@@ -563,7 +567,7 @@ def _test_job() -> PipelineConfig:
     folder, folders = tests_folder(), _load_folders(*_read_config())
     file = folder / "tests.toml"
     entry = _read_file(file) if file.exists() else {}
-    if unknown := entry.keys() - {"timeout_seconds", "uses_hil", "test_groups"}:
+    if unknown := entry.keys() - {"timeout_seconds", "interval_seconds", "uses_hil", "test_groups"}:
         raise ToolError(f"Unknown setting in {file}: {', '.join(sorted(unknown))}.")
     tools = [path for name in ("mcp", "programs") if name in folders
              and (path := Path(folders[name]).expanduser() / ("tools" if name == "mcp" else "")).is_dir()]  # fmt: skip
@@ -869,7 +873,7 @@ def load_pipeline(name: str, one_step: bool = False) -> PipelineConfig:
     if not one_step and has_one_step(good[name]):
         raise ToolError(
             f"{name} has only one step. A pipeline connects at least two, such as build and test. "
-            "For one test, also repeated, use run_test or lnxdev-board-test; for one CI_ID or CD_ID, use it instead of the pipeline; for one build, its CI_ID with build_project."
+            "For one test, also repeated, use run_test or lnxdev-cli run; for one CI_ID or CD_ID, use it instead of the pipeline; for one build, its CI_ID with build_project."
         )
     return good[name]
 
@@ -884,7 +888,7 @@ def _parse_pipeline(
     if script is not None and (steps := entry.keys() & set(STAGES)):
         raise ToolError(f"{where} has only settings. Write the steps of {', '.join(sorted(steps))} into {name}.sh.")
     own = STAGES if script is None else ("uses", "uses_hil", "test_groups", "timeout_seconds", "tools")
-    if unknown := entry.keys() - {"directory", "device", "boards", "firmware", "report", *own}:
+    if unknown := entry.keys() - {"directory", "device", "boards", "firmware", "report", "interval_seconds", *own}:
         raise ToolError(f"Unknown setting in {where}: {', '.join(sorted(unknown))}.")
     for key in ("directory", "device", "firmware"):
         if not isinstance(entry.get(key, ""), str):
@@ -904,7 +908,9 @@ def _parse_pipeline(
     boards = entry.get("boards", [])
     if boards and not device:
         raise ToolError(f"{where} needs a device, the board that is used without --board.")
-    report = entry.get("report", [])
+    report, interval = entry.get("report", []), entry.get("interval_seconds", 0)
+    if type(interval) not in (int, float) or not 0 <= interval <= MOST_INTERVAL:
+        raise ToolError(f"interval_seconds of {where} must be a number of seconds from 0 to {MOST_INTERVAL}.")
     if script is not None:
         timeout = entry.get("timeout_seconds", 3600)
         if type(timeout) not in (int, float) or not 0 < timeout <= 7 * 86400:
@@ -932,7 +938,7 @@ def _parse_pipeline(
             raise ToolError(f'test_groups of {where} must look like {{ smoke = ["CT-UART-001", "CT-USB-*"] }}, with small letters.')
         return PipelineConfig(
             name, directory, device, firmware, [], [], [], [], report, script, entry.get("uses", []), timeout,
-            uses_hil, groups, variables, boards,
+            uses_hil, groups, variables, boards, interval,
         )  # fmt: skip
 
     stages: dict[str, list[PipelineStep]] = {}
@@ -953,7 +959,7 @@ def _parse_pipeline(
         raise ToolError(f"deploy.flash of {where} is the built-in step that flashes the firmware. Use another name.")
     if not any(stages.values()) and not firmware:
         raise ToolError(f"{where} has no steps.")
-    return PipelineConfig(name, directory, device, firmware, **stages, report=report, boards=boards)
+    return PipelineConfig(name, directory, device, firmware, **stages, report=report, boards=boards, interval_seconds=interval)
 
 
 def _check_step(where: str, stage: str, step: PipelineStep, device: str | None, firmware: str | None) -> None:

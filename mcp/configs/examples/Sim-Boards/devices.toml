@@ -1,5 +1,5 @@
 # Example "Sim-Boards": three virtual boards, no hardware
-# Take it with: lnxdev-config --example Sim-Boards --write
+# Take it with: lnxdev-cli config --example Sim-Boards --write
 
 [devices.BD-Sim-1]
 description = "QEMU Cortex-M3 board"

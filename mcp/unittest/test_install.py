@@ -58,11 +58,11 @@ def test_install_and_update(install):
     assert (workspace / "mcp/configs/examples/BD-ESP32/devices.toml").is_file() and (workspace / "mcp/pipeline_runner/PL-C-Check/src/ring.c").is_file()
 
     def pipelines():
-        command = [home / ".local/bin/lnxdev-pipeline", "list"]
+        command = [home / ".local/bin/lnxdev-cli", "list"]
         return subprocess.run(command, env={**os.environ, "HOME": str(home)}, capture_output=True, text=True, check=True).stdout
 
     assert f"PL-hello: MOCK BD-Sim-1, in {workspace}/project-main" in pipelines()
-    tests = subprocess.run([home / ".local/bin/lnxdev-board-test", "list"], env={**os.environ, "HOME": str(home)}, capture_output=True, text=True)
+    tests = subprocess.run([home / ".local/bin/lnxdev-cli", "list"], env={**os.environ, "HOME": str(home)}, capture_output=True, text=True)
     assert "CT-UART-001" in tests.stdout and "smoke" in tests.stdout, tests.stderr
     assert "step boot" in pipelines()
     pytest_command = [home / ".local/bin/lnxdev-pytest", "-q", workspace / "mcp/pytest"]

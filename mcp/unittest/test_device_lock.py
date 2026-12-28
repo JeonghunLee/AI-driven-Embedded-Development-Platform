@@ -95,7 +95,8 @@ def test_command_in_a_terminal(connect, tmp_path):
         async with connect("codex") as codex:
             assert not (await lock(codex)).is_error
             refused = subprocess.run([*use, "board-a", "true"], env=environment, capture_output=True, text=True)
-            assert refused.returncode == 2 and "locked by codex" in refused.stderr
+            assert refused.returncode == 2 and "IN USE BY ANOTHER JOB" in refused.stderr
+            assert "Used by  codex" in refused.stderr and "For      test" in refused.stderr and "Since    20" in refused.stderr
             assert not (await unlock(codex)).is_error
 
             # The command ends when its stdin closes; the echo shows that the device is reserved.

@@ -34,7 +34,7 @@ from sub_mcp.build.build_state import source_name
 from sub_mcp.debug.esp32 import name_of_firmware
 from sub_mcp.profiling import kernel_state
 from sub_mcp.profiling.kernel_log import KernelMessage, as_text, last_moment, read_server, select
-from sub_mcp.profiling.profiler import profiler_command, profiler_failure, profiler_output, profiler_result
+from sub_mcp.profiling.profiler import ONE_AT_A_TIME, profiler_command, profiler_failure, profiler_output, profiler_result
 
 MAX_ISSUES = 50
 ISSUE_LENGTH = 300
@@ -112,6 +112,7 @@ class DeviceActions(Protocol):
     def reserve(self, config: PipelineConfig) -> Callable[[], None]: ...
     def hold_project(self, config: PipelineConfig, directory: Path, stop: threading.Event) -> None: ...
     def leave_projects(self, config: PipelineConfig) -> None: ...
+    def tool(self, config: PipelineConfig, name: str, stop: threading.Event) -> AbstractContextManager[None]: ...
     def label(self, config: PipelineConfig) -> str: ...
     def folder(self, config: PipelineConfig) -> str: ...
     def begin(self, device: str) -> None: ...
@@ -708,7 +709,8 @@ class Run:
             command = profiler_command(step.profiler, command, output)
         is_pytest = report.stage in ("test", "check") and any("lnxdev-pytest" in part or part == "--test-id" for part in step.command)
         opens_uart = self.config.device and is_pytest
-        with self._actions.uart_for_tests(self.config.device) if opens_uart else nullcontext() as virtual_uart:
+        alone = self._actions.tool(self.config, step.profiler, self._stop) if step.profiler in ONE_AT_A_TIME else nullcontext()
+        with alone, self._actions.uart_for_tests(self.config.device) if opens_uart else nullcontext() as virtual_uart:
             if virtual_uart:  # so that a test in mock mode sees the firmware that CD has started
                 environment = {**(os.environ if environment is None else environment), "BOARD_UART": virtual_uart}
             failure = run_command(command, directory or self.config.directory, step.timeout_seconds, log, stop, environment,

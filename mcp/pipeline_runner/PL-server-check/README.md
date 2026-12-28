@@ -6,7 +6,7 @@ is missing is only a warning, with what needs it, because not every server needs
 Ask the AI agent to run `PL-server-check`. In a terminal, where it comes after all agents and issues:
 
 ```bash
-lnxdev-pipeline run PL-server-check
+lnxdev-cli run PL-server-check
 ```
 
 ## Steps

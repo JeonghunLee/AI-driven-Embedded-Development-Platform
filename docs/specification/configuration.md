@@ -53,16 +53,16 @@ Which command needs settings before you use it, and where they are saved. All fi
 |---|---|---|
 | `lnxdev-main_mcp` | No, the installation does it. Later your boards and instruments | `devices.toml`, `pytest.test_equipments.<name>.toml`, `server.toml` |
 | **`lnxdev-agent_mcp`** | **Yes**, once in each AI agent | In the settings of the agent, see [Connect an Agent](../mcp-server.md#connect-an-agent) |
-| `lnxdev-board-test` | `mock`: no. **`hil`: yes**, the board, the instruments, and which test uses them | `devices.toml`, `pytest.test_equipments.<name>.toml`, and `[uses_hil]` in `mcp/pytest/tests.toml` |
-| **`lnxdev-pipeline`** | **Yes**, for each pipeline of your own | `mcp/pipeline_runner/PL-<name>/PL-<name>.toml` and `PL-<name>.sh` |
+| `lnxdev-cli run <CT_ID>` | `mock`: no. **`hil`: yes**, the board, the instruments, and which test uses them | `devices.toml`, `pytest.test_equipments.<name>.toml`, and `[uses_hil]` in `mcp/pytest/tests.toml` |
+| **`lnxdev-cli run <PIPELINE_ID>`** | **Yes**, for each pipeline of your own | `mcp/pipeline_runner/PL-<name>/PL-<name>.toml` and `PL-<name>.sh` |
 | **`lnxdev-mcp-issues`** | **Yes**: the repository, a token, and the entry in `cron` | `[issues]` in `server.toml`, the file `github-token`, `crontab -e` |
 | `lnxdev-github-mcp` | Only for more than issues | `[github]` in `server.toml`, the file `github-token` |
 | `lnxdev-pytest` | No | - |
-| `lnxdev-patch` | Yes, `[patches]` | `server.toml` |
-| `lnxdev-report` | No. Once `lnxdev-report install` for Word | `mcp/tools/pandoc` |
-| `lnxdev-thermal` | No, everything is in its options | - |
-| **`lnxdev-pcb-order`** | `look`: no. **All others: yes**, a key of PCBWay | The file `pcbway-key` |
-| `lnxdev-config` | No, it **writes** settings | `devices.toml`, `pytest.test_equipments.<name>.toml` |
+| `lnxdev-cli patch` | Yes, `[patches]` | `server.toml` |
+| `lnxdev-cli report` | No. Once `lnxdev-cli report install` for Word | `mcp/tools/pandoc` |
+| `lnxdev-cli thermal` | No, everything is in its options | - |
+| **`lnxdev-cli pcb-order`** | `look`: no. **All others: yes**, a key of PCBWay | The file `pcbway-key` |
+| `lnxdev-cli config` | No, it **writes** settings | `devices.toml`, `pytest.test_equipments.<name>.toml` |
 | `lnxdev-mcp-pr` | The local LLM, and `gh auth login` to open the pull request | `[local_llm]` in `server.toml` |
 
 The files are in these folders:

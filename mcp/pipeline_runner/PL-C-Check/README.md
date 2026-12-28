@@ -8,7 +8,7 @@ It needs `gcc`, `make`, and `valgrind`, but no board.
 Ask the AI agent to run `PL-C-Check`. In a terminal, where it comes after all agents and issues:
 
 ```bash
-lnxdev-pipeline run PL-C-Check
+lnxdev-cli run PL-C-Check
 ```
 
 ## Steps

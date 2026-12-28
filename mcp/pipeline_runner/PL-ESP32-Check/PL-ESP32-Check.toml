@@ -2,3 +2,4 @@
 device = "BD-ESP32"
 directory = "{mcp}/pipeline_runner/PL-ESP32/firmware"
 timeout_seconds = 300
+# interval_seconds = 5  # between two runs when it is repeated; without it, the one of pipeline_runner.toml

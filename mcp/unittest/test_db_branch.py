@@ -758,10 +758,10 @@ channels = { A = ["jtag"], B = ["uart"] }
 """)
     for name in ("Server-JH", "server-b"):
         configure(tmp_path, monkeypatch, f'server = "{name}"' + board)
-        monkeypatch.setattr(sys, "argv", ["lnxdev-config", "--server"])
+        monkeypatch.setattr(sys, "argv", ["lnxdev-cli config", "--server"])
         assert make_config.main() == 0 and "Nothing was sent" in capsys.readouterr().out
         assert not branches(remote) or name not in "".join(files(remote, "db_result_00"))
-        monkeypatch.setattr(sys, "argv", ["lnxdev-config", "--server", "--publish"])
+        monkeypatch.setattr(sys, "argv", ["lnxdev-cli config", "--server", "--publish"])
         assert make_config.main() == 0
     for number, name in enumerate(("Server-JH", "server-b")):
         settings = [f"docs/tests/{name}/settings/{file}" for file in ("devices.toml", "pytest.test_equipments.ftdi.toml")]

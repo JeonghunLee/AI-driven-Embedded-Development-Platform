@@ -83,7 +83,7 @@ def server(tmp_path, monkeypatch):
 
 
 def run(monkeypatch, capsys, *arguments):
-    monkeypatch.setattr(sys, "argv", ["lnxdev-config", *arguments])
+    monkeypatch.setattr(sys, "argv", ["lnxdev-cli config", *arguments])
     code = make_config.main()
     output = capsys.readouterr()
     return code, output.out + output.err

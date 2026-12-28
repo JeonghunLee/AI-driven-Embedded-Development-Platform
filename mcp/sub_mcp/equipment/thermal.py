@@ -1,4 +1,4 @@
-"""Analyze the pictures of a thermal camera that looks at a target board: lnxdev-thermal IMAGE.csv
+"""Analyze the pictures of a thermal camera that looks at a target board: lnxdev-cli thermal IMAGE.csv
 
 It needs no camera: every camera program can save the temperatures as CSV, one number in degree Celsius for each pixel.
 The numbers are printed as "name value", so that a step of a pipeline can check them with --max.
@@ -12,7 +12,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from pathlib import Path
 
-from main_mcp.process_name import show_command
+from main_mcp.process_name import program, show_command
 from sub_mcp.equipment.board_parts import SIDES, Layout, read_layout
 from sub_mcp.equipment.capture_svg import heat_map
 
@@ -178,7 +178,7 @@ def describe(view: View | None, x: int, y: int) -> str:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(prog="lnxdev-thermal", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser = argparse.ArgumentParser(prog=program("lnxdev-thermal"), description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("image", type=Path, help="CSV file with one temperature for each pixel")
     parser.add_argument("--before", type=Path, help="an earlier image of the same view: also tell how much warmer it became")
     parser.add_argument("--area", type=parse_area, action="append", default=[], metavar="NAME=X,Y,WIDTH,HEIGHT",
@@ -221,7 +221,7 @@ def main() -> int:
             places = [(area.name, area.x, area.y, area.width, area.height) for area in areas]
             arguments.svg.write_text(heat_map(f"{arguments.image.stem}, highest {highest:.1f} °C", image.rows, places), encoding="utf-8")
     except (OSError, ValueError) as exc:
-        print(f"lnxdev-thermal: {exc}", file=sys.stderr)
+        print(f"{program('lnxdev-thermal')}: {exc}", file=sys.stderr)
         return 2
     print("\n".join(lines))
     return 0

@@ -5,7 +5,7 @@ Checks the temperatures of a circuit board, with images of an imitated camera.
 Ask the AI agent to run `PL-Thermal-Check`. In a terminal, where it comes after all agents and issues:
 
 ```bash
-lnxdev-pipeline run PL-Thermal-Check
+lnxdev-cli run PL-Thermal-Check
 ```
 
 ## Steps

@@ -6,8 +6,8 @@ A step that fails ends the run, because the steps after it need what it has test
 Ask the AI agent to run `PL-Mock-Tests`. In a terminal, where it comes after all agents and issues:
 
 ```bash
-lnxdev-pipeline run PL-Mock-Tests              # once
-lnxdev-pipeline run PL-Mock-Tests --publish    # and show the result on the site
+lnxdev-cli run PL-Mock-Tests              # once
+lnxdev-cli run PL-Mock-Tests --publish    # and show the result on the site
 ```
 
 ## Steps

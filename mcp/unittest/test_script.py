@@ -1,4 +1,4 @@
-"""Pipelines whose steps are in a script, with the command lnxdev-pipeline."""
+"""Pipelines whose steps are in a script, with the command lnxdev-cli run."""
 
 import json
 import shlex

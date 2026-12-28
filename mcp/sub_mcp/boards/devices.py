@@ -964,6 +964,18 @@ class PipelineActions:
         name = project_name(directory)
         when_free(lambda: self._take_project(config, name), PROJECT_WAIT_SECONDS, lambda text: self.progress(config, f"waiting: {text}"), stop.is_set)
 
+    @contextmanager
+    def tool(self, config: PipelineConfig, name: str, stop: threading.Event) -> Iterator[None]:
+        """Reserve a tool that only one job of this server can use at a time, for one step."""
+        resource = f"tool/{name}"
+        when_free(lambda: self._take_project(config, resource), PROJECT_WAIT_SECONDS, lambda text: self.progress(config, f"waiting: {text}"), stop.is_set)
+        try:
+            yield
+        finally:
+            job, taken = self._runs[run_name(config)]
+            locks.release_job(resource, job)
+            taken.remove(resource)
+
     def leave_projects(self, config: PipelineConfig) -> None:
         """Others can build again: the board has a build that CI has kept, so the tests do not need the project."""
         job, taken = self._runs[run_name(config)]

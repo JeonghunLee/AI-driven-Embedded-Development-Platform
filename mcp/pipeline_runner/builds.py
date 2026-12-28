@@ -81,7 +81,7 @@ class Builds:
         folders = {folder.name: folder for _, folder in sorted(found)}
         known = {folder.name: built for built, folder in sorted(found)}
         if not known:
-            raise ToolError(f"{ci_id} has no passed build yet, so nothing was written. Run it first: lnxdev-pipeline run {ci_id}")
+            raise ToolError(f"{ci_id} has no passed build yet, so nothing was written. Run it first: lnxdev-cli run {ci_id}")
         if source is None:
             return folders[max(known, key=known.get)]
         names = [name for name in known if name == source]

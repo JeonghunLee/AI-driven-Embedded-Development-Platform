@@ -84,7 +84,7 @@ flowchart LR
     A **test** is not a pipeline: with `hil`, its board and instruments show `busy`. With `mock`, it uses no device, so it is only in the first lines of the output.
 
 !!! example "The pipeline `PL-hello` on the virtual board `BD-Sim-1`"
-    A part of the output of `lnxdev-main_mcp status`:
+    A part of the output of `lnxdev-cli status`:
 
     ```text
     Sub MCPs:
@@ -104,7 +104,7 @@ flowchart LR
     | **`about 3 s left`** | The rest of this run. It is shown only after 5 earlier runs that passed, see [Time Estimates](queue.md#time-estimates) |
     | `all runs about 18 s` | The rest of all runs that were started together |
 
-In a terminal, `lnxdev-main_mcp status` shows the same status, and [`lnxdev-main_mcp use`](device-locks.md#use-from-a-terminal) reserves a device or a project for a command. How to find all programs and read their status is in [Find Them](../workspace.md#find-them).
+In a terminal, `lnxdev-cli status` shows the same status, and [`lnxdev-cli use`](device-locks.md#use-from-a-terminal) reserves a device or a project for a command. How to find all programs and read their status is in [Find Them](../workspace.md#find-them).
 
 ### Read a Stored Log
 
@@ -189,7 +189,7 @@ The report names the errors. `get_job_log` shows everything that was stored, als
     | Time estimate | Nobody knows when the board is free |
     | Find a missing cable or tool | It looks like an error of the firmware |
 
-    So every job must register at the Main MCP **before** it touches a device, also a command in a terminal: `lnxdev-main_mcp use`.
+    So every job must register at the Main MCP **before** it touches a device, also a command in a terminal: `lnxdev-cli use`.
 
 ### The Main MCP Knows Every Sub MCP
 

@@ -10,7 +10,7 @@
 flowchart LR
     subgraph START["WHO STARTS IT"]
         A["AI Agent <br/> run_test"]
-        T["Terminal, comes last <br/> lnxdev-board-test"]
+        T["Terminal, comes last <br/> lnxdev-cli run"]
         I["GitHub issue <br/> ISSUE_ID"]
         P["Pipeline <br/> PIPELINE_ID"]
     end
@@ -72,9 +72,9 @@ Both use pytest and the same commands.
 An AI agent runs a test with `run_test`, and a [GitHub issue](tools/repeat-tests.md) without an agent. The command is for a quick try, because it [comes last](tools/device-locks.md#commands-come-last):
 
 ```bash
-lnxdev-board-test list                    # all tests
-lnxdev-board-test run CT-UART-001         # once, without hardware
-lnxdev-board-test run CT-UART-001 -n 100  # 100 times, to find a rare failure
+lnxdev-cli list                    # all tests
+lnxdev-cli run CT-UART-001         # once, without hardware
+lnxdev-cli run CT-UART-001 -n 100  # 100 times, to find a rare failure
 ```
 
 ## Find the Cause

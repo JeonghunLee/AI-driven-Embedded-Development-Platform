@@ -38,6 +38,7 @@ PACKAGES = {  # on Ubuntu; the names are those of PROFILERS in config.py
 PROGRAMS = {"memcheck": "valgrind", "helgrind": "valgrind", "massif": "valgrind", "callgrind": "valgrind", "usbmon": "tcpdump", "ftrace": "trace-cmd"}
 ENDINGS = {"tcpdump": "pcap", "usbmon": "usb.pcap", "ftrace": "trace.dat"}  # Wireshark opens them, and Ubuntu lets tcpdump write only .pcap
 FOUND = {"memcheck": "memory errors", "helgrind": "thread errors"}  # what makes a step fail
+ONE_AT_A_TIME = ("ftrace",)  # the kernel has one buffer: a second recording gets no events, and cuts off the first one
 MEMORY_ERROR = 99  # exit code of valgrind
 TOP_LINES = 10
 OWN_LINES = 20  # of an own eBPF program: bpftrace prints a histogram in many lines, and the highest values last

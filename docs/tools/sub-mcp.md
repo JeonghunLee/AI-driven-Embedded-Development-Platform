@@ -99,7 +99,7 @@ flowchart LR
     It is one of the Slaves of the Main MCP, but does no jobs, so it has no Linux tools of its own: it **checks the other Sub MCPs**. The Main MCP starts it together with itself, see [Monitor MCP](monitor.md#monitor-mcp).
 
 !!! info "The CLI MCP is the Sub MCP of the commands"
-    `lnxdev-pipeline` and `lnxdev-board-test` go through it to the Main MCP. So the Main MCP knows every job, also from a terminal, and an agent or a GitHub issue [comes first](device-locks.md#commands-come-last).
+    `lnxdev-cli run` goes through it to the Main MCP. So the Main MCP knows every job, also from a terminal, and an agent or a GitHub issue [comes first](device-locks.md#commands-come-last).
 
 ### Why Use Sub MCPs
 
@@ -609,10 +609,10 @@ Set the board in `[uses_hil]` of `~/workspace/mcp/pytest/tests.toml`, then the A
 
 #### Thermal Images of the Target Board
 
-For the heat inspection of a PCB, `lnxdev-thermal` analyzes an image of a thermal camera: which part of the board gets how hot, where the hot spots are, and what has warmed up. It reads the CSV file that the program of the camera saves, with one temperature in °C for each pixel, so it works with every camera.
+For the heat inspection of a PCB, `lnxdev-cli thermal` analyzes an image of a thermal camera: which part of the board gets how hot, where the hot spots are, and what has warmed up. It reads the CSV file that the program of the camera saves, with one temperature in °C for each pixel, so it works with every camera.
 
 ```bash
-lnxdev-thermal load.csv --before idle.csv --area cpu=48,38,24,24 --limit 60 --svg board.svg
+lnxdev-cli thermal load.csv --before idle.csv --area cpu=48,38,24,24 --limit 60 --svg board.svg
 ```
 
 | Option | Result |
@@ -628,7 +628,7 @@ lnxdev-thermal load.csv --before idle.csv --area cpu=48,38,24,24 --limit 60 --sv
 With the layout of KiCad, every hot place gets the name of its part. KiCad does not have to be installed on the server.
 
 ```bash
-lnxdev-thermal load.csv -b board.kicad_pcb -p U1 --limit 60
+lnxdev-cli thermal load.csv -b board.kicad_pcb -p U1 --limit 60
 ```
 
 | Option | Default | What it does |
@@ -646,7 +646,7 @@ lnxdev-thermal load.csv -b board.kicad_pcb -p U1 --limit 60
 The numbers can have limits, so a board that gets too hot fails the step:
 
 ```bash
-step heat --max cpu=85 --max hot_spots=1 lnxdev-thermal load.csv --area cpu=48,38,24,24 --limit 60
+step heat --max cpu=85 --max hot_spots=1 lnxdev-cli thermal load.csv --area cpu=48,38,24,24 --limit 60
 ```
 
 The tests `CT-THERMAL-*` in [Thermal Camera](../hardware/board.md#thermal-camera) do the same with an imitated camera, and predict the final temperature from the first minute. Taking the images from a real camera (`hil`) is not implemented yet.

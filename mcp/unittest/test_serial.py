@@ -93,10 +93,14 @@ def test_local_llm_listens_without_a_lock_of_the_agent(connect, board, tmp_path)
             async with asyncio.timeout(10):
                 while "locked by local LLM for codex" not in (await call(claude, "lock_device", purpose="x")).content[0].text:
                     await asyncio.sleep(0.05)
-            os.write(board, b"boot ok")
+            # The port is opened after the lock, and this empties its buffer. So the board sends more than once.
             arguments = {"run_id": job["run_id"], "wait_seconds": 20}
-            done = (await codex.call_tool("get_local_llm_result", arguments)).structured_content
-            assert done["record"]["results"][-1]["text"] == "boot ok"
+            waiting = asyncio.create_task(codex.call_tool("get_local_llm_result", arguments))
+            while not waiting.done():
+                os.write(board, b"boot ok\n")
+                await asyncio.sleep(0.2)
+            done = (await waiting).structured_content
+            assert "boot ok" in done["record"]["results"][-1]["text"]
             assert not (await call(claude, "lock_device", purpose="x")).is_error
 
     asyncio.run(scenario())

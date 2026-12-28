@@ -49,10 +49,10 @@ flowchart LR
 
 | Check | Command | You should see |
 |---|---|---|
-| **The Main MCP runs** | [`lnxdev-main_mcp status`](specification/cli.md#commands) | `The Main MCP is running` |
+| **The Main MCP runs** | [`lnxdev-cli status`](specification/cli.md#one-command) | `The Main MCP is running` |
 | It starts again by itself | `systemctl --user is-enabled lnxdev-main_mcp` | `enabled` |
 | **The folders exist** | `ls ~/workspace` | `mcp`, `project-main`, `result` |
-| Your boards are registered | [`lnxdev-main_mcp status`](specification/cli.md#commands) | A line `Target Board MCP` for each board, without `error` |
+| Your boards are registered | [`lnxdev-cli status`](specification/cli.md#one-command) | A line `Target Board MCP` for each board, without `error` |
 
 ### With the AI Agent
 
@@ -115,10 +115,10 @@ The repository has complete settings for typical servers, so a new server does n
 | `BD-Bench` | A board that is measured | Power supply, multimeter, Digilent, Saleae | `PL-Bench`: voltage, start, signals | No |
 
 ```bash
-lnxdev-config --example                        # list
-lnxdev-config --example BD-ESP32               # only show
-lnxdev-config --example BD-ESP32 --write       # add to your settings
-lnxdev-config --check                          # is it connected?
+lnxdev-cli config --example                        # list
+lnxdev-cli config --example BD-ESP32               # only show
+lnxdev-cli config --example BD-ESP32 --write       # add to your settings
+lnxdev-cli config --check                          # is it connected?
 ```
 
 !!! note "It only adds"
@@ -167,7 +167,7 @@ Everything that belongs to a board has **the same name** after its [two letters]
     | `device` in the settings of the pipeline | **Yes**, otherwise the board is not found |
     | Name of the `.cfg` file, `BD-<name>.cfg`, and of the pipeline, `PL-<name>` | No, but the same name after the letters shows what belongs together |
 
-    `lnxdev-config --write --board BD-ESP32=/dev/ttyUSB1` writes the entry with its UART for you, while the board is connected. To rename a board, change the entry and `device`.
+    `lnxdev-cli config --write --board BD-ESP32=/dev/ttyUSB1` writes the entry with its UART for you, while the board is connected. To rename a board, change the entry and `device`.
 
 !!! info "Where the name of an instrument is set"
     It works in the same way, but each kind of instrument has a file of its own, `mcp/configs/pytest.test_equipments.<name>.toml`:
@@ -233,7 +233,7 @@ A **process** is a program that is running. Its **process name** is what `ps` an
 
 ```mermaid
 flowchart LR
-    NAME["PROCESS NAME <br/> lnxdev-pipeline"] --> CMD["Command <br/> you type it <br/> to start the program"]
+    NAME["PROCESS NAME <br/> lnxdev-cli run"] --> CMD["Command <br/> you type it <br/> to start the program"]
     NAME --> PROC["Process <br/> ps and htop show it <br/> while the program runs"]
     NAME --> PAGE["Page <br/> explains <br/> what it does"]
 
@@ -262,7 +262,7 @@ There are two groups:
 
 | Group | Who starts it | Do you type it? |
 |---|---|---|
-| **[Commands](specification/cli.md#commands)** | You, an AI agent, `cron`, or `systemd` | Yes |
+| **[Commands](specification/cli.md#one-command)** | You, an AI agent, `cron`, or `systemd` | Yes |
 | [Sub MCPs](#sub-mcps) | The Main MCP | No, you only see it in `ps` and `htop` |
 
 !!! tip "One name for one program"
@@ -296,7 +296,7 @@ The Main MCP starts them, so you never type their names. The part after `sub_mcp
     | **Add a board** | `[devices.BD-<name>]` in `mcp/configs/devices.toml`, see [where the name is set](#automate-a-board) |
     | **Add an instrument** | `[equipment.<name>]` in `mcp/configs/pytest.test_equipments.<name>.toml` |
     | **Use a board** | Run its pipeline, such as `run_pipeline("PL-ESP32")`. `device` in the settings of the pipeline names the board |
-    | See what is in use | `lnxdev-main_mcp status` |
+    | See what is in use | `lnxdev-cli status` |
 
 ### Find Them
 
@@ -306,7 +306,7 @@ What runs on the server now, and is it well? There are **two steps**, because a 
 
 ```mermaid
 flowchart LR
-    FIND["1. FIND <br/> which programs run? <br/> ps, htop, pgrep"] --> STATE["2. STATUS <br/> what do they do? <br/> lnxdev-main_mcp status"]
+    FIND["1. FIND <br/> which programs run? <br/> ps, htop, pgrep"] --> STATE["2. STATUS <br/> what do they do? <br/> lnxdev-cli status"]
     STATE --> OK["idle, pipeline, busy <br/> all is well"]
     STATE --> BAD["error <br/> tool or cable <br/> is missing"]
     BAD --> LOG["log.txt <br/> of this Sub MCP"]
@@ -367,7 +367,7 @@ ps -aux | grep lnxdev-          # all programs of this server
 `ps` does not know what a program is doing. The Main MCP knows it for every board, instrument, and Sub MCP, also for those that do not run now:
 
 ```bash
-lnxdev-main_mcp status
+lnxdev-cli status
 ```
 
 !!! example "The same server: the USB devices are not connected"

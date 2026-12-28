@@ -6,7 +6,7 @@ It needs no hardware and no approval. Install the programs once with `scripts/se
 Ask the AI agent to run `PL-Sim-ESP32`. In a terminal, where it comes after all agents and issues:
 
 ```bash
-lnxdev-pipeline run PL-Sim-ESP32
+lnxdev-cli run PL-Sim-ESP32
 ```
 
 ## Steps

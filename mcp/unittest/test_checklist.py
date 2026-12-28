@@ -1,4 +1,4 @@
-"""lnxdev-config --check: the checklist of programs and permissions."""
+"""lnxdev-cli config --check: the checklist of programs and permissions."""
 
 import sys
 from pathlib import Path
@@ -31,7 +31,7 @@ def items(monkeypatch):
 
 def command(monkeypatch, capsys, *arguments):
     monkeypatch.setattr(check_settings, "settings_rows", lambda is_known: [])
-    monkeypatch.setattr(sys, "argv", ["lnxdev-config", *arguments])
+    monkeypatch.setattr(sys, "argv", ["lnxdev-cli config", *arguments])
     code = make_config.main()
     return code, capsys.readouterr().out
 
@@ -110,7 +110,7 @@ def test_every_package_of_the_ci_is_in_the_list():
     text = (Path(__file__).parents[2] / ".github" / "workflows" / "ci.yml").read_text()
     [line] = [line for line in text.splitlines() if "apt-get install" in line]
     names = set(line.partition("--no-install-recommends")[2].split())
-    assert names and names - {item.package for item in checklist.ITEMS} == {"pandoc"}  # lnxdev-report install brings it
+    assert names and names - {item.package for item in checklist.ITEMS} == {"pandoc"}  # lnxdev-cli report install brings it
 
 
 def adapter(usb_id, chip="", ports=()):

@@ -46,7 +46,7 @@
 <br/>
 
 ??? info "About these jobs"
-    Started on the server itself, and published with the option [`--publish`](../specification/cli.md#lnxdev-board-test). Usually this is not needed: the jobs of a [GitHub Issue](#github-issue), with the form [CT Request](../tools/repeat-tests.md#five-forms), are published by themselves.
+    Started on the server itself, and published with the option [`--publish`](../specification/cli.md#lnxdev-cli-run). Usually this is not needed: the jobs of a [GitHub Issue](#github-issue), with the form [CT Request](../tools/repeat-tests.md#five-forms), are published by themselves.
 
     **Continuous** counts how often each test has run, and **Recent** has one row for each job. Jobs of GitHub issues are not here, they have their own tables above.
 

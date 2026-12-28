@@ -1,5 +1,5 @@
 # Example "BD-Bench": records digital and analog signals
-# Take it with: lnxdev-config --example BD-Bench --write
+# Take it with: lnxdev-cli config --example BD-Bench --write
 
 [equipment.saleae]
 # The program Logic 2 must run, with its automation server on
