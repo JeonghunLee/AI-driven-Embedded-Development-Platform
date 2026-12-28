@@ -6,6 +6,16 @@
     **Optional.** Start tests from a **GitHub issue**, get the answer as a comment, and publish the results on this site.
     Do it once, after [Setup Linux Server](mcp-server.md). Next: [Check Workspace](workspace.md). Tests in a terminal or with an AI agent need nothing of this page.
 
+!!! warning "The server uses HTTPS with a token"
+    **One token does both jobs.** They need no SSH key and no login of `gh`:
+
+    | The server does | How | Permission of the token |
+    |---|---|---|
+    | **GitHub issues**: read, set labels, answer | **HTTPS + token** | **Issues**: Read and write |
+    | **DB Branch**: push the test results | **HTTPS + token** | **Contents**: Read and write |
+
+    The token is only in the file [`~/.config/lnxdev-mcp/github-token`](#save-the-token) on the server, never in Git. SSH is for other things, see [SSH or HTTPS](#ssh-or-https).
+
 ```mermaid
 flowchart LR
     CRON["cron <br/> every 10 minutes"] --> RUN["lnxdev-mcp-issues"]
