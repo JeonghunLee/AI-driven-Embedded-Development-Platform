@@ -87,6 +87,33 @@ flowchart LR
 
 The first build takes about a minute.
 
+## An ESP32-S3 without a Debug Probe
+
+<br/>
+
+`BD-ESP32-S3` has no JTAG adapter. Its firmware goes through the same USB cable as its log: **esptool** of Espressif talks to a small program that is always in the chip.
+
+```bash
+lnxdev-pipeline run PL-ESP32-S3 --approved      # CI, CD, and CT
+```
+
+| | `BD-ESP32` | `BD-ESP32-S3` |
+|---|---|---|
+| Setting in `devices.toml` | `openocd = "BD-ESP32.cfg"` | `esptool = "esp32s3"` and `serial` |
+| Flash and reset | USB-JTAG | USB-UART |
+| Checked after writing | OpenOCD compares the flash | The chip gives the checksum of each file |
+| Registers, GDB, profiler | **Yes** | No |
+| Firmware | `CI-ESP32-001` | The same source, built as `CI-ESP32S3-001` |
+
+!!! success "Passed on the real board"
+    `PL-ESP32-S3` passed on 2026-12-28 on `Server-JH`: CI, CD, and ten `CT_ID`s, among them a crash and a hang on purpose. See [Pipeline Results](../tests/pipeline-results.md).
+
+!!! info "The log is complete"
+    esptool needs the serial port for itself. The server closes it, writes, opens it again, and only then lets the chip start. So the first line of the firmware is in the log.
+
+!!! danger "It replaces the firmware that was there"
+    Here this is the [Wi-Fi sniffer](../test-framework/test-equipment.md#wi-fi-sniffer). Write it again before you use `CT-SNIFFER-*`.
+
 ## Names
 
 <br/>

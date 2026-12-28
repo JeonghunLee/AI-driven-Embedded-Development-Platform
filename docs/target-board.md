@@ -74,7 +74,7 @@ Every board `BD-<name>` in your settings is supported if it has UART, SSH, JTAG,
 | Board | Real or virtual | What it does here | Connection |
 |---|---|---|---|
 | **ESP32** | Real | The board that is tested: `BD-ESP32` | USB-UART and USB-JTAG through an [FTDI adapter](test-framework/test-equipment.md#ftdi) |
-| **ESP32-S3** (DevKitC-1) | Real | The second board, `BD-ESP32-S3`. It also works as the [Wi-Fi sniffer](test-framework/test-equipment.md#wi-fi-sniffer) and listens to the ESP32 | Its own USB port |
+| **ESP32-S3** (DevKitC-1) | Real | The second board, `BD-ESP32-S3`. It also works as the [Wi-Fi sniffer](test-framework/test-equipment.md#wi-fi-sniffer) and listens to the ESP32 | USB-UART with [esptool](tools/esp32.md#an-esp32-s3-without-a-debug-probe), and its own USB port for the sniffer |
 | **ESP32**, imitated | Virtual | The same firmware without hardware: `BD-Sim-ESP32` | QEMU |
 | **ARM64 with Linux** | Virtual | Linux with a console and a network: [`BD-Sim-Linux`](tools/virtual-board.md#virtual-board-with-linux) | QEMU |
 | **Cortex-M3** | Virtual | A small example: `BD-Sim-1` | QEMU |
@@ -85,13 +85,17 @@ Every board `BD-<name>` in your settings is supported if it has UART, SSH, JTAG,
     ```toml
     [devices.BD-ESP32-S3]
     description = "ESP32-S3-DevKitC-1 with the firmware wifisniffer"
+    serial = "/dev/ttyUSB2"   # the left USB port
+    esptool = "esp32s3"       # flash and reset through this port
     equipments = ["wifi-sniffer"]
     ```
 
     Both are **one hardware**: who locks the board also has the sniffer. In a test with `CT-SNIFFER-*` it **measures**, so the ESP32 is the **Target Board** of the result.
 
-!!! warning "What `BD-ESP32-S3` cannot do yet"
-    No UART, flash, or JTAG. Its left USB port **UART** is connected since 2026-12-28, but its firmware is still that of the sniffer, and a new one would replace it. The right port sends the Wi-Fi frames of **all devices around it**, so never enter it as `serial`: they would get into a log. For its log and for new firmware, use the left port, see [USB Ports](test-framework/test-equipment.md#usb-ports-of-the-esp32-s3).
+!!! warning "Only one firmware at a time"
+    The test firmware of `PL-ESP32-S3` replaces the sniffer, and `CT-SNIFFER-*` then fails until the sniffer is written again. There is no JTAG, so no registers and no GDB.
+
+    The right USB port sends the Wi-Fi frames of **all devices around it**, so never enter it as `serial`: they would get into a log. Use the left port, see [USB Ports](test-framework/test-equipment.md#usb-ports-of-the-esp32-s3).
 
 ## Main MCP to Pipeline
 

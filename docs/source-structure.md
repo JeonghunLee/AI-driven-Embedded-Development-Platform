@@ -145,6 +145,7 @@ The source is in `mcp/`, with `main_mcp/` for the Main MCP, `pipeline_runner/` f
 | `sub_mcp/monitor/` | `monitor_mcp.py` | The Monitor MCP: finds dead Sub MCPs, missing cables, and runs without progress |
 | `sub_mcp/debug/` | `gdb.py` | Runs a limited set of GDB commands |
 | | `esp32.py` | Finds the ESP32 tools, and joins the parts of an ESP-IDF build into one flash image |
+| | `esptool.py` | Writes an ESP32 through its serial port, for a board without a debug probe |
 | | `openocd.py` | Flashes, resets, and reads real boards with OpenOCD |
 | | `elf.py` | Checks firmware files and finds function names |
 | | `cortex_m.py` | Explains the fault registers after a crash |

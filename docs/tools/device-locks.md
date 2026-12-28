@@ -339,6 +339,7 @@ All are optional. Write only what is really connected:
 | **`serial`** | `"/dev/ttyUSB0"` | UART: read and write the console |
 | `baudrate` | `115200` | Speed of the UART |
 | **`openocd`** | `"BD-ESP32.cfg"` | Flash, reset, registers, and GDB through a debug probe |
+| **`esptool`** | `"esp32s3"` | An ESP32 without a debug probe: flash and reset through `serial`. The value is the chip: `esp32`, `esp32s2`, or `esp32s3`. No registers and no GDB |
 | `gdb` | `"localhost:3333"` | Instead of `openocd`: a GDB server that you start yourself. Only GDB |
 | **`ssh`** | `"root@board.example"` | Commands on a board with Linux. Keys and ports come from `~/.ssh/config` |
 | **`console`** | `"linux"` | Tells that a shell of Linux is open on `serial`. The kernel is then asked [there first](../linux-analysis.md#console-first), and through `ssh` only if it does not answer |

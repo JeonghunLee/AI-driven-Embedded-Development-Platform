@@ -9,6 +9,7 @@ BOARDS
   Any real board  serial, gdb, ssh, power        UART, GDB, SSH, power supply
 
   Board with a debug probe   openocd = "BD-A.cfg"   flash, reset, registers, GDB; crash dump of a Cortex-M
+  ESP32 without a probe      esptool = "esp32s3"    flash and reset through serial
 
 PRODUCTS WITH AN FTDI CHIP   lnxdev-config --write --product ft2232=ESP-Prog
 

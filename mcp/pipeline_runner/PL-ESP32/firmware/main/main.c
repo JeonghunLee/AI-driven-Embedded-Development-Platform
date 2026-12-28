@@ -1,4 +1,4 @@
-// Test firmware for an ESP32: prints "boot" and then "tick <number>" every second, and sends back what it receives.
+// Test firmware for an ESP32 and an ESP32-S3: prints "boot" and then "tick <number>" every second, and sends back what it receives.
 // "!test <name>" starts one of the tests below: memory, tasks, gpio, spi, wifi, radio, crash, or hang.
 // The function "busy" works for a quarter of the time of the second processor, so that a profiler can be checked with it.
 #include <stdint.h>
@@ -28,10 +28,25 @@
 #define PERIOD_MS 200
 #define BUSY_MS 50
 #define SIGNAL_PIN GPIO_NUM_4  // 1 kHz after "!test gpio"
+#if CONFIG_IDF_TARGET_ESP32S3  // its GPIO 19 and 20 are USB, and it has no GPIO 23
+#define SPI_CLOCK GPIO_NUM_12
+#define SPI_MISO GPIO_NUM_13
+#define SPI_CS GPIO_NUM_10
+#define SPI_MOSI GPIO_NUM_11
+#define SPI2_OUT(name) FSPI##name##_OUT_IDX  // the same signals have other names in each chip
+#define SPI2_IN(name) FSPI##name##_IN_IDX
+#define SPI3_OUT(name) SPI3_##name##_OUT_IDX
+#define SPI3_IN(name) SPI3_##name##_IN_IDX
+#else
 #define SPI_CLOCK GPIO_NUM_18
 #define SPI_MISO GPIO_NUM_19
 #define SPI_CS GPIO_NUM_21
 #define SPI_MOSI GPIO_NUM_23
+#define SPI2_OUT(name) HSPI##name##_OUT_IDX
+#define SPI2_IN(name) HSPI##name##_IN_IDX
+#define SPI3_OUT(name) VSPI##name##_OUT_IDX
+#define SPI3_IN(name) VSPI##name##_IN_IDX
+#endif
 
 volatile uint32_t tick_count;    // read through JTAG
 volatile uint32_t jtag_test[4];  // written and read back through JTAG; the firmware never uses it
@@ -147,8 +162,8 @@ static void talk_by_spi(void)
         static const struct {
             gpio_num_t pin;
             uint8_t out, in;
-        } pins[] = {{SPI_CLOCK, HSPICLK_OUT_IDX, VSPICLK_IN_IDX}, {SPI_CS, HSPICS0_OUT_IDX, VSPICS0_IN_IDX},
-                    {SPI_MOSI, HSPID_OUT_IDX, VSPID_IN_IDX}, {SPI_MISO, VSPIQ_OUT_IDX, HSPIQ_IN_IDX}};
+        } pins[] = {{SPI_CLOCK, SPI2_OUT(CLK), SPI3_IN(CLK)}, {SPI_CS, SPI2_OUT(CS0), SPI3_IN(CS0)},
+                    {SPI_MOSI, SPI2_OUT(D), SPI3_IN(D)}, {SPI_MISO, SPI3_OUT(Q), SPI2_IN(Q)}};
         for (int pin = 0; pin < 4 && !error; pin++) {
             error = gpio_set_direction(pins[pin].pin, GPIO_MODE_INPUT_OUTPUT);
             esp_rom_gpio_connect_out_signal(pins[pin].pin, pins[pin].out, false, false);

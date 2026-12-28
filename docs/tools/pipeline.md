@@ -206,6 +206,7 @@ These pipelines are ready; the installation adds them:
 | `PL-ESP32-Check` | Checks in less than a minute whether the real ESP32 is healthy | **Real, needs an approval** |
 | `PL-ESP32-Crash` | Lets the ESP32 crash and hang on purpose; it names the cause and starts again | **Real, needs an approval** |
 | `PL-ESP32-Profile` | Memory, tasks, and functions of the ESP32 | **Real, needs an approval** |
+| `PL-ESP32-S3` | CI, CD, and tests of the real ESP32-S3 through its USB-UART. It replaces the firmware of the Wi-Fi sniffer | **Real, needs an approval** |
 | `PL-ESP32-Radio` | An ESP32-S3 listens to the Wi-Fi of the ESP32 | **Two real boards, needs an approval** |
 
 !!! success "Tried with the real boards"
@@ -425,6 +426,7 @@ Pipelines differ in what is connected to the board. Describe it once in `devices
 | **FTDI or other USB to UART adapter** | `serial = "/dev/serial/by-id/..."` | `expect`, `send`, `uart_command` |
 | **Ethernet**, for a board with Linux | `ssh = "root@board.example"` | `ssh_command` |
 | **Debug probe with OpenOCD**, such as FTDI JTAG | `openocd = "BD-A.cfg"`, see [OpenOCD](serial-and-gdb.md#openocd) | `flash`, `gdb` |
+| **ESP32 without a debug probe** | `serial` and `esptool = "esp32s3"` | `flash`, and the steps of the UART |
 | Virtual board | `target = "qemu-mps2-an385"` | `expect`, `send`, `gdb`, `profile_seconds`, `power = "cycle"` |
 
 A `uart_command` needs an open shell on the console of the board. If the board asks for a login without a password, add a step before it: `login = { send = "root\n", expect = "# " }`. Never put a password into a pipeline.
@@ -540,7 +542,7 @@ SPI uses mode 0 with the highest bit first. After each step, all pins are releas
 !!! warning "Not yet tried with a real device"
     It is tested with an imitated WaveForms SDK. A real chip on real wires has not answered yet.
 
-A real board with `openocd` is flashed with `firmware`, after the `deploy` steps. Without `openocd`, leave out `firmware` and flash it with a `deploy` command.
+A real board with `openocd` or `esptool` is flashed with `firmware`, after the `deploy` steps. Without both, leave out `firmware` and flash it with a `deploy` command.
 
 !!! warning "Current limit"
     `max_current` in ampere is required. If two measurements in a row are above it, the run switches the output off and fails. This check is slow, so also set the limit on the power supply itself.
@@ -610,7 +612,8 @@ With `-c`, a run after the first one skips build, deploy, and flash:
     | Virtual | The checksum of the file that was started |
     | ESP32 with `openocd` | The board tells the checksum of the firmware that it runs |
     | Other board with `openocd` | OpenOCD compares the flash with the file, then **restarts the board** |
-    | Without `openocd` | Not possible: the runner trusts the last run |
+    | ESP32 with `esptool` | The board gives the checksum of its flash, then **it restarts** |
+    | Without both | Not possible: the runner trusts the last run |
 
 | Exit code | Meaning |
 |---|---|

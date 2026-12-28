@@ -44,7 +44,8 @@ CI_ID = re.compile(r"CI-[A-Z0-9]+-\d{3}")
 CD_ID = re.compile(r"CD-[A-Z0-9]+-\d{3}")
 HW_ID = re.compile(r"HW-[A-Z0-9]+-\d{3}")  # the number is the version of the design
 BUILD = re.compile(r"[0-9a-f]{7,40}(\+[0-9a-f]{4})?|build-[0-9a-f]{8}")  # the name of a kept build: its commit, and "+" with uncommitted changes
-FLASH_METHODS = ("openocd", "qemu", "copy")  # copy: a board with Linux gets files, and nothing is flashed
+FLASH_METHODS = ("openocd", "esptool", "qemu", "copy")  # esptool: an ESP32 through its serial port; copy: a board with Linux gets files, and nothing is flashed
+ESPTOOL_CHIPS = ("esp32", "esp32s2", "esp32s3")  # those with the processor Xtensa
 VARIABLE = re.compile(r"[A-Z_][A-Z0-9_]*")
 SECRET = re.compile(r"TOKEN|PASSWORD|PASSWD|SECRET|CREDENTIAL|(?:^|_)KEY")  # variables are kept with the build, which many can read
 TEST_GROUP = re.compile(r"[a-z][a-z0-9-]*")
@@ -64,6 +65,7 @@ class DeviceEntry:
     baudrate: int
     gdb: str | None  # host:port of a GDB server such as OpenOCD
     openocd: str | None = None  # path of an OpenOCD configuration; the server starts OpenOCD itself
+    esptool: str | None = None  # one of ESPTOOL_CHIPS; flash and reset go through the serial port, without a debug probe
     scpi: str | None = None  # host:port or serial port of an instrument
     ssh: str | None = None  # user@host of the Linux on the board; keys and ports come from ~/.ssh/config
     console: str = ""  # "linux": a shell of Linux is open on the serial port, so the kernel can be asked there
@@ -687,13 +689,15 @@ def check_flash(cd: CdId) -> None:
     board, wanted = load_config().devices.get(cd.board), cd.flash
     if board is None:
         raise ToolError(f"{cd.cd_id} is for {cd.board}, which is not in devices.toml.")
-    method = "qemu" if board.target else "openocd" if board.openocd else "copy"
+    method = "qemu" if board.target else "openocd" if board.openocd else "esptool" if board.esptool else "copy"
     if wanted.method and wanted.method != method:
         raise ToolError(f"{cd.cd_id} writes with {wanted.method}, but {cd.board} has {method} in devices.toml. Nothing was written.")
     if wanted.config and wanted.config != Path(board.openocd or "").name:
         raise ToolError(f"{cd.cd_id} needs the OpenOCD file {wanted.config}, but {cd.board} has {Path(board.openocd or '').name}. Nothing was written.")
     if wanted.chip and board.target and board.target != f"qemu-{wanted.chip}":
         raise ToolError(f"{cd.cd_id} is for the chip {wanted.chip}, but {cd.board} is {board.target}. Nothing was written.")
+    if wanted.chip and board.esptool and board.esptool != wanted.chip:
+        raise ToolError(f"{cd.cd_id} is for the chip {wanted.chip}, but {cd.board} is {board.esptool}. Nothing was written.")
 
 
 def _id_steps(where: str, lines: list[str], folders: dict[str, str]) -> list[tuple[str, dict]]:
@@ -1168,7 +1172,7 @@ def load_config() -> DeviceConfig:
     devices = devices | {name: entry for name, (_, entry) in equipment.items()}
     for name, entry in devices.items():
         path = equipment[name][0] if name in equipment else main_path
-        if name in equipment and (board := entry.keys() & {"target", "serial", "gdb", "openocd", "power", "ssh", "console", "console_login"}):
+        if name in equipment and (board := entry.keys() & {"target", "serial", "gdb", "openocd", "esptool", "power", "ssh", "console", "console_login"}):
             raise ToolError(f"{name} in {path} has {', '.join(sorted(board))}, which is for a board. Boards are in {main_path}.")
         # The name becomes a file name in lock_dir.
         if not DEVICE_NAME.fullmatch(name):
@@ -1182,6 +1186,11 @@ def load_config() -> DeviceConfig:
                 raise ToolError(f"{name} in {path} has openocd, which already gives it flash, reset, and GDB. Remove target and gdb.")
             if not isinstance(entry["openocd"], str) or not re.fullmatch(r"[\w./{}+ -]+\.cfg", entry["openocd"]):
                 raise ToolError(f"openocd of {name} in {path} must be a file such as BD-A.cfg.")
+        if "esptool" in entry:
+            if entry["esptool"] not in ESPTOOL_CHIPS:
+                raise ToolError(f"esptool of {name} in {path} must be the chip: {', '.join(ESPTOOL_CHIPS)}.")
+            if "serial" not in entry or entry.keys() & {"target", "openocd"}:
+                raise ToolError(f"{name} in {path} has esptool, which needs serial, and no target or openocd.")
         if not str(entry.get("serial", "/")).startswith("/"):
             raise ToolError(f"serial of {name} in {path} must be an absolute path such as /dev/ttyUSB0.")
         if type(entry.get("baudrate", 1)) is not int:
@@ -1250,6 +1259,7 @@ def load_config() -> DeviceConfig:
                 baudrate=entry.get("baudrate", 115200),
                 gdb=entry.get("gdb"),
                 openocd=_openocd_file(entry.get("openocd"), main_path, data),
+                esptool=entry.get("esptool"),
                 scpi=entry.get("scpi"),
                 ssh=entry.get("ssh"),
                 console="linux" if entry.get("target") == LINUX else entry.get("console", ""),

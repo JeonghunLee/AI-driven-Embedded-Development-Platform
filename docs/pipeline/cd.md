@@ -67,6 +67,7 @@ A `CD_ID` names a board and the `CI_ID` whose build it gets. These are ready:
 |---|---|---|---|
 | `CD-ESP32-001` | Firmware onto the real ESP32, through JTAG | CI-ESP32-001 | **BD-ESP32** (real) |
 | `CD-ESP32-002` | Firmware onto the virtual ESP32 | CI-ESP32-002 | BD-Sim-ESP32 (virtual) |
+| `CD-ESP32S3-001` | Firmware onto the real ESP32-S3, through USB-UART | CI-ESP32S3-001 | **BD-ESP32-S3** (real) |
 | `CD-HELLO-001` | Example firmware onto the virtual board | CI-HELLO-001 | BD-Sim-1 (virtual) |
 
 <!-- /ids -->
@@ -128,8 +129,8 @@ speed_khz = 1000
 
 | Setting | Meaning | Default |
 |---|---|---|
-| `method` | `openocd`: a real board through JTAG. `qemu`: a virtual board. `copy`: a board with Linux, nothing is flashed | Not compared |
-| `chip` | The chip that the build must be for. Compared with a build of ESP-IDF and with a virtual board | Not compared |
+| `method` | `openocd`: a real board through JTAG. `esptool`: a real ESP32 through its USB-UART, without a debug probe. `qemu`: a virtual board. `copy`: a board with Linux, nothing is flashed | Not compared |
+| `chip` | The chip that the build must be for. Compared with a build of ESP-IDF, with a virtual board, and with `esptool` of the board | Not compared |
 | `config` | Name of the OpenOCD file that the board must have. Only for `openocd` | Not compared |
 | `speed_khz` | Speed of JTAG while it writes. Lower it if the cable is long and writing fails. Only for `openocd` | That of the OpenOCD file |
 
