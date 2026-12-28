@@ -21,7 +21,8 @@ $add = "umask 077; mkdir -p ~/.ssh && cd ~/.ssh && touch authorized_keys && tr -
     "{ grep -qxFf new_key.tmp authorized_keys || { echo; cat new_key.tmp; } >> authorized_keys; }; rm -f new_key.tmp"
 (Get-Content "$key.pub" -Raw).Trim() | ssh $Server $add
 if ($LASTEXITCODE -ne 0) {
-    Write-Host "Error: the key was not copied."
+    Write-Host "Error: the key was not copied. Give the name of the server in .ssh\config, such as dev-server, also for WSL on this PC."
+    Write-Host "The address of this PC itself does not work."
     exit 1
 }
 

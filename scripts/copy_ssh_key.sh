@@ -14,7 +14,10 @@ fi
 [[ -f "$key" ]] || ssh-keygen -t ed25519 -f "$key"
 
 echo "Copying the public key to $host. Enter the password of the server if asked."
-ssh-copy-id -i "$key.pub" "$host"
+ssh-copy-id -i "$key.pub" "$host" || {
+    echo "Error: the key was not copied. Give the name of the server in ~/.ssh/config, such as dev-server, or user@address of the server." >&2
+    exit 1
+}
 
 if ssh -i "$key" -o BatchMode=yes "$host" true; then
     echo "Done: $host accepts the key."

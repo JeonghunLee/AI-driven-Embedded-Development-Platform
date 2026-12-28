@@ -15,6 +15,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 CONTENT = ("pyproject.toml", "LICENSE", "mcp", "examples/firmware", "scripts/setup_workspace.sh", "scripts/setup_esp_idf.sh", "scripts/setup_pcb_tools.sh", "scripts/setup_github_ssh.sh", "scripts/server_tasks.json", "requirements-pcb.txt", "scripts/rename_ids.py", "scripts/lnxdev-main_mcp.service")
+NO_CONNECTION = "Give the name of the server in ~/.ssh/config, such as dev-server, also for WSL on this PC. The address of this PC itself does not work."
 HOST = re.compile(r"[A-Za-z0-9_][\w.@-]*")  # ssh would read "-o..." as an option
 UNPACK = "set -e; d=$(mktemp -d); trap 'rm -rf $d' EXIT; tar -xz -C $d; bash $d/scripts/setup_workspace.sh"
 
@@ -45,7 +46,10 @@ def main() -> int:
     else:
         command, name = ["ssh", arguments.host, f"bash -c {shlex.quote(script)}"], arguments.host
     print(f"Installing {version} on {name}", flush=True)
-    return subprocess.run(command, input=git("archive", "--format=tar.gz", "HEAD", "--", *CONTENT, ":!mcp/unittest")).returncode
+    code = subprocess.run(command, input=git("archive", "--format=tar.gz", "HEAD", "--", *CONTENT, ":!mcp/unittest")).returncode
+    if code == 255 and not arguments.local:  # of ssh itself
+        print(f"\nNo connection to {name}, so nothing was installed. {NO_CONNECTION}", file=sys.stderr)
+    return code
 
 
 if __name__ == "__main__":
