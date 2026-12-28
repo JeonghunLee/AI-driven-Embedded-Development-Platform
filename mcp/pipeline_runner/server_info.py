@@ -282,7 +282,7 @@ def interface_rows(board: str, entry: DeviceEntry, states: dict[str, str]) -> li
     if entry.target:
         rows.append(["Virtual UART and GDB", board, "QEMU", entry.target, "No hardware needed"])
     if entry.serial:
-        rows.append(["USB-UART" if through or "usb" in entry.serial.lower() else "UART", board, through or "serial port", f"{entry.baudrate} baud", CONNECTED if Path(entry.serial).exists() else UNPLUGGED])
+        rows.append(["USB-UART" if through or "usb" in entry.serial.lower() else "UART", board, "serial port" if entry.esptool else through or "serial port", f"{entry.baudrate} baud{', flash with esptool' if entry.esptool else ''}", CONNECTED if Path(entry.serial).exists() else UNPLUGGED])
     if entry.openocd:
         rows.append(["USB-JTAG or SWD", board, through or "debug probe", "OpenOCD", state])
     if entry.gdb:

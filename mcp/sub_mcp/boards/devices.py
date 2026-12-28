@@ -32,7 +32,7 @@ from sub_mcp.boards.qemu import ESP32, QemuTarget, read_firmware
 from sub_mcp.boards.ssh import run_ssh_command
 from sub_mcp.boards.uart import KEEP_LIMIT, SharedUart, Uart, open_serial
 from sub_mcp.debug.cortex_m import to_hex
-from sub_mcp.debug import openocd
+from sub_mcp.debug import esptool, openocd
 from sub_mcp.debug.elf import checksum
 from sub_mcp.debug.gdb import run_gdb
 from sub_mcp.equipment import digilent_bus
@@ -165,21 +165,31 @@ def board_job(device: str, action: str, **arguments: object) -> Any:
 
 
 def _connect(device: str) -> None:
-    entry = find_device(device)
     with locks.holding(device):
-        if device in ports and ports[device].closed:
-            _close_port(device)  # it was unplugged
-        if device not in ports:
-            ports[device] = open_serial(entry.serial, entry.baudrate)
+        _open_port(device)
+
+
+def _open_port(device: str) -> None:
+    """For a caller that holds the lock already."""
+    entry = find_device(device)
+    if device in ports and ports[device].closed:
+        _close_port(device)  # it was unplugged
+    if device not in ports:
+        ports[device] = open_serial(entry.serial, entry.baudrate)
 
 
 def _free_uart(device: str) -> None:
     """Close the serial port, so that a test can open it. The next action opens it again."""
     with locks.holding(device):
-        if port := ports.get(device):
-            _earlier[device] = (_earlier.get(device, "") + port.text(_begin.get(device, 0)))[-KEEP_LIMIT:]
-            _close_port(device)
-            _begin[device] = 0  # the next port starts to count again
+        _keep_log_and_close(device)
+
+
+def _keep_log_and_close(device: str) -> None:
+    """For a caller that holds the lock already."""
+    if port := ports.get(device):
+        _earlier[device] = (_earlier.get(device, "") + port.text(_begin.get(device, 0)))[-KEEP_LIMIT:]
+        _close_port(device)
+        _begin[device] = 0  # the next port starts to count again
 
 
 def _share_uart(device: str) -> str:
@@ -203,11 +213,15 @@ def _end_share(device: str) -> None:
 
 def _flash(device: str, firmware: str, speed_khz: int = 0) -> None:
     entry = find_device(device)
-    if entry.target is None and not entry.openocd:
-        raise ToolError(f"{device} has neither target nor openocd in devices.toml, so it cannot be flashed.")
+    if entry.target is None and not entry.openocd and not entry.esptool:
+        raise ToolError(f"{device} has neither target, openocd, nor esptool in devices.toml, so it cannot be flashed.")
     with locks.holding(device):
         if entry.openocd:
             openocd.flash(entry.openocd, Path(firmware), lambda: _new_log(device), speed_khz)
+            return
+        if entry.esptool:
+            with _esptool_uses_port(device):
+                esptool.flash(entry.serial, entry.esptool, Path(firmware))
             return
         _stop_board(device)
         _begin[device] = 0  # the virtual board is new
@@ -221,11 +235,31 @@ def _other_firmware(device: str, firmware: str) -> str:
         try:
             if entry.openocd:
                 return openocd.other_firmware(entry.openocd, Path(firmware), lambda: _new_log(device))
+            if entry.esptool:
+                with _esptool_uses_port(device):
+                    return esptool.other_firmware(entry.serial, entry.esptool, Path(firmware))
             if entry.target is None:
                 return ""  # flashed by a command of the pipeline
             return "" if running_board(device).firmware_checksum == checksum(read_firmware(Path(firmware), entry.target)) else "The virtual board runs another firmware."
         except ToolError as exc:
             return str(exc)
+
+
+@contextmanager
+def _esptool_uses_port(device: str) -> Iterator[None]:
+    """Close the serial port for esptool. Afterwards open it again and restart the board, also when esptool has failed."""
+    _keep_log_and_close(device)
+    try:
+        yield
+    finally:
+        _open_port(device)
+        _restart_through_uart(device)
+
+
+def _restart_through_uart(device: str) -> None:
+    ports[device].hold_reset(True)
+    _new_log(device)
+    ports[device].hold_reset(False)
 
 
 def _new_log(device: str) -> None:
@@ -237,10 +271,14 @@ def _new_log(device: str) -> None:
 
 
 def _reset(device: str) -> None:
-    probe = find_device(device).openocd
+    entry = find_device(device)
     with locks.holding(device):
-        if probe:
-            openocd.reset(probe, lambda: _new_log(device))
+        if entry.openocd:
+            openocd.reset(entry.openocd, lambda: _new_log(device))
+            return
+        if entry.esptool:
+            _open_port(device)
+            _restart_through_uart(device)
             return
         running_board(device).reset()
 

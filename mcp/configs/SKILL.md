@@ -83,6 +83,7 @@ power = { supply = "psu-1", channel = 1, max_current = 0.5 }
 | `[devices.BD-<name>]` | The `BOARD_ID`. The `.cfg` file and the results use the same name, and its pipelines begin with `PL-<name>` | Choose the name after `BD-`, such as `BD-ESP32`; a virtual board is `BD-Sim-<name>` |
 | `serial`, `baudrate` | The UART | `lnxdev-config`. Prefer a name in `/dev/serial/by-id/`: it stays the same after connecting again |
 | `openocd` | File for the debug probe, in this folder | [Make it](#2-a-debug-probe-bd-namecfg) |
+| `esptool` | The chip of an ESP32 without a debug probe: flash and reset go through `serial` | `esp32`, `esp32s2`, or `esp32s3`; not together with `openocd` |
 | `equipments` | Adapters and instruments that the board is connected through. They are locked together with it | Their names in `[equipment.<name>]` |
 | `ssh` | A board with Linux. The login must work without a password | Ask the user |
 | `console` | `"linux"`, if a shell of Linux answers on `serial` | - |

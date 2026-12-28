@@ -27,7 +27,7 @@ SECRET = re.compile(r"(?i)(?:password|passwd|secret|token|api[_-]?key)\w*\s*[=:]
 LOCAL = re.compile(r"(?:https?://)?(?:127\.0\.0\.1|localhost)(?::\d+)?")
 ADDRESSES = {"gdb", "scpi", "logic2", "url"}  # harmless only if they stay on the server itself
 DEVICE = {  # allow_outputs is missing on purpose: somebody has to decide it again, with the wires in view
-    "description", "target", "baudrate", "openocd", "usb_id", "board", "channels", "input_only_pins", "query", "sample_rate",
+    "description", "target", "baudrate", "openocd", "esptool", "usb_id", "board", "channels", "input_only_pins", "query", "sample_rate",
     "analog_sample_rate", "capture_seconds", "limits", "drive", "hw_ids", "equipments", "power", "digilent", *ADDRESSES,
 }  # fmt: skip
 SERVER = {  # hil of [issues] and approval of [patches] are missing for the same reason

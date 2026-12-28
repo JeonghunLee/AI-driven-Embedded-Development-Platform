@@ -45,7 +45,8 @@ def supported_list() -> str:
     lines += ["BOARDS", ""]
     lines += ["  Virtual board   target = \"qemu-mps2-an385\"   UART, GDB, flash, reset, profile", ""]
     lines += ["  Any real board  serial, gdb, ssh, power        UART, GDB, SSH, power supply", "",
-              "  Board with a debug probe   openocd = \"BD-A.cfg\"   flash, reset, registers, GDB; crash dump of a Cortex-M", ""]
+              "  Board with a debug probe   openocd = \"BD-A.cfg\"   flash, reset, registers, GDB; crash dump of a Cortex-M",
+              "  ESP32 without a probe      esptool = \"esp32s3\"    flash and reset through serial", ""]
     lines += ["PRODUCTS WITH AN FTDI CHIP   lnxdev-config --write --product ft2232=ESP-Prog", ""]
     for name, product in PRODUCTS.items():
         channels = ", ".join(f"{channel}: {' '.join(functions)}" for channel, functions in product.channels.items())

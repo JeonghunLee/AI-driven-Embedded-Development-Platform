@@ -70,6 +70,7 @@ A `CI_ID` is `CI`, a group, and a number, as a `CT_ID` is `CT`, a group, and a n
 | `CI-C-001` | C library: size, unit test, memory, threads, coverage |
 | `CI-ESP32-001` | Firmware of the real ESP32 |
 | `CI-ESP32-002` | Firmware of the virtual ESP32 |
+| `CI-ESP32S3-001` | Firmware of the real ESP32-S3 |
 | `CI-HELLO-001` | Example firmware and its size |
 
 <!-- /ids -->

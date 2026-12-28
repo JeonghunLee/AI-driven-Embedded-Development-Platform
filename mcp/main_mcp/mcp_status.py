@@ -18,6 +18,7 @@ from main_mcp.main_mcp import Claim
 from main_mcp.request_queue import SILENT_SECONDS
 from pipeline_runner.results import TimeEstimate, estimate_end
 from sub_mcp.boards.qemu import find_qemu
+from sub_mcp.debug.esp32 import find_tool
 from sub_mcp.debug.openocd import openocd_command
 from sub_mcp.equipment.usb import adapter_of, digilent_error, usb_error
 from sub_mcp.local_llm.local_llm import list_models
@@ -147,6 +148,11 @@ def _missing(entry: DeviceEntry) -> str:
     if entry.openocd:
         try:
             openocd_command(entry.openocd)
+        except ToolError as exc:
+            return str(exc)
+    if entry.esptool:
+        try:
+            find_tool("esptool")
         except ToolError as exc:
             return str(exc)
     for port in (entry.serial, entry.scpi):

@@ -27,7 +27,10 @@ def instrument(kind: str) -> tuple[str, DeviceEntry]:
 
 
 def board_with(connection: str, kind: str = "ftdi") -> tuple[str, DeviceEntry]:
-    """Return the one board that is connected through an instrument and has "serial" or "openocd" in devices.toml."""
+    """Return the board of the pipeline, or else the one that is connected through an instrument, with "serial" or "openocd" in devices.toml."""
+    devices = load_config().devices
+    if (name := os.environ.get("DEVICE")) in devices and getattr(devices[name], connection) and not devices[name].target:
+        return name, devices[name]
     name, _ = instrument(kind)
     found = {device: entry for device, entry in load_config().devices.items() if getattr(entry, connection) and name in entry.equipments}
     if len(found) != 1:

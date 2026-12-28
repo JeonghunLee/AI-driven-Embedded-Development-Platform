@@ -26,7 +26,7 @@
 #   steps        what follows after the flash; commands run in the folder of the kept build,
 #                for example "copy scp build/app root@board.example:/usr/bin/"
 #   [<CD_ID>.flash]        how it writes; compared with the board and the build before anything is written
-#     method     openocd, qemu, or copy (a board with Linux: nothing is flashed)
+#     method     openocd, esptool (an ESP32 through its serial port), qemu, or copy (a board with Linux: nothing is flashed)
 #     chip       that the build must be for, such as "esp32"
 #     config     name of the OpenOCD file of the board; only for openocd
 #     speed_khz  of JTAG while it writes; only for openocd
@@ -81,6 +81,25 @@ toolchain = "ESP-IDF 6.1.1"
 programs = { "idf.py" = "v6.1.1" }  # scripts/setup_esp_idf.sh
 variables = { IDF_TARGET = "esp32" }
 
+[CI-ESP32S3-001]
+description = "Firmware of the real ESP32-S3"
+directory = "{mcp}/pipeline_runner/PL-ESP32/firmware"
+steps = [
+    "defaults bash -c 'for file in sdkconfig.defaults sdkconfig.defaults.esp32s3; do [ build-s3/sdkconfig -nt $file ] || rm -f build-s3/sdkconfig; done'",
+    "build --timeout 900 idf.py -B build-s3 -D SDKCONFIG=build-s3/sdkconfig build",
+]
+firmware = "build-s3/esp32_test.elf"
+keep = [
+    "build-s3/flasher_args.json",
+    "build-s3/*.bin",
+    "build-s3/bootloader/bootloader.bin",
+    "build-s3/partition_table/partition-table.bin",
+]
+[CI-ESP32S3-001.environment]
+toolchain = "ESP-IDF 6.1.1"
+programs = { "idf.py" = "v6.1.1" }  # scripts/setup_esp_idf.sh
+variables = { IDF_TARGET = "esp32s3" }
+
 [CI-C-001]
 description = "C library: size, unit test, memory, threads, coverage"
 directory = "{mcp}/pipeline_runner/PL-C-Check/src"
@@ -115,6 +134,15 @@ method = "openocd"
 chip = "esp32"
 config = "BD-ESP32.cfg"
 speed_khz = 1000
+
+[CD-ESP32S3-001]
+description = "Firmware onto the real ESP32-S3, through USB-UART"
+build = "CI-ESP32S3-001"
+board = "BD-ESP32-S3"
+steps = ["boot --expect boot --timeout 30"]
+[CD-ESP32S3-001.flash]
+method = "esptool"
+chip = "esp32s3"
 
 [CD-ESP32-002]
 description = "Firmware onto the virtual ESP32"

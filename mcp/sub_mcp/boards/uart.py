@@ -25,9 +25,11 @@ class Uart:
     """
 
     def __init__(
-        self, receive: Callable[[], bytes], send: Callable[[bytes], None], close: Callable[[], None]
-    ) -> None:
+        self, receive: Callable[[], bytes], send: Callable[[bytes], None], close: Callable[[], None],
+        hold_reset: Callable[[bool], None] | None = None,
+    ) -> None:  # fmt: skip
         self._receive, self._send, self._close = receive, send, close
+        self.hold_reset = hold_reset  # keeps an ESP32 in reset, and lets it start
         self._log = bytearray()
         self._cut = 0  # the bytes before this position were not kept
         self._total = 0  # bytes received so far
@@ -223,4 +225,9 @@ def open_serial(path: str, baudrate: int) -> Uart:
             raise BlockingIOError
         return data
 
-    return Uart(receive, port.write, port.close)
+    def hold_reset(hold: bool) -> None:
+        # The adapter of an ESP32 resets it while RTS is on and DTR is off. With both on, it starts from its flash.
+        port.rts = True
+        port.dtr = not hold
+
+    return Uart(receive, port.write, port.close, hold_reset)

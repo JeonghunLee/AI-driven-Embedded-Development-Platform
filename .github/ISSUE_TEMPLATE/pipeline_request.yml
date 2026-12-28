@@ -41,6 +41,7 @@ body:
         - PL-ESP32-Full
         - PL-ESP32-Profile
         - PL-ESP32-Radio
+        - PL-ESP32-S3
         - PL-FPGA-Check
         - PL-Firmware-Size
         - PL-Mock-Tests
@@ -103,6 +104,7 @@ body:
         | PL-ESP32-Full | Builds, flashes, and tests the firmware on a real ESP32, only with IDs: `CI_ID`, `CD_ID`, and `CT_ID` | **BD-ESP32** (real) | CI-ESP32-001, CD-ESP32-001, CT-UART-002, CT-UART-003, CT-JTAG-*, CT-ESP32-001, CT-ESP32-005, CT-ESP32-006, CT-ESP32-007, CT-ESP32-008 |
         | PL-ESP32-Profile | Measures memory, tasks, and functions of the real ESP32, from the outside to the inside | **BD-ESP32** (real) | CT-ESP32-001, CT-ESP32-005, CT-PROFILE-001 |
         | PL-ESP32-Radio | Checks the Wi-Fi of the real ESP32 with a second board, an ESP32-S3 with wifisniffer (Copyright (c) JeonghunLee, Apache-2.0) | **BD-ESP32** (real) | CT-SNIFFER-001, CT-ESP32-002, CT-SNIFFER-002, CT-SNIFFER-003 |
+        | PL-ESP32-S3 | Builds, flashes, and tests the firmware on a real ESP32-S3 through its USB-UART, without a debug probe | **BD-ESP32-S3** (real) | CI-ESP32S3-001, CD-ESP32S3-001, CT-UART-002, CT-UART-003, CT-ESP32-001, CT-ESP32-002, CT-ESP32-005, CT-ESP32-006, CT-ESP32-007, CT-ESP32-008 |
         | PL-FPGA-Check | Simulates an FPGA from the inside to the outside: first one part alone, then its connection, then all together | None | DV-RTL-001, DV-RTL-002, DV-RTL-003, DV-RTL-004, DV-RTL-005 |
         | PL-Firmware-Size | Builds the example firmware and fails when it needs more memory than allowed | None | - |
         | PL-Mock-Tests | Runs many CT_IDs in a fixed order, without hardware: the connections, then the instruments, then the board | None | CT-UART-*, CT-JTAG-*, CT-NETWORK-*, CT-USB-*, CT-FTDI-*, CT-DIGILENT-*, CT-SALEAE-*, CT-ESP32-*, CT-BENCH-* |

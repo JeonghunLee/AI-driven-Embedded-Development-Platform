@@ -178,7 +178,7 @@ def test_steps_with_ids(server, tmp_path):
         ('[CI-A-001]\nsteps = ["a true"]\nkeep = ["a"]\nenvironment = { variables = { PATH = "x" } }', "use tools"),
         ('[CI-A-001]\nsteps = ["a true"]\nkeep = ["a"]\nenvironment = { variables = { API_TOKEN = "x" } }', "looks like a secret"),
         ('[CI-A-001]\nsteps = ["a true"]\nkeep = ["a"]\nenvironment = { tools = ["/none"] }', "there is no folder /none"),
-        ('[CD-A-001]\nbuild = "CI-A-001"\nboard = "b"\nflash = { method = "usb" }', "must be openocd, qemu, copy"),
+        ('[CD-A-001]\nbuild = "CI-A-001"\nboard = "b"\nflash = { method = "usb" }', "must be openocd, esptool, qemu, copy"),
         ('[CD-A-001]\nbuild = "CI-A-001"\nboard = "b"\nflash = { method = "qemu", speed_khz = 9 }', 'need method = "openocd"'),
         ('[CD-A-001]\nbuild = "CI-A-001"\nboard = "b"\nflash = { method = "openocd", speed_khz = true }', "whole number"),
     ],

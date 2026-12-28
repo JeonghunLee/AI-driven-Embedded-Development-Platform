@@ -18,6 +18,9 @@ openocd = "BD-ESP32.cfg"
 equipments = ["ft2232"]
 
 [devices.BD-ESP32-S3]
-# A board that also measures: it is the Wi-Fi sniffer. Without "serial", because its USB port sends the frames of all devices around it, which must not get into a log
+# A board that also measures: it is the Wi-Fi sniffer. "serial" is its left USB port, UART. Never enter the right one:
+# it sends the frames of all devices around it, which must not get into a log
 description = "ESP32-S3-DevKitC-1 with the firmware wifisniffer"
+serial = "/dev/ttyUSB2"
+esptool = "esp32s3"  # flash and reset through "serial"
 equipments = ["wifi-sniffer"]
