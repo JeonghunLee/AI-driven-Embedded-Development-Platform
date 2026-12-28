@@ -416,7 +416,7 @@ The older format, with all steps in `[pipelines.PL-<name>]` of `devices.toml`, s
 
 ```toml
 [pipelines.PL-smoke]
-directory = "~/workspace/project-main"
+directory = "~/workspace/target_projects/hello"
 device = "BD-Sim-1"
 firmware = "hello.elf"
 build = { firmware = { command = ["make"] } }
@@ -479,7 +479,7 @@ An `ssh_command` waits until the login works, for example after a boot, and then
 
 ```toml
 [pipelines.PL-network]
-directory = "~/workspace/project-main"
+directory = "~/workspace/target_projects/hello"
 device = "BD-A"
 
 [pipelines.PL-network.test]
@@ -522,7 +522,7 @@ openocd = "BD-A.cfg"
 power = { supply = "psu-1", channel = 1, max_current = 0.5 }
 
 [pipelines.PL-board]
-directory = "~/workspace/project-main"
+directory = "~/workspace/target_projects/hello"
 device = "BD-A"
 firmware = "app.elf"          # flashed with OpenOCD after the deploy steps
 

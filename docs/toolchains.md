@@ -4,7 +4,7 @@
 
 !!! abstract "Toolchains"
     A toolchain turns your source into a program for one kind of processor. This page shows which ones the server uses, where they are, and how to add your own.
-    [Target Boards](target-board.md) · [Install Tools](install-tools.md) · [Pipeline Runner](tools/pipeline.md)
+    [Target Boards](target-board.md) · [Install Tools](mcp-server.md#install-tools) · [Pipeline Runner](tools/pipeline.md)
 
 ```mermaid
 flowchart LR
@@ -56,7 +56,7 @@ flowchart LR
 
 | Toolchain | Command |
 |---|---|
-| Those of Ubuntu | `lnxdev-cli config --check --install`, or the task `Setup-2: Install Missing Tools`, see [Install Tools](install-tools.md) |
+| Those of Ubuntu | `lnxdev-cli config --check --install`, or the task `Setup-2: Install Missing Tools`, see [Install Tools](mcp-server.md#install-tools) |
 | ESP-IDF | `lnxdev-cli install esp-idf`; no `sudo`, everything is in `mcp/tools` |
 
 ## Add Your Own

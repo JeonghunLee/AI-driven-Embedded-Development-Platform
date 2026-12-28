@@ -3,14 +3,14 @@
 <br/>
 
 !!! abstract "Check Workspace"
-    There are **two projects**: one for the target board and one for this MCP server. **One AI agent at a time** works in each. The workspace has the project of the board, everything that automates it, and the results. The source of this server and the installed server are outside.
-    [Install and Connect](mcp-server.md) creates it. Check it afterwards.
+    The workspace has [one project for each target](workspace-structure.md#several-projects), **one AI agent at a time** in each, everything that automates it, and the results. The source of this server and the installed server are outside.
+    [Setup Linux Server](mcp-server.md) creates it. Check it afterwards.
     [Check](#check-after-the-installation) · [Folders](workspace-structure.md) · [Work in the Workspace](#work-in-the-workspace) · [Process Names](#process-names)
 
 ```mermaid
 flowchart LR
     subgraph IN["WHAT YOU FILL"]
-        PROJ["PROJECT-MAIN <br/> source of the board"]
+        PROJ["TARGET_PROJECTS <br/> sources of the boards"]
         DEF["MCP <br/> configs, pipeline_runner <br/> tools, pytest"]
     end
     subgraph RUN["WHAT RUNS"]
@@ -51,7 +51,7 @@ flowchart LR
 |---|---|---|
 | **The Main MCP runs** | [`lnxdev-cli status`](specification/cli.md#one-command) | `The Main MCP is running` |
 | It starts again by itself | `lnxdev-cli server state` | `active (running)`, and `enabled` |
-| **The folders exist** | `ls ~/workspace` | `mcp`, `project-main`, `result` |
+| **The folders exist** | `ls ~/workspace` | `mcp`, `result`, `target_projects` |
 | Your boards are registered | [`lnxdev-cli status`](specification/cli.md#one-command) | A line `Target Board MCP` for each board, without `error` |
 
 ### With the AI Agent
@@ -76,13 +76,13 @@ From the first project to several agents.
 
 ### Create the Workspace
 
-1. Install the server from this repository on your PC, as in [Install and Connect](mcp-server.md#install-from-the-repository). This creates the workspace.
+1. Install the server from this repository on your PC, as in [Setup Linux Server](mcp-server.md#install-from-the-repository). This creates the workspace.
 
     ```bash
     python scripts/install_server.py dev-server
     ```
 
-2. Put your project for the target board into `~/workspace/project-main`. At first, it has the example firmware of the pipeline `PL-hello`, so remove both. The name is only an example: use the name of your project, and set it in [Folder Names](workspace-structure.md#folder-names).
+2. Put your projects for the target boards into `~/workspace/target_projects/`, one folder for each, with `lnxdev-cli project clone <address>`. The folder `hello` is the example firmware of the pipeline `PL-hello`, and can stay. See [Several Projects](workspace-structure.md#several-projects).
 
 3. Connect the agents through SSH to `~/.local/bin/lnxdev-agent_mcp`, as in [Connect an Agent](mcp-server.md#connect-an-agent).
 
@@ -188,7 +188,7 @@ Everything that belongs to a board has **the same name** after its [two letters]
 
 | Step | What | Where |
 |---|---|---|
-| 1 | Project of the board | `project-main/`, or a folder with the name of the project |
+| 1 | Project of the board | `target_projects/<name>/` |
 | 2 | Compiler and other programs | `mcp/tools/` |
 | 3 | UART, SSH, GDB, and power of the board | `[devices.BD-<name>]` in `mcp/configs/devices.toml`, see [Device Locks](tools/device-locks.md#register-devices) |
 | 4 | Debug probe: an [OpenOCD configuration](tools/serial-and-gdb.md#openocd) | `mcp/configs/BD-<name>.cfg`, and `openocd = "BD-<name>.cfg"` in `devices.toml` |
@@ -216,7 +216,7 @@ The log of its Target Board MCP is in `mcp/sub_mcp/boards/BD-<name>/`.
     Run `scripts/install_server.py` again with the new version of the repository.
 
 !!! warning "Only one agent at a time in each project"
-    Reserve it first with `lock_device("project-main")`: the Main MCP then refuses every build, flash, and patch of others there, also from a command or a GitHub issue. It cannot stop an agent that edits files without asking, so do not let Claude Code and Codex change the same project at the same time.
+    Reserve it first with `lock_device("hello")`: the Main MCP then refuses every build, flash, and patch of others there, also from a command or a GitHub issue. It cannot stop an agent that edits files without asking, so do not let Claude Code and Codex change the same project at the same time.
 
 !!! tip "Why a separate server folder"
     An agent can change the source without breaking the server that it is using.
@@ -389,7 +389,7 @@ lnxdev-cli status
 | **`idle`** | Nobody uses it, and nothing is missing | You can use it |
 | **`pipeline`** | A pipeline uses it. The line below names the run and the step | Wait, or let your job wait with `--wait <seconds>` |
 | **`busy`** | An agent has reserved it, a test with `hil` uses it, or it does a single job | The same |
-| **`error`** | A tool or a cable is missing. The reason is in the same line | Correct it. For a USB device, see [Settings and Devices](install-tools.md#settings-and-devices) |
+| **`error`** | A tool or a cable is missing. The reason is in the same line | Correct it. For a USB device, see [Settings and Devices](mcp-server.md#settings-and-devices) |
 
 An AI agent asks the same with `get_mcp_status`, and with `get_job_status` how long a run still takes.
 

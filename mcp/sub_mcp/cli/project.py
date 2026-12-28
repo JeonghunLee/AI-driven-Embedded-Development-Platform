@@ -1,8 +1,8 @@
-"""Put the source of the target board, such as ~/workspace/project-main, into Git.
+"""Put the sources of the target boards, ~/workspace/target_projects/<NAME>, into Git. Each one is a repository of its own.
 
-  lnxdev-cli project state             is it in Git, who commits, and where is it pushed?
-  lnxdev-cli project init              make a Git repository of the files that are there; nothing goes to GitHub
-  lnxdev-cli project clone ADDRESS     get the source from GitHub; files that are there are moved away, never deleted
+  lnxdev-cli project state [NAME]            is it in Git, who commits, and where is it pushed? Without NAME: all of them
+  lnxdev-cli project init [NAME]             make a Git repository of the files that are there; nothing goes to GitHub
+  lnxdev-cli project clone ADDRESS [NAME]    get another source from GitHub; NAME is that of the repository, if it is not given
 
 The name and the e-mail address are only set for this project. Everybody can read them in a public repository.
 """
@@ -17,12 +17,13 @@ from pathlib import Path
 
 from mcp.server.mcpserver.exceptions import ToolError
 
-from main_mcp.config import load_patches_dir
+from main_mcp.config import PATCH_FOLDER, Projects, load_projects
 from main_mcp.process_name import program, show_command
 from sub_mcp.cli.service import in_use
 
 WRONG, IN_USE = 1, 2
 ADDRESS = re.compile(r"(git@|https://|ssh://)[\w.@:/~+-]+")  # no option, no local path, and no transport that runs a command
+NAME = re.compile(r"[A-Za-z0-9][\w.-]{0,63}", re.ASCII)
 IGNORED = "*.o\n*.elf\n*.bin\n*.map\nbuild/\n"
 
 
@@ -39,7 +40,7 @@ def is_repository(folder: Path) -> bool:
 
 def state(folder: Path) -> str:
     if not is_repository(folder):
-        return f"{folder} is not in Git.\n  To make a repository of its files:  lnxdev-cli project init\n  To get your source from GitHub:     lnxdev-cli project clone <address>"
+        return f"{folder} is not in Git.\n  To make a repository of its files:  lnxdev-cli project init {folder.name}\n  To get your source from GitHub:     lnxdev-cli project clone <address>"
     changed = (_git(folder, "status", "--porcelain") or "").splitlines()
     rows = [
         ("Commit", _git(folder, "log", "-1", "--format=%h %s") or "none yet"),
@@ -103,22 +104,47 @@ def clone(folder: Path, address: str) -> str:
     return state(folder)
 
 
+def new_folder(projects: Projects, address: str, name: str) -> Path:
+    """Return where a clone goes: a new folder in target_projects, or, in older settings, the only project."""
+    if not projects.folder:
+        if name:
+            raise ToolError("The settings of this server have only one project. For several, set target_projects in [folders] of server.toml.")
+        return projects.find()
+    name = name or address.rstrip("/").rpartition("/")[2].rpartition(":")[2].removesuffix(".git")
+    if not NAME.fullmatch(name) or name == PATCH_FOLDER:
+        raise ToolError(f"{name!r} cannot be the name of a project. {PATCH_FOLDER} has the patches of all projects.")
+    if (folder := projects.folder / name).exists() and any(folder.iterdir()):
+        raise ToolError(f"{folder} is there already. Give another name: lnxdev-cli project clone {address} <NAME>")
+    return folder
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(prog=program("lnxdev-cli project"), description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     actions = parser.add_subparsers(dest="action", required=True)
-    actions.add_parser("state", help="is it in Git, who commits, and where is it pushed?")
-    actions.add_parser("init", help="make a Git repository of the files that are there")
-    actions.add_parser("clone", help="get the source from GitHub").add_argument("address", metavar="ADDRESS", help="such as git@github.com:OWNER/REPOSITORY.git")
+    actions.add_parser("state", help="is it in Git, who commits, and where is it pushed?").add_argument("name", nargs="?", default="", metavar="NAME", help="folder in target_projects (default: all of them)")
+    actions.add_parser("init", help="make a Git repository of the files that are there").add_argument("name", nargs="?", default="", metavar="NAME", help="folder in target_projects (default: project in server.toml)")
+    command = actions.add_parser("clone", help="get another source from GitHub")
+    command.add_argument("address", metavar="ADDRESS", help="such as git@github.com:OWNER/REPOSITORY.git")
+    command.add_argument("name", nargs="?", default="", metavar="NAME", help="folder in target_projects (default: name of the repository)")
     arguments = parser.parse_args()
     show_command()
     try:
-        if not (pages := load_patches_dir()):
-            raise ToolError("The settings of the server name no project: project in [folders] of server.toml.")
-        folder = pages.parent
+        projects = load_projects()
+        if not projects.folder and not projects.default:
+            raise ToolError("The settings of the server name no project: target_projects and project in [folders] of server.toml.")
         if arguments.action != "state" and (users := in_use()):
             print("IN USE BY ANOTHER JOB: nothing was changed\n  " + "\n  ".join(users) + "\nTry it again when these have ended.", file=sys.stderr)
             return IN_USE
-        print(state(folder) if arguments.action == "state" else init(folder) if arguments.action == "init" else clone(folder, arguments.address))
+        if arguments.action == "state":
+            names = [arguments.name] if arguments.name else projects.names
+            print("\n\n".join(state(projects.find(name)) for name in names) or f"There is no project in {projects.folder}.")
+        elif arguments.action == "init":
+            print(init(projects.find(arguments.name)))
+        else:
+            folder = new_folder(projects, arguments.address, arguments.name)
+            print(clone(folder, arguments.address))
+            if projects.folder and folder != projects.default:
+                print(f'To build it, give a CI_ID in ci_cd_ids.toml: directory = "{{target_projects}}/{folder.name}"')
         return 0
     except (ToolError, OSError) as exc:
         print(exc, file=sys.stderr)

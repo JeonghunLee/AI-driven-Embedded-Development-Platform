@@ -8,7 +8,7 @@
 
 ```mermaid
 flowchart LR
-    SRC["Source of the board <br/> project-main"] -->|"CI_ID starts"| REC["PATCH MCP <br/> records the source"]
+    SRC["Source of the board <br/> a project"] -->|"CI_ID starts"| REC["PATCH MCP <br/> records the source"]
     REC --> C["Commit <br/> and branch"]
     REC --> P["PATCH_IDs <br/> in this source"]
     REC --> U["Not committed: <br/> files and diff"]
@@ -72,6 +72,7 @@ CI-HELLO-001@6a48ae7+3f2c, built 2026-01-15 10:00:00
 | Option of `lnxdev-cli patch changes` | Meaning | Default |
 |---|---|---|
 | `<CI_ID>`, `<CI_ID>@<build>` | A kept build | The source as it is now |
+| `--project <name>`, `-p` | The source of this folder in `target_projects`. Not together with a build, because a `CI_ID` names its own | `project` in `server.toml` |
 | `--since <build>`, `-s` | Also list the commits and files after this earlier build or commit | Not listed |
 | `--diff`, `-d` | Also print the change itself | Only the files |
 
@@ -83,7 +84,7 @@ CI-HELLO-001@6a48ae7+3f2c, built 2026-01-15 10:00:00
 | **`not committed`** | The change is in the files, but not in the commit |
 | `changed since` | The patch was committed, and later somebody has changed the same lines |
 
-A patch that is not in the list is not in the source. Patches are only looked for in the [project](patch.md#where-it-is-kept) that has them in `patches/`.
+A patch that is not in the list is not in the source. Only the patches of [this project](patch.md#where-it-is-kept) are looked for.
 
 ## Where It Is Kept
 

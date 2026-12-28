@@ -20,7 +20,7 @@ WRONG_LETTERS = {  # what begins with PL- is a pipeline, and with BD- a board
     r"pipeline_runner/(?!PL-|<)[\w-]+/|lnxdev-cli run (?!PL-|CI-|CD-|CT-|DV-|smoke|<|\")\w[\w-]*|BD-[\w<>-]+\.sh|pipeline:(?!PL-|<)\w[\w-]*|\[pipelines\.(?!PL-)|pipeline_runner/<name>": "PL- in the name of the pipeline",
     r"\[devices\.(?!BD-|<)[\w-]+|devices\.PL-|device = \"(?!BD-|<)|PL-[\w<>-]+\.cfg|<board>\.cfg|result/PL-": "BD- in the name of the board",
 }
-MENU_NAMES = {"Pipeline": "Pipeline Runner", "Workspace": "Check Workspace", "Profiling": "Profilers"}  # or in small letters
+MENU_NAMES = {"Pipeline": "Pipeline Runner", "Workspace": "Check Workspace", "Profiling": "Profilers", "Install and Connect": "Setup Linux Server"}  # or in small letters
 
 
 def read(path: str | Path) -> str:

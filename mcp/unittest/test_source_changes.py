@@ -24,7 +24,7 @@ def objects(project):
 
 
 def use(monkeypatch, project, *patches):
-    monkeypatch.setattr(changes_of, "_records", lambda: (project, list(patches)))
+    monkeypatch.setattr(changes_of, "_records", lambda: [(project, patch) for patch in patches])
 
 
 def test_every_kind_of_change_and_nothing_written(tmp_path, monkeypatch):

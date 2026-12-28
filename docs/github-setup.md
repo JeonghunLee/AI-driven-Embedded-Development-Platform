@@ -4,7 +4,7 @@
 
 !!! abstract "Setup GitHub"
     **Optional.** Start tests from a **GitHub issue**, get the answer as a comment, and publish the results on this site.
-    Do it once, after [Install and Connect](mcp-server.md). Tests in a terminal or with an AI agent need nothing of this page.
+    Do it once, after [Setup Linux Server](mcp-server.md). Next: [Check Workspace](workspace.md). Tests in a terminal or with an AI agent need nothing of this page.
 
 ```mermaid
 flowchart LR
@@ -395,4 +395,4 @@ You can delete it at any time. Issues, comments, results, and result pages stay.
     Delete the token on GitHub **first**. Deleting only the file does not make it invalid.
 
 !!! success "Next"
-    Start and find requests with [GitHub Issue-driven Workflow](tools/repeat-tests.md), or check the [workspace](workspace.md#check-after-the-installation).
+    Check the [workspace](workspace.md#check-after-the-installation), then start and find requests with [GitHub Issue-driven Workflow](tools/repeat-tests.md).

@@ -237,11 +237,11 @@ AI agents never connect to a Sub MCP directly.
 <!-- --8<-- [end:agents-connect] -->
 
 <!-- --8<-- [start:one-agent] -->
-**Only one AI agent should use a project at a time**, so that two agents never change, build, or test the same files at once. The projects are `project-main` for the target board and `AI-driven-Embedded-Development-Platform`, the source of this server.
+**Only one AI agent should use a project at a time**, so that two agents never change, build, or test the same files at once. The projects are the folders in `target_projects/`, one for each target board or firmware, and `AI-driven-Embedded-Development-Platform`, the source of this server. Different projects can be built at the same time.
 
 - It is a rule for the agents: they look at `git status` before they start, and change nothing if another agent has uncommitted work.
 - The same pipeline or test never runs twice at once in the same folder; the Main MCP refuses it, or it waits.
-- An agent can reserve a project with `lock_device("project-main")`, the name of its folder. The Main MCP then refuses every build and flash of others there, also from a command or a GitHub issue. Its own MCP tools go on.
+- An agent can reserve a project with `lock_device("hello")`, the name of its folder. The Main MCP then refuses every build and flash of others there, also from a command or a GitHub issue. Its own MCP tools go on.
 - Without a reservation, each build reserves its project itself, so two requests never build in the same folder at the same time.
 <!-- --8<-- [end:one-agent] -->
 
@@ -776,8 +776,11 @@ The rules for all agents are in `AGENTS.md`. Claude Code loads it through `CLAUD
 ```text
 ~/workspace/
 ├── .vscode/                   # tasks.json: VS Code Tasks of the server; settings.json: its tests; written by the installation
-├── project-main/              # the project for the target board (Git)
-│   └── patches/               # PATCHES.md: all patches; <PATCH_ID>.md: bug, tests, and analysis; <PATCH_ID>.diff: the change
+├── target_projects/           # the projects for the target boards
+│   ├── hello/                 # the example firmware; the project that a pipeline builds without directory
+│   ├── <PROJECT>/             # your projects: one folder for each, each a Git repository of its own
+│   └── patch/                 # the patches of all projects; PATCHES.md: one list
+│       └── <PROJECT>/         # <PATCH_ID>.md: bug, tests, and analysis; <PATCH_ID>.diff: the change
 ├── mcp/                       # everything that automates the boards
 │   ├── configs/               # devices.toml: boards; BD-<name>.cfg: OpenOCD; pytest.test_equipments.<name>.toml: instruments; server.toml: the server
 │   │   ├── SKILL.md           # skill for AI agents: how to make these files
@@ -808,7 +811,7 @@ The rules for all agents are in `AGENTS.md`. Claude Code loads it through `CLAUD
     │   │                      # build-, deploy-, test-, check-, debug- (GDB), profiling-, and log- (UART), such as run-001-log-uart.log
     │   ├── builds/            # CI/CD: <CI_ID>/<commit>/ (build-<checksum>/ without Git), builds that CI has kept, and CD brings onto the board
     │   ├── bugs/              # <BUG_ID>/bug.md: failed job, CT_ID, and analysis
-    │   ├── patches/           # <PATCH_ID>/patch.json: state for the server; to read and commit it: project-main/patches/
+    │   ├── patches/           # <PATCH_ID>/patch.json: state for the server; to read it: target_projects/patch/
     │   ├── reports/           # reports of the local LLM and of GitHub issues
     │   ├── reviews/           # reviews by the AI agents
     │   ├── captures/          # recorded waveforms: .svg, .csv, .mat for MATLAB, and .vcd for GTKWave
@@ -820,16 +823,17 @@ The rules for all agents are in `AGENTS.md`. Claude Code loads it through `CLAUD
 
 | Who | Works in | Role |
 | :--- | :--- | :--- |
-| AI Agent: Claude Code or Codex | `project-main` **or** the source of this server, on a work branch | Development / Analysis |
+| AI Agent: Claude Code or Codex | A folder in `target_projects/` **or** the source of this server, on a work branch | Development / Analysis |
 | Sub Agent (Local LLM, Ollama) | The project of the AI agent that it works for; drafts in `result/<BOARD_ID>/drafts` | CI/CD/CT / Logs / Git |
 
-There are **two projects**: `project-main` in the workspace, and the source of this server, which is only in its own repository. **Each one has one AI agent at a time**. So Claude Code can work on the target while Codex works on the MCP server. In the same project the agents take turns: the next one starts when the one before has committed its work.
+The workspace has **one project for each target**, in `target_projects/`. The source of this server is one more, only in its own repository. **Each one has one AI agent at a time**. So Claude Code can work on the target while Codex works on the MCP server. In the same project the agents take turns: the next one starts when the one before has committed its work.
 
 Each folder has **one kind of author**:
 
 | Folder | Filled by | Why it is separate |
 | :--- | :--- | :--- |
-| `project-main/` | Developers and AI agents | The source belongs to the developers of the board: this server builds it, and manages only its patches, in `patches/`. It keeps its own structure. Its tests belong to the commit of the firmware, so an old version is tested with its own tests. With several boards, each project has its own folder next to it |
+| `target_projects/<PROJECT>/` | Developers and AI agents | The source belongs to the developers of the board: this server only builds it. Each project is a repository of its own and keeps its own structure. Its tests belong to the commit of the firmware, so an old version is tested with its own tests |
+| **`target_projects/patch/`** | The server | The patches of all projects in one place, with one list. They are not in the repositories of the projects |
 | `mcp/configs/` | The user | Internal details of the boards and instruments, so it is never in Git |
 | **`mcp/pipeline_runner/`** | The user and AI agents | One folder for each pipeline, with its settings and its steps |
 | `mcp/tools/` | The user | Programs that pipelines and MCPs use; they are installed, not written |

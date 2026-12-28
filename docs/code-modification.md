@@ -53,7 +53,7 @@ flowchart LR
 
 | Source | Place | Changed by |
 |---|---|---|
-| **Your project** | `~/workspace/project-main/` on the server | You, or one AI agent at a time |
+| **Your projects** | `~/workspace/target_projects/<name>/` on the server, [one folder for each](workspace-structure.md#several-projects) | You, or one AI agent at a time |
 | **Tests and pipelines** | `~/workspace/mcp/pytest/`, `~/workspace/mcp/pipeline_runner/` | You, or an AI agent |
 | **This MCP server** | Only in its repository, never on the server by hand | See [Source Structure](source-structure.md) |
 
@@ -63,7 +63,7 @@ flowchart LR
 
 For a `PATCH_ID`, `apply_patch` does steps 1 to 5, as the [options](code-modification/patch.md#options) say. For everything else, such as a new feature:
 
-1. **Reserve the project**, so that no other agent changes it: `lock_device("project-main")`.
+1. **Reserve the project**, so that no other agent changes it: `lock_device("hello")`.
 2. **Look for changes of others** with `git status`. If there are some, ask first.
 3. **Create a branch.**
 

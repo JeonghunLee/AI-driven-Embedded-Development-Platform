@@ -391,10 +391,54 @@ def _directory(key: str, path: Path, data: dict) -> Path | None:
     return Path(value).expanduser()
 
 
-def load_patches_dir() -> Path | None:
-    """Return the folder "patches" of the project for the target board, or None if [folders] names no project."""
-    folders = _load_folders(*_read_config())
-    return Path(folders["project"]).expanduser() / "patches" if "project" in folders else None
+PATCH_FOLDER = "patch"  # in target_projects, next to the projects: the patches of all of them
+
+
+@dataclass(frozen=True)
+class Projects:
+    """The projects for the target boards. Without target_projects, as in older settings, there is only the default one."""
+
+    folder: Path | None  # target_projects: one folder for each project
+    default: Path | None  # project of [folders]: what a pipeline builds that names no directory
+
+    @property
+    def patches(self) -> Path | None:
+        """Where the pages of the patches are: one place for all projects, or, in older settings, in the project."""
+        return self.folder / PATCH_FOLDER if self.folder else self.default / "patches" if self.default else None
+
+    @property
+    def names(self) -> list[str]:
+        if not self.folder:
+            return [self.default.name] if self.default else []
+        if not self.folder.is_dir():
+            return []
+        return sorted(path.name for path in self.folder.iterdir() if path.is_dir() and path.name != PATCH_FOLDER and not path.name.startswith("."))
+
+    def find(self, name: str = "") -> Path:
+        """Return the folder of a project; without a name, that of the default one."""
+        if not name or self.default and name == self.default.name:
+            if not self.default:
+                raise ToolError("There is no project. Set project in [folders] of server.toml.")
+            return self.default
+        if name not in self.names:
+            raise ToolError(f"There is no project {name}. Known: {', '.join(self.names) or 'none'}.")
+        return self.folder / name
+
+    def name_of(self, directory: Path) -> str:
+        """Return the project that a directory is in, or "" if it is in none."""
+        if not self.folder or not directory.is_relative_to(self.folder) or directory == self.folder:
+            return ""
+        name = directory.relative_to(self.folder).parts[0]
+        return "" if name == PATCH_FOLDER else name
+
+
+def load_projects() -> Projects:
+    path, data = _read_config()
+    folders = _load_folders(path, data)
+    folder, default = (Path(folders[name]).expanduser() if name in folders else None for name in ("target_projects", "project"))
+    if folder and default and (default.parent != folder or default.name == PATCH_FOLDER):
+        raise ToolError(f'project of [folders] in {path} must be a folder in target_projects, such as "{{target_projects}}/hello", and not {PATCH_FOLDER}.')
+    return Projects(folder, default)
 
 
 def load_pipelines_dir() -> Path | None:
@@ -410,7 +454,7 @@ def select_worktree(config: PipelineConfig, worktree: str | None) -> PipelineCon
             raise ToolError(f"Pipeline {config.name} does not use a worktree.")
         return config
     if not worktree or not DEVICE_NAME.fullmatch(worktree):
-        raise ToolError(f"Pipeline {config.name} needs the directory name of a worktree, such as project-main.")
+        raise ToolError(f"Pipeline {config.name} needs the directory name of a worktree, such as hello.")
     return replace(config, directory=Path(template.replace("{worktree}", worktree)))
 
 

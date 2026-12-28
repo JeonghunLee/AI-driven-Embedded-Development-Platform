@@ -35,8 +35,8 @@
         {
             "id": "project",
             "type": "promptString",
-            "description": "Project in ~/workspace that is pushed to GitHub",
-            "default": "project-main"
+            "description": "Project: its folder in ~/workspace/target_projects",
+            "default": "hello"
         }
     ],
     "tasks": [
@@ -59,7 +59,7 @@
             "label": "Setup: GitHub SSH Key",
             "type": "process",
             "command": "bash",
-            "args": ["${userHome}/.local/share/lnxdev-mcp/setup/scripts/setup_github_ssh.sh", "${userHome}/workspace/${input:project}"],
+            "args": ["${userHome}/.local/share/lnxdev-mcp/setup/scripts/setup_github_ssh.sh", "${userHome}/workspace/target_projects/${input:project}"],
             "problemMatcher": []
         },
         // The Main MCP starts by itself (systemd). These two are only for a problem: restart it, or see its last messages.
@@ -107,7 +107,7 @@
             "label": "Project: Create Git",
             "type": "process",
             "command": "${userHome}/.local/bin/lnxdev-cli",
-            "args": ["project", "init"],
+            "args": ["project", "init", "${input:project}"],
             "problemMatcher": []
         },
         {
@@ -121,7 +121,7 @@
             "label": "Project: Source Changes",
             "type": "process",
             "command": "${userHome}/.local/bin/lnxdev-cli",
-            "args": ["patch", "changes"],
+            "args": ["patch", "changes", "--project", "${input:project}"],
             "problemMatcher": []
         },
         {

@@ -59,7 +59,7 @@ In a terminal, [`lnxdev-cli patch`](../specification/cli.md#lnxdev-cli-patch) sh
 
 <br/>
 
-They are in `~/workspace/mcp/configs/server.toml` and apply to the **source of the target board**, such as `project-main`, never to this MCP server:
+They are in `~/workspace/mcp/configs/server.toml` and apply to the **source of the target board**, in `target_projects/`, never to this MCP server:
 
 ```toml
 [patches]
@@ -78,7 +78,7 @@ push = false
 | | `"yocto"` | Only the patch file is added to a recipe. The source stays as it is |
 | **`branch`** | **`true`** (default) | Each patch gets a branch of its own, such as `fix/pt-uart-001`, from the present commit |
 | | `false` | The branch that is checked out is used |
-| **`commit`** | **`false`** (default), `true` | Commit the change, with its page in `patches/` |
+| **`commit`** | **`false`** (default), `true` | Commit the change |
 | **`push`** | **`false`** (default), `true` | Push the branch to `origin`. Needs `commit = true` |
 
 !!! danger "What `auto` means"
@@ -134,18 +134,20 @@ Bug: BG-UART-001
 Patch: PT-UART-001
 ```
 
-The patch is kept in your project, so that it stays with the source:
+The patches of all projects are in one place, next to the projects:
 
 ```text
-project-main/
-└── patches/
-    ├── PATCHES.md          # one table with all patches
-    ├── PT-UART-001.md      # BUG_ID, CT_ID or DV_ID, what it tests, before and after, analysis
-    └── PT-UART-001.diff    # the change
+~/workspace/target_projects/
+├── my-esp32/                   # the source
+└── patch/
+    ├── PATCHES.md              # one table with the patches of all projects
+    └── my-esp32/
+        ├── PT-UART-001.md      # BUG_ID, CT_ID or DV_ID, what it tests, before and after, analysis
+        └── PT-UART-001.diff    # the change
 ```
 
-!!! info "Commit this folder"
-    Commit it together with the change, and once more after the patch is **verified**, because the result is added then. These files are no source: they do not change the name of a build. [Patch Results](../tests/patch-results.md) shows all patches on this site.
+!!! info "They are not in the repository of the project"
+    So a patch never shows up there as a changed file. Its number counts for all projects, so `PT-UART-001` exists only once. [Patch Results](../tests/patch-results.md) shows all patches on this site.
 
 !!! success "Next"
     How a patch becomes `verified`: [Approval & Verification](approval.md).

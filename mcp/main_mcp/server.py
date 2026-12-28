@@ -28,7 +28,6 @@ from main_mcp.config import (
     load_pipeline,
     load_pipelines,
     load_patches_config,
-    load_patches_dir,
     load_result_dir,
     select_board,
     select_worktree,
@@ -37,7 +36,7 @@ from main_mcp.locks import Holder, main_client, when_free
 from main_mcp.main_mcp import STOPS
 from main_mcp.mcp_status import McpStatus, read_mcp_status, run_time
 from main_mcp.process_name import show_mcp
-from pipeline_runner.bugs import AUTOMATIC, Bug, BugState, Patch, Records
+from pipeline_runner.bugs import AUTOMATIC, Bug, BugState, Patch, Records, open_records
 from pipeline_runner.documents import find_job
 from pipeline_runner.job_logs import LogPart, read_log
 from pipeline_runner.patch_apply import Applied, bring_in
@@ -292,7 +291,7 @@ def lock_device(
     The lock is released by unlock_device, at the timeout, or when this connection closes.
     In a terminal, reserve a device with: lnxdev-cli use <device> <command>
 
-    Give the name of a project folder, such as project-main, to reserve the project before you change it: builds and
+    Give the name of a project folder, such as hello in target_projects, to reserve the project before you change it: builds and
     pipelines of other agents are then refused there. Give issue-<number>, such as issue-104, before you analyze a GitHub
     issue: no other agent and no test of this issue then works on it at the same time.
     """
@@ -1128,7 +1127,7 @@ def _work(run_id: str, wait_seconds: float) -> DelegatedWork:
 
 
 def _records() -> Records:
-    return Records(load_result_dir(), load_patches_dir())
+    return open_records()
 
 
 @dataclass
@@ -1157,12 +1156,13 @@ def get_source_changes(
     build: Annotated[str | None, Field(description="Name of the build, such as 6a48ae7 or 6a48ae7+3f2c. None: the newest one")] = None,
     since: Annotated[str, Field(description="Also list the commits and files after this earlier build or commit")] = "",
     diff: Annotated[bool, Field(description="Also return the change that is not committed, at most 1 MB")] = False,
+    project: Annotated[str, Field(description="Only without ci_id: folder in target_projects. Empty: the default one")] = "",
 ) -> SourceChanges:
     """Tell which source is in a build: its commit, the patches (PATCH_ID) in it, and the files that were changed without a commit.
 
     Look here when a result does not fit the source that you see. File names and diffs stay on the server: do not put them into a GitHub issue.
     """
-    return source_changes(ci_id, build, since, diff)
+    return source_changes(ci_id, build, since, diff, project)
 
 
 @mcp.tool(annotations=ToolAnnotations(read_only_hint=False, destructive_hint=False))
@@ -1175,12 +1175,13 @@ def report_bug(
     test_ids: Annotated[list[str] | None, Field(description="The CT_IDs or DV_IDs that show the bug. None: all that have failed in this job")] = None,
     commit: Annotated[str, Field(description="Commit of the source with the bug")] = "",
     issue: Annotated[int | None, Field(ge=1, description="Number of the GitHub issue, if there is one")] = None,
+    project: Annotated[str, Field(description="Folder in target_projects with the source. Empty: that of the job, else the default one")] = "",
 ) -> Bug:
     """Record a problem of the target source that has to be fixed (BUG_ID), after you have analyzed a failed test.
 
     Not for a cable, a missing device, a mistake in the test itself, or a build that fails.
     """
-    return _records().report_bug(title, run_id, test_ids or [], root_cause, references, commit, issue, _agent(ctx))
+    return _records().report_bug(title, run_id, test_ids or [], root_cause, references, commit, issue, _agent(ctx), project)
 
 
 @mcp.tool(annotations=ToolAnnotations(read_only_hint=False, destructive_hint=False))
@@ -1195,7 +1196,7 @@ def propose_patch(
     Look at "state" of the answer. "proposed": show the patch to the user, who approves it with lnxdev-cli patch approve <PATCH_ID>, and
     wait. "approved": the settings of the server allow patches without asking. Then use apply_patch.
 
-    The project gets patches/<PATCH_ID>.md with the bug, its tests, and the analysis, and <PATCH_ID>.diff. Commit them together with the change.
+    target_projects/patch/<project>/ gets <PATCH_ID>.md with the bug, its tests, and the analysis, and <PATCH_ID>.diff. The project itself stays as it is.
     """
     return _records().propose_patch(bug_id, summary, diff, _agent(ctx), load_patches_config().approval == "auto")
 
@@ -1211,10 +1212,10 @@ def apply_patch(
     [patches] in server.toml decides how: into the source or as a file of a Yocto recipe, on a new branch, with commit and push. It
     changes nothing if the project has changes that are not committed, or if the patch does not fit.
     """
-    records, folder = _records(), load_patches_dir()
-    if folder is None or not folder.parent.is_dir():
-        raise ToolError("There is no project. Set project in [folders] of server.toml.")
-    project, patch, config = folder.parent, records.patch(patch_id), load_patches_config()
+    records, config = _records(), load_patches_config()
+    patch = records.patch(patch_id)
+    if not (project := records.project_of(patch)).is_dir():
+        raise ToolError(f"There is no project {project}. Set project in [folders] of server.toml.")
     name = project_name(project)
     if busy := [claim for claim in main_client().status() if not claim.resource.startswith("project/") and claim.command != STOPS and str(project) in claim.resource]:
         raise ToolError(f"{busy[0].resource} is still running, and would see the change in the middle of its work. Wait for its end.")

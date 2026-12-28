@@ -89,9 +89,9 @@ flowchart LR
     ```text
     Sub MCPs:
       pipeline  Build MCP
-                used by pipeline/PL-hello in ~/workspace/project-main, run-001 of 3, test.print, running for 5 s, usually 8 s, about 3 s left, all runs about 18 s
+                used by pipeline/PL-hello in ~/workspace/target_projects/hello, run-001 of 3, test.print, running for 5 s, usually 8 s, about 3 s left, all runs about 18 s
       pipeline  Target Board MCP BD-Sim-1
-                used by pipeline/PL-hello in ~/workspace/project-main, run-001 of 3, test.print, running for 5 s, usually 8 s, about 3 s left, all runs about 18 s
+                used by pipeline/PL-hello in ~/workspace/target_projects/hello, run-001 of 3, test.print, running for 5 s, usually 8 s, about 3 s left, all runs about 18 s
       idle      Target Board MCP BD-Sim-ESP32
       idle      Local LLM MCP
     ```

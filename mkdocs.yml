@@ -24,10 +24,9 @@ nav:
   - Getting Started:
       - Why Linux: why-linux.md
       - Setup AI Agents: agent-setup.md
-      - Install and Connect: mcp-server.md
-      - Install Tools: install-tools.md
-      - Check Workspace: workspace.md
+      - Setup Linux Server: mcp-server.md
       - Setup GitHub: github-setup.md
+      - Check Workspace: workspace.md
   - MCP Architecture:
       - Overview: tools/overview.md
       - Main MCP:

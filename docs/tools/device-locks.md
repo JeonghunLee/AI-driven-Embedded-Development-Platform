@@ -68,7 +68,7 @@ flowchart LR
 | Resource | From | Until |
 |---|---|---|
 | **Board**, its UART and JTAG, and instruments | Start of the job | End of the last run |
-| **Project**: the source that is built, such as `project-main` | Start of the run, before the build | The build that CI has kept is on the board. Without a `CI_ID` and `CD_ID`, the end of the run, because its tests use files of the project |
+| **Project**: the source that is built, a folder in `target_projects/` such as `hello` | Start of the run, before the build | The build that CI has kept is on the board. Without a `CI_ID` and `CD_ID`, the end of the run, because its tests use files of the project |
 
 !!! question "Why the project as well?"
     Two builds in one folder overwrite each other's files. Then a board can get the firmware of **another** request, and its test says nothing. This can happen although the boards are different.
@@ -134,7 +134,7 @@ A command that starts with `lnxdev-` asks the Main MCP. `make` or `openocd` does
 | Typed directly | What the Main MCP can do |
 |---|---|
 | A program that opens the board: `openocd`, `minicom`, `idf.py flash` | It sees in Linux that the port is open, shows `busy` with the name of the program, and gives the board to nobody |
-| A build: `make`, `idf.py build` | **Nothing.** A build opens no port, so nobody can see that it runs. Always use `lnxdev-cli use project-main make` |
+| A build: `make`, `idf.py build` | **Nothing.** A build opens no port, so nobody can see that it runs. Always use `lnxdev-cli use hello make` |
 
 !!! warning "Limits"
     The Main MCP looks at the ports only when a job wants the board and when somebody reads the status. It does not see the programs of another Linux account, such as `root`, and it cannot stop a program that starts in the middle of a job.
@@ -504,14 +504,14 @@ An adapter that is only the UART of a board needs no entry of its own: `serial` 
 
 ```bash
 lnxdev-cli use --wait 600 BD-ESP32 python -m pytest tests/hil
-lnxdev-cli use --wait 600 project-main make
+lnxdev-cli use --wait 600 hello make
 ```
 
 | Goal | Command |
 |---|---|
 | **See what is in use, by whom, who waits, and which Sub MCPs are free** | `lnxdev-cli status` |
 | Reserve a device for one command | `lnxdev-cli use BD-ESP32 openocd -f BD-ESP32.cfg` |
-| Reserve a project for one build | `lnxdev-cli use project-main make` |
+| Reserve a project for one build | `lnxdev-cli use hello make` |
 | Check the service, restart it, or read its log | `lnxdev-cli server state`, `restart`, `log` |
 | Run it without `systemd` | `lnxdev-main_mcp serve` |
 | Run it with another directory than `lock_dir` in `server.toml`, for example to try it out | `lnxdev-main_mcp serve --dir /tmp/try` |

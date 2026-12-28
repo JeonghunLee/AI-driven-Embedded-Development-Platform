@@ -4,7 +4,7 @@
 
 !!! abstract "Development Servers"
     The computer with Linux that builds, flashes, and tests. It has the boards and the instruments. This page helps you to choose one, and shows how several of them work together.
-    [Why Linux](why-linux.md) · [Install and Connect](mcp-server.md) · [Workspace Structure](workspace-structure.md)
+    [Why Linux](why-linux.md) · [Setup Linux Server](mcp-server.md) · [Workspace Structure](workspace-structure.md)
 
 ```mermaid
 flowchart LR

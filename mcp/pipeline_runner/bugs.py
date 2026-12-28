@@ -1,6 +1,6 @@
 """BUG_ID and PATCH_ID: records in <results>/<BOARD_ID>/bugs and patches as JSON, which all branches of the project share.
 
-The page of a bug is next to its record. The pages of the patches are in the project, in patches/, to be committed with the change.
+The page of a bug is next to its record. The pages of the patches of all projects are in target_projects/patch, one folder for each project.
 
 A bug needs a job in which its CT_ID or DV_ID has failed, and a patch counts only after a job in which this test has passed.
 So both are checked with the results, and not only claimed.
@@ -12,7 +12,7 @@ import os
 import re
 import subprocess
 import tempfile
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from contextlib import contextmanager, suppress
 from dataclasses import asdict, dataclass, field
 from datetime import datetime
@@ -23,7 +23,7 @@ from mcp.server.mcpserver.exceptions import ToolError
 
 from pipeline_runner.result_folders import board_of_result, find, find_job, run_reports
 
-from main_mcp.config import TEST_ID, id_name, new_names, tests_folder
+from main_mcp.config import TEST_ID, Projects, find_ci, id_name, load_projects, load_result_dir, new_names, tests_folder
 from pipeline_runner.results import redact
 from pipeline_runner.test_results import _values
 from sub_mcp.boards.known_tests import read_tests
@@ -56,6 +56,7 @@ class Bug:
     found: str
     patches: list[str] = field(default_factory=list)
     runs_of: dict[str, int] = field(default_factory=dict)  # how often each test ran in this job; empty in older records
+    project: str = ""  # folder in target_projects; "" in older records: the default one
 
 
 @dataclass
@@ -79,19 +80,21 @@ class Patch:
     references: list[str] = field(default_factory=list)
     issue: int | None = None
     failed_run: str = ""
+    project: str = ""
 
 
 class Records:
-    def __init__(self, results: Path | None, pages: Path | None = None) -> None:
-        """pages is the folder "patches" of the project. Without a project, the page of a patch is next to its record."""
+    def __init__(self, results: Path | None, projects: Projects | None = None) -> None:
+        """Without a project, the page of a patch is next to its record."""
         if results is None:
             raise ToolError("Bugs and patches need result_dir in the configuration.")
         self._results = results
-        self._pages = pages
+        self._projects = projects or Projects(None, None)
+        self._pages = self._projects.patches
 
     def report_bug(
         self, title: str, run_id: str, test_ids: list[str], root_cause: str, references: list[str],
-        commit: str, issue: int | None, agent: str,
+        commit: str, issue: int | None, agent: str, project: str = "",
     ) -> Bug:  # fmt: skip
         tests = self._tests(run_id)
         failed = [name for name, test in tests.items() if test["failed"] and TEST_ID.fullmatch(name)]
@@ -107,15 +110,17 @@ class Records:
             raise ToolError("references needs the places in the source, such as src/uart.c:42.")
         if commit and not COMMIT.fullmatch(commit):
             raise ToolError("commit must have 7 to 40 characters, such as 6a48ae7.")
+        several = self._projects.folder is not None
+        project = self._projects.find(project or self._project_of_job(run_id)).name if several else ""
         with self._locked():
             for bug in self.bugs():
-                if bug.state == "open" and {*bug.test_ids} & {*chosen} and {*bug.references} & {*references}:
+                if bug.state == "open" and (not several or self._name(bug) == project) and {*bug.test_ids} & {*chosen} and {*bug.references} & {*references}:
                     raise ToolError(f"This is already {bug.bug_id}: the same test and the same place in the source.")
             worst = max((tests[name] for name in chosen), key=lambda test: test["failed"])
             bug = Bug(
                 self._new("BG", chosen[0].split("-")[1]), "open", title, chosen, worst["mode"], run_id, worst["failed"],
                 worst["failed"] + worst["passed"], root_cause, references, commit, issue, agent, _now(),
-                runs_of={name: tests[name]["failed"] + tests[name]["passed"] for name in chosen},
+                runs_of={name: tests[name]["failed"] + tests[name]["passed"] for name in chosen}, project=project,
             )  # fmt: skip
             self._save(bug)
         return bug
@@ -125,10 +130,10 @@ class Records:
         summary = _line(summary, "summary")
         if not re.search(r"^@@ .*@@", diff, re.MULTILINE) or not re.search(r"^\+\+\+ ", diff, re.MULTILINE):
             raise ToolError("diff must be a unified diff, as git diff prints it.")
-        if self._pages and not self._pages.parent.is_dir():
-            raise ToolError(f"There is no project {self._pages.parent}. Set project in [folders] of server.toml.")
         with self._locked():
             bug = self.bug(bug_id)
+            if self._pages and not (folder := self.project_of(bug)).is_dir():
+                raise ToolError(f"There is no project {folder}. Set project in [folders] of server.toml.")
             if bug.state == "closed":
                 raise ToolError(f"{bug_id} is closed. If its test fails again, record a new bug.")
             for name in bug.patches:
@@ -137,7 +142,7 @@ class Records:
             patch = Patch(
                 self._new("PT", bug_id.split("-")[1]), bug_id, "proposed", summary, diff, agent,
                 [f"{_now()} proposed by {agent}"], bug=bug.title, mode=bug.mode, tests=self._contents(bug),
-                root_cause=bug.root_cause, references=bug.references, issue=bug.issue, failed_run=bug.run_id,
+                root_cause=bug.root_cause, references=bug.references, issue=bug.issue, failed_run=bug.run_id, project=bug.project,
             )  # fmt: skip
             if automatic:
                 patch.state, patch.approved = "approved", f"{datetime.now():%Y%m%d-%H%M%S}"
@@ -245,7 +250,7 @@ class Records:
             if commit and COMMIT.fullmatch(source) and not _same(source, commit):
                 raise ToolError(f"{run_id} has tested {build}, not the commit {commit}.")
             try:
-                patched = not COMMIT.fullmatch(source) or not self._pages or _contains(self._pages.parent, source, patch)
+                patched = not COMMIT.fullmatch(source) or not self._pages or _contains(self.project_of(patch), source, patch)
             except subprocess.TimeoutExpired as exc:
                 raise ToolError(f"Git did not answer in {exc.timeout:g} s, so it is not known whether {source} has {patch.patch_id}. Try again.") from exc
             if not patched:
@@ -294,9 +299,9 @@ class Records:
             raise ToolError(f"Cannot write to {self._results}: {exc.strerror}") from exc
 
     def _new(self, kind: str, group: str) -> str:
-        """The numbers count for all boards, because the patches of all of them are in one project."""
+        """The numbers count for all boards, because the patches of all of them have one list."""
         name = f"{kind}-{group}-[0-9][0-9][0-9]"
-        found = [*find(self._results, f"{'bugs' if kind == 'BG' else 'patches'}/{name}"), *(self._pages.glob(f"{name}.md") if self._pages else ())]
+        found = [*find(self._results, f"{'bugs' if kind == 'BG' else 'patches'}/{name}"), *(self._pages.glob(f"**/{name}.md") if self._pages else ())]
         numbers = [int(path.stem[-3:]) for path in found]
         if (number := max(numbers, default=0) + 1) > 999:
             raise ToolError(f"{kind}-{group} has no free number.")
@@ -317,19 +322,42 @@ class Records:
             return
         patches = self.patches()
         for patch in patches:
-            page = self._pages / f"{patch.patch_id}.md"
+            page = self._pages / (self._name(patch) if self._projects.folder else "") / f"{patch.patch_id}.md"
             if patch.patch_id == record.patch_id or not page.exists():  # another branch may not have it
-                self._pages.mkdir(parents=True, exist_ok=True)
+                page.parent.mkdir(parents=True, exist_ok=True)
                 _replace(page.with_suffix(".diff"), patch.diff.rstrip("\n") + "\n")
                 _replace(page, patch_page(patch))
-        _replace(self._pages / "PATCHES.md", patch_list(patches))
+        _replace(self._pages / "PATCHES.md", patch_list(patches, self._name if self._projects.folder else None))
+
+    def project_of(self, record: Bug | Patch) -> Path:
+        """Return the folder of the project that a bug or patch is about."""
+        return self._projects.find(record.project)
+
+    def _name(self, record: Bug | Patch) -> str:
+        """Return the name of its project, also if the folder is gone."""
+        return record.project or (self._projects.default.name if self._projects.default else "")
+
+    def _project_of_job(self, run_id: str) -> str:
+        """Return the project that a job has built or used, or "" for the default one."""
+        folders = []
+        with suppress(ToolError, OSError, ValueError, KeyError, TypeError):
+            folders.append(Path(json.loads((find_job(self._results, run_id) / "report.json").read_text(encoding="utf-8"))["directory"]))
+        for build in sorted(self._builds(run_id)):
+            with suppress(ToolError):
+                folders.append(find_ci(build.partition("@")[0]).directory)
+        return next(filter(None, map(self._projects.name_of, folders)), "")
+
+
+def open_records() -> Records:
+    """Return the records of this server."""
+    return Records(load_result_dir(), load_projects())
 
 
 def bug_page(bug: Bug) -> str:
     rows = [
         ("State", f"**{bug.state}**"), (id_name(bug.test_ids), ", ".join(bug.test_ids)), ("Fixture Mode", bug.mode),
         ("Failed", f"{bug.failed} of {bug.runs} runs, in {bug.run_id}"), ("GitHub Issue", f"#{bug.issue}" if bug.issue else ""),
-        ("Commit with the bug", bug.commit), ("PATCH_ID", ", ".join(bug.patches)), ("Found", f"{bug.found}, by {bug.found_by}"),
+        ("Project", bug.project), ("Commit with the bug", bug.commit), ("PATCH_ID", ", ".join(bug.patches)), ("Found", f"{bug.found}, by {bug.found_by}"),
     ]  # fmt: skip
     places = "".join(f"- `{place}`\n" for place in bug.references)
     return f"# {bug.bug_id}: {bug.title}\n\n{_table(rows)}\n## Source Code References\n\n{places}\n## Root Cause Analysis\n\n{bug.root_cause}\n"
@@ -338,7 +366,7 @@ def bug_page(bug: Bug) -> str:
 def patch_page(patch: Patch) -> str:
     rows = [
         ("PATCH_ID", patch.patch_id), ("State", f"**{patch.state}**"), ("BUG_ID", f"{patch.bug_id}: {patch.bug}" if patch.bug else patch.bug_id),
-        ("GitHub Issue", f"#{patch.issue}" if patch.issue else ""), (id_name(test["test_id"] for test in patch.tests), ", ".join(test["test_id"] for test in patch.tests)),
+        ("Project", patch.project), ("GitHub Issue", f"#{patch.issue}" if patch.issue else ""), (id_name(test["test_id"] for test in patch.tests), ", ".join(test["test_id"] for test in patch.tests)),
         ("Fixture Mode", patch.mode), ("Analysis", _cell(patch.root_cause)), ("Source", ", ".join(f"`{place}`" for place in patch.references)),
         ("Fix", patch.summary), ("Commit", patch.commit), ("Failed in", patch.failed_run), ("Verified in", patch.verified_run), ("Tested build", patch.tested),
     ]  # fmt: skip
@@ -350,10 +378,12 @@ def patch_page(patch: Patch) -> str:
     return f"# {patch.patch_id}: {patch.summary}\n\n{_table(rows)}\n## Tests\n\n{tests}\n## Recommended Fix\n\n{fence}diff\n{patch.diff.rstrip()}\n{fence}\n\n## History\n\n{history}"
 
 
-def patch_list(patches: list[Patch]) -> str:
-    """Return one table with all patches of the project, the newest first."""
+def patch_list(patches: list[Patch], project: Callable[[Patch], str] | None = None) -> str:
+    """Return one table with all patches, the newest first. project tells the name of the project, if there can be several."""
+    column = (lambda patch: f"| {project(patch)} ") if project else lambda patch: ""  # noqa: E731
+    folder = (lambda patch: f"{project(patch)}/") if project else lambda patch: ""  # noqa: E731
     rows = "".join(
-        f"| [{patch.patch_id}]({patch.patch_id}.md) | **{patch.state}** | {patch.bug_id}: {patch.bug} "
+        f"{column(patch)}| [{patch.patch_id}]({folder(patch)}{patch.patch_id}.md) | **{patch.state}** | {patch.bug_id}: {patch.bug} "
         f"| {'<br/>'.join(test['test_id'] + ': ' + (_cell(test['description']) or '-') for test in patch.tests)} "
         f"| {'<br/>'.join(test['before'] + ', then ' + (test['after'] or 'not verified yet') for test in patch.tests)} "
         f"| {_cell(patch.root_cause)} | {patch.summary} | {patch.commit or '-'} |\n"
@@ -361,7 +391,8 @@ def patch_list(patches: list[Patch]) -> str:
     )
     return (
         "# Patches\n\nThe MCP server writes this page. Do not change it by hand.\n\n"
-        "| PATCH_ID | State | BUG_ID | Test, and what it checks | Result before and after | Analysis | Fix | Commit |\n|---|---|---|---|---|---|---|---|\n" + rows
+        + ("| Project " if project else "") + "| PATCH_ID | State | BUG_ID | Test, and what it checks | Result before and after | Analysis | Fix | Commit |\n"
+        + ("|---" if project else "") + "|---|---|---|---|---|---|---|---|\n" + rows
     )
 
 

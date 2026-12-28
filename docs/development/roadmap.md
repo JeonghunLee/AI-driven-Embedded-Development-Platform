@@ -25,7 +25,7 @@ flowchart LR
     B --> C["3. SPI, I2C <br/> a chip that answers"]
     C --> D["4. WI-FI SPEED <br/> TCP and UDP"]
     D --> E["5. ESP32-S3 <br/> second target, USB"]
-    E --> F["6. OWN APPLICATION <br/> in project-main"]
+    E --> F["6. OWN APPLICATION <br/> in target_projects"]
 
     classDef focus fill:#f08c0033,stroke:#f08c00,stroke-width:4px,font-weight:bold
     classDef result fill:#2f9e4433,stroke:#2f9e44,stroke-width:2px
@@ -43,7 +43,7 @@ flowchart LR
 | **3. SPI and I2C** | The ESP32 answers as a chip. SPI **works** inside the chip, `CT-ESP32-008` | The steps [`--spi` and `--i2c`](../tools/pipeline.md#send-on-spi-and-i2c) | **Planned** | Wires, and your permission to switch outputs on |
 | **4. Wi-Fi speed** | Join a network, and send with TCP and UDP | [Performance and capture](../analysis/network.md) of a real board, with `iperf3` | **Planned** | A Wi-Fi network for tests. Its password stays on the server |
 | **5. ESP32-S3** | The test firmware for a second chip **works**, [`PL-ESP32-S3`](../tools/esp32.md#an-esp32-s3-without-a-debug-probe). Data through its USB is next | Two target boards at the same time, and `CT-USB-001` with `hil` | Second chip **works**, USB is **Planned** | The `hil` part of the test. It cannot be the Wi-Fi sniffer meanwhile |
-| **6. Own application** | Your application in `project-main` | CI, CD, CT, and after a real failure [`BUG_ID` and `PATCH_ID`](../code-modification.md), with the first entry in [Patch Results](../tests/patch-results.md) | **Planned** | Your decision what the application does |
+| **6. Own application** | Your application in `target_projects/` | CI, CD, CT, and after a real failure [`BUG_ID` and `PATCH_ID`](../code-modification.md), with the first entry in [Patch Results](../tests/patch-results.md) | **Planned** | Your decision what the application does |
 
 !!! tip "Without hardware first"
     Each new function is tried on the [virtual ESP32](../tools/esp32.md#pipelines) with `PL-Sim-ESP32-Full` where QEMU has it, and only then on the real board.

@@ -8,7 +8,7 @@ import pytest
 from mcp.server.mcpserver.exceptions import ToolError
 
 from main_mcp import server
-from main_mcp.config import load_patches_config
+from main_mcp.config import Projects, load_patches_config
 from pipeline_runner.bugs import Records, _contains
 from sub_mcp.boards import devices
 from test_bugs import DIFF, job, report
@@ -18,7 +18,7 @@ AGENT = SimpleNamespace(session=SimpleNamespace(client_params=None))
 
 class Project:
     def __init__(self, folder: Path) -> None:
-        self.folder, self.path, self.settings = folder, folder / "project-main", folder / "devices.toml"
+        self.folder, self.path, self.settings = folder, folder / "hello", folder / "devices.toml"
         (self.path / "src").mkdir(parents=True)
         (self.path / "src" / "uart.c").write_text("old\n")
         recipe = self.path / "meta-app" / "hello"
@@ -29,7 +29,7 @@ class Project:
         self.git("config", "user.email", "a@example.com")
         self.git("add", ".")
         self.git("commit", "-qm", "first")
-        self.records = Records(folder, self.path / "patches")
+        self.records = Records(folder, Projects(None, self.path))
         self.set("")
 
     def git(self, *arguments: str) -> str:

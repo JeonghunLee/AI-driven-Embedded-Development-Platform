@@ -25,26 +25,75 @@ pipelines_dir = "{mcp}/pipeline_runner"
 
 [folders]
 workspace = "~/workspace"
-project = "{workspace}/project-main"
+target_projects = "{workspace}/target_projects"
+project = "{target_projects}/hello"
 result = "{workspace}/result"
 mcp = "{workspace}/mcp"
 programs = "~/.local/bin"
 
 ```
 
-A pipeline then has `directory = "{project}"`.
+A pipeline or `CI_ID` then has `directory = "{project}"`, which is also the default. Another project is `directory = "{target_projects}/<name>"`.
 
 | Name | Keeps |
 |---|---|
-| **`project`** | Your project for the target board |
+| **`target_projects`** | [All projects](#several-projects) for the target boards, and their patches in `patch/` |
+| **`project`** | The one that is built if nothing else is said. It must be a folder in `target_projects` |
 | `result` | Reports, logs, captures, and drafts of all jobs |
 | `mcp` | Settings, pipelines, tools, tests, and the [files of the running MCPs](#files-of-each-mcp) |
 | `programs` | The installed commands, such as `lnxdev-pytest` |
 
-You can add names, for example for a second project. They work in `lock_dir`, `result_dir`, `pipelines_dir`, `output_dir`, and the `directory` and each `command` of a pipeline, also in `mcp/pipeline_runner/`. A name can use the names above it.
+You can add names. They work in `lock_dir`, `result_dir`, `pipelines_dir`, `output_dir`, and the `directory` and each `command` of a pipeline, also in `mcp/pipeline_runner/`. A name can use the names above it.
 
 !!! tip "Rename a folder"
     Wait until no job runs, rename the folder, and change its line in `[folders]`. The next run uses it. Only after a change of `lock_dir`, restart the Main MCP.
+
+## Several Projects
+
+<br/>
+
+Each target has its own firmware or application, so each one is a project of its own:
+
+```text
+~/workspace/target_projects/
+├── hello/                  # the example firmware of the installation
+├── my-esp32/               # your project, a Git repository of its own
+├── my-linux-app/           # one more
+└── patch/                  # the patches of all of them
+    ├── PATCHES.md          # one list, with the project of each patch
+    └── my-esp32/
+        ├── PT-UART-001.md
+        └── PT-UART-001.diff
+```
+
+1. **Get the source** into a new folder. The name is that of the repository, or your own one:
+
+    ```bash
+    lnxdev-cli project clone git@github.com:OWNER/my-esp32.git
+    lnxdev-cli project state                                     # shows all projects
+    ```
+
+2. **Give it a `CI_ID`** in `mcp/pipeline_runner/ci_cd_ids.toml`, see [Define a CI_ID](pipeline/ci.md#define-a-ci_id):
+
+    ```toml
+    [CI-APP-001]
+    description = "My firmware"
+    directory = "{target_projects}/my-esp32"
+    steps = ["build make"]
+    ```
+
+3. **Work on it.** An agent reserves only this project, with `lock_device("my-esp32")`. The others go on.
+
+| Question | Answer |
+|---|---|
+| Can two projects be built at the same time? | **Yes.** Only builds in the same project wait for each other |
+| To which project does a `BUG_ID` belong? | To the one that the failed job has built. An agent can name another one with `project` of `report_bug` |
+| Where are the results? | Still in `result/<BOARD_ID>/`: they belong to the board, and name the commit of the source |
+| Is `patch/` in Git? | Not by itself: it is not in the repositories of the projects. The [commit message](code-modification/patch.md#where-it-is-kept) names the `PATCH_ID` |
+| Which name is not possible? | `patch` |
+
+!!! info "A server from before this version"
+    It has one project, such as `~/workspace/project-main`, with its patches in `patches/`, and keeps working. An update does not move it. To change it, wait until no job runs, move the folder to `target_projects/<name>`, move the files of its `patches/` to `target_projects/patch/<name>`, and set the two lines above in `[folders]`.
 
 ## Files of Each MCP
 
@@ -78,7 +127,8 @@ You can add names, for example for a second project. They work in `lock_dir`, `r
 
 | Folder | Git | If it is deleted |
 |---|---|---|
-| `project-main/` | Its own repository | Clone it again |
+| `target_projects/<name>/` | Its own repository | Clone it again |
+| `target_projects/patch/` | No | The server writes the pages again from `result/`, with the next patch |
 | **`mcp/pipeline_runner/`, `mcp/pytest/`** | **A local repository** in `mcp/`, without a remote | Lost without a backup |
 | `mcp/configs/` | No, internal details | Lost without a backup |
 | `mcp/tools/` | No, too large | Install the programs again |

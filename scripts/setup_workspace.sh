@@ -73,7 +73,7 @@ else
     mkdir -p "$(dirname "$config")"
     ln -sfn "$target" "$config"
     echo "   Describe your boards in $target"
-    mkdir -p "$workspace/project-main"
+    [[ -d "$workspace/project-main" ]] || mkdir -p "$workspace/target_projects/hello"
 fi
 for file in "$root"/mcp/configs/pytest.test_equipments.*.toml; do
     target="$workspace/mcp/configs/${file##*/}"
@@ -131,9 +131,13 @@ for name in tasks settings; do
     fi
 done
 # The pipeline "PL-hello" builds an example until there is a project.
-if [[ -d "$workspace/project-main" && -z "$(ls -A "$workspace/project-main")" ]]; then
-    cp "$root"/examples/firmware/{Makefile,hello.s} "$workspace/project-main/"
-    echo "   project-main has the example firmware. Replace it with your project."
+hello="$workspace/target_projects/hello"
+if [[ -d "$hello" && -z "$(ls -A "$hello")" ]]; then
+    cp "$root"/examples/firmware/{Makefile,hello.s} "$hello/"
+    echo "   target_projects/hello has the example firmware. Put your projects next to it: lnxdev-cli project clone <address>"
+fi
+if ! grep -qE '^target_projects *=' "$workspace/mcp/configs/server.toml" 2>/dev/null; then
+    echo "   This server has one project. For several, see Several Projects in the manual: target_projects in [folders] of server.toml."
 fi
 "$bin/lnxdev-cli" list >/dev/null || fail "correct $config first."
 

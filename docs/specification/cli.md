@@ -137,7 +137,7 @@ Tests have no `--continuous`, `--board`, `--worktree`, and `--test-id`. Their `-
 
 ### lnxdev-cli use
 
-`lnxdev-cli use --wait 600 BD-ESP32 <command>` reserves a device, or a project such as `project-main`, while this command runs. It ends with the exit code of the command.
+`lnxdev-cli use --wait 600 BD-ESP32 <command>` reserves a device, or a project such as `hello`, while this command runs. It ends with the exit code of the command.
 
 ### lnxdev-cli config
 
@@ -180,13 +180,13 @@ The Main MCP starts by itself with the server, and again when it stops. These ar
 
 ### lnxdev-cli project
 
-The source of the target board is in `~/workspace/project-main`. It needs Git for [Source Changes](../code-modification/source-changes.md) and for [patches](../code-modification/patch.md) on a branch:
+The sources of the target boards are in `~/workspace/target_projects/`, [one folder for each](../workspace-structure.md#several-projects). Each one needs Git for [Source Changes](../code-modification/source-changes.md) and for [patches](../code-modification/patch.md) on a branch:
 
 | Command | What it does |
 |---|---|
-| **`state`** | Is it in Git, who commits, and where is it pushed? Changes nothing |
-| **`init`** | Makes a Git repository of the files that are there. It is only on this server; nothing goes to GitHub |
-| `clone <address>` | Gets your source from GitHub. Files that were there are moved to `project-main-before-<time>`, never deleted |
+| **`state [NAME]`** | Is it in Git, who commits, and where is it pushed? Changes nothing. Default: all projects |
+| **`init [NAME]`** | Makes a Git repository of the files that are there. It is only on this server; nothing goes to GitHub. Default: `project` in `server.toml` |
+| `clone <address> [NAME]` | Gets another source from GitHub into a new folder. Default: the name of the repository. A folder that is there is never changed |
 
 `init` and `clone` ask for your name and e-mail address if Git does not know them, and set them only for this project. They end with the exit code `2` while a job uses something.
 
@@ -216,6 +216,7 @@ Results in `~/workspace/result` go to GitHub by themselves only [in some cases](
 | `reject <PATCH_ID> "<reason>"` | Refuses it. It stays in the records |
 | **`changes`** | What is changed in the source now, see [Source Changes](../code-modification/source-changes.md) |
 | `changes <CI_ID>`, `<CI_ID>@<build>` | What is in the source of a kept build; without `@` the newest one |
+| `--project <name>`, `-p`, with `changes` | The source of another project in `target_projects`. Default: `project` in `server.toml` |
 | `--since <build>`, `-s`, with `changes` | Also the commits and files after an earlier build. Default: not listed |
 | `--diff`, `-d`, with `changes` | Also the change that is not committed. Default: only the files |
 

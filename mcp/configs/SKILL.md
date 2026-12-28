@@ -159,7 +159,7 @@ a comment in the file.
 
 | Table | Set it to |
 | :--- | :--- |
-| `[folders]` | Use another name for the project than `project-main` |
+| `[folders]` | Name the folder with all projects (`target_projects`), and the project that is built by default (`project`) |
 | `[local_llm]` | Choose the model of Ollama, and the queue |
 | `[github]` | Allow more of the GitHub MCP than issues |
 | `[db_branch]` | Publish the results. Use no real host name for `server` |

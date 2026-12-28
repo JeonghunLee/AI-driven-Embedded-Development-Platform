@@ -15,9 +15,9 @@ import sys
 
 from mcp.server.mcpserver.exceptions import ToolError
 
-from main_mcp.config import load_patches_config, load_patches_dir, load_result_dir
+from main_mcp.config import load_patches_config
 from main_mcp.process_name import program, show_command
-from pipeline_runner.bugs import Patch, Records
+from pipeline_runner.bugs import Patch, Records, open_records
 from sub_mcp.patch.source_changes import as_text, source_changes
 
 USER = "the user in a terminal"
@@ -68,18 +68,19 @@ def main() -> int:
     command = actions.add_parser("changes", help="which commit, patches, and other changes are in a build, or in the source now")
     command.add_argument("build", nargs="?", default="", metavar="CI_ID[@BUILD]", help="a kept build; without @BUILD the newest one (default: the source as it is now)")
     command.add_argument("-s", "--since", default="", metavar="BUILD", help="also the commits and files after this earlier build or commit (default: not listed)")
+    command.add_argument("-p", "--project", default="", metavar="NAME", help="the source of this folder in target_projects, without a build (default: project in server.toml)")
     command.add_argument("-d", "--diff", action="store_true", help="also print the change that is not committed (default: only the files)")
     arguments = parser.parse_args()
     try:
         if arguments.action == "changes":
             ci_id, _, build = arguments.build.partition("@")
-            print(as_text(source_changes(ci_id, build or None, arguments.since, arguments.diff)))
+            print(as_text(source_changes(ci_id, build or None, arguments.since, arguments.diff, arguments.project)))
             return 0
-        records = Records(load_result_dir(), load_patches_dir())
+        records = open_records()
         if arguments.action == "list":
             patches = [patch for patch in records.patches() if arguments.all or patch.state in ("proposed", "approved")]
             for patch in patches:
-                print(f"{patch.patch_id}  {patch.state:<9} {patch.bug_id}  {patch.summary}")
+                print(f"{patch.patch_id}  {patch.state:<9} {patch.bug_id}  {patch.project + ": " if patch.project else ""}{patch.summary}")
             print(f'{len(patches) or "No"} patches. approval = "{load_patches_config().approval}" in [patches] of server.toml.')
         elif arguments.action == "show":
             print(describe(records.patch(arguments.patch_id)))

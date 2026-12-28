@@ -1,4 +1,4 @@
-"""Write the supported tests and pipelines into the forms "CT Request" and "PL Request", every CI_ID, CD_ID, and HW_ID into theirs and into the documentation, and the programs of the checklist into Install Tools and requirements-apt.txt.
+"""Write the supported tests and pipelines into the forms "CT Request" and "PL Request", every CI_ID, CD_ID, and HW_ID into theirs and into the documentation, and the programs of the checklist into Setup Linux Server and requirements-apt.txt.
 
     python scripts/list_tests.py          # after a change in mcp/pytest/ or of the pipelines
     python scripts/list_tests.py --check  # only tell whether something is missing
@@ -23,7 +23,7 @@ CI_CD_FORM = FORM.with_name("ci_cd_request.yml")
 HW_FORM = FORM.with_name("hw_request.yml")
 PIPELINE_PAGES = ROOT / "docs" / "pipeline"
 PAGES = [ROOT / "docs" / "test-framework", ROOT / "docs" / "hardware"]
-TOOLS = ROOT / "docs" / "install-tools.md"
+TOOLS = ROOT / "docs" / "mcp-server.md"
 PACKAGES = ROOT / "requirements-apt.txt"
 GROUPS = {
     "FTDI": "Adapters with an FT2232H, FT4232H, or FT232H, such as an ESP-Prog: the chip, SPI, I2C, JTAG, GPIO, and UART",
