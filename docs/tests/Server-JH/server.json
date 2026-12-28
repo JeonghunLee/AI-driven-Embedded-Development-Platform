@@ -1,8 +1,8 @@
 {
   "server": "Server-JH",
   "former_names": "",
-  "version": "v0.19.0 + 13 commits (c6364e5)",
-  "updated": "2026-12-28 14:41",
+  "version": "v0.20.0 + 12 commits (c785c7e)",
+  "updated": "2026-12-28 22:03",
   "system": [
     [
       "OS",
@@ -26,13 +26,13 @@
     ],
     [
       "Disk",
-      "1007 GiB, 911 GiB free"
+      "1007 GiB, 906 GiB free"
     ]
   ],
   "software": [
     [
       "Version of this software",
-      "v0.19.0 + 13 commits (c6364e5)"
+      "v0.20.0 + 12 commits (c785c7e)"
     ],
     [
       "Tests from GitHub issues",
@@ -205,14 +205,14 @@
     [
       "PCB tools",
       "gnuradio-python",
-      "3.14.10",
-      "Installed"
+      "-",
+      "Not installed"
     ],
     [
       "PCB tools",
       "openems-python",
-      "3.12.15",
-      "Installed"
+      "-",
+      "Not installed"
     ],
     [
       "PCB tools",
@@ -265,20 +265,20 @@
     [
       "Profilers",
       "pidstat",
-      "-",
-      "Not installed"
+      "12.6.1",
+      "Installed"
     ],
     [
       "Profilers",
       "fio",
-      "-",
-      "Not installed"
+      "3.36",
+      "Installed"
     ],
     [
       "Profilers",
       "cyclictest",
       "-",
-      "Not installed"
+      "Does not work"
     ],
     [
       "Profilers",
@@ -320,7 +320,7 @@
       "Signals",
       "gtkwave",
       "-",
-      "Not installed"
+      "Installed"
     ],
     [
       "Local LLM",
@@ -414,7 +414,7 @@
       "BD-ESP32-S3",
       "303a:4001",
       "-",
-      "Connected"
+      "Not connected"
     ]
   ],
   "settings": [
@@ -427,7 +427,7 @@
     [
       "Tests From GitHub Issues",
       "pipelines",
-      "PL-server-check, PL-hello, PL-Sim-ESP32, CI-ESP32-002, CD-ESP32-002, PL-ESP32-Full, PL-ESP32-Check, PL-ESP32-Profile, PL-ESP32-Crash, PL-ESP32-Radio",
+      "PL-hello, PL-ESP32-Check",
       "The only pipelines that an issue can start, besides PL-PCB-Check, PL-PCB-AM62A7, PL-PCB-ESP32S3, and PL-FPGA-Check, which only read files"
     ],
     [
@@ -439,7 +439,7 @@
     [
       "Tests From GitHub Issues",
       "most_repeats",
-      "100",
+      "10",
       "The highest number of runs that an issue can ask for"
     ],
     [
@@ -1138,31 +1138,31 @@
       "CT-SNIFFER-001",
       "Receive Wi-Fi frames through USB: complete, in the order of time, and only of the chosen channel",
       "Yes",
-      "Yes"
+      "No: wifi-sniffer is not connected"
     ],
     [
       "CT-SNIFFER-002",
       "Hear the target board, and measure how strong its signal is",
       "Yes",
-      "Yes"
+      "No: wifi-sniffer is not connected"
     ],
     [
       "CT-SNIFFER-003",
       "The target board sends a frame again when nobody answers, and never one that is for everyone",
       "Yes",
-      "Yes"
+      "No: wifi-sniffer is not connected"
     ],
     [
       "CT-SNIFFER-004",
       "A recording has only the frames of the target board, without content and without other addresses",
       "Yes",
-      "Yes"
+      "No: wifi-sniffer is not connected"
     ],
     [
       "CT-SNIFFER-005",
       "Read the recording of the target board with Wireshark: no damaged frame, only this sender, and as many repeated frames as the server has counted",
       "Yes",
-      "Yes"
+      "No: wifi-sniffer is not connected"
     ],
     [
       "CT-SOFTCORE-001",
@@ -1494,12 +1494,12 @@
       "CD-ESP32-002",
       "BD-Sim-ESP32",
       "Yes",
-      "Yes"
+      "No"
     ],
     [
       "CD-ESP32S3-001",
       "BD-ESP32-S3",
-      "Yes, after approval",
+      "No: wifi-sniffer is not connected",
       "No"
     ],
     [
@@ -1524,7 +1524,7 @@
       "CI-ESP32-002",
       "none",
       "Yes",
-      "Yes"
+      "No"
     ],
     [
       "CI-ESP32S3-001",
@@ -1572,30 +1572,30 @@
       "PL-ESP32-Crash",
       "BD-ESP32",
       "Yes, after approval",
-      "Yes"
+      "No"
     ],
     [
       "PL-ESP32-Full",
       "BD-ESP32",
       "Yes, after approval",
-      "Yes"
+      "No"
     ],
     [
       "PL-ESP32-Profile",
       "BD-ESP32",
       "Yes, after approval",
-      "Yes"
+      "No"
     ],
     [
       "PL-ESP32-Radio",
       "BD-ESP32",
       "Yes, after approval",
-      "Yes"
+      "No"
     ],
     [
       "PL-ESP32-S3",
       "BD-ESP32-S3",
-      "Yes, after approval",
+      "No: wifi-sniffer is not connected",
       "No"
     ],
     [
@@ -1644,7 +1644,7 @@
       "PL-Sim-ESP32",
       "BD-Sim-ESP32",
       "Yes",
-      "Yes"
+      "No"
     ],
     [
       "PL-Sim-ESP32-Full",
@@ -1680,7 +1680,7 @@
       "PL-server-check",
       "none",
       "Yes",
-      "Yes"
+      "No"
     ]
   ]
 }

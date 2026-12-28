@@ -1,0 +1,9 @@
+CT-NETWORK-001, mock: PASS after 0 s, ended 2026-12-28 22:03:21
+
+--- Values ---
+bytes_transferred = 33
+packet_count = 1
+latency_ms = 1.25
+integrity_error = 0.0
+host = <address>
+port = 9000

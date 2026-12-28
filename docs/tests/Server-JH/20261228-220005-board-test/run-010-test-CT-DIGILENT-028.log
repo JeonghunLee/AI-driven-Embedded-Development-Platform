@@ -1,0 +1,11 @@
+CT-DIGILENT-028, mock: PASS after 0.058 s, ended 2026-12-28 22:03:10
+
+--- Steps of the test ---
+PASS 5 V range
+PASS 50 V range
+
+--- Values ---
+ch1_step_5v = 0.0004
+ch2_step_5v = 0.0004
+ch1_step_50v = 0.004
+ch2_step_50v = 0.004

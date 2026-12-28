@@ -1,0 +1,33 @@
+{
+  "run_id": "20261228-220005-board-test",
+  "server": "Server-JH",
+  "test_id": "CT-BENCH-002",
+  "status": "PASS",
+  "mode": "mock",
+  "seconds": 0.003,
+  "category": "timing",
+  "fixture_id": "FIXTURE-005",
+  "ended": "2026-12-28T22:03:10+09:00",
+  "interfaces": [],
+  "equipments": [
+    "Power Supply",
+    "Saleae",
+    "Digilent",
+    "SCPI"
+  ],
+  "tools": [],
+  "metrics": {},
+  "statistics": {
+    "D0_edges": 600,
+    "D0_hertz": 1000.0
+  },
+  "sub_tests": [
+    {
+      "name": "Digital signals after power on",
+      "status": "PASS",
+      "capture": "run-010-test-CT-BENCH-002-1.svg",
+      "waveform": "run-010-test-CT-BENCH-002-1.vcd"
+    }
+  ],
+  "log": "run-010-test-CT-BENCH-002.log"
+}

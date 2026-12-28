@@ -1,0 +1,47 @@
+{
+  "run_id": "20261228-220005-board-test",
+  "server": "Server-JH",
+  "test_id": "CT-FTDI-007",
+  "status": "PASS",
+  "mode": "mock",
+  "seconds": 1.061,
+  "category": "communication",
+  "fixture_id": "",
+  "ended": "2026-12-28T22:03:13+09:00",
+  "interfaces": [],
+  "equipments": [
+    "FT2232H"
+  ],
+  "tools": [],
+  "metrics": {
+    "max_clock_hz": 30000000
+  },
+  "statistics": {},
+  "sub_tests": [
+    {
+      "name": "0.01 MHz",
+      "status": "PASS"
+    },
+    {
+      "name": "0.1 MHz",
+      "status": "PASS"
+    },
+    {
+      "name": "1 MHz",
+      "status": "PASS"
+    },
+    {
+      "name": "6 MHz",
+      "status": "PASS"
+    },
+    {
+      "name": "15 MHz",
+      "status": "PASS"
+    },
+    {
+      "name": "30 MHz",
+      "status": "PASS"
+    }
+  ],
+  "log": "run-010-test-CT-FTDI-007.log"
+}

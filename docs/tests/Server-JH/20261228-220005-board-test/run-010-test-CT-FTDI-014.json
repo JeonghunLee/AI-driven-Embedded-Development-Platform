@@ -1,0 +1,37 @@
+{
+  "run_id": "20261228-220005-board-test",
+  "server": "Server-JH",
+  "test_id": "CT-FTDI-014",
+  "status": "PASS",
+  "mode": "mock",
+  "seconds": 0.104,
+  "category": "communication",
+  "fixture_id": "",
+  "ended": "2026-12-28T22:03:14+09:00",
+  "interfaces": [],
+  "equipments": [
+    "FT2232H"
+  ],
+  "tools": [],
+  "metrics": {
+    "devices": 0
+  },
+  "statistics": {
+    "addresses": "None"
+  },
+  "sub_tests": [
+    {
+      "name": "Bus idle",
+      "status": "PASS"
+    },
+    {
+      "name": "Bus idle after the scan",
+      "status": "PASS"
+    },
+    {
+      "name": "Scan",
+      "status": "PASS"
+    }
+  ],
+  "log": "run-010-test-CT-FTDI-014.log"
+}

@@ -1,4 +1,4 @@
-# Settings of a development server, written by lnxdev-config. Private ones are only named.
+# Settings of a development server, written by lnxdev-cli config. Private ones are only named.
 
 [devices.BD-Sim-1]
 description = "QEMU Cortex-M3 board"

@@ -1,0 +1,12 @@
+CT-DIGILENT-013, mock: PASS after 0.062 s, ended 2026-12-28 22:03:11
+
+--- Steps of the test ---
+PASS Sine
+PASS Square
+PASS Triangle
+
+--- Values ---
+sine_rms_v = 0.7071096096080155
+square_rms_v = 1.0000014687489214
+triangle_rms_v = 0.5773560426634505
+wiring = W1 to 1+, GND to 1-

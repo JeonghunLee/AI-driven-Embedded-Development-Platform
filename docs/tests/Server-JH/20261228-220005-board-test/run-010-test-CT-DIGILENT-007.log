@@ -1,0 +1,12 @@
+CT-DIGILENT-007, mock: PASS after 0.024 s, ended 2026-12-28 22:03:11
+
+--- Steps of the test ---
+PASS DC
+PASS AC RMS
+PASS True RMS
+
+--- Values ---
+dc_v = 0.5
+ac_rms_v = 0.7071096096080155
+true_rms_v = 0.8660277131824362
+wiring = W1 to 1+, GND to 1-

@@ -1,0 +1,35 @@
+{
+  "run_id": "20261228-220005-board-test",
+  "server": "Server-JH",
+  "test_id": "CT-PROFILE-009",
+  "status": "PASS",
+  "mode": "mock",
+  "seconds": 0.832,
+  "category": "timing",
+  "fixture_id": "",
+  "ended": "2026-12-28T22:03:09+09:00",
+  "interfaces": [],
+  "equipments": [],
+  "tools": [
+    "systemd-analyze"
+  ],
+  "metrics": {
+    "ready_after_s": 3.043182,
+    "services": 35
+  },
+  "statistics": {
+    "slowest": "landscape-client 2.0 s, snapd.seeded 0.9 s, user@1000 0.7 s"
+  },
+  "sub_tests": [
+    {
+      "name": "The services are known",
+      "status": "PASS"
+    },
+    {
+      "name": "Ready within 5 minutes",
+      "status": "PASS",
+      "capture": "run-010-test-CT-PROFILE-009-2.svg"
+    }
+  ],
+  "log": "run-010-test-CT-PROFILE-009.log"
+}

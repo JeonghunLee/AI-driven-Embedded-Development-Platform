@@ -1,0 +1,8 @@
+CT-THERMAL-005, mock: PASS after 0.907 s, ended 2026-12-28 22:03:26
+
+--- Steps of the test ---
+PASS Warm-up
+
+--- Values ---
+final = 60.4225561836235
+time_constant_s = 40.000236116264404

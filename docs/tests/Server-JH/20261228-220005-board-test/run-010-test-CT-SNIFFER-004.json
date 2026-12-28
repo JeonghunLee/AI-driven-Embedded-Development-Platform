@@ -1,0 +1,34 @@
+{
+  "run_id": "20261228-220005-board-test",
+  "server": "Server-JH",
+  "test_id": "CT-SNIFFER-004",
+  "status": "PASS",
+  "mode": "mock",
+  "seconds": 0.002,
+  "category": "functional",
+  "fixture_id": "FIXTURE-026",
+  "ended": "2026-12-28T22:03:11+09:00",
+  "interfaces": [
+    "USB-UART"
+  ],
+  "equipments": [
+    "Wi-Fi Sniffer"
+  ],
+  "tools": [],
+  "metrics": {},
+  "statistics": {
+    "heard": 287,
+    "recorded": 205
+  },
+  "sub_tests": [
+    {
+      "name": "The board is recorded",
+      "status": "PASS"
+    },
+    {
+      "name": "No other address is recorded",
+      "status": "PASS"
+    }
+  ],
+  "log": "run-010-test-CT-SNIFFER-004.log"
+}

@@ -1,0 +1,10 @@
+CT-TOOL-001, mock: PASS after 0.001 s, ended 2026-12-28 22:03:11
+
+--- Steps of the test ---
+PASS The answers are right
+PASS Each message needs one call of write
+
+--- Values ---
+wrong_answers = 0
+write_calls = 100
+read_calls = 100

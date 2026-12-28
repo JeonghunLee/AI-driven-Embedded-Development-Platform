@@ -1,0 +1,9 @@
+CT-ESP32-002, mock: PASS after 0 s, ended 2026-12-28 22:03:11
+
+--- Steps of the test ---
+PASS The radio starts
+PASS At least one network is received
+
+--- Values ---
+networks = 3
+strongest_dbm = -50

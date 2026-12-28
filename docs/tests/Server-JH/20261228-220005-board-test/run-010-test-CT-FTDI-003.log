@@ -1,0 +1,9 @@
+CT-FTDI-003, mock: PASS after 0.174 s, ended 2026-12-28 22:03:16
+
+--- Steps of the test ---
+PASS FT2232H A
+PASS FT2232H B
+
+--- Values ---
+sizes = 11
+largest_bytes = 1024

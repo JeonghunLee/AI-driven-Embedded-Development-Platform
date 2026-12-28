@@ -1,0 +1,9 @@
+CT-SNIFFER-004, mock: PASS after 0.002 s, ended 2026-12-28 22:03:11
+
+--- Steps of the test ---
+PASS The board is recorded
+PASS No other address is recorded
+
+--- Values ---
+heard = 287
+recorded = 205

@@ -1,0 +1,9 @@
+CT-ESP32-007, mock: PASS after 0 s, ended 2026-12-28 22:03:11
+
+--- Steps of the test ---
+PASS The pin switches 1000 times a second
+PASS It is high for a quarter of the time
+
+--- Values ---
+frequency_hz = 1000
+high_percent = 25.0

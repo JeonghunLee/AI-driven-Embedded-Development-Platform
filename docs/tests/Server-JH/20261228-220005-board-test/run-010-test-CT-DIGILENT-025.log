@@ -1,0 +1,13 @@
+CT-DIGILENT-025, mock: PASS after 0.019 s, ended 2026-12-28 22:03:11
+
+--- Steps of the test ---
+PASS 1 MHz
+PASS 5 MHz
+PASS 20 MHz
+PASS 50 MHz
+
+--- Values ---
+frequency_at_1mhz = 100000.0
+frequency_at_5mhz = 100000.0
+frequency_at_20mhz = 100000.0
+frequency_at_50mhz = 100000.0

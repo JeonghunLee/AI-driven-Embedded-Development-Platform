@@ -1,0 +1,37 @@
+{
+  "run_id": "20261228-220005-board-test",
+  "server": "Server-JH",
+  "test_id": "CT-PROFILE-002",
+  "status": "PASS",
+  "mode": "mock",
+  "seconds": 0.001,
+  "category": "timing",
+  "fixture_id": "FIXTURE-019",
+  "ended": "2026-12-28T22:03:11+09:00",
+  "interfaces": [
+    "USB-UART"
+  ],
+  "equipments": [],
+  "tools": [
+    "strace",
+    "vmstat",
+    "perf"
+  ],
+  "metrics": {
+    "wrong_answers": 0
+  },
+  "statistics": {
+    "functions": "61.50% _PyEval_EvalFrameDefault (python3.12); 20.10% read (libc.so.6)"
+  },
+  "sub_tests": [
+    {
+      "name": "The answers are right",
+      "status": "PASS"
+    },
+    {
+      "name": "The functions have names",
+      "status": "PASS"
+    }
+  ],
+  "log": "run-010-test-CT-PROFILE-002.log"
+}

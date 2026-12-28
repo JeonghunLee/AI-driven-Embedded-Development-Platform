@@ -1,0 +1,36 @@
+{
+  "run_id": "20261228-220005-board-test",
+  "server": "Server-JH",
+  "test_id": "CT-FTDI-008",
+  "status": "PASS",
+  "mode": "mock",
+  "seconds": 0.154,
+  "category": "timing",
+  "fixture_id": "",
+  "ended": "2026-12-28T22:03:16+09:00",
+  "interfaces": [],
+  "equipments": [
+    "FT2232H"
+  ],
+  "tools": [],
+  "metrics": {
+    "FT2232H A_kib_per_s": 2411.0144034059176,
+    "FT2232H B_kib_per_s": 2433.1959551378527
+  },
+  "statistics": {
+    "bytes_per_channel": 65536
+  },
+  "sub_tests": [
+    {
+      "name": "FT2232H A",
+      "status": "PASS",
+      "capture": "run-010-test-CT-FTDI-008-1.svg"
+    },
+    {
+      "name": "FT2232H B",
+      "status": "PASS",
+      "capture": "run-010-test-CT-FTDI-008-2.svg"
+    }
+  ],
+  "log": "run-010-test-CT-FTDI-008.log"
+}

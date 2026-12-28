@@ -1,0 +1,8 @@
+CT-TOOL-005, mock: PASS after 0 s, ended 2026-12-28 22:03:11
+
+--- Steps of the test ---
+PASS gdb tells the signal
+PASS gdb names the function
+
+--- Values ---
+crash = Thread 1 "board_client" received signal SIGSEGV, Segmentation fault.; #0  crash_client () at board_client.c:88; #1  main ()

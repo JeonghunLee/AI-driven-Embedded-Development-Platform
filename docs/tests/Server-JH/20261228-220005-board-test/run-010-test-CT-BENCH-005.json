@@ -1,0 +1,25 @@
+{
+  "run_id": "20261228-220005-board-test",
+  "server": "Server-JH",
+  "test_id": "CT-BENCH-005",
+  "status": "PASS",
+  "mode": "mock",
+  "seconds": 0.0,
+  "category": "functional",
+  "fixture_id": "FIXTURE-005",
+  "ended": "2026-12-28T22:03:10+09:00",
+  "interfaces": [],
+  "equipments": [
+    "Power Supply",
+    "Saleae",
+    "Digilent",
+    "SCPI"
+  ],
+  "tools": [],
+  "metrics": {},
+  "statistics": {
+    "dmm-1": 1.8
+  },
+  "sub_tests": [],
+  "log": "run-010-test-CT-BENCH-005.log"
+}
