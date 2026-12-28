@@ -12,7 +12,7 @@ flowchart LR
     CHECK --> HAND["2. Download by hand <br/> Digilent"]
     CHECK --> OWN["3. A way of its own <br/> ESP-IDF, PCB tools, Ollama"]
     CHECK --> PERM["4. Permission <br/> UART, tcpdump, perf"]
-    HAND -->|file in Downloads| TASK["Setup: Install <br/> Missing Tools"]
+    HAND -->|file in Downloads| TASK["Server: Setup-4: Install <br/> Missing Tools"]
     AUTO --> TASK
     TASK --> OK["Ready"]
     OWN & PERM -->|you type it| OK
@@ -30,7 +30,7 @@ flowchart LR
 !!! info "Terms"
     | Term | Meaning |
     |---|---|
-    | **Task** | An entry of the VS Code menu **Terminal → Run Task**. Its name begins with `Setup:` |
+    | **Task** | An entry of the VS Code menu **Terminal → Run Task**. Its name begins with where it runs: `Server:` on the Linux server, `This:` on this computer |
     | **Package** | A program that Ubuntu installs and updates itself |
     | **Repository** | A place where Ubuntu finds packages. KiCad has one of its own, because that of Ubuntu is too old |
     | **`.deb` file** | A package that you download as a file |
@@ -46,10 +46,10 @@ Run them in the VS Code window **on the server**:
 
 | Order | Task | What it does | Terminal |
 |---|---|---|---|
-| **1** | **`Setup: Checklist`** | Shows what is there and what is missing: programs, permissions, and [the devices in the settings](#settings-and-devices). It changes nothing | `lnxdev-config --check` |
+| **1** | **`Server: Setup-3: Checklist`** | Shows what is there and what is missing: programs, permissions, and [the devices in the settings](#settings-and-devices). It changes nothing | `lnxdev-config --check` |
 | **2** | Your browser | [Download](#download-by-hand) the files that the checklist names; only with a Digilent device | - |
-| **3** | **`Setup: Install Missing Tools`** | Installs all packages, adds the repository of KiCad, and installs the downloaded files. It asks for your password | `lnxdev-config --check --install` |
-| **4** | `Setup: Checklist` again | Shows what is left: [a way of its own](#a-way-of-its-own) and [permissions](#permissions) | `lnxdev-config --check` |
+| **3** | **`Server: Setup-4: Install Missing Tools`** | Installs all packages, adds the repository of KiCad, and installs the downloaded files. It asks for your password | `lnxdev-config --check --install` |
+| **4** | `Server: Setup-3: Checklist` again | Shows what is left: [a way of its own](#a-way-of-its-own) and [permissions](#permissions) | `lnxdev-config --check` |
 
 !!! example "Screen: the checklist of a server"
     The programs, designs, and permissions of a server in WSL. Five programs are missing, and the end of the list tells how to get them. Two others are only for root. The colors were added for this page. The list goes on with [the devices](#settings-and-devices).
@@ -70,7 +70,7 @@ Run them in the VS Code window **on the server**:
     ```text
     49 of 56 are ready or not needed.
 
-    Automatic: the task "Setup: Install Missing Tools", or lnxdev-config --check --install
+    Automatic: the task "Server: Setup-4: Install Missing Tools", or lnxdev-config --check --install
       gdb ngspice kicad
 
     Download by hand in a browser, then start the same task:
@@ -164,8 +164,8 @@ Every package is in one of these files, so a new server gets the same ones:
 | File | What is in it | Installed by | Where |
 |---|---|---|---|
 | **`requirements-apt.txt`** | All [packages of Ubuntu](#automatic) | `lnxdev-config --check --install` | The system, with `sudo` |
-| **`pyproject.toml`** | Python packages of the server, and of the tests of boards | `Setup: Install on Server` | `~/.local/share/lnxdev-mcp` |
-| **`requirements.txt`** | The same, and those to change the server: tests and MkDocs | `bash scripts/setup.sh` | `.venv` of this repository |
+| **`pyproject.toml`** | Python packages of the server, and of the tests of boards | `This: Setup-2: Install on Server` | `~/.local/share/lnxdev-mcp` |
+| **`requirements.txt`** | The same, and those to change the server: tests and MkDocs | `This: Setup: Install venv on this` | `.venv` of this repository |
 | **`requirements-pcb.txt`** | Python packages of the PCB tools | `bash scripts/setup_pcb_tools.sh copper` | `~/workspace/mcp/tools/pcb-calculation` |
 
 !!! info "Why several files"
@@ -181,7 +181,7 @@ Every package is in one of these files, so a new server gets the same ones:
 
 <br/>
 
-`Setup: Install Missing Tools` installs all of these.
+`Server: Setup-4: Install Missing Tools` installs all of these.
 
 <!-- tools:automatic -->
 
@@ -248,7 +248,7 @@ Every package is in one of these files, so a new server gets the same ones:
 
 1. Open both pages, and take the files for **Linux 64-bit** that end with `amd64.deb`. Which entry is the right one is explained in [Download the Digilent packages](tools/sub-mcp.md#download-the-digilent-packages).
 2. Leave them in **Downloads**: `~/Downloads` on the server, or the folder Downloads of Windows with WSL. For another server, copy them there: `scp digilent.*.deb dev-server:Downloads/`.
-3. Run `Setup: Install Missing Tools`. It checks that the files are really these packages, and installs both.
+3. Run `Server: Setup-4: Install Missing Tools`. It checks that the files are really these packages, and installs both.
 
 ## A Way of Its Own
 
@@ -261,7 +261,7 @@ Every package is in one of these files, so a new server gets the same ones:
 | **Base** | `pandoc` | Reports as Word and other files | `lnxdev-report install` |
 | **ESP32** | `idf.py` | Build, flash, and debug an ESP32, also the virtual one | `bash scripts/setup_esp_idf.sh` |
 | **Test tools** | `usbmon` | USB transfers; the kernel must have it | `sudo modprobe usbmon` |
-| **FPGA tools** | `cocotb` | Python part of the same simulation | It comes with the server: Setup: Install on Server |
+| **FPGA tools** | `cocotb` | Python part of the same simulation | It comes with the server, by the task `This: Setup-2: Install on Server` |
 | **PCB tools** | `fasthenry` | Resistance and inductance of a track | `bash scripts/setup_pcb_tools.sh copper` |
 |  | `fastcap` | Capacitance between tracks | `bash scripts/setup_pcb_tools.sh copper` |
 |  | `pcb-python` | Impedance of a track from the layers of the board | `bash scripts/setup_pcb_tools.sh copper` |

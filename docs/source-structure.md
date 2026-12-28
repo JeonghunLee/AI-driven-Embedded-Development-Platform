@@ -69,7 +69,7 @@ AI-driven-Embedded-Development-Platform/
 │   ├── workflows/                   # CI, site and release, title of issues
 │   └── pull_request_template.md
 ├── .vscode/
-│   └── tasks.json                   # VS Code Tasks, such as Setup: Install on Server
+│   └── tasks.json                   # VS Code Tasks, such as This: Setup-2: Install on Server
 ├── .claude/
 │   └── skills/make-configs/         # lets Claude Code find mcp/configs/SKILL.md
 ├── .agents/
@@ -176,7 +176,7 @@ They are only in the repository, in `scripts/`.
 | Script | Task |
 |---|---|
 | **`install_server.py`** | Installs or updates a server from this PC; it starts `setup_workspace.sh` there |
-| `setup.sh` | Creates the `.venv` for developing the server, and runs the tests |
+| `setup.sh`, `setup.ps1` for Windows | Creates the `.venv` for developing the server, and runs the tests; on Windows without the tests |
 | `setup_linux_board.py` | Makes the small Linux of the virtual ARM64 board |
 | `setup_esp_idf.sh` | Installs ESP-IDF with esptool, and QEMU and OpenOCD for the ESP32 |
 | `setup_pcb_tools.sh` | Installs FastHenry, FastCap, the symbols of KiCad, a reference board of TI, GNU Radio, openEMS, and Xyce, without `sudo` |
@@ -241,4 +241,4 @@ What happens when an agent calls `delegate_work`:
     STDIO carries the MCP messages, so a `print` in the server breaks the connection.
 
 !!! success "Next"
-    Run the tests with the Task `Test: Pytest`, or see every tool in the [MCP Overview](tools/overview.md).
+    Run the tests with the Task `This: Test: Pytest`, or see every tool in the [MCP Overview](tools/overview.md).

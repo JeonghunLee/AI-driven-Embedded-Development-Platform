@@ -187,7 +187,7 @@ These are the same on every Linux:
     It ends with 0 even if a file is missing. The [tests](hardware/layout.md#gerbv) read its messages instead.
 
 !!! danger "WaveForms does not install on a server without a desktop"
-    Two folders for a menu are missing. `Setup: Install Missing Tools` creates them first; see [Download the Digilent packages](tools/sub-mcp.md#download-the-digilent-packages).
+    Two folders for a menu are missing. `Server: Setup-4: Install Missing Tools` creates them first; see [Download the Digilent packages](tools/sub-mcp.md#download-the-digilent-packages).
 
 !!! danger "Some permissions end with a restart"
     Those for `perf` and `usbmon` are gone after a restart. The [checklist](install-tools.md#permissions) then shows `NO PERMISSION`.

@@ -1,6 +1,7 @@
 {
-    // Run these tasks on Linux, for example in a VS Code Remote SSH window. The Install and Mkdocs tasks also run on Windows.
-    // Run "Setup: Copy SSH Key" on your own PC, in a window without a remote connection.
+    // "Server: ..." runs on the Linux server: open a VS Code Remote SSH window there. "This: ..." runs on this computer.
+    // "This: Setup: Install venv on this", "This: Setup-2: Install on Server", and the Mkdocs tasks also run on Windows, the others need Linux.
+    // Run "This: Setup-1: Copy SSH Key" on your own PC, in a window without a remote connection.
     "version": "2.0.0",
     "inputs": [
         {
@@ -11,19 +12,19 @@
         {
             "id": "pipeline",
             "type": "promptString",
-            "description": "Name of the pipeline, see Pipeline: List",
+            "description": "Name of the pipeline, see Server: Pipeline: List",
             "default": "PL-hello"
         },
         {
             "id": "patch",
             "type": "promptString",
-            "description": "PATCH_ID, see Patch: List",
+            "description": "PATCH_ID, see Server: Patch: List",
             "default": "PT-UART-001"
         },
         {
             "id": "test",
             "type": "promptString",
-            "description": "CT_ID or group, see Board Test: List",
+            "description": "CT_ID or group, see Server: Board Test: List",
             "default": "CT-UART-001"
         },
         {
@@ -34,22 +35,9 @@
         }
     ],
     "tasks": [
+        // ----- This: on this computer -----
         {
-            "label": "Setup: Checklist",
-            "type": "process",
-            "command": "${userHome}/.local/bin/lnxdev-config",
-            "args": ["--check"],
-            "problemMatcher": []
-        },
-        {
-            "label": "Setup: Install Missing Tools",
-            "type": "process",
-            "command": "${userHome}/.local/bin/lnxdev-config",
-            "args": ["--check", "--install"],
-            "problemMatcher": []
-        },
-        {
-            "label": "Setup: Copy SSH Key",
+            "label": "This: Setup-1: Copy SSH Key",
             "type": "process",
             "command": "bash",
             "args": ["scripts/copy_ssh_key.sh", "${input:server}"],
@@ -61,21 +49,7 @@
             "problemMatcher": []
         },
         {
-            "label": "Setup: GitHub SSH Key",
-            "type": "process",
-            "command": "bash",
-            "args": ["scripts/setup_github_ssh.sh"],
-            "options": { "cwd": "${workspaceFolder}" },
-            "problemMatcher": []
-        },
-        {
-            "label": "Setup: Install",
-            "type": "shell",
-            "command": "bash scripts/setup.sh",
-            "problemMatcher": []
-        },
-        {
-            "label": "Setup: Install on Server",
+            "label": "This: Setup-2: Install on Server",
             "type": "process",
             "command": "python3",
             "args": ["scripts/install_server.py", "${input:server}"],
@@ -84,81 +58,31 @@
             "problemMatcher": []
         },
         {
-            "label": "Test: Pytest",
+            "label": "This: Setup: Install venv on this",
+            "type": "shell",
+            "command": "bash scripts/setup.sh",
+            "windows": {
+                "command": "powershell.exe",
+                "args": ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "scripts/setup.ps1"]
+            },
+            "options": { "cwd": "${workspaceFolder}" },
+            "problemMatcher": []
+        },
+        {
+            "label": "This: Test: Pytest",
             "type": "shell",
             "command": ".venv/bin/python -m pytest",
             "group": { "kind": "test", "isDefault": true },
             "problemMatcher": []
         },
         {
-            "label": "Firmware: Build Examples",
+            "label": "This: Firmware: Build Examples",
             "type": "shell",
             "command": "make -C examples/firmware",
             "problemMatcher": []
         },
         {
-            "label": "Main MCP: Status",
-            "type": "process",
-            "command": "${userHome}/.local/bin/lnxdev-main_mcp",
-            "args": ["status"],
-            "problemMatcher": []
-        },
-        {
-            "label": "Main MCP: Restart",
-            "type": "shell",
-            "command": "systemctl --user restart lnxdev-main_mcp && systemctl --user --no-pager status lnxdev-main_mcp",
-            "problemMatcher": []
-        },
-        {
-            "label": "Main MCP: Log",
-            "type": "shell",
-            "command": "journalctl --user -u lnxdev-main_mcp -n 50 --no-pager",
-            "problemMatcher": []
-        },
-        {
-            "label": "Board Test: List",
-            "type": "process",
-            "command": "${userHome}/.local/bin/lnxdev-board-test",
-            "args": ["list"],
-            "problemMatcher": []
-        },
-        {
-            "label": "Board Test: Run",
-            "type": "process",
-            "command": "${userHome}/.local/bin/lnxdev-board-test",
-            "args": ["run", "${input:test}", "--repeat", "${input:repeat}"],
-            "problemMatcher": []
-        },
-        {
-            "label": "Pipeline: List",
-            "type": "process",
-            "command": "${userHome}/.local/bin/lnxdev-pipeline",
-            "args": ["list"],
-            "problemMatcher": []
-        },
-        {
-            "label": "Pipeline: Run",
-            "type": "process",
-            "command": "${userHome}/.local/bin/lnxdev-pipeline",
-            "args": ["run", "${input:pipeline}", "--repeat", "${input:repeat}"],
-            "problemMatcher": []
-        },
-        {
-            "label": "Patch: List",
-            "type": "process",
-            "command": "${userHome}/.local/bin/lnxdev-patch",
-            "args": ["list"],
-            "problemMatcher": []
-        },
-        {
-            "label": "Patch: Approve",
-            "type": "process",
-            "command": "${userHome}/.local/bin/lnxdev-patch",
-            "args": ["approve", "${input:patch}"],
-            "problemMatcher": []
-        },
-        {
-            "label": "Mkdocs: Serve 8000",
+            "label": "This: Mkdocs: Serve 8000",
             "type": "shell",
             "command": ".venv/bin/python -m mkdocs serve -a 127.0.0.1:8000",
             "windows": { "command": ".venv/Scripts/python.exe -m mkdocs serve -a 127.0.0.1:8000" },
@@ -166,11 +90,96 @@
             "problemMatcher": []
         },
         {
-            "label": "Mkdocs: Build Strict",
+            "label": "This: Mkdocs: Build Strict",
             "type": "shell",
             "command": ".venv/bin/python -m mkdocs build --strict",
             "windows": { "command": ".venv/Scripts/python.exe -m mkdocs build --strict" },
             "group": { "kind": "build", "isDefault": true },
+            "problemMatcher": []
+        },
+
+        // ----- Server: on the Linux server, in a VS Code Remote SSH window -----
+        {
+            "label": "Server: Setup-3: Checklist",
+            "type": "process",
+            "command": "${userHome}/.local/bin/lnxdev-config",
+            "args": ["--check"],
+            "problemMatcher": []
+        },
+        {
+            "label": "Server: Setup-4: Install Missing Tools",
+            "type": "process",
+            "command": "${userHome}/.local/bin/lnxdev-config",
+            "args": ["--check", "--install"],
+            "problemMatcher": []
+        },
+        {
+            "label": "Server: Setup-5: GitHub SSH Key",
+            "type": "process",
+            "command": "bash",
+            "args": ["scripts/setup_github_ssh.sh"],
+            "options": { "cwd": "${workspaceFolder}" },
+            "problemMatcher": []
+        },
+        {
+            "label": "Server: Main MCP: Status",
+            "type": "process",
+            "command": "${userHome}/.local/bin/lnxdev-main_mcp",
+            "args": ["status"],
+            "problemMatcher": []
+        },
+        {
+            "label": "Server: Main MCP: Restart",
+            "type": "shell",
+            "command": "systemctl --user restart lnxdev-main_mcp && systemctl --user --no-pager status lnxdev-main_mcp",
+            "problemMatcher": []
+        },
+        {
+            "label": "Server: Main MCP: Log",
+            "type": "shell",
+            "command": "journalctl --user -u lnxdev-main_mcp -n 50 --no-pager",
+            "problemMatcher": []
+        },
+        {
+            "label": "Server: Board Test: List",
+            "type": "process",
+            "command": "${userHome}/.local/bin/lnxdev-board-test",
+            "args": ["list"],
+            "problemMatcher": []
+        },
+        {
+            "label": "Server: Board Test: Run",
+            "type": "process",
+            "command": "${userHome}/.local/bin/lnxdev-board-test",
+            "args": ["run", "${input:test}", "--repeat", "${input:repeat}"],
+            "problemMatcher": []
+        },
+        {
+            "label": "Server: Pipeline: List",
+            "type": "process",
+            "command": "${userHome}/.local/bin/lnxdev-pipeline",
+            "args": ["list"],
+            "problemMatcher": []
+        },
+        {
+            "label": "Server: Pipeline: Run",
+            "type": "process",
+            "command": "${userHome}/.local/bin/lnxdev-pipeline",
+            "args": ["run", "${input:pipeline}", "--repeat", "${input:repeat}"],
+            "problemMatcher": []
+        },
+        {
+            "label": "Server: Patch: List",
+            "type": "process",
+            "command": "${userHome}/.local/bin/lnxdev-patch",
+            "args": ["list"],
+            "problemMatcher": []
+        },
+        {
+            "label": "Server: Patch: Approve",
+            "type": "process",
+            "command": "${userHome}/.local/bin/lnxdev-patch",
+            "args": ["approve", "${input:patch}"],
             "problemMatcher": []
         }
     ]
