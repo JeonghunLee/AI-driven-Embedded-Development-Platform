@@ -170,7 +170,7 @@ Each server looks for its own issues. A new one, here `Server-Lab`, needs a name
       - Server-Lab
     ```
 
-5. Try it: make an issue with **Server-Lab** and `CT-UART-001` in `mock` mode, and add the label `test:repeat`.
+5. Try it: make an issue with **Server-Lab** and `CT-UART-001` in `mock` mode, and add the label `test:repeat` if you are not the owner of the repository.
 
 !!! warning "A server without a name"
     It takes only issues without a `server:` label. If the name is missing in only one of the forms, a test of the repository fails, so all lists stay the same.
@@ -222,7 +222,7 @@ Do it once, step by step, in [Setup GitHub](../github-setup.md).
 | Result | A comment with one row for each test: what it checks, its result, and a link to its values. Below are the failure rate with its likely range (95 % confidence), the board, and the pictures. A pipeline also lists its steps |
 | **State** | One label at a time: `test:repeat`, `test:running`, then `test:passed` or `needs-agent`. New runs replace the earlier result; the comments keep both |
 | Open or closed | The server never closes an issue. Close it yourself when you have read the answer |
-| Without `test:repeat` | Nothing runs, and the issue has no answer. The form alone starts nothing |
+| Without `test:repeat` | Nothing runs, and the issue has no answer. So it is with a request of somebody else, until a maintainer adds the label |
 | Times | How long the request waited for the server, and how long the runs and the report took |
 | **Links** | The CT_IDs link to the page of this job on this site, and the first line to the index of all [Execution Results](../tests/index.md). Each result page leads back to this index. It needs `[db_branch]` in `server.toml` |
 | Full report | `result/<BOARD_ID>/reports`, with the failures and the summary, if `result_dir` is set; the logs of each run are in `result/<BOARD_ID>/<RUN_ID>` |
@@ -246,7 +246,7 @@ Do it once, step by step, in [Setup GitHub](../github-setup.md).
     Never add `test:repeat` to an issue template: then anyone could start the tests.
 
 !!! tip "Ask for a test or a pipeline"
-    Each form lists its IDs. They start nothing: a maintainer reads the issue and adds the label `test:repeat`. GitHub writes the ID into the title and all choices into the labels. These labels start nothing. After a new ID, run `python scripts/list_tests.py`, which updates the forms. They show everything in the repository, but a server runs only the pipelines, CI_IDs, and CD_IDs in `pipelines` of its `[issues]`; for another one it answers `Not started`.
+    Each form lists its IDs. **A request of the owner of the repository starts by itself**: GitHub adds the label `test:repeat`. A request of anybody else waits until a maintainer has read it and adds the label. GitHub writes the ID into the title and all choices into the labels. These labels start nothing. After a new ID, run `python scripts/list_tests.py`, which updates the forms. They show everything in the repository, but a server runs only the pipelines, CI_IDs, and CD_IDs in `pipelines` of its `[issues]`; for another one it answers `Not started`.
 
 !!! info "Issue text is never read"
     Anyone can write an issue, but labels need triage access to the repository. The runner uses only the labels.

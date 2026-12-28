@@ -126,7 +126,7 @@ So give it only the two permissions and an expiration date. Without `[db_branch]
 | Add `test:repeat`, which **starts a test on your server** | No | Yes, as themselves | Yes, **in your name** |
 | Change files of the repository | No | Yes, as themselves | Yes, **in your name**, if it has **Contents** |
 
-An issue alone starts nothing. With the label, the server runs only what [`[issues]`](#server) allows. With `hil = true`, that can also be your real board.
+**An issue of the owner starts by itself**: if it is made with one of the forms, GitHub adds the label. An issue of anybody else starts nothing until a maintainer adds it. With the label, the server runs only what [`[issues]`](#server) allows. With `hil = true`, that can also be your real board.
 
 !!! danger "Do not give your token to another person"
     Everything that they do has your name, and it works until the token expires or you [delete it](#delete-the-token).
@@ -275,7 +275,7 @@ Create these in **your repository → Issues → Labels → New label**. GitHub 
 
 | Label | Needed for |
 |---|---|
-| **`test:repeat`** | Starts the tests; only a maintainer adds it |
+| **`test:repeat`** | Starts the tests. GitHub adds it to a request of the owner; for all others, a maintainer adds it |
 | `test:running`, `test:passed`, `needs-agent` | The server shows the state |
 | `ct-request`, `pl-request`, `ci-cd-request`, `hw-request`, `pt-request` | All requests from each form |
 
@@ -355,7 +355,7 @@ The server creates the [DB Branch](tests/index.md#db-branches) for the results b
 
 1. Open a [new issue](https://github.com/JeonghunLee/AI-driven-Embedded-Development-Platform/issues/new/choose) with the form **CT Request**, and choose `CT-UART-001`, and `mock`.
 2. Look at the issue: GitHub has written the title and the labels `id:CT-UART-001`, `mode:mock`, and `repeat:…`.
-3. Add the label **`test:repeat`**.
+3. GitHub adds the label **`test:repeat`** within a minute, if you are the owner of the repository. Otherwise a maintainer adds it.
 4. Wait up to 10 minutes. If the server is busy, a [waiting message](tools/repeat-tests.md#the-server-is-busy) says so. The label changes to `test:running`, then to `test:passed`, and a comment shows the result.
 
 | Problem | Look at |

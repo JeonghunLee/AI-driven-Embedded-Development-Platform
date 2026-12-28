@@ -1,6 +1,7 @@
 name: Title and labels of a request
 
-# Writes the choices of the forms "CI/CD", "CT", "PL", "HW", and "PT Request" into the title and the labels. It starts no test.
+# Writes the choices of the forms "CI/CD", "CT", "PL", "HW", and "PT Request" into the title and the labels.
+# An issue of the owner also gets test:repeat, which starts it on the server. All others wait until a maintainer adds this label.
 on:
   issues:
     types: [opened]
@@ -23,6 +24,7 @@ jobs:
           TITLE: ${{ github.event.issue.title }}
           BODY: ${{ github.event.issue.body }}
           NUMBER: ${{ github.event.issue.number }}
+          AUTHOR: ${{ github.event.issue.author_association }}  # GitHub sets it; the text of the issue cannot change it
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
@@ -32,5 +34,6 @@ jobs:
             for label in ${labels//,/ }; do
               gh label create "$label" --color c5def5 --force
             done
+            if [ "$AUTHOR" = "OWNER" ]; then labels="$labels,test:repeat"; fi
             gh issue edit "$NUMBER" --title "$title" --add-label "$labels"
           fi

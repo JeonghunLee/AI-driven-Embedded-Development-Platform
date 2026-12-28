@@ -65,7 +65,7 @@ The same job, a test of the UART that is repeated 10 times, as each page describ
 |---|---|
 | **Configuration** | `[devices.BD-ESP32]` in `devices.toml` says at which port the board is |
 | **CLI Commands** | `lnxdev-cli status` |
-| **GitHub Issue Forms** | The labels `id:CT-UART-002`, `mode:hil`, and `repeat:10`, and `test:repeat` from a maintainer |
+| **GitHub Issue Forms** | The labels `id:CT-UART-002`, `mode:hil`, and `repeat:10`, and `test:repeat` from GitHub for the owner, otherwise from a maintainer |
 | **Result Data Format** | `result/BD-ESP32/<RUN_ID>/report.json`, with `run-001-*` to `run-010-*` |
 
 !!! warning "These names are fixed"

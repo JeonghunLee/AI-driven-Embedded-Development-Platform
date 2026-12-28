@@ -52,7 +52,7 @@ def _answer(body: str, question: str) -> str:
 def describe(title: str, body: str) -> tuple[str, list[str]]:
     """Return the title and the labels, or nothing if the issue was not written with the form.
 
-    The labels start nothing: the issue runner needs test:repeat, which only a maintainer adds.
+    These labels start nothing: the issue runner needs test:repeat. The workflow adds it for the owner, otherwise a maintainer does.
     """
     prefix = next((prefix for prefix in FORM_OF if title.startswith(prefix)), CT)
     form, values = FORM_OF[prefix].read_text(encoding="utf-8"), []
