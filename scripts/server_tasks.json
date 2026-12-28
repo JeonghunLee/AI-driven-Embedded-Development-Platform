@@ -21,11 +21,6 @@
             "default": "CI-HELLO-001"
         },
         {
-            "id": "run",
-            "type": "promptString",
-            "description": "RUN_ID, see Results: Not on GitHub. The repository can be public"
-        },
-        {
             "id": "patch",
             "type": "promptString",
             "description": "PATCH_ID, see Patch: List",
@@ -147,7 +142,7 @@
             "label": "Results: Publish",
             "type": "process",
             "command": "${userHome}/.local/bin/lnxdev-cli",
-            "args": ["publish", "${input:run}"],
+            "args": ["publish", "--choose"],
             "problemMatcher": []
         },
         {

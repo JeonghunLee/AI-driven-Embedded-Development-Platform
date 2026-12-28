@@ -27,6 +27,7 @@ from main_mcp.config import (
 from main_mcp.locks import TURN_SECONDS, DeviceBusy, when_free
 from main_mcp.main_mcp import waiting_time
 from main_mcp.process_name import program, show_command
+from pipeline_runner import publish_cli
 from pipeline_runner.db_branch import PLACE
 from pipeline_runner.pipeline import PipelineReport, StepReport
 from pipeline_runner.reports import send_reports
@@ -205,6 +206,8 @@ def run_config(config: PipelineConfig, arguments: argparse.Namespace) -> int:
         job.release()
         if busy:
             print(describe_busy(busy, arguments.wait), file=sys.stderr, flush=True)
+    if text and saved and results.summary and arguments.publish is None and PLACE not in config.report and publish_cli.ask(results.path.name):
+        config.report = [*config.report, PLACE]
     for line in send_reports(config, results, reports, AGENT):  # the board is free again
         print(line, file=sys.stdout if text else sys.stderr, flush=True)
     if stopped:
@@ -265,7 +268,7 @@ def add_run_arguments(command: argparse.ArgumentParser) -> None:
     command.add_argument("-x", "--stop-on-failure", action="store_true", help="end at the first run that fails (default: do all runs)")
     command.add_argument("-w", "--wait", type=waiting_time, default=0, metavar="SECONDS", help="wait for a board or an instrument that is in use (default: 0, end at once)")
     command.add_argument("--approved", action="store_true", help="the user has approved this run on real hardware")
-    command.add_argument("--publish", action="store_true", help="send the result to the DB Branch, which can be public, so that the site shows it")
+    command.add_argument("--publish", action=argparse.BooleanOptionalAction, help="send the result to the DB Branch, which can be public, so that the site shows it (default: ask in a terminal, else do not send)")
     command.add_argument("--json", action="store_true", help="print one JSON report at the end (default: text)")
 
 

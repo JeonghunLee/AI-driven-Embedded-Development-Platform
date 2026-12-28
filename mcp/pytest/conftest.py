@@ -7,6 +7,8 @@ import importlib
 import json
 import os
 import re
+import sys
+import time
 from collections.abc import Iterator
 from contextlib import contextmanager, suppress
 from dataclasses import dataclass, field
@@ -15,7 +17,9 @@ from fnmatch import fnmatchcase
 from pathlib import Path
 
 import pytest
+from mcp.server.mcpserver.exceptions import ToolError
 
+from pipeline_runner import direct_tests
 from sub_mcp.boards.known_tests import SINGLE, names_of, parts_of
 from sub_mcp.equipment.capture_vcd import Waves
 from test_equipments.bench import missing_limit
@@ -26,6 +30,8 @@ FIELDS = ("test_id", "category", "fixture_mode")
 RESULT = pytest.StashKey["CTResultRecorder"]()
 RESULTS = pytest.StashKey[list]()
 REPORTED = pytest.StashKey[dict]()  # what is already in RESULTS of this test
+STARTED = pytest.StashKey[tuple]()  # date, and seconds of the clock
+SAVED = pytest.StashKey[str]()  # RUN_ID, if pytest was started by a person
 LEFT_OUT = pytest.StashKey[list]()  # tests of a group that cannot run now, and why
 registry: dict[str, dict] = {}  # FIXTURE_META of each file in fixtures/
 single_parts: dict[str, dict] = {}  # PARTS of single_parts.py: what a test can use without a fixture
@@ -55,6 +61,7 @@ def pytest_addoption(parser):
 def pytest_configure(config):
     config.addinivalue_line("markers", "ct(test_id, category, fixture_id, fixture_mode): test of a board. With a single part, name it instead of fixture_id, such as profiler=")
     config.stash[RESULTS], config.stash[LEFT_OUT] = [], []
+    config.stash[STARTED] = (datetime.now().astimezone(), time.monotonic())
     registry.clear()
     for path in sorted(Path(__file__).with_name("fixtures").glob("fixture_*.py")):
         module = importlib.import_module(f"fixtures.{path.stem}")
@@ -219,18 +226,39 @@ def pytest_terminal_summary(terminalreporter, config):
             terminalreporter.write_line(f"  {name} {value}")
 
 
+def _save(results: list[dict], run: str | Path) -> None:
+    for result in results:
+        output = result.pop("output")
+        path = Path(f"{run}-test-{result['test_id']}.json")
+        for number, entry in enumerate(result["sub_tests"], 1):
+            if svg := entry.pop("svg"):
+                entry["capture"] = f"{path.stem}-{number}.svg"
+                path.with_name(entry["capture"]).write_text(svg, encoding="utf-8")
+            if waves := entry.pop("vcd"):
+                entry["waveform"] = f"{path.stem}-{number}.vcd"
+                path.with_name(entry["waveform"]).write_text(waves, encoding="ascii")
+        path.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
+        _write_log(path.with_suffix(".log"), result, output)
+
+
 def pytest_sessionfinish(session):
-    """In a pipeline, save each result next to the other files of this repetition."""
+    """In a pipeline, save each result next to the other files of this repetition. Without one, make a result folder for them."""
+    results, started = session.config.stash[RESULTS], session.config.stash[STARTED]
     if run := os.environ.get("RUN_PREFIX"):
-        for result in session.config.stash[RESULTS]:
-            output = result.pop("output")
-            path = Path(f"{run}-test-{result['test_id']}.json")
-            for number, entry in enumerate(result["sub_tests"], 1):
-                if svg := entry.pop("svg"):
-                    entry["capture"] = f"{path.stem}-{number}.svg"
-                    path.with_name(entry["capture"]).write_text(svg, encoding="utf-8")
-                if waves := entry.pop("vcd"):
-                    entry["waveform"] = f"{path.stem}-{number}.vcd"
-                    path.with_name(entry["waveform"]).write_text(waves, encoding="ascii")
-            path.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
-            _write_log(path.with_suffix(".log"), result, output)
+        _save(results, run)
+    elif results and "RUN_DIR" not in os.environ:  # a pipeline sets it also for tests whose results do not count
+        try:
+            if saved := direct_tests.begin(results, started):
+                _save(results, saved[1])
+                session.config.stash[SAVED] = direct_tests.finish(*saved, results, time.monotonic() - started[1])
+        except (ToolError, OSError) as exc:  # no settings, as in the source of this server: the tests count, not their folder
+            print(f"\nThe results are not saved: {exc}", file=sys.stderr)
+
+
+@pytest.hookimpl(tryfirst=True)
+def pytest_unconfigure(config):
+    """Everything is printed, and the answer comes from the terminal, not from pytest."""
+    if name := config.stash.get(SAVED, ""):
+        if capture := config.pluginmanager.getplugin("capturemanager"):
+            capture.suspend_global_capture(in_=True)
+        direct_tests.offer(name)

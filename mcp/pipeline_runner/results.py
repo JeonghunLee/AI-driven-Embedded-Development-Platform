@@ -176,10 +176,10 @@ class ResultFolder:
             with suppress(OSError):  # not empty
                 self.path.rmdir()
 
-    def add_run(self) -> Path:
-        """Return the start of all files of the next repetition: <RUN_ID>/run-001. See run_file."""
+    def add_run(self, started: tuple[datetime, float] | None = None) -> Path:
+        """Return the start of all files of the next repetition: <RUN_ID>/run-001. See run_file. started: it began earlier, at this time."""
         self.reserve()
-        self._begin = (datetime.now().astimezone(), time.monotonic())
+        self._begin = started or (datetime.now().astimezone(), time.monotonic())
         if not self._started:
             self._first = self._begin
         self._started += 1

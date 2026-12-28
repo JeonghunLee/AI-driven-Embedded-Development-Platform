@@ -3,6 +3,7 @@
   lnxdev-cli publish                 only show which results are not on GitHub yet
   lnxdev-cli publish RUN_ID ...      send these results
   lnxdev-cli publish --latest 5      send the newest 5 that are not there yet
+  lnxdev-cli publish --choose        show them with numbers, and ask which ones to send
 
 The repository can be public. publish_details of [db_branch] in server.toml decides about logs and error lines.
 """
@@ -95,17 +96,18 @@ def _missing(results: Path, published: set[str]) -> list[Path]:
     return jobs
 
 
-def _show(jobs: list[Path]) -> None:
+def _show(jobs: list[Path], numbers: bool = False) -> None:
     if not jobs:
         print("All results are on GitHub.")
         return
     print(f"{len(jobs)} results are only on this server. The newest ones:\n")
-    for job in jobs[:SHOWN]:
+    for number, job in enumerate(jobs[:SHOWN], 1):
         data = json.loads((job / "report.json").read_text(encoding="utf-8"))
         statistics = data["statistics"]
         tests = f", {_asked_test(data)}" if data["pipeline"] == TEST_JOB else ""
-        print(f"  {'failed' if statistics['failed_runs'] else 'passed'}  {job.name}{tests}, {data['board']}: {statistics['failed_runs']} of {statistics['runs']} runs failed")
-    print(f"\nTo send one: {db_branch.COMMAND} <RUN_ID>. To send the newest 5: {db_branch.COMMAND} --latest 5")
+        print(f"{f'  {number:2}' if numbers else ''}  {'failed' if statistics['failed_runs'] else 'passed'}  {job.name}{tests}, {data['board']}: {statistics['failed_runs']} of {statistics['runs']} runs failed")
+    if not numbers:
+        print(f"\nTo send one: {db_branch.COMMAND} <RUN_ID>. To send the newest 5: {db_branch.COMMAND} --latest 5")
 
 
 def _send(jobs: list[Path], results: Path, repository: str) -> int:
@@ -131,6 +133,40 @@ def _send(jobs: list[Path], results: Path, repository: str) -> int:
     return WRONG if wrong else 0
 
 
+def _choose(jobs: list[Path]) -> list[Path]:
+    """Ask for the numbers of the list. Enter sends nothing."""
+    while jobs:
+        try:
+            words = input("\nNumbers to send, such as 1 3 (Enter: nothing). The repository can be public: ").replace(",", " ").split()
+        except EOFError:
+            return []
+        if all(word.isascii() and word.isdigit() and 1 <= int(word) <= min(len(jobs), SHOWN) for word in words):
+            return [jobs[number] for number in sorted({int(word) - 1 for word in words})]
+        print(f"Only numbers from 1 to {min(len(jobs), SHOWN)}.")
+    return []
+
+
+def ask(name: str) -> bool:
+    """Ask a person in a terminal whether to publish a result. Without a terminal or [db_branch], the answer is no."""
+    if not (sys.stdin.isatty() and sys.stdout.isatty()):
+        return False
+    try:
+        repository = load_db_branch_config().repository
+    except ToolError:
+        return False
+    try:
+        answer = input(f"\nShow {name} on GitHub? It goes to the DB Branch of {repository}, which can be public. [y/N] ")
+    except EOFError:
+        return False
+    return answer.strip().lower() in ("y", "yes")
+
+
+def send(name: str) -> int:
+    """Publish one stored result, and print where it is."""
+    results = load_result_dir()
+    return _send([find_job(results, name)], results, load_db_branch_config().repository)
+
+
 def _count(text: str) -> int:
     if not 1 <= (number := int(text)) <= 100:
         raise ValueError
@@ -141,9 +177,10 @@ def main() -> int:
     parser = argparse.ArgumentParser(prog=program("lnxdev-cli publish"), description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("run_ids", nargs="*", metavar="RUN_ID", help="name of a result folder (default: only show what is missing on GitHub)")
     parser.add_argument("-l", "--latest", type=_count, metavar="N", help="send the newest N results that are not there yet, from 1 to 100 (default: none)")
+    parser.add_argument("--choose", action="store_true", help="ask which results to send (default: only show them)")
     arguments = parser.parse_args()
-    if arguments.run_ids and arguments.latest:
-        parser.error("give RUN_IDs or --latest, not both")
+    if sum(map(bool, (arguments.run_ids, arguments.latest, arguments.choose))) > 1:
+        parser.error("give RUN_IDs, --latest, or --choose, only one of them")
     show_command()
     try:
         settings, results = load_db_branch_config(), load_result_dir()
@@ -153,8 +190,9 @@ def main() -> int:
         if not arguments.run_ids:
             jobs = _missing(results, published)
             if not arguments.latest:
-                _show(jobs)
-                return 0
+                _show(jobs, arguments.choose)
+                chosen = _choose(jobs) if arguments.choose else []
+                return _send(chosen, results, settings.repository) if chosen else 0
             return _send(jobs[: arguments.latest], results, settings.repository)
         jobs = []
         for name in dict.fromkeys(arguments.run_ids):

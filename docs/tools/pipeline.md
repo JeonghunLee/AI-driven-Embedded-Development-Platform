@@ -628,7 +628,7 @@ lnxdev-cli run PL-hello -t 480     # again and again for 480 minutes, for exampl
 | `-m hil` | What the pipeline sets | `mock` or `hil`, for a pipeline that uses `$FIXTURE_MODE` |
 | `--test-id CT-UART-001` | What the pipeline sets | Only this test, for a pipeline that uses `$TEST_ID` |
 | `--worktree NAME` | None | Name of the folder, only for a pipeline whose `directory` has `{worktree}` |
-| `--publish` | Off | Shows the result on this site, which is **public**, see [Execution Results](../tests/index.md) |
+| `--publish`, `--no-publish` | Asks in a terminal, else off | Shows the result on this site, which is **public**, see [Execution Results](../tests/index.md) |
 | `--approved` | Off: it asks | For real hardware without a terminal, only after the user has approved it |
 | `--json` | Off: text | Prints the result as JSON |
 

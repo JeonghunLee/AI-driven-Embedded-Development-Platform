@@ -1,0 +1,13 @@
+{
+    // VS Code settings of the development server. The installation writes this file into ~/workspace/.vscode/settings.json on the server.
+    // The flask symbol (Testing) shows the tests of the boards. They run in the Python of the installed server, in mock mode.
+    "python.defaultInterpreterPath": "${env:HOME}/.local/share/lnxdev-mcp/bin/python",
+    "python.testing.pytestEnabled": true,
+    "python.testing.unittestEnabled": false,
+    "python.testing.pytestArgs": ["mcp/pytest/test_cases"],
+    // Large folders that change often
+    "files.watcherExclude": {
+        "**/mcp/tools/**": true,
+        "**/result/**": true
+    }
+}

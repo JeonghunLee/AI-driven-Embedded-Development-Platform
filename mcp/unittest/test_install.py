@@ -75,6 +75,12 @@ def test_install_and_update(install):
     (workspace / "project-main/hello.elf").write_bytes(b"\x7fELF\x01" + bytes(13) + b"\x28\x00")
     subprocess.run(pytest_command, cwd=workspace / "project-main", check=True, env={**os.environ, "HOME": str(home)})
 
+    (report,) = (workspace / "result").glob("*/*-board-test/report.json")  # of the tests above, which no pipeline has started
+    assert json.loads(report.read_text())["fixture_mode"] == "mock"
+    settings = json.loads(re.sub(r"(?m)^\s*//.*$", "", (workspace / ".vscode/settings.json").read_text()))
+    assert (workspace / settings["python.testing.pytestArgs"][0]).is_dir()
+    assert Path(settings["python.defaultInterpreterPath"].replace("${env:HOME}", str(home))).exists()
+
     tasks = workspace / ".vscode/tasks.json"
     text = tasks.read_text()
     data = json.loads(re.sub(r"(?m)^\s*//.*$", "", text))  # VS Code allows comments, JSON does not

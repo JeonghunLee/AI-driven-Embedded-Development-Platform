@@ -220,13 +220,29 @@ They use the installed server. Run them in the window **on the server**, in whic
 | `Main MCP: Restart` | Restarts the Main MCP, for example after a change of `lock_dir`. It refuses while a job uses something | `lnxdev-cli server restart` |
 | `Main MCP: Log` | Only shows the last 50 messages of the Main MCP. It starts nothing: the Main MCP starts by itself with the server | `lnxdev-cli server log` |
 | `CLI: List` | Shows all [pipelines](tools/pipeline.md) with their steps, `CI_ID`s, `CD_ID`s, [tests](pytest_framework.md), and your own groups | `lnxdev-cli list` |
-| **`CLI: Run`** | Asks for an ID and the number of runs, and runs it. Tests run without hardware (`mock`) | `lnxdev-cli run PL-hello` |
+| **`CLI: Run`** | Asks for an ID and the number of runs, and runs it. Tests run without hardware (`mock`). At the end it asks whether to [show the result on GitHub](tests/index.md#send-a-result-later) | `lnxdev-cli run PL-hello` |
 | `Project: State`, `Create Git`, `Clone from GitHub` | Shows whether the source of your board is in Git, and [puts it there](specification/cli.md#lnxdev-cli-project) | `lnxdev-cli project` |
 | `Project: Source Changes`, `Changes in a Build` | Shows [what is changed](code-modification/source-changes.md) in the source now, or in a build | `lnxdev-cli patch changes` |
-| `Results: Not on GitHub`, `Publish` | Shows which results are only on this server, and [sends one](tests/index.md#send-a-result-later) to the site | `lnxdev-cli publish` |
+| `Results: Not on GitHub` | Shows which results are only on this server | `lnxdev-cli publish` |
+| **`Results: Publish`** | Shows the same list with numbers, and [sends those](tests/index.md#send-a-result-later) that you choose | `lnxdev-cli publish --choose` |
 | `Patch: List`, `Approve` | Shows the [patches](code-modification/patch.md) that wait, and approves one | `lnxdev-cli patch list` |
 
 `CLI: Run` is a command, so it [comes last](tools/device-locks.md#commands-come-last): it stops when an AI agent or a GitHub issue needs its board. If the board is in use, it says [by whom and since when](specification/cli.md#if-something-is-in-use).
+
+### Tests in the Testing View
+
+The installation also writes `~/workspace/.vscode/settings.json`. In the window **on the server**, the flask symbol (**Testing**) then shows all [tests of the boards](pytest_framework.md), and a click runs one, a file, or all of them:
+
+| Question | Answer |
+|---|---|
+| **What do I need?** | The extension **Python** of Microsoft, installed on the server: `Install in SSH: dev-server` |
+| Which Python? | That of the installed server, `~/.local/share/lnxdev-mcp/bin/python`. Nothing else has to be installed |
+| With real hardware? | No, all tests run as `mock`. For `hil`, ask the AI agent, or use a [GitHub issue](tools/repeat-tests.md) |
+| Where is the result? | In `~/workspace/result` with a `RUN_ID`, as after every other run |
+| **How does it get to GitHub?** | VS Code gives pytest no terminal, so nobody can answer a question there. **Python Test Log** in **Output** shows the `RUN_ID`; send it with the task `Results: Publish` |
+
+!!! tip "The view is empty"
+    Select **Refresh Tests** at the top of the view, or reload the window. If you have a `settings.json` of your own, the installation keeps it: copy the lines from `scripts/server_settings.json` of this repository.
 
 ### Documentation Tasks
 
