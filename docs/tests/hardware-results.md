@@ -3,7 +3,7 @@
 <br/>
 
 !!! abstract "Hardware Results"
-    The checks of each design, by `HW_ID`. The number is the version, so two rows of the same design show whether the newer one is better.
+    The checks of each design, by `HW_ID`. The number is the version, so two rows of the same design show whether the newer one is better. A `DV_ID` reads only the files of the design, so it finds a mistake **before the board is built**.
     Go Back to the [Execution Results](index.md) · [Hardware Verification](../hardware/overview.md) · [All IDs](../ids.md)
 
 ??? question "GitHub Issue and Local: is a job listed twice?"
@@ -54,7 +54,7 @@
 ??? info "About this table"
     The latest 30, the newest first. A job that has checked several designs has one row for each.
 
-    Calculations that belong to no design are only in the [CT Results](pytest-results.md). Results with the [former names](../hardware/overview.md#former-names) are there as well.
+    **No design**: a `DV_ID` that belongs to no `HW_ID`, such as a calculation. Every `DV_ID` is on this page, and none in the [CT Results](pytest-results.md).
 
 ## Explanations
 

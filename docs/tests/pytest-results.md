@@ -3,8 +3,16 @@
 <br/>
 
 !!! abstract "CT Results"
-    Continuous Testing (**CT**) with Pytest: tests of a **board** (`BOARD_ID`) and its instruments, one test or a group, once or repeatedly.
+    Continuous Testing (**CT**) with Pytest: tests of a **board** (`BOARD_ID`) and its instruments, one test or a group, once or repeatedly. The checks of a design (`DV_ID`) are not here, but in the [Hardware Results](hardware-results.md).
     Go Back to the [Execution Results](index.md) · [CI/CD Results](ci-cd-results.md) · [Pipeline Results](pipeline-results.md)
+
+??? question "Why is there no DV_ID here?"
+    | | `CT_ID` | `DV_ID` |
+    |---|---|---|
+    | **Tests** | A **board** with its firmware | A **design**: its circuit diagram, layout, or FPGA logic |
+    | **Needs** | The real board (`hil`), or an imitated one (`mock`) | Only the files of the design, also before the board is built |
+    | **Finds** | A mistake in the firmware or on the board | A mistake in the hardware, before you pay for it |
+    | **Results** | This page | [Hardware Results](hardware-results.md), by `HW_ID` |
 
 ??? question "GitHub Issue and Local: is a job listed twice?"
     | Table | Which jobs | Listed twice |

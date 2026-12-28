@@ -15,9 +15,9 @@
 | **[All Servers](remote-server.md)** | Each server with its DB Branch. One page for each server, with all kinds of results below as tabs, and what the server is: operating system, boards, equipment, and programs |
 | **[Pipeline Results](pipeline-results.md)** | Several steps in order, such as build, flash, and test, by `PIPELINE_ID` |
 | **[CI/CD Results](ci-cd-results.md)** | Builds and what is on the boards, by `CI_ID` and `CD_ID` |
-| **[CT Results](pytest-results.md)** | Tests of a board and its instruments with Pytest, by `CT_ID` |
+| **[CT Results](pytest-results.md)** | Tests of a board and its instruments with Pytest, by `CT_ID`. No `DV_ID`: these are in the Hardware Results |
 | **[Patch Results](patch-results.md)** | Patches of the target source, with the test that has found the bug and the analysis, by `PATCH_ID` |
-| **[Hardware Results](hardware-results.md)** | Checks of each version of a design, by `HW_ID` |
+| **[Hardware Results](hardware-results.md)** | Checks of each version of a design, by `HW_ID`, with every `DV_ID` |
 
 Each result names its **`BOARD_ID`**, the equipment, the mode (`mock` or `hil`), the tested commit, and **when it ran and how long**, and leads back to these pages.
 

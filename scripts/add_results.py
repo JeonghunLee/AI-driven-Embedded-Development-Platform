@@ -228,6 +228,27 @@ def build_links(data: dict) -> str:
     return ", ".join(f"[{name}]({data['server']}/{data['run_id']}.md)" for name in names) or "-"
 
 
+def ct_only(data: dict) -> dict | None:
+    """Return a job with only its tests of a board, or None without one. A DV_ID checks the files of a design, so it is only in Hardware Results."""
+    asked, tests = [name for name in (data.get("test_id") or "").split(",") if name], data.get("tests") or {}
+    if not any(name.startswith("DV-") for name in [*asked, *tests]):
+        return data
+    left, names = {name: test for name, test in tests.items() if not name.startswith("DV-")}, [name for name in asked if not name.startswith("DV-")]
+    if not (left or names and not tests):
+        return None
+    statistics = data["statistics"] | ({"failed_runs": max(test["failed"] for test in left.values())} if left else {})
+    return data | {"tests": left, "statistics": statistics} | ({"test_id": ",".join(names)} if asked else {})
+
+
+def jobs_of(results: list[dict], kind: str) -> list[dict]:
+    """Return the jobs for the page CT Results or Pipeline Results, the newest first. CT Results also have the tests that ran inside a pipeline."""
+    if kind == "test":
+        results = [job for data in results if (kind_of(data) == kind or data.get("tests")) and (job := ct_only(data))]
+    else:
+        results = [data for data in results if kind_of(data) == kind]
+    return sorted(results, key=lambda data: data["run_id"], reverse=True)
+
+
 def result_rows(results: list[dict], kind: str, known: dict[str, str]) -> list[str]:
     rows = []
     for data in results:
@@ -251,7 +272,7 @@ def result_rows(results: list[dict], kind: str, known: dict[str, str]) -> list[s
 
 def files_of(data: dict, name: str) -> dict[str, str]:
     """Return the names of the log and the JSON file of a test: its own, or in older results those of the step that has run it."""
-    test = data["tests"][name]
+    test = data.get("tests", {}).get(name, {})
     if test.get("json"):
         return test
     return next((step for step in reversed(data.get("last_run", [])) if name in step.get("tests", ()) and step.get("json")), {})
@@ -327,17 +348,14 @@ def continuous_table(results: list[dict], kind: str, known: dict[str, str]) -> s
         (data, board, f"[{re.sub(r'[|<>`]', ' ', name)}]({address})", mode, runs, "passed" if passed else "failed")
         for (name, mode, board, _), (data, passed, address, runs) in sorted(found.items(), key=lambda entry: entry[0])
     ]
-    return statistics_table("CT_ID or DV_ID" if kind == "test" else "PIPELINE_ID", rows)
+    return statistics_table("CT_ID" if kind == "test" else "PIPELINE_ID", rows)
 
 
 def result_parts(results: list[dict], kind: str, known: dict[str, str], servers: dict[str, dict]) -> dict[str, str]:
-    """Return the tables of the page CT Results or Pipeline Results, by the names of their markers.
-
-    CT Results also have the tests that ran inside a pipeline.
-    """
-    own = sorted((data for data in results if kind_of(data) == kind or kind == "test" and data.get("tests")), key=lambda data: data["run_id"], reverse=True)
+    """Return the tables of the page CT Results or Pipeline Results, by the names of their markers."""
+    own = jobs_of(results, kind)
     issues, local = [data for data in own if issue_of(data) is not None], [data for data in own if issue_of(data) is None]
-    name, columns = "CT_ID or DV_ID | PIPELINE_ID" if kind == "test" else "PIPELINE_ID | CI_ID, CD_ID | CT_ID or DV_ID", "Mode | Result | Failed runs | DB Branch | Log, JSON |"
+    name, columns = "CT_ID | PIPELINE_ID" if kind == "test" else "PIPELINE_ID | CI_ID, CD_ID | CT_ID or DV_ID", "Mode | Result | Failed runs | DB Branch | Log, JSON |"
     rows = result_rows(issues, kind, known)
     return {
         "issue-continuous-table": continuous_table(issues, kind, known),
@@ -429,17 +447,27 @@ HW_KINDS = {"ERC": "ERC", "DRC": "DRC", "SIM": "Simulation", "RTL": "RTL", "HIL"
 
 
 def hw_tests(data: dict) -> list[tuple[str, str, str, bool]]:
-    """Return HW_ID, kind, DV_ID or CT_ID, and whether it has passed, for each test of a design, and of a real board for each design in it."""
-    found = []
-    for name, test in data.get("tests", {}).items():
+    """Return HW_ID, kind, DV_ID or CT_ID, and whether it has passed, for each test of a design, and of a real board for each design in it.
+
+    A DV_ID without a design has "" as its HW_ID: it is on no other page.
+    """
+    found, asked = [], data.get("test_id") or ""
+    ended_before = {asked: {"passed": 0, "failed": 1}} if re.fullmatch(r"DV-[A-Z]+-\d{3}", asked) and data["statistics"]["failed_runs"] else {}
+    for name, test in (data.get("tests") or ended_before).items():
         kind = name.split("-")[1] if name.startswith("DV-") else "HIL" if test.get("mode") == "hil" else ""
         if kind in HW_KINDS and (test["passed"] or test["failed"]):
             names = test.get("hw_ids", [test.get("hw_id", "")])  # until version 0.14 a board had only one
-            found += [(hw_id, kind, name, not test["failed"]) for hw_id in names if HW_ID.fullmatch(hw_id)]
+            designs = [hw_id for hw_id in names if HW_ID.fullmatch(hw_id)] or ([""] if name.startswith("DV-") else [])
+            found += [(hw_id, kind, name, not test["failed"]) for hw_id in designs]
     return found
 
 
 HW_COLUMNS = "BOARD_ID | HW_ID | DV_ID or CT_ID | Result | Tests passed | DB Branch | Log, JSON |"
+
+
+def hw_link(hw_id: str, data: dict) -> str:
+    """Link a design to the job that has checked it."""
+    return f"**[{hw_id or 'No design'}]({data['server']}/{data['run_id']}.md)**"
 
 
 def boards_of_designs(servers: dict[str, dict]) -> dict[tuple[str, str], str]:
@@ -455,6 +483,8 @@ def boards_of_designs(servers: dict[str, dict]) -> dict[tuple[str, str], str]:
 
 def board_of_design(data: dict, hw_id: str, known: dict[str, str], boards: dict[tuple[str, str], str]) -> str:
     """Return the board with this design, or that it is only a design until now. A test with real hardware names its board itself."""
+    if not hw_id:
+        return "-"
     real = data["board"].partition(" ")
     board = boards.get((known.get(data["server"], data["server"]), hw_id)) or (real[2] if real[0] == "HIL" else "")
     return board_link(data | {"target_board": board}, known) if board else design_link(hw_id) or NOT_BUILT
@@ -466,7 +496,7 @@ def hw_rows(data: dict, known: dict[str, str], boards: dict[tuple[str, str], str
     for hw_id, _, name, passed in hw_tests(data):
         jobs.setdefault(hw_id, {})[name] = passed
     return [
-        f"| {when(data)} | {board_of_design(data, hw_id, known, boards)} | **[{hw_id}]({data['server']}/{data['run_id']}.md)** | {test_links(data, passes)} | **{'passed' if all(passes.values()) else 'failed'}** "
+        f"| {when(data)} | {board_of_design(data, hw_id, known, boards)} | {hw_link(hw_id, data)} | {test_links(data, passes)} | **{'passed' if all(passes.values()) else 'failed'}** "
         f"| {sum(passes.values())} of {len(passes)} | {branch_link(data)} | {job_cells(data, passes)} |"
         for hw_id, passes in sorted(jobs.items())
     ]
@@ -482,7 +512,8 @@ def hw_state(results: list[dict], known: dict[str, str], boards: dict[tuple[str,
             if places.get(key, "Not ").startswith("Not "):  # an older job can be the one with the real board
                 places[key] = board_of_design(data, hw_id, known, boards)
             newest.setdefault(key, data)
-            counts[key] += data["tests"][name]["passed"] + data["tests"][name]["failed"]
+            test = data.get("tests", {}).get(name)
+            counts[key] += test["passed"] + test["failed"] if test else data["statistics"]["runs"]  # without a test, the job has ended before it
             state.setdefault(key, {}).setdefault(kind, {}).setdefault(name, passed)
 
     def cell(tests: dict[str, bool]) -> str:
@@ -492,7 +523,7 @@ def hw_state(results: list[dict], known: dict[str, str], boards: dict[tuple[str,
     if not state:
         return "There are no results yet."
     rows = [
-        f"| {date_of(newest[key])} | {plain(places[key])} | **[{key[0]}]({newest[key]['server']}/{newest[key]['run_id']}.md)** | {' | '.join(cell(kinds.get(kind, {})) for kind in HW_KINDS)} "
+        f"| {date_of(newest[key])} | {plain(places[key])} | {hw_link(key[0], newest[key])} | {' | '.join(cell(kinds.get(kind, {})) for kind in HW_KINDS)} "
         f"| **{counts[key]}** | {branch_link(newest[key])} |"
         for key, kinds in newest_first(sorted(state.items(), key=lambda entry: entry[0]), lambda entry: newest[entry[0]])
     ]
@@ -922,7 +953,7 @@ def server_results(server: str, results: list[dict], known: dict[str, str], patc
     own = sorted((data for data in results if known.get(data["server"], data["server"]) == server), key=lambda data: data["run_id"], reverse=True)
 
     def jobs(kind: str, names: str) -> list[tuple[str, str]]:
-        some = [data for data in own if kind_of(data) == kind or kind == "test" and data.get("tests")]
+        some = jobs_of(own, kind)
         if not some:
             return []
         rows = result_rows(some[:RECENT], kind, known)
@@ -936,7 +967,7 @@ def server_results(server: str, results: list[dict], known: dict[str, str], patc
     tabs = [
         ("Pipeline Results", "pipeline-results.md", jobs("pipeline", "PIPELINE_ID | CI_ID, CD_ID | CT_ID or DV_ID")),
         (CI_CD_TITLE, CI_CD_PAGE, [*statistics(built, lambda jobs: ci_cd_state(jobs, known)), (f"Latest {len(recent)} of {len(built)} jobs", _table(f"| Date, Total Time | {CI_CD_COLUMNS}", recent))] if built else []),
-        ("CT Results", "pytest-results.md", jobs("test", "CT_ID or DV_ID | PIPELINE_ID")),
+        ("CT Results", "pytest-results.md", jobs("test", "CT_ID | PIPELINE_ID")),
         ("Patch Results", PATCH_PAGE, [("State today", patch_parts(mine, own, known, {})["continuous-table"].replace("](#", f"]({PATCH_PAGE}#"))] if mine else []),
         ("Hardware Results", HW_PAGE, [*statistics(hardware, lambda jobs: hw_state(jobs, known, boards)), ("Latest jobs", _table(f"| Date, Total Time | {HW_COLUMNS}", designs))] if hardware else []),
     ]
