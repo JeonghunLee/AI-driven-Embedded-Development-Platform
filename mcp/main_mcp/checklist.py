@@ -21,6 +21,7 @@ MENU_FOLDERS = ("/etc/xdg/menus", "/usr/share/desktop-directories")  # WaveForms
 PCB_TOOLS = "lnxdev-cli install"
 SIZES = {  # of the commands that install the tools of this server
     f"{PCB_TOOLS} esp-idf": "5 GB, about 4 minutes", f"{PCB_TOOLS} copper": "230 MB", f"{PCB_TOOLS} boards": "90 MB, needs KiCad and copper",
+    f"{PCB_TOOLS} wifi-sniffer": "20 MB, only the source",
     f"{PCB_TOOLS} gnuradio": "2.4 GB", f"{PCB_TOOLS} openems": "4 GB, is built here, takes long", f"{PCB_TOOLS} xyce": "4 GB with its libraries, is built here, takes long",
     "lnxdev-cli report install": "160 MB",
 }  # fmt: skip
@@ -132,6 +133,14 @@ def _installed(name: str) -> Callable[[], bool]:
     return lambda: bool(find(name))
 
 
+def _esp32(entry: DeviceEntry) -> bool:
+    return bool(entry.esptool) or "esp32" in f"{entry.target} {entry.openocd}".lower()
+
+
+def _sniffer() -> bool:
+    return (load_tools_dir() / "wifisniffer" / "CMakeLists.txt").is_file()
+
+
 def _design(name: str) -> Callable[[], bool]:
     """Is the design of a reference board there? Without it, its tests are skipped."""
     return lambda: (load_tools_dir() / "boards" / name / "board.kicad_pcb").is_file()
@@ -157,7 +166,9 @@ ITEMS = [
     Item("Base", "pandoc", "Reports as Word and other files", how="lnxdev-cli report install"),
     Item("Virtual board", "qemu-system-arm", "Virtual Cortex-M3 board", "qemu-system-arm"),
     Item("Virtual board", "arm-none-eabi-as", "Its example firmware", "binutils-arm-none-eabi"),
-    Item("ESP32", "idf.py", "Build, flash, and debug an ESP32, also the virtual one", how="lnxdev-cli install esp-idf"),
+    Item("ESP32", "idf.py", "Build, flash, and debug an ESP32, also the virtual one", how="lnxdev-cli install esp-idf",
+         needed=lambda: bool(find("idf.py")) or _any_device(_esp32)()),
+    Item("ESP32", "wifisniffer", "Firmware for an ESP32-S3 that listens to the Wi-Fi of a board", how="lnxdev-cli install wifi-sniffer", find=_sniffer, needed=_sniffer),
     Item("Real board", "openocd", "Flash and debug through JTAG or SWD", "openocd"),
     Item("Real board", "lsusb", "Is the USB device connected?", "usbutils"),
     Item("Real board", "setfacl", "Allow one user to use a device", "acl"),

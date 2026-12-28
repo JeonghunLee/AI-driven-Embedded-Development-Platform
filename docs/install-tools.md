@@ -261,14 +261,21 @@ Every package is in one of these files, so a new server gets the same ones:
 What shall be installed?
 
    1  Packages: gtkwave fio (asks for your password)
-   2  idf.py: lnxdev-cli install esp-idf (5 GB, about 4 minutes)
-   3  fasthenry, fastcap, pcb-python: lnxdev-cli install copper (230 MB)
-   4  gnuradio-python: lnxdev-cli install gnuradio (2.4 GB)  (only if you want it)
+   2  fasthenry, fastcap, pcb-python: lnxdev-cli install copper (230 MB)
+   3  idf.py: lnxdev-cli install esp-idf (5 GB, about 4 minutes)  (only if you want it)
+   4  wifisniffer: lnxdev-cli install wifi-sniffer (20 MB, only the source)  (only if you want it)
 
-Numbers such as "1 3", Enter for 1 to 3, 0 for nothing:
+Numbers such as "1 3", Enter for 1 to 2, 0 for nothing:
 ```
 
-**Enter** installs everything that is missing, without the large tools that your settings do not need. In a script, without a terminal, it does the same.
+**Enter** installs everything that is missing, without the tools that your settings do not need. In a script, without a terminal, it does the same.
+
+| Only if you want it | It becomes `MISSING`, and Enter installs it too |
+|---|---|
+| ESP-IDF | When an ESP32 is in your [settings](workspace.md#automate-a-board), also a virtual one |
+| Wi-Fi sniffer, GNU Radio, openEMS, Xyce | Never: choose its number |
+
+The Wi-Fi sniffer brings only the source of its firmware. Writing it to the ESP32-S3 replaces the firmware there, so you do that yourself.
 
 <!-- tools:own -->
 
@@ -276,6 +283,7 @@ Numbers such as "1 3", Enter for 1 to 3, 0 for nothing:
 |---|---|---|---|
 | **Base** | `pandoc` | Reports as Word and other files | `lnxdev-cli report install` |
 | **ESP32** | `idf.py` | Build, flash, and debug an ESP32, also the virtual one | `lnxdev-cli install esp-idf` |
+|  | `wifisniffer` | Firmware for an ESP32-S3 that listens to the Wi-Fi of a board | `lnxdev-cli install wifi-sniffer` |
 | **Test tools** | `usbmon` | USB transfers; the kernel must have it | `sudo modprobe usbmon` |
 | **FPGA tools** | `cocotb` | Python part of the same simulation | It comes with the server, by the task Setup-2: Install on Server |
 | **PCB tools** | `fasthenry` | Resistance and inductance of a track | `lnxdev-cli install copper` |

@@ -70,6 +70,18 @@ def test_the_design_of_a_reference_board(monkeypatch, tmp_path):
     assert [item.find() for item in designs] == [False, True]
 
 
+@pytest.mark.parametrize(("entry", "state"), [
+    ({"target": "qemu-mps2-an385"}, NOT_NEEDED), ({"target": "qemu-esp32"}, MISSING), ({"esptool": "esp32s3"}, MISSING), ({"openocd": "BD-ESP32.cfg"}, MISSING),
+])  # fmt: skip
+def test_esp_idf_only_with_an_esp32_in_the_settings(monkeypatch, tmp_path, entry, state):
+    board = DeviceEntry("Board", entry.get("target"), None, 0, None, openocd=entry.get("openocd"), esptool=entry.get("esptool"))
+    monkeypatch.setattr(checklist, "load_config", lambda: SimpleNamespace(devices={"BD-A": board}))
+    monkeypatch.setattr(checklist, "load_tools_dir", lambda: tmp_path)
+    monkeypatch.setattr(checklist, "find", lambda name: None)
+    states = {item.name: checklist.check(item) for item in checklist.ITEMS if item.group == "ESP32"}
+    assert states == {"idf.py": state, "wifisniffer": NOT_NEEDED}
+
+
 def test_install_only_missing_packages(items, monkeypatch, capsys):
     started = []
     monkeypatch.setattr(checklist.shutil, "which", lambda name: name)
