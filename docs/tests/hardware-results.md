@@ -38,7 +38,7 @@
 <!-- continuous-table -->
 
 ??? info "About this table"
-    One row for each version of a design on a server, sorted by its board. The newest result of each test counts, also when an issue has asked for it. A failed cell leads to the job that has failed.
+    One row for each version of a design on a server, the newest first. The newest result of each test counts, also when an issue has asked for it. A failed cell leads to the job that has failed.
 
 ### Recent Hardware
 
@@ -56,6 +56,7 @@
 ??? info "Terms"
     | Column | Meaning |
     |---|---|
+    | **Date, Total Time** | The first column: the newest is at the top. When the job started, and how long all of its runs took. *about*: an older result, for which only the times of the steps are known. If a GitHub issue has asked for the job, its number is below |
     | **BOARD_ID** | The board that has this design, from `hw_ids` in `devices.toml`, or from `board` in [`hw_ids.toml`](../hardware/overview.md#hw_id-versions-of-a-design). *Only its design*: only its files were checked, because the board is not here, such as the EVM `BD-AM62A7` of TI, or not built yet, such as `BD-AM62A7-Own` |
     | **HW_ID** | The design in this board, with its version: a PCB, a module, or the logic of an FPGA |
     | **ERC** | Electrical Rule Check of the circuit diagram, `DV-ERC-*` |
@@ -63,7 +64,6 @@
     | **Simulation** | The circuit and its tracks, `DV-SIM-*` |
     | **RTL** | The logic of an FPGA, `DV-RTL-*` |
     | **Real Board (HIL)** | Tests with `hil` on a board that names this version in `hw_ids` of `devices.toml`. They count for every design in the board |
-    | **Date, Total Time** | When the job started, and how long all of its runs took. *about*: an older result, for which only the times of the steps are known |
     | **Server, DB Branch** | Where the job ran, with a link to the page of this server, and the report on the [DB Branch](index.md#db-branches) |
     | **Log, JSON** | What the job has written, and its result for programs. `9 Logs` leads to the table with the log of each test |
     | `-` | There is no such test for this design, or it has not run yet |

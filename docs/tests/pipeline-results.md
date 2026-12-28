@@ -56,6 +56,7 @@
 ??? info "Terms"
     | Term | Meaning |
     |---|---|
+    | **Date, Total Time** | The first column: the newest is at the top. When the job started, with a link to its results, and how long all of its runs took. *about*: an older result, for which only the times of the steps are known. If a GitHub issue has asked for the job, its number is below |
     | **PIPELINE_ID** | The name of a pipeline: several steps that run one after another by themselves |
     | **CI_ID, CD_ID** | What the pipeline has [built and brought onto the board](ci-cd-results.md). `-` means that its steps build and flash without an ID, or not at all |
     | **CT_ID** | The [tests](pytest-results.md) inside the pipeline: one, many, or none. `-` means that its steps test the board directly |
@@ -64,7 +65,6 @@
     | **BOARD_ID** | The board that was tested |
     | **Mode** | `hil` (hardware in the loop) uses the real board, `mock` only imitates it |
     | **Latest Result** | `passed` or `failed` in the newest job |
-    | **Date, Total Time** | When the job started, with a link to its results, and how long all of its runs took. *about*: an older result, for which only the times of the steps are known |
     | **Execution Count** | How often it has run, in all results together |
     | **Failed runs** | How many of the runs of one job failed. One is enough for the result `failed` |
     | **Server, DB Branch** | Where the job ran, with a link to the page of this server, and the report on the [DB Branch](index.md#db-branches) |

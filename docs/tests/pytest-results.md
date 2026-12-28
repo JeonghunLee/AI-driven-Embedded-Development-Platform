@@ -56,13 +56,13 @@
 ??? info "Terms"
     | Term | Meaning |
     |---|---|
+    | **Date, Total Time** | The first column: the newest is at the top. When the job started, with a link to its results, and how long all of its runs took. *about*: an older result, for which only the times of the steps are known. If a GitHub issue has asked for the job, its number is below |
     | **CT_ID** | The name of a test, such as `CT-JTAG-001`. With `*`, it is a group of tests |
     | **PIPELINE_ID** | The [pipeline](pipeline-results.md) that ran the test as one of its steps. `-` means that the test ran alone |
     | **Category** | What a test looks at: `functional`, `communication`, `timing`, or `debug` |
     | **BOARD_ID** | The board that was tested. In *Continuous Tests*, the one of the newest job |
     | **Mode** | `hil` (hardware in the loop) uses the real board, `mock` only imitates it |
     | **Latest Result** | `passed` or `failed` in the newest job |
-    | **Date, Total Time** | When the job started, with a link to its results, and how long all of its runs took. *about*: an older result, for which only the times of the steps are known |
     | **Execution Count** | How often it has run, in all results together |
     | **Failed runs** | How many of the runs of one job failed. One is enough for the result `failed` |
     | **Server, DB Branch** | Where the job ran, with a link to the page of this server, and the report on the [DB Branch](index.md#db-branches) |

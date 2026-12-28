@@ -115,7 +115,8 @@ Every screen capture needs all of this:
 | Tables and lists may go inside a box | Indent them by 4 spaces like any other body text |
 | Put a file over ~30 lines in `??? example` | Keeps the page short; the reader opens it only when needed |
 | In `docs/tests/`, close every explanation with `???`; only `abstract`, `warning`, and `danger` stay open | The reader comes for the results, and opens a box with a click on its title |
-| In a table of results, put `Server, DB Branch` into one column and `Log, JSON` into the last one | Fewer columns fit on the page, and the files are always in the same place |
+| Begin a table of results with `Date, Total Time`, with the GitHub issue in the same cell if there is one, and sort it by this date | The newest result is what the reader looks for |
+| Put `Server, DB Branch` into one column, and `Log, JSON` into the last one | Fewer columns fit on the page, and the files are always in the same place |
 | In `docs/tests/`, the tables come first, and the explanations below them | The result must be visible without scrolling past a text |
 
 ---

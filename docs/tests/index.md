@@ -80,8 +80,8 @@ The answer to an issue also has **Request Latency** after the environment: how l
     | **Explanations** | The terms, the DB Branch, and the server: closed boxes that open with a click, because the tables come first |
 
     **All tables have their columns in the same order**, so you find a value in the same place:
-    `BOARD_ID` → the other IDs → Mode → Result → how many runs → Date, Total Time → **Server, DB Branch** → **Log, JSON**. Two links share one column, so the tables fit on the page, and the files are always in the last one.
-    Only a table of GitHub issues begins with the number of the issue, and a table of patches with the `PATCH_ID`.
+    **Date, Total Time** → `BOARD_ID` → the other IDs → Mode → Result → how many runs → **Server, DB Branch** → **Log, JSON**. Two links share one column, so the tables fit on the page, and the files are always in the last one.
+    The newest row is at the top. If a GitHub issue has asked for the job, its number is below the date; there is no column of its own for it. A table of patches has the `PATCH_ID` after the date.
 
 ??? tip "Two ways to the same results"
     **By kind:** the pages Pipeline, CI/CD, CT, Patch, and Hardware Results show all servers together. **By server:** its page shows only its own results, and you change the kind with the tabs.
