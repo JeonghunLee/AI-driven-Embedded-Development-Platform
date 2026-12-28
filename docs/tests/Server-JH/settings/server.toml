@@ -25,7 +25,7 @@ output_dir = "{result}/drafts"
 toolsets = ["issues"]
 
 [issues]
-repository = "JeonghunLee/MCP-based-Linux-Development-Server"
+repository = "JeonghunLee/AI-driven-Embedded-Development-Platform"
 pipelines = ["PL-server-check", "PL-hello", "PL-Sim-ESP32", "CI-ESP32-002", "CD-ESP32-002", "PL-ESP32-Full", "PL-ESP32-Check", "PL-ESP32-Profile", "PL-ESP32-Crash", "PL-ESP32-Radio"]
 repeat = 1
 most_repeats = 100
@@ -33,6 +33,6 @@ most_repeats = 100
 
 [db_branch]
 publish_details = true
-repository = "JeonghunLee/MCP-based-Linux-Development-Server"
+repository = "JeonghunLee/AI-driven-Embedded-Development-Platform"
 server = "Server-JH"
-site = "https://jeonghunlee.github.io/MCP-based-Linux-Development-Server"
+site = "https://jeonghunlee.github.io/AI-driven-Embedded-Development-Platform"
