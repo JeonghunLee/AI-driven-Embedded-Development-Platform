@@ -73,9 +73,9 @@ The answer to an issue also has **Request Latency** after the environment: how l
 
     | Part | Shows |
     |---|---|
-    | **GitHub Issue** | What a request on GitHub has started |
+    | **GitHub Issue** | What a request on GitHub has started, in the same two tables as Local |
     | **Local ... Result** | What was started on a server, in the next two tables |
-    | **Continuous ...** | Statistics of all jobs, kept simple: how often each ID has run, and its latest result |
+    | **Continuous ...** | Statistics, kept simple: how often each ID has run, and its latest result. GitHub Issue and Local are counted separately |
     | **Recent ...** | The latest 30 |
     | **Explanations** | The terms, the DB Branch, and the server: closed boxes that open with a click, because the tables come first |
 

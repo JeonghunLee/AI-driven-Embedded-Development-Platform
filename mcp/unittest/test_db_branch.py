@@ -265,7 +265,7 @@ def test_results_in_the_documentation(remote, tmp_path, monkeypatch):
     git("remote", "add", "origin", str(remote), folder=clone)
     index = tmp_path / "index.md"
     for name in ("index.md", "ci-cd-results.md", "pytest-results.md", "pipeline-results.md", "patch-results.md", "hardware-results.md", "remote-server.md"):
-        (tmp_path / name).write_text("# Test Results\n\n<!-- result-tabs -->\n<!-- issue-table -->\n## Local\n<!-- db-list -->\n<!-- server-list -->\n### Continuous\n<!-- continuous-table -->\n### Recent\n<!-- recent-table -->\n")
+        (tmp_path / name).write_text("# Test Results\n\n<!-- result-tabs -->\n<!-- issue-continuous-table -->\n<!-- issue-table -->\n## Local\n<!-- db-list -->\n<!-- server-list -->\n### Continuous\n<!-- continuous-table -->\n### Recent\n<!-- recent-table -->\n")
     script = Path(__file__).parents[2] / "scripts" / "add_results.py"
     (clone / "mkdocs.yml").write_text("repo_url: https://github.com/owner/name\nnav:\n      - Results by Server:\n          - All Servers: tests/remote-server.md\n      - Next: a.md\n")
     subprocess.run([sys.executable, str(script), "--index", str(index)], cwd=clone, check=True)
@@ -278,12 +278,13 @@ def test_results_in_the_documentation(remote, tmp_path, monkeypatch):
     issues, local = page.split("## Local")
     assert "**Jobs of GitHub issues: 1**, 0 passed, 1 failed." in issues and f"{names[0]}.md" not in issues
     assert f"<br/>[#12](https://github.com/owner/name/issues/12) | none | [PL-hello](server-a/{names[1]}.md) | [CI-APP-001](server-a/{names[1]}.md), [CD-APP-001](server-a/{names[1]}.md) | - |" in issues
-    assert f"{names[1]}.md" not in local.split("### Recent")[1] and "-table -->" not in page and "-list -->" not in page
+    assert f"{names[1]}.md" not in local and "-table -->" not in page and "-list -->" not in page
     branches, continuous = local.split("### Continuous")
     assert "| **[db_result_00](https://github.com/owner/name/tree/db_result_00)** | 1 |" in branches
     assert "| **[server-a](server-a/server.md)** |" in branches
     continuous, recent = continuous.split("### Recent")
-    assert f"| none | **[PL-hello](server-a/{names[1]}.md)** | mock | **failed** | **2** | [db_result_0" in continuous and f"{names[0]}.md" not in continuous  # also the job of the issue
+    assert f"| none | **[PL-hello](server-a/{names[0]}.md)** | mock | **passed** | **1** | [db_result_0" in continuous and f"{names[1]}.md" not in continuous
+    assert f"| none | **[PL-hello](server-a/{names[1]}.md)** | mock | **failed** | **1** | [db_result_0" in issues  # each has its own statistics
     assert f"| none | [PL-hello](server-a/{names[0]}.md) |" in recent
     assert "| [db_result_00](remote-server.md#manage-servers) |" in recent
     assert "| GitHub Issue | [#12](" in (clone / f"docs/tests/server-a/{names[1]}.md").read_text()
@@ -322,7 +323,7 @@ def test_ci_cd_results_have_their_own_page(remote, tmp_path, monkeypatch):
     git("remote", "add", "origin", str(remote), folder=clone)
     (clone / "mkdocs.yml").write_text("repo_url: https://github.com/owner/name\n\n")
     for name in ("index.md", "ci-cd-results.md", "pytest-results.md", "pipeline-results.md", "patch-results.md", "hardware-results.md", "remote-server.md"):
-        (tmp_path / name).write_text("<!-- issue-table -->\n## Local\n<!-- db-list -->\n<!-- server-list -->\n## State\n<!-- continuous-table -->\n## Recent\n<!-- recent-table -->\n")
+        (tmp_path / name).write_text("<!-- issue-continuous-table -->\n<!-- issue-table -->\n## Local\n<!-- db-list -->\n<!-- server-list -->\n## State\n<!-- continuous-table -->\n## Recent\n<!-- recent-table -->\n")
     script = Path(__file__).parents[2] / "scripts" / "add_results.py"
     subprocess.run([sys.executable, str(script), "--index", str(tmp_path / "index.md")], cwd=clone, check=True)
     of_issue, local, state, recent = re.split(r"^## \w+$", (clone / "docs/tests/ci-cd-results.md").read_text(), flags=re.MULTILINE)
@@ -331,11 +332,11 @@ def test_ci_cd_results_have_their_own_page(remote, tmp_path, monkeypatch):
     assert "**Jobs of GitHub issues: 1**, 1 passed" in of_issue
     assert f"<br/>{issue} | none | [CI-APP-001]({second}) | [CD-APP-001]({second}) | mock | **passed** | 0 of 1 | " in of_issue
     assert "/tree/db_result_00)** | 1 |" in local and "| **[server-a](server-a/server.md)** |" in local
-    assert f"| - | **[CI-APP-001]({second})** | - | **passed** | **2** | [db_result_00](remote-server.md#manage-servers) |" in state  # also the job of the issue
-    assert state.index("**[CI-APP-001]") < state.index(f"| none | **[CD-APP-001]({second})** | mock |")
+    assert f"| - | **[CI-APP-001]({first})** | - | **passed** | **1** | [db_result_00](remote-server.md#manage-servers) |" in state and second not in state
+    assert of_issue.index(f"**[CI-APP-001]({second})** | - | **passed** | **1** |") < of_issue.index(f"| none | **[CD-APP-001]({second})** | mock |")  # each has its own statistics
     assert f"| - | [CI-APP-001]({first}) | - | - | **passed** | " in recent and second not in recent
     server = (clone / "docs/tests/server-a/server.md").read_text().split('=== "CI/CD Results"')[1].split('=== "CT')[0]
-    assert f"**[CI-APP-001](../{second})** | - | **passed** | **2**" in server and "**Latest 2 of 2 jobs**" in server and f"<br/>{issue} |" in server and f"(../{first})" in server
+    assert f"**[CI-APP-001](../{second})** | - | **passed** | **1**" in server and "**Statistics of GitHub issues**" in server and "**Statistics of local jobs**" in server and "**Latest 2 of 2 jobs**" in server and f"<br/>{issue} |" in server and f"(../{first})" in server
     assert "CI-APP-001" not in (clone / "docs/tests/pipeline-results.md").read_text()
     text = (clone / f"docs/tests/server-a/{names[0]}.md").read_text()
     assert "all [CI/CD Results](../ci-cd-results.md)" in text and "| CI_ID [CI-APP-001](../../pipeline/ci.md) | build 1234567 |" in text and "PIPELINE_ID" not in text
