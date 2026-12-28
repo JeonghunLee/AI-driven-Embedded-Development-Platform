@@ -305,6 +305,9 @@ def _load_folders(path: Path, data: dict) -> dict[str, str]:
         if not isinstance(value, str) or not Path(value).expanduser().is_absolute():
             raise ToolError(f"{name} of [folders] in {path} must be an absolute path.")
         folders[name] = value
+    if "workspace" in folders:  # settings from before these folders: the pipelines of the repository use their names
+        for name in ("target_projects", "target_tools"):
+            folders.setdefault(name, f"{folders['workspace']}/{name}")
     return folders
 
 
@@ -436,6 +439,8 @@ def load_projects() -> Projects:
     path, data = _read_config()
     folders = _load_folders(path, data)
     folder, default = (Path(folders[name]).expanduser() if name in folders else None for name in ("target_projects", "project"))
+    if "target_projects" not in data.get("folders", {}):
+        folder = None  # an older server with one project, which has its patches
     if folder and default and (default.parent != folder or default.name == PATCH_FOLDER):
         raise ToolError(f'project of [folders] in {path} must be a folder in target_projects, such as "{{target_projects}}/hello", and not {PATCH_FOLDER}.')
     return Projects(folder, default)
@@ -475,6 +480,54 @@ def load_tools_dir() -> Path:
     if "mcp" not in folders:
         raise ToolError(f"mcp is missing in [folders] of the configuration {config_path()}.")
     return Path(folders["mcp"]).expanduser() / "tools"
+
+
+def target_tools_dir() -> Path | None:
+    folders = _load_folders(*_read_config())
+    return Path(folders["target_tools"]).expanduser() if "target_tools" in folders else None
+
+
+def cross_compilers() -> dict[str, dict[str, Path]]:
+    """Return the cross compilers of each project: target_tools/<project>.toml has a name and the folder with the programs, there or anywhere else."""
+    folder = target_tools_dir()
+    return {file.stem: _read_compilers(file) for file in sorted(folder.glob("*.toml"))} if folder else {}
+
+
+def _read_compilers(file: Path) -> dict[str, Path]:
+    entry = _read_file(file)
+    if not all(isinstance(value, str) and value for value in entry.values()):
+        raise ToolError(f'{file} must only have lines such as gcc-arm = "/opt/gcc-arm-14.2/bin".')
+    return {name: file.parent / Path(value).expanduser() for name, value in entry.items()}
+
+
+def _usable(folders: Iterable[Path]) -> list[Path]:
+    """Return those that exist and are not searched anyway, such as /usr/bin."""
+    known = os.environ.get("PATH", os.defpath).split(os.pathsep)
+    return [folder for folder in dict.fromkeys(folders) if folder.is_dir() and str(folder) not in known]
+
+
+def _project_tools(directory: Path, folders: dict[str, str]) -> list[Path]:
+    """Return the cross compilers of the project that a directory is in. A folder that is missing is shown by config --check."""
+    if not {"target_projects", "target_tools"} <= folders.keys():
+        return []
+    projects = Path(folders["target_projects"]).expanduser()
+    if directory == projects or not directory.is_relative_to(projects):
+        return []
+    file = Path(folders["target_tools"]).expanduser() / f"{directory.relative_to(projects).parts[0]}.toml"
+    return _usable(_read_compilers(file).values()) if file.is_file() else []
+
+
+def own_tools_path() -> list[Path]:
+    """Return the folders with programs that are not of the system: the cross compilers of all projects, then mcp/tools. None without settings."""
+    try:
+        return [*_usable(path for paths in cross_compilers().values() for path in paths.values()), load_tools_dir()]
+    except ToolError:
+        return []
+
+
+def own_tool(name: str) -> str | None:
+    """Return a program in one of these folders."""
+    return next((str(folder / name) for folder in own_tools_path() if (folder / name).is_file()), None)
 
 
 def load_github_toolsets() -> list[str]:
@@ -781,7 +834,9 @@ def _parse_ci(where: str, name: str, entry: object, common: dict, folders: dict[
             raise ToolError(f"{text!r} of {where} must be a path inside the directory.")
     if same := {"environment", "keep"} & {step for step, _ in steps}:
         raise ToolError(f"{where} cannot have a step {min(same)}: the runner has its own step with this name.")
-    return CiId(name, entry.get("description", ""), directory, steps, firmware, keep, _parse_environment(where, entry.get("environment", {}), folders))
+    environment = _parse_environment(where, entry.get("environment", {}), folders)
+    environment.tools += _project_tools(directory, folders)
+    return CiId(name, entry.get("description", ""), directory, steps, firmware, keep, environment)
 
 
 def _parse_cd(where: str, name: str, entry: object, folders: dict[str, str]) -> CdId:
@@ -960,7 +1015,7 @@ def _parse_pipeline(
         timeout = entry.get("timeout_seconds", 3600)
         if type(timeout) not in (int, float) or not 0 < timeout <= 7 * 86400:
             raise ToolError(f"timeout_seconds of {where} must be a positive number.")
-        tools = [Path(_expand(tool, folders, f"tools of {where}")).expanduser() for tool in entry.get("tools", [])]
+        tools = _project_tools(directory, folders) + [Path(_expand(tool, folders, f"tools of {where}")).expanduser() for tool in entry.get("tools", [])]
         if missing := [str(tool) for tool in tools if not (tool.is_absolute() and tool.is_dir())]:
             raise ToolError(f"tools of {where}: there is no folder {', '.join(missing)}.")
         path = os.pathsep.join([*map(str, tools), os.environ.get("PATH", os.defpath)])

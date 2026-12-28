@@ -27,6 +27,7 @@ pipelines_dir = "{mcp}/pipeline_runner"
 workspace = "~/workspace"
 target_projects = "{workspace}/target_projects"
 project = "{target_projects}/hello"
+target_tools = "{workspace}/target_tools"
 result = "{workspace}/result"
 mcp = "{workspace}/mcp"
 programs = "~/.local/bin"
@@ -39,6 +40,7 @@ A pipeline or `CI_ID` then has `directory = "{project}"`, which is also the defa
 |---|---|
 | **`target_projects`** | [All projects](#several-projects) for the target boards, and their patches in `patch/` |
 | **`project`** | The one that is built if nothing else is said. It must be a folder in `target_projects` |
+| **`target_tools`** | The [cross compilers](toolchains.md) for the target boards, such as ESP-IDF, and `<PROJECT>.toml` with the paths of those that a project uses. All other programs are in `mcp/tools` |
 | `result` | Reports, logs, captures, and drafts of all jobs |
 | `mcp` | Settings, pipelines, tools, tests, and the [files of the running MCPs](#files-of-each-mcp) |
 | `programs` | The installed commands, such as `lnxdev-pytest` |
@@ -56,7 +58,8 @@ Each target has its own firmware or application, so each one is a project of its
 
 ```text
 ~/workspace/target_projects/
-├── hello/                  # the example firmware of the installation
+├── hello/                  # the example firmware for the virtual board BD-Sim-1
+├── esp32/                  # the firmware of BD-ESP32, BD-ESP32-S3, and BD-Sim-ESP32
 ├── my-esp32/               # your project, a Git repository of its own
 ├── my-linux-app/           # one more
 └── patch/                  # the patches of all of them
@@ -73,7 +76,9 @@ Each target has its own firmware or application, so each one is a project of its
     lnxdev-cli project state                                     # shows all projects
     ```
 
-2. **Give it a `CI_ID`** in `mcp/pipeline_runner/ci_cd_ids.toml`, see [Define a CI_ID](pipeline/ci.md#define-a-ci_id):
+2. **Name its cross compiler** in `target_tools/my-esp32.toml`, which step 1 has made, see [Toolchains](toolchains.md#add-your-own).
+
+3. **Give it a `CI_ID`** in `mcp/pipeline_runner/ci_cd_ids.toml`, see [Define a CI_ID](pipeline/ci.md#define-a-ci_id):
 
     ```toml
     [CI-APP-001]
@@ -82,7 +87,7 @@ Each target has its own firmware or application, so each one is a project of its
     steps = ["build make"]
     ```
 
-3. **Work on it.** An agent reserves only this project, with `lock_device("my-esp32")`. The others go on.
+4. **Work on it.** An agent reserves only this project, with `lock_device("my-esp32")`. The others go on.
 
 | Question | Answer |
 |---|---|
@@ -90,6 +95,7 @@ Each target has its own firmware or application, so each one is a project of its
 | To which project does a `BUG_ID` belong? | To the one that the failed job has built. An agent can name another one with `project` of `report_bug` |
 | Where are the results? | Still in `result/<BOARD_ID>/`: they belong to the board, and name the commit of the source |
 | Is `patch/` in Git? | Not by itself: it is not in the repositories of the projects. The [commit message](code-modification/patch.md#where-it-is-kept) names the `PATCH_ID` |
+| Can one project be for several boards? | **Yes**, such as `esp32`: each board has a `CI_ID` with a build folder of its own |
 | Which name is not possible? | `patch` |
 
 !!! info "A server from before this version"
@@ -131,6 +137,7 @@ Each target has its own firmware or application, so each one is a project of its
 | `target_projects/patch/` | No | The server writes the pages again from `result/`, with the next patch |
 | **`mcp/pipeline_runner/`, `mcp/pytest/`** | **A local repository** in `mcp/`, without a remote | Lost without a backup |
 | `mcp/configs/` | No, internal details | Lost without a backup |
+| `target_tools/` | No, too large | Install the cross compilers again. **Back up the `.toml` files** |
 | `mcp/tools/` | No, too large | Install the programs again |
 | `mcp/main_mcp/`, `mcp/sub_mcp/` | No | Created again; only the history of the local LLM is lost |
 | `result/` | No | Old results are lost |
@@ -257,7 +264,7 @@ Everything that belongs to a board has **the same name** after its [two letters]
 | Step | What | Where |
 |---|---|---|
 | 1 | Project of the board | `target_projects/<name>/` |
-| 2 | Compiler and other programs | `mcp/tools/` |
+| 2 | Cross compiler; other programs | [`target_tools/`](toolchains.md#add-your-own); `mcp/tools/` |
 | 3 | UART, SSH, GDB, and power of the board | `[devices.BD-<name>]` in `mcp/configs/devices.toml`, see [Device Locks](tools/device-locks.md#register-devices) |
 | 4 | Debug probe: an [OpenOCD configuration](tools/serial-and-gdb.md#openocd) | `mcp/configs/BD-<name>.cfg`, and `openocd = "BD-<name>.cfg"` in `devices.toml` |
 | 5 | Instruments, and their combination with interfaces | `mcp/pytest/test_equipments/`, `mcp/pytest/fixtures/` |
@@ -268,7 +275,7 @@ Everything that belongs to a board has **the same name** after its [two letters]
 The log of its Target Board MCP is in `mcp/sub_mcp/boards/BD-<name>/`.
 
 !!! note "Not automatic yet"
-    Programs directly in `mcp/tools/` are found. For a [toolchain](toolchains.md#add-your-own), add its `bin` folder to `tools` in `mcp/pipeline_runner/pipeline_runner.toml`. OpenOCD starts by itself for a board with `openocd` in `devices.toml`.
+    Programs directly in `mcp/tools/` are found. For a [cross compiler](toolchains.md#add-your-own) of your own, write its path into `target_tools/<PROJECT>.toml`. OpenOCD starts by itself for a board with `openocd` in `devices.toml`.
 
 ### Take Turns
 

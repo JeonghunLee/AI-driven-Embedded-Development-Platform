@@ -1,11 +1,14 @@
 #!/bin/bash
-# Install ESP-IDF with esptool, and QEMU and OpenOCD for the ESP32, into mcp/tools of the workspace. No sudo, nothing in the system.
+# Install ESP-IDF with esptool, and QEMU and OpenOCD for the ESP32, into target_tools of the workspace. No sudo, nothing in the system.
 # Run it on the server:  lnxdev-cli install esp-idf
 set -euo pipefail
 
 version=v6.1.1
-tools="${1:-$HOME/workspace}/mcp/tools"
-[[ -d "$tools" ]] || { echo "$tools does not exist. Install the server first." >&2; exit 1; }
+workspace="${1:-$HOME/workspace}"
+[[ -d "$workspace/mcp" ]] || { echo "$workspace/mcp does not exist. Install the server first." >&2; exit 1; }
+tools="$workspace/target_tools"
+bin="$tools/esp-idf-tools/bin"  # target_tools/esp32.toml has this path
+mkdir -p "$bin"
 idf="$tools/esp-idf"
 export IDF_TOOLS_PATH="$tools/esp-idf-tools"
 
@@ -23,10 +26,10 @@ echo "2. Compiler, OpenOCD, GDB, QEMU, and Python packages"
 "$idf/install.sh" esp32,esp32s3 > "$tools/esp-idf-install.log" 2>&1 || { tail -20 "$tools/esp-idf-install.log" >&2; exit 1; }
 python3 "$idf/tools/idf_tools.py" install qemu-xtensa cmake ninja >> "$tools/esp-idf-install.log" 2>&1
 
-echo "3. Commands in $tools"
+echo "3. Commands in $bin"
 write() {  # name, line that starts the program
-    printf '#!/bin/bash\n# Written by lnxdev-cli install esp-idf\n%s\n' "$2" > "$tools/$1"
-    chmod +x "$tools/$1"
+    printf '#!/bin/bash\n# Written by lnxdev-cli install esp-idf\n%s\n' "$2" > "$bin/$1"
+    chmod +x "$bin/$1"
 }
 find_one() {  # the newest version of a program
     local found
@@ -40,7 +43,7 @@ write xtensa-esp32-elf-gdb "exec \"$(find_one 'xtensa-esp-elf-gdb/*/xtensa-esp-e
 write openocd-esp32 "exec \"$(find_one 'openocd-esp32/*/openocd-esp32/bin/openocd')\" \"\$@\""
 esptool="$(ls "$IDF_TOOLS_PATH"/python_env/*/bin/esptool | sort -V | tail -1)"
 write esptool "exec \"$esptool\" \"\$@\""
-"$tools/idf.py" --version
+"$bin/idf.py" --version
 for program in qemu-system-xtensa xtensa-esp32-elf-gdb openocd-esp32; do
-    "$tools/$program" --version 2>&1 | head -1
+    "$bin/$program" --version 2>&1 | head -1
 done

@@ -172,6 +172,9 @@ repository = "owner/name"
 server = "server-a"
 ```
 
+Cross compilers are not in this file: `~/workspace/target_tools/<PROJECT>.toml` has a name and a path for each that the
+project uses, such as `gcc-arm = "/opt/gcc-arm-14.2/bin"`.
+
 ## Rules
 
 - A name is used only once, for boards and instruments together.

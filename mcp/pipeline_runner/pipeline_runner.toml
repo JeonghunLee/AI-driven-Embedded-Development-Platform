@@ -3,7 +3,8 @@
 # Where the commands run
 directory = "{project}"
 
-# Where the programs are, such as compilers. A pipeline can add its own folders, which are searched first.
+# Where the programs are. A pipeline can add its own folders, which are searched before these.
+# Cross compilers are not here: target_tools/<project>.toml has those of each project.
 tools = ["{mcp}/tools", "{programs}"]
 
 # Where to report after the last run. The result folder and the Main MCP always get the result.

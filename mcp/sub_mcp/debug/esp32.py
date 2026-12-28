@@ -8,7 +8,7 @@ from shutil import which
 
 from mcp.server.mcpserver.exceptions import ToolError
 
-from main_mcp.config import load_tools_dir
+from main_mcp.config import own_tool
 from sub_mcp.debug.elf import read_elf
 
 EM_XTENSA = 94
@@ -23,14 +23,8 @@ def is_esp32(firmware: Path) -> bool:
 
 
 def find_tool(name: str) -> str:
-    """Return a program of ESP-IDF: in mcp/tools, or else in PATH."""
-    try:
-        own = load_tools_dir() / name
-        if own.is_file():
-            return str(own)
-    except ToolError:
-        pass
-    if program := which(name):
+    """Return a program of ESP-IDF: in the folders of target_tools/<project>.toml, in mcp/tools, or else in PATH."""
+    if program := own_tool(name) or which(name):
         return program
     raise ToolError(f"{name} is not installed. {INSTALL}")
 

@@ -236,7 +236,7 @@ lnxdev-cli install gnuradio openems    # large: 2.3 GB and 2.6 GB
 Then the AI agent checks all designs with `run_test("DV-*")`.
 
 !!! info "Nothing changes in the system"
-    `lnxdev-cli install` needs no `sudo`. It puts everything into `mcp/tools`, and you remove a program by deleting its folder there.
+    `lnxdev-cli install` needs no `sudo`. It puts the PCB tools into `mcp/tools`, and you remove a program by deleting its folder there.
     These programs are not part of this project and keep their own licenses: openEMS, GNU Radio, and Xyce have the GPL-3.0, FastHenry and FastCap that of the MIT.
 
 A test is skipped if one of its programs is missing.

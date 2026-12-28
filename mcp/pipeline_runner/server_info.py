@@ -32,7 +32,7 @@ from main_mcp.config import (
     load_local_llm_config,
     load_pipelines,
     load_tests,
-    load_tools_dir,
+    own_tools_path,
     tests_folder,
 )
 from main_mcp.config import has_connection, is_board
@@ -227,10 +227,7 @@ def read_settings(entries: dict[str, DeviceEntry]) -> list[list[str]]:
 def read_programs() -> list[list[str]]:
     """Return the version of each program. One that ends with an error does not work, such as perf without its kernel."""
     path = os.pathsep.join([os.environ.get("PATH", ""), "/usr/local/bin", "/usr/bin", "/bin", "/usr/sbin", "/sbin"])  # cron has a short one
-    try:
-        path = f"{load_tools_dir()}{os.pathsep}{path}"
-    except ToolError:
-        pass
+    path = os.pathsep.join([*map(str, own_tools_path()), path])
 
     def ask(program: tuple[str, str, str]) -> list[str]:
         purpose, name, option = program

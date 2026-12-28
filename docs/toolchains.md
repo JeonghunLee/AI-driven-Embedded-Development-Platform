@@ -42,7 +42,7 @@ flowchart LR
 
 | Target | Toolchain | Where | Used by |
 |---|---|---|---|
-| **ESP32**, real and virtual | ESP-IDF 6.1.1 with `xtensa-esp-elf` | `~/workspace/mcp/tools/esp-idf` | `BD-ESP32`, `BD-Sim-ESP32`, see [ESP32 (ESP-IDF)](tools/esp32.md) |
+| **ESP32**, real and virtual | ESP-IDF 6.1.1 with `xtensa-esp-elf` | `~/workspace/target_tools/esp-idf` | `BD-ESP32`, `BD-Sim-ESP32`, see [ESP32 (ESP-IDF)](tools/esp32.md) |
 | **Cortex-M3**, virtual | `arm-none-eabi-` of `binutils-arm-none-eabi`, and `gdb-multiarch` | Ubuntu | `PL-hello`, `PL-Firmware-Size`, see [Virtual Board (QEMU)](tools/virtual-board.md) |
 | **The server itself** | `gcc` and `make` | Ubuntu | `PL-C-Check`, `PL-C-Profile` |
 | **FPGA**, simulation only | Icarus Verilog | Ubuntu | `PL-FPGA-Check`, `run_rtl_simulation` |
@@ -57,38 +57,58 @@ flowchart LR
 | Toolchain | Command |
 |---|---|
 | Those of Ubuntu | `lnxdev-cli config --check --install`, or the task `Setup-2: Install Missing Tools`, see [Install Tools](mcp-server.md#install-tools) |
-| ESP-IDF | `lnxdev-cli install esp-idf`; no `sudo`, everything is in `mcp/tools` |
+| ESP-IDF | `lnxdev-cli install esp-idf`; no `sudo`, everything is in `target_tools` |
 
 ## Add Your Own
 
 <br/>
 
-1. Unpack it into a folder of its own below `~/workspace/mcp/tools/`, with the version in the name, such as `gcc-arm-14.2/`.
-2. Tell the pipelines where its programs are. This is needed only once, for all pipelines:
+**Each project has a file with its cross compilers, `~/workspace/target_tools/<PROJECT>.toml`.** It has the same name as the folder in `target_projects/`. Give each compiler a name, and the folder with its programs:
 
-    ```toml
-    # mcp/pipeline_runner/pipeline_runner.toml
-    tools = ["{mcp}/tools", "{programs}", "{mcp}/tools/gcc-arm-14.2/bin"]
-    ```
+```toml
+# ~/workspace/target_tools/my-board.toml, for target_projects/my-board
+gcc-arm = "/opt/gcc-arm-14.2/bin"      # outside the workspace: the whole path
+gcc-riscv = "gcc-riscv-13/bin"         # in target_tools: without a / in front
+```
 
-3. Use it in the script of a pipeline:
+| Where is the compiler? | Line in the file | Example |
+|---|---|---|
+| **Outside**, such as an SDK of a manufacturer or of Yocto in `/opt` | The whole path. Leave the compiler where it is | `my-board.toml` above |
+| **In `target_tools/`** | The path without a `/` in front | `esp32.toml`: `esp-idf = "esp-idf-tools/bin"` |
+| Package of Ubuntu | `/usr/bin` | `hello.toml`: `arm-none-eabi = "/usr/bin"` |
 
-    ```bash
-    step build make CROSS_COMPILE=arm-none-linux-gnueabihf-
-    ```
+!!! info "What the file does"
+    | Question | Answer |
+    |---|---|
+    | When is it used? | For every build in the folder of this project, by a pipeline or a `CI_ID`. Other projects do not see it |
+    | Must a compiler in `target_tools/` be named as well? | **Yes.** Nothing there is found without the file |
+    | Two compilers with the same program? | The first line is used |
+    | Who makes the file? | `lnxdev-cli project clone` makes it for a new project, with examples. The installation has those of `hello` and `esp32` |
+
+Then check it, and use it in the script of a pipeline or in a `CI_ID`:
+
+```bash
+lnxdev-cli config --check                       # shows each one: Found, or Wrong if the folder does not exist
+step build make CROSS_COMPILE=arm-none-linux-gnueabihf-
+```
+
+!!! warning "Not in ~/.bashrc"
+    `export PATH=...` there works only in your own terminal. The Main MCP, `cron`, and an AI agent do not read it.
 
 | Setting | Meaning |
 |---|---|
-| `tools` in `pipeline_runner.toml` | For all pipelines |
+| **`target_tools/<PROJECT>.toml`** | For all builds of this project. Searched first. Only on this server, never in Git |
+| `tools` in `pipeline_runner.toml` | For all pipelines; not for cross compilers |
 | `tools` in the TOML file of one pipeline | Only for this one. Its folders are searched first, so it can use another version |
 | `tools` in the [environment of a `CI_ID`](pipeline/ci.md#environment-of-a-ci_id) | Only for this `CI_ID`, searched before all others. `programs` there also checks the version |
-| `{mcp}` | The folder `~/workspace/mcp` |
+| `{target_tools}` | The folder `~/workspace/target_tools`, only for cross compilers |
+| `{mcp}` | The folder `~/workspace/mcp`; `{mcp}/tools` has all other programs |
 
 !!! tip "A new toolchain builds again"
     With `--continuous`, the build is skipped while nothing has changed. The programs in `tools` count as well: after an update of the toolchain, the next run builds and flashes again.
 
 !!! warning "Not into the repository"
-    Toolchains are large and have their own licenses. They stay on the server, in `mcp/tools`.
+    Toolchains are large and have their own licenses. They stay on the server, in `target_tools`.
 
 !!! success "Next"
     Choose where the firmware runs: [Target Boards](target-board.md), [Virtual Board (QEMU)](tools/virtual-board.md), or [ESP32 (ESP-IDF)](tools/esp32.md).

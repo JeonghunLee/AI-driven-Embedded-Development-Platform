@@ -1,4 +1,4 @@
-"""Install programs that Ubuntu does not have, into mcp/tools of the workspace. No sudo, and nothing in the system changes.
+"""Install programs that Ubuntu does not have, into the workspace: ESP-IDF into target_tools, all others into mcp/tools. No sudo, and nothing in the system changes.
 
 lnxdev-cli install shows the names, and lnxdev-cli install copper boards installs two of them.
 What Ubuntu has comes with: lnxdev-cli config --check --install

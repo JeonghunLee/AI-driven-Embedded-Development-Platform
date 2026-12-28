@@ -47,11 +47,13 @@ def test_install_and_update(install):
     first = run("me@server", "--no-service")
     assert first.returncode == 0, first.stdout + first.stderr
     workspace = home / "workspace"
-    assert {path.name for path in workspace.iterdir()} == {"target_projects", "mcp", "result", ".vscode"}
+    assert {path.name for path in workspace.iterdir()} == {"target_projects", "target_tools", "mcp", "result", ".vscode"}
     assert {path.name for path in (workspace / "mcp").iterdir()} == {
         "configs", "pipeline_runner", "tools", "pytest", "main_mcp", "sub_mcp"
     }
     assert not [path for path in (workspace / "mcp").rglob("*.py") if "pytest" not in path.parts] and (workspace / "target_projects" / "hello" / "hello.s").exists()
+    assert {path.name for path in (workspace / "target_tools").iterdir()} == {"hello.toml", "esp32.toml"}
+    assert (workspace / "target_projects/esp32/main/main.c").is_file() and (workspace / "target_projects/esp32/.gitignore").is_file()
     assert {path.name for path in (workspace / "mcp" / "configs").iterdir()} == {
         "SKILL.md", "supported_list.txt", "devices.toml", "BD-ESP32.cfg", "server.toml", "pytest.test_equipments.digilent.toml",
         "pytest.test_equipments.ftdi.toml", "pytest.test_equipments.power_supply.toml", "pytest.test_equipments.saleae.toml",

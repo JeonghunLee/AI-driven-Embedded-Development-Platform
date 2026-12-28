@@ -94,6 +94,7 @@ def test_a_clone_gets_a_folder_next_to_the_others(folder, tmp_path, monkeypatch,
     (projects / "patch").mkdir()
     monkeypatch.setattr(project, "load_projects", lambda: Projects(projects, projects / "hello"))
     monkeypatch.setattr(project, "clone", lambda target, address: f"cloned into {target.name}")
+    monkeypatch.setattr(project, "target_tools_dir", lambda: tmp_path / "target_tools")
 
     def run(*arguments):
         monkeypatch.setattr(sys, "argv", ["lnxdev-cli project", *arguments])
@@ -102,6 +103,7 @@ def test_a_clone_gets_a_folder_next_to_the_others(folder, tmp_path, monkeypatch,
     for arguments, name in ((["git@github.com:me/my-esp32.git"], "my-esp32"), (["https://example.com/me/app/"], "app"), (["git@github.com:me/x.git", "other"], "other")):
         code, output = run("clone", *arguments)
         assert code == 0 and f"cloned into {name}" in output.out and f'directory = "{{target_projects}}/{name}"' in output.out
+    assert "target_projects/app" in (tmp_path / "target_tools/app.toml").read_text() and "write the path into" in output.out
     (projects / "my-esp32").mkdir()
     (projects / "my-esp32" / "main.c").write_text("mine")
     for arguments, reason in ((["git@github.com:me/my-esp32.git"], "there already"), (["git@github.com:me/patch.git"], "cannot be"), (["https://example.com/x.git", "../x"], "cannot be")):

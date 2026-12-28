@@ -116,8 +116,8 @@ An AI agent runs CI, CD, and CT with `run_pipeline("PL-ESP32-S3")`, after your a
 
     ```bash
     cd ~/backup
-    lnxdev-cli use BD-ESP32-S3 ~/workspace/mcp/tools/esptool --port "$P" --baud 230400 read-flash 0 0x800000 sniffer.bin   # before
-    lnxdev-cli use BD-ESP32-S3 ~/workspace/mcp/tools/esptool --port "$P" write-flash 0 sniffer.bin                         # afterwards
+    lnxdev-cli use BD-ESP32-S3 ~/workspace/target_tools/esp-idf-tools/bin/esptool --port "$P" --baud 230400 read-flash 0 0x800000 sniffer.bin   # before
+    lnxdev-cli use BD-ESP32-S3 ~/workspace/target_tools/esp-idf-tools/bin/esptool --port "$P" write-flash 0 sniffer.bin                         # afterwards
     ```
 
     If reading stops with `Corrupt data`, the serial line has lost bytes: read again, slower or in several parts. Never write the board before the copy is complete.
@@ -139,7 +139,7 @@ Everything that belongs to a board has the same name after its [two letters](../
 
 <br/>
 
-They are in `~/workspace/mcp/tools/`, so nothing is installed into the system.
+They are in `~/workspace/target_tools/esp-idf-tools/bin/`, so nothing is installed into the system.
 
 | Tool | Used for | Why this one |
 |---|---|---|

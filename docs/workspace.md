@@ -51,16 +51,17 @@ flowchart LR
 Open `~/workspace` in VS Code on the server, or type:
 
 ```bash
-ls ~/workspace ~/workspace/mcp ~/workspace/target_projects
+ls ~/workspace ~/workspace/mcp ~/workspace/target_projects ~/workspace/target_tools
 ```
 
 | You should see | What it is | After the installation |
 |---|---|---|
-| **`target_projects/`** | [One folder for each project](workspace-structure.md#several-projects), and the patches of all of them in `patch/` | `hello`, an example firmware. `patch/` comes with the first patch |
+| **`target_projects/`** | [One folder for each project](workspace-structure.md#several-projects), and the patches of all of them in `patch/` | `hello`, an example firmware, and `esp32`, that of the ESP32 boards. `patch/` comes with the first patch |
 | **`mcp/configs/`** | Your settings: `devices.toml` for the boards, `server.toml` for the server, and one file for each kind of instrument | Virtual boards; [add your own](workspace-structure.md#automate-a-board) |
 | `mcp/pipeline_runner/` | One folder for each [pipeline](tools/pipeline.md) | Those of the repository |
 | `mcp/pytest/` | The [tests of the boards](pytest_framework.md) | Those of the repository |
-| `mcp/tools/` | Large programs, such as ESP-IDF | What you chose in [Install Tools](mcp-server.md#install-tools) |
+| **`target_tools/`** | The [cross compilers](toolchains.md) for your boards, one folder for each | `hello.toml` and `esp32.toml` with the paths for these projects, and `esp-idf` if you chose it |
+| `mcp/tools/` | All other programs, such as the KiCad libraries | What you chose in [Install Tools](mcp-server.md#install-tools) |
 | `mcp/main_mcp/`, `mcp/sub_mcp/` | Files of the running MCPs. Do not change them | Their logs |
 | `result/` | [One folder for each board](tests/index.md), and in it one for each run | Empty until the first run |
 | `.vscode/` | The [tasks](mcp-server.md#server-tasks) and the [Testing view](mcp-server.md#tests-in-the-testing-view) | `tasks.json` and `settings.json` |

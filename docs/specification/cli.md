@@ -155,7 +155,7 @@ Without options, it shows the entries for connected devices and changes nothing.
 
 ### lnxdev-cli install
 
-`lnxdev-cli install` shows the names, and `lnxdev-cli install esp-idf` installs one of them into `mcp/tools`, without `sudo`:
+`lnxdev-cli install` shows the names, and `lnxdev-cli install esp-idf` installs one of them, without `sudo`: ESP-IDF into `target_tools`, all others into `mcp/tools`:
 
 | Name | What it installs | Size |
 |---|---|---|

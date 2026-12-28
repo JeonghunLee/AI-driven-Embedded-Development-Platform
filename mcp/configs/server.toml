@@ -18,6 +18,9 @@ workspace = "~/workspace"
 target_projects = "{workspace}/target_projects"
 # The one that a pipeline or CI_ID builds if it names no directory. For another one: directory = "{target_projects}/<name>"
 project = "{target_projects}/hello"
+# The cross compilers: <project>.toml has the paths of those that a project uses, here or anywhere else, such as in /opt.
+# All other programs are in mcp/tools.
+target_tools = "{workspace}/target_tools"
 # One folder for each board, with its jobs, builds, bugs, patches, reports, captures, and drafts
 result = "{workspace}/result"
 # Settings, pipelines, tools, and files of the MCPs that are running

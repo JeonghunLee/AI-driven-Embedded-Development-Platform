@@ -246,7 +246,7 @@ def test_build_for_another_chip_is_refused(tmp_path):
 
 def test_ids_of_this_repository_are_right(monkeypatch, tmp_path):
     settings = tmp_path / "devices.toml"
-    settings.write_text(f'pipelines_dir = "{FIRMWARE.parents[1]}/mcp/pipeline_runner"\n[folders]\nproject = "{tmp_path}"\nmcp = "{tmp_path}"\nprograms = "{tmp_path}"\n')
+    settings.write_text(f'pipelines_dir = "{FIRMWARE.parents[1]}/mcp/pipeline_runner"\n[folders]\nworkspace = "{tmp_path}"\nproject = "{tmp_path}"\nmcp = "{tmp_path}"\nprograms = "{tmp_path}"\n')
     monkeypatch.setenv("LNXDEV_MCP_CONFIG", str(settings))
     ci_ids, cd_ids, bad = config.load_ids()
     assert not bad and "CI-ESP32-001" in ci_ids and cd_ids["CD-ESP32-001"].board == "BD-ESP32"

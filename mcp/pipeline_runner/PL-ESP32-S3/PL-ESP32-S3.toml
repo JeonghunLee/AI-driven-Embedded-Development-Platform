@@ -1,5 +1,5 @@
 # Settings of the pipeline "PL-ESP32-S3". Its steps are in PL-ESP32-S3.sh, and its IDs in ../ci_cd_ids.toml.
 device = "BD-ESP32-S3"
-directory = "{mcp}/pipeline_runner/PL-ESP32/firmware"
+directory = "{target_projects}/esp32"
 firmware = "build-s3/esp32_test.elf"
 timeout_seconds = 1800

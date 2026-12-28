@@ -146,7 +146,7 @@ def test_examples(make, plug, tmp_path, name):  # noqa: F811
     shutil.copytree(EXAMPLES, folder / "examples")
     shutil.copy(EXAMPLES.parent / "BD-ESP32.cfg", folder)
     pipelines = tmp_path / "pipelines"
-    (folder / "server.toml").write_text(f'pipelines_dir = "{pipelines}"\n[folders]\nmcp = "{tmp_path}"\nproject = "{tmp_path}"\n')
+    (folder / "server.toml").write_text(f'pipelines_dir = "{pipelines}"\n[folders]\nworkspace = "{tmp_path}"\nmcp = "{tmp_path}"\nproject = "{tmp_path}"\n')
     pipelines.mkdir()
     (pipelines / "pipeline_runner.toml").write_text('directory = "{project}"\n')
     before = load_config().devices["sim-1"]

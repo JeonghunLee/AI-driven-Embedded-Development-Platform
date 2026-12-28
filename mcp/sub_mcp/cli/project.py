@@ -17,7 +17,7 @@ from pathlib import Path
 
 from mcp.server.mcpserver.exceptions import ToolError
 
-from main_mcp.config import PATCH_FOLDER, Projects, load_projects
+from main_mcp.config import PATCH_FOLDER, Projects, load_projects, target_tools_dir
 from main_mcp.process_name import program, show_command
 from sub_mcp.cli.service import in_use
 
@@ -118,6 +118,18 @@ def new_folder(projects: Projects, address: str, name: str) -> Path:
     return folder
 
 
+def compiler_file(name: str) -> str:
+    """Make the file for the cross compilers of a new project, and return what to do with it."""
+    if not (folder := target_tools_dir()):
+        return ""
+    file = folder / f"{name}.toml"
+    if not file.exists():
+        folder.mkdir(parents=True, exist_ok=True)
+        file.write_text(f"# Cross compilers of the project target_projects/{name}: a name, and the folder with its programs.\n"
+                        '# gcc-arm = "/opt/gcc-arm-14.2/bin"     # anywhere: the whole path\n# gcc-riscv = "gcc-riscv-13/bin"       # in target_tools\n', encoding="utf-8")  # fmt: skip
+    return f"Its cross compiler: write the path into {file}"
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(prog=program("lnxdev-cli project"), description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     actions = parser.add_subparsers(dest="action", required=True)
@@ -145,6 +157,8 @@ def main() -> int:
             print(clone(folder, arguments.address))
             if projects.folder and folder != projects.default:
                 print(f'To build it, give a CI_ID in ci_cd_ids.toml: directory = "{{target_projects}}/{folder.name}"')
+            if projects.folder and (text := compiler_file(folder.name)):
+                print(text)
         return 0
     except (ToolError, OSError) as exc:
         print(exc, file=sys.stderr)

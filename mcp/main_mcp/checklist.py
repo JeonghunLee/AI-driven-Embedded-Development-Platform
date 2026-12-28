@@ -13,7 +13,7 @@ from pathlib import Path
 
 from mcp.server.mcpserver.exceptions import ToolError
 
-from main_mcp.config import DeviceEntry, load_config, load_local_llm_config, load_tools_dir
+from main_mcp.config import DeviceEntry, load_config, load_local_llm_config, load_tools_dir, own_tools_path
 
 OK, MISSING, NO_PERMISSION, NOT_NEEDED, NOT_POSSIBLE = "OK", "MISSING", "NO PERMISSION", "not needed", "not possible"
 TASK = 'the task "Setup-2: Install Missing Tools" in the window on the server, or lnxdev-cli config --check --install'
@@ -53,13 +53,9 @@ class Row:
 
 
 def find(name: str) -> str | None:
-    """Return a program of the system or of mcp/tools."""
+    """Return a cross compiler, or a program of mcp/tools or of the system."""
     path = os.pathsep.join([os.environ.get("PATH", ""), "/usr/local/bin", "/usr/bin", "/bin", "/usr/sbin", "/sbin"])
-    try:
-        path = f"{load_tools_dir()}{os.pathsep}{path}"
-    except ToolError:
-        pass
-    return shutil.which(name, path=path)
+    return shutil.which(name, path=os.pathsep.join([*map(str, own_tools_path()), path]))
 
 
 def _perf() -> bool:

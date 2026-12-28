@@ -294,7 +294,7 @@ The same installation in a terminal, without VS Code. You clone this repository 
 | The script | On the server |
 |---|---|
 | Installs the server | In `~/.local/share/lnxdev-mcp`, with its commands in `~/.local/bin` |
-| Creates the workspace | With `target_projects/hello`, an example firmware, and the files of `mcp/` in this repository. An update replaces only files that nobody has changed on the server |
+| Creates the workspace | With the example firmware `hello` and `esp32` in `target_projects/`, and the files of `mcp/` in this repository. An update replaces only files that nobody has changed on the server |
 | Writes `.vscode/` of the workspace | The [tasks](#server-tasks) and the [Testing view](#tests-in-the-testing-view). A file that you have changed is kept |
 | Creates `devices.toml` and `server.toml` | Only if there is no `devices.toml`; `~/.config/lnxdev-mcp/devices.toml` is a link to it. If you have deleted the workspace, both are made again |
 | **Starts the Main MCP** | As the service `lnxdev-main_mcp` of your account; `systemd` restarts it when it is dead. With `--no-service` it is not started |
@@ -318,7 +318,7 @@ Then run `Setup-2: Install on Server`, and take from the old one what you need:
 |---|---|---|
 | **GitHub token**, `~/.config/lnxdev-mcp/github-token` | **Still there**: it is [outside the workspace](github-setup.md#save-the-token) | Nothing to do |
 | Packages of Ubuntu, the Digilent programs, and the permissions | Still there | Nothing to do |
-| Tools in `mcp/tools`, such as ESP-IDF | Missing | Install them again, as in [Tools for the Tests](#install-tools) |
+| Cross compilers in `target_tools`, and tools in `mcp/tools` | Missing | Install them again, see [Install Tools](#install-tools) |
 | Boards and instruments in `mcp/configs` | Only the examples | Copy `devices.toml` and `pytest.test_equipments.*.toml` from the old workspace, or take the [saved settings](tests/remote-server.md#saved-settings) |
 | `mcp/configs/server.toml` | Default values | Compare, and take over only what you want |
 | `result/`, and your sources in `target_projects/` | Empty, and the small example | They stay in the old workspace. Move the folders of your projects from there, or [clone them](specification/cli.md#lnxdev-cli-project) again |
@@ -798,7 +798,7 @@ Your SSH connection to the server is not a connection to GitHub. `git push` in a
 | Test results, and answers to issues | The server, [by itself](tests/index.md#how-the-server-pushes-a-result) | Token, through HTTPS | [Setup GitHub](github-setup.md) |
 | **Source of your board**, `~/workspace/target_projects/<name>` | The server | **SSH key** | **This section** |
 
-`~/workspace` itself is no Git repository, and must not become one: `mcp/configs/` belongs to this server, and `result/` and `mcp/tools/` are large. Only each project in `target_projects/` is one. It needs three things, and an SSH key is only the first:
+`~/workspace` itself is no Git repository, and must not become one: `mcp/configs/` belongs to this server, and `result/` and `mcp/tools/` and `target_tools/` are large. Only each project in `target_projects/` is one. It needs three things, and an SSH key is only the first:
 
 | A project needs | What for | Command on the server |
 |---|---|---|
