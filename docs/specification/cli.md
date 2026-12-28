@@ -160,6 +160,7 @@ Without options, it shows the entries for connected devices and changes nothing.
 | Name | What it installs | Size |
 |---|---|---|
 | `esp-idf` | ESP-IDF, `esptool`, and QEMU, GDB, and OpenOCD for the ESP32 | 5.5 GB |
+| `wifi-sniffer` | Source of the firmware for an ESP32-S3 that listens to the Wi-Fi of a board. It is not written to a board | 20 MB |
 | `copper` | FastHenry, FastCap, and the impedance of tracks | Small |
 | `libraries` | Symbols and footprints of KiCad | 0.4 GB |
 | `boards` | [Reference boards](../hardware/layout.md) of TI and Espressif | 180 MB |

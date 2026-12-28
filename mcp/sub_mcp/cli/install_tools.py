@@ -15,9 +15,10 @@ from mcp.server.mcpserver.exceptions import ToolError
 from main_mcp.config import load_tools_dir
 from main_mcp.process_name import program, show_command
 
-ESP_IDF, PCB = "setup_esp_idf.sh", "setup_pcb_tools.sh"
+ESP_IDF, PCB, SNIFFER = "setup_esp_idf.sh", "setup_pcb_tools.sh", "setup_wifi_sniffer.sh"
 TOOLS = {  # name: script, what it is
     "esp-idf": (ESP_IDF, "ESP-IDF, esptool, and QEMU, GDB, and OpenOCD for the ESP32 (5.5 GB)"),
+    "wifi-sniffer": (SNIFFER, "Source of the firmware for an ESP32-S3 that listens to the Wi-Fi of a board"),
     "copper": (PCB, "FastHenry, FastCap, and the impedance of tracks (1 minute)"),
     "libraries": (PCB, "Symbols and footprints of KiCad"),
     "boards": (PCB, "Reference boards of TI and Espressif (180 MB); needs KiCad and copper"),
@@ -42,6 +43,7 @@ def commands(names: list[str], workspace: Path) -> list[list[str]]:
     folder = scripts()
     return [
         *([["bash", str(folder / ESP_IDF), str(workspace)]] if "esp-idf" in chosen else []),
+        *([["bash", str(folder / SNIFFER)]] if "wifi-sniffer" in chosen else []),
         *([["bash", str(folder / PCB), *pcb]] if pcb else []),
     ]
 
@@ -52,7 +54,7 @@ def main() -> int:
     arguments = parser.parse_args()
     show_command()
     if not arguments.name:
-        print("\n".join(f"{name:10} {what}" for name, (_, what) in TOOLS.items()))
+        print("\n".join(f"{name:12} {what}" for name, (_, what) in TOOLS.items()))
         return 0
     if unknown := [name for name in arguments.name if name not in TOOLS]:
         parser.error(f"unknown: {', '.join(unknown)}. Known: {', '.join(TOOLS)}")

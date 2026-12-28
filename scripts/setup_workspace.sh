@@ -47,7 +47,7 @@ done
 # lnxdev-cli install runs these scripts later. They find their files as in the repository.
 rm -rf "$installed/setup"
 mkdir -p "$installed"/setup/{scripts,mcp/pytest/test_tools}
-cp "$root"/scripts/setup_{esp_idf,pcb_tools,github_ssh}.sh "$installed/setup/scripts/"
+cp "$root"/scripts/setup_{esp_idf,pcb_tools,wifi_sniffer,github_ssh}.sh "$installed/setup/scripts/"
 cp "$root/requirements-pcb.txt" "$installed/setup/"
 cp "$root/mcp/pytest/test_tools/boards.py" "$installed/setup/mcp/pytest/test_tools/"
 echo "$commit" > "$installed/commit"
@@ -117,7 +117,7 @@ if [[ -d "$installed/files/pytest" && -d "$installed/files/configs" ]]; then
         fi
     done < <(find "$installed"/files/{pytest,configs} -type f \( -path "$installed/files/pytest/*" -o -path "$installed/files/configs/examples/*" -o -name README.md \) -print0 | sort -z)
 fi
-# The VS Code Tasks "Server: ...", for a window that is opened on the workspace. Your own file is never replaced.
+# The VS Code Tasks of the server, for a window that is opened on the workspace. Your own file is never replaced.
 tasks="$workspace/.vscode/tasks.json" before="$installed/files/vscode-tasks.json" new="$root/scripts/server_tasks.json"
 if [[ ! -e "$tasks" ]] || cmp -s "$before" "$tasks"; then
     cmp -s "$new" "$tasks" || echo "   .vscode/tasks.json has the VS Code Tasks for this server."

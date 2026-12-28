@@ -9,6 +9,13 @@ if ($Server.StartsWith("-")) {
     exit 1
 }
 
+# An address of this PC means WSL, which accepts SSH only at 127.0.0.1.
+$address = $Server.Split("@")[-1]
+if ($address -notlike "127.*" -and (Get-NetIPAddress -AddressFamily IPv4).IPAddress -contains $address) {
+    Write-Host "$address is this PC, so the server is WSL: using 127.0.0.1"
+    $Server = $Server.Substring(0, $Server.Length - $address.Length) + "127.0.0.1"
+}
+
 if (-not (Test-Path $key)) {
     New-Item -ItemType Directory -Force "$env:USERPROFILE\.ssh" | Out-Null
     ssh-keygen -t ed25519 -f $key
@@ -21,7 +28,7 @@ $add = "umask 077; mkdir -p ~/.ssh && cd ~/.ssh && touch authorized_keys && tr -
     "{ grep -qxFf new_key.tmp authorized_keys || { echo; cat new_key.tmp; } >> authorized_keys; }; rm -f new_key.tmp"
 (Get-Content "$key.pub" -Raw).Trim() | ssh $Server $add
 if ($LASTEXITCODE -ne 0) {
-    Write-Host "Error: the key was not copied."
+    Write-Host "Error: the key was not copied. Give user@IP of the server, or its name in .ssh\config. For WSL on this PC, the IP is 127.0.0.1."
     exit 1
 }
 

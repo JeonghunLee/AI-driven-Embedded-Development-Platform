@@ -21,7 +21,7 @@ $users = @(Get-CimInstance Win32_Process | Where-Object {
     $_.ExecutablePath -and $_.ExecutablePath.StartsWith("$venv\", [StringComparison]::OrdinalIgnoreCase)
 })
 if ($users.Count -gt 0) {
-    Write-Host "Error: these programs use .venv. Close them, for example the task 'This: Mkdocs: Serve 8000', and run again."
+    Write-Host "Error: these programs use .venv. Close them, for example the task 'Mkdocs: Serve 8000', and run again."
     $users | ForEach-Object { Write-Host "  $($_.ProcessId)  $($_.CommandLine)" }
     exit 1
 }

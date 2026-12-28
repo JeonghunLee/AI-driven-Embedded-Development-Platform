@@ -87,7 +87,7 @@ WSL is Linux, but Windows still owns the hardware. The same installation works o
     Every transfer goes through `usbipd`. With an FT2232H, `CT-FTDI-008` reached about 300 KiB/s in WSL, and about 2000 KiB/s on Windows with another driver. Never compare the speed of different servers.
 
 !!! danger "USB devices are gone after a restart"
-    After a restart of the PC or of WSL, or when you unplug the cable, give the device to WSL again, with the task **`This: Setup: Attach USB to WSL`** or in PowerShell: `usbipd attach --wsl --busid <id>`. Until then, the tests do not find it. This looks like a broken cable.
+    After a restart of the PC or of WSL, or when you unplug the cable, give the device to WSL again, with the task **`Setup: Attach USB to WSL`** or in PowerShell: `usbipd attach --wsl --busid <id>`. Until then, the tests do not find it. This looks like a broken cable.
 
 !!! danger "Windows cannot use the device meanwhile"
     A device belongs to WSL **or** to Windows. Close programs such as WaveForms in Windows before you attach it.
@@ -140,7 +140,7 @@ On a computer with only Linux, you plug in the cable and nothing else. In WSL, e
 !!! danger "WSL: attach the device again after each restart"
     This needs no administrator. It is also needed after you unplug the cable. After a change to **another USB port**, share it there first.
 
-    Run the VS Code Task **`This: Setup: Attach USB to WSL`** in the window on your PC. It attaches every device that you have shared, one after another, and checks each one. If one fails, it stops there. For a single device, type:
+    Run the VS Code Task **`Setup: Attach USB to WSL`** in the window on your PC. It attaches every device that you have shared, one after another, and checks each one. If one fails, it stops there. For a single device, type:
 
     ```powershell
     usbipd attach --wsl --busid <id>
@@ -191,7 +191,7 @@ These are the same on every Linux:
     It ends with 0 even if a file is missing. The [tests](hardware/layout.md#gerbv) read its messages instead.
 
 !!! danger "WaveForms does not install on a server without a desktop"
-    Two folders for a menu are missing. `Server: Setup-4: Install Missing Tools` creates them first; see [Download the Digilent packages](tools/sub-mcp.md#download-the-digilent-packages).
+    Two folders for a menu are missing. `Setup-2: Install Missing Tools` creates them first; see [Download the Digilent packages](tools/sub-mcp.md#download-the-digilent-packages).
 
 !!! danger "Some permissions end with a restart"
     Those for `perf` and `usbmon` are gone after a restart. The [checklist](install-tools.md#permissions) then shows `NO PERMISSION`.

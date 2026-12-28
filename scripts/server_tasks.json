@@ -6,7 +6,7 @@
         {
             "id": "id",
             "type": "promptString",
-            "description": "ID: PL-, CI-, CD-, CT-, or DV-, see Server: CLI: List",
+            "description": "ID: PL-, CI-, CD-, CT-, or DV-, see CLI: List",
             "default": "PL-hello"
         },
         {
@@ -23,12 +23,12 @@
         {
             "id": "run",
             "type": "promptString",
-            "description": "RUN_ID, see Server: Results: Not on GitHub. The repository can be public"
+            "description": "RUN_ID, see Results: Not on GitHub. The repository can be public"
         },
         {
             "id": "patch",
             "type": "promptString",
-            "description": "PATCH_ID, see Server: Patch: List",
+            "description": "PATCH_ID, see Patch: List",
             "default": "PT-UART-001"
         },
         {
@@ -45,23 +45,23 @@
         }
     ],
     "tasks": [
-        // ----- Server: on the Linux server, in a VS Code Remote SSH window -----
+        // ----- On the Linux server, in a VS Code Remote SSH window -----
         {
-            "label": "Server: Setup-3: Checklist",
+            "label": "Setup-1: Checklist",
             "type": "process",
             "command": "${userHome}/.local/bin/lnxdev-cli",
             "args": ["config", "--check"],
             "problemMatcher": []
         },
         {
-            "label": "Server: Setup-4: Install Missing Tools",
+            "label": "Setup-2: Install Missing Tools",
             "type": "process",
             "command": "${userHome}/.local/bin/lnxdev-cli",
             "args": ["config", "--check", "--install"],
             "problemMatcher": []
         },
         {
-            "label": "Server: Setup-5: GitHub SSH Key",
+            "label": "Setup: GitHub SSH Key",
             "type": "process",
             "command": "bash",
             "args": ["${userHome}/.local/share/lnxdev-mcp/setup/scripts/setup_github_ssh.sh", "${userHome}/workspace/${input:project}"],
@@ -69,96 +69,96 @@
         },
         // The Main MCP starts by itself (systemd). These two are only for a problem: restart it, or see its last messages.
         {
-            "label": "Server: Main MCP: Restart",
+            "label": "Main MCP: Restart",
             "type": "shell",
             "command": "${userHome}/.local/bin/lnxdev-cli server restart",
             "problemMatcher": []
         },
         {
-            "label": "Server: Main MCP: Log",
+            "label": "Main MCP: Log",
             "type": "shell",
             "command": "${userHome}/.local/bin/lnxdev-cli server log",
             "problemMatcher": []
         },
         {
-            "label": "Server: CLI: Status",
+            "label": "CLI: Status",
             "type": "process",
             "command": "${userHome}/.local/bin/lnxdev-cli",
             "args": ["status"],
             "problemMatcher": []
         },
         {
-            "label": "Server: CLI: List",
+            "label": "CLI: List",
             "type": "process",
             "command": "${userHome}/.local/bin/lnxdev-cli",
             "args": ["list"],
             "problemMatcher": []
         },
         {
-            "label": "Server: CLI: Run",
+            "label": "CLI: Run",
             "type": "process",
             "command": "${userHome}/.local/bin/lnxdev-cli",
             "args": ["run", "${input:id}", "--repeat", "${input:repeat}"],
             "problemMatcher": []
         },
         {
-            "label": "Server: Project: State",
+            "label": "Project: State",
             "type": "process",
             "command": "${userHome}/.local/bin/lnxdev-cli",
             "args": ["project", "state"],
             "problemMatcher": []
         },
         {
-            "label": "Server: Project: Create Git",
+            "label": "Project: Create Git",
             "type": "process",
             "command": "${userHome}/.local/bin/lnxdev-cli",
             "args": ["project", "init"],
             "problemMatcher": []
         },
         {
-            "label": "Server: Project: Clone from GitHub",
+            "label": "Project: Clone from GitHub",
             "type": "process",
             "command": "${userHome}/.local/bin/lnxdev-cli",
             "args": ["project", "clone", "${input:address}"],
             "problemMatcher": []
         },
         {
-            "label": "Server: Project: Source Changes",
+            "label": "Project: Source Changes",
             "type": "process",
             "command": "${userHome}/.local/bin/lnxdev-cli",
             "args": ["patch", "changes"],
             "problemMatcher": []
         },
         {
-            "label": "Server: Project: Changes in a Build",
+            "label": "Project: Changes in a Build",
             "type": "process",
             "command": "${userHome}/.local/bin/lnxdev-cli",
             "args": ["patch", "changes", "${input:build}"],
             "problemMatcher": []
         },
         {
-            "label": "Server: Results: Not on GitHub",
+            "label": "Results: Not on GitHub",
             "type": "process",
             "command": "${userHome}/.local/bin/lnxdev-cli",
             "args": ["publish"],
             "problemMatcher": []
         },
         {
-            "label": "Server: Results: Publish",
+            "label": "Results: Publish",
             "type": "process",
             "command": "${userHome}/.local/bin/lnxdev-cli",
             "args": ["publish", "${input:run}"],
             "problemMatcher": []
         },
         {
-            "label": "Server: Patch: List",
+            "label": "Patch: List",
             "type": "process",
             "command": "${userHome}/.local/bin/lnxdev-cli",
             "args": ["patch", "list"],
             "problemMatcher": []
         },
         {
-            "label": "Server: Patch: Approve",
+            "label": "Patch: Approve",
             "type": "process",
             "command": "${userHome}/.local/bin/lnxdev-cli",
             "args": ["patch", "approve", "${input:patch}"],

@@ -8,11 +8,11 @@
 
 ```mermaid
 flowchart LR
-    CHECK["CHECKLIST <br/> what is missing?"] --> AUTO["1. Automatic <br/> Ubuntu, KiCad"]
+    CHECK["CHECKLIST <br/> what is missing?"] --> AUTO["1. Automatic <br/> Ubuntu, KiCad, <br/> ESP-IDF, PCB tools"]
     CHECK --> HAND["2. Download by hand <br/> Digilent"]
-    CHECK --> OWN["3. A way of its own <br/> ESP-IDF, PCB tools, Ollama"]
+    CHECK --> OWN["3. A way of its own <br/> Ollama"]
     CHECK --> PERM["4. Permission <br/> UART, tcpdump, perf"]
-    HAND -->|file in Downloads| TASK["Server: Setup-4: Install <br/> Missing Tools"]
+    HAND -->|file in Downloads| TASK["Setup-2: Install <br/> Missing Tools"]
     AUTO --> TASK
     TASK --> OK["Ready"]
     OWN & PERM -->|you type it| OK
@@ -30,7 +30,7 @@ flowchart LR
 !!! info "Terms"
     | Term | Meaning |
     |---|---|
-    | **Task** | An entry of the VS Code menu **Terminal → Run Task**. Its name begins with where it runs: `Server:` on the Linux server, `This:` on this computer |
+    | **Task** | An entry of the VS Code menu **Terminal → Run Task**. Each window shows only its own tasks: those of the server are in the window in which `~/workspace` of the server is open |
     | **Package** | A program that Ubuntu installs and updates itself |
     | **Repository** | A place where Ubuntu finds packages. KiCad has one of its own, because that of Ubuntu is too old |
     | **`.deb` file** | A package that you download as a file |
@@ -46,10 +46,10 @@ Run them in the VS Code window **on the server**, in which `~/workspace` is open
 
 | Order | Task | What it does | Terminal |
 |---|---|---|---|
-| **1** | **`Server: Setup-3: Checklist`** | Shows what is there and what is missing: programs, permissions, and [the devices in the settings](#settings-and-devices). It changes nothing | `lnxdev-cli config --check` |
+| **1** | **`Setup-1: Checklist`** | Shows what is there and what is missing: programs, permissions, and [the devices in the settings](#settings-and-devices). It changes nothing | `lnxdev-cli config --check` |
 | **2** | Your browser | [Download](#download-by-hand) the files that the checklist names; only with a Digilent device | - |
-| **3** | **`Server: Setup-4: Install Missing Tools`** | Installs all packages, adds the repository of KiCad, and installs the downloaded files. It asks for your password | `lnxdev-cli config --check --install` |
-| **4** | `Server: Setup-3: Checklist` again | Shows what is left: [a way of its own](#a-way-of-its-own) and [permissions](#permissions) | `lnxdev-cli config --check` |
+| **3** | **`Setup-2: Install Missing Tools`** | **Asks what to install**, and installs it: packages, downloaded files, ESP-IDF, PCB tools, and Pandoc. Only packages and files need your password | `lnxdev-cli config --check --install` |
+| **4** | `Setup-1: Checklist` again | Shows what is left: [a way of its own](#a-way-of-its-own) and [permissions](#permissions) | `lnxdev-cli config --check` |
 
 !!! example "Screen: the checklist of a server"
     The programs, designs, and permissions of a server in WSL. Five programs are missing, and the end of the list tells how to get them. Two others are only for root. The colors were added for this page. The list goes on with [the devices](#settings-and-devices).
@@ -70,8 +70,9 @@ Run them in the VS Code window **on the server**, in which `~/workspace` is open
     ```text
     49 of 56 are ready or not needed.
 
-    Automatic: the task "Server: Setup-4: Install Missing Tools", or lnxdev-cli config --check --install
+    Automatic: the task "Setup-2: Install Missing Tools" in the window on the server, or lnxdev-cli config --check --install
       gdb ngspice kicad
+      lnxdev-cli install esp-idf
 
     Download by hand in a browser, then start the same task:
       Adept Runtime     digilent.adept.runtime_*amd64.deb
@@ -80,7 +81,7 @@ Run them in the VS Code window **on the server**, in which `~/workspace` is open
                         https://digilent.com/reference/software/waveforms/waveforms-3/previous-versions
 
     With a way of its own:
-      idf.py            lnxdev-cli install esp-idf
+      ollama            See the page Local LLM of the documentation
 
     Permissions, which only you decide:
       tcpdump           sudo setcap cap_net_raw,cap_net_admin=eip "$(command -v tcpdump)"     # every user can then see all packets
@@ -164,8 +165,8 @@ Every package is in one of these files, so a new server gets the same ones:
 | File | What is in it | Installed by | Where |
 |---|---|---|---|
 | **`requirements-apt.txt`** | All [packages of Ubuntu](#automatic) | `lnxdev-cli config --check --install` | The system, with `sudo` |
-| **`pyproject.toml`** | Python packages of the server, and of the tests of boards | `This: Setup-2: Install on Server` | `~/.local/share/lnxdev-mcp` |
-| **`requirements.txt`** | The same, and those to change the server: tests and MkDocs | `This: Setup: Install venv on this` | `.venv` of this repository |
+| **`pyproject.toml`** | Python packages of the server, and of the tests of boards | `Setup-2: Install on Server` | `~/.local/share/lnxdev-mcp` |
+| **`requirements.txt`** | The same, and those to change the server: tests and MkDocs | `Setup: Install venv on this` | `.venv` of this repository |
 | **`requirements-pcb.txt`** | Python packages of the PCB tools | `lnxdev-cli install copper` | `~/workspace/mcp/tools/pcb-calculation` |
 
 !!! info "Why several files"
@@ -181,7 +182,7 @@ Every package is in one of these files, so a new server gets the same ones:
 
 <br/>
 
-`Server: Setup-4: Install Missing Tools` installs all of these.
+`Setup-2: Install Missing Tools` installs all of these.
 
 <!-- tools:automatic -->
 
@@ -248,11 +249,33 @@ Every package is in one of these files, so a new server gets the same ones:
 
 1. Open both pages, and take the files for **Linux 64-bit** that end with `amd64.deb`. Which entry is the right one is explained in [Download the Digilent packages](tools/sub-mcp.md#download-the-digilent-packages).
 2. Leave them in **Downloads**: `~/Downloads` on the server, or the folder Downloads of Windows with WSL. For another server, copy them there: `scp digilent.*.deb dev-server:Downloads/`.
-3. Run `Server: Setup-4: Install Missing Tools`. It checks that the files are really these packages, and installs both.
+3. Run `Setup-2: Install Missing Tools`. It checks that the files are really these packages, and installs both.
 
 ## A Way of Its Own
 
 <br/>
+
+**`Setup-2: Install Missing Tools` also installs these tools.** It shows a numbered list, and you choose:
+
+```text
+What shall be installed?
+
+   1  Packages: gtkwave fio (asks for your password)
+   2  fasthenry, fastcap, pcb-python: lnxdev-cli install copper (230 MB)
+   3  idf.py: lnxdev-cli install esp-idf (5 GB, about 4 minutes)  (only if you want it)
+   4  wifisniffer: lnxdev-cli install wifi-sniffer (20 MB, only the source)  (only if you want it)
+
+Numbers such as "1 3", Enter for 1 to 2, 0 for nothing:
+```
+
+**Enter** installs everything that is missing, without the tools that your settings do not need. In a script, without a terminal, it does the same.
+
+| Only if you want it | It becomes `MISSING`, and Enter installs it too |
+|---|---|
+| ESP-IDF | When an ESP32 is in your [settings](workspace.md#automate-a-board), also a virtual one |
+| Wi-Fi sniffer, GNU Radio, openEMS, Xyce | Never: choose its number |
+
+The Wi-Fi sniffer brings only the source of its firmware. Writing it to the ESP32-S3 replaces the firmware there, so you do that yourself.
 
 <!-- tools:own -->
 
@@ -260,8 +283,9 @@ Every package is in one of these files, so a new server gets the same ones:
 |---|---|---|---|
 | **Base** | `pandoc` | Reports as Word and other files | `lnxdev-cli report install` |
 | **ESP32** | `idf.py` | Build, flash, and debug an ESP32, also the virtual one | `lnxdev-cli install esp-idf` |
+|  | `wifisniffer` | Firmware for an ESP32-S3 that listens to the Wi-Fi of a board | `lnxdev-cli install wifi-sniffer` |
 | **Test tools** | `usbmon` | USB transfers; the kernel must have it | `sudo modprobe usbmon` |
-| **FPGA tools** | `cocotb` | Python part of the same simulation | It comes with the server, by the task This: Setup-2: Install on Server |
+| **FPGA tools** | `cocotb` | Python part of the same simulation | It comes with the server, by the task Setup-2: Install on Server |
 | **PCB tools** | `fasthenry` | Resistance and inductance of a track | `lnxdev-cli install copper` |
 |  | `fastcap` | Capacitance between tracks | `lnxdev-cli install copper` |
 |  | `pcb-python` | Impedance of a track from the layers of the board | `lnxdev-cli install copper` |

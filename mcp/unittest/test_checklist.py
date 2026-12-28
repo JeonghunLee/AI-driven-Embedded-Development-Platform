@@ -70,6 +70,18 @@ def test_the_design_of_a_reference_board(monkeypatch, tmp_path):
     assert [item.find() for item in designs] == [False, True]
 
 
+@pytest.mark.parametrize(("entry", "state"), [
+    ({"target": "qemu-mps2-an385"}, NOT_NEEDED), ({"target": "qemu-esp32"}, MISSING), ({"esptool": "esp32s3"}, MISSING), ({"openocd": "BD-ESP32.cfg"}, MISSING),
+])  # fmt: skip
+def test_esp_idf_only_with_an_esp32_in_the_settings(monkeypatch, tmp_path, entry, state):
+    board = DeviceEntry("Board", entry.get("target"), None, 0, None, openocd=entry.get("openocd"), esptool=entry.get("esptool"))
+    monkeypatch.setattr(checklist, "load_config", lambda: SimpleNamespace(devices={"BD-A": board}))
+    monkeypatch.setattr(checklist, "load_tools_dir", lambda: tmp_path)
+    monkeypatch.setattr(checklist, "find", lambda name: None)
+    states = {item.name: checklist.check(item) for item in checklist.ITEMS if item.group == "ESP32"}
+    assert states == {"idf.py": state, "wifisniffer": NOT_NEEDED}
+
+
 def test_install_only_missing_packages(items, monkeypatch, capsys):
     started = []
     monkeypatch.setattr(checklist.shutil, "which", lambda name: name)
@@ -79,6 +91,40 @@ def test_install_only_missing_packages(items, monkeypatch, capsys):
     assert code == 0 and "Not downloaded yet: vendor" in output
     assert [arguments[-3:] for arguments in started[:1]] == [["add-apt-repository", "-y", "ppa:board"]]
     assert started[-1][-4:] == ["-y", "--no-install-recommends", "gone-package", "board-package"]  # and no permission
+
+
+def test_install_the_tools_of_the_server(monkeypatch, capsys):
+    """They need no package and no password. One that fails does not stop the others."""
+    rows = [("a", "lnxdev-cli install copper"), ("b", "lnxdev-cli install copper"), ("c", "lnxdev-cli report install"), ("d", "do this")]
+    monkeypatch.setattr(checklist, "ITEMS", [Item("Base", name, "x", how=how, find=lambda: False) for name, how in rows])
+    started = []
+    monkeypatch.setattr(checklist.subprocess, "run", lambda command: started.append(command) or SimpleNamespace(returncode=3 if "copper" in command else 0))
+    code, output = command(monkeypatch, capsys, "--check", "--install")
+    assert code == 3 and [arguments[1:] for arguments in started] == [["install", "copper"], ["report", "install"]]
+    assert all(Path(arguments[0]).name == "lnxdev-cli" for arguments in started)
+    automatic, own = output.split("Automatic:")[1].split("With a way of its own:")[:2]
+    assert automatic.count("lnxdev-cli install copper") == 1 and "do this" in own and "copper" not in own.split("lnxdev-cli")[0]
+
+
+@pytest.mark.parametrize(("answers", "expected"), [
+    ([""], ["apt", "copper", "report"]), (["2"], ["copper"]), (["3, 4"], ["report", "xyce"]), (["0"], []), (["9", "x", "1"], ["apt"]),
+])  # fmt: skip
+def test_choose_what_to_install(monkeypatch, capsys, answers, expected):
+    monkeypatch.setattr(checklist, "ITEMS", [
+        Item("Base", "gone", "x", "gone-package", find=lambda: False),
+        Item("Base", "tracks", "x", how="lnxdev-cli install copper", find=lambda: False),
+        Item("Base", "paper", "x", how="lnxdev-cli report install", find=lambda: False),
+        Item("Base", "large", "x", how="lnxdev-cli install xyce", find=lambda: False, needed=lambda: False),
+    ])  # fmt: skip
+    started = []
+    monkeypatch.setattr(checklist.shutil, "which", lambda name: name)
+    monkeypatch.setattr(checklist.subprocess, "run", lambda command: started.append(" ".join(command)) or SimpleNamespace(returncode=0))
+    monkeypatch.setattr(sys, "stdin", SimpleNamespace(isatty=lambda: True))
+    monkeypatch.setattr("builtins.input", lambda _: answers.pop(0))
+    code, output = command(monkeypatch, capsys, "--check", "--install")
+    done = [next(word for word in ("apt", "copper", "report", "xyce") if word in line) for line in started if "update" not in line]
+    assert code == 0 and done == expected and not answers
+    assert "4  large: lnxdev-cli install xyce" in output and "only if you want it" in output
 
 
 @pytest.mark.parametrize("package", ["vendor.tool", "something.else"])

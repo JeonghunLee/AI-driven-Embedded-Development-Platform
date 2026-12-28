@@ -30,32 +30,34 @@ flowchart LR
 
 <br/>
 
-A **VS Code Task** is a command that you start from a menu instead of typing it: select **Terminal > Run Task**, and select its name. It asks for what it needs, and can run again without harm. Its name begins with where it runs, and each window shows only its own tasks:
+A **VS Code Task** is a command that you start from a menu instead of typing it: select **Terminal > Run Task**, and select its name. It asks for what it needs, and can run again without harm. **The window decides where it runs**, and each window shows only its own tasks:
 
-| Name | Runs on | Open this folder in VS Code | Source of the tasks |
+| Tasks | Runs on | Open this folder in VS Code | Source of the tasks |
 |---|---|---|---|
-| `This: ...` | Your computer | This repository | `.vscode/tasks.json` |
-| `Server: ...` | The Linux server | `~/workspace` on the server, with **Remote-SSH: Connect to Host** | `scripts/server_tasks.json`; the installation writes it into `~/workspace/.vscode/tasks.json` |
+| `Setup-1: Copy SSH Key`, `Setup-2: Install on Server`, `Test`, `Firmware`, and `Mkdocs` | Your computer | This repository | `.vscode/tasks.json` |
+| `Setup-1: Checklist`, `Setup-2: Install Missing Tools`, `Main MCP`, `CLI`, `Project`, `Results`, and `Patch` | The Linux server | `~/workspace` on the server, with **Remote-SSH: Connect to Host** | `scripts/server_tasks.json`; the installation writes it into `~/workspace/.vscode/tasks.json` |
+
+**Each window counts its Setup Tasks from 1.** Do both on your PC first: only then the server has its window and its tasks.
 
 **You need the window on the server only sometimes.** The AI agent runs on your PC, and sends its commands to the server through SSH by itself:
 
 | You want to | Window on the server |
 |---|---|
 | Build, flash, test, and analyze logs | No: ask the AI agent on your PC |
-| Install or update the server | No: `This: Setup-2: Install on Server` on your PC |
+| Install or update the server | No: `Setup-2: Install on Server` on your PC |
 | Read results | No: on this site if they are [published](tests/index.md), otherwise ask the AI agent |
-| Install tools that need your password | **Yes**: `Server: Setup-4: Install Missing Tools` |
-| Approve a patch, which only you can do | **Yes**: `Server: Patch: Approve` |
+| Install tools that need your password | **Yes**: `Setup-2: Install Missing Tools` |
+| Approve a patch, which only you can do | **Yes**: `Patch: Approve` |
 | Look at files of the server, or change them yourself | Useful |
 
 Instead of the window, `ssh dev-server` in a terminal and [`lnxdev-cli`](specification/cli.md) do the same.
 
 | Group | Tasks | What for | When |
 |---|---|---|---|
-| **[Setup Tasks](#setup-tasks)** | `This: Setup-1: ...` to `Server: Setup-5: ...` | Install the server, then [check it](#check-the-installation) | Once, and again for an update |
-| [Server Tasks](#server-tasks) | `Server: CLI: ...`, `Server: Main MCP: ...`, `Server: Patch: ...` | Use the installed server | Every day |
-| [Documentation Tasks](#documentation-tasks) | `This: Mkdocs: ...` | Read and check this site | When you read or write pages |
-| [Development Tasks](#development-tasks) | `This: Test: ...`, `This: Firmware: ...` | Change the source of this server | Only for developers |
+| **[Setup Tasks](#setup-tasks)** | `Setup-1: ...` and `Setup-2: ...`, first on your PC, then on the server | Install the server, then [check it](#check-the-installation) | Once, and again for an update |
+| [Server Tasks](#server-tasks) | `CLI: ...`, `Main MCP: ...`, `Patch: ...` | Use the installed server | Every day |
+| [Documentation Tasks](#documentation-tasks) | `Mkdocs: ...` | Read and check this site | When you read or write pages |
+| [Development Tasks](#development-tasks) | `Test: ...`, `Firmware: ...` | Change the source of this server | Only for developers |
 
 !!! info "Blog, in Korean: VS Code"
     | Post | Topic |
@@ -97,9 +99,17 @@ Run them in the VS Code window **on your PC**, in this order:
 
 | Order | Task | What it does | It asks for |
 |---|---|---|---|
-| **1** | `This: Setup-1: Copy SSH Key` | Lets your PC log in to the server without a password | The server, and its password once |
-| **2** | **`This: Setup-2: Install on Server`** | Installs the server and the [workspace](workspace.md), and starts the Main MCP | The server |
+| **1** | `Setup-1: Copy SSH Key` | Lets your PC log in to the server without a password | The server, and its password once |
+| **2** | **`Setup-2: Install on Server`** | Installs the server and the [workspace](workspace.md), and starts the Main MCP. Then it **installs the missing tools** | The server, [which tools](install-tools.md#a-way-of-its-own), and the password of the server for packages |
 | **3** | No task: [connect an agent](#connect-an-agent) in a terminal | Registers `lnxdev` with Claude Code or Codex | - |
+
+**What to type as the server:**
+
+| Your server | Type |
+|---|---|
+| A Linux computer | `user@IP`, with the account and the IP address of the **server** |
+| WSL on this PC | `user@127.0.0.1`. On Windows, the tasks also take the Wi-Fi or LAN address of your PC, and use `127.0.0.1` instead |
+| Has a name in `~/.ssh/config` | The name, such as `dev-server` |
 
 !!! info "The server is a Linux server"
     The installation goes only through SSH, to a Linux computer with Ubuntu. For a trial without one, Ubuntu in WSL also works if it has an [SSH server](#connect-an-agent), and is installed in the same way. WSL has limits that a real server does not have, for example with USB, see [Why Linux](why-linux.md).
@@ -108,34 +118,34 @@ Three more Setup Tasks are only for special cases:
 
 | Task | Only if | Run it in |
 |---|---|---|
-| `Server: Setup-5: GitHub SSH Key` | The local LLM commits and pushes, see [Server to GitHub](#server-to-github) | Window on the server |
-| `This: Setup: Attach USB to WSL` | The server is WSL on this PC. After each restart it gives [your USB devices](why-linux.md#commands-that-only-wsl-needs) to WSL | Window on your PC, Windows |
-| `This: Setup: Install venv on this` | You change the source of this server. It creates `.venv` and runs the tests; it does **not** install the server. On Windows it only creates `.venv`, for the documents | Linux, WSL, or Windows |
+| `Setup: GitHub SSH Key` | The local LLM commits and pushes, see [Server to GitHub](#server-to-github) | Window on the server |
+| `Setup: Attach USB to WSL` | The server is WSL on this PC. After each restart it gives [your USB devices](why-linux.md#commands-that-only-wsl-needs) to WSL | Window on your PC, Windows |
+| `Setup: Install venv on this` | You change the source of this server. It creates `.venv` and runs the tests; it does **not** install the server. On Windows it only creates `.venv`, for the documents | Linux, WSL, or Windows |
 
 ### Tools for the Tests
 
-The installation ends with a checklist of the programs for the tests, such as KiCad or `gdb`. To install the missing ones, see [Install Tools](install-tools.md). It has two tasks of its own: `Server: Setup-3: Checklist` and `Server: Setup-4: Install Missing Tools`.
+The installation ends with a checklist of the programs for the tests, such as KiCad or `gdb`. `Setup-2: Install on Server` then asks which of the missing ones to install. To do it later, answer `0`, or type `python scripts/install_server.py <server> --no-tools`; see [Install Tools](install-tools.md). It has two tasks of its own: `Setup-1: Checklist` and `Setup-2: Install Missing Tools`.
 
 ### Check the Installation
 
 First look at the end of the output of step 2. It must be `Ready.`, and above it `The Main MCP is running`.
 
-Then open a second VS Code window **on the server**, with **Remote-SSH: Connect to Host**, and open the folder `~/workspace` there. The installation has put all `Server:` tasks into it, so you need no copy of this repository. Run these tasks:
+Then open a second VS Code window **on the server**, with **Remote-SSH: Connect to Host**, and open the folder `~/workspace` there. The installation has put all tasks of the server into it, so you need no copy of this repository. Run these tasks:
 
 | Order | Check | Task | You should see |
 |---|---|---|---|
-| **4** | **The Main MCP runs** | `Server: CLI: Status` | `The Main MCP is running`, and `idle` for your boards |
-| **5** | A test works, without hardware | `Server: CLI: Run` with `CT-UART-001` | `0 of 1 runs failed` |
-| **6** | A whole pipeline works | `Server: CLI: Run` with `PL-hello` | `passed` for every step; needs the tools of the [Virtual Board](tools/virtual-board.md) |
+| **4** | **The Main MCP runs** | `CLI: Status` | `The Main MCP is running`, and `idle` for your boards |
+| **5** | A test works, without hardware | `CLI: Run` with `CT-UART-001` | `0 of 1 runs failed` |
+| **6** | A whole pipeline works | `CLI: Run` with `PL-hello` | `passed` for every step; needs the tools of the [Virtual Board](tools/virtual-board.md) |
 | **7** | The agent is connected | No task: `claude mcp list` on your PC | `lnxdev` with `Connected` |
 
 | You see | Cause | What to do |
 |---|---|---|
-| `Permission denied` in step 2 | The key is not on the server | Run `This: Setup-1: Copy SSH Key` again |
+| `Permission denied` in step 2 | The key is not on the server | Run `Setup-1: Copy SSH Key` again |
 | `Python 3.11 or later with venv is required` | It is missing on the server | `sudo apt install python3 python3-venv` on the server |
-| The Main MCP does not run | The service has stopped | `Server: Main MCP: Log` shows why, then `Server: Main MCP: Restart` |
+| The Main MCP does not run | The service has stopped | `Main MCP: Log` shows why, then `Main MCP: Restart` |
 | `get_kernel_log` may not read the messages of the kernel | Ubuntu allows `dmesg` only for administrators. WSL does not have this limit | [Allow it](linux-analysis.md#dmesg), if you want the agent to see them |
-| `error` for a board or an instrument | The cable or a program is missing; the reason is in the same line | Connect or install it, then `Server: CLI: Status` again |
+| `error` for a board or an instrument | The cable or a program is missing; the reason is in the same line | Connect or install it, then `CLI: Status` again |
 | `lnxdev` is missing or not connected | The agent is not registered, or uses an old path | [Connect an Agent](#connect-an-agent) again, and start a new conversation |
 
 !!! tip "More checks"
@@ -156,17 +166,17 @@ They use the installed server. Run them in the window **on the server**, in whic
 
 | Task | What it does | Terminal |
 |---|---|---|
-| **`Server: CLI: Status`** | Shows what is in use, by whom, and what has an error | `lnxdev-cli status` |
-| `Server: Main MCP: Restart` | Restarts the Main MCP, for example after a change of `lock_dir`. It refuses while a job uses something | `lnxdev-cli server restart` |
-| `Server: Main MCP: Log` | Only shows the last 50 messages of the Main MCP. It starts nothing: the Main MCP starts by itself with the server | `lnxdev-cli server log` |
-| `Server: CLI: List` | Shows all [pipelines](tools/pipeline.md) with their steps, `CI_ID`s, `CD_ID`s, [tests](pytest_framework.md), and your own groups | `lnxdev-cli list` |
-| **`Server: CLI: Run`** | Asks for an ID and the number of runs, and runs it. Tests run without hardware (`mock`) | `lnxdev-cli run PL-hello` |
-| `Server: Project: State`, `Create Git`, `Clone from GitHub` | Shows whether the source of your board is in Git, and [puts it there](specification/cli.md#lnxdev-cli-project) | `lnxdev-cli project` |
-| `Server: Project: Source Changes`, `Changes in a Build` | Shows [what is changed](code-modification/source-changes.md) in the source now, or in a build | `lnxdev-cli patch changes` |
-| `Server: Results: Not on GitHub`, `Publish` | Shows which results are only on this server, and [sends one](tests/index.md#send-a-result-later) to the site | `lnxdev-cli publish` |
-| `Server: Patch: List`, `Approve` | Shows the [patches](code-modification/patch.md) that wait, and approves one | `lnxdev-cli patch list` |
+| **`CLI: Status`** | Shows what is in use, by whom, and what has an error | `lnxdev-cli status` |
+| `Main MCP: Restart` | Restarts the Main MCP, for example after a change of `lock_dir`. It refuses while a job uses something | `lnxdev-cli server restart` |
+| `Main MCP: Log` | Only shows the last 50 messages of the Main MCP. It starts nothing: the Main MCP starts by itself with the server | `lnxdev-cli server log` |
+| `CLI: List` | Shows all [pipelines](tools/pipeline.md) with their steps, `CI_ID`s, `CD_ID`s, [tests](pytest_framework.md), and your own groups | `lnxdev-cli list` |
+| **`CLI: Run`** | Asks for an ID and the number of runs, and runs it. Tests run without hardware (`mock`) | `lnxdev-cli run PL-hello` |
+| `Project: State`, `Create Git`, `Clone from GitHub` | Shows whether the source of your board is in Git, and [puts it there](specification/cli.md#lnxdev-cli-project) | `lnxdev-cli project` |
+| `Project: Source Changes`, `Changes in a Build` | Shows [what is changed](code-modification/source-changes.md) in the source now, or in a build | `lnxdev-cli patch changes` |
+| `Results: Not on GitHub`, `Publish` | Shows which results are only on this server, and [sends one](tests/index.md#send-a-result-later) to the site | `lnxdev-cli publish` |
+| `Patch: List`, `Approve` | Shows the [patches](code-modification/patch.md) that wait, and approves one | `lnxdev-cli patch list` |
 
-`Server: CLI: Run` is a command, so it [comes last](tools/device-locks.md#commands-come-last): it stops when an AI agent or a GitHub issue needs its board. If the board is in use, it says [by whom and since when](specification/cli.md#if-something-is-in-use).
+`CLI: Run` is a command, so it [comes last](tools/device-locks.md#commands-come-last): it stops when an AI agent or a GitHub issue needs its board. If the board is in use, it says [by whom and since when](specification/cli.md#if-something-is-in-use).
 
 ### Documentation Tasks
 
@@ -174,17 +184,17 @@ Run them in any window, also on Windows. They need the packages of `requirements
 
 | Task | What it does |
 |---|---|
-| **`This: Mkdocs: Serve 8000`** | Shows this site with the [test results](tests/index.md) on <http://127.0.0.1:8000>, and shows every change at once |
-| `This: Mkdocs: Build Strict` | Builds the site and fails on warnings, before a commit |
+| **`Mkdocs: Serve 8000`** | Shows this site with the [test results](tests/index.md) on <http://127.0.0.1:8000>, and shows every change at once |
+| `Mkdocs: Build Strict` | Builds the site and fails on warnings, before a commit |
 
 ### Development Tasks
 
-Run them on Linux or WSL, after `This: Setup: Install venv on this`:
+Run them on Linux or WSL, after `Setup: Install venv on this`:
 
 | Task | What it does |
 |---|---|
-| `This: Test: Pytest` | Tests the source of this server |
-| `This: Firmware: Build Examples` | Builds `hello.elf` and `crash.elf` in `examples/firmware` |
+| `Test: Pytest` | Tests the source of this server |
+| `Firmware: Build Examples` | Builds `hello.elf` and `crash.elf` in `examples/firmware` |
 
 ## Install from the Repository
 
@@ -290,7 +300,7 @@ Install the agent first, as in [Setup AI Agents](agent-setup.md). Replace `dev-s
     PermitRootLogin no
     ```
 
-    Without a password login, `This: Setup-1: Copy SSH Key` cannot copy the first key. Then add your public key to `~/.ssh/authorized_keys` on the server yourself. For a server on another computer, leave out `ListenAddress`, and copy the key before you switch off the password.
+    Without a password login, `Setup-1: Copy SSH Key` cannot copy the first key. Then add your public key to `~/.ssh/authorized_keys` on the server yourself. For a server on another computer, leave out `ListenAddress`, and copy the key before you switch off the password.
 
 !!! warning "SSH key login"
     SSH must log in with a key, because STDIO cannot answer a password prompt. Set it up in [PC to Server](#pc-to-server).
@@ -322,7 +332,7 @@ flowchart LR
 
 ### PC to Server
 
-The AI agent and VS Code then log in without a password. Run the task `This: Setup-1: Copy SSH Key` on your PC, or:
+The AI agent and VS Code then log in without a password. Run the task `Setup-1: Copy SSH Key` on your PC, or:
 
 === "Linux"
 
@@ -369,7 +379,7 @@ For the SSH key, the server can have **its own key**, or **share the GitHub SSH 
 
 === "Own key of the server"
 
-    1. Run the task `Server: Setup-5: GitHub SSH Key` in the window on the server, or the script. It asks for the Git name and email if they are missing, and shows a public key.
+    1. Run the task `Setup: GitHub SSH Key` in the window on the server, or the script. It asks for the Git name and email if they are missing, and shows a public key.
 
         ```bash
         bash ~/.local/share/lnxdev-mcp/setup/scripts/setup_github_ssh.sh ~/workspace/project-main

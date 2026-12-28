@@ -69,7 +69,7 @@ AI-driven-Embedded-Development-Platform/
 │   ├── workflows/                   # CI, site and release, title of issues
 │   └── pull_request_template.md
 ├── .vscode/
-│   └── tasks.json                   # VS Code Tasks, such as This: Setup-2: Install on Server
+│   └── tasks.json                   # VS Code Tasks, such as Setup-2: Install on Server
 ├── .claude/
 │   └── skills/make-configs/         # lets Claude Code find mcp/configs/SKILL.md
 ├── .agents/
@@ -186,6 +186,7 @@ They are only in the repository, in `scripts/`.
 | `setup_linux_board.py` | Makes the small Linux of the virtual ARM64 board |
 | `setup_esp_idf.sh` | Run by `lnxdev-cli install esp-idf`: installs ESP-IDF with esptool, and QEMU and OpenOCD for the ESP32 |
 | `setup_pcb_tools.sh` | Run by `lnxdev-cli install`: installs FastHenry, FastCap, the symbols of KiCad, a reference board of TI, GNU Radio, openEMS, and Xyce, without `sudo` |
+| `setup_wifi_sniffer.sh` | Run by `lnxdev-cli install wifi-sniffer`: gets the source of the firmware for the Wi-Fi sniffer |
 | `copy_ssh_key.sh`, `copy_ssh_key.ps1` for Windows, `setup_github_ssh.sh` | Login on the server, and from the server to GitHub, without a password |
 | `draw_timing.py` | Draws the timing diagrams in `docs/imgs/` |
 | `list_tests.py` | Writes the supported tests into the issue form and these pages |
@@ -193,7 +194,7 @@ They are only in the repository, in `scripts/`.
 | `add_results.py`, `show_results.py` | Put the test results of the DB Branches into this site; `--index` names another page for them |
 | `issue_title.py` | Title and labels of a request in an issue |
 | `attach_usb.ps1` for Windows | Gives the shared USB devices to WSL, one after another |
-| `server_tasks.json` | The VS Code Tasks `Server: ...`; the installation writes them into `~/workspace/.vscode/tasks.json` |
+| `server_tasks.json` | The VS Code Tasks of the server, without a prefix; the installation writes them into `~/workspace/.vscode/tasks.json` |
 | `setup_workspace.sh`, `lnxdev-main_mcp.service` | Only used by `install_server.py`: the folders on the server, and the service of the Main MCP |
 | `rename_ids.py` | Only used by `setup_workspace.sh`: gives the pipelines and boards of an older server their letters `PL-` and `BD-`, see [ID Structure](ids.md#all-ids) |
 
@@ -244,4 +245,4 @@ What happens when an agent calls `delegate_work`:
     STDIO carries the MCP messages, so a `print` in the server breaks the connection.
 
 !!! success "Next"
-    Run the tests with the Task `This: Test: Pytest`, or see every tool in the [MCP Overview](tools/overview.md).
+    Run the tests with the Task `Test: Pytest`, or see every tool in the [MCP Overview](tools/overview.md).

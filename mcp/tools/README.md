@@ -16,12 +16,14 @@ These come from Ubuntu with `sudo apt install <package>`. All packages of the se
 
 ## What Is in This Folder
 
-**The commands below fill it, without `sudo`. Nobody edits the files by hand.** Only what you have installed is here;
+**The commands below fill it, without `sudo`. Nobody edits the files by hand.** The task
+`Setup-2: Install Missing Tools` asks which of them you want. Only what you have installed is here;
 `lnxdev-cli config --check` shows what is missing.
 
 | Command | Makes | For | Size |
 | :--- | :--- | :--- | ---: |
 | `lnxdev-cli install esp-idf` | `esp-idf/`, `esp-idf-tools/`, `idf.py`, `esptool`, `openocd-esp32`, `qemu-system-xtensa`, `xtensa-esp32-elf-gdb`, `esp-idf-install.log` | Build, flash, and debug an ESP32, also the virtual one | 5.2 GB |
+| `lnxdev-cli install wifi-sniffer` | `wifisniffer/` | Source of the firmware for the Wi-Fi sniffer, an ESP32-S3 | 20 MB |
 | `lnxdev-cli install copper` | `fasthenry`, `fastcap`, `cubegen`, `pcb-calculation/`, `pcb-python` | Resistance, inductance, capacitance, and impedance of tracks | 230 MB |
 | `lnxdev-cli install libraries` | `kicad-libraries/` | Symbols and footprints of KiCad | 400 MB |
 | `lnxdev-cli install boards` | `boards/` | Reference boards of TI and Espressif | 90 MB |
