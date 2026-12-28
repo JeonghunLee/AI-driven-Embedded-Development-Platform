@@ -42,7 +42,7 @@ flowchart LR
 
 <br/>
 
-Run them in the VS Code window **on the server**:
+Run them in the VS Code window **on the server**, in which `~/workspace` is open:
 
 | Order | Task | What it does | Terminal |
 |---|---|---|---|

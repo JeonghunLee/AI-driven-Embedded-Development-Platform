@@ -102,7 +102,7 @@ The installation ends with a checklist of the programs for the tests, such as Ki
 
 First look at the end of the output of step 2. It must be `Ready.`, and above it `The Main MCP is running`.
 
-Then open a second VS Code window **on the server**, with **Remote-SSH: Connect to Host**, and open a copy of this repository there. Run these tasks:
+Then open a second VS Code window **on the server**, with **Remote-SSH: Connect to Host**, and open the folder `~/workspace` there. The installation has put all `Server:` tasks into it, so you need no copy of this repository. Run these tasks:
 
 | Order | Check | Task | You should see |
 |---|---|---|---|
@@ -134,7 +134,7 @@ Then open a second VS Code window **on the server**, with **Remote-SSH: Connect 
 
 ### Server Tasks
 
-They use the installed server. Run them in the window **on the server**:
+They use the installed server. Run them in the window **on the server**, in which `~/workspace` is open. The installation writes them into `~/workspace/.vscode/tasks.json`, and updates them until you change this file yourself:
 
 | Task | What it does | Terminal |
 |---|---|---|
@@ -332,7 +332,7 @@ The remote server needs a GitHub SSH key to push. It can have **its own key**, o
     1. Run the task `Server: Setup-5: GitHub SSH Key` in the window on the server, or the script. It asks for the Git name and email if they are missing, and shows a public key.
 
         ```bash
-        bash scripts/setup_github_ssh.sh
+        bash ~/.local/share/lnxdev-mcp/setup/scripts/setup_github_ssh.sh ~/workspace/project-main
         ```
 
     2. Add the key on the GitHub page that it names, and turn on **Allow write access**.

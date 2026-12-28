@@ -2,8 +2,9 @@
 # Let the Linux development server push to GitHub with its own SSH key. Safe to run again.
 # The key is a deploy key: it works only for this repository. All worktrees share the settings.
 set -euo pipefail
-cd "$(dirname "${BASH_SOURCE[0]}")/.."
+cd "${1:-$(dirname "${BASH_SOURCE[0]}")/..}"  # the project, or the repository of this script
 
+git remote get-url origin >/dev/null 2>&1 || { echo "Error: $PWD is not a clone of a GitHub repository. Clone your project there first: git clone <address> $PWD" >&2; exit 1; }
 repository="$(git remote get-url origin | sed -nE 's#^(https://github\.com/|git@github\.com:|ssh://git@github\.com/)([^/]+/[^/]+)$#\2#p')"
 repository="${repository%.git}"
 [[ -n "$repository" ]] || { echo "Error: origin is not a GitHub repository." >&2; exit 1; }

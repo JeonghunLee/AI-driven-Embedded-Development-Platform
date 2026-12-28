@@ -190,6 +190,7 @@ They are only in the repository, in `scripts/`.
 | `add_results.py`, `show_results.py` | Put the test results of the DB Branches into this site; `--index` names another page for them |
 | `issue_title.py` | Title and labels of a request in an issue |
 | `attach_usb.ps1` for Windows | Gives the shared USB devices to WSL, one after another |
+| `server_tasks.py` | Picks the `Server:` tasks out of `.vscode/tasks.json` for the workspace on the server |
 | `setup_workspace.sh`, `lnxdev-main_mcp.service` | Only used by `install_server.py`: the folders on the server, and the service of the Main MCP |
 | `rename_ids.py` | Only used by `setup_workspace.sh`: gives the pipelines and boards of an older server their letters `PL-` and `BD-`, see [ID Structure](ids.md#all-ids) |
 

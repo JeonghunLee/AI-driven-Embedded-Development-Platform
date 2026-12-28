@@ -1,5 +1,6 @@
 {
-    // "Server: ..." runs on the Linux server: open a VS Code Remote SSH window there. "This: ..." runs on this computer.
+    // "Server: ..." runs on the Linux server: open ~/workspace there in a VS Code Remote SSH window. The installation copies these tasks to it.
+    // "This: ..." runs on this computer.
     // "This: Setup: Install venv on this", "This: Setup-2: Install on Server", and the Mkdocs tasks also run on Windows. "Attach USB to WSL" is only for Windows.
     // Run "This: Setup-1: Copy SSH Key" on your own PC, in a window without a remote connection.
     "version": "2.0.0",
@@ -26,6 +27,12 @@
             "type": "promptString",
             "description": "Number of runs",
             "default": "1"
+        },
+        {
+            "id": "project",
+            "type": "promptString",
+            "description": "Project in ~/workspace that is pushed to GitHub",
+            "default": "project-main"
         }
     ],
     "tasks": [
@@ -123,8 +130,7 @@
             "label": "Server: Setup-5: GitHub SSH Key",
             "type": "process",
             "command": "bash",
-            "args": ["scripts/setup_github_ssh.sh"],
-            "options": { "cwd": "${workspaceFolder}" },
+            "args": ["${userHome}/.local/share/lnxdev-mcp/setup/scripts/setup_github_ssh.sh", "${userHome}/workspace/${input:project}"],
             "problemMatcher": []
         },
         // The Main MCP starts by itself (systemd). These two are only for a problem: restart it, or see its last messages.
