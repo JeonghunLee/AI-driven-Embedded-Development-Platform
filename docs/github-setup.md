@@ -114,6 +114,31 @@ The server uses it for these five things, and nothing else:
 
 So give it only the two permissions and an expiration date. Without `[db_branch]`, leave out **Contents**: then it cannot change files.
 
+### Who Can Use the Token
+
+<br/>
+
+**Everybody who has it, with any account or without one.** GitHub looks only at the token, not at the person who sends it. In a public repository, this is what each person can do:
+
+| Action | Everybody | With write access to the repository | With your token |
+|---|---|---|---|
+| Write an issue or a comment | Yes, as themselves | Yes, as themselves | Yes, **in your name** |
+| Add `test:repeat`, which **starts a test on your server** | No | Yes, as themselves | Yes, **in your name** |
+| Change files of the repository | No | Yes, as themselves | Yes, **in your name**, if it has **Contents** |
+
+An issue alone starts nothing. With the label, the server runs only what [`[issues]`](#server) allows. With `hil = true`, that can also be your real board.
+
+!!! danger "Do not give your token to another person"
+    Everything that they do has your name, and it works until the token expires or you [delete it](#delete-the-token).
+
+    | You want | Do this instead |
+    |---|---|
+    | **Another person** starts tests | Add their account in **your repository → Settings → Collaborators**. They work in their own name, and you can remove only them. They can then also change the files |
+    | **Another server** starts tests | Create a token of its own for each server. If one is lost, delete only this one |
+
+!!! warning "A server that somebody else manages"
+    Its token is in a file that this person can read. So a token for this server is a token for this person. Do it only with somebody you trust: only this repository, a short expiration date, and only **Issues** if the server pushes no results.
+
 ## Steps
 
 <br/>
