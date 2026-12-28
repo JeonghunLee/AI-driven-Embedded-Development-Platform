@@ -1,0 +1,12 @@
+ets Jul 29 2019 12:21:46
+
+rst:0x1 (POWERON_RESET),boot:0x12 (SPI_FAST_FLASH_BOOT)
+configsip: 0, SPIWP:0xee
+clk_drv:0x00,q_drv:0x00,d_drv:0x00,cs0_drv:0x00,hd_drv:0x00,wp_drv:0x00
+mode:DIO, clock div:2
+load:0x3fff0040,len:6100
+load:0x40078000,len:15764
+load:0x40080400,len:3944
+entry 0x4008063c
+I (762) boot: ESP-IDF v6.1.1 2nd stage bootloader
+I (763) boot: compile time Dec 29 2026 00:15:38
