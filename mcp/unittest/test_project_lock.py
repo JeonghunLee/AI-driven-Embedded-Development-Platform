@@ -4,6 +4,7 @@ import asyncio
 import subprocess
 import sys
 import tempfile
+import threading
 import time
 from pathlib import Path
 from types import SimpleNamespace
@@ -14,7 +15,8 @@ from main_mcp.config import load_pipelines
 from main_mcp.locks import DeviceBusy, LockManager, main_client, unregistered_user
 from main_mcp.main_mcp import ENDS, STATE, STOPS, Registry
 from main_mcp.mcp_status import read_mcp_status
-from sub_mcp.boards.devices import project_name, projects_of
+from pipeline_runner import pipeline as pipeline_module
+from sub_mcp.boards.devices import pipeline_runs, project_name, projects_of
 from sub_mcp.equipment import port_users, usb
 from test_ci_cd_ids import server, write_job  # noqa: F401
 
@@ -236,3 +238,26 @@ def test_agents_come_before_waiting_commands():
         assert registry.wanted("command")["who"] == "x: y"
         registry.release("command", "b")
         assert registry.wanted("command")["who"] == ""
+
+
+def test_a_stopped_test_cleans_up_first(tmp_path):
+    code = "import time, pathlib\ntry:\n    pathlib.Path('runs').touch(); time.sleep(60)\nfinally:\n    time.sleep(0.5); pathlib.Path('clean').touch()"
+    stop = threading.Event()
+    threading.Thread(target=lambda: (until(tmp_path / "runs"), time.sleep(0.2), stop.set())).start()
+    assert pipeline_module.run_command([sys.executable, "-c", code], tmp_path, 60, tmp_path / "log", stop, cleanup_seconds=10) == pipeline_module.STOPPED
+    assert (tmp_path / "clean").exists()  # for example, the processor goes on
+
+
+def test_a_stopped_script_is_no_failure(project, monkeypatch, tmp_path):
+    original = pipeline_module.run_command
+
+    def script_ends_first(*arguments, limited=True, **options):
+        failure = original(*arguments, limited=limited, **options)
+        return failure if limited else failure and "Exit code 1."  # it has seen that its step was stopped
+
+    monkeypatch.setattr(pipeline_module, "run_command", script_ends_first)
+    good, _ = load_pipelines()
+    run_id = pipeline_runs.start(good["first"], pipeline_runs.result_folder(good["first"], tmp_path / "results"))
+    until(project / "build-runs")
+    report = pipeline_runs.stop(run_id)
+    assert report.stopped and not any(step.status == "failed" for step in report.steps), report

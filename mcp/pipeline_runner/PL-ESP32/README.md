@@ -5,6 +5,8 @@ The firmware is in `firmware/`; the pipeline `PL-Sim-ESP32` runs the same one wi
 
 **It deletes the firmware on the board.** Ask the user before every run.
 
+Ask the AI agent to run `PL-ESP32`. In a terminal, where it comes after all agents and issues:
+
 ```bash
 lnxdev-pipeline run PL-ESP32 --approved
 ```

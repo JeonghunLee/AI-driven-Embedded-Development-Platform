@@ -4,6 +4,8 @@ Simulates an FPGA from the inside to the outside: first one part alone, then its
 
 It needs Icarus Verilog, but no FPGA.
 
+Ask the AI agent to run `PL-FPGA-Check`. In a terminal, where it comes after all agents and issues:
+
 ```bash
 lnxdev-pipeline run PL-FPGA-Check
 ```

@@ -4,6 +4,8 @@ Builds, flashes, and tests the firmware on a real ESP32-S3 through its USB-UART,
 
 **It replaces the firmware of the board.** If the board is also your [Wi-Fi sniffer](https://github.com/JeonghunLee/wifisniffer), write that firmware again afterwards.
 
+Ask the AI agent to run `PL-ESP32-S3`. In a terminal, where it comes after all agents and issues:
+
 ```bash
 lnxdev-pipeline run PL-ESP32-S3     # asks before it writes the board
 ```

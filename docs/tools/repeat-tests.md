@@ -287,4 +287,3 @@ Last look       2026-01-15 10:12:08 (UTC+09:00)
 | Time left | Only after 5 earlier runs that passed; else `not known` |
 | What is not public | What an AI agent or a person in a terminal does: the comment only says `an AI agent` or `a command on the server` |
 | Without internet | The request still waits and runs; only the comment is missing |
-

@@ -6,6 +6,8 @@ The ESP32-S3 has a USB port of its own, for the firmware, the console, and JTAG,
 
 It needs KiCad and ngspice, and the files of Espressif: `bash scripts/setup_pcb_tools.sh copper boards`. They belong to Espressif: do not publish them.
 
+Ask the AI agent to run `PL-PCB-ESP32S3`. In a terminal, where it comes after all agents and issues:
+
 ```bash
 lnxdev-pipeline run PL-PCB-ESP32S3
 ```

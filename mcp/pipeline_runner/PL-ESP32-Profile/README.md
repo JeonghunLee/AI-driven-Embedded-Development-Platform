@@ -4,6 +4,8 @@ Measures memory, tasks, and functions of the real ESP32, from the outside to the
 
 **It does not write the flash.** The board needs the firmware of the pipeline `PL-ESP32`.
 
+Ask the AI agent to run `PL-ESP32-Profile`. In a terminal, where it comes after all agents and issues:
+
 ```bash
 lnxdev-pipeline run PL-ESP32-Profile --approved
 ```

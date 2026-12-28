@@ -5,6 +5,8 @@ Runs a firmware that crashes on purpose on the virtual board, and finds with GDB
 
 It needs the tools of the virtual board.
 
+Ask the AI agent to run `PL-Crash-Report`. In a terminal, where it comes after all agents and issues:
+
 ```bash
 lnxdev-pipeline run PL-Crash-Report
 ```

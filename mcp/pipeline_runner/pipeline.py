@@ -42,6 +42,7 @@ LOG_READ_LIMIT = 8 * 1024 * 1024
 LOG_END = 2000
 STOPPED = "Stopped by stop_pipeline."
 SAME_BUILD = "Same build as in the run before."
+CLEANUP_SECONDS = 20  # for a stopped test: it starts a halted processor again and closes the instruments
 STOP_SECONDS = 5  # how long stop_pipeline waits for the end of the run
 
 _ECHO = re.compile(r"^.*\bldm-[0-9a-f]{12}\b.*$", re.MULTILINE)  # commands that a uart_command step has typed
@@ -196,9 +197,9 @@ def _kill_all() -> None:
 
 def run_command(
     command: list[str], directory: Path, timeout_seconds: float, log: Path, stop: threading.Event | None = None,
-    environment: dict[str, str] | None = None, limited: bool = True,
+    environment: dict[str, str] | None = None, limited: bool = True, cleanup_seconds: float = 0,
 ) -> str:  # fmt: skip
-    """Run a command and return why it failed, or "". Setting stop ends it early."""
+    """Run a command and return why it failed, or "". Setting stop ends it early, after cleanup_seconds at the latest."""
     with _command_slots if limited else nullcontext(), log.open("wb") as output:
         try:
             process = subprocess.Popen(
@@ -226,6 +227,10 @@ def run_command(
                     if time.monotonic() >= deadline:
                         return f"Stopped after {timeout_seconds:g} seconds."
         finally:
+            if cleanup_seconds and process.poll() is None:
+                process.send_signal(signal.SIGINT)  # only to the command: OpenOCD, which it has started, has to let the processor go on
+                with suppress(subprocess.TimeoutExpired):
+                    process.wait(cleanup_seconds)
             _kill(process)  # also anything it left in the background
             process.wait()
             _processes.discard(process)
@@ -347,7 +352,8 @@ class Run:
             environment = script_environment({**self.config.variables, "RUN_DIR": str(self._repetition.parent), "RUN_PREFIX": str(self._repetition)}, server)
             failure = run_command(script_command(script), self.config.directory, self.config.timeout_seconds, log,
                                   self._stop, environment, limited=False)  # fmt: skip
-        self._script_stopped = failure == STOPPED
+        # The script can see that its step was stopped, and end with a mistake, before it is stopped itself.
+        self._script_stopped = failure == STOPPED or bool(failure and self._stop.is_set())
         with self._mutex:
             if any(step.status == "failed" for step in self._report.steps):
                 return False
@@ -700,11 +706,13 @@ class Run:
         command, output = step.command, profiler_output(step.profiler, log)
         if step.profiler:
             command = profiler_command(step.profiler, command, output)
-        opens_uart = self.config.device and report.stage in ("test", "check") and any("lnxdev-pytest" in part or part == "--test-id" for part in step.command)
+        is_pytest = report.stage in ("test", "check") and any("lnxdev-pytest" in part or part == "--test-id" for part in step.command)
+        opens_uart = self.config.device and is_pytest
         with self._actions.uart_for_tests(self.config.device) if opens_uart else nullcontext() as virtual_uart:
             if virtual_uart:  # so that a test in mock mode sees the firmware that CD has started
                 environment = {**(os.environ if environment is None else environment), "BOARD_UART": virtual_uart}
-            failure = run_command(command, directory or self.config.directory, step.timeout_seconds, log, stop, environment)
+            failure = run_command(command, directory or self.config.directory, step.timeout_seconds, log, stop, environment,
+                                  cleanup_seconds=CLEANUP_SECONDS if is_pytest else 0)  # fmt: skip
         if step.profiler:
             profile = profiler_result(step.profiler, output)
             with self._mutex:

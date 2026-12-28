@@ -103,7 +103,7 @@ The **CLI MCP** is the Sub MCP of these commands. An agent or an issue never has
 |---|---|
 | **1. Needed** | An agent or an issue needs the board, an instrument, or the project of a running command |
 | **2. Told** | The Main MCP tells the CLI MCP, and the command says in the terminal who needs it |
-| **3. Stopped** | A build or test stops at once. **A flash is finished first**, because a flash that is cut off leaves a broken board |
+| **3. Stopped** | A build stops at once. **A flash is finished first**, because a flash that is cut off leaves a broken board. A test first gets up to 20 seconds to clean up, for example to let a halted processor go on |
 | **4. Given** | The agent or issue gets it by itself. It waits up to 45 seconds for this |
 | **5. Afterwards** | With `--wait 600`, the command waits, then repeats the stopped run from its first step. Without it, the command ends with the exit code `2` |
 
