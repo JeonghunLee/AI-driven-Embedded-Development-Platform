@@ -261,7 +261,7 @@ Every package is in one of these files, so a new server gets the same ones:
 | **Base** | `pandoc` | Reports as Word and other files | `lnxdev-report install` |
 | **ESP32** | `idf.py` | Build, flash, and debug an ESP32, also the virtual one | `bash scripts/setup_esp_idf.sh` |
 | **Test tools** | `usbmon` | USB transfers; the kernel must have it | `sudo modprobe usbmon` |
-| **FPGA tools** | `cocotb` | Python part of the same simulation | It comes with the server, by the task `This: Setup-2: Install on Server` |
+| **FPGA tools** | `cocotb` | Python part of the same simulation | It comes with the server, by the task This: Setup-2: Install on Server |
 | **PCB tools** | `fasthenry` | Resistance and inductance of a track | `bash scripts/setup_pcb_tools.sh copper` |
 |  | `fastcap` | Capacitance between tracks | `bash scripts/setup_pcb_tools.sh copper` |
 |  | `pcb-python` | Impedance of a track from the layers of the board | `bash scripts/setup_pcb_tools.sh copper` |
