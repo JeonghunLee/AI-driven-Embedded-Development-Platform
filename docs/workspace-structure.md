@@ -99,7 +99,17 @@ Each target has its own firmware or application, so each one is a project of its
 | Which name is not possible? | `patch` |
 
 !!! info "A server from before this version"
-    It has one project, such as `~/workspace/project-main`, with its patches in `patches/`, and keeps working. An update does not move it. To change it, wait until no job runs, move the folder to `target_projects/<name>`, move the files of its `patches/` to `target_projects/patch/<name>`, and set the two lines above in `[folders]`.
+    It has one project, such as `~/workspace/project-main`, with its patches in `patches/`, and keeps working. An update does not move it. To change it, wait until no job runs:
+
+    | Order | What | How |
+    |---|---|---|
+    | 1 | Keep the old settings | `cp server.toml server.toml.before` in `mcp/configs` |
+    | 2 | The project | Move `project-main` to `target_projects/<name>`, and the files of its `patches/` to `target_projects/patch/<name>` |
+    | 3 | Its settings | Set `target_projects`, `project`, and `target_tools` in `[folders]`, as [above](#folder-names) |
+    | 4 | ESP-IDF, if it is in `mcp/tools` | Move `esp-idf` and `esp-idf-tools` to `target_tools`. Delete `esp-idf-tools/python_env`, and `idf.py`, `esptool`, `openocd-esp32`, `qemu-system-xtensa`, and `xtensa-esp32-elf-gdb` in `mcp/tools`: they have the old paths |
+    | 5 | The new files | `Setup-2: Install on Server`. It adds `esp32` and `target_tools/<PROJECT>.toml` |
+    | 6 | ESP-IDF again | `lnxdev-cli install esp-idf` makes what step 4 has deleted |
+    | 7 | Labels on GitHub, if you use issues | Rename them once, see [Earlier Names](tools/issue-labels.md#earlier-names) |
 
 ## Files of Each MCP
 

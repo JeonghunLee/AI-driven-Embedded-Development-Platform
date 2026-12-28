@@ -4,7 +4,7 @@
 
 !!! abstract "Check Workspace"
     After the [installation on the server](mcp-server.md): **what the workspace is**, whether **every folder is there**, and whether **everything runs**.
-    [Basics](#basics) · [Structure](#check-the-structure) · [Status](#check-the-status) · [AI Agent](#check-the-connection-of-the-ai-agent)
+    [Basics](#basics) · [Structure](#check-the-structure) · [Status](#check-the-status) · [GitHub](#check-github) · [AI Agent](#check-the-connection-of-the-ai-agent)
 
 ## Basics
 
@@ -60,7 +60,7 @@ ls ~/workspace ~/workspace/mcp ~/workspace/target_projects ~/workspace/target_to
 | **`mcp/configs/`** | Your settings: `devices.toml` for the boards, `server.toml` for the server, and one file for each kind of instrument | Virtual boards; [add your own](workspace-structure.md#automate-a-board) |
 | `mcp/pipeline_runner/` | One folder for each [pipeline](tools/pipeline.md) | Those of the repository |
 | `mcp/pytest/` | The [tests of the boards](pytest_framework.md) | Those of the repository |
-| **`target_tools/`** | The [cross compilers](toolchains.md) for your boards, one folder for each | `hello.toml` and `esp32.toml` with the paths for these projects, and `esp-idf` if you chose it |
+| **`target_tools/`** | The [cross compilers](toolchains.md) for your boards, one folder for each, and `<PROJECT>.toml` with their paths | `hello.toml` and `esp32.toml` with the paths for these projects, and `esp-idf` with `esp-idf-tools` if you chose it |
 | `mcp/tools/` | All other programs, such as the KiCad libraries | What you chose in [Install Tools](mcp-server.md#install-tools) |
 | `mcp/main_mcp/`, `mcp/sub_mcp/` | Files of the running MCPs. Do not change them | Their logs |
 | `result/` | [One folder for each board](tests/index.md), and in it one for each run | Empty until the first run |
@@ -80,6 +80,7 @@ Every folder down to the last level is in [Workspace Structure](workspace-struct
 | **The Main MCP runs** | [`lnxdev-cli status`](specification/cli.md#one-command), task `CLI: Status` | `The Main MCP is running` |
 | Your boards are registered | The same | A line `Target Board MCP` for each board, without `error` |
 | It starts again by itself | `lnxdev-cli server state` | `active (running)`, and `enabled` |
+| **The cross compilers are there** | The same as the next line, part `Cross compilers of the projects` | `Found` for each one |
 | **The programs are there** | `lnxdev-cli config --check`, task [`Setup-1: Checklist`](mcp-server.md#the-checklist) | `OK` for what you need, and `Connected` for your devices |
 | Your projects are in Git | `lnxdev-cli project state`, task `Project: State` | A commit for each project. `hello` is not in Git at first |
 
@@ -187,6 +188,33 @@ An AI agent asks the same with `get_mcp_status`, and with `get_job_status` how l
 
 !!! danger "Do not end them with `kill`"
     A job can be writing to the flash of a board. End a pipeline with `stop_pipeline`, or with `Ctrl+C` in its terminal, and never stop the Main MCP to get a device.
+
+## Check GitHub
+
+<br/>
+
+Only if you use [issues or the result site](github-setup.md). The server and your PC reach GitHub in different ways, so check both:
+
+| Where | Check | Command | You should see |
+|---|---|---|---|
+| **Your PC** | `gh` is logged in. The AI agent needs it to see [whether the CI has passed](github-setup.md#what-gh-is-for) | `gh auth status` | `Logged in to github.com` |
+| **Server** | Only you can read the token | `stat -c %a ~/.config/lnxdev-mcp/github-token` | `600` |
+| **Server** | The token works for your repository | The command below | The number of an issue |
+| Server | It looks for issues by itself | `crontab -l` | A line with `lnxdev-mcp-issues` |
+
+```bash
+# on the server; the token is used only for this one command
+GH_TOKEN="$(cat ~/.config/lnxdev-mcp/github-token)" gh issue list --repo OWNER/REPOSITORY --limit 1
+```
+
+| You see | Cause | What to do |
+|---|---|---|
+| `gh: command not found` | It is not installed | Server: `Setup-2: Install Missing Tools`. PC: [cli.github.com](https://cli.github.com/) |
+| `HTTP 401` or `Bad credentials` | The token has expired or was deleted | [Renew the token](github-setup.md#renew-the-token) |
+| `HTTP 403` or `404` | The token is not for this repository, or a permission is missing | [Create the token](github-setup.md#create-the-token) again |
+
+!!! info "On the server, `gh` is not logged in, and that is right"
+    The server itself works with the [token](github-setup.md#token) and without `gh`. Here `gh` is only a quick way to try the token.
 
 ## Check the Connection of the AI Agent
 

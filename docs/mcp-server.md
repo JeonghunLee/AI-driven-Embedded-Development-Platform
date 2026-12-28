@@ -309,7 +309,7 @@ The same installation in a terminal, without VS Code. You clone this repository 
 To begin with a new workspace, **rename the old one instead of deleting it**. It is the only place of your settings and of all results that are not published:
 
 ```bash
-mv ~/workspace ~/workspace_2        # on the server, while no test is running
+mv ~/workspace ~/workspace_2        # on the server, while no test is running; take a name that does not exist yet
 ```
 
 Then run `Setup-2: Install on Server`, and take from the old one what you need:
@@ -319,6 +319,7 @@ Then run `Setup-2: Install on Server`, and take from the old one what you need:
 | **GitHub token**, `~/.config/lnxdev-mcp/github-token` | **Still there**: it is [outside the workspace](github-setup.md#save-the-token) | Nothing to do |
 | Packages of Ubuntu, the Digilent programs, and the permissions | Still there | Nothing to do |
 | Cross compilers in `target_tools`, and tools in `mcp/tools` | Missing | Install them again, see [Install Tools](#install-tools) |
+| Paths of your cross compilers, `target_tools/<PROJECT>.toml` | Only `hello.toml` and `esp32.toml` | Copy those of your own projects |
 | Boards and instruments in `mcp/configs` | Only the examples | Copy `devices.toml` and `pytest.test_equipments.*.toml` from the old workspace, or take the [saved settings](tests/remote-server.md#saved-settings) |
 | `mcp/configs/server.toml` | Default values | Compare, and take over only what you want |
 | `result/`, and your sources in `target_projects/` | Empty, and the small example | They stay in the old workspace. Move the folders of your projects from there, or [clone them](specification/cli.md#lnxdev-cli-project) again |
@@ -418,7 +419,7 @@ Run them in the VS Code window **on the server**, in which `~/workspace` is open
 
 #### Settings and Devices
 
-The second part of the list compares the settings in `mcp/configs` with what is really connected. It opens no device.
+The second part of the list compares the settings in `mcp/configs` with what is really connected, and looks whether the [cross compilers](toolchains.md) of each project are there. It opens no device.
 
 !!! info "`BD-ESP32` is only an example"
     Every board in your settings is checked in the same way. Its name is `BD-<name>`. You choose it in `mcp/configs/devices.toml`, see [where the name is set](workspace-structure.md#automate-a-board):
@@ -462,9 +463,10 @@ Boards in the settings
 |---|---|---|
 | `Connected` | It is in the settings, and Linux sees it | Nothing |
 | `No hardware needed` | A virtual board | Nothing |
+| `Found` | The folder of a [cross compiler](toolchains.md) that `target_tools/<PROJECT>.toml` names is there | Nothing |
 | **`Not connected`** | It is in the settings, but Linux does not see it | Check cable and power. In WSL, attach it again with `usbipd` |
 | **`Not in the settings`** | It is connected, but nobody has described it | `lnxdev-cli config --write` |
-| **`Wrong`** | The settings of a pipeline have a mistake | Correct the file that is named |
+| **`Wrong`** | A pipeline or an ID has a mistake, or the folder of a cross compiler does not exist | Correct the file that is named in the line |
 | `Not checked` | Only a test can tell, such as a board with `ssh` | Run a test |
 
 #### States of the Programs
