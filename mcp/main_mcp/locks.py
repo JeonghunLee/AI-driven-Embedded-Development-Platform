@@ -31,7 +31,18 @@ TURN_SECONDS = 600  # a repeated test lets others go first between two runs, and
 
 def _readable(resource: str) -> str:
     """Return the name of a project instead of its whole path."""
-    return f"The project {Path(resource).name}" if resource.startswith("project/") else resource
+    return f"the project {Path(resource).name}" if resource.startswith("project/") else resource
+
+
+def _first(resource: str) -> str:
+    """The same at the start of a sentence."""
+    return _readable(resource).replace("the project ", "The project ", 1)
+
+
+def _how_long(claim: Claim) -> str:
+    """An agent has a lock for a time. A job has it until its end, so the time limit of its lock says nothing."""
+    since, until = (datetime.fromisoformat(text) for text in (claim.since, claim.expires_at))
+    return f"since {since.astimezone():%H:%M:%S}, until it ends" if until - since >= timedelta(hours=23) else f"until {claim.expires_at}"
 
 
 class DeviceBusy(ToolError):
@@ -89,7 +100,7 @@ class Waiting:
 
     def describe(self) -> str:
         since = datetime.fromtimestamp(self.since).strftime("%H:%M:%S")
-        return f"{self.agent}: {self.purpose}, for {', '.join(self.resources)}, since {since}"
+        return f"{self.agent}: {self.purpose}, for {', '.join(map(_readable, self.resources))}, since {since}"
 
 
 @dataclass
@@ -178,7 +189,7 @@ class MainClient:
             answer = self._ask({"action": "claim", "claim": entry, "place": _place.get()})
             if answer.get("in_line"):
                 first = answer["holder"]
-                raise DeviceBusy(f"{_readable(resource)} is kept for {first['agent']}, {first['purpose']!r}, which is next in the waiting line.")
+                raise DeviceBusy(f"{_first(resource)} is kept for {first['agent']}, {first['purpose']!r}, which is next in the waiting line.")
             if not answer["ok"]:
                 return Claim(**answer["holder"])
             self._claims[resource] = entry
@@ -314,11 +325,11 @@ class LockManager:
             )
             if job and current:
                 main_client().wait(name, holder)
-                raise DeviceBusy(f"{_readable(name)} is locked by {current.holder.agent} for {current.holder.purpose!r}.")
+                raise DeviceBusy(f"{_first(name)} is locked by {current.holder.agent} for {current.holder.purpose!r}.")
             client = self._clients.setdefault(name, main_client()) if current else main_client()
             if other := client.claim(name, holder, mcps):
-                text = f"{_readable(name)} is" if other.resource == name else f"{name} uses the same hardware as {other.resource}, which is"
-                raise DeviceBusy(f"{text} locked by {other.agent} for {other.purpose!r} until {other.expires_at}.")
+                text = f"{_first(name)} is" if other.resource == name else f"{name} uses the same hardware as {other.resource}, which is"
+                raise DeviceBusy(f"{text} locked by {other.agent} for {other.purpose!r} {_how_long(other)}.")
             if not current and (program := unregistered_user(name)):
                 client.release(name)
                 raise DeviceBusy(f"{name} is used by {program}, which the Main MCP does not know. End it, or start it with: lnxdev-main_mcp use {name} <command>")
