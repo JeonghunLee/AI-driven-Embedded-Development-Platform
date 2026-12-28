@@ -193,6 +193,7 @@ They are only in the repository, in `scripts/`.
 | `check_docs.py` | Checks that the documents agree with the source |
 | `add_results.py`, `show_results.py` | Put the test results of the DB Branches into this site; `--index` names another page for them |
 | `issue_title.py` | Title and labels of a request in an issue |
+| `issue_messages.py` | [First answer](tools/repeat-tests.md#every-request-gets-an-answer) in an issue, and the message for a server that is off |
 | `attach_usb.ps1` for Windows | Gives the shared USB devices to WSL, one after another |
 | `server_tasks.json` | The VS Code Tasks of the server, without a prefix; the installation writes them into `~/workspace/.vscode/tasks.json` |
 | `setup_workspace.sh`, `lnxdev-main_mcp.service` | Only used by `install_server.py`: the folders on the server, and the service of the Main MCP |

@@ -222,7 +222,7 @@ Do it once, step by step, in [Setup GitHub](../github-setup.md).
 | Result | A comment with one row for each test: what it checks, its result, and a link to its values. Below are the failure rate with its likely range (95 % confidence), the board, and the pictures. A pipeline also lists its steps |
 | **State** | One label at a time: `test:repeat`, `test:running`, then `test:passed` or `needs-agent`. New runs replace the earlier result; the comments keep both |
 | Open or closed | The server never closes an issue. Close it yourself when you have read the answer |
-| Without `test:repeat` | Nothing runs, and the issue has no answer. So it is with a request of somebody else, until a maintainer adds the label |
+| Without `test:repeat` | Nothing runs. So it is with a request of somebody else, until a maintainer adds the label; the issue says so |
 | Times | How long the request waited for the server, and how long the runs and the report took |
 | **Links** | The CT_IDs link to the page of this job on this site, and the first line to the index of all [Execution Results](../tests/index.md). Each result page leads back to this index. It needs `[db_branch]` in `server.toml` |
 | Full report | `result/<BOARD_ID>/reports`, with the failures and the summary, if `result_dir` is set; the logs of each run are in `result/<BOARD_ID>/<RUN_ID>` |
@@ -263,6 +263,23 @@ Do it once, step by step, in [Setup GitHub](../github-setup.md).
 
 !!! success "Next"
     Look into a failure with [Crash Analysis](crash-analysis.md) or [Serial and GDB](serial-and-gdb.md).
+
+### Every Request Gets an Answer
+
+**No request stays without an answer**, also if it waits, is wrong, or the server is off:
+
+| Situation | Message in the issue | From | When |
+|---|---|---|---|
+| Request of the owner | `Received: this request starts by itself` | GitHub | Within about a minute |
+| Request of anybody else | `Received: waiting for a maintainer` | GitHub | Within about a minute |
+| An answer in the form is missing or wrong | `Not started: the form is not complete` | GitHub | Within about a minute |
+| A board or project is in use | [`Waiting: the server is busy`](#the-server-is-busy), with the reason | The server | At its next look, within 10 minutes |
+| The pipeline is not allowed on this server | `Not started`, with the reason | The server | At its next look |
+| **The server is off**, has no internet, or no server has this name | `Waiting: no server has answered yet` | GitHub | After about 30 to 60 minutes |
+| The runs take longer than an hour, or the server was switched off during them | `Still running, or the server has stopped` | GitHub | After about 60 to 90 minutes |
+| The runs are ready | The result | The server | At once |
+
+A server that is off cannot say so. So the workflow `issue_watch.yml` looks at the waiting requests twice an hour, and writes only once for each wait. GitHub can start it later than planned, and switches it off after 60 days without a change in the repository.
 
 ### The Server Is Busy
 

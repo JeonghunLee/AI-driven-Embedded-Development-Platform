@@ -355,7 +355,7 @@ The server creates the [DB Branch](tests/index.md#db-branches) for the results b
 
 1. Open a [new issue](https://github.com/JeonghunLee/AI-driven-Embedded-Development-Platform/issues/new/choose) with the form **CT Request**, and choose `CT-UART-001`, and `mock`.
 2. Look at the issue: GitHub has written the title and the labels `id:CT-UART-001`, `mode:mock`, and `repeat:…`.
-3. GitHub adds the label **`test:repeat`** within a minute, if you are the owner of the repository. Otherwise a maintainer adds it.
+3. GitHub adds the label **`test:repeat`** within a minute, if you are the owner of the repository. Otherwise a maintainer adds it. A [first answer](tools/repeat-tests.md#every-request-gets-an-answer) says which of both.
 4. Wait up to 10 minutes. If the server is busy, a [waiting message](tools/repeat-tests.md#the-server-is-busy) says so. The label changes to `test:running`, then to `test:passed`, and a comment shows the result.
 
 | Problem | Look at |

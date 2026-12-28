@@ -34,6 +34,9 @@ jobs:
             for label in ${labels//,/ }; do
               gh label create "$label" --color c5def5 --force
             done
+            python3 scripts/issue_messages.py received "$AUTHOR" | gh issue comment "$NUMBER" --body-file -  # before the label: it is the start of the waiting time
             if [ "$AUTHOR" = "OWNER" ]; then labels="$labels,test:repeat"; fi
             gh issue edit "$NUMBER" --title "$title" --add-label "$labels"
+          else
+            python3 scripts/issue_messages.py invalid | gh issue comment "$NUMBER" --body-file -
           fi
