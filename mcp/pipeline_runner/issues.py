@@ -10,6 +10,7 @@ board; the labels on GitHub only show this state.
 
 import argparse
 import json
+import os
 import re
 import sys
 import time
@@ -42,7 +43,9 @@ from main_mcp.config import (
     select_test,
     select_worktree,
 )
-from main_mcp.locks import DeviceBusy, main_client, when_free
+from main_mcp.locks import DeviceBusy, main_client, unregistered_user, when_free
+from main_mcp.main_mcp import Claim
+from main_mcp.mcp_status import RUNS, describe_seconds, run_time
 from main_mcp.process_name import show_command
 from pipeline_runner import db_branch, github
 from pipeline_runner.bugs import BUG_ID, PATCH_ID, Bug, Patch, Records
@@ -51,7 +54,7 @@ from pipeline_runner.result_folders import find_job, hw_of_tests
 from pipeline_runner.results import ResultFolder, ci_cd_results, ci_cd_table, environment_table, failed_steps, redact, result_table
 from pipeline_runner.run_environment import describe_environment
 from pipeline_runner.test_results import summary_table
-from sub_mcp.boards.devices import lock_for, locks, pipeline_runs, uses_hardware
+from sub_mcp.boards.devices import lock_for, locks, pipeline_runs, resources_of, uses_hardware
 from sub_mcp.boards.known_tests import DESIGN_PIPELINES
 from sub_mcp.local_llm.work import describe_problems, summarize
 from sub_mcp.local_llm.work_queue import ticket
@@ -122,6 +125,77 @@ def _moment(text: object) -> datetime | None:
 
 def comment(config: IssuesConfig, number: int, text: str) -> None:
     github.call("add_issue_comment", config.repository, issue_number=number, body=text)
+
+
+def user_of(claims: list[Claim], claim: Claim) -> tuple[str, str]:
+    """Return who uses something, and how long it still takes. An agent can write internal words into its purpose, so they are not public."""
+    runs = [other for other in claims if other.client == claim.client and other.resource.partition("/")[0] in RUNS]
+    if runs:
+        name = runs[0].resource.partition("/")[2].partition(" in ")[0]
+        left = run_time(runs[0]).all_left_seconds
+        what = f"`{name}`" if re.fullmatch(r"[A-Z]{2}-[\w.-]+", name) else "a test"
+        return f"{what}, {runs[0].progress.partition(',')[0] or 'just started'}", f"about {describe_seconds(left)}, from earlier runs" if left else "not known"
+    if found := re.fullmatch(r"issue #\d+", claim.purpose):
+        return found[0], "not known"
+    return "a command on the server" if claim.agent in ("terminal", "lnxdev-pipeline") else "an AI agent", "not known"
+
+
+def tell_waiting(config: IssuesConfig, number: int, wanted: set[str], reason: str = "") -> None:
+    """Tell in the issue what it waits for, so that nobody takes a busy server for one that does nothing.
+
+    There is one comment for each wait. It is changed at each start of this program, and once more when the runs begin.
+    """
+    try:
+        claims = main_client().status()
+        busy = [claim for claim in claims if claim.pid != os.getpid() and claim.hardware() & wanted]
+        rows = [("Waiting for", reason)] if reason else []
+        for claim in busy:
+            kind, _, rest = claim.resource.partition("/")
+            what = f"the source folder `{rest.rpartition('/')[2]}`" if kind == "project" else "the same request, which runs already" if rest else f"`{claim.resource}`"
+            who, left = user_of(claims, claim)
+            rows += [("Waiting for", what), ("Used by", who), ("In use since", _time(datetime.fromisoformat(claim.since).astimezone())), ("Time left", left)]
+        if not rows:
+            devices = sorted(name for name in wanted if "/" not in name)
+            other = any(unregistered_user(name) for name in devices)
+            rows = [("Waiting for", ", ".join(f"`{name}`" for name in devices) or "the server"), ("Used by", "a program that was started without the Main MCP" if other else "another job, which is first in the waiting line")]
+        old = _notice(number)
+        since = old["since"] if old else datetime.now().astimezone().isoformat(timespec="seconds")
+        lines = ["# Waiting: the server is busy with other work", "", "| Item | Value |", "|---|---|", *(f"| {name} | {value} |" for name, value in rows)]
+        lines += [f"| Waiting since | {_time(datetime.fromisoformat(since))} |", f"| Last look | {_time(datetime.now().astimezone())} |", ""]
+        lines += ["This request is not lost. It starts by itself as soon as everything is free, and this comment then says so.", ""]
+        _write_notice(config, number, old, since, "\n".join(lines))
+    except (ToolError, ValueError) as exc:  # the request itself is more important
+        print(f"#{number}: No waiting message: {exc}", file=sys.stderr)
+
+
+def tell_started(config: IssuesConfig, number: int) -> None:
+    """Change the comment about the wait, if there is one."""
+    if not (old := _notice(number)):
+        return
+    try:
+        now, since = datetime.now().astimezone(), datetime.fromisoformat(old["since"])
+        text = f"# Started after a wait of {_duration(now - since)}\n\n| Item | Value |\n|---|---|\n| Waited since | {_time(since)} |\n| Started | {_time(now)} |\n\nThe result comes in a new comment.\n"
+        _write_notice(config, number, old, old["since"], text)
+    except (ToolError, ValueError) as exc:
+        print(f"#{number}: The waiting message is old: {exc}", file=sys.stderr)
+    main_client().request("notice", issue=number, comment=0, since="")
+
+
+def _notice(number: int) -> dict | None:
+    notices = main_client().request("issues").get("notices", [])
+    return next((entry for entry in notices if entry["number"] == number), None)
+
+
+def _write_notice(config: IssuesConfig, number: int, old: dict | None, since: str, text: str) -> None:
+    if old:
+        try:
+            github.call("update_issue_comment", config.repository, comment_id=old["comment"], body=text)
+            return
+        except ToolError:
+            pass  # somebody has deleted it
+    answer = github.call("add_issue_comment", config.repository, issue_number=number, body=text)
+    found = re.search(r"(\d+)$", str(answer.get("id") or answer.get("url") or answer.get("html_url") or "")) if isinstance(answer, dict) else None
+    main_client().request("notice", issue=number, comment=int(found[1]) if found else 0, since=since)
 
 
 def change_labels(config: IssuesConfig, number: int, remove: str, add: str = "") -> None:
@@ -317,7 +391,7 @@ def select_interval(labels: set[str]) -> int:
     return int(numbers[0])
 
 
-def repeat_pipeline(pipeline: PipelineConfig, count: int, number: int, interval: int = 0) -> tuple[list[PipelineReport], ResultFolder]:
+def repeat_pipeline(config: IssuesConfig, pipeline: PipelineConfig, count: int, number: int, interval: int = 0) -> tuple[list[PipelineReport], ResultFolder]:
     reports, results = [], pipeline_runs.result_folder(pipeline, load_result_dir())
     results.planned, results.interval, results.issue = count, interval, number
     for index in range(count):
@@ -325,7 +399,8 @@ def repeat_pipeline(pipeline: PipelineConfig, count: int, number: int, interval:
             time.sleep(interval)
         if pipeline.device:
             lock_for(pipeline.device, AGENT, f"issue #{number}", LOCK_SECONDS)  # extends the lock
-        run_id = when_free(lambda: pipeline_runs.start(pipeline, results), WAIT_SECONDS)
+        run_id = when_free(lambda: pipeline_runs.start(pipeline, results), WAIT_SECONDS, lambda _: tell_waiting(config, number, resources_of(pipeline)))
+        tell_started(config, number)
         locks.progress(f"issue/{number}", run_id)  # get_job_status shows which RUN_ID belongs to the issue
         while not (report := pipeline_runs.report(run_id, 60)).finished:
             pass
@@ -478,7 +553,8 @@ def handle(config: IssuesConfig, number: int, labels: set[str], received: dateti
     try:
         locks.acquire(f"issue/{number}", AGENT, f"issue #{number}", 7 * 86400)
     except DeviceBusy as exc:
-        return f"waiting: {exc}"  # an agent works on it
+        tell_waiting(config, number, {f"issue/{number}"}, "an AI agent, which works on this issue now")
+        return f"waiting: {exc}"
     try:
         return _handle(config, number, labels, received)
     finally:
@@ -498,6 +574,8 @@ def _handle(config: IssuesConfig, number: int, labels: set[str], received: datet
         try:
             lock_for(pipeline.device, AGENT, purpose, LOCK_SECONDS)
         except ToolError as exc:
+            if isinstance(exc, DeviceBusy):
+                tell_waiting(config, number, resources_of(pipeline))
             return f"waiting: {exc}"  # keeps the label, so the next start tries again
     result = NEEDS_AGENT
     try:
@@ -505,7 +583,7 @@ def _handle(config: IssuesConfig, number: int, labels: set[str], received: datet
         change_labels(config, number, REPEAT, RUNNING)
         try:
             started = datetime.now().astimezone()
-            reports, job = repeat_pipeline(pipeline, repeat, number, interval)
+            reports, job = repeat_pipeline(config, pipeline, repeat, number, interval)
             release(pipeline.device)  # the board is not needed for the report
             tested = datetime.now().astimezone()
             links = link_result(pipeline, job, reports, number)
@@ -544,13 +622,27 @@ def _handle(config: IssuesConfig, number: int, labels: set[str], received: datet
     return result
 
 
+def tell_all_waiting(config: IssuesConfig) -> None:
+    """Another start of this program is still busy with an earlier issue. Tell the issues behind it."""
+    busy = sorted(int(claim.resource.partition("/")[2]) for claim in main_client().status() if claim.resource.startswith("issue/") and claim.agent == AGENT)
+    for number, labels, _ in open_issues(config):
+        if number not in busy and is_for_this_server(labels):
+            earlier = ", ".join(f"#{other}" for other in busy)
+            tell_waiting(config, number, set(), f"earlier requests: {earlier} runs now" if earlier else "earlier requests")
+
+
 def main() -> int:
     show_command()
     argparse.ArgumentParser(prog="lnxdev-mcp-issues", description="Run the tests and pipelines of the GitHub issues with the label test:repeat, once. It has no options: cron starts it.").parse_args()
     try:
         config = load_issues_config()
         # Only one runner at a time, even if cron starts the next one early.
-        locks.acquire(f"runner/{AGENT}", AGENT, "issues", 7 * 86400)
+        try:
+            locks.acquire(f"runner/{AGENT}", AGENT, "issues", 7 * 86400)
+        except DeviceBusy as exc:
+            print(exc, file=sys.stderr)
+            tell_all_waiting(config)
+            return 0
         deliver_open(config)
         for number, labels, received in open_issues(config):
             if not is_for_this_server(labels):

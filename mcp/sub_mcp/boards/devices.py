@@ -9,6 +9,7 @@ import json
 import re
 import shlex
 import tempfile
+import threading
 import time
 import uuid
 from collections import Counter
@@ -21,8 +22,8 @@ from typing import Any
 
 from mcp.server.mcpserver.exceptions import ToolError
 
-from main_mcp.config import DeviceEntry, PipelineConfig, PipelineStep, bus_bytes, has_connection, load_config, load_pipelines, load_result_dir
-from main_mcp.locks import Holder, LockManager, main_client
+from main_mcp.config import DeviceEntry, PipelineConfig, PipelineStep, bus_bytes, find_ci, has_connection, load_config, load_pipelines, load_result_dir
+from main_mcp.locks import DeviceBusy, Holder, LockManager, main_client, when_free
 from main_mcp.mcp_status import BUILD, DEBUG, NO_BOARD, PROFILING, device_mcp, is_board
 from main_mcp.sub_mcp import ask
 from pipeline_runner.result_folders import board_of, board_of_job
@@ -45,6 +46,7 @@ from sub_mcp.profiling import kernel_state
 from sub_mcp.profiling.kernel_log import COMMAND, CONSOLE_COMMAND, KernelMessage, parse
 
 JOB_LOCK_SECONDS = 86400  # a job releases the device when it ends
+PROJECT_WAIT_SECONDS = 600  # a script that builds in a project which nobody could know at its start
 
 # Running virtual boards, open serial ports, and opened Digilent devices, guarded by the device locks.
 boards: dict[str, QemuTarget] = {}
@@ -107,6 +109,34 @@ def lock_name(name: str) -> str:
         if projects:
             raise ToolError(f"There are several projects with the name {name}: {', '.join(sorted(map(str, projects)))}.")
     return name
+
+
+def projects_of(config: PipelineConfig) -> list[str]:
+    """Return the projects that a run builds in or flashes from, by their names at the Main MCP.
+
+    Only one job at a time does this in a project, else a board could get the firmware of another job. Tests alone need
+    no project, and a CD_ID needs none either: it takes a build that CI has kept.
+    """
+    folders = [config.directory] if config.build or config.deploy or (config.firmware and not config.script) else []
+    for line in config.script.splitlines():
+        if not (step := re.match(r"\s*step\s+([\w.-]+)(\s.*)?$", line.partition(" #")[0])):
+            continue
+        name, options = step[1], step[2] or ""
+        if ci := re.search(r"\s--ci[ =]+[\"']?(CI-[A-Z0-9-]+)", options):
+            try:
+                folders.append(find_ci(ci[1]).directory)
+            except ToolError:
+                pass  # the step tells what is wrong
+        elif re.fullmatch(r"(build|deploy|flash)(\..+)?", name) and not re.search(r"\s--c[id]\b", options):
+            folders.append(config.directory)
+    return list(dict.fromkeys(map(project_name, folders)))
+
+
+def reserve_project(name: str, agent: str, purpose: str, timeout_seconds: int) -> Holder:
+    """Reserve a project for an agent, or extend it. A run of the same agent that still builds there comes first."""
+    if locks.held(name) and not locks.held_by_agent(name):
+        raise DeviceBusy(f"A run of this connection still builds in {Path(name).name}. Wait for its end.")
+    return locks.acquire(name, agent, purpose, timeout_seconds)
 
 
 def check_project(directory: Path) -> None:
@@ -671,6 +701,12 @@ def run_name(config: PipelineConfig) -> str:
     return f"{config.kind}/{config.name} in {config.directory}"
 
 
+def resources_of(config: PipelineConfig) -> set[str]:
+    """Return everything that a run has to get from the Main MCP before it starts."""
+    names = [*([config.device] if config.device else []), *_other_devices(config)]
+    return {run_name(config), *projects_of(config), *names, *(other for name in names for other in find_device(name).equipments)}
+
+
 def used_mcps(config: PipelineConfig) -> list[str]:
     """Return the Sub MCPs that belong to a pipeline."""
     steps = [*config.test, *config.check]
@@ -857,6 +893,9 @@ BOARD_ACTIONS: dict[str, Callable] = {
 
 
 class PipelineActions:
+    def __init__(self) -> None:
+        self._runs: dict[str, tuple[object, list[str]]] = {}  # each run with its job and what it has reserved
+
     """What pipelines do with devices."""
 
     def label(self, config: PipelineConfig) -> str:
@@ -874,21 +913,26 @@ class PipelineActions:
             pass
 
     def reserve(self, config: PipelineConfig) -> Callable[[], None]:
-        """Register a run with its instruments and return the function that releases them.
+        """Register a run with its projects and instruments, and return the function that releases them.
 
-        The run itself is registered too, so that the same pipeline never runs twice in the same directory.
+        The run itself is registered too, so that the same pipeline never runs twice in the same directory. The Main MCP
+        gives everything, so it makes no difference whether an AI agent, a command, or a GitHub issue asks.
         """
-        job, taken = object(), []
+        run, job, taken = run_name(config), object(), []
 
         def release() -> None:
+            if self._runs.get(run, (None,))[0] is job:
+                del self._runs[run]
             for name in taken:
                 locks.release_job(name, job)
 
         try:
-            board = config.device or NO_BOARD
-            locks.acquire(run_name(config), config.kind, board, JOB_LOCK_SECONDS, job, used_mcps(config))
-            taken.append(run_name(config))
-            for name in _other_devices(config):
+            self._register(config, job)
+            taken.append(run)
+            self._runs[run] = job, taken
+            for name in projects_of(config):
+                self._take_project(config, name)
+            for name in self._instruments(config):
                 find_device(name)
                 if not locks.held_by_agent(name):  # the agent that started the run keeps its own lock
                     locks.acquire(name, config.kind, config.variables.get("TEST_ID", config.name) if config.kind == "test" else config.name, JOB_LOCK_SECONDS, job)
@@ -897,6 +941,34 @@ class PipelineActions:
             release()
             raise
         return release
+
+    def _register(self, config: PipelineConfig, job: object) -> None:
+        locks.acquire(run_name(config), config.kind, config.device or NO_BOARD, JOB_LOCK_SECONDS, job, used_mcps(config))
+
+    def _instruments(self, config: PipelineConfig) -> list[str]:
+        return _other_devices(config)
+
+    def _user(self, config: PipelineConfig) -> tuple[str, str]:
+        """Return what the status tells about who uses a project, and for what."""
+        return config.kind, config.name
+
+    def _take_project(self, config: PipelineConfig, name: str) -> None:
+        job, taken = self._runs[run_name(config)]
+        if name not in taken and not locks.held_by_agent(name):  # the agent that started the run keeps its own reservation
+            locks.acquire(name, *self._user(config), JOB_LOCK_SECONDS, job)
+            taken.append(name)
+
+    def hold_project(self, config: PipelineConfig, directory: Path, stop: threading.Event) -> None:
+        """Reserve the project of a step that builds or flashes. Normally the run has it since its start."""
+        name = project_name(directory)
+        when_free(lambda: self._take_project(config, name), PROJECT_WAIT_SECONDS, lambda text: self.progress(config, f"waiting: {text}"), stop.is_set)
+
+    def leave_projects(self, config: PipelineConfig) -> None:
+        """Others can build again: the board has a build that CI has kept, so the tests do not need the project."""
+        job, taken = self._runs[run_name(config)]
+        for name in [name for name in taken if name.startswith("project/")]:
+            locks.release_job(name, job)
+            taken.remove(name)
 
     def restart(self, device: str) -> None:
         """Start the firmware again that is already on a virtual board. A real board goes on as it is."""

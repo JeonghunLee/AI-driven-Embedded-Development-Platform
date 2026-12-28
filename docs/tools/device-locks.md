@@ -20,11 +20,91 @@
 
     An agent reads the status to **plan** its work. It never decides by itself that a device is free: only the Main MCP does, when it looks and reserves in one step.
 
+## Three Ways In, One Lock
+
+<br/>
+
+A request comes from a **GitHub issue**, an **AI agent**, or a **command** in a terminal. All three ask the Main MCP before they use anything, and it gives each resource to one job at a time:
+
+```mermaid
+---
+config:
+  layout: elk
+  flowchart:
+    curve: step
+---
+flowchart LR
+    I["GitHub Issue"] & A["AI Agent"] & C["Command <br/> lnxdev-..."] --> M
+    subgraph Main["MAIN MCP: look and reserve in one step"]
+        M{"Is everything <br/> free that <br/> the job needs?"}
+    end
+    M -->|yes| R["Board, instruments, <br/> and project <br/> belong to this job"] --> F["Released at its end"]
+    M -->|no| W["Told who uses it: <br/> wait, or end"]
+
+    classDef entry fill:#1c7ed633,stroke:#1c7ed6,stroke-width:2px
+    classDef result fill:#2f9e4433,stroke:#2f9e44,stroke-width:2px
+    classDef focus fill:#f08c0066,stroke:#f08c00,stroke-width:4px,font-weight:bold
+    classDef target fill:#e6498033,stroke:#e64980,stroke-width:2px
+    class I,A,C entry
+    class M focus
+    class R target
+    class W,F result
+    style Main fill:#f08c0011,stroke:#f08c00,stroke-width:3px
+```
+
+!!! info "How to read the picture"
+    | In the picture | Meaning |
+    |---|---|
+    | **Look and reserve in one step** | Two requests at the same moment never both get the board |
+    | **Board, instruments, and project** | The job gets all of them, or it does not start |
+    | **Told who uses it** | The answer names the job that uses it, so the reason is never a riddle |
+
+### What Is Reserved
+
+| Resource | From | Until |
+|---|---|---|
+| **Board**, its UART and JTAG, and instruments | Start of the job | End of the last run |
+| **Project**: the source that is built, such as `project-main` | Start of the run, before the build | The build that CI has kept is on the board. Without a `CI_ID` and `CD_ID`, the end of the run, because its tests use files of the project |
+
+!!! question "Why the project as well?"
+    Two builds in one folder overwrite each other's files. Then a board can get the firmware of **another** request, and its test says nothing. This can happen although the boards are different.
+
+A job that only tests does not reserve the project. A `CD_ID` alone does not either: it takes a [build that CI has kept](../pipeline/cd.md).
+
+### If It Is in Use
+
+| Request | What happens |
+|---|---|
+| **GitHub Issue** | A [waiting message](repeat-tests.md#the-server-is-busy) in the issue tells what it waits for. It starts by itself later |
+| **AI Agent** | `lock_device`, `run_pipeline`, and `build_project` end at once and name the user. `delegate_work` waits in line |
+| **Command** | It ends at once and names the user. With `--wait 600` it waits in line, then starts by itself |
+
+What a second job does while the first one runs:
+
+| The second job | Result |
+|---|---|
+| The same pipeline again | Refused, or waits with `--wait` |
+| Another pipeline, same board | Refused, or waits with `--wait` |
+| Another board, but it builds in the same project | Refused, or waits with `--wait` |
+| Another board and another project | Both run at the same time |
+
+### Commands That Do Not Ask
+
+A command that starts with `lnxdev-` asks the Main MCP. `make` or `openocd` does not. Start it with [`lnxdev-main_mcp use`](#use-from-a-terminal), then it does:
+
+| Typed directly | What the Main MCP can do |
+|---|---|
+| A program that opens the board: `openocd`, `minicom`, `idf.py flash` | It sees in Linux that the port is open, shows `busy` with the name of the program, and gives the board to nobody |
+| A build: `make`, `idf.py build` | **Nothing.** A build opens no port, so nobody can see that it runs. Always use `lnxdev-main_mcp use project-main make` |
+
+!!! warning "Limits"
+    The Main MCP looks at the ports only when a job wants the board and when somebody reads the status. It does not see the programs of another Linux account, such as `root`, and it cannot stop a program that starts in the middle of a job.
+
 ## What Needs a Lock
 
 <br/>
 
-Only **hardware** needs a lock: mostly the **target board**, and the instruments. Everything else can run side by side, and a pipeline locks by itself.
+**Hardware** needs a lock: mostly the **target board**, and the instruments. A **project** needs one while it is built and flashed. Everything else can run side by side, and a pipeline locks by itself.
 
 ```mermaid
 ---
@@ -39,14 +119,14 @@ flowchart LR
         L["lock_device"] --> B["Target Board MCP <br/> Debug MCP <br/> Equipment MCP"] --> U["unlock_device"]
     end
     subgraph Auto["NO LOCK BY YOU: the pipeline does it"]
-        P["Pipeline, delegate_work"] --> S["Board and instruments <br/> status: pipeline"] --> E["Free after the last run"]
+        P["Pipeline, delegate_work, <br/> build_project"] --> S["Board, instruments, project <br/> status: pipeline"] --> E["Free after the last run"]
     end
     subgraph Queue["NO LOCK: no device is used"]
-        Q["Build MCP, Profiling MCP"]
+        Q["Profiling MCP"]
         M["Local LLM MCP <br/> with a job queue"]
     end
     A ==>|"debug a board"| L
-    A -->|"known steps"| P
+    A -->|"known steps, builds"| P
     A -->|"single job"| Q & M
 
     classDef entry fill:#1c7ed633,stroke:#1c7ed6,stroke-width:2px
@@ -68,7 +148,8 @@ flowchart LR
 |---|---|---|
 | **[Target Board MCP](sub-mcp.md#target-board-mcp)**, Debug MCP | **Yes**, for single tools such as `flash_firmware`, `read_uart_log`, or `run_gdb` | Several calls belong together, and nobody may flash the board between them |
 | Equipment MCP | **Yes**, for single measurements | An instrument has one connection and one setting at a time |
-| Build MCP, Profiling MCP, Local LLM MCP | No | Each job is complete in itself, and no other one can disturb it |
+| Build MCP | No | `build_project` reserves the project itself |
+| Profiling MCP, Local LLM MCP | No | Each job is complete in itself, and no other one can disturb it |
 | Git, GitHub MCP | No | They use no hardware |
 | **Any of them in a pipeline** | **No** | The run locks its board and instruments, and `get_mcp_status` shows `pipeline` with the name of the run |
 
@@ -152,7 +233,7 @@ A pipeline locks its **instruments** itself in all three cases: with the command
 | Same pipeline | It runs only once at a time in the same directory, also without a board |
 
 !!! danger "Locks are cooperative"
-    The Main MCP does not see programs that nobody has registered, such as `openocd` in a terminal. Start them as below.
+    A program that nobody has registered is seen only if it has the port of a board open, see [Commands That Do Not Ask](#commands-that-do-not-ask). Start such programs as below.
 
 ## Register Devices
 
@@ -380,16 +461,18 @@ An adapter that is only the UART of a board needs no entry of its own: `serial` 
 
 <br/>
 
-`lnxdev-main_mcp use` reserves a device, runs a command, and releases the device when the command has ended:
+`lnxdev-main_mcp use` reserves a device or a project, runs a command, and releases it when the command has ended:
 
 ```bash
 lnxdev-main_mcp use --wait 600 BD-ESP32 python -m pytest tests/hil
+lnxdev-main_mcp use --wait 600 project-main make
 ```
 
 | Goal | Command |
 |---|---|
 | **See what is in use, by whom, who waits, and which Sub MCPs are free** | `lnxdev-main_mcp status` |
 | Reserve a device for one command | `lnxdev-main_mcp use BD-ESP32 openocd -f BD-ESP32.cfg` |
+| Reserve a project for one build | `lnxdev-main_mcp use project-main make` |
 | Check the service | `systemctl --user status lnxdev-main_mcp` |
 | Run it without `systemd` | `lnxdev-main_mcp serve` |
 | Run it with another directory than `lock_dir` in `server.toml`, for example to try it out | `lnxdev-main_mcp serve --dir /tmp/try` |

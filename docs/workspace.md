@@ -216,7 +216,7 @@ The log of its Target Board MCP is in `mcp/sub_mcp/boards/BD-<name>/`.
     Run `scripts/install_server.py` again with the new version of the repository.
 
 !!! warning "Only one agent at a time in each project"
-    Reserve it first with `lock_device("project-main")`: the Main MCP then refuses builds, pipelines, and patches of other agents there. It cannot stop an agent that edits files without asking, so do not let Claude Code and Codex change the same project at the same time.
+    Reserve it first with `lock_device("project-main")`: the Main MCP then refuses every build, flash, and patch of others there, also from a command or a GitHub issue. It cannot stop an agent that edits files without asking, so do not let Claude Code and Codex change the same project at the same time.
 
 !!! tip "Why a separate server folder"
     An agent can change the source without breaking the server that it is using.

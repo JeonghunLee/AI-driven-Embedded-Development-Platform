@@ -28,7 +28,7 @@ flowchart LR
     |---|---|
     | **Waiting line** | The job itself waits until the device is free. It stays connected, and the order is first come, first served |
     | **Queue** | The job is handed over and gets a number. The agent does something else and asks for the result later |
-    | Starts at once | A build or a test with `mock` disturbs nobody |
+    | Starts at once | A test with `mock` disturbs nobody. A build needs its [project](device-locks.md#what-is-reserved), which has the same waiting line as a device |
 
 ## Who Gets a Device
 

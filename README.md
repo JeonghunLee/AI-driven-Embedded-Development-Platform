@@ -236,7 +236,8 @@ AI agents never connect to a Sub MCP directly.
 
 - It is a rule for the agents: they look at `git status` before they start, and change nothing if another agent has uncommitted work.
 - The same pipeline or test never runs twice at once in the same folder; the Main MCP refuses it, or it waits.
-- An agent can reserve a project with `lock_device("project-main")`, the name of its folder. The Main MCP then refuses `build_project`, `run_pipeline`, and `delegate_work` of other agents there. Commands in a terminal are not refused, because the server cannot tell which agent has started them.
+- An agent can reserve a project with `lock_device("project-main")`, the name of its folder. The Main MCP then refuses every build and flash of others there, also from a command or a GitHub issue. Its own MCP tools go on; before the agent uses a command such as `lnxdev-pipeline`, it releases the project.
+- Without a reservation, each build reserves its project itself, so two requests never build in the same folder at the same time.
 <!-- --8<-- [end:one-agent] -->
 
 <!-- --8<-- [start:agents-sub-status] -->
@@ -374,7 +375,7 @@ flowchart LR
 **A lock is only a name for this status.** `lock_device` sets the device to `busy` for an agent that wants to work on it itself, for example to debug it, and `unlock_device` sets it back to `idle`. It has a time limit.
 
 - Several Sub MCPs use the same board: while the Target Board MCP tests board A, the Debug MCP must not halt it. So the status belongs to the **device**, not to the Sub MCP.
-- A person who works in a terminal, for example with `openocd`, also reserves the board first, with `lnxdev-main_mcp use`. The Main MCP cannot see work that nobody has registered.
+- A person who works in a terminal, for example with `openocd`, also reserves the board first, with `lnxdev-main_mcp use`. The Main MCP sees other programs only if they have the port of a board open, and never a build that was typed directly.
 <!-- --8<-- [end:no-device-lock] -->
 
 <!-- --8<-- [start:mock-hil] -->

@@ -66,7 +66,7 @@ They are in `~/.local/bin`.
 | Command | Meaning |
 |---|---|
 | `lnxdev-main_mcp status` | What is in use, who waits, the latest results, and all Sub MCPs |
-| `lnxdev-main_mcp use --wait 600 BD-ESP32 <command>` | Reserve a device while this command runs |
+| `lnxdev-main_mcp use --wait 600 BD-ESP32 <command>` | Reserve a device, or a project such as `project-main`, while this command runs |
 | `lnxdev-main_mcp serve` | Only for `systemd` |
 
 ### lnxdev-config

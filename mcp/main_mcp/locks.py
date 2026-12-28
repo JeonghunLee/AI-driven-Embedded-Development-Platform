@@ -29,6 +29,11 @@ CHECK_SECONDS = 0.5
 TURN_SECONDS = 600  # a repeated test lets others go first between two runs, and waits this long for its next turn
 
 
+def _readable(resource: str) -> str:
+    """Return the name of a project instead of its whole path."""
+    return f"The project {Path(resource).name}" if resource.startswith("project/") else resource
+
+
 class DeviceBusy(ToolError):
     """Someone else is using the device."""
 
@@ -173,7 +178,7 @@ class MainClient:
             answer = self._ask({"action": "claim", "claim": entry, "place": _place.get()})
             if answer.get("in_line"):
                 first = answer["holder"]
-                raise DeviceBusy(f"{resource} is kept for {first['agent']}, {first['purpose']!r}, which is next in the waiting line.")
+                raise DeviceBusy(f"{_readable(resource)} is kept for {first['agent']}, {first['purpose']!r}, which is next in the waiting line.")
             if not answer["ok"]:
                 return Claim(**answer["holder"])
             self._claims[resource] = entry
@@ -258,6 +263,20 @@ def main_client() -> MainClient:
         return _clients[path]
 
 
+def unregistered_user(name: str) -> str:
+    """Return the program that uses a device without the Main MCP, or "". A command in a terminal can do this."""
+    from sub_mcp.equipment import port_users  # only for a device
+
+    devices = load_config().devices
+    if name not in devices:
+        return ""
+    names = {name, *devices[name].equipments, *(other for other, entry in devices.items() if name in entry.equipments)}
+    if (known := main_client().request("status").get("pids")) is None:
+        return ""  # a Main MCP that has not been restarted since the update
+    registered = {os.getpid(), *known}
+    return port_users.unregistered_user([devices[other] for other in names if other in devices], registered)
+
+
 class LockManager:
     """What this process has reserved."""
 
@@ -295,11 +314,14 @@ class LockManager:
             )
             if job and current:
                 main_client().wait(name, holder)
-                raise DeviceBusy(f"{name} is locked by {current.holder.agent} for {current.holder.purpose!r}.")
+                raise DeviceBusy(f"{_readable(name)} is locked by {current.holder.agent} for {current.holder.purpose!r}.")
             client = self._clients.setdefault(name, main_client()) if current else main_client()
             if other := client.claim(name, holder, mcps):
-                text = f"{name} is" if other.resource == name else f"{name} uses the same hardware as {other.resource}, which is"
+                text = f"{_readable(name)} is" if other.resource == name else f"{name} uses the same hardware as {other.resource}, which is"
                 raise DeviceBusy(f"{text} locked by {other.agent} for {other.purpose!r} until {other.expires_at}.")
+            if not current and (program := unregistered_user(name)):
+                client.release(name)
+                raise DeviceBusy(f"{name} is used by {program}, which the Main MCP does not know. End it, or start it with: lnxdev-main_mcp use {name} <command>")
             self._clients[name] = client
 
             timer = threading.Timer(timeout_seconds, self._expire, args=(name,))

@@ -40,7 +40,7 @@ flowchart LR
 2. Build the example firmware. The installation has copied it to `project-main`, if there was no project yet.
 
     ```bash
-    make -C ~/workspace/project-main
+    lnxdev-main_mcp use project-main make -C ~/workspace/project-main
     ```
 
 3. Add a virtual board to `~/workspace/mcp/configs/devices.toml`.

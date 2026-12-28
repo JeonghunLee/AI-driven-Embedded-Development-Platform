@@ -35,6 +35,7 @@ SOCKET = "main_mcp/main.sock"
 STATE = "main_mcp/state.json"
 RESULTS = "main_mcp/results.json"
 ISSUES = "main_mcp/issues.json"
+NOTICES = "main_mcp/notices.json"
 MOST_RESULTS = 50
 MOST_EVENTS = 100  # of the Monitor MCP; its log.txt has all of them
 AREAS = ("build", "profiling")  # Sub MCPs that need no board
@@ -232,7 +233,7 @@ class Registry:
         with self._mutex:
             self._forget_dead()
             line = [{key: getattr(waiter, key) for key in ("agent", "purpose", "since", "resources")} for waiter in self._waiting()]
-            return {"ok": True, "claims": [asdict(claim) for claim in self._claims.values()], "waiting": line}
+            return {"ok": True, "claims": [asdict(claim) for claim in self._claims.values()], "waiting": line, "pids": [os.getpid(), *self._pids.values()]}
 
 
 class Results:
@@ -284,6 +285,23 @@ class Issues:
         except (OSError, ValueError, TypeError, KeyError, AttributeError) as exc:
             print(f"{self._path} cannot be read, so it is ignored: {exc}", file=sys.stderr)
             self._open = {}
+        self._notices_path = directory / NOTICES
+        try:
+            notices = json.loads(self._notices_path.read_text(encoding="utf-8"))
+            self._notices = {int(number): {"comment": int(entry["comment"]), "since": str(entry["since"])} for number, entry in notices.items()}
+        except (OSError, ValueError, TypeError, KeyError, AttributeError):
+            self._notices = {}  # then an issue gets a new comment
+
+    def notice(self, number: int, comment: int, since: str) -> dict:
+        """Remember the comment that tells why an issue waits, so that it is changed and not written again. 0: it waits no longer."""
+        with self._mutex:
+            self._notices.pop(number, None)
+            if comment:
+                self._notices[number] = {"comment": comment, "since": since}
+            temporary = self._notices_path.with_suffix(".tmp")
+            temporary.write_text(json.dumps(self._notices, indent=2), encoding="utf-8")
+            os.replace(temporary, self._notices_path)
+        return {"ok": True}
 
     def set(self, number: int, label: str, answer: str) -> dict:
         """Keep the label and the comment that GitHub has to get. Without a label, GitHub has everything."""
@@ -299,7 +317,8 @@ class Issues:
 
     def all(self) -> dict:
         with self._mutex:
-            return {"ok": True, "issues": [{"number": number, **entry} for number, entry in sorted(self._open.items())]}
+            return {"ok": True, "issues": [{"number": number, **entry} for number, entry in sorted(self._open.items())],
+                    "notices": [{"number": number, **entry} for number, entry in self._notices.items()]}  # fmt: skip
 
 
 class SubMcp:
@@ -475,10 +494,12 @@ class _Handler(socketserver.StreamRequestHandler):
                         answer = registry.progress(client, message["resource"], str(message["text"])[:500])
                     elif action == "report":
                         answer = self.server.results.add(message["job"])
-                    elif action in ("issue", "issues") and uid != os.getuid():  # the answers go to GitHub in the name of this account
+                    elif action in ("issue", "issues", "notice") and uid != os.getuid():  # the answers go to GitHub in the name of this account
                         answer = {"ok": False, "error": "only for the account of the Main MCP"}
                     elif action == "issue":
                         answer = self.server.issues.set(int(message["issue"]), str(message["label"]), str(message["answer"]))
+                    elif action == "notice":
+                        answer = self.server.issues.notice(int(message["issue"]), int(message["comment"]), str(message["since"]))
                     elif action == "issues":
                         answer = self.server.issues.all()
                     elif action == "submit":
@@ -623,27 +644,29 @@ def waiting_time(text: str) -> float:
 def _use(arguments: argparse.Namespace) -> int:
     from main_mcp.config import load_config
     from main_mcp.locks import DeviceBusy, LockManager, when_free
+    from sub_mcp.boards.devices import lock_name
 
-    if arguments.device not in load_config().devices:
-        raise SystemExit(f"Unknown device {arguments.device!r}.")
+    name = lock_name(arguments.device)
+    if name not in load_config().devices and not name.startswith("project/"):
+        raise SystemExit(f"Unknown device or project {arguments.device!r}.")
     if not shutil.which(arguments.command[0]):
         raise SystemExit(f"{arguments.command[0]} was not found.")
     locks = LockManager(lambda _: None)
     try:
-        when_free(lambda: locks.acquire(arguments.device, "terminal", " ".join(arguments.command)[:200], 86400), arguments.wait)
+        when_free(lambda: locks.acquire(name, "terminal", " ".join(arguments.command)[:200], 86400), arguments.wait)
     except DeviceBusy as exc:
         print(exc, file=sys.stderr)
         return 2
     try:
         process = subprocess.Popen(arguments.command)
     except OSError as exc:  # for example a script without its first line #!
-        locks.release(arguments.device)
+        locks.release(name)
         raise SystemExit(f"{arguments.command[0]} cannot be started: {exc.strerror}") from exc
     # The command gets Ctrl+C itself. The device must stay registered until it has ended.
     signal.signal(signal.SIGINT, signal.SIG_IGN)
     signal.signal(signal.SIGTERM, lambda *_: process.terminate())
     code = process.wait()
-    locks.release(arguments.device)
+    locks.release(name)
     return code if code >= 0 else 128 - code
 
 

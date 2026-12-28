@@ -177,7 +177,7 @@ def test_one_agent_for_each_project(connect, tmp_path):
             assert not (await lock(codex, "project-main")).is_error
             assert "locked by codex" in (await lock(claude, "project-main")).content[0].text
             for refused in (await build(claude), await claude.call_tool("run_pipeline", {"pipeline": "app"})):
-                assert refused.is_error and "reserved by codex for 'test'" in refused.content[0].text
+                assert refused.is_error and "by codex for 'test'" in refused.content[0].text
             assert not (await build(codex)).is_error
             assert (await unlock(claude, "project-main")).is_error
             assert not (await unlock(codex, "project-main")).is_error

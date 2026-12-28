@@ -89,7 +89,7 @@ push = false
     |---|---|
     | The patch is not `approved` | Only an approved patch may be applied |
     | The project has changes that are not committed | They can be yours or those of another agent |
-    | Another agent has reserved the project, or a pipeline runs in it | Both would work with a source that changes in between |
+    | Another agent has reserved the project, or a build or pipeline runs in it | Both would work with a source that changes in between |
     | The patch does not fit the source | It was written for another commit. Nothing is changed |
 
 ### Yocto

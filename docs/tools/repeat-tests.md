@@ -30,7 +30,7 @@ flowchart LR
     | Step | Who does it |
     |---|---|
     | 1. Find the issue | `lnxdev-mcp-issues` on the server asks GitHub every 10 minutes. No AI agent and no SSH is needed |
-    | **2. Take the request** | The **Main MCP** registers the issue and gives the board. If another job uses the board, a pipeline is tried again after 10 minutes, and a test waits for its instrument up to 10 minutes |
+    | **2. Take the request** | The **Main MCP** registers the issue and gives the board. If another job uses the board, the issue gets a [waiting message](#the-server-is-busy) and is tried again after 10 minutes. For an instrument or a project it waits up to 10 minutes |
     | 3. Build, flash, test | The Pipeline Runner |
     | **4. Show status and result** | The **Main MCP**: `get_job_status` and `get_job_results` show this job to every agent |
     | 5. Answer | The Main MCP keeps the answer until GitHub has it: a comment and a label. Failures are summarized by the local LLM |
@@ -226,7 +226,7 @@ Do it once, step by step, in [Setup GitHub](../github-setup.md).
 | Times | How long the request waited for the server, and how long the runs and the report took |
 | **Links** | The CT_IDs link to the page of this job on this site, and the first line to the index of all [Execution Results](../tests/index.md). Each result page leads back to this index. It needs `[db_branch]` in `server.toml` |
 | Full report | `result/<BOARD_ID>/reports`, with the failures and the summary, if `result_dir` is set; the logs of each run are in `result/<BOARD_ID>/<RUN_ID>` |
-| Device in use | A board of a pipeline: the issue keeps its label and waits for the next start. An instrument of a test: the runner waits up to 10 minutes; if it is still in use, the label is `test:repeat` again |
+| Device or project in use | The issue gets a [waiting message](#the-server-is-busy). A board of a pipeline: the issue keeps its label and waits for the next start. An instrument, or the project that is built: the runner waits up to 10 minutes; if it is still in use, the label is `test:repeat` again |
 
 !!! example "Screen: the answer in an issue"
     The beginning of the answer to a **Pipeline Request**. Each kind of request gets the same parts in the same order.
@@ -263,3 +263,28 @@ Do it once, step by step, in [Setup GitHub](../github-setup.md).
 
 !!! success "Next"
     Look into a failure with [Crash Analysis](crash-analysis.md) or [Serial and GDB](serial-and-gdb.md).
+
+### The Server Is Busy
+
+A request that cannot start gets a comment, so that nobody takes a busy server for one that does nothing:
+
+```text
+Waiting: the server is busy with other work
+
+Waiting for     BD-ESP32
+Used by         PL-ESP32-Full, run-003 of 10
+In use since    2026-01-15 10:00:00 (UTC+09:00)
+Time left       about 6 min, from earlier runs
+Waiting since   2026-01-15 10:02:10 (UTC+09:00)
+Last look       2026-01-15 10:12:08 (UTC+09:00)
+```
+
+| About | Details |
+|---|---|
+| **When it comes** | At the first look of the server after the request, so up to 10 minutes after the label `test:repeat` |
+| **One comment for one wait** | Each later look changes the same comment. When the runs begin, it says **Started after a wait of ...**. The result is a new comment |
+| What it can wait for | A board, an instrument, the [source folder of a project](device-locks.md#what-is-reserved), an earlier request, or an AI agent that works on this issue |
+| Time left | Only after 5 earlier runs that passed; else `not known` |
+| What is not public | What an AI agent or a person in a terminal does: the comment only says `an AI agent` or `a command on the server` |
+| Without internet | The request still waits and runs; only the comment is missing |
+

@@ -151,7 +151,7 @@ Write commit messages in English as `<type>: <summary>`, for example `feat: add 
 
 ### Workspace
 
-There are two projects: `project-main` for the target board, and the source of this server, which is only in this repository and not on the server. Only one AI Agent works in each of them at a time. Reserve a project on the server with `lock_device("project-main")` before you change it.
+There are two projects: `project-main` for the target board, and the source of this server, which is only in this repository and not on the server. Only one AI Agent works in each of them at a time. Reserve a project on the server with `lock_device("project-main")` before you change it. Every build and flash of others is then refused there; release it before you use `lnxdev-pipeline`, which reserves it itself. Never type `make` directly in it: `lnxdev-main_mcp use project-main make`.
 
 ```text
 ~/workspace/

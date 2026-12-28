@@ -7,6 +7,7 @@ import os
 import subprocess
 import sys
 import tarfile
+import time
 from pathlib import Path
 
 import pytest
@@ -57,6 +58,12 @@ def add_issue_comment(owner: str, repo: str, issue_number: int, body: str) -> st
     if (folder / "offline").exists():
         raise RuntimeError("no internet")
     log("add_issue_comment", body=body)
+    return json.dumps({{"id": "991", "url": "https://github.com/owner/name/issues/7#issuecomment-991"}})
+
+
+@mcp.tool()
+def update_issue_comment(owner: str, repo: str, comment_id: int, body: str) -> str:
+    log("update_issue_comment", body=body, number=comment_id)
     return "{{}}"
 
 
@@ -121,6 +128,11 @@ repeat = 6
         return result.stdout, edits, comments
 
     return _run
+
+
+def updates(folder):
+    calls = [json.loads(line) for line in (folder / "github.log").read_text().splitlines()]
+    return [call for call in calls if call["tool"] == "update_issue_comment"]
 
 
 def test_failures_are_counted(run, tmp_path):
@@ -240,8 +252,52 @@ def test_success_and_busy_device(run, tmp_path, monkeypatch):
     locks = LockManager(lambda _: None)
     locks.acquire("board-a", "codex", "debug", 60)
     output, edits, comments = run(["pipeline:good"])
+    assert "waiting" in output and not edits
+    [comment] = comments  # so nobody takes a busy server for one that does nothing
+    assert "# Waiting: the server is busy" in comment and "| Waiting for | `board-a` |" in comment
+    assert "| Used by | an AI agent |" in comment and "codex" not in comment and "debug" not in comment
+
+    output, _, comments = run(["pipeline:good"])
+    [changed] = updates(tmp_path)  # the same comment, not another one
+    assert "waiting" in output and not comments and changed["number"] == 991 and "# Waiting" in changed["body"]
     locks.release("board-a")
-    assert "waiting" in output and not edits and not comments
+
+    output, edits, [comment] = run(["pipeline:good"])
+    [changed] = updates(tmp_path)
+    assert output == "#7: test:passed\n" and "runs passed" in comment
+    assert changed["number"] == 991 and "# Started after a wait of" in changed["body"]
+    run(["pipeline:good"])
+    assert not updates(tmp_path)
+
+
+def test_an_issue_waits_for_the_project(run, tmp_path, monkeypatch):
+    run([])  # writes the settings
+    monkeypatch.setenv("LNXDEV_MCP_CONFIG", str(tmp_path / "devices.toml"))
+    monkeypatch.setattr(issues, "WAIT_SECONDS", 1)
+    command = "touch in-use; until [ -e go ]; do sleep 0.05; done"
+    user = subprocess.Popen([sys.executable, "-m", "main_mcp.main_mcp", "use", tmp_path.name, "sh", "-c", command], cwd=tmp_path)
+    while not (tmp_path / "in-use").exists():
+        time.sleep(0.05)
+    config, told = issues.load_issues_config(), []
+    monkeypatch.setattr(issues.github, "call", lambda tool, repository, **values: told.append((tool, values)) or {"id": "5", "labels": []})
+    built = issues.load_pipelines()[0]["secret"]
+    monkeypatch.setattr(issues, "select_pipeline", lambda *_: built)
+    answer = issues.handle(config, 7, {"pipeline:secret"})
+    (tmp_path / "go").touch()
+    assert user.wait(20) == 0
+    assert "waiting" in answer and "locked by terminal" in answer and not (tmp_path / "secret-ran").exists()
+    [comment] = [values["body"] for tool, values in told if tool == "add_issue_comment"]
+    assert f"| Waiting for | the source folder `{tmp_path.name}` |" in comment and "| Used by | a command on the server |" in comment
+
+
+def test_issues_behind_another_one_are_told(run, tmp_path, monkeypatch):
+    run([])
+    monkeypatch.setenv("LNXDEV_MCP_CONFIG", str(tmp_path / "devices.toml"))
+    locks = LockManager(lambda _: None)
+    for name in ("runner/issue-runner", "issue/3"):
+        locks.acquire(name, "issue-runner", "issue #3", 60)
+    output, edits, [comment] = run(["pipeline:good"])
+    assert not output and not edits and "| Waiting for | earlier requests: #3 runs now |" in comment
 
 
 def test_main_mcp_keeps_what_github_has_to_get(run, tmp_path, monkeypatch):
@@ -284,7 +340,8 @@ def test_an_issue_that_an_agent_works_on_waits(run, tmp_path, monkeypatch):
     locks.acquire(lock_name("issue-7"), "claude", "analyze", 60)
     output, edits, comments = run(["pipeline:good"])
     locks.release("issue/7")
-    assert "waiting" in output and "claude" in output and not edits and not comments
+    assert "waiting" in output and "claude" in output and not edits
+    assert "an AI agent, which works on this issue now" in comments[0] and "analyze" not in comments[0]
 
 
 @pytest.mark.parametrize("labels", [["pipeline:secret"], ["pipeline:../x"], ["pipeline:single"], ["id:CT-A-001; x"], ["id:DV-ERC-001"], ["pipeline:PL-PCB-Check"], ["id:CT-UART-001", "mode:hil"], [], ["pipeline:good", "pipeline:flaky"],

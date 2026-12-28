@@ -53,6 +53,7 @@ from sub_mcp.boards.devices import (
     lock_for,
     lock_name,
     project_name,
+    reserve_project,
     locks,
     pipeline_runs,
 )
@@ -209,7 +210,7 @@ class JobStatus:
 
 @mcp.tool(annotations=ToolAnnotations(read_only_hint=True))
 def get_job_status() -> list[JobStatus]:
-    """Show what is running now for all agents: pipelines with their current step, devices in use, how long already, and how long it still takes."""
+    """Show what is running now for all agents: pipelines with their current step, devices and projects in use, how long already, and how long it still takes."""
     jobs = []
     for claim in main_client().status():
         time = run_time(claim)
@@ -294,7 +295,7 @@ def lock_device(
     issue: no other agent and no test of this issue then works on it at the same time.
     """
     if (name := lock_name(device)) != device:
-        return locks.acquire(name, _agent(ctx), purpose, timeout_seconds)
+        return reserve_project(name, _agent(ctx), purpose, timeout_seconds)
     return lock_for(device, _agent(ctx), purpose, timeout_seconds, sub_mcp=True)
 
 
@@ -725,11 +726,12 @@ def build_project(
     """
     config = build_config(pipeline, worktree)  # reports a wrong name at once
     check_project(config.directory)
+    reserved = locks.held_by_agent(project_name(config.directory))
     agent = _agent(ctx)
     results = build_folder(pipeline_runs, pipeline, config)
     run_id = results.reserve()
     try:
-        build_jobs.start(run_id, lambda: build(pipeline, worktree, agent, results.path))
+        build_jobs.start(run_id, lambda: build(pipeline, worktree, agent, results.path, reserved))
     except ToolError:
         results.discard()
         raise
@@ -818,7 +820,6 @@ def run_pipeline(
     and call get_pipeline_result later. With a shell, the command lnxdev-pipeline does the same without MCP.
     """
     config = select_board(select_worktree(load_pipeline(pipeline), worktree), board)
-    check_project(config.directory)
     results = pipeline_runs.result_folder(config, load_result_dir())
     run_id = pipeline_runs.start(config, results)
     if config.report:
@@ -1066,7 +1067,8 @@ def delegate_work(
     if push and not commit:
         raise ToolError("push needs commit.")
     config = select_board(select_worktree(load_pipeline(pipeline), worktree), board)
-    check_project(config.directory)
+    if commit:  # else the run waits until the project is free
+        check_project(config.directory)
     llm = load_local_llm_config()
     changes = GitWork(config.directory) if commit else None
     if config.device:
@@ -1195,9 +1197,9 @@ def apply_patch(
     if busy := [claim for claim in main_client().status() if not claim.resource.startswith("project/") and str(project) in claim.resource]:
         raise ToolError(f"{busy[0].resource} is still running, and would see the change in the middle of its work. Wait for its end.")
     check_project(project)
-    mine = locks.held(name)
+    mine = locks.held_by_agent(name)
     if not mine:
-        locks.acquire(name, _agent(ctx), f"apply {patch_id}", 600)
+        reserve_project(name, _agent(ctx), f"apply {patch_id}", 600)
     try:
         done = bring_in(project, patch, config, recipe)
         what = f"added to {recipe}" if recipe else "applied to the source"

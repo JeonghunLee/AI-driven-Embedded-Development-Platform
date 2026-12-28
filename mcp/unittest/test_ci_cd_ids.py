@@ -258,7 +258,7 @@ def test_issue_selects_an_id(server, tmp_path):
     with pytest.raises(ToolError, match="no passed build"):
         issues.select_pipeline(allowed, {"cd:CD-APP-001"})
     both = issues.select_pipeline(allowed, {"ci:CI-APP-001", "cd:CD-APP-001"})  # needs no build from before
-    reports, results = issues.repeat_pipeline(both, 1, 7)
+    reports, results = issues.repeat_pipeline(allowed, both, 1, 7)
     assert reports[0].passed and [f"{step.stage}.{step.name}" for step in reports[0].steps][-1].startswith("deploy.CD-APP-001"), reports[0]
     assert (tmp_path / "result" / "board").exists() and results.path.name.endswith("CI-APP-001-CD-APP-001")
     name = source_name(tmp_path / "project")
@@ -291,7 +291,7 @@ def test_issue_with_ci_and_cd(server, tmp_path):
     with pytest.raises(ToolError, match="uses the build of CI-APP-001, not of CI-APP-002"):
         issues.select_pipeline(allowed, {"ci:CI-APP-002", "cd:CD-APP-001"})
     ids.write_text(IDS.replace("bytes=5", "bytes=0"))  # the build is too large
-    reports, _ = issues.repeat_pipeline(issues.select_pipeline(allowed, {"ci:CI-APP-001", "cd:CD-APP-001"}), 1, 7)
+    reports, _ = issues.repeat_pipeline(allowed, issues.select_pipeline(allowed, {"ci:CI-APP-001", "cd:CD-APP-001"}), 1, 7)
     assert not reports[0].passed and not (tmp_path / "result" / "board").exists()  # the board stays as it is
 
 

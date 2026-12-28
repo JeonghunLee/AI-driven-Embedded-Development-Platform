@@ -12,8 +12,8 @@ from shutil import which
 
 from mcp.server.mcpserver.exceptions import ToolError
 
-from main_mcp.config import DeviceEntry, has_local_llm, is_board, load_config, load_local_llm_config, load_result_dir
-from main_mcp.locks import Waiting, main_client
+from main_mcp.config import DeviceEntry, has_local_llm, is_board, load_config, load_local_llm_config, load_pipelines, load_result_dir
+from main_mcp.locks import Waiting, main_client, unregistered_user
 from main_mcp.main_mcp import Claim
 from main_mcp.request_queue import SILENT_SECONDS
 from pipeline_runner.results import TimeEstimate, estimate_end
@@ -33,6 +33,8 @@ MONITOR = "Monitor MCP"
 MOST_EVENTS = 3  # of each MCP in the status
 EVENT_HOURS = 24
 SINGLE_BUILD = "build"  # the purpose of a job of build_project
+PROJECT = "Project"  # the source that is built and flashed; no Sub MCP, but reserved in the same way
+RUNS = ("pipeline", "test", "CI", "CD")  # the kinds of runs, which register themselves
 NOT_STARTED = "not started"  # normal: a Sub MCP starts with its first job, or when its device is reserved
 IN_BOARD_MCP = {"read_register": DEBUG, "crash_dump": DEBUG, "gdb": DEBUG, "profile": PROFILING}  # jobs of other areas that run in the Target Board MCP
 NO_BOARD = "no board"  # the purpose of a run without a device
@@ -60,7 +62,7 @@ def run_estimate(claim: Claim) -> TimeEstimate | None:
     """Estimate when a run ends. Its claim has the name "pipeline/<name> in <directory>", or "test/..." for a test job."""
     kind, _, rest = claim.resource.partition("/")
     name, found, directory = rest.partition(" in ")
-    if not found or kind not in ("pipeline", "test", "CI", "CD"):
+    if not found or kind not in RUNS:
         return None
     device = None if claim.purpose == NO_BOARD else claim.purpose
     return estimate_end(load_result_dir(), name, directory, device, claim.since)
@@ -114,8 +116,11 @@ def describe_waiting(line: list[Waiting], claims: list[Claim], times: dict[str, 
         text = f"{waiter.describe()}, waiting for {describe_seconds(datetime.now().timestamp() - waiter.since)}"
         entries = load_config().devices
         wanted = {name for resource in waiter.resources for name in (resource, *(entries[resource].equipments if resource in entries else []))}
+        builders = {claim.client for claim in claims if claim.resource in wanted and claim.resource.startswith("project/")}
         left = []
         for claim in claims:
+            if claim.client in builders and times[claim.resource].estimate:
+                left.append(times[claim.resource].left_seconds)  # at the latest: a project is free before the tests, if CI keeps the build
             taken, board = times[claim.resource], claim.purpose in entries and {claim.purpose, *entries[claim.purpose].equipments} & wanted
             if taken.estimate and (claim.resource in wanted or board):
                 left.append(taken.all_left_seconds if board else taken.left_seconds)  # a repeated run keeps its board
@@ -123,6 +128,32 @@ def describe_waiting(line: list[Waiting], claims: list[Claim], times: dict[str, 
             text += f", starts in about {describe_seconds(max(left))}"
         texts.append(text)
     return texts
+
+
+def read_projects(claims: list[Claim], waiting: list[Waiting], times: dict[str, RunTime]) -> list[McpStatus]:
+    """Return the status of each project that somebody builds in. It is a shared resource like a board."""
+    from sub_mcp.boards.devices import projects_of  # it needs this module
+
+    names = [name for config in load_pipelines()[0].values() if "{worktree}" not in str(config.directory) for name in projects_of(config)]
+    names += [claim.resource for claim in claims if claim.resource.startswith("project/")]
+    result = []
+    for name in sorted(set(names)):
+        holder = next((claim for claim in claims if claim.resource == name), None)
+        line = describe_waiting([waiter for waiter in waiting if name in waiter.resources], claims, times)
+        used_by = [f"{holder.agent}: {holder.purpose}, {times[name].describe()}"] if holder else []
+        status = "idle" if not holder else "pipeline" if holder.agent in RUNS else "busy"
+        result.append(McpStatus(f"{PROJECT} {describe_project(name)}", status, used_by, waiting=line))
+    return result
+
+
+def describe_project(name: str) -> str:
+    """Return the name of a project, or its folder below the workspace if it is not the one of the target board."""
+    path = Path(name.removeprefix("project/"))
+    try:
+        folder = path.relative_to(load_result_dir().parent)
+    except (ToolError, ValueError, AttributeError):
+        return str(path)
+    return folder.as_posix()
 
 
 def _missing_perf() -> str:
@@ -268,9 +299,12 @@ def read_mcp_status() -> list[McpStatus]:
         if mcp == PROFILING and (jobs := answer["areas"].get("profiling")):
             holders = [f"{jobs} single job{'s' if jobs > 1 else ''}"]
         holders += guests.get(mcp, [])
+        if mcp in devices and not holders and (program := unregistered_user(devices[mcp])):
+            holders = [f"{program}, which was started without the Main MCP"]
         error = errors.get(mcp, "")
         status = "busy" if holders else "error" if error else "idle"
         result.append(_with_process(McpStatus(mcp, status, holders, error, shared.get(devices.get(mcp), []), line), states.get(mcp, [])))
+    result += read_projects(claims, waiting, times)
     if has_local_llm():
         jobs = [job for job in Queue().records(100) if job.status in ("waiting", "running")]
         users = [f"{job.who}: {job.what[:200]} ({job.status})" for job in jobs]

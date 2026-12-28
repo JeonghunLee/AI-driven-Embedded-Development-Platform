@@ -27,13 +27,22 @@ from sub_mcp.build.rtl_simulation import simulate, waveform
 class _BuildActions(PipelineActions):
     """Registers a build like a run of its pipeline, so that both never work in the same directory at once."""
 
-    def __init__(self, agent: str) -> None:
-        self._agent = agent
+    def __init__(self, agent: str, reserved: bool) -> None:
+        super().__init__()
+        self._agent, self._reserved = agent, reserved  # the agent has reserved the project itself, in its own process
 
-    def reserve(self, config: PipelineConfig) -> Callable[[], None]:
-        job, name = object(), run_name(config)
-        locks.acquire(name, self._agent, SINGLE_BUILD, JOB_LOCK_SECONDS, job, [BUILD])
-        return lambda: locks.release_job(name, job)
+    def _register(self, config: PipelineConfig, job: object) -> None:
+        locks.acquire(run_name(config), self._agent, SINGLE_BUILD, JOB_LOCK_SECONDS, job, [BUILD])
+
+    def _instruments(self, config: PipelineConfig) -> list[str]:
+        return []
+
+    def _user(self, config: PipelineConfig) -> tuple[str, str]:
+        return self._agent, SINGLE_BUILD
+
+    def _take_project(self, config: PipelineConfig, name: str) -> None:
+        if not self._reserved:
+            super()._take_project(config, name)
 
 
 _builds: dict[int, tuple[PipelineRuns, str]] = {}  # the running build of each thread
@@ -62,9 +71,9 @@ def build_folder(runs: PipelineRuns, pipeline: str, config: PipelineConfig) -> R
     return runs.result_folder(replace(config, name=f"{pipeline}-build"), load_result_dir(), board_of(device) if device else "")
 
 
-def _build(pipeline: str, worktree: str | None, agent: str, search_path: str, folder: str) -> dict:
+def _build(pipeline: str, worktree: str | None, agent: str, search_path: str, folder: str, reserved: bool = False) -> dict:
     config = build_config(pipeline, worktree)
-    runs = PipelineRuns(_BuildActions(agent))
+    runs = PipelineRuns(_BuildActions(agent, reserved))
     # This process was started by a service. The toolchains are in the search path of the agent.
     if config.kind == "CI":
         own = config.variables["PATH"].removesuffix(os.environ.get("PATH", os.defpath))
@@ -100,9 +109,9 @@ def _end() -> None:
 ACTIONS = {"build": _build, "simulate": simulate, "waveform": waveform}
 
 
-def build(pipeline: str, worktree: str | None, agent: str, folder: Path) -> PipelineReport:
+def build(pipeline: str, worktree: str | None, agent: str, folder: Path, reserved: bool = False) -> PipelineReport:
     search_path = os.environ.get("PATH", os.defpath)
-    report = area_job("build", ACTIONS, "build", pipeline=pipeline, worktree=worktree, agent=agent, search_path=search_path, folder=str(folder))
+    report = area_job("build", ACTIONS, "build", pipeline=pipeline, worktree=worktree, agent=agent, search_path=search_path, folder=str(folder), reserved=reserved)
     steps = [StepReport(**step | {"issues": [Issue(**issue) for issue in step["issues"]]}) for step in report["steps"]]
     return PipelineReport(**report | {"steps": steps})
 
