@@ -14,6 +14,7 @@
   report FORMAT [RUN_ID]   a report as HTML or Word
   publish [RUN_ID ...]     send stored results to GitHub; without RUN_ID, show which are missing there
   thermal IMAGE            temperatures of a thermal image
+  model [--try]            which model of Ollama fits this server
   pr [options]             pull request, written by the local LLM
   pcb-order ACTION         price and shopping cart of a PCB manufacturer
 
@@ -38,6 +39,7 @@ OTHERS = {  # each has its own options
     "report": "pipeline_runner.documents",
     "publish": "pipeline_runner.publish_cli",
     "thermal": "sub_mcp.equipment.thermal",
+    "model": "sub_mcp.local_llm.models",
     "pr": "sub_mcp.local_llm.pull_request",
     "pcb-order": "pipeline_runner.pcb_order",
 }

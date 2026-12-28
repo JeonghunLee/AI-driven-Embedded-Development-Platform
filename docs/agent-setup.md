@@ -267,6 +267,7 @@ It needs no server of its own. **Start a second agent and give it the role**: ea
 | Problem | Solution |
 |---|---|
 | `claude` or `codex` is not found | Open a new terminal, so that it loads the new `PATH` |
+| After an **update of the server**, a pipeline does not find a program, or a new tool is missing | The conversation still uses the old version, because its `lnxdev-agent_mcp` runs until the conversation ends. Start a new conversation |
 | The `lnxdev` tools are missing | Start a new conversation, then check `claude mcp list` or `codex mcp list` |
 | The server does not connect over SSH | It must not ask for a password. Copy your key, as in [PC to Server](mcp-server.md#pc-to-server) |
 | Claude Code finds the server only in one project | `claude mcp add` registers it for the current project. Add `--scope user` for all projects |
