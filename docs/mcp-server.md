@@ -30,7 +30,12 @@ flowchart LR
 
 <br/>
 
-A **VS Code Task** is a command of this repository that you start from a menu instead of typing it: open this repository in VS Code, select **Terminal > Run Task**, and select its name. It asks for what it needs, and can run again without harm. Its name begins with where it runs: `Server:` on the Linux server, in a window that is connected to it, and `This:` on this computer.
+A **VS Code Task** is a command that you start from a menu instead of typing it: select **Terminal > Run Task**, and select its name. It asks for what it needs, and can run again without harm. Its name begins with where it runs, and each window shows only its own tasks:
+
+| Name | Runs on | Open this folder in VS Code | Source of the tasks |
+|---|---|---|---|
+| `This: ...` | Your computer | This repository | `.vscode/tasks.json` |
+| `Server: ...` | The Linux server | `~/workspace` on the server, with **Remote-SSH: Connect to Host** | `scripts/server_tasks.json`; the installation writes it into `~/workspace/.vscode/tasks.json` |
 
 | Group | Tasks | What for | When |
 |---|---|---|---|

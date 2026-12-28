@@ -11,7 +11,7 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).parents[2]
-CONTENT = (".vscode", "pyproject.toml", "LICENSE", "requirements-pcb.txt", "mcp", "examples", "scripts")
+CONTENT = ("pyproject.toml", "LICENSE", "requirements-pcb.txt", "mcp", "examples", "scripts")
 
 
 @pytest.fixture
@@ -76,9 +76,9 @@ def test_install_and_update(install):
     subprocess.run(pytest_command, cwd=workspace / "project-main", check=True, env={**os.environ, "HOME": str(home)})
 
     tasks = workspace / ".vscode/tasks.json"
-    comment, _, text = tasks.read_text().partition("\n")
-    data = json.loads(text)
-    assert comment.startswith("//") and all(task["label"].startswith("Server: ") for task in data["tasks"]) and len(data["tasks"]) > 8
+    text = tasks.read_text()
+    data = json.loads(re.sub(r"(?m)^\s*//.*$", "", text))  # VS Code allows comments, JSON does not
+    assert all(task["label"].startswith("Server: ") for task in data["tasks"]) and len(data["tasks"]) > 8
     assert "${workspaceFolder}" not in text  # the repository is not on the server
     assert {entry["id"] for entry in data["inputs"]} == set(re.findall(r"\$\{input:(\w+)\}", json.dumps(data["tasks"])))
     tasks.write_text("{}\n")

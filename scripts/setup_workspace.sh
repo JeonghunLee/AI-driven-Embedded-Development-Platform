@@ -118,8 +118,7 @@ if [[ -d "$installed/files/pytest" && -d "$installed/files/configs" ]]; then
     done < <(find "$installed"/files/{pytest,configs} -type f \( -path "$installed/files/pytest/*" -o -path "$installed/files/configs/examples/*" -o -name README.md \) -print0 | sort -z)
 fi
 # The VS Code Tasks "Server: ...", for a window that is opened on the workspace. Your own file is never replaced.
-tasks="$workspace/.vscode/tasks.json" before="$installed/files/vscode-tasks.json" new="$(mktemp)"
-python3 "$root/scripts/server_tasks.py" > "$new"
+tasks="$workspace/.vscode/tasks.json" before="$installed/files/vscode-tasks.json" new="$root/scripts/server_tasks.json"
 if [[ ! -e "$tasks" ]] || cmp -s "$before" "$tasks"; then
     cmp -s "$new" "$tasks" || echo "   .vscode/tasks.json has the VS Code Tasks for this server."
     mkdir -p "${tasks%/*}" "${before%/*}"
@@ -128,7 +127,6 @@ if [[ ! -e "$tasks" ]] || cmp -s "$before" "$tasks"; then
 elif ! cmp -s "$new" "$tasks"; then
     echo "   .vscode/tasks.json is kept, because it was changed on the server. It differs from the repository."
 fi
-rm "$new"
 # The pipeline "PL-hello" builds an example until there is a project.
 if [[ -d "$workspace/project-main" && -z "$(ls -A "$workspace/project-main")" ]]; then
     cp "$root"/examples/firmware/{Makefile,hello.s} "$workspace/project-main/"
