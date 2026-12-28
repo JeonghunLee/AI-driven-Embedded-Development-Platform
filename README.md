@@ -1,7 +1,10 @@
 # AI-driven Embedded Development Platform
 
-A **Linux server** that gives AI agents such as Claude Code and Codex real and virtual boards, instruments, and pipelines over **MCP**:
-they build, flash, test, and debug firmware, check hardware designs, and find the cause of a failure.
+**The purpose: AI agents develop embedded systems on a remote Linux server, through SSH.**
+
+Claude Code and Codex run on your PC. The boards, instruments, tools, and the source of the board are on the **Linux server**,
+which gives them to the agents over **MCP**: they build, flash, test, and debug firmware, check hardware designs, and find the
+cause of a failure. SSH is the only way in, so the server can be next to you or far away.
 
 This project continues [AI-driven-CI-CT](https://jeonghunlee.github.io/AI-driven-CI-CT/), a test framework for embedded
 software: each test has a CT_ID, such as `CT-UART-001`, and runs without hardware (`mock`) or with it (`hil`).

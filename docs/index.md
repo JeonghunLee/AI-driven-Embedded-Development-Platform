@@ -10,6 +10,17 @@
 
 <br/>
 
+!!! tip "The purpose"
+    **AI agents develop embedded systems on a remote Linux server, through SSH.**
+
+    | Where | What is there |
+    |---|---|
+    | **Your PC** | The AI agent, Claude Code or Codex, and VS Code |
+    | **SSH** | The only way to the server, so it can be next to you or far away |
+    | **The Linux server** | Boards, instruments, Linux tools, the source of the board, and all results |
+
+    WSL on the same PC is only a stand-in for a server, to try and to develop this project. The agents use SSH there too.
+
 The **AI-driven Embedded Development Platform** is a Linux server that gives AI agents boards, instruments, and pipelines over MCP. It is the **upgrade of AI-driven-CI-CT**: the same tests, now on a server that several AI agents share.
 
 ??? note "The earlier name"
