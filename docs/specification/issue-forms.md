@@ -101,8 +101,9 @@ The two other forms have fewer fields:
 | `test:running` | Runner | The runs have started |
 | `test:passed` | Runner | Every run passed |
 | `needs-agent` | Runner | At least one run failed, or the runs were interrupted |
+| **`test:error`** | Runner; GitHub, if the form is wrong | **Not started.** The comment has the reason, for example a pipeline that this server does not allow |
 
-To repeat the tests, add `test:repeat` again. The earlier `test:passed` or `needs-agent` is then removed.
+To repeat the tests, add `test:repeat` again. The earlier `test:passed`, `needs-agent`, or `test:error` is then removed.
 
 !!! success "Next"
     Ask for a test: [GitHub Issue-driven Workflow](../tools/repeat-tests.md).

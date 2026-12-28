@@ -60,7 +60,7 @@ from sub_mcp.local_llm.work import describe_problems, summarize
 from sub_mcp.local_llm.work_queue import ticket
 
 AGENT = "issue-runner"
-REPEAT, RUNNING, PASSED, NEEDS_AGENT = "test:repeat", "test:running", "test:passed", "needs-agent"
+REPEAT, RUNNING, PASSED, NEEDS_AGENT, ERROR = "test:repeat", "test:running", "test:passed", "needs-agent", "test:error"
 PIPELINE_PREFIX, TEST_PREFIX, MODE_PREFIX, REPEAT_PREFIX = "pipeline:", "id:", "mode:", "repeat:"
 CI_PREFIX, CD_PREFIX, COMMIT_PREFIX = "ci:", "cd:", "commit:"
 HW_PREFIX, PATCH_PREFIX, BUG_PREFIX = "hw:", "patch:", "bug:"
@@ -71,7 +71,15 @@ LOCK_SECONDS = 3600
 RESULT_OF = {"pipeline": "Pipeline Result", "CI": "CI/CD Result", "CD": "CI/CD Result"}  # the title of the answer
 LOOK_SECONDS, TELL_AGAIN_SECONDS = 5, 60  # whether a run that has begun waits, and how often its comment is changed
 WAIT_SECONDS = 600  # for a device that is in use; then the issue waits for the next start
-INTERRUPTED = "The runs were interrupted. See the output of the issue runner on the development server.\n"
+INTERRUPTED = """# Error: the runs were interrupted
+
+| Item | Value |
+|---|---|
+| **State** | **Error**: started, but without a result |
+| Reason | The server or the issue runner was stopped, or a run could not go on |
+| On the server | The end of `~/workspace/mcp/main_mcp/issues.log` |
+| To try again | Add the label `test:repeat` |
+"""
 MOST_LINES = 200  # of the table of tests in a comment; the result page has all
 
 
@@ -210,10 +218,23 @@ def _write_notice(config: IssuesConfig, number: int, old: dict | None, since: st
     main_client().request("notice", issue=number, comment=int(found[1]) if found else 0, since=since)
 
 
+def not_started(reason: str) -> str:
+    """Return the comment for a request that is wrong or not allowed."""
+    reason = " ".join(reason.split()).replace("|", "\\|")
+    return f"""# Error: the request was not started
+
+| Item | Value |
+|---|---|
+| **State** | **Error**: not started, and nothing was run |
+| **Reason** | {reason} |
+| To try again | Correct it, then add the label `test:repeat` |
+"""
+
+
 def change_labels(config: IssuesConfig, number: int, remove: str, add: str = "") -> None:
     """The GitHub MCP sets all labels at once, so read them again: someone may have changed them during the runs."""
     answer = github.call("issue_read", config.repository, method="get_labels", issue_number=number)
-    old = {remove, RUNNING, PASSED, NEEDS_AGENT} if add else {remove}  # an issue has one state: not the result of earlier runs as well
+    old = {remove, RUNNING, PASSED, NEEDS_AGENT, ERROR} if add else {remove}  # an issue has one state: not the result of earlier runs as well
     labels = {label["name"] for label in answer["labels"]} - old | ({add} if add else set())
     github.call("issue_write", config.repository, method="update", issue_number=number, labels=sorted(labels))
 
@@ -360,7 +381,7 @@ def describe_request(labels: set[str], tests: dict[str, dict], run_id: str) -> l
     return []
 
 
-ENABLE = "The owner of the server can add it to `pipelines` in `[issues]` of `server.toml`. Then add the label `test:repeat` again."
+ENABLE = "The owner of the server can add it to `pipelines` in `[issues]` of `server.toml`."
 
 
 def select_id(config: IssuesConfig, labels: list[str]) -> PipelineConfig:
@@ -587,8 +608,8 @@ def _handle(config: IssuesConfig, number: int, labels: set[str], received: datet
         pipeline, repeat = select_pipeline(config, labels), select_repeat(config, labels)
         interval = select_interval(labels, pipeline)
     except ToolError as exc:
-        comment(config, number, f"Not started. {exc}\n")
-        change_labels(config, number, REPEAT)
+        comment(config, number, not_started(str(exc)))
+        change_labels(config, number, REPEAT, ERROR)
         return f"not started: {exc}"
 
     purpose = f"issue #{number}"

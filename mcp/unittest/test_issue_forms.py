@@ -110,7 +110,7 @@ def test_only_a_request_of_the_owner_starts_by_itself(tmp_path, author, starts):
     assert ("starts by itself" in text) == starts and ("waiting for a maintainer" in text) != starts
 
     subprocess.run(["bash", "-e", "-c", script], cwd=ROOT, env=environment | {"BODY": "no form", "CALLS": str(tmp_path / "wrong")}, check=True)
-    assert (tmp_path / "wrong").read_text().startswith("issue comment 7 ") and "Not started" in (tmp_path / "wrong.text").read_text()
+    assert (tmp_path / "wrong").read_text().startswith("issue comment 7 ") and "# Error: the form is not complete" in (tmp_path / "wrong.text").read_text()
 
 
 def test_a_server_that_is_off_gets_an_answer_from_github(monkeypatch):

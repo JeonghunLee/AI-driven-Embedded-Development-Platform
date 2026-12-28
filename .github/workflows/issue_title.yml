@@ -39,4 +39,6 @@ jobs:
             gh issue edit "$NUMBER" --title "$title" --add-label "$labels"
           else
             python3 scripts/issue_messages.py invalid | gh issue comment "$NUMBER" --body-file -
+            gh label create test:error --color d73a4a --description "Not started: the reason is in the comment" --force
+            gh issue edit "$NUMBER" --add-label test:error
           fi

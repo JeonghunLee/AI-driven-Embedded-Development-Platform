@@ -34,11 +34,11 @@ WAITS = """# Received: waiting for a maintainer
 | Reason | This repository is public, and a request uses a real server |
 | It starts | When a maintainer adds the label `test:repeat` |
 """
-INVALID = """# Not started: the form is not complete
+INVALID = """# Error: the form is not complete
 
 | Item | Value |
 |---|---|
-| **State** | Not started, and it will not start by itself |
+| **State** | **Error**: not started, and it will not start by itself |
 | Reason | An answer is missing, or is not one of the choices of the form |
 | What to do | Make a new issue with the form, and choose only from its lists. Close this one |
 """
