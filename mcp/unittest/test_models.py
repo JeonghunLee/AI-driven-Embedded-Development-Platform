@@ -56,6 +56,15 @@ def test_each_check_knows_right_and_wrong(check):
     assert not check.right("I am sorry, 1 or 3 could be the reason.")
 
 
+@pytest.mark.parametrize("name, answer", [
+    ("summary of errors", "3x build.build passed with idf.py, 2x test.tick passed"),
+    ("summary of errors", "13x build.build: idf.py is missing\n2x test.tick: no tick"),
+    ("values as JSON", '{"text": 18432, "data": 512, "bss": 2048}\nBut text is 1.'),
+])  # fmt: skip
+def test_an_answer_that_is_only_partly_right_is_wrong(name, answer):
+    assert not next(check for check in models.CHECKS if check.name == name).right(answer)
+
+
 def test_the_model_with_more_right_answers_wins(monkeypatch, ollama, capsys):
     assert run(monkeypatch, "--try", "-n", "2") == 0
     output = capsys.readouterr().out

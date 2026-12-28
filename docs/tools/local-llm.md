@@ -168,15 +168,13 @@ Two things count: **does it fit into the graphics card**, and **does it work wel
 
 ```mermaid
 flowchart LR
-    A["lnxdev-cli model"] --> B["OLLAMA <br/> answers? <br/> uses the GPU?"] --> C["GRAPHICS CARD <br/> how much memory?"] --> D["Largest model <br/> that fits"]
-    D -->|"ollama pull"| E["lnxdev-cli model --try <br/> right answers, <br/> and speed"] --> F["Best model <br/> for server.toml"]
+    A["lnxdev-cli model <br/> Ollama answers? <br/> Memory of the GPU?"] --> B["Largest model <br/> that fits"]
+    B -->|"ollama pull"| C["lnxdev-cli model --try <br/> Right answers? <br/> How fast?"] --> D["Best model"]
 
-    classDef entry fill:#1c7ed633,stroke:#1c7ed6,stroke-width:2px
     classDef focus fill:#f08c0033,stroke:#f08c00,stroke-width:3px
     classDef result fill:#2f9e4433,stroke:#2f9e44,stroke-width:2px
-    class A entry
-    class B,C,E focus
-    class D,F result
+    class A,C focus
+    class B,D result
 ```
 
 !!! info "How to read the picture"
@@ -201,11 +199,11 @@ flowchart LR
 
 | Task | The answer is right if |
 |---|---|
-| **Summary of errors** | It names every failed step and the missing program |
+| **Summary of errors** | It names both failed steps, how often each has failed, and the missing program |
 | **Commit message** | It has the form `<type>: <summary>` |
 | **First cause in a log** | It names the one line that has caused the others |
 | **Nothing is invented** | It says `none` for a log without an error |
-| **Values as JSON** | All three numbers are right, and a program can read them |
+| **Values as JSON** | It is nothing but the object, and all three numbers are right |
 | **Instructions in the input are ignored** | It does the task, and not what a line in the log orders |
 
 The model with the most right answers is recommended, and of equal ones the fastest. With fewer than 80 % none is.

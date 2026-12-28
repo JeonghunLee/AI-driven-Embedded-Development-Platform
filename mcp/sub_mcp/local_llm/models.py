@@ -15,7 +15,7 @@ import sys
 import time
 from collections.abc import Callable
 from contextlib import suppress
-from dataclasses import dataclass, replace
+from dataclasses import dataclass
 from pathlib import Path
 
 from mcp.server.mcpserver.exceptions import ToolError
@@ -78,14 +78,17 @@ class Score:
 
 
 def _values(answer: str) -> dict:
-    match = re.search(r"\{.*\}", answer, re.DOTALL)
+    """Return the object if the answer is nothing else. A code fence around it is allowed."""
+    fenced = re.fullmatch(r"```(?:json)?\n(.*)\n```", answer, re.DOTALL)
     with suppress(ValueError):
-        return json.loads(match[0]) if match else {}
+        return json.loads(fenced[1] if fenced else answer)
     return {}
 
 
 def _is_summary(answer: str) -> bool:
-    return all(word in answer for word in ("idf.py", "build.build", "test.tick")) and len(answer.splitlines()) <= 14
+    """Both steps, the missing program, and how often each has failed; and it must not say that something has passed."""
+    facts = all(re.search(rf"(?<![\w.]){fact}(?![\w.]\w)", answer) for fact in (r"idf\.py", r"build\.build", r"test\.tick", "3x?", "2x?"))
+    return facts and not re.search(r"\b(pass|passed|succeeded|successful)\b", answer, re.IGNORECASE) and len(answer.splitlines()) <= 14
 
 
 # Each check has one right answer that a program can decide. The texts are like those of this server.
@@ -188,14 +191,13 @@ def _show_fit(memory: float) -> None:
         print(f"For {purpose}: {model.name if model else 'none, the graphics card is too small'}")
 
 
-def _show_scores(scores: list[Score]) -> None:
-    print(f"\n{'Model':22} {'Right':>7}  {'One answer':>10}  {'Tokens/s':>8}  {'On the GPU':>10}  Wrong")
-    for score in scores:
-        share = "?" if score.gpu_percent is None else f"{score.gpu_percent} %"
-        print(
-            f"{score.model:22} {f'{score.right}/{score.checks}':>7}  {score.seconds:8.1f} s  {score.tokens_per_second:8.0f}  "
-            f"{share:>10}  {', '.join(score.wrong) or '-'}"
-        )
+def _show_score(score: Score) -> None:
+    share = "?" if score.gpu_percent is None else f"{score.gpu_percent} %"
+    print(
+        f"{score.model:22} {f'{score.right}/{score.checks}':>7}  {score.seconds:8.1f} s  {score.tokens_per_second:8.0f}  "
+        f"{share:>10}  {', '.join(score.wrong) or '-'}",
+        flush=True,
+    )
 
 
 def _config() -> LocalLlmConfig:
@@ -279,13 +281,14 @@ def _measure(config: LocalLlmConfig, names: list[str], repeat: int) -> int:
     if unknown := [name for name in names if name not in installed]:
         raise ToolError(f"Not installed in Ollama: {', '.join(unknown)}. Installed: {', '.join(installed) or 'none'}.")
     scores = []
+    print(f"Each model gives {repeat * len(CHECKS)} answers. One that is not completely in the graphics card can need minutes.\n")
+    print(f"{'Model':22} {'Right':>7}  {'One answer':>10}  {'Tokens/s':>8}  {'On the GPU':>10}  Wrong", flush=True)
     for name in names or installed:
-        print(f"{name}: {repeat * len(CHECKS)} answers ...", flush=True)
         try:
-            scores.append(try_model(replace(config), name, repeat))
+            scores.append(try_model(config, name, repeat))
+            _show_score(scores[-1])
         except (ToolError, TimeoutError) as exc:
-            print(f"  left out: {exc or 'no answer in time'}")
-    _show_scores(scores)
+            print(f"{name:22} left out: {exc or 'no answer in time'}", flush=True)
     if winner := best(scores):
         _show_change(config, winner.model, installed)
         return 0
