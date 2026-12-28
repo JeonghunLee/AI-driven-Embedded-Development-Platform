@@ -1,0 +1,103 @@
+{
+    // VS Code Tasks of the development server. The installation writes this file into ~/workspace/.vscode/tasks.json on the server.
+    // Open ~/workspace there in a VS Code Remote SSH window, then select Terminal > Run Task.
+    "version": "2.0.0",
+    "inputs": [
+        {
+            "id": "id",
+            "type": "promptString",
+            "description": "ID: PL-, CI-, CD-, CT-, or DV-, see Server: CLI: List",
+            "default": "PL-hello"
+        },
+        {
+            "id": "patch",
+            "type": "promptString",
+            "description": "PATCH_ID, see Server: Patch: List",
+            "default": "PT-UART-001"
+        },
+        {
+            "id": "repeat",
+            "type": "promptString",
+            "description": "Number of runs",
+            "default": "1"
+        },
+        {
+            "id": "project",
+            "type": "promptString",
+            "description": "Project in ~/workspace that is pushed to GitHub",
+            "default": "project-main"
+        }
+    ],
+    "tasks": [
+        // ----- Server: on the Linux server, in a VS Code Remote SSH window -----
+        {
+            "label": "Server: Setup-3: Checklist",
+            "type": "process",
+            "command": "${userHome}/.local/bin/lnxdev-cli",
+            "args": ["config", "--check"],
+            "problemMatcher": []
+        },
+        {
+            "label": "Server: Setup-4: Install Missing Tools",
+            "type": "process",
+            "command": "${userHome}/.local/bin/lnxdev-cli",
+            "args": ["config", "--check", "--install"],
+            "problemMatcher": []
+        },
+        {
+            "label": "Server: Setup-5: GitHub SSH Key",
+            "type": "process",
+            "command": "bash",
+            "args": ["${userHome}/.local/share/lnxdev-mcp/setup/scripts/setup_github_ssh.sh", "${userHome}/workspace/${input:project}"],
+            "problemMatcher": []
+        },
+        // The Main MCP starts by itself (systemd). These two are only for a problem: restart it, or see its last messages.
+        {
+            "label": "Server: Main MCP: Restart",
+            "type": "shell",
+            "command": "${userHome}/.local/bin/lnxdev-cli server restart",
+            "problemMatcher": []
+        },
+        {
+            "label": "Server: Main MCP: Log",
+            "type": "shell",
+            "command": "${userHome}/.local/bin/lnxdev-cli server log",
+            "problemMatcher": []
+        },
+        {
+            "label": "Server: CLI: Status",
+            "type": "process",
+            "command": "${userHome}/.local/bin/lnxdev-cli",
+            "args": ["status"],
+            "problemMatcher": []
+        },
+        {
+            "label": "Server: CLI: List",
+            "type": "process",
+            "command": "${userHome}/.local/bin/lnxdev-cli",
+            "args": ["list"],
+            "problemMatcher": []
+        },
+        {
+            "label": "Server: CLI: Run",
+            "type": "process",
+            "command": "${userHome}/.local/bin/lnxdev-cli",
+            "args": ["run", "${input:id}", "--repeat", "${input:repeat}"],
+            "problemMatcher": []
+        },
+        {
+            "label": "Server: Patch: List",
+            "type": "process",
+            "command": "${userHome}/.local/bin/lnxdev-cli",
+            "args": ["patch", "list"],
+            "problemMatcher": []
+        },
+        {
+            "label": "Server: Patch: Approve",
+            "type": "process",
+            "command": "${userHome}/.local/bin/lnxdev-cli",
+            "args": ["patch", "approve", "${input:patch}"],
+            "problemMatcher": []
+        }
+    ]
+}

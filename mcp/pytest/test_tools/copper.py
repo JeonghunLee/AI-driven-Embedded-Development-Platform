@@ -25,7 +25,7 @@ SHORT, LONG = 10.0, 30.0  # the difference of two tracks is free of what happens
 def missing_program() -> str:
     """Return what has to be installed, or ""."""
     missing = [name for name in ("fasthenry", "fastcap") if not shutil.which(name)]
-    return f"{' and '.join(missing)} missing: bash scripts/setup_pcb_tools.sh     # in the repository of the server" if missing else ""
+    return f"{' and '.join(missing)} missing: lnxdev-cli install copper" if missing else ""
 
 
 @dataclass(frozen=True)

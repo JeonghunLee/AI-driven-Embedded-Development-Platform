@@ -30,7 +30,25 @@ flowchart LR
 
 <br/>
 
-A **VS Code Task** is a command of this repository that you start from a menu instead of typing it: open this repository in VS Code, select **Terminal > Run Task**, and select its name. It asks for what it needs, and can run again without harm. Its name begins with where it runs: `Server:` on the Linux server, in a window that is connected to it, and `This:` on this computer.
+A **VS Code Task** is a command that you start from a menu instead of typing it: select **Terminal > Run Task**, and select its name. It asks for what it needs, and can run again without harm. Its name begins with where it runs, and each window shows only its own tasks:
+
+| Name | Runs on | Open this folder in VS Code | Source of the tasks |
+|---|---|---|---|
+| `This: ...` | Your computer | This repository | `.vscode/tasks.json` |
+| `Server: ...` | The Linux server | `~/workspace` on the server, with **Remote-SSH: Connect to Host** | `scripts/server_tasks.json`; the installation writes it into `~/workspace/.vscode/tasks.json` |
+
+**You need the window on the server only sometimes.** The AI agent runs on your PC, and sends its commands to the server through SSH by itself:
+
+| You want to | Window on the server |
+|---|---|
+| Build, flash, test, and analyze logs | No: ask the AI agent on your PC |
+| Install or update the server | No: `This: Setup-2: Install on Server` on your PC |
+| Read results | No: on this site if they are [published](tests/index.md), otherwise ask the AI agent |
+| Install tools that need your password | **Yes**: `Server: Setup-4: Install Missing Tools` |
+| Approve a patch, which only you can do | **Yes**: `Server: Patch: Approve` |
+| Look at files of the server, or change them yourself | Useful |
+
+Instead of the window, `ssh dev-server` in a terminal and [`lnxdev-cli`](specification/cli.md) do the same.
 
 | Group | Tasks | What for | When |
 |---|---|---|---|
@@ -102,7 +120,7 @@ The installation ends with a checklist of the programs for the tests, such as Ki
 
 First look at the end of the output of step 2. It must be `Ready.`, and above it `The Main MCP is running`.
 
-Then open a second VS Code window **on the server**, with **Remote-SSH: Connect to Host**, and open a copy of this repository there. Run these tasks:
+Then open a second VS Code window **on the server**, with **Remote-SSH: Connect to Host**, and open the folder `~/workspace` there. The installation has put all `Server:` tasks into it, so you need no copy of this repository. Run these tasks:
 
 | Order | Check | Task | You should see |
 |---|---|---|---|
@@ -134,13 +152,13 @@ Then open a second VS Code window **on the server**, with **Remote-SSH: Connect 
 
 ### Server Tasks
 
-They use the installed server. Run them in the window **on the server**:
+They use the installed server. Run them in the window **on the server**, in which `~/workspace` is open. The installation writes them into `~/workspace/.vscode/tasks.json`, and updates them until you change this file yourself:
 
 | Task | What it does | Terminal |
 |---|---|---|
 | **`Server: CLI: Status`** | Shows what is in use, by whom, and what has an error | `lnxdev-cli status` |
-| `Server: Main MCP: Restart` | Restarts the service, for example after a change of `lock_dir` | `systemctl --user restart lnxdev-main_mcp` |
-| `Server: Main MCP: Log` | Shows the last 50 lines of the service | `journalctl --user -u lnxdev-main_mcp -n 50` |
+| `Server: Main MCP: Restart` | Restarts the Main MCP, for example after a change of `lock_dir`. It refuses while a job uses something | `lnxdev-cli server restart` |
+| `Server: Main MCP: Log` | Only shows the last 50 messages of the Main MCP. It starts nothing: the Main MCP starts by itself with the server | `lnxdev-cli server log` |
 | `Server: CLI: List` | Shows all [pipelines](tools/pipeline.md) with their steps, `CI_ID`s, `CD_ID`s, [tests](pytest_framework.md), and your own groups | `lnxdev-cli list` |
 | **`Server: CLI: Run`** | Asks for an ID and the number of runs, and runs it. Tests run without hardware (`mock`) | `lnxdev-cli run PL-hello` |
 | `Server: Patch: List`, `Approve` | Shows the [patches](code-modification/patch.md) that wait, and approves one | `lnxdev-cli patch list` |
@@ -317,7 +335,26 @@ The AI agent and VS Code then log in without a password. Run the task `This: Set
 
 ### Server to GitHub
 
-The remote server needs a GitHub SSH key to push. It can have **its own key**, or **share the GitHub SSH key of your PC** over the remote connection (SSH or VS Code Remote-SSH). Choose one for each repository:
+Your SSH connection to the server is not a connection to GitHub. `git push` in a window on the server goes **directly from the server to GitHub**, which needs a login of its own. Three things go to GitHub, each in its own way:
+
+| What | From | Login | Setup |
+|---|---|---|---|
+| Source of this platform | Your PC | SSH key of your PC | - |
+| Test results | The server, [by itself](tests/index.md#how-the-server-pushes-a-result) | Token, through HTTPS | [Setup GitHub](github-setup.md) |
+| **Source of your board**, `~/workspace/project-main` | The server | **SSH key** | **This section** |
+
+`~/workspace` itself is no Git repository, and must not become one: `mcp/configs/` belongs to this server, and `result/` and `mcp/tools/` are large. Only `project-main` is one. It needs three things, and an SSH key is only the first:
+
+| `project-main` needs | What for | Command on the server |
+|---|---|---|
+| **SSH key** | GitHub lets the server in | See the two ways below |
+| **Clone** | Where to push | `git clone git@github.com:OWNER/REPOSITORY.git ~/workspace/project-main` |
+| **Name and email** | Who has made the commit. In a public repository everybody can read them; GitHub offers a [private address](https://github.com/settings/emails) | `git config user.name "..."` and `git config user.email "..."`, in `project-main` |
+
+!!! note "The folder must be empty for the clone"
+    After the installation, `project-main` has a small example. Move it away first: `mv ~/workspace/project-main ~/project-main-example`.
+
+For the SSH key, the server can have **its own key**, or **share the GitHub SSH key of your PC** over the remote connection (SSH or VS Code Remote-SSH). Choose one for each repository:
 
 | | **Own key of the server** | **Share the GitHub SSH key of your PC with the remote server** |
 |---|---|---|
@@ -332,7 +369,7 @@ The remote server needs a GitHub SSH key to push. It can have **its own key**, o
     1. Run the task `Server: Setup-5: GitHub SSH Key` in the window on the server, or the script. It asks for the Git name and email if they are missing, and shows a public key.
 
         ```bash
-        bash scripts/setup_github_ssh.sh
+        bash ~/.local/share/lnxdev-mcp/setup/scripts/setup_github_ssh.sh ~/workspace/project-main
         ```
 
     2. Add the key on the GitHub page that it names, and turn on **Allow write access**.
@@ -362,6 +399,8 @@ The remote server needs a GitHub SSH key to push. It can have **its own key**, o
         ssh-add -l                     # shows the key of your PC
         ssh -T git@github.com          # shows your GitHub name
         ```
+
+        `Permission denied` or `Could not open a connection to your authentication agent` means that the agent on your PC does not run, or has no key: do step 1 again.
 
     4. The address of the repository must begin with `git@`. If the server had its own key before, remove that setting, because Git would use only that key:
 

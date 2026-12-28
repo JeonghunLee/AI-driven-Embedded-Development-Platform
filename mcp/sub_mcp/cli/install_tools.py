@@ -1,0 +1,74 @@
+"""Install programs that Ubuntu does not have, into mcp/tools of the workspace. No sudo, and nothing in the system changes.
+
+lnxdev-cli install shows the names, and lnxdev-cli install copper boards installs two of them.
+What Ubuntu has comes with: lnxdev-cli config --check --install
+"""
+
+import argparse
+import os
+import subprocess
+import sys
+from pathlib import Path
+
+from mcp.server.mcpserver.exceptions import ToolError
+
+from main_mcp.config import load_tools_dir
+from main_mcp.process_name import program, show_command
+
+ESP_IDF, PCB = "setup_esp_idf.sh", "setup_pcb_tools.sh"
+TOOLS = {  # name: script, what it is
+    "esp-idf": (ESP_IDF, "ESP-IDF, esptool, and QEMU, GDB, and OpenOCD for the ESP32 (5.5 GB)"),
+    "copper": (PCB, "FastHenry, FastCap, and the impedance of tracks (1 minute)"),
+    "libraries": (PCB, "Symbols and footprints of KiCad"),
+    "boards": (PCB, "Reference boards of TI and Espressif (180 MB); needs KiCad and copper"),
+    "gnuradio": (PCB, "GNU Radio: signals and spectra (2.3 GB)"),
+    "openems": (PCB, "openEMS: fields of fast signals (2.6 GB, is built here)"),
+    "xyce": (PCB, "Xyce: very large circuits (is built here, takes long)"),
+}
+
+
+def scripts() -> Path:
+    """Return the folder of the scripts: of the installed server, or of this repository."""
+    for folder in (Path(sys.prefix) / "setup" / "scripts", Path(__file__).parents[3] / "scripts"):
+        if (folder / PCB).is_file():
+            return folder
+    raise ToolError("The scripts are missing. Install the server again: python scripts/install_server.py <server>")
+
+
+def commands(names: list[str], workspace: Path) -> list[list[str]]:
+    """Return what to run: one command for each script, in the order of the list above."""
+    chosen = [name for name in TOOLS if name in names]
+    pcb = [name for name in chosen if TOOLS[name][0] == PCB]
+    folder = scripts()
+    return [
+        *([["bash", str(folder / ESP_IDF), str(workspace)]] if "esp-idf" in chosen else []),
+        *([["bash", str(folder / PCB), *pcb]] if pcb else []),
+    ]
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(prog=program("lnxdev-cli install"), description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("name", nargs="*", help="one or more names; without one, show them")
+    arguments = parser.parse_args()
+    show_command()
+    if not arguments.name:
+        print("\n".join(f"{name:10} {what}" for name, (_, what) in TOOLS.items()))
+        return 0
+    if unknown := [name for name in arguments.name if name not in TOOLS]:
+        parser.error(f"unknown: {', '.join(unknown)}. Known: {', '.join(TOOLS)}")
+    try:
+        tools = load_tools_dir()
+        if not tools or not tools.is_dir():
+            raise ToolError("There is no folder mcp/tools. Install the server first.")
+        workspace = tools.parents[1]
+        for command in commands(arguments.name, workspace):
+            if code := subprocess.run(command, env=os.environ | {"WORKSPACE": str(workspace)}).returncode:
+                return code
+    except ToolError as exc:
+        print(exc, file=sys.stderr)
+        return 1
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

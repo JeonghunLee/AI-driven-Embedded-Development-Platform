@@ -1,12 +1,14 @@
 """lnxdev-cli: one command for people, which finds out from the ID what it has to start."""
 
 import sys
+from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
 from main_mcp import process_name
 from main_mcp.locks import DeviceBusy, when_free
-from sub_mcp.cli import cli
+from sub_mcp.cli import cli, install_tools, service
 from sub_mcp.cli.cli_mcp import describe_busy
 
 
@@ -80,3 +82,38 @@ def test_a_new_reason_is_told(monkeypatch):
         return "done"
 
     assert when_free(action, 60, told.append) == "done" and told == ["Waiting: used by a", "Waiting: used by b"]
+
+
+def test_install_tools(monkeypatch, tmp_path, capsys):
+    ran = []
+    (tmp_path / "mcp/tools").mkdir(parents=True)
+    monkeypatch.setattr(install_tools, "load_tools_dir", lambda: tmp_path / "mcp/tools")
+    monkeypatch.setattr(install_tools.subprocess, "run", lambda command, env: ran.append((command, env["WORKSPACE"])) or SimpleNamespace(returncode=0))
+
+    def install(*names):
+        monkeypatch.setattr(sys, "argv", ["lnxdev-cli", "install", *names])
+        return cli.main()
+
+    assert install() == 0 and "esp-idf" in capsys.readouterr().out and not ran
+    assert install("boards", "esp-idf", "copper") == 0
+    assert [[Path(part).name for part in command[1:]] for command, _ in ran] == [["setup_esp_idf.sh", tmp_path.name], ["setup_pcb_tools.sh", "copper", "boards"]]
+    assert {workspace for _, workspace in ran} == {str(tmp_path)} and all(Path(command[1]).is_file() for command, _ in ran)
+    with pytest.raises(SystemExit):
+        install("other")
+    script = (install_tools.scripts() / install_tools.PCB).read_text()
+    assert all(f"\n{name}() {{" in script for name, (file, _) in install_tools.TOOLS.items() if file == install_tools.PCB)
+
+
+def test_a_restart_interrupts_nobody(monkeypatch, capsys):
+    ran, claims = [], [SimpleNamespace(resource="BD-A", agent="codex", purpose="debug")]
+    monkeypatch.setattr(service, "main_client", lambda: SimpleNamespace(status=lambda: claims))
+    monkeypatch.setattr(service.subprocess, "run", lambda command, **_: ran.append(command) or SimpleNamespace(returncode=0))
+
+    def server(*arguments):
+        monkeypatch.setattr(sys, "argv", ["lnxdev-cli", "server", *arguments])
+        return cli.main()
+
+    assert server("restart") == 2 and not ran and "BD-A: codex for 'debug'" in capsys.readouterr().err
+    claims.clear()
+    assert server("restart") == 0 and ran[0][-2:] == ("restart", "lnxdev-main_mcp")
+    assert server("log", "-n", "7") == 0 and "7" in ran[-1] and server("state") == 0 and "status" in ran[-1]

@@ -35,7 +35,7 @@ def fixture_040(request: pytest.FixtureRequest) -> Iterator[Fixture040]:
     if missing := kicad.missing_program() or pcb_tools.missing_program():
         pytest.skip(missing)
     if not boards.folder_of("ESP32-S3"):
-        pytest.skip("The board of Espressif is missing: bash scripts/setup_pcb_tools.sh boards     # in the repository of the server")
+        pytest.skip("The board of Espressif is missing: lnxdev-cli install boards")
     board, circuit, tools = boards.Board("ESP32-S3"), kicad.KiCad(), pcb_tools.PCBTools()
     with connected(board, circuit, tools):
         yield Fixture040(board=board, kicad=circuit, pcb=tools, mode=mode)

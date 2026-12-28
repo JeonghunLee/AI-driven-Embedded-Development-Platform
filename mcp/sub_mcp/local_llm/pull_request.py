@@ -12,7 +12,7 @@ from pathlib import Path
 from mcp.server.mcpserver.exceptions import ToolError
 
 from main_mcp.config import LocalLlmConfig, load_local_llm_config
-from main_mcp.process_name import show_command
+from main_mcp.process_name import program, show_command
 from sub_mcp.local_llm.local_llm import run_task
 from sub_mcp.local_llm.work_queue import Ticket, ticket
 
@@ -113,7 +113,7 @@ def create(title: str, body: str, base: str) -> str:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(prog="lnxdev-mcp-pr", description="Write a pull request with the local LLM.")
+    parser = argparse.ArgumentParser(prog=program("lnxdev-mcp-pr"), description="Write a pull request with the local LLM.")
     parser.add_argument("--base", default="origin/main", help="branch to merge into (default: %(default)s)")
     parser.add_argument("--issue", type=int, help="number of the issue that the pull request closes")
     parser.add_argument("--verification", default="", help="commands that were run, and their results")

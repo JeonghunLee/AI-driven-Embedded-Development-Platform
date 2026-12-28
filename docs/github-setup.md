@@ -260,7 +260,7 @@ repeat = 10               # without a label such as repeat:50
 1. Run it once by hand. Without a waiting request, this prints no error and starts nothing.
 
     ```bash
-    ~/.local/bin/lnxdev-mcp-issues
+    lnxdev-cli issues
     ```
 
 2. Start it every 10 minutes: run `crontab -e` and add this line.

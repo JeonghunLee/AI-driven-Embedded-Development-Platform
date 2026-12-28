@@ -155,6 +155,7 @@ There are two projects: `project-main` for the target board, and the source of t
 
 ```text
 ~/workspace/
+├── .vscode/tasks.json         # VS Code Tasks "Server: ...", written by the installation
 ├── project-main/              # the project for the target board (Git)
 │   └── patches/               # PATCHES.md: all patches; <PATCH_ID>.md: bug, tests, and analysis; <PATCH_ID>.diff: the change
 ├── mcp/                       # everything that automates the boards
@@ -222,8 +223,8 @@ git switch -c feat/build-tool origin/main                # one branch for each t
 Only when the user asks for a pull request: Ollama writes it, and the agent reviews it. Correct the draft and fill in the verification before opening it:
 
 ```bash
-.venv/bin/lnxdev-mcp-pr --issue 12 --output /tmp/pr.md     # draft; the first line is the title
-.venv/bin/lnxdev-mcp-pr --create --from-file /tmp/pr.md    # opens a draft pull request
+.venv/bin/lnxdev-cli pr --issue 12 --output /tmp/pr.md     # draft; the first line is the title
+.venv/bin/lnxdev-cli pr --create --from-file /tmp/pr.md    # opens a draft pull request
 gh pr checks
 ```
 

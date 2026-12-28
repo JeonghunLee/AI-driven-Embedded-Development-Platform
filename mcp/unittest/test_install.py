@@ -1,6 +1,8 @@
 """scripts/install_server.py through a fake ssh: it installs into an empty home directory, and again as an update."""
 
+import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -9,7 +11,7 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).parents[2]
-CONTENT = ("pyproject.toml", "LICENSE", "mcp", "examples", "scripts")
+CONTENT = ("pyproject.toml", "LICENSE", "requirements-pcb.txt", "mcp", "examples", "scripts")
 
 
 @pytest.fixture
@@ -45,7 +47,7 @@ def test_install_and_update(install):
     first = run("me@server", "--no-service")
     assert first.returncode == 0, first.stdout + first.stderr
     workspace = home / "workspace"
-    assert {path.name for path in workspace.iterdir()} == {"project-main", "mcp", "result"}
+    assert {path.name for path in workspace.iterdir()} == {"project-main", "mcp", "result", ".vscode"}
     assert {path.name for path in (workspace / "mcp").iterdir()} == {
         "configs", "pipeline_runner", "tools", "pytest", "main_mcp", "sub_mcp"
     }
@@ -65,9 +67,21 @@ def test_install_and_update(install):
     tests = subprocess.run([home / ".local/bin/lnxdev-cli", "list"], env={**os.environ, "HOME": str(home)}, capture_output=True, text=True)
     assert "CT-UART-001" in tests.stdout and "smoke" in tests.stdout, tests.stderr
     assert "step boot" in pipelines()
+    setup = home / ".local/share/lnxdev-mcp/setup"
+    assert {path.relative_to(setup).as_posix() for path in setup.rglob("*") if path.is_file()} == {
+        "requirements-pcb.txt", "scripts/setup_esp_idf.sh", "scripts/setup_pcb_tools.sh", "scripts/setup_github_ssh.sh", "mcp/pytest/test_tools/boards.py"
+    }
     pytest_command = [home / ".local/bin/lnxdev-pytest", "-q", workspace / "mcp/pytest"]
     (workspace / "project-main/hello.elf").write_bytes(b"\x7fELF\x01" + bytes(13) + b"\x28\x00")
     subprocess.run(pytest_command, cwd=workspace / "project-main", check=True, env={**os.environ, "HOME": str(home)})
+
+    tasks = workspace / ".vscode/tasks.json"
+    text = tasks.read_text()
+    data = json.loads(re.sub(r"(?m)^\s*//.*$", "", text))  # VS Code allows comments, JSON does not
+    assert all(task["label"].startswith("Server: ") for task in data["tasks"]) and len(data["tasks"]) > 8
+    assert "${workspaceFolder}" not in text  # the repository is not on the server
+    assert {entry["id"] for entry in data["inputs"]} == set(re.findall(r"\$\{input:(\w+)\}", json.dumps(data["tasks"])))
+    tasks.write_text("{}\n")
 
     # An update keeps what belongs to the server, and a project with another name gets no second folder.
     settings, hello = workspace / "mcp/configs/server.toml", workspace / "mcp/pipeline_runner/PL-hello/PL-hello.toml"
@@ -91,6 +105,7 @@ def test_install_and_update(install):
     assert "PL-hello/PL-hello.toml is kept" in second.stdout and "tools/README.md is new" in second.stdout
     assert not (workspace / "mcp/configs/README.md").exists() and (workspace / "mcp/configs/examples/README.md").read_text() == "# mine\n"
     assert (workspace / "mcp/configs/BD-ESP32.cfg").is_file()
+    assert ".vscode/tasks.json is kept" in second.stdout and tasks.read_text() == "{}\n"
     assert hello.read_text().startswith("# mine") and not (workspace / "project-main").exists()
     assert f"in {workspace}/my-board" in pipelines()
     assert token.read_text() == "secret\n" and token.stat().st_mode & 0o777 == 0o600 and "secret" not in second.stdout

@@ -12,7 +12,7 @@ from test_tools.pcb_tools import Curve, run
 
 def missing_program() -> str:
     """Return what has to be installed, or ""."""
-    return "" if shutil.which("Xyce") else "Xyce is missing: bash scripts/setup_pcb_tools.sh xyce     # in the repository of the server"
+    return "" if shutil.which("Xyce") else "Xyce is missing: lnxdev-cli install xyce"
 
 
 class Xyce:

@@ -240,7 +240,7 @@ These designs were opened with `kicad-cli pcb import` or with KiCad on this serv
 | **AM6232** | PocketBeagle 2, moved to KiCad | [mwelling/pocketbeagle2-kicad](https://github.com/mwelling/pocketbeagle2-kicad); [original](https://openbeagle.org/pocketbeagle/pocketbeagle-2) | KiCad, also the circuit diagram | Not stated in this repository |
 
 !!! warning "Do not publish the files of TI"
-    `scripts/setup_pcb_tools.sh boards` downloads the design of the AM62A7 from TI to your server, with its source in `SOURCE.txt`. The [checklist](../install-tools.md#setup-tasks) shows whether it is there, as `AM62A7 design`. The files belong to TI and are not in this repository.
+    `lnxdev-cli install boards` downloads the design of the AM62A7 from TI to your server, with its source in `SOURCE.txt`. The [checklist](../install-tools.md#setup-tasks) shows whether it is there, as `AM62A7 design`. The files belong to TI and are not in this repository.
 
 ## Board with an ESP32-S3
 

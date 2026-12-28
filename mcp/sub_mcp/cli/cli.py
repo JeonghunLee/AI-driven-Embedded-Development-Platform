@@ -5,9 +5,13 @@
   status                   what is in use, by whom, and the latest results
   use DEVICE COMMAND       reserve a board, an instrument, or a project while a command runs
   config [options]         settings of connected devices, and the checklist
+  install [NAME ...]       programs that Ubuntu does not have, such as ESP-IDF and the PCB tools
+  server ACTION            state, restart, or log of the Main MCP
+  issues                   look for new GitHub issues now, instead of waiting for cron
   patch ACTION             show, approve, or reject patches
   report FORMAT [RUN_ID]   a report as HTML or Word
   thermal IMAGE            temperatures of a thermal image
+  pr [options]             pull request, written by the local LLM
   pcb-order ACTION         price and shopping cart of a PCB manufacturer
 
 lnxdev-cli <name> --help shows the options, for example lnxdev-cli run PL-hello --help.
@@ -22,9 +26,13 @@ NAME = "lnxdev-cli"
 WRONG = 2
 OTHERS = {  # each has its own options
     "config": "main_mcp.make_config",
+    "install": "sub_mcp.cli.install_tools",
+    "server": "sub_mcp.cli.service",
+    "issues": "pipeline_runner.issues",
     "patch": "pipeline_runner.patch_cli",
     "report": "pipeline_runner.documents",
     "thermal": "sub_mcp.equipment.thermal",
+    "pr": "sub_mcp.local_llm.pull_request",
     "pcb-order": "pipeline_runner.pcb_order",
 }
 PIPELINES, TESTS, MAIN_MCP = "pipeline_runner.pipeline_cli", "sub_mcp.boards.board_test", "main_mcp.main_mcp"

@@ -1,6 +1,6 @@
 #!/bin/bash
 # Install ESP-IDF with esptool, and QEMU and OpenOCD for the ESP32, into mcp/tools of the workspace. No sudo, nothing in the system.
-# Run it on the server:  bash scripts/setup_esp_idf.sh [workspace]
+# Run it on the server:  lnxdev-cli install esp-idf
 set -euo pipefail
 
 version=v6.1.1
@@ -25,7 +25,7 @@ python3 "$idf/tools/idf_tools.py" install qemu-xtensa cmake ninja >> "$tools/esp
 
 echo "3. Commands in $tools"
 write() {  # name, line that starts the program
-    printf '#!/bin/bash\n# Written by scripts/setup_esp_idf.sh\n%s\n' "$2" > "$tools/$1"
+    printf '#!/bin/bash\n# Written by lnxdev-cli install esp-idf\n%s\n' "$2" > "$tools/$1"
     chmod +x "$tools/$1"
 }
 find_one() {  # the newest version of a program

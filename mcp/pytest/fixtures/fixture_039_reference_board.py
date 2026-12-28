@@ -36,7 +36,7 @@ def fixture_039(request: pytest.FixtureRequest) -> Iterator[Fixture039]:
     if missing := stackup.missing_program() or kicad.missing_program() or pcb_tools.missing_program():
         pytest.skip(missing)
     if not boards.folder_of("AM62A7"):
-        pytest.skip("The reference board of TI is missing: bash scripts/setup_pcb_tools.sh boards     # in the repository of the server")
+        pytest.skip("The reference board of TI is missing: lnxdev-cli install boards")
     board, section, circuit, tools = boards.Board("AM62A7"), stackup.CrossSection(), kicad.KiCad(), pcb_tools.PCBTools()
     with connected(board, section, circuit, tools):
         yield Fixture039(board=board, section=section, kicad=circuit, pcb=tools, mode=mode)

@@ -91,7 +91,7 @@ Use delegate_work to run builds, deployment, and tests, to collect and summarize
 With repeat it measures how likely a failure is. It locks the device itself and waits until it is free. \
 Use collect_logs to read UART logs, /proc, and /sys. Then analyze only what the errors and warnings point to.
 Use ask_local_llm for other easy tasks: summaries, extraction, comments, documentation drafts, simple code and tests. \
-Use output_file for files, so that you only review them. lnxdev-mcp-pr writes pull requests.
+Use output_file for files, so that you only review them. lnxdev-cli pr writes pull requests.
 All agents share the queue of the local LLM. If it is busy, do the task yourself instead of waiting.
 Pass on reports of the local LLM as they are. Keep every decision about hardware for yourself.
 Call lock_device only to work on a device yourself, for example to debug it.\

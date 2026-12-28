@@ -14,5 +14,5 @@ These come from Ubuntu with `sudo apt install <package>`. All packages of the se
 | `openocd` | Flash and debug a real board |
 | `linux-tools-generic` | Profiling MCP (`perf`) |
 
-Two scripts of the repository fill this folder, without `sudo`: `scripts/setup_esp_idf.sh` with ESP-IDF, and
-`scripts/setup_pcb_tools.sh` with the PCB tools. `lnxdev-cli config --check` shows what is missing.
+`lnxdev-cli install` fills this folder, without `sudo`: `lnxdev-cli install esp-idf` with ESP-IDF, and
+`lnxdev-cli install copper libraries` with the PCB tools. `lnxdev-cli config --check` shows what is missing.

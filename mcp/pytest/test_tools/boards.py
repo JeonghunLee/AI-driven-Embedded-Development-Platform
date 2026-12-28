@@ -1,6 +1,6 @@
 """Reference boards of TI and Espressif. They work, so they show whether the PCB tools are right. Their designs are downloaded and never part of this repository.
 
-scripts/setup_pcb_tools.sh boards     # runs: python3 boards.py <mcp/tools/boards>
+lnxdev-cli install boards     # runs: python3 boards.py <mcp/tools/boards>
 """
 
 from __future__ import annotations

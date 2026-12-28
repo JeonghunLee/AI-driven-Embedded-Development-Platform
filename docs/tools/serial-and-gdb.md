@@ -145,7 +145,7 @@ OpenOCD connects a debug probe, such as an ESP-Prog or a J-Link, with the JTAG o
     Check the power of the board first. The ESP-Prog opens without it, but every bit that it reads is 0.
 
 !!! warning "Flash of an ESP32"
-    OpenOCD 0.12 of Ubuntu can debug an ESP32, but it has no driver for its flash. The server uses the OpenOCD of Espressif for it, which `scripts/setup_esp_idf.sh` installs, see [ESP32 with ESP-IDF](esp32.md#tools).
+    OpenOCD 0.12 of Ubuntu can debug an ESP32, but it has no driver for its flash. The server uses the OpenOCD of Espressif for it, which `lnxdev-cli install esp-idf` installs, see [ESP32 with ESP-IDF](esp32.md#tools).
 
 !!! info "No open port"
     OpenOCD normally opens network ports that every account of the server can use. Here it opens none: commands go through a pipe.

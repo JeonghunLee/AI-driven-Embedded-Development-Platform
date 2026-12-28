@@ -15,7 +15,7 @@ EM_XTENSA = 94
 FLASHER_ARGS = "flasher_args.json"  # written by idf.py build: every file of the firmware with its address
 SIZES = {f"{size}MB": size * 2**20 for size in (2, 4, 8, 16)}  # the flash chips that QEMU knows
 RUNNING = 0x3F400020 + 144  # SHA-256 of the ELF file, in the description of the firmware that runs
-INSTALL = "Run scripts/setup_esp_idf.sh on the server."
+INSTALL = "Run lnxdev-cli install esp-idf on the server."
 
 
 def is_esp32(firmware: Path) -> bool:

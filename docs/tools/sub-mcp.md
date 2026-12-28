@@ -715,7 +715,7 @@ flowchart LR
 
 | | Tools |
 |---|---|
-| **Today** | No tools and no process of its own. `delegate_work` commits and pushes, and the command `lnxdev-mcp-pr` writes pull requests, see [Local LLM](local-llm.md). |
+| **Today** | No tools and no process of its own. `delegate_work` commits and pushes, and the command `lnxdev-cli pr` writes pull requests, see [Local LLM](local-llm.md). |
 | Only if needed | A Sub MCP with its own status |
 
 ## All MCP Servers

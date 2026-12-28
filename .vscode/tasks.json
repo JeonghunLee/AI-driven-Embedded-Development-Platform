@@ -1,5 +1,6 @@
 {
-    // "Server: ..." runs on the Linux server: open a VS Code Remote SSH window there. "This: ..." runs on this computer.
+    // These tasks run on this computer. "This: Setup-1" and "This: Setup-2" install the server from here.
+    // The tasks "Server: ..." are in scripts/server_tasks.json: the installation puts them into ~/workspace on the server.
     // "This: Setup: Install venv on this", "This: Setup-2: Install on Server", and the Mkdocs tasks also run on Windows. "Attach USB to WSL" is only for Windows.
     // Run "This: Setup-1: Copy SSH Key" on your own PC, in a window without a remote connection.
     "version": "2.0.0",
@@ -8,24 +9,6 @@
             "id": "server",
             "type": "promptString",
             "description": "Linux development server: a host from ~/.ssh/config, or user@server"
-        },
-        {
-            "id": "id",
-            "type": "promptString",
-            "description": "ID: PL-, CI-, CD-, CT-, or DV-, see Server: CLI: List",
-            "default": "PL-hello"
-        },
-        {
-            "id": "patch",
-            "type": "promptString",
-            "description": "PATCH_ID, see Server: Patch: List",
-            "default": "PT-UART-001"
-        },
-        {
-            "id": "repeat",
-            "type": "promptString",
-            "description": "Number of runs",
-            "default": "1"
         }
     ],
     "tasks": [
@@ -101,77 +84,6 @@
             "command": ".venv/bin/python -m mkdocs build --strict",
             "windows": { "command": ".venv/Scripts/python.exe -m mkdocs build --strict" },
             "group": { "kind": "build", "isDefault": true },
-            "problemMatcher": []
-        },
-
-        // ----- Server: on the Linux server, in a VS Code Remote SSH window -----
-        {
-            "label": "Server: Setup-3: Checklist",
-            "type": "process",
-            "command": "${userHome}/.local/bin/lnxdev-cli",
-            "args": ["config", "--check"],
-            "problemMatcher": []
-        },
-        {
-            "label": "Server: Setup-4: Install Missing Tools",
-            "type": "process",
-            "command": "${userHome}/.local/bin/lnxdev-cli",
-            "args": ["config", "--check", "--install"],
-            "problemMatcher": []
-        },
-        {
-            "label": "Server: Setup-5: GitHub SSH Key",
-            "type": "process",
-            "command": "bash",
-            "args": ["scripts/setup_github_ssh.sh"],
-            "options": { "cwd": "${workspaceFolder}" },
-            "problemMatcher": []
-        },
-        {
-            "label": "Server: Main MCP: Restart",
-            "type": "shell",
-            "command": "systemctl --user restart lnxdev-main_mcp && systemctl --user --no-pager status lnxdev-main_mcp",
-            "problemMatcher": []
-        },
-        {
-            "label": "Server: Main MCP: Log",
-            "type": "shell",
-            "command": "journalctl --user -u lnxdev-main_mcp -n 50 --no-pager",
-            "problemMatcher": []
-        },
-        {
-            "label": "Server: CLI: Status",
-            "type": "process",
-            "command": "${userHome}/.local/bin/lnxdev-cli",
-            "args": ["status"],
-            "problemMatcher": []
-        },
-        {
-            "label": "Server: CLI: List",
-            "type": "process",
-            "command": "${userHome}/.local/bin/lnxdev-cli",
-            "args": ["list"],
-            "problemMatcher": []
-        },
-        {
-            "label": "Server: CLI: Run",
-            "type": "process",
-            "command": "${userHome}/.local/bin/lnxdev-cli",
-            "args": ["run", "${input:id}", "--repeat", "${input:repeat}"],
-            "problemMatcher": []
-        },
-        {
-            "label": "Server: Patch: List",
-            "type": "process",
-            "command": "${userHome}/.local/bin/lnxdev-cli",
-            "args": ["patch", "list"],
-            "problemMatcher": []
-        },
-        {
-            "label": "Server: Patch: Approve",
-            "type": "process",
-            "command": "${userHome}/.local/bin/lnxdev-cli",
-            "args": ["patch", "approve", "${input:patch}"],
             "problemMatcher": []
         }
     ]

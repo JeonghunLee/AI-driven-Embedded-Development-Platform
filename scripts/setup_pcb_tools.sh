@@ -1,6 +1,6 @@
 #!/bin/bash
 # Install the PCB tools that Ubuntu does not have, into mcp/tools of the workspace. No sudo, nothing in the system.
-# Run it on the server:  bash scripts/setup_pcb_tools.sh [copper] [libraries] [boards] [gnuradio] [openems] [xyce]
+# Run it on the server:  lnxdev-cli install [copper] [libraries] [boards] [gnuradio] [openems] [xyce]
 #   copper     FastHenry and FastCap: resistance, inductance, and capacitance of tracks, and the
 #              calculation of their impedance (1 minute; needs gcc, g++, cmake, python3-venv)
 #   libraries  Symbols and footprints of KiCad, to draw your own circuits
@@ -35,7 +35,7 @@ logged() {  # log, command: show the end of the log only if the command fails
     "$@" >> "$log" 2>&1 || { tail -30 "$log" >&2; echo "Failed, see $log" >&2; exit 1; }
 }
 write() {  # name, line that starts the program
-    printf '#!/bin/bash\n# Written by scripts/setup_pcb_tools.sh\n%s\n' "$2" > "$tools/$1"
+    printf '#!/bin/bash\n# Written by lnxdev-cli install\n%s\n' "$2" > "$tools/$1"
     chmod +x "$tools/$1"
 }
 conda() {  # programs and libraries of conda-forge, without an installation in the system

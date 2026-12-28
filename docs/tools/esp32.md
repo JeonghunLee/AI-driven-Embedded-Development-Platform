@@ -67,7 +67,7 @@ flowchart LR
 1. Install ESP-IDF once on the server. It needs about 3 GB, a few minutes, and no `sudo`.
 
     ```bash
-    bash scripts/setup_esp_idf.sh
+    lnxdev-cli install esp-idf
     ```
 
 2. Register the boards in `~/workspace/mcp/configs/devices.toml`. The examples are in [`devices.toml`](https://github.com/JeonghunLee/AI-driven-Embedded-Development-Platform/blob/main/mcp/configs/devices.toml).
