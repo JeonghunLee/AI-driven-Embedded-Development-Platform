@@ -7,11 +7,11 @@ from pathlib import Path
 
 from mcp.server.mcpserver.exceptions import ToolError
 
-from main_mcp.config import DeviceEntry, cross_compilers, load_config, load_ids, load_pipelines, load_projects
+from main_mcp.config import DeviceEntry, cross_compilers, load_config, load_ids, load_pipelines, load_projects, target_tools_dir
 from main_mcp.mcp_status import is_board
 from sub_mcp.equipment.usb import UsbAdapter, read_adapters
 
-NEW, WRONG, FOUND = "Not in the settings", "Wrong", "Found"
+NEW, WRONG, FOUND, ABSENT = "Not in the settings", "Wrong", "Found", "Not installed"
 
 
 def in_wsl() -> bool:
@@ -42,8 +42,14 @@ def settings_rows(is_known) -> list[tuple[str, str, str, str]]:
         file = f"target_tools/{project}.toml"
         if project not in projects:
             rows.append(("Cross compilers of the projects", project, WRONG, f"There is no project with this name. Rename or delete {file}"))
-        rows += [("Cross compilers of the projects", project, *((FOUND, f"{name}, {path}") if path.is_dir() else (WRONG, f"{path} does not exist. Correct {name} in {file}")))
-                 for name, path in paths.items()]  # fmt: skip
+        for name, path in paths.items():
+            if path.is_dir():
+                row = FOUND, f"{name}, {path}"
+            elif path.is_relative_to(target_tools_dir()):  # a new server does not have it yet
+                row = ABSENT, f"{name}: lnxdev-cli install esp-idf" if name == "esp-idf" else f"{name}: install it in {path}, or correct {file}"
+            else:
+                row = WRONG, f"{path} does not exist. Correct {name} in {file}"
+            rows.append(("Cross compilers of the projects", project, *row))
     rows += [("Pipelines", name, WRONG, reason) for name, reason in (load_pipelines()[1] | load_ids()[2]).items()]
     return rows
 
@@ -69,7 +75,7 @@ def as_text(is_known) -> str:
             group = title
             lines += ["", title]
         good = state.startswith("Connected") or state.startswith("No hardware") or state == FOUND
-        lines.append(f"  [{'x' if good else '-' if state == 'Not checked' else ' '}] {name:17} {state:20} {what}")
+        lines.append(f"  [{'x' if good else '-' if state in ('Not checked', ABSENT) else ' '}] {name:17} {state:20} {what}")
     if not rows:
         lines += ["", "Settings", "  No device is in the settings yet."]
     states = {state for _, _, state, _ in rows}
@@ -80,5 +86,5 @@ def as_text(is_known) -> str:
     if NEW in states:
         lines += ["", 'Not in the settings: lnxdev-cli config shows the entry, and lnxdev-cli config --write adds it']
     if WRONG in states:
-        lines += ["", "Wrong: correct the file of this pipeline in mcp/pipeline_runner."]
+        lines += ["", "Wrong: correct the file that the line names. The file of a pipeline is in mcp/pipeline_runner."]
     return "\n".join(lines[1:])
