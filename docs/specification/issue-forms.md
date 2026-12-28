@@ -28,7 +28,7 @@ flowchart LR
 
 <br/>
 
-| Field | CT Request | Pipeline Request | CI/CD Request | Default |
+| Field | CT Request | PL Request | CI/CD Request | Default |
 |---|---|---|---|---|
 | **What to run** | `CT_ID` | `PIPELINE_ID` | `CI_ID`, `CD_ID`, or both | A pipeline has to be chosen |
 | **Server** | Yes | Yes | Yes | `Server-JH` |
@@ -42,7 +42,7 @@ flowchart LR
 
 The two other forms have fewer fields:
 
-| Field | Hardware Request | Patch Request | Default |
+| Field | HW Request | PT Request | Default |
 |---|---|---|---|
 | **What to run** | `HW_ID`: all its `DV_ID`s | PATCH_ID or BUG_ID: you write it | None for a patch |
 | **Server** | Yes | Yes. It must be the one that has found the bug | `Server-JH` |
@@ -54,10 +54,10 @@ The two other forms have fewer fields:
 | Form | File in `.github/ISSUE_TEMPLATE/` | Title begins with | First label |
 |---|---|---|---|
 | CT Request | `ct_request.yml` | `[CT-REQUEST]` | `ct-request` |
-| Pipeline Request | `pipeline_request.yml` | `[PIPELINE-REQUEST]` | `pipeline-request` |
+| PL Request | `pl_request.yml` | `[PL-REQUEST]` | `pl-request` |
 | CI/CD Request | `ci_cd_request.yml` | `[CI-CD-REQUEST]` | `ci-cd-request` |
-| Hardware Request | `hardware_request.yml` | `[HARDWARE-REQUEST]` | `hardware-request` |
-| Patch Request | `patch_request.yml` | `[PATCH-REQUEST]` | `patch-request` |
+| HW Request | `hw_request.yml` | `[HW-REQUEST]` | `hw-request` |
+| PT Request | `pt_request.yml` | `[PT-REQUEST]` | `pt-request` |
 
 !!! warning "Branch / Tag / Commit does not choose the source"
     It is information for the maintainer. The server builds the source that it has, see [Five Forms](../tools/repeat-tests.md#five-forms).

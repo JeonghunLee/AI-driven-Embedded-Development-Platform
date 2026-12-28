@@ -180,7 +180,7 @@ The rules are in [BOARD_ID, HW_ID, and DV_ID](#board_id-hw_id-and-dv_id).
 | `run_pipeline("PL-FPGA-Check")` | The logic of an FPGA, from the inside to the outside |
 
 !!! note "Only when you name them"
-    A [GitHub issue](../tools/repeat-tests.md#five-forms) starts all checks of one `HW_ID`, with the form **Hardware Request**, or `PL-PCB-Check`, `PL-PCB-AM62A7`, `PL-PCB-ESP32S3`, and `PL-FPGA-Check` with the form **Pipeline Request**.
+    A [GitHub issue](../tools/repeat-tests.md#five-forms) starts all checks of one `HW_ID`, with the form **HW Request**, or `PL-PCB-Check`, `PL-PCB-AM62A7`, `PL-PCB-ESP32S3`, and `PL-FPGA-Check` with the form **PL Request**.
 
 | Where | What |
 |---|---|

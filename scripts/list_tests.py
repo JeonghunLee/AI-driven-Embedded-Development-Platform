@@ -1,4 +1,4 @@
-"""Write the supported tests and pipelines into the forms "CT Request" and "Pipeline Request", every CI_ID, CD_ID, and HW_ID into theirs and into the documentation, and the programs of the checklist into Install Tools and requirements-apt.txt.
+"""Write the supported tests and pipelines into the forms "CT Request" and "PL Request", every CI_ID, CD_ID, and HW_ID into theirs and into the documentation, and the programs of the checklist into Install Tools and requirements-apt.txt.
 
     python scripts/list_tests.py          # after a change in mcp/pytest/ or of the pipelines
     python scripts/list_tests.py --check  # only tell whether something is missing
@@ -18,9 +18,9 @@ from main_mcp.config import id_name  # noqa: E402
 from sub_mcp.boards.known_tests import group_of, hil_text, is_simulation, names_of, read_fixtures, read_tests  # noqa: E402
 
 FORM = ROOT / ".github" / "ISSUE_TEMPLATE" / "ct_request.yml"
-PIPELINE_FORM = FORM.with_name("pipeline_request.yml")
+PIPELINE_FORM = FORM.with_name("pl_request.yml")
 CI_CD_FORM = FORM.with_name("ci_cd_request.yml")
-HW_FORM = FORM.with_name("hardware_request.yml")
+HW_FORM = FORM.with_name("hw_request.yml")
 PIPELINE_PAGES = ROOT / "docs" / "pipeline"
 PAGES = [ROOT / "docs" / "test-framework", ROOT / "docs" / "hardware"]
 TOOLS = ROOT / "docs" / "install-tools.md"

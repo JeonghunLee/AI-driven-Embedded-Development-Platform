@@ -1,4 +1,4 @@
-"""The lists in the forms "CT Request" and "Pipeline Request" have exactly the pipelines and tests that exist."""
+"""The lists in the forms "CT Request" and "PL Request" have exactly the pipelines and tests that exist."""
 
 import os
 import re
@@ -9,7 +9,7 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).parents[2]
-PIPELINES = ROOT / ".github" / "ISSUE_TEMPLATE" / "pipeline_request.yml"
+PIPELINES = ROOT / ".github" / "ISSUE_TEMPLATE" / "pl_request.yml"
 FORM = ROOT / ".github" / "ISSUE_TEMPLATE" / "ct_request.yml"
 
 pytestmark = pytest.mark.skipif(not FORM.exists(), reason="only in the repository")
@@ -52,13 +52,13 @@ def test_title_and_labels_show_the_choices_of_a_test():
 
 
 def test_title_and_labels_show_the_choices_of_a_pipeline():
-    title, labels = "[PIPELINE-REQUEST] PL-hello", "pipeline:PL-hello,repeat:10"
-    assert title_of("[PIPELINE-REQUEST] ", pipeline="PL-hello") == [title, labels]
-    assert title_of("[PIPELINE-REQUEST] new compiler", pipeline="PL-hello", server="Server-JH") == [f"{title}: new compiler", labels + ",server:Server-JH"]
-    assert title_of("[PIPELINE-REQUEST] PL-hello: new compiler", pipeline="PL-hello") == [f"{title}: new compiler", labels]  # not twice
-    assert title_of("[PIPELINE-REQUEST] PL-hello", pipeline="PL-hello") == [title, labels]
-    assert title_of("[PIPELINE-REQUEST]", pipeline="$(touch x)") == [""]  # not a choice of the form
-    assert title_of("[PIPELINE-REQUEST]", pipeline="PL-hello", test_id="CT-UART-001") == [title, labels]  # a CT_ID is not looked at
+    title, labels = "[PL-REQUEST] PL-hello", "pipeline:PL-hello,repeat:10"
+    assert title_of("[PL-REQUEST] ", pipeline="PL-hello") == [title, labels]
+    assert title_of("[PL-REQUEST] new compiler", pipeline="PL-hello", server="Server-JH") == [f"{title}: new compiler", labels + ",server:Server-JH"]
+    assert title_of("[PL-REQUEST] PL-hello: new compiler", pipeline="PL-hello") == [f"{title}: new compiler", labels]  # not twice
+    assert title_of("[PL-REQUEST] PL-hello", pipeline="PL-hello") == [title, labels]
+    assert title_of("[PL-REQUEST]", pipeline="$(touch x)") == [""]  # not a choice of the form
+    assert title_of("[PL-REQUEST]", pipeline="PL-hello", test_id="CT-UART-001") == [title, labels]  # a CT_ID is not looked at
 
 
 def test_title_and_labels_of_a_ci_id_and_a_cd_id():
@@ -75,9 +75,9 @@ def test_title_and_labels_of_a_ci_id_and_a_cd_id():
 
 
 def test_title_and_labels_of_a_design_and_a_patch():
-    assert title_of("[HARDWARE-REQUEST] new layout", hw="HW-FILTER-001", runs="1") == ["[HARDWARE-REQUEST] HW-FILTER-001: new layout", "hw:HW-FILTER-001,repeat:1"]
-    assert title_of("[HARDWARE-REQUEST]", hw="HW-NONE-001", runs="1") == title_of("[HARDWARE-REQUEST]", hw="HW-FILTER-001", runs="50") == [""]
-    form = "[PATCH-REQUEST]"
+    assert title_of("[HW-REQUEST] new layout", hw="HW-FILTER-001", runs="1") == ["[HW-REQUEST] HW-FILTER-001: new layout", "hw:HW-FILTER-001,repeat:1"]
+    assert title_of("[HW-REQUEST]", hw="HW-NONE-001", runs="1") == title_of("[HW-REQUEST]", hw="HW-FILTER-001", runs="50") == [""]
+    form = "[PT-REQUEST]"
     assert title_of(form, record="PT-UART-001", runs="As often as before", server="Server-JH") == [f"{form} PT-UART-001", "patch:PT-UART-001,server:Server-JH"]
     assert title_of(f"{form} again", record="BG-UART-001", runs="50") == [f"{form} BG-UART-001: again", "bug:BG-UART-001,repeat:50"]
     for wrong in ("PT-UART-001,test:repeat", "UART", "_No response_", ""):

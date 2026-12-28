@@ -225,7 +225,7 @@ Create these in **your repository → Issues → Labels → New label**. GitHub 
 |---|---|
 | **`test:repeat`** | Starts the tests; only a maintainer adds it |
 | `test:running`, `test:passed`, `needs-agent` | The server shows the state |
-| `ct-request`, `pipeline-request`, `ci-cd-request`, `hardware-request`, `patch-request` | All requests from each form |
+| `ct-request`, `pl-request`, `ci-cd-request`, `hw-request`, `pt-request` | All requests from each form |
 
 The meaning of each one is in [GitHub Issue-driven Workflow](specification/issue-forms.md#labels).
 

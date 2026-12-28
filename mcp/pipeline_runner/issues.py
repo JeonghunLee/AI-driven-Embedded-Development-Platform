@@ -260,7 +260,7 @@ def select_pipeline(config: IssuesConfig, labels: set[str]) -> PipelineConfig:
     if len(tests) > 1 or len(modes) > 1:
         raise ToolError(f"The issue can have only one label {TEST_PREFIX}<CT_ID> and one {MODE_PREFIX}<mock or hil>.")
     if [name for name in tests if name.startswith("DV-")]:
-        raise ToolError(f"For the checks of a hardware design, use the form Hardware Request, which gives the label {HW_PREFIX}<HW_ID>.")
+        raise ToolError(f"For the checks of a hardware design, use the form HW Request, which gives the label {HW_PREFIX}<HW_ID>.")
     if modes and modes[0] not in FIXTURE_MODES:
         raise ToolError(f"The label {MODE_PREFIX}<mode> must be {' or '.join(MODE_PREFIX + mode for mode in FIXTURE_MODES)}.")
     if modes == ["hil"] and not config.hil:

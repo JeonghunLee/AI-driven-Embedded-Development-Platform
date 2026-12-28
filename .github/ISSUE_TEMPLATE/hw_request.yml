@@ -1,17 +1,17 @@
-name: Hardware Request
-description: Check one version of a hardware design (PCB or FPGA logic) with all its tests, without a board
-title: "[HARDWARE-REQUEST] "
+name: HW Request
+description: "Hardware design (HW): check one version of a PCB or of FPGA logic with all its tests, without a board"
+title: "[HW-REQUEST] "
 labels:
-  - hardware-request
+  - hw-request
 body:
   - type: markdown
     attributes:
       value: |
-        This form starts nothing. A maintainer reads it and adds the label `test:repeat`. Then the server runs **all checks of this design**, a PCB or the logic of an FPGA, and answers here with a link to the result, its pictures, and its logs. For all steps from the circuit diagram to the files for the factory, use the Pipeline Request with `PL-PCB-Check`.
+        This form starts nothing. A maintainer reads it and adds the label `test:repeat`. Then the server runs **all checks of this design**, a PCB or the logic of an FPGA, and answers here with a link to the result, its pictures, and its logs. For all steps from the circuit diagram to the files for the factory, use the PL Request with `PL-PCB-Check`.
 
         The checks read the files of the design in this repository. For a test of a **real board**, use the CT Request.
 
-        **Title:** leave it, or add a few words. It becomes short, for example `[HARDWARE-REQUEST] HW-FILTER-001: new layout`. Your other choices become labels.
+        **Title:** leave it, or add a few words. It becomes short, for example `[HW-REQUEST] HW-FILTER-001: new layout`. Your other choices become labels.
 
   # Add the name of each new server here: "server" in [db_branch] of its server.toml.
   - type: dropdown

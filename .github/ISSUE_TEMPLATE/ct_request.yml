@@ -1,5 +1,5 @@
 name: CT Request
-description: Repeat one test, or a group of tests. For several steps such as build, flash, and test, use Pipeline Request
+description: Repeat one test, or a group of tests. For several steps such as build, flash, and test, use PL Request
 title: "[CT-REQUEST] "
 labels:
   - ct-request

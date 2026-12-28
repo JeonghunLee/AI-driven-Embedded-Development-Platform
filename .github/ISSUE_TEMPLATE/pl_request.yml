@@ -1,15 +1,15 @@
-name: Pipeline Request
-description: Run several steps one after another, such as build, flash, and test. For only a test, use CT Request
-title: "[PIPELINE-REQUEST] "
+name: PL Request
+description: "Pipeline (PL): run several steps one after another, such as build, flash, and test. For only a test, use CT Request"
+title: "[PL-REQUEST] "
 labels:
-  - pipeline-request
+  - pl-request
 body:
   - type: markdown
     attributes:
       value: |
         This form starts nothing. A maintainer reads it and adds the label `test:repeat`. Then the server runs the pipeline and answers here, with a link to the **MkDocs Result**.
 
-        **Title:** leave it, or add a few words. It becomes short, for example `[PIPELINE-REQUEST] PL-hello: after the new compiler`. Your other choices become labels.
+        **Title:** leave it, or add a few words. It becomes short, for example `[PL-REQUEST] PL-hello: after the new compiler`. Your other choices become labels.
 
   # Add the name of each new server here: "server" in [db_branch] of its server.toml.
   - type: dropdown

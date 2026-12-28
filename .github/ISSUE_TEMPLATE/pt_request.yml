@@ -1,8 +1,8 @@
-name: Patch Request
-description: Run the test that has found a bug again, to see whether the bug is still there or the patch helps
-title: "[PATCH-REQUEST] "
+name: PT Request
+description: "Patch (PT): run the test that has found a bug again, to see whether the bug is still there or the patch helps"
+title: "[PT-REQUEST] "
 labels:
-  - patch-request
+  - pt-request
 body:
   - type: markdown
     attributes:
@@ -16,7 +16,7 @@ body:
 
         **It approves and applies nothing.** Only the owner of the server approves a patch, and the server tests the source that it has.
 
-        **Title:** leave it, or add a few words. It becomes short, for example `[PATCH-REQUEST] PT-UART-001: before the release`. Your other choices become labels.
+        **Title:** leave it, or add a few words. It becomes short, for example `[PT-REQUEST] PT-UART-001: before the release`. Your other choices become labels.
 
   # Add the name of each new server here: "server" in [db_branch] of its server.toml.
   - type: dropdown

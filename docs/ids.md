@@ -316,7 +316,7 @@ The folders of the workspace have the same names:
     | **Checks** | A **board** that runs, real or virtual | A **design** that is still a file: PCB, circuit, or the logic of an FPGA |
     | Stage | Continuous Testing, after CI and CD | Design Verification, before a board exists |
     | `mock` and `hil` | Both | Only files, so no board |
-    | From a GitHub issue | CT Request | Hardware Request, with the `HW_ID` of the design |
+    | From a GitHub issue | CT Request | HW Request, with the `HW_ID` of the design |
 
     Both are tests with pytest and run with the same commands. So the commands and stored results have one name for both: `--test-id`, `$TEST_ID`, and `test_id`.
 
