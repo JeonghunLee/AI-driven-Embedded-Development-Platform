@@ -1,0 +1,10 @@
+CT-FTDI-013, mock: PASS after 0.45 s, ended 2026-12-28 22:34:57
+
+--- Steps of the test ---
+PASS 0.1 MHz
+PASS 1 MHz
+PASS 10 MHz
+PASS 30 MHz
+
+--- Values ---
+bytes_per_transfer = 256

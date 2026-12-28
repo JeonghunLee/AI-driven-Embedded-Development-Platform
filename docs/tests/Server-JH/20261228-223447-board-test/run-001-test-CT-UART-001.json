@@ -1,0 +1,33 @@
+{
+  "run_id": "20261228-223447-board-test",
+  "server": "Server-JH",
+  "test_id": "CT-UART-001",
+  "status": "PASS",
+  "mode": "mock",
+  "seconds": 0.0,
+  "category": "timing",
+  "fixture_id": "FIXTURE-001",
+  "ended": "2026-12-28T22:34:51+09:00",
+  "interfaces": [
+    "USB-UART"
+  ],
+  "equipments": [
+    "Saleae"
+  ],
+  "tools": [],
+  "metrics": {
+    "expected_baudrate": 921600,
+    "measured_baudrate": 921596.667,
+    "error": 3.6168981481902543e-06,
+    "jitter": 0.00021701388888888888
+  },
+  "statistics": {
+    "mean": 921596.6666666666,
+    "median": 921602.5,
+    "min": 921490.0,
+    "max": 921690.0,
+    "stddev": 67.55656066503748
+  },
+  "sub_tests": [],
+  "log": "run-001-test-CT-UART-001.log"
+}

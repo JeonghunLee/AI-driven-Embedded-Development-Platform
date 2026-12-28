@@ -1,0 +1,5 @@
+CT-BENCH-003, mock: PASS after 0.001 s, ended 2026-12-28 22:34:51
+
+--- Values ---
+D0_first_edge_fastest = 0.2
+D0_first_edge_slowest = 0.2

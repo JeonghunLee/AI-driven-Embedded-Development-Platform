@@ -1,0 +1,8 @@
+CT-FTDI-011, mock: PASS after 1.013 s, ended 2026-12-28 22:34:56
+
+--- Steps of the test ---
+PASS FT2232H A
+PASS FT2232H B
+
+--- Values ---
+opens_per_channel = 10

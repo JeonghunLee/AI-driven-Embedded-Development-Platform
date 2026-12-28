@@ -1,0 +1,12 @@
+CT-SNIFFER-003, mock: PASS after 0.003 s, ended 2026-12-28 22:34:51
+
+--- Steps of the test ---
+PASS Both kinds are heard
+PASS A frame to everyone is not repeated
+PASS A frame without an answer is repeated
+
+--- Values ---
+to_everyone = 41
+without_answer = 164
+to_everyone_repeated_percent = 0.0
+without_answer_repeated_percent = 75.0

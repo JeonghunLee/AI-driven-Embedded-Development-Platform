@@ -1,0 +1,12 @@
+CT-FTDI-004, mock: PASS after 0.589 s, ended 2026-12-28 22:34:55
+
+--- Steps of the test ---
+PASS Zeros
+PASS Ones
+PASS Alternating
+PASS Walking one
+PASS Random
+
+--- Values ---
+patterns = 5
+bit_errors = 0

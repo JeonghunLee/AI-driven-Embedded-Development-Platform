@@ -1,0 +1,8 @@
+CT-BENCH-002, mock: PASS after 0.002 s, ended 2026-12-28 22:34:51
+
+--- Steps of the test ---
+PASS Digital signals after power on
+
+--- Values ---
+D0_edges = 600
+D0_hertz = 1000.0

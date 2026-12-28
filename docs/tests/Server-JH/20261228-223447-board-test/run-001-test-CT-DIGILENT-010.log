@@ -1,0 +1,7 @@
+CT-DIGILENT-010, mock: PASS after 0 s, ended 2026-12-28 22:34:51
+
+--- Values ---
+bytes_sent = 87
+bytes_received = 87
+wiring = DIO 1 to DIO 2
+baudrate = 115200

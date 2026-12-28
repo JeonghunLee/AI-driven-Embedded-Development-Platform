@@ -1,0 +1,9 @@
+CT-PROFILE-003, mock: PASS after 0 s, ended 2026-12-28 22:34:51
+
+--- Steps of the test ---
+PASS Every message comes back
+PASS The megabyte and its function are found
+
+--- Values ---
+heap_bytes = 5400.0
+heap_with_mistake_bytes = 1005400.0

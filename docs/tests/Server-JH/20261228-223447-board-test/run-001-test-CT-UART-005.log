@@ -1,0 +1,9 @@
+CT-UART-005, mock: PASS after 0.003 s, ended 2026-12-28 22:34:52
+
+--- Steps of the test ---
+PASS Time of one bit
+PASS Same data on the wire
+
+--- Values ---
+baudrate = 116279.06976744185
+error_percent = 0.9366925064599352

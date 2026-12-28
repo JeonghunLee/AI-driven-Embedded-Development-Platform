@@ -1,0 +1,37 @@
+{
+  "run_id": "20261228-223447-board-test",
+  "server": "Server-JH",
+  "test_id": "CT-TOOL-001",
+  "status": "PASS",
+  "mode": "mock",
+  "seconds": 0.001,
+  "category": "functional",
+  "fixture_id": "FIXTURE-019",
+  "ended": "2026-12-28T22:34:51+09:00",
+  "interfaces": [
+    "USB-UART"
+  ],
+  "equipments": [],
+  "tools": [
+    "strace",
+    "vmstat",
+    "perf"
+  ],
+  "metrics": {
+    "wrong_answers": 0,
+    "write_calls": 100,
+    "read_calls": 100
+  },
+  "statistics": {},
+  "sub_tests": [
+    {
+      "name": "The answers are right",
+      "status": "PASS"
+    },
+    {
+      "name": "Each message needs one call of write",
+      "status": "PASS"
+    }
+  ],
+  "log": "run-001-test-CT-TOOL-001.log"
+}

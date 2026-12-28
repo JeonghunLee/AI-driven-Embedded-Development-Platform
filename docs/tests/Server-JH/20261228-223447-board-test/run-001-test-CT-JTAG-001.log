@@ -1,0 +1,12 @@
+CT-JTAG-001, mock: PASS after 0 s, ended 2026-12-28 22:34:57
+
+--- Steps of the test ---
+PASS A chip answers
+PASS The number is valid
+PASS Every answer is the same
+PASS Every read has an answer
+
+--- Values ---
+reads = 10
+no_answer = 0
+different = 1

@@ -1,0 +1,36 @@
+{
+  "run_id": "20261228-223447-board-test",
+  "server": "Server-JH",
+  "test_id": "CT-SNIFFER-002",
+  "status": "PASS",
+  "mode": "mock",
+  "seconds": 0.003,
+  "category": "functional",
+  "fixture_id": "FIXTURE-026",
+  "ended": "2026-12-28T22:34:51+09:00",
+  "interfaces": [
+    "USB-UART"
+  ],
+  "equipments": [
+    "Wi-Fi Sniffer"
+  ],
+  "tools": [],
+  "metrics": {},
+  "statistics": {
+    "frames": 205,
+    "signal_dbm": -48.18536585365854,
+    "weakest_dbm": -52
+  },
+  "sub_tests": [
+    {
+      "name": "The board is heard",
+      "status": "PASS"
+    },
+    {
+      "name": "The signal is strong enough",
+      "status": "PASS",
+      "capture": "run-001-test-CT-SNIFFER-002-2.svg"
+    }
+  ],
+  "log": "run-001-test-CT-SNIFFER-002.log"
+}

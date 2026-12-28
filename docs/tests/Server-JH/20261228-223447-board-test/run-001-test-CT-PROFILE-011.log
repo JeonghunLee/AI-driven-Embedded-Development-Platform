@@ -1,0 +1,11 @@
+CT-PROFILE-011, mock: PASS after 4.494 s, ended 2026-12-28 22:35:01
+
+--- Steps of the test ---
+PASS Writes at least 10 MB/s
+PASS Reads at least 100 blocks per second
+
+--- Values ---
+write_mb_per_s = 1232.509121
+read_operations_per_s = 5674.662669
+read_average_us = 174.685956495
+read_slowest_us = 1198.112

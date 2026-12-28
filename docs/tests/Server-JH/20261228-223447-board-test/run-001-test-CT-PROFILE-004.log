@@ -1,0 +1,10 @@
+CT-PROFILE-004, mock: PASS after 0 s, ended 2026-12-28 22:34:51
+
+--- Steps of the test ---
+PASS Every message comes back
+PASS 20 messages need less than 5 seconds
+
+--- Values ---
+seconds = 0.4
+memory_kbytes = 1800.0
+waited = 60.0

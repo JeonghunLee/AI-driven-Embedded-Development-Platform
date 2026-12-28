@@ -1,0 +1,10 @@
+CT-DIGILENT-008, mock: PASS after 0.197 s, ended 2026-12-28 22:34:52
+
+--- Steps of the test ---
+PASS Level at 1 kHz
+PASS Distortion
+
+--- Values ---
+level_v = 1.0000289013772399
+distortion = 0.00033276936776900065
+wiring = W1 to 1+, GND to 1-

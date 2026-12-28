@@ -1,0 +1,8 @@
+CT-THERMAL-003, mock: PASS after 0.045 s, ended 2026-12-28 22:35:06
+
+--- Steps of the test ---
+PASS 70.2 degree at x=60 y=50
+PASS 53.2 degree at x=121 y=79
+
+--- Values ---
+hot_spots = 2

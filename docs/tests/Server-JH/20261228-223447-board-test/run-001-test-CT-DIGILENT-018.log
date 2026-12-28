@@ -1,0 +1,9 @@
+CT-DIGILENT-018, mock: PASS after 0.022 s, ended 2026-12-28 22:34:52
+
+--- Steps of the test ---
+PASS V- supply
+
+--- Values ---
+supply_v = -3.3
+noise_v = 0.0019999999999997797
+wiring = V- to 2+, GND to 2-

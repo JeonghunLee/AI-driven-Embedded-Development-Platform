@@ -1,0 +1,11 @@
+CT-SNIFFER-001, mock: PASS after 0.004 s, ended 2026-12-28 22:34:51
+
+--- Steps of the test ---
+PASS Frames arrive
+PASS Nothing is damaged after the start
+PASS The time never goes back
+PASS Only the chosen channel
+
+--- Values ---
+frames = 574
+skipped_at_the_start_bytes = 37

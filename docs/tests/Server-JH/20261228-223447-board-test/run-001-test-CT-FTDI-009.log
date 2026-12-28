@@ -1,0 +1,9 @@
+CT-FTDI-009, mock: PASS after 0.06 s, ended 2026-12-28 22:34:54
+
+--- Steps of the test ---
+PASS Round trip
+
+--- Values ---
+median_ms = 0.0829009986773599
+max_ms = 0.1651009988563601
+round_trips = 100

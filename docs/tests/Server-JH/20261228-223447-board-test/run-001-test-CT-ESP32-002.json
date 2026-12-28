@@ -1,0 +1,34 @@
+{
+  "run_id": "20261228-223447-board-test",
+  "server": "Server-JH",
+  "test_id": "CT-ESP32-002",
+  "status": "PASS",
+  "mode": "mock",
+  "seconds": 0.0,
+  "category": "communication",
+  "fixture_id": "FIXTURE-020",
+  "ended": "2026-12-28T22:34:51+09:00",
+  "interfaces": [
+    "USB-UART"
+  ],
+  "equipments": [],
+  "tools": [
+    "Backtrace"
+  ],
+  "metrics": {
+    "networks": 3,
+    "strongest_dbm": -50
+  },
+  "statistics": {},
+  "sub_tests": [
+    {
+      "name": "The radio starts",
+      "status": "PASS"
+    },
+    {
+      "name": "At least one network is received",
+      "status": "PASS"
+    }
+  ],
+  "log": "run-001-test-CT-ESP32-002.log"
+}

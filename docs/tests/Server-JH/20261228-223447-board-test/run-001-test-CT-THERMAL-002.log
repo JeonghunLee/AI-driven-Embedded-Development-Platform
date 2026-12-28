@@ -1,0 +1,11 @@
+CT-THERMAL-002, mock: PASS after 0.112 s, ended 2026-12-28 22:35:06
+
+--- Steps of the test ---
+PASS cpu
+PASS power
+PASS memory
+
+--- Values ---
+cpu = 70.2
+power = 53.17
+memory = 40.52

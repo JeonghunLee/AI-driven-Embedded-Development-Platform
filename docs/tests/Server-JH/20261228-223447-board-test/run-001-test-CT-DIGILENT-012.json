@@ -1,0 +1,36 @@
+{
+  "run_id": "20261228-223447-board-test",
+  "server": "Server-JH",
+  "test_id": "CT-DIGILENT-012",
+  "status": "PASS",
+  "mode": "mock",
+  "seconds": 0.017,
+  "category": "timing",
+  "fixture_id": "FIXTURE-028",
+  "ended": "2026-12-28T22:34:52+09:00",
+  "interfaces": [],
+  "equipments": [
+    "Digilent"
+  ],
+  "tools": [],
+  "metrics": {
+    "dio8_hz": 100000.0,
+    "dio9_hz": 50000.0,
+    "dio10_hz": 25000.0,
+    "dio11_hz": 12500.0,
+    "dio12_hz": 6250.0,
+    "dio13_hz": 3125.0,
+    "dio14_hz": 1562.5,
+    "dio15_hz": 781.25
+  },
+  "statistics": {},
+  "sub_tests": [
+    {
+      "name": "DIO 8 to 15",
+      "status": "PASS",
+      "capture": "run-001-test-CT-DIGILENT-012-1.svg",
+      "waveform": "run-001-test-CT-DIGILENT-012-1.vcd"
+    }
+  ],
+  "log": "run-001-test-CT-DIGILENT-012.log"
+}
