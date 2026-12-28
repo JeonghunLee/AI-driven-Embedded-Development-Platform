@@ -12,7 +12,7 @@ from test_tools.pcb_tools import FOLDER, Curve, run
 
 def missing_program() -> str:
     """Return what has to be installed, or ""."""
-    return "" if shutil.which("gnuradio-python") else "GNU Radio is missing: bash scripts/setup_pcb_tools.sh gnuradio     # in the repository of the server"
+    return "" if shutil.which("gnuradio-python") else "GNU Radio is missing: lnxdev-cli install gnuradio"
 
 
 class Radio:

@@ -512,7 +512,7 @@ lnxdev-cli use --wait 600 project-main make
 | **See what is in use, by whom, who waits, and which Sub MCPs are free** | `lnxdev-cli status` |
 | Reserve a device for one command | `lnxdev-cli use BD-ESP32 openocd -f BD-ESP32.cfg` |
 | Reserve a project for one build | `lnxdev-cli use project-main make` |
-| Check the service | `systemctl --user status lnxdev-main_mcp` |
+| Check the service, restart it, or read its log | `lnxdev-cli server state`, `restart`, `log` |
 | Run it without `systemd` | `lnxdev-main_mcp serve` |
 | Run it with another directory than `lock_dir` in `server.toml`, for example to try it out | `lnxdev-main_mcp serve --dir /tmp/try` |
 

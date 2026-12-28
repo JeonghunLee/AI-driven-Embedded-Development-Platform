@@ -139,8 +139,8 @@ They use the installed server. Run them in the window **on the server**:
 | Task | What it does | Terminal |
 |---|---|---|
 | **`Server: CLI: Status`** | Shows what is in use, by whom, and what has an error | `lnxdev-cli status` |
-| `Server: Main MCP: Restart` | Restarts the service, for example after a change of `lock_dir` | `systemctl --user restart lnxdev-main_mcp` |
-| `Server: Main MCP: Log` | Shows the last 50 lines of the service | `journalctl --user -u lnxdev-main_mcp -n 50` |
+| `Server: Main MCP: Restart` | Restarts the Main MCP, for example after a change of `lock_dir`. It refuses while a job uses something | `lnxdev-cli server restart` |
+| `Server: Main MCP: Log` | Only shows the last 50 messages of the Main MCP. It starts nothing: the Main MCP starts by itself with the server | `lnxdev-cli server log` |
 | `Server: CLI: List` | Shows all [pipelines](tools/pipeline.md) with their steps, `CI_ID`s, `CD_ID`s, [tests](pytest_framework.md), and your own groups | `lnxdev-cli list` |
 | **`Server: CLI: Run`** | Asks for an ID and the number of runs, and runs it. Tests run without hardware (`mock`) | `lnxdev-cli run PL-hello` |
 | `Server: Patch: List`, `Approve` | Shows the [patches](code-modification/patch.md) that wait, and approves one | `lnxdev-cli patch list` |

@@ -57,7 +57,7 @@ flowchart LR
 | Toolchain | Command |
 |---|---|
 | Those of Ubuntu | `lnxdev-cli config --check --install`, or the task `Server: Setup-4: Install Missing Tools`, see [Install Tools](install-tools.md) |
-| ESP-IDF | `bash scripts/setup_esp_idf.sh`; no `sudo`, everything is in `mcp/tools` |
+| ESP-IDF | `lnxdev-cli install esp-idf`; no `sudo`, everything is in `mcp/tools` |
 
 ## Add Your Own
 

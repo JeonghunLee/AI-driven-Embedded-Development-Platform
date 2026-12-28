@@ -9,7 +9,7 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).parents[2]
-CONTENT = ("pyproject.toml", "LICENSE", "mcp", "examples", "scripts")
+CONTENT = ("pyproject.toml", "LICENSE", "requirements-pcb.txt", "mcp", "examples", "scripts")
 
 
 @pytest.fixture
@@ -65,6 +65,10 @@ def test_install_and_update(install):
     tests = subprocess.run([home / ".local/bin/lnxdev-cli", "list"], env={**os.environ, "HOME": str(home)}, capture_output=True, text=True)
     assert "CT-UART-001" in tests.stdout and "smoke" in tests.stdout, tests.stderr
     assert "step boot" in pipelines()
+    setup = home / ".local/share/lnxdev-mcp/setup"
+    assert {path.relative_to(setup).as_posix() for path in setup.rglob("*") if path.is_file()} == {
+        "requirements-pcb.txt", "scripts/setup_esp_idf.sh", "scripts/setup_pcb_tools.sh", "mcp/pytest/test_tools/boards.py"
+    }
     pytest_command = [home / ".local/bin/lnxdev-pytest", "-q", workspace / "mcp/pytest"]
     (workspace / "project-main/hello.elf").write_bytes(b"\x7fELF\x01" + bytes(13) + b"\x28\x00")
     subprocess.run(pytest_command, cwd=workspace / "project-main", check=True, env={**os.environ, "HOME": str(home)})

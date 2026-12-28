@@ -6,7 +6,7 @@
     pcb-python board_design.py tracks                                   # what an own layout has to keep
     pcb-python board_design.py tracks --own new.kicad_pcb               # compare an own layout with it
 
-pcb-python comes from scripts/setup_pcb_tools.sh, and the board from "setup_pcb_tools.sh boards".
+pcb-python comes from "lnxdev-cli install copper", and the board from "lnxdev-cli install boards".
 """
 
 from __future__ import annotations
@@ -489,7 +489,7 @@ def main() -> int:
         return 0
     folder = Path(shutil.which("pcb-python") or sys.executable).parent / "boards" / args.board
     if not (folder / "board.kicad_pcb").is_file():
-        print(f"{folder} is missing: bash scripts/setup_pcb_tools.sh boards     # in the repository of the server", file=sys.stderr)
+        print(f"{folder} is missing: lnxdev-cli install boards", file=sys.stderr)
         return 2
     design = Design(folder)
     if args.command == "tracks":

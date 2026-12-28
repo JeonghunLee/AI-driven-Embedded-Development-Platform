@@ -287,12 +287,12 @@ flowchart LR
 
 ### Write Pull Requests
 
-`lnxdev-mcp-pr` gives the commits and the diff of the current branch to Ollama, which writes the title and the summary.
+`lnxdev-cli pr` gives the commits and the diff of the current branch to Ollama, which writes the title and the summary.
 
 1. Write a draft. The first line of the file is the title.
 
     ```bash
-    lnxdev-mcp-pr --issue 12 --output /tmp/pr.md
+    lnxdev-cli pr --issue 12 --output /tmp/pr.md
     ```
 
 2. Review it. Correct mistakes and fill in the verification.
@@ -300,7 +300,7 @@ flowchart LR
 3. Push the branch and open a draft pull request. This needs the GitHub CLI and `gh auth login`.
 
     ```bash
-    lnxdev-mcp-pr --create --from-file /tmp/pr.md
+    lnxdev-cli pr --create --from-file /tmp/pr.md
     ```
 
 | Option | Default | Meaning |

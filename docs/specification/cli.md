@@ -39,8 +39,12 @@ You ask the AI agent, and it calls the tool. A [GitHub issue](../tools/repeat-te
 | **`lnxdev-cli status`** | What is in use, who waits, the latest results, and all Sub MCPs |
 | [`lnxdev-cli use <device> <command>`](#lnxdev-cli-use) | Reserves a board, an instrument, or a project while a command runs |
 | [`lnxdev-cli config`](#lnxdev-cli-config) | Settings of connected devices, and the checklist |
+| [`lnxdev-cli install`](#lnxdev-cli-install) | Programs that Ubuntu does not have, such as ESP-IDF and the PCB tools |
+| [`lnxdev-cli server state`, `restart`, `log`](#lnxdev-cli-server) | The Main MCP as a service |
+| [`lnxdev-cli issues`](../tools/repeat-tests.md) | Looks for new GitHub issues now, instead of waiting for `cron` |
 | [`lnxdev-cli patch`](#lnxdev-cli-patch) | Shows, [approves](../code-modification/approval.md#approve-a-patch), and rejects patches. Only you may do this |
 | `lnxdev-cli report html`, `docx`, `install` | [Report](../tools/pipeline.md#reports) of a job as HTML or Word |
+| [`lnxdev-cli pr`](../tools/local-llm.md#write-pull-requests) | A pull request that the local LLM writes, only if you want one |
 | `lnxdev-cli thermal` | [Thermal images](../tools/sub-mcp.md#thermal-images-of-the-target-board) |
 | `lnxdev-cli pcb-order look`, `price`, `cart`, `state` | [Order the board](../hardware/board.md#order-with-pcbway) |
 
@@ -73,7 +77,9 @@ They work until the next release, and tell the new name:
 |---|---|
 | `lnxdev-pipeline`, `lnxdev-board-test` | `lnxdev-cli list`, `lnxdev-cli run` |
 | `lnxdev-main_mcp status`, `use` | `lnxdev-cli status`, `use` |
-| `lnxdev-config`, `lnxdev-patch`, `lnxdev-report`, `lnxdev-thermal`, `lnxdev-pcb-order` | `lnxdev-cli config`, `patch`, `report`, `thermal`, `pcb-order` |
+| `lnxdev-config`, `lnxdev-patch`, `lnxdev-report`, `lnxdev-thermal`, `lnxdev-pcb-order`, `lnxdev-mcp-pr` | `lnxdev-cli config`, `patch`, `report`, `thermal`, `pcb-order`, `pr` |
+| `bash scripts/setup_esp_idf.sh`, `setup_pcb_tools.sh` | `lnxdev-cli install esp-idf`, `lnxdev-cli install copper libraries` |
+| `systemctl --user` and `journalctl` for `lnxdev-main_mcp` | `lnxdev-cli server state`, `restart`, `log` |
 
 ### Started by the Server or the Agent
 
@@ -84,9 +90,8 @@ You do not type them:
 | **[`lnxdev-main_mcp serve`](../tools/main-mcp.md)** | Main MCP | `systemd` |
 | **[`lnxdev-agent_mcp`](../mcp-server.md#connect-an-agent)** | Connection of one AI agent | The AI agent |
 | [`lnxdev-github-mcp`](../tools/github-mcp.md) | [GitHub MCP](../tools/github-mcp.md) | The AI agent |
-| [`lnxdev-mcp-issues`](../tools/repeat-tests.md) | [Tests from GitHub issues](../tools/repeat-tests.md) | cron |
+| [`lnxdev-mcp-issues`](../tools/repeat-tests.md) | [Tests from GitHub issues](../tools/repeat-tests.md). By hand: `lnxdev-cli issues` | cron |
 | [`lnxdev-pytest`](../pytest_framework.md) | Pytest of the installed server | A step of a pipeline |
-| [`lnxdev-mcp-pr`](../tools/local-llm.md#write-pull-requests) | Pull requests, only if you want them | The AI agent |
 
 !!! note "`lnxdev-mcp-issues` has no options"
     It looks once for new issues, runs them, and ends. Its settings are in [`[issues]`](configuration.md#settings-of-the-server).
@@ -145,6 +150,30 @@ Without options, it shows the entries for connected devices and changes nothing.
 | `--supported` | Supported boards, chips, and instruments |
 | `--server` | The description of this server; `--publish` with it sends it |
 | `--restore` | The [saved settings](../tests/remote-server.md#saved-settings) of a server; `--repository` names the place |
+
+### lnxdev-cli install
+
+`lnxdev-cli install` shows the names, and `lnxdev-cli install esp-idf` installs one of them into `mcp/tools`, without `sudo`:
+
+| Name | What it installs | Size |
+|---|---|---|
+| `esp-idf` | ESP-IDF, `esptool`, and QEMU, GDB, and OpenOCD for the ESP32 | 5.5 GB |
+| `copper` | FastHenry, FastCap, and the impedance of tracks | Small |
+| `libraries` | Symbols and footprints of KiCad | 0.4 GB |
+| `boards` | [Reference boards](../hardware/layout.md) of TI and Espressif | 180 MB |
+| `gnuradio`, `openems`, `xyce` | [Simulation](../hardware/simulation.md) of signals, fields, and large circuits | 2.3 GB, 2.6 GB, 0.2 GB |
+
+What Ubuntu has, such as `gdb`, comes with `lnxdev-cli config --check --install`.
+
+### lnxdev-cli server
+
+The Main MCP starts by itself with the server, and again when it stops. These are only for a problem:
+
+| Command | What it does |
+|---|---|
+| `lnxdev-cli server state` | Does it run, and does it start by itself? |
+| `lnxdev-cli server restart` | Restarts it, for example after a change of `lock_dir`. While a job uses something, it refuses with the exit code `2` and names the job |
+| `lnxdev-cli server log` | Its last 50 messages; `-n 200` or `--lines 200` for more |
 
 ### lnxdev-cli patch
 

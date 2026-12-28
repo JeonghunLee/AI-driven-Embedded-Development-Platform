@@ -9,6 +9,7 @@ CLI = "lnxdev-cli"
 OLD_COMMANDS = {  # they work until the next release
     "lnxdev-pipeline": CLI, "lnxdev-board-test": CLI, "lnxdev-config": f"{CLI} config", "lnxdev-patch": f"{CLI} patch",
     "lnxdev-report": f"{CLI} report", "lnxdev-thermal": f"{CLI} thermal", "lnxdev-pcb-order": f"{CLI} pcb-order",
+    "lnxdev-mcp-pr": f"{CLI} pr",
 }  # fmt: skip
 
 

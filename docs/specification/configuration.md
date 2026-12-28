@@ -63,7 +63,7 @@ Which command needs settings before you use it, and where they are saved. All fi
 | `lnxdev-cli thermal` | No, everything is in its options | - |
 | **`lnxdev-cli pcb-order`** | `look`: no. **All others: yes**, a key of PCBWay | The file `pcbway-key` |
 | `lnxdev-cli config` | No, it **writes** settings | `devices.toml`, `pytest.test_equipments.<name>.toml` |
-| `lnxdev-mcp-pr` | The local LLM, and `gh auth login` to open the pull request | `[local_llm]` in `server.toml` |
+| `lnxdev-cli pr` | The local LLM, and `gh auth login` to open the pull request | `[local_llm]` in `server.toml` |
 
 The files are in these folders:
 

@@ -127,16 +127,17 @@
             "options": { "cwd": "${workspaceFolder}" },
             "problemMatcher": []
         },
+        // The Main MCP starts by itself (systemd). These two are only for a problem: restart it, or see its last messages.
         {
             "label": "Server: Main MCP: Restart",
             "type": "shell",
-            "command": "systemctl --user restart lnxdev-main_mcp && systemctl --user --no-pager status lnxdev-main_mcp",
+            "command": "${userHome}/.local/bin/lnxdev-cli server restart",
             "problemMatcher": []
         },
         {
             "label": "Server: Main MCP: Log",
             "type": "shell",
-            "command": "journalctl --user -u lnxdev-main_mcp -n 50 --no-pager",
+            "command": "${userHome}/.local/bin/lnxdev-cli server log",
             "problemMatcher": []
         },
         {

@@ -46,7 +46,7 @@ from main_mcp.config import (
 from main_mcp.locks import DeviceBusy, main_client, unregistered_user, when_free
 from main_mcp.main_mcp import Claim
 from main_mcp.mcp_status import RUNS, describe_seconds, run_time
-from main_mcp.process_name import show_command
+from main_mcp.process_name import program, show_command
 from pipeline_runner import db_branch, github
 from pipeline_runner.bugs import BUG_ID, PATCH_ID, Bug, Patch, Records
 from pipeline_runner.pipeline import PipelineReport
@@ -655,7 +655,7 @@ def tell_all_waiting(config: IssuesConfig) -> None:
 
 def main() -> int:
     show_command()
-    argparse.ArgumentParser(prog="lnxdev-mcp-issues", description="Run the tests and pipelines of the GitHub issues with the label test:repeat, once. It has no options: cron starts it.").parse_args()
+    argparse.ArgumentParser(prog=program("lnxdev-mcp-issues"), description="Run the tests and pipelines of the GitHub issues with the label test:repeat, once. It has no options: cron starts it every 10 minutes, and lnxdev-cli issues at once.").parse_args()
     try:
         config = load_issues_config()
         # Only one runner at a time, even if cron starts the next one early.

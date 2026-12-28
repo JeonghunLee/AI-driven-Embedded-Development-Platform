@@ -44,6 +44,12 @@ for command in lnxdev-agent_mcp lnxdev-main_mcp lnxdev-cli lnxdev-config lnxdev-
     lnxdev-thermal lnxdev-pcb-order lnxdev-patch lnxdev-report lnxdev-pytest; do
     ln -sfn "$installed/bin/$command" "$bin/$command"
 done
+# lnxdev-cli install runs these scripts later. They find their files as in the repository.
+rm -rf "$installed/setup"
+mkdir -p "$installed"/setup/{scripts,mcp/pytest/test_tools}
+cp "$root"/scripts/setup_{esp_idf,pcb_tools}.sh "$installed/setup/scripts/"
+cp "$root/requirements-pcb.txt" "$installed/setup/"
+cp "$root/mcp/pytest/test_tools/boards.py" "$installed/setup/mcp/pytest/test_tools/"
 echo "$commit" > "$installed/commit"
 echo "$version" > "$installed/version"  # shown on the page of this server
 echo "   $commit in $installed"

@@ -222,8 +222,8 @@ git switch -c feat/build-tool origin/main                # one branch for each t
 Only when the user asks for a pull request: Ollama writes it, and the agent reviews it. Correct the draft and fill in the verification before opening it:
 
 ```bash
-.venv/bin/lnxdev-mcp-pr --issue 12 --output /tmp/pr.md     # draft; the first line is the title
-.venv/bin/lnxdev-mcp-pr --create --from-file /tmp/pr.md    # opens a draft pull request
+.venv/bin/lnxdev-cli pr --issue 12 --output /tmp/pr.md     # draft; the first line is the title
+.venv/bin/lnxdev-cli pr --create --from-file /tmp/pr.md    # opens a draft pull request
 gh pr checks
 ```
 

@@ -4,7 +4,7 @@ The way to an own board with an ESP32-S3: it starts with the board of Espressif,
 takes the USB-UART chip and its USB port out, and checks the rest from the circuit to the files for the factory. **It orders nothing, and needs no board.**
 The ESP32-S3 has a USB port of its own, for the firmware, the console, and JTAG, so one port is enough.
 
-It needs KiCad and ngspice, and the files of Espressif: `bash scripts/setup_pcb_tools.sh copper boards`. They belong to Espressif: do not publish them.
+It needs KiCad and ngspice, and the files of Espressif: `lnxdev-cli install copper boards`. They belong to Espressif: do not publish them.
 
 Ask the AI agent to run `PL-PCB-ESP32S3`. In a terminal, where it comes after all agents and issues:
 

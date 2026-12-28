@@ -217,10 +217,10 @@ Until version 0.13, the checks of designs were tests with `CT`. Older results ke
 | **Works** | [KiCad](schematic.md#kicad) | Does the design keep the rules? | That of Ubuntu is version 7, and the tests need **8 or later**: use the repository of KiCad |
 | **Works** | [ngspice](simulation.md#ngspice) | Does the analog circuit do what it should? | Package `ngspice` |
 | **Works** | [Gerbv](layout.md#gerbv) | Do the files for the factory show the right board? | Package `gerbv` |
-| **Works** | [FastHenry and FastCap](simulation.md#fasthenry-and-fastcap) | How much do the tracks themselves disturb? | No package: `scripts/setup_pcb_tools.sh copper` |
-| **Works** | [openEMS](simulation.md#openems) | Does a fast signal arrive in the right shape? | No package: `scripts/setup_pcb_tools.sh openems` |
-| **Works**, without a receiver | [GNU Radio](simulation.md#gnu-radio) | Which frequencies does a signal contain? | `scripts/setup_pcb_tools.sh gnuradio`, without `sudo` |
-| **Works** | [Xyce](simulation.md#xyce) | The same as ngspice, for very large circuits | No package: `scripts/setup_pcb_tools.sh xyce` |
+| **Works** | [FastHenry and FastCap](simulation.md#fasthenry-and-fastcap) | How much do the tracks themselves disturb? | No package: `lnxdev-cli install copper` |
+| **Works** | [openEMS](simulation.md#openems) | Does a fast signal arrive in the right shape? | No package: `lnxdev-cli install openems` |
+| **Works**, without a receiver | [GNU Radio](simulation.md#gnu-radio) | Which frequencies does a signal contain? | `lnxdev-cli install gnuradio`, without `sudo` |
+| **Works** | [Xyce](simulation.md#xyce) | The same as ngspice, for very large circuits | No package: `lnxdev-cli install xyce` |
 | Only `mock` | [Thermal Camera](board.md#thermal-camera) | Does a part of the finished board get too hot? | `lnxdev-cli thermal` belongs to this server; a real camera is missing |
 
 [Python](board.md#python-for-pcb-data) connects them and is already there.
@@ -228,15 +228,15 @@ Until version 0.13, the checks of designs were tests with `CT`. Older results ke
 ```bash
 sudo add-apt-repository ppa:kicad/kicad-10.0-releases
 sudo apt install --no-install-recommends kicad ngspice gerbv
-bash scripts/setup_pcb_tools.sh                     # FastHenry, FastCap, and the symbols of KiCad; one minute
-bash scripts/setup_pcb_tools.sh boards              # the reference boards of TI and Espressif, 180 MB
-bash scripts/setup_pcb_tools.sh gnuradio openems    # large: 2.3 GB and 2.6 GB
+lnxdev-cli install copper libraries    # FastHenry, FastCap, and the symbols of KiCad; one minute
+lnxdev-cli install boards              # the reference boards of TI and Espressif, 180 MB
+lnxdev-cli install gnuradio openems    # large: 2.3 GB and 2.6 GB
 ```
 
 Then the AI agent checks all designs with `run_test("DV-*")`.
 
 !!! info "Nothing changes in the system"
-    `scripts/setup_pcb_tools.sh` needs no `sudo`. It puts everything into `mcp/tools`, and you remove a program by deleting its folder there.
+    `lnxdev-cli install` needs no `sudo`. It puts everything into `mcp/tools`, and you remove a program by deleting its folder there.
     These programs are not part of this project and keep their own licenses: openEMS, GNU Radio, and Xyce have the GPL-3.0, FastHenry and FastCap that of the MIT.
 
 A test is skipped if one of its programs is missing.

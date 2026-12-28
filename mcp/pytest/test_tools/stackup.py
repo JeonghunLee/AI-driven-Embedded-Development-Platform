@@ -47,7 +47,7 @@ INSIDE = {"thickness": 0.6, "z": 3.0, "covered": True, "layers": [[0, 3.0, 3.14]
 
 def missing_program() -> str:
     """Return what has to be installed, or ""."""
-    return "" if shutil.which("pcb-python") else "The field calculation is missing: bash scripts/setup_pcb_tools.sh     # in the repository of the server"
+    return "" if shutil.which("pcb-python") else "The field calculation is missing: lnxdev-cli install copper"
 
 
 class CrossSection:

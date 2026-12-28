@@ -6,7 +6,7 @@ description = "QEMU Cortex-M3 board"
 target = "qemu-mps2-an385"
 
 [devices.BD-Sim-ESP32]
-# Needs scripts/setup_esp_idf.sh
+# Needs lnxdev-cli install esp-idf
 description = "QEMU ESP32"
 target = "qemu-esp32"
 

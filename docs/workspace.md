@@ -50,7 +50,7 @@ flowchart LR
 | Check | Command | You should see |
 |---|---|---|
 | **The Main MCP runs** | [`lnxdev-cli status`](specification/cli.md#one-command) | `The Main MCP is running` |
-| It starts again by itself | `systemctl --user is-enabled lnxdev-main_mcp` | `enabled` |
+| It starts again by itself | `lnxdev-cli server state` | `active (running)`, and `enabled` |
 | **The folders exist** | `ls ~/workspace` | `mcp`, `project-main`, `result` |
 | Your boards are registered | [`lnxdev-cli status`](specification/cli.md#one-command) | A line `Target Board MCP` for each board, without `error` |
 
@@ -399,7 +399,7 @@ An AI agent asks the same with `get_mcp_status`, and with `get_job_status` how l
 
 | Problem | Look here |
 |---|---|
-| **`lnxdev-main_mcp` is not there** | `systemctl --user status lnxdev-main_mcp`. It normally starts again by itself |
+| **`lnxdev-main_mcp` is not there** | `lnxdev-cli server state` and `lnxdev-cli server log`. It normally starts again by itself |
 | A Sub MCP had an error | `~/workspace/mcp/sub_mcp/<folder>/log.txt`, see [Files of Each MCP](workspace-structure.md#files-of-each-mcp) |
 | A run failed | `report.md` in `~/workspace/result/<BOARD_ID>/<RUN_ID>/` |
 | Tests from GitHub issues do not start | `~/workspace/mcp/main_mcp/issues.log` |

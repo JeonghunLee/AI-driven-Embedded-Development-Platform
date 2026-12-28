@@ -59,7 +59,7 @@ keep = [
 ]
 [CI-ESP32-001.environment]
 toolchain = "ESP-IDF 6.1.1"
-programs = { "idf.py" = "v6.1.1" }  # scripts/setup_esp_idf.sh
+programs = { "idf.py" = "v6.1.1" }  # lnxdev-cli install esp-idf
 variables = { IDF_TARGET = "esp32" }
 
 [CI-ESP32-002]
@@ -78,7 +78,7 @@ keep = [
 ]
 [CI-ESP32-002.environment]
 toolchain = "ESP-IDF 6.1.1"
-programs = { "idf.py" = "v6.1.1" }  # scripts/setup_esp_idf.sh
+programs = { "idf.py" = "v6.1.1" }  # lnxdev-cli install esp-idf
 variables = { IDF_TARGET = "esp32" }
 
 [CI-ESP32S3-001]
@@ -97,7 +97,7 @@ keep = [
 ]
 [CI-ESP32S3-001.environment]
 toolchain = "ESP-IDF 6.1.1"
-programs = { "idf.py" = "v6.1.1" }  # scripts/setup_esp_idf.sh
+programs = { "idf.py" = "v6.1.1" }  # lnxdev-cli install esp-idf
 variables = { IDF_TARGET = "esp32s3" }
 
 [CI-C-001]

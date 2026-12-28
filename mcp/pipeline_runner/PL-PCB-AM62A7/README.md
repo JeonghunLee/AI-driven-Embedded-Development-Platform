@@ -4,7 +4,7 @@ The way to an own circuit board, with a real one: it starts with the board of TI
 takes HDMI out, and checks the rest from the circuit to the files for the factory. **It orders nothing.**
 `PL-PCB-Check` does the same with a small filter, which shows how the tools work.
 
-It needs KiCad and ngspice, and the board of TI: `bash scripts/setup_pcb_tools.sh copper boards`. The files belong to TI: do not publish them.
+It needs KiCad and ngspice, and the board of TI: `lnxdev-cli install copper boards`. The files belong to TI: do not publish them.
 
 Ask the AI agent to run `PL-PCB-AM62A7`. In a terminal, where it comes after all agents and issues:
 

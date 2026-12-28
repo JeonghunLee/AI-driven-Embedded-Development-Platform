@@ -80,7 +80,7 @@ Run them in the VS Code window **on the server**:
                         https://digilent.com/reference/software/waveforms/waveforms-3/previous-versions
 
     With a way of its own:
-      idf.py            bash scripts/setup_esp_idf.sh     # in this repository
+      idf.py            lnxdev-cli install esp-idf
 
     Permissions, which only you decide:
       tcpdump           sudo setcap cap_net_raw,cap_net_admin=eip "$(command -v tcpdump)"     # every user can then see all packets
@@ -166,7 +166,7 @@ Every package is in one of these files, so a new server gets the same ones:
 | **`requirements-apt.txt`** | All [packages of Ubuntu](#automatic) | `lnxdev-cli config --check --install` | The system, with `sudo` |
 | **`pyproject.toml`** | Python packages of the server, and of the tests of boards | `This: Setup-2: Install on Server` | `~/.local/share/lnxdev-mcp` |
 | **`requirements.txt`** | The same, and those to change the server: tests and MkDocs | `This: Setup: Install venv on this` | `.venv` of this repository |
-| **`requirements-pcb.txt`** | Python packages of the PCB tools | `bash scripts/setup_pcb_tools.sh copper` | `~/workspace/mcp/tools/pcb-calculation` |
+| **`requirements-pcb.txt`** | Python packages of the PCB tools | `lnxdev-cli install copper` | `~/workspace/mcp/tools/pcb-calculation` |
 
 !!! info "Why several files"
     Each one belongs to an environment of its own. An update of the PCB tools can then not break the server, and nothing is installed into the Python of the system.
@@ -259,17 +259,17 @@ Every package is in one of these files, so a new server gets the same ones:
 | Group | Program | What you need it for | How |
 |---|---|---|---|
 | **Base** | `pandoc` | Reports as Word and other files | `lnxdev-cli report install` |
-| **ESP32** | `idf.py` | Build, flash, and debug an ESP32, also the virtual one | `bash scripts/setup_esp_idf.sh` |
+| **ESP32** | `idf.py` | Build, flash, and debug an ESP32, also the virtual one | `lnxdev-cli install esp-idf` |
 | **Test tools** | `usbmon` | USB transfers; the kernel must have it | `sudo modprobe usbmon` |
 | **FPGA tools** | `cocotb` | Python part of the same simulation | It comes with the server, by the task This: Setup-2: Install on Server |
-| **PCB tools** | `fasthenry` | Resistance and inductance of a track | `bash scripts/setup_pcb_tools.sh copper` |
-|  | `fastcap` | Capacitance between tracks | `bash scripts/setup_pcb_tools.sh copper` |
-|  | `pcb-python` | Impedance of a track from the layers of the board | `bash scripts/setup_pcb_tools.sh copper` |
-|  | `AM62A7 design` | Reference board of TI, for the tests of PL-PCB-AM62A7 | `bash scripts/setup_pcb_tools.sh boards` |
-|  | `ESP32-S3 design` | Reference board of Espressif, for the tests of PL-PCB-ESP32S3 | `bash scripts/setup_pcb_tools.sh boards` |
-|  | `gnuradio-python` | Frequencies of a signal, with GNU Radio (2.3 GB) | `bash scripts/setup_pcb_tools.sh gnuradio` |
-|  | `openems-python` | Fields of fast signals, with openEMS (2.6 GB) | `bash scripts/setup_pcb_tools.sh openems` |
-|  | `Xyce` | Simulate a very large circuit | `bash scripts/setup_pcb_tools.sh xyce` |
+| **PCB tools** | `fasthenry` | Resistance and inductance of a track | `lnxdev-cli install copper` |
+|  | `fastcap` | Capacitance between tracks | `lnxdev-cli install copper` |
+|  | `pcb-python` | Impedance of a track from the layers of the board | `lnxdev-cli install copper` |
+|  | `AM62A7 design` | Reference board of TI, for the tests of PL-PCB-AM62A7 | `lnxdev-cli install boards` |
+|  | `ESP32-S3 design` | Reference board of Espressif, for the tests of PL-PCB-ESP32S3 | `lnxdev-cli install boards` |
+|  | `gnuradio-python` | Frequencies of a signal, with GNU Radio (2.3 GB) | `lnxdev-cli install gnuradio` |
+|  | `openems-python` | Fields of fast signals, with openEMS (2.6 GB) | `lnxdev-cli install openems` |
+|  | `Xyce` | Simulate a very large circuit | `lnxdev-cli install xyce` |
 | **Local LLM** | `ollama` | Easy work of the agents | See the page Local LLM of the documentation |
 
 <!-- /tools:own -->
