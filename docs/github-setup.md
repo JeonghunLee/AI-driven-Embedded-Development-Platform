@@ -52,10 +52,54 @@ Four programs talk to GitHub. Each one has its own job, its own login, and its o
 
 | Program | Job | Runs on | Login |
 |---|---|---|---|
-| **`git`** | **The files**: clone, commit, push, and branches | Your PC and the server | SSH key |
+| **`git`** | **The files**: clone, commit, push, and branches | Your PC and the server | SSH key; for the DB Branch, HTTPS with the [token](#token) |
 | **`gh`**, the GitHub CLI | **Everything else of GitHub, as a command**: state of the CI, issues, releases, and pull requests | Your PC, the server, and GitHub Actions | On your PC, your own login with the browser. On the server, the [token](#token) |
 | **GitHub MCP**, `lnxdev-github-mcp` | **Issues**, for the AI agents and for the tests from issues | The server | Browser for an agent, or the token |
 | **Server programs**: `lnxdev-mcp-issues`, `lnxdev-cli publish` | Start tests from issues, answer them, and send results to the [DB Branch](tests/index.md#db-branches) | The server | [Token](#token) |
+
+### SSH or HTTPS
+
+<br/>
+
+GitHub can be reached in two ways. **Git works with both, but issues only with HTTPS**:
+
+| What is managed | SSH | HTTPS | This platform uses |
+|---|---|---|---|
+| **[DB Branch](tests/index.md#db-branches)**: Git with the test results | Possible with Git | Possible | **HTTPS with the [token](#token)**, by itself |
+| **GitHub issues**: read, labels, and comments | **Not possible**: SSH is only for Git | **The only way** | **HTTPS with the [token](#token)**, by itself |
+| **Source of your board**: Git in `target_projects/<name>` | Possible | Possible | **SSH with a [key](mcp-server.md#server-to-github)** |
+
+```mermaid
+flowchart LR
+    subgraph SRV["LINUX SERVER"]
+        RES["Test results"]
+        ISS["lnxdev-mcp-issues"]
+        SRC["target_projects <br/> source of your board"]
+    end
+    RES ==>|"HTTPS + token <br/> Git"| DB[("DB Branch")]
+    ISS ==>|"HTTPS + token <br/> API"| GI["GitHub issues"]
+    SRC -->|"SSH key <br/> Git"| REPO["Repository <br/> of your board"]
+
+    classDef entry fill:#1c7ed633,stroke:#1c7ed6,stroke-width:2px
+    classDef result fill:#2f9e4433,stroke:#2f9e44,stroke-width:2px
+    classDef focus fill:#f08c0033,stroke:#f08c00,stroke-width:4px,font-weight:bold
+    class RES,ISS focus
+    class SRC entry
+    class DB,GI,REPO result
+    style SRV fill:#7048e811,stroke:#7048e8,stroke-width:2px
+```
+
+!!! info "How to read the picture"
+    | In the picture | Meaning |
+    |---|---|
+    | **HTTPS + token** | One token does both: the results and the issues. So this needs no SSH key |
+    | SSH key | Only for the source of your board, when you or the local LLM push it from the server |
+
+!!! question "Why not SSH for the DB Branch as well?"
+    The issues need the token in any case. With the same token for the results, there is only one login to set up, to renew, and to delete.
+
+!!! note "Another SSH"
+    The connection from your PC to the server is also SSH, but has nothing to do with GitHub, see [PC to Server](mcp-server.md#pc-to-server).
 
 ### What gh Is For
 
