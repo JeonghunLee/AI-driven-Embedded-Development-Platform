@@ -1,0 +1,13 @@
+{
+  "run_id": "20261228-113209-PL-ESP32-Check",
+  "server": "Server-JH",
+  "started": "2026-12-28T11:32:09+09:00",
+  "step": "test.alive",
+  "status": "passed",
+  "seconds": 0.2,
+  "values": {},
+  "tests": {},
+  "failure": "",
+  "issues": [],
+  "log": "run-001-test-alive.log"
+}

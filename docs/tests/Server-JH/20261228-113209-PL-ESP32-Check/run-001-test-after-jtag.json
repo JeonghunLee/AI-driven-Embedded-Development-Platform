@@ -1,0 +1,13 @@
+{
+  "run_id": "20261228-113209-PL-ESP32-Check",
+  "server": "Server-JH",
+  "started": "2026-12-28T11:32:18+09:00",
+  "step": "test.after-jtag",
+  "status": "passed",
+  "seconds": 0.0,
+  "values": {},
+  "tests": {},
+  "failure": "",
+  "issues": [],
+  "log": "run-001-test-after-jtag.log"
+}
