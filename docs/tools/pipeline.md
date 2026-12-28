@@ -569,10 +569,10 @@ lnxdev-pipeline run PL-hello -t 480     # again and again for 480 minutes, for e
 
 | Option | Default | What it does |
 |---|---|---|
-| **`-n 100`** | `1` | Number of runs |
-| **`-t 480`** | No limit | Starts no further run after this time, in minutes. Without `-n`, it runs as often as possible |
+| **`-n 100`** | `1` | Number of runs, at most 100000 |
+| **`-t 480`** | No limit | Starts no further run after this time, in minutes, at most 10080: 7 days. Without `-n`, it runs as often as possible |
 | `-b BD-B` | The `device` of the pipeline | Runs on another board, which must be in `boards` of the pipeline |
-| `-i 5` | `0`: as fast as possible | Pause between two runs, in seconds, see [Speed of the Repetition](../pytest_framework.md#speed-of-the-repetition) |
+| `-i 5` | `0`: as fast as possible | Pause between two runs, in seconds, at most 3600, see [Speed of the Repetition](../pytest_framework.md#speed-of-the-repetition) |
 | `-x` | Off: do all runs | Ends at the first failure |
 | **`-c`** | Off: do all steps | Same build: after a run that passed, only test again |
 | `-w 600` | `0`: end at once | Waits for a board or an instrument in use, in seconds |

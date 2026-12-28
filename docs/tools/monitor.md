@@ -79,7 +79,7 @@ flowchart LR
     | **`event`** | What happened before. Without the Monitor MCP, nobody would know why a test has failed at this time |
     | `process running for ...` | The Monitor MCP is alive |
 
-    All events are also in `~/workspace/mcp/sub_mcp/monitor/log.txt`.
+    The events are also in `~/workspace/mcp/sub_mcp/monitor/log.txt`. Above 1 MB it becomes `log.old.txt`, so only the latest 2 MB are kept.
 
 ## Watchdog
 

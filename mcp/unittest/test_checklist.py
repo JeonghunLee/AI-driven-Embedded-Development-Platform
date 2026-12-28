@@ -51,6 +51,13 @@ def test_states_and_steps(items, monkeypatch, capsys):
     assert "[-] never" in output and "never shown" not in output
 
 
+def test_a_program_that_hangs_does_not_end_the_list():
+    def hang():
+        raise checklist.subprocess.TimeoutExpired("kicad-cli", 60)
+
+    assert checklist.check(Item("kicad-cli", "x", "x", find=hang)) == MISSING
+
+
 def test_the_design_of_a_reference_board(monkeypatch, tmp_path):
     """Without its files, the tests of a circuit board are skipped, so the checklist names them."""
     monkeypatch.setattr(checklist, "load_tools_dir", lambda: tmp_path)

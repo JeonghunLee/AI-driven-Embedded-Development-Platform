@@ -224,6 +224,16 @@ def test_a_waiting_job_that_cannot_start_holds_nobody_up(service):
     assert set(claims()) == {"board-a", "board-b"}
 
 
+def test_a_command_that_cannot_start_releases_the_device(service, tmp_path):
+    service()
+    script = tmp_path / "empty"
+    script.write_bytes(b"\x00")
+    script.chmod(0o755)
+    with other_process("use", "board-a", str(script), stderr=subprocess.PIPE) as process:
+        assert "cannot be started" in process.communicate(timeout=10)[1]
+    assert process.returncode == 1 and not claims()
+
+
 def test_a_waiting_job_that_ends_leaves_the_line(service):
     service()
     mine = LockManager(lambda _: None)

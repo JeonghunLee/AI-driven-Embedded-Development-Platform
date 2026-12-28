@@ -76,7 +76,7 @@ Without options, it shows the entries for connected devices and changes nothing.
 | Option | Meaning |
 |---|---|
 | **`--check`** | Checklist of programs, permissions, and devices; `--install` with it installs what is missing |
-| `--write` | Write the entries. Existing ones are never changed |
+| `--write` | Write the new entries. Existing ones are never changed. Only with `--restore` they are: then the old file stays as `<name>.before-restore` |
 | `--board NAME=PORT`, `--product NAME=PRODUCT` | Add a board with its UART; name what an FTDI chip is built into |
 | `--example` | List, show, or with `--write` add an [example](../workspace.md#example-settings) |
 | `--supported` | Supported boards, chips, and instruments |
@@ -115,6 +115,8 @@ For scripts, `cron`, and GitHub Actions:
 | **`1`** | At least one run failed |
 | **`2`** | Nothing was started: a wrong name or option, a missing approval, or a device that is in use |
 | `130` | Ended with `Ctrl+C`. The board is released |
+
+`lnxdev-config` ends with `0`, with `1` after a mistake in the settings, and with `2` for a wrong option.
 
 !!! success "Next"
     Where the settings of these commands are: [Configuration](configuration.md).

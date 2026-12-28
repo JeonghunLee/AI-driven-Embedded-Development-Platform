@@ -80,7 +80,7 @@ class Monitor:
     def look_at_runs(self, claims: list[Claim], now: float) -> None:
         """Find runs that stay in the same step for longer than the whole run usually takes."""
         with self._mutex:
-            runs = [claim for claim in claims if claim.resource.startswith(("pipeline/", "test/"))]
+            runs = [claim for claim in claims if claim.resource.startswith(("pipeline/", "test/", "CI/", "CD/"))]
             progress, stalled = {}, {}
             for run in runs:
                 key = run.resource, run.client

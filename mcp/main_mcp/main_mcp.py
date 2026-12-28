@@ -11,6 +11,7 @@ import argparse
 import contextlib
 import fcntl
 import json
+import math
 import os
 import shutil
 import signal
@@ -612,6 +613,13 @@ def _print_status() -> int:
     return 0
 
 
+def waiting_time(text: str) -> float:
+    """Read --wait. "nan" would be a time that is never over."""
+    if not 0 <= (seconds := float(text)) < math.inf:
+        raise ValueError
+    return seconds
+
+
 def _use(arguments: argparse.Namespace) -> int:
     from main_mcp.config import load_config
     from main_mcp.locks import DeviceBusy, LockManager, when_free
@@ -626,7 +634,11 @@ def _use(arguments: argparse.Namespace) -> int:
     except DeviceBusy as exc:
         print(exc, file=sys.stderr)
         return 2
-    process = subprocess.Popen(arguments.command)
+    try:
+        process = subprocess.Popen(arguments.command)
+    except OSError as exc:  # for example a script without its first line #!
+        locks.release(arguments.device)
+        raise SystemExit(f"{arguments.command[0]} cannot be started: {exc.strerror}") from exc
     # The command gets Ctrl+C itself. The device must stay registered until it has ended.
     signal.signal(signal.SIGINT, signal.SIG_IGN)
     signal.signal(signal.SIGTERM, lambda *_: process.terminate())
@@ -642,7 +654,7 @@ def main() -> int:
     serve.add_argument("--dir", type=Path, help="instead of lock_dir in server.toml")
     commands.add_parser("status", help="show what is in use")
     use = commands.add_parser("use", help="run a command in the terminal while a device is reserved for it")
-    use.add_argument("--wait", type=float, default=0, metavar="SECONDS", help="wait for a device that is in use")
+    use.add_argument("--wait", type=waiting_time, default=0, metavar="SECONDS", help="wait for a device that is in use")
     use.add_argument("device")
     use.add_argument("command", nargs=argparse.REMAINDER, help="the command and its arguments")
     arguments = parser.parse_args()
