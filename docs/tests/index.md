@@ -159,6 +159,44 @@ What a job stores on the branch, in `docs/tests/<server>/`:
 ??? info "Log and JSON on a result page"
     A **log** is what a step or a test has written, such as the output of pytest or the text of the USB-UART. It shows why a run has failed. The **JSON** has the same numbers as the page, in a form that a program can read. **Every table with results links both**, and so do the details of each test. `9 Logs` means that the job has several: it leads to the table with the log of each test or step. **Each `CT_ID` and `DV_ID` has its own two files.** Results until v0.17.0 link those of the step that has run the test. The JSON of the whole job is in the summary.
 
+### How the Server Pushes a Result
+
+**`~/workspace` and `result/` are no Git repositories, and need no Git settings.** For each result the server makes a small Git repository in a temporary folder, pushes from there, and deletes it:
+
+```mermaid
+flowchart LR
+    RESULT["result/&lt;BOARD_ID&gt;/<br/>&lt;RUN_ID&gt;/"] -->|"1. copy report, <br/> pictures, logs"| TEMP["Temporary folder <br/> with Git"]
+    BRANCH[("DB Branch <br/> on GitHub")] -->|"2. git fetch, <br/> only the latest state"| TEMP
+    TEMP -->|"3. git commit, <br/> git push"| BRANCH
+    TEMP -.->|"4. delete"| GONE["Nothing is left <br/> on the server"]
+
+    classDef entry fill:#1c7ed633,stroke:#1c7ed6,stroke-width:2px
+    classDef result fill:#2f9e4433,stroke:#2f9e44,stroke-width:2px
+    classDef focus fill:#f08c0033,stroke:#f08c00,stroke-width:4px,font-weight:bold
+    class RESULT entry
+    class BRANCH,GONE result
+    class TEMP focus
+```
+
+??? info "How to read the picture"
+    | In the picture | Meaning |
+    |---|---|
+    | `result/` | The original. It always stays on the server, also when the push fails |
+    | **Temporary folder** | A new one for each result, so that two jobs that end together do not disturb each other |
+    | Nothing is left | Only the temporary folder is deleted, never the result |
+
+| Git needs | Where it comes from |
+|---|---|
+| A repository | `git init` in the temporary folder, each time |
+| Name and email of the commit | A fixed name of the server program with an address at `localhost`, never yours |
+| Login to GitHub | The [token](https://github.com/JeonghunLee/AI-driven-Embedded-Development-Platform/blob/main/docs/github-setup.md#token) of the server, through HTTPS. **No SSH key** |
+
+If another job was faster, the server fetches the new state and tries again, up to 6 times. It never pushes with force.
+
+This is only for results. The source of your board needs a real clone with its history, see [Server to GitHub](../mcp-server.md#server-to-github).
+
+### Why a Branch of Its Own
+
 | Reason for a branch of its own | Otherwise |
 |---|---|
 | **Only source commits on `main`** | One more commit for each job |
