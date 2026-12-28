@@ -33,7 +33,7 @@ flowchart LR
 !!! info "What the picture shows"
     | In the picture | Meaning |
     |---|---|
-    | **HW_ID** | One version of a design, such as `HW-AM62A7-001`. All checks belong to it |
+    | **HW_ID** | One version of a design, such as `HW-PCB-AM62A7-001`. All checks belong to it |
     | **Design Verification** | Needs only files and programs, and no board |
     | **Real board** | Contains this version, so its tests show whether it works |
     | **The next number** | A mistake is corrected in a new version. The results of both stay, so you see what has become better |
@@ -66,14 +66,14 @@ flowchart LR
     | ID | Stands for | Example |
     |---|---|---|
     | **BOARD_ID** | The **whole board**, real or virtual | `BD-ESP32` |
-    | **HW_ID** | **One design** in it, with its version | `HW-FILTER-001` |
+    | **HW_ID** | **One design** in it, with its version | `HW-PCB-FILTER-001` |
     | **DV_ID** | One **check of an `HW_ID`**, on files | `DV-DRC-001` |
     | **CT_ID** | One **test of the whole board** | `CT-UART-001` |
 
 | Rule | Why |
 |---|---|
 | The PCB of the board is an `HW_ID` too | Its size, holes, and tracks are checked like any other design |
-| **Every `HW_ID` belongs to a `BOARD_ID`**, also before the board is built | You choose the name first, such as `BD-AM62A7-Own`, so all results of the board are found below one name |
+| **Every `HW_ID` belongs to a `BOARD_ID`**, also before the board is built | You choose the name first, such as `BD-AM62A7-Custom`, so all results of the board are found below one name |
 | An own board that is made from an EVM has another `BOARD_ID` than the EVM | They are two boards: `BD-AM62A7` is the one of TI |
 | An evaluation board (**EVM**) has a `BOARD_ID`, also if you do not have it | It is a real board of another company, such as `BD-AM62A7` |
 | Without the real board, the results say *only its design* | Its files were checked, and no board was used |
@@ -102,7 +102,7 @@ You name the designs of a board with [`hw_ids`](#connect-it-with-a-real-board).
     | **Question** | Is the drawing right? | Does the board do what it should? |
     | **Needs a board** | Never | Yes, or an imitated one with `mock` |
     | **Belongs to** | A version of the design, `HW_ID` | A board, `BOARD_ID` |
-    | **Results in** | `result/hw/<HW_ID>/` | `result/<BOARD_ID>/` |
+    | **Results in** | `result/<BOARD_ID>/hw/<HW_ID>/` | `result/<BOARD_ID>/` |
 
     Both are tests with pytest, a [`CT_ID` and a `DV_ID`](../ids.md). They run with the same commands and can be steps of a pipeline.
 
@@ -113,29 +113,29 @@ You name the designs of a board with [`hw_ids`](#connect-it-with-a-real-board).
 
 <br/>
 
-An `HW_ID` is one design: the PCB of a board, a module such as a filter, or the logic of an FPGA. Its number is the **version**: `HW-AM62A7-001`, then `-002` after an improvement. These come with the server, in `mcp/pipeline_runner/hw_ids.toml`:
+An `HW_ID` is one design: the PCB of a board, a module such as a filter, or the logic of an FPGA. Its name begins with the kind, `HW-PCB-` or `HW-RTL-`, so that nobody takes it for a board. Its number is the **version**: `HW-PCB-AM62A7-CUSTOM-001`, then `-002` after an improvement. `CUSTOM` is a design of our own, made from the board of another company. These come with the server, in `mcp/pipeline_runner/hw_ids.toml`:
 
 <!-- hw-ids -->
 
 | HW_ID | BOARD_ID | What it is | Based on | Changes | Tests |
 |---|---|---|---|---|---|
-| `HW-AM62A7-001` | `BD-AM62A7` | EVM SK-AM62A-LP of TI for the AM62A7, as TI publishes it: the start of an own design | - | - | `DV-DRC-006`, `008`, `DV-ERC-002`, `DV-SIM-010`, `011` |
-| `HW-AM62A7-002` | `BD-AM62A7-Own` | Own board, made from the EVM of TI for the AM62A7 | `HW-AM62A7-001` | Without HDMI: 47 parts less | `DV-DRC-007`, `009` to `011` |
-| `HW-ESP32S3-001` | `BD-ESP32-S3` | EVM ESP32-S3-DevKitC-1 v1.1 of Espressif, as Espressif publishes it: the start of an own design | - | - | `DV-DRC-012` |
-| `HW-ESP32S3-002` | `BD-ESP32-S3-Own` | Own board with an ESP32-S3, made from the EVM of Espressif | `HW-ESP32S3-001` | Only the USB port of the chip: without the USB-UART chip and its port 21 parts less, and the capacitor C15 at the 5 V is mounted | `DV-DRC-013`, `014`, `DV-ERC-003`, `DV-SIM-012` |
-| `HW-FIFO-001` | `BD-FPGA` | FIFO between an FT2232H and an FPGA, in mcp/pytest/test_tools/fpga/fifo_link.v | - | - | `DV-RTL-002` to `005` |
-| `HW-FILTER-001` | `BD-Filter` | Low-pass filter, the small example in mcp/pytest/test_tools/pcb/filter | - | - | `DV-DRC-001` to `005`, `DV-ERC-001`, `DV-SIM-001`, `003`, `004` |
-| `HW-PWM-001` | `BD-FPGA` | PWM in an FPGA, the small example in mcp/pytest/test_tools/fpga/pwm.v | - | - | `DV-RTL-001` |
+| `HW-PCB-AM62A7-001` | `BD-AM62A7` | EVM SK-AM62A-LP of TI for the AM62A7, as TI publishes it: the start of an own design | - | - | `DV-DRC-006`, `008`, `DV-ERC-002`, `DV-SIM-010`, `011` |
+| `HW-PCB-AM62A7-CUSTOM-001` | `BD-AM62A7-Custom` | Custom board of our own, made from the EVM of TI for the AM62A7 | `HW-PCB-AM62A7-001` | Without HDMI: 47 parts less | `DV-DRC-007`, `009` to `011` |
+| `HW-PCB-ESP32S3-001` | `BD-ESP32-S3` | EVM ESP32-S3-DevKitC-1 v1.1 of Espressif, as Espressif publishes it: the start of an own design | - | - | `DV-DRC-012` |
+| `HW-PCB-ESP32S3-CUSTOM-001` | `BD-ESP32-S3-Custom` | Custom board of our own with an ESP32-S3, made from the EVM of Espressif | `HW-PCB-ESP32S3-001` | Only the USB port of the chip: without the USB-UART chip and its port 21 parts less, and the capacitor C15 at the 5 V is mounted | `DV-DRC-013`, `014`, `DV-ERC-003`, `DV-SIM-012` |
+| `HW-PCB-FILTER-001` | `BD-Filter` | Low-pass filter, the small example in mcp/pytest/test_tools/pcb/filter | - | - | `DV-DRC-001` to `005`, `DV-ERC-001`, `DV-SIM-001`, `003`, `004` |
+| `HW-RTL-FIFO-001` | `BD-FPGA` | FIFO between an FT2232H and an FPGA, in mcp/pytest/test_tools/fpga/fifo_link.v | - | - | `DV-RTL-002` to `005` |
+| `HW-RTL-PWM-001` | `BD-FPGA` | PWM in an FPGA, the small example in mcp/pytest/test_tools/fpga/pwm.v | - | - | `DV-RTL-001` |
 
 <!-- /hw-ids -->
 
 Add your own design, or the next version:
 
 ```toml
-[HW-AM62A7-003]
-description = "Own board, made from the EVM of TI for the AM62A7"
-board = "BD-AM62A7-Own"
-based_on = "HW-AM62A7-002"
+[HW-PCB-AM62A7-CUSTOM-002]
+description = "Custom board of our own, made from the EVM of TI for the AM62A7"
+board = "BD-AM62A7-Custom"
+based_on = "HW-PCB-AM62A7-CUSTOM-001"
 changes = "Also without audio"
 tests = ["DV-DRC-010"]
 ```
@@ -152,8 +152,8 @@ tests = ["DV-DRC-010"]
 |---|---|
 | **Never change an old version**, add the next number | You can go back, and see which change has made a result better or worse |
 | If several versions name the same test, the newest one gets the result | The test itself decides which files it reads, so change it together with the version |
-| A job that checks **different designs**, such as `DV-*`, is in `result/hw/several-hw/` | No design gets the results of another one. [Hardware Results](../tests/hardware-results.md) still shows one row for each `HW_ID` |
-| A test that belongs to no design is in `result/hw/no-hw/` | It checks a tool, such as the calculation of a track |
+| A job that checks **different designs**, such as `DV-*`, is in `hw/several-hw/`, below the board if all of them belong to the same one, else below `no-board` | No design gets the results of another one. [Hardware Results](../tests/hardware-results.md) still shows one row for each `HW_ID` |
+| A test that belongs to no design is in `result/no-board/hw/no-hw/` | It checks a tool, such as the calculation of a track |
 
 ### Connect It With a Real Board
 
@@ -161,7 +161,7 @@ A finished board names **all designs in it** in `devices.toml`. Then its tests w
 
 ```toml
 [devices.BD-A]
-hw_ids = ["HW-AM62A7-002", "HW-FILTER-001"]
+hw_ids = ["HW-PCB-AM62A7-CUSTOM-001", "HW-PCB-FILTER-001"]
 ```
 
 The rules are in [BOARD_ID, HW_ID, and DV_ID](#board_id-hw_id-and-dv_id).
@@ -170,24 +170,34 @@ The rules are in [BOARD_ID, HW_ID, and DV_ID](#board_id-hw_id-and-dv_id).
 
 <br/>
 
-```bash
-lnxdev-board-test run "DV-*"          # all checks of all designs
-lnxdev-board-test run "DV-ERC-*"      # only one kind
-lnxdev-pipeline run PL-PCB-Check      # circuit diagram, layout, simulation, tracks, files for the factory; with a small filter
-lnxdev-pipeline run PL-PCB-AM62A7     # the same way with a real board, the one of TI for the AM62A7
-lnxdev-pipeline run PL-PCB-ESP32S3    # and with a small one, that of Espressif for the ESP32-S3
-lnxdev-pipeline run PL-FPGA-Check     # the logic of an FPGA, from the inside to the outside
-```
+| The AI agent calls | What it checks |
+|---|---|
+| **`run_test("DV-*")`** | All checks of all designs |
+| `run_test("DV-ERC-*")` | Only one kind |
+| **`run_pipeline("PL-PCB-AM62A7")`** | Circuit diagram, layout, simulation, tracks, and files for the factory, with a real board: the one of TI for the AM62A7 |
+| `run_pipeline("PL-PCB-ESP32S3")` | The same with a small board, that of Espressif for the ESP32-S3 |
+| `run_pipeline("PL-PCB-Check")` | The same with a small filter |
+| `run_pipeline("PL-FPGA-Check")` | The logic of an FPGA, from the inside to the outside |
 
 !!! note "Only when you name them"
-    `lnxdev-board-test run` without an ID runs the tests of boards, `CT-*`. A [GitHub issue](../tools/repeat-tests.md#five-forms) starts all checks of one `HW_ID`, with the form **Hardware Request**, or `PL-PCB-Check`, `PL-PCB-AM62A7`, `PL-PCB-ESP32S3`, and `PL-FPGA-Check` with the form **Pipeline Request**.
+    A [GitHub issue](../tools/repeat-tests.md#five-forms) starts all checks of one `HW_ID`, with the form **HW Request**, or `PL-PCB-Check`, `PL-PCB-AM62A7`, `PL-PCB-ESP32S3`, and `PL-FPGA-Check` with the form **PL Request**.
 
 | Where | What |
 |---|---|
-| `result/hw/<HW_ID>/<RUN_ID>/` | Report, pictures, and logs of each job |
+| `result/<BOARD_ID>/hw/<HW_ID>/<RUN_ID>/` | Report, pictures, and logs of each job |
 | [Hardware Results](../tests/hardware-results.md) | The published results of each version |
 
 ### Former Names
+
+Until version 0.19, the `HW_ID`s had no kind in their name. The site shows older results with the names of today:
+
+| Before | Now |
+|---|---|
+| `HW-AM62A7-001` | `HW-PCB-AM62A7-001` |
+| `HW-AM62A7-002` | `HW-PCB-AM62A7-CUSTOM-001`, because it is another board and not a version of the first one |
+| `HW-ESP32S3-001`, `HW-ESP32S3-002` | `HW-PCB-ESP32S3-001`, `HW-PCB-ESP32S3-CUSTOM-001` |
+| `HW-FILTER-001` | `HW-PCB-FILTER-001` |
+| `HW-PWM-001`, `HW-FIFO-001` | `HW-RTL-PWM-001`, `HW-RTL-FIFO-001` |
 
 Until version 0.13, the checks of designs were tests with `CT`. Older results keep these names:
 
@@ -221,8 +231,9 @@ sudo apt install --no-install-recommends kicad ngspice gerbv
 bash scripts/setup_pcb_tools.sh                     # FastHenry, FastCap, and the symbols of KiCad; one minute
 bash scripts/setup_pcb_tools.sh boards              # the reference boards of TI and Espressif, 180 MB
 bash scripts/setup_pcb_tools.sh gnuradio openems    # large: 2.3 GB and 2.6 GB
-lnxdev-board-test run "DV-*"
 ```
+
+Then the AI agent checks all designs with `run_test("DV-*")`.
 
 !!! info "Nothing changes in the system"
     `scripts/setup_pcb_tools.sh` needs no `sudo`. It puts everything into `mcp/tools`, and you remove a program by deleting its folder there.

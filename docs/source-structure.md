@@ -52,6 +52,7 @@ AI-driven-Embedded-Development-Platform/
 │   ├── sub_mcp/                     # source of the Sub MCPs
 │   │   ├── boards/                  # Target Board MCP
 │   │   ├── build/                   # Build MCP
+│   │   ├── cli/                     # CLI MCP: commands in a terminal
 │   │   ├── debug/                   # Debug MCP
 │   │   ├── equipment/               # Equipment MCP
 │   │   ├── local_llm/               # Local LLM MCP
@@ -143,6 +144,7 @@ The source is in `mcp/`, with `main_mcp/` for the Main MCP, `pipeline_runner/` f
 | | `record.py` | Runs a command while another program records, such as `tcpdump` |
 | | `system.py` | CPU, memory, and system information |
 | `sub_mcp/monitor/` | `monitor_mcp.py` | The Monitor MCP: finds dead Sub MCPs, missing cables, and runs without progress |
+| `sub_mcp/cli/` | `cli_mcp.py` | The CLI MCP: commands of a terminal come last, and stop when an agent or an issue needs their devices |
 | `sub_mcp/debug/` | `gdb.py` | Runs a limited set of GDB commands |
 | | `esp32.py` | Finds the ESP32 tools, and joins the parts of an ESP-IDF build into one flash image |
 | | `esptool.py` | Writes an ESP32 through its serial port, for a board without a debug probe |
@@ -158,6 +160,7 @@ The source is in `mcp/`, with `main_mcp/` for the Main MCP, `pipeline_runner/` f
 | | `thermal.py` | Analyzes the pictures of a thermal camera |
 | | `board_parts.py` | Reads the places of the parts from a layout of KiCad, to name a hot part |
 | | `usb.py` | Tells apart FTDI chips and other USB adapters without opening them |
+| | `port_users.py` | Finds a program that uses a board or instrument without the Main MCP, such as `openocd` in a terminal |
 | `sub_mcp/local_llm/` | `llm_mcp.py` | The Local LLM MCP: takes requests from the Main MCP and returns the responses |
 | | `local_llm.py` | Talks to Ollama; the model gets and returns only text |
 | | `work_queue.py` | The jobs of all agents and their reports |
@@ -194,11 +197,11 @@ They are only in the repository, in `scripts/`.
 | Command | Module | Started by |
 |---|---|---|
 | **`lnxdev-agent_mcp`** | `server.py` | The AI agent, one process for each connection |
-| **`lnxdev-pipeline`** | `pipeline_cli.py` | An agent, you, cron, or GitHub Actions, see [Pipeline Runner](tools/pipeline.md) |
+| **`lnxdev-pipeline`** | `pipeline_cli.py` | You for a quick try, and cron, see [Pipeline Runner](tools/pipeline.md) |
 | **`lnxdev-main_mcp`** | `main_mcp.py` | `systemd`, always running; you, for `status` and `use` |
 | `lnxdev-mcp-pr` | `pull_request.py` | An agent or you, see [Local LLM](tools/local-llm.md) |
 | `lnxdev-config` | `make_config.py`, `checklist.py` | A person, to write the settings of connected devices, and to check the installed tools |
-| `lnxdev-board-test` | `sub_mcp/boards/board_test.py` | A person or an AI agent, for one test or a group, also repeated |
+| `lnxdev-board-test` | `sub_mcp/boards/board_test.py` | A person for a quick try: one test or a group, also repeated |
 | `lnxdev-thermal` | `sub_mcp/equipment/thermal.py` | A step of a pipeline or a person, to analyze thermal images |
 | `lnxdev-pcb-order` | `pipeline_runner/pcb_order.py` | You, to get the price of a PCB and to fill the shopping cart |
 | `lnxdev-report` | `documents.py` | You, to get the report of a job as HTML or Word, see [Reports](tools/pipeline.md#reports) |

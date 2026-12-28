@@ -11,7 +11,7 @@ flowchart LR
     subgraph REQ["REQUEST: one of these"]
         RA["AI Agent <br/> through SSH"]
         RG["GitHub Issue <br/> label test:repeat"]
-        RP["Pipeline command <br/> lnxdev-pipeline, also cron"]
+        RP["Command, comes last <br/> lnxdev-pipeline, cron"]
     end
     RA & RG & RP --> MAIN["MAIN MCP <br/> registers the job, <br/> gives the board"]
     MAIN -.- SUB["Sub MCPs <br/> left out here"]
@@ -42,9 +42,9 @@ flowchart LR
 !!! info "Who asks: always through the Main MCP"
     | Request from | How it reaches the Main MCP | Example |
     |---|---|---|
-    | **AI Agent** | Through SSH, with an MCP tool or the command | `run_pipeline("PL-ESP32")` |
+    | **AI Agent** | Through SSH, with an MCP tool | `run_pipeline("PL-ESP32")` |
     | **GitHub Issue** | The program `lnxdev-mcp-issues` on the server brings the request, see [GitHub Issue-driven Workflow](../tools/repeat-tests.md) | Labels `pipeline:PL-ESP32` and `test:repeat` |
-    | **Pipeline command** | You in a terminal, or cron. The command registers itself at the Main MCP | `lnxdev-pipeline run PL-ESP32` |
+    | **Pipeline command** | You in a terminal, or cron, through the CLI MCP. **Not recommended**: it [comes last](../tools/device-locks.md#commands-come-last) | `lnxdev-pipeline run PL-ESP32` |
 
     The **Main MCP** registers each job with its `RUN_ID`, gives a board to only one job at a time, and knows the results of all of them. The Sub MCPs are left out in the picture: a pipeline runs its steps itself.
 
@@ -99,12 +99,12 @@ step test  --test "CT-UART-*,CT-JTAG-*"
 !!! note "One ID alone needs no pipeline"
     A pipeline connects at least two steps. One ID runs by itself, also many times:
 
-    ```bash
-    lnxdev-pipeline list                    # shows every CI_ID and CD_ID
-    lnxdev-pipeline run CI-ESP32-001
-    lnxdev-pipeline run CD-ESP32-001        # a real board asks you first
-    lnxdev-board-test run CT-UART-001
-    ```
+    | ID | MCP tool of the AI agent | Command |
+    |---|---|---|
+    | All | `get_pipelines`, `get_test_list` | `lnxdev-pipeline list` |
+    | `CI_ID` | `build_project("CI-ESP32-001")` | `lnxdev-pipeline run CI-ESP32-001` |
+    | `CD_ID` | `run_pipeline("CD-ESP32-001")` | `lnxdev-pipeline run CD-ESP32-001` |
+    | `CT_ID` | `run_test("CT-UART-001")` | `lnxdev-board-test run CT-UART-001` |
 
 ### From CI to CD
 

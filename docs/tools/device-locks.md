@@ -20,11 +20,119 @@
 
     An agent reads the status to **plan** its work. It never decides by itself that a device is free: only the Main MCP does, when it looks and reserves in one step.
 
+## Three Ways In, One Lock
+
+<br/>
+
+A request comes from a **GitHub issue**, an **AI agent**, or a **command** in a terminal. All three ask the Main MCP before they use anything, and it gives each resource to one job at a time:
+
+```mermaid
+---
+config:
+  layout: elk
+  flowchart:
+    curve: step
+---
+flowchart LR
+    I["GitHub Issue"] & A["AI Agent"] ==> M
+    C["Command <br/> lnxdev-..."] --> CLI["CLI MCP <br/> comes last"] --> M
+    subgraph Main["MAIN MCP: look and reserve in one step"]
+        M{"Is everything <br/> free that <br/> the job needs?"}
+    end
+    M -->|yes| R["Board, instruments, <br/> and project <br/> belong to this job"] --> F["Released at its end"]
+    M -->|no| W["Told who uses it: <br/> wait, or end"]
+
+    classDef entry fill:#1c7ed633,stroke:#1c7ed6,stroke-width:2px
+    classDef result fill:#2f9e4433,stroke:#2f9e44,stroke-width:2px
+    classDef focus fill:#f08c0066,stroke:#f08c00,stroke-width:4px,font-weight:bold
+    classDef target fill:#e6498033,stroke:#e64980,stroke-width:2px
+    class I,A,C entry
+    class M focus
+    class R target
+    class W,F result
+    classDef mcp fill:#f08c0033,stroke:#f08c00,stroke-width:2px
+    class CLI mcp
+    style Main fill:#f08c0011,stroke:#f08c00,stroke-width:3px
+```
+
+!!! info "How to read the picture"
+    | In the picture | Meaning |
+    |---|---|
+    | **CLI MCP** | Every command registers through it, so the Main MCP also knows the work of a terminal, and [puts it last](#commands-come-last) |
+    | **Look and reserve in one step** | Two requests at the same moment never both get the board |
+    | **Board, instruments, and project** | The job gets all of them, or it does not start |
+    | **Told who uses it** | The answer names the job that uses it, so the reason is never a riddle |
+
+### What Is Reserved
+
+| Resource | From | Until |
+|---|---|---|
+| **Board**, its UART and JTAG, and instruments | Start of the job | End of the last run |
+| **Project**: the source that is built, such as `project-main` | Start of the run, before the build | The build that CI has kept is on the board. Without a `CI_ID` and `CD_ID`, the end of the run, because its tests use files of the project |
+
+!!! question "Why the project as well?"
+    Two builds in one folder overwrite each other's files. Then a board can get the firmware of **another** request, and its test says nothing. This can happen although the boards are different.
+
+A job that only tests does not reserve the project. A `CD_ID` alone does not either: it takes a [build that CI has kept](../pipeline/cd.md).
+
+### If It Is in Use
+
+| Request | What happens |
+|---|---|
+| **GitHub Issue** | A [waiting message](repeat-tests.md#the-server-is-busy) in the issue tells what it waits for. It starts by itself later |
+| **AI Agent** | `lock_device`, `run_pipeline`, and `build_project` end at once and name the user. `delegate_work` waits in line |
+| **Command** | It ends at once and names the user. With `--wait 600` it waits, behind all agents and issues |
+
+What a second job does while the first one runs:
+
+| The second job | Result |
+|---|---|
+| The same pipeline again | Refused, or waits with `--wait` |
+| Another pipeline, same board | Refused, or waits with `--wait` |
+| Another board, but it builds in the same project | Refused, or waits with `--wait` |
+| Another board and another project | Both run at the same time |
+
+### Commands Come Last
+
+!!! warning "Commands are not recommended"
+    Use an **AI agent** or a **GitHub issue**. `lnxdev-pipeline` and `lnxdev-board-test` are only for a quick try in a terminal and for `cron`.
+
+The **CLI MCP** is the Sub MCP of these commands. An agent or an issue never has to wait until a long command is finished:
+
+| Step | What happens |
+|---|---|
+| **1. Needed** | An agent or an issue needs the board, an instrument, or the project of a running command |
+| **2. Told** | The Main MCP tells the CLI MCP, and the command says in the terminal who needs it |
+| **3. Stopped** | A build stops at once. **A flash is finished first**, because a flash that is cut off leaves a broken board. A test first gets up to 20 seconds to clean up, for example to let a halted processor go on |
+| **4. Given** | The agent or issue gets it by itself. It waits up to 45 seconds for this |
+| **5. Afterwards** | With `--wait 600`, the command waits, then repeats the stopped run from its first step. Without it, the command ends with the exit code `2` |
+
+The stopped run does not count in the statistics.
+
+| Command | An agent or an issue needs its device |
+|---|---|
+| `lnxdev-pipeline`, `lnxdev-board-test` | It stops, as above |
+| `lnxdev-main_mcp use` | **It is not stopped**, because nobody knows whether its program is just writing the flash. The agent is told who uses the device |
+
+`get_mcp_status` shows the running and the waiting commands as `CLI MCP`. It has no process of its own: the command itself does the work, so its output and ++ctrl+c++ stay in the terminal.
+
+### Commands That Do Not Ask
+
+A command that starts with `lnxdev-` asks the Main MCP. `make` or `openocd` does not. Start it with [`lnxdev-main_mcp use`](#use-from-a-terminal), then it does:
+
+| Typed directly | What the Main MCP can do |
+|---|---|
+| A program that opens the board: `openocd`, `minicom`, `idf.py flash` | It sees in Linux that the port is open, shows `busy` with the name of the program, and gives the board to nobody |
+| A build: `make`, `idf.py build` | **Nothing.** A build opens no port, so nobody can see that it runs. Always use `lnxdev-main_mcp use project-main make` |
+
+!!! warning "Limits"
+    The Main MCP looks at the ports only when a job wants the board and when somebody reads the status. It does not see the programs of another Linux account, such as `root`, and it cannot stop a program that starts in the middle of a job.
+
 ## What Needs a Lock
 
 <br/>
 
-Only **hardware** needs a lock: mostly the **target board**, and the instruments. Everything else can run side by side, and a pipeline locks by itself.
+**Hardware** needs a lock: mostly the **target board**, and the instruments. A **project** needs one while it is built and flashed. Everything else can run side by side, and a pipeline locks by itself.
 
 ```mermaid
 ---
@@ -39,14 +147,14 @@ flowchart LR
         L["lock_device"] --> B["Target Board MCP <br/> Debug MCP <br/> Equipment MCP"] --> U["unlock_device"]
     end
     subgraph Auto["NO LOCK BY YOU: the pipeline does it"]
-        P["Pipeline, delegate_work"] --> S["Board and instruments <br/> status: pipeline"] --> E["Free after the last run"]
+        P["Pipeline, delegate_work, <br/> build_project"] --> S["Board, instruments, project <br/> status: pipeline"] --> E["Free after the last run"]
     end
     subgraph Queue["NO LOCK: no device is used"]
-        Q["Build MCP, Profiling MCP"]
+        Q["Profiling MCP"]
         M["Local LLM MCP <br/> with a job queue"]
     end
     A ==>|"debug a board"| L
-    A -->|"known steps"| P
+    A -->|"known steps, builds"| P
     A -->|"single job"| Q & M
 
     classDef entry fill:#1c7ed633,stroke:#1c7ed6,stroke-width:2px
@@ -68,12 +176,13 @@ flowchart LR
 |---|---|---|
 | **[Target Board MCP](sub-mcp.md#target-board-mcp)**, Debug MCP | **Yes**, for single tools such as `flash_firmware`, `read_uart_log`, or `run_gdb` | Several calls belong together, and nobody may flash the board between them |
 | Equipment MCP | **Yes**, for single measurements | An instrument has one connection and one setting at a time |
-| Build MCP, Profiling MCP, Local LLM MCP | No | Each job is complete in itself, and no other one can disturb it |
+| Build MCP | No | `build_project` reserves the project itself |
+| Profiling MCP, Local LLM MCP | No | Each job is complete in itself, and no other one can disturb it |
 | Git, GitHub MCP | No | They use no hardware |
 | **Any of them in a pipeline** | **No** | The run locks its board and instruments, and `get_mcp_status` shows `pipeline` with the name of the run |
 
 !!! warning "One exception: the tool run_pipeline"
-    `lnxdev-pipeline`, `delegate_work`, and `run_test` lock the devices themselves. If an agent starts a pipeline with the MCP tool `run_pipeline`, it has to lock the board first.
+    `delegate_work` and `run_test` lock the devices themselves. If an agent starts a pipeline with the MCP tool `run_pipeline`, it has to lock the board first.
 
 `profile_firmware` belongs to the Profiling MCP but runs on a board, so it needs the lock of the board.
 
@@ -125,11 +234,11 @@ flowchart LR
 | Work | Who locks | If the device is in use | Release |
 |---|---|---|---|
 | **`delegate_work`** | The Sub Agent | It waits in line for up to one hour; the report says for whom | After the last run |
-| **`lnxdev-pipeline`**, `lnxdev-board-test`, `lnxdev-main_mcp use` | The command itself, also the instruments | It ends at once, or waits in line with `--wait` | After the last run |
 | `run_test` | The test itself | It ends at once. A repeated test lets others go first between two runs | After each run |
 | `lnxdev-mcp-issues` | The test or pipeline itself | It waits in line for up to 10 minutes, then the issue is tried again at the next start | After the last run |
 | `collect_logs` with a serial port | The Sub Agent | It waits, as above | After listening for `uart_seconds` |
 | `run_pipeline`, `run_gdb`, and other device tools | The AI Agent, with `lock_device` | `lock_device` fails at once | `unlock_device` |
+| `lnxdev-pipeline`, `lnxdev-board-test`, `lnxdev-main_mcp use` | The command itself, also the instruments | It ends at once, or waits with `--wait`, [behind all others](#commands-come-last) | After the last run, or when an agent or issue needs it |
 
 A pipeline locks its **instruments** itself in all three cases: with the command, `delegate_work`, and `run_pipeline`.
 
@@ -143,7 +252,7 @@ A pipeline locks its **instruments** itself in all three cases: with the command
 | Rule | Behavior |
 |---|---|
 | One holder | Other requests of `lock_device` fail at once and report who holds the device, why, and until when |
-| **Waiting line** | First come, first served. When the device becomes free, the first one in line gets it, and nobody can overtake |
+| **Waiting line** | First come, first served. When the device becomes free, the first one in line gets it, and nobody can overtake. Only [commands](#commands-come-last) are always behind agents and issues |
 | Repeated tests | Between two runs, others go first; then the test waits up to 10 minutes for its next turn |
 | Owner only | Only the connection that locked a device can unlock it |
 | Timeout | For `lock_device`: 30 minutes by default, 24 hours at most; call `lock_device` again to extend it |
@@ -152,7 +261,7 @@ A pipeline locks its **instruments** itself in all three cases: with the command
 | Same pipeline | It runs only once at a time in the same directory, also without a board |
 
 !!! danger "Locks are cooperative"
-    The Main MCP does not see programs that nobody has registered, such as `openocd` in a terminal. Start them as below.
+    A program that nobody has registered is seen only if it has the port of a board open, see [Commands That Do Not Ask](#commands-that-do-not-ask). Start such programs as below.
 
 ## Register Devices
 
@@ -380,16 +489,18 @@ An adapter that is only the UART of a board needs no entry of its own: `serial` 
 
 <br/>
 
-`lnxdev-main_mcp use` reserves a device, runs a command, and releases the device when the command has ended:
+`lnxdev-main_mcp use` reserves a device or a project, runs a command, and releases it when the command has ended:
 
 ```bash
 lnxdev-main_mcp use --wait 600 BD-ESP32 python -m pytest tests/hil
+lnxdev-main_mcp use --wait 600 project-main make
 ```
 
 | Goal | Command |
 |---|---|
 | **See what is in use, by whom, who waits, and which Sub MCPs are free** | `lnxdev-main_mcp status` |
 | Reserve a device for one command | `lnxdev-main_mcp use BD-ESP32 openocd -f BD-ESP32.cfg` |
+| Reserve a project for one build | `lnxdev-main_mcp use project-main make` |
 | Check the service | `systemctl --user status lnxdev-main_mcp` |
 | Run it without `systemd` | `lnxdev-main_mcp serve` |
 | Run it with another directory than `lock_dir` in `server.toml`, for example to try it out | `lnxdev-main_mcp serve --dir /tmp/try` |

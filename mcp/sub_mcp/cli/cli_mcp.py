@@ -1,0 +1,59 @@
+"""The CLI MCP: commands that a person or cron starts in a terminal, such as lnxdev-pipeline.
+
+They come after all AI agents and GitHub issues. If one of these needs a device or project that a command uses, the Main
+MCP tells it here, and the command stops: at once in a build or test, but only after the end of a flash. It has no process
+of its own: the command itself does the work, so that its output and Ctrl+C stay in the terminal.
+"""
+
+import time
+
+from mcp.server.mcpserver.exceptions import ToolError
+
+from main_mcp.config import PipelineConfig
+from main_mcp.locks import main_client, this_is_a_command, when_free
+from main_mcp.main_mcp import STOPS
+from sub_mcp.boards.devices import JOB_LOCK_SECONDS, lock_for, locks
+
+
+class MadeRoom(Exception):
+    """This command has stopped, because an AI agent or a GitHub issue needs what it uses."""
+
+
+class CommandJob:
+    """One command that uses the board, the instruments, and the project of a pipeline."""
+
+    def __init__(self, config: PipelineConfig, agent: str, wait_seconds: float) -> None:
+        this_is_a_command(STOPS)
+        self._config, self._agent, self._wait = config, agent, wait_seconds
+
+    def reserve(self) -> None:
+        """Take the board, or extend its lock before the next run. With --wait, stand in line for it."""
+        if device := self._config.device:
+            when_free(lambda: lock_for(device, self._agent, f"pipeline {self._config.name}"[:200], JOB_LOCK_SECONDS), self._wait)
+
+    def release(self) -> None:
+        if self._config.device and locks.held(self._config.device):
+            locks.release(self._config.device)
+
+    @staticmethod
+    def wanted_by() -> str:
+        """Return the agent or issue that needs something of this command, or ""."""
+        return main_client().request("wanted")["who"]
+
+    def pause(self, seconds: float) -> str:
+        """Wait between two runs. Return who needs the board meanwhile, or ""."""
+        end = time.monotonic() + seconds
+        while not (who := self.wanted_by()) and (left := end - time.monotonic()) > 0:
+            time.sleep(min(left, 0.5))
+        return who
+
+    def make_room(self, who: str) -> str:
+        """Give everything to an agent or issue. With --wait, get it back afterwards and return "", else why the command ends."""
+        self.release()
+        if not self._wait:
+            return f"{who} needed a device or project of this command, and comes first. With --wait, it goes on afterwards."
+        try:
+            self.reserve()
+        except ToolError as exc:
+            return str(exc)
+        return ""

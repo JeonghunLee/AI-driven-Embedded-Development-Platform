@@ -5,6 +5,8 @@ memory errors, thread errors, and coverage. **An example for the CI of your own 
 
 It needs `gcc`, `make`, and `valgrind`, but no board.
 
+Ask the AI agent to run `PL-C-Check`. In a terminal, where it comes after all agents and issues:
+
 ```bash
 lnxdev-pipeline run PL-C-Check
 ```

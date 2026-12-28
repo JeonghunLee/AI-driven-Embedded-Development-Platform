@@ -21,16 +21,42 @@ from pathlib import Path
 from mcp.server.mcpserver.exceptions import ToolError
 
 from main_mcp.config import load_config
-from main_mcp.main_mcp import SOCKET, Claim
+from main_mcp.main_mcp import SOCKET, STOPS, Claim
 
 CONNECT_SECONDS = 10  # a restart by the watchdog takes less
 ANSWER_SECONDS = 10
 CHECK_SECONDS = 0.5
+STOP_SECONDS = 45  # so long an agent or an issue waits until a command has stopped; it ends writing the flash first
 TURN_SECONDS = 600  # a repeated test lets others go first between two runs, and waits this long for its next turn
+
+
+def _readable(resource: str) -> str:
+    """Return the name of a project instead of its whole path."""
+    return f"the project {Path(resource).name}" if resource.startswith("project/") else resource
+
+
+def _first(resource: str) -> str:
+    """The same at the start of a sentence."""
+    return _readable(resource).replace("the project ", "The project ", 1)
+
+
+def _how_long(claim: Claim) -> str:
+    """An agent has a lock for a time. A job has it until its end, so the time limit of its lock says nothing."""
+    since, until = (datetime.fromisoformat(text) for text in (claim.since, claim.expires_at))
+    return f"since {since.astimezone():%H:%M:%S}, until it ends" if until - since >= timedelta(hours=23) else f"until {claim.expires_at}"
 
 
 class DeviceBusy(ToolError):
     """Someone else is using the device."""
+
+
+_command = ""  # of this process
+
+
+def this_is_a_command(kind: str) -> None:
+    """Put this process behind all agents and issues. STOPS: it also stops for them, see sub_mcp/cli."""
+    global _command
+    _command = kind
 
 
 _place: ContextVar[dict | None] = ContextVar("place", default=None)  # in the waiting line, of the job in this thread
@@ -81,10 +107,11 @@ class Waiting:
     purpose: str
     since: float
     resources: list[str]
+    command: bool = False
 
     def describe(self) -> str:
         since = datetime.fromtimestamp(self.since).strftime("%H:%M:%S")
-        return f"{self.agent}: {self.purpose}, for {', '.join(self.resources)}, since {since}"
+        return f"{self.agent}: {self.purpose}, for {', '.join(map(_readable, self.resources))}, since {since}"
 
 
 @dataclass
@@ -173,7 +200,7 @@ class MainClient:
             answer = self._ask({"action": "claim", "claim": entry, "place": _place.get()})
             if answer.get("in_line"):
                 first = answer["holder"]
-                raise DeviceBusy(f"{resource} is kept for {first['agent']}, {first['purpose']!r}, which is next in the waiting line.")
+                raise DeviceBusy(f"{_first(resource)} is kept for {first['agent']}, {first['purpose']!r}, which is next in the waiting line.")
             if not answer["ok"]:
                 return Claim(**answer["holder"])
             self._claims[resource] = entry
@@ -185,7 +212,7 @@ class MainClient:
     @staticmethod
     def _entry(resource: str, holder: Holder, mcps: Iterable[str]) -> dict:
         device = load_config().devices.get(resource)
-        return {"resource": resource, **asdict(holder), "mcps": list(mcps), "equipments": device.equipments if device else []}
+        return {"resource": resource, **asdict(holder), "mcps": list(mcps), "equipments": device.equipments if device else [], "command": _command}
 
     def wait(self, resource: str, holder: Holder) -> None:
         """Take a place in the line for something that another job of this process uses."""
@@ -258,6 +285,20 @@ def main_client() -> MainClient:
         return _clients[path]
 
 
+def unregistered_user(name: str) -> str:
+    """Return the program that uses a device without the Main MCP, or "". A command in a terminal can do this."""
+    from sub_mcp.equipment import port_users  # only for a device
+
+    devices = load_config().devices
+    if name not in devices:
+        return ""
+    names = {name, *devices[name].equipments, *(other for other, entry in devices.items() if name in entry.equipments)}
+    if (known := main_client().request("status").get("pids")) is None:
+        return ""  # a Main MCP that has not been restarted since the update
+    registered = {os.getpid(), *known}
+    return port_users.unregistered_user([devices[other] for other in names if other in devices], registered)
+
+
 class LockManager:
     """What this process has reserved."""
 
@@ -295,11 +336,17 @@ class LockManager:
             )
             if job and current:
                 main_client().wait(name, holder)
-                raise DeviceBusy(f"{name} is locked by {current.holder.agent} for {current.holder.purpose!r}.")
+                raise DeviceBusy(f"{_first(name)} is locked by {current.holder.agent} for {current.holder.purpose!r}.")
             client = self._clients.setdefault(name, main_client()) if current else main_client()
-            if other := client.claim(name, holder, mcps):
-                text = f"{name} is" if other.resource == name else f"{name} uses the same hardware as {other.resource}, which is"
-                raise DeviceBusy(f"{text} locked by {other.agent} for {other.purpose!r} until {other.expires_at}.")
+            other = client.claim(name, holder, mcps)
+            if other and other.command == STOPS and not _command:
+                other = self._after_command(client, name, holder, mcps)
+            if other:
+                text = f"{_first(name)} is" if other.resource == name else f"{name} uses the same hardware as {other.resource}, which is"
+                raise DeviceBusy(f"{text} locked by {other.agent} for {other.purpose!r} {_how_long(other)}.")
+            if not current and (program := unregistered_user(name)):
+                client.release(name)
+                raise DeviceBusy(f"{name} is used by {program}, which the Main MCP does not know. End it, or start it with: lnxdev-main_mcp use {name} <command>")
             self._clients[name] = client
 
             timer = threading.Timer(timeout_seconds, self._expire, args=(name,))
@@ -309,6 +356,22 @@ class LockManager:
             self._held[name] = _Held(holder, timer, job)
             timer.start()
             return holder
+
+    @staticmethod
+    def _after_command(client: MainClient, name: str, holder: Holder, mcps: Iterable[str]) -> Claim | None:
+        """Wait until a command in a terminal has stopped. The Main MCP has told it to."""
+        mine = _place.set({"place": uuid.uuid4().hex, "since": time.time()}) if not _place.get() else None
+        deadline = time.monotonic() + STOP_SECONDS
+        try:
+            while (other := client.claim(name, holder, mcps)) and other.command == STOPS and time.monotonic() < deadline:
+                time.sleep(0.2)
+            return other
+        finally:
+            if mine:
+                place = _place.get()
+                _place.reset(mine)
+                with contextlib.suppress(ToolError):
+                    client.leave(place["place"])
 
     def release(self, name: str) -> None:
         with self._mutex(name):

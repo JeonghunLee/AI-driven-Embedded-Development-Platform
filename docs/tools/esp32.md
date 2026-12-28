@@ -80,12 +80,12 @@ flowchart LR
 
 3. Run the pipelines.
 
-    | Goal | Command |
+    | Goal | MCP tool of the AI agent |
     |---|---|
-    | **Test without hardware** | `lnxdev-pipeline run PL-Sim-ESP32` |
-    | The same with IDs: `CI_ID`, `CD_ID`, `CT_ID` | `lnxdev-pipeline run PL-Sim-ESP32-Full` |
-    | Test the real board, after the approval of the user | `lnxdev-pipeline run PL-ESP32 --approved` |
-    | Only the JTAG tests, without a new firmware | `lnxdev-board-test run "CT-JTAG-*" --fixture-mode hil --approved` |
+    | **Test without hardware** | `run_pipeline("PL-Sim-ESP32")` |
+    | The same with IDs: `CI_ID`, `CD_ID`, `CT_ID` | `run_pipeline("PL-Sim-ESP32-Full")` |
+    | Test the real board, after the approval of the user | `run_pipeline("PL-ESP32")` |
+    | Only the JTAG tests, without a new firmware | `run_test("CT-JTAG-*", fixture_mode="hil")` |
 
 The first build takes about a minute.
 
@@ -95,9 +95,7 @@ The first build takes about a minute.
 
 `BD-ESP32-S3` has no JTAG adapter. Its firmware goes through the same USB cable as its log: **esptool** of Espressif talks to a small program that is always in the chip.
 
-```bash
-lnxdev-pipeline run PL-ESP32-S3 --approved      # CI, CD, and CT
-```
+An AI agent runs CI, CD, and CT with `run_pipeline("PL-ESP32-S3")`, after your approval.
 
 | | `BD-ESP32` | `BD-ESP32-S3` |
 |---|---|---|
@@ -133,7 +131,7 @@ Everything that belongs to a board has the same name after its [two letters](../
 | | Virtual | Real |
 |---|---|---|
 | Board in `devices.toml` | `BD-Sim-ESP32` | `BD-ESP32` |
-| Pipeline | `lnxdev-pipeline run PL-Sim-ESP32` | `lnxdev-pipeline run PL-ESP32` |
+| Pipeline | `run_pipeline("PL-Sim-ESP32")` | `run_pipeline("PL-ESP32")` |
 | OpenOCD | - | `mcp/configs/BD-ESP32.cfg` |
 | Approval | Not needed | Needed before every job that flashes or resets |
 
@@ -193,10 +191,10 @@ They are in `~/workspace/mcp/tools/`, so nothing is installed into the system.
 
 `PL-ESP32-Check` is only CT: it tests the board without building and **without writing the flash**. One run takes about 10 seconds, so it can repeat often.
 
-```bash
-lnxdev-pipeline run PL-ESP32-Check --approved                             # once
-lnxdev-pipeline run PL-ESP32-Check --approved --repeat 20 --interval 5    # to find a rare failure
-```
+| Goal | How |
+|---|---|
+| Once | The AI agent: `run_pipeline("PL-ESP32-Check")` |
+| **Find a rare failure** | The AI agent: `delegate_work("PL-ESP32-Check", repeat=20)`, or a [GitHub issue](repeat-tests.md) with `runs:100` |
 
 | Step | Pause before | What it proves |
 |---|---|---|
@@ -242,9 +240,7 @@ Two more checks are steps of the pipeline `PL-ESP32`, because they need the firm
 
 Some things only the chip itself can test. So the test starts them with a text on the UART, such as `!test wifi`, and reads the result. They need no wires except those of USB-JTAG and USB-UART.
 
-```bash
-lnxdev-board-test run "CT-ESP32-*" --fixture-mode hil --approved
-```
+An AI agent runs them with `run_test("CT-ESP32-*", fixture_mode="hil")`, after your approval.
 
 | CT_ID | Checks | Result on 2026-12-26, if no other date is named |
 |---|---|---|

@@ -6,13 +6,15 @@ takes HDMI out, and checks the rest from the circuit to the files for the factor
 
 It needs KiCad and ngspice, and the board of TI: `bash scripts/setup_pcb_tools.sh copper boards`. The files belong to TI: do not publish them.
 
+Ask the AI agent to run `PL-PCB-AM62A7`. In a terminal, where it comes after all agents and issues:
+
 ```bash
 lnxdev-pipeline run PL-PCB-AM62A7
 ```
 
 ## Steps
 
-Board: `BD-AM62A7`, the EVM of TI, only as files (`HW-AM62A7-001`, and the own `HW-AM62A7-002`). No board is needed. One after another; a step that fails ends the run.
+Board: `BD-AM62A7`, the EVM of TI, only as files (`HW-PCB-AM62A7-001`, and the own `HW-PCB-AM62A7-CUSTOM-001`). No board is needed. One after another; a step that fails ends the run.
 
 | Step | What it does | ID |
 |---|---|---|

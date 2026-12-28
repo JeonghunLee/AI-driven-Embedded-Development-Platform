@@ -5,6 +5,8 @@ A mistake in the diagram ends the run, because the later steps would only repeat
 
 It needs KiCad, ngspice, and Gerbv, and for the tracks FastHenry and FastCap (`bash scripts/setup_pcb_tools.sh`).
 
+Ask the AI agent to run `PL-PCB-Check`. In a terminal, where it comes after all agents and issues:
+
 ```bash
 lnxdev-pipeline run PL-PCB-Check
 ```

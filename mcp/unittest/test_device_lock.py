@@ -126,7 +126,7 @@ def test_pins_that_a_board_drives(connect, tmp_path):
 
 def test_board_and_its_equipment_are_one_hardware(connect, tmp_path):
     (tmp_path / "pytest.test_equipments.ftdi.toml").write_text(
-        '[equipment.ft2232]\nusb_id = "0403:6010"\n[equipment.ft2232.input_only_pins]\nADBUS2 = "TDO"\n'
+        '[equipment.ft2232]\nusb_id = "0403:ffff"\n[equipment.ft2232.input_only_pins]\nADBUS2 = "TDO"\n'
     )
     config = tmp_path / "devices.toml"
     for board in ("board-a", "board-b"):
@@ -177,7 +177,7 @@ def test_one_agent_for_each_project(connect, tmp_path):
             assert not (await lock(codex, "project-main")).is_error
             assert "locked by codex" in (await lock(claude, "project-main")).content[0].text
             for refused in (await build(claude), await claude.call_tool("run_pipeline", {"pipeline": "app"})):
-                assert refused.is_error and "reserved by codex for 'test'" in refused.content[0].text
+                assert refused.is_error and "by codex for 'test'" in refused.content[0].text
             assert not (await build(codex)).is_error
             assert (await unlock(claude, "project-main")).is_error
             assert not (await unlock(codex, "project-main")).is_error

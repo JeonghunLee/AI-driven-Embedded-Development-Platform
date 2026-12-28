@@ -1,7 +1,7 @@
 # Pipeline Runner
 
 A pipeline connects **at least two steps**, runs them one after another, and reports the result. Repeating it is an option.
-One test, also repeated, is not a pipeline: use `lnxdev-board-test run CT-UART-001 --repeat 10`.
+One test, also repeated, is not a pipeline: the AI agent uses `run_test` for it.
 
 Each pipeline has its own folder, so that everyone can manage it separately:
 
@@ -17,7 +17,7 @@ pipeline_runner/
     └── README.md          # what it is for
 ```
 
-Run it with `lnxdev-pipeline run PL-A`, and see all of them with `lnxdev-pipeline list`.
+The AI agent runs it with `run_pipeline` or `delegate_work`, and lists all of them with `get_pipelines`. The command `lnxdev-pipeline run PL-A` is only for a quick try: it comes after all agents and issues.
 
 ## Rules
 

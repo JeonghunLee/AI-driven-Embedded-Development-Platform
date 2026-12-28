@@ -104,7 +104,7 @@ flowchart LR
     | **`about 3 s left`** | The rest of this run. It is shown only after 5 earlier runs that passed, see [Time Estimates](queue.md#time-estimates) |
     | `all runs about 18 s` | The rest of all runs that were started together |
 
-In a terminal, `lnxdev-main_mcp status` shows the same status, and [`lnxdev-main_mcp use`](device-locks.md#use-from-a-terminal) reserves a device for a command. How to find all programs and read their status is in [Find Them](../workspace.md#find-them).
+In a terminal, `lnxdev-main_mcp status` shows the same status, and [`lnxdev-main_mcp use`](device-locks.md#use-from-a-terminal) reserves a device or a project for a command. How to find all programs and read their status is in [Find Them](../workspace.md#find-them).
 
 ### Read a Stored Log
 
@@ -142,8 +142,9 @@ The report names the errors. `get_job_log` shows everything that was stored, als
 | **[Waiting line](queue.md#who-gets-a-device)** | Pipelines, tests, and the Sub Agent wait for a device in the order in which they came; the start of the next one is estimated |
 | [Time estimate](queue.md#time-estimates) | How long a run already lasts, and how long it still takes, from at least 5 earlier runs |
 | Local LLM | The only [queue for jobs](local-llm.md), `fifo` or `priority` |
-| [One agent for each project](#one-agent-for-each-project) | Reserved with `lock_device`; builds and pipelines of other agents are refused |
+| [One job for each project](device-locks.md#three-ways-in-one-lock) | Reserved like a board while it is built and flashed, for agents, commands, and GitHub issues alike |
 | **[Monitor MCP](monitor.md#monitor-mcp)** | Checks the Sub MCPs, tools, cables, and runs all the time |
+| **[CLI MCP](device-locks.md#commands-come-last)** | Commands in a terminal come last, and stop when an agent or an issue needs their device |
 
 !!! abstract "Status, waiting line, and queue"
     | Term | Meaning |
@@ -204,13 +205,14 @@ flowchart LR
     MAIN --- E["Equipment MCP <br/> one for each instrument"]
     MAIN --- L["Local LLM MCP"]
     MAIN --- G["Monitor MCP <br/> checks the others"]
+    MAIN --- C["CLI MCP <br/> commands in a terminal"]
 
     classDef entry fill:#1c7ed633,stroke:#1c7ed6,stroke-width:2px
     classDef focus fill:#f08c0033,stroke:#f08c00,stroke-width:4px,font-weight:bold
     classDef mcp fill:#7048e833,stroke:#7048e8,stroke-width:2px
     class AG,SSH entry
     class MAIN focus
-    class B,P,T,D,E,L,G mcp
+    class B,P,T,D,E,L,G,C mcp
 ```
 
 | What the Main MCP should know | Today |

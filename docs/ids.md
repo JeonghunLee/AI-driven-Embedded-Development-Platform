@@ -76,7 +76,7 @@ flowchart LR
     | **`CT-`** | `CT_ID` | `CT-UART-001` |
     | **`DV-`** | `DV_ID` | `DV-ERC-001` |
     | **`BD-`** | `BOARD_ID` | `BD-ESP32`; a virtual board is `BD-Sim-...` |
-    | **`HW-`** | `HW_ID` | `HW-FILTER-001` |
+    | **`HW-`** | `HW_ID` | `HW-PCB-FILTER-001` |
     | **`BG-`** | `BUG_ID` | `BG-UART-001` |
     | **`PT-`** | `PATCH_ID` | `PT-UART-001` |
 
@@ -95,7 +95,7 @@ flowchart LR
 | | **CD_ID** | One board, and the `CI_ID` whose build it gets | **Deploy and flash** with its [flash settings](pipeline/cd.md#flash-settings-of-a-cd_id), also an older build to go back | `CD-ESP32-001` |
 | | **CT_ID** | One test of a **board** with [pytest](pytest_framework.md), or a group of them | **Check** one function of the board, with `mock` or `hil` | `CT-UART-001` |
 | | **DV_ID** | One test of a **design** with pytest, or a group of them: a circuit board (PCB), or the logic of an FPGA | **Check** one property of the design, before a board exists | `DV-ERC-001` |
-| **What is tested** | **HW_ID** | One **version** of a hardware design: the PCB of a board, a module such as a filter, or the logic of an FPGA | **Improve** a design step by step, and compare its versions | `HW-AM62A7-001` |
+| **What is tested** | **HW_ID** | One **version** of a hardware design: the PCB of a board, a module such as a filter, or the logic of an FPGA | **Improve** a design step by step, and compare its versions | `HW-PCB-AM62A7-001` |
 | | **BOARD_ID** | The name of a **whole** board, real or virtual, in `devices.toml`. It has one or several `HW_ID`s | **Keep together** what its jobs share: builds, bugs, patches, reports, and captures | `BD-ESP32` |
 | **Record** | **RUN_ID** | One job that was started: its time, and what ran. All its repetitions belong to it | **Ask** for its result, and find it again later | `20260115-100000-PL-hello` |
 | | **BUG_ID** | A problem that has to be fixed, written **after the analysis** of a failed `CT_ID` or `DV_ID` | **Keep** what fails, where in the source, and why, until it is fixed | `BG-UART-001` |
@@ -136,7 +136,7 @@ flowchart LR
     | Started by | What happens |
     |---|---|
     | `delegate_work`, `collect_logs` | Wait in the line of the board |
-    | `lnxdev-pipeline`, `lnxdev-board-test` | Wait only with `--wait <seconds>`, otherwise they are refused |
+    | `lnxdev-pipeline`, `lnxdev-board-test` | Wait only with `--wait <seconds>`, [behind all others](tools/device-locks.md#commands-come-last), otherwise they are refused |
     | A GitHub issue | See [GitHub Issue-driven Workflow](tools/repeat-tests.md) |
 
 The folder of a job has only files, and the files of each repetition start with its number:
@@ -250,14 +250,14 @@ The name of a test starts with its kind:
 | ID | Defined in | Run it | Label of an issue | Published results |
 |---|---|---|---|---|
 | **ISSUE_ID** | GitHub gives the number | The label `test:repeat` starts what the issue asks for | - | A comment in the issue |
-| **PIPELINE_ID** | The folder in `mcp/pipeline_runner/` | `lnxdev-pipeline run PL-hello` | `pipeline:` | [Pipeline Results](tests/pipeline-results.md) |
-| **CI_ID** | `mcp/pipeline_runner/ci_cd_ids.toml` | `lnxdev-pipeline run CI-HELLO-001` | `ci:` | [CI/CD Results](tests/ci-cd-results.md) |
-| **CD_ID** | The same file | `lnxdev-pipeline run CD-HELLO-001` | `cd:` | [CI/CD Results](tests/ci-cd-results.md) |
-| **CT_ID** | The marker of a test in `mcp/pytest/` | `lnxdev-board-test run CT-UART-001` | `id:` | [CT Results](tests/pytest-results.md) |
-| **HW_ID** | `mcp/pipeline_runner/hw_ids.toml` | With its tests: `lnxdev-board-test run "DV-*"`, or `lnxdev-pipeline run PL-PCB-Check` | `hw:` | [Hardware Results](tests/hardware-results.md) |
+| **PIPELINE_ID** | The folder in `mcp/pipeline_runner/` | `run_pipeline("PL-hello")` | `pipeline:` | [Pipeline Results](tests/pipeline-results.md) |
+| **CI_ID** | `mcp/pipeline_runner/ci_cd_ids.toml` | `build_project("CI-HELLO-001")` | `ci:` | [CI/CD Results](tests/ci-cd-results.md) |
+| **CD_ID** | The same file | `run_pipeline("CD-HELLO-001")` | `cd:` | [CI/CD Results](tests/ci-cd-results.md) |
+| **CT_ID** | The marker of a test in `mcp/pytest/` | `run_test("CT-UART-001")` | `id:` | [CT Results](tests/pytest-results.md) |
+| **HW_ID** | `mcp/pipeline_runner/hw_ids.toml` | With its tests: `run_test("DV-*")`, or `run_pipeline("PL-PCB-Check")` | `hw:` | [Hardware Results](tests/hardware-results.md) |
 | **BOARD_ID** | `mcp/configs/devices.toml`; for a board that you do not have or that is not built yet, `board` in `hw_ids.toml` | - | - | [All Servers](tests/remote-server.md) |
 | **RUN_ID** | The server gives it at the start | Returned by `run_test`, `run_pipeline`, `build_project`, and `delegate_work` | - | Its own page |
-| **DV_ID** | The marker of a test in `mcp/pytest/` | `lnxdev-board-test run DV-ERC-001` | With its `HW_ID` | [Hardware Results](tests/hardware-results.md) |
+| **DV_ID** | The marker of a test in `mcp/pytest/` | `run_test("DV-ERC-001")` | With its `HW_ID` | [Hardware Results](tests/hardware-results.md) |
 | **BUG_ID** | Written after the analysis of a failed `CT_ID` or `DV_ID` | `report_bug`, `get_bugs` | `bug:` | [Patch Results](tests/patch-results.md); the answer to an issue names it |
 | **PATCH_ID** | Written for a `BUG_ID` | `propose_patch`, `apply_patch`, `update_patch`; for you, `lnxdev-patch` | `patch:`, to test it again | [Patch Results](tests/patch-results.md) |
 
@@ -280,13 +280,13 @@ The folders of the workspace have the same names:
     │   ├── <RUN_ID>/run-001-test-<CT_ID>.json
     │   ├── builds/<CI_ID>/<commit>/        # CD_ID takes the build from here
     │   ├── bugs/<BUG_ID>/
-    │   └── patches/<PATCH_ID>/
-    ├── no-board/                           # jobs without a board; inside as above
-    └── hw/<HW_ID>/<RUN_ID>/                # design verification, for each version
+    │   ├── patches/<PATCH_ID>/
+    │   └── hw/<HW_ID>/<RUN_ID>/            # design verification: each version of a design in this board
+    └── no-board/                           # jobs without a board; inside as above
 ```
 
-!!! question "Why designs are separate"
-    A design has no firmware, no UART, and no lock. It has versions instead. A board has builds, bugs, and patches that all its jobs share.
+!!! question "Why designs have a folder of their own below the board"
+    They belong to the board, also before it is built. But a design has no firmware, no UART, and no lock. It has versions instead. A board has builds, bugs, and patches that all its jobs share.
 
 ## Questions
 
@@ -316,7 +316,7 @@ The folders of the workspace have the same names:
     | **Checks** | A **board** that runs, real or virtual | A **design** that is still a file: PCB, circuit, or the logic of an FPGA |
     | Stage | Continuous Testing, after CI and CD | Design Verification, before a board exists |
     | `mock` and `hil` | Both | Only files, so no board |
-    | From a GitHub issue | CT Request | Hardware Request, with the `HW_ID` of the design |
+    | From a GitHub issue | CT Request | HW Request, with the `HW_ID` of the design |
 
     Both are tests with pytest and run with the same commands. So the commands and stored results have one name for both: `--test-id`, `$TEST_ID`, and `test_id`.
 

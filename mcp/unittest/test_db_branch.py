@@ -571,6 +571,7 @@ def test_older_pipelines_and_boards_get_their_letters(monkeypatch):
         ("| PIPELINE_ID | Board-ESP32 |", "| PIPELINE_ID | PL-ESP32 |"), ("| **Target Board** | Board-ESP32 |", "| **BOARD_ID** | BD-ESP32 |"),
         ('"pipeline": "Board-ESP32"', '"pipeline": "PL-ESP32"'), ('"board": "HIL Board-ESP32"', '"board": "HIL BD-ESP32"'),
         ("sim-1 (virtual), Sim-ESP32", "BD-Sim-1 (virtual), BD-Sim-ESP32"), ("Board-ESP32-S3 and Mock-Tests", "BD-ESP32-S3 and PL-Mock-Tests"),
+        ("| HW_ID | HW-AM62A7-002, HW-FIFO-001 |", "| HW_ID | HW-PCB-AM62A7-CUSTOM-001, HW-RTL-FIFO-001 |"), ("BD-ESP32-S3-Own (only its design)", "BD-ESP32-S3-Custom (only its design)"),
         ("[JSON](20260101-100000-Board-ESP32.json)", "[JSON](20260101-100000-Board-ESP32.json)"), ("| Execution ID | 20260101-100000-hello |", "| Execution ID | 20260101-100000-hello |"),
     ):
         assert ids_of_today(old) == new and ids_of_today(new) == new
@@ -905,7 +906,7 @@ def test_version_links_to_github(tmp_path, monkeypatch):
 
 
 def test_hardware_results_name_the_version(tmp_path, monkeypatch):
-    """The newest result of each test counts for its design. Tests with mock, and calculations without a design, do not belong to one."""
+    """The newest result of each test counts for its design. Tests with mock do not belong to one, and calculations without a design have their own row."""
     monkeypatch.chdir(tmp_path)
     monkeypatch.syspath_prepend(Path(__file__).parents[2] / "scripts")
     from add_results import hw_parts
@@ -917,20 +918,41 @@ def test_hardware_results_name_the_version(tmp_path, monkeypatch):
     jobs = [
         result(1, DV_ERC_001=("mock", 1, "HW-APP-001"), DV_DRC_001=("mock", 1, "HW-APP-001")),
         result(2, DV_ERC_001=("mock", 0, "HW-APP-001"), DV_SIM_001=("mock", 0)),
-        result(3, CT_UART_002=("hil", 0, "HW-APP-002", "HW-FILTER-001"), CT_UART_001=("mock", 0, "HW-APP-002")),
+        result(3, CT_UART_002=("hil", 0, "HW-APP-002", "HW-PCB-FILTER-001"), CT_UART_001=("mock", 0, "HW-APP-002")),
     ]
-    parts = hw_parts(jobs, {}, {"s": {"system": [["OS", "Linux"]], "interfaces": [], "equipment": [], "settings": [["Board: board-a", "hw_ids", "HW-APP-002, HW-FILTER-001", ""], ["Board: board-a", "target", "real board", ""]]}})
-    second, module, first = parts["continuous-table"].splitlines()[2:5]
+    parts = hw_parts(jobs, {}, {"s": {"system": [["OS", "Linux"]], "interfaces": [], "equipment": [], "settings": [["Board: board-a", "hw_ids", "HW-APP-002, HW-PCB-FILTER-001", ""], ["Board: board-a", "target", "real board", ""]]}})
+    second, module, alone, first = parts["continuous-table"].splitlines()[2:6]
+    assert alone.startswith("| 2026-01-02 10:00 | - | **[No design](s/20260102-100000-t.md)** | - | - | passed, 1 of 1 | - | - | **1** |")
     assert first.startswith("| 2026-01-02 10:00 | Not in a board yet | **[HW-APP-001](s/20260102-100000-t.md)** | passed, 1 of 1 | **failed**, 0 of 1 | - | - | - | **3** | [db_result_00](remote-server.md#manage-servers) |")
     assert second.startswith("| 2026-01-03 10:00 | board-a | **[HW-APP-002](s/20260103-100000-t.md)** | - | - | - | - | passed, 1 of 1 | **1** |")
-    assert module.startswith("| 2026-01-03 10:00 | board-a | **[HW-FILTER-001](s/20260103-100000-t.md)** | - | - | - | - | passed, 1 of 1 | **1** |")  # a board has several designs
-    assert len(parts["recent-table"].splitlines()) == 6 and "| **failed** | 0 of 2 |" in parts["recent-table"]
-    assert "| board-a | **[HW-FILTER-001](s/20260103-100000-t.md)** | [CT-UART-002](s/20260103-100000-t.md#ct-uart-002) | **passed** | 1 of 1 |" in parts["recent-table"]
+    assert module.startswith("| 2026-01-03 10:00 | board-a | **[HW-PCB-FILTER-001](s/20260103-100000-t.md)** | - | - | - | - | passed, 1 of 1 | **1** |")  # a board has several designs
+    assert len(parts["recent-table"].splitlines()) == 7 and "| **failed** | 0 of 2 |" in parts["recent-table"]
+    assert "| board-a | **[HW-PCB-FILTER-001](s/20260103-100000-t.md)** | [CT-UART-002](s/20260103-100000-t.md#ct-uart-002) | **passed** | 1 of 1 |" in parts["recent-table"]
     assert "no results" in hw_parts([], {}, {})["continuous-table"]
     (tmp_path / "mcp" / "pipeline_runner").mkdir(parents=True)
     (tmp_path / "mcp" / "pipeline_runner" / "hw_ids.toml").write_text('[HW-APP-001]\nboard = "BD-APP"\n')  # an EVM: built by somebody else
     parts = hw_parts(jobs, {}, {})
     assert "| BD-APP (only its design) | **[HW-APP-001](" in parts["continuous-table"]
+
+
+def test_ct_results_have_no_checks_of_a_design(monkeypatch):
+    """A DV_ID reads only files, so it says nothing about a board. It is in Hardware Results, also when it has ended before its test."""
+    monkeypatch.syspath_prepend(Path(__file__).parents[2] / "scripts")
+    from add_results import hw_parts, result_parts
+
+    def result(day, test_id, failed, **tests):
+        return {"run_id": f"2026010{day}-100000-t", "server": "s", "board": "none", "pipeline": f"PL-{day}", "db_branch": "db_result_00", "kind": "test" if test_id else "pipeline", "test_id": test_id,
+                "statistics": {"runs": 1, "failed_runs": failed}, "tests": {name.replace("_", "-"): {"mode": "mock", "passed": not bad, "failed": bad} for name, bad in tests.items()}}  # fmt: skip
+
+    jobs = [
+        result(1, "DV-SIM-001", 0, DV_SIM_001=0), result(2, "DV-SIM-002", 1), result(3, None, 1, DV_SIM_003=1),
+        result(4, None, 1, DV_SIM_004=1, CT_UART_001=0), result(5, "CT-UART-002,DV-SIM-005", 1, DV_SIM_005=1, CT_UART_002=0), result(6, "CT-UART-003", 1),
+    ]  # fmt: skip
+    ct, hw = result_parts(jobs, "test", {}, {}), hw_parts(jobs, {}, {})
+    assert "DV-" not in "".join(ct.values()) and [day for day in range(1, 7) if f"2026010{day}-100000-t" in ct["recent-table"]] == [4, 5, 6]
+    assert ct["recent-table"].count("| **passed** | 0 of 1 |") == 2 and "| **failed** | 1 of 1 |" in ct["recent-table"]  # only the DV_ID had failed
+    assert [number for number in range(1, 6) if f"[DV-SIM-00{number}]" in hw["recent-table"]] == [1, 2, 3, 4, 5]
+    assert "**failed**, 1 of 5" in hw["continuous-table"]
 
 
 def test_older_results_get_the_name_of_today(tmp_path, monkeypatch):

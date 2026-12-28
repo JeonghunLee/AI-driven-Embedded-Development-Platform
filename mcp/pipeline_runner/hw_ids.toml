@@ -1,4 +1,5 @@
 # HW_ID: each version of a hardware design: a circuit board (PCB), a module such as a filter, or the logic of an FPGA. The number is the version: a better design gets the next one.
+# Its name begins with its kind: HW-PCB-<name>-<number> for a circuit board, HW-RTL-<name>-<number> for the logic of an FPGA. CUSTOM is a design of your own, made from the board of another company.
 #
 #   description  what it is
 #   board        the BOARD_ID of the board that this design belongs to: choose the name before the board is built. The next version keeps it. An evaluation board (EVM) has one too, and an own board made from it gets another one
@@ -6,44 +7,44 @@
 #   based_on     the HW_ID that it was made from; leave it out for the first version
 #   tests        the tests that verify this design: DV-ERC-*, DV-DRC-*, DV-SIM-*, DV-RTL-*. If several versions have the same test, the newest one gets the result
 #
-# Results are in result/hw/<HW_ID>/, so the versions can be compared. Never change an old version: add a new one.
+# Results are in result/<BOARD_ID>/hw/<HW_ID>/, so the versions can be compared. Never change an old version: add a new one.
 # A real board names all designs in it with hw_ids in devices.toml, so its tests belong to these designs.
 
-[HW-FILTER-001]
+[HW-PCB-FILTER-001]
 description = "Low-pass filter, the small example in mcp/pytest/test_tools/pcb/filter"
 board = "BD-Filter"
 tests = ["DV-ERC-001", "DV-DRC-001", "DV-DRC-002", "DV-DRC-003", "DV-DRC-004", "DV-DRC-005", "DV-SIM-001", "DV-SIM-003", "DV-SIM-004"]
 
-[HW-AM62A7-001]
+[HW-PCB-AM62A7-001]
 description = "EVM SK-AM62A-LP of TI for the AM62A7, as TI publishes it: the start of an own design"
 board = "BD-AM62A7"
 tests = ["DV-DRC-006", "DV-DRC-008", "DV-ERC-002", "DV-SIM-010", "DV-SIM-011"]
 
-[HW-AM62A7-002]
-description = "Own board, made from the EVM of TI for the AM62A7"
-board = "BD-AM62A7-Own"
-based_on = "HW-AM62A7-001"
+[HW-PCB-AM62A7-CUSTOM-001]
+description = "Custom board of our own, made from the EVM of TI for the AM62A7"
+board = "BD-AM62A7-Custom"
+based_on = "HW-PCB-AM62A7-001"
 changes = "Without HDMI: 47 parts less"
 tests = ["DV-DRC-007", "DV-DRC-009", "DV-DRC-010", "DV-DRC-011"]
 
-[HW-ESP32S3-001]
+[HW-PCB-ESP32S3-001]
 description = "EVM ESP32-S3-DevKitC-1 v1.1 of Espressif, as Espressif publishes it: the start of an own design"
 board = "BD-ESP32-S3"
 tests = ["DV-DRC-012"]
 
-[HW-ESP32S3-002]
-description = "Own board with an ESP32-S3, made from the EVM of Espressif"
-board = "BD-ESP32-S3-Own"
-based_on = "HW-ESP32S3-001"
+[HW-PCB-ESP32S3-CUSTOM-001]
+description = "Custom board of our own with an ESP32-S3, made from the EVM of Espressif"
+board = "BD-ESP32-S3-Custom"
+based_on = "HW-PCB-ESP32S3-001"
 changes = "Only the USB port of the chip: without the USB-UART chip and its port 21 parts less, and the capacitor C15 at the 5 V is mounted"
 tests = ["DV-ERC-003", "DV-DRC-013", "DV-DRC-014", "DV-SIM-012"]
 
-[HW-PWM-001]
+[HW-RTL-PWM-001]
 description = "PWM in an FPGA, the small example in mcp/pytest/test_tools/fpga/pwm.v"
 board = "BD-FPGA"
 tests = ["DV-RTL-001"]
 
-[HW-FIFO-001]
+[HW-RTL-FIFO-001]
 description = "FIFO between an FT2232H and an FPGA, in mcp/pytest/test_tools/fpga/fifo_link.v"
 board = "BD-FPGA"
 tests = ["DV-RTL-002", "DV-RTL-003", "DV-RTL-004", "DV-RTL-005"]

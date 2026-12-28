@@ -30,7 +30,7 @@ flowchart LR
     | Step | Who does it |
     |---|---|
     | 1. Find the issue | `lnxdev-mcp-issues` on the server asks GitHub every 10 minutes. No AI agent and no SSH is needed |
-    | **2. Take the request** | The **Main MCP** registers the issue and gives the board. If another job uses the board, a pipeline is tried again after 10 minutes, and a test waits for its instrument up to 10 minutes |
+    | **2. Take the request** | The **Main MCP** registers the issue and gives the board. If another job uses the board, the issue gets a [waiting message](#the-server-is-busy) and is tried again after 10 minutes. For an instrument or a project it waits up to 10 minutes |
     | 3. Build, flash, test | The Pipeline Runner |
     | **4. Show status and result** | The **Main MCP**: `get_job_status` and `get_job_results` show this job to every agent |
     | 5. Answer | The Main MCP keeps the answer until GitHub has it: a comment and a label. Failures are summarized by the local LLM |
@@ -67,32 +67,32 @@ flowchart LR
 
 <br/>
 
-The five forms ask for different [IDs](../ids.md#all-ids), and each one has only its own choices:
+The five forms ask for different [IDs](../ids.md#all-ids), and each one has only its own choices. **PL** means pipeline, **HW** hardware design, and **PT** patch, see [all letters](../specification/issue-forms.md#fields):
 
 | Form | You choose | Example | The answer has |
 |---|---|---|---|
 | **CI/CD Request** | One **CI_ID**, one **CD_ID**, or both | Does the source still build, and does it start on the board? | **CI / CD**: the kept build, and which build is on the board |
 | **CT Request** | One **CT_ID** or a group, `mock` or `hil` | Is the UART right in 100 of 100 runs? | The failure rate |
-| **Pipeline Request** | One **PIPELINE_ID**. Its steps, tests, and board are fixed | Does the firmware still build, start, and pass its tests? | **CI / CD**: each `CI_ID` and `CD_ID` with its result, build, and time. **CT**: each `CT_ID`. **Steps**: the result of all steps |
-| **Hardware Request** | One **HW_ID**. All its `DV_ID`s run | Is this version of the design right? | **Hardware Summary**: how many checks have passed. **DV**: each `DV_ID` with its pictures |
-| **Patch Request** | One **PATCH_ID** or **BUG_ID** | Does the patch help? Is the bug still there? | **Patch Summary**: the state, and how often the test failed before and now |
+| **PL Request** | One **PIPELINE_ID**. Its steps, tests, and board are fixed | Does the firmware still build, start, and pass its tests? | **CI / CD**: each `CI_ID` and `CD_ID` with its result, build, and time. **CT**: each `CT_ID`. **Steps**: the result of all steps |
+| **HW Request** | One **BOARD_ID** with one of its **HW_ID**s. All `DV_ID`s of this design run | Is this version of the design right? | **Hardware Summary**: how many checks have passed. **DV**: each `DV_ID` with its pictures |
+| **PT Request** | One **PATCH_ID** or **BUG_ID** | Does the patch help? Is the bug still there? | **Patch Summary**: the state, and how often the test failed before and now |
 
 !!! note "Which CI_ID and CD_ID does a pipeline have?"
     The table in the form lists the `CI_ID`, `CD_ID`, `CT_ID`, and `DV_ID` of each pipeline. A `-` means that its steps have no IDs: it builds and tests with commands of its own, and the answer then has no part CI / CD.
 
-!!! info "Hardware Request: files, not boards"
+!!! info "HW Request: files, not boards"
     The [checks of a design](../hardware/overview.md) read its files in the repository, so they need no board and no entry in the settings. One run is usually enough. For a real board, use the CT Request.
 
-    `PL-PCB-Check`, `PL-PCB-AM62A7`, and `PL-PCB-ESP32S3` (from the circuit to the files for the factory) and `PL-FPGA-Check` have several steps, so they are in the Pipeline Request.
+    `PL-PCB-Check`, `PL-PCB-AM62A7`, and `PL-PCB-ESP32S3` (from the circuit to the files for the factory) and `PL-FPGA-Check` have several steps, so they are in the PL Request.
 
-!!! info "Patch Request: the same test again"
+!!! info "PT Request: the same test again"
     | Step | What the server does |
     |---|---|
     | 1. Find the bug | It reads its own record of the `BUG_ID`. Another server does not have it |
     | 2. Run | **The same pipeline** that has found the bug, if it is in `pipelines`, or only its tests. The mode is the same, and without another choice also the number of runs |
     | 3. Answer | Whether the bug is still there. Only IDs and numbers: the texts about the source stay on the server |
 
-!!! danger "A Patch Request approves and applies nothing"
+!!! danger "A PT Request approves and applies nothing"
     Everybody can write an issue, so only the owner of the server approves a patch, with `lnxdev-patch approve`. The server tests the source that it has: apply the patch first. An AI agent then uses the `RUN_ID` of the answer to [verify the patch](../code-modification/approval.md).
 
 All of them also have the server, the number of runs, and the pause. For CI, CD, and tests together, choose a pipeline. An issue with the labels of several forms is not started, and the server answers why.
@@ -179,15 +179,15 @@ Each server looks for its own issues. A new one, here `Server-Lab`, needs a name
 
 <br/>
 
-The title of a request is short: only its ID, such as `[CT-REQUEST] CT-UART-001` or `[PIPELINE-REQUEST] PL-hello`. The labels have the ID, the mode, the number of runs, and the result. So the search of GitHub finds each request:
+The title of a request is short: only its ID, such as `[CT-REQUEST] CT-UART-001` or `[PL-REQUEST] PL-hello`. The labels have the ID, the mode, the number of runs, and the result. So the search of GitHub finds each request:
 
 | Find | Search |
 |---|---|
 | **All CT requests** | [`is:issue label:ct-request`](https://github.com/JeonghunLee/AI-driven-Embedded-Development-Platform/issues?q=is%3Aissue+label%3Act-request) |
-| **All pipeline requests** | [`is:issue label:pipeline-request`](https://github.com/JeonghunLee/AI-driven-Embedded-Development-Platform/issues?q=is%3Aissue+label%3Apipeline-request) |
+| **All PL requests** | [`is:issue label:pl-request`](https://github.com/JeonghunLee/AI-driven-Embedded-Development-Platform/issues?q=is%3Aissue+label%3Apl-request) |
 | All CI/CD requests | [`is:issue label:ci-cd-request`](https://github.com/JeonghunLee/AI-driven-Embedded-Development-Platform/issues?q=is%3Aissue+label%3Aci-cd-request) |
-| All hardware requests | [`is:issue label:hardware-request`](https://github.com/JeonghunLee/AI-driven-Embedded-Development-Platform/issues?q=is%3Aissue+label%3Ahardware-request) |
-| All patch requests | [`is:issue label:patch-request`](https://github.com/JeonghunLee/AI-driven-Embedded-Development-Platform/issues?q=is%3Aissue+label%3Apatch-request) |
+| All HW requests | [`is:issue label:hw-request`](https://github.com/JeonghunLee/AI-driven-Embedded-Development-Platform/issues?q=is%3Aissue+label%3Ahw-request) |
+| All PT requests | [`is:issue label:pt-request`](https://github.com/JeonghunLee/AI-driven-Embedded-Development-Platform/issues?q=is%3Aissue+label%3Apt-request) |
 | One CT_ID | [`is:issue in:title "CT-UART-001"`](https://github.com/JeonghunLee/AI-driven-Embedded-Development-Platform/issues?q=is%3Aissue+in%3Atitle+%22CT-UART-001%22) |
 | One pipeline | [`is:issue label:"pipeline:PL-hello"`](https://github.com/JeonghunLee/AI-driven-Embedded-Development-Platform/issues?q=is%3Aissue+label%3A%22pipeline%3APL-hello%22) |
 | One CI_ID or CD_ID | [`is:issue in:title "CI-ESP32-001"`](https://github.com/JeonghunLee/AI-driven-Embedded-Development-Platform/issues?q=is%3Aissue+in%3Atitle+%22CI-ESP32-001%22) |
@@ -226,10 +226,10 @@ Do it once, step by step, in [Setup GitHub](../github-setup.md).
 | Times | How long the request waited for the server, and how long the runs and the report took |
 | **Links** | The CT_IDs link to the page of this job on this site, and the first line to the index of all [Execution Results](../tests/index.md). Each result page leads back to this index. It needs `[db_branch]` in `server.toml` |
 | Full report | `result/<BOARD_ID>/reports`, with the failures and the summary, if `result_dir` is set; the logs of each run are in `result/<BOARD_ID>/<RUN_ID>` |
-| Device in use | A board of a pipeline: the issue keeps its label and waits for the next start. An instrument of a test: the runner waits up to 10 minutes; if it is still in use, the label is `test:repeat` again |
+| Device or project in use | The issue gets a [waiting message](#the-server-is-busy). A board of a pipeline: the issue keeps its label and waits for the next start. An instrument, or the project that is built: the runner waits up to 10 minutes; if it is still in use, the label is `test:repeat` again |
 
 !!! example "Screen: the answer in an issue"
-    The beginning of the answer to a **Pipeline Request**. Each kind of request gets the same parts in the same order.
+    The beginning of the answer to a **PL Request**. Each kind of request gets the same parts in the same order.
 
     ![Answer in an issue: environment, latency of the request, and summary of the pipeline PL-ESP32-Check](../imgs/issue_test_result.png)
 
@@ -263,3 +263,27 @@ Do it once, step by step, in [Setup GitHub](../github-setup.md).
 
 !!! success "Next"
     Look into a failure with [Crash Analysis](crash-analysis.md) or [Serial and GDB](serial-and-gdb.md).
+
+### The Server Is Busy
+
+A request that cannot start gets a comment, so that nobody takes a busy server for one that does nothing:
+
+```text
+Waiting: the server is busy with other work
+
+Waiting for     BD-ESP32
+Used by         PL-ESP32-Full, run-003 of 10
+In use since    2026-01-15 10:00:00 (UTC+09:00)
+Time left       about 6 min, from earlier runs
+Waiting since   2026-01-15 10:02:10 (UTC+09:00)
+Last look       2026-01-15 10:12:08 (UTC+09:00)
+```
+
+| About | Details |
+|---|---|
+| **When it comes** | At the first look of the server after the request, so up to 10 minutes after the label `test:repeat` |
+| **One comment for one wait** | Each later look changes the same comment. When the runs begin, it says **Started after a wait of ...**. The result is a new comment |
+| What it can wait for | A board, an instrument, the [source folder of a project](device-locks.md#what-is-reserved), an earlier request, or an AI agent that works on this issue |
+| Time left | Only after 5 earlier runs that passed; else `not known` |
+| What is not public | What an AI agent or a person in a terminal does: the comment only says `an AI agent` or `a command on the server` |
+| Without internet | The request still waits and runs; only the comment is missing |

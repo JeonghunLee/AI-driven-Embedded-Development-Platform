@@ -3,6 +3,8 @@
 Measures the network inside the server with iperf3, and shows its slow services.
 **Repeat it for a while**: `report.md` then has the lowest and the highest speed.
 
+Ask the AI agent to run `PL-Network-Speed`. In a terminal, where it comes after all agents and issues:
+
 ```bash
 lnxdev-pipeline run PL-Network-Speed --minutes 10 --interval 30
 ```

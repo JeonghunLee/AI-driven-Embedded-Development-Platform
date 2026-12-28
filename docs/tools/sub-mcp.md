@@ -34,6 +34,7 @@ flowchart LR
         M6["Git MCP <br/> helper: commit, push"]
         M7["Local LLM MCP"]
         M9["Monitor MCP <br/> checks the others"]
+        M10["CLI MCP <br/> commands, last in line"]
     end
     subgraph Own["A server of its own, not started by the MAIN MCP"]
         M8["GitHub MCP, official <br/> issues, pull requests if allowed"]
@@ -51,6 +52,7 @@ flowchart LR
     MAIN --> M1 & M2 & M3 & M4 & M5 & M7
     MAIN -.->|only if needed| M6
     M9 -->|reports| MAIN
+    CMD["Command <br/> in a terminal"] --> M10 -->|registers| MAIN
     M1 --> N1
     M2 --> N2
     M3 --> N3
@@ -65,9 +67,9 @@ flowchart LR
     classDef mcp fill:#f08c0033,stroke:#f08c00,stroke-width:2px
     classDef native fill:#0c859933,stroke:#0c8599,stroke-width:2px
     class MAIN focus
-    class CON,M1,M2,M3,M4,M5,M6,M7,M8,M9 mcp
+    class CON,M1,M2,M3,M4,M5,M6,M7,M8,M9,M10 mcp
     class N1,N2,N3,N4,N5,N6,N7,N8 native
-    class AGENT,SSH entry
+    class AGENT,SSH,CMD entry
     style MM fill:#f08c0011,stroke:#f08c00,stroke-width:3px
     style Sub fill:#f08c0011,stroke:#f08c00,stroke-dasharray:5 5
     style Own fill:#f08c0011,stroke:#f08c00,stroke-width:2px
@@ -94,7 +96,10 @@ flowchart LR
     More in [Git MCP](#git-mcp) and [GitHub MCP](github-mcp.md).
 
 !!! info "The Monitor MCP is a Sub MCP too"
-    It has no Linux tools of its own, because it does no jobs: it **checks the other Sub MCPs**. The Main MCP starts it together with itself, see [Monitor MCP](monitor.md#monitor-mcp).
+    It is one of the Slaves of the Main MCP, but does no jobs, so it has no Linux tools of its own: it **checks the other Sub MCPs**. The Main MCP starts it together with itself, see [Monitor MCP](monitor.md#monitor-mcp).
+
+!!! info "The CLI MCP is the Sub MCP of the commands"
+    `lnxdev-pipeline` and `lnxdev-board-test` go through it to the Main MCP. So the Main MCP knows every job, also from a terminal, and an agent or a GitHub issue [comes first](device-locks.md#commands-come-last).
 
 ### Why Use Sub MCPs
 
@@ -122,12 +127,13 @@ flowchart LR
 | [Git MCP](#git-mcp) | A helper: commit and push | None: it does not exist, and the command `git` does it | No |
 | Local LLM MCP, see [Local LLM](local-llm.md) | Connects the local LLM | Yes | Yes |
 | [Monitor MCP](monitor.md#monitor-mcp) | Checks the other Sub MCPs, cables, and runs | Works by itself; no tools | Yes, with its events |
+| [CLI MCP](device-locks.md#commands-come-last) | Commands in a terminal, last in line | None: the commands use it | Yes, with the running and waiting commands |
 
 The [GitHub MCP](github-mcp.md) is not in this table, because it is no Sub MCP: the agent uses it directly, not through the Main MCP.
 
 !!! info "Processes of their own"
     The **Build MCP**, the **Profiling MCP**, the **Local LLM MCP**, and the **Target Board MCPs** and **Equipment MCPs**, one for each reserved board or instrument, are processes of their own, which the Main MCP starts. Each one starts with its first job. The process of a board also does its debug and firmware profiling jobs.
-    The Debug MCP has no process of its own, because only one process can hold the connection to a board.
+    The Debug MCP has no process of its own, because only one process can hold the connection to a board. The CLI MCP has none either: the command itself does the work.
 
 ### Status
 
@@ -210,7 +216,7 @@ flowchart LR
 
 | `pipeline` | What happens |
 |---|---|
-| **A `CI_ID`**, such as `CI-HELLO-001` | The same as `lnxdev-pipeline run CI-HELLO-001` |
+| **A `CI_ID`**, such as `CI-HELLO-001` | Its steps, and the build is kept for CD |
 | A table `[pipelines.PL-<name>.build]` in `devices.toml` | Only its `build` steps run |
 | A pipeline with a script, such as `PL-hello` | Refused: its steps are known only while it runs. Use its `CI_ID` |
 | A `CD_ID` | Refused: it writes onto a board |
@@ -482,9 +488,14 @@ Leave both files in **Downloads**, and run the task [`Setup: Install Missing Too
 ```bash
 sudo mkdir -p /etc/xdg/menus /usr/share/desktop-directories    # a server without a desktop does not have them
 sudo apt install --no-install-recommends ./digilent.adept.runtime_*.deb ./digilent.waveforms_*.deb
-lnxdev-board-test run "CT-DIGILENT-*" --fixture-mode mock      # 29 tests without the device
-lnxdev-board-test run "CT-DIGILENT-*" --fixture-mode hil       # the real device; 6 tests while allow_outputs is false, 15 with true
 ```
+
+Then ask the AI agent to test it:
+
+| Test | MCP tool |
+|---|---|
+| 29 tests without the device | `run_test("CT-DIGILENT-*")` |
+| The real device: 6 tests while `allow_outputs` is `false`, 15 with `true` | `run_test("CT-DIGILENT-*", fixture_mode="hil")` |
 
 !!! failure "`xdg-desktop-menu: No writable system menu directory found`"
     **What it means:** WaveForms wants to put its **icon into the start menu** of a desktop. WSL and a server have no desktop, so the folder for the menu does not exist. It has nothing to do with the instrument or with USB.
@@ -588,7 +599,7 @@ D0_first_edge = { max = 0.3 }
 | Digilent | In `equipments` of the board. `drive = { DIO0 = [0, 1] }` of the board gives pin 0 these levels, one after another; this needs `allow_outputs = true` |
 | Multimeter | `scpi = "dmm.example:5025"` and `query = "MEAS:VOLT:DC?"` |
 
-Set the board in `[uses_hil]` of `~/workspace/mcp/pytest/tests.toml`, then run `lnxdev-board-test run "CT-BENCH-*" --fixture-mode hil`.
+Set the board in `[uses_hil]` of `~/workspace/mcp/pytest/tests.toml`, then the AI agent runs `run_test("CT-BENCH-*", fixture_mode="hil")`.
 
 !!! warning "The board is off afterwards"
     Each test switches the board off and on, and leaves it **off**. Above `max_current`, it is switched off at once.

@@ -1,7 +1,8 @@
 """Where results are kept: <results>/<BOARD_ID>/<RUN_ID>/, and next to the jobs what they share.
 
 A BOARD_ID is a name of devices.toml. builds/, bugs/, patches/, captures/, reports/, reviews/, and drafts/ belong to
-the board as well. Work without a board is in no-board/. A hardware design that is no board yet is in hw/<HW_ID>/.
+the board as well. Work without a board is in no-board/. The checks of a design are below the board that it belongs to,
+in <BOARD_ID>/hw/<HW_ID>/<RUN_ID>/, also if this board does not exist yet.
 """
 
 import json
@@ -43,16 +44,31 @@ def board_of_job(config: PipelineConfig, instruments: list[str]) -> str:
     if config.kind == "CI":
         return board_of_build(config.name)
     if tests := set(DESIGN_TEST.findall(f"{config.script} {config.variables.get('TEST_ID', '')}")):
-        return f"{HW}/{hw_of_tests(tests)}"
+        name, designs = hw_of_tests(tests), load_hw_ids()
+        boards = {entry.get("board", NO_BOARD) for key, entry in designs.items() if key == name or name == SEVERAL_HW and _checked(entry, tests)}
+        return f"{boards.pop() if len(boards) == 1 else NO_BOARD}/{HW}/{name}"
     boards = [board_of(name) for name in instruments]
     return next((board for board in boards if board != NO_BOARD), NO_BOARD)
 
 
+def _checked(entry: dict, tests: set[str]) -> int:
+    return sum(any(fnmatchcase(test, wanted) for wanted in tests) for test in entry.get("tests", []))
+
+
+def _family(name: str, designs: dict[str, dict]) -> str:
+    """Return what all versions of a design have in common, also with the design that it was made from."""
+    seen = {name}
+    while (before := designs[name].get("based_on")) and before not in seen:
+        seen.add(name := before)
+    return name.rpartition("-")[0]
+
+
 def hw_of_tests(tests: set[str]) -> str:
     """Return the HW_ID that these tests check. Of several versions, it is the one with the most of them, and then the newest."""
-    found = {name: sum(any(fnmatchcase(test, wanted) for wanted in tests) for test in entry.get("tests", [])) for name, entry in load_hw_ids().items()}
+    designs = load_hw_ids()
+    found = {name: _checked(entry, tests) for name, entry in designs.items()}
     best = max(found, key=lambda name: (found[name], name), default=NO_HW)
-    if len({name.rpartition("-")[0] for name, count in found.items() if count}) > 1:
+    if len({_family(name, designs) for name, count in found.items() if count}) > 1:
         return SEVERAL_HW
     return best if found.get(best) else NO_HW
 
@@ -76,7 +92,7 @@ def hw_of_test(test_id: str) -> str:
 
 def find(results: Path, pattern: str) -> list[Path]:
     """Return what matches in the folders of all boards and of all designs."""
-    return [*results.glob(f"*/{pattern}"), *results.glob(f"{HW}/*/{pattern}")]
+    return [*results.glob(f"*/{pattern}"), *results.glob(f"*/{HW}/*/{pattern}"), *results.glob(f"{HW}/*/{pattern}")]  # the last one until v0.19.0
 
 
 def find_jobs(results: Path, file: str) -> list[Path]:

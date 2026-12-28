@@ -401,7 +401,7 @@ Everything else is the same: CT_ID, `mock` and `hil`, results, repeating, and is
 
 1. Create `fixtures/fixture_<number>_<name>.py` with `FIXTURE_META` and the fixture `fixture_<number>`.
 2. Create `test_cases/test_fixture_<number>_<name>.py` with the marker `ct` and a new CT_ID.
-3. Run it without hardware: `lnxdev-board-test run CT-NAME-001`.
+3. Run it without hardware: `run_test("CT-NAME-001")`.
 4. For `hil`, name its instruments in `[uses_hil]` of `tests.toml`, so that a run locks them.
 5. In this repository, run `python scripts/list_tests.py`. It updates these pages and the forms for GitHub issues.
 

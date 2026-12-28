@@ -1,4 +1,4 @@
-"""Write the supported tests and pipelines into the forms "CT Request" and "Pipeline Request", every CI_ID, CD_ID, and HW_ID into theirs and into the documentation, and the programs of the checklist into Install Tools and requirements-apt.txt.
+"""Write the supported tests and pipelines into the forms "CT Request" and "PL Request", every CI_ID, CD_ID, and HW_ID into theirs and into the documentation, and the programs of the checklist into Install Tools and requirements-apt.txt.
 
     python scripts/list_tests.py          # after a change in mcp/pytest/ or of the pipelines
     python scripts/list_tests.py --check  # only tell whether something is missing
@@ -18,9 +18,9 @@ from main_mcp.config import id_name  # noqa: E402
 from sub_mcp.boards.known_tests import group_of, hil_text, is_simulation, names_of, read_fixtures, read_tests  # noqa: E402
 
 FORM = ROOT / ".github" / "ISSUE_TEMPLATE" / "ct_request.yml"
-PIPELINE_FORM = FORM.with_name("pipeline_request.yml")
+PIPELINE_FORM = FORM.with_name("pl_request.yml")
 CI_CD_FORM = FORM.with_name("ci_cd_request.yml")
-HW_FORM = FORM.with_name("hardware_request.yml")
+HW_FORM = FORM.with_name("hw_request.yml")
 PIPELINE_PAGES = ROOT / "docs" / "pipeline"
 PAGES = [ROOT / "docs" / "test-framework", ROOT / "docs" / "hardware"]
 TOOLS = ROOT / "docs" / "install-tools.md"
@@ -211,9 +211,9 @@ def updated(root: Path = ROOT) -> dict[Path, str]:
         pattern = r"(<!-- ids -->\n\n\|[^\n]*\n\|[^\n]*\n).*?\n*(<!-- /ids -->)"
         texts[page], count = re.subn(pattern, lambda match: f"{match[1]}{table}\n\n{match[2]}", page.read_text(encoding="utf-8"), flags=re.DOTALL)
         assert count == 1, f"{page} has no table of IDs"
-    designs = [(name, entry) for name, entry in designs_of(root) if entry.get("tests")]
-    texts[HW_FORM] = replace_options(HW_FORM.read_text(encoding="utf-8"), "hw_id", [name for name, _ in designs])
-    texts[HW_FORM] = replace_table(texts[HW_FORM], "HW_ID", [[name, "FPGA" if all(test.startswith("DV-RTL-") for test in entry["tests"]) else "PCB", entry["description"], short_list(sorted(entry["tests"]))] for name, entry in designs])
+    designs = sorted(((name, entry) for name, entry in designs_of(root) if entry.get("tests")), key=lambda design: (design[1]["board"], design[0]))
+    texts[HW_FORM] = replace_options(HW_FORM.read_text(encoding="utf-8"), "hw_id", [f"{entry['board']}, {name}" for name, entry in designs])
+    texts[HW_FORM] = replace_table(texts[HW_FORM], "BOARD_ID", [[entry["board"], name, "FPGA" if all(test.startswith("DV-RTL-") for test in entry["tests"]) else "PCB", entry["description"], short_list(sorted(entry["tests"]))] for name, entry in designs])
     for path in sorted(path for folder in PAGES for path in folder.glob("*.md")):
         page = path.read_text(encoding="utf-8")
         page = re.sub(r"(<!-- tests:(\w+) -->\n).*?(<!-- /tests:\2 -->)",

@@ -11,7 +11,7 @@ flowchart LR
     subgraph REQ["REQUEST: one of these"]
         RA["AI Agent <br/> through SSH"]
         RG["GitHub Issue <br/> label id:CT-UART-001"]
-        RP["Pipeline command <br/> lnxdev-pipeline, or <br/> lnxdev-board-test"]
+        RP["Command, comes last <br/> lnxdev-pipeline, or <br/> lnxdev-board-test"]
     end
     RA & RG & RP --> MAIN["MAIN MCP <br/> registers the job, <br/> gives the board"]
     MAIN -.- SUB["Sub MCPs <br/> left out here"]
@@ -39,10 +39,10 @@ flowchart LR
 !!! info "How to read the picture"
     | In the picture | Meaning |
     |---|---|
-    | **Request** | An agent asks with `run_test` for one test, or with `run_pipeline`; an issue with its label, and you with a command |
+    | **Request** | An agent asks with `run_test` for one test, or with `run_pipeline`; an issue with its label. A command is possible, but [comes last](../tools/device-locks.md#commands-come-last) |
     | **Main MCP** | Takes every request, no matter who asks. It registers the job and lets it start when nothing that it needs is in use; otherwise the request waits or is refused |
     | Sub MCPs, dotted | Left out: a pipeline runs its steps itself. The Sub MCPs of its area only show the status `pipeline` |
-    | **Again** | While the build stays the same, only CT runs: `lnxdev-pipeline run PL-hello -n 100 -c` |
+    | **Again** | While the build stays the same, only CT runs: `delegate_work` with `repeat` and `continuous` |
     | **Look for the cause** | Automatically, in this order, see [Kernel Analysis](../linux-analysis.md#kernel-analysis) |
     | Report | How often each test failed, with the errors and warnings |
 
@@ -101,7 +101,7 @@ flowchart LR
 | In mock mode, the UART is | When |
 |---|---|
 | **Your firmware on the virtual ESP32** | The pipeline has `device = "BD-Sim-ESP32"`, and the test is `CT-UART-002` or `CT-UART-003` |
-| An imitation in Python | In all other cases, also with `lnxdev-board-test` |
+| An imitation in Python | In all other cases, also with `run_test` |
 
 !!! warning "What QEMU cannot show"
     Wi-Fi, JTAG, voltages, and exact times need the real board. The tick may differ by 50 ms on the virtual ESP32, and by 10 ms on a real one.

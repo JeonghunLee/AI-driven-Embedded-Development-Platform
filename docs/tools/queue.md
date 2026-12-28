@@ -26,15 +26,17 @@ flowchart LR
 !!! info "How to read the picture"
     | In the picture | Meaning |
     |---|---|
-    | **Waiting line** | The job itself waits until the device is free. It stays connected, and the order is first come, first served |
+    | **Waiting line** | The job itself waits until the device is free. It stays connected, and the order is first come, first served. Only [commands](device-locks.md#commands-come-last) are always behind agents and issues |
     | **Queue** | The job is handed over and gets a number. The agent does something else and asks for the result later |
-    | Starts at once | A build or a test with `mock` disturbs nobody |
+    | Starts at once | A test with `mock` disturbs nobody. A build needs its [project](device-locks.md#what-is-reserved), which has the same waiting line as a device |
 
 ## Who Gets a Device
 
 <br/>
 
 --8<-- "README.md:scheduler"
+
+[How a command makes room](device-locks.md#commands-come-last)
 
 ## Queue Only If Needed
 

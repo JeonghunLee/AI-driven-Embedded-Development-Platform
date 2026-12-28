@@ -75,11 +75,11 @@ For a `PATCH_ID`, `apply_patch` does steps 1 to 5, as the [options](code-modific
 5. **Commit it on the branch**, if you ask for it.
 6. **Verify it**, from the fastest to the slowest:
 
-    ```bash
-    lnxdev-pipeline run CI-HELLO-001     # CI: does it build, and is it sound?
-    lnxdev-pipeline run CD-HELLO-001     # CD: does this build start on the board?
-    lnxdev-board-test run CT-UART-001    # CT: does the board do what it should?
-    ```
+    | Stage | The AI agent calls | Question |
+    |---|---|---|
+    | CI | `build_project("CI-HELLO-001")` | Does it build, and is it sound? |
+    | CD | `run_pipeline("CD-HELLO-001")` | Does this build start on the board? |
+    | CT | `run_test("CT-UART-001")` | Does the board do what it should? |
 
 7. **Merge it into `main`**, only when all of them have passed and you ask for it.
 
@@ -99,7 +99,7 @@ A change that fixes a failure has two records. A new feature has none, because n
 | **[Approval & Verification](code-modification/approval.md)** | Who has to agree, and how is it proven? |
 
 !!! tip "Test it again from GitHub"
-    The form **Patch Request** runs the test or the pipeline that has found the bug, for a `BUG_ID` or a `PATCH_ID`. It approves and applies nothing. See [Five Forms](tools/repeat-tests.md#five-forms).
+    The form **PT Request** runs the test or the pipeline that has found the bug, for a `BUG_ID` or a `PATCH_ID`. It approves and applies nothing. See [Five Forms](tools/repeat-tests.md#five-forms).
 
 ## Who Does What
 
@@ -114,7 +114,7 @@ A change that fixes a failure has two records. A new feature has none, because n
 | **Local LLM** | Analyzes logs, and summarizes the results of repeated tests. It also starts builds and tests, and writes the commit message. Its drafts are reviewed before they are used |
 
 !!! danger "Go back when a change is bad"
-    The builds before the change are still there: `lnxdev-pipeline run CD-HELLO-001@6a48ae7` brings the one of an older commit onto the board, without building it again.
+    The builds before the change are still there: `run_pipeline("CD-HELLO-001@6a48ae7")` brings the one of an older commit onto the board, without building it again.
 
 !!! success "Next"
     Prove the change with the [CI/CD/CT Pipeline](pipeline/overview.md).

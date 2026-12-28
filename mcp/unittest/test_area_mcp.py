@@ -156,11 +156,11 @@ def test_one_build_at_a_time_and_it_ends_with_the_agent(connect, project, main_m
                 pid = await until(lambda: started(project))
                 status = await mcp_status(codex, "Build MCP")
                 assert status["status"] == "busy" and "build.compile" in status["used_by"][0]
-                [job] = (await ok(codex, "get_job_status"))["result"]
-                assert (job["agent"], job["purpose"]) == ("claude", "build")
+                jobs = (await ok(codex, "get_job_status"))["result"]  # the build, and the project that it uses
+                assert [(job["agent"], job["purpose"]) for job in jobs] == [("claude", "build")] * 2
                 for tool in ("build_project", "run_pipeline"):
                     result = await codex.call_tool(tool, {"pipeline": "slow", "wait_seconds": 10})
-                    assert result.is_error and "locked by claude" in result.content[0].text
+                    assert result.is_error and "by claude for" in result.content[0].text
             await until(lambda: not running(pid))
             await until(lambda: not main_mcp.registry.status()["claims"])
             assert (await mcp_status(codex, "Build MCP"))["status"] == "idle"

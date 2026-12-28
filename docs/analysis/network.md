@@ -45,9 +45,7 @@ flowchart LR
 | How long does a connection take? | `CT-NETWORK-002`: `slowest_connection_ms` | A few milliseconds in the same network | No: it needs a board with Linux |
 | Is the server itself slow? | [vmstat](../test-framework/profiler.md#vmstat), [perf](../test-framework/profiler.md#perf) | The processor has time left | **Yes** |
 
-```bash
-lnxdev-pipeline run PL-Network-Speed --minutes 10 --interval 30   # lowest and highest speed
-```
+The AI agent finds the lowest and the highest speed with `delegate_work("PL-Network-Speed", repeat=20)`.
 
 !!! tip "Measure inside the server first"
     It is the highest speed that this server can reach. If this is already low, each measurement of a board is wrong.
@@ -106,9 +104,7 @@ Open the file with [Wireshark](../test-framework/test-tools.md#wireshark) on you
 | **Does Wireshark see the same as the server?** | `CT-SNIFFER-005` | Yes, about 3280 frames in each run |
 | Does the radio of the board receive? | `CT-ESP32-002` | It finds networks |
 
-```bash
-lnxdev-pipeline run PL-ESP32-Radio --approved   # sniffer, radio, signal, repeats
-```
+The AI agent runs all of them, sniffer, radio, signal, and repeats, with `run_pipeline("PL-ESP32-Radio")`, after your approval.
 
 ## Together in a Fixture
 

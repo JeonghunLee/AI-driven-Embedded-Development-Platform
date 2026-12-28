@@ -2,6 +2,8 @@
 
 Builds, starts, and tests the firmware on a virtual ESP32 (QEMU), only with IDs: `CI_ID`, `CD_ID`, and `CT_ID`. It is the rehearsal for `PL-ESP32-Full`.
 
+Ask the AI agent to run `PL-Sim-ESP32-Full`. In a terminal, where it comes after all agents and issues:
+
 ```bash
 lnxdev-pipeline run PL-Sim-ESP32-Full
 ```

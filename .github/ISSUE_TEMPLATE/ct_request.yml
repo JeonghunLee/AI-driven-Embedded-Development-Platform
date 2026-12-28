@@ -1,5 +1,5 @@
 name: CT Request
-description: Repeat one test, or a group of tests. For several steps such as build, flash, and test, use Pipeline Request
+description: Repeat one test, or a group of tests. For several steps such as build, flash, and test, use PL Request
 title: "[CT-REQUEST] "
 labels:
   - ct-request
@@ -7,6 +7,8 @@ body:
   - type: markdown
     attributes:
       value: |
+        **CT = Continuous Testing.** A `CT_ID` is one test of a whole board (`BOARD_ID`, **BD = Board**).
+
         This form starts nothing. A maintainer reads it and adds the label `test:repeat`. Then the server runs the test and answers here, with a link to the **MkDocs Result**.
 
         **Title:** leave it, or add a few words. It becomes short, for example `[CT-REQUEST] CT-UART-001: fails sometimes`. Your other choices become labels.

@@ -208,8 +208,9 @@ What works today is listed in "Available Now" of [Main MCP](docs/tools/main-mcp.
 | MCP Server | Role | Area | Linux native tools |
 | :--- | :--- | :--- | :--- |
 | **Main MCP** | Master | **Status of every board, instrument, and pipeline**, gives each device to one job at a time, **waiting line for a device in use**, latest results, time estimates, starts the Sub MCPs, system information | - |
-| **Pipeline Runner** (a command, not an MCP server) | Runner | **Most of the work**: runs a defined pipeline directly, fast and repeatedly | The tools of its steps |
-| **Monitor MCP** | Slave, monitor | Checks every other Sub MCP and its devices, reports to the Main MCP, and **has a dead one restarted**; notices missing cables and runs without progress | `/proc`, `/sys` |
+| **Pipeline Runner** (a program, not an MCP server) | Runner | **Most of the work**: runs a defined pipeline directly, fast and repeatedly | The tools of its steps |
+| **Monitor MCP**, a Sub MCP | Slave, monitor | Checks every other Sub MCP and its devices, reports to the Main MCP, and **has a dead one restarted**; notices missing cables and runs without progress | `/proc`, `/sys` |
+| **CLI MCP**, a Sub MCP | Slave, commands | Registers the commands of a terminal at the Main MCP, **after all AI agents and GitHub issues**, and stops them when one of these needs their devices | `lnxdev-pipeline`, `lnxdev-board-test` |
 | **Watchdog** (`systemd`, not an MCP server) | Watchdog | Restarts the Main MCP when it crashes or hangs | `systemd` |
 | Build MCP | Slave | **CI**: build, unit test, and RTL simulation | What the pipeline calls, such as `make`, `cmake`, `ninja`, `gcc`, `pytest`; `iverilog` with cocotb |
 | Profiling MCP | Slave | **Kernel**: messages and state. **App**: CPU, functions, memory, packets | Its MCP tools: `dmesg`, `/proc`, `/sys`, `perf`. In a pipeline or a test also `valgrind`, `strace`, `ltrace`, `gprof`, `uftrace`, `vmstat`, `tcpdump` |
@@ -236,7 +237,8 @@ AI agents never connect to a Sub MCP directly.
 
 - It is a rule for the agents: they look at `git status` before they start, and change nothing if another agent has uncommitted work.
 - The same pipeline or test never runs twice at once in the same folder; the Main MCP refuses it, or it waits.
-- An agent can reserve a project with `lock_device("project-main")`, the name of its folder. The Main MCP then refuses `build_project`, `run_pipeline`, and `delegate_work` of other agents there. Commands in a terminal are not refused, because the server cannot tell which agent has started them.
+- An agent can reserve a project with `lock_device("project-main")`, the name of its folder. The Main MCP then refuses every build and flash of others there, also from a command or a GitHub issue. Its own MCP tools go on.
+- Without a reservation, each build reserves its project itself, so two requests never build in the same folder at the same time.
 <!-- --8<-- [end:one-agent] -->
 
 <!-- --8<-- [start:agents-sub-status] -->
@@ -317,7 +319,8 @@ flowchart LR
 - **First come, first served.** Who waits keeps the place. A new job cannot overtake, not even in the moment when the device becomes free.
 - **A repeated test lets others go first between two runs**, then waits up to 10 minutes for its next turn. So a test that runs overnight does not block everybody. A pipeline keeps its board until its last run, because the board has its firmware.
 - An agent that calls `lock_device` does not wait: the call fails at once and says who uses the device, or who is next.
-- There are no priorities. Only the **local LLM** has a queue with priorities. The devices would get one only if it is needed.
+- **Commands in a terminal come last**: behind all waiting agents and GitHub issues, and they stop when one of these needs their device.
+- There are no other priorities. Only the **local LLM** has a queue with priorities. The devices would get one only if it is needed.
 <!-- --8<-- [end:scheduler] -->
 
 <!-- --8<-- [start:two-ways] -->
@@ -330,16 +333,18 @@ config:
 ---
 flowchart LR
     A["AI Agent"]
+    M["MAIN MCP"]
     subgraph Many["1. PIPELINE: known steps that repeat, most of the work"]
         R["PIPELINE RUNNER"] --> B["build"] --> D["deploy, flash"] --> T["test"] --> K["Report"]
         T -->|"next run"| B
     end
     subgraph One["2. SUB MCP: a single new question"]
-        M["MAIN MCP"] --> S["One Sub MCP"] --> K2["One answer"]
+        S["One Sub MCP"] --> K2["One answer"]
     end
     A ==> SSH["SSH <br/> to the server"]
-    SSH ==>|command| R
-    SSH -->|STDIO| M
+    SSH ==>|STDIO| M
+    M ==>|"run_pipeline, <br/> delegate_work"| R
+    M -->|"single tools"| S
 
     classDef entry fill:#1c7ed633,stroke:#1c7ed6,stroke-width:2px
     classDef result fill:#2f9e4433,stroke:#2f9e44,stroke-width:2px
@@ -364,8 +369,9 @@ flowchart LR
 - A whole run is **one job**. The **Pipeline Runner** runs it directly with the Linux native tools, and it does not go step by step through the Sub MCPs.
 - **Its steps run strictly one after another**, in the defined order, with a pause before a step where it is needed (`--pause`). So the order is the same in every run, and no two steps use the board at the same time.
 - Runs on the same board also follow one after another. Runs on different boards can go in parallel.
-- **It needs no MCP.** The order is fixed, so no AI has to choose a tool in between. The runner is a command that an AI agent, a person, `cron`, or GitHub Actions can start. It only registers with the Main MCP and reports its status; the steps do not go through MCP.
-- The MCP tools `run_pipeline`, `stop_pipeline`, and `get_pipeline_result` do the same with the same code, for example for an agent that has no shell. Such a run ends when the agent disconnects; a run of the command does not.
+- **Its steps do not go through MCP.** The order is fixed, so no AI has to choose a tool in between. The run only registers with the Main MCP and reports its status.
+- An AI agent starts it with `delegate_work` or `run_pipeline`. Such a run ends when the agent disconnects. For a long one, for example overnight, use a GitHub issue: it needs no connection.
+- The command `lnxdev-pipeline` does the same, but **it is not recommended**: it comes last, and stops when an agent or an issue needs its board.
 - It uses only the board and the tools of its own steps. The other Sub MCPs stay free.
 - The Sub MCPs are for single jobs, for example when an agent looks deeper into a failure.
 <!-- --8<-- [end:pipeline-macro] -->
@@ -374,7 +380,7 @@ flowchart LR
 **A lock is only a name for this status.** `lock_device` sets the device to `busy` for an agent that wants to work on it itself, for example to debug it, and `unlock_device` sets it back to `idle`. It has a time limit.
 
 - Several Sub MCPs use the same board: while the Target Board MCP tests board A, the Debug MCP must not halt it. So the status belongs to the **device**, not to the Sub MCP.
-- A person who works in a terminal, for example with `openocd`, also reserves the board first, with `lnxdev-main_mcp use`. The Main MCP cannot see work that nobody has registered.
+- A person who works in a terminal, for example with `openocd`, also reserves the board first, with `lnxdev-main_mcp use`. The Main MCP sees other programs only if they have the port of a board open, and never a build that was typed directly.
 <!-- --8<-- [end:no-device-lock] -->
 
 <!-- --8<-- [start:mock-hil] -->
@@ -412,7 +418,7 @@ flowchart LR
 <!-- --8<-- [end:mock-hil] -->
 
 <!-- --8<-- [start:monitor-mcp] -->
-**The Monitor MCP checks all other Sub MCPs, all the time.** The Main MCP starts it together with itself. It only looks and reports:
+**The Monitor MCP is a Sub MCP that checks all other Sub MCPs, all the time.** The Main MCP starts it together with itself. It only looks and reports:
 
 | It checks | How often | What happens |
 | :--- | :--- | :--- |
@@ -780,9 +786,10 @@ The rules for all agents are in `AGENTS.md`. Claude Code loads it through `CLAUD
     │   ├── reports/           # reports of the local LLM and of GitHub issues
     │   ├── reviews/           # reviews by the AI agents
     │   ├── captures/          # recorded waveforms: .svg, .csv, .mat for MATLAB, and .vcd for GTKWave
-    │   └── drafts/            # files written by the local LLM
-    └── hw/                    # hardware designs that are still files: circuit boards, and the logic of FPGAs
-        └── <HW_ID>/           # one version, for example HW-FILTER-001; inside as for a board
+    │   ├── drafts/            # files written by the local LLM
+    │   └── hw/                # the designs in this board: circuit boards (PCB), and the logic of FPGAs (RTL)
+    │       └── <HW_ID>/       # one version, for example HW-PCB-FILTER-001; its checks, inside as for a board
+    └── no-board/              # work without a board
 ```
 
 | Who | Works in | Role |
@@ -804,7 +811,7 @@ Each folder has **one kind of author**:
 | `mcp/main_mcp/`, `mcp/sub_mcp/` | The running MCPs | Nobody edits them by hand |
 | `result/<BOARD_ID>/<RUN_ID>/` | Pipelines and jobs | Everything about one job is in one place, also when it repeats 100 times |
 | `builds/`, `bugs/`, `patches/` next to the jobs | The server | All jobs of a board share them: many jobs use one build, and a bug needs the job that failed and the one that verifies the fix |
-| `result/hw/<HW_ID>/` | Design verification | A design has versions and no firmware. Each version keeps its own results, so they can be compared |
+| `result/<BOARD_ID>/hw/<HW_ID>/` | Design verification | A design belongs to a board, but has versions and no firmware. Each version keeps its own results, so they can be compared |
 
 The local LLM works on command of Claude Code or Codex: it runs the pipelines, collects the logs, commits, and writes the pull requests. Its drafts go to `result/<BOARD_ID>/drafts`. The agents analyze its reports.
 <!-- --8<-- [end:workspace] -->
@@ -839,8 +846,9 @@ The local LLM works on command of Claude Code or Codex: it runs the pipelines, c
 | Sub Agent (Local LLM, Ollama) | Takes jobs from its queue, sorts failures, and reports to the AI agent. Programs of the server run its jobs: repeated tests, CI / CD / CT, Git, and logs |
 | Linux Native Tools | Execution |
 | Main MCP (Master) | Status of every board, instrument, and pipeline, and who uses it / Gives each device to one job at a time / Waiting line, first come, first served / Latest results and time estimates / Starts the Sub MCPs, again when they are dead |
-| Pipeline Runner | A command without MCP that does most of the work: runs a defined pipeline directly with the Linux native tools, repeats it fast, saves the reports and logs with Mock and HIL apart, publishes them if asked, and reports to the Main MCP |
-| Monitor MCP | Checks every other Sub MCP, the tools, the cables, and the runs all the time, and reports to the Main MCP, which starts a dead Sub MCP again |
+| Pipeline Runner | Does most of the work, started through the Main MCP: runs a defined pipeline directly with the Linux native tools, repeats it fast, saves the reports and logs with Mock and HIL apart, publishes them if asked, and reports to the Main MCP |
+| Monitor MCP (Slave) | A Sub MCP without jobs of its own. Checks every other Sub MCP, the tools, the cables, and the runs all the time, and reports to the Main MCP, which starts a dead Sub MCP again |
+| CLI MCP (Slave) | A Sub MCP. Registers the commands of a terminal, puts them last, and stops them when an AI agent or a GitHub issue needs their devices |
 | Watchdog (`systemd`) | Restarts the Main MCP when it crashes or hangs |
 | Sub MCP (Slave) | Runs the single jobs of one area: build, profiling, target board (one Sub MCP for each board), debug, equipment (one for each instrument), local LLM. The Main MCP shows the process and the job of each one in the status |
 | Test Framework | Test / Validation |

@@ -11,7 +11,7 @@ flowchart LR
     subgraph REQ["REQUEST: one of these"]
         RA["AI Agent <br/> through SSH"]
         RG["GitHub Issue <br/> label cd:CD-ESP32-001"]
-        RP["Pipeline command <br/> lnxdev-pipeline run <br/> CD-ESP32-001"]
+        RP["Command, comes last <br/> lnxdev-pipeline run <br/> CD-ESP32-001"]
     end
     RA & RG & RP --> MAIN["MAIN MCP <br/> registers the job, <br/> RESERVES THE BOARD"]
     MAIN -.- SUB["Sub MCPs <br/> left out here"]
@@ -91,10 +91,10 @@ steps = ["boot --expect tick"]
 | `description` | For lists and forms | Empty |
 | `flash` | How the firmware is written, [see below](#flash-settings-of-a-cd_id) | As the board is set in `devices.toml` |
 
-```bash
-lnxdev-pipeline run CD-HELLO-001            # the newest build that has passed
-lnxdev-pipeline run CD-HELLO-001@6a48ae7    # the build of this commit
-```
+| The AI agent calls | Brings onto the board |
+|---|---|
+| `run_pipeline("CD-HELLO-001")` | The newest build that has passed |
+| `run_pipeline("CD-HELLO-001@6a48ae7")` | The build of this commit |
 
 !!! example "A board with Linux"
     Without `firmware` in the `CI_ID`, nothing is flashed. The commands in `steps` run in the folder of the kept build, so they only copy:

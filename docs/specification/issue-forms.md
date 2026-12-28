@@ -28,7 +28,7 @@ flowchart LR
 
 <br/>
 
-| Field | CT Request | Pipeline Request | CI/CD Request | Default |
+| Field | CT Request | PL Request | CI/CD Request | Default |
 |---|---|---|---|---|
 | **What to run** | `CT_ID` | `PIPELINE_ID` | `CI_ID`, `CD_ID`, or both | A pipeline has to be chosen |
 | **Server** | Yes | Yes | Yes | `Server-JH` |
@@ -42,22 +42,36 @@ flowchart LR
 
 The two other forms have fewer fields:
 
-| Field | Hardware Request | Patch Request | Default |
+| Field | HW Request | PT Request | Default |
 |---|---|---|---|
-| **What to run** | `HW_ID`: all its `DV_ID`s | PATCH_ID or BUG_ID: you write it | None for a patch |
+| **What to run** | BOARD_ID and HW_ID: all `DV_ID`s of this design | PATCH_ID or BUG_ID: you write it | None for a patch |
 | **Server** | Yes | Yes. It must be the one that has found the bug | `Server-JH` |
 | Fixture Mode | Always `mock`: only files are read | The mode in which the bug was found | - |
 | Number of runs | `1` or `10` | `As often as before`, or a number | The first one |
 | Pause between runs (seconds) | Yes | Yes | `0` |
 | Purpose (optional), Report Outputs | Yes | Yes | Empty |
 
+!!! info "What the two letters mean"
+    | Letters | Meaning | ID |
+    |---|---|---|
+    | **CI** | Continuous Integration: build and verify | `CI_ID` |
+    | **CD** | Continuous Deployment: bring a kept build onto a board | `CD_ID` |
+    | **CT** | Continuous Testing: a test of a whole board | `CT_ID` |
+    | **PL** | Pipeline: several steps one after another | `PIPELINE_ID` |
+    | **HW** | Hardware design: one version of a PCB or of FPGA logic | `HW_ID` |
+    | **BD** | Board: the whole board, with all its designs | `BOARD_ID` |
+    | **DV** | Design Verification: a check of a design | `DV_ID` |
+    | **PT**, **BG** | Patch, and the bug that it repairs | `PATCH_ID`, `BUG_ID` |
+
+    All of them are explained in [IDs](../ids.md).
+
 | Form | File in `.github/ISSUE_TEMPLATE/` | Title begins with | First label |
 |---|---|---|---|
 | CT Request | `ct_request.yml` | `[CT-REQUEST]` | `ct-request` |
-| Pipeline Request | `pipeline_request.yml` | `[PIPELINE-REQUEST]` | `pipeline-request` |
+| PL Request | `pl_request.yml` | `[PL-REQUEST]` | `pl-request` |
 | CI/CD Request | `ci_cd_request.yml` | `[CI-CD-REQUEST]` | `ci-cd-request` |
-| Hardware Request | `hardware_request.yml` | `[HARDWARE-REQUEST]` | `hardware-request` |
-| Patch Request | `patch_request.yml` | `[PATCH-REQUEST]` | `patch-request` |
+| HW Request | `hw_request.yml` | `[HW-REQUEST]` | `hw-request` |
+| PT Request | `pt_request.yml` | `[PT-REQUEST]` | `pt-request` |
 
 !!! warning "Branch / Tag / Commit does not choose the source"
     It is information for the maintainer. The server builds the source that it has, see [Five Forms](../tools/repeat-tests.md#five-forms).
@@ -78,7 +92,8 @@ The two other forms have fewer fields:
 | `ci:CI-ESP32-001` | GitHub, from the form | The **CI_ID** to build and verify. It has to be in `pipelines` of [`[issues]`](configuration.md#settings-of-the-server) |
 | `cd:CD-ESP32-001` | GitHub, from the form | The **CD_ID** to bring onto its board. It has to be in `pipelines` as well, and a real board also needs `hil = true` in `[issues]` |
 | `commit:6a48ae7` | GitHub, from the form | Only with `cd:` and without `ci:`: an older build that this server has kept |
-| `hw:HW-FILTER-001` | GitHub, from the form | The **HW_ID** whose checks run |
+| `board:BD-Filter` | GitHub, from the form | The **BOARD_ID** of the design, to find all requests for one board |
+| `hw:HW-PCB-FILTER-001` | GitHub, from the form | The **HW_ID** whose checks run |
 | `patch:PT-UART-001`, `bug:BG-UART-001` | GitHub, from the form | What has found this bug runs again. Nothing is approved or applied. Without `repeat:`, it runs as often as before |
 | `mode:mock`, `mode:hil` | GitHub, from the form | Without or with real hardware. `mode:hil` also needs `hil = true` in `[issues]` |
 | `repeat:10` | GitHub, from the form | Number of runs, up to `most_repeats` in `[issues]`; without it, `repeat` |

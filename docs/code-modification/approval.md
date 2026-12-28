@@ -105,16 +105,16 @@ A regression is an old function that a new change has broken. There is **no spec
 
 | When | Run | Time |
 |---|---|---|
-| **After every change** | `lnxdev-board-test run smoke` | Seconds, without a board |
+| **After every change** | `run_test("smoke")` | Seconds, without a board |
 | **Before a patch is `verified`** | The test of the bug, as often as before | Depends on the bug |
-| **Before the merge** | The pipeline of the board, such as `lnxdev-pipeline run PL-ESP32-Full --approved` | Minutes |
-| A rare failure | `lnxdev-pipeline run PL-Sim-ESP32 -n 100 --continuous` | Longer |
+| **Before the merge** | The pipeline of the board, such as `run_pipeline("PL-ESP32-Full")` | Minutes |
+| A rare failure | `delegate_work("PL-Sim-ESP32", repeat=100, continuous=true)` | Longer |
 
 | Question | Answer |
 |---|---|
 | **Which test do I add for a bug?** | None, if a test has found it: this one stays and finds it again. If a person has found the bug, write a test first |
 | **How do I see that something became worse?** | [CT Results](../tests/pytest-results.md) and [Pipeline Results](../tests/pipeline-results.md) show the failure rate of earlier jobs |
-| How do I go back? | `lnxdev-pipeline run CD-ESP32-001@<commit> --approved` brings an older build onto the board |
+| How do I go back? | `run_pipeline("CD-ESP32-001@<commit>")` brings an older build onto the board |
 
 !!! success "Next"
     All patches and their tests: [Patch Results](../tests/patch-results.md).

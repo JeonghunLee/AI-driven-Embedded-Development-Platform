@@ -1,9 +1,9 @@
-"""Print a short title and labels for an issue of the forms "CI/CD", "CT", "Pipeline", "Hardware", and "Patch Request": the title says what to run, the labels how.
+"""Print a short title and labels for an issue of the forms "CI/CD", "CT", "PL", "HW", and "PT Request": the title says what to run, the labels how.
 
     [CT-REQUEST] CT-UART-001: fails sometimes
     id:CT-UART-001,mode:mock,repeat:10,interval:5,server:Server-JH
 
-    [PIPELINE-REQUEST] PL-hello
+    [PL-REQUEST] PL-hello
     pipeline:PL-hello,repeat:10,server:Server-JH
 
     [CI-CD-REQUEST] CI-HELLO-001, CD-HELLO-001: new compiler
@@ -12,10 +12,10 @@
     [CI-CD-REQUEST] CD-HELLO-001: go back
     cd:CD-HELLO-001,commit:6a48ae7,repeat:1,server:Server-JH
 
-    [HARDWARE-REQUEST] HW-FILTER-001
-    hw:HW-FILTER-001,repeat:1,server:Server-JH
+    [HW-REQUEST] BD-Filter, HW-PCB-FILTER-001
+    board:BD-Filter,hw:HW-PCB-FILTER-001,repeat:1,server:Server-JH
 
-    [PATCH-REQUEST] PT-UART-001
+    [PT-REQUEST] PT-UART-001
     patch:PT-UART-001,server:Server-JH
 
 .github/workflows/issue_title.yml runs it. Anyone can write an issue, so only the choices of the form are taken over.
@@ -26,9 +26,9 @@ import re
 from pathlib import Path
 
 FORMS = Path(__file__).resolve().parents[1] / ".github" / "ISSUE_TEMPLATE"
-CI_CD, CT, PIPELINE, HARDWARE, PATCH = "[CI-CD-REQUEST]", "[CT-REQUEST]", "[PIPELINE-REQUEST]", "[HARDWARE-REQUEST]", "[PATCH-REQUEST]"  # an issue asks for exactly one of them
+CI_CD, CT, PIPELINE, HARDWARE, PATCH = "[CI-CD-REQUEST]", "[CT-REQUEST]", "[PL-REQUEST]", "[HW-REQUEST]", "[PT-REQUEST]"  # an issue asks for exactly one of them
 FORM_OF = {prefix: FORMS / f"{prefix[1:-1].lower().replace('-', '_')}.yml" for prefix in (CI_CD, CT, PIPELINE, HARDWARE, PATCH)}
-QUESTIONS = {CI_CD: ("CI_ID", "CD_ID"), CT: ("CT_ID", "Fixture Mode"), PIPELINE: ("PIPELINE_ID",), HARDWARE: ("HW_ID",), PATCH: ()}
+QUESTIONS = {CI_CD: ("CI_ID", "CD_ID"), CT: ("CT_ID", "Fixture Mode"), PIPELINE: ("PIPELINE_ID",), HARDWARE: ("BOARD_ID and HW_ID",), PATCH: ()}
 NOT_CHOSEN = ("No CI", "No CD")
 COMMIT = re.compile(r"[0-9a-f]{7,40}")
 RECORD = re.compile(r"(PT|BG)-[A-Z0-9]+-\d{3}")  # only the server knows which ones exist
@@ -75,7 +75,8 @@ def describe(title: str, body: str) -> tuple[str, list[str]]:
     elif prefix == PIPELINE:
         labels = [f"pipeline:{name}"]
     elif prefix == HARDWARE:
-        labels = [f"hw:{name}"]
+        board, _, design = name.partition(", ")
+        labels = [f"board:{board}", f"hw:{design}"]
     elif prefix == PATCH:
         if not (record := RECORD.fullmatch(name)):
             return "", []

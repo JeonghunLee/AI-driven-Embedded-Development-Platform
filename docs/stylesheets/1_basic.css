@@ -58,7 +58,7 @@
   max-width: none !important;
 }
 
-/* An ID such as HW-AM62A7-001 stays in one line in the tables of the results. These links lead to <server>/<RUN_ID>.html, and a RUN_ID starts with the year. */
+/* An ID such as HW-PCB-AM62A7-001 stays in one line in the tables of the results. These links lead to <server>/<RUN_ID>.html, and a RUN_ID starts with the year. */
 .md-typeset td a[href*="/20"] {
     white-space: nowrap;
 }

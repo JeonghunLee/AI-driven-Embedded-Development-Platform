@@ -5,6 +5,8 @@ Checks the Wi-Fi of the real ESP32 with a second board, an ESP32-S3 with
 
 **It does not write the flash.** The ESP32 needs the firmware of the pipeline `PL-ESP32`.
 
+Ask the AI agent to run `PL-ESP32-Radio`. In a terminal, where it comes after all agents and issues:
+
 ```bash
 lnxdev-pipeline run PL-ESP32-Radio --approved
 ```

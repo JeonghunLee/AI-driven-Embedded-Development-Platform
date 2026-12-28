@@ -312,7 +312,7 @@ Measures how fast the disk writes one large file, and reads small blocks at rand
 
 | About | Details |
 |---|---|
-| **Test** | `lnxdev-board-test run CT-PROFILE-011` |
+| **Test** | `run_test("CT-PROFILE-011")` |
 | **Result** | Megabytes per second, reads per second, and the slowest read |
 | Use it when | Logs or results are written too slowly, or a memory card may be worn out |
 | Package | `fio` |
@@ -357,7 +357,7 @@ Measures how late Linux wakes up a program that has to run every millisecond.
 
 | About | Details |
 |---|---|
-| **Test** | `lnxdev-board-test run CT-PROFILE-010` |
+| **Test** | `run_test("CT-PROFILE-010")` |
 | **Result** | The average and the longest delay in microseconds, and a picture of how often each delay was seen |
 | Look at | **The longest delay**, not the average: one late reaction is enough to miss a deadline |
 | Package | `rt-tests` |
@@ -408,7 +408,7 @@ Sends data as fast as possible, and measures how much arrives.
 
 | About | Details |
 |---|---|
-| **Test** | `lnxdev-board-test run CT-PROFILE-007` for TCP, `CT-PROFILE-008` for UDP |
+| **Test** | `run_test("CT-PROFILE-007")` for TCP, `CT-PROFILE-008` for UDP |
 | **Result shows** | TCP: speed, and packets that were sent again. UDP: lost packets and jitter |
 | Where | The tests run both ends inside the server. For a Linux board as the other end, see [below](#iperf3-with-a-linux-board) |
 | Fixture | None: it is a [single part](fixtures.md#a-test-without-a-fixture) |
@@ -461,7 +461,7 @@ One bar for each service, from its begin until it is ready. The program `bootcha
 
 | About | Details |
 |---|---|
-| **Test** | `lnxdev-board-test run CT-PROFILE-009` |
+| **Test** | `run_test("CT-PROFILE-009")` |
 | **Result shows** | When the server was ready, the slowest services, and the picture |
 | Is something started again? | No. It reads what systemd has recorded at the last start |
 | By hand | `systemd-analyze blame`, `systemd-analyze critical-chain` |

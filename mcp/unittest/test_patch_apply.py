@@ -123,7 +123,7 @@ def test_what_is_refused(project):
 def test_not_while_another_agent_or_a_pipeline_works_there(project, monkeypatch):
     name = project.patch()
     for resource, reason in ((f"project/{project.path}", "is reserved by"), (f"pipeline/x in {project.path}", "still running")):
-        claim = SimpleNamespace(resource=resource, agent="codex", purpose="work", expires_at="later")
+        claim = SimpleNamespace(resource=resource, agent="codex", purpose="work", expires_at="later", command="")
         with monkeypatch.context() as patched, pytest.raises(ToolError, match=reason):
             for place in (server, devices):
                 patched.setattr(place, "main_client", lambda claim=claim: SimpleNamespace(status=lambda: [claim]))

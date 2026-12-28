@@ -219,13 +219,13 @@ read -rsp "Token: " token && printf '%s\n' "$token" > "$file"; unset token
 
 ### Labels
 
-Create these in **your repository → Issues → Labels → New label**. GitHub creates all others by itself from the forms: `id:`, `pipeline:`, `ci:`, `cd:`, `commit:`, `hw:`, `patch:`, `bug:`, `mode:`, `repeat:`, `interval:`, and `server:`.
+Create these in **your repository → Issues → Labels → New label**. GitHub creates all others by itself from the forms: `id:`, `pipeline:`, `ci:`, `cd:`, `commit:`, `board:`, `hw:`, `patch:`, `bug:`, `mode:`, `repeat:`, `interval:`, and `server:`.
 
 | Label | Needed for |
 |---|---|
 | **`test:repeat`** | Starts the tests; only a maintainer adds it |
 | `test:running`, `test:passed`, `needs-agent` | The server shows the state |
-| `ct-request`, `pipeline-request`, `ci-cd-request`, `hardware-request`, `patch-request` | All requests from each form |
+| `ct-request`, `pl-request`, `ci-cd-request`, `hw-request`, `pt-request` | All requests from each form |
 
 The meaning of each one is in [GitHub Issue-driven Workflow](specification/issue-forms.md#labels).
 
@@ -304,7 +304,7 @@ The server creates the [DB Branch](tests/index.md#db-branches) for the results b
 1. Open a [new issue](https://github.com/JeonghunLee/AI-driven-Embedded-Development-Platform/issues/new/choose) with the form **CT Request**, and choose `CT-UART-001`, and `mock`.
 2. Look at the issue: GitHub has written the title and the labels `id:CT-UART-001`, `mode:mock`, and `repeat:…`.
 3. Add the label **`test:repeat`**.
-4. Wait up to 10 minutes. The label changes to `test:running`, then to `test:passed`, and a comment shows the result.
+4. Wait up to 10 minutes. If the server is busy, a [waiting message](tools/repeat-tests.md#the-server-is-busy) says so. The label changes to `test:running`, then to `test:passed`, and a comment shows the result.
 
 | Problem | Look at |
 |---|---|

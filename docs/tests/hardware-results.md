@@ -3,7 +3,7 @@
 <br/>
 
 !!! abstract "Hardware Results"
-    The checks of each design, by `HW_ID`. The number is the version, so two rows of the same design show whether the newer one is better.
+    The checks of each design, by `HW_ID`. The number is the version, so two rows of the same design show whether the newer one is better. A `DV_ID` reads only the files of the design, so it finds a mistake **before the board is built**.
     Go Back to the [Execution Results](index.md) · [Hardware Verification](../hardware/overview.md) · [All IDs](../ids.md)
 
 ??? question "GitHub Issue and Local: is a job listed twice?"
@@ -19,7 +19,7 @@
 <br/>
 
 ??? info "About these jobs"
-    All checks of one `HW_ID`, asked for with a [GitHub Issue](https://github.com/JeonghunLee/AI-driven-Embedded-Development-Platform/issues), with the form [Hardware Request](https://github.com/JeonghunLee/AI-driven-Embedded-Development-Platform/issues/new?template=hardware_request.yml). See [GitHub Issue-driven Workflow](../tools/repeat-tests.md).
+    All checks of one `HW_ID`, asked for with a [GitHub Issue](https://github.com/JeonghunLee/AI-driven-Embedded-Development-Platform/issues), with the form [HW Request](https://github.com/JeonghunLee/AI-driven-Embedded-Development-Platform/issues/new?template=hw_request.yml). See [GitHub Issue-driven Workflow](../tools/repeat-tests.md).
 
     A **CT Request** for a real board is here as well: it counts for every design in this board.
 
@@ -36,11 +36,7 @@
 <br/>
 
 ??? info "About these jobs"
-    Started on the server itself, and published:
-
-    ```bash
-    lnxdev-board-test run "DV-*" --publish
-    ```
+    Started on the server itself, and published with the option [`--publish`](../specification/cli.md#lnxdev-board-test). Usually this is not needed: the jobs of a [GitHub Issue](#github-issue), with the form [HW Request](../tools/repeat-tests.md#five-forms), are published by themselves.
 
     **Continuous** counts how often each version of a design has run, and **Recent** has one row for each job. Jobs of GitHub issues are not here, they have their own tables above.
 
@@ -58,7 +54,7 @@
 ??? info "About this table"
     The latest 30, the newest first. A job that has checked several designs has one row for each.
 
-    Calculations that belong to no design are only in the [CT Results](pytest-results.md). Results with the [former names](../hardware/overview.md#former-names) are there as well.
+    **No design**: a `DV_ID` that belongs to no `HW_ID`, such as a calculation. Every `DV_ID` is on this page, and none in the [CT Results](pytest-results.md).
 
 ## Explanations
 
@@ -68,7 +64,7 @@
     | Column | Meaning |
     |---|---|
     | **Date, Total Time** | The first column: the newest is at the top. When the job started, and how long all of its runs took. *about*: an older result, for which only the times of the steps are known. If a GitHub issue has asked for the job, its number is below |
-    | **BOARD_ID** | The board that has this design, from `hw_ids` in `devices.toml`, or from `board` in [`hw_ids.toml`](../hardware/overview.md#hw_id-versions-of-a-design). *Only its design*: only its files were checked, because the board is not here, such as the EVM `BD-AM62A7` of TI, or not built yet, such as `BD-AM62A7-Own` |
+    | **BOARD_ID** | The board that has this design, from `hw_ids` in `devices.toml`, or from `board` in [`hw_ids.toml`](../hardware/overview.md#hw_id-versions-of-a-design). *Only its design*: only its files were checked, because the board is not here, such as the EVM `BD-AM62A7` of TI, or not built yet, such as `BD-AM62A7-Custom` |
     | **HW_ID** | The design in this board, with its version: a PCB, a module, or the logic of an FPGA |
     | **ERC** | Electrical Rule Check of the circuit diagram, `DV-ERC-*` |
     | **DRC** | Design Rule Check of the layout and of the files for the factory, `DV-DRC-*` |

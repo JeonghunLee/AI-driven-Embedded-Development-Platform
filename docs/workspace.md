@@ -53,8 +53,6 @@ flowchart LR
 | It starts again by itself | `systemctl --user is-enabled lnxdev-main_mcp` | `enabled` |
 | **The folders exist** | `ls ~/workspace` | `mcp`, `project-main`, `result` |
 | Your boards are registered | [`lnxdev-main_mcp status`](specification/cli.md#commands) | A line `Target Board MCP` for each board, without `error` |
-| The pipelines can be used | [`lnxdev-pipeline list`](specification/cli.md#commands) | `PL-hello` and your own ones, and no line `Not usable` |
-| The tests are there | [`lnxdev-board-test list`](specification/cli.md#commands) | `CT-UART-001` and the others |
 
 ### With the AI Agent
 
@@ -63,6 +61,8 @@ Ask it in a new conversation:
 | Check | Ask | You should see |
 |---|---|---|
 | **The agent is connected** | "Show the devices of lnxdev" | Your boards and `BD-Sim-1` |
+| The pipelines can be used | "Show the pipelines": [`get_pipelines`](tools/overview.md) | `PL-hello` and your own ones, and none that is not usable |
+| The tests are there | "Show the tests": [`get_test_list`](tools/overview.md) | `CT-UART-001` and the others |
 | The local LLM is ready, if you use it | "Is the local LLM ready?" | The configured model is installed |
 
 !!! tip "Something is missing"
@@ -195,7 +195,7 @@ Everything that belongs to a board has **the same name** after its [two letters]
 | 5 | Instruments, and their combination with interfaces | `mcp/pytest/test_equipments/`, `mcp/pytest/fixtures/` |
 | **6** | **Build, flash, and test** | `mcp/pipeline_runner/PL-<name>/`, with `PL-<name>.toml` and `PL-<name>.sh`, see [Pipeline Runner](tools/pipeline.md#configure) |
 | 7 | Tests in Python, if texts and limits are not enough | `mcp/pytest/test_cases/`, see [Pytest](pytest_framework.md) and [Fixtures](test-framework/fixtures.md#add-your-own) |
-| 8 | Run it and read the report | `lnxdev-pipeline run PL-<name>`, then `result/<BOARD_ID>/<RUN_ID>/` |
+| 8 | Run it and read the report | `run_pipeline("PL-<name>")`, then `result/<BOARD_ID>/<RUN_ID>/` |
 
 The log of its Target Board MCP is in `mcp/sub_mcp/boards/BD-<name>/`.
 
@@ -216,7 +216,7 @@ The log of its Target Board MCP is in `mcp/sub_mcp/boards/BD-<name>/`.
     Run `scripts/install_server.py` again with the new version of the repository.
 
 !!! warning "Only one agent at a time in each project"
-    Reserve it first with `lock_device("project-main")`: the Main MCP then refuses builds, pipelines, and patches of other agents there. It cannot stop an agent that edits files without asking, so do not let Claude Code and Codex change the same project at the same time.
+    Reserve it first with `lock_device("project-main")`: the Main MCP then refuses every build, flash, and patch of others there, also from a command or a GitHub issue. It cannot stop an agent that edits files without asking, so do not let Claude Code and Codex change the same project at the same time.
 
 !!! tip "Why a separate server folder"
     An agent can change the source without breaking the server that it is using.
@@ -295,7 +295,7 @@ The Main MCP starts them, so you never type their names. The part after `sub_mcp
     |---|---|
     | **Add a board** | `[devices.BD-<name>]` in `mcp/configs/devices.toml`, see [where the name is set](#automate-a-board) |
     | **Add an instrument** | `[equipment.<name>]` in `mcp/configs/pytest.test_equipments.<name>.toml` |
-    | **Use a board** | Run its pipeline, such as `lnxdev-pipeline run PL-ESP32`. `device` in the settings of the pipeline names the board |
+    | **Use a board** | Run its pipeline, such as `run_pipeline("PL-ESP32")`. `device` in the settings of the pipeline names the board |
     | See what is in use | `lnxdev-main_mcp status` |
 
 ### Find Them

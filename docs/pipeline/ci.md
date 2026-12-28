@@ -11,7 +11,7 @@ flowchart LR
     subgraph REQ["REQUEST: one of these"]
         RA["AI Agent <br/> through SSH"]
         RG["GitHub Issue <br/> label ci:CI-ESP32-001"]
-        RP["Pipeline command <br/> lnxdev-pipeline run <br/> CI-ESP32-001"]
+        RP["Command, comes last <br/> lnxdev-pipeline run <br/> CI-ESP32-001"]
     end
     RA & RG & RP --> MAIN["MAIN MCP <br/> registers the job, <br/> no board needed"]
     MAIN -.- SUB["Sub MCPs <br/> left out here"]
@@ -96,11 +96,7 @@ firmware = "hello.elf"
 | `description` | For lists and forms | Empty |
 | `environment` | What it builds with, [see below](#environment-of-a-ci_id) | Nothing is checked |
 
-Then build, verify, and keep it:
-
-```bash
-lnxdev-pipeline run CI-HELLO-001
-```
+Then the AI agent builds, verifies, and keeps it with `build_project("CI-HELLO-001")`.
 
 | Integration | Who |
 |---|---|
@@ -146,7 +142,7 @@ They are easily mixed up:
 |---|---|---|
 | **Checks** | Your firmware | The source of the MCP server |
 | **Runs on** | The Linux development server | A computer of GitHub |
-| **Started by** | `lnxdev-pipeline`, an agent, or a [GitHub issue](../tools/repeat-tests.md) | Every push to GitHub |
+| **Started by** | An agent or a [GitHub issue](../tools/repeat-tests.md) | Every push to GitHub |
 | **With pytest** | Only if you add unit tests | **Yes**, all tests of `mcp/unittest/` |
 | **Real board** | Follows in CD and CT | **Never**: GitHub has none |
 

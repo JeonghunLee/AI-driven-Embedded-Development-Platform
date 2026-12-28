@@ -28,7 +28,7 @@ flowchart LR
     | **`run-001-report.json`** | Every step of this one run, with its log |
     | **`run-001-*`** | The other files of this run, see [Names of the Files](#names-of-the-files) |
 
-    The checks of a design are in `result/hw/<HW_ID>/<RUN_ID>/`, with the same files.
+    The checks of a design are in `result/<BOARD_ID>/hw/<HW_ID>/<RUN_ID>/`, with the same files.
 
 ## Report of a Job
 
