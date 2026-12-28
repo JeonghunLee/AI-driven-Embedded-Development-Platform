@@ -382,7 +382,43 @@ Uses **eBPF**: a small, checked program runs inside the kernel and adds up the t
 | **Pipeline** | `step wait --with bpftrace ./app` |
 | **Report shows** | The programs that waited longest for a processor, with the longest and the average time |
 | Use it when | A program is late although it has little to compute |
+| **Your own program** | `step disk --with bpftrace=disk.bt ./app`, see below |
 | Package | `bpftrace` |
+
+!!! info "Terms"
+    | Term | Meaning |
+    |---|---|
+    | **eBPF** | The technique: the kernel checks a small program, and then runs it inside itself |
+    | **bpftrace** | The tool that starts such programs. This project uses eBPF only with this tool |
+    | **Tracepoint** | A named place in the kernel where a program can listen, such as `block:block_rq_issue`. `sudo bpftrace -l` lists them |
+
+#### Your own eBPF program
+
+<br/>
+
+Without a file, the step measures the waiting for a processor. For another question, such as "how long does the disk or my driver need?", write a file for `bpftrace` whose name ends in `.bt`, and put it into the project. The path begins in the folder in which the step runs.
+
+This one measures how long the disk needs for each request, `disk.bt`:
+
+```c
+tracepoint:block:block_rq_issue { @begin[args->dev, args->sector] = nsecs; }
+
+tracepoint:block:block_rq_complete /@begin[args->dev, args->sector]/ {
+    @disk_us = hist((nsecs - @begin[args->dev, args->sector]) / 1000);
+    delete(@begin[args->dev, args->sector]);
+}
+
+END { clear(@begin); }
+```
+
+| Where | How |
+|---|---|
+| **Script of a pipeline** | `step disk --with bpftrace=disk.bt ./app` |
+| TOML file | `profiler = "bpftrace=disk.bt"` |
+| **Report shows** | The last 20 lines that the program prints. The whole output is in `run-001-profiling-*` |
+
+!!! tip "What the program should do"
+    Add up in maps (`@name`) and let `bpftrace` print them at the end. A `printf` for each event makes much output, and slows the measured app down.
 
 ### LTTng
 

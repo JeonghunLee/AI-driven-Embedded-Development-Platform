@@ -164,6 +164,19 @@ def test_the_kernel_is_only_for_root(name, monkeypatch, tmp_path):
     assert "true" in profiler.profiler_command(name, ["true"], tmp_path / "out")
 
 
+def test_own_ebpf_program(monkeypatch, tmp_path):
+    monkeypatch.setattr(profiler.shutil, "which", lambda program: f"/usr/bin/{program}")
+    monkeypatch.setattr(profiler.os, "geteuid", lambda: 0, raising=False)
+    output = profiler.profiler_output("bpftrace=trace/disk.bt", tmp_path / "run-001-profiling-disk.log")
+    assert output.name == "run-001-profiling-disk.bpftrace"
+    command = profiler.profiler_command("bpftrace=trace/disk.bt", ["true"], output)
+    assert command[-3:] == ["trace/disk.bt", "--", "true"] and "-e" not in command
+    output.write_text("Attaching 2 probes...\n\n@us[dd]: 7\n")
+    assert profiler.profiler_result("bpftrace=trace/disk.bt", output) == ["@us[dd]: 7"]
+    output.write_text("Attaching 2 probes...\n")
+    assert "printed nothing" in profiler.profiler_result("bpftrace=trace/disk.bt", output)[0]
+
+
 def test_lttng_without_events(tmp_path):
     """babeltrace2 fails when nothing was recorded. The step keeps the exit code of the program, and shows no errors."""
     fake = tmp_path / "lttng"

@@ -40,7 +40,9 @@ ENDINGS = {"tcpdump": "pcap", "usbmon": "usb.pcap", "ftrace": "trace.dat"}  # Wi
 FOUND = {"memcheck": "memory errors", "helgrind": "thread errors"}  # what makes a step fail
 MEMORY_ERROR = 99  # exit code of valgrind
 TOP_LINES = 10
+OWN_LINES = 20  # of an own eBPF program: bpftrace prints a histogram in many lines, and the highest values last
 NOT_PREPARED = "Nothing was measured: build the program with gcc -pg"
+NOTHING_PRINTED = "The eBPF program has printed nothing: no event came, or it has no map and no printf"
 TOO_SHORT = "Nothing was measured: the command took less than a second"
 KERNEL_EVENTS = ("sched:sched_switch", "irq:irq_handler_entry")  # which program runs, and each interrupt
 # Both run the program, write what they measured into a file, and return the exit code of the program.
@@ -89,13 +91,21 @@ def find_program(name: str) -> str | None:
         return None
 
 
+def split_profiler(text: str) -> tuple[str, str]:
+    """Return the profiler and the own program for it: "bpftrace=disk.bt" is bpftrace with disk.bt."""
+    profiler, _, script = text.partition("=")
+    return profiler, script
+
+
 def profiler_output(profiler: str, log: Path) -> Path:
     """Return the file that the profiler writes, next to the log of the step."""
+    profiler, _ = split_profiler(profiler)
     return log.with_name(f"{log.stem}.{ENDINGS.get(profiler, profiler)}")
 
 
 def profiler_command(profiler: str, command: list[str], output: Path) -> list[str]:
     """Return the command that runs another one with a profiler, which writes to the file output."""
+    profiler, script = split_profiler(profiler)
     if profiler == "perf":  # cpu-clock also works in virtual machines, which often have no cycle counter
         return [find_perf(), "record", "-q", "-g", "-e", "cpu-clock", "-F", "199", "-o", str(output), "--", *command]
     program = find_program(PROGRAMS.get(profiler, profiler))
@@ -138,7 +148,7 @@ def profiler_command(profiler: str, command: list[str], output: Path) -> list[st
         case "bpftrace":
             if os.geteuid():
                 raise ToolError("bpftrace (eBPF) works only for root. Use dmesg, /proc, and /sys, or run it on a board through SSH.")
-            return [*record, program, "-o", str(output), "-e", EBPF, "--", *command]
+            return [*record, program, "-o", str(output), *([script] if script else ["-e", EBPF]), "--", *command]
         case "lttng":
             if not shutil.which("babeltrace2"):
                 raise ToolError("babeltrace2 is not installed. On Ubuntu: sudo apt install babeltrace2")
@@ -149,6 +159,7 @@ def profiler_command(profiler: str, command: list[str], output: Path) -> list[st
 
 def profiler_result(profiler: str, output: Path) -> list[str]:
     """Return the most important lines of what the profiler has written."""
+    profiler, script = split_profiler(profiler)
     if not output.is_file():
         return []
     if profiler == "perf":
@@ -187,6 +198,9 @@ def profiler_result(profiler: str, output: Path) -> list[str]:
         case "lttng":
             return summarize_events(lines)
         case "bpftrace":
+            if script:
+                own = [line for line in lines if line.strip() and not line.startswith("Attach")]
+                return own[-OWN_LINES:] or [NOTHING_PRINTED]
             return summarize_waiting(lines)
     return lines[:TOP_LINES]
 

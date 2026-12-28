@@ -266,6 +266,9 @@ esac
     assert report["steps"][0]["failure"] == "Exit code 3."
     [report] = run(pipeline("step speed --with magic true"), 1)["runs"]
     assert "perf, memcheck, helgrind" in report["steps"][0]["log_end"]
+    for wrong in ("perf=disk.bt", "bpftrace=", "bpftrace=disk.sh", "bpftrace=-e.bt"):
+        [report] = run(pipeline(f"step speed --with {wrong} true"), 1)["runs"]
+        assert "only bpftrace takes an own program" in report["steps"][0]["log_end"]
 
 
 @pytest.mark.skipif(not shutil.which("valgrind") or not shutil.which("gcc"), reason="valgrind and gcc are needed")
