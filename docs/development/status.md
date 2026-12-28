@@ -21,6 +21,8 @@
 |---|---|---|
 | **[Main MCP](../tools/main-mcp.md)**: status, locks, waiting line, time estimates | Works | **Real** boards |
 | Connection of an agent **through SSH** with STDIO, and the installation through SSH | Works | Installed with the VS Code tasks. Then agents without a shell, two of them at the same time, have used 44 of the 50 tools that existed then, with a virtual board, the local LLM, a simulation, and a real Analog Discovery 2. An ESP32 was read through JTAG with a command. The server was WSL, on the same PC. Also on a new Ubuntu 24.04 server in a virtual machine: first key with a password, installation, an agent with a test, and a restart. **Not tried** with a second real computer, and not with Codex |
+| **[One lock](../tools/device-locks.md)** for agents, GitHub issues, and commands, also for the project that is built | Works | **Real** ESP32. The project: only in the tests |
+| **[CLI MCP](../tools/device-locks.md#commands-come-last)**: commands come last, and stop for agents and issues | Works | **Real** ESP32: an agent got the board of a command after 1.7 s, and after a flash had ended; the GitHub issue [#136](https://github.com/JeonghunLee/AI-driven-Embedded-Development-Platform/issues/136) came before a command |
 | **[Monitor](../tools/monitor.md)**: Sub MCPs, cables, runs without progress | Works | A pretended port, no real cable |
 | [Skill for the settings](../workspace.md#skill-for-the-settings), so that agents can make the settings files | Works | Claude Code and Codex have each found it by themselves, and followed it |
 | **[Sub MCPs](../tools/sub-mcp.md)**: build, boards, debug, profiling, equipment | Works | **Real** boards; see the instruments below |
@@ -43,7 +45,7 @@
 | CT Request on GitHub | Works | A real issue, [#103](https://github.com/JeonghunLee/AI-driven-Embedded-Development-Platform/issues/103), with `mock` |
 | **PL Request on GitHub** | Works | A real issue, [#104](https://github.com/JeonghunLee/AI-driven-Embedded-Development-Platform/issues/104), with the **real** ESP32: CI, CD, and CT |
 | CI/CD Request on GitHub | Works | A real issue, [#102](https://github.com/JeonghunLee/AI-driven-Embedded-Development-Platform/issues/102), with the virtual ESP32 |
-| HW Request and PT Request on GitHub | Works | **Real** issues: `HW-PCB-FILTER-001`, `HW-RTL-FIFO-001`, `HW-RTL-PWM-001`, `HW-PCB-AM62A7-001`, and `HW-PCB-AM62A7-CUSTOM-001`, and the `BUG_ID` `BG-ESP32-001` on the real ESP32: found, corrected, and not seen again in 10 runs. A `PATCH_ID`, [#128](https://github.com/JeonghunLee/AI-driven-Embedded-Development-Platform/issues/128), on a practice server with the virtual ESP32: *the bug is still there* before the change, and *did not appear* after it |
+| HW Request and PT Request on GitHub | Works | **Real** issues: `HW-PCB-FILTER-001`, `HW-RTL-FIFO-001`, `HW-RTL-PWM-001`, `HW-PCB-AM62A7-001`, and `HW-PCB-AM62A7-CUSTOM-001` ([#137](https://github.com/JeonghunLee/AI-driven-Embedded-Development-Platform/issues/137), with the form of today), and the `BUG_ID` `BG-ESP32-001` on the real ESP32: found, corrected, and not seen again in 10 runs. A `PATCH_ID`, [#128](https://github.com/JeonghunLee/AI-driven-Embedded-Development-Platform/issues/128), on a practice server with the virtual ESP32: *the bug is still there* before the change, and *did not appear* after it |
 
 ## Execution Results
 
