@@ -1,0 +1,8 @@
+delay_loop () at hello.s:49
+warning: 49	hello.s: No such file or directory
+Breakpoint 1 at 0x72: file hello.s, line 65.
+
+Breakpoint 1, print () at hello.s:65
+65	in hello.s
+#0  print () at hello.s:65
+[Inferior 1 (process 1) detached]

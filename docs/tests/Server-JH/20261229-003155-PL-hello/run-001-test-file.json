@@ -1,0 +1,13 @@
+{
+  "run_id": "20261229-003155-PL-hello",
+  "server": "Server-JH",
+  "started": "2026-12-29T00:31:55+09:00",
+  "step": "test.file",
+  "status": "passed",
+  "seconds": 1.3,
+  "values": {},
+  "tests": {},
+  "failure": "",
+  "issues": [],
+  "log": "run-001-test-file.log"
+}
