@@ -86,7 +86,7 @@ def test_esp_idf_only_with_an_esp32_in_the_settings(monkeypatch, tmp_path, entry
     monkeypatch.setattr(checklist, "load_config", lambda: SimpleNamespace(devices={"BD-A": board}))
     monkeypatch.setattr(checklist, "load_tools_dir", lambda: tmp_path)
     monkeypatch.setattr(checklist, "find", lambda name: None)
-    states = {item.name: checklist.check(item) for item in checklist.ITEMS if item.group == "ESP32"}
+    states = {item.name: checklist.check(item) for item in checklist.ITEMS if item.name in ("idf.py", "wifisniffer")}
     assert states == {"idf.py": state, "wifisniffer": NOT_NEEDED}
 
 

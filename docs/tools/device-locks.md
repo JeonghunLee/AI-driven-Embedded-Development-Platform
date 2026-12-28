@@ -91,7 +91,7 @@ A job that only tests does not reserve the project. A `CD_ID` alone does not eit
 | Request | What happens |
 |---|---|
 | **GitHub Issue** | A [waiting message](repeat-tests.md#the-server-is-busy) in the issue tells what it waits for. It starts by itself later |
-| **AI Agent** | `lock_device`, `run_pipeline`, and `build_project` end at once and name the user. `delegate_work` waits in line |
+| **AI Agent** | `lock_device`, `run_pipeline`, and `build_project` end at once and name the user. `delegate_work` waits in line, for the board, the project, and the instruments |
 | **Command** | It ends at once and names the user. With `--wait 600` it waits, behind all agents and issues |
 
 What a second job does while the first one runs:

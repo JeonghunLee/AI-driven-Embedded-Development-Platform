@@ -511,32 +511,32 @@ Boards in the settings
 
 | Group | Program | What you need it for | Package |
 |---|---|---|---|
-| **Server** | `python3-venv` | Install this server and the PCB tools | `python3-venv` |
+| **Linux Server** | `python3-venv` | Install this server and the PCB tools | `python3-venv` |
 |  | `ssh` | Connection of the AI agents and to boards with Linux | `openssh-client` |
-| **Source control** | `git` | Versions of your source | `git` |
+| **Source Control** | `git` | Versions of your source | `git` |
 | **GitHub** | `gh` | [Pull requests, and the state of the CI](github-setup.md#what-gh-is-for) | `gh` |
 |  | `crontab` | [Look for new GitHub issues every 10 minutes](github-setup.md#start-by-itself) | `cron` |
-| **Build** | `gcc` | Build programs of the server | `gcc` |
+| **Toolchains** | `gcc` | Build programs of the server | `gcc` |
 |  | `g++` | Build FastCap, a PCB tool | `g++` |
 |  | `cmake` | Build FastCap, a PCB tool | `cmake` |
 |  | `make` | Build the source of a project | `make` |
-| **Virtual board** | `qemu-system-arm` | Virtual Cortex-M3 board | `qemu-system-arm` |
-|  | `arm-none-eabi-as` | Its example firmware | `binutils-arm-none-eabi` |
-| **Board connection** | `lsusb` | Is the USB device connected? | `usbutils` |
+|  | `arm-none-eabi-as` | Build the example firmware of the virtual board | `binutils-arm-none-eabi` |
+| **Target Boards - Virtual Board** | `qemu-system-arm` | Virtual Cortex-M3 board | `qemu-system-arm` |
+| **Hardware Verification - PCB** | `kicad-cli` | Check a design, and make the files for the factory | `kicad` from `ppa:kicad/kicad-10.0-releases` |
+|  | `gerbv` | Check the files for the factory | `gerbv` |
+|  | `ngspice` | Simulate an analog circuit | `ngspice` |
+| **Hardware Verification - RTL and Waveform** | `iverilog` | Simulate the logic of an FPGA | `iverilog` |
+|  | `gtkwave` | Window for recorded signals (.vcd) | `gtkwave` |
+| **Test Interfaces** | `lsusb` | Is the USB device connected? | `usbutils` |
 |  | `setfacl` | Allow one user to use a device | `acl` |
-| **Test tools - Debug** | `openocd` | Flash and debug through JTAG or SWD | `openocd` |
+| **Test Tools - Debug** | `openocd` | Flash and debug through JTAG or SWD | `openocd` |
 |  | `gdb-multiarch` | Debug a board | `gdb-multiarch` |
 |  | `gdb` | Crash of a program | `gdb` |
-| **Test tools - Tools** | `strace` | Calls of the kernel | `strace` |
+| **Test Tools - Tools** | `strace` | Calls of the kernel | `strace` |
 |  | `ltrace` | Calls of libraries | `ltrace` |
 |  | `valgrind` | memcheck, helgrind, massif, and callgrind | `valgrind` |
 |  | `tcpdump` | Network packets | `tcpdump` |
 |  | `tshark` | What is in the recorded packets | `tshark` |
-| **FPGA and waveforms** | `iverilog` | Simulate the logic of an FPGA | `iverilog` |
-|  | `gtkwave` | Window for recorded signals (.vcd) | `gtkwave` |
-| **PCB tools** | `ngspice` | Simulate an analog circuit | `ngspice` |
-|  | `gerbv` | Check the files for the factory | `gerbv` |
-|  | `kicad-cli` | Check a design, and make the files for the factory | `kicad` from `ppa:kicad/kicad-10.0-releases` |
 | **Profilers - System** | `perf` | Functions that need the CPU | `linux-tools-generic` |
 |  | `time` | Time and memory of a program | `time` |
 |  | `gprof` | Time and calls of each function | `binutils` |
@@ -565,7 +565,7 @@ Boards in the settings
 
 | Group | Program | What you need it for | Download page and file |
 |---|---|---|---|
-| **Equipment** | `Adept Runtime` | USB connection to a Digilent device | [Open](https://digilent.com/reference/software/adept/runtime-previous-versions), `digilent.adept.runtime_*amd64.deb` |
+| **Test Equipment** | `Adept Runtime` | USB connection to a Digilent device | [Open](https://digilent.com/reference/software/adept/runtime-previous-versions), `digilent.adept.runtime_*amd64.deb` |
 |  | `WaveForms SDK` | Measure with a Digilent device | [Open](https://digilent.com/reference/software/waveforms/waveforms-3/previous-versions), `digilent.waveforms_*amd64.deb` |
 
 <!-- /tools:download -->
@@ -606,22 +606,22 @@ The Wi-Fi sniffer brings only the source of its firmware. Writing it to the ESP3
 
 | Group | Program | What you need it for | How |
 |---|---|---|---|
-| **Server** | `pandoc` | Reports as Word and other files | `lnxdev-cli report install` |
-| **Virtual board** | `Linux for ARM64` | Virtual board with Linux, for PL-Sim-Linux | `lnxdev-cli install linux-board` |
-| **ESP32** | `idf.py` | Build, flash, and debug an ESP32, also the virtual one | `lnxdev-cli install esp-idf` |
-|  | `wifisniffer` | Firmware for an ESP32-S3 that listens to the Wi-Fi of a board | `lnxdev-cli install wifi-sniffer` |
-| **Test tools - Tools** | `usbmon` | USB transfers; the kernel must have it | `sudo modprobe usbmon` |
-| **FPGA and waveforms** | `cocotb` | Python part of the same simulation | It comes with the server, by the task Setup-2: Install on Server |
-| **PCB tools** | `fasthenry` | Resistance and inductance of a track | `lnxdev-cli install copper` |
+| **Linux Server** | `pandoc` | Reports as Word and other files | `lnxdev-cli report install` |
+| **Local LLM** | `ollama` | Easy work of the agents | See the page Local LLM of the documentation |
+| **Target Boards - Virtual Board** | `Linux for ARM64` | Virtual board with Linux, for PL-Sim-Linux | `lnxdev-cli install linux-board` |
+| **Target Boards - ESP32** | `idf.py` | Build, flash, and debug an ESP32, also the virtual one | `lnxdev-cli install esp-idf` |
+| **Hardware Verification - PCB** | `KiCad libraries` | Symbols and footprints, to draw your own circuits | `lnxdev-cli install libraries` |
+|  | `fasthenry` | Resistance and inductance of a track | `lnxdev-cli install copper` |
 |  | `fastcap` | Capacitance between tracks | `lnxdev-cli install copper` |
 |  | `pcb-python` | Impedance of a track from the layers of the board | `lnxdev-cli install copper` |
-|  | `KiCad libraries` | Symbols and footprints, to draw your own circuits | `lnxdev-cli install libraries` |
 |  | `gnuradio-python` | Frequencies of a signal, with GNU Radio (2.4 GB) | `lnxdev-cli install gnuradio` |
 |  | `openems-python` | Fields of fast signals, with openEMS (3 GB) | `lnxdev-cli install openems` |
 |  | `Xyce` | Simulate a very large circuit | `lnxdev-cli install xyce` |
-| **Target reference boards** | `AM62A7 design` | Board of TI to start an own one from, for the tests of PL-PCB-AM62A7 | `lnxdev-cli install boards` |
+| **Hardware Verification - RTL and Waveform** | `cocotb` | Python part of the same simulation | It comes with the server, by the task Setup-2: Install on Server |
+| **Target Reference Boards** | `AM62A7 design` | Board of TI to start an own one from, for the tests of PL-PCB-AM62A7 | `lnxdev-cli install boards` |
 |  | `ESP32-S3 design` | Board of Espressif to start an own one from, for the tests of PL-PCB-ESP32S3 | `lnxdev-cli install boards` |
-| **Local LLM** | `ollama` | Easy work of the agents | See the page Local LLM of the documentation |
+| **Test Equipment** | `wifisniffer` | Firmware for an ESP32-S3 that listens to the Wi-Fi of a board | `lnxdev-cli install wifi-sniffer` |
+| **Test Tools - Tools** | `usbmon` | USB transfers; the kernel must have it | `sudo modprobe usbmon` |
 
 <!-- /tools:own -->
 
@@ -644,8 +644,8 @@ See [ESP32](tools/esp32.md) and [Local LLM](tools/local-llm.md). ESP-IDF also co
 
 | Group | Program | What you need it for | Command |
 |---|---|---|---|
-| **Board connection** | `serial ports` | Read and write the UART | `sudo usermod -aG dialout "$USER"` |
-| **Test tools - Tools** | `tcpdump` | Network packets | `sudo setcap cap_net_raw,cap_net_admin=eip "$(command -v tcpdump)"` |
+| **Test Interfaces** | `serial ports` | Read and write the UART | `sudo usermod -aG dialout "$USER"` |
+| **Test Tools - Tools** | `tcpdump` | Network packets | `sudo setcap cap_net_raw,cap_net_admin=eip "$(command -v tcpdump)"` |
 |  | `usbmon` | USB transfers; the kernel must have it | `sudo setfacl -m "u:$USER:r" /dev/usbmon*` |
 | **Profilers - System** | `perf` | Functions that need the CPU | `sudo sysctl kernel.perf_event_paranoid=2` |
 | **Profilers - Kernel** | `cyclictest` | How late Linux reacts | `echo "$USER - rtprio 80" | sudo tee /etc/security/limits.d/lnxdev.conf` |

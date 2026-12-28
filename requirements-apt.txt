@@ -2,52 +2,52 @@
 # Only what is missing:  lnxdev-cli config --check --install
 # All of them:           sed 's/#.*//' requirements-apt.txt | xargs sudo apt install --no-install-recommends
 
-# Server
+# Linux Server
 python3-venv  # Install this server and the PCB tools
 openssh-client  # ssh: Connection of the AI agents and to boards with Linux
 
-# Source control
+# Source Control
 git  # Versions of your source
 
 # GitHub
 gh  # Pull requests, and the state of the CI
 cron  # crontab: Look for new GitHub issues every 10 minutes
 
-# Build
+# Toolchains
 gcc  # Build programs of the server
 g++  # Build FastCap, a PCB tool
 cmake  # Build FastCap, a PCB tool
 make  # Build the source of a project
+binutils-arm-none-eabi  # arm-none-eabi-as: Build the example firmware of the virtual board
 
-# Virtual board
+# Target Boards - Virtual Board
 qemu-system-arm  # Virtual Cortex-M3 board
-binutils-arm-none-eabi  # arm-none-eabi-as: Its example firmware
 
-# Board connection
+# Hardware Verification - PCB
+# first: sudo add-apt-repository ppa:kicad/kicad-10.0-releases
+kicad  # kicad-cli: Check a design, and make the files for the factory
+gerbv  # Check the files for the factory
+ngspice  # Simulate an analog circuit
+
+# Hardware Verification - RTL and Waveform
+iverilog  # Simulate the logic of an FPGA
+gtkwave  # Window for recorded signals (.vcd)
+
+# Test Interfaces
 usbutils  # lsusb: Is the USB device connected?
 acl  # setfacl: Allow one user to use a device
 
-# Test tools - Debug
+# Test Tools - Debug
 openocd  # Flash and debug through JTAG or SWD
 gdb-multiarch  # Debug a board
 gdb  # Crash of a program
 
-# Test tools - Tools
+# Test Tools - Tools
 strace  # Calls of the kernel
 ltrace  # Calls of libraries
 valgrind  # memcheck, helgrind, massif, and callgrind
 tcpdump  # Network packets
 tshark  # What is in the recorded packets
-
-# FPGA and waveforms
-iverilog  # Simulate the logic of an FPGA
-gtkwave  # Window for recorded signals (.vcd)
-
-# PCB tools
-ngspice  # Simulate an analog circuit
-gerbv  # Check the files for the factory
-# first: sudo add-apt-repository ppa:kicad/kicad-10.0-releases
-kicad  # kicad-cli: Check a design, and make the files for the factory
 
 # Profilers - System
 linux-tools-generic  # perf: Functions that need the CPU
