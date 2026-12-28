@@ -1,0 +1,526 @@
+{
+  "run_id": "20261228-115658-PL-ESP32-S3",
+  "server": "Server-JH",
+  "kind": "pipeline",
+  "pipeline": "PL-ESP32-S3",
+  "test_id": "",
+  "fixture_mode": "",
+  "board": "HIL BD-ESP32-S3",
+  "target_board": "BD-ESP32-S3",
+  "equipment": "none",
+  "hw_ids": [],
+  "source": "not in Git yet",
+  "environment": {
+    "Server": "Server-JH",
+    "Server OS": "Ubuntu 24.04.3 LTS, x86_64, kernel 6.6.87.2-microsoft-standard-WSL2",
+    "Server hardware": "Intel(R) Core(TM) i7-9750H CPU @ 2.60GHz, 12 threads, 16 GiB, WSL on a Windows PC",
+    "Server software": "v0.17.0 + 34 commits (dc6f109)",
+    "**BOARD_ID**": "BD-ESP32-S3",
+    "HW_ID": "-",
+    "Source of the board": "not in Git yet",
+    "Equipment": "none",
+    "Fixture Mode": "hil"
+  },
+  "interval_seconds": 0,
+  "builds": {
+    "CI-ESP32S3-001": "build-0749217f",
+    "CD-ESP32S3-001": "CI-ESP32S3-001@build-0749217f"
+  },
+  "ci_cd": {
+    "CI-ESP32S3-001": {
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 5.0,
+      "build": "build-0749217f",
+      "description": "Firmware of the real ESP32-S3"
+    },
+    "CD-ESP32S3-001": {
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 14.2,
+      "build": "CI-ESP32S3-001@build-0749217f",
+      "description": "Firmware onto the real ESP32-S3, through USB-UART"
+    }
+  },
+  "started": "2026-12-28T11:56:58+09:00",
+  "ended": "2026-12-28T11:58:30+09:00",
+  "total_seconds": 92.6,
+  "last_run_seconds": 45.8,
+  "statistics": {
+    "runs": 2,
+    "failed_runs": 0,
+    "failure_percent": 0.0,
+    "lowest_percent": 0,
+    "highest_percent": 65.8,
+    "failures_by_step": {}
+  },
+  "failed_steps": [],
+  "last_run": [
+    {
+      "step": "build.CI-ESP32S3-001.environment",
+      "status": "passed",
+      "seconds": 2.5,
+      "values": {},
+      "started": "2026-12-28T11:57:44+09:00",
+      "log": "run-002-build-CI-ESP32S3-001.environment.log",
+      "json": "run-002-build-CI-ESP32S3-001.environment.json",
+      "tests": []
+    },
+    {
+      "step": "build.CI-ESP32S3-001.defaults",
+      "status": "passed",
+      "seconds": 0.0,
+      "values": {},
+      "started": "2026-12-28T11:57:47+09:00",
+      "log": "run-002-build-CI-ESP32S3-001.defaults.log",
+      "json": "run-002-build-CI-ESP32S3-001.defaults.json",
+      "tests": []
+    },
+    {
+      "step": "build.CI-ESP32S3-001.build",
+      "status": "passed",
+      "seconds": 2.5,
+      "values": {},
+      "started": "2026-12-28T11:57:47+09:00",
+      "log": "run-002-build-CI-ESP32S3-001.build.log",
+      "json": "run-002-build-CI-ESP32S3-001.build.json",
+      "tests": []
+    },
+    {
+      "step": "build.CI-ESP32S3-001.keep",
+      "status": "passed",
+      "seconds": 0.0,
+      "values": {},
+      "started": "2026-12-28T11:57:49+09:00",
+      "log": "run-002-build-CI-ESP32S3-001.keep.log",
+      "json": "run-002-build-CI-ESP32S3-001.keep.json",
+      "tests": []
+    },
+    {
+      "step": "deploy.CD-ESP32S3-001.flash",
+      "status": "passed",
+      "seconds": 14.2,
+      "values": {},
+      "started": "2026-12-28T11:57:50+09:00",
+      "log": "run-002-deploy-CD-ESP32S3-001.flash.log",
+      "json": "run-002-deploy-CD-ESP32S3-001.flash.json",
+      "tests": []
+    },
+    {
+      "step": "deploy.CD-ESP32S3-001.boot",
+      "status": "passed",
+      "seconds": 0.0,
+      "values": {},
+      "started": "2026-12-28T11:58:04+09:00",
+      "log": "run-002-deploy-CD-ESP32S3-001.boot.log",
+      "json": "run-002-deploy-CD-ESP32S3-001.boot.json",
+      "tests": []
+    },
+    {
+      "step": "test.uart",
+      "status": "passed",
+      "seconds": 7.5,
+      "values": {},
+      "started": "2026-12-28T11:58:04+09:00",
+      "log": "run-002-test-uart.log",
+      "json": "run-002-test-uart.json",
+      "tests": [
+        "CT-UART-002",
+        "CT-UART-003"
+      ]
+    },
+    {
+      "step": "test.firmware",
+      "status": "passed",
+      "seconds": 15.0,
+      "values": {},
+      "started": "2026-12-28T11:58:11+09:00",
+      "log": "run-002-test-firmware.log",
+      "json": "run-002-test-firmware.json",
+      "tests": [
+        "CT-ESP32-001",
+        "CT-ESP32-002",
+        "CT-ESP32-005",
+        "CT-ESP32-006",
+        "CT-ESP32-007",
+        "CT-ESP32-008"
+      ]
+    },
+    {
+      "step": "test.crash",
+      "status": "passed",
+      "seconds": 3.8,
+      "values": {},
+      "started": "2026-12-28T11:58:26+09:00",
+      "log": "run-002-test-crash.log",
+      "json": "run-002-test-crash.json",
+      "tests": [
+        "CT-ESP32-003",
+        "CT-ESP32-004"
+      ]
+    }
+  ],
+  "tests": {
+    "CT-ESP32-001": {
+      "mode": "hil",
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 0.301,
+      "values": {
+        "free_bytes": [
+          311956,
+          311956,
+          311956
+        ],
+        "lowest_bytes": [
+          311956,
+          311956,
+          311956
+        ],
+        "largest_bytes": [
+          258048,
+          258048,
+          258048
+        ],
+        "stack_bytes": [
+          5084,
+          5084,
+          5084
+        ],
+        "lost_bytes": [
+          0,
+          0,
+          0
+        ]
+      },
+      "description": "Measure the free memory of the ESP32, and whether a test uses it up",
+      "category": "functional",
+      "fixture_id": "FIXTURE-020",
+      "picture": "",
+      "sources": "",
+      "why": "",
+      "measured": "",
+      "terms": {},
+      "hw_ids": [],
+      "log": "run-002-test-CT-ESP32-001.log",
+      "json": "run-002-test-CT-ESP32-001.json"
+    },
+    "CT-ESP32-002": {
+      "mode": "hil",
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 5.282,
+      "values": {
+        "networks": [
+          16,
+          29,
+          29
+        ],
+        "strongest_dbm": [
+          -33,
+          -32,
+          -33
+        ]
+      },
+      "description": "The radio of the ESP32 receives Wi-Fi networks, without joining one or showing its name",
+      "category": "communication",
+      "fixture_id": "FIXTURE-020",
+      "picture": "",
+      "sources": "",
+      "why": "",
+      "measured": "",
+      "terms": {},
+      "hw_ids": [],
+      "log": "run-002-test-CT-ESP32-002.log",
+      "json": "run-002-test-CT-ESP32-002.json"
+    },
+    "CT-ESP32-003": {
+      "mode": "hil",
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 0.447,
+      "values": {
+        "reset_reason": [
+          4,
+          4,
+          4
+        ]
+      },
+      "description": "Crash the firmware on purpose: the report names the function, and the board starts again",
+      "category": "functional",
+      "fixture_id": "FIXTURE-020",
+      "picture": "",
+      "sources": "",
+      "why": "",
+      "measured": "",
+      "terms": {},
+      "hw_ids": [],
+      "log": "run-002-test-CT-ESP32-003.log",
+      "json": "run-002-test-CT-ESP32-003.json"
+    },
+    "CT-ESP32-004": {
+      "mode": "hil",
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 0.803,
+      "values": {
+        "reset_reason": [
+          5,
+          5,
+          5
+        ]
+      },
+      "description": "Let the firmware hang on purpose: the watchdog finds the function and restarts the board",
+      "category": "functional",
+      "fixture_id": "FIXTURE-020",
+      "picture": "",
+      "sources": "",
+      "why": "",
+      "measured": "",
+      "terms": {},
+      "hw_ids": [],
+      "log": "run-002-test-CT-ESP32-004.log",
+      "json": "run-002-test-CT-ESP32-004.json"
+    },
+    "CT-ESP32-005": {
+      "mode": "hil",
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 2.037,
+      "values": {
+        "echo_percent": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "work_percent": [
+          25.0,
+          25.0,
+          25.0
+        ],
+        "IDLE0_percent": [
+          99.9,
+          99.9,
+          99.9
+        ],
+        "IDLE1_percent": [
+          75.1,
+          75.1,
+          75.1
+        ],
+        "ipc1_percent": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "Tmr_Svc_percent": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "main_percent": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "ipc0_percent": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "esp_timer_percent": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "description": "FreeRTOS measures the time of each task: the task work needs a quarter of one processor",
+      "category": "timing",
+      "fixture_id": "FIXTURE-020",
+      "picture": "",
+      "sources": "",
+      "why": "",
+      "measured": "",
+      "terms": {},
+      "hw_ids": [],
+      "log": "run-002-test-CT-ESP32-005.log",
+      "json": "run-002-test-CT-ESP32-005.json"
+    },
+    "CT-ESP32-006": {
+      "mode": "hil",
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 1.794,
+      "values": {},
+      "description": "Send a command letter by letter with pauses, as from a computer that is very busy: the ESP32 must still run it",
+      "category": "communication",
+      "fixture_id": "FIXTURE-020",
+      "picture": "",
+      "sources": "",
+      "why": "",
+      "measured": "",
+      "terms": {},
+      "hw_ids": [],
+      "log": "run-002-test-CT-ESP32-006.log",
+      "json": "run-002-test-CT-ESP32-006.json"
+    },
+    "CT-ESP32-007": {
+      "mode": "hil",
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 1.038,
+      "values": {
+        "frequency_hz": [
+          1000,
+          1000,
+          1000
+        ],
+        "high_percent": [
+          24.9,
+          24.9,
+          24.9
+        ]
+      },
+      "description": "Switch a pin of the ESP32 1000 times a second, and measure the same pin inside the chip",
+      "category": "timing",
+      "fixture_id": "FIXTURE-020",
+      "picture": "",
+      "sources": "",
+      "why": "",
+      "measured": "",
+      "terms": {},
+      "hw_ids": [],
+      "log": "run-002-test-CT-ESP32-007.log",
+      "json": "run-002-test-CT-ESP32-007.json"
+    },
+    "CT-ESP32-008": {
+      "mode": "hil",
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 0.171,
+      "values": {
+        "transfers": [
+          60,
+          60,
+          60
+        ],
+        "wrong_out_100k": [
+          0,
+          0,
+          0
+        ],
+        "wrong_in_100k": [
+          0,
+          0,
+          0
+        ],
+        "wrong_out_1m": [
+          0,
+          0,
+          0
+        ],
+        "wrong_in_1m": [
+          0,
+          0,
+          0
+        ],
+        "wrong_out_4m": [
+          0,
+          0,
+          0
+        ],
+        "wrong_in_4m": [
+          0,
+          0,
+          0
+        ]
+      },
+      "description": "One SPI controller of the ESP32 sends to another one through its pins, in both directions, at 0.1, 1, and 4 MHz",
+      "category": "communication",
+      "fixture_id": "FIXTURE-020",
+      "picture": "",
+      "sources": "",
+      "why": "",
+      "measured": "",
+      "terms": {},
+      "hw_ids": [],
+      "log": "run-002-test-CT-ESP32-008.log",
+      "json": "run-002-test-CT-ESP32-008.json"
+    },
+    "CT-UART-002": {
+      "mode": "hil",
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 0.435,
+      "values": {
+        "bytes": [
+          1252,
+          1252,
+          1252
+        ],
+        "wrong_bytes": [
+          0,
+          0,
+          0
+        ],
+        "seconds": [
+          0.43,
+          0.43,
+          0.43
+        ]
+      },
+      "description": "Send patterns to the target board through its UART and get the same back",
+      "category": "communication",
+      "fixture_id": "",
+      "picture": "",
+      "sources": "",
+      "why": "",
+      "measured": "",
+      "terms": {},
+      "hw_ids": [],
+      "log": "run-002-test-CT-UART-002.log",
+      "json": "run-002-test-CT-UART-002.json"
+    },
+    "CT-UART-003": {
+      "mode": "hil",
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 5.55,
+      "values": {
+        "period_ms": [
+          999.8,
+          999.9,
+          999.8
+        ],
+        "jitter_ms": [
+          0.8,
+          1.5,
+          0.8
+        ]
+      },
+      "description": "The target board sends its tick once a second, and none is missing",
+      "category": "timing",
+      "fixture_id": "",
+      "picture": "",
+      "sources": "",
+      "why": "",
+      "measured": "",
+      "terms": {},
+      "hw_ids": [],
+      "log": "run-002-test-CT-UART-003.log",
+      "json": "run-002-test-CT-UART-003.json"
+    }
+  }
+}

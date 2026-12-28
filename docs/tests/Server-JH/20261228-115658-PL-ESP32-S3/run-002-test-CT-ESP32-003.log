@@ -1,0 +1,10 @@
+CT-ESP32-003, hil: PASS after 0.447 s, ended 2026-12-28 11:58:29
+
+--- Steps of the test ---
+PASS The report tells the cause
+PASS The report names the function
+PASS The board tells why it has started again
+
+--- Values ---
+reset_reason = 4
+functions = crash_here < run_test < echo < vPortTaskWrapper

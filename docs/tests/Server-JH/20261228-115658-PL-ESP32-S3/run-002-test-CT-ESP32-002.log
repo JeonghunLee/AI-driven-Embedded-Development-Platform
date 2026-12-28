@@ -1,0 +1,9 @@
+CT-ESP32-002, hil: PASS after 5.282 s, ended 2026-12-28 11:58:19
+
+--- Steps of the test ---
+PASS The radio starts
+PASS At least one network is received
+
+--- Values ---
+networks = 29
+strongest_dbm = -33

@@ -16,8 +16,10 @@ description = "QEMU ESP32"
 target = "qemu-esp32"
 
 [devices.BD-ESP32-S3]
+esptool = "esp32s3"
 description = "ESP32-S3-DevKitC-1 with the firmware wifisniffer"
 equipments = ["wifi-sniffer"]
+# private: serial
 
 [devices.BD-Sim-Linux]
 description = "QEMU ARM64 board with Linux"
