@@ -67,7 +67,7 @@
         {
             "label": "Firmware: Build Examples",
             "type": "shell",
-            "command": "make -C examples/firmware",
+            "command": "make -C target_projects/hello",
             "problemMatcher": []
         },
         {

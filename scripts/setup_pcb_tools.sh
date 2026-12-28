@@ -1,5 +1,5 @@
 #!/bin/bash
-# Install the PCB tools that Ubuntu does not have, into mcp/tools of the workspace. No sudo, nothing in the system.
+# Install the PCB tools that Ubuntu does not have, into mcp/tools of the workspace, and the reference boards into target_reference. No sudo, nothing in the system.
 # Run it on the server:  lnxdev-cli install [copper] [libraries] [boards] [gnuradio] [openems] [xyce]
 #   copper     FastHenry and FastCap: resistance, inductance, and capacitance of tracks, and the
 #              calculation of their impedance (1 minute; needs gcc, g++, cmake, python3-venv)
@@ -11,7 +11,8 @@
 # Without a name it installs copper and libraries. WORKSPACE is ~/workspace, if it is not set.
 set -euo pipefail
 
-tools="${WORKSPACE:-$HOME/workspace}/mcp/tools"
+workspace="${WORKSPACE:-$HOME/workspace}"
+tools="$workspace/mcp/tools"
 source="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 work="${XDG_CACHE_HOME:-$HOME/.cache}/pcb-build"
 jobs="${JOBS:-4}"
@@ -105,7 +106,7 @@ libraries() {
 }
 
 boards() {
-    logged boards python3 "$source/mcp/pytest/test_tools/boards.py" "$tools/boards"
+    logged boards python3 "$source/mcp/pytest/test_tools/boards.py" "$workspace/target_reference"
 }
 
 gnuradio() {
@@ -147,5 +148,5 @@ for name in "$@"; do
     echo "$name ..."
     : > "$work/$name.log"
     "$name"
-    echo "$name is installed in $tools"
+    if [[ "$name" == boards ]]; then echo "$name are in $workspace/target_reference"; else echo "$name is installed in $tools"; fi
 done

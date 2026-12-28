@@ -133,17 +133,23 @@ done
 # The pipeline "PL-hello" builds an example until there is a project.
 hello="$workspace/target_projects/hello"
 if [[ -d "$hello" && -z "$(ls -A "$hello")" ]]; then
-    cp "$root"/examples/firmware/{Makefile,hello.s} "$hello/"
+    cp "$root"/target_projects/hello/{Makefile,hello.s} "$hello/"
     echo "   target_projects/hello has the example firmware. Put your projects next to it: lnxdev-cli project clone <address>"
 fi
 esp32="$workspace/target_projects/esp32"
 if [[ ! -e "$esp32" ]]; then
     mkdir -p "$esp32"
-    cp -r "$root/examples/esp32/." "$esp32/"
+    cp -r "$root/target_projects/esp32/." "$esp32/"
     echo "   target_projects/esp32 has the firmware of the ESP32, the ESP32-S3, and the virtual ESP32."
 fi
+if [[ -d "$workspace/mcp/tools/boards" && ! -e "$workspace/target_reference" ]]; then  # their folder until v0.21.0
+    mv "$workspace/mcp/tools/boards" "$workspace/target_reference"
+    echo "   mcp/tools/boards is now target_reference."
+fi
+mkdir -p "$workspace/target_reference"  # designs of other companies, such as those of TI and Espressif: lnxdev-cli install boards
+cp "$root/target_reference/README.md" "$workspace/target_reference/"
 mkdir -p "$workspace/target_tools"  # the cross compilers, and for each project a file with their paths
-for file in "$root"/examples/target_tools/*.toml; do
+for file in "$root"/target_tools/*.toml; do
     target="$workspace/target_tools/${file##*/}"
     [[ -e "$target" || ! -d "$workspace/target_projects/$(basename "$file" .toml)" ]] || cp "$file" "$target"
 done

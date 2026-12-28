@@ -166,6 +166,9 @@ The projects for the target boards are in `target_projects/`, one folder for eac
 ├── target_tools/              # cross compilers for the target boards
 │   ├── <PROJECT>.toml         # the paths of those that this project uses, here or outside, such as in /opt
 │   └── esp-idf/               # one folder for each that is installed here
+├── target_reference/          # designs of other companies to compare with, and to start an own board from; read only
+│   ├── AM62A7/                # SK-AM62A-LP of TI; SOURCE.txt has its address
+│   └── ESP32-S3/              # ESP32-S3-DevKitC-1 of Espressif
 ├── mcp/                       # everything that automates the boards
 │   ├── configs/               # devices.toml: boards; BD-<name>.cfg: OpenOCD; pytest.test_equipments.<name>.toml: instruments; server.toml: the server
 │   │   ├── SKILL.md           # skill for AI agents: how to make these files

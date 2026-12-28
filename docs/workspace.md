@@ -51,7 +51,7 @@ flowchart LR
 Open `~/workspace` in VS Code on the server, or type:
 
 ```bash
-ls ~/workspace ~/workspace/mcp ~/workspace/target_projects ~/workspace/target_tools
+ls ~/workspace ~/workspace/mcp ~/workspace/target_projects ~/workspace/target_tools ~/workspace/target_reference
 ```
 
 | You should see | What it is | After the installation |
@@ -61,6 +61,7 @@ ls ~/workspace ~/workspace/mcp ~/workspace/target_projects ~/workspace/target_to
 | `mcp/pipeline_runner/` | One folder for each [pipeline](tools/pipeline.md) | Those of the repository |
 | `mcp/pytest/` | The [tests of the boards](pytest_framework.md) | Those of the repository |
 | **`target_tools/`** | The [cross compilers](toolchains.md) for your boards, one folder for each, and `<PROJECT>.toml` with their paths | `hello.toml` and `esp32.toml` with the paths for these projects, and `esp-idf` with `esp-idf-tools` if you chose it |
+| **`target_reference/`** | The [reference boards](hardware/layout.md) of TI and Espressif, one folder for each. Read them, but do not change them: an own board begins with a copy | `AM62A7` and `ESP32-S3`, from `Setup-2: Install on Server` or `lnxdev-cli install boards` |
 | `mcp/tools/` | All other programs, such as the KiCad libraries | What you chose in [Install Tools](mcp-server.md#install-tools) |
 | `mcp/main_mcp/`, `mcp/sub_mcp/` | Files of the running MCPs. Do not change them | Their logs |
 | `result/` | [One folder for each board](tests/index.md), and in it one for each run | Empty until the first run |

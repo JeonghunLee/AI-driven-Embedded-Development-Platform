@@ -13,7 +13,7 @@ from mcp.server.mcpserver.exceptions import ToolError
 from main_mcp import config
 from pipeline_runner.pipeline import check_values, find_issues
 
-FIRMWARE = Path(__file__).parents[2] / "examples" / "firmware"
+FIRMWARE = Path(__file__).parents[2] / "target_projects" / "hello"
 TOOLS = ("qemu-system-arm", "arm-none-eabi-as", "arm-none-eabi-ld", "make", "gdb-multiarch")
 MISSING = [tool for tool in TOOLS if not shutil.which(tool)]
 needs_board = pytest.mark.skipif(bool(MISSING) and "CI" not in os.environ, reason=f"not installed: {MISSING}")

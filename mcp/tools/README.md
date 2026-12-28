@@ -28,7 +28,6 @@ These come from Ubuntu with `sudo apt install <package>`. All packages of the se
 | `lnxdev-cli install wifi-sniffer` | `wifisniffer/` | Source of the firmware for the Wi-Fi sniffer, an ESP32-S3 | 20 MB |
 | `lnxdev-cli install copper` | `fasthenry`, `fastcap`, `cubegen`, `pcb-calculation/`, `pcb-python` | Resistance, inductance, capacitance, and impedance of tracks | 230 MB |
 | `lnxdev-cli install libraries` | `kicad-libraries/` | Symbols and footprints of KiCad | 400 MB |
-| `lnxdev-cli install boards` | `boards/` | Reference boards of TI and Espressif | 90 MB |
 | `lnxdev-cli install gnuradio` | `gnuradio/`, `gnuradio-python` | Frequencies of a signal | 2.4 GB |
 | `lnxdev-cli install openems` | `pcb/`, `openems-python` | Fields of fast signals | 3.9 GB |
 | `lnxdev-cli install xyce` | `xyce/`, `Xyce`, and `pcb/` | Simulate a very large circuit | 180 MB, and `pcb/` |
@@ -36,6 +35,7 @@ These come from Ubuntu with `sudo apt install <package>`. All packages of the se
 | `lnxdev-github-mcp install` | `github-mcp-server` | GitHub issues for AI agents | 30 MB |
 | `scripts/setup_linux_board.py` of the repository | `linux-arm64/` | Small Linux for the virtual ARM64 board | 15 MB |
 
+- `lnxdev-cli install boards` (90 MB) downloads the reference boards of TI and Espressif into `~/workspace/target_reference/`.
 - `lnxdev-cli install esp-idf` (5.2 GB) makes in `target_tools/`: `esp-idf/`, `esp-idf-tools/`, and in `esp-idf-tools/bin/` the commands `idf.py`, `esptool`, `openocd-esp32`,
   `qemu-system-xtensa`, and `xtensa-esp32-elf-gdb`. Build, flash, and debug an ESP32, also the virtual one.
 - **Small files such as `idf.py`, `Xyce`, or `pcb-python` only start the program** in the folder next to them. They contain

@@ -229,14 +229,14 @@ Until version 0.13, the checks of designs were tests with `CT`. Older results ke
 sudo add-apt-repository ppa:kicad/kicad-10.0-releases
 sudo apt install --no-install-recommends kicad ngspice gerbv
 lnxdev-cli install copper libraries    # FastHenry, FastCap, and the symbols of KiCad; one minute
-lnxdev-cli install boards              # the reference boards of TI and Espressif, 180 MB
+lnxdev-cli install boards              # the reference boards of TI and Espressif, into target_reference, 180 MB
 lnxdev-cli install gnuradio openems    # large: 2.3 GB and 2.6 GB
 ```
 
 Then the AI agent checks all designs with `run_test("DV-*")`.
 
 !!! info "Nothing changes in the system"
-    `lnxdev-cli install` needs no `sudo`. It puts the PCB tools into `mcp/tools`, and you remove a program by deleting its folder there.
+    `lnxdev-cli install` needs no `sudo`. It puts the PCB tools into `mcp/tools`, the reference boards into `target_reference`, and you remove a program by deleting its folder there.
     These programs are not part of this project and keep their own licenses: openEMS, GNU Radio, and Xyce have the GPL-3.0, FastHenry and FastCap that of the MIT.
 
 A test is skipped if one of its programs is missing.

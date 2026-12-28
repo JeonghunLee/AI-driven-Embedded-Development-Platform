@@ -11,7 +11,7 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).parents[2]
-CONTENT = ("pyproject.toml", "LICENSE", "requirements-pcb.txt", "mcp", "examples", "scripts")
+CONTENT = ("pyproject.toml", "LICENSE", "requirements-pcb.txt", "mcp", "target_projects", "target_tools", "target_reference", "scripts")
 
 
 @pytest.fixture
@@ -47,7 +47,7 @@ def test_install_and_update(install):
     first = run("me@server", "--no-service")
     assert first.returncode == 0, first.stdout + first.stderr
     workspace = home / "workspace"
-    assert {path.name for path in workspace.iterdir()} == {"target_projects", "target_tools", "mcp", "result", ".vscode"}
+    assert {path.name for path in workspace.iterdir()} == {"target_projects", "target_tools", "target_reference", "mcp", "result", ".vscode"}
     assert {path.name for path in (workspace / "mcp").iterdir()} == {
         "configs", "pipeline_runner", "tools", "pytest", "main_mcp", "sub_mcp"
     }
@@ -108,8 +108,11 @@ def test_install_and_update(install):
     token = home / ".config/lnxdev-mcp/github-token"
     token.write_text("secret\n")
     token.chmod(0o600)
+    shutil.rmtree(workspace / "target_reference")  # until v0.21.0 the reference boards were in mcp/tools
+    (workspace / "mcp/tools/boards/AM62A7").mkdir(parents=True)
     second = run("me@server", "--no-service")
     assert second.returncode == 0, second.stdout + second.stderr
+    assert (workspace / "target_reference/AM62A7").is_dir() and not (workspace / "mcp/tools/boards").exists()
     assert "pytest/conftest.py is updated" in second.stdout and conftest.read_text() == newest
     assert "PL-hello/PL-hello.toml is kept" in second.stdout and "tools/README.md is new" in second.stdout
     assert not (workspace / "mcp/configs/README.md").exists() and (workspace / "mcp/configs/examples/README.md").read_text() == "# mine\n"

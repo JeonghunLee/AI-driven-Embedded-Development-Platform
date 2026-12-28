@@ -60,8 +60,11 @@ AI-driven-Embedded-Development-Platform/
 │   │   └── profiling/               # Profiling MCP
 │   ├── tools/                       # only a README.md; the programs are installed on the server
 │   └── unittest/                    # tests of the MCPs themselves; not installed on the server
-├── examples/
-│   └── firmware/                    # small firmware for the virtual board: hello.s, Makefile
+├── target_projects/                 # as on the server, which gets a copy
+│   ├── hello/                       # small firmware for the virtual board: hello.s, Makefile
+│   └── esp32/                       # firmware of the ESP32, the ESP32-S3, and the virtual ESP32
+├── target_tools/                    # hello.toml, esp32.toml: the paths of their cross compilers; the compilers are only on the server
+├── target_reference/                # only a README.md; the reference boards are downloaded on the server
 ├── scripts/                         # installation, keys, and checks of the documentation
 ├── docs/                            # pages of this site
 ├── .github/

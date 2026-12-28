@@ -68,11 +68,11 @@ def test_a_program_that_hangs_does_not_end_the_list():
 
 def test_the_design_of_a_reference_board(monkeypatch, tmp_path):
     """Without its files, the tests of a circuit board are skipped, so the checklist names them."""
-    monkeypatch.setattr(checklist, "load_tools_dir", lambda: tmp_path)
+    monkeypatch.setattr(checklist, "load_tools_dir", lambda: tmp_path / "mcp" / "tools")
     monkeypatch.setattr(checklist, "_kicad", lambda: True)
     designs = [item for item in checklist.ITEMS if item.name.endswith(" design")]
     assert [item.name for item in designs] == ["AM62A7 design", "ESP32-S3 design"]
-    folder = tmp_path / "boards" / "ESP32-S3"
+    folder = tmp_path / "target_reference" / "ESP32-S3"
     folder.mkdir(parents=True)
     (folder / "board.kicad_pcb").touch()
     assert [item.find() for item in designs] == [False, True]
@@ -132,6 +132,7 @@ def test_choose_what_to_install(monkeypatch, capsys, answers, expected):
     code, output = command(monkeypatch, capsys, "--check", "--install")
     done = [next(word for word in ("apt", "copper", "report", "xyce") if word in line) for line in started if "update" not in line]
     assert code == 0 and done == expected and not answers
+    assert ("Nothing was installed." in output) == (not expected)
     assert "4  large: lnxdev-cli install xyce" in output and "only if you want it" in output
 
 
@@ -147,7 +148,7 @@ def test_a_permission_is_given_only_if_a_person_chooses_it(monkeypatch, capsys, 
     monkeypatch.setattr(checklist.subprocess, "run", lambda command: started.append(command) or SimpleNamespace(returncode=0))
     code, output = command(monkeypatch, capsys, "--check", "--install")
     assert code == 0 and started == ([["bash", "-c", "allow this"]] if given else [])
-    assert "Permission for closed: allow this" in output and "Permission for root" not in output
+    assert "Permission for closed: allow this" in output and "Nothing can be installed" not in output and "Permission for root" not in output
 
 
 @pytest.mark.parametrize("package", ["vendor.tool", "something.else"])
