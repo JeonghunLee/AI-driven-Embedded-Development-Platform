@@ -4,6 +4,8 @@
     lnxdev-cli patch show    PT-UART-001                # the bug, its cause, and the change
     lnxdev-cli patch approve PT-UART-001                # shows the change and asks; needs a terminal
     lnxdev-cli patch reject  PT-UART-001 "Too slow"
+    lnxdev-cli patch changes                            # what is changed in the source now
+    lnxdev-cli patch changes CI-HELLO-001 --since 6a48ae7   # what is in the newest build, and new after an earlier one
 
 An AI agent cannot approve its own patch, unless approval = "auto" is set in [patches] of server.toml.
 """
@@ -16,6 +18,7 @@ from mcp.server.mcpserver.exceptions import ToolError
 from main_mcp.config import load_patches_config, load_patches_dir, load_result_dir
 from main_mcp.process_name import program, show_command
 from pipeline_runner.bugs import Patch, Records
+from sub_mcp.patch.source_changes import as_text, source_changes
 
 USER = "the user in a terminal"
 
@@ -62,8 +65,16 @@ def main() -> int:
         command.add_argument("patch_id", metavar="PATCH_ID")
         if action == "reject":
             command.add_argument("reason", help="why, so that nobody proposes it again")
+    command = actions.add_parser("changes", help="which commit, patches, and other changes are in a build, or in the source now")
+    command.add_argument("build", nargs="?", default="", metavar="CI_ID[@BUILD]", help="a kept build; without @BUILD the newest one (default: the source as it is now)")
+    command.add_argument("-s", "--since", default="", metavar="BUILD", help="also the commits and files after this earlier build or commit (default: not listed)")
+    command.add_argument("-d", "--diff", action="store_true", help="also print the change that is not committed (default: only the files)")
     arguments = parser.parse_args()
     try:
+        if arguments.action == "changes":
+            ci_id, _, build = arguments.build.partition("@")
+            print(as_text(source_changes(ci_id, build or None, arguments.since, arguments.diff)))
+            return 0
         records = Records(load_result_dir(), load_patches_dir())
         if arguments.action == "list":
             patches = [patch for patch in records.patches() if arguments.all or patch.state in ("proposed", "approved")]

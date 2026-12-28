@@ -8,7 +8,7 @@ import sys
 
 from mcp import Client, StdioServerParameters
 
-SERVER = StdioServerParameters(command=sys.executable, args=["-m", "main_mcp"])
+SERVER = StdioServerParameters(command=sys.executable, args=["-m", "main_mcp"], env={key: os.environ[key] for key in ("PYTHONPATH",) if key in os.environ})  # else an installed copy could be tested
 
 
 def test_get_system_info_over_stdio():
@@ -64,6 +64,7 @@ def test_get_system_info_over_stdio():
         "get_pipeline_result": True,
         "stop_pipeline": False,
         "get_bugs": True,
+        "get_source_changes": True,
         "report_bug": False,
         "propose_patch": False,
         "apply_patch": False,

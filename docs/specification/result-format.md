@@ -145,6 +145,7 @@ The folder of a job has **only files**. Each name is `<repetition>-<kind>-<name>
 | `check-` | Output of a check at the end | `run-001-check-boot.log` |
 | `debug-` | GDB, and the reason of a crash | `run-001-debug-crash.log` |
 | `profiling-` | Output of a profiler | `run-001-profiling-speed.log` |
+| `source-` | [Which source was built](../code-modification/source-changes.md): commit, patches, and changes that are not committed. Never published | `run-001-source-CI-HELLO-001.json`, `run-001-source-CI-HELLO-001.diff` |
 | `log-` | UART, kernel, and the script itself | `run-001-log-uart.log`, `run-001-log-dmesg.log`, `run-001-log-proc-sys.log`, `run-001-log-script.log` |
 
 ```bash
@@ -167,6 +168,8 @@ ls ~/workspace/result/<BOARD_ID>/<RUN_ID>/run-037-*                        # eve
 | `ci_id`, `source`, `built`, `run_id` | Which `CI_ID`, commit, time, and job |
 | `firmware`, `sha256` | The file that CD flashes, and the checksum of all kept files |
 | `environment` | `toolchain`, the versions of `programs`, and `variables`, see [Environment of a CI_ID](../pipeline/ci.md#environment-of-a-ci_id) |
+
+Next to it are `source.json` and `source.diff`: which [source](../code-modification/source-changes.md) was built.
 
 ## Records of Bugs and Patches
 

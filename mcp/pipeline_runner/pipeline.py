@@ -265,6 +265,7 @@ class Run:
         self._stop = threading.Event()
         self._script_stopped = False
         self._built: dict[str, Path] = {}  # the build of each CI_ID in this run
+        self._source_text: dict[str, str] = {}  # one line about the source of each CI_ID, for its log
         self._built_again = False  # although only tests should run
         self._needs_project = not config.script  # its steps use files of the project itself, not only a build that CI has kept
         stages = {"build": config.build, "deploy": config.deploy, "test": config.test, "check": config.check}
@@ -495,6 +496,7 @@ class Run:
                 yield report
                 return
             source = source_name(ci.directory)  # before the build: a change during it belongs to the next one
+            self._record_source(ci)
             environment, built_with = build_environment.variables_of(ci, environment), {}
             if ci.environment != Environment():
                 report = self._add_step("build", f"{ci_id}.environment")
@@ -516,10 +518,25 @@ class Run:
         built_with.update(build_environment.describe(ci, versions))
         return failure, build_environment.as_text(built_with)
 
+    def _record_source(self, ci: CiId) -> None:
+        """Keep what is in the source of this build. It never stops a build."""
+        from sub_mcp.patch import source_changes  # it needs the records of the patches, which need the results
+
+        try:
+            changes = source_changes.read_changes(ci.directory)
+            source_changes.save(changes, self._file(f"source-{ci.ci_id}"))
+            self._source_text[ci.ci_id] = source_changes.in_words(changes)
+        except (ToolError, OSError) as exc:
+            self._source_text[ci.ci_id] = f"The changes of the source are not recorded: {type(exc).__name__}\n"
+
     def _keep_build(self, builds: Builds, ci: CiId, source: str | None, built_with: dict) -> tuple[str, str]:
+        from sub_mcp.patch import source_changes
+
         self._built[ci.ci_id] = folder = builds.keep(ci, source, self._results.path.name, built_with)
         self._note(ci.ci_id, folder.name)
-        return "", f"{ci.ci_id} is kept in {folder}.\n"
+        with suppress(OSError):
+            source_changes.keep(self._file(f"source-{ci.ci_id}"), folder)
+        return "", f"{ci.ci_id} is kept in {folder}.\n{self._source_text.get(ci.ci_id, '')}"
 
     def _note(self, name: str, build: str) -> None:
         with self._mutex:

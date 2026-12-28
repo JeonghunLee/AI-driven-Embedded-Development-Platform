@@ -41,6 +41,7 @@ You ask the AI agent, and it calls the tool. A [GitHub issue](../tools/repeat-te
 | [`lnxdev-cli config`](#lnxdev-cli-config) | Settings of connected devices, and the checklist |
 | [`lnxdev-cli install`](#lnxdev-cli-install) | Programs that Ubuntu does not have, such as ESP-IDF and the PCB tools |
 | [`lnxdev-cli server state`, `restart`, `log`](#lnxdev-cli-server) | The Main MCP as a service |
+| **[`lnxdev-cli project`](#lnxdev-cli-project)** | Puts the source of the target board into Git |
 | [`lnxdev-cli issues`](../tools/repeat-tests.md) | Looks for new GitHub issues now, instead of waiting for `cron` |
 | [`lnxdev-cli patch`](#lnxdev-cli-patch) | Shows, [approves](../code-modification/approval.md#approve-a-patch), and rejects patches. Only you may do this |
 | **[`lnxdev-cli publish`](#lnxdev-cli-publish)** | Sends stored results to GitHub, so that the site shows them. Nothing runs again |
@@ -176,6 +177,18 @@ The Main MCP starts by itself with the server, and again when it stops. These ar
 | `lnxdev-cli server restart` | Restarts it, for example after a change of `lock_dir`. While a job uses something, it refuses with the exit code `2` and names the job |
 | `lnxdev-cli server log` | Its last 50 messages; `-n 200` or `--lines 200` for more |
 
+### lnxdev-cli project
+
+The source of the target board is in `~/workspace/project-main`. It needs Git for [Source Changes](../code-modification/source-changes.md) and for [patches](../code-modification/patch.md) on a branch:
+
+| Command | What it does |
+|---|---|
+| **`state`** | Is it in Git, who commits, and where is it pushed? Changes nothing |
+| **`init`** | Makes a Git repository of the files that are there. It is only on this server; nothing goes to GitHub |
+| `clone <address>` | Gets your source from GitHub. Files that were there are moved to `project-main-before-<time>`, never deleted |
+
+`init` and `clone` ask for your name and e-mail address if Git does not know them, and set them only for this project. They end with the exit code `2` while a job uses something.
+
 ### lnxdev-cli publish
 
 Results in `~/workspace/result` go to GitHub by themselves only [in some cases](../tests/index.md#send-a-result-later). This command sends the others later:
@@ -199,6 +212,10 @@ Results in `~/workspace/result` go to GitHub by themselves only [in some cases](
 | `show <PATCH_ID>` | The bug, its cause, and the change |
 | **`approve <PATCH_ID>`** | Shows the patch and asks. Needs a terminal and the answer `yes` |
 | `reject <PATCH_ID> "<reason>"` | Refuses it. It stays in the records |
+| **`changes`** | What is changed in the source now, see [Source Changes](../code-modification/source-changes.md) |
+| `changes <CI_ID>`, `<CI_ID>@<build>` | What is in the source of a kept build; without `@` the newest one |
+| `--since <build>`, `-s`, with `changes` | Also the commits and files after an earlier build. Default: not listed |
+| `--diff`, `-d`, with `changes` | Also the change that is not committed. Default: only the files |
 
 It ends with `0`, or with `1` if nothing was changed because of a mistake or another answer. See [Approve a Patch](../code-modification/approval.md#approve-a-patch).
 

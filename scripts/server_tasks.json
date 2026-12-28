@@ -10,6 +10,17 @@
             "default": "PL-hello"
         },
         {
+            "id": "address",
+            "type": "promptString",
+            "description": "Address on GitHub, such as git@github.com:OWNER/REPOSITORY.git"
+        },
+        {
+            "id": "build",
+            "type": "promptString",
+            "description": "CI_ID of the build, or CI_ID@BUILD for an older one",
+            "default": "CI-HELLO-001"
+        },
+        {
             "id": "run",
             "type": "promptString",
             "description": "RUN_ID, see Server: Results: Not on GitHub. The repository can be public"
@@ -88,6 +99,41 @@
             "type": "process",
             "command": "${userHome}/.local/bin/lnxdev-cli",
             "args": ["run", "${input:id}", "--repeat", "${input:repeat}"],
+            "problemMatcher": []
+        },
+        {
+            "label": "Server: Project: State",
+            "type": "process",
+            "command": "${userHome}/.local/bin/lnxdev-cli",
+            "args": ["project", "state"],
+            "problemMatcher": []
+        },
+        {
+            "label": "Server: Project: Create Git",
+            "type": "process",
+            "command": "${userHome}/.local/bin/lnxdev-cli",
+            "args": ["project", "init"],
+            "problemMatcher": []
+        },
+        {
+            "label": "Server: Project: Clone from GitHub",
+            "type": "process",
+            "command": "${userHome}/.local/bin/lnxdev-cli",
+            "args": ["project", "clone", "${input:address}"],
+            "problemMatcher": []
+        },
+        {
+            "label": "Server: Project: Source Changes",
+            "type": "process",
+            "command": "${userHome}/.local/bin/lnxdev-cli",
+            "args": ["patch", "changes"],
+            "problemMatcher": []
+        },
+        {
+            "label": "Server: Project: Changes in a Build",
+            "type": "process",
+            "command": "${userHome}/.local/bin/lnxdev-cli",
+            "args": ["patch", "changes", "${input:build}"],
             "problemMatcher": []
         },
         {

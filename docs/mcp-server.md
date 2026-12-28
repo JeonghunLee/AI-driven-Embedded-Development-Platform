@@ -161,6 +161,8 @@ They use the installed server. Run them in the window **on the server**, in whic
 | `Server: Main MCP: Log` | Only shows the last 50 messages of the Main MCP. It starts nothing: the Main MCP starts by itself with the server | `lnxdev-cli server log` |
 | `Server: CLI: List` | Shows all [pipelines](tools/pipeline.md) with their steps, `CI_ID`s, `CD_ID`s, [tests](pytest_framework.md), and your own groups | `lnxdev-cli list` |
 | **`Server: CLI: Run`** | Asks for an ID and the number of runs, and runs it. Tests run without hardware (`mock`) | `lnxdev-cli run PL-hello` |
+| `Server: Project: State`, `Create Git`, `Clone from GitHub` | Shows whether the source of your board is in Git, and [puts it there](specification/cli.md#lnxdev-cli-project) | `lnxdev-cli project` |
+| `Server: Project: Source Changes`, `Changes in a Build` | Shows [what is changed](code-modification/source-changes.md) in the source now, or in a build | `lnxdev-cli patch changes` |
 | `Server: Results: Not on GitHub`, `Publish` | Shows which results are only on this server, and [sends one](tests/index.md#send-a-result-later) to the site | `lnxdev-cli publish` |
 | `Server: Patch: List`, `Approve` | Shows the [patches](code-modification/patch.md) that wait, and approves one | `lnxdev-cli patch list` |
 
@@ -349,11 +351,11 @@ Your SSH connection to the server is not a connection to GitHub. `git push` in a
 | `project-main` needs | What for | Command on the server |
 |---|---|---|
 | **SSH key** | GitHub lets the server in | See the two ways below |
-| **Clone** | Where to push | `git clone git@github.com:OWNER/REPOSITORY.git ~/workspace/project-main` |
-| **Name and email** | Who has made the commit. In a public repository everybody can read them; GitHub offers a [private address](https://github.com/settings/emails) | `git config user.name "..."` and `git config user.email "..."`, in `project-main` |
+| **Clone** | Where to push | `lnxdev-cli project clone git@github.com:OWNER/REPOSITORY.git` |
+| **Name and email** | Who has made the commit. In a public repository everybody can read them; GitHub offers a [private address](https://github.com/settings/emails) | The clone asks for them |
 
-!!! note "The folder must be empty for the clone"
-    After the installation, `project-main` has a small example. Move it away first: `mv ~/workspace/project-main ~/project-main-example`.
+!!! note "The example that is there"
+    After the installation, `project-main` has a small example. The clone moves it to `project-main-before-<time>`. Without a repository on GitHub, `lnxdev-cli project init` puts these files into Git, only on this server.
 
 For the SSH key, the server can have **its own key**, or **share the GitHub SSH key of your PC** over the remote connection (SSH or VS Code Remote-SSH). Choose one for each repository:
 

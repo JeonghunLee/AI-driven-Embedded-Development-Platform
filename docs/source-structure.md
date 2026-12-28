@@ -145,8 +145,10 @@ The source is in `mcp/`, with `main_mcp/` for the Main MCP, `pipeline_runner/` f
 | | `record.py` | Runs a command while another program records, such as `tcpdump` |
 | | `system.py` | CPU, memory, and system information |
 | `sub_mcp/monitor/` | `monitor_mcp.py` | The Monitor MCP: finds dead Sub MCPs, missing cables, and runs without progress |
+| `sub_mcp/patch/` | `source_changes.py` | The Patch MCP: records which commit, patches, and other changes are in a build. Its bugs and patches are in `pipeline_runner/bugs.py` |
 | `sub_mcp/cli/` | `cli.py` | `lnxdev-cli`: finds out what a command has to start, and starts it |
 | | `install_tools.py` | `lnxdev-cli install`: ESP-IDF and the PCB tools |
+| | `project.py` | `lnxdev-cli project`: puts the source of the target board into Git |
 | | `service.py` | `lnxdev-cli server`: state, restart, and log of the Main MCP |
 | | `cli_mcp.py` | The CLI MCP: commands of a terminal come last, and stop when an agent or an issue needs their devices |
 | `sub_mcp/debug/` | `gdb.py` | Runs a limited set of GDB commands |
