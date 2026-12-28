@@ -67,7 +67,7 @@ Go from the top to the bottom, and stop as soon as the cause is found. **Most of
 | **1** | **`dmesg`** | **What has the kernel reported?** | Console or SSH | [get_kernel_log](#dmesg), and automatically after a failure |
 | **2** | **`/proc`, `/sys`** | **How are memory, load, heat, network, and USB now?** | Console or SSH | [get_kernel_state](#proc-and-sys), and automatically after a failure |
 | 3 | `ftrace` | Which program ran when, and which interrupts came? | `root` | [`--with ftrace`](test-framework/profiler.md#ftrace) |
-| 4 | eBPF | How long did each program wait for a processor? | `root` | [`--with bpftrace`](test-framework/profiler.md#bpftrace) |
+| 4 | eBPF | How long did each program wait for a processor? | `root` | [`--with bpftrace`](test-framework/profiler.md#bpftrace-ebpf) |
 | 5 | LTTng | The same over a longer time, together with events of your app | Session daemon | [`--with lttng`](test-framework/profiler.md#lttng) |
 
 ### Console First

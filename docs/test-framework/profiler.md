@@ -62,7 +62,7 @@ flowchart LR
 |  | **How fast is the disk?** | [fio](#fio) |
 | **[Kernel Profilers](#kernel-profilers)** | **How late does Linux react in the worst case?** | [cyclictest](#cyclictest) |
 |  | **Which program ran when, and which interrupts came?** | [ftrace](#ftrace), [LTTng](#lttng) |
-|  | **How long did each program wait for a processor?** | [bpftrace](#bpftrace) (eBPF) |
+|  | **How long did each program wait for a processor?** | [bpftrace](#bpftrace-ebpf) (eBPF) |
 | **[Network Profilers](#network-profilers)** | **How fast is the network, and is something lost?** | [iperf3](#iperf3) |
 | **[Boot Profilers](#boot-profilers)** | **What is slow when the computer starts?** | [bootchart](#bootchart) |
 
@@ -373,7 +373,7 @@ Records which program runs when, and each interrupt. It is built into the kernel
 | Whole trace | `run-001-profiling-*`, a file for `trace-cmd report` or KernelShark |
 | Package | `trace-cmd` |
 
-### bpftrace
+### bpftrace (eBPF)
 
 Uses **eBPF**: a small, checked program runs inside the kernel and adds up the times there, so that little data has to be saved.
 
