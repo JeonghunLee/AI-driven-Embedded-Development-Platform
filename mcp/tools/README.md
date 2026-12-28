@@ -14,5 +14,26 @@ These come from Ubuntu with `sudo apt install <package>`. All packages of the se
 | `openocd` | Flash and debug a real board |
 | `linux-tools-generic` | Profiling MCP (`perf`) |
 
-`lnxdev-cli install` fills this folder, without `sudo`: `lnxdev-cli install esp-idf` with ESP-IDF, and
-`lnxdev-cli install copper libraries` with the PCB tools. `lnxdev-cli config --check` shows what is missing.
+## What Is in This Folder
+
+**The commands below fill it, without `sudo`. Nobody edits the files by hand.** Only what you have installed is here;
+`lnxdev-cli config --check` shows what is missing.
+
+| Command | Makes | For | Size |
+| :--- | :--- | :--- | ---: |
+| `lnxdev-cli install esp-idf` | `esp-idf/`, `esp-idf-tools/`, `idf.py`, `esptool`, `openocd-esp32`, `qemu-system-xtensa`, `xtensa-esp32-elf-gdb`, `esp-idf-install.log` | Build, flash, and debug an ESP32, also the virtual one | 5.2 GB |
+| `lnxdev-cli install copper` | `fasthenry`, `fastcap`, `cubegen`, `pcb-calculation/`, `pcb-python` | Resistance, inductance, capacitance, and impedance of tracks | 230 MB |
+| `lnxdev-cli install libraries` | `kicad-libraries/` | Symbols and footprints of KiCad | 400 MB |
+| `lnxdev-cli install boards` | `boards/` | Reference boards of TI and Espressif | 90 MB |
+| `lnxdev-cli install gnuradio` | `gnuradio/`, `gnuradio-python` | Frequencies of a signal | 2.4 GB |
+| `lnxdev-cli install openems` | `pcb/`, `openems-python` | Fields of fast signals | 3.9 GB |
+| `lnxdev-cli install xyce` | `xyce/`, `Xyce`, and `pcb/` | Simulate a very large circuit | 180 MB, and `pcb/` |
+| `lnxdev-cli report install` | `pandoc` | Reports as Word and HTML | 160 MB |
+| `lnxdev-github-mcp install` | `github-mcp-server` | GitHub issues for AI agents | 30 MB |
+| `scripts/setup_linux_board.py` of the repository | `linux-arm64/` | Small Linux for the virtual ARM64 board | 15 MB |
+
+- **Small files such as `idf.py`, `Xyce`, or `pcb-python` only start the program** in the folder next to them. They contain
+  its full path, so after moving the folder run the command again.
+- **To remove a tool, delete its folder and its small files.** Keep `pcb/` as long as you use openEMS or Xyce: both need it.
+- `openocd` with `openocd-0.12/`, or `ltrace`, can be here on a server without `sudo`. They were put here by hand and replace
+  the package of Ubuntu. After `sudo apt install openocd ltrace` they are not needed.
