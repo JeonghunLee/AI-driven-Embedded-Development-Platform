@@ -1,0 +1,12 @@
+CT-ESP32-001, mock: PASS after 0 s, ended 2026-12-28 22:22:00
+
+--- Steps of the test ---
+PASS Enough memory is free
+PASS Nothing is lost
+
+--- Values ---
+free_bytes = 280000
+lowest_bytes = 270000
+largest_bytes = 110000
+stack_bytes = 4000
+lost_bytes = 0

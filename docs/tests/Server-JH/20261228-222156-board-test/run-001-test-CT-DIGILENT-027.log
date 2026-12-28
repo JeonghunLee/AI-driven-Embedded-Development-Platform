@@ -1,0 +1,13 @@
+CT-DIGILENT-027, mock: PASS after 0.049 s, ended 2026-12-28 22:21:59
+
+--- Steps of the test ---
+PASS 0.1 MHz
+PASS 1 MHz
+PASS 10 MHz
+PASS 100 MHz
+
+--- Values ---
+rate_100000 = 100000
+rate_1000000 = 1000000
+rate_10000000 = 10000000
+rate_100000000 = 100000000

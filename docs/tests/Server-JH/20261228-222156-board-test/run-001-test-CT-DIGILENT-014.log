@@ -1,0 +1,11 @@
+CT-DIGILENT-014, mock: PASS after 0.035 s, ended 2026-12-28 22:22:00
+
+--- Steps of the test ---
+PASS Levels
+PASS Phase
+
+--- Values ---
+ch1_level_v = 1.000000000000002
+ch2_level_v = 0.9999999999999979
+phase_deg = 90.00000000000003
+wiring = W1 to 1+, W2 to 2+, GND to 1- and 2-

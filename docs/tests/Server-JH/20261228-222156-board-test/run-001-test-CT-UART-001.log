@@ -1,0 +1,12 @@
+CT-UART-001, mock: PASS after 0 s, ended 2026-12-28 22:22:00
+
+--- Values ---
+expected_baudrate = 921600
+measured_baudrate = 921596.667
+error = 3.6168981481902543e-06
+jitter = 0.00021701388888888888
+mean = 921596.6666666666
+median = 921602.5
+min = 921490.0
+max = 921690.0
+stddev = 67.55656066503748

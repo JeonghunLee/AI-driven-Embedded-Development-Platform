@@ -1,0 +1,12 @@
+CT-FTDI-007, mock: PASS after 1.06 s, ended 2026-12-28 22:22:03
+
+--- Steps of the test ---
+PASS 0.01 MHz
+PASS 0.1 MHz
+PASS 1 MHz
+PASS 6 MHz
+PASS 15 MHz
+PASS 30 MHz
+
+--- Values ---
+max_clock_hz = 30000000

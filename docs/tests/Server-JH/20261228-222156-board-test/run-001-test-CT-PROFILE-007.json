@@ -1,0 +1,29 @@
+{
+  "run_id": "20261228-222156-board-test",
+  "server": "Server-JH",
+  "test_id": "CT-PROFILE-007",
+  "status": "PASS",
+  "mode": "mock",
+  "seconds": 2.008,
+  "category": "timing",
+  "fixture_id": "",
+  "ended": "2026-12-28T22:22:12+09:00",
+  "interfaces": [],
+  "equipments": [],
+  "tools": [
+    "iperf3"
+  ],
+  "metrics": {
+    "mbit_per_s": 7414.998891128177,
+    "repeated_packets": 0
+  },
+  "statistics": {},
+  "sub_tests": [
+    {
+      "name": "Faster than a cable of 1 Gbit/s",
+      "status": "PASS",
+      "capture": "run-001-test-CT-PROFILE-007-1.svg"
+    }
+  ],
+  "log": "run-001-test-CT-PROFILE-007.log"
+}

@@ -1,0 +1,28 @@
+{
+  "run_id": "20261228-222156-board-test",
+  "server": "Server-JH",
+  "test_id": "CT-FTDI-010",
+  "status": "PASS",
+  "mode": "mock",
+  "seconds": 0.271,
+  "category": "communication",
+  "fixture_id": "",
+  "ended": "2026-12-28T22:22:01+09:00",
+  "interfaces": [],
+  "equipments": [
+    "FT2232H"
+  ],
+  "tools": [],
+  "metrics": {
+    "rounds": 20,
+    "bytes_per_channel": 10240
+  },
+  "statistics": {},
+  "sub_tests": [
+    {
+      "name": "Both channels",
+      "status": "PASS"
+    }
+  ],
+  "log": "run-001-test-CT-FTDI-010.log"
+}

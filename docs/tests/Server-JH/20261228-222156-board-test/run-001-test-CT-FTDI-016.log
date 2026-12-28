@@ -1,0 +1,12 @@
+CT-FTDI-016, mock: PASS after 0 s, ended 2026-12-28 22:22:06
+
+--- Steps of the test ---
+PASS 9600 baud
+PASS 115200 baud
+PASS 460800 baud
+PASS 921600 baud
+PASS 3000000 baud
+
+--- Values ---
+bytes_per_rate = 256
+wiring = TXD to RXD of FT2232H B

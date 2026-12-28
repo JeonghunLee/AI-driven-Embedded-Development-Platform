@@ -1,0 +1,32 @@
+{
+  "run_id": "20261228-222156-board-test",
+  "server": "Server-JH",
+  "test_id": "CT-JTAG-003",
+  "status": "PASS",
+  "mode": "mock",
+  "seconds": 0.0,
+  "category": "debug",
+  "fixture_id": "",
+  "ended": "2026-12-28T22:22:06+09:00",
+  "interfaces": [
+    "USB-JTAG"
+  ],
+  "equipments": [],
+  "tools": [],
+  "metrics": {
+    "resets": 5,
+    "wrong_start": 0
+  },
+  "statistics": {},
+  "sub_tests": [
+    {
+      "name": "Every start is at the first instruction",
+      "status": "PASS"
+    },
+    {
+      "name": "The board runs again",
+      "status": "PASS"
+    }
+  ],
+  "log": "run-001-test-CT-JTAG-003.log"
+}

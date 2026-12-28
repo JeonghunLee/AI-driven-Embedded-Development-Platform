@@ -1,0 +1,40 @@
+{
+  "run_id": "20261228-222156-board-test",
+  "server": "Server-JH",
+  "test_id": "CT-UART-002",
+  "status": "PASS",
+  "mode": "mock",
+  "seconds": 0.0,
+  "category": "communication",
+  "fixture_id": "",
+  "ended": "2026-12-28T22:21:57+09:00",
+  "interfaces": [
+    "USB-UART"
+  ],
+  "equipments": [],
+  "tools": [],
+  "metrics": {
+    "bytes": 1252,
+    "wrong_bytes": 0
+  },
+  "statistics": {},
+  "sub_tests": [
+    {
+      "name": "Pattern all values",
+      "status": "PASS"
+    },
+    {
+      "name": "Pattern text",
+      "status": "PASS"
+    },
+    {
+      "name": "Pattern same bits",
+      "status": "PASS"
+    },
+    {
+      "name": "Pattern random",
+      "status": "PASS"
+    }
+  ],
+  "log": "run-001-test-CT-UART-002.log"
+}

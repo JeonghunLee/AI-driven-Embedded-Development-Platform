@@ -1,0 +1,34 @@
+{
+  "run_id": "20261228-222156-board-test",
+  "server": "Server-JH",
+  "test_id": "CT-FTDI-018",
+  "status": "PASS",
+  "mode": "mock",
+  "seconds": 0.182,
+  "category": "functional",
+  "fixture_id": "FIXTURE-034",
+  "ended": "2026-12-28T22:22:01+09:00",
+  "interfaces": [],
+  "equipments": [
+    "FT2232H"
+  ],
+  "tools": [],
+  "metrics": {
+    "devices_off": 0,
+    "devices_on": 0
+  },
+  "statistics": {
+    "pin": "BDBUS0"
+  },
+  "sub_tests": [
+    {
+      "name": "Chip off",
+      "status": "PASS"
+    },
+    {
+      "name": "Chip on",
+      "status": "PASS"
+    }
+  ],
+  "log": "run-001-test-CT-FTDI-018.log"
+}

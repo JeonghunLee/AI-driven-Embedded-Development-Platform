@@ -1,0 +1,11 @@
+CT-FTDI-017, mock: PASS after 0.068 s, ended 2026-12-28 22:22:01
+
+--- Steps of the test ---
+PASS Round 1
+PASS Round 2
+PASS Round 3
+PASS Round 4
+PASS Round 5
+
+--- Values ---
+rounds = 5

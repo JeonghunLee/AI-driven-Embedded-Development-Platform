@@ -1,0 +1,9 @@
+CT-FTDI-006, mock: PASS after 0.338 s, ended 2026-12-28 22:22:02
+
+--- Steps of the test ---
+PASS Clock
+
+--- Values ---
+clock_50000hz = 49949.0994164973
+clock_100000hz = 99852.29368788323
+clock_200000hz = 199354.9145589619
