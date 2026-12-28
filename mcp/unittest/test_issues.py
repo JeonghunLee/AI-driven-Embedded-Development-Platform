@@ -151,7 +151,7 @@ def test_failures_are_counted(run, tmp_path):
 def test_an_issue_that_runs_again_loses_its_earlier_result(run):
     _, edits, _ = run(["pipeline:flaky", "test:passed"])
     assert edits == [["pipeline:flaky", "test:running"], ["needs-agent", "pipeline:flaky"]]
-    _, edits, _ = run(["pipeline:good", "needs-agent"])
+    _, edits, _ = run(["pipeline:good", "needs-agent", "test:error"])
     assert edits[-1] == ["pipeline:good", "test:passed"]
 
 
@@ -205,7 +205,7 @@ tests = ["DV-RTL-001", "DV-RTL-002"]
     assert "| **HW_ID** | HW-RTL-PWM-002 |" in comment and "of 2 |" in comment and "| DV_ID | DV-RTL-001, DV-RTL-002 |" in comment
     assert list((tmp_path / "result" / "no-board" / "hw").glob("HW-RTL-PWM-002/*/report.json"))
     _, _, [comment] = run(["hw:HW-RTL-PWM-001"])
-    assert comment.startswith("Not started.")
+    assert comment.startswith("# Error: the request was not started") and "| **Reason** | " in comment
 
 
 def test_a_patch_request_runs_what_has_found_the_bug(run, tmp_path):
@@ -372,8 +372,8 @@ def test_an_issue_that_an_agent_works_on_waits(run, tmp_path, monkeypatch):
     ["pipeline:good", "id:CT-A-001"]])  # a pipeline or a test, not both
 def test_only_enabled_pipelines_start(run, tmp_path, labels):
     output, edits, [comment] = run(labels)
-    assert "not started" in output and comment.startswith("Not started.")
-    assert edits == [sorted(labels)]
+    assert "not started" in output and comment.startswith("# Error: the request was not started") and "| **Reason** | " in comment
+    assert edits == [sorted([*labels, "test:error"])]
     assert not (tmp_path / "secret-ran").exists() and not (tmp_path / "runs").exists()
 
 

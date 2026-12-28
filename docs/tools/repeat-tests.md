@@ -194,6 +194,7 @@ The title of a request is short: only its ID, such as `[CT-REQUEST] CT-UART-001`
 | One group of tests | [`is:issue in:title "CT-FTDI"`](https://github.com/JeonghunLee/AI-driven-Embedded-Development-Platform/issues?q=is%3Aissue+in%3Atitle+%22CT-FTDI%22) |
 | One server | [`is:issue label:"server:Server-JH"`](https://github.com/JeonghunLee/AI-driven-Embedded-Development-Platform/issues?q=is%3Aissue+label%3A%22server%3AServer-JH%22) |
 | Real boards only | [`is:issue label:ct-request label:"mode:hil"`](https://github.com/JeonghunLee/AI-driven-Embedded-Development-Platform/issues?q=is%3Aissue+label%3Act-request+label%3A%22mode%3Ahil%22) |
+| **Error, not started** | [`is:issue label:"test:error"`](https://github.com/JeonghunLee/AI-driven-Embedded-Development-Platform/issues?q=is%3Aissue+label%3A%22test%3Aerror%22) |
 | **Failed, needs an analysis** | [`is:issue label:needs-agent`](https://github.com/JeonghunLee/AI-driven-Embedded-Development-Platform/issues?q=is%3Aissue+label%3Aneeds-agent) |
 | One CT_ID that failed | [`is:issue in:title "CT-UART-001" label:needs-agent`](https://github.com/JeonghunLee/AI-driven-Embedded-Development-Platform/issues?q=is%3Aissue+in%3Atitle+%22CT-UART-001%22+label%3Aneeds-agent) |
 | Passed | [`is:issue label:"test:passed"`](https://github.com/JeonghunLee/AI-driven-Embedded-Development-Platform/issues?q=is%3Aissue+label%3A%22test%3Apassed%22) |
@@ -220,9 +221,9 @@ Do it once, step by step, in [Setup GitHub](../github-setup.md).
 | Behavior | Detail |
 |---|---|
 | Result | A comment with one row for each test: what it checks, its result, and a link to its values. Below are the failure rate with its likely range (95 % confidence), the board, and the pictures. A pipeline also lists its steps |
-| **State** | One label at a time: `test:repeat`, `test:running`, then `test:passed` or `needs-agent`. New runs replace the earlier result; the comments keep both |
+| **State** | One label at a time: `test:repeat`, `test:running`, then `test:passed`, `needs-agent`, or `test:error`. New runs replace the earlier result; the comments keep both |
 | Open or closed | The server never closes an issue. Close it yourself when you have read the answer |
-| Without `test:repeat` | Nothing runs, and the issue has no answer. So it is with a request of somebody else, until a maintainer adds the label |
+| Without `test:repeat` | Nothing runs. So it is with a request of somebody else, until a maintainer adds the label; the issue says so |
 | Times | How long the request waited for the server, and how long the runs and the report took |
 | **Links** | The CT_IDs link to the page of this job on this site, and the first line to the index of all [Execution Results](../tests/index.md). Each result page leads back to this index. It needs `[db_branch]` in `server.toml` |
 | Full report | `result/<BOARD_ID>/reports`, with the failures and the summary, if `result_dir` is set; the logs of each run are in `result/<BOARD_ID>/<RUN_ID>` |
@@ -246,7 +247,7 @@ Do it once, step by step, in [Setup GitHub](../github-setup.md).
     Never add `test:repeat` to an issue template: then anyone could start the tests.
 
 !!! tip "Ask for a test or a pipeline"
-    Each form lists its IDs. **A request of the owner of the repository starts by itself**: GitHub adds the label `test:repeat`. A request of anybody else waits until a maintainer has read it and adds the label. GitHub writes the ID into the title and all choices into the labels. These labels start nothing. After a new ID, run `python scripts/list_tests.py`, which updates the forms. They show everything in the repository, but a server runs only the pipelines, CI_IDs, and CD_IDs in `pipelines` of its `[issues]`; for another one it answers `Not started`.
+    Each form lists its IDs. **A request of the owner of the repository starts by itself**: GitHub adds the label `test:repeat`. A request of anybody else waits until a maintainer has read it and adds the label. GitHub writes the ID into the title and all choices into the labels. These labels start nothing. After a new ID, run `python scripts/list_tests.py`, which updates the forms. They show everything in the repository, but a server runs only the pipelines, CI_IDs, and CD_IDs in `pipelines` of its `[issues]`; for another one it answers `Error: the request was not started`.
 
 !!! info "Issue text is never read"
     Anyone can write an issue, but labels need triage access to the repository. The runner uses only the labels.
@@ -263,6 +264,24 @@ Do it once, step by step, in [Setup GitHub](../github-setup.md).
 
 !!! success "Next"
     Look into a failure with [Crash Analysis](crash-analysis.md) or [Serial and GDB](serial-and-gdb.md).
+
+### Every Request Gets an Answer
+
+**No request stays without an answer**, also if it waits, is wrong, or the server is off:
+
+| Situation | Message in the issue | From | When |
+|---|---|---|---|
+| Request of the owner | `Received: this request starts by itself` | GitHub | Within about a minute |
+| Request of anybody else | `Received: waiting for a maintainer` | GitHub | Within about a minute |
+| An answer in the form is missing or wrong | **`Error: the form is not complete`**, and the label `test:error` | GitHub | Within about a minute |
+| A board or project is in use | [`Waiting: the server is busy`](#the-server-is-busy), with the reason | The server | At its next look, within 10 minutes |
+| **The pipeline is not allowed on this server**, or a label is wrong | **`Error: the request was not started`**, with the reason, and the label `test:error` | The server | At its next look |
+| The runs were stopped in the middle | **`Error: the runs were interrupted`**, and the label `needs-agent` | The server | At its next start |
+| **The server is off**, has no internet, or no server has this name | `Waiting: no server has answered yet` | GitHub | After about 30 to 60 minutes |
+| The runs take longer than an hour, or the server was switched off during them | `Still running, or the server has stopped` | GitHub | After about 60 to 90 minutes |
+| The runs are ready | The result | The server | At once |
+
+A server that is off cannot say so. So the workflow `issue_watch.yml` looks at the waiting requests twice an hour, and writes only once for each wait. GitHub can start it later than planned, and switches it off after 60 days without a change in the repository.
 
 ### The Server Is Busy
 

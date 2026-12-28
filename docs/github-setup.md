@@ -83,7 +83,7 @@ The server uses it for these five things, and nothing else:
 | When | What it does on GitHub | Permission |
 |---|---|---|
 | Every 10 minutes | Looks for issues with the label `test:repeat` | Issues: read |
-| A test starts and ends | Changes the label to `test:running`, then to `test:passed` or `needs-agent` | **Issues: write** |
+| A test starts and ends | Changes the label to `test:running`, then to `test:passed`, `needs-agent`, or `test:error` | **Issues: write** |
 | The test has ended | Writes the result as a comment | **Issues: write** |
 | The report is ready | Pushes it to the [DB Branch](tests/index.md#db-branches) | **Contents: write** |
 | After the push | Asks GitHub to build the result site again | **Contents: write** |
@@ -276,7 +276,7 @@ Create these in **your repository → Issues → Labels → New label**. GitHub 
 | Label | Needed for |
 |---|---|
 | **`test:repeat`** | Starts the tests. GitHub adds it to a request of the owner; for all others, a maintainer adds it |
-| `test:running`, `test:passed`, `needs-agent` | The server shows the state |
+| `test:running`, `test:passed`, `needs-agent`, `test:error` | The server shows the state |
 | `ct-request`, `pl-request`, `ci-cd-request`, `hw-request`, `pt-request` | All requests from each form |
 
 The meaning of each one is in [GitHub Issue-driven Workflow](specification/issue-forms.md#labels).
@@ -355,7 +355,7 @@ The server creates the [DB Branch](tests/index.md#db-branches) for the results b
 
 1. Open a [new issue](https://github.com/JeonghunLee/AI-driven-Embedded-Development-Platform/issues/new/choose) with the form **CT Request**, and choose `CT-UART-001`, and `mock`.
 2. Look at the issue: GitHub has written the title and the labels `id:CT-UART-001`, `mode:mock`, and `repeat:…`.
-3. GitHub adds the label **`test:repeat`** within a minute, if you are the owner of the repository. Otherwise a maintainer adds it.
+3. GitHub adds the label **`test:repeat`** within a minute, if you are the owner of the repository. Otherwise a maintainer adds it. A [first answer](tools/repeat-tests.md#every-request-gets-an-answer) says which of both.
 4. Wait up to 10 minutes. If the server is busy, a [waiting message](tools/repeat-tests.md#the-server-is-busy) says so. The label changes to `test:running`, then to `test:passed`, and a comment shows the result.
 
 | Problem | Look at |

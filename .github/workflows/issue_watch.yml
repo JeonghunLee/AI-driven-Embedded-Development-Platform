@@ -1,0 +1,25 @@
+name: Answer for a server that is off
+
+# A server that is off cannot say so. This looks at the requests that wait, and writes it into the issue, once for each wait.
+on:
+  schedule:
+    - cron: "7,37 * * * *"  # GitHub often starts it some minutes late
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: issue-watch
+
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - run: python3 scripts/issue_messages.py watch
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}

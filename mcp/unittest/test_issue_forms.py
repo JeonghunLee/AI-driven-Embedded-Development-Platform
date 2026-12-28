@@ -4,6 +4,7 @@ import os
 import re
 import subprocess
 import sys
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 import pytest
@@ -96,7 +97,7 @@ def test_only_a_request_of_the_owner_starts_by_itself(tmp_path, author, starts):
     text = (ROOT / ".github" / "workflows" / "issue_title.yml").read_text(encoding="utf-8")
     assert "AUTHOR: ${{ github.event.issue.author_association }}" in text
     script = "".join(line[10:] for line in text.split("        run: |\n")[1].splitlines(keepends=True))
-    (tmp_path / "gh").write_text('#!/bin/sh\necho "$@" >> "$CALLS"\n')
+    (tmp_path / "gh").write_text('#!/bin/sh\necho "$@" >> "$CALLS"\n[ "$2" != comment ] || cat >> "$CALLS.text"\n')
     (tmp_path / "gh").chmod(0o755)
     body = "### Server\n\nServer-JH\n\n### PIPELINE_ID\n\nPL-hello\n\n### Number of runs\n\n1\n\n### Pause between runs (seconds)\n\n0\n\n### Purpose\n\nOWNER test:repeat\n"
     environment = {"PATH": f"{tmp_path}:{os.environ['PATH']}", "CALLS": str(tmp_path / "calls"), "TITLE": "[PL-REQUEST] ", "BODY": body, "NUMBER": "7", "AUTHOR": author}
@@ -104,3 +105,31 @@ def test_only_a_request_of_the_owner_starts_by_itself(tmp_path, author, starts):
     calls = (tmp_path / "calls").read_text().splitlines()
     assert calls[-1].startswith("issue edit 7 ") and "pipeline:PL-hello,repeat:1,server:Server-JH" in calls[-1]
     assert calls[-1].endswith(",test:repeat") == starts and not any("test:repeat" in call for call in calls[:-1])
+    assert calls[-2].startswith("issue comment 7 ")  # everybody gets an answer at once
+    text = (tmp_path / "calls.text").read_text()
+    assert ("starts by itself" in text) == starts and ("waiting for a maintainer" in text) != starts
+
+    subprocess.run(["bash", "-e", "-c", script], cwd=ROOT, env=environment | {"BODY": "no form", "CALLS": str(tmp_path / "wrong")}, check=True)
+    assert (tmp_path / "wrong").read_text().startswith("issue comment 7 ") and "# Error: the form is not complete" in (tmp_path / "wrong.text").read_text()
+
+
+def test_a_server_that_is_off_gets_an_answer_from_github(monkeypatch):
+    monkeypatch.syspath_prepend(str(ROOT / "scripts"))
+    from issue_messages import MARK, REPEAT, RUNNING, message
+
+    def at(minute):
+        return f"2026-01-15T10:{minute:02}:00Z"
+
+    def says(minute, *comments, state=REPEAT, label=REPEAT):
+        events = [{"event": "labeled", "label": {"name": label}, "created_at": at(5)}, {"event": "closed", "created_at": at(6)}]
+        now = datetime(2026, 1, 15, 10, tzinfo=timezone.utc) + timedelta(minutes=minute)
+        return message(state, events, [{"body": body, "updated_at": at(when)} for when, body in comments], now)
+
+    assert not says(29) and "no server has answered" in says(31) and "2026-01-15 10:05" in says(31)
+    assert says(31, (4, "Received"))  # the first answer comes from GitHub, not from the server
+    assert not says(50, (30, "Waiting: the server is busy"))  # the server is there
+    assert says(59, (30, "Waiting: the server is busy"))  # it was there
+    assert not says(59, (31, f"text {MARK}"))  # only once for each wait
+    assert says(31, (4, f"an earlier wait {MARK}"))
+    assert not says(60, state=RUNNING, label=RUNNING) and "Still running" in says(66, state=RUNNING, label=RUNNING)
+    assert not says(59, state=RUNNING, label=REPEAT)
