@@ -245,7 +245,7 @@ def test_the_cross_compilers_of_each_project(monkeypatch, tmp_path):
         (workspace / f"pipelines/{name}/{name}.toml").write_text(f'directory = "{directory}"\n')
         (workspace / f"pipelines/{name}/{name}.sh").write_text("step build make\n")
     (workspace / "pipelines/ci_cd_ids.toml").write_text('[CI-A-001]\ndescription = "x"\ndirectory = "{target_projects}/board"\nsteps = ["build make"]\nkeep = ["app.bin"]\n')
-    (tools / "board.toml").write_text(f'gcc-arm = "{outside}"\ngcc-13 = "gcc-13/bin"\nold = "/gone/bin"\n')
+    (tools / "board.toml").write_text(f'gcc-arm = "{outside}"\ngcc-13 = "gcc-13/bin"\nold = "/gone/bin"\nesp-idf = "esp-idf-tools/bin"\n')
     (tools / "hello.toml").write_text('system = "/usr/bin"\n')
     (tools / "nobody.toml").write_text("")
     good, bad = config.load_pipelines()
@@ -256,5 +256,6 @@ def test_the_cross_compilers_of_each_project(monkeypatch, tmp_path):
     monkeypatch.setattr(check_settings, "read_adapters", lambda: [])
     text = check_settings.as_text(lambda *_: False)
     assert f"gcc-arm, {outside}" in text and "/gone/bin does not exist. Correct old in target_tools/board.toml" in text and "delete target_tools/nobody.toml" in text
+    assert "Not installed        esp-idf: lnxdev-cli install esp-idf" in text  # as on a new server: nothing there is wrong
     (tools / "board.toml").write_text("[paths]\n")
     assert "must only have lines" in config.load_pipelines()[1]["PL-B"] and "PL-A" in config.load_pipelines()[0]
