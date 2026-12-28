@@ -1066,7 +1066,7 @@ def delegate_work(
 
     Use repeat to find failures that happen only sometimes: the result has the failure rate and its likely range.
     Runs in the background. Collect the result with get_delegated_work and do only the analysis yourself.
-    It locks the device of the pipeline itself, waits while another agent uses it, and releases it after the runs.
+    It locks the device of the pipeline itself, waits while another job uses it, its project, or an instrument, and releases it after the runs.
     On a real board, get the approval of the user first. Set commit and push only if the user asked for it.
     Never commits on main, and never commits if a step failed. The local LLM writes the commit message.
     """
@@ -1087,7 +1087,9 @@ def delegate_work(
     build = SameBuild(config.directory, config.variables.get("PATH")) if continuous else None
 
     def run(same_build: bool) -> PipelineReport:
-        run_id = pipeline_runs.start(config, results, same_build)
+        run_id = when_free(  # the project or an instrument can be in use, although the board is free
+            lambda: pipeline_runs.start(config, results, same_build), DEVICE_WAIT_SECONDS, lambda text: ticket.add("Project or instrument", text)
+        )
         while not (report := pipeline_runs.report(run_id, 60)).finished:
             pass
         return report

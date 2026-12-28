@@ -210,6 +210,7 @@ They use the installed server. Run them in the window **on the server**, in whic
 
 | Task | What it does | Terminal |
 |---|---|---|
+| **`Local LLM: Recommend Model`**, `Local LLM: Compare Models` | Checks Ollama and the graphics card, and [recommends a model](tools/local-llm.md#which-model) | `lnxdev-cli model`, `lnxdev-cli model --try` |
 | **`CLI: Status`** | Shows what is in use, by whom, and what has an error | `lnxdev-cli status` |
 | `Main MCP: Restart` | Restarts the Main MCP, for example after a change of `lock_dir`. It refuses while a job uses something | `lnxdev-cli server restart` |
 | `Main MCP: Log` | Only shows the last 50 messages of the Main MCP. It starts nothing: the Main MCP starts by itself with the server | `lnxdev-cli server log` |
@@ -394,9 +395,9 @@ Run them in the VS Code window **on the server**, in which `~/workspace` is open
 | **4** | `Setup-1: Checklist` again | Shows what is left, such as [a way of its own](#a-way-of-its-own) | `lnxdev-cli config --check` |
 
 !!! example "Screen: the checklist of a server"
-    The programs, designs, and permissions of a server in WSL. Five programs are missing, and the end of the list tells how to get them. Two others are only for root. The colors were added for this page. The list goes on with [the devices](#settings-and-devices).
+    The programs, designs, and permissions of a server in WSL. Everything is installed. `usbmon` is not possible in WSL, `nsys` and `ncu` need an NVIDIA GPU that Linux can see, `cyclictest` waits for your [permission](#permissions), and `trace-cmd` and `bpftrace` work only for root. The colors were added for this page. The list goes on with [the devices](#settings-and-devices).
 
-    ![Checklist with 56 entries in 10 groups: gh, gtkwave, pidstat, fio, and cyclictest are missing, trace-cmd and bpftrace have no permission, usbmon is not possible, all others are OK](imgs/setup_checklist.png)
+    ![Checklist with 61 entries in 17 groups: cyclictest, trace-cmd, and bpftrace have no permission, usbmon and the two for an NVIDIA GPU are not possible, all others are OK](imgs/setup_checklist.png)
 
     | On the screen | Meaning |
     |---|---|
@@ -410,7 +411,7 @@ Run them in the VS Code window **on the server**, in which `~/workspace` is open
     An example of a new server. Each part tells you what to do:
 
     ```text
-    49 of 56 are ready or not needed.
+    54 of 61 are ready or not needed.
 
     Automatic: the task "Setup-2: Install Missing Tools" in the window on the server, or lnxdev-cli config --check --install
       gdb ngspice kicad
@@ -492,7 +493,7 @@ Boards in the settings
 | **`MISSING`** | It is not installed | See below the list how to get it |
 | **`NO PERMISSION`** | It is installed, but this account may not use it | Decide yourself: choose it by its number in `Setup-2: Install Missing Tools`, or type the command at the end of the list |
 | `not needed` | It is not installed, and nothing in the settings uses it | Nothing. For the Digilent programs, the links are below the list |
-| `not possible` | The kernel of this server does not have it, such as `usbmon` in WSL | Use a server with Linux and without WSL |
+| `not possible` | This server does not have what it needs, such as `usbmon` in the kernel of WSL, or an NVIDIA GPU for `nsys` | For `usbmon`, use a server with Linux and without WSL. For `nsys`, see [NVIDIA GPU Profilers](test-framework/profiler.md#nvidia-gpu-profilers) |
 
 !!! warning "Permissions are never set automatically"
     Some of them let every user of the server see all network packets or USB transfers. So `Setup-2: Install Missing Tools` gives a permission only if you choose its number. Enter alone never does.
@@ -510,45 +511,45 @@ Boards in the settings
 
 | Group | Program | What you need it for | Package |
 |---|---|---|---|
-| **Base** | `python3-venv` | Install this server and the PCB tools | `python3-venv` |
-|  | `git` | Versions of the projects | `git` |
-|  | `ssh` | Connection to other computers and boards | `openssh-client` |
-|  | `gh` | [Pull requests, and the state of the CI](github-setup.md#what-gh-is-for) | `gh` |
+| **Linux Server** | `python3-venv` | Install this server and the PCB tools | `python3-venv` |
+|  | `ssh` | Connection of the AI agents and to boards with Linux | `openssh-client` |
+| **Source Control** | `git` | Versions of your source; in VS Code: Source Control | `git` |
+| **GitHub** | `gh` | [Pull requests, and the state of the CI](github-setup.md#what-gh-is-for) | `gh` |
 |  | `crontab` | [Look for new GitHub issues every 10 minutes](github-setup.md#start-by-itself) | `cron` |
-|  | `gcc` | Build programs of the server | `gcc` |
+| **Toolchains** | `gcc` | Build programs of the server | `gcc` |
 |  | `g++` | Build FastCap, a PCB tool | `g++` |
 |  | `cmake` | Build FastCap, a PCB tool | `cmake` |
-|  | `make` | Build the example firmware | `make` |
-| **Virtual board** | `qemu-system-arm` | Virtual Cortex-M3 board | `qemu-system-arm` |
-|  | `arm-none-eabi-as` | Its example firmware | `binutils-arm-none-eabi` |
-| **Real board** | `openocd` | Flash and debug through JTAG or SWD | `openocd` |
-|  | `lsusb` | Is the USB device connected? | `usbutils` |
-|  | `setfacl` | Allow one user to use a device | `acl` |
-| **Test tools** | `gdb` | Crash of a program | `gdb` |
-|  | `gdb-multiarch` | Debug a board | `gdb-multiarch` |
-|  | `strace` | Calls of the kernel | `strace` |
-|  | `ltrace` | Calls of libraries | `ltrace` |
-|  | `valgrind` | memcheck, helgrind, massif, and callgrind | `valgrind` |
-|  | `tcpdump` | Network packets | `tcpdump` |
-|  | `tshark` | What is in the recorded packets | `tshark` |
-|  | `gtkwave` | Window for recorded signals (.vcd) | `gtkwave` |
-| **FPGA tools** | `iverilog` | Simulate the logic of an FPGA | `iverilog` |
-| **PCB tools** | `ngspice` | Simulate an analog circuit | `ngspice` |
+|  | `make` | Build the source of a project | `make` |
+|  | `arm-none-eabi-as` | Build the example firmware of the virtual board | `binutils-arm-none-eabi` |
+| **Target Boards - Virtual Board** | `qemu-system-arm` | Virtual Cortex-M3 board | `qemu-system-arm` |
+| **Hardware Verification - PCB** | `kicad-cli` | Check a design, and make the files for the factory | `kicad` from `ppa:kicad/kicad-10.0-releases` |
 |  | `gerbv` | Check the files for the factory | `gerbv` |
-|  | `kicad-cli` | Check a design, and make the files for the factory | `kicad` from `ppa:kicad/kicad-10.0-releases` |
-| **Profilers** | `perf` | Functions that need the CPU | `linux-tools-generic` |
+|  | `ngspice` | Simulate an analog circuit | `ngspice` |
+| **Hardware Verification - RTL and Waveform** | `iverilog` | Simulate the logic of an FPGA; its waveform opens in GTKWave | `iverilog` |
+|  | `gtkwave` | Waveforms (.vcd) as a graph; in VS Code: VaporView | `gtkwave` |
+| **Test Interfaces** | `lsusb` | Is the USB device connected? | `usbutils` |
+|  | `setfacl` | Allow one user to use a device | `acl` |
+| **Test Tools - Debug** | `openocd` | Flash and debug through JTAG or SWD; in VS Code: Run and Debug | `openocd` |
+|  | `gdb-multiarch` | Debug a board; in VS Code: Run and Debug | `gdb-multiarch` |
+|  | `gdb` | Crash of a program | `gdb` |
+| **Test Tools - Tools** | `strace` | Calls of the kernel | `strace` |
+|  | `ltrace` | Calls of libraries | `ltrace` |
+|  | `valgrind` | memcheck, helgrind, massif, and callgrind; callgrind as a graph: KCachegrind | `valgrind` |
+|  | `tcpdump` | Record network packets; the file opens in Wireshark | `tcpdump` |
+|  | `tshark` | What is in the recorded packets; Wireshark without a window | `tshark` |
+| **Profilers - System** | `perf` | Functions that need the CPU; as a graph: speedscope | `linux-tools-generic` |
 |  | `time` | Time and memory of a program | `time` |
-|  | `vmstat` | Load of the server | `procps` |
 |  | `gprof` | Time and calls of each function | `binutils` |
-|  | `uftrace` | Exact time of each call of a function | `uftrace` |
-|  | `systemd-analyze` | What was slow when the server started | `systemd` |
-|  | `iperf3` | Speed of the network | `iperf3` |
+|  | `uftrace` | Exact time of each call of a function; as a graph: Perfetto | `uftrace` |
+|  | `vmstat` | Load of the server | `procps` |
 |  | `pidstat` | Which process loads the processor, and which the disk; also iostat | `sysstat` |
 |  | `fio` | Speed of the disk | `fio` |
-|  | `cyclictest` | How late Linux reacts | `rt-tests` |
-|  | `trace-cmd` | What happens inside the kernel (ftrace); works only for root | `trace-cmd` |
+|  | `iperf3` | Speed of the network | `iperf3` |
+|  | `systemd-analyze` | What was slow when the server started; draws a picture | `systemd` |
+| **Profilers - Kernel** | `cyclictest` | How late Linux reacts; the test draws a picture | `rt-tests` |
+|  | `trace-cmd` | What happens inside the kernel (ftrace), only for root; as a graph: KernelShark | `trace-cmd` |
 |  | `bpftrace` | Small programs inside the kernel (eBPF); works only for root | `bpftrace` |
-|  | `lttng` | Events that programs send (LTTng) | `lttng-tools` |
+|  | `lttng` | Events that programs send (LTTng); as a graph: Trace Compass | `lttng-tools` |
 |  | `babeltrace2` | Read the events of LTTng | `babeltrace2` |
 
 <!-- /tools:automatic -->
@@ -564,8 +565,8 @@ Boards in the settings
 
 | Group | Program | What you need it for | Download page and file |
 |---|---|---|---|
-| **Equipment** | `Adept Runtime` | USB connection to a Digilent device | [Open](https://digilent.com/reference/software/adept/runtime-previous-versions), `digilent.adept.runtime_*amd64.deb` |
-|  | `WaveForms SDK` | Measure with a Digilent device | [Open](https://digilent.com/reference/software/waveforms/waveforms-3/previous-versions), `digilent.waveforms_*amd64.deb` |
+| **Test Equipment** | `Adept Runtime` | USB connection to a Digilent device | [Open](https://digilent.com/reference/software/adept/runtime-previous-versions), `digilent.adept.runtime_*amd64.deb` |
+|  | `WaveForms SDK` | Measure with a Digilent device; its waveform opens in GTKWave | [Open](https://digilent.com/reference/software/waveforms/waveforms-3/previous-versions), `digilent.waveforms_*amd64.deb` |
 
 <!-- /tools:download -->
 
@@ -599,28 +600,32 @@ Numbers such as "1 3", Enter for 1 to 2, 0 for nothing:
 | ESP-IDF | When an ESP32 is in your [settings](workspace-structure.md#automate-a-board), also a virtual one |
 | Wi-Fi sniffer, GNU Radio, openEMS, Xyce | Never: choose its number |
 
+`nsys` and `ncu` are only for an NVIDIA GPU. The checklist looks for the GPU: without one that Linux can see, they are `not possible`. With one, they are `MISSING` until you install them from the page of NVIDIA, see [NVIDIA GPU Profilers](test-framework/profiler.md#nvidia-gpu-profilers).
+
 The Wi-Fi sniffer brings only the source of its firmware. Writing it to the ESP32-S3 replaces the firmware there, so you do that yourself.
 
 <!-- tools:own -->
 
 | Group | Program | What you need it for | How |
 |---|---|---|---|
-| **Base** | `pandoc` | Reports as Word and other files | `lnxdev-cli report install` |
-| **Virtual board** | `Linux for ARM64` | Virtual board with Linux, for PL-Sim-Linux | `lnxdev-cli install linux-board` |
-| **ESP32** | `idf.py` | Build, flash, and debug an ESP32, also the virtual one | `lnxdev-cli install esp-idf` |
-|  | `wifisniffer` | Firmware for an ESP32-S3 that listens to the Wi-Fi of a board | `lnxdev-cli install wifi-sniffer` |
-| **Test tools** | `usbmon` | USB transfers; the kernel must have it | `sudo modprobe usbmon` |
-| **FPGA tools** | `cocotb` | Python part of the same simulation | It comes with the server, by the task Setup-2: Install on Server |
-| **PCB tools** | `fasthenry` | Resistance and inductance of a track | `lnxdev-cli install copper` |
+| **Linux Server** | `pandoc` | Reports as Word and other files | `lnxdev-cli report install` |
+| **Local LLM** | `ollama` | Easy work of the agents | See the page Local LLM of the documentation |
+| **Target Boards - Virtual Board** | `Linux for ARM64` | Virtual board with Linux, for PL-Sim-Linux | `lnxdev-cli install linux-board` |
+| **Target Boards - ESP32** | `idf.py` | Build, flash, and debug an ESP32, also the virtual one | `lnxdev-cli install esp-idf` |
+| **Hardware Verification - PCB** | `KiCad libraries` | Symbols and footprints, to draw your own circuits | `lnxdev-cli install libraries` |
+|  | `fasthenry` | Resistance and inductance of a track | `lnxdev-cli install copper` |
 |  | `fastcap` | Capacitance between tracks | `lnxdev-cli install copper` |
 |  | `pcb-python` | Impedance of a track from the layers of the board | `lnxdev-cli install copper` |
-|  | `AM62A7 design` | Reference board of TI, for the tests of PL-PCB-AM62A7 | `lnxdev-cli install boards` |
-|  | `ESP32-S3 design` | Reference board of Espressif, for the tests of PL-PCB-ESP32S3 | `lnxdev-cli install boards` |
-|  | `KiCad libraries` | Symbols and footprints, to draw your own circuits | `lnxdev-cli install libraries` |
 |  | `gnuradio-python` | Frequencies of a signal, with GNU Radio (2.4 GB) | `lnxdev-cli install gnuradio` |
 |  | `openems-python` | Fields of fast signals, with openEMS (3 GB) | `lnxdev-cli install openems` |
 |  | `Xyce` | Simulate a very large circuit | `lnxdev-cli install xyce` |
-| **Local LLM** | `ollama` | Easy work of the agents | See the page Local LLM of the documentation |
+| **Hardware Verification - RTL and Waveform** | `cocotb` | Python part of the same simulation | It comes with the server, by the task Setup-2: Install on Server |
+| **Target Reference Boards** | `AM62A7 design` | Board of TI to start an own one from, for the tests of PL-PCB-AM62A7 | `lnxdev-cli install boards` |
+|  | `ESP32-S3 design` | Board of Espressif to start an own one from, for the tests of PL-PCB-ESP32S3 | `lnxdev-cli install boards` |
+| **Test Equipment** | `wifisniffer` | Record the Wi-Fi of a board with an ESP32-S3; the file opens in Wireshark | `lnxdev-cli install wifi-sniffer` |
+| **Test Tools - Tools** | `usbmon` | Record USB transfers, the kernel must have it; the file opens in Wireshark | `sudo modprobe usbmon` |
+| **Profilers - NVIDIA GPU** | `nsys` | Nsight Systems, only for NVIDIA: when the CPU and the GPU work; draws a time line | Download: https://developer.nvidia.com/nsight-systems/get-started |
+|  | `ncu` | Nsight Compute, only for NVIDIA: why one CUDA kernel is slow; as a graph: its window | Download: https://developer.nvidia.com/tools-overview/nsight-compute/get-started |
 
 <!-- /tools:own -->
 
@@ -643,12 +648,12 @@ See [ESP32](tools/esp32.md) and [Local LLM](tools/local-llm.md). ESP-IDF also co
 
 | Group | Program | What you need it for | Command |
 |---|---|---|---|
-| **Real board** | `serial ports` | Read and write the UART | `sudo usermod -aG dialout "$USER"` |
-| **Test tools** | `tcpdump` | Network packets | `sudo setcap cap_net_raw,cap_net_admin=eip "$(command -v tcpdump)"` |
-|  | `usbmon` | USB transfers; the kernel must have it | `sudo setfacl -m "u:$USER:r" /dev/usbmon*` |
-| **Profilers** | `perf` | Functions that need the CPU | `sudo sysctl kernel.perf_event_paranoid=2` |
-|  | `cyclictest` | How late Linux reacts | `echo "$USER - rtprio 80" | sudo tee /etc/security/limits.d/lnxdev.conf` |
-|  | `trace-cmd` | What happens inside the kernel (ftrace); works only for root | `Only root can use it: run it on a board through SSH, or by hand with sudo` |
+| **Test Interfaces** | `serial ports` | Read and write the UART | `sudo usermod -aG dialout "$USER"` |
+| **Test Tools - Tools** | `tcpdump` | Record network packets; the file opens in Wireshark | `sudo setcap cap_net_raw,cap_net_admin=eip "$(command -v tcpdump)"` |
+|  | `usbmon` | Record USB transfers, the kernel must have it; the file opens in Wireshark | `sudo setfacl -m "u:$USER:r" /dev/usbmon*` |
+| **Profilers - System** | `perf` | Functions that need the CPU; as a graph: speedscope | `sudo sysctl kernel.perf_event_paranoid=2` |
+| **Profilers - Kernel** | `cyclictest` | How late Linux reacts; the test draws a picture | `echo "$USER - rtprio 80" | sudo tee /etc/security/limits.d/lnxdev.conf` |
+|  | `trace-cmd` | What happens inside the kernel (ftrace), only for root; as a graph: KernelShark | `Only root can use it: run it on a board through SSH, or by hand with sudo` |
 |  | `bpftrace` | Small programs inside the kernel (eBPF); works only for root | `Only root can use it: run it on a board through SSH, or by hand with sudo` |
 
 <!-- /tools:permission -->
@@ -686,6 +691,39 @@ The checklist looks only at the server. These programs belong to the PC in front
 | **VS Code** with Remote-SSH or WSL | The tasks | [Setup Tasks](#setup-tasks) |
 | `usbipd` | Only with WSL: gives a USB device to the server | [Download](https://github.com/dorssel/usbipd-win/releases), then its [commands](why-linux.md#commands-that-only-wsl-needs) |
 | GTKWave | Look at the waveforms of a simulation | `sudo apt install gtkwave`, or [Download](https://gtkwave.sourceforge.net/) |
+
+### See It as a Graph
+
+<br/>
+
+The report says in words what was found. To look at everything yourself, open the file of the job in one of these programs. The checklist names them at the end of a line.
+
+| Recorded with | Open it with | How |
+|---|---|---|
+| `iverilog`, Digilent, Saleae | **GTKWave**, or **VaporView** in VS Code | Open the `.vcd` file, see [Waveform Analysis](hardware/waveform.md) |
+| `tcpdump`, `usbmon`, `wifisniffer` | **Wireshark** | Open the `.pcap` file, see [Wireshark](test-framework/test-tools.md#wireshark) |
+| `perf` | **[speedscope](https://www.speedscope.app/)**, in the browser | `perf script -i speed.perf > speed.txt`, then open `speed.txt` |
+| `uftrace` | **[Perfetto](https://ui.perfetto.dev/)**, in the browser | `uftrace dump -d <folder> --chrome > calls.json`, then open `calls.json` |
+| `callgrind` | **KCachegrind** | Open the file of the job |
+| `ftrace` | **KernelShark** | Open the file of the job |
+| `lttng` | **Trace Compass** | Open the folder of the recording |
+| `nsys`, `ncu` | **Nsight Systems**, **Nsight Compute** | Open the `.nsys-rep` or `.ncu-rep` file on your PC, see [NVIDIA GPU Profilers](test-framework/profiler.md#nvidia-gpu-profilers) |
+| `systemd-analyze`, `cyclictest` | VS Code or a browser | The tests save an `.svg` picture |
+| `gdb-multiarch`, `openocd` | **Run and Debug** in VS Code | Press ++f5++, see [Debug in VS Code](vscode-debug.md#debug-a-board) |
+| `git` | **Source Control** in VS Code | Press ++ctrl+shift+g++ |
+
+!!! info "Terms"
+    | Term | Meaning |
+    |---|---|
+    | **VaporView** | Extension of VS Code, `lramseyer.vaporview`. It shows waveforms next to your source, without copying the file to your PC |
+    | **speedscope** | Shows which function needs the time as a flame graph: the wider, the longer |
+    | **Perfetto** | Shows each call of a function on a time line |
+
+!!! note "What was checked"
+    On 2026-12-29 `perf`, `uftrace`, `callgrind`, and `systemd-analyze` wrote these files on Server-JH. The windows of VaporView, speedscope, Perfetto, KCachegrind, KernelShark, Trace Compass, and Nsight were not opened.
+
+!!! warning "Do not open the serial port in VS Code"
+    An extension such as Serial Monitor opens the port without asking the Main MCP. Another job could then lose data. Use [`lnxdev-cli use`](tools/device-locks.md) for it.
 
 ## Connect an Agent
 

@@ -40,13 +40,14 @@ You ask the AI agent, and it calls the tool. A [GitHub issue](../tools/repeat-te
 | [`lnxdev-cli use <device> <command>`](#lnxdev-cli-use) | Reserves a board, an instrument, or a project while a command runs |
 | [`lnxdev-cli debug <board>`](../vscode-debug.md) | Connects GDB with a board. **You do not type it**: Run and Debug in VS Code starts it |
 | [`lnxdev-cli config`](#lnxdev-cli-config) | Settings of connected devices, and the checklist |
-| [`lnxdev-cli install`](#lnxdev-cli-install) | Programs that Ubuntu does not have, such as ESP-IDF and the PCB tools |
+| [`lnxdev-cli install`](#lnxdev-cli-install) | What Ubuntu does not have, such as ESP-IDF, the PCB tools, and the reference boards |
 | [`lnxdev-cli server state`, `restart`, `log`](#lnxdev-cli-server) | The Main MCP as a service |
 | **[`lnxdev-cli project`](#lnxdev-cli-project)** | Puts the source of the target board into Git |
 | [`lnxdev-cli issues`](../tools/repeat-tests.md) | Looks for new GitHub issues now, instead of waiting for `cron` |
 | [`lnxdev-cli patch`](#lnxdev-cli-patch) | Shows, [approves](../code-modification/approval.md#approve-a-patch), and rejects patches. Only you may do this |
 | **[`lnxdev-cli publish`](#lnxdev-cli-publish)** | Sends stored results to GitHub, so that the site shows them. Nothing runs again |
 | `lnxdev-cli report html`, `docx`, `install` | [Report](../tools/pipeline.md#reports) of a job as HTML or Word |
+| **[`lnxdev-cli model`](#lnxdev-cli-model)** | Which model of Ollama fits the graphics card, and gives the right answers? |
 | [`lnxdev-cli pr`](../tools/local-llm.md#write-pull-requests) | A pull request that the local LLM writes, only if you want one |
 | `lnxdev-cli thermal` | [Thermal images](../tools/sub-mcp.md#thermal-images-of-the-target-board) |
 | `lnxdev-cli pcb-order look`, `price`, `cart`, `state` | [Order the board](../hardware/board.md#order-with-pcbway) |
@@ -169,6 +170,17 @@ Without options, it shows the entries for connected devices and changes nothing.
 | `gnuradio`, `openems`, `xyce` | [Simulation](../hardware/simulation.md) of signals, fields, and large circuits | 2.4 GB, 3 GB, 0.2 GB |
 
 What Ubuntu has, such as `gdb`, comes with `lnxdev-cli config --check --install`.
+
+### lnxdev-cli model
+
+Checks Ollama and the graphics card, and [recommends a model](../tools/local-llm.md#which-model). It downloads nothing and changes no setting.
+
+| Option | Meaning | Default |
+|---|---|---|
+| None | Shows whether Ollama answers and uses the graphics card, and the largest model that fits | - |
+| `--memory <GB>`, `-m` | Memory of the graphics card, if Ollama runs on another computer or on Windows | Read from this computer |
+| `--try [<model> ...]`, `-t` | Each model does small tasks, and a program checks the answers | All installed models |
+| `--repeat <N>`, `-n` | With `--try`, how often each model does each task | `1` |
 
 ### lnxdev-cli server
 

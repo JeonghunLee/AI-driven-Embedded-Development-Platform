@@ -237,6 +237,7 @@ Then the AI agent checks all designs with `run_test("DV-*")`.
 
 !!! info "Nothing changes in the system"
     `lnxdev-cli install` needs no `sudo`. It puts the PCB tools into `mcp/tools`, the reference boards into `target_reference`, and you remove a program by deleting its folder there.
+    Downloads and builds stay in `~/.cache/pcb-build`, up to 7 GB. Delete this folder after the installation: no tool needs it.
     These programs are not part of this project and keep their own licenses: openEMS, GNU Radio, and Xyce have the GPL-3.0, FastHenry and FastCap that of the MIT.
 
 A test is skipped if one of its programs is missing.

@@ -120,6 +120,15 @@ def list_models(config: LocalLlmConfig, timeout: float = 10) -> list[str]:
     return sorted(model["name"] for model in models)
 
 
+def loaded_models(config: LocalLlmConfig, timeout: float = 10) -> dict[str, int]:
+    """Return how many percent of each loaded model are in the memory of the graphics card."""
+    try:
+        models = _request(config, "/api/ps", None, timeout).get("models", [])
+    except (ToolError, TimeoutError):
+        return {}
+    return {model["name"]: round(100 * model.get("size_vram", 0) / model["size"]) for model in models if model.get("size")}
+
+
 def read_text_file(name: str) -> str:
     path = Path(name)
     if not path.is_absolute():
@@ -221,7 +230,8 @@ def split_text(name: str, text: str, limit: int) -> list[Part]:
     return parts
 
 
-def _answer(config: LocalLlmConfig, model: str, task: str, part: Part, timeout: float) -> LocalLlmAnswer:
+def chat(config: LocalLlmConfig, model: str, task: str, source: str, text: str, timeout: float) -> dict:
+    """Give the model one task on one text, and return the reply of Ollama with its times."""
     body = {
         "model": model,
         "stream": False,
@@ -232,10 +242,14 @@ def _answer(config: LocalLlmConfig, model: str, task: str, part: Part, timeout: 
         "options": {"num_ctx": config.context_tokens, "temperature": 0},
         "messages": [
             {"role": "system", "content": SYSTEM_PROMPT},
-            {"role": "user", "content": f"Task: {task}\n\nInput ({part.source}):\n" + "\n".join(part.lines)},
+            {"role": "user", "content": f"Task: {task}\n\nInput ({source}):\n{text}"},
         ],
     }
-    reply = _request(config, "/api/chat", body, timeout)
+    return _request(config, "/api/chat", body, timeout)
+
+
+def _answer(config: LocalLlmConfig, model: str, task: str, part: Part, timeout: float) -> LocalLlmAnswer:
+    reply = chat(config, model, task, part.source, "\n".join(part.lines), timeout)
     # Reasoning arrives in a separate "thinking" field, which is dropped.
     answer = str(reply.get("message", {}).get("content", "")).strip()
     cut_off = reply.get("done_reason") == "length"

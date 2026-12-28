@@ -1,6 +1,7 @@
 """The project that is built and flashed is a shared resource like a board, for agents, commands, and issues alike."""
 
 import asyncio
+import json
 import subprocess
 import sys
 import tempfile
@@ -148,6 +149,25 @@ def test_project_of_an_agent(project, connect, tmp_path):
             (project / "test-go").touch()
 
     asyncio.run(scenario())
+
+
+def test_delegated_work_waits_for_the_project(project, connect, tmp_path):
+    with (tmp_path / "devices.toml").open("a") as config:
+        config.write('\n[local_llm]\nmodel = "small:1b"\n')  # nothing fails, so it is not asked
+
+    async def run():
+        async with connect("codex") as codex, connect("claude-code") as claude:
+            assert not (await codex.call_tool("lock_device", {"device": "project", "purpose": "change it"})).is_error
+            job = json.loads((await claude.call_tool("delegate_work", {"pipeline": "second"})).content[0].text)["run_id"]
+            waiting = await claude.call_tool("get_delegated_work", {"run_id": job, "wait_seconds": 3})
+            assert not waiting.is_error, waiting.content[0].text
+            work = json.loads(waiting.content[0].text)
+            assert not work["finished"] and "Waiting: The project project is locked by codex" in work["record"]["results"][-1]["text"]
+            assert not (await codex.call_tool("unlock_device", {"device": "project"})).is_error
+            work = json.loads((await claude.call_tool("get_delegated_work", {"run_id": job, "wait_seconds": 20})).content[0].text)
+            assert work["finished"] and work["result"]["passed"]
+
+    asyncio.run(run())
 
 
 def test_a_kept_build_leaves_the_project_to_others(project, tmp_path):

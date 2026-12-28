@@ -84,6 +84,22 @@
             "problemMatcher": []
         },
         {
+            // Does Ollama use the graphics card, and which model fits into it?
+            "label": "Local LLM: Recommend Model",
+            "type": "process",
+            "command": "${userHome}/.local/bin/lnxdev-cli",
+            "args": ["model"],
+            "problemMatcher": []
+        },
+        {
+            // The installed models do small tasks, and a program checks their answers
+            "label": "Local LLM: Compare Models",
+            "type": "process",
+            "command": "${userHome}/.local/bin/lnxdev-cli",
+            "args": ["model", "--try"],
+            "problemMatcher": []
+        },
+        {
             "label": "CLI: Status",
             "type": "process",
             "command": "${userHome}/.local/bin/lnxdev-cli",

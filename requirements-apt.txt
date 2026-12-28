@@ -2,57 +2,67 @@
 # Only what is missing:  lnxdev-cli config --check --install
 # All of them:           sed 's/#.*//' requirements-apt.txt | xargs sudo apt install --no-install-recommends
 
-# Base
+# Linux Server
 python3-venv  # Install this server and the PCB tools
-git  # Versions of the projects
-openssh-client  # ssh: Connection to other computers and boards
+openssh-client  # ssh: Connection of the AI agents and to boards with Linux
+
+# Source Control
+git  # Versions of your source; in VS Code: Source Control
+
+# GitHub
 gh  # Pull requests, and the state of the CI
 cron  # crontab: Look for new GitHub issues every 10 minutes
+
+# Toolchains
 gcc  # Build programs of the server
 g++  # Build FastCap, a PCB tool
 cmake  # Build FastCap, a PCB tool
-make  # Build the example firmware
+make  # Build the source of a project
+binutils-arm-none-eabi  # arm-none-eabi-as: Build the example firmware of the virtual board
 
-# Virtual board
+# Target Boards - Virtual Board
 qemu-system-arm  # Virtual Cortex-M3 board
-binutils-arm-none-eabi  # arm-none-eabi-as: Its example firmware
 
-# Real board
-openocd  # Flash and debug through JTAG or SWD
+# Hardware Verification - PCB
+# first: sudo add-apt-repository ppa:kicad/kicad-10.0-releases
+kicad  # kicad-cli: Check a design, and make the files for the factory
+gerbv  # Check the files for the factory
+ngspice  # Simulate an analog circuit
+
+# Hardware Verification - RTL and Waveform
+iverilog  # Simulate the logic of an FPGA; its waveform opens in GTKWave
+gtkwave  # Waveforms (.vcd) as a graph; in VS Code: VaporView
+
+# Test Interfaces
 usbutils  # lsusb: Is the USB device connected?
 acl  # setfacl: Allow one user to use a device
 
-# Test tools
+# Test Tools - Debug
+openocd  # Flash and debug through JTAG or SWD; in VS Code: Run and Debug
+gdb-multiarch  # Debug a board; in VS Code: Run and Debug
 gdb  # Crash of a program
-gdb-multiarch  # Debug a board
+
+# Test Tools - Tools
 strace  # Calls of the kernel
 ltrace  # Calls of libraries
-valgrind  # memcheck, helgrind, massif, and callgrind
-tcpdump  # Network packets
-tshark  # What is in the recorded packets
-gtkwave  # Window for recorded signals (.vcd)
+valgrind  # memcheck, helgrind, massif, and callgrind; callgrind as a graph: KCachegrind
+tcpdump  # Record network packets; the file opens in Wireshark
+tshark  # What is in the recorded packets; Wireshark without a window
 
-# FPGA tools
-iverilog  # Simulate the logic of an FPGA
-
-# PCB tools
-ngspice  # Simulate an analog circuit
-gerbv  # Check the files for the factory
-# first: sudo add-apt-repository ppa:kicad/kicad-10.0-releases
-kicad  # kicad-cli: Check a design, and make the files for the factory
-
-# Profilers
-linux-tools-generic  # perf: Functions that need the CPU
+# Profilers - System
+linux-tools-generic  # perf: Functions that need the CPU; as a graph: speedscope
 time  # Time and memory of a program
-procps  # vmstat: Load of the server
 binutils  # gprof: Time and calls of each function
-uftrace  # Exact time of each call of a function
-systemd  # systemd-analyze: What was slow when the server started
-iperf3  # Speed of the network
+uftrace  # Exact time of each call of a function; as a graph: Perfetto
+procps  # vmstat: Load of the server
 sysstat  # pidstat: Which process loads the processor, and which the disk; also iostat
 fio  # Speed of the disk
-rt-tests  # cyclictest: How late Linux reacts
-trace-cmd  # What happens inside the kernel (ftrace); works only for root
+iperf3  # Speed of the network
+systemd  # systemd-analyze: What was slow when the server started; draws a picture
+
+# Profilers - Kernel
+rt-tests  # cyclictest: How late Linux reacts; the test draws a picture
+trace-cmd  # What happens inside the kernel (ftrace), only for root; as a graph: KernelShark
 bpftrace  # Small programs inside the kernel (eBPF); works only for root
-lttng-tools  # lttng: Events that programs send (LTTng)
+lttng-tools  # lttng: Events that programs send (LTTng); as a graph: Trace Compass
 babeltrace2  # Read the events of LTTng
