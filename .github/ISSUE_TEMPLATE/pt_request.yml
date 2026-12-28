@@ -9,7 +9,7 @@ body:
       value: |
         **PT = Patch, BG = Bug.** A `BUG_ID` is a problem that a test has found, and a `PATCH_ID` the change that repairs it.
 
-        **An issue of the owner of this repository starts by itself.** All others wait until a maintainer has read them and adds the label `test:repeat`. Then the server runs the **same test or pipeline that has found the bug**, in the same mode, and answers here.
+        **An issue of the owner of this repository starts by itself.** All others wait until a maintainer has read them and adds the label `test:start`. Then the server runs the **same test or pipeline that has found the bug**, in the same mode, and answers here.
 
         | You write | You want to know |
         | --- | --- |

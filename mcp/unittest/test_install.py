@@ -47,11 +47,13 @@ def test_install_and_update(install):
     first = run("me@server", "--no-service")
     assert first.returncode == 0, first.stdout + first.stderr
     workspace = home / "workspace"
-    assert {path.name for path in workspace.iterdir()} == {"project-main", "mcp", "result", ".vscode"}
+    assert {path.name for path in workspace.iterdir()} == {"target_projects", "target_tools", "mcp", "result", ".vscode"}
     assert {path.name for path in (workspace / "mcp").iterdir()} == {
         "configs", "pipeline_runner", "tools", "pytest", "main_mcp", "sub_mcp"
     }
-    assert not [path for path in (workspace / "mcp").rglob("*.py") if "pytest" not in path.parts] and (workspace / "project-main" / "hello.s").exists()
+    assert not [path for path in (workspace / "mcp").rglob("*.py") if "pytest" not in path.parts] and (workspace / "target_projects" / "hello" / "hello.s").exists()
+    assert {path.name for path in (workspace / "target_tools").iterdir()} == {"hello.toml", "esp32.toml"}
+    assert (workspace / "target_projects/esp32/main/main.c").is_file() and (workspace / "target_projects/esp32/.gitignore").is_file()
     assert {path.name for path in (workspace / "mcp" / "configs").iterdir()} == {
         "SKILL.md", "supported_list.txt", "devices.toml", "BD-ESP32.cfg", "server.toml", "pytest.test_equipments.digilent.toml",
         "pytest.test_equipments.ftdi.toml", "pytest.test_equipments.power_supply.toml", "pytest.test_equipments.saleae.toml",
@@ -63,7 +65,7 @@ def test_install_and_update(install):
         command = [home / ".local/bin/lnxdev-cli", "list"]
         return subprocess.run(command, env={**os.environ, "HOME": str(home)}, capture_output=True, text=True, check=True).stdout
 
-    assert f"PL-hello: MOCK BD-Sim-1, in {workspace}/project-main" in pipelines()
+    assert f"PL-hello: MOCK BD-Sim-1, in {workspace}/target_projects/hello" in pipelines()
     tests = subprocess.run([home / ".local/bin/lnxdev-cli", "list"], env={**os.environ, "HOME": str(home)}, capture_output=True, text=True)
     assert "CT-UART-001" in tests.stdout and "smoke" in tests.stdout, tests.stderr
     assert "step boot" in pipelines()
@@ -73,8 +75,8 @@ def test_install_and_update(install):
     }
     person = {key: value for key, value in os.environ.items() if key != "RUN_DIR"} | {"HOME": str(home)}  # not in a pipeline
     pytest_command = [home / ".local/bin/lnxdev-pytest", "-q", workspace / "mcp/pytest"]
-    (workspace / "project-main/hello.elf").write_bytes(b"\x7fELF\x01" + bytes(13) + b"\x28\x00")
-    subprocess.run(pytest_command, cwd=workspace / "project-main", check=True, env=person)
+    (workspace / "target_projects/hello/hello.elf").write_bytes(b"\x7fELF\x01" + bytes(13) + b"\x28\x00")
+    subprocess.run(pytest_command, cwd=workspace / "target_projects" / "hello", check=True, env=person)
 
     (report,) = (workspace / "result").glob("*/*-board-test/report.json")  # of the tests above, which no pipeline has started
     assert json.loads(report.read_text())["fixture_mode"] == "mock"
@@ -92,9 +94,9 @@ def test_install_and_update(install):
 
     # An update keeps what belongs to the server, and a project with another name gets no second folder.
     settings, hello = workspace / "mcp/configs/server.toml", workspace / "mcp/pipeline_runner/PL-hello/PL-hello.toml"
-    settings.write_text(settings.read_text().replace("project-main", "my-board"))
+    settings.write_text(settings.read_text().replace("{target_projects}/hello", "{target_projects}/my-board"))
     hello.write_text("# mine\n" + hello.read_text())
-    (workspace / "project-main").rename(workspace / "my-board")
+    (workspace / "target_projects" / "hello").rename(workspace / "target_projects" / "my-board")
     (workspace / "mcp/tools/README.md").unlink()
     for name in ("configs/README.md", "configs/examples/README.md"):  # of an older version; the second one was changed on the server
         (home / ".local/share/lnxdev-mcp/files" / name).write_text("# old\n")
@@ -113,15 +115,15 @@ def test_install_and_update(install):
     assert not (workspace / "mcp/configs/README.md").exists() and (workspace / "mcp/configs/examples/README.md").read_text() == "# mine\n"
     assert (workspace / "mcp/configs/BD-ESP32.cfg").is_file()
     assert ".vscode/tasks.json is kept" in second.stdout and tasks.read_text() == "{}\n"
-    assert hello.read_text().startswith("# mine") and not (workspace / "project-main").exists()
-    assert f"in {workspace}/my-board" in pipelines()
+    assert hello.read_text().startswith("# mine") and not (workspace / "target_projects" / "hello").exists()
+    assert f"in {workspace}/target_projects/my-board" in pipelines()
     assert token.read_text() == "secret\n" and token.stat().st_mode & 0o777 == 0o600 and "secret" not in second.stdout
 
     # Somebody deletes the workspace: only the link to its settings is left, and the installation makes new ones.
     shutil.rmtree(workspace)
     again = run("me@server", "--no-service")
     assert again.returncode == 0, again.stdout + again.stderr
-    assert f"PL-hello: MOCK BD-Sim-1, in {workspace}/project-main" in pipelines()
+    assert f"PL-hello: MOCK BD-Sim-1, in {workspace}/target_projects/hello" in pipelines()
     link = home / ".config/lnxdev-mcp/devices.toml"
     link.unlink()
     link.symlink_to(home / "elsewhere.toml")

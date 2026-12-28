@@ -185,4 +185,4 @@ flowchart LR
     A private value that the server already has stays. A file that changes is kept next to it as `<name>.before-restore`. If the result is not valid, everything stays as it was.
 
 !!! warning "Not saved yet"
-    Own tests in `mcp/pytest`, other files in the folder of a pipeline, the entry in `cron`, installed programs, and the GitHub token. See [Version Control](https://github.com/JeonghunLee/AI-driven-Embedded-Development-Platform/blob/main/docs/workspace-structure.md#version-control) and [Install Tools](../install-tools.md).
+    Own tests in `mcp/pytest`, other files in the folder of a pipeline, the entry in `cron`, installed programs, and the GitHub token. See [Version Control](https://github.com/JeonghunLee/AI-driven-Embedded-Development-Platform/blob/main/docs/workspace-structure.md#version-control) and [Install Tools](../mcp-server.md#install-tools).

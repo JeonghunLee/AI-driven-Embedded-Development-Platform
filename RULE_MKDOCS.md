@@ -277,7 +277,7 @@ flowchart TD
 
 | Rule | Example |
 |---|---|
-| Use relative links to `.md` files | `[Install and Connect](../mcp-server.md)` |
+| Use relative links to `.md` files | `[Setup Linux Server](../mcp-server.md)` |
 | Getting Started explains setup; MCP explains use. Link each to the other | `[MCP Overview](tools/overview.md)` |
 | Reuse README content by section instead of copying it | `--8<-- "README.md:transport"` |
 | Keep the `<!-- --8<-- [start:…] -->` and `[end:…]` markers in `README.md` | `architecture`, `transport`, `roles` |

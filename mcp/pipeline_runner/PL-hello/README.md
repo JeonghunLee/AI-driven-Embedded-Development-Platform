@@ -1,7 +1,7 @@
 # PL-hello
 
 Builds the example firmware, flashes it onto the virtual board `BD-Sim-1`, and tests it (CI / CD / CT). It needs no
-hardware. Delete this folder when `project-main` has your own project.
+hardware. It builds `target_projects/hello`. Your own projects are next to it, so it can stay.
 
 Ask the AI agent to run `PL-hello`. In a terminal, where it comes after all agents and issues:
 

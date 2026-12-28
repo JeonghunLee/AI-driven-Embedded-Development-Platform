@@ -4,7 +4,7 @@
 
 !!! abstract "CLI Commands"
     The command `lnxdev-cli`, its options, and its exit codes. **For builds, flashing, and tests, use an AI agent or a GitHub issue instead**: commands are for the administration of the server.
-    [Configuration](configuration.md) · [Process Names](../workspace.md#process-names) · [MCP Tools](../tools/overview.md)
+    [Configuration](configuration.md) · [Process Names](../workspace-structure.md#process-names) · [MCP Tools](../tools/overview.md)
 
 ## Use an MCP Tool Instead
 
@@ -137,7 +137,7 @@ Tests have no `--continuous`, `--board`, `--worktree`, and `--test-id`. Their `-
 
 ### lnxdev-cli use
 
-`lnxdev-cli use --wait 600 BD-ESP32 <command>` reserves a device, or a project such as `project-main`, while this command runs. It ends with the exit code of the command.
+`lnxdev-cli use --wait 600 BD-ESP32 <command>` reserves a device, or a project such as `hello`, while this command runs. It ends with the exit code of the command.
 
 ### lnxdev-cli config
 
@@ -148,14 +148,14 @@ Without options, it shows the entries for connected devices and changes nothing.
 | **`--check`** | Checklist of programs, permissions, and devices; `--install` with it installs what is missing |
 | `--write` | Write the new entries. Existing ones are never changed. Only with `--restore` they are: then the old file stays as `<name>.before-restore` |
 | `--board NAME=PORT`, `--product NAME=PRODUCT` | Add a board with its UART; name what an FTDI chip is built into |
-| `--example` | List, show, or with `--write` add an [example](../workspace.md#example-settings) |
+| `--example` | List, show, or with `--write` add an [example](../workspace-structure.md#example-settings) |
 | `--supported` | Supported boards, chips, and instruments |
 | `--server` | The description of this server; `--publish` with it sends it |
 | `--restore` | The [saved settings](../tests/remote-server.md#saved-settings) of a server; `--repository` names the place |
 
 ### lnxdev-cli install
 
-`lnxdev-cli install` shows the names, and `lnxdev-cli install esp-idf` installs one of them into `mcp/tools`, without `sudo`:
+`lnxdev-cli install` shows the names, and `lnxdev-cli install esp-idf` installs one of them, without `sudo`: ESP-IDF into `target_tools`, all others into `mcp/tools`:
 
 | Name | What it installs | Size |
 |---|---|---|
@@ -180,13 +180,13 @@ The Main MCP starts by itself with the server, and again when it stops. These ar
 
 ### lnxdev-cli project
 
-The source of the target board is in `~/workspace/project-main`. It needs Git for [Source Changes](../code-modification/source-changes.md) and for [patches](../code-modification/patch.md) on a branch:
+The sources of the target boards are in `~/workspace/target_projects/`, [one folder for each](../workspace-structure.md#several-projects). Each one needs Git for [Source Changes](../code-modification/source-changes.md) and for [patches](../code-modification/patch.md) on a branch:
 
 | Command | What it does |
 |---|---|
-| **`state`** | Is it in Git, who commits, and where is it pushed? Changes nothing |
-| **`init`** | Makes a Git repository of the files that are there. It is only on this server; nothing goes to GitHub |
-| `clone <address>` | Gets your source from GitHub. Files that were there are moved to `project-main-before-<time>`, never deleted |
+| **`state [NAME]`** | Is it in Git, who commits, and where is it pushed? Changes nothing. Default: all projects |
+| **`init [NAME]`** | Makes a Git repository of the files that are there. It is only on this server; nothing goes to GitHub. Default: `project` in `server.toml` |
+| `clone <address> [NAME]` | Gets another source from GitHub into a new folder. Default: the name of the repository. A folder that is there is never changed |
 
 `init` and `clone` ask for your name and e-mail address if Git does not know them, and set them only for this project. They end with the exit code `2` while a job uses something.
 
@@ -216,6 +216,7 @@ Results in `~/workspace/result` go to GitHub by themselves only [in some cases](
 | `reject <PATCH_ID> "<reason>"` | Refuses it. It stays in the records |
 | **`changes`** | What is changed in the source now, see [Source Changes](../code-modification/source-changes.md) |
 | `changes <CI_ID>`, `<CI_ID>@<build>` | What is in the source of a kept build; without `@` the newest one |
+| `--project <name>`, `-p`, with `changes` | The source of another project in `target_projects`. Default: `project` in `server.toml` |
 | `--since <build>`, `-s`, with `changes` | Also the commits and files after an earlier build. Default: not listed |
 | `--diff`, `-d`, with `changes` | Also the change that is not committed. Default: only the files |
 

@@ -4,7 +4,17 @@
 
 !!! abstract "Setup GitHub"
     **Optional.** Start tests from a **GitHub issue**, get the answer as a comment, and publish the results on this site.
-    Do it once, after [Install and Connect](mcp-server.md). Tests in a terminal or with an AI agent need nothing of this page.
+    Do it once, after [Setup Linux Server](mcp-server.md). Next: [Check Workspace](workspace.md). Tests in a terminal or with an AI agent need nothing of this page.
+
+!!! warning "The server uses HTTPS with a token"
+    **One token does both jobs.** They need no SSH key and no login of `gh`:
+
+    | The server does | How | Permission of the token |
+    |---|---|---|
+    | **GitHub issues**: read, set labels, answer | **HTTPS + token** | **Issues**: Read and write |
+    | **DB Branch**: push the test results | **HTTPS + token** | **Contents**: Read and write |
+
+    The token is only in the file [`~/.config/lnxdev-mcp/github-token`](#save-the-token) on the server, never in Git. SSH is for other things, see [SSH or HTTPS](#ssh-or-https).
 
 ```mermaid
 flowchart LR
@@ -41,7 +51,110 @@ flowchart LR
 | **Start tests from an issue** | [Token](#token), [Labels](#labels), [Server](#server), [Start by Itself](#start-by-itself) |
 | Also publish the results on a site | And [Result Site](#result-site) |
 | Let an AI agent read and write issues | Only [install and connect the GitHub MCP](tools/github-mcp.md#setup); it can log in with the browser |
+| See the state of the CI | Only [`gh`](#what-gh-is-for) on your PC |
 | Let the local LLM commit and push | Only the [SSH key from the server to GitHub](mcp-server.md#server-to-github) |
+
+## Who Does What
+
+<br/>
+
+Four programs talk to GitHub. Each one has its own job, its own login, and its own settings:
+
+| Program | Job | Runs on | Login |
+|---|---|---|---|
+| **`git`** | **The files**: clone, commit, push, and branches | Your PC and the server | SSH key; for the DB Branch, HTTPS with the [token](#token) |
+| **`gh`**, the GitHub CLI | **Everything else of GitHub, as a command**: state of the CI, issues, releases, and pull requests | Your PC, the server, and GitHub Actions | On your PC, your own login with the browser. On the server, the [token](#token) |
+| **GitHub MCP**, `lnxdev-github-mcp` | **Issues**, for the AI agents and for the tests from issues | The server | Browser for an agent, or the token |
+| **Server programs**: `lnxdev-mcp-issues`, `lnxdev-cli publish` | Start tests from issues, answer them, and send results to the [DB Branch](tests/index.md#db-branches) | The server | [Token](#token) |
+
+### SSH or HTTPS
+
+<br/>
+
+GitHub can be reached in two ways. **Git works with both, but issues only with HTTPS**:
+
+| What is managed | SSH | HTTPS | This platform uses |
+|---|---|---|---|
+| **[DB Branch](tests/index.md#db-branches)**: Git with the test results | Possible with Git | Possible | **HTTPS with the [token](#token)**, by itself |
+| **GitHub issues**: read, labels, and comments | **Not possible**: SSH is only for Git | **The only way** | **HTTPS with the [token](#token)**, by itself |
+| **Source of your board**: Git in `target_projects/<name>` | Possible | Possible | **SSH with a [key](mcp-server.md#server-to-github)** |
+
+```mermaid
+flowchart LR
+    subgraph SRV["LINUX SERVER"]
+        RES["Test results"]
+        ISS["lnxdev-mcp-issues"]
+        SRC["target_projects <br/> source of your board"]
+    end
+    RES ==>|"HTTPS + token <br/> Git"| DB[("DB Branch")]
+    ISS ==>|"HTTPS + token <br/> API"| GI["GitHub issues"]
+    SRC -->|"SSH key <br/> Git"| REPO["Repository <br/> of your board"]
+
+    classDef entry fill:#1c7ed633,stroke:#1c7ed6,stroke-width:2px
+    classDef result fill:#2f9e4433,stroke:#2f9e44,stroke-width:2px
+    classDef focus fill:#f08c0033,stroke:#f08c00,stroke-width:4px,font-weight:bold
+    class RES,ISS focus
+    class SRC entry
+    class DB,GI,REPO result
+    style SRV fill:#7048e811,stroke:#7048e8,stroke-width:2px
+```
+
+!!! info "How to read the picture"
+    | In the picture | Meaning |
+    |---|---|
+    | **HTTPS + token** | One token does both: the results and the issues. So this needs no SSH key |
+    | SSH key | Only for the source of your board, when you or the local LLM push it from the server |
+
+!!! question "Why not SSH for the DB Branch as well?"
+    The issues need the token in any case. With the same token for the results, there is only one login to set up, to renew, and to delete.
+
+!!! note "Another SSH"
+    The connection from your PC to the server is also SSH, but has nothing to do with GitHub, see [PC to Server](mcp-server.md#pc-to-server).
+
+### What gh Is For
+
+<br/>
+
+`git` knows only files and commits. Whether the CI has passed, or what is in an issue, only GitHub knows, and `gh` asks it:
+
+| You, or the AI agent, want to | Command |
+|---|---|
+| **See whether the CI has passed**, before a merge or a tag | `gh run list --workflow CI --branch <branch>` |
+| Read why it has failed | `gh run view <number> --log-failed` |
+| See the open issues | `gh issue list` |
+| See what the last release is | `gh release view` |
+| Open a pull request, only if you ask for one | `lnxdev-cli pr --create`, which uses `gh pr create` |
+
+| Where | Is `gh` needed? |
+|---|---|
+| **Your PC** | **Yes, if you change the source of this platform**: the AI agent looks at the CI with it before it merges |
+| The server | No. Tests from issues and results use the [token](#token) without `gh`. It is needed only for `lnxdev-cli pr --create` |
+| GitHub Actions | It is already there: the workflows use it to set the labels of a request and to write the first answer |
+
+### Settings of Each One
+
+<br/>
+
+| Program | Set it up once | Where it is kept | Check it |
+|---|---|---|---|
+| **`git`** on your PC | An SSH key that GitHub knows | `~/.ssh` | `ssh -T git@github.com` |
+| `git` on the server | [Server to GitHub](mcp-server.md#server-to-github): own key, or share that of your PC | `~/.ssh`, and `.git/config` of the project | `lnxdev-cli project state` |
+| **`gh`** on your PC | Install it from [cli.github.com](https://cli.github.com/), then `gh auth login` | The password store of your system | `gh auth status` |
+| `gh` on the server | `Setup-2: Install Missing Tools` installs it. For one command, lend it the [token](#token), as below | [`~/.config/lnxdev-mcp/github-token`](#save-the-token); `gh` itself keeps nothing | The command below |
+| **GitHub MCP** | [Install and connect it](tools/github-mcp.md#setup) | `[github]` in `mcp/configs/server.toml` | `claude mcp list` |
+| **Server programs** | [Token](#token), [Server](#server), and [Start by Itself](#start-by-itself) | `~/.config/lnxdev-mcp/github-token`, and `[issues]` and `[db_branch]` in `mcp/configs/server.toml` | [Check It](#check-it) |
+| GitHub Actions | Nothing | `.github/workflows/` in the repository | `gh run list` |
+
+```bash
+# on the server: gh with the token of this server, only for this one command
+GH_TOKEN="$(cat ~/.config/lnxdev-mcp/github-token)" gh issue list --repo OWNER/REPOSITORY
+```
+
+!!! success "Tried on 2026-12-28"
+    With the token of the server, `gh issue list`, `gh label list`, and `gh run list` have worked on a public repository. The token has only the permissions [Issues and Contents](#create-the-token), so it cannot open a pull request.
+
+!!! warning "Do not log in with `gh auth login` on a shared server"
+    Such a login usually reaches **all** your repositories, and every program of your account on the server can use it, also an AI agent. The [token](#create-the-token) reaches only one.
 
 ## Why a Token Is Needed
 
@@ -82,8 +195,8 @@ The server uses it for these five things, and nothing else:
 
 | When | What it does on GitHub | Permission |
 |---|---|---|
-| Every 10 minutes | Looks for issues with the label `test:repeat` | Issues: read |
-| A test starts and ends | Changes the label to `test:running`, then to `test:passed`, `needs-agent`, or `test:error` | **Issues: write** |
+| Every 10 minutes | Looks for issues with the label `test:start` | Issues: read |
+| A test starts and ends | Changes the label to `test:running`, then to `test:passed`, `test:failed`, or `test:error` | **Issues: write** |
 | The test has ended | Writes the result as a comment | **Issues: write** |
 | The report is ready | Pushes it to the [DB Branch](tests/index.md#db-branches) | **Contents: write** |
 | After the push | Asks GitHub to build the result site again | **Contents: write** |
@@ -123,7 +236,7 @@ So give it only the two permissions and an expiration date. Without `[db_branch]
 | Action | Everybody | With write access to the repository | With your token |
 |---|---|---|---|
 | Write an issue or a comment | Yes, as themselves | Yes, as themselves | Yes, **in your name** |
-| Add `test:repeat`, which **starts a test on your server** | No | Yes, as themselves | Yes, **in your name** |
+| Add `test:start`, which **starts a test on your server** | No | Yes, as themselves | Yes, **in your name** |
 | Change files of the repository | No | Yes, as themselves | Yes, **in your name**, if it has **Contents** |
 
 **An issue of the owner starts by itself**: if it is made with one of the forms, GitHub adds the label. An issue of anybody else starts nothing until a maintainer adds it. With the label, the server runs only what [`[issues]`](#server) allows. With `hil = true`, that can also be your real board.
@@ -271,18 +384,17 @@ read -rsp "Token: " token && printf '%s\n' "$token" > "$file"; unset token
 
 ### Labels
 
-Create these in **your repository → Issues → Labels → New label**. GitHub creates all others by itself from the forms: `id:`, `pipeline:`, `ci:`, `cd:`, `commit:`, `board:`, `hw:`, `patch:`, `bug:`, `mode:`, `repeat:`, `interval:`, and `server:`.
+Create these ten once in **your repository → Issues → Labels → New label**. GitHub creates all others from the forms.
 
 | Label | Needed for |
 |---|---|
-| **`test:repeat`** | Starts the tests. GitHub adds it to a request of the owner; for all others, a maintainer adds it |
-| `test:running`, `test:passed`, `needs-agent`, `test:error` | The server shows the state |
-| `ct-request`, `pl-request`, `ci-cd-request`, `hw-request`, `pt-request` | All requests from each form |
+| `test:start`, `test:running`, `test:passed`, `test:failed`, `test:error` | Start and state |
+| `ct-request`, `pl-request`, `ci-cd-request`, `hw-request`, `pt-request` | The form that was used |
 
-The meaning of each one is in [GitHub Issue-driven Workflow](specification/issue-forms.md#labels).
+What each label means: [Issue Labels](tools/issue-labels.md).
 
 !!! danger "Labels start programs on your server"
-    Everybody with triage access can add them. Never add `test:repeat` to an issue template: then anyone could start the tests.
+    Everybody with triage access can add them. Never add `test:start` to an issue template: then anyone could start the tests.
 
 ### Server
 
@@ -354,8 +466,8 @@ The server creates the [DB Branch](tests/index.md#db-branches) for the results b
 <br/>
 
 1. Open a [new issue](https://github.com/JeonghunLee/AI-driven-Embedded-Development-Platform/issues/new/choose) with the form **CT Request**, and choose `CT-UART-001`, and `mock`.
-2. Look at the issue: GitHub has written the title and the labels `id:CT-UART-001`, `mode:mock`, and `repeat:…`.
-3. GitHub adds the label **`test:repeat`** within a minute, if you are the owner of the repository. Otherwise a maintainer adds it. A [first answer](tools/repeat-tests.md#every-request-gets-an-answer) says which of both.
+2. Look at the issue: GitHub has written the title and the labels `CT_ID:CT-UART-001`, `mode:mock`, and `repeat:…`.
+3. GitHub adds the label **`test:start`** within a minute, if you are the owner of the repository. Otherwise a maintainer adds it. A [first answer](tools/repeat-tests.md#every-request-gets-an-answer) says which of both.
 4. Wait up to 10 minutes. If the server is busy, a [waiting message](tools/repeat-tests.md#the-server-is-busy) says so. The label changes to `test:running`, then to `test:passed`, and a comment shows the result.
 
 | Problem | Look at |
@@ -395,4 +507,4 @@ You can delete it at any time. Issues, comments, results, and result pages stay.
     Delete the token on GitHub **first**. Deleting only the file does not make it invalid.
 
 !!! success "Next"
-    Start and find requests with [GitHub Issue-driven Workflow](tools/repeat-tests.md), or check the [workspace](workspace.md#check-after-the-installation).
+    Check the [workspace](workspace.md), then start and find requests with [GitHub Issue-driven Workflow](tools/repeat-tests.md).

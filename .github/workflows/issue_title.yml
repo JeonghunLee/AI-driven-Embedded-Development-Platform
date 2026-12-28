@@ -1,7 +1,7 @@
 name: Title and labels of a request
 
 # Writes the choices of the forms "CI/CD", "CT", "PL", "HW", and "PT Request" into the title and the labels.
-# An issue of the owner also gets test:repeat, which starts it on the server. All others wait until a maintainer adds this label.
+# An issue of the owner also gets test:start, which starts it on the server. All others wait until a maintainer adds this label.
 on:
   issues:
     types: [opened]
@@ -30,12 +30,12 @@ jobs:
         run: |
           { read -r title; read -r labels; } < <(python3 scripts/issue_title.py)
           if [ -n "$title" ]; then
-            set -f  # the * in a label such as id:CT-FTDI-* is only text
+            set -f  # the * in a label such as CT_ID:CT-FTDI-* is only text
             for label in ${labels//,/ }; do
               gh label create "$label" --color c5def5 --force
             done
             python3 scripts/issue_messages.py received "$AUTHOR" | gh issue comment "$NUMBER" --body-file -  # before the label: it is the start of the waiting time
-            if [ "$AUTHOR" = "OWNER" ]; then labels="$labels,test:repeat"; fi
+            if [ "$AUTHOR" = "OWNER" ]; then labels="$labels,test:start"; fi
             gh issue edit "$NUMBER" --title "$title" --add-label "$labels"
           else
             python3 scripts/issue_messages.py invalid | gh issue comment "$NUMBER" --body-file -

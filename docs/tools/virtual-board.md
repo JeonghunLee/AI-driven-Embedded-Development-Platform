@@ -37,10 +37,10 @@ flowchart LR
     sudo apt install qemu-system-arm binutils-arm-none-eabi gdb-multiarch make
     ```
 
-2. Build the example firmware. The installation has copied it to `project-main`, if there was no project yet.
+2. Build the example firmware. The installation has copied it to `target_projects/hello`.
 
     ```bash
-    lnxdev-cli use project-main make -C ~/workspace/project-main
+    lnxdev-cli use hello make -C ~/workspace/target_projects/hello
     ```
 
 3. Add a virtual board to `~/workspace/mcp/configs/devices.toml`.
@@ -58,7 +58,7 @@ flowchart LR
 Ask the agent, for example:
 
 !!! example "Prompt"
-    Lock BD-Sim-1, flash /home/me/workspace/project-main/hello.elf, and show the UART log until "tick" appears.
+    Lock BD-Sim-1, flash /home/me/workspace/target_projects/hello/hello.elf, and show the UART log until "tick" appears.
 
 | Behavior | Detail |
 |---|---|

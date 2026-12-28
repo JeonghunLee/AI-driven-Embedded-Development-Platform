@@ -530,7 +530,7 @@ This also holds for a pipeline that an agent starts, such as `PL-full`. The repo
 
 | Behavior | Detail |
 |---|---|
-| Firmware | The build of one fixed commit of `project-main`, built in a folder of its own in `result/<BOARD_ID>/<RUN_ID>`, never the files that an agent is just changing; so the project does not stay reserved |
+| Firmware | The build of one fixed commit of the project, built in a folder of its own in `result/<BOARD_ID>/<RUN_ID>`, never the files that an agent is just changing; so the project does not stay reserved |
 | New commit | When its CI has passed, the current run ends, CD flashes the new firmware, and the count starts again; results of different builds are never mixed |
 | **Priority** | None: first come, first served, see [Who Gets a Device](tools/queue.md#who-gets-a-device) |
 | Flash | Once for each build, not for each run, because flash memory wears out; again only when the firmware on the board is different or unknown |

@@ -1,8 +1,11 @@
 # Tools
 
-Programs for pipelines and MCPs that are not packages of the system, one folder for each version, for example
-`gcc-arm-14.2/`. Programs directly in this folder are found by pipelines. For a toolchain, add its `bin` folder to `tools`
-in `mcp/pipeline_runner/pipeline_runner.toml`. The programs are installed on the server and not in Git.
+Programs for pipelines and MCPs that are not packages of the system. Programs directly in this folder are found by pipelines.
+They are installed on the server and not in Git.
+
+**Cross compilers are not here, but in `~/workspace/target_tools/`**, one folder for each version, such as `esp-idf/` or
+`gcc-arm-14.2/`. Each project names those that it uses
+in `~/workspace/target_tools/<PROJECT>.toml`, also those in `/opt`.
 
 These come from Ubuntu with `sudo apt install <package>`. All packages of the server are in `requirements-apt.txt` of the repository:
 
@@ -22,7 +25,6 @@ These come from Ubuntu with `sudo apt install <package>`. All packages of the se
 
 | Command | Makes | For | Size |
 | :--- | :--- | :--- | ---: |
-| `lnxdev-cli install esp-idf` | `esp-idf/`, `esp-idf-tools/`, `idf.py`, `esptool`, `openocd-esp32`, `qemu-system-xtensa`, `xtensa-esp32-elf-gdb`, `esp-idf-install.log` | Build, flash, and debug an ESP32, also the virtual one | 5.2 GB |
 | `lnxdev-cli install wifi-sniffer` | `wifisniffer/` | Source of the firmware for the Wi-Fi sniffer, an ESP32-S3 | 20 MB |
 | `lnxdev-cli install copper` | `fasthenry`, `fastcap`, `cubegen`, `pcb-calculation/`, `pcb-python` | Resistance, inductance, capacitance, and impedance of tracks | 230 MB |
 | `lnxdev-cli install libraries` | `kicad-libraries/` | Symbols and footprints of KiCad | 400 MB |
@@ -34,6 +36,8 @@ These come from Ubuntu with `sudo apt install <package>`. All packages of the se
 | `lnxdev-github-mcp install` | `github-mcp-server` | GitHub issues for AI agents | 30 MB |
 | `scripts/setup_linux_board.py` of the repository | `linux-arm64/` | Small Linux for the virtual ARM64 board | 15 MB |
 
+- `lnxdev-cli install esp-idf` (5.2 GB) makes in `target_tools/`: `esp-idf/`, `esp-idf-tools/`, and in `esp-idf-tools/bin/` the commands `idf.py`, `esptool`, `openocd-esp32`,
+  `qemu-system-xtensa`, and `xtensa-esp32-elf-gdb`. Build, flash, and debug an ESP32, also the virtual one.
 - **Small files such as `idf.py`, `Xyce`, or `pcb-python` only start the program** in the folder next to them. They contain
   its full path, so after moving the folder run the command again.
 - **To remove a tool, delete its folder and its small files.** Keep `pcb/` as long as you use openEMS or Xyce: both need it.

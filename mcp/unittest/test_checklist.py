@@ -6,7 +6,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from main_mcp import check_settings, checklist, make_config
+from main_mcp import check_settings, checklist, config, make_config
 from main_mcp.checklist import MISSING, NO_PERMISSION, NOT_NEEDED, NOT_POSSIBLE, OK, Item
 from main_mcp.config import DeviceEntry
 from pipeline_runner import server_info
@@ -217,6 +217,8 @@ def test_settings(monkeypatch, tmp_path, wsl):
     monkeypatch.setattr(check_settings, "load_pipelines", lambda: ({}, {"broken": "no steps"}))
     monkeypatch.setattr(check_settings, "load_ids", lambda: ({}, {}, {"CI-A-001": "no firmware"}))
     monkeypatch.setattr(check_settings, "read_adapters", lambda: connected)
+    monkeypatch.setattr(check_settings, "load_projects", lambda: SimpleNamespace(names=["hello"]))  # not those of this computer
+    monkeypatch.setattr(check_settings, "cross_compilers", lambda: {"hello": {"system": tmp_path}})
     monkeypatch.setattr(check_settings, "in_wsl", lambda: wsl)
     monkeypatch.setattr(server_info, "usb_error", lambda usb_id, number: "" if usb_id == "0403:6010" else "missing")
     text = check_settings.as_text(make_config.is_known)
@@ -225,3 +227,34 @@ def test_settings(monkeypatch, tmp_path, wsl):
     assert "[x] board-a" in lines["board-a"] and "USB-UART" in lines["board-a"] and "[x] sim-1" in lines["sim-1"]
     assert "Not in the settings" in lines["1a86:7523"] and "10c4:ea60" not in lines  # the board uses this one
     assert "no steps" in lines["broken"] and "no firmware" in lines["CI-A-001"] and ("usbipd attach" in text) == wsl
+
+
+def test_the_cross_compilers_of_each_project(monkeypatch, tmp_path):
+    """target_tools/<project>.toml has their paths, so that a build finds them without the PATH of a person, and no other project does."""
+    workspace, outside = tmp_path / "workspace", tmp_path / "opt/gcc-arm/bin"
+    tools, projects = workspace / "target_tools", workspace / "target_projects"
+    for folder in (outside, tools / "gcc-13/bin", projects / "hello", projects / "board/app", workspace / "mcp/tools", workspace / "pipelines/PL-A", workspace / "pipelines/PL-B"):
+        folder.mkdir(parents=True)
+    for program in (outside / "arm-gcc", tools / "gcc-13/bin/riscv-gcc", tools / "not-named"):
+        program.write_text("#!/bin/sh\n")
+        program.chmod(0o755)
+    settings = tmp_path / "devices.toml"
+    settings.write_text(f'pipelines_dir = "{workspace}/pipelines"\n[folders]\nworkspace = "{workspace}"\ntarget_projects = "{{workspace}}/target_projects"\nproject = "{{target_projects}}/hello"\nmcp = "{{workspace}}/mcp"\n')
+    monkeypatch.setenv("LNXDEV_MCP_CONFIG", str(settings))
+    for name, directory in (("PL-A", "{project}"), ("PL-B", "{target_projects}/board/app")):
+        (workspace / f"pipelines/{name}/{name}.toml").write_text(f'directory = "{directory}"\n')
+        (workspace / f"pipelines/{name}/{name}.sh").write_text("step build make\n")
+    (workspace / "pipelines/ci_cd_ids.toml").write_text('[CI-A-001]\ndescription = "x"\ndirectory = "{target_projects}/board"\nsteps = ["build make"]\nkeep = ["app.bin"]\n')
+    (tools / "board.toml").write_text(f'gcc-arm = "{outside}"\ngcc-13 = "gcc-13/bin"\nold = "/gone/bin"\n')
+    (tools / "hello.toml").write_text('system = "/usr/bin"\n')
+    (tools / "nobody.toml").write_text("")
+    good, bad = config.load_pipelines()
+    path = {name: pipeline.variables["PATH"].split(":") for name, pipeline in good.items()}
+    assert not bad and path["PL-B"][:2] == [str(outside), str(tools / "gcc-13/bin")] and "/gone/bin" not in path["PL-B"]
+    assert not {str(outside), str(tools)} & set(path["PL-A"]) and config.find_ci("CI-A-001").environment.tools == [outside, tools / "gcc-13/bin"]
+    assert checklist.find("riscv-gcc") == str(tools / "gcc-13/bin/riscv-gcc") and checklist.find("not-named") is None
+    monkeypatch.setattr(check_settings, "read_adapters", lambda: [])
+    text = check_settings.as_text(lambda *_: False)
+    assert f"gcc-arm, {outside}" in text and "/gone/bin does not exist. Correct old in target_tools/board.toml" in text and "delete target_tools/nobody.toml" in text
+    (tools / "board.toml").write_text("[paths]\n")
+    assert "must only have lines" in config.load_pipelines()[1]["PL-B"] and "PL-A" in config.load_pipelines()[0]

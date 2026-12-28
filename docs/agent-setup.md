@@ -4,7 +4,7 @@
 
 !!! abstract "Setup AI Agents"
     Install **Claude Code** and **Codex**, sign in, connect them to the MCP server, and give them their first task.
-    Next: [Install and Connect](mcp-server.md) · [Setup GitHub](github-setup.md)
+    Next: [Setup Linux Server](mcp-server.md) · [Setup GitHub](github-setup.md)
 
 ```mermaid
 flowchart LR
@@ -26,7 +26,7 @@ flowchart LR
     | **Install, sign in, connect** | Only once for each AI agent |
     | Give a task | From then on, write what you want in your own language. The agent chooses the MCP tools |
 
-## Install and Connect
+## Install and Connect an Agent
 
 <br/>
 
@@ -61,7 +61,7 @@ Install it on your PC. It reaches the server through SSH. One agent is enough to
     3. Start it in the project, and sign in when it asks.
 
         ```bash
-        cd ~/workspace/project-main
+        cd ~/workspace/target_projects/hello
         claude
         ```
 
@@ -90,7 +90,7 @@ Install it on your PC. It reaches the server through SSH. One agent is enough to
     3. Start it in the project, and sign in when it asks.
 
         ```bash
-        cd ~/workspace/project-main
+        cd ~/workspace/target_projects/hello
         codex
         ```
 
@@ -192,7 +192,7 @@ There are four roles. The Local LLM has its own; you give an AI agent one of the
 |---|---|---|---|
 | **Local LLM** | Ollama, on the server | Analyzes logs, and summarizes the results of repeated tests | None: it gets its jobs from the others |
 | **Analyst** | Claude Code or Codex | Finds the root cause of a failure, and writes it down as a [`BUG_ID`](code-modification/bug.md) | Reads the source and the results |
-| **Development Agent** | Claude Code or Codex | Implements the tests and the target board, and makes the [patch](code-modification/patch.md) | `project-main` or the source of this server, on a work branch |
+| **Development Agent** | Claude Code or Codex | Implements the tests and the target board, and makes the [patch](code-modification/patch.md) | A project in `target_projects/` or the source of this server, on a work branch |
 | **Review Agent** | Claude Code or Codex | Reviews the target code, finds defects, and checks that the documents agree with it. It changes nothing | Reads the branch of the Development Agent |
 
 ```mermaid
@@ -272,4 +272,4 @@ It needs no server of its own. **Start a second agent and give it the role**: ea
 | Claude Code finds the server only in one project | `claude mcp add` registers it for the current project. Add `--scope user` for all projects |
 
 !!! success "Next"
-    Install the server in [Install and Connect](mcp-server.md), then check the [workspace](workspace.md#check-after-the-installation). Prepare the Sub Agent in [Local LLM](tools/local-llm.md#setup).
+    Install the server and its tools in [Setup Linux Server](mcp-server.md). Prepare the Sub Agent in [Local LLM](tools/local-llm.md#setup).

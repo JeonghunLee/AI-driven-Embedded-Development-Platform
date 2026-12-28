@@ -64,8 +64,8 @@
 
 | Place | Has | For |
 |---|---|---|
-| **Your project**, `project-main/patches/PATCHES.md` | One table with all patches | Everyone who reads the source |
-| **Your project**, `project-main/patches/` | `<PATCH_ID>.md` with the bug, the tests, and the analysis, and `<PATCH_ID>.diff` with the change | To be committed together with the change |
+| **Server**, `target_projects/patch/PATCHES.md` | One table with the patches of all projects | You and the AI agents |
+| **Server**, `target_projects/patch/<PROJECT>/` | `<PATCH_ID>.md` with the bug, the tests, and the analysis, and `<PATCH_ID>.diff` with the change | The same, with every detail |
 | **Server**, `result/<BOARD_ID>/patches/<PATCH_ID>/patch.json` | The same as data | The MCP server: all branches of the project share it |
 | **This page** | A summary without the change itself | Everyone, also without the project |
 

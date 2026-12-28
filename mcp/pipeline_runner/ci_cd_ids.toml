@@ -16,7 +16,7 @@
 #     toolchain  its name, for people
 #     programs   each program, and what the output of "--version" must contain; "" for any version
 #     variables  environment variables for the steps; never a secret
-#     tools      folders that are searched for programs first, such as "{mcp}/tools/gcc-arm-14.2/bin"
+#     tools      folders that are searched for programs first, for this CI_ID only; those of the project are in target_tools/<project>.toml
 # A passed build is kept in result/<BOARD_ID>/builds/<CI_ID>/<commit>/, with the board of the first CD_ID that uses it.
 #
 # A CD_ID has:
@@ -45,7 +45,7 @@ programs = { make = "", arm-none-eabi-as = "", arm-none-eabi-ld = "" }
 
 [CI-ESP32-001]
 description = "Firmware of the real ESP32"
-directory = "{mcp}/pipeline_runner/PL-ESP32/firmware"
+directory = "{target_projects}/esp32"
 steps = [
     "defaults bash -c '[ build-board/sdkconfig -nt sdkconfig.defaults ] || rm -f build-board/sdkconfig'",  # it would hide changed defaults
     "build --timeout 900 idf.py -B build-board -D SDKCONFIG=build-board/sdkconfig build",
@@ -64,7 +64,7 @@ variables = { IDF_TARGET = "esp32" }
 
 [CI-ESP32-002]
 description = "Firmware of the virtual ESP32"
-directory = "{mcp}/pipeline_runner/PL-ESP32/firmware"
+directory = "{target_projects}/esp32"
 steps = [
     "defaults bash -c '[ build-sim/sdkconfig -nt sdkconfig.defaults ] || rm -f build-sim/sdkconfig'",
     "build --timeout 900 idf.py -B build-sim -D SDKCONFIG=build-sim/sdkconfig build",
@@ -83,7 +83,7 @@ variables = { IDF_TARGET = "esp32" }
 
 [CI-ESP32S3-001]
 description = "Firmware of the real ESP32-S3"
-directory = "{mcp}/pipeline_runner/PL-ESP32/firmware"
+directory = "{target_projects}/esp32"
 steps = [
     "defaults bash -c 'for file in sdkconfig.defaults sdkconfig.defaults.esp32s3; do [ build-s3/sdkconfig -nt $file ] || rm -f build-s3/sdkconfig; done'",
     "build --timeout 900 idf.py -B build-s3 -D SDKCONFIG=build-s3/sdkconfig build",

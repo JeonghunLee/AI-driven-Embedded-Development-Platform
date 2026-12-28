@@ -539,7 +539,7 @@ One bar for each service, from its begin until it is ready. The program `bootcha
 
 <br/>
 
-`lnxdev-cli config --check` shows what is missing, and `lnxdev-cli config --check --install` installs it, see [Install Tools](../install-tools.md). By hand:
+`lnxdev-cli config --check` shows what is missing, and `lnxdev-cli config --check --install` installs it, see [Install Tools](../mcp-server.md#install-tools). By hand:
 
 ```bash
 sudo apt install linux-tools-generic valgrind time procps iperf3 binutils uftrace

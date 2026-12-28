@@ -11,6 +11,7 @@ import pytest
 from mcp.server.mcpserver.exceptions import ToolError
 
 from pipeline_runner import issues
+from main_mcp.config import Projects
 from pipeline_runner.bugs import Records
 
 BOARD = "board-a"
@@ -20,7 +21,7 @@ DIFF = "--- a/src/uart.c\n+++ b/src/uart.c\n@@ -1 +1 @@\n-old\n+new\n"
 @pytest.fixture
 def records(tmp_path):
     (tmp_path / "project").mkdir()
-    return Records(tmp_path, tmp_path / "project" / "patches")
+    return Records(tmp_path, Projects(None, tmp_path / "project"))
 
 
 def job(folder, name, minutes=0, mode="mock", **tests):
@@ -140,7 +141,7 @@ def test_the_page_tells_what_the_test_checks(records, tmp_path, monkeypatch):
     records.update_patch("PT-UART-001", "rejected", "Too slow", "", "", "claude")
     assert "Too slow" in (folder / "PT-UART-001.md").read_text()
     with pytest.raises(ToolError, match="There is no project"):
-        Records(tmp_path, tmp_path / "none" / "patches").propose_patch(bug.bug_id, "Fix", DIFF, "claude")
+        Records(tmp_path, Projects(None, tmp_path / "none")).propose_patch(bug.bug_id, "Fix", DIFF, "claude")
 
 
 def test_a_number_of_the_project_is_not_used_again(records, tmp_path):
@@ -283,3 +284,24 @@ def test_older_records_can_still_be_read(records, tmp_path):
     [file] = tmp_path.glob("*/bugs/*/bug.json")
     file.write_text(file.read_text().replace('"run_id"', '"job_id"'))
     assert records.bug(bug.bug_id) == bug and records.bugs() == [bug] and bug.run_id == run_id
+
+
+def test_the_patches_of_all_projects_are_in_one_place(tmp_path):
+    folder = tmp_path / "target_projects"
+    for name in ("hello", "my-esp32"):
+        (folder / name).mkdir(parents=True)
+    records = Records(tmp_path, Projects(folder, folder / "hello"))
+    failed = job(tmp_path, "first", -5, CT_UART_001=(0, 1))
+    path = tmp_path / BOARD / failed / "report.json"
+    path.write_text(json.dumps(json.loads(path.read_text()) | {"directory": str(folder / "my-esp32" / "app")}))
+    bug = report(records, failed)
+    other = report(records, job(tmp_path, "second", -4, CT_UART_001=(0, 1)))
+    assert (bug.project, other.project) == ("my-esp32", "hello") and bug.bug_id != other.bug_id  # the same test, but another source
+    first, second = (records.propose_patch(found.bug_id, "Wait", DIFF, "claude") for found in (bug, other))
+    assert first.project == "my-esp32" and records.project_of(first) == folder / "my-esp32"
+    assert (folder / "patch" / "my-esp32" / f"{first.patch_id}.diff").read_text() == DIFF
+    text = (folder / "patch" / "PATCHES.md").read_text()
+    assert f"| my-esp32 | [{first.patch_id}](my-esp32/{first.patch_id}.md)" in text and f"| hello | [{second.patch_id}](hello/{second.patch_id}.md)" in text
+    assert sorted(path.name for path in folder.iterdir()) == ["hello", "my-esp32", "patch"] and not any((folder / "hello").iterdir())
+    with pytest.raises(ToolError, match="no project missing"):
+        records.report_bug("x", failed, [], "y", ["a.c:1"], "", None, "claude", "missing")

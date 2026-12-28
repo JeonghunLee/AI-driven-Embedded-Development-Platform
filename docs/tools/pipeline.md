@@ -30,7 +30,7 @@ It is a **macro**: a fixed list of steps, written once in a file and started wit
 flowchart LR
     subgraph REQ["REQUEST: one of these"]
         RA["AI Agent <br/> through SSH"]
-        RG["GitHub Issue <br/> label pipeline:PL-hello"]
+        RG["GitHub Issue <br/> label PIPELINE_ID:PL-hello"]
         RP["Command, comes last <br/> lnxdev-cli run PL-hello"]
     end
     RA & RG & RP --> MAIN["MAIN MCP <br/> registers the job, <br/> gives the board"]
@@ -213,7 +213,7 @@ These pipelines are ready; the installation adds them:
     `PL-ESP32` **passed** on 2026-12-26 on `Server-JH`. `PL-ESP32-Full`, `-Check`, `-Profile`, `-Crash`, and `-Radio` **passed** on 2026-12-27, and `PL-ESP32-S3` on 2026-12-28. See [Pipeline Results](../tests/pipeline-results.md).
 
 !!! tip "Start with an example"
-    Copy the folder of the pipeline that is closest to yours, and give the folder and its two files a new name. Pipelines for a board with Linux and a bench with instruments come with the [example settings](../workspace.md#example-settings).
+    Copy the folder of the pipeline that is closest to yours, and give the folder and its two files a new name. Pipelines for a board with Linux and a bench with instruments come with the [example settings](../workspace-structure.md#example-settings).
 
 `PL-hello` is the simplest one, on a [Virtual Board](virtual-board.md):
 
@@ -278,7 +278,7 @@ The report goes to these places after a run. A report that fails never changes t
 | Local LLM | `report = ["local-llm"]` | A summary of the errors and warnings in `report.md`, once after the last run |
 | **DB Branch on GitHub** | `report = ["db-branch"]` | The report and SVG captures, on this site as well, see [Execution Results](../tests/index.md) |
 | DB Branch, only for this run | `--publish` of `lnxdev-cli run` | The same, without a change of the settings |
-| GitHub issue | Label `test:repeat` | See [GitHub Issue-driven Workflow](repeat-tests.md). It needs no `report` |
+| GitHub issue | Label `test:start` | See [GitHub Issue-driven Workflow](repeat-tests.md). It needs no `report` |
 
 `report.md` has one row for **each test** of all runs: how often it passed and failed, and between which limits its values were. The tests of `mcp/pytest/` do this by themselves. For other test programs, let them write a **JUnit** file whose name starts with `$RUN_PREFIX`:
 
@@ -416,7 +416,7 @@ The older format, with all steps in `[pipelines.PL-<name>]` of `devices.toml`, s
 
 ```toml
 [pipelines.PL-smoke]
-directory = "~/workspace/project-main"
+directory = "~/workspace/target_projects/hello"
 device = "BD-Sim-1"
 firmware = "hello.elf"
 build = { firmware = { command = ["make"] } }
@@ -479,7 +479,7 @@ An `ssh_command` waits until the login works, for example after a boot, and then
 
 ```toml
 [pipelines.PL-network]
-directory = "~/workspace/project-main"
+directory = "~/workspace/target_projects/hello"
 device = "BD-A"
 
 [pipelines.PL-network.test]
@@ -522,7 +522,7 @@ openocd = "BD-A.cfg"
 power = { supply = "psu-1", channel = 1, max_current = 0.5 }
 
 [pipelines.PL-board]
-directory = "~/workspace/project-main"
+directory = "~/workspace/target_projects/hello"
 device = "BD-A"
 firmware = "app.elf"          # flashed with OpenOCD after the deploy steps
 

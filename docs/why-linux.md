@@ -223,7 +223,7 @@ On a computer with only Linux, you plug in the cable and nothing else. In WSL, e
 These are the same on every Linux:
 
 !!! danger "KiCad of Ubuntu 24.04 is too old"
-    It is version 7, which cannot check the rules without a window. [Install Tools](install-tools.md) uses the repository of KiCad.
+    It is version 7, which cannot check the rules without a window. [Install Tools](mcp-server.md#install-tools) uses the repository of KiCad.
 
 !!! danger "Gerbv reports success for a broken file"
     It ends with 0 even if a file is missing. The [tests](hardware/layout.md#gerbv) read its messages instead.
@@ -232,7 +232,7 @@ These are the same on every Linux:
     Two folders for a menu are missing. `Setup-2: Install Missing Tools` creates them first; see [Download the Digilent packages](tools/sub-mcp.md#download-the-digilent-packages).
 
 !!! danger "Some permissions end with a restart"
-    Those for `perf` and `usbmon` are gone after a restart. The [checklist](install-tools.md#permissions) then shows `NO PERMISSION`.
+    Those for `perf` and `usbmon` are gone after a restart. The [checklist](mcp-server.md#permissions) then shows `NO PERMISSION`.
 
 !!! success "Next"
-    [Install and Connect](mcp-server.md) the server, then [install the tools](install-tools.md).
+    [Setup Linux Server](mcp-server.md): the server, and its tools.

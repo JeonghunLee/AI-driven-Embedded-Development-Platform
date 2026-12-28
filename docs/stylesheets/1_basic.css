@@ -62,3 +62,8 @@
 .md-typeset td a[href*="/20"] {
     white-space: nowrap;
 }
+
+/* A name in a table that must stay in one line */
+.nowrap code {
+    white-space: nowrap;
+}

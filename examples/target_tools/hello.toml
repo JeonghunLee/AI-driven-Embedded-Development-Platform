@@ -1,0 +1,2 @@
+# Cross compilers of the project target_projects/hello: a name, and the folder with its programs.
+arm-none-eabi = "/usr/bin"   # binutils-arm-none-eabi of Ubuntu

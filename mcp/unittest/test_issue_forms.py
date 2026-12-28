@@ -40,20 +40,20 @@ def title_of(title, server="Any server", runs="10", pause="0", **choices):
 
 
 def test_title_and_labels_show_the_choices_of_a_test():
-    title, labels = "[CT-REQUEST] CT-UART-001", "id:CT-UART-001,mode:mock,repeat:10"
+    title, labels = "[CT-REQUEST] CT-UART-001", "CT_ID:CT-UART-001,mode:mock,repeat:10"
     assert title_of("[CT-REQUEST] ") == [title, labels]
     assert title_of("[CT-REQUEST] ", pause="5") == [title, labels + ",interval:5"]
     assert title_of("[CT-REQUEST] fails  sometimes") == [f"{title}: fails sometimes", labels]
     assert title_of("[CT-REQUEST] ", server="Server-JH") == [title, labels + ",server:Server-JH"]
     assert title_of("[CT-REQUEST] ", server="unknown") == [""]
-    assert title_of("[CT-REQUEST]", test_id="CT-FTDI-*", mode="hil", runs="1") == ["[CT-REQUEST] CT-FTDI-*", "id:CT-FTDI-*,mode:hil,repeat:1"]
-    assert title_of("[CT-REQUEST]", test_id="All tests") == ["[CT-REQUEST] all tests", "id:CT-*,mode:mock,repeat:10"]
-    assert title_of("[CT-REQUEST]", mode="mock,test:repeat") == [""]
+    assert title_of("[CT-REQUEST]", test_id="CT-FTDI-*", mode="hil", runs="1") == ["[CT-REQUEST] CT-FTDI-*", "CT_ID:CT-FTDI-*,mode:hil,repeat:1"]
+    assert title_of("[CT-REQUEST]", test_id="All tests") == ["[CT-REQUEST] all tests", "CT_ID:CT-*,mode:mock,repeat:10"]
+    assert title_of("[CT-REQUEST]", mode="mock,test:start") == [""]
     assert title_of("[CT-REQUEST]", test_id="", old_id="CT-UART-001") == [title, labels]  # an issue from before the form had CT_ID
 
 
 def test_title_and_labels_show_the_choices_of_a_pipeline():
-    title, labels = "[PL-REQUEST] PL-hello", "pipeline:PL-hello,repeat:10"
+    title, labels = "[PL-REQUEST] PL-hello", "PIPELINE_ID:PL-hello,repeat:10"
     assert title_of("[PL-REQUEST] ", pipeline="PL-hello") == [title, labels]
     assert title_of("[PL-REQUEST] new compiler", pipeline="PL-hello", server="Server-JH") == [f"{title}: new compiler", labels + ",server:Server-JH"]
     assert title_of("[PL-REQUEST] PL-hello: new compiler", pipeline="PL-hello") == [f"{title}: new compiler", labels]  # not twice
@@ -64,24 +64,24 @@ def test_title_and_labels_show_the_choices_of_a_pipeline():
 
 def test_title_and_labels_of_a_ci_id_and_a_cd_id():
     form = "[CI-CD-REQUEST]"
-    assert title_of(f"{form} new compiler", ci="CI-HELLO-001", cd="No CD", runs="1") == [f"{form} CI-HELLO-001: new compiler", "ci:CI-HELLO-001,repeat:1"]
-    assert title_of(form, ci="CI-HELLO-001", cd="CD-HELLO-001") == [f"{form} CI-HELLO-001, CD-HELLO-001", "ci:CI-HELLO-001,cd:CD-HELLO-001,repeat:10"]
-    title, labels = f"{form} CD-ESP32-001", "cd:CD-ESP32-001"
+    assert title_of(f"{form} new compiler", ci="CI-HELLO-001", cd="No CD", runs="1") == [f"{form} CI-HELLO-001: new compiler", "CI_ID:CI-HELLO-001,repeat:1"]
+    assert title_of(form, ci="CI-HELLO-001", cd="CD-HELLO-001") == [f"{form} CI-HELLO-001, CD-HELLO-001", "CI_ID:CI-HELLO-001,CD_ID:CD-HELLO-001,repeat:10"]
+    title, labels = f"{form} CD-ESP32-001", "CD_ID:CD-ESP32-001"
     assert title_of(form, ci="No CI", cd="CD-ESP32-001", commit="_No response_") == [title, labels + ",repeat:10"]
     assert title_of(form, ci="No CI", cd="CD-ESP32-001", commit="6a48ae7") == [title, labels + ",commit:6a48ae7,repeat:10"]
-    assert title_of(form, ci="No CI", cd="CD-ESP32-001", commit="6a48ae7,test:repeat") == [""]
+    assert title_of(form, ci="No CI", cd="CD-ESP32-001", commit="6a48ae7,test:start") == [""]
     assert title_of(form, ci="CI-ESP32-001", cd="CD-ESP32-001", commit="6a48ae7") == [""]  # it is built now
     assert title_of(form, ci="No CI", cd="No CD") == [""]
     assert title_of(form, ci="No CI", cd="CI-HELLO-001") == [""]
 
 
 def test_title_and_labels_of_a_design_and_a_patch():
-    assert title_of("[HW-REQUEST] new layout", hw="BD-Filter, HW-PCB-FILTER-001", runs="1") == ["[HW-REQUEST] BD-Filter, HW-PCB-FILTER-001: new layout", "board:BD-Filter,hw:HW-PCB-FILTER-001,repeat:1"]
+    assert title_of("[HW-REQUEST] new layout", hw="BD-Filter, HW-PCB-FILTER-001", runs="1") == ["[HW-REQUEST] BD-Filter, HW-PCB-FILTER-001: new layout", "BOARD_ID:BD-Filter,HW_ID:HW-PCB-FILTER-001,repeat:1"]
     assert title_of("[HW-REQUEST]", hw="BD-Filter, HW-RTL-PWM-001", runs="1") == title_of("[HW-REQUEST]", hw="BD-Filter, HW-PCB-FILTER-001", runs="50") == [""]
     form = "[PT-REQUEST]"
-    assert title_of(form, record="PT-UART-001", runs="As often as before", server="Server-JH") == [f"{form} PT-UART-001", "patch:PT-UART-001,server:Server-JH"]
-    assert title_of(f"{form} again", record="BG-UART-001", runs="50") == [f"{form} BG-UART-001: again", "bug:BG-UART-001,repeat:50"]
-    for wrong in ("PT-UART-001,test:repeat", "UART", "_No response_", ""):
+    assert title_of(form, record="PT-UART-001", runs="As often as before", server="Server-JH") == [f"{form} PT-UART-001", "PATCH_ID:PT-UART-001,server:Server-JH"]
+    assert title_of(f"{form} again", record="BG-UART-001", runs="50") == [f"{form} BG-UART-001: again", "BUG_ID:BG-UART-001,repeat:50"]
+    for wrong in ("PT-UART-001,test:start", "UART", "_No response_", ""):
         assert title_of(form, record=wrong) == [""]
 
 
@@ -93,18 +93,18 @@ def test_all_forms_have_the_same_servers():
 @pytest.mark.skipif(sys.platform == "win32", reason="the workflow runs with bash on Linux")
 @pytest.mark.parametrize(("author", "starts"), [("OWNER", True), ("COLLABORATOR", False), ("NONE", False), ("", False)])
 def test_only_a_request_of_the_owner_starts_by_itself(tmp_path, author, starts):
-    """Anyone can write an issue in a public repository, and test:repeat starts programs on the server."""
+    """Anyone can write an issue in a public repository, and test:start starts programs on the server."""
     text = (ROOT / ".github" / "workflows" / "issue_title.yml").read_text(encoding="utf-8")
     assert "AUTHOR: ${{ github.event.issue.author_association }}" in text
     script = "".join(line[10:] for line in text.split("        run: |\n")[1].splitlines(keepends=True))
     (tmp_path / "gh").write_text('#!/bin/sh\necho "$@" >> "$CALLS"\n[ "$2" != comment ] || cat >> "$CALLS.text"\n')
     (tmp_path / "gh").chmod(0o755)
-    body = "### Server\n\nServer-JH\n\n### PIPELINE_ID\n\nPL-hello\n\n### Number of runs\n\n1\n\n### Pause between runs (seconds)\n\n0\n\n### Purpose\n\nOWNER test:repeat\n"
+    body = "### Server\n\nServer-JH\n\n### PIPELINE_ID\n\nPL-hello\n\n### Number of runs\n\n1\n\n### Pause between runs (seconds)\n\n0\n\n### Purpose\n\nOWNER test:start\n"
     environment = {"PATH": f"{tmp_path}:{os.environ['PATH']}", "CALLS": str(tmp_path / "calls"), "TITLE": "[PL-REQUEST] ", "BODY": body, "NUMBER": "7", "AUTHOR": author}
     subprocess.run(["bash", "-e", "-c", script], cwd=ROOT, env=environment, check=True)
     calls = (tmp_path / "calls").read_text().splitlines()
-    assert calls[-1].startswith("issue edit 7 ") and "pipeline:PL-hello,repeat:1,server:Server-JH" in calls[-1]
-    assert calls[-1].endswith(",test:repeat") == starts and not any("test:repeat" in call for call in calls[:-1])
+    assert calls[-1].startswith("issue edit 7 ") and "PIPELINE_ID:PL-hello,repeat:1,server:Server-JH" in calls[-1]
+    assert calls[-1].endswith(",test:start") == starts and not any("test:start" in call for call in calls[:-1])
     assert calls[-2].startswith("issue comment 7 ")  # everybody gets an answer at once
     text = (tmp_path / "calls.text").read_text()
     assert ("starts by itself" in text) == starts and ("waiting for a maintainer" in text) != starts

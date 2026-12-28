@@ -1,4 +1,4 @@
-"""Write the supported tests and pipelines into the forms "CT Request" and "PL Request", every CI_ID, CD_ID, and HW_ID into theirs and into the documentation, and the programs of the checklist into Install Tools and requirements-apt.txt.
+"""Write the supported tests and pipelines into the forms "CT Request" and "PL Request", every CI_ID, CD_ID, and HW_ID into theirs and into the documentation, and the programs of the checklist into Setup Linux Server and requirements-apt.txt.
 
     python scripts/list_tests.py          # after a change in mcp/pytest/ or of the pipelines
     python scripts/list_tests.py --check  # only tell whether something is missing
@@ -23,7 +23,7 @@ CI_CD_FORM = FORM.with_name("ci_cd_request.yml")
 HW_FORM = FORM.with_name("hw_request.yml")
 PIPELINE_PAGES = ROOT / "docs" / "pipeline"
 PAGES = [ROOT / "docs" / "test-framework", ROOT / "docs" / "hardware"]
-TOOLS = ROOT / "docs" / "install-tools.md"
+TOOLS = ROOT / "docs" / "mcp-server.md"
 PACKAGES = ROOT / "requirements-apt.txt"
 GROUPS = {
     "FTDI": "Adapters with an FT2232H, FT4232H, or FT232H, such as an ESP-Prog: the chip, SPI, I2C, JTAG, GPIO, and UART",
@@ -109,9 +109,10 @@ def tool_table(kind: str) -> str:
         "permission": ("Command", [(item, code(item.permission)) for item in ITEMS if item.permission]),
     }
     title, rows = chosen[kind]
+    links = {"gh": "github-setup.md#what-gh-is-for", "crontab": "github-setup.md#start-by-itself"}  # what these need besides the package
     lines, group = [f"| Group | Program | What you need it for | {title} |", "|---|---|---|---|"], ""
     for item, how in rows:
-        lines.append(f"| {f'**{item.group}**' if item.group != group else ''} | `{item.name}` | {item.purpose} | {how} |")
+        lines.append(f"| {f'**{item.group}**' if item.group != group else ''} | `{item.name}` | {f'[{item.purpose}]({links[item.name]})' if item.name in links else item.purpose} | {how} |")
         group = item.group
     return "\n".join(lines)
 

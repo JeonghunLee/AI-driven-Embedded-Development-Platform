@@ -1,8 +1,9 @@
-"""Repeat tests or pipelines for GitHub issues that carry the label test:repeat.
+"""Repeat tests or pipelines for GitHub issues that carry the label test:start.
 
 It reads and writes the issues with the official GitHub MCP. Runs once and exits, so start it from cron or a systemd
-timer. Issue titles, bodies, and comments are never read: anyone can write them. Labels, which need write access,
-select a test, a CI_ID, a CD_ID, a configured pipeline, the checks of an HW_ID, or the tests of a bug or patch.
+timer. Labels, which need write access, select a test, a CI_ID, a CD_ID, a configured pipeline, the checks of an HW_ID,
+or the tests of a bug or patch. Normally GitHub Actions makes them from the form. If it has not, this program does it for
+the owner of the repository. The text of everybody else is never read: anyone can write an issue.
 
 An issue is only a request to the Main MCP. The Main MCP registers it, keeps its state and its answer, and gives the
 board; the labels on GitHub only show this state.
@@ -49,6 +50,7 @@ from main_mcp.mcp_status import RUNS, describe_seconds, run_time
 from main_mcp.process_name import program, show_command
 from pipeline_runner import db_branch, github
 from pipeline_runner.bugs import BUG_ID, PATCH_ID, Bug, Patch, Records
+from pipeline_runner.issue_form import PREFIXES, describe
 from pipeline_runner.pipeline import PipelineReport
 from pipeline_runner.result_folders import find_job, hw_of_tests
 from pipeline_runner.results import ResultFolder, ci_cd_results, ci_cd_table, environment_table, failed_steps, redact, result_table
@@ -60,10 +62,10 @@ from sub_mcp.local_llm.work import describe_problems, summarize
 from sub_mcp.local_llm.work_queue import ticket
 
 AGENT = "issue-runner"
-REPEAT, RUNNING, PASSED, NEEDS_AGENT, ERROR = "test:repeat", "test:running", "test:passed", "needs-agent", "test:error"
-PIPELINE_PREFIX, TEST_PREFIX, MODE_PREFIX, REPEAT_PREFIX = "pipeline:", "id:", "mode:", "repeat:"
-CI_PREFIX, CD_PREFIX, COMMIT_PREFIX = "ci:", "cd:", "commit:"
-HW_PREFIX, PATCH_PREFIX, BUG_PREFIX = "hw:", "patch:", "bug:"
+REPEAT, RUNNING, PASSED, NEEDS_AGENT, ERROR = "test:start", "test:running", "test:passed", "test:failed", "test:error"
+PIPELINE_PREFIX, TEST_PREFIX, MODE_PREFIX, REPEAT_PREFIX = "PIPELINE_ID:", "CT_ID:", "mode:", "repeat:"
+CI_PREFIX, CD_PREFIX, COMMIT_PREFIX = "CI_ID:", "CD_ID:", "commit:"
+HW_PREFIX, PATCH_PREFIX, BUG_PREFIX = "HW_ID:", "PATCH_ID:", "BUG_ID:"
 KINDS = {"a pipeline": (PIPELINE_PREFIX,), "a test": (TEST_PREFIX,), "a CI_ID or CD_ID": (CI_PREFIX, CD_PREFIX, COMMIT_PREFIX), "a design": (HW_PREFIX,), "a patch or bug": (PATCH_PREFIX, BUG_PREFIX)}
 SERVER_PREFIX = "server:"  # without it, any server can take the issue
 INTERVAL_PREFIX, MOST_INTERVAL = "interval:", 60  # seconds; the runner does nothing else meanwhile
@@ -78,8 +80,10 @@ INTERRUPTED = """# Error: the runs were interrupted
 | **State** | **Error**: started, but without a result |
 | Reason | The server or the issue runner was stopped, or a run could not go on |
 | On the server | The end of `~/workspace/mcp/main_mcp/issues.log` |
-| To try again | Add the label `test:repeat` |
+| To try again | Add the label `test:start` |
 """
+STATE_PREFIX = "test:"  # an issue with such a label was seen by GitHub Actions or by a server
+UNLABELED = timedelta(minutes=3), timedelta(days=7)  # GitHub Actions gets this time first; older issues are not started any more
 MOST_LINES = 200  # of the table of tests in a comment; the result page has all
 
 
@@ -101,7 +105,7 @@ class Links:
 class Times:
     """When a request came in, and what the server did when."""
 
-    received: datetime | None  # the last change of the issue: normally the label test:repeat
+    received: datetime | None  # the last change of the issue: normally the label test:start
     started: datetime
     tested: datetime
     answered: datetime
@@ -116,12 +120,40 @@ class Times:
 
 
 def open_issues(config: IssuesConfig) -> list[tuple[int, set[str], datetime | None]]:
-    """Return the issues to test, their labels, and when they were changed. Their text is not even asked for."""
+    """Return the issues to test, their labels, and when they were changed."""
+    add_labels(config)
     answer = github.call(
         "list_issues", config.repository, state="OPEN", labels=[REPEAT], fields=["number", "labels", "updated_at"], perPage=100
     )
     issues = [(int(issue["number"]), set(issue.get("labels", [])), _moment(issue.get("updated_at"))) for issue in answer["issues"]]
     return sorted((issue for issue in issues if REPEAT in issue[1]), key=lambda issue: issue[0])
+
+
+def add_labels(config: IssuesConfig) -> None:
+    """Give the requests of the owner their labels, if GitHub Actions has not done it. Only their text is read.
+
+    GitHub says who has written an issue, so nobody else can start something here.
+    """
+    owner = config.repository.partition("/")[0].casefold()
+    answer = github.call("list_issues", config.repository, state="OPEN", fields=["number", "title", "user", "labels", "created_at"], perPage=100)
+    for issue in answer["issues"]:
+        number, labels, created = int(issue["number"]), set(issue.get("labels", [])), _moment(issue.get("created_at"))
+        if str((issue.get("user") or {}).get("login", "")).casefold() != owner or not str(issue.get("title", "")).startswith(PREFIXES):
+            continue
+        if any(label.startswith(STATE_PREFIX) for label in labels) or not created or not UNLABELED[0] <= datetime.now().astimezone() - created <= UNLABELED[1]:
+            continue
+        if (results := load_result_dir()) and any(results.glob(f"*/reports/*-issue-{number}.md")):  # it has its answer, and somebody has removed the label
+            continue
+        text = github.call("issue_read", config.repository, method="get", issue_number=number)
+        text = text.get("issue", text)
+        title, wanted = describe(str(text.get("title", "")), str(text.get("body") or ""))
+        if wanted and not is_for_this_server(set(wanted)):
+            continue
+        if not wanted:
+            comment(config, number, not_started("An answer of the form is missing or wrong. Make a new issue with the form."))
+        changes = {"title": title, "labels": sorted({*labels, *wanted, REPEAT})} if wanted else {"labels": sorted({*labels, ERROR})}
+        github.call("issue_write", config.repository, method="update", issue_number=number, **changes)
+        print(f"#{number}: had no labels, {'made from the form' if wanted else 'and the form is not complete'}", flush=True)
 
 
 def _moment(text: object) -> datetime | None:
@@ -227,7 +259,7 @@ def not_started(reason: str) -> str:
 |---|---|
 | **State** | **Error**: not started, and nothing was run |
 | **Reason** | {reason} |
-| To try again | Correct it, then add the label `test:repeat` |
+| To try again | Correct it, then add the label `test:start` |
 """
 
 
@@ -261,7 +293,7 @@ def deliver_open(config: IssuesConfig) -> None:
             if answer == INTERRUPTED:
                 labels = github.call("issue_read", config.repository, method="get_labels", issue_number=number)["labels"]
                 if RUNNING not in {name["name"] for name in labels}:
-                    register(number, "")  # stopped before the first run: the issue still has test:repeat
+                    register(number, "")  # stopped before the first run: the issue still has test:start
                     continue
             deliver(config, number, label, answer)
             print(f"#{number}: {label}, answered later", flush=True)
@@ -329,7 +361,7 @@ def select_design(label: str) -> PipelineConfig:
 
 
 def recorded(label: str) -> tuple[Bug, Patch | None]:
-    """Return the bug of a label patch:<PATCH_ID> or bug:<BUG_ID>, and the patch."""
+    """Return the bug of a label PATCH_ID:<PATCH_ID> or BUG_ID:<BUG_ID>, and the patch."""
     records, name = Records(load_result_dir()), label.partition(":")[2]
     pattern = PATCH_ID if label.startswith(PATCH_PREFIX) else BUG_ID
     if not pattern.fullmatch(name):  # the label is not repeated in the answer
@@ -676,7 +708,7 @@ def tell_all_waiting(config: IssuesConfig) -> None:
 
 def main() -> int:
     show_command()
-    argparse.ArgumentParser(prog=program("lnxdev-mcp-issues"), description="Run the tests and pipelines of the GitHub issues with the label test:repeat, once. It has no options: cron starts it every 10 minutes, and lnxdev-cli issues at once.").parse_args()
+    argparse.ArgumentParser(prog=program("lnxdev-mcp-issues"), description="Run the tests and pipelines of the GitHub issues with the label test:start, once. It has no options: cron starts it every 10 minutes, and lnxdev-cli issues at once.").parse_args()
     try:
         config = load_issues_config()
         # Only one runner at a time, even if cron starts the next one early.

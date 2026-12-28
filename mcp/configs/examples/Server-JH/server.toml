@@ -12,8 +12,13 @@ pipelines_dir = "{mcp}/pipeline_runner"
 # The names of the folders. Other paths use them as {name}, so a folder that is renamed is changed only here.
 [folders]
 workspace = "~/workspace"
-# Your project for the target board; replace project-main with its name
-project = "{workspace}/project-main"
+# The projects for the target boards: one folder for each one, each a Git repository of its own. Their patches are in patch/.
+target_projects = "{workspace}/target_projects"
+# The one that a pipeline or CI_ID builds if it names no directory. For another one: directory = "{target_projects}/<name>"
+project = "{target_projects}/hello"
+# The cross compilers: <project>.toml has the paths of those that a project uses, here or anywhere else, such as in /opt.
+# All other programs are in mcp/tools.
+target_tools = "{workspace}/target_tools"
 # One folder for each board, with its jobs, builds, bugs, patches, reports, captures, and drafts
 result = "{workspace}/result"
 # Settings, pipelines, tools, and files of the MCPs that are running
@@ -38,7 +43,7 @@ output_dir = "{result}/*/drafts"  # * is a board, or no-board
 [github]
 toolsets = ["issues"]   # add "pull_requests" to use pull requests as well
 
-# Repeat a pipeline for GitHub issues labeled test:repeat and pipeline:<name>. Used by lnxdev-mcp-issues.
+# Repeat a pipeline for GitHub issues labeled test:start and PIPELINE_ID:<name>. Used by lnxdev-mcp-issues.
 # Pipelines listed here run without further approval, so list only those that may.
 [issues]
 repository = "owner/name"
@@ -63,5 +68,5 @@ publish_details = false   # true also publishes the logs, error lines, and the s
 approval = "ask"        # you approve each one: lnxdev-cli patch approve <PATCH_ID>. "auto": agents apply patches without asking
 apply = "source"        # change the source. "yocto": only add the patch as a file to a recipe, and name it in SRC_URI
 branch = true           # a new branch such as fix/pt-uart-001; false: the branch that is checked out
-commit = false          # true: commit the change and its page in patches/
+commit = false          # true: commit the change
 push = false            # true: also push the branch; needs commit = true

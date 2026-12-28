@@ -22,7 +22,7 @@ from typing import Any
 
 from mcp.server.mcpserver.exceptions import ToolError
 
-from main_mcp.config import DeviceEntry, PipelineConfig, PipelineStep, bus_bytes, find_ci, has_connection, load_config, load_pipelines, load_result_dir
+from main_mcp.config import DeviceEntry, PipelineConfig, PipelineStep, bus_bytes, find_ci, has_connection, load_config, load_pipelines, load_projects, load_result_dir
 from main_mcp.locks import DeviceBusy, Holder, LockManager, main_client, when_free
 from main_mcp.main_mcp import STOPS
 from main_mcp.mcp_status import BUILD, DEBUG, NO_BOARD, PROFILING, device_mcp, is_board
@@ -105,6 +105,8 @@ def lock_name(name: str) -> str:
         if issue := re.fullmatch(r"issue-([1-9]\d*)", name):
             return f"issue/{issue[1]}"
         projects = {folder for config in load_pipelines()[0].values() if (folder := _project(config.directory)).name == name}
+        if name in (known := load_projects()).names:  # also one that no pipeline builds yet
+            projects.add(_project(known.find(name)))
         if len(projects) == 1:
             return f"project/{projects.pop()}"
         if projects:

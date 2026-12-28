@@ -76,7 +76,7 @@ flowchart LR
 
 `dev-server` is the [name of your server](../mcp-server.md#the-name-dev-server). What the parts mean is in [Setup AI Agents](../agent-setup.md#what-the-entry-means).
 
-Without a token, an agent can still use it: GitHub then asks you to log in with the browser, again after each start.
+Without a [token](../github-setup.md#token), an agent can still use it: GitHub then asks you to log in with the browser, again after each start.
 
 **Pull requests are off.** Turn them on in `server.toml` only if you want them; the token then also needs **Pull requests: Read and write**:
 

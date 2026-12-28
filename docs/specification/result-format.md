@@ -177,8 +177,8 @@ Next to it are `source.json` and `source.diff`: which [source](../code-modificat
 
 | File | Fields |
 |---|---|
-| `result/<BOARD_ID>/bugs/<BUG_ID>/bug.json` | `bug_id`, `state`, `title`, `test_ids`, `mode`, `run_id`, `failed`, `runs`, `root_cause`, `references`, `commit`, `issue`, `found_by`, `found`, `patches`, and `runs_of`: how often each test ran in this job |
-| `result/<BOARD_ID>/patches/<PATCH_ID>/patch.json` | `patch_id`, `bug_id`, `state`, `summary`, `diff`, `proposed_by`, `history`, `approved`, `verified_run`, `commit`, `tested` (the build that has passed), and a copy of the bug: `bug`, `mode`, `tests`, `root_cause`, `references`, `issue`, `failed_run` |
+| `result/<BOARD_ID>/bugs/<BUG_ID>/bug.json` | `bug_id`, `state`, `title`, `test_ids`, `mode`, `run_id`, `failed`, `runs`, `root_cause`, `references`, `commit`, `issue`, `found_by`, `found`, `patches`, `runs_of`: how often each test ran in this job, and `project`: its folder in `target_projects`, empty in results until v0.20.0 |
+| `result/<BOARD_ID>/patches/<PATCH_ID>/patch.json` | `patch_id`, `bug_id`, `state`, `summary`, `diff`, `proposed_by`, `history`, `approved`, `verified_run`, `commit`, `tested` (the build that has passed), and a copy of the bug: `bug`, `mode`, `tests`, `root_cause`, `references`, `issue`, `failed_run`, `project` |
 
 !!! info "Older results"
     Until v0.14.1, the files called the `RUN_ID` `job_id`, and a patch had `failed_job` and `verified_job`. The server and this site still read these files, and show the new names.

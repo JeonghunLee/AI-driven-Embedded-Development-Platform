@@ -73,7 +73,7 @@ else
     mkdir -p "$(dirname "$config")"
     ln -sfn "$target" "$config"
     echo "   Describe your boards in $target"
-    mkdir -p "$workspace/project-main"
+    [[ -d "$workspace/project-main" ]] || mkdir -p "$workspace/target_projects/hello"
 fi
 for file in "$root"/mcp/configs/pytest.test_equipments.*.toml; do
     target="$workspace/mcp/configs/${file##*/}"
@@ -131,9 +131,24 @@ for name in tasks settings; do
     fi
 done
 # The pipeline "PL-hello" builds an example until there is a project.
-if [[ -d "$workspace/project-main" && -z "$(ls -A "$workspace/project-main")" ]]; then
-    cp "$root"/examples/firmware/{Makefile,hello.s} "$workspace/project-main/"
-    echo "   project-main has the example firmware. Replace it with your project."
+hello="$workspace/target_projects/hello"
+if [[ -d "$hello" && -z "$(ls -A "$hello")" ]]; then
+    cp "$root"/examples/firmware/{Makefile,hello.s} "$hello/"
+    echo "   target_projects/hello has the example firmware. Put your projects next to it: lnxdev-cli project clone <address>"
+fi
+esp32="$workspace/target_projects/esp32"
+if [[ ! -e "$esp32" ]]; then
+    mkdir -p "$esp32"
+    cp -r "$root/examples/esp32/." "$esp32/"
+    echo "   target_projects/esp32 has the firmware of the ESP32, the ESP32-S3, and the virtual ESP32."
+fi
+mkdir -p "$workspace/target_tools"  # the cross compilers, and for each project a file with their paths
+for file in "$root"/examples/target_tools/*.toml; do
+    target="$workspace/target_tools/${file##*/}"
+    [[ -e "$target" || ! -d "$workspace/target_projects/$(basename "$file" .toml)" ]] || cp "$file" "$target"
+done
+if ! grep -qE '^target_projects *=' "$workspace/mcp/configs/server.toml" 2>/dev/null; then
+    echo "   This server has one project. For several, see Several Projects in the manual: target_projects in [folders] of server.toml."
 fi
 "$bin/lnxdev-cli" list >/dev/null || fail "correct $config first."
 

@@ -8,7 +8,7 @@ from pathlib import Path
 
 from mcp.server.mcpserver.exceptions import ToolError
 
-from main_mcp.config import PipelineConfig, load_db_branch_config, load_patches_dir
+from main_mcp.config import PipelineConfig, load_db_branch_config, load_projects
 from pipeline_runner.result_folders import board_of_designs
 from pipeline_runner.server_info import read_system, software_version
 from sub_mcp.boards.devices import tested_hardware
@@ -38,10 +38,10 @@ def git_commit(directory: Path) -> str:
 def board_source(config: PipelineConfig) -> str:
     """Return the commit of the source of the target board: that of the pipeline, or the project of the server."""
     try:
-        patches = load_patches_dir()
+        project = load_projects().default
     except ToolError:
-        patches = None
-    places = [*([config.directory] if config.kind != "test" else []), *([patches.parent] if patches else [])]
+        project = None
+    places = [*([config.directory] if config.kind != "test" else []), *([project] if project else [])]
     return next(filter(None, map(git_commit, places)), NO_GIT)
 
 

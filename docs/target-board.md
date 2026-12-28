@@ -69,7 +69,7 @@ flowchart LR
 
 ### Boards in Use
 
-Every board `BD-<name>` in your settings is supported if it has UART, SSH, JTAG, or SWD, or if it is itself an instrument, as the ESP32-S3 below. `BD-ESP32` and `BD-ESP32-S3` are connected here. For others, such as `BD-Linux` and `BD-Bench`, there are [example settings](workspace.md#example-settings), which are not tried with real hardware yet.
+Every board `BD-<name>` in your settings is supported if it has UART, SSH, JTAG, or SWD, or if it is itself an instrument, as the ESP32-S3 below. `BD-ESP32` and `BD-ESP32-S3` are connected here. For others, such as `BD-Linux` and `BD-Bench`, there are [example settings](workspace-structure.md#example-settings), which are not tried with real hardware yet.
 
 | Board | Real or virtual | What it does here | Connection |
 |---|---|---|---|

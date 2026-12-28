@@ -93,7 +93,7 @@ flowchart LR
 
 ```mermaid
 flowchart LR
-    ISSUE["GITHUB ISSUE <br/> from anywhere"] --> LABEL["OWNER: by itself <br/> others: maintainer <br/> label test:repeat"] --> SERVER["This server <br/> finds the label"] --> RUN["CT, CI/CD, or pipeline <br/> once or many times"] --> COMMENT["Result <br/> in the issue"]
+    ISSUE["GITHUB ISSUE <br/> from anywhere"] --> LABEL["OWNER: by itself <br/> others: maintainer <br/> label test:start"] --> SERVER["This server <br/> finds the label"] --> RUN["CT, CI/CD, or pipeline <br/> once or many times"] --> COMMENT["Result <br/> in the issue"]
 
     classDef entry fill:#1c7ed633,stroke:#1c7ed6,stroke-width:2px
     classDef result fill:#2f9e4433,stroke:#2f9e44,stroke-width:2px
@@ -104,7 +104,7 @@ flowchart LR
 ```
 
 !!! info "What the picture shows"
-    Nobody has to log in to the server. Fill in one of the [five forms](tools/repeat-tests.md#five-forms) of a GitHub issue. A request of the owner starts by itself; for all others, a maintainer adds the label `test:repeat`. Then the server runs it and answers in the same issue. The source is not changed.
+    Nobody has to log in to the server. Fill in one of the [five forms](tools/repeat-tests.md#five-forms) of a GitHub issue. A request of the owner starts by itself; for all others, a maintainer adds the label `test:start`. Then the server runs it and answers in the same issue. The source is not changed.
 
 !!! warning "The user decides"
     **Source:** an agent changes the source of the project only after the user has approved this change. One approval is for one change, not for the next one. For patches (`PATCH_ID`), the [settings](code-modification/patch.md#options) can allow it without a question.
@@ -167,7 +167,8 @@ A self-hosted runner of GitHub Actions runs fixed steps on a computer with board
 | Goal | Documentation |
 |---|---|
 | Install Claude Code or Codex | [Setup AI Agents](agent-setup.md) |
-| **Install the server and connect an agent** | [Install and Connect](mcp-server.md) |
+| **Install the server and connect an agent** | [Setup Linux Server](mcp-server.md) |
+| Install the programs of the tests | [Install Tools](mcp-server.md#install-tools) |
 | Let the server work with GitHub issues and results | [Setup GitHub](github-setup.md) |
 | Give each AI agent a role | [Roles of the AI Agents](agent-setup.md#roles-of-the-ai-agents) |
 | Create the folders for projects, tools, and results | [Workspace Structure](workspace-structure.md), then [Check Workspace](workspace.md) |
@@ -584,4 +585,4 @@ Everything about one job is in one folder. A summary never replaces its log. Det
 --8<-- "README.md:roles"
 
 !!! success "Next"
-    [Setup AI Agents](agent-setup.md), then [Install and Connect](mcp-server.md)
+    [Setup AI Agents](agent-setup.md), then [Setup Linux Server](mcp-server.md)

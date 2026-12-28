@@ -7,11 +7,11 @@ from pathlib import Path
 
 from mcp.server.mcpserver.exceptions import ToolError
 
-from main_mcp.config import DeviceEntry, load_config, load_ids, load_pipelines
+from main_mcp.config import DeviceEntry, cross_compilers, load_config, load_ids, load_pipelines, load_projects
 from main_mcp.mcp_status import is_board
 from sub_mcp.equipment.usb import UsbAdapter, read_adapters
 
-NEW, WRONG = "Not in the settings", "Wrong"
+NEW, WRONG, FOUND = "Not in the settings", "Wrong", "Found"
 
 
 def in_wsl() -> bool:
@@ -37,6 +37,13 @@ def settings_rows(is_known) -> list[tuple[str, str, str, str]]:
             for interface, _, through, _, state in interface_rows(name, entry, states):
                 rows.append(("Boards in the settings", name, state, f"{interface}, {through}"))
     rows += [("Connected, but new", adapter.id, NEW, _describe(adapter)) for adapter in read_adapters() if not _is_used(adapter, entries, is_known)]
+    projects = load_projects().names
+    for project, paths in cross_compilers().items():
+        file = f"target_tools/{project}.toml"
+        if project not in projects:
+            rows.append(("Cross compilers of the projects", project, WRONG, f"There is no project with this name. Rename or delete {file}"))
+        rows += [("Cross compilers of the projects", project, *((FOUND, f"{name}, {path}") if path.is_dir() else (WRONG, f"{path} does not exist. Correct {name} in {file}")))
+                 for name, path in paths.items()]  # fmt: skip
     rows += [("Pipelines", name, WRONG, reason) for name, reason in (load_pipelines()[1] | load_ids()[2]).items()]
     return rows
 
@@ -61,7 +68,7 @@ def as_text(is_known) -> str:
         if title != group:
             group = title
             lines += ["", title]
-        good = state.startswith("Connected") or state.startswith("No hardware")
+        good = state.startswith("Connected") or state.startswith("No hardware") or state == FOUND
         lines.append(f"  [{'x' if good else '-' if state == 'Not checked' else ' '}] {name:17} {state:20} {what}")
     if not rows:
         lines += ["", "Settings", "  No device is in the settings yet."]

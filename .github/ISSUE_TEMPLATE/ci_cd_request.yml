@@ -9,7 +9,7 @@ body:
       value: |
         **CI = Continuous Integration:** a `CI_ID` builds and verifies the source. **CD = Continuous Deployment:** a `CD_ID` brings a kept build onto a board (`BOARD_ID`, **BD = Board**).
 
-        **An issue of the owner of this repository starts by itself.** All others wait until a maintainer has read them and adds the label `test:repeat`. Then the server does it, and answers here with the result, the kept build, and which build is on the board.
+        **An issue of the owner of this repository starts by itself.** All others wait until a maintainer has read them and adds the label `test:start`. Then the server does it, and answers here with the result, the kept build, and which build is on the board.
 
         | You choose | The server |
         | --- | --- |

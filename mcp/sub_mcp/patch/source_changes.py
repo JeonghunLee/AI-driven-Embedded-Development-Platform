@@ -10,13 +10,14 @@ import re
 import shutil
 import subprocess
 import tempfile
+from contextlib import suppress
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
 
 from mcp.server.mcpserver.exceptions import ToolError
 
-from main_mcp.config import find_ci, load_patches_dir, load_result_dir
-from pipeline_runner.bugs import Patch, Records
+from main_mcp.config import find_ci, load_projects, load_result_dir
+from pipeline_runner.bugs import Patch, open_records
 from pipeline_runner.builds import FILE, Builds
 from sub_mcp.build.build_state import SOURCE, source_name
 
@@ -101,13 +102,20 @@ def _patches(git: _Git, records: list[Patch]) -> dict[str, str]:
     return found
 
 
-def _records() -> tuple[Path | None, list[Patch]]:
-    """Return the project that has the patches, and its patches."""
-    try:
-        pages, results = load_patches_dir(), load_result_dir()
-        return (pages.parent, Records(results, pages).patches()) if pages and results else (None, [])
-    except ToolError:
-        return None, []
+def _records() -> list[tuple[Path, Patch]]:
+    """Return each patch with its project. A project that is gone has none."""
+    found = []
+    with suppress(ToolError):
+        records = open_records()
+        for patch in records.patches():
+            with suppress(ToolError):
+                found.append((records.project_of(patch), patch))
+    return found
+
+
+def _top(folder: Path) -> str:
+    """Return the root of the repository of a folder, or "" if there is none."""
+    return git.read("rev-parse", "--show-toplevel").decode().rstrip("\n") if folder.is_dir() and (git := _Git(folder)).ok("rev-parse") else ""
 
 
 def read_changes(directory: Path) -> SourceChanges:
@@ -119,9 +127,9 @@ def read_changes(directory: Path) -> SourceChanges:
         with tempfile.TemporaryDirectory(prefix="source-") as folder:
             git = _Git(top, Path(folder))
             git.read("read-tree", "HEAD")
-            project, records = _records()
-            same = project and project.is_dir() and _Git(project).ok("rev-parse") and _Git(project).read("rev-parse", "--show-toplevel").decode().rstrip("\n") == str(top)
-            patches = _patches(git, records) if same else {}
+            records = _records()
+            same = {project for project, _ in records if _top(project) == str(top)}
+            patches = _patches(git, [patch for project, patch in records if project in same])
             git.read("add", "--intent-to-add", "--", *SOURCE)  # new files are in the diff then
             diff = git.read("diff", "--no-ext-diff", "--no-renames", "--submodule=diff", "HEAD", "--", *SOURCE)
             return SourceChanges(
@@ -178,16 +186,17 @@ def _of_build(ci_id: str, build: str | None) -> SourceChanges:
     return changes
 
 
-def source_changes(ci_id: str = "", build: str | None = None, since: str = "", diff: bool = False) -> SourceChanges:
-    """Return the changes in a kept build, the newest one without build, or in the project now without ci_id."""
+def source_changes(ci_id: str = "", build: str | None = None, since: str = "", diff: bool = False, project: str = "") -> SourceChanges:
+    """Return the changes in a kept build, the newest one without build, or in a project now without ci_id."""
     if ci_id:
+        if project:
+            raise ToolError("Give ci_id or project: a CI_ID names its own source.")
         directory, changes = find_ci(ci_id).directory, _of_build(ci_id, build)
     else:
         if build:
             raise ToolError("build needs the ci_id that has made it.")
-        if not (pages := load_patches_dir()):
-            raise ToolError("The server has no project for the target board in its settings.")
-        directory, changes = pages.parent, read_changes(pages.parent)
+        directory = load_projects().find(project)
+        changes = read_changes(directory)
     if since:
         _compare(changes, directory, since)
     if not diff:

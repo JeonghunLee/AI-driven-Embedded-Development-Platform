@@ -8,6 +8,7 @@
     // Large folders that change often
     "files.watcherExclude": {
         "**/mcp/tools/**": true,
+        "**/target_tools/**": true,
         "**/result/**": true
     }
 }
