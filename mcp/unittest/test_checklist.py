@@ -51,6 +51,14 @@ def test_states_and_steps(items, monkeypatch, capsys):
     assert "[-] never" in output and "never shown" not in output
 
 
+def test_an_installed_program_is_ready_also_without_its_device():
+    def hang():
+        raise checklist.subprocess.TimeoutExpired("waveforms", 60)
+
+    states = [checklist.check(Item("WaveForms SDK", "x", "x", find=find, needed=lambda: False)) for find in (lambda: True, lambda: False, hang)]
+    assert states == [OK, NOT_NEEDED, NOT_NEEDED]
+
+
 def test_a_program_that_hangs_does_not_end_the_list():
     def hang():
         raise checklist.subprocess.TimeoutExpired("kicad-cli", 60)

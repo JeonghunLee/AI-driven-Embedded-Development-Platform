@@ -144,10 +144,10 @@ Boards in the settings
 
 | State | Meaning | What to do |
 |---|---|---|
-| `OK` | It is there, and this account may use it | Nothing |
+| `OK` | It is there, and this account may use it, also if no device in the settings needs it yet | Nothing |
 | **`MISSING`** | It is not installed | See below the list how to get it |
 | **`NO PERMISSION`** | It is installed, but this account may not use it | Decide yourself, then type the command at the end of the list |
-| `not needed` | No device in the settings uses it | Nothing |
+| `not needed` | It is not installed, and nothing in the settings uses it | Nothing |
 | `not possible` | The kernel of this server does not have it, such as `usbmon` in WSL | Use a server with Linux and without WSL |
 
 !!! warning "Permissions are never set automatically"

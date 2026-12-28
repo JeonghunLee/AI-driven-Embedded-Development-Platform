@@ -224,10 +224,18 @@ ITEMS = [
 ]  # fmt: skip
 
 
+def _installed_anyway(item: Item) -> bool:
+    """Tell if a program is there although the settings do not need it, such as WaveForms before the device is in devices.toml."""
+    try:
+        return bool(item.find() if item.find else find(item.name))
+    except (OSError, subprocess.TimeoutExpired):
+        return False
+
+
 def check(item: Item) -> str:
     try:
         if item.needed and not item.needed():
-            return NOT_NEEDED
+            return OK if _installed_anyway(item) else NOT_NEEDED
         if item.possible and not item.possible():
             return NOT_POSSIBLE
         if not (item.find() if item.find else find(item.name)):
