@@ -448,7 +448,7 @@ They look into a program that computes on a **GPU of NVIDIA**. The other profile
     | What | On 2026-12-29 | Nsight Systems needs |
     |---|---|---|
     | **GPU** | GeForce RTX 2060, of the Turing generation | Turing or newer: **fits** |
-    | **Driver of Windows** | 457.49, with CUDA 11.1 | CUDA 12.0 or newer: **too old** |
+    | **Driver of Windows** | 457.49, with CUDA 11.1 | CUDA 12.0, so driver 527.41 or newer: **too old** |
     | GPU visible in WSL | No | Yes: it comes with a newer driver of Windows |
 
     So this computer needs only a newer [driver from NVIDIA](https://www.nvidia.com/drivers/), installed **on Windows**. Never install a driver inside WSL. Look at yours with `nvidia-smi`, on Windows in PowerShell.
@@ -468,6 +468,20 @@ They look into a program that computes on a **GPU of NVIDIA**. The other profile
 | Program meanwhile | Almost full speed | Much slower, because it runs each kernel several times |
 | **Order** | **Begin with it** | Then the slowest kernel |
 | GPU | See the [requirements](https://docs.nvidia.com/nsight-systems/InstallationGuide/index.html) of your version | See the [supported GPUs](https://docs.nvidia.com/nsight-compute/ReleaseNotes/topics/gpu-support.html) of your version |
+
+### Choose by the CUDA Version
+
+<br/>
+
+`nvidia-smi` shows the **CUDA Version** at the top right. It is the newest one that the driver can use. Take the Nsight that fits to it:
+
+| `nvidia-smi` shows | Install |
+|---|---|
+| **12.0 or newer** | The newest Nsight, from the links below |
+| 11.x or older | First a newer driver, if there is one for your GPU. Otherwise the Nsight in the [CUDA Toolkit of this version](https://developer.nvidia.com/cuda-toolkit-archive) |
+| **No such command**, on a server with an NVIDIA GPU | First the driver. In WSL, that is the [driver of Windows](https://www.nvidia.com/drivers/) |
+
+Which driver belongs to which CUDA is in the [release notes of CUDA](https://docs.nvidia.com/cuda/cuda-toolkit-release-notes/index.html).
 
 ### Nsight Systems
 
