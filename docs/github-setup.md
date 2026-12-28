@@ -41,7 +41,66 @@ flowchart LR
 | **Start tests from an issue** | [Token](#token), [Labels](#labels), [Server](#server), [Start by Itself](#start-by-itself) |
 | Also publish the results on a site | And [Result Site](#result-site) |
 | Let an AI agent read and write issues | Only [install and connect the GitHub MCP](tools/github-mcp.md#setup); it can log in with the browser |
+| See the state of the CI | Only [`gh`](#what-gh-is-for) on your PC |
 | Let the local LLM commit and push | Only the [SSH key from the server to GitHub](mcp-server.md#server-to-github) |
+
+## Who Does What
+
+<br/>
+
+Four programs talk to GitHub. Each one has its own job, its own login, and its own settings:
+
+| Program | Job | Runs on | Login |
+|---|---|---|---|
+| **`git`** | **The files**: clone, commit, push, and branches | Your PC and the server | SSH key |
+| **`gh`**, the GitHub CLI | **Everything else of GitHub, as a command**: state of the CI, issues, releases, and pull requests | Your PC, the server, and GitHub Actions | Your own login with the browser |
+| **GitHub MCP**, `lnxdev-github-mcp` | **Issues**, for the AI agents and for the tests from issues | The server | Browser for an agent, or the token |
+| **Server programs**: `lnxdev-mcp-issues`, `lnxdev-cli publish` | Start tests from issues, answer them, and send results to the [DB Branch](tests/index.md#db-branches) | The server | [Token](#token) |
+
+### What gh Is For
+
+<br/>
+
+`git` knows only files and commits. Whether the CI has passed, or what is in an issue, only GitHub knows, and `gh` asks it:
+
+| You, or the AI agent, want to | Command |
+|---|---|
+| **See whether the CI has passed**, before a merge or a tag | `gh run list --workflow CI --branch <branch>` |
+| Read why it has failed | `gh run view <number> --log-failed` |
+| See the open issues | `gh issue list` |
+| See what the last release is | `gh release view` |
+| Open a pull request, only if you ask for one | `lnxdev-cli pr --create`, which uses `gh pr create` |
+
+| Where | Is `gh` needed? |
+|---|---|
+| **Your PC** | **Yes, if you change the source of this platform**: the AI agent looks at the CI with it before it merges |
+| The server | No. Tests from issues and results use the token without `gh`. It is needed only for `lnxdev-cli pr --create` |
+| GitHub Actions | It is already there: the workflows use it to set the labels of a request and to write the first answer |
+
+### Settings of Each One
+
+<br/>
+
+| Program | Set it up once | Where it is kept | Check it |
+|---|---|---|---|
+| **`git`** on your PC | An SSH key that GitHub knows | `~/.ssh` | `ssh -T git@github.com` |
+| `git` on the server | [Server to GitHub](mcp-server.md#server-to-github): own key, or share that of your PC | `~/.ssh`, and `.git/config` of the project | `lnxdev-cli project state` |
+| **`gh`** on your PC | Install it from [cli.github.com](https://cli.github.com/), then `gh auth login` | The password store of your system | `gh auth status` |
+| `gh` on the server | `Setup-2: Install Missing Tools` installs it. For one command, lend it the token, as below | Nothing is kept | The command below |
+| **GitHub MCP** | [Install and connect it](tools/github-mcp.md#setup) | `[github]` in `mcp/configs/server.toml` | `claude mcp list` |
+| **Server programs** | [Token](#token), [Server](#server), and [Start by Itself](#start-by-itself) | `~/.config/lnxdev-mcp/github-token`, and `[issues]` and `[db_branch]` in `mcp/configs/server.toml` | [Check It](#check-it) |
+| GitHub Actions | Nothing | `.github/workflows/` in the repository | `gh run list` |
+
+```bash
+# on the server: gh with the token of this server, only for this one command
+GH_TOKEN="$(cat ~/.config/lnxdev-mcp/github-token)" gh issue list --repo OWNER/REPOSITORY
+```
+
+!!! success "Tried on 2026-12-28"
+    With the token of the server, `gh issue list`, `gh label list`, and `gh run list` have worked on a public repository. The token has only the permissions [Issues and Contents](#create-the-token), so it cannot open a pull request.
+
+!!! warning "Do not log in with `gh auth login` on a shared server"
+    Such a login usually reaches **all** your repositories, and every program of your account on the server can use it, also an AI agent. The token reaches only one.
 
 ## Why a Token Is Needed
 
@@ -395,4 +454,4 @@ You can delete it at any time. Issues, comments, results, and result pages stay.
     Delete the token on GitHub **first**. Deleting only the file does not make it invalid.
 
 !!! success "Next"
-    Check the [workspace](workspace.md#check-after-the-installation), then start and find requests with [GitHub Issue-driven Workflow](tools/repeat-tests.md).
+    Check the [workspace](workspace.md), then start and find requests with [GitHub Issue-driven Workflow](tools/repeat-tests.md).

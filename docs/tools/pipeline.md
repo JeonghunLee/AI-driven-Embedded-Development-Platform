@@ -213,7 +213,7 @@ These pipelines are ready; the installation adds them:
     `PL-ESP32` **passed** on 2026-12-26 on `Server-JH`. `PL-ESP32-Full`, `-Check`, `-Profile`, `-Crash`, and `-Radio` **passed** on 2026-12-27, and `PL-ESP32-S3` on 2026-12-28. See [Pipeline Results](../tests/pipeline-results.md).
 
 !!! tip "Start with an example"
-    Copy the folder of the pipeline that is closest to yours, and give the folder and its two files a new name. Pipelines for a board with Linux and a bench with instruments come with the [example settings](../workspace.md#example-settings).
+    Copy the folder of the pipeline that is closest to yours, and give the folder and its two files a new name. Pipelines for a board with Linux and a bench with instruments come with the [example settings](../workspace-structure.md#example-settings).
 
 `PL-hello` is the simplest one, on a [Virtual Board](virtual-board.md):
 

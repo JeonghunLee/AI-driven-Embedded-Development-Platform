@@ -24,7 +24,7 @@
 | **[One lock](../tools/device-locks.md)** for agents, GitHub issues, and commands, also for the project that is built | Works | **Real** ESP32. The project: only in the tests |
 | **[CLI MCP](../tools/device-locks.md#commands-come-last)**: commands come last, and stop for agents and issues | Works | **Real** ESP32: an agent got the board of a command after 1.7 s, and after a flash had ended; the GitHub issue [#136](https://github.com/JeonghunLee/AI-driven-Embedded-Development-Platform/issues/136) came before a command |
 | **[Monitor](../tools/monitor.md)**: Sub MCPs, cables, runs without progress | Works | A pretended port, no real cable |
-| [Skill for the settings](../workspace.md#skill-for-the-settings), so that agents can make the settings files | Works | Claude Code and Codex have each found it by themselves, and followed it |
+| [Skill for the settings](../workspace-structure.md#skill-for-the-settings), so that agents can make the settings files | Works | Claude Code and Codex have each found it by themselves, and followed it |
 | **[Sub MCPs](../tools/sub-mcp.md)**: build, boards, debug, profiling, equipment | Works | **Real** boards; see the instruments below |
 | [Local LLM](../tools/local-llm.md) | Works | Ollama on the server |
 | [GitHub MCP](../tools/github-mcp.md), and [tests from issues](../tools/repeat-tests.md) | Works | **Real** boards. Real requests have passed, and some have failed and got `needs-agent`, such as 1 of 10 runs of `CT-SNIFFER-002`. The full report on the server then had the summary of the local LLM (`BG-ESP32-001`) |

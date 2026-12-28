@@ -172,7 +172,7 @@ Then open a second VS Code window **on the server**, with **Remote-SSH: Connect 
 |---|---|---|
 | `Permission denied` in step 2 | The key is not on the server | Run `Setup-1: Copy SSH Key` again |
 | `Connection timed out` | The address is wrong, or the server has no SSH server there | Type `user@IP` of the **server**; for WSL on this PC `user@127.0.0.1` |
-| `cannot run here` in `CLI: List` | The board of this pipeline is not in the settings | [Describe the board](workspace.md#automate-a-board), or take the [settings that you had](#install-again) |
+| `cannot run here` in `CLI: List` | The board of this pipeline is not in the settings | [Describe the board](workspace-structure.md#automate-a-board), or take the [settings that you had](#install-again) |
 | `openocd-esp32`, `esptool`, or `qemu-system-xtensa` is not installed | ESP-IDF brings them, and it is optional | `Setup-2: Install Missing Tools`, or `lnxdev-cli install esp-idf` |
 | `Python 3.11 or later with venv is required` | It is missing on the server | `sudo apt install python3 python3-venv` on the server |
 | A permission is missing, such as for `get_kernel_log`, `perf`, or `tcpdump` | Ubuntu allows it only for administrators | Choose its number in `Setup-2: Install Missing Tools`, see [Permissions](#permissions) |
@@ -191,7 +191,7 @@ Then open a second VS Code window **on the server**, with **Remote-SSH: Connect 
 | Results on the public site | `[db_branch]` in `server.toml`, see [Result Site](github-setup.md#result-site) |
 
 !!! tip "More checks"
-    The folders, the settings, and what to ask the agent are in [Check Workspace](workspace.md#check-after-the-installation).
+    The folders, the settings, and what to ask the agent are in [Check Workspace](workspace.md).
 
 !!! info "Blog, in Korean: Services with systemd"
     | Post | Topic |
@@ -289,7 +289,7 @@ The same installation in a terminal, without VS Code. You clone this repository 
         python3 scripts/install_server.py --local
         ```
 
-4. Describe your boards on the server in `~/workspace/mcp/configs/devices.toml`, see [Device Locks](tools/device-locks.md#register-devices). A virtual board and the pipeline `PL-hello` are already there. For an ESP32, a board with Linux, or a bench, start with the [example settings](workspace.md#example-settings). For a server that had settings before, take its [saved settings](tests/remote-server.md#saved-settings).
+4. Describe your boards on the server in `~/workspace/mcp/configs/devices.toml`, see [Device Locks](tools/device-locks.md#register-devices). A virtual board and the pipeline `PL-hello` are already there. For an ESP32, a board with Linux, or a bench, start with the [example settings](workspace-structure.md#example-settings). For a server that had settings before, take its [saved settings](tests/remote-server.md#saved-settings).
 
 | The script | On the server |
 |---|---|
@@ -421,14 +421,14 @@ Run them in the VS Code window **on the server**, in which `~/workspace` is open
 The second part of the list compares the settings in `mcp/configs` with what is really connected. It opens no device.
 
 !!! info "`BD-ESP32` is only an example"
-    Every board in your settings is checked in the same way. Its name is `BD-<name>`. You choose it in `mcp/configs/devices.toml`, see [where the name is set](workspace.md#automate-a-board):
+    Every board in your settings is checked in the same way. Its name is `BD-<name>`. You choose it in `mcp/configs/devices.toml`, see [where the name is set](workspace-structure.md#automate-a-board):
 
     | Name | Meaning |
     |---|---|
     | **`BD-<name>`** | Any real board with UART, SSH, JTAG, or SWD, such as `BD-ESP32` or `BD-Linux` |
     | `BD-Sim-<name>` | A virtual board in QEMU, such as `BD-Sim-1` |
 
-    Each connection of a board has its own line. To add your board, see [Check Workspace](workspace.md#example-settings).
+    Each connection of a board has its own line. To add your board, see [Example Settings](workspace-structure.md#example-settings).
 
 The screens of this page come from a server with an ESP32:
 
@@ -579,7 +579,7 @@ Numbers such as "1 3", Enter for 1 to 2, 0 for nothing:
 
 | Only if you want it | It becomes `MISSING`, and Enter installs it too |
 |---|---|
-| ESP-IDF | When an ESP32 is in your [settings](workspace.md#automate-a-board), also a virtual one |
+| ESP-IDF | When an ESP32 is in your [settings](workspace-structure.md#automate-a-board), also a virtual one |
 | Wi-Fi sniffer, GNU Radio, openEMS, Xyce | Never: choose its number |
 
 The Wi-Fi sniffer brings only the source of its firmware. Writing it to the ESP32-S3 replaces the firmware there, so you do that yourself.
@@ -874,7 +874,7 @@ For the SSH key, the server can have **its own key**, or **share the GitHub SSH 
     Agent forwarding is only for SSH. A WSL with an SSH server can use the key of your PC as well.
 
 !!! note "Pull requests need more"
-    An SSH key can push, but not open pull requests or read issues. Issues need the [GitHub MCP](tools/github-mcp.md), and pull requests the GitHub CLI with `gh auth login`.
+    An SSH key can push, but not open pull requests or read issues. Issues need the [GitHub MCP](tools/github-mcp.md), and pull requests the GitHub CLI `gh`. See [Who Does What](github-setup.md#who-does-what).
 
 !!! success "Next"
-    [Setup GitHub](github-setup.md) if you want issues and results on this site, otherwise [check the workspace](workspace.md#check-after-the-installation).
+    [Setup GitHub](github-setup.md) if you want issues and results on this site, otherwise [check the workspace](workspace.md).

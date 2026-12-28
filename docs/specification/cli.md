@@ -4,7 +4,7 @@
 
 !!! abstract "CLI Commands"
     The command `lnxdev-cli`, its options, and its exit codes. **For builds, flashing, and tests, use an AI agent or a GitHub issue instead**: commands are for the administration of the server.
-    [Configuration](configuration.md) · [Process Names](../workspace.md#process-names) · [MCP Tools](../tools/overview.md)
+    [Configuration](configuration.md) · [Process Names](../workspace-structure.md#process-names) · [MCP Tools](../tools/overview.md)
 
 ## Use an MCP Tool Instead
 
@@ -148,7 +148,7 @@ Without options, it shows the entries for connected devices and changes nothing.
 | **`--check`** | Checklist of programs, permissions, and devices; `--install` with it installs what is missing |
 | `--write` | Write the new entries. Existing ones are never changed. Only with `--restore` they are: then the old file stays as `<name>.before-restore` |
 | `--board NAME=PORT`, `--product NAME=PRODUCT` | Add a board with its UART; name what an FTDI chip is built into |
-| `--example` | List, show, or with `--write` add an [example](../workspace.md#example-settings) |
+| `--example` | List, show, or with `--write` add an [example](../workspace-structure.md#example-settings) |
 | `--supported` | Supported boards, chips, and instruments |
 | `--server` | The description of this server; `--publish` with it sends it |
 | `--restore` | The [saved settings](../tests/remote-server.md#saved-settings) of a server; `--repository` names the place |

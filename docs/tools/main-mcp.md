@@ -104,7 +104,7 @@ flowchart LR
     | **`about 3 s left`** | The rest of this run. It is shown only after 5 earlier runs that passed, see [Time Estimates](queue.md#time-estimates) |
     | `all runs about 18 s` | The rest of all runs that were started together |
 
-In a terminal, `lnxdev-cli status` shows the same status, and [`lnxdev-cli use`](device-locks.md#use-from-a-terminal) reserves a device or a project for a command. How to find all programs and read their status is in [Find Them](../workspace.md#find-them).
+In a terminal, `lnxdev-cli status` shows the same status, and [`lnxdev-cli use`](device-locks.md#use-from-a-terminal) reserves a device or a project for a command. How to find all programs and read their status is in [Find Them](../workspace.md#check-the-status).
 
 ### Read a Stored Log
 
