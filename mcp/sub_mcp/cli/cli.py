@@ -7,6 +7,7 @@
   config [options]         settings of connected devices, and the checklist
   install [NAME ...]       programs that Ubuntu does not have, such as ESP-IDF and the PCB tools
   server ACTION            state, restart, or log of the Main MCP
+  project ACTION           put the source of the target board into Git: state, init, or clone
   issues                   look for new GitHub issues now, instead of waiting for cron
   patch ACTION             show, approve, or reject patches
   report FORMAT [RUN_ID]   a report as HTML or Word
@@ -29,6 +30,7 @@ OTHERS = {  # each has its own options
     "config": "main_mcp.make_config",
     "install": "sub_mcp.cli.install_tools",
     "server": "sub_mcp.cli.service",
+    "project": "sub_mcp.cli.project",
     "issues": "pipeline_runner.issues",
     "patch": "pipeline_runner.patch_cli",
     "report": "pipeline_runner.documents",

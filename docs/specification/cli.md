@@ -41,6 +41,7 @@ You ask the AI agent, and it calls the tool. A [GitHub issue](../tools/repeat-te
 | [`lnxdev-cli config`](#lnxdev-cli-config) | Settings of connected devices, and the checklist |
 | [`lnxdev-cli install`](#lnxdev-cli-install) | Programs that Ubuntu does not have, such as ESP-IDF and the PCB tools |
 | [`lnxdev-cli server state`, `restart`, `log`](#lnxdev-cli-server) | The Main MCP as a service |
+| **[`lnxdev-cli project`](#lnxdev-cli-project)** | Puts the source of the target board into Git |
 | [`lnxdev-cli issues`](../tools/repeat-tests.md) | Looks for new GitHub issues now, instead of waiting for `cron` |
 | [`lnxdev-cli patch`](#lnxdev-cli-patch) | Shows, [approves](../code-modification/approval.md#approve-a-patch), and rejects patches. Only you may do this |
 | **[`lnxdev-cli publish`](#lnxdev-cli-publish)** | Sends stored results to GitHub, so that the site shows them. Nothing runs again |
@@ -175,6 +176,18 @@ The Main MCP starts by itself with the server, and again when it stops. These ar
 | `lnxdev-cli server state` | Does it run, and does it start by itself? |
 | `lnxdev-cli server restart` | Restarts it, for example after a change of `lock_dir`. While a job uses something, it refuses with the exit code `2` and names the job |
 | `lnxdev-cli server log` | Its last 50 messages; `-n 200` or `--lines 200` for more |
+
+### lnxdev-cli project
+
+The source of the target board is in `~/workspace/project-main`. It needs Git for [Source Changes](../code-modification/source-changes.md) and for [patches](../code-modification/patch.md) on a branch:
+
+| Command | What it does |
+|---|---|
+| **`state`** | Is it in Git, who commits, and where is it pushed? Changes nothing |
+| **`init`** | Makes a Git repository of the files that are there. It is only on this server; nothing goes to GitHub |
+| `clone <address>` | Gets your source from GitHub. Files that were there are moved to `project-main-before-<time>`, never deleted |
+
+`init` and `clone` ask for your name and e-mail address if Git does not know them, and set them only for this project. They end with the exit code `2` while a job uses something.
 
 ### lnxdev-cli publish
 

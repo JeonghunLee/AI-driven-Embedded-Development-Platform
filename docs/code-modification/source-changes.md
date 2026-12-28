@@ -44,6 +44,9 @@ flowchart LR
 
 The name says **that** something was changed. The record says **what**.
 
+!!! tip "The source is not in Git yet?"
+    Run the task `Server: Project: Create Git`, or [`lnxdev-cli project init`](../specification/cli.md#lnxdev-cli-project). It stays on this server.
+
 ## Look at the Changes
 
 <br/>
