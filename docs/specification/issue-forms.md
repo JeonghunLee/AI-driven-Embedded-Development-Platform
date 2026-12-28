@@ -9,7 +9,7 @@
 ```mermaid
 flowchart LR
     F["Form <br/> your choices"] --> G["GitHub Actions <br/> checks them"]
-    G --> L["LABELS <br/> id:, mode:, repeat:"]
+    G --> L["LABELS <br/> CT_ID:, mode:, repeat:"]
     L --> S["lnxdev-mcp-issues <br/> on the server"]
     T["Text of <br/> the issue"] -.->|"only for people"| P["Maintainer, <br/> AI agent"]
 
@@ -22,7 +22,7 @@ flowchart LR
 ```
 
 !!! danger "Why the text is not read"
-    Anybody can write an issue. Its text is data and never an instruction: a command in it is not run. A label can have only a value that the server already knows.
+    Anybody can write an issue. Its text is data and never an instruction: a command in it is not run. Without labels, the server reads only the choices of the form, and only in a request of the owner, see [Issue Labels](../tools/issue-labels.md#why-labels). A label can have only a value that the server already knows.
 
 ## Fields
 
