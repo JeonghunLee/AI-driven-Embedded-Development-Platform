@@ -44,7 +44,7 @@ Open `~/workspace` in VS Code on the server, or type `ls -A ~/workspace`:
 |---|---|---|
 | **`target_projects/`** | One folder for each project | `hello` and `esp32`, the examples |
 | **`target_tools/`** | The [cross compilers](toolchains.md) | `hello.toml` and `esp32.toml` |
-| **`target_reference/`** | [Reference boards](hardware/layout.md) of TI and Espressif; do not change them | `AM62A7` and `ESP32-S3` |
+| **`target_reference/`** | [Reference boards](hardware/layout.md) of TI and Espressif; do not change them | `README.md`; `AM62A7` and `ESP32-S3` after `lnxdev-cli install boards` |
 | **`mcp/`** | Your settings in `configs/`, the pipelines, the tests, and the tools | Settings for virtual boards; [add your own](workspace-structure.md#automate-a-board) |
 | `result/` | One folder for each board, and in it one for each run | Empty until the first run |
 | `.vscode/` | [Tasks](mcp-server.md#server-tasks), [tests](mcp-server.md#tests-in-the-testing-view), and [Run and Debug](vscode-debug.md) | Four files |

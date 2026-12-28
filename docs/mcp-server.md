@@ -300,7 +300,7 @@ The same installation in a terminal, without VS Code. You clone this repository 
 |---|---|
 | Installs the server | In `~/.local/share/lnxdev-mcp`, with its commands in `~/.local/bin` |
 | Creates the workspace | With the example firmware `hello` and `esp32` in `target_projects/`, and the files of `mcp/` in this repository. An update replaces only files that nobody has changed on the server |
-| Writes `.vscode/` of the workspace | The [tasks](#server-tasks) and the [Testing view](#tests-in-the-testing-view). A file that you have changed is kept |
+| Writes `.vscode/` of the workspace | Four files: the [tasks](#server-tasks), the [Testing view](#tests-in-the-testing-view), [Run and Debug](#run-and-debug), and the [extensions](vscode-debug.md#extensions). A file that you have changed is kept |
 | Creates `devices.toml` and `server.toml` | Only if there is no `devices.toml`; `~/.config/lnxdev-mcp/devices.toml` is a link to it. If you have deleted the workspace, both are made again |
 | **Starts the Main MCP** | As the service `lnxdev-main_mcp` of your account; `systemd` restarts it when it is dead. With `--no-service` it is not started |
 
@@ -582,8 +582,9 @@ What shall be installed?
 
    1  Packages: gtkwave fio (asks for your password)
    2  fasthenry, fastcap, pcb-python: lnxdev-cli install copper (230 MB)
-   3  idf.py: lnxdev-cli install esp-idf (5 GB, about 4 minutes)  (only if you want it)
-   4  wifisniffer: lnxdev-cli install wifi-sniffer (20 MB, only the source)  (only if you want it)
+   3  Linux for ARM64: lnxdev-cli install linux-board (15 MB)  (only if you want it)
+   4  idf.py: lnxdev-cli install esp-idf (5 GB, about 4 minutes)  (only if you want it)
+   5  wifisniffer: lnxdev-cli install wifi-sniffer (20 MB, only the source)  (only if you want it)
 
 Numbers such as "1 3", Enter for 1 to 2, 0 for nothing:
 ```
@@ -592,6 +593,7 @@ Numbers such as "1 3", Enter for 1 to 2, 0 for nothing:
 
 | Only if you want it | It becomes `MISSING`, and Enter installs it too |
 |---|---|
+| Linux for ARM64 | When a virtual board with Linux is in your settings, such as `BD-Sim-Linux` |
 | ESP-IDF | When an ESP32 is in your [settings](workspace-structure.md#automate-a-board), also a virtual one |
 | Wi-Fi sniffer, GNU Radio, openEMS, Xyce | Never: choose its number |
 

@@ -143,17 +143,20 @@ if [[ ! -e "$esp32" ]]; then
     cp -r "$root/target_projects/esp32/." "$esp32/"
     echo "   target_projects/esp32 has the firmware of the ESP32, the ESP32-S3, and the virtual ESP32."
 fi
-if [[ -d "$workspace/mcp/tools/boards" && ! -e "$workspace/target_reference" ]]; then  # their folder until v0.21.0
-    mv "$workspace/mcp/tools/boards" "$workspace/target_reference"
-    echo "   mcp/tools/boards is now target_reference."
-fi
+mkdir -p "$workspace/target_reference"  # designs of other companies, such as those of TI and Espressif: lnxdev-cli install boards
+for old in "$workspace"/mcp/tools/boards/*; do  # their folder until v0.21.0
+    if [[ -e "$old" && ! -e "$workspace/target_reference/${old##*/}" ]]; then
+        mv "$old" "$workspace/target_reference/"
+        echo "   mcp/tools/boards/${old##*/} is now in target_reference."
+    fi
+done
+rmdir "$workspace/mcp/tools/boards" 2>/dev/null || true  # only when it is empty
 for name in wifisniffer linux-arm64; do  # the same: they run on a board, so they are no tools
     if [[ -d "$workspace/mcp/tools/$name" && ! -e "$workspace/target_projects/$name" ]]; then
         mv "$workspace/mcp/tools/$name" "$workspace/target_projects/$name"
         echo "   mcp/tools/$name is now target_projects/$name."
     fi
 done
-mkdir -p "$workspace/target_reference"  # designs of other companies, such as those of TI and Espressif: lnxdev-cli install boards
 cp "$root/target_reference/README.md" "$workspace/target_reference/"
 mkdir -p "$workspace/target_tools"  # the cross compilers, and for each project a file with their paths
 for file in "$root"/target_tools/*.toml; do
