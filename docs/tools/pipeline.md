@@ -31,7 +31,7 @@ flowchart LR
     subgraph REQ["REQUEST: one of these"]
         RA["AI Agent <br/> through SSH"]
         RG["GitHub Issue <br/> label pipeline:PL-hello"]
-        RP["Pipeline command <br/> lnxdev-pipeline run PL-hello"]
+        RP["Command, comes last <br/> lnxdev-pipeline run PL-hello"]
     end
     RA & RG & RP --> MAIN["MAIN MCP <br/> registers the job, <br/> gives the board"]
     MAIN -.- SUB["Sub MCPs <br/> left out here"]
@@ -257,7 +257,7 @@ step hot-spots --profile 3
 | **`report`** | Yes | Where to report besides the result folder, see [Reports](#reports) |
 | `directory` | Yes | Where the script starts |
 | `timeout_seconds` | Yes | Limit of the whole script, 3600 by default |
-| `device` | No | The board under test. `lnxdev-pipeline` and `delegate_work` lock it; before `run_pipeline`, the agent locks it |
+| `device` | No | The board under test. `delegate_work` locks it; before `run_pipeline`, the agent locks it |
 | `boards` | No | Other boards that the same firmware is meant for, such as `["BD-B"]`. `-b BD-B` chooses one. Only list boards with the same chip and the same wiring |
 | `firmware` | No | ELF file for `step flash` and for the symbols of GDB |
 | `uses` | No | Instruments that the script uses besides the power supply of the board; the run locks them |
@@ -382,7 +382,7 @@ test = { boot = { expect = "tick" } }
 | Setting | Meaning |
 |---|---|
 | **`directory`** | Where the commands run |
-| `device` | The board under test. `lnxdev-pipeline` and `delegate_work` lock it; before `run_pipeline`, the agent locks it |
+| `device` | The board under test. `delegate_work` locks it; before `run_pipeline`, the agent locks it |
 | `boards` | Other boards that the same firmware is meant for; `-b` chooses one |
 | `firmware` | ELF file that is flashed after the `deploy` steps |
 | `build`, `deploy`, `test` | Named steps of the stage; they run in this order, and the first failure ends the run |

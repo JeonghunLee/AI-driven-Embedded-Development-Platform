@@ -170,17 +170,17 @@ The rules are in [BOARD_ID, HW_ID, and DV_ID](#board_id-hw_id-and-dv_id).
 
 <br/>
 
-```bash
-lnxdev-board-test run "DV-*"          # all checks of all designs
-lnxdev-board-test run "DV-ERC-*"      # only one kind
-lnxdev-pipeline run PL-PCB-Check      # circuit diagram, layout, simulation, tracks, files for the factory; with a small filter
-lnxdev-pipeline run PL-PCB-AM62A7     # the same way with a real board, the one of TI for the AM62A7
-lnxdev-pipeline run PL-PCB-ESP32S3    # and with a small one, that of Espressif for the ESP32-S3
-lnxdev-pipeline run PL-FPGA-Check     # the logic of an FPGA, from the inside to the outside
-```
+| The AI agent calls | What it checks |
+|---|---|
+| **`run_test("DV-*")`** | All checks of all designs |
+| `run_test("DV-ERC-*")` | Only one kind |
+| **`run_pipeline("PL-PCB-AM62A7")`** | Circuit diagram, layout, simulation, tracks, and files for the factory, with a real board: the one of TI for the AM62A7 |
+| `run_pipeline("PL-PCB-ESP32S3")` | The same with a small board, that of Espressif for the ESP32-S3 |
+| `run_pipeline("PL-PCB-Check")` | The same with a small filter |
+| `run_pipeline("PL-FPGA-Check")` | The logic of an FPGA, from the inside to the outside |
 
 !!! note "Only when you name them"
-    `lnxdev-board-test run` without an ID runs the tests of boards, `CT-*`. A [GitHub issue](../tools/repeat-tests.md#five-forms) starts all checks of one `HW_ID`, with the form **Hardware Request**, or `PL-PCB-Check`, `PL-PCB-AM62A7`, `PL-PCB-ESP32S3`, and `PL-FPGA-Check` with the form **Pipeline Request**.
+    A [GitHub issue](../tools/repeat-tests.md#five-forms) starts all checks of one `HW_ID`, with the form **Hardware Request**, or `PL-PCB-Check`, `PL-PCB-AM62A7`, `PL-PCB-ESP32S3`, and `PL-FPGA-Check` with the form **Pipeline Request**.
 
 | Where | What |
 |---|---|
@@ -221,8 +221,9 @@ sudo apt install --no-install-recommends kicad ngspice gerbv
 bash scripts/setup_pcb_tools.sh                     # FastHenry, FastCap, and the symbols of KiCad; one minute
 bash scripts/setup_pcb_tools.sh boards              # the reference boards of TI and Espressif, 180 MB
 bash scripts/setup_pcb_tools.sh gnuradio openems    # large: 2.3 GB and 2.6 GB
-lnxdev-board-test run "DV-*"
 ```
+
+Then the AI agent checks all designs with `run_test("DV-*")`.
 
 !!! info "Nothing changes in the system"
     `scripts/setup_pcb_tools.sh` needs no `sudo`. It puts everything into `mcp/tools`, and you remove a program by deleting its folder there.

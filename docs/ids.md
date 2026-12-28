@@ -136,7 +136,7 @@ flowchart LR
     | Started by | What happens |
     |---|---|
     | `delegate_work`, `collect_logs` | Wait in the line of the board |
-    | `lnxdev-pipeline`, `lnxdev-board-test` | Wait only with `--wait <seconds>`, otherwise they are refused |
+    | `lnxdev-pipeline`, `lnxdev-board-test` | Wait only with `--wait <seconds>`, [behind all others](tools/device-locks.md#commands-come-last), otherwise they are refused |
     | A GitHub issue | See [GitHub Issue-driven Workflow](tools/repeat-tests.md) |
 
 The folder of a job has only files, and the files of each repetition start with its number:
@@ -250,14 +250,14 @@ The name of a test starts with its kind:
 | ID | Defined in | Run it | Label of an issue | Published results |
 |---|---|---|---|---|
 | **ISSUE_ID** | GitHub gives the number | The label `test:repeat` starts what the issue asks for | - | A comment in the issue |
-| **PIPELINE_ID** | The folder in `mcp/pipeline_runner/` | `lnxdev-pipeline run PL-hello` | `pipeline:` | [Pipeline Results](tests/pipeline-results.md) |
-| **CI_ID** | `mcp/pipeline_runner/ci_cd_ids.toml` | `lnxdev-pipeline run CI-HELLO-001` | `ci:` | [CI/CD Results](tests/ci-cd-results.md) |
-| **CD_ID** | The same file | `lnxdev-pipeline run CD-HELLO-001` | `cd:` | [CI/CD Results](tests/ci-cd-results.md) |
-| **CT_ID** | The marker of a test in `mcp/pytest/` | `lnxdev-board-test run CT-UART-001` | `id:` | [CT Results](tests/pytest-results.md) |
-| **HW_ID** | `mcp/pipeline_runner/hw_ids.toml` | With its tests: `lnxdev-board-test run "DV-*"`, or `lnxdev-pipeline run PL-PCB-Check` | `hw:` | [Hardware Results](tests/hardware-results.md) |
+| **PIPELINE_ID** | The folder in `mcp/pipeline_runner/` | `run_pipeline("PL-hello")` | `pipeline:` | [Pipeline Results](tests/pipeline-results.md) |
+| **CI_ID** | `mcp/pipeline_runner/ci_cd_ids.toml` | `build_project("CI-HELLO-001")` | `ci:` | [CI/CD Results](tests/ci-cd-results.md) |
+| **CD_ID** | The same file | `run_pipeline("CD-HELLO-001")` | `cd:` | [CI/CD Results](tests/ci-cd-results.md) |
+| **CT_ID** | The marker of a test in `mcp/pytest/` | `run_test("CT-UART-001")` | `id:` | [CT Results](tests/pytest-results.md) |
+| **HW_ID** | `mcp/pipeline_runner/hw_ids.toml` | With its tests: `run_test("DV-*")`, or `run_pipeline("PL-PCB-Check")` | `hw:` | [Hardware Results](tests/hardware-results.md) |
 | **BOARD_ID** | `mcp/configs/devices.toml`; for a board that you do not have or that is not built yet, `board` in `hw_ids.toml` | - | - | [All Servers](tests/remote-server.md) |
 | **RUN_ID** | The server gives it at the start | Returned by `run_test`, `run_pipeline`, `build_project`, and `delegate_work` | - | Its own page |
-| **DV_ID** | The marker of a test in `mcp/pytest/` | `lnxdev-board-test run DV-ERC-001` | With its `HW_ID` | [Hardware Results](tests/hardware-results.md) |
+| **DV_ID** | The marker of a test in `mcp/pytest/` | `run_test("DV-ERC-001")` | With its `HW_ID` | [Hardware Results](tests/hardware-results.md) |
 | **BUG_ID** | Written after the analysis of a failed `CT_ID` or `DV_ID` | `report_bug`, `get_bugs` | `bug:` | [Patch Results](tests/patch-results.md); the answer to an issue names it |
 | **PATCH_ID** | Written for a `BUG_ID` | `propose_patch`, `apply_patch`, `update_patch`; for you, `lnxdev-patch` | `patch:`, to test it again | [Patch Results](tests/patch-results.md) |
 

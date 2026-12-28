@@ -39,8 +39,9 @@ flowchart LR
 
 ```bash
 sudo apt install iverilog
-lnxdev-board-test run "DV-RTL-*"
 ```
+
+Then the AI agent simulates with `run_test("DV-RTL-*")`.
 
 !!! example "Screen: a simulated PWM"
     The picture of `DV-RTL-001`.

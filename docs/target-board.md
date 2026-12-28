@@ -111,7 +111,7 @@ config:
     curve: step
 ---
 flowchart LR
-    A1["1. AI AGENT <br/> lnxdev-pipeline <br/> run PL-hello"]
+    A1["1. AI AGENT <br/> run_pipeline <br/> PL-hello"]
     M1["2. MAIN MCP <br/> reserves the board <br/> status: pipeline"]
     subgraph Run["PIPELINE RUNNER: no AI, no MCP in between"]
         CI["3. CI <br/> build"] --> CD["4. CD <br/> deploy, flash"] --> CT["5. CT <br/> UART, then <br/> SSH, GDB"]
@@ -141,7 +141,7 @@ flowchart LR
 | Step | What happens |
 |---|---|
 | **2** | Only one run can have the board. Another agent sees who uses it and when the run usually ends |
-| **3, 4** | Only for a new build. With `--continuous`, the same build is only tested again |
+| **3, 4** | Only for a new build. With `continuous`, the same build is only tested again |
 | 5 | The UART comes first, because it also works when the network does not. `get_job_status` shows the current run and step |
 | 6 | The board is also released when the pipeline fails or is stopped |
 | **7** | The agent reads one report and analyzes only what failed |

@@ -10,7 +10,7 @@
 flowchart LR
     subgraph START["WHO STARTS IT"]
         A["AI Agent <br/> run_test"]
-        T["Terminal <br/> lnxdev-board-test"]
+        T["Terminal, comes last <br/> lnxdev-board-test"]
         I["GitHub issue <br/> ISSUE_ID"]
         P["Pipeline <br/> PIPELINE_ID"]
     end

@@ -96,7 +96,7 @@ The limits for `CT-BENCH-*` belong to the board, in [`devices.toml`](../tools/de
 
 | Step | What you do | What it tells |
 |---|---|---|
-| 1 | `lnxdev-board-test run CT-UART-002 -m hil -n 20 --approved` | How often the letters are wrong |
+| 1 | `run_test("CT-UART-002", fixture_mode="hil", repeat=20)` | How often the letters are wrong |
 | 2 | Measure the time of one bit, as `CT-UART-005` does with its fixture | At 115200 baud, one bit is 8.68 us long. More than 3 % away is the clock of the firmware |
 | 3 | Compare the bytes on the wire with the bytes in the log | Right on the wire, wrong in the log: the receiver or the cable. Wrong on the wire: the firmware |
 | 4 | Set a breakpoint in the function that sends, with [GDB](../tools/serial-and-gdb.md#gdb) | Whether the data was wrong before it was sent |
@@ -130,7 +130,7 @@ For your own combination, write a fixture: [Structure of a Fixture](../test-fram
     Connect ground first, and check the voltage of the pin. Do not stop the processor with JTAG while you measure a time: the signal would stop as well.
 
 !!! warning "Try the same build first"
-    Run the failed test again with the same `CD_ID` and commit. A failure that comes only sometimes needs many runs: `lnxdev-board-test run CT-UART-003 -m hil -n 100 --approved`.
+    Run the failed test again with the same `CD_ID` and commit. A failure that comes only sometimes needs many runs: `run_test("CT-UART-003", fixture_mode="hil", repeat=100)`.
 
 !!! danger "These steps change the board"
     A flash, a reset, and a stop with GDB need the approval of the user on a real board. The virtual boards do not.

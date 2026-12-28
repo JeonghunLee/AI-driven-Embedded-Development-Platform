@@ -145,6 +145,8 @@ They use the installed server. Run them in the window **on the server**:
 | `Pipeline: List` | Shows the [pipelines](tools/pipeline.md) and their steps | `lnxdev-pipeline list` |
 | **`Pipeline: Run`** | Asks for a pipeline and the number of runs, and runs it | `lnxdev-pipeline run PL-hello` |
 
+`Board Test: Run` and `Pipeline: Run` are commands, so they [come last](tools/device-locks.md#commands-come-last): they stop when an AI agent or a GitHub issue needs their board.
+
 ### Documentation Tasks
 
 Run them in any window, also on Windows. They need the packages of `requirements.txt` in `.venv`:

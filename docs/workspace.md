@@ -195,7 +195,7 @@ Everything that belongs to a board has **the same name** after its [two letters]
 | 5 | Instruments, and their combination with interfaces | `mcp/pytest/test_equipments/`, `mcp/pytest/fixtures/` |
 | **6** | **Build, flash, and test** | `mcp/pipeline_runner/PL-<name>/`, with `PL-<name>.toml` and `PL-<name>.sh`, see [Pipeline Runner](tools/pipeline.md#configure) |
 | 7 | Tests in Python, if texts and limits are not enough | `mcp/pytest/test_cases/`, see [Pytest](pytest_framework.md) and [Fixtures](test-framework/fixtures.md#add-your-own) |
-| 8 | Run it and read the report | `lnxdev-pipeline run PL-<name>`, then `result/<BOARD_ID>/<RUN_ID>/` |
+| 8 | Run it and read the report | `run_pipeline("PL-<name>")`, then `result/<BOARD_ID>/<RUN_ID>/` |
 
 The log of its Target Board MCP is in `mcp/sub_mcp/boards/BD-<name>/`.
 
@@ -295,7 +295,7 @@ The Main MCP starts them, so you never type their names. The part after `sub_mcp
     |---|---|
     | **Add a board** | `[devices.BD-<name>]` in `mcp/configs/devices.toml`, see [where the name is set](#automate-a-board) |
     | **Add an instrument** | `[equipment.<name>]` in `mcp/configs/pytest.test_equipments.<name>.toml` |
-    | **Use a board** | Run its pipeline, such as `lnxdev-pipeline run PL-ESP32`. `device` in the settings of the pipeline names the board |
+    | **Use a board** | Run its pipeline, such as `run_pipeline("PL-ESP32")`. `device` in the settings of the pipeline names the board |
     | See what is in use | `lnxdev-main_mcp status` |
 
 ### Find Them
