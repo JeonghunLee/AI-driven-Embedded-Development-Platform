@@ -55,6 +55,7 @@ class Bug:
     found_by: str
     found: str
     patches: list[str] = field(default_factory=list)
+    runs_of: dict[str, int] = field(default_factory=dict)  # how often each test ran in this job; empty in older records
 
 
 @dataclass
@@ -114,6 +115,7 @@ class Records:
             bug = Bug(
                 self._new("BG", chosen[0].split("-")[1]), "open", title, chosen, worst["mode"], run_id, worst["failed"],
                 worst["failed"] + worst["passed"], root_cause, references, commit, issue, agent, _now(),
+                runs_of={name: tests[name]["failed"] + tests[name]["passed"] for name in chosen},
             )  # fmt: skip
             self._save(bug)
         return bug
@@ -213,8 +215,8 @@ class Records:
                 raise ToolError(f"{run_id} has not run {name} in the mode {bug.mode}, in which {bug.bug_id} was found.")
             if test["failed"]:
                 raise ToolError(f"{name} has failed in {test['failed']} runs of {run_id}, so {bug.bug_id} is not fixed. Reject the patch and propose another one.")
-            if test["passed"] < bug.runs:
-                raise ToolError(f"{name} has passed only {test['passed']} times in {run_id}. {bug.bug_id} was found in {bug.runs} runs, so repeat it as often.")
+            if test["passed"] < (runs := bug.runs_of.get(name, bug.runs)):
+                raise ToolError(f"{name} has passed only {test['passed']} times in {run_id}. {bug.bug_id} was found in {runs} runs, so repeat it as often.")
 
     def _builds(self, run_id: str) -> set[str]:
         """Return which builds the runs of a job have used, such as CI-HELLO-001@6a48ae7."""
@@ -242,7 +244,11 @@ class Records:
                 raise ToolError(f"{run_id} has tested {build}, which is the build with {bug.bug_id}. Build the changed source first.")
             if commit and COMMIT.fullmatch(source) and not _same(source, commit):
                 raise ToolError(f"{run_id} has tested {build}, not the commit {commit}.")
-            if COMMIT.fullmatch(source) and self._pages and not _contains(self._pages.parent, source, patch):
+            try:
+                patched = not COMMIT.fullmatch(source) or not self._pages or _contains(self._pages.parent, source, patch)
+            except subprocess.TimeoutExpired as exc:
+                raise ToolError(f"Git did not answer in {exc.timeout:g} s, so it is not known whether {source} has {patch.patch_id}. Try again.") from exc
+            if not patched:
                 raise ToolError(f"{patch.patch_id} is not in the commit {source} that {run_id} has tested. If the change became another one, propose it.")
         return ", ".join(sorted(builds))
 

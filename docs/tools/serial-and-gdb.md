@@ -166,6 +166,14 @@ OpenOCD connects a debug probe, such as an ESP-Prog or a J-Link, with the JTAG o
 | Breakpoints | `break`, `tbreak`, `hbreak`, `watch`, `rwatch`, `awatch`, `delete` |
 | Run | `continue`, `step`, `next`, `stepi`, `nexti`, `finish`, `until`, `advance` |
 
+The short forms work as well, such as `bt`, `f`, `l`, `p`, `b`, `c`, `s`, and `n`.
+
+| Limit | Value |
+|---|---|
+| `firmware` | Absolute path of the ELF file that is running, for its symbols |
+| `commands` | 1 to 50 |
+| `timeout_seconds` | Up to 60, `10` if not set. Then the firmware is stopped, and the answer says so |
+
 Other commands are refused, because GDB can also run programs and write files on the server.
 
 !!! danger "GDB can change a device"

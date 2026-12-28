@@ -21,6 +21,12 @@ def test_short_and_long_are_the_same(short, long):
     assert options(*short) == options(*long) != options()
 
 
+@pytest.mark.parametrize("wrong", ["nan", "inf", "-1", "soon"])
+def test_a_waiting_time_that_never_ends_is_refused(wrong):
+    with pytest.raises(SystemExit):
+        options("--wait", wrong)
+
+
 def test_defaults_and_dangerous_options():
     default = options()
     assert (default.repeat, default.minutes, default.interval, default.wait) == (None, None, 0, 0)

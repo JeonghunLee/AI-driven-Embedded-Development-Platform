@@ -3,6 +3,8 @@
 from collections.abc import Callable
 from dataclasses import dataclass
 
+from mcp.server.mcpserver.exceptions import ToolError
+
 CFSR, HFSR, MMFAR, BFAR = 0xE000ED28, 0xE000ED2C, 0xE000ED34, 0xE000ED38
 
 EXCEPTIONS = {2: "NMI", 3: "HardFault", 4: "MemManage", 5: "BusFault", 6: "UsageFault"}
@@ -70,16 +72,19 @@ def _find_frame(stack: list[int], lr: int, cfsr: int) -> dict[str, int] | None:
 
 def decode(registers: dict[str, int], read_words: Callable[[int, int], list[int]]) -> CrashDump:
     """Describe the state of a paused processor. read_words may return fewer words than requested."""
-    cfsr, hfsr = read_words(CFSR, 2)
+    flags = read_words(CFSR, 2)
+    if len(flags) < 2:
+        raise ToolError("The fault registers cannot be read. Is this a Cortex-M3, M4, or M7, and is it paused?")
+    cfsr, hfsr = flags
     exception = registers["xpsr"] & 0x1FF
     crashed = exception in FAULTS
     stack = read_words(registers["sp"], STACK_WORDS)
 
     address = None
     if cfsr & BFARVALID:
-        [address] = read_words(BFAR, 1)
+        address = next(iter(read_words(BFAR, 1)), None)
     elif cfsr & MMARVALID:
-        [address] = read_words(MMFAR, 1)
+        address = next(iter(read_words(MMFAR, 1)), None)
 
     frame = None
     if not crashed:

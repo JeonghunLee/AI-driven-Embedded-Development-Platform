@@ -14,6 +14,7 @@ import sys
 import tempfile
 import time
 import urllib.request
+from collections import deque
 from collections.abc import Iterable
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
@@ -37,7 +38,7 @@ from sub_mcp.local_llm.work import describe_problems
 PLACE = "db-branch"  # in "report" of a pipeline
 API = "https://api.github.com"
 FOLDER = "docs/tests"  # as in AI-driven-CI-CT
-SERVER_FILE = "server.json"  # in the folder of each server: what the page Results by Server shows
+SERVER_FILE = "server.json"  # in the folder of each server: what its page below All Servers shows
 PATCH_FILE = "patches.json"  # next to it: the page Patch Results shows it
 SETTINGS = "settings"  # next to it: the settings files, without private values
 MOST_REPORTS = 1000  # on one branch; then the server takes the next free number, so that no branch grows without end
@@ -46,6 +47,7 @@ MOST_IMAGES, IMAGE_BYTES = 60, 1_000_000
 REPORT_DEPTH = 3  # docs/tests/<server>/<RUN_ID>.json; the files of the steps are one folder below
 MOST_TESTS = 300  # with a log and a JSON file of their own
 MOST_LOGS, LOG_LINES, LINE_CHARACTERS = 40, 300, 300  # the end of each log; the server keeps all of it
+MORE_LINES = 2000  # read before the end: a secret of several lines, such as a key, is only found with its first line
 ATTEMPTS = 6  # other servers may take the same free number at the same time
 GIT_SECONDS = 120
 PAGE_SECONDS = 420  # until GitHub has built the site again; it usually needs one or two minutes
@@ -204,7 +206,7 @@ def public_logs(results: ResultFolder, reports: list[PipelineReport]) -> dict[st
         for path in run_files(results.path / repetition, "*.log"):
             if path in of_tests and path.name not in steps:
                 continue  # see public_tests
-            lines = _lines(path)
+            lines, before = _lines(path)
             if len(logs) == MOST_LOGS:
                 break
             if not any(line.strip() for line in lines):
@@ -212,20 +214,27 @@ def public_logs(results: ResultFolder, reports: list[PipelineReport]) -> dict[st
                     continue
                 lines = ["This step has printed nothing."]
             title = _file_name(path.relative_to(results.path).as_posix())
-            logs[title.replace("/", "-")] = (title, _public_text(lines))
+            logs[title.replace("/", "-")] = (title, _public_text(lines, before))
     return logs
 
 
-def _lines(log: Path) -> list[str]:
-    return re.sub(r"\x1b\[[0-9;?]*[A-Za-z]", "", log.read_text(encoding="utf-8", errors="replace")).splitlines()
+def _lines(log: Path) -> tuple[list[str], int]:
+    """Return the end of a log, and how many lines are before it. A log of a night can be too large for the memory."""
+    with log.open(encoding="utf-8", errors="replace") as file:
+        end, number = deque(maxlen=LOG_LINES + MORE_LINES), 0
+        for line in file:
+            end.append(line)
+            number += 1
+    lines = re.sub(r"\x1b\[[0-9;?]*[A-Za-z]", "", "".join(end)).splitlines()
+    return lines, number - len(end)
 
 
-def _public_text(lines: list[str]) -> str:
+def _public_text(lines: list[str], before: int = 0) -> str:
     """Return the end of a log without internal details."""
     lines = [re.sub(r"\bb(['\"])(?:(?!\1).)*\\x.*?\1", "<bytes>", line) for line in lines]  # can be addresses of other devices
     text = [re.sub(r"[^\t\x20-\x7e\xa0-\uffff]", "?", line)[:LINE_CHARACTERS] for line in redact("\n".join(lines)).split("\n")]
     if len(text) > LOG_LINES:
-        text = [f"... the first {len(text) - LOG_LINES} lines are only on the server", *text[-LOG_LINES:]]
+        text = [f"... the first {before + len(text) - LOG_LINES} lines are only on the server", *text[-LOG_LINES:]]
     return "\n".join(text) + "\n"
 
 
@@ -246,7 +255,7 @@ def public_tests(data: dict, run: Path, details: bool) -> dict[str, str]:
         entry = data["tests"][name]
         if details and (log := test_file(run, name, ".log")):
             entry["log"] = log.name
-            files[log.name] = _public_text(_lines(log))
+            files[log.name] = _public_text(*_lines(log))
         entry["json"] = path.name
         files[path.name] = json.dumps(public | {"log": entry.get("log", "")}, indent=2) + "\n"
     return files

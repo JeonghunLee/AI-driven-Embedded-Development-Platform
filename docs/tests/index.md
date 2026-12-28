@@ -12,7 +12,7 @@
 
 | Page | Shows |
 |---|---|
-| **[Results by Server](remote-server.md)** | One page for each server, with all kinds of results below as tabs, and what the server is: operating system, boards, equipment, and programs |
+| **[All Servers](remote-server.md)** | Each server with its DB Branch. One page for each server, with all kinds of results below as tabs, and what the server is: operating system, boards, equipment, and programs |
 | **[Pipeline Results](pipeline-results.md)** | Several steps in order, such as build, flash, and test, by `PIPELINE_ID` |
 | **[CI/CD Results](ci-cd-results.md)** | Builds and what is on the boards, by `CI_ID` and `CD_ID` |
 | **[CT Results](pytest-results.md)** | Tests of a board and its instruments with Pytest, by `CT_ID` |
@@ -75,13 +75,13 @@ The answer to an issue also has **Request Latency** after the environment: how l
     |---|---|
     | **GitHub Issue** | What a request on GitHub has started |
     | **Local ... Result** | What was started on a server, in the next two tables |
-    | **Continuous ...** | The state today, one row for each ID |
+    | **Continuous ...** | Statistics of all jobs, kept simple: how often each ID has run, and its latest result |
     | **Recent ...** | The latest 30 |
     | **Explanations** | The terms, the DB Branch, and the server: closed boxes that open with a click, because the tables come first |
 
     **All tables have their columns in the same order**, so you find a value in the same place:
-    `BOARD_ID` → the other IDs → Mode → Result → how many runs → Date, Total Time → **Server, DB Branch** → **Log, JSON**. Two links share one column, so the tables fit on the page, and the files are always in the last one.
-    Only a table of GitHub issues begins with the number of the issue, and a table of patches with the `PATCH_ID`.
+    **Date, Total Time** → `BOARD_ID` → the other IDs → Mode → Result → how many runs → **DB Branch** → **Log, JSON**. Each server has its own DB Branch, and [All Servers](remote-server.md) shows which one. The files are always in the last column.
+    The newest row is at the top. If a GitHub issue has asked for the job, its number is below the date; there is no column of its own for it. A table of patches has the `PATCH_ID` after the date.
 
 ??? tip "Two ways to the same results"
     **By kind:** the pages Pipeline, CI/CD, CT, Patch, and Hardware Results show all servers together. **By server:** its page shows only its own results, and you change the kind with the tabs.
@@ -148,13 +148,13 @@ What a job stores on the branch, in `docs/tests/<server>/`:
 |---|---|
 | `<RUN_ID>.md` | **Report**: the result page |
 | `<RUN_ID>.json` | **JSON**: the summary of the report, for programs |
-| `<RUN_ID>/*.svg` | **Captures**: the pictures of the last run |
-| `<RUN_ID>/*.log` | **Log**: the related logs of the last run and of the first failed run, the last 300 lines of each. Only with `publish_details = true` |
+| `<RUN_ID>/*.svg` | **Captures**: the pictures of the last run, at most 60, each up to 1 MB |
+| `<RUN_ID>/*.log` | **Log**: the related logs of the last run and of the first failed run, the last 300 lines of each, at most 40 logs. Only with `publish_details = true` |
 | `<RUN_ID>/*.json` | **JSON** of each step of the last run: its result, its time, and its tests |
-| `<RUN_ID>/run-*-test-<CT_ID>.log`, `.json` | **Log and JSON of each `CT_ID` and `DV_ID`** of the last run, also when several of them ran in one step. The log only with `publish_details = true` |
+| `<RUN_ID>/run-*-test-<CT_ID>.log`, `.json` | **Log and JSON of each `CT_ID` and `DV_ID`** of the last run, also when several of them ran in one step, at most 300 tests. The log only with `publish_details = true` |
 | `settings/` | The [settings files](remote-server.md#saved-settings) and own pipelines of the server, without private values |
 | `patches.json` | The [patches](patch-results.md) of the project, never with the change itself |
-| `server.json` | What the server says about itself, see [Results by Server](remote-server.md) |
+| `server.json` | What the server says about itself, shown on its page in [All Servers](remote-server.md) |
 
 ??? info "Log and JSON on a result page"
     A **log** is what a step or a test has written, such as the output of pytest or the text of the USB-UART. It shows why a run has failed. The **JSON** has the same numbers as the page, in a form that a program can read. **Every table with results links both**, and so do the details of each test. `9 Logs` means that the job has several: it leads to the table with the log of each test or step. **Each `CT_ID` and `DV_ID` has its own two files.** Results until v0.17.0 link those of the step that has run the test. The JSON of the whole job is in the summary.
@@ -182,7 +182,7 @@ What a job stores on the branch, in `docs/tests/<server>/`:
 
 | Behavior | Detail |
 |---|---|
-| The site | Is built again after every job, from the latest release and all DB Branches; this needs one or two minutes |
+| The site | With `site` in `[db_branch]`, it is built again after every job, from the latest release and all DB Branches; this needs one or two minutes |
 | Comment in an issue | Waits until the page can be opened, and then links to it |
 | GitHub cannot be reached | The result of the pipeline stays the same, and the report is in `result/<BOARD_ID>/<RUN_ID>` as always |
 

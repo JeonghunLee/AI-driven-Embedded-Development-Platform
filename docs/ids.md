@@ -255,7 +255,7 @@ The name of a test starts with its kind:
 | **CD_ID** | The same file | `lnxdev-pipeline run CD-HELLO-001` | `cd:` | [CI/CD Results](tests/ci-cd-results.md) |
 | **CT_ID** | The marker of a test in `mcp/pytest/` | `lnxdev-board-test run CT-UART-001` | `id:` | [CT Results](tests/pytest-results.md) |
 | **HW_ID** | `mcp/pipeline_runner/hw_ids.toml` | With its tests: `lnxdev-board-test run "DV-*"`, or `lnxdev-pipeline run PL-PCB-Check` | `hw:` | [Hardware Results](tests/hardware-results.md) |
-| **BOARD_ID** | `mcp/configs/devices.toml`; for a board that you do not have or that is not built yet, `board` in `hw_ids.toml` | - | - | [Results by Server](tests/remote-server.md) |
+| **BOARD_ID** | `mcp/configs/devices.toml`; for a board that you do not have or that is not built yet, `board` in `hw_ids.toml` | - | - | [All Servers](tests/remote-server.md) |
 | **RUN_ID** | The server gives it at the start | Returned by `run_test`, `run_pipeline`, `build_project`, and `delegate_work` | - | Its own page |
 | **DV_ID** | The marker of a test in `mcp/pytest/` | `lnxdev-board-test run DV-ERC-001` | With its `HW_ID` | [Hardware Results](tests/hardware-results.md) |
 | **BUG_ID** | Written after the analysis of a failed `CT_ID` or `DV_ID` | `report_bug`, `get_bugs` | `bug:` | [Patch Results](tests/patch-results.md); the answer to an issue names it |

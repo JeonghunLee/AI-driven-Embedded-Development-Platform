@@ -152,7 +152,7 @@ The local LLM is not an MCP server. It is the Sub Agent of the AI agents, and th
 | **`model`** | required | Any model that `ollama list` shows; one call can name another |
 | `url` | `http://127.0.0.1:11434` | Address of Ollama, on this or another machine |
 | `context_tokens` | `8192` | Input and answer together; more needs more GPU memory |
-| `timeout_seconds` | `300` | Longest time for one job |
+| `timeout_seconds` | `300` | Longest time for one job, without the time in the queue |
 | `parallel_jobs` | `1` | Jobs that run at the same time; Ollama also needs `OLLAMA_NUM_PARALLEL` and enough GPU memory |
 | `queue` | `"fifo"` | `"fifo"`: in the order of the requests. `"priority"`: high, then normal, then low |
 | `queue_limit` | `3` | With this many waiting jobs, new ones are refused and the agent does the work itself |

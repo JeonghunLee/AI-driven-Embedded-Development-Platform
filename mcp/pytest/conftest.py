@@ -25,6 +25,7 @@ MODES = ("mock", "hil")
 FIELDS = ("test_id", "category", "fixture_mode")
 RESULT = pytest.StashKey["CTResultRecorder"]()
 RESULTS = pytest.StashKey[list]()
+REPORTED = pytest.StashKey[dict]()  # what is already in RESULTS of this test
 LEFT_OUT = pytest.StashKey[list]()  # tests of a group that cannot run now, and why
 registry: dict[str, dict] = {}  # FIXTURE_META of each file in fixtures/
 single_parts: dict[str, dict] = {}  # PARTS of single_parts.py: what a test can use without a fixture
@@ -160,6 +161,9 @@ def pytest_runtest_makereport(item, call):
     marker = item.get_closest_marker("ct")
     if not marker or report.when == "teardown" and report.passed or report.when == "setup" and report.passed:
         return
+    if report.when == "teardown" and (earlier := item.stash.get(REPORTED, None)):  # one result for each test, with both reasons
+        earlier["status"], earlier["output"] = "FAIL", "\n\n".join(filter(None, (earlier["output"], _output(report))))
+        return
     result, meta = item.stash.get(RESULT, CTResultRecorder()), parts_of(marker.kwargs, registry, single_parts)
     item.config.stash[RESULTS].append(
         {
@@ -179,6 +183,7 @@ def pytest_runtest_makereport(item, call):
             "output": _output(report),
         }
     )
+    item.stash[REPORTED] = item.config.stash[RESULTS][-1]
 
 
 def _output(report: pytest.TestReport) -> str:

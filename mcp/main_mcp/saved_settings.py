@@ -5,8 +5,10 @@ has a line such as "# private: serial", and the restored server asks for it.
 """
 
 import json
+import os
 import re
 import sys
+import tempfile
 import tomllib
 from pathlib import Path
 
@@ -236,8 +238,8 @@ def restore(files: dict[str, str], ports: dict[str, str], write: bool) -> list[s
 
 
 def _write(path: Path, content: bytes) -> None:
-    """Write a file that only this account can read."""
+    """Write a file that only this account can read, without a moment in which it is incomplete: the server reads it at any time."""
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.touch(mode=0o600)
-    path.chmod(0o600)
-    path.write_bytes(content)
+    with tempfile.NamedTemporaryFile(dir=path.parent, delete=False) as file:
+        file.write(content)
+    os.replace(file.name, path)

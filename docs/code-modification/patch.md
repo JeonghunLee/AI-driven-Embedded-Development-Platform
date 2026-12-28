@@ -40,7 +40,7 @@ flowchart LR
 |---|---|
 | **proposed** | Waits for your approval |
 | **approved** | May be applied. The history of the patch says when and on which branch this was done |
-| **verified** | Has passed CI, CD, and CT, with a [build that has the patch](approval.md#what-the-server-checks) |
+| **verified** | The tests of the bug have passed, each at least as often as it ran before, with a [build that has the patch](approval.md#what-the-server-checks) |
 | **rejected** | Not approved, or it has not helped. It stays, so that nobody tries it again |
 
 ## Tools

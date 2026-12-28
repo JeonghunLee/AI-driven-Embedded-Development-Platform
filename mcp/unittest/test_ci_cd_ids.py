@@ -4,6 +4,7 @@ import json
 import shutil
 import subprocess
 import sys
+import threading
 
 import pytest
 from mcp.server.mcpserver.exceptions import ToolError
@@ -81,7 +82,7 @@ def test_ci_keeps_builds_and_cd_goes_back(server, tmp_path):
     second = commit(tmp_path, "two")
     server("CI-APP-001")
     builds = tmp_path / "result" / "sim-1" / "builds" / "CI-APP-001"
-    assert sorted(path.name for path in builds.iterdir()) == sorted([".lock", first, second])
+    assert sorted(path.name for path in builds.iterdir()) == sorted([".lock", ".replace", first, second])
 
     commit(tmp_path, "too long")
     [report] = server("CI-APP-001", 1)  # the check fails, so nothing is kept
@@ -95,6 +96,14 @@ def test_ci_keeps_builds_and_cd_goes_back(server, tmp_path):
     assert f"on the board: CI-APP-001@{first}" in max((tmp_path / "result").glob("sim-1/*-CD-APP-001*/report.md")).read_text()
     assert "no passed build of 0000000" in server("CD-APP-001@0000000", 2)
     assert "is not a build" in server("CD-APP-001@../../x", 2)
+
+
+def test_a_stopped_run_does_not_build_next_to_another_one(server, tmp_path):
+    builds, stop = Builds(tmp_path), threading.Event()
+    with builds.building("CI-APP-001", stop) as first:
+        stop.set()
+        with builds.building("CI-APP-001", stop) as second:
+            assert first and not second
 
 
 def test_names_of_builds(server, tmp_path):

@@ -203,6 +203,8 @@ def profiler_failure(profiler: str, failure: str, profile: list[str]) -> str:
 
 def _read_with(command: list[str]) -> str:
     process = subprocess.run(command, stdin=subprocess.DEVNULL, capture_output=True, text=True, errors="replace", timeout=60)
+    if process.returncode and not process.stdout.strip():
+        print(f"{command[0]} could not read the profile: {process.stderr.strip()[-300:]}", file=sys.stderr)  # stdout carries the MCP protocol
     return process.stdout
 
 

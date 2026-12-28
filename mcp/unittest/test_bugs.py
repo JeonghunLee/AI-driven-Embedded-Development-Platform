@@ -117,6 +117,17 @@ def test_from_a_failure_to_a_verified_patch(records, tmp_path):
         records.propose_patch("BG-UART-001", "x", DIFF, "claude")
 
 
+def test_each_test_of_a_bug_has_its_own_number_of_runs(records, tmp_path):
+    failed = job(tmp_path, "first", -5, CT_UART_001=(0, 1), CT_UART_002=(9, 1))
+    bug = report(records, failed)
+    assert bug.runs_of == {"CT-UART-001": 1, "CT-UART-002": 10}
+    patch = records.propose_patch(bug.bug_id, "Wait", DIFF, "claude")
+    records.update_patch(patch.patch_id, "approved", "", "", "", "claude")
+    with pytest.raises(ToolError, match="CT-UART-002 has passed only 1 times .* found in 10 runs"):
+        records.update_patch(patch.patch_id, "verified", "", job(tmp_path, "short", 1, CT_UART_001=(1, 0), CT_UART_002=(1, 0)), "", "claude")
+    records.update_patch(patch.patch_id, "verified", "", job(tmp_path, "good", 2, CT_UART_001=(1, 0), CT_UART_002=(10, 0)), "", "claude")
+
+
 def test_the_page_tells_what_the_test_checks(records, tmp_path, monkeypatch):
     monkeypatch.setattr("pipeline_runner.bugs.tests_folder", lambda: Path(__file__).parents[1] / "pytest")
     bug = report(records, job(tmp_path, "first", CT_UART_003=(0, 1)), cause="First line | with a bar\nSecond line")

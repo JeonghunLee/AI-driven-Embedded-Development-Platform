@@ -6,7 +6,7 @@
     **GTKWave** shows the signals of a **simulation**, so that you can zoom and measure times. It also opens the recordings of an oscilloscope or a logic analyzer, because they are `.vcd` files as well.
     [Hardware Verification](overview.md) · [RTL Verification](rtl.md) · [Test Equipment](../test-framework/test-equipment.md)
 
-Tests with an oscilloscope, a logic analyzer, or a simulation save two files for each waveform in the folder of the job:
+Tests with an oscilloscope, a logic analyzer, or a simulation save two files for each waveform in the folder of the job. The tool `capture_waveform` saves `.csv`, `.mat`, and `.vcd` in `result/<BOARD_ID>/captures/`, and an `.svg` only if the signal changes. For a test:
 
 | File | Shows | Open it with |
 |---|---|---|

@@ -51,7 +51,7 @@
 
 | Part | State | Tried with |
 |---|---|---|
-| **[Results by Server](../tests/remote-server.md)**, with a tab for each kind of result | Works | The results of Server-JH. With several servers only in the tests |
+| **[All Servers](../tests/remote-server.md)**, with a tab for each kind of result | Works | The results of Server-JH. With several servers only in the tests |
 | [Pipeline Results](../tests/pipeline-results.md), [CI/CD Results](../tests/ci-cd-results.md), [CT Results](../tests/pytest-results.md), [Patch Results](../tests/patch-results.md), and [Hardware Results](../tests/hardware-results.md) | Works | The results of Server-JH |
 
 ## Boards and Instruments

@@ -16,6 +16,7 @@ from main_mcp.process_name import show_command
 from sub_mcp.local_llm.local_llm import run_task
 from sub_mcp.local_llm.work_queue import Ticket, ticket
 
+GIT_SECONDS = 600  # a push can be large, or run checks before
 TITLE = re.compile(r"(?:feat|fix|docs|refactor|test|chore): \S.{0,90}")
 TITLE_TASK = (
     "Write the title of this pull request. Reply with one line in the form <type>: <summary>, at most 70 characters. "
@@ -28,9 +29,10 @@ SUMMARY_TASK = (
 
 
 def git(*arguments: str, directory: Path | None = None) -> str:
-    result = subprocess.run(
-        ["git", *arguments], cwd=directory, stdin=subprocess.DEVNULL, capture_output=True, text=True
-    )
+    try:
+        result = subprocess.run(["git", *arguments], cwd=directory, stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=GIT_SECONDS)
+    except subprocess.TimeoutExpired:
+        raise ToolError(f"git {arguments[0]} did not end in {GIT_SECONDS} s, so it was stopped.") from None
     if result.returncode:
         raise ToolError(f"git {arguments[0]} failed: {result.stderr.strip()[-500:]}")
     return result.stdout.strip()

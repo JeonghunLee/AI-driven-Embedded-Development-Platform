@@ -217,6 +217,8 @@ def check(item: Item) -> str:
         return OK if not item.allowed or item.allowed() else NO_PERMISSION
     except OSError:
         return NO_PERMISSION
+    except subprocess.TimeoutExpired:  # one program that hangs does not end the whole list
+        return MISSING
 
 
 def checklist() -> list[Row]:

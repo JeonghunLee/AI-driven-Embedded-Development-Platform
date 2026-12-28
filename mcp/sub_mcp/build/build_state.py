@@ -26,7 +26,7 @@ def source_state(directory: Path) -> str | None:
         state.update(git("diff", "HEAD", "--binary", "--no-ext-diff", "--submodule=diff", "--", *SOURCE))
         for name in git("-C", str(top), "ls-files", "--others", "--exclude-standard", "-z", "--", *SOURCE).split(b"\0")[:-1]:
             info = (top / name.decode(errors="surrogateescape")).lstat()
-            state.update(name + f" {info.st_size} {info.st_mtime_ns}\n".encode())
+            state.update(name + f" {info.st_size} {info.st_mtime_ns} {info.st_ctime_ns}\n".encode())
     except (OSError, subprocess.SubprocessError):
         return None
     return state.hexdigest()

@@ -51,7 +51,7 @@ flowchart LR
 | **`statistics`** | Table | `runs`, `failed_runs`, `failure_percent`, the range `lowest_percent` to `highest_percent` with 95% confidence, and `failures_by_step` |
 | `interval_seconds` | Number | Pause between two runs |
 | `failed_runs` | List | Numbers of the runs that failed |
-| `tests` | Table | For each `CT_ID` or `DV_ID`: `mode`, how often it `passed`, `failed`, and was `skipped`, `seconds` of the last run, and `values` with the smallest, largest, and last number |
+| `tests` | Table | For each `CT_ID` or `DV_ID`, and each other test in a JUnit file, by its class and name, such as `uart.echo`: `mode`, how often it `passed`, `failed`, and was `skipped`, `seconds` of the last run, and `values` with the smallest, largest, and last number |
 
 !!! info "Stopped jobs and older results"
     A run that was stopped is not counted, so its time is only in its own report, `run-00x-report.json`. Results until v0.15.0 have no total time.
@@ -173,7 +173,7 @@ ls ~/workspace/result/<BOARD_ID>/<RUN_ID>/run-037-*                        # eve
 
 | File | Fields |
 |---|---|
-| `result/<BOARD_ID>/bugs/<BUG_ID>/bug.json` | `bug_id`, `state`, `title`, `test_ids`, `mode`, `run_id`, `failed`, `runs`, `root_cause`, `references`, `commit`, `issue`, `found_by`, `found`, `patches` |
+| `result/<BOARD_ID>/bugs/<BUG_ID>/bug.json` | `bug_id`, `state`, `title`, `test_ids`, `mode`, `run_id`, `failed`, `runs`, `root_cause`, `references`, `commit`, `issue`, `found_by`, `found`, `patches`, and `runs_of`: how often each test ran in this job |
 | `result/<BOARD_ID>/patches/<PATCH_ID>/patch.json` | `patch_id`, `bug_id`, `state`, `summary`, `diff`, `proposed_by`, `history`, `approved`, `verified_run`, `commit`, `tested` (the build that has passed), and a copy of the bug: `bug`, `mode`, `tests`, `root_cause`, `references`, `issue`, `failed_run` |
 
 !!! info "Older results"

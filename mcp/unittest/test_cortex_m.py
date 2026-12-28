@@ -1,5 +1,8 @@
 """Fault decoding for states that the example firmware does not reach."""
 
+import pytest
+from mcp.server.mcpserver.exceptions import ToolError
+
 from sub_mcp.debug.cortex_m import BFAR, CFSR, MMFAR, decode
 
 SP = 0x2000FF00
@@ -18,6 +21,14 @@ def test_finds_the_frame_above_registers_pushed_by_the_handler():
         assert dump.fault_frame["pc"] == "0x00000234"
         assert dump.fault_flags[0].startswith("DIVBYZERO")
         assert dump.fault_address is None
+
+
+def test_registers_that_cannot_be_read():
+    registers = {"sp": SP, "lr": 0xFFFFFFF9, "pc": 0x100, "xpsr": 0x01000005}
+    with pytest.raises(ToolError, match="cannot be read"):
+        decode(registers, lambda address, count: [0] if address == CFSR else [])
+    dump = decode(registers, lambda address, count: [1 << 9 | 1 << 15, 0] if address == CFSR else [])
+    assert dump.crashed and dump.fault_address is None and dump.stack == []
 
 
 def test_jump_without_the_thumb_bit():

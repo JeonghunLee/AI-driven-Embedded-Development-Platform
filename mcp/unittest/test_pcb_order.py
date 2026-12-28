@@ -116,6 +116,7 @@ def test_state(manufacturer, run):
 @pytest.mark.parametrize("answer, reason", [
     ((200, {"Status": "error", "ErrorText": "wrong size"}), "refused: wrong size"), ((200, []), "refused: no reason"),
     ((401, {}), "error 401"), ((302, {}), "error 302"), ((200, b"<html>"), "No usable answer"), ((200, {"Status": "ok", "priceList": None}), "no price"),
+    ((200, {"Status": "ok", "priceList": [{"BuildDays": 1}]}), "unknown form"),
 ])  # fmt: skip
 def test_refused(files, manufacturer, run, answer, reason):
     manufacturer[1]["PcbQuotation"] = answer
@@ -144,4 +145,7 @@ def test_wrong_files(files, tmp_path, run):
     assert "must use mm" in run("look", files(board=[("METRIC", "INCH")]))[1]
     (tmp_path / "text.zip").write_text("no ZIP")
     assert "cannot be read" in run("look", tmp_path / "text.zip")[1]
+    with pytest.raises(SystemExit):
+        run("look", files(), "--size", "0x30")
+    assert "smallest_hole 1 mm" in run("look", files(board=[("T1C1.000", "T1C1..0")]))[1]
     assert "PCBWay drills" in run("price", files(board=[("T1C1.000", "T1C0.100")]), *PLACE)[1]

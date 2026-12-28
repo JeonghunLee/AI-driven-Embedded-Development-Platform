@@ -557,7 +557,7 @@ class KernelLog:
 
 @mcp.tool(annotations=ToolAnnotations(read_only_hint=True))
 def get_kernel_log(
-    device: Annotated[str | None, Field(description="A board with ssh or console = 'linux', which needs lock_device. None: this server")] = None,
+    device: Annotated[str | None, Field(min_length=1, description="A board with ssh or console = 'linux', which needs lock_device. None: this server")] = None,
     level: Annotated[Literal["err", "warn", "info"], Field(description="This level and all more important ones")] = "warn",
     limit: Annotated[int, Field(ge=1, le=1000, description="Only the newest ones")] = 100,
 ) -> KernelLog:
@@ -573,7 +573,7 @@ def get_kernel_log(
 
 @mcp.tool(annotations=ToolAnnotations(read_only_hint=True))
 def get_kernel_state(
-    device: Annotated[str | None, Field(description="A board with ssh or console = 'linux', which needs lock_device. None: this server")] = None,
+    device: Annotated[str | None, Field(min_length=1, description="A board with ssh or console = 'linux', which needs lock_device. None: this server")] = None,
 ) -> KernelState:
     """Read the state of the Linux kernel from /proc and /sys: memory, load, temperature, network errors, disk, and USB. Use it after get_kernel_log."""
     return parse_kernel_state(board_job(device, "kernel_state") if device else profiling_job("kernel_state"))

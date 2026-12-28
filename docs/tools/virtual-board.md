@@ -122,7 +122,8 @@ flowchart LR
 | | `BD-Sim-Linux` |
 |---|---|
 | **Works** | `flash_firmware`, `reset_target`, `read_uart_log`, `get_kernel_log`, `step --uart` |
-| **Does not work** | Registers, GDB, crash dump, profile, and SSH |
+| **Not tried** | `run_gdb`: QEMU offers it, but nobody has debugged this Linux yet |
+| **Does not work** | Registers, crash dump, profile, and SSH |
 | **Needs** | `qemu-system-aarch64`, which is in the package `qemu-system-arm` |
 | **Tried** | On 2026-12-27: all seven steps passed, one run. CI does not start this board, because the Linux is not downloaded there |
 

@@ -40,7 +40,7 @@
 <!-- continuous-table -->
 
 ??? info "About this table"
-    One row for each patch, also those of GitHub issues, with its state today. **Log, JSON** is of the job that has verified the patch, or before that of the one that has failed.
+    One row for each patch, also those of GitHub issues, with its state today. The ID leads to the patch below, and the other tables have the logs.
 
 ### Recent Patches
 
