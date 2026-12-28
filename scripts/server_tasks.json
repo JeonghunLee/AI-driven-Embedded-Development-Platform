@@ -56,6 +56,14 @@
             "problemMatcher": []
         },
         {
+            // Before Run and Debug on the virtual board
+            "label": "Project: Build hello",
+            "type": "process",
+            "command": "${userHome}/.local/bin/lnxdev-cli",
+            "args": ["use", "hello", "make", "-C", "${userHome}/workspace/target_projects/hello"],
+            "problemMatcher": []
+        },
+        {
             "label": "Setup: GitHub SSH Key",
             "type": "process",
             "command": "bash",

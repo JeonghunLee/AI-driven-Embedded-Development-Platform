@@ -38,6 +38,7 @@ You ask the AI agent, and it calls the tool. A [GitHub issue](../tools/repeat-te
 | **[`lnxdev-cli run <ID>`](#lnxdev-cli-run)** | Runs an ID. **Not recommended**: use an [MCP tool](#use-an-mcp-tool-instead) or an issue |
 | **`lnxdev-cli status`** | What is in use, who waits, the latest results, and all Sub MCPs |
 | [`lnxdev-cli use <device> <command>`](#lnxdev-cli-use) | Reserves a board, an instrument, or a project while a command runs |
+| [`lnxdev-cli debug <board>`](../vscode-debug.md) | Connects GDB with a board. **You do not type it**: Run and Debug in VS Code starts it |
 | [`lnxdev-cli config`](#lnxdev-cli-config) | Settings of connected devices, and the checklist |
 | [`lnxdev-cli install`](#lnxdev-cli-install) | Programs that Ubuntu does not have, such as ESP-IDF and the PCB tools |
 | [`lnxdev-cli server state`, `restart`, `log`](#lnxdev-cli-server) | The Main MCP as a service |
@@ -155,12 +156,13 @@ Without options, it shows the entries for connected devices and changes nothing.
 
 ### lnxdev-cli install
 
-`lnxdev-cli install` shows the names, and `lnxdev-cli install esp-idf` installs one of them, without `sudo`: ESP-IDF into `target_tools`, the reference boards into `target_reference`, all others into `mcp/tools`:
+`lnxdev-cli install` shows the names, and `lnxdev-cli install esp-idf` installs one of them, without `sudo`: ESP-IDF into `target_tools`, what runs on a board into `target_projects`, the reference boards into `target_reference`, and only tools into `mcp/tools`:
 
 | Name | What it installs | Size |
 |---|---|---|
 | `esp-idf` | ESP-IDF, `esptool`, and QEMU, GDB, and OpenOCD for the ESP32 | 5.5 GB |
 | `wifi-sniffer` | Source of the firmware for an ESP32-S3 that listens to the Wi-Fi of a board. It is not written to a board | 20 MB |
+| `linux-board` | Small Linux for the [virtual ARM64 board](../tools/virtual-board.md) `BD-Sim-Linux` | 15 MB |
 | `copper` | FastHenry, FastCap, and the impedance of tracks | Small |
 | `libraries` | Symbols and footprints of KiCad | 0.4 GB |
 | `boards` | [Reference boards](../hardware/layout.md) of TI and Espressif, into `target_reference` | 180 MB |

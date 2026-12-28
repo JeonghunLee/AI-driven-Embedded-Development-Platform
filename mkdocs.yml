@@ -27,6 +27,7 @@ nav:
       - Setup Linux Server: mcp-server.md
       - Setup GitHub: github-setup.md
       - Check Workspace: workspace.md
+      - Debug in VS Code: vscode-debug.md
   - MCP Architecture:
       - Overview: tools/overview.md
       - Main MCP:
@@ -155,6 +156,7 @@ markdown_extensions:
       emoji_index: !!python/name:material.extensions.emoji.twemoji
       emoji_generator: !!python/name:material.extensions.emoji.to_svg
   - pymdownx.inlinehilite
+  - pymdownx.keys
   - pymdownx.magiclink
   - pymdownx.snippets:
       base_path: ["."]

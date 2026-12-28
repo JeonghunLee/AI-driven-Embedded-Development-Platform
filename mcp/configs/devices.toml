@@ -43,7 +43,7 @@ target = "qemu-mps2-an385"
 # description = "QEMU ESP32"
 # target = "qemu-esp32"
 
-# A virtual ARM64 board with Linux. Requires scripts/setup_linux_board.py.
+# A virtual ARM64 board with Linux. Requires: lnxdev-cli install linux-board
 # [devices.BD-Sim-Linux]
 # description = "QEMU ARM64 board with Linux"
 # target = "qemu-arm64-linux"

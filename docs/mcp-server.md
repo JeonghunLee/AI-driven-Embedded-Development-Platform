@@ -213,6 +213,7 @@ They use the installed server. Run them in the window **on the server**, in whic
 | `Main MCP: Log` | Only shows the last 50 messages of the Main MCP. It starts nothing: the Main MCP starts by itself with the server | `lnxdev-cli server log` |
 | `CLI: List` | Shows all [pipelines](tools/pipeline.md) with their steps, `CI_ID`s, `CD_ID`s, [tests](pytest_framework.md), and your own groups | `lnxdev-cli list` |
 | **`CLI: Run`** | Asks for an ID and the number of runs, and runs it. Tests run without hardware (`mock`). At the end it asks whether to [show the result on GitHub](tests/index.md#send-a-result-later) | `lnxdev-cli run PL-hello` |
+| `Project: Build hello` | Builds the example firmware. [Run and Debug](vscode-debug.md) starts it by itself | `lnxdev-cli use hello make` |
 | `Project: State`, `Create Git`, `Clone from GitHub` | Shows which of your [projects](workspace-structure.md#several-projects) are in Git, puts one there, or [gets another one](specification/cli.md#lnxdev-cli-project) | `lnxdev-cli project` |
 | `Project: Source Changes`, `Changes in a Build` | Shows [what is changed](code-modification/source-changes.md) in the source of a project now, or in a build | `lnxdev-cli patch changes` |
 | `Results: Not on GitHub` | Shows which results are only on this server | `lnxdev-cli publish` |
@@ -220,6 +221,10 @@ They use the installed server. Run them in the window **on the server**, in whic
 | `Patch: List`, `Approve` | Shows the [patches](code-modification/patch.md) that wait, and approves one | `lnxdev-cli patch list` |
 
 `CLI: Run` is a command, so it [comes last](tools/device-locks.md#commands-come-last): it stops when an AI agent or a GitHub issue needs its board. If the board is in use, it says [by whom and since when](specification/cli.md#if-something-is-in-use).
+
+### Run and Debug
+
+The installation also writes a menu for **Run and Debug**: press ++f5++ to stop a test, the virtual board, or a real board at a line of its source. The page [Debug in VS Code](vscode-debug.md) shows it, and the [extensions](vscode-debug.md#extensions) that the window needs.
 
 ### Tests in the Testing View
 
@@ -315,7 +320,7 @@ mv ~/workspace ~/workspace_2        # on the server, while no test is running; t
 Then run `Setup-2: Install on Server`.
 
 !!! warning "Reload the VS Code window of the server"
-    A window that was open before still looks at the old folder: its files are those of `~/workspace_2`, and the **Testing** view stays empty. Press **F1**, and select **Developer: Reload Window**.
+    A window that was open before still looks at the old folder: its files are those of `~/workspace_2`, and the **Testing** view stays empty. Press ++f1++, and select **Developer: Reload Window**.
 
 Take from the old one what you need:
 

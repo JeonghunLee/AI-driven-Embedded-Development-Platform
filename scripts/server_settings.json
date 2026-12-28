@@ -5,6 +5,8 @@
     "python.testing.pytestEnabled": true,
     "python.testing.unittestEnabled": false,
     "python.testing.pytestArgs": ["mcp/pytest/test_cases"],
+    // Breakpoints also in assembler, such as target_projects/hello/hello.s
+    "debug.allowBreakpointsEverywhere": true,
     // Large folders that change often
     "files.watcherExclude": {
         "**/mcp/tools/**": true,

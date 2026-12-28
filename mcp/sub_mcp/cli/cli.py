@@ -4,6 +4,7 @@
   run ID [options]         run a PL-, CI-, CD-, CT-, or DV-ID; the first two letters say what it is
   status                   what is in use, by whom, and the latest results
   use DEVICE COMMAND       reserve a board, an instrument, or a project while a command runs
+  debug BOARD [ELF]        connect GDB with a board; Run and Debug in VS Code starts it
   config [options]         settings of connected devices, and the checklist
   install [NAME ...]       programs that Ubuntu does not have, such as ESP-IDF and the PCB tools
   server ACTION            state, restart, or log of the Main MCP
@@ -28,6 +29,7 @@ NAME = "lnxdev-cli"
 WRONG = 2
 OTHERS = {  # each has its own options
     "config": "main_mcp.make_config",
+    "debug": "sub_mcp.debug.server",
     "install": "sub_mcp.cli.install_tools",
     "server": "sub_mcp.cli.service",
     "project": "sub_mcp.cli.project",

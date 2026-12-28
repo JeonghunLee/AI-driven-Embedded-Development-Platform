@@ -2,10 +2,10 @@
 
 Starts Linux on a virtual ARM64 board (QEMU) and asks it on its UART console, as on a real board: memory, kernel messages, network driver, and the speed of the network.
 
-Make the small Linux once, in the source of this project:
+Make the small Linux once, on the server:
 
 ```bash
-python3 scripts/setup_linux_board.py
+lnxdev-cli install linux-board
 ```
 
 Ask the AI agent to run `PL-Sim-Linux`. In a terminal, where it comes after all agents and issues:

@@ -661,29 +661,30 @@ def waiting_time(text: str) -> float:
     return seconds
 
 
-def _use(arguments: argparse.Namespace) -> int:
+def reserve(device: str, command: list[str], purpose: str, wait: float = 0) -> int:
+    """Run a command while a device or a project is reserved for it. The command has the terminal, or the pipe, of this one."""
     from main_mcp.config import load_config
     from main_mcp.locks import DeviceBusy, LockManager, this_is_a_command, when_free
     from sub_mcp.boards.devices import lock_name
     from sub_mcp.cli.cli_mcp import describe_busy
 
     this_is_a_command(ENDS)  # nobody knows whether it can be stopped: it can be writing the flash
-    name = lock_name(arguments.device)
+    name = lock_name(device)
     if name not in load_config().devices and not name.startswith("project/"):
-        raise SystemExit(f"Unknown device or project {arguments.device!r}.")
-    if not shutil.which(arguments.command[0]):
-        raise SystemExit(f"{arguments.command[0]} was not found.")
+        raise SystemExit(f"Unknown device or project {device!r}.")
+    if not shutil.which(command[0]):
+        raise SystemExit(f"{command[0]} was not found.")
     locks = LockManager(lambda _: None)
     try:
-        when_free(lambda: locks.acquire(name, "terminal", " ".join(arguments.command)[:200], 86400), arguments.wait)
+        when_free(lambda: locks.acquire(name, "terminal", purpose[:200], 86400), wait)
     except DeviceBusy as exc:
-        print(describe_busy(exc, arguments.wait), file=sys.stderr)
+        print(describe_busy(exc, wait), file=sys.stderr)
         return 2
     try:
-        process = subprocess.Popen(arguments.command)
+        process = subprocess.Popen(command)
     except OSError as exc:  # for example a script without its first line #!
         locks.release(name)
-        raise SystemExit(f"{arguments.command[0]} cannot be started: {exc.strerror}") from exc
+        raise SystemExit(f"{command[0]} cannot be started: {exc.strerror}") from exc
     # The command gets Ctrl+C itself. The device must stay registered until it has ended.
     signal.signal(signal.SIGINT, signal.SIG_IGN)
     signal.signal(signal.SIGTERM, lambda *_: process.terminate())
@@ -720,7 +721,7 @@ def main() -> int:
             del arguments.command[0]
         if not arguments.command:
             parser.error("use needs a command")
-        return _use(arguments)
+        return reserve(arguments.device, arguments.command, " ".join(arguments.command), arguments.wait)
     except ToolError as exc:
         print(exc, file=sys.stderr)
         return 2

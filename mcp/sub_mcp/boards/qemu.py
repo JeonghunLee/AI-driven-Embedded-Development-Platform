@@ -53,7 +53,7 @@ def read_firmware(path: Path, target: str) -> bytes:
     try:
         data = path.read_bytes()
     except OSError as exc:
-        raise ToolError(f"Cannot read {path}: {exc.strerror}. On the server: python3 scripts/setup_linux_board.py") from exc
+        raise ToolError(f"Cannot read {path}: {exc.strerror}. On the server: lnxdev-cli install linux-board") from exc
     if data[56:60] != b"ARM\x64" and data[4:8] != b"zimg":  # Image, or a compressed one that starts itself
         raise ToolError(f"{path} is not a kernel for ARM64, such as vmlinuz or Image.")
     if not path.with_name("initrd.gz").is_file():

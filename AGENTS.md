@@ -156,10 +156,11 @@ The projects for the target boards are in `target_projects/`, one folder for eac
 
 ```text
 ~/workspace/
-├── .vscode/                   # tasks.json: VS Code Tasks of the server; settings.json: its tests; written by the installation
+├── .vscode/                   # tasks.json: VS Code Tasks of the server; settings.json: its tests; launch.json: Run and Debug; extensions.json: what they need; written by the installation
 ├── target_projects/           # the projects for the target boards
 │   ├── hello/                 # the example firmware; the project that a pipeline builds without directory
 │   ├── esp32/                 # the firmware of the ESP32, the ESP32-S3, and the virtual ESP32
+│   ├── wifisniffer/           # the firmware of the Wi-Fi sniffer, and linux-arm64/ that of BD-Sim-Linux; only if you install them
 │   ├── <PROJECT>/             # your projects: one folder for each, each a Git repository of its own
 │   └── patch/                 # the patches of all projects; PATCHES.md: one list
 │       └── <PROJECT>/         # <PATCH_ID>.md: bug, tests, and analysis; <PATCH_ID>.diff: the change
@@ -175,7 +176,7 @@ The projects for the target boards are in `target_projects/`, one folder for eac
 │   │   └── examples/          # complete settings for typical servers, one folder for each
 │   ├── pipeline_runner/       # settings for all pipelines, and one folder for each pipeline
 │   │   └── PL-<name>/         # PL-<name>.toml: settings; PL-<name>.sh: steps; README.md
-│   ├── tools/                 # programs of the server, such as KiCad libraries and Pandoc
+│   ├── tools/                 # only tools: programs of the server, such as FastHenry, KiCad libraries, and Pandoc
 │   ├── pytest/                # tests of the boards
 │   │   ├── fixtures/          # combinations of interfaces and instruments
 │   │   ├── test_interfaces/   # communication: uart/, usb/, jtag/, and network/, with mock/ and hil/

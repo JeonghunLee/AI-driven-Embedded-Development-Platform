@@ -45,7 +45,7 @@ A pipeline or `CI_ID` then has `directory = "{project}"`, which is also the defa
 | `mcp` | Settings, pipelines, tools, tests, and the [files of the running MCPs](#files-of-each-mcp) |
 | `programs` | The installed commands, such as `lnxdev-pytest` |
 
-`target_reference/` has no name here: it is always in the workspace.
+`target_reference/` has no name here: it is always in the workspace. `mcp/tools` has **only tools**: what runs on a board is in `target_projects`.
 
 You can add names. They work in `lock_dir`, `result_dir`, `pipelines_dir`, `output_dir`, and the `directory` and each `command` of a pipeline, also in `mcp/pipeline_runner/`. A name can use the names above it.
 
@@ -111,7 +111,7 @@ Each target has its own firmware or application, so each one is a project of its
     | 4 | ESP-IDF, if it is in `mcp/tools` | Move `esp-idf` and `esp-idf-tools` to `target_tools`. Delete `esp-idf-tools/python_env`, and `idf.py`, `esptool`, `openocd-esp32`, `qemu-system-xtensa`, and `xtensa-esp32-elf-gdb` in `mcp/tools`: they have the old paths |
     | 5 | The new files | `Setup-2: Install on Server`. It adds `esp32` and `target_tools/<PROJECT>.toml` |
     | 6 | ESP-IDF again | `lnxdev-cli install esp-idf` makes what step 4 has deleted |
-    | 7 | The reference boards | Nothing: until v0.21.0 they were in `mcp/tools/boards`, and step 5 moves them to `target_reference` |
+    | 7 | What is no tool, but was in `mcp/tools` until v0.21.0 | Nothing: step 5 moves `boards` to `target_reference`, and `wifisniffer` and `linux-arm64` to `target_projects` |
     | 8 | Labels on GitHub, if you use issues | Rename them once, see [Earlier Names](tools/issue-labels.md#earlier-names) |
 
 ## Files of Each MCP

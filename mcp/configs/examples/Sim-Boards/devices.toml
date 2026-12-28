@@ -11,6 +11,6 @@ description = "QEMU ESP32"
 target = "qemu-esp32"
 
 [devices.BD-Sim-Linux]
-# Needs scripts/setup_linux_board.py
+# Needs: lnxdev-cli install linux-board
 description = "QEMU ARM64 board with Linux"
 target = "qemu-arm64-linux"
