@@ -60,7 +60,21 @@ flowchart LR
 |---|---|
 | **1. Install it** into `mcp/tools/` | `~/.local/bin/lnxdev-github-mcp install` |
 | 2. Save a token, if tests start from issues | See [GitHub Token](../github-setup.md#token) |
-| 3. Connect an agent | Like `lnxdev`, with the command `~/.local/bin/lnxdev-github-mcp` |
+| 3. Connect an agent | On your PC, with one of the commands below |
+
+=== "Claude Code"
+
+    ```bash
+    claude mcp add github -- ssh -T dev-server .local/bin/lnxdev-github-mcp
+    ```
+
+=== "Codex"
+
+    ```bash
+    codex mcp add github -- ssh -T dev-server .local/bin/lnxdev-github-mcp
+    ```
+
+`dev-server` is the [name of your server](../mcp-server.md#the-name-dev-server). What the parts mean is in [Setup AI Agents](../agent-setup.md#what-the-entry-means).
 
 Without a token, an agent can still use it: GitHub then asks you to log in with the browser, again after each start.
 

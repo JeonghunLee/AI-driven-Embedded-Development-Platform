@@ -353,13 +353,7 @@ Install the agent first, as in [Setup AI Agents](agent-setup.md). [`dev-server`]
         codex mcp remove lnxdev
         ```
 
-    Codex can also have an entry in `.codex/config.toml` of the project. It has to be the same:
-
-    ```toml
-    [mcp_servers.lnxdev]
-    command = "ssh"
-    args = ["-T", "dev-server", ".local/bin/lnxdev-agent_mcp"]
-    ```
+    What the entry means, and in which files it can be, is in [Setup AI Agents](agent-setup.md#what-the-entry-means).
 
 The [GitHub MCP](tools/github-mcp.md#setup) is a second entry, also through SSH. Agents need it only to read and write issues.
 

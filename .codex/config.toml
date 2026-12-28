@@ -1,3 +1,7 @@
 [mcp_servers.lnxdev]
-command = "wsl.exe"
-args = ["-d", "Ubuntu", "--cd", "~", "--", ".local/bin/lnxdev-agent_mcp"]
+command = "ssh"
+args = ["-T", "dev-server", ".local/bin/lnxdev-agent_mcp"]
+
+[mcp_servers.github]
+command = "ssh"
+args = ["-T", "dev-server", ".local/bin/lnxdev-github-mcp"]
