@@ -195,8 +195,8 @@ The server uses it for these five things, and nothing else:
 
 | When | What it does on GitHub | Permission |
 |---|---|---|
-| Every 10 minutes | Looks for issues with the label `test:repeat` | Issues: read |
-| A test starts and ends | Changes the label to `test:running`, then to `test:passed`, `needs-agent`, or `test:error` | **Issues: write** |
+| Every 10 minutes | Looks for issues with the label `test:start` | Issues: read |
+| A test starts and ends | Changes the label to `test:running`, then to `test:passed`, `test:failed`, or `test:error` | **Issues: write** |
 | The test has ended | Writes the result as a comment | **Issues: write** |
 | The report is ready | Pushes it to the [DB Branch](tests/index.md#db-branches) | **Contents: write** |
 | After the push | Asks GitHub to build the result site again | **Contents: write** |
@@ -236,7 +236,7 @@ So give it only the two permissions and an expiration date. Without `[db_branch]
 | Action | Everybody | With write access to the repository | With your token |
 |---|---|---|---|
 | Write an issue or a comment | Yes, as themselves | Yes, as themselves | Yes, **in your name** |
-| Add `test:repeat`, which **starts a test on your server** | No | Yes, as themselves | Yes, **in your name** |
+| Add `test:start`, which **starts a test on your server** | No | Yes, as themselves | Yes, **in your name** |
 | Change files of the repository | No | Yes, as themselves | Yes, **in your name**, if it has **Contents** |
 
 **An issue of the owner starts by itself**: if it is made with one of the forms, GitHub adds the label. An issue of anybody else starts nothing until a maintainer adds it. With the label, the server runs only what [`[issues]`](#server) allows. With `hil = true`, that can also be your real board.
@@ -384,18 +384,18 @@ read -rsp "Token: " token && printf '%s\n' "$token" > "$file"; unset token
 
 ### Labels
 
-Create these in **your repository → Issues → Labels → New label**. GitHub creates all others by itself from the forms: `id:`, `pipeline:`, `ci:`, `cd:`, `commit:`, `board:`, `hw:`, `patch:`, `bug:`, `mode:`, `repeat:`, `interval:`, and `server:`.
+Create these in **your repository → Issues → Labels → New label**. GitHub creates all others by itself from the forms: `CT_ID:`, `PIPELINE_ID:`, `CI_ID:`, `CD_ID:`, `commit:`, `BOARD_ID:`, `HW_ID:`, `PATCH_ID:`, `BUG_ID:`, `mode:`, `repeat:`, `interval:`, and `server:`.
 
 | Label | Needed for |
 |---|---|
-| **`test:repeat`** | Starts the tests. GitHub adds it to a request of the owner; for all others, a maintainer adds it |
-| `test:running`, `test:passed`, `needs-agent`, `test:error` | The server shows the state |
+| **`test:start`** | Starts the tests. GitHub adds it to a request of the owner; for all others, a maintainer adds it |
+| `test:running`, `test:passed`, `test:failed`, `test:error` | The server shows the state |
 | `ct-request`, `pl-request`, `ci-cd-request`, `hw-request`, `pt-request` | All requests from each form |
 
 The meaning of each one is in [GitHub Issue-driven Workflow](specification/issue-forms.md#labels).
 
 !!! danger "Labels start programs on your server"
-    Everybody with triage access can add them. Never add `test:repeat` to an issue template: then anyone could start the tests.
+    Everybody with triage access can add them. Never add `test:start` to an issue template: then anyone could start the tests.
 
 ### Server
 
@@ -467,8 +467,8 @@ The server creates the [DB Branch](tests/index.md#db-branches) for the results b
 <br/>
 
 1. Open a [new issue](https://github.com/JeonghunLee/AI-driven-Embedded-Development-Platform/issues/new/choose) with the form **CT Request**, and choose `CT-UART-001`, and `mock`.
-2. Look at the issue: GitHub has written the title and the labels `id:CT-UART-001`, `mode:mock`, and `repeat:…`.
-3. GitHub adds the label **`test:repeat`** within a minute, if you are the owner of the repository. Otherwise a maintainer adds it. A [first answer](tools/repeat-tests.md#every-request-gets-an-answer) says which of both.
+2. Look at the issue: GitHub has written the title and the labels `CT_ID:CT-UART-001`, `mode:mock`, and `repeat:…`.
+3. GitHub adds the label **`test:start`** within a minute, if you are the owner of the repository. Otherwise a maintainer adds it. A [first answer](tools/repeat-tests.md#every-request-gets-an-answer) says which of both.
 4. Wait up to 10 minutes. If the server is busy, a [waiting message](tools/repeat-tests.md#the-server-is-busy) says so. The label changes to `test:running`, then to `test:passed`, and a comment shows the result.
 
 | Problem | Look at |

@@ -53,7 +53,7 @@ push = false            # true: also push the branch; needs commit = true
 [github]
 toolsets = ["issues"]   # add "pull_requests" to use pull requests as well
 
-# Repeat a pipeline for GitHub issues labeled test:repeat and pipeline:<name>. Used by lnxdev-mcp-issues.
+# Repeat a pipeline for GitHub issues labeled test:start and PIPELINE_ID:<name>. Used by lnxdev-mcp-issues.
 # "pipelines" can also have a CI_ID or CD_ID, such as "CI-HELLO-001"; a CD_ID with a real board also needs hil = true.
 # Pipelines listed here run without further approval, so list only those that may.
 # [issues]

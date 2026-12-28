@@ -9,7 +9,7 @@ body:
       value: |
         **HW = Hardware design, BD = Board, DV = Design Verification.** An `HW_ID` is one version of a design, a PCB or the logic of an FPGA. It belongs to a `BOARD_ID`, the whole board. Each check of a design is a `DV_ID`.
 
-        **An issue of the owner of this repository starts by itself.** All others wait until a maintainer has read them and adds the label `test:repeat`. Then the server runs **all checks of this design**, a PCB or the logic of an FPGA, and answers here with a link to the result, its pictures, and its logs. For all steps from the circuit diagram to the files for the factory, use the PL Request with `PL-PCB-Check`.
+        **An issue of the owner of this repository starts by itself.** All others wait until a maintainer has read them and adds the label `test:start`. Then the server runs **all checks of this design**, a PCB or the logic of an FPGA, and answers here with a link to the result, its pictures, and its logs. For all steps from the circuit diagram to the files for the factory, use the PL Request with `PL-PCB-Check`.
 
         The checks read the files of the design in this repository. For a test of a **real board**, use the CT Request.
 

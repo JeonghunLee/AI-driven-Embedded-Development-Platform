@@ -74,7 +74,7 @@ mcp.run("stdio")
 
 @pytest.fixture
 def run(tmp_path):
-    def _run(labels, settings="", state="test:repeat"):
+    def _run(labels, settings="", state="test:start"):
         (tmp_path / "github.log").write_text("")
         (tmp_path / "labels.json").write_text(json.dumps([state, *labels]))
         server = tmp_path / "tools" / "github-mcp-server"
@@ -137,9 +137,9 @@ def updates(folder):
 
 
 def test_failures_are_counted(run, tmp_path):
-    output, edits, [comment] = run(["pipeline:flaky"])
-    assert output == "#7: needs-agent\n"
-    assert edits == [["pipeline:flaky", "test:running"], ["needs-agent", "pipeline:flaky"]]
+    output, edits, [comment] = run(["PIPELINE_ID:flaky"])
+    assert output == "#7: test:failed\n"
+    assert edits == [["PIPELINE_ID:flaky", "test:running"], ["test:failed", "PIPELINE_ID:flaky"]]
     assert "2 of 6 runs failed: 33.3% (95% confidence: 9.7% to 70%)" in comment
     assert "| `test.unit` | 4 | 2 | 0 |" in comment
     assert "10.1.2.3" not in comment and "ERROR" not in comment  # details stay on the server
@@ -149,14 +149,14 @@ def test_failures_are_counted(run, tmp_path):
 
 
 def test_an_issue_that_runs_again_loses_its_earlier_result(run):
-    _, edits, _ = run(["pipeline:flaky", "test:passed"])
-    assert edits == [["pipeline:flaky", "test:running"], ["needs-agent", "pipeline:flaky"]]
-    _, edits, _ = run(["pipeline:good", "needs-agent", "test:error"])
-    assert edits[-1] == ["pipeline:good", "test:passed"]
+    _, edits, _ = run(["PIPELINE_ID:flaky", "test:passed"])
+    assert edits == [["PIPELINE_ID:flaky", "test:running"], ["test:failed", "PIPELINE_ID:flaky"]]
+    _, edits, _ = run(["PIPELINE_ID:good", "test:failed", "test:error"])
+    assert edits[-1] == ["PIPELINE_ID:good", "test:passed"]
 
 
 def test_number_of_runs_in_a_label(run):
-    _, _, [comment] = run(["pipeline:good", "repeat:3"])
+    _, _, [comment] = run(["PIPELINE_ID:good", "repeat:3"])
     assert "Pipeline Result: 3 of 3 runs passed" in comment
 
 
@@ -165,21 +165,21 @@ DB_BRANCH = '[db_branch]\nrepository = "owner/name"\nserver = "Server-A"\n'
 
 @pytest.mark.parametrize("labels, settings", [(["server:Server-B"], DB_BRANCH), (["server:Server-A"], "")])
 def test_an_issue_for_another_server_is_left_alone(run, labels, settings):
-    assert run(["pipeline:good", *labels], settings) == ("", [], [])
+    assert run(["PIPELINE_ID:good", *labels], settings) == ("", [], [])
 
 
 def test_issue_for_this_server(run, tmp_path, monkeypatch):
-    _, _, [comment] = run(["pipeline:good", "server:Server-A", "server:Server-B"], DB_BRANCH)
+    _, _, [comment] = run(["PIPELINE_ID:good", "server:Server-A", "server:Server-B"], DB_BRANCH)
     assert "only one label server:<name>" in comment
     monkeypatch.setenv("LNXDEV_MCP_CONFIG", str(tmp_path / "devices.toml"))
-    assert issues.is_for_this_server({"test:repeat"})
-    assert issues.is_for_this_server({"test:repeat", "server:server-a"})  # GitHub ignores the case of a label
-    assert not issues.is_for_this_server({"test:repeat", "server:Server-B"})
+    assert issues.is_for_this_server({"test:start"})
+    assert issues.is_for_this_server({"test:start", "server:server-a"})  # GitHub ignores the case of a label
+    assert not issues.is_for_this_server({"test:start", "server:Server-B"})
 
 
 def test_only_a_test_needs_no_pipeline(run, tmp_path):
     (tmp_path / "pytest").symlink_to(TESTS)
-    output, edits, [comment] = run(["id:CT-UART-001", "mode:mock", "repeat:2", "interval:1"])
+    output, edits, [comment] = run(["CT_ID:CT-UART-001", "mode:mock", "repeat:2", "interval:1"])
     assert "| Pause between runs | 1 s |" in comment
     assert output == "#7: test:passed\n", comment
     assert "2 of 2 runs passed" in comment and "| CT_ID | CT-UART-001 |" in comment and "| **BOARD_ID** | imitated (mock) |" in comment
@@ -200,11 +200,11 @@ description = "New, with the same file"
 based_on = "HW-RTL-PWM-001"
 tests = ["DV-RTL-001", "DV-RTL-002"]
 """)
-    output, edits, [comment] = run(["hw:HW-RTL-PWM-002", "repeat:1"])
+    output, edits, [comment] = run(["HW_ID:HW-RTL-PWM-002", "repeat:1"])
     assert "## Hardware Summary" in comment, comment
     assert "| **HW_ID** | HW-RTL-PWM-002 |" in comment and "of 2 |" in comment and "| DV_ID | DV-RTL-001, DV-RTL-002 |" in comment
     assert list((tmp_path / "result" / "no-board" / "hw").glob("HW-RTL-PWM-002/*/report.json"))
-    _, _, [comment] = run(["hw:HW-RTL-PWM-001"])
+    _, _, [comment] = run(["HW_ID:HW-RTL-PWM-001"])
     assert comment.startswith("# Error: the request was not started") and "| **Reason** | " in comment
 
 
@@ -222,54 +222,54 @@ def test_a_patch_request_runs_what_has_found_the_bug(run, tmp_path):
         bugs.append(records.report_bug("Internal text", folder.name, [], "Internal cause", [f"src/uart.c:{number + 1}"], "", None, "claude"))
     patch = records.propose_patch(bugs[0].bug_id, "Internal fix", "--- a/x\n+++ b/x\n@@ -1 +1 @@\n-old\n+new\n", "claude")
 
-    output, _, [comment] = run([f"patch:{patch.patch_id}"])
+    output, _, [comment] = run([f"PATCH_ID:{patch.patch_id}"])
     assert output == "#7: test:passed\n", comment
     assert "3 of 3 runs passed" in comment and f"| **PATCH_ID** | {patch.patch_id}, proposed |" in comment  # as often as before
     assert "| When it was found | 1 of 3 runs failed |" in comment and "| CT-UART-001 now | 0 of 3 runs failed |" in comment
     assert "**The bug did not appear**" in comment and "Internal" not in comment
     assert records.patch(patch.patch_id).state == "proposed" and records.bug(bugs[0].bug_id).state == "open"
     records.update_patch(patch.patch_id, "approved", "", "", "", "user")
-    _, _, [comment] = run([f"patch:{patch.patch_id}", "repeat:1"])
+    _, _, [comment] = run([f"PATCH_ID:{patch.patch_id}", "repeat:1"])
     assert "An AI agent can now verify the patch" in comment and "1 of 1 runs passed" in comment
     records.update_patch(patch.patch_id, "rejected", "wrong", "", "", "user")
-    assert "was rejected" in run([f"patch:{patch.patch_id}"])[2][0]
+    assert "was rejected" in run([f"PATCH_ID:{patch.patch_id}"])[2][0]
 
-    _, _, [comment] = run([f"bug:{bugs[1].bug_id}"])  # the pipeline runs again, but without this test
+    _, _, [comment] = run([f"BUG_ID:{bugs[1].bug_id}"])  # the pipeline runs again, but without this test
     assert "| PIPELINE_ID | `good` |" in comment and "a test of this bug has not run" in comment
-    assert "not enabled for issues" in run([f"bug:{bugs[2].bug_id}"])[2][0] and not (tmp_path / "secret-ran").exists()
+    assert "not enabled for issues" in run([f"BUG_ID:{bugs[2].bug_id}"])[2][0] and not (tmp_path / "secret-ran").exists()
 
 
 def test_published_details_are_redacted(run):
-    _, _, [comment] = run(["pipeline:flaky"], "publish_details = true")
+    _, _, [comment] = run(["PIPELINE_ID:flaky"], "publish_details = true")
     assert "ERROR <address> in ~/a" in comment and "10.1.2.3" not in comment
 
 
 def test_success_and_busy_device(run, tmp_path, monkeypatch):
-    output, edits, [comment] = run(["pipeline:good"])
-    assert output == "#7: test:passed\n" and edits[-1] == ["pipeline:good", "test:passed"]
+    output, edits, [comment] = run(["PIPELINE_ID:good"])
+    assert output == "#7: test:passed\n" and edits[-1] == ["PIPELINE_ID:good", "test:passed"]
     assert "0 of 6 runs failed: 0%" in comment
 
     monkeypatch.setenv("LNXDEV_MCP_CONFIG", str(tmp_path / "devices.toml"))
     locks = LockManager(lambda _: None)
     locks.acquire("board-a", "codex", "debug", 60)
     locks.acquire(f"pipeline/good in {tmp_path}", "codex", "board-a", 60)
-    output, edits, comments = run(["pipeline:good"])
+    output, edits, comments = run(["PIPELINE_ID:good"])
     assert "waiting" in output and not edits
     [comment] = comments  # so nobody takes a busy server for one that does nothing
     assert "# Waiting: the server is busy" in comment and "| Waiting for | `board-a` |" in comment
     assert comment.count("| Waiting for |") == 1 and "| Used by | a test, just started |" in comment and "codex" not in comment and "debug" not in comment
 
-    output, _, comments = run(["pipeline:good"])
+    output, _, comments = run(["PIPELINE_ID:good"])
     [changed] = updates(tmp_path)  # the same comment, not another one
     assert "waiting" in output and not comments and changed["number"] == 991 and "# Waiting" in changed["body"]
     locks.release("board-a")
     locks.release(f"pipeline/good in {tmp_path}")
 
-    output, edits, [comment] = run(["pipeline:good"])
+    output, edits, [comment] = run(["PIPELINE_ID:good"])
     [changed] = updates(tmp_path)
     assert output == "#7: test:passed\n" and "runs passed" in comment
     assert changed["number"] == 991 and "# Started after a wait of" in changed["body"]
-    run(["pipeline:good"])
+    run(["PIPELINE_ID:good"])
     assert not updates(tmp_path)
 
 
@@ -285,7 +285,7 @@ def test_an_issue_waits_for_the_project(run, tmp_path, monkeypatch):
     monkeypatch.setattr(issues.github, "call", lambda tool, repository, **values: told.append((tool, values)) or {"id": "5", "labels": []})
     built = issues.load_pipelines()[0]["secret"]
     monkeypatch.setattr(issues, "select_pipeline", lambda *_: built)
-    answer = issues.handle(config, 7, {"pipeline:secret"})
+    answer = issues.handle(config, 7, {"PIPELINE_ID:secret"})
     (tmp_path / "go").touch()
     assert user.wait(20) == 0
     assert "waiting" in answer and "locked by terminal" in answer and not (tmp_path / "secret-ran").exists()
@@ -318,13 +318,13 @@ def test_issues_behind_another_one_are_told(run, tmp_path, monkeypatch):
     locks = LockManager(lambda _: None)
     for name in ("runner/issue-runner", "issue/3"):
         locks.acquire(name, "issue-runner", "issue #3", 60)
-    output, edits, [comment] = run(["pipeline:good"])
+    output, edits, [comment] = run(["PIPELINE_ID:good"])
     assert not output and not edits and "| Waiting for | earlier requests: #3 runs now |" in comment
 
 
 def test_main_mcp_keeps_what_github_has_to_get(run, tmp_path, monkeypatch):
     """GitHub only makes the request: the answer is not lost, and an issue never says "running" when nothing runs."""
-    run(["pipeline:good", "repeat:2"])
+    run(["PIPELINE_ID:good", "repeat:2"])
     monkeypatch.setenv("LNXDEV_MCP_CONFIG", str(tmp_path / "devices.toml"))
     main = main_client()
     [job] = main.request("results")["jobs"]
@@ -334,21 +334,21 @@ def test_main_mcp_keeps_what_github_has_to_get(run, tmp_path, monkeypatch):
     assert main.request("issues")["issues"] == []
 
     (tmp_path / "offline").touch()  # GitHub cannot be reached when the runs are finished
-    output, edits, comments = run(["pipeline:good", "repeat:2"])
-    assert "the next start answers" in output and not comments and edits == [["pipeline:good", "repeat:2", "test:running"]]
+    output, edits, comments = run(["PIPELINE_ID:good", "repeat:2"])
+    assert "the next start answers" in output and not comments and edits == [["PIPELINE_ID:good", "repeat:2", "test:running"]]
     [kept] = main.request("issues")["issues"]
     assert kept["number"] == 7 and kept["label"] == "test:passed" and "2 of 2 runs passed" in kept["answer"]
     (tmp_path / "offline").unlink()
-    output, edits, [comment] = run(["pipeline:good"], state="test:running")
+    output, edits, [comment] = run(["PIPELINE_ID:good"], state="test:running")
     assert output == "#7: test:passed, answered later\n" and comment == kept["answer"]
-    assert edits == [["pipeline:good", "test:passed"]] and main.request("issues")["issues"] == []
+    assert edits == [["PIPELINE_ID:good", "test:passed"]] and main.request("issues")["issues"] == []
 
-    issues.register(7, "needs-agent", issues.INTERRUPTED)  # the runner was killed during the runs
-    output, edits, [comment] = run(["pipeline:good"], state="test:running")
-    assert comment == issues.INTERRUPTED and edits == [["needs-agent", "pipeline:good"]]
+    issues.register(7, "test:failed", issues.INTERRUPTED)  # the runner was killed during the runs
+    output, edits, [comment] = run(["PIPELINE_ID:good"], state="test:running")
+    assert comment == issues.INTERRUPTED and edits == [["test:failed", "PIPELINE_ID:good"]]
 
-    issues.register(7, "needs-agent", issues.INTERRUPTED)  # killed before the first run: it simply runs now
-    output, _, [comment] = run(["pipeline:good", "repeat:2"])
+    issues.register(7, "test:failed", issues.INTERRUPTED)  # killed before the first run: it simply runs now
+    output, _, [comment] = run(["PIPELINE_ID:good", "repeat:2"])
     assert output == "#7: test:passed\n" and "2 of 2 runs passed" in comment
 
 
@@ -360,16 +360,16 @@ def test_an_issue_that_an_agent_works_on_waits(run, tmp_path, monkeypatch):
     assert lock_name("issue-7") == "issue/7" and lock_name("issue-x") == "issue-x"
     locks = LockManager(lambda _: None)
     locks.acquire(lock_name("issue-7"), "claude", "analyze", 60)
-    output, edits, comments = run(["pipeline:good"])
+    output, edits, comments = run(["PIPELINE_ID:good"])
     locks.release("issue/7")
     assert "waiting" in output and "claude" in output and not edits
     assert "an AI agent, which works on this issue now" in comments[0] and "analyze" not in comments[0]
 
 
-@pytest.mark.parametrize("labels", [["pipeline:secret"], ["pipeline:../x"], ["pipeline:single"], ["id:CT-A-001; x"], ["id:DV-ERC-001"], ["pipeline:PL-PCB-Check"], ["id:CT-UART-001", "mode:hil"], [], ["pipeline:good", "pipeline:flaky"],
-    ["pipeline:good", "mode:hil"], ["pipeline:good", "mode:x"], ["pipeline:good", "repeat:101"], ["pipeline:good", "interval:61"], ["pipeline:good", "interval:x"], ["pipeline:good", "id:CT-A-001", "id:CT-A-002"],
-    ["hw:HW-NONE-001"], ["hw:HW-A-001", "pipeline:good"], ["patch:PT-UART-001"], ["bug:x`y"], ["bug:BG-UART-001", "mode:mock"], ["patch:PT-UART-001", "bug:BG-UART-001"],
-    ["pipeline:good", "id:CT-A-001"]])  # a pipeline or a test, not both
+@pytest.mark.parametrize("labels", [["PIPELINE_ID:secret"], ["PIPELINE_ID:../x"], ["PIPELINE_ID:single"], ["CT_ID:CT-A-001; x"], ["CT_ID:DV-ERC-001"], ["PIPELINE_ID:PL-PCB-Check"], ["CT_ID:CT-UART-001", "mode:hil"], [], ["PIPELINE_ID:good", "PIPELINE_ID:flaky"],
+    ["PIPELINE_ID:good", "mode:hil"], ["PIPELINE_ID:good", "mode:x"], ["PIPELINE_ID:good", "repeat:101"], ["PIPELINE_ID:good", "interval:61"], ["PIPELINE_ID:good", "interval:x"], ["PIPELINE_ID:good", "CT_ID:CT-A-001", "CT_ID:CT-A-002"],
+    ["HW_ID:HW-NONE-001"], ["HW_ID:HW-A-001", "PIPELINE_ID:good"], ["PATCH_ID:PT-UART-001"], ["BUG_ID:x`y"], ["BUG_ID:BG-UART-001", "mode:mock"], ["PATCH_ID:PT-UART-001", "BUG_ID:BG-UART-001"],
+    ["PIPELINE_ID:good", "CT_ID:CT-A-001"]])  # a pipeline or a test, not both
 def test_only_enabled_pipelines_start(run, tmp_path, labels):
     output, edits, [comment] = run(labels)
     assert "not started" in output and comment.startswith("# Error: the request was not started") and "| **Reason** | " in comment

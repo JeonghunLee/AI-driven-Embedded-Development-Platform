@@ -242,7 +242,7 @@ def test_the_cross_compilers_of_each_project(monkeypatch, tmp_path):
     for name, directory in (("PL-A", "{project}"), ("PL-B", "{target_projects}/board/app")):
         (workspace / f"pipelines/{name}/{name}.toml").write_text(f'directory = "{directory}"\n')
         (workspace / f"pipelines/{name}/{name}.sh").write_text("step build make\n")
-    (workspace / "pipelines/ci_cd_ids.toml").write_text('[CI-A-001]\ndescription = "x"\ndirectory = "{target_projects}/board"\nsteps = ["build make"]\n')
+    (workspace / "pipelines/ci_cd_ids.toml").write_text('[CI-A-001]\ndescription = "x"\ndirectory = "{target_projects}/board"\nsteps = ["build make"]\nkeep = ["app.bin"]\n')
     (tools / "board.toml").write_text(f'gcc-arm = "{outside}"\ngcc-13 = "gcc-13/bin"\nold = "/gone/bin"\n')
     (tools / "hello.toml").write_text('system = "/usr/bin"\n')
     (tools / "nobody.toml").write_text("")

@@ -10,7 +10,7 @@
 flowchart LR
     subgraph REQ["REQUEST: one of these"]
         RA["AI Agent <br/> through SSH"]
-        RG["GitHub Issue <br/> label test:repeat"]
+        RG["GitHub Issue <br/> label test:start"]
         RP["Command, comes last <br/> lnxdev-cli run, cron"]
     end
     RA & RG & RP --> MAIN["MAIN MCP <br/> registers the job, <br/> gives the board"]
@@ -43,7 +43,7 @@ flowchart LR
     | Request from | How it reaches the Main MCP | Example |
     |---|---|---|
     | **AI Agent** | Through SSH, with an MCP tool | `run_pipeline("PL-ESP32")` |
-    | **GitHub Issue** | The program `lnxdev-mcp-issues` on the server brings the request, see [GitHub Issue-driven Workflow](../tools/repeat-tests.md) | Labels `pipeline:PL-ESP32` and `test:repeat` |
+    | **GitHub Issue** | The program `lnxdev-mcp-issues` on the server brings the request, see [GitHub Issue-driven Workflow](../tools/repeat-tests.md) | Labels `PIPELINE_ID:PL-ESP32` and `test:start` |
     | **Pipeline command** | You in a terminal, or cron, through the CLI MCP. **Not recommended**: it [comes last](../tools/device-locks.md#commands-come-last) | `lnxdev-cli run PL-ESP32` |
 
     The **Main MCP** registers each job with its `RUN_ID`, gives a board to only one job at a time, and knows the results of all of them. The Sub MCPs are left out in the picture: a pipeline runs its steps itself.

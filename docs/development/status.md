@@ -27,7 +27,7 @@
 | [Skill for the settings](../workspace-structure.md#skill-for-the-settings), so that agents can make the settings files | Works | Claude Code and Codex have each found it by themselves, and followed it |
 | **[Sub MCPs](../tools/sub-mcp.md)**: build, boards, debug, profiling, equipment | Works | **Real** boards; see the instruments below |
 | [Local LLM](../tools/local-llm.md) | Works | Ollama on the server |
-| [GitHub MCP](../tools/github-mcp.md), and [tests from issues](../tools/repeat-tests.md) | Works | **Real** boards. Real requests have passed, and some have failed and got `needs-agent`, such as 1 of 10 runs of `CT-SNIFFER-002`. The full report on the server then had the summary of the local LLM (`BG-ESP32-001`) |
+| [GitHub MCP](../tools/github-mcp.md), and [tests from issues](../tools/repeat-tests.md) | Works | **Real** boards. Real requests have passed, and some have failed and got `test:failed`, such as 1 of 10 runs of `CT-SNIFFER-002`. The full report on the server then had the summary of the local LLM (`BG-ESP32-001`) |
 | An issue that is [kept by the Main MCP](../tools/repeat-tests.md): interrupted runs, no internet | Works | An imitated GitHub |
 
 ## CI, CD, and CT

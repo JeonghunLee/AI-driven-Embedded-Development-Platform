@@ -14,7 +14,7 @@ import subprocess
 import sys
 from datetime import datetime, timedelta, timezone
 
-REPEAT, RUNNING = "test:repeat", "test:running"
+REPEAT, RUNNING = "test:start", "test:running"
 LIMITS = {REPEAT: timedelta(minutes=25), RUNNING: timedelta(minutes=60)}  # the server looks every 10 minutes
 MARK = "<!-- no answer of the server -->"  # finds the own message again; GitHub does not show it
 
@@ -32,7 +32,7 @@ WAITS = """# Received: waiting for a maintainer
 |---|---|
 | **State** | Not started. A maintainer reads the request first |
 | Reason | This repository is public, and a request uses a real server |
-| It starts | When a maintainer adds the label `test:repeat` |
+| It starts | When a maintainer adds the label `test:start` |
 """
 INVALID = """# Error: the form is not complete
 

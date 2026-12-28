@@ -30,7 +30,7 @@ It is a **macro**: a fixed list of steps, written once in a file and started wit
 flowchart LR
     subgraph REQ["REQUEST: one of these"]
         RA["AI Agent <br/> through SSH"]
-        RG["GitHub Issue <br/> label pipeline:PL-hello"]
+        RG["GitHub Issue <br/> label PIPELINE_ID:PL-hello"]
         RP["Command, comes last <br/> lnxdev-cli run PL-hello"]
     end
     RA & RG & RP --> MAIN["MAIN MCP <br/> registers the job, <br/> gives the board"]
@@ -278,7 +278,7 @@ The report goes to these places after a run. A report that fails never changes t
 | Local LLM | `report = ["local-llm"]` | A summary of the errors and warnings in `report.md`, once after the last run |
 | **DB Branch on GitHub** | `report = ["db-branch"]` | The report and SVG captures, on this site as well, see [Execution Results](../tests/index.md) |
 | DB Branch, only for this run | `--publish` of `lnxdev-cli run` | The same, without a change of the settings |
-| GitHub issue | Label `test:repeat` | See [GitHub Issue-driven Workflow](repeat-tests.md). It needs no `report` |
+| GitHub issue | Label `test:start` | See [GitHub Issue-driven Workflow](repeat-tests.md). It needs no `report` |
 
 `report.md` has one row for **each test** of all runs: how often it passed and failed, and between which limits its values were. The tests of `mcp/pytest/` do this by themselves. For other test programs, let them write a **JUnit** file whose name starts with `$RUN_PREFIX`:
 

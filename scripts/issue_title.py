@@ -1,22 +1,22 @@
 """Print a short title and labels for an issue of the forms "CI/CD", "CT", "PL", "HW", and "PT Request": the title says what to run, the labels how.
 
     [CT-REQUEST] CT-UART-001: fails sometimes
-    id:CT-UART-001,mode:mock,repeat:10,interval:5,server:Server-JH
+    CT_ID:CT-UART-001,mode:mock,repeat:10,interval:5,server:Server-JH
 
     [PL-REQUEST] PL-hello
-    pipeline:PL-hello,repeat:10,server:Server-JH
+    PIPELINE_ID:PL-hello,repeat:10,server:Server-JH
 
     [CI-CD-REQUEST] CI-HELLO-001, CD-HELLO-001: new compiler
-    ci:CI-HELLO-001,cd:CD-HELLO-001,repeat:1,server:Server-JH
+    CI_ID:CI-HELLO-001,CD_ID:CD-HELLO-001,repeat:1,server:Server-JH
 
     [CI-CD-REQUEST] CD-HELLO-001: go back
-    cd:CD-HELLO-001,commit:6a48ae7,repeat:1,server:Server-JH
+    CD_ID:CD-HELLO-001,commit:6a48ae7,repeat:1,server:Server-JH
 
     [HW-REQUEST] BD-Filter, HW-PCB-FILTER-001
-    board:BD-Filter,hw:HW-PCB-FILTER-001,repeat:1,server:Server-JH
+    BOARD_ID:BD-Filter,HW_ID:HW-PCB-FILTER-001,repeat:1,server:Server-JH
 
     [PT-REQUEST] PT-UART-001
-    patch:PT-UART-001,server:Server-JH
+    PATCH_ID:PT-UART-001,server:Server-JH
 
 .github/workflows/issue_title.yml runs it. Anyone can write an issue, so only the choices of the form are taken over.
 """
@@ -52,7 +52,7 @@ def _answer(body: str, question: str) -> str:
 def describe(title: str, body: str) -> tuple[str, list[str]]:
     """Return the title and the labels, or nothing if the issue was not written with the form.
 
-    These labels start nothing: the issue runner needs test:repeat. The workflow adds it for the owner, otherwise a maintainer does.
+    These labels start nothing: the issue runner needs test:start. The workflow adds it for the owner, otherwise a maintainer does.
     """
     prefix = next((prefix for prefix in FORM_OF if title.startswith(prefix)), CT)
     form, values = FORM_OF[prefix].read_text(encoding="utf-8"), []
@@ -71,18 +71,18 @@ def describe(title: str, body: str) -> tuple[str, list[str]]:
         ids = [answer for answer in values[3:] if answer not in NOT_CHOSEN]
         if not ids or commit and [answer[:3] for answer in ids] != ["CD-"]:  # CI builds the source as it is
             return "", []
-        name, labels = ", ".join(ids), [f"{answer[:2].lower()}:{answer}" for answer in ids] + ([f"commit:{commit}"] if commit else [])
+        name, labels = ", ".join(ids), [f"{answer[:2]}_ID:{answer}" for answer in ids] + ([f"commit:{commit}"] if commit else [])
     elif prefix == PIPELINE:
-        labels = [f"pipeline:{name}"]
+        labels = [f"PIPELINE_ID:{name}"]
     elif prefix == HARDWARE:
         board, _, design = name.partition(", ")
-        labels = [f"board:{board}", f"hw:{design}"]
+        labels = [f"BOARD_ID:{board}", f"HW_ID:{design}"]
     elif prefix == PATCH:
         if not (record := RECORD.fullmatch(name)):
             return "", []
-        labels = [f"{'patch' if record[1] == 'PT' else 'bug'}:{name}"]
+        labels = [f"{'PATCH_ID' if record[1] == 'PT' else 'BUG_ID'}:{name}"]
     else:
-        labels = [f"id:{name}" if name != ALL_TESTS else "id:CT-*", f"mode:{mode[0]}"]
+        labels = [f"CT_ID:{name}" if name != ALL_TESTS else "CT_ID:CT-*", f"mode:{mode[0]}"]
         name = name if name != ALL_TESTS else "all tests"
     labels += ([f"repeat:{runs}"] if runs != AS_BEFORE else []) + ([f"interval:{pause}"] if pause != "0" else [])
     labels += [f"server:{server}"] if server != ANY_SERVER else []
