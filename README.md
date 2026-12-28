@@ -319,7 +319,7 @@ flowchart LR
 - **First come, first served.** Who waits keeps the place. A new job cannot overtake, not even in the moment when the device becomes free.
 - **A repeated test lets others go first between two runs**, then waits up to 10 minutes for its next turn. So a test that runs overnight does not block everybody. A pipeline keeps its board until its last run, because the board has its firmware.
 - An agent that calls `lock_device` does not wait: the call fails at once and says who uses the device, or who is next.
-- **Commands in a terminal come last**: behind all waiting agents and GitHub issues, and [they stop](docs/tools/device-locks.md#commands-come-last) when one of these needs their device.
+- **Commands in a terminal come last**: behind all waiting agents and GitHub issues, and they stop when one of these needs their device.
 - There are no other priorities. Only the **local LLM** has a queue with priorities. The devices would get one only if it is needed.
 <!-- --8<-- [end:scheduler] -->
 

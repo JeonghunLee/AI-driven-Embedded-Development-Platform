@@ -36,6 +36,8 @@ flowchart LR
 
 --8<-- "README.md:scheduler"
 
+[How a command makes room](device-locks.md#commands-come-last)
+
 ## Queue Only If Needed
 
 <br/>
