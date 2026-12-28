@@ -15,7 +15,7 @@ from mcp.server.mcpserver.exceptions import ToolError
 from main_mcp.config import DeviceEntry, load_config, load_local_llm_config, load_tools_dir
 
 OK, MISSING, NO_PERMISSION, NOT_NEEDED, NOT_POSSIBLE = "OK", "MISSING", "NO PERMISSION", "not needed", "not possible"
-TASK = 'the task "Setup-4: Install Missing Tools", or lnxdev-cli config --check --install'
+TASK = 'the task "Setup-2: Install Missing Tools" in the window on the server, or lnxdev-cli config --check --install'
 MENU_FOLDERS = ("/etc/xdg/menus", "/usr/share/desktop-directories")  # WaveForms does not install without them on a server
 PCB_TOOLS = "lnxdev-cli install"
 OLDEST_KICAD = 8  # the first one that checks the rules without a window

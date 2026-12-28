@@ -485,7 +485,7 @@ Digilent lets only people download them, so this step is not automatic. Get **bo
 !!! warning "Do not publish these files"
     They belong to Digilent. Link to the download page instead of passing the files on. Git ignores `*.deb` in this repository.
 
-Leave both files in **Downloads**, and run the task [`Setup-4: Install Missing Tools`](../install-tools.md#download-by-hand). By hand, install them together:
+Leave both files in **Downloads**, and run the task [`Setup-2: Install Missing Tools`](../install-tools.md#download-by-hand). By hand, install them together:
 
 ```bash
 sudo mkdir -p /etc/xdg/menus /usr/share/desktop-directories    # a server without a desktop does not have them
@@ -518,7 +518,7 @@ Then ask the AI agent to test it:
     sudo dpkg --configure -a
     ```
 
-    The task `Setup-4: Install Missing Tools` creates the folders by itself.
+    The task `Setup-2: Install Missing Tools` creates the folders by itself.
 
 !!! success "Checked with an Analog Discovery 2"
     Adept Runtime 2.30.1 and WaveForms 3.25.1 on Ubuntu 24.04 in WSL: the 6 tests that only measure passed on the real device, and the 9 that drive its digital pins. Those with [wires](../test-framework/test-equipment.md#wires) were not tried.

@@ -34,8 +34,10 @@ A **VS Code Task** is a command that you start from a menu instead of typing it:
 
 | Tasks | Runs on | Open this folder in VS Code | Source of the tasks |
 |---|---|---|---|
-| Setup-1, Setup-2, `Test`, `Firmware`, and `Mkdocs` | Your computer | This repository | `.vscode/tasks.json` |
-| Setup-3 to Setup-5, `Main MCP`, `CLI`, `Project`, `Results`, and `Patch` | The Linux server | `~/workspace` on the server, with **Remote-SSH: Connect to Host** | `scripts/server_tasks.json`; the installation writes it into `~/workspace/.vscode/tasks.json` |
+| `Setup-1: Copy SSH Key`, `Setup-2: Install on Server`, `Test`, `Firmware`, and `Mkdocs` | Your computer | This repository | `.vscode/tasks.json` |
+| `Setup-1: Checklist`, `Setup-2: Install Missing Tools`, `Main MCP`, `CLI`, `Project`, `Results`, and `Patch` | The Linux server | `~/workspace` on the server, with **Remote-SSH: Connect to Host** | `scripts/server_tasks.json`; the installation writes it into `~/workspace/.vscode/tasks.json` |
+
+**Each window counts its Setup Tasks from 1.** Do both on your PC first: only then the server has its window and its tasks.
 
 **You need the window on the server only sometimes.** The AI agent runs on your PC, and sends its commands to the server through SSH by itself:
 
@@ -44,7 +46,7 @@ A **VS Code Task** is a command that you start from a menu instead of typing it:
 | Build, flash, test, and analyze logs | No: ask the AI agent on your PC |
 | Install or update the server | No: `Setup-2: Install on Server` on your PC |
 | Read results | No: on this site if they are [published](tests/index.md), otherwise ask the AI agent |
-| Install tools that need your password | **Yes**: `Setup-4: Install Missing Tools` |
+| Install tools that need your password | **Yes**: `Setup-2: Install Missing Tools` |
 | Approve a patch, which only you can do | **Yes**: `Patch: Approve` |
 | Look at files of the server, or change them yourself | Useful |
 
@@ -52,7 +54,7 @@ Instead of the window, `ssh dev-server` in a terminal and [`lnxdev-cli`](specifi
 
 | Group | Tasks | What for | When |
 |---|---|---|---|
-| **[Setup Tasks](#setup-tasks)** | `Setup-1: ...` to `Setup-5: ...` | Install the server, then [check it](#check-the-installation) | Once, and again for an update |
+| **[Setup Tasks](#setup-tasks)** | `Setup-1: ...` and `Setup-2: ...`, first on your PC, then on the server | Install the server, then [check it](#check-the-installation) | Once, and again for an update |
 | [Server Tasks](#server-tasks) | `CLI: ...`, `Main MCP: ...`, `Patch: ...` | Use the installed server | Every day |
 | [Documentation Tasks](#documentation-tasks) | `Mkdocs: ...` | Read and check this site | When you read or write pages |
 | [Development Tasks](#development-tasks) | `Test: ...`, `Firmware: ...` | Change the source of this server | Only for developers |
@@ -116,13 +118,13 @@ Three more Setup Tasks are only for special cases:
 
 | Task | Only if | Run it in |
 |---|---|---|
-| `Setup-5: GitHub SSH Key` | The local LLM commits and pushes, see [Server to GitHub](#server-to-github) | Window on the server |
+| `Setup: GitHub SSH Key` | The local LLM commits and pushes, see [Server to GitHub](#server-to-github) | Window on the server |
 | `Setup: Attach USB to WSL` | The server is WSL on this PC. After each restart it gives [your USB devices](why-linux.md#commands-that-only-wsl-needs) to WSL | Window on your PC, Windows |
 | `Setup: Install venv on this` | You change the source of this server. It creates `.venv` and runs the tests; it does **not** install the server. On Windows it only creates `.venv`, for the documents | Linux, WSL, or Windows |
 
 ### Tools for the Tests
 
-The installation ends with a checklist of the programs for the tests, such as KiCad or `gdb`. To install the missing ones, see [Install Tools](install-tools.md). It has two tasks of its own: `Setup-3: Checklist` and `Setup-4: Install Missing Tools`.
+The installation ends with a checklist of the programs for the tests, such as KiCad or `gdb`. To install the missing ones, see [Install Tools](install-tools.md). It has two tasks of its own: `Setup-1: Checklist` and `Setup-2: Install Missing Tools`.
 
 ### Check the Installation
 
@@ -377,7 +379,7 @@ For the SSH key, the server can have **its own key**, or **share the GitHub SSH 
 
 === "Own key of the server"
 
-    1. Run the task `Setup-5: GitHub SSH Key` in the window on the server, or the script. It asks for the Git name and email if they are missing, and shows a public key.
+    1. Run the task `Setup: GitHub SSH Key` in the window on the server, or the script. It asks for the Git name and email if they are missing, and shows a public key.
 
         ```bash
         bash ~/.local/share/lnxdev-mcp/setup/scripts/setup_github_ssh.sh ~/workspace/project-main

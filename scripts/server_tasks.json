@@ -47,21 +47,21 @@
     "tasks": [
         // ----- On the Linux server, in a VS Code Remote SSH window -----
         {
-            "label": "Setup-3: Checklist",
+            "label": "Setup-1: Checklist",
             "type": "process",
             "command": "${userHome}/.local/bin/lnxdev-cli",
             "args": ["config", "--check"],
             "problemMatcher": []
         },
         {
-            "label": "Setup-4: Install Missing Tools",
+            "label": "Setup-2: Install Missing Tools",
             "type": "process",
             "command": "${userHome}/.local/bin/lnxdev-cli",
             "args": ["config", "--check", "--install"],
             "problemMatcher": []
         },
         {
-            "label": "Setup-5: GitHub SSH Key",
+            "label": "Setup: GitHub SSH Key",
             "type": "process",
             "command": "bash",
             "args": ["${userHome}/.local/share/lnxdev-mcp/setup/scripts/setup_github_ssh.sh", "${userHome}/workspace/${input:project}"],
