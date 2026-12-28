@@ -785,6 +785,9 @@ The rules for all agents are in `AGENTS.md`. Claude Code loads it through `CLAUD
 ├── target_tools/              # cross compilers for the target boards
 │   ├── <PROJECT>.toml         # the paths of those that this project uses, here or outside, such as in /opt
 │   └── esp-idf/               # one folder for each that is installed here
+├── target_reference/          # designs of other companies to compare with, and to start an own board from; read only
+│   ├── AM62A7/                # SK-AM62A-LP of TI; SOURCE.txt has its address
+│   └── ESP32-S3/              # ESP32-S3-DevKitC-1 of Espressif
 ├── mcp/                       # everything that automates the boards
 │   ├── configs/               # devices.toml: boards; BD-<name>.cfg: OpenOCD; pytest.test_equipments.<name>.toml: instruments; server.toml: the server
 │   │   ├── SKILL.md           # skill for AI agents: how to make these files
@@ -841,6 +844,7 @@ Each folder has **one kind of author**:
 | `mcp/configs/` | The user | Internal details of the boards and instruments, so it is never in Git |
 | **`mcp/pipeline_runner/`** | The user and AI agents | One folder for each pipeline, with its settings and its steps |
 | **`target_tools/`** | The user | Cross compilers, which build the projects for another processor. `<PROJECT>.toml` names those of one project, so each project can use another version |
+| **`target_reference/`** | `lnxdev-cli install boards` | Reference boards of other companies, such as TI and Espressif: circuit, layout, and list of parts. They are no programs, and belong to these companies, so they are never in Git |
 | `mcp/tools/` | The user | All other programs that pipelines and MCPs use; they are installed, not written |
 | `mcp/pytest/` | The user and AI agents | Tests of the boards that the pipelines run, and the fixtures that connect the interfaces and instruments |
 | `mcp/main_mcp/`, `mcp/sub_mcp/` | The running MCPs | Nobody edits them by hand |

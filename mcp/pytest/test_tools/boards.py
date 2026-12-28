@@ -1,6 +1,6 @@
 """Reference boards of TI and Espressif. They work, so they show whether the PCB tools are right. Their designs are downloaded and never part of this repository.
 
-lnxdev-cli install boards     # runs: python3 boards.py <mcp/tools/boards>
+lnxdev-cli install boards     # runs: python3 boards.py <workspace>/target_reference
 """
 
 from __future__ import annotations
@@ -129,9 +129,9 @@ def complete_pads(layout: str, original: str) -> str:
 
 
 def folder_of(name: str) -> Path | None:
-    """Return the folder of a board, if it is installed beside the other PCB tools."""
+    """Return the folder of a board in target_reference of the workspace, if it was downloaded. pcb-python is in mcp/tools there."""
     program = shutil.which("pcb-python")
-    folder = Path(program).parent / "boards" / name if program else None
+    folder = Path(program).parents[2] / "target_reference" / name if program else None
     return folder if folder and (folder / "board.kicad_pcb").is_file() else None
 
 

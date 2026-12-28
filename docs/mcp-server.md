@@ -252,7 +252,7 @@ Run them on Linux or WSL, after `Setup: Install venv on this`:
 | Task | What it does |
 |---|---|
 | `Test: Pytest` | Tests the source of this server |
-| `Firmware: Build Examples` | Builds `hello.elf` and `crash.elf` in `examples/firmware` |
+| `Firmware: Build Examples` | Builds `hello.elf` and `crash.elf` in `target_projects/hello` |
 
 ## Install from the Repository
 
@@ -312,13 +312,18 @@ To begin with a new workspace, **rename the old one instead of deleting it**. It
 mv ~/workspace ~/workspace_2        # on the server, while no test is running; take a name that does not exist yet
 ```
 
-Then run `Setup-2: Install on Server`, and take from the old one what you need:
+Then run `Setup-2: Install on Server`.
+
+!!! warning "Reload the VS Code window of the server"
+    A window that was open before still looks at the old folder: its files are those of `~/workspace_2`, and the **Testing** view stays empty. Press **F1**, and select **Developer: Reload Window**.
+
+Take from the old one what you need:
 
 | What | After the new installation | To get it back |
 |---|---|---|
 | **GitHub token**, `~/.config/lnxdev-mcp/github-token` | **Still there**: it is [outside the workspace](github-setup.md#save-the-token) | Nothing to do |
 | Packages of Ubuntu, the Digilent programs, and the permissions | Still there | Nothing to do |
-| Cross compilers in `target_tools`, and tools in `mcp/tools` | Missing | Install them again, see [Install Tools](#install-tools) |
+| Cross compilers in `target_tools`, reference boards in `target_reference`, and tools in `mcp/tools` | Missing | Install them again, see [Install Tools](#install-tools) |
 | Paths of your cross compilers, `target_tools/<PROJECT>.toml` | Only `hello.toml` and `esp32.toml` | Copy those of your own projects |
 | Boards and instruments in `mcp/configs` | Only the examples | Copy `devices.toml` and `pytest.test_equipments.*.toml` from the old workspace, or take the [saved settings](tests/remote-server.md#saved-settings) |
 | `mcp/configs/server.toml` | Default values | Compare, and take over only what you want |

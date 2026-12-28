@@ -45,6 +45,8 @@ A pipeline or `CI_ID` then has `directory = "{project}"`, which is also the defa
 | `mcp` | Settings, pipelines, tools, tests, and the [files of the running MCPs](#files-of-each-mcp) |
 | `programs` | The installed commands, such as `lnxdev-pytest` |
 
+`target_reference/` has no name here: it is always in the workspace.
+
 You can add names. They work in `lock_dir`, `result_dir`, `pipelines_dir`, `output_dir`, and the `directory` and each `command` of a pipeline, also in `mcp/pipeline_runner/`. A name can use the names above it.
 
 !!! tip "Rename a folder"
@@ -109,7 +111,8 @@ Each target has its own firmware or application, so each one is a project of its
     | 4 | ESP-IDF, if it is in `mcp/tools` | Move `esp-idf` and `esp-idf-tools` to `target_tools`. Delete `esp-idf-tools/python_env`, and `idf.py`, `esptool`, `openocd-esp32`, `qemu-system-xtensa`, and `xtensa-esp32-elf-gdb` in `mcp/tools`: they have the old paths |
     | 5 | The new files | `Setup-2: Install on Server`. It adds `esp32` and `target_tools/<PROJECT>.toml` |
     | 6 | ESP-IDF again | `lnxdev-cli install esp-idf` makes what step 4 has deleted |
-    | 7 | Labels on GitHub, if you use issues | Rename them once, see [Earlier Names](tools/issue-labels.md#earlier-names) |
+    | 7 | The reference boards | Nothing: until v0.21.0 they were in `mcp/tools/boards`, and step 5 moves them to `target_reference` |
+    | 8 | Labels on GitHub, if you use issues | Rename them once, see [Earlier Names](tools/issue-labels.md#earlier-names) |
 
 ## Files of Each MCP
 
@@ -148,6 +151,7 @@ Each target has its own firmware or application, so each one is a project of its
 | **`mcp/pipeline_runner/`, `mcp/pytest/`** | **A local repository** in `mcp/`, without a remote | Lost without a backup |
 | `mcp/configs/` | No, internal details | Lost without a backup |
 | `target_tools/` | No, too large | Install the cross compilers again. **Back up the `.toml` files** |
+| `target_reference/` | No, the files belong to other companies | `lnxdev-cli install boards` downloads them again |
 | `mcp/tools/` | No, too large | Install the programs again |
 | `mcp/main_mcp/`, `mcp/sub_mcp/` | No | Created again; only the history of the local LLM is lost |
 | `result/` | No | Old results are lost |
@@ -171,15 +175,18 @@ git add . && git commit -m "chore: start the history of the pipelines and tests"
 
 <br/>
 
-The repository has the same `mcp/` folder as the server:
+The repository has the **same folders** as `~/workspace` on the server, and the installation copies them:
 
 | Folder | In the repository | On the server |
 |---|---|---|
+| **`target_projects/`** | `hello` and `esp32`, the examples | A copy, your own projects, and `patch/` |
+| **`target_tools/`** | `hello.toml` and `esp32.toml` | A copy, and the cross compilers |
+| **`target_reference/`** | A list | The reference boards, after `lnxdev-cli install boards` |
 | `mcp/configs/` | Defaults, which work with a virtual board | `devices.toml` with your boards, `pytest.test_equipments.<name>.toml` with your instruments, `server.toml` with the settings of the server |
 | `mcp/pipeline_runner/`, `mcp/pytest/` | What all servers can use | A copy, and your own files |
 | `mcp/tools/` | A list | The programs |
 | `mcp/main_mcp/`, `mcp/sub_mcp/` | The source | Files of the running MCPs |
-| `mcp/unittest/` with the tests of the MCPs themselves, `scripts/`, `docs/`, `examples/` | **Only here** | - |
+| `mcp/unittest/` with the tests of the MCPs themselves, `scripts/`, `docs/` | **Only here** | - |
 
 !!! note "Same names, other files"
     The Python source in `mcp/main_mcp/`, `mcp/sub_mcp/`, and `mcp/pipeline_runner/` is not copied into the workspace. The installation puts it into `~/.local`.

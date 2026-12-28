@@ -139,7 +139,7 @@ def _sniffer() -> bool:
 
 def _design(name: str) -> Callable[[], bool]:
     """Is the design of a reference board there? Without it, its tests are skipped."""
-    return lambda: (load_tools_dir() / "boards" / name / "board.kicad_pcb").is_file()
+    return lambda: (load_tools_dir().parents[1] / "target_reference" / name / "board.kicad_pcb").is_file()
 
 
 def _kicad_libraries() -> bool:
@@ -352,7 +352,7 @@ def install(rows: list[Row]) -> int:
     offers, extra = _offers(rows, packages, files)
     chosen = choose(offers, extra) if offers or extra else []
     if not chosen:
-        print("\nNothing was installed." if offers else "\nNothing can be installed automatically.")
+        print("\nNothing was installed." if offers or extra else "\nNothing can be installed automatically.")
         return 0
     packages, files = packages if PACKAGES in chosen else [], files if FILES in chosen else {}
     if (packages or files) and (code := _install_packages(missing, packages, files)):

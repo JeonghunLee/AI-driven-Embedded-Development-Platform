@@ -155,7 +155,7 @@ Without options, it shows the entries for connected devices and changes nothing.
 
 ### lnxdev-cli install
 
-`lnxdev-cli install` shows the names, and `lnxdev-cli install esp-idf` installs one of them, without `sudo`: ESP-IDF into `target_tools`, all others into `mcp/tools`:
+`lnxdev-cli install` shows the names, and `lnxdev-cli install esp-idf` installs one of them, without `sudo`: ESP-IDF into `target_tools`, the reference boards into `target_reference`, all others into `mcp/tools`:
 
 | Name | What it installs | Size |
 |---|---|---|
@@ -163,7 +163,7 @@ Without options, it shows the entries for connected devices and changes nothing.
 | `wifi-sniffer` | Source of the firmware for an ESP32-S3 that listens to the Wi-Fi of a board. It is not written to a board | 20 MB |
 | `copper` | FastHenry, FastCap, and the impedance of tracks | Small |
 | `libraries` | Symbols and footprints of KiCad | 0.4 GB |
-| `boards` | [Reference boards](../hardware/layout.md) of TI and Espressif | 180 MB |
+| `boards` | [Reference boards](../hardware/layout.md) of TI and Espressif, into `target_reference` | 180 MB |
 | `gnuradio`, `openems`, `xyce` | [Simulation](../hardware/simulation.md) of signals, fields, and large circuits | 2.3 GB, 2.6 GB, 0.2 GB |
 
 What Ubuntu has, such as `gdb`, comes with `lnxdev-cli config --check --install`.

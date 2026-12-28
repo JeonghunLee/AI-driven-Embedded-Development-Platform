@@ -487,7 +487,10 @@ def main() -> int:
 
         print(json.dumps([page.extract_text() for page in PdfReader(args.file).pages]))
         return 0
-    folder = Path(shutil.which("pcb-python") or sys.executable).parent / "boards" / args.board
+    if not (program := shutil.which("pcb-python")):
+        print("pcb-python is missing: lnxdev-cli install copper", file=sys.stderr)
+        return 2
+    folder = Path(program).parents[2] / "target_reference" / args.board  # it is in mcp/tools of the workspace
     if not (folder / "board.kicad_pcb").is_file():
         print(f"{folder} is missing: lnxdev-cli install boards", file=sys.stderr)
         return 2

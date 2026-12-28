@@ -36,3 +36,8 @@ Thumbs.db
 
 # Installers of vendors: never publish them
 *.deb
+
+# Only on a server: cross compilers, designs of other companies, and patches
+/target_tools/*/
+/target_reference/*/
+/target_projects/patch/
