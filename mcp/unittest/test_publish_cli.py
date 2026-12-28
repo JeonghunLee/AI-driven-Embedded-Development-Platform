@@ -2,6 +2,7 @@
 
 import json
 import os
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -53,7 +54,12 @@ def test_a_stored_result_is_the_same_as_one_that_was_published_at_once(server, t
 
     db_branch.publish(load_pipeline("PL-hello"), results, reports, build=False)
     names = files(remote, "db_result_00")
-    before = {name: show(remote, f"db_result_00:{name}") for name in names}
+
+    def content():
+        """Without the minute in which the server was described."""
+        return {name: re.sub(r'"updated": "[^"]*"', "", show(remote, f"db_result_00:{name}")) for name in files(remote, "db_result_00")}
+
+    before = content()
     assert any(name.endswith("run-001-test-unit.log") for name in names) and any(name.endswith(".svg") for name in names)
     git("update-ref", "-d", "refs/heads/db_result_00", folder=remote)
 
@@ -62,7 +68,7 @@ def test_a_stored_result_is_the_same_as_one_that_was_published_at_once(server, t
     later = db_branch.public_data(config, folder, again, "server-a")
     assert json.dumps(live) == json.dumps(later)
     db_branch.publish(config, folder, again, build=False)
-    assert {name: show(remote, f"db_result_00:{name}") for name in files(remote, "db_result_00")} == before
+    assert content() == before
 
 
 def test_show_then_send(server, tmp_path, monkeypatch, capsys):
