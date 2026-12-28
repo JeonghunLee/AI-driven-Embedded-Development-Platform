@@ -57,7 +57,7 @@ A **profiler** measures where the time or the memory goes. Begin with the first 
 | [pidstat](../test-framework/profiler.md#pidstat), [iostat](../test-framework/profiler.md#iostat) | Load of each process, and of the disk | `--with pidstat`, `--with iostat` | - | **Yes**, in the CI |
 | [fio](../test-framework/profiler.md#fio) | Speed of the disk | The test | `CT-PROFILE-011` | **Yes**, in the CI |
 | [cyclictest](../test-framework/profiler.md#cyclictest) | How late Linux reacts | The test | `CT-PROFILE-010` | No: it needs a permission |
-| [ftrace](../test-framework/profiler.md#ftrace), [bpftrace](../test-framework/profiler.md#bpftrace) | What the kernel did, and who waited | `--with ftrace`, `--with bpftrace` | - | **Yes**, only as `root` |
+| [ftrace](../test-framework/profiler.md#ftrace), [bpftrace](../test-framework/profiler.md#bpftrace-ebpf) | What the kernel did, and who waited | `--with ftrace`, `--with bpftrace` | - | **Yes**, only as `root` |
 | [LTTng](../test-framework/profiler.md#lttng) | Events over a long time | `--with lttng` | - | **Yes**, only events of a program |
 | **[iperf3](../test-framework/profiler.md#iperf3)** | Speed of the network, and lost packets | The test | `CT-PROFILE-007`, `CT-PROFILE-008` | **Yes**, inside the server |
 | [bootchart](../test-framework/profiler.md#bootchart) | What is slow at the start | The test | `CT-PROFILE-009` | **Yes**, on the server |

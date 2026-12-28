@@ -19,15 +19,16 @@ They show **why** a test fails: debuggers, tracers, memory checkers, packet reco
 flowchart LR
     FAIL["A TEST FAILS"] --> D["Debug <br/> GDB, OpenOCD"]
     FAIL --> T["Trace <br/> strace, ltrace"]
+    FAIL --> K["Kernel <br/> ftrace, eBPF, LTTng"]
     FAIL --> M["Memory and threads <br/> memcheck, helgrind"]
     FAIL --> C["Communication <br/> pyserial, tcpdump, usbmon"]
-    D & T & M & C --> OUT["Cause in the report"]
+    D & T & K & M & C --> OUT["Cause in the report"]
 
     classDef result fill:#2f9e4433,stroke:#2f9e44,stroke-width:2px
     classDef focus fill:#f08c0033,stroke:#f08c00,stroke-width:4px,font-weight:bold
     classDef mcp fill:#7048e833,stroke:#7048e8,stroke-width:2px
     class FAIL focus
-    class D,T,M,C mcp
+    class D,T,K,M,C mcp
     class OUT result
 ```
 
@@ -37,6 +38,7 @@ flowchart LR
     | **Debugger** | Stops a program and shows where it is and what its variables contain. GDB is one |
     | **Backtrace** | The list of functions that called each other, up to the place where the program stopped |
     | **Tracer** | Writes down each call that a program makes, without stopping it. `strace` and `ltrace` are tracers |
+    | **eBPF** | Small, checked programs that run inside the kernel. `bpftrace` starts them |
     | **System call** | A request of a program to the kernel, for example to open a file or to wait |
     | **Memory leak** | Memory that a program asked for and never gave back |
     | **Register** | A small memory inside the processor or a chip, which controls it or shows its state |
@@ -67,7 +69,9 @@ flowchart LR
 | What is in the packets? | [Wireshark](#wireshark) | File of tcpdump or usbmon |
 | **What does the signal look like?** | [GTKWave](../hardware/waveform.md) | File of a test |
 | **What has the kernel reported?** | [dmesg](../linux-analysis.md#dmesg) | Kernel of the server or the board |
-| What happens inside the kernel? | [ftrace](profiler.md#ftrace), [bpftrace](profiler.md#bpftrace), [LTTng](profiler.md#lttng) | Kernel |
+| **Which program ran when, and which interrupts came?** | [ftrace](#ftrace) | Kernel |
+| **How long did each program wait for a processor?** | [bpftrace](#bpftrace-ebpf) (eBPF) | Kernel |
+| **What happened over a longer time, in the kernel and in the app?** | [LTTng](#lttng) | Kernel, and program of the server |
 
 `step` is a line in the script of a [pipeline](../tools/pipeline.md#steps). Names with `_`, such as `run_gdb`, are MCP tools for an AI agent. The most important lines are in the report, and the whole output is in `run-001-profiling-*`.
 
@@ -163,6 +167,60 @@ Writes down the calls of library functions, such as `malloc` or `write`.
     | Post | Topic |
     |---|---|
     | [ltrace](https://ahyuo79.blogspot.com/2018/12/ltrace.html) | Calls of shared libraries with `ltrace` |
+
+    All posts: [Debug-Trace](https://ahyuo79.blogspot.com/search/label/Debug-Trace)
+
+### Kernel Trace
+
+Look **inside the kernel**, when [`dmesg`, `/proc`, and `/sys`](../linux-analysis.md#kernel-analysis) do not show the cause. The same tools also measure times, so their details are in [Profilers](profiler.md#ftrace).
+
+!!! warning "They need permissions"
+    `ftrace` and `bpftrace` work only for `root`, and LTTng needs `root` or the group `tracing` for events of the kernel. Without the permission, the step tells what is missing. All three were tried with the real programs, LTTng only with the events of a program, not with those of the kernel.
+
+#### ftrace
+
+<br/>
+
+Records which program runs when, and each interrupt. It is built into the kernel.
+
+| About | Details |
+|---|---|
+| **How** | `step late --with ftrace ./app` |
+| **Report shows** | How often each program got a processor, and the number of each interrupt |
+| Use it when | A program is late only sometimes, and you want to know what ran instead |
+| More | [Profilers: ftrace](profiler.md#ftrace) |
+
+#### bpftrace (eBPF)
+
+<br/>
+
+Runs a small, checked program inside the kernel, which adds up the times there. So it saves little data.
+
+| About | Details |
+|---|---|
+| **How** | `step wait --with bpftrace ./app` |
+| **Report shows** | The programs that waited longest for a processor |
+| Use it when | A program is late although it has little to compute |
+| More | [Profilers: bpftrace](profiler.md#bpftrace-ebpf) |
+
+#### LTTng
+
+<br/>
+
+Records events of the kernel and of your own app on one time line.
+
+| About | Details |
+|---|---|
+| **How** | `step long --with lttng ./app` |
+| **Report shows** | The most frequent events |
+| Use it when | The problem needs a long time to appear |
+| More | [Profilers: LTTng](profiler.md#lttng) |
+
+!!! info "Blog, in Korean: Kernel Trace"
+    | Post | Topic |
+    |---|---|
+    | [ftrace 와 systrace](https://ahyuo79.blogspot.com/2020/05/ftrace-systrace.html) | Links about `ftrace` and `systrace` |
+    | [Ecplise 혹은 Trace Compass 의 LTTng 이용](https://ahyuo79.blogspot.com/2020/07/ecplise-lttng-trace-compass.html) | LTTng with Trace Compass |
 
     All posts: [Debug-Trace](https://ahyuo79.blogspot.com/search/label/Debug-Trace)
 
