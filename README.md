@@ -1,4 +1,7 @@
-# MCP-based Linux Development Server
+# AI-driven Embedded Development Platform
+
+A **Linux server** that gives AI agents such as Claude Code and Codex real and virtual boards, instruments, and pipelines over **MCP**:
+they build, flash, test, and debug firmware, check hardware designs, and find the cause of a failure.
 
 This project continues [AI-driven-CI-CT](https://jeonghunlee.github.io/AI-driven-CI-CT/), a test framework for embedded
 software: each test has a CT_ID, such as `CT-UART-001`, and runs without hardware (`mock`) or with it (`hil`).
@@ -62,7 +65,7 @@ flowchart TD
                 S2["STATUS <br/> Evaluate profile <br/> CPU, memory, packets"] --> N2["perf, valgrind <br/> strace, tcpdump"]
             end
             subgraph M3["Target Board MCP: one for each board"]
-                S3["STATUS <br/> CD: deploy, flash, reset <br/> CT: target test <br/> Collect logs"] --> N3["ssh, openocd <br/> pyserial <br/> cat /proc, /sys <br/> qemu-system"]
+                S3["STATUS <br/> CD: deploy, flash, reset <br/> CT: target test <br/> Collect logs"] --> N3["ssh, openocd <br/> esptool, pyserial <br/> cat /proc, /sys <br/> qemu-system"]
             end
             subgraph M4["Debug MCP: runs in the Target Board MCP"]
                 S4["STATUS <br/> GDB, registers <br/> crash dump"] --> N4["gdb-multiarch <br/> openocd"]
@@ -210,7 +213,7 @@ What works today is listed in "Available Now" of [Main MCP](docs/tools/main-mcp.
 | **Watchdog** (`systemd`, not an MCP server) | Watchdog | Restarts the Main MCP when it crashes or hangs | `systemd` |
 | Build MCP | Slave | **CI**: build, unit test, and RTL simulation | What the pipeline calls, such as `make`, `cmake`, `ninja`, `gcc`, `pytest`; `iverilog` with cocotb |
 | Profiling MCP | Slave | **Kernel**: messages and state. **App**: CPU, functions, memory, packets | Its MCP tools: `dmesg`, `/proc`, `/sys`, `perf`. In a pipeline or a test also `valgrind`, `strace`, `ltrace`, `gprof`, `uftrace`, `vmstat`, `tcpdump` |
-| Target Board MCP, one for each board | Slave | **CD**: deploy, flash, reset. **CT**: target test. **Collect logs of the board**: UART log, commands on the UART console and through SSH, `/proc`, `/sys` | `ssh`, `openocd`, `cat` for `/proc` and `/sys`, `qemu-system-arm`, `qemu-system-aarch64`, and `qemu-system-xtensa` for virtual boards; Python: pyserial |
+| Target Board MCP, one for each board | Slave | **CD**: deploy, flash, reset. **CT**: target test. **Collect logs of the board**: UART log, commands on the UART console and through SSH, `/proc`, `/sys` | `ssh`, `openocd`, `esptool`, `cat` for `/proc` and `/sys`, `qemu-system-arm`, `qemu-system-aarch64`, and `qemu-system-xtensa` for virtual boards; Python: pyserial |
 | Debug MCP | Slave | GDB, registers, crash dump. Its jobs run in the Target Board MCP, because only one process can hold the connection to a board | `gdb-multiarch`, `openocd` |
 | Equipment MCP, one for each instrument | Slave | **CT**: equipment test with oscilloscope, logic analyzer, power supply, multimeter | SCPI over the network or a serial port, built in; Digilent WaveForms SDK; Logic 2 for a Saleae |
 | Git MCP | Slave | A helper, only if needed: commit and push. It does not exist today: the command `git` does it, by the agent or the local LLM | `git` |
@@ -229,7 +232,7 @@ AI agents never connect to a Sub MCP directly.
 <!-- --8<-- [end:agents-connect] -->
 
 <!-- --8<-- [start:one-agent] -->
-**Only one AI agent should use a project at a time**, so that two agents never change, build, or test the same files at once. The projects are `project-main` for the target board and `MCP-based-Linux-Development-Server`, the source of this server.
+**Only one AI agent should use a project at a time**, so that two agents never change, build, or test the same files at once. The projects are `project-main` for the target board and `AI-driven-Embedded-Development-Platform`, the source of this server.
 
 - It is a rule for the agents: they look at `git status` before they start, and change nothing if another agent has uncommitted work.
 - The same pipeline or test never runs twice at once in the same folder; the Main MCP refuses it, or it waits.
@@ -513,7 +516,7 @@ People do not have to read `result/` directly. There are three forms for them:
 
 | Form | For | Content |
 | :--- | :--- | :--- |
-| MkDocs | Browsing all results | [This site](https://jeonghunlee.github.io/MCP-based-Linux-Development-Server/tests/index.html): a page for each published job with its pictures, and lists of all jobs with `mock` or `hil` |
+| MkDocs | Browsing all results | [This site](https://jeonghunlee.github.io/AI-driven-Embedded-Development-Platform/tests/index.html): a page for each published job with its pictures, and lists of all jobs with `mock` or `hil` |
 | GitHub Issue | Asking for a test and reading the answer | A comment of `lnxdev-mcp-issues`: each test, how often it failed, and a link to its page. The labels have `mode:mock` or `mode:hil` |
 | Report | Sharing one job | One file: `report.md`, or HTML and Word with `lnxdev-report` |
 <!-- --8<-- [end:result-forms] -->
@@ -543,12 +546,12 @@ A summary never replaces its log: it can be wrong, so AI agents check important 
 | Build | What your project uses, such as GCC, Make, CMake, Ninja |
 | Cross Compilation | GCC for ARM / ESP-IDF for the ESP32 |
 | Debug | GDB / OpenOCD |
-| Profiling | perf / Valgrind / strace / gprof / uftrace, see [Profilers](https://jeonghunlee.github.io/MCP-based-Linux-Development-Server/test-framework/profiler.html) |
+| Profiling | perf / Valgrind / strace / gprof / uftrace, see [Profilers](https://jeonghunlee.github.io/AI-driven-Embedded-Development-Platform/test-framework/profiler.html) |
 | Simulation | QEMU / Icarus Verilog / ngspice |
 | Circuit Board | KiCad / Gerbv / FastHenry / FastCap / openEMS / GNU Radio / Xyce |
 | Test Framework | pytest / cocotb |
 | Waveform Analysis | GTKWave / Python / Digilent WaveForms / Saleae Logic 2 |
-| Kernel Analysis | dmesg / `/proc` / `/sys` / ftrace / eBPF / LTTng, see [Linux Analysis](https://jeonghunlee.github.io/MCP-based-Linux-Development-Server/linux-analysis.html) |
+| Kernel Analysis | dmesg / `/proc` / `/sys` / ftrace / eBPF / LTTng, see [Linux Analysis](https://jeonghunlee.github.io/AI-driven-Embedded-Development-Platform/linux-analysis.html) |
 | Packets | tcpdump |
 | Automation | systemd / cron / GitHub Actions |
 <!-- --8<-- [end:environment] -->
@@ -682,7 +685,7 @@ Embedded Target / Test Equipment
 <!-- --8<-- [start:interfaces] -->
 | Interface | Function | Tried with real hardware |
 | :--- | :--- | :--- |
-| **USB-UART** | Console of the board, log of the firmware | **Yes**, ESP32 |
+| **USB-UART** | Console of the board, log of the firmware. An ESP32 without a debug probe is also flashed and reset through it, with esptool | **Yes**, ESP32 and ESP32-S3 |
 | **USB-JTAG** | Flash, reset, registers, GDB, through OpenOCD | **Yes**, ESP32 |
 | SWD | The same for an ARM processor, through OpenOCD | No |
 | Ethernet, with SSH | Commands on a board with Linux | No |
@@ -824,7 +827,7 @@ The local LLM works on command of Claude Code or Codex: it runs the pipelines, c
 
 | Project | Role |
 | :--- | :--- |
-| MCP-based-Linux-Development-Server | Linux Development MCP Server |
+| AI-driven-Embedded-Development-Platform | Linux server that gives AI agents boards, instruments, and pipelines over MCP |
 | AI-driven-CI-CT | Embedded Test & Validation Framework |
 
 ## 11. Component Roles

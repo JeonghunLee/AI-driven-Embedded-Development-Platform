@@ -325,6 +325,7 @@ Changes apply to the next call; nothing has to be restarted. An agent sees the s
 | `serial ... must be an absolute path such as /dev/ttyUSB0` | `COM3` is a name of Windows. Take the port from step 1 |
 | `equipments ... has ft2232, which is in no pytest.test_equipments.*.toml` | Add the entry of the adapter, or correct its name |
 | `has openocd, which already gives it flash, reset, and GDB` | Remove `gdb` and `target` |
+| `has esptool, which needs serial, and no target or openocd` | Add `serial`, and keep only one of them. With a debug probe, use `openocd` |
 
 !!! warning "A setting with a wrong name is ignored"
     `serail = "/dev/ttyUSB0"` gives **no error**: the board then simply has no UART. If something is missing in `get_devices`, compare the names with the tables below.

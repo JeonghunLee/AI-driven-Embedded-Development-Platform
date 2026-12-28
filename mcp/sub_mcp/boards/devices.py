@@ -125,7 +125,7 @@ def running_board(device: str) -> QemuTarget:
     if device not in boards:
         entry = find_device(device)
         if entry.target is None:
-            raise ToolError(f"{device} does not support this. It needs openocd in devices.toml, or target for a virtual board.")
+            raise ToolError(f"{device} does not support this. It needs openocd in devices.toml, or target for a virtual board. With esptool, only flash, reset, and UART work.")
         raise ToolError(f"{device} has no firmware. Call flash_firmware first.")
     return boards[device]
 

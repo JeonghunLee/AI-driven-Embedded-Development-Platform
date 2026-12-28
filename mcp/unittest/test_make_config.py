@@ -177,6 +177,19 @@ def test_example_with_the_connected_adapter(make, plug, tmp_path):  # noqa: F811
     assert run("--example", "nothing")[0] == 1
 
 
+def test_port_of_the_sniffer_is_never_the_uart_of_its_board(make, plug):  # noqa: F811
+    """The own USB port of the ESP32-S3 sends the Wi-Fi frames of all devices around it, which must not get into a log."""
+    folder, run = make
+    shutil.copytree(EXAMPLES, folder / "examples")
+    shutil.copy(EXAMPLES.parent / "BD-ESP32.cfg", folder)
+    (folder / "server.toml").write_text(f'[folders]\nmcp = "{folder.parent}"\n')
+    plug("1-3", "303a:4001", ["ttyUSB9"], product="wifisniffer")
+    code, output = run("--example", "Server-JH", "--write")
+    board = load_config().devices["BD-ESP32-S3"]
+    assert code == 0 and board.serial == "/dev/ttyUSB2" and board.esptool == "esp32s3", output
+    assert 'serial = "/dev/ttyUSB2"' in output.split("Set these")[-1]
+
+
 def test_example_of_the_server():
     """server.toml of the example is complete, so that it can also be used as it is."""
     values = tomllib.loads((EXAMPLES / "Server-JH/server.toml").read_text(encoding="utf-8"))

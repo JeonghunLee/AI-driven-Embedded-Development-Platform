@@ -3,18 +3,20 @@
 <br/>
 
 !!! abstract "ESP32 (ESP-IDF)"
-    Build our own firmware with ESP-IDF, run it on a **virtual ESP32** (`BD-Sim-ESP32`) and on the **real board** (`BD-ESP32`), and test the board through **USB-JTAG** and **USB-UART**.
+    Build our own firmware with ESP-IDF, run it on a **virtual ESP32** (`BD-Sim-ESP32`) and on the **real board** (`BD-ESP32`), and test the board through **USB-JTAG** and **USB-UART**. The same source also runs on an [ESP32-S3 without a debug probe](#an-esp32-s3-without-a-debug-probe) (`BD-ESP32-S3`).
     [Boards](../target-board.md) · [Pipeline Runner](pipeline.md) · [Virtual Board](virtual-board.md)
 
 !!! success "Works"
-    Both pipelines passed on 2026-12-26, on the virtual and on the real ESP32. The [status](#status) shows each part.
+    Both pipelines passed on 2026-12-26, on the virtual and on the real ESP32, and `PL-ESP32-S3` on 2026-12-28. The [status](#status) shows each part.
 
 ```mermaid
 flowchart LR
     SRC["ESP-IDF project"] -->|idf.py build| BIN["Firmware"]
     BIN --> SIM["BD-Sim-ESP32 <br/> QEMU"]
     BIN -->|flash through USB-JTAG| REAL["BD-ESP32 <br/> real ESP32"]
+    BIN -->|flash through USB-UART| S3["BD-ESP32-S3 <br/> real ESP32-S3"]
     SIM --> REP["Report"]
+    S3 -->|UART tests| REP
     REAL -->|JTAG tests| REP
 
     classDef entry fill:#1c7ed633,stroke:#1c7ed6,stroke-width:2px
@@ -22,7 +24,7 @@ flowchart LR
     classDef focus fill:#f08c0033,stroke:#f08c00,stroke-width:4px,font-weight:bold
     class SRC entry
     class BIN,REP result
-    class SIM,REAL focus
+    class SIM,REAL,S3 focus
 ```
 
 !!! info "Terms"
@@ -46,17 +48,17 @@ flowchart LR
 
 <br/>
 
-| Part | Virtual: `BD-Sim-ESP32` | Real: `BD-ESP32` |
-|---|---|---|
-| Build with ESP-IDF | **Passed** | **Passed** |
-| Flash | **Passed** | **Passed**, through USB-JTAG |
-| USB-UART: start, text, and echo | **Passed** | **Passed** |
-| Breakpoint with GDB | **Passed** | **Passed** |
-| `CT-JTAG-001` to `CT-JTAG-004` | Only as `mock` | **Passed** |
-| [USB-UART tests](../pytest_framework.md#usb-uart-of-the-target-board) `CT-UART-002` and `003` | [With the firmware in QEMU](../pipeline/ct.md#find-a-mistake-of-the-firmware-without-a-board) | **Passed** |
-| `CT-UART-004` | Only as `mock` | **Passed** |
-| [Tests inside the firmware](#tests-inside-the-firmware) `CT-ESP32-001` to `008` | Only as `mock` | **Passed** |
-| [Profilers](../test-framework/profiler.md#on-a-real-board) | `profile_firmware` | **Passed**: 21% to 24% measured, 25% expected |
+| Part | Virtual: `BD-Sim-ESP32` | Real: `BD-ESP32` | Real: `BD-ESP32-S3` |
+|---|---|---|---|
+| Build with ESP-IDF | **Passed** | **Passed** | **Passed** |
+| Flash | **Passed** | **Passed**, through USB-JTAG | **Passed**, through USB-UART |
+| USB-UART: start, text, and echo | **Passed** | **Passed** | **Passed** |
+| Breakpoint with GDB | **Passed** | **Passed** | Needs JTAG |
+| `CT-JTAG-001` to `CT-JTAG-004` | Only as `mock` | **Passed** | Needs JTAG |
+| [USB-UART tests](../pytest_framework.md#usb-uart-of-the-target-board) `CT-UART-002` and `003` | [With the firmware in QEMU](../pipeline/ct.md#find-a-mistake-of-the-firmware-without-a-board) | **Passed** | **Passed** |
+| `CT-UART-004` | Only as `mock` | **Passed** | Needs JTAG |
+| [Tests inside the firmware](#tests-inside-the-firmware) `CT-ESP32-001` to `008` | Only as `mock` | **Passed** | **Passed** |
+| [Profilers](../test-framework/profiler.md#on-a-real-board) | `profile_firmware` | **Passed**: 21% to 24% measured, 25% expected | Needs JTAG |
 
 ## Run It
 
@@ -68,7 +70,7 @@ flowchart LR
     bash scripts/setup_esp_idf.sh
     ```
 
-2. Register the boards in `~/workspace/mcp/configs/devices.toml`. The examples are in [`devices.toml`](https://github.com/JeonghunLee/MCP-based-Linux-Development-Server/blob/main/mcp/configs/devices.toml).
+2. Register the boards in `~/workspace/mcp/configs/devices.toml`. The examples are in [`devices.toml`](https://github.com/JeonghunLee/AI-driven-Embedded-Development-Platform/blob/main/mcp/configs/devices.toml).
 
     ```toml
     [devices.BD-Sim-ESP32]
@@ -112,7 +114,15 @@ lnxdev-pipeline run PL-ESP32-S3 --approved      # CI, CD, and CT
     esptool needs the serial port for itself. The server closes it, writes, opens it again, and only then lets the chip start. So the first line of the firmware is in the log.
 
 !!! danger "It replaces the firmware that was there"
-    Here this is the [Wi-Fi sniffer](../test-framework/test-equipment.md#wi-fi-sniffer). Write it again before you use `CT-SNIFFER-*`.
+    Here this is the [Wi-Fi sniffer](../test-framework/test-equipment.md#wi-fi-sniffer). Write it again before you use `CT-SNIFFER-*`: build it from its source, or keep a copy of the whole flash first and write it back. `P` is the left USB port of the board, and the example is for 8 MB:
+
+    ```bash
+    cd ~/backup
+    lnxdev-main_mcp use BD-ESP32-S3 ~/workspace/mcp/tools/esptool --port "$P" --baud 230400 read-flash 0 0x800000 sniffer.bin   # before
+    lnxdev-main_mcp use BD-ESP32-S3 ~/workspace/mcp/tools/esptool --port "$P" write-flash 0 sniffer.bin                         # afterwards
+    ```
+
+    If reading stops with `Corrupt data`, the serial line has lost bytes: read again, slower or in several parts. Never write the board before the copy is complete.
 
 ## Names
 
@@ -137,6 +147,7 @@ They are in `~/workspace/mcp/tools/`, so nothing is installed into the system.
 |---|---|---|
 | ESP-IDF v6.1.1 | `idf.py build` | Has the compiler for the ESP32 |
 | `qemu-system-xtensa` of Espressif | `BD-Sim-ESP32` | The QEMU of Ubuntu has no ESP32 |
+| `esptool` of Espressif | Flash `BD-ESP32-S3` through its UART | Part of ESP-IDF, and needs no debug probe |
 | `openocd-esp32` of Espressif | Flash and debug `BD-ESP32` | The OpenOCD 0.12 of Ubuntu can stop an ESP32, but cannot write its flash |
 | `xtensa-esp32-elf-gdb` | Breakpoints and variables | Part of ESP-IDF |
 
@@ -254,6 +265,8 @@ lnxdev-board-test run "CT-ESP32-*" --fixture-mode hil --approved
     |---|---|---|---|
     | `CT-ESP32-007` | `GPIO 4` | The PWM generator (LEDC) | The pulse counter (PCNT), and the level of the pin |
     | `CT-ESP32-008` | `GPIO 18` clock, `19` MISO, `21` chip select, `23` MOSI | Controller `SPI2` as master | Controller `SPI3` as the chip that answers |
+
+    On an ESP32-S3, the pins of `CT-ESP32-008` are `GPIO 12` clock, `13` MISO, `10` chip select, and `11` MOSI.
 
     **Leave these pins open.** They are outputs during the tests, and `GPIO 4` stays one until the next restart.
 

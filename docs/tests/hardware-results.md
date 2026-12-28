@@ -19,7 +19,7 @@
 <br/>
 
 ??? info "About these jobs"
-    All checks of one `HW_ID`, asked for with a [GitHub Issue](https://github.com/JeonghunLee/MCP-based-Linux-Development-Server/issues), with the form [Hardware Request](https://github.com/JeonghunLee/MCP-based-Linux-Development-Server/issues/new?template=hardware_request.yml). See [GitHub Issue-driven Workflow](../tools/repeat-tests.md).
+    All checks of one `HW_ID`, asked for with a [GitHub Issue](https://github.com/JeonghunLee/AI-driven-Embedded-Development-Platform/issues), with the form [Hardware Request](https://github.com/JeonghunLee/AI-driven-Embedded-Development-Platform/issues/new?template=hardware_request.yml). See [GitHub Issue-driven Workflow](../tools/repeat-tests.md).
 
     A **CT Request** for a real board is here as well: it counts for every design in this board.
 

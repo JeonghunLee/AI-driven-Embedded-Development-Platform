@@ -12,7 +12,7 @@
 
 | File in `~/workspace/mcp/` | What it sets | Explained in |
 |---|---|---|
-| **`configs/devices.toml`** | Boards: serial port, OpenOCD, SSH, power, limits | [Settings of a Board](../tools/device-locks.md#settings-of-a-board) |
+| **`configs/devices.toml`** | Boards: serial port, OpenOCD or esptool, SSH, power, limits | [Settings of a Board](../tools/device-locks.md#settings-of-a-board) |
 | **`configs/server.toml`** | The server itself | [Below](#settings-of-the-server) |
 | `configs/pytest.test_equipments.<name>.toml` | Instruments | [Settings of an Instrument](../tools/device-locks.md#settings-of-an-instrument) |
 | `configs/BD-<name>.cfg` | OpenOCD: debug probe and chip | [OpenOCD](../tools/serial-and-gdb.md#openocd) |

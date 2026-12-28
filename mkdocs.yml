@@ -1,11 +1,11 @@
-site_name: MCP-based Linux Development Server
-site_description: Linux development server for AI agents over MCP
+site_name: AI-driven Embedded Development Platform
+site_description: "AI agents build, flash, test, and debug embedded boards on a Linux server, over MCP"
 site_author: Jeonghun Lee
 site_url: !ENV [SITE_URL, ""]  # only for the public site, which needs it for sitemap.xml; it would change the local address
 docs_dir: docs
 
-repo_url: https://github.com/JeonghunLee/MCP-based-Linux-Development-Server
-repo_name: JeonghunLee/MCP-based-Linux-Development-Server
+repo_url: https://github.com/JeonghunLee/AI-driven-Embedded-Development-Platform
+repo_name: JeonghunLee/AI-driven-Embedded-Development-Platform
 
 # mkdocs serve also shows the test results of the db branches
 hooks:
@@ -190,9 +190,9 @@ extra:
       link: https://ahyuo79.blogspot.com/
       name: My Blog
     - icon: fontawesome/brands/github
-      link: https://github.com/JeonghunLee/MCP-based-Linux-Development-Server
+      link: https://github.com/JeonghunLee/AI-driven-Embedded-Development-Platform
       name: GitHub
 
 copyright: >
   © 2026 Jeonghun Lee. <br>
-  Licensed under the <a href="https://github.com/JeonghunLee/MCP-based-Linux-Development-Server/blob/main/LICENSE">GNU General Public License v3.0</a>.
+  Licensed under the <a href="https://github.com/JeonghunLee/AI-driven-Embedded-Development-Platform/blob/main/LICENSE">GNU General Public License v3.0</a>.

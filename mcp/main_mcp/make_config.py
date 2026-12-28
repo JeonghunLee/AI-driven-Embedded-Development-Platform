@@ -260,7 +260,8 @@ def take_example(name: str, write: bool) -> int:
                 if entry in known:
                     lines += [f"  already there  {entry}"] if block.startswith((f"[devices.{entry}]", f"[equipment.{entry}]")) else []
                     continue
-                if port := next((ports[other] for other in values.get("equipments", []) if other in ports), ""):
+                port = next((ports[other] for other in values.get("equipments", []) if other in ports), "")
+                if port and "esptool" not in values:  # such a board has a serial port of its own; the one of its instrument sends other data
                     block = re.sub(r"(?m)^serial = .*$", lambda _: f"serial = {json.dumps(port)}", block)
                 new.append(block)
             if new:
