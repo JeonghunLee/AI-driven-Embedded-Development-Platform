@@ -20,12 +20,12 @@ TASK = 'the task "Setup-2: Install Missing Tools" in the window on the server, o
 MENU_FOLDERS = ("/etc/xdg/menus", "/usr/share/desktop-directories")  # WaveForms does not install without them on a server
 PCB_TOOLS = "lnxdev-cli install"
 SIZES = {  # of the commands that install the tools of this server
-    f"{PCB_TOOLS} esp-idf": "5 GB, about 4 minutes", f"{PCB_TOOLS} copper": "230 MB", f"{PCB_TOOLS} boards": "90 MB, needs KiCad and copper",
+    f"{PCB_TOOLS} esp-idf": "5 GB, about 4 minutes", f"{PCB_TOOLS} copper": "230 MB", f"{PCB_TOOLS} boards": "90 MB, needs KiCad and copper", f"{PCB_TOOLS} libraries": "400 MB",
     f"{PCB_TOOLS} wifi-sniffer": "20 MB, only the source",
     f"{PCB_TOOLS} gnuradio": "2.4 GB", f"{PCB_TOOLS} openems": "4 GB, is built here, takes long", f"{PCB_TOOLS} xyce": "4 GB with its libraries, is built here, takes long",
     "lnxdev-cli report install": "160 MB",
 }  # fmt: skip
-PACKAGES, FILES = "packages", "files"  # what can be chosen besides these commands
+PACKAGES, FILES, PERMISSION = "packages", "files", "permission: "  # what can be chosen besides these commands
 OLDEST_KICAD = 8  # the first one that checks the rules without a window
 
 
@@ -146,6 +146,10 @@ def _design(name: str) -> Callable[[], bool]:
     return lambda: (load_tools_dir() / "boards" / name / "board.kicad_pcb").is_file()
 
 
+def _kicad_libraries() -> bool:
+    return (load_tools_dir() / "kicad-libraries" / "usr" / "share" / "kicad").is_dir()
+
+
 def _has_local_llm() -> bool:
     try:
         return bool(load_local_llm_config())
@@ -173,7 +177,7 @@ ITEMS = [
     Item("Real board", "lsusb", "Is the USB device connected?", "usbutils"),
     Item("Real board", "setfacl", "Allow one user to use a device", "acl"),
     Item("Real board", "serial ports", "Read and write the UART", find=lambda: True, allowed=_serial_ports_open,
-         permission='sudo usermod -aG dialout "$USER"     # then log in again'),
+         permission='sudo usermod -aG dialout "$USER"     # then restart the server'),
     Item("Test tools", "gdb", "Crash of a program", "gdb"),
     Item("Test tools", "gdb-multiarch", "Debug a board", "gdb-multiarch"),
     Item("Test tools", "strace", "Calls of the kernel", "strace"),
@@ -195,6 +199,7 @@ ITEMS = [
     Item("PCB tools", "pcb-python", "Impedance of a track from the layers of the board", how=f"{PCB_TOOLS} copper"),
     Item("PCB tools", "AM62A7 design", "Reference board of TI, for the tests of PL-PCB-AM62A7", how=f"{PCB_TOOLS} boards", find=_design("AM62A7"), needed=_kicad),
     Item("PCB tools", "ESP32-S3 design", "Reference board of Espressif, for the tests of PL-PCB-ESP32S3", how=f"{PCB_TOOLS} boards", find=_design("ESP32-S3"), needed=_kicad),
+    Item("PCB tools", "KiCad libraries", "Symbols and footprints, to draw your own circuits", how=f"{PCB_TOOLS} libraries", find=_kicad_libraries, needed=_kicad_libraries),
     Item("PCB tools", "gnuradio-python", "Frequencies of a signal, with GNU Radio (2.3 GB)", how=f"{PCB_TOOLS} gnuradio", needed=_installed("gnuradio-python")),
     Item("PCB tools", "openems-python", "Fields of fast signals, with openEMS (2.6 GB)", how=f"{PCB_TOOLS} openems", needed=_installed("openems-python")),
     Item("PCB tools", "Xyce", "Simulate a very large circuit", how=f"{PCB_TOOLS} xyce", needed=_installed("Xyce")),
@@ -209,7 +214,7 @@ ITEMS = [
     Item("Profilers", "pidstat", "Which process loads the processor, and which the disk; also iostat", "sysstat"),
     Item("Profilers", "fio", "Speed of the disk", "fio"),
     Item("Profilers", "cyclictest", "How late Linux reacts", "rt-tests", allowed=_may_use_real_time,
-         permission='echo "$USER - rtprio 80" | sudo tee /etc/security/limits.d/lnxdev.conf     # then log in again'),
+         permission='echo "$USER - rtprio 80" | sudo tee /etc/security/limits.d/lnxdev.conf     # then restart the server'),
     Item("Profilers", "trace-cmd", "What happens inside the kernel (ftrace); works only for root", "trace-cmd", allowed=_is_root, permission=ONLY_ROOT),
     Item("Profilers", "bpftrace", "Small programs inside the kernel (eBPF); works only for root", "bpftrace", allowed=_is_root, permission=ONLY_ROOT),
     Item("Profilers", "lttng", "Events that programs send (LTTng)", "lttng-tools"),
@@ -255,6 +260,11 @@ def missing_packages(rows: list[Row]) -> list[str]:
     return [row.item.package for row in rows if row.state == MISSING and row.item.package]
 
 
+def open_permissions(rows: list[Row]) -> dict[str, str]:
+    """Return the permissions that a command can give, by the name of the program."""
+    return {row.item.name: row.item.permission for row in rows if row.state == NO_PERMISSION and row.item.permission != ONLY_ROOT}
+
+
 def own_commands(rows: list[Row]) -> list[str]:
     """Return the commands of this server that install what is missing, each one once."""
     return list(dict.fromkeys(row.item.how for row in rows if row.state == MISSING and row.item.how.startswith("lnxdev-cli ")))
@@ -296,7 +306,7 @@ def as_text(rows: list[Row]) -> str:
     if own := [item for item in missing if not item.package and not item.file and item.how not in commands]:
         lines += ["", "With a way of its own:", *(f"  {item.name:17} {item.how}" for item in own)]
     if closed := [row.item for row in rows if row.state == NO_PERMISSION]:
-        lines += ["", "Permissions, which only you decide:", *(f"  {item.name:17} {item.permission}" for item in closed)]
+        lines += ["", "Permissions, which only you decide; the same task offers those with a command:", *(f"  {item.name:17} {item.permission}" for item in closed)]
     return "\n".join(lines[1:])
 
 
@@ -332,11 +342,12 @@ def _offers(rows: list[Row], packages: list[str], files: dict[str, Path]) -> tup
     downloads = {FILES: f"Downloaded files: {', '.join(files)} (asks for your password)"} if files else {}
     needed = any(row.state == MISSING and row.item.file for row in rows)
     extra = {row.item.how: line(row.item.how) for row in rows if row.state == NOT_NEEDED and row.item.how in SIZES}
+    extra |= {f"{PERMISSION}{name}": f"Permission for {name}: {command}" for name, command in open_permissions(rows).items()}
     return offers | (downloads if needed else {}) | {command: line(command) for command in own_commands(rows)}, extra | ({} if needed else downloads)
 
 
 def install(rows: list[Row]) -> int:
-    """Install what a person chooses of what is missing: packages, also of other repositories, files that were downloaded, and the tools in mcp/tools. Permissions stay a decision of the user."""
+    """Install what a person chooses of what is missing: packages, also of other repositories, files that were downloaded, and the tools in mcp/tools. A permission is given only if a person chooses it."""
     missing = [row.item for row in rows if row.state == MISSING or row.state == NOT_NEEDED and row.item.file]
     packages, files = missing_packages(rows), {item.name: downloaded(item) for item in missing if item.file}
     if absent := [name for name, path in files.items() if not path]:
@@ -351,7 +362,12 @@ def install(rows: list[Row]) -> int:
     if (packages or files) and (code := _install_packages(missing, packages, files)):
         return code
     failed = 0
-    for command in [name for name in chosen if name not in (PACKAGES, FILES)]:  # after the packages, because some of them need a compiler or KiCad
+    allowed = [name for name in chosen if name.startswith(PERMISSION)]
+    for name in allowed:
+        command = open_permissions(rows)[name.removeprefix(PERMISSION)]
+        print(f"\n{command}\n", flush=True)
+        failed = subprocess.run(["bash", "-c", command]).returncode or failed  # a fixed text of ITEMS, never input
+    for command in [name for name in chosen if name not in (PACKAGES, FILES, *allowed)]:  # after the packages, because some of them need a compiler or KiCad
         print(f"\n{command} ({SIZES.get(command, 'size not known')})\n", flush=True)
         # The command of this installation, because a task of VS Code may not have ~/.local/bin in its PATH.
         failed = subprocess.run([str(Path(sys.executable).with_name("lnxdev-cli")), *command.split()[1:]]).returncode or failed

@@ -131,7 +131,7 @@ The first two letters of the ID say what runs, so the ID comes first and its opt
 | `--worktree` | Folder name, only if `directory` has `{worktree}` | None |
 | `--json` | One JSON report at the end, see [Result Data Format](result-format.md) | Text |
 | **`--approved`** | The user has approved this run on real hardware | Not approved |
-| **`--publish`** | Send the result to the DB Branch, which can be public | Not sent |
+| **`--publish`**, `--no-publish` | Send the result to the DB Branch, which can be public, or do not ask for it | Asks at the end, if a person started it in a terminal; else not sent |
 
 Tests have no `--continuous`, `--board`, `--worktree`, and `--test-id`. Their `--fixture-mode` is `mock` by default.
 
@@ -199,6 +199,7 @@ Results in `~/workspace/result` go to GitHub by themselves only [in some cases](
 | **`lnxdev-cli publish`** | Only shows which results are not on GitHub yet, the newest 20 |
 | **`lnxdev-cli publish <RUN_ID> ...`** | Sends these results |
 | `lnxdev-cli publish --latest <N>`, `-l` | Sends the newest `N` that are not there yet, from 1 to 100. Default: none |
+| `lnxdev-cli publish --choose` | Shows the same list with numbers, and asks which ones to send. Default: it only shows them |
 
 | Exit code | Meaning |
 |---|---|

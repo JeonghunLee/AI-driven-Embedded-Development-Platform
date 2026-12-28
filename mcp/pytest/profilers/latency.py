@@ -26,7 +26,7 @@ def missing_program() -> str:
     if not shutil.which("cyclictest"):
         return "sudo apt install rt-tests"
     if os.geteuid() and resource.getrlimit(resource.RLIMIT_RTPRIO)[0] in range(PRIORITY):
-        return f'cyclictest needs a permission: echo "$USER - rtprio {PRIORITY}" | sudo tee /etc/security/limits.d/lnxdev.conf, then log in again'
+        return f'cyclictest needs a permission: echo "$USER - rtprio {PRIORITY}" | sudo tee /etc/security/limits.d/lnxdev.conf, then restart the server'
     return ""
 
 

@@ -1,8 +1,12 @@
 """lnxdev-cli publish: stored results reach the DB Branch later, as if they had been published at once."""
 
 import json
+import os
+import re
+import subprocess
 import sys
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 from mcp.server.mcpserver.exceptions import ToolError
@@ -50,7 +54,12 @@ def test_a_stored_result_is_the_same_as_one_that_was_published_at_once(server, t
 
     db_branch.publish(load_pipeline("PL-hello"), results, reports, build=False)
     names = files(remote, "db_result_00")
-    before = {name: show(remote, f"db_result_00:{name}") for name in names}
+
+    def content():
+        """Without the minute in which the server was described."""
+        return {name: re.sub(r'"updated": "[^"]*"', "", show(remote, f"db_result_00:{name}")) for name in files(remote, "db_result_00")}
+
+    before = content()
     assert any(name.endswith("run-001-test-unit.log") for name in names) and any(name.endswith(".svg") for name in names)
     git("update-ref", "-d", "refs/heads/db_result_00", folder=remote)
 
@@ -59,7 +68,7 @@ def test_a_stored_result_is_the_same_as_one_that_was_published_at_once(server, t
     later = db_branch.public_data(config, folder, again, "server-a")
     assert json.dumps(live) == json.dumps(later)
     db_branch.publish(config, folder, again, build=False)
-    assert {name: show(remote, f"db_result_00:{name}") for name in files(remote, "db_result_00")} == before
+    assert content() == before
 
 
 def test_show_then_send(server, tmp_path, monkeypatch, capsys):
@@ -105,3 +114,48 @@ def test_a_damaged_report(tmp_path):
     (tmp_path / "report.json").write_text("")
     with pytest.raises(ToolError, match="cannot be read"):
         publish_cli.load_job(tmp_path, tmp_path.parent)
+
+
+def terminal(monkeypatch, *answers):
+    monkeypatch.setattr(sys, "stdin", SimpleNamespace(isatty=lambda: True))
+    monkeypatch.setattr(sys.stdout, "isatty", lambda: True, raising=False)
+    answers = list(answers)
+    monkeypatch.setattr("builtins.input", lambda _: answers.pop(0))
+
+
+def test_choose_by_number(server, tmp_path, monkeypatch, capsys):
+    remote, _ = server  # noqa: F811
+    for number in (1, 2):
+        stored(tmp_path, f"2026010{number}-100000-PL-hello")
+    terminal(monkeypatch, "", "9", "2")
+    assert call(monkeypatch, "--choose") == 0 and branches(remote) == []  # Enter sends nothing
+    assert call(monkeypatch, "--choose") == 0
+    text = capsys.readouterr().out
+    assert "Only numbers from 1 to 2" in text and "sent      20260101-100000-PL-hello" in text and "   1  passed  20260102" in text
+    assert "sent      20260102" not in text
+
+
+@pytest.mark.parametrize(("answer", "expected"), [("y", True), ("", False), ("n", False)])
+def test_ask_only_a_person(server, monkeypatch, answer, expected):
+    assert publish_cli.ask("20260101-100000-PL-hello") is False  # no terminal
+    terminal(monkeypatch, answer)
+    assert publish_cli.ask("20260101-100000-PL-hello") is expected
+
+
+def test_tests_that_a_person_starts_get_a_result_folder(server, tmp_path):
+    """As from the flask symbol of VS Code: no pipeline, and nobody can answer."""
+    source = Path(__file__).parents[1]
+    config = tmp_path / "server.toml"
+    if not config.exists():
+        config = tmp_path / "devices.toml"
+    if "[folders]" not in config.read_text():
+        config.write_text(config.read_text() + f'\n[folders]\nmcp = "{source}"\n')
+    clean = {key: value for key, value in os.environ.items() if not key.startswith(("PYTEST", "RUN_"))}
+    command = [sys.executable, "-m", "pytest", str(source / "pytest/test_cases"), "--test-id", "CT-UART-001,CT-USB-001"]
+    done = subprocess.run(command, cwd=tmp_path, env=clean, stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=60)
+    assert done.returncode == 0 and "Results: Publish" in done.stdout, done.stdout + done.stderr
+    (report,) = (tmp_path / "result").glob("*/*-board-test/report.json")
+    data = json.loads(report.read_text())
+    assert data["test_id"] == "CT-UART-001,CT-USB-001" and set(data["tests"]) == {"CT-UART-001", "CT-USB-001"} and data["fixture_mode"] == "mock"
+    assert (report.parent / "run-001-test-CT-USB-001.log").is_file() and data["total_seconds"] > 0
+    assert publish_cli.load_job(report.parent, tmp_path / "result")[0].kind == "test"

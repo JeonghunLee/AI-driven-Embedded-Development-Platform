@@ -116,7 +116,7 @@ gnuradio() {
 openems() {
     libraries_for_builds
     fetch openems https://github.com/thliebig/openEMS-Project 974294ba7d812ef5a46a4760593057aee7ce6866  # v0.37.0
-    export CXXFLAGS="$CXXFLAGS -Wno-template-body"  # new compilers also check the parts of CGAL that are never used
+    export CXXFLAGS="${CXXFLAGS:-} -Wno-template-body"  # new compilers also check the parts of CGAL that are never used
     (cd openems && logged openems ./update_openEMS.sh "$tools/pcb" --disable-GUI --python --njobs="$jobs" --skip-dep-check)
     write openems-python "exec \"$tools/pcb/venv/bin/python\" \"\$@\""
 }

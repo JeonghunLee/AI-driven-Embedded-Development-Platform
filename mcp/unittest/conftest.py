@@ -19,6 +19,9 @@ target = "qemu-mps2-an385"
 """
 
 
+os.environ.setdefault("RUN_DIR", "")  # as in a pipeline: mcp/pytest must not save its results in the workspace of this computer
+
+
 @pytest.fixture(autouse=True)
 def main_mcp(tmp_path):
     """Run the Main MCP for the lock_dir of the test."""

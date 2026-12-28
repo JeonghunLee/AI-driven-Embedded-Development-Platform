@@ -204,6 +204,8 @@ A result goes to GitHub by itself only if one of these is true. Otherwise it sta
 | By a GitHub issue | Yes |
 | Of a pipeline with `report = ["db-branch"]` | Yes |
 | With `lnxdev-cli run ... --publish` | Yes |
+| By a person in a terminal: `lnxdev-cli run`, the task `CLI: Run`, or `pytest` | **It asks you.** Only `y` sends it, Enter does not |
+| In the [Testing view](../mcp-server.md#tests-in-the-testing-view) of VS Code | No. It shows the `RUN_ID` for the task `Results: Publish` |
 | In any other way, for example by an AI agent | **No** |
 
 **You can send it later. The test does not run again:**
@@ -212,6 +214,7 @@ A result goes to GitHub by itself only if one of these is true. Otherwise it sta
 lnxdev-cli publish                                  # which results are not on GitHub yet?
 lnxdev-cli publish 20260115-100000-PL-hello         # send this one
 lnxdev-cli publish --latest 5                       # send the newest 5
+lnxdev-cli publish --choose                         # show them with numbers, and ask which ones to send
 ```
 
 In VS Code, these are the tasks `Results: Not on GitHub` and `Results: Publish` in the window [on the server](../mcp-server.md#server-tasks). The report is the same as if it had been sent at once, only without the summary of the local LLM.

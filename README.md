@@ -532,7 +532,7 @@ People do not have to read `result/` directly. There are three forms for them:
 <!-- --8<-- [end:result-forms] -->
 
 <!-- --8<-- [start:result-safety] -->
-**Nothing is published by itself.** A result goes to GitHub, and with it to the public site, only with `--publish`, with `report = ["db-branch"]`, for a GitHub issue, or later with `lnxdev-cli publish <RUN_ID>`. Before that, network addresses, account names, host names, and the serial numbers of adapters are removed. The end of the logs is published only with `publish_details = true`, whole logs never. No program can find every secret, so do not write one into a test or a script.
+**Nothing is published by itself.** A result goes to GitHub, and with it to the public site, only with `--publish`, with `report = ["db-branch"]`, for a GitHub issue, if you answer `y` to the question after a run in a terminal, or later with `lnxdev-cli publish <RUN_ID>`. Before that, network addresses, account names, host names, and the serial numbers of adapters are removed. The end of the logs is published only with `publish_details = true`, whole logs never. No program can find every secret, so do not write one into a test or a script.
 
 A summary never replaces its log: it can be wrong, so AI agents check important facts in the log.
 <!-- --8<-- [end:result-safety] -->
@@ -775,7 +775,7 @@ The rules for all agents are in `AGENTS.md`. Claude Code loads it through `CLAUD
 <!-- --8<-- [start:workspace] -->
 ```text
 ~/workspace/
-├── .vscode/tasks.json         # VS Code Tasks of the server, written by the installation
+├── .vscode/                   # tasks.json: VS Code Tasks of the server; settings.json: its tests; written by the installation
 ├── project-main/              # the project for the target board (Git)
 │   └── patches/               # PATCHES.md: all patches; <PATCH_ID>.md: bug, tests, and analysis; <PATCH_ID>.diff: the change
 ├── mcp/                       # everything that automates the boards
