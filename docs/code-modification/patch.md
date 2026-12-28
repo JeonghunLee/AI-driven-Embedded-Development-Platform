@@ -53,7 +53,7 @@ flowchart LR
 | **`apply_patch`** | Apply an approved patch in the project, as the options below say |
 | **`update_patch`** | Record `verified` or `rejected`, see [Approval & Verification](approval.md) |
 
-In a terminal, [`lnxdev-cli patch`](../specification/cli.md#lnxdev-cli-patch) shows, approves, and rejects patches. In VS Code, these are the tasks `Server: Patch: List` and `Server: Patch: Approve`.
+In a terminal, [`lnxdev-cli patch`](../specification/cli.md#lnxdev-cli-patch) shows, approves, and rejects patches. In VS Code, these are the tasks `Patch: List` and `Patch: Approve`.
 
 ## Options
 

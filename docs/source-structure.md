@@ -69,7 +69,7 @@ AI-driven-Embedded-Development-Platform/
 │   ├── workflows/                   # CI, site and release, title of issues
 │   └── pull_request_template.md
 ├── .vscode/
-│   └── tasks.json                   # VS Code Tasks, such as This: Setup-2: Install on Server
+│   └── tasks.json                   # VS Code Tasks, such as Setup-2: Install on Server
 ├── .claude/
 │   └── skills/make-configs/         # lets Claude Code find mcp/configs/SKILL.md
 ├── .agents/
@@ -193,7 +193,7 @@ They are only in the repository, in `scripts/`.
 | `add_results.py`, `show_results.py` | Put the test results of the DB Branches into this site; `--index` names another page for them |
 | `issue_title.py` | Title and labels of a request in an issue |
 | `attach_usb.ps1` for Windows | Gives the shared USB devices to WSL, one after another |
-| `server_tasks.json` | The VS Code Tasks `Server: ...`; the installation writes them into `~/workspace/.vscode/tasks.json` |
+| `server_tasks.json` | The VS Code Tasks of the server, without a prefix; the installation writes them into `~/workspace/.vscode/tasks.json` |
 | `setup_workspace.sh`, `lnxdev-main_mcp.service` | Only used by `install_server.py`: the folders on the server, and the service of the Main MCP |
 | `rename_ids.py` | Only used by `setup_workspace.sh`: gives the pipelines and boards of an older server their letters `PL-` and `BD-`, see [ID Structure](ids.md#all-ids) |
 
@@ -244,4 +244,4 @@ What happens when an agent calls `delegate_work`:
     STDIO carries the MCP messages, so a `print` in the server breaks the connection.
 
 !!! success "Next"
-    Run the tests with the Task `This: Test: Pytest`, or see every tool in the [MCP Overview](tools/overview.md).
+    Run the tests with the Task `Test: Pytest`, or see every tool in the [MCP Overview](tools/overview.md).

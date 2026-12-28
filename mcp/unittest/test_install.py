@@ -78,7 +78,7 @@ def test_install_and_update(install):
     tasks = workspace / ".vscode/tasks.json"
     text = tasks.read_text()
     data = json.loads(re.sub(r"(?m)^\s*//.*$", "", text))  # VS Code allows comments, JSON does not
-    assert all(task["label"].startswith("Server: ") for task in data["tasks"]) and len(data["tasks"]) > 8
+    assert not any(task["label"].startswith(("Server: ", "This: ")) for task in data["tasks"]) and len(data["tasks"]) > 8
     assert "${workspaceFolder}" not in text  # the repository is not on the server
     assert {entry["id"] for entry in data["inputs"]} == set(re.findall(r"\$\{input:(\w+)\}", json.dumps(data["tasks"])))
     tasks.write_text("{}\n")

@@ -117,7 +117,7 @@ if [[ -d "$installed/files/pytest" && -d "$installed/files/configs" ]]; then
         fi
     done < <(find "$installed"/files/{pytest,configs} -type f \( -path "$installed/files/pytest/*" -o -path "$installed/files/configs/examples/*" -o -name README.md \) -print0 | sort -z)
 fi
-# The VS Code Tasks "Server: ...", for a window that is opened on the workspace. Your own file is never replaced.
+# The VS Code Tasks of the server, for a window that is opened on the workspace. Your own file is never replaced.
 tasks="$workspace/.vscode/tasks.json" before="$installed/files/vscode-tasks.json" new="$root/scripts/server_tasks.json"
 if [[ ! -e "$tasks" ]] || cmp -s "$before" "$tasks"; then
     cmp -s "$new" "$tasks" || echo "   .vscode/tasks.json has the VS Code Tasks for this server."

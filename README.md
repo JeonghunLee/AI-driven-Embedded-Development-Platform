@@ -772,7 +772,7 @@ The rules for all agents are in `AGENTS.md`. Claude Code loads it through `CLAUD
 <!-- --8<-- [start:workspace] -->
 ```text
 ~/workspace/
-├── .vscode/tasks.json         # VS Code Tasks "Server: ...", written by the installation
+├── .vscode/tasks.json         # VS Code Tasks of the server, written by the installation
 ├── project-main/              # the project for the target board (Git)
 │   └── patches/               # PATCHES.md: all patches; <PATCH_ID>.md: bug, tests, and analysis; <PATCH_ID>.diff: the change
 ├── mcp/                       # everything that automates the boards

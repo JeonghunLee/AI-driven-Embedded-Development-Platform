@@ -15,7 +15,7 @@ from mcp.server.mcpserver.exceptions import ToolError
 from main_mcp.config import DeviceEntry, load_config, load_local_llm_config, load_tools_dir
 
 OK, MISSING, NO_PERMISSION, NOT_NEEDED, NOT_POSSIBLE = "OK", "MISSING", "NO PERMISSION", "not needed", "not possible"
-TASK = 'the task "Server: Setup-4: Install Missing Tools", or lnxdev-cli config --check --install'
+TASK = 'the task "Setup-4: Install Missing Tools", or lnxdev-cli config --check --install'
 MENU_FOLDERS = ("/etc/xdg/menus", "/usr/share/desktop-directories")  # WaveForms does not install without them on a server
 PCB_TOOLS = "lnxdev-cli install"
 OLDEST_KICAD = 8  # the first one that checks the rules without a window
@@ -168,7 +168,7 @@ ITEMS = [
     Item("Test tools", "usbmon", "USB transfers; the kernel must have it", possible=_kernel_has_usbmon, how="sudo modprobe usbmon", find=lambda: Path("/dev/usbmon0").exists(),
          allowed=lambda: os.access("/dev/usbmon0", os.R_OK), permission='sudo setfacl -m "u:$USER:r" /dev/usbmon*     # until the next restart'),
     Item("FPGA tools", "iverilog", "Simulate the logic of an FPGA", "iverilog"),
-    Item("FPGA tools", "cocotb", "Python part of the same simulation", how="It comes with the server, by the task This: Setup-2: Install on Server", find=_cocotb),
+    Item("FPGA tools", "cocotb", "Python part of the same simulation", how="It comes with the server, by the task Setup-2: Install on Server", find=_cocotb),
     Item("PCB tools", "ngspice", "Simulate an analog circuit", "ngspice"),
     Item("PCB tools", "gerbv", "Check the files for the factory", "gerbv"),
     Item("PCB tools", "kicad-cli", "Check a design, and make the files for the factory", "kicad", repository="ppa:kicad/kicad-10.0-releases", find=_kicad),
