@@ -129,8 +129,8 @@ def run_once(job: CommandJob, config: PipelineConfig, results: ResultFolder, pro
 
 def print_step(step: StepReport) -> None:
     line = f"  {step.status:7}  {step.stage}.{step.name}  {step.seconds:g} s"
-    if step.pause_seconds:
-        line += f", after a pause of {step.pause_seconds:g} s"
+    if step.sec_pause_in_run:
+        line += f", after a pause of {step.sec_pause_in_run:g} s"
     for name, value in step.values.items():
         line += f"  {name}={value:g}"
     print(line + (f"  {step.failure}" if step.failure else ""), flush=True)
@@ -167,7 +167,7 @@ def run_config(config: PipelineConfig, arguments: argparse.Namespace) -> int:
         return SameBuild(config.directory, config.variables.get("PATH")) if getattr(arguments, "continuous", False) else None
 
     build = new_build()
-    interval = config.interval_seconds if arguments.interval is None else arguments.interval
+    interval = config.sec_run_interval if arguments.interval is None else arguments.interval
     results.planned, results.interval = planned, interval
     try:
         number = 0
@@ -261,7 +261,7 @@ def _interval(text: str) -> float:
 def add_run_arguments(command: argparse.ArgumentParser) -> None:
     command.add_argument("-n", "--repeat", type=_positive, metavar="N", help="number of runs (default: 1; with -t, as many as fit)")
     command.add_argument("-t", "--minutes", type=_minutes, metavar="M", help="start no further run after this time (default: no limit)")
-    command.add_argument("-i", "--interval", type=_interval, metavar="SECONDS", help="pause between two runs; 0 is as fast as possible (default: interval_seconds of the pipeline, else 0)")
+    command.add_argument("-i", "--interval", type=_interval, metavar="SECONDS", help="pause between two runs; 0 is as fast as possible (default: sec_run_interval of the pipeline, else 0)")
     command.add_argument("-x", "--stop-on-failure", action="store_true", help="end at the first run that fails (default: do all runs)")
     command.add_argument("-w", "--wait", type=waiting_time, default=0, metavar="SECONDS", help="wait for a board or an instrument that is in use (default: 0, end at once)")
     command.add_argument("--approved", action="store_true", help="the user has approved this run on real hardware")

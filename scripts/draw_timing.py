@@ -94,7 +94,7 @@ def draw(pipelines: list) -> str:
             parts.append(f'<rect x="10" y="{base - HIGH + 1}" width="{LEFT - 22}" height="{HIGH - 2}" rx="4" fill="{GREY}"/>')
             parts.append(text(LEFT / 2 - 1, base - 9, device, "#ffffff", weight="bold"))
         for begin, stop in pauses:
-            parts += arrow(low + 8, "STEP PAUSE", PAUSE, top + HEAD, begin, stop)
+            parts += arrow(low + 8, "PAUSE IN RUN", PAUSE, top + HEAD, begin, stop)
         for begin, stop in intervals:
             parts += arrow(low + 8, "RUN INTERVAL", INTERVAL, top + HEAD, begin, stop)
         top = low + ARROWS + GAP

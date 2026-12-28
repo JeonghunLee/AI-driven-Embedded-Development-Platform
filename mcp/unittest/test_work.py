@@ -122,7 +122,7 @@ def test_continuous_and_summary_in_the_report(connect, worktree, tmp_path):
         file.write(f"""
 [pipelines.flaky]
 directory = "{work}"
-interval_seconds = 0.5
+sec_run_interval = 0.5
 build = {{ app = {{ command = ["sh", "-c", "echo x >> ../builds"] }} }}
 test = {{ unit = {{ command = ["sh", "-c", "echo x >> ../runs; [ $(wc -l < ../runs) -ne 3 ]"] }} }}
 """)
@@ -133,12 +133,12 @@ test = {{ unit = {{ command = ["sh", "-c", "echo x >> ../runs; [ $(wc -l < ../ru
     [page] = (tmp_path / "result").glob("*/*-flaky/report.md")
     assert "1 of 5 runs failed" in page.read_text()
     [report] = (tmp_path / "result").glob("*/*-flaky/report.json")
-    assert json.loads(report.read_text())["interval_seconds"] == 0.5  # of the pipeline
-    delegate(connect, pipeline="flaky", worktree=None, repeat=2, interval_seconds=0)
+    assert json.loads(report.read_text())["sec_run_interval"] == 0.5  # of the pipeline
+    delegate(connect, pipeline="flaky", worktree=None, repeat=2, sec_run_interval=0)
     pages = [json.loads(path.read_text()) for path in (tmp_path / "result").glob("*/*-flaky*/report.json")]
-    assert sorted(page["interval_seconds"] for page in pages) == [0, 0.5]  # the agent decides
-    config.write_text(config.read_text().replace("interval_seconds = 0.5", "interval_seconds = 601"))
-    assert "interval_seconds of" in delegate(connect, pipeline="flaky", worktree=None)
+    assert sorted(page["sec_run_interval"] for page in pages) == [0, 0.5]  # the agent decides
+    config.write_text(config.read_text().replace("sec_run_interval = 0.5", "sec_run_interval = 601"))
+    assert "sec_run_interval of" in delegate(connect, pipeline="flaky", worktree=None)
     assert page.read_text().endswith("## Summary by small (local LLM, unverified)\n\n> grouped 1\n")
 
 

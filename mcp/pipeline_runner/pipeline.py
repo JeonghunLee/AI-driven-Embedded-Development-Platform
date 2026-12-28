@@ -24,7 +24,7 @@ from typing import Literal, Protocol
 
 from mcp.server.mcpserver.exceptions import ToolError
 
-from main_mcp.config import FIXTURE_MODES, TEST_ID, CiId, Environment, PipelineConfig, PipelineStep, check_flash, find_cd, find_ci, parse_script_step, pause_seconds, tests_folder
+from main_mcp.config import FIXTURE_MODES, TEST_ID, CiId, Environment, PipelineConfig, PipelineStep, check_flash, find_cd, find_ci, parse_script_step, sec_pause_in_run, tests_folder
 from pipeline_runner import build_environment
 from pipeline_runner.builds import Builds
 from pipeline_runner.result_folders import STEP_FILE, run_file, run_files
@@ -81,7 +81,7 @@ class StepReport:
     log_end: str = ""  # only for failed steps
     values: dict[str, float] = field(default_factory=dict)  # numbers in the output that have limits
     profile: list[str] = field(default_factory=list)  # the top lines of a profiler; its whole output is next to the log
-    pause_seconds: float = 0  # how long the runner waited before the step; not part of seconds
+    sec_pause_in_run: float = 0  # how long the runner waited before the step; not part of seconds
 
 
 class NotAvailable(Exception):
@@ -381,8 +381,8 @@ class Run:
             name = rest
         else:
             stage = {"build": "build", "deploy": "deploy", "flash": "deploy"}.get(name, "test")
-        pause = pause_seconds(f"{name} of {config.name}.sh", entry)
-        flash = (stage, name) == ("deploy", "flash") and not entry.keys() - {"pause_seconds"}
+        pause = sec_pause_in_run(f"{name} of {config.name}.sh", entry)
+        flash = (stage, name) == ("deploy", "flash") and not entry.keys() - {"sec_pause_in_run"}
         if message["check"]:
             stage = "check"
         if entry.keys() & {"ci", "cd"}:
@@ -451,9 +451,9 @@ class Run:
     def _id_step(self, message: dict) -> dict:
         """Do all steps of a CI_ID or CD_ID. Each one is in the report, with the ID in its name."""
         entry = message["entry"]
-        if message["check"] or len(entry.keys() - {"pause_seconds"}) != 1:
+        if message["check"] or len(entry.keys() - {"sec_pause_in_run"}) != 1:
             raise ToolError("--ci and --cd need no other options, and are not possible in on_failure.")
-        pause = pause_seconds(f"{message['name']} of {self.config.name}.sh", entry)
+        pause = sec_pause_in_run(f"{message['name']} of {self.config.name}.sh", entry)
         steps = self._do_ci(entry["ci"], pause, message["environment"]) if "ci" in entry else self._do_cd(entry["cd"], pause, message["environment"])
         reports = []
         for report in steps:
@@ -503,7 +503,7 @@ class Run:
             for number, (name, entry) in enumerate(ci.steps):
                 step = parse_script_step(self.config, "build", name, entry)
                 report = self._add_step("build", f"{ci_id}.{name}")
-                if self._pause(report, step.pause_seconds + (0 if number else pause)):
+                if self._pause(report, step.sec_pause_in_run + (0 if number else pause)):
                     self._step(report, lambda log: self._command(report, step, log, ci.directory, environment), step.values)
                 yield report
             report = self._add_step("build", f"{ci_id}.keep")
@@ -564,7 +564,7 @@ class Run:
         for step_name, entry in cd.steps:
             step = parse_script_step(self.config, "deploy" if entry.get("command") else "test", step_name, entry)
             report = self._add_step("deploy", f"{cd.cd_id}.{step_name}")
-            if self._pause(report, step.pause_seconds):
+            if self._pause(report, step.sec_pause_in_run):
                 if step.command:
                     self._step(report, lambda log: self._command(report, step, log, build, environment), step.values)
                 else:
@@ -677,7 +677,7 @@ class Run:
 
     def _run_step(self, stage: str, step: PipelineStep) -> bool:
         report = self._find(stage, step.name)
-        if not self._pause(report, step.pause_seconds):
+        if not self._pause(report, step.sec_pause_in_run):
             return False
         if step.command:
             return self._step(report, lambda log: self._command(report, step, log), step.values)
@@ -688,7 +688,7 @@ class Run:
         if not seconds:
             return True
         with self._mutex:
-            report.status, report.pause_seconds = "running", seconds
+            report.status, report.sec_pause_in_run = "running", seconds
         self._actions.progress(
             self.config, f"{self._results.progress(self._repetition)}, pause of {seconds:g} s before {report.stage}.{report.name}"
         )

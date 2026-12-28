@@ -16,7 +16,7 @@ def add(tmp_path):
         results = ResultFolder(pipeline, tmp_path, device)
         for value in seconds:
             folder = results.add_run()
-            steps = [StepReport("build", "make", "passed", 1), StepReport("test", step, "passed", value - 1 - pause, pause_seconds=pause)]
+            steps = [StepReport("build", "make", "passed", 1), StepReport("test", step, "passed", value - 1 - pause, sec_pause_in_run=pause)]
             results.finish_run(folder, PipelineReport(1, pipeline, directory, str(folder), True, passed, steps, stopped))
         return results.path
 

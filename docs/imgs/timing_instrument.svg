@@ -65,12 +65,12 @@
 <line x1="329" y1="34" x2="329" y2="174" stroke="#e8590c" stroke-dasharray="4 3"/>
 <line x1="379" y1="34" x2="379" y2="174" stroke="#e8590c" stroke-dasharray="4 3"/>
 <path d="M329 168 H379 M336 164 L329 168 L336 172 M372 164 L379 168 L372 172" fill="none" stroke="#e8590c" stroke-width="2"/>
-<text x="354" y="186" fill="#e8590c" text-anchor="middle" font-weight="bold" font-size="11">STEP PAUSE</text>
+<text x="354" y="186" fill="#e8590c" text-anchor="middle" font-weight="bold" font-size="11">PAUSE IN RUN</text>
 <text x="354" y="200" fill="#e8590c" text-anchor="middle" font-weight="bold" font-size="12">2 s</text>
 <line x1="654" y1="34" x2="654" y2="174" stroke="#e8590c" stroke-dasharray="4 3"/>
 <line x1="704" y1="34" x2="704" y2="174" stroke="#e8590c" stroke-dasharray="4 3"/>
 <path d="M654 168 H704 M661 164 L654 168 L661 172 M697 164 L704 168 L697 172" fill="none" stroke="#e8590c" stroke-width="2"/>
-<text x="679" y="186" fill="#e8590c" text-anchor="middle" font-weight="bold" font-size="11">STEP PAUSE</text>
+<text x="679" y="186" fill="#e8590c" text-anchor="middle" font-weight="bold" font-size="11">PAUSE IN RUN</text>
 <text x="679" y="200" fill="#e8590c" text-anchor="middle" font-weight="bold" font-size="12">2 s</text>
 <line x1="529" y1="34" x2="529" y2="174" stroke="#9c36b5" stroke-dasharray="4 3"/>
 <line x1="654" y1="34" x2="654" y2="174" stroke="#9c36b5" stroke-dasharray="4 3"/>

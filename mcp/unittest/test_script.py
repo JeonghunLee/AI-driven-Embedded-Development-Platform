@@ -144,12 +144,15 @@ wait
     assert time.monotonic() - start > 1.5
     assert (tmp_path / "project" / "order").read_text() == "first\nsecond\n"  # one after another, even with &
     first, second = report["steps"]
-    assert (first["pause_seconds"], second["pause_seconds"]) == (0, 1)
+    assert (first["sec_pause_in_run"], second["sec_pause_in_run"]) == (0, 1)
     assert second["seconds"] < 1  # without the pause
     assert "| test.second | passed | 1 |" in Path(report["folder"], "report.md").read_text()
 
     wrong = run(pipeline("step one true\nstep two --pause -1 true"), 1)
-    assert "pause_seconds of two" in str(wrong)
+    assert "sec_pause_in_run of two" in str(wrong)
+    from main_mcp.config import sec_pause_in_run
+
+    assert sec_pause_in_run("two", {"pause_seconds": 2}) == 2  # the name until 0.20.0
 
 
 def test_publish_only_when_asked(pipeline):
@@ -238,7 +241,7 @@ def test_arguments_of_a_step():
     assert parse(["a", "--uart", "cat '/a b'", "--max", "x=2"]) == (
         "a", {"uart_command": ["cat", "/a b"], "values": {"x": {"max": 2}}}
     )  # fmt: skip
-    assert parse(["flash", "--pause", "2"]) == ("flash", {"pause_seconds": 2})
+    assert parse(["flash", "--pause", "2"]) == ("flash", {"sec_pause_in_run": 2})
     for wrong in ([], ["--expect", "x"], ["a", "--expect"], ["a", "--timeout", "soon"]):
         with pytest.raises(ValueError):
             parse(wrong)

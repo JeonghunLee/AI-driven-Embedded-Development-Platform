@@ -16,6 +16,6 @@ report = []
 timeout_seconds = 3600
 
 # Run interval: seconds between two runs when a pipeline is repeated, 0 to 600. 0 starts the next run at once.
-# Raise it if a board or an adapter needs time after a run. It is only the default: "-i 5" of lnxdev-cli run, interval_seconds
-# of an AI agent, and the label "interval:5" of a GitHub issue come first. The step pause is something else: --pause of a step waits before it, inside a run.
-interval_seconds = 0
+# Raise it if a board or an adapter needs time after a run. It is only the default: "-i 5" of lnxdev-cli run, sec_run_interval
+# of an AI agent, and the label "interval:5" of a GitHub issue come first. sec_pause_in_run is something else: --pause of a step, inside a run.
+sec_run_interval = 0

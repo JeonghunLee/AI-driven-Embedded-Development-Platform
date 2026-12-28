@@ -40,7 +40,7 @@ Also: --pause SECONDS before the step, --timeout SECONDS, --off-seconds SECONDS,
 TEXTS = {"--expect": "expect", "--send": "send", "--power": "power", "--with": "profiler", "--measure": "measure",
          "--ci": "ci", "--cd": "cd", "--test": "tests", "--mode": "mode",
          "--spi": "spi", "--i2c": "i2c", "--address": "address"}
-NUMBERS = {"--profile": "profile_seconds", "--timeout": "timeout_seconds", "--pause": "pause_seconds", "--off-seconds": "off_seconds", "--hertz": "hertz"}
+NUMBERS = {"--profile": "profile_seconds", "--timeout": "timeout_seconds", "--pause": "sec_pause_in_run", "--off-seconds": "off_seconds", "--hertz": "hertz"}
 COMMANDS = {"--uart": "uart_command", "--ssh": "ssh_command"}
 
 

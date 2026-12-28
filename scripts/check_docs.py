@@ -85,7 +85,7 @@ def specification() -> list[str]:
     runner, folder = "mcp/pipeline_runner", "docs/specification"
     results = fields_of(f"{runner}/pipeline.py", {"Issue", "StepReport", "PipelineReport"}) | fields_of(f"{runner}/bugs.py", {"Bug", "Patch"})
     results |= fields_of(f"{runner}/results.py", {"Statistics"}) | fields_of(f"{runner}/test_results.py", {"TestStatistics"})
-    results |= keys_of(f"{runner}/results.py", "interval_seconds") | keys_of(f"{runner}/builds.py", "sha256")
+    results |= keys_of(f"{runner}/results.py", "sec_run_interval") | keys_of(f"{runner}/builds.py", "sha256")
     settings = {name if not isinstance(value, dict) else f"[{name}]" for name, value in tomllib.loads(read("mcp/configs/server.toml")).items()}
     settings |= set(re.findall(r"^# (\[\w+\])$", read("mcp/configs/server.toml"), re.MULTILINE))
     forms = {label.strip("\"'") for form in ("ct", "pl", "ci_cd", "hw", "pt") for label in re.findall(r"^      label: (.+)$", read(f".github/ISSUE_TEMPLATE/{form}_request.yml"), re.MULTILINE)}

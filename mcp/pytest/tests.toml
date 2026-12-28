@@ -4,9 +4,9 @@
 timeout_seconds = 600
 
 # Run interval: seconds between two runs when a test is repeated, 0 to 600. 0 starts the next run at once.
-# Raise it if a board or an adapter needs time after a run. It is only the default: "-i 5" of lnxdev-cli run, interval_seconds
+# Raise it if a board or an adapter needs time after a run. It is only the default: "-i 5" of lnxdev-cli run, sec_run_interval
 # of an AI agent, and the label "interval:5" of a GitHub issue come first.
-interval_seconds = 0
+sec_run_interval = 0
 
 # Instruments that tests with real hardware (hil) use. A run locks them, so no other agent can use them meanwhile.
 # The names are those in mcp/configs/pytest.test_equipments.<name>.toml.

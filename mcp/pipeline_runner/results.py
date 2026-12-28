@@ -112,7 +112,7 @@ def _durations(results: Path, pipeline: str, directory: str, device: str | None)
             names = [(step["stage"], step["name"], step["status"]) for step in report["steps"]]
             steps = steps or names
             if names == steps:
-                durations.append(sum(step["seconds"] + step.get("pause_seconds", 0) for step in report["steps"]))
+                durations.append(sum(step["seconds"] + step.get("sec_pause_in_run", step.get("pause_seconds", 0)) for step in report["steps"]))
             if len(durations) == MAX_RUNS:
                 return durations
     return durations
@@ -211,7 +211,7 @@ class ResultFolder:
             "ended": ended,
             "total_seconds": total,
             "statistics": asdict(statistics),
-            "interval_seconds": self.interval,
+            "sec_run_interval": self.interval,
             "failed_runs": self._failed,
             "tests": self.tests,
         }
@@ -276,7 +276,7 @@ class ResultFolder:
             values = ", ".join(f"{name} = {value:g}" for name, value in step.values.items())
             found = [("Log", step.log), ("JSON", step.log and step_file(Path(step.log)))]
             files = [f"[{title}]({_link(self.path, str(path))})" if path else "-" for title, path in found]
-            lines.append(f"| {step.stage}.{step.name} | {step.status} | {step.pause_seconds:g} | {step.seconds:g} | {values} | {files_cell(*files)} |")
+            lines.append(f"| {step.stage}.{step.name} | {step.status} | {step.sec_pause_in_run:g} | {step.seconds:g} | {values} | {files_cell(*files)} |")
         lines.append(f"| **Total** | | | **{report.total_seconds:g}** | | |")
         if self._failures:
             lines += ["", "## Failures", "", "| Run | Step | Reason | First error or warning | Log |", "|---|---|---|---|---|"]
@@ -358,7 +358,7 @@ def result_table(title: str, summary: dict, run_id: str, ids: Iterable[tuple[str
         *(f"| {name} | {value} |" for name, value in ids),
         f"| RUN_ID | {run_id} |",
         *([f"| **Execution date** | {_clock(summary['started'])} |", f"| **Total time** | {describe_total(summary)} |"] if summary.get("total_seconds") is not None else []),
-        f"| Pause between runs | {describe_interval(summary.get('interval_seconds') or 0)} |",
+        f"| Pause between runs | {describe_interval(summary.get('sec_run_interval', summary.get('interval_seconds')) or 0)} |",
     ]  # fmt: skip
 
 

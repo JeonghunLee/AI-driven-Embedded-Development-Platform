@@ -314,7 +314,7 @@ def public_data(config: PipelineConfig, results: ResultFolder, reports: list[Pip
         "hw_ids": results.hw_ids,
         "source": environment["Source of the board"],
         "environment": environment,
-        "interval_seconds": results.interval,
+        "sec_run_interval": results.interval,
         "builds": reports[-1].builds,
         "ci_cd": ci_cd_results(reports),
         **{key: (results.summary or {}).get(key) for key in ("started", "ended", "total_seconds")},  # of all runs, with the pauses

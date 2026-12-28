@@ -397,7 +397,7 @@ def select_interval(labels: set[str], pipeline: PipelineConfig) -> float:
     """Return the pause between two runs in seconds. Without a label, it is the one of the pipeline."""
     numbers = [label.removeprefix(INTERVAL_PREFIX) for label in labels if label.startswith(INTERVAL_PREFIX)]
     if not numbers:
-        return pipeline.interval_seconds
+        return pipeline.sec_run_interval
     if len(numbers) > 1 or not re.fullmatch(r"0|[1-9]\d?", numbers[0]) or int(numbers[0]) > MOST_INTERVAL:
         raise ToolError(f"The issue can have one label {INTERVAL_PREFIX}<seconds>, up to {MOST_INTERVAL}.")
     return int(numbers[0])

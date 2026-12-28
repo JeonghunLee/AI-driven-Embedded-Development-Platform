@@ -893,7 +893,7 @@ def run_test(
     test_id: Annotated[str, Field(description="A CT_ID such as CT-UART-001, a DV_ID such as DV-ERC-001, a group such as CT-UART-*, or a group of tests.toml")],
     fixture_mode: Annotated[Literal["mock", "hil"], Field(description="hil uses real hardware: ask the user first")] = "mock",
     repeat: Annotated[int, Field(ge=1, le=1000, description="Number of runs, to find rare failures")] = 1,
-    interval_seconds: Annotated[float | None, Field(ge=0, le=3600, description="Pause between two runs; 0 is as fast as possible. None: interval_seconds of tests.toml. Compare both to find out whether a failure depends on the speed")] = None,
+    sec_run_interval: Annotated[float | None, Field(ge=0, le=3600, description="Pause between two runs; 0 is as fast as possible. None: sec_run_interval of tests.toml. Compare both to find out whether a failure depends on the speed")] = None,
     wait_seconds: Annotated[float, Field(ge=0, le=50, description="Wait this long for the result")] = 0,
 ) -> TestResult:
     """Run one test or a group in the background, once or repeatedly. It builds and flashes nothing.
@@ -902,7 +902,7 @@ def run_test(
     For several steps one after another, such as build, flash, and test, use run_pipeline.
     """
     config = load_tests(test_id, fixture_mode)
-    interval = config.interval_seconds if interval_seconds is None else interval_seconds
+    interval = config.sec_run_interval if sec_run_interval is None else sec_run_interval
     return test_jobs.result(test_jobs.start(config, repeat, interval), wait_seconds)
 
 
@@ -1054,8 +1054,8 @@ def delegate_work(
     continuous: Annotated[
         bool, Field(description="Build and flash once, and only test again while the source stays the same")
     ] = False,
-    interval_seconds: Annotated[
-        float | None, Field(ge=0, le=600, description="Pause between two runs, in which the device stays locked; 0 is as fast as possible. None: interval_seconds of the pipeline. Compare both to find out whether a failure depends on the speed")
+    sec_run_interval: Annotated[
+        float | None, Field(ge=0, le=600, description="Pause between two runs, in which the device stays locked; 0 is as fast as possible. None: sec_run_interval of the pipeline. Compare both to find out whether a failure depends on the speed")
     ] = None,
     commit: Annotated[bool, Field(description="Commit the current changes of the worktree if every run passes")] = False,
     push: Annotated[bool, Field(description="Also push the branch. Needs commit")] = False,
@@ -1082,7 +1082,7 @@ def delegate_work(
 
     results = pipeline_runs.result_folder(config, load_result_dir())
 
-    interval = config.interval_seconds if interval_seconds is None else interval_seconds
+    interval = config.sec_run_interval if sec_run_interval is None else sec_run_interval
     results.planned, results.interval = repeat, interval
     build = SameBuild(config.directory, config.variables.get("PATH")) if continuous else None
 

@@ -87,13 +87,13 @@ Without `-i`, the next run starts as soon as the last one has ended. That can be
 | Where | How | Longest pause |
 |---|---|---|
 | Terminal, also for a pipeline | `-i 5` | 3600 s |
-| **Settings of a pipeline**, for everyone who starts it | `interval_seconds = 5` in `PL-<name>.toml`, or for all in `pipeline_runner.toml` | 600 s |
-| **Settings of the tests**, for everyone who starts one | `interval_seconds = 5` in `mcp/pytest/tests.toml` | 600 s |
-| AI agent, one test | `interval_seconds` of `run_test` | 3600 s |
-| AI agent, a pipeline | `interval_seconds` of `delegate_work`; the board stays locked in the pause | 600 s |
+| **Settings of a pipeline**, for everyone who starts it | `sec_run_interval = 5` in `PL-<name>.toml`, or for all in `pipeline_runner.toml` | 600 s |
+| **Settings of the tests**, for everyone who starts one | `sec_run_interval = 5` in `mcp/pytest/tests.toml` | 600 s |
+| AI agent, one test | `sec_run_interval` of `run_test` | 3600 s |
+| AI agent, a pipeline | `sec_run_interval` of `delegate_work`; the board stays locked in the pause | 600 s |
 | [GitHub issue](specification/issue-forms.md#labels) | Label `interval:5`, from the form | 60 s |
 
-**Run interval** is the time between two runs. A pipeline also has a [**step pause**](tools/pipeline.md#step-pause-and-run-interval), the time before one step. The run interval in the settings is the default. What you give at the start, also `0`, comes first.
+**Run interval** is the time between two runs. A pipeline also has a [**pause in run**](tools/pipeline.md#pause-in-run-and-run-interval), the time before one step. The run interval in the settings is the default. What you give at the start, also `0`, comes first.
 
 The run interval is in the report of the job, so that results of different speeds are not mixed up. It is only **between** two runs, not between the steps inside a test.
 
