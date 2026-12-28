@@ -75,7 +75,7 @@ AI-driven-Embedded-Development-Platform/
 ├── .agents/
 │   └── skills/make-configs/         # the same for Codex
 ├── .codex/
-│   └── config.toml                  # connects Codex with the MCP server
+│   └── config.toml                  # connects Codex with lnxdev and the GitHub MCP, through SSH
 ├── AGENTS.md                        # rules for all AI agents
 ├── CLAUDE.md                        # loads AGENTS.md for Claude Code
 ├── README.md                        # overview; some pages of this site include parts of it

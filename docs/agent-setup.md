@@ -128,6 +128,42 @@ The extensions add a chat panel next to your files.
 !!! success "Result"
     `claude mcp list` shows `lnxdev` as connected. `codex mcp list` shows only that it is registered, so ask Codex to list the devices.
 
+### What the Entry Means
+
+An agent has an entry for each MCP server: which tools there are, and how to reach them. This is the entry of Codex:
+
+```toml
+[mcp_servers.lnxdev]
+command = "ssh"
+args = ["-T", "dev-server", ".local/bin/lnxdev-agent_mcp"]
+
+[mcp_servers.github]
+command = "ssh"
+args = ["-T", "dev-server", ".local/bin/lnxdev-github-mcp"]
+```
+
+| MCP server | Role | What the agent can do with it |
+|---|---|---|
+| **`lnxdev`** | Boards and tests | Build, flash, test, read UART logs, debug, measure, and lock a board |
+| **`github`** | [GitHub issues](tools/github-mcp.md) | Read and write issues, comments, and labels. It is optional |
+
+| Part | Meaning |
+|---|---|
+| `command = "ssh"` | The program that the agent starts on your PC. Both servers are reached **only through SSH** |
+| `-T` | No terminal: two programs talk to each other, not a person |
+| `dev-server` | The [name of your server](mcp-server.md#the-name-dev-server) in `~/.ssh/config` |
+| `.local/bin/lnxdev-agent_mcp` | The program that SSH starts on the server |
+
+The token for GitHub is [only on the server](github-setup.md#save-the-token), so the entry needs no password and no token.
+
+| Agent | Its entries are in | Written by |
+|---|---|---|
+| Claude Code | Its own settings on your PC | `claude mcp add` |
+| Codex | `~/.codex/config.toml` on your PC, for all projects | `codex mcp add` |
+| Codex, only in this project | `.codex/config.toml` in this repository | It is already there. Codex reads it only if you **trust** the project; otherwise it uses the file on your PC |
+
+Claude Code does not read the files of Codex, so register the servers with each agent that you use.
+
 ## Use an Agent
 
 <br/>
