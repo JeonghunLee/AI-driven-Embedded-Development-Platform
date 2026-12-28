@@ -534,6 +534,26 @@ People do not have to read `result/` directly. There are three forms for them:
 A summary never replaces its log: it can be wrong, so AI agents check important facts in the log.
 <!-- --8<-- [end:result-safety] -->
 
+**A published result is on a branch of its own, never on `main`.** Each server has its own DB Branch, such as `db_result_00`, and a folder with its name, the `server` of `[db_branch]` in `server.toml`:
+
+```text
+db_result_00                            # DB Branch: only this server writes here
+├── README.md                           # list of the results, the newest first
+└── docs/tests/<server>/
+    ├── <RUN_ID>.md, <RUN_ID>.json      # the result page, and the same result as data
+    ├── <RUN_ID>/                       # log and JSON of each step and test, and pictures
+    ├── server.json, patches.json       # the server, and the state of its patches if it has some
+    └── settings/                       # its settings files, without private values
+```
+
+| Goes to GitHub | Stays on the server |
+| :--- | :--- |
+| Results, times, measured values, and pictures | The source of the target board, and the diff of a patch |
+| The settings of the server, without private values | The built firmware |
+| Only with `publish_details = true`: the last 300 lines of each log, error lines, and own pipelines | The rest of each log |
+
+GitHub adds these folders to the pages of the latest tag when it builds the site. See [DB Branches](https://jeonghunlee.github.io/AI-driven-Embedded-Development-Platform/tests/index.html#db-branches).
+
 <!-- --8<-- [start:sub-mcp-limits] -->
 - A Sub MCP does one job after another and answers at once, so agents need no queue for it. Only the Local LLM MCP has one, because an answer of the model takes long.
 - Sub MCPs never call each other directly. The watchdog only restarts the Main MCP.
@@ -806,7 +826,7 @@ Each folder has **one kind of author**:
 
 | Folder | Filled by | Why it is separate |
 | :--- | :--- | :--- |
-| `project-main/` | Developers and AI agents | It keeps its own structure. Its tests belong to the commit of the firmware, so an old version is tested with its own tests. With several boards, each project has its own folder next to it |
+| `project-main/` | Developers and AI agents | The source belongs to the developers of the board: this server builds it, and manages only its patches, in `patches/`. It keeps its own structure. Its tests belong to the commit of the firmware, so an old version is tested with its own tests. With several boards, each project has its own folder next to it |
 | `mcp/configs/` | The user | Internal details of the boards and instruments, so it is never in Git |
 | **`mcp/pipeline_runner/`** | The user and AI agents | One folder for each pipeline, with its settings and its steps |
 | `mcp/tools/` | The user | Programs that pipelines and MCPs use; they are installed, not written |
