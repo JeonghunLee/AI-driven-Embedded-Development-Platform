@@ -9,6 +9,13 @@ if ($Server.StartsWith("-")) {
     exit 1
 }
 
+# An address of this PC means WSL, which accepts SSH only at 127.0.0.1.
+$address = $Server.Split("@")[-1]
+if ($address -notlike "127.*" -and (Get-NetIPAddress -AddressFamily IPv4).IPAddress -contains $address) {
+    Write-Host "$address is this PC, so the server is WSL: using 127.0.0.1"
+    $Server = $Server.Substring(0, $Server.Length - $address.Length) + "127.0.0.1"
+}
+
 if (-not (Test-Path $key)) {
     New-Item -ItemType Directory -Force "$env:USERPROFILE\.ssh" | Out-Null
     ssh-keygen -t ed25519 -f $key

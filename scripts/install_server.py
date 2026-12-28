@@ -9,6 +9,7 @@ It sends the last commit, runs scripts/setup_workspace.sh on the server, and lea
 import argparse
 import re
 import shlex
+import socket
 import subprocess
 import sys
 from pathlib import Path
@@ -22,6 +23,20 @@ UNPACK = "set -e; d=$(mktemp -d); trap 'rm -rf $d' EXIT; tar -xz -C $d; bash $d/
 
 def git(*arguments: str) -> bytes:
     return subprocess.run(["git", *arguments], cwd=ROOT, check=True, stdout=subprocess.PIPE).stdout
+
+
+def reachable(host: str) -> str:
+    """Return the host, with 127.0.0.1 for an address of this Windows PC: the server is then WSL, which accepts SSH only there."""
+    user, at, address = host.rpartition("@")
+    if sys.platform != "win32" or not re.fullmatch(r"\d+(\.\d+){3}", address) or address.startswith("127."):
+        return host
+    try:
+        with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as test:
+            test.bind((address, 0))  # possible only with an address of this computer
+    except OSError:
+        return host
+    print(f"{address} is this PC, so the server is WSL: using 127.0.0.1", flush=True)
+    return f"{user}{at}127.0.0.1"
 
 
 def main() -> int:
@@ -44,7 +59,8 @@ def main() -> int:
     if arguments.local:
         command, name = ["bash", "-c", script], "this computer"
     else:
-        command, name = ["ssh", arguments.host, f"bash -c {shlex.quote(script)}"], arguments.host
+        name = reachable(arguments.host)
+        command = ["ssh", name, f"bash -c {shlex.quote(script)}"]
     print(f"Installing {version} on {name}", flush=True)
     code = subprocess.run(command, input=git("archive", "--format=tar.gz", "HEAD", "--", *CONTENT, ":!mcp/unittest")).returncode
     if code == 255 and not arguments.local:  # of ssh itself

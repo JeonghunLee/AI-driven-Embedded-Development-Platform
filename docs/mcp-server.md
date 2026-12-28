@@ -106,7 +106,7 @@ Run them in the VS Code window **on your PC**, in this order:
 | Your server | Type |
 |---|---|
 | A Linux computer | `user@IP`, with the account and the IP address of the **server** |
-| WSL on this PC | `user@127.0.0.1`. With the Wi-Fi or LAN address of your PC, it ends with `Connection timed out` |
+| WSL on this PC | `user@127.0.0.1`. On Windows, the tasks also take the Wi-Fi or LAN address of your PC, and use `127.0.0.1` instead |
 | Has a name in `~/.ssh/config` | The name, such as `dev-server` |
 
 !!! info "The server is a Linux server"
