@@ -10,6 +10,11 @@
             "default": "PL-hello"
         },
         {
+            "id": "run",
+            "type": "promptString",
+            "description": "RUN_ID, see Server: Results: Not on GitHub. The repository can be public"
+        },
+        {
             "id": "patch",
             "type": "promptString",
             "description": "PATCH_ID, see Server: Patch: List",
@@ -83,6 +88,20 @@
             "type": "process",
             "command": "${userHome}/.local/bin/lnxdev-cli",
             "args": ["run", "${input:id}", "--repeat", "${input:repeat}"],
+            "problemMatcher": []
+        },
+        {
+            "label": "Server: Results: Not on GitHub",
+            "type": "process",
+            "command": "${userHome}/.local/bin/lnxdev-cli",
+            "args": ["publish"],
+            "problemMatcher": []
+        },
+        {
+            "label": "Server: Results: Publish",
+            "type": "process",
+            "command": "${userHome}/.local/bin/lnxdev-cli",
+            "args": ["publish", "${input:run}"],
             "problemMatcher": []
         },
         {

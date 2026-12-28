@@ -866,6 +866,7 @@ class PipelineRuns:
                     )
                 results = Path(self._temporary.name)
         job = ResultFolder(config.name, results, config.device, self._actions.label(config), folder or self._actions.folder(config))
+        job.test_id, job.fixture_mode = (config.variables.get(name, "") for name in ("TEST_ID", "FIXTURE_MODE"))
         from pipeline_runner.run_environment import describe_environment  # it needs the devices, which need this module
 
         with suppress(ToolError, KeyError):  # a board that is not in the settings

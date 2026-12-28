@@ -10,6 +10,7 @@
   issues                   look for new GitHub issues now, instead of waiting for cron
   patch ACTION             show, approve, or reject patches
   report FORMAT [RUN_ID]   a report as HTML or Word
+  publish [RUN_ID ...]     send stored results to GitHub; without RUN_ID, show which are missing there
   thermal IMAGE            temperatures of a thermal image
   pr [options]             pull request, written by the local LLM
   pcb-order ACTION         price and shopping cart of a PCB manufacturer
@@ -31,6 +32,7 @@ OTHERS = {  # each has its own options
     "issues": "pipeline_runner.issues",
     "patch": "pipeline_runner.patch_cli",
     "report": "pipeline_runner.documents",
+    "publish": "pipeline_runner.publish_cli",
     "thermal": "sub_mcp.equipment.thermal",
     "pr": "sub_mcp.local_llm.pull_request",
     "pcb-order": "pipeline_runner.pcb_order",

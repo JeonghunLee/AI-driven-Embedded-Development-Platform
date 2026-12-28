@@ -43,6 +43,7 @@ You ask the AI agent, and it calls the tool. A [GitHub issue](../tools/repeat-te
 | [`lnxdev-cli server state`, `restart`, `log`](#lnxdev-cli-server) | The Main MCP as a service |
 | [`lnxdev-cli issues`](../tools/repeat-tests.md) | Looks for new GitHub issues now, instead of waiting for `cron` |
 | [`lnxdev-cli patch`](#lnxdev-cli-patch) | Shows, [approves](../code-modification/approval.md#approve-a-patch), and rejects patches. Only you may do this |
+| **[`lnxdev-cli publish`](#lnxdev-cli-publish)** | Sends stored results to GitHub, so that the site shows them. Nothing runs again |
 | `lnxdev-cli report html`, `docx`, `install` | [Report](../tools/pipeline.md#reports) of a job as HTML or Word |
 | [`lnxdev-cli pr`](../tools/local-llm.md#write-pull-requests) | A pull request that the local LLM writes, only if you want one |
 | `lnxdev-cli thermal` | [Thermal images](../tools/sub-mcp.md#thermal-images-of-the-target-board) |
@@ -174,6 +175,21 @@ The Main MCP starts by itself with the server, and again when it stops. These ar
 | `lnxdev-cli server state` | Does it run, and does it start by itself? |
 | `lnxdev-cli server restart` | Restarts it, for example after a change of `lock_dir`. While a job uses something, it refuses with the exit code `2` and names the job |
 | `lnxdev-cli server log` | Its last 50 messages; `-n 200` or `--lines 200` for more |
+
+### lnxdev-cli publish
+
+Results in `~/workspace/result` go to GitHub by themselves only [in some cases](../tests/index.md#send-a-result-later). This command sends the others later:
+
+| Command | What it does |
+|---|---|
+| **`lnxdev-cli publish`** | Only shows which results are not on GitHub yet, the newest 20 |
+| **`lnxdev-cli publish <RUN_ID> ...`** | Sends these results |
+| `lnxdev-cli publish --latest <N>`, `-l` | Sends the newest `N` that are not there yet, from 1 to 100. Default: none |
+
+| Exit code | Meaning |
+|---|---|
+| `0` | All are sent, or were there already |
+| `1` | At least one was not sent; the reason is shown |
 
 ### lnxdev-cli patch
 

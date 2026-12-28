@@ -195,6 +195,30 @@ If another job was faster, the server fetches the new state and tries again, up 
 
 This is only for results. The source of your board needs a real clone with its history, see [Server to GitHub](../mcp-server.md#server-to-github).
 
+### Send a Result Later
+
+A result goes to GitHub by itself only if one of these is true. Otherwise it stays in `~/workspace/result`:
+
+| The run was started | Goes to GitHub |
+|---|---|
+| By a GitHub issue | Yes |
+| Of a pipeline with `report = ["db-branch"]` | Yes |
+| With `lnxdev-cli run ... --publish` | Yes |
+| In any other way, for example by an AI agent | **No** |
+
+**You can send it later. The test does not run again:**
+
+```bash
+lnxdev-cli publish                                  # which results are not on GitHub yet?
+lnxdev-cli publish 20260115-100000-PL-hello         # send this one
+lnxdev-cli publish --latest 5                       # send the newest 5
+```
+
+In VS Code, these are the tasks `Server: Results: Not on GitHub` and `Server: Results: Publish` in the window [on the server](../mcp-server.md#server-tasks). The report is the same as if it had been sent at once, only without the summary of the local LLM.
+
+!!! info "Which results can be sent"
+    Those since v0.17.0. Older ones do not say on which server and with which source they have run, so they cannot be compared with others.
+
 ### Why a Branch of Its Own
 
 | Reason for a branch of its own | Otherwise |
