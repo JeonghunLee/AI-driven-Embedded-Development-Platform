@@ -18,3 +18,4 @@ Board: `BD-ESP32-S3` (real board, needs approval). One after another; a step tha
 | `flash` | CD: writes this build to the board with `esptool` | `CD-ESP32S3-001` |
 | `uart` | CT: the UART | `CT-UART-002`, `CT-UART-003` |
 | `firmware` | CT: memory, Wi-Fi, tasks, a slow command, a pin that switches, and SPI | `CT-ESP32-001`, `CT-ESP32-002`, `CT-ESP32-005`, `CT-ESP32-006`, `CT-ESP32-007`, `CT-ESP32-008` |
+| `crash` | CT: crash and hang on purpose: the report names the function, and the board starts again | `CT-ESP32-003`, `CT-ESP32-004` |

@@ -105,6 +105,9 @@ lnxdev-pipeline run PL-ESP32-S3 --approved      # CI, CD, and CT
 | Registers, GDB, profiler | **Yes** | No |
 | Firmware | `CI-ESP32-001` | The same source, built as `CI-ESP32S3-001` |
 
+!!! success "Passed on the real board"
+    `PL-ESP32-S3` passed on 2026-12-28 on `Server-JH`: CI, CD, and ten `CT_ID`s, among them a crash and a hang on purpose. See [Pipeline Results](../tests/pipeline-results.md).
+
 !!! info "The log is complete"
     esptool needs the serial port for itself. The server closes it, writes, opens it again, and only then lets the chip start. So the first line of the firmware is in the log.
 
