@@ -1,8 +1,8 @@
 {
   "server": "Server-JH",
   "former_names": "",
-  "version": "v0.17.0 + 25 commits (8ae94d2)",
-  "updated": "2026-12-28 10:20",
+  "version": "v0.17.0 + 31 commits (cf0a1fc)",
+  "updated": "2026-12-28 11:12",
   "system": [
     [
       "OS",
@@ -26,13 +26,13 @@
     ],
     [
       "Disk",
-      "1007 GiB, 916 GiB free"
+      "1007 GiB, 915 GiB free"
     ]
   ],
   "software": [
     [
       "Version of this software",
-      "v0.17.0 + 25 commits (8ae94d2)"
+      "v0.17.0 + 31 commits (cf0a1fc)"
     ],
     [
       "Tests from GitHub issues",

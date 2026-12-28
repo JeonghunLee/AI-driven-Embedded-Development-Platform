@@ -1,0 +1,9 @@
+CT-JTAG-003, hil: PASS after 1.884 s, ended 2026-12-28 11:12:35
+
+--- Steps of the test ---
+PASS Every start is at the first instruction
+PASS The board runs again
+
+--- Values ---
+resets = 5
+wrong_start = 0

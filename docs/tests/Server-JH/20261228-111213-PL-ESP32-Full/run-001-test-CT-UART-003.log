@@ -1,0 +1,10 @@
+CT-UART-003, hil: PASS after 5.526 s, ended 2026-12-28 11:12:31
+
+--- Steps of the test ---
+PASS Every tick arrives
+PASS No tick is missing
+PASS One second between two ticks
+
+--- Values ---
+period_ms = 999.9
+jitter_ms = 0.1

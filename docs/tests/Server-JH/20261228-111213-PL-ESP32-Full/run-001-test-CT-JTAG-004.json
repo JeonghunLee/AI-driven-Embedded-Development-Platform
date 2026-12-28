@@ -1,0 +1,41 @@
+{
+  "run_id": "20261228-111213-PL-ESP32-Full",
+  "server": "Server-JH",
+  "test_id": "CT-JTAG-004",
+  "status": "PASS",
+  "mode": "hil",
+  "seconds": 0.34,
+  "category": "debug",
+  "fixture_id": "",
+  "ended": "2026-12-28T11:12:35+09:00",
+  "interfaces": [
+    "USB-JTAG"
+  ],
+  "equipments": [],
+  "tools": [],
+  "metrics": {
+    "words": 1024,
+    "wrong_words": 0,
+    "kbyte_per_s": 49.3
+  },
+  "statistics": {},
+  "sub_tests": [
+    {
+      "name": "Pattern zeros",
+      "status": "PASS"
+    },
+    {
+      "name": "Pattern ones",
+      "status": "PASS"
+    },
+    {
+      "name": "Pattern single bits",
+      "status": "PASS"
+    },
+    {
+      "name": "Pattern random",
+      "status": "PASS"
+    }
+  ],
+  "log": "run-001-test-CT-JTAG-004.log"
+}
