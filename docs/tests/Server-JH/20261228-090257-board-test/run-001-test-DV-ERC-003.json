@@ -1,0 +1,58 @@
+{
+  "run_id": "20261228-090257-board-test",
+  "server": "Server-JH",
+  "test_id": "DV-ERC-003",
+  "status": "PASS",
+  "mode": "mock",
+  "seconds": 0.391,
+  "category": "functional",
+  "fixture_id": "FIXTURE-040",
+  "ended": "2026-12-28T09:02:59+09:00",
+  "interfaces": [],
+  "equipments": [],
+  "tools": [
+    "KiCad",
+    "ngspice"
+  ],
+  "metrics": {
+    "parts": 44,
+    "own_parts": 25,
+    "mistakes_found": 6
+  },
+  "statistics": {},
+  "sub_tests": [
+    {
+      "name": "Board of Espressif: all rules are kept",
+      "status": "PASS"
+    },
+    {
+      "name": "Own board: all rules are kept",
+      "status": "PASS"
+    },
+    {
+      "name": "Without R5, the mistake is found",
+      "status": "PASS"
+    },
+    {
+      "name": "Without C6, the mistake is found",
+      "status": "PASS"
+    },
+    {
+      "name": "Without D9, the mistake is found",
+      "status": "PASS"
+    },
+    {
+      "name": "Without D7, the mistake is found",
+      "status": "PASS"
+    },
+    {
+      "name": "Without C15, the mistake is found",
+      "status": "PASS"
+    },
+    {
+      "name": "A part at a start pin is found",
+      "status": "PASS"
+    }
+  ],
+  "log": "run-001-test-DV-ERC-003.log"
+}
