@@ -341,7 +341,7 @@ with connected(tcpdump, perf, network):
 !!! tip "One tool at a time"
     Tools also measure each other. So in `FIXTURE-019`, each test starts only the one that it needs.
 
-In `mock` mode, a tool returns prepared data, so the test also runs without the tool and its permissions.
+In `mock` mode, a tool returns prepared data, so the test also runs without the tool and its permissions. The profilers of the server are the exception: `iperf3`, `systemd-analyze`, `cyclictest`, and `fio` really run, because they need no board.
 
 !!! warning "A tool changes the time"
     `strace`, `memcheck`, and similar tools slow a program down. Do not combine them with an instrument that measures its timing.

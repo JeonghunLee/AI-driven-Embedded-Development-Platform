@@ -130,7 +130,7 @@ variables = { IDF_TARGET = "esp32" }
 |---|---|
 | **Before the build** | The step `environment` starts each program with `--version`. If one is missing or has the wrong version, nothing is built |
 | **After the build** | The versions that were really found are kept with the build in `build.json` |
-| **In CD** | The log of the flash shows with what the firmware was built |
+| **In CD** | `build.json` of the kept build shows with what the firmware was built |
 
 !!! warning "Never a secret"
     The variables are kept with every build. A name such as `API_TOKEN` or `PASSWORD` is refused.

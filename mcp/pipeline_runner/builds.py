@@ -28,16 +28,24 @@ class Builds:
         self._results = results
 
     @contextmanager
-    def building(self, ci_id: str, stop: threading.Event) -> Iterator[None]:
-        """Only one run at a time builds a CI_ID, because all of them use the same directory."""
+    def building(self, ci_id: str, stop: threading.Event) -> Iterator[bool]:
+        """Only one run at a time builds a CI_ID, because all of them use the same directory. False: stopped while it waited."""
         folder = self._create(ci_id)
         with (folder / ".lock").open("w") as file:
-            while not stop.is_set():
+            locked = False
+            while not locked and not stop.is_set():
                 try:
                     fcntl.flock(file, fcntl.LOCK_EX | fcntl.LOCK_NB)
-                    break
+                    locked = True
                 except BlockingIOError:
                     time.sleep(0.2)
+            yield locked
+
+    @contextmanager
+    def _replacing(self, folder: Path, how: int) -> Iterator[None]:
+        """Nobody looks for a build in the moment in which it is replaced."""
+        with (folder / ".replace").open("a") as file:
+            fcntl.flock(file, how)
             yield
 
     def keep(self, ci: CiId, source: str | None, job: str, environment: dict | None = None) -> Path:
@@ -57,15 +65,19 @@ class Builds:
             about = {"ci_id": ci.ci_id, "source": name, "built": datetime.now().astimezone().isoformat(), "run_id": job,
                      "firmware": ci.firmware, "sha256": checksum.hexdigest(), "environment": environment or {}}  # fmt: skip
             (new / FILE).write_text(json.dumps(about, indent=2) + "\n", encoding="utf-8")
-            if (folder / name).exists():  # the same commit was built again
-                os.rename(folder / name, old)
-            os.rename(new, folder / name)
+            with self._replacing(folder, fcntl.LOCK_EX):
+                if (folder / name).exists():  # the same commit was built again
+                    os.rename(folder / name, old)
+                os.rename(new, folder / name)
         return folder / name
 
     def find(self, ci_id: str, source: str | None = None) -> Path:
         """Return the newest passed build, or the one of a commit."""
         # Another board, because the CD_ID was changed, keeps its older builds
-        found = [(built, path.parent) for path in self._results.glob(f"*/{FOLDER}/{ci_id}/*/{FILE}") if not path.parent.name.startswith(".") and (built := _built(path))]
+        found = []
+        for board in self._results.glob(f"*/{FOLDER}/{ci_id}"):
+            with self._replacing(board, fcntl.LOCK_SH):
+                found += [(built, path.parent) for path in board.glob(f"*/{FILE}") if not path.parent.name.startswith(".") and (built := _built(path))]
         folders = {folder.name: folder for _, folder in sorted(found)}
         known = {folder.name: built for built, folder in sorted(found)}
         if not known:

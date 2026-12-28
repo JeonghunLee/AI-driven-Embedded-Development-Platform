@@ -204,7 +204,7 @@ The same installation in a terminal, without VS Code. You clone this repository 
 |---|---|
 | Installs the server | In `~/.local/share/lnxdev-mcp`, with its commands in `~/.local/bin` |
 | Creates the workspace | With the files of `mcp/` in this repository. An update replaces only files that nobody has changed on the server |
-| Creates `devices.toml` and `server.toml` | Only if there are none; `~/.config/lnxdev-mcp/devices.toml` is a link to it |
+| Creates `devices.toml` and `server.toml` | Only if there is no `devices.toml`; `~/.config/lnxdev-mcp/devices.toml` is a link to it |
 | **Starts the Main MCP** | As the service `lnxdev-main_mcp` of your account; `systemd` restarts it when it is dead. With `--no-service` it is not started |
 
 !!! tip "Update"

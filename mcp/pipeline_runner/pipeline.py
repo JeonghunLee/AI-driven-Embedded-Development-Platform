@@ -460,7 +460,13 @@ class Run:
                 yield report
                 return
         self._built_again = "build" in self._skipped
-        with builds.building(ci_id, self._stop):
+        with builds.building(ci_id, self._stop) as alone:
+            if not alone:  # another run still builds in the same directory
+                report = self._add_step("build", ci_id)
+                with self._mutex:
+                    report.status, report.failure = "skipped", STOPPED
+                yield report
+                return
             source = source_name(ci.directory)  # before the build: a change during it belongs to the next one
             environment, built_with = build_environment.variables_of(ci, environment), {}
             if ci.environment != Environment():

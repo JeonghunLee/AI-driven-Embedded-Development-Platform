@@ -308,7 +308,7 @@ def main() -> int:
     parser.add_argument("--board", action="append", default=[], metavar="NAME=PORT",
                         help="add a board with its UART, for example BD-A=/dev/ttyUSB0")  # fmt: skip
     parser.add_argument("--supported", action="store_true", help="show the supported boards, chips, and instruments")
-    parser.add_argument("--server", action="store_true", help="show the description of this server for the page Results by Server")
+    parser.add_argument("--server", action="store_true", help="show the description of this server for its page below All Servers")
     parser.add_argument("--publish", action="store_true", help="with --server: send it to the DB Branch, which can be public")
     parser.add_argument("--check", action="store_true", help="show the checklist: programs, permissions, and whether the devices in the settings are connected")
     parser.add_argument("--install", action="store_true", help="with --check: install the missing packages and the downloaded files, with sudo")

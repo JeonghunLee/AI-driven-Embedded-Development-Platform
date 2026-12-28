@@ -47,6 +47,8 @@ class HILBoardUART(TestInterface):
 
     def read(self, size: int = -1, timeout_seconds: float = 3) -> bytes:
         """Return the answer without the ticks. With a size, wait until so many bytes are there, or the time is over."""
+        if size == 0:
+            return b""  # and what has been received stays
         end = time.monotonic() + timeout_seconds
         while True:
             self._received += self._port.read(4096)

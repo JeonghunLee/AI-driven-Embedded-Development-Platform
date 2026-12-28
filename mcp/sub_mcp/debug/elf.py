@@ -58,7 +58,7 @@ class Functions:
     def __init__(self, data: bytes) -> None:
         try:
             symbols = self._read(data)
-        except (struct.error, IndexError):
+        except (struct.error, IndexError, ValueError):
             symbols = {}  # stripped or damaged symbol table
         self._addresses = sorted(symbols)
         self._names = [symbols[address] for address in self._addresses]

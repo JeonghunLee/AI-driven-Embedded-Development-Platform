@@ -38,7 +38,7 @@ from sub_mcp.local_llm.work import describe_problems
 PLACE = "db-branch"  # in "report" of a pipeline
 API = "https://api.github.com"
 FOLDER = "docs/tests"  # as in AI-driven-CI-CT
-SERVER_FILE = "server.json"  # in the folder of each server: what the page Results by Server shows
+SERVER_FILE = "server.json"  # in the folder of each server: what its page below All Servers shows
 PATCH_FILE = "patches.json"  # next to it: the page Patch Results shows it
 SETTINGS = "settings"  # next to it: the settings files, without private values
 MOST_REPORTS = 1000  # on one branch; then the server takes the next free number, so that no branch grows without end

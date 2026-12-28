@@ -181,7 +181,7 @@ Shows in which functions a program of the server spends the time of the processo
 
 | About | Details |
 |---|---|
-| **AI agent** | `get_cpu_profile` for a running process |
+| **AI agent** | `get_cpu_profile` for a running process, 1 to 30 seconds |
 | **Pipeline** | `step speed --with perf ./app` |
 | Use it when | The program computes too long |
 | Look at everything | `perf report -i speed.perf` |
@@ -323,7 +323,7 @@ Lists the Linux processes that use the most memory.
 
 | About | Details |
 |---|---|
-| **AI agent** | `get_memory_usage` |
+| **AI agent** | `get_memory_usage`, up to 100 processes, `10` if not set |
 | Method | Reads `/proc` |
 | Next step | Give the PID to `get_cpu_profile` |
 

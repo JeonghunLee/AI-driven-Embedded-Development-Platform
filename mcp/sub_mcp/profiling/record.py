@@ -35,6 +35,8 @@ def main() -> int:
         if recording.poll() is not None:
             print(f"{recorder[0]} could not record: {text_of(messages).strip()}", file=sys.stderr)
             return 126
+        if ready and ready not in text_of(messages):
+            print(f"{recorder[0]} has not said in {START_SECONDS} s that it records, so the beginning can be missing.", file=sys.stderr)
         try:
             code = subprocess.run(command, stdin=subprocess.DEVNULL).returncode
         except OSError as exc:

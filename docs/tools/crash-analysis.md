@@ -47,7 +47,7 @@ arm-none-eabi-addr2line -f -e ~/workspace/project-main/crash.elf 0x00000056
 
 | Field | Meaning |
 |---|---|
-| **`summary`** | The fault and the address of the failing instruction |
+| **`summary`** | The fault and the address of the failing instruction. Or: no fault is active, or the address is not known, because the fault frame was not found or is on the process stack |
 | `fault_flags` | Causes reported by the processor, such as `PRECISERR` or `DIVBYZERO` |
 | `fault_address` | The address whose access failed, if known |
 | `fault_frame` | Registers at the moment of the fault |

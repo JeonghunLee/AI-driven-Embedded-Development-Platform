@@ -71,7 +71,7 @@ An AI agent writes these records with the [MCP tools](../tools/overview.md) `rep
 | **It is a new bug** | No open bug has the same test and the same place |
 | **The patch is approved** | Never with `approval = "ask"`: only you can, with `lnxdev-patch approve <PATCH_ID>`. With `"auto"`, always |
 | **Apply the patch** | It is approved, and the project is free and has no changes that are not committed |
-| **The patch is verified** | A job **after** the approval has passed the same tests, in the same mode, and at least as often as before. Its **build must have the patch**, see below |
+| **The patch is verified** | A job **after** the approval has passed the same tests, in the same mode, and each of them at least as often as it ran before. Its **build must have the patch**, see below |
 
 !!! info "How the server knows that the patch was tested"
     Passed tests alone prove nothing if they ran with the old build. So the server looks at the builds of the job:

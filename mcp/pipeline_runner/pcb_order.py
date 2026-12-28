@@ -18,6 +18,7 @@ import sys
 import urllib.error
 import urllib.request
 import zipfile
+from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -62,7 +63,7 @@ def read_board(path: Path, size: tuple[float, float] | None = None) -> Board:
                 elif text.lstrip().startswith("M48"):
                     if "METRIC" not in text:
                         raise OrderError(f"{name} must use mm. KiCad: --excellon-units mm.")
-                    holes += [float(size) for size in re.findall(r"^T\d+C([\d.]+)", text, re.MULTILINE)]
+                    holes += [float(size) for size in re.findall(r"^T\d+C(\d+(?:\.\d*)?|\.\d+)", text, re.MULTILINE)]
     except (OSError, zipfile.BadZipFile) as error:
         raise OrderError(f"{path} cannot be read as a ZIP file: {error}") from error
     if not outline:
@@ -178,10 +179,20 @@ def state(number: str) -> list[str]:
     return [f"finished {len(done)} of {len(steps)} steps", *(f"  [{'x' if step in done else ' '}] {step} {done.get(step, '')}".rstrip() for step in steps)]
 
 
+def _understood(action: Callable[[], list[str]]) -> list[str]:
+    try:
+        return action()
+    except (KeyError, TypeError, AttributeError, ValueError) as error:
+        raise OrderError(f"PCBWay has answered in an unknown form: {error!r}.") from error
+
+
 def _size(text: str) -> tuple[float, float]:
     if not (match := re.fullmatch(r"(\d+(?:\.\d+)?)x(\d+(?:\.\d+)?)", text)):
         raise argparse.ArgumentTypeError("must look like 50x30, in mm")
-    return float(match[1]), float(match[2])
+    width, length = float(match[1]), float(match[2])
+    if not width or not length:
+        raise argparse.ArgumentTypeError("must be larger than 0")
+    return width, length
 
 
 def _parser() -> argparse.ArgumentParser:
@@ -215,12 +226,12 @@ def main() -> int:
     show_command()
     try:
         if arguments.action == "state":
-            lines = state(arguments.order)
+            lines = _understood(lambda: state(arguments.order))
         else:
             board = read_board(arguments.files, arguments.size)
             lines = show_board(board)
             if arguments.action != "look":
-                lines += {"price": price, "cart": cart}[arguments.action](board, arguments)
+                lines += _understood(lambda: {"price": price, "cart": cart}[arguments.action](board, arguments))
     except OrderError as error:
         print(f"lnxdev-pcb-order: {error}", file=sys.stderr)
         return 2

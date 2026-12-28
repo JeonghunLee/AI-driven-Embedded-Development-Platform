@@ -38,7 +38,7 @@ Every interface in `test_interfaces/` has the same methods, from `TestInterface`
 |---|---|
 | `connect()`, `disconnect()` | Open and close the connection. The fixture calls them |
 | **`write(data)`** | Send bytes, and return how many |
-| **`read(size=-1)`** | Return the received bytes |
+| **`read(size=-1)`** | Return the received bytes. The UART of a real board waits up to 3 seconds for `size` bytes and can return fewer, without the ticks of the example firmware |
 | `execute(command)` | Send a text and read the answer |
 
 ## All Interfaces
@@ -50,11 +50,11 @@ Each kind of connection to a board, also those that are not ready yet:
 | Interface | Used for | Tests | `mock` | `hil` with a real board |
 |---|---|---|---|---|
 | **[USB-UART](../pytest_framework.md#usb-uart-of-the-target-board)** | Console and log of the board | `CT-UART-*` | **Yes** | **Yes**: echo, ticks, and start of an ESP32 |
-| **[USB-JTAG](../pytest_framework.md#usb-jtag-of-the-target-board)** | Flash, debug, chip number, processor, and RAM | `CT-JTAG-*` | **Yes** | **Yes**, with an ESP32 |
+| **[USB-JTAG](../pytest_framework.md#usb-jtag-of-the-target-board)** | Chip number, processor, and RAM. Flash and debug go through [OpenOCD](../tools/serial-and-gdb.md#openocd) | `CT-JTAG-*` | **Yes** | **Yes**, with an ESP32 |
 | **SWD** | The same for an ARM processor, with two wires | None; the steps `flash` and `--gdb` use it through [OpenOCD](../tools/serial-and-gdb.md#openocd) | - | Ready, but **not tried**: needs a Cortex-M board and a debug probe |
 | **Ethernet** | SSH, packets, and speed of a board with Linux | `CT-NETWORK-*`, `CT-GATEWAY-001` | **Yes** | `CT-NETWORK-002` is ready, but **not tried**: needs a board with Linux |
 | **USB** | Transfer data with a USB port of the board | `CT-USB-001`, `CT-BRIDGE-001` | **Yes** | Not yet: needs a board with USB |
-| **Wi-Fi** | Radio of the board | `CT-ESP32-002`, [`CT-SNIFFER-*`](test-equipment.md#wi-fi-sniffer) | **Yes** | **Yes**, with an ESP32 |
+| **Wi-Fi** | Radio of the board, asked through its UART or heard by the sniffer | `CT-ESP32-002`, [`CT-SNIFFER-*`](test-equipment.md#wi-fi-sniffer) | **Yes** | **Yes**, with an ESP32 |
 | **SPI, I2C, GPIO** | Chips and pins of the board | [`CT-FTDI-*`](test-equipment.md#ftdi-tests), [`CT-DIGILENT-*`](test-equipment.md#digilent) | **Yes** | Only the adapter itself, not a chip on a board. For a board there are the steps [`--spi` and `--i2c`](../tools/pipeline.md#send-on-spi-and-i2c), not tried yet |
 | **[HDMI](#hdmi)** | Picture that the board shows | **Planned** | **Planned** | **Planned**: needs a board with HDMI and a capture device |
 

@@ -54,7 +54,11 @@ class Iperf:
     def disconnect(self) -> None:
         if self._server:
             self._server.terminate()
-            self._server.wait(START_SECONDS)
+            try:
+                self._server.wait(START_SECONDS)
+            except subprocess.TimeoutExpired:
+                self._server.kill()
+                self._server.wait()
             self._messages.close()
         self._server = None
 
