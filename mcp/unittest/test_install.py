@@ -95,6 +95,17 @@ def test_install_and_update(install):
     assert f"in {workspace}/my-board" in pipelines()
     assert token.read_text() == "secret\n" and token.stat().st_mode & 0o777 == 0o600 and "secret" not in second.stdout
 
+    # Somebody deletes the workspace: only the link to its settings is left, and the installation makes new ones.
+    shutil.rmtree(workspace)
+    again = run("me@server", "--no-service")
+    assert again.returncode == 0, again.stdout + again.stderr
+    assert f"PL-hello: MOCK BD-Sim-1, in {workspace}/project-main" in pipelines()
+    link = home / ".config/lnxdev-mcp/devices.toml"
+    link.unlink()
+    link.symlink_to(home / "elsewhere.toml")
+    other = run("me@server", "--no-service")
+    assert other.returncode != 0 and f"rm {link}" in other.stdout + other.stderr
+
 
 def test_wrong_target(install):
     run, _ = install

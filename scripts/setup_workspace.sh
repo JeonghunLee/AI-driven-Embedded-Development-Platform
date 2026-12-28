@@ -54,8 +54,10 @@ config="$HOME/.config/lnxdev-mcp/devices.toml"
 if [[ -e "$config" ]]; then
     echo "   $config is kept."
 else
-    [[ ! -L "$config" ]] || fail "$config is a link to a file that does not exist."
     target="$workspace/mcp/configs/devices.toml"
+    # The link of an earlier installation stays when somebody deletes the workspace, and is right again below.
+    [[ ! -L "$config" || "$(readlink "$config")" == "$target" ]] \
+        || fail "$config is a link to a file that does not exist: $(readlink "$config"). If you no longer need it: rm $config"
     if [[ ! -e "$target" ]]; then
         (umask 077; cp "$root/mcp/configs/devices.toml" "$target")
         escaped="$(printf '%s' "$workspace" | sed 's/[&|\\]/\\&/g')"  # these characters mean something to sed
@@ -63,7 +65,7 @@ else
             "$root/mcp/configs/server.toml" > "$workspace/mcp/configs/server.toml")
     fi
     mkdir -p "$(dirname "$config")"
-    ln -s "$target" "$config"
+    ln -sfn "$target" "$config"
     echo "   Describe your boards in $target"
     mkdir -p "$workspace/project-main"
 fi
