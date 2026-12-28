@@ -698,6 +698,7 @@ def test_patches_have_their_own_page(remote, tmp_path, monkeypatch, details):
     assert f"| **[#12](https://github.com/owner/name/issues/12)** | {named} | **proposed** | BG-UART-001 |" in of_issue
     assert "/blob/db_result_00/docs/tests/server-a/patches.json) |" in of_issue and "no results" in local and "no results" in recent  # all of them are of the issue
     assert "**Patches: 1**, 1 proposed, 0 approved" in table
+    assert "| Log | JSON | Mode |" in table and f"[JSON](server-a/{results.path.name}" in table  # of the job that has failed
     assert "| **[PT-UART-001](#pt-uart-001-on-server-a)** | **proposed** | BG-UART-001" in table and "### PT-UART-001 on server-a" in each
     assert "failed in 3 of 10 runs (jitter = 1 to 2) | Not verified yet |" in each and f"]({'server-a'}/{results.path.name}.md)" in each
     assert "[#12](https://github.com/owner/name/issues/12)" in each

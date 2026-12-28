@@ -579,6 +579,7 @@ echo = { send = "#", expect = "#" }
         ('[devices.psu]\nscpi = "h:1"\n[devices.a]\npower = { supply = "psu" }', "needs max_current"),
         ('[devices.psu]\nscpi = "| rm"', "must look like"),
         ('[devices.psu]\nscpi = "h:1"\nserial = "/dev/x"', "cannot also be a board"),
+        ('[devices.psu]\nscpi = "h:1"\nopenocd = "x.cfg"', "cannot also be a board"),
     ],
 )
 def test_bad_devices(config, run, device, message):

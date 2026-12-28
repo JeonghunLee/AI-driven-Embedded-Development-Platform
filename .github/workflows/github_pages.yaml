@@ -48,17 +48,21 @@ jobs:
         with:
           fetch-depth: 0
 
-      # The script and the pages come from main, because an older tag does not have them.
+      # The script and the pages come from main, because an older tag does not have them,
+      # and so do the boards of the designs and the style of the tables, which they need.
       - name: Select the tag
         env:
           TAG: ${{ inputs.tag }}
         run: |
-          cp scripts/add_results.py docs/tests/*.md "$RUNNER_TEMP"
+          cp scripts/add_results.py docs/tests/*.md docs/stylesheets/1_basic.css mcp/pipeline_runner/hw_ids.toml "$RUNNER_TEMP"
           cp -r docs/tests/imgs "$RUNNER_TEMP/result_imgs"
           tag="${TAG:-$(git tag --list 'v*' --sort=-v:refname | head -n 1)}"
           git checkout --quiet --detach "refs/tags/$tag"
           mkdir -p docs/tests/imgs
           cp -r "$RUNNER_TEMP/result_imgs/." docs/tests/imgs/
+          mkdir -p mcp/pipeline_runner
+          cp "$RUNNER_TEMP/1_basic.css" docs/stylesheets/
+          cp "$RUNNER_TEMP/hw_ids.toml" mcp/pipeline_runner/
 
       - uses: actions/setup-python@v7
         with:

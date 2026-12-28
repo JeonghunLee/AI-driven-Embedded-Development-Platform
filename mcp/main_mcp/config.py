@@ -1228,12 +1228,12 @@ def load_config() -> DeviceConfig:
         if not isinstance(pins, dict) or not all(isinstance(reason, str) for reason in pins.values()):
             raise ToolError(f'input_only_pins of {name} in {path} must look like {{ ADBUS2 = "why" }}.')
         if "scpi" in entry:
-            if entry.keys() & {"target", "serial", "gdb", "power", "ssh"}:
+            if entry.keys() & {"target", "serial", "gdb", "openocd", "power", "ssh"}:
                 raise ToolError(f"{name} in {path} is an instrument with scpi, so it cannot also be a board.")
             if not re.fullmatch(r"/\S+|[A-Za-z0-9.-]+:[0-9]{1,5}", str(entry["scpi"])):
                 raise ToolError(f"scpi of {name} in {path} must look like psu.example:5025 or /dev/ttyUSB1.")
         if "digilent" in entry:
-            if entry.keys() & {"target", "serial", "gdb", "power", "ssh", "scpi"}:
+            if entry.keys() & {"target", "serial", "gdb", "openocd", "power", "ssh", "scpi"}:
                 raise ToolError(f"{name} in {path} is a Digilent device, so it cannot have another connection.")
             if not isinstance(entry["digilent"], str) or not re.fullmatch(r"[A-Za-z0-9]+", entry["digilent"]):
                 raise ToolError(f'digilent of {name} in {path} must be "auto" or a serial number in quotes.')
