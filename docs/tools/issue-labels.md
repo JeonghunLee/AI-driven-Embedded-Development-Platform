@@ -23,7 +23,7 @@ flowchart LR
     ACT --> WHAT["What runs <br/> CT_ID, PIPELINE_ID, ..."]
     ACT --> HOW["How it runs <br/> mode, repeat, interval, server"]
     ACT --> START["test:start <br/> the permission"]
-    WHAT --> RUN["Runner on the server <br/> reads only the labels"]
+    WHAT --> RUN["Runner on the server <br/> reads the labels"]
     HOW --> RUN
     START --> RUN
     RUN --> STATE["test:passed, test:failed, <br/> or test:error"]
@@ -74,10 +74,10 @@ The name of the label is the [term](../ids.md) that is used everywhere else.
 
 | Label | Example | Without it |
 |---|---|---|
-| `mode:` | `mode:mock` without hardware, `mode:hil` with real hardware. `mode:hil` needs `hil = true` in `[issues]` | `mock` |
-| `repeat:` | `repeat:10`: number of runs, up to `most_repeats` in `[issues]` | `repeat` in `[issues]`; for a bug or a patch, as often as before |
-| `interval:` | `interval:5`: seconds between two runs, up to 60 | `sec_run_interval` of the pipeline, else no pause |
-| `server:` | `server:Server-JH`: only [this server](../tests/remote-server.md) takes the issue | The first server that sees it takes it |
+| <span class="nowrap">`mode:`</span> | `mode:mock` without hardware, `mode:hil` with real hardware. `mode:hil` needs `hil = true` in `[issues]` | `mock` |
+| <span class="nowrap">`repeat:`</span> | `repeat:10`: number of runs, up to `most_repeats` in `[issues]` | `repeat` in `[issues]`; for a bug or a patch, as often as before |
+| <span class="nowrap">`interval:`</span> | `interval:5`: seconds between two runs, up to 60 | `sec_run_interval` of the pipeline, else no pause |
+| <span class="nowrap">`server:`</span> | `server:Server-JH`: only [this server](../tests/remote-server.md) takes the issue | The first server that sees it takes it |
 
 ## State
 
@@ -91,9 +91,6 @@ flowchart LR
     R --> P["test:passed"]
     R --> F["test:failed"]
     S --> E["test:error"]
-    P -.->|add test:start again| S
-    F -.->|add test:start again| S
-    E -.->|add test:start again| S
 
     classDef entry fill:#1c7ed633,stroke:#1c7ed6,stroke-width:2px
     classDef focus fill:#f08c0033,stroke:#f08c00,stroke-width:4px,font-weight:bold
@@ -107,11 +104,11 @@ flowchart LR
 
 | Label | Set by | Meaning |
 |---|---|---|
-| **`test:start`** | GitHub for the owner of the repository; a maintainer for everybody else | Permission to run at the next look of the server |
-| `test:running` | Runner | The runs have started |
-| `test:passed` | Runner | Every run passed |
-| **`test:failed`** | Runner | At least one run failed, or the runs were interrupted. An AI agent can analyze it |
-| **`test:error`** | Runner; GitHub, if the form is wrong | **Not started.** The comment has the reason |
+| <span class="nowrap">**`test:start`**</span> | GitHub for the owner of the repository; a maintainer for everybody else | Permission to run at the next look of the server |
+| <span class="nowrap">`test:running`</span> | Runner | The runs have started |
+| <span class="nowrap">`test:passed`</span> | Runner | Every run passed |
+| <span class="nowrap">**`test:failed`**</span> | Runner | At least one run failed, or the runs were interrupted. An AI agent can analyze it |
+| <span class="nowrap">**`test:error`**</span> | Runner; GitHub, if the form is wrong | **Not started.** The comment has the reason |
 
 To run a request again, add `test:start`. The earlier result label is then removed, and the comments stay.
 
