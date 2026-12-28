@@ -4,7 +4,7 @@
 
 !!! abstract "Check Workspace"
     After the [installation on the server](mcp-server.md): **what the workspace is**, whether **every folder is there**, and whether **everything runs**.
-    [Basics](#basics) · [Structure](#check-the-structure) · [Status](#check-the-status) · [AI Agent](#check-the-connection-of-the-ai-agent)
+    [Basics](#basics) · [Structure](#check-the-structure) · [Status](#check-the-status) · [GitHub](#check-github) · [AI Agent](#check-the-connection-of-the-ai-agent)
 
 ## Basics
 
@@ -188,6 +188,33 @@ An AI agent asks the same with `get_mcp_status`, and with `get_job_status` how l
 
 !!! danger "Do not end them with `kill`"
     A job can be writing to the flash of a board. End a pipeline with `stop_pipeline`, or with `Ctrl+C` in its terminal, and never stop the Main MCP to get a device.
+
+## Check GitHub
+
+<br/>
+
+Only if you use [issues or the result site](github-setup.md). The server and your PC reach GitHub in different ways, so check both:
+
+| Where | Check | Command | You should see |
+|---|---|---|---|
+| **Your PC** | `gh` is logged in. The AI agent needs it to see [whether the CI has passed](github-setup.md#what-gh-is-for) | `gh auth status` | `Logged in to github.com` |
+| **Server** | Only you can read the token | `stat -c %a ~/.config/lnxdev-mcp/github-token` | `600` |
+| **Server** | The token works for your repository | The command below | The number of an issue |
+| Server | It looks for issues by itself | `crontab -l` | A line with `lnxdev-mcp-issues` |
+
+```bash
+# on the server; the token is used only for this one command
+GH_TOKEN="$(cat ~/.config/lnxdev-mcp/github-token)" gh issue list --repo OWNER/REPOSITORY --limit 1
+```
+
+| You see | Cause | What to do |
+|---|---|---|
+| `gh: command not found` | It is not installed | Server: `Setup-2: Install Missing Tools`. PC: [cli.github.com](https://cli.github.com/) |
+| `HTTP 401` or `Bad credentials` | The token has expired or was deleted | [Renew the token](github-setup.md#renew-the-token) |
+| `HTTP 403` or `404` | The token is not for this repository, or a permission is missing | [Create the token](github-setup.md#create-the-token) again |
+
+!!! info "On the server, `gh` is not logged in, and that is right"
+    The server itself works with the [token](github-setup.md#token) and without `gh`. Here `gh` is only a quick way to try the token.
 
 ## Check the Connection of the AI Agent
 
