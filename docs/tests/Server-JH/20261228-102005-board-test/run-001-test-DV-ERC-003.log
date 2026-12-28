@@ -1,0 +1,16 @@
+DV-ERC-003, mock: PASS after 0.427 s, ended 2026-12-28 10:20:08
+
+--- Steps of the test ---
+PASS Board of Espressif: all rules are kept
+PASS Own board: all rules are kept
+PASS Without R5, the mistake is found
+PASS Without C6, the mistake is found
+PASS Without D9, the mistake is found
+PASS Without D7, the mistake is found
+PASS Without C15, the mistake is found
+PASS A part at a start pin is found
+
+--- Values ---
+parts = 44
+own_parts = 25
+mistakes_found = 6

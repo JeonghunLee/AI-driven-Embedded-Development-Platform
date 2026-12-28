@@ -1,0 +1,181 @@
+{
+  "run_id": "20261228-102005-board-test",
+  "server": "Server-JH",
+  "started": "2026-12-28T10:20:06+09:00",
+  "step": "test.tests",
+  "status": "passed",
+  "seconds": 10.2,
+  "values": {},
+  "tests": {
+    "DV-DRC-013": {
+      "mode": "mock",
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 0.426,
+      "values": {
+        "removed_parts": [
+          21,
+          21,
+          21
+        ],
+        "own_mounted": [
+          25,
+          25,
+          25
+        ],
+        "kinds_less": [
+          5,
+          5,
+          5
+        ],
+        "usb_difference_mm": [
+          0.32,
+          0.32,
+          0.32
+        ]
+      },
+      "description": "Take the USB-UART chip and its port out of the ESP32-S3 board: the rest stays as it is, and the list of parts fits",
+      "category": "functional",
+      "fixture_id": "FIXTURE-040",
+      "picture": "",
+      "sources": "[Module ESP32-S3-WROOM-1](https://www.espressif.com/en/products/modules/esp32-s3), [board ESP32-S3-DevKitC-1](https://docs.espressif.com/projects/esp-dev-kits/en/latest/esp32s3/esp32-s3-devkitc-1/user_guide_v1.1.html), [design files](https://documentation.espressif.com/ESP32-S3-DevKitC-1_Reference_Design.zip) of Espressif",
+      "why": "The board has two USB ports. The ESP32-S3 has a USB controller of its own, for the firmware, the console, and JTAG, so an own board needs only one. It must be clear what goes away with the other port, that nothing else was cut, and what is bought in the end.",
+      "measured": "`removed_parts` went away, `own_mounted` is the number of parts that are bought for one board, `kinds_less` how many kinds need not be bought any more, and `usb_difference_mm` the difference between the two tracks of the USB port.",
+      "terms": {
+        "Block": "The parts of a board for one purpose, such as HDMI. It is one page of the circuit diagram, or one frame on it.",
+        "Bill of materials": "The list of parts to buy and mount (BOM), with the number of each manufacturer.",
+        "Layout": "The real board: the place of the parts, the tracks, the layers, and the holes."
+      },
+      "hw_ids": [
+        "HW-ESP32S3-002"
+      ]
+    },
+    "DV-DRC-014": {
+      "mode": "mock",
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 5.943,
+      "values": {
+        "clearance_mm": [
+          0.125,
+          0.125,
+          0.125
+        ],
+        "mistakes": [
+          0,
+          0,
+          0
+        ],
+        "found": [
+          2,
+          2,
+          2
+        ],
+        "holes": [
+          309,
+          309,
+          309
+        ],
+        "own_holes": [
+          294,
+          294,
+          294
+        ]
+      },
+      "description": "DRC and the files for the factory for the own ESP32-S3 board: nothing is too close, a mistake in a USB track is found, and no hole is new",
+      "category": "functional",
+      "fixture_id": "FIXTURE-040",
+      "picture": "",
+      "sources": "[Module ESP32-S3-WROOM-1](https://www.espressif.com/en/products/modules/esp32-s3), [board ESP32-S3-DevKitC-1](https://docs.espressif.com/projects/esp-dev-kits/en/latest/esp32s3/esp32-s3-devkitc-1/user_guide_v1.1.html), [design files](https://documentation.espressif.com/ESP32-S3-DevKitC-1_Reference_Design.zip) of Espressif",
+      "why": "The rules are the smallest values on the board of Espressif itself: it was built with them. The own board must have no mistake. Then one USB track gets a detour of 2 mm on purpose: it touches its neighbour, and the DRC must name it. After that the files for the factory are made.",
+      "measured": "`mistakes` belong to the own board, and `found` to the one with the detour. `holes` and `own_holes` are the holes of both boards. Copper areas are not checked: the import gives them other distances. Lines that ended at the parts that went away are not checked either.",
+      "terms": {
+        "DRC": "Design rule check: compares the layout with the rules of the factory, such as distances, and looks for missing tracks.",
+        "Clearance": "The smallest distance between two pieces of copper. If they are closer, the factory can join them by mistake.",
+        "Gerber": "The file format for the factory. One file for each layer: copper, solder mask, print, and the edge of the board.",
+        "Drill file": "The list of all holes with place and size, for the drilling machine of the factory."
+      },
+      "hw_ids": [
+        "HW-ESP32S3-002"
+      ]
+    },
+    "DV-ERC-003": {
+      "mode": "mock",
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 0.427,
+      "values": {
+        "parts": [
+          44,
+          44,
+          44
+        ],
+        "own_parts": [
+          25,
+          25,
+          25
+        ],
+        "mistakes_found": [
+          6,
+          6,
+          6
+        ]
+      },
+      "description": "Check the circuit around the ESP32-S3 module: reset, supply, start pins, and USB, on the board of Espressif and on the own one",
+      "category": "functional",
+      "fixture_id": "FIXTURE-040",
+      "picture": "",
+      "sources": "[Module ESP32-S3-WROOM-1](https://www.espressif.com/en/products/modules/esp32-s3), [board ESP32-S3-DevKitC-1](https://docs.espressif.com/projects/esp-dev-kits/en/latest/esp32s3/esp32-s3-devkitc-1/user_guide_v1.1.html), [design files](https://documentation.espressif.com/ESP32-S3-DevKitC-1_Reference_Design.zip) of Espressif",
+      "why": "A module needs only a few parts, but each of them matters: without the capacitor at the reset pin the chip starts too early, and a part at a start pin makes it wait for new firmware. These rules come from the guidelines of Espressif. Parts are taken out on purpose, to show that each mistake is found.",
+      "measured": "`parts` and `own_parts` are the mounted parts of both boards, and `mistakes_found` the number of mistakes that were made on purpose and found.",
+      "terms": {
+        "Pull-up resistor": "A resistor from a line to the supply. On I2C, the chips only pull the line down, and this resistor lifts it up again. Without it, the bus is dead.",
+        "Strapping pin": "A pin that the chip reads only once, when it starts, to decide how it starts. Later it is a normal pin.",
+        "ESD": "Electrostatic discharge: a spark from a person into a connector. Small diodes lead it to ground, so that it does not destroy the chip.",
+        "Netlist": "The circuit as a list: each connection with the pins that belong to it. Diagram, layout, and simulation are compared through it."
+      },
+      "hw_ids": [
+        "HW-ESP32S3-002"
+      ]
+    },
+    "DV-SIM-012": {
+      "mode": "mock",
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 0.575,
+      "values": {
+        "later_ms": [
+          13.46,
+          13.46,
+          13.46
+        ],
+        "later_without_ms": [
+          -0.16,
+          -0.16,
+          -0.16
+        ]
+      },
+      "description": "Simulate the reset pin of the ESP32-S3 when the supply starts: with the parts of the board, and without the capacitor",
+      "category": "timing",
+      "fixture_id": "FIXTURE-040",
+      "picture": "The voltage at the reset pin after the supply is switched on. With the capacitor, it rises slowly, and the chip starts only when the supply is ready for a long time. Without it, the pin rises together with the supply.",
+      "sources": "[Module ESP32-S3-WROOM-1](https://www.espressif.com/en/products/modules/esp32-s3), [board ESP32-S3-DevKitC-1](https://docs.espressif.com/projects/esp-dev-kits/en/latest/esp32s3/esp32-s3-devkitc-1/user_guide_v1.1.html), [design files](https://documentation.espressif.com/ESP32-S3-DevKitC-1_Reference_Design.zip) of Espressif",
+      "why": "The chip must not start before its supply is stable. The resistor R5 and the capacitor C6 hold the reset pin low for a moment. Their values are read from the list of parts of the board, so a wrong part would change the result. This is the most frequent mistake on own boards with an ESP32: they start only sometimes.",
+      "measured": "`later_ms` is the time from 3.0 V at the supply, the lowest one for the module, to a 1 at the reset pin. `later_without_ms` is the same without the capacitor. The data sheet needs at least 0.05 ms. The supply rises in 1 ms, which is our own assumption.",
+      "terms": {
+        "Reset": "As long as this pin is low, the chip stands still. When it becomes high, the chip starts from the beginning.",
+        "RC circuit": "A resistor that charges a capacitor. The larger both are, the slower the voltage rises: 10 kOhm and 1 uF need about 10 ms."
+      },
+      "hw_ids": [
+        "HW-ESP32S3-002"
+      ]
+    }
+  },
+  "failure": "",
+  "issues": [],
+  "log": "run-001-test-tests.log"
+}

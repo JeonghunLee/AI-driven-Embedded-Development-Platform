@@ -1,0 +1,14 @@
+DV-DRC-014, mock: PASS after 5.943 s, ended 2026-12-28 10:20:15
+
+--- Steps of the test ---
+PASS Neither board has a mistake
+PASS The detour is found, and only this one
+PASS The own board has no new hole
+PASS The files are complete: copper, paste, print, mask, and edge
+
+--- Values ---
+clearance_mm = 0.125
+mistakes = 0
+found = 2
+holes = 309
+own_holes = 294
