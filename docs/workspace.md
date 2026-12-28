@@ -53,8 +53,6 @@ flowchart LR
 | It starts again by itself | `systemctl --user is-enabled lnxdev-main_mcp` | `enabled` |
 | **The folders exist** | `ls ~/workspace` | `mcp`, `project-main`, `result` |
 | Your boards are registered | [`lnxdev-main_mcp status`](specification/cli.md#commands) | A line `Target Board MCP` for each board, without `error` |
-| The pipelines can be used | [`lnxdev-pipeline list`](specification/cli.md#commands) | `PL-hello` and your own ones, and no line `Not usable` |
-| The tests are there | [`lnxdev-board-test list`](specification/cli.md#commands) | `CT-UART-001` and the others |
 
 ### With the AI Agent
 
@@ -63,6 +61,8 @@ Ask it in a new conversation:
 | Check | Ask | You should see |
 |---|---|---|
 | **The agent is connected** | "Show the devices of lnxdev" | Your boards and `BD-Sim-1` |
+| The pipelines can be used | "Show the pipelines": [`get_pipelines`](tools/overview.md) | `PL-hello` and your own ones, and none that is not usable |
+| The tests are there | "Show the tests": [`get_test_list`](tools/overview.md) | `CT-UART-001` and the others |
 | The local LLM is ready, if you use it | "Is the local LLM ready?" | The configured model is installed |
 
 !!! tip "Something is missing"

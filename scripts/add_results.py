@@ -31,7 +31,7 @@ PATCH_FILE, PATCH_PAGE = "patches.json", "patch-results.md"
 CI_CD, CI_CD_PAGE, CI_CD_TITLE = "ci-cd", "ci-cd-results.md", "CI/CD Results"  # CI_ID and CD_ID
 HW_PAGE = "hardware-results.md"  # each version of a design
 ONLY_DESIGN, NOT_BUILT = "(only its design)", "Not in a board yet"  # as in result_folders.py
-HW_ID = re.compile(r"HW-[A-Z0-9]+-\d{3}")
+HW_ID = re.compile(r"HW-[A-Z0-9]+(?:-[A-Z0-9]+)*-\d{3}")
 CI_CD_ID = re.compile(r"(?:CI|CD)-[A-Z0-9]+-\d{3}")
 EARLIER_ISSUES = {  # before results had the number of their issue
     "20261226-085004-board-test": 9, "20261226-085144-board-test": 10, "20261226-130508-board-test": 11,
@@ -707,7 +707,7 @@ def below_summary(lines: list[str]) -> list[str]:
 def linked_ids(line: str) -> str:
     """Link the ID at the start of a row to the page that defines it: a CI_ID, a CD_ID, or the HW_IDs of the job."""
     if line.startswith("| HW_ID | "):
-        return re.sub(r"HW-[A-Z0-9]+-\d{3}", rf"[\g<0>](../{HW_PAGE})", line)
+        return re.sub(HW_ID, rf"[\g<0>](../{HW_PAGE})", line)
     return re.sub(r"^\| (?:(CI|CD)_ID )?((CI|CD)-[A-Z0-9]+-\d{3}) \|", lambda match: f"| {match[1] + '_ID ' if match[1] else ''}[{match[2]}](../../pipeline/{match[3].lower()}.md) |", line)
 
 
@@ -1081,8 +1081,16 @@ OLD_PIPELINE = re.compile(  # Board-ESP32 was a board and a pipeline, so the pla
 OLD_BOARD = re.compile(r"(?<![\w./-])(?:Board-(?=(?:ESP32|ESP32-S3|Linux)(?![\w./-]))|(?=Sim-(?:ESP32|Linux)(?![\w./-]))|(sim)-(?=\d(?![\w./-])))")
 
 
+OLD_HW_IDS = {  # until v0.19.0; an own board looked like the next version of the board that it was made from
+    "HW-AM62A7-001": "HW-PCB-AM62A7-001", "HW-AM62A7-002": "HW-PCB-AM62A7-CUSTOM-001", "HW-ESP32S3-001": "HW-PCB-ESP32S3-001", "HW-ESP32S3-002": "HW-PCB-ESP32S3-CUSTOM-001",
+    "HW-FILTER-001": "HW-PCB-FILTER-001", "HW-PWM-001": "HW-RTL-PWM-001", "HW-FIFO-001": "HW-RTL-FIFO-001", "BD-AM62A7-Own": "BD-AM62A7-Custom", "BD-ESP32-S3-Own": "BD-ESP32-S3-Custom",
+}  # fmt: skip
+OLD_HW_ID = re.compile(rf"(?<![\w./-])(?:{'|'.join(OLD_HW_IDS)})(?![\w-])")
+
+
 def ids_of_today(text: str) -> str:
-    """Give pipelines and boards in a result from before v0.17 their letters. A RUN_ID and the names of files stay, because they are addresses."""
+    """Give pipelines, boards, and designs in an older result the names of today. A RUN_ID and the names of files stay, because they are addresses."""
+    text = OLD_HW_ID.sub(lambda match: OLD_HW_IDS[match[0]], text)
     text = OLD_PIPELINE.sub(lambda match: f"{match[1] or ''}PL-{(match[2] or match[4]).removeprefix('Board-')}", text)
     text = re.sub(r"^\| \*\*Target Board\*\* \|", "| **BOARD_ID** |", text, flags=re.MULTILINE)
     text = re.sub(r"^\| \*\*Run time\*\* \|", "| **Total time** |", text, flags=re.MULTILINE)

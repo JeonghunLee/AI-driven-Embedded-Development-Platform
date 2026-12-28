@@ -38,11 +38,7 @@
 <br/>
 
 ??? info "About these jobs"
-    Started on the server itself, and published:
-
-    ```bash
-    lnxdev-pipeline run CI-HELLO-001 --publish
-    ```
+    An AI agent has started them, for example with `run_pipeline("CI-HELLO-001")`. They are published when `pipeline_runner.toml` has [`report = ["db-branch"]`](../tools/pipeline.md#reports).
 
     **Continuous** counts how often each `CI_ID` and `CD_ID` has run, and **Recent** has one row for each job. Jobs of GitHub issues are not here, they have their own tables above.
 

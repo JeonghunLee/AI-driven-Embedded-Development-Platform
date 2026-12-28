@@ -57,7 +57,7 @@ The answer to an issue also has **Request Latency** after the environment: how l
     | **Server** | `Server-JH` | A result belongs to its server; the name leads to its page |
     | **Server OS**, **hardware**, **software** | Ubuntu 24.04, kernel, processor, and the version of this software | They are recorded at the time of the run, so a later update does not change an old result |
     | **`BOARD_ID`** | `BD-ESP32` | Real, virtual, or imitated |
-    | `HW_ID` | `HW-FILTER-001` | The versions of the designs |
+    | `HW_ID` | `HW-PCB-FILTER-001` | The versions of the designs |
     | **Source of the board** | `6a48ae7`, or `not in Git yet` | The Git commit of the firmware. It appears by itself as soon as your project is in Git; `-dirty` means that files were changed after the commit |
     | Equipment, Fixture Mode | `ft2232`, `hil` | What has measured, and whether it was real |
     | `CI_ID`, `CD_ID` | `CI-ESP32-001` | Which build was made, and which one is on the board |

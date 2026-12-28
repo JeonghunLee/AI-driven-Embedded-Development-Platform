@@ -32,9 +32,11 @@ digilent = "210321A00001"
 DESIGNS = """
 [HW-APP-001]
 description = "First"
+board = "BD-APP"
 tests = ["DV-SIM-001", "DV-SIM-002"]
 [HW-APP-002]
 description = "Smaller"
+board = "BD-APP"
 based_on = "HW-APP-001"
 changes = "Four layers"
 tests = ["DV-SIM-001", "DV-SIM-002"]
@@ -60,9 +62,24 @@ def test_a_job_is_below_its_board(folders):
 
     assert folder("board-a") == folder(None, ["psu", "scope"]) == "board-a"  # an instrument belongs to the board that it is connected to
     assert folder() == folder(None, ["psu"]) == "no-board"
-    assert folder(TEST_ID="DV-SIM-002") == folder(script='tests "DV-SIM-001,DV-SIM-002"') == "hw/HW-APP-002"  # the newest version
-    assert folder(TEST_ID="DV-*") == folder(script='tests "DV-SIM-001,DV-DRC-003"') == "hw/several-hw"  # not all of them in the folder of one design
-    assert folder(TEST_ID="DV-DRC-003") == "hw/HW-OTHER-001" and folder(TEST_ID="DV-SIM-004") == "hw/no-hw"
+    assert folder(TEST_ID="DV-SIM-002") == folder(script='tests "DV-SIM-001,DV-SIM-002"') == "BD-APP/hw/HW-APP-002"  # the newest version
+    assert folder(TEST_ID="DV-*") == folder(script='tests "DV-SIM-001,DV-DRC-003"') == "no-board/hw/several-hw"  # not all of them in the folder of one design
+    assert folder(TEST_ID="DV-DRC-003") == "no-board/hw/HW-OTHER-001" and folder(TEST_ID="DV-SIM-004") == "no-board/hw/no-hw"
+
+
+def test_an_own_board_is_made_from_another_one(folders):
+    """The checks of one pipeline compare both, but the result belongs to one of them."""
+    (folders / "pipelines" / "hw_ids.toml").write_text(
+        '[HW-PCB-A-001]\nboard = "BD-A"\ntests = ["DV-DRC-001"]\n[HW-PCB-A-CUSTOM-001]\nboard = "BD-A-Custom"\nbased_on = "HW-PCB-A-001"\ntests = ["DV-DRC-002", "DV-DRC-003"]\n'
+        '[HW-RTL-B-001]\nboard = "BD-B"\ntests = ["DV-RTL-001"]\n[HW-RTL-C-001]\nboard = "BD-B"\ntests = ["DV-RTL-002"]\n'
+    )
+
+    def folder(tests):
+        return result_folders.board_of_job(config.PipelineConfig("job", folders, None, None, [], [], [], [], script="", variables={"TEST_ID": tests}), [])
+
+    assert folder("DV-DRC-001") == "BD-A/hw/HW-PCB-A-001"
+    assert folder("DV-DRC-001,DV-DRC-002,DV-DRC-003") == "BD-A-Custom/hw/HW-PCB-A-CUSTOM-001"
+    assert folder("DV-RTL-001,DV-RTL-002") == "BD-B/hw/several-hw" and folder("DV-*") == "no-board/hw/several-hw"
 
 
 def test_jobs_are_found_everywhere(folders):
@@ -70,15 +87,15 @@ def test_jobs_are_found_everywhere(folders):
     old = results / "20250101-100000-old"
     old.mkdir(parents=True)
     (old / "report.json").write_text(json.dumps({"device": "board-a", "tests": {}}))
-    jobs = [ResultFolder("job", results, folder=folder) for folder in ("board-a", "hw/HW-APP-001", "no-board")]
+    jobs = [ResultFolder("job", results, folder=folder) for folder in ("board-a", "BD-APP/hw/HW-APP-001", "no-board", "hw/HW-APP-002")]  # the last one is from before v0.20
     for job in jobs:
         job.add_run()
         (job.path / "report.json").write_text("{}")
     names = [job.path.name for job in jobs]
-    assert len(set(names)) == 3  # also when they start in the same second: other pages link to a job without its board
+    assert len(set(names)) == 4  # also when they start in the same second: other pages link to a job without its board
     assert [path.parent.name for path in result_folders.find_jobs(results, "report.json")] == [*sorted(names, reverse=True), old.name]
-    assert [result_folders.board_of_result(results, name) for name in (*names, old.name)] == ["board-a", "hw/HW-APP-001", "no-board", "board-a"]
-    assert result_folders.find_job(results, "../devices.toml") is None and [job.hw_ids for job in jobs] == [["HW-APP-001", "HW-OTHER-001"], ["HW-APP-001"], []]  # a board has several designs
+    assert [result_folders.board_of_result(results, name) for name in (*names, old.name)] == ["board-a", "BD-APP/hw/HW-APP-001", "no-board", "hw/HW-APP-002", "board-a"]
+    assert result_folders.find_job(results, "../devices.toml") is None and [job.hw_ids for job in jobs] == [["HW-APP-001", "HW-OTHER-001"], ["HW-APP-001"], [], ["HW-APP-002"]]  # a board has several designs
 
 
 @pytest.mark.parametrize(
@@ -99,7 +116,7 @@ def test_wrong_designs_of_a_board(folders, line, message):
 
 def test_a_bug_is_next_to_the_job_that_has_shown_it(folders):
     results, bugs = folders / "result", []
-    for folder in ("board-a", "hw/HW-APP-002"):
+    for folder in ("board-a", "BD-APP/hw/HW-APP-002"):
         job = ResultFolder("job", results, folder=folder)
         job.add_run()
         (job.path / "report.json").write_text(json.dumps({"tests": {"DV-SIM-001": {"mode": "mock", "passed": 0, "failed": 1}}}))

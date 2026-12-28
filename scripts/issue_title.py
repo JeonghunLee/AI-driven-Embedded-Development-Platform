@@ -12,8 +12,8 @@
     [CI-CD-REQUEST] CD-HELLO-001: go back
     cd:CD-HELLO-001,commit:6a48ae7,repeat:1,server:Server-JH
 
-    [HW-REQUEST] BD-Filter, HW-FILTER-001
-    board:BD-Filter,hw:HW-FILTER-001,repeat:1,server:Server-JH
+    [HW-REQUEST] BD-Filter, HW-PCB-FILTER-001
+    board:BD-Filter,hw:HW-PCB-FILTER-001,repeat:1,server:Server-JH
 
     [PT-REQUEST] PT-UART-001
     patch:PT-UART-001,server:Server-JH

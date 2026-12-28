@@ -191,9 +191,10 @@ There are two projects: `project-main` for the target board, and the source of t
     │   ├── reports/           # reports of the local LLM and of GitHub issues
     │   ├── reviews/           # reviews by the AI agents
     │   ├── captures/          # recorded waveforms: .svg, .csv, .mat for MATLAB, and .vcd for GTKWave
-    │   └── drafts/            # files written by the local LLM
-    └── hw/                    # hardware designs that are still files: circuit boards, and the logic of FPGAs
-        └── <HW_ID>/           # one version, for example HW-FILTER-001; inside as for a board
+    │   ├── drafts/            # files written by the local LLM
+    │   └── hw/                # the designs in this board: circuit boards (PCB), and the logic of FPGAs (RTL)
+    │       └── <HW_ID>/       # one version, for example HW-PCB-FILTER-001; its checks, inside as for a board
+    └── no-board/              # work without a board
 ```
 
 ```bash

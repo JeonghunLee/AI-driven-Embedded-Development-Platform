@@ -38,11 +38,7 @@
 <br/>
 
 ??? info "About these jobs"
-    Started on the server itself, and published:
-
-    ```bash
-    lnxdev-pipeline run PL-Sim-ESP32 --publish
-    ```
+    An AI agent has started them, for example with `run_pipeline("PL-Sim-ESP32")`. They are published when the pipeline has [`report = ["db-branch"]`](../tools/pipeline.md#reports).
 
     **Continuous** counts how often each pipeline has run, and **Recent** has one row for each job. Jobs of GitHub issues are not here, they have their own tables above.
 

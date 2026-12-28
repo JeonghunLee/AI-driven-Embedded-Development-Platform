@@ -191,19 +191,19 @@ def test_all_checks_of_a_design(run, tmp_path):
     (tmp_path / "pytest").symlink_to(TESTS)
     (tmp_path / "pipeline_runner").mkdir()
     (tmp_path / "pipeline_runner" / "hw_ids.toml").write_text("""
-[HW-PWM-001]
+[HW-RTL-PWM-001]
 description = "Old"
 tests = ["DV-RTL-001"]
-[HW-PWM-002]
+[HW-RTL-PWM-002]
 description = "New, with the same file"
-based_on = "HW-PWM-001"
+based_on = "HW-RTL-PWM-001"
 tests = ["DV-RTL-001", "DV-RTL-002"]
 """)
-    output, edits, [comment] = run(["hw:HW-PWM-002", "repeat:1"])
+    output, edits, [comment] = run(["hw:HW-RTL-PWM-002", "repeat:1"])
     assert "## Hardware Summary" in comment, comment
-    assert "| **HW_ID** | HW-PWM-002 |" in comment and "of 2 |" in comment and "| DV_ID | DV-RTL-001, DV-RTL-002 |" in comment
-    assert list((tmp_path / "result" / "hw").glob("HW-PWM-002/*/report.json"))
-    _, _, [comment] = run(["hw:HW-PWM-001"])
+    assert "| **HW_ID** | HW-RTL-PWM-002 |" in comment and "of 2 |" in comment and "| DV_ID | DV-RTL-001, DV-RTL-002 |" in comment
+    assert list((tmp_path / "result" / "no-board" / "hw").glob("HW-RTL-PWM-002/*/report.json"))
+    _, _, [comment] = run(["hw:HW-RTL-PWM-001"])
     assert comment.startswith("Not started.")
 
 

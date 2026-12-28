@@ -571,6 +571,7 @@ def test_older_pipelines_and_boards_get_their_letters(monkeypatch):
         ("| PIPELINE_ID | Board-ESP32 |", "| PIPELINE_ID | PL-ESP32 |"), ("| **Target Board** | Board-ESP32 |", "| **BOARD_ID** | BD-ESP32 |"),
         ('"pipeline": "Board-ESP32"', '"pipeline": "PL-ESP32"'), ('"board": "HIL Board-ESP32"', '"board": "HIL BD-ESP32"'),
         ("sim-1 (virtual), Sim-ESP32", "BD-Sim-1 (virtual), BD-Sim-ESP32"), ("Board-ESP32-S3 and Mock-Tests", "BD-ESP32-S3 and PL-Mock-Tests"),
+        ("| HW_ID | HW-AM62A7-002, HW-FIFO-001 |", "| HW_ID | HW-PCB-AM62A7-CUSTOM-001, HW-RTL-FIFO-001 |"), ("BD-ESP32-S3-Own (only its design)", "BD-ESP32-S3-Custom (only its design)"),
         ("[JSON](20260101-100000-Board-ESP32.json)", "[JSON](20260101-100000-Board-ESP32.json)"), ("| Execution ID | 20260101-100000-hello |", "| Execution ID | 20260101-100000-hello |"),
     ):
         assert ids_of_today(old) == new and ids_of_today(new) == new
@@ -917,15 +918,15 @@ def test_hardware_results_name_the_version(tmp_path, monkeypatch):
     jobs = [
         result(1, DV_ERC_001=("mock", 1, "HW-APP-001"), DV_DRC_001=("mock", 1, "HW-APP-001")),
         result(2, DV_ERC_001=("mock", 0, "HW-APP-001"), DV_SIM_001=("mock", 0)),
-        result(3, CT_UART_002=("hil", 0, "HW-APP-002", "HW-FILTER-001"), CT_UART_001=("mock", 0, "HW-APP-002")),
+        result(3, CT_UART_002=("hil", 0, "HW-APP-002", "HW-PCB-FILTER-001"), CT_UART_001=("mock", 0, "HW-APP-002")),
     ]
-    parts = hw_parts(jobs, {}, {"s": {"system": [["OS", "Linux"]], "interfaces": [], "equipment": [], "settings": [["Board: board-a", "hw_ids", "HW-APP-002, HW-FILTER-001", ""], ["Board: board-a", "target", "real board", ""]]}})
+    parts = hw_parts(jobs, {}, {"s": {"system": [["OS", "Linux"]], "interfaces": [], "equipment": [], "settings": [["Board: board-a", "hw_ids", "HW-APP-002, HW-PCB-FILTER-001", ""], ["Board: board-a", "target", "real board", ""]]}})
     second, module, first = parts["continuous-table"].splitlines()[2:5]
     assert first.startswith("| 2026-01-02 10:00 | Not in a board yet | **[HW-APP-001](s/20260102-100000-t.md)** | passed, 1 of 1 | **failed**, 0 of 1 | - | - | - | **3** | [db_result_00](remote-server.md#manage-servers) |")
     assert second.startswith("| 2026-01-03 10:00 | board-a | **[HW-APP-002](s/20260103-100000-t.md)** | - | - | - | - | passed, 1 of 1 | **1** |")
-    assert module.startswith("| 2026-01-03 10:00 | board-a | **[HW-FILTER-001](s/20260103-100000-t.md)** | - | - | - | - | passed, 1 of 1 | **1** |")  # a board has several designs
+    assert module.startswith("| 2026-01-03 10:00 | board-a | **[HW-PCB-FILTER-001](s/20260103-100000-t.md)** | - | - | - | - | passed, 1 of 1 | **1** |")  # a board has several designs
     assert len(parts["recent-table"].splitlines()) == 6 and "| **failed** | 0 of 2 |" in parts["recent-table"]
-    assert "| board-a | **[HW-FILTER-001](s/20260103-100000-t.md)** | [CT-UART-002](s/20260103-100000-t.md#ct-uart-002) | **passed** | 1 of 1 |" in parts["recent-table"]
+    assert "| board-a | **[HW-PCB-FILTER-001](s/20260103-100000-t.md)** | [CT-UART-002](s/20260103-100000-t.md#ct-uart-002) | **passed** | 1 of 1 |" in parts["recent-table"]
     assert "no results" in hw_parts([], {}, {})["continuous-table"]
     (tmp_path / "mcp" / "pipeline_runner").mkdir(parents=True)
     (tmp_path / "mcp" / "pipeline_runner" / "hw_ids.toml").write_text('[HW-APP-001]\nboard = "BD-APP"\n')  # an EVM: built by somebody else

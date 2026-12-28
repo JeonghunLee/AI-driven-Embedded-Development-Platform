@@ -36,11 +36,7 @@
 <br/>
 
 ??? info "About these jobs"
-    Started on the server itself, and published:
-
-    ```bash
-    lnxdev-board-test run "DV-*" --publish
-    ```
+    Started on the server itself, and published with the option [`--publish`](../specification/cli.md#lnxdev-board-test). Usually this is not needed: the jobs of a [GitHub Issue](#github-issue), with the form [HW Request](../tools/repeat-tests.md#five-forms), are published by themselves.
 
     **Continuous** counts how often each version of a design has run, and **Recent** has one row for each job. Jobs of GitHub issues are not here, they have their own tables above.
 
@@ -68,7 +64,7 @@
     | Column | Meaning |
     |---|---|
     | **Date, Total Time** | The first column: the newest is at the top. When the job started, and how long all of its runs took. *about*: an older result, for which only the times of the steps are known. If a GitHub issue has asked for the job, its number is below |
-    | **BOARD_ID** | The board that has this design, from `hw_ids` in `devices.toml`, or from `board` in [`hw_ids.toml`](../hardware/overview.md#hw_id-versions-of-a-design). *Only its design*: only its files were checked, because the board is not here, such as the EVM `BD-AM62A7` of TI, or not built yet, such as `BD-AM62A7-Own` |
+    | **BOARD_ID** | The board that has this design, from `hw_ids` in `devices.toml`, or from `board` in [`hw_ids.toml`](../hardware/overview.md#hw_id-versions-of-a-design). *Only its design*: only its files were checked, because the board is not here, such as the EVM `BD-AM62A7` of TI, or not built yet, such as `BD-AM62A7-Custom` |
     | **HW_ID** | The design in this board, with its version: a PCB, a module, or the logic of an FPGA |
     | **ERC** | Electrical Rule Check of the circuit diagram, `DV-ERC-*` |
     | **DRC** | Design Rule Check of the layout and of the files for the factory, `DV-DRC-*` |

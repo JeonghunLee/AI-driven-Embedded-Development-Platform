@@ -43,7 +43,7 @@
 | CT Request on GitHub | Works | A real issue, [#103](https://github.com/JeonghunLee/AI-driven-Embedded-Development-Platform/issues/103), with `mock` |
 | **PL Request on GitHub** | Works | A real issue, [#104](https://github.com/JeonghunLee/AI-driven-Embedded-Development-Platform/issues/104), with the **real** ESP32: CI, CD, and CT |
 | CI/CD Request on GitHub | Works | A real issue, [#102](https://github.com/JeonghunLee/AI-driven-Embedded-Development-Platform/issues/102), with the virtual ESP32 |
-| HW Request and PT Request on GitHub | Works | **Real** issues: `HW-FILTER-001`, `HW-FIFO-001`, `HW-PWM-001`, `HW-AM62A7-001`, and `HW-AM62A7-002`, and the `BUG_ID` `BG-ESP32-001` on the real ESP32: found, corrected, and not seen again in 10 runs. A `PATCH_ID`, [#128](https://github.com/JeonghunLee/AI-driven-Embedded-Development-Platform/issues/128), on a practice server with the virtual ESP32: *the bug is still there* before the change, and *did not appear* after it |
+| HW Request and PT Request on GitHub | Works | **Real** issues: `HW-PCB-FILTER-001`, `HW-RTL-FIFO-001`, `HW-RTL-PWM-001`, `HW-PCB-AM62A7-001`, and `HW-PCB-AM62A7-CUSTOM-001`, and the `BUG_ID` `BG-ESP32-001` on the real ESP32: found, corrected, and not seen again in 10 runs. A `PATCH_ID`, [#128](https://github.com/JeonghunLee/AI-driven-Embedded-Development-Platform/issues/128), on a practice server with the virtual ESP32: *the bug is still there* before the change, and *did not appear* after it |
 
 ## Execution Results
 

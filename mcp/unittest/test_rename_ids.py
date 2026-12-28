@@ -27,6 +27,9 @@ def test_a_server_gets_the_new_names(tmp_path):
     (configs / "devices.toml").chmod(0o600)
     (configs / "server.toml").write_text('name = "hello"\n[issues]\npipelines = ["server-check", "hello",\n    "Board-ESP32", "CI-ESP32-001", "my-own"]\n')
 
+    (workspace / "result/hw/HW-AM62A7-002/20260101-100000-x").mkdir(parents=True)
+    (workspace / "result/hw/several-hw").mkdir()
+
     def run():
         return subprocess.run([sys.executable, ROOT / "scripts/rename_ids.py", workspace, installed], check=True, capture_output=True, text=True).stdout
 
@@ -38,7 +41,8 @@ def test_a_server_gets_the_new_names(tmp_path):
     assert (runner / "my-own/my-own.toml").read_text() == 'device = "BD-ESP32"\ndirectory = "{mcp}/pipeline_runner/PL-ESP32/firmware"\n'
     assert (runner / "PL-hello/PL-hello.toml").read_text() == '# mine\ndevice = "BD-Sim-1"\n' and (runner / "PL-server-check/PL-server-check.toml").read_text() == 'device = "sim-1"\n'
     assert not list((runner / "PL-ESP32/firmware").iterdir()) and (configs / "BD-ESP32.cfg").is_file()
-    assert sorted(path.name for path in (workspace / "result").iterdir()) == ["BD-ESP32", "BD-Sim-1"]
+    assert sorted(path.name for path in (workspace / "result").iterdir()) == ["BD-AM62A7-Custom", "BD-ESP32", "BD-Sim-1", "no-board"]
+    assert (workspace / "result/BD-AM62A7-Custom/hw/HW-PCB-AM62A7-CUSTOM-001/20260101-100000-x").is_dir() and (workspace / "result/no-board/hw/several-hw").is_dir()
     assert run() == ""  # the second time, there is nothing to do
 
 

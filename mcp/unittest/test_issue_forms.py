@@ -75,8 +75,8 @@ def test_title_and_labels_of_a_ci_id_and_a_cd_id():
 
 
 def test_title_and_labels_of_a_design_and_a_patch():
-    assert title_of("[HW-REQUEST] new layout", hw="BD-Filter, HW-FILTER-001", runs="1") == ["[HW-REQUEST] BD-Filter, HW-FILTER-001: new layout", "board:BD-Filter,hw:HW-FILTER-001,repeat:1"]
-    assert title_of("[HW-REQUEST]", hw="BD-Filter, HW-PWM-001", runs="1") == title_of("[HW-REQUEST]", hw="BD-Filter, HW-FILTER-001", runs="50") == [""]
+    assert title_of("[HW-REQUEST] new layout", hw="BD-Filter, HW-PCB-FILTER-001", runs="1") == ["[HW-REQUEST] BD-Filter, HW-PCB-FILTER-001: new layout", "board:BD-Filter,hw:HW-PCB-FILTER-001,repeat:1"]
+    assert title_of("[HW-REQUEST]", hw="BD-Filter, HW-RTL-PWM-001", runs="1") == title_of("[HW-REQUEST]", hw="BD-Filter, HW-PCB-FILTER-001", runs="50") == [""]
     form = "[PT-REQUEST]"
     assert title_of(form, record="PT-UART-001", runs="As often as before", server="Server-JH") == [f"{form} PT-UART-001", "patch:PT-UART-001,server:Server-JH"]
     assert title_of(f"{form} again", record="BG-UART-001", runs="50") == [f"{form} BG-UART-001: again", "bug:BG-UART-001,repeat:50"]

@@ -42,7 +42,7 @@ def short_name(tests: Iterable[str]) -> str:
 
 CI_ID = re.compile(r"CI-[A-Z0-9]+-\d{3}")
 CD_ID = re.compile(r"CD-[A-Z0-9]+-\d{3}")
-HW_ID = re.compile(r"HW-[A-Z0-9]+-\d{3}")  # the number is the version of the design
+HW_ID = re.compile(r"HW-[A-Z0-9]+(?:-[A-Z0-9]+)*-\d{3}")  # the number is the version of the design
 BUILD = re.compile(r"[0-9a-f]{7,40}(\+[0-9a-f]{4})?|build-[0-9a-f]{8}")  # the name of a kept build: its commit, and "+" with uncommitted changes
 FLASH_METHODS = ("openocd", "esptool", "qemu", "copy")  # esptool: an ESP32 through its serial port; copy: a board with Linux gets files, and nothing is flashed
 ESPTOOL_CHIPS = ("esp32", "esp32s2", "esp32s3")  # those with the processor Xtensa
@@ -626,7 +626,7 @@ def load_hw_ids() -> dict[str, dict]:
     for name, entry in entries.items():
         where = f"[{name}] in {folder / HW_IDS}"
         if not HW_ID.fullmatch(name):
-            raise ToolError(f"{where} must have a name such as HW-FILTER-001.")
+            raise ToolError(f"{where} must have a name such as HW-PCB-FILTER-001.")
         _id_table(where, entry, ("description", "board", "changes", "based_on"), ("tests",))
         if (board := entry.get("board")) and not re.fullmatch(r"BD-[A-Za-z0-9][\w.-]*", board):
             raise ToolError(f"board of {where} must be a BOARD_ID such as BD-AM62A7.")
@@ -1220,7 +1220,7 @@ def load_config() -> DeviceConfig:
             raise ToolError(f'hw_id of {name} in {path} is a list now: hw_ids = ["HW-APP-001"].')
         designs = entry.get("hw_ids", [])
         if name in equipment and designs or not isinstance(designs, list) or not all(isinstance(design, str) and HW_ID.fullmatch(design) for design in designs):
-            raise ToolError(f'hw_ids of {name} in {path} is only for boards, and must be a list of names such as ["HW-APP-001", "HW-FILTER-001"].')
+            raise ToolError(f'hw_ids of {name} in {path} is only for boards, and must be a list of names such as ["HW-APP-001", "HW-PCB-FILTER-001"].')
         if len({design.rpartition("-")[0] for design in designs}) < len(designs):
             raise ToolError(f"hw_ids of {name} in {path} has a design twice. A board has only one version of it.")
         used = entry.get("equipments", [])

@@ -76,9 +76,9 @@ flowchart LR
         B3["BD-ESP32"]
     end
     subgraph L2["HW_ID: one design in the board"]
-        H1["HW-PWM-001 <br/> FPGA logic"]
-        H2["HW-FIFO-001 <br/> FPGA logic"]
-        H3["HW-AM62A7-001 <br/> PCB"]
+        H1["HW-RTL-PWM-001 <br/> FPGA logic"]
+        H2["HW-RTL-FIFO-001 <br/> FPGA logic"]
+        H3["HW-PCB-AM62A7-001 <br/> PCB"]
     end
     subgraph L3["DV_ID: one check of this design, reads only files"]
         D1["DV-RTL-001"]
@@ -119,7 +119,7 @@ flowchart LR
     | **DV_ID** (`DV-`) | One **check of a design**. It reads files, so the board does not have to exist | `run_test("DV-RTL-001")` |
     | **CT_ID** (`CT-`) | One **test of the whole board**, with firmware | `run_test("CT-UART-002")` |
 
-    A `HW_ID` is **never the board itself**. `BD-FPGA` has two designs, so it has two `HW_ID`s. `BD-AM62A7` has only one, its PCB. All of them are in [Hardware Verification](../hardware/overview.md#hw_id-versions-of-a-design).
+    An `HW_ID` is **never the board itself**: its name says which kind of design it is, `HW-PCB-` or `HW-RTL-`. `BD-FPGA` has two designs, so it has two `HW_ID`s. `BD-AM62A7` has only one, its PCB. All of them are in [Hardware Verification](../hardware/overview.md#hw_id-versions-of-a-design).
 
 ### All IDs and Their Tools
 

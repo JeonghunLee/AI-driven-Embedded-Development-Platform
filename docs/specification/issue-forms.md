@@ -93,7 +93,7 @@ The two other forms have fewer fields:
 | `cd:CD-ESP32-001` | GitHub, from the form | The **CD_ID** to bring onto its board. It has to be in `pipelines` as well, and a real board also needs `hil = true` in `[issues]` |
 | `commit:6a48ae7` | GitHub, from the form | Only with `cd:` and without `ci:`: an older build that this server has kept |
 | `board:BD-Filter` | GitHub, from the form | The **BOARD_ID** of the design, to find all requests for one board |
-| `hw:HW-FILTER-001` | GitHub, from the form | The **HW_ID** whose checks run |
+| `hw:HW-PCB-FILTER-001` | GitHub, from the form | The **HW_ID** whose checks run |
 | `patch:PT-UART-001`, `bug:BG-UART-001` | GitHub, from the form | What has found this bug runs again. Nothing is approved or applied. Without `repeat:`, it runs as often as before |
 | `mode:mock`, `mode:hil` | GitHub, from the form | Without or with real hardware. `mode:hil` also needs `hil = true` in `[issues]` |
 | `repeat:10` | GitHub, from the form | Number of runs, up to `most_repeats` in `[issues]`; without it, `repeat` |

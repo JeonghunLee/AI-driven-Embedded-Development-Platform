@@ -1,4 +1,5 @@
 """Give the pipelines and boards of a server the names of v0.17: PL-<name> and BD-<name>. Before, Board-ESP32 was both.
+The designs get the names of v0.20: HW-PCB-<name> or HW-RTL-<name>, and their results move below their board.
 
     python3 rename_ids.py <workspace> <installed>
 
@@ -12,6 +13,13 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+
+
+DESIGNS = {  # HW_ID until v0.19: its name of today, and its board
+    "HW-AM62A7-001": ("HW-PCB-AM62A7-001", "BD-AM62A7"), "HW-AM62A7-002": ("HW-PCB-AM62A7-CUSTOM-001", "BD-AM62A7-Custom"),
+    "HW-ESP32S3-001": ("HW-PCB-ESP32S3-001", "BD-ESP32-S3"), "HW-ESP32S3-002": ("HW-PCB-ESP32S3-CUSTOM-001", "BD-ESP32-S3-Custom"),
+    "HW-FILTER-001": ("HW-PCB-FILTER-001", "BD-Filter"), "HW-PWM-001": ("HW-RTL-PWM-001", "BD-FPGA"), "HW-FIFO-001": ("HW-RTL-FIFO-001", "BD-FPGA"),
+}  # fmt: skip
 
 
 def board_of_today(name: str) -> str:
@@ -87,7 +95,7 @@ def main(workspace: Path, installed: Path) -> None:
     pipelines = rename_pipelines(workspace / "mcp/pipeline_runner")
     rename_pipelines(installed / "files/pipeline_runner")
     for file in [devices, *sorted(configs.glob("pytest.test_equipments.*.toml"))]:
-        if file.is_file() and (new := rename_in(old := file.read_text(encoding="utf-8"), boards)) != old:
+        if file.is_file() and (new := rename_in(old := file.read_text(encoding="utf-8"), boards | {name: new for name, (new, _) in DESIGNS.items()})) != old:
             write(file, new)
     for file in changed_files(workspace / "mcp/pipeline_runner", installed / "files/pipeline_runner"):
         new = old = file.read_text(encoding="utf-8")
@@ -107,6 +115,15 @@ def main(workspace: Path, installed: Path) -> None:
     for name, new in boards.items():
         if move(results / name, results / new):
             print(f"   The results of {name} are in {results / new}.")
+    designs = results / "hw"
+    for folder in sorted(designs.iterdir()) if designs.is_dir() else []:
+        name, board = DESIGNS.get(folder.name, (folder.name, "no-board"))
+        place = results / board / "hw" / name
+        place.parent.mkdir(parents=True, exist_ok=True)
+        if move(folder, place):
+            print(f"   The results of {folder.name} are in {place}.")
+    if designs.is_dir() and not any(designs.iterdir()):
+        designs.rmdir()
     for name, new in pipelines.items():
         print(f"   The pipeline {name} is now {new}.")
 

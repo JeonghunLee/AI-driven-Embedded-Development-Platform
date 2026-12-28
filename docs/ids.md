@@ -76,7 +76,7 @@ flowchart LR
     | **`CT-`** | `CT_ID` | `CT-UART-001` |
     | **`DV-`** | `DV_ID` | `DV-ERC-001` |
     | **`BD-`** | `BOARD_ID` | `BD-ESP32`; a virtual board is `BD-Sim-...` |
-    | **`HW-`** | `HW_ID` | `HW-FILTER-001` |
+    | **`HW-`** | `HW_ID` | `HW-PCB-FILTER-001` |
     | **`BG-`** | `BUG_ID` | `BG-UART-001` |
     | **`PT-`** | `PATCH_ID` | `PT-UART-001` |
 
@@ -95,7 +95,7 @@ flowchart LR
 | | **CD_ID** | One board, and the `CI_ID` whose build it gets | **Deploy and flash** with its [flash settings](pipeline/cd.md#flash-settings-of-a-cd_id), also an older build to go back | `CD-ESP32-001` |
 | | **CT_ID** | One test of a **board** with [pytest](pytest_framework.md), or a group of them | **Check** one function of the board, with `mock` or `hil` | `CT-UART-001` |
 | | **DV_ID** | One test of a **design** with pytest, or a group of them: a circuit board (PCB), or the logic of an FPGA | **Check** one property of the design, before a board exists | `DV-ERC-001` |
-| **What is tested** | **HW_ID** | One **version** of a hardware design: the PCB of a board, a module such as a filter, or the logic of an FPGA | **Improve** a design step by step, and compare its versions | `HW-AM62A7-001` |
+| **What is tested** | **HW_ID** | One **version** of a hardware design: the PCB of a board, a module such as a filter, or the logic of an FPGA | **Improve** a design step by step, and compare its versions | `HW-PCB-AM62A7-001` |
 | | **BOARD_ID** | The name of a **whole** board, real or virtual, in `devices.toml`. It has one or several `HW_ID`s | **Keep together** what its jobs share: builds, bugs, patches, reports, and captures | `BD-ESP32` |
 | **Record** | **RUN_ID** | One job that was started: its time, and what ran. All its repetitions belong to it | **Ask** for its result, and find it again later | `20260115-100000-PL-hello` |
 | | **BUG_ID** | A problem that has to be fixed, written **after the analysis** of a failed `CT_ID` or `DV_ID` | **Keep** what fails, where in the source, and why, until it is fixed | `BG-UART-001` |
@@ -280,13 +280,13 @@ The folders of the workspace have the same names:
     │   ├── <RUN_ID>/run-001-test-<CT_ID>.json
     │   ├── builds/<CI_ID>/<commit>/        # CD_ID takes the build from here
     │   ├── bugs/<BUG_ID>/
-    │   └── patches/<PATCH_ID>/
-    ├── no-board/                           # jobs without a board; inside as above
-    └── hw/<HW_ID>/<RUN_ID>/                # design verification, for each version
+    │   ├── patches/<PATCH_ID>/
+    │   └── hw/<HW_ID>/<RUN_ID>/            # design verification: each version of a design in this board
+    └── no-board/                           # jobs without a board; inside as above
 ```
 
-!!! question "Why designs are separate"
-    A design has no firmware, no UART, and no lock. It has versions instead. A board has builds, bugs, and patches that all its jobs share.
+!!! question "Why designs have a folder of their own below the board"
+    They belong to the board, also before it is built. But a design has no firmware, no UART, and no lock. It has versions instead. A board has builds, bugs, and patches that all its jobs share.
 
 ## Questions
 

@@ -488,9 +488,14 @@ Leave both files in **Downloads**, and run the task [`Setup: Install Missing Too
 ```bash
 sudo mkdir -p /etc/xdg/menus /usr/share/desktop-directories    # a server without a desktop does not have them
 sudo apt install --no-install-recommends ./digilent.adept.runtime_*.deb ./digilent.waveforms_*.deb
-lnxdev-board-test run "CT-DIGILENT-*" --fixture-mode mock      # 29 tests without the device
-lnxdev-board-test run "CT-DIGILENT-*" --fixture-mode hil       # the real device; 6 tests while allow_outputs is false, 15 with true
 ```
+
+Then ask the AI agent to test it:
+
+| Test | MCP tool |
+|---|---|
+| 29 tests without the device | `run_test("CT-DIGILENT-*")` |
+| The real device: 6 tests while `allow_outputs` is `false`, 15 with `true` | `run_test("CT-DIGILENT-*", fixture_mode="hil")` |
 
 !!! failure "`xdg-desktop-menu: No writable system menu directory found`"
     **What it means:** WaveForms wants to put its **icon into the start menu** of a desktop. WSL and a server have no desktop, so the folder for the menu does not exist. It has nothing to do with the instrument or with USB.

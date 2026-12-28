@@ -786,9 +786,10 @@ The rules for all agents are in `AGENTS.md`. Claude Code loads it through `CLAUD
     │   ├── reports/           # reports of the local LLM and of GitHub issues
     │   ├── reviews/           # reviews by the AI agents
     │   ├── captures/          # recorded waveforms: .svg, .csv, .mat for MATLAB, and .vcd for GTKWave
-    │   └── drafts/            # files written by the local LLM
-    └── hw/                    # hardware designs that are still files: circuit boards, and the logic of FPGAs
-        └── <HW_ID>/           # one version, for example HW-FILTER-001; inside as for a board
+    │   ├── drafts/            # files written by the local LLM
+    │   └── hw/                # the designs in this board: circuit boards (PCB), and the logic of FPGAs (RTL)
+    │       └── <HW_ID>/       # one version, for example HW-PCB-FILTER-001; its checks, inside as for a board
+    └── no-board/              # work without a board
 ```
 
 | Who | Works in | Role |
@@ -810,7 +811,7 @@ Each folder has **one kind of author**:
 | `mcp/main_mcp/`, `mcp/sub_mcp/` | The running MCPs | Nobody edits them by hand |
 | `result/<BOARD_ID>/<RUN_ID>/` | Pipelines and jobs | Everything about one job is in one place, also when it repeats 100 times |
 | `builds/`, `bugs/`, `patches/` next to the jobs | The server | All jobs of a board share them: many jobs use one build, and a bug needs the job that failed and the one that verifies the fix |
-| `result/hw/<HW_ID>/` | Design verification | A design has versions and no firmware. Each version keeps its own results, so they can be compared |
+| `result/<BOARD_ID>/hw/<HW_ID>/` | Design verification | A design belongs to a board, but has versions and no firmware. Each version keeps its own results, so they can be compared |
 
 The local LLM works on command of Claude Code or Codex: it runs the pipelines, collects the logs, commits, and writes the pull requests. Its drafts go to `result/<BOARD_ID>/drafts`. The agents analyze its reports.
 <!-- --8<-- [end:workspace] -->

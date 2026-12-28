@@ -123,11 +123,11 @@ The small examples show how a tool works. Whether its result is **right for a re
 
 ```mermaid
 flowchart LR
-    TI["HW-AM62A7-001 <br/> board of TI"] --> C["Circuit <br/> import, circuit"]
+    TI["HW-PCB-AM62A7-001 <br/> board of TI"] --> C["Circuit <br/> import, circuit"]
     C --> L["Own layout <br/> own-board, parts, layout"]
     L --> S["Signals <br/> tracks, signal"]
     S --> F["Factory <br/> 12 layers, 4010 holes"]
-    F --> OWN["HW-AM62A7-002 <br/> own board"]
+    F --> OWN["HW-PCB-AM62A7-CUSTOM-001 <br/> own board"]
 
     classDef entry fill:#1c7ed633,stroke:#1c7ed6,stroke-width:2px
     classDef result fill:#2f9e4433,stroke:#2f9e44,stroke-width:2px
@@ -250,12 +250,12 @@ The same way with a small board: the **ESP32-S3-DevKitC-1** of Espressif, with 2
 
 ```mermaid
 flowchart LR
-    E["HW-ESP32S3-001 <br/> board of Espressif <br/> 48 places"] --> I["import <br/> pins and holes"]
+    E["HW-PCB-ESP32S3-001 <br/> board of Espressif <br/> 48 places"] --> I["import <br/> pins and holes"]
     I --> C["circuit <br/> rules of Espressif"]
     C --> O["own-board <br/> 21 parts less"]
     O --> R["reset <br/> after the supply"]
     R --> F["factory <br/> DRC, files"]
-    F --> OWN["HW-ESP32S3-002 <br/> own board"]
+    F --> OWN["HW-PCB-ESP32S3-CUSTOM-001 <br/> own board"]
 
     classDef entry fill:#1c7ed633,stroke:#1c7ed6,stroke-width:2px
     classDef result fill:#2f9e4433,stroke:#2f9e44,stroke-width:2px
