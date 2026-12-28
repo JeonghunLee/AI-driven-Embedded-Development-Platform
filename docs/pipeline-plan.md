@@ -136,7 +136,7 @@ Most of the work of an AI agent is a pipeline: a ready one, or one that the agen
 
 ### Mock and HIL
 
-The same pipelines run on a virtual board in QEMU (**Mock**) and on a real board (**HIL**). The board decides which one it is.
+The same steps run on a virtual board in QEMU (**Mock**) and on a real board (**HIL**). Each board has its own pipeline, such as `PL-Sim-ESP32` and `PL-ESP32`: `device` in its settings decides which one it is.
 
 | Step | Mock | HIL |
 |---|---|---|

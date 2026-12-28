@@ -162,6 +162,9 @@ OpenOCD connects a debug probe, such as an ESP-Prog or a J-Link, with the JTAG o
 
 `run_gdb` attaches, runs a list of commands, removes its breakpoints, and lets the firmware continue.
 
+!!! tip "Debug it yourself"
+    In the VS Code window of the server, ++f5++ stops a board at a line of its source: [Debug in VS Code](../vscode-debug.md).
+
 !!! example "Prompt"
     On BD-Sim-1, stop hello.elf in the function print and show the backtrace and registers.
 

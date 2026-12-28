@@ -58,10 +58,10 @@ Install it on your PC. It reaches the server through SSH. One agent is enough to
         claude --version
         ```
 
-    3. Start it in the project, and sign in when it asks.
+    3. Start it in a folder on your PC, and sign in when it asks.
 
         ```bash
-        cd ~/workspace/target_projects/hello
+        cd AI-driven-Embedded-Development-Platform      # this repository on your PC, or another folder of yours
         claude
         ```
 
@@ -87,10 +87,10 @@ Install it on your PC. It reaches the server through SSH. One agent is enough to
         codex --version
         ```
 
-    3. Start it in the project, and sign in when it asks.
+    3. Start it in a folder on your PC, and sign in when it asks.
 
         ```bash
-        cd ~/workspace/target_projects/hello
+        cd AI-driven-Embedded-Development-Platform      # this repository on your PC, or another folder of yours
         codex
         ```
 

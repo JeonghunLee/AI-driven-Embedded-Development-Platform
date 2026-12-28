@@ -1,7 +1,7 @@
 # Pytest
 
 Tests of the boards. A test does not open a port or an instrument itself. It asks for one **fixture**, which connects
-two or more interfaces, instruments, or tools, gives them to the test, and disconnects them, also after a failure. A test with
+two or more interfaces, instruments, tools, or profilers, gives them to the test, and disconnects them, also after a failure. A test with
 only one of them names it in its marker and has no fixture.
 
 ```text
@@ -12,7 +12,7 @@ pytest/
 ├── terms.py             # words that the result pages explain
 ├── single_parts.py      # parts that a test uses alone, without a fixture: uart, processor, chip, network, digilent, ftdi, saleae, camera, iperf
 ├── test_interfaces/     # communication with the board: uart/, usb/, jtag/, and network/, each with {mock,hil}/
-├── test_equipments/     # instruments: ftdi/, digilent/, saleae/, fpga/, thermal_camera/, and wifi_sniffer/, with mock/ and hil/
+├── test_equipments/     # instruments: ftdi/, digilent/, saleae/, fpga/, thermal_camera/, and wifi_sniffer/, with mock/, and hil/ except for fpga/ and thermal_camera/
 ├── test_tools/          # test tools, such as backtrace, KiCad, and FPGA simulation
 ├── profilers/           # profilers, such as iperf3
 └── test_cases/          # tests: test_fixture_001_uart_timing.py

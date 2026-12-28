@@ -180,7 +180,7 @@ The projects for the target boards are in `target_projects/`, one folder for eac
 │   ├── pytest/                # tests of the boards
 │   │   ├── fixtures/          # combinations of interfaces and instruments
 │   │   ├── test_interfaces/   # communication: uart/, usb/, jtag/, and network/, with mock/ and hil/
-│   │   ├── test_equipments/   # instruments: ftdi/, digilent/, saleae/, fpga/, thermal_camera/, and wifi_sniffer/, with mock/ and hil/
+│   │   ├── test_equipments/   # instruments: ftdi/, digilent/, saleae/, fpga/, thermal_camera/, and wifi_sniffer/, with mock/, and hil/ except for fpga/ and thermal_camera/
 │   │   ├── test_tools/        # test tools, such as backtrace, KiCad, and FPGA simulation
 │   │   ├── profilers/         # profilers, such as iperf3
 │   │   └── test_cases/        # tests: test_fixture_001_uart_timing.py

@@ -178,6 +178,7 @@ A self-hosted runner of GitHub Actions runs fixed steps on a computer with board
 | Share boards between agents | [Device Locks](tools/device-locks.md) |
 | Run firmware without hardware | [Virtual Board](tools/virtual-board.md) |
 | Use a serial port or GDB | [Serial and GDB](tools/serial-and-gdb.md) |
+| Stop a board at a line of its source, yourself | [Debug in VS Code](vscode-debug.md) |
 | **Test a board, and find out why a test fails** | [Test Automation](test-automation.md) |
 | Find out why firmware crashed | [Crash Analysis](tools/crash-analysis.md) |
 | Find slow code | [Profilers](test-framework/profiler.md) |

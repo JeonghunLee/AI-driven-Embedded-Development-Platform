@@ -108,7 +108,8 @@ def test_install_the_tools_of_the_server(monkeypatch, capsys):
     started = []
     monkeypatch.setattr(checklist.subprocess, "run", lambda command: started.append(command) or SimpleNamespace(returncode=3 if "copper" in command else 0))
     code, output = command(monkeypatch, capsys, "--check", "--install")
-    assert code == 3 and [arguments[1:] for arguments in started] == [["install", "copper"], ["report", "install"]]
+    assert code == 1 and output.rstrip().endswith("FAILED, the reason is above the list:\n  lnxdev-cli install copper")  # the last thing that a person sees
+    assert [arguments[1:] for arguments in started] == [["install", "copper"], ["report", "install"]]
     assert all(Path(arguments[0]).name == "lnxdev-cli" for arguments in started)
     automatic, own = output.split("Automatic:")[1].split("With a way of its own:")[:2]
     assert automatic.count("lnxdev-cli install copper") == 1 and "do this" in own and "copper" not in own.split("lnxdev-cli")[0]

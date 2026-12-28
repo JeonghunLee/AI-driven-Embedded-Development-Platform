@@ -74,7 +74,7 @@ With `--wait`, it says why it waits, and again if the reason changes.
 
 ### Old Names
 
-They work until the next release, and tell the new name:
+They still work, but a later release removes them. Each one tells its new name:
 
 | Old name | Now |
 |---|---|
@@ -160,13 +160,13 @@ Without options, it shows the entries for connected devices and changes nothing.
 
 | Name | What it installs | Size |
 |---|---|---|
-| `esp-idf` | ESP-IDF, `esptool`, and QEMU, GDB, and OpenOCD for the ESP32 | 5.5 GB |
+| `esp-idf` | ESP-IDF, `esptool`, and QEMU, GDB, and OpenOCD for the ESP32 | 6 GB |
 | `wifi-sniffer` | Source of the firmware for an ESP32-S3 that listens to the Wi-Fi of a board. It is not written to a board | 20 MB |
 | `linux-board` | Small Linux for the [virtual ARM64 board](../tools/virtual-board.md) `BD-Sim-Linux` | 15 MB |
-| `copper` | FastHenry, FastCap, and the impedance of tracks | Small |
+| `copper` | FastHenry, FastCap, and the impedance of tracks | 0.2 GB |
 | `libraries` | Symbols and footprints of KiCad | 0.4 GB |
-| `boards` | [Reference boards](../hardware/layout.md) of TI and Espressif, into `target_reference` | 180 MB |
-| `gnuradio`, `openems`, `xyce` | [Simulation](../hardware/simulation.md) of signals, fields, and large circuits | 2.3 GB, 2.6 GB, 0.2 GB |
+| `boards` | [Reference boards](../hardware/layout.md) of TI and Espressif, into `target_reference` | 90 MB |
+| `gnuradio`, `openems`, `xyce` | [Simulation](../hardware/simulation.md) of signals, fields, and large circuits | 2.4 GB, 3 GB, 0.2 GB |
 
 What Ubuntu has, such as `gdb`, comes with `lnxdev-cli config --check --install`.
 

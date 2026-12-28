@@ -64,7 +64,7 @@ flowchart LR
 
 <br/>
 
-1. Install ESP-IDF once on the server. It needs about 3 GB, a few minutes, and no `sudo`.
+1. Install ESP-IDF once on the server. It needs about 6 GB, a few minutes, and no `sudo`.
 
     ```bash
     lnxdev-cli install esp-idf
@@ -147,7 +147,7 @@ They are in `~/workspace/target_tools/esp-idf-tools/bin/`, so nothing is install
 | `qemu-system-xtensa` of Espressif | `BD-Sim-ESP32` | The QEMU of Ubuntu has no ESP32 |
 | `esptool` of Espressif | Flash `BD-ESP32-S3` through its UART | Part of ESP-IDF, and needs no debug probe |
 | `openocd-esp32` of Espressif | Flash and debug `BD-ESP32` | The OpenOCD 0.12 of Ubuntu can stop an ESP32, but cannot write its flash |
-| `xtensa-esp32-elf-gdb` | Breakpoints and variables | Part of ESP-IDF |
+| `xtensa-esp32-elf-gdb` | Breakpoints and variables, also [in VS Code](../vscode-debug.md) | Part of ESP-IDF |
 
 !!! info "Blog, in Korean: ESP32 and ESP-IDF"
     | Post | Topic |

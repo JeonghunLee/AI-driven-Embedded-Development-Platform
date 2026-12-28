@@ -229,8 +229,8 @@ Until version 0.13, the checks of designs were tests with `CT`. Older results ke
 sudo add-apt-repository ppa:kicad/kicad-10.0-releases
 sudo apt install --no-install-recommends kicad ngspice gerbv
 lnxdev-cli install copper libraries    # FastHenry, FastCap, and the symbols of KiCad; one minute
-lnxdev-cli install boards              # the reference boards of TI and Espressif, into target_reference, 180 MB
-lnxdev-cli install gnuradio openems    # large: 2.3 GB and 2.6 GB
+lnxdev-cli install boards              # the reference boards of TI and Espressif, into target_reference, 90 MB
+lnxdev-cli install gnuradio openems    # large: 2.4 GB and 3 GB
 ```
 
 Then the AI agent checks all designs with `run_test("DV-*")`.

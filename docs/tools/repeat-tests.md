@@ -74,7 +74,7 @@ The five forms ask for different [IDs](../ids.md#all-ids), and each one has only
 | **CI/CD Request** | One **CI_ID**, one **CD_ID**, or both | Does the source still build, and does it start on the board? | **CI / CD**: the kept build, and which build is on the board |
 | **CT Request** | One **CT_ID** or a group, `mock` or `hil` | Is the UART right in 100 of 100 runs? | The failure rate |
 | **PL Request** | One **PIPELINE_ID**. Its steps, tests, and board are fixed | Does the firmware still build, start, and pass its tests? | **CI / CD**: each `CI_ID` and `CD_ID` with its result, build, and time. **CT**: each `CT_ID`. **Steps**: the result of all steps |
-| **HW Request** | One **BOARD_ID** with one of its **HW_ID**s. All `DV_ID`s of this design run | Is this version of the design right? | **Hardware Summary**: how many checks have passed. **DV**: each `DV_ID` with its pictures |
+| **HW Request** | One **BOARD_ID** with one of its designs, an **HW_ID**. All `DV_ID`s of this design run | Is this version of the design right? | **Hardware Summary**: how many checks have passed. **DV**: each `DV_ID` with its pictures |
 | **PT Request** | One **PATCH_ID** or **BUG_ID** | Does the patch help? Is the bug still there? | **Patch Summary**: the state, and how often the test failed before and now |
 
 !!! note "Which CI_ID and CD_ID does a pipeline have?"

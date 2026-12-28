@@ -56,6 +56,7 @@ A **VS Code Task** is a command that you start from a menu instead of typing it:
 | Read results | No: on this site if they are [published](tests/index.md), otherwise ask the AI agent |
 | Install tools, or give permissions, later | **Yes**: `Setup-2: Install Missing Tools` |
 | Click a test and run it | **Yes**: the [Testing view](#tests-in-the-testing-view) |
+| Stop a board or a test at a line of its source | **Yes**: [Run and Debug](#run-and-debug) |
 | Send older results to GitHub | **Yes**: `Results: Publish` |
 | Approve a patch, which only you can do | **Yes**: `Patch: Approve` |
 | Look at files of the server, or change them yourself | Useful |
@@ -175,6 +176,7 @@ Then open a second VS Code window **on the server**, with **Remote-SSH: Connect 
 | `cannot run here` in `CLI: List` | The board of this pipeline is not in the settings | [Describe the board](workspace-structure.md#automate-a-board), or take the [settings that you had](#install-again) |
 | `openocd-esp32`, `esptool`, or `qemu-system-xtensa` is not installed | ESP-IDF brings them, and it is optional | `Setup-2: Install Missing Tools`, or `lnxdev-cli install esp-idf` |
 | `Python 3.11 or later with venv is required` | It is missing on the server | `sudo apt install python3 python3-venv` on the server |
+| `FAILED, the reason is above the list` | A tool could not be installed; the others are | Read the message of its command above the list, then run `Setup-2: Install Missing Tools` again, and choose only this one |
 | A permission is missing, such as for `get_kernel_log`, `perf`, or `tcpdump` | Ubuntu allows it only for administrators | Choose its number in `Setup-2: Install Missing Tools`, see [Permissions](#permissions) |
 | The Main MCP does not run | The service has stopped | `Main MCP: Log` shows why, then `Main MCP: Restart` |
 | `error` for a board or an instrument | The cable or a program is missing; the reason is in the same line | Connect or install it, then `CLI: Status` again |
@@ -583,7 +585,7 @@ What shall be installed?
    1  Packages: gtkwave fio (asks for your password)
    2  fasthenry, fastcap, pcb-python: lnxdev-cli install copper (230 MB)
    3  Linux for ARM64: lnxdev-cli install linux-board (15 MB)  (only if you want it)
-   4  idf.py: lnxdev-cli install esp-idf (5 GB, about 4 minutes)  (only if you want it)
+   4  idf.py: lnxdev-cli install esp-idf (6 GB, about 4 minutes)  (only if you want it)
    5  wifisniffer: lnxdev-cli install wifi-sniffer (20 MB, only the source)  (only if you want it)
 
 Numbers such as "1 3", Enter for 1 to 2, 0 for nothing:
@@ -615,8 +617,8 @@ The Wi-Fi sniffer brings only the source of its firmware. Writing it to the ESP3
 |  | `AM62A7 design` | Reference board of TI, for the tests of PL-PCB-AM62A7 | `lnxdev-cli install boards` |
 |  | `ESP32-S3 design` | Reference board of Espressif, for the tests of PL-PCB-ESP32S3 | `lnxdev-cli install boards` |
 |  | `KiCad libraries` | Symbols and footprints, to draw your own circuits | `lnxdev-cli install libraries` |
-|  | `gnuradio-python` | Frequencies of a signal, with GNU Radio (2.3 GB) | `lnxdev-cli install gnuradio` |
-|  | `openems-python` | Fields of fast signals, with openEMS (2.6 GB) | `lnxdev-cli install openems` |
+|  | `gnuradio-python` | Frequencies of a signal, with GNU Radio (2.4 GB) | `lnxdev-cli install gnuradio` |
+|  | `openems-python` | Fields of fast signals, with openEMS (3 GB) | `lnxdev-cli install openems` |
 |  | `Xyce` | Simulate a very large circuit | `lnxdev-cli install xyce` |
 | **Local LLM** | `ollama` | Easy work of the agents | See the page Local LLM of the documentation |
 

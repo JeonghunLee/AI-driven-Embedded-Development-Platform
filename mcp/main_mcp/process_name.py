@@ -6,7 +6,7 @@ from pathlib import Path
 from setproctitle import setproctitle
 
 CLI = "lnxdev-cli"
-OLD_COMMANDS = {  # they work until the next release
+OLD_COMMANDS = {  # a later release removes them
     "lnxdev-pipeline": CLI, "lnxdev-board-test": CLI, "lnxdev-config": f"{CLI} config", "lnxdev-patch": f"{CLI} patch",
     "lnxdev-report": f"{CLI} report", "lnxdev-thermal": f"{CLI} thermal", "lnxdev-pcb-order": f"{CLI} pcb-order",
     "lnxdev-mcp-pr": f"{CLI} pr",
@@ -19,7 +19,7 @@ def program(name: str) -> str:
 
 
 def tell_new_name(old: str, new: str) -> None:
-    print(f"{old} is now {new}. The old name ends with the next release.", file=sys.stderr, flush=True)
+    print(f"{old} is now {new}. A later release removes the old name.", file=sys.stderr, flush=True)
 
 
 def show_command() -> None:

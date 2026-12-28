@@ -73,7 +73,7 @@ flowchart LR
 |---|---|
 | **Fewer tokens** | Claude Code and Codex read a short report instead of long logs |
 | **Work in parallel** | It repeats tests and collects logs while the AI agent writes code |
-| Data stays local | The model reads the logs on your machine; only what the AI agent opens goes to the cloud |
+| Data stays local | The model reads the logs where Ollama runs: on this server, or on the machine in [`url`](#settings). Only what the AI agent opens goes to the cloud |
 | No cost for each request | Repeated work can go on during the night |
 
 !!! warning "Its answers can be wrong"
