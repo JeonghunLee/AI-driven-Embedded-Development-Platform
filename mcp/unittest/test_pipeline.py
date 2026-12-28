@@ -65,19 +65,25 @@ deploy = {{ copy = {alone("c", "ba")} }}
 test = {{ e = {alone("e", "bac")}, d = {alone("d", "bace")}, meet = {meet("one", "two")} }}
 
 [pipelines.two]
+directory = "DIR/other"
+build = {{ meet = {meet("../two", "../one")}, end = {shell("true")} }}
+
+[pipelines.same-project]
 directory = "DIR"
-build = {{ meet = {meet("two", "one")}, end = {shell("true")} }}
+build = {{ one = {shell("true")}, two = {shell("true")} }}
 """)
+    (tmp_path / "other").mkdir()
 
     async def scenario():
         async with connect("claude") as claude:
-            [one, _] = (await ok(claude, "get_pipelines"))["result"]
+            [one, *_] = (await ok(claude, "get_pipelines"))["result"]
             assert (one["build"], one["deploy"], one["test"]) == (["first", "b", "a"], ["copy"], ["e", "d", "meet"])
 
             first = await ok(claude, "run_pipeline", pipeline="one")
             assert not first["finished"]
             assert "still running" in await error(claude, "run_pipeline", pipeline="one")
-            second = await ok(claude, "run_pipeline", pipeline="two")  # different pipelines run at the same time
+            second = await ok(claude, "run_pipeline", pipeline="two")  # different projects are built at the same time
+            assert "is locked by pipeline for 'one'" in await error(claude, "run_pipeline", pipeline="same-project")
             for run in (first, second):
                 report = await ok(claude, "get_pipeline_result", run_id=run["run_id"], wait_seconds=20)
                 assert report["finished"] and report["passed"], report
@@ -224,6 +230,7 @@ build = {{ long = {shell("echo $$ > pid; exec sleep 60")}, next = {shell("true")
 def test_build_flash_and_test_firmware(connect, configure, tmp_path):
     for name in ("Makefile", "hello.s"):
         shutil.copy(FIRMWARE / name, tmp_path)
+    shutil.copytree(FIRMWARE, tmp_path / "other")  # each project is built by one job at a time
     tests = """
 boot = { expect = "tick" }
 echo = { send = "#", expect = "#" }
@@ -242,7 +249,7 @@ build = {{ firmware = {{ command = ["make", "hello.elf"] }} }}
 [pipelines.hello.test]
 {tests}
 [pipelines.crash]
-directory = "DIR"
+directory = "DIR/other"
 device = "sim-2"
 firmware = "crash.elf"
 build = {{ firmware = {{ command = ["make", "crash.elf"] }} }}
