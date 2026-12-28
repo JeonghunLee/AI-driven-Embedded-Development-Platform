@@ -513,7 +513,7 @@ Boards in the settings
 |---|---|---|---|
 | **Linux Server** | `python3-venv` | Install this server and the PCB tools | `python3-venv` |
 |  | `ssh` | Connection of the AI agents and to boards with Linux | `openssh-client` |
-| **Source Control** | `git` | Versions of your source | `git` |
+| **Source Control** | `git` | Versions of your source; in VS Code: Source Control | `git` |
 | **GitHub** | `gh` | [Pull requests, and the state of the CI](github-setup.md#what-gh-is-for) | `gh` |
 |  | `crontab` | [Look for new GitHub issues every 10 minutes](github-setup.md#start-by-itself) | `cron` |
 | **Toolchains** | `gcc` | Build programs of the server | `gcc` |
@@ -525,31 +525,31 @@ Boards in the settings
 | **Hardware Verification - PCB** | `kicad-cli` | Check a design, and make the files for the factory | `kicad` from `ppa:kicad/kicad-10.0-releases` |
 |  | `gerbv` | Check the files for the factory | `gerbv` |
 |  | `ngspice` | Simulate an analog circuit | `ngspice` |
-| **Hardware Verification - RTL and Waveform** | `iverilog` | Simulate the logic of an FPGA | `iverilog` |
-|  | `gtkwave` | Window for recorded signals (.vcd) | `gtkwave` |
+| **Hardware Verification - RTL and Waveform** | `iverilog` | Simulate the logic of an FPGA; its waveform opens in GTKWave | `iverilog` |
+|  | `gtkwave` | Waveforms (.vcd) as a graph; in VS Code: VaporView | `gtkwave` |
 | **Test Interfaces** | `lsusb` | Is the USB device connected? | `usbutils` |
 |  | `setfacl` | Allow one user to use a device | `acl` |
-| **Test Tools - Debug** | `openocd` | Flash and debug through JTAG or SWD | `openocd` |
-|  | `gdb-multiarch` | Debug a board | `gdb-multiarch` |
+| **Test Tools - Debug** | `openocd` | Flash and debug through JTAG or SWD; in VS Code: Run and Debug | `openocd` |
+|  | `gdb-multiarch` | Debug a board; in VS Code: Run and Debug | `gdb-multiarch` |
 |  | `gdb` | Crash of a program | `gdb` |
 | **Test Tools - Tools** | `strace` | Calls of the kernel | `strace` |
 |  | `ltrace` | Calls of libraries | `ltrace` |
-|  | `valgrind` | memcheck, helgrind, massif, and callgrind | `valgrind` |
-|  | `tcpdump` | Network packets | `tcpdump` |
-|  | `tshark` | What is in the recorded packets | `tshark` |
-| **Profilers - System** | `perf` | Functions that need the CPU | `linux-tools-generic` |
+|  | `valgrind` | memcheck, helgrind, massif, and callgrind; callgrind as a graph: KCachegrind | `valgrind` |
+|  | `tcpdump` | Record network packets; the file opens in Wireshark | `tcpdump` |
+|  | `tshark` | What is in the recorded packets; Wireshark without a window | `tshark` |
+| **Profilers - System** | `perf` | Functions that need the CPU; as a graph: speedscope | `linux-tools-generic` |
 |  | `time` | Time and memory of a program | `time` |
 |  | `gprof` | Time and calls of each function | `binutils` |
-|  | `uftrace` | Exact time of each call of a function | `uftrace` |
+|  | `uftrace` | Exact time of each call of a function; as a graph: Perfetto | `uftrace` |
 |  | `vmstat` | Load of the server | `procps` |
 |  | `pidstat` | Which process loads the processor, and which the disk; also iostat | `sysstat` |
 |  | `fio` | Speed of the disk | `fio` |
 |  | `iperf3` | Speed of the network | `iperf3` |
-|  | `systemd-analyze` | What was slow when the server started | `systemd` |
-| **Profilers - Kernel** | `cyclictest` | How late Linux reacts | `rt-tests` |
-|  | `trace-cmd` | What happens inside the kernel (ftrace); works only for root | `trace-cmd` |
+|  | `systemd-analyze` | What was slow when the server started; draws a picture | `systemd` |
+| **Profilers - Kernel** | `cyclictest` | How late Linux reacts; the test draws a picture | `rt-tests` |
+|  | `trace-cmd` | What happens inside the kernel (ftrace), only for root; as a graph: KernelShark | `trace-cmd` |
 |  | `bpftrace` | Small programs inside the kernel (eBPF); works only for root | `bpftrace` |
-|  | `lttng` | Events that programs send (LTTng) | `lttng-tools` |
+|  | `lttng` | Events that programs send (LTTng); as a graph: Trace Compass | `lttng-tools` |
 |  | `babeltrace2` | Read the events of LTTng | `babeltrace2` |
 
 <!-- /tools:automatic -->
@@ -566,7 +566,7 @@ Boards in the settings
 | Group | Program | What you need it for | Download page and file |
 |---|---|---|---|
 | **Test Equipment** | `Adept Runtime` | USB connection to a Digilent device | [Open](https://digilent.com/reference/software/adept/runtime-previous-versions), `digilent.adept.runtime_*amd64.deb` |
-|  | `WaveForms SDK` | Measure with a Digilent device | [Open](https://digilent.com/reference/software/waveforms/waveforms-3/previous-versions), `digilent.waveforms_*amd64.deb` |
+|  | `WaveForms SDK` | Measure with a Digilent device; its waveform opens in GTKWave | [Open](https://digilent.com/reference/software/waveforms/waveforms-3/previous-versions), `digilent.waveforms_*amd64.deb` |
 
 <!-- /tools:download -->
 
@@ -620,8 +620,8 @@ The Wi-Fi sniffer brings only the source of its firmware. Writing it to the ESP3
 | **Hardware Verification - RTL and Waveform** | `cocotb` | Python part of the same simulation | It comes with the server, by the task Setup-2: Install on Server |
 | **Target Reference Boards** | `AM62A7 design` | Board of TI to start an own one from, for the tests of PL-PCB-AM62A7 | `lnxdev-cli install boards` |
 |  | `ESP32-S3 design` | Board of Espressif to start an own one from, for the tests of PL-PCB-ESP32S3 | `lnxdev-cli install boards` |
-| **Test Equipment** | `wifisniffer` | Firmware for an ESP32-S3 that listens to the Wi-Fi of a board | `lnxdev-cli install wifi-sniffer` |
-| **Test Tools - Tools** | `usbmon` | USB transfers; the kernel must have it | `sudo modprobe usbmon` |
+| **Test Equipment** | `wifisniffer` | Record the Wi-Fi of a board with an ESP32-S3; the file opens in Wireshark | `lnxdev-cli install wifi-sniffer` |
+| **Test Tools - Tools** | `usbmon` | Record USB transfers, the kernel must have it; the file opens in Wireshark | `sudo modprobe usbmon` |
 
 <!-- /tools:own -->
 
@@ -645,11 +645,11 @@ See [ESP32](tools/esp32.md) and [Local LLM](tools/local-llm.md). ESP-IDF also co
 | Group | Program | What you need it for | Command |
 |---|---|---|---|
 | **Test Interfaces** | `serial ports` | Read and write the UART | `sudo usermod -aG dialout "$USER"` |
-| **Test Tools - Tools** | `tcpdump` | Network packets | `sudo setcap cap_net_raw,cap_net_admin=eip "$(command -v tcpdump)"` |
-|  | `usbmon` | USB transfers; the kernel must have it | `sudo setfacl -m "u:$USER:r" /dev/usbmon*` |
-| **Profilers - System** | `perf` | Functions that need the CPU | `sudo sysctl kernel.perf_event_paranoid=2` |
-| **Profilers - Kernel** | `cyclictest` | How late Linux reacts | `echo "$USER - rtprio 80" | sudo tee /etc/security/limits.d/lnxdev.conf` |
-|  | `trace-cmd` | What happens inside the kernel (ftrace); works only for root | `Only root can use it: run it on a board through SSH, or by hand with sudo` |
+| **Test Tools - Tools** | `tcpdump` | Record network packets; the file opens in Wireshark | `sudo setcap cap_net_raw,cap_net_admin=eip "$(command -v tcpdump)"` |
+|  | `usbmon` | Record USB transfers, the kernel must have it; the file opens in Wireshark | `sudo setfacl -m "u:$USER:r" /dev/usbmon*` |
+| **Profilers - System** | `perf` | Functions that need the CPU; as a graph: speedscope | `sudo sysctl kernel.perf_event_paranoid=2` |
+| **Profilers - Kernel** | `cyclictest` | How late Linux reacts; the test draws a picture | `echo "$USER - rtprio 80" | sudo tee /etc/security/limits.d/lnxdev.conf` |
+|  | `trace-cmd` | What happens inside the kernel (ftrace), only for root; as a graph: KernelShark | `Only root can use it: run it on a board through SSH, or by hand with sudo` |
 |  | `bpftrace` | Small programs inside the kernel (eBPF); works only for root | `Only root can use it: run it on a board through SSH, or by hand with sudo` |
 
 <!-- /tools:permission -->
@@ -687,6 +687,38 @@ The checklist looks only at the server. These programs belong to the PC in front
 | **VS Code** with Remote-SSH or WSL | The tasks | [Setup Tasks](#setup-tasks) |
 | `usbipd` | Only with WSL: gives a USB device to the server | [Download](https://github.com/dorssel/usbipd-win/releases), then its [commands](why-linux.md#commands-that-only-wsl-needs) |
 | GTKWave | Look at the waveforms of a simulation | `sudo apt install gtkwave`, or [Download](https://gtkwave.sourceforge.net/) |
+
+### See It as a Graph
+
+<br/>
+
+The report says in words what was found. To look at everything yourself, open the file of the job in one of these programs. The checklist names them at the end of a line.
+
+| Recorded with | Open it with | How |
+|---|---|---|
+| `iverilog`, Digilent, Saleae | **GTKWave**, or **VaporView** in VS Code | Open the `.vcd` file, see [Waveform Analysis](hardware/waveform.md) |
+| `tcpdump`, `usbmon`, `wifisniffer` | **Wireshark** | Open the `.pcap` file, see [Wireshark](test-framework/test-tools.md#wireshark) |
+| `perf` | **[speedscope](https://www.speedscope.app/)**, in the browser | `perf script -i speed.perf > speed.txt`, then open `speed.txt` |
+| `uftrace` | **[Perfetto](https://ui.perfetto.dev/)**, in the browser | `uftrace dump -d <folder> --chrome > calls.json`, then open `calls.json` |
+| `callgrind` | **KCachegrind** | Open the file of the job |
+| `ftrace` | **KernelShark** | Open the file of the job |
+| `lttng` | **Trace Compass** | Open the folder of the recording |
+| `systemd-analyze`, `cyclictest` | VS Code or a browser | The tests save an `.svg` picture |
+| `gdb-multiarch`, `openocd` | **Run and Debug** in VS Code | Press ++f5++, see [Debug in VS Code](vscode-debug.md#debug-a-board) |
+| `git` | **Source Control** in VS Code | Press ++ctrl+shift+g++ |
+
+!!! info "Terms"
+    | Term | Meaning |
+    |---|---|
+    | **VaporView** | Extension of VS Code, `lramseyer.vaporview`. It shows waveforms next to your source, without copying the file to your PC |
+    | **speedscope** | Shows which function needs the time as a flame graph: the wider, the longer |
+    | **Perfetto** | Shows each call of a function on a time line |
+
+!!! note "What was checked"
+    On 2026-12-29 `perf`, `uftrace`, `callgrind`, and `systemd-analyze` wrote these files on Server-JH. The windows of VaporView, speedscope, Perfetto, KCachegrind, KernelShark, and Trace Compass were not opened.
+
+!!! warning "Do not open the serial port in VS Code"
+    An extension such as Serial Monitor opens the port without asking the Main MCP. Another job could then lose data. Use [`lnxdev-cli use`](tools/device-locks.md) for it.
 
 ## Connect an Agent
 

@@ -184,7 +184,7 @@ Shows in which functions a program of the server spends the time of the processo
 | **AI agent** | `get_cpu_profile` for a running process, 1 to 30 seconds |
 | **Pipeline** | `step speed --with perf ./app` |
 | Use it when | The program computes too long |
-| Look at everything | `perf report -i speed.perf` |
+| Look at everything | `perf report -i speed.perf`, or [as a graph](../mcp-server.md#see-it-as-a-graph) |
 | Checked with | `CT-PROFILE-002` |
 
 !!! tip "It waits instead of computing"
@@ -217,7 +217,7 @@ Records the begin and the end of **every call**, so its times are exact also for
 | **Prepare** | Build the program with `gcc -pg` |
 | **Pipeline** | `step functions --with uftrace ./app` |
 | **Report shows** | Own time and calls of each function, and its time with the functions that it calls |
-| Look at everything | `uftrace graph -d <folder>` shows who calls whom, `uftrace replay -d <folder>` every call in its order |
+| Look at everything | `uftrace graph -d <folder>` shows who calls whom, `uftrace replay -d <folder>` every call in its order, or [as a graph](../mcp-server.md#see-it-as-a-graph) |
 
 ```text
 195.100 ms big, 1 calls, 195.100 ms with the functions that it calls
