@@ -1,0 +1,15 @@
+DV-DRC-007, mock: PASS after 11.446 s, ended 2026-12-28 14:41:08
+
+--- Steps of the test ---
+PASS The parts are found in the circuit diagram
+PASS The picture lines of the processor become free
+PASS All other parts and their connections stay
+PASS The other fast tracks stay
+PASS KiCad reads the smaller board
+
+--- Values ---
+blocks = 35
+parts_with_block_percent = 98.1
+removed_parts = 47
+free_pins = 20
+lines_to_check = 17

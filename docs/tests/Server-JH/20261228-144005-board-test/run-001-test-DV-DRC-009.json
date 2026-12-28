@@ -1,0 +1,44 @@
+{
+  "run_id": "20261228-144005-board-test",
+  "server": "Server-JH",
+  "test_id": "DV-DRC-009",
+  "status": "PASS",
+  "mode": "mock",
+  "seconds": 5.036,
+  "category": "functional",
+  "fixture_id": "FIXTURE-039",
+  "ended": "2026-12-28T14:40:12+09:00",
+  "interfaces": [],
+  "equipments": [],
+  "tools": [
+    "KiCad",
+    "Cross Section",
+    "ngspice"
+  ],
+  "metrics": {
+    "parts": 1482,
+    "mounted": 1176,
+    "own_mounted": 1138,
+    "kinds_less": 4
+  },
+  "statistics": {},
+  "sub_tests": [
+    {
+      "name": "Board of TI: layout and list have the same parts",
+      "status": "PASS"
+    },
+    {
+      "name": "Own board: layout and list have the same parts",
+      "status": "PASS"
+    },
+    {
+      "name": "The HDMI chip is not bought any more, the memory is",
+      "status": "PASS"
+    },
+    {
+      "name": "A part that was forgotten in the list is found",
+      "status": "PASS"
+    }
+  ],
+  "log": "run-001-test-DV-DRC-009.log"
+}

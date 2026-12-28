@@ -1,0 +1,10 @@
+DV-DRC-010, mock: PASS after 21.064 s, ended 2026-12-28 14:40:33
+
+--- Steps of the test ---
+PASS The own board has no mistake
+PASS The detour is found, and only this one
+
+--- Values ---
+clearance_mm = 0.075
+mistakes = 0
+found = 7
