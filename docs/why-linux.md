@@ -75,7 +75,45 @@ flowchart LR
 
 <br/>
 
-WSL is Linux, but Windows still owns the hardware. The same installation works on a computer with only Linux, without these limits.
+WSL is Linux, but Windows still owns the hardware. **It is only a stand-in for the Linux server**, to try and to develop this project. The same installation works on a computer with only Linux, without these limits.
+
+!!! warning "Rule: only USB goes directly to WSL, everything else through SSH"
+    Use WSL like a server that is far away. Then everything also works on a real one.
+
+    | Work | Way |
+    |---|---|
+    | **Give a USB device to WSL** | Directly, with the task `Setup: Attach USB to WSL`. A real server does not need this step |
+    | Install, run tests, read results, copy files, connect the AI agent | **Only `ssh dev-server`**. Not `wsl.exe`, and no files through `/mnt/c` or `\\wsl$` |
+
+**All limits at a glance:**
+
+| Area | Limit of WSL | What to do |
+|---|---|---|
+| **USB** | A device must be given to WSL, again after each restart | `Setup: Attach USB to WSL` |
+|  | The connection can break, even while flashing | Attach it again, and flash again |
+|  | Slower than a direct connection | Compare speeds only on the same server |
+|  | No recording: `usbmon` is **not possible** | A computer with only Linux |
+|  | The server cannot imitate a USB device | A computer with only Linux |
+| **Time** | Exact times are not reliable, and the clock can be 3 % too slow | An instrument, or `CLOCK_MONOTONIC_RAW` |
+|  | No real-time kernel | A computer with only Linux |
+| **Hardware** | No Wi-Fi card | A Wi-Fi device through USB |
+|  | No SPI and no I2C of its own | An adapter with an FTDI chip |
+|  | No CPU frequency, temperature, or power of the PC | A computer with only Linux |
+| **Kernel** | The kernel is from Microsoft: Ubuntu has no `perf` and no LTTng modules for it | `perf` is found by the server; for LTTng, only the events of programs |
+| **Operation** | It stops with Windows: sleep, restart, update, or `wsl --shutdown` | Switch off sleep during long tests |
+|  | It shares memory and processor with Windows | Close large programs during measurements |
+| **Network** | SSH works only from this PC, at `127.0.0.1` | Type `user@127.0.0.1` in the Setup Tasks |
+
+Details:
+
+!!! danger "It stops when Windows stops"
+    A server has to run day and night. WSL does not: when the PC sleeps, restarts for an update, or is switched off, the Main MCP, running tests, and `cron` stop as well. GitHub issues then wait.
+
+!!! danger "SSH only from this PC"
+    With the [settings for the SSH server](mcp-server.md#connect-an-agent) of this project, WSL listens only at `127.0.0.1`. The Wi-Fi or LAN address of the PC ends with `Connection timed out`. The Setup Tasks on Windows change it by themselves, other programs do not. **Another PC cannot connect.**
+
+!!! danger "No real-time kernel, and no sensors of the PC"
+    The kernel is built with `CONFIG_PREEMPT_NONE`, so a program can wait longer for the processor. `cyclictest` measures here WSL and Windows, not your software. The folders for the CPU frequency and the power are missing or empty in `/sys`.
 
 !!! danger "USB cannot be recorded: `usbmon` is not possible"
     The kernel of WSL is built without it (`CONFIG_USB_MON is not set`). The checklist shows `not possible`.
@@ -111,8 +149,8 @@ WSL is Linux, but Windows still owns the hardware. The same installation works o
 !!! danger "`perf` complains about the kernel"
     Ubuntu has no `perf` for the kernel of WSL: `perf not found for kernel ...-microsoft`. This server finds one that works by itself. If you type `perf` yourself, you see this message.
 
-!!! danger "The server cannot imitate a USB device, and has no SPI of its own"
-    The kernel of WSL is built without USB gadgets and without SPI (`CONFIG_USB_GADGET`, `CONFIG_SPI`). For SPI, use an adapter with an [FTDI chip](test-framework/test-equipment.md#ftdi).
+!!! danger "The server cannot imitate a USB device, and has no SPI or I2C of its own"
+    The kernel of WSL is built without USB gadgets and without SPI (`CONFIG_USB_GADGET`, `CONFIG_SPI`), and there is no I2C device in `/dev`. For SPI and I2C, use an adapter with an [FTDI chip](test-framework/test-equipment.md#ftdi).
 
 !!! info "Blog, in Korean: WSL"
     | Post | Topic |

@@ -114,7 +114,7 @@ Run them in the VS Code window **on your PC**, in this order:
 If `Setup-1` does not ask for a password, your key is already on the server.
 
 !!! info "The server is a Linux server"
-    The installation goes only through SSH, to a Linux computer with Ubuntu. For a trial without one, Ubuntu in WSL also works if it has an [SSH server](#connect-an-agent), and is installed in the same way. WSL has limits that a real server does not have, for example with USB, see [Why Linux](why-linux.md).
+    The installation goes only through SSH, to a Linux computer with Ubuntu. For a trial without one, Ubuntu in WSL also works if it has an [SSH server](#connect-an-agent), and is installed in the same way. WSL has limits that a real server does not have, for example with USB: **read the [limits of WSL](why-linux.md#limits-of-wsl) first**.
 
 Three more Setup Tasks are only for special cases:
 
