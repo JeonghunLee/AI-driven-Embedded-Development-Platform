@@ -397,7 +397,7 @@ Run them in the VS Code window **on the server**, in which `~/workspace` is open
 !!! example "Screen: the checklist of a server"
     The programs, designs, and permissions of a server in WSL. Everything is installed. `usbmon` is not possible in WSL, `cyclictest` waits for your [permission](#permissions), and `trace-cmd` and `bpftrace` work only for root. The colors were added for this page. The list goes on with [the devices](#settings-and-devices).
 
-    ![Checklist with 59 entries in 17 groups: cyclictest, trace-cmd, and bpftrace have no permission, usbmon is not possible, all others are OK](imgs/setup_checklist.png)
+    ![Checklist with 59 entries in 16 groups: cyclictest, trace-cmd, and bpftrace have no permission, usbmon is not possible, all others are OK](imgs/setup_checklist.png)
 
     | On the screen | Meaning |
     |---|---|
@@ -524,20 +524,20 @@ Boards in the settings
 |  | `arm-none-eabi-as` | Its example firmware | `binutils-arm-none-eabi` |
 | **Board connection** | `lsusb` | Is the USB device connected? | `usbutils` |
 |  | `setfacl` | Allow one user to use a device | `acl` |
-| **Debug** | `openocd` | Flash and debug through JTAG or SWD | `openocd` |
+| **Test tools - Debug** | `openocd` | Flash and debug through JTAG or SWD | `openocd` |
 |  | `gdb-multiarch` | Debug a board | `gdb-multiarch` |
 |  | `gdb` | Crash of a program | `gdb` |
-| **Test tools** | `strace` | Calls of the kernel | `strace` |
+| **Test tools - Tools** | `strace` | Calls of the kernel | `strace` |
 |  | `ltrace` | Calls of libraries | `ltrace` |
 |  | `valgrind` | memcheck, helgrind, massif, and callgrind | `valgrind` |
-| **Network and USB** | `tcpdump` | Network packets | `tcpdump` |
+|  | `tcpdump` | Network packets | `tcpdump` |
 |  | `tshark` | What is in the recorded packets | `tshark` |
 | **FPGA and waveforms** | `iverilog` | Simulate the logic of an FPGA | `iverilog` |
 |  | `gtkwave` | Window for recorded signals (.vcd) | `gtkwave` |
 | **PCB tools** | `ngspice` | Simulate an analog circuit | `ngspice` |
 |  | `gerbv` | Check the files for the factory | `gerbv` |
 |  | `kicad-cli` | Check a design, and make the files for the factory | `kicad` from `ppa:kicad/kicad-10.0-releases` |
-| **Profilers** | `perf` | Functions that need the CPU | `linux-tools-generic` |
+| **Profilers - System** | `perf` | Functions that need the CPU | `linux-tools-generic` |
 |  | `time` | Time and memory of a program | `time` |
 |  | `gprof` | Time and calls of each function | `binutils` |
 |  | `uftrace` | Exact time of each call of a function | `uftrace` |
@@ -546,7 +546,7 @@ Boards in the settings
 |  | `fio` | Speed of the disk | `fio` |
 |  | `iperf3` | Speed of the network | `iperf3` |
 |  | `systemd-analyze` | What was slow when the server started | `systemd` |
-| **Kernel profilers** | `cyclictest` | How late Linux reacts | `rt-tests` |
+| **Profilers - Kernel** | `cyclictest` | How late Linux reacts | `rt-tests` |
 |  | `trace-cmd` | What happens inside the kernel (ftrace); works only for root | `trace-cmd` |
 |  | `bpftrace` | Small programs inside the kernel (eBPF); works only for root | `bpftrace` |
 |  | `lttng` | Events that programs send (LTTng) | `lttng-tools` |
@@ -610,7 +610,7 @@ The Wi-Fi sniffer brings only the source of its firmware. Writing it to the ESP3
 | **Virtual board** | `Linux for ARM64` | Virtual board with Linux, for PL-Sim-Linux | `lnxdev-cli install linux-board` |
 | **ESP32** | `idf.py` | Build, flash, and debug an ESP32, also the virtual one | `lnxdev-cli install esp-idf` |
 |  | `wifisniffer` | Firmware for an ESP32-S3 that listens to the Wi-Fi of a board | `lnxdev-cli install wifi-sniffer` |
-| **Network and USB** | `usbmon` | USB transfers; the kernel must have it | `sudo modprobe usbmon` |
+| **Test tools - Tools** | `usbmon` | USB transfers; the kernel must have it | `sudo modprobe usbmon` |
 | **FPGA and waveforms** | `cocotb` | Python part of the same simulation | It comes with the server, by the task Setup-2: Install on Server |
 | **PCB tools** | `fasthenry` | Resistance and inductance of a track | `lnxdev-cli install copper` |
 |  | `fastcap` | Capacitance between tracks | `lnxdev-cli install copper` |
@@ -645,10 +645,10 @@ See [ESP32](tools/esp32.md) and [Local LLM](tools/local-llm.md). ESP-IDF also co
 | Group | Program | What you need it for | Command |
 |---|---|---|---|
 | **Board connection** | `serial ports` | Read and write the UART | `sudo usermod -aG dialout "$USER"` |
-| **Network and USB** | `tcpdump` | Network packets | `sudo setcap cap_net_raw,cap_net_admin=eip "$(command -v tcpdump)"` |
+| **Test tools - Tools** | `tcpdump` | Network packets | `sudo setcap cap_net_raw,cap_net_admin=eip "$(command -v tcpdump)"` |
 |  | `usbmon` | USB transfers; the kernel must have it | `sudo setfacl -m "u:$USER:r" /dev/usbmon*` |
-| **Profilers** | `perf` | Functions that need the CPU | `sudo sysctl kernel.perf_event_paranoid=2` |
-| **Kernel profilers** | `cyclictest` | How late Linux reacts | `echo "$USER - rtprio 80" | sudo tee /etc/security/limits.d/lnxdev.conf` |
+| **Profilers - System** | `perf` | Functions that need the CPU | `sudo sysctl kernel.perf_event_paranoid=2` |
+| **Profilers - Kernel** | `cyclictest` | How late Linux reacts | `echo "$USER - rtprio 80" | sudo tee /etc/security/limits.d/lnxdev.conf` |
 |  | `trace-cmd` | What happens inside the kernel (ftrace); works only for root | `Only root can use it: run it on a board through SSH, or by hand with sudo` |
 |  | `bpftrace` | Small programs inside the kernel (eBPF); works only for root | `Only root can use it: run it on a board through SSH, or by hand with sudo` |
 

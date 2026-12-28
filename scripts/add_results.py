@@ -806,7 +806,9 @@ SERVER_TABLES = [  # title, key in server.json, columns
 
 
 PROGRAM_KINDS = [  # title, what they are for, and the use of each program
-    ("Base", "Needed by everything else.", {"python3": "Runs this server and the tests", "git": "Versions of the projects"}),
+    ("Server", "Needed by everything else.", {"python3": "Runs this server and the tests"}),
+    ("Source Control", "Keep the versions of the source.", {"git": "Versions of the projects"}),
+    ("GitHub", "Ask GitHub from the server.", {"gh": "Pull requests, and the state of the CI"}),
     ("Build", "Make firmware and programs from the source.", {
         "gcc": "Programs of the server", "make": "Runs the build of a project", "cmake": "Prepares the build of a project",
         "arm-none-eabi-as": "Assembler for Cortex-M boards", "arm-none-eabi-gcc": "C compiler for Cortex-M boards", "idf.py": "ESP-IDF, for ESP32 boards"}),

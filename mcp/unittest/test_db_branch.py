@@ -777,7 +777,7 @@ channels = { A = ["jtag"], B = ["uart"] }
     assert settings["Results on This Site", "server"] == "Server-JH" and settings["Tests From GitHub Issues", "[issues]"] == "off"
     assert settings["Equipment: ft2232", "allow_outputs"] == "off" and settings["Equipment: ft2232", "channels"] == "A: jtag, B: uart"
     assert settings["Board: board-a", "equipments"] == "ft2232" and "/dev/" not in text and "github.com" not in text
-    assert ["Base", "git"] in [row[:2] for row in data["programs"] if row[3] == "Installed"]
+    assert ["Source control", "git"] in [row[:2] for row in data["programs"] if row[3] == "Installed"]
 
 
 def test_a_server_that_cannot_describe_itself_still_publishes(remote, tmp_path, monkeypatch, capsys):
@@ -837,7 +837,7 @@ def test_programs_have_one_table_for_each_kind(monkeypatch):
         ["Profile", "perf", "6.8", "Installed"], ["Profile", "strace", "-", "Not installed"],  # from version 0.9.0
         ["Base", "git", "2.4", "Installed"], ["New", "abc", "1.0", "Installed"],
     ]))  # fmt: skip
-    assert [line for line in text.splitlines() if line.startswith("###")] == ["### Base", "### Test Tools", "### Profilers", "### Other: New"]
+    assert [line for line in text.splitlines() if line.startswith("###")] == ["### Source Control", "### Test Tools", "### Profilers", "### Other: New"]
     assert "| **perf** | Functions that need the processor | 6.8 | Installed |" in text and "0 of 1 installed." in text
     assert program_tables([]) == ["", "None."]
 

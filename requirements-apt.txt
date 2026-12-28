@@ -27,17 +27,15 @@ binutils-arm-none-eabi  # arm-none-eabi-as: Its example firmware
 usbutils  # lsusb: Is the USB device connected?
 acl  # setfacl: Allow one user to use a device
 
-# Debug
+# Test tools - Debug
 openocd  # Flash and debug through JTAG or SWD
 gdb-multiarch  # Debug a board
 gdb  # Crash of a program
 
-# Test tools
+# Test tools - Tools
 strace  # Calls of the kernel
 ltrace  # Calls of libraries
 valgrind  # memcheck, helgrind, massif, and callgrind
-
-# Network and USB
 tcpdump  # Network packets
 tshark  # What is in the recorded packets
 
@@ -51,7 +49,7 @@ gerbv  # Check the files for the factory
 # first: sudo add-apt-repository ppa:kicad/kicad-10.0-releases
 kicad  # kicad-cli: Check a design, and make the files for the factory
 
-# Profilers
+# Profilers - System
 linux-tools-generic  # perf: Functions that need the CPU
 time  # Time and memory of a program
 binutils  # gprof: Time and calls of each function
@@ -62,7 +60,7 @@ fio  # Speed of the disk
 iperf3  # Speed of the network
 systemd  # systemd-analyze: What was slow when the server started
 
-# Kernel profilers
+# Profilers - Kernel
 rt-tests  # cyclictest: How late Linux reacts
 trace-cmd  # What happens inside the kernel (ftrace); works only for root
 bpftrace  # Small programs inside the kernel (eBPF); works only for root
