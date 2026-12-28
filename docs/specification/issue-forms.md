@@ -85,7 +85,7 @@ The two other forms have fewer fields:
 
 | Label | Set by | Meaning |
 |---|---|---|
-| **`test:repeat`** | You | Run the tests at the next start of the runner |
+| **`test:repeat`** | GitHub, for a request of the owner; otherwise a maintainer | Run the tests at the next start of the runner |
 | **`server:Server-JH`** | GitHub, from the form | The [server](../tests/remote-server.md) that runs it. All others leave the issue alone. Without this label, the first server that sees it takes it |
 | **`id:CT-UART-001`**, `id:CT-FTDI-*` | GitHub, from the form | The [CT_ID](../pytest_framework.md) or group to run |
 | `pipeline:PL-hello` | GitHub, from the form | The **PIPELINE_ID**. Only for a pipeline, which does several steps such as build, flash, and test. Without this label, only the test runs |

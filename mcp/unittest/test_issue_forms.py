@@ -87,3 +87,20 @@ def test_title_and_labels_of_a_design_and_a_patch():
 def test_all_forms_have_the_same_servers():
     servers = [re.search(r"label: Server\n.*?options:\n((?: +- [^\n]+\n)+)", form.read_text(encoding="utf-8"), re.DOTALL)[1] for form in sorted(FORM.parent.glob("*_request.yml")) if form.name != "feature_request.yml"]
     assert len(servers) == 5 and len(set(servers)) == 1 and "- Any server\n" in servers[0]
+
+
+@pytest.mark.skipif(sys.platform == "win32", reason="the workflow runs with bash on Linux")
+@pytest.mark.parametrize(("author", "starts"), [("OWNER", True), ("COLLABORATOR", False), ("NONE", False), ("", False)])
+def test_only_a_request_of_the_owner_starts_by_itself(tmp_path, author, starts):
+    """Anyone can write an issue in a public repository, and test:repeat starts programs on the server."""
+    text = (ROOT / ".github" / "workflows" / "issue_title.yml").read_text(encoding="utf-8")
+    assert "AUTHOR: ${{ github.event.issue.author_association }}" in text
+    script = "".join(line[10:] for line in text.split("        run: |\n")[1].splitlines(keepends=True))
+    (tmp_path / "gh").write_text('#!/bin/sh\necho "$@" >> "$CALLS"\n')
+    (tmp_path / "gh").chmod(0o755)
+    body = "### Server\n\nServer-JH\n\n### PIPELINE_ID\n\nPL-hello\n\n### Number of runs\n\n1\n\n### Pause between runs (seconds)\n\n0\n\n### Purpose\n\nOWNER test:repeat\n"
+    environment = {"PATH": f"{tmp_path}:{os.environ['PATH']}", "CALLS": str(tmp_path / "calls"), "TITLE": "[PL-REQUEST] ", "BODY": body, "NUMBER": "7", "AUTHOR": author}
+    subprocess.run(["bash", "-e", "-c", script], cwd=ROOT, env=environment, check=True)
+    calls = (tmp_path / "calls").read_text().splitlines()
+    assert calls[-1].startswith("issue edit 7 ") and "pipeline:PL-hello,repeat:1,server:Server-JH" in calls[-1]
+    assert calls[-1].endswith(",test:repeat") == starts and not any("test:repeat" in call for call in calls[:-1])

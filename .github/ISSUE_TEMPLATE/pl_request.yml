@@ -9,7 +9,7 @@ body:
       value: |
         **PL = Pipeline.** A `PIPELINE_ID` runs several steps one after another: **CI** (build), **CD** (deploy and flash), and **CT** (test).
 
-        This form starts nothing. A maintainer reads it and adds the label `test:repeat`. Then the server runs the pipeline and answers here, with a link to the **MkDocs Result**.
+        **An issue of the owner of this repository starts by itself.** All others wait until a maintainer has read them and adds the label `test:repeat`. Then the server runs the pipeline and answers here, with a link to the **MkDocs Result**.
 
         **Title:** leave it, or add a few words. It becomes short, for example `[PL-REQUEST] PL-hello: after the new compiler`. Your other choices become labels.
 
