@@ -84,6 +84,7 @@ nav:
       - Overview: code-modification.md
       - BUG Management: code-modification/bug.md
       - PATCH Management: code-modification/patch.md
+      - Source Changes: code-modification/source-changes.md
       - Approval & Verification: code-modification/approval.md
   - System Specification:
       - Overview: specification/overview.md

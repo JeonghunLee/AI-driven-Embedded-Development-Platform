@@ -663,6 +663,19 @@ The tests `CT-THERMAL-*` in [Thermal Camera](../hardware/board.md#thermal-camera
 !!! note "What was tested with real devices"
     The tests of the server use a simulated Digilent device and a simulated power supply. The board tests that only measure, and the 9 that drive its digital pins, also passed on a real Analog Discovery 2; those with wires were not tried. A real power supply was not tested yet.
 
+### Patch MCP
+
+Everything about changes of the **source of the target board**: what is wrong, how it is fixed, and which changes are in a build.
+
+| Question | MCP tool | Page |
+|---|---|---|
+| Is this failure known? | `get_bugs` | [BUG Management](../code-modification/bug.md) |
+| What is the cause? | `report_bug` | [BUG Management](../code-modification/bug.md) |
+| How is it fixed? | `propose_patch`, `apply_patch`, `update_patch` | [PATCH Management](../code-modification/patch.md) |
+| **Which changes are in this build?** | **Planned:** `get_source_changes` | [Source Changes](../code-modification/source-changes.md) |
+
+It uses the command `git`, and has no process of its own: it needs no device, and only reads and writes records in `result/` and in `patches/` of the project. In a terminal, `lnxdev-cli patch` is its command.
+
 ### Git MCP
 
 A **helper**, which is added only if it is needed. The [GitHub MCP](github-mcp.md) and the command `git` already do the work:
