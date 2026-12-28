@@ -285,9 +285,12 @@ def as_text(rows: list[Row]) -> str:
     packages, commands = missing_packages(rows), own_commands(rows)
     if packages or commands:
         lines += ["", f"Automatic: {TASK}", *([f"  {' '.join(packages)}"] if packages else []), *(f"  {command}" for command in commands)]
-    if files := [item for item in missing if item.file]:
-        lines += ["", "Download by hand in a browser, then start the same task:"]
-        for item in files:
+    optional = [row.item for row in rows if row.state == NOT_NEEDED and row.item.file]
+    for title, items in (("Download by hand in a browser, then start the same task:", [item for item in missing if item.file]),
+                         (f"Only if you want to connect such a device: download these in a browser, then start {TASK}", optional)):  # fmt: skip
+        if items:
+            lines += ["", title]
+        for item in items:
             path = downloaded(item)
             lines += [f"  {item.name:17} {item.file}", f"  {'':17} {f'downloaded: {path}' if path else item.download}"]
     if own := [item for item in missing if not item.package and not item.file and item.how not in commands]:
@@ -320,20 +323,21 @@ def choose(offers: dict[str, str], extra: dict[str, str]) -> list[str]:
 
 
 def _offers(rows: list[Row], packages: list[str], files: dict[str, Path]) -> tuple[dict[str, str], dict[str, str]]:
-    """Return what is missing, and the large tools that the settings do not need."""
+    """Return what is missing, and what the settings do not need: large tools, and files that were downloaded."""
     def line(command: str) -> str:
         names = ", ".join(row.item.name for row in rows if row.item.how == command)
         return f"{names}: {command} ({SIZES.get(command, 'size not known')})"
 
     offers = {PACKAGES: f"Packages: {' '.join(packages)} (asks for your password)"} if packages else {}
-    offers |= {FILES: f"Downloaded files: {', '.join(files)} (asks for your password)"} if files else {}
-    extra = [row.item.how for row in rows if row.state == NOT_NEEDED and row.item.how in SIZES]
-    return offers | {command: line(command) for command in own_commands(rows)}, {command: line(command) for command in extra}
+    downloads = {FILES: f"Downloaded files: {', '.join(files)} (asks for your password)"} if files else {}
+    needed = any(row.state == MISSING and row.item.file for row in rows)
+    extra = {row.item.how: line(row.item.how) for row in rows if row.state == NOT_NEEDED and row.item.how in SIZES}
+    return offers | (downloads if needed else {}) | {command: line(command) for command in own_commands(rows)}, extra | ({} if needed else downloads)
 
 
 def install(rows: list[Row]) -> int:
     """Install what a person chooses of what is missing: packages, also of other repositories, files that were downloaded, and the tools in mcp/tools. Permissions stay a decision of the user."""
-    missing = [row.item for row in rows if row.state == MISSING]
+    missing = [row.item for row in rows if row.state == MISSING or row.state == NOT_NEEDED and row.item.file]
     packages, files = missing_packages(rows), {item.name: downloaded(item) for item in missing if item.file}
     if absent := [name for name, path in files.items() if not path]:
         print(f"\nNot downloaded yet: {', '.join(absent)}. See the addresses above.")

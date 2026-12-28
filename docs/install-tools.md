@@ -47,7 +47,7 @@ Run them in the VS Code window **on the server**, in which `~/workspace` is open
 | Order | Task | What it does | Terminal |
 |---|---|---|---|
 | **1** | **`Setup-1: Checklist`** | Shows what is there and what is missing: programs, permissions, and [the devices in the settings](#settings-and-devices). It changes nothing | `lnxdev-cli config --check` |
-| **2** | Your browser | [Download](#download-by-hand) the files that the checklist names; only with a Digilent device | - |
+| **2** | Your browser | [Download](#download-by-hand) the files that the checklist names, with their links; only with a Digilent device | - |
 | **3** | **`Setup-2: Install Missing Tools`** | **Asks what to install**, and installs it: packages, downloaded files, ESP-IDF, PCB tools, and Pandoc. Only packages and files need your password | `lnxdev-cli config --check --install` |
 | **4** | `Setup-1: Checklist` again | Shows what is left: [a way of its own](#a-way-of-its-own) and [permissions](#permissions) | `lnxdev-cli config --check` |
 
@@ -147,7 +147,7 @@ Boards in the settings
 | `OK` | It is there, and this account may use it, also if no device in the settings needs it yet | Nothing |
 | **`MISSING`** | It is not installed | See below the list how to get it |
 | **`NO PERMISSION`** | It is installed, but this account may not use it | Decide yourself, then type the command at the end of the list |
-| `not needed` | It is not installed, and nothing in the settings uses it | Nothing |
+| `not needed` | It is not installed, and nothing in the settings uses it | Nothing. For the Digilent programs, the links are below the list |
 | `not possible` | The kernel of this server does not have it, such as `usbmon` in WSL | Use a server with Linux and without WSL |
 
 !!! warning "Permissions are never set automatically"
@@ -236,7 +236,7 @@ Every package is in one of these files, so a new server gets the same ones:
 <br/>
 
 !!! warning "No program may download these"
-    Digilent lets only people download them, and nobody else may publish them. So you get them in a browser. The task then finds them in your folder **Downloads** and installs them.
+    Digilent lets only people download them, and nobody else may publish them. `apt` does not have them either. So you get them in a browser: if they are not installed, the checklist shows both links, also without such a device in the settings. The task then finds them in your folder **Downloads** and installs them.
 
 <!-- tools:download -->
 
@@ -249,7 +249,7 @@ Every package is in one of these files, so a new server gets the same ones:
 
 1. Open both pages, and take the files for **Linux 64-bit** that end with `amd64.deb`. Which entry is the right one is explained in [Download the Digilent packages](tools/sub-mcp.md#download-the-digilent-packages).
 2. Leave them in **Downloads**: `~/Downloads` on the server, or the folder Downloads of Windows with WSL. For another server, copy them there: `scp digilent.*.deb dev-server:Downloads/`.
-3. Run `Setup-2: Install Missing Tools`. It checks that the files are really these packages, and installs both.
+3. Run `Setup-2: Install Missing Tools`. It checks that the files are really these packages, and installs both. Without a Digilent device in the settings, choose their number in the list; Enter alone does not install them.
 
 ## A Way of Its Own
 
