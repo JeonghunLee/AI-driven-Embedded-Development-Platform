@@ -40,6 +40,7 @@ MOST_RESULTS = 50
 MOST_EVENTS = 100  # of the Monitor MCP; its log.txt has all of them
 AREAS = ("build", "profiling")  # Sub MCPs that need no board
 WAITER_SECONDS = 5  # a job in the waiting line asks twice a second; after this time it has given up
+STOPS, ENDS = "stops", "ends"  # a command in a terminal is last: it stops when an agent or an issue needs its devices, or they wait for its end
 MESSAGE_LIMIT = 16 * 1024 * 1024  # a request to the local LLM contains its input
 
 
@@ -56,6 +57,7 @@ class Claim:
     progress: str = ""
     mcps: list[str] = field(default_factory=list)  # the Sub MCPs that a pipeline run uses
     equipments: list[str] = field(default_factory=list)  # instruments that are the same hardware as this board
+    command: str = ""  # STOPS or ENDS; empty for an agent and an issue, which come first
 
     def hardware(self) -> set[str]:
         return {self.resource, *self.equipments}
@@ -73,6 +75,7 @@ class Waiter:
     resources: list[str] = field(default_factory=list)  # what was in use when it asked
     hardware: set[str] = field(default_factory=set)
     seen: float = 0
+    command: bool = False
 
 
 def process_start(pid: int) -> str | None:
@@ -93,6 +96,7 @@ class Registry:
         self._claims: dict[str, Claim] = {}
         self._connections: dict[str, object] = {}  # the current connection of each client
         self._pids: dict[str, int] = {}  # the process of each connected client
+        self._wanted: dict[str, tuple[set[str], str]] = {}  # each command that has to stop: for what, and for whom
         self._line: dict[str, Waiter] = {}  # not saved: after a restart the jobs ask again, with the time when they came
         try:
             saved = [Claim(**entry) for entry in json.loads(self._path.read_text(encoding="utf-8"))]
@@ -141,6 +145,7 @@ class Registry:
                 return  # it has already connected again
             del self._connections[client]
             self._pids.pop(client, None)
+            self._wanted.pop(client, None)
             self._line = {place: waiter for place, waiter in self._line.items() if waiter.client != client}
             self._claims = {name: claim for name, claim in self._claims.items() if claim.client != client}
             self._save()
@@ -151,6 +156,8 @@ class Registry:
             self._forget_dead()
             claim = Claim(**entry | {"client": client, "pid": pid, "process_start": process_start(pid)})
             if other := self._other_user(claim):
+                if other.command == STOPS and not claim.command:
+                    self._wanted[other.client] = claim.hardware(), f"{claim.agent}: {claim.purpose}"
                 self._wait(client, entry, claim, place)
                 return {"ok": False, "holder": asdict(other)}
             extended = claim.resource in self._claims and self._claims[claim.resource].client == client
@@ -176,10 +183,11 @@ class Registry:
             waiter.resources.append(claim.resource)
         waiter.hardware |= claim.hardware()
         waiter.seen = time.monotonic()
+        waiter.command = bool(claim.command)
 
     def _waiting(self) -> list[Waiter]:
         self._line = {place: waiter for place, waiter in self._line.items() if time.monotonic() - waiter.seen < WAITER_SECONDS}
-        return sorted(self._line.values(), key=lambda waiter: waiter.since)
+        return sorted(self._line.values(), key=lambda waiter: (waiter.command, waiter.since))
 
     def _first_in_line(self, claim: Claim, place: dict | None) -> Waiter | None:
         """Return the job that comes before this one.
@@ -191,6 +199,8 @@ class Registry:
         for waiter in self._waiting():
             if place and waiter.place == place["place"]:
                 return None
+            if waiter.command and not claim.command:
+                return None  # commands are at the end of the line
             if waiter.hardware & claim.hardware() and not waiter.hardware & used:
                 return waiter
         return None
@@ -206,10 +216,18 @@ class Registry:
         others = (other for other in self._claims.values() if other.client != claim.client)
         return next((other for other in others if other.hardware() & claim.hardware()), None)
 
+    def wanted(self, client: str) -> dict:
+        """Tell a command whether an agent or an issue needs what it uses."""
+        with self._mutex:
+            return {"ok": True, "who": self._wanted.get(client, (set(), ""))[1]}
+
     def release(self, client: str, resource: str) -> dict:
         with self._mutex:
             if resource in self._claims and self._claims[resource].client == client:
                 del self._claims[resource]
+                needed = self._wanted.get(client, (set(), ""))[0]
+                if not any(claim.client == client and claim.hardware() & needed for claim in self._claims.values()):
+                    self._wanted.pop(client, None)  # it has made room
                 self._save()
         return {"ok": True}
 
@@ -232,7 +250,7 @@ class Registry:
     def status(self) -> dict:
         with self._mutex:
             self._forget_dead()
-            line = [{key: getattr(waiter, key) for key in ("agent", "purpose", "since", "resources")} for waiter in self._waiting()]
+            line = [{key: getattr(waiter, key) for key in ("agent", "purpose", "since", "resources", "command")} for waiter in self._waiting()]
             return {"ok": True, "claims": [asdict(claim) for claim in self._claims.values()], "waiting": line, "pids": [os.getpid(), *self._pids.values()]}
 
 
@@ -487,6 +505,8 @@ class _Handler(socketserver.StreamRequestHandler):
                         answer = registry.wait(client, message["claim"], message["place"])
                     elif action == "leave":
                         answer = registry.leave(client, message["place"])
+                    elif action == "wanted":
+                        answer = registry.wanted(client)
                     elif action == "release":
                         sub_mcps.end_boards(client, message["resource"])
                         answer = registry.release(client, message["resource"])
@@ -643,9 +663,10 @@ def waiting_time(text: str) -> float:
 
 def _use(arguments: argparse.Namespace) -> int:
     from main_mcp.config import load_config
-    from main_mcp.locks import DeviceBusy, LockManager, when_free
+    from main_mcp.locks import DeviceBusy, LockManager, this_is_a_command, when_free
     from sub_mcp.boards.devices import lock_name
 
+    this_is_a_command(ENDS)  # nobody knows whether it can be stopped: it can be writing the flash
     name = lock_name(arguments.device)
     if name not in load_config().devices and not name.startswith("project/"):
         raise SystemExit(f"Unknown device or project {arguments.device!r}.")

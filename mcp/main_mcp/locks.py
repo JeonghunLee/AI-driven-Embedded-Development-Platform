@@ -21,11 +21,12 @@ from pathlib import Path
 from mcp.server.mcpserver.exceptions import ToolError
 
 from main_mcp.config import load_config
-from main_mcp.main_mcp import SOCKET, Claim
+from main_mcp.main_mcp import SOCKET, STOPS, Claim
 
 CONNECT_SECONDS = 10  # a restart by the watchdog takes less
 ANSWER_SECONDS = 10
 CHECK_SECONDS = 0.5
+STOP_SECONDS = 45  # so long an agent or an issue waits until a command has stopped; it ends writing the flash first
 TURN_SECONDS = 600  # a repeated test lets others go first between two runs, and waits this long for its next turn
 
 
@@ -47,6 +48,15 @@ def _how_long(claim: Claim) -> str:
 
 class DeviceBusy(ToolError):
     """Someone else is using the device."""
+
+
+_command = ""  # of this process
+
+
+def this_is_a_command(kind: str) -> None:
+    """Put this process behind all agents and issues. STOPS: it also stops for them, see sub_mcp/cli."""
+    global _command
+    _command = kind
 
 
 _place: ContextVar[dict | None] = ContextVar("place", default=None)  # in the waiting line, of the job in this thread
@@ -97,6 +107,7 @@ class Waiting:
     purpose: str
     since: float
     resources: list[str]
+    command: bool = False
 
     def describe(self) -> str:
         since = datetime.fromtimestamp(self.since).strftime("%H:%M:%S")
@@ -201,7 +212,7 @@ class MainClient:
     @staticmethod
     def _entry(resource: str, holder: Holder, mcps: Iterable[str]) -> dict:
         device = load_config().devices.get(resource)
-        return {"resource": resource, **asdict(holder), "mcps": list(mcps), "equipments": device.equipments if device else []}
+        return {"resource": resource, **asdict(holder), "mcps": list(mcps), "equipments": device.equipments if device else [], "command": _command}
 
     def wait(self, resource: str, holder: Holder) -> None:
         """Take a place in the line for something that another job of this process uses."""
@@ -327,7 +338,10 @@ class LockManager:
                 main_client().wait(name, holder)
                 raise DeviceBusy(f"{_first(name)} is locked by {current.holder.agent} for {current.holder.purpose!r}.")
             client = self._clients.setdefault(name, main_client()) if current else main_client()
-            if other := client.claim(name, holder, mcps):
+            other = client.claim(name, holder, mcps)
+            if other and other.command == STOPS and not _command:
+                other = self._after_command(client, name, holder, mcps)
+            if other:
                 text = f"{_first(name)} is" if other.resource == name else f"{name} uses the same hardware as {other.resource}, which is"
                 raise DeviceBusy(f"{text} locked by {other.agent} for {other.purpose!r} {_how_long(other)}.")
             if not current and (program := unregistered_user(name)):
@@ -342,6 +356,22 @@ class LockManager:
             self._held[name] = _Held(holder, timer, job)
             timer.start()
             return holder
+
+    @staticmethod
+    def _after_command(client: MainClient, name: str, holder: Holder, mcps: Iterable[str]) -> Claim | None:
+        """Wait until a command in a terminal has stopped. The Main MCP has told it to."""
+        mine = _place.set({"place": uuid.uuid4().hex, "since": time.time()}) if not _place.get() else None
+        deadline = time.monotonic() + STOP_SECONDS
+        try:
+            while (other := client.claim(name, holder, mcps)) and other.command == STOPS and time.monotonic() < deadline:
+                time.sleep(0.2)
+            return other
+        finally:
+            if mine:
+                place = _place.get()
+                _place.reset(mine)
+                with contextlib.suppress(ToolError):
+                    client.leave(place["place"])
 
     def release(self, name: str) -> None:
         with self._mutex(name):

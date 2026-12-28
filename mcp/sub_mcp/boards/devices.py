@@ -24,6 +24,7 @@ from mcp.server.mcpserver.exceptions import ToolError
 
 from main_mcp.config import DeviceEntry, PipelineConfig, PipelineStep, bus_bytes, find_ci, has_connection, load_config, load_pipelines, load_result_dir
 from main_mcp.locks import DeviceBusy, Holder, LockManager, main_client, when_free
+from main_mcp.main_mcp import STOPS
 from main_mcp.mcp_status import BUILD, DEBUG, NO_BOARD, PROFILING, device_mcp, is_board
 from main_mcp.sub_mcp import ask
 from pipeline_runner.result_folders import board_of, board_of_job
@@ -143,7 +144,7 @@ def check_project(directory: Path) -> None:
     """Refuse to work in a project that another agent has reserved."""
     name = project_name(directory)
     for claim in main_client().status():
-        if claim.resource == name and not locks.held(name):
+        if claim.resource == name and claim.command != STOPS and not locks.held(name):  # a command stops for an agent
             raise ToolError(f"The project {_project(directory).name} is reserved by {claim.agent} for {claim.purpose!r} until {claim.expires_at}. Only one agent works in a project at a time.")
 
 

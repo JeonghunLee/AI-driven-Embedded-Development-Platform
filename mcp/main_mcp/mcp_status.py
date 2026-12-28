@@ -28,6 +28,7 @@ from sub_mcp.profiling.profiler import find_perf
 BUILD = "Build MCP"
 PROFILING = "Profiling MCP"
 DEBUG = "Debug MCP"
+CLI = "CLI MCP"  # the commands in a terminal; they come last
 LOCAL_LLM = "Local LLM MCP"
 MONITOR = "Monitor MCP"
 MOST_EVENTS = 3  # of each MCP in the status
@@ -144,6 +145,17 @@ def read_projects(claims: list[Claim], waiting: list[Waiting], times: dict[str, 
         status = "idle" if not holder else "pipeline" if holder.agent in RUNS else "busy"
         result.append(McpStatus(f"{PROJECT} {describe_project(name)}", status, used_by, waiting=line))
     return result
+
+
+def read_commands(claims: list[Claim], waiting: list[Waiting], times: dict[str, RunTime]) -> McpStatus:
+    """Return the status of the CLI MCP: the commands that run in a terminal or by cron, and those that wait."""
+    jobs: dict[str, Claim] = {}
+    for claim in claims:
+        if claim.command and (claim.client not in jobs or claim.resource.partition("/")[0] in RUNS):
+            jobs[claim.client] = claim  # its run says more than its board
+    used_by = [f"{claim.resource}" + (f", {claim.progress}" if claim.progress else "") + f", {times[claim.resource].describe()}" for claim in jobs.values()]
+    line = describe_waiting([waiter for waiter in waiting if waiter.command], claims, times)
+    return McpStatus(CLI, "busy" if jobs else "idle", used_by, waiting=line)
 
 
 def describe_project(name: str) -> str:
@@ -305,6 +317,7 @@ def read_mcp_status() -> list[McpStatus]:
         status = "busy" if holders else "error" if error else "idle"
         result.append(_with_process(McpStatus(mcp, status, holders, error, shared.get(devices.get(mcp), []), line), states.get(mcp, [])))
     result += read_projects(claims, waiting, times)
+    result.append(read_commands(claims, waiting, times))
     if has_local_llm():
         jobs = [job for job in Queue().records(100) if job.status in ("waiting", "running")]
         users = [f"{job.who}: {job.what[:200]} ({job.status})" for job in jobs]

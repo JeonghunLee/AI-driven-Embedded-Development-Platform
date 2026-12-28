@@ -115,9 +115,7 @@ flowchart LR
 
 3. Run its pipeline: start, memory, kernel messages, network, and `iperf3`.
 
-    ```bash
-    lnxdev-pipeline run PL-Sim-Linux
-    ```
+    The AI agent does it with `run_pipeline("PL-Sim-Linux")`.
 
 | | `BD-Sim-Linux` |
 |---|---|

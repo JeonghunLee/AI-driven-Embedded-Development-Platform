@@ -49,7 +49,9 @@ flowchart LR
 
 <br/>
 
-A board test is a single job of the [Target Board MCP](tools/sub-mcp.md#target-board-mcp). It builds and flashes nothing, so it can repeat a test often:
+A board test is a single job of the [Target Board MCP](tools/sub-mcp.md#target-board-mcp). It builds and flashes nothing, so it can repeat a test often. An AI agent runs it with `run_test("CT-UART-001", repeat=100)` and reads the result with `get_test_result`; a [GitHub issue](tools/repeat-tests.md) does it without an agent.
+
+The command in a terminal does the same, but it [comes last](tools/device-locks.md#commands-come-last) and is not recommended:
 
 ```bash
 lnxdev-board-test list                          # all tests and your own groups
@@ -60,8 +62,6 @@ lnxdev-board-test run smoke                     # your own group in mcp/pytest/t
 lnxdev-board-test run CT-FTDI-001 -m hil -n 100 # real hardware: it asks first
 lnxdev-board-test run CT-UART-001 -n 10 -i 5    # with a pause of 5 seconds between two runs
 ```
-
-An AI agent does the same with `run_test` and reads the result with `get_test_result`.
 
 ### Test or Pipeline
 

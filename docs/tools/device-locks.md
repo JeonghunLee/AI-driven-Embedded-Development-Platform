@@ -34,7 +34,8 @@ config:
     curve: step
 ---
 flowchart LR
-    I["GitHub Issue"] & A["AI Agent"] & C["Command <br/> lnxdev-..."] --> M
+    I["GitHub Issue"] & A["AI Agent"] ==> M
+    C["Command <br/> lnxdev-..."] --> CLI["CLI MCP <br/> comes last"] --> M
     subgraph Main["MAIN MCP: look and reserve in one step"]
         M{"Is everything <br/> free that <br/> the job needs?"}
     end
@@ -49,12 +50,15 @@ flowchart LR
     class M focus
     class R target
     class W,F result
+    classDef mcp fill:#f08c0033,stroke:#f08c00,stroke-width:2px
+    class CLI mcp
     style Main fill:#f08c0011,stroke:#f08c00,stroke-width:3px
 ```
 
 !!! info "How to read the picture"
     | In the picture | Meaning |
     |---|---|
+    | **CLI MCP** | Every command registers through it, so the Main MCP also knows the work of a terminal, and [puts it last](#commands-come-last) |
     | **Look and reserve in one step** | Two requests at the same moment never both get the board |
     | **Board, instruments, and project** | The job gets all of them, or it does not start |
     | **Told who uses it** | The answer names the job that uses it, so the reason is never a riddle |
@@ -77,7 +81,7 @@ A job that only tests does not reserve the project. A `CD_ID` alone does not eit
 |---|---|
 | **GitHub Issue** | A [waiting message](repeat-tests.md#the-server-is-busy) in the issue tells what it waits for. It starts by itself later |
 | **AI Agent** | `lock_device`, `run_pipeline`, and `build_project` end at once and name the user. `delegate_work` waits in line |
-| **Command** | It ends at once and names the user. With `--wait 600` it waits in line, then starts by itself |
+| **Command** | It ends at once and names the user. With `--wait 600` it waits, behind all agents and issues |
 
 What a second job does while the first one runs:
 
@@ -87,6 +91,30 @@ What a second job does while the first one runs:
 | Another pipeline, same board | Refused, or waits with `--wait` |
 | Another board, but it builds in the same project | Refused, or waits with `--wait` |
 | Another board and another project | Both run at the same time |
+
+### Commands Come Last
+
+!!! warning "Commands are not recommended"
+    Use an **AI agent** or a **GitHub issue**. `lnxdev-pipeline` and `lnxdev-board-test` are only for a quick try in a terminal and for `cron`.
+
+The **CLI MCP** is the Sub MCP of these commands. An agent or an issue never has to wait until a long command is finished:
+
+| Step | What happens |
+|---|---|
+| **1. Needed** | An agent or an issue needs the board, an instrument, or the project of a running command |
+| **2. Told** | The Main MCP tells the CLI MCP, and the command says in the terminal who needs it |
+| **3. Stopped** | A build or test stops at once. **A flash is finished first**, because a flash that is cut off leaves a broken board |
+| **4. Given** | The agent or issue gets it by itself. It waits up to 45 seconds for this |
+| **5. Afterwards** | With `--wait 600`, the command waits, then repeats the stopped run from its first step. Without it, the command ends with the exit code `2` |
+
+The stopped run does not count in the statistics.
+
+| Command | An agent or an issue needs its device |
+|---|---|
+| `lnxdev-pipeline`, `lnxdev-board-test` | It stops, as above |
+| `lnxdev-main_mcp use` | **It is not stopped**, because nobody knows whether its program is just writing the flash. The agent is told who uses the device |
+
+`get_mcp_status` shows the running and the waiting commands as `CLI MCP`. It has no process of its own: the command itself does the work, so its output and ++ctrl+c++ stay in the terminal.
 
 ### Commands That Do Not Ask
 
@@ -154,7 +182,7 @@ flowchart LR
 | **Any of them in a pipeline** | **No** | The run locks its board and instruments, and `get_mcp_status` shows `pipeline` with the name of the run |
 
 !!! warning "One exception: the tool run_pipeline"
-    `lnxdev-pipeline`, `delegate_work`, and `run_test` lock the devices themselves. If an agent starts a pipeline with the MCP tool `run_pipeline`, it has to lock the board first.
+    `delegate_work` and `run_test` lock the devices themselves. If an agent starts a pipeline with the MCP tool `run_pipeline`, it has to lock the board first.
 
 `profile_firmware` belongs to the Profiling MCP but runs on a board, so it needs the lock of the board.
 
@@ -206,11 +234,11 @@ flowchart LR
 | Work | Who locks | If the device is in use | Release |
 |---|---|---|---|
 | **`delegate_work`** | The Sub Agent | It waits in line for up to one hour; the report says for whom | After the last run |
-| **`lnxdev-pipeline`**, `lnxdev-board-test`, `lnxdev-main_mcp use` | The command itself, also the instruments | It ends at once, or waits in line with `--wait` | After the last run |
 | `run_test` | The test itself | It ends at once. A repeated test lets others go first between two runs | After each run |
 | `lnxdev-mcp-issues` | The test or pipeline itself | It waits in line for up to 10 minutes, then the issue is tried again at the next start | After the last run |
 | `collect_logs` with a serial port | The Sub Agent | It waits, as above | After listening for `uart_seconds` |
 | `run_pipeline`, `run_gdb`, and other device tools | The AI Agent, with `lock_device` | `lock_device` fails at once | `unlock_device` |
+| `lnxdev-pipeline`, `lnxdev-board-test`, `lnxdev-main_mcp use` | The command itself, also the instruments | It ends at once, or waits with `--wait`, [behind all others](#commands-come-last) | After the last run, or when an agent or issue needs it |
 
 A pipeline locks its **instruments** itself in all three cases: with the command, `delegate_work`, and `run_pipeline`.
 
@@ -224,7 +252,7 @@ A pipeline locks its **instruments** itself in all three cases: with the command
 | Rule | Behavior |
 |---|---|
 | One holder | Other requests of `lock_device` fail at once and report who holds the device, why, and until when |
-| **Waiting line** | First come, first served. When the device becomes free, the first one in line gets it, and nobody can overtake |
+| **Waiting line** | First come, first served. When the device becomes free, the first one in line gets it, and nobody can overtake. Only [commands](#commands-come-last) are always behind agents and issues |
 | Repeated tests | Between two runs, others go first; then the test waits up to 10 minutes for its next turn |
 | Owner only | Only the connection that locked a device can unlock it |
 | Timeout | For `lock_device`: 30 minutes by default, 24 hours at most; call `lock_device` again to extend it |

@@ -69,6 +69,8 @@ Both use pytest and the same commands.
 | [Profilers](test-framework/profiler.md) | Measure where the time goes |
 | [Fixtures](test-framework/fixtures.md) | Combine two or more of these in one test |
 
+An AI agent runs a test with `run_test`, and a [GitHub issue](tools/repeat-tests.md) without an agent. The command is for a quick try, because it [comes last](tools/device-locks.md#commands-come-last):
+
 ```bash
 lnxdev-board-test list                    # all tests
 lnxdev-board-test run CT-UART-001         # once, without hardware

@@ -34,6 +34,7 @@ from main_mcp.config import (
     select_worktree,
 )
 from main_mcp.locks import Holder, main_client, when_free
+from main_mcp.main_mcp import STOPS
 from main_mcp.mcp_status import McpStatus, read_mcp_status, run_time
 from main_mcp.process_name import show_mcp
 from pipeline_runner.bugs import AUTOMATIC, Bug, BugState, Patch, Records
@@ -817,7 +818,7 @@ def run_pipeline(
 
     If the pipeline uses a device, call lock_device first, with a timeout that covers the whole run.
     A run locks the instruments that it uses itself. Continue with other work, or run pipelines for other devices,
-    and call get_pipeline_result later. With a shell, the command lnxdev-pipeline does the same without MCP.
+    and call get_pipeline_result later. Use this, not the command lnxdev-pipeline: a command stops when an agent or an issue needs its board.
     """
     config = select_board(select_worktree(load_pipeline(pipeline), worktree), board)
     results = pipeline_runs.result_folder(config, load_result_dir())
@@ -1194,7 +1195,7 @@ def apply_patch(
         raise ToolError("There is no project. Set project in [folders] of server.toml.")
     project, patch, config = folder.parent, records.patch(patch_id), load_patches_config()
     name = project_name(project)
-    if busy := [claim for claim in main_client().status() if not claim.resource.startswith("project/") and str(project) in claim.resource]:
+    if busy := [claim for claim in main_client().status() if not claim.resource.startswith("project/") and claim.command != STOPS and str(project) in claim.resource]:
         raise ToolError(f"{busy[0].resource} is still running, and would see the change in the middle of its work. Wait for its end.")
     check_project(project)
     mine = locks.held_by_agent(name)

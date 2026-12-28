@@ -294,7 +294,7 @@ config:
     curve: step
 ---
 flowchart LR
-    START["lnxdev-pipeline <br/> run PL-hello"]
+    START["AI Agent or <br/> GitHub Issue <br/> PL-hello"]
     REG["Register at <br/> the Main MCP"]
     subgraph Steps["Pipeline: strictly one after another"]
         S1["CI <br/> build"] --> S2["CD <br/> deploy, flash"] --> S3["CT <br/> UART, SSH, GDB <br/> equipment"]
@@ -317,7 +317,7 @@ flowchart LR
     style Steps fill:#f08c0011,stroke:#f08c00,stroke-dasharray:5 5
 ```
 
-A pipeline is a macro that repeats fast. It needs **no MCP** and goes before single jobs. Details: [Why Use a Pipeline](tools/pipeline.md#why-use-a-pipeline), [Pipeline Runner](tools/pipeline.md), and [Pipeline Plan](pipeline-plan.md).
+A pipeline is a macro that repeats fast. Its steps go through **no MCP**, and it goes before single jobs. Details: [Why Use a Pipeline](tools/pipeline.md#why-use-a-pipeline), [Pipeline Runner](tools/pipeline.md), and [Pipeline Plan](pipeline-plan.md).
 
 ### Sub MCP
 

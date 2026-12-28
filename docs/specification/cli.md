@@ -3,12 +3,15 @@
 <br/>
 
 !!! abstract "CLI Commands"
-    Every command of this server, its options, and its exit code. You need no AI agent for them: they work in a terminal, in `cron`, and in GitHub Actions.
+    Every command of this server, its options, and its exit code. They work in a terminal and in `cron`.
     [Configuration](configuration.md) · [Process Names](../workspace.md#process-names) · [MCP Tools](../tools/overview.md)
 
 ## Commands
 
 <br/>
+
+!!! warning "Use an AI agent or a GitHub issue for pipelines and tests"
+    `lnxdev-pipeline` and `lnxdev-board-test` are **not recommended**. They [come last](../tools/device-locks.md#commands-come-last): they stop when an agent or an issue needs their board. AI agents use the MCP tools `delegate_work`, `run_pipeline`, `run_test`, and `build_project` instead.
 
 They are in `~/.local/bin`.
 
@@ -16,8 +19,8 @@ They are in `~/.local/bin`.
 |---|---|---|
 | **[`lnxdev-main_mcp`](../tools/main-mcp.md)** | Main MCP; `status` and `use` for you | `systemd`, you |
 | **[`lnxdev-agent_mcp`](../mcp-server.md#connect-an-agent)** | Connection of one AI agent | The AI agent |
-| **[`lnxdev-board-test`](../pytest_framework.md#run-a-test)** | [Tests](../pytest_framework.md): one test or a group, also repeated | You, the AI agent |
-| **[`lnxdev-pipeline`](../tools/pipeline.md#run-without-mcp)** | [Pipelines](../tools/pipeline.md): two or more steps in order | You, the AI agent, cron |
+| **[`lnxdev-board-test`](../pytest_framework.md#run-a-test)** | [Tests](../pytest_framework.md): one test or a group, also repeated | You, for a quick try |
+| **[`lnxdev-pipeline`](../tools/pipeline.md#run-without-mcp)** | [Pipelines](../tools/pipeline.md): two or more steps in order | You, for a quick try, and cron |
 | [`lnxdev-mcp-issues`](../tools/repeat-tests.md) | [Tests from GitHub issues](../tools/repeat-tests.md) | cron |
 | [`lnxdev-github-mcp`](../tools/github-mcp.md) | [GitHub MCP](../tools/github-mcp.md) | The AI agent |
 | [`lnxdev-pytest`](../pytest_framework.md) | Pytest of the installed server | A step of a pipeline |
@@ -51,7 +54,7 @@ They are in `~/.local/bin`.
 | `-b`, `--board` | Another board from `boards` of the pipeline | Its `device` |
 | `-m`, `--fixture-mode` | `mock` or `hil` | What the pipeline sets |
 | `--test-id` | Only this test, or a group such as `CT-UART-*` | All of its tests |
-| `-w`, `--wait` | Wait for a device that is in use, in seconds | `0`: end at once |
+| `-w`, `--wait` | Wait for a device or project that is in use, in seconds, and go on after an agent or an issue has needed it | `0`: end at once |
 | `--worktree` | Folder name, only if `directory` has `{worktree}` | None |
 | `--json` | One JSON report at the end, see [Result Data Format](result-format.md) | Text |
 | **`--approved`** | The user has approved this run on real hardware | Not approved |
@@ -107,13 +110,13 @@ It ends with `0`, or with `1` if nothing was changed because of a mistake or ano
 
 <br/>
 
-For scripts, `cron`, and GitHub Actions:
+For scripts and `cron`:
 
 | Exit code of `lnxdev-pipeline` and `lnxdev-board-test` | Meaning |
 |---|---|
 | **`0`** | Every run passed |
 | **`1`** | At least one run failed |
-| **`2`** | Nothing was started: a wrong name or option, a missing approval, or a device that is in use |
+| **`2`** | Not run, or not to the end: a wrong name or option, a missing approval, a device that is in use, or an agent or issue that needed it |
 | `130` | Ended with `Ctrl+C`. The board is released |
 
 `lnxdev-config` ends with `0`, with `1` after a mistake in the settings, and with `2` for a wrong option.

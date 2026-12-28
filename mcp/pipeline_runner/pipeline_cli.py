@@ -24,14 +24,15 @@ from main_mcp.config import (
     select_test,
     select_worktree,
 )
-from main_mcp.locks import TURN_SECONDS, when_free
+from main_mcp.locks import TURN_SECONDS, DeviceBusy, when_free
 from main_mcp.main_mcp import waiting_time
 from main_mcp.process_name import show_command
 from pipeline_runner.db_branch import PLACE
 from pipeline_runner.pipeline import PipelineReport, StepReport
 from pipeline_runner.reports import send_reports
 from pipeline_runner.results import ResultFolder, build_rows, describe_statistics, describe_time, describe_total, measure
-from sub_mcp.boards.devices import JOB_LOCK_SECONDS, board_label, lock_for, locks, pipeline_runs, uses_hardware
+from sub_mcp.boards.devices import board_label, pipeline_runs, uses_hardware
+from sub_mcp.cli.cli_mcp import CommandJob, MadeRoom
 from sub_mcp.build.build_state import SameBuild
 
 AGENT = "lnxdev-pipeline"
@@ -99,14 +100,19 @@ def approve(config: PipelineConfig, amount: str, approved: bool) -> None:
         raise ToolError("Not approved, so nothing was started.")
 
 
-def lock_board(config: PipelineConfig, wait_seconds: float) -> None:
-    when_free(lambda: lock_for(config.device, AGENT, f"pipeline {config.name}"[:200], JOB_LOCK_SECONDS), wait_seconds)
-
-
-def run_once(config: PipelineConfig, results: ResultFolder, progress: bool, same_build: bool, wait_seconds: float = 0) -> PipelineReport:
-    run_id, printed = when_free(lambda: pipeline_runs.start(config, results, same_build), wait_seconds), 0
+def run_once(job: CommandJob, config: PipelineConfig, results: ResultFolder, progress: bool, same_build: bool, wait_seconds: float = 0) -> PipelineReport:
+    printed, who = 0, ""
+    try:
+        run_id = when_free(lambda: pipeline_runs.start(config, results, same_build), wait_seconds, stopped=lambda: bool(job.wanted_by()))
+    except DeviceBusy:
+        if who := job.wanted_by():  # it has the board and waits for an instrument
+            raise MadeRoom(who) from None
+        raise
     while True:
         report = pipeline_runs.report(run_id, 0.2)
+        if not who and not report.finished and (who := job.wanted_by()):
+            print(f"{who} needs a device or project of this command, and comes first. It stops now; a flash is finished before.", file=sys.stderr, flush=True)
+            pipeline_runs.request_stop(run_id)
         for step in report.steps[printed:]:
             if step.status in ("waiting", "running"):
                 break
@@ -114,6 +120,8 @@ def run_once(config: PipelineConfig, results: ResultFolder, progress: bool, same
             if progress:
                 print_step(step)
         if report.finished:
+            if who and report.stopped:
+                raise MadeRoom(who)
             if progress and not report.stopped:
                 print(f"  total    {describe_time(report.total_seconds)}", flush=True)
             return report
@@ -150,37 +158,50 @@ def run_config(config: PipelineConfig, arguments: argparse.Namespace) -> int:
         config.report = [*config.report, PLACE]
     saved = load_result_dir()
     results = pipeline_runs.result_folder(config, saved)
-    if config.device:
-        lock_board(config, arguments.wait)
+    job = CommandJob(config, AGENT, arguments.wait)
+    job.reserve()
     end = time.monotonic() + arguments.minutes * 60 if arguments.minutes else float("inf")
     reports, stopped, text = [], "", not arguments.json
-    build = SameBuild(config.directory, config.variables.get("PATH")) if getattr(arguments, "continuous", False) else None
+
+    def new_build() -> SameBuild | None:
+        return SameBuild(config.directory, config.variables.get("PATH")) if getattr(arguments, "continuous", False) else None
+
+    build = new_build()
     results.planned, results.interval = planned, arguments.interval
     try:
-        for number in range(1, (planned or MOST_RUNS) + 1):
+        number = 0
+        while number < (planned or MOST_RUNS):
+            number += 1
             if text:
                 of = f" of {planned}" if planned else ""
                 print(f"{config.name}, run {number}{of}, {board_label(config)}", flush=True)
-            if config.device:
-                lock_for(config.device, AGENT, f"pipeline {config.name}"[:200], JOB_LOCK_SECONDS)  # extends the lock
+            job.reserve()
             same_build = build is not None and build.check(bool(reports) and reports[-1].passed)
             try:
-                reports.append(run_once(config, results, text, same_build, max(arguments.wait, TURN_SECONDS) if reports else arguments.wait))
+                reports.append(run_once(job, config, results, text, same_build, max(arguments.wait, TURN_SECONDS) if reports else arguments.wait))
             except ToolError as exc:
                 stopped = str(exc)
                 break
+            except MadeRoom as exc:
+                if stopped := job.make_room(str(exc)):
+                    break
+                number -= 1  # the same run again, from its first step
+                build = new_build()
+                continue
             if arguments.stop_on_failure and not reports[-1].passed:
                 break
             if number == planned or time.monotonic() + arguments.interval >= end:
                 break
-            time.sleep(arguments.interval)
+            if who := job.pause(arguments.interval):
+                if stopped := job.make_room(who):
+                    break
+                build = new_build()  # the board can have other firmware now
     except KeyboardInterrupt:
         stopped = "Interrupted. A run that was not finished is not counted."
         return INTERRUPTED
     finally:
         summarize(config, reports, stopped, str(results.path) if saved and results.path else None, text, results.summary)
-        if config.device and locks.held(config.device):
-            locks.release(config.device)
+        job.release()
     for line in send_reports(config, results, reports, AGENT):  # the board is free again
         print(line, file=sys.stdout if text else sys.stderr, flush=True)
     if stopped:

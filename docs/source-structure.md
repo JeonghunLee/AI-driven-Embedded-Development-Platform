@@ -52,6 +52,7 @@ AI-driven-Embedded-Development-Platform/
 │   ├── sub_mcp/                     # source of the Sub MCPs
 │   │   ├── boards/                  # Target Board MCP
 │   │   ├── build/                   # Build MCP
+│   │   ├── cli/                     # CLI MCP: commands in a terminal
 │   │   ├── debug/                   # Debug MCP
 │   │   ├── equipment/               # Equipment MCP
 │   │   ├── local_llm/               # Local LLM MCP
@@ -143,6 +144,7 @@ The source is in `mcp/`, with `main_mcp/` for the Main MCP, `pipeline_runner/` f
 | | `record.py` | Runs a command while another program records, such as `tcpdump` |
 | | `system.py` | CPU, memory, and system information |
 | `sub_mcp/monitor/` | `monitor_mcp.py` | The Monitor MCP: finds dead Sub MCPs, missing cables, and runs without progress |
+| `sub_mcp/cli/` | `cli_mcp.py` | The CLI MCP: commands of a terminal come last, and stop when an agent or an issue needs their devices |
 | `sub_mcp/debug/` | `gdb.py` | Runs a limited set of GDB commands |
 | | `esp32.py` | Finds the ESP32 tools, and joins the parts of an ESP-IDF build into one flash image |
 | | `esptool.py` | Writes an ESP32 through its serial port, for a board without a debug probe |

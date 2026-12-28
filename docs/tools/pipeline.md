@@ -21,7 +21,7 @@ It is a **macro**: a fixed list of steps, written once in a file and started wit
     | **What it names** | A pipeline: **several steps** in order | **One test**: a single check |
     | Example | `PL-hello`, `PL-ESP32`, `PL-Mock-Tests` | `CT-UART-001` |
     | Where the name comes from | The folder in `mcp/pipeline_runner/`: `PL-hello/PL-hello.toml` | The marker of the test in `mcp/pytest/`: `CT`, the group, and a number |
-    | Run it | `lnxdev-pipeline run PL-hello` | `lnxdev-board-test run CT-UART-001` |
+    | Run it | `run_pipeline("PL-hello")` | `run_test("CT-UART-001")` |
     | Results | [Pipeline Results](../tests/pipeline-results.md) | [CT Results](../tests/pytest-results.md) |
 
     **A pipeline can contain tests:** one of its steps then runs one or many CT_IDs. `PL-hello` runs `CT-UART-001` among its other steps, `PL-Mock-Tests` runs many, and `PL-Firmware-Size` has none, because it only builds and measures the size. See [CT_IDs in a Pipeline](#ct_ids-in-a-pipeline).
@@ -56,7 +56,7 @@ flowchart LR
 ```
 
 !!! info "Every request goes through the Main MCP"
-    An AI agent, a GitHub issue, and the command `lnxdev-pipeline` all do the same: they ask the **Main MCP**, which registers the job and gives the board. So two requests never use the same board at the same time. The Sub MCPs are left out in the picture, because a pipeline runs its steps itself.
+    An AI agent, a GitHub issue, and a command all ask the **Main MCP**, which registers the job and gives the board. A command [comes last](device-locks.md#commands-come-last). So two requests never use the same board at the same time. The Sub MCPs are left out in the picture, because a pipeline runs its steps itself.
 
 | Part | What it does | Example |
 |---|---|---|
@@ -68,12 +68,12 @@ flowchart LR
 
 Not every part is needed, but one step alone is not a pipeline: the runner refuses it. Use a single job for it:
 
-| You want | Use | Example |
+| You want | Use | MCP tool of the AI agent |
 |---|---|---|
-| **Several steps in order**, such as build, flash, and test | Pipeline | `lnxdev-pipeline run PL-hello` |
-| The same, many times | Pipeline with the option `--repeat` | `lnxdev-pipeline run PL-hello --repeat 10` |
-| **One test, also many times** | [Board test](../pytest_framework.md) of the Target Board MCP | `lnxdev-board-test run CT-UART-001 --repeat 100` |
-| **Only a build** | A [`CI_ID`](../pipeline/ci.md#define-a-ci_id), also with [`build_project`](sub-mcp.md#build-mcp) of the Build MCP | `lnxdev-pipeline run CI-HELLO-001` |
+| **Several steps in order**, such as build, flash, and test | Pipeline | `run_pipeline("PL-hello")`, or `delegate_work` |
+| The same, many times | Pipeline with `repeat` | `delegate_work` with `repeat = 10` |
+| **One test, also many times** | [Board test](../pytest_framework.md) of the Target Board MCP | `run_test("CT-UART-001", repeat=100)` |
+| **Only a build** | A [`CI_ID`](../pipeline/ci.md#define-a-ci_id), with the [Build MCP](sub-mcp.md#build-mcp) | `build_project("CI-HELLO-001")` |
 
 ### Why Use a Pipeline
 
@@ -135,7 +135,7 @@ flowchart TB
     | **Build, deploy, and test** | The source has changed | `PL-hello`, `PL-ESP32` |
     | **Only tests** | The firmware stays the same, and several tests run in a fixed order | `PL-Mock-Tests`, `PL-ESP32-Check` |
 
-    You choose the steps, for example also only build and deploy. A **single** test needs no pipeline: `lnxdev-board-test run CT-UART-001`.
+    You choose the steps, for example also only build and deploy. A **single** test needs no pipeline: `run_test("CT-UART-001")`.
 
 What a pipeline gives you, with or without a build:
 
@@ -159,7 +159,7 @@ An AI agent works in two ways, and chooses one for each task:
 | | **1. Pipeline** | 2. MCP tools |
 |---|---|---|
 | For | Known steps, often repeated | One new question, for example after a failure |
-| With | `lnxdev-pipeline`, `run_pipeline`, `delegate_work` | `lock_device`, `write_uart`, `run_gdb`, `read_register`, ... |
+| With | `run_pipeline`, `delegate_work`, or a GitHub issue | `lock_device`, `write_uart`, `run_gdb`, `read_register`, ... |
 | The agent | Chooses or writes the pipeline, asks the user for approval, and analyzes the report | Reads each result and decides on the next step |
 | Does not | Take part in the steps, count the runs, or decide pass or fail | Repeat the same steps by hand: make a pipeline of them |
 
@@ -554,11 +554,14 @@ A real board with `openocd` or `esptool` is flashed with `firmware`, after the `
 
 <br/>
 
-In a terminal, or through an AI agent.
+Through an AI agent or a [GitHub issue](repeat-tests.md). A command in a terminal is possible, but not recommended.
 
 ### Run Without MCP
 
-`lnxdev-pipeline` runs a pipeline from a shell, `cron`, or GitHub Actions. It locks the board and the instruments itself, so do not lock them before.
+!!! warning "Not recommended"
+    A command [comes last](device-locks.md#commands-come-last): it waits behind all agents and issues, and stops when one of these needs its board. Use an AI agent or a GitHub issue.
+
+`lnxdev-pipeline` runs a pipeline from a shell or `cron`. It locks the board and the instruments itself, so do not lock them before.
 
 **The name is enough.** Everything else has a default:
 
@@ -577,7 +580,7 @@ lnxdev-pipeline run PL-hello -t 480     # again and again for 480 minutes, for e
 | `-i 5` | `0`: as fast as possible | Pause between two runs, in seconds, at most 3600, see [Speed of the Repetition](../pytest_framework.md#speed-of-the-repetition) |
 | `-x` | Off: do all runs | Ends at the first failure |
 | **`-c`** | Off: do all steps | Same build: after a run that passed, only test again |
-| `-w 600` | `0`: end at once | Waits for a board or an instrument in use, in seconds |
+| `-w 600` | `0`: end at once | Waits for a board, an instrument, or a project in use, in seconds, and goes on after an agent or an issue has needed it |
 | `-m hil` | What the pipeline sets | `mock` or `hil`, for a pipeline that uses `$FIXTURE_MODE` |
 | `--test-id CT-UART-001` | What the pipeline sets | Only this test, for a pipeline that uses `$TEST_ID` |
 | `--worktree NAME` | None | Name of the folder, only for a pipeline whose `directory` has `{worktree}` |

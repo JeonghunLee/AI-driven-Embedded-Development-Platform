@@ -3,13 +3,16 @@
 import asyncio
 import subprocess
 import sys
+import tempfile
 import time
+from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
 
 from main_mcp.config import load_pipelines
 from main_mcp.locks import DeviceBusy, LockManager, main_client, unregistered_user
+from main_mcp.main_mcp import ENDS, STATE, STOPS, Registry
 from main_mcp.mcp_status import read_mcp_status
 from sub_mcp.boards.devices import project_name, projects_of
 from sub_mcp.equipment import port_users, usb
@@ -69,8 +72,6 @@ def test_a_second_command_does_not_build_in_the_same_project(project, tmp_path):
     assert status.status == "pipeline" and status.used_by[0].startswith("pipeline: first")
 
     waiting = start("second", "--wait", "60")
-    with pytest.raises(DeviceBusy, match="locked by pipeline for 'first'"):  # an agent cannot change the source meanwhile
-        LockManager(lambda _: None).acquire(project_name(project), "claude", "change it", 60)
     (project / "build-go").touch()
     until(project / "test-runs")  # its tests use what it has built here
     assert waiting.poll() is None
@@ -160,3 +161,78 @@ def test_a_program_that_nobody_has_registered(connect, tmp_path, monkeypatch):
     assert not main_client().status()  # nothing stays reserved
     [status] = [entry for entry in read_mcp_status() if entry.name == "Target Board MCP board-usb"]
     assert status.status == "busy" and "started without the Main MCP" in status.used_by[0]
+
+
+def cli_status():
+    return next(entry for entry in read_mcp_status() if entry.name == "CLI MCP")
+
+
+def test_a_command_stops_for_an_agent_and_goes_on_afterwards(project):
+    command = start("first", "--wait", "60")
+    until(project / "build-runs")
+    assert cli_status().status == "busy" and "pipeline/first" in cli_status().used_by[0]
+    agent = LockManager(lambda _: None)
+    begin = time.monotonic()
+    agent.acquire(project_name(project), "claude", "change it", 60)
+    assert time.monotonic() - begin < 15
+    until_waiting = time.monotonic() + 15
+    while not cli_status().waiting:
+        assert time.monotonic() < until_waiting
+        time.sleep(0.1)
+    (project / "build-runs").unlink()
+    agent.release(project_name(project))
+    until(project / "build-runs")  # the same run again, from its first step
+    (project / "build-go").touch()
+    (project / "test-go").touch()
+    text = command.communicate(timeout=30)[0]
+    assert command.returncode == 0 and "claude: change it needs a device or project of this command" in text, text
+    assert "1 run" in text or "runs: 1" in text or "0 of 1" in text, text  # the stopped one does not count
+    assert cli_status().status == "idle"
+
+
+def test_a_command_without_wait_ends_for_an_agent(project):
+    command = start("first", "--repeat", "3")
+    until(project / "build-runs")
+    agent = LockManager(lambda _: None)
+    agent.acquire(project_name(project), "claude", "change it", 60)
+    text = command.communicate(timeout=30)[0]
+    assert command.returncode == 2 and "comes first. With --wait, it goes on afterwards" in text, text
+    agent.release(project_name(project))
+
+
+def test_a_flash_is_finished_before_a_command_stops(project, tmp_path):
+    script = "step flash sh -c 'touch flash-runs; sleep 3; touch flash-done'\nstep unit sh -c 'touch tested; sleep 30'\n"
+    pipeline(tmp_path, "flashing", script, 'device = "sim-1"\n')
+    command = start("flashing")
+    until(project / "flash-runs")
+    agent = LockManager(lambda _: None)
+    agent.acquire("sim-1", "claude", "debug", 60)
+    assert (project / "flash-done").exists() and not (project / "tested").exists()
+    assert command.wait(30) == 2
+    agent.release("sim-1")
+
+
+def test_agents_come_before_waiting_commands():
+    def entry(resource, command=""):
+        return {"resource": resource, "agent": "x", "purpose": "y", "since": "", "expires_at": "", "mcps": [], "equipments": [], "command": command}
+
+    with tempfile.TemporaryDirectory() as folder:
+        (Path(folder) / STATE).parent.mkdir(exist_ok=True)
+        registry = Registry(Path(folder))
+        for number, client in enumerate(("user", "command", "agent")):
+            registry.hello(object(), client, 100000 + number, [])
+        assert registry.claim("user", 100000, entry("b", ENDS))["ok"]
+        early, late = {"place": "1", "since": 1}, {"place": "2", "since": 2}
+        assert not registry.claim("command", 100001, entry("b", STOPS), early)["ok"]
+        assert not registry.claim("agent", 100002, entry("b"), late)["ok"]
+        assert registry.wanted("user")["who"] == ""  # nobody knows whether this program can be stopped
+        registry.release("user", "b")
+        assert not registry.claim("command", 100001, entry("b", STOPS), early)["ok"]  # it came first, but is a command
+        assert registry.claim("agent", 100002, entry("b"), late)["ok"]
+        registry.release("agent", "b")
+        registry.leave("agent", "2")
+        assert registry.claim("command", 100001, entry("b", STOPS), early)["ok"]
+        assert not registry.claim("agent", 100002, entry("b"))["ok"]
+        assert registry.wanted("command")["who"] == "x: y"
+        registry.release("command", "b")
+        assert registry.wanted("command")["who"] == ""
