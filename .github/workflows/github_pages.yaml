@@ -55,6 +55,7 @@ jobs:
           TAG: ${{ inputs.tag }}
         run: |
           cp scripts/add_results.py docs/tests/*.md docs/stylesheets/1_basic.css mcp/pipeline_runner/hw_ids.toml "$RUNNER_TEMP"
+          mkdir -p docs/tests/imgs  # there may be no pictures
           cp -r docs/tests/imgs "$RUNNER_TEMP/result_imgs"
           tag="${TAG:-$(git tag --list 'v*' --sort=-v:refname | head -n 1)}"
           git checkout --quiet --detach "refs/tags/$tag"

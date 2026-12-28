@@ -12,7 +12,7 @@ flowchart LR
     PC -->|SSH| S2["SERVER 2 <br/> its boards"]
     S1 --> R1["DB Branch <br/> db_result_00"]
     S2 --> R2["DB Branch <br/> db_result_01"]
-    R1 & R2 --> SITE["Results by Server"]
+    R1 & R2 --> SITE["All Servers"]
 
     classDef entry fill:#1c7ed633,stroke:#1c7ed6,stroke-width:2px
     classDef result fill:#2f9e4433,stroke:#2f9e44,stroke-width:2px
@@ -27,7 +27,7 @@ flowchart LR
     |---|---|
     | **Server** | Knows only its own boards. Servers do not talk to each other |
     | DB Branch | Each server writes its results onto a branch of its own, so two servers never disturb each other |
-    | Results by Server | This site collects all of them |
+    | All Servers | This site collects all of them |
 
 ## Choose a Server
 
@@ -56,7 +56,7 @@ flowchart LR
 | **Which one runs a test from GitHub?** | The one chosen in the form, see [Choose the Server](tools/repeat-tests.md#choose-the-server) |
 | How do I add one? | All steps are in [Add a Server](tools/repeat-tests.md#add-a-server) |
 | How do I move to a new one? | It takes the [saved settings](tests/remote-server.md#saved-settings) of the old one |
-| Where do I see their programs and boards? | [Results by Server](tests/remote-server.md) |
+| Where do I see their programs and boards? | [All Servers](tests/remote-server.md) |
 
 !!! warning "One board belongs to one server"
     The Main MCP of a server knows only its own devices. A board that is connected to two servers could be flashed by both at the same time.

@@ -10,7 +10,7 @@
     | Table | Which jobs | Listed twice |
     |---|---|---|
     | **[GitHub Issue](#github-issue)** | A request on GitHub has started it | No, never in Recent |
-    | **[Continuous Hardware](#continuous-hardware)** | Both kinds, because it shows the state today | Yes: the newest result of each version of a design on a server |
+    | **[Continuous Hardware](#continuous-hardware)** | Both kinds, because it counts all runs | Yes: it counts every job once more |
     | **[Recent Hardware](#recent-hardware)** | It was started on the server itself | No, never in GitHub Issue |
 
 ## GitHub Issue
@@ -29,16 +29,20 @@
 <br/>
 
 ??? info "About these jobs"
-    Started on the server itself, and published: `lnxdev-board-test run "DV-*" --publish`
+    Started on the server itself, and published:
 
-    **The two tables below repeat each other.** Recent has one row for each job, and Continuous one row for each version of a design on a server, with the newest of these jobs and how often it has run.
+    ```bash
+    lnxdev-board-test run "DV-*" --publish
+    ```
+
+    **The two tables below repeat each other.** Recent has one row for each job. Continuous only counts: how often each version of a design has run in all jobs, also in those of GitHub issues.
 
 ### Continuous Hardware
 
 <!-- continuous-table -->
 
 ??? info "About this table"
-    One row for each version of a design on a server, the newest first. The newest result of each test counts, also when an issue has asked for it. A failed cell leads to the job that has failed.
+    The statistics of all jobs: one row for each version of a design on a server. Each check shows how many of its tests have passed when they ran last, and **Execution Count** how often all tests of this design have run, also for GitHub issues. The ID leads to the newest result.
 
 ### Recent Hardware
 
@@ -64,7 +68,8 @@
     | **Simulation** | The circuit and its tracks, `DV-SIM-*` |
     | **RTL** | The logic of an FPGA, `DV-RTL-*` |
     | **Real Board (HIL)** | Tests with `hil` on a board that names this version in `hw_ids` of `devices.toml`. They count for every design in the board |
-    | **Server, DB Branch** | Where the job ran, with a link to the page of this server, and the report on the [DB Branch](index.md#db-branches) |
+    | **Execution Count** | How often all tests of this design have run, in all jobs together |
+    | **DB Branch** | Where the result is stored. Each server has its own branch: [All Servers](remote-server.md) shows which one |
     | **Log, JSON** | What the job has written, and its result for programs. `9 Logs` leads to the table with the log of each test |
     | `-` | There is no such test for this design, or it has not run yet |
 
@@ -73,7 +78,7 @@
     |---|---|
     | **[GitHub Issue](#github-issue)** | Started by a request on GitHub |
     | **[Local Hardware Result](#local-hardware-result)** | Started by a person or an AI agent, directly on the server |
-    | **[Continuous Hardware](#continuous-hardware)** | The state today: each board (`BOARD_ID`) with its designs (`HW_ID`) |
+    | **[Continuous Hardware](#continuous-hardware)** | **Statistics of all jobs**: how often each version of a design has run, and its latest result |
     | **[Recent Hardware](#recent-hardware)** | The latest 30 jobs |
 
 ??? info "DB Branch and server"

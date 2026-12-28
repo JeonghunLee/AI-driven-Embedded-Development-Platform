@@ -1,16 +1,16 @@
-# Results by Server
+# All Servers
 
 <br/>
 
-!!! abstract "Results by Server"
-    The Linux servers that did the work. Select a server to see **all its results**, then its software version, operating system, interfaces, equipment, and the tests and pipelines that it can run.
+!!! abstract "All Servers"
+    The Linux servers that did the work, and the **DB Branch** in which each one stores its results. Select a server to see all its results, then its version, operating system, boards, equipment, tests, and pipelines.
     Go Back to the [Execution Results](index.md) · [CI/CD Results](ci-cd-results.md) · [CT Results](pytest-results.md) · [Pipeline Results](pipeline-results.md) · [Patch Results](patch-results.md) · [Hardware Results](hardware-results.md)
 
 ## Servers
 
 <br/>
 
-<!-- result-tabs -->
+<!-- server-list -->
 
 ??? info "Terms"
     | Term | Meaning |
@@ -47,21 +47,7 @@
     | **Patch Results** | Patches of bugs that were found there, by `PATCH_ID` |
     | **Hardware Results** | Designs that were checked there, by `HW_ID` |
 
-    Each tab has the state today and the latest jobs. With several servers, **Change the server** is above the tabs.
-
-??? example "Screen: the page of a server"
-    Select a server in the list or in the menu.
-
-    ![Page of Server-JH with the software version as links, the tabs of its results, and the menu of the sections](imgs/server.png)
-
-    | On the screen | Select it to see |
-    |---|---|
-    | **`v0.17.0`** | The release that the server is based on |
-    | **`+ 18 commits`** | What was changed since this release |
-    | **`8a03740`** | Exactly the source that is installed |
-    | `described on` | When the server sent this page. Later changes are not in it |
-    | **Tabs** | The results of this server, one tab for each kind; every ID and date is a link, and **Log** and **JSON** show the details |
-    | **On this page**, on the right | The other sections: operating system, settings, boards, equipment, interfaces, tests, pipelines, and programs |
+    Each tab has the statistics of all jobs and the latest jobs. With several servers, **Change the server** is above the tabs.
 
 ## Settings of a Server
 
@@ -87,14 +73,25 @@ The page of each server has four sections for its settings, with the values that
 | **Setup Equipment** | `pytest.test_equipments.<name>.toml` | See [Test Equipment](../test-framework/test-equipment.md) |
 | **Setup Interface** | `devices.toml`: `serial`, `openocd`, `ssh`, and `power` of a board | See [Test Interfaces](../test-framework/test-interface.md) |
 
-After a change, run `lnxdev-config --server --publish`, so that the page shows it.
+After a change, run this on the server, so that the page shows it:
+
+```bash
+lnxdev-config --server --publish
+```
 
 !!! danger "Never on the page"
     Tokens, addresses, account names, serial numbers, and ports. The page shows only settings from a fixed list, so a new setting is not published by accident.
 
-## Manage Servers
+### Manage Servers
 
 <br/>
+
+Each server and the DB Branch in which it stores its results:
+
+<!-- db-list -->
+
+??? info "DB Branch"
+    A Git branch of this repository that only holds results. **Each server writes only into its own one**, so the DB Branch in a table of results also says which server did the work. After 1000 jobs, a server gets one more. See [DB Branches](index.md#db-branches).
 
 Nobody writes these pages. **Each server describes itself**, and sends this with every published result. The site then adds it to this list and to the menu, below **Results by Server**.
 
@@ -102,7 +99,7 @@ Nobody writes these pages. **Each server describes itself**, and sends this with
 flowchart LR
     A["Server-JH <br/> describes itself"] -->|server.json| DA[("db_result_00")]
     B["Next server <br/> describes itself"] -->|server.json| DB[("db_result_01")]
-    DA --> PAGE["REMOTE SERVER <br/> one row and one <br/> page for each"]
+    DA --> PAGE["All Servers <br/> one row and one <br/> page for each"]
     DB --> PAGE
 
     classDef entry fill:#1c7ed633,stroke:#1c7ed6,stroke-width:2px
@@ -115,14 +112,24 @@ flowchart LR
 
 | Goal | Do this on the server |
 |---|---|
-| **Add a server** | Give it a new name with `server = "Server-JH"` in `[db_branch]` of `server.toml`, then run `lnxdev-config --server --publish`. Add the name to all five forms, so that issues can choose it: all steps are in [Add a Server](../tools/repeat-tests.md#add-a-server) |
+| **Add a server** | Give it a new name with `server = "Server-JH"` in `[db_branch]` of `server.toml`, then send it with the command below. Add the name to all five forms, so that issues can choose it: all steps are in [Add a Server](../tools/repeat-tests.md#add-a-server) |
 | **Rename a server** | Change `server`, and write the old name into `former_names = ["server-a"]`. The site then shows the old results under the new name |
-| See what would be sent | `lnxdev-config --server` |
-| Update it at once, for example after an installation | `lnxdev-config --server --publish` |
 | Update it later | Nothing: the next published result does it |
-| Take the saved settings, for example after a new installation | `lnxdev-config --restore Server-JH`, see [Saved Settings](#saved-settings) |
+| Take the saved settings, for example after a new installation | See [Saved Settings](#saved-settings) |
 | Add a pipeline | Create its folder in `mcp/pipeline_runner` |
 | Add a board or an instrument | Add it to `mcp/configs`, for example with `lnxdev-config --write` |
+
+See what would be sent. This sends nothing:
+
+```bash
+lnxdev-config --server
+```
+
+Send it at once, for example after an installation or a new name:
+
+```bash
+lnxdev-config --server --publish
+```
 
 !!! warning "One name for each server"
     Two servers with the same name replace the description of each other. Without `former_names`, an old name stays in the list as a server of its own.
@@ -130,7 +137,7 @@ flowchart LR
 !!! danger "These pages can be public"
     Host names, IP addresses, account names, serial numbers, and ports are never sent. The names and descriptions of boards and instruments in `mcp/configs` are, and the [saved settings](#saved-settings), so do not write secrets there.
 
-## Saved Settings
+### Saved Settings
 
 <br/>
 

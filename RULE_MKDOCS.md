@@ -116,7 +116,9 @@ Every screen capture needs all of this:
 | Put a file over ~30 lines in `??? example` | Keeps the page short; the reader opens it only when needed |
 | In `docs/tests/`, close every explanation with `???`; only `abstract`, `warning`, and `danger` stay open | The reader comes for the results, and opens a box with a click on its title |
 | Begin a table of results with `Date, Total Time`, with the GitHub issue in the same cell if there is one, and sort it by this date | The newest result is what the reader looks for |
-| Put `Server, DB Branch` into one column, and `Log, JSON` into the last one | Fewer columns fit on the page, and the files are always in the same place |
+| Write a command that the reader types as a ```` ```bash ```` block, not in a sentence or a table | A block has a button to copy it |
+| Name only the `DB Branch`, not the server, and put `Log, JSON` into the last column | Each server has its own branch, and **All Servers** says which one. Fewer columns fit on the page |
+| Keep a table **Continuous** simple: Date, `BOARD_ID`, the ID, Mode, **Latest**, **Execution Count**, DB Branch | It is the statistics of all jobs. Only the ID leads to a result; logs and JSON are in the other tables |
 | In `docs/tests/`, the tables come first, and the explanations below them | The result must be visible without scrolling past a text |
 
 ---
