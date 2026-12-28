@@ -261,3 +261,14 @@ def test_the_cross_compilers_of_each_project(monkeypatch, tmp_path):
     assert "Not installed        esp-idf: lnxdev-cli install esp-idf" in text  # as on a new server: nothing there is wrong
     (tools / "board.toml").write_text("[paths]\n")
     assert "must only have lines" in config.load_pipelines()[1]["PL-B"] and "PL-A" in config.load_pipelines()[0]
+
+
+@pytest.mark.parametrize(("gpu", "expected"), [(False, NOT_POSSIBLE), (True, MISSING)])
+def test_nsight_is_only_asked_for_with_an_nvidia_gpu(tmp_path, monkeypatch, gpu, expected):
+    card = tmp_path / "nvidia0"
+    if gpu:
+        card.touch()
+    monkeypatch.setattr(checklist, "NVIDIA_GPU", (str(card),))
+    monkeypatch.setattr(checklist, "find", lambda name: None)
+    items = [item for item in checklist.ITEMS if item.name in ("nsys", "ncu")]
+    assert [checklist.check(item) for item in items] == [expected, expected]

@@ -112,6 +112,13 @@ def _kernel_has_usbmon() -> bool:
     return not modinfo or subprocess.run([modinfo, "usbmon"], stdin=subprocess.DEVNULL, capture_output=True, timeout=10).returncode == 0
 
 
+NVIDIA_GPU = ("/dev/nvidia0", "/usr/lib/wsl/lib/nvidia-smi", "/etc/nv_tegra_release")  # a graphics card, the driver of Windows seen from WSL, and a Jetson board
+
+
+def _nvidia_gpu() -> bool:
+    return any(Path(path).exists() for path in NVIDIA_GPU)
+
+
 def _any_device(test: Callable[[DeviceEntry], object]) -> Callable[[], bool]:
     def needed() -> bool:
         return any(map(test, load_config().devices.values()))
@@ -228,6 +235,8 @@ ITEMS = [  # the groups have the names and the order of the menu of the document
     Item("Profilers - Kernel", "bpftrace", "Small programs inside the kernel (eBPF); works only for root", "bpftrace", allowed=_is_root, permission=ONLY_ROOT),
     Item("Profilers - Kernel", "lttng", "Events that programs send (LTTng); as a graph: Trace Compass", "lttng-tools"),
     Item("Profilers - Kernel", "babeltrace2", "Read the events of LTTng", "babeltrace2"),
+    Item("Profilers - NVIDIA GPU", "nsys", "Nsight Systems, only for NVIDIA: when the CPU and the GPU work; draws a time line", how="Download: https://developer.nvidia.com/nsight-systems/get-started", possible=_nvidia_gpu),
+    Item("Profilers - NVIDIA GPU", "ncu", "Nsight Compute, only for NVIDIA: why one CUDA kernel is slow; as a graph: its window", how="Download: https://developer.nvidia.com/tools-overview/nsight-compute/get-started", possible=_nvidia_gpu),
 ]  # fmt: skip
 
 

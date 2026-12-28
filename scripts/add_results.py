@@ -820,7 +820,7 @@ PROGRAM_KINDS = [  # title, what they are for, and the use of each program
     ("PCB Tools", "Check a circuit board while it is still a file.", {"ngspice": "Simulates an analog circuit", "gerbv": "Shows the files for the factory", "kicad-cli": "Checks a design, and makes the files for the factory",
         "fasthenry": "Resistance and inductance of tracks", "fastcap": "Capacitance between tracks", "gnuradio-python": "GNU Radio: frequencies of a signal", "openems-python": "openEMS: fields of fast signals", "Xyce": "Simulates very large circuits"}),
     ("Profilers", "Find out where time and memory are spent.", {"perf": "Functions that need the processor", "time": "Time and memory of one program", "vmstat": "Load of the whole server", "iperf3": "Speed of the network", "gprof": "Time and calls of each function", "uftrace": "Exact time of each call of a function", "systemd-analyze": "What was slow when the server started",
-        "pidstat": "Which process loads the processor and the disk", "fio": "Speed of the disk", "cyclictest": "How late Linux reacts", "lttng": "Events that programs send"}),
+        "pidstat": "Which process loads the processor and the disk", "fio": "Speed of the disk", "cyclictest": "How late Linux reacts", "lttng": "Events that programs send", "nsys": "NVIDIA Nsight Systems: when the CPU and the GPU work", "ncu": "NVIDIA Nsight Compute: why one CUDA kernel is slow"}),
     ("Network", "Reach other computers, and look at the packets.", {
         "ssh": "Connection to other computers and boards", "ethtool": "State of a network connection", "tcpdump": "Records packets", "tshark": "Shows what is in the packets"}),
     ("Signals", "Measure signals, and look at them.", {

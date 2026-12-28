@@ -63,6 +63,8 @@ flowchart LR
 | **[Kernel Profilers](#kernel-profilers)** | **How late does Linux react in the worst case?** | [cyclictest](#cyclictest) |
 |  | **Which program ran when, and which interrupts came?** | [ftrace](#ftrace), [LTTng](#lttng) |
 |  | **How long did each program wait for a processor?** | [bpftrace](#bpftrace-ebpf) (eBPF) |
+| **[NVIDIA GPU Profilers](#nvidia-gpu-profilers)** | **Does the CPU wait for the GPU, or the GPU for the CPU?** | [Nsight Systems](#nsight-systems) |
+|  | **Why is one CUDA kernel slow?** | [Nsight Compute](#nsight-compute) |
 | **[Network Profilers](#network-profilers)** | **How fast is the network, and is something lost?** | [iperf3](#iperf3) |
 | **[Boot Profilers](#boot-profilers)** | **What is slow when the computer starts?** | [bootchart](#bootchart) |
 
@@ -432,6 +434,72 @@ Records events of the kernel and of your own app on one time line, also over a l
 | Without `root` | Only the events that your app sends |
 | Look at the whole trace | [Trace Compass](https://ahyuo79.blogspot.com/2019/10/trace-compass.html), post in Korean |
 | Packages | `lttng-tools`, `babeltrace2` |
+
+## NVIDIA GPU Profilers
+
+<br/>
+
+They look into a program that computes on a **GPU of NVIDIA**. The other profilers of this page see only the processor.
+
+!!! warning "Only for NVIDIA, and not tried yet"
+    They need an NVIDIA GPU that Linux can see: a server with such a card, or a Jetson board. The [checklist](../mcp-server.md#the-checklist) looks for it: without one, it says `not possible`.
+
+!!! example "The GPU of Server-JH"
+    | What | On 2026-12-29 | Nsight Systems needs |
+    |---|---|---|
+    | **GPU** | GeForce RTX 2060, of the Turing generation | Turing or newer: **fits** |
+    | **Driver of Windows** | 457.49, with CUDA 11.1 | CUDA 12.0 or newer: **too old** |
+    | GPU visible in WSL | No | Yes: it comes with a newer driver of Windows |
+
+    So this computer needs only a newer [driver from NVIDIA](https://www.nvidia.com/drivers/), installed **on Windows**. Never install a driver inside WSL. Look at yours with `nvidia-smi`, on Windows in PowerShell.
+
+!!! info "Terms"
+    | Term | Meaning |
+    |---|---|
+    | **GPU** | Graphics processor. It computes many equal things at the same time |
+    | **CUDA** | How a program uses a GPU of NVIDIA |
+    | **CUDA kernel** | A function that runs on the GPU. It has nothing to do with the Linux kernel |
+    | **Nsight** | The tools of NVIDIA to debug and measure such programs |
+
+| | Nsight Systems | Nsight Compute |
+|---|---|---|
+| **Command** | `nsys` | `ncu` |
+| **Shows** | The whole program on a time line: processor, GPU, and the copies between them | One CUDA kernel in detail: memory, and how well the GPU is used |
+| Program meanwhile | Almost full speed | Much slower, because it runs each kernel several times |
+| **Order** | **Begin with it** | Then the slowest kernel |
+| GPU | See the [requirements](https://docs.nvidia.com/nsight-systems/InstallationGuide/index.html) of your version | See the [supported GPUs](https://docs.nvidia.com/nsight-compute/ReleaseNotes/topics/gpu-support.html) of your version |
+
+### Nsight Systems
+
+| About | Details |
+|---|---|
+| **Install** | [Download](https://developer.nvidia.com/nsight-systems/get-started) from NVIDIA. For a Jetson board, take it from JetPack |
+| **Record** | `nsys profile -o app ./app` writes `app.nsys-rep` |
+| **Pipeline** | `step gpu nsys profile -o "$RUN_PREFIX-profiling-gpu" ./app` |
+| As text | `nsys stats app.nsys-rep` |
+| **As a graph** | Open the file in the program Nsight Systems on your PC |
+
+### Nsight Compute
+
+| About | Details |
+|---|---|
+| **Install** | [Download](https://developer.nvidia.com/tools-overview/nsight-compute/get-started) from NVIDIA |
+| **Record** | `ncu -o app ./app` writes `app.ncu-rep` |
+| **Pipeline** | `step kernels ncu -o "$RUN_PREFIX-profiling-kernels" ./app` |
+| As text | `ncu --import app.ncu-rep` |
+| **As a graph** | Open the file in the program Nsight Compute on your PC |
+
+!!! tip "Debug CUDA in VS Code"
+    The extension **Nsight Visual Studio Code Edition** (`nvidia.nsight-vscode-edition`) stops a CUDA program at a line of its source. It does not measure.
+
+!!! info "Blog, in Korean: Nsight"
+    | Post | Topic |
+    |---|---|
+    | [NVIDIA Nsight Tools (Jetpack 4.2)](https://ahyuo79.blogspot.com/2019/05/nvidia-nsight-tools-jetpack-42.html) | Nsight with a Jetson board |
+    | [Nvidia 개발환경-Nsight Tools (JetPack 3.3)](https://ahyuo79.blogspot.com/2019/01/nvidia-nsight-tools-jetpack-33.html) | The same with an older JetPack |
+    | [Nsight Eclipse Edition](https://ahyuo79.blogspot.com/2019/07/nsight-eclipse-edition.html) | Nsight in Eclipse |
+
+    All posts: [IDE-Nsight](https://ahyuo79.blogspot.com/search/label/IDE-Nsight)
 
 ## Network Profilers
 

@@ -395,9 +395,9 @@ Run them in the VS Code window **on the server**, in which `~/workspace` is open
 | **4** | `Setup-1: Checklist` again | Shows what is left, such as [a way of its own](#a-way-of-its-own) | `lnxdev-cli config --check` |
 
 !!! example "Screen: the checklist of a server"
-    The programs, designs, and permissions of a server in WSL. Everything is installed. `usbmon` is not possible in WSL, `cyclictest` waits for your [permission](#permissions), and `trace-cmd` and `bpftrace` work only for root. The colors were added for this page. The list goes on with [the devices](#settings-and-devices).
+    The programs, designs, and permissions of a server in WSL. Everything is installed. `usbmon` is not possible in WSL, `nsys` and `ncu` need an NVIDIA GPU that Linux can see, `cyclictest` waits for your [permission](#permissions), and `trace-cmd` and `bpftrace` work only for root. The colors were added for this page. The list goes on with [the devices](#settings-and-devices).
 
-    ![Checklist with 59 entries in 16 groups: cyclictest, trace-cmd, and bpftrace have no permission, usbmon is not possible, all others are OK](imgs/setup_checklist.png)
+    ![Checklist with 61 entries in 17 groups: cyclictest, trace-cmd, and bpftrace have no permission, usbmon and the two for an NVIDIA GPU are not possible, all others are OK](imgs/setup_checklist.png)
 
     | On the screen | Meaning |
     |---|---|
@@ -411,7 +411,7 @@ Run them in the VS Code window **on the server**, in which `~/workspace` is open
     An example of a new server. Each part tells you what to do:
 
     ```text
-    52 of 59 are ready or not needed.
+    54 of 61 are ready or not needed.
 
     Automatic: the task "Setup-2: Install Missing Tools" in the window on the server, or lnxdev-cli config --check --install
       gdb ngspice kicad
@@ -493,7 +493,7 @@ Boards in the settings
 | **`MISSING`** | It is not installed | See below the list how to get it |
 | **`NO PERMISSION`** | It is installed, but this account may not use it | Decide yourself: choose it by its number in `Setup-2: Install Missing Tools`, or type the command at the end of the list |
 | `not needed` | It is not installed, and nothing in the settings uses it | Nothing. For the Digilent programs, the links are below the list |
-| `not possible` | The kernel of this server does not have it, such as `usbmon` in WSL | Use a server with Linux and without WSL |
+| `not possible` | This server does not have what it needs, such as `usbmon` in the kernel of WSL, or an NVIDIA GPU for `nsys` | For `usbmon`, use a server with Linux and without WSL. For `nsys`, see [NVIDIA GPU Profilers](test-framework/profiler.md#nvidia-gpu-profilers) |
 
 !!! warning "Permissions are never set automatically"
     Some of them let every user of the server see all network packets or USB transfers. So `Setup-2: Install Missing Tools` gives a permission only if you choose its number. Enter alone never does.
@@ -600,6 +600,8 @@ Numbers such as "1 3", Enter for 1 to 2, 0 for nothing:
 | ESP-IDF | When an ESP32 is in your [settings](workspace-structure.md#automate-a-board), also a virtual one |
 | Wi-Fi sniffer, GNU Radio, openEMS, Xyce | Never: choose its number |
 
+`nsys` and `ncu` are only for an NVIDIA GPU. The checklist looks for the GPU: without one that Linux can see, they are `not possible`. With one, they are `MISSING` until you install them from the page of NVIDIA, see [NVIDIA GPU Profilers](test-framework/profiler.md#nvidia-gpu-profilers).
+
 The Wi-Fi sniffer brings only the source of its firmware. Writing it to the ESP32-S3 replaces the firmware there, so you do that yourself.
 
 <!-- tools:own -->
@@ -622,6 +624,8 @@ The Wi-Fi sniffer brings only the source of its firmware. Writing it to the ESP3
 |  | `ESP32-S3 design` | Board of Espressif to start an own one from, for the tests of PL-PCB-ESP32S3 | `lnxdev-cli install boards` |
 | **Test Equipment** | `wifisniffer` | Record the Wi-Fi of a board with an ESP32-S3; the file opens in Wireshark | `lnxdev-cli install wifi-sniffer` |
 | **Test Tools - Tools** | `usbmon` | Record USB transfers, the kernel must have it; the file opens in Wireshark | `sudo modprobe usbmon` |
+| **Profilers - NVIDIA GPU** | `nsys` | Nsight Systems, only for NVIDIA: when the CPU and the GPU work; draws a time line | Download: https://developer.nvidia.com/nsight-systems/get-started |
+|  | `ncu` | Nsight Compute, only for NVIDIA: why one CUDA kernel is slow; as a graph: its window | Download: https://developer.nvidia.com/tools-overview/nsight-compute/get-started |
 
 <!-- /tools:own -->
 
@@ -703,6 +707,7 @@ The report says in words what was found. To look at everything yourself, open th
 | `callgrind` | **KCachegrind** | Open the file of the job |
 | `ftrace` | **KernelShark** | Open the file of the job |
 | `lttng` | **Trace Compass** | Open the folder of the recording |
+| `nsys`, `ncu` | **Nsight Systems**, **Nsight Compute** | Open the `.nsys-rep` or `.ncu-rep` file on your PC, see [NVIDIA GPU Profilers](test-framework/profiler.md#nvidia-gpu-profilers) |
 | `systemd-analyze`, `cyclictest` | VS Code or a browser | The tests save an `.svg` picture |
 | `gdb-multiarch`, `openocd` | **Run and Debug** in VS Code | Press ++f5++, see [Debug in VS Code](vscode-debug.md#debug-a-board) |
 | `git` | **Source Control** in VS Code | Press ++ctrl+shift+g++ |
@@ -715,7 +720,7 @@ The report says in words what was found. To look at everything yourself, open th
     | **Perfetto** | Shows each call of a function on a time line |
 
 !!! note "What was checked"
-    On 2026-12-29 `perf`, `uftrace`, `callgrind`, and `systemd-analyze` wrote these files on Server-JH. The windows of VaporView, speedscope, Perfetto, KCachegrind, KernelShark, and Trace Compass were not opened.
+    On 2026-12-29 `perf`, `uftrace`, `callgrind`, and `systemd-analyze` wrote these files on Server-JH. The windows of VaporView, speedscope, Perfetto, KCachegrind, KernelShark, Trace Compass, and Nsight were not opened.
 
 !!! warning "Do not open the serial port in VS Code"
     An extension such as Serial Monitor opens the port without asking the Main MCP. Another job could then lose data. Use [`lnxdev-cli use`](tools/device-locks.md) for it.

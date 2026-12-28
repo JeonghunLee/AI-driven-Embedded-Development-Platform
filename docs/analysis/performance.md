@@ -59,6 +59,7 @@ A **profiler** measures where the time or the memory goes. Begin with the first 
 | [cyclictest](../test-framework/profiler.md#cyclictest) | How late Linux reacts | The test | `CT-PROFILE-010` | No: it needs a permission |
 | [ftrace](../test-framework/profiler.md#ftrace), [bpftrace](../test-framework/profiler.md#bpftrace-ebpf) | What the kernel did, and who waited | `--with ftrace`, `--with bpftrace` | - | **Yes**, only as `root` |
 | [LTTng](../test-framework/profiler.md#lttng) | Events over a long time | `--with lttng` | - | **Yes**, only events of a program |
+| [Nsight Systems, Nsight Compute](../test-framework/profiler.md#nvidia-gpu-profilers) | What an NVIDIA GPU does | By hand, or as the command of a step | - | No: the driver on Server-JH is too old |
 | **[iperf3](../test-framework/profiler.md#iperf3)** | Speed of the network, and lost packets | The test | `CT-PROFILE-007`, `CT-PROFILE-008` | **Yes**, inside the server |
 | [bootchart](../test-framework/profiler.md#bootchart) | What is slow at the start | The test | `CT-PROFILE-009` | **Yes**, on the server |
 
