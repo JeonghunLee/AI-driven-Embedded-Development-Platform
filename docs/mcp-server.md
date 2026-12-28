@@ -602,6 +602,7 @@ The Wi-Fi sniffer brings only the source of its firmware. Writing it to the ESP3
 | Group | Program | What you need it for | How |
 |---|---|---|---|
 | **Base** | `pandoc` | Reports as Word and other files | `lnxdev-cli report install` |
+| **Virtual board** | `Linux for ARM64` | Virtual board with Linux, for PL-Sim-Linux | `lnxdev-cli install linux-board` |
 | **ESP32** | `idf.py` | Build, flash, and debug an ESP32, also the virtual one | `lnxdev-cli install esp-idf` |
 |  | `wifisniffer` | Firmware for an ESP32-S3 that listens to the Wi-Fi of a board | `lnxdev-cli install wifi-sniffer` |
 | **Test tools** | `usbmon` | USB transfers; the kernel must have it | `sudo modprobe usbmon` |
