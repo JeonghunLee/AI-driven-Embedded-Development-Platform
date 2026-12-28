@@ -1,0 +1,10 @@
+CT-SALEAE-003, mock: PASS after 0 s, ended 2026-12-29 00:20:24
+
+--- Steps of the test ---
+PASS Bytes are decoded
+PASS No byte has an error
+
+--- Values ---
+decoded_rows = 6
+errors = 0
+text = tick

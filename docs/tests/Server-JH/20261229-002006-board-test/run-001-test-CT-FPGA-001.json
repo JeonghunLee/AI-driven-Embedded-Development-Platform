@@ -1,0 +1,27 @@
+{
+  "run_id": "20261229-002006-board-test",
+  "server": "Server-JH",
+  "test_id": "CT-FPGA-001",
+  "status": "PASS",
+  "mode": "mock",
+  "seconds": 0.0,
+  "category": "functional",
+  "fixture_id": "FIXTURE-004",
+  "ended": "2026-12-29T00:20:10+09:00",
+  "interfaces": [
+    "USB-JTAG"
+  ],
+  "equipments": [
+    "FPGA"
+  ],
+  "tools": [],
+  "metrics": {
+    "jtag_bytes": 4,
+    "integrity_error": 0.0
+  },
+  "statistics": {
+    "programmed_image": "ct_bitstream.bit"
+  },
+  "sub_tests": [],
+  "log": "run-001-test-CT-FPGA-001.log"
+}

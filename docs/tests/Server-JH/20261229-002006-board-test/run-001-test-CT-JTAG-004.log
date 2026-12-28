@@ -1,0 +1,11 @@
+CT-JTAG-004, mock: PASS after 0.002 s, ended 2026-12-29 00:20:16
+
+--- Steps of the test ---
+PASS Pattern zeros
+PASS Pattern ones
+PASS Pattern single bits
+PASS Pattern random
+
+--- Values ---
+words = 1024
+wrong_words = 0

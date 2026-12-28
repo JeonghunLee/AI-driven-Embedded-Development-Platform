@@ -1,0 +1,12 @@
+CT-ESP32-005, mock: PASS after 0 s, ended 2026-12-29 00:20:10
+
+--- Steps of the test ---
+PASS The task work needs a quarter
+PASS Both processors have time left
+
+--- Values ---
+main_percent = 0.1
+echo_percent = 0.2
+work_percent = 25.0
+IDLE0_percent = 99.0
+IDLE1_percent = 74.8

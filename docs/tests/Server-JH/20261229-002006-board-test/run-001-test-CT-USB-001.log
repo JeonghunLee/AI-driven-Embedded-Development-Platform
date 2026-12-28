@@ -1,0 +1,10 @@
+CT-USB-001, mock: PASS after 0 s, ended 2026-12-29 00:20:10
+
+--- Values ---
+bytes_transferred = 256
+packet_count = 4
+max_packet_size = 64
+bus_voltage = 5.0
+integrity_error = 0.0
+endpoint = 1
+transfer_count = 1

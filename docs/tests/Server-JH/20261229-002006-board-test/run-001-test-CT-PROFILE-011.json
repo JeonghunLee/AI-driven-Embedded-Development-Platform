@@ -1,0 +1,34 @@
+{
+  "run_id": "20261229-002006-board-test",
+  "server": "Server-JH",
+  "test_id": "CT-PROFILE-011",
+  "status": "PASS",
+  "mode": "mock",
+  "seconds": 4.481,
+  "category": "timing",
+  "fixture_id": "",
+  "ended": "2026-12-29T00:20:20+09:00",
+  "interfaces": [],
+  "equipments": [],
+  "tools": [
+    "fio"
+  ],
+  "metrics": {
+    "write_mb_per_s": 1449.779404,
+    "read_operations_per_s": 5885.057471,
+    "read_average_us": 168.325183509,
+    "read_slowest_us": 2438.027
+  },
+  "statistics": {},
+  "sub_tests": [
+    {
+      "name": "Writes at least 10 MB/s",
+      "status": "PASS"
+    },
+    {
+      "name": "Reads at least 100 blocks per second",
+      "status": "PASS"
+    }
+  ],
+  "log": "run-001-test-CT-PROFILE-011.log"
+}

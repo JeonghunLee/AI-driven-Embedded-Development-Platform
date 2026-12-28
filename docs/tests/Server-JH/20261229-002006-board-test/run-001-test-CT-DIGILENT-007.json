@@ -1,0 +1,41 @@
+{
+  "run_id": "20261229-002006-board-test",
+  "server": "Server-JH",
+  "test_id": "CT-DIGILENT-007",
+  "status": "PASS",
+  "mode": "mock",
+  "seconds": 0.02,
+  "category": "functional",
+  "fixture_id": "FIXTURE-027",
+  "ended": "2026-12-29T00:20:10+09:00",
+  "interfaces": [],
+  "equipments": [
+    "Digilent"
+  ],
+  "tools": [],
+  "metrics": {
+    "dc_v": 0.5,
+    "ac_rms_v": 0.7071096096080155,
+    "true_rms_v": 0.8660277131824362
+  },
+  "statistics": {
+    "wiring": "W1 to 1+, GND to 1-"
+  },
+  "sub_tests": [
+    {
+      "name": "DC",
+      "status": "PASS",
+      "capture": "run-001-test-CT-DIGILENT-007-1.svg",
+      "waveform": "run-001-test-CT-DIGILENT-007-1.vcd"
+    },
+    {
+      "name": "AC RMS",
+      "status": "PASS"
+    },
+    {
+      "name": "True RMS",
+      "status": "PASS"
+    }
+  ],
+  "log": "run-001-test-CT-DIGILENT-007.log"
+}

@@ -5,7 +5,9 @@ pipelines_dir = "{mcp}/pipeline_runner"
 
 [folders]
 workspace = "~/workspace"
-project = "{workspace}/project-main"
+target_projects = "{workspace}/target_projects"
+project = "{target_projects}/hello"
+target_tools = "{workspace}/target_tools"
 result = "{workspace}/result"
 mcp = "{workspace}/mcp"
 programs = "~/.local/bin"

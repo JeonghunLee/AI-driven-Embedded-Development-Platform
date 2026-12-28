@@ -1,0 +1,32 @@
+{
+  "run_id": "20261229-002006-board-test",
+  "server": "Server-JH",
+  "test_id": "CT-DIGILENT-021",
+  "status": "PASS",
+  "mode": "mock",
+  "seconds": 0.01,
+  "category": "timing",
+  "fixture_id": "FIXTURE-028",
+  "ended": "2026-12-29T00:20:10+09:00",
+  "interfaces": [],
+  "equipments": [
+    "Digilent"
+  ],
+  "tools": [],
+  "metrics": {
+    "dio0_duty": 0.1,
+    "dio1_duty": 0.25,
+    "dio2_duty": 0.75,
+    "dio3_duty": 0.9
+  },
+  "statistics": {},
+  "sub_tests": [
+    {
+      "name": "PWM",
+      "status": "PASS",
+      "capture": "run-001-test-CT-DIGILENT-021-1.svg",
+      "waveform": "run-001-test-CT-DIGILENT-021-1.vcd"
+    }
+  ],
+  "log": "run-001-test-CT-DIGILENT-021.log"
+}

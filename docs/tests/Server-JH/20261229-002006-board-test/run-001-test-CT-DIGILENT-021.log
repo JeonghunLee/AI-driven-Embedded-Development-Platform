@@ -1,0 +1,10 @@
+CT-DIGILENT-021, mock: PASS after 0.01 s, ended 2026-12-29 00:20:10
+
+--- Steps of the test ---
+PASS PWM
+
+--- Values ---
+dio0_duty = 0.1
+dio1_duty = 0.25
+dio2_duty = 0.75
+dio3_duty = 0.9

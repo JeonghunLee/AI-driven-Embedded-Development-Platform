@@ -1,0 +1,7 @@
+CT-FTDI-001, mock: PASS after 0.118 s, ended 2026-12-29 00:20:13
+
+--- Values ---
+channels = 2
+bytes_per_channel = 1024
+integrity_error = 0.0
+channel_names = FT2232H A, FT2232H B

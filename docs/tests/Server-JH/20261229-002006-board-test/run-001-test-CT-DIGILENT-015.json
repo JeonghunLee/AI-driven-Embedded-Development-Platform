@@ -1,0 +1,41 @@
+{
+  "run_id": "20261229-002006-board-test",
+  "server": "Server-JH",
+  "test_id": "CT-DIGILENT-015",
+  "status": "PASS",
+  "mode": "mock",
+  "seconds": 0.032,
+  "category": "functional",
+  "fixture_id": "FIXTURE-027",
+  "ended": "2026-12-29T00:20:10+09:00",
+  "interfaces": [],
+  "equipments": [
+    "Digilent"
+  ],
+  "tools": [],
+  "metrics": {
+    "level_100hz_v": 0.9999999999999972,
+    "level_1000hz_v": 0.9999999999999982,
+    "level_10000hz_v": 0.9999999999999969,
+    "level_100000hz_v": 0.999999999999998,
+    "gain_100hz": 1.0,
+    "gain_1000hz": 1.0,
+    "gain_10000hz": 1.0,
+    "gain_100000hz": 1.0
+  },
+  "statistics": {
+    "wiring": "W1 to 1+ and 2+, GND to 1- and 2-"
+  },
+  "sub_tests": [
+    {
+      "name": "Input level",
+      "status": "PASS",
+      "capture": "run-001-test-CT-DIGILENT-015-1.svg"
+    },
+    {
+      "name": "Flat gain",
+      "status": "PASS"
+    }
+  ],
+  "log": "run-001-test-CT-DIGILENT-015.log"
+}

@@ -1,0 +1,7 @@
+CT-DIGILENT-026, mock: PASS after 0.004 s, ended 2026-12-29 00:20:10
+
+--- Steps of the test ---
+PASS Trigger position
+
+--- Values ---
+trigger_error_samples = 0

@@ -1,8 +1,8 @@
 {
   "server": "Server-JH",
   "former_names": "",
-  "version": "v0.20.0 + 12 commits (c785c7e)",
-  "updated": "2026-12-28 22:35",
+  "version": "v0.20.0 + 52 commits (3edcef11)",
+  "updated": "2026-12-29 00:20",
   "system": [
     [
       "OS",
@@ -26,13 +26,13 @@
     ],
     [
       "Disk",
-      "1007 GiB, 904 GiB free"
+      "1007 GiB, 903 GiB free"
     ]
   ],
   "software": [
     [
       "Version of this software",
-      "v0.20.0 + 12 commits (c785c7e)"
+      "v0.20.0 + 52 commits (3edcef11)"
     ],
     [
       "Tests from GitHub issues",
@@ -211,8 +211,8 @@
     [
       "PCB tools",
       "openems-python",
-      "-",
-      "Not installed"
+      "3.12.15",
+      "Installed"
     ],
     [
       "PCB tools",

@@ -1,0 +1,6 @@
+CT-ESP32-006, mock: PASS after 0 s, ended 2026-12-29 00:20:10
+
+--- Steps of the test ---
+PASS 5 ms between two letters
+PASS 30 ms between two letters
+PASS 100 ms between two letters

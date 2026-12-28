@@ -1,0 +1,17 @@
+CT-BRIDGE-001, mock: PASS after 0 s, ended 2026-12-29 00:20:10
+
+--- Values ---
+uart_expected_baudrate = 921600
+uart_measured_baudrate = 921596.667
+uart_error = 3.6168981481902543e-06
+uart_jitter = 0.00021701388888888888
+usb_bytes_transferred = 128
+usb_packet_count = 2
+usb_max_packet_size = 64
+usb_bus_voltage = 5.0
+usb_integrity_error = 0.0
+uart_mean = 921596.6666666666
+uart_median = 921602.5
+uart_min = 921490.0
+uart_max = 921690.0
+uart_stddev = 67.55656066503748

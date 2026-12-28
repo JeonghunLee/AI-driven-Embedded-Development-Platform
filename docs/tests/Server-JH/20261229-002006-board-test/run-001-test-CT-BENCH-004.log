@@ -1,0 +1,8 @@
+CT-BENCH-004, mock: PASS after 0.001 s, ended 2026-12-29 00:20:10
+
+--- Steps of the test ---
+PASS Analog signals after power on
+
+--- Values ---
+A0_min = 0.0
+A0_max = 3.3

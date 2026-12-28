@@ -1,0 +1,8 @@
+CT-PROFILE-007, mock: PASS after 2.01 s, ended 2026-12-29 00:20:22
+
+--- Steps of the test ---
+PASS Faster than a cable of 1 Gbit/s
+
+--- Values ---
+mbit_per_s = 6921.689765717881
+repeated_packets = 0

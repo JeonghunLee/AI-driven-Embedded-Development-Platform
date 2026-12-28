@@ -1,0 +1,10 @@
+CT-FTDI-014, mock: PASS after 0.091 s, ended 2026-12-29 00:20:13
+
+--- Steps of the test ---
+PASS Bus idle
+PASS Bus idle after the scan
+PASS Scan
+
+--- Values ---
+devices = 0
+addresses = None

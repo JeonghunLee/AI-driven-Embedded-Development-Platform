@@ -1,0 +1,7 @@
+CT-DIGILENT-022, mock: PASS after 0.005 s, ended 2026-12-29 00:20:10
+
+--- Steps of the test ---
+PASS Phase
+
+--- Values ---
+phase_deg = 90.0

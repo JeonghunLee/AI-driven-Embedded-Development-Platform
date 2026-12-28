@@ -1,0 +1,9 @@
+CT-DIGILENT-024, mock: PASS after 0.004 s, ended 2026-12-29 00:20:10
+
+--- Steps of the test ---
+PASS 100 Hz
+
+--- Values ---
+frequency_hz = 100.0
+duty = 0.5
+sample_rate = 50000.0

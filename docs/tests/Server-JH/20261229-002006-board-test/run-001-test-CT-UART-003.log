@@ -1,0 +1,10 @@
+CT-UART-003, mock: PASS after 0 s, ended 2026-12-29 00:20:08
+
+--- Steps of the test ---
+PASS Every tick arrives
+PASS No tick is missing
+PASS One second between two ticks
+
+--- Values ---
+period_ms = 1000.0
+jitter_ms = 0.0

@@ -1,0 +1,29 @@
+{
+  "run_id": "20261229-002006-board-test",
+  "server": "Server-JH",
+  "test_id": "CT-DIGILENT-022",
+  "status": "PASS",
+  "mode": "mock",
+  "seconds": 0.005,
+  "category": "timing",
+  "fixture_id": "FIXTURE-028",
+  "ended": "2026-12-29T00:20:10+09:00",
+  "interfaces": [],
+  "equipments": [
+    "Digilent"
+  ],
+  "tools": [],
+  "metrics": {
+    "phase_deg": 90.0
+  },
+  "statistics": {},
+  "sub_tests": [
+    {
+      "name": "Phase",
+      "status": "PASS",
+      "capture": "run-001-test-CT-DIGILENT-022-1.svg",
+      "waveform": "run-001-test-CT-DIGILENT-022-1.vcd"
+    }
+  ],
+  "log": "run-001-test-CT-DIGILENT-022.log"
+}

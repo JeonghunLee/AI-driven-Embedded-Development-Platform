@@ -1,0 +1,16 @@
+CT-ESP32-008, mock: PASS after 0 s, ended 2026-12-29 00:20:10
+
+--- Steps of the test ---
+PASS All transfers were made
+PASS Right data in both directions at 0.1 MHz
+PASS Right data in both directions at 1 MHz
+PASS Right data in both directions at 4 MHz
+
+--- Values ---
+transfers = 60
+wrong_out_100k = 0
+wrong_in_100k = 0
+wrong_out_1m = 0
+wrong_in_1m = 0
+wrong_out_4m = 0
+wrong_in_4m = 0

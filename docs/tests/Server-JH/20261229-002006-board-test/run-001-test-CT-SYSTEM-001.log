@@ -1,0 +1,11 @@
+CT-SYSTEM-001, mock: PASS after 0 s, ended 2026-12-29 00:20:10
+
+--- Values ---
+links_checked = 4
+uart_error = 3.6168981481902543e-06
+uart_jitter = 0.00021701388888888888
+usb_bus_voltage = 5.0
+network_latency_ms = 1.25
+integrity_error = 0.0
+programmed_image = system_test.bit
+links = uart, usb, network, jtag
