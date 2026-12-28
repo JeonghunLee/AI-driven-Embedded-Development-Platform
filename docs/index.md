@@ -13,7 +13,7 @@
 The **AI-driven Embedded Development Platform** is a Linux server that gives AI agents boards, instruments, and pipelines over MCP. It is the **upgrade of AI-driven-CI-CT**: the same tests, now on a server that several AI agents share.
 
 ??? note "The earlier name"
-    Until v0.18.0 this project was called *MCP-based Linux Development Server*. Links to its repository still work; links to its old site do not.
+    Until v0.18.0 this project was called *MCP-based Linux Development Server*. Links to its repository, its files, and its releases still work. Links to a single issue and to the old site do not: put the new name into the address.
 
 ### First: AI-driven-CI-CT
 
