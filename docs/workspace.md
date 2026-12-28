@@ -60,7 +60,7 @@ ls ~/workspace ~/workspace/mcp ~/workspace/target_projects ~/workspace/target_to
 | **`mcp/configs/`** | Your settings: `devices.toml` for the boards, `server.toml` for the server, and one file for each kind of instrument | Virtual boards; [add your own](workspace-structure.md#automate-a-board) |
 | `mcp/pipeline_runner/` | One folder for each [pipeline](tools/pipeline.md) | Those of the repository |
 | `mcp/pytest/` | The [tests of the boards](pytest_framework.md) | Those of the repository |
-| **`target_tools/`** | The [cross compilers](toolchains.md) for your boards, one folder for each | `hello.toml` and `esp32.toml` with the paths for these projects, and `esp-idf` if you chose it |
+| **`target_tools/`** | The [cross compilers](toolchains.md) for your boards, one folder for each, and `<PROJECT>.toml` with their paths | `hello.toml` and `esp32.toml` with the paths for these projects, and `esp-idf` with `esp-idf-tools` if you chose it |
 | `mcp/tools/` | All other programs, such as the KiCad libraries | What you chose in [Install Tools](mcp-server.md#install-tools) |
 | `mcp/main_mcp/`, `mcp/sub_mcp/` | Files of the running MCPs. Do not change them | Their logs |
 | `result/` | [One folder for each board](tests/index.md), and in it one for each run | Empty until the first run |
@@ -80,6 +80,7 @@ Every folder down to the last level is in [Workspace Structure](workspace-struct
 | **The Main MCP runs** | [`lnxdev-cli status`](specification/cli.md#one-command), task `CLI: Status` | `The Main MCP is running` |
 | Your boards are registered | The same | A line `Target Board MCP` for each board, without `error` |
 | It starts again by itself | `lnxdev-cli server state` | `active (running)`, and `enabled` |
+| **The cross compilers are there** | The same as the next line, part `Cross compilers of the projects` | `Found` for each one |
 | **The programs are there** | `lnxdev-cli config --check`, task [`Setup-1: Checklist`](mcp-server.md#the-checklist) | `OK` for what you need, and `Connected` for your devices |
 | Your projects are in Git | `lnxdev-cli project state`, task `Project: State` | A commit for each project. `hello` is not in Git at first |
 

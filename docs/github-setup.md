@@ -38,7 +38,7 @@ flowchart LR
     | In the picture | Meaning |
     |---|---|
     | **Token** | The key of the server for GitHub. It is a file on the server, never in Git |
-    | Issues | The server reads the labels, and answers in a comment |
+    | Issues | The server reads the [labels](tools/issue-labels.md), and answers in a comment |
     | Contents | The server pushes the results onto its DB Branch |
     | cron | Looks for new issues. GitHub never connects to your server |
 
@@ -195,7 +195,7 @@ The server uses it for these five things, and nothing else:
 
 | When | What it does on GitHub | Permission |
 |---|---|---|
-| Every 10 minutes | Looks for issues with the label `test:start` | Issues: read |
+| Every 10 minutes | Looks for issues with the label `test:start`, and for [requests of the owner without labels](tools/issue-labels.md#why-labels) | Issues: read |
 | A test starts and ends | Changes the label to `test:running`, then to `test:passed`, `test:failed`, or `test:error` | **Issues: write** |
 | The test has ended | Writes the result as a comment | **Issues: write** |
 | The report is ready | Pushes it to the [DB Branch](tests/index.md#db-branches) | **Contents: write** |
@@ -239,7 +239,7 @@ So give it only the two permissions and an expiration date. Without `[db_branch]
 | Add `test:start`, which **starts a test on your server** | No | Yes, as themselves | Yes, **in your name** |
 | Change files of the repository | No | Yes, as themselves | Yes, **in your name**, if it has **Contents** |
 
-**An issue of the owner starts by itself**: if it is made with one of the forms, GitHub adds the label. An issue of anybody else starts nothing until a maintainer adds it. With the label, the server runs only what [`[issues]`](#server) allows. With `hil = true`, that can also be your real board.
+**An issue of the owner starts by itself**: if it is made with one of the forms, GitHub adds the label. If GitHub Actions is off or has failed, the server [reads the form itself](tools/issue-labels.md#why-labels). An issue of anybody else starts nothing until a maintainer adds it. With the label, the server runs only what [`[issues]`](#server) allows. With `hil = true`, that can also be your real board.
 
 !!! danger "Do not give your token to another person"
     Everything that they do has your name, and it works until the token expires or you [delete it](#delete-the-token).
