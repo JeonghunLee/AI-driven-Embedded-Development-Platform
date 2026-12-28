@@ -29,15 +29,15 @@ def install(tmp_path):
     for command in (["init", "-q"], ["add", "."], ["commit", "-qm", "test"]):
         subprocess.run([*git, *command], check=True)
     # Like ssh, it passes one line to the shell of the server.
-    (programs / "ssh").write_text(f'#!/bin/sh\n[ "$1" = me@server ] || exit 9\nshift\nHOME={home} exec sh -c "$*"\n')
+    (programs / "ssh").write_text(f'#!/bin/sh\n[ "$1" != -t ] || shift\n[ "$1" = me@server ] || exit 9\nshift\nHOME={home} exec sh -c "$*"\n')
     (programs / "ssh").chmod(0o755)
     cache = subprocess.run([sys.executable, "-m", "pip", "cache", "dir"], capture_output=True, text=True).stdout.strip()
     environment = {key: value for key, value in os.environ.items() if key != "LNXDEV_MCP_CONFIG"}
     environment |= {"PATH": f"{programs}:{os.environ['PATH']}", "PIP_CACHE_DIR": cache or str(tmp_path / "cache")}
 
-    def run(*arguments):
+    def run(*arguments, stdin=subprocess.DEVNULL):
         command = [sys.executable, str(repository / "scripts" / "install_server.py"), *arguments]
-        return subprocess.run(command, env=environment, capture_output=True, text=True, timeout=180)
+        return subprocess.run(command, env=environment, stdin=stdin, capture_output=True, text=True, timeout=180)
 
     return run, home
 
@@ -137,3 +137,19 @@ def test_agents_find_the_skill_of_the_settings():
         text = (root / folder / "skills/make-configs/SKILL.md").read_text(encoding="utf-8")
         assert text.split("---\n")[1] == head and "`mcp/configs/SKILL.md`" in text
     assert "| `make-configs`: " in (root / "AGENTS.md").read_text(encoding="utf-8")
+
+
+def test_the_tools_are_part_of_the_installation(install):
+    """In a terminal, one task does all: it asks which tools to install. Without one, for example for an AI agent, nothing waits for an answer."""
+    run, _ = install
+    keyboard, terminal = os.openpty()
+    try:
+        os.write(keyboard, b"0\n")
+        done = run("me@server", "--no-service", stdin=terminal)
+    finally:
+        os.close(keyboard)
+        os.close(terminal)
+    assert done.returncode == 0, done.stdout + done.stderr
+    assert "What shall be installed?" in done.stdout and "Nothing" in done.stdout.rpartition("What shall be installed?")[2]
+    silent = run("me@server", "--no-service")
+    assert silent.returncode == 0 and "What shall be installed?" not in silent.stdout

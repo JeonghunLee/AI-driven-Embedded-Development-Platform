@@ -100,7 +100,7 @@ Run them in the VS Code window **on your PC**, in this order:
 | Order | Task | What it does | It asks for |
 |---|---|---|---|
 | **1** | `Setup-1: Copy SSH Key` | Lets your PC log in to the server without a password | The server, and its password once |
-| **2** | **`Setup-2: Install on Server`** | Installs the server and the [workspace](workspace.md), and starts the Main MCP | The server |
+| **2** | **`Setup-2: Install on Server`** | Installs the server and the [workspace](workspace.md), and starts the Main MCP. Then it **installs the missing tools** | The server, [which tools](install-tools.md#a-way-of-its-own), and the password of the server for packages |
 | **3** | No task: [connect an agent](#connect-an-agent) in a terminal | Registers `lnxdev` with Claude Code or Codex | - |
 
 **What to type as the server:**
@@ -124,7 +124,7 @@ Three more Setup Tasks are only for special cases:
 
 ### Tools for the Tests
 
-The installation ends with a checklist of the programs for the tests, such as KiCad or `gdb`. To install the missing ones, see [Install Tools](install-tools.md). It has two tasks of its own: `Setup-1: Checklist` and `Setup-2: Install Missing Tools`.
+The installation ends with a checklist of the programs for the tests, such as KiCad or `gdb`. `Setup-2: Install on Server` then asks which of the missing ones to install. To do it later, answer `0`, or type `python scripts/install_server.py <server> --no-tools`; see [Install Tools](install-tools.md). It has two tasks of its own: `Setup-1: Checklist` and `Setup-2: Install Missing Tools`.
 
 ### Check the Installation
 
