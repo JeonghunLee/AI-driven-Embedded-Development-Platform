@@ -77,6 +77,7 @@ from sub_mcp.local_llm.local_llm import (
 )
 from sub_mcp.local_llm.work import GitWork, WorkResult, finish_work
 from sub_mcp.local_llm.work_queue import JobRecord, Priority, Queue, Ticket, format_report, waiting_requests
+from sub_mcp.patch.source_changes import SourceChanges, source_changes
 from sub_mcp.profiling.profiler import ProcessMemory, ProfileEntry
 from sub_mcp.profiling.kernel_log import KernelMessage
 from sub_mcp.profiling.kernel_log import select as select_messages
@@ -1148,6 +1149,20 @@ def get_bugs(
     records = _records()
     chosen = [bug for bug in records.bugs() if state in (None, bug.state) and (test_id is None or test_id in bug.test_ids)]
     return [BugWithPatches(bug, [records.patch(name) for name in bug.patches]) for bug in chosen]
+
+
+@mcp.tool(annotations=ToolAnnotations(read_only_hint=True))
+def get_source_changes(
+    ci_id: Annotated[str, Field(description="Build of this CI_ID, such as CI-HELLO-001. Empty: the project as it is now")] = "",
+    build: Annotated[str | None, Field(description="Name of the build, such as 6a48ae7 or 6a48ae7+3f2c. None: the newest one")] = None,
+    since: Annotated[str, Field(description="Also list the commits and files after this earlier build or commit")] = "",
+    diff: Annotated[bool, Field(description="Also return the change that is not committed, at most 1 MB")] = False,
+) -> SourceChanges:
+    """Tell which source is in a build: its commit, the patches (PATCH_ID) in it, and the files that were changed without a commit.
+
+    Look here when a result does not fit the source that you see. File names and diffs stay on the server: do not put them into a GitHub issue.
+    """
+    return source_changes(ci_id, build, since, diff)
 
 
 @mcp.tool(annotations=ToolAnnotations(read_only_hint=False, destructive_hint=False))

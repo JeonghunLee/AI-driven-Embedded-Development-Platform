@@ -6,9 +6,6 @@
     **Which source is in this build?** For every build of a `CI_ID`, the [Patch MCP](../tools/sub-mcp.md#patch-mcp) records the commit, the patches in it, and every change that is not committed. So a result still says later what was tested.
     [PATCH Management](patch.md) · [Approval & Verification](approval.md) · [CI](../pipeline/ci.md)
 
-!!! warning "Planned"
-    This page describes what is being made. It does not work yet.
-
 ```mermaid
 flowchart LR
     SRC["Source of the board <br/> project-main"] -->|"CI_ID starts"| REC["PATCH MCP <br/> records the source"]

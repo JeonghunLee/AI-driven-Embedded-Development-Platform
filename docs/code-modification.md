@@ -84,7 +84,7 @@ For a `PATCH_ID`, `apply_patch` does steps 1 to 5, as the [options](code-modific
 7. **Merge it into `main`**, only when all of them have passed and you ask for it.
 
 !!! question "Why commit before CI"
-    CI names a kept build after its commit, such as `6a48ae7`. With changes that are not committed, the name has a mark, such as `6a48ae7+3f2c`: nobody can get this source again later.
+    CI names a kept build after its commit, such as `6a48ae7`. With changes that are not committed, the name has a mark, such as `6a48ae7+3f2c`: Git does not have this source; what was changed is in its [record](code-modification/source-changes.md).
 
 ## Bug and Patch
 
@@ -96,6 +96,7 @@ A change that fixes a failure has two records. A new feature has none, because n
 |---|---|
 | **[BUG Management](code-modification/bug.md)** | What is wrong, where, and which test shows it? |
 | **[PATCH Management](code-modification/patch.md)** | What is changed, and where is the change kept? |
+| **[Source Changes](code-modification/source-changes.md)** | Which commit, patches, and other changes are in this build? |
 | **[Approval & Verification](code-modification/approval.md)** | Who has to agree, and how is it proven? |
 
 !!! tip "Test it again from GitHub"

@@ -217,6 +217,7 @@ What works today is listed in "Available Now" of [Main MCP](docs/tools/main-mcp.
 | Target Board MCP, one for each board | Slave | **CD**: deploy, flash, reset. **CT**: target test. **Collect logs of the board**: UART log, commands on the UART console and through SSH, `/proc`, `/sys` | `ssh`, `openocd`, `esptool`, `cat` for `/proc` and `/sys`, `qemu-system-arm`, `qemu-system-aarch64`, and `qemu-system-xtensa` for virtual boards; Python: pyserial |
 | Debug MCP | Slave | GDB, registers, crash dump. Its jobs run in the Target Board MCP, because only one process can hold the connection to a board | `gdb-multiarch`, `openocd` |
 | Equipment MCP, one for each instrument | Slave | **CT**: equipment test with oscilloscope, logic analyzer, power supply, multimeter | SCPI over the network or a serial port, built in; Digilent WaveForms SDK; Logic 2 for a Saleae |
+| **Patch MCP** | Slave | **Changes of the source of the target board**: bugs, patches, and which changes are in a build. It has no process of its own | `git` |
 | Git MCP | Slave | A helper, only if needed: commit and push. It does not exist today: the command `git` does it, by the agent or the local LLM | `git` |
 | GitHub MCP, the official one of GitHub | A server of its own, no Sub MCP: the agent uses it directly, without the Main MCP | Issues, and pull requests if allowed | `github-mcp-server` |
 | Local LLM MCP | Slave | The only one with a **job queue** (FIFO or priority): one answer takes long, and there is one model. Its jobs and reports | `ollama` |
@@ -644,11 +645,12 @@ Embedded Target / Test Equipment
 | Pipeline Runner | `run_pipeline` |
 | Pipeline Runner | `get_pipeline_result` |
 | Pipeline Runner | `stop_pipeline` |
-| Pipeline Runner | `get_bugs` |
-| Pipeline Runner | `report_bug` |
-| Pipeline Runner | `propose_patch` |
-| Pipeline Runner | `apply_patch` |
-| Pipeline Runner | `update_patch` |
+| Patch MCP | `get_bugs` |
+| Patch MCP | `get_source_changes` |
+| Patch MCP | `report_bug` |
+| Patch MCP | `propose_patch` |
+| Patch MCP | `apply_patch` |
+| Patch MCP | `update_patch` |
 | Local LLM MCP | `get_local_llm` |
 | Local LLM MCP | `ask_local_llm` |
 | Local LLM MCP | `get_local_llm_result` |

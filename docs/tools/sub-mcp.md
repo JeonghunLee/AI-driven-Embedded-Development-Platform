@@ -33,6 +33,7 @@ flowchart LR
         M5["Equipment MCP <br/> one for each instrument"]
         M6["Git MCP <br/> helper: commit, push"]
         M7["Local LLM MCP"]
+        M11["Patch MCP <br/> bugs, patches, <br/> changes in a build"]
         M9["Monitor MCP <br/> checks the others"]
         M10["CLI MCP <br/> commands, last in line"]
     end
@@ -49,7 +50,7 @@ flowchart LR
         N7["ollama"]
         N8["github-mcp-server"]
     end
-    MAIN --> M1 & M2 & M3 & M4 & M5 & M7
+    MAIN --> M1 & M2 & M3 & M4 & M5 & M7 & M11
     MAIN -.->|only if needed| M6
     M9 -->|reports| MAIN
     CMD["Command <br/> in a terminal"] --> M10 -->|registers| MAIN
@@ -58,7 +59,7 @@ flowchart LR
     M3 --> N3
     M4 --> N4
     M5 --> N5
-    M6 --> N6
+    M6 & M11 --> N6
     M7 --> N7
     SSH -->|STDIO| M8 --> N8
 
@@ -67,7 +68,7 @@ flowchart LR
     classDef mcp fill:#f08c0033,stroke:#f08c00,stroke-width:2px
     classDef native fill:#0c859933,stroke:#0c8599,stroke-width:2px
     class MAIN focus
-    class CON,M1,M2,M3,M4,M5,M6,M7,M8,M9,M10 mcp
+    class CON,M1,M2,M3,M4,M5,M6,M7,M8,M9,M10,M11 mcp
     class N1,N2,N3,N4,N5,N6,N7,N8 native
     class AGENT,SSH,CMD entry
     style MM fill:#f08c0011,stroke:#f08c00,stroke-width:3px
@@ -124,6 +125,7 @@ flowchart LR
 | [Debug MCP](#debug-mcp) | GDB, registers, crash dump | Yes | Yes |
 | [Profiling MCP](#profiling-mcp) | CPU, memory, packets | Yes | Yes |
 | [Equipment MCP](#equipment-mcp) | Instruments | Yes | Yes, one for each instrument |
+| **[Patch MCP](#patch-mcp)** | Bugs, patches, and the changes in a build | Yes | No: it uses no device |
 | [Git MCP](#git-mcp) | A helper: commit and push | None: it does not exist, and the command `git` does it | No |
 | Local LLM MCP, see [Local LLM](local-llm.md) | Connects the local LLM | Yes | Yes |
 | [Monitor MCP](monitor.md#monitor-mcp) | Checks the other Sub MCPs, cables, and runs | Works by itself; no tools | Yes, with its events |
@@ -133,7 +135,7 @@ The [GitHub MCP](github-mcp.md) is not in this table, because it is no Sub MCP: 
 
 !!! info "Processes of their own"
     The **Build MCP**, the **Profiling MCP**, the **Local LLM MCP**, and the **Target Board MCPs** and **Equipment MCPs**, one for each reserved board or instrument, are processes of their own, which the Main MCP starts. Each one starts with its first job. The process of a board also does its debug and firmware profiling jobs.
-    The Debug MCP has no process of its own, because only one process can hold the connection to a board. The CLI MCP has none either: the command itself does the work.
+    The Debug MCP has no process of its own, because only one process can hold the connection to a board. The CLI MCP has none either: the command itself does the work. The Patch MCP only reads and writes records, so it needs none.
 
 ### Status
 
@@ -672,7 +674,7 @@ Everything about changes of the **source of the target board**: what is wrong, h
 | Is this failure known? | `get_bugs` | [BUG Management](../code-modification/bug.md) |
 | What is the cause? | `report_bug` | [BUG Management](../code-modification/bug.md) |
 | How is it fixed? | `propose_patch`, `apply_patch`, `update_patch` | [PATCH Management](../code-modification/patch.md) |
-| **Which changes are in this build?** | **Planned:** `get_source_changes` | [Source Changes](../code-modification/source-changes.md) |
+| **Which changes are in this build?** | `get_source_changes` | [Source Changes](../code-modification/source-changes.md) |
 
 It uses the command `git`, and has no process of its own: it needs no device, and only reads and writes records in `result/` and in `patches/` of the project. In a terminal, `lnxdev-cli patch` is its command.
 

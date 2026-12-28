@@ -199,6 +199,10 @@ Results in `~/workspace/result` go to GitHub by themselves only [in some cases](
 | `show <PATCH_ID>` | The bug, its cause, and the change |
 | **`approve <PATCH_ID>`** | Shows the patch and asks. Needs a terminal and the answer `yes` |
 | `reject <PATCH_ID> "<reason>"` | Refuses it. It stays in the records |
+| **`changes`** | What is changed in the source now, see [Source Changes](../code-modification/source-changes.md) |
+| `changes <CI_ID>`, `<CI_ID>@<build>` | What is in the source of a kept build; without `@` the newest one |
+| `--since <build>`, `-s`, with `changes` | Also the commits and files after an earlier build. Default: not listed |
+| `--diff`, `-d`, with `changes` | Also the change that is not committed. Default: only the files |
 
 It ends with `0`, or with `1` if nothing was changed because of a mistake or another answer. See [Approve a Patch](../code-modification/approval.md#approve-a-patch).
 
