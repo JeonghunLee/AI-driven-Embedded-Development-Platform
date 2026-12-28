@@ -124,7 +124,7 @@ def test_table(tests: dict[str, dict], run: Path | None = None) -> list[str]:
         return []
     failed = sum(bool(test["failed"]) for test in tests.values())
     lines = ["", f"## {short_name(tests)}", "", f"{len(tests)} tests, " + (f"**{failed} of them failed**." if failed else "none failed.")]
-    lines += ["", "| Test | Mode | Passed | Failed | Skipped | Seconds | Values |" + (" Log | JSON |" if run else ""), "|---|---|---|---|---|---|---|" + ("---|---|" if run else "")]
+    lines += ["", "| Test | Mode | Passed | Failed | Skipped | Seconds | Values |" + (" Log, JSON |" if run else ""), "|---|---|---|---|---|---|---|" + ("---|" if run else "")]
     for name, test in sorted(tests.items(), key=lambda item: (not item[1]["failed"], item[0])):
         bad = f"**{test['failed']}**" if test["failed"] else "0"
         lines.append(
@@ -141,13 +141,20 @@ def test_files(run: Path, name: str) -> dict[str, str]:
     return {key: path.name for key in ("log", "json") if (path := test_file(run, name, f".{key}"))}
 
 
+def files_cell(log: str, saved: str) -> str:
+    """Return the cell "Log, JSON", which has both links to save a column. Links with other names, such as those of the steps of a CI_ID, get a title."""
+    cells = [(title, cell) for title, cell in (("Log", log), ("JSON", saved)) if cell.strip(" -")]
+    named = any(title not in cell.partition("]")[0] for title, cell in cells)
+    return "<br/>".join(f"{title}: {cell}" for title, cell in cells) if named else ", ".join(cell for _, cell in cells) or "-"
+
+
 def file_links(steps: list[dict], base: str, short: bool = False) -> str:
-    """Return the columns Log and JSON for steps of a published job. base is where their files are. With short, each link has the name of its step."""
+    """Return the cell "Log, JSON" for steps of a published job. base is where their files are. With short, each link has the name of its step."""
     cells = []
     for title, key in (("Log", "log"), ("JSON", "json")):
         links = [f"[{step['step'].rpartition('.')[2] if short else title}]({base}{step[key]})" for step in steps if step.get(key)]
         cells.append(", ".join(links) or "-")
-    return " | ".join(cells)
+    return files_cell(*cells)
 
 
 def files_of(name: str, test: dict, steps: list[dict]) -> list[dict]:
@@ -163,7 +170,7 @@ def summary_table(tests: dict[str, dict], page: str | None, steps: list[dict] = 
     A test links to its own log and JSON file, and an older one to those of its step. steps are those of the last run, with the files of each.
     """
     more = base and (steps or any(test.get("json") for test in tests.values()))
-    lines = [f"| {id_name(tests)} | Description | Result | Passed runs | Time (s) |" + (" Log | JSON |" if more else ""), "|---|---|---|---|---:|" + ("---|---|" if more else "")]
+    lines = [f"| {id_name(tests)} | Description | Result | Passed runs | Time (s) |" + (" Log, JSON |" if more else ""), "|---|---|---|---|---:|" + ("---|" if more else "")]
     for name, test in sorted(tests.items(), key=lambda item: (not item[1]["failed"], item[0])):
         result = "**FAIL**" if test["failed"] else "**PASS**" if test["passed"] else "SKIP"
         shown = f"[{_cell(name)}]({page}#{name.lower()})" if page is not None and TEST_ID.fullmatch(name) else _cell(name)

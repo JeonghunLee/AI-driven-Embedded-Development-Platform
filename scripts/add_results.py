@@ -29,7 +29,7 @@ SERVER_FILE, SERVER_PAGE = "server.json", "remote-server.md"
 PATCH_FILE, PATCH_PAGE = "patches.json", "patch-results.md"
 CI_CD, CI_CD_PAGE, CI_CD_TITLE = "ci-cd", "ci-cd-results.md", "CI/CD Results"  # CI_ID and CD_ID
 HW_PAGE = "hardware-results.md"  # each version of a design
-ONLY_DESIGN = "(only its design)"  # as in result_folders.py
+ONLY_DESIGN, NOT_BUILT = "(only its design)", "Not in a board yet"  # as in result_folders.py
 HW_ID = re.compile(r"HW-[A-Z0-9]+-\d{3}")
 CI_CD_ID = re.compile(r"(?:CI|CD)-[A-Z0-9]+-\d{3}")
 EARLIER_ISSUES = {  # before results had the number of their issue
@@ -39,7 +39,7 @@ EARLIER_ISSUES = {  # before results had the number of their issue
 SAME = 10  # other results of the same test on a result page
 JOB = re.compile(r"[\w.-]+")
 # All lists have the same order: BOARD_ID, the other IDs, Mode, Result, Log, JSON, how many runs, Date, Server, DB Branch. An issue comes before them.
-RESULT_HEAD = "| BOARD_ID | CT_ID or DV_ID | PIPELINE_ID, CI_ID, or CD_ID | Mode | Result | Log | JSON | Failed runs | Date, Total Time | Server |"
+RESULT_HEAD = "| BOARD_ID | CT_ID or DV_ID | PIPELINE_ID, CI_ID, or CD_ID | Mode | Result | Failed runs | Date, Total Time | Server | Log, JSON |"
 
 
 def git(*arguments: str) -> str:
@@ -118,11 +118,13 @@ def design_link(hw_id: str, folder: str = "") -> str:
 def board_link(data: dict, known: dict[str, str], folder: str = "") -> str:
     """Link a board to its connections and settings, on the page of its server."""
     board, server = data.get("target_board", data["board"]), known.get(data["server"])
-    if board in ("none", "imitated (mock)") or board.endswith(ONLY_DESIGN):  # a design was checked: name the board that it belongs to
+    if board in ("none", "imitated (mock)", NOT_BUILT) or board.endswith(ONLY_DESIGN):  # a design was checked: name the board that it belongs to
         names = [test["hw_ids"] for name, test in data.get("tests", {}).items() if name.startswith("DV-") and test.get("hw_ids")]
         if links := {design_link(hw_id, folder) for hw_ids in names for hw_id in hw_ids} - {""}:
             return ", ".join(sorted(links))
-    return f"[{board}]({folder}{server}/server.md#setup-target-board)" if server and board not in ("none", "-", "") and "[" not in board else board
+        if any(HW_ID.fullmatch(hw_id) for hw_ids in names for hw_id in hw_ids):
+            return NOT_BUILT
+    return f"[{board}]({folder}{server}/server.md#setup-target-board)" if server and board not in ("none", "-", "", NOT_BUILT) and "[" not in board else board
 
 
 def pipeline_link(name: str) -> str:
@@ -190,6 +192,21 @@ def branch_link(data: dict) -> str:
     return f"[{branch}]({url}/blob/{branch}/{RESULTS}/{data['server']}/{data['run_id']}.md)" if url and branch != "-" else branch
 
 
+ENDS = "Server, DB Branch | Log, JSON |"  # the last columns of all lists
+
+
+def place_links(data: dict, known: dict[str, str]) -> str:
+    """Return the cell "Server, DB Branch"."""
+    server, branch = server_link(data["server"], known), branch_link(data)
+    return server if branch == "-" else f"{server}, {branch}"
+
+
+def with_issue(line: str, data: dict) -> str:
+    """Add the GitHub issue to a row, before its last columns."""
+    start, server, files = line.rsplit(" | ", 2)
+    return f"{start} | {issue_link(data) or '-'} | {server} | {files}"
+
+
 def _table(columns: str, rows: list[str]) -> str:
     return "\n".join([columns, "|" + "---|" * (columns.count("|") - 1), *rows])
 
@@ -235,8 +252,8 @@ def result_rows(results: list[dict], kind: str, known: dict[str, str], issue: bo
             names = f"[{data.get('test_id') or data['pipeline']}]({page}) | -"
         rows.append(
             (f"| **{issue_link(data)}** " if issue else "")
-            + f"| {board_link(data, known)} | {names} | {mode_of(data)} | **{'failed' if failed else 'passed'}** | {job_cells(data, data.get('tests') if kind == 'test' else None)} | {failed} of {runs} | {when(data)} "
-            f"| {server_link(data['server'], known)} | {branch_link(data)} |"
+            + f"| {board_link(data, known)} | {names} | {mode_of(data)} | **{'failed' if failed else 'passed'}** | {failed} of {runs} | {when(data)} "
+            f"| {place_links(data, known)} | {job_cells(data, data.get('tests') if kind == 'test' else None)} |"
         )
     return rows
 
@@ -249,23 +266,30 @@ def files_of(data: dict, name: str) -> dict[str, str]:
     return next((step for step in reversed(data.get("last_run", [])) if name in step.get("tests", ()) and step.get("json")), {})
 
 
+def files_cell(log: str, saved: str) -> str:
+    """Return the cell "Log, JSON", which has both links to save a column. Links with other names, such as those of the steps of a CI_ID, get a title."""
+    cells = [(title, cell) for title, cell in (("Log", log), ("JSON", saved)) if cell.strip(" -")]
+    named = any(title not in cell.partition("]")[0] for title, cell in cells)
+    return "<br/>".join(f"{title}: {cell}" for title, cell in cells) if named else ", ".join(cell for _, cell in cells) or "-"
+
+
 def file_cells(data: dict, name: str, folder: str) -> str:
-    """Return the cells Log and JSON of a test. Until each step had its files, the JSON was only that of the whole job."""
+    """Return the cell "Log, JSON" of a test. Until each step had its files, the JSON was only that of the whole job."""
     files, job = files_of(data, name), f"{folder}{data['run_id']}"
     log = f"[Log]({job}/{files['log']})" if files.get("log") else "-"
-    return f"{log} | [JSON]({job}/{files['json']})" if files else f"{log} | [JSON]({job}.json)"
+    return files_cell(log, f"[JSON]({job}/{files['json']})" if files else f"[JSON]({job}.json)")
 
 
 def job_cells(data: dict, only: Iterable[str] | None = None, folder: str = "") -> str:
-    """Return the cells Log and JSON of a job, or of some of its tests. Several logs lead to the table of the result page that has each of them."""
+    """Return the cell "Log, JSON" of a job, or of some of its tests. Several logs lead to the table of the result page that has each of them."""
     job, names = f"{folder}{data['server']}/{data['run_id']}", sorted(only or ())
     if len(names) == 1:
         return file_cells(data, names[0], f"{folder}{data['server']}/")
     files = {file["log"]: file for file in ([files_of(data, name) for name in names] if names else data.get("last_run", [])) if file.get("log")}
     if len(files) == 1 and (file := next(iter(files.values()))).get("json"):
-        return f"[Log]({job}/{file['log']}) | [JSON]({job}/{file['json']})"
+        return f"[Log]({job}/{file['log']}), [JSON]({job}/{file['json']})"
     place = title_of_tests(names).lower().replace(" ", "-") if names else "steps-of-the-last-run"
-    return f"{f'[{len(files)} Logs]({job}.md#{place})' if files else '-'} | [JSON]({job}.json)"
+    return files_cell(f"[{len(files)} Logs]({job}.md#{place})" if files else "-", f"[JSON]({job}.json)")
 
 
 def continuous_table(results: list[dict], kind: str, known: dict[str, str]) -> str:
@@ -294,12 +318,12 @@ def continuous_table(results: list[dict], kind: str, known: dict[str, str]) -> s
         category, name, mode = key
         other = f"{build_links(data)} | {test_links(data)}" if kind == "pipeline" else ", ".join(f"[{pipeline}]({place})" for pipeline, place in sorted(used.get(key, {}).items())) or "-"
         rows.append(
-            f"| {board_link(data, known)} | **[{re.sub(r'[|<>`]', ' ', name)}]({address})** | {other} | {mode} | **{'passed' if passed else 'failed'}** | {job_cells(data, [name] if kind == 'test' else None)} "
-            f"| {runs} | {when(data, address)} | {server_link(data['server'], known)} | {branch_link(data)} |"
+            f"| {board_link(data, known)} | **[{re.sub(r'[|<>`]', ' ', name)}]({address})** | {other} | {mode} | **{'passed' if passed else 'failed'}** | {runs} | {when(data, address)} |"
             + (f" {category} |" if kind == "test" else "")
+            + f" {place_links(data, known)} | {job_cells(data, [name] if kind == 'test' else None)} |"
         )
     names, last = ("CT_ID or DV_ID | PIPELINE_ID", " Category |") if kind == "test" else ("PIPELINE_ID | CI_ID, CD_ID | CT_ID or DV_ID", "")
-    return _table(f"| BOARD_ID | {names} | Mode | Latest Result | Log | JSON | Execution Count | Latest Date, Total Time | Server | DB Branch |{last}", rows)
+    return _table(f"| BOARD_ID | {names} | Mode | Latest Result | Execution Count | Latest Date, Total Time |{last} Server, DB Branch | Log, JSON |", rows)
 
 
 def result_parts(results: list[dict], kind: str, known: dict[str, str], servers: dict[str, dict]) -> dict[str, str]:
@@ -309,7 +333,7 @@ def result_parts(results: list[dict], kind: str, known: dict[str, str], servers:
     """
     own = sorted((data for data in results if kind_of(data) == kind or kind == "test" and data.get("tests")), key=lambda data: data["run_id"], reverse=True)
     issues, local = [data for data in own if issue_of(data) is not None], [data for data in own if issue_of(data) is None]
-    name, columns = "CT_ID or DV_ID | PIPELINE_ID" if kind == "test" else "PIPELINE_ID | CI_ID, CD_ID | CT_ID or DV_ID", "Mode | Result | Log | JSON | Failed runs | Date, Total Time | Server | DB Branch |"
+    name, columns = "CT_ID or DV_ID | PIPELINE_ID" if kind == "test" else "PIPELINE_ID | CI_ID, CD_ID | CT_ID or DV_ID", "Mode | Result | Failed runs | Date, Total Time | Server, DB Branch | Log, JSON |"
     rows = result_rows(issues, kind, known, True)
     return {
         "issue-table": issue_table(f"| GitHub Issue | BOARD_ID | {name} | {columns}", rows),
@@ -352,7 +376,7 @@ def place_parts(local: list[dict], known: dict[str, str], servers: dict[str, dic
     }
 
 
-CI_CD_COLUMNS = "BOARD_ID | CI_ID | CD_ID | Mode | Result | Log | JSON | Failed runs | Date, Total Time | Server | DB Branch |"
+CI_CD_COLUMNS = "BOARD_ID | CI_ID | CD_ID | Mode | Result | Failed runs | Date, Total Time | Server, DB Branch | Log, JSON |"
 
 
 def ci_cd_rows(results: list[dict], known: dict[str, str]) -> list[str]:
@@ -363,8 +387,8 @@ def ci_cd_rows(results: list[dict], known: dict[str, str]) -> list[str]:
         links = [", ".join(f"[{name}]({page})" for name in names if name.startswith(kind)) or "-" for kind in ("CI", "CD")]
         board, mode = (board_link(data, known), mode_of(data)) if links[1] != "-" else ("-", "-")
         rows.append(
-            f"| {board} | {' | '.join(links)} | {mode} | **{'failed' if statistics['failed_runs'] else 'passed'}** | {job_cells(data)} | {statistics['failed_runs']} of {statistics['runs']} "
-            f"| {when(data)} | {server_link(data['server'], known)} | {branch_link(data)} |"
+            f"| {board} | {' | '.join(links)} | {mode} | **{'failed' if statistics['failed_runs'] else 'passed'}** | {statistics['failed_runs']} of {statistics['runs']} "
+            f"| {when(data)} | {place_links(data, known)} | {job_cells(data)} |"
         )
     return rows
 
@@ -377,11 +401,11 @@ def ci_cd_state(results: list[dict], known: dict[str, str]) -> str:
             state.setdefault((name.startswith("CD"), name, known.get(data["server"], data["server"])), [data, 0])[1] += data["statistics"]["runs"]
     rows = [
         f"| {board_link(data, known) if on_board else '-'} | **[{name}]({data['server']}/{data['run_id']}.md)** | {link_ids(f"|{_text(data.get('builds', {}).get(name, '-'))}", '')[1:]} | {mode_of(data) if on_board else '-'} "
-        f"| **{'failed' if data['statistics']['failed_runs'] else 'passed'}** | {job_cells(data)} | {runs} | {when(data, data['server'] + '/' + data['run_id'] + '.md')} "
-        f"| {server_link(data['server'], known)} | {branch_link(data)} |"
+        f"| **{'failed' if data['statistics']['failed_runs'] else 'passed'}** | {runs} | {when(data, data['server'] + '/' + data['run_id'] + '.md')} "
+        f"| {place_links(data, known)} | {job_cells(data)} |"
         for (on_board, name, _), (data, runs) in sorted(state.items(), key=lambda entry: entry[0])
     ]
-    return _table("| BOARD_ID | CI_ID or CD_ID | Build | Mode | Latest Result | Log | JSON | Execution Count | Latest Date, Total Time | Server | DB Branch |", rows) if rows else "There are no results yet."
+    return _table("| BOARD_ID | CI_ID or CD_ID | Build | Mode | Latest Result | Execution Count | Latest Date, Total Time | Server, DB Branch | Log, JSON |", rows) if rows else "There are no results yet."
 
 
 def ci_cd_parts(results: list[dict], known: dict[str, str], servers: dict[str, dict]) -> dict[str, str]:
@@ -413,7 +437,7 @@ def hw_tests(data: dict) -> list[tuple[str, str, str, bool]]:
     return found
 
 
-HW_COLUMNS = "BOARD_ID | HW_ID | DV_ID or CT_ID | Result | Log | JSON | Tests passed | Date, Total Time | Server | DB Branch |"
+HW_COLUMNS = "BOARD_ID | HW_ID | DV_ID or CT_ID | Result | Tests passed | Date, Total Time | Server, DB Branch | Log, JSON |"
 
 
 def boards_of_designs(servers: dict[str, dict]) -> dict[tuple[str, str], str]:
@@ -431,7 +455,7 @@ def board_of_design(data: dict, hw_id: str, known: dict[str, str], boards: dict[
     """Return the board with this design, or that it is only a design until now. A test with real hardware names its board itself."""
     real = data["board"].partition(" ")
     board = boards.get((known.get(data["server"], data["server"]), hw_id)) or (real[2] if real[0] == "HIL" else "")
-    return board_link(data | {"target_board": board}, known) if board else design_link(hw_id) or "Not in a board yet"
+    return board_link(data | {"target_board": board}, known) if board else design_link(hw_id) or NOT_BUILT
 
 
 def hw_rows(data: dict, known: dict[str, str], boards: dict[tuple[str, str], str]) -> list[str]:
@@ -441,7 +465,7 @@ def hw_rows(data: dict, known: dict[str, str], boards: dict[tuple[str, str], str
         jobs.setdefault(hw_id, {})[name] = passed
     return [
         f"| {board_of_design(data, hw_id, known, boards)} | **[{hw_id}]({data['server']}/{data['run_id']}.md)** | {test_links(data, passes)} | **{'passed' if all(passes.values()) else 'failed'}** "
-        f"| {job_cells(data, passes)} | {sum(passes.values())} of {len(passes)} | {when(data)} | {server_link(data['server'], known)} | {branch_link(data)} |"
+        f"| {sum(passes.values())} of {len(passes)} | {when(data)} | {place_links(data, known)} | {job_cells(data, passes)} |"
         for hw_id, passes in sorted(jobs.items())
     ]
 
@@ -451,13 +475,13 @@ def hw_state(results: list[dict], known: dict[str, str], boards: dict[tuple[str,
     state: dict[tuple[str, str], dict[str, dict[str, tuple[bool, str]]]] = {}  # HW_ID and server: kind: DV_ID: passed, and its page
     ends, places, pages = {}, {}, {}
     for data in results:
-        page, place = f"{data['server']}/{data['run_id']}.md", f"{server_link(data['server'], known)} | {branch_link(data)} |"
+        page = f"{data['server']}/{data['run_id']}.md"
         for hw_id, kind, name, passed in hw_tests(data):
             key = (hw_id, known.get(data["server"], data["server"]))
             if places.get(key, "Not ").startswith("Not "):  # an older job can be the one with the real board
                 places[key] = board_of_design(data, hw_id, known, boards)
             pages.setdefault(key, page)
-            ends.setdefault(key, f"{job_cells(data, [test for design, _, test, _ in hw_tests(data) if design == hw_id])} | {when(data)} | {place}")
+            ends.setdefault(key, f"{when(data)} | {place_links(data, known)} | {job_cells(data, [test for design, _, test, _ in hw_tests(data) if design == hw_id])} |")
             state.setdefault(key, {}).setdefault(kind, {}).setdefault(name, (passed, page))
 
     def cell(tests: dict[str, tuple[bool, str]]) -> str:
@@ -467,7 +491,7 @@ def hw_state(results: list[dict], known: dict[str, str], boards: dict[tuple[str,
         return f"[{'failed' if wrong else 'passed'}]({(wrong or [page for _, page in tests.values()])[0]}), {len(tests) - len(wrong)} of {len(tests)}"
 
     rows = [f"| {places[key]} | **[{key[0]}]({pages[key]})** | {' | '.join(cell(kinds.get(kind, {})) for kind in HW_KINDS)} | {ends[key]}" for key, kinds in sorted(state.items(), key=lambda entry: (places[entry[0]].startswith("Not "), places[entry[0]], entry[0]))]
-    return _table(f"| BOARD_ID | HW_ID | {' | '.join(HW_KINDS.values())} | Log | JSON | Latest Date, Total Time | Server | DB Branch |", rows) if rows else "There are no results yet."
+    return _table(f"| BOARD_ID | HW_ID | {' | '.join(HW_KINDS.values())} | Latest Date, Total Time | Server, DB Branch | Log, JSON |", rows) if rows else "There are no results yet."
 
 
 def hw_parts(results: list[dict], known: dict[str, str], servers: dict[str, dict]) -> dict[str, str]:
@@ -510,7 +534,7 @@ def row(data: dict, known: dict[str, str]) -> str:
     test_id, pipeline = (name if name == "-" else f"[{name}]({address})" for name in names_of(data))
     return (
         f"| {board_link(data, known)} | {test_id} | {pipeline} | {data.get('fixture_mode') or '-'} | **{result}** "
-        f"| {job_cells(data, data.get('tests') if kind_of(data) == 'test' else None)} | {statistics['failed_runs']} of {statistics['runs']} | {when(data, address)} | {server_link(data['server'], known)} |"
+        f"| {statistics['failed_runs']} of {statistics['runs']} | {when(data, address)} | {server_link(data['server'], known)} | {job_cells(data, data.get('tests') if kind_of(data) == 'test' else None)} |"
     )
 
 
@@ -561,12 +585,12 @@ def titles_of_today(lines: list[str], data: dict, page: Path) -> list[str]:
     if (head := "| Step | Result | Seconds | Values |") in lines:
         start = lines.index(head)
         end = next((number for number in range(start, len(lines)) if not lines[number].startswith("|")), len(lines))
-        lines[start : start + 2] = [f"{head} Log | JSON |", "|---|---|---|---|---|---|"]
+        lines[start : start + 2] = [f"{head} Log, JSON |", "|---|---|---|---|---|"]
         for number in range(start + 2, end):
             step = lines[number].split("|")[1].strip().partition(".")[2]
             log = next((path for path in sorted((page.parent / data["run_id"]).glob("run-*.log"), reverse=True) if step and re.fullmatch(rf"run-\d+-[a-z]+-{re.escape(step)}\.log", path.name)), None)
             link = f"[Log]({data['run_id']}/{log.name})" if log else "-"
-            lines[number] += f" {link} | - |"
+            lines[number] += f" {link} |"
     return lines
 
 
@@ -578,9 +602,28 @@ def with_files(lines: list[str], data: dict) -> list[str]:
         found.append(line)
         if line.startswith("#"):
             name = names.get(line, "")
-        elif name and line.startswith("| Result |") and not "".join(lines[number + 1 : number + 2]).startswith(("| Log |", "| JSON |")):
-            log, saved = file_cells(data, name, "").split(" | ")
-            found += [f"| Log | {log} |"] * (log != "-") + [f"| JSON | {saved} |"]
+        elif name and line.startswith("| Result |") and not "".join(lines[number + 1 : number + 2]).startswith(("| Log", "| JSON |")):
+            found.append(f"| Log, JSON | {file_cells(data, name, '')} |")
+    return found
+
+
+def one_column(lines: list[str]) -> list[str]:
+    """Put Log and JSON of older pages into one column, or one row in the details of a test."""
+    found, place = [], None
+    for line in lines:
+        if not line.startswith("|"):
+            place = None
+        elif "| Log | JSON |" in line:
+            place = line[: line.index("| Log | JSON |")].count("|") + 1
+        if line.startswith("| JSON | ") and found[-1].startswith("| Log | "):
+            found[-1] = f"| Log, JSON | {files_cell(found[-1][8:-2], line[9:-2])} |"
+            continue
+        if place:
+            cells = re.split(r"(?<!\\)\|", line)
+            log, saved = (cell.strip() for cell in cells[place : place + 2])
+            both = "Log, JSON" if log == "Log" else log if set(log) <= set("-:") and len(log) > 1 else files_cell(log, saved) if log or saved else ""
+            line = "|".join([*cells[:place], "---" if both == "---" else f" {both} " if both else " ", *cells[place + 2 :]])
+        found.append(line)
     return found
 
 
@@ -620,17 +663,39 @@ def tables_first(lines: list[str]) -> list[str]:
 LISTS = {"## CI / CD": ((CI_CD_TITLE, CI_CD_PAGE),), "## CT": ((PAGES["test"][1], PAGES["test"][0]),), "## DV": (("Hardware Results", HW_PAGE),)}
 A_TEST = re.compile(r"### (CT|DV)-[A-Z0-9]+-\d{3}")  # the details of one test
 LISTS["## CT and DV"] = LISTS["## CT"] + LISTS["## DV"]
+LISTS |= {"## PIPELINE Summary": (PAGES["pipeline"][::-1],), "## CI/CD Summary": LISTS["## CI / CD"]} | {f"{part} Summary": LISTS[part] for part in ("## CT", "## DV", "## CT and DV")}
 
 
-def with_lists(lines: list[str], own: str) -> list[str]:
-    """Lead from each part of a result, and from each test, back to the list of its kind. own is the list at the top of the page, which is repeated only for a test, because the lists lead there."""
+def with_lists(lines: list[str]) -> list[str]:
+    """Lead from the summary, from each part of a result, and from each test back to the list of its kind."""
     found = []
     for line in lines:
         found.append(line)
         test = A_TEST.fullmatch(line)
-        if links := [f"[{title}](../{page})" for title, page in LISTS.get(f"## {test[1]}" if test else line, ()) if test or title != own]:
+        if links := [f"[{title}](../{page})" for title, page in LISTS.get(f"## {test[1]}" if test else line, ())]:
             found += ["", f"Go Back to all {' or '.join(links)}"]
     return found
+
+
+PARTS_OF_SUMMARY = ("Steps of the Last Run", "Other Logs", "Other Results")
+
+
+def below_summary(lines: list[str]) -> list[str]:
+    """Move these parts below the table of the summary, with a smaller title. In older pages they are at the end."""
+    summary = next((number for number, line in enumerate(lines) if line.startswith("## ") and line.endswith(" Summary")), None)
+    if summary is None:
+        return lines
+    parts, rest, part = {}, [], None
+    for line in lines:
+        if line.startswith("#"):
+            part = title if (title := line.lstrip("# ")) in PARTS_OF_SUMMARY else None
+            if part:
+                parts[part] = [f"### {part}"]
+                continue
+        (parts[part] if part else rest).append(line)
+    end = next((number for number in range(summary + 1, len(rest)) if rest[number].startswith("#")), len(rest))
+    moved = [line for title in PARTS_OF_SUMMARY if title in parts for line in ("", *"\n".join(parts[title]).strip().split("\n"))]
+    return ["\n".join(rest[:end]).rstrip(), *moved, "", *rest[end:]]
 
 
 def linked_ids(line: str) -> str:
@@ -653,7 +718,7 @@ def add_ways_back(results: list[dict], root: Path, known: dict[str, str]) -> Non
         back = f"Go Back to all [{title}](../{file}) or to the [Execution Results Index](../index.md)"
         page = root / RESULTS / data["server"] / f"{data['run_id']}.md"
         lines = page.read_text(encoding="utf-8").rstrip().split("\n")
-        lines = tables_first(with_files(in_order_of_today(titles_of_today(lines, data, page), data), data))
+        lines = tables_first(one_column(with_files(in_order_of_today(titles_of_today(lines, data, page), data), data)))
         same = [other for other in results if test_of(other) == test_of(data)]
         lines = [f"| Server | {server_link(data['server'], known, '../')} |" if line == f"| Server | {data['server']} |" else line for line in lines]
         lines = [f"| PIPELINE_ID | {pipeline_link(data['pipeline'])} |" if line == f"| PIPELINE_ID | {data['pipeline']} |" else line for line in lines]
@@ -665,16 +730,16 @@ def add_ways_back(results: list[dict], root: Path, known: dict[str, str]) -> Non
                 lines.insert(place, f"| GitHub Issue | {issue} |")
         server = known.get(data["server"])
         lines = link_tables(lines, "../", f"../{server}/server.md#setup-target-board" if server else "", {name: f"#{name.lower()}" for name in data.get("tests", {})})
-        lines = with_lists(lines, title)
+        lines = with_lists(lines)
         lines[1:1] = ["", f"{back} · See the [other results of this test](#other-results)"]
-        lines += ["", "## Other Results", "", f"The latest results of {test_of(data)[0]}, {data['board']}:", ""]
-        lines += ["| Result | Log | JSON | Failed runs | Date, Total Time | Server |", "|---|---|---|---|---|---|"]
+        lines += ["", "### Other Results", "", f"The latest results of {test_of(data)[0]}, {data['board']}:", ""]
+        lines += ["| Result | Failed runs | Date, Total Time | Server | Log, JSON |", "|---|---|---|---|---|"]
         for other in same[:SAME]:
             statistics, date = other["statistics"], date_of(other)
             link = "<br/>".join(filter(None, (f"**{date}, this page**" if other is data else f"[{date}](../{other['server']}/{other['run_id']}.md)", run_time(other))))
             result = "failed" if statistics["failed_runs"] else "passed"
-            lines.append(f"| **{result}** | {job_cells(other, other.get('tests') if kind_of(other) == 'test' else None, '../')} | {statistics['failed_runs']} of {statistics['runs']} | {link} | {server_link(other['server'], known, '../')} |")
-        text = make_boxes("\n".join(lines))
+            lines.append(f"| **{result}** | {statistics['failed_runs']} of {statistics['runs']} | {link} | {server_link(other['server'], known, '../')} | {job_cells(other, other.get('tests') if kind_of(other) == 'test' else None, '../')} |")
+        text = make_boxes("\n".join(below_summary(lines)).rstrip())
         page.write_text(f"{text}\n\n{back}\n", encoding="utf-8")
 
 
@@ -848,20 +913,20 @@ def server_results(server: str, results: list[dict], known: dict[str, str], patc
         some = [data for data in own if kind_of(data) == kind or kind == "test" and data.get("tests")]
         if not some:
             return []
-        rows = [f"{line} {issue_link(data) or '-'} |" for line, data in zip(result_rows(some[:RECENT], kind, known), some)]
-        head = f"| BOARD_ID | {names} | Mode | Result | Log | JSON | Failed runs | Date, Total Time | Server | DB Branch | GitHub Issue |"
+        rows = [with_issue(line, data) for line, data in zip(result_rows(some[:RECENT], kind, known), some)]
+        head = f"| BOARD_ID | {names} | Mode | Result | Failed runs | Date, Total Time | GitHub Issue | Server, DB Branch | Log, JSON |"
         return [("State today", continuous_table(some, kind, known)), (f"Latest {len(rows)} of {len(some)} jobs", _table(head, rows))]
 
     built, hardware = [data for data in own if kind_of(data) == CI_CD], [data for data in own if hw_tests(data)]
-    recent = [f"{line} {issue_link(data) or '-'} |" for line, data in zip(ci_cd_rows(built[:RECENT], known), built)]
-    designs = [f"{row} {issue_link(data) or '-'} |" for data in hardware for row in hw_rows(data, known, boards)][:RECENT]
+    recent = [with_issue(line, data) for line, data in zip(ci_cd_rows(built[:RECENT], known), built)]
+    designs = [with_issue(row, data) for data in hardware for row in hw_rows(data, known, boards)][:RECENT]
     mine = [(name, patch) for name, patch in patches if known.get(name, name) == server]
     tabs = [
         ("Pipeline Results", "pipeline-results.md", jobs("pipeline", "PIPELINE_ID | CI_ID, CD_ID | CT_ID or DV_ID")),
-        (CI_CD_TITLE, CI_CD_PAGE, [("State today", ci_cd_state(built, known)), (f"Latest {len(recent)} of {len(built)} jobs", _table(f"| {CI_CD_COLUMNS} GitHub Issue |", recent))] if built else []),
+        (CI_CD_TITLE, CI_CD_PAGE, [("State today", ci_cd_state(built, known)), (f"Latest {len(recent)} of {len(built)} jobs", _table(f"| {CI_CD_COLUMNS}".replace(ENDS, f"GitHub Issue | {ENDS}"), recent))] if built else []),
         ("CT Results", "pytest-results.md", jobs("test", "CT_ID or DV_ID | PIPELINE_ID")),
         ("Patch Results", PATCH_PAGE, [("State today", patch_parts(mine, own, known, {})["continuous-table"].replace("](#", f"]({PATCH_PAGE}#"))] if mine else []),
-        ("Hardware Results", HW_PAGE, [("State today", hw_state(hardware, known, boards)), ("Latest jobs", _table(f"| {HW_COLUMNS} GitHub Issue |", designs))] if hardware else []),
+        ("Hardware Results", HW_PAGE, [("State today", hw_state(hardware, known, boards)), ("Latest jobs", _table(f"| {HW_COLUMNS}".replace(ENDS, f"GitHub Issue | {ENDS}"), designs))] if hardware else []),
     ]
     lines = []
     for title, page, parts in tabs:
@@ -956,8 +1021,8 @@ def patch_parts(patches: list[tuple[str, dict]], results: list[dict], known: dic
         stored = f"[{branch}]({url}/blob/{branch}/{RESULTS}/{server}/{PATCH_FILE})" if url and branch != "-" else branch
         name, bug, state = f"**[{_text(patch['patch_id'])}](#{anchor})**", _text(patch["bug_id"]), f"**{_text(patch['state'])}**"
         run = runs.get(_text(patch["verified_run"])) or runs.get(_text(patch["failed_run"]))  # the newest one of the two
-        files = job_cells(run, [test["test_id"] for test in tests if test["test_id"] in run.get("tests", {})]).split(" | ") if run else ["-", "-"]
-        place = [*files, _text(patch["mode"]), _text(patch["date"]), server_link(server, known), stored]
+        files = job_cells(run, [test["test_id"] for test in tests if test["test_id"] in run.get("tests", {})]) if run else "-"
+        place = [_text(patch["mode"]), _text(patch["date"]), f"{server_link(server, known)}, {stored}", files]
         found = "<br/>".join(_text(test["test_id"]) for test in tests)
         rows.append(_line([name, state, bug, found, "<br/>".join(_text(test["description"]) or "-" for test in tests), _text(patch.get("root_cause", "")) or "Only on the server", *place]))
         ends = ["<br/>".join(_text(test[key]) or "Not verified yet" for test in tests) for key in ("before", "after")]
@@ -981,11 +1046,11 @@ def patch_parts(patches: list[tuple[str, dict]], results: list[dict], known: dic
         details.append("")
     states = [patch["state"] for _, patch in patches]
     count = f"**Patches: {len(patches)}**, " + ", ".join(f"{states.count(state)} {state}" for state in ("proposed", "approved", "verified", "rejected")) + "."
-    columns = "PATCH_ID | State | BUG_ID | CT_ID or DV_ID | Before the patch | After the patch | Log | JSON | Mode | Date | Server | DB Branch |"
+    columns = "PATCH_ID | State | BUG_ID | CT_ID or DV_ID | Before the patch | After the patch | Mode | Date | Server, DB Branch | Log, JSON |"
     return {
         "issue-table": _table(f"| GitHub Issue | {columns}", of_issues) if of_issues else "There are no patches of GitHub issues yet.",
         **place_parts(local, known, servers, "Patches"),
-        "continuous-table": f"{count}\n\n" + _table("| PATCH_ID | State | BUG_ID | CT_ID or DV_ID | What it tests | Analysis | Log | JSON | Mode | Date | Server | DB Branch |", rows),
+        "continuous-table": f"{count}\n\n" + _table("| PATCH_ID | State | BUG_ID | CT_ID or DV_ID | What it tests | Analysis | Mode | Date | Server, DB Branch | Log, JSON |", rows),
         "recent-table": recent_table(f"| {columns}", recent),
         "patch-details": "\n".join(details),
     }

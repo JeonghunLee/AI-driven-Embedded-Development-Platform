@@ -6,6 +6,15 @@
     Results of the **pipelines**: at least two steps in order, such as build, flash, and test.
     Go Back to the [Execution Results](index.md) · [CI/CD Results](ci-cd-results.md) · [CT Results](pytest-results.md) · [What Is a Pipeline](../tools/pipeline.md)
 
+??? question "GitHub Issue and Local: is a job listed twice?"
+    | Table | Which jobs | Listed twice |
+    |---|---|---|
+    | **[GitHub Issue](#github-issue)** | A request on GitHub has started it | No, never in Recent |
+    | **[Continuous Pipelines](#continuous-pipelines)** | Only the local ones | Yes: the newest result of each pipeline and mode |
+    | **[Recent Pipelines](#recent-pipelines)** | It was started on the server itself | No, never in GitHub Issue |
+
+    The tests of a pipeline are also in the [CT Results](pytest-results.md), one by one.
+
 ## GitHub Issue
 
 <br/>
@@ -21,19 +30,24 @@
 
 <br/>
 
-Started on the server itself, and published: `lnxdev-pipeline run PL-Sim-ESP32 --publish`
+??? info "About these jobs"
+    Started on the server itself, and published: `lnxdev-pipeline run PL-Sim-ESP32 --publish`
+
+    **The two tables below repeat each other.** Recent has one row for each job, and Continuous one row for each pipeline and mode, with the newest of these jobs and how often it has run.
 
 ### Continuous Pipelines
 
-One row for each pipeline and mode, with its state today.
-
 <!-- continuous-table -->
+
+??? info "About this table"
+    One row for each pipeline and mode, with its state today.
 
 ### Recent Pipelines
 
-The latest 30 jobs, the newest first.
-
 <!-- recent-table -->
+
+??? info "About this table"
+    The latest 30 jobs, the newest first.
 
 ## Explanations
 
@@ -50,10 +64,11 @@ The latest 30 jobs, the newest first.
     | **BOARD_ID** | The board that was tested |
     | **Mode** | `hil` (hardware in the loop) uses the real board, `mock` only imitates it |
     | **Latest Result** | `passed` or `failed` in the newest job |
-    | **Log**, **JSON** | What the job has written, and its result for programs. `9 Logs` leads to the table with the log of each step |
     | **Date, Total Time** | When the job started, with a link to its results, and how long all of its runs took. *about*: an older result, for which only the times of the steps are known |
     | **Execution Count** | How often it has run, in all results together |
     | **Failed runs** | How many of the runs of one job failed. One is enough for the result `failed` |
+    | **Server, DB Branch** | Where the job ran, with a link to the page of this server, and the report on the [DB Branch](index.md#db-branches) |
+    | **Log, JSON** | What the job has written, and its result for programs. `9 Logs` leads to the table with the log of each step |
 
 ??? info "What each section shows"
     | Section | What it shows |
@@ -70,10 +85,11 @@ The latest 30 jobs, the newest first.
     |---|---|---|
     | **Environment** | The server, the board, its source, the equipment, and the builds | - |
     | **PIPELINE Summary** | Passed or failed, and when it ran and the **total time** | JSON of the whole job |
-    | **CI / CD** | Each `CI_ID` and `CD_ID` | One link for each of their steps |
-    | **CT** | Each `CT_ID` | Of each test |
     | **Steps of the Last Run** | Every step in its order, when it started, and how long it took, with the total | Of each step |
     | **Other Logs** | What belongs to no step, such as the UART | The log |
+    | **Other Results** | The latest results of the same pipeline | Of each result |
+    | **CI / CD** | Each `CI_ID` and `CD_ID` | One link for each of their steps |
+    | **CT** | Each `CT_ID` | Of each test |
     | **CT Details** | Values and pictures of each `CT_ID`. The `CT_ID`s of the [CT Results](pytest-results.md) lead here | Of each test |
 
 ??? info "DB Branch and server"

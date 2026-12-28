@@ -6,6 +6,13 @@
     Every **patch** of a target source: which bug it fixes, which test has found the bug, what the analysis says, and whether the same test passes now.
     [Execution Results](index.md) · [From a Failure to a Patch](../pipeline/overview.md#from-a-failure-to-a-patch) · [Code Modification](../code-modification.md)
 
+??? question "GitHub Issue and Local: is a patch listed twice?"
+    | Table | Which patches | Listed twice |
+    |---|---|---|
+    | **[GitHub Issue](#github-issue)** | A test of a GitHub issue has found the bug | No, never in Recent |
+    | **[Continuous Patches](#continuous-patches)** | Both kinds, because it shows the state today | Yes: the newest result of each patch |
+    | **[Recent Patches](#recent-patches)** | A test on the server itself has found the bug | No, never in GitHub Issue |
+
 ## GitHub Issue
 
 <br/>
@@ -23,25 +30,31 @@
 
 <br/>
 
-The bug was found in a job on the server itself, without an issue.
+??? info "About these patches"
+    The bug was found in a job on the server itself, without an issue.
+
+    **The two tables below repeat each other.** Recent has one row for each patch, the newest first, and Continuous one row for each patch, with its analysis.
 
 ### Continuous Patches
 
-One row for each patch, also those of GitHub issues, with its state today. **Log** and **JSON** are of the job that has verified the patch, or before that of the one that has failed.
-
 <!-- continuous-table -->
+
+??? info "About this table"
+    One row for each patch, also those of GitHub issues, with its state today. **Log, JSON** is of the job that has verified the patch, or before that of the one that has failed.
 
 ### Recent Patches
 
-The latest 30, the newest first.
-
 <!-- recent-table -->
+
+??? info "About this table"
+    The latest 30, the newest first.
 
 ## Each Patch
 
 <br/>
 
-The result **before** is from the job in which the bug was found, and the result **after** from the job that has verified the patch.
+??? info "Before and after"
+    The result **before** is from the job in which the bug was found, and the result **after** from the job that has verified the patch.
 
 <!-- patch-details -->
 

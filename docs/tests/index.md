@@ -38,16 +38,16 @@ Each result names its **`BOARD_ID`**, the equipment, the mode (`mock` or `hil`),
 
 <br/>
 
-Every result has the same parts in the same order: the page of a result on this site, the answer to a GitHub issue, and `report.md` on the server. Pipeline, CI/CD, CT, and Hardware Results differ only in the parts that they do not need.
+Every result has the same parts in the same order: the page of a result on this site, the answer to a GitHub issue, and `report.md` on the server. Pipeline, CI/CD, CT, and Hardware Results differ only in the parts that they do not need. Below the summary and each part, **Go Back to all ...** leads to the list of its kind.
 
 | Order | Part | Shows |
 |---|---|---|
 | **1** | **Environment** | Where it has run, see below |
 | **2** | **Summary** | `PASS` or `FAIL`, the failure rate, the IDs, the `RUN_ID`, the execution date, and the **total time** of all runs with their pauses |
-| 3 | CI / CD | Each `CI_ID` and `CD_ID` with its build |
-| 4 | CT or DV | Each `CT_ID` or `DV_ID` with its result and time |
-| 5 | Steps | Each step with its time, and the total |
-| 6 | Other Logs, Details, Captures | Logs of no step, the values, and the pictures |
+| 3 | Steps, Other Logs, Other Results | Below the summary: each step with its time and the total, the logs of no step, and the latest results of the same test |
+| 4 | CI / CD | Each `CI_ID` and `CD_ID` with its build |
+| 5 | CT or DV | Each `CT_ID` or `DV_ID` with its result and time |
+| 6 | Details, Captures | The values and the pictures |
 
 The answer to an issue also has **Request Latency** after the environment: how long the request has waited. For a design, a bug, or a patch, **Hardware Summary** or **Patch Summary** follows.
 
@@ -80,7 +80,7 @@ The answer to an issue also has **Request Latency** after the environment: how l
     | **Explanations** | The terms, the DB Branch, and the server: closed boxes that open with a click, because the tables come first |
 
     **All tables have their columns in the same order**, so you find a value in the same place:
-    `BOARD_ID` → the other IDs → Mode → Result → Log → JSON → how many runs → Date, Total Time → Server → DB Branch.
+    `BOARD_ID` → the other IDs → Mode → Result → how many runs → Date, Total Time → **Server, DB Branch** → **Log, JSON**. Two links share one column, so the tables fit on the page, and the files are always in the last one.
     Only a table of GitHub issues begins with the number of the issue, and a table of patches with the `PATCH_ID`.
 
 ??? tip "Two ways to the same results"
