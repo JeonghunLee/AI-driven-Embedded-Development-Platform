@@ -1,0 +1,5 @@
+tick 172
+tick 173
+#tick 174
+!test memory
+memory free=260980 lowest=26

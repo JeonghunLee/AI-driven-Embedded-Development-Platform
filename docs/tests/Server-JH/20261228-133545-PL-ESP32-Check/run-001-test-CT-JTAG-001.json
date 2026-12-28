@@ -1,0 +1,41 @@
+{
+  "run_id": "20261228-133545-PL-ESP32-Check",
+  "server": "Server-JH",
+  "test_id": "CT-JTAG-001",
+  "status": "PASS",
+  "mode": "hil",
+  "seconds": 0.089,
+  "category": "communication",
+  "fixture_id": "",
+  "ended": "2026-12-28T13:35:51+09:00",
+  "interfaces": [
+    "USB-JTAG chain"
+  ],
+  "equipments": [],
+  "tools": [],
+  "metrics": {
+    "reads": 10,
+    "no_answer": 0,
+    "different": 1
+  },
+  "statistics": {},
+  "sub_tests": [
+    {
+      "name": "A chip answers",
+      "status": "PASS"
+    },
+    {
+      "name": "The number is valid",
+      "status": "PASS"
+    },
+    {
+      "name": "Every answer is the same",
+      "status": "PASS"
+    },
+    {
+      "name": "Every read has an answer",
+      "status": "PASS"
+    }
+  ],
+  "log": "run-001-test-CT-JTAG-001.log"
+}

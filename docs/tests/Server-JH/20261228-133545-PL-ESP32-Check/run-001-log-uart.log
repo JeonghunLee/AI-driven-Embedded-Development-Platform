@@ -1,0 +1,9 @@
+tick 172
+tick 173
+#tick 174
+!test memory
+memory free=260980 lowest=260980 largest=131072 stack=5300
+tick 175
+tick 176
+tick 178
+tick 179
