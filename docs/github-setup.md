@@ -229,6 +229,18 @@ install -m 600 /dev/null "$file"
 read -rsp "Token: " token && printf '%s\n' "$token" > "$file"; unset token
 ```
 
+!!! info "Where the token is"
+    Only in this one file on the server: **`~/.config/lnxdev-mcp/github-token`**
+
+    | Question | Answer |
+    |---|---|
+    | **What is in it?** | One line with the token, as plain text. Only your account on the server can read it (`600`) |
+    | **Is it in `~/workspace`?** | No. You can delete or install the workspace again, and the token stays |
+    | **Can GitHub show it again?** | No, only its name, permissions, and expiration date. GitHub shows the token itself once, when you create it |
+    | **When is it lost?** | When you delete the account or the Linux of the server, such as the Ubuntu in WSL. Then [renew it](#renew-the-token) |
+
+    To see whether the file is there, without showing the token: `ls -l ~/.config/lnxdev-mcp/github-token`
+
 !!! danger "Keep the token secret"
     Never write it into `mcp/configs/`, a repository, a chat, or the settings of an agent. The file must be readable only by you, or it is refused.
 
