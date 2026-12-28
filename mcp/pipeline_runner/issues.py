@@ -382,18 +382,18 @@ def write_comment(pipeline: PipelineConfig, job: ResultFolder, reports: list[Pip
         lines += [f"| Result page | {links.result} |"] if links.result else []
         lines += [f"| DB Branch | [report on GitHub]({links.address}) |"] if links.address else []
         lines.append("")
+    if pipeline.kind != "test":
+        lines += ["### Steps", "", "| Step | Passed | Failed | Skipped | Seconds in the last run |", "|---|---|---|---|---:|"]
+        seconds = {f"{step.stage}.{step.name}": step.seconds for step in reports[-1].steps}
+        lines += [f"| `{name}` | {count['passed']} | {count['failed']} | {count['skipped']} | {seconds.get(name, 0):g} |" for name, count in counts.items()]
+        lines += [f"| **Total** | | | | **{reports[-1].total_seconds:g}** |", ""]
     if ci_cd := ci_cd_results(reports):
-        lines += ["## CI / CD", "", *_way(links, "CI/CD Results", title), *ci_cd_table(ci_cd, links.steps, files), ""]
+        lines += ["## CI / CD", "", *ci_cd_table(ci_cd, links.steps, files), ""]
     known: dict[str, dict[str, str]] = {}
     if job.tests:
         known = db_branch.describe_tests(job.tests)
         tests = {name: test | known[name] | links.tests.get(name, {}) for name, test in job.tests.items()}
-        lines += [f"## {short_name(tests)}", "", *_way(links, f"{short_name(tests)} Results", title), *(redact(line) for line in summary_table(tests, links.page or None, links.steps, files)[:MOST_LINES]), ""]
-    if pipeline.kind != "test":
-        lines += ["## Steps", "", "| Step | Passed | Failed | Skipped | Seconds in the last run |", "|---|---|---|---|---:|"]
-        seconds = {f"{step.stage}.{step.name}": step.seconds for step in reports[-1].steps}
-        lines += [f"| `{name}` | {count['passed']} | {count['failed']} | {count['skipped']} | {seconds.get(name, 0):g} |" for name, count in counts.items()]
-        lines += [f"| **Total** | | | | **{reports[-1].total_seconds:g}** |", ""]
+        lines += [f"## {short_name(tests)}", "", *(redact(line) for line in summary_table(tests, links.page or None, links.steps, files)[:MOST_LINES]), ""]
     if links.captures:
         lines += ["## Captures", ""]
     groups: dict[str, list[tuple[str, str]]] = {}
@@ -411,10 +411,12 @@ def write_comment(pipeline: PipelineConfig, job: ResultFolder, reports: list[Pip
         for title, address in pictures:
             lines += [f"**{title}**", "", f"![{title}]({address})", ""]
         lines.append("</details>")
-    return "\n".join(lines) + "\n"
+    return "\n".join(_with_ways(lines, links)) + "\n"
 
 
-LISTS = {"Pipeline Results": "pipeline-results", "CI/CD Results": "ci-cd-results", "CT Results": "pytest-results", "DV Results": "hardware-results"}  # pages of the site
+LISTS = {"Pipeline Results": "pipeline-results", "CI/CD Results": "ci-cd-results", "CT Results": "pytest-results", "DV Results": "hardware-results", "Hardware Results": "hardware-results", "Patch Results": "patch-results"}  # pages of the site
+LIST_OF = {"## CI / CD": "CI/CD Results"} | {f"## {kind} Summary": f"{kind} Results" for kind in ("CI/CD", "CT", "DV", "CT and DV", "Hardware", "Patch")}
+LIST_OF |= {"## PIPELINE Summary": "Pipeline Results"} | {f"## {kind}": f"{kind} Results" for kind in ("CT", "DV", "CT and DV")}
 
 
 def _list(links: Links, name: str) -> str:
@@ -423,9 +425,14 @@ def _list(links: Links, name: str) -> str:
     return f"[{'Hardware Results' if page == 'hardware-results' else name}]({links.index.removesuffix('index.html')}{page}.html)"
 
 
-def _way(links: Links, name: str, title: str) -> list[str]:
-    """Return the line below a title that leads to the list, unless the first line has done it already."""
-    return [f"Go Back to all {_list(links, name)}", ""] if links.index and name != title.replace("Result", "Results") else []
+def _with_ways(lines: list[str], links: Links) -> list[str]:
+    """Lead from the summary and from each part of an answer to the list of its kind."""
+    found = []
+    for line in lines:
+        found.append(line)
+        if links.index and line in LIST_OF:
+            found += ["", f"Go Back to all {_list(links, LIST_OF[line])}"]
+    return found
 
 
 def _known_bugs(job: ResultFolder) -> list[str]:

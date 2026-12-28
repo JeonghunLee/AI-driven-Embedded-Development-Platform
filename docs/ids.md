@@ -235,7 +235,7 @@ The name of a test starts with its kind:
 | CI_ID | CD_ID | CD takes exactly the build that CI has kept |
 | CD_ID | BOARD_ID | Each `CD_ID` names its board |
 | **HW_ID** | **HW_ID** | `based_on`: the version that it was made from |
-| **HW_ID** | **BOARD_ID** | `hw_ids` in `devices.toml`: the designs in this board, each with its version. A design that is not built yet has no `BOARD_ID` |
+| **HW_ID** | **BOARD_ID** | `hw_ids` in `devices.toml`: the designs in this board, each with its version. For a board that is not built yet, or that you do not have, `board` in `hw_ids.toml` names it |
 | HW_ID | DV_ID | `tests`: the `DV-*` tests that verify this design |
 | **CT_ID, DV_ID** | **BUG_ID** | A bug always names the test that shows it. Without this test, nobody can prove that it is fixed |
 | **BUG_ID** | **PATCH_ID** | A bug can need several patches, and a patch belongs to one bug |
@@ -255,7 +255,7 @@ The name of a test starts with its kind:
 | **CD_ID** | The same file | `lnxdev-pipeline run CD-HELLO-001` | `cd:` | [CI/CD Results](tests/ci-cd-results.md) |
 | **CT_ID** | The marker of a test in `mcp/pytest/` | `lnxdev-board-test run CT-UART-001` | `id:` | [CT Results](tests/pytest-results.md) |
 | **HW_ID** | `mcp/pipeline_runner/hw_ids.toml` | With its tests: `lnxdev-board-test run "DV-*"`, or `lnxdev-pipeline run PL-PCB-Check` | `hw:` | [Hardware Results](tests/hardware-results.md) |
-| **BOARD_ID** | `mcp/configs/devices.toml`; for a board that you do not have, such as an EVM, `board` in `hw_ids.toml` | - | - | [Results by Server](tests/remote-server.md) |
+| **BOARD_ID** | `mcp/configs/devices.toml`; for a board that you do not have or that is not built yet, `board` in `hw_ids.toml` | - | - | [Results by Server](tests/remote-server.md) |
 | **RUN_ID** | The server gives it at the start | Returned by `run_test`, `run_pipeline`, `build_project`, and `delegate_work` | - | Its own page |
 | **DV_ID** | The marker of a test in `mcp/pytest/` | `lnxdev-board-test run DV-ERC-001` | With its `HW_ID` | [Hardware Results](tests/hardware-results.md) |
 | **BUG_ID** | Written after the analysis of a failed `CT_ID` or `DV_ID` | `report_bug`, `get_bugs` | `bug:` | [Patch Results](tests/patch-results.md); the answer to an issue names it |

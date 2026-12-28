@@ -129,13 +129,13 @@ def test_a_design_names_its_board(folders):
     (folders / "pipelines" / "hw_ids.toml").write_text('[HW-A-001]\nboard = "BD-A"\n[HW-A-002]\nbased_on = "HW-A-001"\n')
     of = result_folders.board_of_designs
     assert of("none", ["HW-A-001"]) == of("imitated (mock)", ["HW-A-001", "HW-A-002"]) == "BD-A (only its design)"
-    assert of("none", ["HW-A-002"]) == "none" and of("BD-B", ["HW-A-001"]) == "BD-B"
+    assert of("none", ["HW-A-002"]) == "Not in a board yet" and of("none", ["Calculations"]) == "none" and of("BD-B", ["HW-A-001"]) == "BD-B"
 
 
 def test_each_hw_id_has_real_tests():
     source = "".join(path.read_text(encoding="utf-8") for path in (MCP / "pytest" / "test_cases").glob("*.py"))
     for name, entry in tomllib.loads((MCP / "pipeline_runner" / "hw_ids.toml").read_text(encoding="utf-8")).items():
-        assert config.HW_ID.fullmatch(name) and entry["description"] and not set(entry["tests"]) - set(re.findall(r'test_id="(DV-[A-Z]+-\d+)"', source))
+        assert config.HW_ID.fullmatch(name) and entry["description"] and entry["board"] and not set(entry["tests"]) - set(re.findall(r'test_id="(DV-[A-Z]+-\d+)"', source))
 
 
 def test_files_of_the_repetitions(tmp_path):

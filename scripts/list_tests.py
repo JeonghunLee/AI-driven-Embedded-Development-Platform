@@ -174,7 +174,7 @@ def hw_table(root: Path) -> str:
     lines = ["| HW_ID | BOARD_ID | What it is | Based on | Changes | Tests |", "|---|---|---|---|---|---|"]
     for name, entry in designs_of(root):
         based_on = f"`{entry['based_on']}`" if "based_on" in entry else "-"
-        lines.append(f"| `{name}` | {f"`{entry['board']}`" if "board" in entry else 'Not built yet'} | {entry['description']} | {based_on} | {entry.get('changes', '-')} | {short_list(sorted(entry['tests']))} |")
+        lines.append(f"| `{name}` | {f"`{entry['board']}`" if "board" in entry else 'Not in a board yet'} | {entry['description']} | {based_on} | {entry.get('changes', '-')} | {short_list(sorted(entry['tests']))} |")
     return "\n".join(lines)
 
 

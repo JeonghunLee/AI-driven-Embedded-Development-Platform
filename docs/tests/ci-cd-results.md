@@ -6,7 +6,14 @@
     What **CI** has built, and what **CD** has brought onto the boards of all servers. For only one server, select it in [Results by Server](remote-server.md): its page has a tab for them.
     Go Back to the [Execution Results](index.md) · [CI](../pipeline/ci.md) · [CD](../pipeline/cd.md) · [Pipeline Results](pipeline-results.md)
 
-A `CI_ID` or `CD_ID` that ran inside a pipeline is in the [Pipeline Results](pipeline-results.md), not here.
+??? question "GitHub Issue and Local: is a job listed twice?"
+    | Table | Which jobs | Listed twice |
+    |---|---|---|
+    | **[GitHub Issue](#github-issue)** | A request on GitHub has started it | No, never in Recent |
+    | **[Continuous CI/CD](#continuous-cicd)** | Both kinds, because it shows the state today | Yes: the newest result of each `CI_ID` and `CD_ID` of a server |
+    | **[Recent CI/CD](#recent-cicd)** | It was started on the server itself | No, never in GitHub Issue |
+
+    A `CI_ID` or `CD_ID` that ran inside a pipeline is in the [Pipeline Results](pipeline-results.md), not here.
 
 ## GitHub Issue
 
@@ -23,19 +30,24 @@ A `CI_ID` or `CD_ID` that ran inside a pipeline is in the [Pipeline Results](pip
 
 <br/>
 
-Started on the server itself, and published: `lnxdev-pipeline run CI-HELLO-001 --publish`
+??? info "About these jobs"
+    Started on the server itself, and published: `lnxdev-pipeline run CI-HELLO-001 --publish`
+
+    **The two tables below repeat each other.** Recent has one row for each job, and Continuous one row for each `CI_ID` and `CD_ID` of a server, with the newest of these jobs and how often it has run.
 
 ### Continuous CI/CD
 
-One row for each `CI_ID` and `CD_ID` of a server, with its state today. The jobs of GitHub issues count here as well, because they also change what is on the board.
-
 <!-- continuous-table -->
+
+??? info "About this table"
+    One row for each `CI_ID` and `CD_ID` of a server, with its state today. The jobs of GitHub issues count here as well, because they also change what is on the board.
 
 ### Recent CI/CD
 
-The latest 30 jobs, the newest first. A job can have both IDs: then the build of the `CI_ID` was brought onto the board of the `CD_ID`.
-
 <!-- recent-table -->
+
+??? info "About this table"
+    The latest 30 jobs, the newest first. A job can have both IDs: then the build of the `CI_ID` was brought onto the board of the `CD_ID`.
 
 ## Explanations
 
@@ -50,10 +62,11 @@ The latest 30 jobs, the newest first. A job can have both IDs: then the build of
     | **BOARD_ID** | The board that got the build. `-` for a `CI_ID`, because it only builds |
     | **Mode** | `hil` (hardware in the loop) is a real board, `mock` a virtual one |
     | **Latest Result** | `passed` or `failed` in the newest job |
-    | **Log**, **JSON** | What the job has written, and its result for programs. `9 Logs` leads to the table with the log of each step |
     | **Date, Total Time** | When the job started, with a link to its results, and how long all of its runs took. *about*: an older result, for which only the times of the steps are known |
     | **Execution Count** | How often it has run, in all results together |
     | **Failed runs** | How many of the runs of one job failed. One is enough for the result `failed` |
+    | **Server, DB Branch** | Where the job ran, with a link to the page of this server, and the report on the [DB Branch](index.md#db-branches) |
+    | **Log, JSON** | What the job has written, and its result for programs. `9 Logs` leads to the table with the log of each step |
 
 ??? info "What each section shows"
     | Section | What it shows |

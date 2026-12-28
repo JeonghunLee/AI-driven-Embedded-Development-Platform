@@ -22,7 +22,7 @@ from mcp.server.mcpserver.exceptions import ToolError
 
 from main_mcp.config import CD_ID, CI_ID, HW_ID, load_config, load_ids
 from pipeline_runner.result_folders import NO_BOARD, find_job, find_jobs, job_folders, run_file, run_files, run_reports, step_file
-from pipeline_runner.test_results import TestStatistics, file_links, read_tests, test_table
+from pipeline_runner.test_results import TestStatistics, file_links, files_cell, read_tests, test_table
 
 if TYPE_CHECKING:
     from pipeline_runner.pipeline import PipelineReport
@@ -271,6 +271,13 @@ class ResultFolder:
             *([f"| GitHub Issue | #{self.issue} |"] if self.issue else []),
             f"| Directory | {_code(report.directory)} |",
         ]
+        lines += ["", "### Steps of the Last Run", "", "| Step | Result | Pause before | Seconds | Values | Log, JSON |", "|---|---|---|---|---|---|"]
+        for step in report.steps:
+            values = ", ".join(f"{name} = {value:g}" for name, value in step.values.items())
+            found = [("Log", step.log), ("JSON", step.log and step_file(Path(step.log)))]
+            files = [f"[{title}]({_link(self.path, str(path))})" if path else "-" for title, path in found]
+            lines.append(f"| {step.stage}.{step.name} | {step.status} | {step.pause_seconds:g} | {step.seconds:g} | {values} | {files_cell(*files)} |")
+        lines.append(f"| **Total** | | | **{report.total_seconds:g}** | | |")
         if self._failures:
             lines += ["", "## Failures", "", "| Run | Step | Reason | First error or warning | Log |", "|---|---|---|---|---|"]
             for name, failed in self._failures:
@@ -282,13 +289,6 @@ class ResultFolder:
             if len(self._failed) > len(self._failures):
                 lines += ["", f"Only the first {len(self._failures)} of {len(self._failed)} failed runs are listed."]
         lines += test_table(self.tests, self.path / last)
-        lines += ["", "## Steps of the Last Run", "", "| Step | Result | Pause before | Seconds | Values | Log | JSON |", "|---|---|---|---|---|---|---|"]
-        for step in report.steps:
-            values = ", ".join(f"{name} = {value:g}" for name, value in step.values.items())
-            found = [("Log", step.log), ("JSON", step.log and step_file(Path(step.log)))]
-            files = [f"[{title}]({_link(self.path, str(path))})" if path else "-" for title, path in found]
-            lines.append(f"| {step.stage}.{step.name} | {step.status} | {step.pause_seconds:g} | {step.seconds:g} | {values} | {' | '.join(files)} |")
-        lines.append(f"| **Total** | | | **{report.total_seconds:g}** | | | |")
         if self.captures:
             lines += ["", f"## Captures: {last}"]
         for title, path in self.captures[:MAX_CAPTURES]:
@@ -328,7 +328,7 @@ def ci_cd_results(reports: Iterable["PipelineReport"]) -> dict[str, dict]:
 def ci_cd_table(results: dict[str, dict], steps: list[dict] = (), base: str = "") -> list[str]:
     """Return one row for each CI_ID and CD_ID: what it does, whether it has passed, which build it was, and the files of its steps."""
     more = steps and base
-    lines = ["| CI_ID / CD_ID | Description | Result | Passed runs | Build | Time (s) |" + (" Log | JSON |" if more else ""), "|---|---|---|---|---|---:|" + ("---|---|" if more else "")]
+    lines = ["| CI_ID / CD_ID | Description | Result | Passed runs | Build | Time (s) |" + (" Log, JSON |" if more else ""), "|---|---|---|---|---|---:|" + ("---|" if more else "")]
     for name, entry in results.items():
         result = "**FAIL**" if entry["failed"] else "**PASS**" if entry["passed"] else "SKIP"
         runs = entry["passed"] + entry["failed"] + entry["skipped"]

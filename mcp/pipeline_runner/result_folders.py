@@ -16,6 +16,7 @@ from main_mcp.config import PipelineConfig, is_board, load_config, load_hw_ids, 
 NO_BOARD, HW = "no-board", "hw"
 NO_HW = "no-hw"  # a calculation without a design
 ONLY_DESIGN = "(only its design)"  # no board was used; scripts/add_results.py knows it
+NOT_BUILT = "Not in a board yet"  # a design that nobody has built
 STEP_FILE = ".step.json"  # of a step whose name is also the name of a test; otherwise .json
 SEVERAL_HW = "several-hw"  # one job with the tests of different designs, such as DV-*
 DESIGN_TEST = re.compile(r"\bDV-(?:\*|[A-Z0-9]+-(?:\d{3}|\*))")
@@ -62,7 +63,9 @@ def board_of_designs(board: str, hw_ids: list[str]) -> str:
         return board
     designs = load_hw_ids()
     found = {designs[name]["board"] for name in hw_ids if designs.get(name, {}).get("board")}
-    return f"{', '.join(sorted(found))} {ONLY_DESIGN}" if found else board
+    if found:
+        return f"{', '.join(sorted(found))} {ONLY_DESIGN}"
+    return NOT_BUILT if any(name in designs for name in hw_ids) else board
 
 
 def hw_of_test(test_id: str) -> str:
