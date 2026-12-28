@@ -53,7 +53,7 @@ Four programs talk to GitHub. Each one has its own job, its own login, and its o
 | Program | Job | Runs on | Login |
 |---|---|---|---|
 | **`git`** | **The files**: clone, commit, push, and branches | Your PC and the server | SSH key |
-| **`gh`**, the GitHub CLI | **Everything else of GitHub, as a command**: state of the CI, issues, releases, and pull requests | Your PC, the server, and GitHub Actions | Your own login with the browser |
+| **`gh`**, the GitHub CLI | **Everything else of GitHub, as a command**: state of the CI, issues, releases, and pull requests | Your PC, the server, and GitHub Actions | On your PC, your own login with the browser. On the server, the [token](#token) |
 | **GitHub MCP**, `lnxdev-github-mcp` | **Issues**, for the AI agents and for the tests from issues | The server | Browser for an agent, or the token |
 | **Server programs**: `lnxdev-mcp-issues`, `lnxdev-cli publish` | Start tests from issues, answer them, and send results to the [DB Branch](tests/index.md#db-branches) | The server | [Token](#token) |
 
@@ -74,7 +74,7 @@ Four programs talk to GitHub. Each one has its own job, its own login, and its o
 | Where | Is `gh` needed? |
 |---|---|
 | **Your PC** | **Yes, if you change the source of this platform**: the AI agent looks at the CI with it before it merges |
-| The server | No. Tests from issues and results use the token without `gh`. It is needed only for `lnxdev-cli pr --create` |
+| The server | No. Tests from issues and results use the [token](#token) without `gh`. It is needed only for `lnxdev-cli pr --create` |
 | GitHub Actions | It is already there: the workflows use it to set the labels of a request and to write the first answer |
 
 ### Settings of Each One
@@ -86,7 +86,7 @@ Four programs talk to GitHub. Each one has its own job, its own login, and its o
 | **`git`** on your PC | An SSH key that GitHub knows | `~/.ssh` | `ssh -T git@github.com` |
 | `git` on the server | [Server to GitHub](mcp-server.md#server-to-github): own key, or share that of your PC | `~/.ssh`, and `.git/config` of the project | `lnxdev-cli project state` |
 | **`gh`** on your PC | Install it from [cli.github.com](https://cli.github.com/), then `gh auth login` | The password store of your system | `gh auth status` |
-| `gh` on the server | `Setup-2: Install Missing Tools` installs it. For one command, lend it the token, as below | Nothing is kept | The command below |
+| `gh` on the server | `Setup-2: Install Missing Tools` installs it. For one command, lend it the [token](#token), as below | [`~/.config/lnxdev-mcp/github-token`](#save-the-token); `gh` itself keeps nothing | The command below |
 | **GitHub MCP** | [Install and connect it](tools/github-mcp.md#setup) | `[github]` in `mcp/configs/server.toml` | `claude mcp list` |
 | **Server programs** | [Token](#token), [Server](#server), and [Start by Itself](#start-by-itself) | `~/.config/lnxdev-mcp/github-token`, and `[issues]` and `[db_branch]` in `mcp/configs/server.toml` | [Check It](#check-it) |
 | GitHub Actions | Nothing | `.github/workflows/` in the repository | `gh run list` |
@@ -100,7 +100,7 @@ GH_TOKEN="$(cat ~/.config/lnxdev-mcp/github-token)" gh issue list --repo OWNER/R
     With the token of the server, `gh issue list`, `gh label list`, and `gh run list` have worked on a public repository. The token has only the permissions [Issues and Contents](#create-the-token), so it cannot open a pull request.
 
 !!! warning "Do not log in with `gh auth login` on a shared server"
-    Such a login usually reaches **all** your repositories, and every program of your account on the server can use it, also an AI agent. The token reaches only one.
+    Such a login usually reaches **all** your repositories, and every program of your account on the server can use it, also an AI agent. The [token](#create-the-token) reaches only one.
 
 ## Why a Token Is Needed
 

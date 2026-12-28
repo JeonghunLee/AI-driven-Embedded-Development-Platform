@@ -109,9 +109,10 @@ def tool_table(kind: str) -> str:
         "permission": ("Command", [(item, code(item.permission)) for item in ITEMS if item.permission]),
     }
     title, rows = chosen[kind]
+    links = {"gh": "github-setup.md#what-gh-is-for", "crontab": "github-setup.md#start-by-itself"}  # what these need besides the package
     lines, group = [f"| Group | Program | What you need it for | {title} |", "|---|---|---|---|"], ""
     for item, how in rows:
-        lines.append(f"| {f'**{item.group}**' if item.group != group else ''} | `{item.name}` | {item.purpose} | {how} |")
+        lines.append(f"| {f'**{item.group}**' if item.group != group else ''} | `{item.name}` | {f'[{item.purpose}]({links[item.name]})' if item.name in links else item.purpose} | {how} |")
         group = item.group
     return "\n".join(lines)
 

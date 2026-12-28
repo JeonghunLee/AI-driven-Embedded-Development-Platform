@@ -498,8 +498,8 @@ Boards in the settings
 | **Base** | `python3-venv` | Install this server and the PCB tools | `python3-venv` |
 |  | `git` | Versions of the projects | `git` |
 |  | `ssh` | Connection to other computers and boards | `openssh-client` |
-|  | `gh` | Pull requests, and the state of the CI | `gh` |
-|  | `crontab` | Look for new GitHub issues every 10 minutes | `cron` |
+|  | `gh` | [Pull requests, and the state of the CI](github-setup.md#what-gh-is-for) | `gh` |
+|  | `crontab` | [Look for new GitHub issues every 10 minutes](github-setup.md#start-by-itself) | `cron` |
 |  | `gcc` | Build programs of the server | `gcc` |
 |  | `g++` | Build FastCap, a PCB tool | `g++` |
 |  | `cmake` | Build FastCap, a PCB tool | `cmake` |
@@ -874,7 +874,7 @@ For the SSH key, the server can have **its own key**, or **share the GitHub SSH 
     Agent forwarding is only for SSH. A WSL with an SSH server can use the key of your PC as well.
 
 !!! note "Pull requests need more"
-    An SSH key can push, but not open pull requests or read issues. Issues need the [GitHub MCP](tools/github-mcp.md), and pull requests the GitHub CLI `gh`. See [Who Does What](github-setup.md#who-does-what).
+    An SSH key can push, but not open pull requests or read issues. Issues need the [GitHub MCP](tools/github-mcp.md), and pull requests the GitHub CLI [`gh`](github-setup.md#what-gh-is-for), with a login of its own. See [Who Does What](github-setup.md#who-does-what).
 
 !!! success "Next"
     [Setup GitHub](github-setup.md) if you want issues and results on this site, otherwise [check the workspace](workspace.md).
