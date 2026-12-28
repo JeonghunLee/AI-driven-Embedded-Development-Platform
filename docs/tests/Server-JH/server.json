@@ -2,7 +2,7 @@
   "server": "Server-JH",
   "former_names": "",
   "version": "v0.20.0 + 12 commits (c785c7e)",
-  "updated": "2026-12-28 22:03",
+  "updated": "2026-12-28 22:20",
   "system": [
     [
       "OS",
@@ -427,7 +427,7 @@
     [
       "Tests From GitHub Issues",
       "pipelines",
-      "PL-hello, PL-ESP32-Check",
+      "PL-server-check, PL-hello, PL-Sim-ESP32, CI-ESP32-002, CD-ESP32-002, PL-ESP32-Full, PL-ESP32-Check, PL-ESP32-Profile, PL-ESP32-Crash, PL-ESP32-Radio",
       "The only pipelines that an issue can start, besides PL-PCB-Check, PL-PCB-AM62A7, PL-PCB-ESP32S3, and PL-FPGA-Check, which only read files"
     ],
     [
@@ -439,7 +439,7 @@
     [
       "Tests From GitHub Issues",
       "most_repeats",
-      "10",
+      "100",
       "The highest number of runs that an issue can ask for"
     ],
     [
@@ -1494,7 +1494,7 @@
       "CD-ESP32-002",
       "BD-Sim-ESP32",
       "Yes",
-      "No"
+      "Yes"
     ],
     [
       "CD-ESP32S3-001",
@@ -1524,7 +1524,7 @@
       "CI-ESP32-002",
       "none",
       "Yes",
-      "No"
+      "Yes"
     ],
     [
       "CI-ESP32S3-001",
@@ -1572,25 +1572,25 @@
       "PL-ESP32-Crash",
       "BD-ESP32",
       "Yes, after approval",
-      "No"
+      "Yes"
     ],
     [
       "PL-ESP32-Full",
       "BD-ESP32",
       "Yes, after approval",
-      "No"
+      "Yes"
     ],
     [
       "PL-ESP32-Profile",
       "BD-ESP32",
       "Yes, after approval",
-      "No"
+      "Yes"
     ],
     [
       "PL-ESP32-Radio",
       "BD-ESP32",
       "Yes, after approval",
-      "No"
+      "Yes"
     ],
     [
       "PL-ESP32-S3",
@@ -1644,7 +1644,7 @@
       "PL-Sim-ESP32",
       "BD-Sim-ESP32",
       "Yes",
-      "No"
+      "Yes"
     ],
     [
       "PL-Sim-ESP32-Full",
@@ -1680,7 +1680,7 @@
       "PL-server-check",
       "none",
       "Yes",
-      "No"
+      "Yes"
     ]
   ]
 }

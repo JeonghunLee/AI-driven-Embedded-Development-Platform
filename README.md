@@ -4,6 +4,7 @@ This branch belongs to Server-JH: only this server writes here. Do not merge, ed
 
 | Job | Server | CT_ID or DV_ID | Test Pipeline | Board | Result | Failed runs |
 |---|---|---|---|---|---|---|
+| [20261228-222005-PL-ESP32-Check](docs/tests/Server-JH/20261228-222005-PL-ESP32-Check.md) | Server-JH | - | PL-ESP32-Check | HIL BD-ESP32 | **passed** | 0 of 1 |
 | [20261228-220005-board-test](docs/tests/Server-JH/20261228-220005-board-test.md) | Server-JH | CT-* | - | MOCK | **passed** | 0 of 10 |
 | [20261228-144005-board-test](docs/tests/Server-JH/20261228-144005-board-test.md) | Server-JH | DV-DRC-007,DV-DRC-009,DV-DRC-010,DV-DRC-011 | - | MOCK | **passed** | 0 of 1 |
 | [20261228-135208-PL-ESP32-Check](docs/tests/Server-JH/20261228-135208-PL-ESP32-Check.md) | Server-JH | - | PL-ESP32-Check | HIL BD-ESP32 | **passed** | 0 of 1 |
@@ -103,6 +104,5 @@ This branch belongs to Server-JH: only this server writes here. Do not merge, ed
 | [20261228-065847-PL-ESP32-Full](docs/tests/Server-JH/20261228-065847-PL-ESP32-Full.md) | Server-JH | - | PL-ESP32-Full | HIL BD-ESP32 | **failed** | 1 of 1 |
 | [20261228-025620-PL-PCB-AM62A7](docs/tests/Server-JH/20261228-025620-PL-PCB-AM62A7.md) | Server-JH | - | PL-PCB-AM62A7 | no board | **passed** | 0 of 1 |
 | [20261228-025543-PL-ESP32-Full](docs/tests/Server-JH/20261228-025543-PL-ESP32-Full.md) | Server-JH | - | PL-ESP32-Full | HIL BD-ESP32 | **passed** | 0 of 1 |
-| [20261228-025327-board-test](docs/tests/Server-JH/20261228-025327-board-test.md) | Server-JH | DV-DRC-006,DV-DRC-008,DV-ERC-002,DV-SIM-010,DV-SIM-011 | - | MOCK | **passed** | 0 of 1 |
 
-The latest 100 of 435 reports. All are in `docs/tests`.
+The latest 100 of 436 reports. All are in `docs/tests`.
