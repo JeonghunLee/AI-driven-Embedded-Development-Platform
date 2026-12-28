@@ -4,6 +4,7 @@ This branch belongs to Server-JH: only this server writes here. Do not merge, ed
 
 | Job | Server | CT_ID or DV_ID | Test Pipeline | Board | Result | Failed runs |
 |---|---|---|---|---|---|---|
+| [20261228-125005-PL-ESP32-Check](docs/tests/Server-JH/20261228-125005-PL-ESP32-Check.md) | Server-JH | - | PL-ESP32-Check | HIL BD-ESP32 | **passed** | 0 of 10 |
 | [20261228-123426-PL-hello](docs/tests/Server-JH/20261228-123426-PL-hello.md) | Server-JH | - | PL-hello | MOCK BD-Sim-1 | **passed** | 0 of 1 |
 | [20261228-121943-PL-ESP32-Radio](docs/tests/Server-JH/20261228-121943-PL-ESP32-Radio.md) | Server-JH | - | PL-ESP32-Radio | HIL BD-ESP32 | **passed** | 0 of 1 |
 | [20261228-115658-PL-ESP32-S3](docs/tests/Server-JH/20261228-115658-PL-ESP32-S3.md) | Server-JH | - | PL-ESP32-S3 | HIL BD-ESP32-S3 | **passed** | 0 of 2 |
@@ -103,6 +104,5 @@ This branch belongs to Server-JH: only this server writes here. Do not merge, ed
 | [20261228-025006-board-test](docs/tests/Server-JH/20261228-025006-board-test.md) | Server-JH | DV-ERC-001,DV-DRC-001,DV-DRC-002,DV-DRC-003,DV-DRC-004,DV-DRC-005,DV-SIM-001,DV-SIM-003,DV-SIM-004 | - | MOCK | **passed** | 0 of 1 |
 | [20261228-024142-board-test](docs/tests/Server-JH/20261228-024142-board-test.md) | Server-JH | DV-SIM-011 | - | MOCK | **passed** | 0 of 2 |
 | [20261228-024130-board-test](docs/tests/Server-JH/20261228-024130-board-test.md) | Server-JH | DV-SIM-010 | - | MOCK | **passed** | 0 of 2 |
-| [20261228-024052-board-test](docs/tests/Server-JH/20261228-024052-board-test.md) | Server-JH | DV-SIM-009 | - | MOCK | **passed** | 0 of 2 |
 
-The latest 100 of 430 reports. All are in `docs/tests`.
+The latest 100 of 431 reports. All are in `docs/tests`.
