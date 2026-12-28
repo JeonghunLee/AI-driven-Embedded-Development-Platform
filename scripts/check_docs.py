@@ -88,7 +88,7 @@ def specification() -> list[str]:
     results |= keys_of(f"{runner}/results.py", "interval_seconds") | keys_of(f"{runner}/builds.py", "sha256")
     settings = {name if not isinstance(value, dict) else f"[{name}]" for name, value in tomllib.loads(read("mcp/configs/server.toml")).items()}
     settings |= set(re.findall(r"^# (\[\w+\])$", read("mcp/configs/server.toml"), re.MULTILINE))
-    forms = {label.strip("\"'") for form in ("ct", "pipeline", "ci_cd", "hardware", "patch") for label in re.findall(r"^      label: (.+)$", read(f".github/ISSUE_TEMPLATE/{form}_request.yml"), re.MULTILINE)}
+    forms = {label.strip("\"'") for form in ("ct", "pl", "ci_cd", "hw", "pt") for label in re.findall(r"^      label: (.+)$", read(f".github/ISSUE_TEMPLATE/{form}_request.yml"), re.MULTILINE)}
     found = []
     for page, names, quote in ((f"{folder}/result-format.md", results, "`"), (f"{folder}/configuration.md", settings, "`"), (f"{folder}/issue-forms.md", forms, "")):
         found += [f"{page}: {name} is missing" for name in sorted(names) if f"{quote}{name}{quote}" not in read(page)]

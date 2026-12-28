@@ -58,6 +58,71 @@ flowchart LR
 
 <br/>
 
+### From the Board to Its Checks
+
+A **board** contains one or several **designs**, and each design has its own **checks**. The names in the picture exist in this project:
+
+```mermaid
+---
+config:
+  layout: elk
+  flowchart:
+    curve: step
+---
+flowchart LR
+    subgraph L1["BOARD_ID: the whole board"]
+        B1["BD-FPGA"]
+        B2["BD-AM62A7"]
+        B3["BD-ESP32"]
+    end
+    subgraph L2["HW_ID: one design in the board"]
+        H1["HW-PWM-001 <br/> FPGA logic"]
+        H2["HW-FIFO-001 <br/> FPGA logic"]
+        H3["HW-AM62A7-001 <br/> PCB"]
+    end
+    subgraph L3["DV_ID: one check of this design, reads only files"]
+        D1["DV-RTL-001"]
+        D2["DV-RTL-002 to 005"]
+        D3["DV-ERC-002 <br/> circuit diagram"]
+        D4["DV-DRC-006, 008 <br/> layout"]
+        D5["DV-SIM-010, 011 <br/> simulation"]
+    end
+    subgraph L4["CT_ID: one test of the whole board"]
+        C1["CT-UART-002 <br/> CT-JTAG-001"]
+    end
+    B1 --> H1 & H2
+    B2 --> H3
+    H1 --> D1
+    H2 --> D2
+    H3 --> D3 & D4 & D5
+    B3 -->|"firmware runs"| C1
+
+    classDef entry fill:#1c7ed633,stroke:#1c7ed6,stroke-width:2px
+    classDef focus fill:#f08c0066,stroke:#f08c00,stroke-width:4px,font-weight:bold
+    classDef mcp fill:#7048e833,stroke:#7048e8,stroke-width:2px
+    classDef result fill:#2f9e4433,stroke:#2f9e44,stroke-width:2px
+    class B1,B2,B3 entry
+    class H1,H2,H3 focus
+    class D1,D2,D3,D4,D5 mcp
+    class C1 result
+    style L1 fill:#1c7ed611,stroke:#1c7ed6,stroke-dasharray:5 5
+    style L2 fill:#f08c0011,stroke:#f08c00,stroke-dasharray:5 5
+    style L3 fill:#7048e811,stroke:#7048e8,stroke-dasharray:5 5
+    style L4 fill:#2f9e4411,stroke:#2f9e44,stroke-dasharray:5 5
+```
+
+!!! info "How to read the picture"
+    | ID | Stands for | An MCP tool takes it |
+    |---|---|---|
+    | **BOARD_ID** (`BD-`) | The **whole board** | `lock_device`, `flash_firmware`, ... |
+    | **HW_ID** (`HW-`) | **One design** in the board: a PCB, a module, or the logic of an FPGA. The number is its version | None: it follows from the `DV_ID` |
+    | **DV_ID** (`DV-`) | One **check of a design**. It reads files, so the board does not have to exist | `run_test("DV-RTL-001")` |
+    | **CT_ID** (`CT-`) | One **test of the whole board**, with firmware | `run_test("CT-UART-002")` |
+
+    A `HW_ID` is **never the board itself**. `BD-FPGA` has two designs, so it has two `HW_ID`s. `BD-AM62A7` has only one, its PCB. All of them are in [Hardware Verification](../hardware/overview.md#hw_id-versions-of-a-design).
+
+### All IDs and Their Tools
+
 | ID | MCP | Give it to | In the field | You find it with |
 |---|---|---|---|---|
 | **BOARD_ID** | Main, Target Board, Debug, Profiling | `lock_device`, `unlock_device`, `flash_firmware`, `reset_target`, `read_uart_log`, `write_uart`, `run_gdb`, `get_kernel_log`, ... | `device` | `get_devices` |

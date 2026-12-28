@@ -1,5 +1,5 @@
 name: HW Request
-description: "Hardware design (HW): check one version of a PCB or of FPGA logic with all its tests, without a board"
+description: "Hardware design (HW): check one version of a PCB or of FPGA logic with all its tests. They read its files, so the real board is not needed"
 title: "[HW-REQUEST] "
 labels:
   - hw-request
@@ -7,11 +7,13 @@ body:
   - type: markdown
     attributes:
       value: |
+        **HW = Hardware design, BD = Board, DV = Design Verification.** An `HW_ID` is one version of a design, a PCB or the logic of an FPGA. It belongs to a `BOARD_ID`, the whole board. Each check of a design is a `DV_ID`.
+
         This form starts nothing. A maintainer reads it and adds the label `test:repeat`. Then the server runs **all checks of this design**, a PCB or the logic of an FPGA, and answers here with a link to the result, its pictures, and its logs. For all steps from the circuit diagram to the files for the factory, use the PL Request with `PL-PCB-Check`.
 
         The checks read the files of the design in this repository. For a test of a **real board**, use the CT Request.
 
-        **Title:** leave it, or add a few words. It becomes short, for example `[HW-REQUEST] HW-FILTER-001: new layout`. Your other choices become labels.
+        **Title:** leave it, or add a few words. It becomes short, for example `[HW-REQUEST] BD-Filter, HW-FILTER-001: new layout`. Your other choices become labels.
 
   # Add the name of each new server here: "server" in [db_branch] of its server.toml.
   - type: dropdown
@@ -31,16 +33,16 @@ body:
   - type: dropdown
     id: hw_id
     attributes:
-      label: HW_ID
-      description: The version of the design. All of its DV_IDs run.
+      label: BOARD_ID and HW_ID
+      description: The board, and the version of the design in it. All DV_IDs of this design run.
       options:
-        - HW-AM62A7-001
-        - HW-AM62A7-002
-        - HW-ESP32S3-001
-        - HW-ESP32S3-002
-        - HW-FIFO-001
-        - HW-FILTER-001
-        - HW-PWM-001
+        - BD-AM62A7, HW-AM62A7-001
+        - BD-AM62A7-Own, HW-AM62A7-002
+        - BD-ESP32-S3, HW-ESP32S3-001
+        - BD-ESP32-S3-Own, HW-ESP32S3-002
+        - BD-FPGA, HW-FIFO-001
+        - BD-FPGA, HW-PWM-001
+        - BD-Filter, HW-FILTER-001
       default: 0
     validations:
       required: true
@@ -77,15 +79,15 @@ body:
       value: |
         **What is supported?** More about the [verification of hardware](https://jeonghunlee.github.io/AI-driven-Embedded-Development-Platform/hardware/overview.html)
 
-        | HW_ID | Kind | What it is | Checks |
-        | --- | --- | --- | --- |
-        | HW-AM62A7-001 | PCB | EVM SK-AM62A-LP of TI for the AM62A7, as TI publishes it: the start of an own design | `DV-DRC-006`, `008`, `DV-ERC-002`, `DV-SIM-010`, `011` |
-        | HW-AM62A7-002 | PCB | Own board, made from the EVM of TI for the AM62A7 | `DV-DRC-007`, `009` to `011` |
-        | HW-ESP32S3-001 | PCB | EVM ESP32-S3-DevKitC-1 v1.1 of Espressif, as Espressif publishes it: the start of an own design | `DV-DRC-012` |
-        | HW-ESP32S3-002 | PCB | Own board with an ESP32-S3, made from the EVM of Espressif | `DV-DRC-013`, `014`, `DV-ERC-003`, `DV-SIM-012` |
-        | HW-FIFO-001 | FPGA | FIFO between an FT2232H and an FPGA, in mcp/pytest/test_tools/fpga/fifo_link.v | `DV-RTL-002` to `005` |
-        | HW-FILTER-001 | PCB | Low-pass filter, the small example in mcp/pytest/test_tools/pcb/filter | `DV-DRC-001` to `005`, `DV-ERC-001`, `DV-SIM-001`, `003`, `004` |
-        | HW-PWM-001 | FPGA | PWM in an FPGA, the small example in mcp/pytest/test_tools/fpga/pwm.v | `DV-RTL-001` |
+        | BOARD_ID | HW_ID | Kind | What it is | Checks |
+        | --- | --- | --- | --- | --- |
+        | BD-AM62A7 | HW-AM62A7-001 | PCB | EVM SK-AM62A-LP of TI for the AM62A7, as TI publishes it: the start of an own design | `DV-DRC-006`, `008`, `DV-ERC-002`, `DV-SIM-010`, `011` |
+        | BD-AM62A7-Own | HW-AM62A7-002 | PCB | Own board, made from the EVM of TI for the AM62A7 | `DV-DRC-007`, `009` to `011` |
+        | BD-ESP32-S3 | HW-ESP32S3-001 | PCB | EVM ESP32-S3-DevKitC-1 v1.1 of Espressif, as Espressif publishes it: the start of an own design | `DV-DRC-012` |
+        | BD-ESP32-S3-Own | HW-ESP32S3-002 | PCB | Own board with an ESP32-S3, made from the EVM of Espressif | `DV-DRC-013`, `014`, `DV-ERC-003`, `DV-SIM-012` |
+        | BD-FPGA | HW-FIFO-001 | FPGA | FIFO between an FT2232H and an FPGA, in mcp/pytest/test_tools/fpga/fifo_link.v | `DV-RTL-002` to `005` |
+        | BD-FPGA | HW-PWM-001 | FPGA | PWM in an FPGA, the small example in mcp/pytest/test_tools/fpga/pwm.v | `DV-RTL-001` |
+        | BD-Filter | HW-FILTER-001 | PCB | Low-pass filter, the small example in mcp/pytest/test_tools/pcb/filter | `DV-DRC-001` to `005`, `DV-ERC-001`, `DV-SIM-001`, `003`, `004` |
 
   - type: textarea
     id: reason

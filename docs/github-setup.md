@@ -219,7 +219,7 @@ read -rsp "Token: " token && printf '%s\n' "$token" > "$file"; unset token
 
 ### Labels
 
-Create these in **your repository → Issues → Labels → New label**. GitHub creates all others by itself from the forms: `id:`, `pipeline:`, `ci:`, `cd:`, `commit:`, `hw:`, `patch:`, `bug:`, `mode:`, `repeat:`, `interval:`, and `server:`.
+Create these in **your repository → Issues → Labels → New label**. GitHub creates all others by itself from the forms: `id:`, `pipeline:`, `ci:`, `cd:`, `commit:`, `board:`, `hw:`, `patch:`, `bug:`, `mode:`, `repeat:`, `interval:`, and `server:`.
 
 | Label | Needed for |
 |---|---|

@@ -31,7 +31,7 @@ def test_lists_have_exactly_what_exists():
 def title_of(title, server="Any server", runs="10", pause="0", **choices):
     answers = {"Server": server, "Number of runs": runs, "Pause between runs (seconds)": pause}
     answers |= {} if choices.keys() & {"ci", "cd", "pipeline", "hw", "record"} else {"CT_ID": "CT-UART-001", "Fixture Mode": "mock"}
-    answers |= {{"test_id": "CT_ID", "mode": "Fixture Mode", "pipeline": "PIPELINE_ID", "ci": "CI_ID", "cd": "CD_ID", "commit": "Commit", "hw": "HW_ID", "record": "PATCH_ID or BUG_ID", "old_id": "TEST_ID"}[name]: value for name, value in choices.items()}
+    answers |= {{"test_id": "CT_ID", "mode": "Fixture Mode", "pipeline": "PIPELINE_ID", "ci": "CI_ID", "cd": "CD_ID", "commit": "Commit", "hw": "BOARD_ID and HW_ID", "record": "PATCH_ID or BUG_ID", "old_id": "TEST_ID"}[name]: value for name, value in choices.items()}
     body = "\r\n\r\n".join(f"### {question}\r\n\r\n{answer}" for question, answer in answers.items() if answer)
     environment = {**os.environ, "TITLE": title, "BODY": body}
     command = [sys.executable, str(ROOT / "scripts" / "issue_title.py")]
@@ -75,8 +75,8 @@ def test_title_and_labels_of_a_ci_id_and_a_cd_id():
 
 
 def test_title_and_labels_of_a_design_and_a_patch():
-    assert title_of("[HW-REQUEST] new layout", hw="HW-FILTER-001", runs="1") == ["[HW-REQUEST] HW-FILTER-001: new layout", "hw:HW-FILTER-001,repeat:1"]
-    assert title_of("[HW-REQUEST]", hw="HW-NONE-001", runs="1") == title_of("[HW-REQUEST]", hw="HW-FILTER-001", runs="50") == [""]
+    assert title_of("[HW-REQUEST] new layout", hw="BD-Filter, HW-FILTER-001", runs="1") == ["[HW-REQUEST] BD-Filter, HW-FILTER-001: new layout", "board:BD-Filter,hw:HW-FILTER-001,repeat:1"]
+    assert title_of("[HW-REQUEST]", hw="BD-Filter, HW-PWM-001", runs="1") == title_of("[HW-REQUEST]", hw="BD-Filter, HW-FILTER-001", runs="50") == [""]
     form = "[PT-REQUEST]"
     assert title_of(form, record="PT-UART-001", runs="As often as before", server="Server-JH") == [f"{form} PT-UART-001", "patch:PT-UART-001,server:Server-JH"]
     assert title_of(f"{form} again", record="BG-UART-001", runs="50") == [f"{form} BG-UART-001: again", "bug:BG-UART-001,repeat:50"]

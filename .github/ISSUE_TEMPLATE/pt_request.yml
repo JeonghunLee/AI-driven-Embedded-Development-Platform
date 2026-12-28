@@ -7,6 +7,8 @@ body:
   - type: markdown
     attributes:
       value: |
+        **PT = Patch, BG = Bug.** A `BUG_ID` is a problem that a test has found, and a `PATCH_ID` the change that repairs it.
+
         This form starts nothing. A maintainer reads it and adds the label `test:repeat`. Then the server runs the **same test or pipeline that has found the bug**, in the same mode, and answers here.
 
         | You write | You want to know |

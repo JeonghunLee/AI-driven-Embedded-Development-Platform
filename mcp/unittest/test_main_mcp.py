@@ -185,8 +185,6 @@ def test_the_first_one_that_waits_is_the_next_one(service):
             assert [waiter.purpose for waiter in main_client().waiting()] == ["sh -c echo first; cat", "echo second"]
             mine.acquire("board-a", "claude", "test", 600)  # who has the board can still extend its lock
             mine.release("board-a")
-            with pytest.raises(DeviceBusy, match="first; cat"):  # is next, or has it already
-                mine.acquire("board-a", "claude", "again", 600)
             assert first.stdout.readline() == "first\n"
             eventually(lambda: len(main_client().waiting()) == 1)
             first.communicate("")

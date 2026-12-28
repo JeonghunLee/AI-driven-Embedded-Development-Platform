@@ -44,12 +44,26 @@ The two other forms have fewer fields:
 
 | Field | HW Request | PT Request | Default |
 |---|---|---|---|
-| **What to run** | `HW_ID`: all its `DV_ID`s | PATCH_ID or BUG_ID: you write it | None for a patch |
+| **What to run** | BOARD_ID and HW_ID: all `DV_ID`s of this design | PATCH_ID or BUG_ID: you write it | None for a patch |
 | **Server** | Yes | Yes. It must be the one that has found the bug | `Server-JH` |
 | Fixture Mode | Always `mock`: only files are read | The mode in which the bug was found | - |
 | Number of runs | `1` or `10` | `As often as before`, or a number | The first one |
 | Pause between runs (seconds) | Yes | Yes | `0` |
 | Purpose (optional), Report Outputs | Yes | Yes | Empty |
+
+!!! info "What the two letters mean"
+    | Letters | Meaning | ID |
+    |---|---|---|
+    | **CI** | Continuous Integration: build and verify | `CI_ID` |
+    | **CD** | Continuous Deployment: bring a kept build onto a board | `CD_ID` |
+    | **CT** | Continuous Testing: a test of a whole board | `CT_ID` |
+    | **PL** | Pipeline: several steps one after another | `PIPELINE_ID` |
+    | **HW** | Hardware design: one version of a PCB or of FPGA logic | `HW_ID` |
+    | **BD** | Board: the whole board, with all its designs | `BOARD_ID` |
+    | **DV** | Design Verification: a check of a design | `DV_ID` |
+    | **PT**, **BG** | Patch, and the bug that it repairs | `PATCH_ID`, `BUG_ID` |
+
+    All of them are explained in [IDs](../ids.md).
 
 | Form | File in `.github/ISSUE_TEMPLATE/` | Title begins with | First label |
 |---|---|---|---|
@@ -78,6 +92,7 @@ The two other forms have fewer fields:
 | `ci:CI-ESP32-001` | GitHub, from the form | The **CI_ID** to build and verify. It has to be in `pipelines` of [`[issues]`](configuration.md#settings-of-the-server) |
 | `cd:CD-ESP32-001` | GitHub, from the form | The **CD_ID** to bring onto its board. It has to be in `pipelines` as well, and a real board also needs `hil = true` in `[issues]` |
 | `commit:6a48ae7` | GitHub, from the form | Only with `cd:` and without `ci:`: an older build that this server has kept |
+| `board:BD-Filter` | GitHub, from the form | The **BOARD_ID** of the design, to find all requests for one board |
 | `hw:HW-FILTER-001` | GitHub, from the form | The **HW_ID** whose checks run |
 | `patch:PT-UART-001`, `bug:BG-UART-001` | GitHub, from the form | What has found this bug runs again. Nothing is approved or applied. Without `repeat:`, it runs as often as before |
 | `mode:mock`, `mode:hil` | GitHub, from the form | Without or with real hardware. `mode:hil` also needs `hil = true` in `[issues]` |
