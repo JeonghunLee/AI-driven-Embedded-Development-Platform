@@ -135,6 +135,21 @@ def test_choose_what_to_install(monkeypatch, capsys, answers, expected):
     assert "4  large: lnxdev-cli install xyce" in output and "only if you want it" in output
 
 
+@pytest.mark.parametrize(("answer", "given"), [("", False), ("1", True)])
+def test_a_permission_is_given_only_if_a_person_chooses_it(monkeypatch, capsys, answer, given):
+    monkeypatch.setattr(checklist, "ITEMS", [
+        Item("Base", "closed", "x", allowed=lambda: False, find=lambda: True, permission="allow this"),
+        Item("Base", "root", "x", allowed=lambda: False, find=lambda: True, permission=checklist.ONLY_ROOT),
+    ])  # fmt: skip
+    monkeypatch.setattr(sys, "stdin", SimpleNamespace(isatty=lambda: True))
+    monkeypatch.setattr("builtins.input", lambda _: answer)
+    started = []
+    monkeypatch.setattr(checklist.subprocess, "run", lambda command: started.append(command) or SimpleNamespace(returncode=0))
+    code, output = command(monkeypatch, capsys, "--check", "--install")
+    assert code == 0 and started == ([["bash", "-c", "allow this"]] if given else [])
+    assert "Permission for closed: allow this" in output and "Permission for root" not in output
+
+
 @pytest.mark.parametrize("package", ["vendor.tool", "something.else"])
 def test_install_a_downloaded_file(items, monkeypatch, capsys, tmp_path, package):
     (tmp_path / "Downloads").mkdir()

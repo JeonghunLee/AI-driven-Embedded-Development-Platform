@@ -48,8 +48,8 @@ Run them in the VS Code window **on the server**, in which `~/workspace` is open
 |---|---|---|---|
 | **1** | **`Setup-1: Checklist`** | Shows what is there and what is missing: programs, permissions, and [the devices in the settings](#settings-and-devices). It changes nothing | `lnxdev-cli config --check` |
 | **2** | Your browser | [Download](#download-by-hand) the files that the checklist names, with their links; only with a Digilent device | - |
-| **3** | **`Setup-2: Install Missing Tools`** | **Asks what to install**, and installs it: packages, downloaded files, ESP-IDF, PCB tools, and Pandoc. Only packages and files need your password | `lnxdev-cli config --check --install` |
-| **4** | `Setup-1: Checklist` again | Shows what is left: [a way of its own](#a-way-of-its-own) and [permissions](#permissions) | `lnxdev-cli config --check` |
+| **3** | **`Setup-2: Install Missing Tools`** | **Asks what to install**, and installs it: packages, downloaded files, ESP-IDF, PCB tools, Pandoc, and [permissions](#permissions). Packages, files, and permissions need your password | `lnxdev-cli config --check --install` |
+| **4** | `Setup-1: Checklist` again | Shows what is left, such as [a way of its own](#a-way-of-its-own) | `lnxdev-cli config --check` |
 
 !!! example "Screen: the checklist of a server"
     The programs, designs, and permissions of a server in WSL. Five programs are missing, and the end of the list tells how to get them. Two others are only for root. The colors were added for this page. The list goes on with [the devices](#settings-and-devices).
@@ -83,7 +83,7 @@ Run them in the VS Code window **on the server**, in which `~/workspace` is open
     With a way of its own:
       ollama            See the page Local LLM of the documentation
 
-    Permissions, which only you decide:
+    Permissions, which only you decide; the same task offers those with a command:
       tcpdump           sudo setcap cap_net_raw,cap_net_admin=eip "$(command -v tcpdump)"     # every user can then see all packets
     ```
 
@@ -146,12 +146,12 @@ Boards in the settings
 |---|---|---|
 | `OK` | It is there, and this account may use it, also if no device in the settings needs it yet | Nothing |
 | **`MISSING`** | It is not installed | See below the list how to get it |
-| **`NO PERMISSION`** | It is installed, but this account may not use it | Decide yourself, then type the command at the end of the list |
+| **`NO PERMISSION`** | It is installed, but this account may not use it | Decide yourself: choose it by its number in `Setup-2: Install Missing Tools`, or type the command at the end of the list |
 | `not needed` | It is not installed, and nothing in the settings uses it | Nothing. For the Digilent programs, the links are below the list |
 | `not possible` | The kernel of this server does not have it, such as `usbmon` in WSL | Use a server with Linux and without WSL |
 
 !!! warning "Permissions are never set automatically"
-    Some of them let every user of the server see all network packets or USB transfers. So the list only shows the command.
+    Some of them let every user of the server see all network packets or USB transfers. So `Setup-2: Install Missing Tools` gives a permission only if you choose its number. Enter alone never does.
 
 !!! danger "`usbmon` does not work in WSL"
     The kernel of WSL is built without it, and no installation changes this. The checklist shows `[-]` and `not possible`. To record USB transfers, use a computer with only Linux. All other tools of this page also work in WSL. See all [limits of WSL](why-linux.md#limits-of-wsl).
@@ -291,6 +291,7 @@ The Wi-Fi sniffer brings only the source of its firmware. Writing it to the ESP3
 |  | `pcb-python` | Impedance of a track from the layers of the board | `lnxdev-cli install copper` |
 |  | `AM62A7 design` | Reference board of TI, for the tests of PL-PCB-AM62A7 | `lnxdev-cli install boards` |
 |  | `ESP32-S3 design` | Reference board of Espressif, for the tests of PL-PCB-ESP32S3 | `lnxdev-cli install boards` |
+|  | `KiCad libraries` | Symbols and footprints, to draw your own circuits | `lnxdev-cli install libraries` |
 |  | `gnuradio-python` | Frequencies of a signal, with GNU Radio (2.3 GB) | `lnxdev-cli install gnuradio` |
 |  | `openems-python` | Fields of fast signals, with openEMS (2.6 GB) | `lnxdev-cli install openems` |
 |  | `Xyce` | Simulate a very large circuit | `lnxdev-cli install xyce` |
@@ -308,7 +309,10 @@ See [ESP32](tools/esp32.md) and [Local LLM](tools/local-llm.md). ESP-IDF also co
 <br/>
 
 !!! warning "Permissions are never set automatically"
-    Some of them let every user of the server see all network packets or USB transfers. So the checklist only shows the command.
+    Some of them let every user of the server see all network packets or USB transfers. So `Setup-2: Install Missing Tools` shows each one with its command, and gives it only if you choose its number. Enter alone never does.
+
+!!! info "When it begins to work"
+    `serial ports` and `cyclictest` need a restart of the server, because the Main MCP keeps the old rights until then. In WSL, that is `wsl --shutdown` on Windows. `trace-cmd` and `bpftrace` are only for root, so they are not offered.
 
 <!-- tools:permission -->
 
