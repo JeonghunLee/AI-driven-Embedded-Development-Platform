@@ -71,9 +71,10 @@ def test_install_and_update(install):
     assert {path.relative_to(setup).as_posix() for path in setup.rglob("*") if path.is_file()} == {
         "requirements-pcb.txt", "scripts/setup_esp_idf.sh", "scripts/setup_pcb_tools.sh", "scripts/setup_wifi_sniffer.sh", "scripts/setup_github_ssh.sh", "mcp/pytest/test_tools/boards.py"
     }
+    person = {key: value for key, value in os.environ.items() if key != "RUN_DIR"} | {"HOME": str(home)}  # not in a pipeline
     pytest_command = [home / ".local/bin/lnxdev-pytest", "-q", workspace / "mcp/pytest"]
     (workspace / "project-main/hello.elf").write_bytes(b"\x7fELF\x01" + bytes(13) + b"\x28\x00")
-    subprocess.run(pytest_command, cwd=workspace / "project-main", check=True, env={**os.environ, "HOME": str(home)})
+    subprocess.run(pytest_command, cwd=workspace / "project-main", check=True, env=person)
 
     (report,) = (workspace / "result").glob("*/*-board-test/report.json")  # of the tests above, which no pipeline has started
     assert json.loads(report.read_text())["fixture_mode"] == "mock"
