@@ -3,7 +3,7 @@
 <br/>
 
 !!! abstract "Install and Connect"
-    Install the MCP server on the Linux development server, then register it with **Claude Code** or **Codex**.
+    Install the MCP server and its tools on the Linux development server, then register it with **Claude Code** or **Codex**.
     Next: [MCP Overview](tools/overview.md) · [Virtual Board](tools/virtual-board.md)
 
 ```mermaid
@@ -76,7 +76,7 @@ They install the server. The whole way, from the installation to the check:
 ```mermaid
 flowchart LR
     subgraph PC["VS Code window on your PC"]
-        K["1. Copy <br/> SSH key"] --> I["2. INSTALL <br/> the server"]
+        K["1. Copy <br/> SSH key"] --> I["2. INSTALL <br/> server and tools"]
         I --> C["3. Connect <br/> the AI agent"]
     end
     subgraph SRV["VS Code window on the server"]
@@ -109,7 +109,9 @@ Run them in the VS Code window **on your PC**, in this order:
 |---|---|
 | A Linux computer | `user@IP`, with the account and the IP address of the **server** |
 | WSL on this PC | `user@127.0.0.1`. On Windows, the tasks also take the Wi-Fi or LAN address of your PC, and use `127.0.0.1` instead |
-| Has a name in `~/.ssh/config` | The name, such as `dev-server` |
+| Has a name in `~/.ssh/config` | The name, such as [`dev-server`](#the-name-dev-server) |
+
+If `Setup-1` does not ask for a password, your key is already on the server.
 
 !!! info "The server is a Linux server"
     The installation goes only through SSH, to a Linux computer with Ubuntu. For a trial without one, Ubuntu in WSL also works if it has an [SSH server](#connect-an-agent), and is installed in the same way. WSL has limits that a real server does not have, for example with USB, see [Why Linux](why-linux.md).
@@ -122,13 +124,48 @@ Three more Setup Tasks are only for special cases:
 | `Setup: Attach USB to WSL` | The server is WSL on this PC. After each restart it gives [your USB devices](why-linux.md#commands-that-only-wsl-needs) to WSL | Window on your PC, Windows |
 | `Setup: Install venv on this` | You change the source of this server. It creates `.venv` and runs the tests; it does **not** install the server. On Windows it only creates `.venv`, for the documents | Linux, WSL, or Windows |
 
+### The Name dev-server
+
+`dev-server` is **not a real computer name**. It is a short name for the address of your server, and only your PC knows it. You choose it yourself, in the file `~/.ssh/config` on your PC:
+
+```text
+Host dev-server
+    HostName 192.0.2.10              # IP address of the server; 127.0.0.1 for WSL on this PC
+    User your-account                # your account on the server
+    IdentityFile ~/.ssh/id_ed25519   # your private key, which stays on your PC
+    IdentitiesOnly yes               # use only this key, if you have several
+```
+
+Then `ssh dev-server` is the same as `ssh your-account@192.0.2.10`.
+
+| Why a name | |
+|---|---|
+| **One place to change** | If the server gets another address, change only `HostName`. VS Code, Claude Code, and Codex stay as they are |
+| **Nothing private in a repository** | A file such as `.codex/config.toml` then has neither the address nor the account |
+
+`Setup-1` and `Setup-2` also work without it, with `user@IP`. [Connect an Agent](#connect-an-agent) uses the name. On another PC, write it into the `~/.ssh/config` there as well.
+
 ### Tools for the Tests
 
-The installation ends with a checklist of the programs for the tests, such as KiCad or `gdb`. `Setup-2: Install on Server` then asks which of the missing ones to install. To do it later, answer `0`, or type `python scripts/install_server.py <server> --no-tools`; see [Install Tools](install-tools.md). It has two tasks of its own: `Setup-1: Checklist` and `Setup-2: Install Missing Tools`.
+The installation ends with a checklist of the programs for the tests, such as KiCad or `gdb`. **`Setup-2: Install on Server` then installs the missing ones.** It shows them with numbers, and you choose:
+
+| Answer | Installs |
+|---|---|
+| **Enter** | Everything that is missing, without the optional tools |
+| Numbers, such as `1 3` | Only these |
+| `0` | Nothing. You can do it later |
+
+| Kind | Installed by |
+|---|---|
+| Packages of Ubuntu, PCB tools, Pandoc | Enter |
+| **ESP-IDF** (5 GB) and the **Wi-Fi sniffer** | Only if you choose their number. With an ESP32 in the [settings](workspace.md#automate-a-board), Enter also installs ESP-IDF |
+| Adept Runtime and WaveForms of **Digilent** | `apt` does not have them. If they are missing, the checklist shows the links: [download them by hand](install-tools.md#download-by-hand) |
+
+To do it later, use the tasks `Setup-1: Checklist` and `Setup-2: Install Missing Tools` in the window on the server, see [Install Tools](install-tools.md). To leave out the question, type `python scripts/install_server.py <server> --no-tools`.
 
 ### Check the Installation
 
-First look at the end of the output of step 2. It must be `Ready.`, and above it `The Main MCP is running`.
+First look at the output of step 2. Before the question about the tools, it must have `The Main MCP is running` and `Ready.`
 
 Then open a second VS Code window **on the server**, with **Remote-SSH: Connect to Host**, and open the folder `~/workspace` there. The installation has put all tasks of the server into it, so you need no copy of this repository. Run these tasks:
 
@@ -142,11 +179,24 @@ Then open a second VS Code window **on the server**, with **Remote-SSH: Connect 
 | You see | Cause | What to do |
 |---|---|---|
 | `Permission denied` in step 2 | The key is not on the server | Run `Setup-1: Copy SSH Key` again |
+| `Connection timed out` | The address is wrong, or the server has no SSH server there | Type `user@IP` of the **server**; for WSL on this PC `user@127.0.0.1` |
+| `cannot run here` in `CLI: List` | The board of this pipeline is not in the settings | [Describe the board](workspace.md#automate-a-board), or take the [settings that you had](#install-again) |
+| `openocd-esp32`, `esptool`, or `qemu-system-xtensa` is not installed | ESP-IDF brings them, and it is optional | `Setup-2: Install Missing Tools`, or `lnxdev-cli install esp-idf` |
 | `Python 3.11 or later with venv is required` | It is missing on the server | `sudo apt install python3 python3-venv` on the server |
 | The Main MCP does not run | The service has stopped | `Main MCP: Log` shows why, then `Main MCP: Restart` |
 | `get_kernel_log` may not read the messages of the kernel | Ubuntu allows `dmesg` only for administrators. WSL does not have this limit | [Allow it](linux-analysis.md#dmesg), if you want the agent to see them |
 | `error` for a board or an instrument | The cable or a program is missing; the reason is in the same line | Connect or install it, then `CLI: Status` again |
 | `lnxdev` is missing or not connected | The agent is not registered, or uses an old path | [Connect an Agent](#connect-an-agent) again, and start a new conversation |
+
+**What needs what:** a new installation has only the virtual board `BD-Sim-1`.
+
+| You want to use | Also needed |
+|---|---|
+| `PL-hello`, and tests with `mock` | Nothing more |
+| A real ESP32 | ESP-IDF, and the board in `devices.toml` |
+| An instrument, such as the Analog Discovery 2 | Its programs, and its file `pytest.test_equipments.<name>.toml` |
+| **Tests from GitHub issues** | The GitHub MCP, a [token](github-setup.md#token), and `[issues]` in `server.toml`, see [Setup GitHub](github-setup.md) |
+| Results on the public site | `[db_branch]` in `server.toml`, see [Result Site](github-setup.md#result-site) |
 
 !!! tip "More checks"
     The folders, the settings, and what to ask the agent are in [Check Workspace](workspace.md#check-after-the-installation).
@@ -217,7 +267,7 @@ The same installation in a terminal, without VS Code. You clone this repository 
 
 2. Let your PC log in to the server without a password, see [PC to Server](#pc-to-server).
 
-3. Install on the server. `dev-server` is a host from `~/.ssh/config`, or `user@server`.
+3. Install on the server. [`dev-server`](#the-name-dev-server) is its name in `~/.ssh/config`; `user@IP` also works. In a terminal, it then asks which [missing tools](#tools-for-the-tests) to install.
 
     === "SSH"
 
@@ -243,6 +293,30 @@ The same installation in a terminal, without VS Code. You clone this repository 
 !!! tip "Update"
     Run the same command again. It installs your last commit, keeps your settings and every file that you have changed, and restarts the Main MCP. Boards in use stay with the processes that use them.
 
+### Install Again
+
+<br/>
+
+To begin with a new workspace, **rename the old one instead of deleting it**. It is the only place of your settings and of all results that are not published:
+
+```bash
+mv ~/workspace ~/workspace_2        # on the server, while no test is running
+```
+
+Then run `Setup-2: Install on Server`, and take from the old one what you need:
+
+| What | After the new installation | To get it back |
+|---|---|---|
+| **GitHub token**, `~/.config/lnxdev-mcp/github-token` | **Still there**: it is [outside the workspace](github-setup.md#save-the-token) | Nothing to do |
+| Packages of Ubuntu, and the Digilent programs | Still there | Nothing to do |
+| Tools in `mcp/tools`, such as ESP-IDF | Missing | Install them again, as in [Tools for the Tests](#tools-for-the-tests) |
+| Boards and instruments in `mcp/configs` | Only the examples | Copy `devices.toml` and `pytest.test_equipments.*.toml` from the old workspace, or take the [saved settings](tests/remote-server.md#saved-settings) |
+| `mcp/configs/server.toml` | Default values | Compare, and take over only what you want |
+| `result/`, and your source in `project-main` | Empty, and the small example | They stay in the old workspace |
+
+!!! warning "Do not copy server.toml without reading it"
+    It can switch on two things at once: `[issues]` with `hil = true` lets GitHub issues use your **real boards**, and `[db_branch]` **publishes results**. Look at both before you copy them.
+
 !!! note "To develop the server"
     `bash scripts/setup.sh` creates a `.venv` in this repository on Linux or WSL and runs the tests. On Windows, `scripts/setup.ps1` creates it without the tests. The installed server does not need it.
 
@@ -250,7 +324,7 @@ The same installation in a terminal, without VS Code. You clone this repository 
 
 <br/>
 
-Install the agent first, as in [Setup AI Agents](agent-setup.md). Replace `dev-server` with a host from your `~/.ssh/config`. An agent connects **only through SSH**, also to a server on the same PC.
+Install the agent first, as in [Setup AI Agents](agent-setup.md). [`dev-server`](#the-name-dev-server) is the name of your server in `~/.ssh/config`. An agent connects **only through SSH**, also to a server on the same PC.
 
 === "Claude Code"
 
@@ -264,6 +338,31 @@ Install the agent first, as in [Setup AI Agents](agent-setup.md). Replace `dev-s
     codex mcp add lnxdev -- ssh -T dev-server .local/bin/lnxdev-agent_mcp
     ```
 
+!!! warning "Is it registered without SSH?"
+    Look with `claude mcp get lnxdev` or `codex mcp get lnxdev`. The command must be `ssh`. If it is `wsl.exe` or something else, remove it, then add it again as above:
+
+    === "Claude Code"
+
+        ```bash
+        claude mcp remove lnxdev
+        ```
+
+    === "Codex"
+
+        ```bash
+        codex mcp remove lnxdev
+        ```
+
+    Codex can also have an entry in `.codex/config.toml` of the project. It has to be the same:
+
+    ```toml
+    [mcp_servers.lnxdev]
+    command = "ssh"
+    args = ["-T", "dev-server", ".local/bin/lnxdev-agent_mcp"]
+    ```
+
+The [GitHub MCP](tools/github-mcp.md#setup) is a second entry, also through SSH. Agents need it only to read and write issues.
+
 !!! info "Who does what"
     | Part | Job |
     |---|---|
@@ -271,11 +370,11 @@ Install the agent first, as in [Setup AI Agents](agent-setup.md). Replace `dev-s
     | `sshd` on the server | The package `openssh-server` of Ubuntu. It checks your key, and starts `lnxdev-agent_mcp` |
     | `lnxdev-agent_mcp` | Speaks only STDIO, and does not know that SSH is in between |
 
-    Tried with Claude Code and two servers:
+    Tried with these servers:
 
     | Server | What worked |
     |---|---|
-    | Ubuntu in WSL, on the same PC | Login with a key, installation, and an agent without a shell that has locked a virtual board, run a test three times and a pipeline, and read the results |
+    | Ubuntu in WSL, on the same PC | Login with a key, the installation into a new workspace, and **Claude Code and Codex** through SSH: `PL-hello`, `CT-UART-001`, and `PL-ESP32-Check` with a real ESP32. When both asked for the ESP32 at the same time, one waited until the other was ready |
     | A **new Ubuntu 24.04 server** in a virtual machine (QEMU), with its own kernel, network, and SSH server | The first key was copied with a password, then the installation, an agent that has run a test three times, and the Main MCP that started by itself after the power was switched off and on |
 
     A server on a **second real computer** was not tried yet.
@@ -309,7 +408,7 @@ Install the agent first, as in [Setup AI Agents](agent-setup.md). Replace `dev-s
 
 <br/>
 
-There are two connections, and each one needs a key:
+There are two connections with an SSH key. **GitHub issues and published results need none**: they use a [token](github-setup.md#token).
 
 ```mermaid
 flowchart LR
@@ -348,12 +447,12 @@ The AI agent and VS Code then log in without a password. Run the task `Setup-1: 
 
 ### Server to GitHub
 
-Your SSH connection to the server is not a connection to GitHub. `git push` in a window on the server goes **directly from the server to GitHub**, which needs a login of its own. Three things go to GitHub, each in its own way:
+Your SSH connection to the server is not a connection to GitHub. `git push` in a window on the server goes **directly from the server to GitHub**, which needs a login of its own. These go to GitHub, each in its own way:
 
 | What | From | Login | Setup |
 |---|---|---|---|
 | Source of this platform | Your PC | SSH key of your PC | - |
-| Test results | The server, [by itself](tests/index.md#how-the-server-pushes-a-result) | Token, through HTTPS | [Setup GitHub](github-setup.md) |
+| Test results, and answers to issues | The server, [by itself](tests/index.md#how-the-server-pushes-a-result) | Token, through HTTPS | [Setup GitHub](github-setup.md) |
 | **Source of your board**, `~/workspace/project-main` | The server | **SSH key** | **This section** |
 
 `~/workspace` itself is no Git repository, and must not become one: `mcp/configs/` belongs to this server, and `result/` and `mcp/tools/` are large. Only `project-main` is one. It needs three things, and an SSH key is only the first:
