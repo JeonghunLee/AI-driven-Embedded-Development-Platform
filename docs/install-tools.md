@@ -8,9 +8,9 @@
 
 ```mermaid
 flowchart LR
-    CHECK["CHECKLIST <br/> what is missing?"] --> AUTO["1. Automatic <br/> Ubuntu, KiCad"]
+    CHECK["CHECKLIST <br/> what is missing?"] --> AUTO["1. Automatic <br/> Ubuntu, KiCad, <br/> ESP-IDF, PCB tools"]
     CHECK --> HAND["2. Download by hand <br/> Digilent"]
-    CHECK --> OWN["3. A way of its own <br/> ESP-IDF, PCB tools, Ollama"]
+    CHECK --> OWN["3. A way of its own <br/> Ollama"]
     CHECK --> PERM["4. Permission <br/> UART, tcpdump, perf"]
     HAND -->|file in Downloads| TASK["Setup-2: Install <br/> Missing Tools"]
     AUTO --> TASK
@@ -48,7 +48,7 @@ Run them in the VS Code window **on the server**, in which `~/workspace` is open
 |---|---|---|---|
 | **1** | **`Setup-1: Checklist`** | Shows what is there and what is missing: programs, permissions, and [the devices in the settings](#settings-and-devices). It changes nothing | `lnxdev-cli config --check` |
 | **2** | Your browser | [Download](#download-by-hand) the files that the checklist names; only with a Digilent device | - |
-| **3** | **`Setup-2: Install Missing Tools`** | Installs all packages, adds the repository of KiCad, and installs the downloaded files. It asks for your password | `lnxdev-cli config --check --install` |
+| **3** | **`Setup-2: Install Missing Tools`** | **Asks what to install**, and installs it: packages, downloaded files, ESP-IDF, PCB tools, and Pandoc. Only packages and files need your password | `lnxdev-cli config --check --install` |
 | **4** | `Setup-1: Checklist` again | Shows what is left: [a way of its own](#a-way-of-its-own) and [permissions](#permissions) | `lnxdev-cli config --check` |
 
 !!! example "Screen: the checklist of a server"
@@ -72,6 +72,7 @@ Run them in the VS Code window **on the server**, in which `~/workspace` is open
 
     Automatic: the task "Setup-2: Install Missing Tools" in the window on the server, or lnxdev-cli config --check --install
       gdb ngspice kicad
+      lnxdev-cli install esp-idf
 
     Download by hand in a browser, then start the same task:
       Adept Runtime     digilent.adept.runtime_*amd64.deb
@@ -80,7 +81,7 @@ Run them in the VS Code window **on the server**, in which `~/workspace` is open
                         https://digilent.com/reference/software/waveforms/waveforms-3/previous-versions
 
     With a way of its own:
-      idf.py            lnxdev-cli install esp-idf
+      ollama            See the page Local LLM of the documentation
 
     Permissions, which only you decide:
       tcpdump           sudo setcap cap_net_raw,cap_net_admin=eip "$(command -v tcpdump)"     # every user can then see all packets
@@ -253,6 +254,21 @@ Every package is in one of these files, so a new server gets the same ones:
 ## A Way of Its Own
 
 <br/>
+
+**`Setup-2: Install Missing Tools` also installs these tools.** It shows a numbered list, and you choose:
+
+```text
+What shall be installed?
+
+   1  Packages: gtkwave fio (asks for your password)
+   2  idf.py: lnxdev-cli install esp-idf (5 GB, about 4 minutes)
+   3  fasthenry, fastcap, pcb-python: lnxdev-cli install copper (230 MB)
+   4  gnuradio-python: lnxdev-cli install gnuradio (2.4 GB)  (only if you want it)
+
+Numbers such as "1 3", Enter for 1 to 3, 0 for nothing:
+```
+
+**Enter** installs everything that is missing, without the large tools that your settings do not need. In a script, without a terminal, it does the same.
 
 <!-- tools:own -->
 

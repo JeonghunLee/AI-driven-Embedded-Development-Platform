@@ -313,7 +313,7 @@ def main() -> int:
     parser.add_argument("--server", action="store_true", help="show the description of this server for its page below All Servers")
     parser.add_argument("--publish", action="store_true", help="with --server: send it to the DB Branch, which can be public")
     parser.add_argument("--check", action="store_true", help="show the checklist: programs, permissions, and whether the devices in the settings are connected")
-    parser.add_argument("--install", action="store_true", help="with --check: install the missing packages and the downloaded files, with sudo")
+    parser.add_argument("--install", action="store_true", help="with --check: ask what of the missing tools to install, and install it; packages need sudo")
     parser.add_argument("--restore", metavar="SERVER", help="show the settings that this server has saved on its DB Branch; with --write, take them")
     parser.add_argument("--example", nargs="?", const="", metavar="NAME", help="show an example from mcp/configs/examples; with --write, add what is missing; without a name, list them")
     parser.add_argument("--repository", default="", metavar="OWNER/NAME", help="with --restore: where the DB Branches are, if server.toml does not say it yet")

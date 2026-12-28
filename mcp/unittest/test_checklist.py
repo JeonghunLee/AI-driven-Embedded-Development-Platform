@@ -81,6 +81,40 @@ def test_install_only_missing_packages(items, monkeypatch, capsys):
     assert started[-1][-4:] == ["-y", "--no-install-recommends", "gone-package", "board-package"]  # and no permission
 
 
+def test_install_the_tools_of_the_server(monkeypatch, capsys):
+    """They need no package and no password. One that fails does not stop the others."""
+    rows = [("a", "lnxdev-cli install copper"), ("b", "lnxdev-cli install copper"), ("c", "lnxdev-cli report install"), ("d", "do this")]
+    monkeypatch.setattr(checklist, "ITEMS", [Item("Base", name, "x", how=how, find=lambda: False) for name, how in rows])
+    started = []
+    monkeypatch.setattr(checklist.subprocess, "run", lambda command: started.append(command) or SimpleNamespace(returncode=3 if "copper" in command else 0))
+    code, output = command(monkeypatch, capsys, "--check", "--install")
+    assert code == 3 and [arguments[1:] for arguments in started] == [["install", "copper"], ["report", "install"]]
+    assert all(Path(arguments[0]).name == "lnxdev-cli" for arguments in started)
+    automatic, own = output.split("Automatic:")[1].split("With a way of its own:")[:2]
+    assert automatic.count("lnxdev-cli install copper") == 1 and "do this" in own and "copper" not in own.split("lnxdev-cli")[0]
+
+
+@pytest.mark.parametrize(("answers", "expected"), [
+    ([""], ["apt", "copper", "report"]), (["2"], ["copper"]), (["3, 4"], ["report", "xyce"]), (["0"], []), (["9", "x", "1"], ["apt"]),
+])  # fmt: skip
+def test_choose_what_to_install(monkeypatch, capsys, answers, expected):
+    monkeypatch.setattr(checklist, "ITEMS", [
+        Item("Base", "gone", "x", "gone-package", find=lambda: False),
+        Item("Base", "tracks", "x", how="lnxdev-cli install copper", find=lambda: False),
+        Item("Base", "paper", "x", how="lnxdev-cli report install", find=lambda: False),
+        Item("Base", "large", "x", how="lnxdev-cli install xyce", find=lambda: False, needed=lambda: False),
+    ])  # fmt: skip
+    started = []
+    monkeypatch.setattr(checklist.shutil, "which", lambda name: name)
+    monkeypatch.setattr(checklist.subprocess, "run", lambda command: started.append(" ".join(command)) or SimpleNamespace(returncode=0))
+    monkeypatch.setattr(sys, "stdin", SimpleNamespace(isatty=lambda: True))
+    monkeypatch.setattr("builtins.input", lambda _: answers.pop(0))
+    code, output = command(monkeypatch, capsys, "--check", "--install")
+    done = [next(word for word in ("apt", "copper", "report", "xyce") if word in line) for line in started if "update" not in line]
+    assert code == 0 and done == expected and not answers
+    assert "4  large: lnxdev-cli install xyce" in output and "only if you want it" in output
+
+
 @pytest.mark.parametrize("package", ["vendor.tool", "something.else"])
 def test_install_a_downloaded_file(items, monkeypatch, capsys, tmp_path, package):
     (tmp_path / "Downloads").mkdir()

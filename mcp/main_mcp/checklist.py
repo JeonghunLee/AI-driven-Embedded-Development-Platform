@@ -6,6 +6,7 @@ import os
 import resource
 import shutil
 import subprocess
+import sys
 from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
@@ -18,6 +19,12 @@ OK, MISSING, NO_PERMISSION, NOT_NEEDED, NOT_POSSIBLE = "OK", "MISSING", "NO PERM
 TASK = 'the task "Setup-2: Install Missing Tools" in the window on the server, or lnxdev-cli config --check --install'
 MENU_FOLDERS = ("/etc/xdg/menus", "/usr/share/desktop-directories")  # WaveForms does not install without them on a server
 PCB_TOOLS = "lnxdev-cli install"
+SIZES = {  # of the commands that install the tools of this server
+    f"{PCB_TOOLS} esp-idf": "5 GB, about 4 minutes", f"{PCB_TOOLS} copper": "230 MB", f"{PCB_TOOLS} boards": "90 MB, needs KiCad and copper",
+    f"{PCB_TOOLS} gnuradio": "2.4 GB", f"{PCB_TOOLS} openems": "4 GB, is built here, takes long", f"{PCB_TOOLS} xyce": "4 GB with its libraries, is built here, takes long",
+    "lnxdev-cli report install": "160 MB",
+}  # fmt: skip
+PACKAGES, FILES = "packages", "files"  # what can be chosen besides these commands
 OLDEST_KICAD = 8  # the first one that checks the rules without a window
 
 
@@ -229,6 +236,11 @@ def missing_packages(rows: list[Row]) -> list[str]:
     return [row.item.package for row in rows if row.state == MISSING and row.item.package]
 
 
+def own_commands(rows: list[Row]) -> list[str]:
+    """Return the commands of this server that install what is missing, each one once."""
+    return list(dict.fromkeys(row.item.how for row in rows if row.state == MISSING and row.item.how.startswith("lnxdev-cli ")))
+
+
 def downloaded(item: Item) -> Path | None:
     """Return the newest file that a person has downloaded for this program, also in the folder of Windows behind WSL."""
     found = []
@@ -251,30 +263,80 @@ def as_text(rows: list[Row]) -> str:
     count = sum(row.state in (OK, NOT_NEEDED, NOT_POSSIBLE) for row in rows)
     lines += ["", f"{count} of {len(rows)} are ready or not needed."]
     missing = [row.item for row in rows if row.state == MISSING]
-    if packages := missing_packages(rows):
-        lines += ["", f"Automatic: {TASK}", f"  {' '.join(packages)}"]
+    packages, commands = missing_packages(rows), own_commands(rows)
+    if packages or commands:
+        lines += ["", f"Automatic: {TASK}", *([f"  {' '.join(packages)}"] if packages else []), *(f"  {command}" for command in commands)]
     if files := [item for item in missing if item.file]:
         lines += ["", "Download by hand in a browser, then start the same task:"]
         for item in files:
             path = downloaded(item)
             lines += [f"  {item.name:17} {item.file}", f"  {'':17} {f'downloaded: {path}' if path else item.download}"]
-    if own := [item for item in missing if not item.package and not item.file]:
+    if own := [item for item in missing if not item.package and not item.file and item.how not in commands]:
         lines += ["", "With a way of its own:", *(f"  {item.name:17} {item.how}" for item in own)]
     if closed := [row.item for row in rows if row.state == NO_PERMISSION]:
         lines += ["", "Permissions, which only you decide:", *(f"  {item.name:17} {item.permission}" for item in closed)]
     return "\n".join(lines[1:])
 
 
+def choose(offers: dict[str, str], extra: dict[str, str]) -> list[str]:
+    """Ask which of them to install. Without a terminal, take all offers and nothing extra."""
+    if not sys.stdin.isatty():
+        return list(offers)
+    names = [*offers, *extra]
+    print("\nWhat shall be installed?\n")
+    for number, name in enumerate(names, 1):
+        print(f"  {number:2}  {offers.get(name) or f'{extra[name]}  (only if you want it)'}")
+    while True:
+        try:
+            answer = input(f'\nNumbers such as "1 3", Enter for {"1" if len(offers) == 1 else f"1 to {len(offers)}" if offers else "nothing"}, 0 for nothing: ').replace(",", " ").split()
+        except EOFError:
+            return []
+        if not answer:
+            return list(offers)
+        if answer == ["0"]:
+            return []
+        if all(word.isascii() and word.isdigit() and 1 <= int(word) <= len(names) for word in answer):
+            return [name for number, name in enumerate(names, 1) if str(number) in {str(int(word)) for word in answer}]
+        print(f"Only numbers from 0 to {len(names)}.")
+
+
+def _offers(rows: list[Row], packages: list[str], files: dict[str, Path]) -> tuple[dict[str, str], dict[str, str]]:
+    """Return what is missing, and the large tools that the settings do not need."""
+    def line(command: str) -> str:
+        names = ", ".join(row.item.name for row in rows if row.item.how == command)
+        return f"{names}: {command} ({SIZES.get(command, 'size not known')})"
+
+    offers = {PACKAGES: f"Packages: {' '.join(packages)} (asks for your password)"} if packages else {}
+    offers |= {FILES: f"Downloaded files: {', '.join(files)} (asks for your password)"} if files else {}
+    extra = [row.item.how for row in rows if row.state == NOT_NEEDED and row.item.how in SIZES]
+    return offers | {command: line(command) for command in own_commands(rows)}, {command: line(command) for command in extra}
+
+
 def install(rows: list[Row]) -> int:
-    """Install what is missing: packages, also of other repositories, and files that were downloaded. Permissions stay a decision of the user."""
+    """Install what a person chooses of what is missing: packages, also of other repositories, files that were downloaded, and the tools in mcp/tools. Permissions stay a decision of the user."""
     missing = [row.item for row in rows if row.state == MISSING]
     packages, files = missing_packages(rows), {item.name: downloaded(item) for item in missing if item.file}
     if absent := [name for name, path in files.items() if not path]:
         print(f"\nNot downloaded yet: {', '.join(absent)}. See the addresses above.")
         files = {}  # they need each other
-    if not packages and not files:
-        print("\nNothing can be installed automatically.")
+    offers, extra = _offers(rows, packages, files)
+    chosen = choose(offers, extra) if offers or extra else []
+    if not chosen:
+        print("\nNothing was installed." if offers else "\nNothing can be installed automatically.")
         return 0
+    packages, files = packages if PACKAGES in chosen else [], files if FILES in chosen else {}
+    if (packages or files) and (code := _install_packages(missing, packages, files)):
+        return code
+    failed = 0
+    for command in [name for name in chosen if name not in (PACKAGES, FILES)]:  # after the packages, because some of them need a compiler or KiCad
+        print(f"\n{command} ({SIZES.get(command, 'size not known')})\n", flush=True)
+        # The command of this installation, because a task of VS Code may not have ~/.local/bin in its PATH.
+        failed = subprocess.run([str(Path(sys.executable).with_name("lnxdev-cli")), *command.split()[1:]]).returncode or failed
+    print(f"\n{as_text(checklist())}")
+    return failed
+
+
+def _install_packages(missing: list[Item], packages: list[str], files: dict[str, Path]) -> int:
     if not shutil.which("apt-get"):
         raise ToolError(f"This is not Ubuntu or Debian. Install these yourself: {' '.join([*packages, *files])}")
     for item in missing:
@@ -283,7 +345,7 @@ def install(rows: list[Row]) -> int:
             done = subprocess.run(["dpkg-deb", "-f", str(path), "Package"], stdin=subprocess.DEVNULL, capture_output=True, text=True)
             if done.stdout.strip() != expected:
                 raise ToolError(f"{path} is not the package {expected}. Download it again.")
-    commands = [["add-apt-repository", "-y", item.repository] for item in missing if item.repository]
+    commands = [["add-apt-repository", "-y", item.repository] for item in missing if item.repository and item.package in packages]
     commands.append(["apt-get", "update", "-q"])
     if files:
         commands.append(["mkdir", "-p", *MENU_FOLDERS])
@@ -293,5 +355,4 @@ def install(rows: list[Row]) -> int:
         print(f"\n{' '.join(command)}\n", flush=True)
         if code := subprocess.run(command).returncode:
             return code
-    print(f"\n{as_text(checklist())}")
     return 0
