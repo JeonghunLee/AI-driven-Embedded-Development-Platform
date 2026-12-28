@@ -1,0 +1,164 @@
+{
+  "run_id": "20261229-002746-board-test",
+  "server": "Server-JH",
+  "kind": "test",
+  "pipeline": "CT-UART-*",
+  "test_id": "CT-UART-*",
+  "fixture_mode": "hil",
+  "board": "HIL ft2232",
+  "target_board": "BD-ESP32, connected to ft2232",
+  "equipment": "ft2232",
+  "hw_ids": [],
+  "source": "not in Git yet",
+  "environment": {
+    "Server": "Server-JH",
+    "Server OS": "Ubuntu 24.04.3 LTS, x86_64, kernel 6.6.87.2-microsoft-standard-WSL2",
+    "Server hardware": "Intel(R) Core(TM) i7-9750H CPU @ 2.60GHz, 12 threads, 16 GiB, WSL on a Windows PC",
+    "Server software": "v0.20.0 + 52 commits (3edcef11)",
+    "**BOARD_ID**": "BD-ESP32, connected to ft2232",
+    "HW_ID": "-",
+    "Source of the board": "not in Git yet",
+    "Equipment": "ft2232",
+    "Fixture Mode": "hil"
+  },
+  "sec_run_interval": 0,
+  "builds": {},
+  "ci_cd": {},
+  "started": "2026-12-29T00:27:46+09:00",
+  "ended": "2026-12-29T00:27:58+09:00",
+  "total_seconds": 12.1,
+  "last_run_seconds": 12.1,
+  "statistics": {
+    "runs": 1,
+    "failed_runs": 0,
+    "failure_percent": 0.0,
+    "lowest_percent": 0,
+    "highest_percent": 79.3,
+    "failures_by_step": {}
+  },
+  "failed_steps": [],
+  "last_run": [
+    {
+      "step": "test.mock",
+      "status": "passed",
+      "seconds": 1.3,
+      "values": {},
+      "started": "2026-12-29T00:27:46+09:00",
+      "log": "run-001-test-mock.log",
+      "json": "run-001-test-mock.json",
+      "tests": []
+    },
+    {
+      "step": "test.tests",
+      "status": "passed",
+      "seconds": 10.6,
+      "values": {},
+      "started": "2026-12-29T00:27:47+09:00",
+      "log": "run-001-test-tests.log",
+      "json": "run-001-test-tests.json",
+      "tests": [
+        "CT-UART-002",
+        "CT-UART-003",
+        "CT-UART-004"
+      ]
+    }
+  ],
+  "tests": {
+    "CT-UART-002": {
+      "mode": "hil",
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 0.423,
+      "values": {
+        "bytes": [
+          1252,
+          1252,
+          1252
+        ],
+        "wrong_bytes": [
+          0,
+          0,
+          0
+        ],
+        "seconds": [
+          0.42,
+          0.42,
+          0.42
+        ]
+      },
+      "description": "Send patterns to the target board through its UART and get the same back",
+      "category": "communication",
+      "fixture_id": "",
+      "picture": "",
+      "sources": "",
+      "why": "",
+      "measured": "",
+      "terms": {},
+      "hw_ids": [],
+      "log": "run-001-test-CT-UART-002.log",
+      "json": "run-001-test-CT-UART-002.json"
+    },
+    "CT-UART-003": {
+      "mode": "hil",
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 5.933,
+      "values": {
+        "period_ms": [
+          999.8,
+          999.8,
+          999.8
+        ],
+        "jitter_ms": [
+          1.4,
+          1.4,
+          1.4
+        ]
+      },
+      "description": "The target board sends its tick once a second, and none is missing",
+      "category": "timing",
+      "fixture_id": "",
+      "picture": "",
+      "sources": "",
+      "why": "",
+      "measured": "",
+      "terms": {},
+      "hw_ids": [],
+      "log": "run-001-test-CT-UART-003.log",
+      "json": "run-001-test-CT-UART-003.json"
+    },
+    "CT-UART-004": {
+      "mode": "hil",
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 2.748,
+      "values": {
+        "starts": [
+          3,
+          3,
+          3
+        ],
+        "slowest_start_ms": [
+          534,
+          534,
+          534
+        ]
+      },
+      "description": "Restart the target board through JTAG and wait for its first text on the UART, 3 times",
+      "category": "communication",
+      "fixture_id": "FIXTURE-018",
+      "picture": "",
+      "sources": "",
+      "why": "",
+      "measured": "",
+      "terms": {},
+      "hw_ids": [],
+      "log": "run-001-test-CT-UART-004.log",
+      "json": "run-001-test-CT-UART-004.json"
+    }
+  },
+  "issue": 151
+}

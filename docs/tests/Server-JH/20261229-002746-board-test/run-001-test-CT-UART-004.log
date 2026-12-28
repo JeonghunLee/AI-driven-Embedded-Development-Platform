@@ -1,0 +1,10 @@
+CT-UART-004, hil: PASS after 2.748 s, ended 2026-12-29 00:27:57
+
+--- Steps of the test ---
+PASS Start 1
+PASS Start 2
+PASS Start 3
+
+--- Values ---
+starts = 3
+slowest_start_ms = 534

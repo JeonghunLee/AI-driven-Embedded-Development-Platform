@@ -1,0 +1,12 @@
+CT-UART-002, hil: PASS after 0.423 s, ended 2026-12-29 00:27:49
+
+--- Steps of the test ---
+PASS Pattern all values
+PASS Pattern text
+PASS Pattern same bits
+PASS Pattern random
+
+--- Values ---
+bytes = 1252
+wrong_bytes = 0
+seconds = 0.42
