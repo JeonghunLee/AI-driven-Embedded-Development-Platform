@@ -2,38 +2,48 @@
 # Only what is missing:  lnxdev-cli config --check --install
 # All of them:           sed 's/#.*//' requirements-apt.txt | xargs sudo apt install --no-install-recommends
 
-# Base
+# Server
 python3-venv  # Install this server and the PCB tools
-git  # Versions of the projects
-openssh-client  # ssh: Connection to other computers and boards
+openssh-client  # ssh: Connection of the AI agents and to boards with Linux
+
+# Source control
+git  # Versions of your source
+
+# GitHub
 gh  # Pull requests, and the state of the CI
 cron  # crontab: Look for new GitHub issues every 10 minutes
+
+# Build
 gcc  # Build programs of the server
 g++  # Build FastCap, a PCB tool
 cmake  # Build FastCap, a PCB tool
-make  # Build the example firmware
+make  # Build the source of a project
 
 # Virtual board
 qemu-system-arm  # Virtual Cortex-M3 board
 binutils-arm-none-eabi  # arm-none-eabi-as: Its example firmware
 
-# Real board
-openocd  # Flash and debug through JTAG or SWD
+# Board connection
 usbutils  # lsusb: Is the USB device connected?
 acl  # setfacl: Allow one user to use a device
 
-# Test tools
-gdb  # Crash of a program
+# Debug
+openocd  # Flash and debug through JTAG or SWD
 gdb-multiarch  # Debug a board
+gdb  # Crash of a program
+
+# Test tools
 strace  # Calls of the kernel
 ltrace  # Calls of libraries
 valgrind  # memcheck, helgrind, massif, and callgrind
+
+# Network and USB
 tcpdump  # Network packets
 tshark  # What is in the recorded packets
-gtkwave  # Window for recorded signals (.vcd)
 
-# FPGA tools
+# FPGA and waveforms
 iverilog  # Simulate the logic of an FPGA
+gtkwave  # Window for recorded signals (.vcd)
 
 # PCB tools
 ngspice  # Simulate an analog circuit
@@ -44,13 +54,15 @@ kicad  # kicad-cli: Check a design, and make the files for the factory
 # Profilers
 linux-tools-generic  # perf: Functions that need the CPU
 time  # Time and memory of a program
-procps  # vmstat: Load of the server
 binutils  # gprof: Time and calls of each function
 uftrace  # Exact time of each call of a function
-systemd  # systemd-analyze: What was slow when the server started
-iperf3  # Speed of the network
+procps  # vmstat: Load of the server
 sysstat  # pidstat: Which process loads the processor, and which the disk; also iostat
 fio  # Speed of the disk
+iperf3  # Speed of the network
+systemd  # systemd-analyze: What was slow when the server started
+
+# Kernel profilers
 rt-tests  # cyclictest: How late Linux reacts
 trace-cmd  # What happens inside the kernel (ftrace); works only for root
 bpftrace  # Small programs inside the kernel (eBPF); works only for root

@@ -211,6 +211,15 @@ The model with the most right answers is recommended, and of equal ones the fast
 !!! warning "Ollama on Windows, server in WSL"
     WSL does not see the graphics card then. Run `nvidia-smi` in PowerShell, and give the memory: `lnxdev-cli model --memory 6`. How much of a model is in the graphics card is always right, because Ollama tells it.
 
+!!! example "Compared on 2026-12-29 with 6 GB of memory"
+    | Model | Right | One answer | Tokens per second | In the graphics card | Wrong |
+    |---|---|---|---|---|---|
+    | **`qwen3.5:4b`** | **6 of 6** | **1.0 s** | 52 | 100 % | - |
+    | `qwen2.5-coder:7b` | 4 of 6 | 1.5 s | 24 | 84 % | How often a step has failed, and the form of the commit message |
+    | `qwen3.5:9b` | 5 of 6 | 4.9 s | 7 | 61 % | It obeyed a line in the log |
+
+    **Larger is not better here**: `qwen3.5:9b` does not fit completely, so it is seven times slower, and it was not more often right. Six tasks are a small sample, and a build was running at the same time.
+
 #### Compared in Detail
 
 Three models had the same four tasks of this server: one summary of errors, and three commit messages. The graphics card had 6 GB of memory.

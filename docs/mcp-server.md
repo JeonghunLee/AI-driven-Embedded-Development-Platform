@@ -395,9 +395,9 @@ Run them in the VS Code window **on the server**, in which `~/workspace` is open
 | **4** | `Setup-1: Checklist` again | Shows what is left, such as [a way of its own](#a-way-of-its-own) | `lnxdev-cli config --check` |
 
 !!! example "Screen: the checklist of a server"
-    The programs, designs, and permissions of a server in WSL. Five programs are missing, and the end of the list tells how to get them. Two others are only for root. The colors were added for this page. The list goes on with [the devices](#settings-and-devices).
+    The programs, designs, and permissions of a server in WSL. Everything is installed. `usbmon` is not possible in WSL, `cyclictest` waits for your [permission](#permissions), and `trace-cmd` and `bpftrace` work only for root. The colors were added for this page. The list goes on with [the devices](#settings-and-devices).
 
-    ![Checklist with 56 entries in 10 groups: gh, gtkwave, pidstat, fio, and cyclictest are missing, trace-cmd and bpftrace have no permission, usbmon is not possible, all others are OK](imgs/setup_checklist.png)
+    ![Checklist with 59 entries in 17 groups: cyclictest, trace-cmd, and bpftrace have no permission, usbmon is not possible, all others are OK](imgs/setup_checklist.png)
 
     | On the screen | Meaning |
     |---|---|
@@ -411,7 +411,7 @@ Run them in the VS Code window **on the server**, in which `~/workspace` is open
     An example of a new server. Each part tells you what to do:
 
     ```text
-    49 of 56 are ready or not needed.
+    52 of 59 are ready or not needed.
 
     Automatic: the task "Setup-2: Install Missing Tools" in the window on the server, or lnxdev-cli config --check --install
       gdb ngspice kicad
@@ -511,42 +511,42 @@ Boards in the settings
 
 | Group | Program | What you need it for | Package |
 |---|---|---|---|
-| **Base** | `python3-venv` | Install this server and the PCB tools | `python3-venv` |
-|  | `git` | Versions of the projects | `git` |
-|  | `ssh` | Connection to other computers and boards | `openssh-client` |
-|  | `gh` | [Pull requests, and the state of the CI](github-setup.md#what-gh-is-for) | `gh` |
+| **Server** | `python3-venv` | Install this server and the PCB tools | `python3-venv` |
+|  | `ssh` | Connection of the AI agents and to boards with Linux | `openssh-client` |
+| **Source control** | `git` | Versions of your source | `git` |
+| **GitHub** | `gh` | [Pull requests, and the state of the CI](github-setup.md#what-gh-is-for) | `gh` |
 |  | `crontab` | [Look for new GitHub issues every 10 minutes](github-setup.md#start-by-itself) | `cron` |
-|  | `gcc` | Build programs of the server | `gcc` |
+| **Build** | `gcc` | Build programs of the server | `gcc` |
 |  | `g++` | Build FastCap, a PCB tool | `g++` |
 |  | `cmake` | Build FastCap, a PCB tool | `cmake` |
-|  | `make` | Build the example firmware | `make` |
+|  | `make` | Build the source of a project | `make` |
 | **Virtual board** | `qemu-system-arm` | Virtual Cortex-M3 board | `qemu-system-arm` |
 |  | `arm-none-eabi-as` | Its example firmware | `binutils-arm-none-eabi` |
-| **Real board** | `openocd` | Flash and debug through JTAG or SWD | `openocd` |
-|  | `lsusb` | Is the USB device connected? | `usbutils` |
+| **Board connection** | `lsusb` | Is the USB device connected? | `usbutils` |
 |  | `setfacl` | Allow one user to use a device | `acl` |
-| **Test tools** | `gdb` | Crash of a program | `gdb` |
+| **Debug** | `openocd` | Flash and debug through JTAG or SWD | `openocd` |
 |  | `gdb-multiarch` | Debug a board | `gdb-multiarch` |
-|  | `strace` | Calls of the kernel | `strace` |
+|  | `gdb` | Crash of a program | `gdb` |
+| **Test tools** | `strace` | Calls of the kernel | `strace` |
 |  | `ltrace` | Calls of libraries | `ltrace` |
 |  | `valgrind` | memcheck, helgrind, massif, and callgrind | `valgrind` |
-|  | `tcpdump` | Network packets | `tcpdump` |
+| **Network and USB** | `tcpdump` | Network packets | `tcpdump` |
 |  | `tshark` | What is in the recorded packets | `tshark` |
+| **FPGA and waveforms** | `iverilog` | Simulate the logic of an FPGA | `iverilog` |
 |  | `gtkwave` | Window for recorded signals (.vcd) | `gtkwave` |
-| **FPGA tools** | `iverilog` | Simulate the logic of an FPGA | `iverilog` |
 | **PCB tools** | `ngspice` | Simulate an analog circuit | `ngspice` |
 |  | `gerbv` | Check the files for the factory | `gerbv` |
 |  | `kicad-cli` | Check a design, and make the files for the factory | `kicad` from `ppa:kicad/kicad-10.0-releases` |
 | **Profilers** | `perf` | Functions that need the CPU | `linux-tools-generic` |
 |  | `time` | Time and memory of a program | `time` |
-|  | `vmstat` | Load of the server | `procps` |
 |  | `gprof` | Time and calls of each function | `binutils` |
 |  | `uftrace` | Exact time of each call of a function | `uftrace` |
-|  | `systemd-analyze` | What was slow when the server started | `systemd` |
-|  | `iperf3` | Speed of the network | `iperf3` |
+|  | `vmstat` | Load of the server | `procps` |
 |  | `pidstat` | Which process loads the processor, and which the disk; also iostat | `sysstat` |
 |  | `fio` | Speed of the disk | `fio` |
-|  | `cyclictest` | How late Linux reacts | `rt-tests` |
+|  | `iperf3` | Speed of the network | `iperf3` |
+|  | `systemd-analyze` | What was slow when the server started | `systemd` |
+| **Kernel profilers** | `cyclictest` | How late Linux reacts | `rt-tests` |
 |  | `trace-cmd` | What happens inside the kernel (ftrace); works only for root | `trace-cmd` |
 |  | `bpftrace` | Small programs inside the kernel (eBPF); works only for root | `bpftrace` |
 |  | `lttng` | Events that programs send (LTTng) | `lttng-tools` |
@@ -606,21 +606,21 @@ The Wi-Fi sniffer brings only the source of its firmware. Writing it to the ESP3
 
 | Group | Program | What you need it for | How |
 |---|---|---|---|
-| **Base** | `pandoc` | Reports as Word and other files | `lnxdev-cli report install` |
+| **Server** | `pandoc` | Reports as Word and other files | `lnxdev-cli report install` |
 | **Virtual board** | `Linux for ARM64` | Virtual board with Linux, for PL-Sim-Linux | `lnxdev-cli install linux-board` |
 | **ESP32** | `idf.py` | Build, flash, and debug an ESP32, also the virtual one | `lnxdev-cli install esp-idf` |
 |  | `wifisniffer` | Firmware for an ESP32-S3 that listens to the Wi-Fi of a board | `lnxdev-cli install wifi-sniffer` |
-| **Test tools** | `usbmon` | USB transfers; the kernel must have it | `sudo modprobe usbmon` |
-| **FPGA tools** | `cocotb` | Python part of the same simulation | It comes with the server, by the task Setup-2: Install on Server |
+| **Network and USB** | `usbmon` | USB transfers; the kernel must have it | `sudo modprobe usbmon` |
+| **FPGA and waveforms** | `cocotb` | Python part of the same simulation | It comes with the server, by the task Setup-2: Install on Server |
 | **PCB tools** | `fasthenry` | Resistance and inductance of a track | `lnxdev-cli install copper` |
 |  | `fastcap` | Capacitance between tracks | `lnxdev-cli install copper` |
 |  | `pcb-python` | Impedance of a track from the layers of the board | `lnxdev-cli install copper` |
-|  | `AM62A7 design` | Reference board of TI, for the tests of PL-PCB-AM62A7 | `lnxdev-cli install boards` |
-|  | `ESP32-S3 design` | Reference board of Espressif, for the tests of PL-PCB-ESP32S3 | `lnxdev-cli install boards` |
 |  | `KiCad libraries` | Symbols and footprints, to draw your own circuits | `lnxdev-cli install libraries` |
 |  | `gnuradio-python` | Frequencies of a signal, with GNU Radio (2.4 GB) | `lnxdev-cli install gnuradio` |
 |  | `openems-python` | Fields of fast signals, with openEMS (3 GB) | `lnxdev-cli install openems` |
 |  | `Xyce` | Simulate a very large circuit | `lnxdev-cli install xyce` |
+| **Reference boards** | `AM62A7 design` | Board of TI to start an own one from, for the tests of PL-PCB-AM62A7 | `lnxdev-cli install boards` |
+|  | `ESP32-S3 design` | Board of Espressif to start an own one from, for the tests of PL-PCB-ESP32S3 | `lnxdev-cli install boards` |
 | **Local LLM** | `ollama` | Easy work of the agents | See the page Local LLM of the documentation |
 
 <!-- /tools:own -->
@@ -644,11 +644,11 @@ See [ESP32](tools/esp32.md) and [Local LLM](tools/local-llm.md). ESP-IDF also co
 
 | Group | Program | What you need it for | Command |
 |---|---|---|---|
-| **Real board** | `serial ports` | Read and write the UART | `sudo usermod -aG dialout "$USER"` |
-| **Test tools** | `tcpdump` | Network packets | `sudo setcap cap_net_raw,cap_net_admin=eip "$(command -v tcpdump)"` |
+| **Board connection** | `serial ports` | Read and write the UART | `sudo usermod -aG dialout "$USER"` |
+| **Network and USB** | `tcpdump` | Network packets | `sudo setcap cap_net_raw,cap_net_admin=eip "$(command -v tcpdump)"` |
 |  | `usbmon` | USB transfers; the kernel must have it | `sudo setfacl -m "u:$USER:r" /dev/usbmon*` |
 | **Profilers** | `perf` | Functions that need the CPU | `sudo sysctl kernel.perf_event_paranoid=2` |
-|  | `cyclictest` | How late Linux reacts | `echo "$USER - rtprio 80" | sudo tee /etc/security/limits.d/lnxdev.conf` |
+| **Kernel profilers** | `cyclictest` | How late Linux reacts | `echo "$USER - rtprio 80" | sudo tee /etc/security/limits.d/lnxdev.conf` |
 |  | `trace-cmd` | What happens inside the kernel (ftrace); works only for root | `Only root can use it: run it on a board through SSH, or by hand with sudo` |
 |  | `bpftrace` | Small programs inside the kernel (eBPF); works only for root | `Only root can use it: run it on a board through SSH, or by hand with sudo` |
 

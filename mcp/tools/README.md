@@ -41,5 +41,7 @@ These come from Ubuntu with `sudo apt install <package>`. All packages of the se
 - **Small files such as `idf.py`, `Xyce`, or `pcb-python` only start the program** in the folder next to them. They contain
   its full path, so after moving the folder run the command again.
 - **To remove a tool, delete its folder and its small files.** Keep `pcb/` as long as you use openEMS or Xyce: both need it.
+- **`~/.cache/pcb-build` is only for the installation**: downloads and builds, up to 7 GB. Delete it when everything is installed. The tools do
+  not need it; only the next installation takes longer.
 - `openocd` with `openocd-0.12/`, or `ltrace`, can be here on a server without `sudo`. They were put here by hand and replace
   the package of Ubuntu. After `sudo apt install openocd ltrace` they are not needed.

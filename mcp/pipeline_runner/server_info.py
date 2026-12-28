@@ -59,7 +59,8 @@ PROGRAMS = [  # used for, program, how to ask for its version
     ("Profilers", "pidstat", "-V"), ("Profilers", "fio", "--version"), ("Profilers", "cyclictest", ""), ("Profilers", "lttng", "--version"),
     ("Network", "ssh", "-V"), ("Network", "ethtool", "--version"), ("Network", "tcpdump", "--version"), ("Network", "tshark", "--version"),
     ("Signals", "sigrok-cli", "--version"), ("Signals", "gtkwave", "--version"),
-    ("Local LLM", "ollama", "--version"), ("Base", "python3", "--version"), ("Base", "git", "--version"),
+    ("Local LLM", "ollama", "--version"), ("Base", "python3", "--version"),
+    ("Source control", "git", "--version"), ("GitHub", "gh", "--version"),
 ]  # fmt: skip
 PACKAGES = ("mcp", "pytest", "pyserial", "pyusb", "cocotb")
 WAVEFORMS = "WaveForms SDK"

@@ -6,7 +6,7 @@
   use DEVICE COMMAND       reserve a board, an instrument, or a project while a command runs
   debug BOARD [ELF]        connect GDB with a board; Run and Debug in VS Code starts it
   config [options]         settings of connected devices, and the checklist
-  install [NAME ...]       programs that Ubuntu does not have, such as ESP-IDF and the PCB tools
+  install [NAME ...]       programs that Ubuntu does not have, such as ESP-IDF, the PCB tools, and the reference boards
   server ACTION            state, restart, or log of the Main MCP
   project ACTION           put the source of the target board into Git: state, init, or clone
   issues                   look for new GitHub issues now, instead of waiting for cron
