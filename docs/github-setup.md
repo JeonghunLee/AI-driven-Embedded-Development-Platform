@@ -221,6 +221,13 @@ On GitHub, open **Your picture → Settings → Developer settings → Personal 
 
 #### Save the Token
 
+!!! danger "Important: where the token is saved"
+    Only in this one file **on the server**, not on your PC and not in `~/workspace`:
+
+    **`~/.config/lnxdev-mcp/github-token`**
+
+    Nothing saves it for you: neither GitHub, nor the installation, nor a VS Code Task. **You save it yourself, once, with the commands below.**
+
 Run this **on the Linux server**, not in PowerShell. Paste the token and press Enter. It is not shown while you paste it, and it does not get into the history of the shell.
 
 ```bash
@@ -228,6 +235,26 @@ file=~/.config/lnxdev-mcp/github-token
 install -m 600 /dev/null "$file"
 read -rsp "Token: " token && printf '%s\n' "$token" > "$file"; unset token
 ```
+
+!!! info "How it is saved"
+    | Step | Command | What it does |
+    |---|---|---|
+    | **1** | `file=...` | Names the file. The installation has already made its folder |
+    | **2** | `install -m 600 /dev/null "$file"` | Makes an empty file that only your account can read and write (`600`), **before** the token is in it. An old token is removed |
+    | **3** | `read -rsp "Token: " token` | Waits until you paste the token, and does not show it |
+    | **4** | `printf ... > "$file"` | Writes the token into the file, as one line of plain text. It is **not encrypted**: the permission `600` protects it |
+    | **5** | `unset token` | Forgets it in the terminal. Now it is only in the file |
+
+    From then on, the server reads the file each time that it works with GitHub. It asks for no login, and nothing has to be restarted.
+
+    To check it without showing the token, type `ls -l ~/.config/lnxdev-mcp/github-token`. The line must begin with `-rw-------`.
+
+!!! info "How long it stays there"
+    | What happens | The token |
+    |---|---|
+    | You delete `~/workspace`, or install the server again | **Stays**, because it is outside the workspace |
+    | You save a new token | The new one replaces the old one |
+    | You delete the account or the Linux of the server, such as the Ubuntu in WSL | **Is lost.** GitHub cannot show it again, so [renew it](#renew-the-token) |
 
 !!! danger "Keep the token secret"
     Never write it into `mcp/configs/`, a repository, a chat, or the settings of an agent. The file must be readable only by you, or it is refused.
