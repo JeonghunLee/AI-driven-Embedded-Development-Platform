@@ -636,6 +636,15 @@ def test_older_pages_get_one_column_for_log_and_json(monkeypatch):
     assert one_column(new) == new
 
 
+def test_only_the_end_of_a_large_log_is_read(tmp_path):
+    log = tmp_path / "a.log"
+    log.write_text("".join(f"line {number}\n" for number in range(5000)))
+    lines, before = db_branch._lines(log)
+    assert len(lines) == db_branch.LOG_LINES + db_branch.MORE_LINES and before == 5000 - len(lines)
+    text = db_branch._public_text(lines, before)
+    assert text.startswith("... the first 4700 lines are only on the server\nline 4700\n") and text.endswith("line 4999\n")
+
+
 def test_steps_and_logs_belong_to_the_summary(monkeypatch):
     monkeypatch.syspath_prepend(Path(__file__).parents[2] / "scripts")
     from add_results import below_summary

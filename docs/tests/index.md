@@ -148,10 +148,10 @@ What a job stores on the branch, in `docs/tests/<server>/`:
 |---|---|
 | `<RUN_ID>.md` | **Report**: the result page |
 | `<RUN_ID>.json` | **JSON**: the summary of the report, for programs |
-| `<RUN_ID>/*.svg` | **Captures**: the pictures of the last run |
-| `<RUN_ID>/*.log` | **Log**: the related logs of the last run and of the first failed run, the last 300 lines of each. Only with `publish_details = true` |
+| `<RUN_ID>/*.svg` | **Captures**: the pictures of the last run, at most 60, each up to 1 MB |
+| `<RUN_ID>/*.log` | **Log**: the related logs of the last run and of the first failed run, the last 300 lines of each, at most 40 logs. Only with `publish_details = true` |
 | `<RUN_ID>/*.json` | **JSON** of each step of the last run: its result, its time, and its tests |
-| `<RUN_ID>/run-*-test-<CT_ID>.log`, `.json` | **Log and JSON of each `CT_ID` and `DV_ID`** of the last run, also when several of them ran in one step. The log only with `publish_details = true` |
+| `<RUN_ID>/run-*-test-<CT_ID>.log`, `.json` | **Log and JSON of each `CT_ID` and `DV_ID`** of the last run, also when several of them ran in one step, at most 300 tests. The log only with `publish_details = true` |
 | `settings/` | The [settings files](remote-server.md#saved-settings) and own pipelines of the server, without private values |
 | `patches.json` | The [patches](patch-results.md) of the project, never with the change itself |
 | `server.json` | What the server says about itself, see [Results by Server](remote-server.md) |
@@ -182,7 +182,7 @@ What a job stores on the branch, in `docs/tests/<server>/`:
 
 | Behavior | Detail |
 |---|---|
-| The site | Is built again after every job, from the latest release and all DB Branches; this needs one or two minutes |
+| The site | With `site` in `[db_branch]`, it is built again after every job, from the latest release and all DB Branches; this needs one or two minutes |
 | Comment in an issue | Waits until the page can be opened, and then links to it |
 | GitHub cannot be reached | The result of the pipeline stays the same, and the report is in `result/<BOARD_ID>/<RUN_ID>` as always |
 
