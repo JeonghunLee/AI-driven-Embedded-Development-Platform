@@ -15,7 +15,7 @@ fi
 
 echo "Copying the public key to $host. Enter the password of the server if asked."
 ssh-copy-id -i "$key.pub" "$host" || {
-    echo "Error: the key was not copied. Give the name of the server in ~/.ssh/config, such as dev-server, or user@address of the server." >&2
+    echo "Error: the key was not copied. Give user@IP of the server, or its name in ~/.ssh/config." >&2
     exit 1
 }
 

@@ -8,8 +8,7 @@
         {
             "id": "server",
             "type": "promptString",
-            "description": "Name of the server in ~/.ssh/config, also for WSL on this PC. Only without a name there: user@address of the server, never the address of this PC",
-            "default": "dev-server"
+            "description": "Linux development server: user@IP, or a host from ~/.ssh/config. For WSL on this PC: user@127.0.0.1"
         }
     ],
     "tasks": [

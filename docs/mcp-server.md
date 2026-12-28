@@ -101,14 +101,13 @@ Run them in the VS Code window **on your PC**, in this order:
 | **2** | **`Setup-2: Install on Server`** | Installs the server and the [workspace](workspace.md), and starts the Main MCP | The server |
 | **3** | No task: [connect an agent](#connect-an-agent) in a terminal | Registers `lnxdev` with Claude Code or Codex | - |
 
-**What to type as the server:** both tasks suggest `dev-server`. Press Enter if this name is in your `~/.ssh/config`.
+**What to type as the server:**
 
 | Your server | Type |
 |---|---|
-| Has a name in `~/.ssh/config`, also WSL on this PC | The name, such as `dev-server` |
-| Another computer, without a name there | `user@address` of **that** computer |
-
-Never type the address of your own PC: WSL accepts SSH only at `127.0.0.1`, so the task ends with `Connection timed out`.
+| A Linux computer | `user@IP`, with the account and the IP address of the **server** |
+| WSL on this PC | `user@127.0.0.1`. With the Wi-Fi or LAN address of your PC, it ends with `Connection timed out` |
+| Has a name in `~/.ssh/config` | The name, such as `dev-server` |
 
 !!! info "The server is a Linux server"
     The installation goes only through SSH, to a Linux computer with Ubuntu. For a trial without one, Ubuntu in WSL also works if it has an [SSH server](#connect-an-agent), and is installed in the same way. WSL has limits that a real server does not have, for example with USB, see [Why Linux](why-linux.md).
