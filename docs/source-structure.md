@@ -72,6 +72,7 @@ AI-driven-Embedded-Development-Platform/
 │   ├── workflows/                   # CI, site and release, title of issues
 │   └── pull_request_template.md
 ├── .vscode/
+│   ├── extensions.json              # the extensions that VS Code offers on your PC
 │   └── tasks.json                   # VS Code Tasks, such as Setup-2: Install on Server
 ├── .claude/
 │   └── skills/make-configs/         # lets Claude Code find mcp/configs/SKILL.md
@@ -160,6 +161,7 @@ The source is in `mcp/`, with `main_mcp/` for the Main MCP, `pipeline_runner/` f
 | | `esp32.py` | Finds the ESP32 tools, and joins the parts of an ESP-IDF build into one flash image |
 | | `esptool.py` | Writes an ESP32 through its serial port, for a board without a debug probe |
 | | `openocd.py` | Flashes, resets, and reads real boards with OpenOCD |
+| | `server.py` | `lnxdev-cli debug`: connects the GDB of [VS Code](vscode-debug.md) with a board |
 | | `elf.py` | Checks firmware files and finds function names |
 | | `cortex_m.py` | Explains the fault registers after a crash |
 | `sub_mcp/equipment/` | `equipment_mcp.py` | The Equipment MCP: measurements of one reserved instrument |
@@ -188,7 +190,7 @@ They are only in the repository, in `scripts/`.
 |---|---|
 | **`install_server.py`** | Installs or updates a server from this PC; it starts `setup_workspace.sh` there |
 | `setup.sh`, `setup.ps1` for Windows | Creates the `.venv` for developing the server, and runs the tests; on Windows without the tests |
-| `setup_linux_board.py` | Makes the small Linux of the virtual ARM64 board |
+| `setup_linux_board.py` | Run by `lnxdev-cli install linux-board`: makes the small Linux of the virtual ARM64 board |
 | `setup_esp_idf.sh` | Run by `lnxdev-cli install esp-idf`: installs ESP-IDF with esptool, and QEMU and OpenOCD for the ESP32 |
 | `setup_pcb_tools.sh` | Run by `lnxdev-cli install`: installs FastHenry, FastCap, the symbols of KiCad, a reference board of TI, GNU Radio, openEMS, and Xyce, without `sudo` |
 | `setup_wifi_sniffer.sh` | Run by `lnxdev-cli install wifi-sniffer`: gets the source of the firmware for the Wi-Fi sniffer |
@@ -201,6 +203,7 @@ They are only in the repository, in `scripts/`.
 | `issue_messages.py` | [First answer](tools/repeat-tests.md#every-request-gets-an-answer) in an issue, and the message for a server that is off |
 | `attach_usb.ps1` for Windows | Gives the shared USB devices to WSL, one after another |
 | `server_tasks.json` | The VS Code Tasks of the server, without a prefix; the installation writes them into `~/workspace/.vscode/tasks.json` |
+| `server_launch.json`, `server_extensions.json` | [Run and Debug](vscode-debug.md) of the server, and the extensions that VS Code offers there; installed in the same way |
 | `server_settings.json` | The VS Code settings of the server, for the [Testing view](mcp-server.md#tests-in-the-testing-view); the installation writes them into `~/workspace/.vscode/settings.json` |
 | `setup_workspace.sh`, `lnxdev-main_mcp.service` | Only used by `install_server.py`: the folders on the server, and the service of the Main MCP |
 | `rename_ids.py` | Only used by `setup_workspace.sh`: gives the pipelines and boards of an older server their letters `PL-` and `BD-`, see [ID Structure](ids.md#all-ids) |

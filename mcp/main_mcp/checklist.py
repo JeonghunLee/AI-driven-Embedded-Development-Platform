@@ -13,7 +13,7 @@ from pathlib import Path
 
 from mcp.server.mcpserver.exceptions import ToolError
 
-from main_mcp.config import DeviceEntry, load_config, load_local_llm_config, load_tools_dir, own_tools_path
+from main_mcp.config import LINUX, DeviceEntry, load_config, load_local_llm_config, load_tools_dir, own_tools_path
 
 OK, MISSING, NO_PERMISSION, NOT_NEEDED, NOT_POSSIBLE = "OK", "MISSING", "NO PERMISSION", "not needed", "not possible"
 TASK = 'the task "Setup-2: Install Missing Tools" in the window on the server, or lnxdev-cli config --check --install'
@@ -21,7 +21,7 @@ MENU_FOLDERS = ("/etc/xdg/menus", "/usr/share/desktop-directories")  # WaveForms
 PCB_TOOLS = "lnxdev-cli install"
 SIZES = {  # of the commands that install the tools of this server
     f"{PCB_TOOLS} esp-idf": "5 GB, about 4 minutes", f"{PCB_TOOLS} copper": "230 MB", f"{PCB_TOOLS} boards": "90 MB, needs KiCad and copper", f"{PCB_TOOLS} libraries": "400 MB",
-    f"{PCB_TOOLS} wifi-sniffer": "20 MB, only the source",
+    f"{PCB_TOOLS} wifi-sniffer": "20 MB, only the source", f"{PCB_TOOLS} linux-board": "15 MB",
     f"{PCB_TOOLS} gnuradio": "2.4 GB", f"{PCB_TOOLS} openems": "4 GB, is built here, takes long", f"{PCB_TOOLS} xyce": "4 GB with its libraries, is built here, takes long",
     "lnxdev-cli report install": "160 MB",
 }  # fmt: skip
@@ -133,8 +133,12 @@ def _esp32(entry: DeviceEntry) -> bool:
     return bool(entry.esptool) or "esp32" in f"{entry.target} {entry.openocd}".lower()
 
 
-def _sniffer() -> bool:
-    return (load_tools_dir() / "wifisniffer" / "CMakeLists.txt").is_file()
+def _project(name: str, file: str) -> Callable[[], bool]:
+    """Is what runs on a board there, in target_projects?"""
+    return lambda: (load_tools_dir().parents[1] / "target_projects" / name / file).is_file()
+
+
+_sniffer, _linux_board = _project("wifisniffer", "CMakeLists.txt"), _project("linux-arm64", "vmlinuz")
 
 
 def _design(name: str) -> Callable[[], bool]:
@@ -166,6 +170,8 @@ ITEMS = [
     Item("Base", "pandoc", "Reports as Word and other files", how="lnxdev-cli report install"),
     Item("Virtual board", "qemu-system-arm", "Virtual Cortex-M3 board", "qemu-system-arm"),
     Item("Virtual board", "arm-none-eabi-as", "Its example firmware", "binutils-arm-none-eabi"),
+    Item("Virtual board", "Linux for ARM64", "Virtual board with Linux, for PL-Sim-Linux", how="lnxdev-cli install linux-board", find=_linux_board,
+         needed=_any_device(lambda entry: entry.target == LINUX)),
     Item("ESP32", "idf.py", "Build, flash, and debug an ESP32, also the virtual one", how="lnxdev-cli install esp-idf",
          needed=lambda: bool(find("idf.py")) or _any_device(_esp32)()),
     Item("ESP32", "wifisniffer", "Firmware for an ESP32-S3 that listens to the Wi-Fi of a board", how="lnxdev-cli install wifi-sniffer", find=_sniffer, needed=_sniffer),

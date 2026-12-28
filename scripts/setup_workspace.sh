@@ -48,6 +48,7 @@ done
 rm -rf "$installed/setup"
 mkdir -p "$installed"/setup/{scripts,mcp/pytest/test_tools}
 cp "$root"/scripts/setup_{esp_idf,pcb_tools,wifi_sniffer,github_ssh}.sh "$installed/setup/scripts/"
+cp "$root/scripts/setup_linux_board.py" "$installed/setup/scripts/"
 cp "$root/requirements-pcb.txt" "$installed/setup/"
 cp "$root/mcp/pytest/test_tools/boards.py" "$installed/setup/mcp/pytest/test_tools/"
 echo "$commit" > "$installed/commit"
@@ -117,9 +118,9 @@ if [[ -d "$installed/files/pytest" && -d "$installed/files/configs" ]]; then
         fi
     done < <(find "$installed"/files/{pytest,configs} -type f \( -path "$installed/files/pytest/*" -o -path "$installed/files/configs/examples/*" -o -name README.md \) -print0 | sort -z)
 fi
-# The VS Code Tasks of the server, and the settings that show the tests of the boards behind the flask symbol, for a window
-# that is opened on the workspace. Your own file is never replaced.
-for name in tasks settings; do
+# For a VS Code window that is opened on the workspace: the tasks, the settings that show the tests of the boards behind the
+# flask symbol, the menu of Run and Debug, and the extensions that all of them need. Your own file is never replaced.
+for name in tasks settings launch extensions; do
     file="$workspace/.vscode/$name.json" before="$installed/files/vscode-$name.json" new="$root/scripts/server_$name.json"
     if [[ ! -e "$file" ]] || cmp -s "$before" "$file"; then
         cmp -s "$new" "$file" || echo "   .vscode/$name.json is written for VS Code on this server."
@@ -142,11 +143,20 @@ if [[ ! -e "$esp32" ]]; then
     cp -r "$root/target_projects/esp32/." "$esp32/"
     echo "   target_projects/esp32 has the firmware of the ESP32, the ESP32-S3, and the virtual ESP32."
 fi
-if [[ -d "$workspace/mcp/tools/boards" && ! -e "$workspace/target_reference" ]]; then  # their folder until v0.21.0
-    mv "$workspace/mcp/tools/boards" "$workspace/target_reference"
-    echo "   mcp/tools/boards is now target_reference."
-fi
 mkdir -p "$workspace/target_reference"  # designs of other companies, such as those of TI and Espressif: lnxdev-cli install boards
+for old in "$workspace"/mcp/tools/boards/*; do  # their folder until v0.21.0
+    if [[ -e "$old" && ! -e "$workspace/target_reference/${old##*/}" ]]; then
+        mv "$old" "$workspace/target_reference/"
+        echo "   mcp/tools/boards/${old##*/} is now in target_reference."
+    fi
+done
+rmdir "$workspace/mcp/tools/boards" 2>/dev/null || true  # only when it is empty
+for name in wifisniffer linux-arm64; do  # the same: they run on a board, so they are no tools
+    if [[ -d "$workspace/mcp/tools/$name" && ! -e "$workspace/target_projects/$name" ]]; then
+        mv "$workspace/mcp/tools/$name" "$workspace/target_projects/$name"
+        echo "   mcp/tools/$name is now target_projects/$name."
+    fi
+done
 cp "$root/target_reference/README.md" "$workspace/target_reference/"
 mkdir -p "$workspace/target_tools"  # the cross compilers, and for each project a file with their paths
 for file in "$root"/target_tools/*.toml; do

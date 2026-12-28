@@ -213,6 +213,7 @@ They use the installed server. Run them in the window **on the server**, in whic
 | `Main MCP: Log` | Only shows the last 50 messages of the Main MCP. It starts nothing: the Main MCP starts by itself with the server | `lnxdev-cli server log` |
 | `CLI: List` | Shows all [pipelines](tools/pipeline.md) with their steps, `CI_ID`s, `CD_ID`s, [tests](pytest_framework.md), and your own groups | `lnxdev-cli list` |
 | **`CLI: Run`** | Asks for an ID and the number of runs, and runs it. Tests run without hardware (`mock`). At the end it asks whether to [show the result on GitHub](tests/index.md#send-a-result-later) | `lnxdev-cli run PL-hello` |
+| `Project: Build hello` | Builds the example firmware. [Run and Debug](vscode-debug.md) starts it by itself | `lnxdev-cli use hello make` |
 | `Project: State`, `Create Git`, `Clone from GitHub` | Shows which of your [projects](workspace-structure.md#several-projects) are in Git, puts one there, or [gets another one](specification/cli.md#lnxdev-cli-project) | `lnxdev-cli project` |
 | `Project: Source Changes`, `Changes in a Build` | Shows [what is changed](code-modification/source-changes.md) in the source of a project now, or in a build | `lnxdev-cli patch changes` |
 | `Results: Not on GitHub` | Shows which results are only on this server | `lnxdev-cli publish` |
@@ -220,6 +221,10 @@ They use the installed server. Run them in the window **on the server**, in whic
 | `Patch: List`, `Approve` | Shows the [patches](code-modification/patch.md) that wait, and approves one | `lnxdev-cli patch list` |
 
 `CLI: Run` is a command, so it [comes last](tools/device-locks.md#commands-come-last): it stops when an AI agent or a GitHub issue needs its board. If the board is in use, it says [by whom and since when](specification/cli.md#if-something-is-in-use).
+
+### Run and Debug
+
+The installation also writes a menu for **Run and Debug**: press ++f5++ to stop a test, the virtual board, or a real board at a line of its source. The page [Debug in VS Code](vscode-debug.md) shows it, and the [extensions](vscode-debug.md#extensions) that the window needs.
 
 ### Tests in the Testing View
 
@@ -295,7 +300,7 @@ The same installation in a terminal, without VS Code. You clone this repository 
 |---|---|
 | Installs the server | In `~/.local/share/lnxdev-mcp`, with its commands in `~/.local/bin` |
 | Creates the workspace | With the example firmware `hello` and `esp32` in `target_projects/`, and the files of `mcp/` in this repository. An update replaces only files that nobody has changed on the server |
-| Writes `.vscode/` of the workspace | The [tasks](#server-tasks) and the [Testing view](#tests-in-the-testing-view). A file that you have changed is kept |
+| Writes `.vscode/` of the workspace | Four files: the [tasks](#server-tasks), the [Testing view](#tests-in-the-testing-view), [Run and Debug](#run-and-debug), and the [extensions](vscode-debug.md#extensions). A file that you have changed is kept |
 | Creates `devices.toml` and `server.toml` | Only if there is no `devices.toml`; `~/.config/lnxdev-mcp/devices.toml` is a link to it. If you have deleted the workspace, both are made again |
 | **Starts the Main MCP** | As the service `lnxdev-main_mcp` of your account; `systemd` restarts it when it is dead. With `--no-service` it is not started |
 
@@ -315,7 +320,7 @@ mv ~/workspace ~/workspace_2        # on the server, while no test is running; t
 Then run `Setup-2: Install on Server`.
 
 !!! warning "Reload the VS Code window of the server"
-    A window that was open before still looks at the old folder: its files are those of `~/workspace_2`, and the **Testing** view stays empty. Press **F1**, and select **Developer: Reload Window**.
+    A window that was open before still looks at the old folder: its files are those of `~/workspace_2`, and the **Testing** view stays empty. Press ++f1++, and select **Developer: Reload Window**.
 
 Take from the old one what you need:
 
@@ -577,8 +582,9 @@ What shall be installed?
 
    1  Packages: gtkwave fio (asks for your password)
    2  fasthenry, fastcap, pcb-python: lnxdev-cli install copper (230 MB)
-   3  idf.py: lnxdev-cli install esp-idf (5 GB, about 4 minutes)  (only if you want it)
-   4  wifisniffer: lnxdev-cli install wifi-sniffer (20 MB, only the source)  (only if you want it)
+   3  Linux for ARM64: lnxdev-cli install linux-board (15 MB)  (only if you want it)
+   4  idf.py: lnxdev-cli install esp-idf (5 GB, about 4 minutes)  (only if you want it)
+   5  wifisniffer: lnxdev-cli install wifi-sniffer (20 MB, only the source)  (only if you want it)
 
 Numbers such as "1 3", Enter for 1 to 2, 0 for nothing:
 ```
@@ -587,6 +593,7 @@ Numbers such as "1 3", Enter for 1 to 2, 0 for nothing:
 
 | Only if you want it | It becomes `MISSING`, and Enter installs it too |
 |---|---|
+| Linux for ARM64 | When a virtual board with Linux is in your settings, such as `BD-Sim-Linux` |
 | ESP-IDF | When an ESP32 is in your [settings](workspace-structure.md#automate-a-board), also a virtual one |
 | Wi-Fi sniffer, GNU Radio, openEMS, Xyce | Never: choose its number |
 
@@ -597,6 +604,7 @@ The Wi-Fi sniffer brings only the source of its firmware. Writing it to the ESP3
 | Group | Program | What you need it for | How |
 |---|---|---|---|
 | **Base** | `pandoc` | Reports as Word and other files | `lnxdev-cli report install` |
+| **Virtual board** | `Linux for ARM64` | Virtual board with Linux, for PL-Sim-Linux | `lnxdev-cli install linux-board` |
 | **ESP32** | `idf.py` | Build, flash, and debug an ESP32, also the virtual one | `lnxdev-cli install esp-idf` |
 |  | `wifisniffer` | Firmware for an ESP32-S3 that listens to the Wi-Fi of a board | `lnxdev-cli install wifi-sniffer` |
 | **Test tools** | `usbmon` | USB transfers; the kernel must have it | `sudo modprobe usbmon` |

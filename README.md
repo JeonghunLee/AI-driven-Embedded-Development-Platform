@@ -775,10 +775,11 @@ The rules for all agents are in `AGENTS.md`. Claude Code loads it through `CLAUD
 <!-- --8<-- [start:workspace] -->
 ```text
 ~/workspace/
-├── .vscode/                   # tasks.json: VS Code Tasks of the server; settings.json: its tests; written by the installation
+├── .vscode/                   # tasks.json: VS Code Tasks of the server; settings.json: its tests; launch.json: Run and Debug; extensions.json: what they need; written by the installation
 ├── target_projects/           # the projects for the target boards
 │   ├── hello/                 # the example firmware; the project that a pipeline builds without directory
 │   ├── esp32/                 # the firmware of the ESP32, the ESP32-S3, and the virtual ESP32
+│   ├── wifisniffer/           # the firmware of the Wi-Fi sniffer, and linux-arm64/ that of BD-Sim-Linux; only if you install them
 │   ├── <PROJECT>/             # your projects: one folder for each, each a Git repository of its own
 │   └── patch/                 # the patches of all projects; PATCHES.md: one list
 │       └── <PROJECT>/         # <PATCH_ID>.md: bug, tests, and analysis; <PATCH_ID>.diff: the change
@@ -794,7 +795,7 @@ The rules for all agents are in `AGENTS.md`. Claude Code loads it through `CLAUD
 │   │   └── examples/          # complete settings for typical servers, one folder for each
 │   ├── pipeline_runner/       # settings for all pipelines, and one folder for each pipeline
 │   │   └── PL-<name>/         # PL-<name>.toml: settings; PL-<name>.sh: steps; README.md
-│   ├── tools/                 # programs of the server, such as KiCad libraries and Pandoc
+│   ├── tools/                 # only tools: programs of the server, such as FastHenry, KiCad libraries, and Pandoc
 │   ├── pytest/                # tests of the boards
 │   │   ├── fixtures/          # combinations of interfaces and instruments
 │   │   ├── test_interfaces/   # communication: uart/, usb/, jtag/, and network/, with mock/ and hil/
@@ -845,7 +846,7 @@ Each folder has **one kind of author**:
 | **`mcp/pipeline_runner/`** | The user and AI agents | One folder for each pipeline, with its settings and its steps |
 | **`target_tools/`** | The user | Cross compilers, which build the projects for another processor. `<PROJECT>.toml` names those of one project, so each project can use another version |
 | **`target_reference/`** | `lnxdev-cli install boards` | Reference boards of other companies, such as TI and Espressif: circuit, layout, and list of parts. They are no programs, and belong to these companies, so they are never in Git |
-| `mcp/tools/` | The user | All other programs that pipelines and MCPs use; they are installed, not written |
+| `mcp/tools/` | The user | **Only tools**: all other programs that pipelines and MCPs use; they are installed, not written. What runs on a board is in `target_projects/` |
 | `mcp/pytest/` | The user and AI agents | Tests of the boards that the pipelines run, and the fixtures that connect the interfaces and instruments |
 | `mcp/main_mcp/`, `mcp/sub_mcp/` | The running MCPs | Nobody edits them by hand |
 | `result/<BOARD_ID>/<RUN_ID>/` | Pipelines and jobs | Everything about one job is in one place, also when it repeats 100 times |

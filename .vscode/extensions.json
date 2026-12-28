@@ -1,0 +1,6 @@
+{
+    // The extensions for this repository on your PC. What each one is for: docs/vscode-debug.md
+    "recommendations": [
+        "ms-vscode-remote.remote-ssh"
+    ]
+}

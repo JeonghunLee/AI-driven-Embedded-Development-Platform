@@ -4,70 +4,53 @@
 
 !!! abstract "Check Workspace"
     After the [installation on the server](mcp-server.md): **what the workspace is**, whether **every folder is there**, and whether **everything runs**.
-    [Basics](#basics) · [Structure](#check-the-structure) · [Status](#check-the-status) · [GitHub](#check-github) · [AI Agent](#check-the-connection-of-the-ai-agent)
+    [Basics](#basics) · [Structure](#check-the-structure) · [Status](#check-the-status) · [GitHub](#check-github) · [VS Code](#check-vs-code) · [AI Agent](#check-the-connection-of-the-ai-agent)
 
 ## Basics
 
 <br/>
 
-The **workspace** is the folder `~/workspace` on the server. It has everything that you work with: your sources, the settings and steps for the boards, and the results. The installation creates it, and an update keeps your files. The server itself is outside, in `~/.local`.
+The **workspace** is the folder `~/workspace` on the server. It has everything that you work with. The installation creates it, and an update keeps your files. The server itself is outside, in `~/.local`.
 
 ```mermaid
 flowchart LR
-    subgraph IN["WHAT YOU FILL"]
-        PROJ["TARGET_PROJECTS <br/> sources of the boards"]
-        DEF["MCP <br/> configs, pipeline_runner <br/> tools, pytest"]
-    end
-    subgraph RUN["WHAT RUNS"]
-        PIPE["PIPELINE <br/> build, flash, test"]
-        MCP["MAIN MCP, <br/> SUB MCPS"]
-    end
-    PROJ -->|1. source| PIPE
-    DEF -->|2. steps, settings, tools| PIPE
-    PIPE <-->|3. who uses the board| MCP
-    PIPE -->|4. logs, report| RES["RESULT <br/> one folder per job"]
+    WS["~/WORKSPACE"] --> TP["target_projects/ <br/> your sources"]
+    WS --> TT["target_tools/ <br/> cross compilers"]
+    WS --> TR["target_reference/ <br/> boards of others"]
+    WS --> M["mcp/ <br/> settings, pipelines, <br/> tests, tools"]
+    WS --> R["result/ <br/> logs and reports"]
+    WS --> V[".vscode/ <br/> menus of VS Code"]
 
     classDef entry fill:#1c7ed633,stroke:#1c7ed6,stroke-width:2px
     classDef result fill:#2f9e4433,stroke:#2f9e44,stroke-width:2px
     classDef focus fill:#f08c0033,stroke:#f08c00,stroke-width:4px,font-weight:bold
     classDef mcp fill:#7048e833,stroke:#7048e8,stroke-width:2px
-    class PROJ entry
-    class DEF,PIPE focus
-    class MCP mcp
-    class RES result
+    class WS focus
+    class TP,TT,TR entry
+    class M,V mcp
+    class R result
 ```
 
-!!! info "How to read the picture"
-    | In the picture | Meaning |
-    |---|---|
-    | **What you fill** | Your source, and the settings and steps for it |
-    | What runs | The installation brings it. Do not change it by hand |
-    | Result | Written by the server. Read it, but do not edit it |
+!!! tip "Easy to remember"
+    **`target_` is for your boards**, `mcp/` for what automates them, and `result/` is what came out.
 
 ## Check the Structure
 
 <br/>
 
-Open `~/workspace` in VS Code on the server, or type:
-
-```bash
-ls ~/workspace ~/workspace/mcp ~/workspace/target_projects ~/workspace/target_tools ~/workspace/target_reference
-```
+Open `~/workspace` in VS Code on the server, or type `ls -A ~/workspace`:
 
 | You should see | What it is | After the installation |
 |---|---|---|
-| **`target_projects/`** | [One folder for each project](workspace-structure.md#several-projects), and the patches of all of them in `patch/` | `hello`, an example firmware, and `esp32`, that of the ESP32 boards. `patch/` comes with the first patch |
-| **`mcp/configs/`** | Your settings: `devices.toml` for the boards, `server.toml` for the server, and one file for each kind of instrument | Virtual boards; [add your own](workspace-structure.md#automate-a-board) |
-| `mcp/pipeline_runner/` | One folder for each [pipeline](tools/pipeline.md) | Those of the repository |
-| `mcp/pytest/` | The [tests of the boards](pytest_framework.md) | Those of the repository |
-| **`target_tools/`** | The [cross compilers](toolchains.md) for your boards, one folder for each, and `<PROJECT>.toml` with their paths | `hello.toml` and `esp32.toml` with the paths for these projects, and `esp-idf` with `esp-idf-tools` if you chose it |
-| **`target_reference/`** | The [reference boards](hardware/layout.md) of TI and Espressif, one folder for each. Read them, but do not change them: an own board begins with a copy | `AM62A7` and `ESP32-S3`, from `Setup-2: Install on Server` or `lnxdev-cli install boards` |
-| `mcp/tools/` | All other programs, such as the KiCad libraries | What you chose in [Install Tools](mcp-server.md#install-tools) |
-| `mcp/main_mcp/`, `mcp/sub_mcp/` | Files of the running MCPs. Do not change them | Their logs |
-| `result/` | [One folder for each board](tests/index.md), and in it one for each run | Empty until the first run |
-| `.vscode/` | The [tasks](mcp-server.md#server-tasks) and the [Testing view](mcp-server.md#tests-in-the-testing-view) | `tasks.json` and `settings.json` |
+| **`target_projects/`** | One folder for each project | `hello` and `esp32`, the examples |
+| **`target_tools/`** | The [cross compilers](toolchains.md) | `hello.toml` and `esp32.toml` |
+| **`target_reference/`** | [Reference boards](hardware/layout.md) of TI and Espressif; do not change them | `README.md`; `AM62A7` and `ESP32-S3` after `lnxdev-cli install boards` |
+| **`mcp/`** | Your settings in `configs/`, the pipelines, the tests, and the tools | Settings for virtual boards; [add your own](workspace-structure.md#automate-a-board) |
+| `result/` | One folder for each board, and in it one for each run | Empty until the first run |
+| `.vscode/` | [Tasks](mcp-server.md#server-tasks), [tests](mcp-server.md#tests-in-the-testing-view), and [Run and Debug](vscode-debug.md) | Four files |
 
-Every folder down to the last level is in [Workspace Structure](workspace-structure.md).
+!!! info "Every folder in detail"
+    The whole tree, who fills what, and what to back up: [Workspace Structure](workspace-structure.md).
 
 !!! tip "Something is missing"
     Run the [installation](mcp-server.md#install-from-the-repository) again. It creates what is missing and keeps your files.
@@ -216,6 +199,19 @@ GH_TOKEN="$(cat ~/.config/lnxdev-mcp/github-token)" gh issue list --repo OWNER/R
 
 !!! info "On the server, `gh` is not logged in, and that is right"
     The server itself works with the [token](github-setup.md#token) and without `gh`. Here `gh` is only a quick way to try the token.
+
+## Check VS Code
+
+<br/>
+
+In the window **on the server**, in which `~/workspace` is open:
+
+| Check | Where | You should see |
+|---|---|---|
+| **The extensions are there** | **Extensions**, type `@recommended` | [All three](vscode-debug.md#extensions) installed in `SSH: dev-server` |
+| The tasks are there | **Terminal → Run Task** | `Setup-1: Checklist`, `CLI: Status`, and the [others](mcp-server.md#server-tasks) |
+| **The tests are found** | The flask symbol, **Testing** | [`mcp/pytest/test_cases`](mcp-server.md#tests-in-the-testing-view) with its tests |
+| **The debugger works** | **Run and Debug**, `Board: BD-Sim-1, hello`, ++f5++ | It stops at your breakpoint, see [Debug in VS Code](vscode-debug.md#debug-a-board) |
 
 ## Check the Connection of the AI Agent
 

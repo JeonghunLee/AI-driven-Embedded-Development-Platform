@@ -1,0 +1,73 @@
+"""Connect the GDB of Run and Debug in VS Code with a board. The board is reserved until GDB leaves.
+
+GDB starts this command itself, with miDebuggerServerAddress of launch.json:  | lnxdev-cli debug BD-Sim-1 hello.elf
+It talks through stdin and stdout, so there is no network port, and nothing else may be printed there.
+"""
+
+import argparse
+import ctypes
+import shutil
+import signal
+import sys
+from pathlib import Path
+
+from mcp.server.mcpserver.exceptions import ToolError
+
+from main_mcp.config import DeviceEntry, load_config, load_tools_dir
+from main_mcp.process_name import program, show_command
+from sub_mcp.boards.qemu import ARM, find_qemu, read_firmware
+from sub_mcp.debug.esp32 import needs_own_openocd
+from sub_mcp.debug.openocd import openocd_command
+
+
+def debug_command(name: str, entry: DeviceEntry, firmware: Path | None) -> list[str]:
+    """Return the program that answers GDB: OpenOCD for a real board, or the virtual board itself."""
+    if entry.openocd:
+        # A reset ends all threads of FreeRTOS, and VS Code then does not find the one that stops. So it sees only the processor.
+        no_threads = ["set ESP_RTOS none"] if needs_own_openocd(entry.openocd) else []
+        command = openocd_command(entry.openocd, *no_threads, "tcl_port disabled", "gdb_port pipe", "log_output /dev/null")
+        # The firmware goes on when GDB leaves. Not with the event gdb-end: then an ESP32 does not stop any more after a reset.
+        return [*command, "--command", "[target current] configure -event gdb-detach {resume}"]
+    if entry.target != ARM:
+        raise ToolError(f"{name} cannot be debugged in VS Code: it has neither openocd in devices.toml, nor is it the virtual board {ARM}.")
+    if not firmware:
+        raise ToolError(f"{name} is a virtual board: name the ELF file that it shall run.")
+    firmware = firmware.resolve()
+    read_firmware(firmware, entry.target)
+    uart = load_tools_dir().parent / "sub_mcp" / "boards" / name / "uart.txt"  # next to the log of the board
+    uart.parent.mkdir(parents=True, exist_ok=True)
+    # It ends with this command, and stops before the first instruction, until GDB lets it run.
+    return ["setpriv", "--pdeathsig", "KILL", find_qemu(entry.target), "-machine", "mps2-an385", "-kernel", str(firmware), "-nodefaults", "-display", "none",
+            "-nic", "none", "-chardev", f"file,id=uart,path={uart}", "-serial", "chardev:uart", "-gdb", "stdio", "-S"]  # fmt: skip
+
+
+def end_with_gdb() -> None:
+    """End this command when GDB is gone, also after a crash of VS Code: otherwise the board would stay reserved."""
+    PR_SET_PDEATHSIG = 1
+    ctypes.CDLL(None).prctl(PR_SET_PDEATHSIG, signal.SIGTERM)
+
+
+def main() -> int:
+    from main_mcp.main_mcp import reserve
+
+    parser = argparse.ArgumentParser(prog=program("lnxdev-cli debug"), description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("board", help="its name in devices.toml, such as BD-Sim-1")
+    parser.add_argument("firmware", nargs="?", type=Path, help="ELF file, only for a virtual board; a real board goes on with its own")
+    arguments = parser.parse_args()
+    show_command()
+    try:
+        entry = load_config().devices.get(arguments.board)
+        if not entry:
+            raise ToolError(f"Unknown board {arguments.board!r}. lnxdev-cli status shows all of them.")
+        command = debug_command(arguments.board, entry, arguments.firmware)
+        if not shutil.which(command[0]):
+            raise ToolError(f"{command[0]} was not found.")
+    except ToolError as exc:
+        print(exc, file=sys.stderr)
+        return 1
+    end_with_gdb()
+    return reserve(arguments.board, command, "debug in VS Code")
+
+
+if __name__ == "__main__":
+    sys.exit(main())

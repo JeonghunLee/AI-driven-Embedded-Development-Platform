@@ -95,8 +95,8 @@ def test_install_tools(monkeypatch, tmp_path, capsys):
         return cli.main()
 
     assert install() == 0 and "esp-idf" in capsys.readouterr().out and not ran
-    assert install("boards", "esp-idf", "wifi-sniffer", "copper") == 0
-    assert [[Path(part).name for part in command[1:]] for command, _ in ran] == [["setup_esp_idf.sh", tmp_path.name], ["setup_wifi_sniffer.sh"], ["setup_pcb_tools.sh", "copper", "boards"]]
+    assert install("boards", "esp-idf", "wifi-sniffer", "linux-board", "copper") == 0
+    assert [[Path(part).name for part in command[1:]] for command, _ in ran] == [["setup_esp_idf.sh", tmp_path.name], ["setup_wifi_sniffer.sh"], ["setup_linux_board.py", tmp_path.name], ["setup_pcb_tools.sh", "copper", "boards"]]
     assert {workspace for _, workspace in ran} == {str(tmp_path)} and all(Path(command[1]).is_file() for command, _ in ran)
     with pytest.raises(SystemExit):
         install("other")

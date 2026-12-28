@@ -71,7 +71,7 @@ def test_install_and_update(install):
     assert "step boot" in pipelines()
     setup = home / ".local/share/lnxdev-mcp/setup"
     assert {path.relative_to(setup).as_posix() for path in setup.rglob("*") if path.is_file()} == {
-        "requirements-pcb.txt", "scripts/setup_esp_idf.sh", "scripts/setup_pcb_tools.sh", "scripts/setup_wifi_sniffer.sh", "scripts/setup_github_ssh.sh", "mcp/pytest/test_tools/boards.py"
+        "requirements-pcb.txt", "scripts/setup_esp_idf.sh", "scripts/setup_pcb_tools.sh", "scripts/setup_wifi_sniffer.sh", "scripts/setup_linux_board.py", "scripts/setup_github_ssh.sh", "mcp/pytest/test_tools/boards.py"
     }
     person = {key: value for key, value in os.environ.items() if key != "RUN_DIR"} | {"HOME": str(home)}  # not in a pipeline
     pytest_command = [home / ".local/bin/lnxdev-pytest", "-q", workspace / "mcp/pytest"]
@@ -84,6 +84,7 @@ def test_install_and_update(install):
     assert (workspace / settings["python.testing.pytestArgs"][0]).is_dir()
     assert Path(settings["python.defaultInterpreterPath"].replace("${env:HOME}", str(home))).exists()
 
+    assert {path.name for path in (workspace / ".vscode").iterdir()} == {"tasks.json", "settings.json", "launch.json", "extensions.json"}
     tasks = workspace / ".vscode/tasks.json"
     text = tasks.read_text()
     data = json.loads(re.sub(r"(?m)^\s*//.*$", "", text))  # VS Code allows comments, JSON does not
@@ -108,11 +109,13 @@ def test_install_and_update(install):
     token = home / ".config/lnxdev-mcp/github-token"
     token.write_text("secret\n")
     token.chmod(0o600)
-    shutil.rmtree(workspace / "target_reference")  # until v0.21.0 the reference boards were in mcp/tools
+    # Until v0.21.0 the reference boards were in mcp/tools. They move also when target_reference is already there.
     (workspace / "mcp/tools/boards/AM62A7").mkdir(parents=True)
+    (workspace / "mcp/tools/linux-arm64").mkdir()
     second = run("me@server", "--no-service")
     assert second.returncode == 0, second.stdout + second.stderr
     assert (workspace / "target_reference/AM62A7").is_dir() and not (workspace / "mcp/tools/boards").exists()
+    assert (workspace / "target_projects/linux-arm64").is_dir() and not (workspace / "mcp/tools/linux-arm64").exists()
     assert "pytest/conftest.py is updated" in second.stdout and conftest.read_text() == newest
     assert "PL-hello/PL-hello.toml is kept" in second.stdout and "tools/README.md is new" in second.stdout
     assert not (workspace / "mcp/configs/README.md").exists() and (workspace / "mcp/configs/examples/README.md").read_text() == "# mine\n"

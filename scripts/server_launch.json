@@ -1,0 +1,49 @@
+{
+    // Run and Debug of the development server. The installation writes this file into ~/workspace/.vscode/launch.json on the server.
+    // Open Run and Debug (Ctrl+Shift+D), select a line, and press F5. A board is reserved until you stop.
+    "version": "0.2.0",
+    "configurations": [
+        {
+            // Open a test of mcp/pytest/test_cases first. It runs without hardware.
+            "name": "Test: This File",
+            "type": "debugpy",
+            "request": "launch",
+            "module": "pytest",
+            "args": ["${file}", "--fixture-mode", "mock"],
+            "cwd": "${workspaceFolder}",
+            "python": "${userHome}/.local/share/lnxdev-mcp/bin/python",
+            "console": "integratedTerminal",
+            "justMyCode": true
+        },
+        {
+            // A virtual board. For the firmware of a project of your own, copy this entry and change hello.
+            "name": "Board: BD-Sim-1, hello",
+            "type": "cppdbg",
+            "request": "launch",
+            "program": "${workspaceFolder}/target_projects/hello/hello.elf",
+            "cwd": "${workspaceFolder}/target_projects/hello",
+            "preLaunchTask": "Project: Build hello",
+            "targetArchitecture": "arm",
+            "MIMode": "gdb",
+            "miDebuggerPath": "/usr/bin/gdb-multiarch",
+            "miDebuggerServerAddress": "| ${userHome}/.local/bin/lnxdev-cli debug BD-Sim-1 ${workspaceFolder}/target_projects/hello/hello.elf",
+            "setupCommands": [{ "text": "set remotetimeout 20" }]
+        },
+        {
+            // The real ESP32, through JTAG. It restarts, and then runs its own firmware: write that of this ELF file first, with CD-ESP32-001.
+            "name": "Board: BD-ESP32",
+            "type": "cppdbg",
+            "request": "launch",
+            "program": "${workspaceFolder}/target_projects/esp32/build-board/esp32_test.elf",
+            "cwd": "${workspaceFolder}/target_projects/esp32",
+            "MIMode": "gdb",
+            "miDebuggerPath": "${workspaceFolder}/target_tools/esp-idf-tools/bin/xtensa-esp32-elf-gdb",
+            "miDebuggerServerAddress": "| ${userHome}/.local/bin/lnxdev-cli debug BD-ESP32",
+            "setupCommands": [{ "text": "set remotetimeout 20" }],
+            "postRemoteConnectCommands": [
+                { "text": "monitor reset halt" },
+                { "text": "maintenance flush register-cache" }
+            ]
+        }
+    ]
+}

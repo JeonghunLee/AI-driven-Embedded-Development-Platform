@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Make a small Linux for the virtual ARM64 board, in mcp/tools/linux-arm64 of the workspace. No sudo, nothing in the system.
+"""Make a small Linux for the virtual ARM64 board, in target_projects/linux-arm64 of the workspace. No sudo, nothing in the system.
 
-Run it on the server:  python3 scripts/setup_linux_board.py [workspace]
+Run it on the server:  lnxdev-cli install linux-board
 
 It downloads Alpine Linux and compares each file with its checksum. The whole system is in memory: a restart makes it new.
 """
@@ -113,9 +113,9 @@ def make_system(root: Files, modules: Files, packages: list[Files]) -> Files:
 def main() -> int:
     parser = argparse.ArgumentParser(description="Make a small Linux for the virtual ARM64 board.")
     parser.add_argument("workspace", nargs="?", type=Path, default=Path.home() / "workspace", help="default: ~/workspace")
-    tools = parser.parse_args().workspace / "mcp" / "tools"
-    if not tools.is_dir():
-        print(f"{tools} does not exist. Install the server first.", file=sys.stderr)
+    workspace = parser.parse_args().workspace
+    if not (workspace / "mcp" / "tools").is_dir():
+        print(f"{workspace} does not exist. Install the server first.", file=sys.stderr)
         return 1
     print("1. Download Alpine Linux")
     kernel, modules, root = (download(*entry) for entry in (KERNEL, MODULES, ROOT))
@@ -125,8 +125,8 @@ def main() -> int:
     except OSError as exc:  # Alpine removes a package when there is a newer one
         print(f"   iperf3 is left out: {exc}")
     print("2. Put it together")
-    folder = tools / "linux-arm64"
-    folder.mkdir(exist_ok=True)
+    folder = workspace / "target_projects" / "linux-arm64"
+    folder.mkdir(parents=True, exist_ok=True)
     system = make_system(read_tar(root), read_cpio(gzip.decompress(modules)), packages)
     (folder / "initrd.gz").write_bytes(gzip.compress(write_cpio(system), 6))
     (folder / "vmlinuz").write_bytes(kernel)

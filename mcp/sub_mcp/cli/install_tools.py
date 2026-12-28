@@ -1,4 +1,5 @@
-"""Install programs that Ubuntu does not have, into the workspace: ESP-IDF into target_tools, the reference boards into target_reference, all others into mcp/tools. No sudo, and nothing in the system changes.
+"""Install programs that Ubuntu does not have, into the workspace: ESP-IDF into target_tools, what runs on a
+board into target_projects, the reference boards into target_reference, and only tools into mcp/tools. No sudo, and nothing in the system changes.
 
 lnxdev-cli install shows the names, and lnxdev-cli install copper boards installs two of them.
 What Ubuntu has comes with: lnxdev-cli config --check --install
@@ -15,10 +16,11 @@ from mcp.server.mcpserver.exceptions import ToolError
 from main_mcp.config import load_tools_dir
 from main_mcp.process_name import program, show_command
 
-ESP_IDF, PCB, SNIFFER = "setup_esp_idf.sh", "setup_pcb_tools.sh", "setup_wifi_sniffer.sh"
+ESP_IDF, PCB, SNIFFER, LINUX_BOARD = "setup_esp_idf.sh", "setup_pcb_tools.sh", "setup_wifi_sniffer.sh", "setup_linux_board.py"
 TOOLS = {  # name: script, what it is
     "esp-idf": (ESP_IDF, "ESP-IDF, esptool, and QEMU, GDB, and OpenOCD for the ESP32 (5.5 GB)"),
     "wifi-sniffer": (SNIFFER, "Source of the firmware for an ESP32-S3 that listens to the Wi-Fi of a board"),
+    "linux-board": (LINUX_BOARD, "Small Linux for the virtual ARM64 board BD-Sim-Linux (15 MB)"),
     "copper": (PCB, "FastHenry, FastCap, and the impedance of tracks (1 minute)"),
     "libraries": (PCB, "Symbols and footprints of KiCad"),
     "boards": (PCB, "Reference boards of TI and Espressif (180 MB); needs KiCad and copper"),
@@ -44,6 +46,7 @@ def commands(names: list[str], workspace: Path) -> list[list[str]]:
     return [
         *([["bash", str(folder / ESP_IDF), str(workspace)]] if "esp-idf" in chosen else []),
         *([["bash", str(folder / SNIFFER)]] if "wifi-sniffer" in chosen else []),
+        *([[sys.executable, str(folder / LINUX_BOARD), str(workspace)]] if "linux-board" in chosen else []),
         *([["bash", str(folder / PCB), *pcb]] if pcb else []),
     ]
 

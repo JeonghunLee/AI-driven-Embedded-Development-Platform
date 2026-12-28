@@ -1,5 +1,5 @@
 # Settings of the pipeline "PL-Sim-Linux". Its steps are in PL-Sim-Linux.sh.
 device = "BD-Sim-Linux"
-directory = "{mcp}/tools/linux-arm64"
-firmware = "vmlinuz"   # made by scripts/setup_linux_board.py; replace it to test your own kernel
+directory = "{target_projects}/linux-arm64"
+firmware = "vmlinuz"   # made by: lnxdev-cli install linux-board; replace it to test your own kernel
 timeout_seconds = 600

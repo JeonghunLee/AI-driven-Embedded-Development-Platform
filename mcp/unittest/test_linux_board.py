@@ -16,7 +16,7 @@ from sub_mcp.boards.qemu import QemuTarget, read_firmware
 sys.path.insert(0, str(Path(__file__).parents[2] / "scripts"))
 import setup_linux_board as setup  # noqa: E402
 
-IMAGE = Path.home() / "workspace/mcp/tools/linux-arm64/vmlinuz"
+IMAGE = Path.home() / "workspace/target_projects/linux-arm64/vmlinuz"
 
 
 def test_system_is_put_together():
@@ -42,7 +42,7 @@ def test_a_changed_download_is_refused(tmp_path):
 
 def test_wrong_kernels(tmp_path):
     kernel = tmp_path / "Image"
-    with pytest.raises(ToolError, match="setup_linux_board.py"):
+    with pytest.raises(ToolError, match="install linux-board"):
         read_firmware(kernel, LINUX)
     kernel.write_bytes(bytes(64))
     with pytest.raises(ToolError, match="not a kernel for ARM64"):
@@ -60,7 +60,7 @@ def test_its_console_is_known(tmp_path, monkeypatch):
     assert devices["Sim-Linux"].console == "linux" and devices["sim-1"].console == ""
 
 
-@pytest.mark.skipif(not IMAGE.is_file() or not shutil.which("qemu-system-aarch64"), reason="not installed: scripts/setup_linux_board.py")
+@pytest.mark.skipif(not IMAGE.is_file() or not shutil.which("qemu-system-aarch64"), reason="not installed: lnxdev-cli install linux-board")
 def test_linux_starts():
     board = QemuTarget(IMAGE, LINUX)
     try:
