@@ -22,7 +22,7 @@ body:
     id: server
     attributes:
       label: Server
-      description: The development server that does it. Only this one has its boards and instruments, so choose it for a real board. See the [list of servers](https://jeonghunlee.github.io/MCP-based-Linux-Development-Server/tests/remote-server.html).
+      description: The development server that does it. Only this one has its boards and instruments, so choose it for a real board. See the [list of servers](https://jeonghunlee.github.io/AI-driven-Embedded-Development-Platform/tests/remote-server.html).
       options:
         - Any server
         - Server-JH
@@ -102,7 +102,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        **What is supported?** More about [CI](https://jeonghunlee.github.io/MCP-based-Linux-Development-Server/pipeline/ci.html) and [CD](https://jeonghunlee.github.io/MCP-based-Linux-Development-Server/pipeline/cd.html)
+        **What is supported?** More about [CI](https://jeonghunlee.github.io/AI-driven-Embedded-Development-Platform/pipeline/ci.html) and [CD](https://jeonghunlee.github.io/AI-driven-Embedded-Development-Platform/pipeline/cd.html)
 
         | CI_ID | What it builds and verifies |
         | --- | --- |

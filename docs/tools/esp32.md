@@ -70,7 +70,7 @@ flowchart LR
     bash scripts/setup_esp_idf.sh
     ```
 
-2. Register the boards in `~/workspace/mcp/configs/devices.toml`. The examples are in [`devices.toml`](https://github.com/JeonghunLee/MCP-based-Linux-Development-Server/blob/main/mcp/configs/devices.toml).
+2. Register the boards in `~/workspace/mcp/configs/devices.toml`. The examples are in [`devices.toml`](https://github.com/JeonghunLee/AI-driven-Embedded-Development-Platform/blob/main/mcp/configs/devices.toml).
 
     ```toml
     [devices.BD-Sim-ESP32]

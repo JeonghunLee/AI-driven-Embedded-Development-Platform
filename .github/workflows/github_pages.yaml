@@ -80,7 +80,7 @@ jobs:
 
       - name: Build documentation
         env:
-          SITE_URL: https://jeonghunlee.github.io/MCP-based-Linux-Development-Server/
+          SITE_URL: https://jeonghunlee.github.io/AI-driven-Embedded-Development-Platform/
         run: .venv/bin/python -m mkdocs build --strict
 
       - uses: actions/upload-pages-artifact@v5

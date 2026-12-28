@@ -1,4 +1,7 @@
-# MCP-based Linux Development Server
+# AI-driven Embedded Development Platform
+
+A **Linux server** that gives AI agents such as Claude Code and Codex real and virtual boards, instruments, and pipelines over **MCP**:
+they build, flash, test, and debug firmware, check hardware designs, and find the cause of a failure.
 
 This project continues [AI-driven-CI-CT](https://jeonghunlee.github.io/AI-driven-CI-CT/), a test framework for embedded
 software: each test has a CT_ID, such as `CT-UART-001`, and runs without hardware (`mock`) or with it (`hil`).
@@ -229,7 +232,7 @@ AI agents never connect to a Sub MCP directly.
 <!-- --8<-- [end:agents-connect] -->
 
 <!-- --8<-- [start:one-agent] -->
-**Only one AI agent should use a project at a time**, so that two agents never change, build, or test the same files at once. The projects are `project-main` for the target board and `MCP-based-Linux-Development-Server`, the source of this server.
+**Only one AI agent should use a project at a time**, so that two agents never change, build, or test the same files at once. The projects are `project-main` for the target board and `AI-driven-Embedded-Development-Platform`, the source of this server.
 
 - It is a rule for the agents: they look at `git status` before they start, and change nothing if another agent has uncommitted work.
 - The same pipeline or test never runs twice at once in the same folder; the Main MCP refuses it, or it waits.
@@ -513,7 +516,7 @@ People do not have to read `result/` directly. There are three forms for them:
 
 | Form | For | Content |
 | :--- | :--- | :--- |
-| MkDocs | Browsing all results | [This site](https://jeonghunlee.github.io/MCP-based-Linux-Development-Server/tests/index.html): a page for each published job with its pictures, and lists of all jobs with `mock` or `hil` |
+| MkDocs | Browsing all results | [This site](https://jeonghunlee.github.io/AI-driven-Embedded-Development-Platform/tests/index.html): a page for each published job with its pictures, and lists of all jobs with `mock` or `hil` |
 | GitHub Issue | Asking for a test and reading the answer | A comment of `lnxdev-mcp-issues`: each test, how often it failed, and a link to its page. The labels have `mode:mock` or `mode:hil` |
 | Report | Sharing one job | One file: `report.md`, or HTML and Word with `lnxdev-report` |
 <!-- --8<-- [end:result-forms] -->
@@ -543,12 +546,12 @@ A summary never replaces its log: it can be wrong, so AI agents check important 
 | Build | What your project uses, such as GCC, Make, CMake, Ninja |
 | Cross Compilation | GCC for ARM / ESP-IDF for the ESP32 |
 | Debug | GDB / OpenOCD |
-| Profiling | perf / Valgrind / strace / gprof / uftrace, see [Profilers](https://jeonghunlee.github.io/MCP-based-Linux-Development-Server/test-framework/profiler.html) |
+| Profiling | perf / Valgrind / strace / gprof / uftrace, see [Profilers](https://jeonghunlee.github.io/AI-driven-Embedded-Development-Platform/test-framework/profiler.html) |
 | Simulation | QEMU / Icarus Verilog / ngspice |
 | Circuit Board | KiCad / Gerbv / FastHenry / FastCap / openEMS / GNU Radio / Xyce |
 | Test Framework | pytest / cocotb |
 | Waveform Analysis | GTKWave / Python / Digilent WaveForms / Saleae Logic 2 |
-| Kernel Analysis | dmesg / `/proc` / `/sys` / ftrace / eBPF / LTTng, see [Linux Analysis](https://jeonghunlee.github.io/MCP-based-Linux-Development-Server/linux-analysis.html) |
+| Kernel Analysis | dmesg / `/proc` / `/sys` / ftrace / eBPF / LTTng, see [Linux Analysis](https://jeonghunlee.github.io/AI-driven-Embedded-Development-Platform/linux-analysis.html) |
 | Packets | tcpdump |
 | Automation | systemd / cron / GitHub Actions |
 <!-- --8<-- [end:environment] -->
@@ -824,7 +827,7 @@ The local LLM works on command of Claude Code or Codex: it runs the pipelines, c
 
 | Project | Role |
 | :--- | :--- |
-| MCP-based-Linux-Development-Server | Linux Development MCP Server |
+| AI-driven-Embedded-Development-Platform | Linux server that gives AI agents boards, instruments, and pipelines over MCP |
 | AI-driven-CI-CT | Embedded Test & Validation Framework |
 
 ## 11. Component Roles

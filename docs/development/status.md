@@ -40,10 +40,10 @@
 | The whole way from a failed test to `verified`, with the MCP tools of an installed server | Works | A practice project with the virtual board, with `ask` and `auto`. The target source had no real bug yet |
 | The same for [Yocto](../code-modification/patch.md#yocto) | Works | A real build with `bitbake` (Yocto 5.0) applied the patch, and the program was right. **Not tried** on a board |
 | [Pipelines](../tools/pipeline.md), also repeated | Works | **Real** ESP32: the six pipelines of `BD-ESP32`, and `PL-ESP32-S3` with the **real** ESP32-S3; also CI, CD, and CT only with IDs |
-| CT Request on GitHub | Works | A real issue, [#103](https://github.com/JeonghunLee/MCP-based-Linux-Development-Server/issues/103), with `mock` |
-| **Pipeline Request on GitHub** | Works | A real issue, [#104](https://github.com/JeonghunLee/MCP-based-Linux-Development-Server/issues/104), with the **real** ESP32: CI, CD, and CT |
-| CI/CD Request on GitHub | Works | A real issue, [#102](https://github.com/JeonghunLee/MCP-based-Linux-Development-Server/issues/102), with the virtual ESP32 |
-| Hardware Request and Patch Request on GitHub | Works | **Real** issues: `HW-FILTER-001`, `HW-FIFO-001`, `HW-PWM-001`, `HW-AM62A7-001`, and `HW-AM62A7-002`, and the `BUG_ID` `BG-ESP32-001` on the real ESP32: found, corrected, and not seen again in 10 runs. A `PATCH_ID`, [#128](https://github.com/JeonghunLee/MCP-based-Linux-Development-Server/issues/128), on a practice server with the virtual ESP32: *the bug is still there* before the change, and *did not appear* after it |
+| CT Request on GitHub | Works | A real issue, [#103](https://github.com/JeonghunLee/AI-driven-Embedded-Development-Platform/issues/103), with `mock` |
+| **Pipeline Request on GitHub** | Works | A real issue, [#104](https://github.com/JeonghunLee/AI-driven-Embedded-Development-Platform/issues/104), with the **real** ESP32: CI, CD, and CT |
+| CI/CD Request on GitHub | Works | A real issue, [#102](https://github.com/JeonghunLee/AI-driven-Embedded-Development-Platform/issues/102), with the virtual ESP32 |
+| Hardware Request and Patch Request on GitHub | Works | **Real** issues: `HW-FILTER-001`, `HW-FIFO-001`, `HW-PWM-001`, `HW-AM62A7-001`, and `HW-AM62A7-002`, and the `BUG_ID` `BG-ESP32-001` on the real ESP32: found, corrected, and not seen again in 10 runs. A `PATCH_ID`, [#128](https://github.com/JeonghunLee/AI-driven-Embedded-Development-Platform/issues/128), on a practice server with the virtual ESP32: *the bug is still there* before the change, and *did not appear* after it |
 
 ## Execution Results
 

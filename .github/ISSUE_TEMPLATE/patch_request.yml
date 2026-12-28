@@ -23,7 +23,7 @@ body:
     id: server
     attributes:
       label: Server
-      description: The development server that does it. Only this one has its boards and instruments, so choose it for a real board. See the [list of servers](https://jeonghunlee.github.io/MCP-based-Linux-Development-Server/tests/remote-server.html).
+      description: The development server that does it. Only this one has its boards and instruments, so choose it for a real board. See the [list of servers](https://jeonghunlee.github.io/AI-driven-Embedded-Development-Platform/tests/remote-server.html).
       options:
         - Any server
         - Server-JH
@@ -35,7 +35,7 @@ body:
     id: patch_id
     attributes:
       label: PATCH_ID or BUG_ID
-      description: Such as PT-UART-001 or BG-UART-001. See the [Patch Results](https://jeonghunlee.github.io/MCP-based-Linux-Development-Server/tests/patch-results.html). Choose the server that has it.
+      description: Such as PT-UART-001 or BG-UART-001. See the [Patch Results](https://jeonghunlee.github.io/AI-driven-Embedded-Development-Platform/tests/patch-results.html). Choose the server that has it.
       placeholder: PT-UART-001
     validations:
       required: true

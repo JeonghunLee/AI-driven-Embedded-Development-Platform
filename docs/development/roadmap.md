@@ -90,7 +90,7 @@ Implemented, but not proven with real hardware or a real account yet:
 
 <br/>
 
-What each version has brought is in the [releases on GitHub](https://github.com/JeonghunLee/MCP-based-Linux-Development-Server/releases). This site describes the version at the top of the page.
+What each version has brought is in the [releases on GitHub](https://github.com/JeonghunLee/AI-driven-Embedded-Development-Platform/releases). This site describes the version at the top of the page.
 
 !!! success "Next"
     How a new tool is added: [Source Structure](../source-structure.md#add-an-mcp-tool).

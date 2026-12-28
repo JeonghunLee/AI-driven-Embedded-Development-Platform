@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "lnxdev-mcp"
-version = "0.18.0"
-description = "MCP server for a Linux development server"
+version = "0.19.0"
+description = "AI-driven Embedded Development Platform: a Linux development server for AI agents, over MCP"
 requires-python = ">=3.11"
 license = "GPL-3.0-only"
 license-files = ["LICENSE"]

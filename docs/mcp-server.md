@@ -178,8 +178,8 @@ The same installation in a terminal, without VS Code. You clone this repository 
 1. Clone the repository on your PC.
 
     ```bash
-    git clone https://github.com/JeonghunLee/MCP-based-Linux-Development-Server.git
-    cd MCP-based-Linux-Development-Server
+    git clone https://github.com/JeonghunLee/AI-driven-Embedded-Development-Platform.git
+    cd AI-driven-Embedded-Development-Platform
     ```
 
 2. Let your PC log in to the server without a password, see [PC to Server](#pc-to-server).

@@ -172,7 +172,7 @@ What a job stores on the branch, in `docs/tests/<server>/`:
 
 <br/>
 
-1. Create the token and `[db_branch]`, see [Result Site](https://github.com/JeonghunLee/MCP-based-Linux-Development-Server/blob/main/docs/github-setup.md#result-site).
+1. Create the token and `[db_branch]`, see [Result Site](https://github.com/JeonghunLee/AI-driven-Embedded-Development-Platform/blob/main/docs/github-setup.md#result-site).
 
 2. Turn it on for a pipeline, or in `pipeline_runner.toml` for all. Jobs for GitHub issues need no setting.
 

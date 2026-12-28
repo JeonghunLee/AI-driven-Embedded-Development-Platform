@@ -34,7 +34,7 @@ flowchart LR
 <br/>
 
 ```text
-MCP-based-Linux-Development-Server/
+AI-driven-Embedded-Development-Platform/
 ├── mcp/                             # the MCPs, pipelines, and tests; same folder names as ~/workspace/mcp/ on a server
 │   ├── configs/                     # default settings: devices.toml, server.toml, pytest.test_equipments.<name>.toml
 │   │   ├── SKILL.md                 # skill for AI agents: how to make these files

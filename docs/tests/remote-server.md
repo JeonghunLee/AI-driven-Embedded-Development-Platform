@@ -162,13 +162,13 @@ flowchart LR
 2. Look at the saved settings. This changes nothing.
 
     ```bash
-    lnxdev-config --restore Server-JH --repository JeonghunLee/MCP-based-Linux-Development-Server
+    lnxdev-config --restore Server-JH --repository JeonghunLee/AI-driven-Embedded-Development-Platform
     ```
 
 3. Take them, then set the private values that the command names.
 
     ```bash
-    lnxdev-config --restore Server-JH --repository JeonghunLee/MCP-based-Linux-Development-Server --write
+    lnxdev-config --restore Server-JH --repository JeonghunLee/AI-driven-Embedded-Development-Platform --write
     lnxdev-config --check
     ```
 
@@ -185,4 +185,4 @@ flowchart LR
     A private value that the server already has stays. A file that changes is kept next to it as `<name>.before-restore`. If the result is not valid, everything stays as it was.
 
 !!! warning "Not saved yet"
-    Own tests in `mcp/pytest`, other files in the folder of a pipeline, the entry in `cron`, installed programs, and the GitHub token. See [Version Control](https://github.com/JeonghunLee/MCP-based-Linux-Development-Server/blob/main/docs/workspace-structure.md#version-control) and [Install Tools](../install-tools.md).
+    Own tests in `mcp/pytest`, other files in the folder of a pipeline, the entry in `cron`, installed programs, and the GitHub token. See [Version Control](https://github.com/JeonghunLee/AI-driven-Embedded-Development-Platform/blob/main/docs/workspace-structure.md#version-control) and [Install Tools](../install-tools.md).
