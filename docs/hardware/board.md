@@ -109,7 +109,7 @@ Only `price` needs the address, for the shipping:
 
 | Manufacturer | Connection | What a program can do | Access |
 |---|---|---|---|
-| **PCBWay**, used here | [API for partners](https://api-partner.pcbway.com/) | Price, shopping cart, cancel, payment, and state of the production; each is a call of its own | Ask PCBWay for it |
+| **PCBWay**, used here | [API for partners](https://api-partner.pcbway.com/) | Its API has price, shopping cart, cancel, payment, and state of the production. `lnxdev-cli pcb-order` uses only price, shopping cart, and state | Ask PCBWay for it |
 | **Any other**, such as JLCPCB or Aisler | [By hand](#order-from-another-manufacturer) on its website | Makes and checks the files. You upload them | Your account there |
 
 !!! question "Why only PCBWay"

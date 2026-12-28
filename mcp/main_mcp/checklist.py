@@ -20,9 +20,9 @@ TASK = 'the task "Setup-2: Install Missing Tools" in the window on the server, o
 MENU_FOLDERS = ("/etc/xdg/menus", "/usr/share/desktop-directories")  # WaveForms does not install without them on a server
 PCB_TOOLS = "lnxdev-cli install"
 SIZES = {  # of the commands that install the tools of this server
-    f"{PCB_TOOLS} esp-idf": "5 GB, about 4 minutes", f"{PCB_TOOLS} copper": "230 MB", f"{PCB_TOOLS} boards": "90 MB, needs KiCad and copper", f"{PCB_TOOLS} libraries": "400 MB",
+    f"{PCB_TOOLS} esp-idf": "6 GB, about 4 minutes", f"{PCB_TOOLS} copper": "230 MB", f"{PCB_TOOLS} boards": "90 MB, needs KiCad and copper", f"{PCB_TOOLS} libraries": "400 MB",
     f"{PCB_TOOLS} wifi-sniffer": "20 MB, only the source", f"{PCB_TOOLS} linux-board": "15 MB",
-    f"{PCB_TOOLS} gnuradio": "2.4 GB", f"{PCB_TOOLS} openems": "4 GB, is built here, takes long", f"{PCB_TOOLS} xyce": "4 GB with its libraries, is built here, takes long",
+    f"{PCB_TOOLS} gnuradio": "2.4 GB", f"{PCB_TOOLS} openems": "3 GB, is built here, takes long", f"{PCB_TOOLS} xyce": "3 GB with its libraries, is built here, takes long",
     "lnxdev-cli report install": "160 MB",
 }  # fmt: skip
 PACKAGES, FILES, PERMISSION = "packages", "files", "permission: "  # what can be chosen besides these commands
@@ -202,8 +202,8 @@ ITEMS = [
     Item("PCB tools", "AM62A7 design", "Reference board of TI, for the tests of PL-PCB-AM62A7", how=f"{PCB_TOOLS} boards", find=_design("AM62A7"), needed=_kicad),
     Item("PCB tools", "ESP32-S3 design", "Reference board of Espressif, for the tests of PL-PCB-ESP32S3", how=f"{PCB_TOOLS} boards", find=_design("ESP32-S3"), needed=_kicad),
     Item("PCB tools", "KiCad libraries", "Symbols and footprints, to draw your own circuits", how=f"{PCB_TOOLS} libraries", find=_kicad_libraries, needed=_kicad_libraries),
-    Item("PCB tools", "gnuradio-python", "Frequencies of a signal, with GNU Radio (2.3 GB)", how=f"{PCB_TOOLS} gnuradio", needed=_installed("gnuradio-python")),
-    Item("PCB tools", "openems-python", "Fields of fast signals, with openEMS (2.6 GB)", how=f"{PCB_TOOLS} openems", needed=_installed("openems-python")),
+    Item("PCB tools", "gnuradio-python", "Frequencies of a signal, with GNU Radio (2.4 GB)", how=f"{PCB_TOOLS} gnuradio", needed=_installed("gnuradio-python")),
+    Item("PCB tools", "openems-python", "Fields of fast signals, with openEMS (3 GB)", how=f"{PCB_TOOLS} openems", needed=_installed("openems-python")),
     Item("PCB tools", "Xyce", "Simulate a very large circuit", how=f"{PCB_TOOLS} xyce", needed=_installed("Xyce")),
     Item("Profilers", "perf", "Functions that need the CPU", "linux-tools-generic", find=_perf, allowed=_may_use_perf,
          permission="sudo sysctl kernel.perf_event_paranoid=2     # until the next restart"),
@@ -363,18 +363,22 @@ def install(rows: list[Row]) -> int:
     packages, files = packages if PACKAGES in chosen else [], files if FILES in chosen else {}
     if (packages or files) and (code := _install_packages(missing, packages, files)):
         return code
-    failed = 0
+    failed = []
     allowed = [name for name in chosen if name.startswith(PERMISSION)]
     for name in allowed:
         command = open_permissions(rows)[name.removeprefix(PERMISSION)]
         print(f"\n{command}\n", flush=True)
-        failed = subprocess.run(["bash", "-c", command]).returncode or failed  # a fixed text of ITEMS, never input
+        if subprocess.run(["bash", "-c", command]).returncode:  # a fixed text of ITEMS, never input
+            failed.append(command)
     for command in [name for name in chosen if name not in (PACKAGES, FILES, *allowed)]:  # after the packages, because some of them need a compiler or KiCad
         print(f"\n{command} ({SIZES.get(command, 'size not known')})\n", flush=True)
         # The command of this installation, because a task of VS Code may not have ~/.local/bin in its PATH.
-        failed = subprocess.run([str(Path(sys.executable).with_name("lnxdev-cli")), *command.split()[1:]]).returncode or failed
+        if subprocess.run([str(Path(sys.executable).with_name("lnxdev-cli")), *command.split()[1:]]).returncode:
+            failed.append(command)
     print(f"\n{as_text(checklist())}")
-    return failed
+    if failed:  # at the very end: a tool that nobody needs is not MISSING in the list above
+        print("\nFAILED, the reason is above the list:\n" + "\n".join(f"  {command}" for command in failed))
+    return 1 if failed else 0
 
 
 def _install_packages(missing: list[Item], packages: list[str], files: dict[str, Path]) -> int:

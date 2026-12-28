@@ -18,14 +18,14 @@ from main_mcp.process_name import program, show_command
 
 ESP_IDF, PCB, SNIFFER, LINUX_BOARD = "setup_esp_idf.sh", "setup_pcb_tools.sh", "setup_wifi_sniffer.sh", "setup_linux_board.py"
 TOOLS = {  # name: script, what it is
-    "esp-idf": (ESP_IDF, "ESP-IDF, esptool, and QEMU, GDB, and OpenOCD for the ESP32 (5.5 GB)"),
+    "esp-idf": (ESP_IDF, "ESP-IDF, esptool, and QEMU, GDB, and OpenOCD for the ESP32 (6 GB)"),
     "wifi-sniffer": (SNIFFER, "Source of the firmware for an ESP32-S3 that listens to the Wi-Fi of a board"),
     "linux-board": (LINUX_BOARD, "Small Linux for the virtual ARM64 board BD-Sim-Linux (15 MB)"),
     "copper": (PCB, "FastHenry, FastCap, and the impedance of tracks (1 minute)"),
     "libraries": (PCB, "Symbols and footprints of KiCad"),
-    "boards": (PCB, "Reference boards of TI and Espressif (180 MB); needs KiCad and copper"),
-    "gnuradio": (PCB, "GNU Radio: signals and spectra (2.3 GB)"),
-    "openems": (PCB, "openEMS: fields of fast signals (2.6 GB, is built here)"),
+    "boards": (PCB, "Reference boards of TI and Espressif (90 MB); needs KiCad and copper"),
+    "gnuradio": (PCB, "GNU Radio: signals and spectra (2.4 GB)"),
+    "openems": (PCB, "openEMS: fields of fast signals (3 GB, is built here)"),
     "xyce": (PCB, "Xyce: very large circuits (is built here, takes long)"),
 }
 

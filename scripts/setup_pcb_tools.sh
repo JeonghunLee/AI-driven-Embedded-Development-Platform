@@ -4,9 +4,9 @@
 #   copper     FastHenry and FastCap: resistance, inductance, and capacitance of tracks, and the
 #              calculation of their impedance (1 minute; needs gcc, g++, cmake, python3-venv)
 #   libraries  Symbols and footprints of KiCad, to draw your own circuits
-#   boards     The reference boards of TI for the AM62A7 and of Espressif for the ESP32-S3, from ti.com and espressif.com, to check the tools and to start an own board (180 MB; needs KiCad and copper)
-#   gnuradio   GNU Radio: signals and spectra (2.3 GB)
-#   openems    openEMS: fields of fast signals (2.6 GB, is built here)
+#   boards     The reference boards of TI for the AM62A7 and of Espressif for the ESP32-S3, from ti.com and espressif.com, to check the tools and to start an own board (90 MB; needs KiCad and copper)
+#   gnuradio   GNU Radio: signals and spectra (2.4 GB)
+#   openems    openEMS: fields of fast signals (3 GB, is built here)
 #   xyce       Xyce: very large circuits (is built here, takes long)
 # Without a name it installs copper and libraries. WORKSPACE is ~/workspace, if it is not set.
 set -euo pipefail
@@ -28,6 +28,7 @@ fetch() {  # folder, address, commit or tag
     git -C "$1.new" fetch --quiet --depth 1 "$2" "$3"
     git -C "$1.new" checkout --quiet FETCH_HEAD
     git -C "$1.new" submodule --quiet update --init --recursive --depth 1
+    rm -rf "$1"  # a folder without .git, such as one of an older version: mv would put the new one into it
     mv "$1.new" "$1"
 }
 logged() {  # log, command: show the end of the log only if the command fails
