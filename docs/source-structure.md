@@ -119,6 +119,7 @@ The source is in `mcp/`, with `main_mcp/` for the Main MCP, `pipeline_runner/` f
 | | `server_info.py` | Describes this server for the page [All Servers](tests/remote-server.md): version, system, programs, boards, tests, and pipelines |
 | | `result_folders.py` | Finds the folder of a result: its BOARD_ID, or its HW_ID |
 | | `db_branch.py` | Publishes reports on the branches `db_result_00`, ..., see [Execution Results](tests/index.md) |
+| | `publish_cli.py` | `lnxdev-cli publish`: sends stored results to the DB Branch later |
 | | `documents.py` | The report as one HTML or Word file |
 | | `job_logs.py` | The stored files of a job by lines, for `get_job_log` |
 | | `test_results.py` | Results of the single tests, also from JUnit files |

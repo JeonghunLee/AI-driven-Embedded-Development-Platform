@@ -144,9 +144,22 @@ class ResultFolder:
         self.planned: int | None = None  # number of runs, if it is known
         self.interval = 0.0  # seconds of pause between two runs
         self.environment: dict[str, str] = {}  # server, board, source, and instruments: the first table of the page
+        self.test_id = self.fixture_mode = ""  # what was asked for, such as CT-UART-* and mock
+        self._hw_ids: list[str] | None = None  # of a stored job; the board can have other designs today
         self.issue: int | None = None  # ISSUE_ID of the GitHub issue that has asked for the job
         self.path: Path | None = None  # its name is the RUN_ID; created by reserve() or the first run
         self.summary: dict | None = None  # of all finished runs, as in report.json
+
+    @classmethod
+    def stored(cls, job: Path, results: Path, data: dict, last: str) -> "ResultFolder":
+        """Return the folder of a job that has ended, from its report.json. last is its last finished run, such as run-001."""
+        folder = cls(data["pipeline"], results, data["device"], data["board"], job.parent.relative_to(results).as_posix())
+        folder.path, folder.summary, folder.environment = job, data, data["environment"]
+        folder.interval, folder.issue, folder._hw_ids = data.get("sec_run_interval", 0), data.get("issue"), data["hw_ids"]
+        folder._read_tests(job / last)  # for the captures; the statistics of all runs are stored
+        names = TestStatistics.__dataclass_fields__
+        folder._tests = {name: TestStatistics(**{key: value for key, value in test.items() if key in names}) for name, test in data["tests"].items()}
+        return folder
 
     def reserve(self) -> str:
         """Create the folder and return its name, the RUN_ID. All repetitions belong to it."""
@@ -206,6 +219,8 @@ class ResultFolder:
             "board": self.board,
             "environment": self.environment,
             "hw_ids": self.hw_ids,
+            "test_id": self.test_id,
+            "fixture_mode": self.fixture_mode,
             "issue": self.issue,
             "started": started,
             "ended": ended,
@@ -222,6 +237,8 @@ class ResultFolder:
     @property
     def hw_ids(self) -> list[str]:
         """The design that was checked, or all designs in the board, each with its version."""
+        if self._hw_ids is not None:
+            return self._hw_ids
         name = self.folder.rpartition("/")[2]
         if HW_ID.fullmatch(name):
             return [name]

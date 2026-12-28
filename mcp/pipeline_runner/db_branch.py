@@ -36,6 +36,7 @@ from sub_mcp.boards.known_tests import read_tests
 from sub_mcp.local_llm.work import describe_problems
 
 PLACE = "db-branch"  # in "report" of a pipeline
+COMMAND = "lnxdev-cli publish"  # sends stored results later
 API = "https://api.github.com"
 FOLDER = "docs/tests"  # as in AI-driven-CI-CT
 SERVER_FILE = "server.json"  # in the folder of each server: what its page below All Servers shows
@@ -63,8 +64,8 @@ class Published:
     tests: dict[str, dict[str, str]] = field(default_factory=dict)  # the names of the log and the JSON file of each test
 
 
-def publish(config: PipelineConfig, results: ResultFolder, reports: list[PipelineReport], summary: str = "", issue: int | None = None) -> Published:
-    """Push the report, and let GitHub build the site again. issue is the number of the GitHub issue that asked for it."""
+def publish(config: PipelineConfig, results: ResultFolder, reports: list[PipelineReport], summary: str = "", issue: int | None = None, build: bool = True) -> Published:
+    """Push the report, and let GitHub build the site again, unless more reports follow. issue is the number of the GitHub issue that asked for it."""
     if results.path is None or not (reports := [report for report in reports if not report.stopped]):
         raise ToolError("There is no finished run.")
     settings = load_db_branch_config()
@@ -106,7 +107,7 @@ def publish(config: PipelineConfig, results: ResultFolder, reports: list[Pipelin
                 published.captures = [(title, f"{raw}/{name}") for title, name in captures]
                 if settings.site:
                     published.page = f"{settings.site}/tests/{settings.server}/{data['run_id']}.html"
-                    published.problem = _build_site(settings.repository)
+                    published.problem = build_site(settings.repository) if build else ""
                 return published
     raise AssertionError  # the last attempt returns or raises
 
@@ -121,7 +122,7 @@ def publish_server() -> str:
             _add_server(Path(folder), server, saved)
             _add_patches(Path(folder), settings)
             if _push(Path(folder), settings, branch, f"server: {settings.server}", attempt == ATTEMPTS):
-                return _build_site(settings.repository) if settings.site else ""
+                return build_site(settings.repository) if settings.site else ""
     raise AssertionError  # the last attempt returns or raises
 
 
@@ -166,7 +167,7 @@ def _add_patches(folder: Path, settings: DbBranchConfig) -> None:
     (target / PATCH_FILE).write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
 
-def _build_site(repository: str) -> str:
+def build_site(repository: str) -> str:
     """Start the workflow github_pages.yaml, which adds the results of all db branches. Return why it did not start."""
     request = urllib.request.Request(
         f"{API}/repos/{repository}/dispatches",
@@ -459,6 +460,21 @@ def _reason(errors: str) -> str:
     if any(sign in text for sign in ("403", "Authentication failed", "could not read Username", "Permission")):
         text += " The GitHub token needs the permission Contents: Read and write for this repository."
     return text
+
+
+def published_jobs(settings: DbBranchConfig) -> set[str]:
+    """Return the RUN_IDs of all reports of this server, on all its branches."""
+    found, url = set(), remote_url(settings.repository)
+    with tempfile.TemporaryDirectory(prefix="db-branch-") as place:
+        folder = Path(place)
+        _run(folder, "init", "--quiet")
+        for branch in re.findall(r"refs/heads/(db_result_\d{2,})$", _run(folder, "ls-remote", "--heads", url, "refs/heads/db_result_*"), re.MULTILINE):
+            _run(folder, "fetch", "--quiet", "--depth=1", "--filter=blob:none", url, f"refs/heads/{branch}")  # only the names
+            for name in _run(folder, "ls-tree", "-r", "--name-only", "FETCH_HEAD", f"{FOLDER}/").splitlines():
+                server, _, file = name.removeprefix(f"{FOLDER}/").partition("/")
+                if server in (settings.server, *settings.former_names) and "/" not in file and file.endswith(".md"):
+                    found.add(file.removesuffix(".md"))
+    return found
 
 
 def _open(folder: Path, settings: DbBranchConfig) -> str:
