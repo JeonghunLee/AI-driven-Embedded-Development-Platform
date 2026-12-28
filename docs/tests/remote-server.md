@@ -56,11 +56,11 @@
 
     | On the screen | Select it to see |
     |---|---|
-    | **`v0.16.1`** | The release that the server is based on |
+    | **`v0.17.0`** | The release that the server is based on |
     | **`+ 18 commits`** | What was changed since this release |
-    | **`f237aa8`** | Exactly the source that is installed |
+    | **`8a03740`** | Exactly the source that is installed |
     | `described on` | When the server sent this page. Later changes are not in it |
-    | **Tabs** | The results of this server, one tab for each kind; every ID and date is a link |
+    | **Tabs** | The results of this server, one tab for each kind; every ID and date is a link, and **Log** and **JSON** show the details |
     | **On this page**, on the right | The other sections: operating system, settings, boards, equipment, interfaces, tests, pipelines, and programs |
 
 ## Settings of a Server
