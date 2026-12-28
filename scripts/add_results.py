@@ -20,7 +20,7 @@ from pathlib import Path
 
 RESULTS = "docs/tests"
 MARKER = "<!-- result-tabs -->"
-PARTS = ("issue-table", "db-list", "server-list", "continuous-table", "recent-table", "patch-details")  # markers; the pages Pipeline, CI/CD, CT, Patch, and Hardware Results have the same ones
+PARTS = ("issue-continuous-table", "issue-table", "db-list", "server-list", "continuous-table", "recent-table", "patch-details")  # markers; the pages Pipeline, CI/CD, CT, Patch, and Hardware Results have the same ones
 ROWS = 50  # in each tab
 ALL_ROWS = 200  # of the GitHub issues
 RECENT = 30
@@ -294,7 +294,7 @@ def plain(cell: str) -> str:
 
 
 def statistics_table(columns: str, rows: list[tuple[dict, str, str, str, int, str]]) -> str:
-    """Return a table Continuous: how often each ID has run in all jobs, and its latest result. Only the ID and the DB Branch are links.
+    """Return a table Continuous: how often each ID has run, and its latest result. Jobs of GitHub issues and local ones have their own tables. Only the ID and the DB Branch are links.
 
     A row has its newest job, the BOARD_ID, the ID with its link, the mode, how many runs there were, and the latest result.
     """
@@ -340,9 +340,10 @@ def result_parts(results: list[dict], kind: str, known: dict[str, str], servers:
     name, columns = "CT_ID or DV_ID | PIPELINE_ID" if kind == "test" else "PIPELINE_ID | CI_ID, CD_ID | CT_ID or DV_ID", "Mode | Result | Failed runs | DB Branch | Log, JSON |"
     rows = result_rows(issues, kind, known)
     return {
+        "issue-continuous-table": continuous_table(issues, kind, known),
         "issue-table": issue_table(f"| {ISSUE_DATE} | BOARD_ID | {name} | {columns}", rows),
         **place_parts(local, known, servers),
-        "continuous-table": continuous_table(own, kind, known),
+        "continuous-table": continuous_table(local, kind, known),
         "recent-table": recent_table(f"| Date, Total Time | BOARD_ID | {name} | {columns}", result_rows(local, kind, known)),
     }
 
@@ -416,9 +417,10 @@ def ci_cd_parts(results: list[dict], known: dict[str, str], servers: dict[str, d
     own = sorted((data for data in results if kind_of(data) == CI_CD), key=lambda data: data["run_id"], reverse=True)
     issues, local = [data for data in own if issue_of(data) is not None], [data for data in own if issue_of(data) is None]
     return {
+        "issue-continuous-table": ci_cd_state(issues, known),
         "issue-table": issue_table(f"| {ISSUE_DATE} | {CI_CD_COLUMNS}", ci_cd_rows(issues, known)),
         **place_parts(local, known, servers),
-        "continuous-table": ci_cd_state(own, known),
+        "continuous-table": ci_cd_state(local, known),
         "recent-table": recent_table(f"| Date, Total Time | {CI_CD_COLUMNS}", ci_cd_rows(local, known)),
     }
 
@@ -503,9 +505,10 @@ def hw_parts(results: list[dict], known: dict[str, str], servers: dict[str, dict
     own = sorted(filter(hw_tests, results), key=lambda data: data["run_id"], reverse=True)
     issues, local = [data for data in own if issue_of(data) is not None], [data for data in own if issue_of(data) is None]
     return {
+        "issue-continuous-table": hw_state(issues, known, boards),
         "issue-table": issue_table(f"| {ISSUE_DATE} | {HW_COLUMNS}", [row for data in issues for row in hw_rows(data, known, boards)]),
         **place_parts(local, known, servers),
-        "continuous-table": hw_state(own, known, boards),
+        "continuous-table": hw_state(local, known, boards),
         "recent-table": recent_table(f"| Date, Total Time | {HW_COLUMNS}", [row for data in local for row in hw_rows(data, known, boards)]),
     }
 
@@ -908,6 +911,12 @@ def version_links(text: str, config: Path = Path("mkdocs.yml")) -> str:
     return f"{release} + [{count} commits]({url}/compare/{tag}...{commit}) ([{commit}]({url}/commit/{commit}))" if commit else release
 
 
+def statistics(jobs: list[dict], table: Callable[[list[dict]], str]) -> list[tuple[str, str]]:
+    """Return the title and the table Continuous of the jobs of GitHub issues, and of the local ones."""
+    parts = ("Statistics of GitHub issues", [data for data in jobs if issue_of(data) is not None]), ("Statistics of local jobs", [data for data in jobs if issue_of(data) is None])
+    return [(title, table(some)) for title, some in parts if some]
+
+
 def server_results(server: str, results: list[dict], known: dict[str, str], patches: list[tuple[str, dict]], boards: dict[tuple[str, str], str]) -> list[str]:
     """Return one tab for each kind of result, in the order of the menu, with only the results of this server."""
     own = sorted((data for data in results if known.get(data["server"], data["server"]) == server), key=lambda data: data["run_id"], reverse=True)
@@ -918,7 +927,7 @@ def server_results(server: str, results: list[dict], known: dict[str, str], patc
             return []
         rows = result_rows(some[:RECENT], kind, known)
         head = f"| Date, Total Time | BOARD_ID | {names} | Mode | Result | Failed runs | DB Branch | Log, JSON |"
-        return [("Statistics of all jobs", continuous_table(some, kind, known)), (f"Latest {len(rows)} of {len(some)} jobs", _table(head, rows))]
+        return [*statistics(some, lambda jobs: continuous_table(jobs, kind, known)), (f"Latest {len(rows)} of {len(some)} jobs", _table(head, rows))]
 
     built, hardware = [data for data in own if kind_of(data) == CI_CD], [data for data in own if hw_tests(data)]
     recent = ci_cd_rows(built[:RECENT], known)
@@ -926,10 +935,10 @@ def server_results(server: str, results: list[dict], known: dict[str, str], patc
     mine = [(name, patch) for name, patch in patches if known.get(name, name) == server]
     tabs = [
         ("Pipeline Results", "pipeline-results.md", jobs("pipeline", "PIPELINE_ID | CI_ID, CD_ID | CT_ID or DV_ID")),
-        (CI_CD_TITLE, CI_CD_PAGE, [("Statistics of all jobs", ci_cd_state(built, known)), (f"Latest {len(recent)} of {len(built)} jobs", _table(f"| Date, Total Time | {CI_CD_COLUMNS}", recent))] if built else []),
+        (CI_CD_TITLE, CI_CD_PAGE, [*statistics(built, lambda jobs: ci_cd_state(jobs, known)), (f"Latest {len(recent)} of {len(built)} jobs", _table(f"| Date, Total Time | {CI_CD_COLUMNS}", recent))] if built else []),
         ("CT Results", "pytest-results.md", jobs("test", "CT_ID or DV_ID | PIPELINE_ID")),
-        ("Patch Results", PATCH_PAGE, [("Statistics of all jobs", patch_parts(mine, own, known, {})["continuous-table"].replace("](#", f"]({PATCH_PAGE}#"))] if mine else []),
-        ("Hardware Results", HW_PAGE, [("Statistics of all jobs", hw_state(hardware, known, boards)), ("Latest jobs", _table(f"| Date, Total Time | {HW_COLUMNS}", designs))] if hardware else []),
+        ("Patch Results", PATCH_PAGE, [("State today", patch_parts(mine, own, known, {})["continuous-table"].replace("](#", f"]({PATCH_PAGE}#"))] if mine else []),
+        ("Hardware Results", HW_PAGE, [*statistics(hardware, lambda jobs: hw_state(jobs, known, boards)), ("Latest jobs", _table(f"| Date, Total Time | {HW_COLUMNS}", designs))] if hardware else []),
     ]
     lines = []
     for title, page, parts in tabs:

@@ -9,9 +9,10 @@
 ??? question "GitHub Issue and Local: is a job listed twice?"
     | Table | Which jobs | Listed twice |
     |---|---|---|
-    | **[GitHub Issue](#github-issue)** | A request on GitHub has started it | No, never in Recent |
-    | **[Continuous Pipelines](#continuous-pipelines)** | Both kinds, because it counts all runs | Yes: it counts every job once more |
-    | **[Recent Pipelines](#recent-pipelines)** | It was started on the server itself | No, never in GitHub Issue |
+    | **[GitHub Issue](#github-issue)** | A request on GitHub has started it | No, never in Local |
+    | **[Local](#local-pipeline-result)** | It was started on the server itself | No, never in GitHub Issue |
+
+    Both have the same two tables, and count only their own jobs. **Continuous** is the statistics: how often each pipeline has run. **Recent** has one row for each job. So a job is a row in Recent, and is counted in Continuous.
 
     The tests of a pipeline are also in the [CT Results](pytest-results.md), one by one.
 
@@ -19,12 +20,18 @@
 
 <br/>
 
-<!-- issue-table -->
-
 ??? info "About these jobs"
     The same pipelines, but asked for with a [GitHub Issue](https://github.com/JeonghunLee/MCP-based-Linux-Development-Server/issues), from anywhere and without a login on the server. The server runs it and answers in the issue. See [GitHub Issue-driven Workflow](../tools/repeat-tests.md).
 
     Select the **number** to open the issue with the request and the answer, the **PIPELINE_ID** to see the result, a **CI_ID** or **CD_ID** to see what was built and brought onto the board, or a **CT_ID** to see this test in it.
+
+### GitHub Continuous Pipelines
+
+<!-- issue-continuous-table -->
+
+### GitHub Recent Pipelines
+
+<!-- issue-table -->
 
 ## Local Pipeline Result
 
@@ -37,14 +44,14 @@
     lnxdev-pipeline run PL-Sim-ESP32 --publish
     ```
 
-    **The two tables below repeat each other.** Recent has one row for each job. Continuous only counts: how often each pipeline has run in all jobs, also in those of GitHub issues.
+    **Continuous** counts how often each pipeline has run, and **Recent** has one row for each job. Jobs of GitHub issues are not here, they have their own tables above.
 
 ### Continuous Pipelines
 
 <!-- continuous-table -->
 
 ??? info "About this table"
-    The statistics of all jobs: one row for each pipeline on each board, mode, and server, also when a GitHub issue has started it. Look at **Latest** and **Execution Count**. The ID leads to the newest result, and the other tables have the logs.
+    The statistics of the local jobs: one row for each pipeline on each board, mode, and server. Look at **Latest** and **Execution Count**. The ID leads to the newest result, and the other tables have the logs.
 
 ### Recent Pipelines
 
@@ -69,7 +76,7 @@
     | **BOARD_ID** | The board that was tested |
     | **Mode** | `hil` (hardware in the loop) uses the real board, `mock` only imitates it |
     | **Latest** | `passed` or `failed` in the newest job |
-    | **Execution Count** | How often it has run, in all jobs together, also in those of GitHub issues |
+    | **Execution Count** | How often it has run. GitHub Issue and Local are counted separately |
     | **Failed runs** | How many of the runs of one job failed. One is enough for the result `failed` |
     | **DB Branch** | Where the result is stored. Each server has its own branch: [All Servers](remote-server.md) shows which one |
     | **Log, JSON** | What the job has written, and its result for programs. `9 Logs` leads to the table with the log of each step |
@@ -79,7 +86,7 @@
     |---|---|
     | **[GitHub Issue](#github-issue)** | Started by a request on GitHub |
     | **[Local Pipeline Result](#local-pipeline-result)** | Started by a person or an AI agent, directly on the server |
-    | **[Continuous Pipelines](#continuous-pipelines)** | **Statistics of all jobs**: how often each pipeline has run, and its latest result |
+    | **[GitHub Continuous Pipelines](#github-continuous-pipelines)**, **[Continuous Pipelines](#continuous-pipelines)** | **Statistics**: how often each pipeline has run, and its latest result. One for GitHub issues, one for local jobs |
     | **[Recent Pipelines](#recent-pipelines)** | The latest 30 jobs |
 
 ??? info "One page has everything of a pipeline"

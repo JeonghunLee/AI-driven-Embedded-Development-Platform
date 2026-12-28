@@ -47,7 +47,7 @@
     | **Patch Results** | Patches of bugs that were found there, by `PATCH_ID` |
     | **Hardware Results** | Designs that were checked there, by `HW_ID` |
 
-    Each tab has the statistics of all jobs and the latest jobs. With several servers, **Change the server** is above the tabs.
+    Each tab has the statistics of GitHub issues, those of local jobs, and the latest jobs. With several servers, **Change the server** is above the tabs.
 
 ## Settings of a Server
 

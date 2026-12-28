@@ -9,20 +9,27 @@
 ??? question "GitHub Issue and Local: is a job listed twice?"
     | Table | Which jobs | Listed twice |
     |---|---|---|
-    | **[GitHub Issue](#github-issue)** | A request on GitHub has started it | No, never in Recent |
-    | **[Continuous Hardware](#continuous-hardware)** | Both kinds, because it counts all runs | Yes: it counts every job once more |
-    | **[Recent Hardware](#recent-hardware)** | It was started on the server itself | No, never in GitHub Issue |
+    | **[GitHub Issue](#github-issue)** | A request on GitHub has started it | No, never in Local |
+    | **[Local](#local-hardware-result)** | It was started on the server itself | No, never in GitHub Issue |
+
+    Both have the same two tables, and count only their own jobs. **Continuous** is the statistics: how often each version of a design has run. **Recent** has one row for each job. So a job is a row in Recent, and is counted in Continuous.
 
 ## GitHub Issue
 
 <br/>
 
-<!-- issue-table -->
-
 ??? info "About these jobs"
     All checks of one `HW_ID`, asked for with a [GitHub Issue](https://github.com/JeonghunLee/MCP-based-Linux-Development-Server/issues), with the form [Hardware Request](https://github.com/JeonghunLee/MCP-based-Linux-Development-Server/issues/new?template=hardware_request.yml). See [GitHub Issue-driven Workflow](../tools/repeat-tests.md).
 
     A **CT Request** for a real board is here as well: it counts for every design in this board.
+
+### GitHub Continuous Hardware
+
+<!-- issue-continuous-table -->
+
+### GitHub Recent Hardware
+
+<!-- issue-table -->
 
 ## Local Hardware Result
 
@@ -35,14 +42,14 @@
     lnxdev-board-test run "DV-*" --publish
     ```
 
-    **The two tables below repeat each other.** Recent has one row for each job. Continuous only counts: how often each version of a design has run in all jobs, also in those of GitHub issues.
+    **Continuous** counts how often each version of a design has run, and **Recent** has one row for each job. Jobs of GitHub issues are not here, they have their own tables above.
 
 ### Continuous Hardware
 
 <!-- continuous-table -->
 
 ??? info "About this table"
-    The statistics of all jobs: one row for each version of a design on a server. Each check shows how many of its tests have passed when they ran last, and **Execution Count** how often all tests of this design have run, also for GitHub issues. The ID leads to the newest result.
+    The statistics of the local jobs: one row for each version of a design on a server. Each check shows how many of its tests have passed when they ran last, and **Execution Count** how often all tests of this design have run. The ID leads to the newest result.
 
 ### Recent Hardware
 
@@ -68,7 +75,7 @@
     | **Simulation** | The circuit and its tracks, `DV-SIM-*` |
     | **RTL** | The logic of an FPGA, `DV-RTL-*` |
     | **Real Board (HIL)** | Tests with `hil` on a board that names this version in `hw_ids` of `devices.toml`. They count for every design in the board |
-    | **Execution Count** | How often all tests of this design have run, in all jobs together |
+    | **Execution Count** | How often all tests of this design have run. GitHub Issue and Local are counted separately |
     | **DB Branch** | Where the result is stored. Each server has its own branch: [All Servers](remote-server.md) shows which one |
     | **Log, JSON** | What the job has written, and its result for programs. `9 Logs` leads to the table with the log of each test |
     | `-` | There is no such test for this design, or it has not run yet |
@@ -78,7 +85,7 @@
     |---|---|
     | **[GitHub Issue](#github-issue)** | Started by a request on GitHub |
     | **[Local Hardware Result](#local-hardware-result)** | Started by a person or an AI agent, directly on the server |
-    | **[Continuous Hardware](#continuous-hardware)** | **Statistics of all jobs**: how often each version of a design has run, and its latest result |
+    | **[GitHub Continuous Hardware](#github-continuous-hardware)**, **[Continuous Hardware](#continuous-hardware)** | **Statistics**: how often each version of a design has run, and its latest result. One for GitHub issues, one for local jobs |
     | **[Recent Hardware](#recent-hardware)** | The latest 30 jobs |
 
 ??? info "DB Branch and server"
