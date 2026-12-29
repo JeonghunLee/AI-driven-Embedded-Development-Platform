@@ -98,7 +98,7 @@ An adapter between USB and the pins of a board. It is often built into another p
     | **UART, JTAG** | Console and processor. **Works today**, with the ESP-Prog | [Test Interface: FTDI](test-interfaces.md#ftdi) |
     | SPI, I2C, GPIO | Memory, sensors, and pins | [Test Interface: FTDI](test-interfaces.md#ftdi) |
     | MDIO | Ethernet PHY | [MDIO: Ethernet PHY](test-interfaces.md#mdio-ethernet-phy) |
-    | **FIFO** | FPGA: this is an **FTDI Extension** | [FTDI Extension: FIFO and FPGA](test-interfaces.md#ftdi-extension-fifo-and-fpga) |
+    | **FIFO** | CPLD or FPGA: this is an **FTDI Extension** | [FTDI Extension: FIFO, CPLD, and FPGA](test-interfaces.md#ftdi-extension-fifo-cpld-and-fpga) |
 
 #### Chips
 
@@ -662,17 +662,17 @@ The board (DevKitC-1) has two ports, and they do different things.
 
 <br/>
 
-A chip whose logic you program yourself. No FPGA board is connected yet, but its logic already runs in a [simulation](../hardware/rtl-verification.md).
+A chip whose logic you program yourself. Its small relative is the CPLD: [CPLD or FPGA](test-interfaces.md#cpld-or-fpga). No FPGA board is connected yet, but its logic already runs in a [simulation](../hardware/rtl-verification.md).
 
 | Part | State |
 |---|---|
-| Logic, waveforms, and the [FIFO](#fifo-of-the-ft2232h) for the [FTDI Extension](test-interfaces.md#ftdi-extension-fifo-and-fpga) | **Works** in the simulation |
+| Logic, waveforms, and the [FIFO](#fifo-of-the-ft2232h) for the [FTDI Extension](test-interfaces.md#ftdi-extension-fifo-cpld-and-fpga) | **Works** in the simulation |
 | Load an image into a real FPGA | Only imitated, with `CT-FPGA-001`. [openFPGALoader](https://github.com/trabucayre/openFPGALoader) can do it with an FT2232H |
 | The same tests with a real FPGA | **Planned**, needs a board |
 
 #### FIFO of the FT2232H
 
-**This FIFO is the connection of an FTDI Extension**: an FPGA that uses the FTDI chip through its FIFO. Here is how it works, its speed, and its pins. What it is for is in [FTDI Extension: FIFO and FPGA](test-interfaces.md#ftdi-extension-fifo-and-fpga).
+**This FIFO is the connection of an FTDI Extension**: a CPLD or an FPGA that uses the FTDI chip through its FIFO. Here is how it works, its speed, and its pins. What it is for is in [FTDI Extension: FIFO, CPLD, and FPGA](test-interfaces.md#ftdi-extension-fifo-cpld-and-fpga).
 
 !!! danger "Not possible on Server-JH today"
     | Why | Now | What it needs |

@@ -57,7 +57,7 @@ Each kind of connection to a board, also those that are not ready yet:
 | **Wi-Fi** | Radio of the board, asked through its UART or heard by the sniffer | `CT-ESP32-002`, [`CT-SNIFFER-*`](test-equipment.md#wi-fi-sniffer) | **Yes** | **Yes**, with an ESP32 |
 | **[SPI, I2C, GPIO](#ftdi)** | Chips and pins of the board | `CT-SPI-001`, `CT-I2C-001`, `CT-GPIO-001` | **Yes** | Ready, but **not tried**: needs an FTDI adapter that is wired to them. Also the steps [`--spi` and `--i2c`](../tools/pipeline-runner.md#send-on-spi-and-i2c), not tried either |
 | **[MDIO](#mdio-ethernet-phy)** | Ethernet PHY of the board: number, link, and speed | `CT-MDIO-001` | **Yes** | Ready, but **not tried**: needs the same |
-| **[FIFO](#ftdi-extension-fifo-and-fpga)** | **FTDI Extension**: fast data between the PC and an FPGA with your own logic | `CT-FIFO-001` | **Yes** | Ready, but **not tried**: needs an FPGA board |
+| **[FIFO](#ftdi-extension-fifo-cpld-and-fpga)** | **FTDI Extension**: fast data between the PC and a CPLD or FPGA with your own logic | `CT-FIFO-001` | **Yes** | Ready, but **not tried**: needs an FPGA board |
 | **[HDMI](#hdmi)** | Picture that the board shows | **Planned** | **Planned** | **Planned**: needs a board with HDMI and a capture device |
 
 !!! info "One connection, several names"
@@ -86,7 +86,7 @@ flowchart LR
     I2C --> SENS["Sensor, EEPROM"]
     MDIO --> PHY["Ethernet PHY"]
     GPIO --> PIN["Single pins"]
-    FIFO --> FPGA["FTDI Extension: <br/> FPGA"]
+    FIFO --> FPGA["FTDI Extension: <br/> CPLD, FPGA"]
 
     classDef entry fill:#1c7ed633,stroke:#1c7ed6,stroke-width:2px
     classDef focus fill:#f08c0033,stroke:#f08c00,stroke-width:4px,font-weight:bold
@@ -119,7 +119,7 @@ flowchart LR
 | **I2C** | SCL, SDA | `CT-I2C-001` | No | The same, and pull-up resistors on both lines |
 | **[MDIO](#mdio-ethernet-phy)** | MDC, MDIO | `CT-MDIO-001` | No | The same, and a pull-up resistor on MDIO |
 | **GPIO** | Every free pin | `CT-GPIO-001` | No | An adapter with free pins |
-| **[FIFO](#ftdi-extension-fifo-and-fpga)** | 8 data lines and 4 control lines | `CT-FIFO-001` | No | An FT2232H or FT232H of its own, whose EEPROM is set to FIFO, and an FPGA |
+| **[FIFO](#ftdi-extension-fifo-cpld-and-fpga)** | 8 data lines and 4 control lines | `CT-FIFO-001` | No | An FT2232H or FT232H of its own, whose EEPROM is set to FIFO, and an FPGA |
 
 Tell the server what you have wired, with **one** function for the channel. This is also the permission to use its pins, so `allow_outputs` can stay `false`. Only driving a GPIO pin needs it, because nobody knows what is connected there.
 
@@ -158,23 +158,23 @@ It only reads. No link is no failure, because the cable can be missing.
 !!! note "Not tried with a real PHY"
     `mock` simulates a PHY bit by bit at its two pins, so the real code makes every bit. The bus uses the frames of IEEE 802.3 clause 22, as PHYs up to 1000 Mbit/s do. Clause 45 of faster PHYs is not supported.
 
-### FTDI Extension: FIFO and FPGA
+### FTDI Extension: FIFO, CPLD, and FPGA
 
 !!! abstract "FTDI Extension"
-    **An FPGA that uses the FTDI chip through its FIFO is called an FTDI Extension.** The FTDI chip stays the way to the server, and the FPGA adds what the chip cannot do.
+    **A CPLD or an FPGA that uses the FTDI chip through its FIFO is called an FTDI Extension.** The FTDI chip stays the way to the server, and your logic adds what the chip cannot do.
 
     | Part | Role | Explained in |
     |---|---|---|
     | **FTDI chip** | USB on one side, the FIFO on the other | [FTDI](#ftdi), [Chips and pins](test-equipment.md#ftdi) |
     | **FIFO** | The connection between both: pins, speed, settings | [FIFO of the FT2232H](test-equipment.md#fifo-of-the-ft2232h) |
-    | **FPGA** | The extension itself: your logic | [FPGA](test-equipment.md#fpga), [Simulation](../hardware/rtl-verification.md) |
+    | **CPLD** or **FPGA** | The extension itself: your logic. A CPLD is small and simple, an FPGA large and with memory | [CPLD or FPGA](#cpld-or-fpga), [FPGA](test-equipment.md#fpga), [Simulation](../hardware/rtl-verification.md) |
 
-**The other interfaces talk to a chip that exists. The FIFO talks to an FPGA, so you decide what is at the other end.** UART, SPI, I2C, and MDIO are fixed in the FTDI chip. What it cannot do, such as a camera, a parallel bus, or 16 signals at the same moment, is built in the FPGA, and the FIFO brings it to the server.
+**The other interfaces talk to a chip that exists. The FIFO talks to a CPLD or an FPGA, so you decide what is at the other end.** UART, SPI, I2C, and MDIO are fixed in the FTDI chip. What it cannot do, such as a camera, a parallel bus, or 16 signals at the same moment, is built in this logic, and the FIFO brings it to the server.
 
 ```mermaid
 flowchart LR
     PC["LINUX PC <br/> pytest, pipeline"] <-->|USB| FTDI["FTDI <br/> FIFO"]
-    FTDI <-->|"8 bits at once"| FPGA["FTDI EXTENSION <br/> your logic in an FPGA"]
+    FTDI <-->|"8 bits at once"| FPGA["FTDI EXTENSION <br/> your logic in a <br/> CPLD or FPGA"]
     FPGA --> A["Logic analyzer"]
     FPGA --> B["Camera, video"]
     FPGA --> C["ADC, DAC, radio"]
@@ -195,31 +195,106 @@ flowchart LR
     | In the picture | Meaning |
     |---|---|
     | **FIFO** | A queue in the FTDI chip: the byte that comes in first also goes out first. It brings data from USB to eight pins, and back |
-    | **FPGA** | The FTDI Extension. Its logic decides which instrument or interface it is |
-    | Logic analyzer, camera, ... | Examples. Another image in the FPGA makes another one of them, with the same wires to the server |
+    | **CPLD or FPGA** | The FTDI Extension. Its logic decides which instrument or interface it is |
+    | Logic analyzer, camera, ... | Examples, most of them for an FPGA. Another image in it makes another one of them, with the same wires to the server |
 
-| Role | Without the FIFO | With FIFO and FPGA |
+| Role | Without the FIFO | With the FTDI Extension |
 |---|---|---|
 | **New interface** | Only what the FTDI chip has | Each protocol that you can write as logic, such as a parallel bus |
-| **New instrument** | Buy one, such as a Saleae | The FPGA samples the signals of the board itself |
+| **New instrument** | Buy one, such as a Saleae | An FPGA samples the signals of the board itself |
 | **Speed** | SPI at most 30 Mbit/s, UART 12 Mbaud | Up to 40 MB/s, about ten times SPI |
-| **Exact time** | Python and USB: about a millisecond | The clock of the FPGA: nanoseconds. It answers the board itself, and the server only gets the result |
+| **Exact time** | Python and USB: about a millisecond | The clock of the CPLD or FPGA: nanoseconds. It answers the board itself, and the server only gets the result |
 
 | Step of the extension | State |
 |---|---|
 | Send and receive through the asynchronous FIFO, `CT-FIFO-001` | **Ready**, checked with `mock` |
 | Logic for the FPGA: send back, counter, multiplier, record signals, `DV-RTL-002` to `005` | **Works** in the [simulation](../hardware/rtl-verification.md), for the synchronous FIFO |
 | The faster synchronous FIFO with a real adapter | **Planned** |
-| A real FPGA, and an instrument of your own in it | **Planned**: needs an adapter for it, an FPGA board, and a server with Linux itself |
+| A real CPLD or FPGA, and an instrument of your own in it | **Planned**: needs an adapter for it, a board with this chip, and a server with Linux itself |
 
 !!! warning "Not on Server-JH today"
     The ESP-Prog has no wires for it, and USB in WSL reaches only about 0.3 MB/s. This is the preparation for a later extension.
 
 How a FIFO works, its pins, and the speed of each chip: [FIFO of the FT2232H](test-equipment.md#fifo-of-the-ft2232h).
 
+#### Inside the CPLD or FPGA
+
+**One block receives the commands of the test, and the other blocks do the work at the pins of the board.** You take only the blocks that you need:
+
+```mermaid
+---
+config:
+  layout: elk
+  flowchart:
+    curve: step
+---
+flowchart TD
+    PC["LINUX <br/> Python, pytest"] <-->|USB| FTDI["FTDI <br/> USB to FIFO"]
+    FTDI <-->|FIFO| CTRL
+    subgraph LOGIC["CPLD OR FPGA: your logic"]
+        CTRL["COMMAND CONTROLLER <br/> reads the FIFO, starts a block, sends its answer"]
+        subgraph BUS["Buses"]
+            B1["SPI, I2C, <br/> MDIO, UART"]
+            B2["Bus emulation"]
+        end
+        subgraph PINS["Pins and time"]
+            P1["GPIO, PWM"]
+            P2["Trigger"]
+        end
+        subgraph REC["Recording"]
+            R1["Capture"]
+        end
+        CTRL <--> BUS & PINS & REC
+    end
+    BUS & PINS & REC <--> DUT["TARGET BOARD"]
+
+    classDef entry fill:#1c7ed633,stroke:#1c7ed6,stroke-width:2px
+    classDef focus fill:#f08c0033,stroke:#f08c00,stroke-width:4px,font-weight:bold
+    classDef mcp fill:#7048e833,stroke:#7048e8,stroke-width:2px
+    classDef native fill:#0c857933,stroke:#0c8579,stroke-width:2px
+    classDef target fill:#e6498033,stroke:#e64980,stroke-width:2px
+    class PC entry
+    class CTRL focus
+    class FTDI mcp
+    class B1,B2,P1,P2,R1 native
+    class DUT target
+    style LOGIC fill:#f08c0011,stroke:#f08c00,stroke-width:3px
+    style BUS fill:#0c857911,stroke:#0c8579,stroke-dasharray:5 5
+    style PINS fill:#0c857911,stroke:#0c8579,stroke-dasharray:5 5
+    style REC fill:#0c857911,stroke:#0c8579,stroke-dasharray:5 5
+```
+
+The blocks differ in how much logic and memory they need, and this decides about the chip:
+
+| Block | What it does | CPLD | FPGA |
+|---|---|---|---|
+| **Command controller** | Reads a command from the FIFO, starts a block, and sends the answer back | Yes, a small one | Yes |
+| **SPI, I2C, MDIO, UART** | More buses at the same time than the FTDI chip has | A few | Many |
+| **GPIO**, **PWM** | Many pins that change at the same moment, and exact pulses | Yes | Yes |
+| **Trigger** | Waits for an event at the pins, and answers within nanoseconds | Yes | Yes |
+| **Capture** | Records the signals of the board | Only straight into the FIFO: it has hardly any memory | Yes, first into its own memory, then slowly to the server |
+| **Bus emulation** | Plays a chip that the board expects, such as a sensor or a memory | A few registers | Yes, also with much data |
+
+!!! note "What exists of it"
+    The logic for a PWM (`DV-RTL-001`) and for recording signals (`DV-RTL-005`) works in the [simulation](../hardware/rtl-verification.md). The command controller and the other blocks are **Planned**.
+
+#### CPLD or FPGA
+
+Both are chips with your own logic, and the source is written in the same language, Verilog or VHDL. **Take a CPLD for a few simple blocks, and an FPGA for recording, video, or many blocks at once.**
+
+| | CPLD | FPGA |
+|---|---|---|
+| **Size** | Small: usually hundreds to a few thousand logic cells | Large: thousands to millions |
+| **Memory for data** | None, or very little | Blocks of memory inside |
+| **After power on** | Works at once: it keeps its logic itself | Usually loads its logic first, often from a flash memory beside it |
+| **Fits** | GPIO, PWM, trigger, a bus or two, other voltages at the pins | Logic analyzer, video, radio, bus emulation, fast FIFO |
+| **FIFO of the FTDI chip** | The asynchronous one, up to about 8 MB/s, is the simple choice | Also the synchronous one, up to about 40 MB/s |
+
+The server sees no difference: it only knows the FIFO, so `CT-FIFO-001` and the argument `fifo` are the same for both.
+
 #### Uses of the FTDI Extension
 
-In each case the FPGA is in the middle, and you write its logic. **None of it is ready to use here**: the server brings the bytes to the PC and checks that none is lost.
+In each case the FPGA is in the middle, and you write its logic. These uses need speed or memory, so a CPLD is too small for most of them. **None of it is ready to use here**: the server brings the bytes to the PC and checks that none is lost.
 
 | Use | How | Example, and whether 40 MB/s are enough |
 |---|---|---|
@@ -240,8 +315,8 @@ Do these steps once, in this order:
 |---|---|
 | **1. Adapter** | Take an FT2232H or FT232H of its own, not the ESP-Prog: its wires go to JTAG and UART |
 | **2. EEPROM** | Set channel A to **245 FIFO** with [FT_PROG](https://ftdichip.com/utilities/) of FTDI, a program for Windows. The server reads this setting and **never writes it** |
-| **3. Wires** | Connect the 8 data lines and the 4 control lines to the FPGA, see [Pins of the FIFO](test-equipment.md#pins-of-the-fifo), and ground. Both sides must have 3.3 V |
-| **4. FPGA** | Load logic that sends every byte back, for the asynchronous FIFO. First check it in the [simulation](../hardware/rtl-verification.md) |
+| **3. Wires** | Connect the 8 data lines and the 4 control lines to the CPLD or FPGA, see [Pins of the FIFO](test-equipment.md#pins-of-the-fifo), and ground. Both sides must have 3.3 V |
+| **4. Logic** | Load logic into the CPLD or FPGA that sends every byte back, for the asynchronous FIFO. First check it in the [simulation](../hardware/rtl-verification.md) |
 | **5. Setting** | Set `A = ["fifo"]` in [the settings of the adapter](#ftdi) |
 | **6. Test** | Run `CT-FIFO-001`: it sends 64 KiB, compares each byte, and measures the speed |
 | **7. Your extension** | Replace the logic by your own, and use the same FIFO in your test |

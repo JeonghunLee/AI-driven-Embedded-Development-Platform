@@ -4,15 +4,15 @@
 
 !!! abstract "RTL Verification"
     Simulates the logic of an FPGA. **Icarus Verilog** calculates the signals, and **cocotb** controls it from Python and plays the chips around it.
-    [Hardware Verification](overview.md) · [Waveform Analysis](waveform-analysis.md) · [FTDI Extension](../test-framework/test-interfaces.md#ftdi-extension-fifo-and-fpga) · [FIFO of the FT2232H](../test-framework/test-equipment.md#fifo-of-the-ft2232h)
+    [Hardware Verification](overview.md) · [Waveform Analysis](waveform-analysis.md) · [FTDI Extension](../test-framework/test-interfaces.md#ftdi-extension-fifo-cpld-and-fpga) · [FIFO of the FT2232H](../test-framework/test-equipment.md#fifo-of-the-ft2232h)
 
 !!! info "Terms"
     | Term | Meaning |
     |---|---|
-    | **FPGA**, **CPLD** | Chips whose logic you program yourself |
+    | **FPGA**, **CPLD** | Chips whose logic you program yourself; the CPLD is the small one: [CPLD or FPGA](../test-framework/test-interfaces.md#cpld-or-fpga) |
     | **RTL** | The source of this logic, in Verilog or VHDL |
     | **Simulation** | The computer calculates what each signal does. No board is needed |
-    | **FIFO** | A queue: what goes in first comes out first. With it, an FPGA uses the FTDI chip: the [FTDI Extension](../test-framework/test-interfaces.md#ftdi-extension-fifo-and-fpga) |
+    | **FIFO** | A queue: what goes in first comes out first. With it, a CPLD or an FPGA uses the FTDI chip: the [FTDI Extension](../test-framework/test-interfaces.md#ftdi-extension-fifo-cpld-and-fpga) |
     | **PWM** | A signal that is high for a part of each period, for example to dim a light |
 
 !!! question "Why is this important"
