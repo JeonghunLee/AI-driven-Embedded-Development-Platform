@@ -1,0 +1,107 @@
+CT-JTAG-002, hil: PASS after 0.645 s, ended 2026-12-30 05:45:02
+What it checks: Stop the processor of the target board and let it continue, 5 times
+Board: BD-ESP32
+Interfaces: USB-JTAG
+
+--- Steps of the test ---
+PASS Stop 1
+PASS Continue 1
+PASS Stop 2
+PASS Continue 2
+PASS Stop 3
+PASS Continue 3
+PASS Stop 4
+PASS Continue 4
+PASS Stop 5
+PASS Continue 5
+PASS The processor stops in its code
+
+--- Values ---
+stops = 5
+slowest_stop_ms = 130.4
+
+--- What happened, in seconds since the start of the test ---
+    0.001 s  Listener.connect() (17.9 ms)
+    0.019 s  HILProcessor.connect() (50.9 ms)
+    0.029 s  program: openocd-esp32 --search ~/workspace/mcp/configs --command telnet_port disabled --command gdb_port disabled --command tcl_port pipe --command log_output {/tmp/openocd-wej1nn7g/log} --file ~/workspace/mcp/configs/BD-ESP32.cfg
+    0.071 s  HILProcessor.halt() (130.4 ms)
+    0.202 s  OpenOCD > halt < [esp32.cpu0] Target halted, PC=0x4008AE0E, debug_reason=00000000 [esp32.cpu0] Reset cause (3) - (Software core reset) [esp32.cpu1] Target halted, PC=0x400DD496, debug_reason=00000000 [esp32.cpu1] Reset cause (14) - (CPU1 reset by CPU0) [esp32.cpu1] Chip revision v1.0
+    0.202 s  HILProcessor.state() -> 'halted' (12.7 ms)
+    0.214 s  OpenOCD > poll < background polling: on TAP: esp32.tap0 (enabled)
+    0.214 s  OpenOCD > [target current] curstate < halted
+    0.214 s  step: PASS Stop 1
+    0.214 s  HILProcessor.program_counter() -> 1074310670 (0.9 ms)
+    0.215 s  OpenOCD > reg pc < pc (/32): 0x4008ae0e
+    0.215 s  HILProcessor.resume() (13.4 ms)
+    0.229 s  OpenOCD > resume < done
+    0.229 s  HILProcessor.state() -> 'running' (5.2 ms)
+    0.233 s  OpenOCD > poll < background polling: on TAP: esp32.tap0 (enabled)
+    0.234 s  OpenOCD > [target current] curstate < running
+    0.234 s  step: PASS Continue 1
+    0.234 s  HILProcessor.halt() (96.8 ms)
+    0.331 s  OpenOCD > halt < [esp32.cpu0] Target halted, PC=0x4008AE0E, debug_reason=00000000 [esp32.cpu1] Target halted, PC=0x400DD496, debug_reason=00000000
+    0.331 s  HILProcessor.state() -> 'halted' (9.6 ms)
+    0.340 s  OpenOCD > poll < background polling: on TAP: esp32.tap0 (enabled)
+    0.341 s  OpenOCD > [target current] curstate < halted
+    0.341 s  step: PASS Stop 2
+    0.341 s  HILProcessor.program_counter() -> 1074310670 (0.5 ms)
+    0.341 s  OpenOCD > reg pc < pc (/32): 0x4008ae0e
+    0.341 s  HILProcessor.resume() (11.5 ms)
+    0.353 s  OpenOCD > resume < done
+    0.353 s  HILProcessor.state() -> 'running' (3.4 ms)
+    0.356 s  OpenOCD > poll < background polling: on TAP: esp32.tap0 (enabled)
+    0.356 s  OpenOCD > [target current] curstate < running
+    0.356 s  step: PASS Continue 2
+    0.356 s  HILProcessor.halt() (87.1 ms)
+    0.443 s  OpenOCD > halt < [esp32.cpu0] Target halted, PC=0x4008AE0E, debug_reason=00000000 [esp32.cpu1] Target halted, PC=0x400DD496, debug_reason=00000000
+    0.443 s  HILProcessor.state() -> 'halted' (8.0 ms)
+    0.451 s  OpenOCD > poll < background polling: on TAP: esp32.tap0 (enabled)
+    0.451 s  OpenOCD > [target current] curstate < halted
+    0.451 s  step: PASS Stop 3
+    0.451 s  HILProcessor.program_counter() -> 1074310670 (0.3 ms)
+    0.451 s  OpenOCD > reg pc < pc (/32): 0x4008ae0e
+    0.452 s  HILProcessor.resume() (10.4 ms)
+    0.462 s  OpenOCD > resume < done
+    0.462 s  HILProcessor.state() -> 'running' (2.9 ms)
+    0.464 s  OpenOCD > poll < background polling: on TAP: esp32.tap0 (enabled)
+    0.465 s  OpenOCD > [target current] curstate < running
+    0.465 s  step: PASS Continue 3
+    0.465 s  HILProcessor.halt() (92.1 ms)
+    0.557 s  OpenOCD > halt < [esp32.cpu0] Target halted, PC=0x4008AE0E, debug_reason=00000000 [esp32.cpu1] Target halted, PC=0x400DD499, debug_reason=00000000
+    0.557 s  HILProcessor.state() -> 'halted' (8.6 ms)
+    0.565 s  OpenOCD > poll < background polling: on TAP: esp32.tap0 (enabled)
+    0.566 s  OpenOCD > [target current] curstate < halted
+    0.566 s  step: PASS Stop 4
+    0.566 s  HILProcessor.program_counter() -> 1074310670 (0.3 ms)
+    0.566 s  OpenOCD > reg pc < pc (/32): 0x4008ae0e
+    0.566 s  HILProcessor.resume() (13.3 ms)
+    0.579 s  OpenOCD > resume < done
+    0.579 s  HILProcessor.state() -> 'running' (4.3 ms)
+    0.583 s  OpenOCD > poll < background polling: on TAP: esp32.tap0 (enabled)
+    0.583 s  OpenOCD > [target current] curstate < running
+    0.583 s  step: PASS Continue 4
+    0.583 s  HILProcessor.halt() (94.1 ms)
+    0.678 s  OpenOCD > halt < [esp32.cpu0] Target halted, PC=0x4008AE0E, debug_reason=00000000 [esp32.cpu1] Target halted, PC=0x400DD496, debug_reason=00000000
+    0.678 s  HILProcessor.state() -> 'halted' (13.5 ms)
+    0.691 s  OpenOCD > poll < background polling: on TAP: esp32.tap0 (enabled)
+    0.691 s  OpenOCD > [target current] curstate < halted
+    0.691 s  step: PASS Stop 5
+    0.691 s  HILProcessor.program_counter() -> 1074310670 (0.4 ms)
+    0.692 s  OpenOCD > reg pc < pc (/32): 0x4008ae0e
+    0.692 s  HILProcessor.resume() (19.5 ms)
+    0.711 s  OpenOCD > resume < done
+    0.711 s  HILProcessor.state() -> 'running' (4.0 ms)
+    0.715 s  OpenOCD > poll < background polling: on TAP: esp32.tap0 (enabled)
+    0.715 s  OpenOCD > [target current] curstate < running
+    0.715 s  step: PASS Continue 5
+    0.715 s  HILProcessor.in_code(1074310670) -> True (0.1 ms)
+    0.715 s  HILProcessor.in_code(1074310670) -> True (0.0 ms)
+    0.715 s  HILProcessor.in_code(1074310670) -> True (0.0 ms)
+    0.715 s  HILProcessor.in_code(1074310670) -> True (0.0 ms)
+    0.715 s  HILProcessor.in_code(1074310670) -> True (0.0 ms)
+    0.715 s  step: PASS The processor stops in its code
+    0.716 s  HILProcessor.disconnect() (13.3 ms)
+    0.720 s  OpenOCD > poll < background polling: on TAP: esp32.tap0 (enabled)
+    0.720 s  OpenOCD > [target current] curstate < running
+    0.730 s  Listener.disconnect() (10.8 ms)
+    0.737 s  serial log: the port was open, and the board has printed nothing during this test

@@ -1,0 +1,50 @@
+
+--- CT-JTAG-003 had the serial port, seconds since its start ---
+    0.461 s  RX  ets Jun  8 2016 00:22:57
+    0.461 s  RX
+    0.461 s  RX  rst:0x3 (SW_RESET),boot:0x13 (SPI_FAST_FLASH_BOOT)
+    0.471 s  RX  configsip: 0, SPIWP:0xee
+    0.471 s  RX  clk_drv:0x00,q_drv:0x00,d_drv:0x00,cs0_drv:0x00,hd_drv:0x00,wp_drv:0x00
+    0.482 s  RX  mode:DIO, clock div:2
+    0.482 s  RX  load:0x3fff0040,len:6100
+    0.838 s  RX  ets Jun  8 2016 00:22:57
+    0.838 s  RX
+    0.838 s  RX  rst:0x3 (SW_RESET),boot:0x13 (SPI_FAST_FLASH_BOOT)
+    0.838 s  RX  configsip: 0, SPIWP:0xee
+    0.848 s  RX  clk_drv:0x00,q_drv:0x00,d_drv:0x00,cs0_drv:0x00,hd_drv:0x00,wp_drv:0x00
+    0.848 s  RX  mode:DIO, clock div:2
+    0.848 s  RX  load:0x3fff0040,len:6100
+    1.214 s  RX  ets Jun  8 2016 00:22:57
+    1.214 s  RX
+    1.214 s  RX  rst:0x3 (SW_RESET),boot:0x13 (SPI_FAST_FLASH_BOOT)
+    1.214 s  RX  configsip: 0, SPIWP:0xee
+    1.214 s  RX  clk_drv:0x00,q_drv:0x00,d_drv:0x00,cs0_drv:0x00,hd_drv:0x00,wp_drv:0x00
+    1.224 s  RX  mode:DIO, clock div:2
+    1.224 s  RX  load:0x3fff0040,len:6100
+    1.580 s  RX  ets Jun  8 2016 00:22:57
+    1.580 s  RX
+    1.580 s  RX  rst:0x3 (SW_RESET),boot:0x13 (SPI_FAST_FLASH_BOOT)
+    1.591 s  RX  configsip: 0, SPIWP:0xee
+    1.591 s  RX  clk_drv:0x00,q_drv:0x00,d_drv:0x00,cs0_drv:0x00,hd_drv:0x00,wp_drv:0x00
+    1.591 s  RX  mode:DIO, clock div:2
+    1.601 s  RX  load:0x3fff0040,len:6100
+    1.958 s  RX  ets Jun  8 2016 00:22:57
+    1.958 s  RX
+    1.958 s  RX  rst:0x3 (SW_RESET),boot:0x13 (SPI_FAST_FLASH_BOOT)
+    1.968 s  RX  configsip: 0, SPIWP:0xee
+    1.968 s  RX  clk_drv:0x00,q_drv:0x00,d_drv:0x00,cs0_drv:0x00,hd_drv:0x00,wp_drv:0x00
+    1.968 s  RX  mode:DIO, clock div:2
+    2.009 s  RX  load:0x3fff0040,len:6100
+    2.019 s  RX  load:0x40078000,len:15764
+    2.019 s  RX  load:0x40080400,len:3944
+    2.029 s  RX  entry 0x4008063c
+    2.029 s  RX  I (20) boot: ESP-IDF v6.1.1 2nd stage bootloader
+    2.029 s  RX  I (21) boot
+--- CT-JTAG-004 had the serial port, seconds since its start ---
+    0.040 s  RX  hy_init         RF data          01 01 0000f000 00001000
+    0.040 s  RX  I (54) boot:  2 factory          factory app      00 00 00010000 00177000
+    0.050 s  RX  I (61) esp_image: segment 0: paddr=00010020 vaddr=3f400020 size=1a078h (106616) map
+    0.080 s  RX  I (107) esp_image: segment 1: paddr=0002a0a0 vaddr=3ffb0000 size=04918h ( 18712) load
+    0.091 s  RX  I (114) esp_image: segment 2: paddr=0002e9c0 vaddr=40080000 size=01658h (  5720) load
+    0.102 s  RX  I (117) esp_image: segment 3: paddr=00030020 vaddr=400d0020 size=7cfb8h (511928) map
+--- end of the tests ---
