@@ -1,0 +1,34 @@
+CT-JTAG-PROFILE-001, hil: PASS after 25.315 s, ended 2026-12-30 08:00:59
+What it checks: Measure through JTAG where the firmware spends its time: a quarter in the function busy
+Board: BD-ESP32
+Interfaces: USB-UART, USB-JTAG
+Tools: Firmware
+Fixture: FIXTURE-018
+
+--- Steps of the test ---
+PASS Enough samples
+PASS The second processor works for a quarter of its time
+PASS The first processor never runs this function
+
+--- Values ---
+samples = 207
+busy_percent = 23.7
+esp32.cpu0 = esp_cpu_wait_for_intr 100%, esp_vApplicationTickHook 0%
+esp32.cpu1 = esp_cpu_wait_for_intr 76%, busy 24%
+
+--- What the profiler of the firmware has found ---
+esp32.cpu0:  99.5%     206 samples  esp_cpu_wait_for_intr
+esp32.cpu0:   0.5%       1 samples  esp_vApplicationTickHook
+esp32.cpu1:  76.3%     158 samples  esp_cpu_wait_for_intr
+esp32.cpu1:  23.7%      49 samples  busy
+
+--- What happened, in seconds since the start of the test ---
+    0.002 s  HILBoardUART.connect() (7.3 ms)
+    0.010 s  FirmwareProfiler.connect() (10.8 ms)
+    0.021 s  FirmwareProfiler.profile(25) -> {esp32.cpu0: {esp_cpu_wait_for_intr: 206, esp_vApplicationTickHook: 1}, esp32.cpu1: {esp_cpu_wait_for_intr: 158, busy: 49}} (25315.1 ms)
+    0.033 s  program: openocd-esp32 --search ~/workspace/mcp/configs --command telnet_port disabled --command gdb_port disabled --command tcl_port pipe --command log_output {/tmp/openocd-gci8a6qf/log} --file ~/workspace/mcp/configs/BD-ESP32.cfg
+   25.336 s  step: PASS Enough samples
+   25.336 s  step: PASS The second processor works for a quarter of its time
+   25.336 s  step: PASS The first processor never runs this function
+   25.337 s  FirmwareProfiler.disconnect() (0.0 ms)
+   25.337 s  HILBoardUART.disconnect() (3.0 ms)

@@ -1,0 +1,68 @@
+{
+  "run_id": "20261230-080007-PL-ESP32-Full",
+  "server": "Server-JH",
+  "test_id": "CT-JTAG-002",
+  "status": "PASS",
+  "mode": "hil",
+  "seconds": 0.557,
+  "category": "debug",
+  "fixture_id": "",
+  "ended": "2026-12-30T08:00:59+09:00",
+  "interfaces": [
+    "USB-JTAG"
+  ],
+  "equipments": [],
+  "tools": [],
+  "metrics": {
+    "stops": 5,
+    "slowest_stop_ms": 114.6
+  },
+  "statistics": {},
+  "sub_tests": [
+    {
+      "name": "Stop 1",
+      "status": "PASS"
+    },
+    {
+      "name": "Continue 1",
+      "status": "PASS"
+    },
+    {
+      "name": "Stop 2",
+      "status": "PASS"
+    },
+    {
+      "name": "Continue 2",
+      "status": "PASS"
+    },
+    {
+      "name": "Stop 3",
+      "status": "PASS"
+    },
+    {
+      "name": "Continue 3",
+      "status": "PASS"
+    },
+    {
+      "name": "Stop 4",
+      "status": "PASS"
+    },
+    {
+      "name": "Continue 4",
+      "status": "PASS"
+    },
+    {
+      "name": "Stop 5",
+      "status": "PASS"
+    },
+    {
+      "name": "Continue 5",
+      "status": "PASS"
+    },
+    {
+      "name": "The processor stops in its code",
+      "status": "PASS"
+    }
+  ],
+  "log": "run-001-test-CT-JTAG-002.log"
+}
