@@ -46,6 +46,7 @@ The versions before. Only the files of `mcp/configs` are kept, because the pipel
 | [20261230-055049-PL-ESP32-Crash](docs/tests/Server-JH/20261230-055049-PL-ESP32-Crash.md) | Server-JH | - | PL-ESP32-Crash | HIL BD-ESP32 | **passed** | 0 of 1 |
 | [20261230-054937-PL-ESP32-Full](docs/tests/Server-JH/20261230-054937-PL-ESP32-Full.md) | Server-JH | - | PL-ESP32-Full | HIL BD-ESP32 | **passed** | 0 of 1 |
 | [20261230-054748-PL-ESP32-Check](docs/tests/Server-JH/20261230-054748-PL-ESP32-Check.md) | Server-JH | - | PL-ESP32-Check | HIL BD-ESP32 | **passed** | 0 of 10 |
+| [20261230-054434-CT-ESP32-004](docs/tests/Server-JH/20261230-054434-CT-ESP32-004.md) | Server-JH | CT-ESP32-004 | - | HIL BD-ESP32-S3 | **passed** | 0 of 1 |
 | [20261230-054425-CD-ESP32S3-001](docs/tests/Server-JH/20261230-054425-CD-ESP32S3-001.md) | Server-JH | - | CD-ESP32S3-001 | HIL BD-ESP32-S3 | **passed** | 0 of 1 |
 | [20261230-054424-CD-ESP32-001](docs/tests/Server-JH/20261230-054424-CD-ESP32-001.md) | Server-JH | - | CD-ESP32-001 | HIL BD-ESP32 | **passed** | 0 of 1 |
 | [20261230-054314-CT-DIGILENT-001](docs/tests/Server-JH/20261230-054314-CT-DIGILENT-001.md) | Server-JH | CT-DIGILENT-001 | - | HIL digilent | **passed** | 0 of 1 |
@@ -133,6 +134,5 @@ The versions before. Only the files of `mcp/configs` are kept, because the pipel
 | [20261228-090140-board-test](docs/tests/Server-JH/20261228-090140-board-test.md) | Server-JH | DV-DRC-012 | - | MOCK | **passed** | 0 of 1 |
 | [20261228-085930-board-test](docs/tests/Server-JH/20261228-085930-board-test.md) | Server-JH | CT-ESP32-008 | - | HIL ft2232 | **passed** | 0 of 10 |
 | [20261228-085712-board-test](docs/tests/Server-JH/20261228-085712-board-test.md) | Server-JH | CT-ESP32-007 | - | HIL ft2232 | **passed** | 0 of 10 |
-| [20261228-085534-board-test](docs/tests/Server-JH/20261228-085534-board-test.md) | Server-JH | CT-UART-* | - | MOCK | **passed** | 0 of 10 |
 
-The latest 100 of 517 reports. All are in `docs/tests`.
+The latest 100 of 518 reports. All are in `docs/tests`.
