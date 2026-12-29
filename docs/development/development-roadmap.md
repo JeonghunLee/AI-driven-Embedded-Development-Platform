@@ -14,6 +14,7 @@
 |---|---|---|
 | Tests with a real FPGA | **Planned** | A board with an FPGA |
 | [FTDI Extension](../test-framework/test-interfaces.md#ftdi-extension-fifo-cpld-and-fpga): the synchronous FIFO, and an own instrument in the FPGA | **Planned** | The same, an FT2232H of its own, and a server with Linux itself |
+| [Build in Docker](../toolchains.md#build-in-docker): a Dockerfile for each project in `target_dockers/`, and its image on Docker Hub | **Planned** | Docker on the server, and an access token of Docker Hub; first tried with the build of the ESP32 |
 | Test of the [HDMI output](../test-framework/test-interfaces.md#hdmi) of a board | **Planned** | A board with HDMI, and a capture device |
 
 ### ESP32 Development

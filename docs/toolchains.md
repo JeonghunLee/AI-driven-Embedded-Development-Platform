@@ -110,5 +110,50 @@ step build make CROSS_COMPILE=arm-none-linux-gnueabihf-
 !!! warning "Not into the repository"
     Toolchains are large and have their own licenses. They stay on the server, in `target_tools`.
 
+## Build in Docker
+
+<br/>
+
+!!! warning "Planned"
+    Nothing of this section exists yet. Today every build uses the compilers of the server, as above.
+
+**A project can bring its whole build environment as a Dockerfile.** The files are in `~/workspace/target_dockers/`, one folder for each project, with the same name as in `target_projects/`. Only the build goes into the container; the board stays with the server:
+
+```mermaid
+flowchart LR
+    HUB[("Docker Hub <br/> images")] <--> BUILD["DOCKER <br/> build, simulation"]
+    BUILD --> FW["Firmware"]
+    FW --> HW["Server itself <br/> flash, JTAG, UART, <br/> instruments"]
+    HW --> BOARD["Target board"]
+
+    classDef entry fill:#1c7ed633,stroke:#1c7ed6,stroke-width:2px
+    classDef result fill:#2f9e4433,stroke:#2f9e44,stroke-width:2px
+    classDef focus fill:#f08c0033,stroke:#f08c00,stroke-width:4px,font-weight:bold
+    classDef target fill:#e6498033,stroke:#e64980,stroke-width:2px
+    class HUB entry
+    class BUILD focus
+    class FW,HW result
+    class BOARD target
+```
+
+```text
+~/workspace/target_dockers/
+├── SKILL.md               # skill for AI agents: how to make a Dockerfile here
+├── esp32/
+│   └── Dockerfile         # for target_projects/esp32, for example FROM espressif/idf:<version>
+└── <PROJECT>/
+    └── Dockerfile
+```
+
+| Question | Answer |
+|---|---|
+| When is it used? | When the project has a `Dockerfile` here. Without it, the build is as today, with `target_tools/<PROJECT>.toml` |
+| Where does the image come from? | From [Docker Hub](https://hub.docker.com/), as `jeonghunlee/lnxdev-<PROJECT>:<version>`. If it is not there yet, the server makes it from the `Dockerfile`, and registers it there under this name |
+| What does the container see? | Only the folder of the project. Boards and instruments stay with the server, because a USB device gets lost in a container after a reset |
+| What must not be in it? | Source, passwords, keys, and SDKs whose license does not allow it: everybody can download a public image |
+
+!!! danger "Docker means all rights"
+    Who may use Docker has all rights on the server. Add only accounts that you trust to the group `docker`.
+
 !!! success "Next"
     Choose where the firmware runs: [Target Boards](target-boards.md), [Virtual Board (QEMU)](tools/virtual-board.md), or [ESP32 (ESP-IDF)](tools/esp32.md).
