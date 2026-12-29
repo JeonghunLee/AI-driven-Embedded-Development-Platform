@@ -262,32 +262,44 @@ The report names the errors. `get_job_log` shows everything that was stored, als
 --8<-- "docs/tools/sub-mcp.md:three-words"
 
 ```mermaid
----
-config:
-  layout: elk
-  flowchart:
-    curve: step
----
-flowchart LR
-    J["JOB <br/> names its channels"] --> M["MAIN MCP <br/> looks at the phase <br/> of each channel"]
-    M ==>|"all idle"| R["STARTS <br/> phase: busy <br/> status: used or busy"]
-    M -->|"one busy"| W["WAITS <br/> in the queue"]
-    M -->|"one missing"| E["ERROR <br/> not started"]
-    R ==>|"job ends"| F["FREE AGAIN <br/> phase: idle <br/> status: idle"]
+flowchart TB
+    subgraph MAIN["MAIN MCP, status: used"]
+        direction LR
+        subgraph TA["Target Board, HIL"]
+            direction TB
+            A1["IF-TA-UART-ESP32 <br/> busy"] ~~~ A2["IF-TA-JTAG-ESP32 <br/> busy"] ~~~ A3["IF-TA-UART-ESP32-S3 <br/> new"]
+        end
+        subgraph EQ["Equipment, HIL"]
+            direction TB
+            E1["IF-EQ-USB-digilent <br/> idle"] ~~~ E2["IF-EQ-USB-wifi-sniffer <br/> missing"]
+        end
+        subgraph MO["MOCK"]
+            direction TB
+            O1["IF-MO-UART-Sim-1 <br/> idle"] ~~~ O2["IF-MO-UART-CT-UART-002 <br/> busy"]
+        end
+        subgraph WORK["Build and flash"]
+            direction TB
+            W1["CI-ESP32-001 <br/> busy"] ~~~ W2["CD-ESP32-001 <br/> idle"]
+        end
+        TA ~~~ EQ ~~~ MO ~~~ WORK
+    end
 
-    classDef entry fill:#1c7ed633,stroke:#1c7ed6,stroke-width:2px
-    classDef focus fill:#f08c0066,stroke:#f08c00,stroke-width:4px,font-weight:bold
-    classDef used fill:#e6498033,stroke:#e64980,stroke-width:2px
-    classDef wrong fill:#e0313133,stroke:#e03131,stroke-width:2px
     classDef idle fill:#2f9e4433,stroke:#2f9e44,stroke-width:2px
-    class J entry
-    class M focus
-    class R,W used
-    class E wrong
-    class F idle
+    classDef busy fill:#e6498033,stroke:#e64980,stroke-width:2px
+    classDef new fill:#1c7ed633,stroke:#1c7ed6,stroke-width:2px
+    classDef missing fill:#e0313155,stroke:#e03131,stroke-width:3px,stroke-dasharray:5 5
+    class E1,O1,W2 idle
+    class A1,A2,O2,W1 busy
+    class A3 new
+    class E2 missing
+    style MAIN fill:#f08c0022,stroke:#f08c00,stroke-width:4px
+    style TA fill:#868e9611,stroke:#868e96,stroke-dasharray:5 5
+    style EQ fill:#868e9611,stroke:#868e96,stroke-dasharray:5 5
+    style MO fill:#868e9611,stroke:#868e96,stroke-dasharray:5 5
+    style WORK fill:#868e9611,stroke:#868e96,stroke-dasharray:5 5
 ```
 
-The job always asks for its channels, never for a whole Sub MCP. The status of the Sub MCP follows from the phases of its channels.
+Each box in the Main MCP is a channel with its phase: green `idle`, pink `busy`, blue `new`, and red `missing`. Some channels are still `idle`, so the status of the Main MCP is `used`, and other jobs can start in parallel. The job always asks for its channels, never for a whole Sub MCP. The status of the Sub MCP follows from the phases of its channels.
 
 **A channel is a name, and its phase is its state now.** There are only four. A channel is for one job, so it is `busy` at once, never "a part of it":
 
