@@ -376,18 +376,24 @@ With `--continuous`, only run 1 builds and flashes. The others only test. The ne
 
 An instrument is one more row. The step `measure` uses both devices at the same time. The steps themselves still run one after another.
 
-Without a pause, `measure` starts as soon as `boot` has passed. **The time between them is `--pause` of the step `measure`:**
+Without a pause, `measure` starts as soon as `boot` has passed. **The time between them is `sec_pause_in_run` of the step `measure`.** In the script of a pipeline, `--pause` sets it:
 
 ```bash
 step boot    --expect "Ready"                             # ends when the board prints it
 step measure --pause 3 --measure digilent --channels 1 \
-             --min volts=3.2 --max volts=3.4              # starts 3 seconds later
+             --min volts=3.2 --max volts=3.4              # sec_pause_in_run = 3: starts 3 seconds later
+```
+
+In the [older format](#steps-in-devicestoml), it has its own name:
+
+```toml
+measure = { measure = "digilent", channels = ["1"], values = { volts = { min = 3.2, max = 3.4 } }, sec_pause_in_run = 3 }
 ```
 
 | Wait for | Use | When |
 |---|---|---|
 | **A text of the board** | `--expect "Ready"` of `boot`, and no pause | The board says when it is ready. This is the best: never too short, and never longer than needed |
-| **A fixed time** | `--pause 3` of `measure` | Nothing tells when the value is stable, such as a voltage, a current, or a temperature |
+| **A fixed time** | `sec_pause_in_run` of `measure`: `--pause 3` | Nothing tells when the value is stable, such as a voltage, a current, or a temperature |
 | **Both** | As in the example | The board is ready, but the value needs a moment more |
 
 !!! note "The pause is not exact to the millisecond"
@@ -404,7 +410,7 @@ step measure --pause 3 --measure digilent --channels 1 \
     |---|---|---|
     | Where | Before **one step** | Between **two runs** |
     | For what | The board needs time inside a run, for example until its power is stable or its network is up | The board or an adapter needs time to recover before everything starts again |
-    | Setting | `--pause 2` of the step | `sec_run_interval = 10` in `PL-<name>.toml`, or for all in `pipeline_runner.toml` |
+    | Setting | **`sec_pause_in_run`** of the step: `--pause 2` | `sec_run_interval = 10` in `PL-<name>.toml`, or for all in `pipeline_runner.toml` |
     | Only once, at the start | - | `-i 10` of `lnxdev-cli run`, `sec_run_interval` of `delegate_work`, or the label `interval:10` |
     | Default | `0`: the next step starts at once | `0`: the next run starts at once |
 
