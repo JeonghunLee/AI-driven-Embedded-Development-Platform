@@ -1,0 +1,15 @@
+{
+  "run_id": "20261229-170915-CI-HELLO-001-CD-HELLO-001",
+  "server": "Server-JH",
+  "started": "2026-12-29T17:09:18+09:00",
+  "step": "build.CI-HELLO-001.size",
+  "status": "passed",
+  "seconds": 0.7,
+  "values": {
+    ".text": 156.0
+  },
+  "tests": {},
+  "failure": "",
+  "issues": [],
+  "log": "run-001-build-CI-HELLO-001.size.log"
+}

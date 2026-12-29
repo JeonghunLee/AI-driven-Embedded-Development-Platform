@@ -1,0 +1,13 @@
+{
+  "run_id": "20261229-170915-CI-HELLO-001-CD-HELLO-001",
+  "server": "Server-JH",
+  "started": "2026-12-29T17:09:19+09:00",
+  "step": "deploy.CD-HELLO-001.boot",
+  "status": "passed",
+  "seconds": 0.0,
+  "values": {},
+  "tests": {},
+  "failure": "",
+  "issues": [],
+  "log": "run-001-deploy-CD-HELLO-001.boot.log"
+}

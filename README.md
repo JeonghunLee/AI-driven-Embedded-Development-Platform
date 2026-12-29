@@ -27,6 +27,7 @@ The versions before. Only the files of `mcp/configs` are kept, because the pipel
 
 | Job | Server | CT_ID or DV_ID | Test Pipeline | Board | Result | Failed runs |
 |---|---|---|---|---|---|---|
+| [20261229-170915-CI-HELLO-001-CD-HELLO-001](docs/tests/Server-JH/20261229-170915-CI-HELLO-001-CD-HELLO-001.md) | Server-JH | - | CI-HELLO-001-CD-HELLO-001 | MOCK BD-Sim-1 | **passed** | 0 of 1 |
 | [20261229-170850-PL-Sim-ESP32](docs/tests/Server-JH/20261229-170850-PL-Sim-ESP32.md) | Server-JH | - | PL-Sim-ESP32 | MOCK BD-Sim-ESP32 | **passed** | 0 of 1 |
 | [20261229-164342-PL-ESP32-Full](docs/tests/Server-JH/20261229-164342-PL-ESP32-Full.md) | Server-JH | - | PL-ESP32-Full | HIL BD-ESP32 | **passed** | 0 of 1 |
 | [20261229-164049-board-test](docs/tests/Server-JH/20261229-164049-board-test.md) | Server-JH | CT-JTAG-* | - | HIL ft2232 | **passed** | 0 of 1 |
@@ -126,6 +127,5 @@ The versions before. Only the files of `mcp/configs` are kept, because the pipel
 | [20261228-073837-board-test](docs/tests/Server-JH/20261228-073837-board-test.md) | Server-JH | CT-DIGILENT-028 | - | HIL digilent | **passed** | 0 of 3 |
 | [20261228-073807-board-test](docs/tests/Server-JH/20261228-073807-board-test.md) | Server-JH | CT-DIGILENT-027 | - | HIL digilent | **passed** | 0 of 3 |
 | [20261228-073744-board-test](docs/tests/Server-JH/20261228-073744-board-test.md) | Server-JH | CT-DIGILENT-019 | - | HIL digilent | **passed** | 0 of 3 |
-| [20261228-073720-board-test](docs/tests/Server-JH/20261228-073720-board-test.md) | Server-JH | CT-DIGILENT-003 | - | HIL digilent | **passed** | 0 of 3 |
 
-The latest 100 of 463 reports. All are in `docs/tests`.
+The latest 100 of 464 reports. All are in `docs/tests`.

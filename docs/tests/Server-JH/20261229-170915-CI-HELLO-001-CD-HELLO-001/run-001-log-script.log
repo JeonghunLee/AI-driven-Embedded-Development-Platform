@@ -1,0 +1,6 @@
+passed build.CI-HELLO-001.environment 2.2 s
+passed build.CI-HELLO-001.build 0.7 s
+passed build.CI-HELLO-001.size 0.7 s
+passed build.CI-HELLO-001.keep 0 s
+passed deploy.CD-HELLO-001.flash 0 s
+passed deploy.CD-HELLO-001.boot 0 s
