@@ -1,0 +1,145 @@
+{
+  "run_id": "20261229-162527-PL-Sim-ESP32",
+  "server": "Server-JH",
+  "kind": "pipeline",
+  "pipeline": "PL-Sim-ESP32",
+  "test_id": "",
+  "fixture_mode": "",
+  "board": "MOCK BD-Sim-ESP32",
+  "target_board": "BD-Sim-ESP32 (virtual)",
+  "equipment": "none",
+  "hw_ids": [],
+  "source": "not in Git yet",
+  "environment": {
+    "Server": "Server-JH",
+    "Server OS": "Ubuntu 24.04.3 LTS, x86_64, kernel 6.6.87.2-microsoft-standard-WSL2",
+    "Server hardware": "Intel(R) Core(TM) i7-9750H CPU @ 2.60GHz, 12 threads, 16 GiB, WSL on a Windows PC",
+    "Server software": "v0.24.0 + 23 commits (10d83114)",
+    "**BOARD_ID**": "BD-Sim-ESP32 (virtual)",
+    "HW_ID": "-",
+    "Source of the board": "not in Git yet",
+    "Equipment": "none",
+    "Fixture Mode": "mock"
+  },
+  "sec_run_interval": 0,
+  "builds": {
+    "CI-ESP32-002": "build-82072c9d"
+  },
+  "ci_cd": {
+    "CI-ESP32-002": {
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 15.2,
+      "build": "build-82072c9d",
+      "description": "Firmware of the virtual ESP32"
+    }
+  },
+  "started": "2026-12-29T16:25:27+09:00",
+  "ended": "2026-12-29T16:25:47+09:00",
+  "total_seconds": 20.0,
+  "last_run_seconds": 20.0,
+  "statistics": {
+    "runs": 1,
+    "failed_runs": 0,
+    "failure_percent": 0.0,
+    "lowest_percent": 0,
+    "highest_percent": 79.3,
+    "failures_by_step": {}
+  },
+  "failed_steps": [],
+  "last_run": [
+    {
+      "step": "build.CI-ESP32-002.environment",
+      "status": "passed",
+      "seconds": 7.4,
+      "values": {},
+      "started": "2026-12-29T16:25:27+09:00",
+      "log": "run-001-build-CI-ESP32-002.environment.log",
+      "json": "run-001-build-CI-ESP32-002.environment.json",
+      "tests": []
+    },
+    {
+      "step": "build.CI-ESP32-002.defaults",
+      "status": "passed",
+      "seconds": 3.1,
+      "values": {},
+      "started": "2026-12-29T16:25:35+09:00",
+      "log": "run-001-build-CI-ESP32-002.defaults.log",
+      "json": "run-001-build-CI-ESP32-002.defaults.json",
+      "tests": []
+    },
+    {
+      "step": "build.CI-ESP32-002.build",
+      "status": "passed",
+      "seconds": 4.6,
+      "values": {},
+      "started": "2026-12-29T16:25:38+09:00",
+      "log": "run-001-build-CI-ESP32-002.build.log",
+      "json": "run-001-build-CI-ESP32-002.build.json",
+      "tests": []
+    },
+    {
+      "step": "build.CI-ESP32-002.keep",
+      "status": "passed",
+      "seconds": 0.1,
+      "values": {},
+      "started": "2026-12-29T16:25:44+09:00",
+      "log": "run-001-build-CI-ESP32-002.keep.log",
+      "json": "run-001-build-CI-ESP32-002.keep.json",
+      "tests": []
+    },
+    {
+      "step": "deploy.flash",
+      "status": "passed",
+      "seconds": 0.2,
+      "values": {},
+      "started": "2026-12-29T16:25:44+09:00",
+      "log": "run-001-deploy-flash.log",
+      "json": "run-001-deploy-flash.json",
+      "tests": []
+    },
+    {
+      "step": "test.boot",
+      "status": "passed",
+      "seconds": 0.3,
+      "values": {},
+      "started": "2026-12-29T16:25:44+09:00",
+      "log": "run-001-test-boot.log",
+      "json": "run-001-test-boot.json",
+      "tests": []
+    },
+    {
+      "step": "test.tick",
+      "status": "passed",
+      "seconds": 3.1,
+      "values": {},
+      "started": "2026-12-29T16:25:45+09:00",
+      "log": "run-001-test-tick.log",
+      "json": "run-001-test-tick.json",
+      "tests": []
+    },
+    {
+      "step": "test.echo",
+      "status": "passed",
+      "seconds": 0.0,
+      "values": {},
+      "started": "2026-12-29T16:25:48+09:00",
+      "log": "run-001-test-echo.log",
+      "json": "run-001-test-echo.json",
+      "tests": []
+    },
+    {
+      "step": "test.breakpoint",
+      "status": "passed",
+      "seconds": 1.0,
+      "values": {},
+      "started": "2026-12-29T16:25:48+09:00",
+      "log": "run-001-debug-breakpoint.log",
+      "json": "run-001-debug-breakpoint.json",
+      "tests": []
+    }
+  ],
+  "tests": {},
+  "issue": 159
+}
