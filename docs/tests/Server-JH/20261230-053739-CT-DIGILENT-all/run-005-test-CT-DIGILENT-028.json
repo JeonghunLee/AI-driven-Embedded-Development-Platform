@@ -1,0 +1,38 @@
+{
+  "run_id": "20261230-053739-CT-DIGILENT-all",
+  "server": "Server-JH",
+  "test_id": "CT-DIGILENT-028",
+  "status": "PASS",
+  "mode": "hil",
+  "seconds": 1.107,
+  "category": "functional",
+  "fixture_id": "",
+  "ended": "2026-12-30T05:38:48+09:00",
+  "interfaces": [],
+  "equipments": [
+    "Digilent"
+  ],
+  "tools": [],
+  "metrics": {
+    "ch1_step_5v": 0.0003347454382793807,
+    "ch2_step_5v": 0.00033852238778473917,
+    "ch1_step_50v": 0.003679085343366067,
+    "ch2_step_50v": 0.0037215993016252447
+  },
+  "statistics": {},
+  "sub_tests": [
+    {
+      "name": "5 V range",
+      "status": "PASS",
+      "capture": "run-005-test-CT-DIGILENT-028-1.svg",
+      "waveform": "run-005-test-CT-DIGILENT-028-1.vcd"
+    },
+    {
+      "name": "50 V range",
+      "status": "PASS",
+      "capture": "run-005-test-CT-DIGILENT-028-2.svg",
+      "waveform": "run-005-test-CT-DIGILENT-028-2.vcd"
+    }
+  ],
+  "log": "run-005-test-CT-DIGILENT-028.log"
+}

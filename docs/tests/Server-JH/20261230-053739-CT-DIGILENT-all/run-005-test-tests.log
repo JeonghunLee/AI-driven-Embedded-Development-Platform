@@ -1,0 +1,66 @@
+.......                                                                  [100%]
+NOT RUN CT-DIGILENT-011 needs wires: 1 kOhm resistors on W1, 1+, and 2+
+NOT RUN CT-DIGILENT-016 needs wires: DIO 1 to DIO 2
+NOT RUN CT-DIGILENT-020 needs allow_outputs = true: it drives DIO 0 to 15
+NOT RUN CT-DIGILENT-010 needs wires: DIO 1 to DIO 2
+NOT RUN CT-DIGILENT-015 needs wires: W1 to 1+ and 2+, GND to 1- and 2-
+NOT RUN CT-DIGILENT-013 needs wires: W1 to 1+, GND to 1-
+NOT RUN CT-DIGILENT-008 needs wires: W1 to 1+, GND to 1-
+NOT RUN CT-DIGILENT-009 needs wires: W1 to 1+, GND to 1-
+NOT RUN CT-DIGILENT-014 needs wires: W1 to 1+, W2 to 2+, GND to 1- and 2-
+NOT RUN CT-DIGILENT-007 needs wires: W1 to 1+, GND to 1-
+NOT RUN CT-DIGILENT-005 needs wires: W1 to 1+, GND to 1-
+NOT RUN CT-DIGILENT-023 needs allow_outputs = true: it drives DIO 0
+NOT RUN CT-DIGILENT-025 needs allow_outputs = true: it drives DIO 0
+NOT RUN CT-DIGILENT-026 needs allow_outputs = true: it drives DIO 0
+NOT RUN CT-DIGILENT-004 needs allow_outputs = true: it drives DIO 0
+NOT RUN CT-DIGILENT-012 needs allow_outputs = true: it drives DIO 8 to 15
+NOT RUN CT-DIGILENT-022 needs allow_outputs = true: it drives DIO 0 and 1
+NOT RUN CT-DIGILENT-021 needs allow_outputs = true: it drives DIO 0 to 3
+NOT RUN CT-DIGILENT-024 needs allow_outputs = true: it drives DIO 0
+NOT RUN CT-DIGILENT-018 needs wires: V- to 2+, GND to 2-
+NOT RUN CT-DIGILENT-006 needs wires: V+ to 2+, GND to 2-
+NOT RUN CT-DIGILENT-017 needs wires: DIO 5 and 6 with pull-up resistors
+NOT RUN CT-DIGILENT-029 needs wires: V+ to 2+, GND to 2-
+PASS CT-DIGILENT-019 HIL
+  scope_channels 2
+  wave_channels 2
+  digital_inputs 16
+  digital_outputs 16
+  scope_buffer 8192
+  logic_buffer 4096
+  device Analog Discovery 2
+  sdk_version 3.25.1
+PASS CT-DIGILENT-003 HIL
+  samples 4096
+  sample_rate 1000000.0
+  last_word 0x0000
+PASS CT-DIGILENT-001 HIL
+  usb_voltage 5.130000000000001
+  usb_current 0.3140307692307692
+  temperature 46.0
+  device Analog Discovery 2
+  samples 20
+PASS CT-DIGILENT-002 HIL
+  ch1_offset_v -0.0003095204308296228
+  ch1_noise_v 0.0052583663621475225
+  ch2_offset_v -0.012860076962204706
+  ch2_noise_v 0.00788309026694047
+  samples 8192
+  sample_rate 1000000.0
+PASS CT-DIGILENT-028 HIL
+  ch1_step_5v 0.0003347454382793807
+  ch2_step_5v 0.00033852238778473917
+  ch1_step_50v 0.003679085343366067
+  ch2_step_50v 0.0037215993016252447
+PASS CT-DIGILENT-027 HIL
+  rate_100000 100000.0
+  rate_1000000 1000000.0
+  rate_10000000 10000000.0
+  rate_100000000 100000000.0
+PASS CT-DIGILENT-030 HIL
+  supplies 2
+  device Analog Discovery 2
+  V+ 0.5 to 5 V
+  V- -5 to -0.5 V
+7 passed in 9.46s

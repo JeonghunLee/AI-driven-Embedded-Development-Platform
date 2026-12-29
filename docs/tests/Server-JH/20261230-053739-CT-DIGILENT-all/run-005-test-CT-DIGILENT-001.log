@@ -1,0 +1,41 @@
+CT-DIGILENT-001, hil: PASS after 1.065 s, ended 2026-12-30 05:38:46
+What it checks: Read the USB supply and temperature of the Digilent device
+Board: NoBoard
+Instruments: Digilent
+
+--- Steps of the test ---
+PASS USB voltage
+PASS Temperature
+
+--- Values ---
+usb_voltage = 5.130000000000001
+usb_current = 0.3140307692307692
+temperature = 46.0
+device = Analog Discovery 2
+samples = 20
+
+--- What happened, in seconds since the start of the test ---
+    0.001 s  HILWaveFormsController.connect() (514.3 ms)
+    0.515 s  HILWaveFormsController.monitor() -> {usb_voltage: 5.13325, usb_current: 0.31248, temperature: 45.75} (1.0 ms)
+    0.567 s  HILWaveFormsController.monitor() -> {usb_voltage: 5.13487, usb_current: 0.314289, temperature: 45.75} (1.2 ms)
+    0.618 s  HILWaveFormsController.monitor() -> {usb_voltage: 5.13, usb_current: 0.308862, temperature: 45.75} (1.4 ms)
+    0.669 s  HILWaveFormsController.monitor() -> {usb_voltage: 5.13325, usb_current: 0.315065, temperature: 45.75} (1.1 ms)
+    0.721 s  HILWaveFormsController.monitor() -> {usb_voltage: 5.13162, usb_current: 0.310929, temperature: 45.75} (1.3 ms)
+    0.772 s  HILWaveFormsController.monitor() -> {usb_voltage: 5.13162, usb_current: 0.315582, temperature: 45.75} (2.2 ms)
+    0.825 s  HILWaveFormsController.monitor() -> {usb_voltage: 5.13162, usb_current: 0.321009, temperature: 45.75} (1.7 ms)
+    0.876 s  HILWaveFormsController.monitor() -> {usb_voltage: 5.13162, usb_current: 0.308086, temperature: 45.75} (1.5 ms)
+    0.928 s  HILWaveFormsController.monitor() -> {usb_voltage: 5.13325, usb_current: 0.307052, temperature: 45.75} (1.2 ms)
+    0.979 s  HILWaveFormsController.monitor() -> {usb_voltage: 5.12838, usb_current: 0.316615, temperature: 45.75} (1.3 ms)
+    1.031 s  HILWaveFormsController.monitor() -> {usb_voltage: 5.13162, usb_current: 0.31584, temperature: 45.75} (1.4 ms)
+    1.082 s  HILWaveFormsController.monitor() -> {usb_voltage: 5.13162, usb_current: 0.312738, temperature: 45.75} (1.1 ms)
+    1.134 s  HILWaveFormsController.monitor() -> {usb_voltage: 5.13325, usb_current: 0.313514, temperature: 45.75} (1.3 ms)
+    1.202 s  HILWaveFormsController.monitor() -> {usb_voltage: 5.13162, usb_current: 0.310154, temperature: 45.75} (8.4 ms)
+    1.261 s  HILWaveFormsController.monitor() -> {usb_voltage: 5.13162, usb_current: 0.318166, temperature: 45.75} (1.7 ms)
+    1.313 s  HILWaveFormsController.monitor() -> {usb_voltage: 5.13162, usb_current: 0.310671, temperature: 45.75} (6.5 ms)
+    1.369 s  HILWaveFormsController.monitor() -> {usb_voltage: 5.13325, usb_current: 0.31584, temperature: 45.75} (6.8 ms)
+    1.426 s  HILWaveFormsController.monitor() -> {usb_voltage: 5.13, usb_current: 0.311188, temperature: 45.75} (1.2 ms)
+    1.478 s  HILWaveFormsController.monitor() -> {usb_voltage: 5.13162, usb_current: 0.312738, temperature: 46} (1.0 ms)
+    1.529 s  HILWaveFormsController.monitor() -> {usb_voltage: 5.13, usb_current: 0.314031, temperature: 46} (1.1 ms)
+    1.580 s  step: PASS USB voltage
+    1.580 s  step: PASS Temperature
+    1.581 s  HILWaveFormsController.disconnect() (20.9 ms)

@@ -1,0 +1,55 @@
+{
+  "run_id": "20261230-053739-CT-DIGILENT-all",
+  "server": "Server-JH",
+  "test_id": "CT-DIGILENT-019",
+  "status": "PASS",
+  "mode": "hil",
+  "seconds": 0.0,
+  "category": "functional",
+  "fixture_id": "",
+  "ended": "2026-12-30T05:38:43+09:00",
+  "interfaces": [],
+  "equipments": [
+    "Digilent"
+  ],
+  "tools": [],
+  "metrics": {
+    "scope_channels": 2,
+    "wave_channels": 2,
+    "digital_inputs": 16,
+    "digital_outputs": 16,
+    "scope_buffer": 8192,
+    "logic_buffer": 4096
+  },
+  "statistics": {
+    "device": "Analog Discovery 2",
+    "sdk_version": "3.25.1"
+  },
+  "sub_tests": [
+    {
+      "name": "scope_channels",
+      "status": "PASS"
+    },
+    {
+      "name": "wave_channels",
+      "status": "PASS"
+    },
+    {
+      "name": "digital_inputs",
+      "status": "PASS"
+    },
+    {
+      "name": "digital_outputs",
+      "status": "PASS"
+    },
+    {
+      "name": "scope_buffer",
+      "status": "PASS"
+    },
+    {
+      "name": "logic_buffer",
+      "status": "PASS"
+    }
+  ],
+  "log": "run-005-test-CT-DIGILENT-019.log"
+}

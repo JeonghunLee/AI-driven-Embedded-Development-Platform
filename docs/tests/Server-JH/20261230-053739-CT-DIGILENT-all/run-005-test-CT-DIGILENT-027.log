@@ -1,0 +1,28 @@
+CT-DIGILENT-027, hil: PASS after 2.191 s, ended 2026-12-30 05:38:51
+What it checks: Capture both open oscilloscope channels at four sample rates
+Board: NoBoard
+Instruments: Digilent
+
+--- Steps of the test ---
+PASS 0.1 MHz
+PASS 1 MHz
+PASS 10 MHz
+PASS 100 MHz
+
+--- Values ---
+rate_100000 = 100000.0
+rate_1000000 = 1000000.0
+rate_10000000 = 10000000.0
+rate_100000000 = 100000000.0
+
+--- What happened, in seconds since the start of the test ---
+    0.001 s  HILWaveFormsController.connect() (513.4 ms)
+    0.514 s  HILWaveFormsController.capture_scope(samples=4096, sample_rate=100000) -> ScopeCapture(sample_rate=100000, channels=[4096 entries [-0.00554207, -0.00554207, -0.00554207, ...], 4096 entries [-0.0212082, -0.0212082, -0.0174866, ...]]) (560.6 ms)
+    1.087 s  step: PASS 0.1 MHz
+    1.087 s  HILWaveFormsController.capture_scope(samples=4096, sample_rate=1000000) -> ScopeCapture(sample_rate=1e+06, channels=[4096 entries [0.00549519, 0.00917427, 0.00549519, ...], 4096 entries [0.00856456, 0.00112136, -0.00260024, ...]]) (524.7 ms)
+    1.626 s  step: PASS 1 MHz
+    1.626 s  HILWaveFormsController.capture_scope(samples=4096, sample_rate=10000000) -> ScopeCapture(sample_rate=1e+07, channels=[4096 entries [0.0018161, -0.00186298, 0.0018161, ...], 4096 entries [-0.013765, -0.013765, -0.013765, ...]]) (518.9 ms)
+    2.173 s  step: PASS 10 MHz
+    2.173 s  HILWaveFormsController.capture_scope(samples=4096, sample_rate=100000000) -> ScopeCapture(sample_rate=1e+08, channels=[4096 entries [-0.00554207, -0.00554207, 0.0128534, ...], 4096 entries [0.00112136, -0.00632184, -0.00632184, ...]]) (519.3 ms)
+    2.705 s  step: PASS 100 MHz
+    2.705 s  HILWaveFormsController.disconnect() (20.6 ms)
