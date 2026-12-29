@@ -1,0 +1,16 @@
+{
+  "id": "20261230-053605-local-llm-9b1f5d",
+  "agent": "local-llm",
+  "model": "qwen3.5:4b",
+  "run_id": "20261230-053603-local-llm-64c295",
+  "started": "2026-12-30T05:36:05+09:00",
+  "seconds": 5.8,
+  "input_tokens": 113,
+  "output_tokens": 5,
+  "who": "claude",
+  "result": "answered",
+  "what": "Which line is an error? Answer with this line only.",
+  "source": "",
+  "server": "Server-JH",
+  "log": "20261230-053605-local-llm-9b1f5d.log"
+}

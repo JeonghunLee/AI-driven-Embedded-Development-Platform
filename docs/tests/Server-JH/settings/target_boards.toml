@@ -27,13 +27,13 @@ equipments = ["test_equipments.ft2232.toml"]
 ci_ids = ["CI-ESP32-001"]
 cd_ids = ["CD-ESP32-001"]
 channels = ["IF-TA-JTAG-ESP32", "IF-TA-UART-ESP32"]
-# private: serial on 0403:6010
+# private: serial
 
 [target.BD-ESP32-S3]
-description = "ESP32-S3-DevKitC-1 with the firmware wifisniffer"
+description = "ESP32-S3-DevKitC-1"
 baudrate = 115200
 openocd = "BD-ESP32-S3.cfg"
-equipments = ["test_equipments.cp210x.toml", "test_equipments.wifi_sniffer.toml"]
+equipments = ["test_equipments.cp210x.toml"]
 ci_ids = ["CI-ESP32S3-001"]
 cd_ids = ["CD-ESP32S3-001"]
 channels = ["IF-TA-JTAG-ESP32-S3", "IF-TA-UART-ESP32-S3"]

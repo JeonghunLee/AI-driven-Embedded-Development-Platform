@@ -1,0 +1,16 @@
+{
+  "id": "20261230-054032-local-llm-0298f1",
+  "agent": "local-llm",
+  "model": "qwen3.5:4b",
+  "run_id": "20261230-054027-local-llm-413e8b",
+  "started": "2026-12-30T05:40:32+09:00",
+  "seconds": 1.8,
+  "input_tokens": 934,
+  "output_tokens": 69,
+  "who": "claude",
+  "result": "answered",
+  "what": "Analyze this test run. Answer in at most 8 lines: 1. which tests passed and failed, 2. each error or warning with its line of the log, 3. the most likely reason, or 'nothing unusual'. Use only what is",
+  "source": "~/workspace/result/BD-ESP32/20261230-053606-PL-ESP32-Check/run-001-test-CT-JTAG-001.log, lines 1-26",
+  "server": "Server-JH",
+  "log": "20261230-054032-local-llm-0298f1.log"
+}

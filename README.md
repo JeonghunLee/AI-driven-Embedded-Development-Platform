@@ -27,13 +27,14 @@ The versions before. Only the files of `mcp/configs` are kept, because the pipel
 
 | Version | Used until | Take it |
 |---|---|---|
-| 2 | [20261230-030324](docs/tests/Server-JH/settings-history/20261230-030324) | `lnxdev-cli config --restore Server-JH --version 2 --write` |
-| 3 | [20261229-161156](docs/tests/Server-JH/settings-history/20261229-161156) | `lnxdev-cli config --restore Server-JH --version 3 --write` |
+| 2 | [20261230-054056](docs/tests/Server-JH/settings-history/20261230-054056) | `lnxdev-cli config --restore Server-JH --version 2 --write` |
+| 3 | [20261230-030324](docs/tests/Server-JH/settings-history/20261230-030324) | `lnxdev-cli config --restore Server-JH --version 3 --write` |
 
 ## Results
 
 | Job | Server | CT_ID or DV_ID | Test Pipeline | Board | Result | Failed runs |
 |---|---|---|---|---|---|---|
+| [20261230-054034-PL-Sim-ESP32](docs/tests/Server-JH/20261230-054034-PL-Sim-ESP32.md) | Server-JH | - | PL-Sim-ESP32 | MOCK BD-Sim-ESP32 | **passed** | 0 of 1 |
 | [20261230-030825-PL-ESP32-Full](docs/tests/Server-JH/20261230-030825-PL-ESP32-Full.md) | Server-JH | - | PL-ESP32-Full | HIL BD-ESP32 | **passed** | 0 of 1 |
 | [20261230-030516-HW-RTL-FIFO-001](docs/tests/Server-JH/20261230-030516-HW-RTL-FIFO-001.md) | Server-JH | DV-RTL-002,DV-RTL-003,DV-RTL-004,DV-RTL-005 | - | MOCK | **passed** | 0 of 1 |
 | [20261230-030444-CI-ESP32-002-CD-ESP32-002](docs/tests/Server-JH/20261230-030444-CI-ESP32-002-CD-ESP32-002.md) | Server-JH | - | CI-ESP32-002-CD-ESP32-002 | MOCK BD-Sim-ESP32 | **passed** | 0 of 1 |
@@ -133,6 +134,5 @@ The versions before. Only the files of `mcp/configs` are kept, because the pipel
 | [20261228-074436-board-test](docs/tests/Server-JH/20261228-074436-board-test.md) | Server-JH | CT-FTDI-006 | - | HIL ft2232 | **passed** | 0 of 3 |
 | [20261228-074415-board-test](docs/tests/Server-JH/20261228-074415-board-test.md) | Server-JH | CT-FTDI-005 | - | HIL ft2232 | **passed** | 0 of 3 |
 | [20261228-074343-board-test](docs/tests/Server-JH/20261228-074343-board-test.md) | Server-JH | CT-FTDI-004 | - | HIL ft2232 | **passed** | 0 of 3 |
-| [20261228-074322-board-test](docs/tests/Server-JH/20261228-074322-board-test.md) | Server-JH | CT-FTDI-003 | - | HIL ft2232 | **passed** | 0 of 3 |
 
-The latest 100 of 477 reports. All are in `docs/tests`.
+The latest 100 of 478 reports. All are in `docs/tests`.

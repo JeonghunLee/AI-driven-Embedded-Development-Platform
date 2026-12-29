@@ -1,8 +1,8 @@
 {
   "server": "Server-JH",
   "former_names": "",
-  "version": "v0.25.1 + 13 commits (53ecc9d4)",
-  "updated": "2026-12-30 03:09",
+  "version": "v0.25.1 + 19 commits (01a6adb4)",
+  "updated": "2026-12-30 05:40",
   "system": [
     [
       "OS",
@@ -26,7 +26,7 @@
     ],
     [
       "Disk",
-      "1007 GiB, 875 GiB free"
+      "1007 GiB, 878 GiB free"
     ],
     [
       "GPU",
@@ -44,7 +44,7 @@
   "software": [
     [
       "Version of this software",
-      "v0.25.1 + 13 commits (53ecc9d4)"
+      "v0.25.1 + 19 commits (01a6adb4)"
     ],
     [
       "Tests from GitHub issues",
@@ -343,7 +343,7 @@
     [
       "Signals",
       "gtkwave",
-      "3.3.116",
+      "-",
       "Installed"
     ],
     [
@@ -379,8 +379,60 @@
   ],
   "local_llm": [
     [
+      "Ollama",
+      "Version 0.40.26, on this server"
+    ],
+    [
+      "Installed models",
+      "qwen2.5:3b, qwen3.5:4b"
+    ],
+    [
+      "Model",
+      "qwen3.5:4b"
+    ],
+    [
+      "Speed",
+      "59 tokens per second"
+    ],
+    [
+      "Time to load",
+      "10 s"
+    ],
+    [
+      "Context",
+      "8192 tokens"
+    ],
+    [
+      "Graphics card",
+      "NVIDIA GeForce RTX 2060, 6 GB"
+    ],
+    [
+      "NVIDIA driver",
+      "621.47"
+    ],
+    [
+      "CUDA of the driver",
+      "13.5, the newest that it can run"
+    ],
+    [
+      "CUDA in Ollama",
+      "12, 13: it brings its own, so no CUDA Toolkit is needed"
+    ],
+    [
+      "CUDA in use",
+      "12"
+    ],
+    [
+      "Compute capability",
+      "7.5, the generation of the graphics card"
+    ],
+    [
       "Uses the GPU",
-      "Not checked yet: lnxdev-cli model --check"
+      "YES, all of the model is in the graphics card"
+    ],
+    [
+      "Checked",
+      "2026-12-30 05:17"
     ]
   ],
   "interfaces": [
@@ -403,7 +455,7 @@
       "BD-ESP32",
       "ft2232",
       "115200 baud",
-      "Connected"
+      "Not connected"
     ],
     [
       "USB-JTAG or SWD",
@@ -415,8 +467,15 @@
     [
       "USB-UART",
       "BD-ESP32-S3",
-      "serial port",
-      "115200 baud, flash with esptool",
+      "cp210x",
+      "115200 baud",
+      "Connected"
+    ],
+    [
+      "USB-JTAG or SWD",
+      "BD-ESP32-S3",
+      "cp210x",
+      "OpenOCD",
       "Connected"
     ],
     [
@@ -463,10 +522,10 @@
     [
       "wifi-sniffer",
       "ESP32-S3 that listens to the Wi-Fi of the board on ESP32-S3-DevKitC-1",
-      "BD-ESP32-S3",
+      "NoBoard",
       "303a:4001",
       "-",
-      "Connected"
+      "Not connected"
     ]
   ],
   "settings": [
@@ -647,7 +706,7 @@
     [
       "Board: BD-ESP32-S3",
       "equipments",
-      "cp210x, wifi-sniffer",
+      "cp210x",
       "Connected through these; they are locked together"
     ],
     [
@@ -1244,31 +1303,31 @@
       "CT-SNIFFER-001",
       "Receive Wi-Fi frames through USB: complete, in the order of time, and only of the chosen channel",
       "Yes",
-      "Yes"
+      "No: no board has IF-TA-UART"
     ],
     [
       "CT-SNIFFER-002",
       "Hear the target board, and measure how strong its signal is",
       "Yes",
-      "Yes"
+      "No: no board has IF-TA-UART"
     ],
     [
       "CT-SNIFFER-003",
       "The target board sends a frame again when nobody answers, and never one that is for everyone",
       "Yes",
-      "Yes"
+      "No: no board has IF-TA-UART"
     ],
     [
       "CT-SNIFFER-004",
       "A recording has only the frames of the target board, without content and without other addresses",
       "Yes",
-      "Yes"
+      "No: no board has IF-TA-UART"
     ],
     [
       "CT-SNIFFER-005",
       "Read the recording of the target board with Wireshark: no damaged frame, only this sender, and as many repeated frames as the server has counted",
       "Yes",
-      "Yes"
+      "No: no board has IF-TA-UART"
     ],
     [
       "CT-SOFTCORE-001",
