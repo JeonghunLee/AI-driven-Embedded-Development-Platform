@@ -103,6 +103,9 @@ class Monitor:
                     self._event(f"device {one.device}", f"{one.id} is back: {one.place}")
                     del self._dead[name]
                     self._new[name] = time.monotonic() + NEW_SECONDS
+                elif one.place and before and one.place != before:  # gone and back between two looks: its port can have another number
+                    self._event(f"device {one.device}", f"{one.id} is back: {one.place}, before {before}")
+                    self._new[name] = time.monotonic() + NEW_SECONDS
                 elif one.place and not before and self._looked:
                     self._event(f"device {one.device}", f"{one.id} is new: {one.place}")
                     self._new[name] = time.monotonic() + NEW_SECONDS

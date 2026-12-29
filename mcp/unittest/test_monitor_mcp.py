@@ -169,3 +169,7 @@ def test_a_channel_is_new_until_its_sub_mcp_has_taken_it(settings, monkeypatch):
     assert phases() == ["missing", "idle"]
     found[0] = first  # connected again
     assert phases() == ["new", "idle"]
+    monitor.take_events()
+    found[1] = replace(second, place="USB 1-2, ttyUSB1")  # gone and back so fast that nobody has seen it missing
+    assert phases() == ["new", "new"]
+    assert [event["text"] for event in monitor.take_events()] == ["IF-TA-UART-2 is back: USB 1-2, ttyUSB1, before USB 1-2"]

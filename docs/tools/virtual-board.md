@@ -60,7 +60,7 @@ flowchart LR
 | **1. QEMU** | A processor with its memory and UART | Firmware and Linux on one board | `BD-`, `CT-` | **Works** |
 | **2. Renode** | A whole board with its sensors and buses, or several boards | Firmware that talks to I2C or SPI chips, and boards that talk to each other | `BD-`, `CT-` | **Planned** |
 | **3. Verilator** | The logic of an FPGA, in Verilog | Large designs: it is much faster than Icarus Verilog | `HW-RTL-`, `DV-RTL-` | **Planned** |
-| **4. SystemC** | A chip that does not exist yet, as a model in C++ | Trying an architecture before its RTL is written | `HW-RTL-`, `DV-RTL-` | **Planned** |
+| **4. SystemC** | A chip that does not exist yet, as a model in C++ | Trying an architecture before its RTL is written | Not decided yet | **Planned** |
 
 Small logic is simulated today with **Icarus Verilog** and cocotb: [RTL Verification](../hardware/rtl-verification.md).
 
