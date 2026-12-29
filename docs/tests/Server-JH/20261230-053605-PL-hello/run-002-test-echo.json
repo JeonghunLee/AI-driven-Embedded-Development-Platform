@@ -1,0 +1,13 @@
+{
+  "run_id": "20261230-053605-PL-hello",
+  "server": "Server-JH",
+  "started": "2026-12-30T05:36:43+09:00",
+  "step": "test.echo",
+  "status": "passed",
+  "seconds": 0.0,
+  "values": {},
+  "tests": {},
+  "failure": "",
+  "issues": [],
+  "log": "run-002-test-echo.log"
+}
