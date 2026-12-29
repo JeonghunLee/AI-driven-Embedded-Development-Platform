@@ -1,0 +1,247 @@
+The Main MCP is running.
+test/board-test in ~/workspace/mcp/pytest, CT-PROFILE-* hil on BD-ESP32: test, BD-ESP32, since 2026-12-29T22:35:49+00:00, RUN_ID 20261230-073131-CT-PROFILE-all, run-003 of 10, test.mock, running for 9 s
+BD-ESP32: test, CT-PROFILE-*, since 2026-12-29T22:35:49+00:00, RUN_ID 20261230-073131-CT-PROFILE-all, running for 9 s
+test/board-test in ~/workspace/mcp/pytest, CT-TOOL-* hil on BD-ESP32-S3: test, BD-ESP32-S3, since 2026-12-29T22:35:55+00:00, RUN_ID 20261230-073555-CT-TOOL-all, run-001 of 3, test.mock, running for 3 s
+BD-ESP32-S3: test, CT-TOOL-*, since 2026-12-29T22:35:55+00:00, RUN_ID 20261230-073555-CT-TOOL-all, running for 3 s
+pipeline/PL-PCB-Check in ~/workspace/mcp/pytest: pipeline, NoBoard, since 2026-12-29T22:35:55+00:00, RUN_ID 20261230-073555-PL-PCB-Check, run-001, test.diagram, running for 3 s
+pipeline/PL-Network-Speed in ~/workspace/mcp/pytest: pipeline, NoBoard, since 2026-12-29T22:35:55+00:00, RUN_ID 20261230-073555-PL-Network-Speed, run-001 of 3, test.start, running for 3 s
+pipeline/PL-server-check in ~/workspace/target_projects/hello: pipeline, NoBoard, since 2026-12-29T22:35:55+00:00, RUN_ID 20261230-073555-PL-server-check, run-001, test.main-mcp, running for 3 s
+pipeline/PL-FPGA-Check in ~/workspace/mcp/pytest: pipeline, NoBoard, since 2026-12-29T22:35:55+00:00, RUN_ID 20261230-073555-PL-FPGA-Check, run-001, test.logic, running for 3 s
+pipeline/PL-C-Profile in ~/workspace/mcp/pipeline_runner/PL-C-Check/src: pipeline, NoBoard, since 2026-12-29T22:35:55+00:00, RUN_ID 20261230-073555-PL-C-Profile, run-001, test.heap, running for 3 s
+project/~/workspace/mcp/pipeline_runner/PL-C-Check/src: pipeline, PL-C-Profile, since 2026-12-29T22:35:55+00:00, RUN_ID 20261230-073555-PL-C-Profile, running for 3 s
+BD-Sim-1: local LLM for claude, Run pipeline PL-Crash-Report in ~/workspace/target_projects/hello, since 2026-12-29T22:35:56+00:00, RUN_ID 20261230-073556-PL-Crash-Report, running for 2 s
+pipeline/PL-Crash-Report in ~/workspace/target_projects/hello: pipeline, BD-Sim-1, since 2026-12-29T22:35:57+00:00, RUN_ID 20261230-073556-PL-Crash-Report, run-001, pause of 1 s before test.where, running for 1 s
+project/~/workspace/target_projects/hello: pipeline, PL-Crash-Report, since 2026-12-29T22:35:57+00:00, RUN_ID 20261230-073556-PL-Crash-Report, running for 1 s
+BD-Sim-ESP32: local LLM for codex, Run pipeline PL-Sim-ESP32 in ~/workspace/target_projects/esp32, since 2026-12-29T22:35:56+00:00, RUN_ID 20261230-073556-PL-Sim-ESP32, running for 2 s
+pipeline/PL-Sim-ESP32 in ~/workspace/target_projects/esp32: pipeline, BD-Sim-ESP32, since 2026-12-29T22:35:57+00:00, RUN_ID 20261230-073556-PL-Sim-ESP32, run-001, build.CI-ESP32-002.environment, running for 1 s
+id/CI-ESP32-002: pipeline, PL-Sim-ESP32, since 2026-12-29T22:35:57+00:00, RUN_ID 20261230-073556-PL-Sim-ESP32, running for 1 s
+project/~/workspace/target_projects/esp32#build-sim: pipeline, PL-Sim-ESP32, since 2026-12-29T22:35:57+00:00, RUN_ID 20261230-073556-PL-Sim-ESP32, running for 1 s
+project/~/workspace/target_projects/esp32: pipeline, PL-Sim-ESP32, since 2026-12-29T22:35:57+00:00, RUN_ID 20261230-073556-PL-Sim-ESP32, running for 1 s
+pipeline/PL-C-Check in ~/workspace/mcp/pipeline_runner/PL-C-Check/src: pipeline, NoBoard, since 2026-12-29T22:35:58+00:00, running for 0 s
+
+Latest results:
+  passed  PL-Firmware-Size, NoBoard: 0 of 1 runs failed, ~/workspace/result/NoBoard/20261230-073555-PL-Firmware-Size
+  passed  board-test, HIL BD-ESP32-S3: 0 of 10 runs failed, ~/workspace/result/BD-ESP32-S3/20261230-073400-CT-UART-003
+  passed  board-test, HIL BD-ESP32: 0 of 2 runs failed, ~/workspace/result/BD-ESP32/20261230-073132-CT-FTDI-all
+  passed  board-test, HIL BD-ESP32: 0 of 2 runs failed, ~/workspace/result/BD-ESP32/20261230-073131-CT-JTAG-all
+  passed  CI-ESP32-002, NoBoard: 0 of 1 runs failed, ~/workspace/result/BD-Sim-ESP32/20261230-073352-CI-ESP32-002
+
+Main MCP: used
+Channels: 24 in all: 13 idle, 11 busy. UART 3 HIL (2 busy), 3 MOCK (2 busy); JTAG 2 HIL (2 busy); SCOPE 2 HIL, 1 MOCK (1 busy); WAVE 2 HIL; LOGIC 1 HIL, 1 MOCK (1 busy); PATTERN 1 HIL; GPIO 1 HIL, 1 MOCK (1 busy); SPI 1 HIL; I2C 1 HIL; SUPPLY 2 HIL, 1 MOCK (1 busy); METER 1 MOCK (1 busy)
+
+Queue, the next job first:
+  1. test: CT-ESP32-*
+     IDs        BD-ESP32
+     channels   IF-TA-JTAG-ESP32-0403:6010-A, IF-TA-UART-ESP32-0403:6010-B
+     - waits for  IF-TA-JTAG-ESP32-0403:6010-A, used by RUN_ID 20261230-073131-CT-PROFILE-all
+     - waits for  IF-TA-UART-ESP32-0403:6010-B, used by RUN_ID 20261230-073131-CT-PROFILE-all
+     starts     not known: too few earlier runs; waiting for 1 min 41 s
+  2. test: CT-TOOL-*
+     IDs        BD-ESP32
+     channels   IF-TA-JTAG-ESP32-0403:6010-A, IF-TA-UART-ESP32-0403:6010-B
+     - waits for  IF-TA-JTAG-ESP32-0403:6010-A, used by RUN_ID 20261230-073131-CT-PROFILE-all
+     - waits for  IF-TA-UART-ESP32-0403:6010-B, used by RUN_ID 20261230-073131-CT-PROFILE-all
+     starts     not known: too few earlier runs; waiting for 1 min 1 s
+  3. test: CT-FTDI-*
+     IDs        BD-ESP32
+     channels   IF-TA-JTAG-ESP32-0403:6010-A, IF-TA-UART-ESP32-0403:6010-B
+     - waits for  IF-TA-JTAG-ESP32-0403:6010-A, used by RUN_ID 20261230-073131-CT-PROFILE-all
+     - waits for  IF-TA-UART-ESP32-0403:6010-B, used by RUN_ID 20261230-073131-CT-PROFILE-all
+     starts     not known: too few earlier runs; waiting for 10 s
+  4. pipeline: PL-C-Check
+     IDs        none: only a device
+     channels   none
+     - waits for  project/~/workspace/mcp/pipeline_runner/PL-C-Check/src, used by RUN_ID 20261230-073555-PL-C-Profile
+     starts     not known: too few earlier runs; waiting for 4 s
+  5. local LLM for codex: Run pipeline PL-UART-Stress in ~/workspace/target_projects/hello, RUN_ID 20261230-073556-PL-UART-Stress
+     IDs        PL-UART-Stress, BD-Sim-1
+     channels   IF-MO-UART-Sim-1
+     - waits for  IF-MO-UART-Sim-1, used by RUN_ID 20261230-073556-PL-Crash-Report
+     starts     not known: too few earlier runs; waiting for 3 s
+
+Sub MCPs:
+  used      Build MCP
+            job       pipeline/PL-PCB-Check in ~/workspace/mcp/pytest
+            RUN_ID    20261230-073555-PL-PCB-Check
+            step      run-001, test.diagram
+            time      running for 3 s
+            job       pipeline/PL-Network-Speed in ~/workspace/mcp/pytest
+            RUN_ID    20261230-073555-PL-Network-Speed
+            step      run-001 of 3, test.start
+            time      running for 3 s
+            job       pipeline/PL-server-check in ~/workspace/target_projects/hello
+            RUN_ID    20261230-073555-PL-server-check
+            step      run-001, test.main-mcp
+            time      running for 3 s
+            job       pipeline/PL-FPGA-Check in ~/workspace/mcp/pytest
+            RUN_ID    20261230-073555-PL-FPGA-Check
+            step      run-001, test.logic
+            time      running for 3 s
+            job       pipeline/PL-C-Profile in ~/workspace/mcp/pipeline_runner/PL-C-Check/src
+            RUN_ID    20261230-073555-PL-C-Profile
+            step      run-001, test.heap
+            time      running for 3 s
+            job       pipeline/PL-Crash-Report in ~/workspace/target_projects/hello
+            RUN_ID    20261230-073556-PL-Crash-Report
+            step      run-001, pause of 1 s before test.where
+            time      running for 1 s
+            job       pipeline/PL-Sim-ESP32 in ~/workspace/target_projects/esp32
+            RUN_ID    20261230-073556-PL-Sim-ESP32
+            step      run-001, build.CI-ESP32-002.environment
+            time      running for 1 s
+            CI        CI-ESP32-002 for BD-Sim-ESP32
+            process   running for 2 min 6 s
+  idle      Profiling MCP
+  used      Debug MCP
+            job       pipeline/PL-server-check in ~/workspace/target_projects/hello
+            RUN_ID    20261230-073555-PL-server-check
+            step      run-001, test.main-mcp
+            time      running for 3 s
+            job       pipeline/PL-Crash-Report in ~/workspace/target_projects/hello
+            RUN_ID    20261230-073556-PL-Crash-Report
+            step      run-001, pause of 1 s before test.where
+            time      running for 1 s
+            job       pipeline/PL-Sim-ESP32 in ~/workspace/target_projects/esp32
+            RUN_ID    20261230-073556-PL-Sim-ESP32
+            step      run-001, build.CI-ESP32-002.environment
+            time      running for 1 s
+  busy      Target Board MCP BD-Sim-1
+            job       pipeline/PL-Crash-Report in ~/workspace/target_projects/hello
+            RUN_ID    20261230-073556-PL-Crash-Report
+            step      run-001, pause of 1 s before test.where
+            time      running for 1 s
+            - busy:    IF-MO-UART-Sim-1                   MOCK  qemu-mps2-an385
+            waiting   1. local LLM for codex: Run pipeline PL-UART-Stress in ~/workspace/target_projects/hello, RUN_ID 20261230-073556-PL-UART-Stress, for BD-Sim-1, since 07:35:56, waiting for 2 s
+  busy      Target Board MCP BD-Sim-ESP32 (same hardware as mock)
+            job       pipeline/PL-Sim-ESP32 in ~/workspace/target_projects/esp32
+            RUN_ID    20261230-073556-PL-Sim-ESP32
+            step      run-001, build.CI-ESP32-002.environment
+            time      running for 1 s
+            - busy:    IF-MO-UART-Sim-ESP32               MOCK  qemu-esp32
+            event     2026-12-30 07:26:10 qemu-system-xtensa is not installed. Run lnxdev-cli install esp-idf on the server.
+            event     2026-12-30 07:26:30 works again
+  busy      Target Board MCP BD-ESP32 (same hardware as ft2232)
+            job       test/board-test in ~/workspace/mcp/pytest, CT-PROFILE-* hil on BD-ESP32
+            RUN_ID    20261230-073131-CT-PROFILE-all
+            step      run-003 of 10, test.mock
+            time      running for 9 s
+            job       test/board-test in ~/workspace/mcp/pytest, CT-FTDI-* hil on BD-ESP32
+            time      running for 0 s
+            - busy:    IF-TA-UART-ESP32-0403:6010-B       HIL   USB 1-1:1.1, 0403:6010, ttyUSB0
+            - busy:    IF-TA-JTAG-ESP32-0403:6010-A       HIL   USB 1-1:1.0, 0403:6010
+            event     2026-12-30 07:33:35 IF-TA-UART-ESP32-0403:6010-B is back: USB 1-1:1.1, 0403:6010, ttyUSB0
+            event     2026-12-30 07:35:48 IF-TA-UART-ESP32-0403:6010-B has died: USB 1-1:1.1, 0403:6010, ttyUSB0 is gone
+            event     2026-12-30 07:35:50 IF-TA-UART-ESP32-0403:6010-B is back: USB 1-1:1.1, 0403:6010, ttyUSB0
+            waiting   1. test: CT-ESP32-*, for BD-ESP32, since 07:34:18, waiting for 1 min 40 s
+            waiting   2. test: CT-TOOL-*, for BD-ESP32, since 07:34:58, waiting for 1 min
+            waiting   3. test: CT-FTDI-*, for BD-ESP32, since 07:35:49, waiting for 9 s
+  busy      Target Board MCP BD-ESP32-S3 (same hardware as cp210x)
+            job       test/board-test in ~/workspace/mcp/pytest, CT-TOOL-* hil on BD-ESP32-S3
+            RUN_ID    20261230-073555-CT-TOOL-all
+            step      run-001 of 3, test.mock
+            time      running for 3 s
+            - busy:    IF-TA-UART-ESP32-S3-10c4:ea60      HIL   USB 1-3:1.0, 10c4:ea60, ttyUSB2
+            - busy:    IF-TA-JTAG-ESP32-S3                HIL   the debug probe of its OpenOCD file
+            event     2026-12-30 07:26:10 openocd-esp32 is not installed. Run lnxdev-cli install esp-idf on the server.
+            event     2026-12-30 07:26:30 works again
+  idle      Target Board MCP BD-Sim-Linux
+            - idle:    IF-MO-UART-Sim-Linux               MOCK  qemu-arm64-linux
+  busy      Equipment MCP cp210x (same hardware as BD-ESP32-S3)
+            job       test/board-test in ~/workspace/mcp/pytest, CT-TOOL-* hil on BD-ESP32-S3
+            RUN_ID    20261230-073555-CT-TOOL-all
+            step      run-001 of 3, test.mock
+            time      running for 3 s
+            capacity  1 in all, 0 free: A IF-TA-UART-ESP32-S3
+            usb       1-3, 10c4:ea60, ttyUSB2
+  idle      Equipment MCP digilent
+            - idle:    IF-EQ-SCOPE-DIGILENT-1-0403:6014   HIL   USB 1-2:1.0, 0403:6014
+            - idle:    IF-EQ-SCOPE-DIGILENT-2-0403:6014   HIL   USB 1-2:1.0, 0403:6014
+            - idle:    IF-EQ-WAVE-DIGILENT-1-0403:6014    HIL   USB 1-2:1.0, 0403:6014
+            - idle:    IF-EQ-WAVE-DIGILENT-2-0403:6014    HIL   USB 1-2:1.0, 0403:6014
+            - idle:    IF-EQ-LOGIC-DIGILENT-0403:6014     HIL   USB 1-2:1.0, 0403:6014
+            - idle:    IF-EQ-PATTERN-DIGILENT-0403:6014   HIL   USB 1-2:1.0, 0403:6014
+            - idle:    IF-EQ-GPIO-DIGILENT-0403:6014      HIL   USB 1-2:1.0, 0403:6014
+            - idle:    IF-EQ-UART-DIGILENT-0403:6014      HIL   USB 1-2:1.0, 0403:6014
+            - idle:    IF-EQ-SPI-DIGILENT-0403:6014       HIL   USB 1-2:1.0, 0403:6014
+            - idle:    IF-EQ-I2C-DIGILENT-0403:6014       HIL   USB 1-2:1.0, 0403:6014
+            - idle:    IF-EQ-SUPPLY-DIGILENT-1-0403:6014  HIL   USB 1-2:1.0, 0403:6014
+            - idle:    IF-EQ-SUPPLY-DIGILENT-2-0403:6014  HIL   USB 1-2:1.0, 0403:6014
+  busy      Equipment MCP ft2232 (same hardware as BD-ESP32)
+            job       test/board-test in ~/workspace/mcp/pytest, CT-PROFILE-* hil on BD-ESP32
+            RUN_ID    20261230-073131-CT-PROFILE-all
+            step      run-003 of 10, test.mock
+            time      running for 9 s
+            job       test/board-test in ~/workspace/mcp/pytest, CT-FTDI-* hil on BD-ESP32
+            time      running for 0 s
+            capacity  2 in all, 0 free: A IF-TA-JTAG-ESP32, B IF-TA-UART-ESP32
+            usb       1-1, 0403:6010, ttyUSB0
+            event     2026-12-30 07:33:31 IF-EQ-UART-ft2232-0403:6010-B is new: USB 1-1:1.1, 0403:6010
+            event     2026-12-30 07:33:34 IF-EQ-UART-ft2232-0403:6010-B is new: USB 1-1:1.1, 0403:6010
+            event     2026-12-30 07:35:48 IF-EQ-UART-ft2232-0403:6010-B is new: USB 1-1:1.1, 0403:6010
+            waiting   1. test: CT-ESP32-*, for BD-ESP32, since 07:34:18, waiting for 1 min 40 s
+            waiting   2. test: CT-TOOL-*, for BD-ESP32, since 07:34:58, waiting for 1 min 1 s
+            waiting   3. test: CT-FTDI-*, for BD-ESP32, since 07:35:49, waiting for 9 s
+  busy      Equipment MCP mock (same hardware as BD-Sim-ESP32)
+            job       pipeline/PL-Sim-ESP32 in ~/workspace/target_projects/esp32
+            RUN_ID    20261230-073556-PL-Sim-ESP32
+            step      run-001, build.CI-ESP32-002.environment
+            time      running for 1 s
+            - busy:    IF-MO-SUPPLY-MOCK                  MOCK  simulated
+            - busy:    IF-MO-LOGIC-MOCK                   MOCK  simulated
+            - busy:    IF-MO-SCOPE-MOCK                   MOCK  simulated
+            - busy:    IF-MO-GPIO-MOCK                    MOCK  simulated
+            - busy:    IF-MO-METER-MOCK                   MOCK  simulated
+  idle      Mock tests
+            capacity  12 at the same time, 12 free
+  busy      Project mcp/pipeline_runner/PL-C-Check/src
+            job       pipeline: PL-C-Profile
+            RUN_ID    20261230-073555-PL-C-Profile
+            time      running for 3 s
+            waiting   1. pipeline: PL-C-Check, for the project src, since 07:35:55, waiting for 4 s
+  busy      Project target_projects/esp32
+            job       pipeline: PL-Sim-ESP32
+            RUN_ID    20261230-073556-PL-Sim-ESP32
+            time      running for 1 s
+  idle      Project target_projects/esp32#build-board
+  idle      Project target_projects/esp32#build-s3
+  busy      Project target_projects/esp32#build-sim
+            job       pipeline: PL-Sim-ESP32
+            RUN_ID    20261230-073556-PL-Sim-ESP32
+            time      running for 1 s
+  busy      Project target_projects/hello
+            job       pipeline: PL-Crash-Report
+            RUN_ID    20261230-073556-PL-Crash-Report
+            time      running for 1 s
+  idle      Project target_projects/linux-arm64
+  idle      Docker MCP
+            in Docker 1 running: 0 for builds, 1 for host tools, 0 others; 0 stopped
+            process   running for 9 min 50 s
+  idle      CLI MCP
+  busy      Local LLM MCP
+            job       codex: Run pipeline PL-PCB-Check in ~/workspace/mcp/pytest
+            RUN_ID    20261230-073555-PL-PCB-Check
+            step      running
+            job       claude: Run pipeline PL-Network-Speed 3 times in ~/workspace/mcp/pytest
+            RUN_ID    20261230-073555-PL-Network-Speed
+            step      running
+            job       codex: Run pipeline PL-server-check in ~/workspace/target_projects/hello
+            RUN_ID    20261230-073555-PL-server-check
+            step      running
+            job       claude: Run pipeline PL-FPGA-Check in ~/workspace/mcp/pytest
+            RUN_ID    20261230-073555-PL-FPGA-Check
+            step      running
+            job       claude: Run pipeline PL-C-Check 3 times in ~/workspace/mcp/pipeline_runner/PL-C-Check/src
+            RUN_ID    20261230-073555-PL-C-Check
+            step      running
+            job       codex: Run pipeline PL-Sim-ESP32 in ~/workspace/target_projects/esp32
+            RUN_ID    20261230-073556-PL-Sim-ESP32
+            step      running, uses IF-MO-UART-Sim-ESP32
+            job       codex: Run pipeline PL-UART-Stress in ~/workspace/target_projects/hello
+            RUN_ID    20261230-073556-PL-UART-Stress
+            step      running, waits for IF-MO-UART-Sim-1
+            process   running for 8 min 56 s
+  idle      Monitor MCP
+            process   running for 9 min 50 s
+            event     2026-12-30 07:33:32 Settings: IF-EQ-UART-ft2232-0403:6010-B has died: USB 1-1:1.1, 0403:6010 is gone
+            event     2026-12-30 07:33:35 Settings: IF-EQ-UART-ft2232-0403:6010-B has died: USB 1-1:1.1, 0403:6010 is gone
+            event     2026-12-30 07:35:50 Settings: IF-EQ-UART-ft2232-0403:6010-B has died: USB 1-1:1.1, 0403:6010 is gone
