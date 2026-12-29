@@ -1,0 +1,35 @@
+CT-PROFILE-IPERF3-002, mock: PASS after 2.023 s, ended 2026-12-30 07:27:30
+What it checks: Measure with iperf3 how many packets of UDP are lost at 50 Mbit/s inside the server
+Board: NoBoard
+Tools: iperf3
+
+--- Steps of the test ---
+PASS The speed is kept
+PASS At most 1 % is lost
+
+--- Values ---
+mbit_per_s = 49.95561392803293
+lost_percent = 0
+jitter_ms = 0.05722158700876053
+
+--- What iperf3 has found ---
+until   0.2 s:      49.8 Mbit/s
+until   0.4 s:      50.0 Mbit/s
+until   0.6 s:      50.0 Mbit/s
+until   0.8 s:      50.0 Mbit/s
+until   1.0 s:      50.0 Mbit/s
+until   1.2 s:      50.0 Mbit/s
+until   1.4 s:      50.1 Mbit/s
+until   1.6 s:      50.0 Mbit/s
+until   1.8 s:      50.0 Mbit/s
+until   2.0 s:      49.9 Mbit/s
+in all: 50.0 Mbit/s, 0 packets sent again, 0% lost, 0.057 ms jitter
+
+--- What happened, in seconds since the start of the test ---
+    0.001 s  Iperf.connect() (22.3 ms)
+    0.002 s  program: iperf3 -s -B <address> -p 48623 --forceflush
+    0.024 s  Iperf.udp(megabits=50, seconds=2) -> Speed(bits_per_second=4.99556e+07, repeated=0, lost_percent=0, jitter_ms=0.0572216, times=10 entries [0.200109, 0.400075, 0.600093, ...], parts=10 entries [4.97841e+07, 4.99935e+07, 4.99805e+07, ...]) (2022.4 ms)
+    0.024 s  program: iperf3 -c <address> -p 48623 -t 2 -i 0.2 -J -u -b 50M
+    2.046 s  step: PASS The speed is kept
+    2.046 s  step: PASS At most 1 % is lost
+    2.047 s  Iperf.disconnect() (1.3 ms)

@@ -1,0 +1,7 @@
+CT-PROFILE-CYCLICTEST-001, mock: SKIP after 0 s, ended 2026-12-30 07:27:21
+What it checks: Measure with cyclictest how late Linux wakes up a program that has to run every millisecond
+Board: NoBoard
+Tools: cyclictest
+
+--- Why it was skipped ---
+Skipped: cyclictest needs a permission: echo "$USER - rtprio 80" | sudo tee /etc/security/limits.d/lnxdev.conf, then restart the server

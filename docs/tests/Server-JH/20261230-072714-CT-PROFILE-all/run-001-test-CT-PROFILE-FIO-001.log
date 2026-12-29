@@ -1,0 +1,26 @@
+CT-PROFILE-FIO-001, mock: PASS after 4.695 s, ended 2026-12-30 07:27:26
+What it checks: Measure with fio how fast the disk of the server writes a file, and reads small blocks at random places
+Board: NoBoard
+Tools: fio
+
+--- Steps of the test ---
+PASS Writes at least 10 MB/s
+PASS Reads at least 100 blocks per second
+
+--- Values ---
+write_mb_per_s = 1442.119516
+read_operations_per_s = 3500.249875
+read_average_us = 282.45925028600004
+read_slowest_us = 10548.614
+
+--- What fio, write with blocks of 1M, has found ---
+1442.1 MB/s, 1375 operations/s, 687 us on average, 4840 us at most
+
+--- What fio, randread with blocks of 4k, has found ---
+14.3 MB/s, 3500 operations/s, 282 us on average, 10549 us at most
+
+--- What happened, in seconds since the start of the test ---
+    0.003 s  program: fio --name=disk --filename=/var/tmp/fio-s4rmy8ct/data --size=32M --rw=write --bs=1M --direct=1 --runtime=2 --time_based --output-format=json
+    2.351 s  program: fio --name=disk --filename=/var/tmp/fio-z056dco9/data --size=32M --rw=randread --bs=4k --direct=1 --runtime=2 --time_based --output-format=json
+    4.696 s  step: PASS Writes at least 10 MB/s
+    4.696 s  step: PASS Reads at least 100 blocks per second

@@ -1,0 +1,308 @@
+{
+  "run_id": "20261230-072714-CT-PROFILE-all",
+  "server": "Server-JH",
+  "kind": "test",
+  "pipeline": "CT-PROFILE-*",
+  "test_id": "CT-PROFILE-*",
+  "fixture_mode": "mock",
+  "board": "MOCK",
+  "target_board": "NoBoard",
+  "equipment": "imitated (mock)",
+  "hw_ids": [],
+  "source": "not in Git yet",
+  "environment": {
+    "Server": "Server-JH",
+    "Server OS": "Ubuntu 24.04.3 LTS, x86_64, kernel 6.6.87.2-microsoft-standard-WSL2",
+    "Server hardware": "Intel(R) Core(TM) i7-9750H CPU @ 2.60GHz, 12 threads, 16 GiB, WSL on a Windows PC",
+    "Server software": "v0.26.0",
+    "**BOARD_ID**": "NoBoard",
+    "HW_ID": "-",
+    "Source of the board": "not in Git yet",
+    "Equipment": "imitated (mock)",
+    "Channels": "none",
+    "Fixture Mode": "mock"
+  },
+  "sec_run_interval": 0,
+  "builds": {},
+  "ci_cd": {},
+  "started": "2026-12-30T07:27:14+09:00",
+  "ended": "2026-12-30T07:27:30+09:00",
+  "total_seconds": 16.2,
+  "last_run_seconds": 16.2,
+  "statistics": {
+    "runs": 1,
+    "failed_runs": 0,
+    "failure_percent": 0.0,
+    "lowest_percent": 0,
+    "highest_percent": 79.3,
+    "failures_by_step": {}
+  },
+  "failed_steps": [],
+  "last_run": [
+    {
+      "step": "test.tests",
+      "status": "passed",
+      "seconds": 16.0,
+      "values": {},
+      "started": "2026-12-30T07:27:14+09:00",
+      "log": "run-001-test-tests.log",
+      "json": "run-001-test-tests.json",
+      "tests": [
+        "CT-PROFILE-CYCLICTEST-001",
+        "CT-PROFILE-FIO-001",
+        "CT-PROFILE-IPERF3-001",
+        "CT-PROFILE-IPERF3-002",
+        "CT-PROFILE-MASSIF-001",
+        "CT-PROFILE-PERF-001",
+        "CT-PROFILE-SYSTEMD-001",
+        "CT-PROFILE-TIME-001"
+      ]
+    }
+  ],
+  "tests": {
+    "CT-PROFILE-CYCLICTEST-001": {
+      "mode": "mock",
+      "passed": 0,
+      "failed": 0,
+      "skipped": 1,
+      "seconds": 0.0,
+      "values": {},
+      "description": "Measure with cyclictest how late Linux wakes up a program that has to run every millisecond",
+      "category": "timing",
+      "fixture_id": "",
+      "picture": "How often each delay was seen. A narrow peak on the left is good. Single points far to the right are rare long delays: they decide whether a deadline can be missed.",
+      "sources": "",
+      "why": "",
+      "measured": "",
+      "terms": {},
+      "hw_ids": [],
+      "log": "run-001-test-CT-PROFILE-CYCLICTEST-001.log",
+      "json": "run-001-test-CT-PROFILE-CYCLICTEST-001.json"
+    },
+    "CT-PROFILE-FIO-001": {
+      "mode": "mock",
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 4.695,
+      "values": {
+        "write_mb_per_s": [
+          1442.119516,
+          1442.119516,
+          1442.119516
+        ],
+        "read_operations_per_s": [
+          3500.249875,
+          3500.249875,
+          3500.249875
+        ],
+        "read_average_us": [
+          282.45925028600004,
+          282.45925028600004,
+          282.45925028600004
+        ],
+        "read_slowest_us": [
+          10548.614,
+          10548.614,
+          10548.614
+        ]
+      },
+      "description": "Measure with fio how fast the disk of the server writes a file, and reads small blocks at random places",
+      "category": "timing",
+      "fixture_id": "",
+      "picture": "",
+      "sources": "",
+      "why": "",
+      "measured": "",
+      "terms": {},
+      "hw_ids": [],
+      "log": "run-001-test-CT-PROFILE-FIO-001.log",
+      "json": "run-001-test-CT-PROFILE-FIO-001.json"
+    },
+    "CT-PROFILE-IPERF3-001": {
+      "mode": "mock",
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 2.013,
+      "values": {
+        "mbit_per_s": [
+          4079.1572535985606,
+          4079.1572535985606,
+          4079.1572535985606
+        ],
+        "repeated_packets": [
+          0,
+          0,
+          0
+        ]
+      },
+      "description": "Measure with iperf3 how fast TCP is inside the server",
+      "category": "timing",
+      "fixture_id": "",
+      "picture": "Above, one bar for the speed in each part of the time, from 0; the green line is the average. Bars of the same height are good. A short bar means that the sender had to wait, for example because the processor was busy or packets were lost. Below, each point is the change to the bar before in percent: near 0 is steady.",
+      "sources": "",
+      "why": "",
+      "measured": "",
+      "terms": {},
+      "hw_ids": [],
+      "log": "run-001-test-CT-PROFILE-IPERF3-001.log",
+      "json": "run-001-test-CT-PROFILE-IPERF3-001.json"
+    },
+    "CT-PROFILE-IPERF3-002": {
+      "mode": "mock",
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 2.023,
+      "values": {
+        "mbit_per_s": [
+          49.95561392803293,
+          49.95561392803293,
+          49.95561392803293
+        ],
+        "lost_percent": [
+          0,
+          0,
+          0
+        ],
+        "jitter_ms": [
+          0.05722158700876053,
+          0.05722158700876053,
+          0.05722158700876053
+        ]
+      },
+      "description": "Measure with iperf3 how many packets of UDP are lost at 50 Mbit/s inside the server",
+      "category": "communication",
+      "fixture_id": "",
+      "picture": "",
+      "sources": "",
+      "why": "",
+      "measured": "",
+      "terms": {},
+      "hw_ids": [],
+      "log": "run-001-test-CT-PROFILE-IPERF3-002.log",
+      "json": "run-001-test-CT-PROFILE-IPERF3-002.json"
+    },
+    "CT-PROFILE-MASSIF-001": {
+      "mode": "mock",
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 0.004,
+      "values": {
+        "heap_bytes": [
+          5400.0,
+          5400.0,
+          5400.0
+        ],
+        "heap_with_mistake_bytes": [
+          1005400.0,
+          1005400.0,
+          1005400.0
+        ]
+      },
+      "description": "Measure with massif the memory of a C program that talks to the UART: one megabyte more is found",
+      "category": "functional",
+      "fixture_id": "FIXTURE-021",
+      "picture": "",
+      "sources": "",
+      "why": "",
+      "measured": "",
+      "terms": {},
+      "hw_ids": [],
+      "log": "run-001-test-CT-PROFILE-MASSIF-001.log",
+      "json": "run-001-test-CT-PROFILE-MASSIF-001.json"
+    },
+    "CT-PROFILE-PERF-001": {
+      "mode": "mock",
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 0.01,
+      "values": {
+        "wrong_answers": [
+          0,
+          0,
+          0
+        ]
+      },
+      "description": "Find with perf the functions of the test that need the most CPU time",
+      "category": "timing",
+      "fixture_id": "FIXTURE-019",
+      "picture": "",
+      "sources": "",
+      "why": "",
+      "measured": "",
+      "terms": {},
+      "hw_ids": [],
+      "log": "run-001-test-CT-PROFILE-PERF-001.log",
+      "json": "run-001-test-CT-PROFILE-PERF-001.json"
+    },
+    "CT-PROFILE-SYSTEMD-001": {
+      "mode": "mock",
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 1.744,
+      "values": {
+        "ready_after_s": [
+          8.116615,
+          8.116615,
+          8.116615
+        ],
+        "services": [
+          35,
+          35,
+          35
+        ]
+      },
+      "description": "Show with systemd-analyze which services were slow when the server started",
+      "category": "timing",
+      "fixture_id": "",
+      "picture": "One bar for each of the slowest services, from the moment it began until it was ready. A long bar is slow. Look first at a bar where others begin only after its end: they have waited for it.",
+      "sources": "",
+      "why": "",
+      "measured": "",
+      "terms": {},
+      "hw_ids": [],
+      "log": "run-001-test-CT-PROFILE-SYSTEMD-001.log",
+      "json": "run-001-test-CT-PROFILE-SYSTEMD-001.json"
+    },
+    "CT-PROFILE-TIME-001": {
+      "mode": "mock",
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 0.001,
+      "values": {
+        "seconds": [
+          0.4,
+          0.4,
+          0.4
+        ],
+        "memory_kbytes": [
+          1800.0,
+          1800.0,
+          1800.0
+        ],
+        "waited": [
+          60.0,
+          60.0,
+          60.0
+        ]
+      },
+      "description": "Measure the time and the memory of a C program that talks to the UART",
+      "category": "timing",
+      "fixture_id": "FIXTURE-021",
+      "picture": "",
+      "sources": "",
+      "why": "",
+      "measured": "",
+      "terms": {},
+      "hw_ids": [],
+      "log": "run-001-test-CT-PROFILE-TIME-001.log",
+      "json": "run-001-test-CT-PROFILE-TIME-001.json"
+    }
+  }
+}

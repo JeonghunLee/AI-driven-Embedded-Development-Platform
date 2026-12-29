@@ -1,0 +1,31 @@
+....s...                                                                 [100%]
+PASS CT-PROFILE-SYSTEMD-001 MOCK
+  ready_after_s 8.116615
+  services 35
+  slowest systemd-tmpfiles-setup 5.2 s, landscape-client 2.1 s, containerd 0.9 s
+PASS CT-PROFILE-PERF-001 MOCK
+  wrong_answers 0
+  functions 61.50% _PyEval_EvalFrameDefault (python3.12); 20.10% read (libc.so.6)
+PASS CT-PROFILE-MASSIF-001 MOCK
+  heap_bytes 5400.0
+  heap_with_mistake_bytes 1005400.0
+PASS CT-PROFILE-TIME-001 MOCK
+  seconds 0.4
+  memory_kbytes 1800.0
+  waited 60.0
+SKIP CT-PROFILE-CYCLICTEST-001 MOCK
+PASS CT-PROFILE-FIO-001 MOCK
+  write_mb_per_s 1442.119516
+  read_operations_per_s 3500.249875
+  read_average_us 282.45925028600004
+  read_slowest_us 10548.614
+PASS CT-PROFILE-IPERF3-001 MOCK
+  mbit_per_s 4079.1572535985606
+  repeated_packets 0
+PASS CT-PROFILE-IPERF3-002 MOCK
+  mbit_per_s 49.95561392803293
+  lost_percent 0
+  jitter_ms 0.05722158700876053
+=========================== short test summary info ============================
+SKIPPED [1] test_cases/test_linux_latency.py:21: cyclictest needs a permission: echo "$USER - rtprio 80" | sudo tee /etc/security/limits.d/lnxdev.conf, then restart the server
+7 passed, 1 skipped in 10.97s
