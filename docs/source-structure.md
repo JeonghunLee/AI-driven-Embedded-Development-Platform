@@ -201,6 +201,7 @@ They are only in the repository, in `scripts/`.
 | `list_tests.py` | Writes the supported tests into the issue form and these pages |
 | `check_docs.py` | Checks that the documents agree with the source |
 | `site_pages.py` | A hook of MkDocs: old addresses lead to the new ones, no empty space below headings, and IDs in one line |
+| `make_html_site.py` | Puts the whole site into one HTML file, see [Documentation Tasks](vs-code-tasks.md#documentation-tasks) |
 | `add_results.py`, `show_results.py` | Put the test results of the DB Branches into this site; `--index` names another page for them |
 | `issue_title.py` | Title and labels of a request in an issue |
 | `issue_messages.py` | [First answer](tools/github-issue-driven-workflow.md#every-request-gets-an-answer) in an issue, and the message for a server that is off |

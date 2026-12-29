@@ -73,8 +73,9 @@ location.replace((moved[section] || "{target}") + ".html" + (section && moved[se
 
 
 def on_page_content(html: str, **_) -> str:
-    """Remove the empty line that <br/> makes below a heading, and keep an ID such as DV-DRC-001 in one line: less scrolling."""
-    html = re.sub(r"(</h[1-6]>)\s*<p><br\s*/?></p>", r"\1", html)
+    """Remove the empty lines that <br/> makes above and below a heading, and keep an ID such as DV-DRC-001 in one line: less scrolling."""
+    html = re.sub(r"(</h[1-6]>)(?:\s*<p><br\s*/?></p>)+", r"\1", html)
+    html = re.sub(r"(?:<p><br\s*/?></p>\s*)+(?=<h[1-6])", "", html)
     return re.sub(r"<code>(?=[A-Z]{2,7}-[\w*-]{1,20}</code>)", '<code class="id">', html)
 
 

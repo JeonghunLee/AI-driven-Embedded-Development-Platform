@@ -79,6 +79,13 @@
             "problemMatcher": []
         },
         {
+            "label": "Mkdocs: One HTML File",
+            "type": "shell",
+            "command": ".venv/bin/python -m mkdocs build && .venv/bin/python scripts/make_html_site.py site mkdocs-site.html",
+            "windows": { "command": ".venv/Scripts/python.exe -m mkdocs build; .venv/Scripts/python.exe scripts/make_html_site.py site mkdocs-site.html" },
+            "problemMatcher": []
+        },
+        {
             "label": "Mkdocs: Build Strict",
             "type": "shell",
             "command": ".venv/bin/python -m mkdocs build --strict",

@@ -106,6 +106,7 @@ Run them in any window, also on Windows. They need the packages of `requirements
 |---|---|
 | **`Mkdocs: Serve 8000`** | Shows this site with the [test results](tests/index.md) on <http://127.0.0.1:8000>, and shows every change at once |
 | `Mkdocs: Build Strict` | Builds the site and fails on warnings, before a commit |
+| `Mkdocs: One HTML File` | Puts the whole site into `mkdocs-site.html`, to send it to somebody: menus, search, and pictures work in it without a web server and without the internet |
 
 ## Development Tasks
 
