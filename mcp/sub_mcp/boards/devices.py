@@ -762,6 +762,12 @@ def _begin_run(device: str) -> None:
         _begin[device] = connected_uart(device).position if has_uart else 0
 
 
+def _add_to_uart_log(device: str, text: str) -> None:
+    """Add what a test has read from the port, before the output that comes now."""
+    with locks.holding(device):
+        _earlier[device] = (_earlier.get(device, "") + text)[-KEEP_LIMIT:]
+
+
 def _uart_of_run(device: str) -> str:
     """Return the output of the current run, or "" without a UART."""
     with locks.holding(device):
@@ -890,6 +896,7 @@ BOARD_ACTIONS: dict[str, Callable] = {
     "transfer": _transfer,
     "begin_run": _begin_run,
     "uart_of_run": _uart_of_run,
+    "add_to_uart_log": _add_to_uart_log,
     "test": _test,
     "diagnose": _diagnose,
     "kernel_log": _kernel_log,
@@ -1020,6 +1027,10 @@ class PipelineActions:
 
     def uart_log(self, device: str) -> str:
         return board_job(device, "uart_of_run")
+
+    def add_uart_log(self, device: str, text: str) -> None:
+        if find_device(device).serial:  # a virtual board keeps its whole output itself
+            board_job(device, "add_to_uart_log", text=text)
 
     def progress(self, config: PipelineConfig, text: str) -> None:
         locks.progress(run_name(config), text)

@@ -414,13 +414,15 @@ def test_a_test_gets_the_uart_for_its_step(powered, run, config, tmp_path):
     """Steps run one after another, so the runner must not hold the USB-UART while a test uses it."""
     code = "import re, serial, sys; path = re.search('serial = \"(/dev/pts/.*)\"', open(sys.argv[1]).read())[1]; serial.Serial(path, exclusive=True).close()"
     opens = f'command = ["{sys.executable}", "-c", """{code}""", "DIR/devices.toml"'
+    writes = "import glob; [folder] = {name.rpartition('/')[0] for name in glob.glob('DIR/result/*/*/run-001-*')}; "
+    writes += r"open(folder + '/run-001-test-CT-UART-901.log', 'w').write('CT-UART-901, hil: PASS\\n\\n--- Serial log: TX and RX ---\\n    0.100 s  RX  pong\\n\\nprinted by pytest\\n')"
     config(f"""
 [pipelines.shared]
 directory = "DIR"
 device = "board-p"
 [pipelines.shared.test]
 before = {{ power = "cycle", off_seconds = 0.1, expect = "login:", timeout_seconds = 3 }}
-own = {{ {opens}, "lnxdev-pytest"] }}
+own = {{ {opens.replace('.close()', '.close(); ' + writes)}, "lnxdev-pytest"] }}
 after = {{ power = "cycle", off_seconds = 0.1, expect = "login:", timeout_seconds = 3 }}
 other = {{ {opens}] }}
 """)
@@ -429,7 +431,11 @@ other = {{ {opens}] }}
     assert [done[f"test.{name}"]["status"] for name in ("before", "own", "after")] == ["passed"] * 3, result.stdout
     assert done["test.other"]["status"] == "failed"  # any other program is still kept out
     [log] = tmp_path.glob("result/*/*/run-001-log-uart.log")
-    assert log.read_text().count("login:") == 2  # also what came before the port was given away
+    text = log.read_text()
+    assert text.count("login:") == 2  # also what came before the port was given away
+    own = text.index("--- CT-UART-901 had the serial port")
+    assert text.index("login:") < own < text.index("RX  pong") < text.rindex("login:")  # what the test has read, at its place
+    assert "printed by pytest" not in text
 
 
 def test_a_job_waits_until_the_device_is_free():
