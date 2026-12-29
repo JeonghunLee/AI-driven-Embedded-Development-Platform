@@ -73,8 +73,8 @@ def errors_of_tests(config: PipelineConfig, script: str) -> list[str]:
         if ids and ("mode hil" in line or any(array in line for array in arrays)):
             tests = [name for one in ids for name in (known_tests() if "*" in one else [one]) if name == one or ("*" in one and name.startswith(one[:-1]))]
             found = {name: why_not(name, config.board, config.uses) for name in tests}
-            if found and all(found.values()):
-                errors.append(f"{', '.join(ids)} cannot run: {next(iter(found.values()))}")
+            if all(found.values()):  # also without any test
+                errors.append(f"{', '.join(ids)} cannot run: {next(iter(found.values()), 'there is no such test')}")
     return list(dict.fromkeys(errors))
 
 

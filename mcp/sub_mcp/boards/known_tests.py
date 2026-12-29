@@ -1,6 +1,7 @@
 """The tests in mcp/pytest, read from their files. It needs no other package, because scripts/list_tests.py uses it too."""
 
 import ast
+import copy
 import functools
 from pathlib import Path
 
@@ -61,7 +62,7 @@ def parts_of(marker: dict, fixtures: dict[str, dict], single: dict[str, dict]) -
 def read_tests(folder: Path) -> list[dict]:
     """Return the ct markers of the tests, and whether they have a hil mode, without running anything."""
     files = tuple((str(path), (stat := path.stat()).st_mtime_ns, stat.st_size) for path in sorted([*folder.glob("*.*"), *folder.glob("fixtures/*.py"), *folder.glob("test_cases/*.py")]))
-    return [dict(test) for test in _read_tests(folder, files)]
+    return copy.deepcopy(_read_tests(folder, files))
 
 
 @functools.lru_cache(maxsize=2)

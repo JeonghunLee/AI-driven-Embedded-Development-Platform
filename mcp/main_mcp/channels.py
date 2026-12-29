@@ -3,6 +3,7 @@
 They come from the settings and from each channel of the USB, so nobody writes them down. A test with "mock" makes its own while it runs.
 """
 
+import copy
 import functools
 import ipaddress
 import re
@@ -87,7 +88,7 @@ def all_channels(devices: dict[str, DeviceEntry]) -> list[Channel]:
         return _look(devices)
     if not seen:
         seen.append(_look(devices))
-    return [replace(one) for one in seen[0]]
+    return copy.deepcopy(seen[0])
 
 
 def _look(devices: dict[str, DeviceEntry]) -> list[Channel]:
