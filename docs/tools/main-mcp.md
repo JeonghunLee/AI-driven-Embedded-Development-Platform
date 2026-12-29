@@ -486,15 +486,14 @@ flowchart LR
         G["Monitor MCP <br/> checks the others"]
         K["Docker MCP <br/> images for the builds"]
         C["CLI MCP <br/> commands in a terminal"]
-        H["GitHub MCP, official <br/> issues, no board needed"]
     end
+    H["GitHub MCP <br/> reads the issues"] -->|issue| I["lnxdev-mcp-issues <br/> started by cron"] -->|request| MAIN
     MAIN --- B & P & T & D & E & L & X & G & K & C
-    SSH -->|"STDIO, issues"| H
 
     classDef entry fill:#1c7ed633,stroke:#1c7ed6,stroke-width:2px
     classDef focus fill:#f08c0033,stroke:#f08c00,stroke-width:4px,font-weight:bold
     classDef mcp fill:#7048e833,stroke:#7048e8,stroke-width:2px
-    class AG,SSH entry
+    class AG,SSH,I entry
     class MAIN focus
     class B,P,T,D,E,L,X,G,K,C,H mcp
     style Sub fill:#7048e811,stroke:#7048e8,stroke-dasharray:5 5
@@ -515,7 +514,10 @@ flowchart LR
 !!! warning "`idle` does not mean that the board answers"
     It means that nobody uses it, and that nothing is known to be missing. Only a test tells whether the firmware runs.
 
-The [GitHub MCP](sub-mcp.md#github-mcp) is in the picture, but the Main MCP has no status of it: the agent uses this Sub MCP directly, because it needs no board.
+**A GitHub issue asks the Main MCP as well.** `lnxdev-mcp-issues` reads the issue through the [GitHub MCP](sub-mcp.md#github-mcp), and requests its test from the Main MCP. So an issue waits, starts, or gets an `error` like the job of an agent.
+
+??? question "Why is the GitHub MCP on the left?"
+    It is also a Sub MCP, but it brings requests and does no job for the Main MCP, which has no status of it. An agent uses it directly only to read and write the **text** of issues: this needs no channel.
 
 ??? question "Where is the status kept?"
     --8<-- "README.md:status-place"
