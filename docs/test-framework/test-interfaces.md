@@ -49,8 +49,8 @@ Each kind of connection to a board, also those that are not ready yet:
 
 | Interface | Used for | Tests | `mock` | `hil` with a real board |
 |---|---|---|---|---|
-| **[USB-UART](../pytest-framework.md#usb-uart-of-the-target-board)** | Console and log of the board | `CT-UART-*` | **Yes** | **Yes**: echo, ticks, and start of an ESP32 |
-| **[USB-JTAG](../pytest-framework.md#usb-jtag-of-the-target-board)** | Chip number, processor, and RAM. Flash and debug go through [OpenOCD](../tools/serial-and-gdb.md#openocd) | `CT-JTAG-*` | **Yes** | **Yes**, with an ESP32 |
+| **[USB-UART](#usb-uart-of-the-target-board)** | Console and log of the board | `CT-UART-*` | **Yes** | **Yes**: echo, ticks, and start of an ESP32 |
+| **[USB-JTAG](#usb-jtag-of-the-target-board)** | Chip number, processor, and RAM. Flash and debug go through [OpenOCD](../tools/serial-and-gdb.md#openocd) | `CT-JTAG-*` | **Yes** | **Yes**, with an ESP32 |
 | **SWD** | The same for an ARM processor, with two wires | None; the steps `flash` and `--gdb` use it through [OpenOCD](../tools/serial-and-gdb.md#openocd) | - | Ready, but **not tried**: needs a Cortex-M board and a debug probe |
 | **Ethernet** | SSH, packets, and speed of a board with Linux | `CT-NETWORK-*`, `CT-GATEWAY-001` | **Yes** | `CT-NETWORK-002` is ready, but **not tried**: needs a board with Linux |
 | **USB** | Transfer data with a USB port of the board | `CT-USB-001`, `CT-BRIDGE-001` | **Yes** | Not yet: needs a board with USB |
@@ -326,6 +326,38 @@ def test_extension(fifo: FifoPort) -> None:
     fifo.write(b"\x01\x02\x03")     # to the FPGA
     answer = fifo.read(3)           # what its logic sends back
 ```
+
+### USB-JTAG of the Target Board
+
+`CT-JTAG-001` is the first test that talks to the chip of a real target board. It needs no firmware of its own and changes nothing in the flash.
+
+| Part | Name | Job |
+|---|---|---|
+| Interface | `test_interfaces/jtag/hil/hil_chip_number.py` | Reads the chip number (IDCODE) through the FT2232H |
+| Fixture | None: only USB-JTAG is used | The run locks the adapter, and with it the board |
+| Test | `CT-JTAG-001` | The chip number is valid, and the same in each of 10 reads. If a read has no answer, the result tells which one |
+
+| Rule | Reason |
+|---|---|
+| **Only the chip number is read** | The flash and the memory of the board belong to its owner |
+| No reset, no halt, and the serial port stays closed | The firmware goes on, and its output is not recorded |
+| Drives only TCK, TDI, and TMS | They are the three inputs of JTAG; every other pin stays an input |
+
+!!! warning "Permission for JTAG"
+    The channel must be for JTAG alone: `A = ["jtag"]` in `[equipment.ft2232.channels]` of `pytest.test_equipments.ftdi.toml`. It does not need `allow_outputs = true`, which would also allow the other tests to drive pins.
+
+### USB-UART of the Target Board
+
+These tests need the [test firmware](../tools/esp32.md) of the pipeline `PL-ESP32` on the board (`PL-ESP32-S3` for an ESP32-S3), and `serial` in `devices.toml`.
+
+| CT_ID | Checks | Result on 2026-12-26 |
+|---|---|---|
+| **`CT-UART-002`** | 1252 bytes with difficult patterns come back unchanged | 0 wrong |
+| `CT-UART-003` | One tick each second, and none is missing | 1001.7 ms |
+| `CT-UART-004` | After a restart through JTAG, the board prints `boot` | 320 ms at most |
+
+!!! bug "Found by these tests"
+    Opening a serial port and then switching DTR and RTS one after another **restarts an ESP32**. The tests leave both alone.
 
 ### HDMI
 

@@ -350,6 +350,37 @@ In `mock` mode, a tool returns prepared data, so the test also runs without the 
 
 <br/>
 
+### Fields of a Test
+
+Every test begins with this marker:
+
+```python
+@pytest.mark.ct(
+    test_id="CT-UART-001",
+    category="timing",
+    fixture_id="FIXTURE-001",
+    fixture_mode="mock",
+    description="Data and bit timing of a UART",
+)
+def test_uart_timing(fixture_001, ct_result): ...
+```
+
+| Field | Needed | Meaning |
+|---|---|---|
+| **`test_id`** | Yes | Unique. It selects the test, and is its name in the results |
+| `category` | Yes | `communication`, `timing`, `functional`, or `debug` |
+| `fixture_id` | If it combines two or more parts | The same number as in the names of the file and of the fixture |
+| `interface`, `equipment`, `tool`, or `profiler` | If it has a single part | The name of this part, [instead of a fixture](#a-test-without-a-fixture) |
+| `fixture_mode` | Yes | The mode without `-m` |
+| `description` | Yes | What it checks, shown in the results |
+| `outputs` | If it drives pins or a supply | What it drives; a group leaves it out in `hil`, unless the settings allow it |
+| `picture` | If it saves a picture | What it shows, how it looks when all is right, and where to look otherwise. It is in the result page and in the answer to an issue |
+| `terms` | If its words need an explanation | Names from `mcp/pytest/terms.py`, for example `["Impedance", "FR4"]`; the result page explains them |
+| `why` | If the reason is not obvious | Why this is tested, and what goes wrong without it |
+| `measured` | If it has values | What each value means |
+| `sources` | If it uses a design or data of others | Links to the original pages, as in `DV-SIM-010`. They are in the result page and in the answer to an issue |
+| `wiring` | If it needs wires | Which ones; a group leaves it out in `hil` |
+
 ### A Test Without a Fixture
 
 With a single function there is nothing to combine. Name the part in the marker instead of `fixture_id`, and call the file `test_<name>.py`:
