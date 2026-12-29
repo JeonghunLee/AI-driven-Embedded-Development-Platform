@@ -97,9 +97,9 @@ Install it on the **Host**, your PC with Windows or Linux, **not on the server**
 !!! info "Official guides"
     [Claude Code](https://code.claude.com/docs/en/setup) · [Codex](https://github.com/openai/codex) for other systems, accounts, and problems during installation.
 
-### VS Code Extensions (Host)
+### Host VS Code Setup
 
-Install them in **VS Code Host** (your PC). They add a chat panel next to your files, and the agent reaches the server through SSH:
+Install these extensions in **VS Code Host** (your PC). They add a chat panel next to your files, and the agent reaches the server through SSH:
 
 | Agent | Extension | Command |
 |---|---|---|
