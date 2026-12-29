@@ -178,6 +178,9 @@ In VS Code it is the task `Local LLM: Check`. Use it after the installation, aft
 | `Installed models`, `Model` | What Ollama has, and the model of the settings |
 | `Speed`, `Time to load`, `Context` | Measured with this answer |
 | `Graphics card` | Its name and memory, if this Linux sees it |
+| `NVIDIA driver`, `CUDA of the driver` | Its version, and the newest CUDA that it can run |
+| `CUDA in Ollama`, **`CUDA in use`** | Ollama brings its own CUDA, usually several versions, and takes one at its start |
+| `Compute capability` | The generation of the graphics card, for example 7.5 for Turing |
 | **`Uses the GPU`** | **`YES`**, `ONLY 61 %`, or `NO`, see [Check GPU](#check-gpu) |
 | `To do` | Only without `YES`: the cause, and the command that helps |
 
@@ -209,6 +212,11 @@ To look yourself:
 ollama ps       # PROCESSOR must say 100% GPU; only while a model is loaded
 nvidia-smi      # the graphics card, its driver, and its memory
 ```
+
+??? info "CUDA: the two versions are not the same thing"
+    **CUDA** is how a program calculates with a graphics card of NVIDIA. The version of the **driver** is only the limit: a driver with 13.5 also runs programs for CUDA 12. The version **in use** comes with Ollama. So you install only the driver, and no CUDA Toolkit.
+
+    On Server-JH with an RTX 2060, the part for CUDA 13 of Ollama 0.40.26 has stopped at its first calculation, and the part for CUDA 12 works, with 50 to 55 tokens per second. The processor alone reaches 8 (2026-12-29).
 
 ??? question "Why does it not use the GPU?"
     | Cause | How the check sees it | What helps; **bold** is done by `--fix` |

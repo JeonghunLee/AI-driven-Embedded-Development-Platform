@@ -152,6 +152,39 @@ def _cuda_card() -> tuple[str, float] | None:
     return None
 
 
+def _driver() -> list[list[str]]:
+    """Return the version of the NVIDIA driver, and the newest CUDA that it can run."""
+    for library in ("libnvidia-ml.so.1", str(WSL_CUDA.with_name("libnvidia-ml.so.1"))):
+        with suppress(OSError, AttributeError):
+            nvidia = ctypes.CDLL(library)
+            driver, cuda = ctypes.create_string_buffer(80), ctypes.c_int()
+            if not any((nvidia.nvmlInit_v2(), nvidia.nvmlSystemGetDriverVersion(driver, 80), nvidia.nvmlSystemGetCudaDriverVersion(ctypes.byref(cuda)))):
+                newest = f"{cuda.value // 1000}.{cuda.value % 1000 // 10}"
+                return [["NVIDIA driver", driver.value.decode(errors="replace")], ["CUDA of the driver", f"{newest}, the newest that it can run"]]
+    return []
+
+
+def _cuda_of_ollama(log: str, parts: Path = Path("/usr/local/lib/ollama")) -> list[list[str]]:
+    """Return which CUDA Ollama has and uses, from the line that it writes into its log at its start."""
+    rows = []
+    if found := sorted(folder.name.removeprefix("cuda_v") for folder in parts.glob("cuda_v*")):
+        rows.append(["CUDA in Ollama", f"{', '.join(found)}: it brings its own, so no CUDA Toolkit is needed"])
+    lines = [line for line in log.splitlines() if 'msg="inference compute"' in line]
+    if lines and (used := re.search(r"library=CUDA compute=([\d.]+).* libdirs=\S*cuda_v(\w+)", lines[-1])):
+        rows += [["CUDA in use", used[2]], ["Compute capability", f"{used[1]}, the generation of the graphics card"]]
+    elif lines:
+        library = re.search(r"library=(\w+)", lines[-1])
+        rows.append(["CUDA in use", f"none, Ollama calculates with: {library[1] if library else 'unknown'}"])
+    return rows
+
+
+def _log_of_ollama() -> str:
+    with suppress(OSError, subprocess.SubprocessError):
+        command = ["journalctl", "--unit", "ollama", "--boot", "--no-pager", "--output", "cat", "--grep", "inference compute", "--lines", "1"]
+        return subprocess.run(command, stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=20).stdout
+    return ""
+
+
 def gpu_memory_gb() -> tuple[str, float] | None:
     """Return the name and the memory of the largest graphics card of this computer, or None."""
     for name in NVIDIA_SMI:
@@ -353,6 +386,8 @@ def check_gpu(config: LocalLlmConfig) -> tuple[int, list[list[str]], bool]:
         rows.append(["Model", f"{config.model or 'none in server.toml'}, not installed: ollama pull {config.model or '<model>'}"])
     if card := gpu_memory_gb():
         rows.append(["Graphics card", f"{card[0]}, {card[1]:.0f} GB"])
+    if here:
+        rows += _driver() + _cuda_of_ollama(_log_of_ollama())
     if share is None:
         verdict = "Unknown, because the model gave no answer" if not reply else "Unknown, Ollama does not tell it"
     elif share == 100:

@@ -161,6 +161,7 @@ def test_fix_asks_and_removes_one_cause_after_the_other(monkeypatch, ollama, cap
     monkeypatch.setattr(models, "WSL_CUDA", tmp_path / "libcuda.so.1")
     monkeypatch.setattr(models, "ollama_version", lambda config: "Version 1.0")
     monkeypatch.setattr(models, "gpu_memory_gb", lambda: None)
+    monkeypatch.setattr(models, "_log_of_ollama", lambda: "")
     monkeypatch.setattr(models, "runs_here", lambda url: True)
     monkeypatch.setattr(models, "_has_service", lambda: True)
     monkeypatch.setattr(models, "_finds_cuda", lambda: ["sudo", "ldconfig"] in done)
@@ -173,6 +174,17 @@ def test_fix_asks_and_removes_one_cause_after_the_other(monkeypatch, ollama, cap
     restart = ["sudo", "systemctl", "restart", "ollama"]
     assert done == [["sudo", "ldconfig"], restart, ["sudo", "mkdir", "-p", str(file.parent)], ["sudo", "tee", str(file)], ["sudo", "systemctl", "daemon-reload"], restart]
     assert file.read_text() == "[Service]\nEnvironment=OLLAMA_LLM_LIBRARY=cuda_v12\n" and "YES" in output
+
+
+def test_cuda_of_ollama_is_read_from_its_log(tmp_path):
+    for name in ("cuda_v12", "cuda_v13", "vulkan"):
+        (tmp_path / name).mkdir()
+    start = 'level=INFO msg="inference compute" id=0 library='
+    cpu, cuda = f'{start}cpu compute="" libdirs=ollama', f'{start}CUDA compute=7.5 name=CUDA0 description="X" libdirs=ollama,cuda_v12 driver=13.5'
+    rows = dict(models._cuda_of_ollama(f"{cpu}\n{cuda}\n", tmp_path))
+    assert rows["CUDA in Ollama"].startswith("12, 13:") and rows["CUDA in use"] == "12" and rows["Compute capability"].startswith("7.5")
+    assert dict(models._cuda_of_ollama(f"{cuda}\n{cpu}\n", tmp_path))["CUDA in use"].endswith("cpu")  # only the latest start counts
+    assert models._cuda_of_ollama("", tmp_path / "none") == []
 
 
 def test_ollama_of_windows_is_not_on_this_server(tmp_path):
