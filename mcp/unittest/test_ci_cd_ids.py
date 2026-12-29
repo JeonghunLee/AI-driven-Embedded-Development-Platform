@@ -1,6 +1,7 @@
 """CI_ID and CD_ID: CI keeps a passed build, and CD brings exactly this build onto the board."""
 
 import json
+import os
 import shutil
 import subprocess
 import sys
@@ -178,6 +179,7 @@ def test_steps_with_ids(server, tmp_path):
         ('[CI-A-001]\nsteps = ["a true"]\nkeep = ["a"]\nenvironment = { variables = { PATH = "x" } }', "use tools"),
         ('[CI-A-001]\nsteps = ["a true"]\nkeep = ["a"]\nenvironment = { variables = { API_TOKEN = "x" } }', "looks like a secret"),
         ('[CI-A-001]\nsteps = ["a true"]\nkeep = ["a"]\nenvironment = { tools = ["/none"] }', "there is no folder /none"),
+        ('[CI-A-001]\nsteps = ["a true"]\nkeep = ["a"]\nenvironment = { docker = "../a" }', "must be a folder of target_dockers"),
         ('[CD-A-001]\nbuild = "CI-A-001"\nboard = "b"\nflash = { method = "usb" }', "must be openocd, esptool, qemu, copy"),
         ('[CD-A-001]\nbuild = "CI-A-001"\nboard = "b"\nflash = { method = "qemu", speed_khz = 9 }', 'need method = "openocd"'),
         ('[CD-A-001]\nbuild = "CI-A-001"\nboard = "b"\nflash = { method = "openocd", speed_khz = true }', "whole number"),
@@ -215,6 +217,54 @@ def test_environment_of_a_ci_id(server, tmp_path):
         write(version, more)
         [report] = server("CI-APP-001", 1)
         assert steps(report) == [("build.CI-APP-001.environment", "failed")] and reason in report["steps"][0]["failure"], report
+
+
+DOCKER = """#!/bin/sh
+echo "$@" >> "$0.log"
+case "$1" in
+    info) echo '[name=seccomp name=rootless]' ;;
+    image) cat "$0.label" 2>/dev/null ;;
+    pull) exit 1 ;;
+    build) echo "$3" | cut -d= -f2 > "$0.label" ;;
+    run)
+        while [ "$1" != "me/app:1.0" ]; do [ "$1" = --workdir ] && cd "$2"; [ "$1" = --env ] && export "$2"; shift; done
+        shift; exec "$@" ;;
+esac
+"""
+
+
+def test_a_ci_id_builds_in_docker(server, tmp_path, monkeypatch):
+    """The image is made once for each Dockerfile, sees only the project, and is kept with the build."""
+    programs = tmp_path / "programs"
+    programs.mkdir()
+    (programs / "docker").write_text(DOCKER)
+    (programs / "docker").chmod(0o755)
+    monkeypatch.setenv("PATH", f"{programs}:{os.environ['PATH']}")
+    project = tmp_path / "target_projects" / "app"
+    (project / "src").mkdir(parents=True)
+    text = (tmp_path / "devices.toml").read_text()
+    (tmp_path / "devices.toml").write_text(text.replace("[folders]\n", f'[folders]\ntarget_projects = "{tmp_path}/target_projects"\n', 1))
+    (tmp_path / "pipelines" / "ci_cd_ids.toml").write_text(
+        f'[CI-APP-001]\ndirectory = "{project}/src"\nsteps = ["build sh -c \'echo $MODE > app\'"]\nkeep = ["app"]\n'
+        '[CI-APP-001.environment]\ndocker = "app"\nvariables = { MODE = "small" }\nprograms = { bash = "" }\n'
+    )
+    [report] = server("CI-APP-001", 1)
+    assert "There is no" in report["steps"][0]["failure"]
+    folder = tmp_path / "target_dockers" / "app"
+    folder.mkdir(parents=True)
+    (folder / "Dockerfile").write_text("FROM scratch\n")
+    [report] = server("CI-APP-001", 1)
+    assert "needs a line such as: # image:" in report["steps"][0]["failure"]
+    (folder / "Dockerfile").write_text("# image: me/app:1.0\nFROM scratch\n")
+    for _ in range(2):
+        server("CI-APP-001")
+    kept = Builds(tmp_path / "result").find("CI-APP-001")
+    assert (kept / "app").read_text() == "small\n" and json.loads((kept / "build.json").read_text())["environment"]["image"] == "me/app:1.0"
+    log = (programs / "docker.log").read_text()
+    assert log.count("\nbuild ") == 1 and f"--volume {project}:{project} --workdir {project}/src" in log and "--user" not in log
+    (folder / "Dockerfile").write_text("# image: me/app:1.0\nFROM scratch\n# changed\n")
+    server("CI-APP-001")
+    assert (programs / "docker.log").read_text().count("\nbuild ") == 2
 
 
 def test_flash_settings_must_fit_the_board(server, tmp_path):

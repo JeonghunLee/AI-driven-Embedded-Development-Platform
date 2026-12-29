@@ -235,7 +235,7 @@ def problems() -> list[str]:
     found += [f"docs/tools/overview.md: the tool {name} is missing" for name in sorted(tools() - listed)]
     found += [f"docs/tools/overview.md: the tool {name} does not exist" for name in sorted(listed - tools())]
     rules = read("AGENTS.md")  # agents only follow a skill that is named there
-    found += [f"AGENTS.md: the skill {path} is missing in the table of Skills" for skill in sorted(path for folder in ("docs", "mcp", "target_projects", "target_tools", "target_reference") for path in (ROOT / folder).rglob("SKILL.md")) if f"| `{(path := skill.relative_to(ROOT).as_posix())}`" not in rules]
+    found += [f"AGENTS.md: the skill {path} is missing in the table of Skills" for skill in sorted(path for folder in ("docs", "mcp", "target_projects", "target_tools", "target_dockers", "target_reference") for path in (ROOT / folder).rglob("SKILL.md")) if f"| `{(path := skill.relative_to(ROOT).as_posix())}`" not in rules]
     names = read("docs/specification/cli-commands.md")
     return found + missing() + options() + specification() + ids_and_counts() + lists_of_the_source() + steps_of_the_pipelines() + pictures_and_examples() + [f"docs/specification/cli-commands.md: the command {name} is missing" for name in sorted(commands) if f"`{name}" not in names]
 

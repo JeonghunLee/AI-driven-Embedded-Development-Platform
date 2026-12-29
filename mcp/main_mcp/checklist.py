@@ -177,6 +177,7 @@ ITEMS = [  # the groups have the names and the order of the menu of the document
     Item("Toolchains", "cmake", "Build FastCap, a PCB tool", "cmake"),
     Item("Toolchains", "make", "Build the source of a project", "make"),
     Item("Toolchains", "arm-none-eabi-as", "Build the example firmware of the virtual board", "binutils-arm-none-eabi"),
+    Item("Toolchains", "docker", "Build a project in a container", how="lnxdev-cli install docker", needed=_installed("docker")),
     Item("Target Boards - Virtual Board", "qemu-system-arm", "Virtual Cortex-M3 board", "qemu-system-arm"),
     Item("Target Boards - Virtual Board", "Linux for ARM64", "Virtual board with Linux, for PL-Sim-Linux", how="lnxdev-cli install linux-board", find=_linux_board,
          needed=_any_device(lambda entry: entry.target == LINUX)),

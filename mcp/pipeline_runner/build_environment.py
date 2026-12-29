@@ -4,8 +4,12 @@ import os
 import re
 import shutil
 import subprocess
+from contextlib import suppress
+
+from mcp.server.mcpserver.exceptions import ToolError
 
 from main_mcp.config import CiId
+from pipeline_runner import docker_build
 
 SECONDS = 60  # idf.py needs some seconds to start
 
@@ -19,8 +23,13 @@ def variables_of(ci: CiId, environment: dict[str, str]) -> dict[str, str]:
 def check(ci: CiId, environment: dict[str, str]) -> tuple[str, dict[str, str]]:
     """Return why the build must not start, or "", and the version of each program."""
     versions, wrong = {}, []
+    if ci.environment.docker:
+        try:
+            docker_build.prepare(ci.environment.docker)
+        except ToolError as exc:
+            return str(exc), {}
     for name, wanted in ci.environment.programs.items():
-        versions[name] = found = _version(name, environment)
+        versions[name] = found = _version(name, ci, environment)
         if not found:
             wrong.append(f"{name} is missing or does not start")
         elif wanted and not re.search(rf"(?<![\d.]){re.escape(wanted)}(?!\d)", found):
@@ -30,24 +39,34 @@ def check(ci: CiId, environment: dict[str, str]) -> tuple[str, dict[str, str]]:
 
 def describe(ci: CiId, versions: dict[str, str]) -> dict:
     """Return what is kept in build.json."""
-    return {"toolchain": ci.environment.toolchain, "programs": versions, "variables": ci.environment.variables}
+    kept = {"toolchain": ci.environment.toolchain, "programs": versions, "variables": ci.environment.variables}
+    if ci.environment.docker:
+        with suppress(ToolError):  # without a Dockerfile, the check has already failed
+            kept["image"] = docker_build.image_of(ci.environment.docker)
+    return kept
 
 
 def as_text(environment: dict) -> str:
     lines = [f"Toolchain: {environment['toolchain']}"] if environment.get("toolchain") else []
+    lines += [f"Docker image: {environment['image']}"] if environment.get("image") else []
     lines += [f"Program: {name}: {version or 'missing'}" for name, version in environment.get("programs", {}).items()]
     lines += [f"Variable: {name}={value}" for name, value in environment.get("variables", {}).items()]
     return "".join(f"{line}\n" for line in lines)
 
 
-def _version(name: str, environment: dict[str, str]) -> str:
+def _version(name: str, ci: CiId, environment: dict[str, str]) -> str:
     """Return the first line that has a number, or ""."""
-    if not (program := shutil.which(name, path=environment["PATH"])):
+    command, container = [shutil.which(name, path=environment["PATH"]) or "", "--version"], ""
+    if ci.environment.docker:
+        command, container = docker_build.command(ci.environment.docker, ci.directory, ci.environment.variables, [name, "--version"])
+    if not command[0]:
         return ""
     try:
-        done = subprocess.run([program, "--version"], env=environment, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+        done = subprocess.run(command, env=environment, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
                               text=True, errors="replace", timeout=SECONDS)  # fmt: skip
     except (OSError, subprocess.TimeoutExpired):
+        if container:
+            docker_build.remove(container)
         return ""
     lines = [" ".join(line.split()) for line in done.stdout.splitlines() if re.search(r"\d", line)]
     return lines[0][:200] if done.returncode == 0 and lines else ""

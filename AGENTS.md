@@ -92,6 +92,7 @@ A skill is a file `SKILL.md`: the steps and rules for one kind of work. It start
 | `make-test`: how to make a test with its `CT_ID` or `DV_ID` | make or change a test or a fixture in `mcp/pytest/` | `mcp/pytest/SKILL.md`; on a server `~/workspace/mcp/pytest/SKILL.md` |
 | `make-project`: how to add the source of a board | add or change a project in `target_projects/` | `target_projects/SKILL.md`; on a server `~/workspace/target_projects/SKILL.md` |
 | `make-toolchain`: how to add a cross compiler | add a compiler or SDK, or change a file in `target_tools/` | `target_tools/SKILL.md`; on a server `~/workspace/target_tools/SKILL.md` |
+| `make-docker`: how to build a project in Docker | add or change a Dockerfile in `target_dockers/` | `target_dockers/SKILL.md`; on a server `~/workspace/target_dockers/SKILL.md` |
 | `use-reference`: how to use the designs of other companies | read, copy, or add a design in `target_reference/` | `target_reference/SKILL.md`; on a server `~/workspace/target_reference/SKILL.md` |
 | `write-docs`: how to write a page of the site | add, change, rename, or split a page in `docs/` | `docs/SKILL.md`; only in this repository |
 
@@ -177,6 +178,9 @@ The projects for the target boards are in `target_projects/`, one folder for eac
 │   ├── SKILL.md               # skill for AI agents
 │   ├── <PROJECT>.toml         # the paths of those that this project uses, here or outside, such as in /opt
 │   └── esp-idf/               # one folder for each that is installed here
+├── target_dockers/            # Dockerfiles: a CI_ID with docker = "<PROJECT>" builds in this container
+│   ├── SKILL.md               # skill for AI agents
+│   └── <PROJECT>/Dockerfile   # its first line names the image on Docker Hub
 ├── target_reference/          # designs of other companies to compare with, and to start an own board from; read only
 │   ├── SKILL.md               # skill for AI agents
 │   ├── AM62A7/                # SK-AM62A-LP of TI; SOURCE.txt has its address

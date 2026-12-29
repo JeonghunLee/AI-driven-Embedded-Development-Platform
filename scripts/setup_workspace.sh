@@ -47,7 +47,7 @@ done
 # lnxdev-cli install runs these scripts later. They find their files as in the repository.
 rm -rf "$installed/setup"
 mkdir -p "$installed"/setup/{scripts,mcp/pytest/test_tools}
-cp "$root"/scripts/setup_{esp_idf,pcb_tools,wifi_sniffer,github_ssh}.sh "$installed/setup/scripts/"
+cp "$root"/scripts/setup_{esp_idf,docker,pcb_tools,wifi_sniffer,github_ssh}.sh "$installed/setup/scripts/"
 cp "$root/scripts/setup_linux_board.py" "$installed/setup/scripts/"
 cp "$root/requirements-pcb.txt" "$installed/setup/"
 cp "$root/mcp/pytest/test_tools/boards.py" "$installed/setup/mcp/pytest/test_tools/"
@@ -159,10 +159,15 @@ for name in wifisniffer linux-arm64; do  # the same: they run on a board, so the
 done
 cp "$root/target_reference/README.md" "$workspace/target_reference/"
 mkdir -p "$workspace/target_tools"  # the cross compilers, and for each project a file with their paths
-for name in mcp target_projects target_tools target_reference; do cp "$root/$name/SKILL.md" "$workspace/$name/"; done  # how agents use them
+mkdir -p "$workspace/target_dockers"  # the Dockerfiles of the projects that are built in a container
+for name in mcp target_projects target_tools target_dockers target_reference; do cp "$root/$name/SKILL.md" "$workspace/$name/"; done  # how agents use them
 for file in "$root"/target_tools/*.toml; do
     target="$workspace/target_tools/${file##*/}"
     [[ -e "$target" || ! -d "$workspace/target_projects/$(basename "$file" .toml)" ]] || cp "$file" "$target"
+done
+for folder in "$root"/target_dockers/*/; do  # yours is never replaced
+    target="$workspace/target_dockers/$(basename "$folder")"
+    [[ -e "$target" ]] || cp -r "$folder" "$target"
 done
 if ! grep -qE '^target_projects *=' "$workspace/mcp/configs/server.toml" 2>/dev/null; then
     echo "   This server has one project. For several, see Several Projects in the manual: target_projects in [folders] of server.toml."

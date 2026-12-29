@@ -25,7 +25,7 @@ from typing import Literal, Protocol
 from mcp.server.mcpserver.exceptions import ToolError
 
 from main_mcp.config import FIXTURE_MODES, PAUSES, TEST_ID, CiId, Environment, PipelineConfig, PipelineStep, check_flash, find_cd, find_ci, parse_script_step, sec_pause_in_run, tests_folder
-from pipeline_runner import build_environment
+from pipeline_runner import build_environment, docker_build
 from pipeline_runner.builds import Builds
 from pipeline_runner.result_folders import STEP_FILE, run_file, run_files
 from pipeline_runner.results import ResultFolder
@@ -506,11 +506,20 @@ class Run:
                 step = parse_script_step(self.config, "build", name, entry)
                 report = self._add_step("build", f"{ci_id}.{name}")
                 if self._pause(report, step.sec_pause_in_run + (0 if number else pause)):
-                    self._step(report, lambda log: self._command(report, step, log, ci.directory, environment), step.values)
+                    self._step(report, lambda log: self._ci_command(ci, report, step, log, environment), step.values)
                 yield report
             report = self._add_step("build", f"{ci_id}.keep")
             self._device_step(report, lambda: self._keep_build(builds, ci, source, built_with))
             yield report
+
+    def _ci_command(self, ci: CiId, report: StepReport, step: PipelineStep, log: Path, environment: dict[str, str]) -> str:
+        if not ci.environment.docker:
+            return self._command(report, step, log, ci.directory, environment)
+        command, container = docker_build.command(ci.environment.docker, ci.directory, ci.environment.variables, step.command)
+        failure = self._command(report, replace(step, command=command), log, ci.directory, environment)
+        if failure:
+            docker_build.remove(container)
+        return failure
 
     @staticmethod
     def _check_environment(ci: CiId, environment: dict[str, str], built_with: dict) -> tuple[str, str]:

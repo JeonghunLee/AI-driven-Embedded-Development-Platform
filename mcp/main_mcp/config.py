@@ -201,6 +201,7 @@ class Environment:
     programs: dict[str, str] = field(default_factory=dict)  # what the version must contain; "" for any
     variables: dict[str, str] = field(default_factory=dict)  # environment variables for the steps
     tools: list[Path] = field(default_factory=list)  # searched for programs first
+    docker: Path | None = None  # the folder in target_dockers whose image has all programs
 
 
 @dataclass
@@ -758,7 +759,7 @@ def _id_table(where: str, entry: object, texts: tuple[str, ...], lists: tuple[st
 
 def _parse_environment(where: str, entry: dict, folders: dict[str, str]) -> Environment:
     where = f"environment of {where}"
-    entry = _id_table(where, entry, ("toolchain",), ("tools",), ("programs", "variables"))
+    entry = _id_table(where, entry, ("toolchain", "docker"), ("tools",), ("programs", "variables"))
     programs, variables = entry.get("programs", {}), entry.get("variables", {})
     if not all(re.fullmatch(r"[A-Za-z0-9_][\w.+-]*", name) and isinstance(version, str) for name, version in programs.items()):
         raise ToolError(f'programs in {where} must look like {{ "idf.py" = "v6.1.1", make = "" }}: names, and what the version must contain.')
@@ -770,7 +771,11 @@ def _parse_environment(where: str, entry: dict, folders: dict[str, str]) -> Envi
     tools = [Path(_expand(tool, folders, f"tools in {where}")).expanduser() for tool in entry.get("tools", [])]
     if missing := [str(tool) for tool in tools if not (tool.is_absolute() and tool.is_dir())]:
         raise ToolError(f"tools in {where}: there is no folder {', '.join(missing)}.")
-    return Environment(entry.get("toolchain", ""), programs, {name: _expand(value, folders, f"{name} in {where}") for name, value in variables.items()}, tools)
+    docker = entry.get("docker") or None
+    if docker and (tools or not DEVICE_NAME.fullmatch(docker) or "target_projects" not in folders):
+        raise ToolError(f'docker in {where} must be a folder of target_dockers, such as docker = "esp32", and goes without tools: the image has all programs.')
+    folder = Path(folders["target_projects"]).expanduser().with_name("target_dockers") / docker if docker else None
+    return Environment(entry.get("toolchain", ""), programs, {name: _expand(value, folders, f"{name} in {where}") for name, value in variables.items()}, tools, folder)
 
 
 def _parse_flash(where: str, entry: dict) -> FlashSettings:
@@ -836,7 +841,7 @@ def _parse_ci(where: str, name: str, entry: object, common: dict, folders: dict[
     if same := {"environment", "keep"} & {step for step, _ in steps}:
         raise ToolError(f"{where} cannot have a step {min(same)}: the runner has its own step with this name.")
     environment = _parse_environment(where, entry.get("environment", {}), folders)
-    environment.tools += _project_tools(directory, folders)
+    environment.tools += [] if environment.docker else _project_tools(directory, folders)
     return CiId(name, entry.get("description", ""), directory, steps, firmware, keep, environment)
 
 

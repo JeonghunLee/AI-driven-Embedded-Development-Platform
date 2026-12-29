@@ -81,6 +81,26 @@ toolchain = "ESP-IDF 6.1.1"
 programs = { "idf.py" = "v6.1.1" }  # lnxdev-cli install esp-idf
 variables = { IDF_TARGET = "esp32" }
 
+[CI-ESP32-003]
+description = "Firmware of the virtual ESP32, built in Docker"
+directory = "{target_projects}/esp32"
+steps = [
+    "defaults bash -c '[ build-docker/sdkconfig -nt sdkconfig.defaults ] || rm -f build-docker/sdkconfig'",
+    "build --timeout 900 idf.py -B build-docker -D SDKCONFIG=build-docker/sdkconfig build",
+]
+firmware = "build-docker/esp32_test.elf"
+keep = [
+    "build-docker/flasher_args.json",
+    "build-docker/*.bin",
+    "build-docker/bootloader/bootloader.bin",
+    "build-docker/partition_table/partition-table.bin",
+]
+[CI-ESP32-003.environment]
+toolchain = "ESP-IDF 6.1.1"
+docker = "esp32"  # target_dockers/esp32/Dockerfile
+programs = { "idf.py" = "v6.1.1" }
+variables = { IDF_TARGET = "esp32" }
+
 [CI-ESP32S3-001]
 description = "Firmware of the real ESP32-S3"
 directory = "{target_projects}/esp32"
@@ -150,5 +170,14 @@ build = "CI-ESP32-002"
 board = "BD-Sim-ESP32"
 steps = ["boot --expect boot --timeout 30"]
 [CD-ESP32-002.flash]
+method = "qemu"
+chip = "esp32"
+
+[CD-ESP32-003]
+description = "Firmware from Docker onto the virtual ESP32"
+build = "CI-ESP32-003"
+board = "BD-Sim-ESP32"
+steps = ["boot --expect boot --timeout 30"]
+[CD-ESP32-003.flash]
 method = "qemu"
 chip = "esp32"
