@@ -24,7 +24,7 @@ from typing import Literal, Protocol
 
 from mcp.server.mcpserver.exceptions import ToolError
 
-from main_mcp.config import FIXTURE_MODES, TEST_ID, CiId, Environment, PipelineConfig, PipelineStep, check_flash, find_cd, find_ci, parse_script_step, sec_pause_in_run, tests_folder
+from main_mcp.config import FIXTURE_MODES, PAUSES, TEST_ID, CiId, Environment, PipelineConfig, PipelineStep, check_flash, find_cd, find_ci, parse_script_step, sec_pause_in_run, tests_folder
 from pipeline_runner import build_environment
 from pipeline_runner.builds import Builds
 from pipeline_runner.result_folders import STEP_FILE, run_file, run_files
@@ -383,7 +383,7 @@ class Run:
         else:
             stage = {"build": "build", "deploy": "deploy", "flash": "deploy"}.get(name, "test")
         pause = sec_pause_in_run(f"{name} of {config.name}.sh", entry)
-        flash = (stage, name) == ("deploy", "flash") and not entry.keys() - {"sec_pause_in_run"}
+        flash = (stage, name) == ("deploy", "flash") and not entry.keys() - PAUSES
         if message["check"]:
             stage = "check"
         if entry.keys() & {"ci", "cd"}:
@@ -452,7 +452,7 @@ class Run:
     def _id_step(self, message: dict) -> dict:
         """Do all steps of a CI_ID or CD_ID. Each one is in the report, with the ID in its name."""
         entry = message["entry"]
-        if message["check"] or len(entry.keys() - {"sec_pause_in_run"}) != 1:
+        if message["check"] or len(entry.keys() - PAUSES) != 1:
             raise ToolError("--ci and --cd need no other options, and are not possible in on_failure.")
         pause = sec_pause_in_run(f"{message['name']} of {self.config.name}.sh", entry)
         steps = self._do_ci(entry["ci"], pause, message["environment"]) if "ci" in entry else self._do_cd(entry["cd"], pause, message["environment"])

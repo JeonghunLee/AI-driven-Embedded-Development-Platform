@@ -308,7 +308,7 @@ A step has a name and does one thing. A name can tell its stage, such as `build.
 | **`--measure INSTRUMENT`**, `--channels 1,2` | `measure`, `channels`, see [Measure in a Step](#measure-in-a-step) |
 | **`--spi INSTRUMENT`**, **`--i2c INSTRUMENT`** | `spi`, `i2c`, with `address`, `read`, and `hertz`, see [Send on SPI and I2C](#send-on-spi-and-i2c) |
 | `--profile`, `--timeout`, `--off-seconds` | `profile_seconds`, `timeout_seconds`, `off_seconds` |
-| **`--pause SECONDS`**, for every step | `sec_pause_in_run`, see [Pause in Run and Run Interval](#pause-in-run-and-run-interval) |
+| **`--pause SECONDS`** or **`--pause-ms MILLISECONDS`**, for every step | `sec_pause_in_run` or `msec_pause_in_run`, see [Pause in Run and Run Interval](#pause-in-run-and-run-interval) |
 | `--with TOOL`, before a command: `perf`, `memcheck`, `helgrind`, `massif`, `callgrind`, `gprof`, `uftrace`, `strace`, `ltrace`, `gdb`, `time`, `vmstat`, `pidstat`, `iostat`, `tcpdump`, `usbmon`, `ftrace`, `bpftrace`, `lttng`. `bpftrace=FILE.bt` runs [your own eBPF program](../test-framework/profiler.md#your-own-ebpf-program) | `profiler`, see [Test Tools](../test-framework/test-tools.md) and [Profilers](../test-framework/profiler.md) |
 | `--min NAME=NUMBER`, `--max NAME=NUMBER` | `values` |
 
@@ -376,28 +376,46 @@ With `--continuous`, only run 1 builds and flashes. The others only test. The ne
 
 An instrument is one more row. The step `measure` uses both devices at the same time. The steps themselves still run one after another.
 
-Without a pause, `measure` starts as soon as `boot` has passed. **The time between them is `sec_pause_in_run` of the step `measure`.** In the script of a pipeline, `--pause` sets it:
+Without a pause, `measure` starts as soon as `boot` has passed. **The time between them is a setting of the step `measure`**, in seconds or in milliseconds:
+
+| Variable | In the script of a pipeline | Unit | Example |
+|---|---|---|---|
+| **`sec_pause_in_run`** | `--pause 3` | Seconds, also `0.5` | A supply that has to settle, a network that comes up |
+| **`msec_pause_in_run`** | `--pause-ms 300` | Whole milliseconds | A short time after the board is ready |
+
+Use only one of them for a step: with both, the pipeline does not start, and says so.
 
 ```bash
-step boot    --expect "Ready"                             # ends when the board prints it
-step measure --pause 3 --measure digilent --channels 1 \
-             --min volts=3.2 --max volts=3.4              # sec_pause_in_run = 3: starts 3 seconds later
+# boot ends when the board prints "Ready"
+step boot    --expect "Ready"
+# sec_pause_in_run = 3: starts 3 seconds after boot
+step measure --pause 3 --measure digilent --channels 1 --min volts=3.2
+# msec_pause_in_run = 300: starts 300 ms after measure
+step again   --pause-ms 300 --measure digilent --channels 1 --min volts=3.2
 ```
 
-In the [older format](#steps-in-devicestoml), it has its own name:
+In the [older format](#steps-in-devicestoml), they have their own names:
 
 ```toml
-measure = { measure = "digilent", channels = ["1"], values = { volts = { min = 3.2, max = 3.4 } }, sec_pause_in_run = 3 }
+[pipelines.PL-A.test.measure]
+measure = "digilent"
+channels = ["1"]
+values = { volts = { min = 3.2 } }
+sec_pause_in_run = 3        # or msec_pause_in_run = 300
 ```
 
 | Wait for | Use | When |
 |---|---|---|
 | **A text of the board** | `--expect "Ready"` of `boot`, and no pause | The board says when it is ready. This is the best: never too short, and never longer than needed |
-| **A fixed time** | `sec_pause_in_run` of `measure`: `--pause 3` | Nothing tells when the value is stable, such as a voltage, a current, or a temperature |
+| **A fixed time** | `sec_pause_in_run` or `msec_pause_in_run` of `measure` | Nothing tells when the value is stable, such as a voltage, a current, or a temperature |
 | **Both** | As in the example | The board is ready, but the value needs a moment more |
 
-!!! note "The pause is not exact to the millisecond"
-    It begins when `boot` has ended, and opening the instrument takes a moment more. To measure how long the board needs to start, use [`CT-BENCH-003`](../test-framework/test-equipment.md#bench-tests): the instrument records from before power on.
+!!! warning "Milliseconds are the shortest time, not the exact one"
+    | Pause that was set | Real time between two steps |
+    |---|---|
+    | `--pause-ms 300` | **332 to 403 ms**, in 5 runs on Server-JH on 2026-12-29 |
+
+    The pause is never shorter. Starting the next step takes about 30 to 100 ms more, and opening an instrument comes on top. So a pause of 5 ms makes no difference. To measure how long the board needs to start, use [`CT-BENCH-003`](../test-framework/test-equipment.md#bench-tests): the instrument records from before power on.
 
 #### Two Pipelines at Once
 
@@ -410,7 +428,7 @@ measure = { measure = "digilent", channels = ["1"], values = { volts = { min = 3
     |---|---|---|
     | Where | Before **one step** | Between **two runs** |
     | For what | The board needs time inside a run, for example until its power is stable or its network is up | The board or an adapter needs time to recover before everything starts again |
-    | Setting | **`sec_pause_in_run`** of the step: `--pause 2` | `sec_run_interval = 10` in `PL-<name>.toml`, or for all in `pipeline_runner.toml` |
+    | Setting | **`sec_pause_in_run`** or **`msec_pause_in_run`** of the step: `--pause 2`, `--pause-ms 300` | `sec_run_interval = 10` in `PL-<name>.toml`, or for all in `pipeline_runner.toml` |
     | Only once, at the start | - | `-i 10` of `lnxdev-cli run`, `sec_run_interval` of `delegate_work`, or the label `interval:10` |
     | Default | `0`: the next step starts at once | `0`: the next run starts at once |
 
@@ -468,7 +486,7 @@ test = { boot = { expect = "tick" } }
 
 Only output that arrives **during the run** counts for `expect`. What the board printed before, for example in an earlier run, does not let a test pass.
 
-Every step can set `sec_pause_in_run`, the time to wait before it, and `timeout_seconds`. The default is 600 for a `command`, 60 for an `ssh_command`, and 10 for the others.
+Every step can set `sec_pause_in_run` or `msec_pause_in_run`, the time to wait before it, and `timeout_seconds`. The default is 600 for a `command`, 60 for an `ssh_command`, and 10 for the others.
 
 A `command`, `uart_command`, `ssh_command`, or `power` step can also check numbers with `values`:
 

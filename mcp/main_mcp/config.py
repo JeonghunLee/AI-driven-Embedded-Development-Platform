@@ -166,6 +166,7 @@ def is_board(entry: DeviceEntry) -> bool:
     return has_connection(entry) or bool(entry.equipments)
 
 
+PAUSES = {"sec_pause_in_run", "msec_pause_in_run"}  # the pause before a step, in seconds or in milliseconds; only one of them
 OLD_PAUSE = "pause_seconds"  # name of sec_pause_in_run until 0.20.0; settings on a server can still have it
 MOST_INTERVAL = 600  # seconds between two runs, in which the board can stay locked
 
@@ -1090,7 +1091,14 @@ def parse_script_step(config: PipelineConfig, stage: str, name: str, entry: dict
 
 
 def sec_pause_in_run(where: str, entry: dict) -> float:
-    """Return how long the runner waits before a step."""
+    """Return how long the runner waits before a step, always in seconds, also if the setting has milliseconds."""
+    if "msec_pause_in_run" in entry:
+        if entry.keys() & {"sec_pause_in_run", OLD_PAUSE}:
+            raise ToolError(f"{where} has sec_pause_in_run and msec_pause_in_run: use only one of them.")
+        milliseconds = entry["msec_pause_in_run"]
+        if type(milliseconds) not in (int, float) or milliseconds != int(milliseconds) or not 0 <= milliseconds <= 86_400_000:
+            raise ToolError(f"msec_pause_in_run of {where} must be a whole number of milliseconds from 0.")
+        return milliseconds / 1000
     seconds = entry.get("sec_pause_in_run", entry.get(OLD_PAUSE, 0))
     if type(seconds) not in (int, float) or not 0 <= seconds <= 86400:
         raise ToolError(f"sec_pause_in_run of {where} must be a number of seconds from 0.")
@@ -1108,7 +1116,7 @@ def _parse_step(where: str, name: str, entry: object) -> PipelineStep:
         raise ToolError(f"Invalid name of {where}.")
     if not isinstance(entry, dict):
         raise ToolError(f'{where} must be a table such as {{ command = ["make"] }}.')
-    if unknown := entry.keys() - {OLD_PAUSE, *(field.name for field in fields(PipelineStep))} | entry.keys() & {"name"}:
+    if unknown := entry.keys() - {OLD_PAUSE, *PAUSES, *(field.name for field in fields(PipelineStep))} | entry.keys() & {"name"}:
         raise ToolError(f"Unknown setting in {where}: {', '.join(sorted(unknown))}.")
     for key in ("command", "gdb", "uart_command", "ssh_command", "uses", "channels"):
         value = entry.get(key, [])

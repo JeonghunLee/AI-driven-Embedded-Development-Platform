@@ -34,13 +34,13 @@ step <name> --spi INSTRUMENT --channels D0,D1,D2,D3 --send "9f 00 00 00" [--expe
 step <name> --i2c INSTRUMENT --channels D4,D5 --address 0x68 [--send "75"] [--read 1] [--expect "68"]
                                           write and read on I2C; the pins are SCL and SDA
                                           both: --hertz NUMBER of the clock, default 100000
-Also: --pause SECONDS before the step, --timeout SECONDS, --off-seconds SECONDS,
+Also: --pause SECONDS or --pause-ms MILLISECONDS before the step, --timeout SECONDS, --off-seconds SECONDS,
       --min NAME=NUMBER, --max NAME=NUMBER"""
 
 TEXTS = {"--expect": "expect", "--send": "send", "--power": "power", "--with": "profiler", "--measure": "measure",
          "--ci": "ci", "--cd": "cd", "--test": "tests", "--mode": "mode",
          "--spi": "spi", "--i2c": "i2c", "--address": "address"}
-NUMBERS = {"--profile": "profile_seconds", "--timeout": "timeout_seconds", "--pause": "sec_pause_in_run", "--off-seconds": "off_seconds", "--hertz": "hertz"}
+NUMBERS = {"--profile": "profile_seconds", "--timeout": "timeout_seconds", "--pause": "sec_pause_in_run", "--pause-ms": "msec_pause_in_run", "--off-seconds": "off_seconds", "--hertz": "hertz"}
 COMMANDS = {"--uart": "uart_command", "--ssh": "ssh_command"}
 
 

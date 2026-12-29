@@ -77,7 +77,7 @@ Each entry of `steps`:
 |---|---|
 | `stage`, `name` | `build`, `deploy`, `test`, `check`, or `diagnose`, and the name of the step |
 | **`status`** | `waiting`, `running`, `passed`, `failed`, or `skipped` |
-| `seconds`, `sec_pause_in_run` | How long it took, and the pause before it |
+| `seconds`, `sec_pause_in_run` | How long it took, and the pause before it. Always in seconds: `msec_pause_in_run = 300` is `0.3` here |
 | **`failure`** | Why it failed or was skipped |
 | `issues` | Errors and warnings of the log: `level`, `line`, `count`, and `text` |
 | `log`, `log_end` | Path of the log; its end only for a step that failed |
