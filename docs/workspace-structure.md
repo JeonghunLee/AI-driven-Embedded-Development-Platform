@@ -250,7 +250,23 @@ flowchart LR
 
     **The Target Board MCP and the Equipment MCP do not watch the USB.** Without the cable, they only get an error when they open the port. `lnxdev-cli status` shows each channel below the MCP that has it, also when this MCP does not run now: the phase comes from the Monitor MCP.
 
-**Three files have what the server needs:**
+!!! success "In short: `mcp/configs/` knows the channels"
+    ```text
+    ID  ->  board or instrument  ->  mcp/configs/  ->  channel
+    ```
+
+    | Question | The answer is in |
+    |---|---|
+    | Which board does this `CD_ID` use? | `mcp/pipeline_runner/ci_cd_ids.toml` |
+    | Which instrument does this `CT_ID` use? | `mcp/pytest/tests.toml` |
+    | **Which channels does this board have?** | **`mcp/configs/devices.toml`** |
+    | **Which channel does this instrument have?** | **`mcp/configs/pytest.test_equipments.<name>.toml`** |
+
+    So a `CD_ID` and a `CT_ID` never name a channel. **When a cable changes, correct only `mcp/configs/`:** the IDs stay as they are, and get the new channels by themselves.
+
+    **Two IDs can lead to the same channel.** `CD-ESP32-001` names `BD-ESP32`, and `CT-UART-*` names its debug probe `ft2232`: both need the UART and the JTAG of `BD-ESP32`. So the test waits until the board is flashed.
+
+**The settings for this example:**
 
 <!-- --8<-- [start:channel-settings] -->
 ```toml
