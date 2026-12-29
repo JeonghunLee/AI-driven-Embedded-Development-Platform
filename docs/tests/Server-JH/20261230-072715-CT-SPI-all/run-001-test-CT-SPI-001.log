@@ -1,0 +1,54 @@
+CT-SPI-001, mock: PASS after 0.001 s, ended 2026-12-30 07:27:19
+What it checks: Read the number of a flash memory on the board through SPI, 10 times at 0.1, 1, and 10 MHz
+Board: NoBoard
+Interfaces: SPI
+
+--- Steps of the test ---
+PASS 0.1 MHz
+PASS 1 MHz
+PASS 10 MHz
+PASS The same number at each clock
+
+--- Values ---
+chip_number = ef 40 16
+
+--- What happened, in seconds since the start of the test ---
+    0.001 s  MockSPI.connect() (0.0 ms)
+    0.002 s  MockSPI.set_clock(100000) -> 100000 (0.0 ms)
+    0.002 s  MockSPI.chip_number() -> 3 bytes ef 40 16 (0.0 ms)
+    0.002 s  MockSPI.chip_number() -> 3 bytes ef 40 16 (0.0 ms)
+    0.002 s  MockSPI.chip_number() -> 3 bytes ef 40 16 (0.0 ms)
+    0.002 s  MockSPI.chip_number() -> 3 bytes ef 40 16 (0.0 ms)
+    0.002 s  MockSPI.chip_number() -> 3 bytes ef 40 16 (0.0 ms)
+    0.002 s  MockSPI.chip_number() -> 3 bytes ef 40 16 (0.0 ms)
+    0.002 s  MockSPI.chip_number() -> 3 bytes ef 40 16 (0.0 ms)
+    0.002 s  MockSPI.chip_number() -> 3 bytes ef 40 16 (0.0 ms)
+    0.002 s  MockSPI.chip_number() -> 3 bytes ef 40 16 (0.0 ms)
+    0.002 s  MockSPI.chip_number() -> 3 bytes ef 40 16 (0.0 ms)
+    0.002 s  step: PASS 0.1 MHz
+    0.002 s  MockSPI.set_clock(1000000) -> 1e+06 (0.0 ms)
+    0.002 s  MockSPI.chip_number() -> 3 bytes ef 40 16 (0.0 ms)
+    0.002 s  MockSPI.chip_number() -> 3 bytes ef 40 16 (0.0 ms)
+    0.003 s  MockSPI.chip_number() -> 3 bytes ef 40 16 (0.0 ms)
+    0.003 s  MockSPI.chip_number() -> 3 bytes ef 40 16 (0.0 ms)
+    0.003 s  MockSPI.chip_number() -> 3 bytes ef 40 16 (0.0 ms)
+    0.003 s  MockSPI.chip_number() -> 3 bytes ef 40 16 (0.0 ms)
+    0.003 s  MockSPI.chip_number() -> 3 bytes ef 40 16 (0.0 ms)
+    0.003 s  MockSPI.chip_number() -> 3 bytes ef 40 16 (0.0 ms)
+    0.003 s  MockSPI.chip_number() -> 3 bytes ef 40 16 (0.0 ms)
+    0.003 s  MockSPI.chip_number() -> 3 bytes ef 40 16 (0.0 ms)
+    0.003 s  step: PASS 1 MHz
+    0.003 s  MockSPI.set_clock(10000000) -> 1e+07 (0.0 ms)
+    0.003 s  MockSPI.chip_number() -> 3 bytes ef 40 16 (0.0 ms)
+    0.003 s  MockSPI.chip_number() -> 3 bytes ef 40 16 (0.0 ms)
+    0.003 s  MockSPI.chip_number() -> 3 bytes ef 40 16 (0.0 ms)
+    0.003 s  MockSPI.chip_number() -> 3 bytes ef 40 16 (0.0 ms)
+    0.003 s  MockSPI.chip_number() -> 3 bytes ef 40 16 (0.0 ms)
+    0.003 s  MockSPI.chip_number() -> 3 bytes ef 40 16 (0.0 ms)
+    0.003 s  MockSPI.chip_number() -> 3 bytes ef 40 16 (0.0 ms)
+    0.003 s  MockSPI.chip_number() -> 3 bytes ef 40 16 (0.0 ms)
+    0.003 s  MockSPI.chip_number() -> 3 bytes ef 40 16 (0.0 ms)
+    0.003 s  MockSPI.chip_number() -> 3 bytes ef 40 16 (0.0 ms)
+    0.003 s  step: PASS 10 MHz
+    0.003 s  step: PASS The same number at each clock
+    0.004 s  MockSPI.disconnect() (0.0 ms)
