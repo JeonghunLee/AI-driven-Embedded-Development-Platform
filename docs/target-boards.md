@@ -90,7 +90,7 @@ Every board `BD-<name>` in your settings is supported if it has UART, SSH, JTAG,
     equipments = ["test_equipments.cp210x.toml", "test_equipments.wifi_sniffer.toml"]
     ```
 
-    With `test_equipments.wifi_sniffer.toml`, the board changes, see `board_changes` in this file: the right USB port is the sniffer and no JTAG any more, `esptool` flashes through the left port, and only `CT-SNIFFER-*` fits this firmware. Take the file out of `equipments` for all other tests of the board.
+    With `test_equipments.wifi_sniffer.toml`, the board changes, see `board_changes` in this file: the right USB port is the sniffer and no JTAG any more, `esptool` flashes through the left port, and only `CT-SNIFFER-*` fits this firmware. Take the file out of `equipments` for all other tests of the board. Until then, `PL-ESP32-S3` is refused **before** it flashes, so the sniffer is not deleted by mistake.
 
     Both are **one hardware**: who locks the board also has the sniffer. In a test with `CT-SNIFFER-*` it **measures**, so the ESP32 is the **Target Board** of the result.
 

@@ -633,6 +633,7 @@ An instrument is `[equipment.<name>]` in the file of its kind:
 | Setting | Example | What it does |
 |---|---|---|
 | **`add_channels`** | `["IF-EQ-SCOPE-DIGILENT-1"]` | The board gets these channels. `[]` for a debug probe: its channels are those of the board |
+| `remove_channels` | `["IF-TA-JTAG-ESP32-S3"]` | The board no longer has these channels: the port is now used by the instrument |
 | `only_ct` | `["CT-SNIFFER-*"]` | Only these tests fit the firmware that the board has with this instrument |
 | `esptool` | `"esp32s3"` | The board is flashed through `serial`, and no more through JTAG |
 

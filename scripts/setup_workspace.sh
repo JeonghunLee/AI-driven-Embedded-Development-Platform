@@ -82,6 +82,8 @@ else
     echo "   Describe your boards in $target"
     [[ -d "$workspace/project-main" ]] || mkdir -p "$workspace/target_projects/hello"
 fi
+before="$HOME/.config/lnxdev-mcp/devices.toml"  # the link of an installation until 0.25.2, when its workspace is gone
+[[ ! -L "$before" || -e "$before" ]] || rm "$before"
 for file in "$root"/mcp/configs/test_equipments.*.toml; do
     target="$workspace/mcp/configs/${file##*/}"
     [[ -e "$target" ]] || { (umask 077; cp "$file" "$target"); echo "   Describe your instruments in $target"; }

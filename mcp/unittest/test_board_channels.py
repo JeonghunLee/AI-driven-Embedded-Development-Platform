@@ -148,3 +148,23 @@ def test_a_run_uses_only_what_it_has_reserved(write):
     assert "has not reserved digilent" in problem and "uses of the pipeline" in problem, problem
     assert config.why_not("CT-DIGILENT-001", NO_BOARD, ["digilent"]) == config.why_not("CT-DIGILENT-001", NO_BOARD) == ""
     assert config.why_not("CT-UART-002", "BD-A", []) == ""  # its instruments are reserved with it
+
+
+def test_a_pipeline_is_refused_before_it_flashes_a_board_with_another_firmware(write, tmp_path):
+    """PL-ESP32-S3 on a board that is the Wi-Fi sniffer: the flash would delete the sniffer, and then no test could run."""
+    from dataclasses import replace
+
+    from main_mcp.job_errors import errors_of_tests
+
+    folder = tmp_path / "pipelines" / "PL-S"
+    folder.mkdir(parents=True)
+    write(BD_A + BD_S + NOBODY)
+    text = (tmp_path / "target_boards.toml").read_text()
+    (tmp_path / "target_boards.toml").write_text(f'pipelines_dir = "{tmp_path}/pipelines"\n{text}')
+    (folder / "PL-S.toml").write_text(f'device = "BD-S"\ndirectory = "{tmp_path}"\n')
+    for script in ("step uart --mode hil --test \"CT-UART-002,CT-UART-003\"\n", 'tests=(lnxdev-pytest --fixture-mode hil --test-id)\nstep uart "${tests[@]}" "CT-UART-*"\n'):
+        (folder / "PL-S.sh").write_text(f"step build make\n{script}")
+        job = config.load_pipeline("PL-S")
+        [problem] = errors_of_tests(job, job.script)
+        assert "only for CT-SNIFFER-*" in problem, problem
+        assert errors_of_tests(replace(job, device="BD-A"), job.script) == []
