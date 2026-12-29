@@ -937,7 +937,7 @@ def get_test_list() -> TestList:
 
 @mcp.tool(annotations=ToolAnnotations(destructive_hint=True))
 def run_test(
-    test_id: Annotated[str, Field(description="A CT_ID such as CT-UART-001, a DV_ID such as DV-ERC-001, a group such as CT-UART-*, or a group of tests.toml")],
+    test_id: Annotated[str, Field(description="A CT_ID such as CT-UART-001, a DV_ID such as DV-ERC-001, an HW_ID such as HW-PCB-FILTER-001 for all DV_IDs of this design, a group such as CT-UART-*, or a group of tests.toml")],
     fixture_mode: Annotated[Literal["mock", "hil"], Field(description="hil uses real hardware: ask the user first")] = "mock",
     repeat: Annotated[int, Field(ge=1, le=1000, description="Number of runs, to find rare failures")] = 1,
     sec_run_interval: Annotated[float | None, Field(ge=0, le=3600, description="Pause between two runs; 0 is as fast as possible. None: sec_run_interval of tests.toml. Compare both to find out whether a failure depends on the speed")] = None,

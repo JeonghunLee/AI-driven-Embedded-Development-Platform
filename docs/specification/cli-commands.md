@@ -119,6 +119,7 @@ The first two letters of the ID say what runs, so the ID comes first and its opt
 | `PL-` | A [pipeline](../tools/pipeline-runner.md) | `lnxdev-cli run PL-hello` |
 | `CI-`, `CD-` | One build, or bringing one onto the board | `lnxdev-cli run CD-HELLO-001@6a48ae7` |
 | `CT-`, `DV-` | [Tests](../pytest-framework.md): one, a group, or a group of your own | `lnxdev-cli run "CT-UART-*"` |
+| `HW-` | All checks of one [design](../hardware/overview.md): each `DV_ID` that belongs to it | `lnxdev-cli run HW-PCB-FILTER-001` |
 
 | Option | Meaning | Default |
 |---|---|---|

@@ -1,7 +1,7 @@
 """lnxdev-cli: the one command of this server for people. AI agents use the MCP tools instead.
 
   list                     pipelines, CI_IDs, CD_IDs, and tests
-  run ID [options]         run a PL-, CI-, CD-, CT-, or DV-ID; the first two letters say what it is
+  run ID [options]         run a PL-, CI-, CD-, CT-, DV-, or HW-ID; the first two letters say what it is
   status                   what is in use, by whom, and the latest results
   use DEVICE COMMAND       reserve a board, an instrument, or a project while a command runs
   debug BOARD [ELF]        connect GDB with a board; Run and Debug in VS Code starts it
@@ -56,7 +56,7 @@ def _start(module: str, name: str, arguments: list[str]) -> int:
 
 
 def _is_test(name: str) -> bool:
-    if name.startswith(("CT-", "DV-")):
+    if name.startswith(("CT-", "DV-", "HW-")):
         return True
     from mcp.server.mcpserver.exceptions import ToolError
 

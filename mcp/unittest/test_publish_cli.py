@@ -154,7 +154,7 @@ def test_tests_that_a_person_starts_get_a_result_folder(server, tmp_path):
     command = [sys.executable, "-m", "pytest", str(source / "pytest/test_cases"), "--test-id", "CT-UART-001,CT-USB-001"]
     done = subprocess.run(command, cwd=tmp_path, env=clean, stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=60)
     assert done.returncode == 0 and "Results: Publish" in done.stdout, done.stdout + done.stderr
-    (report,) = (tmp_path / "result").glob("*/*-board-test/report.json")
+    (report,) = (tmp_path / "result").glob("*/*-CT-*/report.json")
     data = json.loads(report.read_text())
     assert data["test_id"] == "CT-UART-001,CT-USB-001" and set(data["tests"]) == {"CT-UART-001", "CT-USB-001"} and data["fixture_mode"] == "mock"
     assert (report.parent / "run-001-test-CT-USB-001.log").is_file() and data["total_seconds"] > 0

@@ -251,8 +251,12 @@ tests = ["DV-RTL-001", "DV-RTL-002"]
     output, edits, [comment] = run(["HW_ID:HW-RTL-PWM-002", "repeat:1"])
     assert "## Hardware Summary" in comment, comment
     assert "| **HW_ID** | HW-RTL-PWM-002 |" in comment and "of 2 |" in comment and "| DV_ID | DV-RTL-001, DV-RTL-002 |" in comment
-    assert list((tmp_path / "result" / "no-board" / "hw").glob("HW-RTL-PWM-002/*/report.json"))
+    assert list((tmp_path / "result" / "no-board" / "hw").glob("HW-RTL-PWM-002/*-HW-RTL-PWM-002/report.json"))
     _, _, [comment] = run(["HW_ID:HW-RTL-PWM-001"])
+    environment = {**os.environ, "LNXDEV_MCP_CONFIG": str(tmp_path / "devices.toml")}  # a command takes the HW_ID, too
+    for wrong, text in ((["HW-RTL-PWM-003"], "no HW_ID with this name"), (["HW-RTL-PWM-002", "--fixture-mode", "hil"], "read only files")):
+        done = subprocess.run([sys.executable, "-m", "sub_mcp.boards.board_test", "run", *wrong], env=environment, capture_output=True, text=True, timeout=30)
+        assert done.returncode and text in done.stderr, done.stdout + done.stderr
     assert comment.startswith("# Error: the request was not started") and "| **Reason** | " in comment
 
 

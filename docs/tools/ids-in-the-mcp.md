@@ -96,21 +96,21 @@ An ID on the left names its channels. When all of them are `idle`, the Main MCP 
 
 ### Each ID and Where It Is Used
 
-The first two letters say what it is. How its name is built is in [ID Structure](../id-structure.md#all-ids):
+The first two letters say what it is. All abbreviations are in [What the Letters Stand For](../id-structure.md#what-the-letters-stand-for):
 
-| ID | What it is | Where it is used |
-|---|---|---|
-| **PIPELINE_ID** (`PL-`) | Several steps in a fixed order: build, flash, test | Pipeline Runner, `lnxdev-cli run`, the form PL Request, [Pipeline Results](../tests/pipeline-results.md) |
-| **CI_ID** (`CI-`) | Builds and verifies one source | Build MCP, Docker MCP, steps of a pipeline, [CI/CD Results](../tests/ci-cd-results.md) |
-| **CD_ID** (`CD-`) | Brings the build of a `CI_ID` onto one board | Pipeline Runner, steps of a pipeline, [CI/CD Results](../tests/ci-cd-results.md) |
-| **CT_ID** (`CT-`) | One test of a whole board, `mock` or `hil` | Target Board MCP, steps of a pipeline, the form CT Request, [CT Results](../tests/ct-results.md) |
-| **DV_ID** (`DV-`) | One check of a design, without a board | The same tools as a `CT_ID`, [Hardware Results](../tests/hardware-results.md) |
-| **BOARD_ID** (`BD-`) | One whole board, real or virtual | `devices.toml`, the locks, the Target Board MCP, and the folder `result/<BOARD_ID>/` |
-| **HW_ID** (`HW-`) | One version of a design in a board | `hw_ids.toml`, the form HW Request, `result/<BOARD_ID>/hw/` |
-| **RUN_ID** | One job that was started. It begins with its time | Every status, every result, `get_job_log`, and the folder of the job |
-| **BUG_ID** (`BG-`) | One problem, after its analysis | Patch MCP, the form PT Request, [Bug Management](../code-modification/bug-management.md) |
-| **PATCH_ID** (`PT-`) | One change that repairs a `BUG_ID` | Patch MCP, the form PT Request, the commit message, [Patch Results](../tests/patch-results.md) |
-| **ISSUE_ID** | The number of a GitHub issue | GitHub MCP, and the result of the job that it has asked for |
+| ID | Short for | What it is | Where it is used |
+|---|---|---|---|
+| **PIPELINE_ID** (`PL-`) | **P**ipe**l**ine | Several steps in a fixed order: build, flash, test | Pipeline Runner, `lnxdev-cli run`, the form PL Request, [Pipeline Results](../tests/pipeline-results.md) |
+| **CI_ID** (`CI-`) | **C**ontinuous **I**ntegration | Builds and verifies one source | Build MCP, Docker MCP, steps of a pipeline, [CI/CD Results](../tests/ci-cd-results.md) |
+| **CD_ID** (`CD-`) | **C**ontinuous **D**eployment | Brings the build of a `CI_ID` onto one board | Pipeline Runner, steps of a pipeline, [CI/CD Results](../tests/ci-cd-results.md) |
+| **CT_ID** (`CT-`) | **C**ontinuous **T**esting | One test of a whole board, `mock` or `hil` | Target Board MCP, steps of a pipeline, the form CT Request, [CT Results](../tests/ct-results.md) |
+| **DV_ID** (`DV-`) | **D**esign **V**erification | One check of a design, without a board | The same tools as a `CT_ID`, [Hardware Results](../tests/hardware-results.md) |
+| **BOARD_ID** (`BD-`) | **B**oar**d** | One whole board, real or virtual | `devices.toml`, the locks, the Target Board MCP, and the folder `result/<BOARD_ID>/` |
+| **HW_ID** (`HW-`) | **H**ard**w**are design | One version of a design in a board | `hw_ids.toml`, the form HW Request, `result/<BOARD_ID>/hw/` |
+| **RUN_ID** | - (begins with its time) | One job that was started. It begins with its time | Every status, every result, `get_job_log`, and the folder of the job |
+| **BUG_ID** (`BG-`) | **B**u**g** | One problem, after its analysis | Patch MCP, the form PT Request, [Bug Management](../code-modification/bug-management.md) |
+| **PATCH_ID** (`PT-`) | **P**a**t**ch | One change that repairs a `BUG_ID` | Patch MCP, the form PT Request, the commit message, [Patch Results](../tests/patch-results.md) |
+| **ISSUE_ID** | - (the number of GitHub) | The number of a GitHub issue | GitHub MCP, and the result of the job that it has asked for |
 
 ### Status, Channel, and Phase
 
@@ -143,16 +143,16 @@ IF - TA - UART - ESP32 - 0403:6010 - B
 |---|---|---|
 | **`IF-TA-`** | **HIL**: real | **Ta**rget board |
 | **`IF-EQ-`** | **HIL**: real | **Eq**uipment, such as an oscilloscope |
-| **`IF-MO-`** | **MOCK**: simulated | A virtual board, or a test with `mock` |
+| **`IF-MO-`** | **MOCK**: simulated | **Mo**ck: a virtual board, or a test with `mock` |
 | `IF-NEW-` | HIL: real | Nobody yet: it is connected, but not in the settings |
 
 So a HIL and a MOCK job never have an interface in common, and they run at the same time. `lnxdev-cli status` also writes `HIL` or `MOCK` behind each name.
 
 | Part | Values |
 |---|---|
-| **1. Beginning** | **`IF`** for an interface. A build or a deployment has its own ID as the name: `CI-ESP32-001`, `CD-ESP32-001` |
-| **2. HIL or MOCK** | `TA`, `EQ`, `MO`, or `NEW`, see the table above |
-| **3. Kind** | `UART`, `JTAG`, `MAC` (network), `USB`, `SPI`, `I2C`, `FIFO`; `FTDI` for a channel that can do several |
+| **1. Beginning** | **`IF`**: **I**nter**f**ace. A build or a deployment has its own ID as the name: `CI-ESP32-001`, `CD-ESP32-001` |
+| **2. HIL or MOCK** | **`TA`**: **Ta**rget board. **`EQ`**: **Eq**uipment. **`MO`**: **Mo**ck. `NEW`: not in the settings |
+| **3. Kind** | `UART`, `JTAG`, `MAC` (**M**edia **A**ccess **C**ontrol: the network), `USB`, `SPI`, `I2C`, `FIFO`; `FTDI` for a channel that can do several |
 | **4. Name** | Of the board without `BD-`, of the instrument, or the `CT_ID` of a test with `mock` |
 | **5. USB ID** | Only of a real one. While its cable is gone, it is missing in the name too |
 | **6. Letter** | `A` to `D`, only if the chip has several channels, such as an FT2232 |
@@ -243,23 +243,23 @@ flowchart LR
 
 Find the ID in the first column, and the tool that takes it beside it:
 
-| ID | MCP | Give it to | In the field | You find it with |
-|---|---|---|---|---|
-| **PIPELINE_ID** (`PL-`) | Pipeline Runner, Local LLM | `run_pipeline`, `delegate_work` | `pipeline` | `get_pipelines` |
-| **BOARD_ID** (`BD-`) | Main, Target Board, Debug, Profiling | `lock_device`, `unlock_device`, `flash_firmware`, `reset_target`, `read_uart_log`, `write_uart`, `run_gdb`, `get_kernel_log`, ... | `device` | `get_devices` |
-| | Pipeline Runner, Local LLM | `run_pipeline`, `delegate_work`: another board than the one of the pipeline | `board` | `get_devices` |
-| **CI_ID** (`CI-`) | Build | `build_project` | `pipeline` | `get_pipelines` |
-| | Pipeline Runner, Local LLM | `run_pipeline`, `delegate_work` | `pipeline` | `get_pipelines` |
-| **CD_ID** (`CD-`) | Pipeline Runner, Local LLM | `run_pipeline`, `delegate_work` | `pipeline` | `get_pipelines` |
-| **CT_ID** (`CT-`), **DV_ID** (`DV-`) | Target Board | `run_test` | `test_id` | `get_test_list` |
-| | Patch | `get_bugs`, `report_bug` | `test_id`, `test_ids` | `get_test_list` |
-| **RUN_ID** | All that start work | `get_test_result`, `get_pipeline_result`, ..., `report_bug`, `update_patch` | `run_id` | The start returns it; later `get_job_results`. `get_job_log` reads the files of the job |
-| **BUG_ID** (`BG-`) | Patch | `propose_patch` | `bug_id` | `get_bugs` |
-| **PATCH_ID** (`PT-`) | Patch | `apply_patch`, `update_patch` | `patch_id` | `get_bugs` |
-| **ISSUE_ID** | GitHub MCP | Its own tools | Number of the issue | `list_issues` |
-| | Main | `lock_device`, `unlock_device`: reserve an issue before you analyze it, as `issue-104` | `device` | `get_job_results`: `issue` |
-| | Patch | `report_bug`: the issue that has asked for the test | `issue` | GitHub |
-| **HW_ID** (`HW-`) | Main | No tool takes it. The server finds it from the `DV_ID`, or from the board | - | `get_devices`: `hw_ids` |
+| ID | Short for | MCP | Give it to | In the field | You find it with |
+|---|---|---|---|---|---|
+| **PIPELINE_ID** (`PL-`) | **P**ipe**l**ine | Pipeline Runner, Local LLM | `run_pipeline`, `delegate_work` | `pipeline` | `get_pipelines` |
+| **BOARD_ID** (`BD-`) | **B**oar**d** | Main, Target Board, Debug, Profiling | `lock_device`, `unlock_device`, `flash_firmware`, `reset_target`, `read_uart_log`, `write_uart`, `run_gdb`, `get_kernel_log`, ... | `device` | `get_devices` |
+| |  | Pipeline Runner, Local LLM | `run_pipeline`, `delegate_work`: another board than the one of the pipeline | `board` | `get_devices` |
+| **CI_ID** (`CI-`) | **C**ontinuous **I**ntegration | Build | `build_project` | `pipeline` | `get_pipelines` |
+| |  | Pipeline Runner, Local LLM | `run_pipeline`, `delegate_work` | `pipeline` | `get_pipelines` |
+| **CD_ID** (`CD-`) | **C**ontinuous **D**eployment | Pipeline Runner, Local LLM | `run_pipeline`, `delegate_work` | `pipeline` | `get_pipelines` |
+| **CT_ID** (`CT-`), **DV_ID** (`DV-`) | **C**ontinuous **T**esting; **D**esign **V**erification | Target Board | `run_test` | `test_id` | `get_test_list` |
+| |  | Patch | `get_bugs`, `report_bug` | `test_id`, `test_ids` | `get_test_list` |
+| **RUN_ID** | - (begins with its time) | All that start work | `get_test_result`, `get_pipeline_result`, ..., `report_bug`, `update_patch` | `run_id` | The start returns it; later `get_job_results`. `get_job_log` reads the files of the job |
+| **BUG_ID** (`BG-`) | **B**u**g** | Patch | `propose_patch` | `bug_id` | `get_bugs` |
+| **PATCH_ID** (`PT-`) | **P**a**t**ch | Patch | `apply_patch`, `update_patch` | `patch_id` | `get_bugs` |
+| **ISSUE_ID** | - (the number of GitHub) | GitHub MCP | Its own tools | Number of the issue | `list_issues` |
+| |  | Main | `lock_device`, `unlock_device`: reserve an issue before you analyze it, as `issue-104` | `device` | `get_job_results`: `issue` |
+| |  | Patch | `report_bug`: the issue that has asked for the test | `issue` | GitHub |
+| **HW_ID** (`HW-`) | **H**ard**w**are design | Target Board | `run_test`: all `DV_ID`s of this design. Else the server finds it from the `DV_ID`, or from the board | `test_id` | `get_devices`: `hw_ids` |
 
 !!! info "An instrument is no BOARD_ID"
     Instruments such as an oscilloscope have a name in the settings too, and tools take it in the same field `device`. Only boards have a `BOARD_ID`, with their own folder in `result/`.
@@ -344,7 +344,7 @@ A tool that starts work returns its **`RUN_ID`** at once. Use the same one every
 | `ask_local_llm`, `collect_logs` | `get_local_llm_result`, `get_local_llm_report` | - |
 
 !!! info "One ID for the tools and the folder"
-    `RUN_ID` is also the name of the folder in `result/`, for example `20260115-100000-board-test`. So `report_bug` and `update_patch` take it too. Only `ask_local_llm` and `collect_logs` have no folder, because they run no test: their report is `result/<BOARD_ID>/reports/<RUN_ID>.txt`.
+    `RUN_ID` is also the name of the folder in `result/`, for example `20260115-100000-CT-UART-001`. So `report_bug` and `update_patch` take it too. Only `ask_local_llm` and `collect_logs` have no folder, because they run no test: their report is `result/<BOARD_ID>/reports/<RUN_ID>.txt`.
 
 !!! warning "Only the agent that has started it can ask with a tool"
     `get_test_result` and the others know the jobs of their own connection. After a new connection, or for the job of another agent, look with `get_job_results`, or into the folder.

@@ -20,7 +20,7 @@ from urllib.parse import quote
 
 from mcp.server.mcpserver.exceptions import ToolError
 
-from main_mcp.config import CD_ID, CI_ID, HW_ID, load_config, load_ids
+from main_mcp.config import CD_ID, CI_ID, HW_ID, TEST_JOB, load_config, load_ids
 from pipeline_runner.result_folders import NO_BOARD, find_job, find_jobs, job_folders, run_file, run_files, run_reports, step_file
 from pipeline_runner.test_results import TestStatistics, file_links, files_cell, read_tests, test_table
 
@@ -188,9 +188,21 @@ class ResultFolder:
         self._started += 1
         return self.path / f"run-{self._started:03}"
 
+    def _what_runs(self) -> str:
+        """Return the second part of the RUN_ID: the PIPELINE_ID, CI_ID, or CD_ID; for tests their CT_ID or DV_ID, or the HW_ID if several checks of one design run."""
+        if self._pipeline != TEST_JOB or not self.test_id:
+            return self._pipeline
+        tests, design = self.test_id.split(","), self.folder.rpartition("/")[2]
+        if len(tests) == 1:
+            return tests[0].replace("*", "all")
+        if HW_ID.fullmatch(design):
+            return design
+        groups = {test.rpartition("-")[0] for test in tests}
+        return f"{groups.pop() if len(groups) == 1 else tests[0][:2]}-several"
+
     def _create(self) -> Path:
         self._folder.mkdir(parents=True, exist_ok=True)
-        name, number = f"{datetime.now():%Y%m%d-%H%M%S}-{self._pipeline}", 1
+        name, number = f"{datetime.now():%Y%m%d-%H%M%S}-{self._what_runs()}", 1
         with (self.results / ".lock").open("w") as file:  # another agent may start in the same second, also on another board
             fcntl.flock(file, fcntl.LOCK_EX)
             while job_folders(self.results, job := name if number == 1 else f"{name}-{number}"):

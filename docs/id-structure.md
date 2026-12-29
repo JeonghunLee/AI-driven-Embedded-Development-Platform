@@ -67,29 +67,135 @@ flowchart LR
 
 !!! abstract "The first two letters say what it is"
     No two kinds have the same letters, so each title, link, and folder shows at once what it is. A virtual board is `BD-Sim-...`.
-    Only two have none: an `ISSUE_ID` is the number of GitHub, and a `RUN_ID` begins with its time, then the ID that ran.
+    Only two have none: an `ISSUE_ID` is the number of GitHub, and a `RUN_ID` begins with its time, then the ID that ran: `20260115-100000-CT-UART-001`. A group of tests is `CT-UART-all`, and all checks of a design have its `HW_ID`. Until v0.24, the `RUN_ID` of tests ended with `board-test`.
 
 !!! info "Names until v0.16"
     Pipelines and boards had no letters: `Board-ESP32` was a board **and** a pipeline. The site shows older results with the names of today; only their `RUN_ID` stays, because it is the name of the folder. `lnxdev-cli run hello` still finds `PL-hello`.
 
     **On a server**, the installation renames the boards in `devices.toml`, their folders in `result/`, and the pipelines that come with this software. It keeps the old settings as `devices.toml.before-v0.17`. Pipelines of your own keep their names, so rename them yourself: the folder and the files in it.
 
-| Kind | ID | Definition | Used for | Example |
-|---|---|---|---|---|
-| **Request** | **ISSUE_ID** | Number of a [GitHub issue](tools/github-issue-driven-workflow.md) | **Ask** for a run from outside, and get the answer in the same place | `#12` |
-| **Work** | **PIPELINE_ID** (`PL-`) | A list of steps in a fixed order: CI, CD, tests, or only tests | **Run everything** with one command | `PL-ESP32` |
-| | **CI_ID** (`CI-`) | Steps that build and verify one source | **Build** in a [fixed environment](pipeline/ci-cd-ct.md#environment-of-a-ci_id), find mistakes without a board, and keep the build for CD | `CI-ESP32-001` |
-| | **CD_ID** (`CD-`) | One board, and the `CI_ID` whose build it gets | **Deploy and flash** with its [flash settings](pipeline/ci-cd-ct.md#flash-settings-of-a-cd_id), also an older build to go back | `CD-ESP32-001` |
-| | **CT_ID** (`CT-`) | One test of a **board** with [pytest](pytest-framework.md), or a group of them | **Check** one function of the board, with `mock` or `hil` | `CT-UART-001` |
-| | **DV_ID** (`DV-`) | One test of a **design** with pytest, or a group of them: a circuit board (PCB), or the logic of an FPGA | **Check** one property of the design, before a board exists | `DV-ERC-001` |
-| **What is tested** | **HW_ID** (`HW-`) | One **version** of a hardware design: the PCB of a board, a module such as a filter, or the logic of an FPGA | **Improve** a design step by step, and compare its versions | `HW-PCB-AM62A7-001` |
-| | **BOARD_ID** (`BD-`) | The name of a **whole** board, real or virtual, in `devices.toml`. It has one or several `HW_ID`s | **Keep together** what its jobs share: builds, bugs, patches, reports, and captures | `BD-ESP32` |
-| **Record** | **RUN_ID** | One job that was started: its time, and what ran. All its repetitions belong to it | **Ask** for its result, and find it again later | `20260115-100000-PL-hello` |
-| | **BUG_ID** (`BG-`) | A problem that has to be fixed, written **after the analysis** of a failed `CT_ID` or `DV_ID` | **Keep** what fails, where in the source, and why, until it is fixed | `BG-UART-001` |
-| | **PATCH_ID** (`PT-`) | One change of the target source for a `BUG_ID` | **Fix** the bug: propose, approve, apply, and prove the change | `PT-UART-001` |
+| Kind | ID | Short for | Definition | Used for | Example |
+|---|---|---|---|---|---|
+| **Request** | **ISSUE_ID** | - (the number of GitHub) | Number of a [GitHub issue](tools/github-issue-driven-workflow.md) | **Ask** for a run from outside, and get the answer in the same place | `#12` |
+| **Work** | **PIPELINE_ID** (`PL-`) | **P**ipe**l**ine | A list of steps in a fixed order: CI, CD, tests, or only tests | **Run everything** with one command | `PL-ESP32` |
+| | **CI_ID** (`CI-`) | **C**ontinuous **I**ntegration | Steps that build and verify one source | **Build** in a [fixed environment](pipeline/ci-cd-ct.md#environment-of-a-ci_id), find mistakes without a board, and keep the build for CD | `CI-ESP32-001` |
+| | **CD_ID** (`CD-`) | **C**ontinuous **D**eployment | One board, and the `CI_ID` whose build it gets | **Deploy and flash** with its [flash settings](pipeline/ci-cd-ct.md#flash-settings-of-a-cd_id), also an older build to go back | `CD-ESP32-001` |
+| | **CT_ID** (`CT-`) | **C**ontinuous **T**esting | One test of a **board** with [pytest](pytest-framework.md), or a group of them | **Check** one function of the board, with `mock` or `hil` | `CT-UART-001` |
+| | **DV_ID** (`DV-`) | **D**esign **V**erification | One test of a **design** with pytest, or a group of them: a circuit board (PCB), or the logic of an FPGA | **Check** one property of the design, before a board exists | `DV-ERC-001` |
+| **What is tested** | **HW_ID** (`HW-`) | **H**ard**w**are design | One **version** of a hardware design: the PCB of a board, a module such as a filter, or the logic of an FPGA | **Improve** a design step by step, and compare its versions | `HW-PCB-AM62A7-001` |
+| | **BOARD_ID** (`BD-`) | **B**oar**d** | The name of a **whole** board, real or virtual, in `devices.toml`. It has one or several `HW_ID`s | **Keep together** what its jobs share: builds, bugs, patches, reports, and captures | `BD-ESP32` |
+| **Record** | **RUN_ID** | - (begins with its time) | One job that was started: its time, and what ran. All its repetitions belong to it | **Ask** for its result, and find it again later | `20260115-100000-PL-hello` |
+| | **BUG_ID** (`BG-`) | **B**u**g** | A problem that has to be fixed, written **after the analysis** of a failed `CT_ID` or `DV_ID` | **Keep** what fails, where in the source, and why, until it is fixed | `BG-UART-001` |
+| | **PATCH_ID** (`PT-`) | **P**a**t**ch | One change of the target source for a `BUG_ID` | **Fix** the bug: propose, approve, apply, and prove the change | `PT-UART-001` |
 
 !!! note "The channels with IF- are no IDs"
     `IF-TA-UART-ESP32-0403:6010-B` is the name of a **[channel](tools/sub-mcp.md#status-channel-and-phase)**: one UART, JTAG, or other connection that only one job can use at a time. Nobody chooses or starts it. The Main MCP uses it to see which jobs can run at the same time.
+
+### What the Letters Stand For
+
+**The first letters** say what kind of ID it is:
+
+| Letters | Short for | ID |
+|---|---|---|
+| **`PL`** | **P**ipe**l**ine | `PIPELINE_ID` |
+| **`CI`** | **C**ontinuous **I**ntegration: build and verify the source | `CI_ID` |
+| **`CD`** | **C**ontinuous **D**eployment: bring the build onto a board | `CD_ID` |
+| **`CT`** | **C**ontinuous **T**esting: test the board | `CT_ID` |
+| **`DV`** | **D**esign **V**erification: check a design before the board exists | `DV_ID` |
+| **`BD`** | **B**oar**d** | `BOARD_ID` |
+| **`HW`** | **H**ard**w**are design | `HW_ID` |
+| **`BG`** | **B**u**g** | `BUG_ID` |
+| **`PT`** | **P**a**t**ch | `PATCH_ID` |
+
+**The letters in the middle** of a `DV_ID` and an `HW_ID` say what is checked:
+
+| Letters | Short for | Meaning | Example |
+|---|---|---|---|
+| **`ERC`** | **E**lectrical **R**ule **C**heck | The circuit diagram: is each pin connected as it must be? | `DV-ERC-001` |
+| **`DRC`** | **D**esign **R**ule **C**heck | The layout: widths and distances of the tracks | `DV-DRC-001` |
+| **`SIM`** | **Sim**ulation | The circuit in a simulator | `DV-SIM-001` |
+| **`RTL`** | **R**egister **T**ransfer **L**evel | The logic of an FPGA | `DV-RTL-001`, `HW-RTL-PWM-001` |
+| **`PCB`** | **P**rinted **C**ircuit **B**oard | The circuit board | `HW-PCB-FILTER-001` |
+
+**How all of them belong together: the `RUN_ID` is at the top.** Each start gets one, and everything that ran is recorded below it:
+
+```mermaid
+---
+config:
+  layout: elk
+  flowchart:
+    curve: step
+---
+flowchart TB
+    R["RUN_ID <br/> one start: when, and what"]
+    R ==> P["PIPELINE_ID <br/> what ran"]
+    R ==> B["BOARD_ID <br/> the whole board"]
+    P --> CI["CI_ID <br/> build"]
+    P --> CD["CD_ID <br/> flash"]
+    P --> CT["CT_ID <br/> test of the board"]
+    B --> H["HW_ID <br/> one design in it: PCB, <br/> module, FPGA logic"]
+    H --> E["DV_ID: DV-ERC- <br/> circuit diagram"]
+    H --> D["DV_ID: DV-DRC- <br/> layout"]
+    H --> S["DV_ID: DV-SIM- <br/> simulation"]
+    H --> L["DV_ID: DV-RTL- <br/> FPGA logic"]
+
+    classDef focus fill:#f08c0066,stroke:#f08c00,stroke-width:4px,font-weight:bold
+    classDef build fill:#7048e833,stroke:#7048e8,stroke-width:2px
+    classDef entry fill:#1c7ed633,stroke:#1c7ed6,stroke-width:2px
+    classDef result fill:#2f9e4433,stroke:#2f9e44,stroke-width:2px
+    class R focus
+    class P,CI,CD,CT build
+    class B,H entry
+    class E,D,S,L result
+```
+
+On the left is **what ran**, on the right **on what**. Two examples:
+
+```text
+RUN_ID  20260115-100000-PL-ESP32-Full     a pipeline on a real board
+├── PIPELINE_ID  PL-ESP32-Full
+│   ├── CI_ID  CI-ESP32-001               build
+│   ├── CD_ID  CD-ESP32-001               flash
+│   └── CT_ID  CT-UART-002                test of the board
+└── BOARD_ID  BD-ESP32
+
+RUN_ID  20260115-110000-HW-PCB-FILTER-001 only the checks of a design
+└── BOARD_ID  BD-Filter                   the whole board
+    └── HW_ID  HW-PCB-FILTER-001          one design in it, version 001
+        ├── DV_ID  DV-ERC-001             check of its circuit diagram
+        ├── DV_ID  DV-DRC-001             check of its layout
+        └── DV_ID  DV-SIM-001             simulation of its circuit
+```
+
+!!! note "The folders are sorted by board"
+    On the disk, the folder of a `RUN_ID` is in the folder of its board or design: `result/<BOARD_ID>/<RUN_ID>/`, see [Folders](#folders). So all runs of one board are in one place.
+
+| You want to | You need |
+|---|---|
+| **Change** a design | A new **`HW_ID`**: the next number |
+| **Check** a design, also with a simulation | Its **`DV_ID`**s |
+| **Test the real board** | A **`CT_ID`** |
+
+!!! tip "For hardware, the HW_ID is enough"
+    `run_test("HW-PCB-FILTER-001")`, `lnxdev-cli run HW-PCB-FILTER-001`, and the HW Request run **all checks of this design**. You need a `DV_ID` only for a single check.
+
+**The letters in the middle** of a `CT_ID` say what is tested:
+
+| Letters | Short for | Example |
+|---|---|---|
+| **`UART`** | **U**niversal **A**synchronous **R**eceiver-**T**ransmitter: the serial port | `CT-UART-001` |
+| **`JTAG`** | **J**oint **T**est **A**ction **G**roup: the port of the debugger | `CT-JTAG-001` |
+| **`USB`** | **U**niversal **S**erial **B**us | `CT-USB-001` |
+| **`SPI`** | **S**erial **P**eripheral **I**nterface | `CT-SPI-001` |
+| **`I2C`** | **I**nter-**I**ntegrated **C**ircuit | `CT-I2C-001` |
+| **`MDIO`** | **M**anagement **D**ata **I**nput/**O**utput: the registers of an Ethernet chip | `CT-MDIO-001` |
+| **`GPIO`** | **G**eneral **P**urpose **I**nput/**O**utput: single pins | `CT-GPIO-001` |
+| **`FIFO`** | **F**irst **I**n, **F**irst **O**ut: fast data to an FPGA | `CT-FIFO-001` |
+| **`FTDI`** | **F**uture **T**echnology **D**evices **I**nternational: the maker of the USB chip | `CT-FTDI-001` |
+| **`FPGA`** | **F**ield **P**rogrammable **G**ate **A**rray | `CT-FPGA-001` |
+| `NETWORK`, `PROFILE`, `THERMAL`, ... | No abbreviation: the word itself | `CT-NETWORK-001` |
+
+`IF-TA-`, `IF-EQ-`, and `IF-MO-` are the letters of a **channel**, see [Rules for the Name of a Channel](tools/ids-in-the-mcp.md#rules-for-the-name-of-a-channel).
 
 ### Choose, Then Run
 
@@ -189,19 +295,19 @@ Most names have three parts: `CI-ESP32-001`.
 | **Group** | `ESP32` | The board, the function, or the design, in capital letters and digits |
 | **Number** | `001` | Always three digits |
 
-| ID | Form | What the number means | Who gives it |
-|---|---|---|---|
-| **CI_ID** | `CI-<GROUP>-<NNN>` | The next free one | You |
-| **CD_ID** | `CD-<GROUP>-<NNN>` | The next free one | You |
-| **CT_ID** | `CT-<GROUP>-<NNN>` | The next free one; `*` instead of it means the whole group | Who writes the test |
-| **DV_ID** | `DV-<ERC, DRC, SIM, or RTL>-<NNN>` | The same | Who writes the test |
-| **HW_ID** | `HW-<DESIGN>-<NNN>` | The **version** of the design | You |
-| **BUG_ID** | `BG-<GROUP>-<NNN>` | The next free one of the server; the group is that of the test | The server |
-| **PATCH_ID** | `PT-<GROUP>-<NNN>` | The same | The server |
-| **RUN_ID** | `<date>-<time>-<name>` | None: the time makes it unique. A second job with this name in the same second gets `-2` at the end, on all boards together | The server |
-| **PIPELINE_ID** | `PL-<name>`, the name of its folder | None | You |
-| **BOARD_ID** | `BD-<name>`, the name in `devices.toml`; a virtual board is `BD-Sim-<name>` | None | You |
-| **ISSUE_ID** | `#<number>` | The next one of the repository | GitHub |
+| ID | Short for | Form | What the number means | Who gives it |
+|---|---|---|---|---|
+| **CI_ID** | **C**ontinuous **I**ntegration | `CI-<GROUP>-<NNN>` | The next free one | You |
+| **CD_ID** | **C**ontinuous **D**eployment | `CD-<GROUP>-<NNN>` | The next free one | You |
+| **CT_ID** | **C**ontinuous **T**esting | `CT-<GROUP>-<NNN>` | The next free one; `*` instead of it means the whole group | Who writes the test |
+| **DV_ID** | **D**esign **V**erification | `DV-<ERC, DRC, SIM, or RTL>-<NNN>` | The same | Who writes the test |
+| **HW_ID** | **H**ard**w**are design | `HW-<PCB or RTL>-<DESIGN>-<NNN>` | The **version** of the design | You |
+| **BUG_ID** | **B**u**g** | `BG-<GROUP>-<NNN>` | The next free one of the server; the group is that of the test | The server |
+| **PATCH_ID** | **P**a**t**ch | `PT-<GROUP>-<NNN>` | The same | The server |
+| **RUN_ID** | - (begins with its time) | `<date>-<time>-<name>` | None: the time makes it unique. A second job with this name in the same second gets `-2` at the end, on all boards together | The server |
+| **PIPELINE_ID** | **P**ipe**l**ine | `PL-<name>`, the name of its folder | None | You |
+| **BOARD_ID** | **B**oar**d** | `BD-<name>`, the name in `devices.toml`; a virtual board is `BD-Sim-<name>` | None | You |
+| **ISSUE_ID** | - (the number of GitHub) | `#<number>` | The next one of the repository | GitHub |
 
 !!! warning "Never use a number twice"
     Old results, issues, and commits name it. If something changes its meaning, give it a new number.
@@ -244,7 +350,7 @@ The name of a test starts with its kind:
 | **CI_ID** | `mcp/pipeline_runner/ci_cd_ids.toml` | `build_project("CI-HELLO-001")` | `CI_ID:` | [CI/CD Results](tests/ci-cd-results.md) |
 | **CD_ID** | The same file | `run_pipeline("CD-HELLO-001")` | `CD_ID:` | [CI/CD Results](tests/ci-cd-results.md) |
 | **CT_ID** | The marker of a test in `mcp/pytest/` | `run_test("CT-UART-001")` | `CT_ID:` | [CT Results](tests/ct-results.md) |
-| **HW_ID** | `mcp/pipeline_runner/hw_ids.toml` | With its tests: `run_test("DV-*")`, or `run_pipeline("PL-PCB-Check")` | `HW_ID:` | [Hardware Results](tests/hardware-results.md) |
+| **HW_ID** | `mcp/pipeline_runner/hw_ids.toml` | `run_test("HW-PCB-FILTER-001")` runs all its `DV_ID`s | `HW_ID:` | [Hardware Results](tests/hardware-results.md) |
 | **BOARD_ID** | `mcp/configs/devices.toml`; for a board that you do not have or that is not built yet, `board` in `hw_ids.toml` | - | - | [All Servers](tests/all-servers.md) |
 | **RUN_ID** | The server gives it at the start | Returned by `run_test`, `run_pipeline`, `build_project`, and `delegate_work` | - | Its own page |
 | **DV_ID** | The marker of a test in `mcp/pytest/` | `run_test("DV-ERC-001")` | With its `HW_ID` | [Hardware Results](tests/hardware-results.md) |

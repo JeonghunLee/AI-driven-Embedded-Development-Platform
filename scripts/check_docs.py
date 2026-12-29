@@ -18,7 +18,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 OLD_WORDS = {"Set Up": "Setup", "Set up": "Setup, or Create", "Supported Tests": "Pytest", "Repeat Tests]": "GitHub Issue-driven Workflow]", "Repeat with GitHub Issues": "GitHub Issue-driven Workflow"}
 WRONG_LETTERS = {  # what begins with PL- is a pipeline, and with BD- a board
-    r"pipeline_runner/(?!PL-|<)[\w-]+/|lnxdev-cli run (?!PL-|CI-|CD-|CT-|DV-|smoke|<|\")\w[\w-]*|BD-[\w<>-]+\.sh|pipeline:(?!PL-|<)\w[\w-]*|\[pipelines\.(?!PL-)|pipeline_runner/<name>": "PL- in the name of the pipeline",
+    r"pipeline_runner/(?!PL-|<)[\w-]+/|lnxdev-cli run (?!PL-|CI-|CD-|CT-|DV-|HW-|smoke|<|\")\w[\w-]*|BD-[\w<>-]+\.sh|pipeline:(?!PL-|<)\w[\w-]*|\[pipelines\.(?!PL-)|pipeline_runner/<name>": "PL- in the name of the pipeline",
     r"\[devices\.(?!BD-|<)[\w-]+|devices\.PL-|device = \"(?!BD-|<)|PL-[\w<>-]+\.cfg|<board>\.cfg|result/PL-": "BD- in the name of the board",
 }
 BOX_LINES = 12  # of a box that is always open

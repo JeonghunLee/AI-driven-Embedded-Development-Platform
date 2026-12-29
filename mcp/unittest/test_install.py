@@ -79,7 +79,7 @@ def test_install_and_update(install):
     (workspace / "target_projects/hello/hello.elf").write_bytes(b"\x7fELF\x01" + bytes(13) + b"\x28\x00")
     subprocess.run(pytest_command, cwd=workspace / "target_projects" / "hello", check=True, env=person)
 
-    (report,) = (workspace / "result").glob("*/*-board-test/report.json")  # of the tests above, which no pipeline has started
+    (report,) = (workspace / "result").glob("*/*-[CD][TV]-*/report.json")  # of the tests above, which no pipeline has started
     assert json.loads(report.read_text())["fixture_mode"] == "mock"
     settings = json.loads(re.sub(r"(?m)^\s*//.*$", "", (workspace / ".vscode/settings.json").read_text()))
     assert (workspace / settings["python.testing.pytestArgs"][0]).is_dir()

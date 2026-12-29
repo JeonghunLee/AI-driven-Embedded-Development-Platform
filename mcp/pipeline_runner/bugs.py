@@ -282,7 +282,7 @@ class Records:
 
     def _tests(self, run_id: str) -> dict[str, dict]:
         if not RUN_ID.fullmatch(run_id):
-            raise ToolError(f"{run_id!r} is not the RUN_ID of a result, such as 20260115-100000-board-test.")
+            raise ToolError(f"{run_id!r} is not the RUN_ID of a result, such as 20260115-100000-CT-UART-001.")
         try:
             return json.loads((find_job(self._results, run_id) / "report.json").read_text(encoding="utf-8"))["tests"]
         except (OSError, ValueError, KeyError, TypeError) as exc:
