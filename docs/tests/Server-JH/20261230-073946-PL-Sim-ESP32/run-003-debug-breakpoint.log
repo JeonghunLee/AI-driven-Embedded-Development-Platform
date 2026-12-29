@@ -1,0 +1,11 @@
+0x4008ae0e in esp_cpu_wait_for_intr () at /opt/esp/idf/components/esp_hw_support/cpu.c:64
+warning: 64	/opt/esp/idf/components/esp_hw_support/cpu.c: No such file or directory
+Breakpoint 1 at 0x400dd314: file ~/workspace/target_projects/esp32/main/main.c, line 57.
+
+Thread 1 hit Breakpoint 1, tick () at ~/workspace/target_projects/esp32/main/main.c:57
+57	{
+#0  tick () at ~/workspace/target_projects/esp32/main/main.c:57
+#1  0x400dd535 in app_main () at ~/workspace/target_projects/esp32/main/main.c:328
+#2  0x400d51ae in main_task (args=0x0) at /opt/esp/idf/components/freertos/app_startup.c:206
+#3  0x4014875d in vPortTaskWrapper (pxCode=0x400d514c <main_task>, pvParameters=0x0) at /opt/esp/idf/components/freertos/FreeRTOS-Kernel/portable/xtensa/port.c:147
+[Inferior 1 (process 1) detached]
