@@ -12,7 +12,7 @@ flowchart LR
     SERVER --> LOCKS["Devices <br/> devices, locks, uart, <br/> scpi, gdb, qemu"]
     SERVER --> PIPE["CI / CD / CT <br/> pipeline.py"]
     SERVER --> LLM["Sub Agent <br/> work_queue, work, <br/> llm_mcp, local_llm"]
-    CONFIG["config.py <br/> devices.toml, server.toml"] --> SERVER
+    CONFIG["config.py <br/> target_boards.toml, server.toml"] --> SERVER
 
     classDef entry fill:#1c7ed633,stroke:#1c7ed6,stroke-width:2px
     classDef result fill:#2f9e4433,stroke:#2f9e44,stroke-width:2px
@@ -36,7 +36,7 @@ flowchart LR
 ```text
 AI-driven-Embedded-Development-Platform/
 ├── mcp/                             # the MCPs, pipelines, and tests; same folder names as ~/workspace/mcp/ on a server
-│   ├── configs/                     # default settings: devices.toml, server.toml, pytest.test_equipments.<name>.toml
+│   ├── configs/                     # default settings: target_boards.toml, server.toml, test_equipments.<name>.toml
 │   │   ├── SKILL.md                 # skill for AI agents: how to make these files
 │   │   └── examples/                # complete settings for typical servers, one folder for each, such as BD-ESP32/
 │   ├── main_mcp/                    # source of the Main MCP; server.py defines all MCP tools
@@ -104,7 +104,8 @@ The source is in `mcp/`, with `main_mcp/` for the Main MCP, `pipeline_runner/` f
 | Folder | Module | Task |
 |---|---|---|
 | **`main_mcp/`** | **`server.py`** | Defines the MCP tools, and locks devices for delegated work |
-| | `config.py` | Reads `devices.toml` and `server.toml` again for every call |
+| | `board_channels.py` | The channels of each board with its instruments, and whether a `CT_ID` fits a `BOARD_ID` |
+| | `config.py` | Reads `target_boards.toml` and `server.toml` again for every call |
 | | **`main_mcp.py`** | The service that always runs: who uses which device and pipeline |
 | | `locks.py` | Connects a process with the Main MCP and keeps its device locks |
 | | `request_queue.py` | Passes the jobs to the process of a Sub MCP and the answers back; starts the process again |
@@ -209,6 +210,7 @@ They are only in the repository, in `scripts/`.
 | `setup_wifi_sniffer.sh` | Run by `lnxdev-cli install wifi-sniffer`: gets the source of the firmware for the Wi-Fi sniffer |
 | `copy_ssh_key.sh`, `copy_ssh_key.ps1` for Windows, `setup_github_ssh.sh` | Login on the server, and from the server to GitHub, without a password |
 | `draw_timing.py` | Draws the timing diagrams in `docs/imgs/` |
+| `rename_settings.py` | Changes the settings of a server before version 0.26.0, such as `devices.toml`, into `target_boards.toml` and `test_equipments.<name>.toml`. The installation runs it by itself, and keeps the old files |
 | `list_tests.py` | Writes the supported tests into the issue form and these pages |
 | `check_docs.py` | Checks that the documents agree with the source |
 | `site_pages.py` | A hook of MkDocs: old addresses lead to the new ones, no empty space below headings, and IDs in one line |

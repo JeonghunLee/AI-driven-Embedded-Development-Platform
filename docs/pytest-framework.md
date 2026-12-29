@@ -61,7 +61,7 @@ lnxdev-cli run CT-UART-001               # once, mock: these are the defaults
 lnxdev-cli run CT-UART-001 -n 10         # 10 times
 lnxdev-cli run "CT-FTDI-*"               # one group
 lnxdev-cli run smoke                     # your own group in mcp/pytest/tests.toml
-lnxdev-cli run CT-FTDI-001 -m hil -n 100 # real hardware: it asks first
+lnxdev-cli run CT-FTDI-001 -m hil -b BD-ESP32 -n 100   # real hardware: name its board; it asks first
 lnxdev-cli run CT-UART-001 -n 10 -i 5    # with a pause of 5 seconds between two runs
 ```
 

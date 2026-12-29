@@ -16,5 +16,5 @@ cat <<MSG
 The source is in $folder
 To build it and write it to an ESP32-S3, which replaces the firmware there (needs: lnxdev-cli install esp-idf):
   cd $folder && $workspace/target_tools/esp-idf-tools/bin/idf.py -p <port UART of the board> build flash
-Then describe the sniffer in mcp/configs/pytest.test_equipments.wifi_sniffer.toml
+Then describe the sniffer in mcp/configs/test_equipments.wifi_sniffer.toml
 MSG

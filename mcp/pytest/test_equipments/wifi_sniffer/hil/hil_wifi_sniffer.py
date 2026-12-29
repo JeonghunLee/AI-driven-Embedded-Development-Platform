@@ -33,6 +33,7 @@ class HILWiFiSniffer:
         found = [
             port.device for port in list_ports.comports()
             if port.vid is not None and f"{port.vid:04x}:{port.pid:04x}" == entry.usb_id and entry.serial_number in (None, port.serial_number)
+            and entry.usb_port in (None, (getattr(port, "location", None) or "").partition(":")[0])
         ]  # fmt: skip
         if len(found) != 1:
             raise RuntimeError(f"{name} needs exactly one serial port with the USB ID {entry.usb_id}, not {len(found)}. Is its port USB connected, not only UART?")

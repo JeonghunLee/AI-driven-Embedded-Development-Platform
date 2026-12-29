@@ -73,7 +73,7 @@ def describe_step(step: PipelineStep) -> str:
 
 def describe_pipeline(config: PipelineConfig, known_now: Known | None = None) -> str:
     stages = {"build": config.build, "deploy": config.deploy, "test": config.test, "check": config.check}
-    known = load_config().devices  # a mistake in devices.toml still ends the command
+    known = load_config().devices  # a mistake in target_boards.toml still ends the command
     if missing := [name for name in (config.device, *config.uses) if name and name not in known]:  # every server has other devices
         board = f"cannot run here, because {' and '.join(missing)} is not in the settings"
     else:

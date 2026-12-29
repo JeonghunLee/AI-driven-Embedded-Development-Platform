@@ -23,7 +23,7 @@ def test_a():
 
 @pytest.fixture
 def settings(tmp_path, connect, monkeypatch):
-    config = tmp_path / "devices.toml"
+    config = tmp_path / "target_boards.toml"
     config.write_text(f'result_dir = "{tmp_path}/result"\n{config.read_text()}\n[folders]\nmcp = "{tmp_path}/mcp"\n')
     monkeypatch.setenv("LNXDEV_MCP_CONFIG", str(config))
     (tmp_path / "mcp").mkdir()
@@ -59,7 +59,9 @@ def test_command(settings, tmp_path):
     assert done.returncode == 0 and result["statistics"]["runs"] == 2 and result["board"] == "MOCK"
     assert result["folder"].endswith("-CT-UART-001")
     refused = command("run", "CT-USB-001", "--fixture-mode", "hil")
-    assert refused.returncode == 2 and "for hil: CT-FTDI-*" in refused.stderr
+    assert refused.returncode == 2 and "CT-USB-001 has no hil mode yet" in refused.stderr
+    refused = command("run", "CT-FTDI-001", "--fixture-mode", "hil")
+    assert refused.returncode == 2 and "cannot run on NoBoard" in refused.stderr
     assert "is not a CT_ID or DV_ID" in command("run", "nothing").stderr
 
 
@@ -137,13 +139,13 @@ def test_stop_in_a_pause(settings, flaky, connect):
 
 def test_different_tests_run_at_the_same_time(settings, flaky, connect, tmp_path):
     """Also of two agents. Only the one whose instrument is in use waits, and it gets it as soon as it is free."""
-    (settings / "tests.toml").write_text('uses_hil = { "CT-H-*" = ["instrument"] }\n')
+    (settings / "tests.toml").write_text('needs_equipments = { "CT-H-*" = ["test_equipments.ft2232.toml"] }\n')
+    (settings / "single_parts.py").write_text('PARTS = {"FTDI": {"field": "equipment", "hil": True}}\n')
     go = tmp_path / "go"
     (settings / "test_cases" / "test_a.py").write_text(
-        f"import time\nfrom pathlib import Path\ndef test_a():\n    while not Path({str(go)!r}).exists():\n        time.sleep(0.1)\n"
+        f"import time\nimport pytest\nfrom pathlib import Path\nMARK = pytest.mark.ct(test_id='CT-H-001', equipment='FTDI', description='x')\ndef test_a():\n    while not Path({str(go)!r}).exists():\n        time.sleep(0.1)\n"
     )
-    devices = Path(os.environ["LNXDEV_MCP_CONFIG"])
-    devices.write_text(devices.read_text() + '\n[devices.instrument]\nftdi = { serial = "none" }\n')
+    (tmp_path / "test_equipments.ft2232.toml").write_text('[equipment.instrument]\nftdi = { serial = "none" }\n')
 
     async def scenario():
         async with connect("claude") as claude, connect("codex") as codex:

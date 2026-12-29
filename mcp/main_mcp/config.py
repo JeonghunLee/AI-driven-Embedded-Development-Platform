@@ -1,5 +1,7 @@
 """Device, pipeline, and local LLM configuration. It is read again for every tool call."""
 
+import functools
+import json
 import os
 import re
 import shlex
@@ -12,9 +14,22 @@ from pathlib import Path
 
 from mcp.server.mcpserver.exceptions import ToolError
 
+from main_mcp.board_channels import (
+    NEEDS,
+    NO_BOARD,
+    bare,
+    boards_for,
+    check_changes,
+    check_test,
+    file_of,
+    names_of_board,
+    names_of_equipment,
+    with_equipments,
+)
 from pipeline_runner.step import parse
 
-DEFAULT_PATH = Path("~/.config/lnxdev-mcp/devices.toml")
+BOARDS, OLD_BOARDS = "target_boards.toml", "devices.toml"  # the file of the boards, and its name until 0.25.2
+DEFAULT_PATH = Path("~/.config/lnxdev-mcp") / BOARDS
 DEFAULT_LOCK_DIR = Path("~/workspace/mcp")
 LINUX = "qemu-arm64-linux"
 TARGETS = ("qemu-mps2-an385", "qemu-esp32", LINUX)
@@ -26,7 +41,7 @@ IDS = "ci_cd_ids.toml"  # in pipelines_dir: every CI_ID and CD_ID
 HW_IDS = "hw_ids.toml"  # next to it: every version of a hardware design
 COMMON_SETTINGS = {"directory", "tools", "report", "timeout_seconds", "sec_run_interval"}
 GITHUB_TOOLSETS = ("issues", "pull_requests")
-EQUIPMENT_FILES = "pytest.test_equipments.*.toml"  # like the folders mcp/pytest/test_equipments/*
+EQUIPMENT_FILES = "test_equipments.*.toml"  # beside the file of the boards, one for each kind; until 0.25.2 with "pytest." in front
 FIXTURE_MODES = ("mock", "hil")
 TEST_ID = re.compile(r"(CT|DV)-(\*|[A-Z0-9]+-(\d{3}|\*))")  # CT_ID: a test of a board, DV_ID (Design Verification): of a design
 
@@ -86,9 +101,17 @@ class DeviceEntry:
     limits: dict[str, dict[str, float]] = field(default_factory=dict)  # "min" and "max" of what the bench measures on a board
     drive: dict[str, list[int]] = field(default_factory=dict)  # levels that a Digilent gives to pins of a board, one after another
     allow_outputs: bool = False  # tests may drive the pins and supplies of this instrument
+    ci_ids: tuple[str, ...] = ()  # the builds for a board
+    cd_ids: tuple[str, ...] = ()  # what brings them onto it
     hw_ids: tuple[str, ...] = ()  # the designs in a board, each with its version: the PCB, modules, and the logic of an FPGA
     equipments: list[str] = field(default_factory=list)  # instruments that a board is connected through; locked with it
     power: "PowerConfig | None" = None  # what switches the power of a board
+    names: tuple[str, ...] = ()  # its channels without the USB ID, those of a board with the changes of its instruments
+    add_channels: tuple[str, ...] = ()  # of an instrument, as they are in its file, with {usb}
+    only_ct: tuple[str, ...] = ()  # the only tests that the firmware on the board can do
+    file: str = ""  # of an instrument, such as "test_equipments.ft2232.toml"
+    mock: bool = False  # a simulated instrument of a virtual board
+    usb_port: str | None = None  # place of an instrument on the USB, such as "1-3", if several have the same usb_id and no serial_number
 
 
 @dataclass
@@ -102,6 +125,7 @@ class PowerConfig:
 class DeviceConfig:
     lock_dir: Path
     devices: dict[str, DeviceEntry]
+    no_board: DeviceEntry = field(default_factory=lambda: DeviceEntry("", None, None, 115200, None))  # [target.NoBoard]: the instruments of tests without a board
 
 
 @dataclass
@@ -193,7 +217,14 @@ class PipelineConfig:
     variables: dict[str, str] = field(default_factory=dict)  # the folders and the search path of the tools, for the script
     boards: list[str] = field(default_factory=list)  # other boards that the same firmware and steps are meant for
     sec_run_interval: float = 0  # between two runs, unless the one who starts them says something else
+    needs: dict[str, dict[str, list[str]]] = field(default_factory=dict)  # of tests.toml: what each CT_ID needs with hil
+    board_id: str = ""  # of a test, also when no board is reserved: with mock, or NO_BOARD
     kind: str = "pipeline"  # or "test": only tests of mcp/pytest, a single job that also uses the runner; "CI" or "CD": one ID
+
+    @property
+    def board(self) -> str:
+        """The BOARD_ID that every run has: its board, or NoBoard."""
+        return self.board_id or self.device or NO_BOARD
 
 
 @dataclass
@@ -257,7 +288,10 @@ class IssuesConfig:
 
 
 def config_path() -> Path:
-    return Path(os.environ.get("LNXDEV_MCP_CONFIG", DEFAULT_PATH)).expanduser()
+    """Return the file of the boards. A server that still has only the old name keeps working."""
+    path = Path(os.environ.get("LNXDEV_MCP_CONFIG", DEFAULT_PATH)).expanduser()
+    other = path.with_name({BOARDS: OLD_BOARDS, OLD_BOARDS: BOARDS}.get(path.name, path.name))
+    return other if other.exists() and not path.exists() else path
 
 
 def _read_file(path: Path) -> dict:
@@ -268,13 +302,13 @@ def _read_file(path: Path) -> dict:
 
 
 def _read_config(server: bool = False) -> tuple[Path, dict]:
-    """Return devices.toml together with server.toml from the same directory, which may be missing.
+    """Return target_boards.toml together with server.toml from the same directory, which may be missing.
 
     The path is for messages: that of server.toml for its settings.
     """
     path = config_path()
     if not path.exists():
-        raise ToolError(f"No configuration at {path}. See mcp/configs/devices.toml.")
+        raise ToolError(f"No configuration at {path}. See mcp/configs/target_boards.toml.")
     data = _read_file(path)
     settings = path.resolve().with_name("server.toml")
     if not settings.exists():
@@ -286,9 +320,9 @@ def _read_config(server: bool = False) -> tuple[Path, dict]:
 
 
 def _read_equipment(devices: Path) -> dict[str, tuple[Path, dict]]:
-    """Return the instruments and their files. There is one file for each kind, in the directory of devices.toml."""
+    """Return the instruments and their files. There is one file for each kind, in the directory of target_boards.toml."""
     found: dict[str, tuple[Path, dict]] = {}
-    for path in sorted(devices.resolve().parent.glob(EQUIPMENT_FILES)):
+    for path in sorted([*devices.resolve().parent.glob(EQUIPMENT_FILES), *devices.resolve().parent.glob(f"pytest.{EQUIPMENT_FILES}")]):
         data = _read_file(path)
         entries = data.get("equipment", {})
         if data.keys() - {"equipment"} or not isinstance(entries, dict) or not all(isinstance(e, dict) for e in entries.values()):
@@ -475,12 +509,13 @@ def select_worktree(config: PipelineConfig, worktree: str | None) -> PipelineCon
 
 def select_board(config: PipelineConfig, board: str | None) -> PipelineConfig:
     """Return the pipeline for another board. Only boards in its settings are possible: firmware for another chip can damage one."""
-    if not board or board == config.device:
+    if not board or board == config.board:
         return config
     if board not in config.boards:
-        known = ", ".join(name for name in (config.device, *config.boards) if name)
-        raise ToolError(f"Pipeline {config.name} is not meant for {board!r}. Its boards: {known or 'none'}. Add it to boards in its settings.")
+        raise ToolError(f"{config.name} is not meant for {board!r}. Its boards: {', '.join([config.board, *config.boards])}. Add it to boards in its settings.")
     variables = {**config.variables, "DEVICE": board} if config.script else config.variables
+    if board == NO_BOARD:
+        return replace(config, device=None, board_id=board, variables=variables | {"DEVICE": ""} if config.script else variables)
     return replace(config, device=board, variables=variables)
 
 
@@ -675,8 +710,75 @@ def load_issues_config() -> IssuesConfig:
     return config
 
 
-def select_test(config: PipelineConfig, test_id: str | None, mode: str | None) -> PipelineConfig:
-    """Give the script $TEST_ID and $FIXTURE_MODE, which it passes on to pytest."""
+@functools.lru_cache(maxsize=2)
+def _read_tests(folder: Path, stamp: int) -> dict[str, dict]:
+    """stamp changes with the files, so they are read again."""
+    from sub_mcp.boards.known_tests import read_tests
+
+    return {test["test_id"]: test for test in read_tests(folder)}
+
+
+def known_tests() -> dict[str, dict]:
+    """Return the tests of mcp/pytest by their CT_ID or DV_ID."""
+    folder = tests_folder()
+    return _read_tests(folder, max((path.stat().st_mtime_ns for path in folder.rglob("*.py")), default=0))
+
+
+def _matching(wanted: list[str]) -> list[dict]:
+    """Return the CT_IDs of these names and groups that have a hil mode."""
+    tests = known_tests()
+    if unknown := [name for name in wanted if "*" not in name and tests and name not in tests]:
+        raise ToolError(f"There is no test {unknown[0]}.")
+    return [test for test in tests.values() if test["test_id"].startswith("CT-") and test["hil"] and any(fnmatchcase(test["test_id"], name) for name in wanted)]
+
+
+def boards_of_test(test_id: str) -> list[str]:
+    """Return the boards that a CT_ID can run on with hil, and NoBoard if it needs none."""
+    config, needs = load_config(), _test_job().needs
+    return [board for test in _matching([test_id]) for board in boards_for(test, needs, config.devices, config.no_board)]
+
+
+def why_not(test_id: str, board: str, reserved: list[str] | None = None) -> str:
+    """Return why this CT_ID cannot run on this board with hil, or "". reserved are the instruments of a run besides those of its board."""
+    config = load_config()
+    if board != NO_BOARD and board not in config.devices:
+        return f"{board} is not in {BOARDS}"
+    test = known_tests().get(test_id, {"test_id": test_id})
+    problem, uses = check_test(test, board, _test_job().needs, config.devices, config.no_board)
+    if problem or reserved is None:
+        return problem
+    entry = config.devices.get(board)
+    own = [*entry.equipments, *([entry.power.supply] if entry.power else [])] if entry else []  # reserved together with the board
+    if missing := [name for name in uses if name not in (*reserved, *own)]:
+        return f"this run has not reserved {', '.join(missing)}. Add it to uses of the pipeline"
+    return ""
+
+
+def _with_board(config: PipelineConfig, wanted: list[str], mode: str | None, board: str) -> PipelineConfig:
+    """Give a test its board. Every CT has one: a name of target_boards.toml, or NoBoard. No board is ever guessed."""
+    settings = load_config()
+    boards = [name for name, entry in settings.devices.items() if not entry.file]
+    if board != NO_BOARD and board not in boards:
+        raise ToolError(f"There is no board {board!r}. Known: {', '.join([*boards, NO_BOARD])}.")
+    if mode != "hil":  # simulated: the board is only named, and its limits are used
+        return replace(config, board_id=board, variables=config.variables | {"DEVICE": "" if board == NO_BOARD else board, "BOARD_ID": board})
+    if not (tests := _matching(wanted)):
+        raise ToolError(f"{', '.join(wanted)} has no hil mode yet.")
+    found = {test["test_id"]: check_test(test, board, config.needs, settings.devices, settings.no_board) for test in tests}
+    if all(problem for problem, _ in found.values()):
+        possible = list(dict.fromkeys(name for test in tests for name in boards_for(test, config.needs, settings.devices, settings.no_board)))
+        why = "; ".join(list(dict.fromkeys(problem for problem, _ in found.values()))[:3])
+        raise ToolError(f"{', '.join(wanted)} cannot run on {board}: {why}. " + (f"Choose the board {' or '.join(possible)}." if possible else "No board of this server fits."))
+    uses = list(dict.fromkeys(name for problem, names in found.values() if not problem for name in names))
+    entry = settings.no_board if board == NO_BOARD else settings.devices[board]
+    device = None if board == NO_BOARD else board
+    instruments = uses or list(entry.equipments)  # if there are several of a kind, the tests take the one that is locked
+    chosen = {"DEVICE": device or "", "BOARD_ID": board, "EQUIPMENTS": ",".join(instruments)}
+    return replace(config, device=device, board_id=board, uses=uses, variables=config.variables | chosen)
+
+
+def select_test(config: PipelineConfig, test_id: str | None, mode: str | None, board: str | None = None) -> PipelineConfig:
+    """Give the script $TEST_ID and $FIXTURE_MODE, which it passes on to pytest. board is the BOARD_ID of a test alone; without it, NoBoard."""
     if not test_id and not mode:
         return config
     wanted = config.test_groups.get(test_id, [test_id]) if test_id else []
@@ -695,6 +797,13 @@ def select_test(config: PipelineConfig, test_id: str | None, mode: str | None) -
             raise ToolError(f"{config.name} needs one of these CT_IDs for hil: {', '.join(config.uses_hil)}.")
         uses = list(dict.fromkeys(uses + sum(names, [])))
         chosen["EQUIPMENTS"] = ",".join(uses)  # if there are several of a kind, the tests take the one that is locked
+    if config.kind == "test":
+        if not all(name.startswith("DV-") for name in wanted):
+            return _with_board(replace(config, variables=config.variables | chosen), wanted, mode, board or NO_BOARD)
+        if board not in (None, NO_BOARD):
+            raise ToolError("A DV_ID checks the files of a design, so it has no board. Leave board out.")
+        if mode == "hil":
+            raise ToolError("A DV_ID reads only files, so it has no hil. For the real board, choose a CT_ID.")
     return replace(config, uses=uses, variables={**config.variables, **chosen})
 
 
@@ -721,17 +830,27 @@ def _test_job() -> PipelineConfig:
     folder, folders = tests_folder(), _load_folders(*_read_config())
     file = folder / "tests.toml"
     entry = _read_file(file) if file.exists() else {}
-    if unknown := entry.keys() - {"timeout_seconds", "sec_run_interval", "uses_hil", "test_groups"}:
+    if "uses_hil" in entry:
+        raise ToolError(f"[uses_hil] in {file} is replaced since 0.26.0: a test needs channels, and not an instrument. Take [needs_channels], [needs_equipments], and [needs_second_board] from the new tests.toml.")
+    if unknown := entry.keys() - {"timeout_seconds", "sec_run_interval", "test_groups", *NEEDS}:
         raise ToolError(f"Unknown setting in {file}: {', '.join(sorted(unknown))}.")
+    needs = {table: entry.pop(table, {}) for table in NEEDS}
+    for table, lines in needs.items():
+        if not isinstance(lines, dict) or not all(TEST_ID.fullmatch(key) and isinstance(names, list) and names and all(isinstance(name, str) for name in names) for key, names in lines.items()):
+            raise ToolError(f'{table} in {file} must look like "CT-UART-*" = ["IF-TA-UART"].')
+    if wrong := [name for names in needs["needs_second_board"].values() for name in names if not name.startswith("IF-EQ-")]:
+        raise ToolError(f"needs_second_board in {file} has {wrong[0]}. It must be a channel of an instrument, IF-EQ-, because only that is reserved.")
     tools = [path for name in ("mcp", "programs") if name in folders
              and (path := Path(folders[name]).expanduser() / ("tools" if name == "mcp" else "")).is_dir()]  # fmt: skip
     entry = entry | {"directory": str(folder), "tools": [str(tool) for tool in tools]}
-    return replace(_parse_pipeline(str(file), TEST_JOB, entry, folders, TEST_SCRIPT), kind="test")
+    return replace(_parse_pipeline(str(file), TEST_JOB, entry, folders, TEST_SCRIPT), kind="test", needs=needs)
 
 
-def load_tests(test_id: str = "CT-*", mode: str = "mock") -> PipelineConfig:
+def load_tests(test_id: str = "CT-*", mode: str = "mock", board: str | None = None) -> PipelineConfig:
     """Return the job for a test, a group such as CT-UART-*, a group of tests.toml, or all checks of an HW_ID."""
-    return load_design(test_id, mode) if HW_ID.fullmatch(test_id) else select_test(_test_job(), test_id, mode)
+    if HW_ID.fullmatch(test_id) and board not in (None, NO_BOARD):
+        raise ToolError("The checks of an HW_ID read only files, so they have no board. Leave board out.")
+    return load_design(test_id, mode) if HW_ID.fullmatch(test_id) else select_test(_test_job(), test_id, mode, board)
 
 
 def load_design(name: str, mode: str = "mock") -> PipelineConfig:
@@ -748,13 +867,25 @@ def load_design(name: str, mode: str = "mock") -> PipelineConfig:
     return load_chosen_tests(tests)
 
 
-def load_chosen_tests(test_ids: list[str], mode: str = "mock") -> PipelineConfig:
+def load_chosen_tests(test_ids: list[str], mode: str = "mock", board: str | None = None) -> PipelineConfig:
     """Return the job for several tests, such as all checks of an HW_ID, or the tests that have found a bug."""
-    return select_test(replace(_test_job(), test_groups={"chosen": test_ids}), "chosen", mode)
+    return select_test(replace(_test_job(), test_groups={"chosen": test_ids}), "chosen", mode, board)
 
 
 def load_test_groups() -> dict[str, list[str]]:
     return _test_job().test_groups
+
+
+def _board_of_cd(cd: CdId, devices: dict[str, DeviceEntry]) -> str:
+    """Return the board of a CD_ID: the one that has it in cd_ids. Until 0.25.2 the CD_ID named its board itself."""
+    found = [name for name, entry in devices.items() if cd.cd_id in entry.cd_ids]
+    if len(found) > 1:
+        raise ToolError(f"{cd.cd_id} is in cd_ids of {' and '.join(found)} in {BOARDS}. It belongs to one board: give each board a CD_ID of its own.")
+    if found and cd.board and cd.board != found[0]:
+        raise ToolError(f"{cd.cd_id} is in cd_ids of {found[0]} in {BOARDS}, but {IDS} has {cd.board}. Remove board there.")
+    if not found and not cd.board:
+        raise ToolError(f'{cd.cd_id} has no board. Add cd_ids = ["{cd.cd_id}"] to its board in {BOARDS}.')
+    return found[0] if found else cd.board
 
 
 def load_ids() -> tuple[dict[str, CiId], dict[str, CdId], dict[str, str]]:
@@ -785,6 +916,16 @@ def load_ids() -> tuple[dict[str, CiId], dict[str, CdId], dict[str, str]]:
     for name in [name for name, cd in cd_ids.items() if cd.ci_id not in ci_ids]:
         bad[name] = f"[{name}] in {folder / IDS} needs a build, which is a CI_ID of this file."
         del cd_ids[name]
+    devices = load_config().devices
+    for name, cd in list(cd_ids.items()):
+        try:
+            cd_ids[name] = replace(cd, board=_board_of_cd(cd, devices))
+        except ToolError as exc:
+            bad[name] = str(exc)
+            del cd_ids[name]
+    for board, entry in devices.items():
+        for name in {*entry.ci_ids, *entry.cd_ids} - ci_ids.keys() - cd_ids.keys() - bad.keys():
+            bad[name] = f"{name} of {board} in {BOARDS} is not in {folder / IDS}."
     return ci_ids, cd_ids, bad
 
 
@@ -860,10 +1001,10 @@ def check_flash(cd: CdId) -> None:
     """Refuse a CD_ID whose settings do not fit its board, before anything is written."""
     board, wanted = load_config().devices.get(cd.board), cd.flash
     if board is None:
-        raise ToolError(f"{cd.cd_id} is for {cd.board}, which is not in devices.toml.")
+        raise ToolError(f"{cd.cd_id} is for {cd.board}, which is not in target_boards.toml.")
     method = "qemu" if board.target else "openocd" if board.openocd else "esptool" if board.esptool else "copy"
     if wanted.method and wanted.method != method:
-        raise ToolError(f"{cd.cd_id} writes with {wanted.method}, but {cd.board} has {method} in devices.toml. Nothing was written.")
+        raise ToolError(f"{cd.cd_id} writes with {wanted.method}, but {cd.board} has {method} in target_boards.toml. Nothing was written.")
     if wanted.config and wanted.config != Path(board.openocd or "").name:
         raise ToolError(f"{cd.cd_id} needs the OpenOCD file {wanted.config}, but {cd.board} has {Path(board.openocd or '').name}. Nothing was written.")
     if wanted.chip and board.target and board.target != f"qemu-{wanted.chip}":
@@ -921,9 +1062,9 @@ def _parse_cd(where: str, name: str, entry: object, folders: dict[str, str]) -> 
     entry = _id_table(where, entry, ("description", "build", "board"), ("steps",), ("flash",))
     if not CI_ID.fullmatch(entry.get("build", "")):
         raise ToolError(f'{where} needs a build, such as build = "CI-ESP32-001".')
-    if not DEVICE_NAME.fullmatch(entry.get("board", "")):
-        raise ToolError(f"{where} needs a board, which is a name of devices.toml.")
-    return CdId(name, entry.get("description", ""), entry["build"], entry["board"], _id_steps(where, entry.get("steps", []), folders), _parse_flash(where, entry.get("flash", {})))
+    if "board" in entry and not DEVICE_NAME.fullmatch(entry["board"]):
+        raise ToolError(f"board of {where} must be a name of {BOARDS}.")
+    return CdId(name, entry.get("description", ""), entry["build"], entry.get("board", ""), _id_steps(where, entry.get("steps", []), folders), _parse_flash(where, entry.get("flash", {})))
 
 
 def find_ci(name: str) -> CiId:
@@ -985,11 +1126,24 @@ def name_of_today(name: str) -> str:
     return name if name.startswith("PL-") else f"PL-{name.removeprefix('Board-')}"
 
 
+CD_STEP = re.compile(r"\s--cd[ =]+[\"']?(CD-[A-Z0-9]+-\d{3})")
+
+
+def _device_of_steps(name: str, used: list[str], cd_ids: dict[str, CdId], wrong: dict[str, str]) -> str:
+    """Return the board of a pipeline without device: that of its CD_ID."""
+    if missing := [one for one in used if one not in cd_ids]:
+        raise ToolError(f"Pipeline {name} has no board: {wrong.get(missing[0]) or f'{missing[0]} is not in {IDS}.'}")
+    boards = sorted({cd_ids[one].board for one in used})
+    if len(boards) > 1:
+        raise ToolError(f"Pipeline {name} has CD_IDs for {' and '.join(boards)}. A pipeline has one board.")
+    return boards[0]
+
+
 def load_pipelines() -> tuple[dict[str, PipelineConfig], dict[str, str]]:
     """Return the pipelines, and why files in pipelines_dir cannot be used. A bad file does not stop the others."""
     path, data = _read_config()
     folders = _load_folders(path, data)
-    pipelines = data.get("pipelines", {})
+    pipelines, ids = data.get("pipelines", {}), None
     if not isinstance(pipelines, dict):
         raise ToolError(f"Each pipeline in {path} must be a [pipelines.<name>] table.")
     good = {
@@ -1017,8 +1171,11 @@ def load_pipelines() -> tuple[dict[str, PipelineConfig], dict[str, str]]:
                 tools = [entry.get("tools", []), common.get("tools", [])]
                 if not all(isinstance(value, list) for value in tools):
                     raise ToolError(f"tools of {file} must be a list of folders.")
-                good[name] = _parse_pipeline(str(file), name, common | entry | {"tools": sum(tools, [])}, folders,
-                                             script.read_text(encoding="utf-8"))  # fmt: skip
+                steps = script.read_text(encoding="utf-8")
+                if "device" not in entry and (used := CD_STEP.findall(re.sub(r"(?m)^\s*#.*$", "", steps))):
+                    ids = ids or load_ids()
+                    entry["device"] = _device_of_steps(name, used, *ids[1:])
+                good[name] = _parse_pipeline(str(file), name, common | entry | {"tools": sum(tools, [])}, folders, steps)
             except (OSError, ValueError) as exc:
                 bad[name] = f"Cannot read {own}: {exc}"
             except ToolError as exc:
@@ -1063,6 +1220,8 @@ def _parse_pipeline(
         raise ToolError(f"Invalid pipeline name in {where}.")
     if not isinstance(entry, dict):
         raise ToolError(f"{where} must be a table.")
+    if entry.get("device") == NO_BOARD:  # the same as without device
+        entry = {key: value for key, value in entry.items() if key != "device"}
     if script is not None and (steps := entry.keys() & set(STAGES)):
         raise ToolError(f"{where} has only settings. Write the steps of {', '.join(sorted(steps))} into {name}.sh.")
     own = STAGES if script is None else ("uses", "uses_hil", "test_groups", "timeout_seconds", "tools")
@@ -1100,7 +1259,7 @@ def _parse_pipeline(
         variables = {
             f"{re.sub(r'[^A-Za-z0-9]', '_', key).upper()}_DIR": str(Path(value).expanduser())
             for key, value in folders.items()
-        } | {"DEVICE": device or "", "FIRMWARE": firmware or "", "PATH": path}
+        } | {"DEVICE": device or "", "FIRMWARE": firmware or "", "EQUIPMENTS": ",".join(entry.get("uses", [])), "PATH": path}
         uses_hil = entry.get("uses_hil", {})
         if not isinstance(uses_hil, dict) or not all(
             TEST_ID.fullmatch(key) and isinstance(names, list) and all(isinstance(item, str) for item in names)
@@ -1334,8 +1493,10 @@ def _is_levels(levels: object) -> bool:
 def _check_bench(where: str, entry: dict, equipment: bool) -> None:
     """Check what the tests CT-BENCH-* use: limits of a board, a query of an instrument, and the settings of a Saleae."""
     limits = entry.get("limits", {})
-    if not isinstance(limits, dict) or not all(_is_limit(limit) for limit in limits.values()):
-        raise ToolError(f"limits of {where} must look like {{ voltage = {{ min = 3.2, max = 3.4 }} }}, with min, max, or both.")
+    if not isinstance(limits, dict) or not all(
+        isinstance(limit, dict) and isinstance(limit.get("channel", ""), str) and _is_limit({key: value for key, value in limit.items() if key != "channel"}) for limit in limits.values()
+    ):
+        raise ToolError(f"limits of {where} must look like {{ voltage = {{ min = 3.2, max = 3.4, channel = \"IF-EQ-SUPPLY-PSU-1\" }} }}, with min, max, or both.")
     if limits and equipment:
         raise ToolError(f"limits of {where} is only for boards.")
     drive = entry.get("drive", {})
@@ -1354,11 +1515,58 @@ def _check_bench(where: str, entry: dict, equipment: bool) -> None:
         raise ToolError(f"capture_seconds of {where} must be from 0 to 600.")
 
 
+def _equipment_of(where: str, text: str, equipment: dict[str, tuple[Path, dict]]) -> str:
+    """Return the instrument for "test_equipments.ft2232.toml", or "test_equipments.ft2232.toml:ft2232" when the file has several. Its name alone is also possible."""
+    file, _, wanted = text.partition(":")
+    if not file.endswith(".toml"):
+        return text
+    found = [name for name, (path, _) in equipment.items() if path.name.removeprefix("pytest.") == file.removeprefix("pytest.")]
+    if not found:
+        raise ToolError(f"{where} has {file}, but this file is missing or has no instrument.")
+    if wanted and wanted not in found or not wanted and len(found) > 1:
+        raise ToolError(f'{where} must name one instrument of {file}, such as "{file}:{found[0]}". It has {", ".join(found)}.')
+    return wanted or found[0]
+
+
+def _check_channels(where: str, name: str, entry: dict) -> None:
+    """Refuse channels that do not fit the connections of the board. Without the USB ID, because that can change."""
+    right = names_of_board(name, entry)
+    if not isinstance(entry["channels"], list) or sorted(map(str, entry["channels"])) != sorted(right):
+        raise ToolError(f"{where} must be {json.dumps(right)}: openocd gives JTAG, serial or target gives UART, and ssh gives MAC.")
+
+
+def _read_boards(path: Path, data: dict) -> tuple[dict[str, dict], dict | None]:
+    """Return the boards with their limits, and [target.NoBoard]. Until 0.25.2 a board was [devices.<name>], with its limits inside."""
+    for key in ("target", "devices", "limits"):
+        if not isinstance(entries := data.get(key, {}), dict) or not all(isinstance(entry, dict) for entry in entries.values()):
+            raise ToolError(f"Each table in {path} must be a [target.<BOARD_ID>] or [limits.<BOARD_ID>] table.")
+    old, new, limits = (data.get(key, {}) for key in ("devices", "target", "limits"))
+    if twice := old.keys() & new.keys():
+        raise ToolError(f"{min(twice)} is twice in {path}: as [target.{min(twice)}], and as [devices.{min(twice)}] with the old name. Remove one.")
+    boards = {name: dict(entry) for name, entry in (old | new).items()}
+    for name, values in limits.items():
+        if name not in boards or name == NO_BOARD:
+            raise ToolError(f"[limits.{name}] in {path} has no board [target.{name}].")
+        if "limits" in boards[name]:
+            raise ToolError(f"{name} in {path} has limits twice. Leave only [limits.{name}].")
+        boards[name]["limits"] = values
+    no_board = boards.pop(NO_BOARD, None)
+    if no_board and (unknown := {key for key, value in no_board.items() if key not in ("description", "equipments") and value}):
+        raise ToolError(f"[target.{NO_BOARD}] in {path} has {', '.join(sorted(unknown))}, but it is no board. It can only have description and equipments.")
+    return boards, no_board
+
+
+def _limits_of(where: str, limits: dict[str, dict], names: list[str]) -> dict[str, dict[str, float]]:
+    """Return the limits without their channel, which must be one of the board."""
+    for name, limit in limits.items():
+        if (channel := limit.get("channel")) is not None and bare(channel) not in names:
+            raise ToolError(f"{name} in limits of {where} is measured by {channel}, which this board does not have. It has: {', '.join(names) or 'none'}.")
+    return {name: {key: value for key, value in limit.items() if key != "channel"} for name, limit in limits.items()}
+
+
 def load_config() -> DeviceConfig:
     path, data = _read_config()
-    devices = data.get("devices", {})
-    if not isinstance(devices, dict) or not all(isinstance(entry, dict) for entry in devices.values()):
-        raise ToolError(f"Each device in {path} must be a [devices.<name>] table.")
+    devices, no_board = _read_boards(path, data)
     main_path, equipment = path, _read_equipment(path)
     if twice := devices.keys() & equipment.keys():
         name = min(twice)
@@ -1407,6 +1615,14 @@ def load_config() -> DeviceConfig:
             raise ToolError(f'usb_id of {name} in {path} must look like "0403:6010", in small letters as lsusb shows it.')
         if "serial_number" in entry and (not isinstance(entry["serial_number"], str) or "usb_id" not in entry):
             raise ToolError(f"serial_number of {name} in {path} must be text in quotes and needs a usb_id.")
+        if "usb_port" in entry and (not re.fullmatch(r"\d+-\d+(\.\d+)*", str(entry["usb_port"])) or "usb_id" not in entry):
+            raise ToolError(f'usb_port of {name} in {path} must look like "1-3", its place on the USB, and needs a usb_id.')
+        if "mock" in entry and (name not in equipment or entry["mock"] is not True or entry.keys() - {"description", "mock", "board_changes"}):
+            raise ToolError(f"mock of {name} in {path} is only for a simulated instrument, which has nothing else than description and board_changes.")
+        if name in equipment:
+            check_changes(f"{name} in {path}", entry)
+        elif "board_changes" in entry:
+            raise ToolError(f"board_changes of {name} in {path} is only for instruments.")
         if type(entry.get("allow_outputs", False)) is not bool:
             raise ToolError(f"allow_outputs of {name} in {path} must be true or false.")
         _check_bench(f"{name} in {path}", entry, name in equipment)
@@ -1417,14 +1633,23 @@ def load_config() -> DeviceConfig:
             raise ToolError(f'hw_ids of {name} in {path} is only for boards, and must be a list of names such as ["HW-APP-001", "HW-PCB-FILTER-001"].')
         if len({design.rpartition("-")[0] for design in designs}) < len(designs):
             raise ToolError(f"hw_ids of {name} in {path} has a design twice. A board has only one version of it.")
+        for key, form, example in (("ci_ids", CI_ID, "CI-ESP32-001"), ("cd_ids", CD_ID, "CD-ESP32-001")):
+            ids = entry.get(key, [])
+            if name in equipment and key in entry or not isinstance(ids, list) or not all(isinstance(one, str) and form.fullmatch(one) for one in ids):
+                raise ToolError(f'{key} of {name} in {path} is only for boards, and must be a list of names such as ["{example}"].')
         used = entry.get("equipments", [])
         if not isinstance(used, list) or not all(isinstance(other, str) for other in used):
             raise ToolError(f'equipments of {name} in {path} must be a list of names such as ["ft2232"].')
         if used and name in equipment:
             raise ToolError(f"equipments of {name} in {path} is only for boards.")
+        if used:
+            devices[name] = entry = entry | {"equipments": [_equipment_of(f"equipments of {name} in {path}", other, equipment) for other in used]}
+            used = entry["equipments"]
         if unknown := [other for other in used if other not in equipment]:
             raise ToolError(f"equipments of {name} in {path} has {unknown[0]}, which is in no {EQUIPMENT_FILES}.")
-        channels = entry.get("channels", {})
+        if name not in equipment and "channels" in entry:
+            _check_channels(f"channels of {name} in {path}", name, entry)
+        channels = entry.get("channels", {}) if name in equipment else {}
         if not isinstance(channels, dict) or not all(isinstance(value, list) for value in channels.values()):
             raise ToolError(f'channels of {name} in {path} must look like {{ A = ["jtag"], B = ["uart"] }}.')
         pins = entry.get("input_only_pins", {})
@@ -1441,6 +1666,27 @@ def load_config() -> DeviceConfig:
             if not isinstance(entry["digilent"], str) or not re.fullmatch(r"[A-Za-z0-9]+", entry["digilent"]):
                 raise ToolError(f'digilent of {name} in {path} must be "auto" or a serial number in quotes.')
     path = main_path
+    instruments = {name: entry for name, entry in devices.items() if name in equipment}
+    for name, entry in devices.items():
+        if name not in equipment:
+            supply = entry["power"].get("supply") if isinstance(entry.get("power"), dict) else None  # until 0.25.2, only power named it
+            connected = [*entry.get("equipments", []), *([supply] if supply in instruments and supply not in entry.get("equipments", []) else [])]
+            changed = with_equipments(f"equipments of {name} in {path}", name, entry | {"equipments": connected}, instruments)
+            devices[name] = changed | {"equipments": entry.get("equipments", []), "limits": _limits_of(f"{name} in {path}", entry.get("limits", {}), changed["names"])}
+        else:
+            devices[name] = entry | {"names": names_of_equipment(name, entry)}
+    if no_board is None:  # older settings: the instruments that belong to no board
+        connected = {other for entry in devices.values() for other in entry.get("equipments", [])} | {entry["power"].get("supply") for entry in devices.values() if isinstance(entry.get("power"), dict)}
+        free = [name for name, entry in instruments.items() if name not in connected and not entry.get("mock")]
+    else:
+        used = no_board.get("equipments", [])
+        if not isinstance(used, list) or not all(isinstance(other, str) for other in used):
+            raise ToolError(f'equipments of {NO_BOARD} in {path} must be a list such as ["test_equipments.digilent.toml"].')
+        free = [_equipment_of(f"equipments of {NO_BOARD} in {path}", other, equipment) for other in used]
+        if unknown := [name for name in free if name not in instruments or instruments[name].get("mock")]:
+            raise ToolError(f"equipments of {NO_BOARD} in {path} has {unknown[0]}, which is no real instrument.")
+        if both := [(name, other) for name, entry in devices.items() if name not in equipment for other in entry.get("equipments", []) if other in free]:
+            raise ToolError(f"{both[0][1]} in {path} is in equipments of {both[0][0]} and of {NO_BOARD}. Leave it only where it is connected: a test on {NO_BOARD} could drive the board.")
     power = {name: _parse_power(f"power of {name} in {path}", entry, devices) for name, entry in devices.items()}
 
     return DeviceConfig(
@@ -1463,6 +1709,8 @@ def load_config() -> DeviceConfig:
                 serial_number=entry.get("serial_number"),
                 board=str(entry.get("board", "")),
                 hw_ids=tuple(entry.get("hw_ids", ())),
+                ci_ids=tuple(entry.get("ci_ids", ())),
+                cd_ids=tuple(entry.get("cd_ids", ())),
                 equipments=entry.get("equipments", []),
                 query=entry.get("query", ""),
                 logic2=entry.get("logic2"),
@@ -1472,13 +1720,23 @@ def load_config() -> DeviceConfig:
                 limits=entry.get("limits", {}),
                 drive=entry.get("drive", {}),
                 allow_outputs=entry.get("allow_outputs", False),
-                channels=entry.get("channels", {}),
+                channels=entry.get("channels", {}) if name in equipment else {},
                 input_only_pins=entry.get("input_only_pins", {}),
                 power=power[name],
+                names=tuple(entry["names"]),
+                add_channels=tuple(entry.get("board_changes", {}).get("add_channels", ())),
+                only_ct=tuple(entry.get("only_ct", ())),
+                file=file_of(equipment[name][0].name, entry) if name in equipment else "",
+                mock=entry.get("mock", False),
+                usb_port=entry.get("usb_port"),
             )
             for name, entry in devices.items()
         },
-    )
+        no_board=DeviceEntry(
+            str((no_board or {}).get("description", "")), None, None, 115200, None, equipments=free,
+            names=tuple(dict.fromkeys(one for name in free for one in names_of_equipment(name, instruments[name]))),
+        ),
+    )  # fmt: skip
 
 
 OLD_FIELDS = {"job_id": "run_id", "failed_job": "failed_run", "verified_job": "verified_run"}

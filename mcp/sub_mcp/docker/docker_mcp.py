@@ -91,7 +91,7 @@ def main() -> int:
         while True:
             try:
                 report.update(status=asdict(watch.look(time.monotonic())), time=time.time())
-            except ToolError as exc:  # for example a mistake in devices.toml
+            except ToolError as exc:  # for example a mistake in target_boards.toml
                 _log(str(exc))
                 report["time"] = time.time() if not report["status"] else report["time"]
             time.sleep(LOOK_SECONDS)

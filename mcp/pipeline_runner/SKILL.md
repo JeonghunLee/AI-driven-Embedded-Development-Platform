@@ -31,7 +31,7 @@ Every kind of `step` is in [`README.md`](README.md#steps) of this folder.
 
 ```toml
 # Settings of the pipeline "PL-A". Its steps are in PL-A.sh.
-device = "BD-A"                           # a name of devices.toml; without a board, leave it out
+device = "BD-A"                           # its BOARD_ID, a name of target_boards.toml; "NoBoard" without a board. Every pipeline has one
 directory = "{target_projects}/<PROJECT>" # where the script starts
 firmware = "build/app.elf"                # for "step flash" without an ID, and for GDB
 timeout_seconds = 600                     # limit of one run

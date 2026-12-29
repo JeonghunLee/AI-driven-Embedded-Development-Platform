@@ -86,9 +86,9 @@ def test_a_real_sniffer_is_found_by_its_usb_id(module, tmp_path, monkeypatch):
     from serial.tools import list_ports
     from test_equipments.wifi_sniffer.hil import HILWiFiSniffer, hil_wifi_sniffer
 
-    config = tmp_path / "devices.toml"
+    config = tmp_path / "target_boards.toml"
     config.write_text("")
-    (tmp_path / "pytest.test_equipments.wifi_sniffer.toml").write_text('[equipment.wifi-sniffer]\nusb_id = "303a:4001"\n')
+    (tmp_path / "test_equipments.wifi_sniffer.toml").write_text('[equipment.wifi-sniffer]\nusb_id = "303a:4001"\n')
     monkeypatch.setenv("LNXDEV_MCP_CONFIG", str(config))
     monkeypatch.setattr(hil_wifi_sniffer, "OLD_FRAMES", 0.05)
     good = record(module, data_frame(BOARD, OTHER))

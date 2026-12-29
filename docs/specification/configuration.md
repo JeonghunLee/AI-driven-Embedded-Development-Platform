@@ -16,9 +16,9 @@ There are two sides: settings of the **MCP**, and settings of the **target**.
 
 | File in `~/workspace/mcp/` | What it sets | Explained in |
 |---|---|---|
-| **`configs/devices.toml`** | Boards: serial port, OpenOCD or esptool, SSH, power, limits | [Settings of a Board](../tools/device-locks.md#settings-of-a-board) |
+| **`configs/target_boards.toml`** | Boards: serial port, OpenOCD or esptool, SSH, power, limits | [Settings of a Board](../tools/device-locks.md#settings-of-a-board) |
 | **`configs/server.toml`** | The server itself | [Below](#settings-of-the-server) |
-| `configs/pytest.test_equipments.<name>.toml` | Instruments | [Settings of an Instrument](../tools/device-locks.md#settings-of-an-instrument) |
+| `configs/test_equipments.<name>.toml` | Instruments | [Settings of an Instrument](../tools/device-locks.md#settings-of-an-instrument) |
 | `configs/BD-<name>.cfg` | OpenOCD: debug probe and chip | [OpenOCD](../development/serial-gdb-crash.md#openocd) |
 | **`pipeline_runner/ci_cd_ids.toml`** | Each `CI_ID` with its environment, and each `CD_ID` with its flash settings | [CI](../pipeline/ci-cd-ct.md#define-a-ci_id), [CD](../pipeline/ci-cd-ct.md#define-a-cd_id) |
 | `pipeline_runner/hw_ids.toml` | Each `HW_ID`, a version of a hardware design | [HW_ID](../hardware/overview.md#hw_id-versions-of-a-design) |
@@ -139,9 +139,9 @@ Which command needs settings before you use it, and where they are saved. All fi
 
 | Command | Do you have to set something? | Where it is saved |
 |---|---|---|
-| `lnxdev-main_mcp` | No, the installation does it. Later your boards and instruments | `devices.toml`, `pytest.test_equipments.<name>.toml`, `server.toml` |
+| `lnxdev-main_mcp` | No, the installation does it. Later your boards and instruments | `target_boards.toml`, `test_equipments.<name>.toml`, `server.toml` |
 | **`lnxdev-agent_mcp`** | **Yes**, once in each AI agent | In the settings of the agent, see [Connect an Agent](../ai-agent-setup.md#connect-an-agent) |
-| `lnxdev-cli run <CT_ID>` | `mock`: no. **`hil`: yes**, the board, the instruments, and which test uses them | `devices.toml`, `pytest.test_equipments.<name>.toml`, and `[uses_hil]` in `mcp/pytest/tests.toml` |
+| `lnxdev-cli run <CT_ID>` | `mock`: no. **`hil`: yes**, the board and its instruments. You choose the board with `-b` | `target_boards.toml`, `test_equipments.<name>.toml` |
 | **`lnxdev-cli run <PIPELINE_ID>`** | **Yes**, for each pipeline of your own | `mcp/pipeline_runner/PL-<name>/PL-<name>.toml` and `PL-<name>.sh` |
 | **`lnxdev-mcp-issues`** | **Yes**: the repository, a [token](../github-docker-setup.md#github-token), and the entry in `cron` | `[issues]` in `server.toml`, the file `github-token`, `crontab -e` |
 | `lnxdev-github-mcp` | Only for more than issues | `[github]` in `server.toml`, the file `github-token` |
@@ -156,26 +156,26 @@ Which command needs settings before you use it, and where they are saved. All fi
 | `lnxdev-cli model` | `[local_llm]` | `server.toml` |
 | `lnxdev-cli issues` | The same as `lnxdev-mcp-issues` | `[issues]` in `server.toml` |
 | `lnxdev-cli list`, `status`, `use`, `debug`, `install`, `server` | No | - |
-| `lnxdev-cli config` | No, it **writes** settings | `devices.toml`, `pytest.test_equipments.<name>.toml` |
+| `lnxdev-cli config` | No, it **writes** settings | `target_boards.toml`, `test_equipments.<name>.toml` |
 | `lnxdev-cli pr` | The local LLM, and a [login of `gh`](../github-docker-setup.md#gh) to open the pull request | `[local_llm]` in `server.toml` |
 
 The files are in these folders:
 
 | Folder | Files | In Git? |
 |---|---|---|
-| **`~/workspace/mcp/configs/`** | `devices.toml`, `server.toml`, `pytest.test_equipments.<name>.toml` | No, internal details. Make a backup |
+| **`~/workspace/mcp/configs/`** | `target_boards.toml`, `server.toml`, `test_equipments.<name>.toml` | No, internal details. Make a backup |
 | `~/workspace/mcp/pipeline_runner/`, `~/workspace/mcp/pytest/` | Pipelines and `tests.toml` | A [local one](../workspace-structure.md#version-control) on the server |
-| **`~/.config/lnxdev-mcp/`** | [`github-token`](../github-docker-setup.md#github-token), `pcbway-key`, and `<board>.password` for a [console with a login](../linux-analysis.md); `devices.toml` is only a link to the file in `mcp/configs/` | **Never: they are secret.** Only you may read them, with `chmod 600` |
+| **`~/.config/lnxdev-mcp/`** | [`github-token`](../github-docker-setup.md#github-token), `pcbway-key`, and `<board>.password` for a [console with a login](../linux-analysis.md); `target_boards.toml` is only a link to the file in `mcp/configs/` | **Never: they are secret.** Only you may read them, with `chmod 600` |
 
 **Two environment variables**, only for special cases:
 
 | Variable | Meaning | Default |
 |---|---|---|
-| `LNXDEV_MCP_CONFIG` | Another `devices.toml`; `server.toml` is read from the same folder | `~/.config/lnxdev-mcp/devices.toml` |
+| `LNXDEV_MCP_CONFIG` | Another `target_boards.toml`; `server.toml` is read from the same folder | `~/.config/lnxdev-mcp/target_boards.toml` |
 | `GITHUB_PERSONAL_ACCESS_TOKEN` | The token for the GitHub MCP | The file `github-token` |
 
 !!! tip "An update keeps your settings"
-    The installation creates `devices.toml` and `server.toml` only if there are none. See [Version Control](../workspace-structure.md#version-control).
+    The installation creates `target_boards.toml` and `server.toml` only if there are none. See [Version Control](../workspace-structure.md#version-control).
 
 !!! success "Next"
     What a job leaves behind: [Result Data Format](result-data-format.md).

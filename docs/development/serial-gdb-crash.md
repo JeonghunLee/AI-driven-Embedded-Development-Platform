@@ -55,10 +55,10 @@ flowchart LR
     sudo usermod -aG dialout "$USER"
     ```
 
-2. Add the connections to `~/workspace/mcp/configs/devices.toml`. All of them are optional.
+2. Add the connections to `~/workspace/mcp/configs/target_boards.toml`. All of them are optional.
 
     ```toml
-    [devices.BD-A]
+    [target.BD-A]
     description = "Example target board"
     serial = "/dev/ttyUSB0"
     baudrate = 115200
@@ -83,7 +83,7 @@ flowchart LR
 | **`serial_number`** | Two adapters of the same model | It is missing or used twice, as with some cheap adapters; then `unique` is `false` |
 | `ports` | The channels of one chip, in their order | - |
 
-Copy the entry of `ports` to `serial` in `devices.toml`. If an adapter is not `unique`, a name in `/dev/serial/by-path/` stays the same as long as it is in the same USB socket.
+Copy the entry of `ports` to `serial` in `target_boards.toml`. If an adapter is not `unique`, a name in `/dev/serial/by-path/` stays the same as long as it is in the same USB socket.
 
 !!! warning "Digilent devices also have an FTDI chip"
     Never use a device of the kind `digilent` as an FTDI adapter. It belongs to the [Equipment MCP](../tools/sub-mcp.md#equipment-mcp).
@@ -136,7 +136,7 @@ OpenOCD connects a debug probe, such as an ESP-Prog or a J-Link, with the JTAG o
     source [find target/esp32.cfg]   # the processor
     ```
 
-2. Name it in `devices.toml` with `openocd = "BD-A.cfg"`. If the probe is in a `pytest.test_equipments.<name>.toml`, add `equipments = ["ft2232"]`, so that both are locked together.
+2. Name it in `target_boards.toml` with `openocd = "BD-A.cfg"`. If the probe is in a `test_equipments.<name>.toml`, add `equipments = ["ft2232"]`, so that both are locked together.
 
 3. Lock the board, then try `read_register` with `pc`.
 

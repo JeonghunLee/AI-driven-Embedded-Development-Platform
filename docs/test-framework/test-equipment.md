@@ -4,7 +4,7 @@
 
 !!! abstract "Test Equipment"
     Instruments that **measure** the target board or **control** it, such as its power.
-    They are registered in `~/workspace/mcp/configs/pytest.test_equipments.<name>.toml`. A run with `hil` locks them itself.
+    They are registered in `~/workspace/mcp/configs/test_equipments.<name>.toml`. A run with `hil` locks them itself.
 
 ```mermaid
 flowchart LR
@@ -70,7 +70,7 @@ Some tests drive pins or supplies. That can damage a board that is connected.
 | In the tables of the tests | In `hil` mode |
 |---|---|
 | **Yes** | Runs at any time; every pin stays an input |
-| Drives ... | Only with `allow_outputs = true` in `pytest.test_equipments.<name>.toml`. A group leaves it out otherwise |
+| Drives ... | Only with `allow_outputs = true` in `test_equipments.<name>.toml`. A group leaves it out otherwise |
 | Needs wires | Only alone, not in a group, because the wires have to be connected first |
 
 A test that is left out is listed in the report as `NOT RUN`, with the reason. Pins in `input_only_pins` are never driven, whatever the test asks for.
@@ -118,12 +118,14 @@ The tests find out which chip is connected.
 | FT232R, FT-X | `0403:6001`, `0403:6015` | - | A | - | A serial port of a board, no instrument |
 | FT2232D | `0403:6010` | A, slower | B | - | Recognized, but not supported by the tests |
 
-With several adapters, name the one for the tests in `[uses_hil]` of `tests.toml`. A run locks it, and uses only this one:
+With several adapters, **the board decides**: a test uses the adapter in `equipments` of its board, and locks it together with the board:
 
 ```toml
-[uses_hil]
-"CT-FTDI-*" = ["ft4232"]
+[target.BD-A]                                    # target_boards.toml
+equipments = ["test_equipments.ft4232.toml"]
 ```
+
+Then `run_test("CT-FTDI-*", fixture_mode="hil", board="BD-A")` uses the FT4232H.
 
 !!! note "An FT232H has only one channel"
     `CT-FTDI-010` needs two, so it is skipped. The Analog Discovery 2 has the same USB ID as an FT232H, but the tests see the difference and never open it by mistake.
@@ -322,7 +324,7 @@ All models: [Test and Measurement](https://digilent.com/reference/test-and-measu
     Never connect `V+` to a board that already has its own supply, such as USB: the two would work against each other.
 
 !!! note "It does not switch a board on and off yet"
-    `power` of a board in `devices.toml`, and so `--power` in a pipeline, needs a [power supply with SCPI](#power-supply). The Digilent supplies only within its own tests, and switches off at their end.
+    `power` of a board in `target_boards.toml`, and so `--power` in a pipeline, needs a [power supply with SCPI](#power-supply). The Digilent supplies only within its own tests, and switches off at their end.
 
 #### Wires
 
@@ -413,7 +415,7 @@ A logic analyzer. It records many signals for a long time, and its program Logic
 | `CT-SALEAE-002` | Nothing: leave the inputs open | Noise of the analog channels |
 | `CT-SALEAE-003` | A UART that sends text to channel 0, and `GND` | Bytes are decoded without an error |
 
-Start Logic 2 with its automation server, and set its address in `pytest.test_equipments.saleae.toml`:
+Start Logic 2 with its automation server, and set its address in `test_equipments.saleae.toml`:
 
 ```toml
 [equipment.saleae]
@@ -477,7 +479,7 @@ query = "MEAS:VOLT:DC?"
 
 <br/>
 
-A target board together with its instruments. The board says in `devices.toml` what is right, see [Limits of a Board](../tools/sub-mcp.md#bench-limits-of-a-board).
+A target board together with its instruments. The board says in `target_boards.toml` what is right, see [Limits of a Board](../tools/sub-mcp.md#bench-limits-of-a-board).
 
 ```mermaid
 flowchart LR
@@ -605,7 +607,7 @@ Two boards take part. The test needs no router, no network name, and no password
 
 The board sends with the made-up address `02:00:00:00:00:01`, so its real one is in no recording. A run locks both boards.
 
-```toml title="pytest.test_equipments.wifi_sniffer.toml"
+```toml title="test_equipments.wifi_sniffer.toml"
 [equipment.wifi-sniffer]
 usb_id = "303a:4001"
 ```

@@ -16,6 +16,7 @@ from pathlib import Path
 from mcp.server.mcpserver.exceptions import ToolError
 
 from main_mcp import check_settings, checklist
+from main_mcp.board_channels import CHIP_FILES, DIGILENT, SNIFFER, USB, names_of_board
 from main_mcp.config import DEVICE_NAME, MOST_SETTINGS_VERSIONS, DeviceEntry, config_path, load_config, load_pipelines, load_pipelines_dir
 from main_mcp.process_name import program, show_command
 from sub_mcp.equipment.usb import CHIPS, FTDI_CHIPS, UsbAdapter, adapter_of, read_adapters
@@ -104,7 +105,8 @@ def equipment_entry(adapter: UsbAdapter, name: str, several: bool, product: str)
     values: dict[str, object] = {"description": adapter.product or adapter.chip or name}
     if adapter.kind == "digilent":
         values |= {"digilent": adapter.serial_number if several and adapter.serial_number else "auto", "usb_id": adapter.id}
-        return "digilent", table(f"equipment.{name}", values)
+        changes = {"add_channels": [f"IF-EQ-{one}{USB}" for one in DIGILENT]}
+        return "digilent", table(f"equipment.{name}", values) + "\n" + table(f"equipment.{name}.board_changes", changes)
     values = {"description": adapter.chip, "usb_id": adapter.id}
     if several and adapter.serial_number:
         values["serial_number"] = adapter.serial_number
@@ -115,7 +117,7 @@ def equipment_entry(adapter: UsbAdapter, name: str, several: bool, product: str)
     text = table(f"equipment.{name}", values, chip.limits) + "\n" + table(f"equipment.{name}.channels", dict(channels))
     if pins:
         text += "\n" + table(f"equipment.{name}.input_only_pins", dict(pins))
-    return "ftdi", text
+    return chip.name, text  # a file for each kind of chip
 
 
 def board_entry(name: str, port: str, devices: dict[str, DeviceEntry], new: list[tuple[UsbAdapter, str]]) -> str:
@@ -125,8 +127,11 @@ def board_entry(name: str, port: str, devices: dict[str, DeviceEntry], new: list
         values["serial"] = next((known for known in adapter.ports if Path(known).resolve() == Path(port).resolve()), port)
         used = is_known(adapter, devices) or next((other for found, other in new if found == adapter), "")
         if used:
-            values["equipments"] = [used]
-    return table(f"devices.{name}", values)
+            entry = devices.get(used)
+            kind = CHIP_FILES.get(adapter.id, "") if adapter.kind != "digilent" else "digilent"
+            values["equipments"] = [f"{entry.file if entry else f'test_equipments.{kind}.toml'}:{used}"]  # the name too: the file can have several
+    values["channels"] = names_of_board(name, values)
+    return table(f"target.{name}", values)
 
 
 def append(files: dict[Path, str]) -> None:
@@ -192,7 +197,7 @@ def make(products: dict[str, str], boards: dict[str, str], write: bool) -> None:
         if several and not adapter.unique:
             raise ToolError(f"Several {adapter.id} are connected and {name} has no serial number of its own. Connect only one.")
         kind, text = equipment_entry(adapter, name, several, products.get(name, ""))
-        path = folder / f"pytest.test_equipments.{kind}.toml"
+        path = folder / f"test_equipments.{kind}.toml"
         files[path] = files[path] + "\n" + text if path in files else text
     for name, port in boards.items():
         if not DEVICE_NAME.fullmatch(name) or name in used:
@@ -200,7 +205,7 @@ def make(products: dict[str, str], boards: dict[str, str], write: bool) -> None:
         if not port.startswith("/") or not Path(port).exists():
             raise ToolError(f"--board: {port} does not exist.")
         text = board_entry(name, port, devices, found_new)
-        path = folder / "devices.toml"
+        path = folder / "target_boards.toml"
         files[path] = files[path] + "\n" + text if path in files else text
 
     if not files:
@@ -234,11 +239,18 @@ def show_server(publish: bool) -> int:
     return 0
 
 
-def only_ports(entries: dict) -> dict[str, str]:
-    """Return the serial port of each instrument, and of each USB ID, that is connected once and has exactly one."""
+def only_ports(files: dict[str, str]) -> dict[str, str]:
+    """Return the serial port of each instrument, of its file, and of each USB ID, that is connected once and has exactly one."""
+    texts = {name.removeprefix("pytest."): text for name, text in files.items() if name.removeprefix("pytest.").startswith("test_equipments.")}
+    of_file = {name: tomllib.loads(text).get("equipment", {}) for name, text in texts.items()}
+    entries = {name: entry for own in of_file.values() for name, entry in own.items()}
     adapters = read_adapters()
     chips = {adapter.id: adapter.ports for adapter in adapters if len(adapter.ports) == 1 and [other.id for other in adapters].count(adapter.id) == 1}
-    return {usb_id: ports[0] for usb_id, ports in chips.items()} | {name: chips[entry["usb_id"]][0] for name, entry in entries.items() if entry.get("usb_id") in chips}
+    # The own port of the Wi-Fi sniffer sends the frames of all devices around it: it is never the UART of its board.
+    found = {name: chips[entry["usb_id"]][0] for name, entry in entries.items() if entry.get("usb_id") in chips and entry["usb_id"] != SNIFFER}
+    found |= {f"{file}:{name}": found[name] for file, own in of_file.items() for name in own if name in found}
+    found |= {file: found[name] for file, own in of_file.items() if len(own) == 1 for name in own if name in found}
+    return {usb_id: ports[0] for usb_id, ports in chips.items()} | found
 
 
 def take_example(name: str, write: bool) -> int:
@@ -248,23 +260,24 @@ def take_example(name: str, write: bool) -> int:
     if name not in examples:
         print("\n".join([f"Unknown example {name}." if name else "Examples, in " + str(folder / "examples") + ":", *(f"  {known}" for known in examples)]))
         return 1 if name else 0
-    known, pipelines, files, lines = load_config().devices, load_pipelines_dir(), {}, []
+    known, pipelines, files, lines = {*load_config().devices, *tomllib.loads(config_path().read_text(encoding="utf-8")).get("target", {})}, load_pipelines_dir(), {}, []
     paths = [path for path in sorted(examples[name].rglob("*")) if path.is_file()]
     texts = {path.relative_to(examples[name]).as_posix(): path.read_text(encoding="utf-8") for path in paths}
-    ports = only_ports(tomllib.loads("\n".join(text for file, text in texts.items() if file.startswith("pytest."))).get("equipment", {}))
+    ports = only_ports(texts)
     for file, text in texts.items():
-        if file == "devices.toml" or file.startswith("pytest."):
+        if file == "target_boards.toml" or file.startswith("test_equipments."):
             new = []
+            text = re.sub(r"(?m)^(#{20,}\n# .*\n#{20,}\n(?:#.*\n)*)(\[.*\n)", r"\2\1", text)  # the title of a board stays with it
             for block in re.split(r"(?m)^(?=\[)", text)[1:]:  # a table with its comments
                 [(_, entries)] = tomllib.loads(block).items()
                 [(entry, values)] = entries.items()
                 if entry in known:
-                    lines += [f"  already there  {entry}"] if block.startswith((f"[devices.{entry}]", f"[equipment.{entry}]")) else []
+                    lines += [f"  already there  {entry}"] if block.startswith((f"[target.{entry}]", f"[equipment.{entry}]")) else []
                     continue
                 port = next((ports[other] for other in values.get("equipments", []) if other in ports), "")
                 if port and "esptool" not in values:  # such a board has a serial port of its own; the one of its instrument sends other data
                     block = re.sub(r"(?m)^serial = .*$", lambda _: f"serial = {json.dumps(port)}", block)
-                new.append(block)
+                new.append(re.sub(r"^(\[.*\n)(#{20,}\n# .*\n#{20,}\n(?:#.*\n)*)", r"\2\1", block))
             if new:
                 files[folder / file] = "".join(new)
         elif file == "server.toml":
@@ -297,7 +310,7 @@ def restore_settings(server: str, repository: str, write: bool, version: int = 1
     if not DEVICE_NAME.fullmatch(server):
         raise ToolError(f"--restore: {server} is not a valid name.")
     files, before = read_saved_settings(repository or load_db_branch_config().repository, server, version)
-    ports = only_ports(tomllib.loads("\n".join(text for name, text in files.items() if name.startswith("pytest."))).get("equipment", {}))
+    ports = only_ports(files)
     times = ["the newest", *(f"used until {name}" for name in before)]
     print("\n".join(["Saved versions, for --version:", "", *(f"  {'*' if number == version else ' '} {number}  {text}" for number, text in enumerate(times, 1)), ""]))
     print("\n".join([f"Settings of {server}, version {version}:", "", *restore(files, ports, write), ""]))

@@ -55,12 +55,11 @@ def test_install_and_update(install):
     assert {path.name for path in (workspace / "target_tools").iterdir()} == {"SKILL.md", "hello.toml", "esp32.toml"}
     assert (workspace / "target_projects/esp32/main/main.c").is_file() and (workspace / "target_projects/esp32/.gitignore").is_file()
     assert {path.name for path in (workspace / "mcp" / "configs").iterdir()} == {
-        "SKILL.md", "supported_list.txt", "devices.toml", "BD-ESP32.cfg", "server.toml", "pytest.test_equipments.digilent.toml",
-        "pytest.test_equipments.ftdi.toml", "pytest.test_equipments.power_supply.toml", "pytest.test_equipments.saleae.toml",
-        "pytest.test_equipments.wifi_sniffer.toml", "examples",
+        "SKILL.md", "supported_list.txt", "target_boards.toml", "BD-ESP32.cfg", "BD-ESP32-S3.cfg", "server.toml", "examples",
+        *(f"test_equipments.{name}.toml" for name in ("cp210x", "digilent", "ft2232", "ft232h", "ft4232", "mock", "multimeter", "power_supply", "saleae", "wifi_sniffer")),
     }
     assert all((workspace / name / "SKILL.md").is_file() for name in ("mcp", "mcp/pipeline_runner", "mcp/pytest", "target_projects", "target_dockers", "target_reference"))
-    assert (workspace / "mcp/configs/examples/BD-ESP32/devices.toml").is_file() and (workspace / "mcp/pipeline_runner/PL-C-Check/src/ring.c").is_file()
+    assert (workspace / "mcp/configs/examples/BD-ESP32/target_boards.toml").is_file() and (workspace / "mcp/pipeline_runner/PL-C-Check/src/ring.c").is_file()
 
     def pipelines():
         command = [home / ".local/bin/lnxdev-cli", "list"]
@@ -131,7 +130,7 @@ def test_install_and_update(install):
     again = run("me@server", "--no-service")
     assert again.returncode == 0, again.stdout + again.stderr
     assert f"PL-hello: MOCK BD-Sim-1, in {workspace}/target_projects/hello" in pipelines()
-    link = home / ".config/lnxdev-mcp/devices.toml"
+    link = home / ".config/lnxdev-mcp/target_boards.toml"
     link.unlink()
     link.symlink_to(home / "elsewhere.toml")
     other = run("me@server", "--no-service")

@@ -1,1 +1,2 @@
 # Settings of the pipeline "PL-Firmware-Size". Its steps are in PL-Firmware-Size.sh.
+device = "NoBoard"

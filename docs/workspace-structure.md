@@ -211,7 +211,7 @@ flowchart LR
     USB["USB cable <br/> Linux finds it"] --> MON["MONITOR MCP <br/> alive or dead? <br/> every second"]
     subgraph CH["CHANNELS: the Main MCP keeps them"]
         TA["TARGET BOARD MCP <br/> IF-TA-UART-ESP32-... <br/> IF-TA-JTAG-ESP32-..."]
-        EQ["EQUIPMENT MCP <br/> IF-EQ-USB-digilent-..."]
+        EQ["EQUIPMENT MCP <br/> IF-EQ-SCOPE-DIGILENT-1-..."]
     end
     CONF ==>|names| CH
     MON -->|idle or missing| CH
@@ -232,7 +232,7 @@ flowchart LR
 !!! info "How to read the picture"
     | Step | What happens | Who does it |
     |---|---|---|
-    | 1 | The connections are written into the settings: `mcp/configs/devices.toml` | **You**, once. Linux sees only a USB adapter, not the board behind it |
+    | 1 | The connections are written into the settings: `mcp/configs/target_boards.toml` | **You**, once. Linux sees only a USB adapter, not the board behind it |
     | 2 | Each connection becomes a channel with a name: `IF-TA-*` of a board, `IF-EQ-*` of an instrument | The server |
     | 3 | Each channel is checked once a second: is it there? | [Monitor MCP](tools/monitor.md#monitor-mcp) |
     | 4 | Each `CD_ID` and `CT_ID` gets the channels of its board and instruments | The server |
@@ -259,32 +259,33 @@ flowchart LR
     |---|---|
     | Which board does this `CD_ID` use? | `mcp/pipeline_runner/ci_cd_ids.toml` |
     | Which instrument does this `CT_ID` use? | `mcp/pytest/tests.toml` |
-    | **Which channels does this board have?** | **`mcp/configs/devices.toml`** |
-    | **Which channel does this instrument have?** | **`mcp/configs/pytest.test_equipments.<name>.toml`** |
+    | **Which channels does this board have?** | **`mcp/configs/target_boards.toml`** |
+    | **Which channel does this instrument have?** | **`mcp/configs/test_equipments.<name>.toml`** |
 
     So a `CD_ID` and a `CT_ID` never name a channel. **When a cable changes, correct only `mcp/configs/`:** the IDs stay as they are, and get the new channels by themselves.
 
-    **Two IDs can lead to the same channel.** `CD-ESP32-001` names `BD-ESP32`, and `CT-UART-*` names its debug probe `ft2232`: both need the UART and the JTAG of `BD-ESP32`. So the test waits until the board is flashed.
+    **Two IDs can lead to the same channel.** `CD-ESP32-001` belongs to `BD-ESP32`, and you start `CT-UART-*` on `BD-ESP32`: both need its UART and its JTAG. So the test waits until the board is flashed.
 
 **The settings for this example:**
 
 <!-- --8<-- [start:channel-settings] -->
 ```toml
-[devices.BD-ESP32]                      # mcp/configs/devices.toml: the channels come from here
+[target.BD-ESP32]                      # mcp/configs/target_boards.toml: the channels come from here
 serial = "/dev/ttyUSB1"                 # UART -> IF-TA-UART-ESP32-0403:6010-B
 openocd = "BD-ESP32.cfg"                # JTAG -> IF-TA-JTAG-ESP32-0403:6010-A
-equipments = ["ft2232"]                 # the debug probe that both go through
+equipments = ["test_equipments.ft2232.toml"]   # the debug probe that both go through
+cd_ids = ["CD-ESP32-001"]               # so this CD_ID gets the UART and JTAG of this board
+channels = ["IF-TA-JTAG-ESP32", "IF-TA-UART-ESP32"]
 ```
 
 ```toml
 [CD-ESP32-001]                          # mcp/pipeline_runner/ci_cd_ids.toml
 build = "CI-ESP32-001"
-board = "BD-ESP32"                      # so it gets the UART and JTAG of this board
 ```
 
 ```toml
-[uses_hil]                              # mcp/pytest/tests.toml
-"CT-UART-*" = ["ft2232"]                # so these tests get the channels at this instrument
+[needs_channels]                        # mcp/pytest/tests.toml
+"CT-UART-*" = ["IF-TA-UART"]            # runs on every board with a UART; you name the board at the start
 ```
 <!-- --8<-- [end:channel-settings] -->
 
@@ -292,8 +293,8 @@ board = "BD-ESP32"                      # so it gets the UART and JTAG of this b
 
 | Step | `CD-ESP32-001` | `CT-UART-*` with `hil` |
 |---|---|---|
-| 1. Find the device of the ID | `board = "BD-ESP32"` in `ci_cd_ids.toml` | `["ft2232"]` in `[uses_hil]` of `tests.toml` |
-| 2. Find its connections | `serial` and `openocd` of `BD-ESP32` in `devices.toml` | `ft2232` is the debug probe of `BD-ESP32`: `equipments` in `devices.toml` |
+| 1. Find the board of the ID | `cd_ids` of `BD-ESP32` in `target_boards.toml` | `board="BD-ESP32"` of `run_test`, or `-b BD-ESP32` |
+| 2. Find its connections | `serial` and `openocd` of `BD-ESP32` in `target_boards.toml` | The same. `tests.toml` says whether they are enough for the test |
 | 3. Read the USB ID of the adapter | From Linux, `/sys/bus/usb/devices`: `0403:6010` | The same |
 | 4. Make the names | `IF-TA-UART-ESP32-0403:6010-B` and `IF-TA-JTAG-ESP32-0403:6010-A` | The same two: it is the same hardware |
 | 5. Ask for the phase | Main MCP, which has it from the Monitor MCP | The same |
@@ -335,7 +336,7 @@ There are **two kinds of examples**, in two folders. This section is about the s
 | Side | Example of | Folder | What is there |
 |---|---|---|---|
 | **Target** | **Source** of a board | `target_projects/` | The projects `hello` and `esp32`, which you can build and copy, see [Target Projects](#target-projects) |
-| **MCP** | **Settings** of a server | `mcp/configs/examples/` | One folder for each example in the table below: `devices.toml`, instruments, and pipelines |
+| **MCP** | **Settings** of a server | `mcp/configs/examples/` | One folder for each example in the table below: `target_boards.toml`, instruments, and pipelines |
 
 The settings are complete, so a new server does not start with empty files. The installation copies them into the workspace.
 
@@ -430,8 +431,8 @@ The Main MCP starts them, so you never type their names. The part after `sub_mcp
 
     | Goal | How |
     |---|---|
-    | **Add a board** | `[devices.BD-<name>]` in `mcp/configs/devices.toml`, see [where the name is set](#automate-a-board) |
-    | **Add an instrument** | `[equipment.<name>]` in `mcp/configs/pytest.test_equipments.<name>.toml` |
+    | **Add a board** | `[target.BD-<name>]` in `mcp/configs/target_boards.toml`, see [where the name is set](#automate-a-board) |
+    | **Add an instrument** | `[equipment.<name>]` in `mcp/configs/test_equipments.<name>.toml` |
     | **Use a board** | Run its pipeline, such as `run_pipeline("PL-ESP32")`. `device` in the settings of the pipeline names the board |
     | See what is in use | `lnxdev-cli status` |
 
@@ -445,7 +446,7 @@ The Main MCP starts them, so you never type their names. The part after `sub_mcp
 |---|---|---|
 | 1. Take the source | `target_projects/esp32/` | `mcp/pipeline_runner/ci_cd_ids.toml` names it in `CI-ESP32-001` |
 | 2. Build it | `target_dockers/Dockerfile.target.esp32.6.1.1`, or without Docker the compiler in `target_tools/esp32.toml` | The Pipeline Runner starts the build |
-| 3. Find the board | - | `mcp/configs/devices.toml` |
+| 3. Find the board | - | `mcp/configs/target_boards.toml` |
 | 4. Flash it | OpenOCD in `target_tools/esp-idf-tools/` | `CD-ESP32-001`, with `mcp/configs/BD-ESP32.cfg` |
 | 5. Test it | - | The tests in `mcp/pytest/`; the reports are in `result/BD-ESP32/` |
 
@@ -463,10 +464,10 @@ The Main MCP starts them, so you never type their names. The part after `sub_mcp
 Everything that belongs to a board has **the same name** after its [two letters](id-structure.md#all-ids), for example the board `BD-ESP32` and its pipeline `PL-ESP32`. So you see at once what belongs together, and a new board is a copy with another name.
 
 ??? info "Where the name is set"
-    You choose the name in **one place**: the entry in `mcp/configs/devices.toml`. The others only refer to it:
+    You choose the name in **one place**: the entry in `mcp/configs/target_boards.toml`. The others only refer to it:
 
     ```toml
-    [devices.BD-ESP32]            # mcp/configs/devices.toml: this is the name
+    [target.BD-ESP32]            # mcp/configs/target_boards.toml: this is the name
     serial = "/dev/ttyUSB1"
     openocd = "BD-ESP32.cfg"      # the file mcp/configs/BD-ESP32.cfg
     ```
@@ -477,37 +478,37 @@ Everything that belongs to a board has **the same name** after its [two letters]
 
     | Place | Must it be the same? |
     |---|---|
-    | **`[devices.BD-<name>]`** | **This sets the name** |
+    | **`[target.BD-<name>]`** | **This sets the name** |
     | `device` in the settings of the pipeline | **Yes**, otherwise the board is not found |
     | Name of the `.cfg` file, `BD-<name>.cfg`, and of the pipeline, `PL-<name>` | No, but the same name after the letters shows what belongs together |
 
     `lnxdev-cli config --write --board BD-ESP32=/dev/ttyUSB1` writes the entry with its UART for you, while the board is connected. To rename a board, change the entry and `device`.
 
 !!! info "Where the name of an instrument is set"
-    It works in the same way, but each kind of instrument has a file of its own, `mcp/configs/pytest.test_equipments.<name>.toml`:
+    It works in the same way, but each kind of instrument has a file of its own, `mcp/configs/test_equipments.<name>.toml`:
 
     ```toml
-    [equipment.digilent]             # mcp/configs/pytest.test_equipments.digilent.toml: this is the name
+    [equipment.digilent]             # mcp/configs/test_equipments.digilent.toml: this is the name
     digilent = "auto"
     usb_id = "0403:6014"
     ```
 
     | Folder or file | What it has |
     |---|---|
-    | **`mcp/configs/pytest.test_equipments.<name>.toml`** | **Your settings.** `[equipment.<name>]` sets the name |
+    | **`mcp/configs/test_equipments.<name>.toml`** | **Your settings.** `[equipment.<name>]` sets the name |
     | `mcp/pytest/test_equipments/<kind>/` | The Python code of the tests that uses the instrument |
     | `mcp/sub_mcp/equipment/` | On the server, the log of each instrument. In the repository, the source of the Equipment MCP |
 
-    `digilent` is only an example, others are `ft2232`, `saleae`, `wifi-sniffer`, or `psu-1`. If you rename one, change it also in `equipments = ["ft2232"]` of a board, in `[uses_hil]` of `tests.toml`, and in the limits of a board.
+    `digilent` is only an example, others are `ft2232`, `saleae`, `wifi-sniffer`, or `psu-1`. If you rename one, change it also in `power` of a board. `equipments` has the name of the file, so it stays as it is.
 
 | Step | What | Target | MCP |
 |---|---|---|---|
 | 1 | Project of the board | `target_projects/<name>/` | - |
 | 2 | What builds it: Docker first, else a compiler on the server | [`target_dockers/`](toolchains.md#build-in-docker), or [`target_tools/<PROJECT>.toml`](toolchains.md#add-your-own) | Other programs: `mcp/tools/` |
-| 3 | UART, SSH, GDB, and power of the board | - | `[devices.BD-<name>]` in `mcp/configs/devices.toml`, see [Device Locks](tools/device-locks.md#register-devices) |
-| 4 | Only with JTAG: an [OpenOCD configuration](development/serial-gdb-crash.md#openocd) | - | `mcp/configs/BD-<name>.cfg`, and `openocd = "BD-<name>.cfg"` in `devices.toml` |
+| 3 | UART, SSH, GDB, and power of the board | - | `[target.BD-<name>]` in `mcp/configs/target_boards.toml`, see [Device Locks](tools/device-locks.md#register-devices) |
+| 4 | Only with JTAG: an [OpenOCD configuration](development/serial-gdb-crash.md#openocd) | - | `mcp/configs/BD-<name>.cfg`, and `openocd = "BD-<name>.cfg"` in `target_boards.toml` |
 | 5 | `CI_ID` and `CD_ID` | - | `mcp/pipeline_runner/ci_cd_ids.toml`, see [Define a CI_ID](pipeline/ci-cd-ct.md#define-a-ci_id) |
-| 6 | Instruments, and their combination with interfaces | - | `mcp/configs/pytest.test_equipments.<name>.toml`, `mcp/pytest/fixtures/` |
+| 6 | Instruments, and their combination with interfaces | - | `mcp/configs/test_equipments.<name>.toml`, `mcp/pytest/fixtures/` |
 | **7** | **Build, flash, and test** | - | `mcp/pipeline_runner/PL-<name>/`, with `PL-<name>.toml` and `PL-<name>.sh`, see [Pipeline Runner](tools/pipeline-runner.md#configure) |
 | 8 | Tests in Python, if texts and limits are not enough | - | `mcp/pytest/test_cases/`, see [Pytest](pytest-framework.md) and [Fixtures](test-framework/fixtures.md#add-your-own) |
 | 9 | Run it and read the report | - | `run_pipeline("PL-<name>")`, then `result/<BOARD_ID>/<RUN_ID>/` |
@@ -515,7 +516,7 @@ Everything that belongs to a board has **the same name** after its [two letters]
 The log of its Target Board MCP is in `mcp/sub_mcp/boards/BD-<name>/`.
 
 !!! note "Not automatic yet"
-    Programs directly in `mcp/tools/` are found. For a [cross compiler](toolchains.md#add-your-own) of your own, write its path into `target_tools/<PROJECT>.toml`. OpenOCD starts by itself for a board with `openocd` in `devices.toml`.
+    Programs directly in `mcp/tools/` are found. For a [cross compiler](toolchains.md#add-your-own) of your own, write its path into `target_tools/<PROJECT>.toml`. OpenOCD starts by itself for a board with `openocd` in `target_boards.toml`.
 
 ### Skills for AI Agents
 

@@ -30,9 +30,9 @@ from test_interfaces.spi import HILSPI, MockSPI
 from test_interfaces.uart.hil import HILBoardUART, Listener
 from test_interfaces.uart.mock import ADDRESS, MockBoardUART, VirtualBoardUART
 
-# It is read without starting a test. hil tells whether real hardware works, and board what devices.toml has to describe.
+# It is read without starting a test. hil tells whether real hardware works, and board what target_boards.toml has to describe.
 # JTAG has no "instrument": allow_outputs = true would also allow every other test to drive pins. Its permission is a channel
-# with only "jtag" in pytest.test_equipments.ftdi.toml, or a board with openocd. The other buses of an FTDI adapter have the same rule:
+# with only "jtag" in test_equipments.ft2232.toml, or a board with openocd. The other buses of an FTDI adapter have the same rule:
 # "channel" names what one channel has to be wired for, and without it the test is left out of a group.
 PARTS = {
     "USB-UART": {"field": "interface", "hil": True, "board": ["serial"]},

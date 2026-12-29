@@ -38,6 +38,7 @@ python -m pytest
 - Run configured pipelines with the MCP tools `delegate_work` or `run_pipeline` (build, then deploy and flash, then test), and do other work meanwhile. Do not use the command `lnxdev-cli run`: it is for people and cron, comes after all agents and issues, and stops when one of these needs its device. Analyze from the errors and warnings in the report, and read code or logs only where they point; `get_job_log` reads every stored log by its `run_id`, also without a shell. To find rare failures, repeat only the tests with `repeat` and `continuous` of `delegate_work`, and see what is free with `get_mcp_status`.
 - `get_source_changes` tells which commit, patches, and other changes are in a build. Use it when a result does not fit the source that you see, and compare with the last good build by `since`. File names and diffs stay on the server: never put them into an issue.
 - Look into `get_bugs` before you analyze a failed test. After the analysis, record a problem of the target source with `report_bug` (`BUG_ID`), and the fix with `propose_patch` (`PATCH_ID`). Only the user approves a patch, with `lnxdev-cli patch approve <PATCH_ID>`: never run this command and never change `[patches]` in `server.toml` yourself. Then apply it with `apply_patch`, never by hand; the settings decide about the branch, the commit, and the push in the project. With `approval = "auto"` go on without asking. With `update_patch`, `verified` needs a job in which the tests of the bug have passed as often as they ran before. Name both in the commit message. The server writes the pages of all patches into `target_projects/patch/<PROJECT>/`, so never edit them by hand.
+- **Every `CT_ID` and every `PIPELINE_ID` has a `BOARD_ID`.** Without a board it is `NoBoard`. Give it with `board` of `run_test`, `-b` of `lnxdev-cli run`, the choice in the GitHub issue, or `device` of the pipeline. Never name a board in a test, and never guess one: `boards` in `get_test_list` says which ones fit.
 - Every work has an ID: `CI_ID` (build and verify), `CD_ID` (bring a kept build onto a board), `CT_ID` (test of a board, `CT-*`), `DV_ID` (test of a design such as a PCB, `DV-*`), and `PIPELINE_ID` (all together). Each start of one of them gives a new `RUN_ID`, the name of its result folder; the tools return and take it as `run_id`. All IDs are defined in `docs/id-structure.md`, and each kind begins with two letters of its own: `PL-` pipeline, `CI-`, `CD-`, `CT-`, `DV-`, `BD-` board, `HW-`, `BG-` bug, `PT-` patch. Give a new pipeline or board its letters. An `HW_ID` is one version of a hardware design (PCB, module, or FPGA logic), in `mcp/pipeline_runner/hw_ids.toml`; a board names all designs in it with `hw_ids`: never change an old version, add the next number. Run one CI_ID alone with `build_project`, and a CI_ID or CD_ID with `run_pipeline`; both are defined in `mcp/pipeline_runner/ci_cd_ids.toml`, and the builds are in `result/<BOARD_ID>/builds/<CI_ID>/<commit>/`. A `CI_ID` is the ID of a target project and uses no channel, so different ones run in parallel, those of one source only with a `build_folder` of their own; a `CD_ID` and a `CT_ID` with `hil` need the channels of their board and instruments: see `channels` and `busy` in `get_pipelines` and `get_test_list` before you start one. The same `CI_ID` or `CD_ID` never runs twice at the same time.
 
   ```text
@@ -206,7 +207,7 @@ The projects for the target boards are in `target_projects/`, one folder for eac
 │   └── ESP32-S3/              # ESP32-S3-DevKitC-1 of Espressif
 ├── mcp/                       # everything that automates the boards
 │   ├── SKILL.md               # skill for AI agents: how to use the MCP tools
-│   ├── configs/               # devices.toml: boards; BD-<name>.cfg: OpenOCD; pytest.test_equipments.<name>.toml: instruments; server.toml: the server
+│   ├── configs/               # target_boards.toml: boards; BD-<name>.cfg: OpenOCD; test_equipments.<name>.toml: instruments; server.toml: the server
 │   │   ├── SKILL.md           # skill for AI agents: how to make these files
 │   │   └── examples/          # complete settings for typical servers, one folder for each
 │   ├── pipeline_runner/       # settings for all pipelines, and one folder for each pipeline
@@ -230,8 +231,8 @@ The projects for the target boards are in `target_projects/`, one folder for eac
 │       ├── docker/            # Docker MCP: log of each build in Docker, and when Docker has stopped
 │       ├── monitor/           # Monitor MCP: log of what it has noticed
 │       └── local-llm/         # Local LLM MCP: log, queue, and history
-└── result/                    # one folder for each BOARD_ID, a name of devices.toml
-    ├── <BOARD_ID>/            # for example BD-ESP32; no-board for work without a board
+└── result/                    # one folder for each BOARD_ID, a name of target_boards.toml
+    ├── <BOARD_ID>/            # for example BD-ESP32; NoBoard for work without a board
     │   ├── <RUN_ID>/          # one execution: its time and name, for example 20260115-100000-PL-hello
     │   │   ├── report.json    # statistics of all repetitions; report.md is for people
     │   │   └── run-001-*      # files of the first repetition, without folders: run-001-report.json, and by kind
@@ -245,7 +246,7 @@ The projects for the target boards are in `target_projects/`, one folder for eac
     │   ├── drafts/            # files written by the local LLM
     │   └── hw/                # the designs in this board: circuit boards (PCB), and the logic of FPGAs (RTL)
     │       └── <HW_ID>/       # one version, for example HW-PCB-FILTER-001; its checks, inside as for a board
-    └── no-board/              # work without a board
+    └── NoBoard/              # work without a board
 ```
 
 ```bash
@@ -256,7 +257,7 @@ git switch -c feat/build-tool origin/main                # one branch for each t
 - The local LLM writes its drafts in `result/<BOARD_ID>/drafts`. Claude Code or Codex reviews them, copies what is good into the project, then has it tested and committed with `delegate_work`.
 - Read the results of other agents in `result/`. Each job has its own folder with `report.json`, below its board.
 - `mcp/` and `result/` are shared and not in the repository of a project. Never put secrets there, and never copy the files of `mcp/configs/` from the server into a repository. `mcp/configs/` in this repository has only defaults for all servers.
-- Give everything that belongs to a board the same name: `[devices.BD-A]`, `mcp/configs/BD-A.cfg`, and its pipelines `PL-A`, such as `mcp/pipeline_runner/PL-A/PL-A.toml` with `PL-A.sh`.
+- Give everything that belongs to a board the same name: `[target.BD-A]`, `[limits.BD-A]`, `mcp/configs/BD-A.cfg`, and its pipelines `PL-A`, such as `mcp/pipeline_runner/PL-A/PL-A.toml` with `PL-A.sh`.
 - Do not change the installed server in `~/.local/share/lnxdev-mcp` by hand. Change it in this repository, and install it with `scripts/install_server.py`.
 - Before you start, run `git status`. If there are uncommitted changes that are not yours, another agent is still working: change nothing and ask the user.
 - When you hand over the project, tell the user what is not committed. Never discard changes of another agent.

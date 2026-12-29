@@ -68,8 +68,8 @@ The page of each server has three sections for its settings, with the values tha
 | **Settings**: Results on This Site | `server.toml`, `[db_branch]` | See [Execution Results](index.md#setup) |
 | **Settings**: Local LLM | `server.toml`, `[local_llm]` | See [Local LLM MCP](../tools/local-llm.md) |
 | **Settings**: GitHub MCP | `server.toml`, `[github]` | See [GitHub MCP](../tools/sub-mcp.md#github-mcp) |
-| **Setup Target Board** | `devices.toml`, also `serial`, `openocd`, `ssh`, and `power` of a board | See [Target Board](../target-boards.md) and [Test Interfaces](../test-framework/test-interfaces.md) |
-| **Setup Equipment** | `pytest.test_equipments.<name>.toml` | See [Test Equipment](../test-framework/test-equipment.md) |
+| **Setup Target Board** | `target_boards.toml`, also `serial`, `openocd`, `ssh`, and `power` of a board | See [Target Board](../target-boards.md) and [Test Interfaces](../test-framework/test-interfaces.md) |
+| **Setup Equipment** | `test_equipments.<name>.toml` | See [Test Equipment](../test-framework/test-equipment.md) |
 
 After a change, run this on the server, so that the page shows it:
 

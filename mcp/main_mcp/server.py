@@ -18,7 +18,9 @@ from mcp.server.mcpserver.exceptions import ToolError
 from mcp.types import ToolAnnotations
 from pydantic import Field
 
+from main_mcp.board_channels import NO_BOARD
 from main_mcp.config import (
+    boards_of_test,
     load_test_groups,
     load_tests,
     tests_folder,
@@ -201,7 +203,7 @@ def get_devices() -> list[Device]:
 def get_usb_adapters() -> list[UsbAdapter]:
     """List the FTDI chips, Digilent devices, and UART adapters on the USB of the server, with id and serial number.
 
-    Use it to fill in devices.toml. It opens nothing, so it needs no lock and disturbs nobody.
+    Use it to fill in target_boards.toml. It opens nothing, so it needs no lock and disturbs nobody.
     """
     return read_adapters()
 
@@ -709,7 +711,7 @@ def _llm_job(run_id: str, wait_seconds: float) -> LocalLlmJob:
 class Pipeline:
     name: str
     directory: str  # if it contains {worktree}, run_pipeline needs the worktree
-    device: str | None  # lock it before run_pipeline; delegate_work locks it itself
+    board: str  # its BOARD_ID, or NoBoard. Lock it before run_pipeline; delegate_work locks it itself
     build: list[str]
     deploy: list[str]
     flash: str | None
@@ -732,13 +734,13 @@ def get_pipelines() -> list[Pipeline]:
     good, bad = load_pipelines()
     known, now = load_config().devices.keys(), Known()
     ci_ids, cd_ids, wrong = load_ids()
-    ids = [Pipeline(ci.ci_id, str(ci.directory), None, [name for name, _ in ci.steps], [], None, [], [], error=now.error_of_build(ci.ci_id)) for ci in ci_ids.values()]
+    ids = [Pipeline(ci.ci_id, str(ci.directory), NO_BOARD, [name for name, _ in ci.steps], [], None, [], [], error=now.error_of_build(ci.ci_id)) for ci in ci_ids.values()]
     ids += [Pipeline(cd.cd_id, "", cd.board, [], [cd.ci_id, *(name for name, _ in cd.steps)], ci_ids[cd.ci_id].firmware, [], [], channels=channels_of_board(cd.board), error=error_of_device(cd.board, now)) for cd in cd_ids.values()]
     found = [
         Pipeline(
             name=name,
             directory=str(config.directory),
-            device=config.device,
+            board=config.board,
             build=[step.name for step in config.build],
             deploy=[step.name for step in config.deploy],
             flash=config.firmware,
@@ -750,7 +752,7 @@ def get_pipelines() -> list[Pipeline]:
             error="; ".join(errors_of(config, now)),
         )
         for name, config in good.items()
-    ] + ids + [Pipeline(name, "", None, [], [], None, [], [], error=reason) for name, reason in (bad | wrong).items()]
+    ] + ids + [Pipeline(name, "", NO_BOARD, [], [], None, [], [], error=reason) for name, reason in (bad | wrong).items()]
     return [replace(one, busy=now.in_use(one.channels)) for one in found]
 
 
@@ -763,7 +765,7 @@ class BuildStatus:
 
 @mcp.tool(annotations=ToolAnnotations(read_only_hint=False, destructive_hint=False))
 def build_project(
-    pipeline: Annotated[str, Field(description="A CI_ID such as CI-HELLO-001, or a pipeline whose build steps are in devices.toml")],
+    pipeline: Annotated[str, Field(description="A CI_ID such as CI-HELLO-001, or a pipeline whose build steps are in target_boards.toml")],
     ctx: Context,
     worktree: Annotated[
         str | None, Field(description="Directory name of your Git worktree, if the pipeline directory has {worktree}")
@@ -859,7 +861,7 @@ def run_pipeline(
         str | None, Field(description="Directory name of your Git worktree, if the pipeline directory has {worktree}")
     ] = None,
     board: Annotated[
-        str | None, Field(description="Another board from boards of the pipeline. Without it, the device of the pipeline")
+        str | None, Field(description="BOARD_ID: another board from boards of the pipeline. Without it, the device of the pipeline, or NoBoard")
     ] = None,
     wait_seconds: Annotated[float, Field(ge=0, le=50, description="Wait this long for the result")] = 0,
 ) -> PipelineReport:
@@ -922,6 +924,7 @@ class TestInfo:
     channels: list[str] = field(default_factory=list)  # what it uses with hil: the UART, JTAG, and other channels of its board and instruments; mock uses none of them
     busy: list[str] = field(default_factory=list)  # those that are in use now, each with who has it: with hil it would wait
     error: str = ""  # why it cannot start with hil now, such as a missing channel; mock always can
+    boards: list[str] = field(default_factory=list)  # the BOARD_IDs that fit for hil; NoBoard: its instruments are connected to no board
 
 
 @dataclass
@@ -934,21 +937,24 @@ class TestList:
 def get_test_list() -> TestList:
     """List the tests in mcp/pytest by CT_ID (of a board) and DV_ID (of a design), and the groups of tests.toml. run_test runs them.
 
-    For hil, "channels" are those that a test uses, "busy" who has them now, and "error" what is missing. run_test checks them again before the start.
+    For hil, "boards" are the BOARD_IDs that fit, for board of run_test, "channels" those that they use, "busy" who has them now, and "error" what is missing. run_test checks them again before the start.
     """
     now, job = Known(), load_tests()
-    known: dict[tuple[str, ...], tuple[list[str], str]] = {}  # many tests use the same instruments
+    known: dict[tuple[str, ...], tuple[list[str], str]] = {}  # many tests use the same board and instruments
 
-    def channels(test_id: str) -> tuple[list[str], list[str], str]:
+    def channels(test_id: str) -> tuple[list[str], list[str], str, list[str]]:
         try:
-            config = select_test(job, test_id, "hil")
-            if (uses := tuple(config.uses)) not in known:
-                error = "; ".join(errors_of(config, now))
-                known[uses] = [] if any(name not in load_config().devices for name in uses) else channels_of(config), error
-        except ToolError as exc:  # no instrument for it in tests.toml
-            return [], [], str(exc)
-        found, error = known[uses]
-        return found, now.in_use(found), error
+            boards = boards_of_test(test_id)
+            used, errors = [], []
+            for board in boards:
+                config = select_test(job, test_id, "hil", board)
+                if (uses := (board, *config.uses)) not in known:
+                    known[uses] = channels_of(config), "; ".join(errors_of(config, now))
+                used += [name for name in known[uses][0] if name not in used]
+                errors += [f"{board}: {known[uses][1]}"] if known[uses][1] else []
+        except ToolError as exc:
+            return [], [], str(exc), []
+        return used, now.in_use(used), "; ".join(errors) if boards else "No board of this server fits", boards
 
     tests = [
         TestInfo(test["test_id"], test["description"], ["mock", "hil"] if test["hil"] else ["mock"],
@@ -966,6 +972,7 @@ def run_test(
     repeat: Annotated[int, Field(ge=1, le=1000, description="Number of runs, to find rare failures")] = 1,
     sec_run_interval: Annotated[float | None, Field(ge=0, le=3600, description="Pause between two runs; 0 is as fast as possible. None: sec_run_interval of tests.toml. Compare both to find out whether a failure depends on the speed")] = None,
     wait_seconds: Annotated[float, Field(ge=0, le=50, description="Wait this long for the result")] = 0,
+    board: Annotated[str | None, Field(description="BOARD_ID of the test, such as BD-ESP32: every CT has one. get_test_list tells which boards fit for hil. Without it, NoBoard: mock, or instruments that are connected to no board. Not for a DV_ID or HW_ID")] = None,
 ) -> TestResult:
     """Run one test or a group in the background, once or repeatedly. It builds and flashes nothing.
 
@@ -973,7 +980,7 @@ def run_test(
     same time. Continue with other work, and call get_test_result later.
     For several steps one after another, such as build, flash, and test, use run_pipeline.
     """
-    config = load_tests(test_id, fixture_mode)
+    config = load_tests(test_id, fixture_mode, board)
     require_everything(config)
     interval = config.sec_run_interval if sec_run_interval is None else sec_run_interval
     return test_jobs.result(test_jobs.start(config, repeat, interval), wait_seconds)

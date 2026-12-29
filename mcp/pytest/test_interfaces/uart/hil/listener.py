@@ -11,7 +11,7 @@ from .hil_board_uart import HILBoardUART
 
 
 class Listener:
-    """It sends nothing. A board with JTAG without a serial port in devices.toml, or whose port is in use, is tested without it."""
+    """It sends nothing. A board with JTAG without a serial port in target_boards.toml, or whose port is in use, is tested without it."""
 
     def __init__(self) -> None:
         self._uart, self._stop = HILBoardUART(), threading.Event()
@@ -20,7 +20,7 @@ class Listener:
     def connect(self) -> None:
         try:
             if board_with("serial")[0] != board_with("openocd")[0]:
-                raise PermissionError("the board with JTAG has no serial port in devices.toml")
+                raise PermissionError("the board with JTAG has no serial port in target_boards.toml")
             self._uart.connect()
         except (RuntimeError, PermissionError) as error:
             note(f"no serial log: {error}")

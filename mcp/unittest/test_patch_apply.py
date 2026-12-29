@@ -18,7 +18,7 @@ AGENT = SimpleNamespace(session=SimpleNamespace(client_params=None))
 
 class Project:
     def __init__(self, folder: Path) -> None:
-        self.folder, self.path, self.settings = folder, folder / "hello", folder / "devices.toml"
+        self.folder, self.path, self.settings = folder, folder / "hello", folder / "target_boards.toml"
         (self.path / "src").mkdir(parents=True)
         (self.path / "src" / "uart.c").write_text("old\n")
         recipe = self.path / "meta-app" / "hello"
@@ -51,7 +51,7 @@ class Project:
 
 @pytest.fixture
 def project(tmp_path, monkeypatch):
-    monkeypatch.setenv("LNXDEV_MCP_CONFIG", str(tmp_path / "devices.toml"))
+    monkeypatch.setenv("LNXDEV_MCP_CONFIG", str(tmp_path / "target_boards.toml"))
     return Project(tmp_path)
 
 

@@ -66,7 +66,7 @@ def pipeline_table(folder: Path) -> list[str]:
         text = (path.parent / "README.md").read_text(encoding="utf-8").split("\n\n")[1]
         text = re.sub(r"\[([^\]]+)\]\([^)]+\)", r"\1", " ".join(text.split()).replace("**", ""))
         device = tomllib.loads(path.read_text(encoding="utf-8")).get("device")
-        board = "None" if not device else f"{device} (virtual)" if device.lower().startswith("bd-sim-") else f"**{device}** (real)"
+        board = "NoBoard" if device in (None, "NoBoard") else f"{device} (virtual)" if device.lower().startswith("bd-sim-") else f"**{device}** (real)"
         lines.append(f"| {path.parent.name} | {re.split(r'(?<=[.])(?: |$)', text)[0].rstrip('.')} | {board} | {', '.join(ids_of(path.with_suffix('.sh'))) or '-'} |")
     return lines
 

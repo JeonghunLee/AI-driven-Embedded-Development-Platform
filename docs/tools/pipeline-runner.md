@@ -320,7 +320,7 @@ step hot-spots --profile 3
 | `directory` | Yes | Where the script starts |
 | `timeout_seconds` | Yes | Limit of the whole script, 3600 by default |
 | `sec_run_interval` | Yes | [Run interval](../pytest-framework.md#speed-of-the-repetition): time between two runs when the pipeline is repeated, 0 to 600. 0 by default, as fast as possible |
-| `device` | No | The board under test. `delegate_work` locks it; before `run_pipeline`, the agent locks it |
+| **`device`** | No | The `BOARD_ID` of the pipeline, or `"NoBoard"`. Every pipeline has one. `delegate_work` locks the board; before `run_pipeline`, the agent locks it |
 | `boards` | No | Other boards that the same firmware is meant for, such as `["BD-B"]`. `-b BD-B` chooses one. Only list boards with the same chip and the same wiring |
 | `firmware` | No | ELF file for `step flash` and for the symbols of GDB |
 | `uses` | No | Instruments that the script uses besides the power supply of the board; the run locks them |
@@ -513,9 +513,9 @@ step echo --pause 5 --send "#" --expect "#"      # starts 5 seconds after boot h
 !!! tip "Pause or text?"
     When the board prints something, wait for it with `--expect`: that is as fast as the board and never too short. Use a pause only when there is nothing to wait for.
 
-#### Steps in devices.toml
+#### Steps in target_boards.toml
 
-The older format, with all steps in `[pipelines.PL-<name>]` of `devices.toml`, still works. The examples in the rest of this page use it.
+The older format, with all steps in `[pipelines.PL-<name>]` of `target_boards.toml`, still works. The examples in the rest of this page use it.
 
 ```toml
 [pipelines.PL-smoke]
@@ -562,7 +562,7 @@ A `command`, `uart_command`, `ssh_command`, or `power` step can also check numbe
 
 <br/>
 
-Pipelines differ in what is connected to the board. Describe it once in `devices.toml`; the pipelines then use it.
+Pipelines differ in what is connected to the board. Describe it once in `target_boards.toml`; the pipelines then use it.
 
 #### Test Interface
 
@@ -600,26 +600,26 @@ link = { ssh_command = ["ethtool", "eth0"], expect = "Link detected: yes" }
 | Connection | Setting | Steps |
 |---|---|---|
 | **Power supply with SCPI** | `scpi = "psu.example:5025"` or a serial port such as `"/dev/ttyUSB1"`; the board gets `power` | `power` |
-| Digilent, Saleae, multimeter | An own entry in `pytest.test_equipments.<name>.toml` | **`measure`** with `values` |
+| Digilent, Saleae, multimeter | An own entry in `test_equipments.<name>.toml` | **`measure`** with `values` |
 | Any other instrument | The same, for its lock | `command` with your script, `uses`, and `values` |
 
 ```toml
-# pytest.test_equipments.power_supply.toml
+# test_equipments.power_supply.toml
 [equipment.psu-1]
 description = "Power supply"
 scpi = "psu.example:5025"
 ```
 
 ```toml
-# pytest.test_equipments.digilent.toml
+# test_equipments.digilent.toml
 [equipment.digilent]
 description = "Digilent oscilloscope and logic analyzer"
 digilent = "auto"
 ```
 
 ```toml
-# devices.toml
-[devices.BD-A]
+# target_boards.toml
+[target.BD-A]
 serial = "/dev/ttyUSB0"
 openocd = "BD-A.cfg"
 power = { supply = "psu-1", channel = 1, max_current = 0.5 }

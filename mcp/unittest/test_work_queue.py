@@ -42,7 +42,7 @@ def ollama(tmp_path, connect):
 
     server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
     threading.Thread(target=server.serve_forever, daemon=True).start()
-    with (tmp_path / "devices.toml").open("a") as config:
+    with (tmp_path / "target_boards.toml").open("a") as config:
         config.write(f'\n[local_llm]\nurl = "http://127.0.0.1:{server.server_port}"\nmodel = "small"\n')
     yield order
     server.shutdown()
@@ -63,7 +63,7 @@ async def jobs(client):
     ("queue", "expected"), [("fifo", ["a", "low", "b", "high"]), ("priority", ["a", "high", "b", "low"])]
 )
 def test_order_across_agents(connect, ollama, tmp_path, queue, expected):
-    with (tmp_path / "devices.toml").open("a") as config:
+    with (tmp_path / "target_boards.toml").open("a") as config:
         config.write(f'queue = "{queue}"\n')
 
     async def scenario():
@@ -94,7 +94,7 @@ def test_order_across_agents(connect, ollama, tmp_path, queue, expected):
 
 
 def test_busy_queue_is_left_to_the_agent(connect, ollama, tmp_path):
-    with (tmp_path / "devices.toml").open("a") as config:
+    with (tmp_path / "target_boards.toml").open("a") as config:
         config.write("queue_limit = 1\n")
 
     async def scenario():
@@ -116,7 +116,7 @@ def test_collect_logs_and_report(connect, ollama, tmp_path):
     (tmp_path / "secret").write_text("key")
     files = ["/proc/loadavg", "/proc/self/environ", f"/proc/self/root{tmp_path}/secret", str(tmp_path / "boot.log")]
     (tmp_path / "boot.log").write_text("boot ok\n")
-    with (tmp_path / "devices.toml").open("r+") as config:
+    with (tmp_path / "target_boards.toml").open("r+") as config:
         text = config.read()
         config.seek(0)
         config.write(f'result_dir = "{tmp_path}/result"\n{text}')
@@ -137,7 +137,7 @@ def test_collect_logs_and_report(connect, ollama, tmp_path):
             assert report.startswith("A. AI Agent: codex\nB. Date and Time: 20")
             assert "C. Request\n   1. Request: check the boot log and proc\n   1. Request Time: 20" in report
             assert "   4. Result: " in report and "      boot ok\n   4. Result Time: 20" in report
-            [saved] = (tmp_path / "result" / "no-board" / "reports").iterdir()
+            [saved] = (tmp_path / "result" / "NoBoard" / "reports").iterdir()
             assert saved.read_text() == report and saved.name == f"{done['run_id']}.txt"
 
     asyncio.run(scenario())
@@ -180,7 +180,7 @@ def test_the_gpu_check_is_not_a_job(connect, ollama, tmp_path):
 
 
 def test_bad_queue_setting(connect, ollama, tmp_path):
-    with (tmp_path / "devices.toml").open("a") as config:
+    with (tmp_path / "target_boards.toml").open("a") as config:
         config.write('queue = "random"\n')
 
     async def scenario():

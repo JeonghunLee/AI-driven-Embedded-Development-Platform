@@ -11,7 +11,7 @@ description: "How to use the MCP server lnxdev: which tool for a build, flash, t
 | See why a job waits, and when it starts | `get_mcp_status`, first entry `Main MCP`: `queue` has the `run_id`, `ids`, `channels`, `waits_for`, and `starts_in_seconds` of each job |
 | See whether Docker runs, and who builds in it | `get_docker_status` |
 | Build, flash, and test in known steps | `get_pipelines`, then `delegate_work` or `run_pipeline`. One with an `error` cannot start now: it names the missing channel or compiler. Two without a common one in `channels`, and without the same `CI_ID` or build folder, run at the same time. CI and CD have no channel: their ID itself is reserved, with its target board and number, so the same one never runs twice at the same time |
-| Run one test, also repeated | `get_test_list`, then `run_test` |
+| Run one test, also repeated | `get_test_list`, then `run_test`. **Every CT has a `BOARD_ID`**: with `hil`, give one of its `boards` as `board`, such as `board="BD-ESP32"`. Without it, it is `NoBoard`: `mock`, or instruments that are connected to no board. A `DV_ID` or `HW_ID` has none |
 | Only build | `build_project` |
 | Read the result and the logs | `get_job_results`, `get_job_log` with the `run_id` |
 | Find out why a board fails | `get_kernel_log`, `get_kernel_state`, `read_uart_log`, `get_crash_dump`, then `run_gdb` |

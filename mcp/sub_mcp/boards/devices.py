@@ -26,7 +26,8 @@ from main_mcp.config import DeviceEntry, CiId, PipelineConfig, PipelineStep, bus
 from main_mcp.channels import device_of
 from main_mcp.locks import DeviceBusy, Holder, LockManager, hardware_of, main_client, when_free
 from main_mcp.main_mcp import STOPS, shared
-from main_mcp.mcp_status import BUILD, DEBUG, NO_BOARD, PROFILING, device_mcp, is_board
+from main_mcp.board_channels import NO_BOARD
+from main_mcp.mcp_status import BUILD, DEBUG, PROFILING, device_mcp, is_board
 from main_mcp.sub_mcp import ask
 from pipeline_runner.result_folders import board_of, board_of_job
 from pipeline_runner.pipeline import NotAvailable, PipelineRuns
@@ -177,7 +178,7 @@ def running_board(device: str) -> QemuTarget:
     if device not in boards:
         entry = find_device(device)
         if entry.target is None:
-            raise ToolError(f"{device} does not support this. It needs openocd in devices.toml, or target for a virtual board. With esptool, only flash, reset, and UART work.")
+            raise ToolError(f"{device} does not support this. It needs openocd in target_boards.toml, or target for a virtual board. With esptool, only flash, reset, and UART work.")
         raise ToolError(f"{device} has no firmware. Call flash_firmware first.")
     return boards[device]
 
@@ -266,7 +267,7 @@ def _end_share(device: str) -> None:
 def _flash(device: str, firmware: str, speed_khz: int = 0) -> None:
     entry = find_device(device)
     if entry.target is None and not entry.openocd and not entry.esptool:
-        raise ToolError(f"{device} has neither target, openocd, nor esptool in devices.toml, so it cannot be flashed.")
+        raise ToolError(f"{device} has neither target, openocd, nor esptool in target_boards.toml, so it cannot be flashed.")
     with locks.holding(device):
         if entry.openocd:
             openocd.flash(entry.openocd, Path(firmware), lambda: _new_log(device), speed_khz)
@@ -532,7 +533,7 @@ def _capture(device: str, channels: list[int], sample_rate: float, samples: int,
              trigger: Trigger | None = None) -> tuple[float, list[list[float]]]:  # fmt: skip
     entry = find_device(device)
     if not entry.digilent:
-        raise ToolError(f"{device} is not an instrument that this tool can use. See digilent in pytest.test_equipments.digilent.toml.")
+        raise ToolError(f"{device} is not an instrument that this tool can use. See digilent in test_equipments.digilent.toml.")
     with locks.holding(device):
         return _opened_digilent(device, entry).capture(channels, sample_rate, samples, range_volts, trigger)
 
@@ -549,7 +550,7 @@ def _measure_value(device: str) -> float:
     """Ask an SCPI instrument the question in its settings, for example the voltage of a multimeter."""
     entry = find_device(device)
     if not entry.query:
-        raise ToolError(f'{device} needs scpi and a query such as "MEAS:VOLT:DC?" in pytest.test_equipments.<name>.toml.')
+        raise ToolError(f'{device} needs scpi and a query such as "MEAS:VOLT:DC?" in test_equipments.<name>.toml.')
     with locks.holding(device), Scpi(entry.scpi, entry.baudrate) as connection:
         answer = connection.query(entry.query)
     try:
@@ -583,7 +584,7 @@ def _record_logic(device: str, digital: list[int], analog: list[int], seconds: f
         with locks.holding(device), _logic2(device, entry) as analyzer:
             return entry.sample_rate if digital else entry.analog_sample_rate, analyzer.capture(digital, analog)
     if not entry.digilent:
-        raise ToolError(f"{device} cannot record logic signals. It needs logic2 or digilent in pytest.test_equipments.<name>.toml.")
+        raise ToolError(f"{device} cannot record logic signals. It needs logic2 or digilent in test_equipments.<name>.toml.")
     if analog:
         raise ToolError(f"Use capture_waveform for the voltages of {device}.")
     with locks.holding(device):
@@ -720,7 +721,8 @@ def other_devices(config: PipelineConfig) -> list[str]:
 
 def run_name(config: PipelineConfig) -> str:
     """Return the name of a run at the Main MCP. The slash keeps it apart from the devices. Different tests have different names, so they run at the same time."""
-    test = f", {config.variables.get('TEST_ID', '')} {config.variables.get('FIXTURE_MODE', '')}" if config.kind == "test" else ""
+    board = f" on {config.board_id}" if config.board_id not in ("", NO_BOARD) else ""
+    test = f", {config.variables.get('TEST_ID', '')} {config.variables.get('FIXTURE_MODE', '')}{board}" if config.kind == "test" else ""
     return f"{config.kind}/{config.name} in {config.directory}{test}"
 
 
@@ -773,6 +775,8 @@ def uses_hardware(config: PipelineConfig) -> bool:
 
 def board_label(config: PipelineConfig) -> str:
     """Every report tells apart virtual (MOCK) and real (HIL) boards."""
+    if config.kind == "test" and config.board_id not in ("", NO_BOARD):
+        return f"{config.variables['FIXTURE_MODE'].upper()} {config.board_id}"
     if config.device is None and (mode := config.variables.get("FIXTURE_MODE")):
         return " ".join([mode.upper(), *(config.uses if mode == "hil" else [])])
     if config.device is None:
@@ -789,7 +793,9 @@ def tested_hardware(config: PipelineConfig) -> tuple[str, str]:
     if not boards:
         boards = [f"{name}, connected to {used}" for used in instruments for name, entry in entries.items() if used in entry.equipments and has_connection(entry)]  # a board that only measures is the instrument
     imitated = config.variables.get("FIXTURE_MODE") == "mock"
-    return ", ".join(boards) or ("imitated (mock)" if imitated else "none"), ", ".join(instruments) or ("imitated (mock)" if imitated else "none")
+    if not boards and config.kind in ("test", "pipeline"):  # each of them has a BOARD_ID; a build has none
+        boards = [config.board if config.board == NO_BOARD else f"{config.board} (mock)"]
+    return ", ".join(boards) or "none", ", ".join(instruments) or ("imitated (mock)" if imitated else "none")
 
 
 def _begin_run(device: str) -> None:
@@ -988,6 +994,9 @@ class PipelineActions:
                 taken.append(name)
             for name in projects_of(config):
                 self._take_project(config, name)
+            if config.kind == "test" and config.device and not locks.held_by_agent(config.device):  # a pipeline has its board already
+                lock_for(config.device, config.kind, config.variables.get("TEST_ID", config.name), JOB_LOCK_SECONDS, job)
+                taken.append(config.device)
             for name in self._instruments(config):
                 find_device(name)
                 if not locks.held_by_agent(name):  # the agent that started the run keeps its own lock

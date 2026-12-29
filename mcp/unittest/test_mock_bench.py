@@ -19,7 +19,7 @@ def project(bench):  # noqa: F811
     folder, _ = bench
     source = folder / "firmware"
     shutil.copytree(Path(__file__).parents[2] / "target_projects" / "hello", source)
-    with (folder / "devices.toml").open("a") as config:
+    with (folder / "target_boards.toml").open("a") as config:
         config.write(
             f'[pipelines.dut]\ndirectory = "{source}"\ndevice = "sim-1"\nfirmware = "hello.elf"\n'
             'build = { firmware = { command = ["make", "-B"] } }\ntest = { boot = { expect = "tick" } }\n'

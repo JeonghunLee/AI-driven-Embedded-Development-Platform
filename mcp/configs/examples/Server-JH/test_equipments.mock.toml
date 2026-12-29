@@ -1,0 +1,16 @@
+# Example "Server-JH": simulated instruments for BD-Sim-ESP32
+# Take it with: lnxdev-cli config --example Server-JH --write
+
+[equipment.mock]
+description = "Simulated power supply, logic analyzer, oscilloscope, digital pins, and multimeter"
+mock = true
+
+# What changes for a board when this file is in its equipments. IF-MO- is MOCK: simulated, never a real measurement.
+[equipment.mock.board_changes]
+add_channels = [
+    "IF-MO-SUPPLY-MOCK",  # voltage, current
+    "IF-MO-LOGIC-MOCK",   # D0_hertz, D0_edges, D0_first_edge
+    "IF-MO-SCOPE-MOCK",   # A0_min, A0_max
+    "IF-MO-GPIO-MOCK",    # DIO0 to DIO15
+    "IF-MO-METER-MOCK",   # dmm-1
+]

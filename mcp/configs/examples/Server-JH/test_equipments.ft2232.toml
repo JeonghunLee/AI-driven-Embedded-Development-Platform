@@ -12,3 +12,8 @@ B = ["uart"]
 
 [equipment.ft2232.input_only_pins]
 ADBUS2 = "The TDO buffer of the ESP-Prog drives this pin"
+
+# What changes for a board when this file is in its equipments. The board itself keeps its default settings.
+# JTAG and UART are already in the channels of the board, so nothing is added.
+[equipment.ft2232.board_changes]
+add_channels = []

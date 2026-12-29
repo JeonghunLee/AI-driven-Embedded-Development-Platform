@@ -117,7 +117,7 @@ def main(workspace: Path, installed: Path) -> None:
             print(f"   The results of {name} are in {results / new}.")
     designs = results / "hw"
     for folder in sorted(designs.iterdir()) if designs.is_dir() else []:
-        name, board = DESIGNS.get(folder.name, (folder.name, "no-board"))
+        name, board = DESIGNS.get(folder.name, (folder.name, "NoBoard"))
         place = results / board / "hw" / name
         place.parent.mkdir(parents=True, exist_ok=True)
         if move(folder, place):

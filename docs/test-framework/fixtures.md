@@ -435,7 +435,7 @@ Everything else is the same: CT_ID, `mock` and `hil`, results, repeating, and is
 1. Create `fixtures/fixture_<number>_<name>.py` with `FIXTURE_META` and the fixture `fixture_<number>`.
 2. Create `test_cases/test_fixture_<number>_<name>.py` with the marker `ct` and a new CT_ID.
 3. Run it without hardware: `run_test("CT-NAME-001")`.
-4. For `hil`, name its instruments in `[uses_hil]` of `tests.toml`, so that a run locks them.
+4. For `hil`, say in `tests.toml` what it needs, in `[needs_channels]` or `[needs_equipments]`, and for a second board, such as a Wi-Fi sniffer, in `[needs_second_board]`. Then it runs only on a board that has this, and locks it. Never name a board there: it is [chosen at the start](../tools/mcp-id-channel-management.md#board_id-of-a-test-and-a-pipeline).
 5. In this repository, run `python scripts/list_tests.py`. It updates these pages and the forms for GitHub issues.
 
 !!! warning "Same number everywhere"

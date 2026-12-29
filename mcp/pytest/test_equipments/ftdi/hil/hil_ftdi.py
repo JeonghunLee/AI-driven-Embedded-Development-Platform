@@ -82,8 +82,10 @@ class HILFTDIController(FTDIBuses):
         found = [device for device in usb.core.find(find_all=True, idVendor=vendor, idProduct=product) if (device.bus, device.address) not in others]
         if self._serial_number:
             found = [device for device in found if device.serial_number == self._serial_number]
+        if entry.usb_port:  # such as 1-3.2: the bus, and the port of each hub
+            found = [device for device in found if f"{device.bus}-{'.'.join(map(str, device.port_numbers or ()))}" == entry.usb_port]
         if len(found) != 1:
-            raise RuntimeError(f"{len(found)} devices match {name} in pytest.test_equipments.ftdi.toml, not one")
+            raise RuntimeError(f"{len(found)} devices match {name} in the settings, not one")
         if found[0].bcdDevice == 0x0500:
             raise RuntimeError(f"{name} is an FT2232D. These tests need the faster MPSSE of an FT2232H, FT4232H, or FT232H.")
         self._device = found[0]

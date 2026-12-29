@@ -102,7 +102,7 @@ You name the designs of a board with [`hw_ids`](#connect-it-with-a-real-board).
 | **Belongs to** | One version of a design, `HW_ID` | The whole board, `BOARD_ID` |
 | **Results in** | `result/<BOARD_ID>/hw/<HW_ID>/` | `result/<BOARD_ID>/` |
 
-**An `HW_ID` that has passed is not a tested board**: only its simulation is good. `hw_ids` in `devices.toml` connects both: the result of a `CT_ID` then names the version of each design in the board.
+**An `HW_ID` that has passed is not a tested board**: only its simulation is good. `hw_ids` in `target_boards.toml` connects both: the result of a `CT_ID` then names the version of each design in the board.
 
 **These programs simulate the hardware:**
 
@@ -198,15 +198,15 @@ tests = ["DV-DRC-010"]
 |---|---|
 | **Never change an old version**, add the next number | You can go back, and see which change has made a result better or worse |
 | If several versions name the same test, the newest one gets the result | The test itself decides which files it reads, so change it together with the version |
-| A job that checks **different designs**, such as `DV-*`, is in `hw/several-hw/`, below the board if all of them belong to the same one, else below `no-board` | No design gets the results of another one. [Hardware Results](../tests/hardware-results.md) still shows one row for each `HW_ID` |
-| A test that belongs to no design is in `result/no-board/hw/no-hw/` | It checks a tool, such as the calculation of a track |
+| A job that checks **different designs**, such as `DV-*`, is in `hw/several-hw/`, below the board if all of them belong to the same one, else below `NoBoard` | No design gets the results of another one. [Hardware Results](../tests/hardware-results.md) still shows one row for each `HW_ID` |
+| A test that belongs to no design is in `result/NoBoard/hw/no-hw/` | It checks a tool, such as the calculation of a track |
 
 ### Connect It With a Real Board
 
-A finished board names **all designs in it** in `devices.toml`. Then its tests with real hardware appear beside the checks of each design:
+A finished board names **all designs in it** in `target_boards.toml`. Then its tests with real hardware appear beside the checks of each design:
 
 ```toml
-[devices.BD-A]
+[target.BD-A]
 hw_ids = ["HW-PCB-AM62A7-CUSTOM-001", "HW-PCB-FILTER-001"]
 ```
 

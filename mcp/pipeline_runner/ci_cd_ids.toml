@@ -24,7 +24,7 @@
 # A CD_ID has:
 #   description  what it brings where
 #   build        the CI_ID of the build
-#   board        a name of devices.toml
+#   board        a name of target_boards.toml
 #   steps        what follows after the flash; commands run in the folder of the kept build,
 #                for example "copy scp build/app root@board.example:/usr/bin/"
 #   [<CD_ID>.flash]        how it writes; compared with the board and the build before anything is written
@@ -32,7 +32,7 @@
 #     chip       that the build must be for, such as "esp32"
 #     config     name of the OpenOCD file of the board; only for openocd
 #     speed_khz  of JTAG while it writes; only for openocd
-# The addresses in the flash come from the build. Ports and serial numbers belong into devices.toml, never into this file.
+# The addresses in the flash come from the build. Ports and serial numbers belong into target_boards.toml, never into this file.
 
 [CI-HELLO-001]
 description = "Example firmware and its size"
@@ -141,12 +141,11 @@ config = "BD-ESP32.cfg"
 speed_khz = 1000
 
 [CD-ESP32S3-001]
-description = "Firmware onto the real ESP32-S3, through USB-UART"
+description = "Firmware onto the real ESP32-S3, through USB-JTAG"
 build = "CI-ESP32S3-001"
 board = "BD-ESP32-S3"
 steps = ["boot --expect boot --timeout 30"]
-[CD-ESP32S3-001.flash]
-method = "esptool"
+[CD-ESP32S3-001.flash]  # no method: openocd through USB-JTAG, or esptool through the port UART, as its board has it
 chip = "esp32s3"
 
 [CD-ESP32-002]

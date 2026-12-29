@@ -31,8 +31,8 @@ def test_lists_have_exactly_what_exists():
 
 def title_of(title, server="Any server", runs="10", pause="0", **choices):
     answers = {"Server": server, "Number of runs": runs, "Pause between runs (seconds)": pause}
-    answers |= {} if choices.keys() & {"ci", "cd", "pipeline", "hw", "record"} else {"CT_ID": "CT-UART-001", "Fixture Mode": "mock"}
-    answers |= {{"test_id": "CT_ID", "mode": "Fixture Mode", "pipeline": "PIPELINE_ID", "ci": "CI_ID", "cd": "CD_ID", "commit": "Commit", "hw": "BOARD_ID and HW_ID", "record": "PATCH_ID or BUG_ID", "old_id": "TEST_ID"}[name]: value for name, value in choices.items()}
+    answers |= {} if choices.keys() & {"ci", "cd", "pipeline", "hw", "record"} else {"CT_ID": "CT-UART-001", "Fixture Mode": "mock", "BOARD_ID": "NoBoard"}
+    answers |= {{"test_id": "CT_ID", "mode": "Fixture Mode", "pipeline": "PIPELINE_ID", "ci": "CI_ID", "cd": "CD_ID", "commit": "Commit", "hw": "BOARD_ID and HW_ID", "record": "PATCH_ID or BUG_ID", "old_id": "TEST_ID", "board": "BOARD_ID"}[name]: value for name, value in choices.items()}
     body = "\r\n\r\n".join(f"### {question}\r\n\r\n{answer}" for question, answer in answers.items() if answer)
     environment = {**os.environ, "TITLE": title, "BODY": body}
     command = [sys.executable, str(ROOT / "scripts" / "issue_title.py")]
@@ -40,14 +40,16 @@ def title_of(title, server="Any server", runs="10", pause="0", **choices):
 
 
 def test_title_and_labels_show_the_choices_of_a_test():
-    title, labels = "[CT-REQUEST] CT-UART-001", "CT_ID:CT-UART-001,mode:mock,repeat:10"
+    title, labels = "[CT-REQUEST] CT-UART-001", "CT_ID:CT-UART-001,mode:mock,BOARD_ID:NoBoard,repeat:10"
     assert title_of("[CT-REQUEST] ") == [title, labels]
     assert title_of("[CT-REQUEST] ", pause="5") == [title, labels + ",interval:5"]
     assert title_of("[CT-REQUEST] fails  sometimes") == [f"{title}: fails sometimes", labels]
     assert title_of("[CT-REQUEST] ", server="Server-JH") == [title, labels + ",server:Server-JH"]
     assert title_of("[CT-REQUEST] ", server="unknown") == [""]
-    assert title_of("[CT-REQUEST]", test_id="CT-FTDI-*", mode="hil", runs="1") == ["[CT-REQUEST] CT-FTDI-*", "CT_ID:CT-FTDI-*,mode:hil,repeat:1"]
-    assert title_of("[CT-REQUEST]", test_id="All tests") == ["[CT-REQUEST] all tests", "CT_ID:CT-*,mode:mock,repeat:10"]
+    assert title_of("[CT-REQUEST]", test_id="CT-FTDI-*", mode="hil", board="BD-ESP32", runs="1") == ["[CT-REQUEST] CT-FTDI-*", "CT_ID:CT-FTDI-*,mode:hil,BOARD_ID:BD-ESP32,repeat:1"]
+    assert title_of("[CT-REQUEST] ", board="") == [title, labels]  # an issue from before the form had BOARD_ID
+    assert title_of("[CT-REQUEST] ", board="BD-Unknown") == [""]
+    assert title_of("[CT-REQUEST]", test_id="All tests") == ["[CT-REQUEST] all tests", "CT_ID:CT-*,mode:mock,BOARD_ID:NoBoard,repeat:10"]
     assert title_of("[CT-REQUEST]", mode="mock,test:start") == [""]
     assert title_of("[CT-REQUEST]", test_id="", old_id="CT-UART-001") == [title, labels]  # an issue from before the form had CT_ID
 
@@ -55,6 +57,8 @@ def test_title_and_labels_show_the_choices_of_a_test():
 def test_title_and_labels_show_the_choices_of_a_pipeline():
     title, labels = "[PL-REQUEST] PL-hello", "PIPELINE_ID:PL-hello,repeat:10"
     assert title_of("[PL-REQUEST] ", pipeline="PL-hello") == [title, labels]
+    assert title_of("[PL-REQUEST] ", pipeline="PL-hello", board="Board of the pipeline") == [title, labels]
+    assert title_of("[PL-REQUEST] ", pipeline="PL-hello", board="BD-Sim-1") == [title, "PIPELINE_ID:PL-hello,BOARD_ID:BD-Sim-1,repeat:10"]
     assert title_of("[PL-REQUEST] new compiler", pipeline="PL-hello", server="Server-JH") == [f"{title}: new compiler", labels + ",server:Server-JH"]
     assert title_of("[PL-REQUEST] PL-hello: new compiler", pipeline="PL-hello") == [f"{title}: new compiler", labels]  # not twice
     assert title_of("[PL-REQUEST] PL-hello", pipeline="PL-hello") == [title, labels]

@@ -1,3 +1,4 @@
 # Settings of the pipeline "PL-C-Profile". Its steps are in PL-C-Profile.sh.
+device = "NoBoard"
 directory = "{mcp}/pipeline_runner/PL-C-Check/src"   # the same program as in PL-C-Check
 timeout_seconds = 300

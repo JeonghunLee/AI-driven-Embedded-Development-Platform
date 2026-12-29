@@ -10,3 +10,9 @@
 # sample_rate = 10000000          # samples in a second, digital
 # analog_sample_rate = 625000
 # capture_seconds = 1.0
+
+# What changes for a board when this file is in its equipments. The board itself keeps its default settings.
+# {usb} is filled in by the server: the USB ID, such as 0403:6014. When several have the same one, also the place on the USB,
+# such as 0403:6014@1-3, so that each has names of its own. Elsewhere, such as in limits, it can be left out while there is only one.
+# [equipment.saleae.board_changes]
+# add_channels = ["IF-EQ-LOGIC-SALEAE-{usb}", "IF-EQ-SCOPE-SALEAE-{usb}"]   # digital, and analog

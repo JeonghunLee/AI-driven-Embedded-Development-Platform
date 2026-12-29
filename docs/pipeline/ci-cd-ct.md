@@ -224,7 +224,7 @@ A `CD_ID` names a board and the `CI_ID` whose build it gets. These are ready:
 |---|---|---|---|
 | `CD-ESP32-001` | Firmware onto the real ESP32, through JTAG | CI-ESP32-001 | **BD-ESP32** (real) |
 | `CD-ESP32-002` | Firmware onto the virtual ESP32 | CI-ESP32-002 | BD-Sim-ESP32 (virtual) |
-| `CD-ESP32S3-001` | Firmware onto the real ESP32-S3, through USB-UART | CI-ESP32S3-001 | **BD-ESP32-S3** (real) |
+| `CD-ESP32S3-001` | Firmware onto the real ESP32-S3, through USB-JTAG | CI-ESP32S3-001 | **BD-ESP32-S3** (real) |
 | `CD-HELLO-001` | Example firmware onto the virtual board | CI-HELLO-001 | BD-Sim-1 (virtual) |
 
 <!-- /ids:CD_ID -->
@@ -242,10 +242,10 @@ steps = ["boot --expect tick"]
 | Setting | Meaning | Default |
 |---|---|---|
 | **`build`** | The `CI_ID` | Needed |
-| **`board`** | A name of `devices.toml` | Needed |
+| **`board`** | A name of `target_boards.toml` | Needed |
 | `steps` | What follows after the flash, such as waiting for the start | None |
 | `description` | For lists and forms | Empty |
-| `flash` | How the firmware is written, [see below](#flash-settings-of-a-cd_id) | As the board is set in `devices.toml` |
+| `flash` | How the firmware is written, [see below](#flash-settings-of-a-cd_id) | As the board is set in `target_boards.toml` |
 
 | The AI agent calls | Brings onto the board |
 |---|---|
@@ -295,7 +295,7 @@ speed_khz = 1000
 |---|---|
 | **Addresses in the flash**, size, and mode | In the build: `flasher_args.json` of ESP-IDF, or the ELF file. The log of the flash shows those of ESP-IDF |
 | **Check after writing** | Always done: OpenOCD compares the flash, and `esptool` the checksum of each file. So there is no setting |
-| **Serial port, serial number, and address** of the board | `devices.toml` on the server, because `ci_cd_ids.toml` is public |
+| **Serial port, serial number, and address** of the board | `target_boards.toml` on the server, because `ci_cd_ids.toml` is public |
 
 #### Is the Right Build on the Board
 

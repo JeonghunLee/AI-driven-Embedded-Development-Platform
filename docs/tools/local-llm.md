@@ -159,7 +159,7 @@ The local LLM is not an MCP server. It is the Sub Agent of the AI agents, and th
 | `queue` | `"fifo"` | `"fifo"`: in the order of the requests. `"priority"`: high, then normal, then low |
 | `queue_limit` | `3` | With this many waiting jobs, new ones are refused and the agent does the work itself |
 | `think` | `false` | Let the model reason first: slower, sometimes better |
-| `output_dir` | none | An absolute path: the only directory that it may write files to, such as `result/*/drafts` in the [workspace](../environment-verification.md). The `*` is one folder, that of a board or `no-board` |
+| `output_dir` | none | An absolute path: the only directory that it may write files to, such as `result/*/drafts` in the [workspace](../environment-verification.md). The `*` is one folder, that of a board or `NoBoard` |
 <!-- --8<-- [end:llm-settings] -->
 
 !!! tip "Change the model at any time"

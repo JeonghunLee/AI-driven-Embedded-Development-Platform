@@ -468,7 +468,7 @@ flowchart LR
         | ARM64 (`qemu-arm64-linux`) | A small Linux, or your own kernel | Boot, UART console, memory, kernel messages, network |
 
     - The virtual board with Linux has no SSH. Commands go to its UART console.
-    - **The Main MCP sets the type from the settings of the board:** one with `target = "qemu-..."` in `devices.toml` is Mock, every other one is HIL. Neither an agent nor the local LLM can choose or change it.
+    - **The Main MCP sets the type from the settings of the board:** one with `target = "qemu-..."` in `target_boards.toml` is Mock, every other one is HIL. Neither an agent nor the local LLM can choose or change it.
     - Every job, status, log, report, summary, and GitHub issue shows `MOCK` or `HIL`. Pass rates, statistics, and time estimates are calculated for each type and **never added together**.
     - **A test with `hil` first runs once with `mock`.** If that fails, the hardware is not touched, so a real board is not used for an error that is already known. A pipeline runs only on the board in its settings, for example `BD-Sim-ESP32` on the virtual one and `BD-ESP32` on the real one.
     - **A Mock that passed does not mean that the hardware was tested.**
@@ -879,7 +879,7 @@ The rules for all agents are in `AGENTS.md`. Claude Code loads it through `CLAUD
 │   └── ESP32-S3/              # ESP32-S3-DevKitC-1 of Espressif
 ├── mcp/                       # everything that automates the boards
 │   ├── SKILL.md               # skill for AI agents: how to use the MCP tools
-│   ├── configs/               # devices.toml: boards; BD-<name>.cfg: OpenOCD; pytest.test_equipments.<name>.toml: instruments; server.toml: the server
+│   ├── configs/               # target_boards.toml: boards; BD-<name>.cfg: OpenOCD; test_equipments.<name>.toml: instruments; server.toml: the server
 │   │   ├── SKILL.md           # skill for AI agents: how to make these files
 │   │   └── examples/          # complete settings for typical servers, one folder for each
 │   ├── pipeline_runner/       # settings for all pipelines, and one folder for each pipeline
@@ -903,8 +903,8 @@ The rules for all agents are in `AGENTS.md`. Claude Code loads it through `CLAUD
 │       ├── docker/            # Docker MCP: log of each build in Docker, and when Docker has stopped
 │       ├── monitor/           # Monitor MCP: log of what it has noticed
 │       └── local-llm/         # Local LLM MCP: log, queue, and history
-└── result/                    # one folder for each BOARD_ID, a name of devices.toml
-    ├── <BOARD_ID>/            # for example BD-ESP32; no-board for work without a board
+└── result/                    # one folder for each BOARD_ID, a name of target_boards.toml
+    ├── <BOARD_ID>/            # for example BD-ESP32; NoBoard for work without a board
     │   ├── <RUN_ID>/          # one execution: its time and name, for example 20260115-100000-PL-hello
     │   │   ├── report.json    # statistics of all repetitions; report.md is for people
     │   │   └── run-001-*      # files of the first repetition, without folders: run-001-report.json, and by kind
@@ -918,7 +918,7 @@ The rules for all agents are in `AGENTS.md`. Claude Code loads it through `CLAUD
     │   ├── drafts/            # files written by the local LLM
     │   └── hw/                # the designs in this board: circuit boards (PCB), and the logic of FPGAs (RTL)
     │       └── <HW_ID>/       # one version, for example HW-PCB-FILTER-001; its checks, inside as for a board
-    └── no-board/              # work without a board
+    └── NoBoard/              # work without a board
 ```
 
 | Who | Works in | Role |

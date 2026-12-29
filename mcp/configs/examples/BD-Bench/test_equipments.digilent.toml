@@ -1,0 +1,30 @@
+# Example "BD-Bench": measures the board
+# Take it with: lnxdev-cli config --example BD-Bench --write
+
+[equipment.digilent]
+# It can only measure. allow_outputs = true lets tests drive its pins: first check what is connected
+description = "Analog Discovery 2"
+digilent = "auto"
+usb_id = "0403:6014"
+
+# What changes for a board when this file is in its equipments. The board itself keeps its default settings.
+# All channels of an Analog Discovery 2, each with its pins. Those that drive a pin need allow_outputs = true.
+# LOGIC, PATTERN, GPIO, UART, SPI, and I2C share the same 16 DIO pins: use each pin only for one of them at a time.
+# Only one program can open the instrument, so a job reserves all of these channels together.
+# {usb} is filled in by the server: the USB ID, such as 0403:6014. When several have the same one, also the place on the USB,
+# such as 0403:6014@1-3, so that each has names of its own. Elsewhere, such as in limits, it can be left out while there is only one.
+[equipment.digilent.board_changes]
+add_channels = [
+    "IF-EQ-SCOPE-DIGILENT-1-{usb}",   # 1+ and 1-: oscilloscope, measures a voltage
+    "IF-EQ-SCOPE-DIGILENT-2-{usb}",   # 2+ and 2-
+    "IF-EQ-WAVE-DIGILENT-1-{usb}",    # W1: wave generator; drives the pin
+    "IF-EQ-WAVE-DIGILENT-2-{usb}",    # W2
+    "IF-EQ-LOGIC-DIGILENT-{usb}",     # DIO 0 to 15: logic analyzer, only reads
+    "IF-EQ-PATTERN-DIGILENT-{usb}",   # DIO 0 to 15: pattern generator; drives the pins
+    "IF-EQ-GPIO-DIGILENT-{usb}",      # DIO 0 to 15: level of single pins; drives those that are outputs
+    "IF-EQ-UART-DIGILENT-{usb}",      # any 2 DIO pins; drives TX
+    "IF-EQ-SPI-DIGILENT-{usb}",       # any 4 DIO pins; drives CS, SCLK, and MOSI
+    "IF-EQ-I2C-DIGILENT-{usb}",       # any 2 DIO pins, with pull-up resistors; drives SCL and SDA
+    "IF-EQ-SUPPLY-DIGILENT-1-{usb}",  # V+: supply, 0.5 to 5 V; drives the pin
+    "IF-EQ-SUPPLY-DIGILENT-2-{usb}",  # V-: supply, -0.5 to -5 V; drives the pin
+]

@@ -8,7 +8,7 @@ from main_mcp import config
 
 @pytest.fixture
 def pipeline(tmp_path, monkeypatch):
-    path = tmp_path / "devices.toml"
+    path = tmp_path / "target_boards.toml"
     path.write_text(f'pipelines_dir = "{tmp_path}/pipelines"\n[devices.a]\nserial = "/dev/a"\n[devices.b]\nserial = "/dev/b"\n')
     monkeypatch.setenv("LNXDEV_MCP_CONFIG", str(path))
 
@@ -33,7 +33,7 @@ def test_another_board(pipeline):
 def test_only_boards_of_the_settings(pipeline):
     with pytest.raises(ToolError, match="not meant for 'b'. Its boards: a"):
         config.select_board(pipeline('device = "a"'), "b")
-    with pytest.raises(ToolError, match="Its boards: none"):
+    with pytest.raises(ToolError, match="Its boards: NoBoard"):
         config.select_board(pipeline(""), "a")
 
 

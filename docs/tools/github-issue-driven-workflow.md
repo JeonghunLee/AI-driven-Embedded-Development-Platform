@@ -263,7 +263,7 @@ The name of the label is the [term](../id-structure.md) that is used everywhere 
 | **`CD_ID:`** | `CD_ID:CD-ESP32-002` | CI/CD Request | Brings a build onto its board. Real boards also need `hil = true` in `[issues]` |
 | `commit:` | `commit:6a48ae7` | CI/CD Request | Only with `CD_ID:` and without `CI_ID:`: an older build that the server has kept |
 | **`HW_ID:`** | `HW_ID:HW-PCB-FILTER-001` | HW Request | All checks of this design |
-| `BOARD_ID:` | `BOARD_ID:BD-Filter` | HW Request | Nothing. It is there to find all requests for one board |
+| **`BOARD_ID:`** | `BOARD_ID:BD-ESP32`, `BOARD_ID:NoBoard` | CT Request, PL Request, HW Request | The board of the test. Without it, a test runs on `NoBoard`, and a pipeline on its own board. In an HW Request it runs nothing |
 | **`PATCH_ID:`**, **`BUG_ID:`** | `PATCH_ID:PT-UART-001` | PT Request | What has found this bug, once more. Nothing is approved or applied |
 
 !!! warning "The server also has to allow it"

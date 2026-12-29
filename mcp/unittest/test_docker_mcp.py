@@ -15,7 +15,7 @@ def test_the_folder_can_have_another_name(docker, tmp_path):
     """target_dockers of [folders]; without it, the folder beside target_projects."""
     assert docker_status.folder() == tmp_path / "target_dockers"
     (tmp_path / "target_dockers").rename(tmp_path / "images")
-    settings = tmp_path / "devices.toml"
+    settings = tmp_path / "target_boards.toml"
     settings.write_text(settings.read_text() + 'target_dockers = "{workspace}/images"\n')
     assert docker_status.folder() == tmp_path / "images" and config.load_ids()[0]["CI-APP-001"].environment.docker == tmp_path / "images/Dockerfile.target.arm.1.1"
     assert docker_build._project(tmp_path / "images/Dockerfile.target.arm.1.1", tmp_path / "target_projects/app/src") == tmp_path / "target_projects/app"
@@ -36,7 +36,7 @@ def docker(tmp_path, monkeypatch):
     (tmp_path / "pipelines/ci_cd_ids.toml").write_text(
         '[CI-APP-001]\ndirectory = "{target_projects}/app"\nsteps = ["build make"]\nkeep = ["app"]\n[CI-APP-001.environment]\nprograms = { my-gcc = "" }\n'
     )
-    settings = tmp_path / "devices.toml"
+    settings = tmp_path / "target_boards.toml"
     settings.write_text(f'pipelines_dir = "{tmp_path}/pipelines"\n[folders]\nworkspace = "{tmp_path}"\ntarget_projects = "{{workspace}}/target_projects"\nproject = "{{target_projects}}/app"\n')
     monkeypatch.setenv("LNXDEV_MCP_CONFIG", str(settings))
     monkeypatch.setattr(config.shutil, "which", lambda name, path=None: f"/usr/bin/{name}" if name == "docker" else None)

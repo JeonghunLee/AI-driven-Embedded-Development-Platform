@@ -63,7 +63,7 @@ class UsbAdapter:
     serial_number: str
     unique: bool  # False if the serial number is missing or another adapter with the same id has it too
     spi_i2c: bool  # the chip can do it; it does not mean that something is connected
-    ports: list[str]  # for serial in devices.toml, one for each UART channel
+    ports: list[str]  # for serial in target_boards.toml, one for each UART channel
 
 
 def _read(path: Path) -> str:

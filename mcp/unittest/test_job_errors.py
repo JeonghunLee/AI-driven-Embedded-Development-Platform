@@ -34,7 +34,7 @@ test = { all = { command = ["true"] } }
 
 @pytest.fixture
 def pipelines(tmp_path, connect, monkeypatch):
-    path = tmp_path / "devices.toml"
+    path = tmp_path / "target_boards.toml"
     with path.open("a") as file:
         file.write(EXTRA.replace("DIR", str(tmp_path)))
     monkeypatch.setenv("LNXDEV_MCP_CONFIG", str(path))

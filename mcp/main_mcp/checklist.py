@@ -263,7 +263,7 @@ ITEMS = [  # the groups have the names and the order of the menu of the document
 
 
 def _installed_anyway(item: Item) -> bool:
-    """Tell if a program is there although the settings do not need it, such as WaveForms before the device is in devices.toml."""
+    """Tell if a program is there although the settings do not need it, such as WaveForms before the device is in target_boards.toml."""
     try:
         return bool(item.find() if item.find else find(item.name))
     except (OSError, subprocess.TimeoutExpired):

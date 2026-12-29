@@ -142,7 +142,7 @@ def check_all(monitor: Monitor, client: MainClient, llm: Callable[[], str]) -> N
         problems = {name: text for name, text in missing_parts().items() if text}
         if text := llm():
             problems[LOCAL_LLM] = text
-    except ToolError as exc:  # for example a mistake in devices.toml
+    except ToolError as exc:  # for example a mistake in target_boards.toml
         problems = {SETTINGS: str(exc)}
     monitor.look_at_parts(problems)
     try:

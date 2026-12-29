@@ -21,7 +21,7 @@ from sub_mcp.profiling.profiling_mcp import profiling_job
 
 @pytest.fixture
 def settings(tmp_path, monkeypatch):
-    path = tmp_path / "devices.toml"
+    path = tmp_path / "target_boards.toml"
     path.write_text(f'lock_dir = "{tmp_path}"\n[devices.Board-X]\nserial = "{tmp_path}/tty"\n')
     monkeypatch.setenv("LNXDEV_MCP_CONFIG", str(path))
     return tmp_path
@@ -123,7 +123,7 @@ def test_nobody_else_can_report(settings, main_mcp):
 
 
 def test_mistake_in_the_settings(settings, main_mcp):
-    (settings / "devices.toml").write_text(f'lock_dir = "{settings}"\n[devices.Board-X]\nserial = "COM3"\n')
+    (settings / "target_boards.toml").write_text(f'lock_dir = "{settings}"\n[devices.Board-X]\nserial = "COM3"\n')
     monitor = Monitor()
     monitor_mcp.check_all(monitor, main_client_of(settings), lambda: "")
     assert "must be an absolute path" in monitor.problems["Settings"]

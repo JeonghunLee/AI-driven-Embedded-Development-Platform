@@ -32,7 +32,7 @@ endmodule
 
 @pytest.fixture
 def simulate(tmp_path, connect):
-    path = tmp_path / "devices.toml"
+    path = tmp_path / "target_boards.toml"
     path.write_text(f'result_dir = "{tmp_path}/result"\n{path.read_text()}')
 
     def _simulate(bench, *more, **arguments):

@@ -19,7 +19,7 @@ from pipeline_runner import db_branch, publish_cli
 @pytest.fixture
 def server(remote, tmp_path, monkeypatch):  # noqa: F811
     configure(tmp_path, monkeypatch, 'server = "server-a"\npublish_details = true\nsite = "https://owner.github.io/name"')
-    config = tmp_path / "devices.toml"
+    config = tmp_path / "target_boards.toml"
     config.write_text(f'result_dir = "{tmp_path / "result"}"\n' + config.read_text())
     built = []
     monkeypatch.setattr(db_branch, "build_site", lambda repository: built.append(repository) or "")
@@ -147,7 +147,7 @@ def test_tests_that_a_person_starts_get_a_result_folder(server, tmp_path):
     source = Path(__file__).parents[1]
     config = tmp_path / "server.toml"
     if not config.exists():
-        config = tmp_path / "devices.toml"
+        config = tmp_path / "target_boards.toml"
     if "[folders]" not in config.read_text():
         config.write_text(config.read_text() + f'\n[folders]\nmcp = "{source}"\n')
     clean = {key: value for key, value in os.environ.items() if not key.startswith(("PYTEST", "RUN_"))}

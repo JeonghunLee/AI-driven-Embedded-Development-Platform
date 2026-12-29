@@ -12,7 +12,7 @@ lnxdev-cli run PL-Mock-Tests --publish    # and show the result on the site
 
 ## Steps
 
-Board: none. One after another; a step that fails ends the run.
+Board: `NoBoard`. One after another; a step that fails ends the run.
 
 | Step | What it does | ID |
 |---|---|---|

@@ -226,7 +226,7 @@ Copy an entry in `~/workspace/.vscode/launch.json`, and change the project and t
 |---|---|
 | `program` | The ELF file, built with debug information (`-g`) |
 | `miDebuggerPath` | The GDB for its processor: `gdb-multiarch` for ARM, that of ESP-IDF for an ESP32 |
-| **`lnxdev-cli debug BD-A`** | The board of [`devices.toml`](workspace-structure.md#automate-a-board). It needs [`openocd`](development/serial-gdb-crash.md#openocd) there. A virtual board also needs the ELF file as the second word |
+| **`lnxdev-cli debug BD-A`** | The board of [`target_boards.toml`](workspace-structure.md#automate-a-board). It needs [`openocd`](development/serial-gdb-crash.md#openocd) there. A virtual board also needs the ELF file as the second word |
 | `monitor reset halt` | Restarts the board and stops it at the beginning |
 
 !!! note "What cannot be debugged here"

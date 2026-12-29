@@ -13,6 +13,7 @@ from shutil import which
 
 from mcp.server.mcpserver.exceptions import ToolError
 
+from main_mcp.board_channels import NO_BOARD
 from main_mcp.config import DeviceEntry, config_path, dockerfiles, has_local_llm, is_board, load_config, load_ids, load_local_llm_config, load_pipelines, load_result_dir
 from main_mcp.locks import Waiting, main_client, unregistered_user
 from main_mcp.main_mcp import Claim
@@ -47,7 +48,6 @@ PROJECT = "Project"  # the source that is built and flashed; no Sub MCP, but res
 RUNS = ("pipeline", "test", "CI", "CD")  # the kinds of runs, which register themselves
 NOT_STARTED = "not started"  # normal: a Sub MCP starts with its first job, or when its device is reserved
 IN_BOARD_MCP = {"read_register": DEBUG, "crash_dump": DEBUG, "gdb": DEBUG, "profile": PROFILING}  # jobs of other areas that run in the Target Board MCP
-NO_BOARD = "no board"  # the purpose of a run without a device
 
 
 @dataclass
@@ -283,7 +283,7 @@ def _unmarked_equipment(entry: DeviceEntry, devices: dict[str, DeviceEntry]) -> 
     for name, other in devices.items():
         same = other.usb_id == adapter.id and other.serial_number in (None, adapter.serial_number)
         if same and bool(other.digilent) == (adapter.kind == "digilent") and name not in entry.equipments:
-            return f'{entry.serial} belongs to {name}. Add equipments = ["{name}"] to the board in devices.toml.'
+            return f'{entry.serial} belongs to {name}. Add equipments = ["{name}"] to the board in target_boards.toml.'
     return ""
 
 
@@ -294,7 +294,7 @@ def _same_port(name: str, devices: dict[str, DeviceEntry]) -> str:
     if not others:
         return ""
     free = [f"/dev/{one.port}" for one in read_channels() if one.port and not any(entry.serial and Path(entry.serial).resolve().name == one.port for entry in devices.values())]
-    return (f"The same UART as {', '.join(others)}: {port}. Correct serial below [devices.{name}] or [devices.{others[0]}] in {config_path()}. "
+    return (f"The same UART as {', '.join(others)}: {port}. Correct serial below [target.{name}] or [target.{others[0]}] in {config_path()}. "
             f"Not used by a board: {', '.join(free) or 'no other port, so is a cable missing?'}")  # fmt: skip
 
 

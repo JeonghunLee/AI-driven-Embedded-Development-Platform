@@ -35,7 +35,7 @@ def remote(tmp_path, monkeypatch):
 
 
 def configure(tmp_path, monkeypatch, settings='server = "server-a"', report='["db-branch"]'):
-    config = tmp_path / "devices.toml"
+    config = tmp_path / "target_boards.toml"
     config.write_text(f"""
 lock_dir = "{tmp_path}"
 [pipelines.PL-hello]
@@ -79,7 +79,7 @@ def test_report_and_overview(remote, tmp_path):
     name = results.path.name
     assert line == f"Report on GitHub: https://github.com/owner/name/blob/db_result_00/docs/tests/server-a/{name}.md"
     folder = f"docs/tests/server-a/{name}"
-    assert files(remote, "db_result_00") == ["README.md", f"{folder}.json", f"{folder}.md", f"{folder}/run-001-wave_1.svg", "docs/tests/server-a/server.json", "docs/tests/server-a/settings/devices.toml"]
+    assert files(remote, "db_result_00") == ["README.md", f"{folder}.json", f"{folder}.md", f"{folder}/run-001-wave_1.svg", "docs/tests/server-a/server.json", "docs/tests/server-a/settings/target_boards.toml"]
     page = show(remote, f"db_result_00:{folder}.md")
     assert "0 of 1 runs failed" in page and "| test.unit | passed | - | 1.5 | volt = 3.3 |" in page
     assert f"({name}/run-001-wave_1.svg)" in page
@@ -275,15 +275,15 @@ def test_results_in_the_documentation(remote, tmp_path, monkeypatch):
     page = (clone / "docs/tests/pipeline-results.md").read_text()
     issues, local = page.split("## Local")
     assert "**Jobs of GitHub issues: 1**, 0 passed, 1 failed." in issues and f"{names[0]}.md" not in issues
-    assert f"<br/>[#12](https://github.com/owner/name/issues/12) | none | [PL-hello](server-a/{names[1]}.md) | [CI-APP-001](server-a/{names[1]}.md), [CD-APP-001](server-a/{names[1]}.md) | - |" in issues
+    assert f"<br/>[#12](https://github.com/owner/name/issues/12) | NoBoard | [PL-hello](server-a/{names[1]}.md) | [CI-APP-001](server-a/{names[1]}.md), [CD-APP-001](server-a/{names[1]}.md) | - |" in issues
     assert f"{names[1]}.md" not in local and "-table -->" not in page and "-list -->" not in page
     branches, continuous = local.split("### Continuous")
     assert "| **[db_result_00](https://github.com/owner/name/tree/db_result_00)** | 1 |" in branches
     assert "| **[server-a](server-a/server.md)** |" in branches
     continuous, recent = continuous.split("### Recent")
-    assert f"| none | **[PL-hello](server-a/{names[0]}.md)** | mock | **passed** | **1** | [db_result_0" in continuous and f"{names[1]}.md" not in continuous
-    assert f"| none | **[PL-hello](server-a/{names[1]}.md)** | mock | **failed** | **1** | [db_result_0" in issues  # each has its own statistics
-    assert f"| none | [PL-hello](server-a/{names[0]}.md) |" in recent
+    assert f"| NoBoard | **[PL-hello](server-a/{names[0]}.md)** | mock | **passed** | **1** | [db_result_0" in continuous and f"{names[1]}.md" not in continuous
+    assert f"| NoBoard | **[PL-hello](server-a/{names[1]}.md)** | mock | **failed** | **1** | [db_result_0" in issues  # each has its own statistics
+    assert f"| NoBoard | [PL-hello](server-a/{names[0]}.md) |" in recent
     assert "| [db_result_00](all-servers.md#manage-servers) |" in recent
     assert "| GitHub Issue | [#12](" in (clone / f"docs/tests/server-a/{names[1]}.md").read_text()
     assert "no results of GitHub issues yet" in (clone / "docs/tests/ct-results.md").read_text()
@@ -424,7 +424,7 @@ def test_answer_to_an_issue_links_to_the_page(remote, tmp_path, monkeypatch, sit
     page = f"https://owner.github.io/name/tests/server-a/{name}.html"
     assert text.startswith(f"# Pipeline Result: 1 of 1 runs passed\n\nGo Back to all [Pipeline Results](https://owner.github.io/name/tests/pipeline-results.html) or to the [Execution Results Index](https://owner.github.io/name/tests/index.html)")
     assert f"| Result page | [{name}]({page}) |" in text and "| Server | server-a |" in text
-    assert f"/blob/db_result_00/docs/tests/server-a/{name}.md) |" in text and "| **BOARD_ID** | none |" in text
+    assert f"/blob/db_result_00/docs/tests/server-a/{name}.md) |" in text and "| **BOARD_ID** | NoBoard |" in text
 
     monkeypatch.setattr(db_branch, "API", "nothing://site")  # the report is there, but not the page
     text = answer()
@@ -706,8 +706,8 @@ def test_patches_have_their_own_page(remote, tmp_path, monkeypatch, details):
     from pipeline_runner.bugs import Records
 
     records = tmp_path / "result"
-    text = (tmp_path / "devices.toml").read_text()
-    (tmp_path / "devices.toml").write_text(f'result_dir = "{records}"\n' + text + f"publish_details = {str(details).lower()}\n")
+    text = (tmp_path / "target_boards.toml").read_text()
+    (tmp_path / "target_boards.toml").write_text(f'result_dir = "{records}"\n' + text + f"publish_details = {str(details).lower()}\n")
     results, reports = job(tmp_path)
     report = json.loads((results.path / "report.json").read_text())
     report["tests"] = {"CT-UART-001": {"mode": "mock", "passed": 7, "failed": 3, "values": {"jitter": [1, 2, 2]}}}
@@ -747,7 +747,7 @@ def test_each_server_describes_itself(remote, tmp_path, monkeypatch, capsys):
 serial = "/dev/serial/by-id/usb-SECRET-if01"
 equipments = ["ft2232"]
 """
-    (tmp_path / "pytest.test_equipments.ftdi.toml").write_text("""
+    (tmp_path / "test_equipments.ftdi.toml").write_text("""
 [equipment.ft2232]
 description = "FT2232H"
 usb_id = "ffff:ffff"
@@ -762,7 +762,7 @@ channels = { A = ["jtag"], B = ["uart"] }
         monkeypatch.setattr(sys, "argv", ["lnxdev-cli config", "--server", "--publish"])
         assert make_config.main() == 0
     for number, name in enumerate(("Server-JH", "server-b")):
-        settings = [f"docs/tests/{name}/settings/{file}" for file in ("devices.toml", "pytest.test_equipments.ftdi.toml")]
+        settings = [f"docs/tests/{name}/settings/{file}" for file in ("target_boards.toml", "test_equipments.ftdi.toml")]
         assert files(remote, f"db_result_0{number}") == ["README.md", f"docs/tests/{name}/server.json", *settings]
     assert "SECRET" not in git("log", "--all", "-p", folder=remote)
     text = show(remote, "db_result_00:docs/tests/Server-JH/server.json")
@@ -796,19 +796,20 @@ def test_what_a_server_can_test(tmp_path, monkeypatch):
     folder = tmp_path / "mcp"
     folder.mkdir()
     (folder / "pytest").symlink_to(Path(__file__).parents[1] / "pytest")
-    config = tmp_path / "devices.toml"
+    config = tmp_path / "target_boards.toml"
     config.write_text(f'[folders]\nmcp = "{folder}"\nprograms = "{tmp_path}"\nproject = "{tmp_path}"\nresult = "{tmp_path}"\n')
     monkeypatch.setenv("LNXDEV_MCP_CONFIG", str(config))
-    chip = DeviceEntry("FT2232H", None, None, 0, None, usb_id="0403:6010", channels={"A": ["jtag"], "B": ["uart"]})
+    chip = DeviceEntry("FT2232H", None, None, 0, None, usb_id="0403:6010", channels={"A": ["jtag"], "B": ["uart"]}, file="test_equipments.ft2232.toml")
+    board = DeviceEntry("Board", None, None, 0, "BD-A.cfg", equipments=["ft2232"], names=("IF-TA-JTAG-A",))
 
     def hil(entries, states):
         return {row[0]: row[3] for row in server_info.test_rows(entries, states)}
 
-    without, unplugged = hil({}, {}), hil({"ft2232": chip}, {"ft2232": server_info.UNPLUGGED})
-    ready = hil({"ft2232": chip}, {"ft2232": server_info.CONNECTED})
-    assert without["CT-JTAG-001"] == "No: ft2232 is not registered"
+    without, unplugged = hil({}, {}), hil({"ft2232": chip, "BD-A": board}, {"ft2232": server_info.UNPLUGGED})
+    ready = hil({"ft2232": chip, "BD-A": board}, {"ft2232": server_info.CONNECTED})
+    assert without["CT-JTAG-001"] .startswith("No: no board has IF-TA-JTAG and test_equipments.ft2232.toml or ")
     assert unplugged["CT-JTAG-001"] == "No: ft2232 is not connected"
-    assert ready["CT-JTAG-001"] == "Yes" and ready["CT-DIGILENT-001"] == "No: digilent is not registered"
+    assert ready["CT-JTAG-001"] == "Yes" and ready["CT-DIGILENT-001"] == "No: no board has test_equipments.digilent.toml"
     assert ready["CT-FTDI-012"].startswith("Off: it drives pins") and ready["CT-FTDI-001"] == "Yes"
     assert ready["CT-UART-001"] == "Not implemented yet"
 

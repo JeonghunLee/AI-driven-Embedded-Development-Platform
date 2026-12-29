@@ -226,7 +226,7 @@ def test_only_the_user_approves_unless_the_settings_say_auto(records, tmp_path, 
 
     from main_mcp import server
 
-    settings = tmp_path / "devices.toml"
+    settings = tmp_path / "target_boards.toml"
     text = f'result_dir = "{tmp_path}"\n[folders]\nproject = "{tmp_path}/project"\n'
     settings.write_text(text)
     monkeypatch.setenv("LNXDEV_MCP_CONFIG", str(settings))

@@ -70,10 +70,10 @@ flowchart LR
     lnxdev-cli install esp-idf
     ```
 
-2. Register the boards in `~/workspace/mcp/configs/devices.toml`. The examples are in [`devices.toml`](https://github.com/JeonghunLee/AI-driven-Embedded-Development-Platform/blob/main/mcp/configs/devices.toml).
+2. Register the boards in `~/workspace/mcp/configs/target_boards.toml`. The examples are in [`target_boards.toml`](https://github.com/JeonghunLee/AI-driven-Embedded-Development-Platform/blob/main/mcp/configs/target_boards.toml).
 
     ```toml
-    [devices.BD-Sim-ESP32]
+    [target.BD-Sim-ESP32]
     description = "QEMU ESP32"
     target = "qemu-esp32"
     ```
@@ -85,7 +85,7 @@ flowchart LR
     | **Test without hardware** | `run_pipeline("PL-Sim-ESP32")` |
     | The same with IDs: `CI_ID`, `CD_ID`, `CT_ID` | `run_pipeline("PL-Sim-ESP32-Full")` |
     | Test the real board, after the approval of the user | `run_pipeline("PL-ESP32")` |
-    | Only the JTAG tests, without a new firmware | `run_test("CT-JTAG-*", fixture_mode="hil")` |
+    | Only the JTAG tests, without a new firmware | `run_test("CT-JTAG-*", fixture_mode="hil", board="BD-ESP32")` |
 
 The first build takes about a minute.
 
@@ -99,7 +99,7 @@ An AI agent runs CI, CD, and CT with `run_pipeline("PL-ESP32-S3")`, after your a
 
 | | `BD-ESP32` | `BD-ESP32-S3` |
 |---|---|---|
-| Setting in `devices.toml` | `openocd = "BD-ESP32.cfg"` | `esptool = "esp32s3"` and `serial` |
+| Setting in `target_boards.toml` | `openocd = "BD-ESP32.cfg"` | `esptool = "esp32s3"` and `serial` |
 | Flash and reset | USB-JTAG | USB-UART |
 | Checked after writing | OpenOCD compares the flash | The chip gives the checksum of each file |
 | Registers, GDB, profiler | **Yes** | No |
@@ -136,7 +136,7 @@ Everything that belongs to a board has the same name after its [two letters](../
 
 | | Virtual | Real |
 |---|---|---|
-| Board in `devices.toml` | `BD-Sim-ESP32` | `BD-ESP32` |
+| Board in `target_boards.toml` | `BD-Sim-ESP32` | `BD-ESP32` |
 | Pipeline | `run_pipeline("PL-Sim-ESP32")` | `run_pipeline("PL-ESP32")` |
 | OpenOCD | - | `mcp/configs/BD-ESP32.cfg` |
 | Approval | Not needed | Needed before every job that flashes or resets |
@@ -252,7 +252,7 @@ Two more checks are steps of the pipeline `PL-ESP32`, because they need the firm
 
 Some things only the chip itself can test. So the test starts them with a text on the UART, such as `!test wifi`, and reads the result. They need no wires except those of USB-JTAG and USB-UART.
 
-An AI agent runs them with `run_test("CT-ESP32-*", fixture_mode="hil")`, after your approval.
+An AI agent runs them with `run_test("CT-ESP32-*", fixture_mode="hil", board="BD-ESP32")`, after your approval.
 
 | CT_ID | Checks | Result on 2026-12-26, if no other date is named |
 |---|---|---|
@@ -285,7 +285,7 @@ An AI agent runs them with `run_test("CT-ESP32-*", fixture_mode="hil")`, after y
 Connect them while the board has **no power**, and always connect the ground first. In these two tests the Analog Discovery 2 only listens.
 
 !!! danger "First look at `allow_outputs`"
-    It must be `false` for the Digilent, or not be there, in `~/workspace/mcp/configs/pytest.test_equipments.digilent.toml`. With `true`, tests such as `CT-DIGILENT-004` drive `DIO 0`, and two outputs would work against each other.
+    It must be `false` for the Digilent, or not be there, in `~/workspace/mcp/configs/test_equipments.digilent.toml`. With `true`, tests such as `CT-DIGILENT-004` drive `DIO 0`, and two outputs would work against each other.
 
 | From the ESP32 | To the Analog Discovery 2 | For |
 |---|---|---|

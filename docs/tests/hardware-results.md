@@ -64,13 +64,13 @@
     | Column | Meaning |
     |---|---|
     | **Date, Total Time** | The first column: the newest is at the top. When the job started, and how long all of its runs took. *about*: an older result, for which only the times of the steps are known. If a GitHub issue has asked for the job, its number is below |
-    | **BOARD_ID** | The board that has this design, from `hw_ids` in `devices.toml`, or from `board` in [`hw_ids.toml`](../hardware/overview.md#hw_id-versions-of-a-design). *Only its design*: only its files were checked, because the board is not here, such as the EVM `BD-AM62A7` of TI, or not built yet, such as `BD-AM62A7-Custom` |
+    | **BOARD_ID** | The board that has this design, from `hw_ids` in `target_boards.toml`, or from `board` in [`hw_ids.toml`](../hardware/overview.md#hw_id-versions-of-a-design). *Only its design*: only its files were checked, because the board is not here, such as the EVM `BD-AM62A7` of TI, or not built yet, such as `BD-AM62A7-Custom` |
     | **HW_ID** | The design in this board, with its version: a PCB, a module, or the logic of an FPGA |
     | **ERC** | Electrical Rule Check of the circuit diagram, `DV-ERC-*` |
     | **DRC** | Design Rule Check of the layout and of the files for the factory, `DV-DRC-*` |
     | **Simulation** | The circuit and its tracks, `DV-SIM-*` |
     | **RTL** | The logic of an FPGA, `DV-RTL-*` |
-    | **Real Board (HIL)** | Tests with `hil` on a board that names this version in `hw_ids` of `devices.toml`. They count for every design in the board |
+    | **Real Board (HIL)** | Tests with `hil` on a board that names this version in `hw_ids` of `target_boards.toml`. They count for every design in the board |
     | **Execution Count** | How often all tests of this design have run. GitHub Issue and Local are counted separately |
     | **DB Branch** | Where the result is stored. Each server has its own branch: [All Servers](all-servers.md) shows which one |
     | **Log, JSON** | What the job has written, and its result for programs. `9 Logs` leads to the table with the log of each test |

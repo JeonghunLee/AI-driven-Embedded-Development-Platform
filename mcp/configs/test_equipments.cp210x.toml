@@ -1,0 +1,23 @@
+# CP210x of Silicon Labs, such as the CP2102N on an ESP32-S3-DevKitC-1. Remove the "#" in front of the lines that you need.
+# scripts/install_server.py copies this file to ~/workspace/mcp/configs/, if there is none. Add your instrument only
+# there: the file in the repository is public.
+# A board names this file: equipments = ["test_equipments.cp210x.toml"] in target_boards.toml. Its serial has the port.
+
+# It has one channel and can only be UART: no JTAG, SPI, I2C, MDIO, GPIO, or FIFO. Flash and reset of an ESP32 are possible with esptool.
+# usb_id is "vendor:product", as lsusb shows it, and the same for all of them. Many also have the same serial number, 0001. So with
+# several, add to each usb_port = "1-3" (its place on the USB), or serial_number = "..." when they differ, and give each a table of
+# its own, such as [equipment.cp210x-2]. The board then names one of them: "test_equipments.cp210x.toml:cp210x-2".
+# [equipment.cp210x]
+# description = "CP210x"
+# usb_id = "10c4:ea60"
+# [equipment.cp210x.channels]
+# A = ["uart"]
+
+# What changes for a board when this file is in its equipments. The board itself keeps its default settings.
+# The UART of a board that uses this chip for serial is already in the channels of the board, as IF-TA-UART-: do not add it again.
+# {usb} is filled in by the server: the USB ID, here 10c4:ea60. When several have the same one, also the place on the USB,
+# such as 10c4:ea60@1-3, so that each has names of its own. Elsewhere, such as in limits, it can be left out while there is only one.
+# [equipment.cp210x.board_changes]
+# add_channels = [
+#     # "IF-EQ-UART-CP210X-A-{usb}",  # 2 wires, TX and RX: only when it is not the serial of the board
+# ]

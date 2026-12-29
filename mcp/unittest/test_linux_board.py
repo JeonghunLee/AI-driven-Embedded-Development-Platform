@@ -53,7 +53,7 @@ def test_wrong_kernels(tmp_path):
 
 
 def test_its_console_is_known(tmp_path, monkeypatch):
-    path = tmp_path / "devices.toml"
+    path = tmp_path / "target_boards.toml"
     path.write_text(f'[devices.Sim-Linux]\ntarget = "{LINUX}"\n[devices.sim-1]\ntarget = "qemu-mps2-an385"\n')
     monkeypatch.setenv("LNXDEV_MCP_CONFIG", str(path))
     devices = config.load_config().devices

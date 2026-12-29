@@ -190,10 +190,12 @@ Sub MCPs:
   idle      Target Board MCP BD-Sim-1
             - idle:    IF-MO-UART-Sim-1                  MOCK  qemu-mps2-an385
   idle      Equipment MCP digilent
-            - idle:    IF-EQ-USB-digilent-0403:6014      HIL   USB 1-2:1.0, 0403:6014
+            - idle:    IF-EQ-SCOPE-DIGILENT-1-0403:6014  HIL   USB 1-2:1.0, 0403:6014
+            - idle:    IF-EQ-LOGIC-DIGILENT-0403:6014    HIL   USB 1-2:1.0, 0403:6014
+            ...
   error     Equipment MCP wifi-sniffer (same hardware as BD-ESP32-S3)
             reason    No device with the USB ID 303a:4001 is connected to the server.
-            - missing: IF-EQ-USB-wifi-sniffer-303a:4001  HIL   was at USB 1-4:1.0, 303a:4001, ttyACM0
+            - missing: IF-EQ-USB-CDC-WIFI-SNIFFER-303a:4001  HIL   was at USB 1-4:1.0, 303a:4001, ttyACM0
   busy      Equipment MCP ft2232 (same hardware as BD-ESP32)
             capacity  2 in all, 0 free: A IF-TA-JTAG-ESP32, B IF-TA-UART-ESP32
   used      Mock tests
@@ -290,11 +292,11 @@ flowchart RL
         end
         subgraph E1["Equipment MCP digilent, Status: idle"]
             direction LR
-            E4["1#46; Channel: IF-EQ-USB-digilent <br/> - Phase: idle"]
+            E4["1#46; Channel: IF-EQ-SCOPE-DIGILENT-1 <br/> - Phase: idle"]
         end
         subgraph E2["Equipment MCP wifi-sniffer, Status: error, Reason: no USB device"]
             direction LR
-            E3["1#46; Channel: IF-EQ-USB-wifi-sniffer <br/> - Phase: missing"]
+            E3["1#46; Channel: IF-EQ-USB-CDC-WIFI-SNIFFER <br/> - Phase: missing"]
         end
         subgraph B["Build MCP, Status: used"]
             direction LR
@@ -415,7 +417,7 @@ flowchart LR
 | **Where you see it** | `- new:` with its place, and an `event`: `is new`, or `is back` | `- missing:` with its last place, `error` with the `reason`, and an `event`: `has died` |
 | **What to do** | Nothing | Connect it again, see the causes below |
 
-**A port that is not in the settings has no phase**, because it is no channel yet. `lnxdev-cli config` shows it as `Connected, but new`: add it to `devices.toml`, or to the settings of an instrument, see [Channels](device-locks.md#channels). Then it is `new`, and after a moment `idle`.
+**A port that is not in the settings has no phase**, because it is no channel yet. `lnxdev-cli config` shows it as `Connected, but new`: add it to `target_boards.toml`, or to the settings of an instrument, see [Channels](device-locks.md#channels). Then it is `new`, and after a moment `idle`.
 
 !!! info "How the server knows it"
     Linux notices at once when a USB device is connected or gone, and the [Monitor MCP](monitor.md#monitor-mcp) looks at this list each second.

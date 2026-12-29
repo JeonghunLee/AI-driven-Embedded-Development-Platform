@@ -118,13 +118,13 @@ def design_link(hw_id: str, folder: str = "") -> str:
 def board_link(data: dict, known: dict[str, str], folder: str = "") -> str:
     """Link a board to its connections and settings, on the page of its server."""
     board, server = data.get("target_board", data["board"]), known.get(data["server"])
-    if board in ("none", "imitated (mock)", NOT_BUILT) or board.endswith(ONLY_DESIGN):  # a design was checked: name the board that it belongs to
+    if board in ("none", "imitated (mock)", "NoBoard", NOT_BUILT) or board.endswith(ONLY_DESIGN):  # a design was checked: name the board that it belongs to
         names = [test["hw_ids"] for name, test in data.get("tests", {}).items() if name.startswith("DV-") and test.get("hw_ids")]
         if links := {design_link(hw_id, folder) for hw_ids in names for hw_id in hw_ids} - {""}:
             return ", ".join(sorted(links))
         if any(HW_ID.fullmatch(hw_id) for hw_ids in names for hw_id in hw_ids):
             return NOT_BUILT
-    return f"[{board}]({folder}{server}/server.md#setup-target-board)" if server and board not in ("none", "-", "", NOT_BUILT) and "[" not in board else board
+    return f"[{board}]({folder}{server}/server.md#setup-target-board)" if server and board not in ("none", "-", "", "NoBoard", NOT_BUILT) and "[" not in board else board
 
 
 def pipeline_link(name: str) -> str:
@@ -893,7 +893,7 @@ def board_tables(rows: list[list[str]], interfaces: list[list[str]], equipment: 
 
     An instrument can be a board itself, such as an ESP32-S3 that is the Wi-Fi sniffer.
     """
-    instruments = [row for row in equipment if any(cell.startswith(BOARD_USB) for cell in row) and row[2] == "no board"]  # not yet registered as a board
+    instruments = [row for row in equipment if any(cell.startswith(BOARD_USB) for cell in row) and row[2] in ("no board", "NoBoard")]  # not yet registered as a board
     names = [*dict.fromkeys([row[0].removeprefix(BOARD) for row in rows if row[0].startswith(BOARD)] + [row[1] for row in interfaces])]
     if not names and not instruments:
         return ["", "None."]
@@ -1010,7 +1010,7 @@ def server_page(data: dict, results: list[dict], known: dict[str, str], patches:
         rows = data[key]
         if key == "software":
             files = f"{repository()}/tree/{branch}/{RESULTS}/{data['server']}/settings" if branch and repository() else ""
-            saved = ["", f"**The settings files:** [devices.toml, server.toml, and the others]({files}) on the DB Branch, without private values. To take them, see [Saved Settings](../all-servers.md#saved-settings)."] if files else []
+            saved = ["", f"**The settings files:** [target_boards.toml, server.toml, and the others]({files}) on the DB Branch, without private values. To take them, see [Saved Settings](../all-servers.md#saved-settings)."] if files else []
             lines += ["", f"## {title}", *saved, *setting_tables(settings, local_llm)]
             continue
         if key == "programs":

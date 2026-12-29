@@ -143,7 +143,9 @@ Sub MCPs:
   idle      Target Board MCP BD-Sim-1
             - idle:    IF-MO-UART-Sim-1                  MOCK  qemu-mps2-an385
   idle      Equipment MCP digilent
-            - idle:    IF-EQ-USB-digilent-0403:6014      HIL   USB 1-2:1.0, 0403:6014
+            - idle:    IF-EQ-SCOPE-DIGILENT-1-0403:6014  HIL   USB 1-2:1.0, 0403:6014
+            - idle:    IF-EQ-LOGIC-DIGILENT-0403:6014    HIL   USB 1-2:1.0, 0403:6014
+            ...
 ```
 
 The Main MCP does not look itself. **The Sub MCPs report to it**, and it decides from these numbers what can run at the same time:
@@ -168,7 +170,7 @@ The Main MCP does not look itself. **The Sub MCPs report to it**, and it decides
 | **CI and CD** | They have **no channel**. The ID itself is reserved, with its target board and number, so the same one never runs twice at the same time. CI checks no channel and reserves its build folder, or its whole source. CD checks and reserves the channels of its board |
 | **For AI agents** | `channels`, each with its `phase`, and `capacity` in `get_mcp_status` |
 | **When one dies** | `missing`, and `was at USB 1-3:1.0`. Its ID stays the same. A job that needs it is not started; all others go on |
-| **An instrument on the USB** | One channel, such as `IF-EQ-USB-digilent-0403:6014`, also when it has no serial port |
+| **An instrument on the USB** | A channel for each function, such as `IF-EQ-SCOPE-DIGILENT-1-0403:6014`. One job gets all of them |
 
 ??? info "What is at the end of an ID?"
     | Kind | End of the ID | See it with |
@@ -185,9 +187,9 @@ The Main MCP does not look itself. **The Sub MCPs report to it**, and it decides
 
     | Conflict | Correct |
     |---|---|
-    | Two boards have the same UART | `serial` of one of them in `devices.toml`. The ports that are still free are shown |
-    | The UART of a board is a channel of an instrument | `equipments = ["ft2232"]` below the board in `devices.toml`. It is then shown at the board, and no longer at the instrument |
-    | A channel of an FTDI chip got another use | `channels` in `pytest.test_equipments.ftdi.toml` |
+    | Two boards have the same UART | `serial` of one of them in `target_boards.toml`. The ports that are still free are shown |
+    | The UART of a board is a channel of an instrument | `equipments = ["ft2232"]` below the board in `target_boards.toml`. It is then shown at the board, and no longer at the instrument |
+    | A channel of an FTDI chip got another use | `channels` in `test_equipments.ft2232.toml` |
 
 **An FTDI chip can be both.** What a channel is used for decides, not the chip:
 
@@ -400,7 +402,7 @@ A pipeline locks its **instruments** itself in all three cases: with the command
 | **Boards** | `BD-ESP32` | `BD-Linux` | Only the virtual board `BD-Sim-1` |
 | **Connected through** | FTDI adapter: JTAG and UART | UART and SSH | Nothing |
 | **Instruments** | FTDI adapter, Digilent | Power supply with a network address | None |
-| **Files with entries** | `devices.toml`, `...ftdi.toml`, `...digilent.toml` | `devices.toml`, `...power_supply.toml` | `devices.toml` |
+| **Files with entries** | `target_boards.toml`, `...ft2232.toml`, `...digilent.toml` | `target_boards.toml`, `...power_supply.toml` | `target_boards.toml` |
 
 !!! info "The names are examples"
     Name your boards `BD-<name>`, for example after the processor. The name may contain letters, digits, `.`, `_`, and `-`, and can be used only once on a server. Everything that belongs to a board has the same name, see [Environment Verification](../environment-verification.md).
@@ -411,9 +413,9 @@ All of them are on the server in `~/workspace/mcp/configs/`. The [installation](
 
 | File | Content |
 |---|---|
-| **`devices.toml`** | Boards; it grows with every board |
+| **`target_boards.toml`** | Boards; it grows with every board |
 | **`BD-<name>.cfg`** | OpenOCD: the debug probe and the processor of one board. Only for boards with JTAG or SWD |
-| **`pytest.test_equipments.<name>.toml`** | Instruments, one file for each kind: `saleae`, `digilent`, `ftdi`, `power_supply`, `wifi_sniffer` |
+| **`test_equipments.<name>.toml`** | Instruments, one file for each kind: `ft2232`, `ft4232`, `ft232h`, `cp210x`, `digilent`, `saleae`, `power_supply`, `multimeter`, `wifi_sniffer`, and `mock` |
 | `server.toml` | Everything else: the [names of the folders](../specification/configuration.md#folder-names), the [local LLM](local-llm.md), and [repeated tests](github-issue-driven-workflow.md) |
 
 !!! warning "Keep the real files private"
@@ -458,8 +460,8 @@ None of them changes an entry that exists. An example also adds its pipeline in 
     The smallest entry: the server can read and write the console of the board.
 
     ```toml
-    # devices.toml
-    [devices.BD-Example]   # choose the name
+    # target_boards.toml
+    [target.BD-Example]   # choose the name
     description = "What it is, for people"
     serial = "/dev/serial/by-id/usb-..."
     baudrate = 115200
@@ -472,16 +474,19 @@ None of them changes an entry that exists. An example also adds its pipeline in 
     Here the probe is an FTDI adapter, which is an instrument with an entry of its own. `equipments` makes both **one hardware**: who locks one of them also has the other.
 
     ```toml
-    # devices.toml
-    [devices.BD-ESP32]
+    # target_boards.toml
+    [target.BD-ESP32]
     description = "ESP32 at the ESP-Prog"
     serial = "/dev/serial/by-id/usb-FTDI_...-if01-port0"
     openocd = "BD-ESP32.cfg"
-    equipments = ["ft2232"]
+    equipments = ["test_equipments.ft2232.toml"]
+    ci_ids = ["CI-ESP32-001"]
+    cd_ids = ["CD-ESP32-001"]
+    channels = ["IF-TA-JTAG-ESP32", "IF-TA-UART-ESP32"]   # openocd gives JTAG, serial gives UART
     ```
 
     ```toml
-    # pytest.test_equipments.ftdi.toml
+    # test_equipments.ft2232.toml
     [equipment.ft2232]
     description = "FT2232H"
     usb_id = "0403:6010"
@@ -500,8 +505,8 @@ None of them changes an entry that exists. An example also adds its pipeline in 
     SSH must work **without a password**; try `ssh root@board.example` first. The power supply can switch the board off and on.
 
     ```toml
-    # devices.toml
-    [devices.BD-Linux]
+    # target_boards.toml
+    [target.BD-Linux]
     description = "Board with Linux"
     serial = "/dev/ttyUSB0"
     ssh = "root@board.example"
@@ -509,7 +514,7 @@ None of them changes an entry that exists. An example also adds its pipeline in 
     ```
 
     ```toml
-    # pytest.test_equipments.power_supply.toml
+    # test_equipments.power_supply.toml
     [equipment.psu-1]
     description = "Power supply"
     scpi = "psu.example:5025"
@@ -520,27 +525,40 @@ None of them changes an entry that exists. An example also adds its pipeline in 
     Instruments measure the board, and `limits` says what is right. A test without a limit is left out.
 
     ```toml
-    # devices.toml
-    [devices.BD-Bench]
+    # target_boards.toml
+    [target.BD-Bench]
     description = "Board on the bench"
     serial = "/dev/ttyUSB0"
-    equipments = ["digilent", "saleae"]
+    equipments = ["test_equipments.digilent.toml", "test_equipments.saleae.toml", "test_equipments.power_supply.toml"]
     power = { supply = "psu-1", channel = 1, max_current = 0.5 }
 
-    [devices.BD-Bench.limits]
-    voltage = { min = 3.2, max = 3.4 }
-    current = { max = 0.3 }
+    [limits.BD-Bench]
+    voltage = { min = 3.2, max = 3.4, channel = "IF-EQ-SUPPLY-PSU-1" }   # channel: what measures it
+    current = { max = 0.3, channel = "IF-EQ-SUPPLY-PSU-1" }
     ```
 
     The instruments `digilent`, `saleae`, and `psu-1` need entries in their own files, see [Settings of an Instrument](#settings-of-an-instrument).
+
+=== "Only instruments"
+
+    An instrument that is connected to no board belongs to `NoBoard`. It is no board: nothing is built for it or flashed. The `BOARD_ID` of its tests is `NoBoard`.
+
+    ```toml
+    # target_boards.toml
+    [target.NoBoard]
+    description = "Instruments without a board"
+    equipments = ["test_equipments.digilent.toml"]
+    ```
+
+    An instrument is either here or at a board, never at both.
 
 === "No hardware"
 
     A virtual board runs in QEMU and needs no approval. `BD-Sim-1` is there after the installation.
 
     ```toml
-    # devices.toml
-    [devices.BD-Sim-1]
+    # target_boards.toml
+    [target.BD-Sim-1]
     description = "QEMU Cortex-M3 board"
     target = "qemu-mps2-an385"
     ```
@@ -558,7 +576,7 @@ Changes apply to the next call; nothing has to be restarted. An agent sees the s
 |---|---|
 | `Not connected` | Check the cable and the power. In WSL, attach the USB device again after each restart |
 | `serial ... must be an absolute path such as /dev/ttyUSB0` | `COM3` is a name of Windows. Take the port from step 1 |
-| `equipments ... has ft2232, which is in no pytest.test_equipments.*.toml` | Add the entry of the adapter, or correct its name |
+| `equipments ... has ft2232, which is in no test_equipments.*.toml` | Add the entry of the adapter, or correct its name |
 | `has openocd, which already gives it flash, reset, and GDB` | Remove `gdb` and `target` |
 | `has esptool, which needs serial, and no target or openocd` | Add `serial`, and keep only one of them. With a debug probe, use `openocd` |
 
@@ -581,9 +599,11 @@ All are optional. Write only what is really connected:
 | **`console`** | `"linux"` | Tells that a shell of Linux is open on `serial`. The kernel is then asked [there first](../linux-analysis.md#console-first), and through `ssh` only if it does not answer |
 | `console_login` | `{ user = "root", password_file = "~/.config/lnxdev-mcp/BD-Linux.password" }` | Only with `console`, if it asks for a login. The password is in a file of its own, see [Console First](../linux-analysis.md#console-first) |
 | `hw_ids` | `["HW-APP-001"]` | The [designs in this board](../hardware/overview.md), each with its version: the PCB, modules, and the logic of an FPGA. Its results name them |
-| `equipments` | `["ft2232"]` | Instruments that belong to the board; they are locked together. A board can have only this, if it [measures others](../target-boards.md#boards-in-use) |
+| **`equipments`** | `["test_equipments.ft2232.toml"]` | Instruments that belong to the board, by their file; with `:<name>` behind it if the file has several. They are locked together, and `board_changes` in their file changes the board. A board can have only this, if it [measures others](../target-boards.md#boards-in-use) |
+| **`ci_ids`**, **`cd_ids`** | `["CI-ESP32-001"]`, `["CD-ESP32-001"]` | Its builds, and what brings them onto it. A `CD_ID` belongs to exactly one board |
+| **`channels`** | `["IF-TA-JTAG-ESP32"]` | Its own [channels](mcp-id-channel-management.md), without the USB ID. Those of its instruments come from their files |
 | `power` | `{ supply = "psu-1", channel = 1, max_current = 0.5 }` | Switches the board on and off. `channel` can be left out; `max_current` is needed. Above `max_current` in ampere, two times one after another, a pipeline switches it off |
-| `limits` | `voltage = { min = 3.2, max = 3.4 }` | What the tests `CT-BENCH-*` accept: `min`, `max`, or both, see [Bench](../test-framework/test-equipment.md#bench) |
+| `limits`, a table of its own: `[limits.<BOARD_ID>]` | `voltage = { min = 3.2, max = 3.4, channel = "IF-EQ-SUPPLY-PSU-1" }` | `channel`: what measures it. What the tests `CT-BENCH-*` accept: `min`, `max`, or both, see [Bench](../test-framework/test-equipment.md#bench) |
 | `drive` | `{ DIO0 = [0, 1] }` | Levels, `0` or `1`, that a Digilent gives to pins of the board, one after another. Pins: `DIO0` to `DIO15` |
 | `target` | `"qemu-mps2-an385"`, `"qemu-esp32"`, `"qemu-arm64-linux"` | A virtual board. It has its own UART and GDB |
 
@@ -596,6 +616,7 @@ An instrument is `[equipment.<name>]` in the file of its kind:
 | `description` | `"Analog Discovery 2"` | All | Text for people and agents |
 | **`usb_id`** | `"0403:6010"` | USB | Tells in the status whether it is connected. In small letters, as `lsusb` shows it |
 | `serial_number` | `"..."` | USB | Only if several have the same `usb_id` |
+| `usb_port` | `"1-3"` | USB | The place on the USB, only if several have the same `usb_id` and no serial number |
 | `board` | `"ESP-Prog"` | All | The product that it is built into |
 | **`scpi`** | `"psu.example:5025"`, `"/dev/ttyUSB1"` | Power supply, multimeter | Network address or serial port |
 | `query` | `"MEAS:VOLT:DC?"` | Multimeter | What it measures |
@@ -605,11 +626,20 @@ An instrument is `[equipment.<name>]` in the file of its kind:
 | `channels` | `{ A = ["jtag"], B = ["uart"] }` | FTDI | What each channel is used for |
 | `input_only_pins` | `{ ADBUS2 = "why" }` | FTDI | Pins that the board drives. They must never be outputs |
 | `allow_outputs` | `false` | FTDI, Digilent | `true` lets tests drive its pins |
+| `mock` | `true` | Simulated | An instrument of a [virtual board](virtual-board.md). It has only `description` and `board_changes` |
+
+**What the instrument changes at the board** is in `[equipment.<name>.board_changes]`:
+
+| Setting | Example | What it does |
+|---|---|---|
+| **`add_channels`** | `["IF-EQ-SCOPE-DIGILENT-1"]` | The board gets these channels. `[]` for a debug probe: its channels are those of the board |
+| `only_ct` | `["CT-SNIFFER-*"]` | Only these tests fit the firmware that the board has with this instrument |
+| `esptool` | `"esp32s3"` | The board is flashed through `serial`, and no more through JTAG |
 
 !!! danger "Before `allow_outputs = true`"
     Look at what is connected on **this** server. Two outputs on one pin can damage the board and the instrument.
 
-An adapter that is only the UART of a board needs no entry of its own: `serial` of the board is enough. Instruments in `devices.toml`, as in older versions, still work.
+An adapter that is only the UART of a board needs no entry of its own: `serial` of the board is enough. Instruments in `target_boards.toml`, as in older versions, still work.
 
 ## Use from a Terminal
 

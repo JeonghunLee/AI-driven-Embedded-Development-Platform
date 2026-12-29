@@ -132,7 +132,7 @@ def main() -> int:
     (folder / "vmlinuz").write_bytes(kernel)
     version = re.search(r"minirootfs-([\d.]+)-", ROOT[0])[1]
     print(f"3. Alpine Linux {version} is in {folder}")
-    print('   Add the board to devices.toml:\n\n[devices.BD-Sim-Linux]\ndescription = "QEMU ARM64 board with Linux"\ntarget = "qemu-arm64-linux"')
+    print('   Add the board to target_boards.toml:\n\n[target.BD-Sim-Linux]\ndescription = "QEMU ARM64 board with Linux"\ntarget = "qemu-arm64-linux"')
     return 0
 
 

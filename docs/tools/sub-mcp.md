@@ -142,11 +142,11 @@ flowchart LR
     end
     subgraph E1["Equipment MCP digilent, Status: idle"]
         direction LR
-        E4["1#46; Channel: IF-EQ-USB-digilent <br/> - Phase: idle"]
+        E4["1#46; Channel: IF-EQ-SCOPE-DIGILENT-1 <br/> - Phase: idle"]
     end
     subgraph E2["Equipment MCP wifi-sniffer, Status: error, Reason: no USB device"]
         direction LR
-        E3["1#46; Channel: IF-EQ-USB-wifi-sniffer <br/> - Phase: missing"]
+        E3["1#46; Channel: IF-EQ-USB-CDC-WIFI-SNIFFER <br/> - Phase: missing"]
     end
     subgraph B["Build MCP, Status: used"]
         direction LR
@@ -232,7 +232,7 @@ Each violet box is one Sub MCP with its own channels: green `idle`, pink `busy`,
 
 **One chip can have several channels.** The FT2232H of a board is one USB device, but its JTAG (A) and its UART (B) are two channels. A job always gets **all channels of its board together**, because JTAG stops the processor, and then the UART is silent. Channels of different boards and instruments are used in parallel.
 
-**One instrument can have several functions.** `IF-EQ-USB-digilent` is one channel, but the Analog Discovery 2 behind it is many instruments in one. They have their own parts in the device, so **one job can use them at the same time**:
+**One instrument can have several functions.** The Analog Discovery 2 is many instruments in one, and has 12 channels, such as `IF-EQ-SCOPE-DIGILENT-1` and `IF-EQ-WAVE-DIGILENT-1`. **One job gets all of them**, and can use the parts of the device at the same time:
 
 <!-- --8<-- [start:instrument-functions] -->
 | Part of the Analog Discovery 2 | Functions that share it | At the same time with |
@@ -246,7 +246,7 @@ Each violet box is one Sub MCP with its own channels: green `idle`, pink `busy`,
 | Who | Today |
 |---|---|
 | **One job, several functions** | **Works**: the [fixtures](../test-framework/fixtures.md) `FIXTURE-027` to `FIXTURE-032`, such as wave generator with oscilloscope, or oscilloscope with logic analyzer |
-| **Two jobs, one function each** | **No, the second one waits**: only one program can open the device. **Planned:** the Equipment MCP opens it and shares it, with one channel for each function, such as `IF-EQ-SCOPE-digilent` and `IF-EQ-WAVE-digilent` |
+| **Two jobs, one function each** | **No, the second one waits**: only one program can open the device, so all its channels are reserved together. **Planned:** the Equipment MCP opens it and shares it |
 <!-- --8<-- [end:instrument-functions] -->
 
 **Name of a channel**, explained part by part in [Channel Naming](mcp-id-channel-management.md#channel-naming):
@@ -257,7 +257,7 @@ Each violet box is one Sub MCP with its own channels: green `idle`, pink `busy`,
 | **Target board**, HIL | `IF-TA-<kind>-<board>-<USB ID>` | `IF-TA-UART-ESP32-S3-10c4:ea60` |
 | A chip with several channels | The same, and its letter at the end | `IF-TA-UART-ESP32-0403:6010-B` |
 | A board in the network | The name in `ifconfig` instead of the USB ID | `IF-TA-MAC-<board>-eth0` |
-| **Equipment**, HIL | `IF-EQ-<kind>-<instrument>-<USB ID>` | `IF-EQ-USB-digilent-0403:6014` |
+| **Equipment**, HIL | `IF-EQ-<function>-<INSTRUMENT>-<USB ID>`, from `add_channels` of its file | `IF-EQ-LOGIC-DIGILENT-0403:6014` |
 | **MOCK** | `IF-MO-<kind>-<virtual board or CT_ID>` | `IF-MO-UART-Sim-1` |
 <!-- --8<-- [end:channel-names] -->
 
@@ -386,7 +386,7 @@ flowchart LR
 | `pipeline` | What happens |
 |---|---|
 | **A `CI_ID`**, such as `CI-HELLO-001` | Its steps, and the build is kept for CD |
-| A table `[pipelines.PL-<name>.build]` in `devices.toml` | Only its `build` steps run |
+| A table `[pipelines.PL-<name>.build]` in `target_boards.toml` | Only its `build` steps run |
 | A pipeline with a script, such as `PL-hello` | Refused: its steps are known only while it runs. Use its `CI_ID` |
 | A `CD_ID` | Refused: it writes onto a board |
 
@@ -597,7 +597,7 @@ flowchart LR
 |---|---|
 | **Today** | `measure_voltage`, `measure_current`, `capture_waveform`, `measure_value`, `capture_logic`, `decode_protocol`. Pipelines also switch an SCPI power supply, and measure with `step <name> --measure`, see [Test Equipment](pipeline-runner.md#test-equipment). Tests use the same instruments, see [Bench](../test-framework/test-equipment.md#bench). |
 
-| Instrument | Setting in `pytest.test_equipments.<name>.toml` | Voltage | Current | Waveform | Logic signals | Protocol |
+| Instrument | Setting in `test_equipments.<name>.toml` | Voltage | Current | Waveform | Logic signals | Protocol |
 |---|---|---|---|---|---|---|
 | **Digilent**, for example Analog Discovery 2 | `digilent = "auto"`, or the serial number if there are several | Yes | No | Yes | Yes, `DIO0` to `DIO15` | No |
 | Power supply with SCPI | `scpi = "psu.example:5025"` | Yes | Yes | No | No | No |
@@ -667,7 +667,7 @@ Then ask the AI agent to test it:
 | Test | MCP tool |
 |---|---|
 | 30 tests without the device | `run_test("CT-DIGILENT-*")` |
-| The real device: 7 tests while `allow_outputs` is `false`, 16 with `true` | `run_test("CT-DIGILENT-*", fixture_mode="hil")` |
+| The real device: 7 tests while `allow_outputs` is `false`, 16 with `true` | `run_test("CT-DIGILENT-*", fixture_mode="hil")`: without `board` it is `NoBoard`, where the instrument is |
 
 !!! failure "`xdg-desktop-menu: No writable system menu directory found`"
     **What it means:** WaveForms wants to put its **icon into the start menu** of a desktop. WSL and a server have no desktop, so the folder for the menu does not exist. It has nothing to do with the instrument or with USB.
@@ -743,17 +743,17 @@ step spectrum --max hz=1010 matlab -batch "run('analysis/spectrum.m')"
 
 #### Bench: Limits of a Board
 
-The tests `CT-BENCH-*` switch a board on and measure it with its power supply, a Saleae logic analyzer, and other instruments with SCPI. What they measure is decided by the **limits of the board** in `devices.toml`: a test without a limit is left out of the group and named in the output.
+The tests `CT-BENCH-*` switch a board on and measure it with its power supply, a Saleae logic analyzer, and other instruments with SCPI. What they measure is decided by the **limits of the board** in `target_boards.toml`: a test without a limit is left out of the group and named in the output.
 
 ```toml
-[devices.BD-A]
+[target.BD-A]
 power = { supply = "psu-1", channel = 1, max_current = 0.5 }
-equipments = ["saleae", "dmm-1"]          # locked together with the board
+equipments = ["test_equipments.power_supply.toml", "test_equipments.saleae.toml"]   # locked together with the board
 
-[devices.BD-A.limits]
-voltage = { min = 3.2, max = 3.4 }
-D0_hertz = { min = 990, max = 1010 }
-D0_first_edge = { max = 0.3 }
+[limits.BD-A]
+voltage = { min = 3.2, max = 3.4, channel = "IF-EQ-SUPPLY-PSU-1" }      # channel: the instrument that measures it
+D0_hertz = { min = 990, max = 1010, channel = "IF-EQ-LOGIC-SALEAE" }
+D0_first_edge = { max = 0.3, channel = "IF-EQ-LOGIC-SALEAE" }
 ```
 
 | Name of the limit | Measured with | Meaning |
@@ -771,7 +771,7 @@ D0_first_edge = { max = 0.3 }
 | Digilent | In `equipments` of the board. `drive = { DIO0 = [0, 1] }` of the board gives pin 0 these levels, one after another; this needs `allow_outputs = true` |
 | Multimeter | `scpi = "dmm.example:5025"` and `query = "MEAS:VOLT:DC?"` |
 
-Set the board in `[uses_hil]` of `~/workspace/mcp/pytest/tests.toml`, then the AI agent runs `run_test("CT-BENCH-*", fixture_mode="hil")`.
+The AI agent runs `run_test("CT-BENCH-*", fixture_mode="hil", board="BD-A")`. The run locks the board and all its instruments.
 
 !!! warning "The board is off afterwards"
     Each test switches the board off and on, and leaves it **off**. Above `max_current`, it is switched off at once.

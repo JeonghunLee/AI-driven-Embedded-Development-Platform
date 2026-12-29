@@ -24,7 +24,7 @@ An ID is a **name that never changes**: of a job, a board, a design, or a record
 | **CD_ID** (`CD-`) | <b>C</b>ontinuous <b>D</b>eployment | Brings the build of a `CI_ID` onto one board | Pipeline Runner, steps of a pipeline, [CI/CD Results](../tests/ci-cd-results.md) |
 | **CT_ID** (`CT-`) | <b>C</b>ontinuous <b>T</b>esting | One test of a whole board, `mock` or `hil` | Target Board MCP, steps of a pipeline, the form CT Request, [CT Results](../tests/ct-results.md) |
 | **DV_ID** (`DV-`) | <b>D</b>esign <b>V</b>erification | One check of a design, without a board | The same tools as a `CT_ID`, [Hardware Results](../tests/hardware-results.md) |
-| **BOARD_ID** (`BD-`) | <b>B</b>oar<b>d</b> | One whole board, real or virtual | `devices.toml`, the locks, the Target Board MCP, and the folder `result/<BOARD_ID>/` |
+| **BOARD_ID** (`BD-`) | <b>B</b>oar<b>d</b> | One whole board, real or virtual | `target_boards.toml`, the locks, the Target Board MCP, and the folder `result/<BOARD_ID>/` |
 | **HW_ID** (`HW-`) | <b>H</b>ard<b>w</b>are design | One version of a design in a board | `hw_ids.toml`, the form HW Request, `result/<BOARD_ID>/hw/` |
 | **BUG_ID** (`BG-`) | <b>B</b>u<b>g</b> | One problem, after its analysis | Patch MCP, the form PT Request, [Bug Management](../code-modification/bug-management.md) |
 | **PATCH_ID** (`PT-`) | <b>P</b>a<b>t</b>ch | One change that repairs a `BUG_ID` | Patch MCP, the form PT Request, the commit message, [Patch Results](../tests/patch-results.md) |
@@ -248,7 +248,7 @@ flowchart LR
 | ID | Channel | Setting that it needs | Two at the same time? |
 |---|---|---|---|
 | **`CI_ID`** | **None**: it is the ID of a target project, and only builds files | None for a device | **Yes**, different `CI_ID`s run in parallel |
-| **`CD_ID`** | **Has to get and check** those of its board | Board in `ci_cd_ids.toml`, and its connections in `devices.toml` | Only on different boards |
+| **`CD_ID`** | **Has to get and check** those of its board | Board in `ci_cd_ids.toml`, and its connections in `target_boards.toml` | Only on different boards |
 | **`CT_ID`**, `hil` | **Has to get and check** those of its board and instruments | The same, and its instruments | Only with different channels |
 | `CT_ID`, `mock` | A simulated one of its own | None | Yes |
 
@@ -287,7 +287,7 @@ The status of the Main MCP in detail, and all reasons of an `error`: [Main MCP](
     | ID | Channels that it checks |
     |---|---|
     | **`CD_ID`** | Those of its board, e.g. `CD-ESP32-001`: `IF-TA-JTAG-ESP32`, `IF-TA-UART-ESP32` |
-    | **`CT_ID`**, `hil` | Those of its board and instruments (`[uses_hil]` in `tests.toml`): `IF-TA-*`, `IF-EQ-*` |
+    | **`CT_ID`**, `hil` | Those of the [board that you choose](#board_id-of-a-test-and-a-pipeline), with its instruments: `IF-TA-*`, `IF-EQ-*` |
     | `CT_ID`, `mock` | None of a real device: it gets its own simulated `IF-MO-*` |
     | `CI_ID` | **None**, see below |
 
@@ -312,38 +312,69 @@ The status of the Main MCP in detail, and all reasons of an `error`: [Main MCP](
 
     In Docker, one build runs for every 4 processors of the server.
 
-**How does a `CD_ID` or a `CT_ID` know its channels? It names a device, and the device has the channels:**
+### BOARD_ID of a Test and a Pipeline
+
+**Every `CT_ID` and every `PIPELINE_ID` runs on a `BOARD_ID`.** Without a board it is **`NoBoard`**, for `mock` and for instruments that are connected to no board. The server never guesses a board:
+
+| You start | Where you name the board | Without it |
+|---|---|---|
+| **A `CT_ID`** as an AI agent | `run_test("CT-UART-002", fixture_mode="hil", board="BD-ESP32")` | `NoBoard` |
+| A `CT_ID` in a terminal | `lnxdev-cli run CT-UART-002 -m hil -b BD-ESP32` | `NoBoard` |
+| A `CT_ID` with `pytest` | `lnxdev-pytest --fixture-mode hil --board BD-ESP32` | `NoBoard` |
+| **A `PIPELINE_ID`** | `device = "BD-ESP32"` in `PL-<name>.toml`. Another board is possible only if `boards` has it | `NoBoard` |
+| A GitHub issue | The choice `BOARD_ID` in the CT Request and in the PL Request | `NoBoard` for a test, and for a pipeline its own board |
+| A `DV_ID` or `HW_ID` | Nowhere: it reads only files | - |
+
+**Does the test fit the board?** `mcp/pytest/tests.toml` says what a test needs, and names no board. The server compares this with the channels of the board **before the start**:
+
+| Table in `tests.toml` | Meaning | Example |
+|---|---|---|
+| `[needs_channels]` | The board has a channel that begins so | `"CT-UART-*" = ["IF-TA-UART"]` |
+| `[needs_equipments]` | The board has one of these files in `equipments` | `"CT-DIGILENT-*" = ["test_equipments.digilent.toml"]` |
+| `[needs_second_board]` | One other board has this, and is reserved too | `"CT-SNIFFER-*" = ["IF-EQ-USB-CDC-WIFI-SNIFFER"]` |
+
+If it does not fit, nothing starts, and the message says which board does:
+
+```text
+CT-UART-002 cannot run on NoBoard: NoBoard has no channel IF-TA-UART. Choose the board BD-ESP32.
+```
+
+`get_test_list` has the boards that fit in `boards`, and `lnxdev-cli list` shows them too.
+
+**How does a `CD_ID` or a `CT_ID` know its channels? The board has them:**
 
 ```mermaid
 flowchart LR
-    subgraph ID["1. ID names a device"]
+    subgraph ID["1. ID with a BOARD_ID"]
         CD["CD-ESP32-001"]
-        CT["CT-UART-* <br/> with hil"]
-        CT2["CT-DIGILENT-* <br/> with hil"]
+        CT["CT-UART-* with hil <br/> and board BD-ESP32"]
+        CT2["CT-DIGILENT-* with hil <br/> and NoBoard"]
     end
     subgraph DEV["2. DEVICE has connections"]
         BD["BD-ESP32 <br/> board"]
         FT["ft2232 <br/> debug probe <br/> of this board"]
+        NB["NoBoard <br/> only instruments"]
         DG["digilent <br/> instrument"]
     end
     subgraph CH["3. CHANNELS, made by the server"]
         U["IF-TA-UART-ESP32-..."]
         J["IF-TA-JTAG-ESP32-..."]
-        EQ["IF-EQ-USB-digilent-..."]
+        EQ["IF-EQ-SCOPE-DIGILENT-1-... <br/> and 11 more"]
     end
-    CD -->|board| BD
-    CT -->|uses_hil| FT
-    CT2 -->|uses_hil| DG
-    FT --> BD
+    CD -->|cd_ids| BD
+    CT -->|board| BD
+    CT2 -->|board| NB
+    BD -->|equipments| FT
+    NB -->|equipments| DG
     BD ==>|serial| U
     BD ==>|openocd| J
-    DG ==>|usb_id| EQ
+    DG ==>|add_channels| EQ
 
     classDef entry fill:#1c7ed633,stroke:#1c7ed6,stroke-width:2px
     classDef target fill:#e6498033,stroke:#e64980,stroke-width:2px
     classDef focus fill:#f08c0066,stroke:#f08c00,stroke-width:4px,font-weight:bold
     class CD,CT,CT2 entry
-    class BD,FT,DG target
+    class BD,FT,DG,NB target
     class U,J,EQ focus
     style ID fill:#1c7ed611,stroke:#1c7ed6,stroke-width:2px
     style DEV fill:#e6498011,stroke:#e64980,stroke-width:2px
@@ -355,10 +386,10 @@ flowchart LR
 
     | Step | Setting | File |
     |---|---|---|
-    | **1. ID to device** | `board` of a `CD_ID` | `mcp/pipeline_runner/ci_cd_ids.toml` |
-    | | `[uses_hil]` of a `CT_ID` | `mcp/pytest/tests.toml` |
-    | **2. Device to connection** | `serial`, `openocd`, and `equipments` of a board | `mcp/configs/devices.toml` |
-    | | `usb_id` of an instrument | `mcp/configs/pytest.test_equipments.<name>.toml` |
+    | **1. ID to board** | `cd_ids` of a board | `mcp/configs/target_boards.toml` |
+    | | The `BOARD_ID` of a `CT_ID` | None: you name it at the start |
+    | **2. Device to connection** | `serial`, `openocd`, and `equipments` of a board | `mcp/configs/target_boards.toml` |
+    | | `add_channels` and `usb_id` of an instrument | `mcp/configs/test_equipments.<name>.toml` |
     | **3. Connection to channel** | None: the server makes the name, with the USB ID that Linux knows | - |
 
     Then the Main MCP looks at the phase of these channels, which comes from the [Monitor MCP](monitor.md#monitor-mcp). See also [Channels of CD_ID and CT_ID](../workspace-structure.md#channels-of-cd_id-and-ct_id).
@@ -370,14 +401,14 @@ flowchart LR
 
     | Question | The answer is in |
     |---|---|
-    | Which board does this `CD_ID` use? | `mcp/pipeline_runner/ci_cd_ids.toml` |
-    | Which instrument does this `CT_ID` use? | `mcp/pytest/tests.toml` |
-    | **Which channels does this board have?** | **`mcp/configs/devices.toml`** |
-    | **Which channel does this instrument have?** | **`mcp/configs/pytest.test_equipments.<name>.toml`** |
+    | Which board does this `CD_ID` use? | `cd_ids` in `mcp/configs/target_boards.toml` |
+    | What does this `CT_ID` need? | `mcp/pytest/tests.toml` |
+    | **Which channels does this board have?** | **`mcp/configs/target_boards.toml`** |
+    | **Which channel does this instrument have?** | **`mcp/configs/test_equipments.<name>.toml`** |
 
     So a `CD_ID` and a `CT_ID` never name a channel. **When a cable changes, correct only `mcp/configs/`:** the IDs stay as they are, and get the new channels by themselves.
 
-    **Two IDs can lead to the same channel.** `CD-ESP32-001` names `BD-ESP32`, and `CT-UART-*` names its debug probe `ft2232`: both need the UART and the JTAG of `BD-ESP32`. So the test waits until the board is flashed.
+    **Two IDs can lead to the same channel.** `CD-ESP32-001` belongs to `BD-ESP32`, and you start `CT-UART-*` on `BD-ESP32`: both need its UART and its JTAG. So the test waits until the board is flashed.
 
 !!! warning "`CD_ID` and `CT_ID` need settings for their channels"
     A `CD_ID` and a `CT_ID` work on a real device. So the server has to get two things for them:
@@ -391,9 +422,9 @@ flowchart LR
 
     | ID | Needed setting | File |
     |---|---|---|
-    | **`CD_ID`** | Its board: `board` | `mcp/pipeline_runner/ci_cd_ids.toml` |
-    | **`CT_ID`**, `hil` | Its board or instruments: `[uses_hil]` | `mcp/pytest/tests.toml` |
-    | **Both** | The connections of this board: `serial` (UART), `openocd` (JTAG), `ssh` | `mcp/configs/devices.toml` |
+    | **`CD_ID`** | Its board: `cd_ids` | `mcp/configs/target_boards.toml` |
+    | **`CT_ID`**, `hil` | What it needs: `[needs_channels]`, `[needs_equipments]`, `[needs_second_board]` | `mcp/pytest/tests.toml` |
+    | **Both** | The connections of this board: `serial` (UART), `openocd` (JTAG), `ssh` | `mcp/configs/target_boards.toml` |
     | Both, only with JTAG | The file for OpenOCD | `mcp/configs/BD-<name>.cfg` |
 
 **Example for `BD-ESP32`**, see also [Channels of CD_ID and CT_ID](../workspace-structure.md#channels-of-cd_id-and-ct_id):
@@ -592,12 +623,12 @@ A run **occupies its channels** from its start to its end. The time goes to the 
 | What you see | Why |
 |---|---|
 | **Three runs at the same time** | `PL-ESP32-Full`, `PL-Sim-Linux`, and `CT-DIGILENT-005` have **no channel and no build folder in common** |
-| **Two functions at the same time** | `CT-DIGILENT-005` makes a signal with the wave generator, and measures it with the oscilloscope. Both belong to **one channel**, `IF-EQ-USB-digilent`, so they are for one job: see above |
+| **Two functions at the same time** | `CT-DIGILENT-005` makes a signal with the wave generator, and measures it with the oscilloscope. They are two channels of **one instrument**, `IF-EQ-WAVE-DIGILENT-1` and `IF-EQ-SCOPE-DIGILENT-1`, and one job has the whole instrument: see above |
 | **`PL-ESP32-Check` waits** | It needs `IF-TA-UART-ESP32` and `IF-TA-JTAG-ESP32`, which `PL-ESP32-Full` uses. It has its `RUN_ID` already, and starts by itself when both are `idle` |
 | CI and CD are not in the lower part | They have no channel: the ID itself is reserved, with the source and the board. The board stays reserved for the whole run |
 
 !!! note "Planned: two runs share one Digilent"
-    Today a second run waits for the whole Analog Discovery 2. **Planned:** each function is a channel of its own, such as `IF-EQ-SCOPE-digilent` and `IF-EQ-WAVE-digilent`. Then one run can use the wave generator while another one uses the logic analyzer.
+    Each function of the Analog Discovery 2 has its own channel, but a second run still waits for the whole instrument, because only one program can open it. **Planned:** the Equipment MCP opens it for all. Then one run can use the wave generator while another one uses the logic analyzer.
 
 #### Request and RUN_ID
 

@@ -242,7 +242,7 @@ def test_project_of_an_agent(project, connect, tmp_path):
 
 
 def test_delegated_work_waits_for_the_project(project, connect, tmp_path):
-    with (tmp_path / "devices.toml").open("a") as config:
+    with (tmp_path / "target_boards.toml").open("a") as config:
         config.write('\n[local_llm]\nmodel = "small:1b"\n')  # nothing fails, so it is not asked
 
     async def run():
@@ -309,9 +309,9 @@ def test_a_program_that_nobody_has_registered(connect, tmp_path, monkeypatch):
     (proc / "101" / "fd" / "4").symlink_to("/dev/bus/usb/001/005")  # OpenOCD does not open the serial port
     assert port_users.unregistered_user([entry], {7}) == "openocd (process 101)"
 
-    with (tmp_path / "devices.toml").open("a") as file:
+    with (tmp_path / "target_boards.toml").open("a") as file:
         file.write(f'\n[devices.board-usb]\nserial = "{port}"\n')
-    monkeypatch.setenv("LNXDEV_MCP_CONFIG", str(tmp_path / "devices.toml"))
+    monkeypatch.setenv("LNXDEV_MCP_CONFIG", str(tmp_path / "target_boards.toml"))
     assert unregistered_user("board-usb") == "openocd (process 101)" and unregistered_user("board-a") == ""
     with pytest.raises(DeviceBusy, match="which the Main MCP does not know"):
         LockManager(lambda _: None).acquire("board-usb", "claude", "test", 60)
@@ -329,9 +329,9 @@ def test_two_names_of_the_same_usb_device_are_one(monkeypatch, tmp_path):
     monkeypatch.setattr(usb, "SYSFS", tmp_path / "usb")
     monkeypatch.setattr(usb, "_ports", lambda device: [str(tmp_path / f"tty-{device.name}")])
     names = {"uart": "tty-1-3", "same": "tty-1-3", "other": "tty-1-4"}
-    with (tmp_path / "devices.toml").open("a") as file:
+    with (tmp_path / "target_boards.toml").open("a") as file:
         file.write(f'lock_dir = "{tmp_path}"\n' + "".join(f'\n[devices.{name}]\nserial = "{tmp_path / port}"\n' for name, port in names.items()))
-    monkeypatch.setenv("LNXDEV_MCP_CONFIG", str(tmp_path / "devices.toml"))
+    monkeypatch.setenv("LNXDEV_MCP_CONFIG", str(tmp_path / "target_boards.toml"))
     first, second = object(), object()
     locks = LockManager(lambda _: None)
     locks.acquire("uart", "test", "CT-A-001", 60, first)
@@ -367,8 +367,8 @@ serial = "{tmp_path / "gone"}"
 [devices.BD-Sim-1]
 target = "qemu-mps2-an385"
 """)
-    (tmp_path / "pytest.test_equipments.ftdi.toml").write_text('[equipment.ft2232]\nusb_id = "0403:6010"\nchannels = { A = ["jtag"], B = ["uart"] }\n')
-    (tmp_path / "pytest.test_equipments.digilent.toml").write_text('[equipment.ad2]\ndigilent = "auto"\n')
+    (tmp_path / "test_equipments.ftdi.toml").write_text('[equipment.ft2232]\nusb_id = "0403:6010"\nchannels = { A = ["jtag"], B = ["uart"] }\n')
+    (tmp_path / "test_equipments.digilent.toml").write_text('[equipment.ad2]\ndigilent = "auto"\n')
     monkeypatch.setenv("LNXDEV_MCP_CONFIG", str(settings))
     job, locks = object(), LockManager(lambda _: None)
     locks.acquire("BD-A", "test", "CT-A-001", 60, job)
@@ -406,11 +406,11 @@ def test_two_boards_with_the_same_uart(monkeypatch, tmp_path):
     settings = tmp_path / "same.toml"
     board = f'serial = "{tmp_path / "ttyUSB0"}"\nequipments = ["ft2232"]\n'
     settings.write_text(f'lock_dir = "{tmp_path}"\n[devices.BD-A]\n{board}[devices.BD-B]\n{board}')
-    (tmp_path / "pytest.test_equipments.ftdi.toml").write_text('[equipment.ft2232]\nusb_id = "0403:6010"\nchannels = { B = ["uart"] }\n')
+    (tmp_path / "test_equipments.ftdi.toml").write_text('[equipment.ft2232]\nusb_id = "0403:6010"\nchannels = { B = ["uart"] }\n')
     monkeypatch.setenv("LNXDEV_MCP_CONFIG", str(settings))
     errors = {entry.name: entry.error for entry in read_mcp_status()}
     assert "The same UART as BD-B" in errors["Target Board MCP BD-A"] and "The same UART as BD-A" in errors["Target Board MCP BD-B"]
-    assert f"[devices.BD-A] or [devices.BD-B] in {settings}" in errors["Target Board MCP BD-A"] and errors["Target Board MCP BD-A"].endswith("Not used by a board: /dev/ttyUSB2")
+    assert f"[target.BD-A] or [target.BD-B] in {settings}" in errors["Target Board MCP BD-A"] and errors["Target Board MCP BD-A"].endswith("Not used by a board: /dev/ttyUSB2")
     assert [one.id for one in all_channels(load_config().devices)] == ["IF-TA-UART-A-0403:6010-B", "IF-TA-UART-B-0403:6010-B"]
 
 

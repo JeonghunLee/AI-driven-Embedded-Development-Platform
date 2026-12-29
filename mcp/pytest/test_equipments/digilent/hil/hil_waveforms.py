@@ -50,7 +50,7 @@ class HILWaveFormsController:
             if number in ("auto", serial.value.decode().removeprefix("SN:")):
                 found.append(index)
         if len(found) != 1:
-            raise RuntimeError(f"{len(found)} Digilent devices match pytest.test_equipments.digilent.toml, not one")
+            raise RuntimeError(f"{len(found)} Digilent devices match test_equipments.digilent.toml, not one")
         name = ctypes.create_string_buffer(32)
         self._call("FDwfEnumDeviceName", found[0], name)
         self.device_name = name.value.decode()

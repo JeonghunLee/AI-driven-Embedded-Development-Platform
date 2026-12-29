@@ -31,7 +31,7 @@ python3 -c 'import sys, ensurepip; sys.exit(sys.version_info < (3, 12))' 2>/dev/
 
 echo "1. Folders in $workspace"
 mkdir -p "$workspace"/mcp/{configs,pipeline_runner,tools,pytest,main_mcp,sub_mcp/{build,profiling,boards,equipment}} \
-    "$workspace"/result/no-board  # each board gets its folder with its first job
+    "$workspace"/result  # each board gets its folder with its first job
 
 echo "2. Installation"
 installed="$HOME/.local/share/lnxdev-mcp"
@@ -57,16 +57,22 @@ echo "   $commit in $installed"
 
 echo "3. Files"
 python3 "$root/scripts/rename_ids.py" "$workspace" "$installed"  # names from before v0.17
-config="$HOME/.config/lnxdev-mcp/devices.toml"
+python3 "$root/scripts/rename_settings.py" "$workspace"  # devices.toml and pytest.test_equipments.*.toml, until 0.25.2
+if [[ -d "$workspace/result/no-board" && ! -e "$workspace/result/NoBoard" ]]; then  # its name until 0.25.2
+    mv "$workspace/result/no-board" "$workspace/result/NoBoard"
+fi
+mkdir -p "$workspace/result/NoBoard"
+config="$HOME/.config/lnxdev-mcp/target_boards.toml"
+[[ -e "$config" || ! -e "${config%/*}/devices.toml" ]] || config="${config%/*}/devices.toml"  # settings of your own, at another place
 if [[ -e "$config" ]]; then
     echo "   $config is kept."
 else
-    target="$workspace/mcp/configs/devices.toml"
+    target="$workspace/mcp/configs/target_boards.toml"
     # The link of an earlier installation stays when somebody deletes the workspace, and is right again below.
     [[ ! -L "$config" || "$(readlink "$config")" == "$target" ]] \
         || fail "$config is a link to a file that does not exist: $(readlink "$config"). If you no longer need it: rm $config"
     if [[ ! -e "$target" ]]; then
-        (umask 077; cp "$root/mcp/configs/devices.toml" "$target")
+        (umask 077; cp "$root/mcp/configs/target_boards.toml" "$target")
         escaped="$(printf '%s' "$workspace" | sed 's/[&|\\]/\\&/g')"  # these characters mean something to sed
         [[ -e "$workspace/mcp/configs/server.toml" ]] || (umask 077; sed "s|^workspace = .*|workspace = \"$escaped\"|" \
             "$root/mcp/configs/server.toml" > "$workspace/mcp/configs/server.toml")
@@ -76,7 +82,7 @@ else
     echo "   Describe your boards in $target"
     [[ -d "$workspace/project-main" ]] || mkdir -p "$workspace/target_projects/hello"
 fi
-for file in "$root"/mcp/configs/pytest.test_equipments.*.toml; do
+for file in "$root"/mcp/configs/test_equipments.*.toml; do
     target="$workspace/mcp/configs/${file##*/}"
     [[ -e "$target" ]] || { (umask 077; cp "$file" "$target"); echo "   Describe your instruments in $target"; }
 done

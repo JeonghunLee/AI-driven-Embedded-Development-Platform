@@ -39,7 +39,7 @@ queue = "fifo"          # or "priority": high before normal before low
 queue_limit = 3         # with this many waiting jobs, agents do the work themselves
 think = false           # some models reason anyway
 # The only directory that the local LLM may write files to
-output_dir = "{result}/*/drafts"  # * is a board, or no-board
+output_dir = "{result}/*/drafts"  # * is a board, or NoBoard
 
 # What agents can use of the official GitHub MCP, with lnxdev-github-mcp.
 [github]

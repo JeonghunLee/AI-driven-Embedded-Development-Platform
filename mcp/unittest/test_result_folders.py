@@ -50,9 +50,9 @@ tests = ["DV-DRC-003"]
 def folders(tmp_path, monkeypatch):
     (tmp_path / "pipelines").mkdir()
     (tmp_path / "pipelines" / "hw_ids.toml").write_text(DESIGNS)
-    (tmp_path / "devices.toml").write_text(DEVICES.format(folder=tmp_path))
-    (tmp_path / "pytest.test_equipments.digilent.toml").write_text(EQUIPMENT)
-    monkeypatch.setenv("LNXDEV_MCP_CONFIG", str(tmp_path / "devices.toml"))
+    (tmp_path / "target_boards.toml").write_text(DEVICES.format(folder=tmp_path))
+    (tmp_path / "test_equipments.digilent.toml").write_text(EQUIPMENT)
+    monkeypatch.setenv("LNXDEV_MCP_CONFIG", str(tmp_path / "target_boards.toml"))
     return tmp_path
 
 
@@ -61,10 +61,10 @@ def test_a_job_is_below_its_board(folders):
         return result_folders.board_of_job(config.PipelineConfig("job", folders, device, None, [], [], [], [], script=script, variables=variables), list(instruments))
 
     assert folder("board-a") == folder(None, ["psu", "scope"]) == "board-a"  # an instrument belongs to the board that it is connected to
-    assert folder() == folder(None, ["psu"]) == "no-board"
+    assert folder() == folder(None, ["psu"]) == "NoBoard"
     assert folder(TEST_ID="DV-SIM-002") == folder(script='tests "DV-SIM-001,DV-SIM-002"') == "BD-APP/hw/HW-APP-002"  # the newest version
-    assert folder(TEST_ID="DV-*") == folder(script='tests "DV-SIM-001,DV-DRC-003"') == "no-board/hw/several-hw"  # not all of them in the folder of one design
-    assert folder(TEST_ID="DV-DRC-003") == "no-board/hw/HW-OTHER-001" and folder(TEST_ID="DV-SIM-004") == "no-board/hw/no-hw"
+    assert folder(TEST_ID="DV-*") == folder(script='tests "DV-SIM-001,DV-DRC-003"') == "NoBoard/hw/several-hw"  # not all of them in the folder of one design
+    assert folder(TEST_ID="DV-DRC-003") == "NoBoard/hw/HW-OTHER-001" and folder(TEST_ID="DV-SIM-004") == "NoBoard/hw/no-hw"
 
 
 def test_an_own_board_is_made_from_another_one(folders):
@@ -79,7 +79,7 @@ def test_an_own_board_is_made_from_another_one(folders):
 
     assert folder("DV-DRC-001") == "BD-A/hw/HW-PCB-A-001"
     assert folder("DV-DRC-001,DV-DRC-002,DV-DRC-003") == "BD-A-Custom/hw/HW-PCB-A-CUSTOM-001"
-    assert folder("DV-RTL-001,DV-RTL-002") == "BD-B/hw/several-hw" and folder("DV-*") == "no-board/hw/several-hw"
+    assert folder("DV-RTL-001,DV-RTL-002") == "BD-B/hw/several-hw" and folder("DV-*") == "NoBoard/hw/several-hw"
 
 
 def test_jobs_are_found_everywhere(folders):
@@ -87,15 +87,15 @@ def test_jobs_are_found_everywhere(folders):
     old = results / "20250101-100000-old"
     old.mkdir(parents=True)
     (old / "report.json").write_text(json.dumps({"device": "board-a", "tests": {}}))
-    jobs = [ResultFolder("job", results, folder=folder) for folder in ("board-a", "BD-APP/hw/HW-APP-001", "no-board", "hw/HW-APP-002")]  # the last one is from before v0.20
+    jobs = [ResultFolder("job", results, folder=folder) for folder in ("board-a", "BD-APP/hw/HW-APP-001", "NoBoard", "hw/HW-APP-002")]  # the last one is from before v0.20
     for job in jobs:
         job.add_run()
         (job.path / "report.json").write_text("{}")
     names = [job.path.name for job in jobs]
     assert len(set(names)) == 4  # also when they start in the same second: other pages link to a job without its board
     assert [path.parent.name for path in result_folders.find_jobs(results, "report.json")] == [*sorted(names, reverse=True), old.name]
-    assert [result_folders.board_of_result(results, name) for name in (*names, old.name)] == ["board-a", "BD-APP/hw/HW-APP-001", "no-board", "hw/HW-APP-002", "board-a"]
-    assert result_folders.find_job(results, "../devices.toml") is None and [job.hw_ids for job in jobs] == [["HW-APP-001", "HW-OTHER-001"], ["HW-APP-001"], [], ["HW-APP-002"]]  # a board has several designs
+    assert [result_folders.board_of_result(results, name) for name in (*names, old.name)] == ["board-a", "BD-APP/hw/HW-APP-001", "NoBoard", "hw/HW-APP-002", "board-a"]
+    assert result_folders.find_job(results, "../target_boards.toml") is None and [job.hw_ids for job in jobs] == [["HW-APP-001", "HW-OTHER-001"], ["HW-APP-001"], [], ["HW-APP-002"]]  # a board has several designs
 
 
 @pytest.mark.parametrize(
@@ -108,7 +108,7 @@ def test_jobs_are_found_everywhere(folders):
     ],
 )
 def test_wrong_designs_of_a_board(folders, line, message):
-    path = folders / "devices.toml"
+    path = folders / "target_boards.toml"
     path.write_text(path.read_text().replace('hw_ids = ["HW-APP-001", "HW-OTHER-001"]', line))
     with pytest.raises(ToolError, match=message):
         config.load_config()
@@ -170,7 +170,7 @@ def test_a_run_id_exists_only_once(tmp_path):
     """Many agents start in the same second, on different boards."""
     from concurrent.futures import ThreadPoolExecutor
 
-    boards = ("board-a", "board-b", "no-board", "hw/HW-APP-001")
+    boards = ("board-a", "board-b", "NoBoard", "hw/HW-APP-001")
     jobs = [ResultFolder("job", tmp_path, folder=boards[number % 4]) for number in range(40)]
     with ThreadPoolExecutor(20) as pool:
         names = list(pool.map(lambda job: job.reserve(), jobs))

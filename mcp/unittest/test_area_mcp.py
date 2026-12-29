@@ -35,7 +35,7 @@ test = { all = { command = ["true"] } }
 
 @pytest.fixture
 def project(tmp_path, connect, monkeypatch):
-    path = tmp_path / "devices.toml"
+    path = tmp_path / "target_boards.toml"
     text = path.read_text()
     path.write_text(f'result_dir = "{tmp_path}/result"\n{text}{PIPELINES.replace("DIR", str(tmp_path))}')
     monkeypatch.setenv("LNXDEV_MCP_CONFIG", str(path))
@@ -86,7 +86,7 @@ def test_build_only(connect, project, main_mcp, monkeypatch):
     (tools / "my-compiler").chmod(0o755)
     from mcp import Client, StdioServerParameters
 
-    environment = {"LNXDEV_MCP_CONFIG": str(project / "devices.toml"), "PATH": f"{tools}:{os.environ['PATH']}"}
+    environment = {"LNXDEV_MCP_CONFIG": str(project / "target_boards.toml"), "PATH": f"{tools}:{os.environ['PATH']}"}
     server = StdioServerParameters(command=sys.executable, args=["-m", "main_mcp"], env=environment)
 
     async def scenario():
@@ -132,7 +132,7 @@ def test_build_of_a_ci_id_is_kept(connect, project):
         '[CI-APP-001]\nsteps = ["build sh -c \'echo x > app\'"]\nkeep = ["app"]\nenvironment = { programs = { bash = "" } }\n'
         '[CD-APP-001]\nbuild = "CI-APP-001"\nboard = "sim-1"\n'
     )
-    path = project / "devices.toml"
+    path = project / "target_boards.toml"
     path.write_text(f'pipelines_dir = "{pipelines}"\n{path.read_text()}')
 
     async def scenario():

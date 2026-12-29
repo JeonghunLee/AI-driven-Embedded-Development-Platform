@@ -23,8 +23,8 @@ def _usb_devices(entry: DeviceEntry) -> list[Path]:
         number, usb_id = usb._read(device / "serial"), f"{vendor}:{usb._read(device / 'idProduct').lower()}"
         if (
             (port and port in [Path(name).resolve() for name in usb._ports(device)])
-            or (entry.digilent and digilent)
-            or (entry.usb_id and not digilent and usb_id == entry.usb_id.lower() and entry.serial_number in (None, number))
+            or (entry.digilent and digilent and (entry.digilent == "auto" or not number or number in entry.digilent))
+            or (entry.usb_id and not digilent and usb_id == entry.usb_id.lower() and entry.serial_number in (None, number) and entry.usb_port in (None, device.name))
         ):
             found.append(device)
     return found

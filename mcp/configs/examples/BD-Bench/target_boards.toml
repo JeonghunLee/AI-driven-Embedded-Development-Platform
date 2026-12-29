@@ -1,0 +1,24 @@
+# Example "BD-Bench": a board that several instruments measure, for the tests CT-BENCH-*
+# Take it with: lnxdev-cli config --example BD-Bench --write
+
+####################################################################################################
+# BD-Bench: real board on the bench, with instruments
+####################################################################################################
+[target.BD-Bench]
+description = "Board on the bench"
+serial = "/dev/ttyUSB0"
+baudrate = 115200
+equipments = ["test_equipments.digilent.toml", "test_equipments.saleae.toml", "test_equipments.power_supply.toml", "test_equipments.multimeter.toml"]
+power = { supply = "psu-1", channel = 1, max_current = 0.5 }
+ci_ids = []
+cd_ids = []
+channels = ["IF-TA-UART-Bench"]
+
+[limits.BD-Bench]
+# A test without a limit is left out
+voltage = { min = 3.2, max = 3.4, channel = "IF-EQ-SUPPLY-PSU-1" }
+current = { max = 0.3, channel = "IF-EQ-SUPPLY-PSU-1" }
+D0_hertz = { min = 990, max = 1010, channel = "IF-EQ-LOGIC-SALEAE" }
+D0_first_edge = { max = 0.3, channel = "IF-EQ-LOGIC-SALEAE" }
+A0_max = { min = 3.2, max = 3.4, channel = "IF-EQ-SCOPE-SALEAE" }
+dmm-1 = { min = 3.2, max = 3.4, channel = "IF-EQ-METER-DMM-1" }

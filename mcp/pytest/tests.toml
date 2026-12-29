@@ -8,26 +8,39 @@ timeout_seconds = 600
 # of an AI agent, and the label "interval:5" of a GitHub issue come first.
 sec_run_interval = 0
 
-# Instruments that tests with real hardware (hil) use. A run locks them, so no other agent can use them meanwhile.
-# The names are those in mcp/configs/pytest.test_equipments.<name>.toml.
-# With several adapters of FTDI, write here which one a test uses, for example "CT-FTDI-*" = ["ft4232"].
-[uses_hil]
-"CT-FTDI-*" = ["ft2232"]
-"CT-JTAG-*" = ["ft2232"]     # the board behind it, also for UART, TOOL, and PROFILE
-"CT-UART-*" = ["ft2232"]
-"CT-SPI-*" = ["ft2232"]      # these five need a channel for them alone, such as A = ["spi"]
-"CT-I2C-*" = ["ft2232"]
-"CT-MDIO-*" = ["ft2232"]
-"CT-GPIO-*" = ["ft2232"]
-"CT-FIFO-*" = ["ft2232"]
-"CT-ESP32-*" = ["ft2232"]
-"CT-TOOL-*" = ["ft2232"]
-"CT-PROFILE-*" = ["ft2232"]
-"CT-NETWORK-*" = ["board-linux"]   # your board with ssh
-"CT-DIGILENT-*" = ["digilent"]
-"CT-SALEAE-*" = ["saleae"]
-"CT-SNIFFER-*" = ["ft2232", "wifi-sniffer"]   # the board that sends, and the ESP32-S3 that listens
-"CT-BENCH-*" = ["BD-A"]   # your board with limits; its power supply and equipments are locked with it
+# What a test needs with real hardware (hil). A CT always has a BOARD_ID, which is given when it is started: board of run_test,
+# "-b" of lnxdev-cli run, the GitHub issue, or the pipeline. No board is named here, so a new board changes nothing in this file.
+# A CT_ID of its own replaces the line of its group. A test without a line is refused with hil.
+#
+# The beginning of each channel that the chosen board must have in mcp/configs/target_boards.toml, with those of its equipments.
+# IF-TA- is the board itself, IF-EQ- an instrument. A virtual board has IF-MO-, so it is never taken for hil.
+[needs_channels]
+"CT-UART-*" = ["IF-TA-UART"]
+"CT-UART-004" = ["IF-TA-UART", "IF-TA-JTAG"]      # restarts the board through JTAG
+"CT-ESP32-*" = ["IF-TA-UART"]                     # needs our test firmware on the board
+"CT-TOOL-*" = ["IF-TA-UART"]
+"CT-PROFILE-*" = ["IF-TA-UART"]
+"CT-PROFILE-001" = ["IF-TA-UART", "IF-TA-JTAG"]   # where the firmware spends its time
+"CT-JTAG-*" = ["IF-TA-JTAG"]
+"CT-NETWORK-*" = ["IF-TA-MAC"]                    # a board with ssh
+"CT-SPI-*" = ["IF-EQ-SPI-FT"]                     # these five need a channel of an FTDI chip for them alone
+"CT-I2C-*" = ["IF-EQ-I2C-FT"]
+"CT-MDIO-*" = ["IF-EQ-MDIO-FT"]
+"CT-GPIO-*" = ["IF-EQ-GPIO-FT"]
+"CT-FIFO-*" = ["IF-EQ-FIFO-FT"]
+"CT-BENCH-*" = ["IF-EQ-SUPPLY"]                   # the other instruments are named by channel in [limits.<board>]
+"CT-SNIFFER-*" = ["IF-TA-UART"]                   # the board that sends
+
+# When only this kind of instrument will do: the chosen board must have one of these files in its equipments.
+[needs_equipments]
+"CT-FTDI-*" = ["test_equipments.ft2232.toml", "test_equipments.ft4232.toml", "test_equipments.ft232h.toml"]
+"CT-JTAG-001" = ["test_equipments.ft2232.toml", "test_equipments.ft4232.toml", "test_equipments.ft232h.toml"]   # reads the chip number with an FTDI chip, not through the JTAG inside an ESP32-S3
+"CT-DIGILENT-*" = ["test_equipments.digilent.toml"]
+"CT-SALEAE-*" = ["test_equipments.saleae.toml"]
+
+# The channels of a second board, which is found by them and reserved together with the chosen one.
+[needs_second_board]
+"CT-SNIFFER-*" = ["IF-EQ-USB-CDC-WIFI-SNIFFER"]   # the ESP32-S3 with test_equipments.wifi_sniffer.toml, which listens
 
 # Your own names for several tests, for example: lnxdev-cli run smoke
 [test_groups]

@@ -27,7 +27,7 @@ def worktree(tmp_path, connect):
 
     server = HTTPServer(("127.0.0.1", 0), Handler)
     threading.Thread(target=server.serve_forever, daemon=True).start()
-    with (tmp_path / "devices.toml").open("a") as config:
+    with (tmp_path / "target_boards.toml").open("a") as config:
         config.write(f"""
 [local_llm]
 url = "http://127.0.0.1:{server.server_port}"
@@ -96,7 +96,7 @@ def test_failure_is_reported_and_not_committed(connect, worktree):
 
 def test_failure_rate(connect, worktree, tmp_path):
     work, git = worktree
-    with (tmp_path / "devices.toml").open("a") as config:
+    with (tmp_path / "target_boards.toml").open("a") as config:
         config.write(f"""
 [pipelines.flaky]
 directory = "{work}"
@@ -116,7 +116,7 @@ test = {{ unit = {{ command = ["sh", "-c", "echo x >> ../runs; [ $(( $(wc -l < .
 
 def test_continuous_and_summary_in_the_report(connect, worktree, tmp_path):
     work, git = worktree
-    config = tmp_path / "devices.toml"
+    config = tmp_path / "target_boards.toml"
     config.write_text(f'result_dir = "{tmp_path}/result"\n{config.read_text()}')
     with config.open("a") as file:
         file.write(f"""
@@ -158,7 +158,7 @@ def test_refusals(connect, worktree):
 @pytest.fixture
 def board_pipeline(worktree, tmp_path):
     """A pipeline that notes when it uses board-a."""
-    with (tmp_path / "devices.toml").open("a") as config:
+    with (tmp_path / "target_boards.toml").open("a") as config:
         config.write(f"""
 [pipelines.board]
 directory = "{tmp_path}"
@@ -219,6 +219,6 @@ def test_agent_keeps_its_own_lock(connect, board_pipeline):
 
 
 def test_unknown_device(connect, board_pipeline, tmp_path):
-    config = tmp_path / "devices.toml"
+    config = tmp_path / "target_boards.toml"
     config.write_text(config.read_text().replace('device = "board-a"', 'device = "board-x"'))
     assert "board-x" in delegate(connect, pipeline="board", worktree=None)
