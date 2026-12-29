@@ -200,7 +200,7 @@ The projects for the target boards are in `target_projects/`, one folder for eac
 │   ├── SKILL.md               # skill for AI agents
 │   ├── Dockerfile.target.<name>.<version>   # tools for target boards: target.esp32 and target.arm; its first lines name the image and the projects
 │   └── Dockerfile.host.<name>.<version>     # tools for the server itself: C and C++, FPGA, PCB
-├── target_reference/          # designs of other companies to compare with, and to start an own board from; read only
+├── target_reference/          # reference information for target boards: designs of other companies to compare with, and to start an own board from; read only
 │   ├── SKILL.md               # skill for AI agents
 │   ├── AM62A7/                # SK-AM62A-LP of TI; SOURCE.txt has its address
 │   └── ESP32-S3/              # ESP32-S3-DevKitC-1 of Espressif

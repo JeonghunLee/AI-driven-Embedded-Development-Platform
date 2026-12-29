@@ -124,7 +124,7 @@ A pipeline or `CI_ID` then has `directory = "{project}"`, which is also the defa
 | `mcp` | Settings, pipelines, tools, tests, and the [files of the running MCPs](../workspace-structure.md#files-of-each-mcp) |
 | `programs` | The installed commands, such as `lnxdev-pytest` |
 
-`target_reference/` has no name here: it is always in the workspace, beside `target_projects/`. The installation always makes `target_dockers/` with this name, so move your files yourself after a change. `mcp/tools` has **only tools**: what runs on a board is in `target_projects`.
+`target_reference/` has no name here: it has the reference information for the target boards, and is always directly in the workspace. The installation always makes `target_dockers/` with this name, so move your files yourself after a change. `mcp/tools` has **only tools**: what runs on a board is in `target_projects`.
 
 You can add names. They work in `lock_dir`, `result_dir`, `pipelines_dir`, `output_dir`, and the `directory` and each `command` of a pipeline, also in `mcp/pipeline_runner/`. A name can use the names above it.
 

@@ -67,7 +67,7 @@ AI-driven-Embedded-Development-Platform/
 │   └── esp32/                       # firmware of the ESP32, the ESP32-S3, and the virtual ESP32
 ├── target_tools/                    # hello.toml, esp32.toml: the paths of their cross compilers; the compilers are only on the server
 ├── target_dockers/                  # Dockerfile.target.esp32.6.1.1, Dockerfile.target.arm.1.0, and Dockerfile.host.tools.1.0: each builds several projects
-├── target_reference/                # only a README.md; the reference boards are downloaded on the server
+├── target_reference/                # reference information for target boards: here only README.md and SKILL.md; the designs are downloaded on the server
 ├── scripts/                         # installation, keys, and checks of the documentation
 ├── docs/                            # pages of this site
 │   └── SKILL.md                     # skill for AI agents: how to write a page; not on the site

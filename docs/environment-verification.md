@@ -17,7 +17,7 @@ flowchart LR
     WS["~/WORKSPACE"] --> TP["target_projects/ <br/> your sources"]
     WS --> TD["target_dockers/ <br/> build environments"]
     WS --> TT["target_tools/ <br/> cross compilers"]
-    WS --> TR["target_reference/ <br/> boards of others"]
+    WS --> TR["target_reference/ <br/> reference information <br/> for the target"]
     WS --> M["mcp/ <br/> settings, pipelines, <br/> tests, tools"]
     WS --> R["result/ <br/> logs and reports"]
     WS --> V[".vscode/ <br/> menus of VS Code"]

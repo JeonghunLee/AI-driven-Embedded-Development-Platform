@@ -873,7 +873,7 @@ The rules for all agents are in `AGENTS.md`. Claude Code loads it through `CLAUD
 │   ├── SKILL.md               # skill for AI agents
 │   ├── Dockerfile.target.<name>.<version>   # tools for target boards: target.esp32 and target.arm; its first lines name the image and the projects
 │   └── Dockerfile.host.<name>.<version>     # tools for the server itself: C and C++, FPGA, PCB
-├── target_reference/          # designs of other companies to compare with, and to start an own board from; read only
+├── target_reference/          # reference information for target boards: designs of other companies to compare with, and to start an own board from; read only
 │   ├── SKILL.md               # skill for AI agents
 │   ├── AM62A7/                # SK-AM62A-LP of TI; SOURCE.txt has its address
 │   └── ESP32-S3/              # ESP32-S3-DevKitC-1 of Espressif
@@ -944,7 +944,7 @@ The workspace has **two sides, Target and MCP**, and the results of both. Each f
 | **`target_projects/patch/`** | The server | The patches of all projects in one place, with one list. They are not in the repositories of the projects |
 | **`target_dockers/`** | The user and AI agents | `Dockerfile.target.<name>.<version>` and `Dockerfile.host.<name>.<version>`, each the whole build environment of several projects, the same on every server. Boards and instruments are never used from a container |
 | **`target_tools/`** | The user | **Used when Docker does not run:** cross compilers, which build the projects for another processor. `<PROJECT>.toml` names those of one project, so each project can use another version |
-| **`target_reference/`** | `lnxdev-cli install boards` | Reference boards of other companies, such as TI and Espressif: circuit, layout, and list of parts. They are no programs, and belong to these companies, so they are never in Git |
+| **`target_reference/`** | `lnxdev-cli install boards` | **Reference information for the target boards**: designs of other companies, such as TI and Espressif, with circuit, layout, and list of parts. They are no programs, and belong to these companies, so they are never in Git |
 
 **MCP: `mcp/`**
 

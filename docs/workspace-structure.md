@@ -37,7 +37,7 @@
 | **`target_projects/`** | **The source** of the boards, one folder for each project. A `CI_ID` builds one of them | `hello` and `esp32`, the examples | A copy, your own projects, and `patch/` with all patches | You write firmware, or [add a project](#target-projects) |
 | **`target_dockers/`** | **The build environments**, one `Dockerfile` for several projects: the first choice for a build | `target.esp32`, `target.arm`, and `host.tools` | A copy, and the [Dockerfile](toolchains.md#build-in-docker) of your projects | A project needs another compiler or version |
 | **`target_tools/`** | **Tools on the server itself**: OpenOCD, GDB, QEMU, `esptool`, and compilers for a build without Docker. `<PROJECT>.toml` has their paths | `hello.toml` and `esp32.toml` | A copy, and the programs | Docker does not run, or a compiler is in `/opt` |
-| **`target_reference/`** | **Designs of other companies**, such as TI and Espressif: circuit, layout, and list of parts. Read only | A list | The reference boards, after `lnxdev-cli install boards`, never in Git | You start an own board, or compare a design |
+| **`target_reference/`** | **Reference information for the target**: designs of other companies, such as TI and Espressif, with circuit, layout, and list of parts. It is only read, never built or flashed | A list | The reference boards, after `lnxdev-cli install boards`, never in Git | You start an own board, or compare a design |
 
 **Does Docker run? This decides which settings of the target a build uses:**
 
