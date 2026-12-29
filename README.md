@@ -637,7 +637,7 @@ db_result_00                            # DB Branch: only this server writes her
 GitHub adds these folders to the pages of the latest tag when it builds the site. See [DB Branches](https://jeonghunlee.github.io/AI-driven-Embedded-Development-Platform/tests/index.html#server-and-db-branch).
 
 <!-- --8<-- [start:sub-mcp-limits] -->
-- A Sub MCP starts each job at once, up to 8 at the same time, so it has no queue of its own. Who needs a channel in use waits in the queue of the Main MCP. Only the Local LLM MCP has its own, because an answer of the model takes long.
+- **A Sub MCP runs as many jobs at the same time as its channels allow**: one job for each channel. So it has no queue of its own: who needs a channel in use waits in the queue of the Main MCP. Only the Local LLM MCP has its own, because an answer of the model takes long.
 - Sub MCPs never call each other directly. The watchdog only restarts the Main MCP.
 <!-- --8<-- [end:sub-mcp-limits] -->
 
