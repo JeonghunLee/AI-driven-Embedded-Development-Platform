@@ -13,7 +13,7 @@
 | What | State | Waits for |
 |---|---|---|
 | Tests with a real FPGA | **Planned** | A board with an FPGA |
-| [FTDI Extension](../test-framework/test-interfaces.md#ftdi-extension-fifo-and-fpga): the synchronous FIFO, and an own instrument in the FPGA | **Planned** | The same, an FT2232H of its own, and a server with Linux itself |
+| [FTDI Extension](../test-framework/test-interfaces.md#ftdi-extension-fifo-cpld-and-fpga): the synchronous FIFO, and an own instrument in the FPGA | **Planned** | The same, an FT2232H of its own, and a server with Linux itself |
 | Test of the [HDMI output](../test-framework/test-interfaces.md#hdmi) of a board | **Planned** | A board with HDMI, and a capture device |
 
 ### ESP32 Development

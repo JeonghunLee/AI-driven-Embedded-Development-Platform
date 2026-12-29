@@ -129,7 +129,7 @@ An `HW_ID` is one design: the PCB of a board, a module such as a filter, or the 
 
 <!-- /hw-ids -->
 
-`HW-RTL-FIFO-001` is the logic of an [FTDI Extension](../test-framework/test-interfaces.md#ftdi-extension-fifo-and-fpga): an FPGA that uses the FTDI chip through its FIFO.
+`HW-RTL-FIFO-001` is the logic of an [FTDI Extension](../test-framework/test-interfaces.md#ftdi-extension-fifo-cpld-and-fpga): a CPLD or an FPGA that uses the FTDI chip through its FIFO.
 
 Add your own design, or the next version:
 
