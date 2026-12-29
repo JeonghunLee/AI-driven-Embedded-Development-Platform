@@ -584,6 +584,25 @@ Every pipeline, test, and build has its own folder `result/<BOARD_ID>/<RUN_ID>/`
 | Analysis summary | At the end of `report.md` | What the local LLM found, marked as unverified. Only with `report = ["local-llm"]` or `delegate_work` |
 <!-- --8<-- [end:result-folder] -->
 
+**The IDs of a run:** the `RUN_ID` is at the top, and all others are recorded below it. `CI_ID`, `CD_ID`, and `CT_ID` run on their own, or as steps of a pipeline. See [ID Structure](docs/id-structure.md).
+
+```text
+RUN_ID
+├── CI_ID                 build, started alone
+├── CD_ID                 flash, started alone
+├── CT_ID                 test of the board, started alone
+├── PIPELINE_ID           all steps in a fixed order
+│   ├── CI_ID
+│   ├── CD_ID
+│   └── CT_ID
+└── BOARD_ID              the whole board
+    └── HW_ID             one design in it, with its version: PCB, module, FPGA logic
+        ├── DV-ERC-       PCB, circuit diagram: is each pin connected as it must be?
+        ├── DV-DRC-       PCB, layout: widths and distances of the tracks, files for the factory
+        ├── DV-SIM-       PCB, simulation: does the circuit do what it must, before it is built?
+        └── DV-RTL-       FPGA, simulation of the logic: are its signals right?
+```
+
 <!-- --8<-- [start:result-forms] -->
 People do not have to read `result/` directly. There are three forms for them:
 

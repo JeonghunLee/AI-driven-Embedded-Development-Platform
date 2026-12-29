@@ -144,7 +144,7 @@ flowchart TB
     subgraph ON[" "]
         B["BOARD_ID, BD- <br/> the whole board"]
         H["HW_ID, HW- <br/> one design in it"]
-        D["DV_ID, DV- <br/> check of this design"]
+        D["DV_ID, DV- <br/> check of this design <br/> ERC: circuit diagram <br/> DRC: layout <br/> SIM: simulation <br/> RTL: FPGA logic"]
         B --> H --> D
     end
     R ==> CI
@@ -170,19 +170,22 @@ Green: `CI_ID`, `CD_ID`, and `CT_ID` run on their own. Violet: a pipeline contai
 
 ```text
 RUN_ID
-├── CI_ID             build, started alone
-├── CD_ID             flash, started alone
-├── CT_ID             test of the board, started alone
-├── PIPELINE_ID       all steps in a fixed order
+├── CI_ID                 build, started alone
+├── CD_ID                 flash, started alone
+├── CT_ID                 test of the board, started alone
+├── PIPELINE_ID           all steps in a fixed order
 │   ├── CI_ID
 │   ├── CD_ID
 │   └── CT_ID
-└── BOARD_ID          the whole board
-    └── HW_ID         one design in it, with its version: PCB, module, FPGA logic
-        └── DV_ID     check of this design: circuit diagram, layout, simulation, FPGA logic
+└── BOARD_ID              the whole board
+    └── HW_ID             one design in it, with its version: PCB, module, FPGA logic
+        ├── DV-ERC-       PCB, circuit diagram: is each pin connected as it must be?
+        ├── DV-DRC-       PCB, layout: widths and distances of the tracks, files for the factory
+        ├── DV-SIM-       PCB, simulation: does the circuit do what it must, before it is built?
+        └── DV-RTL-       FPGA, simulation of the logic: are its signals right?
 ```
 
-**A pipeline contains `CI_ID`, `CD_ID`, and `CT_ID`.** Each of these three can also be started alone, so they are there twice.
+**A pipeline contains `CI_ID`, `CD_ID`, and `CT_ID`.** Each of these three can also be started alone, so they are there twice. **A design has up to four kinds of `DV_ID`:** a circuit board has `ERC`, `DRC`, and `SIM`; the logic of an FPGA has `RTL`.
 
 | Example of a `RUN_ID` | Its IDs |
 |---|---|
