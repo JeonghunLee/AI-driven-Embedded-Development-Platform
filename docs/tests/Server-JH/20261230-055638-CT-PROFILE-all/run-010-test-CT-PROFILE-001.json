@@ -1,0 +1,42 @@
+{
+  "run_id": "20261230-055638-CT-PROFILE-all",
+  "server": "Server-JH",
+  "test_id": "CT-PROFILE-001",
+  "status": "PASS",
+  "mode": "hil",
+  "seconds": 25.251,
+  "category": "timing",
+  "fixture_id": "FIXTURE-018",
+  "ended": "2026-12-30T06:18:23+09:00",
+  "interfaces": [
+    "USB-UART",
+    "USB-JTAG"
+  ],
+  "equipments": [],
+  "tools": [
+    "Firmware"
+  ],
+  "metrics": {
+    "samples": 203,
+    "busy_percent": 26.1
+  },
+  "statistics": {
+    "esp32.cpu0": "esp_cpu_wait_for_intr 100%, xPortEnterCriticalTimeout 0%",
+    "esp32.cpu1": "esp_cpu_wait_for_intr 74%, busy 26%"
+  },
+  "sub_tests": [
+    {
+      "name": "Enough samples",
+      "status": "PASS"
+    },
+    {
+      "name": "The second processor works for a quarter of its time",
+      "status": "PASS"
+    },
+    {
+      "name": "The first processor never runs this function",
+      "status": "PASS"
+    }
+  ],
+  "log": "run-010-test-CT-PROFILE-001.log"
+}

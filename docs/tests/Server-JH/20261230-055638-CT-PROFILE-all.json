@@ -1,0 +1,190 @@
+{
+  "run_id": "20261230-055638-CT-PROFILE-all",
+  "server": "Server-JH",
+  "kind": "test",
+  "pipeline": "CT-PROFILE-*",
+  "test_id": "CT-PROFILE-*",
+  "fixture_mode": "hil",
+  "board": "HIL BD-ESP32",
+  "target_board": "BD-ESP32",
+  "equipment": "none",
+  "hw_ids": [],
+  "source": "not in Git yet",
+  "environment": {
+    "Server": "Server-JH",
+    "Server OS": "Ubuntu 24.04.3 LTS, x86_64, kernel 6.6.87.2-microsoft-standard-WSL2",
+    "Server hardware": "Intel(R) Core(TM) i7-9750H CPU @ 2.60GHz, 12 threads, 16 GiB, WSL on a Windows PC",
+    "Server software": "v0.25.1 + 19 commits (01a6adb4)",
+    "**BOARD_ID**": "BD-ESP32",
+    "HW_ID": "-",
+    "Source of the board": "not in Git yet",
+    "Equipment": "none",
+    "Channels": "IF-TA-JTAG-ESP32-0403:6010-A, IF-TA-UART-ESP32-0403:6010-B",
+    "Fixture Mode": "hil"
+  },
+  "sec_run_interval": 0,
+  "builds": {},
+  "ci_cd": {},
+  "started": "2026-12-30T05:58:00+09:00",
+  "ended": "2026-12-30T06:18:30+09:00",
+  "total_seconds": 1229.7,
+  "last_run_seconds": 45.8,
+  "statistics": {
+    "runs": 10,
+    "failed_runs": 0,
+    "failure_percent": 0.0,
+    "lowest_percent": 0,
+    "highest_percent": 27.8,
+    "failures_by_step": {}
+  },
+  "failed_steps": [],
+  "last_run": [
+    {
+      "step": "test.mock",
+      "status": "passed",
+      "seconds": 11.7,
+      "values": {},
+      "started": "2026-12-30T06:17:44+09:00",
+      "log": "run-010-test-mock.log",
+      "json": "run-010-test-mock.json",
+      "tests": []
+    },
+    {
+      "step": "test.tests",
+      "status": "passed",
+      "seconds": 33.8,
+      "values": {},
+      "started": "2026-12-30T06:17:56+09:00",
+      "log": "run-010-test-tests.log",
+      "json": "run-010-test-tests.json",
+      "tests": [
+        "CT-PROFILE-001",
+        "CT-PROFILE-002",
+        "CT-PROFILE-003",
+        "CT-PROFILE-004"
+      ]
+    }
+  ],
+  "tests": {
+    "CT-PROFILE-001": {
+      "mode": "hil",
+      "passed": 10,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 25.251,
+      "values": {
+        "samples": [
+          183,
+          212,
+          203
+        ],
+        "busy_percent": [
+          21.7,
+          26.1,
+          26.1
+        ]
+      },
+      "description": "Measure through JTAG where the firmware spends its time: a quarter in the function busy",
+      "category": "timing",
+      "fixture_id": "FIXTURE-018",
+      "picture": "",
+      "sources": "",
+      "why": "",
+      "measured": "",
+      "terms": {},
+      "hw_ids": [],
+      "log": "run-010-test-CT-PROFILE-001.log",
+      "json": "run-010-test-CT-PROFILE-001.json"
+    },
+    "CT-PROFILE-002": {
+      "mode": "hil",
+      "passed": 10,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 3.913,
+      "values": {
+        "wrong_answers": [
+          0,
+          0,
+          0
+        ]
+      },
+      "description": "Find with perf the functions of the test that need the most CPU time",
+      "category": "timing",
+      "fixture_id": "FIXTURE-019",
+      "picture": "",
+      "sources": "",
+      "why": "",
+      "measured": "",
+      "terms": {},
+      "hw_ids": [],
+      "log": "run-010-test-CT-PROFILE-002.log",
+      "json": "run-010-test-CT-PROFILE-002.json"
+    },
+    "CT-PROFILE-003": {
+      "mode": "hil",
+      "passed": 10,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 1.805,
+      "values": {
+        "heap_bytes": [
+          4368.0,
+          4368.0,
+          4368.0
+        ],
+        "heap_with_mistake_bytes": [
+          1000272.0,
+          1000272.0,
+          1000272.0
+        ]
+      },
+      "description": "Measure with massif the memory of a C program that talks to the UART: one megabyte more is found",
+      "category": "functional",
+      "fixture_id": "FIXTURE-021",
+      "picture": "",
+      "sources": "",
+      "why": "",
+      "measured": "",
+      "terms": {},
+      "hw_ids": [],
+      "log": "run-010-test-CT-PROFILE-003.log",
+      "json": "run-010-test-CT-PROFILE-003.json"
+    },
+    "CT-PROFILE-004": {
+      "mode": "hil",
+      "passed": 10,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 0.518,
+      "values": {
+        "seconds": [
+          0.47,
+          0.53,
+          0.51
+        ],
+        "memory_kbytes": [
+          1536.0,
+          1664.0,
+          1664.0
+        ],
+        "waited": [
+          94.0,
+          134.0,
+          133.0
+        ]
+      },
+      "description": "Measure the time and the memory of a C program that talks to the UART",
+      "category": "timing",
+      "fixture_id": "FIXTURE-021",
+      "picture": "",
+      "sources": "",
+      "why": "",
+      "measured": "",
+      "terms": {},
+      "hw_ids": [],
+      "log": "run-010-test-CT-PROFILE-004.log",
+      "json": "run-010-test-CT-PROFILE-004.json"
+    }
+  }
+}
