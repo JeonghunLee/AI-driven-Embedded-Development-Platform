@@ -1,0 +1,71 @@
+CT-FTDI-017, mock: PASS after 0.071 s, ended 2026-12-30 07:27:12
+What it checks: Keep SPI open on one channel while the other one sends UART data: neither changes the data of the other
+Board: NoBoard
+Instruments: FT2232H
+Fixture: FIXTURE-033
+
+--- Steps of the test ---
+PASS Round 1
+PASS Round 2
+PASS Round 3
+PASS Round 4
+PASS Round 5
+
+--- Values ---
+rounds = 5
+
+--- What happened, in seconds since the start of the test ---
+    0.001 s  MockFTDIController.connect() (0.0 ms)
+    0.002 s  MockFTDIController.spi('FT2232H A', 1000000, loopback=True) -> did not end (0.0 ms)
+    0.002 s  MockFTDIController.pin_names('FT2232H A') -> 16 entries ['ADBUS0', 'ADBUS1', 'ADBUS2', ...] (0.1 ms)
+    0.002 s  MockFTDIController.input_only() -> {} (0.0 ms)
+    0.003 s  MockFTDIController.input_only() -> {} (0.0 ms)
+    0.003 s  MockFTDIController.input_only() -> {} (0.0 ms)
+    0.003 s  MockFTDIController.input_only() -> {} (0.0 ms)
+    0.003 s  MockFTDIController.input_only() -> {} (0.0 ms)
+    0.003 s  MockFTDIController.input_only() -> {} (0.0 ms)
+    0.003 s  MockFTDIController.input_only() -> {} (0.0 ms)
+    0.003 s  MockFTDIController.input_only() -> {} (0.0 ms)
+    0.003 s  MockFTDIController.input_only() -> {} (0.0 ms)
+    0.003 s  MockFTDIController.input_only() -> {} (0.0 ms)
+    0.003 s  MockFTDIController.input_only() -> {} (0.0 ms)
+    0.003 s  MockFTDIController.input_only() -> {} (0.0 ms)
+    0.003 s  MockFTDIController.input_only() -> {} (0.0 ms)
+    0.003 s  MockFTDIController.input_only() -> {} (0.0 ms)
+    0.003 s  MockFTDIController.input_only() -> {} (0.0 ms)
+    0.003 s  MockFTDIController.input_only() -> {} (0.0 ms)
+    0.003 s  MockFTDIController.session('FT2232H A') -> did not end (0.0 ms)
+    0.053 s  MPSSESession.set_clock(1000000) -> 1e+06 (0.1 ms)
+    0.053 s  MPSSESession.command(3 bytes 80 08 0b) -> 0 bytes (0.0 ms)
+    0.053 s  MPSSESession.use_pins(True) (0.0 ms)
+    0.053 s  SPI.transfer(199 bytes 01 02 03 04 05 06 07 08 09 0a 0b 0c 0d 0e 0f 10...) -> 199 bytes 01 02 03 04 05 06 07 08 09 0a 0b 0c 0d 0e 0f 10... (1.8 ms)
+    0.053 s  MPSSESession.command(208 bytes 80 00 0b 31 c6 00 01 02 03 04 05 06 07 08 09 0a..., 199) -> 199 bytes 01 02 03 04 05 06 07 08 09 0a 0b 0c 0d 0e 0f 10... (1.7 ms)
+    0.055 s  MockFTDIController.uart_loopback('FT2232H B', 199 bytes c8 c7 c6 c5 c4 c3 c2 c1 c0 bf be bd bc bb ba b9..., 115200) -> 199 bytes c8 c7 c6 c5 c4 c3 c2 c1 c0 bf be bd bc bb ba b9... (0.0 ms)
+    0.055 s  SPI.transfer(199 bytes c8 c7 c6 c5 c4 c3 c2 c1 c0 bf be bd bc bb ba b9...) -> 199 bytes c8 c7 c6 c5 c4 c3 c2 c1 c0 bf be bd bc bb ba b9... (1.8 ms)
+    0.055 s  MPSSESession.command(208 bytes 80 00 0b 31 c6 00 c8 c7 c6 c5 c4 c3 c2 c1 c0 bf..., 199) -> 199 bytes c8 c7 c6 c5 c4 c3 c2 c1 c0 bf be bd bc bb ba b9... (1.7 ms)
+    0.057 s  step: PASS Round 1
+    0.057 s  SPI.transfer(198 bytes 02 03 04 05 06 07 08 09 0a 0b 0c 0d 0e 0f 10 11...) -> 198 bytes 02 03 04 05 06 07 08 09 0a 0b 0c 0d 0e 0f 10 11... (1.8 ms)
+    0.057 s  MPSSESession.command(207 bytes 80 00 0b 31 c5 00 02 03 04 05 06 07 08 09 0a 0b..., 198) -> 198 bytes 02 03 04 05 06 07 08 09 0a 0b 0c 0d 0e 0f 10 11... (1.7 ms)
+    0.059 s  MockFTDIController.uart_loopback('FT2232H B', 198 bytes c8 c7 c6 c5 c4 c3 c2 c1 c0 bf be bd bc bb ba b9..., 115200) -> 198 bytes c8 c7 c6 c5 c4 c3 c2 c1 c0 bf be bd bc bb ba b9... (0.0 ms)
+    0.059 s  SPI.transfer(198 bytes c8 c7 c6 c5 c4 c3 c2 c1 c0 bf be bd bc bb ba b9...) -> 198 bytes c8 c7 c6 c5 c4 c3 c2 c1 c0 bf be bd bc bb ba b9... (1.8 ms)
+    0.059 s  MPSSESession.command(207 bytes 80 00 0b 31 c5 00 c8 c7 c6 c5 c4 c3 c2 c1 c0 bf..., 198) -> 198 bytes c8 c7 c6 c5 c4 c3 c2 c1 c0 bf be bd bc bb ba b9... (1.7 ms)
+    0.061 s  step: PASS Round 2
+    0.061 s  SPI.transfer(197 bytes 03 04 05 06 07 08 09 0a 0b 0c 0d 0e 0f 10 11 12...) -> 197 bytes 03 04 05 06 07 08 09 0a 0b 0c 0d 0e 0f 10 11 12... (1.8 ms)
+    0.061 s  MPSSESession.command(206 bytes 80 00 0b 31 c4 00 03 04 05 06 07 08 09 0a 0b 0c..., 197) -> 197 bytes 03 04 05 06 07 08 09 0a 0b 0c 0d 0e 0f 10 11 12... (1.8 ms)
+    0.063 s  MockFTDIController.uart_loopback('FT2232H B', 197 bytes c8 c7 c6 c5 c4 c3 c2 c1 c0 bf be bd bc bb ba b9..., 115200) -> 197 bytes c8 c7 c6 c5 c4 c3 c2 c1 c0 bf be bd bc bb ba b9... (0.0 ms)
+    0.063 s  SPI.transfer(197 bytes c8 c7 c6 c5 c4 c3 c2 c1 c0 bf be bd bc bb ba b9...) -> 197 bytes c8 c7 c6 c5 c4 c3 c2 c1 c0 bf be bd bc bb ba b9... (1.8 ms)
+    0.063 s  MPSSESession.command(206 bytes 80 00 0b 31 c4 00 c8 c7 c6 c5 c4 c3 c2 c1 c0 bf..., 197) -> 197 bytes c8 c7 c6 c5 c4 c3 c2 c1 c0 bf be bd bc bb ba b9... (1.7 ms)
+    0.064 s  step: PASS Round 3
+    0.064 s  SPI.transfer(196 bytes 04 05 06 07 08 09 0a 0b 0c 0d 0e 0f 10 11 12 13...) -> 196 bytes 04 05 06 07 08 09 0a 0b 0c 0d 0e 0f 10 11 12 13... (1.8 ms)
+    0.064 s  MPSSESession.command(205 bytes 80 00 0b 31 c3 00 04 05 06 07 08 09 0a 0b 0c 0d..., 196) -> 196 bytes 04 05 06 07 08 09 0a 0b 0c 0d 0e 0f 10 11 12 13... (1.7 ms)
+    0.066 s  MockFTDIController.uart_loopback('FT2232H B', 196 bytes c8 c7 c6 c5 c4 c3 c2 c1 c0 bf be bd bc bb ba b9..., 115200) -> 196 bytes c8 c7 c6 c5 c4 c3 c2 c1 c0 bf be bd bc bb ba b9... (0.0 ms)
+    0.066 s  SPI.transfer(196 bytes c8 c7 c6 c5 c4 c3 c2 c1 c0 bf be bd bc bb ba b9...) -> 196 bytes c8 c7 c6 c5 c4 c3 c2 c1 c0 bf be bd bc bb ba b9... (1.8 ms)
+    0.066 s  MPSSESession.command(205 bytes 80 00 0b 31 c3 00 c8 c7 c6 c5 c4 c3 c2 c1 c0 bf..., 196) -> 196 bytes c8 c7 c6 c5 c4 c3 c2 c1 c0 bf be bd bc bb ba b9... (1.7 ms)
+    0.068 s  step: PASS Round 4
+    0.068 s  SPI.transfer(195 bytes 05 06 07 08 09 0a 0b 0c 0d 0e 0f 10 11 12 13 14...) -> 195 bytes 05 06 07 08 09 0a 0b 0c 0d 0e 0f 10 11 12 13 14... (3.2 ms)
+    0.068 s  MPSSESession.command(204 bytes 80 00 0b 31 c2 00 05 06 07 08 09 0a 0b 0c 0d 0e..., 195) -> 195 bytes 05 06 07 08 09 0a 0b 0c 0d 0e 0f 10 11 12 13 14... (3.1 ms)
+    0.071 s  MockFTDIController.uart_loopback('FT2232H B', 195 bytes c8 c7 c6 c5 c4 c3 c2 c1 c0 bf be bd bc bb ba b9..., 115200) -> 195 bytes c8 c7 c6 c5 c4 c3 c2 c1 c0 bf be bd bc bb ba b9... (0.2 ms)
+    0.072 s  SPI.transfer(195 bytes c8 c7 c6 c5 c4 c3 c2 c1 c0 bf be bd bc bb ba b9...) -> 195 bytes c8 c7 c6 c5 c4 c3 c2 c1 c0 bf be bd bc bb ba b9... (1.8 ms)
+    0.072 s  MPSSESession.command(204 bytes 80 00 0b 31 c2 00 c8 c7 c6 c5 c4 c3 c2 c1 c0 bf..., 195) -> 195 bytes c8 c7 c6 c5 c4 c3 c2 c1 c0 bf be bd bc bb ba b9... (1.7 ms)
+    0.073 s  step: PASS Round 5
+    0.074 s  MockFTDIController.disconnect() (0.0 ms)

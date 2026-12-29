@@ -1,0 +1,37 @@
+CT-FTDI-011, mock: PASS after 1.05 s, ended 2026-12-30 07:27:17
+What it checks: Open and close each channel 10 times
+Board: NoBoard
+Instruments: FT2232H
+
+--- Steps of the test ---
+PASS FT2232H A
+PASS FT2232H B
+
+--- Values ---
+opens_per_channel = 10
+
+--- What happened, in seconds since the start of the test ---
+    0.001 s  MockFTDIController.connect() (0.0 ms)
+    0.001 s  MockFTDIController.loopback('FT2232H A', 16 bytes 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00) -> 16 bytes 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 (53.5 ms)
+    0.055 s  MockFTDIController.loopback('FT2232H A', 16 bytes 01 01 01 01 01 01 01 01 01 01 01 01 01 01 01 01) -> 16 bytes 01 01 01 01 01 01 01 01 01 01 01 01 01 01 01 01 (53.0 ms)
+    0.108 s  MockFTDIController.loopback('FT2232H A', 16 bytes 02 02 02 02 02 02 02 02 02 02 02 02 02 02 02 02) -> 16 bytes 02 02 02 02 02 02 02 02 02 02 02 02 02 02 02 02 (59.5 ms)
+    0.168 s  MockFTDIController.loopback('FT2232H A', 16 bytes 03 03 03 03 03 03 03 03 03 03 03 03 03 03 03 03) -> 16 bytes 03 03 03 03 03 03 03 03 03 03 03 03 03 03 03 03 (50.4 ms)
+    0.218 s  MockFTDIController.loopback('FT2232H A', 16 bytes 04 04 04 04 04 04 04 04 04 04 04 04 04 04 04 04) -> 16 bytes 04 04 04 04 04 04 04 04 04 04 04 04 04 04 04 04 (50.6 ms)
+    0.269 s  MockFTDIController.loopback('FT2232H A', 16 bytes 05 05 05 05 05 05 05 05 05 05 05 05 05 05 05 05) -> 16 bytes 05 05 05 05 05 05 05 05 05 05 05 05 05 05 05 05 (54.0 ms)
+    0.323 s  MockFTDIController.loopback('FT2232H A', 16 bytes 06 06 06 06 06 06 06 06 06 06 06 06 06 06 06 06) -> 16 bytes 06 06 06 06 06 06 06 06 06 06 06 06 06 06 06 06 (50.4 ms)
+    0.373 s  MockFTDIController.loopback('FT2232H A', 16 bytes 07 07 07 07 07 07 07 07 07 07 07 07 07 07 07 07) -> 16 bytes 07 07 07 07 07 07 07 07 07 07 07 07 07 07 07 07 (53.7 ms)
+    0.427 s  MockFTDIController.loopback('FT2232H A', 16 bytes 08 08 08 08 08 08 08 08 08 08 08 08 08 08 08 08) -> 16 bytes 08 08 08 08 08 08 08 08 08 08 08 08 08 08 08 08 (50.9 ms)
+    0.478 s  MockFTDIController.loopback('FT2232H A', 16 bytes '\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t') -> 16 bytes '\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t' (50.4 ms)
+    0.528 s  step: PASS FT2232H A
+    0.528 s  MockFTDIController.loopback('FT2232H B', 16 bytes 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00) -> 16 bytes 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 (50.7 ms)
+    0.579 s  MockFTDIController.loopback('FT2232H B', 16 bytes 01 01 01 01 01 01 01 01 01 01 01 01 01 01 01 01) -> 16 bytes 01 01 01 01 01 01 01 01 01 01 01 01 01 01 01 01 (51.5 ms)
+    0.631 s  MockFTDIController.loopback('FT2232H B', 16 bytes 02 02 02 02 02 02 02 02 02 02 02 02 02 02 02 02) -> 16 bytes 02 02 02 02 02 02 02 02 02 02 02 02 02 02 02 02 (58.6 ms)
+    0.689 s  MockFTDIController.loopback('FT2232H B', 16 bytes 03 03 03 03 03 03 03 03 03 03 03 03 03 03 03 03) -> 16 bytes 03 03 03 03 03 03 03 03 03 03 03 03 03 03 03 03 (50.8 ms)
+    0.740 s  MockFTDIController.loopback('FT2232H B', 16 bytes 04 04 04 04 04 04 04 04 04 04 04 04 04 04 04 04) -> 16 bytes 04 04 04 04 04 04 04 04 04 04 04 04 04 04 04 04 (57.3 ms)
+    0.797 s  MockFTDIController.loopback('FT2232H B', 16 bytes 05 05 05 05 05 05 05 05 05 05 05 05 05 05 05 05) -> 16 bytes 05 05 05 05 05 05 05 05 05 05 05 05 05 05 05 05 (50.4 ms)
+    0.848 s  MockFTDIController.loopback('FT2232H B', 16 bytes 06 06 06 06 06 06 06 06 06 06 06 06 06 06 06 06) -> 16 bytes 06 06 06 06 06 06 06 06 06 06 06 06 06 06 06 06 (50.5 ms)
+    0.898 s  MockFTDIController.loopback('FT2232H B', 16 bytes 07 07 07 07 07 07 07 07 07 07 07 07 07 07 07 07) -> 16 bytes 07 07 07 07 07 07 07 07 07 07 07 07 07 07 07 07 (50.5 ms)
+    0.949 s  MockFTDIController.loopback('FT2232H B', 16 bytes 08 08 08 08 08 08 08 08 08 08 08 08 08 08 08 08) -> 16 bytes 08 08 08 08 08 08 08 08 08 08 08 08 08 08 08 08 (50.8 ms)
+    1.000 s  MockFTDIController.loopback('FT2232H B', 16 bytes '\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t') -> 16 bytes '\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t' (51.8 ms)
+    1.052 s  step: PASS FT2232H B
+    1.052 s  MockFTDIController.disconnect() (0.0 ms)

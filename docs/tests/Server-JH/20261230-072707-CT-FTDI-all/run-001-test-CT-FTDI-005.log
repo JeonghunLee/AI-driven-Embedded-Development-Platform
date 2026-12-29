@@ -1,0 +1,77 @@
+CT-FTDI-005, mock: PASS after 0.129 s, ended 2026-12-30 07:27:13
+What it checks: Loop back 1 to 8 single bits
+Board: NoBoard
+Instruments: FT2232H
+
+--- Steps of the test ---
+PASS FT2232H A
+PASS FT2232H B
+
+--- Values ---
+values = 58
+
+--- What happened, in seconds since the start of the test ---
+    0.001 s  MockFTDIController.connect() (0.0 ms)
+    0.002 s  MockFTDIController.session('FT2232H A') -> did not end (0.0 ms)
+    0.053 s  MPSSESession.loopback_bits(0, 1) -> 0 (0.1 ms)
+    0.053 s  MPSSESession.loopback_bits(1, 1) -> 1 (0.1 ms)
+    0.053 s  MPSSESession.loopback_bits(0, 2) -> 0 (0.1 ms)
+    0.054 s  MPSSESession.loopback_bits(1, 2) -> 1 (0.1 ms)
+    0.054 s  MPSSESession.loopback_bits(3, 2) -> 3 (0.1 ms)
+    0.054 s  MPSSESession.loopback_bits(0, 3) -> 0 (0.1 ms)
+    0.054 s  MPSSESession.loopback_bits(1, 3) -> 1 (0.1 ms)
+    0.054 s  MPSSESession.loopback_bits(5, 3) -> 5 (0.1 ms)
+    0.054 s  MPSSESession.loopback_bits(7, 3) -> 7 (0.1 ms)
+    0.054 s  MPSSESession.loopback_bits(0, 4) -> 0 (0.1 ms)
+    0.054 s  MPSSESession.loopback_bits(1, 4) -> 1 (0.3 ms)
+    0.055 s  MPSSESession.loopback_bits(5, 4) -> 5 (0.5 ms)
+    0.055 s  MPSSESession.loopback_bits(15, 4) -> 15 (0.1 ms)
+    0.056 s  MPSSESession.loopback_bits(0, 5) -> 0 (0.2 ms)
+    0.056 s  MPSSESession.loopback_bits(1, 5) -> 1 (0.1 ms)
+    0.056 s  MPSSESession.loopback_bits(5, 5) -> 5 (1.2 ms)
+    0.057 s  MPSSESession.loopback_bits(31, 5) -> 31 (0.2 ms)
+    0.058 s  MPSSESession.loopback_bits(0, 6) -> 0 (0.8 ms)
+    0.058 s  MPSSESession.loopback_bits(1, 6) -> 1 (0.2 ms)
+    0.059 s  MPSSESession.loopback_bits(37, 6) -> 37 (1.1 ms)
+    0.060 s  MPSSESession.loopback_bits(63, 6) -> 63 (1.7 ms)
+    0.062 s  MPSSESession.loopback_bits(0, 7) -> 0 (0.1 ms)
+    0.062 s  MPSSESession.loopback_bits(1, 7) -> 1 (0.7 ms)
+    0.063 s  MPSSESession.loopback_bits(37, 7) -> 37 (0.3 ms)
+    0.063 s  MPSSESession.loopback_bits(127, 7) -> 127 (0.2 ms)
+    0.063 s  MPSSESession.loopback_bits(0, 8) -> 0 (0.4 ms)
+    0.064 s  MPSSESession.loopback_bits(1, 8) -> 1 (1.1 ms)
+    0.065 s  MPSSESession.loopback_bits(165, 8) -> 165 (0.2 ms)
+    0.065 s  MPSSESession.loopback_bits(255, 8) -> 255 (0.2 ms)
+    0.065 s  step: PASS FT2232H A
+    0.066 s  MockFTDIController.session('FT2232H B') -> did not end (0.1 ms)
+    0.116 s  MPSSESession.loopback_bits(0, 1) -> 0 (0.1 ms)
+    0.117 s  MPSSESession.loopback_bits(1, 1) -> 1 (1.7 ms)
+    0.118 s  MPSSESession.loopback_bits(0, 2) -> 0 (0.1 ms)
+    0.118 s  MPSSESession.loopback_bits(1, 2) -> 1 (0.9 ms)
+    0.119 s  MPSSESession.loopback_bits(3, 2) -> 3 (0.1 ms)
+    0.119 s  MPSSESession.loopback_bits(0, 3) -> 0 (0.8 ms)
+    0.120 s  MPSSESession.loopback_bits(1, 3) -> 1 (0.5 ms)
+    0.121 s  MPSSESession.loopback_bits(5, 3) -> 5 (0.5 ms)
+    0.121 s  MPSSESession.loopback_bits(7, 3) -> 7 (0.4 ms)
+    0.122 s  MPSSESession.loopback_bits(0, 4) -> 0 (0.3 ms)
+    0.122 s  MPSSESession.loopback_bits(1, 4) -> 1 (0.5 ms)
+    0.122 s  MPSSESession.loopback_bits(5, 4) -> 5 (0.2 ms)
+    0.123 s  MPSSESession.loopback_bits(15, 4) -> 15 (0.4 ms)
+    0.123 s  MPSSESession.loopback_bits(0, 5) -> 0 (0.3 ms)
+    0.123 s  MPSSESession.loopback_bits(1, 5) -> 1 (0.1 ms)
+    0.123 s  MPSSESession.loopback_bits(5, 5) -> 5 (0.1 ms)
+    0.124 s  MPSSESession.loopback_bits(31, 5) -> 31 (0.1 ms)
+    0.124 s  MPSSESession.loopback_bits(0, 6) -> 0 (0.4 ms)
+    0.124 s  MPSSESession.loopback_bits(1, 6) -> 1 (0.2 ms)
+    0.124 s  MPSSESession.loopback_bits(37, 6) -> 37 (0.9 ms)
+    0.125 s  MPSSESession.loopback_bits(63, 6) -> 63 (1.5 ms)
+    0.127 s  MPSSESession.loopback_bits(0, 7) -> 0 (0.4 ms)
+    0.127 s  MPSSESession.loopback_bits(1, 7) -> 1 (0.6 ms)
+    0.128 s  MPSSESession.loopback_bits(37, 7) -> 37 (0.4 ms)
+    0.128 s  MPSSESession.loopback_bits(127, 7) -> 127 (0.4 ms)
+    0.129 s  MPSSESession.loopback_bits(0, 8) -> 0 (0.2 ms)
+    0.129 s  MPSSESession.loopback_bits(1, 8) -> 1 (0.5 ms)
+    0.129 s  MPSSESession.loopback_bits(165, 8) -> 165 (0.7 ms)
+    0.130 s  MPSSESession.loopback_bits(255, 8) -> 255 (0.2 ms)
+    0.130 s  step: PASS FT2232H B
+    0.131 s  MockFTDIController.disconnect() (0.0 ms)

@@ -1,0 +1,43 @@
+{
+  "run_id": "20261230-072707-CT-FTDI-all",
+  "server": "Server-JH",
+  "test_id": "CT-FTDI-017",
+  "status": "PASS",
+  "mode": "mock",
+  "seconds": 0.071,
+  "category": "communication",
+  "fixture_id": "FIXTURE-033",
+  "ended": "2026-12-30T07:27:12+09:00",
+  "interfaces": [],
+  "equipments": [
+    "FT2232H"
+  ],
+  "tools": [],
+  "metrics": {
+    "rounds": 5
+  },
+  "statistics": {},
+  "sub_tests": [
+    {
+      "name": "Round 1",
+      "status": "PASS"
+    },
+    {
+      "name": "Round 2",
+      "status": "PASS"
+    },
+    {
+      "name": "Round 3",
+      "status": "PASS"
+    },
+    {
+      "name": "Round 4",
+      "status": "PASS"
+    },
+    {
+      "name": "Round 5",
+      "status": "PASS"
+    }
+  ],
+  "log": "run-001-test-CT-FTDI-017.log"
+}
