@@ -3,6 +3,7 @@
 A pipeline connects **at least two steps**, runs them one after another, and reports the result. Repeating it is an option.
 One test, also repeated, is not a pipeline: the AI agent uses `run_test` for it.
 
+[`SKILL.md`](SKILL.md) says how to make one, with a template for each file. AI agents follow it, so all pipelines look the same.
 Each pipeline has its own folder, so that everyone can manage it separately:
 
 ```text
@@ -10,6 +11,7 @@ pipeline_runner/
 ├── ci_cd_ids.toml         # every CI_ID and CD_ID: what is built, and onto which board it goes
 ├── hw_ids.toml            # every HW_ID: the versions of the designs, and their tests
 ├── pipeline_runner.toml   # settings for all pipelines: where the tools are, where to report
+├── SKILL.md               # how to make a pipeline
 ├── *.py                   # source that runs them, only in the repository
 └── PL-A/
     ├── PL-A.toml          # settings of this pipeline: board, firmware

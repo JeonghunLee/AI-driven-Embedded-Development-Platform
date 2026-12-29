@@ -796,6 +796,7 @@ The rules for all agents are in `AGENTS.md`. Claude Code loads it through `CLAUD
 │   │   ├── SKILL.md           # skill for AI agents: how to make these files
 │   │   └── examples/          # complete settings for typical servers, one folder for each
 │   ├── pipeline_runner/       # settings for all pipelines, and one folder for each pipeline
+│   │   ├── SKILL.md           # skill for AI agents: how to make a pipeline
 │   │   └── PL-<name>/         # PL-<name>.toml: settings; PL-<name>.sh: steps; README.md
 │   ├── tools/                 # only tools: programs of the server, such as FastHenry, KiCad libraries, and Pandoc
 │   ├── pytest/                # tests of the boards

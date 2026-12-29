@@ -82,15 +82,16 @@ There are four roles. The Local LLM has its own; the user gives each AI Agent on
 
 ## Skills
 
-A skill is a file `SKILL.md`: the steps and rules for one kind of work. It starts with its `name` and a `description` that says when to use it. **Claude Code and Codex both read the whole `SKILL.md` before they start such work**, and follow it.
+A skill is a file `SKILL.md`: the steps and rules for one kind of work. It starts with its `name` and a `description` that says when to use it. **Claude Code and Codex both read the whole `SKILL.md` before they start such work**, and follow it. New files are made from its templates, so that all of them have the same format; never invent another one.
 
 | Skill | Read it before you | File |
 | :--- | :--- | :--- |
 | `make-configs`: how to make the settings files | make or change a file in `mcp/configs/`: for a board, a debug probe, an instrument, or the server | `mcp/configs/SKILL.md`; on a server `~/workspace/mcp/configs/SKILL.md` |
+| `make-pipeline`: how to make a pipeline, always in the same format | make or change a folder `PL-<name>` in `mcp/pipeline_runner/`: settings, steps, IDs, or README | `mcp/pipeline_runner/SKILL.md`; on a server `~/workspace/mcp/pipeline_runner/SKILL.md` |
 
 - The text is only in the folder that it describes. `.claude/skills/<name>/SKILL.md` for Claude Code and `.agents/skills/<name>/SKILL.md` for Codex have the same `name` and `description`, and lead to it. If your agent does not list the skill, open the file in the table.
-- A new skill needs these three files and a line in this table. Do not write a `README.md` with the same content next to it.
-- When a setting, an example, or `lnxdev-cli config` changes, update the skill with it.
+- Every `SKILL.md` is in this table; `scripts/check_docs.py` reports a missing one. A new skill needs these three files and a line here. Do not write a `README.md` with the same content next to it.
+- When a setting, an example, or `lnxdev-cli config` changes, update `make-configs` with it; when the format of a pipeline changes, `make-pipeline`.
 
 ## Documentation
 
@@ -175,6 +176,7 @@ The projects for the target boards are in `target_projects/`, one folder for eac
 │   │   ├── SKILL.md           # skill for AI agents: how to make these files
 │   │   └── examples/          # complete settings for typical servers, one folder for each
 │   ├── pipeline_runner/       # settings for all pipelines, and one folder for each pipeline
+│   │   ├── SKILL.md           # skill for AI agents: how to make a pipeline
 │   │   └── PL-<name>/         # PL-<name>.toml: settings; PL-<name>.sh: steps; README.md
 │   ├── tools/                 # only tools: programs of the server, such as FastHenry, KiCad libraries, and Pandoc
 │   ├── pytest/                # tests of the boards

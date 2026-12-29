@@ -41,6 +41,7 @@ AI-driven-Embedded-Development-Platform/
 │   │   └── examples/                # complete settings for typical servers, one folder for each, such as BD-ESP32/
 │   ├── main_mcp/                    # source of the Main MCP; server.py defines all MCP tools
 │   ├── pipeline_runner/             # source that runs pipelines without MCP; hw_ids.toml and ci_cd_ids.toml define IDs
+│   │   ├── SKILL.md                 # skill for AI agents: how to make a pipeline
 │   │   └── PL-<name>/               # one pipeline: PL-<name>.toml, PL-<name>.sh, README.md
 │   ├── pytest/                      # tests of the boards; tests.toml: instruments, groups, and time limit
 │   │   ├── fixtures/                # combinations of interfaces and instruments
@@ -75,9 +76,9 @@ AI-driven-Embedded-Development-Platform/
 │   ├── extensions.json              # the extensions that VS Code offers on your PC
 │   └── tasks.json                   # VS Code Tasks, such as Setup-2: Install on Server
 ├── .claude/
-│   └── skills/make-configs/         # lets Claude Code find mcp/configs/SKILL.md
+│   └── skills/                      # make-configs/ and make-pipeline/: let Claude Code find the SKILL.md in mcp/configs and mcp/pipeline_runner
 ├── .agents/
-│   └── skills/make-configs/         # the same for Codex
+│   └── skills/                      # the same for Codex
 ├── .codex/
 │   └── config.toml                  # connects Codex with lnxdev and the GitHub MCP, through SSH
 ├── AGENTS.md                        # rules for all AI agents

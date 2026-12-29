@@ -294,7 +294,7 @@ def test_results_in_the_documentation(remote, tmp_path, monkeypatch):
     titles = ["Results", "Operating System", "Settings", "Setup Target Board", "Setup Equipment", "Supported CT_IDs and DV_IDs"]
     assert re.findall(r"^## (.+)$", page, re.MULTILINE)[:6] == titles
     assert "## Installed Programs" in page and "## Latest Results" not in page
-    tabs = re.findall(r'^=== "(.+)"$', page, re.MULTILINE)
+    tabs = re.findall(r'^=== "(.+)"$', page.split("## Operating System")[0], re.MULTILINE)
     assert tabs == ["Pipeline Results", "CI/CD Results", "CT Results", "Patch Results", "Hardware Results"]
     first = page.split('=== "CI/CD Results"')[0]
     assert "**1 jobs**" not in first and "**2 jobs**: 1 passed, 1 failed." in first and "    All jobs, with their logs: [Pipeline Results](../pipeline-results.md)" in first

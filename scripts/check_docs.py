@@ -186,6 +186,7 @@ def steps_of_the_pipelines() -> list[str]:
         board = tomllib.loads(script.with_suffix(".toml").read_text(encoding="utf-8")).get("device")
         where = script.parent.relative_to(ROOT).as_posix() + "/README.md:"
         found += [f"{where} the steps are {', '.join(steps)}"] if rows != steps else []
+        found += [f"{where} the format of SKILL.md needs: {part}" for part in (f"# {script.stem}\n", f"Ask the AI agent to run `{script.stem}`", "## Steps\n\nBoard: ", "| Step | What it does | ID |") if part not in page]
         found += [f"{where} the ID {name} is missing" for name in sorted(ids) if f"`{name}`" not in page]
         found += [f"{where} the board {board} is missing"] if board and f"`{board}`" not in page else []
     return found
@@ -207,6 +208,8 @@ def problems() -> list[str]:
     listed = set(re.findall(r"^\|[^|]*\| `([a-z_]+)` \|", read("docs/tools/overview.md"), re.MULTILINE))
     found += [f"docs/tools/overview.md: the tool {name} is missing" for name in sorted(tools() - listed)]
     found += [f"docs/tools/overview.md: the tool {name} does not exist" for name in sorted(listed - tools())]
+    rules = read("AGENTS.md")  # agents only follow a skill that is named there
+    found += [f"AGENTS.md: the skill {path} is missing in the table of Skills" for skill in sorted((ROOT / "mcp").rglob("SKILL.md")) if f"| `{(path := skill.relative_to(ROOT).as_posix())}`" not in rules]
     names = read("docs/specification/cli-commands.md")
     return found + missing() + options() + specification() + ids_and_counts() + lists_of_the_source() + steps_of_the_pipelines() + pictures_and_examples() + [f"docs/specification/cli-commands.md: the command {name} is missing" for name in sorted(commands) if f"`{name}" not in names]
 

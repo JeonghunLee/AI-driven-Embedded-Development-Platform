@@ -59,7 +59,7 @@ def test_install_and_update(install):
         "pytest.test_equipments.ftdi.toml", "pytest.test_equipments.power_supply.toml", "pytest.test_equipments.saleae.toml",
         "pytest.test_equipments.wifi_sniffer.toml", "examples",
     }
-    assert (workspace / "mcp/configs/examples/BD-ESP32/devices.toml").is_file() and (workspace / "mcp/pipeline_runner/PL-C-Check/src/ring.c").is_file()
+    assert (workspace / "mcp/pipeline_runner/SKILL.md").is_file() and (workspace / "mcp/configs/examples/BD-ESP32/devices.toml").is_file() and (workspace / "mcp/pipeline_runner/PL-C-Check/src/ring.c").is_file()
 
     def pipelines():
         command = [home / ".local/bin/lnxdev-cli", "list"]
@@ -144,14 +144,15 @@ def test_wrong_target(install):
     assert run("other").returncode == 9
 
 
-def test_agents_find_the_skill_of_the_settings():
+@pytest.mark.parametrize(("name", "path"), [("make-configs", "mcp/configs/SKILL.md"), ("make-pipeline", "mcp/pipeline_runner/SKILL.md")])
+def test_agents_find_the_skills(name, path):
     root = Path(__file__).parents[2]
-    head = (root / "mcp/configs/SKILL.md").read_text(encoding="utf-8").split("---\n")[1]
-    assert "name: make-configs\n" in head and "description: " in head
+    head = (root / path).read_text(encoding="utf-8").split("---\n")[1]
+    assert f"name: {name}\n" in head and "description: " in head
     for folder in (".claude", ".agents"):
-        text = (root / folder / "skills/make-configs/SKILL.md").read_text(encoding="utf-8")
-        assert text.split("---\n")[1] == head and "`mcp/configs/SKILL.md`" in text
-    assert "| `make-configs`: " in (root / "AGENTS.md").read_text(encoding="utf-8")
+        text = (root / folder / "skills" / name / "SKILL.md").read_text(encoding="utf-8")
+        assert text.split("---\n")[1] == head and f"`{path}`" in text
+    assert f"| `{name}`: " in (root / "AGENTS.md").read_text(encoding="utf-8")
 
 
 def test_the_tools_are_part_of_the_installation(install):
