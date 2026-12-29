@@ -1,0 +1,3 @@
+2026-12-30 08:50:07  lnxdev-0f40c220593d  jeonghunlee/esp32-build:6.1.1 (5930de80d1db)  idf.py --version  passed, 6.4 s
+2026-12-30 08:50:13  lnxdev-71a8607de4aa  jeonghunlee/esp32-build:6.1.1 (5930de80d1db)  bash -c 'grep -qs "$([ -n "$IDF_PATH" ] && echo "$IDF_PATH" || echo ~/workspace/target_tools/esp-idf)" build-s3/CMakeCache.txt || rm -rf build-s3; for file in sdkconfig.defaults sdkconfig.defaults.esp32s3; do [ b
+2026-12-30 08:50:16  lnxdev-d5dc62d56959  jeonghunlee/esp32-build:6.1.1 (5930de80d1db)  idf.py -B build-s3 -D SDKCONFIG=build-s3/sdkconfig build  passed, 3.6 s

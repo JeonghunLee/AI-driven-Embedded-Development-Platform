@@ -1,0 +1,8 @@
+..                                                                       [100%]
+PASS CT-ESP32-003 HIL
+  reset_reason 4
+  functions crash_here < run_test < echo < vPortTaskWrapper
+PASS CT-ESP32-004 HIL
+  reset_reason 5
+  functions hang_here < run_test < echo < vPortTaskWrapper
+2 passed in 2.47s

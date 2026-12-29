@@ -1,8 +1,8 @@
 {
   "server": "Server-JH",
   "former_names": "",
-  "version": "v0.26.0",
-  "updated": "2026-12-30 08:08",
+  "version": "v0.26.0 + 8 commits (b5c880bb)",
+  "updated": "2026-12-30 08:50",
   "system": [
     [
       "OS",
@@ -44,7 +44,7 @@
   "software": [
     [
       "Version of this software",
-      "v0.26.0"
+      "v0.26.0 + 8 commits (b5c880bb)"
     ],
     [
       "Tests from GitHub issues",
@@ -386,14 +386,14 @@
   "interfaces": [
     [
       "Virtual UART and GDB",
-      "BD-Sim-1",
+      "BD-Sim_1",
       "QEMU",
       "qemu-mps2-an385",
       "No hardware needed"
     ],
     [
       "Virtual UART and GDB",
-      "BD-Sim-ESP32",
+      "BD-Sim_ESP32",
       "QEMU",
       "qemu-esp32",
       "No hardware needed"
@@ -414,21 +414,21 @@
     ],
     [
       "USB-UART",
-      "BD-ESP32-S3",
+      "BD-ESP32_S3",
       "cp210x",
       "115200 baud",
       "Connected"
     ],
     [
       "USB-JTAG or SWD",
-      "BD-ESP32-S3",
+      "BD-ESP32_S3",
       "cp210x",
       "OpenOCD",
       "Connected"
     ],
     [
       "Virtual UART and GDB",
-      "BD-Sim-Linux",
+      "BD-Sim_Linux",
       "QEMU",
       "qemu-arm64-linux",
       "No hardware needed"
@@ -438,7 +438,7 @@
     [
       "cp210x",
       "CP2102N on the ESP32-S3-DevKitC-1",
-      "BD-ESP32-S3",
+      "BD-ESP32_S3",
       "10c4:ea60",
       "A: uart",
       "Connected"
@@ -462,7 +462,7 @@
     [
       "mock",
       "Simulated power supply, logic analyzer, oscilloscope, digital pins, and multimeter",
-      "BD-Sim-ESP32",
+      "BD-Sim_ESP32",
       "-",
       "-",
       "No hardware needed"
@@ -478,8 +478,8 @@
     [
       "Tests From GitHub Issues",
       "pipelines",
-      "PL-server-check, PL-hello, PL-Sim-ESP32, CI-HELLO-001, CD-HELLO-001, CI-C-001, CI-ESP32-001, CD-ESP32-001, CI-ESP32-002, CD-ESP32-002, PL-ESP32-Full, PL-ESP32-Check, PL-ESP32-Profile, PL-ESP32-Crash, PL-ESP32-Radio, PL-ESP32-S3",
-      "The only pipelines that an issue can start, besides PL-PCB-Check, PL-PCB-AM62A7, PL-PCB-ESP32S3, and PL-FPGA-Check, which only read files"
+      "PL-Server-Check-001, PL-Sim_1-CI-CD-CT-MULTI-Hello-001, PL-Sim_ESP32-CI-CD-CT-MULTI-Debug-001, CI-HELLO-001, CD-HELLO-001, CI-C-001, CI-ESP32-001, CD-ESP32-001, CI-ESP32-002, CD-ESP32-002, PL-ESP32-CI-CD-CT-MULTI-Full-001, PL-ESP32-CT-MULTI-Check-001, PL-ESP32-CT-MULTI-Profile-001, PL-ESP32-CT-ESP32-Crash-001, PL-ESP32-CT-MULTI-Radio-001, PL-ESP32_S3-CI-CD-CT-MULTI-Full-001",
+      "The only pipelines that an issue can start, besides PL-Filter-DV-MULTI-Design-001, PL-AM62A7_Custom-DV-MULTI-Design-001, PL-ESP32_S3_Custom-DV-MULTI-Design-001, and PL-FPGA-DV-RTL-Logic-001, which only read files"
     ],
     [
       "Tests From GitHub Issues",
@@ -596,25 +596,25 @@
       "What AI agents can use on GitHub"
     ],
     [
-      "Board: BD-Sim-1",
+      "Board: BD-Sim_1",
       "target",
       "qemu-mps2-an385",
       "Virtual with QEMU, or real"
     ],
     [
-      "Board: BD-Sim-1",
+      "Board: BD-Sim_1",
       "equipments",
       "none",
       "Connected through these; they are locked together"
     ],
     [
-      "Board: BD-Sim-ESP32",
+      "Board: BD-Sim_ESP32",
       "target",
       "qemu-esp32",
       "Virtual with QEMU, or real"
     ],
     [
-      "Board: BD-Sim-ESP32",
+      "Board: BD-Sim_ESP32",
       "equipments",
       "mock",
       "Connected through these; they are locked together"
@@ -638,31 +638,31 @@
       "Speed of the UART"
     ],
     [
-      "Board: BD-ESP32-S3",
+      "Board: BD-ESP32_S3",
       "target",
       "real board",
       "Virtual with QEMU, or real"
     ],
     [
-      "Board: BD-ESP32-S3",
+      "Board: BD-ESP32_S3",
       "equipments",
       "cp210x",
       "Connected through these; they are locked together"
     ],
     [
-      "Board: BD-ESP32-S3",
+      "Board: BD-ESP32_S3",
       "baudrate",
       "115200",
       "Speed of the UART"
     ],
     [
-      "Board: BD-Sim-Linux",
+      "Board: BD-Sim_Linux",
       "target",
       "qemu-arm64-linux",
       "Virtual with QEMU, or real"
     ],
     [
-      "Board: BD-Sim-Linux",
+      "Board: BD-Sim_Linux",
       "equipments",
       "none",
       "Connected through these; they are locked together"
@@ -1312,38 +1312,38 @@
       "Not implemented yet"
     ],
     [
-      "CT-TOOL-001",
-      "Count with strace what the test asks the kernel for while it talks to the UART",
-      "Yes",
-      "Yes"
-    ],
-    [
-      "CT-TOOL-002",
-      "Measure with vmstat how busy the server is while the test talks to the UART",
-      "Yes",
-      "Yes"
-    ],
-    [
-      "CT-TOOL-003",
-      "A C program talks to the UART under memcheck: no memory error, and a leak made on purpose is found",
-      "Yes",
-      "Yes"
-    ],
-    [
-      "CT-TOOL-004",
-      "A C program with two threads talks to the UART under helgrind: a race made on purpose is found",
-      "Yes",
-      "Yes"
-    ],
-    [
-      "CT-TOOL-005",
+      "CT-TOOL-GDB-001",
       "A C program crashes on purpose after it has used the UART, and gdb names the function",
       "Yes",
       "Yes"
     ],
     [
-      "CT-TOOL-006",
+      "CT-TOOL-HELGRIND-001",
+      "A C program with two threads talks to the UART under helgrind: a race made on purpose is found",
+      "Yes",
+      "Yes"
+    ],
+    [
+      "CT-TOOL-LTRACE-001",
       "Count with ltrace the library functions that a C program calls while it talks to the UART",
+      "Yes",
+      "Yes"
+    ],
+    [
+      "CT-TOOL-MEMCHECK-001",
+      "A C program talks to the UART under memcheck: no memory error, and a leak made on purpose is found",
+      "Yes",
+      "Yes"
+    ],
+    [
+      "CT-TOOL-STRACE-001",
+      "Count with strace what the test asks the kernel for while it talks to the UART",
+      "Yes",
+      "Yes"
+    ],
+    [
+      "CT-TOOL-VMSTAT-001",
+      "Measure with vmstat how busy the server is while the test talks to the UART",
       "Yes",
       "Yes"
     ],
@@ -1593,43 +1593,43 @@
       "CD-ESP32-001",
       "BD-ESP32",
       "Yes, after approval",
-      "Yes"
+      "No"
     ],
     [
       "CD-ESP32-002",
-      "BD-Sim-ESP32",
+      "BD-Sim_ESP32",
       "Yes",
-      "Yes"
+      "No"
     ],
     [
       "CD-ESP32S3-001",
-      "BD-ESP32-S3",
+      "BD-ESP32_S3",
       "Yes, after approval",
       "No"
     ],
     [
       "CD-HELLO-001",
-      "BD-Sim-1",
+      "BD-Sim_1",
       "Yes",
-      "Yes"
+      "No"
     ],
     [
       "CI-C-001",
       "none",
       "Yes",
-      "Yes"
+      "No"
     ],
     [
       "CI-ESP32-001",
       "none",
       "Yes",
-      "Yes"
+      "No"
     ],
     [
       "CI-ESP32-002",
       "none",
       "Yes",
-      "Yes"
+      "No"
     ],
     [
       "CI-ESP32S3-001",
@@ -1641,151 +1641,151 @@
       "CI-HELLO-001",
       "none",
       "Yes",
+      "No"
+    ],
+    [
+      "PL-AM62A7_Custom-DV-MULTI-Design-001",
+      "none",
+      "Yes",
       "Yes"
     ],
     [
-      "PL-C-Check",
-      "none",
-      "Yes",
-      "No"
-    ],
-    [
-      "PL-C-Profile",
-      "none",
-      "Yes",
-      "No"
-    ],
-    [
-      "PL-Crash-Report",
-      "BD-Sim-1",
-      "Yes",
-      "No"
-    ],
-    [
-      "PL-ESP32",
+      "PL-ESP32-CI-CD-CT-MULTI-Debug-001",
       "BD-ESP32",
       "Yes, after approval",
       "No"
     ],
     [
-      "PL-ESP32-Check",
+      "PL-ESP32-CI-CD-CT-MULTI-Full-001",
       "BD-ESP32",
       "Yes, after approval",
       "Yes"
     ],
     [
-      "PL-ESP32-Crash",
+      "PL-ESP32-CT-ESP32-Crash-001",
       "BD-ESP32",
       "Yes, after approval",
       "Yes"
     ],
     [
-      "PL-ESP32-Full",
+      "PL-ESP32-CT-MULTI-Check-001",
       "BD-ESP32",
       "Yes, after approval",
       "Yes"
     ],
     [
-      "PL-ESP32-Profile",
+      "PL-ESP32-CT-MULTI-Profile-001",
       "BD-ESP32",
       "Yes, after approval",
       "Yes"
     ],
     [
-      "PL-ESP32-Radio",
+      "PL-ESP32-CT-MULTI-Radio-001",
       "BD-ESP32",
       "Yes, after approval",
       "Yes"
     ],
     [
-      "PL-ESP32-S3",
-      "BD-ESP32-S3",
+      "PL-ESP32_S3-CI-CD-CT-MULTI-Full-001",
+      "BD-ESP32_S3",
       "Yes, after approval",
       "Yes"
     ],
     [
-      "PL-FPGA-Check",
+      "PL-ESP32_S3_Custom-DV-MULTI-Design-001",
       "none",
       "Yes",
       "Yes"
     ],
     [
-      "PL-Firmware-Size",
-      "none",
-      "Yes",
-      "No"
-    ],
-    [
-      "PL-Mock-Tests",
-      "none",
-      "Yes",
-      "No"
-    ],
-    [
-      "PL-Network-Speed",
-      "none",
-      "Yes",
-      "No"
-    ],
-    [
-      "PL-PCB-AM62A7",
+      "PL-FPGA-DV-RTL-Logic-001",
       "none",
       "Yes",
       "Yes"
     ],
     [
-      "PL-PCB-Check",
+      "PL-Filter-DV-MULTI-Design-001",
       "none",
       "Yes",
       "Yes"
     ],
     [
-      "PL-PCB-ESP32S3",
-      "none",
-      "Yes",
-      "Yes"
-    ],
-    [
-      "PL-Sim-ESP32",
-      "BD-Sim-ESP32",
-      "Yes",
-      "Yes"
-    ],
-    [
-      "PL-Sim-ESP32-Full",
-      "BD-Sim-ESP32",
-      "Yes",
-      "No"
-    ],
-    [
-      "PL-Sim-Linux",
-      "BD-Sim-Linux",
-      "Yes",
-      "No"
-    ],
-    [
-      "PL-Thermal-Check",
+      "PL-NoBoard-CI-CT-MULTI-Check-001",
       "none",
       "Yes",
       "No"
     ],
     [
-      "PL-UART-Stress",
-      "BD-Sim-1",
+      "PL-NoBoard-CI-CT-MULTI-Profile-001",
+      "none",
       "Yes",
       "No"
     ],
     [
-      "PL-hello",
-      "BD-Sim-1",
+      "PL-NoBoard-CI-Size-001",
+      "none",
+      "Yes",
+      "No"
+    ],
+    [
+      "PL-NoBoard-CT-MULTI-Mock-001",
+      "none",
+      "Yes",
+      "No"
+    ],
+    [
+      "PL-NoBoard-CT-MULTI-Network-001",
+      "none",
+      "Yes",
+      "No"
+    ],
+    [
+      "PL-NoBoard-CT-THERMAL-Check-001",
+      "none",
+      "Yes",
+      "No"
+    ],
+    [
+      "PL-Server-Check-001",
+      "none",
       "Yes",
       "Yes"
     ],
     [
-      "PL-server-check",
-      "none",
+      "PL-Sim_1-CI-CD-CT-GDB-Crash-001",
+      "BD-Sim_1",
+      "Yes",
+      "No"
+    ],
+    [
+      "PL-Sim_1-CI-CD-CT-MULTI-Hello-001",
+      "BD-Sim_1",
       "Yes",
       "Yes"
+    ],
+    [
+      "PL-Sim_1-CI-CD-CT-UART-Stress-001",
+      "BD-Sim_1",
+      "Yes",
+      "No"
+    ],
+    [
+      "PL-Sim_ESP32-CI-CD-CT-MULTI-Debug-001",
+      "BD-Sim_ESP32",
+      "Yes",
+      "Yes"
+    ],
+    [
+      "PL-Sim_ESP32-CI-CD-CT-UART-Full-001",
+      "BD-Sim_ESP32",
+      "Yes",
+      "No"
+    ],
+    [
+      "PL-Sim_Linux-CD-CT-UART-Boot-001",
+      "BD-Sim_Linux",
+      "Yes",
+      "No"
     ]
   ]
 }

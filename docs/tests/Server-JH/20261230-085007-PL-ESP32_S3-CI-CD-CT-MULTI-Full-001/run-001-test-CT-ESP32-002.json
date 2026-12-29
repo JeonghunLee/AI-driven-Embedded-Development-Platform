@@ -1,0 +1,34 @@
+{
+  "run_id": "20261230-085007-PL-ESP32_S3-CI-CD-CT-MULTI-Full-001",
+  "server": "Server-JH",
+  "test_id": "CT-ESP32-002",
+  "status": "PASS",
+  "mode": "hil",
+  "seconds": 5.282,
+  "category": "communication",
+  "fixture_id": "FIXTURE-020",
+  "ended": "2026-12-30T08:50:40+09:00",
+  "interfaces": [
+    "USB-UART"
+  ],
+  "equipments": [],
+  "tools": [
+    "Backtrace"
+  ],
+  "metrics": {
+    "networks": 15,
+    "strongest_dbm": -36
+  },
+  "statistics": {},
+  "sub_tests": [
+    {
+      "name": "The radio starts",
+      "status": "PASS"
+    },
+    {
+      "name": "At least one network is received",
+      "status": "PASS"
+    }
+  ],
+  "log": "run-001-test-CT-ESP32-002.log"
+}

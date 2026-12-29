@@ -1,0 +1,10 @@
+BD-ESP32_S3 is running ~/workspace/result/BD-ESP32_S3/builds/CI-ESP32S3-001/build-08e68db9/build-s3/esp32_test.elf.
+Chip: esp32s3
+Flash: 8MB, mode dio, 80m
+Address 0x0: bootloader/bootloader.bin
+Address 0x8000: partition_table/partition-table.bin
+Address 0x10000: esp32_test.bin
+Toolchain: ESP-IDF 6.1.1
+Docker image: jeonghunlee/esp32-build:6.1.1
+Program: idf.py: ESP-IDF v6.1.1
+Variable: IDF_TARGET=esp32s3

@@ -8,8 +8,8 @@ The settings of Server-JH, without private values. After a new installation, `ln
 
 | File | What |
 |---|---|
-| [BD-ESP32-S3.cfg](docs/tests/Server-JH/settings/BD-ESP32-S3.cfg) | OpenOCD, for a board |
 | [BD-ESP32.cfg](docs/tests/Server-JH/settings/BD-ESP32.cfg) | OpenOCD, for a board |
+| [BD-ESP32_S3.cfg](docs/tests/Server-JH/settings/BD-ESP32_S3.cfg) | OpenOCD, for a board |
 | [server.toml](docs/tests/Server-JH/settings/server.toml) | The server itself: folders, local LLM, issues, DB Branch |
 | [target_boards.toml](docs/tests/Server-JH/settings/target_boards.toml) | Boards |
 | [test_equipments.cp210x.toml](docs/tests/Server-JH/settings/test_equipments.cp210x.toml) | Instruments |
@@ -27,13 +27,14 @@ The versions before. Only the files of `mcp/configs` are kept, because the pipel
 
 | Version | Used until | Take it |
 |---|---|---|
-| 2 | [20261230-074141](docs/tests/Server-JH/settings-history/20261230-074141) | `lnxdev-cli config --restore Server-JH --version 2 --write` |
-| 3 | [20261230-060312](docs/tests/Server-JH/settings-history/20261230-060312) | `lnxdev-cli config --restore Server-JH --version 3 --write` |
+| 2 | [20261230-085054](docs/tests/Server-JH/settings-history/20261230-085054) | `lnxdev-cli config --restore Server-JH --version 2 --write` |
+| 3 | [20261230-074141](docs/tests/Server-JH/settings-history/20261230-074141) | `lnxdev-cli config --restore Server-JH --version 3 --write` |
 
 ## Results
 
 | Job | Server | CT_ID or DV_ID | Test Pipeline | Board | Result | Failed runs |
 |---|---|---|---|---|---|---|
+| [20261230-085007-PL-ESP32_S3-CI-CD-CT-MULTI-Full-001](docs/tests/Server-JH/20261230-085007-PL-ESP32_S3-CI-CD-CT-MULTI-Full-001.md) | Server-JH | - | PL-ESP32_S3-CI-CD-CT-MULTI-Full-001 | HIL BD-ESP32_S3 | **passed** | 0 of 1 |
 | [20261230-080749-CI-ESP32-001-CD-ESP32-001](docs/tests/Server-JH/20261230-080749-CI-ESP32-001-CD-ESP32-001.md) | Server-JH | - | CI-ESP32-001-CD-ESP32-001 | HIL BD-ESP32 | **passed** | 0 of 1 |
 | [20261230-080139-CT-JTAG-all](docs/tests/Server-JH/20261230-080139-CT-JTAG-all.md) | Server-JH | CT-JTAG-* | - | HIL BD-ESP32 | **passed** | 0 of 10 |
 | [20261230-080120-PL-ESP32-Check](docs/tests/Server-JH/20261230-080120-PL-ESP32-Check.md) | Server-JH | - | PL-ESP32-Check | HIL BD-ESP32 | **passed** | 0 of 1 |
@@ -133,6 +134,5 @@ The versions before. Only the files of `mcp/configs` are kept, because the pipel
 | [20261230-055526-CT-BRIDGE-all](docs/tests/Server-JH/20261230-055526-CT-BRIDGE-all.md) | Server-JH | CT-BRIDGE-* | - | MOCK | **passed** | 0 of 1 |
 | [20261230-055526-CT-BENCH-all](docs/tests/Server-JH/20261230-055526-CT-BENCH-all.md) | Server-JH | CT-BENCH-* | - | MOCK | **passed** | 0 of 1 |
 | [20261230-055209-CT-UART-003](docs/tests/Server-JH/20261230-055209-CT-UART-003.md) | Server-JH | CT-UART-003 | - | HIL BD-ESP32 | **passed** | 0 of 1 |
-| [20261230-055112-PL-ESP32-Profile](docs/tests/Server-JH/20261230-055112-PL-ESP32-Profile.md) | Server-JH | - | PL-ESP32-Profile | HIL BD-ESP32 | **passed** | 0 of 1 |
 
-The latest 100 of 609 reports. All are in `docs/tests`.
+The latest 100 of 610 reports. All are in `docs/tests`.
