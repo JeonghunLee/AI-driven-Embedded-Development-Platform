@@ -122,48 +122,67 @@ flowchart LR
 ```mermaid
 ---
 config:
-  layout: elk
   flowchart:
     curve: step
 ---
 flowchart TB
     R["RUN_ID <br/> one start: when, and what"]
-    subgraph WHAT["WHAT RAN"]
-        P["PIPELINE_ID, PL- <br/> all steps"]
-        CI["CI_ID, CI- <br/> build"]
-        CD["CD_ID, CD- <br/> flash"]
-        CT["CT_ID, CT- <br/> test of the board"]
+    subgraph ALONE[" "]
+        CI["CI_ID, CI- <br/> build, <br/> started alone"]
+        CD["CD_ID, CD- <br/> flash, <br/> started alone"]
+        CT["CT_ID, CT- <br/> test of the board, <br/> started alone"]
     end
-    subgraph ON["ON WHAT"]
+    subgraph PIPE[" "]
+        P["PIPELINE_ID, PL- <br/> all steps, one <br/> after another"]
+        PCI["CI_ID <br/> step 1: build"]
+        PCD["CD_ID <br/> step 2: flash"]
+        PCT["CT_ID <br/> step 3: test"]
+        P --> PCI
+        P --> PCD
+        P --> PCT
+    end
+    subgraph ON[" "]
         B["BOARD_ID, BD- <br/> the whole board"]
-        H["HW_ID, HW- <br/> one design in it: PCB, <br/> module, FPGA logic"]
-        D["DV_ID, DV- <br/> check of this design: <br/> rules, simulation"]
+        H["HW_ID, HW- <br/> one design in it"]
+        D["DV_ID, DV- <br/> check of this design"]
         B --> H --> D
     end
-    R ==> P & CI & CD & CT & B
+    R ==> CI
+    R ==> CD
+    R ==> CT
+    R ==> P
+    R ==> B
 
     classDef focus fill:#f08c0066,stroke:#f08c00,stroke-width:4px,font-weight:bold
     classDef build fill:#7048e833,stroke:#7048e8,stroke-width:2px
+    classDef test fill:#2f9e4433,stroke:#2f9e44,stroke-width:2px
     classDef entry fill:#1c7ed633,stroke:#1c7ed6,stroke-width:2px
     class R focus
-    class P,CI,CD,CT build
+    class P,PCI,PCD,PCT build
+    class CI,CD,CT test
     class B,H,D entry
-    style WHAT fill:#7048e811,stroke:#7048e8,stroke-dasharray:5 5
+    style ALONE fill:#2f9e4411,stroke:#2f9e44,stroke-dasharray:5 5
+    style PIPE fill:#7048e811,stroke:#7048e8,stroke-dasharray:5 5
     style ON fill:#1c7ed611,stroke:#1c7ed6,stroke-dasharray:5 5
 ```
 
-A `CI_ID`, a `CD_ID`, and a `CT_ID` run alone, or as steps of a pipeline. A run has only the IDs that it needs:
+Green: `CI_ID`, `CD_ID`, and `CT_ID` run on their own. Violet: a pipeline contains the same three as its steps. Blue: the board with its designs. The same as a list:
 
 ```text
 RUN_ID
-├── PIPELINE_ID   PL-ESP32-Full           all steps in a fixed order; only if a pipeline was started
-├── CI_ID         CI-ESP32-001            build
-├── CD_ID         CD-ESP32-001            flash
-├── CT_ID         CT-UART-002             test of the board
-└── BOARD_ID      BD-ESP32                the whole board
-    └── HW_ID     HW-PCB-ESP32-001        one design in it, with its version
-        └── DV_ID DV-DRC-001              check of this design: circuit diagram, layout, simulation, FPGA logic
+├── CI_ID             build, started alone
+├── CD_ID             flash, started alone
+├── CT_ID             test of the board, started alone
+├── PIPELINE_ID       all steps in a fixed order
+│   ├── CI_ID
+│   ├── CD_ID
+│   └── CT_ID
+└── BOARD_ID          the whole board
+    └── HW_ID         one design in it, with its version: PCB, module, FPGA logic
+        └── DV_ID     check of this design: circuit diagram, layout, simulation, FPGA logic
 ```
+
+**A pipeline contains `CI_ID`, `CD_ID`, and `CT_ID`.** Each of these three can also be started alone, so they are there twice.
 
 | Example of a `RUN_ID` | Its IDs |
 |---|---|
