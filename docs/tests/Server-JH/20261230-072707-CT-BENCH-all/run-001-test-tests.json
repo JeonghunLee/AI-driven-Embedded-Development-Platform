@@ -1,0 +1,172 @@
+{
+  "run_id": "20261230-072707-CT-BENCH-all",
+  "server": "Server-JH",
+  "started": "2026-12-30T07:27:07+09:00",
+  "step": "test.tests",
+  "status": "passed",
+  "seconds": 5.6,
+  "values": {},
+  "tests": {
+    "CT-BENCH-001": {
+      "mode": "mock",
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 0.001,
+      "values": {
+        "voltage": [
+          3.31,
+          3.31,
+          3.31
+        ],
+        "current": [
+          0.12,
+          0.12,
+          0.12
+        ]
+      },
+      "description": "Voltage and current of the board after power on, and none after power off",
+      "category": "functional",
+      "fixture_id": "FIXTURE-005",
+      "picture": "",
+      "sources": "",
+      "why": "",
+      "measured": "",
+      "terms": {},
+      "hw_ids": []
+    },
+    "CT-BENCH-002": {
+      "mode": "mock",
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 0.006,
+      "values": {
+        "D0_edges": [
+          600,
+          600,
+          600
+        ],
+        "D0_hertz": [
+          1000.0,
+          1000.0,
+          1000.0
+        ]
+      },
+      "description": "Edges and frequency of the digital signals of the board",
+      "category": "timing",
+      "fixture_id": "FIXTURE-005",
+      "picture": "Each line is one signal of the board, from the moment before power on. It stays low until the board starts, and then changes regularly. A line that never changes: look at the wire and at the supply first.",
+      "sources": "",
+      "why": "",
+      "measured": "",
+      "terms": {},
+      "hw_ids": []
+    },
+    "CT-BENCH-003": {
+      "mode": "mock",
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 0.004,
+      "values": {
+        "D0_first_edge_fastest": [
+          0.2,
+          0.2,
+          0.2
+        ],
+        "D0_first_edge_slowest": [
+          0.2,
+          0.2,
+          0.2
+        ]
+      },
+      "description": "Time from power on to the first edge, in five starts",
+      "category": "timing",
+      "fixture_id": "FIXTURE-005",
+      "picture": "",
+      "sources": "",
+      "why": "",
+      "measured": "",
+      "terms": {},
+      "hw_ids": []
+    },
+    "CT-BENCH-004": {
+      "mode": "mock",
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 0.003,
+      "values": {
+        "A0_min": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "A0_max": [
+          3.3,
+          3.3,
+          3.3
+        ]
+      },
+      "description": "Lowest and highest voltage of the analog signals",
+      "category": "functional",
+      "fixture_id": "FIXTURE-005",
+      "picture": "The voltages of the board after power on. They rise once and then stay flat. A dip or a slow rise points to the supply or to a load that is too high.",
+      "sources": "",
+      "why": "",
+      "measured": "",
+      "terms": {},
+      "hw_ids": []
+    },
+    "CT-BENCH-005": {
+      "mode": "mock",
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 0.001,
+      "values": {
+        "dmm-1": [
+          1.8,
+          1.8,
+          1.8
+        ]
+      },
+      "description": "Values of other instruments, such as a multimeter",
+      "category": "functional",
+      "fixture_id": "FIXTURE-005",
+      "picture": "",
+      "sources": "",
+      "why": "",
+      "measured": "",
+      "terms": {},
+      "hw_ids": []
+    },
+    "CT-BENCH-006": {
+      "mode": "mock",
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 0.001,
+      "values": {
+        "DIO1": [
+          1,
+          1,
+          1
+        ]
+      },
+      "description": "Drive inputs of the board with a Digilent, and check the levels that it answers",
+      "category": "functional",
+      "fixture_id": "FIXTURE-005",
+      "picture": "",
+      "sources": "",
+      "why": "",
+      "measured": "",
+      "terms": {},
+      "hw_ids": []
+    }
+  },
+  "failure": "",
+  "issues": [],
+  "log": "run-001-test-tests.log"
+}

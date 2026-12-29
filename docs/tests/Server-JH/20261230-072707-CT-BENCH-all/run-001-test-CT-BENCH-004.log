@@ -1,0 +1,19 @@
+CT-BENCH-004, mock: PASS after 0.003 s, ended 2026-12-30 07:27:12
+What it checks: Lowest and highest voltage of the analog signals
+Board: NoBoard
+Instruments: Power Supply, Saleae, Digilent, SCPI
+Fixture: FIXTURE-005
+
+--- Steps of the test ---
+PASS Analog signals after power on
+
+--- Values ---
+A0_min = 0.0
+A0_max = 3.3
+
+--- What happened, in seconds since the start of the test ---
+    0.001 s  MockBench.connect() (0.0 ms)
+    0.002 s  MockBench.record({A0_min: {min: -0.1}, A0_max: {min: 3.2, max: 3.4}}) -> SaleaeCapture(seconds=0.5, digital={}, analog={0: [500 entries [0, 0.001, 0.002, ...], 500 entries [0, 0.66, 1.32, ...]]}) (1.1 ms)
+    0.005 s  MockBench.outside({A0_min: 0, A0_max: 3.3}, {A0_min: {min: -0.1}, A0_max: {min: 3.2, max: 3.4}}) -> [] (0.1 ms)
+    0.005 s  step: PASS Analog signals after power on
+    0.006 s  MockBench.disconnect() (0.0 ms)

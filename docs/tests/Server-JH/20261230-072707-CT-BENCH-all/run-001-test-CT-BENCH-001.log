@@ -1,0 +1,16 @@
+CT-BENCH-001, mock: PASS after 0.001 s, ended 2026-12-30 07:27:12
+What it checks: Voltage and current of the board after power on, and none after power off
+Board: NoBoard
+Instruments: Power Supply, Saleae, Digilent, SCPI
+Fixture: FIXTURE-005
+
+--- Values ---
+voltage = 3.31
+current = 0.12
+
+--- What happened, in seconds since the start of the test ---
+    0.001 s  MockBench.connect() (0.0 ms)
+    0.002 s  MockBench.power(on=False) -> [0.02, 0] (0.0 ms)
+    0.002 s  MockBench.cycle() -> [3.31, 0.12] (0.0 ms)
+    0.002 s  MockBench.outside({voltage: 3.31, current: 0.12}, {voltage: {min: 3.2, max: 3.4}, current: {min: 0.05, max: 0.3}}) -> [] (0.1 ms)
+    0.003 s  MockBench.disconnect() (0.0 ms)
