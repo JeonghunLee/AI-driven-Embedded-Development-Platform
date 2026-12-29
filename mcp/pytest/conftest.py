@@ -24,6 +24,7 @@ from sub_mcp.boards.known_tests import SINGLE, names_of, parts_of
 from sub_mcp.equipment.capture_vcd import Waves
 from test_equipments.bench import missing_limit
 from test_equipments.settings import instrument
+from test_interfaces.ftdi_channel import channel_for
 
 MODES = ("mock", "hil")
 FIELDS = ("test_id", "category", "fixture_mode")
@@ -143,6 +144,8 @@ def _leave_out(config, items):
             config.stash[LEFT_OUT].append(f"{marker['test_id']} has no hil mode yet")
         elif wiring := marker.get("wiring"):
             config.stash[LEFT_OUT].append(f"{marker['test_id']} needs wires: {wiring}")
+        elif (function := meta.get("channel")) and (missing := _no_channel(function)):
+            config.stash[LEFT_OUT].append(f"{marker['test_id']}: {missing}")
         elif marker.get("needs") and (missing := missing_limit(marker["needs"])):
             config.stash[LEFT_OUT].append(f"{marker['test_id']} needs {missing}")
         elif marker.get("outputs") and kind and not instrument(kind)[1].allow_outputs:
@@ -150,6 +153,15 @@ def _leave_out(config, items):
         else:
             keep.append(item)
     items[:] = keep
+
+
+def _no_channel(function: str) -> str:
+    """Return why no FTDI channel is wired for this function, or ""."""
+    try:
+        channel_for(function)
+    except (PermissionError, RuntimeError) as exc:
+        return str(exc)
+    return ""
 
 
 def effective_fixture_mode(request: pytest.FixtureRequest) -> str:

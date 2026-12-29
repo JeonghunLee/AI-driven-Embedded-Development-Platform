@@ -1,11 +1,11 @@
-"""GPIO, SPI, I2C, and JTAG on the MPSSE pins of an FT2232H, FT4232H, or FT232H.
+"""GPIO, SPI, I2C, MDIO, and JTAG on the MPSSE pins of an FT2232H, FT4232H, or FT232H.
 
-| Pin | SPI | I2C | JTAG |
-|---|---|---|---|
-| ADBUS0 | SCK | SCL | TCK |
-| ADBUS1 | MOSI | SDA | TDI |
-| ADBUS2 | MISO | - | TDO |
-| ADBUS3 | CS | - | TMS |
+| Pin | SPI | I2C | MDIO | JTAG |
+|---|---|---|---|---|
+| ADBUS0 | SCK | SCL | MDC | TCK |
+| ADBUS1 | MOSI | SDA | MDIO | TDI |
+| ADBUS2 | MISO | - | - | TDO |
+| ADBUS3 | CS | - | - | TMS |
 """
 
 from __future__ import annotations
@@ -120,6 +120,44 @@ class I2C:
         if not self.is_idle():
             raise RuntimeError("The I2C bus is not idle: check the pull-up resistors on SCL and SDA")
         return [address for address in range(0x08, 0x78) if self.write(address)]
+
+
+class MDIO:
+    """Management bus of Ethernet PHYs, clause 22. MDC is driven, and MDIO is only driven low or released: it has a pull-up resistor."""
+
+    _WAIT = 6  # repeated pin commands: MDC stays below the 2.5 MHz of the standard, and the line has time to rise
+
+    def __init__(self, session: MPSSESession) -> None:
+        self._session = session
+        session.use_pins()
+        session.command(self._set(0, 1))
+
+    @classmethod
+    def _set(cls, clock: int, data: int) -> bytes:
+        return bytes([0x80, clock, 0x01 | (1 - data) << 1]) * cls._WAIT
+
+    def _bits(self, bits: list[int]) -> list[int]:
+        """Clock the bits, and return the level of MDIO just before each rising edge, where the standard reads it."""
+        commands = b"".join(self._set(0, bit) + b"\x81" + self._set(1, bit) for bit in bits) + self._set(0, 1)
+        return [level >> 1 & 1 for level in self._session.command(commands, len(bits))]
+
+    @staticmethod
+    def _number(value: int, count: int) -> list[int]:
+        return [value >> bit & 1 for bit in range(count - 1, -1, -1)]
+
+    def _head(self, operation: int, phy: int, register: int) -> list[int]:
+        if not (0 <= phy < 32 and 0 <= register < 32):
+            raise ValueError("The PHY and the register must be between 0 and 31")
+        return [1] * 32 + [0, 1] + self._number(operation, 2) + self._number(phy, 5) + self._number(register, 5)
+
+    def read(self, phy: int, register: int) -> int | None:
+        """Return the 16 bits of a register, or None if no PHY answers at this address."""
+        self._bits(self._head(0b10, phy, register))
+        turn, answer = self._bits([1, 1]), self._bits([1] * 16)
+        return None if turn[1] else int("".join(map(str, answer)), 2)  # a PHY pulls the second bit low
+
+    def write(self, phy: int, register: int, value: int) -> None:
+        self._bits([*self._head(0b01, phy, register), 1, 0, *self._number(value, 16)])
 
 
 class JTAG:

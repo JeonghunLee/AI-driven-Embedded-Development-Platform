@@ -496,8 +496,8 @@ Then ask the AI agent to test it:
 
 | Test | MCP tool |
 |---|---|
-| 29 tests without the device | `run_test("CT-DIGILENT-*")` |
-| The real device: 6 tests while `allow_outputs` is `false`, 15 with `true` | `run_test("CT-DIGILENT-*", fixture_mode="hil")` |
+| 30 tests without the device | `run_test("CT-DIGILENT-*")` |
+| The real device: 7 tests while `allow_outputs` is `false`, 16 with `true` | `run_test("CT-DIGILENT-*", fixture_mode="hil")` |
 
 !!! failure "`xdg-desktop-menu: No writable system menu directory found`"
     **What it means:** WaveForms wants to put its **icon into the start menu** of a desktop. WSL and a server have no desktop, so the folder for the menu does not exist. It has nothing to do with the instrument or with USB.

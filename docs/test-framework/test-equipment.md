@@ -49,7 +49,7 @@ flowchart LR
 | Equipment | Measures or controls | Tests | `mock` | `hil` |
 |---|---|---|---|---|
 | **[FTDI](#ftdi)** | SPI, I2C, JTAG, GPIO, and UART with one adapter | `CT-FTDI-*` | **Yes** | **Yes** |
-| **[Digilent](#digilent)** | Oscilloscope, logic analyzer, generators, supplies | `CT-DIGILENT-*` | **Yes** | **Yes**: 15 of 29 passed on a real one; the other 14 need wires |
+| **[Digilent](#digilent)** | Oscilloscope, logic analyzer, generators, supplies | `CT-DIGILENT-*` | **Yes** | **Yes**: 16 of 30 passed on a real one; the other 14 need wires |
 | **[Saleae](#saleae)** | Logic analyzer: many signals for a long time, and their protocols | `CT-SALEAE-*` | **Yes** | **Yes**, not tried with a real one yet |
 | **[Power Supply](#power-supply)** | Switches a board, and measures its current | `CT-BENCH-001`, `003` | **Yes** | **Yes**, not tried with a real one yet |
 | **[Multimeter](#multimeter)** | One exact value | `CT-BENCH-005` | **Yes** | **Yes**, not tried with a real one yet |
@@ -132,12 +132,12 @@ Most tests use the loopback **inside the chip**, so they also run while a board 
 
 Each channel has one function at a time.
 
-| Pin | GPIO | SPI | I2C | JTAG | UART |
-|---|---|---|---|---|---|
-| `ADBUS0` | Bit 0 | SCK | SCL | TCK | TXD |
-| `ADBUS1` | Bit 1 | MOSI | SDA | TDI | RXD |
-| `ADBUS2` | Bit 2 | MISO | - | TDO | - |
-| `ADBUS3` | Bit 3 | CS | - | TMS | - |
+| Pin | GPIO | SPI | I2C | MDIO | JTAG | UART |
+|---|---|---|---|---|---|---|
+| `ADBUS0` | Bit 0 | SCK | SCL | MDC | TCK | TXD |
+| `ADBUS1` | Bit 1 | MOSI | SDA | MDIO | TDI | RXD |
+| `ADBUS2` | Bit 2 | MISO | - | - | TDO | - |
+| `ADBUS3` | Bit 3 | CS | - | - | TMS | - |
 
 Channel B has the same functions on `BDBUS`. With 16 pins, `ACBUS0` to `7` are also GPIO.
 
@@ -227,9 +227,37 @@ The Analog Discovery 2: several instruments in one box. Its real tests need Adep
 
 | Start with | Tests | Needs | Tried with the real device |
 |---|---|---|---|
-| **1. Only measure** | `CT-DIGILENT-001`, `002`, `003`, `019`, `027`, `028` | Nothing: leave all inputs open | **Yes** |
+| **1. Only measure** | `CT-DIGILENT-001`, `002`, `003`, `019`, `027`, `028`, `030` | Nothing: leave all inputs open | **Yes** |
 | **2. Drive and read the same pin** | `CT-DIGILENT-004`, `012`, `020` to `026` | `allow_outputs = true`, and nothing connected to the DIO pins | **Yes** |
 | **3. With wires** | `CT-DIGILENT-005` to `011`, `013` to `018`, `029` | `allow_outputs = true`, and the wires below | No |
+
+### Power Supply of the Digilent
+
+**A Digilent can also supply a small board, and how much depends on the model.** So the server does not guess: `CT-DIGILENT-030` asks the connected device, and switches nothing on.
+
+| Model | Supplies that you can set | Highest current |
+|---|---|---|
+| **Analog Discovery 2** | `V+` 0.5 to 5 V, `V-` -0.5 to -5 V | 250 mW each when only USB feeds it; 700 mA or 2.1 W each with its own power adapter |
+| Analog Discovery 3 | The same | 800 mA or 2.4 W each with its own power adapter |
+| Analog Discovery Studio | The same, and fixed 3.3 V, 5 V, 12 V, and -12 V | 700 mA or 2.1 W each; fixed: 1 A for 3.3 V and 5 V, 0.2 A for 12 V and -12 V |
+| Analog Discovery Pro ADP5250 | 0 to 6 V, 0 to 25 V, and 0 to -25 V | 1 A for 6 V, 0.5 A for the others |
+| Analog Discovery Pro ADP3450, ADP3250 | Only the level of the digital pins, 1.2 to 3.3 V | 300 mA, measured by a reviewer |
+| Digital Discovery | Only the level of the digital pins (`VIO`), 1.2 to 3.3 V | 100 mA |
+
+!!! info "What of it is checked"
+    | Part | State |
+    |---|---|
+    | Voltages of the Analog Discovery 2 | **Read from the real device** on 2026-12-29 |
+    | Everything else in the table | From documents of Digilent, its sellers, and reviews. These models are not here |
+    | Which supplies the tests switch on | Only `V+` and `V-`, within the limits that the device tells. A model without them gets a clear error |
+
+!!! danger "250 mW are only 75 mA at 3.3 V"
+    This is enough for a sensor or a memory. An ESP32 needs up to about 500 mA for its radio: it would restart again and again. Use the power adapter of the Digilent, or a real [power supply](#power-supply).
+
+    Never connect `V+` to a board that already has its own supply, such as USB: the two would work against each other.
+
+!!! note "It does not switch a board on and off yet"
+    `power` of a board in `devices.toml`, and so `--power` in a pipeline, needs a [power supply with SCPI](#power-supply). The Digilent supplies only within its own tests, and switches off at their end.
 
 ### Wires
 
@@ -295,6 +323,7 @@ The Analog Discovery 2: several instruments in one box. Its real tests need Adep
 | `CT-DIGILENT-027` | Capture both open oscilloscope channels at four sample rates | - | **Yes** | **Yes** |
 | `CT-DIGILENT-028` | Compare the resolution of the 5 V and 50 V oscilloscope ranges | - | **Yes** | **Yes** |
 | `CT-DIGILENT-029` | Supply 3.3 V, switch eight pins, and check that the pins are right and the supply stays stable | `FIXTURE-032` | **Yes** | Needs wires: V+ to 2+, GND to 2- |
+| `CT-DIGILENT-030` | Ask the Digilent device which power supplies its model has, and their voltages, without switching one on | - | **Yes** | **Yes** |
 
 <!-- /tests:DIGILENT -->
 
@@ -570,12 +599,89 @@ A chip whose logic you program yourself. No FPGA board is connected yet, but its
 
 ### FIFO of the FT2232H
 
-The adapter can send eight bits at the same time to an FPGA or CPLD. That is much faster than SPI or UART.
+!!! danger "Not possible on Server-JH today"
+    | Why | Now | What it needs |
+    |---|---|---|
+    | **No connection** | The ESP-Prog has wires only for JTAG and UART, and its EEPROM is empty, so both channels are UART (read on 2026-12-29) | An FT2232H or FT232H of its own, and an FPGA board |
+    | **USB is too slow** | The server runs in WSL, where USB goes through a network connection: about **0.3 MB/s** measured with `CT-FTDI-008`. A FIFO can do 8 or 40 MB/s | A computer with Linux itself, and the adapter directly at its USB |
 
-| Mode | Channels | Highest speed |
+    **It is prepared for a later extension of the server**: the test and the setting are there, and logic for the FPGA in the synchronous mode. They are checked only with `mock` and in the [simulation](../hardware/rtl.md).
+
+**A FIFO is a queue: the byte that comes in first also goes out first** (first in, first out). The FTDI chip has one for each direction, between USB and its pins. The FPGA sees no USB at all, only a queue with eight data lines:
+
+```mermaid
+flowchart LR
+    PC["LINUX PC <br/> Python test"] <-->|USB| CHIP
+    subgraph CHIP["FTDI CHIP"]
+        RX["Queue to the FPGA"]
+        TX["Queue to the PC"]
+    end
+    RX -->|"8 data lines"| FPGA["FPGA <br/> your logic"]
+    FPGA -->|"the same 8 lines"| TX
+    FPGA <--> PARTS["Camera, ADC, DAC, <br/> memory, bus"]
+
+    classDef entry fill:#1c7ed633,stroke:#1c7ed6,stroke-width:2px
+    classDef focus fill:#f08c0033,stroke:#f08c00,stroke-width:3px,font-weight:bold
+    classDef mcp fill:#7048e833,stroke:#7048e8,stroke-width:2px
+    classDef target fill:#e6498033,stroke:#e64980,stroke-width:2px
+    class PC entry
+    class RX,TX focus
+    class FPGA mcp
+    class PARTS target
+```
+
+!!! info "Why a queue"
+    | Question | Answer |
+    |---|---|
+    | Why is it fast? | Eight bits go at the same time, not one after another as with SPI or UART |
+    | Why the queue? | USB sends in packets with pauses. The queue keeps the bytes meanwhile, 4 KB for each direction in an FT2232H |
+    | What if it is full? | The chip shows it with `TXE#`, and the FPGA has to wait. Data that cannot wait, such as those of an ADC, need more memory in the FPGA |
+    | Why an FPGA? | It must answer the control lines within nanoseconds. A microcontroller can only do this slowly |
+
+| Mode | Channels | Highest speed | Clock |
+|---|---|---|---|
+| Asynchronous FIFO | A and B | About 8 MB/s | None: the FPGA gives a pulse for each byte |
+| Synchronous FIFO | Only A; B cannot be used meanwhile | About 40 MB/s | 60 MHz from the FT2232H |
+
+#### Speed of Each Chip
+
+The highest values of the data sheets. **What you really get depends on USB, the program, and the FPGA**, so measure it.
+
+| Chip | USB | FIFO | Highest speed of the FIFO | For comparison: SPI, UART | Used by this server |
+|---|---|---|---|---|---|
+| **[FT2232H](https://ftdichip.com/products/ft2232hq/)** | 2.0, 480 Mbit/s | 8 bits | 40 MB/s, or 8 MB/s asynchronous | 30 Mbit/s, 12 Mbaud | Asynchronous is ready, not tried |
+| **[FT232H](https://ftdichip.com/products/ft232hq/)** | 2.0, 480 Mbit/s | 8 bits | The same | The same | The same |
+| **FT4232H** | 2.0, 480 Mbit/s | **None** | - | The same | No FIFO |
+| [FT600](https://ftdichip.com/products/ft600q-b/) | 3.0, 5 Gbit/s | 16 bits | About 200 MB/s, half of the FT601 | - | No: it needs another driver (D3XX) |
+| [FT601](https://ftdichip.com/products/ft601q-b/) | 3.0, 5 Gbit/s | 32 bits | About 400 MB/s | - | No, the same |
+
+#### What It Is Used For
+
+In each case the FPGA is in the middle, and you write its logic. **None of it is ready to use here**: the server brings the bytes to the PC and checks that none is lost.
+
+| Use | How | Example, and whether 40 MB/s are enough |
 |---|---|---|
-| Asynchronous FIFO | A and B | About 8 MB/s |
-| Synchronous FIFO | Only A; B cannot be used meanwhile | About 40 MB/s, with a clock of 60 MHz from the FT2232H |
+| **Video** | FPGA → FTDI → PC | 640 x 480, 16 bits, 30 pictures a second: 18 MB/s, yes. 1920 x 1080, 24 bits, 60 pictures: 373 MB/s, **no** |
+| **Logic analyzer** | The FPGA samples the signals into the FIFO | 8 signals, 20 million samples a second: 20 MB/s, yes |
+| **Radio (SDR)** | ADC → FPGA → FIFO | 5 million samples a second, I and Q with 16 bits each: 20 MB/s, yes |
+| **Test of an ADC or DAC** | The FPGA sends to the DAC and records the ADC | 16 bits, 10 million samples a second: 20 MB/s, yes |
+| **Check of an FPGA** | The PC sends test patterns and collects the results | As fast as the PC can: the logic waits. In the simulation this is `DV-RTL-004` |
+| **Test of a memory** | Through a memory controller in the FPGA | The FPGA compares by itself, and sends only the errors |
+| **Analysis of a bus** | The FPGA records the bus, then sends it to the PC | A short recording in the FPGA can be faster than USB |
+| **Speed of a microcontroller** | Its parallel bus exchanges data with the FIFO | Usually the asynchronous mode, up to 8 MB/s |
+
+#### Use It
+
+1. Take an adapter of its own, not the ESP-Prog: its wires go to JTAG and UART.
+2. Set channel A to **245 FIFO** with [FT_PROG](https://ftdichip.com/utilities/) of FTDI, a program for Windows. The server reads this setting and **never writes it**.
+3. Set `A = ["fifo"]` in [the settings of the adapter](test-interface.md#ftdi).
+4. Load logic into the FPGA that sends every byte back, and run `CT-FIFO-001`: it sends 64 KiB, compares each byte, and measures the speed.
+
+| Pins of the asynchronous FIFO, for `CT-FIFO-001` | Use |
+|---|---|
+| `ADBUS0` to `7` | Data |
+| `ACBUS0` (`RXF#`), `ACBUS1` (`TXE#`) | Data is there; there is space for more |
+| `ACBUS2` (`RD#`), `ACBUS3` (`WR#`) | Read and write, from the FPGA |
 
 | Test | Logic in the FPGA | Shows |
 |---|---|---|
@@ -583,6 +689,8 @@ The adapter can send eight bits at the same time to an FPGA or CPLD. That is muc
 | `DV-RTL-003` | A counter | Lost bytes |
 | `DV-RTL-004` | A multiplier: uses each byte as input, and returns the result | Whether the logic is right |
 | `DV-RTL-005` | Records signals inside the FPGA | What really happens in the chip |
+
+The simulated logic is for the faster synchronous FIFO, which `CT-FIFO-001` does not use yet:
 
 | Pins of the synchronous FIFO | Use |
 |---|---|

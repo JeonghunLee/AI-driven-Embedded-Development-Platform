@@ -22,7 +22,8 @@ CHIPS = {
     "6015": ("FT-X", False),
 }
 OLD_FT2232 = "0500"  # bcdDevice of the FT2232D; that of the FT2232H is 0700
-_MPSSE = ["uart", "spi", "i2c", "jtag"]  # one of them at a time
+_MPSSE = ["uart", "spi", "i2c", "jtag", "mdio", "gpio"]  # one of them at a time
+_FIFO = [*_MPSSE, "fifo"]  # only if the EEPROM of the chip is set to it
 
 
 @dataclass(frozen=True)
@@ -43,12 +44,12 @@ FTDI_CHIPS = {
     "FT232R": FtdiChip("ft232r", {"A": ["uart"]}, "UART up to 3 Mbaud"),
     "FT-X": FtdiChip("ft-x", {"A": ["uart"]}, "UART up to 3 Mbaud"),
     "FT2232D": FtdiChip("ft2232d", {"A": _MPSSE, "B": ["uart"]}, "UART up to 3 Mbaud, clock of SPI and JTAG up to 6 MHz"),
-    "FT2232H": FtdiChip("ft2232", {"A": _MPSSE, "B": _MPSSE}, "UART up to 12 Mbaud, clock of SPI and JTAG up to 30 MHz"),
+    "FT2232H": FtdiChip("ft2232", {"A": _FIFO, "B": _FIFO}, "UART up to 12 Mbaud, clock of SPI and JTAG up to 30 MHz"),
     "FT4232H": FtdiChip(
         "ft4232", {"A": _MPSSE, "B": _MPSSE, "C": ["uart"], "D": ["uart"]},
         "UART up to 12 Mbaud, clock of SPI and JTAG up to 30 MHz",
     ),
-    "FT232H": FtdiChip("ft232h", {"A": _MPSSE}, "UART up to 12 Mbaud, clock of SPI and JTAG up to 30 MHz"),
+    "FT232H": FtdiChip("ft232h", {"A": _FIFO}, "UART up to 12 Mbaud, clock of SPI and JTAG up to 30 MHz"),
 }  # fmt: skip
 
 

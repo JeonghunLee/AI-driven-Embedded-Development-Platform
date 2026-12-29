@@ -63,10 +63,10 @@ def test_esp_prog_and_analog_discovery(make, plug, tmp_path):  # noqa: F811
 @pytest.mark.parametrize(
     "product, version, name, channels",
     [
-        ("6010", "0500", "ft2232d", {"A": 4, "B": 1}),
-        ("6010", "0700", "ft2232", {"A": 4, "B": 4}),
-        ("6011", "0800", "ft4232", {"A": 4, "B": 4, "C": 1, "D": 1}),
-        ("6014", "0900", "ft232h", {"A": 4}),
+        ("6010", "0500", "ft2232d", {"A": 6, "B": 1}),
+        ("6010", "0700", "ft2232", {"A": 7, "B": 7}),
+        ("6011", "0800", "ft4232", {"A": 6, "B": 6, "C": 1, "D": 1}),
+        ("6014", "0900", "ft232h", {"A": 7}),
     ],
 )
 def test_each_chip_has_its_own_channels(make, plug, product, version, name, channels):  # noqa: F811

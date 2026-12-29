@@ -18,7 +18,9 @@ from ..buses import FTDIBuses
 from ..mpsse import MPSSESession
 
 _VENDOR_OUT = 0x40
-_RESET, _SET_LATENCY, _SET_BIT_MODE = 0x00, 0x09, 0x0B
+_VENDOR_IN = 0xC0
+_RESET, _SET_LATENCY, _SET_BIT_MODE, _READ_EEPROM = 0x00, 0x09, 0x0B, 0x90
+_FIFO = 1  # in the EEPROM: 0 is UART, 1 is the 245 FIFO
 _PACKET = 512
 _STATUS_BYTES = 2
 
@@ -141,6 +143,23 @@ class HILFTDIController(FTDIBuses):
                 yield session
             finally:
                 session.close()  # all pins are inputs again, also after a failed check
+
+    def eeprom_mode(self, channel: str) -> int:
+        """Return what the EEPROM of the chip says about a channel: 0 for UART, also if it is empty, and 1 for the FIFO."""
+        word = bytes(self._device.ctrl_transfer(_VENDOR_IN, _READ_EEPROM, 0, 0, 2, 1000))
+        return 0 if word == b"\xff\xff" else word["AB".index(channel[-1])] & 0x07
+
+    @contextmanager
+    def fifo(self, channel: str) -> Iterator[USBChannel]:
+        """The parallel FIFO of a channel. The data go through it as they are, without commands."""
+        if channel not in self.channels:
+            raise RuntimeError(f"FTDI channel is not connected: {channel}")
+        if self.chip == "FT4232H":
+            raise RuntimeError("An FT4232H has no FIFO: use an FT2232H or FT232H")
+        if self.eeprom_mode(channel) != _FIFO:
+            raise PermissionError(f"The EEPROM of the {self.chip} does not set channel {channel[-1]} to 245 FIFO. Set it with FT_PROG of FTDI.")
+        with self._open(self.channels.index(channel)) as opened:
+            yield opened
 
     def loopback(self, channel: str, data: bytes) -> bytes:
         with self.session(channel) as session:

@@ -84,6 +84,7 @@ body:
         - CT-DIGILENT-027
         - CT-DIGILENT-028
         - CT-DIGILENT-029
+        - CT-DIGILENT-030
         - CT-ESP32-001
         - CT-ESP32-002
         - CT-ESP32-003
@@ -92,6 +93,7 @@ body:
         - CT-ESP32-006
         - CT-ESP32-007
         - CT-ESP32-008
+        - CT-FIFO-001
         - CT-FPGA-001
         - CT-FTDI-001
         - CT-FTDI-002
@@ -112,10 +114,13 @@ body:
         - CT-FTDI-017
         - CT-FTDI-018
         - CT-GATEWAY-001
+        - CT-GPIO-001
+        - CT-I2C-001
         - CT-JTAG-001
         - CT-JTAG-002
         - CT-JTAG-003
         - CT-JTAG-004
+        - CT-MDIO-001
         - CT-NETWORK-001
         - CT-NETWORK-002
         - CT-PROFILE-001
@@ -136,6 +141,7 @@ body:
         - CT-SNIFFER-004
         - CT-SNIFFER-005
         - CT-SOFTCORE-001
+        - CT-SPI-001
         - CT-SYSTEM-001
         - CT-THERMAL-001
         - CT-THERMAL-002
@@ -207,7 +213,7 @@ body:
         | CT_ID | What it checks | mock | hil |
         | --- | --- | --- | --- |
         | CT-FTDI-* | 18 tests. Adapters with an FT2232H, FT4232H, or FT232H, such as an ESP-Prog: the chip, SPI, I2C, JTAG, GPIO, and UART | **Yes** | **Yes** |
-        | CT-DIGILENT-* | 29 tests. Analog Discovery 2: oscilloscope, logic analyzer, generators, and supplies | **Yes** | **Yes** |
+        | CT-DIGILENT-* | 30 tests. Analog Discovery 2: oscilloscope, logic analyzer, generators, and supplies | **Yes** | **Yes** |
         | CT-SALEAE-* | 3 tests. Saleae logic analyzer: digital and analog recording, and decoding | **Yes** | **Yes** |
         | CT-SNIFFER-* | 5 tests. Wi-Fi sniffer: frames, signal, and repeated frames of the target board, heard by an ESP32-S3 | **Yes** | **Yes** |
         | CT-FPGA-* | 1 test. FPGA: loading it through JTAG | **Yes** | Not yet |
@@ -222,11 +228,15 @@ body:
         | CT-ESP32-006 | Send a command letter by letter with pauses, as from a computer that is very busy: the ESP32 must still run it | **Yes** | **Yes** |
         | CT-ESP32-007 | Switch a pin of the ESP32 1000 times a second, and measure the same pin inside the chip | **Yes** | Drives GPIO 4 of the ESP32, until its next restart |
         | CT-ESP32-008 | One SPI controller of the ESP32 sends to another one through its pins, in both directions, at 0.1, 1, and 4 MHz | **Yes** | Drives GPIO 18, 19, 21, and 23 of the ESP32 |
+        | CT-FIFO-001 | Send 64 KiB through the parallel FIFO to an FPGA that sends them back, and measure the speed | **Yes** | Drives the eight data lines of the FIFO channel, together with the FPGA |
         | CT-GATEWAY-001 | Forward USB data to the network and check every packet | **Yes** | Not yet |
+        | CT-GPIO-001 | Read the pins of the board 200 times without driving one: none may flicker | **Yes** | **Yes** |
+        | CT-I2C-001 | Find the chips on the I2C bus of the board, and ask each one 10 times | **Yes** | Drives SCL and SDA of the I2C channel, only low |
         | CT-JTAG-001 | Read the chip number of the target board 10 times through JTAG | **Yes** | Drives TCK, TDI, and TMS of the JTAG channel |
         | CT-JTAG-002 | Stop the processor of the target board and let it continue, 5 times | **Yes** | Drives the JTAG channel, and stops the processor |
         | CT-JTAG-003 | Restart the target board and stop it at its first instruction, 5 times | **Yes** | Drives the JTAG channel, and restarts the board |
         | CT-JTAG-004 | Write patterns to free RAM of the target board and read them back | **Yes** | Drives the JTAG channel, and writes free RAM |
+        | CT-MDIO-001 | Find the Ethernet PHY of the board through MDIO, read its number 10 times, and tell whether it has a link and how fast | **Yes** | Drives MDC and MDIO of the MDIO channel, MDIO only low |
         | CT-NETWORK-001 | Send a network packet and read it back | **Yes** | Not yet |
         | CT-NETWORK-002 | Connect 5 times to the SSH port of the target board, and record the packets and the CPU time | **Yes** | **Yes** |
         | CT-PROFILE-001 | Measure through JTAG where the firmware spends its time: a quarter in the function busy | **Yes** | Drives the JTAG channel, and stops the processor for moments |
@@ -239,6 +249,7 @@ body:
         | CT-PROFILE-010 | Measure with cyclictest how late Linux wakes up a program that has to run every millisecond | **Yes** | Not yet |
         | CT-PROFILE-011 | Measure with fio how fast the disk of the server writes a file, and reads small blocks at random places | **Yes** | Not yet |
         | CT-SOFTCORE-001 | Program the FPGA soft core and measure its UART console | **Yes** | Not yet |
+        | CT-SPI-001 | Read the number of a flash memory on the board through SPI, 10 times at 0.1, 1, and 10 MHz | **Yes** | Drives SCK, MOSI, and CS of the SPI channel |
         | CT-SYSTEM-001 | Check every interface and instrument in one system test | **Yes** | Not yet |
         | CT-TOOL-001 | Count with strace what the test asks the kernel for while it talks to the UART | **Yes** | **Yes** |
         | CT-TOOL-002 | Measure with vmstat how busy the server is while the test talks to the UART | **Yes** | **Yes** |

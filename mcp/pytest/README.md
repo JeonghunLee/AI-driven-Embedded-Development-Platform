@@ -10,8 +10,8 @@ pytest/
 ├── conftest.py          # loads the fixtures, selects mock or hil, records the results
 ├── fixtures/            # combinations: fixture_001_uart_saleae.py; only for a custom test with two or more parts
 ├── terms.py             # words that the result pages explain
-├── single_parts.py      # parts that a test uses alone, without a fixture: uart, processor, chip, network, digilent, ftdi, saleae, camera, iperf
-├── test_interfaces/     # communication with the board: uart/, usb/, jtag/, and network/, each with {mock,hil}/
+├── single_parts.py      # parts that a test uses alone, without a fixture: uart, processor, chip, spi, i2c, mdio, gpio, fifo, network, digilent, ftdi, saleae, camera, iperf
+├── test_interfaces/     # communication with the board: uart/, usb/, jtag/, spi/, i2c/, mdio/, gpio/, fifo/, and network/, each with {mock,hil}/
 ├── test_equipments/     # instruments: ftdi/, digilent/, saleae/, fpga/, thermal_camera/, and wifi_sniffer/, with mock/, and hil/ except for fpga/ and thermal_camera/
 ├── test_tools/          # test tools, such as backtrace, KiCad, and FPGA simulation
 ├── profilers/           # profilers, such as iperf3

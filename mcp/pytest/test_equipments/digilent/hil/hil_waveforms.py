@@ -5,6 +5,7 @@ import math
 import time
 
 from ...settings import instrument, require_outputs
+from ..supply import Supply, supply_for
 from ..waveform_math import Impedance, LogicCapture, ScopeCapture
 
 _DONE = 2
@@ -316,13 +317,32 @@ class HILWaveFormsController:
             self._call("FDwfAnalogImpedanceConfigure", self._handle, 0)
         return Impedance(values[0], math.degrees(values[1]))
 
+    def supplies(self) -> list[Supply]:
+        """Ask the device which supplies it has. It switches nothing on."""
+        found = []
+        for channel in range(self._integer("FDwfAnalogIOChannelCount")):
+            name, label = ctypes.create_string_buffer(32), ctypes.create_string_buffer(16)
+            self._call("FDwfAnalogIOChannelName", self._handle, channel, name, label)
+            nodes = {}
+            for node in range(self._integer("FDwfAnalogIOChannelInfo", channel)):
+                text, unit = ctypes.create_string_buffer(32), ctypes.create_string_buffer(16)
+                self._call("FDwfAnalogIOChannelNodeName", self._handle, channel, node, text, unit)
+                nodes[text.value.decode()] = node
+            if "Voltage" not in nodes:
+                continue
+            lowest, highest, steps = ctypes.c_double(), ctypes.c_double(), ctypes.c_int()
+            limits = (ctypes.byref(value) for value in (lowest, highest, steps))
+            self._call("FDwfAnalogIOChannelNodeSetInfo", self._handle, channel, nodes["Voltage"], *limits)
+            if steps.value:  # 0 for a monitor, which only measures
+                found.append(Supply(label.value.decode(), lowest.value, highest.value, channel, nodes["Voltage"], nodes.get("Enable")))
+        return found
+
     def start_supply(self, voltage: float) -> None:
-        channel, name = (0, "V+") if voltage > 0 else (1, "V-")
-        require_outputs("digilent", f"Power supply {name}")
-        if not 0.5 <= abs(voltage) <= 5.0:
-            raise ValueError(f"{name} must be between 0.5 V and 5 V in magnitude")
-        self._call("FDwfAnalogIOChannelNodeSet", self._handle, channel, 1, ctypes.c_double(voltage))
-        self._call("FDwfAnalogIOChannelNodeSet", self._handle, channel, 0, ctypes.c_double(1))
+        require_outputs("digilent", f"Power supply {'V+' if voltage > 0 else 'V-'}")
+        supply = supply_for(voltage, self.supplies())
+        self._call("FDwfAnalogIOChannelNodeSet", self._handle, supply.channel, supply.voltage_node, ctypes.c_double(voltage))
+        if supply.enable_node is not None:
+            self._call("FDwfAnalogIOChannelNodeSet", self._handle, supply.channel, supply.enable_node, ctypes.c_double(1))
         self._call("FDwfAnalogIOEnableSet", self._handle, 1)
 
     def stop_outputs(self) -> None:
