@@ -27,8 +27,8 @@ The versions before. Only the files of `mcp/configs` are kept, because the pipel
 
 | Version | Used until | Take it |
 |---|---|---|
-| 2 | [20261230-054245](docs/tests/Server-JH/settings-history/20261230-054245) | `lnxdev-cli config --restore Server-JH --version 2 --write` |
-| 3 | [20261230-054056](docs/tests/Server-JH/settings-history/20261230-054056) | `lnxdev-cli config --restore Server-JH --version 3 --write` |
+| 2 | [20261230-060307](docs/tests/Server-JH/settings-history/20261230-060307) | `lnxdev-cli config --restore Server-JH --version 2 --write` |
+| 3 | [20261230-054245](docs/tests/Server-JH/settings-history/20261230-054245) | `lnxdev-cli config --restore Server-JH --version 3 --write` |
 
 ## Results
 
@@ -46,6 +46,7 @@ The versions before. Only the files of `mcp/configs` are kept, because the pipel
 | [20261230-055049-PL-ESP32-Crash](docs/tests/Server-JH/20261230-055049-PL-ESP32-Crash.md) | Server-JH | - | PL-ESP32-Crash | HIL BD-ESP32 | **passed** | 0 of 1 |
 | [20261230-054937-PL-ESP32-Full](docs/tests/Server-JH/20261230-054937-PL-ESP32-Full.md) | Server-JH | - | PL-ESP32-Full | HIL BD-ESP32 | **passed** | 0 of 1 |
 | [20261230-054748-PL-ESP32-Check](docs/tests/Server-JH/20261230-054748-PL-ESP32-Check.md) | Server-JH | - | PL-ESP32-Check | HIL BD-ESP32 | **passed** | 0 of 10 |
+| [20261230-054424-CD-ESP32-001](docs/tests/Server-JH/20261230-054424-CD-ESP32-001.md) | Server-JH | - | CD-ESP32-001 | HIL BD-ESP32 | **passed** | 0 of 1 |
 | [20261230-054314-CT-DIGILENT-001](docs/tests/Server-JH/20261230-054314-CT-DIGILENT-001.md) | Server-JH | CT-DIGILENT-001 | - | HIL digilent | **passed** | 0 of 1 |
 | [20261230-054251-PL-server-check](docs/tests/Server-JH/20261230-054251-PL-server-check.md) | Server-JH | - | PL-server-check | NoBoard | **passed** | 0 of 1 |
 | [20261230-054240-CT-UART-003](docs/tests/Server-JH/20261230-054240-CT-UART-003.md) | Server-JH | CT-UART-003 | - | HIL BD-ESP32-S3 | **passed** | 0 of 2 |
@@ -133,6 +134,5 @@ The versions before. Only the files of `mcp/configs` are kept, because the pipel
 | [20261228-085712-board-test](docs/tests/Server-JH/20261228-085712-board-test.md) | Server-JH | CT-ESP32-007 | - | HIL ft2232 | **passed** | 0 of 10 |
 | [20261228-085534-board-test](docs/tests/Server-JH/20261228-085534-board-test.md) | Server-JH | CT-UART-* | - | MOCK | **passed** | 0 of 10 |
 | [20261228-085403-board-test](docs/tests/Server-JH/20261228-085403-board-test.md) | Server-JH | DV-DRC-006,DV-DRC-008,DV-ERC-002,DV-SIM-010,DV-SIM-011 | - | MOCK | **passed** | 0 of 1 |
-| [20261228-085159-PL-ESP32-Full](docs/tests/Server-JH/20261228-085159-PL-ESP32-Full.md) | Server-JH | - | PL-ESP32-Full | HIL BD-ESP32 | **passed** | 0 of 1 |
 
-The latest 100 of 515 reports. All are in `docs/tests`.
+The latest 100 of 516 reports. All are in `docs/tests`.
