@@ -4,7 +4,7 @@
 
 !!! abstract "Configuration"
     All settings are TOML files on the server. This page tells which file has which setting, and which ones are secret.
-    [CLI Commands](cli-commands.md) · [Workspace Structure](../workspace-structure.md) · [Register Devices](../tools/device-locks.md#register-devices)
+    [System Specification](overview.md) · [CLI Commands](cli-commands.md) · [Workspace Structure](../workspace-structure.md) · [Register Devices](../tools/device-locks.md#register-devices)
 
 ## Settings Files
 

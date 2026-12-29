@@ -888,7 +888,7 @@ def test_a_server_with_a_new_name_keeps_its_results(monkeypatch, tmp_path):
     table = server_table({"Server-JH": new}, [result], tmp_path, known)["server-list"]
     assert "server-a" not in table and "2026-01-01 00:00" in table
     text = (tmp_path / "docs/tests/Server-JH/server.md").read_text()
-    assert "Its name was server-a before." in text and "](../server-a/20260101-000000-x.md)" in text
+    assert "Its name was server-a before." in text and "](../server-a/20260101-000000-x.md#ct-a-001)" in text
     text = result_parts([result], "test", known, {"Server-JH": new})["recent-table"]
     assert "](server-a/20260101-000000-x.md)" in text and "| - | [JSON](" in text
 

@@ -327,6 +327,12 @@ flowchart TD
 
 ## Links and structure
 
+**Always link related content to its page of this site**, so that the reader never has to search:
+
+- The first time that a section names a tool, an ID, a command, a setting, or a board with a page of its own, link it there, as close as possible: `[HW_ID](id-structure.md#...)`.
+- The box at the top links to the pages before and after, and the box "Next" at the end to the next step. If two pages belong together, each one links to the other.
+- Write each thing in one place, and link to it instead of repeating it. Do not link the same word again and again in one section.
+
 | Rule | Example |
 |---|---|
 | Use relative links to `.md` files | `[Setup Linux Server](../setup-linux-server.md)` |

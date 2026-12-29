@@ -4,7 +4,7 @@
 
 !!! abstract "System Architecture"
     An introduction, the whole system in one picture, and then each area in a picture of its own.
-    [Main MCP](tools/main-mcp.md) · [Sub MCP](tools/sub-mcp.md) · [Pipeline Plan](pipeline-plan.md)
+    [Development Workflow](development-workflow.md) · [Main MCP](tools/main-mcp.md) · [Sub MCP](tools/sub-mcp.md) · [Pipeline Plan](pipeline-plan.md)
 
 ## Introduction
 

@@ -4,7 +4,7 @@
 
 !!! abstract "CLI Commands"
     The command `lnxdev-cli`, its options, and its exit codes. **For builds, flashing, and tests, use an AI agent or a GitHub issue instead**: commands are for the administration of the server.
-    [Configuration](configuration.md) · [Process Names](../workspace-structure.md#process-names) · [MCP Tools](../tools/overview.md)
+    [System Specification](overview.md) · [Configuration](configuration.md) · [Process Names](../workspace-structure.md#process-names) · [MCP Tools](../tools/overview.md)
 
 ## Use an MCP Tool Instead
 
