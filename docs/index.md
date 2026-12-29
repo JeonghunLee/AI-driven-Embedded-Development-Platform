@@ -389,7 +389,8 @@ flowchart LR
     M9 --> N9
     M10 --> N10
     M11 --> N11
-    SSH -->|STDIO| M8 --> N8
+    SSH -->|"STDIO, only the <br/> text of issues"| M8 --> N8
+    ISS["lnxdev-mcp-issues <br/> tests from issues"] ==>|request| MAIN
 
     classDef entry fill:#1c7ed633,stroke:#1c7ed6,stroke-width:2px
     classDef focus fill:#f08c0066,stroke:#f08c00,stroke-width:4px,font-weight:bold
@@ -398,7 +399,7 @@ flowchart LR
     class MAIN focus
     class CON,M1,M2,M3,M4,M5,M6,M7,M8,M9,M10,M11,M12 mcp
     class N1,N2,N3,N4,N5,N6,N7,N8,N9,N10,N11 native
-    class AGENT,SSH entry
+    class AGENT,SSH,ISS entry
     style MM fill:#f08c0011,stroke:#f08c00,stroke-width:3px
     style Sub fill:#f08c0011,stroke:#f08c00,stroke-dasharray:5 5
     style Native fill:#0c859911,stroke:#0c8599,stroke-dasharray:5 5

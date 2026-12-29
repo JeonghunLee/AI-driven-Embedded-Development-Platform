@@ -30,7 +30,7 @@ flowchart LR
     M --> EQ["Equipment MCP <br/> name of the instrument"]
     M --> LL["Local LLM MCP <br/> PIPELINE_ID, CI_ID, CD_ID"]
     G["GitHub MCP <br/> ISSUE_ID, no board needed"]
-    SSH -->|STDIO| G
+    SSH -->|"STDIO, only the <br/> text of issues"| G
     I["lnxdev-mcp-issues <br/> program, started by cron"] -->|reads and answers <br/> ISSUE_ID| G
     I -->|request| M
 

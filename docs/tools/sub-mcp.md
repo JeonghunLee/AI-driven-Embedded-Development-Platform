@@ -1014,7 +1014,7 @@ config:
 ---
 flowchart LR
     AG["AI Agent"] ==> SSH["SSH <br/> to the server"]
-    SSH ==>|STDIO| GH["GITHUB MCP <br/> lnxdev-github-mcp"]
+    SSH ==>|"STDIO, only the <br/> text of issues"| GH["GITHUB MCP <br/> lnxdev-github-mcp"]
     subgraph MM["MAIN MCP"]
         LD["lnxdev-agent_mcp"] -->|local socket| MAIN["lnxdev-main_mcp"]
     end

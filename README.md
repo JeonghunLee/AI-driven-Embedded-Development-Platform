@@ -74,8 +74,8 @@ flowchart TD
             subgraph M3["Target Board MCP: one for each board"]
                 S3["STATUS, CHANNELS, PHASES <br/> CD: deploy, flash, reset <br/> CT: target test <br/> Collect logs"] --> N3["ssh, openocd <br/> esptool, pyserial <br/> cat /proc, /sys <br/> qemu-system"]
             end
-            subgraph M4["Debug MCP: runs in the Target Board MCP"]
-                S4["STATUS <br/> GDB, registers <br/> crash dump"] --> N4["gdb-multiarch <br/> openocd"]
+            subgraph M4["Debug MCP"]
+                S4["STATUS <br/> in the board process <br/> GDB, registers <br/> crash dump"] --> N4["gdb-multiarch <br/> openocd"]
             end
             subgraph M5["Equipment MCP: one for each instrument"]
                 S5["STATUS, CHANNELS, PHASES <br/> CT: equipment test <br/> voltage, current, waveform"] --> N5["SCPI <br/> WaveForms SDK <br/> Logic 2 API"]
@@ -86,7 +86,7 @@ flowchart TD
             subgraph M9["Patch MCP"]
                 S11["STATUS <br/> bugs, patches <br/> changes in a build"] --> N11["git"]
             end
-            subgraph M10["CLI MCP: commands, last in line"]
+            subgraph M10["CLI MCP: last in line"]
                 S12["STATUS <br/> jobs of a terminal"] --> N12["lnxdev-cli"]
             end
             subgraph Dock["Docker MCP: always running"]
@@ -146,8 +146,9 @@ flowchart TD
     C1 <-->|"2. SUB MCP <br/> STDIO"| C3
     C1 ==>|"1. PIPELINE <br/> command"| PR
     C3 <-->|"request, answer"| MCP
-    C1 <-->|"GitHub MCP <br/> STDIO"| S9
+    C1 <-->|"STDIO, only the <br/> text of issues"| S9
     N9 <-->|issues| V2
+    S9 -->|"an issue requests <br/> its test"| MCP
     WD <-->|"alive / restart"| MCP
     Status up3@<-->|check result| S8
     Status up4@<-->|"runs or stopped, options"| S10
