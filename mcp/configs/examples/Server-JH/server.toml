@@ -19,6 +19,8 @@ project = "{target_projects}/hello"
 # The cross compilers: <project>.toml has the paths of those that a project uses, here or anywhere else, such as in /opt.
 # All other programs are in mcp/tools.
 target_tools = "{workspace}/target_tools"
+# The Dockerfiles: a project that is named in one is built in its container
+target_dockers = "{workspace}/target_dockers"
 # One folder for each board, with its jobs, builds, bugs, patches, reports, captures, and drafts
 result = "{workspace}/result"
 # Settings, pipelines, tools, and files of the MCPs that are running

@@ -37,7 +37,7 @@ Stop at the first that fits:
 
 ## Speed
 
-- **One build at a time** runs in a container, because each uses all processors. The server lets the next one wait; do not start containers beside it with `docker run`.
+- **One build for every 4 processors** runs in a container at the same time. The server lets the next one wait; do not start containers beside it with `docker run`.
 - One `RUN` for each group of tools, first what changes least. Always `--no-install-recommends`, and `rm -rf /var/lib/apt/lists/*` in the same `RUN`.
 
 ## Rules

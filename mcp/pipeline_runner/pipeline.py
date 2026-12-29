@@ -114,7 +114,7 @@ class DeviceActions(Protocol):
     def require_lock(self, device: str) -> None: ...
     def reserve(self, config: PipelineConfig) -> Callable[[], None]: ...
     def started(self, config: PipelineConfig, run_id: str) -> None: ...
-    def hold_project(self, config: PipelineConfig, directory: Path, stop: threading.Event) -> None: ...
+    def hold_project(self, config: PipelineConfig, source: Path | CiId, stop: threading.Event) -> None: ...
     def leave_projects(self, config: PipelineConfig) -> None: ...
     def tool(self, config: PipelineConfig, name: str, stop: threading.Event) -> AbstractContextManager[None]: ...
     def label(self, config: PipelineConfig) -> str: ...
@@ -488,7 +488,7 @@ class Run:
                 return
         self._built_again = "build" in self._skipped
         try:
-            self._actions.hold_project(self.config, ci.directory, self._stop)
+            self._actions.hold_project(self.config, ci, self._stop)
         except ToolError as exc:  # another job has built there for too long, or this run was stopped
             report = self._add_step("build", ci_id)
             with self._mutex:
@@ -527,7 +527,7 @@ class Run:
             return f"{step.profiler} cannot look into a container. Remove --with {step.profiler}, or give the CI_ID its own tools."
         command, container = docker_build.command(ci.environment.docker, ci.directory, ci.environment.variables, step.command, self._results.path.name)
         place = f"{self._results.progress(self._repetition)}, {report.stage}.{report.name}"
-        with docker_build.turn(ci.environment.docker, self._stop, lambda: self._actions.progress(self.config, f"{place}, waiting for Docker")) as alone:
+        with docker_build.turn(ci.environment.docker, self._stop, lambda: self._actions.progress(self.config, f"{place}, waiting for Docker"), docker_build.PLACES) as alone:
             if not alone:
                 return STOPPED
             self._actions.progress(self.config, f"{place}, in Docker")

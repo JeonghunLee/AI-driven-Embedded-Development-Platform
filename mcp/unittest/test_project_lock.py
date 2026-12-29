@@ -7,6 +7,7 @@ import sys
 import tempfile
 import threading
 import time
+from dataclasses import replace
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -14,15 +15,15 @@ import pytest
 
 from mcp.server.mcpserver.exceptions import ToolError
 
-from main_mcp.config import load_pipelines
+from main_mcp.config import load_id, load_pipelines
 from main_mcp.locks import DeviceBusy, LockManager, hardware_of, main_client, unregistered_user
-from main_mcp.main_mcp import ENDS, STATE, STOPS, Registry
+from main_mcp.main_mcp import ENDS, STATE, STOPS, Registry, shared
 from main_mcp.mcp_status import read_mcp_status
 from main_mcp.config import PipelineConfig, load_config
 from main_mcp import channels
 from main_mcp.channels import count_channels, all_channels, describe_capacity
 from pipeline_runner import pipeline as pipeline_module
-from sub_mcp.boards.devices import channels_of, lock_name, pipeline_runs, project_name, projects_of
+from sub_mcp.boards.devices import channels_of, check_project, locks, lock_name, pipeline_runs, project_name, projects_of, work_of
 from sub_mcp.equipment import port_users, usb
 from test_ci_cd_ids import server, write_job  # noqa: F401
 
@@ -66,6 +67,19 @@ def test_which_runs_need_a_project(project, tmp_path):
     assert {key: projects_of(found[key]) for key in ("first", "only-tests", "job", "flash", "kept")} == {
         "first": [name], "only-tests": [], "job": [name], "flash": [name], "kept": [],
     }  # fmt: skip
+    assert work_of(found["job"]) == ["CI-APP-001", "CD-APP-001"] and not any(one.startswith(("CI-", "CD-")) for one in channels_of(found["job"]))
+
+
+def test_ci_of_the_same_source_runs_once(project, tmp_path):
+    """The source is reserved, not a channel: the same CI_ID never runs twice at the same time, also not inside of a pipeline."""
+    first = start("first")
+    until(project / "build-runs")
+    again = start("CI-APP-001")
+    text = again.communicate(timeout=30)[0]
+    assert again.returncode != 0 and "The project project is" in text, text
+    for name in ("build-go", "test-go"):
+        (project / name).touch()
+    assert first.wait(30) == 0
 
 
 def test_a_second_command_does_not_build_in_the_same_project(project, tmp_path):
@@ -86,6 +100,77 @@ def test_a_second_command_does_not_build_in_the_same_project(project, tmp_path):
     (project / "test-go").touch()
     assert first.wait(30) == 0 and waiting.wait(30) == 0
     assert [entry.status for entry in read_mcp_status() if entry.name == "Project project"] == ["idle"]
+
+
+def test_the_same_id_never_runs_twice(project, tmp_path):
+    """Also when the agent has reserved the source itself, so that all its runs may build there."""
+    write_job(tmp_path, "step build --ci CI-APP-001\nstep unit true\n")
+    actions, job, alone = pipeline_runs._actions, load_pipelines()[0]["job"], load_id("CI-APP-001")
+    locks.acquire(project_name(project), "claude", "work", 60)
+    try:
+        release = actions.reserve(job)
+        with pytest.raises(DeviceBusy, match="CI-APP-001 is"):
+            actions.reserve(alone)
+        actions.leave_projects(job)  # its build is kept: only tests follow
+        actions.reserve(alone)()
+        release()
+        actions.reserve(job)()
+    finally:
+        locks.release(project_name(project))
+
+
+def test_two_ci_ids_of_one_source_run_at_the_same_time(project, tmp_path):
+    """Each one has its own build folder. The whole project is only free when none of them is in use, and the other way round."""
+    for name in ("A", "B"):
+        with (tmp_path / "pipelines/ci_cd_ids.toml").open("a") as file:
+            file.write(f"""\n[CI-{name}-001]\nsteps = ["build sh -c 'mkdir -p out-{name}; touch run-{name}; until [ -e go ]; do sleep 0.05; done; touch out-{name}/app'"]\n"""
+                       f'keep = ["out-{name}/app"]\nbuild_folder = "out-{name}"\n')  # fmt: skip
+    first, second = start("CI-A-001"), start("CI-B-001")
+    until(project / "run-A")
+    until(project / "run-B")  # both wait for the same file now
+    for name, reason in (("CI-A-001", "CI-A-001"), ("CI-APP-001", "The project project"), ("second", "The project project")):  # the same ID, and two that need the whole source
+        again = start(name)
+        text = again.communicate(timeout=30)[0]
+        assert again.returncode != 0 and reason in text and "locked by" in text, text
+    (project / "go").touch()
+    assert first.wait(30) == 0 and second.wait(30) == 0
+    locks.acquire(project_name(project), "claude", "work", 60)
+    try:
+        again = start("CI-A-001")
+        assert "The project project" in again.communicate(timeout=30)[0] and again.returncode != 0
+        check_project(project)  # its own reservation
+    finally:
+        locks.release(project_name(project))
+
+
+def test_an_agent_comes_before_builds_of_a_command(project, tmp_path):
+    """It needs the whole source, so the command that uses one build folder of it ends."""
+    with (tmp_path / "pipelines/ci_cd_ids.toml").open("a") as file:
+        file.write("""\n[CI-A-001]\nsteps = ["build sh -c 'mkdir -p out; touch run-A; sleep 60'"]\nkeep = ["out/app"]\nbuild_folder = "out"\n""")
+    first = start("CI-A-001")
+    until(project / "run-A")
+    locks.acquire(project_name(project), "claude", "work", 60)
+    try:
+        assert first.wait(30) != 0
+    finally:
+        locks.release(project_name(project))
+
+
+def test_a_project_has_all_its_build_folders():
+    """Also one that the settings do not name any more. Two folders, and boards with similar names, have nothing in common."""
+    assert shared({"project/p"}, {"project/p#out-a"}) and shared({"project/p#out-a"}, {"project/p"}) and shared({"project/p#a"}, {"project/p#a"})
+    assert not shared({"project/p#a"}, {"project/p#b"}) and not shared({"project/p"}, {"project/p2#a"}) and not shared({"BD-A"}, {"BD-A2"})
+
+
+def test_the_same_cd_id_never_runs_twice(project, tmp_path):
+    for name in ("one", "two"):
+        pipeline(tmp_path, name, "step flash --cd CD-APP-001\nstep unit true\n", 'device = "sim-1"\n')
+    actions, found = pipeline_runs._actions, load_pipelines()[0]
+    release = actions.reserve(found["one"])
+    with pytest.raises(DeviceBusy, match="CD-APP-001 is"):
+        actions.reserve(found["two"])
+    release()
+    actions.reserve(found["two"])()
 
 
 def test_an_issue_knows_what_its_run_waits_for(project, monkeypatch):
@@ -303,6 +388,7 @@ target = "qemu-mps2-an385"
     assert channels_of(mock) == ["IF-MO-UART-CT-UART"]
     assert lock_name("IF-TA-JTAG-A") == lock_name("IF-TA-UART-A-0403:ea60-A") == "BD-A" and lock_name("IF-EQ-UART-ft2232-B") == "ft2232"
     assert {"ft2232", "usb/1-3", "IF-TA-UART-A-0403:ea60-A", "IF-TA-JTAG-A-0403:6010-A"} <= set(hardware_of("BD-A"))
+    assert "IF-TA-JTAG-A-0403:6010-A" in hardware_of("ft2232")  # a CT_ID names the debug probe, and gets the channels of the board behind it
     with pytest.raises(ToolError, match="There are: IF-TA-UART-A"):
         lock_name("IF-TA-UART-B")
     assert count_channels(list(found.values())) == "6 in all: 2 idle, 3 busy, 1 missing. UART 3 HIL (2 busy, 1 missing), 1 MOCK; JTAG 1 HIL (1 busy); USB 1 HIL"

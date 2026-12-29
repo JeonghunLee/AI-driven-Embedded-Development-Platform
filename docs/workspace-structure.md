@@ -3,7 +3,7 @@
 <br/>
 
 !!! abstract "Workspace Structure"
-    The folders on the development server: your project, everything that automates the boards, and the results. What is where, who fills it, and what to back up.
+    The folders on the development server have two sides: **Target**, your boards in `target_*`, and **MCP**, what automates them in `mcp/`. The results of both are in `result/`. What is where, who fills it, and what to back up.
     [Environment Verification](environment-verification.md) · [Development Servers](development-servers.md) · [Configuration](specification/configuration.md)
 
 ## Structure and Roles
@@ -12,51 +12,63 @@
 
 --8<-- "README.md:workspace"
 
-## Folder Names
+!!! info "The names and paths of the folders are a setting of the MCP"
+    They are in `[folders]` of `mcp/configs/server.toml`, see [Folder Names](specification/configuration.md#folder-names).
+
+!!! info "Two sides: Target and MCP"
+    The rest of this page has one part for each side, and then how they work together:
+
+    | | Target | MCP |
+    |---|---|---|
+    | **Folders** | `target_*` | `mcp/` |
+    | **What it is** | **What is tested**: your boards | **What tests it**: the MCP server |
+    | **What is in it** | Source, compilers, designs | Settings of the server and the boards, pipelines, tests, programs |
+    | **Example** | `target_projects/esp32/` is the firmware | `mcp/pytest/` has the tests of this firmware |
+    | **When you change it** | The board or its firmware changes | The way of building or testing changes |
+
+## Target
 
 <br/>
 
-The names of the folders are in one place, `[folders]` in `mcp/configs/server.toml`. Other paths use them as `{name}`:
+**`target_*`: everything about the boards themselves.** You and the AI agents work here:
 
-```toml
-lock_dir = "{mcp}"
-result_dir = "{result}"
-pipelines_dir = "{mcp}/pipeline_runner"
+| Folder | What is in it | In the repository | On the server | When you use it |
+|---|---|---|---|---|
+| **`target_projects/`** | **The source** of the boards, one folder for each project. A `CI_ID` builds one of them | `hello` and `esp32`, the examples | A copy, your own projects, and `patch/` with all patches | You write firmware, or [add a project](#target-projects) |
+| **`target_dockers/`** | **The build environments**, one `Dockerfile` for several projects: the first choice for a build | `target.esp32`, `target.arm`, and `host.tools` | A copy, and the [Dockerfile](toolchains.md#build-in-docker) of your projects | A project needs another compiler or version |
+| **`target_tools/`** | **Tools on the server itself**: OpenOCD, GDB, QEMU, `esptool`, and compilers for a build without Docker. `<PROJECT>.toml` has their paths | `hello.toml` and `esp32.toml` | A copy, and the programs | Docker does not run, or a compiler is in `/opt` |
+| **`target_reference/`** | **Designs of other companies**, such as TI and Espressif: circuit, layout, and list of parts. Read only | A list | The reference boards, after `lnxdev-cli install boards`, never in Git | You start an own board, or compare a design |
 
-[folders]
-workspace = "~/workspace"
-target_projects = "{workspace}/target_projects"
-project = "{target_projects}/hello"
-target_tools = "{workspace}/target_tools"
-result = "{workspace}/result"
-mcp = "{workspace}/mcp"
-programs = "~/.local/bin"
+**Does Docker run? This decides which settings of the target a build uses:**
 
+```mermaid
+flowchart LR
+    CI["CI_ID <br/> builds a project"] --> Q{"Does Docker <br/> run?"}
+    Q ==>|"yes, first choice"| D["TARGET DOCKER <br/> target_dockers/ <br/> Dockerfile.target.*"]
+    Q -->|no| T["TARGET TOOLS <br/> target_tools/ <br/> PROJECT.toml"]
+    D & T --> FW["Firmware <br/> for the board"]
+
+    classDef entry fill:#1c7ed633,stroke:#1c7ed6,stroke-width:2px
+    classDef result fill:#2f9e4433,stroke:#2f9e44,stroke-width:2px
+    classDef focus fill:#f08c0066,stroke:#f08c00,stroke-width:4px,font-weight:bold
+    classDef target fill:#e6498033,stroke:#e64980,stroke-width:2px
+    class CI entry
+    class D focus
+    class T target
+    class FW result
 ```
 
-A pipeline or `CI_ID` then has `directory = "{project}"`, which is also the default. Another project is `directory = "{target_projects}/<name>"`.
+!!! info "How to read the picture"
+    | Docker | Settings that are used | Compiler |
+    |---|---|---|
+    | **Runs** | The `Dockerfile` in `target_dockers/` that names the project | In the image, the same on every server |
+    | Does not run, or no `Dockerfile` names the project | `target_tools/<PROJECT>.toml` | Installed on this server |
 
-| Name | Keeps |
-|---|---|
-| **`target_projects`** | [All projects](#several-projects) for the target boards, and their patches in `patch/` |
-| **`project`** | The one that is built if nothing else is said. It must be a folder in `target_projects` |
-| **`target_tools`** | The [cross compilers](toolchains.md) for the target boards, such as ESP-IDF, and `<PROJECT>.toml` with the paths of those that a project uses. All other programs are in `mcp/tools` |
-| `result` | Reports, logs, captures, and drafts of all jobs |
-| `mcp` | Settings, pipelines, tools, tests, and the [files of the running MCPs](#files-of-each-mcp) |
-| `programs` | The installed commands, such as `lnxdev-pytest` |
+    **No file is changed:** the server chooses again before each build. A `CI_ID` with `tools` of its own always uses these, see [Build in Docker](toolchains.md#build-in-docker).
 
-`target_dockers/` and `target_reference/` have no name here: they are always in the workspace, beside `target_projects/`. `mcp/tools` has **only tools**: what runs on a board is in `target_projects`.
+### Target Projects
 
-You can add names. They work in `lock_dir`, `result_dir`, `pipelines_dir`, `output_dir`, and the `directory` and each `command` of a pipeline, also in `mcp/pipeline_runner/`. A name can use the names above it.
-
-!!! tip "Rename a folder"
-    Wait until no job runs, rename the folder, and change its line in `[folders]`. The next run uses it. Only after a change of `lock_dir`, restart the Main MCP.
-
-## Several Projects
-
-<br/>
-
-Each target has its own firmware or application, so each one is a project of its own:
+**Target side: the source, `target_projects/`.** Each target has its own firmware or application, so each one is a project of its own:
 
 ```text
 ~/workspace/target_projects/
@@ -78,7 +90,7 @@ Each target has its own firmware or application, so each one is a project of its
     lnxdev-cli project state                                     # shows all projects
     ```
 
-2. **Name its cross compiler** in `target_tools/my-esp32.toml`, which step 1 has made, see [Toolchains](toolchains.md#add-your-own).
+2. **Say what builds it.** First choice is Docker: write the project into the line `# projects:` of a file in `target_dockers/`, see [Build in Docker](toolchains.md#build-in-docker). Without Docker, name its cross compiler in `target_tools/my-esp32.toml`, which step 1 has made, see [Toolchains](toolchains.md#add-your-own).
 
 3. **Give it a `CI_ID`** in `mcp/pipeline_runner/ci_cd_ids.toml`, see [Define a CI_ID](pipeline/ci-cd-ct.md#define-a-ci_id):
 
@@ -93,11 +105,11 @@ Each target has its own firmware or application, so each one is a project of its
 
 | Question | Answer |
 |---|---|
-| Can two projects be built at the same time? | **Yes.** Only builds in the same project wait for each other |
+| Can two projects be built at the same time? | **Yes.** Also several `CI_ID`s of the same project, when each one has its own [`build_folder`](pipeline/ci-cd-ct.md#define-a-ci_id). Otherwise they wait for each other |
 | To which project does a `BUG_ID` belong? | To the one that the failed job has built. An agent can name another one with `project` of `report_bug` |
 | Where are the results? | Still in `result/<BOARD_ID>/`: they belong to the board, and name the commit of the source |
 | Is `patch/` in Git? | Not by itself: it is not in the repositories of the projects. The [commit message](code-modification/patch-management.md#where-it-is-kept) names the `PATCH_ID` |
-| Can one project be for several boards? | **Yes**, such as `esp32`: each board has a `CI_ID` with a build folder of its own |
+| Can one project be for several boards? | **Yes**, such as `esp32`: each board has a `CI_ID` of its own, with a `build_folder` of its own, so they can be built at the same time |
 | Which name is not possible? | `patch` |
 
 !!! info "A server from before this version"
@@ -107,7 +119,7 @@ Each target has its own firmware or application, so each one is a project of its
     |---|---|---|
     | 1 | Keep the old settings | `cp server.toml server.toml.before` in `mcp/configs` |
     | 2 | The project | Move `project-main` to `target_projects/<name>`, and the files of its `patches/` to `target_projects/patch/<name>` |
-    | 3 | Its settings | Set `target_projects`, `project`, and `target_tools` in `[folders]`, as [above](#folder-names) |
+    | 3 | Its settings | Set `target_projects`, `project`, `target_tools`, and `target_dockers` in `[folders]`, see [Folder Names](specification/configuration.md#folder-names) |
     | 4 | ESP-IDF, if it is in `mcp/tools` | Move `esp-idf` and `esp-idf-tools` to `target_tools`. Delete `esp-idf-tools/python_env`, and `idf.py`, `esptool`, `openocd-esp32`, `qemu-system-xtensa`, and `xtensa-esp32-elf-gdb` in `mcp/tools`: they have the old paths |
     | 5 | The new files | `Host Setup-2: Install on Server`. It adds `esp32` and `target_tools/<PROJECT>.toml` |
     | 6 | ESP-IDF again | `lnxdev-cli install esp-idf` makes what step 4 has deleted |
@@ -169,11 +181,116 @@ Each target has its own firmware or application, so each one is a project of its
     !!! danger "Share a key only with a server that you trust"
         While you are connected, every program of your account there can use it, also an AI agent. Never write `ForwardAgent yes` under `Host *`.
 
-## Files of Each MCP
+## MCP
 
 <br/>
 
-`main_mcp/` is the Main MCP, and `sub_mcp/` has one folder for each Sub MCP. An MCP that is not a process of its own has no files, and so no folder:
+**`mcp/`: what works with the boards.** You change here only settings, pipelines, and tests:
+
+| Folder | What is in it | In the repository | On the server | Who changes it |
+|---|---|---|---|---|
+| **`mcp/configs/`** | Settings of the server, the boards, and the instruments | Defaults, which work with a virtual board | Your own [settings files](specification/configuration.md#settings-files), never in Git | You |
+| **`mcp/pipeline_runner/`** | One folder for each pipeline, and all `CI_ID`s, `CD_ID`s, and `HW_ID`s | What all servers can use | A copy, and your own files | You and AI agents |
+| **`mcp/pytest/`** | Tests of the boards, with a `CT_ID` or `DV_ID` | What all servers can use | A copy, and your own files | You and AI agents |
+| `mcp/tools/` | Programs of the server, such as FastHenry and KiCad libraries | A list | The programs | `lnxdev-cli install` |
+| `mcp/main_mcp/`, `mcp/sub_mcp/` | The MCPs | The source | Files of the running MCPs, such as logs | Nobody by hand |
+
+!!! note "Same names, other files"
+    The Python source in `mcp/main_mcp/`, `mcp/sub_mcp/`, and `mcp/pipeline_runner/` is not copied into the workspace. The installation puts it into `~/.local`.
+
+!!! note "Two kinds of tests"
+    `mcp/pytest/` tests your **boards** and runs in pipelines on the server. `mcp/unittest/` tests the **MCPs** and runs only here, before an installation.
+
+### Channels of CD_ID and CT_ID
+
+**You write each connection once. The server connects it with the `CD_ID`s and `CT_ID`s by itself, before each start:**
+
+```mermaid
+flowchart LR
+    CONF["CONNECTIONS <br/> UART, JTAG, instrument <br/> written once by you"]
+    USB["USB cable <br/> Linux finds it"] --> MON["MONITOR MCP <br/> alive or dead? <br/> every second"]
+    subgraph CH["CHANNELS: the Main MCP keeps them"]
+        TA["TARGET BOARD MCP <br/> IF-TA-UART-ESP32-... <br/> IF-TA-JTAG-ESP32-..."]
+        EQ["EQUIPMENT MCP <br/> IF-EQ-USB-digilent-..."]
+    end
+    CONF ==>|names| CH
+    MON -->|idle or missing| CH
+    CH ==>|automatic| CD["CD_ID <br/> channels of its board"]
+    CH ==>|automatic| CT["CT_ID with hil <br/> channels of its board <br/> and instruments"]
+
+    classDef entry fill:#1c7ed633,stroke:#1c7ed6,stroke-width:2px
+    classDef build fill:#7048e833,stroke:#7048e8,stroke-width:2px
+    classDef result fill:#2f9e4433,stroke:#2f9e44,stroke-width:2px
+    classDef focus fill:#f08c0066,stroke:#f08c00,stroke-width:4px,font-weight:bold
+    class CONF,USB entry
+    class MON build
+    class TA,EQ focus
+    class CD,CT result
+    style CH fill:#f08c0011,stroke:#f08c00,stroke-width:2px
+```
+
+!!! info "How to read the picture"
+    | Step | What happens | Who does it |
+    |---|---|---|
+    | 1 | The connections are written into the settings: `mcp/configs/devices.toml` | **You**, once. Linux sees only a USB adapter, not the board behind it |
+    | 2 | Each connection becomes a channel with a name: `IF-TA-*` of a board, `IF-EQ-*` of an instrument | The server |
+    | 3 | Each channel is checked once a second: is it there? | [Monitor MCP](tools/monitor.md#monitor-mcp) |
+    | 4 | Each `CD_ID` and `CT_ID` gets the channels of its board and instruments | The server |
+    | 5 | Before the start: idle, it starts; busy, it waits; missing, it is an [error](tools/main-mcp.md#errors-before-the-start) | Main MCP |
+
+    A `CI_ID` is not in the picture: it needs no channel.
+
+!!! question "Who knows that a USB cable is connected?"
+    | Who | Role | When its process runs |
+    |---|---|---|
+    | **[Monitor MCP](tools/monitor.md#monitor-mcp)** | **Only checks what is alive or dead**: every process and every channel. It opens none of them | Always, so it also notices a cable when nobody uses the board |
+    | **[Target Board MCP](tools/sub-mcp.md#target-board-mcp)** | **Has the `IF-TA-*`** of its board, and opens them | Only while an agent has reserved the board. A pipeline opens them in its own process |
+    | **[Equipment MCP](tools/sub-mcp.md#equipment-mcp)** | **Has the `IF-EQ-*`** of its instrument, and opens them | Only while an agent has reserved the instrument |
+    | Main MCP | Keeps the phase of each channel for all agents | Always |
+
+    **The Target Board MCP and the Equipment MCP do not watch the USB.** Without the cable, they only get an error when they open the port. `lnxdev-cli status` shows each channel below the MCP that has it, also when this MCP does not run now: the phase comes from the Monitor MCP.
+
+**Three files have what the server needs:**
+
+<!-- --8<-- [start:channel-settings] -->
+```toml
+[devices.BD-ESP32]                      # mcp/configs/devices.toml: the channels come from here
+serial = "/dev/ttyUSB1"                 # UART -> IF-TA-UART-ESP32-0403:6010-B
+openocd = "BD-ESP32.cfg"                # JTAG -> IF-TA-JTAG-ESP32-0403:6010-A
+equipments = ["ft2232"]                 # the debug probe that both go through
+```
+
+```toml
+[CD-ESP32-001]                          # mcp/pipeline_runner/ci_cd_ids.toml
+build = "CI-ESP32-001"
+board = "BD-ESP32"                      # so it gets the UART and JTAG of this board
+```
+
+```toml
+[uses_hil]                              # mcp/pytest/tests.toml
+"CT-UART-*" = ["ft2232"]                # so these tests get the channels at this instrument
+```
+<!-- --8<-- [end:channel-settings] -->
+
+**How does the server know the channels?** It follows the names from file to file:
+
+| Step | `CD-ESP32-001` | `CT-UART-*` with `hil` |
+|---|---|---|
+| 1. Find the device of the ID | `board = "BD-ESP32"` in `ci_cd_ids.toml` | `["ft2232"]` in `[uses_hil]` of `tests.toml` |
+| 2. Find its connections | `serial` and `openocd` of `BD-ESP32` in `devices.toml` | `ft2232` is the debug probe of `BD-ESP32`: `equipments` in `devices.toml` |
+| 3. Read the USB ID of the adapter | From Linux, `/sys/bus/usb/devices`: `0403:6010` | The same |
+| 4. Make the names | `IF-TA-UART-ESP32-0403:6010-B` and `IF-TA-JTAG-ESP32-0403:6010-A` | The same two: it is the same hardware |
+| 5. Ask for the phase | Main MCP, which has it from the Monitor MCP | The same |
+
+!!! tip "The names of the channels are in no file"
+    The server makes them again from the connections, so they are right when a USB number changes. `get_pipelines` and `get_test_list` show them in `channels` for each ID.
+
+??? question "When is a `.cfg` needed?"
+    Only when the board is flashed or debugged through **JTAG**. OpenOCD does this, and reads its own kind of file: the debug probe with its USB ID, its pins, the chip, and the speed. A board with `esptool`, QEMU, or SSH needs none.
+
+### Files of Each MCP
+
+**MCP side.** `main_mcp/` is the Main MCP, and `sub_mcp/` has one folder for each Sub MCP. An MCP that is not a process of its own has no files, and so no folder:
 
 | Folder | MCP | Files | Today |
 |---|---|---|---|
@@ -195,65 +312,16 @@ Each target has its own firmware or application, so each one is a project of its
 !!! warning "Do not delete them while the Main MCP runs"
     The agents would lose the connection and the list of what is in use.
 
-## Version Control
+### Example Settings
 
-<br/>
+There are **two kinds of examples**, in two folders. This section is about the settings:
 
-| Folder | Git | If it is deleted |
-|---|---|---|
-| `target_projects/<name>/` | Its own repository | Clone it again |
-| `target_projects/patch/` | No | The server writes the pages again from `result/`, with the next patch |
-| **`mcp/pipeline_runner/`, `mcp/pytest/`** | **A local repository** in `mcp/`, without a remote | Lost without a backup |
-| `mcp/configs/` | No, internal details | Lost without a backup |
-| `target_dockers/` | `target.esp32`, `target.arm`, and `host.tools` in this repository | Put your own Dockerfiles into the repository of the project, and copy them |
-| `target_tools/` | No, too large | Install the cross compilers again. **Back up the `.toml` files** |
-| `target_reference/` | No, the files belong to other companies | `lnxdev-cli install boards` downloads them again |
-| `mcp/tools/` | No, too large | Install the programs again |
-| `mcp/main_mcp/`, `mcp/sub_mcp/` | No | Created again; only the history of the local LLM is lost |
-| `result/` | No | Old results are lost |
+| Side | Example of | Folder | What is there |
+|---|---|---|---|
+| **Target** | **Source** of a board | `target_projects/` | The projects `hello` and `esp32`, which you can build and copy, see [Target Projects](#target-projects) |
+| **MCP** | **Settings** of a server | `mcp/configs/examples/` | One folder for each example in the table below: `devices.toml`, instruments, and pipelines |
 
-Pipelines and tests are your work, so keep their history. Create the repository once. It leaves out the other folders:
-
-```bash
-cd ~/workspace/mcp
-git init
-printf '%s\n' /configs/ /tools/ /main_mcp/ /sub_mcp/ > .gitignore
-git add . && git commit -m "chore: start the history of the pipelines and tests"
-```
-
-!!! warning "Keep internal details out of Git"
-    `mcp/configs/` describes internal equipment, and logs can contain internal details. Never push the repository in `mcp/` to a public place.
-
-!!! tip "Backup"
-    A local repository is on the same disk. Copy it, and `mcp/configs/`, to another place from time to time.
-
-## Work in the Workspace
-
-<br/>
-
-The repository has the **same folders** as `~/workspace` on the server, and the installation copies them:
-
-| Folder | In the repository | On the server |
-|---|---|---|
-| **`target_projects/`** | `hello` and `esp32`, the examples | A copy, your own projects, and `patch/` |
-| **`target_dockers/`** | `target.esp32`, `target.arm`, and `host.tools` | A copy, and the [Dockerfile](toolchains.md#build-in-docker) of your projects |
-| **`target_tools/`** | `hello.toml` and `esp32.toml` | A copy, and the cross compilers |
-| **`target_reference/`** | A list | The reference boards, after `lnxdev-cli install boards` |
-| `mcp/configs/` | Defaults, which work with a virtual board | Your own [settings files](specification/configuration.md#settings-files) |
-| `mcp/pipeline_runner/`, `mcp/pytest/` | What all servers can use | A copy, and your own files |
-| `mcp/tools/` | A list | The programs |
-| `mcp/main_mcp/`, `mcp/sub_mcp/` | The source | Files of the running MCPs |
-| `mcp/unittest/` with the tests of the MCPs themselves, `scripts/`, `docs/` | **Only here** | - |
-
-!!! note "Same names, other files"
-    The Python source in `mcp/main_mcp/`, `mcp/sub_mcp/`, and `mcp/pipeline_runner/` is not copied into the workspace. The installation puts it into `~/.local`.
-
-!!! note "Two kinds of tests"
-    `mcp/pytest/` tests your **boards** and runs in pipelines on the server. `mcp/unittest/` tests the **MCPs** and runs only here, before an installation.
-
-#### Example Settings
-
-The repository has complete settings for typical servers, so a new server does not start with empty files. The installation copies them to `mcp/configs/examples/`.
+The settings are complete, so a new server does not start with empty files. The installation copies them into the workspace.
 
 | Example | Boards | Instruments | Pipelines | Tried with real hardware |
 |---|---|---|---|---|
@@ -279,117 +347,7 @@ lnxdev-cli config --check                          # is it connected?
 !!! abstract "Example or saved settings?"
     An example is for a **new** kind of server. To bring back a server that you had before, take its [saved settings](tests/all-servers.md#saved-settings).
 
-### Skills for AI Agents
-
-Claude Code and Codex know **how to make the files of the workspace** from skills: a skill is a file `SKILL.md` with the steps and the rules for one kind of work. So you can ask *"Add my new board"* or *"Make a pipeline for it"* without explaining the files, and the result always has the same format.
-
-| Skill | Text | For |
-|---|---|---|
-| **`use-mcp`** | `mcp/SKILL.md` | The [MCP tools](tools/overview.md): which one for what, and how to lock a board |
-| **`make-configs`** | `mcp/configs/SKILL.md` | The [settings files](#example-settings) of boards, debug probes, instruments, and the server |
-| **`make-pipeline`** | `mcp/pipeline_runner/SKILL.md` | A [pipeline](tools/pipeline-runner.md): its settings, steps, and `README.md`, with a template for each |
-| **`make-test`** | `mcp/pytest/SKILL.md` | A [test](pytest-framework.md) with its `CT_ID` or `DV_ID` |
-| **`make-project`** | `target_projects/SKILL.md` | The [source of a board](#several-projects) |
-| **`make-toolchain`** | `target_tools/SKILL.md` | A [cross compiler](toolchains.md#add-your-own) |
-| **`make-docker`** | `target_dockers/SKILL.md` | A [Dockerfile](toolchains.md#build-in-docker) for a project |
-| **`use-reference`** | `target_reference/SKILL.md` | A [design of another company](hardware/pcb-layout-drc.md#reference-board-of-ti) |
-| **`write-docs`** | `docs/SKILL.md`, only in the repository | A page of this site |
-
-The installation copies all others to the server. `.claude/skills/<name>/SKILL.md` lets Claude Code find them, `.agents/skills/<name>/SKILL.md` Codex, and the section *Skills* of `AGENTS.md` tells both agents when to read them.
-
-!!! info "README.md or SKILL.md?"
-    | File | Says | Mainly for |
-    |---|---|---|
-    | `README.md` | **What** a folder is, and what is in it | People |
-    | `SKILL.md` | **How** to make or use something there, in short steps | AI agents |
-
-!!! note "One text"
-    The two files for the agents have only the name, the description, and the way to the text. Change only the text in the table; a test checks that name and description are the same in all three.
-
-### Automate a Board
-
-Everything that belongs to a board has **the same name** after its [two letters](id-structure.md#all-ids), for example the board `BD-ESP32` and its pipeline `PL-ESP32`. So you see at once what belongs together, and a new board is a copy with another name.
-
-??? info "Where the name is set"
-    You choose the name in **one place**: the entry in `mcp/configs/devices.toml`. The others only refer to it:
-
-    ```toml
-    [devices.BD-ESP32]            # mcp/configs/devices.toml: this is the name
-    serial = "/dev/ttyUSB1"
-    openocd = "BD-ESP32.cfg"      # the file mcp/configs/BD-ESP32.cfg
-    ```
-
-    ```toml
-    device = "BD-ESP32"           # mcp/pipeline_runner/PL-ESP32/PL-ESP32.toml: the board of this pipeline
-    ```
-
-    | Place | Must it be the same? |
-    |---|---|
-    | **`[devices.BD-<name>]`** | **This sets the name** |
-    | `device` in the settings of the pipeline | **Yes**, otherwise the board is not found |
-    | Name of the `.cfg` file, `BD-<name>.cfg`, and of the pipeline, `PL-<name>` | No, but the same name after the letters shows what belongs together |
-
-    `lnxdev-cli config --write --board BD-ESP32=/dev/ttyUSB1` writes the entry with its UART for you, while the board is connected. To rename a board, change the entry and `device`.
-
-!!! info "Where the name of an instrument is set"
-    It works in the same way, but each kind of instrument has a file of its own, `mcp/configs/pytest.test_equipments.<name>.toml`:
-
-    ```toml
-    [equipment.digilent]             # mcp/configs/pytest.test_equipments.digilent.toml: this is the name
-    digilent = "auto"
-    usb_id = "0403:6014"
-    ```
-
-    | Folder or file | What it has |
-    |---|---|
-    | **`mcp/configs/pytest.test_equipments.<name>.toml`** | **Your settings.** `[equipment.<name>]` sets the name |
-    | `mcp/pytest/test_equipments/<kind>/` | The Python code of the tests that uses the instrument |
-    | `mcp/sub_mcp/equipment/` | On the server, the log of each instrument. In the repository, the source of the Equipment MCP |
-
-    `digilent` is only an example, others are `ft2232`, `saleae`, `wifi-sniffer`, or `psu-1`. If you rename one, change it also in `equipments = ["ft2232"]` of a board, in `[uses_hil]` of `tests.toml`, and in the limits of a board.
-
-| Step | What | Where |
-|---|---|---|
-| 1 | Project of the board | `target_projects/<name>/` |
-| 2 | Cross compiler; other programs | [`target_tools/`](toolchains.md#add-your-own); `mcp/tools/` |
-| 3 | UART, SSH, GDB, and power of the board | `[devices.BD-<name>]` in `mcp/configs/devices.toml`, see [Device Locks](tools/device-locks.md#register-devices) |
-| 4 | Debug probe: an [OpenOCD configuration](development/serial-gdb-crash.md#openocd) | `mcp/configs/BD-<name>.cfg`, and `openocd = "BD-<name>.cfg"` in `devices.toml` |
-| 5 | Instruments, and their combination with interfaces | `mcp/pytest/test_equipments/`, `mcp/pytest/fixtures/` |
-| **6** | **Build, flash, and test** | `mcp/pipeline_runner/PL-<name>/`, with `PL-<name>.toml` and `PL-<name>.sh`, see [Pipeline Runner](tools/pipeline-runner.md#configure) |
-| 7 | Tests in Python, if texts and limits are not enough | `mcp/pytest/test_cases/`, see [Pytest](pytest-framework.md) and [Fixtures](test-framework/fixtures.md#add-your-own) |
-| 8 | Run it and read the report | `run_pipeline("PL-<name>")`, then `result/<BOARD_ID>/<RUN_ID>/` |
-
-The log of its Target Board MCP is in `mcp/sub_mcp/boards/BD-<name>/`.
-
-!!! note "Not automatic yet"
-    Programs directly in `mcp/tools/` are found. For a [cross compiler](toolchains.md#add-your-own) of your own, write its path into `target_tools/<PROJECT>.toml`. OpenOCD starts by itself for a board with `openocd` in `devices.toml`.
-
-#### Take Turns
-
-<br/>
-
-| Step | Command |
-|---|---|
-| Check that nobody is working | `git status` shows no changes |
-| **Start a task** | `git switch -c feat/uart-timeout origin/main` |
-| Hand over to the other agent | Commit the work, then the other agent goes on with the same branch |
-
-!!! tip "Update the installation"
-    Run `scripts/install_server.py` again with the new version of the repository.
-
-!!! warning "Only one agent at a time in each project"
-    Reserve it first with `lock_device("hello")`: the Main MCP then refuses every build, flash, and patch of others there, also from a command or a GitHub issue. It cannot stop an agent that edits files without asking, so do not let Claude Code and Codex change the same project at the same time.
-
-!!! tip "Why a separate server folder"
-    An agent can change the source without breaking the server that it is using.
-
-#### Development Environment
-
---8<-- "README.md:environment"
-
-## Process Names
-
-<br/>
+### Process Names
 
 A **process** is a program that is running. Its **process name** is what `ps` and `htop` show for it. In this server, it is also the command that starts the program, so there is only one name to remember.
 
@@ -460,6 +418,196 @@ The Main MCP starts them, so you never type their names. The part after `sub_mcp
     | **Add an instrument** | `[equipment.<name>]` in `mcp/configs/pytest.test_equipments.<name>.toml` |
     | **Use a board** | Run its pipeline, such as `run_pipeline("PL-ESP32")`. `device` in the settings of the pipeline names the board |
     | See what is in use | `lnxdev-cli status` |
+
+## Target and MCP Together
+
+<br/>
+
+**How Target and MCP work together**, for example for `BD-ESP32`:
+
+| Step | Target | MCP |
+|---|---|---|
+| 1. Take the source | `target_projects/esp32/` | `mcp/pipeline_runner/ci_cd_ids.toml` names it in `CI-ESP32-001` |
+| 2. Build it | `target_dockers/Dockerfile.target.esp32.6.1.1`, or without Docker the compiler in `target_tools/esp32.toml` | The Pipeline Runner starts the build |
+| 3. Find the board | - | `mcp/configs/devices.toml` |
+| 4. Flash it | OpenOCD in `target_tools/esp-idf-tools/` | `CD-ESP32-001`, with `mcp/configs/BD-ESP32.cfg` |
+| 5. Test it | - | The tests in `mcp/pytest/`; the reports are in `result/BD-ESP32/` |
+
+### Other Folders
+
+**Neither Target nor MCP:** the results of both, and what only developers of this project need:
+
+| Folder | What is in it | In the repository | On the server | Who changes it |
+|---|---|---|---|---|
+| `result/` | Reports, logs, and builds of all jobs | - | One folder for each `BOARD_ID` | The server |
+| `mcp/unittest/`, `scripts/`, `docs/` | Tests of the MCPs themselves, the installation, and this site | **Only here** | - | Developers of this project |
+
+### Automate a Board
+
+Everything that belongs to a board has **the same name** after its [two letters](id-structure.md#all-ids), for example the board `BD-ESP32` and its pipeline `PL-ESP32`. So you see at once what belongs together, and a new board is a copy with another name.
+
+??? info "Where the name is set"
+    You choose the name in **one place**: the entry in `mcp/configs/devices.toml`. The others only refer to it:
+
+    ```toml
+    [devices.BD-ESP32]            # mcp/configs/devices.toml: this is the name
+    serial = "/dev/ttyUSB1"
+    openocd = "BD-ESP32.cfg"      # the file mcp/configs/BD-ESP32.cfg
+    ```
+
+    ```toml
+    device = "BD-ESP32"           # mcp/pipeline_runner/PL-ESP32/PL-ESP32.toml: the board of this pipeline
+    ```
+
+    | Place | Must it be the same? |
+    |---|---|
+    | **`[devices.BD-<name>]`** | **This sets the name** |
+    | `device` in the settings of the pipeline | **Yes**, otherwise the board is not found |
+    | Name of the `.cfg` file, `BD-<name>.cfg`, and of the pipeline, `PL-<name>` | No, but the same name after the letters shows what belongs together |
+
+    `lnxdev-cli config --write --board BD-ESP32=/dev/ttyUSB1` writes the entry with its UART for you, while the board is connected. To rename a board, change the entry and `device`.
+
+!!! info "Where the name of an instrument is set"
+    It works in the same way, but each kind of instrument has a file of its own, `mcp/configs/pytest.test_equipments.<name>.toml`:
+
+    ```toml
+    [equipment.digilent]             # mcp/configs/pytest.test_equipments.digilent.toml: this is the name
+    digilent = "auto"
+    usb_id = "0403:6014"
+    ```
+
+    | Folder or file | What it has |
+    |---|---|
+    | **`mcp/configs/pytest.test_equipments.<name>.toml`** | **Your settings.** `[equipment.<name>]` sets the name |
+    | `mcp/pytest/test_equipments/<kind>/` | The Python code of the tests that uses the instrument |
+    | `mcp/sub_mcp/equipment/` | On the server, the log of each instrument. In the repository, the source of the Equipment MCP |
+
+    `digilent` is only an example, others are `ft2232`, `saleae`, `wifi-sniffer`, or `psu-1`. If you rename one, change it also in `equipments = ["ft2232"]` of a board, in `[uses_hil]` of `tests.toml`, and in the limits of a board.
+
+| Step | What | Target | MCP |
+|---|---|---|---|
+| 1 | Project of the board | `target_projects/<name>/` | - |
+| 2 | What builds it: Docker first, else a compiler on the server | [`target_dockers/`](toolchains.md#build-in-docker), or [`target_tools/<PROJECT>.toml`](toolchains.md#add-your-own) | Other programs: `mcp/tools/` |
+| 3 | UART, SSH, GDB, and power of the board | - | `[devices.BD-<name>]` in `mcp/configs/devices.toml`, see [Device Locks](tools/device-locks.md#register-devices) |
+| 4 | Only with JTAG: an [OpenOCD configuration](development/serial-gdb-crash.md#openocd) | - | `mcp/configs/BD-<name>.cfg`, and `openocd = "BD-<name>.cfg"` in `devices.toml` |
+| 5 | `CI_ID` and `CD_ID` | - | `mcp/pipeline_runner/ci_cd_ids.toml`, see [Define a CI_ID](pipeline/ci-cd-ct.md#define-a-ci_id) |
+| 6 | Instruments, and their combination with interfaces | - | `mcp/configs/pytest.test_equipments.<name>.toml`, `mcp/pytest/fixtures/` |
+| **7** | **Build, flash, and test** | - | `mcp/pipeline_runner/PL-<name>/`, with `PL-<name>.toml` and `PL-<name>.sh`, see [Pipeline Runner](tools/pipeline-runner.md#configure) |
+| 8 | Tests in Python, if texts and limits are not enough | - | `mcp/pytest/test_cases/`, see [Pytest](pytest-framework.md) and [Fixtures](test-framework/fixtures.md#add-your-own) |
+| 9 | Run it and read the report | - | `run_pipeline("PL-<name>")`, then `result/<BOARD_ID>/<RUN_ID>/` |
+
+The log of its Target Board MCP is in `mcp/sub_mcp/boards/BD-<name>/`.
+
+!!! note "Not automatic yet"
+    Programs directly in `mcp/tools/` are found. For a [cross compiler](toolchains.md#add-your-own) of your own, write its path into `target_tools/<PROJECT>.toml`. OpenOCD starts by itself for a board with `openocd` in `devices.toml`.
+
+### Skills for AI Agents
+
+Claude Code and Codex know **how to make the files of the workspace** from skills: a skill is a file `SKILL.md` with the steps and the rules for one kind of work. So you can ask *"Add my new board"* or *"Make a pipeline for it"* without explaining the files, and the result always has the same format.
+
+**Target**
+
+| Skill | Text | For |
+|---|---|---|
+| **`make-project`** | `target_projects/SKILL.md` | The [source of a board](#target-projects) |
+| **`make-toolchain`** | `target_tools/SKILL.md` | A [cross compiler](toolchains.md#add-your-own) |
+| **`make-docker`** | `target_dockers/SKILL.md` | A [Dockerfile](toolchains.md#build-in-docker) for a project |
+| **`use-reference`** | `target_reference/SKILL.md` | A [design of another company](hardware/pcb-layout-drc.md#reference-board-of-ti) |
+
+**MCP**
+
+| Skill | Text | For |
+|---|---|---|
+| **`use-mcp`** | `mcp/SKILL.md` | The [MCP tools](tools/overview.md): which one for what, and how to lock a board |
+| **`make-configs`** | `mcp/configs/SKILL.md` | The [settings files](#example-settings) of boards, debug probes, instruments, and the server |
+| **`make-pipeline`** | `mcp/pipeline_runner/SKILL.md` | A [pipeline](tools/pipeline-runner.md): its settings, steps, and `README.md`, with a template for each |
+| **`make-test`** | `mcp/pytest/SKILL.md` | A [test](pytest-framework.md) with its `CT_ID` or `DV_ID` |
+
+**Only in the repository**
+
+| Skill | Text | For |
+|---|---|---|
+| **`write-docs`** | `docs/SKILL.md`, only in the repository | A page of this site |
+
+The installation copies all others to the server. `.claude/skills/<name>/SKILL.md` lets Claude Code find them, `.agents/skills/<name>/SKILL.md` Codex, and the section *Skills* of `AGENTS.md` tells both agents when to read them.
+
+!!! info "README.md or SKILL.md?"
+    | File | Says | Mainly for |
+    |---|---|---|
+    | `README.md` | **What** a folder is, and what is in it | People |
+    | `SKILL.md` | **How** to make or use something there, in short steps | AI agents |
+
+!!! note "One text"
+    The two files for the agents have only the name, the description, and the way to the text. Change only the text in the table; a test checks that name and description are the same in all three.
+
+### Take Turns
+
+**Only one agent works in a project at a time:**
+
+| Step | Command |
+|---|---|
+| Check that nobody is working | `git status` shows no changes |
+| **Start a task** | `git switch -c feat/uart-timeout origin/main` |
+| Hand over to the other agent | Commit the work, then the other agent goes on with the same branch |
+
+!!! tip "Update the installation"
+    Run `scripts/install_server.py` again with the new version of the repository.
+
+!!! warning "Only one agent at a time in each project"
+    Reserve it first with `lock_device("hello")`: the Main MCP then refuses every build, flash, and patch of others there, also from a command or a GitHub issue. It cannot stop an agent that edits files without asking, so do not let Claude Code and Codex change the same project at the same time.
+
+!!! tip "Why a separate server folder"
+    An agent can change the source without breaking the server that it is using.
+
+### Development Environment
+
+--8<-- "README.md:environment"
+
+## Version Control
+
+<br/>
+
+The repository has the **same folders** as `~/workspace` on the server, and the installation copies them.
+
+**Target**
+
+| Folder | Git | If it is deleted |
+|---|---|---|
+| `target_projects/<name>/` | Its own repository | Clone it again |
+| `target_projects/patch/` | No | The server writes the pages again from `result/`, with the next patch |
+| `target_dockers/` | `target.esp32`, `target.arm`, and `host.tools` in this repository | Put your own Dockerfiles into the repository of the project, and copy them |
+| `target_tools/` | No, too large | Install the cross compilers again. **Back up the `.toml` files** |
+| `target_reference/` | No, the files belong to other companies | `lnxdev-cli install boards` downloads them again |
+
+**MCP**
+
+| Folder | Git | If it is deleted |
+|---|---|---|
+| **`mcp/pipeline_runner/`, `mcp/pytest/`** | **A local repository** in `mcp/`, without a remote | Lost without a backup |
+| `mcp/configs/` | No, internal details | Lost without a backup |
+| `mcp/tools/` | No, too large | Install the programs again |
+| `mcp/main_mcp/`, `mcp/sub_mcp/` | No | Created again; only the history of the local LLM is lost |
+
+**Results**
+
+| Folder | Git | If it is deleted |
+|---|---|---|
+| `result/` | No | Old results are lost |
+
+Pipelines and tests are your work, so keep their history. Create the repository once. It leaves out the other folders:
+
+```bash
+cd ~/workspace/mcp
+git init
+printf '%s\n' /configs/ /tools/ /main_mcp/ /sub_mcp/ > .gitignore
+git add . && git commit -m "chore: start the history of the pipelines and tests"
+```
+
+!!! warning "Keep internal details out of Git"
+    `mcp/configs/` describes internal equipment, and logs can contain internal details. Never push the repository in `mcp/` to a public place.
+
+!!! tip "Backup"
+    A local repository is on the same disk. Copy it, and `mcp/configs/`, to another place from time to time.
 
 !!! success "Next"
     Choose how the source is built: [Toolchains](toolchains.md).

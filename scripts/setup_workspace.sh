@@ -179,7 +179,7 @@ for file in "$root"/target_dockers/Dockerfile.*; do  # yours is never replaced
     [[ -e "$target" ]] || cp "$file" "$target"
 done
 if ! grep -qE '^target_projects *=' "$workspace/mcp/configs/server.toml" 2>/dev/null; then
-    echo "   This server has one project. For several, see Several Projects in the manual: target_projects in [folders] of server.toml."
+    echo "   This server has one project. For several, see Target Projects in the manual: target_projects in [folders] of server.toml."
 fi
 "$bin/lnxdev-cli" list >/dev/null || fail "correct $config first."
 

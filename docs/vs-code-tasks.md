@@ -75,7 +75,7 @@ They use the installed server. Run them in **VS Code Remote (Linux server)**, in
 | `Local LLM: Recommend Model` | Checks Ollama and the graphics card, and [recommends a model](tools/local-llm.md#which-model) | `lnxdev-cli model` | - |
 | `Local LLM: Compare Models` | Lets the models answer, and compares them | `lnxdev-cli model --try` | - |
 | `Project: Build hello` | Builds the example firmware. [Run and Debug](vs-code-debugging.md) starts it by itself | `lnxdev-cli use hello make -C <folder>` | - |
-| `Project: State` | Shows which of your [projects](workspace-structure.md#several-projects) are in Git | `lnxdev-cli project state` | - |
+| `Project: State` | Shows which of your [projects](workspace-structure.md#target-projects) are in Git | `lnxdev-cli project state` | - |
 | `Project: Create Git` | Puts one of them into Git, only on this server | `lnxdev-cli project init <PROJECT>` | Project (`hello`) |
 | `Project: Clone from GitHub` | [Gets another one](specification/cli-commands.md#lnxdev-cli-project) | `lnxdev-cli project clone <address>` | Address (none) |
 | `Project: Source Changes` | Shows [what is changed](code-modification/patch-management.md#source-in-a-build) in the source of a project now | `lnxdev-cli patch changes --project <PROJECT>` | Project (`hello`) |

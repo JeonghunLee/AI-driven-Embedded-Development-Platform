@@ -103,7 +103,7 @@ What a second job does while the first one runs:
 |---|---|
 | The same pipeline again | Refused, or waits with `--wait` |
 | Another pipeline, same board | Refused, or waits with `--wait` |
-| Another board, but it builds in the same project | Refused, or waits with `--wait` |
+| Another board, but it builds in the same project | **Both run** when each `CI_ID` has [its own `build_folder`](../pipeline/ci-cd-ct.md#define-a-ci_id). Otherwise refused, or waits with `--wait` |
 | Another board and another project | **Both run at the same time** |
 
 **Only the same thing waits.** Tests and tools that share nothing always run at the same time:
@@ -115,7 +115,7 @@ What a second job does while the first one runs:
 | Checks of a circuit board or of an FPGA (`DV-*`), [KiCad and ngspice](../toolchains.md#host-tools-in-docker) | **Yes** |
 | The same test twice | No, one after another |
 | UART and JTAG of **the same** board | No: JTAG stops the processor, so the UART would be silent and a good board would fail |
-| Two builds in Docker | No, [one after another](../toolchains.md#build-in-docker): each uses all processors |
+| Two builds in Docker | **Yes**, [one for every 4 processors](../toolchains.md#build-in-docker); the next one waits |
 
 !!! info "How does the Main MCP know that it is the same thing?"
     From three sources, before a job starts:
@@ -164,7 +164,8 @@ The Main MCP does not look itself. **The Sub MCPs report to it**, and it decides
 | **Who uses it** | The job with its `RUN_ID`, above the channels of the board |
 | **How many at most** | An FT2232 has 2 channels, an FT4232 has 4, and a CP210x has 1: `capacity` shows them, and which are free. **HIL**: one job for each board or instrument. **MOCK**: no USB is needed, so one test for each processor of the server; more only make each other slower |
 | **A test with `mock`** | Has a simulated channel while it runs, such as `IF-MO-UART-CT-UART-002`, below `Mock tests` |
-| **A pipeline, a CD_ID, or a test** | Its channels are known **before it starts**: `lnxdev-cli list`, `channels` in `get_pipelines`, and `Channels` in its report. Without a common channel, pipelines run at the same time. With one, the later one waits, and starts by itself. Each `CI_ID` and `CD_ID` is a channel too: different ones do not wait for each other, except in the same project or on the same board |
+| **A pipeline, a CD_ID, or a test** | Its channels are known **before it starts**: `lnxdev-cli list`, `channels` in `get_pipelines`, and `Channels` in its report. Without a common channel or build folder, pipelines run at the same time. Otherwise the later one waits, and starts by itself |
+| **CI and CD** | They have **no channel**. The ID itself is reserved, with its target board and number, so the same one never runs twice at the same time. CI checks no channel and reserves its build folder, or its whole source. CD checks and reserves the channels of its board |
 | **For AI agents** | `channels`, each with its `phase`, and `capacity` in `get_mcp_status` |
 | **When one dies** | `missing`, and `was at USB 1-3:1.0`. Its ID stays the same. A job that needs it is not started; all others go on |
 | **An instrument on the USB** | One channel, such as `IF-EQ-USB-digilent-0403:6014`, also when it has no serial port |
@@ -413,7 +414,7 @@ All of them are on the server in `~/workspace/mcp/configs/`. The [installation](
 | **`devices.toml`** | Boards; it grows with every board |
 | **`BD-<name>.cfg`** | OpenOCD: the debug probe and the processor of one board. Only for boards with JTAG or SWD |
 | **`pytest.test_equipments.<name>.toml`** | Instruments, one file for each kind: `saleae`, `digilent`, `ftdi`, `power_supply`, `wifi_sniffer` |
-| `server.toml` | Everything else: the [names of the folders](../workspace-structure.md#folder-names), the [local LLM](local-llm.md), and [repeated tests](github-issue-driven-workflow.md) |
+| `server.toml` | Everything else: the [names of the folders](../specification/configuration.md#folder-names), the [local LLM](local-llm.md), and [repeated tests](github-issue-driven-workflow.md) |
 
 !!! warning "Keep the real files private"
     They describe internal equipment, so do not commit them. An update of the server never changes them. Set `LNXDEV_MCP_CONFIG` to use another path.

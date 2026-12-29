@@ -152,6 +152,8 @@ def test_different_tests_run_at_the_same_time(settings, flaky, connect, tmp_path
                 (claude, await ok(claude, "run_test", test_id="CT-A-001")), (claude, await ok(claude, "run_test", test_id="CT-A-002")),
                 (codex, await ok(codex, "run_test", test_id="CT-A-003")), (claude, await ok(claude, "run_test", test_id="CT-H-001", fixture_mode="hil")),
             ]  # fmt: skip
+            listed = {test["test_id"]: test for test in (await ok(claude, "get_test_list"))["tests"]}
+            assert all(not test["channels"] and not test["busy"] for test in listed.values() if test["modes"] == ["mock"])  # mock uses no channel
             assert len({run["run_id"] for _, run in runs}) == 4 and "locked by codex" in runs[3][1]["statistics"]
             jobs = [job["resource"].rpartition(", ")[2] for job in (await ok(claude, "get_job_status"))["result"] if job["resource"].startswith("test/")]
             assert sorted(jobs) == ["CT-A-001 mock", "CT-A-002 mock", "CT-A-003 mock"]

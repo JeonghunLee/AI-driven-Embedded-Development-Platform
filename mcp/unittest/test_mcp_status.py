@@ -9,11 +9,11 @@ from types import SimpleNamespace
 
 import pytest
 
-from main_mcp.channels import Channel, channels_of_work
+from main_mcp.channels import Channel
 from main_mcp.config import load_local_llm_config, load_pipelines
 from main_mcp.locks import Waiting
 from main_mcp.main_mcp import Claim
-from main_mcp.mcp_status import McpStatus, RunTime, _channels_of_job, all_in_use, describe_waiting, items_of, read_mocks, read_mcp_status, run_time, status_of_main
+from main_mcp.mcp_status import McpStatus, RunTime, _channels_of_job, all_in_use, describe_waiting, items_of, read_mocks, read_mcp_status, run_time, status_of_main, work_now
 from pipeline_runner.results import TimeEstimate
 from sub_mcp.boards.devices import used_mcps
 from sub_mcp.equipment import usb
@@ -268,23 +268,23 @@ def test_mock_tests_have_interfaces_of_their_own():
     assert read_mocks([], {}).status == "idle"
 
 
-def test_each_ci_id_and_cd_id_is_a_channel(monkeypatch):
+def test_the_id_tells_for_which_target_board_ci_and_cd_run(monkeypatch):
     cd = SimpleNamespace(board="BD-A", ci_id="CI-A-001")
-    monkeypatch.setattr("main_mcp.config.load_ids", lambda: ({"CI-A-001": None, "CI-B-001": None}, {"CD-A-001": cd}, {}))
+    monkeypatch.setattr("main_mcp.mcp_status.load_ids", lambda: ({"CI-A-001": None, "CI-B-001": None}, {"CD-A-001": cd}, {}))
     monkeypatch.setattr("pipeline_runner.result_folders.board_of_build", lambda ci_id: f"BD-{ci_id[3]}")
 
-    def phases(resource, progress=""):
-        builds, deploys = channels_of_work([Claim(resource, "c", 1, None, "x", "BD-A", "2026-01-15T10:00:00+00:00", "", progress=progress)])
-        return [(one.id, one.phase, one.device) for one in (*builds, *deploys)]
+    def now(resource, progress=""):
+        return work_now([Claim(resource, "c", 1, None, "x", "BD-A", "2026-01-15T10:00:00+00:00", "", progress=progress)])
 
-    assert phases("pipeline/PL-A in /p", "run-001, build.CI-A-001.build") == [("CI-A-001", "busy", "BD-A"), ("CI-B-001", "idle", "BD-B"), ("CD-A-001", "idle", "BD-A")]
-    assert [phase for _, phase, _ in phases("CI/CI-B-001 in /p")] == ["idle", "busy", "idle"]
-    assert [phase for _, phase, _ in phases("pipeline/PL-A in /p", "run-001, deploy.CD-A-001.flash")] == ["idle", "idle", "busy"]
+    assert now("pipeline/PL-A in /p", "run-001, build.CI-A-001.build") == {"CI-A-001": "BD-A"}
+    assert now("CI/CI-B-001 in /p") == {"CI-B-001": "BD-B"}
+    assert now("pipeline/PL-A in /p", "run-001, deploy.CD-A-001.flash") == {"CD-A-001": "BD-A"}
+    assert now("pipeline/PL-A in /p", "run-001, test.boot") == {}
 
 
 @pytest.mark.parametrize(("phases", "busy"), [(["busy", "idle"], False), (["busy", "busy"], True), (["busy", "missing"], True), (["missing"], False), ([], False)])
 def test_busy_means_that_every_channel_is_in_use(phases, busy):
-    assert all_in_use([Channel(f"CI-A-00{number}", "CI", "", "Build", "BD-A", "", phase) for number, phase in enumerate(phases)]) is busy
+    assert all_in_use([Channel(f"IF-TA-UART-A{number}", "UART", "HIL", "Target Board", "BD-A", "", phase) for number, phase in enumerate(phases)]) is busy
 
 
 @pytest.mark.parametrize(("phases", "in_use", "status"), [

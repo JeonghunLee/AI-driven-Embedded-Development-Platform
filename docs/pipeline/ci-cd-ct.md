@@ -31,7 +31,7 @@ flowchart LR
         RG["GitHub Issue <br/> label CI_ID:CI-ESP32-001"]
         RP["Command, comes last <br/> lnxdev-cli run <br/> CI-ESP32-001"]
     end
-    RA & RG & RP --> MAIN["MAIN MCP <br/> registers the job <br/> channels it needs <br/> phase: busy"]
+    RA & RG & RP --> MAIN["MAIN MCP <br/> registers the job <br/> CI_ID and source <br/> no channel"]
     MAIN -.- SUB["Sub MCPs <br/> left out here"]
     MAIN ==>|start| B["BUILD"]
     SRC["Source"] --> B
@@ -105,6 +105,7 @@ firmware = "hello.elf"
 |---|---|---|
 | **`steps`** | What it does, in this order. Each one is written as after `step` in a [script](../tools/pipeline-runner.md#steps), but without a shell | Needed |
 | **`firmware`** | The file that CD flashes | None, for a program of Linux |
+| **`build_folder`** | The only folder that its steps write into, such as `"build-s3"`; `firmware` and `keep` are in it. Then other `CI_ID`s of the same source are built **at the same time** | None: the whole source is reserved |
 | `keep` | Other files that CD needs, such as `"build/*.bin"` | None. One of `firmware` and `keep` is needed |
 | `directory` | Where the source is | `directory` in `pipeline_runner.toml` |
 | `description` | For lists and forms | Empty |

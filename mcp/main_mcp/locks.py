@@ -33,10 +33,11 @@ TURN_SECONDS = 600  # a repeated test lets others go first between two runs, and
 
 
 def _readable(resource: str) -> str:
-    """Return the name of a project instead of its whole path, and that of a tool without its kind."""
+    """Return the name of a project instead of its whole path, and that of a tool, a CI_ID, or a CD_ID without its kind."""
     if resource.startswith("project/"):
-        return f"the project {Path(resource).name}"
-    return resource.removeprefix("tool/")
+        project, _, folder = resource.partition("#")
+        return f"the project {Path(project).name}" + (f", build folder {folder}" if folder else "")
+    return resource.removeprefix("tool/").removeprefix("id/")
 
 
 def _first(resource: str) -> str:
@@ -327,10 +328,25 @@ def hardware_of(name: str) -> list[str]:
     from main_mcp.channels import all_channels  # only for a device
     from sub_mcp.equipment import port_users
 
+    if name.startswith("project/") and "#" not in name:
+        return _build_folders(name)
     if not (device := load_config().devices.get(name)):
         return []
-    channels = [one.id for one in all_channels(load_config().devices) if one.device == name]
+    known, devices = all_channels(load_config().devices), load_config().devices
+    channels = [one.id for one in known if one.device == name]
+    if device.usb_id:  # a debug probe: its channels are those of the board behind it, also while the cable is gone
+        behind = [one for one in known if one.device in devices and name in devices[one.device].equipments]
+        channels += [one.id for one in behind if one.usb_id.startswith(device.usb_id) or not channels]
     return [*device.equipments, *port_users.usb_places(device), *channels]
+
+
+def _build_folders(project: str) -> list[str]:
+    """Return the build folders of a project. Who reserves it also gets these: one CI_ID uses only its own."""
+    from main_mcp.config import load_ids
+    from sub_mcp.boards.devices import source_name_of  # it needs this module
+
+    names = [source_name_of(ci) for ci in load_ids()[0].values() if ci.build_folder]
+    return sorted({name for name in names if name.partition("#")[0] == project})
 
 
 def unregistered_user(name: str) -> str:
@@ -399,9 +415,9 @@ class LockManager:
             if other and other.command == STOPS and not _command:
                 other = self._after_command(client, claim)
             if other:
-                text = f"{_first(name)} is" if other.resource == name else f"{name} uses the same hardware as {other.resource}, which is"
+                text = f"{_first(name)} is" if other.resource == name else f"{_first(name)} uses the same {'source' if name.startswith('project/') else 'hardware'} as {_readable(other.resource)}, which is"
                 raise DeviceBusy(f"{text} locked by {other.agent} for {other.purpose!r}{f', RUN_ID {other.run_id},' if other.run_id else ''} {_how_long(other)}.",
-                                 _readable(name) if other.resource == name else f"{name}, the same hardware as {other.resource}",
+                                 _readable(name) if other.resource == name else f"{_readable(name)}, the same {'source' if name.startswith('project/') else 'hardware'} as {_readable(other.resource)}",
                                  other.agent, ", ".join(filter(None, (other.purpose, other.run_id and f"RUN_ID {other.run_id}", other.progress))), _clock(other.since))
             if not current and (program := unregistered_user(name)):
                 client.release(name)

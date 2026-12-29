@@ -66,6 +66,12 @@ class Claim:
         return {self.resource, *self.equipments}
 
 
+def shared(one: set[str], other: set[str]) -> set[str]:
+    """Return what two jobs have in common. A project also has all its build folders, project/<path>#<folder>, whatever the settings say now."""
+    parts = {name for name in one if name.partition("#")[0] in other} | {name for name in other if name.partition("#")[0] in one}
+    return one & other | {name for name in parts if name.startswith("project/")}
+
+
 @dataclass
 class Waiter:
     """A job in the waiting line. It keeps its place until it has everything that it needs, or gives up."""
@@ -216,7 +222,7 @@ class Registry:
                 return None
             if waiter.command and not claim.command:
                 return None  # commands are at the end of the line
-            if waiter.hardware & claim.hardware() and not waiter.hardware & used:
+            if shared(waiter.hardware, claim.hardware()) and not shared(waiter.hardware, used):
                 return waiter
         return None
 
@@ -229,7 +235,7 @@ class Registry:
     def _other_user(self, claim: Claim) -> Claim | None:
         """Return the claim of another client on the same hardware, which can have another name."""
         others = (other for other in self._claims.values() if other.client != claim.client)
-        return next((other for other in others if other.hardware() & claim.hardware()), None)
+        return next((other for other in others if shared(other.hardware(), claim.hardware())), None)
 
     def _other_job(self, claim: Claim) -> Claim | None:
         """Return the claim of another job of the same client on the same hardware. An agent has one connection for all its jobs.
@@ -238,7 +244,7 @@ class Registry:
         """
         if claim.resource in self._claims:
             return None
-        return next((other for other in self._claims.values() if other.hardware() & claim.hardware() and self._is_other_job(other, claim)), None)
+        return next((other for other in self._claims.values() if shared(other.hardware(), claim.hardware()) and self._is_other_job(other, claim)), None)
 
     @staticmethod
     def _is_other_job(other: Claim, claim: Claim) -> bool:
@@ -248,7 +254,7 @@ class Registry:
     def _missing(self, claim: Claim, place: dict | None) -> Claim | None:
         """Return who uses something else that this job needs. It gets everything at once, and never keeps a board while it waits."""
         needs = set(place.get("needs", ())) if place else set()
-        others = (other for other in self._claims.values() if other.hardware() & needs and other.resource != claim.resource)
+        others = (other for other in self._claims.values() if shared(other.hardware(), needs) and other.resource != claim.resource)
         return next((other for other in others if other.client != claim.client or self._is_other_job(other, claim)), None)
 
     def wanted(self, client: str) -> dict:
@@ -738,6 +744,8 @@ def _print_status() -> int:
         for user in entry.used_by:
             for label, text in items_of(user):
                 print(f"            {label:<9} {text}")
+        for text in entry.work:  # such as "CI-ESP32-001 for BD-ESP32"
+            print(f"            {text[:2]:<9} {text}")
         if entry.capacity:
             print(f"            {'capacity':<9} {entry.capacity}")
         for one in entry.channels:  # each one in a line of its own: is it used, and where is it

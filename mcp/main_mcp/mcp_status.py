@@ -13,7 +13,7 @@ from shutil import which
 
 from mcp.server.mcpserver.exceptions import ToolError
 
-from main_mcp.config import DeviceEntry, config_path, dockerfiles, has_local_llm, is_board, load_config, load_local_llm_config, load_pipelines, load_result_dir
+from main_mcp.config import DeviceEntry, config_path, dockerfiles, has_local_llm, is_board, load_config, load_ids, load_local_llm_config, load_pipelines, load_result_dir
 from main_mcp.locks import Waiting, main_client, unregistered_user
 from main_mcp.main_mcp import Claim
 from main_mcp.queue_plan import QueuedJob, describe_start, plan_queue
@@ -23,7 +23,7 @@ from pipeline_runner.results import TimeEstimate, estimate_end
 from sub_mcp.boards.qemu import find_qemu
 from sub_mcp.debug.esp32 import find_tool
 from sub_mcp.debug.openocd import openocd_command
-from main_mcp.channels import BUSY, MISSING, MOCK, NEW, Channel, channels_of_work, describe_capacity, channel_of_mock, all_channels, count_channels
+from main_mcp.channels import BUSY, MISSING, MOCK, NEW, Channel, describe_capacity, channel_of_mock, all_channels, count_channels
 from sub_mcp.equipment.port_users import describe_usb
 from sub_mcp.equipment.usb import adapter_of, digilent_error, read_channels, usb_error
 from sub_mcp.local_llm.local_llm import list_models, loaded_models
@@ -63,6 +63,7 @@ class McpStatus:
     usb: list[str] = field(default_factory=list)  # where it is on the USB, such as "1-3, 10c4:ea60, ttyUSB2"
     channels: list[Channel] = field(default_factory=list)  # its UART and JTAG, each with its ID; HIL is real, MOCK is virtual
     capacity: str = ""  # how many there are at most, and how many are free: of an FTDI chip, and for tests with "mock"
+    work: list[str] = field(default_factory=list)  # the CI_ID or CD_ID that runs in it now, and its target board; it has no channel, because the source and the board are reserved
     containers: str = ""  # only of the Docker MCP: how many run now, for builds and for others
     queue: list[QueuedJob] = field(default_factory=list)  # only of the Main MCP: all waiting jobs with their channels, and when they start
     events: list[str] = field(default_factory=list)  # what the Monitor MCP has noticed in the last 24 hours, the latest one last
@@ -192,16 +193,20 @@ def read_mocks(claims: list[Claim], times: dict[str, RunTime]) -> McpStatus:
     return entry
 
 
-def _no_build(ci_id: str, answer: dict) -> bool:
-    """Is Docker away, and not everything for this CI_ID installed either?"""
-    from sub_mcp.docker import docker_status
+def work_now(claims: list[Claim]) -> dict[str, str]:
+    """Return each CI_ID and CD_ID that runs now, with its target board. The ID tells apart the target boards of one source."""
+    from pipeline_runner.result_folders import board_of_build
 
-    status = docker_status.reported(answer)
-    return bool(status and status.problem and status.without_docker.get(ci_id, docker_status.READY) != docker_status.READY)
+    ci_ids, cd_ids, _ = load_ids()
+    names = {claim.resource.split()[0].partition("/")[2] for claim in claims if claim.resource.startswith(("CI/", "CD/"))}
+    steps = [claim.progress for claim in claims]
+    boards = {name: board_of_build(name) for name in ci_ids} | {name: cd.board for name, cd in cd_ids.items()}
+    return {name: board for name, board in boards.items() if name in names or any(f".{name}." in step for step in steps)}
 
 
 def read_docker(claims: list[Claim], times: dict[str, RunTime], answer: dict) -> list[McpStatus]:
     """Return who builds in a container and who waits for it. Nothing without a Dockerfile in the workspace."""
+    from pipeline_runner import docker_build
     from sub_mcp.docker import docker_status  # it needs the pipelines, which need this module
 
     place = docker_status.folder()
@@ -214,7 +219,7 @@ def read_docker(claims: list[Claim], times: dict[str, RunTime], answer: dict) ->
         count, builds = (None, []) if problem else docker_status.read_containers()
     used_by = [f"RUN_ID {build.run_id}, {build.image}, for {build.running}, {docker_status.describe_use(build)}" for build in builds]
     line = [f"{claim.resource}{describe_run(claim)}, {times[claim.resource].describe()}" for claim in claims if claim.progress.endswith("waiting for Docker")]
-    entry = McpStatus(DOCKER, "busy" if used_by else "error" if problem else "idle", used_by, problem, waiting=line)
+    entry = McpStatus(DOCKER, "busy" if len(used_by) >= docker_build.PLACES else "used" if used_by else "error" if problem else "idle", used_by, problem, waiting=line)
     entry.containers = docker_status.describe_containers(count) if count and not problem else ""
     return [_with_process(entry, [answer["docker"]] if answer.get("docker") else [])]
 
@@ -459,17 +464,10 @@ def read_mcp_status() -> list[McpStatus]:
             for one in entry.channels:
                 dead = one.phase == MISSING or (one.mode == MOCK and entry.error)  # such as a virtual board without its QEMU
                 one.phase, one.used_by = MISSING if dead else BUSY if entry.used_by else NEW if one.phase == NEW else "idle", entry.used_by
-    builds, deploys = channels_of_work(claims)
-    lost = {one.device for one in channels if one.phase == MISSING}
-    for one in deploys:
-        one.phase = MISSING if one.device in lost and one.phase == "idle" else one.phase  # nothing can be brought onto this board
-    for one in builds:
-        one.phase = MISSING if one.phase == "idle" and _no_build(one.id, answer) else one.phase
-    result[0].channels = builds  # the Build MCP
-    if result[0].status == "used" and all_in_use(builds):
-        result[0].status = "busy"
+    work = work_now(claims)
+    result[0].work = [f"{name} for {board}" for name, board in work.items() if name.startswith("CI-")]  # the Build MCP
     for entry in result:
-        entry.channels = [*entry.channels, *(one for one in deploys if one.device == devices.get(entry.name))]
+        entry.work += [f"{name} for {board}" for name, board in work.items() if name.startswith("CD-") and board == devices.get(entry.name)]
     result.append(read_mocks(claims, times))
     result += read_projects(claims, waiting, times)
     result += read_docker(claims, times, answer)

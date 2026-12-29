@@ -25,7 +25,7 @@ class QueuedJob:
     job: str
     run_id: str
     ids: list[str]  # what it runs, and where: PIPELINE_ID, CI_ID, CD_ID, or CT_ID, and the BOARD_ID
-    channels: list[str]  # everything that it needs: its IF-, and each CI_ID and CD_ID
+    channels: list[str]  # the name of each IF- that it needs; a CI_ID and a CD_ID have none, they are in ids
     waits_for: list[str]  # those that are in use, each with the RUN_ID that has it
     waited_seconds: int
     starts_in_seconds: int | None = None  # None: too few earlier runs for an estimate
@@ -56,7 +56,7 @@ def _usual_seconds(waiter: "Waiting") -> int | None:
 
 def _ids(waiter: "Waiting") -> list[str]:
     """Return what a waiting job runs, then what a pipeline has inside, and its boards."""
-    from sub_mcp.boards.devices import channels_of  # it needs the status
+    from sub_mcp.boards.devices import work_of  # it needs the status
 
     devices, found = load_config().devices, []
     for name in waiter.hardware:
@@ -65,7 +65,7 @@ def _ids(waiter: "Waiting") -> list[str]:
         if inside and kind in RUN_KINDS:
             found.append(directory.rpartition(", ")[2].split()[0] if kind == "test" else run)
             if config := load_pipelines()[0].get(run):
-                found += [one for one in channels_of(config) if one.startswith(("CI-", "CD-"))]
+                found += work_of(config)
     return list(dict.fromkeys(found + sorted(name for name in waiter.hardware if name in devices and is_board(devices[name]))))
 
 
@@ -76,7 +76,7 @@ def plan_queue(line: "list[Waiting]", claims: list[Claim], times: "dict[str, Run
     for claim in claims:
         same = [other for other in claims if other.client == claim.client and (other is claim or claim.run_id and other.run_id == claim.run_id)]
         known = [times[other.resource] for other in same if times[other.resource].estimate]
-        project = claim.resource.startswith("project/")  # it is free before the tests, if CI keeps the build; everything else is kept for all repetitions
+        project = claim.resource.startswith(("project/", "id/CI-"))  # it is free before the tests, if CI keeps the build; everything else is kept for all repetitions
         left = max((time.left_seconds if project else time.all_left_seconds for time in known), default=None)
         for name in _occupied(claim):
             free[name] = left if free.get(name) is None else free[name] if left is None else max(left, free[name])
@@ -88,8 +88,8 @@ def plan_queue(line: "list[Waiting]", claims: list[Claim], times: "dict[str, Run
         starts = None if any(free[name] is None for name in used) else max((free[name] for name in used), default=0)
         usual, waited = _usual_seconds(waiter), max(0, round(datetime.now().timestamp() - waiter.since))
         shown = [name for name in used if name.startswith("IF-")] or [name for name in used if "/" not in name] or used
-        job = QueuedJob(number, f"{waiter.agent}: {waiter.purpose}", waiter.run_id, ids := _ids(waiter),
-                        [name for name in ids if name.startswith(("CI-", "CD-"))] + sorted(name for name in wanted if name.startswith("IF-")),
+        job = QueuedJob(number, f"{waiter.agent}: {waiter.purpose}", waiter.run_id, _ids(waiter),
+                        sorted(name for name in wanted if name.startswith("IF-")),
                         [f"{name}, used by {users[name]}" for name in shown if name in users], waited, usual_seconds=usual)  # fmt: skip
         job.behind = [f"{other.place}. {other.job}" for other, theirs in before if theirs & wanted]
         planned.append(job if starts is None else replace(job, starts_in_seconds=round(starts), latency_seconds=waited + round(starts)))

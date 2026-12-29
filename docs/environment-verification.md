@@ -280,4 +280,4 @@ Ask it in a new conversation:
     See [Connect an Agent](ai-agent-setup.md#connect-an-agent).
 
 !!! success "Next"
-    Get [your project](workspace-structure.md#several-projects), [describe your board](workspace-structure.md#automate-a-board), and run a [pipeline](tools/pipeline-runner.md).
+    Get [your project](workspace-structure.md#target-projects), [describe your board](workspace-structure.md#automate-a-board), and run a [pipeline](tools/pipeline-runner.md).

@@ -243,7 +243,18 @@ flowchart LR
 
 <br/>
 
-Only devices and their state are in this section. A **status** belongs to an **MCP**, a **phase** to a **channel**:
+**Which ID needs a channel?** A channel is a device, so only an ID that works on a device needs one:
+
+| ID | Channel | Setting that it needs | Two at the same time? |
+|---|---|---|---|
+| **`CI_ID`** | **None**: it is the ID of a target project, and only builds files | None for a device | **Yes**, different `CI_ID`s run in parallel |
+| **`CD_ID`** | **Has to get and check** those of its board | Board in `ci_cd_ids.toml`, and its connections in `devices.toml` | Only on different boards |
+| **`CT_ID`**, `hil` | **Has to get and check** those of its board and instruments | The same, and its instruments | Only with different channels |
+| `CT_ID`, `mock` | A simulated one of its own | None | Yes |
+
+The details and an example of the settings are in [Channel & Phase](#channel-phase).
+
+A **status** belongs to an **MCP**, a **phase** to a **channel**:
 
 --8<-- "docs/tools/sub-mcp.md:three-words"
 
@@ -269,6 +280,116 @@ The status of the Main MCP in detail, and all reasons of an `error`: [Main MCP](
 **A phase is the state of a channel now:**
 
 --8<-- "docs/tools/sub-mcp.md:phases"
+
+!!! danger "`CD_ID` and `CT_ID` check their channels before they start"
+    Both work on real devices, so the server knows **which channels each one uses**, and looks at their phase:
+
+    | ID | Channels that it checks |
+    |---|---|
+    | **`CD_ID`** | Those of its board, e.g. `CD-ESP32-001`: `IF-TA-JTAG-ESP32`, `IF-TA-UART-ESP32` |
+    | **`CT_ID`**, `hil` | Those of its board and instruments (`[uses_hil]` in `tests.toml`): `IF-TA-*`, `IF-EQ-*` |
+    | `CT_ID`, `mock` | None of a real device: it gets its own simulated `IF-MO-*` |
+    | `CI_ID` | **None**, see below |
+
+    | Phase | The `CD_ID` or `CT_ID` |
+    |---|---|
+    | All `idle` | Starts, and has all of them until its end |
+    | One is `busy` | Waits in the [queue](queue-management.md#queue-of-the-main-mcp) |
+    | One is `new` | Waits for about 2 seconds |
+    | One is `missing` | Gets an [`error`](main-mcp.md#errors-before-the-start) at once, with the reason |
+
+    **See it before the start:** `channels`, `busy` (who has them now), and `error` in `get_pipelines` for a `CD_ID` and in `get_test_list` for a `CT_ID`, or `lnxdev-cli list`.
+
+!!! success "`CI_ID` needs no channel, so builds run in parallel"
+    **A `CI_ID` is the ID of a target project**: one source in `target_projects/`, built for one target board. It works only with files on the server and touches no device, so there is no channel that two builds could fight for.
+
+    | Two builds | At the same time? |
+    |---|---|
+    | Different `CI_ID`s, different projects | **Yes** |
+    | Different `CI_ID`s, same project, each with its own [`build_folder`](../pipeline/ci-cd-ct.md#define-a-ci_id) | **Yes**, e.g. `CI-ESP32-001`, `CI-ESP32-002`, and `CI-ESP32S3-001` |
+    | Different `CI_ID`s, same project, without `build_folder` | No, the second one waits: both would write into the same files |
+    | The same `CI_ID` twice | No, never |
+
+    In Docker, one build runs for every 4 processors of the server.
+
+**How does a `CD_ID` or a `CT_ID` know its channels? It names a device, and the device has the channels:**
+
+```mermaid
+flowchart LR
+    subgraph ID["1. ID names a device"]
+        CD["CD-ESP32-001"]
+        CT["CT-UART-* <br/> with hil"]
+        CT2["CT-DIGILENT-* <br/> with hil"]
+    end
+    subgraph DEV["2. DEVICE has connections"]
+        BD["BD-ESP32 <br/> board"]
+        FT["ft2232 <br/> debug probe <br/> of this board"]
+        DG["digilent <br/> instrument"]
+    end
+    subgraph CH["3. CHANNELS, made by the server"]
+        U["IF-TA-UART-ESP32-..."]
+        J["IF-TA-JTAG-ESP32-..."]
+        EQ["IF-EQ-USB-digilent-..."]
+    end
+    CD -->|board| BD
+    CT -->|uses_hil| FT
+    CT2 -->|uses_hil| DG
+    FT --> BD
+    BD ==>|serial| U
+    BD ==>|openocd| J
+    DG ==>|usb_id| EQ
+
+    classDef entry fill:#1c7ed633,stroke:#1c7ed6,stroke-width:2px
+    classDef target fill:#e6498033,stroke:#e64980,stroke-width:2px
+    classDef focus fill:#f08c0066,stroke:#f08c00,stroke-width:4px,font-weight:bold
+    class CD,CT,CT2 entry
+    class BD,FT,DG target
+    class U,J,EQ focus
+    style ID fill:#1c7ed611,stroke:#1c7ed6,stroke-width:2px
+    style DEV fill:#e6498011,stroke:#e64980,stroke-width:2px
+    style CH fill:#f08c0011,stroke:#f08c00,stroke-width:2px
+```
+
+!!! info "How to read the picture"
+    The text on each line is the setting that leads to the next box:
+
+    | Step | Setting | File |
+    |---|---|---|
+    | **1. ID to device** | `board` of a `CD_ID` | `mcp/pipeline_runner/ci_cd_ids.toml` |
+    | | `[uses_hil]` of a `CT_ID` | `mcp/pytest/tests.toml` |
+    | **2. Device to connection** | `serial`, `openocd`, and `equipments` of a board | `mcp/configs/devices.toml` |
+    | | `usb_id` of an instrument | `mcp/configs/pytest.test_equipments.<name>.toml` |
+    | **3. Connection to channel** | None: the server makes the name, with the USB ID that Linux knows | - |
+
+    Then the Main MCP looks at the phase of these channels, which comes from the [Monitor MCP](monitor.md#monitor-mcp). See also [Channels of CD_ID and CT_ID](../workspace-structure.md#channels-of-cd_id-and-ct_id).
+
+!!! warning "`CD_ID` and `CT_ID` need settings for their channels"
+    A `CD_ID` and a `CT_ID` work on a real device. So the server has to get two things for them:
+
+    | What | Why | Example |
+    |---|---|---|
+    | **1. The connection** | How does the server reach the board? | UART at `/dev/ttyUSB1`, JTAG through `ft2232` |
+    | **2. The channel** | Does another job use it now? | `IF-TA-UART-ESP32-0403:6010-B`: `idle` or `busy` |
+
+    You write the connection, and the server makes the channel from it. Without the connection, there is no channel to check:
+
+    | ID | Needed setting | File |
+    |---|---|---|
+    | **`CD_ID`** | Its board: `board` | `mcp/pipeline_runner/ci_cd_ids.toml` |
+    | **`CT_ID`**, `hil` | Its board or instruments: `[uses_hil]` | `mcp/pytest/tests.toml` |
+    | **Both** | The connections of this board: `serial` (UART), `openocd` (JTAG), `ssh` | `mcp/configs/devices.toml` |
+    | Both, only with JTAG | The file for OpenOCD | `mcp/configs/BD-<name>.cfg` |
+
+**Example for `BD-ESP32`**, see also [Channels of CD_ID and CT_ID](../workspace-structure.md#channels-of-cd_id-and-ct_id):
+
+--8<-- "docs/workspace-structure.md:channel-settings"
+
+**Where the channels of a run are kept:**
+
+| When | Where | What |
+|---|---|---|
+| While it runs | The state of the Main MCP, also after its restart | Which `RUN_ID` has which channel |
+| **After the end** | `report.json` of the `RUN_ID`: `Channels` in [`environment`](../specification/result-data-format.md) | The channels that this run has used |
 
 **How the phase changes:**
 
@@ -300,6 +421,8 @@ flowchart LR
 ```
 
 Only `idle` lets a job start. The usual causes of `missing`, and what to do: [New and Missing](main-mcp.md#new-and-missing).
+
+--8<-- "docs/tools/sub-mcp.md:ci-cd-no-channel"
 
 #### HIL and MOCK Channels
 
@@ -349,7 +472,7 @@ So a HIL and a MOCK job never have an interface in common, and they run at the s
 
 | Part | Values |
 |---|---|
-| **1. Beginning** | **`IF`**: <b>I</b>nter<b>f</b>ace. The build folder of a firmware and the flash of a board have no `IF`: they are named after the build or the flash in them |
+| **1. Beginning** | **`IF`**: <b>I</b>nter<b>f</b>ace. CI and CD have no channel, so there is no name for them |
 | **2. HIL or MOCK** | **`TA`**: <b>Ta</b>rget board. **`EQ`**: <b>Eq</b>uipment. **`MO`**: <b>Mo</b>ck. |
 | **3. Kind** | `UART`, `JTAG`, `MAC` (<b>M</b>edia <b>A</b>ccess <b>C</b>ontrol: the network), `USB`, `SPI`, `I2C`, `FIFO`; `FTDI` for a channel that can do several. Only simulated: `MDIO`, `GPIO`, `NETWORK` |
 | **4. Name** | Of the board without `BD-`, of the instrument, or the `CT_ID` of a test with `mock` |
@@ -452,10 +575,10 @@ A run **occupies its channels** from its start to its end. The time goes to the 
 
 | What you see | Why |
 |---|---|
-| **Three runs at the same time** | `PL-ESP32-Full`, `PL-Sim-Linux`, and `CT-DIGILENT-005` have **no channel in common** |
+| **Three runs at the same time** | `PL-ESP32-Full`, `PL-Sim-Linux`, and `CT-DIGILENT-005` have **no channel and no build folder in common** |
 | **Two functions at the same time** | `CT-DIGILENT-005` makes a signal with the wave generator, and measures it with the oscilloscope. Both belong to **one channel**, `IF-EQ-USB-digilent`, so they are for one job: see above |
 | **`PL-ESP32-Check` waits** | It needs `IF-TA-UART-ESP32` and `IF-TA-JTAG-ESP32`, which `PL-ESP32-Full` uses. It has its `RUN_ID` already, and starts by itself when both are `idle` |
-| `CI-ESP32-001` is used only for 8 s | Its phase follows the step. The board stays reserved for the whole run |
+| CI and CD are not in the lower part | They have no channel: the ID itself is reserved, with the source and the board. The board stays reserved for the whole run |
 
 !!! note "Planned: two runs share one Digilent"
     Today a second run waits for the whole Analog Discovery 2. **Planned:** each function is a channel of its own, such as `IF-EQ-SCOPE-digilent` and `IF-EQ-WAVE-digilent`. Then one run can use the wave generator while another one uses the logic analyzer.

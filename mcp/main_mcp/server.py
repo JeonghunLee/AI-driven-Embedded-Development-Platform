@@ -8,7 +8,7 @@ import time
 import threading
 from collections.abc import Callable, Iterable, Iterator
 from contextlib import contextmanager
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import Annotated, Literal
 
@@ -30,6 +30,7 @@ from main_mcp.config import (
     load_patches_config,
     load_result_dir,
     select_board,
+    select_test,
     select_worktree,
 )
 from main_mcp.job_errors import Known, error_of_device, errors_of, require_everything
@@ -717,6 +718,7 @@ class Pipeline:
     script: str = ""  # its steps, if the pipeline is a script
     report: list[str] = field(default_factory=list)  # where it also reports
     channels: list[str] = field(default_factory=list)  # the name of each UART, JTAG, and other channel that it uses: pipelines without a common one run at the same time
+    busy: list[str] = field(default_factory=list)  # those of its channels that are in use now, each with who has it: it would wait
     error: str = ""  # why it cannot start now: its files cannot be used, or a channel or a tool is missing
 
 
@@ -730,9 +732,9 @@ def get_pipelines() -> list[Pipeline]:
     good, bad = load_pipelines()
     known, now = load_config().devices.keys(), Known()
     ci_ids, cd_ids, wrong = load_ids()
-    ids = [Pipeline(ci.ci_id, str(ci.directory), None, [name for name, _ in ci.steps], [], None, [], [], channels=[ci.ci_id], error=now.error_of_build(ci.ci_id)) for ci in ci_ids.values()]
-    ids += [Pipeline(cd.cd_id, "", cd.board, [], [cd.ci_id, *(name for name, _ in cd.steps)], ci_ids[cd.ci_id].firmware, [], [], channels=[cd.cd_id, *channels_of_board(cd.board)], error=error_of_device(cd.board, now)) for cd in cd_ids.values()]
-    return [
+    ids = [Pipeline(ci.ci_id, str(ci.directory), None, [name for name, _ in ci.steps], [], None, [], [], error=now.error_of_build(ci.ci_id)) for ci in ci_ids.values()]
+    ids += [Pipeline(cd.cd_id, "", cd.board, [], [cd.ci_id, *(name for name, _ in cd.steps)], ci_ids[cd.ci_id].firmware, [], [], channels=channels_of_board(cd.board), error=error_of_device(cd.board, now)) for cd in cd_ids.values()]
+    found = [
         Pipeline(
             name=name,
             directory=str(config.directory),
@@ -749,6 +751,7 @@ def get_pipelines() -> list[Pipeline]:
         )
         for name, config in good.items()
     ] + ids + [Pipeline(name, "", None, [], [], None, [], [], error=reason) for name, reason in (bad | wrong).items()]
+    return [replace(one, busy=now.in_use(one.channels)) for one in found]
 
 
 @dataclass
@@ -772,7 +775,7 @@ def build_project(
     Use it to check whether the code compiles. The build ends with this connection.
     """
     config = build_config(pipeline, worktree)  # reports a wrong name at once
-    check_project(config.directory)
+    check_project(config.directory, config)
     reserved = locks.held_by_agent(project_name(config.directory))
     agent = _agent(ctx)
     results = build_folder(pipeline_runs, pipeline, config)
@@ -916,6 +919,9 @@ class TestInfo:
     description: str
     modes: list[str]  # mock without hardware, hil with it
     needs: str = ""  # wires, or pins that the test drives
+    channels: list[str] = field(default_factory=list)  # what it uses with hil: the UART, JTAG, and other channels of its board and instruments; mock uses none of them
+    busy: list[str] = field(default_factory=list)  # those that are in use now, each with who has it: with hil it would wait
+    error: str = ""  # why it cannot start with hil now, such as a missing channel; mock always can
 
 
 @dataclass
@@ -926,10 +932,28 @@ class TestList:
 
 @mcp.tool(annotations=ToolAnnotations(read_only_hint=True))
 def get_test_list() -> TestList:
-    """List the tests in mcp/pytest by CT_ID (of a board) and DV_ID (of a design), and the groups of tests.toml. run_test runs them."""
+    """List the tests in mcp/pytest by CT_ID (of a board) and DV_ID (of a design), and the groups of tests.toml. run_test runs them.
+
+    For hil, "channels" are those that a test uses, "busy" who has them now, and "error" what is missing. run_test checks them again before the start.
+    """
+    now, job = Known(), load_tests()
+    known: dict[tuple[str, ...], tuple[list[str], str]] = {}  # many tests use the same instruments
+
+    def channels(test_id: str) -> tuple[list[str], list[str], str]:
+        try:
+            config = select_test(job, test_id, "hil")
+            if (uses := tuple(config.uses)) not in known:
+                error = "; ".join(errors_of(config, now))
+                known[uses] = [] if any(name not in load_config().devices for name in uses) else channels_of(config), error
+        except ToolError as exc:  # no instrument for it in tests.toml
+            return [], [], str(exc)
+        found, error = known[uses]
+        return found, now.in_use(found), error
+
     tests = [
         TestInfo(test["test_id"], test["description"], ["mock", "hil"] if test["hil"] else ["mock"],
-                 "wires: " + test["wiring"] if "wiring" in test else "drives " + test["outputs"] if "outputs" in test else "")
+                 "wires: " + test["wiring"] if "wiring" in test else "drives " + test["outputs"] if "outputs" in test else "",
+                 *(channels(test["test_id"]) if test["hil"] else ()))
         for test in read_tests(tests_folder())
     ]  # fmt: skip
     return TestList(tests, load_test_groups())
@@ -1267,7 +1291,7 @@ def apply_patch(
     if not (project := records.project_of(patch)).is_dir():
         raise ToolError(f"There is no project {project}. Set project in [folders] of server.toml.")
     name = project_name(project)
-    if busy := [claim for claim in main_client().status() if not claim.resource.startswith("project/") and claim.command != STOPS and str(project) in claim.resource]:
+    if busy := [claim for claim in main_client().status() if claim.command != STOPS and (claim.resource.startswith(f"{name}#") or not claim.resource.startswith("project/") and str(project) in claim.resource)]:
         raise ToolError(f"{busy[0].resource} is still running, and would see the change in the middle of its work. Wait for its end.")
     check_project(project)
     mine = locks.held_by_agent(name)

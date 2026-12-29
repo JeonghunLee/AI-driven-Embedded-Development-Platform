@@ -125,7 +125,7 @@ The source is in `mcp/`, with `main_mcp/` for the Main MCP, `pipeline_runner/` f
 | | `patch_cli.py` | `lnxdev-cli patch`: the user shows, approves, and rejects patches |
 | | `builds.py` | The builds that a CI_ID has kept for a CD_ID |
 | | `build_environment.py` | Environment of a `CI_ID`: checks the programs before the build, and names their versions for `build.json` |
-| | `docker_build.py` | Runs the steps of a `CI_ID` in the container of its project, one build at a time, and gets or makes the image |
+| | `docker_build.py` | Runs the steps of a `CI_ID` in the container of its project, one build for every 4 processors, and gets or makes the image |
 | | `reports.py` | Reports after the last run, for example to the local LLM |
 | | `server_info.py` | Describes this server for the page [All Servers](tests/all-servers.md): version, system, programs, boards, tests, and pipelines |
 | | `result_folders.py` | Finds the folder of a result: its BOARD_ID, or its HW_ID |

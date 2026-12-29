@@ -115,7 +115,7 @@ You name the designs of a board with [`hw_ids`](#connect-it-with-a-real-board).
 | ngspice and others | The circuit of a PCB | `HW-PCB-`, `DV-SIM-` | Works |
 <!-- --8<-- [end:two-hardware-tests] -->
 
-More about 1 to 4: [Virtual Hardware](../tools/virtual-board.md#virtual-hardware).
+What works today, and what is still to do: [Simulation Programs](#simulation-programs).
 
 **Design Verification** is simulation, and needs only files:
 
@@ -136,6 +136,22 @@ More about 1 to 4: [Virtual Hardware](../tools/virtual-board.md#virtual-hardware
 
 ??? question "Why is this important"
     A mistake in software is corrected in minutes. A mistake in a PCB needs a new board, which takes weeks. These tools find it while it is still a file.
+
+## Simulation Programs
+
+<br/>
+
+QEMU and ngspice work. **Renode, Verilator, and SystemC are planned: they are not implemented yet.**
+
+| Program | State | What is still to do |
+|---|---|---|
+| **1. QEMU** | **Works** | - |
+| **2. Renode** | **Planned** | Everything: a virtual board with sensors and buses, as a `BOARD_ID` with its `CT_ID`s |
+| **3. Verilator** | **Planned** | Tests that use it. It is only installed in the image for the host tools; today Icarus Verilog checks the logic |
+| **4. SystemC** | **Planned** | Everything, and first the decision which ID a model gets |
+| ngspice and others | **Works** | - |
+
+What each one simulates is in the table above, and more about 1 to 4 in [Virtual Hardware](../tools/virtual-board.md#virtual-hardware).
 
 ## HW_ID: Versions of a Design
 

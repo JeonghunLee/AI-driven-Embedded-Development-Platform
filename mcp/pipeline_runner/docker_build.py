@@ -10,16 +10,18 @@ import threading
 import time
 import uuid
 from collections.abc import Callable, Iterator
-from contextlib import contextmanager, suppress
+from contextlib import ExitStack, contextmanager, suppress
 from pathlib import Path
+from typing import IO
 
 from mcp.server.mcpserver.exceptions import ToolError
 
-from main_mcp.config import DOCKERFILE
+from main_mcp.config import DOCKERFILE, target_projects_dir
 
 LABEL = "lnxdev.dockerfile"  # the checksum of the Dockerfile that an image was made from
 IMAGE = re.compile(r"^# *image: *([a-z0-9][\w./-]*:[\w.-]+) *$", re.MULTILINE)
 PROJECTS = re.compile(rb"^# *projects:.*\n", re.MULTILINE)
+PLACES = max(1, (os.cpu_count() or 1) // 4)  # so many builds run in containers at the same time: each one needs some processors
 SECONDS = 3600  # an image can have several gigabytes
 ANSWER_SECONDS = 20
 RUN = "lnxdev.run"  # the RUN_ID that a container belongs to
@@ -27,22 +29,28 @@ MISSING = "Docker is missing, or does not run for this account. See lnxdev-cli d
 
 
 @contextmanager
-def turn(dockerfile: Path, stop: threading.Event | None = None, waits: Callable[[], None] | None = None) -> Iterator[bool]:
-    """Wait until no other build runs in a container: each one uses all processors, so two at a time make both slow. False: stopped.
+def turn(dockerfile: Path, stop: threading.Event | None = None, waits: Callable[[], None] | None = None, places: int = 0) -> Iterator[bool]:
+    """Wait for one of the places for builds in a container, or without places until nobody else makes an image. False: stopped.
 
     waits is called once if it has to wait, so that the status shows it."""
-    with (dockerfile.parent / ".lock").open("a") as file:  # free when this process ends, however it ends
-        alone = False
+    names = [f".lock-{number}" for number in range(1, places + 1)] or [".lock"]
+    with ExitStack() as files:  # free when this process ends, however it ends
+        opened, alone = [files.enter_context((dockerfile.parent / name).open("a")) for name in names], False
         while not alone and not (stop and stop.is_set()):
-            try:
-                fcntl.flock(file, fcntl.LOCK_EX | fcntl.LOCK_NB)
-                alone = True
-            except BlockingIOError:
+            if not (alone := any(map(_take, opened))):  # any() ends at the first free one
                 if waits:
                     waits()
                     waits = None
                 time.sleep(0.2)
         yield alone
+
+
+def _take(file: IO[str]) -> bool:
+    try:
+        fcntl.flock(file, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except BlockingIOError:
+        return False
+    return True
 
 
 def ask(*arguments: str) -> subprocess.CompletedProcess:
@@ -111,7 +119,9 @@ def remove(name: str) -> None:
 
 def _project(dockerfile: Path, directory: Path) -> Path:
     """Return the folder of the whole project, because the build can be in a folder of it."""
-    workspace = dockerfile.parent.parent  # target_projects is next to target_dockers, and can have another name
+    if (projects := target_projects_dir()) and directory.is_relative_to(projects) and directory != projects:
+        return projects / directory.relative_to(projects).parts[0]
+    workspace = dockerfile.parent.parent  # a folder that is no project of target_projects
     return workspace.joinpath(*directory.relative_to(workspace).parts[:2]) if directory.is_relative_to(workspace) else directory
 
 

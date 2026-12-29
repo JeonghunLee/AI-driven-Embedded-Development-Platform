@@ -53,7 +53,7 @@ flowchart LR
 
 | Source | Place | Changed by |
 |---|---|---|
-| **Your projects** | `~/workspace/target_projects/<name>/` on the server, [one folder for each](workspace-structure.md#several-projects) | You, or one AI agent at a time |
+| **Your projects** | `~/workspace/target_projects/<name>/` on the server, [one folder for each](workspace-structure.md#target-projects) | You, or one AI agent at a time |
 | **Tests and pipelines** | `~/workspace/mcp/pytest/`, `~/workspace/mcp/pipeline_runner/` | You, or an AI agent |
 | **This MCP server** | Only in its repository, never on the server by hand | See [Source Structure](source-structure.md) |
 

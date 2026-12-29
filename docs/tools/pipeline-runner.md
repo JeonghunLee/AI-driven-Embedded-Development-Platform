@@ -92,7 +92,7 @@ flowchart LR
     P["PL-ESP32-Full <br/> names its channels"] --> M["MAIN MCP <br/> phase of each: <br/> idle?"]
     M -->|"no: wait"| M
     subgraph RUN["Its board: IF-TA-UART and IF-TA-JTAG are busy from the start to the end"]
-        B["CI <br/> CI-ESP32-001 <br/> busy"] --> D["CD <br/> CD-ESP32-001 <br/> busy"] --> T["CT <br/> tests"]
+        B["CI <br/> CI-ESP32-001"] --> D["CD <br/> CD-ESP32-001"] --> T["CT <br/> tests"]
     end
     M ==>|"yes: start"| B
     T --> E["All idle <br/> the next job starts"]
@@ -112,8 +112,6 @@ flowchart LR
 |---|---|
 | **Before the start** | Is one of them `busy`, the pipeline waits in line, and starts by itself |
 | **From the start to the end** | Those of its board and instruments are `busy`: `IF-TA-*`, `IF-EQ-*`, `IF-MO-*` |
-| Only in the build step | Its `CI_ID` is `busy` |
-| Only in the flash step | Its `CD_ID` is `busy` |
 | A cable is gone | `missing`, with the place where it was. **Before the start, the pipeline then gets an [error](main-mcp.md#errors-before-the-start)** and does not begin |
 | **At the end** | All are `idle`; one whose cable is gone stays `missing` |
 
@@ -122,20 +120,21 @@ See the channels of all pipelines before you start one:
 ```console
 $ lnxdev-cli list
 PL-ESP32-Full: HIL BD-ESP32, in ~/workspace/target_projects/hello
-  channels: CI-ESP32-001, CD-ESP32-001, IF-TA-JTAG-ESP32-0403:6010-A, IF-TA-UART-ESP32-0403:6010-B
+  channels: IF-TA-JTAG-ESP32-0403:6010-A, IF-TA-UART-ESP32-0403:6010-B
 PL-Sim-Linux: MOCK BD-Sim-Linux, in ~/workspace/target_projects/linux-arm64
   channels: IF-MO-UART-Sim-Linux
 ```
 
-!!! warning "One common channel is enough: the second pipeline waits"
-    Two pipelines run at the same time **only when they have no channel in common**. Otherwise the second one waits in line, and starts by itself when the first one has ended.
+!!! warning "One common channel or build folder is enough: the second pipeline waits"
+    Two pipelines run at the same time **only when they have no channel, no `CI_ID` or `CD_ID`, and no build folder in common**. A CI has [no channel](sub-mcp.md#status-channel-and-phase); a CD needs those of its board. Otherwise the second one waits in line, and starts by itself when the first one has ended.
 
     | Two pipelines | In common | At the same time? |
     |---|---|---|
     | `PL-ESP32-Full` and `PL-Sim-Linux` | Nothing | **Yes** |
     | `PL-ESP32-Full` and `PL-ESP32-Check` | `IF-TA-UART-ESP32-…`, `IF-TA-JTAG-ESP32-…` | **No**, the second waits |
     | `PL-hello` and `PL-UART-Stress` | `IF-MO-UART-Sim-1` | **No**, a virtual board is a board too |
-    | Two that build in the same source folder, such as the same `CI_ID` | The source folder | **No**, until the first has kept its build or has ended |
+    | Two with different `CI_ID`s of one source, each with its own [`build_folder`](../pipeline/ci-cd-ct.md#define-a-ci_id) | Nothing | **Yes** |
+    | Two with the same `CI_ID`, or without `build_folder` in the same source | The `CI_ID` or the source | **No**, until the first has kept its build or has ended |
 
 An agent reads the same in `channels` of `get_pipelines`, and the report of each run has them in its table **Environment**.
 
@@ -538,7 +537,7 @@ test = { boot = { expect = "tick" } }
 
 | Step | Stage | Passes when |
 |---|---|---|
-| `command` | Any | The command exits with 0. It can use the [names of folders](../workspace-structure.md#folder-names), such as `{mcp}/pytest` |
+| `command` | Any | The command exits with 0. It can use the [names of folders](../specification/configuration.md#folder-names), such as `{mcp}/pytest` |
 | `expect` | Test | The text appears on the UART |
 | `send` with `expect` | Test | The text appears after sending |
 | **`uart_command`**, optionally with `expect` | Test, check | The command on the console of the board exits with 0 and its output contains the text |

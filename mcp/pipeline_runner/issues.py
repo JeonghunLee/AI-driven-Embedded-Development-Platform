@@ -205,8 +205,9 @@ def tell_waiting(config: IssuesConfig, number: int, wanted: set[str], reason: st
         for client in dict.fromkeys(claim.client for claim in busy):  # one job can use several things
             own = [claim for claim in busy if claim.client == client]
             names = [f"`{name}`" for name in (claim.resource for claim in own) if "/" not in name]
-            names += [f"the source folder `{claim.resource.rpartition('/')[2]}`" for claim in own if claim.resource.startswith("project/")]
+            names += [f"the source folder `{claim.resource.partition('#')[0].rpartition('/')[2]}`" for claim in own if claim.resource.startswith("project/")]
             names += [f"the tool `{claim.resource.removeprefix('tool/')}`" for claim in own if claim.resource.startswith("tool/")]
+            names += [f"`{claim.resource.removeprefix('id/')}`" for claim in own if claim.resource.startswith("id/")]
             claim, what = own[0], ", ".join(names) or "the same request, which runs already"
             who, left = user_of(claims, claim)
             rows += [("Waiting for", what), ("Used by", who), ("In use since", _time(datetime.fromisoformat(claim.since).astimezone())), ("Time left", left)]

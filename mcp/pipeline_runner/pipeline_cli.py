@@ -80,7 +80,8 @@ def describe_pipeline(config: PipelineConfig, known_now: Known | None = None) ->
         board = board_label(config)
     lines = [f"{config.name}: {board}, in {config.directory}"]
     if not missing:
-        lines.append(f"  channels: {', '.join(channels_of(config)) or 'none, so it waits for no board'}")
+        lines.append(f"  channels: {', '.join(channels_of(config)) or 'none'}")
+        lines += describe_use(channels_of(config), known_now or Known())
         lines += [describe_error(text).lstrip("\n") for text in errors_of(config, known_now)]
     lines += [f"  | {line}" for line in config.script.splitlines() if line.strip()]
     if config.boards:
@@ -92,6 +93,11 @@ def describe_pipeline(config: PipelineConfig, known_now: Known | None = None) ->
             lines.append(f"  deploy.flash: {config.firmware}")
         lines += [f"  {stage}.{step.name}: {describe_step(step)}" for step in steps]
     return "\n".join(lines)
+
+
+def describe_use(channels: list[str], known: Known) -> list[str]:
+    """Return one line for each channel that is in use now: the job would wait for it."""
+    return [f"  busy: {text}" for text in known.in_use(channels)]
 
 
 def describe_error(text: str) -> str:
@@ -328,9 +334,9 @@ def main() -> int:
             print(describe_pipeline(config, now))
         ci_ids, cd_ids, wrong = load_ids()
         for ci in ci_ids.values():
-            print(f"{ci.ci_id}: {ci.description}, in {ci.directory}\n  channels: {ci.ci_id}, for {board_of_build(ci.ci_id)}" + describe_error(now.error_of_build(ci.ci_id)))
+            print(f"{ci.ci_id}: {ci.description}, in {ci.directory}\n  for: {board_of_build(ci.ci_id)}" + (f"; builds in {ci.build_folder}" if ci.build_folder else "; needs its whole source") + describe_error(now.error_of_build(ci.ci_id)))
         for cd in cd_ids.values():
-            print(f"{cd.cd_id}: {cd.description}, {cd.ci_id} onto {cd.board}\n  channels: {', '.join([cd.cd_id, *channels_of_board(cd.board)])}" + describe_error(error_of_device(cd.board, now)))
+            print(f"{cd.cd_id}: {cd.description}, {cd.ci_id} onto {cd.board}\n  channels: {', '.join(channels_of_board(cd.board)) or 'none'}" + "".join(f"\n{line}" for line in describe_use(channels_of_board(cd.board), now)) + describe_error(error_of_device(cd.board, now)))
         for reason in (bad | wrong).values():
             print(f"Not usable: {reason}", file=sys.stderr)
         return PASSED

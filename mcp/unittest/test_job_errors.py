@@ -8,6 +8,7 @@ from mcp.server.mcpserver.exceptions import ToolError
 from main_mcp import job_errors
 from main_mcp.config import load_pipelines
 from main_mcp.job_errors import Known, errors_of, require_everything
+from main_mcp.main_mcp import Claim
 from pipeline_runner.pipeline_cli import describe_pipeline
 
 EXTRA = """
@@ -67,6 +68,13 @@ def test_a_job_waits_until_a_new_channel_can_be_used(pipelines, monkeypatch):
     monkeypatch.setattr(job_errors, "new_channels", lambda config: answers.pop(0))
     require_everything(pipelines["here"])
     assert not answers
+
+
+def test_who_has_the_channels_of_a_job_now(pipelines):
+    claims = [Claim("BD-A", "c", 1, None, "claude", "PL-A", "", "", equipments=["IF-TA-JTAG-A"], run_id="20260115-100000-PL-A"), Claim("scope", "c", 1, None, "codex", "look", "", "", equipments=["IF-EQ-USB-scope"])]
+    now = Known(claims=claims)
+    assert now.in_use(["IF-TA-JTAG-A", "IF-TA-UART-B"]) == ["IF-TA-JTAG-A, used by RUN_ID 20260115-100000-PL-A"]
+    assert now.in_use(["IF-EQ-USB-scope"]) == ["IF-EQ-USB-scope, used by codex: look"] and now.in_use([]) == []
 
 
 def test_agents_see_the_error_and_are_refused_at_once(pipelines, connect):

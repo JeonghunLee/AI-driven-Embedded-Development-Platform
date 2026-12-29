@@ -10,7 +10,7 @@ from pathlib import Path
 
 from mcp.server.mcpserver.exceptions import ToolError
 
-from main_mcp.config import CiId, DOCKERFILE, dockerfiles, load_ids, load_projects, load_tools_dir, projects_of_dockerfile
+from main_mcp.config import CiId, DOCKERFILE, dockerfiles, load_ids, load_projects, load_tools_dir, projects_of_dockerfile, target_dockers_dir
 from main_mcp.locks import main_client
 from pipeline_runner import build_environment, docker_build
 
@@ -58,7 +58,7 @@ class DockerStatus:
     version: str = ""
     problem: str = ""
     containers: DockerContainers = field(default_factory=DockerContainers)  # how many run now
-    builds: list[DockerBuild] = field(default_factory=list)  # one at a time; the next one waits
+    builds: list[DockerBuild] = field(default_factory=list)  # at most docker_build.PLACES at a time; the next one waits
     last_builds: list[str] = field(default_factory=list)  # how long, and how much they needed at most; from the Docker MCP
     disk: str = ""  # what the images need, and how much could be freed
     settings: dict[str, str] = field(default_factory=dict)  # of Docker itself, such as its folder and the processors that it may use
@@ -70,8 +70,7 @@ class DockerStatus:
 
 
 def folder() -> Path | None:
-    projects = load_projects().folder
-    return projects.with_name("target_dockers") if projects else None
+    return target_dockers_dir() if load_projects().folder else None
 
 
 def state() -> tuple[str, str]:

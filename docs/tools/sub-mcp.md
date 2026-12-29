@@ -10,7 +10,7 @@
 
 <br/>
 
-A Sub MCP is a **specialist** for one area, such as building or debugging. It gives the Linux native tools of its area to the AI agent as MCP tools. **A board or an instrument has one job at a time**; the Build MCP and the Profiling MCP can do several, as long as their channels are different.
+A Sub MCP is a **specialist** for one area, such as building or debugging. It gives the Linux native tools of its area to the AI agent as MCP tools. **A board or an instrument has one job at a time**; the Build MCP can do several, one for each `CI_ID` with its own build folder, and the Profiling MCP too.
 
 ```mermaid
 ---
@@ -150,9 +150,7 @@ flowchart LR
     end
     subgraph B["Build MCP, Status: used"]
         direction LR
-        W1["1#46; Channel: CI-ESP32-001 <br/> - Phase: busy"]
-        W2["2#46; Channel: CI-ESP32S3-001 <br/> - Phase: idle"]
-        W1 ~~~ W2
+        W1["No channel <br/> runs CI-ESP32-001 <br/> for BD-ESP32"]
     end
     MAIN["MAIN MCP <br/> Status: used"]
     T1 ==>|report| MAIN
@@ -166,8 +164,8 @@ flowchart LR
     classDef new fill:#1c7ed633,stroke:#1c7ed6,stroke-width:2px
     classDef missing fill:#e0313155,stroke:#e03131,stroke-width:3px,stroke-dasharray:5 5
     classDef focus fill:#f08c0033,stroke:#f08c00,stroke-width:4px,font-weight:bold
-    class W2,E4 idle
-    class A1,A2,W1 busy
+    class E4 idle
+    class A1,A2 busy
     class A3 new
     class E3 missing
     class MAIN focus
@@ -178,7 +176,7 @@ flowchart LR
     style B fill:#7048e822,stroke:#7048e8,stroke-width:3px
 ```
 
-Each violet box is one Sub MCP with its own channels: green `idle`, pink `busy`, blue `new`, red `missing`. What the Main MCP makes of all of them is in [Main MCP](main-mcp.md#status-channel-and-phase).
+Each violet box is one Sub MCP with its own channels: green `idle`, pink `busy`, blue `new`, red `missing`. The Build MCP has none, and names the `CI_ID` that runs. What the Main MCP makes of all of them is in [Main MCP](main-mcp.md#status-channel-and-phase).
 
 **Three words describe everything that is in use:**
 
@@ -215,9 +213,22 @@ Each violet box is one Sub MCP with its own channels: green `idle`, pink `busy`,
 | **MAC** | The network connection to a board, for SSH | Target Board | HIL |
 | **USB** | A whole instrument, such as an oscilloscope or the Wi-Fi sniffer | Equipment | HIL |
 | **SPI, I2C, FIFO, ...** | One channel of an FTDI chip that is used to test or measure | Equipment | HIL, and MOCK in a test with `mock` |
-| **Build folder** | Where a firmware is built: two builds in it would destroy each other | Build | - |
-| **Flash** | The memory of a board into which a firmware is written | Target Board | - |
 <!-- --8<-- [end:channel-kinds] -->
+
+<!-- --8<-- [start:ci-cd-no-channel] -->
+!!! tip "CI, CD, and CT are IDs, no channels: only `IF-` is a channel"
+    The ID of CI and CD has the **target board** and a **number**, such as `CI-ESP32-001`. So it exists only once, and **the same ID never runs twice at the same time**.
+
+    | | Checks channels before it starts? | What it reserves |
+    |---|---|---|
+    | **CI** | **No**: it is the ID of a target project and only builds files, so different ones run in parallel | Its `CI_ID`, and its `build_folder` in the source. Without `build_folder`, the whole source |
+    | **CD** | **Yes**, those of its board: `IF-TA-JTAG-*`, `IF-TA-UART-*`. One `busy`: it waits. One `missing`: `error` | Its `CD_ID`, and the whole board |
+    | **CT**, `hil` | **Yes**, those of its board and instruments: `IF-TA-*`, `IF-EQ-*` | The board and the instruments |
+    | **CT**, `mock` | No device: it gets a simulated `IF-MO-*` | Nothing real |
+
+!!! example "Three builds of one source at the same time"
+    `CI-ESP32-001`, `CI-ESP32-002`, and `CI-ESP32S3-001` are all in the source `esp32`, but each one is for another target board and has [its own `build_folder`](../pipeline/ci-cd-ct.md#define-a-ci_id): `build-board`, `build-sim`, and `build-s3`. So they run **at the same time**. While they run, no agent and no patch can reserve or change this source.
+<!-- --8<-- [end:ci-cd-no-channel] -->
 
 **One chip can have several channels.** The FT2232H of a board is one USB device, but its JTAG (A) and its UART (B) are two channels. A job always gets **all channels of its board together**, because JTAG stops the processor, and then the UART is silent. Channels of different boards and instruments are used in parallel.
 
@@ -248,8 +259,6 @@ Each violet box is one Sub MCP with its own channels: green `idle`, pink `busy`,
 | A board in the network | The name in `ifconfig` instead of the USB ID | `IF-TA-MAC-<board>-eth0` |
 | **Equipment**, HIL | `IF-EQ-<kind>-<instrument>-<USB ID>` | `IF-EQ-USB-digilent-0403:6014` |
 | **MOCK** | `IF-MO-<kind>-<virtual board or CT_ID>` | `IF-MO-UART-Sim-1` |
-| **Build folder** of a firmware | Named after the build in it | `CI-ESP32-001` |
-| **Flash** of a board | Named after the flash | `CD-ESP32-001` |
 <!-- --8<-- [end:channel-names] -->
 
 **Phase of a channel: the state of this resource now.** There are only four:
@@ -265,7 +274,7 @@ Each violet box is one Sub MCP with its own channels: green `idle`, pink `busy`,
 
 !!! danger "Phase `missing`: a job that needs this channel gets an `error` before it starts"
     1. A **Sub MCP** sees that the resource is gone. The **phase** of the channel is `missing`, and its own **status** is `error`, with the reason.
-    2. The **Main MCP** knows the channels of each job, and [refuses](main-mcp.md#errors-before-the-start) those that need this one: a pipeline, a `CI_ID`, a `CD_ID`, or a test. Nothing runs. All other jobs start as usual.
+    2. The **Main MCP** knows the channels of each job, and [refuses](main-mcp.md#errors-before-the-start) those that need this one: a pipeline, a `CD_ID`, or a test. A `CI_ID` needs no channel. Nothing runs. All other jobs start as usual.
 
     | Sub MCP | Channel with the phase `missing` | Jobs that get the `error` |
     |---|---|---|
@@ -275,7 +284,7 @@ Each violet box is one Sub MCP with its own channels: green `idle`, pink `busy`,
     **A missing program is no phase**, because no channel is gone: without Docker and without the compiler, a `CI_ID` gets the same kind of `error`, with this reason.
 
 !!! tip "Same channel: wait. Different channels: at the same time"
-    The Main MCP knows the channels of a pipeline **before it starts**. So you can start several at once: those without a common channel run in parallel, and the others wait and start by themselves.
+    The Main MCP knows the channels of a pipeline **before it starts**. So you can start several at once: those without a common channel, build folder, or whole source run in parallel, and the others wait and start by themselves.
 
 See it with `lnxdev-cli status`, see [an example](main-mcp.md#tools). How the channels are registered is in [Channels](device-locks.md#channels).
 
@@ -289,13 +298,13 @@ The rules for the names, how a phase changes, and an example with four runs are 
 
 | Sub MCP | What it does | Its channels | Today |
 |---|---|---|---|
-| **[Build MCP](#build-mcp)** | CI: build, unit test, RTL simulation | The build folder of each firmware | Yes |
-| **[Target Board MCP](#target-board-mcp)** | CD and CT: deploy, flash, test, and logs, one for each board | `IF-TA-*`, `IF-MO-*` of a virtual board, and the flash of each board | Yes |
+| **[Build MCP](#build-mcp)** | CI: build, unit test, RTL simulation | None: one build in each build folder | Yes |
+| **[Target Board MCP](#target-board-mcp)** | CD and CT: deploy, flash, test, and logs, one for each board | `IF-TA-*`, and `IF-MO-*` of a virtual board | Yes |
 | **[Debug MCP](#debug-mcp)** | GDB, registers, crash dump | Those of the board | Yes |
 | **[Profiling MCP](#profiling-mcp)** | CPU, memory, packets | None: up to 8 jobs | Yes |
 | **[Equipment MCP](#equipment-mcp)** | Measures, one for each instrument: today Digilent, Saleae, FTDI, Wi-Fi sniffer, power supply, and multimeter | `IF-EQ-*`, and `IF-MO-*` of a test with `mock` | Yes |
 | **[Patch MCP](#patch-mcp)** | Bugs, patches, and the changes in a build | None: only records | Yes |
-| **[Docker MCP](#docker-mcp)** | The images for the builds | None: one build at a time | Yes, always running |
+| **[Docker MCP](#docker-mcp)** | The images for the builds | None: one build for every 4 processors | Yes, always running |
 | **[Local LLM MCP](#local-llm-mcp)** | Hands easy work to the local LLM | None: a queue | Yes |
 | **[Monitor MCP](#monitor-mcp)** | Checks the others, and finds dead channels | Reports all of them | Yes, always running |
 | **[CLI MCP](#cli-mcp)** | Commands in a terminal, last in line | Those of its job | Yes |
@@ -325,7 +334,7 @@ config:
     curve: step
 ---
 flowchart LR
-    Q["MAIN MCP"] --> M["BUILD MCP <br/> status, channels: CI-"]
+    Q["MAIN MCP"] --> M["BUILD MCP <br/> status, <br/> which CI_ID runs"]
     subgraph Do["Does"]
         D0["Build"]
         D1["Unit test"]
@@ -398,7 +407,7 @@ config:
     curve: step
 ---
 flowchart LR
-    Q["MAIN MCP"] --> M["TARGET BOARD MCP <br/> one for each board <br/> status, channels: <br/> IF-TA-, IF-MO-, CD-"]
+    Q["MAIN MCP"] --> M["TARGET BOARD MCP <br/> one for each board <br/> status, channels: <br/> IF-TA-, IF-MO-"]
     subgraph Do["Does"]
         D0["CD <br/> deploy, flash, reset"]
         D1["CT <br/> target test"]

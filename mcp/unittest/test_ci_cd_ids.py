@@ -295,8 +295,8 @@ def test_a_ci_id_builds_in_docker(server, tmp_path, monkeypatch):
     assert "none not installed" in error and "lnxdev-cli install docker" in error
 
 
-def test_only_one_build_runs_in_a_container(tmp_path, monkeypatch):
-    """Each build uses all processors, so the next one waits. A stopped one does not wait any longer."""
+def test_only_one_image_is_made_at_a_time(tmp_path, monkeypatch):
+    """The next one waits. A stopped one does not wait any longer."""
     order, stop = [], threading.Event()
 
     def second():
@@ -318,6 +318,16 @@ def test_only_one_build_runs_in_a_container(tmp_path, monkeypatch):
             docker_build.prepare(tmp_path / "Dockerfile.target.d.1.0", stop)
     thread.join(5)
     assert order == ["stopped", "second"]
+
+
+def test_builds_in_containers_have_places(tmp_path):
+    stop, file = threading.Event(), tmp_path / "Dockerfile.target.a.1.0"
+    with docker_build.turn(file, places=2) as first, docker_build.turn(file, places=2) as second:
+        assert first and second
+        with docker_build.turn(file, stop, stop.set, 2) as third:  # it stops as soon as it has to wait
+            assert not third
+    with docker_build.turn(file, places=2) as again:
+        assert again
 
 
 def test_a_stop_ends_a_long_download(tmp_path, monkeypatch):

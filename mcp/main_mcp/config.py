@@ -230,6 +230,7 @@ class CiId:
     firmware: str | None  # path in directory
     keep: list[str]  # other files that CD needs
     environment: Environment = field(default_factory=Environment)
+    build_folder: str = ""  # the only folder in directory that its steps write into, so other CI_IDs of this source can be built at the same time
 
 
 @dataclass
@@ -315,6 +316,8 @@ def _load_folders(path: Path, data: dict) -> dict[str, str]:
     if "workspace" in folders:  # settings from before these folders: the pipelines of the repository use their names
         for name in ("target_projects", "target_tools"):
             folders.setdefault(name, f"{folders['workspace']}/{name}")
+    if "target_projects" in folders:
+        folders.setdefault("target_dockers", str(Path(folders["target_projects"]).with_name("target_dockers")))
     return folders
 
 
@@ -494,6 +497,18 @@ def target_tools_dir() -> Path | None:
     return Path(folders["target_tools"]).expanduser() if "target_tools" in folders else None
 
 
+def target_projects_dir() -> Path | None:
+    """Return the folder with the projects as it is written, also if another setting is wrong."""
+    folders = _load_folders(*_read_config())
+    return Path(folders["target_projects"]).expanduser() if "target_projects" in folders else None
+
+
+def target_dockers_dir() -> Path | None:
+    """Return the folder with the Dockerfiles: target_dockers of [folders], or else the one beside target_projects."""
+    folders = _load_folders(*_read_config())
+    return Path(folders["target_dockers"]).expanduser() if "target_dockers" in folders else None
+
+
 def cross_compilers() -> dict[str, dict[str, Path]]:
     """Return the cross compilers of each project: target_tools/<project>.toml has a name and the folder with the programs, there or anywhere else."""
     folder = target_tools_dir()
@@ -531,7 +546,7 @@ def _project_docker(directory: Path, folders: dict[str, str]) -> Path | None:
     """Return the Dockerfile that names this project. Without Docker on this server, the project is built with its cross compilers."""
     if not (name := _project_name(directory, folders)) or not shutil.which("docker"):
         return None
-    folder = Path(folders["target_projects"]).expanduser().with_name("target_dockers")
+    folder = Path(folders["target_dockers"]).expanduser()
     found = [file for file in dockerfiles(folder) if name in projects_of_dockerfile(file)]
     if len(found) > 1:
         raise ToolError(f"The project {name} is in {' and '.join(file.name for file in found)}. Leave it in one of them.")
@@ -875,7 +890,7 @@ def _id_steps(where: str, lines: list[str], folders: dict[str, str]) -> list[tup
 
 
 def _parse_ci(where: str, name: str, entry: object, common: dict, folders: dict[str, str]) -> CiId:
-    entry = _id_table(where, entry, ("description", "directory", "firmware"), ("steps", "keep"), ("environment",))
+    entry = _id_table(where, entry, ("description", "directory", "firmware", "build_folder"), ("steps", "keep"), ("environment",))
     directory = Path(_expand(entry.get("directory") or common.get("directory", ""), folders, f"directory of {where}")).expanduser()
     if not directory.is_absolute() or "{worktree}" in str(directory):
         raise ToolError(f"{where} needs a directory with an absolute path.")
@@ -887,6 +902,9 @@ def _parse_ci(where: str, name: str, entry: object, common: dict, folders: dict[
     for text in [*([firmware] if firmware else []), *keep]:
         if not text or Path(text).is_absolute() or ".." in Path(text).parts:
             raise ToolError(f"{text!r} of {where} must be a path inside the directory.")
+    if build_folder := entry.get("build_folder", ""):
+        if not re.fullmatch(r"[\w-][\w.-]*", build_folder) or any(Path(text).parts[0] != build_folder for text in [*([firmware] if firmware else []), *keep]):
+            raise ToolError(f"build_folder of {where} must be the name of one folder in the directory, and firmware and keep must be in it.")
     if same := {"environment", "keep"} & {step for step, _ in steps}:
         raise ToolError(f"{where} cannot have a step {min(same)}: the runner has its own step with this name.")
     environment = _parse_environment(where, entry.get("environment", {}), folders)
@@ -896,7 +914,7 @@ def _parse_ci(where: str, name: str, entry: object, common: dict, folders: dict[
         environment.installed = _project_tools(directory, folders)
     else:
         environment.tools += _project_tools(directory, folders)
-    return CiId(name, entry.get("description", ""), directory, steps, firmware, keep, environment)
+    return CiId(name, entry.get("description", ""), directory, steps, firmware, keep, environment, build_folder)
 
 
 def _parse_cd(where: str, name: str, entry: object, folders: dict[str, str]) -> CdId:

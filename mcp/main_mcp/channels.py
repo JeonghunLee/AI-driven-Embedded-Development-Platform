@@ -20,14 +20,13 @@ from sub_mcp.equipment.usb import UsbChannel, read_channels
 HIL, MOCK = "HIL", "MOCK"
 BUSY, MISSING, NEW = "busy", "missing", "new"  # phases: one job uses it, so nobody else can; its hardware is gone; it was just registered or connected again, and its Sub MCP takes it
 BOARD, EQUIPMENT = "Target Board", "Equipment"  # the MCP that it belongs to
-BUILDS = "Build"
 NETWORK = "network "
 SIMULATED = ("UART", "USB", "JTAG", "SPI", "I2C", "MDIO", "GPIO", "FIFO", "NETWORK", "FTDI", "DIGILENT", "SALEAE")  # what a test with "mock" pretends to have
 
 
 @dataclass
 class Channel:
-    id: str  # IF-<TA: target board, EQ: equipment, or MO: mock>-<kind>-<board without BD-, or instrument>-<USB ID>-<channel of its chip>, such as IF-TA-UART-ESP32-0403:6010-B; or a CI_ID or CD_ID
+    id: str  # IF-<TA: target board, EQ: equipment, or MO: mock>-<kind>-<board without BD-, or instrument>-<USB ID>-<channel of its chip>, such as IF-TA-UART-ESP32-0403:6010-B
     kind: str  # UART, JTAG, or MAC (network) of a board; also SPI, I2C, or FIFO of an FTDI chip that is an instrument, and FTDI for a channel that can do several
     mode: str  # HIL: a real one, MOCK: that of a virtual board
     owner: str  # BOARD: the UART or JTAG of a board; EQUIPMENT: a channel that tests or measures
@@ -121,22 +120,6 @@ def channel_of_mock(test_id: str) -> list[Channel]:
     """Return the simulated channel of a test that runs with "mock". Each test has its own, so it can be in use only once."""
     kind = test_id.split("-")[1] if test_id.count("-") > 1 else ""
     return [Channel(f"IF-MO-{kind}-{test_id.removesuffix('-*')}", kind, MOCK, EQUIPMENT, test_id, "simulated", BUSY)] if kind in SIMULATED else []
-
-
-def channels_of_work(claims: list) -> tuple[list[Channel], list[Channel]]:
-    """Return each CI_ID with the target board that it builds for, and each CD_ID with its board. The name of the channel is the ID itself."""
-    from main_mcp.config import load_ids
-    from pipeline_runner.result_folders import board_of_build
-
-    ci_ids, cd_ids, _ = load_ids()
-    names = [claim.resource.split()[0].partition("/")[2] for claim in claims if claim.resource.startswith(("CI/", "CD/"))]
-    steps = [claim.progress for claim in claims]
-
-    def phase(name: str) -> str:
-        return BUSY if name in names or any(f".{name}." in step for step in steps) else "idle"
-
-    builds = [Channel(name, "CI", "", BUILDS, board_of_build(name), f"for {board_of_build(name)}", phase(name)) for name in ci_ids]
-    return builds, [Channel(name, "CD", "", BOARD, cd.board, f"brings {cd.ci_id}", phase(name)) for name, cd in cd_ids.items()]
 
 
 def describe_capacity(entry: DeviceEntry, known: list[Channel]) -> str:

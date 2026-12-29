@@ -121,7 +121,7 @@ All **55 tools**, sorted by MCP. The Monitor, CLI, and GitHub MCP are not here, 
 | Target Board MCP | `reset_target` | Reset a device and restart its firmware | Yes |
 | Target Board MCP | `read_uart_log` | UART output since the last flash or reset, or since a serial port was locked | Yes |
 | Target Board MCP | `write_uart` | Send text over the UART | Yes |
-| Target Board MCP | `get_test_list` | The [board tests](../pytest-framework.md) with their modes, and your own groups | No |
+| Target Board MCP | `get_test_list` | The [board tests](../pytest-framework.md) with their modes, the channels that each one uses with `hil`, who has them now (`busy`), and your own groups | No |
 | Target Board MCP | `run_test` | Run one test or a group in the background, once or repeatedly; different tests at the same time | No, it locks the instruments itself, and waits for them |
 | Target Board MCP | `get_test_result` | Failed runs, failure rate, and the first errors | No |
 | Target Board MCP | `stop_test` | Stop the tests of `run_test` | No |
@@ -139,7 +139,7 @@ All **55 tools**, sorted by MCP. The Monitor, CLI, and GitHub MCP are not here, 
 | Profiling MCP | `profile_firmware` | Functions in which firmware spends its time | Yes |
 | Profiling MCP | `get_cpu_profile` | Functions in which a Linux process spends its CPU time | No |
 | Profiling MCP | `get_memory_usage` | Linux processes that use the most memory | No |
-| Pipeline Runner | `get_pipelines` | Configured pipelines and their steps, and every CI_ID and CD_ID, with their channels and an `error` if something is missing now | No |
+| Pipeline Runner | `get_pipelines` | Configured pipelines and their steps, and every CI_ID and CD_ID. With the channels of a pipeline and a CD_ID (a CI_ID has none), who uses it now (`busy`), and an `error` if something is missing now | No |
 | Pipeline Runner | `run_pipeline` | Build, deploy, flash, and test in the background, one step after another; also one CI_ID or CD_ID alone | If it uses a device |
 | Pipeline Runner | `get_pipeline_result` | State of a run, with the errors and warnings of each step | No |
 | Pipeline Runner | `stop_pipeline` | Stop a run of this connection; deploying and flashing are finished first | No |

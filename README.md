@@ -36,7 +36,7 @@ flowchart TD
         subgraph Main["MAIN MCP: Master"]
             C3["lnxdev-agent_mcp <br/> STDIO, one for each agent"]
             MCP["lnxdev-main_mcp <br/> one for all agents, <br/> always running"]
-            JOBS["CHANNELS AND PHASES <br/> IF-TA-..., IF-EQ-..., IF-MO-..., CI-..., CD-... <br/> idle, busy, new, missing"]
+            JOBS["CHANNELS AND PHASES <br/> IF-TA-..., IF-EQ-..., IF-MO-... <br/> idle, busy, new, missing"]
             SCHED["QUEUE: WAITING LINE <br/> RUN_ID, IDs, channels, <br/> predicted start"]
             STAT["LATEST RESULTS <br/> time estimate"]
             subgraph Status["STATUS of each Sub MCP: idle, used, busy, error"]
@@ -67,7 +67,7 @@ flowchart TD
 
         subgraph Sub["SLAVE: each Sub MCP does single jobs with Linux native tools and answers at once"]
             subgraph M1["Build MCP"]
-                S1["STATUS, CHANNELS, PHASES <br/> CI: build, unit test <br/> RTL simulation"] --> N1["make, cmake, ninja <br/> gcc, pytest <br/> iverilog, cocotb"]
+                S1["STATUS, CI_ID that runs <br/> CI: build, unit test <br/> RTL simulation"] --> N1["make, cmake, ninja <br/> gcc, pytest <br/> iverilog, cocotb"]
             end
             subgraph M2["Profiling MCP"]
                 S2["STATUS <br/> Evaluate profile <br/> CPU, memory, packets"] --> N2["perf, valgrind <br/> strace, tcpdump"]
@@ -928,20 +928,38 @@ The rules for all agents are in `AGENTS.md`. Claude Code loads it through `CLAUD
 
 The workspace has **one project for each target**, in `target_projects/`. The source of this server is one more, only in its own repository. **Each one has one AI agent at a time**. So Claude Code can work on the target while Codex works on the MCP server. In the same project the agents take turns: the next one starts when the one before has committed its work.
 
-Each folder has **one kind of author**:
+The workspace has **two sides, Target and MCP**, and the results of both. Each folder has **one kind of author**:
+
+| Side | Folders | What it is |
+| :--- | :--- | :--- |
+| **Target** | `target_*` | **What is tested**: the boards, with their source, compilers, and designs |
+| **MCP** | `mcp/` | **What tests it**: the MCP server, its settings, pipelines, and tests |
+| Results | `result/` | What the MCP has found out about the target |
+
+**Target: `target_*`**
 
 | Folder | Filled by | Why it is separate |
 | :--- | :--- | :--- |
 | `target_projects/<PROJECT>/` | Developers and AI agents | The source belongs to the developers of the board: this server only builds it. Each project is a repository of its own and keeps its own structure. Its tests belong to the commit of the firmware, so an old version is tested with its own tests |
 | **`target_projects/patch/`** | The server | The patches of all projects in one place, with one list. They are not in the repositories of the projects |
-| `mcp/configs/` | The user | Internal details of the boards and instruments, so it is never in Git |
-| **`mcp/pipeline_runner/`** | The user and AI agents | One folder for each pipeline, with its settings and its steps |
 | **`target_dockers/`** | The user and AI agents | `Dockerfile.target.<name>.<version>` and `Dockerfile.host.<name>.<version>`, each the whole build environment of several projects, the same on every server. Boards and instruments are never used from a container |
 | **`target_tools/`** | The user | **Used when Docker does not run:** cross compilers, which build the projects for another processor. `<PROJECT>.toml` names those of one project, so each project can use another version |
 | **`target_reference/`** | `lnxdev-cli install boards` | Reference boards of other companies, such as TI and Espressif: circuit, layout, and list of parts. They are no programs, and belong to these companies, so they are never in Git |
+
+**MCP: `mcp/`**
+
+| Folder | Filled by | Why it is separate |
+| :--- | :--- | :--- |
+| `mcp/configs/` | The user | Internal details of the boards and instruments, so it is never in Git |
+| **`mcp/pipeline_runner/`** | The user and AI agents | One folder for each pipeline, with its settings and its steps |
 | `mcp/tools/` | The user | **Only tools**: all other programs that pipelines and MCPs use; they are installed, not written. What runs on a board is in `target_projects/` |
 | `mcp/pytest/` | The user and AI agents | Tests of the boards that the pipelines run, and the fixtures that connect the interfaces and instruments |
 | `mcp/main_mcp/`, `mcp/sub_mcp/` | The running MCPs | Nobody edits them by hand |
+
+**Results: `result/`**
+
+| Folder | Filled by | Why it is separate |
+| :--- | :--- | :--- |
 | `result/<BOARD_ID>/<RUN_ID>/` | Pipelines and jobs | Everything about one job is in one place, also when it repeats 100 times |
 | `builds/`, `bugs/`, `patches/` next to the jobs | The server | All jobs of a board share them: many jobs use one build, and a bug needs the job that failed and the one that verifies the fix |
 | `result/<BOARD_ID>/hw/<HW_ID>/` | Design verification | A design belongs to a board, but has versions and no firmware. Each version keeps its own results, so they can be compared |

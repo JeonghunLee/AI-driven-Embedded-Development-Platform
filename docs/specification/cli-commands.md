@@ -34,7 +34,7 @@ You ask the AI agent, and it calls the tool. A [GitHub issue](../tools/github-is
 
 | Command | What it does |
 |---|---|
-| **`lnxdev-cli list`** | All pipelines, `CI_ID`s, `CD_ID`s, and tests; for a pipeline also its channels, and an `error` if something is missing now |
+| **`lnxdev-cli list`** | All pipelines, `CI_ID`s, `CD_ID`s, and tests; for a pipeline, a `CD_ID`, and the `hil` tests also their channels and who has them now (`busy`), and an `error` if something is missing now |
 | **[`lnxdev-cli run <ID>`](#lnxdev-cli-run)** | Runs an ID. **Not recommended**: use an [MCP tool](#use-an-mcp-tool-instead) or an issue |
 | **`lnxdev-cli status`** | What is in use, who waits, the latest results, and all Sub MCPs |
 | [`lnxdev-cli use <device> <command>`](#lnxdev-cli-use) | Reserves a board, an instrument, or a project while a command runs |
@@ -218,7 +218,7 @@ The Main MCP starts by itself with the server, and again when it stops. These ar
 
 ### lnxdev-cli project
 
-The sources of the target boards are in `~/workspace/target_projects/`, [one folder for each](../workspace-structure.md#several-projects). Each one needs Git for [Source in a Build](../code-modification/patch-management.md#source-in-a-build) and for [patches](../code-modification/patch-management.md) on a branch:
+The sources of the target boards are in `~/workspace/target_projects/`, [one folder for each](../workspace-structure.md#target-projects). Each one needs Git for [Source in a Build](../code-modification/patch-management.md#source-in-a-build) and for [patches](../code-modification/patch-management.md) on a branch:
 
 | Command | What it does |
 |---|---|

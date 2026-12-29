@@ -11,6 +11,16 @@ from main_mcp.main_mcp import Claim
 from pipeline_runner import docker_build
 from sub_mcp.docker import docker_cli, docker_mcp, docker_status
 
+def test_the_folder_can_have_another_name(docker, tmp_path):
+    """target_dockers of [folders]; without it, the folder beside target_projects."""
+    assert docker_status.folder() == tmp_path / "target_dockers"
+    (tmp_path / "target_dockers").rename(tmp_path / "images")
+    settings = tmp_path / "devices.toml"
+    settings.write_text(settings.read_text() + 'target_dockers = "{workspace}/images"\n')
+    assert docker_status.folder() == tmp_path / "images" and config.load_ids()[0]["CI-APP-001"].environment.docker == tmp_path / "images/Dockerfile.target.arm.1.1"
+    assert docker_build._project(tmp_path / "images/Dockerfile.target.arm.1.1", tmp_path / "target_projects/app/src") == tmp_path / "target_projects/app"
+
+
 FILE = "# image: me/{0}-build:{1}\n# projects: {2}\nFROM scratch\n"
 BUILDS = "abc\trunning\t20260115-100000-PL-APP\t\tme/arm-build:1.1\t2 minutes ago\tlnxdev-1\n"
 
@@ -125,12 +135,15 @@ def test_docker_does_not_run(docker, monkeypatch, tmp_path):
     assert not status.findings and status.without_docker == {"CI-APP-001": "ready"} and "built with the installed tools" in docker_status.as_text(status)
 
 
-def test_status_shows_who_builds_and_who_waits(docker):
+def test_status_shows_who_builds_and_who_waits(docker, monkeypatch):
+    monkeypatch.setattr(docker_build, "PLACES", 1)  # on a small server
     _, answers, _ = docker
     waits = Claim("pipeline/PL-B in /b", "c", 1, None, "pipeline", "no board", "2026-01-15T10:00:00+00:00", "", progress="run-001, build.CI-B-001.build, waiting for Docker")
     times = {waits.resource: mcp_status.RunTime(5, None, None, None)}
     [entry] = mcp_status.read_docker([waits], times, {})
     assert entry.status == "busy" and "RUN_ID 20260115-100000-PL-APP, me/arm-build:1.1" in entry.used_by[0] and "PL-B" in entry.waiting[0]
+    monkeypatch.setattr(docker_build, "PLACES", 3)
+    assert mcp_status.read_docker([], {}, {})[0].status == "used"  # another build can start
     answers["container"] = (0, "")
     assert mcp_status.read_docker([], {}, {})[0].status == "idle"
     answers["version"] = (1, "")

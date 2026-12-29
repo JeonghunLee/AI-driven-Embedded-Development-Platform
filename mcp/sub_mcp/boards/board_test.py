@@ -11,13 +11,14 @@ from dataclasses import dataclass, field
 from mcp.server.mcpserver.exceptions import ToolError
 
 from main_mcp.config import FIXTURE_MODES, PipelineConfig, load_result_dir, load_test_groups, load_tests, tests_folder
+from main_mcp.job_errors import Known
 from main_mcp.locks import DeviceBusy, TURN_SECONDS, when_free
 from main_mcp.process_name import program
 from pipeline_runner.pipeline import PipelineReport
 from pipeline_runner.pipeline_cli import PASSED, add_run_arguments, run_config, start_command
 from pipeline_runner.results import ResultFolder, describe_statistics, measure
 from pipeline_runner.test_results import test_table
-from sub_mcp.boards.devices import board_label, pipeline_runs, resources_of
+from sub_mcp.boards.devices import board_label, channels_of_board, pipeline_runs, resources_of
 from sub_mcp.boards.known_tests import read_tests
 from sub_mcp.local_llm.work import describe_problems
 
@@ -156,8 +157,12 @@ def main() -> int:
     def work() -> int:
         if arguments.action == "run":
             return run_config(load_tests(arguments.test_id, arguments.fixture_mode), arguments)
+        now = Known()
         for test in read_tests(tests_folder()):
             print(f"{test['test_id']:16} {'mock, hil' if test['hil'] else 'mock':10} {test['description']}")
+        for tests, names in load_tests().uses_hil.items():  # what these tests use with hil
+            used = [channel for name in names for channel in channels_of_board(name)]
+            print("\n".join([f"{tests:16} {'channels':10} {', '.join(used) or 'not on this server'}", *(f"{'':16} {'busy':10} {text}" for text in now.in_use(used))]))
         for name, tests in load_test_groups().items():
             print(f"{name:16} {'group':10} {', '.join(tests)}")
         return PASSED

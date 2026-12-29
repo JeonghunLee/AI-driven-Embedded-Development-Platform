@@ -8,6 +8,7 @@ from mcp.server.mcpserver.exceptions import ToolError
 
 from main_mcp.channels import MISSING, NEW, Channel, all_channels
 from main_mcp.config import CiId, PipelineConfig, load_config, load_ids
+from main_mcp.main_mcp import Claim
 from main_mcp.mcp_status import missing_of
 from pipeline_runner import build_environment, docker_build
 
@@ -22,6 +23,19 @@ class Known:
     ci_ids: dict[str, CiId] = field(default_factory=lambda: load_ids()[0])
     builds: dict[str, str] = field(default_factory=dict)  # of each CI_ID that was asked: why it cannot be built, or ""
     docker: bool | None = None
+    claims: list[Claim] | None = None
+
+    def in_use(self, channels: list[str]) -> list[str]:
+        """Return which of these channels of a CD_ID, a CT_ID, or a pipeline are in use now, each with who has it. The job would wait for them."""
+        if self.claims is None:
+            from main_mcp.locks import main_client
+
+            try:
+                self.claims = main_client().status()
+            except ToolError:  # a list is also useful without it; a job does not start then
+                self.claims = []
+        users = {name: f"RUN_ID {claim.run_id}" if claim.run_id else f"{claim.agent}: {claim.purpose}" for claim in self.claims for name in claim.hardware()}
+        return [f"{name}, used by {users[name]}" for name in channels if name in users]
 
     def error_of_build(self, ci_id: str) -> str:
         if ci_id not in self.builds:

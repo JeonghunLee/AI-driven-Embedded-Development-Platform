@@ -9,6 +9,8 @@
 # A CI_ID has:
 #   description  what it builds
 #   directory    where its steps run (default: directory in pipeline_runner.toml)
+#   build_folder the only folder in directory that its steps write into. Then other CI_IDs of the same source are built
+#                at the same time, each in its own folder. Without it, the whole source is reserved: one build at a time
 #   steps        each one as after the command "step" in a script, but without a shell; one after another
 #   firmware     what CD flashes, a path in directory; leave it out for a program of Linux
 #   keep         other files that CD needs, such as "build/app" or "build/*.bin"
@@ -46,6 +48,7 @@ programs = { make = "", arm-none-eabi-as = "", arm-none-eabi-ld = "" }
 [CI-ESP32-001]
 description = "Firmware of the real ESP32"
 directory = "{target_projects}/esp32"
+build_folder = "build-board"
 steps = [
     "defaults bash -c 'grep -qs \"$([ -n \"$IDF_PATH\" ] && echo \"$IDF_PATH\" || echo {target_tools}/esp-idf)\" build-board/CMakeCache.txt || rm -rf build-board; [ build-board/sdkconfig -nt sdkconfig.defaults ] || rm -f build-board/sdkconfig'",  # another ESP-IDF, or older defaults: begin again
     "build --timeout 900 idf.py -B build-board -D SDKCONFIG=build-board/sdkconfig build",
@@ -65,6 +68,7 @@ variables = { IDF_TARGET = "esp32" }
 [CI-ESP32-002]
 description = "Firmware of the virtual ESP32"
 directory = "{target_projects}/esp32"
+build_folder = "build-sim"
 steps = [
     "defaults bash -c 'grep -qs \"$([ -n \"$IDF_PATH\" ] && echo \"$IDF_PATH\" || echo {target_tools}/esp-idf)\" build-sim/CMakeCache.txt || rm -rf build-sim; [ build-sim/sdkconfig -nt sdkconfig.defaults ] || rm -f build-sim/sdkconfig'",
     "build --timeout 900 idf.py -B build-sim -D SDKCONFIG=build-sim/sdkconfig build",
@@ -84,6 +88,7 @@ variables = { IDF_TARGET = "esp32" }
 [CI-ESP32S3-001]
 description = "Firmware of the real ESP32-S3"
 directory = "{target_projects}/esp32"
+build_folder = "build-s3"
 steps = [
     "defaults bash -c 'grep -qs \"$([ -n \"$IDF_PATH\" ] && echo \"$IDF_PATH\" || echo {target_tools}/esp-idf)\" build-s3/CMakeCache.txt || rm -rf build-s3; for file in sdkconfig.defaults sdkconfig.defaults.esp32s3; do [ build-s3/sdkconfig -nt $file ] || rm -f build-s3/sdkconfig; done'",
     "build --timeout 900 idf.py -B build-s3 -D SDKCONFIG=build-s3/sdkconfig build",

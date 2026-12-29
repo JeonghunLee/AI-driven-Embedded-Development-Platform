@@ -10,12 +10,14 @@
 
 <br/>
 
+There are two sides: settings of the **MCP**, and settings of the **target**.
+
+**MCP: files in `~/workspace/mcp/`**
+
 | File in `~/workspace/mcp/` | What it sets | Explained in |
 |---|---|---|
 | **`configs/devices.toml`** | Boards: serial port, OpenOCD or esptool, SSH, power, limits | [Settings of a Board](../tools/device-locks.md#settings-of-a-board) |
 | **`configs/server.toml`** | The server itself | [Below](#settings-of-the-server) |
-| **`~/workspace/target_tools/<PROJECT>.toml`** | The paths of the cross compilers of this project | [Toolchains](../toolchains.md#add-your-own) |
-| **`~/workspace/target_dockers/Dockerfile.<target or host>.<name>.<version>`** | The image that builds a project. Its first lines name the image and the projects | [Docker MCP](../tools/sub-mcp.md#docker-mcp) |
 | `configs/pytest.test_equipments.<name>.toml` | Instruments | [Settings of an Instrument](../tools/device-locks.md#settings-of-an-instrument) |
 | `configs/BD-<name>.cfg` | OpenOCD: debug probe and chip | [OpenOCD](../development/serial-gdb-crash.md#openocd) |
 | **`pipeline_runner/ci_cd_ids.toml`** | Each `CI_ID` with its environment, and each `CD_ID` with its flash settings | [CI](../pipeline/ci-cd-ct.md#define-a-ci_id), [CD](../pipeline/ci-cd-ct.md#define-a-cd_id) |
@@ -23,6 +25,13 @@
 | `pipeline_runner/pipeline_runner.toml` | What is the same for all pipelines | [Settings](../tools/pipeline-runner.md#settings) |
 | `pipeline_runner/PL-<name>/PL-<name>.toml` | One pipeline; its steps are in `PL-<name>.sh` | [Pipeline Runner](../tools/pipeline-runner.md#configure) |
 | `pytest/tests.toml` | Time limit of a test, its instruments, and groups of tests | [Pytest](../pytest-framework.md) |
+
+**Target: files in `~/workspace/`**
+
+| File in `~/workspace/` | What it sets | Explained in |
+|---|---|---|
+| **`target_tools/<PROJECT>.toml`** | The paths of the cross compilers of this project | [Toolchains](../toolchains.md#add-your-own) |
+| **`target_dockers/Dockerfile.<target or host>.<name>.<version>`** | The image that builds a project. Its first lines name the image and the projects | [Docker MCP](../tools/sub-mcp.md#docker-mcp) |
 
 ??? question "Why several files"
     Files with **your equipment** (`configs/`) stay on the server. Files with **pipelines and IDs** have no private data, so they can be in Git and on this site.
@@ -38,7 +47,7 @@ The tables of `server.toml`:
 | `lock_dir` | Files of the running MCPs. Restart the Main MCP after a change | [Workspace Structure](../workspace-structure.md#files-of-each-mcp) |
 | `result_dir` | Where all results are kept | [Result Data Format](result-data-format.md) |
 | `pipelines_dir` | The folder `pipeline_runner` | [Pipeline Runner](../tools/pipeline-runner.md#configure) |
-| **`[folders]`** | Names of folders, used as `{name}` in all other paths | [Folder Names](../workspace-structure.md#folder-names) |
+| **`[folders]`** | Names of folders, used as `{name}` in all other paths | [Folder Names](#folder-names) |
 | `[local_llm]` | Model, time limit, and queue of the local LLM | [Local LLM](../tools/local-llm.md#settings) |
 | `[github]` | What an agent may use of the GitHub MCP | [GitHub MCP](../tools/sub-mcp.md#github-mcp) |
 | `[issues]` | Which `PIPELINE_ID`, `CI_ID`, and `CD_ID` an issue may start, and `hil` | [GitHub Issue-driven Workflow](../tools/github-issue-driven-workflow.md#setup) |
@@ -56,6 +65,7 @@ The tables of `server.toml`:
 | None | `pipelines_dir` | None | The folder `pipeline_runner` |
 | **`[folders]`** | `workspace` | None; the installation writes `~/workspace` | The workspace |
 | | `target_projects`, `target_tools` | In `workspace` | The projects, and their cross compilers |
+| | `target_dockers` | Beside `target_projects` | The Dockerfiles |
 | | `project` | None | The project that is built if nothing else is said |
 | | `result`, `mcp`, `programs` | None; the installation writes them | Results, everything for the boards, and the installed commands |
 | **`[patches]`** | `approval` | `"ask"` | `"auto"`: agents apply patches without asking |
@@ -81,6 +91,45 @@ The tables of `server.toml`:
 **`[local_llm]`:**
 
 --8<-- "docs/tools/local-llm.md:llm-settings"
+
+### Folder Names
+
+**A setting of the MCP, not of a target board.** The names of the folders are in one place, `[folders]` in `mcp/configs/server.toml`. Other paths use them as `{name}`:
+
+```toml
+lock_dir = "{mcp}"
+result_dir = "{result}"
+pipelines_dir = "{mcp}/pipeline_runner"
+
+[folders]
+workspace = "~/workspace"
+target_projects = "{workspace}/target_projects"
+project = "{target_projects}/hello"
+target_tools = "{workspace}/target_tools"
+target_dockers = "{workspace}/target_dockers"
+result = "{workspace}/result"
+mcp = "{workspace}/mcp"
+programs = "~/.local/bin"
+```
+
+A pipeline or `CI_ID` then has `directory = "{project}"`, which is also the default. Another project is `directory = "{target_projects}/<name>"`.
+
+| Name | Keeps |
+|---|---|
+| **`target_projects`** | [All projects](../workspace-structure.md#target-projects) for the target boards, and their patches in `patch/` |
+| **`project`** | The one that is built if nothing else is said. It must be a folder in `target_projects` |
+| **`target_tools`** | The [cross compilers](../toolchains.md) for the target boards, such as ESP-IDF, and `<PROJECT>.toml` with the paths of those that a project uses. All other programs are in `mcp/tools` |
+| **`target_dockers`** | The [Dockerfiles](../toolchains.md#build-in-docker): a project that is named in one is built in its container. Without this line: the folder beside `target_projects` |
+| `result` | Reports, logs, captures, and drafts of all jobs |
+| `mcp` | Settings, pipelines, tools, tests, and the [files of the running MCPs](../workspace-structure.md#files-of-each-mcp) |
+| `programs` | The installed commands, such as `lnxdev-pytest` |
+
+`target_reference/` has no name here: it is always in the workspace, beside `target_projects/`. The installation always makes `target_dockers/` with this name, so move your files yourself after a change. `mcp/tools` has **only tools**: what runs on a board is in `target_projects`.
+
+You can add names. They work in `lock_dir`, `result_dir`, `pipelines_dir`, `output_dir`, and the `directory` and each `command` of a pipeline, also in `mcp/pipeline_runner/`. A name can use the names above it.
+
+!!! tip "Rename a folder"
+    Wait until no job runs, rename the folder, and change its line in `[folders]`. The next run uses it. Only after a change of `lock_dir`, restart the Main MCP.
 
 ## Settings of the Commands
 
