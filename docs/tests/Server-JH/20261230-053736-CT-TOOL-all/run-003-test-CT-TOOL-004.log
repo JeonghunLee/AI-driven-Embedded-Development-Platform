@@ -1,0 +1,26 @@
+CT-TOOL-004, hil: PASS after 2.462 s, ended 2026-12-30 05:42:38
+What it checks: A C program with two threads talks to the UART under helgrind: a race made on purpose is found
+Board: BD-ESP32
+Interfaces: USB-UART
+Tools: memcheck, helgrind, gdb, ltrace, massif, time
+Fixture: FIXTURE-021
+
+--- Steps of the test ---
+PASS The program is right, and every message comes back
+PASS The tool finds the mistake: race
+
+--- Values ---
+errors_without_mistake = 0.0
+errors_with_mistake = 40.0
+found = Possible data race during read of size 8 at 0x404108 by thread #2
+
+--- What happened, in seconds since the start of the test ---
+    0.001 s  BoardClient.connect() (183.9 ms)
+    0.006 s  program: gcc -g -O1 -Wall -Werror -no-pie -fcf-protection=none -Wl,-z,lazy -pthread -o /tmp/client-6q6bshd_/board_client ~/workspace/mcp/pytest/test_tools/program/board_client.c
+    0.185 s  BoardClient.run('helgrind') -> ToolRun(code=0, lines=['ERROR SUMMARY: 0 errors from 0 contexts (suppressed: 582 from 18)'], output='0 of 20 messages were wrong\n') (1253.6 ms)
+    0.186 s  program: valgrind --tool=helgrind --trace-children=yes --error-exitcode=99 --log-file=/tmp/client-6q6bshd_/good.helgrind /tmp/client-6q6bshd_/board_client /dev/serial/by-id/<adapter> 20
+    1.439 s  BoardClient.run('helgrind', 'race') -> ToolRun(code=99, lines=['Possible data race during read of size 8 at 0x404108 by thread #2', 'Possible data race during write of size 8 at 0x404108 by thread #2', 'ERROR SUMMARY: 40 errors from 2 contexts (suppressed: 430 from 18)'], output='0 of 2
+    1.440 s  program: valgrind --tool=helgrind --trace-children=yes --error-exitcode=99 --log-file=/tmp/client-6q6bshd_/race.helgrind /tmp/client-6q6bshd_/board_client /dev/serial/by-id/<adapter> 20 race
+    2.647 s  step: PASS The program is right, and every message comes back
+    2.647 s  step: PASS The tool finds the mistake: race
+    2.648 s  BoardClient.disconnect() (1.2 ms)

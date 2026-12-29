@@ -1,0 +1,173 @@
+{
+  "run_id": "20261230-053736-CT-TOOL-all",
+  "server": "Server-JH",
+  "started": "2026-12-30T05:42:18+09:00",
+  "step": "test.tests",
+  "status": "passed",
+  "seconds": 23.0,
+  "values": {},
+  "tests": {
+    "CT-TOOL-001": {
+      "mode": "hil",
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 3.529,
+      "values": {
+        "wrong_answers": [
+          0,
+          0,
+          0
+        ],
+        "write_calls": [
+          100,
+          100,
+          100
+        ],
+        "read_calls": [
+          373,
+          383,
+          375
+        ]
+      },
+      "description": "Count with strace what the test asks the kernel for while it talks to the UART",
+      "category": "functional",
+      "fixture_id": "FIXTURE-019",
+      "picture": "",
+      "sources": "",
+      "why": "",
+      "measured": "",
+      "terms": {},
+      "hw_ids": []
+    },
+    "CT-TOOL-002": {
+      "mode": "hil",
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 8.805,
+      "values": {
+        "wrong_answers": [
+          0,
+          0,
+          0
+        ]
+      },
+      "description": "Measure with vmstat how busy the server is while the test talks to the UART",
+      "category": "functional",
+      "fixture_id": "FIXTURE-019",
+      "picture": "",
+      "sources": "",
+      "why": "",
+      "measured": "",
+      "terms": {},
+      "hw_ids": []
+    },
+    "CT-TOOL-003": {
+      "mode": "hil",
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 3.004,
+      "values": {
+        "errors_without_mistake": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "errors_with_mistake": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "description": "A C program talks to the UART under memcheck: no memory error, and a leak made on purpose is found",
+      "category": "functional",
+      "fixture_id": "FIXTURE-021",
+      "picture": "",
+      "sources": "",
+      "why": "",
+      "measured": "",
+      "terms": {},
+      "hw_ids": []
+    },
+    "CT-TOOL-004": {
+      "mode": "hil",
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 2.462,
+      "values": {
+        "errors_without_mistake": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "errors_with_mistake": [
+          40.0,
+          40.0,
+          40.0
+        ]
+      },
+      "description": "A C program with two threads talks to the UART under helgrind: a race made on purpose is found",
+      "category": "functional",
+      "fixture_id": "FIXTURE-021",
+      "picture": "",
+      "sources": "",
+      "why": "",
+      "measured": "",
+      "terms": {},
+      "hw_ids": []
+    },
+    "CT-TOOL-005": {
+      "mode": "hil",
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 0.903,
+      "values": {},
+      "description": "A C program crashes on purpose after it has used the UART, and gdb names the function",
+      "category": "functional",
+      "fixture_id": "FIXTURE-021",
+      "picture": "",
+      "sources": "",
+      "why": "",
+      "measured": "",
+      "terms": {},
+      "hw_ids": []
+    },
+    "CT-TOOL-006": {
+      "mode": "hil",
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 0.744,
+      "values": {
+        "write_calls": [
+          20,
+          20,
+          20
+        ]
+      },
+      "description": "Count with ltrace the library functions that a C program calls while it talks to the UART",
+      "category": "functional",
+      "fixture_id": "FIXTURE-021",
+      "picture": "",
+      "sources": "",
+      "why": "",
+      "measured": "",
+      "terms": {},
+      "hw_ids": []
+    }
+  },
+  "failure": "",
+  "issues": [
+    {
+      "level": "error",
+      "line": 18,
+      "count": 1,
+      "text": "crash Thread 1 \"board_client\" received signal SIGSEGV, Segmentation fault.; #0  0x00000000004012c6 in crash_client () at ~/workspace/mcp/pytest/test_tools/program/board_client.c:82; #1  0x0000000000401763 in main (count=<optimized out>, arguments=<optimized out>) at ~/workspace/m"
+    }
+  ],
+  "log": "run-003-test-tests.log"
+}

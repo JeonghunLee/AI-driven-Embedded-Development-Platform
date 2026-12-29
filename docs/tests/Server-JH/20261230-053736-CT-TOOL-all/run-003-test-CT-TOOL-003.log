@@ -1,0 +1,26 @@
+CT-TOOL-003, hil: PASS after 3.004 s, ended 2026-12-30 05:42:35
+What it checks: A C program talks to the UART under memcheck: no memory error, and a leak made on purpose is found
+Board: BD-ESP32
+Interfaces: USB-UART
+Tools: memcheck, helgrind, gdb, ltrace, massif, time
+Fixture: FIXTURE-021
+
+--- Steps of the test ---
+PASS The program is right, and every message comes back
+PASS The tool finds the mistake: leak
+
+--- Values ---
+errors_without_mistake = 0.0
+errors_with_mistake = 1.0
+found = 1,000 bytes in 1 blocks are definitely lost in loss record 1 of 1
+
+--- What happened, in seconds since the start of the test ---
+    0.001 s  BoardClient.connect() (147.5 ms)
+    0.004 s  program: gcc -g -O1 -Wall -Werror -no-pie -fcf-protection=none -Wl,-z,lazy -pthread -o /tmp/client-4kcl75of/board_client ~/workspace/mcp/pytest/test_tools/program/board_client.c
+    0.149 s  BoardClient.run('memcheck') -> ToolRun(code=0, lines=['ERROR SUMMARY: 0 errors from 0 contexts (suppressed: 0 from 0)'], output='0 of 20 messages were wrong\n') (1425.0 ms)
+    0.149 s  program: valgrind --tool=memcheck --trace-children=yes --error-exitcode=99 --log-file=/tmp/client-4kcl75of/good.memcheck --leak-check=full --errors-for-leak-kinds=definite /tmp/client-4kcl75of/board_client /dev/serial/by-id/<adapter> 20
+    1.574 s  BoardClient.run('memcheck', 'leak') -> ToolRun(code=99, lines=['1,000 bytes in 1 blocks are definitely lost in loss record 1 of 1', 'ERROR SUMMARY: 1 errors from 1 contexts (suppressed: 0 from 0)'], output='0 of 20 messages were wrong\n') (1578.4 ms)
+    1.574 s  program: valgrind --tool=memcheck --trace-children=yes --error-exitcode=99 --log-file=/tmp/client-4kcl75of/leak.memcheck --leak-check=full --errors-for-leak-kinds=definite /tmp/client-4kcl75of/board_client /dev/serial/by-id/<adapter> 20 leak
+    3.153 s  step: PASS The program is right, and every message comes back
+    3.153 s  step: PASS The tool finds the mistake: leak
+    3.154 s  BoardClient.disconnect() (0.4 ms)

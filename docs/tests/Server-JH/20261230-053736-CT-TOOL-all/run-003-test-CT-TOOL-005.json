@@ -1,0 +1,38 @@
+{
+  "run_id": "20261230-053736-CT-TOOL-all",
+  "server": "Server-JH",
+  "test_id": "CT-TOOL-005",
+  "status": "PASS",
+  "mode": "hil",
+  "seconds": 0.903,
+  "category": "functional",
+  "fixture_id": "FIXTURE-021",
+  "ended": "2026-12-30T05:42:39+09:00",
+  "interfaces": [
+    "USB-UART"
+  ],
+  "equipments": [],
+  "tools": [
+    "memcheck",
+    "helgrind",
+    "gdb",
+    "ltrace",
+    "massif",
+    "time"
+  ],
+  "metrics": {},
+  "statistics": {
+    "crash": "Thread 1 \"board_client\" received signal SIGSEGV, Segmentation fault.; #0  0x00000000004012c6 in crash_client () at /home/ahyuo/workspace/mcp/pytest/test_tools/program/board_client.c:82; #1  0x0000000000401763 in main (count=<optimized out>, arguments=<optimized out>) at /home/ahyuo/workspace/mcp/pytest/test_tools/program/board_client.c:114"
+  },
+  "sub_tests": [
+    {
+      "name": "gdb tells the signal",
+      "status": "PASS"
+    },
+    {
+      "name": "gdb names the function",
+      "status": "PASS"
+    }
+  ],
+  "log": "run-003-test-CT-TOOL-005.log"
+}
