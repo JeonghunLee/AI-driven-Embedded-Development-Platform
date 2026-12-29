@@ -364,6 +364,9 @@ def test_a_stop_ends_a_long_download(tmp_path, monkeypatch):
 def test_a_container_sees_the_whole_project(tmp_path, monkeypatch):
     """Also with another name for target_projects, and nothing of the other projects."""
     monkeypatch.setattr(docker_build, "_rootless", lambda: True)
+    settings = tmp_path / "target_boards.toml"
+    settings.write_text(f'[folders]\ntarget_projects = "{tmp_path}/projects"\n')
+    monkeypatch.setenv("LNXDEV_MCP_CONFIG", str(settings))  # never the settings of this computer: there may be none
     dockerfile = tmp_path / "target_dockers" / "Dockerfile.target.a.1.0"
     dockerfile.parent.mkdir()
     dockerfile.write_text("# image: me/app:1.0\n")

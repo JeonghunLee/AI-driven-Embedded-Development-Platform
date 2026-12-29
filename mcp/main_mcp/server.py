@@ -35,6 +35,7 @@ from main_mcp.config import (
     select_test,
     select_worktree,
 )
+from main_mcp.channels import look_once
 from main_mcp.job_errors import Known, error_of_device, errors_of, require_everything
 from main_mcp.locks import Holder, main_client, when_free
 from main_mcp.main_mcp import STOPS
@@ -725,6 +726,7 @@ class Pipeline:
 
 
 @mcp.tool(annotations=ToolAnnotations(read_only_hint=True))
+@look_once()
 def get_pipelines() -> list[Pipeline]:
     """List the configured pipelines and the steps of their build, deploy, and test stages, and every CI_ID and CD_ID.
 
@@ -934,6 +936,7 @@ class TestList:
 
 
 @mcp.tool(annotations=ToolAnnotations(read_only_hint=True))
+@look_once()
 def get_test_list() -> TestList:
     """List the tests in mcp/pytest by CT_ID (of a board) and DV_ID (of a design), and the groups of tests.toml. run_test runs them.
 

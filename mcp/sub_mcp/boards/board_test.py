@@ -12,6 +12,7 @@ from fnmatch import fnmatchcase
 from mcp.server.mcpserver.exceptions import ToolError
 
 from main_mcp.config import FIXTURE_MODES, PipelineConfig, boards_of_test, load_config, load_result_dir, load_test_groups, load_tests, tests_folder
+from main_mcp.channels import look_once
 from main_mcp.job_errors import Known
 from main_mcp.locks import DeviceBusy, TURN_SECONDS, when_free
 from main_mcp.process_name import program
@@ -159,6 +160,10 @@ def main() -> int:
     def work() -> int:
         if arguments.action == "run":
             return run_config(load_tests(arguments.test_id, arguments.fixture_mode, arguments.board), arguments)
+        with look_once():
+            return show()
+
+    def show() -> int:
         now = Known()
         for test in read_tests(tests_folder()):
             print(f"{test['test_id']:16} {'mock, hil' if test['hil'] else 'mock':10} {test['description']}")

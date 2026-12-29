@@ -24,6 +24,7 @@ from main_mcp.config import (
     select_test,
     select_worktree,
 )
+from main_mcp.channels import look_once
 from main_mcp.job_errors import Known, error_of_device, errors_of, require_everything
 from main_mcp.locks import TURN_SECONDS, DeviceBusy, when_free
 from main_mcp.main_mcp import waiting_time
@@ -329,6 +330,10 @@ def main() -> int:
     def work() -> int:
         if arguments.action == "run":
             return run(arguments)
+        with look_once():
+            return show()
+
+    def show() -> int:
         (good, bad), now = load_pipelines(), Known()
         for config in good.values():
             print(describe_pipeline(config, now))

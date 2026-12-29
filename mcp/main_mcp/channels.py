@@ -8,7 +8,10 @@ import ipaddress
 import re
 import subprocess
 from collections import Counter
-from dataclasses import dataclass, field
+from collections.abc import Iterator
+from contextlib import contextmanager
+from contextvars import ContextVar
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 
 from mcp.server.mcpserver.exceptions import ToolError
@@ -23,6 +26,19 @@ BUSY, MISSING, NEW = "busy", "missing", "new"  # phases: one job uses it, so nob
 BOARD, EQUIPMENT = "Target Board", "Equipment"  # the MCP that it belongs to
 NETWORK = "network "
 SIMULATED = ("UART", "USB", "JTAG", "SPI", "I2C", "MDIO", "GPIO", "FIFO", "NETWORK", "FTDI", "DIGILENT", "SALEAE")  # what a test with "mock" pretends to have
+
+
+_seen: ContextVar[list | None] = ContextVar("channels of one list", default=None)
+
+
+@contextmanager
+def look_once() -> Iterator[None]:
+    """Inside, the USB is read once for all. Only for a list of many jobs: a job that starts always looks again."""
+    token = _seen.set([])
+    try:
+        yield
+    finally:
+        _seen.reset(token)
 
 
 @dataclass
@@ -67,6 +83,14 @@ def network_of(ssh: str) -> str:
 
 def all_channels(devices: dict[str, DeviceEntry]) -> list[Channel]:
     """Return those of the settings. A port that is connected, but not in the settings, is no channel: get_usb_adapters shows it."""
+    if (seen := _seen.get()) is None:
+        return _look(devices)
+    if not seen:
+        seen.append(_look(devices))
+    return [replace(one) for one in seen[0]]
+
+
+def _look(devices: dict[str, DeviceEntry]) -> list[Channel]:
     found, probes, seen, channels = [], set(), set(), read_channels()
 
     def add_named(name: str, device: str, place: object) -> None:

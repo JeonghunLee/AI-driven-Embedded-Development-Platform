@@ -1,5 +1,6 @@
 """Device, pipeline, and local LLM configuration. It is read again for every tool call."""
 
+import copy
 import functools
 import json
 import os
@@ -294,9 +295,15 @@ def config_path() -> Path:
     return other if other.exists() and not path.exists() else path
 
 
+@functools.lru_cache(maxsize=64)
+def _parsed(text: str) -> dict:
+    return tomllib.loads(text)
+
+
 def _read_file(path: Path) -> dict:
+    """Read a file again for each call, so that a change needs no restart. The same text is not parsed again: a list of all jobs reads each file hundreds of times."""
     try:
-        return tomllib.loads(path.read_text(encoding="utf-8"))
+        return copy.deepcopy(_parsed(path.read_text(encoding="utf-8")))
     except (OSError, ValueError) as exc:
         raise ToolError(f"Cannot read configuration {path}: {exc}") from exc
 
@@ -710,18 +717,11 @@ def load_issues_config() -> IssuesConfig:
     return config
 
 
-@functools.lru_cache(maxsize=2)
-def _read_tests(folder: Path, stamp: int) -> dict[str, dict]:
-    """stamp changes with the files, so they are read again."""
-    from sub_mcp.boards.known_tests import read_tests
-
-    return {test["test_id"]: test for test in read_tests(folder)}
-
-
 def known_tests() -> dict[str, dict]:
     """Return the tests of mcp/pytest by their CT_ID or DV_ID."""
-    folder = tests_folder()
-    return _read_tests(folder, max((path.stat().st_mtime_ns for path in folder.rglob("*.py")), default=0))
+    from sub_mcp.boards.known_tests import read_tests
+
+    return {test["test_id"]: test for test in read_tests(tests_folder())}
 
 
 def _matching(wanted: list[str]) -> list[dict]:
