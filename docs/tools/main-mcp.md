@@ -82,7 +82,7 @@ What works today:
 !!! abstract "Status, waiting line, and queue"
     | Term | Meaning |
     |---|---|
-    | **Status** | Who uses a device now: `idle`, `pipeline`, `used`, `busy`, or `error` |
+    | **Status** | Who uses a device now: `idle`, `used`, `busy`, or `error` |
     | **Waiting line** | The jobs that wait until the status of a device is `idle` again |
     | **Queue** | Jobs that all go to the same worker, one after another. Only the local LLM has one |
 
@@ -106,9 +106,9 @@ What works today:
 | `lock_device`, `unlock_device` | Reserve a device, a project, or an issue for your own work, and say what for (`purpose`), see [Device Locks](device-locks.md) |
 | `get_system_info` | OS, CPU, memory, and disk of the server |
 
-!!! abstract "Status `pipeline`"
-    When a pipeline starts, **every Sub MCP that it uses gets the status `pipeline`** and names the pipeline, the run, and the step, until the run ends. This includes the adapter that the board is connected through, because it is the same hardware. All others stay `idle`.
-    A **test** is not a pipeline: with `hil`, its board and instruments show `busy`. With `mock`, it uses no device: it is below `Mock tests`, with a simulated channel of its own.
+!!! abstract "Status during a pipeline"
+    When a pipeline starts, **every Sub MCP that it uses becomes `used` or `busy`** and names the pipeline, the run, and the step, until the run ends. This includes the adapter that the board is connected through, because it is the same hardware. All others stay `idle`.
+    A **test** does the same with `hil`: its board and instruments are `busy`. With `mock`, it uses no device: it is below `Mock tests`, with a simulated channel of its own.
 
 The first line is the **status** of the Sub MCP. Below it is who uses it, and for a board or an instrument one line for **each channel** with its **phase**: used, idle, or missing. The first line of all has the number of all channels:
 
@@ -116,10 +116,10 @@ The first line is the **status** of the Sub MCP. Below it is who uses it, and fo
 Channels: CI 5 (1 used); UART 2 HIL (1 used), 3 MOCK; JTAG 1 HIL (1 used); USB 2 HIL; CD 4
 
 Sub MCPs:
-  pipeline  Build MCP
+  used      Build MCP
             - used:    CI-ESP32-001                      for BD-ESP32
             - idle:    CI-ESP32S3-001                    for BD-ESP32-S3
-  pipeline  Target Board MCP BD-ESP32 (same hardware as ft2232)
+  busy      Target Board MCP BD-ESP32 (same hardware as ft2232)
             job       pipeline/PL-ESP32 in ~/workspace/target_projects/esp32
             RUN_ID    20260115-100000-PL-ESP32
             step      run-001 of 3, test.boot
@@ -134,7 +134,7 @@ Sub MCPs:
             - idle:    IF-EQ-USB-digilent-0403:6014      HIL   USB 1-2:1.0, 0403:6014
   error     Equipment MCP wifi-sniffer (same hardware as BD-ESP32-S3): No device with the USB ID 303a:4001 is connected to the server.
             - missing: IF-EQ-USB-wifi-sniffer-303a:4001  HIL   was at USB 1-4:1.0, 303a:4001, ttyACM0
-  pipeline  Equipment MCP ft2232 (same hardware as BD-ESP32)
+  busy      Equipment MCP ft2232 (same hardware as BD-ESP32)
             capacity  2 in all, 0 free: A IF-TA-JTAG-ESP32, B IF-TA-UART-ESP32
   used      Mock tests
             capacity  12 at the same time, 11 free

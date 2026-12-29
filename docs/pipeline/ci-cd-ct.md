@@ -16,7 +16,7 @@
     | In the picture | Meaning |
     |---|---|
     | **Main MCP** | Takes every request, no matter who asks. It registers the job and lets it start when nothing that it needs is in use; otherwise the request waits or is refused |
-    | Sub MCPs, dotted | Left out: a pipeline runs its steps itself. The Sub MCPs of its area only show the status `pipeline` |
+    | Sub MCPs, dotted | Left out: a pipeline runs its steps itself. The Sub MCPs of its area only show `used` or `busy`, with the run |
 
 ## Continuous Integration (CI)
 

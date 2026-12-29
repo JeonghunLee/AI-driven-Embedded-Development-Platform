@@ -271,7 +271,7 @@ def get_job_log(
 def get_mcp_status() -> list[McpStatus]:
     """Show which areas are free: build, profiling, debug, the local LLM, and each board and instrument.
 
-    "pipeline" means that a pipeline run uses it, "used" that a part of it is in use and another job still fits, "busy" that all of it is in use and the next job waits, "idle" that nothing is
+    "used" means that a part of it is in use and another job still fits, "busy" that all of it is in use and the next job waits (a pipeline and its step are in used_by), "idle" that nothing is
     registered, and "error" that a tool or a cable is missing or that Ollama does not answer. It does not check whether a device that is connected
     also works. "process" tells whether the process of a Sub MCP is alive and how often it was started again; "not started" is normal
     without a job. "jobs" are its single jobs now; run_gdb also shows the Debug MCP as used, or busy with the last board. "events" is what the Monitor MCP has noticed

@@ -76,7 +76,7 @@ def test_adapter_of_a_board_belongs_to_its_pipeline(config, tmp_path, monkeypatc
     monkeypatch.setattr("main_mcp.mcp_status.main_client", lambda: SimpleNamespace(status=lambda: [claim], waiting=lambda: [], request=lambda _: {"areas": {}}))
     status = {entry.name: entry for entry in read_mcp_status()}
     for name in ("Target Board MCP board-usb", "Equipment MCP adapter"):
-        assert (status[name].status, status[name].used_by) == ("pipeline", ["pipeline/b in /p, run-001, test.boot, running for 0 s"])
+        assert (status[name].status, status[name].used_by) == ("busy", ["pipeline/b in /p, run-001, test.boot, running for 0 s"])
     assert status["Target Board MCP sim-1"].status in ("idle", "error")
 
 
@@ -191,13 +191,13 @@ def test_status_during_a_lock_and_a_pipeline(config, connect, tmp_path):
                     await asyncio.sleep(0.05)
             for name in ("Build MCP", "Target Board MCP sim-1", "Equipment MCP meter"):
                 status, [user] = running[name]
-                assert status == "pipeline"
+                assert status == ("used" if name == "Build MCP" else "busy")
                 assert user.startswith("pipeline/measure in ") and user.endswith("run-001, build.wait")
             assert running["Debug MCP"][0] in ("idle", "error")
 
             command = [sys.executable, "-m", "main_mcp.main_mcp", "status"]
             text = (await asyncio.to_thread(subprocess.run, command, capture_output=True, text=True, timeout=20)).stdout
-            assert "  pipeline  Equipment MCP meter\n            job       pipeline/measure in " in text and " Debug MCP" in text
+            assert "  busy      Equipment MCP meter\n            job       pipeline/measure in " in text and " Debug MCP" in text
 
             (tmp_path / "go").touch()
             assert (await call(claude, "get_pipeline_result", run_id=run["run_id"], wait_seconds=20))["passed"]

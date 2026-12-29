@@ -50,7 +50,7 @@ NO_BOARD = "no board"  # the purpose of a run without a device
 @dataclass
 class McpStatus:
     name: str
-    status: str  # "idle", "pipeline" (a run uses it), "used" (a part of it, others can still use it), "busy" (all of it: the next job waits), or "error" (a tool or a cable is missing, or Ollama does not answer)
+    status: str  # "idle", "used" (a part of it, others can still use it), "busy" (all of it: the next job waits), or "error" (a tool or a cable is missing, or Ollama does not answer)
     used_by: list[str]  # several pipelines can use the same tools at the same time
     error: str = ""  # what is missing, also while it is in use
     same_hardware: list[str] = field(default_factory=list)  # a board and the instruments that it is connected through
@@ -169,8 +169,7 @@ def read_projects(claims: list[Claim], waiting: list[Waiting], times: dict[str, 
         holder = next((claim for claim in claims if claim.resource == name), None)
         line = describe_waiting([waiter for waiter in waiting if name in waiter.resources], claims, times)
         used_by = [f"{holder.agent}: {holder.purpose}{describe_run(holder)}, {times[name].describe()}"] if holder else []
-        status = "idle" if not holder else "pipeline" if holder.agent in RUNS else "busy"
-        result.append(McpStatus(f"{PROJECT} {describe_project(name)}", status, used_by, waiting=line))
+        result.append(McpStatus(f"{PROJECT} {describe_project(name)}", "busy" if holder else "idle", used_by, waiting=line))
     return result
 
 
@@ -395,8 +394,7 @@ def read_mcp_status() -> list[McpStatus]:
         if runs:
             used_by = [f"{run.resource}{describe_run(run)}" + f", {times[run.resource].describe()}"
                        + (f", stalled: {stalled[run.resource]}" if run.resource in stalled else "") for run in runs]  # fmt: skip
-            in_pipeline = any(run.resource.startswith("pipeline/") and run.purpose != SINGLE_BUILD for run in runs)
-            entry = McpStatus(mcp, "pipeline" if in_pipeline else in_use(mcp, len(runs) + len(guests.get(mcp, []))), used_by, errors.get(mcp, ""), shared.get(devices.get(mcp), []), line, jobs=guests.get(mcp, []))
+            entry = McpStatus(mcp, in_use(mcp, len(runs) + len(guests.get(mcp, []))), used_by, errors.get(mcp, ""), shared.get(devices.get(mcp), []), line, jobs=guests.get(mcp, []))
             result.append(_with_process(entry, states.get(mcp, [])))
             continue
         holders = [f"{claim.agent}: {claim.purpose}{describe_run(claim)}, {times[claim.resource].describe()}" for claim in claims if devices.get(mcp) in claim.hardware()]

@@ -403,7 +403,7 @@ flowchart LR
     style Native fill:#0c859911,stroke:#0c8599,stroke-dasharray:5 5
 ```
 
-Each **Sub MCP** does the single jobs of one area with the Linux native tools and keeps its own status. While a pipeline uses its area, its status is `pipeline`. Two always run and report by themselves: the [Docker MCP](tools/docker-mcp.md) knows whether Docker works and who builds in which image, and the [Monitor MCP](tools/monitor.md) finds what has died, such as a USB channel. The [GitHub MCP](tools/sub-mcp.md#github-mcp) is the official one of GitHub. It is the only one that the agent uses directly, because it needs no board. The Git MCP is only a helper for commit and push, and does not exist today, because the command `git` does it. Details: [Sub MCP](tools/sub-mcp.md).
+Each **Sub MCP** does the single jobs of one area with the Linux native tools and keeps its own status. While a pipeline uses its area, its status is `used` or `busy`, and names the run. Two always run and report by themselves: the [Docker MCP](tools/docker-mcp.md) knows whether Docker works and who builds in which image, and the [Monitor MCP](tools/monitor.md) finds what has died, such as a USB channel. The [GitHub MCP](tools/sub-mcp.md#github-mcp) is the official one of GitHub. It is the only one that the agent uses directly, because it needs no board. The Git MCP is only a helper for commit and push, and does not exist today, because the command `git` does it. Details: [Sub MCP](tools/sub-mcp.md).
 
 ### Monitoring
 

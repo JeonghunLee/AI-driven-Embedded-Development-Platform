@@ -268,7 +268,7 @@ AI agents never connect to a Sub MCP directly.
 
 | Field | Content |
 | :--- | :--- |
-| Status | `idle`, `pipeline` (a pipeline uses it), `used` (a part of it), `busy` (all of it), or `error` (a tool or a cable is missing) |
+| Status | `idle`, `used` (a part of it), `busy` (all of it), or `error` (a tool or a cable is missing) |
 | **USB** | Where the board or the instrument is connected, and its serial ports, such as `1-3, 10c4:ea60, ttyUSB2` |
 | Used by | The agent and its purpose, or the pipeline with the run and the step |
 | **Waiting** | The jobs in the waiting line, the next one first |
@@ -285,7 +285,6 @@ AI agents never connect to a Sub MCP directly.
     | Status | Meaning |
     | :--- | :--- |
     | `idle` | Nobody uses it, and nothing is missing |
-    | `pipeline` | A pipeline run uses its board, instrument, or tools |
     | `used` | **A part of it** is in use, and another job still fits, such as a second build in the Build MCP |
     | `busy` | **All of it** is in use, and the next job waits. A board or an instrument belongs to one job, so it is `busy` at once |
     | `error` | A tool or a device is missing; with the reason |
@@ -315,7 +314,7 @@ flowchart LR
     A["Pipeline, test, <br/> or AI agent"]
     subgraph Main["MAIN MCP: one step, nobody comes in between"]
         N{"STATUS <br/> of the device <br/> idle?"}
-        B["Set it to <br/> pipeline or busy"]
+        B["Set it to <br/> busy"]
     end
     W@{ shape: das, label: "WAITING LINE <br/> first come, first served" }
     R["Uses the device"]

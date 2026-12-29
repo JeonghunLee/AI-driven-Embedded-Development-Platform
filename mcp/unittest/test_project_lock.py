@@ -77,7 +77,7 @@ def test_a_second_command_does_not_build_in_the_same_project(project, tmp_path):
         assert again.returncode != 0 and reason in text and "locked by pipeline for" in text, text
     assert start("only-tests").wait(30) == 0  # it neither builds nor flashes
     [status] = [entry for entry in read_mcp_status() if entry.name == "Project project"]
-    assert status.status == "pipeline" and status.used_by[0].startswith("pipeline: first")
+    assert status.status == "busy" and status.used_by[0].startswith("pipeline: first")
 
     waiting = start("second", "--wait", "60")
     (project / "build-go").touch()

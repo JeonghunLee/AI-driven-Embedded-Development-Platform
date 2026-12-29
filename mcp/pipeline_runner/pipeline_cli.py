@@ -78,8 +78,8 @@ def describe_pipeline(config: PipelineConfig) -> str:
     else:
         board = board_label(config)
     lines = [f"{config.name}: {board}, in {config.directory}"]
-    if not missing and (channels := channels_of(config)):
-        lines.append(f"  channels: {', '.join(channels)}")
+    if not missing:
+        lines.append(f"  channels: {', '.join(channels_of(config)) or 'none, so it waits for no board'}")
     lines += [f"  | {line}" for line in config.script.splitlines() if line.strip()]
     if config.boards:
         lines.append(f"  also for: {', '.join(config.boards)}, with --board")

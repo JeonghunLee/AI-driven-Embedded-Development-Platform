@@ -160,9 +160,8 @@ All tools, sorted by MCP:
     |---|---|
     | `idle` | Nothing is registered, and nothing is missing. It does not mean that the board answers |
     | **`error`** | A tool is not installed, or the serial port of a board or an instrument does not exist, for example because the cable was unplugged; Ollama does not answer, or its model is not installed. The reason is shown |
-    | **`pipeline`** | A pipeline run uses it, from the start of the run to its end; the run and its current step are shown |
     | `used` | **A part of it** is in use, and another job still fits: the Build MCP, the Profiling MCP, the Debug MCP with a free board, or the CLI MCP |
-    | **`busy`** | **All of it** is in use, and the next job waits: a board or an instrument that an agent, a command, or a test with `hil` holds, Docker during a build, or the local LLM with a job |
+    | **`busy`** | **All of it** is in use, and the next job waits: a board or an instrument that a pipeline, an agent, a command, or a test with `hil` holds, Docker during a build, or the local LLM with a job |
 
     Every user is shown with its times, for example `running for 40 s, usually 1 min 40 s, about 1 min left`, and below it the jobs that wait, the next one first.
 

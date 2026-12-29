@@ -77,6 +77,68 @@ Not every part is needed, but one step alone is not a pipeline: the runner refus
 | **One test, also many times** | [Board test](../pytest-framework.md) of the Target Board MCP | `run_test("CT-UART-001", repeat=100)` |
 | **Only a build** | A [`CI_ID`](../pipeline/ci-cd-ct.md#define-a-ci_id), with the [Build MCP](sub-mcp.md#build-mcp) | `build_project("CI-HELLO-001")` |
 
+#### Channels of a Pipeline
+
+**A pipeline tells the Main MCP before it starts which [channels](sub-mcp.md#status-channel-and-phase) it uses.** While it runs, their phase changes:
+
+```mermaid
+---
+config:
+  layout: elk
+  flowchart:
+    curve: step
+---
+flowchart LR
+    P["PL-ESP32-Full <br/> names its channels"] --> M["MAIN MCP <br/> all idle?"]
+    M -->|"no: wait"| M
+    subgraph RUN["Its board: IF-TA-UART and IF-TA-JTAG are used from the start to the end"]
+        B["CI <br/> CI-ESP32-001 <br/> used"] --> D["CD <br/> CD-ESP32-001 <br/> used"] --> T["CT <br/> tests"]
+    end
+    M ==>|"yes: start"| B
+    T --> E["All idle <br/> the next job starts"]
+
+    classDef entry fill:#1c7ed633,stroke:#1c7ed6,stroke-width:2px
+    classDef focus fill:#f08c0066,stroke:#f08c00,stroke-width:4px,font-weight:bold
+    classDef used fill:#e6498033,stroke:#e64980,stroke-width:2px
+    classDef idle fill:#2f9e4433,stroke:#2f9e44,stroke-width:2px
+    class P entry
+    class M focus
+    class B,D,T used
+    class E idle
+    style RUN fill:#e6498011,stroke:#e64980,stroke-dasharray:5 5
+```
+
+| When | Phase of its channels |
+|---|---|
+| **Before the start** | Is one of them `used`, the pipeline waits in line, and starts by itself |
+| **From the start to the end** | Those of its board and instruments are `used`: `IF-TA-*`, `IF-EQ-*`, `IF-MO-*` |
+| Only in the build step | Its `CI_ID` is `used` |
+| Only in the flash step | Its `CD_ID` is `used` |
+| A cable is gone | `missing`, with the place where it was |
+| **At the end** | All are `idle` |
+
+See the channels of all pipelines before you start one:
+
+```console
+$ lnxdev-cli list
+PL-ESP32-Full: HIL BD-ESP32, in ~/workspace/target_projects/hello
+  channels: CI-ESP32-001, CD-ESP32-001, IF-TA-JTAG-ESP32-0403:6010-A, IF-TA-UART-ESP32-0403:6010-B
+PL-Sim-Linux: MOCK BD-Sim-Linux, in ~/workspace/target_projects/linux-arm64
+  channels: IF-MO-UART-Sim-Linux
+```
+
+!!! warning "One common channel is enough: the second pipeline waits"
+    Two pipelines run at the same time **only when they have no channel in common**. Otherwise the second one waits in line, and starts by itself when the first one has ended.
+
+    | Two pipelines | In common | At the same time? |
+    |---|---|---|
+    | `PL-ESP32-Full` and `PL-Sim-Linux` | Nothing | **Yes** |
+    | `PL-ESP32-Full` and `PL-ESP32-Check` | `IF-TA-UART-ESP32-…`, `IF-TA-JTAG-ESP32-…` | **No**, the second waits |
+    | `PL-hello` and `PL-UART-Stress` | `IF-MO-UART-Sim-1` | **No**, a virtual board is a board too |
+    | Two that build in the same source folder, such as the same `CI_ID` | The source folder | **No**, until the first has kept its build or has ended |
+
+An agent reads the same in `channels` of `get_pipelines`, and the report of each run has them in its table **Environment**.
+
 #### Why Use a Pipeline
 
 Most work on a board is the same few steps, again and again. With single MCP tools the AI agent decides before **every step**; with a pipeline it decides **once**.
@@ -422,7 +484,7 @@ sec_pause_in_run = 3        # or msec_pause_in_run = 300
 
 ![Pipeline PL-A uses BD-A and digilent, and pipeline PL-B uses BD-B at the same time with another interval](../imgs/timing_two_pipelines.svg)
 
-`PL-A` and `PL-B` have no device in common, so they run at the same time, each with its own run interval. If both needed `BD-A`, the second one would [wait](device-locks.md).
+`PL-A` and `PL-B` have no [channel](#channels-of-a-pipeline) in common, so they run at the same time, each with its own run interval. If both needed `BD-A`, the second one would [wait](device-locks.md).
 
 !!! info "Pause in run or run interval"
     | | **Pause in Run** | **Run Interval** |

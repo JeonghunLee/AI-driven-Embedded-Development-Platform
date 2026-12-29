@@ -117,9 +117,9 @@ config:
 flowchart LR
     MAIN["MAIN MCP <br/> knows all statuses, <br/> channels, and phases"]
     subgraph S1["STATUS of a Sub MCP"]
-        T["Target Board MCP <br/> BD-ESP32 <br/> pipeline"]
+        T["Target Board MCP <br/> BD-ESP32 <br/> busy"]
         E["Equipment MCP digilent <br/> idle"]
-        B["Build MCP <br/> pipeline"]
+        B["Build MCP <br/> used"]
     end
     subgraph S2["CHANNEL: what one job can use"]
         C1["IF-TA-UART-ESP32 <br/> -0403:6010-B"]
@@ -159,7 +159,7 @@ flowchart LR
 
 | Word | What it is | Values |
 |---|---|---|
-| **Status** | The state of a **Sub MCP** | `idle`, `pipeline`, `used`, `busy`, `error` |
+| **Status** | The state of a **Sub MCP** | `idle`, `used`, `busy`, `error` |
 | **Channel** | **One thing that only one job can use at a time**, with an ID | Such as a UART, a JTAG, an instrument, a `CI_ID`, or a `CD_ID` |
 | **Phase** | The state of a **channel** | `idle`, `used`, `missing`, `new` |
 
@@ -168,10 +168,11 @@ flowchart LR
 | Status | Meaning | Another job |
 |---|---|---|
 | `idle` | Nobody uses it | Starts at once |
-| **`pipeline`** | A pipeline uses it | Waits for a board or an instrument |
 | `used` | **A part of it** is in use | Still fits |
-| **`busy`** | **All of it** is in use | Waits |
+| **`busy`** | **All of it** is in use. A board or an instrument belongs to one job, so it is `busy` at once | Waits |
 | `error` | A tool or a cable is missing, with the reason | Would fail |
+
+**A pipeline is not a status.** Its name, its `RUN_ID`, and its step are in the lines below the status.
 
 **Phase of a channel:**
 

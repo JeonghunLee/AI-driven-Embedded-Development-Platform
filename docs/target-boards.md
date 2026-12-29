@@ -112,7 +112,7 @@ config:
 ---
 flowchart LR
     A1["1. AI AGENT <br/> run_pipeline <br/> PL-hello"]
-    M1["2. MAIN MCP <br/> reserves the board <br/> status: pipeline"]
+    M1["2. MAIN MCP <br/> reserves the board <br/> status: busy"]
     subgraph Run["PIPELINE RUNNER: no AI, no MCP in between"]
         CI["3. CI <br/> build"] --> CD["4. CD <br/> deploy, flash"] --> CT["5. CT <br/> UART, then <br/> SSH, GDB"]
     end

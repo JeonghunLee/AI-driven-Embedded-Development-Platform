@@ -12,8 +12,7 @@
     | Who uses the device | Status in [`get_mcp_status`](main-mcp.md#tools) | Who may start |
     |---|---|---|
     | Nobody | `idle` | The first one who asks |
-    | An agent with `lock_device`, `lnxdev-cli use`, [VS Code Debugging](../vs-code-debugging.md), or a test with `hil` | `busy` | Nobody else |
-    | A pipeline | `pipeline` | Nobody else |
+    | A pipeline, an agent with `lock_device`, `lnxdev-cli use`, [VS Code Debugging](../vs-code-debugging.md), or a test with `hil` | `busy` | Nobody else |
     | Nobody, but a tool or a cable is missing | `error` | It can be reserved, but the job will probably fail |
 
     **So a correct status is what matters most**, see [Status and Waiting Line](main-mcp.md#status-and-waiting-line). There is no queue for the devices: it would be added [only if it is needed](queue-management.md#queue-only-if-needed).
@@ -137,7 +136,7 @@ What a second job does while the first one runs:
 Channels: UART 2 HIL (1 used), 3 MOCK; JTAG 1 HIL (1 used); USB 2 HIL
 
 Sub MCPs:
-  pipeline  Target Board MCP BD-ESP32 (same hardware as ft2232)
+  busy      Target Board MCP BD-ESP32 (same hardware as ft2232)
             RUN_ID    20260115-100000-PL-ESP32
             - used:    IF-TA-UART-ESP32-0403:6010-B      HIL   USB 1-1:1.1, 0403:6010, ttyUSB0
             - used:    IF-TA-JTAG-ESP32-0403:6010-A      HIL   USB 1-1:1.0, 0403:6010
@@ -256,7 +255,7 @@ flowchart LR
         L["lock_device"] --> B["Target Board MCP <br/> Debug MCP <br/> Equipment MCP"] --> U["unlock_device"]
     end
     subgraph Auto["NO LOCK BY YOU: the pipeline does it"]
-        P["Pipeline, delegate_work, <br/> build_project"] --> S["Board, instruments, project <br/> status: pipeline"] --> E["Free after the last run"]
+        P["Pipeline, delegate_work, <br/> build_project"] --> S["Board, instruments, project <br/> status: busy"] --> E["Free after the last run"]
     end
     subgraph Queue["NO LOCK: no device is used"]
         Q["Profiling MCP"]
@@ -288,7 +287,7 @@ flowchart LR
 | Build MCP | No | `build_project` reserves the project itself |
 | Profiling MCP, Local LLM MCP | No | Each job is complete in itself, and no other one can disturb it |
 | Git, GitHub MCP | No | They use no hardware |
-| **Any of them in a pipeline** | **No** | The run locks its board and instruments, and `get_mcp_status` shows `pipeline` with the name of the run |
+| **Any of them in a pipeline** | **No** | The run locks its board and instruments, and `get_mcp_status` shows `busy` with the name of the run |
 
 !!! warning "One exception: the tool run_pipeline"
     `delegate_work` and `run_test` lock the devices themselves. If an agent starts a pipeline with the MCP tool `run_pipeline`, it has to lock the board first.
@@ -298,8 +297,8 @@ flowchart LR
 ??? question "Why is a waiting line not enough for a board?"
     A queue only puts **single calls** in order. To debug, an agent flashes the board, sets a breakpoint, and reads a register: three calls, with time to think in between. With only a queue, the flash of another agent could come between them, and the register would belong to other firmware. The lock keeps the board for the whole time.
 
-??? question "What does the status `pipeline` mean?"
-    While a pipeline runs, its Sub MCPs show `pipeline`, so everyone sees that the board is in use and by which run. The status **shows** it; the lock behind it **prevents** that somebody else gets the board. A `lock_device` meanwhile fails at once and names the run.
+??? question "What does the status show while a pipeline runs?"
+    While a pipeline runs, its board and instruments are `busy`, and the lines below name the pipeline, its `RUN_ID`, and the step. So everyone sees that the board is in use and by which run. The status **shows** it; the lock behind it **prevents** that somebody else gets the board. A `lock_device` meanwhile fails at once and names the run.
 
     Both are one entry in the Main MCP: it looks whether the status is `idle` and changes it in **one step**, so two jobs never get the same board. See [Who Gets a Device](queue-management.md#who-gets-a-device).
 
