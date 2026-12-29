@@ -210,14 +210,19 @@ Each violet box is one Sub MCP with its own channels: green `idle`, pink `busy`,
 
 **A pipeline is not a status.** Its name, its `RUN_ID`, and its step are in the lines below the status.
 
-**Phase of a channel:**
+**Channel of a Sub MCP: a resource that only one job can use at a time.** What each kind means:
 
-| Phase | Meaning |
-|---|---|
-| `idle` | Free |
-| **`busy`** | A job uses it, so nobody else can; the lines above name the job with its `RUN_ID`, or the agent that has reserved it |
-| **`new`** | It was just registered, or connected again. For about 2 seconds nobody can use it, because its Sub MCP takes it |
-| **`missing`** | Its cable or its board is gone, with the place where it was |
+| Channel | The resource | Sub MCP | HIL or MOCK |
+|---|---|---|---|
+| **UART** | The serial port of a board: its log and its commands | Target Board | HIL, and MOCK with a virtual board |
+| **JTAG** | The debug connection of a board: flash, GDB, registers | Target Board | HIL |
+| **MAC** | The network connection to a board, for SSH | Target Board | HIL |
+| **USB** | A whole instrument, such as an oscilloscope or the Wi-Fi sniffer | Equipment | HIL |
+| **SPI, I2C, FIFO, ...** | One channel of an FTDI chip that is used to test or measure | Equipment | HIL, and MOCK in a test with `mock` |
+| **Build folder** | Where a firmware is built: two builds in it would destroy each other | Build | - |
+| **Flash** | The memory of a board into which a firmware is written | Target Board | - |
+
+**One chip can have several channels.** The FT2232H of a board is one USB device, but its JTAG (A) and its UART (B) are two channels. A job always gets **all channels of its board together**, because JTAG stops the processor, and then the UART is silent. Channels of different boards and instruments are used in parallel.
 
 **Rules for the name of a channel.** Each part is explained in [Rules for the Name of a Channel](ids-in-the-mcp.md#rules-for-the-name-of-a-channel):
 
@@ -232,6 +237,15 @@ Each violet box is one Sub MCP with its own channels: green `idle`, pink `busy`,
 | **Flash** of a board | Named after the flash | `CD-ESP32-001` |
 
 A new kind of channel gets a rule of its own **in this table first**.
+
+**Phase of a channel: the state of this resource now.** There are only four:
+
+| Phase | Meaning |
+|---|---|
+| `idle` | Free |
+| **`busy`** | A job uses it, so nobody else can; the lines above name the job with its `RUN_ID`, or the agent that has reserved it |
+| **`new`** | It was just registered, or connected again. For about 2 seconds nobody can use it, because its Sub MCP takes it |
+| **`missing`** | Its cable or its board is gone, with the place where it was |
 
 !!! tip "Same channel: wait. Different channels: at the same time"
     The Main MCP knows the channels of a pipeline **before it starts**. So you can start several at once: those without a common channel run in parallel, and the others wait and start by themselves.
