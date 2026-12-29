@@ -10,7 +10,7 @@
 
 <br/>
 
-A Sub MCP is a **specialist** for one area, such as building or debugging. It gives the Linux native tools of its area to the AI agent as MCP tools, and does **one job at a time**.
+A Sub MCP is a **specialist** for one area, such as building or debugging. It gives the Linux native tools of its area to the AI agent as MCP tools. **A board or an instrument has one job at a time**; the Build MCP and the Profiling MCP can do several, as long as their channels are different.
 
 ```mermaid
 ---
@@ -144,7 +144,7 @@ flowchart LR
 | Phase | Meaning |
 |---|---|
 | `idle` | Free |
-| **`busy`** | A job uses it, so nobody else can; its `RUN_ID` is in the lines above |
+| **`busy`** | A job uses it, so nobody else can; the lines above name the job with its `RUN_ID`, or the agent that has reserved it |
 | **`new`** | It was just registered, or connected again. For about 2 seconds nobody can use it, because its Sub MCP takes it |
 | **`missing`** | Its cable or its board is gone, with the place where it was |
 

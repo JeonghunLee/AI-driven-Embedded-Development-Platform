@@ -10,9 +10,9 @@
 flowchart LR
     JOB["New job <br/> RUN_ID, IDs, channels"] --> X{"Is the phase of <br/> one missing?"}
     X -->|yes| E["ERROR <br/> not started"]
-    X -->|no| Q{"Phase of its channels: <br/> all idle?"}
-    Q -->|yes| R["Starts"]
-    Q -->|no| W["QUEUE OF THE MAIN MCP <br/> the waiting line, <br/> with the predicted start"]
+    X -->|no| Q{"Is the phase of <br/> one busy?"}
+    Q -->|no| R["Starts"]
+    Q -->|yes| W["QUEUE OF THE MAIN MCP <br/> the waiting line, <br/> with the predicted start"]
     W -->|all are idle| R
     JOB -->|a text for the model| L["QUEUE OF THE LOCAL LLM <br/> fifo or priority"]
     L -->|its turn| R2["The model works"]

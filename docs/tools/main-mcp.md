@@ -290,7 +290,7 @@ flowchart RL
             direction LR
             E4["1#46; Channel: IF-EQ-USB-digilent <br/> - Phase: idle"]
         end
-        subgraph E2["Equipment MCP wifi-sniffer, Status: error"]
+        subgraph E2["Equipment MCP wifi-sniffer, Status: error, Reason: no USB device"]
             direction LR
             E3["1#46; Channel: IF-EQ-USB-wifi-sniffer <br/> - Phase: missing"]
         end
@@ -432,7 +432,7 @@ flowchart LR
 | | Phase **`new`** | Phase **`missing`** |
 |---|---|---|
 | **Meaning** | The channel was just registered, or its USB is back | The channel is registered, but its hardware is gone |
-| **How long** | About 2 seconds, then `idle` by itself | Until the USB is back |
+| **How long** | About 2 seconds, then by itself `idle`, or `busy` if a job has its board | Until the USB is back |
 | **Why nobody can use it** | Its Sub MCP takes it, and Linux still gives the port its rights | There is nothing to open |
 | **A job that needs it** | **Waits** for this moment, then starts | Gets an [error at once](#errors-before-the-start) with the `reason` |
 | **Where you see it** | `- new:` with its place, and an `event`: `is new`, or `is back` | `- missing:` with its last place, `error` with the `reason`, and an `event`: `has died` |

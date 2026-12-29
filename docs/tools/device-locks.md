@@ -7,7 +7,7 @@
     An agent locks it only to work on the device itself. The **Main MCP**, which always runs, gives each device to one process at a time.
 
 ??? question "Is a lock something else than the status?"
-    **No. A lock is the status of the device in the Main MCP.** There is no second lock that could disagree with it:
+    **No. A locked device is `busy` in the Main MCP: the phase of its channels, and the status of its Sub MCP.** There is no second lock that could disagree with it:
 
     | Who uses the device | Status in [`get_mcp_status`](main-mcp.md#tools) | Who may start |
     |---|---|---|

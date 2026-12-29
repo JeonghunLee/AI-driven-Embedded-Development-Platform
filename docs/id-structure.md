@@ -361,7 +361,7 @@ The name of a test starts with its kind:
 | HW_ID | DV_ID | `tests`: the `DV-*` tests that verify this design |
 | **CT_ID, DV_ID** | **BUG_ID** | A bug always names the test that shows it. Without this test, nobody can prove that it is fixed |
 | **BUG_ID** | **PATCH_ID** | A bug can need several patches, and a patch belongs to one bug |
-| PIPELINE_ID, CI_ID, CD_ID, CT_ID, DV_ID | RUN_ID | Each start gives a new one |
+| PIPELINE_ID, CI_ID, CD_ID, CT_ID, DV_ID, HW_ID | RUN_ID | Each start gives a new one |
 | **RUN_ID** | **BUG_ID** | The job in which the test has failed |
 | PATCH_ID | RUN_ID | The job in which the same test has passed proves the patch |
 
