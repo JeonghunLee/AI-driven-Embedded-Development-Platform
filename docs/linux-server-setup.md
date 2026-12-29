@@ -64,7 +64,7 @@ flowchart LR
     style SRV fill:#2f9e4411,stroke:#2f9e44,stroke-dasharray:5 5
 ```
 
-Run them in the VS Code window **on your PC**, in this order:
+Run them in the VS Code window of the **Host**, your PC, in this order. The window of the **Server** has [other tasks with the same numbers](vs-code-tasks.md):
 
 | Order | Task | What it does | It asks for |
 |---|---|---|---|

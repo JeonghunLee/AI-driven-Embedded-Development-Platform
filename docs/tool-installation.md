@@ -6,7 +6,7 @@
     The programs that the tests need on the server: see what is missing with the checklist, then install it.
     Before: [Linux Server Setup](linux-server-setup.md) · Next: [AI Agent Setup](ai-agent-setup.md)
 
-The tests need programs on the server: debuggers, simulators, KiCad, drivers. **`Setup-2: Install on Server` already asks for the missing ones** at its end. Later, do it with the two tasks of the server. A few programs must be **downloaded by hand**, because their makers allow it only to people.
+The tests need programs on the server: debuggers, simulators, KiCad, drivers. **`Setup-2: Install on Server` already asks for the missing ones** at its end. Later, do it with the two [tasks of the Server](#the-checklist). A few programs must be **downloaded by hand**, because their makers allow it only to people.
 
 ```mermaid
 flowchart LR
@@ -43,19 +43,26 @@ flowchart LR
 
 <br/>
 
-!!! tip "VS Code Tasks: how to start them"
-    A **task** is a command that you choose from a menu instead of typing it.
+!!! danger "VS Code Tasks: Host or Server?"
+    VS Code has **two windows with two different `tasks.json`**, and both have a `Setup-1` and a `Setup-2`:
 
-    | Step | In VS Code |
-    |---|---|
-    | **1. Open the window on the server** | Press ++f1++, select **Remote-SSH: Connect to Host**, then `dev-server`, and open the folder `~/workspace` |
-    | **2. Open the list** | Menu **Terminal → Run Task** |
-    | **3. Select the task** | `Setup-1: Checklist`, or `Setup-2: Install Missing Tools` |
-    | **4. Answer in the terminal below** | The checklist asks nothing. The installation asks for numbers, and for your password on the server |
+    | | **Host**: your PC | **Server**: Linux |
+    |---|---|---|
+    | **Open in VS Code** | This repository | `~/workspace`, through SSH |
+    | **Bottom left of the window** | No server name | `SSH: dev-server` |
+    | **File with the tasks** | `.vscode/tasks.json` of this repository | `~/workspace/.vscode/tasks.json` |
+    | **Setup-1** | `Setup-1: Copy SSH Key` | **`Setup-1: Checklist`** |
+    | **Setup-2** | `Setup-2: Install on Server` | **`Setup-2: Install Missing Tools`** |
+    | **When** | First: [Linux Server Setup](linux-server-setup.md#setup-tasks) | **This page** |
 
-    **A task is not in the list?** You are in the window of your PC: each window shows only its own tasks. All of them are in [VS Code Tasks](vs-code-tasks.md).
+!!! tip "Start a task on the Server"
+    1. Press ++f1++, select **Remote-SSH: Connect to Host**, then `dev-server`, and open the folder `~/workspace`. In this name of VS Code, "Host" means the server.
+    2. Select **Terminal → Run Task**, then the task. If it is not in the list, you are in the window of the Host.
+    3. Answer in the terminal below: `Setup-2` asks what to install, and for your password on the server.
 
-Use the tasks in this order. The command in the last column does the same in a terminal of the server:
+    All tasks of both windows are in [VS Code Tasks](vs-code-tasks.md).
+
+Use the tasks of the **Server** in this order. The command in the last column does the same in a terminal of the server:
 
 | Order | Task | What it does | Terminal |
 |---|---|---|---|

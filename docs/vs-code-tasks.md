@@ -8,12 +8,17 @@
 
 A **VS Code Task** is a command that you start from a menu instead of typing it: select **Terminal > Run Task**, and select its name. It asks for what it needs, and can run again without harm. **The window decides where it runs**, and each window shows only its own tasks:
 
-| Tasks | Runs on | Open this folder in VS Code | Source of the tasks |
-|---|---|---|---|
-| `Setup-1: Copy SSH Key`, `Setup-2: Install on Server`, `Test`, `Firmware`, and `Mkdocs` | Your computer | This repository | `.vscode/tasks.json` |
-| `Setup-1: Checklist`, `Setup-2: Install Missing Tools`, `Main MCP`, `CLI`, `Project`, `Results`, `Patch`, and `Local LLM` | The Linux server | `~/workspace` on the server, with **Remote-SSH: Connect to Host** | `scripts/server_tasks.json`; the installation writes it into `~/workspace/.vscode/tasks.json` |
+| | **Host**: your PC | **Server**: Linux |
+|---|---|---|
+| **Open in VS Code** | This repository | `~/workspace` on the server, with **Remote-SSH: Connect to Host** |
+| **Bottom left of the window** | No server name | `SSH: dev-server` |
+| **File with the tasks** | `.vscode/tasks.json` of this repository | `~/workspace/.vscode/tasks.json`; the installation writes it from `scripts/server_tasks.json` |
+| **`Setup-1`** | `Setup-1: Copy SSH Key` | `Setup-1: Checklist` |
+| **`Setup-2`** | `Setup-2: Install on Server` | `Setup-2: Install Missing Tools` |
+| Other tasks | `Test`, `Firmware`, `Mkdocs` | `CLI`, `Main MCP`, `Project`, `Results`, `Patch`, `Local LLM` |
 
-**Each window counts its Setup Tasks from 1.** Do both on your PC first: only then the server has its window and its tasks.
+!!! danger "Two files, and the same numbers"
+    `Setup-1` and `Setup-2` are in both windows, and mean something else in each. Do both on the **Host** first: only then the **Server** has its window and its tasks. In the menu entry **Connect to Host**, VS Code means the server, not your PC.
 
 **You need the window on the server only sometimes.** The AI agent runs on your PC, and sends its commands to the server through SSH by itself:
 
