@@ -41,7 +41,7 @@ flowchart LR
 
 | What it needs | Why |
 |---|---|
-| Ubuntu with **Python 3.11 or later** | The MCP server |
+| Ubuntu with **Python 3.12 or later**, as in Ubuntu 24.04 | The MCP server |
 | **SSH** | The AI agent connects only through it, also on the same PC; VS Code uses it too |
 | USB | Debug probes, UART adapters, and instruments |
 | A graphics card, optional | Only for the [local LLM](tools/local-llm.md) |

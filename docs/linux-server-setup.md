@@ -198,7 +198,7 @@ Then open **VS Code Remote (Linux server)**, a second window, with **Remote-SSH:
 | `Connection timed out` | The address is wrong, or the server has no SSH server there | Type `user@IP` of the **server**; for WSL on this PC `user@127.0.0.1` |
 | `cannot run here` in `CLI: List` | The board of this pipeline is not in the settings | [Describe the board](workspace-structure.md#automate-a-board), or take the [settings that you had](#install-again) |
 | `openocd-esp32`, `esptool`, or `qemu-system-xtensa` is not installed | ESP-IDF brings them, and it is optional | `Remote Setup-2: Install Missing Tools`, or `lnxdev-cli install esp-idf` |
-| `Python 3.11 or later with venv is required` | It is missing on the server | `sudo apt install python3 python3-venv` on the server |
+| `Python 3.12 or later with venv is required` | It is missing on the server | `sudo apt install python3 python3-venv` on the server |
 | `FAILED, the reason is above the list` | A tool could not be installed; the others are | Read the message of its command above the list, then run `Remote Setup-2: Install Missing Tools` again, and choose only this one |
 | A permission is missing, such as for `get_kernel_log`, `perf`, or `tcpdump` | Ubuntu allows it only for administrators | Choose its number in `Remote Setup-2: Install Missing Tools`, see [Permissions](tool-installation.md#permissions) |
 | The Main MCP does not run | The service has stopped | `Main MCP: Log` shows why, then `Main MCP: Restart` |
@@ -238,7 +238,7 @@ The same installation in a terminal, without VS Code. You clone this repository 
     | Computer | Needs |
     |---|---|
     | Your PC | Python 3.11 or later, Git, and SSH |
-    | Linux server | Python 3.11 or later with its `venv` module, and access to the Python package index. On Ubuntu: `sudo apt install python3 python3-venv` |
+    | Linux server | Python 3.12 or later, as in Ubuntu 24.04, with its `venv` module, and access to the Python package index. On Ubuntu: `sudo apt install python3 python3-venv` |
 
 1. Clone the repository on your PC.
 

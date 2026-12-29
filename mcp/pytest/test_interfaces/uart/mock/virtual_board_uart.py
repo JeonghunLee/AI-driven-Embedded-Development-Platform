@@ -5,6 +5,8 @@ from __future__ import annotations
 import os
 import socket
 
+from test_record import LoggedPort
+
 from ..hil.hil_board_uart import HILBoardUART
 
 ADDRESS = "BOARD_UART"  # the Pipeline Runner sets it for a virtual ESP32
@@ -47,7 +49,7 @@ class VirtualBoardUART(HILBoardUART):
     period_ms, jitter_ms = 50, 250  # QEMU shares its processor with everything else on the server
 
     def connect(self) -> None:
-        self._port = SocketPort(os.environ[ADDRESS])
+        self._port = LoggedPort(SocketPort(os.environ[ADDRESS]))
 
     def restart(self) -> None:
         raise RuntimeError("The virtual board has no reset line.")

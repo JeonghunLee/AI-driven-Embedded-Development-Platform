@@ -176,7 +176,7 @@ def lock_for(
         try:
             board_job(device, "connect")
         except ToolError:
-            locks.release(device)
+            locks.release(device, job_too=True)
             raise
     return holder
 

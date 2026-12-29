@@ -73,3 +73,4 @@ toolsets = ["issues"]   # add "pull_requests" to use pull requests as well
 # former_names = ["server-a"]   # names that it had before: the site shows their results under the new name
 # site = "https://owner.github.io/name"   # the MkDocs site that shows the results, if there is one
 # publish_details = false   # true also publishes the logs, error lines, and the summary
+# settings_versions = 3     # so many versions of the files in mcp/configs are kept there, 1 to 5; lnxdev-cli config --restore takes one

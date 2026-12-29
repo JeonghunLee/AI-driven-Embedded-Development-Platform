@@ -153,7 +153,7 @@ Without options, it shows the entries for connected devices and changes nothing.
 | `--example` | List, show, or with `--write` add an [example](../workspace-structure.md#example-settings) |
 | `--supported` | Supported boards, chips, and instruments |
 | `--server` | The description of this server; `--publish` with it sends it |
-| `--restore` | The [saved settings](../tests/all-servers.md#saved-settings) of a server; `--repository` names the place |
+| `--restore` | The [saved settings](../tests/all-servers.md#saved-settings) of a server; `--repository` names the place, and `--version 2` takes an earlier version |
 
 ### lnxdev-cli install
 

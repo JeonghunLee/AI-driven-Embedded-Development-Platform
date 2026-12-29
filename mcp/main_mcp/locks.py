@@ -134,6 +134,7 @@ class _Held:
     holder: Holder
     timer: threading.Timer
     job: object | None  # set if a background job took the lock for itself
+    below: "_Held | None" = None  # the job that still uses the device while an agent has its lock
 
 
 class MainClient:
@@ -373,7 +374,8 @@ class LockManager:
             timer.daemon = True
             if current:
                 current.timer.cancel()
-            self._held[name] = _Held(holder, timer, job)
+            below = (current if current.job else current.below) if current else None  # the job goes on, and gets the lock back
+            self._held[name] = _Held(holder, timer, job, below)
             timer.start()
             return holder
 
@@ -393,11 +395,16 @@ class LockManager:
                 with contextlib.suppress(ToolError):
                     client.leave(place["place"])
 
-    def release(self, name: str) -> None:
+    def release(self, name: str, job_too: bool = False) -> None:
+        """End the lock of an agent. With job_too, also that of a job that could not begin."""
         with self._mutex(name):
-            if name not in self._held:
+            held = self._held.get(name)
+            if not held:
                 raise ToolError(f"{name} is not locked by this connection. The lock may have expired.")
-            self._release(name)
+            if held.job and not job_too:
+                raise ToolError(f"{name} is used by a job of this connection: {held.holder.purpose}. It releases the device itself.")
+            if not self._give_back(name):
+                self._release(name)
 
     def release_job(self, name: str, job: object) -> None:
         """Release the lock of a background job, unless it has ended or an agent has taken it over."""
@@ -405,6 +412,8 @@ class LockManager:
             held = self._held.get(name)
             if held and held.job is job:
                 self._release(name)
+            elif held and held.below and held.below.job is job:
+                held.below = None  # the agent keeps the device until its own lock ends
 
     def progress(self, name: str, text: str) -> None:
         if name in self._held:
@@ -416,7 +425,7 @@ class LockManager:
 
     def held_by_agent(self, name: str) -> bool:
         held = self._held.get(name)
-        return held is not None and held.job is None
+        return held is not None and held.job is None and held.below is None  # else it still belongs to a job
 
     @contextlib.contextmanager
     def holding(self, name: str) -> Iterator[None]:
@@ -432,8 +441,26 @@ class LockManager:
         with self._mutex(name):
             held = self._held.get(name)
             # The lock may have been released or extended while this timer was firing.
-            if held and held.timer is threading.current_thread():
+            if held and held.timer is threading.current_thread() and not self._give_back(name):
                 self._release(name)
+
+    def _give_back(self, name: str) -> bool:
+        """The lock of an agent ends. Give it back to the job of this process that still uses the device, and return whether there is one."""
+        held = self._held[name]
+        if not (below := held.below):
+            return False
+        held.timer.cancel()
+        seconds = (datetime.fromisoformat(below.holder.expires_at) - datetime.now(UTC)).total_seconds()
+        if seconds <= 0:
+            return False
+        with contextlib.suppress(ToolError):  # no answer: the Main MCP starts again, and the next action asks it
+            if self._clients[name].claim(name, below.holder, ()):
+                return False  # somebody else has it since the connection was lost
+        timer = threading.Timer(seconds, self._expire, args=(name,))
+        timer.daemon = True
+        self._held[name] = _Held(below.holder, timer, below.job)
+        timer.start()
+        return True
 
     def _release(self, name: str) -> None:
         held = self._held.pop(name)

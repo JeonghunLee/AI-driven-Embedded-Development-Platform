@@ -11,7 +11,7 @@ See `README.md` for the architecture and the MCP tool list.
 - The MCP server is in `mcp/main_mcp/` and `mcp/sub_mcp/`, the pipelines and the source that runs them are in `mcp/pipeline_runner/`, and its own tests are in `mcp/unittest/`. Tests of boards are in `mcp/pytest/`, and `--fixture-mode hil` needs the approval of the user. The implemented tools are listed in `docs/tools/overview.md`.
 - The server uses the STDIO transport. Never write to stdout in server code, because it carries protocol messages.
 - Assume Ubuntu / Linux for development, execution, and testing, even if the current host is Windows. Write commands, scripts, and paths for Linux (bash), and verify them on Linux.
-- The project uses Python 3.11 or later. It needs no build: `scripts/setup.sh` installs it for development, and `scripts/install_server.py` on a server.
+- The project uses Python 3.12 or later. It needs no build: `scripts/setup.sh` installs it for development, and `scripts/install_server.py` on a server.
 
 ## Python Environment
 

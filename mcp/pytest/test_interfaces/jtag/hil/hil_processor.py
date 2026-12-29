@@ -5,6 +5,7 @@ from __future__ import annotations
 import re
 
 from test_equipments.settings import board_with
+from test_record import dialog
 
 
 class HILProcessor:
@@ -23,6 +24,7 @@ class HILProcessor:
                 raise PermissionError("The addresses in these tests are those of an ESP32, and the board is another one.")
         self._board = OpenOcd(config)
         self._board.__enter__()
+        self._board.run = dialog("OpenOCD", self._board.run)
 
     def disconnect(self) -> None:
         if self._board:

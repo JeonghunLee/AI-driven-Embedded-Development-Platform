@@ -112,7 +112,7 @@ flowchart LR
 |---|---|
 | **Add a server** | Give it a new name with `server = "Server-JH"` in `[db_branch]` of `server.toml`, then send it with the command below. Add the name to all five forms, so that issues can choose it: all steps are in [Add a Server](../tools/github-issue-driven-workflow.md#add-a-server) |
 | **Rename a server** | Change `server`, and write the old name into `former_names = ["server-a"]`. The site then shows the old results under the new name |
-| Update it later | Nothing: the next published result does it |
+| Update it later | Nothing: the next published result does it. At once: `lnxdev-cli config --server --publish` |
 | Take the saved settings, for example after a new installation | See [Saved Settings](#saved-settings) |
 | Add a pipeline | Create its folder in `mcp/pipeline_runner` |
 | Add a board or an instrument | Add it to `mcp/configs`, for example with `lnxdev-cli config --write` |
@@ -139,7 +139,7 @@ lnxdev-cli config --server --publish
 
 <br/>
 
-Each server also saves its **settings files and its own pipelines** on its own [DB Branch](index.md#server-and-db-branch), in `docs/tests/<server>/settings/`. After a new installation, one command brings them back.
+Each server also saves its **settings files and its own pipelines** on its own [DB Branch](index.md#server-and-db-branch), in `docs/tests/<server>/settings/`. The first page of the branch, its `README.md`, has a link to each file. After a new installation, one command brings them back.
 
 ```mermaid
 flowchart LR
@@ -173,11 +173,19 @@ flowchart LR
 | Setting | On the DB Branch |
 |---|---|
 | Boards, instruments, channels, limits, local LLM, folders | **Saved** |
-| Serial port, `serial_number`, `ssh`, network addresses | **Only the name**, such as `# private: serial`. A serial port is found again if the board names its instrument in `equipments` and it is connected |
-| `allow_outputs`, and `hil` of `[issues]` | **Only the name**: decide again on the new server whether programs may drive pins and use real boards |
+| Serial port, `serial_number`, `ssh`, network addresses | **Only the name**, such as `# private: serial`. A serial port also has the USB ID of its adapter, such as `# private: serial on 10c4:ea60`, and is found again if this adapter is connected once |
+| `allow_outputs`, `hil` of `[issues]`, and `approval` of `[patches]` | **Only the name**: decide again on the new server whether programs may drive pins, use real boards, and change the source |
 | **Own pipelines**: settings, steps, and README | **Saved** with `publish_details = true`, because each server has other ones. Those of the repository come with the installation |
 | A pipeline with an address, an account, or a password in its files | Not saved; `lnxdev-cli config --server` names it |
 | Comments in the settings, tokens, SSH keys | Never |
+
+**Earlier versions are kept too**, so that a wrong change can be taken back quickly. When a file in `mcp/configs` has changed, the version before stays on the branch in `settings-history/`:
+
+| | |
+|---|---|
+| **How many** | **3** with the newest. Change it with `settings_versions` in `[db_branch]` of `server.toml`, from 1 to **5**. The oldest is deleted |
+| **What** | Only the files of `mcp/configs`. Pipelines and the settings of the targets follow the target, so only their newest version is there |
+| **Take one** | `lnxdev-cli config --restore Server-JH --version 2 --write`. 1 is the newest. The command lists all versions, with the time until which each was used |
 
 ??? note "Nothing is lost"
     A private value that the server already has stays. A file that changes is kept next to it as `<name>.before-restore`. If the result is not valid, everything stays as it was.

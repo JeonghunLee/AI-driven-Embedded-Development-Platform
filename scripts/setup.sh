@@ -12,8 +12,8 @@ fail() {
 
 [[ "$(uname -s)" == Linux ]] || fail "run this script on Linux."
 command -v python3 >/dev/null || fail "python3 is not installed. On Ubuntu: sudo apt install python3 python3-venv"
-python3 -c 'import sys; sys.exit(sys.version_info < (3, 11))' \
-    || fail "Python 3.11 or later is required, found $(python3 --version)."
+python3 -c 'import sys; sys.exit(sys.version_info < (3, 12))' \
+    || fail "Python 3.12 or later is required, found $(python3 --version)."
 
 if [[ ! -x .venv/bin/python ]]; then
     [[ ! -e .venv ]] || fail ".venv exists but is not a Linux virtual environment. Remove it and run again."

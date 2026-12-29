@@ -51,6 +51,7 @@ def test_mock_and_result(run, tmp_path):
     assert f"jitter {result['metrics']['jitter']}" in output
     log = (tmp_path / "run-001-test-CT-UART-001.log").read_text()
     assert log.startswith("CT-UART-001, mock: PASS after ") and f"jitter = {result['metrics']['jitter']}" in log and "output" not in result
+    assert "What it checks: Data and bit timing of a UART" in log and "What happened, in seconds" in log and "MockUARTInterface.write(" in log
 
 
 def test_failure_with_sub_test(run, tmp_path):
@@ -153,3 +154,45 @@ def test_hil_uses_only_what_it_is_given(interface):
 """)
     code, output = start("-k", "test_usb")
     assert code == 0 and "4 passed" in output, output
+
+
+def test_record_of_a_test(monkeypatch):
+    """The log has every call and all serial data, nothing private, and never changes a result."""
+    monkeypatch.syspath_prepend(SOURCE)
+    import test_record
+
+    class Port:
+        def __init__(self):
+            self.answers = [b"tick 1\r\nti", b"ck 2\r\n", b"\x00\xff", b""]
+
+        def read(self, size):
+            return self.answers.pop(0)
+
+        def write(self, data):
+            return 2
+
+    class Part:
+        def ask(self, serial_number):
+            endless = []
+            endless.append(endless)
+            return self.other() + [endless]
+
+        def other(self):
+            return ["SECRET"]
+
+        def fail(self):
+            raise ValueError("no answer")
+
+    record, part = test_record.begin(), Part()
+    port = test_record.LoggedPort(Port())
+    with test_record.watched(part):
+        assert len(part.ask(serial_number="SECRET-1")) == 2
+        with pytest.raises(ValueError):
+            part.fail()
+        port.write(b"abc")
+        assert [port.read(9) for _ in range(4)][-1] == b""
+    test_record.end()
+    part.ask(1)  # not watched any more
+    actions, serial = "\n".join(record.actions), "\n".join(record.serial_lines())
+    assert "SECRET-1" not in actions and "Part.other" not in actions and "ValueError: no answer" in actions and actions.count("Part.ask") == 1
+    assert [line.split(" s  ", 1)[1] for line in serial.split("\n")] == ["TX  ab", "RX  tick 1", "RX  tick 2", "RX  00 ff"]

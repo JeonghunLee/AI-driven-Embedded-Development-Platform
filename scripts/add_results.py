@@ -993,7 +993,7 @@ def server_results(server: str, results: list[dict], known: dict[str, str], patc
     return lines
 
 
-def server_page(data: dict, results: list[dict], known: dict[str, str], patches: list[tuple[str, dict]] = (), servers: list[str] = ()) -> str:
+def server_page(data: dict, results: list[dict], known: dict[str, str], patches: list[tuple[str, dict]] = (), servers: list[str] = (), branch: str = "") -> str:
     """Return the page of one server: its results, then what it is."""
     lines = [f"# {data['server']}", "", "Go Back to [All Servers](../all-servers.md)", "", f"Software version **{version_links(data['version'])}**, described on {data['updated']}."]
     if former := [old for old, name in known.items() if name == data["server"] != old]:
@@ -1009,7 +1009,9 @@ def server_page(data: dict, results: list[dict], known: dict[str, str], patches:
             continue
         rows = data[key]
         if key == "software":
-            lines += ["", f"## {title}", *setting_tables(settings, local_llm)]
+            files = f"{repository()}/tree/{branch}/{RESULTS}/{data['server']}/settings" if branch and repository() else ""
+            saved = ["", f"**The settings files:** [devices.toml, server.toml, and the others]({files}) on the DB Branch, without private values. To take them, see [Saved Settings](../all-servers.md#saved-settings)."] if files else []
+            lines += ["", f"## {title}", *saved, *setting_tables(settings, local_llm)]
             continue
         if key == "programs":
             packages = [[PACKAGE, name.removeprefix(PACKAGE).strip(), number, "Installed" if number != "Not installed" else number] for name, number in data["software"] if name.startswith(PACKAGE)]
@@ -1042,7 +1044,7 @@ def server_table(servers: dict[str, dict], results: list[dict], root: Path, know
         cells = [str(len(own)), date_of(own[0]) if own else "-"]
         stored.append(f"| **{name}** | {'<br/>'.join(f'[{branch}]({url}/tree/{branch})' if url else branch for branch in branches) or '-'} |")
         try:
-            page = server_page(servers[name], results, known, patches, sorted(servers))
+            page = server_page(servers[name], results, known, patches, sorted(servers), servers[name].get("db_branch", ""))
         except (KeyError, IndexError, TypeError):  # only results, from before servers described themselves
             rows.append(_row([name, *cells]))
         else:

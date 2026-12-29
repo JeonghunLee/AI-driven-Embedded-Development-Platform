@@ -553,7 +553,7 @@ db_result_00                            # DB Branch: only this server writes her
 | :--- | :--- |
 | Results, times, measured values, and pictures | The source of the target board, and the diff of a patch |
 | The settings of the server, without private values | The built firmware |
-| Only with `publish_details = true`: the last 300 lines of each log, error lines, and own pipelines | The rest of each log |
+| Only with `publish_details = true`: the last 1000 lines of each log, error lines, and own pipelines | The rest of each log |
 
 GitHub adds these folders to the pages of the latest tag when it builds the site. See [DB Branches](https://jeonghunlee.github.io/AI-driven-Embedded-Development-Platform/tests/index.html#server-and-db-branch).
 

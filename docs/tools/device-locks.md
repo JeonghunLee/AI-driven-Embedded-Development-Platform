@@ -258,7 +258,7 @@ flowchart LR
 A pipeline locks its **instruments** itself in all three cases: with the command, `delegate_work`, and `run_pipeline`.
 
 !!! tip "Keep the board after a failure"
-    A virtual board stops when its lock is released. To debug it afterwards, call `lock_device` before or during the delegated work: the agent then keeps the lock.
+    A virtual board stops when its lock is released. To debug it afterwards, call `lock_device` before or during the delegated work: the agent then keeps the lock. If its time ends earlier, or with `unlock_device`, the lock goes back to the work that still runs.
 
 #### Lock Rules
 

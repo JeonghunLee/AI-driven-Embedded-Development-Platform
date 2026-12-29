@@ -27,7 +27,7 @@ from test_interfaces.jtag.mock import MockChipNumber, MockProcessor
 from test_interfaces.mdio import HILMDIO, MockMDIO
 from test_interfaces.network.mock import MockNetworkInterface
 from test_interfaces.spi import HILSPI, MockSPI
-from test_interfaces.uart.hil import HILBoardUART
+from test_interfaces.uart.hil import HILBoardUART, Listener
 from test_interfaces.uart.mock import ADDRESS, MockBoardUART, VirtualBoardUART
 
 # It is read without starting a test. hil tells whether real hardware works, and board what devices.toml has to describe.
@@ -82,8 +82,9 @@ def uart(request: pytest.FixtureRequest, ct_result: CTResultRecorder) -> Iterato
 
 @pytest.fixture
 def processor(request: pytest.FixtureRequest) -> Iterator[Processor]:
-    part = HILProcessor() if effective_fixture_mode(request) == "hil" else MockProcessor()
-    with connected(part):
+    hil = effective_fixture_mode(request) == "hil"
+    part = HILProcessor() if hil else MockProcessor()
+    with connected(*([Listener()] if hil else []), part):  # what the board prints meanwhile belongs into the log
         yield part
 
 

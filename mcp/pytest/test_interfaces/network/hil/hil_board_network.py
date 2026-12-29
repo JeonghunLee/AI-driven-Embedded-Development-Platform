@@ -22,6 +22,8 @@ def address_of_board() -> tuple[str, int]:
 
 
 class HILBoardNetwork(TestInterface):
+    record_content = False  # the address of the board
+
     def __init__(self) -> None:
         self.host, self.port = address_of_board()
         self.latencies_ms: list[float] = []

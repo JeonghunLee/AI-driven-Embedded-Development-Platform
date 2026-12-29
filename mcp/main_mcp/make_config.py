@@ -16,7 +16,7 @@ from pathlib import Path
 from mcp.server.mcpserver.exceptions import ToolError
 
 from main_mcp import check_settings, checklist
-from main_mcp.config import DEVICE_NAME, DeviceEntry, config_path, load_config, load_pipelines, load_pipelines_dir
+from main_mcp.config import DEVICE_NAME, MOST_SETTINGS_VERSIONS, DeviceEntry, config_path, load_config, load_pipelines, load_pipelines_dir
 from main_mcp.process_name import program, show_command
 from sub_mcp.equipment.usb import CHIPS, FTDI_CHIPS, UsbAdapter, adapter_of, read_adapters
 
@@ -235,9 +235,10 @@ def show_server(publish: bool) -> int:
 
 
 def only_ports(entries: dict) -> dict[str, str]:
-    """Return the serial port of each instrument that is connected with exactly one."""
-    chips = {adapter.id: adapter.ports for adapter in read_adapters() if len(adapter.ports) == 1}
-    return {name: chips[entry["usb_id"]][0] for name, entry in entries.items() if entry.get("usb_id") in chips}
+    """Return the serial port of each instrument, and of each USB ID, that is connected once and has exactly one."""
+    adapters = read_adapters()
+    chips = {adapter.id: adapter.ports for adapter in adapters if len(adapter.ports) == 1 and [other.id for other in adapters].count(adapter.id) == 1}
+    return {usb_id: ports[0] for usb_id, ports in chips.items()} | {name: chips[entry["usb_id"]][0] for name, entry in entries.items() if entry.get("usb_id") in chips}
 
 
 def take_example(name: str, write: bool) -> int:
@@ -287,7 +288,7 @@ def take_example(name: str, write: bool) -> int:
     return 0
 
 
-def restore_settings(server: str, repository: str, write: bool) -> int:
+def restore_settings(server: str, repository: str, write: bool, version: int = 1) -> int:
     """Take the settings that a server has saved on its DB Branch, for example after a new installation."""
     from main_mcp.config import load_db_branch_config
     from main_mcp.saved_settings import restore
@@ -295,9 +296,11 @@ def restore_settings(server: str, repository: str, write: bool) -> int:
 
     if not DEVICE_NAME.fullmatch(server):
         raise ToolError(f"--restore: {server} is not a valid name.")
-    files = read_saved_settings(repository or load_db_branch_config().repository, server)
+    files, before = read_saved_settings(repository or load_db_branch_config().repository, server, version)
     ports = only_ports(tomllib.loads("\n".join(text for name, text in files.items() if name.startswith("pytest."))).get("equipment", {}))
-    print("\n".join([f"Settings of {server}:", "", *restore(files, ports, write), ""]))
+    times = ["the newest", *(f"used until {name}" for name in before)]
+    print("\n".join(["Saved versions, for --version:", "", *(f"  {'*' if number == version else ' '} {number}  {text}" for number, text in enumerate(times, 1)), ""]))
+    print("\n".join([f"Settings of {server}, version {version}:", "", *restore(files, ports, write), ""]))
     print("Written. Look at it with: lnxdev-cli config --check" if write else "Nothing was written. Run it again with --write.")
     return 0
 
@@ -315,11 +318,14 @@ def main() -> int:
     parser.add_argument("--check", action="store_true", help="show the checklist: programs, permissions, and whether the devices in the settings are connected")
     parser.add_argument("--install", action="store_true", help="with --check: ask what of the missing tools to install, and install it; packages need sudo")
     parser.add_argument("--restore", metavar="SERVER", help="show the settings that this server has saved on its DB Branch; with --write, take them")
+    parser.add_argument("--version", type=int, default=1, metavar="N", help="with --restore: an earlier version; 1 is the newest, and default")
     parser.add_argument("--example", nargs="?", const="", metavar="NAME", help="show an example from mcp/configs/examples; with --write, add what is missing; without a name, list them")
     parser.add_argument("--repository", default="", metavar="OWNER/NAME", help="with --restore: where the DB Branches are, if server.toml does not say it yet")
     arguments = parser.parse_args()
     if arguments.repository and not (arguments.restore and re.fullmatch(r"[A-Za-z0-9][\w.-]*/[\w.-]+", arguments.repository)):
         parser.error("--repository needs --restore and must look like owner/name")
+    if arguments.version != 1 and not arguments.restore or not 1 <= arguments.version <= MOST_SETTINGS_VERSIONS:
+        parser.error(f"--version needs --restore, and a number from 1 to {MOST_SETTINGS_VERSIONS}")
     if arguments.publish and not arguments.server:
         parser.error("--publish needs --server")
     if arguments.install and not arguments.check:
@@ -337,7 +343,7 @@ def main() -> int:
         if arguments.example is not None:
             return take_example(arguments.example, arguments.write)
         if arguments.restore:
-            return restore_settings(arguments.restore, arguments.repository, arguments.write)
+            return restore_settings(arguments.restore, arguments.repository, arguments.write, arguments.version)
         if arguments.server:
             return show_server(arguments.publish)
         make(_pairs(arguments.product, "ft2232=ESP-Prog"), _pairs(arguments.board, "BD-A=/dev/ttyUSB0"), arguments.write)

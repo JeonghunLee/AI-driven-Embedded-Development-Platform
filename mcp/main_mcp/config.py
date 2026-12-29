@@ -21,6 +21,7 @@ TARGETS = ("qemu-mps2-an385", "qemu-esp32", LINUX)
 STAGES = ("build", "deploy", "test", "check")
 REPORTS = ("local-llm", "db-branch", "html", "docx")  # where a pipeline can also report; the result folder and the Main MCP always get the result
 COMMON = "pipeline_runner.toml"  # in pipelines_dir: settings for all pipelines
+MOST_SETTINGS_VERSIONS = 5
 IDS = "ci_cd_ids.toml"  # in pipelines_dir: every CI_ID and CD_ID
 HW_IDS = "hw_ids.toml"  # next to it: every version of a hardware design
 COMMON_SETTINGS = {"directory", "tools", "report", "timeout_seconds", "sec_run_interval"}
@@ -110,6 +111,7 @@ class DbBranchConfig:
     site: str  # address of the MkDocs site that shows the results; empty without one
     publish_details: bool  # also logs, error lines, and the summary
     former_names: list[str] = field(default_factory=list)  # names that this server had before, so that the site joins their results
+    settings_versions: int = 3  # so many versions of the settings files are kept on the branch, with the newest
 
 
 @dataclass
@@ -611,10 +613,11 @@ def load_db_branch_config() -> DbBranchConfig:
     entry = data.get("db_branch")
     if not isinstance(entry, dict):
         raise ToolError(f"No [db_branch] table in {path}. See mcp/configs/server.toml.")
-    if unknown := entry.keys() - {"repository", "server", "site", "publish_details", "former_names"}:
+    if unknown := entry.keys() - {"repository", "server", "site", "publish_details", "former_names", "settings_versions"}:
         raise ToolError(f"Unknown [db_branch] setting in {path}: {', '.join(sorted(unknown))}.")
     config = DbBranchConfig(
-        entry.get("repository", ""), entry.get("server", ""), entry.get("site", ""), entry.get("publish_details", False), entry.get("former_names", [])
+        entry.get("repository", ""), entry.get("server", ""), entry.get("site", ""), entry.get("publish_details", False), entry.get("former_names", []),
+        entry.get("settings_versions", 3),
     )
     if not isinstance(config.repository, str) or not re.fullmatch(r"[A-Za-z0-9][\w.-]*/[\w.-]+", config.repository):
         raise ToolError(f"repository of [db_branch] in {path} must look like owner/name.")
@@ -626,6 +629,8 @@ def load_db_branch_config() -> DbBranchConfig:
     if not isinstance(config.site, str) or not re.fullmatch(r"(https://[\w.-]+(/[\w.-]+)*/?)?", config.site):
         raise ToolError(f"site of [db_branch] in {path} must look like https://owner.github.io/name.")
     config.site = config.site.rstrip("/")
+    if type(config.settings_versions) is not int or not 1 <= config.settings_versions <= MOST_SETTINGS_VERSIONS:
+        raise ToolError(f"settings_versions of [db_branch] in {path} must be a number from 1 to {MOST_SETTINGS_VERSIONS}.")
     if type(config.publish_details) is not bool:
         raise ToolError(f"publish_details of [db_branch] in {path} must be true or false.")
     return config

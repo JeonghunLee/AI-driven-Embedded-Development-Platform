@@ -26,8 +26,8 @@ fail() {
 [[ "$(uname -s)" == Linux ]] || fail "run this script on the Linux development server."
 [[ "$workspace" == /* ]] || fail "the workspace must be an absolute path."
 [[ "$workspace" != *[[:space:]\"\\%]* ]] || fail "the path of the workspace must not contain spaces, quotes, \\, or %."
-python3 -c 'import sys, ensurepip; sys.exit(sys.version_info < (3, 11))' 2>/dev/null \
-    || fail "Python 3.11 or later with venv is required. On Ubuntu: sudo apt install python3 python3-venv"
+python3 -c 'import sys, ensurepip; sys.exit(sys.version_info < (3, 12))' 2>/dev/null \
+    || fail "Python 3.12 or later with venv is required. On Ubuntu: sudo apt install python3 python3-venv"
 
 echo "1. Folders in $workspace"
 mkdir -p "$workspace"/mcp/{configs,pipeline_runner,tools,pytest,main_mcp,sub_mcp/{build,profiling,boards,equipment}} \

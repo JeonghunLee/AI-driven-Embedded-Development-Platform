@@ -5,6 +5,9 @@ import os
 import subprocess
 import sys
 
+import pytest
+from mcp.server.mcpserver.exceptions import ToolError
+
 
 def lock(client, device="board-a", **kwargs):
     return client.call_tool("lock_device", {"device": device, "purpose": "test", **kwargs})
@@ -185,3 +188,46 @@ def test_one_agent_for_each_project(connect, tmp_path):
             assert not (await build(claude)).is_error
 
     asyncio.run(scenario())
+
+
+def test_a_job_gets_its_lock_back(tmp_path, monkeypatch):
+    """An agent locks the device of its own running job for a short time: the job must not lose it."""
+    import time
+
+    from main_mcp.locks import LockManager
+
+    class Client:
+        def claim(self, *_):
+            return None
+
+        def release(self, name):
+            released.append(name)
+
+    def agent_has(name):
+        return locks._held[name].job is None
+
+    released, job = [], object()
+    monkeypatch.setattr("main_mcp.locks.main_client", Client)
+    monkeypatch.setattr("main_mcp.locks.unregistered_user", lambda name: "")
+    locks = LockManager(lambda name: None)
+    for end in ("timeout", "unlock"):
+        locks.acquire("board-a", "local LLM", "pipeline", 60, job)
+        locks.acquire("board-a", "claude", "look at it", 1)
+        locks.acquire("board-a", "claude", "look at it longer", 1)
+        assert agent_has("board-a") and not locks.held_by_agent("board-a")  # another job must not use it with the agent
+        if end == "unlock":
+            locks.release("board-a")
+        else:
+            time.sleep(1.3)
+        assert locks.held("board-a") and not agent_has("board-a") and not released
+        with pytest.raises(ToolError, match="job of this connection"):
+            locks.release("board-a")
+        locks.release_job("board-a", job)
+        assert released == ["board-a"] and not locks.held("board-a")
+        released.clear()
+    locks.acquire("board-a", "local LLM", "pipeline", 60, job)
+    locks.acquire("board-a", "claude", "look at it", 60)
+    locks.release_job("board-a", job)  # the job ends first: the agent keeps the board
+    assert locks.held_by_agent("board-a") and not released
+    locks.release("board-a")
+    assert released == ["board-a"]
