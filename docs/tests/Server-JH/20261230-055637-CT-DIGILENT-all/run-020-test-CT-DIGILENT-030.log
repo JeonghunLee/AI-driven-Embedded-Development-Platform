@@ -1,0 +1,21 @@
+CT-DIGILENT-030, hil: PASS after 0.001 s, ended 2026-12-30 06:02:07
+What it checks: Ask the Digilent device which power supplies its model has, and their voltages, without switching one on
+Board: NoBoard
+Instruments: Digilent
+
+--- Steps of the test ---
+PASS V+
+PASS V-
+
+--- Values ---
+supplies = 2
+device = Analog Discovery 2
+V+ = 0.5 to 5 V
+V- = -5 to -0.5 V
+
+--- What happened, in seconds since the start of the test ---
+    0.001 s  HILWaveFormsController.connect() (546.7 ms)
+    0.548 s  HILWaveFormsController.supplies() -> [Supply(name='V+', lowest=0.5, highest=5, channel=0, voltage_node=1, enable_node=0), Supply(name='V-', lowest=-5, highest=-0.5, channel=1, voltage_node=1, enable_node=0)] (0.3 ms)
+    0.548 s  step: PASS V+
+    0.548 s  step: PASS V-
+    0.549 s  HILWaveFormsController.disconnect() (16.5 ms)
