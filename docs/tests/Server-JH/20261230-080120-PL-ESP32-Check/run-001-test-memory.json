@@ -1,0 +1,13 @@
+{
+  "run_id": "20261230-080120-PL-ESP32-Check",
+  "server": "Server-JH",
+  "started": "2026-12-30T08:01:23+09:00",
+  "step": "test.memory",
+  "status": "passed",
+  "seconds": 0.0,
+  "values": {},
+  "tests": {},
+  "failure": "",
+  "issues": [],
+  "log": "run-001-test-memory.log"
+}
