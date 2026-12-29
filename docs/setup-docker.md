@@ -73,6 +73,7 @@ You need an account on [Docker Hub](https://hub.docker.com/), and a token instea
     | Allow Cloud Sandboxes access | Leave it off | It is for containers in the cloud of Docker. Builds run on your own server |
 
     Then select **Generate**, and copy the token. It is shown only once.
+
 2. Log in on the server, with your own account name:
 
     ```bash
