@@ -39,11 +39,11 @@
 | Part | State | Tried with |
 |---|---|---|
 | **`CI_ID`** with its environment, **`CD_ID`** with its flash settings | Works | **Real** ESP32 |
-| [Build in Docker](../toolchains.md#build-in-docker), and [images on Docker Hub](../github-docker-setup.md#docker-images) | Works | `CI-HELLO-001`, `PL-Sim-ESP32-Full`, and `PL-ESP32-Full` with the **real** ESP32, and `PL-ESP32-S3` with the **real** ESP32-S3 |
+| [Build in Docker](../toolchains.md#build-in-docker), and [images on Docker Hub](../github-docker-setup.md#docker-images) | Works | `arm-build`: `CI-HELLO-001`, compiled from the beginning. `esp32-build`: `PL-Sim-ESP32-Full`, `PL-ESP32-Full` with the **real** ESP32, and `PL-ESP32-S3` with the **real** ESP32-S3 |
 | **[Status, channel, and phase](../tools/sub-mcp.md#status-channel-and-phase)** of all Sub MCPs, known by the Main MCP | Works | **Real** USB: 2 UARTs, 1 JTAG, an Analog Discovery 2; a detached one was shown as `missing`, and came back |
 | **[Errors before the start](../tools/main-mcp.md#errors-before-the-start)** of a pipeline, CI, CD, or test | Works | **Real** server: a wrong board, and a pipeline that would have deleted the Wi-Fi sniffer |
 | [Docker MCP](../tools/sub-mcp.md#docker-mcp) | Works | With a real build: containers counted, image exchanged and put back, and Docker stopped in the middle of a build: the failure names Docker, and the status its options |
-| [Host tools in Docker](../toolchains.md#host-tools-in-docker) | Works | KiCad, ngspice, and Gerbv, with the same versions as on the server |
+| [Host tools in Docker](../toolchains.md#host-tools-in-docker) | Works | KiCad, ngspice, and Gerbv, with the same versions as on the server. 2026-12-30, after a new installation: `PL-PCB-Check` and `PL-PCB-AM62A7`, 53 calls into the container |
 | [Different tests at the same time](../tools/device-locks.md), and the place of each device on the USB | Works | **Real** boards: two agents with 13 jobs for the ESP32, the Digilent, and the sniffer at once, then 5 jobs repeated 3 to 5 times. Each one waited for its device, none for ever |
 | **[`BOARD_ID` of every test and pipeline](../tools/mcp-id-channel-management.md#board_id-of-a-test-and-a-pipeline)**, with `NoBoard` | Works | **Real** ESP32, ESP32-S3, and Digilent, and all simulated tests |
 | **`BUG_ID`** and **`PATCH_ID`** | Works | **Real** ESP32 |
@@ -78,7 +78,7 @@
 | **ESP32**: flash, UART, JTAG, crash, watchdog, FreeRTOS, radio | Works | **Real** |
 | **ESP32-S3** as the Wi-Fi sniffer | Works | **Real** |
 | **ESP32-S3** as a target board: flash and reset [through its UART](../tools/esp32.md#an-esp32-s3-without-a-debug-probe), crash, watchdog, FreeRTOS, radio | Works | **Real** |
-| ESP32-S3: JTAG through its own USB port | Settings are ready | **Not tried**: its USB number has to be shared once by an administrator of Windows |
+| ESP32-S3: JTAG through its own USB port, `303a:1001` | Works | **Real**: flash, reset, registers, a breakpoint, `CT-JTAG-002` to `004`. After a restart of the chip its USB port is gone for a moment, so WSL needs `usbipd attach` again |
 | Virtual Cortex-M3, ESP32, and ARM64 Linux | Works | Virtual |
 | **FT2232H** | Works | **Real**: only the tests without wires |
 | **Analog Discovery 2** | Works | **Real**: the 6 tests that measure and the 9 that drive its digital pins. The 14 with wires only with `mock` |
@@ -100,8 +100,8 @@ What each group of tests can do with `hil`, and with which hardware it was tried
 | **USB-JTAG of the target board**, `CT-JTAG-001` | **Yes**: only the chip number | Works with an ESP32. **1 of 421 runs failed** on 2026-12-26: a read had no answer. That was with the old firmware, and before the test discarded an old byte of the adapter. Since then, **0 of 500 runs failed**. This does not prove the cause: a failure that rare stays away in 500 runs with a chance of about 30%. See [issue 9](https://github.com/JeonghunLee/AI-driven-Embedded-Development-Platform/issues/9) |
 | **USB-UART of the target board**, `CT-UART-002` to `004` | **Yes** | **Passed** on 2026-12-26 with an ESP32; `002` and `003` again on 2026-12-27, when `003` also [found a mistake in the firmware](../pipeline/overview.md#example-a-bug-on-a-real-board). `002` and `003` also with an ESP32-S3 on 2026-12-28 |
 | **Processor and RAM of the target board**, `CT-JTAG-002` to `004` | **Yes** | **Passed** on 2026-12-26 and 2026-12-27 with an ESP32 |
-| **Profilers**, `CT-PROFILE-001` to `004`, and **test tools**, `CT-TOOL-001` to `006` | **Yes** | **Passed** on 2026-12-26 and 2026-12-27 with an ESP32 |
-| Profilers of the server, `CT-PROFILE-007` to `011` | Not needed: they measure the server itself, with `mock` | cyclictest (`010`) was not tried anywhere |
+| **Profilers**, `CT-JTAG-PROFILE-001`, `CT-PROFILE-PERF-001`, `CT-PROFILE-MASSIF-001`, and `CT-PROFILE-TIME-001`, and **test tools**, `CT-TOOL-001` to `006` | **Yes** | **Passed** on 2026-12-26 and 2026-12-27 with an ESP32 |
+| Profilers of the server, the other `CT-PROFILE-*` | Not needed: they measure the server itself, with `mock` | cyclictest was not tried anywhere |
 | **Wi-Fi, memory, crash, watchdog, FreeRTOS, a pin, and SPI of an ESP32**, `CT-ESP32-001` to `008` | **Yes** | **Passed** on 2026-12-26 to 2026-12-28 with an ESP32, and on 2026-12-28 with an ESP32-S3 |
 | Network of the target board, `CT-NETWORK-002` | **Yes** | Not yet: needs a board with Linux, and the permission of `tcpdump` |
 | Wi-Fi sniffer, `CT-SNIFFER-*` | **Yes** | **Passed** on 2026-12-26 and 2026-12-27: all 5, with an ESP32 that sends and an ESP32-S3 that listens |
@@ -135,6 +135,11 @@ What the complete test on 2026-12-30 has found: a new installation through SSH, 
 | A new installation left a link to the old `devices.toml` | The workspace behind it was gone | It is removed |
 | `PL-ESP32-Crash` failed in the new workspace | The names of the functions come from the firmware, which was not built yet | No defect: [build first](../linux-server-setup.md#install-again) |
 | The queue showed `channels none` for a test of an issue on `NoBoard` | The issue told only its name while it waited | It tells all its channels |
+| The JTAG tests refused an ESP32-S3, and the profiler did not know its firmware | They had the addresses of an ESP32 only | Both chips are known. The place of the checksum comes from the ELF file. GDB for this chip is installed too: a breakpoint and `bt` worked on the **real** one |
+| `CT-JTAG-PROFILE-001` failed on an ESP32-S3 | Each stop through its JTAG takes 0.3 seconds. The firmware was late afterwards, and looked busy for 98.9% of the time instead of 25% | An ESP32-S3 is not stopped any more: OpenOCD reads its register `DEBUGPC`, about 11 000 times a second |
+| An ESP32-S3 was silent once: both cores were halted, without a debugger | Not known. It came after GDB, a flash through JTAG, and a restart by the watchdog; the same steps did not show it again | **Open**. `run_gdb` with `bt` shows where it stands, and lets it run again |
+| A result did not tell which containers it had used | Docker was only named in the build step | `run-*-log-docker.log` of each run, and its link under **Other Logs** |
+| Nobody could see what the Local LLM was asked | Only its answers were stored | [AI Logs](../tests/ai-logs.md) |
 | GitHub issues got no answer after the new installation | `github-mcp-server` is in the workspace, and was missing | [Install it again](../linux-server-setup.md#install-again) |
 
 ## Tools of the Server

@@ -380,52 +380,52 @@ What the server can check today is only the design of the connection: `DV-DRC-00
 
 <!-- tests:OTHER -->
 
-| CT_ID | What it checks | Fixture | mock | hil |
-|---|---|---|---|---|
-| `CT-BRIDGE-001` | Forward USB data to UART and measure both links | `FIXTURE-007` | **Yes** | Not yet |
-| `CT-ESP32-001` | Measure the free memory of the ESP32, and whether a test uses it up | `FIXTURE-020` | **Yes** | **Yes** |
-| `CT-ESP32-002` | The radio of the ESP32 receives Wi-Fi networks, without joining one or showing its name | `FIXTURE-020` | **Yes** | **Yes** |
-| `CT-ESP32-003` | Crash the firmware on purpose: the report names the function, and the board starts again | `FIXTURE-020` | **Yes** | Drives the reset line, and crashes the firmware |
-| `CT-ESP32-004` | Let the firmware hang on purpose: the watchdog finds the function and restarts the board | `FIXTURE-020` | **Yes** | Drives the reset line, and stops the firmware |
-| `CT-ESP32-005` | FreeRTOS measures the time of each task: the task work needs a quarter of one processor | `FIXTURE-020` | **Yes** | **Yes** |
-| `CT-ESP32-006` | Send a command letter by letter with pauses, as from a computer that is very busy: the ESP32 must still run it | `FIXTURE-020` | **Yes** | **Yes** |
-| `CT-ESP32-007` | Switch a pin of the ESP32 1000 times a second, and measure the same pin inside the chip | `FIXTURE-020` | **Yes** | Drives GPIO 4 of the ESP32, until its next restart |
-| `CT-ESP32-008` | One SPI controller of the ESP32 sends to another one through its pins, in both directions, at 0.1, 1, and 4 MHz | `FIXTURE-020` | **Yes** | Drives GPIO 18, 19, 21, and 23 of the ESP32 |
-| `CT-FIFO-001` | Send 64 KiB through the parallel FIFO to an FPGA that sends them back, and measure the speed | - | **Yes** | Drives the eight data lines of the FIFO channel, together with the FPGA |
-| `CT-GATEWAY-001` | Forward USB data to the network and check every packet | `FIXTURE-008` | **Yes** | Not yet |
-| `CT-GPIO-001` | Read the pins of the board 200 times without driving one: none may flicker | - | **Yes** | **Yes** |
-| `CT-I2C-001` | Find the chips on the I2C bus of the board, and ask each one 10 times | - | **Yes** | Drives SCL and SDA of the I2C channel, only low |
-| `CT-JTAG-001` | Read the chip number of the target board 10 times through JTAG | - | **Yes** | Drives TCK, TDI, and TMS of the JTAG channel |
-| `CT-JTAG-002` | Stop the processor of the target board and let it continue, 5 times | - | **Yes** | Drives the JTAG channel, and stops the processor |
-| `CT-JTAG-003` | Restart the target board and stop it at its first instruction, 5 times | - | **Yes** | Drives the JTAG channel, and restarts the board |
-| `CT-JTAG-004` | Write patterns to free RAM of the target board and read them back | - | **Yes** | Drives the JTAG channel, and writes free RAM |
-| `CT-MDIO-001` | Find the Ethernet PHY of the board through MDIO, read its number 10 times, and tell whether it has a link and how fast | - | **Yes** | Drives MDC and MDIO of the MDIO channel, MDIO only low |
-| `CT-NETWORK-001` | Send a network packet and read it back | - | **Yes** | Not yet |
-| `CT-NETWORK-002` | Connect 5 times to the SSH port of the target board, and record the packets and the CPU time | `FIXTURE-014` | **Yes** | **Yes** |
-| `CT-PROFILE-001` | Measure through JTAG where the firmware spends its time: a quarter in the function busy | `FIXTURE-018` | **Yes** | Drives the JTAG channel, and stops the processor for moments |
-| `CT-PROFILE-002` | Find with perf the functions of the test that need the most CPU time | `FIXTURE-019` | **Yes** | **Yes** |
-| `CT-PROFILE-003` | Measure with massif the memory of a C program that talks to the UART: one megabyte more is found | `FIXTURE-021` | **Yes** | **Yes** |
-| `CT-PROFILE-004` | Measure the time and the memory of a C program that talks to the UART | `FIXTURE-021` | **Yes** | **Yes** |
-| `CT-PROFILE-007` | Measure with iperf3 how fast TCP is inside the server | - | **Yes** | Not yet |
-| `CT-PROFILE-008` | Measure with iperf3 how many packets of UDP are lost at 50 Mbit/s inside the server | - | **Yes** | Not yet |
-| `CT-PROFILE-009` | Show with systemd-analyze which services were slow when the server started | - | **Yes** | Not yet |
-| `CT-PROFILE-010` | Measure with cyclictest how late Linux wakes up a program that has to run every millisecond | - | **Yes** | Not yet |
-| `CT-PROFILE-011` | Measure with fio how fast the disk of the server writes a file, and reads small blocks at random places | - | **Yes** | Not yet |
-| `CT-SOFTCORE-001` | Program the FPGA soft core and measure its UART console | `FIXTURE-009` | **Yes** | Not yet |
-| `CT-SPI-001` | Read the number of a flash memory on the board through SPI, 10 times at 0.1, 1, and 10 MHz | - | **Yes** | Drives SCK, MOSI, and CS of the SPI channel |
-| `CT-SYSTEM-001` | Check every interface and instrument in one system test | `FIXTURE-010` | **Yes** | Not yet |
-| `CT-TOOL-001` | Count with strace what the test asks the kernel for while it talks to the UART | `FIXTURE-019` | **Yes** | **Yes** |
-| `CT-TOOL-002` | Measure with vmstat how busy the server is while the test talks to the UART | `FIXTURE-019` | **Yes** | **Yes** |
-| `CT-TOOL-003` | A C program talks to the UART under memcheck: no memory error, and a leak made on purpose is found | `FIXTURE-021` | **Yes** | **Yes** |
-| `CT-TOOL-004` | A C program with two threads talks to the UART under helgrind: a race made on purpose is found | `FIXTURE-021` | **Yes** | **Yes** |
-| `CT-TOOL-005` | A C program crashes on purpose after it has used the UART, and gdb names the function | `FIXTURE-021` | **Yes** | **Yes** |
-| `CT-TOOL-006` | Count with ltrace the library functions that a C program calls while it talks to the UART | `FIXTURE-021` | **Yes** | **Yes** |
-| `CT-UART-001` | Data and bit timing of a UART | `FIXTURE-001` | **Yes** | Not yet |
-| `CT-UART-002` | Send patterns to the target board through its UART and get the same back | - | **Yes** | **Yes** |
-| `CT-UART-003` | The target board sends its tick once a second, and none is missing | - | **Yes** | **Yes** |
-| `CT-UART-004` | Restart the target board through JTAG and wait for its first text on the UART, 3 times | `FIXTURE-018` | **Yes** | Drives the JTAG channel, and restarts the board |
-| `CT-UART-005` | Send text through the UART, and check its bits and their time with the logic analyzer of a Digilent | `FIXTURE-031` | **Yes** | Not yet |
-| `CT-USB-001` | Send USB data and read it back | `FIXTURE-002` | **Yes** | Not yet |
+| CT_ID | What it checks | Interface and Tool | Fixture | mock | hil |
+|---|---|---|---|---|---|
+| `CT-BRIDGE-001` | Forward USB data to UART and measure both links | USB-UART, USB (bulk transfer), Saleae, Digilent | `FIXTURE-007` | **Yes** | Not yet |
+| `CT-ESP32-001` | Measure the free memory of the ESP32, and whether a test uses it up | USB-UART, Backtrace | `FIXTURE-020` | **Yes** | **Yes** |
+| `CT-ESP32-002` | The radio of the ESP32 receives Wi-Fi networks, without joining one or showing its name | USB-UART, Backtrace | `FIXTURE-020` | **Yes** | **Yes** |
+| `CT-ESP32-003` | Crash the firmware on purpose: the report names the function, and the board starts again | USB-UART, Backtrace | `FIXTURE-020` | **Yes** | Drives the reset line, and crashes the firmware |
+| `CT-ESP32-004` | Let the firmware hang on purpose: the watchdog finds the function and restarts the board | USB-UART, Backtrace | `FIXTURE-020` | **Yes** | Drives the reset line, and stops the firmware |
+| `CT-ESP32-005` | FreeRTOS measures the time of each task: the task work needs a quarter of one processor | USB-UART, Backtrace | `FIXTURE-020` | **Yes** | **Yes** |
+| `CT-ESP32-006` | Send a command letter by letter with pauses, as from a computer that is very busy: the ESP32 must still run it | USB-UART, Backtrace | `FIXTURE-020` | **Yes** | **Yes** |
+| `CT-ESP32-007` | Switch a pin of the ESP32 1000 times a second, and measure the same pin inside the chip | USB-UART, Backtrace | `FIXTURE-020` | **Yes** | Drives GPIO 4 of the ESP32, until its next restart |
+| `CT-ESP32-008` | One SPI controller of the ESP32 sends to another one through its pins, in both directions, at 0.1, 1, and 4 MHz | USB-UART, Backtrace | `FIXTURE-020` | **Yes** | Drives GPIO 18, 19, 21, and 23 of the ESP32 |
+| `CT-FIFO-001` | Send 64 KiB through the parallel FIFO to an FPGA that sends them back, and measure the speed | FIFO | - | **Yes** | Drives the eight data lines of the FIFO channel, together with the FPGA |
+| `CT-GATEWAY-001` | Forward USB data to the network and check every packet | USB (bulk transfer), Network, Digilent | `FIXTURE-008` | **Yes** | Not yet |
+| `CT-GPIO-001` | Read the pins of the board 200 times without driving one: none may flicker | GPIO | - | **Yes** | **Yes** |
+| `CT-I2C-001` | Find the chips on the I2C bus of the board, and ask each one 10 times | I2C | - | **Yes** | Drives SCL and SDA of the I2C channel, only low |
+| `CT-JTAG-001` | Read the chip number of the target board 10 times through JTAG | USB-JTAG chain | - | **Yes** | Drives TCK, TDI, and TMS of the JTAG channel |
+| `CT-JTAG-002` | Stop the processor of the target board and let it continue, 5 times | USB-JTAG | - | **Yes** | Drives the JTAG channel, and stops the processor |
+| `CT-JTAG-003` | Restart the target board and stop it at its first instruction, 5 times | USB-JTAG | - | **Yes** | Drives the JTAG channel, and restarts the board |
+| `CT-JTAG-004` | Write patterns to free RAM of the target board and read them back | USB-JTAG | - | **Yes** | Drives the JTAG channel, and writes free RAM |
+| `CT-JTAG-PROFILE-001` | Measure through JTAG where the firmware spends its time: a quarter in the function busy | USB-UART, USB-JTAG, Firmware | `FIXTURE-018` | **Yes** | Drives the JTAG channel, and stops an ESP32 for moments |
+| `CT-MDIO-001` | Find the Ethernet PHY of the board through MDIO, read its number 10 times, and tell whether it has a link and how fast | MDIO | - | **Yes** | Drives MDC and MDIO of the MDIO channel, MDIO only low |
+| `CT-NETWORK-001` | Send a network packet and read it back | Network | - | **Yes** | Not yet |
+| `CT-NETWORK-002` | Connect 5 times to the SSH port of the target board, and record the packets and the CPU time | Network, tcpdump, perf | `FIXTURE-014` | **Yes** | **Yes** |
+| `CT-PROFILE-CYCLICTEST-001` | Measure with cyclictest how late Linux wakes up a program that has to run every millisecond | cyclictest | - | **Yes** | Not yet |
+| `CT-PROFILE-FIO-001` | Measure with fio how fast the disk of the server writes a file, and reads small blocks at random places | fio | - | **Yes** | Not yet |
+| `CT-PROFILE-IPERF3-001` | Measure with iperf3 how fast TCP is inside the server | iperf3 | - | **Yes** | Not yet |
+| `CT-PROFILE-IPERF3-002` | Measure with iperf3 how many packets of UDP are lost at 50 Mbit/s inside the server | iperf3 | - | **Yes** | Not yet |
+| `CT-PROFILE-MASSIF-001` | Measure with massif the memory of a C program that talks to the UART: one megabyte more is found | USB-UART, massif | `FIXTURE-021` | **Yes** | **Yes** |
+| `CT-PROFILE-PERF-001` | Find with perf the functions of the test that need the most CPU time | USB-UART, perf | `FIXTURE-019` | **Yes** | **Yes** |
+| `CT-PROFILE-SYSTEMD-001` | Show with systemd-analyze which services were slow when the server started | systemd-analyze | - | **Yes** | Not yet |
+| `CT-PROFILE-TIME-001` | Measure the time and the memory of a C program that talks to the UART | USB-UART, time | `FIXTURE-021` | **Yes** | **Yes** |
+| `CT-SOFTCORE-001` | Program the FPGA soft core and measure its UART console | USB-UART, FPGA, Saleae | `FIXTURE-009` | **Yes** | Not yet |
+| `CT-SPI-001` | Read the number of a flash memory on the board through SPI, 10 times at 0.1, 1, and 10 MHz | SPI | - | **Yes** | Drives SCK, MOSI, and CS of the SPI channel |
+| `CT-SYSTEM-001` | Check every interface and instrument in one system test | USB-UART, USB (bulk transfer), Network, USB-JTAG, FPGA, Saleae, Digilent | `FIXTURE-010` | **Yes** | Not yet |
+| `CT-TOOL-001` | Count with strace what the test asks the kernel for while it talks to the UART | USB-UART, strace | `FIXTURE-019` | **Yes** | **Yes** |
+| `CT-TOOL-002` | Measure with vmstat how busy the server is while the test talks to the UART | USB-UART, vmstat | `FIXTURE-019` | **Yes** | **Yes** |
+| `CT-TOOL-003` | A C program talks to the UART under memcheck: no memory error, and a leak made on purpose is found | USB-UART, memcheck | `FIXTURE-021` | **Yes** | **Yes** |
+| `CT-TOOL-004` | A C program with two threads talks to the UART under helgrind: a race made on purpose is found | USB-UART, helgrind | `FIXTURE-021` | **Yes** | **Yes** |
+| `CT-TOOL-005` | A C program crashes on purpose after it has used the UART, and gdb names the function | USB-UART, gdb | `FIXTURE-021` | **Yes** | **Yes** |
+| `CT-TOOL-006` | Count with ltrace the library functions that a C program calls while it talks to the UART | USB-UART, ltrace | `FIXTURE-021` | **Yes** | **Yes** |
+| `CT-UART-001` | Data and bit timing of a UART | USB-UART, Saleae | `FIXTURE-001` | **Yes** | Not yet |
+| `CT-UART-002` | Send patterns to the target board through its UART and get the same back | USB-UART | - | **Yes** | **Yes** |
+| `CT-UART-003` | The target board sends its tick once a second, and none is missing | USB-UART | - | **Yes** | **Yes** |
+| `CT-UART-004` | Restart the target board through JTAG and wait for its first text on the UART, 3 times | USB-UART, USB-JTAG, Firmware | `FIXTURE-018` | **Yes** | Drives the JTAG channel, and restarts the board |
+| `CT-UART-005` | Send text through the UART, and check its bits and their time with the logic analyzer of a Digilent | USB-UART, Digilent Logic Analyzer | `FIXTURE-031` | **Yes** | Not yet |
+| `CT-USB-001` | Send USB data and read it back | USB (bulk transfer), Digilent | `FIXTURE-002` | **Yes** | Not yet |
 
 <!-- /tests:OTHER -->
 

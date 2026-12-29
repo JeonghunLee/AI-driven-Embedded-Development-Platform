@@ -296,6 +296,7 @@ RUN_ID  20260115-100000-PL-ESP32
 ├── run-001-test-CT-UART-001.log             what this CT_ID has written
 ├── run-001-test-CT-UART-001.json            result of this CT_ID
 ├── run-001-log-uart.log                     what the board has printed
+├── run-001-log-docker.log                   each container: image, command, result, and time
 ├── run-002-report.json                      second repetition
 └── run-002-test-CT-UART-001.json
 ```
@@ -325,7 +326,7 @@ Most names have three parts: `CI-ESP32-001`.
 |---|---|---|---|---|
 | **CI_ID** | <b>C</b>ontinuous <b>I</b>ntegration | `CI-<GROUP>-<NNN>` | The next free one | You |
 | **CD_ID** | <b>C</b>ontinuous <b>D</b>eployment | `CD-<GROUP>-<NNN>`. **Planned** for an FPGA: `CD-FPGA-LOAD-<NNN>`, `CD-FPGA-FLASH-<NNN>` | The next free one | You |
-| **CT_ID** | <b>C</b>ontinuous <b>T</b>esting | `CT-<GROUP>-<NNN>` | The next free one; `*` instead of it means the whole group | Who writes the test |
+| **CT_ID** | <b>C</b>ontinuous <b>T</b>esting | `CT-<GROUP>-<NNN>`. The group has one word, or two: `CT-JTAG-PROFILE-001`, `CT-PROFILE-PERF-001` | The next free one; `*` instead of it means the whole group. `CT-JTAG-*` has `CT-JTAG-PROFILE-001` too. `CT-*-PROFILE-*` are all profilers **through** an interface or an instrument | Who writes the test |
 | **DV_ID** | <b>D</b>esign <b>V</b>erification | `DV-<ERC, DRC, SIM, or RTL>-<NNN>` | The same | Who writes the test |
 | **HW_ID** | <b>H</b>ard<b>w</b>are design | `HW-<PCB or RTL>-<DESIGN>-<NNN>` | The **version** of the design | You |
 | **BUG_ID** | <b>B</b>u<b>g</b> | `BG-<GROUP>-<NNN>` | The next free one of the server; the group is that of the test | The server |
@@ -449,7 +450,7 @@ The folders of the workspace have the same names:
 
     | Divided by | Example |
     |---|---|
-    | **Function** | `CT-UART-*`, `CT-JTAG-*`, `CT-NETWORK-*`, `CT-PROFILE-*` |
+    | **Function** | `CT-UART-*`, `CT-JTAG-*`, `CT-NETWORK-*`. A test that profiles **through** an interface or an instrument has its name in front: `CT-JTAG-PROFILE-001`, and with a Digilent it would be `CT-DIGILENT-PROFILE-<NNN>`. The other profilers are Linux tools of the **server**, with the name of the tool behind it: `CT-PROFILE-PERF-001`, `CT-PROFILE-IPERF3-001`. With two or more tools it is `CT-PROFILE-MULTI-<NNN>`, and its [fixture](test-framework/fixtures.md) names them |
     | **Single check** | `CT-UART-001`, `CT-UART-002`, ... |
     | **With or without hardware** | The same `CT_ID` as `mock` or `hil` |
 

@@ -52,6 +52,18 @@ def read_arm_firmware(path: Path) -> bytes:
     return data
 
 
+def section_address(data: bytes, name: str) -> int | None:
+    """Return where a section of a 32-bit ELF file is in the memory of the board, or None without such a section."""
+    try:
+        (table,) = struct.unpack_from("<I", data, 32)
+        entry_size, count, names = struct.unpack_from("<HHH", data, 46)
+        sections = [struct.unpack_from("<10I", data, table + i * entry_size) for i in range(count)]
+        strings = sections[names][4]
+        return next((one[3] for one in sections if data[strings + one[0] :].startswith(name.encode() + b"\0")), None)
+    except (struct.error, IndexError):
+        return None
+
+
 class Functions:
     """The functions of a 32-bit ARM ELF file, by address."""
 

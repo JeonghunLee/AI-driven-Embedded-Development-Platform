@@ -12,6 +12,7 @@ import time
 from pathlib import Path
 
 from sub_mcp.profiling.profiler import find_perf, profiler_result
+from test_record import tool_report
 
 PACKAGES = {"strace": "strace", "vmstat": "procps", "tcpdump": "tcpdump"}
 READY = {"strace": "attached", "tcpdump": "listening on"}  # what the tool says when it has begun
@@ -78,6 +79,8 @@ class Recorder:
                 self._process.wait()
             self._process = None
             self.lines = profiler_result(self.tool, self._output)
+            if self.tool != "tcpdump":  # its lines have addresses
+                tool_report(self.tool, self.lines)
         return self.lines
 
     def disconnect(self) -> None:

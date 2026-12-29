@@ -37,11 +37,11 @@ flowchart LR
 
 <!-- tests:ERC -->
 
-| DV_ID | What it checks | Fixture | mock | hil |
-|---|---|---|---|---|
-| `DV-ERC-001` | ERC with KiCad: the circuit diagram has no mistake, and a pin without a connection is found | `FIXTURE-025` | **Yes** | Not needed |
-| `DV-ERC-002` | Check the circuit of the TI board for the AM62A7: each I2C line has a pull-up resistor, and each supply a capacitor | `FIXTURE-039` | **Yes** | Not needed |
-| `DV-ERC-003` | Check the circuit around the ESP32-S3 module: reset, supply, start pins, and USB, on the board of Espressif and on the own one | `FIXTURE-040` | **Yes** | Not needed |
+| DV_ID | What it checks | Interface and Tool | Fixture | mock | hil |
+|---|---|---|---|---|---|
+| `DV-ERC-001` | ERC with KiCad: the circuit diagram has no mistake, and a pin without a connection is found | KiCad, ngspice, Gerbv | `FIXTURE-025` | **Yes** | Not needed |
+| `DV-ERC-002` | Check the circuit of the TI board for the AM62A7: each I2C line has a pull-up resistor, and each supply a capacitor | KiCad, Cross Section, ngspice | `FIXTURE-039` | **Yes** | Not needed |
+| `DV-ERC-003` | Check the circuit around the ESP32-S3 module: reset, supply, start pins, and USB, on the board of Espressif and on the own one | KiCad, ngspice | `FIXTURE-040` | **Yes** | Not needed |
 
 <!-- /tests:ERC -->
 

@@ -48,7 +48,7 @@ Open `~/workspace` in VS Code on the server, or type `ls -A ~/workspace`:
 | **`target_tools/`** | The [cross compilers](toolchains.md) | `hello.toml` and `esp32.toml` |
 | **`target_reference/`** | [Reference boards](hardware/pcb-layout-drc.md) of TI and Espressif; do not change them | `README.md`; `AM62A7` and `ESP32-S3` after `lnxdev-cli install boards` |
 | **`mcp/`** | Your settings in `configs/`, the pipelines, the tests, and the tools | Settings for virtual boards; [add your own](workspace-structure.md#automate-a-board) |
-| `result/` | One folder for each board, and in it one for each run | Empty until the first run |
+| `result/` | One folder for each board, and in it one for each run | `NoBoard`, empty until the first run |
 | `.vscode/` | [Tasks](vs-code-tasks.md#remote-tasks), [tests](vs-code-tasks.md#tests-in-the-testing-view), and [Run and Debug](vs-code-debugging.md) | Four files |
 
 !!! info "Every folder in detail"
@@ -68,7 +68,7 @@ Open `~/workspace` in VS Code on the server, or type `ls -A ~/workspace`:
 | It starts again by itself | `lnxdev-cli server state` | `active (running)`, and `enabled` |
 | **The cross compilers are there** | The same as the next line, part `Cross compilers of the projects` | `Found` for each one |
 | **The programs are there** | `lnxdev-cli config --check`, task [`Remote Setup-1: Checklist`](tool-installation.md#the-checklist) | `OK` for what you need, and `Connected` for your devices |
-| Your projects are in Git | `lnxdev-cli project state`, task `Project: State` | A commit for each project. `hello` is not in Git at first |
+| Your projects are in Git | `lnxdev-cli project state`, task `Project: State` | A commit for each project. `hello` and `esp32` are not in Git at first |
 
 What runs on the server now, and is it well? There are **two steps**, because a process that runs can still wait or have a problem:
 

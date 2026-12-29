@@ -56,7 +56,7 @@ def form_table(tests: list[dict]) -> list[str]:
 def ids_of(script: Path) -> list[str]:
     """Return every CI_ID, CD_ID, CT_ID, and DV_ID that the script of a pipeline names, in its order. Steps without an ID are not listed."""
     lines = [line for line in script.read_text(encoding="utf-8").splitlines() if not line.lstrip().startswith("#")] if script.is_file() else []
-    return list(dict.fromkeys(re.findall(r"\b(?:CI|CD|CT|DV)-[A-Z0-9]+-(?:\d{3}|\*)", "\n".join(lines))))
+    return list(dict.fromkeys(re.findall(r"\b(?:CI|CD|CT|DV)-[A-Z0-9]+(?:-[A-Z][A-Z0-9]*)?-(?:\d{3}|\*)", "\n".join(lines))))
 
 
 def pipeline_table(folder: Path) -> list[str]:
@@ -94,8 +94,8 @@ def fixture_text(test: dict) -> str:
 def page_table(tests: list[dict], group: str) -> str:
     """Return the table of a group for the pages of the test framework. OTHER are the interfaces and their combinations."""
     some = [test for test in tests if (group_of(test) == group if group in GROUPS else group_of(test) not in GROUPS)]
-    lines = [f"| {id_name(test['test_id'] for test in some)} | What it checks | Fixture | mock | hil |", "|---|---|---|---|---|"]
-    lines += [f"| `{test['test_id']}` | {test['description']} | {fixture_text(test)} | **Yes** | {hil_text(test)} |" for test in some]
+    lines = [f"| {id_name(test['test_id'] for test in some)} | What it checks | Interface and Tool | Fixture | mock | hil |", "|---|---|---|---|---|---|"]
+    lines += [f"| `{test['test_id']}` | {test['description']} | {re.sub(r' [(]FT2232H channel .[)]', '', ', '.join(test['parts']))} | {fixture_text(test)} | **Yes** | {hil_text(test)} |" for test in some]
     return "\n".join(lines)
 
 

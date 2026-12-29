@@ -7,6 +7,8 @@ import shutil
 import subprocess
 from dataclasses import dataclass
 
+from test_record import tool_report
+
 
 @dataclass(frozen=True)
 class Service:
@@ -34,7 +36,9 @@ def missing_program() -> str:
 
 
 def read_boot() -> tuple[float, list[Service]]:
-    return read_plot(_run("systemd-analyze", "plot", "--json=short"), _run("systemctl", "get-default").strip())
+    end, services = read_plot(_run("systemd-analyze", "plot", "--json=short"), _run("systemctl", "get-default").strip())
+    tool_report("systemd-analyze", [f"ready after {end:.1f} s, {len(services)} services", *(f"{one.seconds:7.2f} s  from {one.begin:6.2f} s  {one.name}" for one in services[:12])])
+    return end, services
 
 
 def read_plot(text: str, target: str) -> tuple[float, list[Service]]:

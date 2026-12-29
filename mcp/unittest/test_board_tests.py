@@ -72,13 +72,13 @@ def test_all_tests_pass_with_mock(tmp_path, monkeypatch):
         if missing and (everywhere or "CI" not in os.environ):
             skipped, results = skipped + tests, [result for result in results if result["fixture_id"] != f"FIXTURE-{number}"]
     if missing_iperf() and "CI" not in os.environ:
-        skipped, results = skipped + 2, [result for result in results if result["test_id"] not in ("CT-PROFILE-007", "CT-PROFILE-008")]
+        skipped, results = skipped + 2, [result for result in results if result["test_id"] not in ("CT-PROFILE-IPERF3-001", "CT-PROFILE-IPERF3-002")]
     if missing_systemd() and "CI" not in os.environ:
-        skipped, results = skipped + 1, [result for result in results if result["test_id"] != "CT-PROFILE-009"]
+        skipped, results = skipped + 1, [result for result in results if result["test_id"] != "CT-PROFILE-SYSTEMD-001"]
     if missing_latency():  # also in CI, where real-time programs are not allowed
-        skipped, results = skipped + 1, [result for result in results if result["test_id"] != "CT-PROFILE-010"]
+        skipped, results = skipped + 1, [result for result in results if result["test_id"] != "CT-PROFILE-CYCLICTEST-001"]
     if missing_fio() and "CI" not in os.environ:
-        skipped, results = skipped + 1, [result for result in results if result["test_id"] != "CT-PROFILE-011"]
+        skipped, results = skipped + 1, [result for result in results if result["test_id"] != "CT-PROFILE-FIO-001"]
     count -= skipped
     assert skipped == sum(int(found) for _, output in runs for found in re.findall(r"(\d+) skipped", output))
     assert len(results) == count >= 52 and {(result["status"], result["mode"]) for result in results} == {("PASS", "mock")}

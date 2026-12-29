@@ -43,7 +43,7 @@ flowchart LR
 | It does not start after a flash | Is this build on the board? | The report of the [CD_ID](../pipeline/ci-cd-ct.md#is-the-right-build-on-the-board) | `CT-UART-004` |
 | It becomes slower or runs out of memory | Free memory, and the time of each task | [Tests Inside the Firmware](../tools/esp32.md#tests-inside-the-firmware) | `CT-ESP32-001`, `CT-ESP32-005` |
 | **The log is right, but the signal, the time, or the current is wrong** | The pins of the board, at the same time as the log | [A fixture](#measure-with-a-fixture) | `CT-UART-005`, `CT-BENCH-003` |
-| One function needs too much time | Share of each function | [`profile_firmware`](../test-framework/profilers.md#profile_firmware) | `CT-PROFILE-001` |
+| One function needs too much time | Share of each function | [`profile_firmware`](../test-framework/profilers.md#profile_firmware) | `CT-JTAG-PROFILE-001` |
 
 ## Measure With a Fixture
 
@@ -83,7 +83,7 @@ Take the fixture that combines what your question needs:
 
 | Question | Fixture | Combines | Test | Real board |
 |---|---|---|---|---|
-| **Which function runs while the UART is late?** | `FIXTURE-018` | UART + JTAG + firmware profiler | `CT-UART-004`, `CT-PROFILE-001` | **Passed**, ESP32 |
+| **Which function runs while the UART is late?** | `FIXTURE-018` | UART + JTAG + firmware profiler | `CT-UART-004`, `CT-JTAG-PROFILE-001` | **Passed**, ESP32 |
 | **Which function has crashed or hangs?** | `FIXTURE-020` | UART + backtrace | `CT-ESP32-003`, `CT-ESP32-004` | **Passed**, ESP32 |
 | **Has the radio really sent what the log says?** | `FIXTURE-026` | UART + Wi-Fi sniffer | `CT-SNIFFER-001` to `004` | **Passed**, ESP32 |
 | **Are the bits and the clock of the UART right?** | `FIXTURE-031` | UART + logic analyzer of a Digilent | `CT-UART-005` | Not yet: only `mock` |

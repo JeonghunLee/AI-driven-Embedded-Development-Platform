@@ -26,10 +26,12 @@ find_one() {  # the newest version of a program
 }
 write_commands() {
     write qemu-system-xtensa "exec \"$(find_one 'qemu-xtensa/*/qemu/bin/qemu-system-xtensa')\" \"\$@\""
-    write xtensa-esp32-elf-gdb "exec \"$(find_one 'xtensa-esp-elf-gdb/*/xtensa-esp-elf-gdb/bin/xtensa-esp32-elf-gdb')\" \"\$@\""
+    for chip in esp32 esp32s3; do
+        write "xtensa-$chip-elf-gdb" "exec \"$(find_one "xtensa-esp-elf-gdb/*/xtensa-esp-elf-gdb/bin/xtensa-$chip-elf-gdb")\" \"\$@\""
+    done
     write openocd-esp32 "exec \"$(find_one 'openocd-esp32/*/openocd-esp32/bin/openocd')\" \"\$@\""
     write esptool "exec \"$1\" \"\$@\""
-    for program in qemu-system-xtensa xtensa-esp32-elf-gdb openocd-esp32; do
+    for program in qemu-system-xtensa xtensa-esp32-elf-gdb xtensa-esp32s3-elf-gdb openocd-esp32; do
         "$bin/$program" --version 2>&1 | head -1
     done
     "$bin/esptool" version | tail -1

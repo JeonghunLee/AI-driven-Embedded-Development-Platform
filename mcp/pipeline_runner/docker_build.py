@@ -4,6 +4,7 @@ import fcntl
 import hashlib
 import os
 import re
+import shlex
 import signal
 import subprocess
 import threading
@@ -11,6 +12,7 @@ import time
 import uuid
 from collections.abc import Callable, Iterator
 from contextlib import ExitStack, contextmanager, suppress
+from datetime import datetime
 from pathlib import Path
 from typing import IO
 
@@ -24,6 +26,7 @@ PROJECTS = re.compile(rb"^# *projects:.*\n", re.MULTILINE)
 PLACES = max(1, (os.cpu_count() or 1) // 4)  # so many builds run in containers at the same time: each one needs some processors
 SECONDS = 3600  # an image can have several gigabytes
 ANSWER_SECONDS = 20
+LOG = "log-docker.log"  # of a run: every container that it has used
 RUN = "lnxdev.run"  # the RUN_ID that a container belongs to
 MISSING = "Docker is missing, or does not run for this account. See lnxdev-cli docker, or install it: lnxdev-cli install docker"
 
@@ -109,6 +112,16 @@ def command(dockerfile: Path, directory: Path, variables: dict[str, str], step: 
     given = [part for key, value in variables.items() for part in ("--env", f"{key}={value}")]
     return ["docker", "run", "--rm", "--init", "--name", name, "--label", f"{RUN}={run_id}", "--volume", f"{project}:{project}", "--workdir", str(directory),
             *account, *given, image_of(dockerfile), *step], name  # fmt: skip
+
+
+def record(log: Path, dockerfile: Path, container: str, step: list[str], started: datetime, result: str) -> None:
+    """Add a container to the Docker log of the run: when, which image, what it ran, how long, and how it ended. Its output is in the log of the step."""
+    seconds = (datetime.now().astimezone() - started).total_seconds()
+    with suppress(ToolError, OSError):  # the result of the step is more important
+        done = ask("image", "inspect", "--format", "{{.Id}}", image := image_of(dockerfile))
+        made = done.stdout.strip().removeprefix("sha256:")[:12] if not done.returncode else "not here"
+        with log.open("a", encoding="utf-8") as file:
+            file.write(f"{started:%Y-%m-%d %H:%M:%S}  {container}  {image} ({made})  {shlex.join(step)[:500]}  {result}, {seconds:.1f} s\n")
 
 
 def remove(name: str) -> None:

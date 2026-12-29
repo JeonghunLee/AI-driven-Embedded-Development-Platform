@@ -34,12 +34,12 @@ def test_start(fixture_018: Fixture018, ct_result: CTResultRecorder) -> None:
 
 
 @pytest.mark.ct(
-    test_id="CT-PROFILE-001",
+    test_id="CT-JTAG-PROFILE-001",
     category="timing",
     fixture_id="FIXTURE-018",
     fixture_mode="mock",
     description="Measure through JTAG where the firmware spends its time: a quarter in the function busy",
-    outputs="the JTAG channel, and stops the processor for moments",
+    outputs="the JTAG channel, and stops an ESP32 for moments",
 )
 def test_profile(fixture_018: Fixture018, ct_result: CTResultRecorder) -> None:
     samples = fixture_018.profiler.profile(SECONDS)

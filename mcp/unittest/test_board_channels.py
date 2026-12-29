@@ -168,3 +168,26 @@ def test_a_pipeline_is_refused_before_it_flashes_a_board_with_another_firmware(w
         [problem] = errors_of_tests(job, job.script)
         assert "only for CT-SNIFFER-*" in problem, problem
         assert errors_of_tests(replace(job, device="BD-A"), job.script) == []
+
+
+@pytest.mark.parametrize(
+    "test_id, valid",
+    [("CT-UART-001", True), ("CT-JTAG-PROFILE-001", True), ("CT-JTAG-PROFILE-*", True), ("CT-PROFILE-IPERF3-002", True), ("CT-PROFILE-MULTI-001", True), ("CT-JTAG-*", True), ("CT-*-PROFILE-*", True), ("CT-*-001", False), ("CT-*-*", False), ("CT-UART-001-002", False), ("CT-A-B-C-001", False), ("CT-JTAG-PROFILE", False)],
+)
+def test_a_group_has_one_word_or_two(test_id, valid):
+    assert bool(config.TEST_ID.fullmatch(test_id)) is valid
+
+
+def test_a_group_of_all_profilers_through_an_interface(monkeypatch):
+    monkeypatch.setattr(config, "tests_folder", lambda: MCP / "pytest")
+    chosen = [test["test_id"] for test in config._matching(["CT-*-PROFILE-*"])]
+    assert "CT-JTAG-PROFILE-001" in chosen and not any(name.startswith("CT-PROFILE-") for name in chosen)
+
+
+def test_a_firmware_can_be_only_for_a_group_of_two_words():
+    from main_mcp.board_channels import check_changes
+
+    for group in ("CT-JTAG-PROFILE-*", "CT-*-PROFILE-*"):
+        check_changes("x", {"board_changes": {"only_ct": [group]}})
+    with pytest.raises(ToolError, match="only_ct"):
+        check_changes("x", {"board_changes": {"only_ct": ["CT-*-*"]}})

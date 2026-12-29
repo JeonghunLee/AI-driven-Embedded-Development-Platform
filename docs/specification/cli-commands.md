@@ -46,6 +46,7 @@ You ask the AI agent, and it calls the tool. A [GitHub issue](../tools/github-is
 | **[`lnxdev-cli project`](#lnxdev-cli-project)** | Puts the source of the target board into Git |
 | [`lnxdev-cli issues`](../tools/github-issue-driven-workflow.md) | Looks for new GitHub issues now, instead of waiting for `cron` |
 | [`lnxdev-cli patch`](#lnxdev-cli-patch) | Shows, [approves](../code-modification/patch-management.md#approve-a-patch), and rejects patches. Only you may do this |
+| **[`lnxdev-cli ai-log`](#lnxdev-cli-ai-log)** | What the Local LLM and Codex were asked, and what they answered |
 | **[`lnxdev-cli publish`](#lnxdev-cli-publish)** | Sends stored results to GitHub, so that the site shows them. Nothing runs again |
 | `lnxdev-cli report html`, `docx`, `install` | [Report](../tools/pipeline-runner.md#reports) of a job as HTML or Word |
 | **[`lnxdev-cli model`](#lnxdev-cli-model)** | Which model of Ollama fits the graphics card, and gives the right answers? |
@@ -301,6 +302,25 @@ It ends with `0`, or with `1` if nothing was changed because of a mistake or ano
     |---|---|---|
     | `--days` | Required | Days of production, from the answer to `price` |
     | **`--approved`** | Not approved | A person has allowed this upload of the design |
+
+#### lnxdev-cli ai-log
+
+What the Local LLM and Codex were asked, and what they answered. The site shows the same in [AI Logs](../tests/ai-logs.md). Only for tests and logs, not for changes of the source.
+
+| Command | What it does |
+|---|---|
+| **`lnxdev-cli ai-log`** | Lists the newest requests |
+| `lnxdev-cli ai-log --number <N>`, `-n` | So many of them. Default: `20` |
+| **`lnxdev-cli ai-log <ID>`** | Shows one request with its whole prompt and answer |
+| `lnxdev-cli ai-log --add codex` | Stores a request to an AI that does not work through this server: `codex` or `claude`. Default: it only shows them |
+
+| Option of `--add` | Meaning | Default |
+|---|---|---|
+| `--model <name>` | Its model | Required |
+| `--what <text>` | The work in a few words | Required |
+| `--prompt <file>`, `--answer <file>` | The files with the prompt and the answer | Required |
+| `--seconds <N>` | How long it took | `0`, not known |
+| `--private` | The input after the task has source, so it and the answer stay on the server | Off |
 
 ## Exit Codes
 

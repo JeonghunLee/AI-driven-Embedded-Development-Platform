@@ -113,6 +113,7 @@ The source is in `mcp/`, with `main_mcp/` for the Main MCP, `pipeline_runner/` f
 | | `process_name.py` | The names of our processes in `ps` and `htop` |
 | | `channels.py` | Every UART, JTAG, and other channel with its name, its phase, and its mode: real or virtual |
 | | `mcp_status.py` | Status of each Sub MCP: `idle`, `used`, `busy`, or `error` |
+| | `secrets.py` | Removes passwords, tokens, and keys from the AI logs before they are stored |
 | | `queue_plan.py` | When each waiting job starts, from its channels and the time estimates |
 | | `job_errors.py` | What is missing for a job, before it starts |
 | | `saved_settings.py` | Which settings may be public, and how a new installation gets them back |
@@ -187,6 +188,7 @@ The source is in `mcp/`, with `main_mcp/` for the Main MCP, `pipeline_runner/` f
 | | `port_users.py` | Finds a program that uses a board or instrument without the Main MCP, such as `openocd` in a terminal |
 | `sub_mcp/local_llm/` | `llm_mcp.py` | The Local LLM MCP: takes requests from the Main MCP and returns the responses |
 | | `local_llm.py` | Talks to Ollama; the model gets and returns only text |
+| | `ai_log.py` | Keeps [what each AI was asked](tests/ai-logs.md), and hides secrets and source before the DB Branch gets it; `lnxdev-cli ai-log` |
 | | `work_queue.py` | The jobs of all agents and their reports |
 | | `work.py` | Delegated work: repeats, failure rate, summary, commit, push |
 | | `pull_request.py` | Writes pull requests |

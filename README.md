@@ -908,7 +908,7 @@ The rules for all agents are in `AGENTS.md`. Claude Code loads it through `CLAUD
     │   ├── <RUN_ID>/          # one execution: its time and name, for example 20260115-100000-PL-hello
     │   │   ├── report.json    # statistics of all repetitions; report.md is for people
     │   │   └── run-001-*      # files of the first repetition, without folders: run-001-report.json, and by kind
-    │   │                      # build-, deploy-, test-, check-, debug- (GDB), profiling-, and log- (UART), such as run-001-log-uart.log
+    │   │                      # build-, deploy-, test-, check-, debug- (GDB), profiling-, and log- (UART, Docker), such as run-001-log-uart.log
     │   ├── builds/            # CI/CD: <CI_ID>/<commit>/ (build-<checksum>/ without Git), builds that CI has kept, and CD brings onto the board
     │   ├── bugs/              # <BUG_ID>/bug.md: failed job, CT_ID, and analysis
     │   ├── patches/           # <PATCH_ID>/patch.json: state for the server; to read it: target_projects/patch/
@@ -978,7 +978,7 @@ The local LLM works on command of Claude Code or Codex: it runs the pipelines, c
 | Approval for real hardware | `--approved` in a terminal, `hil = true` for issues. An AI agent has to ask the user: the server marks the tools that change something, but does not refuse them |
 | Approval for a patch | Only the user, with `lnxdev-cli patch approve`; `apply_patch` refuses all others. `approval = "auto"` in `[patches]` allows patches without asking |
 | Commands | Started with an argument list, never as a shell command string. GDB allows only a fixed list |
-| Logs | Pipelines and tests keep the output of each step, and the local LLM keeps its jobs. Single MCP calls are not logged |
+| Logs | Pipelines and tests keep the output of each step, and the local LLM keeps its jobs. Of the single MCP calls, only `run_gdb` is logged, in `mcp/sub_mcp/boards/<BOARD_ID>/gdb.txt` |
 | One agent for each project | An agent reserves it with `lock_device`; the Main MCP then refuses builds and pipelines of the others |
 
 ## 10. Project Structure

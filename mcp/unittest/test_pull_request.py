@@ -17,7 +17,7 @@ print("https://github.com/owner/name/pull/1")
 
 
 @pytest.fixture
-def repository(tmp_path):
+def repository(tmp_path, monkeypatch):
     class Handler(BaseHTTPRequestHandler):
         titles = "Here it is:\n`feat: add a and b`"
 
@@ -39,6 +39,7 @@ def repository(tmp_path):
     threading.Thread(target=server.serve_forever, daemon=True).start()
     config = tmp_path / "target_boards.toml"
     config.write_text(f'lock_dir = "{tmp_path}"\n[local_llm]\nurl = "http://127.0.0.1:{server.server_port}"\nmodel = "small"\n')
+    monkeypatch.setenv("LNXDEV_MCP_CONFIG", str(config))  # the Local LLM MCP of the test writes its AI logs there, not into the workspace
     gh = tmp_path / "bin" / "gh"
     gh.parent.mkdir()
     gh.write_text(FAKE_GH.format(python=sys.executable, log=tmp_path / "gh.json"))

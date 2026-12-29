@@ -503,10 +503,10 @@ def repeat_pipeline(config: IssuesConfig, pipeline: PipelineConfig, count: int, 
     return reports, results
 
 
-def summarize_issue(number: int, failures: str) -> str:
+def summarize_issue(number: int, failures: str, run_id: str) -> str:
     try:
         config = load_local_llm_config()
-        with ticket(config, AGENT, f"Summarize the failures of issue #{number}", "low") as job:
+        with ticket(config, AGENT, f"Summarize the failures of issue #{number}", "low", run_id) as job:
             summary = summarize(job, config, failures)
             job.add("Summary", summary)
             return summary
@@ -737,7 +737,7 @@ def _answer(
         details = ""
         if failures := describe_problems(reports):
             details = f"\n## Failures\n\n```text\n{failures}\n```\n"
-            summary = summarize_issue(number, failures)
+            summary = summarize_issue(number, failures, job.path.name if job.path else "")
             details += f"\n## Summary by the local LLM (unverified)\n\n```text\n{summary}\n```\n"
         if results := load_result_dir():
             folder = results / job.folder / "reports"

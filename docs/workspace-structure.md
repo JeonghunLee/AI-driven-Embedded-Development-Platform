@@ -344,7 +344,8 @@ The settings are complete, so a new server does not start with empty files. The 
 |---|---|---|---|---|
 | `Sim-Boards` | `BD-Sim-1`, `BD-Sim-ESP32`, `BD-Sim-Linux` | - | `PL-hello`, `PL-Sim-ESP32`, `PL-Sim-Linux` | Needs none |
 | **`BD-ESP32`** | ESP32 with USB-UART and USB-JTAG | ESP-Prog (FT2232H) | `PL-ESP32`, and `-Check`, `-Crash`, and `-Profile` of it | Yes |
-| `Server-JH` | Both of them | ESP-Prog, Analog Discovery 2, Wi-Fi sniffer | All of the repository; also a `server.toml` | Yes |
+| **`BD-ESP32-S3`** | ESP32-S3 with USB-UART and USB-JTAG of its own, two cables | CP2102N of the board | `PL-ESP32-S3` | Yes |
+| `Server-JH` | All of the three above | ESP-Prog, Analog Discovery 2, Wi-Fi sniffer | All of the repository; also a `server.toml` | Yes |
 | `BD-Linux` | Board with Linux: USB-UART, SSH, power | Power supply | `PL-Linux`: power on, login, memory, network, errors | No |
 | `BD-Bench` | A board that is measured | Power supply, multimeter, Digilent, Saleae | `PL-Bench`: voltage, start, signals | No |
 
@@ -352,6 +353,8 @@ The settings are complete, so a new server does not start with empty files. The 
 lnxdev-cli config --example                        # list
 lnxdev-cli config --example BD-ESP32               # only show
 lnxdev-cli config --example BD-ESP32 --write       # add to your settings
+lnxdev-cli config --example BD-ESP32-S3 --write    # also the second board, if you have one
+lnxdev-cli config --check --install                # install the tools that these boards need
 lnxdev-cli config --check                          # is it connected?
 ```
 

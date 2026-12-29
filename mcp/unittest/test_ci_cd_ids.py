@@ -7,12 +7,14 @@ import subprocess
 import sys
 import threading
 import time
+from datetime import datetime
+from types import SimpleNamespace
 
 import pytest
 from mcp.server.mcpserver.exceptions import ToolError
 
 from main_mcp import config
-from pipeline_runner import docker_build, issues
+from pipeline_runner import build_environment, docker_build, issues
 from pipeline_runner.builds import Builds
 from sub_mcp.build.build_state import source_name
 from sub_mcp.debug.esp32 import name_of_firmware
@@ -373,6 +375,25 @@ def test_a_container_sees_the_whole_project(tmp_path, monkeypatch):
     for directory in ("projects/app/src", "projects/app"):
         command, _ = docker_build.command(dockerfile, tmp_path / directory, {}, ["make"])
         assert command[command.index("--volume") + 1] == f"{tmp_path}/projects/app:{tmp_path}/projects/app"
+
+
+def test_the_docker_log_names_each_container(tmp_path, monkeypatch):
+    """Image, command, result, and time of each one. Without Docker it stays silent, because the result of the step is more important."""
+    (tmp_path / "docker").write_text('#!/bin/sh\n[ "$1" = image ] && echo sha256:0123456789abcdef && exit\n[ "$1" = run ] && echo "--- version ---" && echo "GNU Make 4.3"\nexit 0\n')
+    (tmp_path / "target_boards.toml").write_text(f'lock_dir = "{tmp_path}"\n')
+    monkeypatch.setenv("LNXDEV_MCP_CONFIG", str(tmp_path / "target_boards.toml"))  # never the settings of this computer: there may be none
+    (tmp_path / "docker").chmod(0o755)
+    monkeypatch.setenv("PATH", f"{tmp_path}:{os.environ['PATH']}")
+    monkeypatch.setattr(docker_build, "_rootless", lambda: True)
+    monkeypatch.setattr(docker_build, "prepare", lambda dockerfile, stop: "me/app:1.0")
+    dockerfile, log = tmp_path / "Dockerfile.target.a.1.0", tmp_path / "run-001-log-docker.log"
+    dockerfile.write_text("# image: me/app:1.0\n")
+    ci = SimpleNamespace(directory=tmp_path, environment=SimpleNamespace(docker=dockerfile, programs={"make": "4.3"}, variables={}, note=""))
+    assert build_environment.check(ci, {"PATH": os.environ["PATH"]}, None, "run", log) == ("", {"make": "GNU Make 4.3"})
+    docker_build.record(log, dockerfile, "lnxdev-1", ["make", "all targets"], datetime.now().astimezone(), "failed")
+    first, second = log.read_text().splitlines()
+    assert "me/app:1.0 (0123456789ab)  make --version  passed" in first and "lnxdev-1  " in second and "make 'all targets'  failed" in second
+    docker_build.record(tmp_path / "nowhere" / "x.log", dockerfile, "lnxdev-1", ["make"], datetime.now().astimezone(), "passed")
 
 
 def test_flash_settings_must_fit_the_board(server, tmp_path):

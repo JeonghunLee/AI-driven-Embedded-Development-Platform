@@ -52,13 +52,14 @@ channels = ["IF-TA-JTAG-ESP32", "IF-TA-UART-ESP32"]
 # BD-ESP32-S3: real board, JTAG and UART through its own USB ports
 ####################################################################################################
 [target.BD-ESP32-S3]
-# A board that also measures: it is the Wi-Fi sniffer. "serial" is its left USB port, UART. Never enter the right one:
-# it sends the frames of all devices around it, which must not get into a log
-description = "ESP32-S3-DevKitC-1 with the firmware wifisniffer"
+# Two USB cables: "serial" is its left port, UART, and JTAG goes through the right one, USB. It needs no debug probe.
+# To make it the Wi-Fi sniffer instead, add "test_equipments.wifi_sniffer.toml" to equipments: that file changes the channels.
+# Then never enter the right port as serial: it sends the frames of all devices around it, which must not get into a log
+description = "ESP32-S3-DevKitC-1"
 serial = "/dev/ttyUSB2"
 baudrate = 115200
-openocd = "BD-ESP32-S3.cfg"  # the default; test_equipments.wifi_sniffer.toml changes it to esptool
-equipments = ["test_equipments.cp210x.toml", "test_equipments.wifi_sniffer.toml"]
+openocd = "BD-ESP32-S3.cfg"  # its own JTAG; test_equipments.wifi_sniffer.toml changes it to esptool
+equipments = ["test_equipments.cp210x.toml"]
 ci_ids = ["CI-ESP32S3-001"]
 cd_ids = ["CD-ESP32S3-001"]
 channels = ["IF-TA-JTAG-ESP32-S3", "IF-TA-UART-ESP32-S3"]

@@ -196,6 +196,14 @@ The short forms work as well, such as `bt`, `f`, `l`, `p`, `b`, `c`, `s`, and `n
 
 Other commands are refused, because GDB can also run programs and write files on the server.
 
+**Every use of GDB is logged:**
+
+| Started by | Log |
+|---|---|
+| A pipeline, `step --gdb` | `run-001-debug-<step>.log` in the folder of the run, also on its [result page](../tests/index.md) |
+| An AI agent, `run_gdb` | `~/workspace/mcp/sub_mcp/boards/<BOARD_ID>/gdb.txt`: when, who, the commands, and the output. Only on the server |
+| You, [in VS Code](../vs-code-debugging.md) | The debug console of VS Code |
+
 !!! danger "GDB can change a device"
     The board stops while GDB is attached, and `print` can write to memory.
     On real hardware, agents must ask for approval first.

@@ -1,3 +1,6 @@
+from test_record import tool_report
+
+
 class MockRecorder:
     """Prepared lines, as the real tools write them."""
 
@@ -22,7 +25,9 @@ class MockRecorder:
         pass
 
     def stop(self) -> list[str]:
-        self.lines = self.LINES[self.tool]
+        if not self.lines:
+            self.lines = self.LINES[self.tool]
+            tool_report(self.tool, self.lines)
         return self.lines
 
     def disconnect(self) -> None:

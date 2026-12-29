@@ -43,20 +43,20 @@ flowchart LR
 
 <!-- tests:SIM -->
 
-| DV_ID | What it checks | Fixture | mock | hil |
-|---|---|---|---|---|
-| `DV-SIM-001` | Simulate a low-pass filter with ngspice, and check its cutoff frequency with two capacitors | `FIXTURE-024` | **Yes** | Not needed |
-| `DV-SIM-002` | Simulate the start of a 3.3 V supply with ngspice: time, overshoot, and final voltage | `FIXTURE-024` | **Yes** | Not needed |
-| `DV-SIM-003` | Simulate the circuit diagram of KiCad itself with ngspice, and check its cutoff frequency | `FIXTURE-025` | **Yes** | Not needed |
-| `DV-SIM-004` | Change a resistor in the circuit diagram of KiCad, and simulate it again with ngspice after each change | `FIXTURE-025` | **Yes** | Not needed |
-| `DV-SIM-005` | Calculate the impedance of tracks from their inductance with FastHenry and their capacitance with FastCap | `FIXTURE-035` | **Yes** | Not needed |
-| `DV-SIM-006` | Give the calculated track to ngspice: a fast edge overshoots, and a resistor that fits the track stops it | `FIXTURE-035` | **Yes** | Not needed |
-| `DV-SIM-007` | Simulate a clock with ngspice, and show with GNU Radio which frequencies it sends out with fast and slow edges | `FIXTURE-036` | **Yes** | Not needed |
-| `DV-SIM-008` | Calculate a line of 600 parts with ngspice and with Xyce: both must give the same delay | `FIXTURE-037` | **Yes** | Not needed |
-| `DV-SIM-009` | Calculate the impedance of a track with openEMS from 1 to 5 GHz, in air and on FR4, and compare it with FastHenry and FastCap | `FIXTURE-038` | **Yes** | Not needed |
-| `DV-SIM-010` | Check our impedance calculation with the reference board of TI for the AM62A7: USB, HDMI, camera, and LPDDR4 tracks | `FIXTURE-039` | **Yes** | Not needed |
-| `DV-SIM-011` | Simulate bits of LPDDR4 through the longest data track of the TI board for the AM62A7, and through a track with a wrong width | `FIXTURE-039` | **Yes** | Not needed |
-| `DV-SIM-012` | Simulate the reset pin of the ESP32-S3 when the supply starts: with the parts of the board, and without the capacitor | `FIXTURE-040` | **Yes** | Not needed |
+| DV_ID | What it checks | Interface and Tool | Fixture | mock | hil |
+|---|---|---|---|---|---|
+| `DV-SIM-001` | Simulate a low-pass filter with ngspice, and check its cutoff frequency with two capacitors | ngspice, Gerbv | `FIXTURE-024` | **Yes** | Not needed |
+| `DV-SIM-002` | Simulate the start of a 3.3 V supply with ngspice: time, overshoot, and final voltage | ngspice, Gerbv | `FIXTURE-024` | **Yes** | Not needed |
+| `DV-SIM-003` | Simulate the circuit diagram of KiCad itself with ngspice, and check its cutoff frequency | KiCad, ngspice, Gerbv | `FIXTURE-025` | **Yes** | Not needed |
+| `DV-SIM-004` | Change a resistor in the circuit diagram of KiCad, and simulate it again with ngspice after each change | KiCad, ngspice, Gerbv | `FIXTURE-025` | **Yes** | Not needed |
+| `DV-SIM-005` | Calculate the impedance of tracks from their inductance with FastHenry and their capacitance with FastCap | FastHenry, FastCap, ngspice | `FIXTURE-035` | **Yes** | Not needed |
+| `DV-SIM-006` | Give the calculated track to ngspice: a fast edge overshoots, and a resistor that fits the track stops it | FastHenry, FastCap, ngspice | `FIXTURE-035` | **Yes** | Not needed |
+| `DV-SIM-007` | Simulate a clock with ngspice, and show with GNU Radio which frequencies it sends out with fast and slow edges | ngspice, GNU Radio | `FIXTURE-036` | **Yes** | Not needed |
+| `DV-SIM-008` | Calculate a line of 600 parts with ngspice and with Xyce: both must give the same delay | ngspice, Xyce | `FIXTURE-037` | **Yes** | Not needed |
+| `DV-SIM-009` | Calculate the impedance of a track with openEMS from 1 to 5 GHz, in air and on FR4, and compare it with FastHenry and FastCap | openEMS, FastHenry, FastCap | `FIXTURE-038` | **Yes** | Not needed |
+| `DV-SIM-010` | Check our impedance calculation with the reference board of TI for the AM62A7: USB, HDMI, camera, and LPDDR4 tracks | KiCad, Cross Section, ngspice | `FIXTURE-039` | **Yes** | Not needed |
+| `DV-SIM-011` | Simulate bits of LPDDR4 through the longest data track of the TI board for the AM62A7, and through a track with a wrong width | KiCad, Cross Section, ngspice | `FIXTURE-039` | **Yes** | Not needed |
+| `DV-SIM-012` | Simulate the reset pin of the ESP32-S3 when the supply starts: with the parts of the board, and without the capacitor | KiCad, ngspice | `FIXTURE-040` | **Yes** | Not needed |
 
 <!-- /tests:SIM -->
 

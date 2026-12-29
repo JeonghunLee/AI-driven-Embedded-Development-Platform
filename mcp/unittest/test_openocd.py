@@ -224,3 +224,12 @@ def test_the_real_openocd_without_hardware(tmp_path, monkeypatch):
         openocd.OpenOcd(str(config))
     with pytest.raises(ToolError, match="does not exist"):
         openocd.OpenOcd(str(tmp_path / "other.cfg"))
+
+
+def test_a_probe_inside_the_chip_that_has_left_the_usb(tmp_path):
+    board = openocd.OpenOcd.__new__(openocd.OpenOcd)
+    board._log, board._seen = tmp_path / "log", 0
+    board._log.write_text("Error: esp_usb_jtag: could not find or open device!\n")
+    assert "usbipd attach" in str(board._failure("OpenOCD has ended"))
+    board._log.write_text("Error: unable to open ftdi device\n")
+    assert "usbipd" not in str(board._failure("OpenOCD has ended"))

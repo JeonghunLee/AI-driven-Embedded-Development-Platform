@@ -118,7 +118,7 @@ flowchart LR
 | **Where the image goes** | Into the FPGA itself (SRAM) | Into the flash chip beside it |
 | **After power off** | It is gone | It stays: the FPGA reads it at each start |
 | **Use it for** | Tests: fast, and the flash does not wear out | The finished version |
-| **ID** | `CD-FPGA-LOAD-001` | `CD-FPGA-FLASH-001` |
+| **ID** | `CD-FPGA-LOAD-<NNN>` | `CD-FPGA-FLASH-<NNN>` |
 | **State** | **Planned**, the default | **Planned**, an option |
 
 !!! note "Some FPGAs have no difference"
@@ -130,13 +130,13 @@ flowchart LR
 
 <!-- tests:RTL -->
 
-| DV_ID | What it checks | Fixture | mock | hil |
-|---|---|---|---|---|
-| `DV-RTL-001` | Simulate a PWM in an FPGA, and check its period and three duties in the waveform | `FIXTURE-022` | **Yes** | Not needed |
-| `DV-RTL-002` | FIFO of an FT2232H and a simulated FPGA: 4096 random bytes come back, also with pauses | `FIXTURE-022` | **Yes** | Not needed |
-| `DV-RTL-003` | FIFO of an FT2232H and a simulated FPGA: a counter arrives without lost bytes, also with pauses | `FIXTURE-022` | **Yes** | Not needed |
-| `DV-RTL-004` | FIFO of an FT2232H and a simulated FPGA: all 256 inputs of a multiplier give the right result | `FIXTURE-022` | **Yes** | Not needed |
-| `DV-RTL-005` | FIFO of an FT2232H and a simulated FPGA: signals inside the FPGA are recorded and sent | `FIXTURE-022` | **Yes** | Not needed |
+| DV_ID | What it checks | Interface and Tool | Fixture | mock | hil |
+|---|---|---|---|---|---|
+| `DV-RTL-001` | Simulate a PWM in an FPGA, and check its period and three duties in the waveform | cocotb, Icarus Verilog | `FIXTURE-022` | **Yes** | Not needed |
+| `DV-RTL-002` | FIFO of an FT2232H and a simulated FPGA: 4096 random bytes come back, also with pauses | cocotb, Icarus Verilog | `FIXTURE-022` | **Yes** | Not needed |
+| `DV-RTL-003` | FIFO of an FT2232H and a simulated FPGA: a counter arrives without lost bytes, also with pauses | cocotb, Icarus Verilog | `FIXTURE-022` | **Yes** | Not needed |
+| `DV-RTL-004` | FIFO of an FT2232H and a simulated FPGA: all 256 inputs of a multiplier give the right result | cocotb, Icarus Verilog | `FIXTURE-022` | **Yes** | Not needed |
+| `DV-RTL-005` | FIFO of an FT2232H and a simulated FPGA: signals inside the FPGA are recorded and sent | cocotb, Icarus Verilog | `FIXTURE-022` | **Yes** | Not needed |
 
 <!-- /tests:RTL -->
 

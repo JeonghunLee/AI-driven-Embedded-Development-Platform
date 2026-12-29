@@ -31,6 +31,9 @@ class MockProcessor:
     def program_counter(self) -> int:
         return self._pc
 
+    def in_code(self, address: int) -> bool:
+        return 0x40000000 <= address < 0x40400000
+
     def write_words(self, address: int, words: list[int]) -> None:
         self._ram |= {address + 4 * number: word for number, word in enumerate(words)}
 

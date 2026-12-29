@@ -21,6 +21,7 @@ from typing import Generic, TypeVar
 from mcp.server.mcpserver.exceptions import ToolError
 
 from main_mcp.config import LocalLlmConfig
+from sub_mcp.local_llm import ai_log
 from sub_mcp.local_llm.work_queue import Ticket
 
 MAX_INPUT_BYTES = 1024 * 1024
@@ -237,6 +238,10 @@ def split_text(name: str, text: str, limit: int) -> list[Part]:
     return parts
 
 
+def _prompt(task: str, source: str, text: str) -> str:
+    return f"Task: {task}\n\nInput ({source}):\n{text}"
+
+
 def chat(config: LocalLlmConfig, model: str, task: str, source: str, text: str, timeout: float) -> dict:
     """Give the model one task on one text, and return the reply of Ollama with its times."""
     body = {
@@ -249,14 +254,16 @@ def chat(config: LocalLlmConfig, model: str, task: str, source: str, text: str, 
         "options": {"num_ctx": config.context_tokens, "temperature": 0},
         "messages": [
             {"role": "system", "content": SYSTEM_PROMPT},
-            {"role": "user", "content": f"Task: {task}\n\nInput ({source}):\n{text}"},
+            {"role": "user", "content": _prompt(task, source, text)},
         ],
     }
     return _request(config, "/api/chat", body, timeout)
 
 
-def _answer(config: LocalLlmConfig, model: str, task: str, part: Part, timeout: float) -> LocalLlmAnswer:
-    reply = chat(config, model, task, part.source, "\n".join(part.lines), timeout)
+def _answer(config: LocalLlmConfig, model: str, task: str, part: Part, timeout: float, job: dict) -> LocalLlmAnswer:
+    text = "\n".join(part.lines)
+    with ai_log.recorded(job, model, SYSTEM_PROMPT, _prompt(task, part.source, text), part.source, job.get("private", True)) as reply:
+        reply |= chat(config, model, task, part.source, text, timeout)
     # Reasoning arrives in a separate "thinking" field, which is dropped.
     answer = str(reply.get("message", {}).get("content", "")).strip()
     cut_off = reply.get("done_reason") == "length"
@@ -277,12 +284,15 @@ def run_task(
     inputs: list[tuple[str, str]],
     output: Path | None = None,
     server_state: bool = False,
+    private: bool = False,
 ) -> LocalLlmResult:
     """Run the task on each input, in parts that fit the model's context, or once to write a file. With server_state the model also knows each status and phase.
 
-    The request goes through the Main MCP to the Local LLM MCP. Only this process writes the file.
+    The request goes through the Main MCP to the Local LLM MCP. Only this process writes the file. With private, the inputs
+    are source, such as a diff: the AI log on the DB Branch does not have them.
     """
     body = {"config": asdict(config), "model": model, "task": task, "inputs": inputs, "file": output and output.name, "server_state": server_state}
+    body["job"] = {"id": ticket.of or ticket.record.id, "who": ticket.record.who, "what": ticket.record.what, "private": private}
     response = ticket.ask(body)
     if "error" in response:
         raise ToolError(response["error"])
@@ -309,15 +319,15 @@ def _server_state() -> str:
 
 def answer_request(body: dict) -> dict:
     """Ask Ollama what run_task has sent. Runs in the Local LLM MCP."""
-    config = LocalLlmConfig(**body["config"])
+    config, job = LocalLlmConfig(**body["config"]), body.get("job", {})
     if body["file"]:
-        return {"text": _draft_file(config, body["model"], body["task"], body["inputs"], body["file"])}
+        return {"text": _draft_file(config, body["model"], body["task"], body["inputs"], body["file"], job)}
     task = body["task"] + (_server_state() if body.get("server_state") else "")
-    result = _answer_parts(config, body["model"], task, body["inputs"])
+    result = _answer_parts(config, body["model"], task, body["inputs"], job)
     return {"answers": [asdict(answer) for answer in result.answers], "unprocessed": result.unprocessed}
 
 
-def _answer_parts(config: LocalLlmConfig, model: str, task: str, inputs: list[tuple[str, str]]) -> LocalLlmResult:
+def _answer_parts(config: LocalLlmConfig, model: str, task: str, inputs: list[tuple[str, str]], job: dict) -> LocalLlmResult:
     # Logs need up to one token for each 1 to 2 characters, and the answer needs room as well.
     pending = [part for name, text in inputs for part in split_text(name, text, config.context_tokens)]
     if len(pending) > MAX_PARTS:
@@ -333,7 +343,7 @@ def _answer_parts(config: LocalLlmConfig, model: str, task: str, inputs: list[tu
         try:
             if remaining <= 0:
                 raise TimeoutError
-            result.answers.append(_answer(config, model, task, part, remaining))
+            result.answers.append(_answer(config, model, task, part, remaining, job))
         except InputTooLong:
             if len(part.lines) == 1:
                 raise ToolError(f"{part.source} does not fit in context_tokens = {config.context_tokens}.") from None
@@ -353,12 +363,12 @@ def _answer_parts(config: LocalLlmConfig, model: str, task: str, inputs: list[tu
     return result
 
 
-def _draft_file(config: LocalLlmConfig, model: str, task: str, inputs: list[tuple[str, str]], name: str) -> str:
+def _draft_file(config: LocalLlmConfig, model: str, task: str, inputs: list[tuple[str, str]], name: str, job: dict) -> str:
     text = "\n\n".join(f"File {source}:\n{content}" for source, content in inputs if content)
     task += f"\nReply with the complete content of the file {name} and nothing else."
     part = Part("input", 1, text.split("\n"))
     try:
-        answer = _answer(config, model, task, part, config.timeout_seconds)
+        answer = _answer(config, model, task, part, config.timeout_seconds, job)
     except InputTooLong:
         raise ToolError("The input is too long to write a file from. Use fewer or smaller files.") from None
     except TimeoutError:

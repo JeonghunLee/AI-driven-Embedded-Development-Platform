@@ -8,6 +8,7 @@ import random
 import re
 import select
 import shlex
+import struct
 import subprocess
 import tempfile
 import time
@@ -24,8 +25,9 @@ from mcp.server.mcpserver.exceptions import ToolError
 from main_mcp.config import load_tools_dir
 from sub_mcp.debug.cortex_m import CrashDump, decode, to_hex
 from sub_mcp.debug.elf import Functions, read_elf
-from sub_mcp.debug.esp32 import FLASHER_ARGS, RUNNING, build_folder, find_tool, is_esp32, needs_own_openocd, same_firmware
+from sub_mcp.debug.esp32 import FLASHER_ARGS, build_folder, find_tool, is_esp32, needs_own_openocd, running_address, same_firmware
 
+LIVE_SECONDS = 2  # for each part of a profile: the file counts an address only up to 65535
 START_SECONDS = 20
 FLASH_SECONDS = 300
 END = b"\x1a"  # after each command and each answer
@@ -144,6 +146,8 @@ class OpenOcd:
         log = self._read_log()
         for text in (log[self._seen :], log):
             errors = [line for line in text.splitlines() if line.startswith("Error")][-4:]
+            if any("esp_usb_jtag: could not find" in line for line in errors):  # the probe is inside the chip
+                errors.append("The USB port with the JTAG of the ESP32 is not connected to the server. It leaves the USB when the chip restarts. With WSL, attach it again on Windows: usbipd attach --wsl --busid <id>.")
             if reason := " ".join([*errors, *answer.split()]):
                 return ToolError(f"{what}. {reason[-1000:]}")
         return ToolError(f"{what}. {log[-300:]}".strip())
@@ -216,7 +220,7 @@ def other_firmware(config: str, firmware: Path, before_start: Callable[[], None]
     with OpenOcd(config) as board:
         if is_esp32(firmware):
             with board.paused():
-                running = board.words(RUNNING, 8)
+                running = board.words(running_address(firmware), 8)
             return "" if running and same_firmware(firmware, running) else f"The board does not run {firmware.name} of this build."
         board.run("reset halt")
         try:
@@ -241,19 +245,57 @@ def read_register(config: str, name: str, address: int | None) -> str:
         return to_hex(words[0])
 
 
-def profile(config: str, firmware: Path, seconds: float) -> dict[str, Counter[str]]:
-    """Stop the board again and again for a moment, and count the running function of each processor.
+def histogram(data: bytes) -> Counter[int]:
+    """Return how often each address was seen, from the file of the command profile, which has the format of gprof."""
+    if data[:4] != b"gmon":
+        raise ToolError("OpenOCD did not write the samples.")
+    counts, place = Counter(), 20
+    while place + 33 <= len(data) and data[place] == 0:  # 0: a histogram
+        low, high, size, _ = struct.unpack_from("<4I", data, place + 1)
+        for number, count in enumerate(struct.unpack_from(f"<{size}H", data, place + 33)):
+            if count:
+                counts[low + number * (high - low) // size] += count
+        place += 33 + 2 * size
+    return counts
 
-    The board runs slower meanwhile, so the shares are right, but times on the board are not.
+
+def _profile_without_stops(board: OpenOcd, processors: list[str], functions: Functions, seconds: float) -> dict[str, Counter[str]]:
+    """Let OpenOCD read DEBUGPC of the ESP32-S3, one processor after the other. The firmware is never stopped.
+
+    Each stop through its own USB port takes 0.3 seconds. The firmware is late afterwards and works all the time, so the shares would be wrong.
+    """
+    samples = {name: Counter() for name in processors}
+    with tempfile.TemporaryDirectory(prefix="profile-") as folder:
+        file = Path(folder) / "gmon.out"
+        try:
+            for _ in range(max(1, round(seconds / (LIVE_SECONDS * len(processors))))):
+                for name in processors:
+                    answer = board.run(f"targets {name}; profile {LIVE_SECONDS} {{{file}}}", LIVE_SECONDS + 15)
+                    if "DEBUGPC profiling" not in answer or "stop-and-go" in answer:
+                        raise ToolError("This OpenOCD cannot look at the program counter while the ESP32-S3 runs. Install the one of Espressif: lnxdev-cli install esp-idf")
+                    for address, count in histogram(file.read_bytes()).items():
+                        samples[name][functions.name_at(address)] += count
+        finally:
+            board.run(f"targets {processors[0]}")
+    return samples
+
+
+def profile(config: str, firmware: Path, seconds: float) -> dict[str, Counter[str]]:
+    """Count the running function of each processor, many times.
+
+    An ESP32-S3 runs on meanwhile. Every other board is stopped again and again for a moment: it runs slower,
+    so the shares are right, but times on the board are not.
     """
     functions = Functions(read_elf(firmware))
     with OpenOcd(config) as board:
         with board.paused():
-            if is_esp32(firmware) and not (running := board.words(RUNNING, 8)):
+            if is_esp32(firmware) and not (running := board.words(running_address(firmware), 8)):
                 raise ToolError("The board does not tell which firmware it runs. It may be starting.")
             if is_esp32(firmware) and not same_firmware(firmware, running):
                 raise ToolError(f"The board runs another firmware than {firmware}. Flash it first.")
         processors = board.run("target names").split()
+        if board.run("[target current] cget -type").strip() == "esp32s3":
+            return _profile_without_stops(board, processors, functions, seconds)
         samples = {name: Counter() for name in processors}
         end = time.monotonic() + seconds
         while time.monotonic() < end:

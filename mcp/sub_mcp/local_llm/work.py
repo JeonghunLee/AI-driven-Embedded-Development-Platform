@@ -95,7 +95,7 @@ class GitWork:
         message = ""
         try:
             changes = changes[: config.context_tokens // 2]
-            answers = run_task(ticket, config, config.model, COMMIT_TASK, [("changes", changes)]).answers
+            answers = run_task(ticket, config, config.model, COMMIT_TASK, [("changes", changes)], private=True).answers
             lines = [line.strip(" `*\"'") for answer in answers for line in answer.answer.splitlines()]
             message = next((line for line in lines if TITLE.fullmatch(line)), "")
         except ToolError:

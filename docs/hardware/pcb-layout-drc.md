@@ -41,22 +41,22 @@ flowchart LR
 
 <!-- tests:DRC -->
 
-| DV_ID | What it checks | Fixture | mock | hil |
-|---|---|---|---|---|
-| `DV-DRC-001` | DRC with KiCad: the layout has no mistake; two tracks that are too close and a missing track are found | `FIXTURE-025` | **Yes** | Not needed |
-| `DV-DRC-002` | Compare the layout with the circuit diagram: a changed value, a forgotten part, and a wrong connection are found; list the parts to buy | `FIXTURE-025` | **Yes** | Not needed |
-| `DV-DRC-003` | Read the files for the factory with Gerbv: every layer, the size of the board, and copper near the edge | `FIXTURE-024` | **Yes** | Not needed |
-| `DV-DRC-004` | Compare the holes with the copper on both sides, and find a drill file that is moved by 0.5 mm | `FIXTURE-024` | **Yes** | Not needed |
-| `DV-DRC-005` | Make the files for the factory with KiCad, and check them with Gerbv: all layers, size, and holes | `FIXTURE-025` | **Yes** | Not needed |
-| `DV-DRC-006` | Check the import of KiCad with the reference board of TI for the AM62A7: every connection is the same as in the list of TI | `FIXTURE-039` | **Yes** | Not needed |
-| `DV-DRC-007` | Take a block out of the reference board of TI for the AM62A7: HDMI goes, and the rest stays as it is | `FIXTURE-039` | **Yes** | Not needed |
-| `DV-DRC-008` | Measure the fast tracks of the reference board of TI for the AM62A7: LPDDR4, USB, camera, and HDMI | `FIXTURE-039` | **Yes** | Not needed |
-| `DV-DRC-009` | Compare the list of parts of the TI board for the AM62A7 with its layout, and make the list for the own board without HDMI | `FIXTURE-039` | **Yes** | Not needed |
-| `DV-DRC-010` | DRC with KiCad for the own board made from the TI board for the AM62A7: no track, via, or pad is too close to another; a mistake in an LPDDR4 track is found | `FIXTURE-039` | **Yes** | Not needed |
-| `DV-DRC-011` | Make the files for the factory from the TI board for the AM62A7 with 12 layers: every hole is where TI has it, and lies on copper | `FIXTURE-039` | **Yes** | Not needed |
-| `DV-DRC-012` | Check the import of KiCad with the board of Espressif for the ESP32-S3: every connection and every hole is the same as in its own files | `FIXTURE-040` | **Yes** | Not needed |
-| `DV-DRC-013` | Take the USB-UART chip and its port out of the ESP32-S3 board: the rest stays as it is, and the list of parts fits | `FIXTURE-040` | **Yes** | Not needed |
-| `DV-DRC-014` | DRC and the files for the factory for the own ESP32-S3 board: nothing is too close, a mistake in a USB track is found, and no hole is new | `FIXTURE-040` | **Yes** | Not needed |
+| DV_ID | What it checks | Interface and Tool | Fixture | mock | hil |
+|---|---|---|---|---|---|
+| `DV-DRC-001` | DRC with KiCad: the layout has no mistake; two tracks that are too close and a missing track are found | KiCad, ngspice, Gerbv | `FIXTURE-025` | **Yes** | Not needed |
+| `DV-DRC-002` | Compare the layout with the circuit diagram: a changed value, a forgotten part, and a wrong connection are found; list the parts to buy | KiCad, ngspice, Gerbv | `FIXTURE-025` | **Yes** | Not needed |
+| `DV-DRC-003` | Read the files for the factory with Gerbv: every layer, the size of the board, and copper near the edge | ngspice, Gerbv | `FIXTURE-024` | **Yes** | Not needed |
+| `DV-DRC-004` | Compare the holes with the copper on both sides, and find a drill file that is moved by 0.5 mm | ngspice, Gerbv | `FIXTURE-024` | **Yes** | Not needed |
+| `DV-DRC-005` | Make the files for the factory with KiCad, and check them with Gerbv: all layers, size, and holes | KiCad, ngspice, Gerbv | `FIXTURE-025` | **Yes** | Not needed |
+| `DV-DRC-006` | Check the import of KiCad with the reference board of TI for the AM62A7: every connection is the same as in the list of TI | KiCad, Cross Section, ngspice | `FIXTURE-039` | **Yes** | Not needed |
+| `DV-DRC-007` | Take a block out of the reference board of TI for the AM62A7: HDMI goes, and the rest stays as it is | KiCad, Cross Section, ngspice | `FIXTURE-039` | **Yes** | Not needed |
+| `DV-DRC-008` | Measure the fast tracks of the reference board of TI for the AM62A7: LPDDR4, USB, camera, and HDMI | KiCad, Cross Section, ngspice | `FIXTURE-039` | **Yes** | Not needed |
+| `DV-DRC-009` | Compare the list of parts of the TI board for the AM62A7 with its layout, and make the list for the own board without HDMI | KiCad, Cross Section, ngspice | `FIXTURE-039` | **Yes** | Not needed |
+| `DV-DRC-010` | DRC with KiCad for the own board made from the TI board for the AM62A7: no track, via, or pad is too close to another; a mistake in an LPDDR4 track is found | KiCad, Cross Section, ngspice | `FIXTURE-039` | **Yes** | Not needed |
+| `DV-DRC-011` | Make the files for the factory from the TI board for the AM62A7 with 12 layers: every hole is where TI has it, and lies on copper | KiCad, Cross Section, ngspice | `FIXTURE-039` | **Yes** | Not needed |
+| `DV-DRC-012` | Check the import of KiCad with the board of Espressif for the ESP32-S3: every connection and every hole is the same as in its own files | KiCad, ngspice | `FIXTURE-040` | **Yes** | Not needed |
+| `DV-DRC-013` | Take the USB-UART chip and its port out of the ESP32-S3 board: the rest stays as it is, and the list of parts fits | KiCad, ngspice | `FIXTURE-040` | **Yes** | Not needed |
+| `DV-DRC-014` | DRC and the files for the factory for the own ESP32-S3 board: nothing is too close, a mistake in a USB track is found, and no hole is new | KiCad, ngspice | `FIXTURE-040` | **Yes** | Not needed |
 
 <!-- /tests:DRC -->
 

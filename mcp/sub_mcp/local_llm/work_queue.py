@@ -174,6 +174,7 @@ class Ticket:
         }
         if not waits:
             self._data |= {"status": "running", "started_at": now}
+        self.of = ""  # the RUN_ID of the job that this work belongs to, when it has another one than this record
         self.folder = NO_BOARD  # in the results, for the report; work with a board changes it
         self._place = uuid.uuid4().hex if waits else ""
         if waits:
@@ -252,9 +253,10 @@ class Ticket:
 
 
 @contextmanager
-def ticket(config: LocalLlmConfig, who: str, what: str, priority: Priority = "normal") -> Iterator[Ticket]:
-    """Record a job of a command line program. The program adds the results."""
+def ticket(config: LocalLlmConfig, who: str, what: str, priority: Priority = "normal", of: str = "") -> Iterator[Ticket]:
+    """Record a job of a command line program. The program adds the results. of is the RUN_ID of the job that it is about."""
     job = Ticket(config, who, what, priority, waits=False)
+    job.of = of
     try:
         yield job
     except BaseException as exc:

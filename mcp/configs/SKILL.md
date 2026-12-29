@@ -56,6 +56,7 @@ A change applies to the next call. Only after a change of `lock_dir`, the Main M
 | :--- | :--- | :--- | :--- |
 | `Sim-Boards` | `BD-Sim-1`, `BD-Sim-ESP32`, `BD-Sim-Linux` | - | Needs none |
 | `BD-ESP32` | ESP32 with USB-UART and USB-JTAG | ESP-Prog (FT2232H) | Yes |
+| `BD-ESP32-S3` | ESP32-S3 with two USB cables, no debug probe | CP2102N of the board | Yes |
 | `Server-JH` | `BD-Sim-1`, `BD-Sim-ESP32`, `BD-ESP32`, `BD-ESP32-S3`, `NoBoard` | ESP-Prog, Analog Discovery 2 (`NoBoard`), Wi-Fi sniffer | Yes |
 | `BD-Linux` | Board with Linux: UART, SSH, power | Power supply | No |
 | `BD-Bench` | Board that is measured | Power supply, multimeter, Digilent, Saleae | No |
@@ -166,7 +167,7 @@ add_channels = ["IF-EQ-SUPPLY-PSU-1"]
   | :--- | :--- |
   | `add_channels` | What the instrument can do, such as `"IF-EQ-LOGIC-DIGILENT-{usb}"`. The server writes the USB ID for `{usb}`. A simulated one begins with `IF-MO-` |
   | `remove_channels` | Channels of the board that it no longer has, such as the JTAG of an ESP32-S3 whose USB port is the Wi-Fi sniffer |
-  | `only_ct` | The only tests that this firmware can run, such as `["CT-SNIFFER-*"]` |
+  | `only_ct` | The only tests that this firmware can run, such as `["CT-SNIFFER-*"]`, or a group with two words: `["CT-JTAG-PROFILE-*"]` |
   | `esptool` | Flash and reset with this chip through `serial`, instead of `openocd` |
 
 - **JTAG and UART of a board are never in `add_channels`.** They are channels of the board.

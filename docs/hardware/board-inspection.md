@@ -54,13 +54,13 @@ The camera shows **where** it is hot, not why. Measure the voltage and current t
 
 <!-- tests:THERMAL -->
 
-| CT_ID | What it checks | Fixture | mock | hil |
-|---|---|---|---|---|
-| `CT-THERMAL-001` | Take a thermal image of the board and check its range | - | **Yes** | Not yet |
-| `CT-THERMAL-002` | Check the temperature of each part of the board under load | - | **Yes** | Not yet |
-| `CT-THERMAL-003` | Find the places that are much warmer than the board | - | **Yes** | Not yet |
-| `CT-THERMAL-004` | Compare the board before and under load, and find what warms up | - | **Yes** | Not yet |
-| `CT-THERMAL-005` | Predict the final temperature of the processor from its warm-up | - | **Yes** | Not yet |
+| CT_ID | What it checks | Interface and Tool | Fixture | mock | hil |
+|---|---|---|---|---|---|
+| `CT-THERMAL-001` | Take a thermal image of the board and check its range | Thermal Camera | - | **Yes** | Not yet |
+| `CT-THERMAL-002` | Check the temperature of each part of the board under load | Thermal Camera | - | **Yes** | Not yet |
+| `CT-THERMAL-003` | Find the places that are much warmer than the board | Thermal Camera | - | **Yes** | Not yet |
+| `CT-THERMAL-004` | Compare the board before and under load, and find what warms up | Thermal Camera | - | **Yes** | Not yet |
+| `CT-THERMAL-005` | Predict the final temperature of the processor from its warm-up | Thermal Camera | - | **Yes** | Not yet |
 
 <!-- /tests:THERMAL -->
 

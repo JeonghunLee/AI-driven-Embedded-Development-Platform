@@ -187,7 +187,7 @@ def test_port_of_the_sniffer_is_never_the_uart_of_its_board(make, plug):  # noqa
     plug("1-3", "303a:4001", ["ttyUSB9"], product="wifisniffer")
     code, output = run("--example", "Server-JH", "--write")
     board = load_config().devices["BD-ESP32-S3"]
-    assert code == 0 and board.serial == "/dev/ttyUSB2" and board.esptool == "esp32s3" and board.openocd is None, output
+    assert code == 0 and board.serial == "/dev/ttyUSB2" and board.esptool is None and board.openocd, output  # a board with JTAG of its own
     assert 'serial = "/dev/ttyUSB2"' in output.split("Set these")[-1]
 
 

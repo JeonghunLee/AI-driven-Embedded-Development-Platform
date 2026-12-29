@@ -209,7 +209,7 @@ Then open **VS Code Remote (Linux server)**, a second window, with **Remote-SSH:
 
 | You want to use | Also needed |
 |---|---|
-| `PL-hello`, and tests with `mock` | Nothing more |
+| `PL-hello`, and tests with `mock` | Only the tools of the [Virtual Board](tools/virtual-board.md) |
 | A real ESP32 | The [ESP32 tools](tools/esp32.md#tools), and the board in `target_boards.toml` |
 | Builds in Docker | Docker, see [Docker Images](github-docker-setup.md#docker-images) |
 | An instrument, such as the Analog Discovery 2 | Its programs, and its file `test_equipments.<name>.toml` |

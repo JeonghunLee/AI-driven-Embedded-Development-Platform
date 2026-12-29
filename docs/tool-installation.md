@@ -88,7 +88,7 @@ Use the **Remote Tasks** in this order. The command in the last column does the 
     An example of a new server. Each part tells you what to do:
 
     ```text
-    54 of 61 are ready or not needed.
+    56 of 63 are ready or not needed.
 
     Automatic: the task "Remote Setup-2: Install Missing Tools" in VS Code Remote (Linux server), or lnxdev-cli config --check --install
       gdb ngspice kicad

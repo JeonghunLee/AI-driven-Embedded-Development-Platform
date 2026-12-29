@@ -9,12 +9,13 @@ from shutil import which
 from mcp.server.mcpserver.exceptions import ToolError
 
 from main_mcp.config import own_tool
-from sub_mcp.debug.elf import read_elf
+from sub_mcp.debug.elf import read_elf, section_address
 
 EM_XTENSA = 94
 FLASHER_ARGS = "flasher_args.json"  # written by idf.py build: every file of the firmware with its address
 SIZES = {f"{size}MB": size * 2**20 for size in (2, 4, 8, 16)}  # the flash chips that QEMU knows
-RUNNING = 0x3F400020 + 144  # SHA-256 of the ELF file, in the description of the firmware that runs
+DESCRIPTION, CHECKSUM = ".flash.appdesc", 144  # the description of the firmware that runs, and where the SHA-256 of its ELF file is in it
+DESCRIPTION_ESP32 = 0x3F400020  # without this section
 INSTALL = "Run lnxdev-cli install esp-idf on the server."
 
 
@@ -68,8 +69,19 @@ def name_of_firmware(firmware: Path, chip: str = "") -> str:
     return "".join(f"{line}\n" for line in lines)
 
 
+def running_address(firmware: Path) -> int:
+    """Return where the board keeps the checksum of the firmware that runs. Each chip and each build has it elsewhere, so the ELF file tells it."""
+    return (section_address(read_elf(firmware), DESCRIPTION) or DESCRIPTION_ESP32) + CHECKSUM
+
+
+def gdb_of(firmware: Path) -> str:
+    """Return the name of the GDB for the chip of this build: that of an ESP32 does not know the registers of an ESP32-S3."""
+    chip = "esp32s3" if name_of_firmware(firmware).startswith("Chip: esp32s3\n") else "esp32"
+    return f"xtensa-{chip}-elf-gdb"
+
+
 def same_firmware(firmware: Path, words: list[int]) -> bool:
-    """Compare a firmware file with the 8 words at RUNNING. The names of another build would be wrong."""
+    """Compare a firmware file with the 8 words at running_address. The names of another build would be wrong."""
     return b"".join(word.to_bytes(4, "little") for word in words) == hashlib.sha256(read_elf(firmware)).digest()
 
 

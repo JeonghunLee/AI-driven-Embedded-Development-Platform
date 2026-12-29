@@ -794,6 +794,7 @@ With `-c`, a run after the first one skips build, deploy, and flash:
 | `issues` | Lines of the logs that look like errors or warnings, errors first |
 | `log` | Path of the full log of a step, for example for the [Local LLM](local-llm.md) |
 | `run-001-log-uart.log` | What the board printed during the whole run (up to 2 MiB; if it was more, the first line says how much is missing), also while other steps ran. If the run failed and there are errors in it, the report has a step `diagnose.uart` |
+| `run-001-log-docker.log` | Each container of the run: when, its image, what it ran, and for a build also how long and how it ended. No file: the run has not used Docker |
 | **`diagnose.dmesg`**, `diagnose.dmesg-board` | First after a failure: what the kernel of the server and of the board has reported, see [Linux Analysis](../linux-analysis.md) |
 | `diagnose.proc-sys`, `diagnose.proc-sys-board` | Next: what is unusual in `/proc` and `/sys`, such as full memory or heat |
 | Crash | If a test fails and the virtual board has crashed, the crash dump is added |

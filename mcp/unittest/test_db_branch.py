@@ -896,13 +896,13 @@ def test_a_server_with_a_new_name_keeps_its_results(monkeypatch, tmp_path):
 
 def test_test_ids_have_one_tab_for_each_kind(monkeypatch):
     monkeypatch.syspath_prepend(str(Path(__file__).parents[2] / "scripts"))
-    from add_results import TEST_KINDS, test_tables
+    from add_results import TEST_KINDS, shown_group, test_tables
 
     from sub_mcp.boards.known_tests import read_tests
 
     tests = [test["test_id"] for test in read_tests(Path(__file__).parents[1] / "pytest")]
     known = {name for _, _, names in TEST_KINDS for name in names}
-    assert {test.split("-")[1] for test in tests} == known  # a new group needs a name on the page
+    assert {shown_group(test) for test in tests} == known  # a new group needs a name on the page
     text = "\n".join(test_tables([[test, "x", "Yes", "No: a"] for test in tests] + [["CT-NEW-001", "y", "Yes", "Yes"]]))
     assert all(text.count(f"| {test} |") == 1 for test in tests)
     assert '=== "Other"' in text and "| Serial connection | CT-UART-001 |" in text and "| **Other** | - | 1 | 1 | **1** |" in text and "#" not in text

@@ -53,8 +53,8 @@ flowchart LR
 | Build with ESP-IDF | **Passed** | **Passed** | **Passed** |
 | Flash | **Passed** | **Passed**, through USB-JTAG | **Passed**, through USB-UART |
 | USB-UART: start, text, and echo | **Passed** | **Passed** | **Passed** |
-| Breakpoint with GDB | **Passed** | **Passed** | Needs JTAG |
-| `CT-JTAG-001` to `CT-JTAG-004` | Only as `mock` | **Passed** | Needs JTAG |
+| Breakpoint with GDB | **Passed** | **Passed** | **Passed**, through its own USB port |
+| `CT-JTAG-001` to `CT-JTAG-004` | Only as `mock` | **Passed** | `002` to `004` **passed**, through its own USB port. `001` needs an FTDI adapter |
 | [USB-UART tests](../test-framework/test-interfaces.md#usb-uart-of-the-target-board) `CT-UART-002` and `003` | [With the firmware in QEMU](../pipeline/ci-cd-ct.md#find-a-mistake-of-the-firmware-without-a-board) | **Passed** | **Passed** |
 | `CT-UART-004` | Only as `mock` | **Passed** | Needs JTAG |
 | [Tests inside the firmware](#tests-inside-the-firmware) `CT-ESP32-001` to `008` | Only as `mock` | **Passed** | **Passed** |
@@ -111,13 +111,18 @@ An AI agent runs CI, CD, and CT with `run_pipeline("PL-ESP32-S3")`, after your a
 |---|---|---|---|
 | **A Wi-Fi sniffer** | With `test_equipments.wifi_sniffer.toml` | `esptool`, by itself | Both. The sniffer file takes the JTAG away |
 | **A target board, through UART** | Without it | `esptool = "esp32s3"` instead of `openocd` | `["IF-TA-UART-ESP32-S3"]` |
-| A target board, through its own JTAG | Without it | `openocd = "BD-ESP32-S3.cfg"`. **Not tried** yet | Both |
+| **A target board, through its own JTAG** | Without it | `openocd = "BD-ESP32-S3.cfg"` | Both |
 
 !!! warning "From the sniffer to JTAG: UART first"
     The sniffer uses the port USB itself (`303a:4001`), so there is no JTAG yet. Flash the test firmware through UART once. The port then has another number, `303a:1001`. In WSL, share this one once as administrator: `usbipd bind --busid <id>`.
 
 !!! success "Passed on the real board"
     `PL-ESP32-S3` passed on 2026-12-28 and 2026-12-30 on `Server-JH`, through UART: CI, CD, and ten `CT_ID`s, among them a crash and a hang on purpose. See [Pipeline Results](../tests/pipeline-results.md).
+
+    **Through its own JTAG** on 2026-12-30: `PL-ESP32-S3`, `CT-JTAG-002` to `CT-JTAG-004`, and `CT-UART-004`. The profiler of [`CT-JTAG-PROFILE-001`](../test-framework/profilers.md#profile_firmware) too: `busy` with 24.7%. `CT-JTAG-001` needs an FTDI chip.
+
+!!! warning "In WSL, a restart of the chip cuts its JTAG"
+    The debug probe is inside the chip, so it leaves the USB when the chip starts again, for example after `PL-ESP32-S3`. A Linux server finds it again by itself. In WSL, attach it again: `usbipd attach --wsl --busid <id>`.
 
 !!! info "The log is complete"
     esptool needs the serial port for itself. The server closes it, writes, opens it again, and only then lets the chip start. So the first line of the firmware is in the log.

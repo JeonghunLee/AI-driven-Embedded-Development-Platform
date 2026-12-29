@@ -9,7 +9,7 @@ from profilers import Iperf
 
 
 @pytest.mark.ct(
-    test_id="CT-PROFILE-007",
+    test_id="CT-PROFILE-IPERF3-001",
     category="timing",
     profiler="iperf3",
     fixture_mode="mock",
@@ -25,7 +25,7 @@ def test_tcp(iperf: Iperf, ct_result: CTResultRecorder) -> None:
 
 
 @pytest.mark.ct(
-    test_id="CT-PROFILE-008",
+    test_id="CT-PROFILE-IPERF3-002",
     category="communication",
     profiler="iperf3",
     fixture_mode="mock",

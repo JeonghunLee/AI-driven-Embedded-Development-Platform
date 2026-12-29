@@ -54,7 +54,7 @@ def missing() -> list[str]:
     found += [f"docs/tools/pipeline-runner.md: the pipeline {path.stem} is missing" for path in sorted((ROOT / "mcp/pipeline_runner").glob("*/*.toml"))
               if path.stem == path.parent.name and not re.search(rf"^\| \**`{path.stem}`\** \|", pipelines, re.MULTILINE)]
     source = "".join(path.read_text(encoding="utf-8") for path in (ROOT / "mcp/pytest/test_cases").rglob("*.py"))
-    tests = Counter(name.split("-")[1] for name in set(re.findall(r'test_id="((?:CT|DV)-[A-Z0-9]+-\d+)"', source)))
+    tests = Counter(name.split("-")[1] for name in set(re.findall(r'test_id="((?:CT|DV)-[A-Z0-9]+(?:-[A-Z][A-Z0-9]*)?-\d+)"', source)))
     for path in sorted(pages_of_the_site()):
         for number, line in enumerate(read(path).split("\n"), 1):
             for group, count in re.findall(r"`(?:CT|DV)-([A-Z0-9]+)-\*`.*?\b\d+ of (\d+) (?:tests|passed)", line):
@@ -144,13 +144,13 @@ def specification() -> list[str]:
 def ids_and_counts() -> list[str]:
     """Return the IDs in the documents that do not exist, and a wrong number of MCP tools."""
     tests = "".join(read(path) for path in (ROOT / "mcp/pytest").rglob("*.py"))
-    known = set(re.findall(r"\b(?:(?:CT|DV)-[A-Z0-9]+|FIXTURE)-\d{3}\b", tests)) | set(tomllib.loads(read("mcp/pipeline_runner/ci_cd_ids.toml")))
+    known = set(re.findall(r"\b(?:(?:CT|DV)-[A-Z0-9]+(?:-[A-Z][A-Z0-9]*)?|FIXTURE)-\d{3}\b", tests)) | set(tomllib.loads(read("mcp/pipeline_runner/ci_cd_ids.toml")))
     found = []
     for path in sorted([*ROOT.glob("*.md"), *pages_of_the_site()]):
         for number, line in enumerate(read(path).split("\n"), 1):
             if "Planned" in line or "are not used" in line or re.match(r"\| `CT-.*`DV-", line):  # not written yet, removed, or the old name of a test
                 continue
-            wrong = set(re.findall(r"\b(?:(?:CT|DV|CI|CD)-[A-Z0-9]+|FIXTURE)-\d{3}\b", line)) - known
+            wrong = set(re.findall(r"\b(?:(?:CT|DV|CI|CD)-[A-Z0-9]+(?:-[A-Z][A-Z0-9]*)?|FIXTURE)-\d{3}\b", line)) - known
             found += [f"{path.relative_to(ROOT).as_posix()}:{number}: {name} does not exist" for name in sorted(wrong) if name.split("-")[1] not in ("APP", "NAME")]  # examples
     page = read("docs/tools/overview.md")
     rows = Counter(re.findall(r"^\| \**([\w ]+?)\** \| `[a-z_]+` \|", page, re.MULTILINE))
@@ -261,7 +261,7 @@ def steps_of_the_pipelines() -> list[str]:
         text = re.sub(r"^\s*#.*$", "", script.read_text(encoding="utf-8"), flags=re.MULTILINE)
         rows = re.findall(r"^\| `([\w-]+)` \|", page := read(script.parent / "README.md"), re.MULTILINE)
         steps = re.findall(r"^\s*(?:step|look) +([a-z][\w-]*)", text, re.MULTILINE)
-        ids = set(re.findall(r"\b(?:CI|CD|CT|DV)-[A-Z0-9]+-(?:\d+|\*)", text))
+        ids = set(re.findall(r"\b(?:CI|CD|CT|DV)-[A-Z0-9]+(?:-[A-Z][A-Z0-9]*)?-(?:\d+|\*)", text))
         board = tomllib.loads(script.with_suffix(".toml").read_text(encoding="utf-8")).get("device")
         where = script.parent.relative_to(ROOT).as_posix() + "/README.md:"
         found += [f"{where} the steps are {', '.join(steps)}"] if rows != steps else []

@@ -53,6 +53,7 @@ class Record:
     def __init__(self) -> None:
         self._start, self._lock = time.monotonic(), threading.Lock()
         self.actions, self._serial = Lines(), Lines()
+        self.reports: list[tuple[str, list[str]]] = []  # what each Linux tool has found
         self._open: tuple[float, float, str, bytearray] | None = None  # first and last time, direction, and bytes of the line that is not ready yet
 
     def seconds(self) -> float:
@@ -105,6 +106,12 @@ def note(text: str) -> None:
     """Write one line into the log of the running test."""
     if _now:
         _now.action(text)
+
+
+def tool_report(tool: str, lines: list[str]) -> None:
+    """Write what a Linux tool has found into the log of the running test, complete and in its own words."""
+    if _now and lines:
+        _now.reports.append((tool, lines[:ENDS]))
 
 
 def note_silence() -> None:
