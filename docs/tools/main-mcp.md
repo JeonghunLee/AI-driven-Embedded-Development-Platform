@@ -84,7 +84,7 @@ What works today:
     | Term | Meaning |
     |---|---|
     | **[Status](#status-channel-and-phase)** | The state of a Sub MCP: `idle`, `used`, `busy`, or `error` |
-    | **[Channel](#status-channel-and-phase)** | One thing that only one job can use, such as a UART, a JTAG, or a `CI_ID` |
+    | **[Channel](#status-channel-and-phase)** | A resource that only one job can use at a time: a device, e.g. a USB channel with a UART or a JTAG, or a build (`CI_ID`) |
     | **[Phase](#status-channel-and-phase)** | The state of a channel: `idle`, `busy`, `new`, or `missing` |
     | **Waiting line** | The [queue of the Main MCP](queue-management.md#queue-of-the-main-mcp): one line for all jobs that wait for a channel, each with its `RUN_ID`, its IDs, its channels, and its predicted start |
     | **Queue of the local LLM** | Texts for the model, one after another, see [Queue of the Local LLM](queue-management.md#queue-of-the-local-llm) |

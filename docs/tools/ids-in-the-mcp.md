@@ -119,7 +119,7 @@ These are **no IDs**. They change all the time, and each Sub MCP reports them to
 | Word | What it is | Values | Where it is used |
 |---|---|---|---|
 | **Status** | The state of a **Sub MCP**, and of the Main MCP | `idle`, `used`, `busy`, `error` | `get_mcp_status`, `lnxdev-cli status`: the first word of each entry |
-| **Channel** | **One thing that only one job can use**: a UART, a JTAG, an instrument, a `CI_ID`, or a `CD_ID` | A name, such as `IF-TA-UART-ESP32-0403:6010-B` | `channels` of `get_pipelines` and `get_mcp_status`, `lock_device`, the table Environment of each result |
+| **Channel** | **A resource that only one job can use at a time**: a device, e.g. a USB channel with a UART, a JTAG, or an instrument, or a build (`CI_ID`) or a flash (`CD_ID`) | A name, such as `IF-TA-UART-ESP32-0403:6010-B` | `channels` of `get_pipelines` and `get_mcp_status`, `lock_device`, the table Environment of each result |
 | **Phase** | The state of a **channel** | `idle`, `busy`, `new`, `missing` | The lines `- busy:` or `- idle:` below a Sub MCP |
 
 ### Rules for the Name of a Channel
