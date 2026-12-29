@@ -183,6 +183,9 @@ def test_record_of_a_test(monkeypatch):
         def fail(self):
             raise ValueError("no answer")
 
+    silent = test_record.begin()
+    test_record.note_silence()
+    assert "the board has printed nothing" in list(silent.actions)[-1]
     record, part = test_record.begin(), Part()
     port = test_record.LoggedPort(Port())
     with test_record.watched(part):

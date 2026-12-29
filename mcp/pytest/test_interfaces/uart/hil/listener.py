@@ -5,7 +5,7 @@ from __future__ import annotations
 import threading
 
 from test_equipments.settings import board_with
-from test_record import note
+from test_record import note, note_silence
 
 from .hil_board_uart import HILBoardUART
 
@@ -40,4 +40,5 @@ class Listener:
         self._stop.set()
         if self._thread:
             self._thread.join()
+            note_silence()
         self._uart.disconnect()

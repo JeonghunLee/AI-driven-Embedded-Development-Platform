@@ -107,6 +107,12 @@ def note(text: str) -> None:
         _now.action(text)
 
 
+def note_silence() -> None:
+    """Tell it if nothing came through the serial port, so that nobody takes the log for incomplete."""
+    if _now and not _now.serial_lines():
+        _now.action("serial log: the port was open, and the board has printed nothing during this test")
+
+
 def dialog(name: str, run: Callable[..., str]) -> Callable[..., str]:
     """Write each command to a program, such as OpenOCD, and its answer into the log of the test."""
 

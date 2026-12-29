@@ -161,7 +161,25 @@ slowest_stop_ms = 114.7
 | Part | What it shows |
 |---|---|
 | **What happened** | Each call of an interface, instrument, or tool with its answer and its time, the commands to OpenOCD, and the programs that were started. A long list keeps its first and its last 300 lines |
-| **Serial log** | Everything that went through the serial port: text as text, other bytes as hexadecimal numbers. A test through JTAG listens to the UART meanwhile |
+| **Serial log** | Everything that went through the serial port: text as text, other bytes as hexadecimal numbers. A test through JTAG listens to the UART meanwhile. If the board has printed nothing, the log says so |
+
+!!! abstract "JSON is the summary, the log has the details"
+    | Question | Where |
+    |---|---|
+    | **Passed or failed, how long, which values?** | `.json`, and `report.json` for all repetitions |
+    | **Why, and in which order?** | `.log`: each action with its time, and what the board has printed |
+
+    The server deletes no results by itself, so a run can still be analyzed later: `get_job_log` finds it by its `RUN_ID`.
+
+??? tip "Something takes long: where is the time?"
+    | Step | Look at |
+    |---|---|
+    | **1. Which step?** | `seconds` of each step in `run-001-report.json`, and `sec_pause_in_run`, a pause that is wanted |
+    | **2. Which test?** | The first line of `run-001-test-<CT_ID>.log`: `PASS after 0.539 s` |
+    | **3. Which action?** | **What happened** in this log: the time of each call is behind it, such as `HILProcessor.halt()  (103.1 ms)` |
+    | 4. Was it only waiting? | `lnxdev-cli status`, while it runs: the waiting line names the `RUN_ID` that is in the way |
+
+    A first ESP-IDF build compiles about 1000 files and takes more than a minute. The next one compiles only what has changed.
 
 ??? note "What is not in it"
     What the Wi-Fi sniffer and Wireshark have received, because it has addresses of other devices: only how much it was. Serial numbers of instruments are hidden. When a program of its own uses the port, such as the C program of `CT-TOOL-003`, the bytes are not seen.
