@@ -4,7 +4,7 @@
 
 !!! abstract "Workspace Structure"
     The folders on the development server: your project, everything that automates the boards, and the results. What is where, who fills it, and what to back up.
-    [Check Workspace](workspace.md) · [Development Servers](development-servers.md) · [Configuration](specification/configuration.md)
+    [Check Workspace](check-workspace.md) · [Development Servers](development-servers.md) · [Configuration](specification/configuration.md)
 
 ## Structure and Roles
 
@@ -96,7 +96,7 @@ Each target has its own firmware or application, so each one is a project of its
 | Can two projects be built at the same time? | **Yes.** Only builds in the same project wait for each other |
 | To which project does a `BUG_ID` belong? | To the one that the failed job has built. An agent can name another one with `project` of `report_bug` |
 | Where are the results? | Still in `result/<BOARD_ID>/`: they belong to the board, and name the commit of the source |
-| Is `patch/` in Git? | Not by itself: it is not in the repositories of the projects. The [commit message](code-modification/patch.md#where-it-is-kept) names the `PATCH_ID` |
+| Is `patch/` in Git? | Not by itself: it is not in the repositories of the projects. The [commit message](code-modification/patch-management.md#where-it-is-kept) names the `PATCH_ID` |
 | Can one project be for several boards? | **Yes**, such as `esp32`: each board has a `CI_ID` with a build folder of its own |
 | Which name is not possible? | `patch` |
 
@@ -220,7 +220,7 @@ lnxdev-cli config --check                          # is it connected?
     The examples with **No** are correct settings, but nobody has run them with a real board yet. Check the voltage limits and the texts of your firmware first.
 
 !!! abstract "Example or saved settings?"
-    An example is for a **new** kind of server. To bring back a server that you had before, take its [saved settings](tests/remote-server.md#saved-settings).
+    An example is for a **new** kind of server. To bring back a server that you had before, take its [saved settings](tests/all-servers.md#saved-settings).
 
 ### Skill for the Settings
 
@@ -238,7 +238,7 @@ Claude Code and Codex know **how to make the settings files** from a skill: a fi
 
 ### Automate a Board
 
-Everything that belongs to a board has **the same name** after its [two letters](ids.md#all-ids), for example the board `BD-ESP32` and its pipeline `PL-ESP32`. So you see at once what belongs together, and a new board is a copy with another name.
+Everything that belongs to a board has **the same name** after its [two letters](id-structure.md#all-ids), for example the board `BD-ESP32` and its pipeline `PL-ESP32`. So you see at once what belongs together, and a new board is a copy with another name.
 
 !!! info "Where the name is set"
     You choose the name in **one place**: the entry in `mcp/configs/devices.toml`. The others only refer to it:
@@ -285,8 +285,8 @@ Everything that belongs to a board has **the same name** after its [two letters]
 | 3 | UART, SSH, GDB, and power of the board | `[devices.BD-<name>]` in `mcp/configs/devices.toml`, see [Device Locks](tools/device-locks.md#register-devices) |
 | 4 | Debug probe: an [OpenOCD configuration](tools/serial-and-gdb.md#openocd) | `mcp/configs/BD-<name>.cfg`, and `openocd = "BD-<name>.cfg"` in `devices.toml` |
 | 5 | Instruments, and their combination with interfaces | `mcp/pytest/test_equipments/`, `mcp/pytest/fixtures/` |
-| **6** | **Build, flash, and test** | `mcp/pipeline_runner/PL-<name>/`, with `PL-<name>.toml` and `PL-<name>.sh`, see [Pipeline Runner](tools/pipeline.md#configure) |
-| 7 | Tests in Python, if texts and limits are not enough | `mcp/pytest/test_cases/`, see [Pytest](pytest_framework.md) and [Fixtures](test-framework/fixtures.md#add-your-own) |
+| **6** | **Build, flash, and test** | `mcp/pipeline_runner/PL-<name>/`, with `PL-<name>.toml` and `PL-<name>.sh`, see [Pipeline Runner](tools/pipeline-runner.md#configure) |
+| 7 | Tests in Python, if texts and limits are not enough | `mcp/pytest/test_cases/`, see [Pytest](pytest-framework.md) and [Fixtures](test-framework/fixtures.md#add-your-own) |
 | 8 | Run it and read the report | `run_pipeline("PL-<name>")`, then `result/<BOARD_ID>/<RUN_ID>/` |
 
 The log of its Target Board MCP is in `mcp/sub_mcp/boards/BD-<name>/`.
@@ -354,7 +354,7 @@ There are two groups:
 
 | Group | Who starts it | Do you type it? |
 |---|---|---|
-| **[Commands](specification/cli.md#one-command)** | You, an AI agent, `cron`, or `systemd` | Yes |
+| **[Commands](specification/cli-commands.md#one-command)** | You, an AI agent, `cron`, or `systemd` | Yes |
 | [Sub MCPs](#sub-mcps) | The Main MCP | No, you only see it in `ps` and `htop` |
 
 !!! tip "One name for one program"

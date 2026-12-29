@@ -1,9 +1,9 @@
 # Issue Labels
 
-All labels of the [GitHub Issue-driven Workflow](repeat-tests.md) in one place.
+All labels of the [GitHub Issue-driven Workflow](github-issue-driven-workflow.md) in one place.
 
 !!! success "You add no label yourself"
-    Fill in a [form](repeat-tests.md#five-forms). GitHub makes the labels from your answers, and the server changes them while it works. You only read the title and the comments.
+    Fill in a [form](github-issue-driven-workflow.md#five-forms). GitHub makes the labels from your answers, and the server changes them while it works. You only read the title and the comments.
 
 !!! info "Terms"
     | Term | Meaning |
@@ -52,7 +52,7 @@ flowchart LR
 
 <br/>
 
-The name of the label is the [term](../ids.md) that is used everywhere else.
+The name of the label is the [term](../id-structure.md) that is used everywhere else.
 
 | Label | Example | Form | Runs |
 |---|---|---|---|
@@ -77,7 +77,7 @@ The name of the label is the [term](../ids.md) that is used everywhere else.
 | <span class="nowrap">`mode:`</span> | `mode:mock` without hardware, `mode:hil` with real hardware. `mode:hil` needs `hil = true` in `[issues]` | `mock` |
 | <span class="nowrap">`repeat:`</span> | `repeat:10`: number of runs, up to `most_repeats` in `[issues]` | `repeat` in `[issues]`; for a bug or a patch, as often as before |
 | <span class="nowrap">`interval:`</span> | `interval:5`: seconds between two runs, up to 60 | `sec_run_interval` of the pipeline, else no pause |
-| <span class="nowrap">`server:`</span> | `server:Server-JH`: only [this server](../tests/remote-server.md) takes the issue | The first server that sees it takes it |
+| <span class="nowrap">`server:`</span> | `server:Server-JH`: only [this server](../tests/all-servers.md) takes the issue | The first server that sees it takes it |
 
 ## State
 
@@ -119,7 +119,7 @@ To run a request again, add `test:start`. The earlier result label is then remov
 
 <br/>
 
-`ct-request`, `pl-request`, `ci-cd-request`, `hw-request`, and `pt-request` say which form was used. They start nothing, and are there for the [search](repeat-tests.md#find-a-request).
+`ct-request`, `pl-request`, `ci-cd-request`, `hw-request`, and `pt-request` say which form was used. They start nothing, and are there for the [search](github-issue-driven-workflow.md#find-a-request).
 
 ## Which Labels to Create
 
@@ -148,4 +148,4 @@ The labels were renamed. Old issues show the new names, because GitHub renames a
 | `needs-agent` | `test:failed` |
 
 !!! success "Next"
-    Ask for a test: [GitHub Issue-driven Workflow](repeat-tests.md).
+    Ask for a test: [GitHub Issue-driven Workflow](github-issue-driven-workflow.md).

@@ -4,7 +4,7 @@
 
 !!! abstract "System Specification"
     The exact names and formats of this server: what you can **start**, what you can **set**, what you can **ask for** in a GitHub issue, and what comes **out**. The other pages explain how to use them; these pages are for looking something up.
-    [MCP Architecture](../tools/main-mcp.md) · [ID Structure](../ids.md) · [MCP Tools](../tools/overview.md)
+    [MCP Architecture](../tools/main-mcp.md) · [ID Structure](../id-structure.md) · [MCP Tools](../tools/overview.md)
 
 ```mermaid
 flowchart LR
@@ -43,15 +43,15 @@ flowchart LR
 
 | Page | Answers | Look here when |
 |---|---|---|
-| **[CLI Commands](cli.md)** | Which commands exist, with which options and exit codes? | You write a script, or use `cron` or GitHub Actions |
+| **[CLI Commands](cli-commands.md)** | Which commands exist, with which options and exit codes? | You write a script, or use `cron` or GitHub Actions |
 | **[Configuration](configuration.md)** | Which file has which setting, and which one is secret? | You add a board, an instrument, or a permission |
-| **[GitHub Issue Forms](issue-forms.md)** | Which fields does a form have, and which labels do they become? | You write an issue without the form, or a program that does |
-| **[Result Data Format](result-format.md)** | Which files does a job write, and what does each field mean? | You read results with a program |
+| **[GitHub Issue Forms](github-issue-forms.md)** | Which fields does a form have, and which labels do they become? | You write an issue without the form, or a program that does |
+| **[Result Data Format](result-data-format.md)** | Which files does a job write, and what does each field mean? | You read results with a program |
 
 !!! note "Specified on other pages"
     | What | Page |
     |---|---|
-    | Every ID and its form | [ID Structure](../ids.md) |
+    | Every ID and its form | [ID Structure](../id-structure.md) |
     | Every MCP tool | [MCP Tools](../tools/overview.md) |
     | Every folder on the server | [Workspace Structure](../workspace-structure.md) |
 
@@ -72,4 +72,4 @@ The same job, a test of the UART that is repeated 10 times, as each page describ
     Scripts, issues, and AI agents depend on them. CI compares the commands, the settings, and the tools on these pages with the source, so a name that has changed is noticed.
 
 !!! success "Next"
-    Start with the [CLI Commands](cli.md).
+    Start with the [CLI Commands](cli-commands.md).

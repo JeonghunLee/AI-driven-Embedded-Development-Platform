@@ -43,8 +43,11 @@ Content…
 
 | Rule | Correct | Wrong |
 |---|---|---|
+| The menu, the title, and the file have the same name. A short name in brackets is also right for the file | `- Install Tools: install-tools.md` with `# Install Tools`; `ci.md` for `Continuous Integration (CI)` | `mcp-server.md` for `Setup Linux Server` |
+| Keep **On this page** short: about ten headings. Split a longer page, and use tabs for things of the same kind | [`vs-code-tasks.md`](docs/vs-code-tasks.md) is a page of its own | 24 headings on one page |
+| After renaming a file, add its old name to `scripts/old_addresses.py`, so that old links still work | `"github-setup": "setup-github"` | - |
 | Never write numbers in headings; the site numbers them | `## Tasks` | `## 1. Tasks` |
-| Link to anchors without a number | `mcp-server.md#install` | `mcp-server.md#1-install` |
+| Link to anchors without a number | `setup-linux-server.md#install` | `setup-linux-server.md#1-install` |
 | Do not rename a heading that other pages link to without updating those links | `#connect-an-agent`, `#lock-rules` | — |
 | Avoid two identical headings on one page; their anchors collide | `### Install QEMU`, `### Install Python` | `### Install` twice |
 
@@ -277,7 +280,7 @@ flowchart TD
 
 | Rule | Example |
 |---|---|
-| Use relative links to `.md` files | `[Setup Linux Server](../mcp-server.md)` |
+| Use relative links to `.md` files | `[Setup Linux Server](../setup-linux-server.md)` |
 | Getting Started explains setup; MCP explains use. Link each to the other | `[MCP Overview](tools/overview.md)` |
 | Reuse README content by section instead of copying it | `--8<-- "README.md:transport"` |
 | Keep the `<!-- --8<-- [start:…] -->` and `[end:…]` markers in `README.md` | `architecture`, `transport`, `roles` |

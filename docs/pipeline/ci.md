@@ -3,7 +3,7 @@
 <br/>
 
 !!! abstract "Continuous Integration (CI)"
-    Builds and verifies the source after each change, before it is integrated into `main`. **No board is needed.** Its name is a [`CI_ID`](../ids.md#all-ids).
+    Builds and verifies the source after each change, before it is integrated into `main`. **No board is needed.** Its name is a [`CI_ID`](../id-structure.md#all-ids).
     [Overview](overview.md) · [CD](cd.md) · [Toolchains](../toolchains.md)
 
 ```mermaid
@@ -55,7 +55,7 @@ flowchart LR
 | **Is memory used rightly?** | `step memory --with memcheck build/test_ring` | Leaks, and access outside the memory |
 | **Do threads disturb each other?** | `step threads --with helgrind build/test_ring` | Data that is used without a lock |
 
-Ready examples: `PL-Firmware-Size`, and `PL-C-Check` with all of them, see [Pipeline Runner](../tools/pipeline.md#configure).
+Ready examples: `PL-Firmware-Size`, and `PL-C-Check` with all of them, see [Pipeline Runner](../tools/pipeline-runner.md#configure).
 
 ## Define a CI_ID
 
@@ -89,7 +89,7 @@ firmware = "hello.elf"
 
 | Setting | Meaning | Default |
 |---|---|---|
-| **`steps`** | What it does, in this order. Each one is written as after `step` in a [script](../tools/pipeline.md#steps), but without a shell | Needed |
+| **`steps`** | What it does, in this order. Each one is written as after `step` in a [script](../tools/pipeline-runner.md#steps), but without a shell | Needed |
 | **`firmware`** | The file that CD flashes | None, for a program of Linux |
 | `keep` | Other files that CD needs, such as `"build/*.bin"` | None. One of `firmware` and `keep` is needed |
 | `directory` | Where the source is | `directory` in `pipeline_runner.toml` |
@@ -142,7 +142,7 @@ They are easily mixed up:
 |---|---|---|
 | **Checks** | Your firmware | The source of the MCP server |
 | **Runs on** | The Linux development server | A computer of GitHub |
-| **Started by** | An agent or a [GitHub issue](../tools/repeat-tests.md) | Every push to GitHub |
+| **Started by** | An agent or a [GitHub issue](../tools/github-issue-driven-workflow.md) | Every push to GitHub |
 | **With pytest** | Only if you add unit tests | **Yes**, all tests of `mcp/unittest/` |
 | **Real board** | Follows in CD and CT | **Never**: GitHub has none |
 

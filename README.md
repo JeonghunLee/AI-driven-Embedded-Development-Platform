@@ -576,7 +576,7 @@ GitHub adds these folders to the pages of the latest tag when it builds the site
 | Build | What your project uses, such as GCC, Make, CMake, Ninja |
 | Cross Compilation | GCC for ARM / ESP-IDF for the ESP32 |
 | Debug | GDB / OpenOCD |
-| Profiling | perf / Valgrind / strace / gprof / uftrace, see [Profilers](https://jeonghunlee.github.io/AI-driven-Embedded-Development-Platform/test-framework/profiler.html) |
+| Profiling | perf / Valgrind / strace / gprof / uftrace, see [Profilers](https://jeonghunlee.github.io/AI-driven-Embedded-Development-Platform/test-framework/profilers.html) |
 | Simulation | QEMU / Icarus Verilog / ngspice |
 | Circuit Board | KiCad / Gerbv / FastHenry / FastCap / openEMS / GNU Radio / Xyce |
 | Test Framework | pytest / cocotb |
@@ -726,7 +726,7 @@ Embedded Target / Test Equipment
 | **FTDI adapter** | UART, JTAG, SPI, I2C, MDIO, GPIO, and FIFO, one for each channel | **Yes**, UART and JTAG of an ESP32 |
 | SPI, I2C, GPIO | Chips and pins of the board, through an FTDI adapter | No, only `mock`; the loopback inside the FTDI chip **works** |
 | MDIO | Ethernet PHY of the board: number, link, and speed | No, only `mock` |
-| FIFO | **[FTDI Extension](https://jeonghunlee.github.io/AI-driven-Embedded-Development-Platform/test-framework/test-interface.html#ftdi-extension-fifo-and-fpga)**: an FPGA with your own logic, as a new interface or instrument | No, only `mock` |
+| FIFO | **[FTDI Extension](https://jeonghunlee.github.io/AI-driven-Embedded-Development-Platform/test-framework/test-interfaces.html#ftdi-extension-fifo-and-fpga)**: an FPGA with your own logic, as a new interface or instrument | No, only `mock` |
 | SCPI | Power supply and multimeter | No |
 | Digilent WaveForms SDK | Oscilloscope, logic analyzer, waveform generator | **Yes**, its inputs and its digital pins; the tests with wires only with `mock` |
 | Saleae Logic 2 Automation API | Logic analyzer | No |

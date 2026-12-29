@@ -132,8 +132,8 @@ def test_logs_are_files_on_the_branch(remote, tmp_path, monkeypatch):
     clone.mkdir()
     git("init", "--quiet", folder=clone)
     git("remote", "add", "origin", str(remote), folder=clone)
-    (clone / "mkdocs.yml").write_text("repo_url: https://github.com/owner/name\nnav:\n      - Results by Server:\n          - All Servers: tests/remote-server.md\n")
-    for name in ("index.md", "ci-cd-results.md", "pytest-results.md", "pipeline-results.md", "patch-results.md", "hardware-results.md", "remote-server.md"):
+    (clone / "mkdocs.yml").write_text("repo_url: https://github.com/owner/name\nnav:\n      - Results by Server:\n          - All Servers: tests/all-servers.md\n")
+    for name in ("index.md", "ci-cd-results.md", "ct-results.md", "pipeline-results.md", "patch-results.md", "hardware-results.md", "all-servers.md"):
         (tmp_path / name).write_text("<!-- recent-table -->")
     script = Path(__file__).parents[2] / "scripts" / "add_results.py"
     subprocess.run([sys.executable, str(script), "--index", str(tmp_path / "index.md")], cwd=clone, check=True)
@@ -264,12 +264,12 @@ def test_results_in_the_documentation(remote, tmp_path, monkeypatch):
     git("init", "--quiet", folder=clone)
     git("remote", "add", "origin", str(remote), folder=clone)
     index = tmp_path / "index.md"
-    for name in ("index.md", "ci-cd-results.md", "pytest-results.md", "pipeline-results.md", "patch-results.md", "hardware-results.md", "remote-server.md"):
+    for name in ("index.md", "ci-cd-results.md", "ct-results.md", "pipeline-results.md", "patch-results.md", "hardware-results.md", "all-servers.md"):
         (tmp_path / name).write_text("# Test Results\n\n<!-- issue-continuous-table -->\n<!-- issue-table -->\n## Local\n<!-- db-list -->\n<!-- server-list -->\n### Continuous\n<!-- continuous-table -->\n### Recent\n<!-- recent-table -->\n")
     script = Path(__file__).parents[2] / "scripts" / "add_results.py"
-    (clone / "mkdocs.yml").write_text("repo_url: https://github.com/owner/name\nnav:\n      - Results by Server:\n          - All Servers: tests/remote-server.md\n      - Next: a.md\n")
+    (clone / "mkdocs.yml").write_text("repo_url: https://github.com/owner/name\nnav:\n      - Results by Server:\n          - All Servers: tests/all-servers.md\n      - Next: a.md\n")
     subprocess.run([sys.executable, str(script), "--index", str(index)], cwd=clone, check=True)
-    menu = "          - All Servers: tests/remote-server.md\n          - server-a: tests/server-a/server.md\n      - Next: a.md\n"
+    menu = "          - All Servers: tests/all-servers.md\n          - server-a: tests/server-a/server.md\n      - Next: a.md\n"
     assert (clone / "mkdocs.yml").read_text().endswith(menu)
     assert (clone / "docs/tests/index.md").read_text().startswith("# Test Results")  # it only leads to the other pages
     page = (clone / "docs/tests/pipeline-results.md").read_text()
@@ -284,25 +284,25 @@ def test_results_in_the_documentation(remote, tmp_path, monkeypatch):
     assert f"| none | **[PL-hello](server-a/{names[0]}.md)** | mock | **passed** | **1** | [db_result_0" in continuous and f"{names[1]}.md" not in continuous
     assert f"| none | **[PL-hello](server-a/{names[1]}.md)** | mock | **failed** | **1** | [db_result_0" in issues  # each has its own statistics
     assert f"| none | [PL-hello](server-a/{names[0]}.md) |" in recent
-    assert "| [db_result_00](remote-server.md#manage-servers) |" in recent
+    assert "| [db_result_00](all-servers.md#manage-servers) |" in recent
     assert "| GitHub Issue | [#12](" in (clone / f"docs/tests/server-a/{names[1]}.md").read_text()
-    assert "no results of GitHub issues yet" in (clone / "docs/tests/pytest-results.md").read_text()
-    assert "no results yet" in (clone / "docs/tests/pytest-results.md").read_text()
-    page = (clone / "docs/tests/remote-server.md").read_text()
+    assert "no results of GitHub issues yet" in (clone / "docs/tests/ct-results.md").read_text()
+    assert "no results yet" in (clone / "docs/tests/ct-results.md").read_text()
+    page = (clone / "docs/tests/all-servers.md").read_text()
     assert page.count("**[server-a](server-a/server.md)** | 2 |") == 1 and "| **server-a** | [db_result_00](https://github.com/owner/name/tree/db_result_00)<br/>[db_result_01](" in page  # one row, although both branches describe it
     page = (clone / "docs/tests/server-a/server.md").read_text()
-    titles = ["Results", "Operating System", "Settings", "Setup Target Board", "Setup Equipment", "Setup Interface", "Supported CT_IDs and DV_IDs"]
-    assert re.findall(r"^## (.+)$", page, re.MULTILINE)[:7] == titles
+    titles = ["Results", "Operating System", "Settings", "Setup Target Board", "Setup Equipment", "Supported CT_IDs and DV_IDs"]
+    assert re.findall(r"^## (.+)$", page, re.MULTILINE)[:6] == titles
     assert "## Installed Programs" in page and "## Latest Results" not in page
     tabs = re.findall(r'^=== "(.+)"$', page, re.MULTILINE)
     assert tabs == ["Pipeline Results", "CI/CD Results", "CT Results", "Patch Results", "Hardware Results"]
     first = page.split('=== "CI/CD Results"')[0]
-    assert f" | none | [PL-hello](../server-a/{names[1]}.md) | [CI-APP-001](../server-a/{names[1]}.md), [CD-APP-001](../server-a/{names[1]}.md) | - |" in first and "    All servers: [Pipeline Results](../pipeline-results.md)" in first
-    assert "[db_result_01](../remote-server.md#manage-servers) |" in first and "<br/>[#12](https://github.com/owner/name/issues/12) | none |" in first
+    assert "**1 jobs**" not in first and "**2 jobs**: 1 passed, 1 failed." in first and "    All jobs, with their logs: [Pipeline Results](../pipeline-results.md)" in first
+    assert f" | **[PL-hello](../server-a/{names[1]}.md)** | mock | **failed** | **2** |" in first and "db_result_0" not in first  # one row for each ID, and no jobs
     for name, other in (names, names[::-1]):
         text = (clone / f"docs/tests/server-a/{name}.md").read_text()
         assert text.split("\n")[2].startswith("Go Back to all [Pipeline Results](../pipeline-results.md) or to the [Execution Results Index](../index.md)")
-        assert f"](../server-a/{other}.md)<br/>" in text and "](../remote-server.md#manage-servers) |" in text and text.count("this page") == 1
+        assert f"](../server-a/{other}.md)<br/>" in text and "](../all-servers.md#manage-servers) |" in text and text.count("this page") == 1
         assert (clone / f"docs/tests/server-a/{name}/run-001-wave_1.svg").exists()
 
 
@@ -320,7 +320,7 @@ def test_ci_cd_results_have_their_own_page(remote, tmp_path, monkeypatch):
     git("init", "--quiet", folder=clone)
     git("remote", "add", "origin", str(remote), folder=clone)
     (clone / "mkdocs.yml").write_text("repo_url: https://github.com/owner/name\n\n")
-    for name in ("index.md", "ci-cd-results.md", "pytest-results.md", "pipeline-results.md", "patch-results.md", "hardware-results.md", "remote-server.md"):
+    for name in ("index.md", "ci-cd-results.md", "ct-results.md", "pipeline-results.md", "patch-results.md", "hardware-results.md", "all-servers.md"):
         (tmp_path / name).write_text("<!-- issue-continuous-table -->\n<!-- issue-table -->\n## Local\n<!-- db-list -->\n<!-- server-list -->\n## State\n<!-- continuous-table -->\n## Recent\n<!-- recent-table -->\n")
     script = Path(__file__).parents[2] / "scripts" / "add_results.py"
     subprocess.run([sys.executable, str(script), "--index", str(tmp_path / "index.md")], cwd=clone, check=True)
@@ -330,11 +330,11 @@ def test_ci_cd_results_have_their_own_page(remote, tmp_path, monkeypatch):
     assert "**Jobs of GitHub issues: 1**, 1 passed" in of_issue
     assert f"<br/>{issue} | none | [CI-APP-001]({second}) | [CD-APP-001]({second}) | mock | **passed** | 0 of 1 | " in of_issue
     assert "/tree/db_result_00)** | 1 |" in local and "| **[server-a](server-a/server.md)** |" in local
-    assert f"| - | **[CI-APP-001]({first})** | - | **passed** | **1** | [db_result_00](remote-server.md#manage-servers) |" in state and second not in state
+    assert f"| - | **[CI-APP-001]({first})** | - | **passed** | **1** | [db_result_00](all-servers.md#manage-servers) |" in state and second not in state
     assert of_issue.index(f"**[CI-APP-001]({second})** | - | **passed** | **1** |") < of_issue.index(f"| none | **[CD-APP-001]({second})** | mock |")  # each has its own statistics
     assert f"| - | [CI-APP-001]({first}) | - | - | **passed** | " in recent and second not in recent
     server = (clone / "docs/tests/server-a/server.md").read_text().split('=== "CI/CD Results"')[1].split('=== "CT')[0]
-    assert f"**[CI-APP-001](../{second})** | - | **passed** | **1**" in server and "**Statistics of GitHub issues**" in server and "**Statistics of local jobs**" in server and "**Latest 2 of 2 jobs**" in server and f"<br/>{issue} |" in server and f"(../{first})" in server
+    assert f"**[CI-APP-001](../{second})** | - | **passed** | **2**" in server and f"**[CD-APP-001](../{second})** | mock |" in server and "**2 jobs**: 2 passed, 0 failed." in server
     assert "CI-APP-001" not in (clone / "docs/tests/pipeline-results.md").read_text()
     text = (clone / f"docs/tests/server-a/{names[0]}.md").read_text()
     assert "all [CI/CD Results](../ci-cd-results.md)" in text and "| CI_ID [CI-APP-001](../../pipeline/ci.md) | build 1234567 |" in text and "PIPELINE_ID" not in text
@@ -352,12 +352,12 @@ def test_continuous_tests_count_all_runs(tmp_path, monkeypatch):
 
     inside = result(1, 5, 0) | {"kind": "pipeline", "pipeline": "all-of-it", "statistics": {"runs": 5, "failed_runs": 5}}
     [row] = result_rows([inside], "test", {})
-    assert row.startswith("| [2026-01-01 10:00](s/20260101-100000-t.md) | MOCK | [CT-A-001](s/20260101-100000-t.md#ct-a-001), [CT-A-002](") and "| [all-of-it](s/20260101-100000-t.md) | mock | **passed** | 0 of 5 |" in row and row.endswith("| [db_result_00](remote-server.md#manage-servers) | [JSON](s/20260101-100000-t.json) |")
+    assert row.startswith("| [2026-01-01 10:00](s/20260101-100000-t.md) | MOCK | [CT-A-001](s/20260101-100000-t.md#ct-a-001), [CT-A-002](") and "| [all-of-it](s/20260101-100000-t.md) | mock | **passed** | 0 of 5 |" in row and row.endswith("| [db_result_00](all-servers.md#manage-servers) | [JSON](s/20260101-100000-t.json) |")
     [row] = result_rows([inside], "pipeline", {})
     assert row.startswith("| [2026-01-01 10:00](s/20260101-100000-t.md) | MOCK | [all-of-it](s/20260101-100000-t.md) | - | [CT-A-001](") and "| **failed** | 5 of 5 |" in row
-    assert "| MOCK | **[all-of-it](s/20260101-100000-t.md)** | mock | **failed** | **5** | [db_result_00](remote-server.md#manage-servers) |" in continuous_table([inside], "pipeline", {})
+    assert "| MOCK | **[all-of-it](s/20260101-100000-t.md)** | mock | **failed** | **5** | [db_result_00](all-servers.md#manage-servers) |" in continuous_table([inside], "pipeline", {})
     table = continuous_table([result(2, 9, 1), inside], "test", {})
-    assert "| 2026-01-02 10:00 | MOCK | **[CT-A-001](s/20260102-100000-t.md#ct-a-001)** | mock | **failed** | **15** | [db_result_00](remote-server.md#manage-servers) |" in table
+    assert "| 2026-01-02 10:00 | MOCK | **[CT-A-001](s/20260102-100000-t.md#ct-a-001)** | mock | **failed** | **15** | [db_result_00](all-servers.md#manage-servers) |" in table
     other = continuous_table([result(2, 9, 1) | {"board": "BD-B"}, inside], "test", {})
     assert "| BD-B | **[CT-A-001](" in other and "| **10** |" in other and "| **5** |" in other  # each board has its own statistics
     assert "CT-A-002" not in table
@@ -376,11 +376,11 @@ def test_instrument_that_is_a_board_is_in_the_table_of_boards(monkeypatch):
     adapter = ["ft2232", "Adapter on ESP-Prog", "board-a", "0403:6010", "-", "Connected"]
     lines = board_tables([], [["USB-UART", "board-a", "ft2232", "115200 baud", "Connected"]], [sniffer, adapter])
     assert lines[3:] == [
-        "| **board-a** | Real | USB-UART | Connected |",
-        "| **ESP32-S3-DevKitC-1** | Real, used as the instrument [wifi-sniffer](#setup-equipment) | USB | Connected |",
+        "| **board-a** | Real | USB-UART | ft2232 | 115200 baud | Connected |",
+        "| **ESP32-S3-DevKitC-1** | Real | Used as an instrument | [wifi-sniffer](#setup-equipment) | - | Connected |",
     ]
     lines = board_tables([], [["Used as an instrument", "board-s3", "wifi-sniffer", "-", "Connected"]], [[*sniffer[:2], "board-s3", *sniffer[3:]]])
-    assert lines[3:] == ["| **board-s3** | Real | Used as an instrument | Connected |"]  # registered as a board, so it is there only once
+    assert lines[3:] == ["| **board-s3** | Real | Used as an instrument | wifi-sniffer | - | Connected |"]  # registered as a board, so it is there only once
 
 
 def test_a_board_that_only_measures():
@@ -606,11 +606,11 @@ def test_each_part_leads_to_its_list(monkeypatch):
     from add_results import with_lists
 
     page = with_lists(["## PIPELINE Summary", "## CI / CD", "## CT", "## CT Details", "### CT-UART-001", "### DV-ERC-001"])
-    assert page == ["## PIPELINE Summary", "", "Go Back to all [Pipeline Results](../pipeline-results.md)", "## CI / CD", "", "Go Back to all [CI/CD Results](../ci-cd-results.md)", "## CT", "", "Go Back to all [CT Results](../pytest-results.md)", "## CT Details",
-                    "### CT-UART-001", "", "Go Back to all [CT Results](../pytest-results.md)", "### DV-ERC-001", "", "Go Back to all [Hardware Results](../hardware-results.md)"]  # fmt: skip
+    assert page == ["## PIPELINE Summary", "", "Go Back to all [Pipeline Results](../pipeline-results.md)", "## CI / CD", "", "Go Back to all [CI/CD Results](../ci-cd-results.md)", "## CT", "", "Go Back to all [CT Results](../ct-results.md)", "## CT Details",
+                    "### CT-UART-001", "", "Go Back to all [CT Results](../ct-results.md)", "### DV-ERC-001", "", "Go Back to all [Hardware Results](../hardware-results.md)"]  # fmt: skip
     assert with_lists(["## DV Summary"])[2] == "Go Back to all [Hardware Results](../hardware-results.md)"
     links = issues.Links(index="https://a/tests/index.html")
-    assert issues._with_ways(["## CT Summary", "x"], links) == ["## CT Summary", "", "Go Back to all [CT Results](https://a/tests/pytest-results.html)", "x"]
+    assert issues._with_ways(["## CT Summary", "x"], links) == ["## CT Summary", "", "Go Back to all [CT Results](https://a/tests/ct-results.html)", "x"]
     assert "[Patch Results](https://a/tests/patch-results.html)" in issues._with_ways(["## Patch Summary"], links)[2]
     assert issues._with_ways(["## CT"], issues.Links()) == ["## CT"]  # without a site
 
@@ -721,7 +721,7 @@ def test_patches_have_their_own_page(remote, tmp_path, monkeypatch, details):
     git("init", "--quiet", folder=clone)
     git("remote", "add", "origin", str(remote), folder=clone)
     (clone / "mkdocs.yml").write_text("repo_url: https://github.com/owner/name\n")
-    for name in ("index.md", "ci-cd-results.md", "pytest-results.md", "pipeline-results.md", "patch-results.md", "hardware-results.md", "remote-server.md"):
+    for name in ("index.md", "ci-cd-results.md", "ct-results.md", "pipeline-results.md", "patch-results.md", "hardware-results.md", "all-servers.md"):
         (tmp_path / name).write_text("<!-- issue-table -->\n## Local\n<!-- db-list -->\n## State\n<!-- continuous-table -->\n## Recent\n<!-- recent-table -->\n## Each\n<!-- patch-details -->\n")
     script = Path(__file__).parents[2] / "scripts" / "add_results.py"
     subprocess.run([sys.executable, str(script), "--index", str(tmp_path / "index.md")], cwd=clone, check=True)
@@ -729,7 +729,7 @@ def test_patches_have_their_own_page(remote, tmp_path, monkeypatch, details):
     of_issue, local, table, recent, each = re.split(r"^## (?:Local|State|Recent|Each)$", page, flags=re.MULTILINE)
     named = "**[PT-UART-001](#pt-uart-001-on-server-a)**"
     assert f"<br/>[#12](https://github.com/owner/name/issues/12) | {named} | **proposed** | BG-UART-001 |" in of_issue
-    assert "| [db_result_00](remote-server.md#manage-servers) |" in of_issue and "no results" in local and "no results" in recent  # all of them are of the issue
+    assert "| [db_result_00](all-servers.md#manage-servers) |" in of_issue and "no results" in local and "no results" in recent  # all of them are of the issue
     assert "**Patches: 1**, 1 proposed, 0 approved" in table
     assert "| Mode | DB Branch |" in table and "| Date | PATCH_ID |" in table and f"[JSON](server-a/{results.path.name}" in of_issue  # of the job that has failed
     assert " | **[PT-UART-001](#pt-uart-001-on-server-a)** | **proposed** | BG-UART-001" in table and "### PT-UART-001 on server-a" in each
@@ -823,7 +823,7 @@ def test_version_comes_from_the_tag(tmp_path, monkeypatch):
         assert server_info.software_version() == shown
 
 
-def test_programs_have_one_table_for_each_kind(monkeypatch):
+def test_programs_are_sorted_by_their_kind(monkeypatch):
     monkeypatch.syspath_prepend(str(Path(__file__).parents[2] / "scripts"))
     from add_results import PROGRAM_KINDS, program_tables
 
@@ -835,11 +835,35 @@ def test_programs_have_one_table_for_each_kind(monkeypatch):
         ["Profile", "perf", "6.8", "Installed"], ["Profile", "strace", "-", "Not installed"],  # from version 0.9.0
         ["Base", "git", "2.4", "Installed"], ["New", "abc", "1.0", "Installed"],
     ]))  # fmt: skip
-    assert [line for line in text.splitlines() if line.startswith("###")] == ["### Source Control", "### Test Tools", "### Profilers", "### Other: New"]
-    assert "| **perf** | Functions that need the processor | 6.8 | Installed |" in text and "0 of 1 installed." in text
+    assert [line for line in text.splitlines() if line.startswith("===")] == ['=== "Source Control"', '=== "Test Tools"', '=== "Profilers"', '=== "New"']
+    assert "    | **perf** | Functions that need the processor | 6.8 |" in text and "| **Not installed** |" in text
+    assert "3 of 4 installed. Missing, or without function: strace." in text and "#" not in text  # tabs keep the table of contents short
     assert program_tables([]) == ["", "None."]
-    text = "\n".join(program_tables([["Local LLM", "ollama", "0.4", "Installed"]], [["Uses the GPU", "YES"], ["Speed", "50 tokens per second"]]))
-    assert text.index("| **ollama** |") < text.index("| **Uses the GPU** | YES |") < text.index("| **Speed** |")
+
+
+def test_the_local_llm_has_one_section(monkeypatch):
+    monkeypatch.syspath_prepend(str(Path(__file__).parents[2] / "scripts"))
+    from add_results import server_page
+
+    keys = ("system", "software", "interfaces", "equipment", "tests", "pipelines")
+    data = {"server": "Server-JH", "version": "v1.0", "updated": "today"} | {key: [] for key in keys}
+    data |= {"programs": [["Local LLM", "ollama", "0.4", "Installed"], ["Base", "git", "2.4", "Installed"]], "settings": [["Local LLM", "model", "a", "The model"]]}
+    old, new = server_page(data, [], {}), server_page(data | {"local_llm": [["Model", "a"], ["Uses the GPU", "YES"], ["CUDA in use", "12"]]}, [], {})
+    assert old.count("### Local LLM") == 1 and "| **ollama** |" in old  # from a server before version 0.23.0
+    assert "| **Model** |" not in new  # it is one of the settings above
+    assert new.count("### Local LLM") == 1 and "| **ollama** |" not in new and "| **git** |" in new
+    assert new.index("| **model** | a |") < new.index("| **Uses the GPU** | YES |") < new.index("| **CUDA in use** | 12 |") < new.index("## Setup Target Board")
+
+
+def test_the_system_names_the_graphics_card(monkeypatch):
+    from pipeline_runner import server_info
+
+    monkeypatch.setattr(server_info, "gpu_memory_gb", lambda: ("NVIDIA X", 5.99))
+    monkeypatch.setattr(server_info, "nvidia_driver", lambda: [["NVIDIA driver", "621.47"], ["CUDA of the driver", "13.5"]])
+    assert server_info.read_system()[-3:] == [["GPU", "NVIDIA X, 6 GB"], ["NVIDIA driver", "621.47"], ["CUDA of the driver", "13.5"]]
+    monkeypatch.setattr(server_info, "gpu_memory_gb", lambda: None)
+    monkeypatch.setattr(server_info, "nvidia_driver", list)
+    assert server_info.read_system()[-1] == ["GPU", "none that Linux can see"]
 
 
 def test_a_server_with_a_new_name_keeps_its_results(monkeypatch, tmp_path):
@@ -848,7 +872,8 @@ def test_a_server_with_a_new_name_keeps_its_results(monkeypatch, tmp_path):
 
     keys = ("system", "software", "programs", "interfaces", "equipment", "tests", "pipelines")
     new = {"server": "Server-JH", "former_names": "server-a, ../x", "version": "v1.0", "updated": "today"} | {key: [] for key in keys} | {"system": [["OS", "Ubuntu"]]}
-    result = {"server": "server-a", "run_id": "20260101-000000-x", "test_id": "CT-A-001", "pipeline": "CT-A-001", "board": "b", "statistics": {"runs": 1, "failed_runs": 0}}
+    result = {"server": "server-a", "run_id": "20260101-000000-x", "test_id": "CT-A-001", "pipeline": "CT-A-001", "board": "b", "statistics": {"runs": 1, "failed_runs": 0},
+              "tests": {"CT-A-001": {"mode": "mock", "passed": 1, "failed": 0}}}  # fmt: skip
     known = known_servers({"Server-JH": new})
     assert known == {"server-a": "Server-JH", "Server-JH": "Server-JH"}
     assert known_servers({"Server-JH": new, "server-a": {}})["server-a"] == "server-a"  # another server really has this name
@@ -868,7 +893,7 @@ def test_a_server_with_a_new_name_keeps_its_results(monkeypatch, tmp_path):
     assert "](server-a/20260101-000000-x.md)" in text and "| - | [JSON](" in text
 
 
-def test_test_ids_have_one_table_for_each_group(monkeypatch):
+def test_test_ids_have_one_tab_for_each_kind(monkeypatch):
     monkeypatch.syspath_prepend(str(Path(__file__).parents[2] / "scripts"))
     from add_results import TEST_KINDS, test_tables
 
@@ -879,7 +904,7 @@ def test_test_ids_have_one_table_for_each_group(monkeypatch):
     assert {test.split("-")[1] for test in tests} == known  # a new group needs a name on the page
     text = "\n".join(test_tables([[test, "x", "Yes", "No: a"] for test in tests] + [["CT-NEW-001", "y", "Yes", "Yes"]]))
     assert all(text.count(f"| {test} |") == 1 for test in tests)
-    assert "### Other\n\n#### CT-NEW\n" in text and "#### CT-UART\n\nSerial connection." in text and "| **Other** | [`CT-NEW-*`](#ct-new) | 1 | 1 | **1** |" in text
+    assert '=== "Other"' in text and "| Serial connection | CT-UART-001 |" in text and "| **Other** | - | 1 | 1 | **1** |" in text and "#" not in text
     assert test_tables([]) == ["", "None."]
 
 
@@ -923,7 +948,7 @@ def test_hardware_results_name_the_version(tmp_path, monkeypatch):
     parts = hw_parts(jobs, {}, {"s": {"system": [["OS", "Linux"]], "interfaces": [], "equipment": [], "settings": [["Board: board-a", "hw_ids", "HW-APP-002, HW-PCB-FILTER-001", ""], ["Board: board-a", "target", "real board", ""]]}})
     second, module, alone, first = parts["continuous-table"].splitlines()[2:6]
     assert alone.startswith("| 2026-01-02 10:00 | - | **[No design](s/20260102-100000-t.md)** | - | - | passed, 1 of 1 | - | - | **1** |")
-    assert first.startswith("| 2026-01-02 10:00 | Not in a board yet | **[HW-APP-001](s/20260102-100000-t.md)** | passed, 1 of 1 | **failed**, 0 of 1 | - | - | - | **3** | [db_result_00](remote-server.md#manage-servers) |")
+    assert first.startswith("| 2026-01-02 10:00 | Not in a board yet | **[HW-APP-001](s/20260102-100000-t.md)** | passed, 1 of 1 | **failed**, 0 of 1 | - | - | - | **3** | [db_result_00](all-servers.md#manage-servers) |")
     assert second.startswith("| 2026-01-03 10:00 | board-a | **[HW-APP-002](s/20260103-100000-t.md)** | - | - | - | - | passed, 1 of 1 | **1** |")
     assert module.startswith("| 2026-01-03 10:00 | board-a | **[HW-PCB-FILTER-001](s/20260103-100000-t.md)** | - | - | - | - | passed, 1 of 1 | **1** |")  # a board has several designs
     assert len(parts["recent-table"].splitlines()) == 7 and "| **failed** | 0 of 2 |" in parts["recent-table"]

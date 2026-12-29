@@ -4,7 +4,7 @@
 
 !!! abstract "Sub MCP"
     The **Slaves**: each one does the single jobs of one area for the [Main MCP](main-mcp.md) and keeps its own status.
-    For known steps that repeat, use a [pipeline](pipeline.md) instead.
+    For known steps that repeat, use a [pipeline](pipeline-runner.md) instead.
 
 ## What Is a Sub MCP
 
@@ -92,7 +92,7 @@ flowchart LR
     | **Git MCP** | Your folder on the server | Commit and push | It would be the Main MCP | Does not exist: the command `git` does it |
     | **GitHub MCP** | The website GitHub | Issues, and pull requests if allowed | The AI agent, through SSH | **Works**, the official one |
 
-    The GitHub MCP works **without the Main MCP**, because it uses no board. An issue is only a **request**: `lnxdev-mcp-issues` brings it to the Main MCP, which registers it and gives the board, see [GitHub Issue-driven Workflow](repeat-tests.md).
+    The GitHub MCP works **without the Main MCP**, because it uses no board. An issue is only a **request**: `lnxdev-mcp-issues` brings it to the Main MCP, which registers it and gives the board, see [GitHub Issue-driven Workflow](github-issue-driven-workflow.md).
 
     More in [Git MCP](#git-mcp) and [GitHub MCP](github-mcp.md).
 
@@ -275,7 +275,7 @@ flowchart LR
 | | Tools |
 |---|---|
 | **Today** | `flash_firmware`, `reset_target`, `read_uart_log`, `write_uart`, see [Virtual Board](virtual-board.md) and [Serial and GDB](serial-and-gdb.md) |
-| **Tests** | `get_test_list`, `run_test`, `get_test_result`, `stop_test`, see [Test or Pipeline](../pytest_framework.md#test-or-pipeline) |
+| **Tests** | `get_test_list`, `run_test`, `get_test_result`, `stop_test`, see [Test or Pipeline](../pytest-framework.md#test-or-pipeline) |
 
 #### Mock and HIL
 
@@ -378,7 +378,7 @@ flowchart LR
 |---|---|
 | **Kernel** | `get_kernel_log`, `get_kernel_state`, see [Kernel Analysis](../linux-analysis.md#kernel-analysis) |
 | **App** | `get_cpu_profile`, `get_memory_usage`, see [App Analysis](../linux-analysis.md#app-analysis) |
-| **Firmware** | `profile_firmware`, see [Profilers](../test-framework/profiler.md) |
+| **Firmware** | `profile_firmware`, see [Profilers](../test-framework/profilers.md) |
 
 For a board, the jobs run in its Target Board MCP, because only one process can use its console.
 
@@ -428,7 +428,7 @@ flowchart LR
 
 | | Tools |
 |---|---|
-| **Today** | `measure_voltage`, `measure_current`, `capture_waveform`, `measure_value`, `capture_logic`, `decode_protocol`. Pipelines also switch an SCPI power supply, and measure with `step <name> --measure`, see [Test Equipment](pipeline.md#test-equipment). Tests use the same instruments, see [Bench](../test-framework/test-equipment.md#bench). |
+| **Today** | `measure_voltage`, `measure_current`, `capture_waveform`, `measure_value`, `capture_logic`, `decode_protocol`. Pipelines also switch an SCPI power supply, and measure with `step <name> --measure`, see [Test Equipment](pipeline-runner.md#test-equipment). Tests use the same instruments, see [Bench](../test-framework/test-equipment.md#bench). |
 
 | Instrument | Setting in `pytest.test_equipments.<name>.toml` | Voltage | Current | Waveform | Logic signals | Protocol |
 |---|---|---|---|---|---|---|
@@ -488,7 +488,7 @@ The pages lead to the download site of Digilent, <https://cloud.digilent.com/>. 
 !!! warning "Do not publish these files"
     They belong to Digilent. Link to the download page instead of passing the files on. Git ignores `*.deb` in this repository.
 
-Leave both files in **Downloads**, and run the task [`Setup-2: Install Missing Tools`](../mcp-server.md#download-by-hand). By hand, install them together:
+Leave both files in **Downloads**, and run the task [`Setup-2: Install Missing Tools`](../install-tools.md#download-by-hand). By hand, install them together:
 
 ```bash
 sudo mkdir -p /etc/xdg/menus /usr/share/desktop-directories    # a server without a desktop does not have them
@@ -654,7 +654,7 @@ The numbers can have limits, so a board that gets too hot fails the step:
 step heat --max cpu=85 --max hot_spots=1 lnxdev-cli thermal load.csv --area cpu=48,38,24,24 --limit 60
 ```
 
-The tests `CT-THERMAL-*` in [Thermal Camera](../hardware/board.md#thermal-camera) do the same with an imitated camera, and predict the final temperature from the first minute. Taking the images from a real camera (`hil`) is not implemented yet.
+The tests `CT-THERMAL-*` in [Thermal Camera](../hardware/order-and-finished-board.md#thermal-camera) do the same with an imitated camera, and predict the final temperature from the first minute. Taking the images from a real camera (`hil`) is not implemented yet.
 
 !!! warning "Shiny metal looks colder than it is"
     A camera measures radiation, and bare metal radiates little. Put matte tape or paint on such a part, and compare images of the same setup.
@@ -674,9 +674,9 @@ Everything about changes of the **source of the target board**: what is wrong, h
 
 | Question | MCP tool | Page |
 |---|---|---|
-| Is this failure known? | `get_bugs` | [BUG Management](../code-modification/bug.md) |
-| What is the cause? | `report_bug` | [BUG Management](../code-modification/bug.md) |
-| How is it fixed? | `propose_patch`, `apply_patch`, `update_patch` | [PATCH Management](../code-modification/patch.md) |
+| Is this failure known? | `get_bugs` | [BUG Management](../code-modification/bug-management.md) |
+| What is the cause? | `report_bug` | [BUG Management](../code-modification/bug-management.md) |
+| How is it fixed? | `propose_patch`, `apply_patch`, `update_patch` | [PATCH Management](../code-modification/patch-management.md) |
 | **Which changes are in this build?** | `get_source_changes` | [Source Changes](../code-modification/source-changes.md) |
 
 It uses the command `git`, and has no process of its own: it needs no device, and only reads and writes records in `result/` and in `target_projects/patch/`. In a terminal, `lnxdev-cli patch` is its command.

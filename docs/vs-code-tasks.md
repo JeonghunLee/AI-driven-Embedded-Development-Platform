@@ -1,0 +1,122 @@
+# VS Code Tasks
+
+<br/>
+
+!!! abstract "VS Code Tasks"
+    Use the installed server from the menu of VS Code instead of typing commands: its tasks, **Run and Debug**, and the tests in the **Testing** view.
+    Before: [Setup Linux Server](setup-linux-server.md) · Next: [Debug in VS Code](debug-in-vs-code.md)
+
+A **VS Code Task** is a command that you start from a menu instead of typing it: select **Terminal > Run Task**, and select its name. It asks for what it needs, and can run again without harm. **The window decides where it runs**, and each window shows only its own tasks:
+
+| Tasks | Runs on | Open this folder in VS Code | Source of the tasks |
+|---|---|---|---|
+| `Setup-1: Copy SSH Key`, `Setup-2: Install on Server`, `Test`, `Firmware`, and `Mkdocs` | Your computer | This repository | `.vscode/tasks.json` |
+| `Setup-1: Checklist`, `Setup-2: Install Missing Tools`, `Main MCP`, `CLI`, `Project`, `Results`, and `Patch` | The Linux server | `~/workspace` on the server, with **Remote-SSH: Connect to Host** | `scripts/server_tasks.json`; the installation writes it into `~/workspace/.vscode/tasks.json` |
+
+**Each window counts its Setup Tasks from 1.** Do both on your PC first: only then the server has its window and its tasks.
+
+**You need the window on the server only sometimes.** The AI agent runs on your PC, and sends its commands to the server through SSH by itself:
+
+| You want to | Window on the server |
+|---|---|
+| Build, flash, test, and analyze logs | No: ask the AI agent on your PC |
+| Install or update the server | No: `Setup-2: Install on Server` on your PC |
+| Read results | No: on this site if they are [published](tests/index.md), otherwise ask the AI agent |
+| Install tools, or give permissions, later | **Yes**: `Setup-2: Install Missing Tools` |
+| Click a test and run it | **Yes**: the [Testing view](#tests-in-the-testing-view) |
+| Stop a board or a test at a line of its source | **Yes**: [Run and Debug](#run-and-debug) |
+| Send older results to GitHub | **Yes**: `Results: Publish` |
+| Approve a patch, which only you can do | **Yes**: `Patch: Approve` |
+| Look at files of the server, or change them yourself | Useful |
+
+Instead of the window, `ssh dev-server` in a terminal and [`lnxdev-cli`](specification/cli-commands.md) do the same.
+
+| Group | Tasks | What for | When |
+|---|---|---|---|
+| **[Setup Tasks](setup-linux-server.md#setup-tasks)** | `Setup-1: ...` and `Setup-2: ...`, first on your PC, then on the server | Install the server, then [check it](setup-linux-server.md#check-the-installation) | Once, and again for an update |
+| [Server Tasks](#server-tasks) | `CLI: ...`, `Main MCP: ...`, `Project: ...`, `Results: ...`, `Patch: ...` | Use the installed server | Every day |
+| [Documentation Tasks](#documentation-tasks) | `Mkdocs: ...` | Read and check this site | When you read or write pages |
+| [Development Tasks](#development-tasks) | `Test: ...`, `Firmware: ...` | Change the source of this server | Only for developers |
+
+!!! info "Blog, in Korean: VS Code"
+    | Post | Topic |
+    |---|---|
+    | [Visual Studio Code](https://ahyuo79.blogspot.com/2020/02/visual-studio-code.html) | Basics and shortcuts |
+    | [VS Code Extension](https://ahyuo79.blogspot.com/2022/09/vs-code-extension.html) | Extensions |
+    | [VS Code 설정 및 Debug](https://ahyuo79.blogspot.com/2020/06/vs-code-debug.html) | Debug a C program |
+    | [VS Code Git 사용법 및 Merge](https://ahyuo79.blogspot.com/2022/03/vs-code-git-merge.html) | Git and merge in VS Code |
+
+    All posts: [IDE-VS Code](https://ahyuo79.blogspot.com/search/label/IDE-VS%20Code)
+
+## Server Tasks
+
+<br/>
+
+They use the installed server. Run them in the window **on the server**, in which `~/workspace` is open. The installation writes them into `~/workspace/.vscode/tasks.json`, and updates them until you change this file yourself:
+
+| Task | What it does | Terminal |
+|---|---|---|
+| **`Local LLM: Check`** | [Does the graphics card calculate](tools/local-llm.md#check-local-llm), and if not, why? | `lnxdev-cli model --check` |
+| `Local LLM: Fix GPU` | The same, and asks before it removes the cause with `sudo` | `lnxdev-cli model --fix` |
+| `Local LLM: Recommend Model`, `Local LLM: Compare Models` | Checks Ollama and the graphics card, and [recommends a model](tools/local-llm.md#which-model) | `lnxdev-cli model`, `lnxdev-cli model --try` |
+| **`CLI: Status`** | Shows what is in use, by whom, and what has an error | `lnxdev-cli status` |
+| `Main MCP: Restart` | Restarts the Main MCP, for example after a change of `lock_dir`. It refuses while a job uses something | `lnxdev-cli server restart` |
+| `Main MCP: Log` | Only shows the last 50 messages of the Main MCP. It starts nothing: the Main MCP starts by itself with the server | `lnxdev-cli server log` |
+| `CLI: List` | Shows all [pipelines](tools/pipeline-runner.md) with their steps, `CI_ID`s, `CD_ID`s, [tests](pytest-framework.md), and your own groups | `lnxdev-cli list` |
+| **`CLI: Run`** | Asks for an ID and the number of runs, and runs it. Tests run without hardware (`mock`). At the end it asks whether to [show the result on GitHub](tests/index.md#send-a-result-later) | `lnxdev-cli run PL-hello` |
+| `Project: Build hello` | Builds the example firmware. [Run and Debug](debug-in-vs-code.md) starts it by itself | `lnxdev-cli use hello make` |
+| `Project: State`, `Create Git`, `Clone from GitHub` | Shows which of your [projects](workspace-structure.md#several-projects) are in Git, puts one there, or [gets another one](specification/cli-commands.md#lnxdev-cli-project) | `lnxdev-cli project` |
+| `Project: Source Changes`, `Changes in a Build` | Shows [what is changed](code-modification/source-changes.md) in the source of a project now, or in a build | `lnxdev-cli patch changes` |
+| `Results: Not on GitHub` | Shows which results are only on this server | `lnxdev-cli publish` |
+| **`Results: Publish`** | Shows the same list with numbers, and [sends those](tests/index.md#send-a-result-later) that you choose | `lnxdev-cli publish --choose` |
+| `Patch: List`, `Approve` | Shows the [patches](code-modification/patch-management.md) that wait, and approves one | `lnxdev-cli patch list` |
+
+`CLI: Run` is a command, so it [comes last](tools/device-locks.md#commands-come-last): it stops when an AI agent or a GitHub issue needs its board. If the board is in use, it says [by whom and since when](specification/cli-commands.md#if-something-is-in-use).
+
+## Run and Debug
+
+<br/>
+
+The installation also writes a menu for **Run and Debug**: press ++f5++ to stop a test, a virtual board, or a real board at a line of its source. The page [Debug in VS Code](debug-in-vs-code.md) shows it, and the [extensions](debug-in-vs-code.md#extensions) that the window needs.
+
+## Tests in the Testing View
+
+<br/>
+
+The installation also writes `~/workspace/.vscode/settings.json`. In the window **on the server**, the flask symbol (**Testing**) then shows all [tests of the boards](pytest-framework.md), and a click runs one, a file, or all of them:
+
+| Question | Answer |
+|---|---|
+| **What do I need?** | The extension **Python** of Microsoft, installed on the server: `Install in SSH: dev-server` |
+| Which Python? | That of the installed server, `~/.local/share/lnxdev-mcp/bin/python`. Nothing else has to be installed |
+| With real hardware? | No, all tests run as `mock`. For `hil`, ask the AI agent, or use a [GitHub issue](tools/github-issue-driven-workflow.md) |
+| Where is the result? | In `~/workspace/result` with a `RUN_ID`, as after every other run |
+| **How does it get to GitHub?** | VS Code gives pytest no terminal, so nobody can answer a question there. **Python Test Log** in **Output** shows the `RUN_ID`; send it with the task `Results: Publish` |
+
+!!! tip "The view is empty"
+    Select **Refresh Tests** at the top of the view, or reload the window. If you have a `settings.json` of your own, the installation keeps it: copy the lines from `scripts/server_settings.json` of this repository.
+
+## Documentation Tasks
+
+<br/>
+
+Run them in any window, also on Windows. They need the packages of `requirements.txt` in `.venv`:
+
+| Task | What it does |
+|---|---|
+| **`Mkdocs: Serve 8000`** | Shows this site with the [test results](tests/index.md) on <http://127.0.0.1:8000>, and shows every change at once |
+| `Mkdocs: Build Strict` | Builds the site and fails on warnings, before a commit |
+
+## Development Tasks
+
+<br/>
+
+Run them on Linux or WSL, after `Setup: Install venv on this`:
+
+| Task | What it does |
+|---|---|
+| `Test: Pytest` | Tests the source of this server |
+| `Firmware: Build Examples` | Builds `hello.elf` and `crash.elf` in `target_projects/hello` |
+
+!!! success "Next"
+    [Debug in VS Code](debug-in-vs-code.md): stop a test or a board at a line of its source.

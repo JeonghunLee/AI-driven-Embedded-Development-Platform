@@ -42,7 +42,7 @@ from sub_mcp.boards.known_tests import DESIGN_PIPELINES, read_tests
 from main_mcp.config import LINUX
 from sub_mcp.boards.qemu import ESP32
 from sub_mcp.equipment.usb import digilent_error, usb_error
-from sub_mcp.local_llm.models import check_file
+from sub_mcp.local_llm.models import check_file, gpu_memory_gb, nvidia_driver
 from sub_mcp.profiling.profiler import find_perf
 
 INSTALLED, MISSING, BROKEN = "Installed", "Not installed", "Does not work"
@@ -129,6 +129,8 @@ def read_system() -> list[list[str]]:
         ["Processor", f"{model[1] if model else platform.machine()}, {os.cpu_count()} threads"],
         ["Memory", f"{memory / 2**30:.0f} GiB"],
         ["Disk", f"{disk.total / 2**30:.0f} GiB, {disk.free / 2**30:.0f} GiB free"],
+        ["GPU", f"{card[0]}, {card[1]:.0f} GB" if (card := gpu_memory_gb()) else "none that Linux can see"],
+        *nvidia_driver(),
     ]
 
 

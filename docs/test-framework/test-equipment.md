@@ -54,7 +54,7 @@ flowchart LR
 | **[Power Supply](#power-supply)** | Switches a board, and measures its current | `CT-BENCH-001`, `003` | **Yes** | **Yes**, not tried with a real one yet |
 | **[Multimeter](#multimeter)** | One exact value | `CT-BENCH-005` | **Yes** | **Yes**, not tried with a real one yet |
 | **[Bench](#bench)** | A board with several of these instruments | `CT-BENCH-*` | **Yes** | **Yes**, not tried with real ones yet |
-| **[Thermal Camera](../hardware/board.md#thermal-camera)** | **Heat inspection of the PCB**: hot spots and parts that get too warm | `CT-THERMAL-*` | **Yes** | Not yet; images from a file with `lnxdev-cli thermal` |
+| **[Thermal Camera](../hardware/order-and-finished-board.md#thermal-camera)** | **Heat inspection of the PCB**: hot spots and parts that get too warm | `CT-THERMAL-*` | **Yes** | Not yet; images from a file with `lnxdev-cli thermal` |
 | **[Wi-Fi Sniffer](#wi-fi-sniffer)** | What the board really sends by radio, how strong, and how often again | `CT-SNIFFER-*` | **Yes** | **Yes**: passed with an ESP32 and an ESP32-S3 |
 | **[FPGA](#fpga)** | Logic that you program yourself | `CT-FPGA-*` | **Yes** | Not yet |
 
@@ -85,7 +85,7 @@ A test that is left out is listed in the report as `NOT RUN`, with the reason. P
 An adapter between USB and the pins of a board. It is often built into another product, such as the ESP-Prog.
 
 !!! abstract "The same adapter is also a Test Interface"
-    | | **Test Equipment**, this page | **[Test Interface: FTDI](test-interface.md#ftdi)** |
+    | | **Test Equipment**, this page | **[Test Interface: FTDI](test-interfaces.md#ftdi)** |
     |---|---|---|
     | Question | Is **the adapter itself** right? | Is **the board** right, which is connected to it? |
     | Tests | `CT-FTDI-*`, most of them inside the chip, without wires | `CT-UART-*`, `CT-JTAG-*`, `CT-SPI-001`, `CT-I2C-001`, `CT-MDIO-001`, `CT-GPIO-001`, `CT-FIFO-001` |
@@ -95,10 +95,10 @@ An adapter between USB and the pins of a board. It is often built into another p
 
     | Connection | Goes to | Explained in |
     |---|---|---|
-    | **UART, JTAG** | Console and processor. **Works today**, with the ESP-Prog | [Test Interface: FTDI](test-interface.md#ftdi) |
-    | SPI, I2C, GPIO | Memory, sensors, and pins | [Test Interface: FTDI](test-interface.md#ftdi) |
-    | MDIO | Ethernet PHY | [MDIO: Ethernet PHY](test-interface.md#mdio-ethernet-phy) |
-    | **FIFO** | FPGA: this is an **FTDI Extension** | [FTDI Extension: FIFO and FPGA](test-interface.md#ftdi-extension-fifo-and-fpga) |
+    | **UART, JTAG** | Console and processor. **Works today**, with the ESP-Prog | [Test Interface: FTDI](test-interfaces.md#ftdi) |
+    | SPI, I2C, GPIO | Memory, sensors, and pins | [Test Interface: FTDI](test-interfaces.md#ftdi) |
+    | MDIO | Ethernet PHY | [MDIO: Ethernet PHY](test-interfaces.md#mdio-ethernet-phy) |
+    | **FIFO** | FPGA: this is an **FTDI Extension** | [FTDI Extension: FIFO and FPGA](test-interfaces.md#ftdi-extension-fifo-and-fpga) |
 
 ### Chips
 
@@ -245,7 +245,7 @@ Several instruments in one box: oscilloscope, logic analyzer, generators, and, d
     | **1** | **Adept Runtime**: USB connection to the device | **[Download Adept Runtime](https://digilent.com/reference/software/adept/runtime-previous-versions)** | **`digilent.adept.runtime_2.30.1_amd64.deb`** | `digilent.adept.runtime` |
     | **2** | **WaveForms**: the SDK that measures | **[Download WaveForms](https://digilent.com/reference/software/waveforms/waveforms-3/previous-versions)** | **`digilent.waveforms_3.25.1_amd64.deb`** | `digilent.waveforms` |
 
-    Leave both files in **Downloads**, and run the VS Code task [`Setup-2: Install Missing Tools`](../mcp-server.md#download-by-hand). With WSL, this is the folder Downloads of Windows. For another server, copy them there first:
+    Leave both files in **Downloads**, and run the VS Code task [`Setup-2: Install Missing Tools`](../install-tools.md#download-by-hand). With WSL, this is the folder Downloads of Windows. For another server, copy them there first:
 
     ```bash
     scp digilent.*.deb dev-server:Downloads/
@@ -662,17 +662,17 @@ The board (DevKitC-1) has two ports, and they do different things.
 
 <br/>
 
-A chip whose logic you program yourself. No FPGA board is connected yet, but its logic already runs in a [simulation](../hardware/rtl.md).
+A chip whose logic you program yourself. No FPGA board is connected yet, but its logic already runs in a [simulation](../hardware/rtl-verification.md).
 
 | Part | State |
 |---|---|
-| Logic, waveforms, and the [FIFO](#fifo-of-the-ft2232h) for the [FTDI Extension](test-interface.md#ftdi-extension-fifo-and-fpga) | **Works** in the simulation |
+| Logic, waveforms, and the [FIFO](#fifo-of-the-ft2232h) for the [FTDI Extension](test-interfaces.md#ftdi-extension-fifo-and-fpga) | **Works** in the simulation |
 | Load an image into a real FPGA | Only imitated, with `CT-FPGA-001`. [openFPGALoader](https://github.com/trabucayre/openFPGALoader) can do it with an FT2232H |
 | The same tests with a real FPGA | **Planned**, needs a board |
 
 ### FIFO of the FT2232H
 
-**This FIFO is the connection of an FTDI Extension**: an FPGA that uses the FTDI chip through its FIFO. Here is how it works, its speed, and its pins. What it is for is in [FTDI Extension: FIFO and FPGA](test-interface.md#ftdi-extension-fifo-and-fpga).
+**This FIFO is the connection of an FTDI Extension**: an FPGA that uses the FTDI chip through its FIFO. Here is how it works, its speed, and its pins. What it is for is in [FTDI Extension: FIFO and FPGA](test-interfaces.md#ftdi-extension-fifo-and-fpga).
 
 !!! danger "Not possible on Server-JH today"
     | Why | Now | What it needs |
@@ -680,7 +680,7 @@ A chip whose logic you program yourself. No FPGA board is connected yet, but its
     | **No connection** | The ESP-Prog has wires only for JTAG and UART, and its EEPROM is empty, so both channels are UART (read on 2026-12-29) | An FT2232H or FT232H of its own, and an FPGA board |
     | **USB is too slow** | The server runs in WSL, where USB goes through a network connection: about **0.3 MB/s** measured with `CT-FTDI-008`. A FIFO can do 8 or 40 MB/s | A computer with Linux itself, and the adapter directly at its USB |
 
-    **It is prepared for a later extension of the server**: the test and the setting are there, and logic for the FPGA in the synchronous mode. They are checked only with `mock` and in the [simulation](../hardware/rtl.md).
+    **It is prepared for a later extension of the server**: the test and the setting are there, and logic for the FPGA in the synchronous mode. They are checked only with `mock` and in the [simulation](../hardware/rtl-verification.md).
 
 **A FIFO is a queue: the byte that comes in first also goes out first** (first in, first out). The FTDI chip has one for each direction, between USB and its pins. The FPGA sees no USB at all, only a queue with eight data lines:
 
@@ -734,8 +734,8 @@ The highest values of the data sheets. **What you really get depends on USB, the
 
 | Look for | Where |
 |---|---|
-| **What it is used for**: video, logic analyzer, radio, ADC and DAC, and more, with the speed that each one needs | [Uses of the FTDI Extension](test-interface.md#uses-of-the-ftdi-extension) |
-| **How to use it**, step by step | [Use the FTDI Extension](test-interface.md#use-the-ftdi-extension) |
+| **What it is used for**: video, logic analyzer, radio, ADC and DAC, and more, with the speed that each one needs | [Uses of the FTDI Extension](test-interfaces.md#uses-of-the-ftdi-extension) |
+| **How to use it**, step by step | [Use the FTDI Extension](test-interfaces.md#use-the-ftdi-extension) |
 
 #### Pins of the FIFO
 

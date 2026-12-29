@@ -152,7 +152,7 @@ def _cuda_card() -> tuple[str, float] | None:
     return None
 
 
-def _driver() -> list[list[str]]:
+def nvidia_driver() -> list[list[str]]:
     """Return the version of the NVIDIA driver, and the newest CUDA that it can run."""
     for library in ("libnvidia-ml.so.1", str(WSL_CUDA.with_name("libnvidia-ml.so.1"))):
         with suppress(OSError, AttributeError):
@@ -387,7 +387,7 @@ def check_gpu(config: LocalLlmConfig) -> tuple[int, list[list[str]], bool]:
     if card := gpu_memory_gb():
         rows.append(["Graphics card", f"{card[0]}, {card[1]:.0f} GB"])
     if here:
-        rows += _driver() + _cuda_of_ollama(_log_of_ollama())
+        rows += nvidia_driver() + _cuda_of_ollama(_log_of_ollama())
     if share is None:
         verdict = "Unknown, because the model gave no answer" if not reply else "Unknown, Ollama does not tell it"
     elif share == 100:
@@ -400,7 +400,7 @@ def check_gpu(config: LocalLlmConfig) -> tuple[int, list[list[str]], bool]:
         rows.append(["To do", f"{cause}{' lnxdev-cli model --fix does it.' if commands else ''}"])
     rows.append(["Checked", f"{datetime.now():%Y-%m-%d %H:%M}"])
     for name, value in rows:
-        print(f"{name + ':':18}{value}", flush=True)
+        print(f"{name + ':':20}{value}", flush=True)
     with suppress(ToolError, OSError):
         check_file().write_text(json.dumps(rows), encoding="utf-8")
     return 0 if share == 100 else 1, commands, bool(reply)

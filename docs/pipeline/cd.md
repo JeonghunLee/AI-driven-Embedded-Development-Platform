@@ -3,8 +3,8 @@
 <br/>
 
 !!! abstract "Continuous Deployment (CD)"
-    Brings the build of [CI](ci.md) onto the board and makes sure that it starts. Its name is a [`CD_ID`](../ids.md#all-ids).
-    [Overview](overview.md) · [CT](ct.md) · [Target Boards](../target-board.md)
+    Brings the build of [CI](ci.md) onto the board and makes sure that it starts. Its name is a [`CD_ID`](../id-structure.md#all-ids).
+    [Overview](overview.md) · [CT](ct.md) · [Target Boards](../target-boards.md)
 
 ```mermaid
 flowchart LR

@@ -12,10 +12,10 @@
 
     | Where | Functions, for example |
     |---|---|
-    | **[Test Interfaces](test-interface.md)** | USB-UART, USB-JTAG, network, bulk transfer of USB |
+    | **[Test Interfaces](test-interfaces.md)** | USB-UART, USB-JTAG, network, bulk transfer of USB |
     | **[Test Equipment](test-equipment.md)** | Wave generator, oscilloscope, logic analyzer, and power supply of the Analog Discovery 2; SPI, I2C, and GPIO of the FT2232H |
     | **[Test Tools](test-tools.md)** | `tcpdump`, `strace`, `gdb`, `ngspice` |
-    | **[Profilers](profiler.md)** | `perf`, `massif`, `iperf3` |
+    | **[Profilers](profilers.md)** | `perf`, `massif`, `iperf3` |
 
     The FT2232H also has several: USB-JTAG, USB-UART, SPI, I2C, MDIO, GPIO, and FIFO. Only its USB-UART is **one** function. USB-JTAG on channel A and the USB-UART on channel B are **two**, as in `FIXTURE-018`.
 
@@ -90,7 +90,7 @@ All of them work with `mock`. The list is made from the source, so it shows what
 | **hil** | **Yes** | The code for the real devices exists |
 | | Not yet | Only `mock` exists. A real device cannot be used yet |
 | | Not needed | Programs that only calculate, such as a simulation. There is no hardware to use |
-| **Tried with real hardware** | **Passed**, with a date | At least one of its tests has passed with the real devices. See each result in [CT Results](../tests/pytest-results.md) |
+| **Tried with real hardware** | **Passed**, with a date | At least one of its tests has passed with the real devices. See each result in [CT Results](../tests/ct-results.md) |
 | | No | The code exists, but nobody has run it with the real devices. It can still have mistakes |
 
 !!! note "Missing numbers"
@@ -264,7 +264,7 @@ The test itself stays short, because it only uses `fixture_010.uart`, `fixture_0
 
 <br/>
 
-[Test Tools](test-tools.md) and the [Profilers](profiler.md) are parts of a fixture like an instrument: they start **before** the test and stop **after** it. So one test gives the result **and** what is needed to explain it.
+[Test Tools](test-tools.md) and the [Profilers](profilers.md) are parts of a fixture like an instrument: they start **before** the test and stop **after** it. So one test gives the result **and** what is needed to explain it.
 
 ```mermaid
 flowchart LR
@@ -336,7 +336,7 @@ with connected(tcpdump, perf, network):
 | **KiCad** | `FIXTURE-025` | The same from the circuit diagram to the files for the factory |
 | **FastHenry, FastCap, openEMS** | `FIXTURE-035`, `FIXTURE-038` | What the tracks themselves do: impedance and overshoot |
 | **GNU Radio, Xyce** | `FIXTURE-036`, `FIXTURE-037` | Frequencies of a signal, and very large circuits |
-| `usbmon`, `ftrace` | - | Not in a fixture: they need an administrator, and WSL has no `usbmon`. Use them in a [step](../tools/pipeline.md#steps) |
+| `usbmon`, `ftrace` | - | Not in a fixture: they need an administrator, and WSL has no `usbmon`. Use them in a [step](../tools/pipeline-runner.md#steps) |
 
 !!! tip "One tool at a time"
     Tools also measure each other. So in `FIXTURE-019`, each test starts only the one that it needs.
@@ -367,10 +367,10 @@ def test_tcp(iperf, ct_result): ...
 
 | Field | For |
 |---|---|
-| `interface` | One [Test Interface](test-interface.md) |
+| `interface` | One [Test Interface](test-interfaces.md) |
 | `equipment` | One [instrument](test-equipment.md) |
 | `tool` | One [Test Tool](test-tools.md) |
-| `profiler` | One [Profiler](profiler.md) |
+| `profiler` | One [Profiler](profilers.md) |
 
 The name of the argument gives you the part, already connected. These are ready in `mcp/pytest/single_parts.py`:
 
@@ -409,4 +409,4 @@ Everything else is the same: CT_ID, `mock` and `hil`, results, repeating, and is
     The file, `FIXTURE_META`, the fixture, and the test need the same number. Otherwise no test starts, and the message names the file.
 
 !!! success "Next"
-    A test has failed? Continue with [Firmware Analysis](../analysis/firmware.md) or [Linux Analysis](../linux-analysis.md).
+    A test has failed? Continue with [Firmware Analysis](../analysis/firmware-analysis.md) or [Linux Analysis](../linux-analysis.md).

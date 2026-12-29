@@ -4,7 +4,7 @@
 
 !!! abstract "Monitor"
     Two parts look after the server all the time: the **Monitor MCP**, a [Sub MCP](sub-mcp.md), finds other Sub MCPs that are dead, missing cables, and runs that make no progress; the **watchdog** starts the Main MCP again.
-    [Role and Status](main-mcp.md) · [Queue Management](queue.md) · [Sub MCP](sub-mcp.md)
+    [Role and Status](main-mcp.md) · [Queue Management](queue-management.md) · [Sub MCP](sub-mcp.md)
 
 ```mermaid
 ---

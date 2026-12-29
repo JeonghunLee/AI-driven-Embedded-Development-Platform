@@ -1,0 +1,111 @@
+# Implementation Status
+
+<br/>
+
+!!! abstract "Implementation Status"
+    What works today, and with what it was tried. State of 2026-12-29.
+    [Development Roadmap](development-roadmap.md) · [Pipeline Plan](../pipeline-plan.md) · [Source Structure](../source-structure.md)
+
+!!! info "Terms"
+    | Term | Meaning |
+    |---|---|
+    | **Works** | Implemented, and its tests pass |
+    | **Tried with** | `mock` is only simulated, *virtual* is a board in QEMU, **real** is real hardware |
+    | **Planned** | Not implemented |
+
+## Server
+
+<br/>
+
+| Part | State | Tried with |
+|---|---|---|
+| **[Main MCP](../tools/main-mcp.md)**: status, locks, waiting line, time estimates | Works | **Real** boards |
+| Connection of an agent **through SSH** with STDIO, and the installation through SSH | Works | Installed with the VS Code tasks. Then agents without a shell, two of them at the same time, have used 44 of the 50 tools that existed then, with a virtual board, the local LLM, a simulation, and a real Analog Discovery 2. An ESP32 was read through JTAG with a command. The server was WSL, on the same PC. Also on a new Ubuntu 24.04 server in a virtual machine: first key with a password, installation, an agent with a test, and a restart. **Not tried** with a second real computer, and not with Codex |
+| **[One lock](../tools/device-locks.md)** for agents, GitHub issues, and commands, also for the project that is built | Works | **Real** ESP32. The project: only in the tests |
+| **[CLI MCP](../tools/device-locks.md#commands-come-last)**: commands come last, and stop for agents and issues | Works | **Real** ESP32: an agent got the board of a command after 1.7 s, and after a flash had ended; the GitHub issue [#136](https://github.com/JeonghunLee/AI-driven-Embedded-Development-Platform/issues/136) came before a command |
+| **[Monitor](../tools/monitor.md)**: Sub MCPs, cables, runs without progress | Works | A pretended port, no real cable |
+| [Skill for the settings](../workspace-structure.md#skill-for-the-settings), so that agents can make the settings files | Works | Claude Code and Codex have each found it by themselves, and followed it |
+| **[Sub MCPs](../tools/sub-mcp.md)**: build, boards, debug, profiling, equipment | Works | **Real** boards; see the instruments below |
+| [Local LLM](../tools/local-llm.md) | Works | Ollama on the server |
+| [Recommend a model](../tools/local-llm.md#which-model) of Ollama for the graphics card: `lnxdev-cli model` | Works | **Real** graphics card with 6 GB, four models. Its memory is read in WSL since the driver 621.47 |
+| [Check and fix the GPU](../tools/local-llm.md#check-local-llm) of the local LLM: `lnxdev-cli model --check`, `--fix`, and the Monitor MCP | Works | `--check` with a **real** RTX 2060. `--fix` only with imitated commands |
+| [GitHub MCP](../tools/github-mcp.md), and [tests from issues](../tools/github-issue-driven-workflow.md) | Works | **Real** boards. Real requests have passed, and some have failed and got `test:failed`, such as 1 of 10 runs of `CT-SNIFFER-002`. The full report on the server then had the summary of the local LLM (`BG-ESP32-001`) |
+| An issue that is [kept by the Main MCP](../tools/github-issue-driven-workflow.md): interrupted runs, no internet | Works | An imitated GitHub |
+
+## CI, CD, and CT
+
+<br/>
+
+| Part | State | Tried with |
+|---|---|---|
+| **`CI_ID`** with its environment, **`CD_ID`** with its flash settings | Works | **Real** ESP32 |
+| **`BUG_ID`** and **`PATCH_ID`** | Works | **Real** ESP32 |
+| [Approval of a patch](../code-modification/approval-verification.md#approve-a-patch) with `lnxdev-cli patch`, and `apply_patch` with its [options](../code-modification/patch-management.md#options): `ask` or `auto`, branch, commit, push | Works | Git projects made for the tests |
+| The whole way from a failed test to `verified`, with the MCP tools of an installed server | Works | A practice project with the virtual board, with `ask` and `auto`. The target source had no real bug yet |
+| The same for [Yocto](../code-modification/patch-management.md#yocto) | Works | A real build with `bitbake` (Yocto 5.0) applied the patch, and the program was right. **Not tried** on a board |
+| [Pipelines](../tools/pipeline-runner.md), also repeated | Works | **Real** ESP32: the six pipelines of `BD-ESP32`, and `PL-ESP32-S3` with the **real** ESP32-S3; also CI, CD, and CT only with IDs |
+| Several projects in [`target_projects`](../workspace-structure.md), and the cross compilers in `target_tools` | Works | **Real** server: all pipelines without a board, and those of the **real** ESP32, with `hello` and `esp32` |
+| [Debug in VS Code](../debug-in-vs-code.md): a test, the virtual board, and an ESP32 | Works | The debug programs of the extensions on the server, with **BD-ESP32** as well. Started by a program, not by a click in the window |
+| CT Request on GitHub | Works | A real issue, [#103](https://github.com/JeonghunLee/AI-driven-Embedded-Development-Platform/issues/103), with `mock` |
+| Request on GitHub **without labels**: the server [reads the form itself](../tools/issue-labels.md) | Works | **Real** issues, [#145](https://github.com/JeonghunLee/AI-driven-Embedded-Development-Platform/issues/145) and [#146](https://github.com/JeonghunLee/AI-driven-Embedded-Development-Platform/issues/146), made while the workflow that adds the labels was off |
+| **PL Request on GitHub** | Works | A real issue, [#104](https://github.com/JeonghunLee/AI-driven-Embedded-Development-Platform/issues/104), with the **real** ESP32: CI, CD, and CT |
+| CI/CD Request on GitHub | Works | A real issue, [#102](https://github.com/JeonghunLee/AI-driven-Embedded-Development-Platform/issues/102), with the virtual ESP32 |
+| HW Request and PT Request on GitHub | Works | **Real** issues: `HW-PCB-FILTER-001`, `HW-RTL-FIFO-001`, `HW-RTL-PWM-001`, `HW-PCB-AM62A7-001`, and `HW-PCB-AM62A7-CUSTOM-001` ([#137](https://github.com/JeonghunLee/AI-driven-Embedded-Development-Platform/issues/137), with the form of today), and the `BUG_ID` `BG-ESP32-001` on the real ESP32: found, corrected, and not seen again in 10 runs. A `PATCH_ID`, [#128](https://github.com/JeonghunLee/AI-driven-Embedded-Development-Platform/issues/128), on a practice server with the virtual ESP32: *the bug is still there* before the change, and *did not appear* after it |
+
+## Execution Results
+
+<br/>
+
+| Part | State | Tried with |
+|---|---|---|
+| **[All Servers](../tests/all-servers.md)**, with a tab for each kind of result | Works | The results of Server-JH. With several servers only in the tests |
+| [Pipeline Results](../tests/pipeline-results.md), [CI/CD Results](../tests/ci-cd-results.md), [CT Results](../tests/ct-results.md), [Patch Results](../tests/patch-results.md), and [Hardware Results](../tests/hardware-results.md) | Works | The results of Server-JH |
+
+## Boards and Instruments
+
+<br/>
+
+| Part | State | Tried with |
+|---|---|---|
+| **ESP32**: flash, UART, JTAG, crash, watchdog, FreeRTOS, radio | Works | **Real** |
+| **ESP32-S3** as the Wi-Fi sniffer | Works | **Real** |
+| **ESP32-S3** as a target board: flash and reset [through its UART](../tools/esp32.md#an-esp32-s3-without-a-debug-probe), crash, watchdog, FreeRTOS, radio | Works | **Real** |
+| ESP32-S3: JTAG | Not set up | - |
+| Virtual Cortex-M3, ESP32, and ARM64 Linux | Works | Virtual |
+| **FT2232H** | Works | **Real**: only the tests without wires |
+| **Analog Discovery 2** | Works | **Real**: the 6 tests that measure and the 9 that drive its digital pins. The 14 with wires only with `mock` |
+| Cortex-M with a debug probe | Works | `mock`. The crash dump only on the virtual board |
+| Board with Linux: console, SSH, network | Works | Virtual |
+| Saleae, power supply, multimeter | Works | `mock` |
+| Thermal camera | Works with images that exist | `mock`. Taking an image from a real camera is **not implemented** |
+| FPGA with a real board | **Planned** | - |
+
+## Hardware Verification
+
+<br/>
+
+| Part | State | Tried with |
+|---|---|---|
+| **ERC, DRC, simulation, RTL**: all `DV-*` tests | Works | Real programs, such as KiCad and ngspice |
+| An own circuit board from the one of TI: `PL-PCB-AM62A7` | Works | The real design of the SK-AM62A-LP with 12 layers: circuit rules, list of parts, DRC, signals, and files for the factory. **Not checked**: copper areas. Nothing was built from it |
+| An own circuit board with an ESP32-S3: `PL-PCB-ESP32S3` | Works | The real design of the ESP32-S3-DevKitC-1 v1.1: all pins and holes as in the files of Espressif, circuit rules, DRC, reset, and files for the factory. **Not checked**: copper areas and the antenna. Nothing was built from it |
+| Order at PCBWay | Works | An imitated manufacturer. The real one needs a key |
+
+## Tools of the Server
+
+<br/>
+
+| Part | State | Tried with |
+|---|---|---|
+| gdb, valgrind, strace, ltrace, tcpdump, perf, uftrace, iperf3 | Works | The real programs |
+| pidstat, iostat, fio | Works | The real programs, in the CI on GitHub |
+| cyclictest | Written | **Not tried**: neither the server nor the CI allows real-time programs |
+| ftrace, bpftrace | Works, only for `root` | The real programs, on the server as `root` |
+| LTTng | Works | The real program with the events of a program; events of the kernel were not tried |
+| Wireshark in a test | Works | **Real** ESP32 and ESP32-S3: `tshark` reads the recorded Wi-Fi |
+
+!!! question "How is this list kept right"
+    `scripts/check_docs.py` compares the documents with the source in every CI: commands, options, the options of `step`, MCP tools, virtual boards, settings and their examples, fields of the results, and forms. Whether something was tried with real hardware is written by hand, see [HIL](../pytest-framework.md#hil-what-works-with-real-hardware).
+
+!!! success "Next"
+    What comes next: [Development Roadmap](development-roadmap.md).

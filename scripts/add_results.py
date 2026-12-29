@@ -21,10 +21,11 @@ from pathlib import Path
 RESULTS = "docs/tests"
 PARTS = ("issue-continuous-table", "issue-table", "db-list", "server-list", "continuous-table", "recent-table", "patch-details")  # markers; the pages Pipeline, CI/CD, CT, Patch, and Hardware Results have the same ones
 ALL_ROWS = 200  # of the GitHub issues
+FEW = 5  # in each tab on the page of a server
 RECENT = 30
 MOST_TESTS = 4  # of a pipeline in one row; the result page has all
-PAGES = {"test": ("pytest-results.md", "CT Results"), "pipeline": ("pipeline-results.md", "Pipeline Results")}
-SERVER_FILE, SERVER_PAGE = "server.json", "remote-server.md"
+PAGES = {"test": ("ct-results.md", "CT Results"), "pipeline": ("pipeline-results.md", "Pipeline Results")}
+SERVER_FILE, SERVER_PAGE = "server.json", "all-servers.md"
 PATCH_FILE, PATCH_PAGE = "patches.json", "patch-results.md"
 CI_CD, CI_CD_PAGE, CI_CD_TITLE = "ci-cd", "ci-cd-results.md", "CI/CD Results"  # CI_ID and CD_ID
 HW_PAGE = "hardware-results.md"  # each version of a design
@@ -790,10 +791,9 @@ BOARD_USB = "303a:"  # Espressif: the USB port of the processor itself, so this 
 
 SERVER_TABLES = [  # title, key in server.json, columns
     ("Operating System", "system", ("Item", "Value")),
-    ("Settings", "software", ("Item", "Value")),  # this software and its settings
+    ("Settings", "software", ()),  # this software and its settings
     ("Setup Target Board", "boards", ("Setting", "Value", "Meaning")),  # from the settings
     ("Setup Equipment", "equipment", ("Name", "Equipment", "Connected board", "USB ID", "Can do", "State")),  # with their settings
-    ("Setup Interface", "interfaces", ("Interface", "BOARD_ID", "Through", "Settings", "State")),
     ("Supported CT_IDs and DV_IDs", "tests", ("CT_ID or DV_ID", "What it checks", "mock", "hil")),
     ("Supported Pipelines", "pipelines", ("PIPELINE_ID", "BOARD_ID", "Can run", "From GitHub issues")),
     ("Installed Programs", "programs", ("Used for", "Program", "Version", "State")),
@@ -841,7 +841,7 @@ TEST_KINDS = [  # title, what they check, and the groups: the middle of the CT_I
 
 
 def test_tables(rows: list[list[str]]) -> list[str]:
-    """Return an overview, and one table for each group of CT_IDs or DV_IDs, sorted by kind."""
+    """Return one table with the kinds of tests, and for each kind a tab with its tests. A tab is not in the table of contents."""
     if not rows:
         return ["", "None."]
     groups: dict[str, list[list[str]]] = {}
@@ -849,40 +849,46 @@ def test_tables(rows: list[list[str]]) -> list[str]:
         groups.setdefault(row[0].partition("-")[2].rsplit("-", 1)[0], []).append(row)
     known = {name for _, _, names in TEST_KINDS for name in names}
     others = {name: "" for name in groups if name not in known}
-    overview = ["", "| Kind | Group | Tests | Can run with `mock` | Can run with `hil` |", "|---|---|---|---|---|"]
-    lines = []
+    overview, tabs = ["", "| Kind | What it checks | Tests | Can run with `mock` | Can run with `hil` |", "|---|---|---|---|---|"], []
     for title, about, names in [*TEST_KINDS, ("Other", "", others)]:
-        found = [name for name in names if name in groups]
-        if not found:
+        tests = [row for name in names for row in groups.get(name, [])]
+        if not tests:
             continue
-        lines += ["", f"### {title}", *(["", about] if about else [])]
-        for name in found:
-            group, test = groups[name], re.sub(r"[^\w-]", "", groups[name][0][0].rsplit("-", 1)[0])
-            mock, hil = (sum(row[column] == "Yes" for row in group) for column in (2, 3))
-            overview.append(f"| {f'**{title}**' if name == found[0] else title} | [`{test}-*`](#{test.lower()}) | {len(group)} | {mock} | {f'**{hil}**' if hil else 0} |")
-            lines += ["", f"#### {test}", *(["", f"{names[name]}."] if names[name] else []), "", f"| {test[:2]}_ID | What it checks | mock | hil |", "|---|---|---|---|", *map(_row, group)]
-    return [*overview, *lines]
+        mock, hil = (sum(row[column] == "Yes" for row in tests) for column in (2, 3))
+        overview.append(f"| **{title}** | {about or '-'} | {len(tests)} | {mock} | {f'**{hil}**' if hil else 0} |")
+        tabs += ["", f'=== "{title}"', "", "    | Group | CT_ID or DV_ID | What it checks | mock | hil |", "    |---|---|---|---|---|"]
+        tabs += [f"    {_row([names[name] or name, *row])}" for name in names for row in groups.get(name, [])]
+    return [*overview, "", "Each test, with the reason if it cannot run here:", *tabs]
 
 
-BOARD, EQUIPMENT = "Board: ", "Equipment: "  # how a server names these parts of its settings
+BOARD, EQUIPMENT, LOCAL_LLM = "Board: ", "Equipment: ", "Local LLM"  # how a server names these parts of its settings
+PACKAGE = "Python package"  # how a server names the packages of its Python
+SHOWN_BEFORE = {  # what lnxdev-cli model --check tells, although the page has it in another section: no value is there twice
+    "Model", "Context", "Graphics card", "NVIDIA driver", "CUDA of the driver",
+}  # fmt: skip
 
 
-def setting_tables(rows: list[list[str]], prefix: str = "") -> list[str]:
-    """Return one table for each part of the settings that starts with prefix; without it, those of this software.
+def setting_tables(rows: list[list[str]], local_llm: list[list[str]] = ()) -> list[str]:
+    """Return one tab for each part of the settings of this software, and one section for the local LLM, with how it works now below its settings.
 
-    The server sends only the settings that everyone may see.
+    The server sends only the settings that everyone may see. Boards and equipment have their own sections.
     """
+    own = [row for row in rows if not row[0].startswith((BOARD, EQUIPMENT))]
+    software, model = [row for row in own if row[0] != LOCAL_LLM], [row for row in own if row[0] == LOCAL_LLM]
     lines = []
-    for part in dict.fromkeys(row[0] for row in rows):
-        if not (part.startswith(prefix) if prefix else not part.startswith((BOARD, EQUIPMENT))):
-            continue
-        lines += ["", f"### {_row([part.removeprefix(prefix)])[2:-2]}", "", "| Setting | Value | Meaning |", "|---|---|---|"]
-        lines += [_row([f"**{name}**", value, meaning]) for kind, name, value, meaning in rows if kind == part]
-    return lines
+    for part in dict.fromkeys(row[0] for row in software):
+        lines += ["", f'=== "{_row([part])[2:-2]}"', "", "    | Setting | Value | Meaning |", "    |---|---|---|"]
+        lines += [f"    {_row([f'**{name}**', value, meaning])}" for kind, name, value, meaning in software if kind == part]
+    if model:
+        lines += ["", f"### {LOCAL_LLM}", "", "| Setting | Value | Meaning |", "|---|---|---|", *(_row([f"**{name}**", value, meaning]) for _, name, value, meaning in model)]
+    if model and local_llm:
+        lines += ["", "**How it works now**, measured with `lnxdev-cli model --check`. The graphics card and its driver are in [Operating System](#operating-system):", ""]
+        lines += ["| Item | Value |", "|---|---|", *(_row([f"**{name}**", value]) for name, value in local_llm if name not in SHOWN_BEFORE)]
+    return lines or ["", "None."]
 
 
 def board_tables(rows: list[list[str]], interfaces: list[list[str]], equipment: list[list[str]] = ()) -> list[str]:
-    """Return an overview of the boards with their connections, and the settings of each one.
+    """Return one table with every connection of each board. It has the settings already, except for the designs in a board.
 
     An instrument can be a board itself, such as an ESP32-S3 that is the Wi-Fi sniffer.
     """
@@ -890,35 +896,40 @@ def board_tables(rows: list[list[str]], interfaces: list[list[str]], equipment: 
     names = [*dict.fromkeys([row[0].removeprefix(BOARD) for row in rows if row[0].startswith(BOARD)] + [row[1] for row in interfaces])]
     if not names and not instruments:
         return ["", "None."]
-    lines = ["", "| BOARD_ID | Real or virtual | Interfaces | State |", "|---|---|---|---|"]
+    lines = ["", "| BOARD_ID | Real or virtual | Interface | Through | Settings | State |", "|---|---|---|---|---|---|"]
     for name in names:
-        own = [row for row in interfaces if row[1] == name]
-        virtual = any(row[2] == "QEMU" for row in own)
-        states = ", ".join(dict.fromkeys(row[4] for row in own)) or "-"
-        lines.append(_row([f"**{name}**", "Virtual, with QEMU" if virtual else "Real", ", ".join(row[0] for row in own) or "none", states]))
+        for interface, _, through, settings, state in [row for row in interfaces if row[1] == name] or [["none", name, "-", "-", "-"]]:
+            lines.append(_row([f"**{name}**", "Virtual" if through == "QEMU" else "Real", interface, through, settings, state]))
     for name, what, *_, state in instruments:
         product = what.rpartition(" on ")[2]
-        lines.append(f"{_row([f'**{product}**'])[:-1]}| Real, used as the instrument [{_row([name])[2:-2]}](#setup-equipment) | USB | {_row([state])[2:]}")
-    return lines + setting_tables(rows, BOARD)
+        lines.append(f"{_row([f'**{product}**'])[:-1]}| Real | Used as an instrument | [{_row([name])[2:-2]}](#setup-equipment) | - | {_row([state])[2:]}")
+    designs = [_row([f"**{part.removeprefix(BOARD)}**", value]) for part, name, value, _ in rows if part.startswith(BOARD) and name == "hw_ids"]
+    return lines + (["", "| BOARD_ID | HW_ID |", "|---|---|", *designs] if designs else [])
 
 
-def program_tables(rows: list[list[str]], local_llm: list[list[str]] = ()) -> list[str]:
-    """Return one table for each kind of program, and below Ollama how it works. A program that is not in PROGRAM_KINDS keeps the kind that its server sent."""
+def equipment_settings(rows: list[list[str]]) -> list[str]:
+    """Return one table with what protects the instruments. Their channels are already in the table above it."""
+    found = [_row([f"**{part.removeprefix(EQUIPMENT)}**", name, value, meaning]) for part, name, value, meaning in rows if part.startswith(EQUIPMENT) and name != "channels"]
+    return ["", "| Name | Setting | Value | Meaning |", "|---|---|---|---|", *found] if found else []
+
+
+def program_tables(rows: list[list[str]]) -> list[str]:
+    """Return one tab for each kind of program. A program that is not in PROGRAM_KINDS keeps the kind that its server sent."""
     known = {name for _, _, uses in PROGRAM_KINDS for name in uses}
     kinds = [(title, about, uses, sorted((row for row in rows if row[1] in uses), key=lambda row: list(uses).index(row[1]))) for title, about, uses in PROGRAM_KINDS]
     others = [row for row in rows if row[1] not in known]
-    kinds += [(f"Other: {kind}", "", {}, [row for row in others if row[0] == kind]) for kind in dict.fromkeys(row[0] for row in others)]
-    lines = []
+    kinds += [(kind, "", {}, [row for row in others if row[0] == kind]) for kind in dict.fromkeys(row[0] for row in others)]
+    if not rows:
+        return ["", "None."]
+    missing = [_row([name])[2:-2] for _, name, _, state in rows if state != "Installed"]
+    lines = ["", f"{len(rows) - len(missing)} of {len(rows)} installed." + (f" Missing, or without function: {', '.join(missing)}." if missing else "")]
     for title, about, uses, found in kinds:
         if found:
-            ready = sum(row[3] == "Installed" for row in found)
-            lines += ["", f"### {title}", "", f"{about} {ready} of {len(found)} installed.".strip(), "", "| Program | Used for | Version | State |", "|---|---|---|---|"]
-            lines += [_row([f"**{name}**", uses.get(name, "-"), version, state if state == "Installed" else f"**{state}**"]) for _, name, version, state in found]
-        if title == "Local LLM" and local_llm:  # from version 0.23.0
-            lines += [] if found else ["", f"### {title}"]
-            lines += ["", "How it works on this server:", "", "| Item | Value |", "|---|---|", *(_row([f"**{name}**", value]) for name, value in local_llm)]
-            lines += ["", "`lnxdev-cli model --check` measures it again. Its limits are in the settings [Local LLM](#local-llm)."]
-    return lines or ["", "None."]
+            lines += ["", f'=== "{_row([title])[2:-2]}"', "", *([f"    {about}", ""] if about else []), "    | Program | Used for | Version, or what is wrong |", "    |---|---|---|"]
+            for _, name, number, state in found:
+                shown = f"**{state}**" if state != "Installed" else number if number != "-" else state
+                lines.append(f"    {_row([f'**{name}**', uses.get(name, '-'), shown])}")
+    return lines
 
 
 def _row(cells: list[str]) -> str:
@@ -944,40 +955,38 @@ def version_links(text: str, config: Path = Path("mkdocs.yml")) -> str:
     return f"{release} + [{count} commits]({url}/compare/{tag}...{commit}) ([{commit}]({url}/commit/{commit}))" if commit else release
 
 
-def statistics(jobs: list[dict], table: Callable[[list[dict]], str]) -> list[tuple[str, str]]:
-    """Return the title and the table Continuous of the jobs of GitHub issues, and of the local ones."""
-    parts = ("Statistics of GitHub issues", [data for data in jobs if issue_of(data) is not None]), ("Statistics of local jobs", [data for data in jobs if issue_of(data) is None])
-    return [(title, table(some)) for title, some in parts if some]
+def brief(table: str, jobs: list[dict] | None = None) -> list[str]:
+    """Return how many jobs have passed, and the first rows of a table Continuous. Its last column, the DB Branch, is the same for a whole server."""
+    lines = [line.rpartition("|")[0].rpartition("|")[0] + "|" for line in table.split("\n") if line.startswith("|")]
+    head, rows = lines[:2], lines[2:]
+    if not rows:
+        return []
+    count = []
+    if jobs is not None:
+        failed = sum(bool(data["statistics"]["failed_runs"]) for data in jobs)
+        count = [f"**{len(jobs)} jobs**: {len(jobs) - failed} passed, {failed} failed."]
+    if len(rows) > FEW:
+        count.append(f"The latest {FEW} of {len(rows)}:")
+    return [*([" ".join(count), ""] if count else []), *head, *rows[:FEW]]
 
 
 def server_results(server: str, results: list[dict], known: dict[str, str], patches: list[tuple[str, dict]], boards: dict[tuple[str, str], str]) -> list[str]:
-    """Return one tab for each kind of result, in the order of the menu, with only the results of this server."""
+    """Return one tab for each kind of result, in the order of the menu: only an overview of this server. The page of each kind has all jobs."""
     own = sorted((data for data in results if known.get(data["server"], data["server"]) == server), key=lambda data: data["run_id"], reverse=True)
-
-    def jobs(kind: str, names: str) -> list[tuple[str, str]]:
-        some = jobs_of(own, kind)
-        if not some:
-            return []
-        rows = result_rows(some[:RECENT], kind, known)
-        head = f"| Date, Total Time | BOARD_ID | {names} | Mode | Result | Failed runs | DB Branch | Log, JSON |"
-        return [*statistics(some, lambda jobs: continuous_table(jobs, kind, known)), (f"Latest {len(rows)} of {len(some)} jobs", _table(head, rows))]
-
+    pipelines, tests = jobs_of(own, "pipeline"), jobs_of(own, "test")
     built, hardware = [data for data in own if kind_of(data) == CI_CD], [data for data in own if hw_tests(data)]
-    recent = ci_cd_rows(built[:RECENT], known)
-    designs = [row for data in hardware for row in hw_rows(data, known, boards)][:RECENT]
     mine = [(name, patch) for name, patch in patches if known.get(name, name) == server]
     tabs = [
-        ("Pipeline Results", "pipeline-results.md", jobs("pipeline", "PIPELINE_ID | CI_ID, CD_ID | CT_ID or DV_ID")),
-        (CI_CD_TITLE, CI_CD_PAGE, [*statistics(built, lambda jobs: ci_cd_state(jobs, known)), (f"Latest {len(recent)} of {len(built)} jobs", _table(f"| Date, Total Time | {CI_CD_COLUMNS}", recent))] if built else []),
-        ("CT Results", "pytest-results.md", jobs("test", "CT_ID | PIPELINE_ID")),
-        ("Patch Results", PATCH_PAGE, [("State today", patch_parts(mine, own, known, {})["continuous-table"].replace("](#", f"]({PATCH_PAGE}#"))] if mine else []),
-        ("Hardware Results", HW_PAGE, [*statistics(hardware, lambda jobs: hw_state(jobs, known, boards)), ("Latest jobs", _table(f"| Date, Total Time | {HW_COLUMNS}", designs))] if hardware else []),
+        ("Pipeline Results", "pipeline-results.md", brief(continuous_table(pipelines, "pipeline", known), pipelines)),
+        (CI_CD_TITLE, CI_CD_PAGE, brief(ci_cd_state(built, known), built)),
+        ("CT Results", "ct-results.md", brief(continuous_table(tests, "test", known), tests)),
+        ("Patch Results", PATCH_PAGE, brief(patch_parts(mine, own, known, {})["continuous-table"].replace("](#", f"]({PATCH_PAGE}#")) if mine else []),
+        ("Hardware Results", HW_PAGE, brief(hw_state(hardware, known, boards), hardware)),
     ]
     lines = []
-    for title, page, parts in tabs:
+    for title, page, text in tabs:
         lines += [f'=== "{title}"', ""]
-        text = [line for name, table in parts for line in ("", f"**{name}**", "", *table.split("\n"))] or ["", "There are no results yet."]
-        text = [f"All servers: [{title}]({page})", *text]
+        text = [*(text or ["There are no results yet."]), "", f"All jobs, with their logs: [{title}]({page})"]
         lines += [f"    {re.sub(r'\]\((?!https?:|#)', '](../', line)}" if line else "" for line in text]
         lines.append("")
     return lines
@@ -985,30 +994,33 @@ def server_results(server: str, results: list[dict], known: dict[str, str], patc
 
 def server_page(data: dict, results: list[dict], known: dict[str, str], patches: list[tuple[str, dict]] = (), servers: list[str] = ()) -> str:
     """Return the page of one server: its results, then what it is."""
-    lines = [f"# {data['server']}", "", "Go Back to [All Servers](../remote-server.md)", "", f"Software version **{version_links(data['version'])}**, described on {data['updated']}."]
+    lines = [f"# {data['server']}", "", "Go Back to [All Servers](../all-servers.md)", "", f"Software version **{version_links(data['version'])}**, described on {data['updated']}."]
     if former := [old for old, name in known.items() if name == data["server"] != old]:
         lines += ["", f"Its name was {', '.join(former)} before. Older results are in the folder with this name."]
     if len(servers) > 1:
         lines += ["", "**Change the server:** " + " · ".join(f"**{name}**" if name == data["server"] else f"[{name}](../{name}/server.md)" for name in servers)]
     lines += ["", "## Results", "", "Select a kind of result:", "", *server_results(data["server"], results, known, patches, boards_of_designs({data["server"]: data}))]
+    local_llm = data.get("local_llm", [])  # from version 0.23.0; its section has Ollama, so the programs do not repeat it
     for title, key, columns in SERVER_TABLES:
         settings = data.get("settings", [])  # from version 0.9.0
         if key == "boards":
             lines += ["", f"## {title}", *board_tables(settings, data["interfaces"], data["equipment"])]
             continue
         rows = data[key]
-        if key in ("programs", "tests"):
-            lines += ["", f"## {title}", *(program_tables(rows, data.get("local_llm", [])) if key == "programs" else test_tables(rows))]
-            continue
         if key == "software":
-            rows = [[name, version_links(value)] for name, value in rows]
+            lines += ["", f"## {title}", *setting_tables(settings, local_llm)]
+            continue
+        if key == "programs":
+            packages = [[PACKAGE, name.removeprefix(PACKAGE).strip(), number, "Installed" if number != "Not installed" else number] for name, number in data["software"] if name.startswith(PACKAGE)]
+            rows = [row for row in rows if not (local_llm and row[1] == "ollama")] + packages
+        if key in ("programs", "tests"):
+            lines += ["", f"## {title}", *(program_tables(rows) if key == "programs" else test_tables(rows))]
+            continue
         rows = [f"| {pipeline_link(row[0])} {_row(row[1:])}" if key == "pipelines" else _row(row) for row in rows]
         if key == "equipment" and data[key] and len(data[key][0]) == 5:  # from version 0.8.0, without the board
             columns = ("Name", "Equipment", "USB ID", "Can do", "State")
         table = [_row(list(columns)), "|" + "---|" * len(columns), *rows] if rows else ["None."]
-        lines += ["", f"## {title}", *(["", "### This Software"] if key == "software" else []), "", *table]
-        if key in ("software", "equipment"):
-            lines += setting_tables(settings, EQUIPMENT if key == "equipment" else "")
+        lines += ["", f"## {title}", "", *table, *(equipment_settings(settings) if key == "equipment" else [])]
     tests: dict[str, str] = {}  # the newest result of each one on this server
     for result in sorted((result for result in results if known.get(result["server"], result["server"]) == data["server"]), key=lambda result: result["run_id"], reverse=True):
         for name in result.get("tests", {}):

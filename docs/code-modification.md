@@ -4,7 +4,7 @@
 
 !!! abstract "Code Modification"
     After CI, CD, and CT, an AI agent analyzes the failure and records it as a **`BUG_ID`**. From this `BUG_ID` it analyzes how to fix the bug, and creates the patch, the **`PATCH_ID`**. The source of the target board is changed **only after you have approved the patch**, unless you have switched to automatic; then CI, CD, and CT prove it.
-    [Target Boards](target-board.md) · [CI/CD/CT Pipeline](pipeline/overview.md) · [Linux Analysis](linux-analysis.md)
+    [Target Boards](target-boards.md) · [CI/CD/CT Pipeline](pipeline/overview.md) · [Linux Analysis](linux-analysis.md)
 
 ```mermaid
 flowchart LR
@@ -30,7 +30,7 @@ flowchart LR
 ```
 
 !!! danger "No patch without your approval"
-    The AI agent may analyze, and write the `BUG_ID` and the `PATCH_ID`, by itself. **It changes the source only after you have said yes**: `lnxdev-cli patch approve <PATCH_ID>`. One approval is for one patch: if it does not help, the next one needs a new approval. With `approval = "auto"` nobody is asked, see [Options](code-modification/patch.md#options).
+    The AI agent may analyze, and write the `BUG_ID` and the `PATCH_ID`, by itself. **It changes the source only after you have said yes**: `lnxdev-cli patch approve <PATCH_ID>`. One approval is for one patch: if it does not help, the next one needs a new approval. With `approval = "auto"` nobody is asked, see [Options](code-modification/patch-management.md#options).
 
 !!! info "How to read the picture"
     | Step | Who | What happens | MCP tool |
@@ -41,7 +41,7 @@ flowchart LR
     | **4. Analyze the `BUG_ID`** | AI agent | Reads the root cause, the place in the source, and the patches that were rejected before, and finds out how to fix it | `get_bugs` |
     | **5. `PATCH_ID`** | AI agent | Creates the patch from this `BUG_ID`, as a proposal. **Without a `BUG_ID` there is no `PATCH_ID`** | `propose_patch` |
     | **6. Approval** | **You** | Read the patch, and say yes or no in a terminal. With `auto`, the patch is approved at once | None: `lnxdev-cli patch` |
-    | 7. Apply | The server, when the AI agent asks for it | Applies exactly this patch to the source of the target board, or adds it to a recipe of Yocto. A branch, a commit, and a push are [options](code-modification/patch.md#options) | `apply_patch` |
+    | 7. Apply | The server, when the AI agent asks for it | Applies exactly this patch to the source of the target board, or adds it to a recipe of Yocto. A branch, a commit, and a push are [options](code-modification/patch-management.md#options) | `apply_patch` |
     | 8. Same test again | The server | As often as before. Only then the patch is `verified` and the bug `closed` | `run_pipeline`, `update_patch`: `verified` |
 
 !!! note "A new feature"
@@ -61,7 +61,7 @@ flowchart LR
 
 <br/>
 
-For a `PATCH_ID`, `apply_patch` does steps 1 to 5, as the [options](code-modification/patch.md#options) say. For everything else, such as a new feature:
+For a `PATCH_ID`, `apply_patch` does steps 1 to 5, as the [options](code-modification/patch-management.md#options) say. For everything else, such as a new feature:
 
 1. **Reserve the project**, so that no other agent changes it: `lock_device("hello")`.
 2. **Look for changes of others** with `git status`. If there are some, ask first.
@@ -94,13 +94,13 @@ A change that fixes a failure has two records. A new feature has none, because n
 
 | Page | Answers |
 |---|---|
-| **[BUG Management](code-modification/bug.md)** | What is wrong, where, and which test shows it? |
-| **[PATCH Management](code-modification/patch.md)** | What is changed, and where is the change kept? |
+| **[BUG Management](code-modification/bug-management.md)** | What is wrong, where, and which test shows it? |
+| **[PATCH Management](code-modification/patch-management.md)** | What is changed, and where is the change kept? |
 | **[Source Changes](code-modification/source-changes.md)** | Which commit, patches, and other changes are in this build? |
-| **[Approval & Verification](code-modification/approval.md)** | Who has to agree, and how is it proven? |
+| **[Approval & Verification](code-modification/approval-verification.md)** | Who has to agree, and how is it proven? |
 
 !!! tip "Test it again from GitHub"
-    The form **PT Request** runs the test or the pipeline that has found the bug, for a `BUG_ID` or a `PATCH_ID`. It approves and applies nothing. See [Five Forms](tools/repeat-tests.md#five-forms).
+    The form **PT Request** runs the test or the pipeline that has found the bug, for a `BUG_ID` or a `PATCH_ID`. It approves and applies nothing. See [Five Forms](tools/github-issue-driven-workflow.md#five-forms).
 
 ## Who Does What
 
@@ -109,7 +109,7 @@ A change that fixes a failure has two records. A new feature has none, because n
 | | Does |
 |---|---|
 | **You** | Approve each change, each flash of a real board, and the merge |
-| **[Analyst](agent-setup.md#roles-of-the-ai-agents)** | Finds the root cause, and records it as a `BUG_ID` |
+| **[Analyst](setup-ai-agents.md#roles-of-the-ai-agents)** | Finds the root cause, and records it as a `BUG_ID` |
 | **Development Agent** | Writes the tests, and the patch with its `PATCH_ID`, on its branch |
 | **Review Agent** | Reviews the target code, finds defects, and checks that the documents agree with it. It changes nothing |
 | **Local LLM** | Analyzes logs, and summarizes the results of repeated tests. It also starts builds and tests, and writes the commit message. Its drafts are reviewed before they are used |

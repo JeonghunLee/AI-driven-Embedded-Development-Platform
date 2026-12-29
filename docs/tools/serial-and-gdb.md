@@ -163,7 +163,7 @@ OpenOCD connects a debug probe, such as an ESP-Prog or a J-Link, with the JTAG o
 `run_gdb` attaches, runs a list of commands, removes its breakpoints, and lets the firmware continue.
 
 !!! tip "Debug it yourself"
-    In the VS Code window of the server, ++f5++ stops a board at a line of its source: [Debug in VS Code](../vscode-debug.md).
+    In the VS Code window of the server, ++f5++ stops a board at a line of its source: [Debug in VS Code](../debug-in-vs-code.md).
 
 !!! example "Prompt"
     On BD-Sim-1, stop hello.elf in the function print and show the backtrace and registers.
@@ -189,7 +189,7 @@ Other commands are refused, because GDB can also run programs and write files on
     On real hardware, agents must ask for approval first.
 
 !!! success "Next"
-    See where the time goes with [Profilers](../test-framework/profiler.md), or explain a fault with [Crash Analysis](crash-analysis.md).
+    See where the time goes with [Profilers](../test-framework/profilers.md), or explain a fault with [Crash Analysis](crash-analysis.md).
 
 !!! info "Blog, in Korean: OpenOCD and GDB"
     | Post | Topic |

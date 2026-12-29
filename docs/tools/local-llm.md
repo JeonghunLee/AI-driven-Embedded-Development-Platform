@@ -92,7 +92,7 @@ flowchart LR
 | Summaries, documentation, simple code and tests | Architecture, difficult code, and review |
 
 !!! info "Four roles"
-    The **Local LLM** is one of them. The AI agent is the **Analyst**, the **Development Agent**, or the **Review Agent**, see [Roles of the AI Agents](../agent-setup.md#roles-of-the-ai-agents).
+    The **Local LLM** is one of them. The AI agent is the **Analyst**, the **Development Agent**, or the **Review Agent**, see [Roles of the AI Agents](../setup-ai-agents.md#roles-of-the-ai-agents).
 
 !!! info "Agents know these rules"
     The MCP server sends them to every agent that connects, and `AGENTS.md` describes them in detail.
@@ -107,7 +107,7 @@ The local LLM has the same **two ways** to the tools as an AI agent, and no thir
 | | **1. Pipeline** | 2. Sub MCP |
 |---|---|---|
 | For | Known steps, often repeated: CI, CD, CT | A single job: read the log of a board |
-| Native tools are used by | The [Pipeline Runner](pipeline.md), directly | The [Sub MCP](sub-mcp.md) of the area |
+| Native tools are used by | The [Pipeline Runner](pipeline-runner.md), directly | The [Sub MCP](sub-mcp.md) of the area |
 | Today | `delegate_work` starts the pipeline | `collect_logs` reads the UART through the Target Board MCP, and files itself |
 
 Commit and push need no Sub MCP: they run inside the server `lnxdev-agent_mcp`, with the command `git`.
@@ -157,7 +157,7 @@ The local LLM is not an MCP server. It is the Sub Agent of the AI agents, and th
 | `queue` | `"fifo"` | `"fifo"`: in the order of the requests. `"priority"`: high, then normal, then low |
 | `queue_limit` | `3` | With this many waiting jobs, new ones are refused and the agent does the work itself |
 | `think` | `false` | Let the model reason first: slower, sometimes better |
-| `output_dir` | none | The only directory that it may write files to, such as `result/*/drafts` in the [workspace](../workspace.md). The `*` is one folder, that of a board or `no-board` |
+| `output_dir` | none | The only directory that it may write files to, such as `result/*/drafts` in the [workspace](../check-workspace.md). The `*` is one folder, that of a board or `no-board` |
 
 !!! tip "Change the model at any time"
     Edit the file. The next call uses the new settings, without a restart.
@@ -186,7 +186,7 @@ In VS Code it is the task `Local LLM: Check`. Use it after the installation, aft
 
 The exit code is `0` only with `YES`.
 
-**The state of the server now:** [Local LLM of Server-JH](https://jeonghunlee.github.io/AI-driven-Embedded-Development-Platform/tests/Server-JH/server.html#local-llm_1). Its page shows the last check with the date. It is updated with the next published result, or with `lnxdev-cli config --server --publish`.
+**The state of the server now:** [Local LLM of Server-JH](https://jeonghunlee.github.io/AI-driven-Embedded-Development-Platform/tests/Server-JH/server.html#local-llm). Its page shows the last check with the date. It is updated with the next published result, or with `lnxdev-cli config --server --publish`.
 
 #### Check GPU
 
@@ -225,7 +225,7 @@ nvidia-smi      # the graphics card, its driver, and its memory
     | Ollama was started before the driver was installed | Linux finds `libcuda.so.1` | **Start Ollama again** |
     | **WSL has the driver, but Linux does not find it** | It is only in `/usr/lib/wsl/lib` | **Register it with `ldconfig`, and start Ollama again** |
     | The newest CUDA part of Ollama hangs with this card | The model is loaded, but gives no answer until the time limit | **Use its older part**, `cuda_v12`, in `/etc/systemd/system/ollama.service.d/gpu.conf` |
-    | No driver | `libcuda.so.1` is nowhere | Install it; for WSL [on Windows](../test-framework/profiler.md#nvidia-gpu-profilers), never inside WSL |
+    | No driver | `libcuda.so.1` is nowhere | Install it; for WSL [on Windows](../test-framework/profilers.md#nvidia-gpu-profilers), never inside WSL |
 
 ### Which Model
 
@@ -352,7 +352,7 @@ flowchart LR
 !!! info "How to read the picture"
     | In the picture | Meaning |
     |---|---|
-    | **`delegate_work`** | Returns a [`RUN_ID`](../ids.md) at once. The AI agent does not wait |
+    | **`delegate_work`** | Returns a [`RUN_ID`](../id-structure.md) at once. The AI agent does not wait |
     | **Wait, run, unlock** | A program does this, not the model. So a wrong answer cannot start a wrong command |
     | **Local LLM** | Gets the errors and warnings from the logs, and sums them up. If there are none, it has nothing to do |
     | AI agent at the end | Reads the short report, and opens a log only where the report points to |
@@ -370,7 +370,7 @@ flowchart LR
 
 | Tool | Work |
 |---|---|
-| `delegate_work` | Run a [pipeline](pipeline.md) once or many times, summarize its logs, and optionally commit and push; with `sec_run_interval`, it [pauses between two runs](../pytest_framework.md#speed-of-the-repetition); with `continuous`, it only tests again while the source stays the same |
+| `delegate_work` | Run a [pipeline](pipeline-runner.md) once or many times, summarize its logs, and optionally commit and push; with `sec_run_interval`, it [pauses between two runs](../pytest-framework.md#speed-of-the-repetition); with `continuous`, it only tests again while the source stays the same |
 | `collect_logs` | Read the UART log of a locked board, or listen to its serial port; read `/proc`, `/sys`, and log files, and check them |
 | `ask_local_llm` | Any other easy task on text or files |
 
@@ -420,7 +420,7 @@ flowchart LR
 
 2. Review it. Correct mistakes and fill in the verification.
 
-3. Push the branch and open a draft pull request. This needs the GitHub CLI `gh` with a login that may open pull requests, see [Setup GitHub](../github-setup.md#what-gh-is-for).
+3. Push the branch and open a draft pull request. This needs the GitHub CLI `gh` with a login that may open pull requests, see [Setup GitHub](../setup-github.md#what-gh-is-for).
 
     ```bash
     lnxdev-cli pr --create --from-file /tmp/pr.md

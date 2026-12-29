@@ -4,7 +4,7 @@
 
 !!! abstract "Development Servers"
     The computer with Linux that builds, flashes, and tests. It has the boards and the instruments. This page helps you to choose one, and shows how several of them work together.
-    [Why Linux](why-linux.md) · [Setup Linux Server](mcp-server.md) · [Workspace Structure](workspace-structure.md)
+    [Why Linux](why-linux.md) · [Setup Linux Server](setup-linux-server.md) · [Workspace Structure](workspace-structure.md)
 
 ```mermaid
 flowchart LR
@@ -53,10 +53,10 @@ flowchart LR
 | Question | Answer |
 |---|---|
 | **How is a server named?** | You choose it: `server = "Server-JH"` in `[db_branch]` of `server.toml`. Never use the real host name if the site is public |
-| **Which one runs a test from GitHub?** | The one chosen in the form, see [Choose the Server](tools/repeat-tests.md#choose-the-server) |
-| How do I add one? | All steps are in [Add a Server](tools/repeat-tests.md#add-a-server) |
-| How do I move to a new one? | It takes the [saved settings](tests/remote-server.md#saved-settings) of the old one |
-| Where do I see their programs and boards? | [All Servers](tests/remote-server.md) |
+| **Which one runs a test from GitHub?** | The one chosen in the form, see [Choose the Server](tools/github-issue-driven-workflow.md#choose-the-server) |
+| How do I add one? | All steps are in [Add a Server](tools/github-issue-driven-workflow.md#add-a-server) |
+| How do I move to a new one? | It takes the [saved settings](tests/all-servers.md#saved-settings) of the old one |
+| Where do I see their programs and boards? | [All Servers](tests/all-servers.md) |
 
 !!! warning "One board belongs to one server"
     The Main MCP of a server knows only its own devices. A board that is connected to two servers could be flashed by both at the same time.

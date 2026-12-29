@@ -12,11 +12,11 @@
     | Who uses the device | Status in `get_mcp_status` | Who may start |
     |---|---|---|
     | Nobody | `idle` | The first one who asks |
-    | An agent with `lock_device`, `lnxdev-cli use`, [Debug in VS Code](../vscode-debug.md), or a test with `hil` | `busy` | Nobody else |
+    | An agent with `lock_device`, `lnxdev-cli use`, [Debug in VS Code](../debug-in-vs-code.md), or a test with `hil` | `busy` | Nobody else |
     | A pipeline | `pipeline` | Nobody else |
     | Nobody, but a tool or a cable is missing | `error` | It can be reserved, but the job will probably fail |
 
-    **So a correct status is what matters most**, see [Status and Waiting Line](main-mcp.md#status-and-waiting-line). There is no queue for the devices: it would be added [only if it is needed](queue.md#queue-only-if-needed).
+    **So a correct status is what matters most**, see [Status and Waiting Line](main-mcp.md#status-and-waiting-line). There is no queue for the devices: it would be added [only if it is needed](queue-management.md#queue-only-if-needed).
 
     An agent reads the status to **plan** its work. It never decides by itself that a device is free: only the Main MCP does, when it looks and reserves in one step.
 
@@ -77,12 +77,12 @@ Everywhere that two jobs could meet:
 
 | Place | Can two jobs disturb each other? | What the server does |
 |---|---|---|
-| **[Target board](../target-board.md)** | **Yes** | One job at a time, for all its runs |
+| **[Target board](../target-boards.md)** | **Yes** | One job at a time, for all its runs |
 | **[Test equipment](../test-framework/test-equipment.md)** | **Yes**: one connection and one setting | One job at a time. A board and an instrument that are the same hardware count as one |
-| **[Test interfaces](../test-framework/test-interface.md)**: UART, USB, JTAG | **Yes**, they belong to the board | Reserved with the board or the adapter. In `mock`, nothing is reserved |
+| **[Test interfaces](../test-framework/test-interfaces.md)**: UART, USB, JTAG | **Yes**, they belong to the board | Reserved with the board or the adapter. In `mock`, nothing is reserved |
 | **[Test tools](../test-framework/test-tools.md)** | No: each job has its own process, files, and ports | Nothing |
-| **[Profilers](../test-framework/profiler.md)** | **Only `ftrace`**: the kernel has one buffer, so a second recording is empty and cuts off the first one | One step at a time; another one waits up to 10 minutes. Other profilers run side by side, but a busy server makes their times longer |
-| **Source of the target board** | Only while it is **built**. It is changed only with [patches](../code-modification/patch.md) | The project is reserved for the build |
+| **[Profilers](../test-framework/profilers.md)** | **Only `ftrace`**: the kernel has one buffer, so a second recording is empty and cuts off the first one | One step at a time; another one waits up to 10 minutes. Other profilers run side by side, but a busy server makes their times longer |
+| **Source of the target board** | Only while it is **built**. It is changed only with [patches](../code-modification/patch-management.md) | The project is reserved for the build |
 
 A job that only tests does not reserve the project. A `CD_ID` alone does not either: it takes a [build that CI has kept](../pipeline/cd.md).
 
@@ -90,7 +90,7 @@ A job that only tests does not reserve the project. A `CD_ID` alone does not eit
 
 | Request | What happens |
 |---|---|
-| **GitHub Issue** | A [waiting message](repeat-tests.md#the-server-is-busy) in the issue tells what it waits for. It starts by itself later |
+| **GitHub Issue** | A [waiting message](github-issue-driven-workflow.md#the-server-is-busy) in the issue tells what it waits for. It starts by itself later |
 | **AI Agent** | `lock_device`, `run_pipeline`, and `build_project` end at once and name the user. `delegate_work` waits in line, for the board, the project, and the instruments |
 | **Command** | It ends at once and names the user. With `--wait 600` it waits, behind all agents and issues |
 
@@ -124,7 +124,7 @@ The stopped run does not count in the statistics.
 |---|---|
 | `lnxdev-cli run` | It stops, as above |
 | `lnxdev-cli use` | **It is not stopped**, because nobody knows whether its program is just writing the flash. The agent is told who uses the device |
-| [Debug in VS Code](../vscode-debug.md) | **It is not stopped**, because a person looks at the board. The status says `debug in VS Code` |
+| [Debug in VS Code](../debug-in-vs-code.md) | **It is not stopped**, because a person looks at the board. The status says `debug in VS Code` |
 
 `get_mcp_status` shows the running and the waiting commands as `CLI MCP`. It has no process of its own: the command itself does the work, so its output and ++ctrl+c++ stay in the terminal.
 
@@ -206,7 +206,7 @@ A queue only puts **single calls** in order. To debug, an agent flashes the boar
 
 While a pipeline runs, its Sub MCPs show `pipeline`, so everyone sees that the board is in use and by which run. The status **shows** it; the lock behind it **prevents** that somebody else gets the board. A `lock_device` meanwhile fails at once and names the run.
 
-Both are one entry in the Main MCP: it looks whether the status is `idle` and changes it in **one step**, so two jobs never get the same board. See [Who Gets a Device](queue.md#who-gets-a-device).
+Both are one entry in the Main MCP: it looks whether the status is `idle` and changes it in **one step**, so two jobs never get the same board. See [Who Gets a Device](queue-management.md#who-gets-a-device).
 
 ## How a Device Is Given Out
 
@@ -251,7 +251,7 @@ flowchart LR
 | `collect_logs` with a serial port | The Sub Agent | It waits, as above | After listening for `uart_seconds` |
 | `run_pipeline`, `run_gdb`, and other device tools | The AI Agent, with `lock_device` | `lock_device` fails at once | `unlock_device` |
 | `lnxdev-cli run`, `lnxdev-cli use` | The command itself, also the instruments | It ends at once, or waits with `--wait`, [behind all others](#commands-come-last) | After the last run, or when an agent or issue needs it |
-| [Debug in VS Code](../vscode-debug.md) | `lnxdev-cli debug`, which VS Code starts | It waits 10 seconds, then it ends | When you stop debugging, or close VS Code |
+| [Debug in VS Code](../debug-in-vs-code.md) | `lnxdev-cli debug`, which VS Code starts | It waits 10 seconds, then it ends | When you stop debugging, or close VS Code |
 
 A pipeline locks its **instruments** itself in all three cases: with the command, `delegate_work`, and `run_pipeline`.
 
@@ -270,7 +270,7 @@ A pipeline locks its **instruments** itself in all three cases: with the command
 | Owner only | Only the connection that locked a device can unlock it |
 | Timeout | For `lock_device`: 30 minutes by default, 24 hours at most; call `lock_device` again to extend it |
 | Disconnect | The lock ends when the agent's connection closes, also after a crash |
-| Main MCP restarts | Processes that are still running keep their devices; nobody else can take them meanwhile. The [Target Board MCPs](../target-board.md) start again, so a virtual board has to be flashed again |
+| Main MCP restarts | Processes that are still running keep their devices; nobody else can take them meanwhile. The [Target Board MCPs](../target-boards.md) start again, so a virtual board has to be flashed again |
 | Same pipeline | It runs only once at a time in the same directory, also without a board |
 
 !!! danger "Locks are cooperative"
@@ -290,18 +290,18 @@ A pipeline locks its **instruments** itself in all three cases: with the command
 | **Files with entries** | `devices.toml`, `...ftdi.toml`, `...digilent.toml` | `devices.toml`, `...power_supply.toml` | `devices.toml` |
 
 !!! info "The names are examples"
-    Name your boards `BD-<name>`, for example after the processor. The name may contain letters, digits, `.`, `_`, and `-`, and can be used only once on a server. Everything that belongs to a board has the same name, see [Check Workspace](../workspace.md).
+    Name your boards `BD-<name>`, for example after the processor. The name may contain letters, digits, `.`, `_`, and `-`, and can be used only once on a server. Everything that belongs to a board has the same name, see [Check Workspace](../check-workspace.md).
 
 ### Where the Settings Are
 
-All of them are on the server in `~/workspace/mcp/configs/`. The [installation](../mcp-server.md#install-from-the-repository) has created the files:
+All of them are on the server in `~/workspace/mcp/configs/`. The [installation](../setup-linux-server.md#install-from-the-repository) has created the files:
 
 | File | Content |
 |---|---|
 | **`devices.toml`** | Boards; it grows with every board |
 | **`BD-<name>.cfg`** | OpenOCD: the debug probe and the processor of one board. Only for boards with JTAG or SWD |
 | **`pytest.test_equipments.<name>.toml`** | Instruments, one file for each kind: `saleae`, `digilent`, `ftdi`, `power_supply`, `wifi_sniffer` |
-| `server.toml` | Everything else: the [names of the folders](../workspace-structure.md#folder-names), the [local LLM](local-llm.md), and [repeated tests](repeat-tests.md) |
+| `server.toml` | Everything else: the [names of the folders](../workspace-structure.md#folder-names), the [local LLM](local-llm.md), and [repeated tests](github-issue-driven-workflow.md) |
 
 !!! warning "Keep the real files private"
     They describe internal equipment, so do not commit them. An update of the server never changes them. Set `LNXDEV_MCP_CONFIG` to use another path.
@@ -468,7 +468,7 @@ All are optional. Write only what is really connected:
 | **`console`** | `"linux"` | Tells that a shell of Linux is open on `serial`. The kernel is then asked [there first](../linux-analysis.md#console-first), and through `ssh` only if it does not answer |
 | `console_login` | `{ user = "root", password_file = "~/.config/lnxdev-mcp/BD-Linux.password" }` | Only with `console`, if it asks for a login. The password is in a file of its own, see [Console First](../linux-analysis.md#console-first) |
 | `hw_ids` | `["HW-APP-001"]` | The [designs in this board](../hardware/overview.md), each with its version: the PCB, modules, and the logic of an FPGA. Its results name them |
-| `equipments` | `["ft2232"]` | Instruments that belong to the board; they are locked together. A board can have only this, if it [measures others](../target-board.md#boards-in-use) |
+| `equipments` | `["ft2232"]` | Instruments that belong to the board; they are locked together. A board can have only this, if it [measures others](../target-boards.md#boards-in-use) |
 | `power` | `{ supply = "psu-1", channel = 1, max_current = 0.5 }` | Switches the board on and off. Above `max_current` in ampere, a pipeline switches it off |
 | `limits` | `voltage = { min = 3.2, max = 3.4 }` | What the tests `CT-BENCH-*` accept, see [Bench](../test-framework/test-equipment.md#bench) |
 | `drive` | `{ DIO0 = [0, 1] }` | Levels that a Digilent gives to pins of the board, one after another |

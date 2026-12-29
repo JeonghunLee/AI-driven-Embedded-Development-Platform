@@ -3,8 +3,8 @@
 <br/>
 
 !!! abstract "Continuous Testing (CT)"
-    Tests the running board, once or many times, and looks for the cause after a failure. Its tests have a [`CT_ID`](../ids.md#all-ids).
-    [Overview](overview.md) · [Pytest Framework](../pytest_framework.md) · [Linux Analysis](../linux-analysis.md)
+    Tests the running board, once or many times, and looks for the cause after a failure. Its tests have a [`CT_ID`](../id-structure.md#all-ids).
+    [Overview](overview.md) · [Pytest Framework](../pytest-framework.md) · [Linux Analysis](../linux-analysis.md)
 
 ```mermaid
 flowchart LR
@@ -53,9 +53,9 @@ flowchart LR
 | | A check in a step | A test with a **`CT_ID`** |
 |---|---|---|
 | **For** | One text or one number | Several functions together, such as UART and oscilloscope |
-| **Written as** | `--expect`, `--min`, `--max` | Python, with [pytest](../pytest_framework.md) |
+| **Written as** | `--expect`, `--min`, `--max` | Python, with [pytest](../pytest-framework.md) |
 | Example | `step boot --expect "tick"` | `step uart lnxdev-pytest "$MCP_DIR/pytest/test_cases" --test-id CT-UART-001` |
-| Results | [Pipeline Results](../tests/pipeline-results.md) | [CT Results](../tests/pytest-results.md) |
+| Results | [Pipeline Results](../tests/pipeline-results.md) | [CT Results](../tests/ct-results.md) |
 
 ## Mock and HIL
 
@@ -107,4 +107,4 @@ flowchart LR
     Wi-Fi, JTAG, voltages, and exact times need the real board. The tick may differ by 50 ms on the virtual ESP32, and by 10 ms on a real one.
 
 !!! success "Next"
-    Write the steps with the [Pipeline Runner](../tools/pipeline.md), or start a test from outside with the [GitHub Issue-driven Workflow](../tools/repeat-tests.md).
+    Write the steps with the [Pipeline Runner](../tools/pipeline-runner.md), or start a test from outside with the [GitHub Issue-driven Workflow](../tools/github-issue-driven-workflow.md).

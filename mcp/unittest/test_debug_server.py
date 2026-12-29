@@ -88,6 +88,6 @@ def test_the_menu_fits_to_the_server():
         if entry["type"] == "cppdbg":
             assert entry["miDebuggerServerAddress"].startswith("| ${userHome}/.local/bin/lnxdev-cli debug BD-")
             assert (ROOT / entry["cwd"].removeprefix("${workspaceFolder}/")).is_dir()
-    page = (ROOT / "docs/vscode-debug.md").read_text(encoding="utf-8")
+    page = (ROOT / "docs/debug-in-vs-code.md").read_text(encoding="utf-8")
     assert all(f"`{entry['name']}`" in page for entry in entries)
     assert all(f"`{name}`" in page for name in read("server_extensions.json")["recommendations"])
