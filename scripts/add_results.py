@@ -831,7 +831,8 @@ PROGRAM_KINDS = [  # title, what they are for, and the use of each program
 
 TEST_KINDS = [  # title, what they check, and the groups: the middle of the CT_ID or DV_ID, and what it is about
     ("Communication", "The connections to the Target Board.", {
-        "UART": "Serial connection", "JTAG": "Debug connection to the processor", "USB": "USB connection", "NETWORK": "Network connection"}),
+        "UART": "Serial connection", "JTAG": "Debug connection to the processor", "USB": "USB connection", "NETWORK": "Network connection",
+        "SPI": "Chips on the SPI bus", "I2C": "Chips on the I2C bus", "MDIO": "Ethernet PHY", "GPIO": "Single pins", "FIFO": "Parallel connection to an FPGA"}),
     ("Target Board", "The board itself and its firmware.", {"ESP32": "ESP32 with our test firmware", "BENCH": "Voltage, current, and signals of a board"}),
     ("Test Equipment", "The instruments, so that you can trust what they measure.", {
         "FTDI": "FTDI adapter", "DIGILENT": "Digilent Analog Discovery 2", "SALEAE": "Saleae logic analyzer", "SNIFFER": "Wi-Fi sniffer that hears the board", "FPGA": "Loading an FPGA"}),

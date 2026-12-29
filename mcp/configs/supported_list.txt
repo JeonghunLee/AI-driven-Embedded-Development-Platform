@@ -21,13 +21,13 @@ FTDI CHIPS
   FT232R    0403:6001   A: uart
                         UART up to 3 Mbaud
                         only the UART of a board: no entry as equipment
-  FT2232H   0403:6010   A: uart spi i2c jtag, B: uart spi i2c jtag
+  FT2232H   0403:6010   A: uart spi i2c jtag mdio gpio fifo, B: uart spi i2c jtag mdio gpio fifo
                         UART up to 12 Mbaud, clock of SPI and JTAG up to 30 MHz
-  FT2232D   0403:6010   A: uart spi i2c jtag, B: uart
+  FT2232D   0403:6010   A: uart spi i2c jtag mdio gpio, B: uart
                         UART up to 3 Mbaud, clock of SPI and JTAG up to 6 MHz
-  FT4232H   0403:6011   A: uart spi i2c jtag, B: uart spi i2c jtag, C: uart, D: uart
+  FT4232H   0403:6011   A: uart spi i2c jtag mdio gpio, B: uart spi i2c jtag mdio gpio, C: uart, D: uart
                         UART up to 12 Mbaud, clock of SPI and JTAG up to 30 MHz
-  FT232H    0403:6014   A: uart spi i2c jtag
+  FT232H    0403:6014   A: uart spi i2c jtag mdio gpio fifo
                         UART up to 12 Mbaud, clock of SPI and JTAG up to 30 MHz
   FT-X      0403:6015   A: uart
                         UART up to 3 Mbaud

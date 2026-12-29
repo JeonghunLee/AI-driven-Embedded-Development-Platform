@@ -179,7 +179,7 @@ The projects for the target boards are in `target_projects/`, one folder for eac
 │   ├── tools/                 # only tools: programs of the server, such as FastHenry, KiCad libraries, and Pandoc
 │   ├── pytest/                # tests of the boards
 │   │   ├── fixtures/          # combinations of interfaces and instruments
-│   │   ├── test_interfaces/   # communication: uart/, usb/, jtag/, and network/, with mock/ and hil/
+│   │   ├── test_interfaces/   # communication: uart/, usb/, jtag/, spi/, i2c/, mdio/, gpio/, fifo/, and network/, with mock/ and hil/
 │   │   ├── test_equipments/   # instruments: ftdi/, digilent/, saleae/, fpga/, thermal_camera/, and wifi_sniffer/, with mock/, and hil/ except for fpga/ and thermal_camera/
 │   │   ├── test_tools/        # test tools, such as backtrace, KiCad, and FPGA simulation
 │   │   ├── profilers/         # profilers, such as iperf3

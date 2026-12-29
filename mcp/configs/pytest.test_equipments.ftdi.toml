@@ -12,7 +12,8 @@
 # board = "ESP-Prog"
 # allow_outputs = false   # true lets tests drive its pins; first check what is connected
 
-# What each channel is used for. lnxdev-cli config writes what the chip can do.
+# What each channel is used for. lnxdev-cli config writes what the chip can do. Change it to the one
+# that is wired to the board: uart, jtag, spi, i2c, mdio, gpio, or fifo. The tests of a board, such as CT-SPI-001, then use it.
 # [equipment.ft2232.channels]
 # A = ["jtag"]
 # B = ["uart"]

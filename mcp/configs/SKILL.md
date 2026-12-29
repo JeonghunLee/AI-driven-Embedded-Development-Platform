@@ -116,6 +116,9 @@ The name of the file is the path of its tests, with dots: `pytest.test_equipment
 | Power supply or multimeter with SCPI | `pytest.test_equipments.power_supply.toml` | `scpi`; `query` for a multimeter |
 | Wi-Fi sniffer (ESP32-S3) | `pytest.test_equipments.wifi_sniffer.toml` | `usb_id` |
 
+`lnxdev-cli config` writes all that a channel of the chip can do. Change it to what is wired: exactly one of `uart`, `jtag`, `spi`,
+`i2c`, `mdio`, `gpio`, and `fifo`. For a board this is also the permission to use the pins of the channel, so ask the user first.
+
 ```toml
 [equipment.ft2232]
 description = "FT2232H"

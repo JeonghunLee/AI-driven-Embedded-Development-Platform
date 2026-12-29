@@ -9,7 +9,7 @@
 ```mermaid
 flowchart LR
     TEST["Test case"] --> FIX["Fixture"]
-    FIX --> IF["TEST INTERFACE <br/> USB-UART, USB-JTAG, <br/> SWD, Ethernet, USB, <br/> Wi-Fi, SPI, I2C, GPIO"]
+    FIX --> IF["TEST INTERFACE <br/> USB-UART, USB-JTAG, <br/> SWD, Ethernet, USB, <br/> Wi-Fi, SPI, I2C, <br/> MDIO, GPIO, FIFO"]
     IF <-->|write, read| DUT["TARGET BOARD <br/> mock or real"]
 
     classDef entry fill:#1c7ed633,stroke:#1c7ed6,stroke-width:2px
@@ -55,7 +55,9 @@ Each kind of connection to a board, also those that are not ready yet:
 | **Ethernet** | SSH, packets, and speed of a board with Linux | `CT-NETWORK-*`, `CT-GATEWAY-001` | **Yes** | `CT-NETWORK-002` is ready, but **not tried**: needs a board with Linux |
 | **USB** | Transfer data with a USB port of the board | `CT-USB-001`, `CT-BRIDGE-001` | **Yes** | Not yet: needs a board with USB |
 | **Wi-Fi** | Radio of the board, asked through its UART or heard by the sniffer | `CT-ESP32-002`, [`CT-SNIFFER-*`](test-equipment.md#wi-fi-sniffer) | **Yes** | **Yes**, with an ESP32 |
-| **SPI, I2C, GPIO** | Chips and pins of the board | [`CT-FTDI-*`](test-equipment.md#ftdi-tests), [`CT-DIGILENT-*`](test-equipment.md#digilent) | **Yes** | Only the adapter itself, not a chip on a board. For a board there are the steps [`--spi` and `--i2c`](../tools/pipeline.md#send-on-spi-and-i2c), not tried yet |
+| **[SPI, I2C, GPIO](#ftdi)** | Chips and pins of the board | `CT-SPI-001`, `CT-I2C-001`, `CT-GPIO-001` | **Yes** | Ready, but **not tried**: needs an FTDI adapter that is wired to them. Also the steps [`--spi` and `--i2c`](../tools/pipeline.md#send-on-spi-and-i2c), not tried either |
+| **[MDIO](#mdio-ethernet-phy)** | Ethernet PHY of the board: number, link, and speed | `CT-MDIO-001` | **Yes** | Ready, but **not tried**: needs the same |
+| **[FIFO](test-equipment.md#fifo-of-the-ft2232h)** | Many data between the PC and an FPGA | `CT-FIFO-001` | **Yes** | Ready, but **not tried**: needs an FPGA board |
 | **[HDMI](#hdmi)** | Picture that the board shows | **Planned** | **Planned** | **Planned**: needs a board with HDMI and a capture device |
 
 !!! info "One connection, several names"
@@ -63,19 +65,97 @@ Each kind of connection to a board, also those that are not ready yet:
 
 ### FTDI
 
-**One FTDI adapter is several interfaces.** Each channel of the chip does one of them at a time, so an FT2232H can be JTAG and UART of the same board:
+**One FTDI adapter is several interfaces.** The Linux PC is the USB host, the adapter is the USB device, and its pins go to the board:
 
-| Interface of the adapter | Pins of the channel | Test of the adapter | Used with a real board |
-|---|---|---|---|
-| **UART** | TXD, RXD | `CT-FTDI-016` | **Yes**: `CT-UART-*` |
-| **JTAG** | TCK, TDI, TDO, TMS | `CT-FTDI-015` | **Yes**: `CT-JTAG-*` |
-| **SPI** | SCK, MOSI, MISO, CS | `CT-FTDI-013` | Not yet |
-| **I2C** | SCL, SDA | `CT-FTDI-014` | Not yet |
-| **GPIO** | Every free pin | `CT-FTDI-012` | Not yet |
-| UART and SPI at the same time | Two channels | `CT-FTDI-017` | Not yet |
-| GPIO and I2C at the same time | Two channels | `CT-FTDI-018` | Not yet |
+```mermaid
+flowchart LR
+    PC["LINUX PC <br/> USB host"] <-->|USB| FTDI["FTDI ADAPTER <br/> USB device"]
+    subgraph PINS["One at a time"]
+        UART["UART"]
+        JTAG["JTAG"]
+        SPI["SPI"]
+        I2C["I2C"]
+        MDIO["MDIO"]
+        GPIO["GPIO"]
+        FIFO["FIFO"]
+    end
+    FTDI --> UART & JTAG & SPI & I2C & MDIO & GPIO & FIFO
+    UART --> CON["Console"]
+    JTAG --> CPU["Processor"]
+    SPI --> MEM["Flash memory"]
+    I2C --> SENS["Sensor, EEPROM"]
+    MDIO --> PHY["Ethernet PHY"]
+    GPIO --> PIN["Single pins"]
+    FIFO --> FPGA["FPGA"]
 
-Which chip has which channels is in [Chips](test-equipment.md#chips), and the pin numbers are in [Pins](test-equipment.md#pins). An FTDI adapter is on the page Test Equipment as well, because the tests also check the adapter itself.
+    classDef entry fill:#1c7ed633,stroke:#1c7ed6,stroke-width:2px
+    classDef focus fill:#f08c0033,stroke:#f08c00,stroke-width:4px,font-weight:bold
+    classDef works fill:#2f9e4433,stroke:#2f9e44,stroke-width:2px
+    classDef ready fill:#7048e833,stroke:#7048e8,stroke-width:2px
+    classDef target fill:#e6498033,stroke:#e64980,stroke-width:2px
+    class PC entry
+    class FTDI focus
+    class UART,JTAG works
+    class SPI,I2C,MDIO,GPIO,FIFO ready
+    class CON,CPU,MEM,SENS,PHY,PIN,FPGA target
+```
+
+!!! info "How to read the picture"
+    | Color | Meaning |
+    |---|---|
+    | Gray box | Each channel of the chip does one of these functions at a time |
+    | **Green** | Works today with a real board, through the ESP-Prog |
+    | **Purple** | The code is ready and checked with `mock`, but **not tried** with a real board: the adapter needs wires to it |
+    | Pink | What is at the other end, on the board |
+
+**What the chip can do is not what you can use now.** The wires decide: the ESP-Prog, which is connected today, has wires only for JTAG and UART.
+
+| Interface | Pins of the channel | Test with a board | With the ESP-Prog today | What you need for it |
+|---|---|---|---|---|
+| **UART** | TXD, RXD | `CT-UART-*` | **Yes**, channel B | - |
+| **JTAG** | TCK, TDI, TDO, TMS | `CT-JTAG-*` | **Yes**, channel A | - |
+| **SPI** | SCK, MOSI, MISO, CS | `CT-SPI-001` | No | An adapter with free pins, and wires to a flash memory |
+| **I2C** | SCL, SDA | `CT-I2C-001` | No | The same, and pull-up resistors on both lines |
+| **[MDIO](#mdio-ethernet-phy)** | MDC, MDIO | `CT-MDIO-001` | No | The same, and a pull-up resistor on MDIO |
+| **GPIO** | Every free pin | `CT-GPIO-001` | No | An adapter with free pins |
+| **[FIFO](test-equipment.md#fifo-of-the-ft2232h)** | 8 data lines and 4 control lines | `CT-FIFO-001` | No | An FT2232H or FT232H of its own, whose EEPROM is set to FIFO, and an FPGA |
+
+Tell the server what you have wired, with **one** function for the channel. This is also the permission to use its pins, so `allow_outputs` can stay `false`. Only driving a GPIO pin needs it, because nobody knows what is connected there.
+
+```toml title="~/workspace/mcp/configs/pytest.test_equipments.ftdi.toml"
+[equipment.ft2232.channels]
+A = ["spi"]      # or jtag, i2c, mdio, gpio, fifo
+B = ["uart"]
+```
+
+If no channel is set for a test, it does not run, and says why:
+
+```text
+NOT RUN CT-SPI-001: ft2232 needs one channel for spi alone, such as A = ["spi"] in [equipment.ft2232.channels]. Now: A = jtag, B = uart.
+```
+
+!!! danger "Check the voltage before you connect wires"
+    The pins of an FT2232H have 3.3 V. Many Ethernet PHYs and processors use 1.8 V or 2.5 V: put a level shifter between them.
+
+The tests `CT-FTDI-012` to `018` check the same functions in the adapter itself, without a board: see [What the Tests Show](test-equipment.md#what-the-tests-show). Which chip has which channels is in [Chips](test-equipment.md#chips), and the pin numbers are in [Pins](test-equipment.md#pins).
+
+### MDIO: Ethernet PHY
+
+An Ethernet PHY is the chip between the processor and the network cable. MDIO is its management bus: two wires, on which up to 32 PHYs answer with their address.
+
+| `CT-MDIO-001` | Shows |
+|---|---|
+| Asks all 32 addresses | Whether a PHY answers at all: supply, reset, and address are right |
+| Reads its number 10 times | Maker and model, and whether the bus is reliable |
+| Reads link and speed | Whether the cable works, and what both ends agreed on, such as `1000 Mbit/s full duplex` |
+
+It only reads. No link is no failure, because the cable can be missing.
+
+!!! warning "Only one master on the bus"
+    The processor of the board normally uses MDIO itself. Keep it in reset during the test, or ask Linux on the board instead, with `ethtool` or `mdio-tools`.
+
+!!! note "Not tried with a real PHY"
+    `mock` simulates a PHY bit by bit at its two pins, so the real code makes every bit. The bus uses the frames of IEEE 802.3 clause 22, as PHYs up to 1000 Mbit/s do. Clause 45 of faster PHYs is not supported.
 
 ### HDMI
 
@@ -109,11 +189,15 @@ What the server can check today is only the design of the connection: `DV-DRC-00
 | `CT-ESP32-006` | Send a command letter by letter with pauses, as from a computer that is very busy: the ESP32 must still run it | `FIXTURE-020` | **Yes** | **Yes** |
 | `CT-ESP32-007` | Switch a pin of the ESP32 1000 times a second, and measure the same pin inside the chip | `FIXTURE-020` | **Yes** | Drives GPIO 4 of the ESP32, until its next restart |
 | `CT-ESP32-008` | One SPI controller of the ESP32 sends to another one through its pins, in both directions, at 0.1, 1, and 4 MHz | `FIXTURE-020` | **Yes** | Drives GPIO 18, 19, 21, and 23 of the ESP32 |
+| `CT-FIFO-001` | Send 64 KiB through the parallel FIFO to an FPGA that sends them back, and measure the speed | - | **Yes** | Drives the eight data lines of the FIFO channel, together with the FPGA |
 | `CT-GATEWAY-001` | Forward USB data to the network and check every packet | `FIXTURE-008` | **Yes** | Not yet |
+| `CT-GPIO-001` | Read the pins of the board 200 times without driving one: none may flicker | - | **Yes** | **Yes** |
+| `CT-I2C-001` | Find the chips on the I2C bus of the board, and ask each one 10 times | - | **Yes** | Drives SCL and SDA of the I2C channel, only low |
 | `CT-JTAG-001` | Read the chip number of the target board 10 times through JTAG | - | **Yes** | Drives TCK, TDI, and TMS of the JTAG channel |
 | `CT-JTAG-002` | Stop the processor of the target board and let it continue, 5 times | - | **Yes** | Drives the JTAG channel, and stops the processor |
 | `CT-JTAG-003` | Restart the target board and stop it at its first instruction, 5 times | - | **Yes** | Drives the JTAG channel, and restarts the board |
 | `CT-JTAG-004` | Write patterns to free RAM of the target board and read them back | - | **Yes** | Drives the JTAG channel, and writes free RAM |
+| `CT-MDIO-001` | Find the Ethernet PHY of the board through MDIO, read its number 10 times, and tell whether it has a link and how fast | - | **Yes** | Drives MDC and MDIO of the MDIO channel, MDIO only low |
 | `CT-NETWORK-001` | Send a network packet and read it back | - | **Yes** | Not yet |
 | `CT-NETWORK-002` | Connect 5 times to the SSH port of the target board, and record the packets and the CPU time | `FIXTURE-014` | **Yes** | **Yes** |
 | `CT-PROFILE-001` | Measure through JTAG where the firmware spends its time: a quarter in the function busy | `FIXTURE-018` | **Yes** | Drives the JTAG channel, and stops the processor for moments |
@@ -126,6 +210,7 @@ What the server can check today is only the design of the connection: `DV-DRC-00
 | `CT-PROFILE-010` | Measure with cyclictest how late Linux wakes up a program that has to run every millisecond | - | **Yes** | Not yet |
 | `CT-PROFILE-011` | Measure with fio how fast the disk of the server writes a file, and reads small blocks at random places | - | **Yes** | Not yet |
 | `CT-SOFTCORE-001` | Program the FPGA soft core and measure its UART console | `FIXTURE-009` | **Yes** | Not yet |
+| `CT-SPI-001` | Read the number of a flash memory on the board through SPI, 10 times at 0.1, 1, and 10 MHz | - | **Yes** | Drives SCK, MOSI, and CS of the SPI channel |
 | `CT-SYSTEM-001` | Check every interface and instrument in one system test | `FIXTURE-010` | **Yes** | Not yet |
 | `CT-TOOL-001` | Count with strace what the test asks the kernel for while it talks to the UART | `FIXTURE-019` | **Yes** | **Yes** |
 | `CT-TOOL-002` | Measure with vmstat how busy the server is while the test talks to the UART | `FIXTURE-019` | **Yes** | **Yes** |

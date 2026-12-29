@@ -15,6 +15,11 @@ sec_run_interval = 0
 "CT-FTDI-*" = ["ft2232"]
 "CT-JTAG-*" = ["ft2232"]     # the board behind it, also for UART, TOOL, and PROFILE
 "CT-UART-*" = ["ft2232"]
+"CT-SPI-*" = ["ft2232"]      # these five need a channel for them alone, such as A = ["spi"]
+"CT-I2C-*" = ["ft2232"]
+"CT-MDIO-*" = ["ft2232"]
+"CT-GPIO-*" = ["ft2232"]
+"CT-FIFO-*" = ["ft2232"]
 "CT-ESP32-*" = ["ft2232"]
 "CT-TOOL-*" = ["ft2232"]
 "CT-PROFILE-*" = ["ft2232"]

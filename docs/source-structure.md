@@ -47,7 +47,7 @@ AI-driven-Embedded-Development-Platform/
 │   │   ├── profilers/               # profilers, such as iperf3
 │   │   ├── test_cases/              # the tests, such as test_fixture_001_uart_timing.py
 │   │   ├── test_equipments/         # instruments: digilent/, fpga/, ftdi/, saleae/, thermal_camera/, wifi_sniffer/
-│   │   ├── test_interfaces/         # communication: jtag/, network/, uart/, usb/
+│   │   ├── test_interfaces/         # communication: fifo/, gpio/, i2c/, jtag/, mdio/, network/, spi/, uart/, usb/
 │   │   └── test_tools/              # test tools, such as backtrace, KiCad, and FPGA simulation
 │   ├── sub_mcp/                     # source of the Sub MCPs
 │   │   ├── boards/                  # Target Board MCP
