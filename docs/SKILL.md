@@ -6,7 +6,7 @@ description: "How to write a page of the MkDocs site in docs/, so that every pag
 # Write the Documents
 
 1. **Look at a similar page**, and copy its form. The rules are below.
-2. **Give the page its name:** the menu in `mkdocs.yml`, the title, and the file are the same, or nearly. After renaming, add the old name to `scripts/old_addresses.py`.
+2. **Give the page its name:** the menu in `mkdocs.yml`, the title, and the file are the same, or nearly. After renaming, add the old name to `scripts/site_pages.py`.
 3. **Mark what does not exist yet** as **Planned**. Write only what the source really does.
 4. **Look at the page in the browser**, also at its pictures.
 5. **Check it:** `python -m mkdocs build --strict` and `python scripts/check_docs.py`.
@@ -84,7 +84,7 @@ Select a kind of result:
 | Rule | Correct | Wrong |
 |---|---|---|
 | The menu on the left, the title, and the file have the same name, so that people know the page from its address. If that is not possible, the file has words of the title. Only `index.md` and the `Overview` of a group differ | `- Install Tools: install-tools.md` with `# Install Tools`; `ci.md` for `Continuous Integration (CI)` | `mcp-server.md` for `Setup Linux Server` |
-| After renaming a file, add its old name to `scripts/old_addresses.py`, so that old links still work | `"github-setup": "setup-github"` | - |
+| After renaming a file, add its old name to `scripts/site_pages.py`, so that old links still work | `"github-setup": "setup-github"` | - |
 | Never write numbers in headings; the site numbers them | `## Tasks` | `## 1. Tasks` |
 | Link to anchors without a number | `setup-linux-server.md#install` | `setup-linux-server.md#1-install` |
 | Do not rename a heading that other pages link to without updating those links | `#connect-an-agent`, `#lock-rules` | — |
@@ -105,7 +105,7 @@ grep -rn "page.md#old-anchor" docs README.md AGENTS.md
 | Write | The reader sees | For |
 |---|---|---|
 | `!!!` | Always open | What is short, or must be read: summary, warning |
-| **`???`** | Only the title; a click opens it | **More than 12 lines**: long tables, details, logs, examples |
+| **`???`** | Only the title; a click opens it | **More than 12 lines**: details, logs, examples. A long table gets [a button](#long-tables) instead |
 | `???+` | Open; a click closes it | Long, but needed at first |
 
 `abstract`, `warning`, `danger`, and "How to read the picture" always stay open. The title of a closed box must say what is in it.
@@ -322,6 +322,15 @@ flowchart TD
     style Agent fill:#1c7ed611,stroke:#1c7ed6,stroke-dasharray:5 5
     style Target fill:#e6498011,stroke:#e64980,stroke-width:3px
 ```
+
+---
+
+### Long tables
+
+The reader should scroll little. A table with **more than 10 rows shows only the first 6**, and a button **Show all … rows** below it shows the others. `docs/javascripts/long-tables.js` does it for every table by itself, so write the table as usual:
+
+- Put the most important rows first: only these are visible at once.
+- A long table of different kinds becomes [tabs](#tabs-instead-of-repeated-headings). Do not put a long table into `???` only because it is long.
 
 ---
 

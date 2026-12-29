@@ -1,9 +1,11 @@
-"""Keep the old addresses of pages valid: MkDocs writes a small page there that leads to the new one.
+"""Hook of MkDocs: pages without empty space, IDs in one line, and old addresses that still work.
 
-A page has the name of its title, so a new title gives a new address. Links from a blog, an issue, or a bookmark still work.
+A page has the name of its title, so a new title gives a new address. At the old one, a small page leads to the new one: links from a
+blog, an issue, or a bookmark still work.
 """
 
 import json
+import re
 from pathlib import Path
 
 PAGES = {  # old name, and new name, below docs/ and without its ending
@@ -68,6 +70,12 @@ location.replace((moved[section] || "{target}") + ".html" + (section && moved[se
 <body>This page has moved to <a href="{target}.html">{target}</a>.</body>
 </html>
 """
+
+
+def on_page_content(html: str, **_) -> str:
+    """Remove the empty line that <br/> makes below a heading, and keep an ID such as DV-DRC-001 in one line: less scrolling."""
+    html = re.sub(r"(</h[1-6]>)\s*<p><br\s*/?></p>", r"\1", html)
+    return re.sub(r"<code>(?=[A-Z]{2,7}-[\w*-]{1,20}</code>)", '<code class="id">', html)
 
 
 def on_post_build(config, **_) -> None:
