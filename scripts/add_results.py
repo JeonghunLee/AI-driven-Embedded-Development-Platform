@@ -133,6 +133,7 @@ def pipeline_link(name: str) -> str:
     return f"[{name}]({url}/tree/main/mcp/pipeline_runner/{name})" if known and (url := repository()) else name
 
 
+CI_CD_PAGES = {"CI": "pipeline/ci-cd-ct.md#continuous-integration-ci", "CD": "pipeline/ci-cd-ct.md#continuous-deployment-cd"}  # in docs
 ANY_ID = re.compile(r"(?<![\w.#/-])(?:(?:PL|CI|CD|CT|DV|HW)-[A-Za-z0-9](?:[\w-]*\w)?|BD-[A-Za-z0-9](?:[\w.-]*\w)?)(?![\w.*/-])", re.ASCII)
 A_FILE = re.compile(r"\.(cfg|toml|json|md|log|svg|csv|mat|vcd|txt)$")  # the name of a board can have a dot too
 LINKED = re.compile(r"(\[[^\]]*\]\([^)]*\)|`[^`]*`)")  # what has a link already, or is code
@@ -151,7 +152,7 @@ def link_ids(line: str, folder: str, boards: str | set[str] = "", tests: dict[st
         if kind == "PL":
             return pipeline_link(name)
         address = {
-            "CI": f"{folder}../pipeline/ci-cd-ct.md#continuous-integration-ci", "CD": f"{folder}../pipeline/ci-cd-ct.md#continuous-deployment-cd", "HW": f"{folder}{HW_PAGE}", "BD": boards if isinstance(boards, str) else "#setup-target-board" if name in boards else "",
+            "CI": f"{folder}../{CI_CD_PAGES['CI']}", "CD": f"{folder}../{CI_CD_PAGES['CD']}", "HW": f"{folder}{HW_PAGE}", "BD": boards if isinstance(boards, str) else "#setup-target-board" if name in boards else "",
         }.get(kind) or (tests or {}).get(name)  # fmt: skip
         return f"[{name}]({address})" if address else name
 
@@ -735,7 +736,7 @@ def linked_ids(line: str) -> str:
     """Link the ID at the start of a row to the page that defines it: a CI_ID, a CD_ID, or the HW_IDs of the job."""
     if line.startswith("| HW_ID | "):
         return re.sub(HW_ID, rf"[\g<0>](../{HW_PAGE})", line)
-    return re.sub(r"^\| (?:(CI|CD)_ID )?((CI|CD)-[A-Z0-9]+-\d{3}) \|", lambda match: f"| {match[1] + '_ID ' if match[1] else ''}[{match[2]}](../../pipeline/{match[3].lower()}.md) |", line)
+    return re.sub(r"^\| (?:(CI|CD)_ID )?((CI|CD)-[A-Z0-9]+-\d{3}) \|", lambda match: f"| {match[1] + '_ID ' if match[1] else ''}[{match[2]}](../../{CI_CD_PAGES[match[3]]}) |", line)
 
 
 def add_ways_back(results: list[dict], root: Path, known: dict[str, str]) -> None:
