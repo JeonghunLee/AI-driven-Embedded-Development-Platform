@@ -1,0 +1,41 @@
+CT-UART-004, mock: PASS after 0.001 s, ended 2026-12-30 05:55:38
+What it checks: Restart the target board through JTAG and wait for its first text on the UART, 3 times
+Board: NoBoard
+Interfaces: USB-UART, USB-JTAG
+Tools: Firmware
+Fixture: FIXTURE-018
+
+--- Steps of the test ---
+PASS Start 1
+PASS Start 2
+PASS Start 3
+
+--- Values ---
+starts = 3
+slowest_start_ms = 0
+
+--- What happened, in seconds since the start of the test ---
+    0.001 s  MockBoardUART.connect() (0.0 ms)
+    0.001 s  MockFirmwareProfiler.connect() (0.0 ms)
+    0.002 s  MockProcessor.connect() (0.0 ms)
+    0.002 s  MockProcessor.reset_and_halt() (0.0 ms)
+    0.002 s  MockBoardUART.read() -> 0 bytes (0.0 ms)
+    0.002 s  MockProcessor.resume() (0.0 ms)
+    0.002 s  MockBoardUART.wait_for(6 bytes 'boot\r\n', 5) -> 6 bytes 'boot\r\n' (0.0 ms)
+    0.002 s  MockBoardUART.wait_for(8 bytes 'tick 1\r\n', 2) -> 8 bytes 'tick 1\r\n' (0.0 ms)
+    0.002 s  step: PASS Start 1
+    0.002 s  MockProcessor.reset_and_halt() (0.0 ms)
+    0.002 s  MockBoardUART.read() -> 0 bytes (0.0 ms)
+    0.002 s  MockProcessor.resume() (0.0 ms)
+    0.002 s  MockBoardUART.wait_for(6 bytes 'boot\r\n', 5) -> 6 bytes 'boot\r\n' (0.0 ms)
+    0.002 s  MockBoardUART.wait_for(8 bytes 'tick 1\r\n', 2) -> 8 bytes 'tick 1\r\n' (0.0 ms)
+    0.002 s  step: PASS Start 2
+    0.002 s  MockProcessor.reset_and_halt() (0.0 ms)
+    0.002 s  MockBoardUART.read() -> 0 bytes (0.0 ms)
+    0.002 s  MockProcessor.resume() (0.0 ms)
+    0.002 s  MockBoardUART.wait_for(6 bytes 'boot\r\n', 5) -> 6 bytes 'boot\r\n' (0.0 ms)
+    0.003 s  MockBoardUART.wait_for(8 bytes 'tick 1\r\n', 2) -> 8 bytes 'tick 1\r\n' (0.0 ms)
+    0.003 s  step: PASS Start 3
+    0.003 s  MockProcessor.disconnect() (0.0 ms)
+    0.003 s  MockFirmwareProfiler.disconnect() (0.0 ms)
+    0.003 s  MockBoardUART.disconnect() (0.0 ms)

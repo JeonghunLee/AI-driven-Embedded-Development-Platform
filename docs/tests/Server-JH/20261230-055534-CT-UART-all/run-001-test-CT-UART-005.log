@@ -1,0 +1,24 @@
+CT-UART-005, mock: PASS after 0.01 s, ended 2026-12-30 05:55:38
+What it checks: Send text through the UART, and check its bits and their time with the logic analyzer of a Digilent
+Board: NoBoard
+Interfaces: USB-UART
+Instruments: Digilent
+Fixture: FIXTURE-031
+
+--- Steps of the test ---
+PASS Time of one bit
+PASS Same data on the wire
+
+--- Values ---
+baudrate = 116279.06976744185
+error_percent = 0.9366925064599352
+
+--- What happened, in seconds since the start of the test ---
+    0.004 s  MockUARTInterface.connect() (0.0 ms)
+    0.004 s  MockUARTLogic.connect() (0.0 ms)
+    0.005 s  MockUARTInterface.write(7 bytes 'UART-OK') -> 7 (0.0 ms)
+    0.005 s  MockUARTLogic.capture_logic(sample_rate=5e+06) -> LogicCapture(sample_rate=5e+06, words=4096 entries [1, 1, 1, ...]) (2.1 ms)
+    0.014 s  step: PASS Time of one bit
+    0.014 s  step: PASS Same data on the wire
+    0.015 s  MockUARTLogic.disconnect() (0.0 ms)
+    0.015 s  MockUARTInterface.disconnect() (0.0 ms)
