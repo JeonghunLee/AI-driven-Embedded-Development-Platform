@@ -1,0 +1,66 @@
+CT-JTAG-002, mock: PASS after 0.003 s, ended 2026-12-30 05:55:32
+What it checks: Stop the processor of the target board and let it continue, 5 times
+Board: NoBoard
+Interfaces: USB-JTAG
+
+--- Steps of the test ---
+PASS Stop 1
+PASS Continue 1
+PASS Stop 2
+PASS Continue 2
+PASS Stop 3
+PASS Continue 3
+PASS Stop 4
+PASS Continue 4
+PASS Stop 5
+PASS Continue 5
+PASS The processor stops in its code
+
+--- Values ---
+stops = 5
+slowest_stop_ms = 0.0
+
+--- What happened, in seconds since the start of the test ---
+    0.001 s  MockProcessor.connect() (0.0 ms)
+    0.002 s  MockProcessor.halt() (0.0 ms)
+    0.002 s  MockProcessor.state() -> 'halted' (0.1 ms)
+    0.002 s  step: PASS Stop 1
+    0.002 s  MockProcessor.program_counter() -> 1074593792 (0.0 ms)
+    0.002 s  MockProcessor.resume() (0.0 ms)
+    0.002 s  MockProcessor.state() -> 'running' (0.0 ms)
+    0.002 s  step: PASS Continue 1
+    0.002 s  MockProcessor.halt() (0.0 ms)
+    0.002 s  MockProcessor.state() -> 'halted' (0.0 ms)
+    0.002 s  step: PASS Stop 2
+    0.002 s  MockProcessor.program_counter() -> 1074593796 (0.0 ms)
+    0.002 s  MockProcessor.resume() (0.0 ms)
+    0.002 s  MockProcessor.state() -> 'running' (0.0 ms)
+    0.002 s  step: PASS Continue 2
+    0.002 s  MockProcessor.halt() (0.0 ms)
+    0.002 s  MockProcessor.state() -> 'halted' (0.0 ms)
+    0.002 s  step: PASS Stop 3
+    0.002 s  MockProcessor.program_counter() -> 1074593800 (0.0 ms)
+    0.002 s  MockProcessor.resume() (0.0 ms)
+    0.003 s  MockProcessor.state() -> 'running' (0.0 ms)
+    0.004 s  step: PASS Continue 3
+    0.004 s  MockProcessor.halt() (0.0 ms)
+    0.004 s  MockProcessor.state() -> 'halted' (0.0 ms)
+    0.004 s  step: PASS Stop 4
+    0.004 s  MockProcessor.program_counter() -> 1074593804 (0.0 ms)
+    0.004 s  MockProcessor.resume() (0.0 ms)
+    0.004 s  MockProcessor.state() -> 'running' (0.0 ms)
+    0.004 s  step: PASS Continue 4
+    0.004 s  MockProcessor.halt() (0.0 ms)
+    0.004 s  MockProcessor.state() -> 'halted' (0.0 ms)
+    0.004 s  step: PASS Stop 5
+    0.004 s  MockProcessor.program_counter() -> 1074593808 (0.0 ms)
+    0.004 s  MockProcessor.resume() (0.0 ms)
+    0.004 s  MockProcessor.state() -> 'running' (0.0 ms)
+    0.004 s  step: PASS Continue 5
+    0.004 s  MockProcessor.in_code(1074593792) -> True (0.0 ms)
+    0.004 s  MockProcessor.in_code(1074593796) -> True (0.0 ms)
+    0.004 s  MockProcessor.in_code(1074593800) -> True (0.0 ms)
+    0.004 s  MockProcessor.in_code(1074593804) -> True (0.0 ms)
+    0.004 s  MockProcessor.in_code(1074593808) -> True (0.0 ms)
+    0.004 s  step: PASS The processor stops in its code
+    0.005 s  MockProcessor.disconnect() (0.0 ms)
