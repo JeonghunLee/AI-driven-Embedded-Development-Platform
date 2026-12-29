@@ -1,0 +1,13 @@
+{
+  "run_id": "20261230-075020-PL-ESP32-S3",
+  "server": "Server-JH",
+  "started": "2026-12-30T07:50:34+09:00",
+  "step": "deploy.CD-ESP32S3-001.flash",
+  "status": "passed",
+  "seconds": 5.0,
+  "values": {},
+  "tests": {},
+  "failure": "",
+  "issues": [],
+  "log": "run-001-deploy-CD-ESP32S3-001.flash.log"
+}
