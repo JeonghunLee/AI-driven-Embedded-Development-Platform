@@ -48,7 +48,7 @@ def check_changes(where: str, entry: dict) -> None:
     for name in changes.get("add_channels", []):
         if not NAME.fullmatch(bare(name)) or not name.startswith(f"IF-{mode}-"):
             raise ToolError(f"add_channels of {where} has {name}. " + ("A simulated instrument has names that begin with IF-MO-." if mode == "MO" else 'It must look like "IF-EQ-LOGIC-DIGILENT-{usb}".'))
-    if wrong := [one for one in changes.get("only_ct", []) if not re.fullmatch(r"CT-[A-Z0-9]+(?:-[A-Z][A-Z0-9]*)?-(\d{3}|\*)", one)]:
+    if wrong := [one for one in changes.get("only_ct", []) if not re.fullmatch(r"CT-(\*-[A-Z][A-Z0-9]*-\*|[A-Z0-9]+(?:-[A-Z][A-Z0-9]*)?-(\d{3}|\*))", one)]:
         raise ToolError(f"only_ct of {where} has {wrong[0]}. It must be a CT_ID or a group such as CT-SNIFFER-*.")
     used, functions = {}, entry.get("channels", {})
     for name in map(bare, changes.get("add_channels", [])):

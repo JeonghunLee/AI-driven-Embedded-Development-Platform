@@ -146,6 +146,8 @@ class OpenOcd:
         log = self._read_log()
         for text in (log[self._seen :], log):
             errors = [line for line in text.splitlines() if line.startswith("Error")][-4:]
+            if any("esp_usb_jtag: could not find" in line for line in errors):  # the probe is inside the chip
+                errors.append("The USB port with the JTAG of the ESP32 is not connected to the server. It leaves the USB when the chip restarts. With WSL, attach it again on Windows: usbipd attach --wsl --busid <id>.")
             if reason := " ".join([*errors, *answer.split()]):
                 return ToolError(f"{what}. {reason[-1000:]}")
         return ToolError(f"{what}. {log[-300:]}".strip())

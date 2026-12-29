@@ -353,6 +353,8 @@ The settings are complete, so a new server does not start with empty files. The 
 lnxdev-cli config --example                        # list
 lnxdev-cli config --example BD-ESP32               # only show
 lnxdev-cli config --example BD-ESP32 --write       # add to your settings
+lnxdev-cli config --example BD-ESP32-S3 --write    # also the second board, if you have one
+lnxdev-cli config --check --install                # install the tools that these boards need
 lnxdev-cli config --check                          # is it connected?
 ```
 

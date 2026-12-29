@@ -182,3 +182,12 @@ def test_a_group_of_all_profilers_through_an_interface(monkeypatch):
     monkeypatch.setattr(config, "tests_folder", lambda: MCP / "pytest")
     chosen = [test["test_id"] for test in config._matching(["CT-*-PROFILE-*"])]
     assert "CT-JTAG-PROFILE-001" in chosen and not any(name.startswith("CT-PROFILE-") for name in chosen)
+
+
+def test_a_firmware_can_be_only_for_a_group_of_two_words():
+    from main_mcp.board_channels import check_changes
+
+    for group in ("CT-JTAG-PROFILE-*", "CT-*-PROFILE-*"):
+        check_changes("x", {"board_changes": {"only_ct": [group]}})
+    with pytest.raises(ToolError, match="only_ct"):
+        check_changes("x", {"board_changes": {"only_ct": ["CT-*-*"]}})

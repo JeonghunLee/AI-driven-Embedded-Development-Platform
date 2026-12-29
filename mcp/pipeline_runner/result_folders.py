@@ -21,7 +21,7 @@ ONLY_DESIGN = "(only its design)"  # no board was used; scripts/add_results.py k
 NOT_BUILT = "Not in a board yet"  # a design that nobody has built
 STEP_FILE = ".step.json"  # of a step whose name is also the name of a test; otherwise .json
 SEVERAL_HW = "several-hw"  # one job with the tests of different designs, such as DV-*
-DESIGN_TEST = re.compile(r"\bDV-(?:\*|[A-Z0-9]+-(?:\d{3}|\*))")
+DESIGN_TEST = re.compile(r"\bDV-(?:\*-[A-Z][A-Z0-9]*-\*|\*|[A-Z0-9]+(?:-[A-Z][A-Z0-9]*)?-(?:\d{3}|\*))")
 JOB = "[0-9]*-*"  # the names start with the time
 
 
