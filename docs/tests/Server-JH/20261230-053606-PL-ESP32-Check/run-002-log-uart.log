@@ -1,0 +1,13 @@
+tick 8844
+tick 8845
+#tick 8846
+!test memory
+memory free=260932 lowest=259476 largest=131072 stack=4708
+tick 8847
+tick 8848
+
+--- CT-JTAG-002 had the serial port, seconds since its start ---
+    0.022 s  RX  tick 8850
+--- end of the tests ---
+tick 8851
+tick 8852
