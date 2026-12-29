@@ -1,0 +1,42 @@
+CT-FTDI-003, hil: PASS after 0.211 s, ended 2026-12-30 07:53:50
+What it checks: Loop back transfers around the USB packet limits
+Board: BD-ESP32
+Instruments: FT2232H
+
+--- Steps of the test ---
+PASS FT2232H A
+PASS FT2232H B
+
+--- Values ---
+sizes = 11
+largest_bytes = 1024
+
+--- What happened, in seconds since the start of the test ---
+    0.001 s  HILFTDIController.connect() (5.2 ms)
+    0.006 s  HILFTDIController.session('FT2232H A') -> did not end (0.0 ms)
+    0.065 s  MPSSESession.loopback(1 bytes 00) -> 1 bytes 00 (1.3 ms)
+    0.066 s  MPSSESession.loopback(2 bytes 00 07) -> 2 bytes 00 07 (1.2 ms)
+    0.067 s  MPSSESession.loopback(63 bytes 00 07 0e 15 1c 23 2a 31 38 3f 46 4d 54 5b 62 69...) -> 63 bytes 00 07 0e 15 1c 23 2a 31 38 3f 46 4d 54 5b 62 69... (1.2 ms)
+    0.069 s  MPSSESession.loopback(64 bytes 00 07 0e 15 1c 23 2a 31 38 3f 46 4d 54 5b 62 69...) -> 64 bytes 00 07 0e 15 1c 23 2a 31 38 3f 46 4d 54 5b 62 69... (1.2 ms)
+    0.070 s  MPSSESession.loopback(65 bytes 00 07 0e 15 1c 23 2a 31 38 3f 46 4d 54 5b 62 69...) -> 65 bytes 00 07 0e 15 1c 23 2a 31 38 3f 46 4d 54 5b 62 69... (1.2 ms)
+    0.071 s  MPSSESession.loopback(510 bytes 00 07 0e 15 1c 23 2a 31 38 3f 46 4d 54 5b 62 69...) -> 510 bytes 00 07 0e 15 1c 23 2a 31 38 3f 46 4d 54 5b 62 69... (4.7 ms)
+    0.076 s  MPSSESession.loopback(511 bytes 00 07 0e 15 1c 23 2a 31 38 3f 46 4d 54 5b 62 69...) -> 511 bytes 00 07 0e 15 1c 23 2a 31 38 3f 46 4d 54 5b 62 69... (4.9 ms)
+    0.081 s  MPSSESession.loopback(512 bytes 00 07 0e 15 1c 23 2a 31 38 3f 46 4d 54 5b 62 69...) -> 512 bytes 00 07 0e 15 1c 23 2a 31 38 3f 46 4d 54 5b 62 69... (4.8 ms)
+    0.086 s  MPSSESession.loopback(513 bytes 00 07 0e 15 1c 23 2a 31 38 3f 46 4d 54 5b 62 69...) -> 513 bytes 00 07 0e 15 1c 23 2a 31 38 3f 46 4d 54 5b 62 69... (4.8 ms)
+    0.091 s  MPSSESession.loopback(1023 bytes 00 07 0e 15 1c 23 2a 31 38 3f 46 4d 54 5b 62 69...) -> 1023 bytes 00 07 0e 15 1c 23 2a 31 38 3f 46 4d 54 5b 62 69... (9.0 ms)
+    0.100 s  MPSSESession.loopback(1024 bytes 00 07 0e 15 1c 23 2a 31 38 3f 46 4d 54 5b 62 69...) -> 1024 bytes 00 07 0e 15 1c 23 2a 31 38 3f 46 4d 54 5b 62 69... (9.1 ms)
+    0.110 s  step: PASS FT2232H A
+    0.110 s  HILFTDIController.session('FT2232H B') -> did not end (0.0 ms)
+    0.169 s  MPSSESession.loopback(1 bytes 00) -> 1 bytes 00 (1.2 ms)
+    0.170 s  MPSSESession.loopback(2 bytes 00 07) -> 2 bytes 00 07 (1.1 ms)
+    0.171 s  MPSSESession.loopback(63 bytes 00 07 0e 15 1c 23 2a 31 38 3f 46 4d 54 5b 62 69...) -> 63 bytes 00 07 0e 15 1c 23 2a 31 38 3f 46 4d 54 5b 62 69... (1.2 ms)
+    0.172 s  MPSSESession.loopback(64 bytes 00 07 0e 15 1c 23 2a 31 38 3f 46 4d 54 5b 62 69...) -> 64 bytes 00 07 0e 15 1c 23 2a 31 38 3f 46 4d 54 5b 62 69... (1.3 ms)
+    0.174 s  MPSSESession.loopback(65 bytes 00 07 0e 15 1c 23 2a 31 38 3f 46 4d 54 5b 62 69...) -> 65 bytes 00 07 0e 15 1c 23 2a 31 38 3f 46 4d 54 5b 62 69... (1.3 ms)
+    0.175 s  MPSSESession.loopback(510 bytes 00 07 0e 15 1c 23 2a 31 38 3f 46 4d 54 5b 62 69...) -> 510 bytes 00 07 0e 15 1c 23 2a 31 38 3f 46 4d 54 5b 62 69... (4.8 ms)
+    0.180 s  MPSSESession.loopback(511 bytes 00 07 0e 15 1c 23 2a 31 38 3f 46 4d 54 5b 62 69...) -> 511 bytes 00 07 0e 15 1c 23 2a 31 38 3f 46 4d 54 5b 62 69... (4.8 ms)
+    0.185 s  MPSSESession.loopback(512 bytes 00 07 0e 15 1c 23 2a 31 38 3f 46 4d 54 5b 62 69...) -> 512 bytes 00 07 0e 15 1c 23 2a 31 38 3f 46 4d 54 5b 62 69... (4.8 ms)
+    0.190 s  MPSSESession.loopback(513 bytes 00 07 0e 15 1c 23 2a 31 38 3f 46 4d 54 5b 62 69...) -> 513 bytes 00 07 0e 15 1c 23 2a 31 38 3f 46 4d 54 5b 62 69... (4.8 ms)
+    0.195 s  MPSSESession.loopback(1023 bytes 00 07 0e 15 1c 23 2a 31 38 3f 46 4d 54 5b 62 69...) -> 1023 bytes 00 07 0e 15 1c 23 2a 31 38 3f 46 4d 54 5b 62 69... (9.1 ms)
+    0.204 s  MPSSESession.loopback(1024 bytes 00 07 0e 15 1c 23 2a 31 38 3f 46 4d 54 5b 62 69...) -> 1024 bytes 00 07 0e 15 1c 23 2a 31 38 3f 46 4d 54 5b 62 69... (9.6 ms)
+    0.217 s  step: PASS FT2232H B
+    0.218 s  HILFTDIController.disconnect() (0.1 ms)

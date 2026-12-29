@@ -1,0 +1,37 @@
+CT-FTDI-011, hil: PASS after 1.224 s, ended 2026-12-30 07:53:50
+What it checks: Open and close each channel 10 times
+Board: BD-ESP32
+Instruments: FT2232H
+
+--- Steps of the test ---
+PASS FT2232H A
+PASS FT2232H B
+
+--- Values ---
+opens_per_channel = 10
+
+--- What happened, in seconds since the start of the test ---
+    0.001 s  HILFTDIController.connect() (7.5 ms)
+    0.009 s  HILFTDIController.loopback('FT2232H A', 16 bytes 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00) -> 16 bytes 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 (60.3 ms)
+    0.069 s  HILFTDIController.loopback('FT2232H A', 16 bytes 01 01 01 01 01 01 01 01 01 01 01 01 01 01 01 01) -> 16 bytes 01 01 01 01 01 01 01 01 01 01 01 01 01 01 01 01 (60.2 ms)
+    0.129 s  HILFTDIController.loopback('FT2232H A', 16 bytes 02 02 02 02 02 02 02 02 02 02 02 02 02 02 02 02) -> 16 bytes 02 02 02 02 02 02 02 02 02 02 02 02 02 02 02 02 (60.2 ms)
+    0.190 s  HILFTDIController.loopback('FT2232H A', 16 bytes 03 03 03 03 03 03 03 03 03 03 03 03 03 03 03 03) -> 16 bytes 03 03 03 03 03 03 03 03 03 03 03 03 03 03 03 03 (60.0 ms)
+    0.250 s  HILFTDIController.loopback('FT2232H A', 16 bytes 04 04 04 04 04 04 04 04 04 04 04 04 04 04 04 04) -> 16 bytes 04 04 04 04 04 04 04 04 04 04 04 04 04 04 04 04 (60.3 ms)
+    0.310 s  HILFTDIController.loopback('FT2232H A', 16 bytes 05 05 05 05 05 05 05 05 05 05 05 05 05 05 05 05) -> 16 bytes 05 05 05 05 05 05 05 05 05 05 05 05 05 05 05 05 (60.1 ms)
+    0.370 s  HILFTDIController.loopback('FT2232H A', 16 bytes 06 06 06 06 06 06 06 06 06 06 06 06 06 06 06 06) -> 16 bytes 06 06 06 06 06 06 06 06 06 06 06 06 06 06 06 06 (59.8 ms)
+    0.430 s  HILFTDIController.loopback('FT2232H A', 16 bytes 07 07 07 07 07 07 07 07 07 07 07 07 07 07 07 07) -> 16 bytes 07 07 07 07 07 07 07 07 07 07 07 07 07 07 07 07 (59.7 ms)
+    0.490 s  HILFTDIController.loopback('FT2232H A', 16 bytes 08 08 08 08 08 08 08 08 08 08 08 08 08 08 08 08) -> 16 bytes 08 08 08 08 08 08 08 08 08 08 08 08 08 08 08 08 (59.7 ms)
+    0.549 s  HILFTDIController.loopback('FT2232H A', 16 bytes '\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t') -> 16 bytes '\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t' (59.2 ms)
+    0.609 s  step: PASS FT2232H A
+    0.609 s  HILFTDIController.loopback('FT2232H B', 16 bytes 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00) -> 16 bytes 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 (62.2 ms)
+    0.671 s  HILFTDIController.loopback('FT2232H B', 16 bytes 01 01 01 01 01 01 01 01 01 01 01 01 01 01 01 01) -> 16 bytes 01 01 01 01 01 01 01 01 01 01 01 01 01 01 01 01 (62.8 ms)
+    0.734 s  HILFTDIController.loopback('FT2232H B', 16 bytes 02 02 02 02 02 02 02 02 02 02 02 02 02 02 02 02) -> 16 bytes 02 02 02 02 02 02 02 02 02 02 02 02 02 02 02 02 (62.6 ms)
+    0.796 s  HILFTDIController.loopback('FT2232H B', 16 bytes 03 03 03 03 03 03 03 03 03 03 03 03 03 03 03 03) -> 16 bytes 03 03 03 03 03 03 03 03 03 03 03 03 03 03 03 03 (62.0 ms)
+    0.858 s  HILFTDIController.loopback('FT2232H B', 16 bytes 04 04 04 04 04 04 04 04 04 04 04 04 04 04 04 04) -> 16 bytes 04 04 04 04 04 04 04 04 04 04 04 04 04 04 04 04 (62.4 ms)
+    0.921 s  HILFTDIController.loopback('FT2232H B', 16 bytes 05 05 05 05 05 05 05 05 05 05 05 05 05 05 05 05) -> 16 bytes 05 05 05 05 05 05 05 05 05 05 05 05 05 05 05 05 (61.7 ms)
+    0.983 s  HILFTDIController.loopback('FT2232H B', 16 bytes 06 06 06 06 06 06 06 06 06 06 06 06 06 06 06 06) -> 16 bytes 06 06 06 06 06 06 06 06 06 06 06 06 06 06 06 06 (62.7 ms)
+    1.045 s  HILFTDIController.loopback('FT2232H B', 16 bytes 07 07 07 07 07 07 07 07 07 07 07 07 07 07 07 07) -> 16 bytes 07 07 07 07 07 07 07 07 07 07 07 07 07 07 07 07 (62.7 ms)
+    1.108 s  HILFTDIController.loopback('FT2232H B', 16 bytes 08 08 08 08 08 08 08 08 08 08 08 08 08 08 08 08) -> 16 bytes 08 08 08 08 08 08 08 08 08 08 08 08 08 08 08 08 (61.9 ms)
+    1.170 s  HILFTDIController.loopback('FT2232H B', 16 bytes '\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t') -> 16 bytes '\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t' (62.8 ms)
+    1.233 s  step: PASS FT2232H B
+    1.233 s  HILFTDIController.disconnect() (0.1 ms)

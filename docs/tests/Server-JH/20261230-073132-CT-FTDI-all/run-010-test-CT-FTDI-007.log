@@ -1,0 +1,61 @@
+CT-FTDI-007, hil: PASS after 1.199 s, ended 2026-12-30 07:53:47
+What it checks: Loop back data from 10 kHz to the 30 MHz maximum clock
+Board: BD-ESP32
+Instruments: FT2232H
+
+--- Steps of the test ---
+PASS 0.01 MHz
+PASS 0.1 MHz
+PASS 1 MHz
+PASS 6 MHz
+PASS 15 MHz
+PASS 30 MHz
+
+--- Values ---
+max_clock_hz = 30000000
+
+--- What happened, in seconds since the start of the test ---
+    0.001 s  HILFTDIController.connect() (4.9 ms)
+    0.006 s  HILFTDIController.session('FT2232H A') -> did not end (0.0 ms)
+    0.064 s  MPSSESession.set_clock(10000) -> 10000 (0.6 ms)
+    0.065 s  MPSSESession.loopback(256 bytes 00 01 02 03 04 05 06 07 08 09 0a 0b 0c 0d 0e 0f...) -> 256 bytes 00 01 02 03 04 05 06 07 08 09 0a 0b 0c 0d 0e 0f... (205.7 ms)
+    0.272 s  HILFTDIController.session('FT2232H B') -> did not end (0.0 ms)
+    0.330 s  MPSSESession.set_clock(10000) -> 10000 (0.6 ms)
+    0.331 s  MPSSESession.loopback(256 bytes 00 01 02 03 04 05 06 07 08 09 0a 0b 0c 0d 0e 0f...) -> 256 bytes 00 01 02 03 04 05 06 07 08 09 0a 0b 0c 0d 0e 0f... (205.4 ms)
+    0.539 s  step: PASS 0.01 MHz
+    0.539 s  HILFTDIController.session('FT2232H A') -> did not end (0.0 ms)
+    0.596 s  MPSSESession.set_clock(100000) -> 100000 (0.6 ms)
+    0.597 s  MPSSESession.loopback(256 bytes 00 01 02 03 04 05 06 07 08 09 0a 0b 0c 0d 0e 0f...) -> 256 bytes 00 01 02 03 04 05 06 07 08 09 0a 0b 0c 0d 0e 0f... (21.2 ms)
+    0.619 s  HILFTDIController.session('FT2232H B') -> did not end (0.0 ms)
+    0.678 s  MPSSESession.set_clock(100000) -> 100000 (0.6 ms)
+    0.679 s  MPSSESession.loopback(256 bytes 00 01 02 03 04 05 06 07 08 09 0a 0b 0c 0d 0e 0f...) -> 256 bytes 00 01 02 03 04 05 06 07 08 09 0a 0b 0c 0d 0e 0f... (21.3 ms)
+    0.702 s  step: PASS 0.1 MHz
+    0.702 s  HILFTDIController.session('FT2232H A') -> did not end (0.0 ms)
+    0.760 s  MPSSESession.set_clock(1000000) -> 1e+06 (0.8 ms)
+    0.761 s  MPSSESession.loopback(256 bytes 00 01 02 03 04 05 06 07 08 09 0a 0b 0c 0d 0e 0f...) -> 256 bytes 00 01 02 03 04 05 06 07 08 09 0a 0b 0c 0d 0e 0f... (2.6 ms)
+    0.764 s  HILFTDIController.session('FT2232H B') -> did not end (0.0 ms)
+    0.823 s  MPSSESession.set_clock(1000000) -> 1e+06 (0.6 ms)
+    0.824 s  MPSSESession.loopback(256 bytes 00 01 02 03 04 05 06 07 08 09 0a 0b 0c 0d 0e 0f...) -> 256 bytes 00 01 02 03 04 05 06 07 08 09 0a 0b 0c 0d 0e 0f... (2.7 ms)
+    0.830 s  step: PASS 1 MHz
+    0.830 s  HILFTDIController.session('FT2232H A') -> did not end (0.0 ms)
+    0.888 s  MPSSESession.set_clock(6000000) -> 6e+06 (0.6 ms)
+    0.889 s  MPSSESession.loopback(256 bytes 00 01 02 03 04 05 06 07 08 09 0a 0b 0c 0d 0e 0f...) -> 256 bytes 00 01 02 03 04 05 06 07 08 09 0a 0b 0c 0d 0e 0f... (1.3 ms)
+    0.892 s  HILFTDIController.session('FT2232H B') -> did not end (0.0 ms)
+    0.951 s  MPSSESession.set_clock(6000000) -> 6e+06 (0.6 ms)
+    0.951 s  MPSSESession.loopback(256 bytes 00 01 02 03 04 05 06 07 08 09 0a 0b 0c 0d 0e 0f...) -> 256 bytes 00 01 02 03 04 05 06 07 08 09 0a 0b 0c 0d 0e 0f... (1.1 ms)
+    0.955 s  step: PASS 6 MHz
+    0.955 s  HILFTDIController.session('FT2232H A') -> did not end (0.0 ms)
+    1.013 s  MPSSESession.set_clock(15000000) -> 1.5e+07 (0.7 ms)
+    1.014 s  MPSSESession.loopback(256 bytes 00 01 02 03 04 05 06 07 08 09 0a 0b 0c 0d 0e 0f...) -> 256 bytes 00 01 02 03 04 05 06 07 08 09 0a 0b 0c 0d 0e 0f... (1.3 ms)
+    1.016 s  HILFTDIController.session('FT2232H B') -> did not end (0.0 ms)
+    1.075 s  MPSSESession.set_clock(15000000) -> 1.5e+07 (0.6 ms)
+    1.076 s  MPSSESession.loopback(256 bytes 00 01 02 03 04 05 06 07 08 09 0a 0b 0c 0d 0e 0f...) -> 256 bytes 00 01 02 03 04 05 06 07 08 09 0a 0b 0c 0d 0e 0f... (1.2 ms)
+    1.080 s  step: PASS 15 MHz
+    1.080 s  HILFTDIController.session('FT2232H A') -> did not end (0.0 ms)
+    1.138 s  MPSSESession.set_clock(30000000) -> 3e+07 (0.6 ms)
+    1.138 s  MPSSESession.loopback(256 bytes 00 01 02 03 04 05 06 07 08 09 0a 0b 0c 0d 0e 0f...) -> 256 bytes 00 01 02 03 04 05 06 07 08 09 0a 0b 0c 0d 0e 0f... (1.1 ms)
+    1.140 s  HILFTDIController.session('FT2232H B') -> did not end (0.0 ms)
+    1.199 s  MPSSESession.set_clock(30000000) -> 3e+07 (0.8 ms)
+    1.200 s  MPSSESession.loopback(256 bytes 00 01 02 03 04 05 06 07 08 09 0a 0b 0c 0d 0e 0f...) -> 256 bytes 00 01 02 03 04 05 06 07 08 09 0a 0b 0c 0d 0e 0f... (1.3 ms)
+    1.204 s  step: PASS 30 MHz
+    1.205 s  HILFTDIController.disconnect() (0.1 ms)
