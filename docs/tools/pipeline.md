@@ -372,9 +372,26 @@ With `--continuous`, only run 1 builds and flashes. The others only test. The ne
 
 #### Board and Instrument
 
-![Three rows: the step measure uses the board and the instrument digilent at the same time](../imgs/timing_instrument.svg)
+![Three rows: after boot there is a pause of 3 seconds, then the step measure uses the board and the instrument digilent at the same time](../imgs/timing_instrument.svg)
 
 An instrument is one more row. The step `measure` uses both devices at the same time. The steps themselves still run one after another.
+
+Without a pause, `measure` starts as soon as `boot` has passed. **The time between them is `--pause` of the step `measure`:**
+
+```bash
+step boot    --expect "Ready"                             # ends when the board prints it
+step measure --pause 3 --measure digilent --channels 1 \
+             --min volts=3.2 --max volts=3.4              # starts 3 seconds later
+```
+
+| Wait for | Use | When |
+|---|---|---|
+| **A text of the board** | `--expect "Ready"` of `boot`, and no pause | The board says when it is ready. This is the best: never too short, and never longer than needed |
+| **A fixed time** | `--pause 3` of `measure` | Nothing tells when the value is stable, such as a voltage, a current, or a temperature |
+| **Both** | As in the example | The board is ready, but the value needs a moment more |
+
+!!! note "The pause is not exact to the millisecond"
+    It begins when `boot` has ended, and opening the instrument takes a moment more. To measure how long the board needs to start, use [`CT-BENCH-003`](../test-framework/test-equipment.md#bench-tests): the instrument records from before power on.
 
 #### Two Pipelines at Once
 

@@ -31,9 +31,9 @@ DIAGRAMS = {
     ],
     "timing_instrument": [
         ("PL-A", [("Server", [("build", 0, 5)]),
-                  ("BD-A", [("flash", 5, 9), ("boot", 11, 14), ("measure", 14, 17), ("boot", 24, 27), ("measure", 27, 30)]),
-                  ("digilent", [("measure", 14, 17), ("measure", 27, 30)])],
-         [(0, 17), (22, 30)], [(9, 11), (22, 24)], [(17, 22)]),
+                  ("BD-A", [("flash", 5, 9), ("boot", 11, 14), ("measure", 17, 20), ("boot", 27, 30), ("measure", 33, 36)]),
+                  ("digilent", [("measure", 17, 20), ("measure", 33, 36)])],
+         [(0, 20), (25, 36)], [(9, 11), (14, 17), (25, 27), (30, 33)], [(20, 25)]),
     ],
     "timing_two_pipelines": [
         ("PL-A", [("Server", [("build", 0, 5)]),
