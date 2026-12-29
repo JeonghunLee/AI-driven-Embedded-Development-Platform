@@ -56,12 +56,9 @@ RUNS = [
     ("20260115-100006-PL-ESP32-Check", "#e8590c", "#ffd0b0", 6, [("test", 22, 31)]),
 ]
 CHANNELS = [  # each with the number of the run, and from when until when it has the channel
-    ("CI-ESP32-001", [(0, 0, 8)]),
-    ("CD-ESP32-001", [(0, 8, 12)]),
     ("IF-TA-UART-ESP32", [(0, 0, 22), (3, 22, 31)]),
     ("IF-TA-JTAG-ESP32", [(0, 0, 22), (3, 22, 31)]),
-    ("IF-EQ-USB-digilent", [(2, 4, 10)]),
-    ("- wave generator", [(2, 4, 10)]), ("- oscilloscope", [(2, 4, 10)]),  # functions of the instrument: one job uses both at the same time
+    ("IF-EQ-WAVE-DIGILENT-1", [(2, 4, 10)]), ("IF-EQ-SCOPE-DIGILENT-1", [(2, 4, 10)]),  # two channels of one instrument: one job uses both at the same time
     ("IF-MO-UART-Sim-Linux", [(1, 2, 16)]),
 ]
 

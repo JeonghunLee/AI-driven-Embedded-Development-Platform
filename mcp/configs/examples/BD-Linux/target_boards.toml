@@ -1,11 +1,19 @@
 # Example "BD-Linux": a board with Linux: USB-UART, SSH, and a power supply
 # Take it with: lnxdev-cli config --example BD-Linux --write
 
-[devices.BD-Linux]
+####################################################################################################
+# BD-Linux: real board with Linux
+####################################################################################################
+[target.BD-Linux]
 # The login of ssh must work without a password
 description = "Board with Linux"
 serial = "/dev/ttyUSB0"
+baudrate = 115200
 # A shell is open on serial: after a failure, the kernel is asked there first, then through ssh
 console = "linux"
 ssh = "root@board.example"
 power = { supply = "psu-1", channel = 1, max_current = 1.5 }
+equipments = ["test_equipments.power_supply.toml"]
+ci_ids = []
+cd_ids = []
+channels = ["IF-TA-UART-Linux", "IF-TA-MAC-Linux"]

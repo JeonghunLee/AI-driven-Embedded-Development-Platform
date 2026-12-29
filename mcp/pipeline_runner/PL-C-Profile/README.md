@@ -13,7 +13,7 @@ lnxdev-cli run PL-C-Profile
 
 ## Steps
 
-Board: none. One after another; a step that fails ends the run.
+Board: `NoBoard`. One after another; a step that fails ends the run.
 
 | Step | What it does | ID |
 |---|---|---|

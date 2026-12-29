@@ -1,5 +1,5 @@
 # Settings of the server. scripts/install_server.py copies this file to ~/workspace/mcp/configs/, if there is none.
-# The boards are in devices.toml, the instruments in pytest.test_equipments.<name>.toml.
+# The boards are in target_boards.toml, the instruments in test_equipments.<name>.toml.
 
 # One folder for each running MCP: the socket of the Main MCP and what is in use, logs, and the queue of the local LLM.
 # After a change, restart the Main MCP.
@@ -21,6 +21,8 @@ project = "{target_projects}/hello"
 # The cross compilers: <project>.toml has the paths of those that a project uses, here or anywhere else, such as in /opt.
 # All other programs are in mcp/tools.
 target_tools = "{workspace}/target_tools"
+# The Dockerfiles: a project that is named in one is built in its container
+target_dockers = "{workspace}/target_dockers"
 # One folder for each board, with its jobs, builds, bugs, patches, reports, captures, and drafts
 result = "{workspace}/result"
 # Settings, pipelines, tools, and files of the MCPs that are running
@@ -39,7 +41,7 @@ queue = "fifo"          # or "priority": high before normal before low
 queue_limit = 3         # with this many waiting jobs, agents do the work themselves
 think = false           # some models reason anyway
 # The only directory that the local LLM may write files to
-output_dir = "{result}/*/drafts"  # * is a board, or no-board
+output_dir = "{result}/*/drafts"  # * is a board, or NoBoard
 
 # What happens with a patch (PATCH_ID) for the source of the target board, in the project of [folders].
 [patches]

@@ -91,7 +91,7 @@ def run(tmp_path):
         server.chmod(0o755)
         # Every third run fails, naming the home directory and an address.
         flaky = "echo x >> runs; [ $(( $(wc -l < runs) % 3 )) -ne 0 ] || { echo ERROR 10.1.2.3 in $HOME/a; exit 1; }"
-        config = tmp_path / "devices.toml"
+        config = tmp_path / "target_boards.toml"
         designs = f'pipelines_dir = "{tmp_path}/pipeline_runner"' if (tmp_path / "pipeline_runner").exists() else ""
         config.write_text(f"""
 lock_dir = "{tmp_path}"
@@ -219,7 +219,7 @@ def test_an_issue_for_another_server_is_left_alone(run, labels, settings):
 def test_issue_for_this_server(run, tmp_path, monkeypatch):
     _, _, [comment] = run(["PIPELINE_ID:good", "server:Server-A", "server:Server-B"], DB_BRANCH)
     assert "only one label server:<name>" in comment
-    monkeypatch.setenv("LNXDEV_MCP_CONFIG", str(tmp_path / "devices.toml"))
+    monkeypatch.setenv("LNXDEV_MCP_CONFIG", str(tmp_path / "target_boards.toml"))
     assert issues.is_for_this_server({"test:start"})
     assert issues.is_for_this_server({"test:start", "server:server-a"})  # GitHub ignores the case of a label
     assert not issues.is_for_this_server({"test:start", "server:Server-B"})
@@ -230,10 +230,22 @@ def test_only_a_test_needs_no_pipeline(run, tmp_path):
     output, edits, [comment] = run(["CT_ID:CT-UART-001", "mode:mock", "repeat:2", "interval:1"])
     assert "| Pause between runs | 1 s |" in comment
     assert output == "#7: test:passed\n", comment
-    assert "2 of 2 runs passed" in comment and "| CT_ID | CT-UART-001 |" in comment and "| **BOARD_ID** | imitated (mock) |" in comment
+    assert "2 of 2 runs passed" in comment and "| CT_ID | CT-UART-001 |" in comment and "| **BOARD_ID** | NoBoard |" in comment
     assert "| PIPELINE_ID |" not in comment and "| Step |" not in comment
     order = ["## Environment", "| Server OS |", "| Source of the board |", "## Request Latency", "## CT Summary", "| **Total time** |", "## CT\n"]
     assert (places := [comment.index(part) for part in order]) == sorted(places), comment
+
+
+def test_the_board_of_an_issue(run, tmp_path):
+    """BOARD_ID is a label. A test runs on it, a pipeline only on its own boards, and a wrong one starts nothing."""
+    (tmp_path / "pytest").symlink_to(TESTS)
+    comment = run(["CT_ID:CT-UART-001", "mode:mock", "repeat:1", "BOARD_ID:board-a"])[2][0]
+    assert "| **BOARD_ID** | board-a (mock) |" in comment, comment
+    for labels, reason in ((["CT_ID:CT-UART-001", "BOARD_ID:BD-None"], "no board"), (["CT_ID:CT-UART-001", "BOARD_ID:a", "BOARD_ID:b"], "only one label"),
+                           (["PIPELINE_ID:good", "BOARD_ID:BD-None"], "is not meant for")):  # fmt: skip
+        output, _, [comment] = run(labels)
+        assert "test:error" in output or "not started" in output, output
+        assert reason in comment, comment
 
 
 def test_all_checks_of_a_design(run, tmp_path):
@@ -251,9 +263,9 @@ tests = ["DV-RTL-001", "DV-RTL-002"]
     output, edits, [comment] = run(["HW_ID:HW-RTL-PWM-002", "repeat:1"])
     assert "## Hardware Summary" in comment, comment
     assert "| **HW_ID** | HW-RTL-PWM-002 |" in comment and "of 2 |" in comment and "| DV_ID | DV-RTL-001, DV-RTL-002 |" in comment
-    assert list((tmp_path / "result" / "no-board" / "hw").glob("HW-RTL-PWM-002/*-HW-RTL-PWM-002/report.json"))
+    assert list((tmp_path / "result" / "NoBoard" / "hw").glob("HW-RTL-PWM-002/*-HW-RTL-PWM-002/report.json"))
     _, _, [comment] = run(["HW_ID:HW-RTL-PWM-001"])
-    environment = {**os.environ, "LNXDEV_MCP_CONFIG": str(tmp_path / "devices.toml")}  # a command takes the HW_ID, too
+    environment = {**os.environ, "LNXDEV_MCP_CONFIG": str(tmp_path / "target_boards.toml")}  # a command takes the HW_ID, too
     for wrong, text in ((["HW-RTL-PWM-003"], "no HW_ID with this name"), (["HW-RTL-PWM-002", "--fixture-mode", "hil"], "read only files")):
         done = subprocess.run([sys.executable, "-m", "sub_mcp.boards.board_test", "run", *wrong], env=environment, capture_output=True, text=True, timeout=30)
         assert done.returncode and text in done.stderr, done.stdout + done.stderr
@@ -268,7 +280,7 @@ def test_a_patch_request_runs_what_has_found_the_bug(run, tmp_path):
     records = Records(tmp_path / "result")
     bugs = []
     for number, (pipeline, runs) in enumerate({"board-test": 3, "good": 2, "secret": 1}.items()):
-        folder = tmp_path / "result" / "no-board" / f"2026010{number + 1}-100000-{pipeline}"
+        folder = tmp_path / "result" / "NoBoard" / f"2026010{number + 1}-100000-{pipeline}"
         folder.mkdir(parents=True)
         (folder / "report.json").write_text(json.dumps({"pipeline": pipeline, "tests": {"CT-UART-001": {"mode": "mock", "passed": runs - 1, "failed": 1}}}))
         bugs.append(records.report_bug("Internal text", folder.name, [], "Internal cause", [f"src/uart.c:{number + 1}"], "", None, "claude"))
@@ -288,6 +300,7 @@ def test_a_patch_request_runs_what_has_found_the_bug(run, tmp_path):
 
     _, _, [comment] = run([f"BUG_ID:{bugs[1].bug_id}"])  # the pipeline runs again, but without this test
     assert "| PIPELINE_ID | `good` |" in comment and "a test of this bug has not run" in comment
+    assert "is tested there again, and not on board-a" in run([f"BUG_ID:{bugs[0].bug_id}", "BOARD_ID:board-a"])[2][0]
     assert "not enabled for issues" in run([f"BUG_ID:{bugs[2].bug_id}"])[2][0] and not (tmp_path / "secret-ran").exists()
 
 
@@ -301,7 +314,7 @@ def test_success_and_busy_device(run, tmp_path, monkeypatch):
     assert output == "#7: test:passed\n" and edits[-1] == ["PIPELINE_ID:good", "test:passed"]
     assert "0 of 6 runs failed: 0%" in comment
 
-    monkeypatch.setenv("LNXDEV_MCP_CONFIG", str(tmp_path / "devices.toml"))
+    monkeypatch.setenv("LNXDEV_MCP_CONFIG", str(tmp_path / "target_boards.toml"))
     locks = LockManager(lambda _: None)
     locks.acquire("board-a", "codex", "debug", 60)
     locks.acquire(f"pipeline/good in {tmp_path}", "codex", "board-a", 60)
@@ -328,7 +341,7 @@ def test_success_and_busy_device(run, tmp_path, monkeypatch):
 
 def test_an_issue_waits_for_the_project(run, tmp_path, monkeypatch):
     run([])  # writes the settings
-    monkeypatch.setenv("LNXDEV_MCP_CONFIG", str(tmp_path / "devices.toml"))
+    monkeypatch.setenv("LNXDEV_MCP_CONFIG", str(tmp_path / "target_boards.toml"))
     monkeypatch.setattr(issues, "WAIT_SECONDS", 1)
     command = "touch in-use; until [ -e go ]; do sleep 0.05; done"
     user = subprocess.Popen([sys.executable, "-m", "main_mcp.main_mcp", "use", tmp_path.name, "sh", "-c", command], cwd=tmp_path)
@@ -348,7 +361,7 @@ def test_an_issue_waits_for_the_project(run, tmp_path, monkeypatch):
 
 def test_a_run_that_waits_in_the_middle_tells_the_issue(run, tmp_path, monkeypatch):
     run([])
-    monkeypatch.setenv("LNXDEV_MCP_CONFIG", str(tmp_path / "devices.toml"))
+    monkeypatch.setenv("LNXDEV_MCP_CONFIG", str(tmp_path / "target_boards.toml"))
     locks = LockManager(lambda _: None)
     looks = iter([set(), {"board-a"}, {"board-a"}, set()])
     told, reports = [], iter([SimpleNamespace(finished=False)] * 4 + [SimpleNamespace(finished=True)])
@@ -367,7 +380,7 @@ def test_a_run_that_waits_in_the_middle_tells_the_issue(run, tmp_path, monkeypat
 
 def test_issues_behind_another_one_are_told(run, tmp_path, monkeypatch):
     run([])
-    monkeypatch.setenv("LNXDEV_MCP_CONFIG", str(tmp_path / "devices.toml"))
+    monkeypatch.setenv("LNXDEV_MCP_CONFIG", str(tmp_path / "target_boards.toml"))
     locks = LockManager(lambda _: None)
     for name in ("runner/issue-runner", "issue/3"):
         locks.acquire(name, "issue-runner", "issue #3", 60)
@@ -378,7 +391,7 @@ def test_issues_behind_another_one_are_told(run, tmp_path, monkeypatch):
 def test_main_mcp_keeps_what_github_has_to_get(run, tmp_path, monkeypatch):
     """GitHub only makes the request: the answer is not lost, and an issue never says "running" when nothing runs."""
     run(["PIPELINE_ID:good", "repeat:2"])
-    monkeypatch.setenv("LNXDEV_MCP_CONFIG", str(tmp_path / "devices.toml"))
+    monkeypatch.setenv("LNXDEV_MCP_CONFIG", str(tmp_path / "target_boards.toml"))
     main = main_client()
     [job] = main.request("results")["jobs"]
     [report] = (tmp_path / "result").glob(f"*/{job['run_id']}/report.json")
@@ -409,7 +422,7 @@ def test_an_issue_that_an_agent_works_on_waits(run, tmp_path, monkeypatch):
     from sub_mcp.boards.devices import lock_name
 
     run([])  # writes the settings
-    monkeypatch.setenv("LNXDEV_MCP_CONFIG", str(tmp_path / "devices.toml"))
+    monkeypatch.setenv("LNXDEV_MCP_CONFIG", str(tmp_path / "target_boards.toml"))
     assert lock_name("issue-7") == "issue/7" and lock_name("issue-x") == "issue-x"
     locks = LockManager(lambda _: None)
     locks.acquire(lock_name("issue-7"), "claude", "analyze", 60)
@@ -433,7 +446,7 @@ def test_only_enabled_pipelines_start(run, tmp_path, labels):
 @pytest.fixture
 def tools(tmp_path, monkeypatch):
     """A server that prints how it was started."""
-    config = tmp_path / "devices.toml"
+    config = tmp_path / "target_boards.toml"
     config.write_text(f'[folders]\nmcp = "{tmp_path}"\n')
     monkeypatch.setenv("LNXDEV_MCP_CONFIG", str(config))
     monkeypatch.setenv("HOME", str(tmp_path / "home"))
@@ -494,7 +507,7 @@ def test_report_names_the_target_board(tmp_path, monkeypatch):
     from main_mcp.config import PipelineConfig
     from sub_mcp.boards.devices import board_label, tested_hardware
 
-    config = tmp_path / "devices.toml"
+    config = tmp_path / "target_boards.toml"
     config.write_text(f"""
 [devices.board-a]
 serial = "/dev/ttyUSB0"
@@ -504,7 +517,7 @@ target = "qemu-mps2-an385"
 [devices.board-s3]
 equipments = ["sniffer"]
 """)
-    (tmp_path / "pytest.test_equipments.ftdi.toml").write_text('[equipment.ft2232]\nusb_id = "0403:6010"\n[equipment.sniffer]\nusb_id = "303a:4001"\n')
+    (tmp_path / "test_equipments.ftdi.toml").write_text('[equipment.ft2232]\nusb_id = "0403:6010"\n[equipment.sniffer]\nusb_id = "303a:4001"\n')
     monkeypatch.setenv("LNXDEV_MCP_CONFIG", str(config))
 
     def hardware(device, uses, mode):
@@ -514,13 +527,13 @@ equipments = ["sniffer"]
     assert hardware(None, ["ft2232", "sniffer"], "hil") == ("board-a, connected to ft2232", "ft2232, sniffer")  # board-s3 measures: it is not the target
     assert hardware("board-a", ["ft2232"], "hil") == ("board-a", "ft2232")
     assert hardware("sim-1", [], "mock") == ("sim-1 (virtual)", "imitated (mock)")
-    assert hardware(None, [], "mock") == ("imitated (mock)", "imitated (mock)")
+    assert hardware(None, [], "mock") == ("NoBoard", "imitated (mock)")
 
     def label(uses, **variables):
         return board_label(PipelineConfig("a", tmp_path, None, None, [], [], [], [], uses=uses, variables=variables))
 
     assert label(["ft2232"]) == "HIL ft2232"  # a pipeline whose tests open the board themselves
-    assert label([]) == "no board"
+    assert label([]) == "NoBoard"
 
     from pipeline_runner.pipeline_cli import describe_pipeline
 
@@ -531,7 +544,7 @@ equipments = ["sniffer"]
 
 def test_the_next_issue_runs_while_an_answer_waits_for_its_page(run, monkeypatch, tmp_path):
     run([])  # writes the settings
-    monkeypatch.setenv("LNXDEV_MCP_CONFIG", str(tmp_path / "devices.toml"))
+    monkeypatch.setenv("LNXDEV_MCP_CONFIG", str(tmp_path / "target_boards.toml"))
     second_has_run, order = threading.Event(), []
 
     def publish(pipeline, job, reports, number):

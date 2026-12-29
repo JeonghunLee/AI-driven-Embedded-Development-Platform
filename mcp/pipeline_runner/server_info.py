@@ -15,7 +15,6 @@ import sys
 from collections.abc import Sequence
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
-from fnmatch import fnmatchcase
 from importlib.metadata import PackageNotFoundError, version
 from pathlib import Path
 
@@ -36,6 +35,7 @@ from main_mcp.config import (
     own_tools_path,
     tests_folder,
 )
+from main_mcp.board_channels import NO_BOARD, check_test, need_of
 from main_mcp.config import has_connection, is_board
 from pipeline_runner.results import redact
 from sub_mcp.boards.known_tests import DESIGN_PIPELINES, read_tests
@@ -77,7 +77,7 @@ def describe_server(name: str, former_names: Sequence[str] = ()) -> dict:
         for used in [*entry.equipments, *([entry.power.supply] if entry.power else [])]:
             connected.setdefault(used, []).append(device)
     instruments = [
-        equipment_row(device, entry, ", ".join(connected.get(device, [])) or "no board")
+        equipment_row(device, entry, ", ".join(connected.get(device, [])) or NO_BOARD)
         for device, entry in entries.items() if not is_board(entry)
     ]
     states = {row[0]: row[-1] for row in instruments}
@@ -285,7 +285,7 @@ def equipment_row(name: str, entry: DeviceEntry, boards: str) -> list[str]:
     elif entry.usb_id:
         state = UNPLUGGED if usb_error(entry.usb_id, entry.serial_number) else CONNECTED
     else:
-        state = UNKNOWN
+        state = "No hardware needed" if entry.mock else UNKNOWN
     return [name, what, boards, entry.usb_id or "-", can, state]
 
 
@@ -312,31 +312,39 @@ def interface_rows(board: str, entry: DeviceEntry, states: dict[str, str]) -> li
     return rows
 
 
+def _absent(names: list[str], states: dict[str, str]) -> str:
+    """Return why these instruments cannot be used now, or ""."""
+    for name in names:
+        if states.get(name) == UNPLUGGED:
+            return f"No: {name} is not connected"
+        if WAVEFORMS in states.get(name, ""):
+            return f"No: the {WAVEFORMS} is not installed"
+    return ""
+
+
 def test_rows(entries: dict[str, DeviceEntry], states: dict[str, str]) -> list[list[str]]:
     """Return CT_ID or DV_ID, what it checks, and whether it can run here in mock and in hil mode."""
     try:
-        tests, uses = read_tests(tests_folder()), load_tests().uses_hil
+        tests, needs, no_board = read_tests(tests_folder()), load_tests().needs, load_config().no_board
     except (ToolError, OSError):
         return []  # a server without mcp/pytest
 
     def hil(test: dict) -> str:
         if not test["hil"]:
             return "Not implemented yet"
-        names = list(dict.fromkeys(name for key, used in uses.items() if fnmatchcase(test["test_id"], key) for name in used))
-        for name in names:
-            if name not in entries:
-                return f"No: {name} is not registered"
-            if states.get(name) == UNPLUGGED:
-                return f"No: {name} is not connected"
-            if WAVEFORMS in states.get(name, ""):
-                return f"No: the {WAVEFORMS} is not installed"
+        found = {board: check_test(test, board, needs, entries, no_board) for board in (*(name for name, entry in entries.items() if not entry.file), NO_BOARD)}
+        boards = {board: names for board, (problem, names) in found.items() if not problem}
+        if not boards:
+            wanted = [*(need_of(needs["needs_channels"], test["test_id"]) or ())]
+            if files := need_of(needs["needs_equipments"], test["test_id"]):
+                wanted.append(" or ".join(files))
+            return f"No: no board has {' and '.join(wanted)}" if wanted else "No: it has no line in tests.toml"
+        reasons = {board: _absent([*names, *(entries[board].equipments if board != NO_BOARD else [])], states) for board, names in boards.items()}
+        if all(reasons.values()):
+            return next(iter(reasons.values()))
+        names = next(names for board, names in boards.items() if not reasons[board])
         if "outputs" in test and test["instrument"] and not all(entries[name].allow_outputs for name in names):  # as in conftest.py
             return "Off: it drives pins, and allow_outputs is false"
-        if test["test_id"].startswith("CT-JTAG-") and not any(["jtag"] in entries[name].channels.values() for name in names):
-            return "No: no channel is only for jtag"
-        needed = test["board"]
-        if needed and not any(all(getattr(entry, key) for key in needed) and {*names} & {name, *entry.equipments} for name, entry in entries.items()):
-            return f"No: no board with {' and '.join(needed)} is connected"
         return f"Needs wires: {test['wiring']}" if "wiring" in test else "Yes"
 
     return [[test["test_id"], test["description"], "Yes", hil(test)] for test in tests]

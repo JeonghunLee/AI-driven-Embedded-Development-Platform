@@ -59,7 +59,7 @@ From the whole job down to one test:
 | `run_id` | Text | The `RUN_ID`: start and name, such as `20260115-100000-PL-hello` |
 | `pipeline` | Text | The `PIPELINE_ID`, `CI_ID`, or `CD_ID`; `board-test` for tests alone, whose `CT_ID`s or `DV_ID`s are in `tests` |
 | `directory` | Text | Where the commands ran |
-| `device` | Text or `null` | The `BOARD_ID` in `devices.toml` |
+| `device` | Text or `null` | The `BOARD_ID` in `target_boards.toml` |
 | `board` | Text | `MOCK` or `HIL` with the devices, or `no board` |
 | **`environment`** | Object | Where it has run: the server, its system and software, the board, the commit of its source, the equipment, and since v0.25.0 the `Channels`, each with its name. The names are those of the table [Environment](../tests/index.md#format-of-a-result). Results until v0.16.1 do not have it |
 | `hw_ids` | List | The design that was checked, or all designs in the board; can be empty |

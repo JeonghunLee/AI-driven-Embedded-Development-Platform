@@ -33,6 +33,7 @@ flowchart LR
 | **What to run** | `CT_ID` | `PIPELINE_ID` | `CI_ID`, `CD_ID`, or both | A pipeline has to be chosen |
 | **Server** | Yes | Yes | Yes | `Server-JH` |
 | Fixture Mode | `mock` or `hil` | Fixed by the pipeline | - | `mock` |
+| **BOARD_ID** | The board of the test, or `NoBoard` | Its own board, or another one from its `boards` | - | `NoBoard`; for a pipeline `Board of the pipeline`. The issue then has the label `BOARD_ID:<value>` |
 | Commit | - | - | Only for a `CD_ID` alone: an older build, as 7 to 40 small letters and digits (hexadecimal) | The newest build |
 | Number of runs | Yes | Yes | Yes | `10` |
 | Pause between runs (seconds) | Yes | Yes | Yes | `0` |

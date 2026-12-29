@@ -22,7 +22,7 @@ needs_board = pytest.mark.skipif(bool(MISSING) and "CI" not in os.environ, reaso
 @pytest.fixture
 def configure(tmp_path, connect):
     def _configure(text):
-        with (tmp_path / "devices.toml").open("a") as config:
+        with (tmp_path / "target_boards.toml").open("a") as config:
             config.write("\n" + text.replace("DIR", str(tmp_path)))
 
     return _configure
@@ -131,7 +131,7 @@ build = {{ slow = {shell("sleep 60 & wait", timeout_seconds=1)}, next = {shell("
 
 
 def test_worktrees_and_results(connect, configure, tmp_path):
-    config = tmp_path / "devices.toml"
+    config = tmp_path / "target_boards.toml"
     config.write_text(f'result_dir = "{tmp_path}/result"\n' + config.read_text())
     for name in ("project-claude", "project-codex"):
         (tmp_path / name).mkdir()
@@ -154,7 +154,7 @@ test = {{ unit = {shell("echo tested")} }}
                 assert Path(report["steps"][0]["log"]).read_text().strip() == str(tmp_path / name)
 
     asyncio.run(scenario())
-    jobs = list((tmp_path / "result" / "no-board").iterdir())  # kept after the connection has closed
+    jobs = list((tmp_path / "result" / "NoBoard").iterdir())  # kept after the connection has closed
     assert len(jobs) == 2 and all("-one" in job.name for job in jobs)  # also when both start in the same second
     for job in jobs:
         assert json.loads((job / "report.json").read_text())["statistics"]["runs"] == 1
@@ -191,7 +191,7 @@ test = {{ end = {shell("true")} }}
 
 
 def test_old_name_of_the_result_directory(connect, configure, tmp_path):
-    config = tmp_path / "devices.toml"
+    config = tmp_path / "target_boards.toml"
     config.write_text('artifacts_dir = "/tmp"\n' + config.read_text())
     configure(f'[pipelines.one]\ndirectory = "DIR"\nbuild = {{ a = {shell("true")}, b = {shell("true")} }}')
 
@@ -321,7 +321,7 @@ def test_files_of_their_own(connect, configure, tmp_path):
         (folder / name / f"{name}.sh").write_text(script)
 
     folder.mkdir()
-    config = tmp_path / "devices.toml"
+    config = tmp_path / "target_boards.toml"
     config.write_text(f'pipelines_dir = "{folder}"\n{config.read_text()}')
     configure('[pipelines.twice]\ndirectory = "DIR"\ntest = { step = { command = ["true"] } }\n')
     (folder / "pipeline_runner.toml").write_text(f'directory = "{tmp_path}"\n')
@@ -461,7 +461,7 @@ def test_check_values():
 
 
 def test_folder_names(tmp_path, monkeypatch):
-    path = tmp_path / "devices.toml"
+    path = tmp_path / "target_boards.toml"
     monkeypatch.setenv("LNXDEV_MCP_CONFIG", str(path))
     (tmp_path / "pipelines").mkdir()
     step = 'test = { step = { command = ["true"] } }\n'
@@ -495,11 +495,11 @@ def test_folder_names(tmp_path, monkeypatch):
 
 
 def test_settings_in_two_files(tmp_path, monkeypatch):
-    folder, link = tmp_path / "configs", tmp_path / "devices.toml"
+    folder, link = tmp_path / "configs", tmp_path / "target_boards.toml"
     folder.mkdir()
-    (folder / "devices.toml").write_text('[devices.board-a]\n')
+    (folder / "target_boards.toml").write_text('[devices.board-a]\n')
     (folder / "server.toml").write_text('lock_dir = "{mcp}"\nresult_dir = "{mcp}/result"\n[folders]\nmcp = "/mcp"\n')
-    link.symlink_to(folder / "devices.toml")  # like ~/.config/lnxdev-mcp/devices.toml
+    link.symlink_to(folder / "target_boards.toml")  # like ~/.config/lnxdev-mcp/target_boards.toml
     monkeypatch.setenv("LNXDEV_MCP_CONFIG", str(link))
     loaded = config.load_config()
     assert loaded.lock_dir == Path("/mcp") and loaded.devices.keys() == {"board-a"}
@@ -507,9 +507,9 @@ def test_settings_in_two_files(tmp_path, monkeypatch):
     with pytest.raises(ToolError, match="server.toml"):
         config.load_local_llm_config()
 
-    equipment = folder / "pytest.test_equipments.power_supply.toml"
+    equipment = folder / "test_equipments.power_supply.toml"
     equipment.write_text('[equipment.psu-1]\nscpi = "psu.example:5025"\n')
-    (folder / "devices.toml").write_text('[devices.board-a]\npower = { supply = "psu-1", max_current = 1 }\n')
+    (folder / "target_boards.toml").write_text('[devices.board-a]\npower = { supply = "psu-1", max_current = 1 }\n')
     loaded = config.load_config()
     assert loaded.devices.keys() == {"board-a", "psu-1"} and loaded.devices["psu-1"].scpi == "psu.example:5025"
     for text, message in [
@@ -525,7 +525,7 @@ def test_settings_in_two_files(tmp_path, monkeypatch):
         with pytest.raises(ToolError, match=message):
             config.load_config()
     equipment.write_text('[equipment.psu-1]\nscpi = "psu.example:5025"\n')
-    other = folder / "pytest.test_equipments.saleae.toml"
+    other = folder / "test_equipments.saleae.toml"
     other.write_text("[equipment.saleae-1]\n")
     assert config.load_config().devices.keys() == {"board-a", "psu-1", "saleae-1"}
     other.write_text("[equipment.psu-1]\n")
@@ -533,10 +533,10 @@ def test_settings_in_two_files(tmp_path, monkeypatch):
         config.load_config()
     equipment.unlink()
     other.unlink()
-    (folder / "devices.toml").write_text('[devices.board-a]\nequipments = ["ft2232"]\n')
+    (folder / "target_boards.toml").write_text('[devices.board-a]\nequipments = ["ft2232"]\n')
     with pytest.raises(ToolError, match="has ft2232, which is in no"):
         config.load_config()
 
-    (folder / "devices.toml").write_text('lock_dir = "/other"\n')
+    (folder / "target_boards.toml").write_text('lock_dir = "/other"\n')
     with pytest.raises(ToolError, match="lock_dir is both in"):
         config.load_config()

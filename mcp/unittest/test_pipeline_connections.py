@@ -58,7 +58,7 @@ class SupplyHandler(socketserver.StreamRequestHandler):
 
 @pytest.fixture
 def config(tmp_path):
-    path = tmp_path / "devices.toml"
+    path = tmp_path / "target_boards.toml"
     path.write_text(
         f'lock_dir = "{tmp_path}"\nresult_dir = "{tmp_path}/result"\n[devices.sim-1]\ntarget = "qemu-mps2-an385"\n'
     )
@@ -76,7 +76,7 @@ def run(tmp_path):
         return [sys.executable, "-m", "pipeline_runner.pipeline_cli", *arguments]
 
     def _run(*arguments, start=False):
-        environment = {**os.environ, "LNXDEV_MCP_CONFIG": str(tmp_path / "devices.toml")}
+        environment = {**os.environ, "LNXDEV_MCP_CONFIG": str(tmp_path / "target_boards.toml")}
         options = {"env": environment, "stdin": subprocess.DEVNULL, "text": True}
         if start:
             return subprocess.Popen(command(*arguments), stdout=subprocess.PIPE, stderr=subprocess.PIPE, **options)
@@ -271,7 +271,7 @@ exec sh -c "$3"
         tool.chmod(0o755)
     monkeypatch.setenv("PATH", f"{tools}:{os.environ['PATH']}")
     request.getfixturevalue("console")  # its shell needs this PATH
-    path = tmp_path / "devices.toml"
+    path = tmp_path / "target_boards.toml"
     path.write_text(path.read_text().replace("[devices.board-l]", '[devices.board-l]\nconsole = "linux"\nssh = "root@board.example"'))
     config("""
 [pipelines.kernel]
@@ -414,7 +414,7 @@ probe = {{ command = ["sh", "-c", "echo rail 3.3"], values = {{ rail = {{ min = 
 def test_a_test_gets_the_uart_for_its_step(powered, run, config, tmp_path):
     """Steps run one after another, so the runner must not hold the USB-UART while a test uses it."""
     code = "import re, serial, sys; path = re.search('serial = \"(/dev/pts/.*)\"', open(sys.argv[1]).read())[1]; serial.Serial(path, exclusive=True).close()"
-    opens = f'command = ["{sys.executable}", "-c", """{code}""", "DIR/devices.toml"'
+    opens = f'command = ["{sys.executable}", "-c", """{code}""", "DIR/target_boards.toml"'
     writes = "import glob; [folder] = {name.rpartition('/')[0] for name in glob.glob('DIR/result/*/*/run-001-*')}; "
     writes += r"open(folder + '/run-001-test-CT-UART-901.log', 'w').write('CT-UART-901, hil: PASS\\n\\n--- Serial log: TX and RX ---\\n    0.100 s  RX  pong\\n\\nprinted by pytest\\n')"
     config(f"""
@@ -514,7 +514,7 @@ def test_supply_errors_and_instruments_in_use(powered, run, tmp_path):
     with subprocess.Popen([sys.executable, "-m", "main_mcp.main_mcp", "use", "psu-1", "sh", "-c", "echo; read x"],
         stdin=-1,
         stdout=-1,
-        env={**os.environ, "LNXDEV_MCP_CONFIG": str(tmp_path / "devices.toml")},
+        env={**os.environ, "LNXDEV_MCP_CONFIG": str(tmp_path / "target_boards.toml")},
     ) as other:
         other.stdout.readline()
         result = run("run", "power", "--approved")

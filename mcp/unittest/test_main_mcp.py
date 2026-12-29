@@ -22,7 +22,7 @@ def service(tmp_path, monkeypatch):
     """Return a function that starts the Main MCP in its own directory, and stop it at the end."""
     directory = tmp_path / "run"
     directory.mkdir()
-    config = tmp_path / "devices.toml"
+    config = tmp_path / "target_boards.toml"
     config.write_text(f'lock_dir = "{directory}"\n[devices.board-a]\n[devices.board-b]\n')
     monkeypatch.setenv("LNXDEV_MCP_CONFIG", str(config))
     started = []

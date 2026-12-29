@@ -72,7 +72,7 @@ flowchart LR
 !!! info "Names until v0.16"
     Pipelines and boards had no letters: `Board-ESP32` was a board **and** a pipeline. The site shows older results with the names of today; only their `RUN_ID` stays, because it is the name of the folder. `lnxdev-cli run hello` still finds `PL-hello`.
 
-    **On a server**, the installation renames the boards in `devices.toml`, their folders in `result/`, and the pipelines that come with this software. It keeps the old settings as `devices.toml.before-v0.17`. Pipelines of your own keep their names, so rename them yourself: the folder and the files in it.
+    **On a server**, the installation renames the boards in `target_boards.toml`, their folders in `result/`, and the pipelines that come with this software. It keeps the old settings as `target_boards.toml.before-v0.17`. Pipelines of your own keep their names, so rename them yourself: the folder and the files in it.
 
 | Kind | ID | Short for | Definition | Used for | Example |
 |---|---|---|---|---|---|
@@ -83,7 +83,7 @@ flowchart LR
 | | **CT_ID** (`CT-`) | <b>C</b>ontinuous <b>T</b>esting | One test of a **board** with [pytest](pytest-framework.md), or a group of them | **Check** one function of the board, with `mock` or `hil` | `CT-UART-001` |
 | | **DV_ID** (`DV-`) | <b>D</b>esign <b>V</b>erification | One test of a **design** with pytest, or a group of them: a circuit board (PCB), or the logic of an FPGA | **Check** one property of the design, before a board exists | `DV-ERC-001` |
 | **What is tested** | **HW_ID** (`HW-`) | <b>H</b>ard<b>w</b>are design | One **version** of a hardware design: the PCB of a board, a module such as a filter, or the logic of an FPGA | **Improve** a design step by step, and compare its versions | `HW-PCB-AM62A7-001` |
-| | **BOARD_ID** (`BD-`) | <b>B</b>oar<b>d</b> | The name of a **whole** board, real or virtual, in `devices.toml`. It has one or several `HW_ID`s | **Keep together** what its jobs share: builds, bugs, patches, reports, and captures | `BD-ESP32` |
+| | **BOARD_ID** (`BD-`) | <b>B</b>oar<b>d</b> | The name of a **whole** board, real or virtual, in `target_boards.toml`. It has one or several `HW_ID`s | **Keep together** what its jobs share: builds, bugs, patches, reports, and captures | `BD-ESP32` |
 | **Record** | **RUN_ID** | - (begins with its time) | One job that was started: its time, and what ran. All its repetitions belong to it | **Ask** for its result, and find it again later | `20260115-100000-PL-hello` |
 | | **BUG_ID** (`BG-`) | <b>B</b>u<b>g</b> | A problem that has to be fixed, written **after the analysis** of a failed `CT_ID` or `DV_ID` | **Keep** what fails, where in the source, and why, until it is fixed | `BG-UART-001` |
 | | **PATCH_ID** (`PT-`) | <b>P</b>a<b>t</b>ch | One change of the target source for a `BUG_ID` | **Fix** the bug: propose, approve, apply, and prove the change | `PT-UART-001` |
@@ -324,7 +324,7 @@ Most names have three parts: `CI-ESP32-001`.
 | ID | Short for | Form | What the number means | Who gives it |
 |---|---|---|---|---|
 | **CI_ID** | <b>C</b>ontinuous <b>I</b>ntegration | `CI-<GROUP>-<NNN>` | The next free one | You |
-| **CD_ID** | <b>C</b>ontinuous <b>D</b>eployment | `CD-<GROUP>-<NNN>` | The next free one | You |
+| **CD_ID** | <b>C</b>ontinuous <b>D</b>eployment | `CD-<GROUP>-<NNN>`. **Planned** for an FPGA: `CD-FPGA-LOAD-<NNN>`, `CD-FPGA-FLASH-<NNN>` | The next free one | You |
 | **CT_ID** | <b>C</b>ontinuous <b>T</b>esting | `CT-<GROUP>-<NNN>` | The next free one; `*` instead of it means the whole group | Who writes the test |
 | **DV_ID** | <b>D</b>esign <b>V</b>erification | `DV-<ERC, DRC, SIM, or RTL>-<NNN>` | The same | Who writes the test |
 | **HW_ID** | <b>H</b>ard<b>w</b>are design | `HW-<PCB or RTL>-<DESIGN>-<NNN>` | The **version** of the design | You |
@@ -332,7 +332,7 @@ Most names have three parts: `CI-ESP32-001`.
 | **PATCH_ID** | <b>P</b>a<b>t</b>ch | `PT-<GROUP>-<NNN>` | The same | The server |
 | **RUN_ID** | - (begins with its time) | `<date>-<time>-<name>` | None: the time makes it unique. A second job with this name in the same second gets `-2` at the end, on all boards together | The server |
 | **PIPELINE_ID** | <b>P</b>ipe<b>l</b>ine | `PL-<name>`, the name of its folder | None | You |
-| **BOARD_ID** | <b>B</b>oar<b>d</b> | `BD-<name>`, the name in `devices.toml`; a virtual board is `BD-Sim-<name>` | None | You |
+| **BOARD_ID** | <b>B</b>oar<b>d</b> | `BD-<name>`, the name in `target_boards.toml`; a virtual board is `BD-Sim-<name>` | None | You |
 | **ISSUE_ID** | - (the number of GitHub) | `#<number>` | The next one of the repository | GitHub |
 
 !!! warning "Never use a number twice"
@@ -359,7 +359,7 @@ The name of a test starts with its kind:
 | CI_ID | CD_ID | CD takes exactly the build that CI has kept |
 | CD_ID | BOARD_ID | Each `CD_ID` names its board |
 | **HW_ID** | **HW_ID** | `based_on`: the version that it was made from |
-| **HW_ID** | **BOARD_ID** | `hw_ids` in `devices.toml`: the designs in this board, each with its version. For a board that is not built yet, or that you do not have, `board` in `hw_ids.toml` names it |
+| **HW_ID** | **BOARD_ID** | `hw_ids` in `target_boards.toml`: the designs in this board, each with its version. For a board that is not built yet, or that you do not have, `board` in `hw_ids.toml` names it |
 | HW_ID | DV_ID | `tests`: the `DV-*` tests that verify this design |
 | **CT_ID, DV_ID** | **BUG_ID** | A bug always names the test that shows it. Without this test, nobody can prove that it is fixed |
 | **BUG_ID** | **PATCH_ID** | A bug can need several patches, and a patch belongs to one bug |
@@ -379,7 +379,7 @@ The name of a test starts with its kind:
 | **CD_ID** | The same file | `run_pipeline("CD-HELLO-001")` | `CD_ID:` | [CI/CD Results](tests/ci-cd-results.md) |
 | **CT_ID** | The marker of a test in `mcp/pytest/` | `run_test("CT-UART-001")` | `CT_ID:` | [CT Results](tests/ct-results.md) |
 | **HW_ID** | `mcp/pipeline_runner/hw_ids.toml` | `run_test("HW-PCB-FILTER-001")` runs all its `DV_ID`s | `HW_ID:` | [Hardware Results](tests/hardware-results.md) |
-| **BOARD_ID** | `mcp/configs/devices.toml`; for a board that you do not have or that is not built yet, `board` in `hw_ids.toml` | - | - | [All Servers](tests/all-servers.md) |
+| **BOARD_ID** | `mcp/configs/target_boards.toml`; for a board that you do not have or that is not built yet, `board` in `hw_ids.toml` | - | - | [All Servers](tests/all-servers.md) |
 | **RUN_ID** | The server gives it at the start | Returned by `run_test`, `run_pipeline`, `build_project`, and `delegate_work` | - | Its own page |
 | **DV_ID** | The marker of a test in `mcp/pytest/` | `run_test("DV-ERC-001")` | With its `HW_ID` | [Hardware Results](tests/hardware-results.md) |
 | **BUG_ID** | Written after the analysis of a failed `CT_ID` or `DV_ID` | `report_bug`, `get_bugs` | `BUG_ID:` | [Patch Results](tests/patch-results.md); the answer to an issue names it |
@@ -393,7 +393,7 @@ The folders of the workspace have the same names:
 ~/workspace/
 ├── target_projects/patch/<PROJECT>/<PATCH_ID>.md   # the patch, to read; <PATCH_ID>.diff: the change
 ├── mcp/
-│   ├── configs/devices.toml                # BOARD_ID, and the hw_ids of a board
+│   ├── configs/target_boards.toml                # BOARD_ID, and the hw_ids of a board
 │   ├── pipeline_runner/
 │   │   ├── <PIPELINE_ID>/                  # settings and steps
 │   │   ├── ci_cd_ids.toml                  # CI_ID and CD_ID
@@ -406,7 +406,7 @@ The folders of the workspace have the same names:
     │   ├── bugs/<BUG_ID>/
     │   ├── patches/<PATCH_ID>/
     │   └── hw/<HW_ID>/<RUN_ID>/            # design verification: each version of a design in this board
-    └── no-board/                           # jobs without a board; inside as above
+    └── NoBoard/                           # jobs without a board; inside as above
 ```
 
 ??? question "Why designs have a folder of their own below the board"

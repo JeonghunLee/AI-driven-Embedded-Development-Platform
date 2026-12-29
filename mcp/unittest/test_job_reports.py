@@ -83,7 +83,7 @@ def test_times_of_a_request():
 
 @pytest.mark.skipif(not shutil.which("pandoc") and "CI" not in os.environ, reason="needs pandoc")
 def test_one_file_for_people(job, tmp_path, monkeypatch):
-    config = tmp_path / "devices.toml"
+    config = tmp_path / "target_boards.toml"
     config.write_text(f'result_dir = "{tmp_path}/result"\n')
     monkeypatch.setenv("LNXDEV_MCP_CONFIG", str(config))
     with (job.path / "report.md").open("a") as file:
@@ -97,7 +97,7 @@ def test_one_file_for_people(job, tmp_path, monkeypatch):
 
 
 def test_jobs_are_only_in_the_result_folder(tmp_path, monkeypatch):
-    config = tmp_path / "devices.toml"
+    config = tmp_path / "target_boards.toml"
     config.write_text(f'result_dir = "{tmp_path}/result"\n')
     monkeypatch.setenv("LNXDEV_MCP_CONFIG", str(config))
     for name in ("../x", "..", "missing", None):

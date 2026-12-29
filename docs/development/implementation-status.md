@@ -3,7 +3,7 @@
 <br/>
 
 !!! abstract "Implementation Status"
-    What works today, and with what it was tried. State of 2026-12-29.
+    What works today, and with what it was tried. State of 2026-12-30.
     [Development Roadmap](development-roadmap.md) · [Pipeline Plan](../pipeline-plan.md) · [Source Structure](../source-structure.md)
 
 !!! info "Terms"
@@ -41,10 +41,11 @@
 | **`CI_ID`** with its environment, **`CD_ID`** with its flash settings | Works | **Real** ESP32 |
 | [Build in Docker](../toolchains.md#build-in-docker), and [images on Docker Hub](../github-docker-setup.md#docker-images) | Works | `CI-HELLO-001`, `PL-Sim-ESP32-Full`, and `PL-ESP32-Full` with the **real** ESP32, and `PL-ESP32-S3` with the **real** ESP32-S3 |
 | **[Status, channel, and phase](../tools/sub-mcp.md#status-channel-and-phase)** of all Sub MCPs, known by the Main MCP | Works | **Real** USB: 2 UARTs, 1 JTAG, an Analog Discovery 2; a detached one was shown as `missing`, and came back |
-| **[Errors before the start](../tools/main-mcp.md#errors-before-the-start)** of a pipeline, CI, CD, or test | Works | Unit tests |
+| **[Errors before the start](../tools/main-mcp.md#errors-before-the-start)** of a pipeline, CI, CD, or test | Works | **Real** server: a wrong board, and a pipeline that would have deleted the Wi-Fi sniffer |
 | [Docker MCP](../tools/sub-mcp.md#docker-mcp) | Works | With a real build: containers counted, image exchanged and put back, and Docker stopped in the middle of a build: the failure names Docker, and the status its options |
 | [Host tools in Docker](../toolchains.md#host-tools-in-docker) | Works | KiCad, ngspice, and Gerbv, with the same versions as on the server |
-| [Different tests at the same time](../tools/device-locks.md), and the place of each device on the USB | Works | Unit tests with two agents and four tests |
+| [Different tests at the same time](../tools/device-locks.md), and the place of each device on the USB | Works | **Real** boards: two agents with 13 jobs for the ESP32, the Digilent, and the sniffer at once, then 5 jobs repeated 3 to 5 times. Each one waited for its device, none for ever |
+| **[`BOARD_ID` of every test and pipeline](../tools/mcp-id-channel-management.md#board_id-of-a-test-and-a-pipeline)**, with `NoBoard` | Works | **Real** ESP32, ESP32-S3, and Digilent, and all simulated tests |
 | **`BUG_ID`** and **`PATCH_ID`** | Works | **Real** ESP32 |
 | [Approval of a patch](../code-modification/patch-management.md#approve-a-patch) with `lnxdev-cli patch`, and `apply_patch` with its [options](../code-modification/patch-management.md#options): `ask` or `auto`, branch, commit, push | Works | Git projects made for the tests |
 | The whole way from a failed test to `verified`, with the MCP tools of an installed server | Works | A practice project with the virtual board, with `ask` and `auto`. The target source had no real bug yet |
@@ -76,7 +77,7 @@
 | **ESP32**: flash, UART, JTAG, crash, watchdog, FreeRTOS, radio | Works | **Real** |
 | **ESP32-S3** as the Wi-Fi sniffer | Works | **Real** |
 | **ESP32-S3** as a target board: flash and reset [through its UART](../tools/esp32.md#an-esp32-s3-without-a-debug-probe), crash, watchdog, FreeRTOS, radio | Works | **Real** |
-| ESP32-S3: JTAG | Not set up | - |
+| ESP32-S3: JTAG through its own USB port | Settings are ready | **Not tried**: its USB number has to be shared once by an administrator of Windows |
 | Virtual Cortex-M3, ESP32, and ARM64 Linux | Works | Virtual |
 | **FT2232H** | Works | **Real**: only the tests without wires |
 | **Analog Discovery 2** | Works | **Real**: the 6 tests that measure and the 9 that drive its digital pins. The 14 with wires only with `mock` |
@@ -116,6 +117,23 @@ What each group of tests can do with `hil`, and with which hardware it was tried
 | An own circuit board from the one of TI: `PL-PCB-AM62A7` | Works | The real design of the SK-AM62A-LP with 12 layers: circuit rules, list of parts, DRC, signals, and files for the factory. **Not checked**: copper areas. Nothing was built from it |
 | An own circuit board with an ESP32-S3: `PL-PCB-ESP32S3` | Works | The real design of the ESP32-S3-DevKitC-1 v1.1: all pins and holes as in the files of Espressif, circuit rules, DRC, reset, and files for the factory. **Not checked**: copper areas and the antenna. Nothing was built from it |
 | Order at PCBWay | Works | An imitated manufacturer. The real one needs a key |
+
+## Problems Found
+
+<br/>
+
+What the complete test on 2026-12-30 has found: a new installation through SSH, all tests with `mock`, all pipelines, the real boards, and two agents at the same time.
+
+| Problem | Cause | Now |
+|---|---|---|
+| **`PL-ESP32-S3` would have deleted the Wi-Fi sniffer**, and only then failed | The tests were compared with the board after the flash | **Refused before the start**, with the reason |
+| A pipeline could use an instrument that it had not reserved | Only the board was compared | The test is refused: add the instrument to `uses` |
+| Two pipelines of one agent could switch the same power supply | The supply was missing in the comparison | The second one is refused |
+| A pipeline that had found a bug was repeated on its usual board | The board of the old result was not read | The same board again, and a wrong `BOARD_ID` is refused |
+| `lnxdev-cli list` took 7 seconds | It read the USB and the settings again for each test | 2.6 seconds |
+| A new installation left a link to the old `devices.toml` | The workspace behind it was gone | It is removed |
+| `PL-ESP32-Crash` failed in the new workspace | The names of the functions come from the firmware, which was not built yet | No defect: [build first](../linux-server-setup.md#install-again) |
+| GitHub issues got no answer after the new installation | `github-mcp-server` is in the workspace, and was missing | [Install it again](../linux-server-setup.md#install-again) |
 
 ## Tools of the Server
 

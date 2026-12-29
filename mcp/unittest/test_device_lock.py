@@ -92,7 +92,7 @@ def test_lock_expires_unless_extended(connect):
 
 def test_command_in_a_terminal(connect, tmp_path):
     use = [sys.executable, "-m", "main_mcp.main_mcp", "use"]
-    environment = {**os.environ, "LNXDEV_MCP_CONFIG": str(tmp_path / "devices.toml")}
+    environment = {**os.environ, "LNXDEV_MCP_CONFIG": str(tmp_path / "target_boards.toml")}
 
     async def scenario():
         async with connect("codex") as codex:
@@ -114,7 +114,7 @@ def test_command_in_a_terminal(connect, tmp_path):
 
 
 def test_pins_that_a_board_drives(connect, tmp_path):
-    (tmp_path / "pytest.test_equipments.ftdi.toml").write_text(
+    (tmp_path / "test_equipments.ftdi.toml").write_text(
         '[equipment.ft2232]\nusb_id = "0403:6010"\nboard = "ESP-Prog"\n'
         '[equipment.ft2232.input_only_pins]\nADBUS2 = "TDO"\n'
     )
@@ -129,10 +129,10 @@ def test_pins_that_a_board_drives(connect, tmp_path):
 
 
 def test_board_and_its_equipment_are_one_hardware(connect, tmp_path):
-    (tmp_path / "pytest.test_equipments.ftdi.toml").write_text(
+    (tmp_path / "test_equipments.ftdi.toml").write_text(
         '[equipment.ft2232]\nusb_id = "0403:ffff"\n[equipment.ft2232.input_only_pins]\nADBUS2 = "TDO"\n'
     )
-    config = tmp_path / "devices.toml"
+    config = tmp_path / "target_boards.toml"
     for board in ("board-a", "board-b"):
         config.write_text(config.read_text().replace(f"[devices.{board}]\n", f'[devices.{board}]\nequipments = ["ft2232"]\n'))
 
@@ -158,7 +158,7 @@ def test_rejects_unknown_devices_and_bad_timeouts(connect, tmp_path):
         async with connect("codex") as codex:
             assert "Unknown device" in (await lock(codex, "../board-a")).content[0].text
             assert (await lock(codex, timeout_seconds=0)).is_error
-            (tmp_path / "devices.toml").unlink()
+            (tmp_path / "target_boards.toml").unlink()
             result = await codex.call_tool("get_devices", {})
             assert "No configuration" in result.content[0].text
 
@@ -169,7 +169,7 @@ def test_one_agent_for_each_project(connect, tmp_path):
     project = tmp_path / "project-main"
     (project / ".git").mkdir(parents=True)
     (project / "app").mkdir()
-    with (tmp_path / "devices.toml").open("a") as file:
+    with (tmp_path / "target_boards.toml").open("a") as file:
         file.write(f'\n[pipelines.app]\ndirectory = "{project}/app"\nbuild = {{ one = {{ command = ["true"] }}, two = {{ command = ["true"] }} }}\n')
 
     async def scenario():

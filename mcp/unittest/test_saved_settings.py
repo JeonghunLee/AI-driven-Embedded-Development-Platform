@@ -70,12 +70,12 @@ def server(tmp_path, monkeypatch):
     def use(name):
         folder = tmp_path / name
         folder.mkdir(exist_ok=True)
-        monkeypatch.setenv("LNXDEV_MCP_CONFIG", str(folder / "devices.toml"))
+        monkeypatch.setenv("LNXDEV_MCP_CONFIG", str(folder / "target_boards.toml"))
         return folder
 
     old = use("old")
-    (old / "devices.toml").write_text(DEVICES)
-    (old / "pytest.test_equipments.ftdi.toml").write_text(FTDI)
+    (old / "target_boards.toml").write_text(DEVICES)
+    (old / "test_equipments.ftdi.toml").write_text(FTDI)
     (old / "server.toml").write_text(SERVER.format(home=Path.home(), user=getpass.getuser()))
     (old / "server.toml.before-issues").write_text("SECRET")
     (old / "board-a.cfg").write_text("# SECRET\nadapter driver ftdi\nadapter serial SECRET\nftdi vid_pid 0x0403 0x6010\n")
@@ -96,16 +96,16 @@ def test_only_harmless_settings_are_published(server, monkeypatch, capsys):
     names = git("ls-tree", "-r", "--name-only", "db_result_00", folder=remote).split()
     start = "docs/tests/Server-JH/settings/"
     assert [name.removeprefix(start) for name in names if name.startswith(start)] == [
-        "board-a.cfg", "devices.toml", "pytest.test_equipments.ftdi.toml", "server.toml"]  # fmt: skip
+        "board-a.cfg", "server.toml", "target_boards.toml", "test_equipments.ftdi.toml"]  # fmt: skip
     everything = git("log", "--all", "-p", folder=remote)
     for text in ("SECRET", "secret.example", "10.1.2.3", str(Path.home()), "/srv/"):
         assert text not in everything
-    devices = git("show", f"db_result_00:{start}devices.toml", folder=remote)
+    devices = git("show", f"db_result_00:{start}target_boards.toml", folder=remote)
     boards = tomllib.loads(devices)["devices"]
     board = boards["board.a"]
     assert boards["board-b"] == {"gdb": "localhost:3333"} and board["limits"] == {"rail": {"min": 3.2, "max": 3.4}} and "ssh" not in board
     assert saved_settings.private_settings(devices) == {("devices", "board.a", "serial"): "", ("devices", "board.a", "ssh"): ""}
-    assert "allow_outputs = " not in git("show", f"db_result_00:{start}pytest.test_equipments.ftdi.toml", folder=remote)
+    assert "allow_outputs = " not in git("show", f"db_result_00:{start}test_equipments.ftdi.toml", folder=remote)
     text = git("show", f"db_result_00:{start}server.toml", folder=remote)
     assert 'lock_dir = "~/locks"' in text and "hil = " not in text
     assert saved_settings.private_settings(text) == {("result_dir",): "", ("issues", "hil"): "", ("local_llm", "url"): ""}
@@ -115,39 +115,39 @@ def test_a_new_server_gets_its_settings_back(server, monkeypatch, capsys):
     use, _ = server
     run(monkeypatch, capsys, "--server", "--publish")
     new = use("new")
-    (new / "devices.toml").write_text('# default\n[devices.sim-1]\ntarget = "qemu-mps2-an385"\n')
+    (new / "target_boards.toml").write_text('# default\n[devices.sim-1]\ntarget = "qemu-mps2-an385"\n')
     port = "/dev/serial/by-id/usb-NEW-if01"
     monkeypatch.setattr(make_config, "read_adapters", lambda: [UsbAdapter("ftdi", "0403:6010", "FT2232H", "FTDI", "", "NEW", True, True, [port])])
     code, text = run(monkeypatch, capsys, "--restore", "Server-JH", "--repository", "owner/name")
-    assert code == 0 and "Nothing was written" in text and [path.name for path in new.iterdir()] == ["devices.toml"]
+    assert code == 0 and "Nothing was written" in text and [path.name for path in new.iterdir()] == ["target_boards.toml"]
 
     code, text = run(monkeypatch, capsys, "--restore", "Server-JH", "--repository", "owner/name", "--write")
     assert code == 0, text
-    board = tomllib.loads((new / "devices.toml").read_text())["devices"]["board.a"]
+    board = tomllib.loads((new / "target_boards.toml").read_text())["devices"]["board.a"]
     assert board["serial"] == port and board["equipments"] == ["ft2232"]  # found through the connected instrument
-    assert "devices.toml: devices.board.a.ssh" in text and "pytest.test_equipments.ftdi.toml: equipment.ft2232.allow_outputs" in text
-    assert (new / "devices.toml.before-restore").read_text().startswith("# default")
-    assert (new / "devices.toml").stat().st_mode & 0o777 == 0o600
+    assert "target_boards.toml: devices.board.a.ssh" in text and "test_equipments.ftdi.toml: equipment.ft2232.allow_outputs" in text
+    assert (new / "target_boards.toml.before-restore").read_text().startswith("# default")
+    assert (new / "target_boards.toml").stat().st_mode & 0o777 == 0o600
 
-    (new / "devices.toml").write_text((new / "devices.toml").read_text().replace("# private: ssh", 'ssh = "root@mine"'))
+    (new / "target_boards.toml").write_text((new / "target_boards.toml").read_text().replace("# private: ssh", 'ssh = "root@mine"'))
     code, text = run(monkeypatch, capsys, "--restore", "Server-JH", "--write")  # server.toml now knows the repository
-    assert code == 0 and "same     devices.toml" in text and "board.a.ssh" not in text
-    assert "root@mine" in (new / "devices.toml").read_text()
+    assert code == 0 and "same     target_boards.toml" in text and "board.a.ssh" not in text
+    assert "root@mine" in (new / "target_boards.toml").read_text()
 
 
 def test_mistakes_change_nothing(server, monkeypatch, capsys):
     use, _ = server
     run(monkeypatch, capsys, "--server", "--publish")
     new = use("new")
-    (new / "devices.toml").write_text("[devices]\n")
+    (new / "target_boards.toml").write_text("[devices]\n")
     for arguments, reason in ((("--restore", "server-x"), "no saved settings of server-x"), (("--restore", "../x"), "not a valid name")):
         code, text = run(monkeypatch, capsys, *arguments, "--repository", "owner/name", "--write")
         assert code == 1 and reason in text
-    monkeypatch.setattr(db_branch, "read_saved_settings", lambda *_: ({"devices.toml": "[devices.a]\nbaudrate = \"x\"\n"}, []))
+    monkeypatch.setattr(db_branch, "read_saved_settings", lambda *_: ({"target_boards.toml": "[devices.a]\nbaudrate = \"x\"\n"}, []))
     assert run(monkeypatch, capsys, "--restore", "Server-JH", "--repository", "owner/name", "--write")[0] == 1
     monkeypatch.setattr(db_branch, "read_saved_settings", lambda *_: ({"../x.toml": ""}, []))
     assert "not a settings file" in run(monkeypatch, capsys, "--restore", "Server-JH", "--repository", "owner/name", "--write")[1]
-    assert (new / "devices.toml").read_text() == "[devices]\n"
+    assert (new / "target_boards.toml").read_text() == "[devices]\n"
 
 
 def test_own_pipelines(server, monkeypatch, capsys, tmp_path):
@@ -178,7 +178,7 @@ def test_own_pipelines(server, monkeypatch, capsys, tmp_path):
     assert saved() == ["mine/README.txt", "mine/mine.sh", "mine/mine.toml"]
 
     new, target = use("new"), tmp_path / "new-pipelines"
-    (new / "devices.toml").write_text("[devices]\n")
+    (new / "target_boards.toml").write_text("[devices]\n")
     (new / "server.toml").write_text(f'pipelines_dir = "{target}"\n')
     code, text = run(monkeypatch, capsys, "--restore", "Server-JH", "--repository", "owner/name")
     assert code == 0 and "./run" in text and not target.exists()  # the steps are shown before anything is written
@@ -195,7 +195,8 @@ def test_a_board_with_two_ports_gets_the_right_one(monkeypatch):
     saved = saved_settings.public_toml(board, [uart, sniffer])
     assert "# private: serial on 10c4:ea60" in saved and "usb-UART" not in saved
     monkeypatch.setattr(make_config, "read_adapters", lambda: [uart, sniffer])
-    ports = make_config.only_ports({"wifi-sniffer": {"usb_id": "303a:4001"}})
+    ports = make_config.only_ports({"test_equipments.wifi_sniffer.toml": '[equipment.wifi-sniffer]\nusb_id = "303a:4001"\n'})
+    assert "/dev/serial/by-id/usb-SNIFFER" not in {place for name, place in ports.items() if name != "303a:4001"}
     assert 'serial = "/dev/serial/by-id/usb-UART"' in saved_settings.fill(saved, "", ports)[0]
     for text, known in ((saved_settings.public_toml(board), ports), (saved, {"wifi-sniffer": "/dev/serial/by-id/usb-SNIFFER"})):  # an older file, and not connected
         filled, missing = saved_settings.fill(text, "", known)
@@ -215,13 +216,13 @@ def test_earlier_versions_are_kept(server, monkeypatch, capsys):
 
     monkeypatch.setattr(db_branch, "datetime", Clock)
     for rate in (1, 2, 2, 3, 4):
-        (old / "devices.toml").write_text(f"[devices.board-a]\nbaudrate = {rate}\n")
+        (old / "target_boards.toml").write_text(f"[devices.board-a]\nbaudrate = {rate}\n")
         assert run(monkeypatch, capsys, "--server", "--publish")[0] == 0
     names = git("ls-tree", "-r", "--name-only", "db_result_00", folder=remote).split()
     assert sorted({name.split("/")[4] for name in names if "/settings-history/" in name}) == ["20260102-100000", "20260103-100000"]
     readme = git("show", "db_result_00:README.md", folder=remote)
-    assert "## Server Settings" in readme and "| [devices.toml](docs/tests/Server-JH/settings/devices.toml) | Boards |" in readme and "--version 3 --write" in readme
-    (use("new") / "devices.toml").write_text("[devices]\n")
+    assert "## Server Settings" in readme and "| [target_boards.toml](docs/tests/Server-JH/settings/target_boards.toml) | Boards |" in readme and "--version 3 --write" in readme
+    (use("new") / "target_boards.toml").write_text("[devices]\n")
     for version, rate in ((1, 4), (2, 3), (3, 2)):
         code, text = run(monkeypatch, capsys, "--restore", "Server-JH", "--repository", "owner/name", "--version", str(version))
         assert code == 0 and f"baudrate = {rate}" in text and f"* {version}  " in text

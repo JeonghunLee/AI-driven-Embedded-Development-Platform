@@ -22,11 +22,12 @@ from typing import Any
 
 from mcp.server.mcpserver.exceptions import ToolError
 
-from main_mcp.config import DeviceEntry, PipelineConfig, PipelineStep, bus_bytes, find_ci, has_connection, load_config, load_pipelines, load_projects, load_result_dir
+from main_mcp.config import DeviceEntry, CiId, PipelineConfig, PipelineStep, bus_bytes, find_ci, has_connection, load_config, load_pipelines, load_projects, load_result_dir
 from main_mcp.channels import device_of
 from main_mcp.locks import DeviceBusy, Holder, LockManager, hardware_of, main_client, when_free
-from main_mcp.main_mcp import STOPS
-from main_mcp.mcp_status import BUILD, DEBUG, NO_BOARD, PROFILING, device_mcp, is_board
+from main_mcp.main_mcp import STOPS, shared
+from main_mcp.board_channels import NO_BOARD
+from main_mcp.mcp_status import BUILD, DEBUG, PROFILING, device_mcp, is_board
 from main_mcp.sub_mcp import ask
 from pipeline_runner.result_folders import board_of, board_of_job
 from pipeline_runner.pipeline import NotAvailable, PipelineRuns
@@ -100,6 +101,15 @@ def project_name(directory: Path) -> str:
     return f"project/{_project(directory)}"
 
 
+def source_name_of(ci: CiId) -> str:
+    """Return what a CI_ID reserves: its own build folder, or the whole project if it does not name one.
+
+    Who reserves the project also gets all build folders in it, see hardware_of. So other builds go on beside this one, but
+    no agent, patch, or step without a CI_ID changes the source meanwhile.
+    """
+    return f"{project_name(ci.directory)}#{ci.directory.relative_to(_project(ci.directory)) / ci.build_folder}" if ci.build_folder else project_name(ci.directory)
+
+
 def lock_name(name: str) -> str:
     """Return the name of a device, a project, or an issue at the Main MCP. A project is the folder that a pipeline works in, and a channel is its board."""
     if name.startswith("IF-"):
@@ -118,24 +128,29 @@ def lock_name(name: str) -> str:
 
 
 def projects_of(config: PipelineConfig) -> list[str]:
-    """Return the projects that a run builds in or flashes from, by their names at the Main MCP.
+    """Return the projects that a run builds in or flashes from, by their names at the Main MCP. A CI_ID with a build folder takes only this.
 
-    Only one job at a time does this in a project, else a board could get the firmware of another job. Tests alone need
+    Only one job at a time does this in a project or build folder, else a board could get the firmware of another job. Tests alone need
     no project, and a CD_ID needs none either: it takes a build that CI has kept.
     """
-    folders = [config.directory] if config.build or config.deploy or (config.firmware and not config.script) else []
+    names = [project_name(config.directory)] if config.build or config.deploy or (config.firmware and not config.script) else []
     for line in config.script.splitlines():
         if not (step := re.match(r"\s*step\s+([\w.-]+)(\s.*)?$", line.partition(" #")[0])):
             continue
         name, options = step[1], step[2] or ""
         if ci := re.search(r"\s--ci[ =]+[\"']?(CI-[A-Z0-9-]+)", options):
             try:
-                folders.append(find_ci(ci[1]).directory)
+                names.append(source_name_of(find_ci(ci[1])))
             except ToolError:
                 pass  # the step tells what is wrong
         elif re.fullmatch(r"(build|deploy|flash)(\..+)?", name) and not re.search(r"\s--c[id]\b", options):
-            folders.append(config.directory)
-    return list(dict.fromkeys(map(project_name, folders)))
+            names.append(project_name(config.directory))
+    return list(dict.fromkeys(names))
+
+
+def id_name(work_id: str) -> str:
+    """Return the name of a CI_ID or CD_ID at the Main MCP. The same ID never runs twice at the same time, also not for one agent."""
+    return f"id/{work_id}"
 
 
 def reserve_project(name: str, agent: str, purpose: str, timeout_seconds: int) -> Holder:
@@ -145,11 +160,11 @@ def reserve_project(name: str, agent: str, purpose: str, timeout_seconds: int) -
     return locks.acquire(name, agent, purpose, timeout_seconds)
 
 
-def check_project(directory: Path) -> None:
-    """Refuse to work in a project that another agent has reserved."""
-    name = project_name(directory)
+def check_project(directory: Path, config: PipelineConfig | None = None) -> None:
+    """Refuse to work in a project that another agent has reserved. With config, only what this build needs: a CI_ID can have a build folder of its own."""
+    wanted = set(projects_of(config)) if config else {project_name(directory)}
     for claim in main_client().status():
-        if claim.resource == name and claim.command != STOPS and not locks.held(name):  # a command stops for an agent
+        if shared(claim.hardware(), wanted) and claim.command != STOPS and not locks.held(claim.resource):  # a command stops for an agent
             raise ToolError(f"The project {_project(directory).name} is reserved by {claim.agent} for {claim.purpose!r} until {claim.expires_at}. Only one agent works in a project at a time.")
 
 
@@ -163,7 +178,7 @@ def running_board(device: str) -> QemuTarget:
     if device not in boards:
         entry = find_device(device)
         if entry.target is None:
-            raise ToolError(f"{device} does not support this. It needs openocd in devices.toml, or target for a virtual board. With esptool, only flash, reset, and UART work.")
+            raise ToolError(f"{device} does not support this. It needs openocd in target_boards.toml, or target for a virtual board. With esptool, only flash, reset, and UART work.")
         raise ToolError(f"{device} has no firmware. Call flash_firmware first.")
     return boards[device]
 
@@ -252,7 +267,7 @@ def _end_share(device: str) -> None:
 def _flash(device: str, firmware: str, speed_khz: int = 0) -> None:
     entry = find_device(device)
     if entry.target is None and not entry.openocd and not entry.esptool:
-        raise ToolError(f"{device} has neither target, openocd, nor esptool in devices.toml, so it cannot be flashed.")
+        raise ToolError(f"{device} has neither target, openocd, nor esptool in target_boards.toml, so it cannot be flashed.")
     with locks.holding(device):
         if entry.openocd:
             openocd.flash(entry.openocd, Path(firmware), lambda: _new_log(device), speed_khz)
@@ -518,7 +533,7 @@ def _capture(device: str, channels: list[int], sample_rate: float, samples: int,
              trigger: Trigger | None = None) -> tuple[float, list[list[float]]]:  # fmt: skip
     entry = find_device(device)
     if not entry.digilent:
-        raise ToolError(f"{device} is not an instrument that this tool can use. See digilent in pytest.test_equipments.digilent.toml.")
+        raise ToolError(f"{device} is not an instrument that this tool can use. See digilent in test_equipments.digilent.toml.")
     with locks.holding(device):
         return _opened_digilent(device, entry).capture(channels, sample_rate, samples, range_volts, trigger)
 
@@ -535,7 +550,7 @@ def _measure_value(device: str) -> float:
     """Ask an SCPI instrument the question in its settings, for example the voltage of a multimeter."""
     entry = find_device(device)
     if not entry.query:
-        raise ToolError(f'{device} needs scpi and a query such as "MEAS:VOLT:DC?" in pytest.test_equipments.<name>.toml.')
+        raise ToolError(f'{device} needs scpi and a query such as "MEAS:VOLT:DC?" in test_equipments.<name>.toml.')
     with locks.holding(device), Scpi(entry.scpi, entry.baudrate) as connection:
         answer = connection.query(entry.query)
     try:
@@ -569,7 +584,7 @@ def _record_logic(device: str, digital: list[int], analog: list[int], seconds: f
         with locks.holding(device), _logic2(device, entry) as analyzer:
             return entry.sample_rate if digital else entry.analog_sample_rate, analyzer.capture(digital, analog)
     if not entry.digilent:
-        raise ToolError(f"{device} cannot record logic signals. It needs logic2 or digilent in pytest.test_equipments.<name>.toml.")
+        raise ToolError(f"{device} cannot record logic signals. It needs logic2 or digilent in test_equipments.<name>.toml.")
     if analog:
         raise ToolError(f"Use capture_waveform for the voltages of {device}.")
     with locks.holding(device):
@@ -706,14 +721,15 @@ def other_devices(config: PipelineConfig) -> list[str]:
 
 def run_name(config: PipelineConfig) -> str:
     """Return the name of a run at the Main MCP. The slash keeps it apart from the devices. Different tests have different names, so they run at the same time."""
-    test = f", {config.variables.get('TEST_ID', '')} {config.variables.get('FIXTURE_MODE', '')}" if config.kind == "test" else ""
+    board = f" on {config.board_id}" if config.board_id not in ("", NO_BOARD) else ""
+    test = f", {config.variables.get('TEST_ID', '')} {config.variables.get('FIXTURE_MODE', '')}{board}" if config.kind == "test" else ""
     return f"{config.kind}/{config.name} in {config.directory}{test}"
 
 
 def resources_of(config: PipelineConfig) -> set[str]:
     """Return everything that a run has to get from the Main MCP before it starts."""
-    names = [*([config.device] if config.device else []), *other_devices(config)]
-    return {run_name(config), *projects_of(config), *names, *(other for name in names for other in hardware_of(name))}
+    names = [*([config.device] if config.device else []), *other_devices(config), *projects_of(config)]
+    return {run_name(config), *map(id_name, work_of(config)), *names, *(other for name in names for other in hardware_of(name))}
 
 
 def channels_of_board(name: str) -> list[str]:
@@ -722,14 +738,18 @@ def channels_of_board(name: str) -> list[str]:
 
 
 def channels_of(config: PipelineConfig) -> list[str]:
-    """Return the name of each channel that a pipeline, a CD_ID, or a test uses, real ones and simulated ones. The Main MCP reserves the real ones before the start. Each CI_ID and CD_ID is a channel too."""
-    script = re.sub(r"^\s*#.*$", "", config.script, flags=re.MULTILINE)
-    work = dict.fromkeys(re.findall(r"\bC[ID]-[A-Z0-9]+(?:-[A-Z0-9]+)*-\d{3}\b", script))
+    """Return the name of each channel that a pipeline, a CD_ID, or a test uses, real ones and simulated ones. The Main MCP reserves the real ones before the start."""
     from main_mcp.channels import channel_of_mock  # it needs the boards
 
     mock = config.kind == "test" and config.variables.get("FIXTURE_MODE") == "mock"
     found = [one.id for one in channel_of_mock(config.variables.get("TEST_ID", ""))] if mock else []
-    return found + list(work) + sorted(name for name in resources_of(config) if name.startswith("IF-"))
+    return found + sorted(name for name in resources_of(config) if name.startswith("IF-"))
+
+
+def work_of(config: PipelineConfig) -> list[str]:
+    """Return each CI_ID and CD_ID of a run. They have no channel: the ID, with its target board and number, is reserved itself."""
+    script = re.sub(r"^\s*#.*$", "", config.script, flags=re.MULTILINE)
+    return list(dict.fromkeys(re.findall(r"\bC[ID]-[A-Z0-9]+(?:-[A-Z0-9]+)*-\d{3}\b", script)))
 
 
 def used_mcps(config: PipelineConfig) -> list[str]:
@@ -755,6 +775,8 @@ def uses_hardware(config: PipelineConfig) -> bool:
 
 def board_label(config: PipelineConfig) -> str:
     """Every report tells apart virtual (MOCK) and real (HIL) boards."""
+    if config.kind == "test" and config.board_id not in ("", NO_BOARD):
+        return f"{config.variables['FIXTURE_MODE'].upper()} {config.board_id}"
     if config.device is None and (mode := config.variables.get("FIXTURE_MODE")):
         return " ".join([mode.upper(), *(config.uses if mode == "hil" else [])])
     if config.device is None:
@@ -771,7 +793,9 @@ def tested_hardware(config: PipelineConfig) -> tuple[str, str]:
     if not boards:
         boards = [f"{name}, connected to {used}" for used in instruments for name, entry in entries.items() if used in entry.equipments and has_connection(entry)]  # a board that only measures is the instrument
     imitated = config.variables.get("FIXTURE_MODE") == "mock"
-    return ", ".join(boards) or ("imitated (mock)" if imitated else "none"), ", ".join(instruments) or ("imitated (mock)" if imitated else "none")
+    if not boards and config.kind in ("test", "pipeline"):  # each of them has a BOARD_ID; a build has none
+        boards = [config.board if config.board == NO_BOARD else f"{config.board} (mock)"]
+    return ", ".join(boards) or "none", ", ".join(instruments) or ("imitated (mock)" if imitated else "none")
 
 
 def _begin_run(device: str) -> None:
@@ -965,8 +989,14 @@ class PipelineActions:
             self._register(config, job)
             taken.append(run)
             self._runs[run] = job, taken
+            for name in map(id_name, work_of(config)):
+                locks.acquire(name, *self._user(config), JOB_LOCK_SECONDS, job)
+                taken.append(name)
             for name in projects_of(config):
                 self._take_project(config, name)
+            if config.kind == "test" and config.device and not locks.held_by_agent(config.device):  # a pipeline has its board already
+                lock_for(config.device, config.kind, config.variables.get("TEST_ID", config.name), JOB_LOCK_SECONDS, job)
+                taken.append(config.device)
             for name in self._instruments(config):
                 find_device(name)
                 if not locks.held_by_agent(name):  # the agent that started the run keeps its own lock
@@ -993,14 +1023,19 @@ class PipelineActions:
 
     def _take_project(self, config: PipelineConfig, name: str) -> None:
         job, taken = self._runs[run_name(config)]
-        if name not in taken and not locks.held_by_agent(name):  # the agent that started the run keeps its own reservation
+        if not {name, name.partition("#")[0]} & set(taken) and not locks.held_by_agent(name):  # the agent that started the run keeps its own reservation
             locks.acquire(name, *self._user(config), JOB_LOCK_SECONDS, job)
             taken.append(name)
 
-    def hold_project(self, config: PipelineConfig, directory: Path, stop: threading.Event) -> None:
+    def hold_project(self, config: PipelineConfig, source: Path | CiId, stop: threading.Event) -> None:
         """Reserve the project of a step that builds or flashes. Normally the run has it since its start."""
-        name = project_name(directory)
-        when_free(lambda: self._take_project(config, name), PROJECT_WAIT_SECONDS, lambda text: self.progress(config, f"waiting: {text}"), stop.is_set)
+        names = [id_name(source.ci_id), source_name_of(source)] if isinstance(source, CiId) else [project_name(source)]  # the ID is free since its last build of this run
+
+        def take() -> None:
+            for name in names:
+                self._take_project(config, name)
+
+        when_free(take, PROJECT_WAIT_SECONDS, lambda text: self.progress(config, f"waiting: {text}"), stop.is_set)
 
     @contextmanager
     def tool(self, config: PipelineConfig, name: str, stop: threading.Event) -> Iterator[None]:
@@ -1017,7 +1052,7 @@ class PipelineActions:
     def leave_projects(self, config: PipelineConfig) -> None:
         """Others can build again: the board has a build that CI has kept, so the tests do not need the project."""
         job, taken = self._runs[run_name(config)]
-        for name in [name for name in taken if name.startswith("project/")]:
+        for name in [name for name in taken if name.startswith(("project/", "id/CI-"))]:
             locks.release_job(name, job)
             taken.remove(name)
 

@@ -10,19 +10,28 @@
 
 <br/>
 
+There are two sides: settings of the **MCP**, and settings of the **target**.
+
+**MCP: files in `~/workspace/mcp/`**
+
 | File in `~/workspace/mcp/` | What it sets | Explained in |
 |---|---|---|
-| **`configs/devices.toml`** | Boards: serial port, OpenOCD or esptool, SSH, power, limits | [Settings of a Board](../tools/device-locks.md#settings-of-a-board) |
+| **`configs/target_boards.toml`** | Boards: serial port, OpenOCD or esptool, SSH, power, limits | [Settings of a Board](../tools/device-locks.md#settings-of-a-board) |
 | **`configs/server.toml`** | The server itself | [Below](#settings-of-the-server) |
-| **`~/workspace/target_tools/<PROJECT>.toml`** | The paths of the cross compilers of this project | [Toolchains](../toolchains.md#add-your-own) |
-| **`~/workspace/target_dockers/Dockerfile.<target or host>.<name>.<version>`** | The image that builds a project. Its first lines name the image and the projects | [Docker MCP](../tools/sub-mcp.md#docker-mcp) |
-| `configs/pytest.test_equipments.<name>.toml` | Instruments | [Settings of an Instrument](../tools/device-locks.md#settings-of-an-instrument) |
+| `configs/test_equipments.<name>.toml` | Instruments | [Settings of an Instrument](../tools/device-locks.md#settings-of-an-instrument) |
 | `configs/BD-<name>.cfg` | OpenOCD: debug probe and chip | [OpenOCD](../development/serial-gdb-crash.md#openocd) |
 | **`pipeline_runner/ci_cd_ids.toml`** | Each `CI_ID` with its environment, and each `CD_ID` with its flash settings | [CI](../pipeline/ci-cd-ct.md#define-a-ci_id), [CD](../pipeline/ci-cd-ct.md#define-a-cd_id) |
 | `pipeline_runner/hw_ids.toml` | Each `HW_ID`, a version of a hardware design | [HW_ID](../hardware/overview.md#hw_id-versions-of-a-design) |
 | `pipeline_runner/pipeline_runner.toml` | What is the same for all pipelines | [Settings](../tools/pipeline-runner.md#settings) |
 | `pipeline_runner/PL-<name>/PL-<name>.toml` | One pipeline; its steps are in `PL-<name>.sh` | [Pipeline Runner](../tools/pipeline-runner.md#configure) |
 | `pytest/tests.toml` | Time limit of a test, its instruments, and groups of tests | [Pytest](../pytest-framework.md) |
+
+**Target: files in `~/workspace/`**
+
+| File in `~/workspace/` | What it sets | Explained in |
+|---|---|---|
+| **`target_tools/<PROJECT>.toml`** | The paths of the cross compilers of this project | [Toolchains](../toolchains.md#add-your-own) |
+| **`target_dockers/Dockerfile.<target or host>.<name>.<version>`** | The image that builds a project. Its first lines name the image and the projects | [Docker MCP](../tools/sub-mcp.md#docker-mcp) |
 
 ??? question "Why several files"
     Files with **your equipment** (`configs/`) stay on the server. Files with **pipelines and IDs** have no private data, so they can be in Git and on this site.
@@ -38,7 +47,7 @@ The tables of `server.toml`:
 | `lock_dir` | Files of the running MCPs. Restart the Main MCP after a change | [Workspace Structure](../workspace-structure.md#files-of-each-mcp) |
 | `result_dir` | Where all results are kept | [Result Data Format](result-data-format.md) |
 | `pipelines_dir` | The folder `pipeline_runner` | [Pipeline Runner](../tools/pipeline-runner.md#configure) |
-| **`[folders]`** | Names of folders, used as `{name}` in all other paths | [Folder Names](../workspace-structure.md#folder-names) |
+| **`[folders]`** | Names of folders, used as `{name}` in all other paths | [Folder Names](#folder-names) |
 | `[local_llm]` | Model, time limit, and queue of the local LLM | [Local LLM](../tools/local-llm.md#settings) |
 | `[github]` | What an agent may use of the GitHub MCP | [GitHub MCP](../tools/sub-mcp.md#github-mcp) |
 | `[issues]` | Which `PIPELINE_ID`, `CI_ID`, and `CD_ID` an issue may start, and `hil` | [GitHub Issue-driven Workflow](../tools/github-issue-driven-workflow.md#setup) |
@@ -56,6 +65,7 @@ The tables of `server.toml`:
 | None | `pipelines_dir` | None | The folder `pipeline_runner` |
 | **`[folders]`** | `workspace` | None; the installation writes `~/workspace` | The workspace |
 | | `target_projects`, `target_tools` | In `workspace` | The projects, and their cross compilers |
+| | `target_dockers` | Beside `target_projects` | The Dockerfiles |
 | | `project` | None | The project that is built if nothing else is said |
 | | `result`, `mcp`, `programs` | None; the installation writes them | Results, everything for the boards, and the installed commands |
 | **`[patches]`** | `approval` | `"ask"` | `"auto"`: agents apply patches without asking |
@@ -82,6 +92,45 @@ The tables of `server.toml`:
 
 --8<-- "docs/tools/local-llm.md:llm-settings"
 
+### Folder Names
+
+**A setting of the MCP, not of a target board.** The names of the folders are in one place, `[folders]` in `mcp/configs/server.toml`. Other paths use them as `{name}`:
+
+```toml
+lock_dir = "{mcp}"
+result_dir = "{result}"
+pipelines_dir = "{mcp}/pipeline_runner"
+
+[folders]
+workspace = "~/workspace"
+target_projects = "{workspace}/target_projects"
+project = "{target_projects}/hello"
+target_tools = "{workspace}/target_tools"
+target_dockers = "{workspace}/target_dockers"
+result = "{workspace}/result"
+mcp = "{workspace}/mcp"
+programs = "~/.local/bin"
+```
+
+A pipeline or `CI_ID` then has `directory = "{project}"`, which is also the default. Another project is `directory = "{target_projects}/<name>"`.
+
+| Name | Keeps |
+|---|---|
+| **`target_projects`** | [All projects](../workspace-structure.md#target-projects) for the target boards, and their patches in `patch/` |
+| **`project`** | The one that is built if nothing else is said. It must be a folder in `target_projects` |
+| **`target_tools`** | The [cross compilers](../toolchains.md) for the target boards, such as ESP-IDF, and `<PROJECT>.toml` with the paths of those that a project uses. All other programs are in `mcp/tools` |
+| **`target_dockers`** | The [Dockerfiles](../toolchains.md#build-in-docker): a project that is named in one is built in its container. Without this line: the folder beside `target_projects` |
+| `result` | Reports, logs, captures, and drafts of all jobs |
+| `mcp` | Settings, pipelines, tools, tests, and the [files of the running MCPs](../workspace-structure.md#files-of-each-mcp) |
+| `programs` | The installed commands, such as `lnxdev-pytest` |
+
+`target_reference/` has no name here: it has the reference information for the target boards, and is always directly in the workspace. The installation always makes `target_dockers/` with this name, so move your files yourself after a change. `mcp/tools` has **only tools**: what runs on a board is in `target_projects`.
+
+You can add names. They work in `lock_dir`, `result_dir`, `pipelines_dir`, `output_dir`, and the `directory` and each `command` of a pipeline, also in `mcp/pipeline_runner/`. A name can use the names above it.
+
+!!! tip "Rename a folder"
+    Wait until no job runs, rename the folder, and change its line in `[folders]`. The next run uses it. Only after a change of `lock_dir`, restart the Main MCP.
+
 ## Settings of the Commands
 
 <br/>
@@ -90,9 +139,9 @@ Which command needs settings before you use it, and where they are saved. All fi
 
 | Command | Do you have to set something? | Where it is saved |
 |---|---|---|
-| `lnxdev-main_mcp` | No, the installation does it. Later your boards and instruments | `devices.toml`, `pytest.test_equipments.<name>.toml`, `server.toml` |
+| `lnxdev-main_mcp` | No, the installation does it. Later your boards and instruments | `target_boards.toml`, `test_equipments.<name>.toml`, `server.toml` |
 | **`lnxdev-agent_mcp`** | **Yes**, once in each AI agent | In the settings of the agent, see [Connect an Agent](../ai-agent-setup.md#connect-an-agent) |
-| `lnxdev-cli run <CT_ID>` | `mock`: no. **`hil`: yes**, the board, the instruments, and which test uses them | `devices.toml`, `pytest.test_equipments.<name>.toml`, and `[uses_hil]` in `mcp/pytest/tests.toml` |
+| `lnxdev-cli run <CT_ID>` | `mock`: no. **`hil`: yes**, the board and its instruments. You choose the board with `-b` | `target_boards.toml`, `test_equipments.<name>.toml` |
 | **`lnxdev-cli run <PIPELINE_ID>`** | **Yes**, for each pipeline of your own | `mcp/pipeline_runner/PL-<name>/PL-<name>.toml` and `PL-<name>.sh` |
 | **`lnxdev-mcp-issues`** | **Yes**: the repository, a [token](../github-docker-setup.md#github-token), and the entry in `cron` | `[issues]` in `server.toml`, the file `github-token`, `crontab -e` |
 | `lnxdev-github-mcp` | Only for more than issues | `[github]` in `server.toml`, the file `github-token` |
@@ -107,26 +156,26 @@ Which command needs settings before you use it, and where they are saved. All fi
 | `lnxdev-cli model` | `[local_llm]` | `server.toml` |
 | `lnxdev-cli issues` | The same as `lnxdev-mcp-issues` | `[issues]` in `server.toml` |
 | `lnxdev-cli list`, `status`, `use`, `debug`, `install`, `server` | No | - |
-| `lnxdev-cli config` | No, it **writes** settings | `devices.toml`, `pytest.test_equipments.<name>.toml` |
+| `lnxdev-cli config` | No, it **writes** settings | `target_boards.toml`, `test_equipments.<name>.toml` |
 | `lnxdev-cli pr` | The local LLM, and a [login of `gh`](../github-docker-setup.md#gh) to open the pull request | `[local_llm]` in `server.toml` |
 
 The files are in these folders:
 
 | Folder | Files | In Git? |
 |---|---|---|
-| **`~/workspace/mcp/configs/`** | `devices.toml`, `server.toml`, `pytest.test_equipments.<name>.toml` | No, internal details. Make a backup |
+| **`~/workspace/mcp/configs/`** | `target_boards.toml`, `server.toml`, `test_equipments.<name>.toml` | No, internal details. Make a backup |
 | `~/workspace/mcp/pipeline_runner/`, `~/workspace/mcp/pytest/` | Pipelines and `tests.toml` | A [local one](../workspace-structure.md#version-control) on the server |
-| **`~/.config/lnxdev-mcp/`** | [`github-token`](../github-docker-setup.md#github-token), `pcbway-key`, and `<board>.password` for a [console with a login](../linux-analysis.md); `devices.toml` is only a link to the file in `mcp/configs/` | **Never: they are secret.** Only you may read them, with `chmod 600` |
+| **`~/.config/lnxdev-mcp/`** | [`github-token`](../github-docker-setup.md#github-token), `pcbway-key`, and `<board>.password` for a [console with a login](../linux-analysis.md); `target_boards.toml` is only a link to the file in `mcp/configs/` | **Never: they are secret.** Only you may read them, with `chmod 600` |
 
 **Two environment variables**, only for special cases:
 
 | Variable | Meaning | Default |
 |---|---|---|
-| `LNXDEV_MCP_CONFIG` | Another `devices.toml`; `server.toml` is read from the same folder | `~/.config/lnxdev-mcp/devices.toml` |
+| `LNXDEV_MCP_CONFIG` | Another `target_boards.toml`; `server.toml` is read from the same folder | `~/.config/lnxdev-mcp/target_boards.toml` |
 | `GITHUB_PERSONAL_ACCESS_TOKEN` | The token for the GitHub MCP | The file `github-token` |
 
 !!! tip "An update keeps your settings"
-    The installation creates `devices.toml` and `server.toml` only if there are none. See [Version Control](../workspace-structure.md#version-control).
+    The installation creates `target_boards.toml` and `server.toml` only if there are none. See [Version Control](../workspace-structure.md#version-control).
 
 !!! success "Next"
     What a job leaves behind: [Result Data Format](result-data-format.md).

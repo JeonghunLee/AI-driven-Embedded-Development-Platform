@@ -18,7 +18,7 @@ AGENT = SimpleNamespace(session=SimpleNamespace(client_params=None))
 
 class Project:
     def __init__(self, folder: Path) -> None:
-        self.folder, self.path, self.settings = folder, folder / "hello", folder / "devices.toml"
+        self.folder, self.path, self.settings = folder, folder / "hello", folder / "target_boards.toml"
         (self.path / "src").mkdir(parents=True)
         (self.path / "src" / "uart.c").write_text("old\n")
         recipe = self.path / "meta-app" / "hello"
@@ -51,7 +51,7 @@ class Project:
 
 @pytest.fixture
 def project(tmp_path, monkeypatch):
-    monkeypatch.setenv("LNXDEV_MCP_CONFIG", str(tmp_path / "devices.toml"))
+    monkeypatch.setenv("LNXDEV_MCP_CONFIG", str(tmp_path / "target_boards.toml"))
     return Project(tmp_path)
 
 
@@ -122,8 +122,8 @@ def test_what_is_refused(project):
 
 def test_not_while_another_agent_or_a_pipeline_works_there(project, monkeypatch):
     name = project.patch()
-    for resource, reason in ((f"project/{project.path}", "is reserved by"), (f"pipeline/x in {project.path}", "still running")):
-        claim = SimpleNamespace(resource=resource, agent="codex", purpose="work", expires_at="later", command="")
+    for resource, reason in ((f"project/{project.path}", "is reserved by"), (f"pipeline/x in {project.path}", "still running"), (f"project/{project.path}#build", "still running")):
+        claim = SimpleNamespace(resource=resource, agent="codex", purpose="work", expires_at="later", command="", hardware=lambda resource=resource: {resource})
         with monkeypatch.context() as patched, pytest.raises(ToolError, match=reason):
             for place in (server, devices):
                 patched.setattr(place, "main_client", lambda claim=claim: SimpleNamespace(status=lambda: [claim]))

@@ -45,7 +45,7 @@ You decide what a pipeline does and how many there are. Only these rules apply:
 | Step | Does |
 |---|---|
 | `step build make -j8` | Runs a command. Names with `build.` or `deploy.`, such as `build.kernel`, belong to that stage; others are tests |
-| `step flash` | Flashes the `firmware` of the TOML file onto a virtual board, or onto a real board that has `openocd` or `esptool` in `devices.toml` |
+| `step flash` | Flashes the `firmware` of the TOML file onto a virtual board, or onto a real board that has `openocd` or `esptool` in `target_boards.toml` |
 | `step boot --power cycle --expect "login:"` | Switches the power off and on, and waits for the text on the UART. `--off-seconds` is the time between them |
 | `step login --send $'root\n' --expect "# "` | Sends a text to the UART |
 | `step memory --uart "cat /proc/meminfo" --min MemAvailable=100000` | Runs a command on the console and checks a number |

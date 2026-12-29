@@ -50,7 +50,7 @@ def find_openocd() -> str:
 
 def openocd_command(config: str, *settings: str) -> list[str]:
     if not Path(config).is_file():
-        raise ToolError(f"The OpenOCD configuration {config} does not exist. See openocd in devices.toml.")
+        raise ToolError(f"The OpenOCD configuration {config} does not exist. See openocd in target_boards.toml.")
     program = find_tool("openocd-esp32") if needs_own_openocd(config) else find_openocd()
     command = [program, "--search", str(Path(config).parent)]
     for setting in ("telnet_port disabled", *settings):

@@ -7,7 +7,8 @@ from dataclasses import dataclass, field
 from mcp.server.mcpserver.exceptions import ToolError
 
 from main_mcp.channels import MISSING, NEW, Channel, all_channels
-from main_mcp.config import CiId, PipelineConfig, load_config, load_ids
+from main_mcp.config import CiId, PipelineConfig, known_tests, load_config, load_ids, why_not
+from main_mcp.main_mcp import Claim
 from main_mcp.mcp_status import missing_of
 from pipeline_runner import build_environment, docker_build
 
@@ -22,6 +23,19 @@ class Known:
     ci_ids: dict[str, CiId] = field(default_factory=lambda: load_ids()[0])
     builds: dict[str, str] = field(default_factory=dict)  # of each CI_ID that was asked: why it cannot be built, or ""
     docker: bool | None = None
+    claims: list[Claim] | None = None
+
+    def in_use(self, channels: list[str]) -> list[str]:
+        """Return which of these channels of a CD_ID, a CT_ID, or a pipeline are in use now, each with who has it. The job would wait for them."""
+        if self.claims is None:
+            from main_mcp.locks import main_client
+
+            try:
+                self.claims = main_client().status()
+            except ToolError:  # a list is also useful without it; a job does not start then
+                self.claims = []
+        users = {name: f"RUN_ID {claim.run_id}" if claim.run_id else f"{claim.agent}: {claim.purpose}" for claim in self.claims for name in claim.hardware()}
+        return [f"{name}, used by {users[name]}" for name in channels if name in users]
 
     def error_of_build(self, ci_id: str) -> str:
         if ci_id not in self.builds:
@@ -50,6 +64,22 @@ def error_of_device(name: str, known: Known) -> str:
     return f"{name}: {text}" if text else ""
 
 
+def errors_of_tests(config: PipelineConfig, script: str) -> list[str]:
+    """Return why a step with hil has no test that fits the board. Without this, a pipeline would flash the board first, and fail afterwards."""
+    arrays = [f"${{{name}[@]}}" for name in re.findall(r"^\s*(\w+)=\(.*mode hil\b", script, re.MULTILINE)]
+    errors = []
+    if not known_tests():  # a server without the tests: the step itself tells it
+        return errors
+    for line in script.splitlines():
+        ids = re.findall(r"(?<![\w-])CT-[A-Z0-9]+-(?:\d{3}|\*)", line)
+        if ids and ("mode hil" in line or any(array in line for array in arrays)):
+            tests = [name for one in ids for name in (known_tests() if "*" in one else [one]) if name == one or ("*" in one and name.startswith(one[:-1]))]
+            found = {name: why_not(name, config.board, config.uses) for name in tests}
+            if all(found.values()):  # also without any test
+                errors.append(f"{', '.join(ids)} cannot run: {next(iter(found.values()), 'there is no such test')}")
+    return list(dict.fromkeys(errors))
+
+
 def errors_of(config: PipelineConfig, known: Known | None = None) -> list[str]:
     """Return everything that is missing for a job. Empty: it can start."""
     from sub_mcp.boards.devices import other_devices  # it needs the status
@@ -61,7 +91,11 @@ def errors_of(config: PipelineConfig, known: Known | None = None) -> list[str]:
         return [str(exc)]
     script = re.sub(r"^\s*#.*$", "", config.script, flags=re.MULTILINE)
     builds = [name for name in known.ci_ids if re.search(rf"(?<![\w-]){re.escape(name)}(?![\w-])", script)]
-    return [text for text in (*(known.error_of_build(name) for name in builds), *(error_of_device(name, known) for name in names)) if text]
+    try:
+        tests = errors_of_tests(config, script)
+    except ToolError:  # a server without the tests
+        tests = []
+    return [text for text in (*tests, *(known.error_of_build(name) for name in builds), *(error_of_device(name, known) for name in names)) if text]
 
 
 def new_channels(config: PipelineConfig) -> list[str]:

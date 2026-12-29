@@ -1,6 +1,8 @@
 """The tests in mcp/pytest, read from their files. It needs no other package, because scripts/list_tests.py uses it too."""
 
 import ast
+import copy
+import functools
 from pathlib import Path
 
 DESIGN_PIPELINES = ("PL-PCB-Check", "PL-PCB-AM62A7", "PL-PCB-ESP32S3", "PL-FPGA-Check")  # they only read the files of a design, so an issue can ask for them without an entry in the settings
@@ -59,6 +61,13 @@ def parts_of(marker: dict, fixtures: dict[str, dict], single: dict[str, dict]) -
 
 def read_tests(folder: Path) -> list[dict]:
     """Return the ct markers of the tests, and whether they have a hil mode, without running anything."""
+    files = tuple((str(path), (stat := path.stat()).st_mtime_ns, stat.st_size) for path in sorted([*folder.glob("*.*"), *folder.glob("fixtures/*.py"), *folder.glob("test_cases/*.py")]))
+    return copy.deepcopy(_read_tests(folder, files))
+
+
+@functools.lru_cache(maxsize=2)
+def _read_tests(folder: Path, files: tuple) -> list[dict]:
+    """files changes with each of them, so they are read again."""
     fixtures = {meta["fixture_id"]: meta for meta in read_fixtures(folder)}
     single, terms, tests = read_single_parts(folder), read_terms(folder), []
     for path in folder.glob("test_cases/test_*.py"):

@@ -14,7 +14,7 @@ def board(tmp_path, connect):
     tty.setraw(slave)
     link = tmp_path / "ttyBOARD"
     link.symlink_to(os.ttyname(slave))
-    with (tmp_path / "devices.toml").open("a") as config:
+    with (tmp_path / "target_boards.toml").open("a") as config:
         config.write(f'\n[devices.board-s]\nserial = "{link}"\nbaudrate = 9600\n')
     yield master
     for fd in (master, slave):
@@ -72,7 +72,7 @@ def test_serial_port(connect, board):
             assert log["truncated"] and len(log["text"]) == 32 * 1024 and "x" not in log["text"]
 
             result = await call(codex, "reset_target")
-            assert "It needs openocd in devices.toml, or target" in result.content[0].text
+            assert "It needs openocd in target_boards.toml, or target" in result.content[0].text
 
             # A new lock starts a new log.
             assert not (await call(codex, "unlock_device")).is_error
@@ -83,7 +83,7 @@ def test_serial_port(connect, board):
 
 
 def test_local_llm_listens_without_a_lock_of_the_agent(connect, board, tmp_path):
-    with (tmp_path / "devices.toml").open("a") as config:
+    with (tmp_path / "target_boards.toml").open("a") as config:
         config.write('[local_llm]\nmodel = "small"\n')
 
     async def scenario():

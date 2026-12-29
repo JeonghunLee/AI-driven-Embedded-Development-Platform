@@ -21,10 +21,13 @@ ADBUS2 = "TDO"
 """
 
 
-def start(tmp_path, *arguments, ftdi="", devices=""):
-    config = tmp_path / "devices.toml"
-    config.write_text(devices)
-    (tmp_path / "pytest.test_equipments.ftdi.toml").write_text(FTDI.format(ftdi))
+BOARD = '[target.BD-T]\nserial = "/dev/none"\nequipments = ["test_equipments.ft2232.toml"]\n'
+
+
+def start(tmp_path, *arguments, ftdi="", devices=BOARD):
+    config = tmp_path / "target_boards.toml"
+    config.write_text(f'[folders]\nmcp = "{SOURCE.parent}"\n{devices}')
+    (tmp_path / "test_equipments.ft2232.toml").write_text(FTDI.format(ftdi))
     clean = {key: value for key, value in os.environ.items() if not key.startswith("PYTEST")}
     command = [sys.executable, "-m", "pytest", "-q", str(SOURCE / "test_cases"), *arguments]
     environment = {**clean, "LNXDEV_MCP_CONFIG": str(config), "RUN_PREFIX": str(tmp_path / "run-001")}
@@ -100,7 +103,7 @@ def test_every_term_is_explained():
 
 
 def test_a_group_leaves_out_what_the_settings_do_not_allow(tmp_path):
-    arguments = ("--test-id", "CT-FTDI-*", "--fixture-mode", "hil", "--collect-only")
+    arguments = ("--test-id", "CT-FTDI-*", "--fixture-mode", "hil", "--board", "BD-T", "--collect-only")
     output = start(tmp_path, *arguments)[1]
     assert "NOT RUN CT-FTDI-012 needs allow_outputs = true" in output and "NOT RUN CT-FTDI-016 needs wires" in output
     assert output.count("::") == 11
@@ -109,8 +112,18 @@ def test_a_group_leaves_out_what_the_settings_do_not_allow(tmp_path):
 
 
 def test_a_server_without_a_bench_runs_the_other_tests(tmp_path):
-    output = start(tmp_path, "--test-id", "CT-BENCH-*,CT-FTDI-001", "--fixture-mode", "hil", "--collect-only")[1]
+    output = start(tmp_path, "--test-id", "CT-BENCH-*,CT-FTDI-001", "--fixture-mode", "hil", "--board", "BD-T", "--collect-only")[1]
     assert "INTERNALERROR" not in output and "NOT RUN CT-BENCH-" in output and output.count("::") == 1, output
+
+
+def test_a_test_runs_only_on_a_board_that_fits(tmp_path):
+    """Without a board it is NoBoard, and no board is guessed."""
+    arguments = ("--test-id", "CT-FTDI-001", "--fixture-mode", "hil", "--collect-only")
+    code, output = start(tmp_path, *arguments)
+    assert code == 4 and "NoBoard has none of test_equipments.ft2232.toml" in output, output
+    code, output = start(tmp_path, *arguments, "--board", "BD-None")
+    assert code == 4 and "BD-None is not in target_boards.toml" in output, output
+    assert start(tmp_path, *arguments, "--board", "BD-T")[0] == 0
 
 
 def test_several_test_ids(tmp_path):
@@ -120,7 +133,7 @@ def test_several_test_ids(tmp_path):
 
 def test_outputs_and_input_only_pins_are_protected(tmp_path, monkeypatch):
     monkeypatch.syspath_prepend(SOURCE)
-    config = tmp_path / "devices.toml"
+    config = tmp_path / "target_boards.toml"
     monkeypatch.setenv("LNXDEV_MCP_CONFIG", str(config))
     pytest.importorskip("usb")
     from test_equipments.ftdi.buses import GPIO
@@ -145,16 +158,16 @@ def test_outputs_and_input_only_pins_are_protected(tmp_path, monkeypatch):
 
 def test_jtag_needs_a_channel_of_its_own(tmp_path, monkeypatch):
     monkeypatch.syspath_prepend(SOURCE)
-    monkeypatch.setenv("LNXDEV_MCP_CONFIG", str(tmp_path / "devices.toml"))
+    monkeypatch.setenv("LNXDEV_MCP_CONFIG", str(tmp_path / "target_boards.toml"))
     pytest.importorskip("usb")
     from test_interfaces.jtag.hil.hil_chip_number import jtag_channel
 
     for channels in ("", '[equipment.ft2232.channels]\nA = ["jtag", "spi"]\nB = ["uart"]'):
         start(tmp_path, "--collect-only", ftdi="allow_outputs = true", devices="")
-        (tmp_path / "pytest.test_equipments.ftdi.toml").write_text('[equipment.ft2232]\nusb_id = "0403:6010"\n' + channels)
+        (tmp_path / "test_equipments.ft2232.toml").write_text('[equipment.ft2232]\nusb_id = "0403:6010"\n' + channels)
         with pytest.raises(PermissionError, match="one channel for JTAG alone"):
             jtag_channel()
-    (tmp_path / "pytest.test_equipments.ftdi.toml").write_text(
+    (tmp_path / "test_equipments.ft2232.toml").write_text(
         '[equipment.ft2232]\nusb_id = "0403:6010"\n[equipment.ft2232.channels]\nA = ["jtag"]\nB = ["uart"]\n'
     )
     assert jtag_channel() == "A"  # without allow_outputs, which would also allow the other tests
@@ -207,36 +220,37 @@ def test_every_ftdi_chip_with_mpsse(monkeypatch):
 
 def test_the_adapter_of_a_test_is_the_one_that_is_locked(tmp_path, monkeypatch):
     monkeypatch.syspath_prepend(SOURCE)
-    monkeypatch.setenv("LNXDEV_MCP_CONFIG", str(tmp_path / "devices.toml"))
+    monkeypatch.setenv("LNXDEV_MCP_CONFIG", str(tmp_path / "target_boards.toml"))
     monkeypatch.delenv("EQUIPMENTS", raising=False)
     from main_mcp.config import load_tests
     from test_equipments.settings import instrument
 
-    (tmp_path / "mcp" / "pytest").mkdir(parents=True)
-    (tmp_path / "mcp" / "pytest" / "tests.toml").write_text('[uses_hil]\n"CT-FTDI-*" = ["ft4232"]\n')
-    (tmp_path / "devices.toml").write_text(f'[folders]\nmcp = "{tmp_path / "mcp"}"\n')
-    (tmp_path / "pytest.test_equipments.ftdi.toml").write_text(
-        '[equipment.ft2232]\nusb_id = "0403:6010"\n[equipment.ft4232]\nusb_id = "0403:6011"\n[equipment.uart]\nusb_id = "0403:6001"\n'
+    (tmp_path / "target_boards.toml").write_text(
+        f'[folders]\nmcp = "{SOURCE.parent}"\n[target.BD-A]\nserial = "/dev/a"\nequipments = ["test_equipments.ft2232.toml"]\n'
+        '[target.BD-B]\nserial = "/dev/b"\nequipments = ["test_equipments.ft4232.toml"]\n'
     )
-    (tmp_path / "pytest.test_equipments.digilent.toml").write_text('[equipment.scope]\ndigilent = "auto"\nusb_id = "0403:6014"\n')
+    for name, number in (("ft2232", 6010), ("ft4232", 6011)):
+        (tmp_path / f"test_equipments.{name}.toml").write_text(f'[equipment.{name}]\nusb_id = "0403:{number}"\n')
+    (tmp_path / "test_equipments.digilent.toml").write_text('[equipment.scope]\ndigilent = "auto"\nusb_id = "0403:6014"\n')
     with pytest.raises(RuntimeError, match="not 2. With several"):
         instrument("ftdi")
-    chosen = load_tests("CT-FTDI-001", "hil").variables["EQUIPMENTS"]
-    monkeypatch.setenv("EQUIPMENTS", chosen)
-    assert chosen == "ft4232" and instrument("ftdi")[0] == "ft4232" and instrument("digilent")[0] == "scope"
+    job = load_tests("CT-FTDI-001", "hil", "BD-B")
+    monkeypatch.setenv("EQUIPMENTS", job.variables["EQUIPMENTS"])
+    assert (job.device, job.uses, job.board) == ("BD-B", ["ft4232"], "BD-B")
+    assert instrument("ftdi")[0] == "ft4232" and instrument("digilent")[0] == "scope"
 
 
 def test_a_pipeline_never_tests_another_board(tmp_path, monkeypatch):
     """Two real boards: the one of the pipeline is reserved, the other one is not."""
     monkeypatch.syspath_prepend(SOURCE)
-    monkeypatch.setenv("LNXDEV_MCP_CONFIG", str(tmp_path / "devices.toml"))
+    monkeypatch.setenv("LNXDEV_MCP_CONFIG", str(tmp_path / "target_boards.toml"))
     from test_equipments.settings import board_with
 
-    (tmp_path / "devices.toml").write_text(
+    (tmp_path / "target_boards.toml").write_text(
         f'[folders]\nmcp = "{tmp_path}"\n[devices.BD-A]\nserial = "/dev/a"\nopenocd = "BD-A.cfg"\nequipments = ["ft2232"]\n'
         '[devices.BD-B]\nserial = "/dev/b"\nesptool = "esp32s3"\n[devices.BD-Sim]\ntarget = "qemu-esp32"\n'
     )
-    (tmp_path / "pytest.test_equipments.ftdi.toml").write_text('[equipment.ft2232]\nusb_id = "0403:6010"\n')
+    (tmp_path / "test_equipments.ft2232.toml").write_text('[equipment.ft2232]\nusb_id = "0403:6010"\n')
     monkeypatch.setenv("DEVICE", "BD-B")
     assert board_with("serial")[0] == "BD-B"
     with pytest.raises(PermissionError, match="BD-B has no openocd"):
@@ -276,7 +290,7 @@ def test_unknown_and_not_driven_are_not_low(tmp_path, monkeypatch):
     from sub_mcp.build import rtl_simulation
 
     monkeypatch.setattr(rtl_simulation, "load_result_dir", lambda: tmp_path)
-    path = tmp_path / "no-board" / "captures" / "a.vcd"
+    path = tmp_path / "NoBoard" / "captures" / "a.vcd"
     path.parent.mkdir(parents=True)
     header = "$timescale 1ns $end $scope module top $end $var wire 1 ! a $end $var wire 2 # bus [1:0] $end $upscope $end $enddefinitions $end\n"
     path.write_text(header + "#0 0! bz #\n#10 X! b1x #\n#20 1! b10 #\n#30 Z! bZ #\n#40 0! bz1 #\n#50\n")

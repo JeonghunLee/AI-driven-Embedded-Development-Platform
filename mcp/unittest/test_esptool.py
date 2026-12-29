@@ -74,8 +74,8 @@ def test_the_board_starts_after_the_port_is_open_again(board, tmp_path, monkeypa
         return SimpleNamespace(closed=False, position=0, text=lambda since: "", clear=lambda: lines.append("clear"),
                                close=lambda: lines.append("close"), hold_reset=lambda hold: lines.append(f"reset {hold}"))  # fmt: skip
 
-    (tmp_path / "devices.toml").write_text(f'[devices.board-e]\nserial = "{board.port}"\nesptool = "esp32s3"\n')
-    monkeypatch.setenv("LNXDEV_MCP_CONFIG", str(tmp_path / "devices.toml"))
+    (tmp_path / "target_boards.toml").write_text(f'[devices.board-e]\nserial = "{board.port}"\nesptool = "esp32s3"\n')
+    monkeypatch.setenv("LNXDEV_MCP_CONFIG", str(tmp_path / "target_boards.toml"))
     monkeypatch.setattr(devices, "open_serial", open_port)
     monkeypatch.setattr(devices, "ports", {})
     monkeypatch.setattr(esptool, "_run", lambda *arguments: lines.append("esptool") or answer)
@@ -118,8 +118,8 @@ def test_the_board_starts_after_the_port_is_open_again(board, tmp_path, monkeypa
     ],
 )
 def test_settings(tmp_path, monkeypatch, entry, reason):
-    (tmp_path / "devices.toml").write_text(f"[devices.board-e]\n{entry}\n")
-    monkeypatch.setenv("LNXDEV_MCP_CONFIG", str(tmp_path / "devices.toml"))
+    (tmp_path / "target_boards.toml").write_text(f"[devices.board-e]\n{entry}\n")
+    monkeypatch.setenv("LNXDEV_MCP_CONFIG", str(tmp_path / "target_boards.toml"))
     with pytest.raises(ToolError, match=reason):
         config.load_config()
 

@@ -99,7 +99,7 @@ def test_file_that_others_can_read(password_file):
     ],
 )
 def test_settings(tmp_path, monkeypatch, login, reason):
-    path = tmp_path / "devices.toml"
+    path = tmp_path / "target_boards.toml"
     path.write_text(f'[devices.board-l]\nserial = "/dev/ttyUSB9"\nconsole = "linux"\nconsole_login = {login}\n')
     monkeypatch.setenv("LNXDEV_MCP_CONFIG", str(path))
     if reason:

@@ -1,6 +1,6 @@
 """A bench: a board, its power supply, a Saleae logic analyzer, and other instruments that measure one value.
 
-The bench has no numbers of its own. The board in devices.toml has the limits, and each name says what is measured:
+The bench has no numbers of its own. The board in target_boards.toml has the limits, and each name says what is measured:
 
     voltage, current                       at the output of the power supply
     D0_edges, D0_hertz, D0_first_edge      channel 0 of the Saleae, digital; the first edge is the time after power on
@@ -18,6 +18,8 @@ from collections.abc import Callable
 from contextlib import ExitStack
 from fnmatch import fnmatchcase
 
+from mcp.server.mcpserver.exceptions import ToolError
+
 from main_mcp.config import load_config
 from sub_mcp.equipment.logic_capture import SaleaeCapture
 from sub_mcp.equipment.scpi import PowerSupply, Scpi
@@ -34,13 +36,18 @@ Limits = dict[str, dict[str, float]]
 
 
 def bench_board() -> tuple[str, Limits]:
-    """Return the board with limits: the one of the pipeline, or else the only one in devices.toml."""
+    """Return the board with limits: the one of the pipeline, or else the only one in target_boards.toml."""
     boards = {name: entry.limits for name, entry in load_config().devices.items() if entry.limits}
     if (name := os.environ.get("DEVICE")) in boards:
         return name, boards[name]
     if len(boards) != 1:
-        raise RuntimeError(f"devices.toml needs exactly one board with limits for these tests, not {len(boards)}.")
+        raise RuntimeError(f"target_boards.toml needs exactly one board with limits for these tests, not {len(boards)}.")
     return next(iter(boards.items()))
+
+
+def other_boards_of(devices: dict, board: str, instrument: str) -> list[str]:
+    """Return the other boards that this instrument is connected to, if it is not connected to this one."""
+    return [] if instrument in devices[board].equipments else [name for name, entry in devices.items() if instrument in entry.equipments]
 
 
 def missing_limit(pattern: str) -> str:
@@ -48,11 +55,11 @@ def missing_limit(pattern: str) -> str:
     try:
         name, limits = bench_board()
     except RuntimeError:  # such a test alone says it as an error
-        return "one board with limits in devices.toml"
+        return "one board with limits in target_boards.toml"
     if select(limits, pattern):
         return ""
     example = "the name of an instrument with a query" if pattern == "other" else pattern.split("|")[0].replace("*", "0")
-    return f"a limit of {name} in devices.toml: {example}"
+    return f"a limit of {name} in target_boards.toml: {example}"
 
 
 def select(limits: Limits, pattern: str) -> Limits:
@@ -97,7 +104,7 @@ class Bench:
     def record(self, limits: Limits) -> SaleaeCapture:
         """Record the channels that have limits, beginning just before the board is switched on."""
         if self.saleae is None:
-            raise RuntimeError("These tests need a Saleae with logic2 in pytest.test_equipments.saleae.toml.")
+            raise RuntimeError("These tests need a Saleae with logic2 in test_equipments.saleae.toml.")
         channels = {kind: sorted({int(m[1]) for name in limits if (m := re.fullmatch(rf"{kind}(\d+)_\w+", name))}) for kind in "DA"}
         self.supply.switch(on=False)
         self.pause(OFF_SECONDS)
@@ -144,17 +151,18 @@ class HILBench(Bench):
         devices = load_config().devices
         power = devices[name].power
         if power is None:
-            raise RuntimeError(f"{name} needs power = {{ supply = ..., max_current = ... }} in devices.toml.")
+            raise RuntimeError(f"{name} needs power = {{ supply = ..., max_current = ... }} in target_boards.toml.")
         self.max_current = power.max_current
         with ExitStack() as stack:
             supply = devices[power.supply]
             self.supply = PowerSupply(stack.enter_context(Scpi(supply.scpi, supply.baudrate)), power.channel)
             for other in select(self.limits, "other"):
-                entry = devices.get(other)
+                entry = devices.get(other) if other in devices[name].equipments or not other_boards_of(devices, name, other) else None
                 if entry is not None and entry.scpi and entry.query:
                     connection = stack.enter_context(Scpi(entry.scpi, entry.baudrate))
                     self.meters[other] = lambda ask=connection.query, query=entry.query: float(ask(query))
             analyzers = {key: entry for key, entry in devices.items() if entry.logic2}
+            analyzers = {key: entry for key, entry in analyzers.items() if key in devices[name].equipments}  # only these are reserved with the board
             if len(analyzers) > 1:
                 raise RuntimeError("Only one Saleae can have logic2 for these tests.")
             for key, entry in analyzers.items():
@@ -209,9 +217,21 @@ class MockPins:
         return value & mask | (value & 1) << 1
 
 
+def _limits_of_board() -> Limits:
+    """Return the limits of the virtual board that this test names. A real board has other values than the simulated instruments. The source of this server has no settings, and NoBoard has no limits."""
+    if not (name := os.environ.get("DEVICE")):
+        return {}
+    try:
+        entry = load_config().devices.get(name)
+    except ToolError:
+        return {}
+    return entry.limits if entry and entry.target else {}
+
+
 class MockBench(Bench):
     def connect(self) -> None:
-        self.limits = {
+        own = _limits_of_board()
+        self.limits = own or {
             "voltage": {"min": 3.2, "max": 3.4},
             "current": {"min": 0.05, "max": 0.3},
             "D0_edges": {"min": 100},

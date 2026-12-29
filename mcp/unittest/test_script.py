@@ -20,7 +20,7 @@ from test_pipeline import FIRMWARE, needs_board
 @pytest.fixture
 def pipeline(tmp_path, connect, monkeypatch):
     """Write the script of a pipeline and return its command."""
-    config = tmp_path / "devices.toml"
+    config = tmp_path / "target_boards.toml"
     monkeypatch.setenv("LNXDEV_MCP_CONFIG", str(config))
     config.write_text(
         f'pipelines_dir = "{tmp_path}/pipelines"\nresult_dir = "{tmp_path}/result"\n{config.read_text()}'
@@ -434,7 +434,7 @@ def test_recorder_without_permission_fails_clearly(pipeline, tmp_path, monkeypat
 
 
 def test_instruments_are_locked_only_with_real_hardware(pipeline, tmp_path):
-    (tmp_path / "pytest.test_equipments.ftdi.toml").write_text('[equipment.ft2232]\nusb_id = "0403:6010"\n')
+    (tmp_path / "test_equipments.ftdi.toml").write_text('[equipment.ft2232]\nusb_id = "0403:6010"\n')
     script = 'step tests echo "$TEST_ID" "$FIXTURE_MODE"'
     command = [*RUN_WITH_ALL_CHANNELS, *pipeline(script, '[uses_hil]\n"CT-FTDI-*" = ["ft2232"]\n')[3:]]
 
@@ -466,7 +466,7 @@ def test_next_run_can_start_as_soon_as_one_is_finished(tmp_path, monkeypatch):
     step = PipelineStep("one", ["true"], [], 0, "", "", 10, [], [], "", 2, {}, [])
     config = PipelineConfig("job", tmp_path, None, None, [], [], [step], [])
     actions = SimpleNamespace(
-        reserve=lambda config: lambda: None, label=lambda config: "no board", folder=lambda config: "no-board", finished=lambda job: None,
+        reserve=lambda config: lambda: None, label=lambda config: "no board", folder=lambda config: "NoBoard", finished=lambda job: None,
         progress=lambda config, text: None, started=lambda config, run_id: None,
     )  # fmt: skip
     runs = runner.PipelineRuns(actions)

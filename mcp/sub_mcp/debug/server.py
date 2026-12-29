@@ -34,7 +34,7 @@ def debug_command(name: str, entry: DeviceEntry, firmware: Path | None) -> list[
         # The firmware goes on when GDB leaves. Not with the event gdb-end: then an ESP32 does not stop any more after a reset.
         return [*command, "--command", "[target current] configure -event gdb-detach {resume}"]
     if entry.target not in (ARM, ESP32):
-        raise ToolError(f"{name} cannot be debugged in VS Code: it has neither openocd in devices.toml, nor is it a virtual board with {ARM} or {ESP32}.")
+        raise ToolError(f"{name} cannot be debugged in VS Code: it has neither openocd in target_boards.toml, nor is it a virtual board with {ARM} or {ESP32}.")
     if not firmware:
         raise ToolError(f"{name} is a virtual board: name the ELF file that it shall run.")
     firmware = firmware.resolve()
@@ -77,7 +77,7 @@ def main() -> int:
     from main_mcp.main_mcp import reserve
 
     parser = argparse.ArgumentParser(prog=program("lnxdev-cli debug"), description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("board", help="its name in devices.toml, such as BD-Sim-1")
+    parser.add_argument("board", help="its name in target_boards.toml, such as BD-Sim-1")
     parser.add_argument("firmware", nargs="?", type=Path, help="ELF file, only for a virtual board; a real board goes on with its own")
     arguments = parser.parse_args()
     show_command()

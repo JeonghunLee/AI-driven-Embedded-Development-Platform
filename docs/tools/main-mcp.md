@@ -22,7 +22,7 @@ config:
 flowchart LR
     IN["Pipeline, test, <br/> or AI agent"]
     subgraph Main["MAIN MCP: Master"]
-        STATUS["STATUS of each Sub MCP <br/> CHANNEL: IF-, CI-, CD- <br/> PHASE: idle, busy, <br/> new, missing"]
+        STATUS["STATUS of each Sub MCP <br/> CHANNEL: IF- <br/> PHASE: idle, busy, <br/> new, missing"]
         LINE@{ shape: das, label: "WAITING LINE <br/> first come, first served" }
         STAT["LATEST RESULTS <br/> time estimate"]
     end
@@ -106,7 +106,7 @@ config:
     curve: step
 ---
 flowchart LR
-    J["JOB <br/> PL, CI, CD, or CT <br/> names its channels"] --> M{"MAIN MCP <br/> compares them"}
+    J["JOB <br/> PL, CD, CT: channels <br/> CI: only its ID and source"] --> M{"MAIN MCP <br/> compares them"}
     S["SUB MCPs <br/> report the phase <br/> of each channel"] --> M
     M -->|"one is missing"| E["ERROR <br/> not started"]
     M -->|"one is busy"| W["WAITS <br/> in line"]
@@ -169,16 +169,19 @@ The first line is the **status** of the Sub MCP. Below it is who uses it, and fo
 
 ```text
 Main MCP: used
-Channels: 17 in all: 13 idle, 4 busy. CI 5 (1 busy); UART 2 HIL (1 busy), 3 MOCK; JTAG 1 HIL (1 busy); USB 2 HIL; CD 4
+Channels: 8 in all: 4 idle, 3 busy, 1 missing. UART 2 HIL (1 busy), 3 MOCK (1 busy); JTAG 1 HIL (1 busy); USB 2 HIL (1 missing)
 
 Sub MCPs:
   used      Build MCP
-            - busy:    CI-ESP32-001                      for BD-ESP32
-            - idle:    CI-ESP32S3-001                    for BD-ESP32-S3
+            job       pipeline/PL-ESP32 in ~/workspace/target_projects/esp32
+            RUN_ID    20260115-100000-PL-ESP32
+            step      run-001 of 3, build.CI-ESP32-001.build
+            time      running for 40 s, usually 1 min 40 s, about 1 min left, all runs about 4 min 20 s
+            CI        CI-ESP32-001 for BD-ESP32
   busy      Target Board MCP BD-ESP32 (same hardware as ft2232)
             job       pipeline/PL-ESP32 in ~/workspace/target_projects/esp32
             RUN_ID    20260115-100000-PL-ESP32
-            step      run-001 of 3, test.boot
+            step      run-001 of 3, build.CI-ESP32-001.build
             time      running for 40 s, usually 1 min 40 s, about 1 min left, all runs about 4 min 20 s
             - busy:    IF-TA-UART-ESP32-0403:6010-B      HIL   USB 1-1:1.1, 0403:6010, ttyUSB0
             - busy:    IF-TA-JTAG-ESP32-0403:6010-A      HIL   USB 1-1:1.0, 0403:6010
@@ -187,10 +190,12 @@ Sub MCPs:
   idle      Target Board MCP BD-Sim-1
             - idle:    IF-MO-UART-Sim-1                  MOCK  qemu-mps2-an385
   idle      Equipment MCP digilent
-            - idle:    IF-EQ-USB-digilent-0403:6014      HIL   USB 1-2:1.0, 0403:6014
+            - idle:    IF-EQ-SCOPE-DIGILENT-1-0403:6014  HIL   USB 1-2:1.0, 0403:6014
+            - idle:    IF-EQ-LOGIC-DIGILENT-0403:6014    HIL   USB 1-2:1.0, 0403:6014
+            ...
   error     Equipment MCP wifi-sniffer (same hardware as BD-ESP32-S3)
             reason    No device with the USB ID 303a:4001 is connected to the server.
-            - missing: IF-EQ-USB-wifi-sniffer-303a:4001  HIL   was at USB 1-4:1.0, 303a:4001, ttyACM0
+            - missing: IF-EQ-USB-CDC-WIFI-SNIFFER-303a:4001  HIL   was at USB 1-4:1.0, 303a:4001, ttyACM0
   busy      Equipment MCP ft2232 (same hardware as BD-ESP32)
             capacity  2 in all, 0 free: A IF-TA-JTAG-ESP32, B IF-TA-UART-ESP32
   used      Mock tests
@@ -207,7 +212,7 @@ Sub MCPs:
 | `step` | The repetition, and the step that runs now |
 | **`time`** | The rest of this run, and of all runs. It is shown only after 5 earlier runs that passed, see [Time Estimates](queue-management.md#time-estimates) |
 | **`- busy:`**, `- idle:`, `- new:`, `- missing:` | **Phase** of one [channel](device-locks.md#channels) with its name, `HIL` or `MOCK`, and its place. |
-| `CI-...`, `CD-...` | The build folder of a firmware, a channel of the Build MCP, and the flash of a board. These channels only have the same **name** as the work in them |
+| **`CI`**, `CD` | The `CI_ID` or `CD_ID` that runs now, and its target board. It has [no channel](sub-mcp.md#status-channel-and-phase): its ID itself is reserved |
 | **`capacity`** | How many channels there are, and how many are free: of an FTDI chip, and of tests with `mock` |
 | **`reason`** | Why a Sub MCP has the status `error`: what is missing |
 | `waiting` | Who comes next, with a number |
@@ -287,17 +292,15 @@ flowchart RL
         end
         subgraph E1["Equipment MCP digilent, Status: idle"]
             direction LR
-            E4["1#46; Channel: IF-EQ-USB-digilent <br/> - Phase: idle"]
+            E4["1#46; Channel: IF-EQ-SCOPE-DIGILENT-1 <br/> - Phase: idle"]
         end
         subgraph E2["Equipment MCP wifi-sniffer, Status: error, Reason: no USB device"]
             direction LR
-            E3["1#46; Channel: IF-EQ-USB-wifi-sniffer <br/> - Phase: missing"]
+            E3["1#46; Channel: IF-EQ-USB-CDC-WIFI-SNIFFER <br/> - Phase: missing"]
         end
         subgraph B["Build MCP, Status: used"]
             direction LR
-            W1["1#46; Channel: CI-ESP32-001 <br/> - Phase: busy"]
-            W2["2#46; Channel: CI-ESP32S3-001 <br/> - Phase: idle"]
-            W1 ~~~ W2
+            W1["No channel <br/> runs CI-ESP32-001 <br/> for BD-ESP32"]
         end
     end
     subgraph SUB["SUB MCP"]
@@ -318,8 +321,8 @@ flowchart RL
     classDef new fill:#1c7ed633,stroke:#1c7ed6,stroke-width:2px
     classDef missing fill:#e0313155,stroke:#e03131,stroke-width:3px,stroke-dasharray:5 5
     classDef mcp fill:#7048e833,stroke:#7048e8,stroke-width:2px
-    class W2,E4 idle
-    class A1,A2,W1 busy
+    class E4 idle
+    class A1,A2 busy
     class A3 new
     class E3 missing
     class ST1,ST3,SE1,SE2,SB mcp
@@ -374,7 +377,7 @@ The agent, the command, and the GitHub issue that wanted to start a job all get 
 
 ```text
 Main MCP: used
-Channels: 17 in all: 13 idle, 4 busy. CI 5 (1 busy); UART 2 HIL (1 busy), 3 MOCK; JTAG 1 HIL (1 busy); USB 2 HIL; CD 4
+Channels: 8 in all: 4 idle, 3 busy, 1 missing. UART 2 HIL (1 busy), 3 MOCK (1 busy); JTAG 1 HIL (1 busy); USB 2 HIL (1 missing)
 ```
 
 Each part of a name is explained in [Rules for the Name of a Channel](mcp-id-channel-management.md#channel-naming), and which Sub MCP has which channels in [All Sub MCPs](sub-mcp.md#the-sub-mcps).
@@ -414,7 +417,7 @@ flowchart LR
 | **Where you see it** | `- new:` with its place, and an `event`: `is new`, or `is back` | `- missing:` with its last place, `error` with the `reason`, and an `event`: `has died` |
 | **What to do** | Nothing | Connect it again, see the causes below |
 
-**A port that is not in the settings has no phase**, because it is no channel yet. `lnxdev-cli config` shows it as `Connected, but new`: add it to `devices.toml`, or to the settings of an instrument, see [Channels](device-locks.md#channels). Then it is `new`, and after a moment `idle`.
+**A port that is not in the settings has no phase**, because it is no channel yet. `lnxdev-cli config` shows it as `Connected, but new`: add it to `target_boards.toml`, or to the settings of an instrument, see [Channels](device-locks.md#channels). Then it is `new`, and after a moment `idle`.
 
 !!! info "How the server knows it"
     Linux notices at once when a USB device is connected or gone, and the [Monitor MCP](monitor.md#monitor-mcp) looks at this list each second.

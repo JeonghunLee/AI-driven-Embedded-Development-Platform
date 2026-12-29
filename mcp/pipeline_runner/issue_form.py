@@ -8,7 +8,7 @@ from pathlib import Path
 
 CI_CD, CT, PIPELINE, HARDWARE, PATCH = "[CI-CD-REQUEST]", "[CT-REQUEST]", "[PL-REQUEST]", "[HW-REQUEST]", "[PT-REQUEST]"  # an issue asks for exactly one of them
 PREFIXES = (CI_CD, CT, PIPELINE, HARDWARE, PATCH)
-QUESTIONS = {CI_CD: ("CI_ID", "CD_ID"), CT: ("CT_ID", "Fixture Mode"), PIPELINE: ("PIPELINE_ID",), HARDWARE: ("BOARD_ID and HW_ID",), PATCH: ()}
+QUESTIONS = {CI_CD: ("CI_ID", "CD_ID"), CT: ("CT_ID", "Fixture Mode", "BOARD_ID"), PIPELINE: ("PIPELINE_ID", "BOARD_ID"), HARDWARE: ("BOARD_ID and HW_ID",), PATCH: ()}
 NOT_CHOSEN = ("No CI", "No CD")
 COMMIT = re.compile(r"[0-9a-f]{7,40}")
 RECORD = re.compile(r"(PT|BG)-[A-Z0-9]+-\d{3}")  # only the server knows which ones exist
@@ -16,6 +16,8 @@ AS_BEFORE = "As often as before"
 COMMON = ("Server", "Number of runs", "Pause between runs (seconds)")
 ANY_SERVER = "Any server"
 ALL_TESTS = "All tests"
+OWN_BOARD = "Board of the pipeline"
+NO_BOARD = "NoBoard"  # as in main_mcp/board_channels.py, which this file cannot read in GitHub Actions
 PLAIN = re.compile(r"[\w .,*()-]{1,80}", re.ASCII)  # an answer that can become a label
 OLD_NAMES = {"CT_ID": "TEST_ID"}  # in issues that were written before the form has changed
 
@@ -42,6 +44,9 @@ def describe(title: str, body: str, forms: Path | None = None) -> tuple[str, lis
     form = (forms / f"{prefix[1:-1].lower().replace('-', '_')}.yml").read_text(encoding="utf-8") if forms else ""
     values = []
     for question in (*COMMON, *QUESTIONS[prefix]):
+        if question == "BOARD_ID" and not re.search(r"^### BOARD_ID\s*$", body.replace("\r\n", "\n"), re.MULTILINE):
+            values.append(OWN_BOARD if prefix == PIPELINE else NO_BOARD)  # an issue from before 0.26.0, which has no such question
+            continue
         values.append(_answer(body, question) or _answer(body, OLD_NAMES.get(question, question)))
         if values[-1] not in choices(form, question) if forms else not PLAIN.fullmatch(values[-1]):
             return "", []
@@ -58,7 +63,7 @@ def describe(title: str, body: str, forms: Path | None = None) -> tuple[str, lis
             return "", []
         name, labels = ", ".join(ids), [f"{answer[:2]}_ID:{answer}" for answer in ids] + ([f"commit:{commit}"] if commit else [])
     elif prefix == PIPELINE:
-        labels = [f"PIPELINE_ID:{name}"]
+        labels = [f"PIPELINE_ID:{name}"] + ([f"BOARD_ID:{mode[0]}"] if mode[0] != OWN_BOARD else [])
     elif prefix == HARDWARE:
         board, _, design = name.partition(", ")
         labels = [f"BOARD_ID:{board}", f"HW_ID:{design}"]
@@ -67,7 +72,7 @@ def describe(title: str, body: str, forms: Path | None = None) -> tuple[str, lis
             return "", []
         labels = [f"{'PATCH_ID' if record[1] == 'PT' else 'BUG_ID'}:{name}"]
     else:
-        labels = [f"CT_ID:{name}" if name != ALL_TESTS else "CT_ID:CT-*", f"mode:{mode[0]}"]
+        labels = [f"CT_ID:{name}" if name != ALL_TESTS else "CT_ID:CT-*", f"mode:{mode[0]}", f"BOARD_ID:{mode[1]}"]
         name = name if name != ALL_TESTS else "all tests"
     labels += ([f"repeat:{runs}"] if runs != AS_BEFORE else []) + ([f"interval:{pause}"] if pause != "0" else [])
     labels += [f"server:{server}"] if server != ANY_SERVER else []

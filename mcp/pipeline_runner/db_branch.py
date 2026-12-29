@@ -548,11 +548,11 @@ def _settings_list(folder: Path, server: str) -> list[str]:
     files = sorted(path.relative_to(place).as_posix() for path in place.rglob("*") if path.is_file())
     if not files:
         return []
-    kinds = {"devices.toml": "Boards", "server.toml": "The server itself: folders, local LLM, issues, DB Branch"}
+    kinds = {"target_boards.toml": "Boards", "server.toml": "The server itself: folders, local LLM, issues, DB Branch"}
     lines = ["## Server Settings", "", f"The settings of {server}, without private values. After a new installation, `lnxdev-cli config --restore {server}` brings them back.", ""]
     lines += ["| File | What |", "|---|---|"]
     for name in files:
-        what = kinds.get(name) or ("Instruments" if name.startswith("pytest.") else "OpenOCD, for a board" if name.endswith(".cfg") else "Own pipeline")
+        what = kinds.get(name) or ("Instruments" if name.startswith(("test_equipments.", "pytest.")) else "OpenOCD, for a board" if name.endswith(".cfg") else "Own pipeline")
         lines.append(f"| [{name}]({FOLDER}/{server}/settings/{name}) | {what} |")
     if before := sorted((path.name for path in (folder / FOLDER / server / HISTORY).glob("*")), reverse=True):
         lines += ["", "The versions before. Only the files of `mcp/configs` are kept, because the pipelines follow the target:", "", "| Version | Used until | Take it |", "|---|---|---|"]

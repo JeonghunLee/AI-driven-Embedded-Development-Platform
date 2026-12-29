@@ -1,4 +1,4 @@
-"""One channel of an FTDI adapter that is wired to a board for one purpose, such as A = ["spi"] in pytest.test_equipments.ftdi.toml."""
+"""One channel of an FTDI adapter that is wired to a board for one purpose, such as A = ["spi"] in test_equipments.ft2232.toml."""
 
 from __future__ import annotations
 

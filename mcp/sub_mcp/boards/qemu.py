@@ -24,7 +24,7 @@ from sub_mcp.debug.cortex_m import CrashDump, decode, to_hex
 from sub_mcp.debug.elf import Functions, checksum, read_arm_firmware, read_elf
 from sub_mcp.debug.esp32 import find_tool, flash_image
 
-ARM, ESP32 = "qemu-mps2-an385", "qemu-esp32"  # target in devices.toml
+ARM, ESP32 = "qemu-mps2-an385", "qemu-esp32"  # target in target_boards.toml
 REGISTER_NAMES = {"R13": "sp", "R14": "lr", "R15": "pc"}
 
 # QEMU is killed when the thread that started it ends (setpriv --pdeathsig), so it

@@ -178,6 +178,23 @@ body:
     validations:
       required: true
 
+  # Add the name of each new board here: [target.<BOARD_ID>] in target_boards.toml of the server.
+  - type: dropdown
+    id: board_id
+    attributes:
+      label: BOARD_ID
+      description: The board of the test. NoBoard is for mock, or for instruments that are connected to no board, such as CT-DIGILENT-* with hil. For all others with hil, choose the real board.
+      options:
+        - NoBoard
+        - BD-ESP32
+        - BD-ESP32-S3
+        - BD-Sim-1
+        - BD-Sim-ESP32
+        - BD-Sim-Linux
+      default: 0
+    validations:
+      required: true
+
   - type: dropdown
     id: repeat
     attributes:

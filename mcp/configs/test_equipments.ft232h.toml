@@ -1,0 +1,37 @@
+# FT232H that is used as an instrument. Remove the "#" in front of the lines that you need.
+# scripts/install_server.py copies this file to ~/workspace/mcp/configs/, if there is none. Add your instrument only
+# there: the file in the repository is public. Each kind of FTDI chip has a file of its own, because its channels differ.
+# A board names this file: equipments = ["test_equipments.ft232h.toml"] in target_boards.toml.
+
+# usb_id is "vendor:product", as lsusb shows it. The status then tells if it is connected. The same chip always has the same
+# usb_id. So with several, add to each serial_number = "...", which get_usb_adapters shows, or usb_port = "1-3" (its place on
+# the USB) when it has none, and give each a table of its own, such as [equipment.ft232h-2].
+# The board then names one of them: "test_equipments.ft232h.toml:ft232h-2".
+# A CP210x has a file of its own, test_equipments.cp210x.toml. Another chip that can only be UART, such as a CH340, needs none: use serial of the board.
+# [equipment.ft232h]
+# description = "FT232H"
+# usb_id = "0403:6014"
+# allow_outputs = false   # true lets tests drive its pins; first check what is connected
+
+# What each channel is used for. It has only one channel. An Analog Discovery 2 has the same USB ID: describe that one only in test_equipments.digilent.toml. Change it to the one
+# that is wired to the board: uart, jtag, spi, i2c, mdio, gpio, or fifo. The tests of a board, such as CT-SPI-001, then use it.
+# [equipment.ft232h.channels]
+# A = ["jtag"]
+
+# What changes for a board when this file is in its equipments. The board itself keeps its default settings.
+# Each channel of the chip can do only one of these at a time: take the line that is wired, and write the same into channels above.
+# JTAG and UART of a board that uses this chip for openocd and serial are already in the channels of the board, as IF-TA-JTAG-
+# and IF-TA-UART-: do not add them again. Those that drive a pin, all except UART and JTAG, need allow_outputs = true.
+# {usb} is filled in by the server: the USB ID, here 0403:6014. When several have the same one, also the place on the USB,
+# such as 0403:6014@1-3, so that each has names of its own. Elsewhere, such as in limits, it can be left out while there is only one.
+# [equipment.ft232h.board_changes]
+# add_channels = [
+#     # Channel A, one of:
+#     # "IF-EQ-UART-FT232H-A-{usb}",  # 2 wires, TX and RX
+#     # "IF-EQ-SPI-FT232H-A-{usb}",   # CS, SCLK, MOSI, MISO
+#     # "IF-EQ-I2C-FT232H-A-{usb}",   # SCL and SDA, with pull-up resistors
+#     # "IF-EQ-JTAG-FT232H-A-{usb}",  # TCK, TDI, TDO, TMS
+#     # "IF-EQ-MDIO-FT232H-A-{usb}",  # MDC and MDIO of an Ethernet PHY
+#     # "IF-EQ-GPIO-FT232H-A-{usb}",  # level of single pins
+#     # "IF-EQ-FIFO-FT232H-A-{usb}",  # 8 data lines and 4 control lines, needs the EEPROM set to it
+# ]

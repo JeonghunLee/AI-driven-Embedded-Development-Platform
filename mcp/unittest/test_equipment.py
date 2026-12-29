@@ -51,7 +51,7 @@ def bench(tmp_path, connect, library, monkeypatch):
     supply = socketserver.ThreadingTCPServer(("127.0.0.1", 0), Supply)
     supply.daemon_threads, supply.commands = True, []
     threading.Thread(target=supply.serve_forever, daemon=True).start()
-    path = tmp_path / "devices.toml"
+    path = tmp_path / "target_boards.toml"
     path.write_text(
         f'result_dir = "{tmp_path}/result"\n{path.read_text()}\n[devices.scope]\ndigilent = "auto"\n'
         f'[devices.second]\ndigilent = "TEST1"\n[devices.psu]\nscpi = "127.0.0.1:{supply.server_address[1]}"\n'
@@ -264,7 +264,7 @@ step again --measure dmm --min value=2
 def test_steps_of_a_pipeline_measure(connect, bench, monkeypatch):
     """Without a board: the instruments of "uses" are locked by the run, and a value outside of its limit fails the step."""
     folder, _ = bench
-    config = folder / "devices.toml"
+    config = folder / "target_boards.toml"
     monkeypatch.setenv("LNXDEV_MCP_CONFIG", str(config))
     config.write_text(f'pipelines_dir = "{folder}/pipelines"\n{config.read_text()}')
     job = folder / "pipelines" / "rails"
@@ -299,7 +299,7 @@ step wrong --spi scope --channels D0,D1,D2,D3 --send "9f 00 00 00" --expect "c2 
 
 def test_steps_send_on_spi_and_i2c(connect, bench, monkeypatch):
     folder, _ = bench
-    config = folder / "devices.toml"
+    config = folder / "target_boards.toml"
     monkeypatch.setenv("LNXDEV_MCP_CONFIG", str(config))
     text = f'pipelines_dir = "{folder}/pipelines"\n{config.read_text()}'
     config.write_text(text)
@@ -349,7 +349,7 @@ def test_wrong_bus_steps(entry, reason):
 
 @pytest.mark.parametrize("entry", ['digilent = "a b"', "digilent = 210321", 'digilent = "auto"\nserial = "/dev/x"', 'digilent = "auto"\nopenocd = "x.cfg"'])
 def test_wrong_configuration(tmp_path, monkeypatch, entry):
-    path = tmp_path / "devices.toml"
+    path = tmp_path / "target_boards.toml"
     path.write_text(f"[devices.scope]\n{entry}\n")
     monkeypatch.setenv("LNXDEV_MCP_CONFIG", str(path))
     with pytest.raises(ToolError, match="digilent|Digilent"):

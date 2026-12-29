@@ -68,6 +68,7 @@ They use the installed server. Run them in **VS Code Remote (Linux server)**, in
 | **`CLI: Status`** | Shows what is in use, by whom, and what has an error | `lnxdev-cli status` | - |
 | `CLI: List` | Shows all [pipelines](tools/pipeline-runner.md) with their steps, `CI_ID`s, `CD_ID`s, [tests](pytest-framework.md), and your own groups | `lnxdev-cli list` | - |
 | **`CLI: Run`** | Runs an ID. Tests run without hardware (`mock`). At the end it asks whether to [show the result on GitHub](tests/index.md#send-a-result-later) | `lnxdev-cli run <ID> --repeat <N>` | ID (`PL-hello`), number of runs (`1`) |
+| **`CLI: Run CT`** | Runs one test on a [board](tools/mcp-id-channel-management.md#board_id-of-a-test-and-a-pipeline), also with real hardware (`hil`). Then it asks before it starts | `lnxdev-cli run <CT_ID> -m <mode> -b <BOARD_ID> -n <N>` | CT_ID (`CT-UART-001`), mode (`mock`), BOARD_ID (`NoBoard`), number of runs (`1`) |
 | `Main MCP: Restart` | Restarts the Main MCP, for example after a change of `lock_dir`. It refuses while a job uses something | `lnxdev-cli server restart` | - |
 | `Main MCP: Log` | Only shows the last 50 messages of the Main MCP. It starts nothing: the Main MCP starts by itself with the server | `lnxdev-cli server log` | - |
 | **`Local LLM: Check`** | [Does the graphics card calculate](tools/local-llm.md#check-local-llm), and if not, why? | `lnxdev-cli model --check` | - |
@@ -75,7 +76,7 @@ They use the installed server. Run them in **VS Code Remote (Linux server)**, in
 | `Local LLM: Recommend Model` | Checks Ollama and the graphics card, and [recommends a model](tools/local-llm.md#which-model) | `lnxdev-cli model` | - |
 | `Local LLM: Compare Models` | Lets the models answer, and compares them | `lnxdev-cli model --try` | - |
 | `Project: Build hello` | Builds the example firmware. [Run and Debug](vs-code-debugging.md) starts it by itself | `lnxdev-cli use hello make -C <folder>` | - |
-| `Project: State` | Shows which of your [projects](workspace-structure.md#several-projects) are in Git | `lnxdev-cli project state` | - |
+| `Project: State` | Shows which of your [projects](workspace-structure.md#target-projects) are in Git | `lnxdev-cli project state` | - |
 | `Project: Create Git` | Puts one of them into Git, only on this server | `lnxdev-cli project init <PROJECT>` | Project (`hello`) |
 | `Project: Clone from GitHub` | [Gets another one](specification/cli-commands.md#lnxdev-cli-project) | `lnxdev-cli project clone <address>` | Address (none) |
 | `Project: Source Changes` | Shows [what is changed](code-modification/patch-management.md#source-in-a-build) in the source of a project now | `lnxdev-cli patch changes --project <PROJECT>` | Project (`hello`) |

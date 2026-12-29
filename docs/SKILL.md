@@ -192,7 +192,7 @@ Every screen capture needs all of this:
 | Write commands for Linux (bash) | `python3 -m venv .venv` |
 | Show alternatives for the same step as content tabs | `=== "Claude Code (SSH)"` / `=== "Codex (SSH)"` |
 | Number multi-step procedures, with the command under each step | `1. Select the OS.` + indented code block |
-| Keep embedded copies of config files identical to the real file | Copy `mcp/configs/devices.toml` again after it changes |
+| Keep embedded copies of config files identical to the real file | Copy `mcp/configs/target_boards.toml` again after it changes |
 
 ```markdown
 === "Claude Code (SSH)"

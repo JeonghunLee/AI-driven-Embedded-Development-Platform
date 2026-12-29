@@ -80,10 +80,10 @@ Small logic is simulated today with **Icarus Verilog** and cocotb: [RTL Verifica
     lnxdev-cli use hello make -C ~/workspace/target_projects/hello
     ```
 
-3. Add a virtual board to `~/workspace/mcp/configs/devices.toml`.
+3. Add a virtual board to `~/workspace/mcp/configs/target_boards.toml`.
 
     ```toml
-    [devices.BD-Sim-1]
+    [target.BD-Sim-1]
     description = "QEMU Cortex-M3 board"
     target = "qemu-mps2-an385"
     ```
@@ -142,10 +142,10 @@ flowchart LR
     lnxdev-cli install linux-board
     ```
 
-2. Add the board to `devices.toml`.
+2. Add the board to `target_boards.toml`.
 
     ```toml
-    [devices.BD-Sim-Linux]
+    [target.BD-Sim-Linux]
     description = "QEMU ARM64 board with Linux"
     target = "qemu-arm64-linux"
     ```

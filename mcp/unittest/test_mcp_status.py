@@ -9,11 +9,11 @@ from types import SimpleNamespace
 
 import pytest
 
-from main_mcp.channels import Channel, channels_of_work
+from main_mcp.channels import Channel
 from main_mcp.config import load_local_llm_config, load_pipelines
 from main_mcp.locks import Waiting
 from main_mcp.main_mcp import Claim
-from main_mcp.mcp_status import McpStatus, RunTime, _channels_of_job, all_in_use, describe_waiting, items_of, read_mocks, read_mcp_status, run_time, status_of_main
+from main_mcp.mcp_status import McpStatus, RunTime, _channels_of_job, all_in_use, describe_waiting, items_of, read_mocks, read_mcp_status, run_time, status_of_main, work_now
 from pipeline_runner.results import TimeEstimate
 from sub_mcp.boards.devices import used_mcps
 from sub_mcp.equipment import usb
@@ -43,7 +43,7 @@ test = { all = { command = ["true"] } }
 
 @pytest.fixture
 def config(tmp_path, connect, monkeypatch):
-    path = tmp_path / "devices.toml"
+    path = tmp_path / "target_boards.toml"
     with path.open("a") as file:
         file.write(EXTRA.replace("DIR", str(tmp_path)))
     monkeypatch.setenv("LNXDEV_MCP_CONFIG", str(path))
@@ -69,8 +69,8 @@ def test_which_sub_mcps_belong_to_a_pipeline(config):
 
 
 def test_adapter_of_a_board_belongs_to_its_pipeline(config, tmp_path, monkeypatch):
-    (tmp_path / "pytest.test_equipments.ftdi.toml").write_text('[equipment.adapter]\ndescription = "UART adapter"\n')
-    with (tmp_path / "devices.toml").open("a") as file:
+    (tmp_path / "test_equipments.ftdi.toml").write_text('[equipment.adapter]\ndescription = "UART adapter"\n')
+    with (tmp_path / "target_boards.toml").open("a") as file:
         file.write('\n[devices.board-usb]\nserial = "/dev/null"\nequipments = ["adapter"]\n')
     claim = Claim("pipeline/b in /p", "1", 1, None, "a", "b", datetime.now().astimezone().isoformat(), "", "run-001, test.boot", ["Target Board MCP board-usb"])
     monkeypatch.setattr("main_mcp.mcp_status.main_client", lambda: SimpleNamespace(status=lambda: [claim], waiting=lambda: [], request=lambda _: {"areas": {}}))
@@ -95,7 +95,7 @@ def test_times_of_a_repeated_run_and_of_who_waits(config, monkeypatch):
 
 
 def test_expected_end(config, connect, tmp_path):
-    with (tmp_path / "devices.toml").open("r+") as file:
+    with (tmp_path / "target_boards.toml").open("r+") as file:
         text = file.read()
         file.seek(0)
         file.write(f'result_dir = "{tmp_path}/result"\n{text}')
@@ -122,7 +122,7 @@ def test_expected_end(config, connect, tmp_path):
 
 
 def test_missing_cables_and_tools(config, tmp_path, monkeypatch):
-    with (tmp_path / "devices.toml").open("a") as file:
+    with (tmp_path / "target_boards.toml").open("a") as file:
         file.write(f'\n[devices.board-u]\nserial = "{tmp_path}/ttyUSB0"\n[devices.psu]\nscpi = "{tmp_path}/ttyUSB1"\n')
     monkeypatch.setattr("main_mcp.mcp_status.which", lambda name: None if "gdb" in name else name)
     (tmp_path / "ttyUSB1").touch()
@@ -135,7 +135,7 @@ def test_missing_cables_and_tools(config, tmp_path, monkeypatch):
 
 def test_local_llm(config, tmp_path, monkeypatch):
     assert "Local LLM MCP" not in [entry.name for entry in read_mcp_status()]
-    with (tmp_path / "devices.toml").open("a") as file:
+    with (tmp_path / "target_boards.toml").open("a") as file:
         file.write('\n[local_llm]\nmodel = "a"\nurl = "http://127.0.0.1:9"\n')
     stopped = read_mcp_status()[-1]  # nothing listens on this port
     assert stopped.status == "error" and "127.0.0.1:9" in stopped.error
@@ -167,7 +167,7 @@ def test_processes_and_jobs(config, main_mcp, monkeypatch):
     sub_mcps = [
         state | {"kind": "device", "name": "sim-1", "state": "running", "restarts": 2, "jobs": [{"action": "gdb", "state": "running", "since": now - 3}]},
         state | {"kind": "area", "name": "build", "state": "silent", "silent_seconds": 8},
-        state | {"kind": "device", "name": "removed", "state": "running"},  # no longer in devices.toml
+        state | {"kind": "device", "name": "removed", "state": "running"},  # no longer in target_boards.toml
     ]
     monkeypatch.setattr(main_mcp.sub_mcps, "jobs", lambda: {"ok": True, "areas": {}, "sub_mcps": sub_mcps})
     status = {entry.name: entry for entry in read_mcp_status()}
@@ -226,7 +226,7 @@ def test_adapter_that_is_also_an_instrument(config, tmp_path, monkeypatch):
     (tmp_path / "by-id/usb-ftdi").symlink_to(port)
     monkeypatch.setattr(usb, "SYSFS", tmp_path / "usb")
     monkeypatch.setattr(usb, "BY_ID", tmp_path / "by-id")
-    path = tmp_path / "devices.toml"
+    path = tmp_path / "target_boards.toml"
     text = path.read_text().replace("[devices.board-a]", f'[devices.board-a]\nserial = "{port}"')
     path.write_text(text)
 
@@ -237,7 +237,7 @@ def test_adapter_that_is_also_an_instrument(config, tmp_path, monkeypatch):
     monkeypatch.setattr(usb, "_ports", lambda device: [str(port)])
     assert (status()[0].status, status()[0].same_hardware) == ("idle", [])
 
-    (tmp_path / "pytest.test_equipments.ftdi.toml").write_text('[equipment.ft2232]\nusb_id = "0403:6010"\n')
+    (tmp_path / "test_equipments.ftdi.toml").write_text('[equipment.ft2232]\nusb_id = "0403:6010"\n')
     assert 'belongs to ft2232. Add equipments = ["ft2232"]' in status()[0].error
 
     path.write_text(text.replace("[devices.board-a]", '[devices.board-a]\nequipments = ["ft2232"]'))
@@ -268,23 +268,23 @@ def test_mock_tests_have_interfaces_of_their_own():
     assert read_mocks([], {}).status == "idle"
 
 
-def test_each_ci_id_and_cd_id_is_a_channel(monkeypatch):
+def test_the_id_tells_for_which_target_board_ci_and_cd_run(monkeypatch):
     cd = SimpleNamespace(board="BD-A", ci_id="CI-A-001")
-    monkeypatch.setattr("main_mcp.config.load_ids", lambda: ({"CI-A-001": None, "CI-B-001": None}, {"CD-A-001": cd}, {}))
+    monkeypatch.setattr("main_mcp.mcp_status.load_ids", lambda: ({"CI-A-001": None, "CI-B-001": None}, {"CD-A-001": cd}, {}))
     monkeypatch.setattr("pipeline_runner.result_folders.board_of_build", lambda ci_id: f"BD-{ci_id[3]}")
 
-    def phases(resource, progress=""):
-        builds, deploys = channels_of_work([Claim(resource, "c", 1, None, "x", "BD-A", "2026-01-15T10:00:00+00:00", "", progress=progress)])
-        return [(one.id, one.phase, one.device) for one in (*builds, *deploys)]
+    def now(resource, progress=""):
+        return work_now([Claim(resource, "c", 1, None, "x", "BD-A", "2026-01-15T10:00:00+00:00", "", progress=progress)])
 
-    assert phases("pipeline/PL-A in /p", "run-001, build.CI-A-001.build") == [("CI-A-001", "busy", "BD-A"), ("CI-B-001", "idle", "BD-B"), ("CD-A-001", "idle", "BD-A")]
-    assert [phase for _, phase, _ in phases("CI/CI-B-001 in /p")] == ["idle", "busy", "idle"]
-    assert [phase for _, phase, _ in phases("pipeline/PL-A in /p", "run-001, deploy.CD-A-001.flash")] == ["idle", "idle", "busy"]
+    assert now("pipeline/PL-A in /p", "run-001, build.CI-A-001.build") == {"CI-A-001": "BD-A"}
+    assert now("CI/CI-B-001 in /p") == {"CI-B-001": "BD-B"}
+    assert now("pipeline/PL-A in /p", "run-001, deploy.CD-A-001.flash") == {"CD-A-001": "BD-A"}
+    assert now("pipeline/PL-A in /p", "run-001, test.boot") == {}
 
 
 @pytest.mark.parametrize(("phases", "busy"), [(["busy", "idle"], False), (["busy", "busy"], True), (["busy", "missing"], True), (["missing"], False), ([], False)])
 def test_busy_means_that_every_channel_is_in_use(phases, busy):
-    assert all_in_use([Channel(f"CI-A-00{number}", "CI", "", "Build", "BD-A", "", phase) for number, phase in enumerate(phases)]) is busy
+    assert all_in_use([Channel(f"IF-TA-UART-A{number}", "UART", "HIL", "Target Board", "BD-A", "", phase) for number, phase in enumerate(phases)]) is busy
 
 
 @pytest.mark.parametrize(("phases", "in_use", "status"), [

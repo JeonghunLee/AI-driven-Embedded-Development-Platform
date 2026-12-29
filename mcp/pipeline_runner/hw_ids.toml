@@ -8,7 +8,7 @@
 #   tests        the tests that verify this design: DV-ERC-*, DV-DRC-*, DV-SIM-*, DV-RTL-*. If several versions have the same test, the newest one gets the result
 #
 # Results are in result/<BOARD_ID>/hw/<HW_ID>/, so the versions can be compared. Never change an old version: add a new one.
-# A real board names all designs in it with hw_ids in devices.toml, so its tests belong to these designs.
+# A real board names all designs in it with hw_ids in target_boards.toml, so its tests belong to these designs.
 
 [HW-PCB-FILTER-001]
 description = "Low-pass filter, the small example in mcp/pytest/test_tools/pcb/filter"

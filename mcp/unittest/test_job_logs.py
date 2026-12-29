@@ -57,7 +57,7 @@ def test_only_files_of_the_job(job):
 
 
 def test_the_agent_reads_a_log(connect, job, tmp_path):
-    config = tmp_path / "devices.toml"
+    config = tmp_path / "target_boards.toml"
     config.write_text(f'result_dir = "{tmp_path}/result"\n{config.read_text()}')
     async def scenario():
         async with connect("claude") as client:

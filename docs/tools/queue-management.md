@@ -123,7 +123,7 @@ flowchart LR
     subgraph ENTRY["ONE ENTRY OF THE QUEUE"]
         R["RUN_ID <br/> which job"]
         I["IDs <br/> PL, CI, CD, CT, BD: <br/> what it runs, and where"]
-        C["Channels <br/> IF-, CI-, CD-: <br/> what it needs"]
+        C["Channels <br/> IF-: <br/> what it needs"]
     end
     U["Phase: busy <br/> which RUN_ID has <br/> which channel"]
     T["Time estimate <br/> of each job"]
@@ -151,7 +151,7 @@ An AI agent reads it as `queue` in the entry `Main MCP` of `get_mcp_status`. The
 | **`place`** | Its place in the line. 1 is the next one | `2` |
 | **`run_id`** | The **[`RUN_ID`](mcp-id-channel-management.md#run_id-from-the-start-to-the-result)** of the job. It is empty for a command or an agent that has not started a run yet | `20260115-100006-PL-ESP32-Check` |
 | **`ids`** | **All [IDs](mcp-id-channel-management.md#id-definitions) that it will use**: the `PIPELINE_ID`, `CI_ID`, `CD_ID`, or `CT_ID`, and the `BOARD_ID` | `PL-ESP32-Full`, `CI-ESP32-001`, `CD-ESP32-001`, `BD-ESP32` |
-| **`channels`** | **All [channels](sub-mcp.md#status-channel-and-phase) that it needs**, also those that are free now. How their names are made: [rules](mcp-id-channel-management.md#channel-naming) | `IF-TA-UART-ESP32-0403:6010-B` |
+| **`channels`** | **All [channels](sub-mcp.md#status-channel-and-phase) that it needs**, also those that are free now. A `CI_ID` needs none; a `CD_ID` and a `CT_ID` need those of their board and instruments. How their names are made: [rules](mcp-id-channel-management.md#channel-naming) | `IF-TA-UART-ESP32-0403:6010-B` |
 | **`waits_for`** | The channels that are in use, each with the `RUN_ID` that has it | `IF-TA-UART-ESP32-0403:6010-B, used by RUN_ID 20260115-100000-PL-ESP32-Full` |
 | `behind` | The jobs before it in the line that need one of its channels | `1. claude: PL-ESP32` |
 | `job` | Who asks, and for what | `codex: PL-ESP32-Check` |

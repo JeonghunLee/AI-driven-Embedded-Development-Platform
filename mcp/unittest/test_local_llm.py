@@ -52,7 +52,7 @@ def ollama(tmp_path, connect):
 
     server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
     threading.Thread(target=server.serve_forever, daemon=True).start()
-    with (tmp_path / "devices.toml").open("a") as config:
+    with (tmp_path / "target_boards.toml").open("a") as config:
         config.write(
             f'\n[local_llm]\nurl = "http://127.0.0.1:{server.server_port}/"\nmodel = "small:1b"\n'
             "context_tokens = 1024\ntimeout_seconds = 2\n"
@@ -95,7 +95,7 @@ def test_model_is_configurable(connect, ollama, tmp_path):
 
 def test_configuration_change_applies_to_the_next_call(connect, ollama, tmp_path):
     async def scenario():
-        config = tmp_path / "devices.toml"
+        config = tmp_path / "target_boards.toml"
         async with connect("claude") as client:
             await client.call_tool(*ask(text="x"))
             config.write_text(config.read_text().replace("small:1b", "big:7b"))
@@ -161,7 +161,7 @@ def test_agent_works_while_the_local_llm_is_busy(connect, ollama):
 
 
 def test_parallel_jobs(connect, ollama, tmp_path):
-    config = tmp_path / "devices.toml"
+    config = tmp_path / "target_boards.toml"
     config.write_text(config.read_text() + "parallel_jobs = 2\n")
 
     async def scenario():
@@ -181,7 +181,7 @@ def test_write_file(connect, ollama, tmp_path):
     worktree = tmp_path / "project-ollama"
     (worktree / ".git").mkdir(parents=True)
     (worktree / "out").symlink_to(tmp_path)
-    config = tmp_path / "devices.toml"
+    config = tmp_path / "target_boards.toml"
 
     def write(name):
         return ask(text="x", output_file=str(worktree / name))
@@ -240,7 +240,7 @@ def test_errors(connect, ollama, tmp_path):
     ],
 )
 def test_bad_configuration(connect, tmp_path, settings, message):
-    with (tmp_path / "devices.toml").open("a") as config:
+    with (tmp_path / "target_boards.toml").open("a") as config:
         config.write("\n" + settings)
     [result] = run(connect, ("get_local_llm", {}))
     assert result.is_error and message in result.content[0].text

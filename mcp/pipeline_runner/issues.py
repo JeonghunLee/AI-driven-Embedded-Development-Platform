@@ -24,6 +24,7 @@ from datetime import datetime, timedelta
 from mcp.server.mcpserver.exceptions import ToolError
 
 from main_mcp.config import (
+    DEVICE_NAME,
     CD_ID,
     CI_ID,
     FIXTURE_MODES,
@@ -32,6 +33,8 @@ from main_mcp.config import (
     PipelineConfig,
     has_db_branch,
     id_name,
+    load_config,
+    select_board,
     short_name,
     load_db_branch_config,
     load_issues_config,
@@ -56,7 +59,7 @@ from pipeline_runner import db_branch, github
 from pipeline_runner.bugs import BUG_ID, PATCH_ID, Bug, Patch, Records
 from pipeline_runner.issue_form import PREFIXES, describe
 from pipeline_runner.pipeline import PipelineReport
-from pipeline_runner.result_folders import find_job
+from pipeline_runner.result_folders import board_of_result, find_job
 from pipeline_runner.results import ResultFolder, ci_cd_results, ci_cd_table, environment_table, failed_steps, redact, result_table
 from pipeline_runner.run_environment import describe_environment
 from pipeline_runner.test_results import summary_table
@@ -69,6 +72,7 @@ AGENT = "issue-runner"
 REPEAT, RUNNING, PASSED, NEEDS_AGENT, ERROR = "test:start", "test:running", "test:passed", "test:failed", "test:error"
 PIPELINE_PREFIX, TEST_PREFIX, MODE_PREFIX, REPEAT_PREFIX = "PIPELINE_ID:", "CT_ID:", "mode:", "repeat:"
 CI_PREFIX, CD_PREFIX, COMMIT_PREFIX = "CI_ID:", "CD_ID:", "commit:"
+BOARD_PREFIX = "BOARD_ID:"  # the board of a CT_ID; without it, NoBoard. A pipeline and a design already have theirs
 HW_PREFIX, PATCH_PREFIX, BUG_PREFIX = "HW_ID:", "PATCH_ID:", "BUG_ID:"
 KINDS = {"a pipeline": (PIPELINE_PREFIX,), "a test": (TEST_PREFIX,), "a CI_ID or CD_ID": (CI_PREFIX, CD_PREFIX, COMMIT_PREFIX), "a design": (HW_PREFIX,), "a patch or bug": (PATCH_PREFIX, BUG_PREFIX)}
 SERVER_PREFIX = "server:"  # without it, any server can take the issue
@@ -205,8 +209,9 @@ def tell_waiting(config: IssuesConfig, number: int, wanted: set[str], reason: st
         for client in dict.fromkeys(claim.client for claim in busy):  # one job can use several things
             own = [claim for claim in busy if claim.client == client]
             names = [f"`{name}`" for name in (claim.resource for claim in own) if "/" not in name]
-            names += [f"the source folder `{claim.resource.rpartition('/')[2]}`" for claim in own if claim.resource.startswith("project/")]
+            names += [f"the source folder `{claim.resource.partition('#')[0].rpartition('/')[2]}`" for claim in own if claim.resource.startswith("project/")]
             names += [f"the tool `{claim.resource.removeprefix('tool/')}`" for claim in own if claim.resource.startswith("tool/")]
+            names += [f"`{claim.resource.removeprefix('id/')}`" for claim in own if claim.resource.startswith("id/")]
             claim, what = own[0], ", ".join(names) or "the same request, which runs already"
             who, left = user_of(claims, claim)
             rows += [("Waiting for", what), ("Used by", who), ("In use since", _time(datetime.fromisoformat(claim.since).astimezone())), ("Time left", left)]
@@ -333,6 +338,10 @@ def select_pipeline(config: IssuesConfig, labels: set[str]) -> PipelineConfig:
     )
     if len(tests) > 1 or len(modes) > 1:
         raise ToolError(f"The issue can have only one label {TEST_PREFIX}<CT_ID> and one {MODE_PREFIX}<mock or hil>.")
+    boards = [label.removeprefix(BOARD_PREFIX) for label in labels if label.startswith(BOARD_PREFIX)]
+    if len(boards) > 1 or not all(DEVICE_NAME.fullmatch(name) for name in boards):
+        raise ToolError(f"The issue can have only one label {BOARD_PREFIX}<BOARD_ID>, with a name such as BD-ESP32 or NoBoard.")
+    board = boards[0] if boards else None  # without it: NoBoard for a CT_ID, and for all others the board that they already have
     if [name for name in tests if name.startswith("DV-")]:
         raise ToolError(f"For the checks of a hardware design, use the form HW Request, which gives the label {HW_PREFIX}<HW_ID>.")
     if modes and modes[0] not in FIXTURE_MODES:
@@ -345,19 +354,28 @@ def select_pipeline(config: IssuesConfig, labels: set[str]) -> PipelineConfig:
         asked = [kind for kind, prefixes in KINDS.items() if any(label.startswith(prefixes) for label in labels)]
         if len(special) > 1 or len(asked) > 1 or modes:
             raise ToolError(f"An issue asks for one thing: {', '.join(KINDS)}. A design, a patch, and a bug have their own tests and their own mode.")
-        return load_design(special[0].removeprefix(HW_PREFIX)) if special[0].startswith(HW_PREFIX) else select_retest(config, special[0])
+        if special[0].startswith(HW_PREFIX):
+            return load_design(special[0].removeprefix(HW_PREFIX))
+        again = select_retest(config, special[0])
+        if board and board != again.board:
+            raise ToolError(f"The bug was found on {again.board}, so it is tested there again, and not on {board}. Remove the label {BOARD_PREFIX}<BOARD_ID>.")
+        return again
     if ids := [label for label in labels if label.startswith((CI_PREFIX, CD_PREFIX, COMMIT_PREFIX))]:
         if names or tests or modes:
             raise ToolError("An issue has either a CI_ID, a CD_ID, or both, or a CT_ID, or a PIPELINE_ID. For other combinations, use a pipeline.")
-        return select_id(config, ids)
+        return select_board(select_id(config, ids), board)
     if not names and tests:  # only tests: a single job, which needs no pipeline
-        return load_tests(tests[0], modes[0] if modes else "mock")
+        return load_tests(tests[0], modes[0] if modes else "mock", board)
     if len(names) != 1:
         raise ToolError(f"The issue needs one label {TEST_PREFIX}<CT_ID> for a test, or {PIPELINE_PREFIX}<name> for a pipeline.")
     pipelines, _ = load_pipelines()
     if names[0] not in (*config.pipelines, *DESIGN_PIPELINES) or names[0] not in pipelines:
         raise ToolError(f"The pipeline of this issue is not enabled for issues. {ENABLE}")
     pipeline = select_test(load_pipeline(names[0]), None, modes[0] if modes else None)
+    other = select_board(pipeline, board)
+    if other.device != pipeline.device and uses_hardware(other) and not config.hil:  # the owner has enabled it only with its own board
+        raise ToolError("Real boards are not enabled for issues on this server.")
+    pipeline = other
     return select_worktree(pipeline, config.worktree or None if "{worktree}" in str(pipeline.directory) else None)
 
 
@@ -382,9 +400,11 @@ def select_retest(config: IssuesConfig, label: str) -> PipelineConfig:
         name = json.loads((find_job(load_result_dir(), bug.run_id) / "report.json").read_text(encoding="utf-8"))["pipeline"]
     except (ToolError, OSError, ValueError, KeyError, TypeError):
         name = TEST_JOB  # somebody has deleted the old job
+    board = board_of_result(load_result_dir(), bug.run_id).partition("/")[0]  # the same board again, and never another one
+    known = board in load_config().devices
     if name == TEST_JOB:
-        return load_chosen_tests(bug.test_ids, bug.mode)
-    return select_pipeline(config, {f"{PIPELINE_PREFIX}{name}"})  # with the build: so the answer shows which one was tested
+        return load_chosen_tests(bug.test_ids, bug.mode, board if known else None)
+    return select_pipeline(config, {f"{PIPELINE_PREFIX}{name}", *([f"{BOARD_PREFIX}{board}"] if known else [])})  # with the build: so the answer shows which one was tested
 
 
 def describe_request(labels: set[str], tests: dict[str, dict], run_id: str) -> list[str]:

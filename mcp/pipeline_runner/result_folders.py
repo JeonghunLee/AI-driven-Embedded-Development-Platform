@@ -1,7 +1,7 @@
 """Where results are kept: <results>/<BOARD_ID>/<RUN_ID>/, and next to the jobs what they share.
 
-A BOARD_ID is a name of devices.toml. builds/, bugs/, patches/, captures/, reports/, reviews/, and drafts/ belong to
-the board as well. Work without a board is in no-board/. The checks of a design are below the board that it belongs to,
+A BOARD_ID is a name of target_boards.toml. builds/, bugs/, patches/, captures/, reports/, reviews/, and drafts/ belong to
+the board as well. Work without a board is in NoBoard/. The checks of a design are below the board that it belongs to,
 in <BOARD_ID>/hw/<HW_ID>/<RUN_ID>/, also if this board does not exist yet.
 """
 
@@ -12,9 +12,10 @@ from pathlib import Path
 
 from mcp.server.mcpserver.exceptions import ToolError
 
+from main_mcp.board_channels import NO_BOARD
 from main_mcp.config import PipelineConfig, is_board, load_config, load_hw_ids, load_ids
 
-NO_BOARD, HW = "no-board", "hw"
+HW = "hw"
 NO_HW = "no-hw"  # a calculation without a design
 ONLY_DESIGN = "(only its design)"  # no board was used; scripts/add_results.py knows it
 NOT_BUILT = "Not in a board yet"  # a design that nobody has built
@@ -33,12 +34,16 @@ def board_of(device: str) -> str:
 
 
 def board_of_build(ci_id: str) -> str:
-    """Return the board that gets the builds of a CI_ID, from the first CD_ID that uses it."""
+    """Return the board that gets the builds of a CI_ID: the first with it in ci_ids, or else that of the first CD_ID that uses it."""
+    if found := [name for name, entry in load_config().devices.items() if ci_id in entry.ci_ids]:
+        return found[0]
     return next((cd.board for cd in load_ids()[1].values() if cd.ci_id == ci_id), NO_BOARD)
 
 
 def board_of_job(config: PipelineConfig, instruments: list[str]) -> str:
     """Return the folder for a job. instruments are the other devices that it uses."""
+    if config.board_id:  # a test always names its board, or NoBoard
+        return config.board_id
     if config.device:
         return board_of(config.device)
     if config.kind == "CI":
@@ -75,7 +80,7 @@ def hw_of_tests(tests: set[str]) -> str:
 
 def board_of_designs(board: str, hw_ids: list[str]) -> str:
     """Return the tested board. If there was none, it is the board that these designs belong to, of which only the files were checked."""
-    if board not in ("none", "imitated (mock)"):
+    if board not in ("none", "imitated (mock)", "NoBoard"):
         return board
     designs = load_hw_ids()
     found = {designs[name]["board"] for name in hw_ids if designs.get(name, {}).get("board")}

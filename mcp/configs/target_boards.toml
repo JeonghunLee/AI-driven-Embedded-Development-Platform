@@ -1,0 +1,116 @@
+# Boards. The instruments are in test_equipments.<name>.toml.
+# scripts/install_server.py copies this file to ~/workspace/mcp/configs/, if there is none. Add your boards only there:
+# the file in the repository is public.
+# Remove the "#" in front of the lines that you need.
+
+####################################################################################################
+# Default: the settings that every board can have. All are optional: copy to a board only what is connected
+####################################################################################################
+# The values are examples. They can differ, so each board has its own below. What a board leaves out, it does not have;
+# only baudrate is then 115200.
+#
+# Connections:
+#   serial = "/dev/ttyUSB0"                           # UART with any chip: FTDI, CP210x, CH340. Better a name in /dev/serial/by-id/, which stays the same
+#   baudrate = 115200                                 # of serial; 115200 when it is left out
+#   openocd = "BD-A.cfg"                              # JTAG: flash, reset, registers, GDB. The file is in this folder
+#   esptool = "esp32s3"                               # instead of openocd: an ESP32 without JTAG, flash and reset through serial
+#   gdb = "localhost:3333"                            # instead of openocd: a GDB server that you start yourself, only for GDB
+#   ssh = "root@board.example"                        # a board with Linux; the login must work without a password
+#   console = "linux"                                 # Linux answers on serial, so its kernel is asked there first
+#   console_login = { user = "root", password_file = "~/.config/lnxdev-mcp/BD-A.password" }
+#                                                     # if the console asks for a login
+#   power = { supply = "psu-1", channel = 1, max_current = 0.5 }
+#                                                     # psu-1 is in test_equipments.power_supply.toml; above this current in ampere, it is switched off
+#   target = "qemu-esp32"                             # only a virtual board, instead of all above: qemu-mps2-an385, qemu-esp32, or qemu-arm64-linux
+#
+# IDs and channels have no default: each board names its own.
+#   ci_ids      its builds, from mcp/pipeline_runner/ci_cd_ids.toml
+#   cd_ids      what brings them onto this board; a CD_ID belongs to one board
+#   channels    openocd gives JTAG, serial gives UART, ssh gives MAC. Without the USB ID. Those of its instruments are in their files
+
+####################################################################################################
+# BD-ESP32: real board, JTAG and UART through an ESP-Prog
+####################################################################################################
+# An ESP32 at an ESP-Prog: JTAG on channel A, UART on channel B. "lnxdev-cli config" shows the name of the port.
+# [target.BD-ESP32]
+# description = "ESP32 at the ESP-Prog"
+# serial = "/dev/serial/by-id/usb-FTDI_...-if01-port0"
+# baudrate = 115200
+# openocd = "BD-ESP32.cfg"
+# equipments = ["test_equipments.ft2232.toml"]
+# ci_ids = ["CI-ESP32-001"]
+# cd_ids = ["CD-ESP32-001"]
+# channels = ["IF-TA-JTAG-ESP32", "IF-TA-UART-ESP32"]
+
+####################################################################################################
+# BD-ESP32-S3: real board, JTAG and UART through its own USB ports
+####################################################################################################
+# An ESP32-S3 with both USB ports connected. UART is "serial". USB is JTAG by default: the chip has the debug probe inside, so no
+# ESP-Prog is needed. lsusb then shows 303a:1001.
+# [target.BD-ESP32-S3]
+# description = "ESP32-S3-DevKitC-1"
+# serial = "/dev/serial/by-id/usb-..."
+# baudrate = 115200
+# openocd = "BD-ESP32-S3.cfg"
+# equipments = ["test_equipments.cp210x.toml"]   # the chip of the port UART. Add "test_equipments.wifi_sniffer.toml" to make it the Wi-Fi sniffer: that file changes the channels
+# ci_ids = ["CI-ESP32S3-001"]
+# cd_ids = ["CD-ESP32S3-001"]
+# channels = ["IF-TA-JTAG-ESP32-S3", "IF-TA-UART-ESP32-S3"]
+
+####################################################################################################
+# BD-Sim-1: virtual board, QEMU Cortex-M3
+####################################################################################################
+# A virtual board that needs no hardware. Requires qemu-system-arm.
+[target.BD-Sim-1]
+description = "QEMU Cortex-M3 board"
+target = "qemu-mps2-an385"
+equipments = []
+ci_ids = ["CI-HELLO-001"]
+cd_ids = ["CD-HELLO-001"]
+channels = ["IF-MO-UART-Sim-1"]
+
+####################################################################################################
+# BD-Sim-ESP32: virtual board, QEMU ESP32
+####################################################################################################
+# A virtual ESP32. Requires lnxdev-cli install esp-idf.
+# [target.BD-Sim-ESP32]
+# description = "QEMU ESP32"
+# target = "qemu-esp32"
+# equipments = ["test_equipments.mock.toml"]   # simulated instruments
+# ci_ids = ["CI-ESP32-002"]
+# cd_ids = ["CD-ESP32-002"]
+# channels = ["IF-MO-UART-Sim-ESP32"]
+# drive = { DIO0 = [0, 1] }      # levels that the digital pins give to the board, for DIO1 below
+
+# What the tests CT-BENCH-* measure on this board, and the channel that measures it; it must be one of its equipments. A test without a limit is left out
+# [limits.BD-Sim-ESP32]
+# voltage = { min = 3.2, max = 3.4, channel = "IF-MO-SUPPLY-MOCK" }   # volts
+# current = { max = 0.3, channel = "IF-MO-SUPPLY-MOCK" }              # ampere
+# D0_hertz = { min = 990, max = 1010, channel = "IF-MO-LOGIC-MOCK" }  # frequency of digital channel 0
+# D0_first_edge = { max = 0.3, channel = "IF-MO-LOGIC-MOCK" }         # seconds after power on
+# A0_max = { min = 3.2, max = 3.4, channel = "IF-MO-SCOPE-MOCK" }     # highest voltage of analog channel 0
+# DIO1 = { min = 1, max = 1, channel = "IF-MO-GPIO-MOCK" }            # level of pin DIO 1, after drive = { DIO0 = [0, 1] } of the board
+
+####################################################################################################
+# BD-Sim-Linux: virtual board, QEMU ARM64 with Linux
+####################################################################################################
+# A virtual ARM64 board with Linux. Requires: lnxdev-cli install linux-board
+# [target.BD-Sim-Linux]
+# description = "QEMU ARM64 board with Linux"
+# target = "qemu-arm64-linux"
+# equipments = []
+# ci_ids = []
+# cd_ids = []
+# channels = ["IF-MO-UART-Sim-Linux"]
+
+####################################################################################################
+# NoBoard: no board, only instruments
+####################################################################################################
+# No board: instruments that are connected to none, such as an Analog Discovery 2 that is tested alone. It has no BD- in front, because
+# it is no board: nothing is built for it or flashed. Add the files of more instruments to its equipments.
+# [target.NoBoard]
+# description = "Instruments without a board"
+# equipments = ["test_equipments.digilent.toml"]
+# ci_ids = []
+# cd_ids = []
+# channels = []                # all of them come from the files in equipments

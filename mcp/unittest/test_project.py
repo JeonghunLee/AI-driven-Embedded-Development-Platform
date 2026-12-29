@@ -115,7 +115,7 @@ def test_a_clone_gets_a_folder_next_to_the_others(folder, tmp_path, monkeypatch,
 
 
 def test_the_settings_of_several_projects(tmp_path, monkeypatch):
-    settings = tmp_path / "devices.toml"
+    settings = tmp_path / "target_boards.toml"
     monkeypatch.setenv("LNXDEV_MCP_CONFIG", str(settings))
 
     def write(default):

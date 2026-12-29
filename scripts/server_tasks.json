@@ -10,6 +10,25 @@
             "default": "PL-hello"
         },
         {
+            "id": "test",
+            "type": "promptString",
+            "description": "CT_ID, see CLI: List",
+            "default": "CT-UART-001"
+        },
+        {
+            "id": "mode",
+            "type": "pickString",
+            "description": "mock: without hardware; hil: with the real board",
+            "options": ["mock", "hil"],
+            "default": "mock"
+        },
+        {
+            "id": "board",
+            "type": "promptString",
+            "description": "BOARD_ID of the test, such as BD-ESP32; NoBoard without a board",
+            "default": "NoBoard"
+        },
+        {
             "id": "address",
             "type": "promptString",
             "description": "Address on GitHub, such as git@github.com:OWNER/REPOSITORY.git"
@@ -134,6 +153,14 @@
             "type": "process",
             "command": "${userHome}/.local/bin/lnxdev-cli",
             "args": ["run", "${input:id}", "--repeat", "${input:repeat}"],
+            "problemMatcher": []
+        },
+        {
+            // Every CT has a BOARD_ID. With hil it asks before it starts
+            "label": "CLI: Run CT",
+            "type": "process",
+            "command": "${userHome}/.local/bin/lnxdev-cli",
+            "args": ["run", "${input:test}", "--fixture-mode", "${input:mode}", "--board", "${input:board}", "--repeat", "${input:repeat}"],
             "problemMatcher": []
         },
         {

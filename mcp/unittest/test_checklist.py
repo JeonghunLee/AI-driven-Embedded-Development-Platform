@@ -245,7 +245,7 @@ def test_the_cross_compilers_of_each_project(monkeypatch, tmp_path):
     for program in (outside / "arm-gcc", tools / "gcc-13/bin/riscv-gcc", tools / "not-named"):
         program.write_text("#!/bin/sh\n")
         program.chmod(0o755)
-    settings = tmp_path / "devices.toml"
+    settings = tmp_path / "target_boards.toml"
     settings.write_text(f'pipelines_dir = "{workspace}/pipelines"\n[folders]\nworkspace = "{workspace}"\ntarget_projects = "{{workspace}}/target_projects"\nproject = "{{target_projects}}/hello"\nmcp = "{{workspace}}/mcp"\n')
     monkeypatch.setenv("LNXDEV_MCP_CONFIG", str(settings))
     for name, directory in (("PL-A", "{project}"), ("PL-B", "{target_projects}/board/app")):

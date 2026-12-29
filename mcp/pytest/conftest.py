@@ -20,6 +20,8 @@ import pytest
 import test_record
 from mcp.server.mcpserver.exceptions import ToolError
 
+from main_mcp.board_channels import NO_BOARD
+from main_mcp.config import why_not
 from pipeline_runner import direct_tests
 from sub_mcp.boards.known_tests import SINGLE, names_of, parts_of
 from sub_mcp.equipment.capture_vcd import Waves
@@ -61,11 +63,17 @@ class CTResultRecorder:
 
 def pytest_addoption(parser):
     parser.addoption("--fixture-mode", choices=MODES, help="instead of the mode in the ct marker")
+    parser.addoption("--board", metavar="BOARD_ID", help="the board of the tests, such as BD-ESP32 (default: that of the pipeline, or else NoBoard)")
     parser.addoption("--test-id", help="run only this TEST ID, or a group such as CT-UART-*; several with commas")
 
 
 def pytest_configure(config):
     config.addinivalue_line("markers", "ct(test_id, category, fixture_id, fixture_mode): test of a board. With a single part, name it instead of fixture_id, such as profiler=")
+    if board := config.getoption("--board"):
+        chosen = "" if board == NO_BOARD else board
+        if os.environ.get("DEVICE", chosen) != chosen:  # a run has reserved its own board, and no other one
+            raise pytest.UsageError(f"This run has reserved {os.environ['DEVICE'] or NO_BOARD}, so its tests cannot use {board}.")
+        os.environ["DEVICE"] = chosen
     config.stash[RESULTS], config.stash[LEFT_OUT] = [], []
     config.stash[STARTED] = (datetime.now().astimezone(), time.monotonic())
     registry.clear()
@@ -136,6 +144,17 @@ def pytest_collection_modifyitems(config, items):
             meta, mode = parts_of(marker.kwargs, registry, single_parts), _mode(item)
             if not meta["modes"][mode].get("enabled"):
                 raise pytest.UsageError(f"{item.nodeid}: {meta['fixture_id'] or marker.kwargs['test_id']} has no {mode} mode.")
+            if mode == "hil" and (reason := _not_here(marker.kwargs["test_id"])):
+                raise pytest.UsageError(f"{marker.kwargs['test_id']} cannot run: {reason}.")
+
+
+def _not_here(test_id: str) -> str:
+    """Return why the board does not fit this test, or "". Every CT has a board, and the settings know its channels."""
+    try:
+        board = os.environ.get("DEVICE") or NO_BOARD
+        return why_not(test_id, board, os.environ["EQUIPMENTS"].split(",") if "EQUIPMENTS" in os.environ else None)
+    except ToolError as exc:
+        return str(exc).rstrip(".")
 
 
 def _leave_out(config, items):
@@ -147,6 +166,8 @@ def _leave_out(config, items):
         kind = meta.get("instrument")
         if not meta["modes"]["hil"].get("enabled"):
             config.stash[LEFT_OUT].append(f"{marker['test_id']} has no hil mode yet")
+        elif reason := _not_here(marker["test_id"]):
+            config.stash[LEFT_OUT].append(f"{marker['test_id']}: {reason}")
         elif wiring := marker.get("wiring"):
             config.stash[LEFT_OUT].append(f"{marker['test_id']} needs wires: {wiring}")
         elif (function := meta.get("channel")) and (missing := _no_channel(function)):
@@ -231,7 +252,7 @@ def _output(report: pytest.TestReport) -> str:
 
 def _about(marker: dict, meta: dict, mode: str) -> list[str]:
     """Return what is tested, and with what."""
-    board = os.environ.get("DEVICE", "") or ("chosen by its instrument" if mode == "hil" and meta.get("board") else "")
+    board = os.environ.get("DEVICE") or NO_BOARD
     parts = [("Interfaces", meta["interfaces"]), ("Instruments", meta["equipments"]), ("Tools", meta.get("tools", []) + meta.get("profilers", [])), ("Fixture", [meta["fixture_id"]])]
     lines = [("What it checks", marker.get("description", "")), ("Board", board), *((name, ", ".join(filter(None, values))) for name, values in parts)]
     return [f"{name}: {value}" for name, value in lines if value]

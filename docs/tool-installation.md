@@ -112,7 +112,7 @@ Use the **Remote Tasks** in this order. The command in the last column does the 
 The second part of the list compares the settings in `mcp/configs` with what is really connected, and looks whether the [cross compilers](toolchains.md) of each project are there. It opens no device.
 
 !!! info "`BD-ESP32` is only an example"
-    Every board in your settings is checked in the same way. Its name is `BD-<name>`. You choose it in `mcp/configs/devices.toml`, see [where the name is set](workspace-structure.md#automate-a-board):
+    Every board in your settings is checked in the same way. Its name is `BD-<name>`. You choose it in `mcp/configs/target_boards.toml`, see [where the name is set](workspace-structure.md#automate-a-board):
 
     | Name | Meaning |
     |---|---|

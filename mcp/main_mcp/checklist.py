@@ -13,7 +13,7 @@ from pathlib import Path
 
 from mcp.server.mcpserver.exceptions import ToolError
 
-from main_mcp.config import LINUX, DeviceEntry, dockerfiles, load_config, load_local_llm_config, load_tools_dir, own_tools_path
+from main_mcp.config import LINUX, DeviceEntry, dockerfiles, load_config, load_local_llm_config, load_tools_dir, own_tools_path, target_dockers_dir
 
 OK, MISSING, NO_PERMISSION, NOT_NEEDED, NOT_POSSIBLE = "OK", "MISSING", "NO PERMISSION", "not needed", "not possible"
 TASK = 'the task "Remote Setup-2: Install Missing Tools" in VS Code Remote (Linux server), or lnxdev-cli config --check --install'
@@ -164,7 +164,8 @@ def _kicad_libraries() -> bool:
 
 def _dockerfile() -> bool:
     """Has a project a Dockerfile, so that it is best built in a container?"""
-    return bool(dockerfiles(load_tools_dir().parents[1] / "target_dockers"))
+    folder = target_dockers_dir()
+    return bool(folder and dockerfiles(folder))
 
 
 def _only_installed() -> bool:
@@ -262,7 +263,7 @@ ITEMS = [  # the groups have the names and the order of the menu of the document
 
 
 def _installed_anyway(item: Item) -> bool:
-    """Tell if a program is there although the settings do not need it, such as WaveForms before the device is in devices.toml."""
+    """Tell if a program is there although the settings do not need it, such as WaveForms before the device is in target_boards.toml."""
     try:
         return bool(item.find() if item.find else find(item.name))
     except (OSError, subprocess.TimeoutExpired):

@@ -1,6 +1,6 @@
 ---
 name: make-configs
-description: "How to make the settings files of the Linux development server in mcp/configs. Use it to connect a new board, debug probe, or instrument, or to set up the server: devices.toml, BD-<name>.cfg for OpenOCD, pytest.test_equipments.<name>.toml, and server.toml."
+description: "How to make the settings files of the Linux development server in mcp/configs. Use it to connect a new board, debug probe, or instrument, or to set up the server: target_boards.toml, BD-<name>.cfg for OpenOCD, test_equipments.<name>.toml, and server.toml."
 ---
 
 # Make the Settings Files
@@ -9,9 +9,9 @@ description: "How to make the settings files of the Linux development server in 
 
 | You want to | Make or change |
 | :--- | :--- |
-| Connect a board | [`devices.toml`](#1-a-board-devicestoml) |
+| Connect a board | [`target_boards.toml`](#1-a-board-target_boardstoml) |
 | Flash and debug it with JTAG or SWD | [`BD-<name>.cfg`](#2-a-debug-probe-bd-namecfg), for OpenOCD |
-| Connect an instrument or an adapter | [`pytest.test_equipments.<name>.toml`](#3-an-instrument-pytesttest_equipmentsnametoml) |
+| Connect an instrument or an adapter | [`test_equipments.<name>.toml`](#3-an-instrument-test_equipmentsnametoml) |
 | Set folders, the local LLM, patches, GitHub issues, or published results | [`server.toml`](#4-the-server-servertoml) |
 | Build, flash, and test automatically | Not here: `mcp/pipeline_runner/PL-<name>/`, see `mcp/pipeline_runner/README.md` |
 
@@ -56,41 +56,54 @@ A change applies to the next call. Only after a change of `lock_dir`, the Main M
 | :--- | :--- | :--- | :--- |
 | `Sim-Boards` | `BD-Sim-1`, `BD-Sim-ESP32`, `BD-Sim-Linux` | - | Needs none |
 | `BD-ESP32` | ESP32 with USB-UART and USB-JTAG | ESP-Prog (FT2232H) | Yes |
-| `Server-JH` | `BD-Sim-1`, `BD-Sim-ESP32`, `BD-ESP32`, `BD-ESP32-S3` | ESP-Prog, Analog Discovery 2, Wi-Fi sniffer | Yes |
+| `Server-JH` | `BD-Sim-1`, `BD-Sim-ESP32`, `BD-ESP32`, `BD-ESP32-S3`, `NoBoard` | ESP-Prog, Analog Discovery 2 (`NoBoard`), Wi-Fi sniffer | Yes |
 | `BD-Linux` | Board with Linux: UART, SSH, power | Power supply | No |
 | `BD-Bench` | Board that is measured | Power supply, multimeter, Digilent, Saleae | No |
 
 They are in `examples/`. For one of your own, make a folder there on the server.
 
-## 1. A board: `devices.toml`
+## 1. A board: `target_boards.toml`
 
 One table for each board. All connections are optional: write only what is really connected.
 
 ```toml
-[devices.BD-A]
+[target.BD-A]
 description = "Example target board"
 serial = "/dev/ttyUSB0"
 baudrate = 115200
 openocd = "BD-A.cfg"
-equipments = ["ft2232"]
+equipments = ["test_equipments.ft2232.toml:ft2232", "test_equipments.ft2232.toml:psu-1"]
 ssh = "root@board.example"
 console = "linux"
 power = { supply = "psu-1", channel = 1, max_current = 0.5 }
+ci_ids = []
+cd_ids = []
+channels = ["IF-TA-JTAG-A", "IF-TA-UART-A", "IF-TA-MAC-A"]
+
+[limits.BD-A]
+voltage = { min = 3.2, max = 3.4, channel = "IF-EQ-SUPPLY-PSU-1" }
 ```
+
+**Every CT and every pipeline has a `BOARD_ID`.** Without a board it is `NoBoard`: `[target.NoBoard]` has only `description` and
+`equipments`, the instruments that are connected to no board. An instrument is either there or at a board, never in both.
 
 | Setting | Meaning | How to find the value |
 | :--- | :--- | :--- |
-| `[devices.BD-<name>]` | The `BOARD_ID`. The `.cfg` file and the results use the same name, and its pipelines begin with `PL-<name>` | Choose the name after `BD-`, such as `BD-ESP32`; a virtual board is `BD-Sim-<name>` |
-| `serial`, `baudrate` | The UART | `lnxdev-cli config`. Prefer a name in `/dev/serial/by-id/`: it stays the same after connecting again |
+| `[target.BD-<name>]` | The `BOARD_ID`. The `.cfg` file and the results use the same name, and its pipelines begin with `PL-<name>` | Choose the name after `BD-`, such as `BD-ESP32`; a virtual board is `BD-Sim-<name>` |
+| `serial`, `baudrate` | The UART. `baudrate` is `115200` if you leave it out | `lnxdev-cli config`. Prefer a name in `/dev/serial/by-id/`: it stays the same after connecting again |
 | `openocd` | File for the debug probe, in this folder | [Make it](#2-a-debug-probe-bd-namecfg) |
 | `esptool` | The chip of an ESP32 without a debug probe: flash and reset go through `serial` | `esp32`, `esp32s2`, or `esp32s3`; not together with `openocd` |
-| `equipments` | Adapters and instruments that the board is connected through. They are locked together with it | Their names in `[equipment.<name>]` |
+| `equipments` | Adapters and instruments that are connected to the board. They are locked together with it | The names of their files, such as `"test_equipments.ft2232.toml"`; with `:<name>` behind it if the file has several |
+| `ci_ids`, `cd_ids` | The builds of the board, and what brings them onto it. A `CD_ID` belongs to one board | `mcp/pipeline_runner/ci_cd_ids.toml` |
+| `channels` | The channels of the board itself, without the USB ID | `openocd` gives `IF-TA-JTAG-<name>`, `serial` gives `IF-TA-UART-<name>`, `ssh` gives `IF-TA-MAC-<name>`, and `target` gives `IF-MO-UART-<name>`, each without `BD-` |
+| `[limits.BD-<name>]` | What `CT-BENCH-*` measures. `channel` names what measures it, one of the instruments of the board | Ask the user for the values |
 | `ssh` | A board with Linux. The login must work without a password | Ask the user |
 | `console` | `"linux"`, if a shell of Linux answers on `serial` | - |
 | `power` | The supply, its channel, and the current in ampere above which it is switched off | Ask the user |
+| `gdb` | A GDB server that is running already, such as `localhost:3333`; not together with `openocd` | Ask the user |
 | `target` | Only for a virtual board, instead of all connections | `qemu-mps2-an385`, `qemu-esp32`, or `qemu-arm64-linux` |
 
-The file has comments for more settings, such as `hw_ids`, `console_login`, and `limits`.
+The file has comments for more settings, such as `hw_ids`, `console_login`, and `drive`. A name has only letters, digits, `.`, `_`, and `-`.
 
 ## 2. A debug probe: `BD-<name>.cfg`
 
@@ -101,20 +114,24 @@ The file has comments for more settings, such as `hw_ids`, `console_login`, and 
    `source [find interface/<probe>.cfg]`.
 3. Change the processor: `source [find target/<chip>.cfg]`. The files are in the folder of OpenOCD.
 4. Start with a slow `adapter speed`, such as 1000 kHz, and raise it later.
-5. Name the file in `devices.toml`: `openocd = "BD-<name>.cfg"`.
+5. Name the file in `target_boards.toml`: `openocd = "BD-<name>.cfg"`.
 
-## 3. An instrument: `pytest.test_equipments.<name>.toml`
+## 3. An instrument: `test_equipments.<name>.toml`
 
-The name of the file is the path of its tests, with dots: `pytest.test_equipments.saleae.toml` belongs to
+The name of the file is the path of its tests, with dots: `test_equipments.saleae.toml` belongs to
 `mcp/pytest/test_equipments/saleae/`. For another kind of instrument, add a file with its name; it is found by itself.
 
 | Instrument | File | It needs |
 | :--- | :--- | :--- |
-| FTDI adapter | `pytest.test_equipments.ftdi.toml` | `usb_id`, and `channels` |
-| Digilent, such as the Analog Discovery 2 | `pytest.test_equipments.digilent.toml` | `digilent = "auto"` |
-| Saleae logic analyzer | `pytest.test_equipments.saleae.toml` | `usb_id`; `logic2` to record |
-| Power supply or multimeter with SCPI | `pytest.test_equipments.power_supply.toml` | `scpi`; `query` for a multimeter |
-| Wi-Fi sniffer (ESP32-S3) | `pytest.test_equipments.wifi_sniffer.toml` | `usb_id` |
+| FTDI adapter | `test_equipments.ft2232.toml` | `usb_id`, and `channels` |
+| Digilent, such as the Analog Discovery 2 | `test_equipments.digilent.toml` | `digilent = "auto"` |
+| Saleae logic analyzer | `test_equipments.saleae.toml` | `usb_id`; `logic2` to record. Also `sample_rate`, `analog_sample_rate`, and `capture_seconds` |
+| Power supply or multimeter with SCPI | `test_equipments.power_supply.toml` | `scpi`; `query` for a multimeter |
+| Wi-Fi sniffer (ESP32-S3) | `test_equipments.wifi_sniffer.toml` | `usb_id` |
+| Simulated instruments, only for a virtual board | `test_equipments.mock.toml` | `mock = true` |
+
+Each kind of chip has a file of its own: `test_equipments.ft2232.toml`, `test_equipments.ft4232.toml`, `test_equipments.ft232h.toml`, and
+`test_equipments.cp210x.toml`. A multimeter has `test_equipments.multimeter.toml`.
 
 `lnxdev-cli config` writes all that a channel of the chip can do. Change it to what is wired: exactly one of `uart`, `jtag`, `spi`,
 `i2c`, `mdio`, `gpio`, and `fifo`. For a board this is also the permission to use the pins of the channel, so ask the user first.
@@ -132,10 +149,27 @@ B = ["uart"]
 [equipment.ft2232.input_only_pins]
 ADBUS2 = "The TDO buffer of the ESP-Prog drives this pin"
 
+[equipment.ft2232.board_changes]
+add_channels = []
+
 [equipment.psu-1]
 description = "Power supply of BD-A"
 scpi = "psu.example:5025"
+
+[equipment.psu-1.board_changes]
+add_channels = ["IF-EQ-SUPPLY-PSU-1"]
 ```
+
+- `board_changes` says what changes for a board with this instrument. The board itself keeps its default settings:
+
+  | Setting | Meaning |
+  | :--- | :--- |
+  | `add_channels` | What the instrument can do, such as `"IF-EQ-LOGIC-DIGILENT-{usb}"`. The server writes the USB ID for `{usb}`. A simulated one begins with `IF-MO-` |
+  | `remove_channels` | Channels of the board that it no longer has, such as the JTAG of an ESP32-S3 whose USB port is the Wi-Fi sniffer |
+  | `only_ct` | The only tests that this firmware can run, such as `["CT-SNIFFER-*"]` |
+  | `esptool` | Flash and reset with this chip through `serial`, instead of `openocd` |
+
+- **JTAG and UART of a board are never in `add_channels`.** They are channels of the board.
 
 - `usb_id` is `vendor:product`, as `lsusb` shows it. Only if several instruments have the same one, add `serial_number`.
 - **`allow_outputs` stays away.** With `true`, tests drive pins and supplies. Only the user decides this, after a look at

@@ -92,7 +92,7 @@ flowchart LR
     P["PL-ESP32-Full <br/> names its channels"] --> M["MAIN MCP <br/> phase of each: <br/> idle?"]
     M -->|"no: wait"| M
     subgraph RUN["Its board: IF-TA-UART and IF-TA-JTAG are busy from the start to the end"]
-        B["CI <br/> CI-ESP32-001 <br/> busy"] --> D["CD <br/> CD-ESP32-001 <br/> busy"] --> T["CT <br/> tests"]
+        B["CI <br/> CI-ESP32-001"] --> D["CD <br/> CD-ESP32-001"] --> T["CT <br/> tests"]
     end
     M ==>|"yes: start"| B
     T --> E["All idle <br/> the next job starts"]
@@ -112,8 +112,6 @@ flowchart LR
 |---|---|
 | **Before the start** | Is one of them `busy`, the pipeline waits in line, and starts by itself |
 | **From the start to the end** | Those of its board and instruments are `busy`: `IF-TA-*`, `IF-EQ-*`, `IF-MO-*` |
-| Only in the build step | Its `CI_ID` is `busy` |
-| Only in the flash step | Its `CD_ID` is `busy` |
 | A cable is gone | `missing`, with the place where it was. **Before the start, the pipeline then gets an [error](main-mcp.md#errors-before-the-start)** and does not begin |
 | **At the end** | All are `idle`; one whose cable is gone stays `missing` |
 
@@ -122,20 +120,21 @@ See the channels of all pipelines before you start one:
 ```console
 $ lnxdev-cli list
 PL-ESP32-Full: HIL BD-ESP32, in ~/workspace/target_projects/hello
-  channels: CI-ESP32-001, CD-ESP32-001, IF-TA-JTAG-ESP32-0403:6010-A, IF-TA-UART-ESP32-0403:6010-B
+  channels: IF-TA-JTAG-ESP32-0403:6010-A, IF-TA-UART-ESP32-0403:6010-B
 PL-Sim-Linux: MOCK BD-Sim-Linux, in ~/workspace/target_projects/linux-arm64
   channels: IF-MO-UART-Sim-Linux
 ```
 
-!!! warning "One common channel is enough: the second pipeline waits"
-    Two pipelines run at the same time **only when they have no channel in common**. Otherwise the second one waits in line, and starts by itself when the first one has ended.
+!!! warning "One common channel or build folder is enough: the second pipeline waits"
+    Two pipelines run at the same time **only when they have no channel, no `CI_ID` or `CD_ID`, and no build folder in common**. A CI has [no channel](sub-mcp.md#status-channel-and-phase); a CD needs those of its board. Otherwise the second one waits in line, and starts by itself when the first one has ended.
 
     | Two pipelines | In common | At the same time? |
     |---|---|---|
     | `PL-ESP32-Full` and `PL-Sim-Linux` | Nothing | **Yes** |
     | `PL-ESP32-Full` and `PL-ESP32-Check` | `IF-TA-UART-ESP32-…`, `IF-TA-JTAG-ESP32-…` | **No**, the second waits |
     | `PL-hello` and `PL-UART-Stress` | `IF-MO-UART-Sim-1` | **No**, a virtual board is a board too |
-    | Two that build in the same source folder, such as the same `CI_ID` | The source folder | **No**, until the first has kept its build or has ended |
+    | Two with different `CI_ID`s of one source, each with its own [`build_folder`](../pipeline/ci-cd-ct.md#define-a-ci_id) | Nothing | **Yes** |
+    | Two with the same `CI_ID`, or without `build_folder` in the same source | The `CI_ID` or the source | **No**, until the first has kept its build or has ended |
 
 An agent reads the same in `channels` of `get_pipelines`, and the report of each run has them in its table **Environment**.
 
@@ -321,7 +320,7 @@ step hot-spots --profile 3
 | `directory` | Yes | Where the script starts |
 | `timeout_seconds` | Yes | Limit of the whole script, 3600 by default |
 | `sec_run_interval` | Yes | [Run interval](../pytest-framework.md#speed-of-the-repetition): time between two runs when the pipeline is repeated, 0 to 600. 0 by default, as fast as possible |
-| `device` | No | The board under test. `delegate_work` locks it; before `run_pipeline`, the agent locks it |
+| **`device`** | No | The `BOARD_ID` of the pipeline, or `"NoBoard"`. Every pipeline has one. `delegate_work` locks the board; before `run_pipeline`, the agent locks it |
 | `boards` | No | Other boards that the same firmware is meant for, such as `["BD-B"]`. `-b BD-B` chooses one. Only list boards with the same chip and the same wiring |
 | `firmware` | No | ELF file for `step flash` and for the symbols of GDB |
 | `uses` | No | Instruments that the script uses besides the power supply of the board; the run locks them |
@@ -514,9 +513,9 @@ step echo --pause 5 --send "#" --expect "#"      # starts 5 seconds after boot h
 !!! tip "Pause or text?"
     When the board prints something, wait for it with `--expect`: that is as fast as the board and never too short. Use a pause only when there is nothing to wait for.
 
-#### Steps in devices.toml
+#### Steps in target_boards.toml
 
-The older format, with all steps in `[pipelines.PL-<name>]` of `devices.toml`, still works. The examples in the rest of this page use it.
+The older format, with all steps in `[pipelines.PL-<name>]` of `target_boards.toml`, still works. The examples in the rest of this page use it.
 
 ```toml
 [pipelines.PL-smoke]
@@ -538,7 +537,7 @@ test = { boot = { expect = "tick" } }
 
 | Step | Stage | Passes when |
 |---|---|---|
-| `command` | Any | The command exits with 0. It can use the [names of folders](../workspace-structure.md#folder-names), such as `{mcp}/pytest` |
+| `command` | Any | The command exits with 0. It can use the [names of folders](../specification/configuration.md#folder-names), such as `{mcp}/pytest` |
 | `expect` | Test | The text appears on the UART |
 | `send` with `expect` | Test | The text appears after sending |
 | **`uart_command`**, optionally with `expect` | Test, check | The command on the console of the board exits with 0 and its output contains the text |
@@ -563,7 +562,7 @@ A `command`, `uart_command`, `ssh_command`, or `power` step can also check numbe
 
 <br/>
 
-Pipelines differ in what is connected to the board. Describe it once in `devices.toml`; the pipelines then use it.
+Pipelines differ in what is connected to the board. Describe it once in `target_boards.toml`; the pipelines then use it.
 
 #### Test Interface
 
@@ -601,26 +600,26 @@ link = { ssh_command = ["ethtool", "eth0"], expect = "Link detected: yes" }
 | Connection | Setting | Steps |
 |---|---|---|
 | **Power supply with SCPI** | `scpi = "psu.example:5025"` or a serial port such as `"/dev/ttyUSB1"`; the board gets `power` | `power` |
-| Digilent, Saleae, multimeter | An own entry in `pytest.test_equipments.<name>.toml` | **`measure`** with `values` |
+| Digilent, Saleae, multimeter | An own entry in `test_equipments.<name>.toml` | **`measure`** with `values` |
 | Any other instrument | The same, for its lock | `command` with your script, `uses`, and `values` |
 
 ```toml
-# pytest.test_equipments.power_supply.toml
+# test_equipments.power_supply.toml
 [equipment.psu-1]
 description = "Power supply"
 scpi = "psu.example:5025"
 ```
 
 ```toml
-# pytest.test_equipments.digilent.toml
+# test_equipments.digilent.toml
 [equipment.digilent]
 description = "Digilent oscilloscope and logic analyzer"
 digilent = "auto"
 ```
 
 ```toml
-# devices.toml
-[devices.BD-A]
+# target_boards.toml
+[target.BD-A]
 serial = "/dev/ttyUSB0"
 openocd = "BD-A.cfg"
 power = { supply = "psu-1", channel = 1, max_current = 0.5 }

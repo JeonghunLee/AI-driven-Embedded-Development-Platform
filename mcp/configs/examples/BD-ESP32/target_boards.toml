@@ -1,0 +1,16 @@
+# Example "BD-ESP32": a real ESP32 with USB-UART and USB-JTAG
+# Take it with: lnxdev-cli config --example BD-ESP32 --write
+
+####################################################################################################
+# BD-ESP32: real board, JTAG and UART through an ESP-Prog
+####################################################################################################
+[target.BD-ESP32]
+# JTAG on channel A of the ESP-Prog, UART on channel B. BD-ESP32.cfg is already in mcp/configs
+description = "ESP32 at the ESP-Prog"
+serial = "/dev/ttyUSB1"
+baudrate = 115200
+openocd = "BD-ESP32.cfg"
+equipments = ["test_equipments.ft2232.toml"]
+ci_ids = ["CI-ESP32-001"]
+cd_ids = ["CD-ESP32-001"]
+channels = ["IF-TA-JTAG-ESP32", "IF-TA-UART-ESP32"]

@@ -14,7 +14,7 @@ lnxdev-cli run PL-PCB-AM62A7
 
 ## Steps
 
-Board: `BD-AM62A7`, the EVM of TI, only as files (`HW-PCB-AM62A7-001`, and the own `HW-PCB-AM62A7-CUSTOM-001`). No board is needed. One after another; a step that fails ends the run.
+Board: `BD-AM62A7`, the EVM of TI, only as files (`HW-PCB-AM62A7-001`, and the own `HW-PCB-AM62A7-CUSTOM-001`). The `BOARD_ID` of the run is `NoBoard`. No board is needed. One after another; a step that fails ends the run.
 
 | Step | What it does | ID |
 |---|---|---|

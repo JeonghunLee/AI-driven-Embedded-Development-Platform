@@ -210,9 +210,9 @@ Then open **VS Code Remote (Linux server)**, a second window, with **Remote-SSH:
 | You want to use | Also needed |
 |---|---|
 | `PL-hello`, and tests with `mock` | Nothing more |
-| A real ESP32 | The [ESP32 tools](tools/esp32.md#tools), and the board in `devices.toml` |
+| A real ESP32 | The [ESP32 tools](tools/esp32.md#tools), and the board in `target_boards.toml` |
 | Builds in Docker | Docker, see [Docker Images](github-docker-setup.md#docker-images) |
-| An instrument, such as the Analog Discovery 2 | Its programs, and its file `pytest.test_equipments.<name>.toml` |
+| An instrument, such as the Analog Discovery 2 | Its programs, and its file `test_equipments.<name>.toml` |
 | **Tests from GitHub issues** | The GitHub MCP, a [token](github-docker-setup.md#github-token), and `[issues]` in `server.toml`, see [GitHub and Docker Setup](github-docker-setup.md) |
 | Results on the public site | `[db_branch]` in `server.toml`, see [Result Site](github-docker-setup.md#result-site) |
 
@@ -263,15 +263,25 @@ The same installation in a terminal, without VS Code. You clone this repository 
         python3 scripts/install_server.py --local
         ```
 
-4. Describe your boards on the server in `~/workspace/mcp/configs/devices.toml`, see [Device Locks](tools/device-locks.md#register-devices). A virtual board and the pipeline `PL-hello` are already there. For an ESP32, a board with Linux, or a bench, start with the [example settings](workspace-structure.md#example-settings). For a server that had settings before, take its [saved settings](tests/all-servers.md#saved-settings).
+4. Describe your boards on the server in `~/workspace/mcp/configs/target_boards.toml`, see [Device Locks](tools/device-locks.md#register-devices). A virtual board and the pipeline `PL-hello` are already there. For an ESP32, a board with Linux, or a bench, start with the [example settings](workspace-structure.md#example-settings). For a server that had settings before, take its [saved settings](tests/all-servers.md#saved-settings).
 
 | The script | On the server |
 |---|---|
 | Installs the server | In `~/.local/share/lnxdev-mcp`, with its commands in `~/.local/bin` |
 | Creates the workspace | With the example firmware `hello` and `esp32` in `target_projects/`, and the files of `mcp/` in this repository. An update replaces only files that nobody has changed on the server |
 | Writes `.vscode/` of the workspace | Four files: the [tasks](vs-code-tasks.md#remote-tasks), the [Testing view](vs-code-tasks.md#tests-in-the-testing-view), [Run and Debug](vs-code-tasks.md#run-and-debug), and the [extensions](vs-code-debugging.md#extensions). A file that you have changed is kept |
-| Creates `devices.toml` and `server.toml` | Only if there is no `devices.toml`; `~/.config/lnxdev-mcp/devices.toml` is a link to it. If you have deleted the workspace, both are made again |
+| Creates `target_boards.toml` and `server.toml` | Only if there is no `target_boards.toml`; `~/.config/lnxdev-mcp/target_boards.toml` is a link to it. If you have deleted the workspace, both are made again |
 | **Starts the Main MCP** | As the service `lnxdev-main_mcp` of your account; `systemd` restarts it when it is dead. With `--no-service` it is not started |
+
+??? note "Settings from before 0.26.0"
+    An update gives the files in `mcp/configs/` their new names by itself, and keeps your values:
+
+    | Before | Since 0.26.0 |
+    |---|---|
+    | `devices.toml`, `[devices.BD-A]`, `[devices.BD-A.limits]` | `target_boards.toml`, `[target.BD-A]`, `[limits.BD-A]` |
+    | `pytest.test_equipments.<name>.toml` | `test_equipments.<name>.toml`, one file for each FTDI chip |
+
+    The old `devices.toml` stays as `devices.toml.before-v0.26`. If both the old and the new file have boards, the update stops, and names both: put your boards into the new file, and start it again.
 
 !!! tip "Update"
     Run the same command again. It installs your last commit, keeps your settings and every file that you have changed, and restarts the Main MCP. Boards in use stay with the processes that use them.
@@ -307,9 +317,10 @@ Take from the old one what you need:
 | **Docker Hub token**, `~/.docker/config.json`, and the images | **Still there** | Nothing to do |
 | Packages of Ubuntu, the Digilent programs, and the permissions | Still there | Nothing to do |
 | ESP32 tools and cross compilers in `target_tools`, reference boards in `target_reference`, and tools in `mcp/tools` | Missing | Install them again, see [Tool Installation](tool-installation.md) |
+| **Program for GitHub issues**, `mcp/tools/github-mcp-server` | Missing: `issues.log` names it, and no issue is answered | `~/.local/bin/lnxdev-github-mcp install` |
 | Your Dockerfiles in `target_dockers` | Only `target.esp32`, `target.arm`, and `host.tools` | Copy those of your own projects |
 | Paths of your cross compilers, `target_tools/<PROJECT>.toml` | Only `hello.toml` and `esp32.toml` | Copy those of your own projects |
-| Boards and instruments in `mcp/configs` | Only the examples | Copy `devices.toml` and `pytest.test_equipments.*.toml` from the old workspace, or take the [saved settings](tests/all-servers.md#saved-settings) |
+| Boards and instruments in `mcp/configs` | Only the examples | Copy `target_boards.toml` and `test_equipments.*.toml` from the old workspace, or take the [saved settings](tests/all-servers.md#saved-settings) |
 | `mcp/configs/server.toml` | Default values | Compare, and take over only what you want |
 | `result/`, and your sources in `target_projects/` | Empty, and the small example | They stay in the old workspace. Move the folders of your projects from there, or [clone them](specification/cli-commands.md#lnxdev-cli-project) again |
 

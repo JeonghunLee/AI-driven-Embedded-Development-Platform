@@ -79,12 +79,16 @@ def test_real_hardware_is_never_replaced_by_mock(run):
     folder, start = run
     code, output = start("--fixture-mode", "hil")
     assert code == 4 and "has no hil mode" in output
+    settings = folder.parent / "target_boards.toml"
+    settings.write_text(f'[folders]\nmcp = "{folder.parent}"\n[target.BD-T]\nserial = "/dev/none"\n')
     fixture = folder / "fixtures" / "fixture_001_uart_saleae.py"
     change(fixture, '"hil": {"enabled": False}', '"hil": {"enabled": True}')
     change(fixture, "    uart = MockUARTInterface()", "    assert mode == 'mock', 'selected ' + mode\n    uart = MockUARTInterface()")
     assert start("--fixture-mode", "mock")[0] == 0
-    code, output = start("--fixture-mode", "hil")
-    assert code == 1 and "selected hil" in output
+    code, output = start("--fixture-mode", "hil", LNXDEV_MCP_CONFIG=str(settings))
+    assert code == 4 and "NoBoard has no channel IF-TA-UART" in output, output
+    code, output = start("--fixture-mode", "hil", "--board", "BD-T", LNXDEV_MCP_CONFIG=str(settings))
+    assert code == 1 and "selected hil" in output, output
 
 
 @pytest.mark.parametrize(

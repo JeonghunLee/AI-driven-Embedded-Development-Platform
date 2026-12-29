@@ -7,17 +7,20 @@ import argparse
 import sys
 import threading
 from dataclasses import dataclass, field
+from fnmatch import fnmatchcase
 
 from mcp.server.mcpserver.exceptions import ToolError
 
-from main_mcp.config import FIXTURE_MODES, PipelineConfig, load_result_dir, load_test_groups, load_tests, tests_folder
+from main_mcp.config import FIXTURE_MODES, PipelineConfig, boards_of_test, load_config, load_result_dir, load_test_groups, load_tests, tests_folder
+from main_mcp.channels import look_once
+from main_mcp.job_errors import Known
 from main_mcp.locks import DeviceBusy, TURN_SECONDS, when_free
 from main_mcp.process_name import program
 from pipeline_runner.pipeline import PipelineReport
 from pipeline_runner.pipeline_cli import PASSED, add_run_arguments, run_config, start_command
 from pipeline_runner.results import ResultFolder, describe_statistics, measure
 from pipeline_runner.test_results import test_table
-from sub_mcp.boards.devices import board_label, pipeline_runs, resources_of
+from sub_mcp.boards.devices import board_label, channels_of_board, pipeline_runs, resources_of
 from sub_mcp.boards.known_tests import read_tests
 from sub_mcp.local_llm.work import describe_problems
 
@@ -150,14 +153,25 @@ def main() -> int:
     command = commands.add_parser("run", help="run a test, a group such as CT-FTDI-*, or a group of your own in tests.toml")
     command.add_argument("test_id", nargs="?", default="CT-*", metavar="ID", help="without it, all tests of boards; DV-* checks all designs, and an HW_ID one of them")
     command.add_argument("-m", "--fixture-mode", choices=FIXTURE_MODES, default="mock", help="hil uses real hardware (default: mock)")
+    command.add_argument("-b", "--board", metavar="BOARD_ID", help="the board of the test, such as BD-ESP32; hil needs one that fits (default: NoBoard, no board)")
     add_run_arguments(command)
     arguments = parser.parse_args()
 
     def work() -> int:
         if arguments.action == "run":
-            return run_config(load_tests(arguments.test_id, arguments.fixture_mode), arguments)
+            return run_config(load_tests(arguments.test_id, arguments.fixture_mode, arguments.board), arguments)
+        with look_once():
+            return show()
+
+    def show() -> int:
+        now = Known()
         for test in read_tests(tests_folder()):
             print(f"{test['test_id']:16} {'mock, hil' if test['hil'] else 'mock':10} {test['description']}")
+        needs, devices, no_board = load_tests("CT-*").needs, load_config().devices, load_config().no_board  # what these tests need with hil
+        for tests in dict.fromkeys(name for table in needs.values() for name in table):
+            fitting = boards_of_test(tests) if "*" not in tests else list(dict.fromkeys(board for test in read_tests(tests_folder()) if test["hil"] and fnmatchcase(test["test_id"], tests) for board in boards_of_test(test["test_id"])))
+            used = sorted({channel for board in fitting for name in ([board] if board in devices else no_board.equipments) for channel in channels_of_board(name)})
+            print("\n".join([f"{tests:16} {'boards':10} {', '.join(fitting) or 'none on this server'}", *(f"{'':16} {'busy':10} {text}" for text in now.in_use(used))]))
         for name, tests in load_test_groups().items():
             print(f"{name:16} {'group':10} {', '.join(tests)}")
         return PASSED

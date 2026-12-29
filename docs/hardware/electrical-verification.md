@@ -80,7 +80,7 @@ One value alone is seldom the answer. A [fixture](../test-framework/fixtures.md)
 The thermal camera is no part of a fixture yet. Measure the heat in a step after the power, in the same pipeline, so that both belong to the same run.
 
 !!! note "The results belong to the design"
-    With [`hw_ids`](overview.md#connect-it-with-a-real-board) in `devices.toml`, the tests of a real board also appear beside the checks of its designs.
+    With [`hw_ids`](overview.md#connect-it-with-a-real-board) in `target_boards.toml`, the tests of a real board also appear beside the checks of its designs.
 
 !!! success "Next"
     An interface is silent or has errors: look at the wire in [Signal & Waveform Analysis](signal-waveform-analysis.md).

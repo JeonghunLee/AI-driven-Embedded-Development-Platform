@@ -80,18 +80,19 @@ def instrument(tmp_path):
         (package / "__init__.py").write_text("")
         (package / "automation.py").write_text(f"LOG = {str(tmp_path / 'saleae.log')!r}\n" + textwrap.dedent(SALEAE))
         address = f"127.0.0.1:{server.server_address[1]}"
-        (tmp_path / "pytest.test_equipments.power_supply.toml").write_text(
+        (tmp_path / "test_equipments.power_supply.toml").write_text(
             f'[equipment.psu-1]\nscpi = "{address}"\n[equipment.dmm-1]\nscpi = "{address}"\nquery = "MEAS:VOLT:DC?"\n'
         )
-        (tmp_path / "pytest.test_equipments.saleae.toml").write_text('[equipment.saleae]\nlogic2 = "127.0.0.1:10430"\ncapture_seconds = 0.5\n')
+        (tmp_path / "test_equipments.saleae.toml").write_text('[equipment.saleae]\nlogic2 = "127.0.0.1:10430"\ncapture_seconds = 0.5\n')
         yield state, log
         server.shutdown()
 
 
 BOARD = """
-[devices.board-a]
+[target.board-a]
 power = { supply = "psu-1", channel = 1, max_current = 0.5 }
-[devices.board-a.limits]
+equipments = ["psu-1", "dmm-1", "saleae"]
+[limits.board-a]
 """
 ALL = """
 voltage = { min = 3.2, max = 3.4 }
@@ -105,7 +106,7 @@ dmm-1 = { min = 1.7, max = 1.9 }
 
 def bench(tmp_path, monkeypatch, limits, test_id="CT-BENCH-*"):
     monkeypatch.setenv("PYTHONPATH", str(tmp_path / "packages"))
-    return start(tmp_path, "--test-id", test_id, "--fixture-mode", "hil", devices=BOARD + limits)
+    return start(tmp_path, "--test-id", test_id, "--fixture-mode", "hil", "--board", "board-a", devices=BOARD + limits)
 
 
 def test_all_measurements_with_the_real_controllers(instrument, tmp_path, monkeypatch):
@@ -122,7 +123,7 @@ def test_all_measurements_with_the_real_controllers(instrument, tmp_path, monkey
 def test_only_what_has_limits_runs(instrument, tmp_path, monkeypatch):
     code, output = bench(tmp_path, monkeypatch, "voltage = { min = 3.4 }\n")
     assert code == 1 and "voltage = 3.3 is not from 3.4 to inf" in output
-    assert "NOT RUN CT-BENCH-002 needs a limit of board-a in devices.toml: D0_edges" in output and "1 failed" in output
+    assert "NOT RUN CT-BENCH-002 needs a limit of board-a in target_boards.toml: D0_edges" in output and "1 failed" in output
 
 
 def test_too_much_current_switches_off(instrument, tmp_path, monkeypatch):
@@ -175,7 +176,7 @@ def test_pins_of_a_digilent_are_driven_one_level_after_another(monkeypatch):
 def test_wrong_levels_for_a_digilent(tmp_path, monkeypatch, drive):
     from main_mcp.config import load_config
 
-    (tmp_path / "devices.toml").write_text(f"[devices.board-a]\ndrive = {drive}\n")
-    monkeypatch.setenv("LNXDEV_MCP_CONFIG", str(tmp_path / "devices.toml"))
+    (tmp_path / "target_boards.toml").write_text(f"[devices.board-a]\ndrive = {drive}\n")
+    monkeypatch.setenv("LNXDEV_MCP_CONFIG", str(tmp_path / "target_boards.toml"))
     with pytest.raises(Exception, match="drive of board-a"):
         load_config()

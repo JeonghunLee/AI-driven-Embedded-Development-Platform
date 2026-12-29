@@ -35,7 +35,7 @@ steps = ["copy cp app ../../../../board"]
 @pytest.fixture
 def server(tmp_path, connect, monkeypatch):
     """A server with a project in Git. Return a function that runs lnxdev-cli run."""
-    settings = tmp_path / "devices.toml"
+    settings = tmp_path / "target_boards.toml"
     monkeypatch.setenv("LNXDEV_MCP_CONFIG", str(settings))
     settings.write_text(
         f'pipelines_dir = "{tmp_path}/pipelines"\nresult_dir = "{tmp_path}/result"\n{settings.read_text()}'
@@ -146,6 +146,9 @@ def test_pipeline_with_all_ids(server, tmp_path):
 
 def test_steps_with_ids(server, tmp_path):
     write_job(tmp_path, "step build --ci CI-APP-001\nstep flash --cd CD-APP-001\n", "")
+    [report] = server("job")  # without device: the board of its CD_ID
+    assert steps(report)[-1] == ("deploy.CD-APP-001.copy", "passed")
+    write_job(tmp_path, "step build --ci CI-APP-001\nstep flash --cd CD-APP-001\n", 'device = "NoBoard"')
     [report] = server("job", 1)
     assert "is for sim-1" in str(report["steps"][-1])
     write_job(tmp_path, "step build --ci CI-NONE-001\nstep two true\n", "")
@@ -172,7 +175,6 @@ def test_steps_with_ids(server, tmp_path):
         ('[CI-A-001]\nsteps = ["a --expect b"]\nkeep = ["a"]', "CI has no board"),
         ('[CI-A-001]\nsteps = ["a true", "a true"]\nkeep = ["a"]', "different names"),
         ('[CD-A-001]\nbuild = "CI-A-001"\nboard = "sim-1"', "is a CI_ID of this file"),
-        ('[CD-A-001]\nbuild = "CI-A-001"', "needs a board"),
         ("[CD-A-001]\ncolour = 1", "Unknown setting"),
         ('[CI-A-001]\nsteps = ["keep true"]\nkeep = ["a"]', "cannot have a step keep"),
         ('[CI-A-001]\nsteps = ["a true"]\nkeep = ["a"]\nenvironment = { colour = "x" }', "Unknown setting"),
@@ -189,6 +191,22 @@ def test_wrong_definitions(server, tmp_path, text, reason):
     (tmp_path / "pipelines" / "ci_cd_ids.toml").write_text(text)
     [found] = config.load_ids()[2].values()
     assert reason in found
+
+
+def test_the_board_names_its_cd_ids(server, tmp_path, monkeypatch):
+    """cd_ids of a board says which one a CD_ID is for. A second name for it, or none, is an error and never a guess."""
+    settings, ids = tmp_path / "target_boards.toml", tmp_path / "pipelines" / "ci_cd_ids.toml"
+    text = settings.read_text()
+
+    def load(cd_board, *boards):
+        ids.write_text(IDS.replace('board = "sim-1"\n', cd_board))
+        settings.write_text(text + "".join(f'\n[target.{name}]\ntarget = "qemu-esp32"\ncd_ids = ["CD-APP-001"]\n' for name in boards))
+        _, cds, wrong = config.load_ids()
+        return cds["CD-APP-001"].board if "CD-APP-001" in cds else wrong["CD-APP-001"]
+
+    assert load("", "BD-Sim-X") == "BD-Sim-X" and load('board = "sim-1"\n') == "sim-1"
+    assert "has no board" in load("") and "belongs to one board" in load("", "BD-Sim-X", "BD-Sim-Y")
+    assert "but ci_cd_ids.toml has sim-1" in load('board = "sim-1"\n', "BD-Sim-X")
 
 
 def test_environment_of_a_ci_id(server, tmp_path):
@@ -244,8 +262,8 @@ def test_a_ci_id_builds_in_docker(server, tmp_path, monkeypatch):
     monkeypatch.setenv("PATH", f"{programs}:{os.environ['PATH']}")
     project = tmp_path / "target_projects" / "app"
     (project / "src").mkdir(parents=True)
-    text = (tmp_path / "devices.toml").read_text()
-    (tmp_path / "devices.toml").write_text(text.replace("[folders]\n", f'[folders]\ntarget_projects = "{tmp_path}/target_projects"\n', 1))
+    text = (tmp_path / "target_boards.toml").read_text()
+    (tmp_path / "target_boards.toml").write_text(text.replace("[folders]\n", f'[folders]\ntarget_projects = "{tmp_path}/target_projects"\n', 1))
     (tmp_path / "pipelines" / "ci_cd_ids.toml").write_text(
         f'[CI-APP-001]\ndirectory = "{project}/src"\nsteps = ["build sh -c \'echo $MODE > app\'"]\nkeep = ["app"]\n'
         '[CI-APP-001.environment]\nvariables = { MODE = "small" }\nprograms = { bash = "" }\n'
@@ -295,8 +313,8 @@ def test_a_ci_id_builds_in_docker(server, tmp_path, monkeypatch):
     assert "none not installed" in error and "lnxdev-cli install docker" in error
 
 
-def test_only_one_build_runs_in_a_container(tmp_path, monkeypatch):
-    """Each build uses all processors, so the next one waits. A stopped one does not wait any longer."""
+def test_only_one_image_is_made_at_a_time(tmp_path, monkeypatch):
+    """The next one waits. A stopped one does not wait any longer."""
     order, stop = [], threading.Event()
 
     def second():
@@ -320,6 +338,16 @@ def test_only_one_build_runs_in_a_container(tmp_path, monkeypatch):
     assert order == ["stopped", "second"]
 
 
+def test_builds_in_containers_have_places(tmp_path):
+    stop, file = threading.Event(), tmp_path / "Dockerfile.target.a.1.0"
+    with docker_build.turn(file, places=2) as first, docker_build.turn(file, places=2) as second:
+        assert first and second
+        with docker_build.turn(file, stop, stop.set, 2) as third:  # it stops as soon as it has to wait
+            assert not third
+    with docker_build.turn(file, places=2) as again:
+        assert again
+
+
 def test_a_stop_ends_a_long_download(tmp_path, monkeypatch):
     """Else the project and the board stay reserved until Docker is ready."""
     (tmp_path / "docker").write_text("#!/bin/sh\n[ $1 = pull ] && exec sleep 30\n[ $1 = version ]\n")
@@ -336,6 +364,9 @@ def test_a_stop_ends_a_long_download(tmp_path, monkeypatch):
 def test_a_container_sees_the_whole_project(tmp_path, monkeypatch):
     """Also with another name for target_projects, and nothing of the other projects."""
     monkeypatch.setattr(docker_build, "_rootless", lambda: True)
+    settings = tmp_path / "target_boards.toml"
+    settings.write_text(f'[folders]\ntarget_projects = "{tmp_path}/projects"\n')
+    monkeypatch.setenv("LNXDEV_MCP_CONFIG", str(settings))  # never the settings of this computer: there may be none
     dockerfile = tmp_path / "target_dockers" / "Dockerfile.target.a.1.0"
     dockerfile.parent.mkdir()
     dockerfile.write_text("# image: me/app:1.0\n")
@@ -372,7 +403,7 @@ def test_build_for_another_chip_is_refused(tmp_path):
 
 
 def test_ids_of_this_repository_are_right(monkeypatch, tmp_path):
-    settings = tmp_path / "devices.toml"
+    settings = tmp_path / "target_boards.toml"
     settings.write_text(f'pipelines_dir = "{FIRMWARE.parents[1]}/mcp/pipeline_runner"\n[folders]\nworkspace = "{tmp_path}"\nproject = "{tmp_path}"\nmcp = "{tmp_path}"\nprograms = "{tmp_path}"\n')
     monkeypatch.setenv("LNXDEV_MCP_CONFIG", str(settings))
     ci_ids, cd_ids, bad = config.load_ids()
@@ -404,8 +435,8 @@ def test_issue_selects_an_id(server, tmp_path):
     ):
         with pytest.raises(ToolError, match=reason):
             issues.select_pipeline(allowed, labels)
-    text = (tmp_path / "devices.toml").read_text().replace("[devices.board-b]", '[devices.board-b]\nserial = "/dev/none"')
-    (tmp_path / "devices.toml").write_text(text)
+    text = (tmp_path / "target_boards.toml").read_text().replace("[devices.board-b]", '[devices.board-b]\nserial = "/dev/none"')
+    (tmp_path / "target_boards.toml").write_text(text)
     (tmp_path / "pipelines" / "ci_cd_ids.toml").write_text(IDS.replace("sim-1", "board-b"))
     with pytest.raises(ToolError, match="Real boards are not enabled"):
         issues.select_pipeline(allowed, {"CD_ID:CD-APP-001"})

@@ -1,0 +1,11 @@
+# Example "BD-Bench": multimeter with SCPI
+# Take it with: lnxdev-cli config --example BD-Bench --write
+
+[equipment.dmm-1]
+description = "Multimeter"
+scpi = "dmm.example:5025"
+query = "MEAS:VOLT:DC?"
+
+# What changes for a board when this file is in its equipments. The board itself keeps its default settings.
+[equipment.dmm-1.board_changes]
+add_channels = ["IF-EQ-METER-DMM-1-{usb}"]

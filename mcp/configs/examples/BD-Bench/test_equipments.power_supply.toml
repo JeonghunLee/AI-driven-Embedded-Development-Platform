@@ -1,0 +1,10 @@
+# Example "BD-Bench": power supply with SCPI
+# Take it with: lnxdev-cli config --example BD-Bench --write
+
+[equipment.psu-1]
+description = "Power supply"
+scpi = "psu.example:5025"
+
+# What changes for a board when this file is in its equipments. The board itself keeps its default settings.
+[equipment.psu-1.board_changes]
+add_channels = ["IF-EQ-SUPPLY-PSU-1-{usb}"]

@@ -12,7 +12,7 @@ description: "How to build a project in Docker: the Dockerfile in target_dockers
    # projects: hello, my-board
    ```
 
-2. That is all: every `CI_ID` in this project now builds in the container, if the server has Docker; else, or when Docker does not run, with its [cross compilers](../target_tools/SKILL.md). No setting turns it on. The server downloads the image, or makes it when Docker Hub does not have it.
+2. That is all: every `CI_ID` in this project without `tools` of its own now builds in the container, if the server has Docker; else, or when Docker does not run, with its [cross compilers](../target_tools/SKILL.md). No setting turns it on. The server downloads the image, or makes it when Docker Hub does not have the one of exactly this Dockerfile.
 3. Look with `get_docker_status` whether Docker runs and the settings fit. `use_docker_image` moves a project into another file, also back.
 4. Run it with `build_project("<CI_ID>")`: `build.json` of the build has the name of the image.
 
@@ -37,7 +37,7 @@ Stop at the first that fits:
 
 ## Speed
 
-- **One build at a time** runs in a container, because each uses all processors. The server lets the next one wait; do not start containers beside it with `docker run`.
+- **One build for every 4 processors** runs in a container at the same time. The server lets the next one wait; do not start containers beside it with `docker run`.
 - One `RUN` for each group of tools, first what changes least. Always `--no-install-recommends`, and `rm -rf /var/lib/apt/lists/*` in the same `RUN`.
 
 ## Rules

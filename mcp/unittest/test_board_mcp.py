@@ -19,10 +19,10 @@ def board(tmp_path, connect, monkeypatch):
     """A board with a serial port. Returns the board's end of the line."""
     master, slave = os.openpty()
     tty.setraw(slave)
-    with (tmp_path / "devices.toml").open("a") as config:
+    with (tmp_path / "target_boards.toml").open("a") as config:
         config.write(f'\n[devices.board-s]\nserial = "{os.ttyname(slave)}"\n')
         config.write(f'[pipelines.boot]\ndirectory = "{tmp_path}"\ndevice = "board-s"\ntest = {{ boot = {{ expect = "ready" }}, end = {{ command = ["true"] }} }}\n')
-    monkeypatch.setenv("LNXDEV_MCP_CONFIG", str(tmp_path / "devices.toml"))
+    monkeypatch.setenv("LNXDEV_MCP_CONFIG", str(tmp_path / "target_boards.toml"))
     yield master
     os.close(master)
     os.close(slave)

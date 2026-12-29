@@ -19,9 +19,9 @@ from test_usb import plug  # noqa: F401, a fixture
 def make(tmp_path, monkeypatch, capsys):
     folder = tmp_path / "configs"
     folder.mkdir()
-    (folder / "devices.toml").write_text("# mine\n[devices.sim-1]\ntarget = \"qemu-mps2-an385\"\n")
-    (folder / "pytest.test_equipments.ftdi.toml").write_text("# only a comment\n")
-    monkeypatch.setenv("LNXDEV_MCP_CONFIG", str(folder / "devices.toml"))
+    (folder / "target_boards.toml").write_text("# mine\n[devices.sim-1]\ntarget = \"qemu-mps2-an385\"\n")
+    (folder / "test_equipments.ftdi.toml").write_text("# only a comment\n")
+    monkeypatch.setenv("LNXDEV_MCP_CONFIG", str(folder / "target_boards.toml"))
 
     def run(*arguments):
         monkeypatch.setattr(sys, "argv", ["lnxdev-cli config", *arguments])
@@ -33,7 +33,8 @@ def make(tmp_path, monkeypatch, capsys):
 
 
 def read(folder, kind):
-    return tomllib.loads((folder / f"pytest.test_equipments.{kind}.toml").read_text())["equipment"]
+    """Return the instruments of a file. Each kind of chip has a file of its own."""
+    return tomllib.loads((folder / f"test_equipments.{kind}.toml").read_text())["equipment"]
 
 
 def test_esp_prog_and_analog_discovery(make, plug, tmp_path):  # noqa: F811
@@ -48,13 +49,13 @@ def test_esp_prog_and_analog_discovery(make, plug, tmp_path):  # noqa: F811
     port = str(tmp_path / "dev" / "ttyUSB1")
     code, output = run("--write", "--product", "ft2232=ESP-Prog", "--board", f"board-a={port}")
     assert code == 0, output
-    chip = read(folder, "ftdi")["ft2232"]
+    chip = read(folder, "ft2232")["ft2232"]
     assert (chip["usb_id"], chip["board"], chip["channels"]) == ("0403:6010", "ESP-Prog", {"A": ["jtag"], "B": ["uart"]})
     assert list(chip["input_only_pins"]) == ["ADBUS2"]
     assert read(folder, "digilent")["digilent"]["digilent"] == "auto"
     board = load_config().devices["board-a"]
     assert board.serial.endswith("by-id/usb-1-2-if01") and board.equipments == ["ft2232"]  # also marked as shared
-    assert (folder / "devices.toml").read_text().startswith("# mine\n")
+    assert (folder / "target_boards.toml").read_text().startswith("# mine\n")
 
     code, output = run("--write")
     assert code == 0 and output.count("already in the settings") == 2 and "Nothing to add" in output
@@ -73,7 +74,7 @@ def test_each_chip_has_its_own_channels(make, plug, product, version, name, chan
     folder, run = make
     plug("1-1", f"0403:{product}", ["ttyUSB0"], serial="TESTA", bcdDevice=version)
     assert run("--write")[0] == 0
-    assert {key: len(value) for key, value in read(folder, "ftdi")[name]["channels"].items()} == channels
+    assert {key: len(value) for key, value in read(folder, name)[name]["channels"].items()} == channels
 
 
 def test_plain_serial_chips_are_no_instruments(make, plug, tmp_path):  # noqa: F811
@@ -91,7 +92,7 @@ def test_several_of_the_same_chip(make, plug):  # noqa: F811
     plug("1-1", "0403:6010", serial="TESTA")
     plug("1-2", "0403:6010", serial="TESTB")
     assert run("--write")[0] == 0
-    assert {name: entry["serial_number"] for name, entry in read(folder, "ftdi").items()} == {
+    assert {name: entry["serial_number"] for name, entry in read(folder, "ft2232").items()} == {
         "ft2232": "TESTA", "ft2232-2": "TESTB"
     }  # fmt: skip
     plug("1-3", "0403:6014", serial="SAME")
@@ -113,9 +114,9 @@ def test_mistakes_change_nothing(make, plug, tmp_path):  # noqa: F811
     ]:
         code, output = run("--write", *arguments)
         assert code == 1 and message in output, output
-    monkey = folder / "pytest.test_equipments.other.toml"
+    monkey = folder / "test_equipments.other.toml"
     monkey.write_text("[equipment.ft232h]\n")  # the same name without usb_id: the new one gets another name
-    assert run("--write")[0] == 0 and "ft232h-2" in read(folder, "ftdi")
+    assert run("--write")[0] == 0 and "ft232h-2" in read(folder, "ft232h")
     monkey.unlink()
     assert before.keys() <= set(folder.iterdir())
 
@@ -186,7 +187,7 @@ def test_port_of_the_sniffer_is_never_the_uart_of_its_board(make, plug):  # noqa
     plug("1-3", "303a:4001", ["ttyUSB9"], product="wifisniffer")
     code, output = run("--example", "Server-JH", "--write")
     board = load_config().devices["BD-ESP32-S3"]
-    assert code == 0 and board.serial == "/dev/ttyUSB2" and board.esptool == "esp32s3", output
+    assert code == 0 and board.serial == "/dev/ttyUSB2" and board.esptool == "esp32s3" and board.openocd is None, output
     assert 'serial = "/dev/ttyUSB2"' in output.split("Set these")[-1]
 
 
@@ -200,17 +201,17 @@ def test_example_of_the_server():
 def test_templates_of_the_skill_are_correct_settings(tmp_path, monkeypatch):
     text = (EXAMPLES.parent / "SKILL.md").read_text(encoding="utf-8")
     board, equipment, server = re.findall(r"^```toml\n(.*?)^```$", text, re.MULTILINE | re.DOTALL)
-    (tmp_path / "devices.toml").write_text(board)
-    (tmp_path / "pytest.test_equipments.ftdi.toml").write_text(equipment)
+    (tmp_path / "target_boards.toml").write_text(board)
+    (tmp_path / "test_equipments.ft2232.toml").write_text(equipment)
     (tmp_path / "server.toml").write_text(f'[folders]\nmcp = "{tmp_path}"\n{server}')
-    monkeypatch.setenv("LNXDEV_MCP_CONFIG", str(tmp_path / "devices.toml"))
+    monkeypatch.setenv("LNXDEV_MCP_CONFIG", str(tmp_path / "target_boards.toml"))
     devices = config.load_config().devices
-    assert devices["BD-A"].power.supply == "psu-1" and devices["BD-A"].equipments == ["ft2232"]
+    assert devices["BD-A"].power.supply == "psu-1" and devices["BD-A"].equipments == ["ft2232", "psu-1"] and "voltage" in devices["BD-A"].limits
     assert config.load_db_branch_config().server == "server-a"
     # A wrong name in these entries gives no message, so look at the names here.
     known = {field.name for field in dataclasses.fields(config.DeviceEntry)}
-    entries = [*tomllib.loads(board)["devices"].values(), *tomllib.loads(equipment)["equipment"].values()]
-    assert not {name for entry in entries for name in entry} - known
+    entries = [*tomllib.loads(board)["target"].values(), *tomllib.loads(equipment)["equipment"].values()]
+    assert not {name for entry in entries for name in entry} - known - {"ci_ids", "cd_ids", "board_changes"}  # these three are read elsewhere
     # Each file of the settings is named, and each example.
     names = [path.name for path in EXAMPLES.parent.iterdir() if path.suffix == ".toml"] + [path.name for path in EXAMPLES.iterdir()]
     assert not [name for name in names if f"`{name}`" not in text]

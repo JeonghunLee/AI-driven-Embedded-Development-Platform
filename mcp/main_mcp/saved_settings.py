@@ -15,14 +15,14 @@ from pathlib import Path
 
 from mcp.server.mcpserver.exceptions import ToolError
 
-from main_mcp.config import COMMON, config_path, load_config, load_pipelines_dir
+from main_mcp.config import BOARDS, COMMON, OLD_BOARDS, config_path, load_config, load_pipelines_dir
 from pipeline_runner.results import redact
 from sub_mcp.equipment.usb import UsbAdapter, read_adapters
 
 PIPELINES = "pipelines"  # the folder next to the settings, for pipelines that are not from the repository
 README = "README.txt"  # README.md there, because MkDocs would make a page of it
 FILE = re.compile(
-    r"(?:devices|server|pytest\.test_equipments\.\w+)\.toml|[\w-]+\.cfg"
+    r"(?:target_boards|devices|server|(?:pytest\.)?test_equipments\.\w+)\.toml|[\w-]+\.cfg"
     rf"|{PIPELINES}/(?:{re.escape(COMMON)}|(?P<name>[A-Za-z0-9][\w-]*)/(?:(?P=name)\.(?:toml|sh)|{re.escape(README)}))", re.ASCII
 )
 SECRET = re.compile(r"(?i)(?:password|passwd|secret|token|api[_-]?key)\w*\s*[=:]\s*\S|PRIVATE KEY|\bgh[a-z]_\w{20}|[\w.-]+@[\w-]+(?:\.[\w-]+)*")
@@ -30,7 +30,8 @@ LOCAL = re.compile(r"(?:https?://)?(?:127\.0\.0\.1|localhost)(?::\d+)?")
 ADDRESSES = {"gdb", "scpi", "logic2", "url"}  # harmless only if they stay on the server itself
 DEVICE = {  # allow_outputs is missing on purpose: somebody has to decide it again, with the wires in view
     "description", "target", "baudrate", "openocd", "esptool", "usb_id", "board", "channels", "input_only_pins", "query", "sample_rate",
-    "analog_sample_rate", "capture_seconds", "limits", "drive", "hw_ids", "equipments", "power", "digilent", *ADDRESSES,
+    "analog_sample_rate", "capture_seconds", "limits", "drive", "hw_ids", "ci_ids", "cd_ids", "equipments", "power", "digilent",
+    "mock", "usb_port", "board_changes", *ADDRESSES,
 }  # fmt: skip
 SERVER = {  # hil of [issues] and approval of [patches] are missing for the same reason
     "local_llm": {"url", "model", "context_tokens", "timeout_seconds", "parallel_jobs", "queue", "queue_limit", "think", "output_dir"},
@@ -40,6 +41,7 @@ SERVER = {  # hil of [issues] and approval of [patches] are missing for the same
     "db_branch": {"repository", "server", "former_names", "site", "publish_details", "settings_versions"},
 }
 PLACES = {"lock_dir", "result_dir", "pipelines_dir"}
+BOARD_TABLES = ("target", "devices", "equipment")  # devices: a board until 0.25.2
 MARK, ADAPTER = "# private: ", " on "
 
 
@@ -63,7 +65,9 @@ def _is_harmless(path: tuple[str, ...], value: object) -> bool:
         return value == "auto"  # else it is the serial number
     if key in ADDRESSES:
         return bool(LOCAL.fullmatch(str(value)))
-    if path[0] in ("devices", "equipment"):
+    if path[0] == "limits":
+        return len(path) == 2
+    if path[0] in BOARD_TABLES:
         return len(path) == 3 and key in DEVICE
     if len(path) == 1:
         return key in PLACES
@@ -104,7 +108,7 @@ def public_toml(text: str, adapters: list[UsbAdapter] = ()) -> str:
         chosen = {}
         for key, value in values.items():
             place = (*path, key)
-            is_group = isinstance(value, dict) and (len(place) == 1 or len(place) == 2 and place[0] in ("devices", "equipment"))
+            is_group = isinstance(value, dict) and (len(place) == 1 or len(place) == 2 and place[0] in BOARD_TABLES)
             if is_group and _clean(key) == key:
                 chosen[key] = select(place, value)
             elif not is_group and _is_harmless(place, value) and (cleaned := _clean(value)) is not None:
@@ -211,6 +215,8 @@ def restore(files: dict[str, str], ports: dict[str, str], write: bool) -> list[s
     if wrong := [name for name in files if not FILE.fullmatch(name)]:
         raise ToolError(f"{wrong[0]} is not a settings file.")
     folder, lines, new, missing, pipelines = config_path().resolve().parent, [], {}, [], load_pipelines_dir()
+    if OLD_BOARDS in files and BOARDS not in files:  # saved until 0.25.2; the tables inside can still be read
+        files = {BOARDS if name == OLD_BOARDS else name.removeprefix("pytest."): text for name, text in files.items()}
     for name, text in files.items():
         path = folder / name
         if name.startswith(f"{PIPELINES}/"):

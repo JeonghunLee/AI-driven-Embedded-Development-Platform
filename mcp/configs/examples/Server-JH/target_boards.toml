@@ -1,0 +1,76 @@
+# Example "Server-JH": all boards of a server that is really used
+# Take it with: lnxdev-cli config --example Server-JH --write
+
+####################################################################################################
+# BD-Sim-1: virtual board, QEMU Cortex-M3
+####################################################################################################
+[target.BD-Sim-1]
+description = "QEMU Cortex-M3 board"
+target = "qemu-mps2-an385"
+equipments = []
+ci_ids = ["CI-HELLO-001"]
+cd_ids = ["CD-HELLO-001"]
+channels = ["IF-MO-UART-Sim-1"]
+
+####################################################################################################
+# BD-Sim-ESP32: virtual board, QEMU ESP32
+####################################################################################################
+[target.BD-Sim-ESP32]
+# Needs lnxdev-cli install esp-idf
+description = "QEMU ESP32"
+target = "qemu-esp32"
+equipments = ["test_equipments.mock.toml"]
+ci_ids = ["CI-ESP32-002"]
+cd_ids = ["CD-ESP32-002"]
+channels = ["IF-MO-UART-Sim-ESP32"]
+drive = { DIO0 = [0, 1] }      # levels that the digital pins give to the board, for DIO1 below
+
+# What the tests CT-BENCH-* measure on this board, and the channel that measures it; it must be one of its equipments. A test without a limit is left out
+[limits.BD-Sim-ESP32]
+voltage = { min = 3.2, max = 3.4, channel = "IF-MO-SUPPLY-MOCK" }   # volts
+current = { max = 0.3, channel = "IF-MO-SUPPLY-MOCK" }              # ampere
+D0_hertz = { min = 990, max = 1010, channel = "IF-MO-LOGIC-MOCK" }  # frequency of digital channel 0
+D0_first_edge = { max = 0.3, channel = "IF-MO-LOGIC-MOCK" }         # seconds after power on
+A0_max = { min = 3.2, max = 3.4, channel = "IF-MO-SCOPE-MOCK" }     # highest voltage of analog channel 0
+DIO1 = { min = 1, max = 1, channel = "IF-MO-GPIO-MOCK" }            # level of pin DIO 1, after drive = { DIO0 = [0, 1] } of the board
+
+####################################################################################################
+# BD-ESP32: real board, JTAG and UART through an ESP-Prog
+####################################################################################################
+[target.BD-ESP32]
+# JTAG on channel A of the ESP-Prog, UART on channel B. BD-ESP32.cfg is already in mcp/configs
+description = "ESP32 at the ESP-Prog"
+serial = "/dev/ttyUSB1"
+baudrate = 115200
+openocd = "BD-ESP32.cfg"
+equipments = ["test_equipments.ft2232.toml"]
+ci_ids = ["CI-ESP32-001"]
+cd_ids = ["CD-ESP32-001"]
+channels = ["IF-TA-JTAG-ESP32", "IF-TA-UART-ESP32"]
+
+####################################################################################################
+# BD-ESP32-S3: real board, JTAG and UART through its own USB ports
+####################################################################################################
+[target.BD-ESP32-S3]
+# A board that also measures: it is the Wi-Fi sniffer. "serial" is its left USB port, UART. Never enter the right one:
+# it sends the frames of all devices around it, which must not get into a log
+description = "ESP32-S3-DevKitC-1 with the firmware wifisniffer"
+serial = "/dev/ttyUSB2"
+baudrate = 115200
+openocd = "BD-ESP32-S3.cfg"  # the default; test_equipments.wifi_sniffer.toml changes it to esptool
+equipments = ["test_equipments.cp210x.toml", "test_equipments.wifi_sniffer.toml"]
+ci_ids = ["CI-ESP32S3-001"]
+cd_ids = ["CD-ESP32S3-001"]
+channels = ["IF-TA-JTAG-ESP32-S3", "IF-TA-UART-ESP32-S3"]
+
+####################################################################################################
+# NoBoard: no board, only instruments
+####################################################################################################
+# No board: instruments that are connected to none, such as an Analog Discovery 2 that is tested alone. It has no BD- in front, because
+# it is no board: nothing is built for it or flashed. Add the files of more instruments to its equipments.
+[target.NoBoard]
+description = "Instruments without a board"
+equipments = ["test_equipments.digilent.toml"]
+ci_ids = []
+cd_ids = []
+channels = []                # all of them come from the files in equipments

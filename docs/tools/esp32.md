@@ -70,10 +70,10 @@ flowchart LR
     lnxdev-cli install esp-idf
     ```
 
-2. Register the boards in `~/workspace/mcp/configs/devices.toml`. The examples are in [`devices.toml`](https://github.com/JeonghunLee/AI-driven-Embedded-Development-Platform/blob/main/mcp/configs/devices.toml).
+2. Register the boards in `~/workspace/mcp/configs/target_boards.toml`. The examples are in [`target_boards.toml`](https://github.com/JeonghunLee/AI-driven-Embedded-Development-Platform/blob/main/mcp/configs/target_boards.toml).
 
     ```toml
-    [devices.BD-Sim-ESP32]
+    [target.BD-Sim-ESP32]
     description = "QEMU ESP32"
     target = "qemu-esp32"
     ```
@@ -85,7 +85,7 @@ flowchart LR
     | **Test without hardware** | `run_pipeline("PL-Sim-ESP32")` |
     | The same with IDs: `CI_ID`, `CD_ID`, `CT_ID` | `run_pipeline("PL-Sim-ESP32-Full")` |
     | Test the real board, after the approval of the user | `run_pipeline("PL-ESP32")` |
-    | Only the JTAG tests, without a new firmware | `run_test("CT-JTAG-*", fixture_mode="hil")` |
+    | Only the JTAG tests, without a new firmware | `run_test("CT-JTAG-*", fixture_mode="hil", board="BD-ESP32")` |
 
 The first build takes about a minute.
 
@@ -93,20 +93,31 @@ The first build takes about a minute.
 
 <br/>
 
-`BD-ESP32-S3` has no JTAG adapter. Its firmware goes through the same USB cable as its log: **esptool** of Espressif talks to a small program that is always in the chip.
+`BD-ESP32-S3` needs no JTAG adapter. Its firmware goes through the same USB cable as its log: **esptool** of Espressif talks to a small program that is always in the chip.
 
 An AI agent runs CI, CD, and CT with `run_pipeline("PL-ESP32-S3")`, after your approval.
 
 | | `BD-ESP32` | `BD-ESP32-S3` |
 |---|---|---|
-| Setting in `devices.toml` | `openocd = "BD-ESP32.cfg"` | `esptool = "esp32s3"` and `serial` |
+| Setting in `target_boards.toml` | `openocd = "BD-ESP32.cfg"` | `esptool = "esp32s3"` and `serial` |
 | Flash and reset | USB-JTAG | USB-UART |
 | Checked after writing | OpenOCD compares the flash | The chip gives the checksum of each file |
 | Registers, GDB, profiler | **Yes** | No |
 | Firmware | `CI-ESP32-001` | The same source, built as `CI-ESP32S3-001` |
 
+**The settings choose the way**, in `[target.BD-ESP32-S3]`:
+
+| The board is | `equipments` | Flash | `channels` |
+|---|---|---|---|
+| **A Wi-Fi sniffer** | With `test_equipments.wifi_sniffer.toml` | `esptool`, by itself | Both. The sniffer file takes the JTAG away |
+| **A target board, through UART** | Without it | `esptool = "esp32s3"` instead of `openocd` | `["IF-TA-UART-ESP32-S3"]` |
+| A target board, through its own JTAG | Without it | `openocd = "BD-ESP32-S3.cfg"`. **Not tried** yet | Both |
+
+!!! warning "From the sniffer to JTAG: UART first"
+    The sniffer uses the port USB itself (`303a:4001`), so there is no JTAG yet. Flash the test firmware through UART once. The port then has another number, `303a:1001`. In WSL, share this one once as administrator: `usbipd bind --busid <id>`.
+
 !!! success "Passed on the real board"
-    `PL-ESP32-S3` passed on 2026-12-28 on `Server-JH`: CI, CD, and ten `CT_ID`s, among them a crash and a hang on purpose. See [Pipeline Results](../tests/pipeline-results.md).
+    `PL-ESP32-S3` passed on 2026-12-28 and 2026-12-30 on `Server-JH`, through UART: CI, CD, and ten `CT_ID`s, among them a crash and a hang on purpose. See [Pipeline Results](../tests/pipeline-results.md).
 
 !!! info "The log is complete"
     esptool needs the serial port for itself. The server closes it, writes, opens it again, and only then lets the chip start. So the first line of the firmware is in the log.
@@ -136,7 +147,7 @@ Everything that belongs to a board has the same name after its [two letters](../
 
 | | Virtual | Real |
 |---|---|---|
-| Board in `devices.toml` | `BD-Sim-ESP32` | `BD-ESP32` |
+| Board in `target_boards.toml` | `BD-Sim-ESP32` | `BD-ESP32` |
 | Pipeline | `run_pipeline("PL-Sim-ESP32")` | `run_pipeline("PL-ESP32")` |
 | OpenOCD | - | `mcp/configs/BD-ESP32.cfg` |
 | Approval | Not needed | Needed before every job that flashes or resets |
@@ -252,7 +263,7 @@ Two more checks are steps of the pipeline `PL-ESP32`, because they need the firm
 
 Some things only the chip itself can test. So the test starts them with a text on the UART, such as `!test wifi`, and reads the result. They need no wires except those of USB-JTAG and USB-UART.
 
-An AI agent runs them with `run_test("CT-ESP32-*", fixture_mode="hil")`, after your approval.
+An AI agent runs them with `run_test("CT-ESP32-*", fixture_mode="hil", board="BD-ESP32")`, after your approval.
 
 | CT_ID | Checks | Result on 2026-12-26, if no other date is named |
 |---|---|---|
@@ -285,7 +296,7 @@ An AI agent runs them with `run_test("CT-ESP32-*", fixture_mode="hil")`, after y
 Connect them while the board has **no power**, and always connect the ground first. In these two tests the Analog Discovery 2 only listens.
 
 !!! danger "First look at `allow_outputs`"
-    It must be `false` for the Digilent, or not be there, in `~/workspace/mcp/configs/pytest.test_equipments.digilent.toml`. With `true`, tests such as `CT-DIGILENT-004` drive `DIO 0`, and two outputs would work against each other.
+    It must be `false` for the Digilent, or not be there, in `~/workspace/mcp/configs/test_equipments.digilent.toml`. With `true`, tests such as `CT-DIGILENT-004` drive `DIO 0`, and two outputs would work against each other.
 
 | From the ESP32 | To the Analog Discovery 2 | For |
 |---|---|---|

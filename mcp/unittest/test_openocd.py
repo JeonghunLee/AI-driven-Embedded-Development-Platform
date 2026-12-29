@@ -82,7 +82,7 @@ def probe(tmp_path, connect, monkeypatch):
     program.chmod(0o755)
     (tmp_path / "configs").mkdir()
     (tmp_path / "configs" / "board-c.cfg").write_text("")
-    config = tmp_path / "devices.toml"
+    config = tmp_path / "target_boards.toml"
     config.write_text(f'{config.read_text()}\n[devices.board-c]\nopenocd = "board-c.cfg"\n[folders]\nmcp = "{tmp_path}"\n')
     monkeypatch.setenv("LNXDEV_MCP_CONFIG", str(config))
     for name in ("good.elf", "bad.elf"):
@@ -183,7 +183,7 @@ def test_gdb_starts_openocd_itself(connect, probe, tmp_path):
     ],
 )
 def test_settings(tmp_path, monkeypatch, entry, reason):
-    config = tmp_path / "devices.toml"
+    config = tmp_path / "target_boards.toml"
     config.write_text(f"[devices.board]\n{entry}\n")
     monkeypatch.setenv("LNXDEV_MCP_CONFIG", str(config))
     with pytest.raises(ToolError, match=reason):

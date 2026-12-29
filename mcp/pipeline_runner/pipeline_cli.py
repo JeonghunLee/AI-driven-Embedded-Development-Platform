@@ -24,6 +24,7 @@ from main_mcp.config import (
     select_test,
     select_worktree,
 )
+from main_mcp.channels import look_once
 from main_mcp.job_errors import Known, error_of_device, errors_of, require_everything
 from main_mcp.locks import TURN_SECONDS, DeviceBusy, when_free
 from main_mcp.main_mcp import waiting_time
@@ -73,14 +74,15 @@ def describe_step(step: PipelineStep) -> str:
 
 def describe_pipeline(config: PipelineConfig, known_now: Known | None = None) -> str:
     stages = {"build": config.build, "deploy": config.deploy, "test": config.test, "check": config.check}
-    known = load_config().devices  # a mistake in devices.toml still ends the command
+    known = load_config().devices  # a mistake in target_boards.toml still ends the command
     if missing := [name for name in (config.device, *config.uses) if name and name not in known]:  # every server has other devices
         board = f"cannot run here, because {' and '.join(missing)} is not in the settings"
     else:
         board = board_label(config)
     lines = [f"{config.name}: {board}, in {config.directory}"]
     if not missing:
-        lines.append(f"  channels: {', '.join(channels_of(config)) or 'none, so it waits for no board'}")
+        lines.append(f"  channels: {', '.join(channels_of(config)) or 'none'}")
+        lines += describe_use(channels_of(config), known_now or Known())
         lines += [describe_error(text).lstrip("\n") for text in errors_of(config, known_now)]
     lines += [f"  | {line}" for line in config.script.splitlines() if line.strip()]
     if config.boards:
@@ -92,6 +94,11 @@ def describe_pipeline(config: PipelineConfig, known_now: Known | None = None) ->
             lines.append(f"  deploy.flash: {config.firmware}")
         lines += [f"  {stage}.{step.name}: {describe_step(step)}" for step in steps]
     return "\n".join(lines)
+
+
+def describe_use(channels: list[str], known: Known) -> list[str]:
+    """Return one line for each channel that is in use now: the job would wait for it."""
+    return [f"  busy: {text}" for text in known.in_use(channels)]
 
 
 def describe_error(text: str) -> str:
@@ -323,14 +330,18 @@ def main() -> int:
     def work() -> int:
         if arguments.action == "run":
             return run(arguments)
+        with look_once():
+            return show()
+
+    def show() -> int:
         (good, bad), now = load_pipelines(), Known()
         for config in good.values():
             print(describe_pipeline(config, now))
         ci_ids, cd_ids, wrong = load_ids()
         for ci in ci_ids.values():
-            print(f"{ci.ci_id}: {ci.description}, in {ci.directory}\n  channels: {ci.ci_id}, for {board_of_build(ci.ci_id)}" + describe_error(now.error_of_build(ci.ci_id)))
+            print(f"{ci.ci_id}: {ci.description}, in {ci.directory}\n  for: {board_of_build(ci.ci_id)}" + (f"; builds in {ci.build_folder}" if ci.build_folder else "; needs its whole source") + describe_error(now.error_of_build(ci.ci_id)))
         for cd in cd_ids.values():
-            print(f"{cd.cd_id}: {cd.description}, {cd.ci_id} onto {cd.board}\n  channels: {', '.join([cd.cd_id, *channels_of_board(cd.board)])}" + describe_error(error_of_device(cd.board, now)))
+            print(f"{cd.cd_id}: {cd.description}, {cd.ci_id} onto {cd.board}\n  channels: {', '.join(channels_of_board(cd.board)) or 'none'}" + "".join(f"\n{line}" for line in describe_use(channels_of_board(cd.board), now)) + describe_error(error_of_device(cd.board, now)))
         for reason in (bad | wrong).values():
             print(f"Not usable: {reason}", file=sys.stderr)
         return PASSED

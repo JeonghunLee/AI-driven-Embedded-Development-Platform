@@ -3,6 +3,7 @@
 A pipeline and lnxdev-cli run save their results by themselves. These here get the same result folder, so that they can be published too.
 """
 
+import os
 import sys
 from datetime import datetime
 from fnmatch import fnmatchcase
@@ -18,11 +19,11 @@ from sub_mcp.boards.known_tests import read_tests
 def _job(names: set[str], mode: str) -> PipelineConfig:
     """Return the test job with these tests: a group such as CT-UART-* if it is complete, else each one by its name."""
     known = {test["test_id"] for test in read_tests(tests_folder())}
-    first = min(names)
+    first, board = min(names), None if all(name.startswith("DV-") for name in names) else os.environ.get("DEVICE") or NO_BOARD
     for group in (f"{first.rpartition('-')[0]}-*", f"{first[:2]}-*"):
         if mode == "mock" and len(names) > 1 and names == {name for name in known if fnmatchcase(name, group)}:
-            return load_tests(group, mode)
-    return load_chosen_tests(sorted(names), mode)
+            return load_tests(group, mode, board)
+    return load_chosen_tests(sorted(names), mode, board)
 
 
 def begin(results: list[dict], started: tuple[datetime, float]) -> tuple[object, Path] | None:
@@ -32,7 +33,7 @@ def begin(results: list[dict], started: tuple[datetime, float]) -> tuple[object,
     mode = "hil" if any(result["mode"] == "hil" for result in results) else "mock"
     names = {result["test_id"] for result in results}
     mixed = len({name[:2] for name in names}) > 1  # tests of boards and of designs: they belong to no single design
-    job = pipeline_runs.result_folder(_job(names, mode), folder, NO_BOARD if mixed else "")
+    job = pipeline_runs.result_folder(_job(names, mode), folder, (os.environ.get("DEVICE") or NO_BOARD) if mixed else "")
     return job, job.add_run(started)
 
 

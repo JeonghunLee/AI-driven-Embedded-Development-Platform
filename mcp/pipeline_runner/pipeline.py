@@ -25,7 +25,7 @@ from typing import Literal, Protocol
 
 from mcp.server.mcpserver.exceptions import ToolError
 
-from main_mcp.config import FIXTURE_MODES, PAUSES, TEST_ID, CiId, Environment, PipelineConfig, PipelineStep, check_flash, find_cd, find_ci, parse_script_step, sec_pause_in_run, tests_folder
+from main_mcp.config import FIXTURE_MODES, PAUSES, TEST_ID, CiId, Environment, PipelineConfig, PipelineStep, check_flash, find_cd, find_ci, load_config, parse_script_step, sec_pause_in_run, tests_folder
 from main_mcp.locks import DeviceBusy
 from pipeline_runner import build_environment, docker_build
 from pipeline_runner.builds import Builds
@@ -114,7 +114,7 @@ class DeviceActions(Protocol):
     def require_lock(self, device: str) -> None: ...
     def reserve(self, config: PipelineConfig) -> Callable[[], None]: ...
     def started(self, config: PipelineConfig, run_id: str) -> None: ...
-    def hold_project(self, config: PipelineConfig, directory: Path, stop: threading.Event) -> None: ...
+    def hold_project(self, config: PipelineConfig, source: Path | CiId, stop: threading.Event) -> None: ...
     def leave_projects(self, config: PipelineConfig) -> None: ...
     def tool(self, config: PipelineConfig, name: str, stop: threading.Event) -> AbstractContextManager[None]: ...
     def label(self, config: PipelineConfig) -> str: ...
@@ -488,7 +488,7 @@ class Run:
                 return
         self._built_again = "build" in self._skipped
         try:
-            self._actions.hold_project(self.config, ci.directory, self._stop)
+            self._actions.hold_project(self.config, ci, self._stop)
         except ToolError as exc:  # another job has built there for too long, or this run was stopped
             report = self._add_step("build", ci_id)
             with self._mutex:
@@ -527,7 +527,7 @@ class Run:
             return f"{step.profiler} cannot look into a container. Remove --with {step.profiler}, or give the CI_ID its own tools."
         command, container = docker_build.command(ci.environment.docker, ci.directory, ci.environment.variables, step.command, self._results.path.name)
         place = f"{self._results.progress(self._repetition)}, {report.stage}.{report.name}"
-        with docker_build.turn(ci.environment.docker, self._stop, lambda: self._actions.progress(self.config, f"{place}, waiting for Docker")) as alone:
+        with docker_build.turn(ci.environment.docker, self._stop, lambda: self._actions.progress(self.config, f"{place}, waiting for Docker"), docker_build.PLACES) as alone:
             if not alone:
                 return STOPPED
             self._actions.progress(self.config, f"{place}, in Docker")
@@ -909,6 +909,16 @@ def _kind_of_step(step: PipelineStep) -> str:
     return ""
 
 
+def _devices(config: PipelineConfig) -> set[str]:
+    """Return the board and the instruments of a run."""
+    steps = [*config.test, *config.check]
+    entry = None
+    with suppress(ToolError):  # without settings there is only the name of the board
+        entry = load_config().devices.get(config.device) if config.device else None
+    own = [*entry.equipments, *([entry.power.supply] if entry.power else [])] if entry else []  # reserved together with the board
+    return {name for name in (config.device, *own, *config.uses, *(used for step in steps for used in step.uses)) if name}
+
+
 class PipelineRuns:
     """The runs of one agent connection. Without a result directory, results are deleted when it closes."""
 
@@ -937,7 +947,7 @@ class PipelineRuns:
 
     def start(self, config: PipelineConfig, results: ResultFolder, same_build: bool = False) -> str:
         """Start a run and return its RUN_ID. same_build skips build, deploy, and flash, because the board already has this build."""
-        if config.device:
+        if config.device and config.kind != "test":  # a test takes its board itself, see reserve
             self._actions.require_lock(config.device)
         with self._mutex:
             for run in self._runs.values():
@@ -947,8 +957,10 @@ class PipelineRuns:
                 if (run.config.name, run.config.directory) == (config.name, config.directory) and same_test:
                     text = f"{_kind(config)} {config.variables.get('TEST_ID', config.name)} is still running in {config.directory}."
                     raise DeviceBusy(text) if config.kind == "test" else ToolError(text)  # a test waits for its turn
-                if config.device and run.config.device == config.device:
-                    raise ToolError(f"{_kind(run.config)} {run.config.name} is still using {config.device}.")
+                # What an agent has locked itself, all its runs can use, but only one after another.
+                if both := sorted(_devices(run.config) & _devices(config)):
+                    text = f"{_kind(run.config)} {run.config.variables.get('TEST_ID') or run.config.name} is still using {', '.join(both)}."
+                    raise DeviceBusy(text) if config.kind == "test" else ToolError(text)
             run = Run(config, self._actions, results, same_build)
             self._runs[results.reserve()] = run
             return results.reserve()

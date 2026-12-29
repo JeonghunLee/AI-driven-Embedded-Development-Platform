@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 import socket
 import subprocess
 import time
@@ -12,10 +13,12 @@ from ...base import TestInterface
 
 
 def address_of_board() -> tuple[str, int]:
-    """Return host and port of the only board with ssh, as ~/.ssh/config gives them."""
+    """Return host and port of the board of this test, as ~/.ssh/config gives them. Without a board, that of the only one with ssh."""
     found = {name: entry.ssh for name, entry in load_config().devices.items() if entry.ssh}
+    if (board := os.environ.get("DEVICE")) in found:
+        found = {board: found[board]}
     if len(found) != 1:
-        raise PermissionError(f"These tests need one board with ssh in devices.toml. Found: {', '.join(found) or 'none'}.")
+        raise PermissionError(f"These tests need one board with ssh in target_boards.toml. Found: {', '.join(found) or 'none'}.")
     settings = subprocess.run(["ssh", "-G", "--", next(iter(found.values()))], capture_output=True, text=True, timeout=10, check=True)
     values = dict(line.split(" ", 1) for line in settings.stdout.splitlines() if " " in line)
     return values["hostname"], int(values["port"])

@@ -19,7 +19,7 @@ ROOT = Path(__file__).resolve().parent.parent
 OLD_WORDS = {"Set Up": "Setup", "Set up": "Setup, or Create", "Supported Tests": "Pytest", "Repeat Tests]": "GitHub Issue-driven Workflow]", "Repeat with GitHub Issues": "GitHub Issue-driven Workflow"}
 WRONG_LETTERS = {  # what begins with PL- is a pipeline, and with BD- a board
     r"pipeline_runner/(?!PL-|<)[\w-]+/|lnxdev-cli run (?!PL-|CI-|CD-|CT-|DV-|HW-|smoke|<|\")\w[\w-]*|BD-[\w<>-]+\.sh|pipeline:(?!PL-|<)\w[\w-]*|\[pipelines\.(?!PL-)|pipeline_runner/<name>": "PL- in the name of the pipeline",
-    r"\[devices\.(?!BD-|<)[\w-]+|devices\.PL-|device = \"(?!BD-|<)|PL-[\w<>-]+\.cfg|<board>\.cfg|result/PL-": "BD- in the name of the board",
+    r"\[(?:devices|target)\.(?!BD-|NoBoard|<)[\w-]+|devices\.PL-|device = \"(?!BD-|NoBoard|<)|PL-[\w<>-]+\.cfg|<board>\.cfg|result/PL-": "BD- in the name of the board",
 }
 BOX_LINES = 12  # of a box that is always open
 ROW_NODES = 6  # of a picture in one straight row
@@ -129,7 +129,7 @@ def specification() -> list[str]:
         found += [f"{page}: {name} is missing" for name in sorted(names) if f"{quote}{name}{quote}" not in read(page)]
     page = "docs/tools/device-locks.md"  # as a line of a table, not only in an example
     listed = {name for line in read(page).split("\n") if line.startswith("| ") for name in re.findall(r"`(\w+)`", line.split(" | ")[0])}
-    found += [f"{page}: the setting {name} is missing in the tables" for name in sorted(fields_of("mcp/main_mcp/config.py", {"DeviceEntry"}) - listed)]
+    found += [f"{page}: the setting {name} is missing in the tables" for name in sorted(fields_of("mcp/main_mcp/config.py", {"DeviceEntry"}) - {"names", "file"} - listed)]  # these two are found by the server
     menu = read("mkdocs.yml")
     pages = [path.relative_to(ROOT / "docs").as_posix() for path in sorted(pages_of_the_site())]
     for name, page in re.findall(r"^ +- \"?(.+?)\"?: ([\w/-]+\.md)$", menu, re.MULTILINE):  # people find a page by the same name everywhere
@@ -197,8 +197,8 @@ def lists_of_the_source() -> list[str]:
               if not any(f"`{name}`" in entry or f"--with {name}" in entry for entry in read(page).split("\n") if "--with" in entry)]
     found += [f"{page}: the virtual board {name} is missing" for page in ("README.md", "mcp/configs/SKILL.md") for name in boards if f"`{name}`" not in read(page)]
     found += [f"mcp/pytest/README.md: the part {name} of single_parts.py is missing" for name in parts if not re.search(rf"\b{name}\b", line)]
-    for path in sorted((ROOT / "mcp/configs/examples").glob("*/devices.toml")):
-        found += [f"mcp/configs/SKILL.md: the example {path.parent.name} has {name}" for name in tomllib.loads(path.read_text(encoding="utf-8"))["devices"]
+    for path in sorted((ROOT / "mcp/configs/examples").glob("*/target_boards.toml")):
+        found += [f"mcp/configs/SKILL.md: the example {path.parent.name} has {name}" for name in tomllib.loads(path.read_text(encoding="utf-8"))["target"]
                   if name != path.parent.name and f"`{name}`" not in skill.get(path.parent.name, "")]
         found += [f"mcp/configs/SKILL.md: the example {path.parent.name} is missing"] if path.parent.name not in skill else []
     return found

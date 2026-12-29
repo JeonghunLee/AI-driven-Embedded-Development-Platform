@@ -57,7 +57,7 @@ def use(project: str, name: str) -> str:
         raise ToolError(f"{wanted.name} is for the server itself. A project needs a Dockerfile.target.<name>.<version>.")
     path = folder / project
     for claim in main_client().status():
-        if claim.resource.startswith("project/") and (used := Path(claim.resource.removeprefix("project/"))) and (used == path or used.is_relative_to(path)):
+        if claim.resource.startswith("project/") and (used := Path(claim.resource.removeprefix("project/").partition("#")[0])) and (used == path or used.is_relative_to(path)):
             raise ToolError(f"{project} is in use by {claim.agent}, {claim.purpose}, RUN_ID {claim.run_id or '-'}. Try again when it has ended.")
     before = [file for file in dockerfiles(_folder()) if project in projects_of_dockerfile(file)]
     for file in before:

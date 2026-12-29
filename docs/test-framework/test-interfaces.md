@@ -123,7 +123,7 @@ flowchart LR
 
 Tell the server what you have wired, with **one** function for the channel. This is also the permission to use its pins, so `allow_outputs` can stay `false`. Only driving a GPIO pin needs it, because nobody knows what is connected there.
 
-```toml title="~/workspace/mcp/configs/pytest.test_equipments.ftdi.toml"
+```toml title="~/workspace/mcp/configs/test_equipments.ft2232.toml"
 [equipment.ft2232.channels]
 A = ["spi"]      # or jtag, i2c, mdio, gpio, fifo
 B = ["uart"]
@@ -316,7 +316,7 @@ Do these steps once, in this order:
 ```bash
 cd ~/workspace/mcp/pytest
 lnxdev-pytest --test-id CT-FIFO-001                                        # without hardware
-lnxdev-cli run CT-FIFO-001 -m hil                                          # with the FPGA; asks you first
+lnxdev-cli run CT-FIFO-001 -m hil -b BD-A                                  # with the FPGA at the board BD-A; asks you first
 ```
 
 An AI agent uses `run_test("CT-FIFO-001")`, and asks you before `hil`. In a test of your own, the argument `fifo` is the connection, the same for `mock` and `hil`:
@@ -344,11 +344,11 @@ def test_extension(fifo: FifoPort) -> None:
 | Drives only TCK, TDI, and TMS | They are the three inputs of JTAG; every other pin stays an input |
 
 !!! warning "Permission for JTAG"
-    The channel must be for JTAG alone: `A = ["jtag"]` in `[equipment.ft2232.channels]` of `pytest.test_equipments.ftdi.toml`. It does not need `allow_outputs = true`, which would also allow the other tests to drive pins.
+    The channel must be for JTAG alone: `A = ["jtag"]` in `[equipment.ft2232.channels]` of `test_equipments.ft2232.toml`. It does not need `allow_outputs = true`, which would also allow the other tests to drive pins.
 
 ### USB-UART of the Target Board
 
-These tests need the [test firmware](../tools/esp32.md) of the pipeline `PL-ESP32` on the board (`PL-ESP32-S3` for an ESP32-S3), and `serial` in `devices.toml`.
+These tests need the [test firmware](../tools/esp32.md) of the pipeline `PL-ESP32` on the board (`PL-ESP32-S3` for an ESP32-S3), and `serial` in `target_boards.toml`.
 
 | CT_ID | Checks | Result on 2026-12-26 |
 |---|---|---|
