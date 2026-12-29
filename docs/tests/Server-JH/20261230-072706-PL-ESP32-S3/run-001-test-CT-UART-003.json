@@ -1,0 +1,36 @@
+{
+  "run_id": "20261230-072706-PL-ESP32-S3",
+  "server": "Server-JH",
+  "test_id": "CT-UART-003",
+  "status": "PASS",
+  "mode": "hil",
+  "seconds": 5.469,
+  "category": "timing",
+  "fixture_id": "",
+  "ended": "2026-12-30T07:30:26+09:00",
+  "interfaces": [
+    "USB-UART"
+  ],
+  "equipments": [],
+  "tools": [],
+  "metrics": {
+    "period_ms": 1000.0,
+    "jitter_ms": 0.1
+  },
+  "statistics": {},
+  "sub_tests": [
+    {
+      "name": "Every tick arrives",
+      "status": "PASS"
+    },
+    {
+      "name": "No tick is missing",
+      "status": "PASS"
+    },
+    {
+      "name": "One second between two ticks",
+      "status": "PASS"
+    }
+  ],
+  "log": "run-001-test-CT-UART-003.log"
+}
