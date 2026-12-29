@@ -1,0 +1,101 @@
+{
+  "run_id": "20261230-053739-CT-UART-002",
+  "server": "Server-JH",
+  "kind": "test",
+  "pipeline": "CT-UART-002",
+  "test_id": "CT-UART-002",
+  "fixture_mode": "hil",
+  "board": "HIL BD-ESP32-S3",
+  "target_board": "BD-ESP32-S3",
+  "equipment": "none",
+  "hw_ids": [],
+  "source": "not in Git yet",
+  "environment": {
+    "Server": "Server-JH",
+    "Server OS": "Ubuntu 24.04.3 LTS, x86_64, kernel 6.6.87.2-microsoft-standard-WSL2",
+    "Server hardware": "Intel(R) Core(TM) i7-9750H CPU @ 2.60GHz, 12 threads, 16 GiB, WSL on a Windows PC",
+    "Server software": "v0.25.1 + 19 commits (01a6adb4)",
+    "**BOARD_ID**": "BD-ESP32-S3",
+    "HW_ID": "-",
+    "Source of the board": "not in Git yet",
+    "Equipment": "none",
+    "Channels": "IF-TA-JTAG-ESP32-S3, IF-TA-UART-ESP32-S3-10c4:ea60",
+    "Fixture Mode": "hil"
+  },
+  "sec_run_interval": 0,
+  "builds": {},
+  "ci_cd": {},
+  "started": "2026-12-30T05:37:57+09:00",
+  "ended": "2026-12-30T05:40:38+09:00",
+  "total_seconds": 161.2,
+  "last_run_seconds": 16.2,
+  "statistics": {
+    "runs": 5,
+    "failed_runs": 5,
+    "failure_percent": 100.0,
+    "lowest_percent": 56.6,
+    "highest_percent": 100,
+    "failures_by_step": {
+      "test.tests": 5
+    }
+  },
+  "failed_steps": [
+    "test.tests"
+  ],
+  "last_run": [
+    {
+      "step": "test.mock",
+      "status": "passed",
+      "seconds": 1.8,
+      "values": {},
+      "started": "2026-12-30T05:40:22+09:00",
+      "log": "run-005-test-mock.log",
+      "json": "run-005-test-mock.json",
+      "tests": []
+    },
+    {
+      "step": "test.tests",
+      "status": "failed",
+      "seconds": 14.0,
+      "values": {},
+      "started": "2026-12-30T05:40:24+09:00",
+      "log": "run-005-test-tests.log",
+      "json": "run-005-test-tests.json",
+      "tests": [
+        "CT-UART-002"
+      ]
+    }
+  ],
+  "tests": {
+    "CT-UART-002": {
+      "mode": "hil",
+      "passed": 0,
+      "failed": 5,
+      "skipped": 0,
+      "seconds": 12.008,
+      "values": {
+        "bytes": [
+          1252,
+          1252,
+          1252
+        ],
+        "wrong_bytes": [
+          256,
+          256,
+          256
+        ]
+      },
+      "description": "Send patterns to the target board through its UART and get the same back",
+      "category": "communication",
+      "fixture_id": "",
+      "picture": "",
+      "sources": "",
+      "why": "",
+      "measured": "",
+      "terms": {},
+      "hw_ids": [],
+      "log": "run-005-test-CT-UART-002.log",
+      "json": "run-005-test-CT-UART-002.json"
+    }
+  }
+}

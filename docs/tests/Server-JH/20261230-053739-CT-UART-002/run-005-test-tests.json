@@ -1,0 +1,85 @@
+{
+  "run_id": "20261230-053739-CT-UART-002",
+  "server": "Server-JH",
+  "started": "2026-12-30T05:40:24+09:00",
+  "step": "test.tests",
+  "status": "failed",
+  "seconds": 14.0,
+  "values": {},
+  "tests": {
+    "CT-UART-002": {
+      "mode": "hil",
+      "passed": 0,
+      "failed": 5,
+      "skipped": 0,
+      "seconds": 12.008,
+      "values": {
+        "bytes": [
+          1252,
+          1252,
+          1252
+        ],
+        "wrong_bytes": [
+          256,
+          256,
+          256
+        ]
+      },
+      "description": "Send patterns to the target board through its UART and get the same back",
+      "category": "communication",
+      "fixture_id": "",
+      "picture": "",
+      "sources": "",
+      "why": "",
+      "measured": "",
+      "terms": {},
+      "hw_ids": []
+    }
+  },
+  "failure": "Exit code 1.",
+  "issues": [
+    {
+      "level": "error",
+      "line": 2,
+      "count": 1,
+      "text": "=================================== FAILURES ==================================="
+    },
+    {
+      "level": "error",
+      "line": 28,
+      "count": 1,
+      "text": ">               assert len(answer) == len(data), f\"{len(answer)} of {len(data)} bytes came back\""
+    },
+    {
+      "level": "error",
+      "line": 29,
+      "count": 1,
+      "text": "E               AssertionError: 0 of 256 bytes came back"
+    },
+    {
+      "level": "error",
+      "line": 30,
+      "count": 1,
+      "text": "E               assert 0 == 256"
+    },
+    {
+      "level": "error",
+      "line": 34,
+      "count": 1,
+      "text": "test_cases/test_board_uart.py:38: AssertionError"
+    },
+    {
+      "level": "error",
+      "line": 39,
+      "count": 1,
+      "text": "FAILED test_cases/test_board_uart.py::test_echo - AssertionError: 0 of 256 by..."
+    },
+    {
+      "level": "error",
+      "line": 40,
+      "count": 1,
+      "text": "1 failed in 12.35s"
+    }
+  ],
+  "log": "run-005-test-tests.log"
+}

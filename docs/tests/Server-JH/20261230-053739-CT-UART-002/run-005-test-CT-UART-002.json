@@ -1,0 +1,28 @@
+{
+  "run_id": "20261230-053739-CT-UART-002",
+  "server": "Server-JH",
+  "test_id": "CT-UART-002",
+  "status": "FAIL",
+  "mode": "hil",
+  "seconds": 12.008,
+  "category": "communication",
+  "fixture_id": "",
+  "ended": "2026-12-30T05:40:37+09:00",
+  "interfaces": [
+    "USB-UART"
+  ],
+  "equipments": [],
+  "tools": [],
+  "metrics": {
+    "bytes": 1252,
+    "wrong_bytes": 256
+  },
+  "statistics": {},
+  "sub_tests": [
+    {
+      "name": "Pattern all values",
+      "status": "FAIL"
+    }
+  ],
+  "log": "run-005-test-CT-UART-002.log"
+}

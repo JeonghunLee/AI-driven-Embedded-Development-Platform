@@ -1,0 +1,59 @@
+[55306.225307] info: vhci_hcd: unlink->seqnum 1628744
+[55306.225311] info: vhci_hcd: urb->status -104
+[55306.227811] info: vhci_hcd: unlink->seqnum 1628745
+[55306.227814] info: vhci_hcd: urb->status -104
+[55306.781621] info: vhci_hcd: unlink->seqnum 1629049
+[55306.781626] info: vhci_hcd: urb->status -104
+[55306.782030] info: vhci_hcd: unlink->seqnum 1629050
+[55306.782033] info: vhci_hcd: urb->status -104
+[55307.959675] info: vhci_hcd: unlink->seqnum 1629348
+[55307.959679] info: vhci_hcd: urb->status -104
+[55307.960267] info: vhci_hcd: unlink->seqnum 1629349
+[55307.960269] info: vhci_hcd: urb->status -104
+[55308.087475] info: vhci_hcd: unlink->seqnum 1629364
+[55308.087479] info: vhci_hcd: urb->status -104
+[55308.089936] info: vhci_hcd: unlink->seqnum 1629365
+[55308.089939] info: vhci_hcd: urb->status -104
+[55308.890373] info: vhci_hcd: unlink->seqnum 1629667
+[55308.890377] info: vhci_hcd: urb->status -104
+[55308.890881] info: vhci_hcd: unlink->seqnum 1629668
+[55308.890884] info: vhci_hcd: urb->status -104
+[55309.630421] info: vhci_hcd: unlink->seqnum 1629912
+[55309.630426] info: vhci_hcd: urb->status -104
+[55309.631128] info: vhci_hcd: unlink->seqnum 1629913
+[55309.631131] info: vhci_hcd: urb->status -104
+[55310.474694] info: vhci_hcd: unlink->seqnum 1630315
+[55310.474698] info: vhci_hcd: urb->status -104
+[55310.475253] info: vhci_hcd: unlink->seqnum 1630316
+[55310.475256] info: vhci_hcd: urb->status -104
+[55310.918660] info: vhci_hcd: unlink->seqnum 1630393
+[55310.918665] info: vhci_hcd: urb->status -104
+[55310.918984] info: vhci_hcd: unlink->seqnum 1630394
+[55310.918987] info: vhci_hcd: urb->status -104
+[55311.621560] info: vhci_hcd: unlink->seqnum 1630442
+[55311.621566] info: vhci_hcd: urb->status -104
+[55311.622203] info: vhci_hcd: unlink->seqnum 1630443
+[55311.622223] info: vhci_hcd: urb->status -104
+[55313.389476] info: vhci_hcd: unlink->seqnum 1630482
+[55313.389480] info: vhci_hcd: urb->status -104
+[55313.389994] info: vhci_hcd: unlink->seqnum 1630483
+[55313.389996] info: vhci_hcd: urb->status -104
+[55315.289791] info: vhci_hcd: unlink->seqnum 1630730
+[55315.289796] info: vhci_hcd: urb->status -104
+[55315.290322] info: vhci_hcd: unlink->seqnum 1630731
+[55315.290325] info: vhci_hcd: urb->status -104
+[55319.331658] info: docker0: port 1(vethd8734b1) entered blocking state
+[55319.331663] info: docker0: port 1(vethd8734b1) entered disabled state
+[55319.331672] info: vethd8734b1: entered allmulticast mode
+[55319.331832] info: vethd8734b1: entered promiscuous mode
+[55319.358049] info: eth0: renamed from veth2e605d9
+[55319.395957] info: docker0: port 1(vethd8734b1) entered blocking state
+[55319.395961] info: docker0: port 1(vethd8734b1) entered forwarding state
+[55320.473055] info: vhci_hcd: unlink->seqnum 1633337
+[55320.473059] info: vhci_hcd: urb->status -104
+[55320.473757] info: vhci_hcd: unlink->seqnum 1633338
+[55320.473760] info: vhci_hcd: urb->status -104
+[55321.728277] info: vhci_hcd: unlink->seqnum 1634525
+[55321.728283] info: vhci_hcd: urb->status -104
+[55321.730757] info: vhci_hcd: unlink->seqnum 1634527
+[55321.730762] info: vhci_hcd: urb->status -104
