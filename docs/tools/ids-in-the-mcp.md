@@ -122,15 +122,44 @@ These are **no IDs**. They change all the time, and each Sub MCP reports them to
 | **Channel** | **One thing that only one job can use**: a UART, a JTAG, an instrument, a `CI_ID`, or a `CD_ID` | A name, such as `IF-TA-UART-ESP32-0403:6010-B` | `channels` of `get_pipelines` and `get_mcp_status`, `lock_device`, the table Environment of each result |
 | **Phase** | The state of a **channel** | `idle`, `used`, `missing`, `new` | The lines `- used:` or `- idle:` below a Sub MCP |
 
-| Beginning of a channel | Belongs to | Reported by |
+### Rules for the Name of a Channel
+
+The server makes the name by itself, from the settings and the USB. Nobody writes it down:
+
+```text
+IF - TA - UART - ESP32 - 0403:6010 - B
+|    |    |      |       |           |
+|    |    |      |       |           6. letter, only if the chip has several channels
+|    |    |      |       5. USB ID; for a network its name in ifconfig, such as eth0
+|    |    |      4. board without BD-, or the instrument
+|    |    3. kind
+|    2. who it belongs to
+1. IF: an interface
+```
+
+| Part | Values |
+|---|---|
+| **1. Beginning** | **`IF`** for an interface. A build or a deployment has its own ID as the name: `CI-ESP32-001`, `CD-ESP32-001` |
+| **2. Belongs to** | **`TA`**: target board. **`EQ`**: equipment. **`MO`**: mock. `NEW`: connected, but not in the settings |
+| **3. Kind** | `UART`, `JTAG`, `MAC` (network), `USB`, `SPI`, `I2C`, `FIFO`; `FTDI` for a channel that can do several |
+| **4. Name** | Of the board without `BD-`, of the instrument, or the `CT_ID` of a test with `mock` |
+| **5. USB ID** | Only of a real one. While its cable is gone, it is missing in the name too |
+| **6. Letter** | `A` to `D`, only if the chip has several channels, such as an FT2232 |
+
+| Channel | Name | Reported by |
 |---|---|---|
-| **`IF-TA-`** | A real **target** board | Target Board MCP |
-| **`IF-EQ-`** | Real **equipment** | Equipment MCP |
-| **`IF-MO-`** | A **mock**: a virtual board, or a test with `mock` | Target Board MCP, or `Mock tests` |
-| `CI-`, `CD-` | A build, or a deployment. Here the ID itself is the name | Build MCP, Target Board MCP |
+| UART of a real board | **`IF-TA-UART-ESP32-0403:6010-B`** | Target Board MCP |
+| JTAG of the same chip | **`IF-TA-JTAG-ESP32-0403:6010-A`** | Target Board MCP |
+| Network of a board | `IF-TA-MAC-<board>-eth0` | Target Board MCP |
+| Instrument | **`IF-EQ-USB-digilent-0403:6014`** | Equipment MCP |
+| Virtual board | **`IF-MO-UART-Sim-1`** | Target Board MCP |
+| Test with `mock` | `IF-MO-UART-CT-UART-002` | `Mock tests` |
+| Not in the settings | `IF-NEW-UART-ttyUSB3-0403:6001` | Monitor MCP |
+
+**You can leave out the USB ID:** `lnxdev-cli use IF-TA-UART-ESP32 <command>` finds the same channel. A new kind of channel gets its rule [in the documents](sub-mcp.md#status-channel-and-phase) first.
 
 !!! tip "What they decide"
-    A channel that is `idle`: the job starts. `used`: it [waits](device-locks.md). `missing`: it gets an [error before the start](main-mcp.md#errors-before-the-start). All rules for the names are in [Status, Channel, and Phase](sub-mcp.md#status-channel-and-phase).
+    A channel that is `idle`: the job starts. `used`: it [waits](device-locks.md). `missing`: it gets an [error before the start](main-mcp.md#errors-before-the-start). More about them is in [Status, Channel, and Phase](sub-mcp.md#status-channel-and-phase).
 
 ## Which Tool Takes Which ID
 

@@ -183,7 +183,7 @@ flowchart LR
 | **`missing`** | Its cable or its board is gone, with the place where it was |
 | `new` | It is connected, but not in the settings |
 
-**Rules for the name of a channel:**
+**Rules for the name of a channel.** Each part is explained in [Rules for the Name of a Channel](ids-in-the-mcp.md#rules-for-the-name-of-a-channel):
 
 | Channel | Name | Example |
 |---|---|---|
