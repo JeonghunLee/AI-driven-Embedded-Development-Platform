@@ -142,7 +142,7 @@ def _esp32(entry: DeviceEntry) -> bool:
 
 def _esp32_tools() -> bool:
     """Is everything for an ESP32 there? With Docker, ESP-IDF itself is in the image."""
-    return all(map(find, ("openocd-esp32", "xtensa-esp32-elf-gdb", "qemu-system-xtensa", "esptool"))) and bool(find("docker") or find("idf.py"))
+    return all(map(find, ("openocd-esp32", "xtensa-esp32-elf-gdb", "xtensa-esp32s3-elf-gdb", "qemu-system-xtensa", "esptool"))) and bool(find("docker") or find("idf.py"))
 
 
 def _project(name: str, file: str) -> Callable[[], bool]:

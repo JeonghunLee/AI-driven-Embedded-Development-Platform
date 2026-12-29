@@ -10,7 +10,7 @@ from pathlib import Path
 from mcp.server.mcpserver.exceptions import ToolError
 
 from sub_mcp.debug.elf import read_elf
-from sub_mcp.debug.esp32 import find_tool, is_esp32
+from sub_mcp.debug.esp32 import find_tool, gdb_of, is_esp32
 
 OUTPUT_LIMIT = 1024 * 1024  # in the log of a step; get the part for an agent with shorten()
 ANSWER_LIMIT = 32 * 1024
@@ -50,7 +50,7 @@ def run_gdb(address: str, firmware: Path, commands: list[str], timeout_seconds: 
     """Return the output and whether the time ran out."""
     check_commands(commands)
     read_elf(firmware)
-    gdb = find_tool("xtensa-esp32-elf-gdb") if is_esp32(firmware) else shutil.which("gdb-multiarch") or shutil.which("arm-none-eabi-gdb")
+    gdb = find_tool(gdb_of(firmware)) if is_esp32(firmware) else shutil.which("gdb-multiarch") or shutil.which("arm-none-eabi-gdb")
     if not gdb:
         raise ToolError("GDB is not installed. On Ubuntu: sudo apt install gdb-multiarch")
 

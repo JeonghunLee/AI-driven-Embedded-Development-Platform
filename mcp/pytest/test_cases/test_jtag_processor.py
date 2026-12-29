@@ -32,7 +32,7 @@ def test_halt_and_resume(processor: Processor, ct_result: CTResultRecorder) -> N
             assert processor.state() == "running"
     ct_result.metrics.update({"stops": len(places), "slowest_stop_ms": round(1000 * max(seconds), 1)})
     with ct_result.sub_test("The processor stops in its code"):
-        assert all(0x40000000 <= place < 0x40400000 for place in places), [hex(place) for place in places]
+        assert all(map(processor.in_code, places)), [hex(place) for place in places]
 
 
 @pytest.mark.ct(

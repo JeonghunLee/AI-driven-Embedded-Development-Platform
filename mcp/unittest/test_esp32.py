@@ -1,6 +1,7 @@
 """ESP32: the image for QEMU, and which programs are used. The board itself is tested by the pipelines PL-Sim-ESP32 and PL-ESP32."""
 
 import json
+import struct
 from pathlib import Path
 
 import pytest
@@ -46,6 +47,32 @@ def test_openocd_of_espressif_only_for_its_boards(tmp_path, monkeypatch):
     other.write_text("source [find target/stm32f4x.cfg]\n")
     board = Path(__file__).parents[1] / "configs" / "BD-ESP32.cfg"
     assert openocd.openocd_command(str(other))[0] == "openocd" and openocd.openocd_command(str(board))[0] == "openocd-esp32"
+
+
+def elf_with(section: str, address: int) -> bytes:
+    """A 32-bit ELF file with this section, and the names of the sections as the last one."""
+    names = b"\0" + section.encode() + b"\0"
+    entries = [bytes(40), struct.pack("<10I", 1, 1, 2, address, 0, 0, 0, 0, 0, 0), struct.pack("<10I", 0, 3, 0, 0, 52, len(names), 0, 0, 0, 0)]
+    header = b"\x7fELF\x01\x01" + bytes(10) + struct.pack("<HHIIIIIHHHHHH", 2, 94, 1, 0, 0, 52 + len(names), 0, 52, 0, 0, 40, len(entries), 2)
+    return header + names + b"".join(entries)
+
+
+def test_each_chip_and_build_keeps_its_checksum_elsewhere(tmp_path):
+    elf = tmp_path / "app.elf"
+    elf.write_bytes(elf_with(".flash.appdesc", 0x3C080020))  # an ESP32-S3: behind its code, so it moves with each build
+    assert esp32.running_address(elf) == 0x3C080020 + 144
+    elf.write_bytes(elf_with(".text", 0x1000))
+    assert esp32.running_address(elf) == 0x3F400020 + 144
+    elf.write_bytes(elf_with(".flash.appdesc", 0x3C080020)[:70])
+    assert esp32.running_address(elf) == 0x3F400020 + 144
+
+
+@pytest.mark.parametrize(("chip", "gdb"), [("esp32", "xtensa-esp32-elf-gdb"), ("esp32s3", "xtensa-esp32s3-elf-gdb"), (None, "xtensa-esp32-elf-gdb")])
+def test_gdb_fits_the_chip(firmware, chip, gdb):
+    if chip:
+        path = firmware.parent / "flasher_args.json"
+        path.write_text(json.dumps(json.loads(path.read_text()) | {"extra_esptool_args": {"chip": chip}}))
+    assert esp32.gdb_of(firmware) == gdb
 
 
 def test_registers_of_both_processors():

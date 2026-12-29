@@ -180,5 +180,6 @@ def test_profile_of_a_real_board(monkeypatch, tmp_path):
     assert samples["cpu0"].keys() == {"idle"} and samples["cpu1"].keys() == {"busy"}
     assert isinstance(samples["cpu0"], Counter) and samples["cpu0"].total() == samples["cpu1"].total() > 1
     monkeypatch.setattr(openocd, "is_esp32", lambda firmware: True)
+    monkeypatch.setattr(openocd, "running_address", lambda firmware: 0x3F4000B0)
     with pytest.raises(ToolError, match="does not tell which firmware"):
         openocd.profile("board.cfg", tmp_path / "app.elf", 0.2)
