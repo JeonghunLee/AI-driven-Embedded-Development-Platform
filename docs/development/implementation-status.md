@@ -78,7 +78,7 @@
 | **ESP32**: flash, UART, JTAG, crash, watchdog, FreeRTOS, radio | Works | **Real** |
 | **ESP32-S3** as the Wi-Fi sniffer | Works | **Real** |
 | **ESP32-S3** as a target board: flash and reset [through its UART](../tools/esp32.md#an-esp32-s3-without-a-debug-probe), crash, watchdog, FreeRTOS, radio | Works | **Real** |
-| ESP32-S3: JTAG through its own USB port | Settings are ready | **Not tried**: its USB number has to be shared once by an administrator of Windows |
+| ESP32-S3: JTAG through its own USB port, `303a:1001` | Works | **Real**: flash, reset, registers, a breakpoint, `CT-JTAG-002` to `004`. After a restart of the chip its USB port is gone for a moment, so WSL needs `usbipd attach` again |
 | Virtual Cortex-M3, ESP32, and ARM64 Linux | Works | Virtual |
 | **FT2232H** | Works | **Real**: only the tests without wires |
 | **Analog Discovery 2** | Works | **Real**: the 6 tests that measure and the 9 that drive its digital pins. The 14 with wires only with `mock` |
@@ -137,6 +137,7 @@ What the complete test on 2026-12-30 has found: a new installation through SSH, 
 | The queue showed `channels none` for a test of an issue on `NoBoard` | The issue told only its name while it waited | It tells all its channels |
 | The JTAG tests refused an ESP32-S3, and the profiler did not know its firmware | They had the addresses of an ESP32 only | Both chips are known. The place of the checksum comes from the ELF file. GDB for this chip is installed too: a breakpoint and `bt` worked on the **real** one |
 | `CT-PROFILE-001` fails on an ESP32-S3 | Each stop through its JTAG takes 0.3 seconds, and the firmware then looks always busy | **Open**. It works on an ESP32 |
+| An ESP32-S3 was silent once: both cores were halted, without a debugger | Not known. It came after GDB, a flash through JTAG, and a restart by the watchdog; the same steps did not show it again | **Open**. `run_gdb` with `bt` shows where it stands, and lets it run again |
 | A result did not tell which containers it had used | Docker was only named in the build step | `run-*-log-docker.log` of each run, and its link under **Other Logs** |
 | Nobody could see what the Local LLM was asked | Only its answers were stored | [AI Logs](../tests/ai-logs.md) |
 | GitHub issues got no answer after the new installation | `github-mcp-server` is in the workspace, and was missing | [Install it again](../linux-server-setup.md#install-again) |

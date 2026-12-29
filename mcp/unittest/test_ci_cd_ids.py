@@ -380,6 +380,8 @@ def test_a_container_sees_the_whole_project(tmp_path, monkeypatch):
 def test_the_docker_log_names_each_container(tmp_path, monkeypatch):
     """Image, command, result, and time of each one. Without Docker it stays silent, because the result of the step is more important."""
     (tmp_path / "docker").write_text('#!/bin/sh\n[ "$1" = image ] && echo sha256:0123456789abcdef && exit\n[ "$1" = run ] && echo "--- version ---" && echo "GNU Make 4.3"\nexit 0\n')
+    (tmp_path / "target_boards.toml").write_text(f'lock_dir = "{tmp_path}"\n')
+    monkeypatch.setenv("LNXDEV_MCP_CONFIG", str(tmp_path / "target_boards.toml"))  # never the settings of this computer: there may be none
     (tmp_path / "docker").chmod(0o755)
     monkeypatch.setenv("PATH", f"{tmp_path}:{os.environ['PATH']}")
     monkeypatch.setattr(docker_build, "_rootless", lambda: True)
