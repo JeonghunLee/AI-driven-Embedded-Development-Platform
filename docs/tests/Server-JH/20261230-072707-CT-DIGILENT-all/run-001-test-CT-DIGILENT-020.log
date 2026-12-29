@@ -1,0 +1,55 @@
+CT-DIGILENT-020, mock: PASS after 0.001 s, ended 2026-12-30 07:27:14
+What it checks: Drive each digital pin and read the level of all pins back
+Board: NoBoard
+Instruments: Digilent
+
+--- Steps of the test ---
+PASS Walking one
+PASS Walking zero
+PASS All pins
+
+--- Values ---
+pins = 16
+
+--- What happened, in seconds since the start of the test ---
+    0.002 s  MockWaveFormsController.connect() (0.0 ms)
+    0.004 s  MockWaveFormsController.drive_pins(65535, 1) -> 1 (0.0 ms)
+    0.004 s  MockWaveFormsController.drive_pins(65535, 2) -> 2 (0.0 ms)
+    0.004 s  MockWaveFormsController.drive_pins(65535, 4) -> 4 (0.0 ms)
+    0.004 s  MockWaveFormsController.drive_pins(65535, 8) -> 8 (0.0 ms)
+    0.004 s  MockWaveFormsController.drive_pins(65535, 16) -> 16 (0.0 ms)
+    0.004 s  MockWaveFormsController.drive_pins(65535, 32) -> 32 (0.0 ms)
+    0.004 s  MockWaveFormsController.drive_pins(65535, 64) -> 64 (0.0 ms)
+    0.004 s  MockWaveFormsController.drive_pins(65535, 128) -> 128 (0.0 ms)
+    0.004 s  MockWaveFormsController.drive_pins(65535, 256) -> 256 (0.1 ms)
+    0.004 s  MockWaveFormsController.drive_pins(65535, 512) -> 512 (0.0 ms)
+    0.004 s  MockWaveFormsController.drive_pins(65535, 1024) -> 1024 (0.0 ms)
+    0.004 s  MockWaveFormsController.drive_pins(65535, 2048) -> 2048 (0.0 ms)
+    0.004 s  MockWaveFormsController.drive_pins(65535, 4096) -> 4096 (0.0 ms)
+    0.004 s  MockWaveFormsController.drive_pins(65535, 8192) -> 8192 (0.0 ms)
+    0.004 s  MockWaveFormsController.drive_pins(65535, 16384) -> 16384 (0.0 ms)
+    0.004 s  MockWaveFormsController.drive_pins(65535, 32768) -> 32768 (0.0 ms)
+    0.004 s  step: PASS Walking one
+    0.004 s  MockWaveFormsController.drive_pins(65535, 65534) -> 65534 (0.0 ms)
+    0.004 s  MockWaveFormsController.drive_pins(65535, 65533) -> 65533 (0.0 ms)
+    0.004 s  MockWaveFormsController.drive_pins(65535, 65531) -> 65531 (0.0 ms)
+    0.004 s  MockWaveFormsController.drive_pins(65535, 65527) -> 65527 (0.0 ms)
+    0.004 s  MockWaveFormsController.drive_pins(65535, 65519) -> 65519 (0.0 ms)
+    0.004 s  MockWaveFormsController.drive_pins(65535, 65503) -> 65503 (0.0 ms)
+    0.004 s  MockWaveFormsController.drive_pins(65535, 65471) -> 65471 (0.0 ms)
+    0.004 s  MockWaveFormsController.drive_pins(65535, 65407) -> 65407 (0.1 ms)
+    0.004 s  MockWaveFormsController.drive_pins(65535, 65279) -> 65279 (0.0 ms)
+    0.004 s  MockWaveFormsController.drive_pins(65535, 65023) -> 65023 (0.0 ms)
+    0.004 s  MockWaveFormsController.drive_pins(65535, 64511) -> 64511 (0.0 ms)
+    0.004 s  MockWaveFormsController.drive_pins(65535, 63487) -> 63487 (0.0 ms)
+    0.004 s  MockWaveFormsController.drive_pins(65535, 61439) -> 61439 (0.0 ms)
+    0.004 s  MockWaveFormsController.drive_pins(65535, 57343) -> 57343 (0.0 ms)
+    0.004 s  MockWaveFormsController.drive_pins(65535, 49151) -> 49151 (0.0 ms)
+    0.004 s  MockWaveFormsController.drive_pins(65535, 32767) -> 32767 (0.0 ms)
+    0.004 s  step: PASS Walking zero
+    0.004 s  MockWaveFormsController.drive_pins(65535, 0) -> 0 (0.0 ms)
+    0.004 s  MockWaveFormsController.drive_pins(65535, 65535) -> 65535 (0.0 ms)
+    0.004 s  MockWaveFormsController.drive_pins(65535, 21845) -> 21845 (0.0 ms)
+    0.005 s  MockWaveFormsController.drive_pins(65535, 43690) -> 43690 (0.0 ms)
+    0.005 s  step: PASS All pins
+    0.005 s  MockWaveFormsController.disconnect() (0.0 ms)

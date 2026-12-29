@@ -1,0 +1,25 @@
+CT-DIGILENT-029, mock: PASS after 0.142 s, ended 2026-12-30 07:27:16
+What it checks: Supply 3.3 V, switch eight pins, and check that the pins are right and the supply stays stable
+Board: NoBoard
+Instruments: Digilent
+Fixture: FIXTURE-032
+
+--- Steps of the test ---
+PASS All pins switch
+PASS The supply stays stable
+
+--- Values ---
+supply_v = 3.3
+drop_v = 0.0
+noise_v = 0.0019999999999997797
+
+--- What happened, in seconds since the start of the test ---
+    0.005 s  MockWaveFormsController.connect() (0.1 ms)
+    0.010 s  MockWaveFormsController.start_supply(3.3) (0.0 ms)
+    0.010 s  MockWaveFormsController.capture_scope() -> ScopeCapture(sample_rate=1e+06, channels=[8192 entries [-0.002, 0.002, -0.002, ...], 8192 entries [3.298, 3.302, 3.298, ...]]) (16.8 ms)
+    0.027 s  MockWaveFormsController.start_patterns({0: 1000, 1: 1000, 2: 1000, 3: 1000, 4: 1000, 5: 1000, 6: 1000, 7: 1000}) (0.0 ms)
+    0.027 s  MockWaveFormsController.capture_logic() -> LogicCapture(sample_rate=1e+06, words=4096 entries [0, 0, 0, ...]) (27.1 ms)
+    0.054 s  MockWaveFormsController.capture_scope() -> ScopeCapture(sample_rate=1e+06, channels=[8192 entries [-0.002, 0.002, -0.002, ...], 8192 entries [3.298, 3.302, 3.298, ...]]) (15.0 ms)
+    0.103 s  step: PASS All pins switch
+    0.151 s  step: PASS The supply stays stable
+    0.152 s  MockWaveFormsController.disconnect() (0.0 ms)

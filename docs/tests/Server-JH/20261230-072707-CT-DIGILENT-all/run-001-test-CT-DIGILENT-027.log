@@ -1,0 +1,28 @@
+CT-DIGILENT-027, mock: PASS after 0.128 s, ended 2026-12-30 07:27:14
+What it checks: Capture both open oscilloscope channels at four sample rates
+Board: NoBoard
+Instruments: Digilent
+
+--- Steps of the test ---
+PASS 0.1 MHz
+PASS 1 MHz
+PASS 10 MHz
+PASS 100 MHz
+
+--- Values ---
+rate_100000 = 100000
+rate_1000000 = 1000000
+rate_10000000 = 10000000
+rate_100000000 = 100000000
+
+--- What happened, in seconds since the start of the test ---
+    0.001 s  MockWaveFormsController.connect() (0.0 ms)
+    0.002 s  MockWaveFormsController.capture_scope(samples=4096, sample_rate=100000) -> ScopeCapture(sample_rate=100000, channels=[4096 entries [-0.002, 0.002, -0.002, ...], 4096 entries [-0.002, 0.002, -0.002, ...]]) (3.2 ms)
+    0.033 s  step: PASS 0.1 MHz
+    0.033 s  MockWaveFormsController.capture_scope(samples=4096, sample_rate=1000000) -> ScopeCapture(sample_rate=1000000, channels=[4096 entries [-0.002, 0.002, -0.002, ...], 4096 entries [-0.002, 0.002, -0.002, ...]]) (4.6 ms)
+    0.064 s  step: PASS 1 MHz
+    0.064 s  MockWaveFormsController.capture_scope(samples=4096, sample_rate=10000000) -> ScopeCapture(sample_rate=10000000, channels=[4096 entries [-0.002, 0.002, -0.002, ...], 4096 entries [-0.002, 0.002, -0.002, ...]]) (5.7 ms)
+    0.101 s  step: PASS 10 MHz
+    0.101 s  MockWaveFormsController.capture_scope(samples=4096, sample_rate=100000000) -> ScopeCapture(sample_rate=100000000, channels=[4096 entries [-0.002, 0.002, -0.002, ...], 4096 entries [-0.002, 0.002, -0.002, ...]]) (3.4 ms)
+    0.129 s  step: PASS 100 MHz
+    0.130 s  MockWaveFormsController.disconnect() (0.0 ms)

@@ -1,0 +1,19 @@
+CT-DIGILENT-004, mock: PASS after 0.018 s, ended 2026-12-30 07:27:15
+What it checks: Drive DIO 0 with the pattern generator and read it with the logic analyzer
+Board: NoBoard
+Instruments: Digilent
+Fixture: FIXTURE-028
+
+--- Steps of the test ---
+PASS DIO 0
+
+--- Values ---
+frequency_hz = 10000.0
+duty = 0.49951171875
+
+--- What happened, in seconds since the start of the test ---
+    0.001 s  MockWaveFormsController.connect() (0.0 ms)
+    0.008 s  MockWaveFormsController.start_patterns({0: 10000}) (0.0 ms)
+    0.008 s  MockWaveFormsController.capture_logic() -> LogicCapture(sample_rate=1e+06, words=4096 entries [0, 0, 0, ...]) (6.9 ms)
+    0.026 s  step: PASS DIO 0
+    0.026 s  MockWaveFormsController.disconnect() (0.0 ms)

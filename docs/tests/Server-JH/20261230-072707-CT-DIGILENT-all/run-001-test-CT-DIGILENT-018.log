@@ -1,0 +1,20 @@
+CT-DIGILENT-018, mock: PASS after 0.071 s, ended 2026-12-30 07:27:16
+What it checks: Set the V- supply to -3.3 V and measure it on oscilloscope channel 2
+Board: NoBoard
+Instruments: Digilent
+Fixture: FIXTURE-029
+
+--- Steps of the test ---
+PASS V- supply
+
+--- Values ---
+supply_v = -3.3
+noise_v = 0.0019999999999997797
+wiring = V- to 2+, GND to 2-
+
+--- What happened, in seconds since the start of the test ---
+    0.001 s  MockWaveFormsController.connect() (0.0 ms)
+    0.001 s  MockWaveFormsController.start_supply(-3.3) (0.0 ms)
+    0.002 s  MockWaveFormsController.capture_scope() -> ScopeCapture(sample_rate=1e+06, channels=[8192 entries [-0.002, 0.002, -0.002, ...], 8192 entries [-3.302, -3.298, -3.302, ...]]) (15.2 ms)
+    0.071 s  step: PASS V- supply
+    0.073 s  MockWaveFormsController.disconnect() (0.0 ms)

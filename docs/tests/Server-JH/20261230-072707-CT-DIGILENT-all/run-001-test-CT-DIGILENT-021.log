@@ -1,0 +1,21 @@
+CT-DIGILENT-021, mock: PASS after 0.074 s, ended 2026-12-30 07:27:16
+What it checks: Generate four duty cycles and measure them on the same pins
+Board: NoBoard
+Instruments: Digilent
+Fixture: FIXTURE-028
+
+--- Steps of the test ---
+PASS PWM
+
+--- Values ---
+dio0_duty = 0.1
+dio1_duty = 0.25
+dio2_duty = 0.75
+dio3_duty = 0.9
+
+--- What happened, in seconds since the start of the test ---
+    0.001 s  MockWaveFormsController.connect() (0.0 ms)
+    0.004 s  MockWaveFormsController.start_pulses(10000, {0: [0.1, 0], 1: [0.25, 0], 2: [0.75, 0], 3: [0.9, 0]}) (0.1 ms)
+    0.004 s  MockWaveFormsController.capture_logic(samples=4000) -> LogicCapture(sample_rate=1e+06, words=4000 entries [15, 15, 15, ...]) (26.0 ms)
+    0.077 s  step: PASS PWM
+    0.078 s  MockWaveFormsController.disconnect() (0.0 ms)

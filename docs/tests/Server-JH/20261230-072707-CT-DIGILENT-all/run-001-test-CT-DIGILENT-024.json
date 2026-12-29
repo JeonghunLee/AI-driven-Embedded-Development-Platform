@@ -1,0 +1,32 @@
+{
+  "run_id": "20261230-072707-CT-DIGILENT-all",
+  "server": "Server-JH",
+  "test_id": "CT-DIGILENT-024",
+  "status": "PASS",
+  "mode": "mock",
+  "seconds": 0.016,
+  "category": "timing",
+  "fixture_id": "FIXTURE-028",
+  "ended": "2026-12-30T07:27:16+09:00",
+  "interfaces": [],
+  "equipments": [
+    "Digilent"
+  ],
+  "tools": [],
+  "metrics": {
+    "frequency_hz": 100.0,
+    "duty": 0.5
+  },
+  "statistics": {
+    "sample_rate": 50000.0
+  },
+  "sub_tests": [
+    {
+      "name": "100 Hz",
+      "status": "PASS",
+      "capture": "run-001-test-CT-DIGILENT-024-1.svg",
+      "waveform": "run-001-test-CT-DIGILENT-024-1.vcd"
+    }
+  ],
+  "log": "run-001-test-CT-DIGILENT-024.log"
+}

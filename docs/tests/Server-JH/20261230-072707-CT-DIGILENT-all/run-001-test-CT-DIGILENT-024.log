@@ -1,0 +1,20 @@
+CT-DIGILENT-024, mock: PASS after 0.016 s, ended 2026-12-30 07:27:16
+What it checks: Generate 100 Hz and sample it at 50 kHz
+Board: NoBoard
+Instruments: Digilent
+Fixture: FIXTURE-028
+
+--- Steps of the test ---
+PASS 100 Hz
+
+--- Values ---
+frequency_hz = 100.0
+duty = 0.5
+sample_rate = 50000.0
+
+--- What happened, in seconds since the start of the test ---
+    0.001 s  MockWaveFormsController.connect() (0.0 ms)
+    0.002 s  MockWaveFormsController.start_patterns({0: 100}) (0.0 ms)
+    0.002 s  MockWaveFormsController.capture_logic(samples=4000, sample_rate=50000) -> LogicCapture(sample_rate=50000, words=4000 entries [0, 0, 0, ...]) (8.4 ms)
+    0.017 s  step: PASS 100 Hz
+    0.018 s  MockWaveFormsController.disconnect() (0.0 ms)

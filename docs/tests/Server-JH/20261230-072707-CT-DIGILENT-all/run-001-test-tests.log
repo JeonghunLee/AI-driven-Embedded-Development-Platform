@@ -1,0 +1,145 @@
+..............................                                           [100%]
+PASS CT-DIGILENT-011 MOCK
+  impedance_ohm 1000.0
+  phase_deg 0.0
+  wiring W1 and 1+ to DUT 1 kOhm to 2+ to reference 1 kOhm to GND, GND to 1- and 2-
+PASS CT-DIGILENT-019 MOCK
+  scope_channels 2
+  wave_channels 2
+  digital_inputs 16
+  digital_outputs 16
+  scope_buffer 8192
+  logic_buffer 4096
+  device Analog Discovery 2 (Mock)
+  sdk_version Mock
+PASS CT-DIGILENT-003 MOCK
+  samples 4096
+  sample_rate 1000000.0
+  last_word 0x0000
+PASS CT-DIGILENT-001 MOCK
+  usb_voltage 5.0
+  usb_current 0.3
+  temperature 35.0
+  device Analog Discovery 2 (Mock)
+  samples 20
+PASS CT-DIGILENT-002 MOCK
+  ch1_offset_v 0.0
+  ch1_noise_v 0.002
+  ch2_offset_v 0.0
+  ch2_noise_v 0.002
+  samples 8192
+  sample_rate 1000000.0
+PASS CT-DIGILENT-028 MOCK
+  ch1_step_5v 0.0004
+  ch2_step_5v 0.0004
+  ch1_step_50v 0.004
+  ch2_step_50v 0.004
+PASS CT-DIGILENT-027 MOCK
+  rate_100000 100000
+  rate_1000000 1000000
+  rate_10000000 10000000
+  rate_100000000 100000000
+PASS CT-DIGILENT-016 MOCK
+  bytes_sent 256
+  byte_errors 0
+  wiring MOSI DIO 1 to MISO DIO 2. CS is DIO 3 and SCK is DIO 4
+PASS CT-DIGILENT-020 MOCK
+  pins 16
+PASS CT-DIGILENT-030 MOCK
+  supplies 2
+  device Analog Discovery 2 (Mock)
+  V+ 0.5 to 5 V
+  V- -5 to -0.5 V
+PASS CT-DIGILENT-010 MOCK
+  bytes_sent 87
+  bytes_received 87
+  wiring DIO 1 to DIO 2
+  baudrate 115200
+PASS CT-DIGILENT-015 MOCK
+  level_100hz_v 0.9999999999999972
+  level_1000hz_v 0.9999999999999982
+  level_10000hz_v 0.9999999999999969
+  level_100000hz_v 0.999999999999998
+  gain_100hz 1.0
+  gain_1000hz 1.0
+  gain_10000hz 1.0
+  gain_100000hz 1.0
+  wiring W1 to 1+ and 2+, GND to 1- and 2-
+PASS CT-DIGILENT-013 MOCK
+  sine_rms_v 0.7071096096080155
+  square_rms_v 1.0000014687489214
+  triangle_rms_v 0.5773560426634505
+  wiring W1 to 1+, GND to 1-
+PASS CT-DIGILENT-008 MOCK
+  level_v 1.0000289013772399
+  distortion 0.00033276936776900065
+  wiring W1 to 1+, GND to 1-
+PASS CT-DIGILENT-009 MOCK
+  trigger_v 0.49799999999999944
+  slope_v 0.2170835284102708
+  wiring W1 to 1+, GND to 1-
+PASS CT-DIGILENT-014 MOCK
+  ch1_level_v 1.000000000000002
+  ch2_level_v 0.9999999999999979
+  phase_deg 90.00000000000003
+  wiring W1 to 1+, W2 to 2+, GND to 1- and 2-
+PASS CT-DIGILENT-007 MOCK
+  dc_v 0.5
+  ac_rms_v 0.7071096096080155
+  true_rms_v 0.8660277131824362
+  wiring W1 to 1+, GND to 1-
+PASS CT-DIGILENT-005 MOCK
+  frequency_hz 1000.0
+  amplitude_v 1.0019901304280685
+  wiring W1 to 1+, GND to 1-
+PASS CT-DIGILENT-023 MOCK
+  frequency_hz 1000000.0
+  duty 0.49951171875
+  sample_rate 100000000.0
+PASS CT-DIGILENT-025 MOCK
+  frequency_at_1mhz 100000.0
+  frequency_at_5mhz 100000.0
+  frequency_at_20mhz 100000.0
+  frequency_at_50mhz 100000.0
+PASS CT-DIGILENT-026 MOCK
+  trigger_error_samples 0
+PASS CT-DIGILENT-004 MOCK
+  frequency_hz 10000.0
+  duty 0.49951171875
+PASS CT-DIGILENT-012 MOCK
+  dio8_hz 100000.0
+  dio9_hz 50000.0
+  dio10_hz 25000.0
+  dio11_hz 12500.0
+  dio12_hz 6250.0
+  dio13_hz 3125.0
+  dio14_hz 1562.5
+  dio15_hz 781.25
+PASS CT-DIGILENT-022 MOCK
+  phase_deg 90.0
+PASS CT-DIGILENT-021 MOCK
+  dio0_duty 0.1
+  dio1_duty 0.25
+  dio2_duty 0.75
+  dio3_duty 0.9
+PASS CT-DIGILENT-024 MOCK
+  frequency_hz 100.0
+  duty 0.5
+  sample_rate 50000.0
+PASS CT-DIGILENT-018 MOCK
+  supply_v -3.3
+  noise_v 0.0019999999999997797
+  wiring V- to 2+, GND to 2-
+PASS CT-DIGILENT-006 MOCK
+  supply_v 3.3
+  noise_v 0.0019999999999997797
+  wiring V+ to 2+, GND to 2-
+PASS CT-DIGILENT-017 MOCK
+  devices_found 0
+  wiring SCL DIO 5 and SDA DIO 6, each with 4.7 kOhm to V+
+  addresses none
+PASS CT-DIGILENT-029 MOCK
+  supply_v 3.3
+  drop_v 0.0
+  noise_v 0.0019999999999997797
+30 passed in 3.92s

@@ -1,0 +1,25 @@
+CT-DIGILENT-012, mock: PASS after 0.057 s, ended 2026-12-30 07:27:16
+What it checks: Drive an 8-pin pattern on DIO 8 to 15 and check every pin
+Board: NoBoard
+Instruments: Digilent
+Fixture: FIXTURE-028
+
+--- Steps of the test ---
+PASS DIO 8 to 15
+
+--- Values ---
+dio8_hz = 100000.0
+dio9_hz = 50000.0
+dio10_hz = 25000.0
+dio11_hz = 12500.0
+dio12_hz = 6250.0
+dio13_hz = 3125.0
+dio14_hz = 1562.5
+dio15_hz = 781.25
+
+--- What happened, in seconds since the start of the test ---
+    0.001 s  MockWaveFormsController.connect() (0.0 ms)
+    0.001 s  MockWaveFormsController.start_patterns({8: 100000, 9: 50000, 10: 25000, 11: 12500, 12: 6250, 13: 3125, 14: 1562.5, 15: 781.25}) (0.0 ms)
+    0.001 s  MockWaveFormsController.capture_logic(samples=4096) -> LogicCapture(sample_rate=1e+06, words=4096 entries [0, 0, 0, ...]) (29.0 ms)
+    0.058 s  step: PASS DIO 8 to 15
+    0.059 s  MockWaveFormsController.disconnect() (0.0 ms)
