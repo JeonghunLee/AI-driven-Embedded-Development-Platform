@@ -30,11 +30,11 @@ The **AI-driven Embedded Development Platform** is a Linux server that gives AI 
 
 <br/>
 
-[AI-driven-CI-CT](https://jeonghunlee.github.io/AI-driven-CI-CT/) is a **test framework for embedded software**. Every test has a **TEST_ID**, such as `CT-UART-001`, and runs in one of two modes: `mock` without hardware, or `hil` with real hardware.
+[AI-driven-CI-CT](https://jeonghunlee.github.io/AI-driven-CI-CT/) is a **test framework for embedded software**. Every test has a **[CT_ID](id-structure.md)**, such as `CT-UART-001`, and runs in one of two modes: `mock` without hardware, or `hil` with real hardware.
 
 ```mermaid
 flowchart LR
-    VS["VS Code"] --> RUN["Tests with a TEST_ID <br/> mock or hil"]
+    VS["VS Code"] --> RUN["Tests with a CT_ID <br/> mock or hil"]
     AI["AI Agent <br/> local MCP"] --> RUN
     GH["GitHub <br/> issue, self-hosted runner"] --> RUN
     RUN --> RES["Report <br/> with MkDocs"]

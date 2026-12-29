@@ -45,7 +45,7 @@ step uart lnxdev-pytest "$MCP_DIR/pytest" --test-id CT-UART-001 --fixture-mode m
 
 A test adds its numbers to `ct_result.metrics` (interface) and `ct_result.statistics` (equipment). They are printed at the
 end, so a step can check them, for example with `--max jitter=0.02`. In a pipeline, each result is also saved as
-`run-001-test-<TEST ID>.json` in the folder of the job.
+`run-001-test-<CT_ID or DV_ID>.json` in the folder of the job.
 
 `ct_result.sub_test("name", svg)` saves a picture with the result. `line_chart` and `logic_chart` of
 `sub_mcp.equipment.capture_svg` draw it. With `Waves(svg, vcd(...))` of `sub_mcp.equipment.capture_vcd`, all samples are
