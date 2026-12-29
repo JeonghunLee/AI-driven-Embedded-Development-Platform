@@ -5,7 +5,7 @@
 */
 
 /* 본문 전체에서 H2 번호 시작 */
-/* Numbering starts at H2 */
+/* Numbering starts at H2. H4 is a detail: no number, as it is not in "On this page" */
 
 .md-typeset {
   counter-reset: level1;
@@ -17,12 +17,7 @@
 }
 
 .md-typeset h3 {
-  counter-reset: level3;
   counter-increment: level2;
-}
-
-.md-typeset h4 {
-  counter-increment: level3;
 }
 
 .md-typeset h2::before {
@@ -31,10 +26,6 @@
 
 .md-typeset h3::before {
   content: counter(level1) "." counter(level2) " ";
-}
-
-.md-typeset h4::before {
-  content: counter(level1) "." counter(level2) "." counter(level3) " ";
 }
 
 /* Mkdoc-Right ToC Styles */
