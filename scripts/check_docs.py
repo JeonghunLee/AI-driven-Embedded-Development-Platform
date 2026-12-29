@@ -205,6 +205,10 @@ def pictures_and_examples() -> list[str]:
             ends = re.findall(r"[-=.]>(?:\|[^|]*\|)? *(\w+)", picture)
             if len(nodes) > ROW_NODES and len(ends) == len(set(ends)) and "subgraph" not in picture and "&" not in picture and len(starts) == len(set(starts)) == len(nodes) - 1:
                 found.append(f"{where}: {len(nodes)} nodes in one straight row: group them with subgraph")
+        for entry in re.finditer(r"^\|.*\n\|[ :|-]+\n((?:\|.*\n?)+)", page, re.MULTILINE):  # a table with most of the Sub MCPs has all of them
+            first = {match[1] for row in entry[1].splitlines() if (match := re.match(r"\|[ *\[]*([\w ]+?) MCP\b", row))}
+            if len(first & set(ALL_MCPS)) > len(ALL_MCPS) // 2 and not entry[0].startswith("| MCP | Tool |"):  # three have no tool
+                found += [f"{name}:{page[:entry.start()].count(chr(10)) + 1}: the table of the Sub MCPs lacks the {kind} MCP" for kind in ALL_MCPS if kind not in first]
         for number, line in enumerate(page.split("\n"), 1):  # Material makes the text light in the dark mode, so it needs a transparent fill
             if re.match(r"\s*(classDef|style) ", line) and re.search(r"fill:#(?![0-9a-fA-F]{8}\b)|[ ,]color:", line):
                 found.append(f"{name}:{number}: the text of the picture is not readable in the dark mode: use a transparent fill such as #1c7ed633, and no color")

@@ -70,7 +70,7 @@ flowchart LR
 
 Each tool belongs to the [Main MCP](main-mcp.md), to one [Sub MCP](sub-mcp.md), or to the [Pipeline Runner](pipeline-runner.md). Today all of them are called through one server, `lnxdev-agent_mcp`.
 
-There are **55 tools**:
+There are **55 tools**. Three Sub MCPs have none of them, because they work in another way:
 
 | MCP | Tools | What they do |
 |---|---|---|
@@ -84,6 +84,9 @@ There are **55 tools**:
 | [Profiling MCP](sub-mcp.md#profiling-mcp) | 5 | Kernel messages and state, firmware, CPU, and memory |
 | [Build MCP](sub-mcp.md#build-mcp) | 4 | Build, and its result; simulation of an FPGA |
 | [Docker MCP](docker-mcp.md) | 2 | State of Docker and its images, and in which one a project is built |
+| [Monitor MCP](monitor.md) | None | Looks at every channel, run, and Sub MCP by itself. You see it in `get_mcp_status` of the Main MCP |
+| [CLI MCP](sub-mcp.md#cli-mcp) | None | Takes the commands of people and cron: `lnxdev-cli` |
+| [GitHub MCP](sub-mcp.md#github-mcp) | Its own | Issues. A server of its own, `lnxdev-github-mcp`, with the tools of GitHub |
 
 !!! info "The server can do more than these tools"
     A tool is for a **single question**. Most measurements are tests, so they have no tool of their own: an agent starts them with `run_test` or `run_pipeline`.
@@ -95,7 +98,7 @@ There are **55 tools**:
     | `valgrind`, `strace`, `tcpdump`, `iperf3`, `gprof` | A step of a [pipeline](pipeline-runner.md), or a test with a [Profiler](../test-framework/profilers.md) |
     | Read and write GitHub issues | [GitHub MCP](sub-mcp.md#github-mcp) |
 
-All tools, sorted by MCP:
+All **55 tools**, sorted by MCP. The Monitor, CLI, and GitHub MCP are not here, because they have none of these:
 
 | MCP | Tool | Purpose | Needs lock |
 |---|---|---|---|
@@ -199,6 +202,11 @@ The MCP tools use Linux native tools as well. They only add the status, the wait
 | Profiling MCP | `dmesg`, files in `/proc` and `/sys`, and `perf` |
 | Equipment MCP | No program of Linux: the WaveForms SDK for Digilent, the program Logic 2 for Saleae, and SCPI commands for power supplies and multimeters |
 | Local LLM MCP | `ollama`, `git`, [`gh`](../github-docker-setup.md#gh) |
+| Patch MCP | Only `git` |
+| Docker MCP | Only `docker` |
+| Monitor MCP | Files in `/sys` and `/proc`, and `ip` for the network. It opens no device |
+| CLI MCP | None itself: `lnxdev-cli` starts what you ask for |
+| GitHub MCP | `github-mcp-server`, the official program of GitHub |
 
 !!! warning "Do not go around the lock"
     `openocd` or a serial terminal in a shell can disturb the test of another agent. Reserve the device first: `lnxdev-cli use BD-A openocd ...`
