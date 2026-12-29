@@ -1,0 +1,58 @@
+CT-FTDI-010, hil: PASS after 0.32 s, ended 2026-12-30 06:18:40
+What it checks: Use channels A and B at the same time with different data
+Board: BD-ESP32
+Instruments: FT2232H
+
+--- Steps of the test ---
+PASS Both channels
+
+--- Values ---
+rounds = 20
+bytes_per_channel = 10240
+
+--- What happened, in seconds since the start of the test ---
+    0.001 s  HILFTDIController.connect() (5.6 ms)
+    0.007 s  HILFTDIController.session('FT2232H A') -> did not end (0.0 ms)
+    0.065 s  HILFTDIController.session('FT2232H B') -> did not end (0.0 ms)
+    0.124 s  MPSSESession.loopback(512 bytes 00 01 02 03 04 05 06 07 08 09 0a 0b 0c 0d 0e 0f...) -> 512 bytes 00 01 02 03 04 05 06 07 08 09 0a 0b 0c 0d 0e 0f... (5.2 ms)
+    0.130 s  MPSSESession.loopback(512 bytes ff fe fd fc fb fa f9 f8 f7 f6 f5 f4 f3 f2 f1 f0...) -> 512 bytes ff fe fd fc fb fa f9 f8 f7 f6 f5 f4 f3 f2 f1 f0... (4.8 ms)
+    0.134 s  MPSSESession.loopback(512 bytes 00 01 02 03 04 05 06 07 08 09 0a 0b 0c 0d 0e 0f...) -> 512 bytes 00 01 02 03 04 05 06 07 08 09 0a 0b 0c 0d 0e 0f... (5.1 ms)
+    0.140 s  MPSSESession.loopback(512 bytes ff fe fd fc fb fa f9 f8 f7 f6 f5 f4 f3 f2 f1 f0...) -> 512 bytes ff fe fd fc fb fa f9 f8 f7 f6 f5 f4 f3 f2 f1 f0... (4.8 ms)
+    0.144 s  MPSSESession.loopback(512 bytes 00 01 02 03 04 05 06 07 08 09 0a 0b 0c 0d 0e 0f...) -> 512 bytes 00 01 02 03 04 05 06 07 08 09 0a 0b 0c 0d 0e 0f... (5.1 ms)
+    0.149 s  MPSSESession.loopback(512 bytes ff fe fd fc fb fa f9 f8 f7 f6 f5 f4 f3 f2 f1 f0...) -> 512 bytes ff fe fd fc fb fa f9 f8 f7 f6 f5 f4 f3 f2 f1 f0... (5.5 ms)
+    0.155 s  MPSSESession.loopback(512 bytes 00 01 02 03 04 05 06 07 08 09 0a 0b 0c 0d 0e 0f...) -> 512 bytes 00 01 02 03 04 05 06 07 08 09 0a 0b 0c 0d 0e 0f... (4.7 ms)
+    0.160 s  MPSSESession.loopback(512 bytes ff fe fd fc fb fa f9 f8 f7 f6 f5 f4 f3 f2 f1 f0...) -> 512 bytes ff fe fd fc fb fa f9 f8 f7 f6 f5 f4 f3 f2 f1 f0... (4.8 ms)
+    0.165 s  MPSSESession.loopback(512 bytes 00 01 02 03 04 05 06 07 08 09 0a 0b 0c 0d 0e 0f...) -> 512 bytes 00 01 02 03 04 05 06 07 08 09 0a 0b 0c 0d 0e 0f... (4.7 ms)
+    0.169 s  MPSSESession.loopback(512 bytes ff fe fd fc fb fa f9 f8 f7 f6 f5 f4 f3 f2 f1 f0...) -> 512 bytes ff fe fd fc fb fa f9 f8 f7 f6 f5 f4 f3 f2 f1 f0... (5.2 ms)
+    0.174 s  MPSSESession.loopback(512 bytes 00 01 02 03 04 05 06 07 08 09 0a 0b 0c 0d 0e 0f...) -> 512 bytes 00 01 02 03 04 05 06 07 08 09 0a 0b 0c 0d 0e 0f... (4.9 ms)
+    0.179 s  MPSSESession.loopback(512 bytes ff fe fd fc fb fa f9 f8 f7 f6 f5 f4 f3 f2 f1 f0...) -> 512 bytes ff fe fd fc fb fa f9 f8 f7 f6 f5 f4 f3 f2 f1 f0... (4.7 ms)
+    0.184 s  MPSSESession.loopback(512 bytes 00 01 02 03 04 05 06 07 08 09 0a 0b 0c 0d 0e 0f...) -> 512 bytes 00 01 02 03 04 05 06 07 08 09 0a 0b 0c 0d 0e 0f... (4.8 ms)
+    0.189 s  MPSSESession.loopback(512 bytes ff fe fd fc fb fa f9 f8 f7 f6 f5 f4 f3 f2 f1 f0...) -> 512 bytes ff fe fd fc fb fa f9 f8 f7 f6 f5 f4 f3 f2 f1 f0... (4.8 ms)
+    0.194 s  MPSSESession.loopback(512 bytes 00 01 02 03 04 05 06 07 08 09 0a 0b 0c 0d 0e 0f...) -> 512 bytes 00 01 02 03 04 05 06 07 08 09 0a 0b 0c 0d 0e 0f... (4.9 ms)
+    0.199 s  MPSSESession.loopback(512 bytes ff fe fd fc fb fa f9 f8 f7 f6 f5 f4 f3 f2 f1 f0...) -> 512 bytes ff fe fd fc fb fa f9 f8 f7 f6 f5 f4 f3 f2 f1 f0... (4.8 ms)
+    0.203 s  MPSSESession.loopback(512 bytes 00 01 02 03 04 05 06 07 08 09 0a 0b 0c 0d 0e 0f...) -> 512 bytes 00 01 02 03 04 05 06 07 08 09 0a 0b 0c 0d 0e 0f... (5.4 ms)
+    0.209 s  MPSSESession.loopback(512 bytes ff fe fd fc fb fa f9 f8 f7 f6 f5 f4 f3 f2 f1 f0...) -> 512 bytes ff fe fd fc fb fa f9 f8 f7 f6 f5 f4 f3 f2 f1 f0... (4.7 ms)
+    0.214 s  MPSSESession.loopback(512 bytes 00 01 02 03 04 05 06 07 08 09 0a 0b 0c 0d 0e 0f...) -> 512 bytes 00 01 02 03 04 05 06 07 08 09 0a 0b 0c 0d 0e 0f... (4.9 ms)
+    0.219 s  MPSSESession.loopback(512 bytes ff fe fd fc fb fa f9 f8 f7 f6 f5 f4 f3 f2 f1 f0...) -> 512 bytes ff fe fd fc fb fa f9 f8 f7 f6 f5 f4 f3 f2 f1 f0... (5.1 ms)
+    0.224 s  MPSSESession.loopback(512 bytes 00 01 02 03 04 05 06 07 08 09 0a 0b 0c 0d 0e 0f...) -> 512 bytes 00 01 02 03 04 05 06 07 08 09 0a 0b 0c 0d 0e 0f... (5.1 ms)
+    0.229 s  MPSSESession.loopback(512 bytes ff fe fd fc fb fa f9 f8 f7 f6 f5 f4 f3 f2 f1 f0...) -> 512 bytes ff fe fd fc fb fa f9 f8 f7 f6 f5 f4 f3 f2 f1 f0... (4.9 ms)
+    0.234 s  MPSSESession.loopback(512 bytes 00 01 02 03 04 05 06 07 08 09 0a 0b 0c 0d 0e 0f...) -> 512 bytes 00 01 02 03 04 05 06 07 08 09 0a 0b 0c 0d 0e 0f... (5.2 ms)
+    0.239 s  MPSSESession.loopback(512 bytes ff fe fd fc fb fa f9 f8 f7 f6 f5 f4 f3 f2 f1 f0...) -> 512 bytes ff fe fd fc fb fa f9 f8 f7 f6 f5 f4 f3 f2 f1 f0... (5.0 ms)
+    0.244 s  MPSSESession.loopback(512 bytes 00 01 02 03 04 05 06 07 08 09 0a 0b 0c 0d 0e 0f...) -> 512 bytes 00 01 02 03 04 05 06 07 08 09 0a 0b 0c 0d 0e 0f... (4.8 ms)
+    0.249 s  MPSSESession.loopback(512 bytes ff fe fd fc fb fa f9 f8 f7 f6 f5 f4 f3 f2 f1 f0...) -> 512 bytes ff fe fd fc fb fa f9 f8 f7 f6 f5 f4 f3 f2 f1 f0... (4.9 ms)
+    0.254 s  MPSSESession.loopback(512 bytes 00 01 02 03 04 05 06 07 08 09 0a 0b 0c 0d 0e 0f...) -> 512 bytes 00 01 02 03 04 05 06 07 08 09 0a 0b 0c 0d 0e 0f... (5.3 ms)
+    0.259 s  MPSSESession.loopback(512 bytes ff fe fd fc fb fa f9 f8 f7 f6 f5 f4 f3 f2 f1 f0...) -> 512 bytes ff fe fd fc fb fa f9 f8 f7 f6 f5 f4 f3 f2 f1 f0... (5.0 ms)
+    0.264 s  MPSSESession.loopback(512 bytes 00 01 02 03 04 05 06 07 08 09 0a 0b 0c 0d 0e 0f...) -> 512 bytes 00 01 02 03 04 05 06 07 08 09 0a 0b 0c 0d 0e 0f... (4.9 ms)
+    0.269 s  MPSSESession.loopback(512 bytes ff fe fd fc fb fa f9 f8 f7 f6 f5 f4 f3 f2 f1 f0...) -> 512 bytes ff fe fd fc fb fa f9 f8 f7 f6 f5 f4 f3 f2 f1 f0... (4.8 ms)
+    0.274 s  MPSSESession.loopback(512 bytes 00 01 02 03 04 05 06 07 08 09 0a 0b 0c 0d 0e 0f...) -> 512 bytes 00 01 02 03 04 05 06 07 08 09 0a 0b 0c 0d 0e 0f... (5.2 ms)
+    0.279 s  MPSSESession.loopback(512 bytes ff fe fd fc fb fa f9 f8 f7 f6 f5 f4 f3 f2 f1 f0...) -> 512 bytes ff fe fd fc fb fa f9 f8 f7 f6 f5 f4 f3 f2 f1 f0... (4.8 ms)
+    0.284 s  MPSSESession.loopback(512 bytes 00 01 02 03 04 05 06 07 08 09 0a 0b 0c 0d 0e 0f...) -> 512 bytes 00 01 02 03 04 05 06 07 08 09 0a 0b 0c 0d 0e 0f... (4.7 ms)
+    0.289 s  MPSSESession.loopback(512 bytes ff fe fd fc fb fa f9 f8 f7 f6 f5 f4 f3 f2 f1 f0...) -> 512 bytes ff fe fd fc fb fa f9 f8 f7 f6 f5 f4 f3 f2 f1 f0... (4.8 ms)
+    0.293 s  MPSSESession.loopback(512 bytes 00 01 02 03 04 05 06 07 08 09 0a 0b 0c 0d 0e 0f...) -> 512 bytes 00 01 02 03 04 05 06 07 08 09 0a 0b 0c 0d 0e 0f... (5.0 ms)
+    0.298 s  MPSSESession.loopback(512 bytes ff fe fd fc fb fa f9 f8 f7 f6 f5 f4 f3 f2 f1 f0...) -> 512 bytes ff fe fd fc fb fa f9 f8 f7 f6 f5 f4 f3 f2 f1 f0... (4.7 ms)
+    0.303 s  MPSSESession.loopback(512 bytes 00 01 02 03 04 05 06 07 08 09 0a 0b 0c 0d 0e 0f...) -> 512 bytes 00 01 02 03 04 05 06 07 08 09 0a 0b 0c 0d 0e 0f... (5.0 ms)
+    0.308 s  MPSSESession.loopback(512 bytes ff fe fd fc fb fa f9 f8 f7 f6 f5 f4 f3 f2 f1 f0...) -> 512 bytes ff fe fd fc fb fa f9 f8 f7 f6 f5 f4 f3 f2 f1 f0... (4.9 ms)
+    0.313 s  MPSSESession.loopback(512 bytes 00 01 02 03 04 05 06 07 08 09 0a 0b 0c 0d 0e 0f...) -> 512 bytes 00 01 02 03 04 05 06 07 08 09 0a 0b 0c 0d 0e 0f... (4.8 ms)
+    0.318 s  MPSSESession.loopback(512 bytes ff fe fd fc fb fa f9 f8 f7 f6 f5 f4 f3 f2 f1 f0...) -> 512 bytes ff fe fd fc fb fa f9 f8 f7 f6 f5 f4 f3 f2 f1 f0... (4.7 ms)
+    0.327 s  step: PASS Both channels
+    0.327 s  HILFTDIController.disconnect() (0.1 ms)

@@ -1,0 +1,34 @@
+CT-FTDI-004, hil: PASS after 0.693 s, ended 2026-12-30 06:18:43
+What it checks: Loop back fixed and random bit patterns
+Board: BD-ESP32
+Instruments: FT2232H
+
+--- Steps of the test ---
+PASS Zeros
+PASS Ones
+PASS Alternating
+PASS Walking one
+PASS Random
+
+--- Values ---
+patterns = 5
+bit_errors = 0
+
+--- What happened, in seconds since the start of the test ---
+    0.001 s  HILFTDIController.connect() (5.4 ms)
+    0.006 s  HILFTDIController.loopback('FT2232H A', 1024 bytes 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00...) -> 1024 bytes 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00... (68.3 ms)
+    0.075 s  HILFTDIController.loopback('FT2232H B', 1024 bytes 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00...) -> 1024 bytes 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00... (69.4 ms)
+    0.144 s  step: PASS Zeros
+    0.144 s  HILFTDIController.loopback('FT2232H A', 1024 bytes ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff...) -> 1024 bytes ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff... (67.1 ms)
+    0.212 s  HILFTDIController.loopback('FT2232H B', 1024 bytes ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff...) -> 1024 bytes ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff... (69.4 ms)
+    0.281 s  step: PASS Ones
+    0.281 s  HILFTDIController.loopback('FT2232H A', 1024 bytes 55 aa 55 aa 55 aa 55 aa 55 aa 55 aa 55 aa 55 aa...) -> 1024 bytes 55 aa 55 aa 55 aa 55 aa 55 aa 55 aa 55 aa 55 aa... (68.6 ms)
+    0.350 s  HILFTDIController.loopback('FT2232H B', 1024 bytes 55 aa 55 aa 55 aa 55 aa 55 aa 55 aa 55 aa 55 aa...) -> 1024 bytes 55 aa 55 aa 55 aa 55 aa 55 aa 55 aa 55 aa 55 aa... (72.8 ms)
+    0.423 s  step: PASS Alternating
+    0.423 s  HILFTDIController.loopback('FT2232H A', 1024 bytes 01 02 04 08 10 20 40 80 01 02 04 08 10 20 40 80...) -> 1024 bytes 01 02 04 08 10 20 40 80 01 02 04 08 10 20 40 80... (68.7 ms)
+    0.492 s  HILFTDIController.loopback('FT2232H B', 1024 bytes 01 02 04 08 10 20 40 80 01 02 04 08 10 20 40 80...) -> 1024 bytes 01 02 04 08 10 20 40 80 01 02 04 08 10 20 40 80... (69.1 ms)
+    0.561 s  step: PASS Walking one
+    0.561 s  HILFTDIController.loopback('FT2232H A', 1024 bytes a0 0b 5d bf 63 e2 cb c6 20 ed 24 08 99 4b 44 f9...) -> 1024 bytes a0 0b 5d bf 63 e2 cb c6 20 ed 24 08 99 4b 44 f9... (67.7 ms)
+    0.629 s  HILFTDIController.loopback('FT2232H B', 1024 bytes a0 0b 5d bf 63 e2 cb c6 20 ed 24 08 99 4b 44 f9...) -> 1024 bytes a0 0b 5d bf 63 e2 cb c6 20 ed 24 08 99 4b 44 f9... (69.6 ms)
+    0.699 s  step: PASS Random
+    0.699 s  HILFTDIController.disconnect() (0.1 ms)

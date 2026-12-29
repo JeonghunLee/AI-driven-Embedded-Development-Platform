@@ -1,0 +1,27 @@
+CT-FTDI-002, hil: PASS after 0.128 s, ended 2026-12-30 06:18:42
+What it checks: Check that the MPSSE engine of each channel answers invalid commands
+Board: BD-ESP32
+Instruments: FT2232H
+
+--- Steps of the test ---
+PASS FT2232H A
+PASS FT2232H B
+
+--- Values ---
+channels = 2
+channel_names = FT2232H A, FT2232H B
+commands_per_channel = 3
+
+--- What happened, in seconds since the start of the test ---
+    0.001 s  HILFTDIController.connect() (5.3 ms)
+    0.006 s  HILFTDIController.session('FT2232H A') -> did not end (0.0 ms)
+    0.064 s  MPSSESession.check_engine(170) (1.0 ms)
+    0.065 s  MPSSESession.check_engine(171) (1.1 ms)
+    0.066 s  MPSSESession.check_engine(255) (1.8 ms)
+    0.069 s  step: PASS FT2232H A
+    0.069 s  HILFTDIController.session('FT2232H B') -> did not end (0.0 ms)
+    0.127 s  MPSSESession.check_engine(170) (1.1 ms)
+    0.128 s  MPSSESession.check_engine(171) (1.4 ms)
+    0.130 s  MPSSESession.check_engine(255) (1.9 ms)
+    0.134 s  step: PASS FT2232H B
+    0.135 s  HILFTDIController.disconnect() (0.1 ms)

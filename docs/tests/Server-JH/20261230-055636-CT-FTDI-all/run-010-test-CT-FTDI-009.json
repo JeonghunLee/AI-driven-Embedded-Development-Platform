@@ -1,0 +1,31 @@
+{
+  "run_id": "20261230-055636-CT-FTDI-all",
+  "server": "Server-JH",
+  "test_id": "CT-FTDI-009",
+  "status": "PASS",
+  "mode": "hil",
+  "seconds": 0.165,
+  "category": "timing",
+  "fixture_id": "",
+  "ended": "2026-12-30T06:18:42+09:00",
+  "interfaces": [],
+  "equipments": [
+    "FT2232H"
+  ],
+  "tools": [],
+  "metrics": {
+    "median_ms": 1.0251509993395302,
+    "max_ms": 1.6796029958641157
+  },
+  "statistics": {
+    "round_trips": 100
+  },
+  "sub_tests": [
+    {
+      "name": "Round trip",
+      "status": "PASS",
+      "capture": "run-010-test-CT-FTDI-009-1.svg"
+    }
+  ],
+  "log": "run-010-test-CT-FTDI-009.log"
+}
