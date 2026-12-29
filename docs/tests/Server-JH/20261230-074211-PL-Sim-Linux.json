@@ -1,0 +1,118 @@
+{
+  "run_id": "20261230-074211-PL-Sim-Linux",
+  "server": "Server-JH",
+  "kind": "pipeline",
+  "pipeline": "PL-Sim-Linux",
+  "test_id": "",
+  "fixture_mode": "",
+  "board": "MOCK BD-Sim-Linux",
+  "target_board": "BD-Sim-Linux (virtual)",
+  "equipment": "none",
+  "hw_ids": [],
+  "source": "not in Git yet",
+  "environment": {
+    "Server": "Server-JH",
+    "Server OS": "Ubuntu 24.04.3 LTS, x86_64, kernel 6.6.87.2-microsoft-standard-WSL2",
+    "Server hardware": "Intel(R) Core(TM) i7-9750H CPU @ 2.60GHz, 12 threads, 16 GiB, WSL on a Windows PC",
+    "Server software": "v0.26.0",
+    "**BOARD_ID**": "BD-Sim-Linux (virtual)",
+    "HW_ID": "-",
+    "Source of the board": "not in Git yet",
+    "Equipment": "none",
+    "Channels": "IF-MO-UART-Sim-Linux",
+    "Fixture Mode": "mock"
+  },
+  "sec_run_interval": 0,
+  "builds": {},
+  "ci_cd": {},
+  "started": "2026-12-30T07:42:11+09:00",
+  "ended": "2026-12-30T07:42:42+09:00",
+  "total_seconds": 30.8,
+  "last_run_seconds": 10.1,
+  "statistics": {
+    "runs": 3,
+    "failed_runs": 0,
+    "failure_percent": 0.0,
+    "lowest_percent": 0,
+    "highest_percent": 56.2,
+    "failures_by_step": {}
+  },
+  "failed_steps": [],
+  "last_run": [
+    {
+      "step": "deploy.flash",
+      "status": "passed",
+      "seconds": 0.3,
+      "values": {},
+      "started": "2026-12-30T07:42:32+09:00",
+      "log": "run-003-deploy-flash.log",
+      "json": "run-003-deploy-flash.json",
+      "tests": []
+    },
+    {
+      "step": "test.boot",
+      "status": "passed",
+      "seconds": 3.5,
+      "values": {},
+      "started": "2026-12-30T07:42:32+09:00",
+      "log": "run-003-test-boot.log",
+      "json": "run-003-test-boot.json",
+      "tests": []
+    },
+    {
+      "step": "test.memory",
+      "status": "passed",
+      "seconds": 0.2,
+      "values": {
+        "MemAvailable": 436724.0
+      },
+      "started": "2026-12-30T07:42:36+09:00",
+      "log": "run-003-test-memory.log",
+      "json": "run-003-test-memory.json",
+      "tests": []
+    },
+    {
+      "step": "test.kernel",
+      "status": "passed",
+      "seconds": 0.2,
+      "values": {},
+      "started": "2026-12-30T07:42:36+09:00",
+      "log": "run-003-test-kernel.log",
+      "json": "run-003-test-kernel.json",
+      "tests": []
+    },
+    {
+      "step": "test.driver",
+      "status": "passed",
+      "seconds": 0.1,
+      "values": {},
+      "started": "2026-12-30T07:42:36+09:00",
+      "log": "run-003-test-driver.log",
+      "json": "run-003-test-driver.json",
+      "tests": []
+    },
+    {
+      "step": "test.network",
+      "status": "passed",
+      "seconds": 2.1,
+      "values": {},
+      "started": "2026-12-30T07:42:36+09:00",
+      "log": "run-003-test-network.log",
+      "json": "run-003-test-network.json",
+      "tests": []
+    },
+    {
+      "step": "test.speed",
+      "status": "passed",
+      "seconds": 3.3,
+      "values": {
+        "mbits": 219.0
+      },
+      "started": "2026-12-30T07:42:38+09:00",
+      "log": "run-003-test-speed.log",
+      "json": "run-003-test-speed.json",
+      "tests": []
+    }
+  ],
+  "tests": {}
+}
