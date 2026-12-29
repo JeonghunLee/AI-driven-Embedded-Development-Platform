@@ -34,6 +34,7 @@ The versions before. Only the files of `mcp/configs` are kept, because the pipel
 
 | Job | Server | CT_ID or DV_ID | Test Pipeline | Board | Result | Failed runs |
 |---|---|---|---|---|---|---|
+| [20261230-055636-CT-UART-003](docs/tests/Server-JH/20261230-055636-CT-UART-003.md) | Server-JH | CT-UART-003 | - | HIL BD-ESP32-S3 | **passed** | 0 of 10 |
 | [20261230-055636-CT-FTDI-all](docs/tests/Server-JH/20261230-055636-CT-FTDI-all.md) | Server-JH | CT-FTDI-* | - | HIL BD-ESP32 | **passed** | 0 of 10 |
 | [20261230-055636-CT-ESP32-all](docs/tests/Server-JH/20261230-055636-CT-ESP32-all.md) | Server-JH | CT-ESP32-* | - | HIL BD-ESP32 | **passed** | 0 of 10 |
 | [20261230-055635-CT-TOOL-all](docs/tests/Server-JH/20261230-055635-CT-TOOL-all.md) | Server-JH | CT-TOOL-* | - | HIL BD-ESP32 | **passed** | 0 of 10 |
@@ -133,6 +134,5 @@ The versions before. Only the files of `mcp/configs` are kept, because the pipel
 | [20261229-002210-PL-ESP32-Check](docs/tests/Server-JH/20261229-002210-PL-ESP32-Check.md) | Server-JH | - | PL-ESP32-Check | HIL BD-ESP32 | **passed** | 0 of 1 |
 | [20261229-002006-board-test](docs/tests/Server-JH/20261229-002006-board-test.md) | Server-JH | CT-* | - | MOCK | **passed** | 0 of 1 |
 | [20261228-223447-board-test](docs/tests/Server-JH/20261228-223447-board-test.md) | Server-JH | CT-* | - | MOCK | **passed** | 0 of 1 |
-| [20261228-223005-board-test](docs/tests/Server-JH/20261228-223005-board-test.md) | Server-JH | CT-* | - | MOCK | **passed** | 0 of 10 |
 
-The latest 100 of 537 reports. All are in `docs/tests`.
+The latest 100 of 538 reports. All are in `docs/tests`.

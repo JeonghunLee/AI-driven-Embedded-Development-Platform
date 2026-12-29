@@ -1,0 +1,29 @@
+CT-UART-003, hil: PASS after 5.431 s, ended 2026-12-30 05:59:22
+What it checks: The target board sends its tick once a second, and none is missing
+Board: BD-ESP32-S3
+Interfaces: USB-UART
+
+--- Steps of the test ---
+PASS Every tick arrives
+PASS No tick is missing
+PASS One second between two ticks
+
+--- Values ---
+period_ms = 1000.0
+jitter_ms = 0.3
+
+--- What happened, in seconds since the start of the test ---
+    0.001 s  HILBoardUART.connect() (9.4 ms)
+    0.011 s  HILBoardUART.ticks(6) -> [[878, 56441.1], [879, 56442.1], [880, 56443.1], [881, 56444.1], [882, 56445.1], [883, 56446.1]] (5431.1 ms)
+    5.442 s  step: PASS Every tick arrives
+    5.442 s  step: PASS No tick is missing
+    5.442 s  step: PASS One second between two ticks
+    5.443 s  HILBoardUART.disconnect() (5.2 ms)
+
+--- Serial log: TX was sent to the board, RX came from it ---
+    0.442 s  RX  tick 878
+    1.442 s  RX  tick 879
+    2.442 s  RX  tick 880
+    3.442 s  RX  tick 881
+    4.442 s  RX  tick 882
+    5.442 s  RX  tick 883
