@@ -84,7 +84,7 @@
     | **[Recent CI/CD](#recent-cicd)** | The latest 30 jobs |
 
 ??? info "DB Branch and server"
-    Each server stores its results in its own [DB Branch](index.md#db-branches).
+    Each server stores its results in its own [DB Branch](index.md#server-and-db-branch).
 
     <!-- db-list -->
 

@@ -93,7 +93,7 @@ class Queue:
         # lock_dir may be /tmp, where someone else could have created it.
         if not stat.S_ISDIR(info.st_mode) or info.st_uid != os.getuid():
             raise ToolError(f"The queue directory {directory} belongs to another account.")
-        self._directory = directory
+        self._directory = self.directory = directory
         self._history = directory / "history.jsonl"
 
     @contextmanager

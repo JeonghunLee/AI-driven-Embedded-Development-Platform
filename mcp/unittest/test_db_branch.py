@@ -134,7 +134,7 @@ def test_logs_are_files_on_the_branch(remote, tmp_path, monkeypatch):
     git("remote", "add", "origin", str(remote), folder=clone)
     (clone / "mkdocs.yml").write_text("repo_url: https://github.com/owner/name\nnav:\n      - Results by Server:\n          - All Servers: tests/remote-server.md\n")
     for name in ("index.md", "ci-cd-results.md", "pytest-results.md", "pipeline-results.md", "patch-results.md", "hardware-results.md", "remote-server.md"):
-        (tmp_path / name).write_text("<!-- result-tabs -->")
+        (tmp_path / name).write_text("<!-- recent-table -->")
     script = Path(__file__).parents[2] / "scripts" / "add_results.py"
     subprocess.run([sys.executable, str(script), "--index", str(tmp_path / "index.md")], cwd=clone, check=True)
     page = (clone / f"{folder}.md").read_text()
@@ -265,15 +265,13 @@ def test_results_in_the_documentation(remote, tmp_path, monkeypatch):
     git("remote", "add", "origin", str(remote), folder=clone)
     index = tmp_path / "index.md"
     for name in ("index.md", "ci-cd-results.md", "pytest-results.md", "pipeline-results.md", "patch-results.md", "hardware-results.md", "remote-server.md"):
-        (tmp_path / name).write_text("# Test Results\n\n<!-- result-tabs -->\n<!-- issue-continuous-table -->\n<!-- issue-table -->\n## Local\n<!-- db-list -->\n<!-- server-list -->\n### Continuous\n<!-- continuous-table -->\n### Recent\n<!-- recent-table -->\n")
+        (tmp_path / name).write_text("# Test Results\n\n<!-- issue-continuous-table -->\n<!-- issue-table -->\n## Local\n<!-- db-list -->\n<!-- server-list -->\n### Continuous\n<!-- continuous-table -->\n### Recent\n<!-- recent-table -->\n")
     script = Path(__file__).parents[2] / "scripts" / "add_results.py"
     (clone / "mkdocs.yml").write_text("repo_url: https://github.com/owner/name\nnav:\n      - Results by Server:\n          - All Servers: tests/remote-server.md\n      - Next: a.md\n")
     subprocess.run([sys.executable, str(script), "--index", str(index)], cwd=clone, check=True)
     menu = "          - All Servers: tests/remote-server.md\n          - server-a: tests/server-a/server.md\n      - Next: a.md\n"
     assert (clone / "mkdocs.yml").read_text().endswith(menu)
-    page = (clone / "docs/tests/index.md").read_text()
-    assert page.index('=== "db_result_01: server-a"') < page.index('=== "db_result_00: server-a"')
-    assert re.search(rf"{names[1]}\.md\)<br/>[\d.]+ s<br/>\[#12\]", page) and f"<br/>[#12](https://github.com/owner/name/issues/12) | none | - | [PL-hello](server-a/{names[1]}.md) | - | **failed** | 1 of 1 | [db_result_01](remote-server.md#manage-servers) |" in page
+    assert (clone / "docs/tests/index.md").read_text().startswith("# Test Results")  # it only leads to the other pages
     page = (clone / "docs/tests/pipeline-results.md").read_text()
     issues, local = page.split("## Local")
     assert "**Jobs of GitHub issues: 1**, 0 passed, 1 failed." in issues and f"{names[0]}.md" not in issues
@@ -840,6 +838,8 @@ def test_programs_have_one_table_for_each_kind(monkeypatch):
     assert [line for line in text.splitlines() if line.startswith("###")] == ["### Source Control", "### Test Tools", "### Profilers", "### Other: New"]
     assert "| **perf** | Functions that need the processor | 6.8 | Installed |" in text and "0 of 1 installed." in text
     assert program_tables([]) == ["", "None."]
+    text = "\n".join(program_tables([["Local LLM", "ollama", "0.4", "Installed"]], [["Uses the GPU", "YES"], ["Speed", "50 tokens per second"]]))
+    assert text.index("| **ollama** |") < text.index("| **Uses the GPU** | YES |") < text.index("| **Speed** |")
 
 
 def test_a_server_with_a_new_name_keeps_its_results(monkeypatch, tmp_path):

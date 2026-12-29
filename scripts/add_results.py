@@ -19,9 +19,7 @@ from collections.abc import Callable, Iterable
 from pathlib import Path
 
 RESULTS = "docs/tests"
-MARKER = "<!-- result-tabs -->"
 PARTS = ("issue-continuous-table", "issue-table", "db-list", "server-list", "continuous-table", "recent-table", "patch-details")  # markers; the pages Pipeline, CI/CD, CT, Patch, and Hardware Results have the same ones
-ROWS = 50  # in each tab
 ALL_ROWS = 200  # of the GitHub issues
 RECENT = 30
 MOST_TESTS = 4  # of a pipeline in one row; the result page has all
@@ -41,7 +39,6 @@ SAME = 10  # other results of the same test on a result page
 JOB = re.compile(r"[\w.-]+")
 # All lists have the same order, and the newest row is the first one: Date with the issue, BOARD_ID, the other IDs, Mode, Result, how many runs, Server with DB Branch, Log with JSON.
 ISSUE_DATE = "Date, Total Time, GitHub Issue"  # the first column of all results that an issue has asked for
-RESULT_HEAD = "| Date, Total Time | BOARD_ID | CT_ID or DV_ID | PIPELINE_ID, CI_ID, or CD_ID | Mode | Result | Failed runs | DB Branch | Log, JSON |"
 
 
 def git(*arguments: str) -> str:
@@ -544,10 +541,8 @@ def hw_parts(results: list[dict], known: dict[str, str], servers: dict[str, dict
     }
 
 
-def fill(text: str, tables: str | dict[str, str]) -> str:
+def fill(text: str, tables: dict[str, str]) -> str:
     """Put the tables of a page in the place of their markers."""
-    if isinstance(tables, str):
-        return text.replace(MARKER, tables)
     for part in PARTS:
         if part in tables:  # inside a box, every line of the table has to be indented
             text = re.sub(rf"^( *)<!-- {part} -->", lambda found: re.sub(r"^(?=.)", found[1], tables[part], flags=re.MULTILINE), text, flags=re.MULTILINE)
@@ -907,8 +902,8 @@ def board_tables(rows: list[list[str]], interfaces: list[list[str]], equipment: 
     return lines + setting_tables(rows, BOARD)
 
 
-def program_tables(rows: list[list[str]]) -> list[str]:
-    """Return one table for each kind of program. A program that is not in PROGRAM_KINDS keeps the kind that its server sent."""
+def program_tables(rows: list[list[str]], local_llm: list[list[str]] = ()) -> list[str]:
+    """Return one table for each kind of program, and below Ollama how it works. A program that is not in PROGRAM_KINDS keeps the kind that its server sent."""
     known = {name for _, _, uses in PROGRAM_KINDS for name in uses}
     kinds = [(title, about, uses, sorted((row for row in rows if row[1] in uses), key=lambda row: list(uses).index(row[1]))) for title, about, uses in PROGRAM_KINDS]
     others = [row for row in rows if row[1] not in known]
@@ -919,6 +914,10 @@ def program_tables(rows: list[list[str]]) -> list[str]:
             ready = sum(row[3] == "Installed" for row in found)
             lines += ["", f"### {title}", "", f"{about} {ready} of {len(found)} installed.".strip(), "", "| Program | Used for | Version | State |", "|---|---|---|---|"]
             lines += [_row([f"**{name}**", uses.get(name, "-"), version, state if state == "Installed" else f"**{state}**"]) for _, name, version, state in found]
+        if title == "Local LLM" and local_llm:  # from version 0.23.0
+            lines += [] if found else ["", f"### {title}"]
+            lines += ["", "How it works on this server:", "", "| Item | Value |", "|---|---|", *(_row([f"**{name}**", value]) for name, value in local_llm)]
+            lines += ["", "`lnxdev-cli model --check` measures it again. Its limits are in the settings [Local LLM](#local-llm)."]
     return lines or ["", "None."]
 
 
@@ -999,7 +998,7 @@ def server_page(data: dict, results: list[dict], known: dict[str, str], patches:
             continue
         rows = data[key]
         if key in ("programs", "tests"):
-            lines += ["", f"## {title}", *(program_tables(rows) if key == "programs" else test_tables(rows))]
+            lines += ["", f"## {title}", *(program_tables(rows, data.get("local_llm", [])) if key == "programs" else test_tables(rows))]
             continue
         if key == "software":
             rows = [[name, version_links(value)] for name, value in rows]
@@ -1140,15 +1139,14 @@ def use_new_names(files: list[Path]) -> None:
                 path.write_bytes(new.encode("utf-8", "surrogateescape"))
 
 
-def read_branch(branch: str, results: list[dict], root: Path, servers: dict[str, dict], patches: dict[str, list[dict]]) -> list[dict]:
-    """Return the results of a branch, copy its files to root, and add their data to the results, servers, and patches."""
+def read_branch(branch: str, results: list[dict], root: Path, servers: dict[str, dict], patches: dict[str, list[dict]]) -> None:
+    """Copy the files of a branch to root, and add their data to the results, servers, and patches."""
     names = [name for name in git("ls-tree", "-r", "--name-only", f"origin/{branch}", f"{RESULTS}/").splitlines()]
     if names:
         files = subprocess.run(["git", "archive", f"origin/{branch}", RESULTS], check=True, stdout=subprocess.PIPE).stdout
         with tarfile.open(fileobj=io.BytesIO(files)) as archive:
             archive.extractall(root, filter="data")
         use_new_names([root / name for name in names])
-    own = []
     for name in names:
         if name.endswith(".json") and name.count("/") == 3:  # docs/tests/<server>/<RUN_ID>.json; the files of the steps are one folder below
             try:
@@ -1167,21 +1165,9 @@ def read_branch(branch: str, results: list[dict], root: Path, servers: dict[str,
                 row(data, {})  # a result without everything that a row needs is not used
                 data["db_branch"] = branch
                 if (root / name).with_suffix(".md").is_file():  # without its page, there is nothing to link
-                    own.append(data)
                     results.append(data)
             except (OSError, ValueError, KeyError, IndexError, TypeError):
                 print(f"{name} is not a report.")
-    return own
-
-
-def tab(branch: str, own: list[dict], known: dict[str, str]) -> str:
-    """Return one tab with the latest results of a branch."""
-    rows = [row(data, known) for data in sorted(own, key=lambda data: data["run_id"], reverse=True)]
-    count = f"Latest {ROWS} of {len(rows)} jobs." if len(rows) > ROWS else f"{len(rows)} jobs."
-    lines = [count, "", RESULT_HEAD, "|" + "---|" * (RESULT_HEAD.count("|") - 1)]
-    lines += rows[:ROWS]
-    servers = ", ".join(sorted({known.get(data["server"], data["server"]) for data in own}))
-    return f'=== "{branch}{servers and f": {servers}"}"\n\n' + "\n".join(f"    {line}" if line else "" for line in lines)
 
 
 def server_menu(root: Path) -> dict[str, list[tuple[str, str]]]:
@@ -1198,24 +1184,24 @@ def add_to_menu(config: Path, menu: dict[str, list[tuple[str, str]]]) -> None:
     config.write_text(text, encoding="utf-8")
 
 
-def collect(root: Path) -> dict[str, str | dict[str, str]]:
+def collect(root: Path) -> dict[str, dict[str, str]]:
     """Copy the results of all db branches to docs/tests in root, and return the tables for the pages of the results."""
     results: list[dict] = []
     servers: dict[str, dict] = {}
     patches: dict[str, list[dict]] = {}
-    branches = {branch: read_branch(branch, results, root, servers, patches) for branch in fetch()}
+    for branch in fetch():
+        read_branch(branch, results, root, servers, patches)
     known = known_servers(servers)
-    tabs = "\n\n".join(tab(branch, own, known) for branch, own in branches.items()) or "There are no results yet."
     add_ways_back(results, root, known)
     found = [(server, patch) for server, own in patches.items() for patch in own]
-    return {"index.md": tabs, CI_CD_PAGE: ci_cd_parts(results, known, servers), HW_PAGE: hw_parts(results, known, servers), PATCH_PAGE: patch_parts(found, results, known, servers), SERVER_PAGE: server_table(servers, results, root, known, found)} | {
+    return {"index.md": {}, CI_CD_PAGE: ci_cd_parts(results, known, servers), HW_PAGE: hw_parts(results, known, servers), PATCH_PAGE: patch_parts(found, results, known, servers), SERVER_PAGE: server_table(servers, results, root, known, found)} | {
         name: result_parts(results, kind, known, servers) for kind, (name, _) in PAGES.items()
     }
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Add the test results of all db branches to the documentation.")
-    parser.add_argument("--index", type=Path, default=Path(RESULTS) / "index.md", help="the page that gets the tabs; the pages for CI/CD, hardware, tests, pipelines, and patches are next to it")
+    parser.add_argument("--index", type=Path, default=Path(RESULTS) / "index.md", help="the first page of the results; the pages for CI/CD, hardware, tests, pipelines, and patches are next to it")
     index = parser.parse_args().index
     Path(RESULTS).mkdir(parents=True, exist_ok=True)
     for name, tables in collect(Path()).items():

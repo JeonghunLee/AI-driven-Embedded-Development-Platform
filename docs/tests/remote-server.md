@@ -91,7 +91,7 @@ Each server and the DB Branch in which it stores its results:
 <!-- db-list -->
 
 ??? info "DB Branch"
-    A Git branch of this repository that only holds results. **Each server writes only into its own one**, so the DB Branch in a table of results also says which server did the work. After 1000 jobs, a server gets one more. See [DB Branches](index.md#db-branches).
+    A Git branch of this repository that only holds results. **Each server writes only into its own one**, so the DB Branch in a table of results also says which server did the work. After 1000 jobs, a server gets one more. See [DB Branches](index.md#server-and-db-branch).
 
 Nobody writes these pages. **Each server describes itself**, and sends this with every published result. The site then adds it to this list and to the menu, below **Results by Server**.
 
@@ -141,7 +141,7 @@ lnxdev-cli config --server --publish
 
 <br/>
 
-Each server also saves its **settings files and its own pipelines** on its own [DB Branch](index.md#db-branches), in `docs/tests/<server>/settings/`. After a new installation, one command brings them back.
+Each server also saves its **settings files and its own pipelines** on its own [DB Branch](index.md#server-and-db-branch), in `docs/tests/<server>/settings/`. After a new installation, one command brings them back.
 
 ```mermaid
 flowchart LR

@@ -187,7 +187,7 @@ Next to it are `source.json` and `source.diff`: which [source](../code-modificat
     The server writes them and compares them with the jobs. A file that was changed by hand makes the record wrong. See [BUG Management](../code-modification/bug.md) and [PATCH Management](../code-modification/patch.md).
 
 !!! danger "Paths are internal"
-    `directory`, `folder`, and `log` contain the account name of the server. Results on the [DB Branch](../tests/index.md#db-branches) are published without them; do not put a `report.json` into an issue.
+    `directory`, `folder`, and `log` contain the account name of the server. Results on the [DB Branch](../tests/index.md#server-and-db-branch) are published without them; do not put a `report.json` into an issue.
 
 !!! success "Next"
     See real results in [Execution Results](../tests/index.md).

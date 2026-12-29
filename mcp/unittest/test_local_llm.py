@@ -25,7 +25,8 @@ def ollama(tmp_path, connect):
             self.wfile.write(data)
 
         def do_GET(self):
-            self.reply(200, {"models": [{"name": "small:1b"}, {"name": "big:7b"}]})
+            loaded = [{"name": "small:1b", "size": 100, "size_vram": 61}]
+            self.reply(200, {"models": loaded if self.path == "/api/ps" else [{"name": "small:1b"}, {"name": "big:7b"}]})
 
         def do_POST(self):
             body = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
@@ -79,6 +80,7 @@ def test_model_is_configurable(connect, ollama, tmp_path):
     )
     assert info.structured_content["model"] == "small:1b"
     assert info.structured_content["installed_models"] == ["big:7b", "small:1b"]
+    assert info.structured_content["gpu_percent"] == 61
     assert default.structured_content["result"] == {
         "model": "small:1b",
         "written_file": None,

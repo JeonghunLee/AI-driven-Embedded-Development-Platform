@@ -179,7 +179,7 @@ The source is in `mcp/`, with `main_mcp/` for the Main MCP, `pipeline_runner/` f
 | | `work_queue.py` | The jobs of all agents and their reports |
 | | `work.py` | Delegated work: repeats, failure rate, summary, commit, push |
 | | `pull_request.py` | Writes pull requests |
-| | `models.py` | `lnxdev-cli model`: recommends a model of Ollama for the graphics card, and compares the installed ones |
+| | `models.py` | `lnxdev-cli model`: recommends a model of Ollama for the graphics card, compares the installed ones, and checks and repairs that the graphics card calculates |
 
 ## Scripts
 

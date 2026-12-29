@@ -64,34 +64,6 @@ The answer to an issue also has **Request Latency** after the environment: how l
 
     A `-` means that the row does not apply.
 
-## Parts of a List
-
-<br/>
-
-??? info "Every page of a kind has the same parts"
-    **Each server stores its own results**, so Pipeline, CI/CD, CT, Patch, and Hardware Results are built in the same way:
-
-    | Part | Shows |
-    |---|---|
-    | **GitHub Issue** | What a request on GitHub has started, in the same two tables as Local |
-    | **Local ... Result** | What was started on a server, in the next two tables |
-    | **Continuous ...** | Statistics, kept simple: how often each ID has run, and its latest result. GitHub Issue and Local are counted separately |
-    | **Recent ...** | The latest 30 |
-    | **Explanations** | The terms, the DB Branch, and the server: closed boxes that open with a click, because the tables come first |
-
-    **All tables have their columns in the same order**, so you find a value in the same place:
-    **Date, Total Time** → `BOARD_ID` → the other IDs → Mode → Result → how many runs → **DB Branch** → **Log, JSON**. Each server has its own DB Branch, and [All Servers](remote-server.md) shows which one. The files are always in the last column.
-    The newest row is at the top. If a GitHub issue has asked for the job, its number is below the date; there is no column of its own for it. A table of patches has the `PATCH_ID` after the date.
-
-??? tip "Two ways to the same results"
-    **By kind:** the pages Pipeline, CI/CD, CT, Patch, and Hardware Results show all servers together. **By server:** its page shows only its own results, and you change the kind with the tabs.
-
-## Results by DB Branch
-
-<br/>
-
-<!-- result-tabs -->
-
 ## Get the Results of a Server
 
 <br/>
@@ -129,16 +101,16 @@ flowchart LR
     | Result page | This site reads all DB Branches and shows them together |
     | Comment | Only for a job that a GitHub issue has started |
 
-## DB Branches
+## Server and DB Branch
 
 <br/>
 
 **Each server has its own DB Branch**, and no other server writes there. You set nothing: a new server takes the next free number with its first result.
 
-| DB Branch | Belongs to |
+| Server | DB Branch |
 |---|---|
-| `db_result_00` | **Server-JH** |
-| `db_result_01` | The next server that publishes a result |
+| **[Server-JH](remote-server.md)** | `db_result_00` |
+| The next server that publishes a result | `db_result_01` |
 
 After 1000 jobs, a server takes another free number and goes on there. The site still shows its older branch.
 
@@ -233,9 +205,7 @@ In VS Code, these are the tasks `Results: Not on GitHub` and `Results: Publish` 
 !!! warning "Keep these branches"
     Do not merge, edit, or delete them. They hold the results, and comments in issues link to them.
 
-## Setup
-
-<br/>
+### Setup
 
 1. Create the token and `[db_branch]`, see [Result Site](https://github.com/JeonghunLee/AI-driven-Embedded-Development-Platform/blob/main/docs/github-setup.md#result-site).
 

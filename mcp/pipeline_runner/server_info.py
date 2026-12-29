@@ -5,6 +5,7 @@ device and changes nothing.
 """
 
 import ctypes.util
+import json
 import os
 import platform
 import re
@@ -41,6 +42,7 @@ from sub_mcp.boards.known_tests import DESIGN_PIPELINES, read_tests
 from main_mcp.config import LINUX
 from sub_mcp.boards.qemu import ESP32
 from sub_mcp.equipment.usb import digilent_error, usb_error
+from sub_mcp.local_llm.models import check_file
 from sub_mcp.profiling.profiler import find_perf
 
 INSTALLED, MISSING, BROKEN = "Installed", "Not installed", "Does not work"
@@ -88,13 +90,14 @@ def describe_server(name: str, former_names: Sequence[str] = ()) -> dict:
         "system": read_system(),
         "software": read_software(),
         "programs": programs,
+        "local_llm": read_local_llm(),
         "interfaces": interfaces,
         "equipment": instruments,
         "settings": read_settings(entries),
         "tests": test_rows(entries, states),
         "pipelines": pipeline_rows(entries, states, programs),
     }
-    for key in ("interfaces", "equipment", "settings", "tests", "pipelines"):  # texts from the settings; a version looks like an address
+    for key in ("local_llm", "interfaces", "equipment", "settings", "tests", "pipelines"):  # texts from the settings; a version looks like an address
         data[key] = [[redact(cell) for cell in row] for row in data[key]]
     return data
 
@@ -147,6 +150,18 @@ def read_software() -> list[list[str]]:
         except PackageNotFoundError:
             rows.append([f"Python package {package}", MISSING])
     return rows
+
+
+def read_local_llm() -> list[list[str]]:
+    """Return the last result of lnxdev-cli model --check: where Ollama runs, and whether the graphics card calculates."""
+    try:
+        load_local_llm_config()
+    except ToolError:
+        return []  # this server has no local LLM
+    try:
+        return json.loads(check_file().read_text(encoding="utf-8"))
+    except (ToolError, OSError, ValueError):
+        return [["Uses the GPU", "Not checked yet: lnxdev-cli model --check"]]
 
 
 def read_settings(entries: dict[str, DeviceEntry]) -> list[list[str]]:

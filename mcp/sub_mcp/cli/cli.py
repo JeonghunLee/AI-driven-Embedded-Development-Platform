@@ -14,7 +14,7 @@
   report FORMAT [RUN_ID]   a report as HTML or Word
   publish [RUN_ID ...]     send stored results to GitHub; without RUN_ID, show which are missing there
   thermal IMAGE            temperatures of a thermal image
-  model [--try]            which model of Ollama fits this server
+  model [--check, --fix, --try]  does the GPU calculate the local LLM, and which model fits this server
   pr [options]             pull request, written by the local LLM
   pcb-order ACTION         price and shopping cart of a PCB manufacturer
 

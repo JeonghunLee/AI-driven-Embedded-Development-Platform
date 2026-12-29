@@ -178,6 +178,8 @@ Checks Ollama and the graphics card, and [recommends a model](../tools/local-llm
 | Option | Meaning | Default |
 |---|---|---|
 | None | Shows whether Ollama answers and uses the graphics card, and the largest model that fits | - |
+| **`--check`**, `-c` | Only: [does the graphics card calculate](../tools/local-llm.md#check-local-llm), how fast, and if not, why? The exit code is `0` only if all of the model is in it | - |
+| **`--fix`**, `-f` | The same, and if the graphics card does not calculate: shows the commands, asks, and removes the cause with `sudo` | - |
 | `--memory <GB>`, `-m` | Memory of the graphics card, if Ollama runs on another computer or on Windows | Read from this computer |
 | `--try [<model> ...]`, `-t` | Each model does small tasks, and a program checks the answers | All installed models |
 | `--repeat <N>`, `-n` | With `--try`, how often each model does each task | `1` |

@@ -21,7 +21,7 @@ from sub_mcp.boards.qemu import find_qemu
 from sub_mcp.debug.esp32 import find_tool
 from sub_mcp.debug.openocd import openocd_command
 from sub_mcp.equipment.usb import adapter_of, digilent_error, usb_error
-from sub_mcp.local_llm.local_llm import list_models
+from sub_mcp.local_llm.local_llm import list_models, loaded_models
 from sub_mcp.local_llm.work_queue import Queue
 from sub_mcp.profiling.profiler import find_perf
 
@@ -227,6 +227,9 @@ def missing_parts() -> dict[str, str]:
     return errors | {device_mcp(name, entry): _missing(entry) or _unmarked_equipment(entry, entries) for name, entry in entries.items()}
 
 
+_gpu_shares: dict[tuple[str, str], int] = {}  # of each model, when it was loaded last
+
+
 def local_llm_missing() -> str:
     return _local_llm_error() if has_local_llm() else ""
 
@@ -238,7 +241,14 @@ def _local_llm_error() -> str:
     except ToolError as exc:
         return str(exc)
     installed = config.model in models or f"{config.model}:latest" in models
-    return "" if installed else f"The model {config.model} is not installed in Ollama."
+    if not installed:
+        return f"The model {config.model} is not installed in Ollama."
+    key = config.url, config.model
+    share = loaded_models(config, timeout=2).get(config.model)
+    if share is not None:
+        _gpu_shares[key] = share
+    share = _gpu_shares.get(key, 100)  # Ollama unloads the model after some minutes; the last one that is known still counts
+    return "" if share == 100 else f"Only {share} % of {config.model} are in the graphics card, so it is slow: lnxdev-cli model --check"
 
 
 def describe_process(state: dict | None) -> str:

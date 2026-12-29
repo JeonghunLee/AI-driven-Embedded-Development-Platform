@@ -43,7 +43,7 @@ flowchart LR
     |---|---|
     | **Watchdog** | `systemd` of Linux. It starts the Main MCP again if it is dead |
     | **Monitor MCP** | A Sub MCP that only looks and reports. It never opens a UART or an instrument, and never ends a run |
-    | Checked | Each Sub MCP every second, cables, tools, and runs every 10 seconds, and the local LLM every minute |
+    | Checked | Each Sub MCP every second, cables, tools, and runs every 10 seconds, and the local LLM every minute: does Ollama answer, is the model installed, and [does the GPU calculate it](local-llm.md#check-gpu) |
 
 ## Monitor MCP
 

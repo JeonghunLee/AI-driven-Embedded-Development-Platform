@@ -210,7 +210,9 @@ They use the installed server. Run them in the window **on the server**, in whic
 
 | Task | What it does | Terminal |
 |---|---|---|
-| **`Local LLM: Recommend Model`**, `Local LLM: Compare Models` | Checks Ollama and the graphics card, and [recommends a model](tools/local-llm.md#which-model) | `lnxdev-cli model`, `lnxdev-cli model --try` |
+| **`Local LLM: Check`** | [Does the graphics card calculate](tools/local-llm.md#check-local-llm), and if not, why? | `lnxdev-cli model --check` |
+| `Local LLM: Fix GPU` | The same, and asks before it removes the cause with `sudo` | `lnxdev-cli model --fix` |
+| `Local LLM: Recommend Model`, `Local LLM: Compare Models` | Checks Ollama and the graphics card, and [recommends a model](tools/local-llm.md#which-model) | `lnxdev-cli model`, `lnxdev-cli model --try` |
 | **`CLI: Status`** | Shows what is in use, by whom, and what has an error | `lnxdev-cli status` |
 | `Main MCP: Restart` | Restarts the Main MCP, for example after a change of `lock_dir`. It refuses while a job uses something | `lnxdev-cli server restart` |
 | `Main MCP: Log` | Only shows the last 50 messages of the Main MCP. It starts nothing: the Main MCP starts by itself with the server | `lnxdev-cli server log` |

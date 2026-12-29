@@ -143,7 +143,7 @@ All tools, sorted by MCP:
 | Patch MCP | `propose_patch` | Record a recommended fix (PATCH_ID); it changes no source | No |
 | Patch MCP | `apply_patch` | Apply an approved patch to the source of the target board, or add it to a recipe of Yocto, see [Options](../code-modification/patch.md#options) | Your approval of the patch, unless `auto` |
 | Patch MCP | `update_patch` | Record that a patch is verified or rejected | No |
-| Local LLM MCP | `get_local_llm` | Configured model and installed models | No |
+| Local LLM MCP | `get_local_llm` | Configured model, installed models, and how much of the model is in the graphics card | No |
 | Local LLM MCP | `ask_local_llm` | Start an easy task; the answer is returned or written to a file | No |
 | Local LLM MCP | `get_local_llm_result` | Collect the answers of a started job | No |
 | Local LLM MCP | `delegate_work` | Run a pipeline, summarize its logs, commit, and push | No, it locks the device itself |

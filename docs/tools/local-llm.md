@@ -162,6 +162,63 @@ The local LLM is not an MCP server. It is the Sub Agent of the AI agents, and th
 !!! tip "Change the model at any time"
     Edit the file. The next call uses the new settings, without a restart.
 
+### Check Local LLM
+
+One command checks everything: does Ollama answer, is the model there, how fast is it, and **does the graphics card (GPU) calculate it**?
+
+```bash
+lnxdev-cli model --check
+```
+
+In VS Code it is the task `Local LLM: Check`. Use it after the installation, after a new graphics driver, and when answers become slow. The model of the settings answers once, so it takes some seconds:
+
+| Line | Tells |
+|---|---|
+| `Ollama` | Its version, and whether it runs **on this server** or elsewhere, such as on Windows |
+| `Installed models`, `Model` | What Ollama has, and the model of the settings |
+| `Speed`, `Time to load`, `Context` | Measured with this answer |
+| `Graphics card` | Its name and memory, if this Linux sees it |
+| **`Uses the GPU`** | **`YES`**, `ONLY 61 %`, or `NO`, see [Check GPU](#check-gpu) |
+| `To do` | Only without `YES`: the cause, and the command that helps |
+
+The exit code is `0` only with `YES`.
+
+**The state of the server now:** [Local LLM of Server-JH](https://jeonghunlee.github.io/AI-driven-Embedded-Development-Platform/tests/Server-JH/server.html#local-llm_1). Its page shows the last check with the date. It is updated with the next published result, or with `lnxdev-cli config --server --publish`.
+
+#### Check GPU
+
+**Without the GPU, Ollama takes the processor and gives no warning**: it still answers, only much slower. So `lnxdev-cli model --check` does not believe that a card is there. It lets the model answer, and then asks Ollama how much of the model is in the memory of the card:
+
+| `Uses the GPU` | Meaning |
+|---|---|
+| **`YES`** | All of the model is in the graphics card |
+| `ONLY 61 %` | It is too large, so the processor calculates the rest |
+| `NO` | The processor calculates everything |
+
+**You do not have to remember it:** the [Monitor MCP](monitor.md) looks every minute. If a loaded model is not completely in the graphics card, `lnxdev-cli status` shows the Local LLM MCP with `error`, and keeps it as an event with its time. The Monitor MCP never loads a model itself, so it cannot see it before the first job. AI agents see the same share as `gpu_percent` of `get_local_llm`.
+
+**To repair it**, run this in a terminal, or the task `Local LLM: Fix GPU`. It finds the cause, shows the commands, and changes nothing before you say `y`. They need `sudo`:
+
+```bash
+lnxdev-cli model --fix
+```
+
+To look yourself:
+
+```bash
+ollama ps       # PROCESSOR must say 100% GPU; only while a model is loaded
+nvidia-smi      # the graphics card, its driver, and its memory
+```
+
+??? question "Why does it not use the GPU?"
+    | Cause | How the check sees it | What helps; **bold** is done by `--fix` |
+    |---|---|---|
+    | The model is too large | A part is in the graphics card | A smaller model, or a smaller `context_tokens` |
+    | Ollama was started before the driver was installed | Linux finds `libcuda.so.1` | **Start Ollama again** |
+    | **WSL has the driver, but Linux does not find it** | It is only in `/usr/lib/wsl/lib` | **Register it with `ldconfig`, and start Ollama again** |
+    | The newest CUDA part of Ollama hangs with this card | The model is loaded, but gives no answer until the time limit | **Use its older part**, `cuda_v12`, in `/etc/systemd/system/ollama.service.d/gpu.conf` |
+    | No driver | `libcuda.so.1` is nowhere | Install it; for WSL [on Windows](../test-framework/profiler.md#nvidia-gpu-profilers), never inside WSL |
+
 ### Which Model
 
 Two things count: **does it fit into the graphics card**, and **does it work well for the AI agents**? One command answers both:
@@ -209,7 +266,7 @@ flowchart LR
 The model with the most right answers is recommended, and of equal ones the fastest. With fewer than 80 % none is.
 
 !!! warning "Ollama on Windows, server in WSL"
-    WSL does not see the graphics card then. Run `nvidia-smi` in PowerShell, and give the memory: `lnxdev-cli model --memory 6`. How much of a model is in the graphics card is always right, because Ollama tells it.
+    WSL may not see the graphics card. Then run `nvidia-smi` in PowerShell, and give the memory: `lnxdev-cli model --memory 6`. How much of a model is in the graphics card is always right, because Ollama tells it.
 
 !!! example "Compared on 2026-12-29 with 6 GB of memory"
     | Model | Right | One answer | Tokens per second | In the graphics card | Wrong |

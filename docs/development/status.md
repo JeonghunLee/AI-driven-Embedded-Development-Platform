@@ -27,7 +27,8 @@
 | [Skill for the settings](../workspace-structure.md#skill-for-the-settings), so that agents can make the settings files | Works | Claude Code and Codex have each found it by themselves, and followed it |
 | **[Sub MCPs](../tools/sub-mcp.md)**: build, boards, debug, profiling, equipment | Works | **Real** boards; see the instruments below |
 | [Local LLM](../tools/local-llm.md) | Works | Ollama on the server |
-| [Recommend a model](../tools/local-llm.md#which-model) of Ollama for the graphics card: `lnxdev-cli model` | Works | **Real** graphics card with 6 GB, four models. Reading its memory: only `mock`, because WSL does not show this one |
+| [Recommend a model](../tools/local-llm.md#which-model) of Ollama for the graphics card: `lnxdev-cli model` | Works | **Real** graphics card with 6 GB, four models. Its memory is read in WSL since the driver 621.47 |
+| [Check and fix the GPU](../tools/local-llm.md#check-local-llm) of the local LLM: `lnxdev-cli model --check`, `--fix`, and the Monitor MCP | Works | `--check` with a **real** RTX 2060. `--fix` only with imitated commands |
 | [GitHub MCP](../tools/github-mcp.md), and [tests from issues](../tools/repeat-tests.md) | Works | **Real** boards. Real requests have passed, and some have failed and got `test:failed`, such as 1 of 10 runs of `CT-SNIFFER-002`. The full report on the server then had the summary of the local LLM (`BG-ESP32-001`) |
 | An issue that is [kept by the Main MCP](../tools/repeat-tests.md): interrupted runs, no internet | Works | An imitated GitHub |
 

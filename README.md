@@ -555,7 +555,7 @@ db_result_00                            # DB Branch: only this server writes her
 | The settings of the server, without private values | The built firmware |
 | Only with `publish_details = true`: the last 300 lines of each log, error lines, and own pipelines | The rest of each log |
 
-GitHub adds these folders to the pages of the latest tag when it builds the site. See [DB Branches](https://jeonghunlee.github.io/AI-driven-Embedded-Development-Platform/tests/index.html#db-branches).
+GitHub adds these folders to the pages of the latest tag when it builds the site. See [DB Branches](https://jeonghunlee.github.io/AI-driven-Embedded-Development-Platform/tests/index.html#server-and-db-branch).
 
 <!-- --8<-- [start:sub-mcp-limits] -->
 - A Sub MCP does one job after another and answers at once, so agents need no queue for it. Only the Local LLM MCP has one, because an answer of the model takes long.

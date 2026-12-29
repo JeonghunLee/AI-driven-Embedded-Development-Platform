@@ -448,10 +448,10 @@ They look into a program that computes on a **GPU of NVIDIA**. The other profile
     | What | On 2026-12-29 | Nsight Systems needs |
     |---|---|---|
     | **GPU** | GeForce RTX 2060, of the Turing generation | Turing or newer: **fits** |
-    | **Driver of Windows** | 457.49, with CUDA 11.1 | CUDA 12.0, so driver 527.41 or newer: **too old** |
-    | GPU visible in WSL | No | Yes: it comes with a newer driver of Windows |
+    | **Driver of Windows** | 621.47, with CUDA 13.5 | CUDA 12.0, so driver 527.41 or newer: **fits** |
+    | GPU visible in WSL | Yes, since this driver. `nvidia-smi` in WSL comes back when WSL is started again | Yes |
 
-    So this computer needs only a newer [driver from NVIDIA](https://www.nvidia.com/drivers/), installed **on Windows**. Never install a driver inside WSL. Look at yours with `nvidia-smi`, on Windows in PowerShell.
+    Before, the driver was 457.49, and WSL saw no GPU. Another computer with an old one needs only a newer [driver from NVIDIA](https://www.nvidia.com/drivers/), installed **on Windows**. Never install a driver inside WSL. Look at yours with `nvidia-smi`, on Windows in PowerShell.
 
 !!! info "Terms"
     | Term | Meaning |

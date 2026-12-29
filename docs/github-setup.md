@@ -65,7 +65,7 @@ Four programs talk to GitHub. Each one has its own job, its own login, and its o
 | **`git`** | **The files**: clone, commit, push, and branches | Your PC and the server | SSH key; for the DB Branch, HTTPS with the [token](#token) |
 | **`gh`**, the GitHub CLI | **Everything else of GitHub, as a command**: state of the CI, issues, releases, and pull requests | Your PC, the server, and GitHub Actions | On your PC, your own login with the browser. On the server, the [token](#token) |
 | **GitHub MCP**, `lnxdev-github-mcp` | **Issues**, for the AI agents and for the tests from issues | The server | Browser for an agent, or the token |
-| **Server programs**: `lnxdev-mcp-issues`, `lnxdev-cli publish` | Start tests from issues, answer them, and send results to the [DB Branch](tests/index.md#db-branches) | The server | [Token](#token) |
+| **Server programs**: `lnxdev-mcp-issues`, `lnxdev-cli publish` | Start tests from issues, answer them, and send results to the [DB Branch](tests/index.md#server-and-db-branch) | The server | [Token](#token) |
 
 ### SSH or HTTPS
 
@@ -75,7 +75,7 @@ GitHub can be reached in two ways. **Git works with both, but issues only with H
 
 | What is managed | SSH | HTTPS | This platform uses |
 |---|---|---|---|
-| **[DB Branch](tests/index.md#db-branches)**: Git with the test results | Possible with Git | Possible | **HTTPS with the [token](#token)**, by itself |
+| **[DB Branch](tests/index.md#server-and-db-branch)**: Git with the test results | Possible with Git | Possible | **HTTPS with the [token](#token)**, by itself |
 | **GitHub issues**: read, labels, and comments | **Not possible**: SSH is only for Git | **The only way** | **HTTPS with the [token](#token)**, by itself |
 | **Source of your board**: Git in `target_projects/<name>` | Possible | Possible | **SSH with a [key](mcp-server.md#server-to-github)** |
 
@@ -198,7 +198,7 @@ The server uses it for these five things, and nothing else:
 | Every 10 minutes | Looks for issues with the label `test:start`, and for [requests of the owner without labels](tools/issue-labels.md#why-labels) | Issues: read |
 | A test starts and ends | Changes the label to `test:running`, then to `test:passed`, `test:failed`, or `test:error` | **Issues: write** |
 | The test has ended | Writes the result as a comment | **Issues: write** |
-| The report is ready | Pushes it to the [DB Branch](tests/index.md#db-branches) | **Contents: write** |
+| The report is ready | Pushes it to the [DB Branch](tests/index.md#server-and-db-branch) | **Contents: write** |
 | After the push | Asks GitHub to build the result site again | **Contents: write** |
 
 ### Why Not Another Login
@@ -448,7 +448,7 @@ Only if the results should be on a MkDocs site like this one. The repository nee
     site = "https://owner.github.io/name"
     ```
 
-The server creates the [DB Branch](tests/index.md#db-branches) for the results by itself.
+The server creates the [DB Branch](tests/index.md#server-and-db-branch) for the results by itself.
 
 !!! danger "The results can be public"
     See [what is published](tests/index.md#setup) before you turn it on.
