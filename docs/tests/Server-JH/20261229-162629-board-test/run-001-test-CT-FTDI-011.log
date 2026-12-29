@@ -1,0 +1,36 @@
+CT-FTDI-011, mock: PASS after 1.01 s, ended 2026-12-29 16:26:35
+What it checks: Open and close each channel 10 times
+Instruments: FT2232H
+
+--- Steps of the test ---
+PASS FT2232H A
+PASS FT2232H B
+
+--- Values ---
+opens_per_channel = 10
+
+--- What happened, in seconds since the start of the test ---
+    0.001 s  MockFTDIController.connect() (0.0 ms)
+    0.001 s  MockFTDIController.loopback('FT2232H A', 16 bytes 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00) -> 16 bytes 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 (50.7 ms)
+    0.052 s  MockFTDIController.loopback('FT2232H A', 16 bytes 01 01 01 01 01 01 01 01 01 01 01 01 01 01 01 01) -> 16 bytes 01 01 01 01 01 01 01 01 01 01 01 01 01 01 01 01 (50.4 ms)
+    0.103 s  MockFTDIController.loopback('FT2232H A', 16 bytes 02 02 02 02 02 02 02 02 02 02 02 02 02 02 02 02) -> 16 bytes 02 02 02 02 02 02 02 02 02 02 02 02 02 02 02 02 (50.4 ms)
+    0.153 s  MockFTDIController.loopback('FT2232H A', 16 bytes 03 03 03 03 03 03 03 03 03 03 03 03 03 03 03 03) -> 16 bytes 03 03 03 03 03 03 03 03 03 03 03 03 03 03 03 03 (50.4 ms)
+    0.203 s  MockFTDIController.loopback('FT2232H A', 16 bytes 04 04 04 04 04 04 04 04 04 04 04 04 04 04 04 04) -> 16 bytes 04 04 04 04 04 04 04 04 04 04 04 04 04 04 04 04 (50.4 ms)
+    0.254 s  MockFTDIController.loopback('FT2232H A', 16 bytes 05 05 05 05 05 05 05 05 05 05 05 05 05 05 05 05) -> 16 bytes 05 05 05 05 05 05 05 05 05 05 05 05 05 05 05 05 (50.5 ms)
+    0.304 s  MockFTDIController.loopback('FT2232H A', 16 bytes 06 06 06 06 06 06 06 06 06 06 06 06 06 06 06 06) -> 16 bytes 06 06 06 06 06 06 06 06 06 06 06 06 06 06 06 06 (50.6 ms)
+    0.355 s  MockFTDIController.loopback('FT2232H A', 16 bytes 07 07 07 07 07 07 07 07 07 07 07 07 07 07 07 07) -> 16 bytes 07 07 07 07 07 07 07 07 07 07 07 07 07 07 07 07 (51.0 ms)
+    0.406 s  MockFTDIController.loopback('FT2232H A', 16 bytes 08 08 08 08 08 08 08 08 08 08 08 08 08 08 08 08) -> 16 bytes 08 08 08 08 08 08 08 08 08 08 08 08 08 08 08 08 (50.4 ms)
+    0.456 s  MockFTDIController.loopback('FT2232H A', 16 bytes '\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t') -> 16 bytes '\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t' (50.4 ms)
+    0.507 s  step: PASS FT2232H A
+    0.507 s  MockFTDIController.loopback('FT2232H B', 16 bytes 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00) -> 16 bytes 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 (51.1 ms)
+    0.558 s  MockFTDIController.loopback('FT2232H B', 16 bytes 01 01 01 01 01 01 01 01 01 01 01 01 01 01 01 01) -> 16 bytes 01 01 01 01 01 01 01 01 01 01 01 01 01 01 01 01 (50.4 ms)
+    0.609 s  MockFTDIController.loopback('FT2232H B', 16 bytes 02 02 02 02 02 02 02 02 02 02 02 02 02 02 02 02) -> 16 bytes 02 02 02 02 02 02 02 02 02 02 02 02 02 02 02 02 (50.4 ms)
+    0.659 s  MockFTDIController.loopback('FT2232H B', 16 bytes 03 03 03 03 03 03 03 03 03 03 03 03 03 03 03 03) -> 16 bytes 03 03 03 03 03 03 03 03 03 03 03 03 03 03 03 03 (50.4 ms)
+    0.709 s  MockFTDIController.loopback('FT2232H B', 16 bytes 04 04 04 04 04 04 04 04 04 04 04 04 04 04 04 04) -> 16 bytes 04 04 04 04 04 04 04 04 04 04 04 04 04 04 04 04 (50.3 ms)
+    0.760 s  MockFTDIController.loopback('FT2232H B', 16 bytes 05 05 05 05 05 05 05 05 05 05 05 05 05 05 05 05) -> 16 bytes 05 05 05 05 05 05 05 05 05 05 05 05 05 05 05 05 (50.4 ms)
+    0.810 s  MockFTDIController.loopback('FT2232H B', 16 bytes 06 06 06 06 06 06 06 06 06 06 06 06 06 06 06 06) -> 16 bytes 06 06 06 06 06 06 06 06 06 06 06 06 06 06 06 06 (50.3 ms)
+    0.860 s  MockFTDIController.loopback('FT2232H B', 16 bytes 07 07 07 07 07 07 07 07 07 07 07 07 07 07 07 07) -> 16 bytes 07 07 07 07 07 07 07 07 07 07 07 07 07 07 07 07 (50.3 ms)
+    0.911 s  MockFTDIController.loopback('FT2232H B', 16 bytes 08 08 08 08 08 08 08 08 08 08 08 08 08 08 08 08) -> 16 bytes 08 08 08 08 08 08 08 08 08 08 08 08 08 08 08 08 (50.4 ms)
+    0.961 s  MockFTDIController.loopback('FT2232H B', 16 bytes '\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t') -> 16 bytes '\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t' (50.4 ms)
+    1.012 s  step: PASS FT2232H B
+    1.012 s  MockFTDIController.disconnect() (0.0 ms)

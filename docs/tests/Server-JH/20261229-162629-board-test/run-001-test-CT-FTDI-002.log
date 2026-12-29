@@ -1,0 +1,26 @@
+CT-FTDI-002, mock: PASS after 0.101 s, ended 2026-12-29 16:26:33
+What it checks: Check that the MPSSE engine of each channel answers invalid commands
+Instruments: FT2232H
+
+--- Steps of the test ---
+PASS FT2232H A
+PASS FT2232H B
+
+--- Values ---
+channels = 2
+channel_names = FT2232H A, FT2232H B
+commands_per_channel = 3
+
+--- What happened, in seconds since the start of the test ---
+    0.000 s  MockFTDIController.connect() (0.0 ms)
+    0.001 s  MockFTDIController.session('FT2232H A') -> did not end (0.0 ms)
+    0.051 s  MPSSESession.check_engine(170) (0.0 ms)
+    0.051 s  MPSSESession.check_engine(171) (0.0 ms)
+    0.051 s  MPSSESession.check_engine(255) (0.0 ms)
+    0.051 s  step: PASS FT2232H A
+    0.051 s  MockFTDIController.session('FT2232H B') -> did not end (0.0 ms)
+    0.101 s  MPSSESession.check_engine(170) (0.0 ms)
+    0.102 s  MPSSESession.check_engine(171) (0.0 ms)
+    0.102 s  MPSSESession.check_engine(255) (0.0 ms)
+    0.102 s  step: PASS FT2232H B
+    0.102 s  MockFTDIController.disconnect() (0.0 ms)

@@ -1,0 +1,60 @@
+CT-FTDI-007, mock: PASS after 1.062 s, ended 2026-12-29 16:26:33
+What it checks: Loop back data from 10 kHz to the 30 MHz maximum clock
+Instruments: FT2232H
+
+--- Steps of the test ---
+PASS 0.01 MHz
+PASS 0.1 MHz
+PASS 1 MHz
+PASS 6 MHz
+PASS 15 MHz
+PASS 30 MHz
+
+--- Values ---
+max_clock_hz = 30000000
+
+--- What happened, in seconds since the start of the test ---
+    0.001 s  MockFTDIController.connect() (0.0 ms)
+    0.001 s  MockFTDIController.session('FT2232H A') -> did not end (0.0 ms)
+    0.051 s  MPSSESession.set_clock(10000) -> 10000 (0.0 ms)
+    0.051 s  MPSSESession.loopback(256 bytes 00 01 02 03 04 05 06 07 08 09 0a 0b 0c 0d 0e 0f...) -> 256 bytes 00 01 02 03 04 05 06 07 08 09 0a 0b 0c 0d 0e 0f... (204.9 ms)
+    0.256 s  MockFTDIController.session('FT2232H B') -> did not end (0.0 ms)
+    0.307 s  MPSSESession.set_clock(10000) -> 10000 (0.0 ms)
+    0.307 s  MPSSESession.loopback(256 bytes 00 01 02 03 04 05 06 07 08 09 0a 0b 0c 0d 0e 0f...) -> 256 bytes 00 01 02 03 04 05 06 07 08 09 0a 0b 0c 0d 0e 0f... (205.0 ms)
+    0.512 s  step: PASS 0.01 MHz
+    0.512 s  MockFTDIController.session('FT2232H A') -> did not end (0.0 ms)
+    0.562 s  MPSSESession.set_clock(100000) -> 100000 (0.0 ms)
+    0.562 s  MPSSESession.loopback(256 bytes 00 01 02 03 04 05 06 07 08 09 0a 0b 0c 0d 0e 0f...) -> 256 bytes 00 01 02 03 04 05 06 07 08 09 0a 0b 0c 0d 0e 0f... (20.6 ms)
+    0.583 s  MockFTDIController.session('FT2232H B') -> did not end (0.0 ms)
+    0.633 s  MPSSESession.set_clock(100000) -> 100000 (0.0 ms)
+    0.633 s  MPSSESession.loopback(256 bytes 00 01 02 03 04 05 06 07 08 09 0a 0b 0c 0d 0e 0f...) -> 256 bytes 00 01 02 03 04 05 06 07 08 09 0a 0b 0c 0d 0e 0f... (20.6 ms)
+    0.654 s  step: PASS 0.1 MHz
+    0.654 s  MockFTDIController.session('FT2232H A') -> did not end (0.0 ms)
+    0.704 s  MPSSESession.set_clock(1000000) -> 1e+06 (0.0 ms)
+    0.704 s  MPSSESession.loopback(256 bytes 00 01 02 03 04 05 06 07 08 09 0a 0b 0c 0d 0e 0f...) -> 256 bytes 00 01 02 03 04 05 06 07 08 09 0a 0b 0c 0d 0e 0f... (2.2 ms)
+    0.706 s  MockFTDIController.session('FT2232H B') -> did not end (0.0 ms)
+    0.756 s  MPSSESession.set_clock(1000000) -> 1e+06 (0.0 ms)
+    0.756 s  MPSSESession.loopback(256 bytes 00 01 02 03 04 05 06 07 08 09 0a 0b 0c 0d 0e 0f...) -> 256 bytes 00 01 02 03 04 05 06 07 08 09 0a 0b 0c 0d 0e 0f... (2.2 ms)
+    0.759 s  step: PASS 1 MHz
+    0.759 s  MockFTDIController.session('FT2232H A') -> did not end (0.0 ms)
+    0.809 s  MPSSESession.set_clock(6000000) -> 6e+06 (0.0 ms)
+    0.809 s  MPSSESession.loopback(256 bytes 00 01 02 03 04 05 06 07 08 09 0a 0b 0c 0d 0e 0f...) -> 256 bytes 00 01 02 03 04 05 06 07 08 09 0a 0b 0c 0d 0e 0f... (0.5 ms)
+    0.809 s  MockFTDIController.session('FT2232H B') -> did not end (0.0 ms)
+    0.860 s  MPSSESession.set_clock(6000000) -> 6e+06 (0.0 ms)
+    0.860 s  MPSSESession.loopback(256 bytes 00 01 02 03 04 05 06 07 08 09 0a 0b 0c 0d 0e 0f...) -> 256 bytes 00 01 02 03 04 05 06 07 08 09 0a 0b 0c 0d 0e 0f... (0.5 ms)
+    0.860 s  step: PASS 6 MHz
+    0.860 s  MockFTDIController.session('FT2232H A') -> did not end (0.0 ms)
+    0.910 s  MPSSESession.set_clock(15000000) -> 1.5e+07 (0.0 ms)
+    0.911 s  MPSSESession.loopback(256 bytes 00 01 02 03 04 05 06 07 08 09 0a 0b 0c 0d 0e 0f...) -> 256 bytes 00 01 02 03 04 05 06 07 08 09 0a 0b 0c 0d 0e 0f... (0.2 ms)
+    0.911 s  MockFTDIController.session('FT2232H B') -> did not end (0.0 ms)
+    0.961 s  MPSSESession.set_clock(15000000) -> 1.5e+07 (0.0 ms)
+    0.961 s  MPSSESession.loopback(256 bytes 00 01 02 03 04 05 06 07 08 09 0a 0b 0c 0d 0e 0f...) -> 256 bytes 00 01 02 03 04 05 06 07 08 09 0a 0b 0c 0d 0e 0f... (0.3 ms)
+    0.961 s  step: PASS 15 MHz
+    0.961 s  MockFTDIController.session('FT2232H A') -> did not end (0.0 ms)
+    1.012 s  MPSSESession.set_clock(30000000) -> 3e+07 (0.0 ms)
+    1.012 s  MPSSESession.loopback(256 bytes 00 01 02 03 04 05 06 07 08 09 0a 0b 0c 0d 0e 0f...) -> 256 bytes 00 01 02 03 04 05 06 07 08 09 0a 0b 0c 0d 0e 0f... (0.2 ms)
+    1.012 s  MockFTDIController.session('FT2232H B') -> did not end (0.0 ms)
+    1.062 s  MPSSESession.set_clock(30000000) -> 3e+07 (0.0 ms)
+    1.062 s  MPSSESession.loopback(256 bytes 00 01 02 03 04 05 06 07 08 09 0a 0b 0c 0d 0e 0f...) -> 256 bytes 00 01 02 03 04 05 06 07 08 09 0a 0b 0c 0d 0e 0f... (0.2 ms)
+    1.063 s  step: PASS 30 MHz
+    1.063 s  MockFTDIController.disconnect() (0.0 ms)
