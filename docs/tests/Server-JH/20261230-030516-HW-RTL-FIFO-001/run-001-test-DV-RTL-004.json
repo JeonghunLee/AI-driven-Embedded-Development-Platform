@@ -1,0 +1,35 @@
+{
+  "run_id": "20261230-030516-HW-RTL-FIFO-001",
+  "server": "Server-JH",
+  "test_id": "DV-RTL-004",
+  "status": "PASS",
+  "mode": "mock",
+  "seconds": 0.721,
+  "category": "functional",
+  "fixture_id": "FIXTURE-022",
+  "ended": "2026-12-30T03:05:30+09:00",
+  "interfaces": [],
+  "equipments": [],
+  "tools": [
+    "cocotb",
+    "Icarus Verilog"
+  ],
+  "metrics": {
+    "megabytes_per_second_without_pauses": 28.8,
+    "vectors": 256
+  },
+  "statistics": {},
+  "sub_tests": [
+    {
+      "name": "Pins of the FIFO, without pauses",
+      "status": "PASS",
+      "capture": "run-001-test-DV-RTL-004-1.svg",
+      "waveform": "run-001-test-DV-RTL-004-1.vcd"
+    },
+    {
+      "name": "Every result is right",
+      "status": "PASS"
+    }
+  ],
+  "log": "run-001-test-DV-RTL-004.log"
+}

@@ -34,6 +34,7 @@ The versions before. Only the files of `mcp/configs` are kept, because the pipel
 
 | Job | Server | CT_ID or DV_ID | Test Pipeline | Board | Result | Failed runs |
 |---|---|---|---|---|---|---|
+| [20261230-030516-HW-RTL-FIFO-001](docs/tests/Server-JH/20261230-030516-HW-RTL-FIFO-001.md) | Server-JH | DV-RTL-002,DV-RTL-003,DV-RTL-004,DV-RTL-005 | - | MOCK | **passed** | 0 of 1 |
 | [20261230-030444-CI-ESP32-002-CD-ESP32-002](docs/tests/Server-JH/20261230-030444-CI-ESP32-002-CD-ESP32-002.md) | Server-JH | - | CI-ESP32-002-CD-ESP32-002 | MOCK BD-Sim-ESP32 | **passed** | 0 of 1 |
 | [20261230-030428-PL-hello](docs/tests/Server-JH/20261230-030428-PL-hello.md) | Server-JH | - | PL-hello | MOCK BD-Sim-1 | **passed** | 0 of 1 |
 | [20261230-030354-CT-DIGILENT-all](docs/tests/Server-JH/20261230-030354-CT-DIGILENT-all.md) | Server-JH | CT-DIGILENT-* | - | HIL digilent | **passed** | 0 of 1 |
@@ -133,6 +134,5 @@ The versions before. Only the files of `mcp/configs` are kept, because the pipel
 | [20261228-074343-board-test](docs/tests/Server-JH/20261228-074343-board-test.md) | Server-JH | CT-FTDI-004 | - | HIL ft2232 | **passed** | 0 of 3 |
 | [20261228-074322-board-test](docs/tests/Server-JH/20261228-074322-board-test.md) | Server-JH | CT-FTDI-003 | - | HIL ft2232 | **passed** | 0 of 3 |
 | [20261228-074301-board-test](docs/tests/Server-JH/20261228-074301-board-test.md) | Server-JH | CT-FTDI-002 | - | HIL ft2232 | **passed** | 0 of 3 |
-| [20261228-074242-board-test](docs/tests/Server-JH/20261228-074242-board-test.md) | Server-JH | CT-FTDI-001 | - | HIL ft2232 | **passed** | 0 of 3 |
 
-The latest 100 of 475 reports. All are in `docs/tests`.
+The latest 100 of 476 reports. All are in `docs/tests`.
