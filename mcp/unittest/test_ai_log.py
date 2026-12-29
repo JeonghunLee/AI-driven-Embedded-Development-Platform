@@ -52,6 +52,7 @@ def test_the_answer_comes_although_the_log_cannot_be_written(server, monkeypatch
 
 @pytest.mark.parametrize("secret", [
     "password = hunter2abc", 'psk="my wifi key"', "API_KEY: abcdef123", "ghp_abcdefghijklmnopqrstuvwxyz012345", "github_pat_11AAAAAAA0abcdefghij",
+    "Authorization: Bearer abcdef1234567", "https://me:hunter2abc@example.com/x", "WIFI_PASSWORD=hunter2abc", "tool --password hunter2abc", '{"token": "abcdef123"}',
     "someone@example.com", "192.168.0.17", "a0:b1:c2:d3:e4:f5", 'ssid: "HomeNet"', "serial_number = 12345SN", "-----BEGIN OPENSSH PRIVATE KEY-----\nb3BlbnNz\n-----END OPENSSH PRIVATE KEY-----",
 ])  # fmt: skip
 def test_secrets_stay_on_the_server(server, secret):
@@ -61,10 +62,16 @@ def test_secrets_stay_on_the_server(server, secret):
     assert "Task: read" in text and "===== Answer =====" in text
 
 
+def test_a_password_is_not_even_stored(server):
+    record("Task: read\n\nInput (log):\npassword = hunter2abc", "the password: hunter2abc")
+    assert "hunter2abc" not in "".join(path.read_text() for path in ai_log.folder().iterdir()) and "<hidden>" in ai_log.entries(1)[0]["answer"]
+
+
 def test_source_stays_on_the_server(server):
     data, text = ai_log.public_entry(record("Task: Write the commit message\n\nInput (secret_file.c, lines 1-2):\n+int x;\n+int y;", "feat: x", private=True), True)
     assert "int x" not in text and "secret_file" not in text + json.dumps(data)
-    assert "Task: Write the commit message" in text and "only on the server" in text and "feat: x" in text
+    assert "Task: Write the commit message" in text and "2 lines of source, only on the server" in text
+    assert "feat: x" not in text and "1 lines, only on the server" in text  # the answer can quote the source
 
 
 def test_without_details_only_numbers(server):
@@ -99,4 +106,6 @@ def test_from_the_branch_to_the_page(server, tmp_path):
     assert (folder / saved["log"]).read_text() == "not again"
     tables = add_results.ai_parts([saved | {"db_branch": "db_result_00"}], [{"run_id": JOB["id"], "server": "Server-A"}])
     assert f"[Log](Server-A/ai-logs/{entry['id']}.log)" in tables["local-llm-table"] and f"[{JOB['id']}](Server-A/{JOB['id']}.md)" in tables["local-llm-table"]
+    row = add_results.ai_rows([saved | {"db_branch": "db_result_00", "what": "![x](https://example.com/a.png) <b>|`y`"}], {})[0]
+    assert "![x](" not in row and "<b>" not in row and "`y`" not in row  # text of a request is never a picture or a link
     assert tables["codex-table"] == "There are no requests to Codex yet."

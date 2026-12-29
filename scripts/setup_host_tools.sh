@@ -36,6 +36,8 @@ start() {
 case "$here/" in "$workspace"/* | /tmp/*) inside=yes ;; *) inside= ;; esac
 if [ "$inside" ] && [ "$file" ] && { runs || start || runs; }; then  # another job may have started it at the same moment
     given=$(env | sed -n 's/^\(KICAD[A-Z0-9_]*\|SPICE[A-Za-z_]*\)=.*/--env \1/p')  # only names, and docker takes their values
+    # for the Docker log of the run, if a pipeline or a test has started it
+    [ -z "${RUN_PREFIX:-}" ] || echo "$(date '+%Y-%m-%d %H:%M:%S')  $container  $(sed -n 's/^# *image: *//p' "$file" | head -n 1)  $name $*  started" >> "$RUN_PREFIX-log-docker.log" 2>/dev/null
     exec docker exec --interactive $given --workdir "$here" "$container" timeout --kill-after 5 3600 "$name" "$@"
 fi
 IFS=:

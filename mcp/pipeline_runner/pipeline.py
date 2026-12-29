@@ -531,7 +531,9 @@ class Run:
             if not alone:
                 return STOPPED
             self._actions.progress(self.config, f"{place}, in Docker")
+            started = datetime.now().astimezone()
             failure = self._command(report, replace(step, command=command), log, ci.directory, environment)
+            docker_build.record(self._file(docker_build.LOG), ci.environment.docker, container, step.command, started, "failed" if failure else "passed")
             if failure:
                 docker_build.remove(container)  # before the next build begins
                 if not self._stop.is_set() and not docker_build.runs():
@@ -539,7 +541,7 @@ class Run:
         return failure
 
     def _check_environment(self, ci: CiId, environment: dict[str, str], built_with: dict) -> tuple[str, str]:
-        failure, versions = build_environment.check(ci, environment, self._stop, self._results.path.name)
+        failure, versions = build_environment.check(ci, environment, self._stop, self._results.path.name, self._file(docker_build.LOG))
         built_with.update(build_environment.describe(ci, versions))
         if failure and self._stop.is_set():  # while it waited for the image
             failure = STOPPED

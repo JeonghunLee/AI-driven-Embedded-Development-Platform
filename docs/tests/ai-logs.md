@@ -43,15 +43,17 @@ Each **Log** has the whole prompt and the whole answer. The newest request is th
 
 <br/>
 
-The DB Branch can be public. The server keeps everything in `~/workspace/mcp/sub_mcp/local-llm/ai-logs/`, one file for each day, and hides this on the branch:
+**Passwords, tokens, and private keys are not even stored.** The server keeps everything else in `~/workspace/mcp/sub_mcp/local-llm/ai-logs/`, one file for each day, which only its account can read. The DB Branch can be public, so this is hidden there:
 
 | Hidden | Shown instead |
 |---|---|
-| Source of a target: diffs of commits, and files or text that an agent has sent with `ask_local_llm` | The number of its lines |
-| Passwords, tokens, private keys, email addresses, `ssid`, and serial numbers with their name | `<hidden>`, `<token>`, `<private key>`, `<email>` |
+| Source of a target: diffs of commits and pull requests, files or text that an agent has sent with `ask_local_llm`, and the answers about them, which can quote it | The number of its lines |
+| Email addresses, `ssid`, and serial numbers with their name | `<email>`, `<hidden>` |
 | Account, server, IP and MAC addresses | `<user>`, `<server>`, `<address>`, `<mac>` |
 
 Prompts and answers are published only with `publish_details = true` in [`[db_branch]`](../specification/configuration.md). Otherwise only the numbers are.
 
+The logs of tests, runs, and commands are published **as they are**, without this filter. `sudo` never shows a password, so none is in them. Never write one into a command or a test.
+
 !!! warning "A program cannot find every secret"
-    It knows the usual forms. So never send a secret to an AI.
+    It knows the usual forms, such as `password = ...` or `ghp_...`. So never send a secret to an AI.

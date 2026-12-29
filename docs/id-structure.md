@@ -296,6 +296,7 @@ RUN_ID  20260115-100000-PL-ESP32
 ├── run-001-test-CT-UART-001.log             what this CT_ID has written
 ├── run-001-test-CT-UART-001.json            result of this CT_ID
 ├── run-001-log-uart.log                     what the board has printed
+├── run-001-log-docker.log                   each container: image, command, result, and time
 ├── run-002-report.json                      second repetition
 └── run-002-test-CT-UART-001.json
 ```

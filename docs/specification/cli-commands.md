@@ -320,7 +320,7 @@ What the Local LLM and Codex were asked, and what they answered. The site shows 
 | `--what <text>` | The work in a few words | Required |
 | `--prompt <file>`, `--answer <file>` | The files with the prompt and the answer | Required |
 | `--seconds <N>` | How long it took | `0`, not known |
-| `--private` | The input after the task has source, and stays on the server | Off |
+| `--private` | The input after the task has source, so it and the answer stay on the server | Off |
 
 ## Exit Codes
 

@@ -8,7 +8,7 @@ import pytest
 
 from main_mcp.config import ToolError
 from sub_mcp.boards import qemu
-from sub_mcp.debug import esp32, openocd
+from sub_mcp.debug import esp32, gdb, openocd
 
 
 @pytest.fixture
@@ -67,12 +67,22 @@ def test_each_chip_and_build_keeps_its_checksum_elsewhere(tmp_path):
     assert esp32.running_address(elf) == 0x3F400020 + 144
 
 
-@pytest.mark.parametrize(("chip", "gdb"), [("esp32", "xtensa-esp32-elf-gdb"), ("esp32s3", "xtensa-esp32s3-elf-gdb"), (None, "xtensa-esp32-elf-gdb")])
-def test_gdb_fits_the_chip(firmware, chip, gdb):
+@pytest.mark.parametrize(("chip", "name"), [("esp32", "xtensa-esp32-elf-gdb"), ("esp32s3", "xtensa-esp32s3-elf-gdb"), (None, "xtensa-esp32-elf-gdb")])
+def test_gdb_fits_the_chip(firmware, chip, name):
     if chip:
         path = firmware.parent / "flasher_args.json"
         path.write_text(json.dumps(json.loads(path.read_text()) | {"extra_esptool_args": {"chip": chip}}))
-    assert esp32.gdb_of(firmware) == gdb
+    assert esp32.gdb_of(firmware) == name
+
+
+def test_gdb_of_an_agent_is_recorded(tmp_path):
+    folder = tmp_path / "boards" / "BD-A"
+    gdb.record(folder, "codex", "/a/app.elf", ["break main", "bt"], "#0 main ()\n")
+    gdb.record(folder, "claude", "/a/app.elf", ["bt"], "#0 idle ()")
+    text = (folder / "gdb.txt").read_text()
+    assert "codex, /a/app.elf" in text and "(gdb) break main\n(gdb) bt\n#0 main ()" in text and "#0 idle ()" in text
+    (tmp_path / "file").write_text("")
+    gdb.record(tmp_path / "file", "codex", "/a/app.elf", ["bt"], "")  # it cannot be written, and nothing fails
 
 
 def test_registers_of_both_processors():

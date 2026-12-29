@@ -1,7 +1,7 @@
 """What each AI was asked and what it answered: every request to the local LLM, and those to Codex that lnxdev-cli ai-log adds.
 
-The server keeps everything. The DB Branch can be public, so public_entry hides what identifies the server, all that looks
-like a secret, and the source of a target.
+A password or a token is not even stored. The DB Branch can be public, so public_entry also hides what identifies the
+server, and the source of a target.
 """
 
 import argparse
@@ -17,17 +17,12 @@ from pathlib import Path
 
 from mcp.server.mcpserver.exceptions import ToolError
 
+from main_mcp.secrets import without_private, without_secrets
+
 LOCAL_LLM, CODEX, CLAUDE = "local-llm", "codex", "claude"
 FOLDER = "ai-logs"  # in the folder of the Local LLM MCP, one file for each day
 ENTRY_ID = re.compile(r"\d{8}-\d{6}-[a-z-]+-[0-9a-f]{6}")
 MOST_LINES, MOST_CHARACTERS = 1000, 2000  # of each text on the DB Branch, and of each of its lines
-SECRETS = [
-    (re.compile(r"-----BEGIN [A-Z ]*PRIVATE KEY-----.*?(?:-----END [A-Z ]*PRIVATE KEY-----|\Z)", re.DOTALL), "<private key>"),
-    (re.compile(r"\b(?:gh[oprsu]_|github_pat_|glpat-|sk-|xox[abp]-)[\w-]{10,}"), "<token>"),
-    (re.compile(r"(?i)\b(password|passwd|passphrase|psk|secret|token|api[_-]?key)(\"?\s*[=:]\s*)(\"[^\"\n]*\"|'[^'\n]*'|[^\s,;]+)"), r"\1\2<hidden>"),
-    (re.compile(r"(?i)\b(ssid|serial(?:_?number)?)(\"?\s*[=:]\s*)(\"[^\"\n]*\"|'[^'\n]*'|[^\s,;]+)"), r"\1\2<hidden>"),
-    (re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+"), "<email>"),
-]
 
 
 def folder() -> Path:
@@ -39,7 +34,8 @@ def folder() -> Path:
 
 
 def write(entry: dict) -> str:
-    """Add an entry to the file of its day, and return its ID."""
+    """Add an entry to the file of its day, without passwords and tokens, and return its ID."""
+    entry = {key: without_secrets(value) if isinstance(value, str) else value for key, value in entry.items()}
     entry = {"id": f"{datetime.fromisoformat(entry['started']):%Y%m%d-%H%M%S}-{entry['agent']}-{uuid.uuid4().hex[:6]}", **entry}
     with (folder() / f"{entry['started'][:10]}.jsonl").open("a", encoding="utf-8") as file:
         file.write(json.dumps(entry, ensure_ascii=False) + "\n")  # one write for each line, so requests in parallel do not mix
@@ -83,12 +79,9 @@ def entries(most: int) -> list[dict]:
 
 
 def hide(text: str) -> str:
-    """Hide secrets and what identifies the server. Text of a log is never safe, so this does not replace a look at it."""
-    from pipeline_runner.results import redact
+    from pipeline_runner.results import redact  # it needs the configuration, and this module is also in the Local LLM MCP
 
-    for pattern, shown in SECRETS:
-        text = pattern.sub(shown, text)
-    return redact(text)
+    return redact(without_private(text))  # redact breaks the @ of an address
 
 
 def _public_text(text: str) -> str:
@@ -109,7 +102,10 @@ def public_entry(entry: dict, details: bool) -> tuple[dict, str]:
     if entry["private"]:
         task, _, text = prompt.partition("\n\nInput (")
         prompt = f"{task}\n\nInput: {text.count(chr(10))} lines of source, only on the server" if text else task
-    parts = [("System prompt", entry["system"]), ("Prompt", prompt), ("Answer", entry["answer"] or f"No answer: {entry['result']}")]
+    answer = entry["answer"] or f"No answer: {entry['result'].split(':')[0]}"
+    if entry["private"] and entry["answer"]:  # it can quote the source
+        answer = f"{len(entry['answer'].splitlines())} lines, only on the server"
+    parts = [("System prompt", entry["system"]), ("Prompt", prompt), ("Answer", answer)]
     head = "".join(f"{key}: {value}\n" for key, value in data.items() if value not in (None, ""))
     return data, head + "".join(f"\n===== {title} =====\n{_public_text(text)}\n" for title, text in parts if text)
 
@@ -125,7 +121,7 @@ def main() -> int:
     parser.add_argument("--prompt", type=Path, help="with --add: the file with the prompt")
     parser.add_argument("--answer", type=Path, help="with --add: the file with the answer")
     parser.add_argument("--seconds", type=float, default=0, help="with --add: how long it took (default: 0, not known)")
-    parser.add_argument("--private", action="store_true", help="with --add: the input after the task has source, and stays on the server")
+    parser.add_argument("--private", action="store_true", help="with --add: the input after the task has source, so it and the answer stay on the server")
     options = parser.parse_args()
     try:
         if options.add:

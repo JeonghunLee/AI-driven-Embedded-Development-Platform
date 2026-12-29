@@ -908,7 +908,7 @@ The rules for all agents are in `AGENTS.md`. Claude Code loads it through `CLAUD
     │   ├── <RUN_ID>/          # one execution: its time and name, for example 20260115-100000-PL-hello
     │   │   ├── report.json    # statistics of all repetitions; report.md is for people
     │   │   └── run-001-*      # files of the first repetition, without folders: run-001-report.json, and by kind
-    │   │                      # build-, deploy-, test-, check-, debug- (GDB), profiling-, and log- (UART), such as run-001-log-uart.log
+    │   │                      # build-, deploy-, test-, check-, debug- (GDB), profiling-, and log- (UART, Docker), such as run-001-log-uart.log
     │   ├── builds/            # CI/CD: <CI_ID>/<commit>/ (build-<checksum>/ without Git), builds that CI has kept, and CD brings onto the board
     │   ├── bugs/              # <BUG_ID>/bug.md: failed job, CT_ID, and analysis
     │   ├── patches/           # <PATCH_ID>/patch.json: state for the server; to read it: target_projects/patch/

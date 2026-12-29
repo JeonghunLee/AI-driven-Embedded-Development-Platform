@@ -54,7 +54,7 @@ def describe_changes(base: str, limit: int) -> str:
 
 
 def ask(job: Ticket, config: LocalLlmConfig, task: str, changes: str) -> str:
-    result = run_task(job, config, config.model, task, [("changes", changes)])
+    result = run_task(job, config, config.model, task, [("changes", changes)], private=True)
     return result.answers[0].answer if len(result.answers) == 1 and not result.answers[0].cut_off else ""
 
 

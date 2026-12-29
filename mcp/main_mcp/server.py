@@ -7,7 +7,7 @@ import sys
 import time
 import threading
 from collections.abc import Callable, Iterable, Iterator
-from contextlib import contextmanager
+from contextlib import contextmanager, suppress
 from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import Annotated, Literal
@@ -23,6 +23,7 @@ from main_mcp.config import (
     boards_of_test,
     load_test_groups,
     load_tests,
+    load_tools_dir,
     tests_folder,
     load_config,
     load_local_llm_config,
@@ -70,7 +71,7 @@ from sub_mcp.boards.known_tests import read_tests
 from sub_mcp.build.build_mcp import build, build_config, build_folder, build_job
 from sub_mcp.build.build_state import SameBuild
 from sub_mcp.debug.cortex_m import CrashDump
-from sub_mcp.debug.gdb import shorten
+from sub_mcp.debug.gdb import record as record_gdb, shorten
 from sub_mcp.docker import docker_cli, docker_status
 from sub_mcp.docker.docker_status import DockerStatus
 from sub_mcp.equipment.digilent import ChannelResult
@@ -426,6 +427,8 @@ def run_gdb(
     firmware: Annotated[str, Field(description="Absolute path of the ELF file that is running, for its symbols")],
     commands: Annotated[list[str], Field(min_length=1, max_length=50, description='Such as ["break main", "continue", "bt"]')],
     timeout_seconds: Annotated[float, Field(gt=0, le=60)] = 10,
+    *,
+    ctx: Context,
 ) -> GdbResult:
     """Attach GDB to a device, run commands in order, and detach. Requires lock_device.
 
@@ -433,6 +436,8 @@ def run_gdb(
     Only commands that inspect or control the device are allowed.
     """
     output, timed_out = board_job(device, "gdb", firmware=firmware, commands=commands, timeout_seconds=timeout_seconds)
+    with suppress(ToolError):  # without a folder for the tools there is none for the log
+        record_gdb(load_tools_dir().parent / "sub_mcp" / "boards" / device, _agent(ctx), firmware, commands, output)
     return GdbResult(shorten(output), timed_out)
 
 

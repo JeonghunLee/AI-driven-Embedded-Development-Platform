@@ -5,6 +5,8 @@ import shutil
 import signal
 import subprocess
 import tempfile
+from contextlib import suppress
+from datetime import datetime
 from pathlib import Path
 
 from mcp.server.mcpserver.exceptions import ToolError
@@ -14,6 +16,7 @@ from sub_mcp.debug.esp32 import find_tool, gdb_of, is_esp32
 
 OUTPUT_LIMIT = 1024 * 1024  # in the log of a step; get the part for an agent with shorten()
 ANSWER_LIMIT = 32 * 1024
+LOG_BYTES = 4 * 1024 * 1024  # a larger gdb.txt becomes gdb.old.txt
 
 # Commands that inspect or control the target. Others can run programs on the server
 # (shell, pipe, python, source, target), write files (dump, save), or end the target (kill).
@@ -44,6 +47,17 @@ def shorten(text: str) -> str:
         return text
     half = ANSWER_LIMIT // 2
     return f"{text[:half]}\n[{len(text) - 2 * half} characters left out]\n{text[-half:]}"
+
+
+def record(folder: Path, who: str, firmware: str, commands: list[str], output: str) -> None:
+    """Keep what an agent has done with GDB, next to the log of the board. A pipeline has it in the log of its step."""
+    with suppress(OSError):  # the output is more important
+        folder.mkdir(parents=True, exist_ok=True)
+        log = folder / "gdb.txt"
+        if log.exists() and log.stat().st_size > LOG_BYTES:
+            log.replace(folder / "gdb.old.txt")
+        with log.open("a", encoding="utf-8") as file:
+            file.write(f"===== {datetime.now():%Y-%m-%d %H:%M:%S}, {who}, {firmware} =====\n{''.join(f'(gdb) {command}{chr(10)}' for command in commands)}{output.rstrip()}\n\n")
 
 
 def run_gdb(address: str, firmware: Path, commands: list[str], timeout_seconds: float) -> tuple[str, bool]:

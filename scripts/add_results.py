@@ -1124,15 +1124,20 @@ def patch_parts(patches: list[tuple[str, dict]], results: list[dict], known: dic
     }
 
 
+def _plain(text: object) -> str:
+    """Return the text of a request for one cell: its Markdown is shown, and makes no link or picture."""
+    return re.sub(r"([\\`*_\[\]!~#])", r"\\\1", " ".join(str(text).split())).replace("&", "&amp;").replace("<", "&lt;").replace("|", "\\|")
+
+
 def ai_rows(entries: list[dict], results: dict[str, dict], folder: str = "") -> list[str]:
     """Return a row for each request to an AI, with its log: the whole prompt and the whole answer."""
     rows = []
     for entry in entries:
         files, run = f"{folder}{entry['server']}/{AI_FOLDER}/{entry['id']}", entry.get("run_id") or ""
-        job = f"[{run}]({folder}{results[run]['server']}/{run}.md)" if run in results else _text(run) or "-"
+        job = f"[{run}]({folder}{results[run]['server']}/{run}.md)" if run in results else _plain(run) or "-"
         tokens = " / ".join(str(entry.get(key) or "-") for key in ("input_tokens", "output_tokens"))
         rows.append(_line([
-            _text(entry["started"][:19].replace("T", " ")), _text(entry["model"]), _text(entry["who"]), _text(entry.get("what", "")) or "Only on the server", f"**{_text(entry['result'])}**",
+            _text(entry["started"][:19].replace("T", " ")), _plain(entry["model"]), _plain(entry["who"]), _plain(entry.get("what", "")) or "Only on the server", f"**{_text(entry['result'])}**",
             f"{entry['seconds']:g}" if entry.get("seconds") else "-", tokens, job, branch_link(entry, folder), f"[Log]({files}.log), [JSON]({files}.json)" if entry.get("log") else f"[JSON]({files}.json)",
         ]))  # fmt: skip
     return rows
