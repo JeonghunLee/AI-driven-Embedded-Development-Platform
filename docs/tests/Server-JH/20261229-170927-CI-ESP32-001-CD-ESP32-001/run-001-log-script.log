@@ -1,0 +1,6 @@
+passed build.CI-ESP32-001.environment 5.6 s
+passed build.CI-ESP32-001.defaults 2.3 s
+passed build.CI-ESP32-001.build 3.4 s
+passed build.CI-ESP32-001.keep 0 s
+passed deploy.CD-ESP32-001.flash 3 s
+passed deploy.CD-ESP32-001.boot 0 s

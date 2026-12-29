@@ -1,0 +1,4 @@
+Toolchain: ESP-IDF 6.1.1
+Docker image: jeonghunlee/esp32-build:6.1.1
+Program: idf.py: ESP-IDF v6.1.1
+Variable: IDF_TARGET=esp32
