@@ -1,0 +1,57 @@
+
+--- CT-JTAG-003 had the serial port, seconds since its start ---
+    0.449 s  RX  ets Jun  8 2016 00:22:57
+    0.449 s  RX
+    0.449 s  RX  rst:0x3 (SW_RESET),boot:0x13 (SPI_FAST_FLASH_BOOT)
+    0.459 s  RX  configsip: 0, SPIWP:0xee
+    0.459 s  RX  clk_drv:0x00,q_drv:0x00,d_drv:0x00,cs0_drv:0x00,hd_drv:0x00,wp_drv:0x00
+    0.469 s  RX  mode:DIO, clock div:2
+    0.469 s  RX  load:0x3fff0040,
+    0.816 s  RX  ets Jun  8 2016 00:22:57
+    0.816 s  RX
+    0.816 s  RX  rst:0x3 (SW_RESET),boot:0x13 (SPI_FAST_FLASH_BOOT)
+    0.826 s  RX  configsip: 0, SPIWP:0xee
+    0.826 s  RX  clk_drv:0x00,q_drv:0x00,d_drv:0x00,cs0_drv:0x00,hd_drv:0x00,wp_drv:0x00
+    0.826 s  RX  mode:DIO, clock div:2
+    0.836 s  RX  loa
+    1.172 s  RX  ets Jun  8 2016 00:22:57
+    1.182 s  RX
+    1.182 s  RX  rst:0x3 (SW_RESET),boot:0x13 (SPI_FAST_FLASH_BOOT)
+    1.182 s  RX  configsip: 0, SPIWP:0xee
+    1.182 s  RX  clk_drv:0x00,q_drv:0x00,d_drv:0x00,cs0_drv:0x00,hd_drv:0x00,wp_drv:0x00
+    1.193 s  RX  mode:DIO, clock div:2
+    1.193 s  RX  load:0x3fff0
+    1.539 s  RX  ets Jun  8 2016 00:22:57
+    1.539 s  RX
+    1.539 s  RX  rst:0x3 (SW_RESET),boot:0x13 (SPI_FAST_FLASH_BOOT)
+    1.549 s  RX  configsip: 0, SPIWP:0xee
+    1.549 s  RX  clk_drv:0x00,q_drv:0x00,d_drv:0x00,cs0_drv:0x00,hd_drv:0x00,wp_drv:0x00
+    1.559 s  RX  mode:DIO, clock div:2
+    1.559 s  RX  load:0x3fff0040,len:6100
+    1.926 s  RX  ets Jun  8 2016 00:22:57
+    1.926 s  RX
+    1.926 s  RX  rst:0x3 (SW_RESET),boot:0x13 (SPI_FAST_FLASH_BOOT)
+    1.936 s  RX  configsip: 0, SPIWP:0xee
+    1.946 s  RX  clk_drv:0x00,q_drv:0x00,d_drv:0x00,cs0_drv:0x00,hd_drv:0x00,wp_drv:0x00
+    1.946 s  RX  mode:DIO, clock div:2
+    1.946 s  RX  load:0x3fff0040,len:6100
+    1.946 s  RX  load:0x40078000,len:15764
+    1.946 s  RX  load:0x40080400,len:3944
+    1.957 s  RX  entry 0x4008063c
+    2.007 s  RX  I (23) boot: ESP-IDF v6.1.1 2nd stage bootloader
+    2.007 s  RX  I (23) boot: compile time Dec 29 2026 22:28:29
+    2.007 s  RX  I (23) boot: chip revision: v1.0
+    2.018 s  RX  I (23) boot.esp32: SPI Speed      : 40MHz
+    2.018 s  RX  I (27) boot.esp32: SPI Mode       : DIO
+    2.018 s  RX  I (30)
+--- CT-JTAG-004 had the serial port, seconds since its start ---
+    0.020 s  RX  t   Length
+    0.020 s  RX  I (43) boot:  0 nvs              WiFi data        01 02 00009000 00006000
+    0.020 s  RX  I (50) boot:  1 phy_init         RF data          01 01 0000f000 00001000
+    0.030 s  RX  I (56) boot:  2 factory          factory app      00 00 00010000 00177000
+    0.040 s  RX  I (63) esp_image: segment 0: paddr=00010020 vaddr=3f400020 size=1a078h (106616) map
+--- end of the tests ---
+448) main_task: Calling app_main()
+reset reason=3
+boot
+tick 1

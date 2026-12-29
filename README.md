@@ -39,6 +39,7 @@ The versions before. Only the files of `mcp/configs` are kept, because the pipel
 | [20261230-074441-HW-RTL-FIFO-001](docs/tests/Server-JH/20261230-074441-HW-RTL-FIFO-001.md) | Server-JH | DV-RTL-002,DV-RTL-003,DV-RTL-004,DV-RTL-005 | - | MOCK | **passed** | 0 of 1 |
 | [20261230-074147-CT-DIGILENT-all](docs/tests/Server-JH/20261230-074147-CT-DIGILENT-all.md) | Server-JH | CT-DIGILENT-* | - | HIL digilent | **passed** | 0 of 10 |
 | [20261230-074043-CT-UART-002](docs/tests/Server-JH/20261230-074043-CT-UART-002.md) | Server-JH | CT-UART-002 | - | HIL BD-ESP32-S3 | **passed** | 0 of 10 |
+| [20261230-073131-CT-JTAG-all](docs/tests/Server-JH/20261230-073131-CT-JTAG-all.md) | Server-JH | CT-JTAG-* | - | HIL BD-ESP32 | **passed** | 0 of 10 |
 | [20261230-073131-CT-ESP32-all](docs/tests/Server-JH/20261230-073131-CT-ESP32-all.md) | Server-JH | CT-ESP32-* | - | HIL BD-ESP32 | **passed** | 0 of 10 |
 | [20261230-072718-CT-all-PROFILE-all](docs/tests/Server-JH/20261230-072718-CT-all-PROFILE-all.md) | Server-JH | CT-*-PROFILE-* | - | MOCK | **passed** | 0 of 1 |
 | [20261230-072715-CT-UART-all](docs/tests/Server-JH/20261230-072715-CT-UART-all.md) | Server-JH | CT-UART-* | - | MOCK | **passed** | 0 of 1 |
@@ -133,6 +134,5 @@ The versions before. Only the files of `mcp/configs` are kept, because the pipel
 | [20261230-053605-PL-hello](docs/tests/Server-JH/20261230-053605-PL-hello.md) | Server-JH | - | PL-hello | MOCK BD-Sim-1 | **passed** | 0 of 1 |
 | [20261230-053605-CT-UART-002](docs/tests/Server-JH/20261230-053605-CT-UART-002.md) | Server-JH | CT-UART-002 | - | MOCK BD-Sim-1 | **passed** | 0 of 1 |
 | [20261230-030825-PL-ESP32-Full](docs/tests/Server-JH/20261230-030825-PL-ESP32-Full.md) | Server-JH | - | PL-ESP32-Full | HIL BD-ESP32 | **passed** | 0 of 1 |
-| [20261230-030516-HW-RTL-FIFO-001](docs/tests/Server-JH/20261230-030516-HW-RTL-FIFO-001.md) | Server-JH | DV-RTL-002,DV-RTL-003,DV-RTL-004,DV-RTL-005 | - | MOCK | **passed** | 0 of 1 |
 
-The latest 100 of 575 reports. All are in `docs/tests`.
+The latest 100 of 576 reports. All are in `docs/tests`.
