@@ -1,0 +1,42 @@
+{
+  "run_id": "20261230-073136-CT-JTAG-PROFILE-001",
+  "server": "Server-JH",
+  "test_id": "CT-JTAG-PROFILE-001",
+  "status": "PASS",
+  "mode": "hil",
+  "seconds": 24.965,
+  "category": "timing",
+  "fixture_id": "FIXTURE-018",
+  "ended": "2026-12-30T07:33:03+09:00",
+  "interfaces": [
+    "USB-UART",
+    "USB-JTAG"
+  ],
+  "equipments": [],
+  "tools": [
+    "Firmware"
+  ],
+  "metrics": {
+    "samples": 140385,
+    "busy_percent": 25.3
+  },
+  "statistics": {
+    "esp32s3.cpu0": "esp_cpu_wait_for_intr 100%, xPortEnterCriticalTimeout 0%, rom_phy_dig_reg_backup 0%",
+    "esp32s3.cpu1": "esp_cpu_wait_for_intr 75%, busy 25%, vPortExitCritical 0%"
+  },
+  "sub_tests": [
+    {
+      "name": "Enough samples",
+      "status": "PASS"
+    },
+    {
+      "name": "The second processor works for a quarter of its time",
+      "status": "PASS"
+    },
+    {
+      "name": "The first processor never runs this function",
+      "status": "PASS"
+    }
+  ],
+  "log": "run-003-test-CT-JTAG-PROFILE-001.log"
+}

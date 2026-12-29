@@ -1,0 +1,7 @@
+.                                                                        [100%]
+PASS CT-JTAG-PROFILE-001 HIL
+  samples 140385
+  busy_percent 25.3
+  esp32s3.cpu0 esp_cpu_wait_for_intr 100%, xPortEnterCriticalTimeout 0%, rom_phy_dig_reg_backup 0%
+  esp32s3.cpu1 esp_cpu_wait_for_intr 75%, busy 25%, vPortExitCritical 0%
+1 passed in 25.38s
