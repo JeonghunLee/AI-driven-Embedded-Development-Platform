@@ -79,6 +79,8 @@ flowchart LR
 
 ### Which Fixture for Which Question
 
+Take the fixture that combines what your question needs:
+
 | Question | Fixture | Combines | Test | Real board |
 |---|---|---|---|---|
 | **Which function runs while the UART is late?** | `FIXTURE-018` | UART + JTAG + firmware profiler | `CT-UART-004`, `CT-PROFILE-001` | **Passed**, ESP32 |
@@ -93,6 +95,8 @@ flowchart LR
 The limits for `CT-BENCH-*` belong to the board, in [`devices.toml`](../tools/device-locks.md#register-devices). All fixtures are in the [list](../test-framework/fixtures.md#available-fixtures).
 
 ### Example: the UART Log Has Wrong Letters
+
+First measure how often it happens, then follow the signal from the pin to the code:
 
 | Step | What you do | What it tells |
 |---|---|---|

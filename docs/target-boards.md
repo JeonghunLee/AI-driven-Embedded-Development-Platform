@@ -3,14 +3,14 @@
 <br/>
 
 !!! abstract "Target Boards"
-    How work really reaches the board. There are **two ways**, and both start at the [Main MCP](tools/main-mcp.md): **1. Main MCP → Pipeline** and **2. Main MCP → Sub MCP**.
+    How work really reaches the board. There are **two ways**, and both start at the [Main MCP](tools/main-mcp.md): **1. Main MCP → [Pipeline Runner](tools/pipeline-runner.md)** and **2. Main MCP → [Sub MCP](tools/sub-mcp.md)**.
     Claude Code, Codex, and the [Local LLM](tools/local-llm.md) all use the same two ways.
 
 ## What Is the Target Board
 
 <br/>
 
-The target board is the hardware that runs your firmware or Linux. A **real board (HIL)** is connected with cables, and a **virtual board (MOCK)** runs in QEMU. Both are used in the same way, and their results are reported apart.
+The target board is the hardware that runs your firmware or Linux. A **real board (HIL)** is connected with cables, and a **virtual board (MOCK)** runs in [QEMU](tools/virtual-board.md). Both are used in the same way, and their results are reported apart.
 
 ```mermaid
 ---

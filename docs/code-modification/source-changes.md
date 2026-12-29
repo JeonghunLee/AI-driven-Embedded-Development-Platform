@@ -78,6 +78,8 @@ CI-HELLO-001@6a48ae7+3f2c, built 2026-01-15 10:00:00
 
 ### Patches in the Source
 
+Each patch has one of these states:
+
 | State | Meaning |
 |---|---|
 | **`committed`** | The commit has the change of this patch |

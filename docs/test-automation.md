@@ -3,7 +3,7 @@
 <br/>
 
 !!! abstract "Test Automation"
-    Tests a **board** by itself, as often as you want, and shows where to look when a test fails. It has two parts: the **Pytest Framework** runs the tests, and the **Test & Analysis Guide** helps to find the cause.
+    Tests a **board** by itself, each test by its [CT_ID](id-structure.md#all-ids) and as often as you want, and shows where to look when a test fails. It has two parts: the **Pytest Framework** runs the tests, and the **Test & Analysis Guide** helps to find the cause.
     [Pytest Framework](pytest-framework.md) · [CT Results](tests/ct-results.md) · [All IDs](id-structure.md)
 
 ```mermaid

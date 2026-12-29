@@ -124,6 +124,8 @@ flowchart LR
 
 ### All IDs and Their Tools
 
+Find the ID in the first column, and the tool that takes it beside it:
+
 | ID | MCP | Give it to | In the field | You find it with |
 |---|---|---|---|---|
 | **BOARD_ID** | Main, Target Board, Debug, Profiling | `lock_device`, `unlock_device`, `flash_firmware`, `reset_target`, `read_uart_log`, `write_uart`, `run_gdb`, `get_kernel_log`, ... | `device` | `get_devices` |

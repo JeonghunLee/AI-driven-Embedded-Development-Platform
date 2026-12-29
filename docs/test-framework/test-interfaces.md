@@ -234,6 +234,8 @@ In each case the FPGA is in the middle, and you write its logic. **None of it is
 
 #### Use the FTDI Extension
 
+Do these steps once, in this order:
+
 | Step | What to do |
 |---|---|
 | **1. Adapter** | Take an FT2232H or FT232H of its own, not the ESP-Prog: its wires go to JTAG and UART |

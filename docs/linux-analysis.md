@@ -31,7 +31,7 @@ flowchart TB
     | Kernel analysis | The kernel or a driver is the cause: every program on the board can suffer |
     | App analysis | The kernel is fine, so the mistake is in one program |
 
-!!! abstract "Two goals"
+!!! info "Two goals"
     | Goal | Question | Begin with |
     |---|---|---|
     | **A stable system** | Does it run for days without a crash, a lost device, or full memory? | [`dmesg`, `/proc`, and `/sys`](#kernel-analysis) on the console; for a program [memcheck](test-framework/test-tools.md#memcheck) and [helgrind](test-framework/test-tools.md#helgrind) |

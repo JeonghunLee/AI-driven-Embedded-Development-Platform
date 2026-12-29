@@ -3,7 +3,7 @@
 <br/>
 
 !!! abstract "Pytest Framework"
-    Tests of the **target board** and of its instruments. Each test has a **CT_ID**, and runs without hardware (`mock`) or with it (`hil`).
+    Tests of the **target board** and of its instruments. Each test has a [CT_ID](id-structure.md#all-ids), and runs without hardware (`mock`) or with it (`hil`).
     Details: [Test Interfaces](test-framework/test-interfaces.md) · [Test Equipment](test-framework/test-equipment.md) · [Test Tools](test-framework/test-tools.md) · [Profilers](test-framework/profilers.md) · [Fixtures](test-framework/fixtures.md) · [CT Results](tests/ct-results.md)
 
 ## Architecture

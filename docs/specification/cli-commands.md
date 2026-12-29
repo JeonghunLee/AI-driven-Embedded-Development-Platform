@@ -224,6 +224,8 @@ Results in `~/workspace/result` go to GitHub by themselves only [in some cases](
 
 ### lnxdev-cli patch
 
+It shows the patches, and only people approve or reject them with it:
+
 | Command | Meaning |
 |---|---|
 | **`list`** | The patches that wait for you or for their test. `--all` also shows the verified and rejected ones |

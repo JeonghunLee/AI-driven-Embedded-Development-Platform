@@ -11,7 +11,7 @@ A **VS Code Task** is a command that you start from a menu instead of typing it:
 | Tasks | Runs on | Open this folder in VS Code | Source of the tasks |
 |---|---|---|---|
 | `Setup-1: Copy SSH Key`, `Setup-2: Install on Server`, `Test`, `Firmware`, and `Mkdocs` | Your computer | This repository | `.vscode/tasks.json` |
-| `Setup-1: Checklist`, `Setup-2: Install Missing Tools`, `Main MCP`, `CLI`, `Project`, `Results`, and `Patch` | The Linux server | `~/workspace` on the server, with **Remote-SSH: Connect to Host** | `scripts/server_tasks.json`; the installation writes it into `~/workspace/.vscode/tasks.json` |
+| `Setup-1: Checklist`, `Setup-2: Install Missing Tools`, `Main MCP`, `CLI`, `Project`, `Results`, `Patch`, and `Local LLM` | The Linux server | `~/workspace` on the server, with **Remote-SSH: Connect to Host** | `scripts/server_tasks.json`; the installation writes it into `~/workspace/.vscode/tasks.json` |
 
 **Each window counts its Setup Tasks from 1.** Do both on your PC first: only then the server has its window and its tasks.
 

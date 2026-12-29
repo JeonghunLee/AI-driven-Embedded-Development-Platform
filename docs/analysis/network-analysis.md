@@ -28,7 +28,7 @@ flowchart LR
 !!! info "How to read the picture"
     | In the picture | Meaning |
     |---|---|
-    | **Link first** | A cable or a driver is the most common reason, and the kernel knows it: `get_kernel_log`, then `get_kernel_state` for errors and lost packets |
+    | **Link first** | A cable or a driver is the most common reason, and the kernel knows it: [`get_kernel_log`](../tools/sub-mcp.md#profiling-mcp), then `get_kernel_state` for errors and lost packets |
     | **Performance** | How bad is it? A number that you can compare after the correction |
     | **Capture** | What was really sent and answered |
     | **Analysis** | Why: who has waited, and for whom |
@@ -86,6 +86,8 @@ Open the file with [Wireshark](../test-framework/test-tools.md#wireshark) on you
 
 ### From the Numbers to the Cause
 
+Compare the measured speed with the captured packets:
+
 | Performance | Capture | Look at |
 |---|---|---|
 | Slow | Many packets sent again | Cable, switch, or radio |
@@ -96,6 +98,8 @@ Open the file with [Wireshark](../test-framework/test-tools.md#wireshark) on you
 | No connection | No question at all | The program, or the wrong network of the server |
 
 ### Wi-Fi
+
+The Wi-Fi sniffer answers these questions from outside of the board:
 
 | Question | Test | What the real ESP32 answered |
 |---|---|---|

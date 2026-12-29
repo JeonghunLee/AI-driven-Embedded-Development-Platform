@@ -67,6 +67,8 @@ A **profiler** measures where the time or the memory goes. Begin with the first 
 
 ### Example: the Firmware Is Too Slow
 
+Each step narrows down where the time goes:
+
 | Step | Profiler | What the real ESP32 answered |
 |---|---|---|
 | 1. Which task? | `CT-ESP32-005`, FreeRTOS | The task `work` needs 25.0 % of one processor |

@@ -41,7 +41,7 @@ Content…
 |---|---|
 | Start with `# Title`, then `<br/>`, then one `!!! abstract` box | See every page in `docs/` |
 | Put `<br/>` on its own line after each `##` heading | `## Install` → blank line → `<br/>` |
-| Never put a table directly below a heading, also below `###` and `####`: first a sentence that explains it, or at least `<br/>` | `### Find Them` → `<br/>` → sentence → table |
+| Never put a table directly below a heading, also below `###` and `####`: first a sentence that explains it, never only `<br/>` | `### Find Them` → sentence → table |
 | Put the most-used content first, reference material last | Usage → Configuration → Troubleshooting → Structure |
 | End with links to the next pages, or a `!!! success` box for results | `!!! success "Next"` |
 

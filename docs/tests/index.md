@@ -196,6 +196,8 @@ In VS Code, these are the tasks `Results: Not on GitHub` and `Results: Publish` 
 
 ### Why a Branch of Its Own
 
+The results are not on `main`, for these reasons:
+
 | Reason for a branch of its own | Otherwise |
 |---|---|
 | **Only source commits on `main`** | One more commit for each job |

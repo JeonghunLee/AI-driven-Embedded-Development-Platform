@@ -16,6 +16,8 @@ A **pipeline** connects **at least two steps**, runs them one after another, and
 It is a **macro**: a fixed list of steps, written once in a file and started with one command. Each step starts only when the one before has ended.
 
 !!! info "PIPELINE_ID and CT_ID"
+    Both are explained in [ID Structure](../id-structure.md#all-ids).
+
     | | **PIPELINE_ID** | **CT_ID** |
     |---|---|---|
     | **What it names** | A pipeline: **several steps** in order | **One test**: a single check |

@@ -191,6 +191,8 @@ Tried on 2026-12-27 with a real ESP32 on an ESP-Prog, through UART and JTAG. A m
 
 ### What Belongs to Which ID
 
+Each result has an ID, a folder, and a state of its own:
+
 | Result | Of | Where | State |
 |---|---|---|---|
 | **Test Results** | `CT_ID` | `test-*`, and the page of the job on this site | Works |

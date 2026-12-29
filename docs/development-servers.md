@@ -52,7 +52,7 @@ flowchart LR
 
 | Question | Answer |
 |---|---|
-| **How is a server named?** | You choose it: `server = "Server-JH"` in `[db_branch]` of `server.toml`. Never use the real host name if the site is public |
+| **How is a server named?** | You choose it: `server = "Server-JH"` in `[db_branch]` of [`server.toml`](specification/configuration.md#settings-of-the-server). Never use the real host name if the site is public |
 | **Which one runs a test from GitHub?** | The one chosen in the form, see [Choose the Server](tools/github-issue-driven-workflow.md#choose-the-server) |
 | How do I add one? | All steps are in [Add a Server](tools/github-issue-driven-workflow.md#add-a-server) |
 | How do I move to a new one? | It takes the [saved settings](tests/all-servers.md#saved-settings) of the old one |

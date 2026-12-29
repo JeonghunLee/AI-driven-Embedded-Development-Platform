@@ -733,12 +733,16 @@ The highest values of the data sheets. **What you really get depends on USB, the
 
 #### Uses, and How to Use It
 
+Both are explained on the page of the interfaces:
+
 | Look for | Where |
 |---|---|
 | **What it is used for**: video, logic analyzer, radio, ADC and DAC, and more, with the speed that each one needs | [Uses of the FTDI Extension](test-interfaces.md#uses-of-the-ftdi-extension) |
 | **How to use it**, step by step | [Use the FTDI Extension](test-interfaces.md#use-the-ftdi-extension) |
 
 #### Pins of the FIFO
+
+Connect these pins of channel A:
 
 | Pins of the asynchronous FIFO, for `CT-FIFO-001` | Use |
 |---|---|

@@ -485,6 +485,8 @@ Which driver belongs to which CUDA is in the [release notes of CUDA](https://doc
 
 #### Nsight Systems
 
+It shows the whole program over time, on the CPU and the GPU:
+
 | About | Details |
 |---|---|
 | **Install** | [Download](https://developer.nvidia.com/nsight-systems/get-started) from NVIDIA. For a Jetson board, take it from JetPack |
@@ -494,6 +496,8 @@ Which driver belongs to which CUDA is in the [release notes of CUDA](https://doc
 | **As a graph** | Open the file in the program Nsight Systems on your PC |
 
 #### Nsight Compute
+
+It looks into a single kernel on the GPU:
 
 | About | Details |
 |---|---|

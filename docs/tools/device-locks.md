@@ -9,7 +9,7 @@
 !!! question "Is a lock something else than the status?"
     **No. A lock is the status of the device in the Main MCP.** There is no second lock that could disagree with it:
 
-    | Who uses the device | Status in `get_mcp_status` | Who may start |
+    | Who uses the device | Status in [`get_mcp_status`](main-mcp.md#tools) | Who may start |
     |---|---|---|
     | Nobody | `idle` | The first one who asks |
     | An agent with `lock_device`, `lnxdev-cli use`, [Debug in VS Code](../debug-in-vs-code.md), or a test with `hil` | `busy` | Nobody else |
@@ -65,6 +65,8 @@ flowchart LR
 
 ### What Is Reserved
 
+A job reserves only what it needs, and only as long as it needs it:
+
 | Resource | From | Until |
 |---|---|---|
 | **Board**, its UART and JTAG, and instruments | Start of the job | End of the last run |
@@ -87,6 +89,8 @@ Everywhere that two jobs could meet:
 A job that only tests does not reserve the project. A `CD_ID` alone does not either: it takes a [build that CI has kept](../pipeline/cd.md).
 
 ### If It Is in Use
+
+What happens then depends on who asks:
 
 | Request | What happens |
 |---|---|
