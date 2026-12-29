@@ -255,7 +255,7 @@ The report names the errors. `get_job_log` shows everything that was stored, als
 
     So every job must register at the Main MCP **before** it touches a device, also a command in a terminal: `lnxdev-cli use`.
 
-#### Status, Channel, and Phase
+### Status, Channel, and Phase
 
 **With these three words the Main MCP knows what is free, and who may start.** The Sub MCPs report them; the Main MCP keeps all of them in one place and counts them:
 
@@ -462,7 +462,7 @@ flowchart LR
 
 `sudo dmesg` on the server, or the tool `get_kernel_log`, tells the time of each disconnect. If several devices are lost at the same second, the cause is their hub or the computer, not a board.
 
-#### The Main MCP Knows Every Sub MCP
+### The Main MCP Knows Every Sub MCP
 
 **The Main MCP must know the status of all Sub MCPs.** An agent asks only the Main MCP, never a Sub MCP. What the Main MCP does not know, nobody sees:
 

@@ -103,7 +103,24 @@ flowchart LR
 !!! info "The CLI MCP is the Sub MCP of the commands"
     `lnxdev-cli run` goes through it to the Main MCP. So the Main MCP knows every job, also from a terminal, and an agent or a GitHub issue [comes first](device-locks.md#commands-come-last).
 
-#### Status, Channel, and Phase
+??? question "Why use Sub MCPs?"
+    | Reason | What it means |
+    |---|---|
+    | **A single new question** | The agent reads one register or one log, looks at the answer, and decides on the next step |
+    | **Clear status** | `get_mcp_status` shows which area is free, in use, or missing a tool or a cable |
+    | Work side by side | An area that nobody uses stays free while another one works |
+    | Clear results | The agent gets a short answer instead of the raw output of a tool |
+    | Easy to extend | A new board or instrument belongs to one area and does not change the others |
+
+#### Rules
+
+--8<-- "README.md:sub-mcp-tools"
+
+--8<-- "README.md:sub-mcp-limits"
+
+### Status, Channel, and Phase
+
+<br/>
 
 **Three words describe everything that is in use.** The Sub MCPs report them, and the Main MCP knows all of them:
 
@@ -183,24 +200,6 @@ Three of them have no channel in common, so they run at the same time. `PL-ESP32
     | **Docker MCP** | Docker, and the programs are not installed either | Each `CI_ID` that is built in this image, and the pipelines with it |
 
 See it with `lnxdev-cli status`, see [an example](main-mcp.md#tools). How the channels are registered is in [Channels](device-locks.md#channels).
-
-#### Why Use Sub MCPs
-
-<br/>
-
-| Reason | What it means |
-|---|---|
-| **A single new question** | The agent reads one register or one log, looks at the answer, and decides on the next step |
-| **Clear status** | `get_mcp_status` shows which area is free, in use, or missing a tool or a cable |
-| Work side by side | An area that nobody uses stays free while another one works |
-| Clear results | The agent gets a short answer instead of the raw output of a tool |
-| Easy to extend | A new board or instrument belongs to one area and does not change the others |
-
-#### Rules
-
---8<-- "README.md:sub-mcp-tools"
-
---8<-- "README.md:sub-mcp-limits"
 
 ## The Sub MCPs
 
@@ -1075,7 +1074,7 @@ Without a [token](../github-docker-setup.md#github-token), an agent can still us
 toolsets = ["issues", "pull_requests"]
 ```
 
-### Git MCP
+#### Git MCP
 
 A **helper**, which is added only if it is needed. The [GitHub MCP](#github-mcp) and the command `git` already do the work:
 
