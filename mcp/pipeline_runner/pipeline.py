@@ -524,13 +524,17 @@ class Run:
             return self._command(report, step, log, ci.directory, environment)
         if step.profiler:  # it would measure the command docker, not the program in the container
             return f"{step.profiler} cannot look into a container. Remove --with {step.profiler}, or give the CI_ID its own tools."
-        command, container = docker_build.command(ci.environment.docker, ci.directory, ci.environment.variables, step.command)
-        with docker_build.turn(ci.environment.docker, self._stop) as alone:
+        command, container = docker_build.command(ci.environment.docker, ci.directory, ci.environment.variables, step.command, self._results.path.name)
+        place = f"{self._results.progress(self._repetition)}, {report.stage}.{report.name}"
+        with docker_build.turn(ci.environment.docker, self._stop, lambda: self._actions.progress(self.config, f"{place}, waiting for Docker")) as alone:
             if not alone:
                 return STOPPED
+            self._actions.progress(self.config, f"{place}, in Docker")
             failure = self._command(report, replace(step, command=command), log, ci.directory, environment)
             if failure:
                 docker_build.remove(container)  # before the next build begins
+                if not self._stop.is_set() and not docker_build.runs():
+                    failure = f"{failure} The cause is Docker, not the source: it does not run any more. {docker_build.MISSING}"
         return failure
 
     def _check_environment(self, ci: CiId, environment: dict[str, str], built_with: dict) -> tuple[str, str]:

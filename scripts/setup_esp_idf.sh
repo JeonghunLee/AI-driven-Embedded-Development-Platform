@@ -1,7 +1,8 @@
 #!/bin/bash
 # Install what the server needs for an ESP32 into target_tools of the workspace. No sudo, nothing in the system.
 # Run it on the server:  lnxdev-cli install esp-idf
-# With Docker: only OpenOCD, GDB, QEMU, and esptool, because the image has ESP-IDF with its compilers. Without Docker: all of it.
+# 1. With Docker, the default: only OpenOCD, GDB, QEMU, and esptool, because the image has ESP-IDF with its compilers.
+# 2. Without Docker, or with lnxdev-cli install esp-idf-full: all of it, so that the server can also build itself.
 set -euo pipefail
 
 version=v6.1.1 esptool_version=5
@@ -34,7 +35,7 @@ write_commands() {
     "$bin/esptool" version | tail -1
 }
 
-if [[ ! -d "$idf" ]] && docker version >/dev/null 2>&1; then
+if [[ "${2:-}" != full && ! -d "$idf" ]] && docker version >/dev/null 2>&1; then
     echo "Docker builds the firmware, so ESP-IDF itself is not installed here."
     echo "1. OpenOCD, GDB, and QEMU of ESP-IDF $version"
     list="$(mktemp -d)"; trap 'rm -rf "$list"' EXIT

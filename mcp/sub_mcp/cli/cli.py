@@ -7,6 +7,7 @@
   debug BOARD [ELF]        connect GDB with a board; Run and Debug in VS Code starts it
   config [options]         settings of connected devices, and the checklist
   install [NAME ...]       programs that Ubuntu does not have, such as ESP-IDF, the PCB tools, and the reference boards
+  docker [ACTION]          images that build the projects: status, build, use, new, or clean
   server ACTION            state, restart, or log of the Main MCP
   project ACTION           put the source of the target board into Git: state, init, or clone
   issues                   look for new GitHub issues now, instead of waiting for cron
@@ -32,6 +33,7 @@ OTHERS = {  # each has its own options
     "config": "main_mcp.make_config",
     "debug": "sub_mcp.debug.server",
     "install": "sub_mcp.cli.install_tools",
+    "docker": "sub_mcp.docker.docker_cli",
     "server": "sub_mcp.cli.service",
     "project": "sub_mcp.cli.project",
     "issues": "pipeline_runner.issues",

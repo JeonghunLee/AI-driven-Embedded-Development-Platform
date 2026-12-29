@@ -20,7 +20,7 @@ TASK = 'the task "Remote Setup-2: Install Missing Tools" in VS Code Remote (Linu
 MENU_FOLDERS = ("/etc/xdg/menus", "/usr/share/desktop-directories")  # WaveForms does not install without them on a server
 PCB_TOOLS = "lnxdev-cli install"
 SIZES = {  # of the commands that install the tools of this server
-    f"{PCB_TOOLS} esp-idf": "0.3 GB with Docker, else 6 GB", f"{PCB_TOOLS} copper": "230 MB", f"{PCB_TOOLS} boards": "90 MB, needs KiCad and copper", f"{PCB_TOOLS} libraries": "400 MB",
+    f"{PCB_TOOLS} esp-idf": "0.3 GB with Docker, else 6 GB", f"{PCB_TOOLS} esp-idf-full": "6 GB, about 4 minutes", f"{PCB_TOOLS} copper": "230 MB", f"{PCB_TOOLS} boards": "90 MB, needs KiCad and copper", f"{PCB_TOOLS} libraries": "400 MB",
     f"{PCB_TOOLS} wifi-sniffer": "20 MB, only the source", f"{PCB_TOOLS} linux-board": "15 MB",
     f"{PCB_TOOLS} gnuradio": "2.4 GB", f"{PCB_TOOLS} openems": "3 GB, is built here, takes long", f"{PCB_TOOLS} xyce": "3 GB with its libraries, is built here, takes long",
     "lnxdev-cli report install": "160 MB",

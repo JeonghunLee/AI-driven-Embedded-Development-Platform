@@ -391,19 +391,34 @@ class SubMcps:
         self._mutex = threading.Lock()
         self.local_llm = SubMcp("sub_mcp.local_llm.llm_mcp", [self._socket], directory / "sub_mcp" / "local-llm")
         self.monitor: SubMcp | None = None
+        self.docker: SubMcp | None = None
+        self._docker: dict = {}  # the last report of the Docker MCP
         self._found: dict = {"problems": {}, "stalled": {}, "events": []}  # by the Monitor MCP
         self.boards: dict[str, SubMcp] = {}
         self.areas: dict[tuple[str, str], SubMcp] = {}  # by area and configuration file
 
     def all(self) -> list[SubMcp]:
         with self._mutex:
-            return [self.local_llm, *self.areas.values(), *self.boards.values(), *([self.monitor] if self.monitor else [])]
+            return [self.local_llm, *self.areas.values(), *self.boards.values(), *(sub_mcp for sub_mcp in (self.monitor, self.docker) if sub_mcp)]
 
     def start_monitor(self) -> None:
         monitor = SubMcp("sub_mcp.monitor.monitor_mcp", [self._socket], self._directory / "sub_mcp" / "monitor")
         monitor.process.start()
         with self._mutex:
             self.monitor = monitor
+
+    def start_docker(self) -> None:
+        docker = SubMcp("sub_mcp.docker.docker_mcp", [self._socket], self._directory / "sub_mcp" / "docker")
+        docker.process.start()
+        with self._mutex:
+            self.docker = docker
+
+    def docker_reports(self, pid: int, message: dict) -> dict:
+        if not self.docker or not self.docker.process.is_process(pid):
+            return {"ok": False, "error": "only the Docker MCP may do this"}
+        with self._mutex:
+            self._docker = {"status": dict(message["status"]), "time": float(message["time"])}
+        return {"ok": True}
 
     def monitored(self, pid: int, message: dict) -> dict:
         """Take the report of the Monitor MCP. What it calls dead is started again only if that is right."""
@@ -439,8 +454,9 @@ class SubMcps:
             areas = [(area, sub_mcp.queue.unanswered()) for (area, _), sub_mcp in self.areas.items()]
             known, found = self._known(), self._found
             monitor = self.monitor and {**self.monitor.process.state(), "jobs": [], **found}
+            docker = self.docker and {**self.docker.process.state(), "jobs": [], **self._docker}
         states = [{"kind": kind, "name": name, **sub_mcp.process.state(), "jobs": sub_mcp.queue.jobs()} for kind, name, sub_mcp in known]
-        return {"ok": True, "areas": {name: sum(count for area, count in areas if area == name) for name in AREAS}, "sub_mcps": states, "monitor": monitor}
+        return {"ok": True, "areas": {name: sum(count for area, count in areas if area == name) for name in AREAS}, "sub_mcps": states, "monitor": monitor, "docker": docker}
 
     def of_process(self, pid: int) -> RequestQueue | None:
         return next((sub_mcp.queue for sub_mcp in self.all() if sub_mcp.process.is_process(pid)), None)
@@ -494,6 +510,8 @@ class SubMcps:
             self.end_boards(client, name)
         for sub_mcp in self.all():
             sub_mcp.process.limit_log()
+        if self.docker:
+            self.docker.process.check()
         if self.monitor:
             self.monitor.process.check()
             if self.monitor.process.state()["state"] == "running":
@@ -586,6 +604,8 @@ class _Handler(socketserver.StreamRequestHandler):
                         answer = sub_mcps.jobs()
                     elif action == "monitor":
                         answer = sub_mcps.monitored(pid, message)
+                    elif action == "docker":
+                        answer = sub_mcps.docker_reports(pid, message)
                     elif action == "waiting":
                         answer = sub_mcps.local_llm.queue.waiting()
                     elif action in ("take", "respond") and not (queue := sub_mcps.of_process(pid)):
@@ -667,6 +687,8 @@ def _serve(directory: Path) -> int:
         print(f"The Main MCP is running in {directory}.", flush=True)
         _notify("READY=1")
         server.sub_mcps.start_monitor()
+        if shutil.which("docker"):
+            server.sub_mcps.start_docker()
         server.serve_forever(poll_interval=0.5)
     return 0
 

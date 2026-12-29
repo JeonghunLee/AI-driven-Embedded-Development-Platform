@@ -64,6 +64,8 @@ from sub_mcp.build.build_mcp import build, build_config, build_folder, build_job
 from sub_mcp.build.build_state import SameBuild
 from sub_mcp.debug.cortex_m import CrashDump
 from sub_mcp.debug.gdb import shorten
+from sub_mcp.docker import docker_cli, docker_status
+from sub_mcp.docker.docker_status import DockerStatus
 from sub_mcp.equipment.digilent import ChannelResult
 from sub_mcp.equipment.usb import UsbAdapter, read_adapters
 from sub_mcp.local_llm.local_llm import (
@@ -275,6 +277,31 @@ def get_mcp_status() -> list[McpStatus]:
     left. The jobs that wait for a device are in the order in which they get it.
     """
     return read_mcp_status()
+
+
+@mcp.tool(annotations=ToolAnnotations(read_only_hint=True))
+def get_docker_status() -> DockerStatus:
+    """Show whether Docker runs, its images with their versions, which run builds in one, and whether the settings fit to this state.
+
+    A project is built in the image whose Dockerfile in target_dockers names it, else with what is installed on the server. "without_docker"
+    tells for each CI_ID whether the server could build it when Docker does not run. "findings" has what to correct. It changes nothing:
+    a build gets its image by itself. "builds" and "last_builds" have the processors and the memory that a build needs.
+    """
+    status = docker_status.read_status()
+    status.last_builds = docker_status.last_builds()
+    return status
+
+
+@mcp.tool()
+def use_docker_image(
+    project: Annotated[str, Field(description="Name of the folder in target_projects")],
+    file: Annotated[str, Field(description='A file in target_dockers such as target.arm.1.0, or "none" for the installed tools')],
+) -> str:
+    """Let a project be built in another image, or in an older version of it to compare or to go back. It builds nothing.
+
+    See get_docker_status for the files. Refused while somebody builds the project. The answer names what it was before.
+    """
+    return docker_cli.use(project, file)
 
 
 @mcp.tool()

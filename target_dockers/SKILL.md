@@ -13,7 +13,8 @@ description: "How to build a project in Docker: the Dockerfile in target_dockers
    ```
 
 2. That is all: every `CI_ID` in this project now builds in the container, if the server has Docker; else, or when Docker does not run, with its [cross compilers](../target_tools/SKILL.md). No setting turns it on. The server downloads the image, or makes it when Docker Hub does not have it.
-3. Run it with `build_project("<CI_ID>")`: `build.json` of the build has the name of the image.
+3. Look with `get_docker_status` whether Docker runs and the settings fit. `use_docker_image` moves a project into another file, also back.
+4. Run it with `build_project("<CI_ID>")`: `build.json` of the build has the name of the image.
 
 **To exchange the environment, move the name into another file.** A project is in one file only. This line is not part of the image, so nothing is made again.
 

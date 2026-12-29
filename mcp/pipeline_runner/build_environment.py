@@ -7,6 +7,7 @@ import subprocess
 import threading
 from contextlib import suppress
 from dataclasses import replace
+from pathlib import Path
 
 from mcp.server.mcpserver.exceptions import ToolError
 
@@ -67,6 +68,11 @@ def as_text(environment: dict) -> str:
     lines += [f"Program: {name}: {version or 'missing'}" for name, version in environment.get("programs", {}).items()]
     lines += [f"Variable: {name}={value}" for name, value in environment.get("variables", {}).items()]
     return "".join(f"{line}\n" for line in lines)
+
+
+def find_program(name: str, tools: list[Path]) -> str | None:
+    """Return a program of the server, first in these folders."""
+    return shutil.which(name, path=os.pathsep.join([*map(str, tools), os.environ.get("PATH", os.defpath)]))
 
 
 def _version(name: str, ci: CiId, environment: dict[str, str]) -> str:

@@ -12,7 +12,7 @@ from shutil import which
 
 from mcp.server.mcpserver.exceptions import ToolError
 
-from main_mcp.config import DeviceEntry, has_local_llm, is_board, load_config, load_local_llm_config, load_pipelines, load_result_dir
+from main_mcp.config import DeviceEntry, dockerfiles, has_local_llm, is_board, load_config, load_local_llm_config, load_pipelines, load_result_dir
 from main_mcp.locks import Waiting, main_client, unregistered_user
 from main_mcp.main_mcp import Claim
 from main_mcp.request_queue import SILENT_SECONDS
@@ -29,6 +29,7 @@ BUILD = "Build MCP"
 PROFILING = "Profiling MCP"
 DEBUG = "Debug MCP"
 CLI = "CLI MCP"  # the commands in a terminal; they come last
+DOCKER = "Docker MCP"  # the images that build the projects
 LOCAL_LLM = "Local LLM MCP"
 MONITOR = "Monitor MCP"
 MOST_EVENTS = 3  # of each MCP in the status
@@ -161,6 +162,24 @@ def read_commands(claims: list[Claim], waiting: list[Waiting], times: dict[str, 
     used_by = [f"{claim.resource}{describe_run(claim)}" + f", {times[claim.resource].describe()}" for claim in jobs.values()]
     line = describe_waiting([waiter for waiter in waiting if waiter.command], claims, times)
     return McpStatus(CLI, "busy" if jobs else "idle", used_by, waiting=line)
+
+
+def read_docker(claims: list[Claim], times: dict[str, RunTime], answer: dict) -> list[McpStatus]:
+    """Return who builds in a container and who waits for it. Nothing without a Dockerfile in the workspace."""
+    from sub_mcp.docker import docker_status  # it needs the pipelines, which need this module
+
+    place = docker_status.folder()
+    if not place or not dockerfiles(place):
+        return []
+    if status := docker_status.reported(answer):  # every few seconds
+        problem, builds = docker_status.describe_problem(status), status.builds
+    else:
+        problem = docker_status.describe_problem(docker_status.read_status()) if docker_status.state()[1] else ""
+        builds = [] if problem else docker_status.builds()
+    used_by = [f"RUN_ID {build.run_id}, {build.image}, for {build.running}, {docker_status.describe_use(build)}" for build in builds]
+    line = [f"{claim.resource}{describe_run(claim)}, {times[claim.resource].describe()}" for claim in claims if claim.progress.endswith("waiting for Docker")]
+    entry = McpStatus(DOCKER, "busy" if used_by else "error" if problem else "idle", used_by, problem, waiting=line)
+    return [_with_process(entry, [answer["docker"]] if answer.get("docker") else [])]
 
 
 def describe_project(name: str) -> str:
@@ -332,6 +351,7 @@ def read_mcp_status() -> list[McpStatus]:
         status = "busy" if holders else "error" if error else "idle"
         result.append(_with_process(McpStatus(mcp, status, holders, error, shared.get(devices.get(mcp), []), line), states.get(mcp, [])))
     result += read_projects(claims, waiting, times)
+    result += read_docker(claims, times, answer)
     result.append(read_commands(claims, waiting, times))
     if has_local_llm():
         jobs = [job for job in Queue().records(100) if job.status in ("waiting", "running")]

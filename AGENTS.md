@@ -209,6 +209,7 @@ The projects for the target boards are in `target_projects/`, one folder for eac
 │       ├── boards/            # Target Board MCP: one folder with a log for each board
 │       ├── profiling/         # Profiling MCP: log
 │       ├── equipment/         # Equipment MCP: one folder with a log for each instrument
+│       ├── docker/            # Docker MCP: log of each build in Docker, and when Docker has stopped
 │       ├── monitor/           # Monitor MCP: log of what it has noticed
 │       └── local-llm/         # Local LLM MCP: log, queue, and history
 └── result/                    # one folder for each BOARD_ID, a name of devices.toml

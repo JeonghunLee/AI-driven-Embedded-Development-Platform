@@ -53,6 +53,7 @@ AI-driven-Embedded-Development-Platform/
 │   ├── sub_mcp/                     # source of the Sub MCPs
 │   │   ├── boards/                  # Target Board MCP
 │   │   ├── build/                   # Build MCP
+│   │   ├── docker/                  # Docker MCP
 │   │   ├── cli/                     # CLI MCP: commands in a terminal
 │   │   ├── debug/                   # Debug MCP
 │   │   ├── equipment/               # Equipment MCP
@@ -153,6 +154,9 @@ The source is in `mcp/`, with `main_mcp/` for the Main MCP, `pipeline_runner/` f
 | | `profiler.py` | App: CPU and memory use of processes, and the profilers of `step --with` |
 | | `record.py` | Runs a command while another program records, such as `tcpdump` |
 | | `system.py` | CPU, memory, and system information |
+| `sub_mcp/docker/` | `docker_mcp.py` | The Docker MCP: watches Docker and its builds, and reports to the Main MCP |
+| | `docker_status.py` | Images, versions, use of processors and disk, and whether the settings fit |
+| | `docker_cli.py` | `lnxdev-cli docker`: get, exchange, and delete images, and make a new version |
 | `sub_mcp/monitor/` | `monitor_mcp.py` | The Monitor MCP: finds dead Sub MCPs, missing cables, and runs without progress |
 | `sub_mcp/patch/` | `source_changes.py` | The Patch MCP: records which commit, patches, and other changes are in a build. Its bugs and patches are in `pipeline_runner/bugs.py` |
 | `sub_mcp/cli/` | `cli.py` | `lnxdev-cli`: finds out what a command has to start, and starts it |

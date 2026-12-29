@@ -41,6 +41,7 @@ You ask the AI agent, and it calls the tool. A [GitHub issue](../tools/github-is
 | [`lnxdev-cli debug <board>`](../vs-code-debugging.md) | Connects GDB with a board. **You do not type it**: Run and Debug in VS Code starts it |
 | [`lnxdev-cli config`](#lnxdev-cli-config) | Settings of connected devices, and the checklist |
 | [`lnxdev-cli install`](#lnxdev-cli-install) | What Ubuntu does not have, such as the ESP32 tools, the PCB tools, and the reference boards |
+| **[`lnxdev-cli docker`](../tools/docker-mcp.md#commands)** | Images that build the projects: state, get, exchange, new version, and clean up |
 | [`lnxdev-cli server state`, `restart`, `log`](#lnxdev-cli-server) | The Main MCP as a service |
 | **[`lnxdev-cli project`](#lnxdev-cli-project)** | Puts the source of the target board into Git |
 | [`lnxdev-cli issues`](../tools/github-issue-driven-workflow.md) | Looks for new GitHub issues now, instead of waiting for `cron` |
@@ -162,6 +163,7 @@ Without options, it shows the entries for connected devices and changes nothing.
 | Name | What it installs | Size |
 |---|---|---|
 | `esp-idf` | `esptool`, QEMU, GDB, and OpenOCD for the ESP32. **Without Docker** also ESP-IDF with its compilers | **0.3 GB**, without Docker 6 GB |
+| `esp-idf-full` | The same with ESP-IDF and its compilers, **an option** to build also when Docker does not run | 6 GB |
 | `docker` | [Docker](../github-docker-setup.md#docker-images) of this account, to build a project in a container. Only its packages of Ubuntu need `sudo` | 0.3 GB, and the images |
 | `wifi-sniffer` | Source of the firmware for an ESP32-S3 that listens to the Wi-Fi of a board. It is not written to a board | 20 MB |
 | `linux-board` | Small Linux for the [virtual ARM64 board](../tools/virtual-board.md) `BD-Sim-Linux` | 15 MB |

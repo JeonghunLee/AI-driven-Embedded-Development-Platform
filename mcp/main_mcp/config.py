@@ -532,7 +532,7 @@ def _project_docker(directory: Path, folders: dict[str, str]) -> Path | None:
     if not (name := _project_name(directory, folders)) or not shutil.which("docker"):
         return None
     folder = Path(folders["target_projects"]).expanduser().with_name("target_dockers")
-    found = [file for file in dockerfiles(folder) if name in _projects_of(file)]
+    found = [file for file in dockerfiles(folder) if name in projects_of_dockerfile(file)]
     if len(found) > 1:
         raise ToolError(f"The project {name} is in {' and '.join(file.name for file in found)}. Leave it in one of them.")
     return found[0] if found else None
@@ -546,7 +546,7 @@ def dockerfiles(folder: Path) -> list[Path]:
     return sorted(file for file in folder.glob("Dockerfile.*") if DOCKERFILE.fullmatch(file.name))
 
 
-def _projects_of(dockerfile: Path) -> list[str]:
+def projects_of_dockerfile(dockerfile: Path) -> list[str]:
     """Return the projects of the line "# projects:". An older version that is only kept has none."""
     try:
         line = re.search(r"^# *projects:(.*)$", dockerfile.read_text(encoding="utf-8"), re.MULTILINE)

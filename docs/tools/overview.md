@@ -70,7 +70,7 @@ flowchart LR
 
 Each tool belongs to the [Main MCP](main-mcp.md), to one [Sub MCP](sub-mcp.md), or to the [Pipeline Runner](pipeline-runner.md). Today all of them are called through one server, `lnxdev-agent_mcp`.
 
-There are **53 tools**:
+There are **55 tools**:
 
 | MCP | Tools | What they do |
 |---|---|---|
@@ -83,6 +83,7 @@ There are **53 tools**:
 | [Equipment MCP](sub-mcp.md#equipment-mcp) | 6 | Voltage, current, waveforms, logic signals, and protocols |
 | [Profiling MCP](sub-mcp.md#profiling-mcp) | 5 | Kernel messages and state, firmware, CPU, and memory |
 | [Build MCP](sub-mcp.md#build-mcp) | 4 | Build, and its result; simulation of an FPGA |
+| [Docker MCP](docker-mcp.md) | 2 | State of Docker and its images, and in which one a project is built |
 
 !!! info "The server can do more than these tools"
     A tool is for a **single question**. Most measurements are tests, so they have no tool of their own: an agent starts them with `run_test` or `run_pipeline`.
@@ -111,6 +112,8 @@ All tools, sorted by MCP:
 | Build MCP | `get_build_status` | Result of a build, with the errors and warnings of each step | No |
 | Build MCP | `run_rtl_simulation` | Simulate Verilog files with their testbench in Icarus Verilog | No |
 | Build MCP | `get_waveform` | Changes of the signals in a simulation, or in another `.vcd` file | No |
+| Docker MCP | `get_docker_status` | Does Docker run, its images and versions, who builds in one and what it needs, and do the settings fit | No |
+| Docker MCP | `use_docker_image` | Build a project in another image or an older version, or with the installed tools | No, but refused while somebody builds it |
 | Target Board MCP | `flash_firmware` | Load an ELF file onto a device and start it | Yes |
 | Target Board MCP | `reset_target` | Reset a device and restart its firmware | Yes |
 | Target Board MCP | `read_uart_log` | UART output since the last flash or reset, or since a serial port was locked | Yes |

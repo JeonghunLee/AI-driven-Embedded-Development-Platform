@@ -42,6 +42,7 @@ nav:
           - Monitor: tools/monitor.md
       - Sub MCP:
           - Sub MCP: tools/sub-mcp.md
+          - Docker MCP: tools/docker-mcp.md
           - Serial and GDB: tools/serial-and-gdb.md
           - Crash Analysis: tools/crash-analysis.md
           - GitHub MCP: tools/github-mcp.md
