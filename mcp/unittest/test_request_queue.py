@@ -282,8 +282,10 @@ def test_nothing_of_a_sub_mcp_that_hangs_stays(sub_mcp, tmp_path, monkeypatch):
     other = subprocess.Popen(["sleep", "62"])
 
     def runs(pid):
-        found = request_queue._process(pid)
-        return bool(found) and "Z" not in Path(f"/proc/{pid}/stat").read_text().rpartition(")")[2]
+        try:  # it can end between the two looks
+            return bool(request_queue._process(pid)) and "Z" not in Path(f"/proc/{pid}/stat").read_text().rpartition(")")[2]
+        except OSError:
+            return False
 
     try:
         assert runs(shell) and runs(child) and runs(openocd)

@@ -251,7 +251,7 @@ flowchart LR
 | `collect_logs` with a serial port | The Sub Agent | It waits, as above | After listening for `uart_seconds` |
 | `run_pipeline`, `run_gdb`, and other device tools | The AI Agent, with `lock_device` | `lock_device` fails at once | `unlock_device` |
 | `lnxdev-cli run`, `lnxdev-cli use` | The command itself, also the instruments | It ends at once, or waits with `--wait`, [behind all others](#commands-come-last) | After the last run, or when an agent or issue needs it |
-| [Debug in VS Code](../vscode-debug.md) | `lnxdev-cli debug`, which VS Code starts | It ends at once | When you stop debugging, or close VS Code |
+| [Debug in VS Code](../vscode-debug.md) | `lnxdev-cli debug`, which VS Code starts | It waits 10 seconds, then it ends | When you stop debugging, or close VS Code |
 
 A pipeline locks its **instruments** itself in all three cases: with the command, `delegate_work`, and `run_pipeline`.
 

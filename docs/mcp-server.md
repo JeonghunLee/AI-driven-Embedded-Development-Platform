@@ -227,7 +227,7 @@ They use the installed server. Run them in the window **on the server**, in whic
 
 ### Run and Debug
 
-The installation also writes a menu for **Run and Debug**: press ++f5++ to stop a test, the virtual board, or a real board at a line of its source. The page [Debug in VS Code](vscode-debug.md) shows it, and the [extensions](vscode-debug.md#extensions) that the window needs.
+The installation also writes a menu for **Run and Debug**: press ++f5++ to stop a test, a virtual board, or a real board at a line of its source. The page [Debug in VS Code](vscode-debug.md) shows it, and the [extensions](vscode-debug.md#extensions) that the window needs.
 
 ### Tests in the Testing View
 

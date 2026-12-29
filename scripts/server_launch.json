@@ -27,6 +27,20 @@
             "MIMode": "gdb",
             "miDebuggerPath": "/usr/bin/gdb-multiarch",
             "miDebuggerServerAddress": "| ${userHome}/.local/bin/lnxdev-cli debug BD-Sim-1 ${workspaceFolder}/target_projects/hello/hello.elf",
+            "setupCommands": [{ "text": "set remotetimeout 20" }],
+            // It stops at the first line, so that you see that it works. F5 goes on to your breakpoint.
+            "stopAtConnect": true
+        },
+        {
+            // The virtual ESP32. Its ELF file comes from PL-Sim-ESP32: run this pipeline once before, and set a breakpoint in main.c.
+            "name": "Board: BD-Sim-ESP32",
+            "type": "cppdbg",
+            "request": "launch",
+            "program": "${workspaceFolder}/target_projects/esp32/build-sim/esp32_test.elf",
+            "cwd": "${workspaceFolder}/target_projects/esp32",
+            "MIMode": "gdb",
+            "miDebuggerPath": "${workspaceFolder}/target_tools/esp-idf-tools/bin/xtensa-esp32-elf-gdb",
+            "miDebuggerServerAddress": "| ${userHome}/.local/bin/lnxdev-cli debug BD-Sim-ESP32 ${workspaceFolder}/target_projects/esp32/build-sim/esp32_test.elf",
             "setupCommands": [{ "text": "set remotetimeout 20" }]
         },
         {

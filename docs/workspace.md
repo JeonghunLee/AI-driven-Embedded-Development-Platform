@@ -211,7 +211,7 @@ In the window **on the server**, in which `~/workspace` is open:
 | **The extensions are there** | **Extensions**, type `@recommended` | [All three](vscode-debug.md#extensions) installed in `SSH: dev-server` |
 | The tasks are there | **Terminal → Run Task** | `Setup-1: Checklist`, `CLI: Status`, and the [others](mcp-server.md#server-tasks) |
 | **The tests are found** | The flask symbol, **Testing** | [`mcp/pytest/test_cases`](mcp-server.md#tests-in-the-testing-view) with its tests |
-| **The debugger works** | **Run and Debug**, `Board: BD-Sim-1, hello`, ++f5++ | It stops at your breakpoint, see [Debug in VS Code](vscode-debug.md#debug-a-board) |
+| **The debugger works** | **Run and Debug**, `Board: BD-Sim-1, hello`, ++f5++ | It stops at the first line, in `reset`, see [Debug in VS Code](vscode-debug.md#debug-a-board) |
 
 ## Check the Connection of the AI Agent
 
