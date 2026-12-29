@@ -26,7 +26,7 @@ flowchart LR
     | **Kernel** | The part of a system that controls the hardware |
     | **`usbipd`** | The program that gives a USB device from Windows to WSL, over a network connection inside the PC |
 
-!!! question "Why is this important"
+??? question "Why is this important"
     If a tool is not possible on a system, no installation helps. Who does not know this loses hours, or blames the board.
 
 ## Comparison

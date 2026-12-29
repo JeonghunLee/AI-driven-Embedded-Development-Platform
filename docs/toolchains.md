@@ -30,7 +30,7 @@ flowchart LR
     | **Prefix** | The beginning of all program names of a toolchain, such as `arm-none-eabi-` in `arm-none-eabi-gcc` |
     | **SDK** | A toolchain together with the libraries of a chip or a Linux system, such as ESP-IDF |
 
-!!! question "Why is this important"
+??? question "Why is this important"
     | Reason | Example |
     |---|---|
     | **Another version builds another firmware** | A test fails, although nobody has changed the source |

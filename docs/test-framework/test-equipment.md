@@ -35,7 +35,7 @@ flowchart LR
     | **DIO 0**, **W1**, **1+**, **V+** | Pins of the Analog Discovery 2: digital pin, generator, input of the oscilloscope, supply |
     | **ADBUS0**, **BDBUS0** | First pin of channel A and of channel B of the FT2232H |
 
-!!! question "Why is this important"
+??? question "Why is this important"
     | Reason | Example |
     |---|---|
     | **An instrument can be wrong as well** | Test it first. Then a failed test of the board is a problem of the board |
@@ -562,7 +562,7 @@ flowchart LR
     | **ACK** | The short answer "received" |
     | **pcap** | File of a recording, for `tcpdump` and Wireshark |
 
-!!! question "Why is this important"
+??? question "Why is this important"
     | Reason | Example |
     |---|---|
     | **The log of the board shows only its own view** | It says "sent", but nothing was in the air |

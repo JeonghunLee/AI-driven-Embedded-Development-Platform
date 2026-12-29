@@ -36,7 +36,7 @@ flowchart LR
     | **Jitter** | How irregular the packets arrive |
     | **Service** | A program that systemd starts in the background, such as the network |
 
-!!! question "Why is this important"
+??? question "Why is this important"
     | Reason | Example |
     |---|---|
     | **Guesses are often wrong** | The slow function is often not the one that looks complicated |
@@ -566,7 +566,7 @@ Tried with the virtual board on 2026-12-27, not yet with a real one.
     | **A much shorter bar** | The sender had to wait: the processor was busy, or packets were lost |
     | **Orange points**, below | The change to the bar before, in percent. Near 0 is steady; far away from 0 is a sudden change |
 
-!!! question "Why measure inside the server first"
+??? question "Why measure inside the server first"
     It shows the highest speed that the server can reach. A board can never be measured faster than this, so a low value here would make each measurement of a board wrong.
 
 !!! danger "`iperf3` fills the network"

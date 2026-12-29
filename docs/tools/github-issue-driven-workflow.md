@@ -56,7 +56,7 @@ flowchart LR
     | **PIPELINE_ID** | The name of a pipeline, such as `PL-ESP32`: several steps one after another, with its own tests |
     | **Failure rate** | How many of the runs failed. The range behind it shows how sure this number is |
 
-!!! question "Why is this important"
+??? question "Why is this important"
     | Reason | Example |
     |---|---|
     | **One run proves little** | A test that fails once in 100 runs passes almost always |
@@ -138,7 +138,7 @@ flowchart LR
 | **`server:Server-JH`** | Only Server-JH. If it is off, the issue waits for it |
 | None (**Any server** in the form) | The first one that looks. Use it only for `mock`, because not every server has the board |
 
-!!! question "Why is this important"
+??? question "Why is this important"
     | Reason | Example |
     |---|---|
     | **Only one server has the board** | `mode:hil` for an ESP32 fails on a server without it |

@@ -37,7 +37,7 @@ flowchart LR
     | **QEMU** | A program that imitates the ESP32, so that firmware runs without a board |
     | **Flash** | The memory that keeps the firmware without power |
 
-!!! question "Why is this important"
+??? question "Why is this important"
     | Reason | |
     |---|---|
     | **Our own firmware** | We know what it must do, so a test can tell right from wrong |

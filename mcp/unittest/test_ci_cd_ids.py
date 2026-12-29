@@ -274,9 +274,11 @@ def test_a_ci_id_builds_in_docker(server, tmp_path, monkeypatch):
     assert (programs / "docker.log").read_text().count("\nbuild ") == 2
     (folder / "Dockerfile.esp32").write_text("# image: me/app:1.0\n# projects: app\nFROM scratch\n")
     assert "app is in Dockerfile.arm and Dockerfile.esp32" in str(config.load_ids()[2])
+    (folder / "Dockerfile.esp32").write_bytes(b"\xff")
+    assert "Dockerfile.esp32 cannot be read" in str(config.load_ids()[2])  # only the IDs of projects are refused
 
 
-def test_only_one_build_runs_in_a_container(tmp_path):
+def test_only_one_build_runs_in_a_container(tmp_path, monkeypatch):
     """Each build uses all processors, so the next one waits. A stopped one does not wait any longer."""
     order, stop = [], threading.Event()
 
@@ -292,6 +294,10 @@ def test_only_one_build_runs_in_a_container(tmp_path):
         stop.set()
         with docker_build.turn(tmp_path / "Dockerfile.c", stop):
             order.append("stopped")
+        (tmp_path / "Dockerfile.d").write_text("# image: me/app:1.0\n")
+        monkeypatch.setattr(docker_build, "_docker", lambda *_: subprocess.CompletedProcess(_, 0, ""))
+        with pytest.raises(ToolError, match="Stopped while"):
+            docker_build.prepare(tmp_path / "Dockerfile.d", stop)
     thread.join(5)
     assert order == ["stopped", "second"]
 

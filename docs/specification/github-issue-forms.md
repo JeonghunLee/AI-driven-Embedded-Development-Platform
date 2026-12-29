@@ -51,19 +51,7 @@ The two other forms have fewer fields:
 | Pause between runs (seconds) | Yes | Yes | `0` |
 | Purpose (optional), Report Outputs | Yes | Yes | Empty |
 
-!!! info "What the two letters mean"
-    | Letters | Meaning | ID |
-    |---|---|---|
-    | **CI** | Continuous Integration: build and verify | `CI_ID` |
-    | **CD** | Continuous Deployment: bring a kept build onto a board | `CD_ID` |
-    | **CT** | Continuous Testing: a test of a whole board | `CT_ID` |
-    | **PL** | Pipeline: several steps one after another | `PIPELINE_ID` |
-    | **HW** | Hardware design: one version of a PCB or of FPGA logic | `HW_ID` |
-    | **BD** | Board: the whole board, with all its designs | `BOARD_ID` |
-    | **DV** | Design Verification: a check of a design | `DV_ID` |
-    | **PT**, **BG** | Patch, and the bug that it repairs | `PATCH_ID`, `BUG_ID` |
-
-    All of them are explained in [IDs](../id-structure.md).
+What the letters of each ID mean: [IDs](../id-structure.md#all-ids).
 
 | Form | File in `.github/ISSUE_TEMPLATE/` | Title begins with | First label |
 |---|---|---|---|

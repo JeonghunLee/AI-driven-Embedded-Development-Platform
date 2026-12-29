@@ -139,17 +139,16 @@ flowchart TB
 
     You choose the steps, for example also only build and deploy. A **single** test needs no pipeline: `run_test("CT-UART-001")`.
 
-What a pipeline gives you, with or without a build:
-
-| Reason | What it means |
-|---|---|
-| **Fast repetition** | No language model between two steps, so a test can run hundreds of times, for example during the night |
-| **Same order every time** | The steps run strictly one after another, so two runs can be compared |
-| **Rare failures** | Many equal runs show how often a test fails, for example 3 of 100 |
-| Fewer tokens | The agent reads one report with errors and warnings, not the output of every step |
-| No AI agent needed | A person, `cron`, or GitHub Actions starts the same command. Only the Main MCP has to run |
-| Safe sharing | The board is reserved for the whole run, and nobody else can use it in between |
-| Time for other work | The agent can write code while the pipeline runs |
+??? question "What does a pipeline give you?"
+    | Reason | What it means |
+    |---|---|
+    | **Fast repetition** | No language model between two steps, so a test can run hundreds of times, for example during the night |
+    | **Same order every time** | The steps run strictly one after another, so two runs can be compared |
+    | **Rare failures** | Many equal runs show how often a test fails, for example 3 of 100 |
+    | Fewer tokens | The agent reads one report with errors and warnings, not the output of every step |
+    | No AI agent needed | A person, `cron`, or GitHub Actions starts the same command. Only the Main MCP has to run |
+    | Safe sharing | The board is reserved for the whole run, and nobody else can use it in between |
+    | Time for other work | The agent can write code while the pipeline runs |
 
 !!! tip "When not to use one"
     For a **single new question**, such as reading one register after a crash, use the MCP tools. If you repeat the same steps, make a pipeline of them.

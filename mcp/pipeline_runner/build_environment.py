@@ -4,6 +4,7 @@ import os
 import re
 import shutil
 import subprocess
+import threading
 from contextlib import suppress
 
 from mcp.server.mcpserver.exceptions import ToolError
@@ -21,12 +22,12 @@ def variables_of(ci: CiId, environment: dict[str, str]) -> dict[str, str]:
     return environment | ci.environment.variables | {"PATH": path}
 
 
-def check(ci: CiId, environment: dict[str, str]) -> tuple[str, dict[str, str]]:
+def check(ci: CiId, environment: dict[str, str], stop: threading.Event | None = None) -> tuple[str, dict[str, str]]:
     """Return why the build must not start, or "", and the version of each program."""
     versions, wrong = {}, []
     if ci.environment.docker:
         try:
-            docker_build.prepare(ci.environment.docker)
+            docker_build.prepare(ci.environment.docker, stop)
         except ToolError as exc:
             return str(exc), {}
     for name, wanted in ci.environment.programs.items():

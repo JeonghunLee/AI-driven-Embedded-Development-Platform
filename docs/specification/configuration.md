@@ -23,7 +23,7 @@
 | `pipeline_runner/PL-<name>/PL-<name>.toml` | One pipeline; its steps are in `PL-<name>.sh` | [Pipeline Runner](../tools/pipeline-runner.md#configure) |
 | `pytest/tests.toml` | Time limit of a test, its instruments, and groups of tests | [Pytest](../pytest-framework.md) |
 
-!!! question "Why several files"
+??? question "Why several files"
     Files with **your equipment** (`configs/`) stay on the server. Files with **pipelines and IDs** have no private data, so they can be in Git and on this site.
 
 ## Settings of the Server

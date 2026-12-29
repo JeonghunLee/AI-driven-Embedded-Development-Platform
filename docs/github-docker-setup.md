@@ -222,7 +222,7 @@ docker run --rm hello-world        # check: Hello from Docker!
 
 A project that is named in a [`Dockerfile`](toolchains.md#build-in-docker) is now built in Docker. To register an image of your own:
 
-1. Name the image in the first line of the [`Dockerfile`](toolchains.md#build-in-docker): `# image: <account>/<name>-build:1.0`
+1. Write into the first two lines of `target_dockers/Dockerfile.<name>` the image, `# image: <account>/<name>-build:1.0`, and the projects that it builds, `# projects: my-board`.
 2. Let the AI agent run a [`CI_ID`](pipeline/ci.md) of the project. This makes the image, and tests it.
 3. Send it:
 

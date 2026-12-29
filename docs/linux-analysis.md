@@ -49,7 +49,7 @@ flowchart TB
     | **`/proc`, `/sys`** | Files that the kernel makes up when they are read: memory, load, temperature, devices |
     | **Trace** | A list of events with exact times, such as each interrupt |
 
-!!! question "Why is the kernel analyzed apart"
+??? question "Why is the kernel analyzed apart"
     | Reason | Example |
     |---|---|
     | **The tools are different** | `gdb` and `valgrind` look into one program, and see nothing of a driver |
@@ -89,7 +89,7 @@ flowchart LR
     class R result
 ```
 
-!!! question "Why the console comes before SSH"
+??? question "Why the console comes before SSH"
     | | UART console | SSH |
     |---|---|---|
     | **Works without a network** | **Yes** | No |

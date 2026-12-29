@@ -66,21 +66,8 @@ flowchart LR
 <br/>
 
 !!! abstract "The first two letters say what it is"
-    Every ID that you choose or that the server gives begins with two letters, and no two kinds have the same. So each title, link, and folder shows at once what it is:
-
-    | Letters | ID | Example |
-    |---|---|---|
-    | **`PL-`** | `PIPELINE_ID` | `PL-ESP32-Full` |
-    | **`CI-`** | `CI_ID` | `CI-ESP32-001` |
-    | **`CD-`** | `CD_ID` | `CD-ESP32-001` |
-    | **`CT-`** | `CT_ID` | `CT-UART-001` |
-    | **`DV-`** | `DV_ID` | `DV-ERC-001` |
-    | **`BD-`** | `BOARD_ID` | `BD-ESP32`; a virtual board is `BD-Sim-...` |
-    | **`HW-`** | `HW_ID` | `HW-PCB-FILTER-001` |
-    | **`BG-`** | `BUG_ID` | `BG-UART-001` |
-    | **`PT-`** | `PATCH_ID` | `PT-UART-001` |
-
-    Only two have none: an `ISSUE_ID` is the number of GitHub, such as `#12`, and a `RUN_ID` begins with its time, then the ID that ran: `20260115-100000-PL-ESP32-Full`.
+    No two kinds have the same letters, so each title, link, and folder shows at once what it is. A virtual board is `BD-Sim-...`.
+    Only two have none: an `ISSUE_ID` is the number of GitHub, and a `RUN_ID` begins with its time, then the ID that ran.
 
 !!! info "Names until v0.16"
     Pipelines and boards had no letters: `Board-ESP32` was a board **and** a pipeline. The site shows older results with the names of today; only their `RUN_ID` stays, because it is the name of the folder. `lnxdev-cli run hello` still finds `PL-hello`.
@@ -285,14 +272,14 @@ The folders of the workspace have the same names:
     └── no-board/                           # jobs without a board; inside as above
 ```
 
-!!! question "Why designs have a folder of their own below the board"
+??? question "Why designs have a folder of their own below the board"
     They belong to the board, also before it is built. But a design has no firmware, no UART, and no lock. It has versions instead. A board has builds, bugs, and patches that all its jobs share.
 
 ## Questions
 
 <br/>
 
-!!! question "ISSUE_ID or BUG_ID"
+??? question "ISSUE_ID or BUG_ID"
     | | **ISSUE_ID** | **BUG_ID** |
     |---|---|---|
     | **Is** | A **request** or a question | A **problem to fix**, whose cause is known |
@@ -301,14 +288,14 @@ The folders of the workspace have the same names:
 
     If both exist, each one names the other.
 
-!!! question "Why an ID for each"
+??? question "Why an ID for each"
     | Reason | Example |
     |---|---|
     | **Each one can run alone** | Only build, or only flash the board again |
     | **Each one can be used again** | One `CI_ID` for several boards, one `CT_ID` in several pipelines |
     | **A failure says where it belongs** | `CI-ESP32-001` failed: the source. `CD-ESP32-001` failed: the connection to the board |
 
-!!! question "Why CT_ID and DV_ID, and not one name"
+??? question "Why CT_ID and DV_ID, and not one name"
     They check different things, so the first two letters already tell which one it is:
 
     | | **CT_ID** | **DV_ID** |
@@ -320,7 +307,7 @@ The folders of the workspace have the same names:
 
     Both are tests with pytest and run with the same commands. So the commands and stored results have one name for both: `--test-id`, `$TEST_ID`, and `test_id`.
 
-!!! question "Why are there so many CT_IDs"
+??? question "Why are there so many CT_IDs"
     CI and CD are **one job** each: build this source, flash this board. CT is **divided into many small tests**:
 
     | Divided by | Example |
@@ -331,7 +318,7 @@ The folders of the workspace have the same names:
 
     So a failure names the exact check, only this one is repeated, and one `CT_ID` fits into several pipelines.
 
-!!! question "Why HW_ID, and not PCB_ID"
+??? question "Why HW_ID, and not PCB_ID"
     Not every hardware design is a circuit board: the logic of an FPGA also has versions, and its own checks. One ID for both keeps them together. The [picture of a board with its designs](hardware/overview.md#board_id-hw_id-and-dv_id) shows how they belong together.
 
 !!! success "Next"

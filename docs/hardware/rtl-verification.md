@@ -15,7 +15,7 @@
     | **FIFO** | A queue: what goes in first comes out first. With it, a CPLD or an FPGA uses the FTDI chip: the [FTDI Extension](../test-framework/test-interfaces.md#ftdi-extension-fifo-cpld-and-fpga) |
     | **PWM** | A signal that is high for a part of each period, for example to dim a light |
 
-!!! question "Why is this important"
+??? question "Why is this important"
     A simulation shows **every** signal inside the logic. On a real FPGA you see only its pins. So a mistake is found before the image for the FPGA is built, which can take long.
 
 ```mermaid

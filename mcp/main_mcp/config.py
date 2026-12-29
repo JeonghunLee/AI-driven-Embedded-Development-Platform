@@ -541,7 +541,10 @@ def dockerfiles(folder: Path) -> list[Path]:
 
 def _projects_of(dockerfile: Path) -> list[str]:
     """Return the projects of the line "# projects:". Without this line, it is the one that the file is named after."""
-    line = re.search(r"^# *projects:(.*)$", dockerfile.read_text(encoding="utf-8"), re.MULTILINE)
+    try:
+        line = re.search(r"^# *projects:(.*)$", dockerfile.read_text(encoding="utf-8"), re.MULTILINE)
+    except (OSError, UnicodeError) as exc:
+        raise ToolError(f"{dockerfile} cannot be read: {exc}") from None
     return line[1].replace(",", " ").split() if line else [dockerfile.suffix[1:]]
 
 

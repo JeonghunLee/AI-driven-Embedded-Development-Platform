@@ -38,7 +38,7 @@ For the **heat inspection of a PCB**: it shows the temperature of the whole boar
     - **Hot spot**: a small place that is much warmer than its surroundings.
     - **Thermal image**: a picture in which each pixel is a temperature.
 
-!!! question "Why is this important"
+??? question "Why is this important"
     A part can get too hot while all functions still work. Then every other test passes, and the board fails later. A sensor inside the processor sees only the processor, but the camera also sees the regulators, the connectors, and the PCB itself.
 
 | Question of the inspection | Possible cause | Test |

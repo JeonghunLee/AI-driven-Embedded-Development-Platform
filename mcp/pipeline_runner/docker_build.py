@@ -38,14 +38,14 @@ def image_of(dockerfile: Path) -> str:
     """Return the name of the image, which the Dockerfile has in its first line."""
     try:
         found = IMAGE.search(dockerfile.read_text(encoding="utf-8"))
-    except OSError:
-        raise ToolError(f"There is no {dockerfile}.") from None
+    except (OSError, UnicodeError) as exc:
+        raise ToolError(f"{dockerfile} cannot be read: {exc}") from None
     if not found:
         raise ToolError(f"{dockerfile} needs a line such as: # image: <account>/{dockerfile.suffix[1:]}-build:1.0")
     return found[1]
 
 
-def prepare(dockerfile: Path) -> str:
+def prepare(dockerfile: Path, stop: threading.Event | None = None) -> str:
     """Return the image that was made from exactly this Dockerfile: the one here, the one of Docker Hub, or else a new one."""
     image = image_of(dockerfile)
     content = PROJECTS.sub(b"", dockerfile.read_bytes().replace(b"\r\n", b"\n"))  # one more project changes nothing in the image
@@ -54,7 +54,9 @@ def prepare(dockerfile: Path) -> str:
         raise ToolError(MISSING)
     if _made_from(image) == wanted:
         return image
-    with turn(dockerfile):
+    with turn(dockerfile, stop):
+        if stop and stop.is_set():
+            raise ToolError("Stopped while it was waiting for another build.")
         if _made_from(image) != wanted:  # another build may have made it meanwhile
             _docker("pull", "--quiet", image)  # it may not be there yet
         if _made_from(image) != wanted:

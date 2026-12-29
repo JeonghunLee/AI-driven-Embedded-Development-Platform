@@ -105,7 +105,7 @@ You name the designs of a board with [`hw_ids`](#connect-it-with-a-real-board).
 | **[Electrical Verification](electrical-verification.md)** | Voltage and current, and whether each chip answers | `CT-BENCH-*`, `CT-JTAG-*`, `CT-UART-*`, and others | [Test Equipment](../test-framework/test-equipment.md), [Test Interfaces](../test-framework/test-interfaces.md) |
 | **[Signal & Waveform Analysis](signal-waveform-analysis.md)** | Level, clock, and time of a signal | `CT-BENCH-002` to `004`, `CT-UART-005` | Oscilloscope, logic analyzer, GTKWave |
 
-!!! question "Why DV, and not CT"
+??? question "Why DV, and not CT"
     | | **DV**, Design Verification | **CT**, Continuous Testing |
     |---|---|---|
     | **Checks** | A design: files | A board: firmware that runs |
@@ -116,7 +116,7 @@ You name the designs of a board with [`hw_ids`](#connect-it-with-a-real-board).
 
     Both are tests with pytest, a [`CT_ID` and a `DV_ID`](../id-structure.md). They run with the same commands and can be steps of a pipeline.
 
-!!! question "Why is this important"
+??? question "Why is this important"
     A mistake in software is corrected in minutes. A mistake in a PCB needs a new board, which takes weeks. These tools find it while it is still a file.
 
 ## HW_ID: Versions of a Design

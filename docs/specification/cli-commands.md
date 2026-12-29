@@ -23,7 +23,7 @@ You ask the AI agent, and it calls the tool. A [GitHub issue](../tools/github-is
 | See what is in use | `get_mcp_status` | - |
 | See the latest results | `get_job_results`, `get_job_log` | The answer in the issue |
 
-!!! question "Why not a command?"
+??? question "Why not a command?"
     The agent, the issue, and the command all ask the Main MCP, but a command [comes last](../tools/device-locks.md#commands-come-last): it waits behind all agents and issues, and stops when one of these needs its board. For a run that takes hours, a GitHub issue is the best way: it needs no open connection and no terminal.
 
 ## One Command
@@ -54,7 +54,7 @@ You ask the AI agent, and it calls the tool. A [GitHub issue](../tools/github-is
 
 `lnxdev-cli <name> --help` shows all options, for example `lnxdev-cli run PL-hello --help`.
 
-!!! question "Why one command?"
+??? question "Why one command?"
     Every command goes the same way: `lnxdev-cli`, the [CLI MCP](../tools/device-locks.md#commands-come-last), the Main MCP. So there is one lock, one place in the line, and one message if something is in use.
 
 ### If Something Is in Use

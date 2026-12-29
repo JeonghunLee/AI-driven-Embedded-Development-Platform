@@ -91,7 +91,7 @@ An AI agent writes these records with the [MCP tools](../tools/overview.md) `rep
 !!! example "Why as often as before"
     A test failed in 3 of 100 runs. After the patch it passes once: this proves nothing, because it passed 97 times before as well. So 100 runs are needed.
 
-!!! question "Why are they not a part of the PIPELINE_ID"
+??? question "Why are they not a part of the PIPELINE_ID"
     A pipeline runs by itself, and a patch needs an analysis and your approval. So a pipeline ends with the results, and an agent analyzes them. The patch comes after it, and the same pipeline then runs again.
 
 !!! note "A build that fails has no BUG_ID"
@@ -209,7 +209,7 @@ result/<BOARD_ID>/
 !!! danger "It never goes to GitHub"
     The names of the files and the change itself stay on the server. The result pages and the comments in issues show only the name of the build, also with `publish_details = true`.
 
-!!! question "Why no lock for the source?"
+??? question "Why no lock for the source?"
     The source is only changed with [patches](patch-management.md), and a build already reserves the project. A second lock would only make others wait. To know what was changed is enough.
 
 ## Regression Testing

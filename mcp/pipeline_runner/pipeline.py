@@ -522,9 +522,8 @@ class Run:
             docker_build.remove(container)
         return failure
 
-    @staticmethod
-    def _check_environment(ci: CiId, environment: dict[str, str], built_with: dict) -> tuple[str, str]:
-        failure, versions = build_environment.check(ci, environment)
+    def _check_environment(self, ci: CiId, environment: dict[str, str], built_with: dict) -> tuple[str, str]:
+        failure, versions = build_environment.check(ci, environment, self._stop)
         built_with.update(build_environment.describe(ci, versions))
         return failure, build_environment.as_text(built_with)
 

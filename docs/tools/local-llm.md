@@ -359,7 +359,7 @@ flowchart LR
     | **Local LLM** | Gets the errors and warnings from the logs, and sums them up. If there are none, it has nothing to do |
     | AI agent at the end | Reads the short report, and opens a log only where the report points to |
 
-!!! question "delegate_work or run_pipeline"
+??? question "delegate_work or run_pipeline"
     Both run the same pipeline, and keep the results in the same way:
 
     | | `run_pipeline` | **`delegate_work`** |

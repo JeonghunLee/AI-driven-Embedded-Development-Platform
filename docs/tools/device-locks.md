@@ -6,7 +6,7 @@
     A lock gives **one job at a time** exclusive use of a board or instrument. The Sub Agent locks the device for the work that it gets.
     An agent locks it only to work on the device itself. The **Main MCP**, which always runs, gives each device to one process at a time.
 
-!!! question "Is a lock something else than the status?"
+??? question "Is a lock something else than the status?"
     **No. A lock is the status of the device in the Main MCP.** There is no second lock that could disagree with it:
 
     | Who uses the device | Status in [`get_mcp_status`](main-mcp.md#tools) | Who may start |
@@ -72,7 +72,7 @@ A job reserves only what it needs, and only as long as it needs it:
 | **Board**, its UART and JTAG, and instruments | Start of the job | End of the last run |
 | **Project**: the source that is built, a folder in `target_projects/` such as `hello` | Start of the run, before the build | The build that CI has kept is on the board. Without a `CI_ID` and `CD_ID`, the end of the run, because its tests use files of the project |
 
-!!! question "Why the project as well?"
+??? question "Why the project as well?"
     Two builds in one folder overwrite each other's files. Then a board can get the firmware of **another** request, and its test says nothing. This can happen although the boards are different.
 
 Everywhere that two jobs could meet:

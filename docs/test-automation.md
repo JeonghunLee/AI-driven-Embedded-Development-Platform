@@ -69,13 +69,7 @@ Both use pytest and the same commands.
 | [Profilers](test-framework/profilers.md) | Measure where the time goes |
 | [Fixtures](test-framework/fixtures.md) | Combine two or more of these in one test |
 
-An AI agent runs a test with `run_test`, and a [GitHub issue](tools/github-issue-driven-workflow.md) without an agent. The command is for a quick try, because it [comes last](tools/device-locks.md#commands-come-last):
-
-```bash
-lnxdev-cli list                    # all tests
-lnxdev-cli run CT-UART-001         # once, without hardware
-lnxdev-cli run CT-UART-001 -n 100  # 100 times, to find a rare failure
-```
+An AI agent runs a test with `run_test`, and a [GitHub issue](tools/github-issue-driven-workflow.md) without an agent. A [command](pytest-framework.md) is for a quick try, because it [comes last](tools/device-locks.md#commands-come-last).
 
 ## Find the Cause
 
@@ -91,7 +85,7 @@ Start with the row that fits what you see:
 | Data gets **lost or late** on the network | [Network Analysis](analysis/network-analysis.md) |
 | Software looks right, but the **signal or voltage** is wrong | [Hardware Analysis](analysis/hardware-analysis.md) |
 
-!!! question "Why are the tests and the analysis two parts"
+??? question "Why are the tests and the analysis two parts"
     A test only says **what** is wrong, and it does this without a person, day and night. **Why** it is wrong needs somebody who thinks: an AI agent, or you. So the machine repeats the tests, and the agent looks only at the failures.
 
 !!! success "Next"

@@ -44,7 +44,7 @@ flowchart LR
     | **Register** | A small memory inside the processor or a chip, which controls it or shows its state |
     | **Packet** | One piece of data that is sent over a network or USB |
 
-!!! question "Why is this important"
+??? question "Why is this important"
     | Reason | Example |
     |---|---|
     | **A test only tells that something is wrong** | "No answer from the board" can be the cable, the firmware, or the program on the server |

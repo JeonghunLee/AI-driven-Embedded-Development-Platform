@@ -194,7 +194,7 @@ Take the board of TI, remove what you do not need, and keep the values of the di
     - **Skew:** how much later one signal arrives than another one that belongs to it. 1 mm of track is about 5.9 ps.
     - **Via:** a hole that leads a track to another layer.
 
-!!! question "Why not simply delete the parts?"
+??? question "Why not simply delete the parts?"
     A block is connected with the rest: pins of the processor become free, a reset line loses its receiver, a regulator feeds nothing any more. If this is not seen, the own board has inputs without a level, or parts that nobody needs.
 
 ```bash
@@ -298,7 +298,7 @@ flowchart LR
     | **With R5 and C6** | The pin rises slowly. The chip starts when it reaches about 2.5 V, long after the supply is ready |
     | **Without C6** | The pin rises with the supply, so the chip starts too early. Such a board starts only sometimes |
 
-!!! question "Why must C15 be mounted on the own board?"
+??? question "Why must C15 be mounted on the own board?"
     Both USB ports share the capacitor `C3` at their 5 V, and it belongs to the port that goes away. Espressif has left a second place, `C15`, empty beside the other port. The own board needs the capacitor there. Without it, `DV-ERC-003` fails.
 
 !!! note "What the import does not bring along"
@@ -364,7 +364,7 @@ flowchart LR
     | **Key** | The password of a program. Who has it can order in your name |
     | **HASL**, **Immersion gold** | Surface of the pads: tin, or gold for very small parts |
 
-!!! question "Why is this important"
+??? question "Why is this important"
     | Reason | Example |
     |---|---|
     | **Nobody types the size again** | It is read from the same files that are ordered |
@@ -437,7 +437,7 @@ Only `price` needs the address, for the shipping:
 | **PCBWay**, used here | [API for partners](https://api-partner.pcbway.com/) | Its API has price, shopping cart, cancel, payment, and state of the production. `lnxdev-cli pcb-order` uses only price, shopping cart, and state | Ask PCBWay for it |
 | **Any other**, such as JLCPCB or Aisler | [By hand](#order-from-another-manufacturer) on its website | Makes and checks the files. You upload them | Your account there |
 
-!!! question "Why only PCBWay"
+??? question "Why only PCBWay"
     | Manufacturer | Reason |
     |---|---|
     | JLCPCB | It has an [API](https://api.jlcpcb.com/), but only for accounts that have applied for it. It can be added when you have one |

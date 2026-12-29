@@ -56,7 +56,7 @@ In GTKWave, double-click a signal to show it. For voltages, select `Data Format`
 
     If the periods are different, look at the clock of the sender. If the line stays high or low, look at the wire first.
 
-!!! question "Why it has no DV number"
+??? question "Why it has no DV number"
     It gives no result: a person looks at it. The tests that decide are `DV-RTL-*` and `CT-*`.
 
 !!! note "Python decides, GTKWave only shows"

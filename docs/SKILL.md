@@ -138,7 +138,7 @@ grep -rn "page.md#old-anchor" docs README.md AGENTS.md
 Explain a topic or a picture with boxes, in this order:
 
 1. `!!! info "Terms"`: what the words mean.
-2. `!!! question "Why is this important"`, or `!!! warning` if a mistake is dangerous: what goes wrong otherwise.
+2. `??? question "Why is this important"`, closed, or `!!! warning` if a mistake is dangerous: what goes wrong otherwise.
 3. The picture or the steps, with a table of what to do or check. Put a picture into the box that explains it.
 
 Every screen capture needs all of this:

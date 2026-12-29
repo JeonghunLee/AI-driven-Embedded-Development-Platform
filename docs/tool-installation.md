@@ -37,7 +37,7 @@ flowchart LR
     | **Repository** | A place where Ubuntu finds packages. KiCad has one of its own, because that of Ubuntu is too old |
     | **`.deb` file** | A package that you download as a file |
 
-!!! question "Why is this important"
+??? question "Why is this important"
     A test needs its programs. If one is missing, the test fails or is skipped, and this looks like a problem of the board. The checklist shows it **before** you search in the wrong place.
 
 ## The Checklist

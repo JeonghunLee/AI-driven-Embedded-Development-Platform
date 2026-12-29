@@ -153,7 +153,7 @@ The report names the errors. `get_job_log` shows everything that was stored, als
     | **Waiting line** | The jobs that wait until the status of a device is `idle` again |
     | **Queue** | Jobs that all go to the same worker, one after another. Only the local LLM has one |
 
-!!! question "Why is there no queue for every Sub MCP?"
+??? question "Why is there no queue for every Sub MCP?"
     A single job, such as reading a register, takes a moment, so nobody has to stand in line for it. What takes long is a pipeline or a repeated test, and it does not wait for a Sub MCP but for a **board**. So the line is at the device. The local LLM is different: one answer can take a minute, and all agents share one model.
 
     A board gets a queue [only if it is needed](queue-management.md#queue-only-if-needed).

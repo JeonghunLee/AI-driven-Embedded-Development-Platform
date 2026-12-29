@@ -41,7 +41,7 @@ flowchart LR
     | **`lnxdev-cli debug`** | Asks the Main MCP for the board first, then connects it with GDB. VS Code starts it, you never type it |
     | OpenOCD, QEMU | OpenOCD talks to a real board through its debug probe. QEMU is the virtual board |
 
-!!! question "Why is this important"
+??? question "Why is this important"
     A log shows what the firmware has said. With a debugger you see **where it is** and what is in each variable, without another build. And because the board is reserved, no AI agent and no GitHub issue flashes it while you look.
 
 ## Extensions

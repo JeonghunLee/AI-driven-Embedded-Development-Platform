@@ -691,7 +691,7 @@ A **helper**, which is added only if it is needed. The [GitHub MCP](github-mcp.m
 | **`git`**, a command | Your folder on the server | Commit, push, branches | **Yes**: the AI agent, or the local LLM with `delegate_work` |
 | Git MCP | Your folder on the server | The same as `git`, as MCP tools | Only if needed |
 
-!!! question "Why does the GitHub MCP not do all of it?"
+??? question "Why does the GitHub MCP not do all of it?"
     A commit starts with the changed files in **your folder**, and the GitHub MCP sees only what is already on GitHub. This server also allows it only issues and pull requests.
 
 This is what a Git MCP would do. Issues and pull requests are not in it, because they belong to the GitHub MCP:
