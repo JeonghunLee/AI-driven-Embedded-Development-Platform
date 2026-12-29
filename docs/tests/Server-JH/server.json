@@ -1,8 +1,8 @@
 {
   "server": "Server-JH",
   "former_names": "",
-  "version": "v0.24.0 + 32 commits (506958a1)",
-  "updated": "2026-12-29 17:20",
+  "version": "v0.25.1 + 13 commits (53ecc9d4)",
+  "updated": "2026-12-30 03:03",
   "system": [
     [
       "OS",
@@ -26,7 +26,7 @@
     ],
     [
       "Disk",
-      "1007 GiB, 884 GiB free"
+      "1007 GiB, 875 GiB free"
     ],
     [
       "GPU",
@@ -44,7 +44,7 @@
   "software": [
     [
       "Version of this software",
-      "v0.24.0 + 32 commits (506958a1)"
+      "v0.25.1 + 13 commits (53ecc9d4)"
     ],
     [
       "Tests from GitHub issues",
@@ -217,20 +217,20 @@
     [
       "PCB tools",
       "gnuradio-python",
-      "3.14.10",
-      "Installed"
+      "-",
+      "Not installed"
     ],
     [
       "PCB tools",
       "openems-python",
-      "3.12.15",
-      "Installed"
+      "-",
+      "Not installed"
     ],
     [
       "PCB tools",
       "Xyce",
-      "7.10.0",
-      "Installed"
+      "-",
+      "Not installed"
     ],
     [
       "Profilers",
@@ -343,7 +343,7 @@
     [
       "Signals",
       "gtkwave",
-      "-",
+      "3.3.116",
       "Installed"
     ],
     [
@@ -392,6 +392,13 @@
       "No hardware needed"
     ],
     [
+      "Virtual UART and GDB",
+      "BD-Sim-ESP32",
+      "QEMU",
+      "qemu-esp32",
+      "No hardware needed"
+    ],
+    [
       "USB-UART",
       "BD-ESP32",
       "ft2232",
@@ -404,13 +411,6 @@
       "ft2232",
       "OpenOCD",
       "Connected"
-    ],
-    [
-      "Virtual UART and GDB",
-      "BD-Sim-ESP32",
-      "QEMU",
-      "qemu-esp32",
-      "No hardware needed"
     ],
     [
       "USB-UART",
@@ -429,9 +429,17 @@
   ],
   "equipment": [
     [
+      "cp210x",
+      "CP2102N on the ESP32-S3-DevKitC-1",
+      "BD-ESP32-S3",
+      "10c4:ea60",
+      "A: uart",
+      "Connected"
+    ],
+    [
       "digilent",
       "Analog Discovery 2",
-      "no board",
+      "NoBoard",
       "0403:6014",
       "oscilloscope, logic analyzer, generators, supplies",
       "Connected"
@@ -443,6 +451,14 @@
       "0403:6010",
       "A: jtag, B: uart",
       "Connected"
+    ],
+    [
+      "mock",
+      "Simulated power supply, logic analyzer, oscilloscope, digital pins, and multimeter",
+      "BD-Sim-ESP32",
+      "-",
+      "-",
+      "No hardware needed"
     ],
     [
       "wifi-sniffer",
@@ -593,6 +609,18 @@
       "Connected through these; they are locked together"
     ],
     [
+      "Board: BD-Sim-ESP32",
+      "target",
+      "qemu-esp32",
+      "Virtual with QEMU, or real"
+    ],
+    [
+      "Board: BD-Sim-ESP32",
+      "equipments",
+      "mock",
+      "Connected through these; they are locked together"
+    ],
+    [
       "Board: BD-ESP32",
       "target",
       "real board",
@@ -611,18 +639,6 @@
       "Speed of the UART"
     ],
     [
-      "Board: BD-Sim-ESP32",
-      "target",
-      "qemu-esp32",
-      "Virtual with QEMU, or real"
-    ],
-    [
-      "Board: BD-Sim-ESP32",
-      "equipments",
-      "none",
-      "Connected through these; they are locked together"
-    ],
-    [
       "Board: BD-ESP32-S3",
       "target",
       "real board",
@@ -631,7 +647,7 @@
     [
       "Board: BD-ESP32-S3",
       "equipments",
-      "wifi-sniffer",
+      "cp210x, wifi-sniffer",
       "Connected through these; they are locked together"
     ],
     [
@@ -651,6 +667,18 @@
       "equipments",
       "none",
       "Connected through these; they are locked together"
+    ],
+    [
+      "Equipment: cp210x",
+      "allow_outputs",
+      "off",
+      "Whether tests may drive its pins and supplies"
+    ],
+    [
+      "Equipment: cp210x",
+      "channels",
+      "A: uart",
+      "What each channel is used for"
     ],
     [
       "Equipment: digilent",
@@ -677,6 +705,12 @@
       "Never driven, because it would damage something"
     ],
     [
+      "Equipment: mock",
+      "allow_outputs",
+      "off",
+      "Whether tests may drive its pins and supplies"
+    ],
+    [
       "Equipment: wifi-sniffer",
       "allow_outputs",
       "off",
@@ -688,37 +722,37 @@
       "CT-BENCH-001",
       "Voltage and current of the board after power on, and none after power off",
       "Yes",
-      "No: BD-A is not registered"
+      "No: no board has IF-EQ-SUPPLY"
     ],
     [
       "CT-BENCH-002",
       "Edges and frequency of the digital signals of the board",
       "Yes",
-      "No: BD-A is not registered"
+      "No: no board has IF-EQ-SUPPLY"
     ],
     [
       "CT-BENCH-003",
       "Time from power on to the first edge, in five starts",
       "Yes",
-      "No: BD-A is not registered"
+      "No: no board has IF-EQ-SUPPLY"
     ],
     [
       "CT-BENCH-004",
       "Lowest and highest voltage of the analog signals",
       "Yes",
-      "No: BD-A is not registered"
+      "No: no board has IF-EQ-SUPPLY"
     ],
     [
       "CT-BENCH-005",
       "Values of other instruments, such as a multimeter",
       "Yes",
-      "No: BD-A is not registered"
+      "No: no board has IF-EQ-SUPPLY"
     ],
     [
       "CT-BENCH-006",
       "Drive inputs of the board with a Digilent, and check the levels that it answers",
       "Yes",
-      "No: BD-A is not registered"
+      "No: no board has IF-EQ-SUPPLY"
     ],
     [
       "CT-BRIDGE-001",
@@ -958,7 +992,7 @@
       "CT-FIFO-001",
       "Send 64 KiB through the parallel FIFO to an FPGA that sends them back, and measure the speed",
       "Yes",
-      "Yes"
+      "No: no board has IF-EQ-FIFO-FT"
     ],
     [
       "CT-FPGA-001",
@@ -1084,13 +1118,13 @@
       "CT-GPIO-001",
       "Read the pins of the board 200 times without driving one: none may flicker",
       "Yes",
-      "Yes"
+      "No: no board has IF-EQ-GPIO-FT"
     ],
     [
       "CT-I2C-001",
       "Find the chips on the I2C bus of the board, and ask each one 10 times",
       "Yes",
-      "Yes"
+      "No: no board has IF-EQ-I2C-FT"
     ],
     [
       "CT-JTAG-001",
@@ -1120,7 +1154,7 @@
       "CT-MDIO-001",
       "Find the Ethernet PHY of the board through MDIO, read its number 10 times, and tell whether it has a link and how fast",
       "Yes",
-      "Yes"
+      "No: no board has IF-EQ-MDIO-FT"
     ],
     [
       "CT-NETWORK-001",
@@ -1132,7 +1166,7 @@
       "CT-NETWORK-002",
       "Connect 5 times to the SSH port of the target board, and record the packets and the CPU time",
       "Yes",
-      "No: board-linux is not registered"
+      "No: no board has IF-TA-MAC"
     ],
     [
       "CT-PROFILE-001",
@@ -1192,19 +1226,19 @@
       "CT-SALEAE-001",
       "Record four digital channels of a Saleae with open inputs",
       "Yes",
-      "No: saleae is not registered"
+      "No: no board has test_equipments.saleae.toml"
     ],
     [
       "CT-SALEAE-002",
       "Record two analog channels of a Saleae with open inputs, and measure their noise",
       "Yes",
-      "No: saleae is not registered"
+      "No: no board has test_equipments.saleae.toml"
     ],
     [
       "CT-SALEAE-003",
       "Decode a UART of 115200 baud on channel 0 of a Saleae",
       "Yes",
-      "No: saleae is not registered"
+      "No: no board has test_equipments.saleae.toml"
     ],
     [
       "CT-SNIFFER-001",
@@ -1246,7 +1280,7 @@
       "CT-SPI-001",
       "Read the number of a flash memory on the board through SPI, 10 times at 0.1, 1, and 10 MHz",
       "Yes",
-      "Yes"
+      "No: no board has IF-EQ-SPI-FT"
     ],
     [
       "CT-SYSTEM-001",

@@ -8,25 +8,33 @@ The settings of Server-JH, without private values. After a new installation, `ln
 
 | File | What |
 |---|---|
+| [BD-ESP32-S3.cfg](docs/tests/Server-JH/settings/BD-ESP32-S3.cfg) | OpenOCD, for a board |
 | [BD-ESP32.cfg](docs/tests/Server-JH/settings/BD-ESP32.cfg) | OpenOCD, for a board |
-| [devices.toml](docs/tests/Server-JH/settings/devices.toml) | Boards |
-| [pytest.test_equipments.digilent.toml](docs/tests/Server-JH/settings/pytest.test_equipments.digilent.toml) | Instruments |
-| [pytest.test_equipments.ftdi.toml](docs/tests/Server-JH/settings/pytest.test_equipments.ftdi.toml) | Instruments |
-| [pytest.test_equipments.power_supply.toml](docs/tests/Server-JH/settings/pytest.test_equipments.power_supply.toml) | Instruments |
-| [pytest.test_equipments.saleae.toml](docs/tests/Server-JH/settings/pytest.test_equipments.saleae.toml) | Instruments |
-| [pytest.test_equipments.wifi_sniffer.toml](docs/tests/Server-JH/settings/pytest.test_equipments.wifi_sniffer.toml) | Instruments |
 | [server.toml](docs/tests/Server-JH/settings/server.toml) | The server itself: folders, local LLM, issues, DB Branch |
+| [target_boards.toml](docs/tests/Server-JH/settings/target_boards.toml) | Boards |
+| [test_equipments.cp210x.toml](docs/tests/Server-JH/settings/test_equipments.cp210x.toml) | Instruments |
+| [test_equipments.digilent.toml](docs/tests/Server-JH/settings/test_equipments.digilent.toml) | Instruments |
+| [test_equipments.ft2232.toml](docs/tests/Server-JH/settings/test_equipments.ft2232.toml) | Instruments |
+| [test_equipments.ft232h.toml](docs/tests/Server-JH/settings/test_equipments.ft232h.toml) | Instruments |
+| [test_equipments.ft4232.toml](docs/tests/Server-JH/settings/test_equipments.ft4232.toml) | Instruments |
+| [test_equipments.mock.toml](docs/tests/Server-JH/settings/test_equipments.mock.toml) | Instruments |
+| [test_equipments.multimeter.toml](docs/tests/Server-JH/settings/test_equipments.multimeter.toml) | Instruments |
+| [test_equipments.power_supply.toml](docs/tests/Server-JH/settings/test_equipments.power_supply.toml) | Instruments |
+| [test_equipments.saleae.toml](docs/tests/Server-JH/settings/test_equipments.saleae.toml) | Instruments |
+| [test_equipments.wifi_sniffer.toml](docs/tests/Server-JH/settings/test_equipments.wifi_sniffer.toml) | Instruments |
 
 The versions before. Only the files of `mcp/configs` are kept, because the pipelines follow the target:
 
 | Version | Used until | Take it |
 |---|---|---|
-| 2 | [20261229-161156](docs/tests/Server-JH/settings-history/20261229-161156) | `lnxdev-cli config --restore Server-JH --version 2 --write` |
+| 2 | [20261230-030324](docs/tests/Server-JH/settings-history/20261230-030324) | `lnxdev-cli config --restore Server-JH --version 2 --write` |
+| 3 | [20261229-161156](docs/tests/Server-JH/settings-history/20261229-161156) | `lnxdev-cli config --restore Server-JH --version 3 --write` |
 
 ## Results
 
 | Job | Server | CT_ID or DV_ID | Test Pipeline | Board | Result | Failed runs |
 |---|---|---|---|---|---|---|
+| [20261230-030317-CT-UART-002](docs/tests/Server-JH/20261230-030317-CT-UART-002.md) | Server-JH | CT-UART-002 | - | HIL BD-ESP32 | **passed** | 0 of 1 |
 | [20261229-172009-PL-ESP32-Full](docs/tests/Server-JH/20261229-172009-PL-ESP32-Full.md) | Server-JH | - | PL-ESP32-Full | HIL BD-ESP32 | **passed** | 0 of 1 |
 | [20261229-171147-board-test](docs/tests/Server-JH/20261229-171147-board-test.md) | Server-JH | DV-RTL-002,DV-RTL-003,DV-RTL-004,DV-RTL-005 | - | MOCK | **passed** | 0 of 1 |
 | [20261229-171017-board-test](docs/tests/Server-JH/20261229-171017-board-test.md) | Server-JH | DV-DRC-007,DV-DRC-009,DV-DRC-010,DV-DRC-011 | - | MOCK | **passed** | 0 of 1 |
@@ -126,6 +134,5 @@ The versions before. Only the files of `mcp/configs` are kept, because the pipel
 | [20261228-074156-board-test](docs/tests/Server-JH/20261228-074156-board-test.md) | Server-JH | CT-ESP32-007 | - | HIL ft2232 | **passed** | 0 of 3 |
 | [20261228-074129-board-test](docs/tests/Server-JH/20261228-074129-board-test.md) | Server-JH | CT-ESP32-006 | - | HIL ft2232 | **passed** | 0 of 3 |
 | [20261228-074101-board-test](docs/tests/Server-JH/20261228-074101-board-test.md) | Server-JH | CT-ESP32-005 | - | HIL ft2232 | **passed** | 0 of 3 |
-| [20261228-074035-board-test](docs/tests/Server-JH/20261228-074035-board-test.md) | Server-JH | CT-ESP32-004 | - | HIL ft2232 | **passed** | 0 of 3 |
 
-The latest 100 of 470 reports. All are in `docs/tests`.
+The latest 100 of 471 reports. All are in `docs/tests`.

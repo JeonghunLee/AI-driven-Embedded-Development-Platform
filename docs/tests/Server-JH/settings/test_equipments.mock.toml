@@ -1,0 +1,8 @@
+# Settings of a development server, written by lnxdev-cli config. Private ones are only named.
+
+[equipment.mock]
+description = "Simulated power supply, logic analyzer, oscilloscope, digital pins, and multimeter"
+mock = true
+
+[equipment.mock.board_changes]
+add_channels = ["IF-MO-SUPPLY-MOCK", "IF-MO-LOGIC-MOCK", "IF-MO-SCOPE-MOCK", "IF-MO-GPIO-MOCK", "IF-MO-METER-MOCK"]
