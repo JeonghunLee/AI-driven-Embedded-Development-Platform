@@ -1,0 +1,5 @@
+.                                                                        [100%]
+PASS CT-I2C-001 MOCK
+  devices 2
+  addresses 0x48, 0x50
+1 passed in 0.49s

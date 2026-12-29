@@ -1,0 +1,45 @@
+{
+  "run_id": "20261230-072714-CT-I2C-all",
+  "server": "Server-JH",
+  "test_id": "CT-I2C-001",
+  "status": "PASS",
+  "mode": "mock",
+  "seconds": 0.001,
+  "category": "communication",
+  "fixture_id": "",
+  "ended": "2026-12-30T07:27:19+09:00",
+  "interfaces": [
+    "I2C"
+  ],
+  "equipments": [],
+  "tools": [],
+  "metrics": {
+    "devices": 2
+  },
+  "statistics": {
+    "addresses": "0x48, 0x50"
+  },
+  "sub_tests": [
+    {
+      "name": "Bus idle",
+      "status": "PASS"
+    },
+    {
+      "name": "Scan",
+      "status": "PASS"
+    },
+    {
+      "name": "0x48 answers 10 times",
+      "status": "PASS"
+    },
+    {
+      "name": "0x50 answers 10 times",
+      "status": "PASS"
+    },
+    {
+      "name": "Bus idle afterwards",
+      "status": "PASS"
+    }
+  ],
+  "log": "run-001-test-CT-I2C-001.log"
+}
