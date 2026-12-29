@@ -721,7 +721,7 @@ def _print_status() -> int:
         print(f"\nInterfaces: {count_interfaces(interfaces)}")
         width = max(len(one.id) for one in interfaces)
         for one in interfaces:
-            print(f"  {one.status:<9} {one.id:<{width}}  {one.mode:<4}  {one.owner or "-":<12}  {one.device}, {one.place or 'its cable is missing'}")
+            print(f"  {one.status:<9} {one.id:<{width}}  {one.mode:<4}  {one.owner or "-":<12}  {one.device}, {one.place or (f'was at {one.last_place}' if one.last_place else 'its cable is missing')}" + "".join(f"; {user}" for user in one.used_by[:1]))
     print("\nSub MCPs:")
     for entry in entries:
         same = f" (same hardware as {', '.join(entry.same_hardware)})" if entry.same_hardware else ""

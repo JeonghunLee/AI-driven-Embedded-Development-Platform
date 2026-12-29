@@ -47,7 +47,7 @@ done
 # lnxdev-cli install runs these scripts later. They find their files as in the repository.
 rm -rf "$installed/setup"
 mkdir -p "$installed"/setup/{scripts,mcp/pytest/test_tools}
-cp "$root"/scripts/setup_{esp_idf,docker,pcb_tools,wifi_sniffer,github_ssh}.sh "$installed/setup/scripts/"
+cp "$root"/scripts/setup_{esp_idf,docker,host_tools,pcb_tools,wifi_sniffer,github_ssh}.sh "$installed/setup/scripts/"
 cp "$root/scripts/setup_linux_board.py" "$installed/setup/scripts/"
 cp "$root/requirements-pcb.txt" "$installed/setup/"
 cp "$root/mcp/pytest/test_tools/boards.py" "$installed/setup/mcp/pytest/test_tools/"

@@ -20,7 +20,7 @@ from pipeline_runner.results import TimeEstimate, estimate_end
 from sub_mcp.boards.qemu import find_qemu
 from sub_mcp.debug.esp32 import find_tool
 from sub_mcp.debug.openocd import openocd_command
-from main_mcp.interfaces import MISSING, NOT_IN_SETTINGS, Interface, read_interfaces
+from main_mcp.interfaces import MISSING, MOCK, NOT_IN_SETTINGS, Interface, read_interfaces
 from sub_mcp.equipment.port_users import describe_usb
 from sub_mcp.equipment.usb import adapter_of, digilent_error, read_channels, usb_error
 from sub_mcp.local_llm.local_llm import list_models, loaded_models
@@ -382,7 +382,8 @@ def read_mcp_status() -> list[McpStatus]:
             entry.usb = describe_usb(entries[devices[entry.name]])
             entry.interfaces = [one for one in interfaces if one.device == devices[entry.name]]
             for one in entry.interfaces:
-                one.status, one.used_by = one.status if one.status == MISSING else "idle" if entry.status == "error" else entry.status, entry.used_by
+                dead = one.status == MISSING or (one.mode == MOCK and entry.error)  # such as a virtual board without its QEMU
+                one.status, one.used_by = MISSING if dead else "idle" if entry.status == "error" else entry.status, entry.used_by
     result += read_projects(claims, waiting, times)
     result += read_docker(claims, times, answer)
     result.append(read_commands(claims, waiting, times))

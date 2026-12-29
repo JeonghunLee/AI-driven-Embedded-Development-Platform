@@ -134,30 +134,43 @@ What a second job does while the first one runs:
 **Each UART and JTAG has an ID**, and the Main MCP counts them, real ones (`HIL`) and those of virtual boards (`MOCK`) apart. `lnxdev-cli status`:
 
 ```text
-Interfaces: UART 3 HIL, 3 MOCK; JTAG 1 HIL
-  pipeline  IF-UART-ESP32      HIL   Target Board  BD-ESP32, USB 1-3:1.0, 10c4:ea60, ttyUSB2
-  pipeline  IF-JTAG-ESP32      HIL   Target Board  BD-ESP32, USB 1-1:1.0, 0403:6010
-  idle      IF-UART-ESP32-S3   HIL   Target Board  BD-ESP32-S3, USB 1-4:1.0, 303a:4001, ttyACM0
-  pipeline  IF-UART-ft2232-B   HIL   Equipment     ft2232, USB 1-1:1.1, 0403:6010, ttyUSB0
-  idle      IF-UART-Sim-1      MOCK  Target Board  BD-Sim-1, qemu-mps2-an385
+Interfaces: UART 2 HIL, 3 MOCK; JTAG 1 HIL; USB 2 HIL
+  pipeline  IF-TA-UART-ESP32-0403:6010        HIL   Target Board  BD-ESP32, USB 1-1:1.1, 0403:6010, ttyUSB0; pipeline/PL-ESP32 ...
+  pipeline  IF-TA-JTAG-ESP32-0403:6010        HIL   Target Board  BD-ESP32, USB 1-1:1.0, 0403:6010; pipeline/PL-ESP32 ...
+  idle      IF-TA-UART-ESP32-S3-10c4:ea60     HIL   Target Board  BD-ESP32-S3, USB 1-3:1.0, 10c4:ea60, ttyUSB2
+  idle      IF-EQ-USB-digilent-0403:6014      HIL   Equipment     digilent, USB 1-2:1.0, 0403:6014
+  idle      IF-EQ-USB-wifi-sniffer-303a:4001  HIL   Equipment     wifi-sniffer, USB 1-4:1.0, 303a:4001, ttyACM0
+  idle      IF-MO-UART-Sim-1                  MOCK  Target Board  BD-Sim-1, qemu-mps2-an385
 ```
 
-The Main MCP does not look itself. **The Sub MCPs report to it:**
+The Main MCP does not look itself. **The Sub MCPs report to it**, and it decides from these numbers what can run at the same time:
 
 | Who | Reports | When |
 |---|---|---|
-| **Monitor MCP** | Every UART, JTAG, and USB channel, real and virtual; missing cables, and ports that nobody has registered | Always, each second |
+| **Monitor MCP** | Every UART, JTAG, and USB channel, real and virtual; **which USB channel has died, and where it was**; ports that nobody has registered | Always, each second |
 | **Target Board MCP** | Its board and the job that uses it | While the board is used |
 | **Equipment MCP** | Its instrument and the job that uses it | While the instrument is used |
 
 | | |
 |---|---|
-| **The name** | `IF-<UART or JTAG>-<board or adapter>`, and the channel of an FTDI chip. The server makes it itself |
+| **The name** | **`IF-TA-`** a real target board, **`IF-EQ-`** a real instrument, **`IF-MO-`** a mock, which is a virtual board. Then the kind, the name, and **the USB ID as in `lsusb`**: `IF-TA-UART-ESP32-0403:6010`. A network has **its name in `ifconfig`** there: `IF-TA-MAC-<board>-eth0`. A port that is not in the settings is `IF-NEW-`. The server makes it itself |
 | **USB channel** | `1-1:1.0` is channel 0 (A) of the device at port `1-1`. An FT2232 has two channels, each a UART or JTAG of its own |
-| **Not in the settings** | A serial port that nobody has registered is shown too, such as `IF-UART-ttyUSB3` |
-| **Reserved with** | Its board: `IF-UART-ESP32` and `IF-JTAG-ESP32` belong to one job, and other boards stay free |
+| **Not in the settings** | A serial port that nobody has registered is shown too, such as `IF-NEW-UART-ttyUSB3` |
+| **Reserve it** | With or without the USB ID: `lock_device("IF-TA-UART-ESP32")`, or `lnxdev-cli use IF-TA-UART-ESP32 <command>`. This takes **its whole board**, so also `IF-TA-JTAG-ESP32`; other boards stay free |
+| **Who uses it** | The job with its `RUN_ID`, behind each interface in the status |
 | **For AI agents** | `interfaces` in `get_mcp_status` |
-| **No interface** | An instrument, such as a Digilent or a Saleae. It has its own [Equipment MCP](sub-mcp.md#equipment-mcp) |
+| **When one dies** | `missing`, and `was at USB 1-3:1.0`. Its ID stays the same. A job that needs it is not started; all others go on |
+| **An instrument on the USB** | One interface, such as `IF-EQ-USB-digilent-0403:6014`, also when it has no serial port |
+
+??? info "What is at the end of an ID?"
+    | Kind | End of the ID | See it with |
+    |---|---|---|
+    | UART, JTAG, SPI, I2C, FIFO, USB | USB ID, `0403:6010` | `lsusb` |
+    | A channel of an FTDI chip | Channel and USB ID, `B-0403:6010` | |
+    | MAC, a network | Name of the network interface, `eth0` | `ifconfig` |
+    | Mock | Nothing | |
+
+    Two adapters with the same USB ID do not get mixed up: the board or the instrument is in the ID too.
 
 !!! warning "If two settings lead to the same interface"
     The Main MCP never gives it to two jobs. `lnxdev-cli status` and `lnxdev-cli config --check` name **the file and the line to correct**. Nothing is changed by itself: only the wiring tells which one is right.
@@ -177,7 +190,7 @@ The Main MCP does not look itself. **The Sub MCPs report to it:**
 | **FIFO** to an FPGA | **Equipment MCP** | `channels`, such as `A = ["fifo"]` |
 
 ??? question "Why is the whole chip reserved, and not one channel?"
-    It is one USB device: a reset for one channel also disconnects the other one, and the tests `CT-FTDI-*` use both. So while channel A is the JTAG of a working board, channel B is busy too.
+    It is one USB device: a reset for one channel also disconnects the other one, and the tests `CT-FTDI-*` use both. So while a job uses the JTAG of a board, channel B is busy too.
 
 #### Commands Come Last
 

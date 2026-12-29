@@ -234,7 +234,7 @@ They are only in the repository, in `scripts/`.
 | **`lnxdev-main_mcp`** | `main_mcp.py` | `systemd`, always running |
 | `lnxdev-pipeline`, `lnxdev-board-test`, `lnxdev-config`, `lnxdev-patch`, `lnxdev-report`, `lnxdev-thermal`, `lnxdev-pcb-order`, `lnxdev-mcp-pr` | - | **Old names** of parts of `lnxdev-cli`. They work until the next release, and tell the new name |
 | `lnxdev-pytest` | `process_name.py` | A step of a pipeline: pytest with a name of its own in `htop` |
-| `lnxdev-github-mcp` | `github.py` | An agent, and the issue runner, see [GitHub MCP](tools/github-mcp.md) |
+| `lnxdev-github-mcp` | `github.py` | An agent, and the issue runner, see [GitHub MCP](tools/sub-mcp.md#github-mcp) |
 | `lnxdev-mcp-issues` | `issues.py` | cron, see [GitHub Issue-driven Workflow](tools/github-issue-driven-workflow.md) |
 
 All names, also those that `htop` shows, are in [Process Names](workspace-structure.md#process-names).

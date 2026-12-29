@@ -31,6 +31,7 @@ PAGES = {  # old name, and new name, below docs/ and without its ending
     "tools/issue-labels": "tools/github-issue-driven-workflow",
     "tools/repeat-tests": "tools/github-issue-driven-workflow",
     "tools/queue": "tools/queue-management",
+    "tools/github-mcp": "tools/sub-mcp",
     "tools/ids": "tools/ids-in-the-mcp",
     "test-framework/profiler": "test-framework/profilers",
     "test-framework/test-interface": "test-framework/test-interfaces",

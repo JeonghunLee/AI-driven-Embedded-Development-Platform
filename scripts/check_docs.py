@@ -24,6 +24,7 @@ WRONG_LETTERS = {  # what begins with PL- is a pipeline, and with BD- a board
 BOX_LINES = 12  # of a box that is always open
 ROW_NODES = 6  # of a picture in one straight row
 MENU_ENTRIES = 15  # headings of the levels 2 and 3 on one page
+ALL_MCPS = ("Build", "Profiling", "Target Board", "Debug", "Equipment", "Local LLM", "Patch", "Docker", "Monitor", "CLI", "GitHub")  # a picture of all Sub MCPs has each of them
 MENU_TOPICS = 7  # headings of the level 2: more of them belong into groups
 MENU_NAMES = {"Install Tools": "Tool Installation", "Debug in VS Code": "VS Code Debugging", "Pipeline": "Pipeline Runner", "Workspace": "Environment Verification", "Profiling": "Profilers", "Install and Connect": "Linux Server Setup"}  # or in small letters
 
@@ -192,6 +193,9 @@ def pictures_and_examples() -> list[str]:
             except tomllib.TOMLDecodeError as exc:
                 found.append(f"{name}:{page[:entry.start()].count(chr(10)) + 1}: the example is no TOML: {exc}")
         for entry in re.finditer(r"^ *```mermaid\n(.*?)```", page, re.DOTALL | re.MULTILINE):
+            shown = entry[1].lower()
+            if all(f"{kind} mcp" in shown for kind in ("build", "profiling", "equipment")):
+                found += [f"{name}:{page[:entry.start()].count(chr(10)) + 1}: the picture of the Sub MCPs lacks the {kind} MCP" for kind in ALL_MCPS if f"{kind} mcp".lower() not in shown]
             where, picture = f"{name}:{page[:entry.start()].count(chr(10)) + 1}", entry[1]
             nodes = set(re.findall(r'\b(\w+)(?:\[|\(|\{)+"', picture))
             starts = re.findall(r"\b(\w+)(?:[\[({]+\"[^\"]*\"[\])}]+)? *(?=[-=.<]+[->])", picture)

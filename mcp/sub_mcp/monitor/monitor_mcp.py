@@ -42,6 +42,9 @@ class Monitor:
     _events: list[dict] = field(default_factory=list)
     _restarts: dict[tuple[str, str], int] | None = None
     _progress: dict[tuple[str, str], tuple[str, float]] = field(default_factory=dict)
+    _places: dict[str, str] = field(default_factory=dict)  # of each interface at the last look
+    _ids: dict[str, str] = field(default_factory=dict)  # with the USB ID that each one had
+    _dead: dict[str, str] = field(default_factory=dict)  # interfaces that have died, and where they were
     _mutex: threading.Lock = field(default_factory=threading.Lock)
 
     def _event(self, name: str, text: str) -> None:
@@ -79,6 +82,29 @@ class Monitor:
                 self._event(name, "works again")
             self.problems = problems
 
+    def look_at_interfaces(self) -> list[dict]:
+        """Return every UART, JTAG, and USB channel, real and virtual ones, and note which one has died or is back. It opens none of them."""
+        try:
+            now = {one.name(): one for one in read_interfaces(load_config().devices)}
+        except (ToolError, OSError):  # a mistake in the settings is a problem of its own
+            return []
+        with self._mutex:
+            for name, one in now.items():
+                before = self._places.get(name)
+                self._ids[name] = one.id if one.usb_id or name not in self._ids else self._ids[name]
+                one.id = self._ids[name]
+                if not one.place and before:
+                    self._event(f"device {one.device}", f"{one.id} has died: {before} is gone")
+                    self._dead[name] = before
+                elif one.place and name in self._dead:
+                    self._event(f"device {one.device}", f"{one.id} is back: {one.place}")
+                    del self._dead[name]
+                one.last_place = self._dead.get(name, "")
+            for name in self._places.keys() - now.keys():  # without an entry in the settings, nothing remembers it
+                self._event(SETTINGS, f"{self._ids[name]} has died: {self._places[name]} is gone")
+            self._places = {name: one.place for name, one in now.items()}
+        return [asdict(one) for one in now.values()]
+
     def look_at_runs(self, claims: list[Claim], now: float) -> None:
         """Find runs that stay in the same step for longer than the whole run usually takes."""
         with self._mutex:
@@ -113,14 +139,6 @@ def check_all(monitor: Monitor, client: MainClient, llm: Callable[[], str]) -> N
         print(exc, file=sys.stderr, flush=True)
 
 
-def look_at_interfaces() -> list[dict]:
-    """Return every UART and JTAG with its channel on the USB, real and virtual ones. Reading this opens none of them."""
-    try:
-        return [asdict(one) for one in read_interfaces(load_config().devices)]
-    except (ToolError, OSError):  # a mistake in the settings is a problem of its own
-        return []
-
-
 def main() -> int:
     path = Path(sys.argv[1])
     monitor, client, checks = Monitor(), MainClient(path), MainClient(path)
@@ -150,7 +168,7 @@ def main() -> int:
         events = monitor.take_events()
         try:
             dead = monitor.look_at_processes(client.request("jobs")["sub_mcps"])
-            client.request("monitor", dead=dead, problems=monitor.problems, stalled=monitor.stalled, events=events, interfaces=look_at_interfaces())
+            client.request("monitor", dead=dead, problems=monitor.problems, stalled=monitor.stalled, events=events, interfaces=monitor.look_at_interfaces())
         except ToolError as exc:
             monitor.give_back(events)
             print(exc, file=sys.stderr, flush=True)

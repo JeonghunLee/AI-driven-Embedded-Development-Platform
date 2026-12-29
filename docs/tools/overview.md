@@ -93,7 +93,7 @@ There are **55 tools**:
     | Send on SPI, I2C, or GPIO, generators, Wi-Fi sniffer | `run_test` with the test of the [Test Interfaces](../test-framework/test-interfaces.md) or [Test Equipment](../test-framework/test-equipment.md) |
     | Check of a circuit board or of the logic of an FPGA | `run_test` with `DV-*`, see [Hardware Verification](../hardware/overview.md) |
     | `valgrind`, `strace`, `tcpdump`, `iperf3`, `gprof` | A step of a [pipeline](pipeline-runner.md), or a test with a [Profiler](../test-framework/profilers.md) |
-    | Read and write GitHub issues | A server of its own: [GitHub MCP](github-mcp.md) |
+    | Read and write GitHub issues | [GitHub MCP](sub-mcp.md#github-mcp) |
 
 All tools, sorted by MCP:
 

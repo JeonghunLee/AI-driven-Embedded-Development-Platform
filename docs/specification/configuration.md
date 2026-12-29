@@ -39,7 +39,7 @@ The tables of `server.toml`:
 | `pipelines_dir` | The folder `pipeline_runner` | [Pipeline Runner](../tools/pipeline-runner.md#configure) |
 | **`[folders]`** | Names of folders, used as `{name}` in all other paths | [Folder Names](../workspace-structure.md#folder-names) |
 | `[local_llm]` | Model, time limit, and queue of the local LLM | [Local LLM](../tools/local-llm.md#settings) |
-| `[github]` | What an agent may use of the GitHub MCP | [GitHub MCP](../tools/github-mcp.md) |
+| `[github]` | What an agent may use of the GitHub MCP | [GitHub MCP](../tools/sub-mcp.md#github-mcp) |
 | `[issues]` | Which `PIPELINE_ID`, `CI_ID`, and `CD_ID` an issue may start, and `hil` | [GitHub Issue-driven Workflow](../tools/github-issue-driven-workflow.md#setup) |
 | `[patches]` | How a patch gets into the source of the target board: `approval` (`ask` or `auto`), `apply` (`source` or `yocto`), `branch`, `commit`, and `push` | [Patch Management](../code-modification/patch-management.md#options) |
 | `[db_branch]` | Where results are published, and the name of this server | [Results](../tests/index.md#setup) |

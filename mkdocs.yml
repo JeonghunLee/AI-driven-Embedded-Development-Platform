@@ -45,7 +45,6 @@ nav:
           - Docker MCP: tools/docker-mcp.md
           - Serial and GDB: tools/serial-and-gdb.md
           - Crash Analysis: tools/crash-analysis.md
-          - GitHub MCP: tools/github-mcp.md
       - Local LLM: tools/local-llm.md
       - IDs in the MCP: tools/ids-in-the-mcp.md
   - Development Environment:

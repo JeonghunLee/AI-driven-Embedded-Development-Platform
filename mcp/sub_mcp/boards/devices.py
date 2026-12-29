@@ -23,6 +23,7 @@ from typing import Any
 from mcp.server.mcpserver.exceptions import ToolError
 
 from main_mcp.config import DeviceEntry, PipelineConfig, PipelineStep, bus_bytes, find_ci, has_connection, load_config, load_pipelines, load_projects, load_result_dir
+from main_mcp.interfaces import device_of
 from main_mcp.locks import DeviceBusy, Holder, LockManager, hardware_of, main_client, when_free
 from main_mcp.main_mcp import STOPS
 from main_mcp.mcp_status import BUILD, DEBUG, NO_BOARD, PROFILING, device_mcp, is_board
@@ -100,7 +101,9 @@ def project_name(directory: Path) -> str:
 
 
 def lock_name(name: str) -> str:
-    """Return the name of a device, a project, or an issue at the Main MCP. A project is the folder that a pipeline works in."""
+    """Return the name of a device, a project, or an issue at the Main MCP. A project is the folder that a pipeline works in, and an IF_ID is its board."""
+    if name.startswith("IF-"):
+        return device_of(name, load_config().devices)
     if name not in load_config().devices:
         if issue := re.fullmatch(r"issue-([1-9]\d*)", name):
             return f"issue/{issue[1]}"

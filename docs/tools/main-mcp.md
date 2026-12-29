@@ -178,24 +178,37 @@ The report names the errors. `get_job_log` shows everything that was stored, als
 **The Main MCP must know the status of all Sub MCPs.** An agent asks only the Main MCP, never a Sub MCP. What the Main MCP does not know, nobody sees:
 
 ```mermaid
+---
+config:
+  layout: elk
+  flowchart:
+    curve: step
+---
 flowchart LR
     AG["AI Agent"] -->|"one question: <br/> get_mcp_status"| SSH["SSH <br/> to the server"] -->|STDIO| MAIN["MAIN MCP <br/> status of <br/> all Sub MCPs"]
-    MAIN --- B["Build MCP"]
-    MAIN --- P["Profiling MCP"]
-    MAIN --- T["Target Board MCP <br/> one for each board"]
-    MAIN --- D["Debug MCP"]
-    MAIN --- E["Equipment MCP <br/> one for each instrument"]
-    MAIN --- L["Local LLM MCP"]
-    MAIN --- G["Monitor MCP <br/> checks the others"]
-    MAIN --- K["Docker MCP <br/> images for the builds"]
-    MAIN --- C["CLI MCP <br/> commands in a terminal"]
+    subgraph Sub["SUB MCP: Slaves"]
+        B["Build MCP"]
+        P["Profiling MCP"]
+        T["Target Board MCP <br/> one for each board"]
+        D["Debug MCP"]
+        E["Equipment MCP <br/> one for each instrument"]
+        L["Local LLM MCP"]
+        X["Patch MCP <br/> bugs, patches"]
+        G["Monitor MCP <br/> checks the others"]
+        K["Docker MCP <br/> images for the builds"]
+        C["CLI MCP <br/> commands in a terminal"]
+        H["GitHub MCP, official <br/> issues, no board needed"]
+    end
+    MAIN --- B & P & T & D & E & L & X & G & K & C
+    SSH -->|"STDIO, issues"| H
 
     classDef entry fill:#1c7ed633,stroke:#1c7ed6,stroke-width:2px
     classDef focus fill:#f08c0033,stroke:#f08c00,stroke-width:4px,font-weight:bold
     classDef mcp fill:#7048e833,stroke:#7048e8,stroke-width:2px
     class AG,SSH entry
     class MAIN focus
-    class B,P,T,D,E,L,G,K,C mcp
+    class B,P,T,D,E,L,X,G,K,C,H mcp
+    style Sub fill:#7048e811,stroke:#7048e8,stroke-dasharray:5 5
 ```
 
 | What the Main MCP should know | Today |
@@ -213,7 +226,7 @@ flowchart LR
 !!! warning "`idle` does not mean that the board answers"
     It means that nobody uses it, and that nothing is known to be missing. Only a test tells whether the firmware runs.
 
-The [GitHub MCP](github-mcp.md) is not in this list: it is a server of GitHub, and the agent uses it directly.
+The [GitHub MCP](sub-mcp.md#github-mcp) is in the picture, but the Main MCP has no status of it: the agent uses this Sub MCP directly, because it needs no board.
 
 ??? question "Where is the status kept?"
     --8<-- "README.md:status-place"

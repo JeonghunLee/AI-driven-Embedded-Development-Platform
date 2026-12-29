@@ -274,7 +274,7 @@ def get_mcp_status() -> list[McpStatus]:
     also works. "process" tells whether the process of a Sub MCP is alive and how often it was started again; "not started" is normal
     without a job. "jobs" are its single jobs now; run_gdb also shows the Debug MCP as busy. "events" is what the Monitor MCP has noticed
     in the last 24 hours, such as a cable that was missing for a while; "stalled" in used_by means that a run makes no progress. Each user has the time since its start and, from earlier runs, the time that is
-    left. "interfaces" are the UART and JTAG of a board or an adapter, each with its ID (IF-UART-ESP32), HIL for a real one
+    left. "interfaces" are the UART and JTAG of a board or an adapter, each with its ID (IF-TA-UART-ESP32), HIL for a real one
     and MOCK for a virtual one. The jobs that wait for a device are in the order in which they get it.
     """
     return read_mcp_status()
@@ -323,13 +323,14 @@ def lock_device(
     The lock is released by unlock_device, at the timeout, or when this connection closes.
     In a terminal, reserve a device with: lnxdev-cli use <device> <command>
 
-    Give the name of a project folder, such as hello in target_projects, to reserve the project before you change it: builds and
+    An interface such as IF-TA-UART-ESP32 (see get_mcp_status) means its whole board, because its UART and JTAG disturb each other.
+    Other boards and instruments stay free. Give the name of a project folder, such as hello in target_projects, to reserve the project before you change it: builds and
     pipelines of other agents are then refused there. Give issue-<number>, such as issue-104, before you analyze a GitHub
     issue: no other agent and no test of this issue then works on it at the same time.
     """
-    if (name := lock_name(device)) != device:
+    if (name := lock_name(device)).startswith(("project/", "issue/")):
         return reserve_project(name, _agent(ctx), purpose, timeout_seconds)
-    return lock_for(device, _agent(ctx), purpose, timeout_seconds, sub_mcp=True)
+    return lock_for(name, _agent(ctx), purpose, timeout_seconds, sub_mcp=True)
 
 
 @mcp.tool()

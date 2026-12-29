@@ -67,7 +67,7 @@ The page of each server has three sections for its settings, with the values tha
 | **Settings**: Tests From GitHub Issues | `server.toml`, `[issues]` | See [GitHub and Docker Setup](../github-docker-setup.md) |
 | **Settings**: Results on This Site | `server.toml`, `[db_branch]` | See [Execution Results](index.md#setup) |
 | **Settings**: Local LLM | `server.toml`, `[local_llm]` | See [Local LLM](../tools/local-llm.md) |
-| **Settings**: GitHub MCP | `server.toml`, `[github]` | See [GitHub MCP](../tools/github-mcp.md) |
+| **Settings**: GitHub MCP | `server.toml`, `[github]` | See [GitHub MCP](../tools/sub-mcp.md#github-mcp) |
 | **Setup Target Board** | `devices.toml`, also `serial`, `openocd`, `ssh`, and `power` of a board | See [Target Board](../target-boards.md) and [Test Interfaces](../test-framework/test-interfaces.md) |
 | **Setup Equipment** | `pytest.test_equipments.<name>.toml` | See [Test Equipment](../test-framework/test-equipment.md) |
 

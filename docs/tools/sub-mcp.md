@@ -37,9 +37,7 @@ flowchart LR
         M9["Monitor MCP <br/> checks the others"]
         M12["Docker MCP <br/> images for the builds"]
         M10["CLI MCP <br/> commands, last in line"]
-    end
-    subgraph Own["A server of its own, not started by the MAIN MCP"]
-        M8["GitHub MCP, official <br/> issues, pull requests if allowed"]
+        M8["GitHub MCP, official <br/> issues, no board needed"]
     end
     subgraph Native["Linux native tools"]
         N1["make, gcc, pytest"]
@@ -77,7 +75,6 @@ flowchart LR
     class AGENT,SSH,CMD entry
     style MM fill:#f08c0011,stroke:#f08c00,stroke-width:3px
     style Sub fill:#f08c0011,stroke:#f08c00,stroke-dasharray:5 5
-    style Own fill:#f08c0011,stroke:#f08c00,stroke-width:2px
     style Native fill:#0c859911,stroke:#0c8599,stroke-dasharray:5 5
 ```
 
@@ -88,7 +85,7 @@ flowchart LR
     | **2. Inside the Main MCP** | STDIO belongs to one agent only, but all agents need the **same** status. So each agent has its own `lnxdev-agent_mcp`, and all of them ask the one `lnxdev-main_mcp` through a local Unix socket |
     | **3. Main MCP to the Sub MCP** | The Main MCP starts the Sub MCP and gives it the job, if the device is free |
 
-    The agent never talks to a Sub MCP directly. Only the **GitHub MCP** is a server of its own, `lnxdev-github-mcp`, because it needs no device of this server.
+    The agent never talks to a Sub MCP directly. The only exception is the **GitHub MCP**, `lnxdev-github-mcp`: it needs no device of this server.
 
 !!! info "Git MCP and GitHub MCP are two different things"
     | | Works on | Does | Started by | Today |
@@ -98,7 +95,7 @@ flowchart LR
 
     The GitHub MCP works **without the Main MCP**, because it uses no board. An issue is only a **request**: `lnxdev-mcp-issues` brings it to the Main MCP, which registers it and gives the board, see [GitHub Issue-driven Workflow](github-issue-driven-workflow.md).
 
-    More in [Git MCP](#git-mcp) and [GitHub MCP](github-mcp.md).
+    More in [Git MCP](#git-mcp) and [GitHub MCP](#github-mcp).
 
 !!! info "The Monitor MCP is a Sub MCP too"
     It is one of the Slaves of the Main MCP, but does no jobs, so it has no Linux tools of its own: it **checks the other Sub MCPs**. The Main MCP starts it together with itself, see [Monitor MCP](monitor.md#monitor-mcp).
@@ -126,17 +123,16 @@ flowchart LR
 |---|---|---|---|
 | [Build MCP](#build-mcp) | CI | Yes | Yes |
 | **[Target Board MCP](#target-board-mcp)** | CD, CT, logs | Yes | Yes, one for each board |
-| **[Docker MCP](docker-mcp.md)** | Images that build the projects | Yes, and it reports by itself | Yes, with the builds and what they need |
+| **[Docker MCP](#docker-mcp)** | Images that build the projects | Yes, and it reports by itself | Yes, with the builds and what they need |
 | [Debug MCP](#debug-mcp) | GDB, registers, crash dump | Yes | Yes |
 | [Profiling MCP](#profiling-mcp) | CPU, memory, packets | Yes | Yes |
 | [Equipment MCP](#equipment-mcp) | Instruments | Yes | Yes, one for each instrument |
 | **[Patch MCP](#patch-mcp)** | Bugs, patches, and the changes in a build | Yes | No: it uses no device |
 | [Git MCP](#git-mcp) | A helper: commit and push | None: it does not exist, and the command `git` does it | No |
-| Local LLM MCP, see [Local LLM](local-llm.md) | Connects the local LLM | Yes | Yes |
-| [Monitor MCP](monitor.md#monitor-mcp) | Checks the other Sub MCPs, cables, and runs | Works by itself; no tools | Yes, with its events |
-| [CLI MCP](device-locks.md#commands-come-last) | Commands in a terminal, last in line | None: the commands use it | Yes, with the running and waiting commands |
-
-The [GitHub MCP](github-mcp.md) is not in this table, because it is no Sub MCP: the agent uses it directly, not through the Main MCP.
+| [Local LLM MCP](#local-llm-mcp) | Connects the local LLM | Yes | Yes |
+| [Monitor MCP](#monitor-mcp) | Checks the other Sub MCPs, cables, and runs | Works by itself; no tools | Yes, with its events |
+| [CLI MCP](#cli-mcp) | Commands in a terminal, last in line | None: the commands use it | Yes, with the running and waiting commands |
+| [GitHub MCP](#github-mcp) | Issues | Yes, its own | No: the agent uses it directly |
 
 !!! info "Processes of their own"
     The **Build MCP**, the **Profiling MCP**, the **Local LLM MCP**, and the **Target Board MCPs** and **Equipment MCPs**, one for each reserved board or instrument, are processes of their own, which the Main MCP starts. Each one starts with its first job. The **Monitor MCP** and the **Docker MCP** always run. The process of a board also does its debug and firmware profiling jobs.
@@ -147,6 +143,18 @@ The [GitHub MCP](github-mcp.md) is not in this table, because it is no Sub MCP: 
 The [Main MCP must know the status of every Sub MCP](main-mcp.md#the-main-mcp-knows-every-sub-mcp). `get_mcp_status` shows it, see [MCP Overview](overview.md#list-of-mcp-tools):
 
 --8<-- "README.md:sub-mcp-status"
+
+**What the Sub MCPs report, and what the Main MCP decides with it:**
+
+| Report | Example | Used for |
+|---|---|---|
+| **Status** | `idle`, `pipeline`, `busy`, `error` | Is the area free? |
+| **`RUN_ID` in use** | `20260115-100000-PL-ESP32` | Which job uses it, and how long it still takes |
+| **`IF_ID` in use**, HIL and MOCK apart | `IF-TA-UART-ESP32-0403:6010`, `IF-EQ-USB-digilent-0403:6014`, `IF-MO-UART-Sim-1` | **What does not overlap runs in parallel** |
+| **What has died** | A USB channel is gone, Docker is stopped | The real cause of a failure, and no job starts that needs it |
+| What waits | The line of each device | Who comes next |
+
+How the IDs are built: [Interfaces](device-locks.md#interfaces).
 
 #### Rules
 
@@ -686,13 +694,282 @@ Everything about changes of the **source of the target board**: what is wrong, h
 
 It uses the command `git`, and has no process of its own: it needs no device, and only reads and writes records in `result/` and in `target_projects/patch/`. In a terminal, `lnxdev-cli patch` is its command.
 
+### Docker MCP
+
+The **images** that build the projects. It always runs, and reports to the Main MCP by itself.
+
+```mermaid
+---
+config:
+  layout: elk
+  flowchart:
+    curve: step
+---
+flowchart LR
+    Q["MAIN MCP"] --> M["DOCKER MCP"]
+    subgraph Do["Does"]
+        D0["Images and versions"]
+        D1["Running containers <br/> and builds"]
+        D2["CPU, memory, disk"]
+    end
+    subgraph With["Linux native tools"]
+        N0["Dockerfile.target.* <br/> Dockerfile.host.*"]
+        N1["docker"]
+    end
+    O["Report to the <br/> MAIN MCP"]
+    M --> D0 & D1 & D2
+    D0 --> N0 & N1
+    D1 & D2 --> N1
+    N0 & N1 --> O
+
+    classDef entry fill:#1c7ed633,stroke:#1c7ed6,stroke-width:2px
+    classDef out fill:#2f9e4433,stroke:#2f9e44,stroke-width:2px
+    classDef focus fill:#f08c0066,stroke:#f08c00,stroke-width:4px,font-weight:bold
+    classDef mcp fill:#f08c0033,stroke:#f08c00,stroke-width:2px
+    classDef native fill:#0c859933,stroke:#0c8599,stroke-width:2px
+    class Q entry
+    class M focus
+    class D0,D1,D2 mcp
+    class N0,N1 native
+    class O out
+    style Do fill:#f08c0011,stroke:#f08c00,stroke-dasharray:5 5
+    style With fill:#0c859911,stroke:#0c8599,stroke-dasharray:5 5
+```
+
+| | |
+|---|---|
+| **Tools** | `get_docker_status`, `use_docker_image` |
+| **In a terminal** | `lnxdev-cli docker` |
+| **When Docker stops** | It says so, with two ways to go on: start Docker, or use the installed tools |
+
+More in [Docker MCP](docker-mcp.md).
+
+### Local LLM MCP
+
+The connection to the **local LLM**, which does the easy work: it runs jobs, sorts failures, and writes summaries.
+
+```mermaid
+---
+config:
+  layout: elk
+  flowchart:
+    curve: step
+---
+flowchart LR
+    Q["MAIN MCP"] --> M["LOCAL LLM MCP"]
+    subgraph Do["Does"]
+        D0["Queue <br/> FIFO or priority"]
+        D1["Summaries, drafts"]
+        D2["Status, reports"]
+    end
+    subgraph With["Linux native tools"]
+        N0["ollama"]
+    end
+    O["Local LLM"]
+    M --> D0 & D1 & D2
+    D0 & D1 & D2 --> N0
+    N0 --> O
+
+    classDef entry fill:#1c7ed633,stroke:#1c7ed6,stroke-width:2px
+    classDef out fill:#1c7ed633,stroke:#1c7ed6,stroke-width:2px
+    classDef focus fill:#f08c0066,stroke:#f08c00,stroke-width:4px,font-weight:bold
+    classDef mcp fill:#f08c0033,stroke:#f08c00,stroke-width:2px
+    classDef native fill:#0c859933,stroke:#0c8599,stroke-width:2px
+    class Q entry
+    class M focus
+    class D0,D1,D2 mcp
+    class N0 native
+    class O out
+    style Do fill:#f08c0011,stroke:#f08c00,stroke-dasharray:5 5
+    style With fill:#0c859911,stroke:#0c8599,stroke-dasharray:5 5
+```
+
+| | Tools |
+|---|---|
+| **Hand over work** | `delegate_work`, `collect_logs`, `ask_local_llm` |
+| **Read the answer** | `get_delegated_work`, `get_local_llm_report`, `get_local_llm_result` |
+
+More in [Local LLM](local-llm.md).
+
+### Monitor MCP
+
+It **checks the other Sub MCPs** all the time, and finds what has died. It always runs, and has no tools for the agent.
+
+```mermaid
+---
+config:
+  layout: elk
+  flowchart:
+    curve: step
+---
+flowchart LR
+    Q["MAIN MCP"] --> M["MONITOR MCP"]
+    subgraph Do["Does"]
+        D0["Sub MCPs alive?"]
+        D1["USB channels <br/> and cables"]
+        D2["Runs without <br/> progress"]
+    end
+    subgraph With["Linux native tools"]
+        N0["/proc"]
+        N1["/sys"]
+    end
+    O["Events for the <br/> MAIN MCP"]
+    M --> D0 & D1 & D2
+    D0 & D2 --> N0
+    D1 --> N1
+    N0 & N1 --> O
+
+    classDef entry fill:#1c7ed633,stroke:#1c7ed6,stroke-width:2px
+    classDef out fill:#2f9e4433,stroke:#2f9e44,stroke-width:2px
+    classDef focus fill:#f08c0066,stroke:#f08c00,stroke-width:4px,font-weight:bold
+    classDef mcp fill:#f08c0033,stroke:#f08c00,stroke-width:2px
+    classDef native fill:#0c859933,stroke:#0c8599,stroke-width:2px
+    class Q entry
+    class M focus
+    class D0,D1,D2 mcp
+    class N0,N1 native
+    class O out
+    style Do fill:#f08c0011,stroke:#f08c00,stroke-dasharray:5 5
+    style With fill:#0c859911,stroke:#0c8599,stroke-dasharray:5 5
+```
+
+| It finds | Shown as |
+|---|---|
+| **A USB channel that is gone** | An event with its [`IF_ID`](device-locks.md#interfaces) and its place |
+| A Sub MCP without a sign of life | `error`, and the Main MCP starts it again |
+| A run without progress | `stalled` |
+
+Read all of it with `get_mcp_status`. More in [Monitor MCP](monitor.md#monitor-mcp).
+
+### CLI MCP
+
+The **commands of people and cron**. They come last in line: an agent and a GitHub issue go first.
+
+```mermaid
+---
+config:
+  layout: elk
+  flowchart:
+    curve: step
+---
+flowchart LR
+    Q["Command <br/> in a terminal"] --> M["CLI MCP"]
+    subgraph Do["Does"]
+        D0["Register the job"]
+        D1["Wait in the line"]
+        D2["Give way"]
+    end
+    subgraph With["Linux native tools"]
+        N0["lnxdev-cli"]
+    end
+    O["MAIN MCP"]
+    M --> D0 & D1 & D2
+    D0 & D1 & D2 --> N0
+    N0 --> O
+
+    classDef entry fill:#1c7ed633,stroke:#1c7ed6,stroke-width:2px
+    classDef out fill:#2f9e4433,stroke:#2f9e44,stroke-width:2px
+    classDef focus fill:#f08c0066,stroke:#f08c00,stroke-width:4px,font-weight:bold
+    classDef mcp fill:#f08c0033,stroke:#f08c00,stroke-width:2px
+    classDef native fill:#0c859933,stroke:#0c8599,stroke-width:2px
+    class Q entry
+    class M focus
+    class D0,D1,D2 mcp
+    class N0 native
+    class O out
+    style Do fill:#f08c0011,stroke:#f08c00,stroke-dasharray:5 5
+    style With fill:#0c859911,stroke:#0c8599,stroke-dasharray:5 5
+```
+
+| Command | What it does |
+|---|---|
+| `lnxdev-cli run` | Runs a pipeline |
+| `lnxdev-cli use` | Uses a board for one command |
+| `lnxdev-cli status` | Shows who uses what |
+
+More in [Commands Come Last](device-locks.md#commands-come-last).
+
+### GitHub MCP
+
+**Issues** on GitHub, with the [official GitHub MCP](https://github.com/github/github-mcp-server). It is the only Sub MCP that the agent uses **directly**, because it needs no board.
+
+```mermaid
+---
+config:
+  layout: elk
+  flowchart:
+    curve: step
+---
+flowchart LR
+    AG["AI Agent"] ==> SSH["SSH <br/> to the server"]
+    SSH ==>|STDIO| GH["GITHUB MCP <br/> lnxdev-github-mcp"]
+    subgraph MM["MAIN MCP"]
+        LD["lnxdev-agent_mcp"] -->|local socket| MAIN["lnxdev-main_mcp"]
+    end
+    SSH -->|STDIO| LD
+    MAIN --> SUB["Other Sub MCPs <br/> boards, builds"]
+    RUN["lnxdev-mcp-issues <br/> tests from issues"] ==>|STDIO| GH
+    RUN -->|request, <br/> local socket| MAIN
+    GH -->|HTTPS| WEB["GitHub issues"]
+
+    classDef entry fill:#1c7ed633,stroke:#1c7ed6,stroke-width:2px
+    classDef result fill:#2f9e4433,stroke:#2f9e44,stroke-width:2px
+    classDef focus fill:#f08c0066,stroke:#f08c00,stroke-width:4px,font-weight:bold
+    classDef mcp fill:#f08c0033,stroke:#f08c00,stroke-width:2px
+    class AG,SSH,RUN entry
+    class GH focus
+    class LD,MAIN,SUB mcp
+    class WEB result
+    style MM fill:#f08c0011,stroke:#f08c00,stroke-width:3px
+```
+
+| Connection of the agent, through SSH with STDIO | For |
+|---|---|
+| **To the GitHub MCP**, `lnxdev-github-mcp` | Issues; pull requests only if you allow them. No board is used, so there is nothing to lock |
+| To the Main MCP, `lnxdev-agent_mcp` | Boards, instruments, and builds |
+
+An issue that starts a test goes through the program `lnxdev-mcp-issues` to the Main MCP as a **request**, see [GitHub Issue-driven Workflow](github-issue-driven-workflow.md).
+
+#### GitHub MCP Setup
+
+<br/>
+
+| Step | Command |
+|---|---|
+| **1. Install it** into `mcp/tools/` | `~/.local/bin/lnxdev-github-mcp install` |
+| 2. Save a token, if tests start from issues | See [GitHub Token](../github-docker-setup.md#github-token) |
+| 3. Connect an agent | On your PC, with one of the commands below |
+
+=== "Claude Code"
+
+    ```bash
+    claude mcp add github -- ssh -T dev-server .local/bin/lnxdev-github-mcp
+    ```
+
+=== "Codex"
+
+    ```bash
+    codex mcp add github -- ssh -T dev-server .local/bin/lnxdev-github-mcp
+    ```
+
+`dev-server` is the [name of your server](../linux-server-setup.md#the-name-dev-server). What the parts mean is in [AI Agent Setup](../ai-agent-setup.md#what-the-entry-means).
+
+Without a [token](../github-docker-setup.md#github-token), an agent can still use it: GitHub then asks you to log in with the browser, again after each start.
+
+**Pull requests are off.** Turn them on in `server.toml` only if you want them; the token then also needs **Pull requests: Read and write**:
+
+```toml
+[github]
+toolsets = ["issues", "pull_requests"]
+```
+
 ### Git MCP
 
-A **helper**, which is added only if it is needed. The [GitHub MCP](github-mcp.md) and the command `git` already do the work:
+A **helper**, which is added only if it is needed. The [GitHub MCP](#github-mcp) and the command `git` already do the work:
 
 | | Works on | Does | Today |
 |---|---|---|---|
-| **[GitHub MCP](github-mcp.md)** | The website GitHub | Issues, and pull requests if allowed | **Yes**, the official one |
+| **[GitHub MCP](#github-mcp)** | The website GitHub | Issues, and pull requests if allowed | **Yes**, the official one |
 | **`git`**, a command | Your folder on the server | Commit, push, branches | **Yes**: the AI agent, or the local LLM with `delegate_work` |
 | Git MCP | Your folder on the server | The same as `git`, as MCP tools | Only if needed |
 

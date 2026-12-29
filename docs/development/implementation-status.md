@@ -29,7 +29,7 @@
 | [Local LLM](../tools/local-llm.md) | Works | Ollama on the server |
 | [Recommend a model](../tools/local-llm.md#which-model) of Ollama for the graphics card: `lnxdev-cli model` | Works | **Real** graphics card with 6 GB, four models. Its memory is read in WSL since the driver 621.47 |
 | [Check and fix the GPU](../tools/local-llm.md#check-local-llm) of the local LLM: `lnxdev-cli model --check`, `--fix`, and the Monitor MCP | Works | `--check` with a **real** RTX 2060. `--fix` only with imitated commands |
-| [GitHub MCP](../tools/github-mcp.md), and [tests from issues](../tools/github-issue-driven-workflow.md) | Works | **Real** boards. Real requests have passed, and some have failed and got `test:failed`, such as 1 of 10 runs of `CT-SNIFFER-002`. The full report on the server then had the summary of the local LLM (`BG-ESP32-001`) |
+| [GitHub MCP](../tools/sub-mcp.md#github-mcp), and [tests from issues](../tools/github-issue-driven-workflow.md) | Works | **Real** boards. Real requests have passed, and some have failed and got `test:failed`, such as 1 of 10 runs of `CT-SNIFFER-002`. The full report on the server then had the summary of the local LLM (`BG-ESP32-001`) |
 | An issue that is [kept by the Main MCP](../tools/github-issue-driven-workflow.md): interrupted runs, no internet | Works | An imitated GitHub |
 
 ## CI, CD, and CT

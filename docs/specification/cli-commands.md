@@ -94,7 +94,7 @@ You do not type them:
 |---|---|---|
 | **[`lnxdev-main_mcp serve`](../tools/main-mcp.md)** | Main MCP | `systemd` |
 | **[`lnxdev-agent_mcp`](../ai-agent-setup.md#connect-an-agent)** | Connection of one AI agent | The AI agent |
-| [`lnxdev-github-mcp`](../tools/github-mcp.md) | [GitHub MCP](../tools/github-mcp.md) | The AI agent |
+| [`lnxdev-github-mcp`](../tools/sub-mcp.md#github-mcp) | [GitHub MCP](../tools/sub-mcp.md#github-mcp) | The AI agent |
 | [`lnxdev-mcp-issues`](../tools/github-issue-driven-workflow.md) | [Tests from GitHub issues](../tools/github-issue-driven-workflow.md). By hand: `lnxdev-cli issues` | cron |
 | [`lnxdev-pytest`](../pytest-framework.md) | Pytest of the installed server | A step of a pipeline |
 

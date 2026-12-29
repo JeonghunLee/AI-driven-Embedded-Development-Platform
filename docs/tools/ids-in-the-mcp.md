@@ -20,15 +20,16 @@ flowchart LR
     end
     SSH -->|STDIO| S
     M --> BU["Build MCP <br/> CI_ID"]
-    M --> TB["Target Board MCP <br/> BOARD_ID, CT_ID, DV_ID"]
+    M --> TB["Target Board MCP <br/> BOARD_ID, IF_ID, <br/> CT_ID, DV_ID"]
     M --> PR["Pipeline Runner <br/> PIPELINE_ID, CI_ID, CD_ID"]
     M --> PA["Patch MCP <br/> BUG_ID, PATCH_ID, CI_ID"]
-    M --> DE["Debug, Profiling MCP <br/> BOARD_ID"]
-    M --> EQ["Equipment MCP <br/> no ID, the name of the instrument"]
+    M --> DE["Debug MCP, Profiling MCP <br/> BOARD_ID"]
+    M --> DO["Docker MCP <br/> RUN_ID of each container"]
+    M --> MO["Monitor MCP <br/> RUN_ID, IF_ID"]
+    M --> CL["CLI MCP <br/> PIPELINE_ID, RUN_ID"]
+    M --> EQ["Equipment MCP <br/> name of the instrument, IF_ID"]
     M --> LL["Local LLM MCP <br/> PIPELINE_ID, CI_ID, CD_ID"]
-    subgraph Own["WITHOUT THE MAIN MCP"]
-        G["GitHub MCP <br/> ISSUE_ID"]
-    end
+    G["GitHub MCP <br/> ISSUE_ID, no board needed"]
     SSH -->|STDIO| G
     I["lnxdev-mcp-issues <br/> program, started by cron"] -->|reads and answers <br/> ISSUE_ID| G
     I -->|request| M
@@ -37,10 +38,9 @@ flowchart LR
     classDef mcp fill:#7048e833,stroke:#7048e8,stroke-width:2px
     classDef focus fill:#f08c0066,stroke:#f08c00,stroke-width:4px,font-weight:bold
     class A,SSH,S,I entry
-    class BU,TB,PR,PA,DE,EQ,LL,G mcp
+    class BU,TB,PR,PA,DE,DO,MO,CL,EQ,LL,G mcp
     class M focus
     style MM fill:#f08c0011,stroke:#f08c00,stroke-width:3px
-    style Own fill:#7048e811,stroke:#7048e8,stroke-dasharray:5 5
 ```
 
 !!! info "What the picture shows"
