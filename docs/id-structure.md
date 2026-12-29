@@ -128,44 +128,48 @@ config:
 ---
 flowchart TB
     R["RUN_ID <br/> one start: when, and what"]
-    R ==> P["PIPELINE_ID <br/> what ran"]
-    R ==> B["BOARD_ID <br/> the whole board"]
-    P --> CI["CI_ID <br/> build"]
-    P --> CD["CD_ID <br/> flash"]
-    P --> CT["CT_ID <br/> test of the board"]
-    B --> H["HW_ID <br/> one design in it: PCB, <br/> module, FPGA logic"]
-    H --> E["DV_ID: DV-ERC- <br/> circuit diagram"]
-    H --> D["DV_ID: DV-DRC- <br/> layout"]
-    H --> S["DV_ID: DV-SIM- <br/> simulation"]
-    H --> L["DV_ID: DV-RTL- <br/> FPGA logic"]
+    subgraph WHAT["WHAT RAN"]
+        P["PIPELINE_ID, PL- <br/> all steps"]
+        CI["CI_ID, CI- <br/> build"]
+        CD["CD_ID, CD- <br/> flash"]
+        CT["CT_ID, CT- <br/> test of the board"]
+    end
+    subgraph ON["ON WHAT"]
+        B["BOARD_ID, BD- <br/> the whole board"]
+        H["HW_ID, HW- <br/> one design in it: PCB, <br/> module, FPGA logic"]
+        D["DV_ID, DV- <br/> check of this design: <br/> rules, simulation"]
+        B --> H --> D
+    end
+    R ==> P & CI & CD & CT & B
 
     classDef focus fill:#f08c0066,stroke:#f08c00,stroke-width:4px,font-weight:bold
     classDef build fill:#7048e833,stroke:#7048e8,stroke-width:2px
     classDef entry fill:#1c7ed633,stroke:#1c7ed6,stroke-width:2px
-    classDef result fill:#2f9e4433,stroke:#2f9e44,stroke-width:2px
     class R focus
     class P,CI,CD,CT build
-    class B,H entry
-    class E,D,S,L result
+    class B,H,D entry
+    style WHAT fill:#7048e811,stroke:#7048e8,stroke-dasharray:5 5
+    style ON fill:#1c7ed611,stroke:#1c7ed6,stroke-dasharray:5 5
 ```
 
-On the left is **what ran**, on the right **on what**. Two examples:
+A `CI_ID`, a `CD_ID`, and a `CT_ID` run alone, or as steps of a pipeline. A run has only the IDs that it needs:
 
 ```text
-RUN_ID  20260115-100000-PL-ESP32-Full     a pipeline on a real board
-├── PIPELINE_ID  PL-ESP32-Full
-│   ├── CI_ID  CI-ESP32-001               build
-│   ├── CD_ID  CD-ESP32-001               flash
-│   └── CT_ID  CT-UART-002                test of the board
-└── BOARD_ID  BD-ESP32
-
-RUN_ID  20260115-110000-HW-PCB-FILTER-001 only the checks of a design
-└── BOARD_ID  BD-Filter                   the whole board
-    └── HW_ID  HW-PCB-FILTER-001          one design in it, version 001
-        ├── DV_ID  DV-ERC-001             check of its circuit diagram
-        ├── DV_ID  DV-DRC-001             check of its layout
-        └── DV_ID  DV-SIM-001             simulation of its circuit
+RUN_ID
+├── PIPELINE_ID   PL-ESP32-Full           all steps in a fixed order; only if a pipeline was started
+├── CI_ID         CI-ESP32-001            build
+├── CD_ID         CD-ESP32-001            flash
+├── CT_ID         CT-UART-002             test of the board
+└── BOARD_ID      BD-ESP32                the whole board
+    └── HW_ID     HW-PCB-ESP32-001        one design in it, with its version
+        └── DV_ID DV-DRC-001              check of this design: circuit diagram, layout, simulation, FPGA logic
 ```
+
+| Example of a `RUN_ID` | Its IDs |
+|---|---|
+| `20260115-100000-PL-ESP32-Full` | `PL-ESP32-Full`, `CI-ESP32-001`, `CD-ESP32-001`, `CT-UART-002`, `BD-ESP32` |
+| `20260115-103000-CT-UART-001` | `CT-UART-001`, and the board |
+| `20260115-110000-HW-PCB-FILTER-001` | `BD-Filter`, `HW-PCB-FILTER-001`, and all its checks: `DV-ERC-001`, `DV-DRC-001`, `DV-SIM-001`, ... |
 
 !!! note "The folders are sorted by board"
     On the disk, the folder of a `RUN_ID` is in the folder of its board or design: `result/<BOARD_ID>/<RUN_ID>/`, see [Folders](#folders). So all runs of one board are in one place.
