@@ -1,0 +1,117 @@
+CT-ESP32-002, hil: PASS after 5.319 s, ended 2026-12-30 06:17:33
+What it checks: The radio of the ESP32 receives Wi-Fi networks, without joining one or showing its name
+Board: BD-ESP32
+Interfaces: USB-UART
+Tools: Backtrace
+Fixture: FIXTURE-020
+
+--- Steps of the test ---
+PASS The radio starts
+PASS At least one network is received
+
+--- Values ---
+networks = 8
+strongest_dbm = -43
+
+--- What happened, in seconds since the start of the test ---
+    0.001 s  HILBoardUART.connect() (9.1 ms)
+    0.010 s  Backtrace.connect() (27.9 ms)
+    0.038 s  HILBoardUART.restart() (576.4 ms)
+    0.038 s  serial port: DTR off
+    0.139 s  serial port: DTR on
+    0.615 s  HILBoardUART.test('wifi', 11 bytes 'wifi error=', 20) -> 1579 bytes '\nI (503) wifi:wifi driver task: 3ffc28f8, prio:23, stack:6656, c'... (5319.1 ms)
+    5.934 s  step: PASS The radio starts
+    5.934 s  step: PASS At least one network is received
+    5.935 s  Backtrace.disconnect() (0.0 ms)
+    5.935 s  HILBoardUART.disconnect() (2.8 ms)
+
+--- Serial log: TX was sent to the board, RX came from it ---
+    0.142 s  RX  ets Jun  8 2016 00:22:57
+    0.144 s  RX
+    0.144 s  RX  rst:0x1 (POWERON_RESET),boot:0x13 (SPI_FAST_FLASH_BOOT)
+    0.150 s  RX  configsip: 0, SPIWP:0xee
+    0.152 s  RX  clk_drv:0x00,q_drv:0x00,d_drv:0x00,cs0_drv:0x00,hd_drv:0x00,wp_drv:0x00
+    0.158 s  RX  mode:DIO, clock div:2
+    0.160 s  RX  load:0x3fff0040,len:6100
+    0.162 s  RX  load:0x40078000,len:15764
+    0.164 s  RX  load:0x40080400,len:3944
+    0.166 s  RX  entry 0x4008063c
+    0.170 s  RX  I (27) boot: ESP-IDF v6.1.1 2nd stage bootloader
+    0.174 s  RX  I (27) boot: compile time Dec 29 2026 17:15:59
+    0.178 s  RX  I (28) boot: chip revision: v1.0
+    0.182 s  RX  I (28) boot.esp32: SPI Speed      : 40MHz
+    0.186 s  RX  I (32) boot.esp32: SPI Mode       : DIO
+    0.188 s  RX  I (36) boot.esp32: SPI Flash Size : 4MB
+    0.192 s  RX  I (39) boot: Partition Table:
+    0.194 s  RX  I (42) boot: ## Label            Usage          Type ST Offset   Length
+    0.202 s  RX  I (48) boot:  0 nvs              WiFi data        01 02 00009000 00006000
+    0.208 s  RX  I (55) boot:  1 phy_init         RF data          01 01 0000f000 00001000
+    0.214 s  RX  I (61) boot:  2 factory          factory app      00 00 00010000 00177000
+    0.221 s  RX  I (68) esp_image: segment 0: paddr=00010020 vaddr=3f400020 size=1a078h (106616) map
+    0.256 s  RX  I (113) esp_image: segment 1: paddr=0002a0a0 vaddr=3ffb0000 size=04918h ( 18712) load
+    0.263 s  RX  I (121) esp_image: segment 2: paddr=0002e9c0 vaddr=40080000 size=01658h (  5720) load
+    0.270 s  RX  I (124) esp_image: segment 3: paddr=00030020 vaddr=400d0020 size=7cfb8h (511928) map
+    0.450 s  RX  I (307) esp_image: segment 4: paddr=000acfe0 vaddr=40081658 size=173dch ( 95196) load
+    0.488 s  RX  I (347) esp_image: segment 5: paddr=000c43c4 vaddr=50000000 size=00028h (    40) load
+    0.502 s  RX  I (359) boot: Loaded app from partition at offset 0x10000
+    0.508 s  RX  I (365) cpu_start: Multicore app
+    0.516 s  RX  I (373) cpu_start: GPIO 3 and 1 are used as console UART I/O pins
+    0.522 s  RX  I (374) cpu_start: Pro cpu start user code
+    0.524 s  RX  I (374) cpu_start: cpu freq: 160000000 Hz
+    0.528 s  RX  I (376) app_init: Application information:
+    0.533 s  RX  I (379) app_init: Project name:     esp32_test
+    0.537 s  RX  I (384) app_init: App version:      1
+    0.540 s  RX  I (387) app_init: Compile time:     Dec 29 2026 17:16:21
+    0.546 s  RX  I (392) app_init: ELF file SHA256:  9941ed44d...
+    0.550 s  RX  I (396) app_init: ESP-IDF:          v6.1.1
+    0.554 s  RX  I (400) efuse_init: Min chip rev:     v0.0
+    0.558 s  RX  I (404) efuse_init: Max chip rev:     v3.99
+    0.563 s  RX  I (408) efuse_init: Chip rev:         v1.0
+    0.565 s  RX  I (412) heap_init: Initializing. RAM available for dynamic allocation:
+    0.572 s  RX  I (418) heap_init: At 3FFAE6E0 len 00001920 (6 KiB): DRAM
+    0.577 s  RX  I (423) heap_init: At 3FFB94F8 len 00026B08 (154 KiB): DRAM
+    0.582 s  RX  I (428) heap_init: At 3FFE0440 len 00003AE0 (14 KiB): D/IRAM
+    0.587 s  RX  I (434) heap_init: At 3FFE4350 len 0001BCB0 (111 KiB): D/IRAM
+    0.593 s  RX  I (439) heap_init: At 40098A34 len 000075CC (29 KiB): IRAM
+    0.598 s  RX  I (446) spi_flash: detected chip: generic
+    0.602 s  RX  I (448) spi_flash: flash io: dio
+    0.604 s  RX  I (453) main_task: Started on CPU0
+    0.608 s  RX  I (453) main_task: Calling app_main()
+    0.611 s  RX  reset reason=1
+    0.613 s  RX  boot
+    0.613 s  RX  tick 1
+    0.615 s  TX  !test wifi
+    0.636 s  RX  !test wifi
+    0.646 s  RX  I (503) wifi:wifi driver task: 3ffc28f8, prio:23, stack:6656, core=0
+    0.652 s  RX  I (503) wifi:wifi firmware version: 5bb751d
+    0.656 s  RX  I (503) wifi:wifi certification version: v7.0
+    0.660 s  RX  I (503) wifi:config NVS flash: disabled
+    0.664 s  RX  I (503) wifi:config nano formatting: disabled
+    0.668 s  RX  I (513) wifi:Init data frame dynamic rx buffer num: 32
+    0.673 s  RX  I (513) wifi:Init static rx mgmt buffer num: 5
+    0.677 s  RX  I (523) wifi:Init management short buffer num: 32
+    0.680 s  RX  I (523) wifi:Init dynamic tx buffer num: 32
+    0.685 s  RX  I (523) wifi:Init static rx buffer size: 1600
+    0.689 s  RX  I (533) wifi:Init static rx buffer num: 10
+    0.693 s  RX  I (533) wifi:Init dynamic rx buffer num: 32
+    0.697 s  RX  I (543) wifi_init: rx ba win: 6
+    0.700 s  RX  I (543) wifi_init: accept mbox: 6
+    0.702 s  RX  I (543) wifi_init: tcpip mbox: 32
+    0.706 s  RX  I (543) wifi_init: udp mbox: 6
+    0.708 s  RX  I (553) wifi_init: tcp mbox: 6
+    0.710 s  RX  I (553) wifi_init: tcp tx win: 5760
+    0.714 s  RX  I (553) wifi_init: tcp rx win: 5760
+    0.718 s  RX  I (563) wifi_init: tcp mss: 1440
+    0.720 s  RX  I (563) wifi_init: WiFi IRAM OP enabled
+    0.724 s  RX  I (563) wifi_init: WiFi RX IRAM OP enabled
+    0.728 s  RX  I (573) phy_init: phy_version 4863,a3a4459,Oct 28 2025,14:30:06
+    0.734 s  RX  E (573) phy_init: esp_phy_load_cal_data_from_nvs: NVS has not been initialized. Call nvs_flash_init before starting WiFi/BT.
+    0.744 s  RX  W (583) phy_init: failed to load RF calibration data (0x1101), falling back to full calibration
+    0.814 s  RX  I (663) phy_init: Saving new calibration data due to checksum failure or outdated calibration data, mode(2)
+    0.822 s  RX  I (673) wifi:mode : sta (<mac>)
+    0.826 s  RX  I (673) wifi:enable tsf
+    5.920 s  RX  I (5773) wifi:flush txq
+    5.922 s  RX  I (5773) wifi:stop sw txq
+    5.924 s  RX  I (5773) wifi:lmac stop hw txq
+    5.926 s  RX  I (5773) wifi:Deinit lldesc rx mblock:10
+    5.930 s  RX  wifi error=0 networks=8 strongest=-43
