@@ -2,8 +2,32 @@
 
 This branch belongs to Server-JH: only this server writes here. Do not merge, edit, or delete this branch.
 
+## Server Settings
+
+The settings of Server-JH, without private values. After a new installation, `lnxdev-cli config --restore Server-JH` brings them back.
+
+| File | What |
+|---|---|
+| [BD-ESP32.cfg](docs/tests/Server-JH/settings/BD-ESP32.cfg) | OpenOCD, for a board |
+| [devices.toml](docs/tests/Server-JH/settings/devices.toml) | Boards |
+| [pytest.test_equipments.digilent.toml](docs/tests/Server-JH/settings/pytest.test_equipments.digilent.toml) | Instruments |
+| [pytest.test_equipments.ftdi.toml](docs/tests/Server-JH/settings/pytest.test_equipments.ftdi.toml) | Instruments |
+| [pytest.test_equipments.power_supply.toml](docs/tests/Server-JH/settings/pytest.test_equipments.power_supply.toml) | Instruments |
+| [pytest.test_equipments.saleae.toml](docs/tests/Server-JH/settings/pytest.test_equipments.saleae.toml) | Instruments |
+| [pytest.test_equipments.wifi_sniffer.toml](docs/tests/Server-JH/settings/pytest.test_equipments.wifi_sniffer.toml) | Instruments |
+| [server.toml](docs/tests/Server-JH/settings/server.toml) | The server itself: folders, local LLM, issues, DB Branch |
+
+The versions before. Only the files of `mcp/configs` are kept, because the pipelines follow the target:
+
+| Version | Used until | Take it |
+|---|---|---|
+| 2 | [20261229-161156](docs/tests/Server-JH/settings-history/20261229-161156) | `lnxdev-cli config --restore Server-JH --version 2 --write` |
+
+## Results
+
 | Job | Server | CT_ID or DV_ID | Test Pipeline | Board | Result | Failed runs |
 |---|---|---|---|---|---|---|
+| [20261229-161107-PL-ESP32-Full](docs/tests/Server-JH/20261229-161107-PL-ESP32-Full.md) | Server-JH | - | PL-ESP32-Full | HIL BD-ESP32 | **passed** | 0 of 1 |
 | [20261229-155253-PL-hello](docs/tests/Server-JH/20261229-155253-PL-hello.md) | Server-JH | - | PL-hello | MOCK BD-Sim-1 | **passed** | 0 of 1 |
 | [20261229-111209-board-test](docs/tests/Server-JH/20261229-111209-board-test.md) | Server-JH | CT-DIGILENT-030 | - | HIL digilent | **passed** | 0 of 1 |
 | [20261229-111006-board-test](docs/tests/Server-JH/20261229-111006-board-test.md) | Server-JH | CT-FIFO-001 | - | MOCK | **passed** | 0 of 10 |
@@ -103,6 +127,5 @@ This branch belongs to Server-JH: only this server writes here. Do not merge, ed
 | [20261228-072323-PL-ESP32-Check](docs/tests/Server-JH/20261228-072323-PL-ESP32-Check.md) | Server-JH | - | PL-ESP32-Check | HIL BD-ESP32 | **passed** | 0 of 3 |
 | [20261228-072312-CD-ESP32-001](docs/tests/Server-JH/20261228-072312-CD-ESP32-001.md) | Server-JH | - | CD-ESP32-001 | HIL BD-ESP32 | **passed** | 0 of 1 |
 | [20261228-072256-CI-ESP32-001](docs/tests/Server-JH/20261228-072256-CI-ESP32-001.md) | Server-JH | - | CI-ESP32-001 | no board | **passed** | 0 of 1 |
-| [20261228-072220-PL-ESP32](docs/tests/Server-JH/20261228-072220-PL-ESP32.md) | Server-JH | - | PL-ESP32 | HIL BD-ESP32 | **passed** | 0 of 1 |
 
-The latest 100 of 450 reports. All are in `docs/tests`.
+The latest 100 of 451 reports. All are in `docs/tests`.

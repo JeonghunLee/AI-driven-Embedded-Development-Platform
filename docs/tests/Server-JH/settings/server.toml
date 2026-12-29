@@ -24,18 +24,18 @@ think = false
 output_dir = "{result}/*/drafts"
 
 [patches]
-# private: apply
+apply = "source"
+branch = true
+commit = false
+push = false
 # private: approval
-# private: branch
-# private: commit
-# private: push
 
 [github]
 toolsets = ["issues"]
 
 [issues]
 repository = "JeonghunLee/AI-driven-Embedded-Development-Platform"
-pipelines = ["PL-server-check", "PL-hello", "PL-Sim-ESP32", "CI-ESP32-002", "CD-ESP32-002", "PL-ESP32-Full", "PL-ESP32-Check", "PL-ESP32-Profile", "PL-ESP32-Crash", "PL-ESP32-Radio"]
+pipelines = ["PL-server-check", "PL-hello", "PL-Sim-ESP32", "CI-HELLO-001", "CD-HELLO-001", "CI-C-001", "CI-ESP32-001", "CD-ESP32-001", "CI-ESP32-002", "CD-ESP32-002", "PL-ESP32-Full", "PL-ESP32-Check", "PL-ESP32-Profile", "PL-ESP32-Crash", "PL-ESP32-Radio"]
 repeat = 1
 most_repeats = 100
 # private: hil

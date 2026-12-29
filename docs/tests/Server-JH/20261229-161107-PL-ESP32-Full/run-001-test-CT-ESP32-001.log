@@ -1,0 +1,124 @@
+CT-ESP32-001, hil: PASS after 0.285 s, ended 2026-12-29 16:11:42
+What it checks: Measure the free memory of the ESP32, and whether a test uses it up
+Board: BD-ESP32
+Interfaces: USB-UART
+Tools: Backtrace
+Fixture: FIXTURE-020
+
+--- Steps of the test ---
+PASS Enough memory is free
+PASS Nothing is lost
+
+--- Values ---
+free_bytes = 260980
+lowest_bytes = 260980
+largest_bytes = 131072
+stack_bytes = 5300
+lost_bytes = 0
+
+--- What happened, in seconds since the start of the test ---
+    0.001 s  HILBoardUART.connect() (8.2 ms)
+    0.009 s  Backtrace.connect() (38.0 ms)
+    0.047 s  HILBoardUART.restart() (554.5 ms)
+    0.047 s  serial port: DTR off
+    0.148 s  serial port: DTR on
+    0.603 s  HILBoardUART.test('memory', 12 bytes 'memory free=', 3) -> 61 bytes '\nmemory free=260980 lowest=260980 largest=131072 stack=5492\r\n' (27.0 ms)
+    0.630 s  HILBoardUART.test('memory', 12 bytes 'memory free=', 3) -> 61 bytes '\nmemory free=260980 lowest=260980 largest=131072 stack=5300\r\n' (28.6 ms)
+    0.659 s  HILBoardUART.test('memory', 12 bytes 'memory free=', 3) -> 61 bytes '\nmemory free=260980 lowest=260980 largest=131072 stack=5300\r\n' (28.3 ms)
+    0.687 s  HILBoardUART.test('memory', 12 bytes 'memory free=', 3) -> 61 bytes '\nmemory free=260980 lowest=260980 largest=131072 stack=5300\r\n' (28.7 ms)
+    0.716 s  HILBoardUART.test('memory', 12 bytes 'memory free=', 3) -> 61 bytes '\nmemory free=260980 lowest=260980 largest=131072 stack=5300\r\n' (28.4 ms)
+    0.744 s  HILBoardUART.test('memory', 12 bytes 'memory free=', 3) -> 61 bytes '\nmemory free=260980 lowest=260980 largest=131072 stack=5300\r\n' (28.8 ms)
+    0.773 s  HILBoardUART.test('memory', 12 bytes 'memory free=', 3) -> 61 bytes '\nmemory free=260980 lowest=260980 largest=131072 stack=5300\r\n' (28.6 ms)
+    0.802 s  HILBoardUART.test('memory', 12 bytes 'memory free=', 3) -> 61 bytes '\nmemory free=260980 lowest=260980 largest=131072 stack=5300\r\n' (28.7 ms)
+    0.831 s  HILBoardUART.test('memory', 12 bytes 'memory free=', 3) -> 61 bytes '\nmemory free=260980 lowest=260980 largest=131072 stack=5300\r\n' (28.9 ms)
+    0.859 s  HILBoardUART.test('memory', 12 bytes 'memory free=', 3) -> 61 bytes '\nmemory free=260980 lowest=260980 largest=131072 stack=5300\r\n' (28.2 ms)
+    0.888 s  step: PASS Enough memory is free
+    0.888 s  step: PASS Nothing is lost
+    0.888 s  Backtrace.disconnect() (0.0 ms)
+    0.888 s  HILBoardUART.disconnect() (2.6 ms)
+
+--- Serial log: TX was sent to the board, RX came from it ---
+    0.152 s  RX  ets Jun  8 2016 00:22:57
+    0.154 s  RX
+    0.154 s  RX  rst:0x1 (POWERON_RESET),boot:0x13 (SPI_FAST_FLASH_BOOT)
+    0.158 s  RX  configsip: 0, SPIWP:0xee
+    0.160 s  RX  clk_drv:0x00,q_drv:0x00,d_drv:0x00,cs0_drv:0x00,hd_drv:0x00,wp_drv:0x00
+    0.165 s  RX  mode:DIO, clock div:2
+    0.167 s  RX  load:0x3fff0040,len:6100
+    0.171 s  RX  load:0x40078000,len:15764
+    0.173 s  RX  load:0x40080400,len:3944
+    0.175 s  RX  entry 0x4008063c
+    0.179 s  RX  I (27) boot: ESP-IDF v6.1.1 2nd stage bootloader
+    0.182 s  RX  I (27) boot: compile time Dec 29 2026 06:59:04
+    0.186 s  RX  I (28) boot: chip revision: v1.0
+    0.189 s  RX  I (28) boot.esp32: SPI Speed      : 40MHz
+    0.192 s  RX  I (32) boot.esp32: SPI Mode       : DIO
+    0.196 s  RX  I (36) boot.esp32: SPI Flash Size : 4MB
+    0.200 s  RX  I (39) boot: Partition Table:
+    0.202 s  RX  I (42) boot: ## Label            Usage          Type ST Offset   Length
+    0.208 s  RX  I (48) boot:  0 nvs              WiFi data        01 02 00009000 00006000
+    0.213 s  RX  I (55) boot:  1 phy_init         RF data          01 01 0000f000 00001000
+    0.221 s  RX  I (61) boot:  2 factory          factory app      00 00 00010000 00177000
+    0.227 s  RX  I (68) esp_image: segment 0: paddr=00010020 vaddr=3f400020 size=1a078h (106616) map
+    0.259 s  RX  I (113) esp_image: segment 1: paddr=0002a0a0 vaddr=3ffb0000 size=04918h ( 18712) load
+    0.267 s  RX  I (121) esp_image: segment 2: paddr=0002e9c0 vaddr=40080000 size=01658h (  5720) load
+    0.274 s  RX  I (124) esp_image: segment 3: paddr=00030020 vaddr=400d0020 size=7cfb8h (511928) map
+    0.444 s  RX  I (307) esp_image: segment 4: paddr=000acfe0 vaddr=40081658 size=173dch ( 95196) load
+    0.482 s  RX  I (347) esp_image: segment 5: paddr=000c43c4 vaddr=50000000 size=00028h (    40) load
+    0.494 s  RX  I (359) boot: Loaded app from partition at offset 0x10000
+    0.502 s  RX  I (365) cpu_start: Multicore app
+    0.507 s  RX  I (373) cpu_start: GPIO 3 and 1 are used as console UART I/O pins
+    0.513 s  RX  I (374) cpu_start: Pro cpu start user code
+    0.517 s  RX  I (374) cpu_start: cpu freq: 160000000 Hz
+    0.521 s  RX  I (376) app_init: Application information:
+    0.525 s  RX  I (379) app_init: Project name:     esp32_test
+    0.528 s  RX  I (384) app_init: App version:      1
+    0.532 s  RX  I (387) app_init: Compile time:     Dec 29 2026 06:59:25
+    0.536 s  RX  I (392) app_init: ELF file SHA256:  ebd97c87a...
+    0.542 s  RX  I (396) app_init: ESP-IDF:          v6.1.1
+    0.544 s  RX  I (400) efuse_init: Min chip rev:     v0.0
+    0.548 s  RX  I (404) efuse_init: Max chip rev:     v3.99
+    0.552 s  RX  I (408) efuse_init: Chip rev:         v1.0
+    0.556 s  RX  I (412) heap_init: Initializing. RAM available for dynamic allocation:
+    0.561 s  RX  I (418) heap_init: At 3FFAE6E0 len 00001920 (6 KiB): DRAM
+    0.567 s  RX  I (423) heap_init: At 3FFB94F8 len 00026B08 (154 KiB): DRAM
+    0.571 s  RX  I (428) heap_init: At 3FFE0440 len 00003AE0 (14 KiB): D/IRAM
+    0.577 s  RX  I (434) heap_init: At 3FFE4350 len 0001BCB0 (111 KiB): D/IRAM
+    0.582 s  RX  I (439) heap_init: At 40098A34 len 000075CC (29 KiB): IRAM
+    0.586 s  RX  I (446) spi_flash: detected chip: generic
+    0.590 s  RX  I (448) spi_flash: flash io: dio
+    0.594 s  RX  I (453) main_task: Started on CPU0
+    0.596 s  RX  I (453) main_task: Calling app_main()
+    0.599 s  RX  reset reason=1
+    0.601 s  RX  boot
+    0.601 s  RX  tick 1
+    0.603 s  TX  !test memory
+    0.622 s  RX  !test memory
+    0.626 s  RX  memory free=260980 lowest=260980 largest=131072 stack=5492
+    0.630 s  TX  !test memory
+    0.651 s  RX  !test memory
+    0.654 s  RX  memory free=260980 lowest=260980 largest=131072 stack=5300
+    0.659 s  TX  !test memory
+    0.679 s  RX  !test memory
+    0.683 s  RX  memory free=260980 lowest=260980 largest=131072 stack=5300
+    0.687 s  TX  !test memory
+    0.708 s  RX  !test memory
+    0.712 s  RX  memory free=260980 lowest=260980 largest=131072 stack=5300
+    0.716 s  TX  !test memory
+    0.736 s  RX  !test memory
+    0.740 s  RX  memory free=260980 lowest=260980 largest=131072 stack=5300
+    0.744 s  TX  !test memory
+    0.765 s  RX  !test memory
+    0.769 s  RX  memory free=260980 lowest=260980 largest=131072 stack=5300
+    0.773 s  TX  !test memory
+    0.794 s  RX  !test memory
+    0.798 s  RX  memory free=260980 lowest=260980 largest=131072 stack=5300
+    0.802 s  TX  !test memory
+    0.823 s  RX  !test memory
+    0.827 s  RX  memory free=260980 lowest=260980 largest=131072 stack=5300
+    0.831 s  TX  !test memory
+    0.851 s  RX  !test memory
+    0.855 s  RX  memory free=260980 lowest=260980 largest=131072 stack=5300
+    0.860 s  TX  !test memory
+    0.880 s  RX  !test memory
+    0.884 s  RX  memory free=260980 lowest=260980 largest=131072 stack=5300

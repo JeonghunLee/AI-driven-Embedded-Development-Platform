@@ -1,8 +1,8 @@
 {
   "server": "Server-JH",
   "former_names": "",
-  "version": "v0.24.0 + 21 commits (2a6883e6)",
-  "updated": "2026-12-29 15:57",
+  "version": "v0.24.0 + 22 commits (381d7be3)",
+  "updated": "2026-12-29 16:11",
   "system": [
     [
       "OS",
@@ -44,7 +44,7 @@
   "software": [
     [
       "Version of this software",
-      "v0.24.0 + 21 commits (2a6883e6)"
+      "v0.24.0 + 22 commits (381d7be3)"
     ],
     [
       "Tests from GitHub issues",
@@ -463,7 +463,7 @@
     [
       "Tests From GitHub Issues",
       "pipelines",
-      "PL-server-check, PL-hello, PL-Sim-ESP32, CI-ESP32-002, CD-ESP32-002, PL-ESP32-Full, PL-ESP32-Check, PL-ESP32-Profile, PL-ESP32-Crash, PL-ESP32-Radio",
+      "PL-server-check, PL-hello, PL-Sim-ESP32, CI-HELLO-001, CD-HELLO-001, CI-C-001, CI-ESP32-001, CD-ESP32-001, CI-ESP32-002, CD-ESP32-002, PL-ESP32-Full, PL-ESP32-Check, PL-ESP32-Profile, PL-ESP32-Crash, PL-ESP32-Radio",
       "The only pipelines that an issue can start, besides PL-PCB-Check, PL-PCB-AM62A7, PL-PCB-ESP32S3, and PL-FPGA-Check, which only read files"
     ],
     [
@@ -501,6 +501,12 @@
       "publish_details",
       "on",
       "Whether logs and error lines are published"
+    ],
+    [
+      "Results on This Site",
+      "settings_versions",
+      "3",
+      "Versions of the settings files that are kept, with the newest"
     ],
     [
       "Local LLM",
@@ -1560,7 +1566,7 @@
       "CD-ESP32-001",
       "BD-ESP32",
       "Yes, after approval",
-      "No"
+      "Yes"
     ],
     [
       "CD-ESP32-002",
@@ -1578,19 +1584,19 @@
       "CD-HELLO-001",
       "BD-Sim-1",
       "Yes",
-      "No"
+      "Yes"
     ],
     [
       "CI-C-001",
       "none",
       "Yes",
-      "No"
+      "Yes"
     ],
     [
       "CI-ESP32-001",
       "none",
       "Yes",
-      "No"
+      "Yes"
     ],
     [
       "CI-ESP32-002",
@@ -1608,7 +1614,7 @@
       "CI-HELLO-001",
       "none",
       "Yes",
-      "No"
+      "Yes"
     ],
     [
       "PL-C-Check",

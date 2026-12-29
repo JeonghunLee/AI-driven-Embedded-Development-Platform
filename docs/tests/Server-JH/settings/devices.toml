@@ -9,7 +9,7 @@ description = "ESP32 at the ESP-Prog"
 baudrate = 115200
 openocd = "BD-ESP32.cfg"
 equipments = ["ft2232"]
-# private: serial
+# private: serial on 0403:6010
 
 [devices.BD-Sim-ESP32]
 description = "QEMU ESP32"
@@ -19,7 +19,7 @@ target = "qemu-esp32"
 esptool = "esp32s3"
 description = "ESP32-S3-DevKitC-1 with the firmware wifisniffer"
 equipments = ["wifi-sniffer"]
-# private: serial
+# private: serial on 10c4:ea60
 
 [devices.BD-Sim-Linux]
 description = "QEMU ARM64 board with Linux"

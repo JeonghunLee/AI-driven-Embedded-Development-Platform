@@ -1,0 +1,47 @@
+# Settings of a development server, written by lnxdev-cli config. Private ones are only named.
+lock_dir = "{mcp}"
+result_dir = "{result}"
+pipelines_dir = "{mcp}/pipeline_runner"
+
+[folders]
+workspace = "~/workspace"
+target_projects = "{workspace}/target_projects"
+project = "{target_projects}/hello"
+target_tools = "{workspace}/target_tools"
+result = "{workspace}/result"
+mcp = "{workspace}/mcp"
+programs = "~/.local/bin"
+
+[local_llm]
+url = "http://127.0.0.1:11435"
+model = "qwen3.5:4b"
+context_tokens = 8192
+timeout_seconds = 300
+parallel_jobs = 1
+queue = "fifo"
+queue_limit = 3
+think = false
+output_dir = "{result}/*/drafts"
+
+[patches]
+# private: apply
+# private: approval
+# private: branch
+# private: commit
+# private: push
+
+[github]
+toolsets = ["issues"]
+
+[issues]
+repository = "JeonghunLee/AI-driven-Embedded-Development-Platform"
+pipelines = ["PL-server-check", "PL-hello", "PL-Sim-ESP32", "CI-ESP32-002", "CD-ESP32-002", "PL-ESP32-Full", "PL-ESP32-Check", "PL-ESP32-Profile", "PL-ESP32-Crash", "PL-ESP32-Radio"]
+repeat = 1
+most_repeats = 100
+# private: hil
+
+[db_branch]
+publish_details = true
+repository = "JeonghunLee/AI-driven-Embedded-Development-Platform"
+server = "Server-JH"
+site = "https://jeonghunlee.github.io/AI-driven-Embedded-Development-Platform"
