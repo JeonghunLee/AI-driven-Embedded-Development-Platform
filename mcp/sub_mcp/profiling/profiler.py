@@ -41,6 +41,7 @@ FOUND = {"memcheck": "memory errors", "helgrind": "thread errors"}  # what makes
 ONE_AT_A_TIME = ("ftrace",)  # the kernel has one buffer: a second recording gets no events, and cuts off the first one
 MEMORY_ERROR = 99  # exit code of valgrind
 TOP_LINES = 10
+CALL_LINES = 40  # of strace and ltrace: one line for each function, by time, so one with many short calls is far below
 OWN_LINES = 20  # of an own eBPF program: bpftrace prints a histogram in many lines, and the highest values last
 NOT_PREPARED = "Nothing was measured: build the program with gcc -pg"
 NOTHING_PRINTED = "The eBPF program has printed nothing: no event came, or it has no map and no printf"
@@ -188,6 +189,8 @@ def profiler_result(profiler: str, output: Path) -> list[str]:
         case "time":
             words = ("Elapsed", "User time", "System time", "Percent of CPU", "Maximum resident", "Voluntary", "Involuntary", "Major")
             return [line.strip() for line in lines if line.strip().startswith(words)]
+        case "strace" | "ltrace":
+            return lines[:CALL_LINES]
         case "gdb":
             return [line for line in lines if re.match(r"#\d+ |Thread \d+ |Program (received|terminated)", line)][:TOP_LINES]
         case "vmstat":
