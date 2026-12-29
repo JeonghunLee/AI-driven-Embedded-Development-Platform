@@ -1,0 +1,33 @@
+DV-DRC-009, mock: PASS after 5.471 s, ended 2026-12-29 16:27:13
+What it checks: Compare the list of parts of the TI board for the AM62A7 with its layout, and make the list for the own board without HDMI
+Tools: KiCad, Cross Section, ngspice
+Fixture: FIXTURE-039
+
+--- Steps of the test ---
+PASS Board of TI: layout and list have the same parts
+PASS Own board: layout and list have the same parts
+PASS The HDMI chip is not bought any more, the memory is
+PASS A part that was forgotten in the list is found
+
+--- Values ---
+parts = 1482
+mounted = 1176
+own_mounted = 1138
+kinds_less = 4
+
+--- What happened, in seconds since the start of the test ---
+    0.001 s  program: kicad-cli version
+    0.151 s  Board.connect() (84.1 ms)
+    0.236 s  CrossSection.connect() (0.0 ms)
+    0.236 s  KiCad.connect() (0.6 ms)
+    0.236 s  PCBTools.connect() (0.3 ms)
+    0.237 s  Board.design() -> Design (4889.4 ms)
+    0.567 s  program: pcb-python ~/workspace/mcp/pytest/test_tools/board_design.py text ~/workspace/target_reference/AM62A7/PROC135A_SCH.pdf
+    5.696 s  step: PASS Board of TI: layout and list have the same parts
+    5.696 s  step: PASS Own board: layout and list have the same parts
+    5.696 s  step: PASS The HDMI chip is not bought any more, the memory is
+    5.697 s  step: PASS A part that was forgotten in the list is found
+    5.708 s  PCBTools.disconnect() (0.1 ms)
+    5.708 s  KiCad.disconnect() (0.1 ms)
+    5.708 s  CrossSection.disconnect() (0.0 ms)
+    5.708 s  Board.disconnect() (4.9 ms)

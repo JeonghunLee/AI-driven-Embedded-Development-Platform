@@ -1,0 +1,37 @@
+DV-DRC-007, mock: PASS after 14.009 s, ended 2026-12-29 16:28:11
+What it checks: Take a block out of the reference board of TI for the AM62A7: HDMI goes, and the rest stays as it is
+Tools: KiCad, Cross Section, ngspice
+Fixture: FIXTURE-039
+
+--- Steps of the test ---
+PASS The parts are found in the circuit diagram
+PASS The picture lines of the processor become free
+PASS All other parts and their connections stay
+PASS The other fast tracks stay
+PASS KiCad reads the smaller board
+
+--- Values ---
+blocks = 35
+parts_with_block_percent = 98.1
+removed_parts = 47
+free_pins = 20
+lines_to_check = 17
+
+--- What happened, in seconds since the start of the test ---
+    0.001 s  program: kicad-cli version
+    0.187 s  Board.connect() (79.6 ms)
+    0.266 s  CrossSection.connect() (0.0 ms)
+    0.266 s  KiCad.connect() (0.5 ms)
+    0.267 s  PCBTools.connect() (0.3 ms)
+    0.269 s  Board.design() -> Design (5729.7 ms)
+    0.615 s  program: pcb-python ~/workspace/mcp/pytest/test_tools/board_design.py text ~/workspace/target_reference/AM62A7/PROC135A_SCH.pdf
+    6.000 s  step: PASS The parts are found in the circuit diagram
+    6.000 s  step: PASS The picture lines of the processor become free
+    6.803 s  step: PASS All other parts and their connections stay
+    6.916 s  step: PASS The other fast tracks stay
+    6.916 s  program: kicad-cli pcb export pos --format csv -o /tmp/pytest-of-<user>/pytest-53/test_reference_without_block0/parts.csv /tmp/pytest-of-<user>/pytest-53/test_reference_without_block0/own.kicad_pcb
+   14.268 s  step: PASS KiCad reads the smaller board
+   14.278 s  PCBTools.disconnect() (0.1 ms)
+   14.278 s  KiCad.disconnect() (0.1 ms)
+   14.278 s  CrossSection.disconnect() (0.0 ms)
+   14.278 s  Board.disconnect() (5.7 ms)

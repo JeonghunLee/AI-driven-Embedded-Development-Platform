@@ -1,0 +1,42 @@
+DV-DRC-011, mock: PASS after 19.034 s, ended 2026-12-29 16:27:55
+What it checks: Make the files for the factory from the TI board for the AM62A7 with 12 layers: every hole is where TI has it, and lies on copper
+Tools: KiCad, Cross Section, ngspice
+Fixture: FIXTURE-039
+
+--- Steps of the test ---
+PASS There is one file for each of the 12 copper layers
+PASS Every hole is where TI has it
+PASS The own board has no new hole
+PASS Every via lies on copper of both sides
+PASS A drill file that is moved by 0.5 mm is found
+
+--- Values ---
+holes = 4010
+largest_error_mm = 0.002
+own_holes = 3910
+copper_layers = 12
+
+--- What happened, in seconds since the start of the test ---
+    0.001 s  program: kicad-cli version
+    0.303 s  Board.connect() (94.0 ms)
+    0.397 s  CrossSection.connect() (0.0 ms)
+    0.397 s  KiCad.connect() (0.6 ms)
+    0.398 s  PCBTools.connect() (0.3 ms)
+    0.399 s  Board.design() -> Design (5853.2 ms)
+    0.783 s  program: pcb-python ~/workspace/mcp/pytest/test_tools/board_design.py text ~/workspace/target_reference/AM62A7/PROC135A_SCH.pdf
+    7.290 s  KiCad.factory_files(board.kicad_pcb, 'F.Cu,In1.Cu,In2.Cu,In3.Cu,In4.Cu,In5.Cu,In6.Cu,In7.Cu,In8.Cu,In9.Cu,In10.Cu,B.Cu,Edge.Cuts') -> tmpzr914zu3 (5011.0 ms)
+    7.291 s  program: kicad-cli pcb export gerbers --layers F.Cu,In1.Cu,In2.Cu,In3.Cu,In4.Cu,In5.Cu,In6.Cu,In7.Cu,In8.Cu,In9.Cu,In10.Cu,B.Cu,Edge.Cuts --use-drill-file-origin --no-protel-ext -o /tmp/kicad-94z_evsa/tmpzr914zu3/ /tmp/pytest-of-<user>/pytest-53/test_factory_files0/reference/board.kicad
+   10.323 s  program: kicad-cli pcb export drill --drill-origin plot --excellon-units mm --excellon-zeros-format decimal -o /tmp/kicad-94z_evsa/tmpzr914zu3/ /tmp/pytest-of-<user>/pytest-53/test_factory_files0/reference/board.kicad_pcb
+   12.812 s  KiCad.factory_files(board.kicad_pcb, 'F.Cu,In1.Cu,In2.Cu,In3.Cu,In4.Cu,In5.Cu,In6.Cu,In7.Cu,In8.Cu,In9.Cu,In10.Cu,B.Cu,Edge.Cuts') -> tmpjz4cfdf9 (5369.5 ms)
+   12.812 s  program: kicad-cli pcb export gerbers --layers F.Cu,In1.Cu,In2.Cu,In3.Cu,In4.Cu,In5.Cu,In6.Cu,In7.Cu,In8.Cu,In9.Cu,In10.Cu,B.Cu,Edge.Cuts --use-drill-file-origin --no-protel-ext -o /tmp/kicad-94z_evsa/tmpjz4cfdf9/ /tmp/pytest-of-<user>/pytest-53/test_factory_files0/own/board.kicad_pcb
+   16.243 s  program: kicad-cli pcb export drill --drill-origin plot --excellon-units mm --excellon-zeros-format decimal -o /tmp/kicad-94z_evsa/tmpjz4cfdf9/ /tmp/pytest-of-<user>/pytest-53/test_factory_files0/own/board.kicad_pcb
+   18.218 s  Board.factory_holes() -> 4010 entries [[15.7378, 79.502, 0.2032], [58.0136, 24.5415, 0.2032], [47.6275, 44.1325, 0.2032], ...] (21.9 ms)
+   18.297 s  step: PASS There is one file for each of the 12 copper layers
+   18.297 s  step: PASS Every hole is where TI has it
+   18.327 s  step: PASS The own board has no new hole
+   19.392 s  step: PASS Every via lies on copper of both sides
+   19.420 s  step: PASS A drill file that is moved by 0.5 mm is found
+   19.433 s  PCBTools.disconnect() (0.1 ms)
+   19.433 s  KiCad.disconnect() (4.2 ms)
+   19.437 s  CrossSection.disconnect() (0.0 ms)
+   19.437 s  Board.disconnect() (6.4 ms)
