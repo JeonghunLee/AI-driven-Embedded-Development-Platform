@@ -1,0 +1,25 @@
+CT-SNIFFER-004, mock: PASS after 0.008 s, ended 2026-12-30 05:55:38
+What it checks: A recording has only the frames of the target board, without content and without other addresses
+Board: NoBoard
+Interfaces: USB-UART
+Instruments: Wi-Fi Sniffer
+Fixture: FIXTURE-026
+
+--- Steps of the test ---
+PASS The board is recorded
+PASS No other address is recorded
+
+--- Values ---
+heard = 287
+recorded = 205
+
+--- What happened, in seconds since the start of the test ---
+    0.001 s  MockWiFiSniffer.connect() (0.0 ms)
+    0.001 s  MockBoardUART.connect() (0.0 ms)
+    0.002 s  MockBoardUART.write(12 bytes '!test radio\n') -> 12 (0.1 ms)
+    0.002 s  MockWiFiSniffer.listen(...) -> 287 entries (5.6 ms)
+    0.007 s  MockBoardUART.wait_for(14 bytes 'radio error=0 ', 5) -> 14 bytes 'radio error=0 ' (0.0 ms)
+    0.009 s  step: PASS The board is recorded
+    0.009 s  step: PASS No other address is recorded
+    0.010 s  MockBoardUART.disconnect() (0.0 ms)
+    0.010 s  MockWiFiSniffer.disconnect() (0.0 ms)

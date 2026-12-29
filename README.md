@@ -41,6 +41,7 @@ The versions before. Only the files of `mcp/configs` are kept, because the pipel
 | [20261230-055533-CT-THERMAL-all](docs/tests/Server-JH/20261230-055533-CT-THERMAL-all.md) | Server-JH | CT-THERMAL-* | - | MOCK | **passed** | 0 of 1 |
 | [20261230-055533-CT-SPI-all](docs/tests/Server-JH/20261230-055533-CT-SPI-all.md) | Server-JH | CT-SPI-* | - | MOCK | **passed** | 0 of 1 |
 | [20261230-055533-CT-SOFTCORE-all](docs/tests/Server-JH/20261230-055533-CT-SOFTCORE-all.md) | Server-JH | CT-SOFTCORE-* | - | MOCK | **passed** | 0 of 1 |
+| [20261230-055533-CT-SNIFFER-all](docs/tests/Server-JH/20261230-055533-CT-SNIFFER-all.md) | Server-JH | CT-SNIFFER-* | - | MOCK | **passed** | 0 of 1 |
 | [20261230-055533-CT-SALEAE-all](docs/tests/Server-JH/20261230-055533-CT-SALEAE-all.md) | Server-JH | CT-SALEAE-* | - | MOCK | **passed** | 0 of 1 |
 | [20261230-055532-CT-PROFILE-all](docs/tests/Server-JH/20261230-055532-CT-PROFILE-all.md) | Server-JH | CT-PROFILE-* | - | MOCK | **passed** | 0 of 1 |
 | [20261230-055532-CT-NETWORK-all](docs/tests/Server-JH/20261230-055532-CT-NETWORK-all.md) | Server-JH | CT-NETWORK-* | - | MOCK | **passed** | 0 of 1 |
@@ -133,6 +134,5 @@ The versions before. Only the files of `mcp/configs` are kept, because the pipel
 | [20261228-222156-board-test](docs/tests/Server-JH/20261228-222156-board-test.md) | Server-JH | CT-* | - | MOCK | **passed** | 0 of 1 |
 | [20261228-222005-PL-ESP32-Check](docs/tests/Server-JH/20261228-222005-PL-ESP32-Check.md) | Server-JH | - | PL-ESP32-Check | HIL BD-ESP32 | **passed** | 0 of 1 |
 | [20261228-220005-board-test](docs/tests/Server-JH/20261228-220005-board-test.md) | Server-JH | CT-* | - | MOCK | **passed** | 0 of 10 |
-| [20261228-144005-board-test](docs/tests/Server-JH/20261228-144005-board-test.md) | Server-JH | DV-DRC-007,DV-DRC-009,DV-DRC-010,DV-DRC-011 | - | MOCK | **passed** | 0 of 1 |
 
-The latest 100 of 533 reports. All are in `docs/tests`.
+The latest 100 of 534 reports. All are in `docs/tests`.

@@ -1,0 +1,32 @@
+CT-SNIFFER-001, mock: PASS after 0.014 s, ended 2026-12-30 05:55:38
+What it checks: Receive Wi-Fi frames through USB: complete, in the order of time, and only of the chosen channel
+Board: NoBoard
+Interfaces: USB-UART
+Instruments: Wi-Fi Sniffer
+Fixture: FIXTURE-026
+
+--- Steps of the test ---
+PASS Frames arrive
+PASS Nothing is damaged after the start
+PASS The time never goes back
+PASS Only the chosen channel
+
+--- Values ---
+frames = 574
+skipped_at_the_start_bytes = 37
+
+--- What happened, in seconds since the start of the test ---
+    0.001 s  MockWiFiSniffer.connect() (0.0 ms)
+    0.001 s  MockBoardUART.connect() (0.0 ms)
+    0.002 s  MockBoardUART.write(12 bytes '!test radio\n') -> 12 (0.0 ms)
+    0.002 s  MockWiFiSniffer.listen(...) -> 287 entries (6.1 ms)
+    0.008 s  MockBoardUART.wait_for(14 bytes 'radio error=0 ', 5) -> 14 bytes 'radio error=0 ' (0.0 ms)
+    0.008 s  MockBoardUART.write(12 bytes '!test radio\n') -> 12 (0.0 ms)
+    0.008 s  MockWiFiSniffer.listen(...) -> 287 entries (6.2 ms)
+    0.015 s  MockBoardUART.wait_for(14 bytes 'radio error=0 ', 5) -> 14 bytes 'radio error=0 ' (0.0 ms)
+    0.015 s  step: PASS Frames arrive
+    0.015 s  step: PASS Nothing is damaged after the start
+    0.015 s  step: PASS The time never goes back
+    0.016 s  step: PASS Only the chosen channel
+    0.016 s  MockBoardUART.disconnect() (0.0 ms)
+    0.016 s  MockWiFiSniffer.disconnect() (0.0 ms)

@@ -1,0 +1,26 @@
+CT-SNIFFER-002, mock: PASS after 0.008 s, ended 2026-12-30 05:55:38
+What it checks: Hear the target board, and measure how strong its signal is
+Board: NoBoard
+Interfaces: USB-UART
+Instruments: Wi-Fi Sniffer
+Fixture: FIXTURE-026
+
+--- Steps of the test ---
+PASS The board is heard
+PASS The signal is strong enough
+
+--- Values ---
+frames = 205
+signal_dbm = -48.18536585365854
+weakest_dbm = -52
+
+--- What happened, in seconds since the start of the test ---
+    0.001 s  MockWiFiSniffer.connect() (0.0 ms)
+    0.001 s  MockBoardUART.connect() (0.0 ms)
+    0.002 s  MockBoardUART.write(12 bytes '!test radio\n') -> 12 (0.0 ms)
+    0.003 s  MockWiFiSniffer.listen(...) -> 287 entries (3.8 ms)
+    0.006 s  MockBoardUART.wait_for(14 bytes 'radio error=0 ', 5) -> 14 bytes 'radio error=0 ' (0.0 ms)
+    0.009 s  step: PASS The board is heard
+    0.010 s  step: PASS The signal is strong enough
+    0.011 s  MockBoardUART.disconnect() (0.0 ms)
+    0.011 s  MockWiFiSniffer.disconnect() (0.0 ms)

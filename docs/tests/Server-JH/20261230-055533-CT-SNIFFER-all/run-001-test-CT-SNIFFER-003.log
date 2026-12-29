@@ -1,0 +1,29 @@
+CT-SNIFFER-003, mock: PASS after 0.008 s, ended 2026-12-30 05:55:38
+What it checks: The target board sends a frame again when nobody answers, and never one that is for everyone
+Board: NoBoard
+Interfaces: USB-UART
+Instruments: Wi-Fi Sniffer
+Fixture: FIXTURE-026
+
+--- Steps of the test ---
+PASS Both kinds are heard
+PASS A frame to everyone is not repeated
+PASS A frame without an answer is repeated
+
+--- Values ---
+to_everyone = 41
+without_answer = 164
+to_everyone_repeated_percent = 0.0
+without_answer_repeated_percent = 75.0
+
+--- What happened, in seconds since the start of the test ---
+    0.002 s  MockWiFiSniffer.connect() (0.0 ms)
+    0.002 s  MockBoardUART.connect() (0.0 ms)
+    0.003 s  MockBoardUART.write(12 bytes '!test radio\n') -> 12 (0.0 ms)
+    0.003 s  MockWiFiSniffer.listen(...) -> 287 entries (5.5 ms)
+    0.009 s  MockBoardUART.wait_for(14 bytes 'radio error=0 ', 5) -> 14 bytes 'radio error=0 ' (0.0 ms)
+    0.011 s  step: PASS Both kinds are heard
+    0.011 s  step: PASS A frame to everyone is not repeated
+    0.011 s  step: PASS A frame without an answer is repeated
+    0.012 s  MockBoardUART.disconnect() (0.0 ms)
+    0.012 s  MockWiFiSniffer.disconnect() (0.0 ms)
