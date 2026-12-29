@@ -576,7 +576,7 @@ A chip whose logic you program yourself. No FPGA board is connected yet, but its
     | **No connection** | The ESP-Prog has wires only for JTAG and UART, and its EEPROM is empty, so both channels are UART (read on 2026-12-29) | An FT2232H or FT232H of its own, and an FPGA board |
     | **USB is too slow** | The server runs in WSL, where USB goes through a network connection: about **0.3 MB/s** measured with `CT-FTDI-008`. A FIFO can do 8 or 40 MB/s | A computer with Linux itself, and the adapter directly at its USB |
 
-    **It is prepared for a later extension of the server**: the test, the setting, and the logic for the FPGA are there. They are checked only with `mock` and in the [simulation](../hardware/rtl.md).
+    **It is prepared for a later extension of the server**: the test and the setting are there, and logic for the FPGA in the synchronous mode. They are checked only with `mock` and in the [simulation](../hardware/rtl.md).
 
 **A FIFO is a queue: the byte that comes in first also goes out first** (first in, first out). The FTDI chip has one for each direction, between USB and its pins. The FPGA sees no USB at all, only a queue with eight data lines:
 
@@ -623,7 +623,7 @@ The highest values of the data sheets. **What you really get depends on USB, the
 | **[FT2232H](https://ftdichip.com/products/ft2232hq/)** | 2.0, 480 Mbit/s | 8 bits | 40 MB/s, or 8 MB/s asynchronous | 30 Mbit/s, 12 Mbaud | Asynchronous is ready, not tried |
 | **[FT232H](https://ftdichip.com/products/ft232hq/)** | 2.0, 480 Mbit/s | 8 bits | The same | The same | The same |
 | **FT4232H** | 2.0, 480 Mbit/s | **None** | - | The same | No FIFO |
-| [FT600](https://ftdichip.com/products/ft600q-b/) | 3.0, 5 Gbit/s | 16 bits | About 200 MB/s | - | No: it needs another driver (D3XX) |
+| [FT600](https://ftdichip.com/products/ft600q-b/) | 3.0, 5 Gbit/s | 16 bits | About 200 MB/s, half of the FT601 | - | No: it needs another driver (D3XX) |
 | [FT601](https://ftdichip.com/products/ft601q-b/) | 3.0, 5 Gbit/s | 32 bits | About 400 MB/s | - | No, the same |
 
 #### What It Is Used For

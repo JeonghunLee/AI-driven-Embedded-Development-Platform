@@ -80,6 +80,15 @@ def test_the_link_is_what_both_ends_can_do(changes, expected):
         assert (link.up, link.mode) == expected
 
 
+def test_a_line_that_is_stuck_low_is_no_phy():
+    from test_interfaces.mdio import MockMDIO
+
+    mdio = MockMDIO()
+    with mdio:
+        mdio.simulated.command = lambda data, answer=0: bytes(answer)
+        assert len(mdio.scan()) == 32 and not any(mdio.chip_number(phy) for phy in range(32))
+
+
 def test_i2c_and_spi_have_the_common_methods():
     from test_interfaces.i2c import MockI2C
     from test_interfaces.spi import MockSPI

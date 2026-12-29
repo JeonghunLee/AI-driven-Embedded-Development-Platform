@@ -18,7 +18,7 @@ def test_mdio_board(mdio: MdioBus, ct_result: CTResultRecorder) -> None:
     ct_result.statistics["addresses"] = ", ".join(map(str, found)) or "None"
     with ct_result.sub_test("A PHY answers"):
         assert found, "No PHY answers: check MDC, MDIO, its pull-up resistor, and whether the PHY is out of reset"
-        assert len(found) < 32, "MDIO is stuck low"
+        assert any(mdio.chip_number(phy) for phy in found), "Every number is 0: MDIO is stuck low"
     for phy in found:
         with ct_result.sub_test(f"PHY {phy}: the same number 10 times"):
             numbers = {mdio.chip_number(phy) for _ in range(10)}
