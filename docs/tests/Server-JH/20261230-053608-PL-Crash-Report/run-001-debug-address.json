@@ -1,0 +1,26 @@
+{
+  "run_id": "20261230-053608-PL-Crash-Report",
+  "server": "Server-JH",
+  "started": "2026-12-30T05:36:38+09:00",
+  "step": "test.address",
+  "status": "passed",
+  "seconds": 0.1,
+  "values": {},
+  "tests": {},
+  "failure": "",
+  "issues": [
+    {
+      "level": "error",
+      "line": 1,
+      "count": 1,
+      "text": "fault () at hello.s:60"
+    },
+    {
+      "level": "error",
+      "line": 2,
+      "count": 1,
+      "text": "60\t    b fault"
+    }
+  ],
+  "log": "run-001-debug-address.log"
+}
