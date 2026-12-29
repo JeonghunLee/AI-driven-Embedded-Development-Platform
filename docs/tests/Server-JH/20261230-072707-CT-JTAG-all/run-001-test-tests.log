@@ -1,0 +1,20 @@
+.....                                                                    [100%]
+PASS CT-JTAG-PROFILE-001 MOCK
+  samples 100
+  busy_percent 25.0
+  cpu0 esp_cpu_wait_for_intr 99%, tick 1%
+  cpu1 esp_cpu_wait_for_intr 75%, busy 25%
+PASS CT-JTAG-001 MOCK
+  reads 10
+  no_answer 0
+  different 1
+PASS CT-JTAG-002 MOCK
+  stops 5
+  slowest_stop_ms 0.0
+PASS CT-JTAG-003 MOCK
+  resets 5
+  wrong_start 0
+PASS CT-JTAG-004 MOCK
+  words 1024
+  wrong_words 0
+5 passed in 0.65s

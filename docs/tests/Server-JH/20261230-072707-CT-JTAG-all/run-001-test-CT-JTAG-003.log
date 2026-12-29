@@ -1,0 +1,34 @@
+CT-JTAG-003, mock: PASS after 0.001 s, ended 2026-12-30 07:27:12
+What it checks: Restart the target board and stop it at its first instruction, 5 times
+Board: NoBoard
+Interfaces: USB-JTAG
+
+--- Steps of the test ---
+PASS Every start is at the first instruction
+PASS The board runs again
+
+--- Values ---
+resets = 5
+wrong_start = 0
+
+--- What happened, in seconds since the start of the test ---
+    0.001 s  MockProcessor.connect() (0.0 ms)
+    0.002 s  MockProcessor.reset_and_halt() (0.0 ms)
+    0.002 s  MockProcessor.program_counter() -> 1073742848 (0.0 ms)
+    0.002 s  MockProcessor.resume() (0.0 ms)
+    0.002 s  MockProcessor.reset_and_halt() (0.0 ms)
+    0.002 s  MockProcessor.program_counter() -> 1073742848 (0.0 ms)
+    0.002 s  MockProcessor.resume() (0.0 ms)
+    0.002 s  MockProcessor.reset_and_halt() (0.0 ms)
+    0.002 s  MockProcessor.program_counter() -> 1073742848 (0.0 ms)
+    0.002 s  MockProcessor.resume() (0.0 ms)
+    0.002 s  MockProcessor.reset_and_halt() (0.0 ms)
+    0.002 s  MockProcessor.program_counter() -> 1073742848 (0.0 ms)
+    0.002 s  MockProcessor.resume() (0.0 ms)
+    0.002 s  MockProcessor.reset_and_halt() (0.0 ms)
+    0.002 s  MockProcessor.program_counter() -> 1073742848 (0.0 ms)
+    0.002 s  MockProcessor.resume() (0.0 ms)
+    0.002 s  step: PASS Every start is at the first instruction
+    0.002 s  MockProcessor.state() -> 'running' (0.0 ms)
+    0.002 s  step: PASS The board runs again
+    0.002 s  MockProcessor.disconnect() (0.0 ms)

@@ -1,0 +1,33 @@
+CT-JTAG-PROFILE-001, mock: PASS after 0.001 s, ended 2026-12-30 07:27:12
+What it checks: Measure through JTAG where the firmware spends its time: a quarter in the function busy
+Board: NoBoard
+Interfaces: USB-UART, USB-JTAG
+Tools: Firmware
+Fixture: FIXTURE-018
+
+--- Steps of the test ---
+PASS Enough samples
+PASS The second processor works for a quarter of its time
+PASS The first processor never runs this function
+
+--- Values ---
+samples = 100
+busy_percent = 25.0
+cpu0 = esp_cpu_wait_for_intr 99%, tick 1%
+cpu1 = esp_cpu_wait_for_intr 75%, busy 25%
+
+--- What the profiler of the firmware has found ---
+cpu0:  99.0%      99 samples  esp_cpu_wait_for_intr
+cpu0:   1.0%       1 samples  tick
+cpu1:  75.0%      75 samples  esp_cpu_wait_for_intr
+cpu1:  25.0%      25 samples  busy
+
+--- What happened, in seconds since the start of the test ---
+    0.002 s  MockBoardUART.connect() (0.0 ms)
+    0.002 s  MockFirmwareProfiler.connect() (0.0 ms)
+    0.003 s  MockFirmwareProfiler.profile(25) -> {cpu0: {esp_cpu_wait_for_intr: 99, tick: 1}, cpu1: {esp_cpu_wait_for_intr: 75, busy: 25}} (0.2 ms)
+    0.003 s  step: PASS Enough samples
+    0.003 s  step: PASS The second processor works for a quarter of its time
+    0.003 s  step: PASS The first processor never runs this function
+    0.004 s  MockFirmwareProfiler.disconnect() (0.0 ms)
+    0.004 s  MockBoardUART.disconnect() (0.0 ms)

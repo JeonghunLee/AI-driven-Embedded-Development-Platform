@@ -1,0 +1,34 @@
+CT-JTAG-004, mock: PASS after 0.005 s, ended 2026-12-30 07:27:12
+What it checks: Write patterns to free RAM of the target board and read them back
+Board: NoBoard
+Interfaces: USB-JTAG
+
+--- Steps of the test ---
+PASS Pattern zeros
+PASS Pattern ones
+PASS Pattern single bits
+PASS Pattern random
+
+--- Values ---
+words = 1024
+wrong_words = 0
+
+--- What happened, in seconds since the start of the test ---
+    0.002 s  MockProcessor.connect() (0.0 ms)
+    0.006 s  MockProcessor.halt() (0.0 ms)
+    0.006 s  MockProcessor.read_words(1342177280, 256) -> 256 entries [0, 0, 0, ...] (0.1 ms)
+    0.006 s  MockProcessor.write_words(1342177280, 256 entries [0, 0, 0, ...]) (0.1 ms)
+    0.007 s  MockProcessor.read_words(1342177280, 256) -> 256 entries [0, 0, 0, ...] (0.2 ms)
+    0.007 s  step: PASS Pattern zeros
+    0.007 s  MockProcessor.write_words(1342177280, 256 entries [4294967295, 4294967295, 4294967295, ...]) (0.1 ms)
+    0.007 s  MockProcessor.read_words(1342177280, 256) -> 256 entries [4294967295, 4294967295, 4294967295, ...] (0.1 ms)
+    0.007 s  step: PASS Pattern ones
+    0.007 s  MockProcessor.write_words(1342177280, 256 entries [1, 2, 4, ...]) (0.1 ms)
+    0.007 s  MockProcessor.read_words(1342177280, 256) -> 256 entries [1, 2, 4, ...] (0.1 ms)
+    0.007 s  step: PASS Pattern single bits
+    0.007 s  MockProcessor.write_words(1342177280, 256 entries [577090037, 577090037, 577090037, ...]) (0.1 ms)
+    0.008 s  MockProcessor.read_words(1342177280, 256) -> 256 entries [577090037, 577090037, 577090037, ...] (0.1 ms)
+    0.008 s  step: PASS Pattern random
+    0.008 s  MockProcessor.write_words(1342177280, 256 entries [0, 0, 0, ...]) (0.2 ms)
+    0.008 s  MockProcessor.resume() (0.0 ms)
+    0.009 s  MockProcessor.disconnect() (0.0 ms)
