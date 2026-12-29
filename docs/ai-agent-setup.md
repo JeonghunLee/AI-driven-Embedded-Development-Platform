@@ -32,7 +32,7 @@ flowchart LR
 
 Install one agent, then connect it to the server.
 
-### Install an Agent on the Host
+### Install an Agent (Host)
 
 Install it on the **Host**, your PC with Windows or Linux, **not on the server**. It reaches the server through SSH. One agent is enough to start.
 
@@ -97,9 +97,9 @@ Install it on the **Host**, your PC with Windows or Linux, **not on the server**
 !!! info "Official guides"
     [Claude Code](https://code.claude.com/docs/en/setup) · [Codex](https://github.com/openai/codex) for other systems, accounts, and problems during installation.
 
-### Install in VS Code on the Host
+### VS Code Extensions (Host)
 
-The extensions add a chat panel next to your files. Install them in **VS Code Host** (your PC). The agent then reaches the server through SSH:
+Install them in **VS Code Host** (your PC). They add a chat panel next to your files, and the agent reaches the server through SSH:
 
 | Agent | Extension | Command |
 |---|---|---|
