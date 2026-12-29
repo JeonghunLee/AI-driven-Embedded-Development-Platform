@@ -76,7 +76,7 @@ To test your own logic, put `<name>.v` and `bench_<name>.py` into `mcp/pytest/te
 Without Icarus Verilog, these tests are skipped. Loading a real FPGA is `CT-FPGA-001`, because it needs a board.
 
 !!! note "Verilator"
-    Verilator is another simulator, and much faster for large designs. It is not used here: the logic of these tests is small. cocotb can control both.
+    Verilator is another simulator, and much faster for large designs. It is **Planned**, see [Virtual Hardware](../tools/virtual-board.md#virtual-hardware): the logic of these tests is small, so Icarus Verilog is enough for them. cocotb can control both.
 
 !!! success "Next"
     Look at the signals of a simulation: [Signal & Waveform Analysis](signal-waveform-analysis.md).

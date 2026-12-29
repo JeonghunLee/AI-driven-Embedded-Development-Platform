@@ -27,6 +27,43 @@ flowchart LR
     | QEMU | Imitates the processor on the server. No cable and no approval is needed |
     | tick | The firmware writes it again and again, so a test sees that it is alive |
 
+## Virtual Hardware
+
+<br/>
+
+Four programs replace hardware, each for **another part** of it. All of them run on the server, without a cable and without an approval.
+
+```mermaid
+flowchart LR
+    VH["VIRTUAL HARDWARE"] --> B["A whole board <br/> runs your firmware"]
+    VH --> L["Logic of a chip or an FPGA <br/> runs your design"]
+    B --> Q["1. QEMU <br/> works"]
+    B --> R["2. Renode <br/> Planned"]
+    L --> V["3. Verilator <br/> Planned"]
+    L --> C["4. SystemC <br/> Planned"]
+
+    classDef entry fill:#1c7ed633,stroke:#1c7ed6,stroke-width:2px
+    classDef result fill:#2f9e4433,stroke:#2f9e44,stroke-width:2px
+    classDef focus fill:#f08c0033,stroke:#f08c00,stroke-width:4px,font-weight:bold
+    classDef planned fill:#868e9622,stroke:#868e96,stroke-width:2px,stroke-dasharray:5 5
+    class VH focus
+    class B,L entry
+    class Q result
+    class R,V,C planned
+```
+
+!!! info "How to read the picture"
+    Green works today. Dashed is **Planned**: it is not in the server yet.
+
+| Program | What it replaces | Use it for | ID | State |
+|---|---|---|---|---|
+| **1. QEMU** | A processor with its memory and UART | Firmware and Linux on one board | `BD-`, `CT-` | **Works** |
+| **2. Renode** | A whole board with its sensors and buses, or several boards | Firmware that talks to I2C or SPI chips, and boards that talk to each other | `BD-`, `CT-` | **Planned** |
+| **3. Verilator** | The logic of an FPGA, in Verilog | Large designs: it is much faster than Icarus Verilog | `HW-RTL-`, `DV-RTL-` | **Planned** |
+| **4. SystemC** | A chip that does not exist yet, as a model in C++ | Trying an architecture before its RTL is written | `HW-RTL-`, `DV-RTL-` | **Planned** |
+
+Small logic is simulated today with **Icarus Verilog** and cocotb: [RTL Verification](../hardware/rtl-verification.md).
+
 ## Setup
 
 <br/>
