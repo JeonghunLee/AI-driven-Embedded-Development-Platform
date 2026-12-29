@@ -58,7 +58,7 @@ flowchart LR
 | | **`git`** | **`gh`** | **GitHub Token** |
 |---|---|---|---|
 | **What is it?** | A program for files and commits | A program that asks GitHub for everything else | A password for the programs of the server |
-| **Where?** | Your PC, and the server | **Only your PC** | **Only the server** |
+| **Where?** | Your PC (Host), and the server | **Only your PC (Host)** | **Only the server** |
 | **What for?** | `git commit`, `git push` | Has the CI passed? Issues. It also **logs in `git`** | Reads and answers issues, sends the results |
 | **Login** | Commit: none. Push: that of `gh`, or an SSH key | Your own, once with the browser | It is the login itself |
 
@@ -68,7 +68,7 @@ flowchart LR
         PUSH["git push <br/> test results"]
         ISS["lnxdev-mcp-issues <br/> every 10 minutes"]
     end
-    subgraph PC["YOUR PC: gh, your own login"]
+    subgraph PC["YOUR PC (HOST): gh, your own login"]
         GHC["gh <br/> you or the AI agent"]
     end
     PUSH -->|"Git"| DB[("DB Branch")]
@@ -90,11 +90,11 @@ flowchart LR
     | In the picture | Meaning |
     |---|---|
     | **Linux server** | Works by itself, also at night. Its login is the token |
-    | **Your PC** | You or the AI agent work here. The login is yours, with `gh` |
+    | **Your PC (Host)** | You or the AI agent work here. The login is yours, with `gh` |
 
 ### Commit and Push
 
-On **your PC**, by you or the AI agent:
+On **your PC (Host)**, by you or the AI agent:
 
 ```bash
 gh auth login                          # once: choose HTTPS, and Yes for "Authenticate Git"
@@ -116,7 +116,7 @@ gh run list --workflow CI --branch fix/uart-timeout             # has the CI pas
 
 ### gh
 
-Install it on **your PC** from [cli.github.com](https://cli.github.com/), then log in once, as above.
+Install it on **your PC (Host)** from [cli.github.com](https://cli.github.com/), then log in once, as above.
 
 | Question | Command |
 |---|---|

@@ -15,7 +15,7 @@
 
     | Where | What is there |
     |---|---|
-    | **Your PC** | The AI agent, Claude Code or Codex, and VS Code |
+    | **Your PC (Host)** | The AI agent, Claude Code or Codex, and VS Code |
     | **SSH** | The only way to the server, so it can be next to you or far away |
     | **The Linux server** | Boards, instruments, Linux tools, the source of the board, and all results |
 

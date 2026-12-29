@@ -364,15 +364,15 @@ Every package is in one of these files, so a new server gets the same ones:
     | **Ubuntu** | `mcp/main_mcp/checklist.py`, then `python scripts/list_tests.py`. It writes `requirements-apt.txt` and the table [Automatic](#automatic) |
     | **Python** | The file of its environment, with a range of versions such as `>=5,<7` |
 
-## On Your PC
+## On Your PC (Host)
 
 <br/>
 
-The checklist looks only at the server. These programs belong to the PC in front of you:
+The checklist looks only at the **server (Remote)**. These programs belong on the **Host**, the PC in front of you:
 
 | Program | What you need it for | How |
 |---|---|---|
-| **VS Code** with Remote-SSH or WSL | The tasks | [VS Code Host Tasks](linux-server-setup.md#vs-code-host-tasks) |
+| **VS Code** with the extension [Remote - SSH](environment-verification.md#check-vs-code) | The tasks, and VS Code Remote | [VS Code Host Tasks](linux-server-setup.md#vs-code-host-tasks) |
 | `usbipd` | Only with WSL: gives a USB device to the server | [Download](https://github.com/dorssel/usbipd-win/releases), then its [commands](why-linux.md#commands-that-only-wsl-needs) |
 | GTKWave | Look at the waveforms of a simulation | `sudo apt install gtkwave`, or [Download](https://gtkwave.sourceforge.net/) |
 
