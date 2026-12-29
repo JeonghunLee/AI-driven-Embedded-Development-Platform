@@ -23,7 +23,7 @@ from pipeline_runner.results import TimeEstimate, estimate_end
 from sub_mcp.boards.qemu import find_qemu
 from sub_mcp.debug.esp32 import find_tool
 from sub_mcp.debug.openocd import openocd_command
-from main_mcp.channels import MISSING, MOCK, NEW, Channel, channels_of_work, describe_capacity, channel_of_mock, all_channels, count_channels
+from main_mcp.channels import BUSY, MISSING, MOCK, NEW, Channel, channels_of_work, describe_capacity, channel_of_mock, all_channels, count_channels
 from sub_mcp.equipment.port_users import describe_usb
 from sub_mcp.equipment.usb import adapter_of, digilent_error, read_channels, usb_error
 from sub_mcp.local_llm.local_llm import list_models, loaded_models
@@ -331,7 +331,7 @@ def describe_server() -> str:
         for one in entry.channels:
             if one.phase != "idle":
                 run = next(iter(re.findall(r"RUN_ID ([^\s,]+)", " ".join(one.used_by))), "")
-                lines.append(f"- {one.id}: {one.phase}" + (f" by RUN_ID {run}" if run and one.phase == "used" else ""))
+                lines.append(f"- {one.id}: {one.phase}" + (f" by RUN_ID {run}" if run and one.phase == BUSY else ""))
     return "\n".join(lines[:MOST_LINES])
 
 
@@ -370,9 +370,9 @@ def describe_job(job: dict) -> str:
 
 
 def all_in_use(channels: list[Channel]) -> bool:
-    """A Sub MCP is "busy" when no channel is left: one is used, and the others are too, or are missing."""
+    """A Sub MCP is "busy" when no channel is left: one is in use, and the others are too, or are missing."""
     phases = {one.phase for one in channels}
-    return "used" in phases and "idle" not in phases
+    return BUSY in phases and "idle" not in phases
 
 
 def status_of_main(channels: list[Channel], in_use: bool) -> tuple[str, str]:
@@ -458,7 +458,7 @@ def read_mcp_status() -> list[McpStatus]:
             entry.channels = [one for one in channels if one.device == devices[entry.name]]
             for one in entry.channels:
                 dead = one.phase == MISSING or (one.mode == MOCK and entry.error)  # such as a virtual board without its QEMU
-                one.phase, one.used_by = MISSING if dead else "used" if entry.used_by else NEW if one.phase == NEW else "idle", entry.used_by
+                one.phase, one.used_by = MISSING if dead else BUSY if entry.used_by else NEW if one.phase == NEW else "idle", entry.used_by
     builds, deploys = channels_of_work(claims)
     lost = {one.device for one in channels if one.phase == MISSING}
     for one in deploys:

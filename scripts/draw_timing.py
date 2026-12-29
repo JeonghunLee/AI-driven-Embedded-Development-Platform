@@ -147,7 +147,7 @@ def draw_channels() -> str:
         top = first + row * index
         parts.append(text(left - 12, top + 18, name, color, "end", "bold", 13))
         if steps[0][1] > asked:
-            add(top, asked, steps[0][1], "waits: its channels are used", color, "#ffffff", ' stroke-dasharray="5 4"')
+            add(top, asked, steps[0][1], "waits: its channels are busy", color, "#ffffff", ' stroke-dasharray="5 4"')
         for step, begin, stop in steps:
             add(top, begin, stop, step, color, fill)
     parts.append(text(12, second - 14, "Channel: who uses it", BLUE, "start", "bold", 15))
@@ -157,7 +157,7 @@ def draw_channels() -> str:
         parts.append(f'<line x1="{left}" y1="{top + bar}" x2="{x(end):g}" y2="{top + bar}" stroke="#ced4da"/>')
         for run, begin, stop in uses:
             words = "used by " + RUNS[run][0].split("-", 2)[2]
-            add(top, begin, stop, words if stop - begin > 7 else "used", RUNS[run][1], RUNS[run][2])
+            add(top, begin, stop, words if stop - begin > 7 else "busy", RUNS[run][1], RUNS[run][2])
     parts.append(f'<path d="M{left} {axis} H{x(end) + 10:g} m-8 -5 l8 5 l-8 5" fill="none" stroke="{GREY}" stroke-width="2"/>')
     parts.append(text(left - 12, axis + 5, "Time", GREY, "end", "bold", 13))
     return "\n".join([*parts, "</svg>", ""])

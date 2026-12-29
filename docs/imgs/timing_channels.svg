@@ -50,7 +50,7 @@
 <text x="416" y="130" fill="#212529" text-anchor="middle" font-weight="normal" font-size="13">test</text>
 <text x="250" y="166" fill="#e8590c" text-anchor="end" font-weight="bold" font-size="13">20260115-100006-PL-ESP32-Check</text>
 <rect x="394" y="148" width="352" height="26" rx="3" fill="#ffffff" stroke="#e8590c" stroke-width="1.5" stroke-dasharray="5 4"/>
-<text x="570" y="166" fill="#212529" text-anchor="middle" font-weight="normal" font-size="13">waits: its channels are used</text>
+<text x="570" y="166" fill="#212529" text-anchor="middle" font-weight="normal" font-size="13">waits: its channels are busy</text>
 <rect x="746" y="148" width="198" height="26" rx="3" fill="#ffd0b0" stroke="#e8590c" stroke-width="1.5"/>
 <text x="845" y="166" fill="#212529" text-anchor="middle" font-weight="normal" font-size="13">test</text>
 <text x="12" y="214" fill="#1c7ed6" text-anchor="start" font-weight="bold" font-size="15">Channel: who uses it</text>
@@ -61,7 +61,7 @@
 <text x="250" y="282" fill="#495057" text-anchor="end" font-weight="bold" font-size="13">CD-ESP32-001</text>
 <line x1="262" y1="290" x2="988" y2="290" stroke="#ced4da"/>
 <rect x="438" y="264" width="88" height="26" rx="3" fill="#a5d1f5" stroke="#1c7ed6" stroke-width="1.5"/>
-<text x="482" y="282" fill="#212529" text-anchor="middle" font-weight="normal" font-size="13">used</text>
+<text x="482" y="282" fill="#212529" text-anchor="middle" font-weight="normal" font-size="13">busy</text>
 <text x="250" y="318" fill="#495057" text-anchor="end" font-weight="bold" font-size="13">IF-TA-UART-ESP32</text>
 <line x1="262" y1="326" x2="988" y2="326" stroke="#ced4da"/>
 <rect x="262" y="300" width="484" height="26" rx="3" fill="#a5d1f5" stroke="#1c7ed6" stroke-width="1.5"/>
@@ -77,7 +77,7 @@
 <text x="250" y="390" fill="#495057" text-anchor="end" font-weight="bold" font-size="13">IF-EQ-USB-digilent</text>
 <line x1="262" y1="398" x2="988" y2="398" stroke="#ced4da"/>
 <rect x="350" y="372" width="132" height="26" rx="3" fill="#e3bfec" stroke="#9c36b5" stroke-width="1.5"/>
-<text x="416" y="390" fill="#212529" text-anchor="middle" font-weight="normal" font-size="13">used</text>
+<text x="416" y="390" fill="#212529" text-anchor="middle" font-weight="normal" font-size="13">busy</text>
 <text x="250" y="426" fill="#495057" text-anchor="end" font-weight="bold" font-size="13">IF-MO-UART-Sim-Linux</text>
 <line x1="262" y1="434" x2="988" y2="434" stroke="#ced4da"/>
 <rect x="306" y="408" width="308" height="26" rx="3" fill="#b2e2bd" stroke="#2f9e44" stroke-width="1.5"/>

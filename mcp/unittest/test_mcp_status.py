@@ -263,7 +263,7 @@ def test_mock_tests_have_interfaces_of_their_own():
     claims = [Claim(f"test/test in /p, {name} mock", "c", number, None, "test", "no board", "2026-01-15T10:00:00+00:00", "") for number, name in enumerate(("CT-UART-*", "CT-SPI-001", "DV-ERC-001"))]
     claims.append(Claim("test/test in /p, CT-UART-002 hil", "c", 9, None, "test", "BD-A", "2026-01-15T10:00:00+00:00", ""))
     entry = read_mocks(claims, {claim.resource: RunTime(3, None, None, None) for claim in claims})
-    assert [one.id for one in entry.channels] == ["IF-MO-UART-CT-UART", "IF-MO-SPI-CT-SPI-001"] and {one.phase for one in entry.channels} == {"used"}
+    assert [one.id for one in entry.channels] == ["IF-MO-UART-CT-UART", "IF-MO-SPI-CT-SPI-001"] and {one.phase for one in entry.channels} == {"busy"}
     assert len(entry.used_by) == 3 and entry.status == ("used" if (os.cpu_count() or 1) > 3 else "busy") and entry.capacity.startswith(f"{os.cpu_count()} at the same time")
     assert read_mocks([], {}).status == "idle"
 
@@ -277,18 +277,18 @@ def test_each_ci_id_and_cd_id_is_a_channel(monkeypatch):
         builds, deploys = channels_of_work([Claim(resource, "c", 1, None, "x", "BD-A", "2026-01-15T10:00:00+00:00", "", progress=progress)])
         return [(one.id, one.phase, one.device) for one in (*builds, *deploys)]
 
-    assert phases("pipeline/PL-A in /p", "run-001, build.CI-A-001.build") == [("CI-A-001", "used", "BD-A"), ("CI-B-001", "idle", "BD-B"), ("CD-A-001", "idle", "BD-A")]
-    assert [phase for _, phase, _ in phases("CI/CI-B-001 in /p")] == ["idle", "used", "idle"]
-    assert [phase for _, phase, _ in phases("pipeline/PL-A in /p", "run-001, deploy.CD-A-001.flash")] == ["idle", "idle", "used"]
+    assert phases("pipeline/PL-A in /p", "run-001, build.CI-A-001.build") == [("CI-A-001", "busy", "BD-A"), ("CI-B-001", "idle", "BD-B"), ("CD-A-001", "idle", "BD-A")]
+    assert [phase for _, phase, _ in phases("CI/CI-B-001 in /p")] == ["idle", "busy", "idle"]
+    assert [phase for _, phase, _ in phases("pipeline/PL-A in /p", "run-001, deploy.CD-A-001.flash")] == ["idle", "idle", "busy"]
 
 
-@pytest.mark.parametrize(("phases", "busy"), [(["used", "idle"], False), (["used", "used"], True), (["used", "missing"], True), (["missing"], False), ([], False)])
+@pytest.mark.parametrize(("phases", "busy"), [(["busy", "idle"], False), (["busy", "busy"], True), (["busy", "missing"], True), (["missing"], False), ([], False)])
 def test_busy_means_that_every_channel_is_in_use(phases, busy):
     assert all_in_use([Channel(f"CI-A-00{number}", "CI", "", "Build", "BD-A", "", phase) for number, phase in enumerate(phases)]) is busy
 
 
 @pytest.mark.parametrize(("phases", "in_use", "status"), [
-    (["idle", "idle"], False, "idle"), (["used", "idle"], True, "used"), (["used", "used"], True, "busy"), (["idle", "missing"], False, "idle"), (["missing", "missing"], False, "error"), ([], False, "idle"),
+    (["idle", "idle"], False, "idle"), (["busy", "idle"], True, "used"), (["busy", "busy"], True, "busy"), (["idle", "missing"], False, "idle"), (["missing", "missing"], False, "error"), ([], False, "idle"),
 ])  # fmt: skip
 def test_the_main_mcp_has_the_same_status_from_all_channels(phases, in_use, status):
     """With "used", other jobs still run in parallel."""

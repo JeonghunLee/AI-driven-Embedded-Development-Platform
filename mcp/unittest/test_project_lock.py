@@ -291,8 +291,8 @@ target = "qemu-mps2-an385"
     locks.release_job("BD-A", job)
     assert describe_capacity(load_config().devices["ft2232"], list(found.values())) == "2 in all, 0 free: A IF-TA-JTAG-A, B IF-EQ-UART-ft2232-B"
     assert {name: (one.mode, one.phase, one.owner) for name, one in found.items()} == {
-        "IF-TA-UART-A": ("HIL", "used", "Target Board"), "IF-TA-JTAG-A": ("HIL", "used", "Target Board"), "IF-TA-UART-Gone": ("HIL", "missing", "Target Board"),
-        "IF-MO-UART-Sim-1": ("MOCK", "idle", "Target Board"), "IF-EQ-UART-ft2232-B": ("HIL", "used", "Equipment"), "IF-EQ-USB-ad2": ("HIL", "idle", "Equipment"),
+        "IF-TA-UART-A": ("HIL", "busy", "Target Board"), "IF-TA-JTAG-A": ("HIL", "busy", "Target Board"), "IF-TA-UART-Gone": ("HIL", "missing", "Target Board"),
+        "IF-MO-UART-Sim-1": ("MOCK", "idle", "Target Board"), "IF-EQ-UART-ft2232-B": ("HIL", "busy", "Equipment"), "IF-EQ-USB-ad2": ("HIL", "idle", "Equipment"),
     }  # fmt: skip
     assert found["IF-TA-UART-A"].place == "USB 1-3:1.0, 0403:ea60, ttyUSB2" and found["IF-TA-JTAG-A"].place == "USB 1-1:1.0, 0403:6010" and "CT-A-001" in found["IF-TA-UART-A"].used_by[0]
     assert found["IF-EQ-UART-ft2232-B"].place == "USB 1-1:1.1, 0403:6010, ttyUSB0"
@@ -305,7 +305,7 @@ target = "qemu-mps2-an385"
     assert {"ft2232", "usb/1-3", "IF-TA-UART-A-0403:ea60-A", "IF-TA-JTAG-A-0403:6010-A"} <= set(hardware_of("BD-A"))
     with pytest.raises(ToolError, match="There are: IF-TA-UART-A"):
         lock_name("IF-TA-UART-B")
-    assert count_channels(list(found.values())) == "6 in all: 2 idle, 3 used, 1 missing. UART 3 HIL (2 used, 1 missing), 1 MOCK; JTAG 1 HIL (1 used); USB 1 HIL"
+    assert count_channels(list(found.values())) == "6 in all: 2 idle, 3 busy, 1 missing. UART 3 HIL (2 busy, 1 missing), 1 MOCK; JTAG 1 HIL (1 busy); USB 1 HIL"
 
 
 def test_two_boards_with_the_same_uart(monkeypatch, tmp_path):

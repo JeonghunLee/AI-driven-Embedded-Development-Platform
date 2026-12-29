@@ -133,13 +133,13 @@ What a second job does while the first one runs:
 **Each UART, JTAG, and other connection is a [channel](sub-mcp.md#status-channel-and-phase) with a name of its own**, and the Main MCP counts them, real ones (`HIL`) and those of virtual boards (`MOCK`) apart. `lnxdev-cli status`:
 
 ```text
-Channels: 8 in all: 6 idle, 2 used. UART 2 HIL (1 used), 3 MOCK; JTAG 1 HIL (1 used); USB 2 HIL
+Channels: 8 in all: 6 idle, 2 busy. UART 2 HIL (1 busy), 3 MOCK; JTAG 1 HIL (1 busy); USB 2 HIL
 
 Sub MCPs:
   busy      Target Board MCP BD-ESP32 (same hardware as ft2232)
             RUN_ID    20260115-100000-PL-ESP32
-            - used:    IF-TA-UART-ESP32-0403:6010-B      HIL   USB 1-1:1.1, 0403:6010, ttyUSB0
-            - used:    IF-TA-JTAG-ESP32-0403:6010-A      HIL   USB 1-1:1.0, 0403:6010
+            - busy:    IF-TA-UART-ESP32-0403:6010-B      HIL   USB 1-1:1.1, 0403:6010, ttyUSB0
+            - busy:    IF-TA-JTAG-ESP32-0403:6010-A      HIL   USB 1-1:1.0, 0403:6010
   idle      Target Board MCP BD-Sim-1
             - idle:    IF-MO-UART-Sim-1                  MOCK  qemu-mps2-an385
   idle      Equipment MCP digilent
@@ -156,7 +156,7 @@ The Main MCP does not look itself. **The Sub MCPs report to it**, and it decides
 
 | | |
 |---|---|
-| **`phase`** | The state of a channel: `idle`, `used`, `new` while its Sub MCP takes it, or `missing` when its cable or its board is gone |
+| **`phase`** | The state of a channel: `idle`, `busy`, `new` while its Sub MCP takes it, or `missing` when its cable or its board is gone |
 | **The name** | The server makes it itself, see [the rules](sub-mcp.md#status-channel-and-phase). The end can be left out: `IF-TA-UART-ESP32` |
 | **USB channel** | `1-1:1.0` is channel 0 (A) of the device at port `1-1`. An FT2232 has two channels, each a UART or JTAG of its own |
 | **Not in the settings** | A port that is only connected is no channel yet. `get_usb_adapters` and `lnxdev-cli config` show it, so that you can add it to the settings. Then its phase is [`new`](main-mcp.md#new-and-missing) for a moment |

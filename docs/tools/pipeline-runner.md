@@ -91,8 +91,8 @@ config:
 flowchart LR
     P["PL-ESP32-Full <br/> names its channels"] --> M["MAIN MCP <br/> all idle?"]
     M -->|"no: wait"| M
-    subgraph RUN["Its board: IF-TA-UART and IF-TA-JTAG are used from the start to the end"]
-        B["CI <br/> CI-ESP32-001 <br/> used"] --> D["CD <br/> CD-ESP32-001 <br/> used"] --> T["CT <br/> tests"]
+    subgraph RUN["Its board: IF-TA-UART and IF-TA-JTAG are busy from the start to the end"]
+        B["CI <br/> CI-ESP32-001 <br/> busy"] --> D["CD <br/> CD-ESP32-001 <br/> busy"] --> T["CT <br/> tests"]
     end
     M ==>|"yes: start"| B
     T --> E["All idle <br/> the next job starts"]
@@ -110,10 +110,10 @@ flowchart LR
 
 | When | Phase of its channels |
 |---|---|
-| **Before the start** | Is one of them `used`, the pipeline waits in line, and starts by itself |
-| **From the start to the end** | Those of its board and instruments are `used`: `IF-TA-*`, `IF-EQ-*`, `IF-MO-*` |
-| Only in the build step | Its `CI_ID` is `used` |
-| Only in the flash step | Its `CD_ID` is `used` |
+| **Before the start** | Is one of them `busy`, the pipeline waits in line, and starts by itself |
+| **From the start to the end** | Those of its board and instruments are `busy`: `IF-TA-*`, `IF-EQ-*`, `IF-MO-*` |
+| Only in the build step | Its `CI_ID` is `busy` |
+| Only in the flash step | Its `CD_ID` is `busy` |
 | A cable is gone | `missing`, with the place where it was. **Before the start, the pipeline then gets an [error](main-mcp.md#errors-before-the-start)** and does not begin |
 | **At the end** | All are `idle`; one whose cable is gone stays `missing` |
 

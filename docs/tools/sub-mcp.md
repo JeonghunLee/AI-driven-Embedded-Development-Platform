@@ -128,10 +128,10 @@ flowchart LR
         C4["CI-ESP32-001"]
     end
     subgraph S3["PHASE of a channel"]
-        P1["used"]
-        P2["used"]
+        P1["busy"]
+        P2["busy"]
         P3["idle"]
-        P4["used"]
+        P4["busy"]
     end
     P1 --- C1
     P2 --- C2
@@ -162,7 +162,18 @@ flowchart LR
 |---|---|---|
 | **Status** | The state of a **Sub MCP**, and of the Main MCP | `idle`, `used`, `busy`, `error` |
 | **Channel** | **One thing that only one job can use at a time**, with a name | Such as a UART, a JTAG, an instrument, a `CI_ID`, or a `CD_ID` |
-| **Phase** | The state of a **channel** | `idle`, `used`, `new`, `missing` |
+| **Phase** | The state of a **channel** | `idle`, `busy`, `new`, `missing` |
+
+**Status and phase in one table:**
+
+| Word | Status of the Main MCP or a Sub MCP | Phase of a channel |
+|---|---|---|
+| **`idle`** | Nothing is in use | Free |
+| **`used`** | **A part** is in use, other jobs run in parallel | - |
+| **`busy`** | **Everything** is in use | One job uses it |
+| **`new`** | - | Its Sub MCP takes it, for a moment |
+| **`missing`** | - | Its USB or its hardware is gone |
+| **`error`** | Something is missing, with the `reason` | - |
 <!-- --8<-- [end:three-words] -->
 
 **Status of a Sub MCP:**
@@ -181,7 +192,7 @@ flowchart LR
 | Phase | Meaning |
 |---|---|
 | `idle` | Free |
-| **`used`** | A job uses it; its `RUN_ID` is in the lines above |
+| **`busy`** | A job uses it, so nobody else can; its `RUN_ID` is in the lines above |
 | **`new`** | It was just registered, or connected again. For about 2 seconds nobody can use it, because its Sub MCP takes it |
 | **`missing`** | Its cable or its board is gone, with the place where it was |
 
@@ -901,7 +912,7 @@ flowchart LR
     L["LOCAL LLM MCP <br/> work with a RUN_ID"]
     subgraph Main["MAIN MCP: knows every status, channel, and phase"]
         Q{"Are all <br/> channels free?"}
-        U["Channels: used <br/> Sub MCP: busy"]
+        U["Channels: busy <br/> Sub MCP: busy"]
         W["QUEUE <br/> predicted start"]
     end
     J["The work runs <br/> build, flash, test"]
@@ -924,7 +935,7 @@ flowchart LR
 
 | Request to the Main MCP | What it is good for |
 |---|---|
-| **1. The channels of its work**, before the start | The Main MCP marks them as `used` and the board as `busy`, so no other agent uses them. If one is in use, the work waits in the [queue of the Main MCP](queue-management.md#queue-of-the-main-mcp) |
+| **1. The channels of its work**, before the start | The Main MCP marks them and their board as `busy`, so no other agent uses them. If one is in use, the work waits in the [queue of the Main MCP](queue-management.md#queue-of-the-main-mcp) |
 | **2. The [status, channels, and phases](#status-channel-and-phase) of the server**, before the model analyzes errors | The model can tell a missing cable or compiler from an error of the firmware |
 
 The status of the Local LLM MCP names the `RUN_ID` of each work, and the channels that it uses or waits for:
@@ -1034,7 +1045,7 @@ flowchart LR
 | `lnxdev-cli use` | Uses a board for one command |
 | `lnxdev-cli status` | Shows who uses what |
 
-**A command never touches a device by itself.** The CLI MCP asks the Main MCP for its channels, as the [Local LLM MCP](#local-llm-mcp) does. So the Main MCP knows them as `used` too, with the `RUN_ID` of the command, and lets it wait in [its queue](queue-management.md#queue-of-the-main-mcp).
+**A command never touches a device by itself.** The CLI MCP asks the Main MCP for its channels, as the [Local LLM MCP](#local-llm-mcp) does. So the Main MCP knows them as `busy` too, with the `RUN_ID` of the command, and lets it wait in [its queue](queue-management.md#queue-of-the-main-mcp).
 
 More in [Commands Come Last](device-locks.md#commands-come-last).
 

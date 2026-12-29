@@ -18,7 +18,7 @@ from sub_mcp.equipment.port_users import usb_places
 from sub_mcp.equipment.usb import UsbChannel, read_channels
 
 HIL, MOCK = "HIL", "MOCK"
-MISSING, NEW = "missing", "new"  # phases: its hardware is gone; it was just registered or connected again, and its Sub MCP takes it
+BUSY, MISSING, NEW = "busy", "missing", "new"  # phases: one job uses it, so nobody else can; its hardware is gone; it was just registered or connected again, and its Sub MCP takes it
 BOARD, EQUIPMENT = "Target Board", "Equipment"  # the MCP that it belongs to
 BUILDS = "Build"
 NETWORK = "network "
@@ -33,7 +33,7 @@ class Channel:
     owner: str  # BOARD: the UART or JTAG of a board; EQUIPMENT: a channel that tests or measures
     device: str  # it is reserved with this board or instrument
     place: str  # its channel on the USB, such as "USB 1-3:1.0, 10c4:ea60, ttyUSB2"
-    phase: str = "idle"  # its state: "idle", "used", "new", or "missing"
+    phase: str = "idle"  # its state: "idle", "busy", "new", or "missing"
     used_by: list[str] = field(default_factory=list)
     usb_id: str = ""  # the end of the ID, for a network its name in ifconfig, such as "eth0"; Linux does not know it any more when the cable is gone
     last_place: str = ""  # where it was, if it has died
@@ -120,7 +120,7 @@ def all_channels(devices: dict[str, DeviceEntry]) -> list[Channel]:
 def channel_of_mock(test_id: str) -> list[Channel]:
     """Return the simulated channel of a test that runs with "mock". Each test has its own, so it can be in use only once."""
     kind = test_id.split("-")[1] if test_id.count("-") > 1 else ""
-    return [Channel(f"IF-MO-{kind}-{test_id.removesuffix('-*')}", kind, MOCK, EQUIPMENT, test_id, "simulated", "used")] if kind in SIMULATED else []
+    return [Channel(f"IF-MO-{kind}-{test_id.removesuffix('-*')}", kind, MOCK, EQUIPMENT, test_id, "simulated", BUSY)] if kind in SIMULATED else []
 
 
 def channels_of_work(claims: list) -> tuple[list[Channel], list[Channel]]:
@@ -133,7 +133,7 @@ def channels_of_work(claims: list) -> tuple[list[Channel], list[Channel]]:
     steps = [claim.progress for claim in claims]
 
     def phase(name: str) -> str:
-        return "used" if name in names or any(f".{name}." in step for step in steps) else "idle"
+        return BUSY if name in names or any(f".{name}." in step for step in steps) else "idle"
 
     builds = [Channel(name, "CI", "", BUILDS, board_of_build(name), f"for {board_of_build(name)}", phase(name)) for name in ci_ids]
     return builds, [Channel(name, "CD", "", BOARD, cd.board, f"brings {cd.ci_id}", phase(name)) for name, cd in cd_ids.items()]
@@ -157,11 +157,11 @@ def device_of(name: str, devices: dict[str, DeviceEntry]) -> str:
     raise ToolError(f"There is no channel {name!r}. There are: {', '.join(one.id for one in known)}")
 
 
-PHASES = ("idle", "used", NEW, MISSING)
+PHASES = ("idle", BUSY, NEW, MISSING)
 
 
 def count_channels(known: list[Channel]) -> str:
-    """Return how many there are in each phase, and then of each kind, for example "5 in all: 3 idle, 2 used. UART 3 HIL (1 used), 1 MOCK; JTAG 1 HIL"."""
+    """Return how many there are in each phase, and then of each kind, for example "5 in all: 3 idle, 2 busy. UART 3 HIL (1 busy), 1 MOCK; JTAG 1 HIL"."""
     phases, number = Counter(one.phase for one in known), Counter((one.kind, one.mode, one.phase) for one in known)
 
     def count(kind: str, mode: str) -> str:

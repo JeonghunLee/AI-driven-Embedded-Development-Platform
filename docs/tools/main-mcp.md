@@ -85,7 +85,7 @@ What works today:
     |---|---|
     | **[Status](#status-channel-and-phase)** | The state of a Sub MCP: `idle`, `used`, `busy`, or `error` |
     | **[Channel](#status-channel-and-phase)** | One thing that only one job can use, such as a UART, a JTAG, or a `CI_ID` |
-    | **[Phase](#status-channel-and-phase)** | The state of a channel: `idle`, `used`, `new`, or `missing` |
+    | **[Phase](#status-channel-and-phase)** | The state of a channel: `idle`, `busy`, `new`, or `missing` |
     | **Waiting line** | The [queue of the Main MCP](queue-management.md#queue-of-the-main-mcp): one line for all jobs that wait for a channel, each with its `RUN_ID`, its IDs, its channels, and its predicted start |
     | **Queue of the local LLM** | Texts for the model, one after another, see [Queue of the Local LLM](queue-management.md#queue-of-the-local-llm) |
 
@@ -109,7 +109,7 @@ flowchart LR
     J["JOB <br/> PL, CI, CD, or CT <br/> names its channels"] --> M{"MAIN MCP <br/> compares them"}
     S["SUB MCPs <br/> report the phase <br/> of each channel"] --> M
     M -->|"one is missing"| E["ERROR <br/> not started"]
-    M -->|"one is used"| W["WAITS <br/> in line"]
+    M -->|"one is busy"| W["WAITS <br/> in line"]
     M ==>|"all are idle"| R["STARTS"]
 
     classDef entry fill:#1c7ed633,stroke:#1c7ed6,stroke-width:2px
@@ -165,23 +165,23 @@ error: PL-ESP32-Full cannot start. Reason: IF-TA-UART-ESP32, IF-TA-JTAG-ESP32 mi
     When a pipeline starts, **every Sub MCP that it uses becomes `used` or `busy`** and names the pipeline, the run, and the step, until the run ends. This includes the adapter that the board is connected through, because it is the same hardware. All others keep their status.
     A **test** does the same with `hil`: its board and instruments are `busy`. With `mock`, it uses no device: it is below `Mock tests`, with a simulated channel of its own.
 
-The first line is the **status** of the Sub MCP. Below it is who uses it, and for a board or an instrument one line for **each channel** with its **phase**: used, idle, new, or missing. The first two lines have the status of the Main MCP, and the **number of all channels in each phase**; an agent gets it as the entry `Main MCP` of `get_mcp_status`:
+The first line is the **status** of the Sub MCP. Below it is who uses it, and for a board or an instrument one line for **each channel** with its **phase**: busy, idle, new, or missing. The first two lines have the status of the Main MCP, and the **number of all channels in each phase**; an agent gets it as the entry `Main MCP` of `get_mcp_status`:
 
 ```text
 Main MCP: used
-Channels: 17 in all: 13 idle, 4 used. CI 5 (1 used); UART 2 HIL (1 used), 3 MOCK; JTAG 1 HIL (1 used); USB 2 HIL; CD 4
+Channels: 17 in all: 13 idle, 4 busy. CI 5 (1 busy); UART 2 HIL (1 busy), 3 MOCK; JTAG 1 HIL (1 busy); USB 2 HIL; CD 4
 
 Sub MCPs:
   used      Build MCP
-            - used:    CI-ESP32-001                      for BD-ESP32
+            - busy:    CI-ESP32-001                      for BD-ESP32
             - idle:    CI-ESP32S3-001                    for BD-ESP32-S3
   busy      Target Board MCP BD-ESP32 (same hardware as ft2232)
             job       pipeline/PL-ESP32 in ~/workspace/target_projects/esp32
             RUN_ID    20260115-100000-PL-ESP32
             step      run-001 of 3, test.boot
             time      running for 40 s, usually 1 min 40 s, about 1 min left, all runs about 4 min 20 s
-            - used:    IF-TA-UART-ESP32-0403:6010-B      HIL   USB 1-1:1.1, 0403:6010, ttyUSB0
-            - used:    IF-TA-JTAG-ESP32-0403:6010-A      HIL   USB 1-1:1.0, 0403:6010
+            - busy:    IF-TA-UART-ESP32-0403:6010-B      HIL   USB 1-1:1.1, 0403:6010, ttyUSB0
+            - busy:    IF-TA-JTAG-ESP32-0403:6010-A      HIL   USB 1-1:1.0, 0403:6010
   idle      Target Board MCP BD-ESP32-S3 (same hardware as wifi-sniffer)
             - idle:    IF-TA-UART-ESP32-S3-10c4:ea60     HIL   USB 1-3:1.0, 10c4:ea60, ttyUSB2
   idle      Target Board MCP BD-Sim-1
@@ -197,7 +197,7 @@ Sub MCPs:
             capacity  12 at the same time, 11 free
             job       test/test in ~/workspace/mcp/pytest, CT-UART-002 mock
             RUN_ID    20260115-100010-CT-UART-002
-            - used:    IF-MO-UART-CT-UART-002            MOCK  simulated
+            - busy:    IF-MO-UART-CT-UART-002            MOCK  simulated
 ```
 
 | Item | Meaning |
@@ -206,7 +206,7 @@ Sub MCPs:
 | **`RUN_ID`** | Which run it is: the name of its folder in `result/`, for `get_job_log` |
 | `step` | The repetition, and the step that runs now |
 | **`time`** | The rest of this run, and of all runs. It is shown only after 5 earlier runs that passed, see [Time Estimates](queue-management.md#time-estimates) |
-| **`- used:`**, `- idle:`, `- new:`, `- missing:` | **Phase** of one [channel](device-locks.md#channels) with its name, `HIL` or `MOCK`, and its place. |
+| **`- busy:`**, `- idle:`, `- new:`, `- missing:` | **Phase** of one [channel](device-locks.md#channels) with its name, `HIL` or `MOCK`, and its place. |
 | `CI-...`, `CD-...` | Each `CI_ID` is a channel of the Build MCP, and each `CD_ID` is one of its board |
 | **`capacity`** | How many channels there are, and how many are free: of an FTDI chip, and of tests with `mock` |
 | **`reason`** | Why a Sub MCP has the status `error`: what is missing |
@@ -270,8 +270,8 @@ config:
 ---
 flowchart LR
     J["JOB <br/> names its channels"] --> M["MAIN MCP <br/> looks at the phase <br/> of each channel"]
-    M ==>|"all idle"| R["STARTS <br/> phase: used <br/> status: used or busy"]
-    M -->|"one used"| W["WAITS <br/> in the queue"]
+    M ==>|"all idle"| R["STARTS <br/> phase: busy <br/> status: used or busy"]
+    M -->|"one busy"| W["WAITS <br/> in the queue"]
     M -->|"one missing"| E["ERROR <br/> not started"]
     R ==>|"job ends"| F["FREE AGAIN <br/> phase: idle <br/> status: idle"]
 
@@ -289,12 +289,12 @@ flowchart LR
 
 The job always asks for its channels, never for a whole Sub MCP. The status of the Sub MCP follows from the phases of its channels.
 
-**A channel is a name, and its phase is its state now.** There are only four:
+**A channel is a name, and its phase is its state now.** There are only four. A channel is for one job, so it is `busy` at once, never "a part of it":
 
 | Channel | Phase |
 |---|---|
 | `IF-EQ-USB-digilent-0403:6014` | **`idle`** |
-| `IF-TA-UART-ESP32-0403:6010-B` | **`used`** |
+| `IF-TA-UART-ESP32-0403:6010-B` | **`busy`** |
 | `IF-TA-UART-ESP32-S3-10c4:ea60` | **`new`** |
 | `IF-EQ-USB-wifi-sniffer-303a:4001` | **`missing`** |
 
@@ -303,7 +303,7 @@ The job always asks for its channels, never for a whole Sub MCP. The status of t
 | Phase | Meaning | A job that needs it |
 |---|---|---|
 | **`idle`** | Free | Starts, if its other channels are `idle` too |
-| **`used`** | A job uses it; the `RUN_ID` is known | Waits in the [queue](queue-management.md#queue-of-the-main-mcp), with the predicted start |
+| **`busy`** | A job uses it, so nobody else can; the `RUN_ID` is known | Waits in the [queue](queue-management.md#queue-of-the-main-mcp), with the predicted start |
 | **`new`** | Just registered, or connected again; its Sub MCP takes it | Waits for a moment, about 2 seconds |
 | **`missing`** | Its cable, board, or compiler is gone | [Gets an error at once](#errors-before-the-start) |
 
@@ -322,8 +322,8 @@ With `new` and `missing`, nobody can use the channel. Both come mostly from the 
 
 | Status of the Main MCP | All channels | Another job |
 |---|---|---|
-| **`idle`** | None is `used` | Starts at once |
-| **`used`** | **Some** are `used`, others are `idle` | **Runs in parallel**, if its own channels are `idle` |
+| **`idle`** | None is `busy` | Starts at once |
+| **`used`** | **Some** are `busy`, others are `idle` | **Runs in parallel**, if its own channels are `idle` |
 | **`busy`** | No channel is `idle` any more | Waits in the queue |
 | **`error`** | Every channel is `missing`, with the reason | Is refused |
 
@@ -349,7 +349,7 @@ The agent, the command, and the GitHub issue that wanted to start a job all get 
 
 ```text
 Main MCP: used
-Channels: 17 in all: 13 idle, 4 used. CI 5 (1 used); UART 2 HIL (1 used), 3 MOCK; JTAG 1 HIL (1 used); USB 2 HIL; CD 4
+Channels: 17 in all: 13 idle, 4 busy. CI 5 (1 busy); UART 2 HIL (1 busy), 3 MOCK; JTAG 1 HIL (1 busy); USB 2 HIL; CD 4
 ```
 
 Each part of a name is explained in [Rules for the Name of a Channel](ids-in-the-mcp.md#rules-for-the-name-of-a-channel), and which Sub MCP has which channels in [All Sub MCPs](sub-mcp.md#the-sub-mcps).
@@ -366,7 +366,7 @@ config:
 ---
 flowchart LR
     R["REGISTERED <br/> in the settings, <br/> USB connected"] ==> N["new <br/> its Sub MCP <br/> takes it"]
-    N ==>|"about 2 s"| I["idle or used <br/> jobs run"]
+    N ==>|"about 2 s"| I["idle or busy <br/> jobs run"]
     I ==>|"USB is gone"| M["missing <br/> with its reason"]
     M -->|"USB is back"| N
 
