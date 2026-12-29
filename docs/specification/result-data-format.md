@@ -190,7 +190,7 @@ A [published result](../tests/index.md) links both next to the `CT_ID`: in the t
 
 <br/>
 
-The folder of a job has **only files**. Each name is `<repetition>-<kind>-<name>`, so files that belong together are next to each other:
+The folder of a job has **only files**. The name of each file of a repetition is `<repetition>-<kind>-<name>`, so files that belong together are next to each other:
 
 | Kind | Content | Example |
 |---|---|---|
@@ -202,6 +202,7 @@ The folder of a job has **only files**. Each name is `<repetition>-<kind>-<name>
 | `debug-` | GDB, and the reason of a crash | `run-001-debug-crash.log` |
 | `profiling-` | Output of a profiler | `run-001-profiling-speed.log` |
 | `source-` | [Which source was built](../code-modification/patch-management.md#source-in-a-build): commit, patches, and changes that are not committed. Never published | `run-001-source-CI-HELLO-001.json`, `run-001-source-CI-HELLO-001.diff` |
+| `<PIPELINE_ID>.sh`, without a repetition | The script of the pipeline as it was at the start | `PL-hello.sh` |
 | `log-` | UART, kernel, and the script itself. **`log-uart.log` has the whole run**: also what the tests have read while they had the serial port, each below the name of its test | `run-001-log-uart.log`, `run-001-log-dmesg.log`, `run-001-log-proc-sys.log`, `run-001-log-script.log` |
 
 ```bash

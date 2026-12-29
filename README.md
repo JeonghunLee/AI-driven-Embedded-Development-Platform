@@ -25,6 +25,7 @@ flowchart TD
     subgraph Agent["REMOTE AI Agent: command, analysis, review"]
         A1["Claude Code"]
         A2["Codex"]
+        A3["gh, over HTTPS <br/> git push, issues, Actions"]
     end
 
     subgraph Server["Linux Development Server"]
@@ -74,19 +75,16 @@ flowchart TD
             subgraph M3["Target Board MCP: one for each board"]
                 S3["STATUS, CHANNELS, PHASES <br/> CD: deploy, flash, reset <br/> CT: target test <br/> Collect logs"] --> N3["ssh, openocd <br/> esptool, pyserial <br/> cat /proc, /sys <br/> qemu-system"]
             end
-            subgraph M4["Debug MCP: runs in the Target Board MCP"]
-                S4["STATUS <br/> GDB, registers <br/> crash dump"] --> N4["gdb-multiarch <br/> openocd"]
+            subgraph M4["Debug MCP"]
+                S4["STATUS <br/> in the board process <br/> GDB, registers <br/> crash dump"] --> N4["gdb-multiarch <br/> openocd"]
             end
             subgraph M5["Equipment MCP: one for each instrument"]
                 S5["STATUS, CHANNELS, PHASES <br/> CT: equipment test <br/> voltage, current, waveform"] --> N5["SCPI <br/> WaveForms SDK <br/> Logic 2 API"]
             end
-            subgraph M7["Git MCP: a helper, only if needed"]
-                S7["STATUS <br/> commit, push"] --> N7["git"]
-            end
             subgraph M9["Patch MCP"]
                 S11["STATUS <br/> bugs, patches <br/> changes in a build"] --> N11["git"]
             end
-            subgraph M10["CLI MCP: commands, last in line"]
+            subgraph M10["CLI MCP: last in line"]
                 S12["STATUS <br/> jobs of a terminal"] --> N12["lnxdev-cli"]
             end
             subgraph Dock["Docker MCP: always running"]
@@ -146,8 +144,9 @@ flowchart TD
     C1 <-->|"2. SUB MCP <br/> STDIO"| C3
     C1 ==>|"1. PIPELINE <br/> command"| PR
     C3 <-->|"request, answer"| MCP
-    C1 <-->|"GitHub MCP <br/> STDIO"| S9
+    C1 <-->|"STDIO, only the <br/> text of issues"| S9
     N9 <-->|issues| V2
+    MCP <-->|"an issue requests <br/> its test"| S9
     WD <-->|"alive / restart"| MCP
     Status up3@<-->|check result| S8
     Status up4@<-->|"runs or stopped, options"| S10
@@ -177,11 +176,11 @@ flowchart TD
     classDef target fill:#e6498033,stroke:#e64980,stroke-width:2px
     classDef mcp fill:#f08c0033,stroke:#f08c00,stroke-width:2px
     classDef native fill:#0c859933,stroke:#0c8599,stroke-width:2px
-    class A1,A2,L1 entry
-    class N1,N2,N3,N4,N5,N6,N7,N8,N9,N10,N11,N12 native
+    class A1,A2,A3,L1 entry
+    class N1,N2,N3,N4,N5,N6,N8,N9,N10,N11,N12 native
     class R1,R2,R3,V1,V2,V3 result
     class MCP,SCHED,JOBS,J1,J2,J3,J4,J5,J6,J8,J9,J10,J11,J12,Q6,S8,S10,WD,PR focus
-    class STAT,S1,S2,S3,S4,S5,S6,S7,S9,S11,S12 mcp
+    class STAT,S1,S2,S3,S4,S5,S6,S9,S11,S12 mcp
     classDef access fill:#868e9633,stroke:#868e96,stroke-width:2px
     class C1,C3 access
     classDef up marker-end:none
@@ -211,7 +210,6 @@ flowchart TD
     style M9 fill:#f08c0022,stroke:#f08c00,stroke-width:2px
     style M10 fill:#f08c0022,stroke:#f08c00,stroke-width:2px
     style M6 fill:#f08c0022,stroke:#f08c00,stroke-width:2px
-    style M7 fill:#f08c0022,stroke:#f08c00,stroke-width:2px
     style M8 fill:#f08c0022,stroke:#f08c00,stroke-width:2px
     style Interface fill:#7048e811,stroke:#7048e8,stroke-dasharray:5 5
     style Virtual fill:#e6498011,stroke:#e64980,stroke-width:3px,stroke-dasharray:5 5
@@ -239,7 +237,6 @@ What works today is listed in "Available Now" of [Main MCP](docs/tools/main-mcp.
 | Debug MCP | Slave | GDB, registers, crash dump. Its jobs run in the Target Board MCP, because only one process can hold the connection to a board | `gdb-multiarch`, `openocd` |
 | Equipment MCP, one for each instrument | Slave | **CT**: equipment test with oscilloscope, logic analyzer, power supply, multimeter | SCPI over the network or a serial port, built in; Digilent WaveForms SDK; Logic 2 for a Saleae |
 | **Patch MCP** | Slave | **Changes of the source of the target board**: bugs, patches, and which changes are in a build. It has no process of its own | `git` |
-| Git MCP | Slave | A helper, only if needed: commit and push. It does not exist today: the command `git` does it, by the agent or the local LLM | `git` |
 | GitHub MCP, the official one of GitHub | The only Sub MCP that the agent uses directly, without the Main MCP: it needs no board | Issues, and pull requests if allowed | `github-mcp-server` |
 | Local LLM MCP | Slave | The only Sub MCP with a **queue of its own** (FIFO or priority): one answer takes long, and there is one model. Its jobs and reports | `ollama` |
 <!-- --8<-- [end:mcp-servers] -->
@@ -640,7 +637,7 @@ db_result_00                            # DB Branch: only this server writes her
 GitHub adds these folders to the pages of the latest tag when it builds the site. See [DB Branches](https://jeonghunlee.github.io/AI-driven-Embedded-Development-Platform/tests/index.html#server-and-db-branch).
 
 <!-- --8<-- [start:sub-mcp-limits] -->
-- A Sub MCP does one job after another and answers at once, so it has no queue of its own. Who needs a channel in use waits in the queue of the Main MCP. Only the Local LLM MCP has its own, because an answer of the model takes long.
+- **A Sub MCP runs as many jobs at the same time as its channels allow**: one job for each channel. So it has no queue of its own: who needs a channel in use waits in the queue of the Main MCP. Only the Local LLM MCP has its own, because an answer of the model takes long.
 - Sub MCPs never call each other directly. The watchdog only restarts the Main MCP.
 <!-- --8<-- [end:sub-mcp-limits] -->
 

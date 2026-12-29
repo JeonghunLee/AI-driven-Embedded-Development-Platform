@@ -88,7 +88,36 @@ You name the designs of a board with [`hw_ids`](#connect-it-with-a-real-board).
 
 <br/>
 
-**Design Verification** needs only files:
+<!-- --8<-- [start:two-hardware-tests] -->
+**`HW_ID` and `DV_ID` are all simulation: they run on the computer, without real hardware. The real board is tested with a `CT_ID` (`hil`).**
+
+| | **`HW_ID`, `DV_ID`**: simulation | **`CT_ID`**: real board |
+|---|---|---|
+| **Question** | Is the **design** right? | Does the **finished board** work? |
+| **When** | Before the board is built | After it is built |
+| **Mock** | **Always** | Yes: the board or the instrument is imitated |
+| **HIL**, real hardware | **Never** | **Yes** |
+| **How** | Programs calculate from the design files: rules (`DV-ERC-`, `DV-DRC-`), the circuit (`DV-SIM-`), and the logic (`DV-RTL-`) | Firmware, UART, JTAG, and instruments, such as `CT-UART-*`, `CT-BENCH-*`, `CT-THERMAL-*` |
+| **You start** | The `HW_ID`: all its `DV_ID`s run | The `CT_ID`, alone or in a pipeline |
+| **Belongs to** | One version of a design, `HW_ID` | The whole board, `BOARD_ID` |
+| **Results in** | `result/<BOARD_ID>/hw/<HW_ID>/` | `result/<BOARD_ID>/` |
+
+**An `HW_ID` that has passed is not a tested board**: only its simulation is good. `hw_ids` in `devices.toml` connects both: the result of a `CT_ID` then names the version of each design in the board.
+
+**These programs simulate the hardware:**
+
+| Program | Simulates | For | State |
+|---|---|---|---|
+| **1. QEMU** | A whole board that runs your firmware | A virtual `BOARD_ID` (MOCK) and its `CT_ID`s | Works |
+| **2. Renode** | A whole board with its sensors and buses, or several boards | A virtual `BOARD_ID` (MOCK) and its `CT_ID`s | **Planned** |
+| **3. Verilator** | The logic of a large FPGA design, in Verilog | `HW-RTL-`, `DV-RTL-` | **Planned**; Icarus Verilog works |
+| **4. SystemC** | A chip that does not exist yet, as a model in C++ | Not decided yet | **Planned** |
+| ngspice and others | The circuit of a PCB | `HW-PCB-`, `DV-SIM-` | Works |
+<!-- --8<-- [end:two-hardware-tests] -->
+
+More about 1 to 4: [Virtual Hardware](../tools/virtual-board.md#virtual-hardware).
+
+**Design Verification** is simulation, and needs only files:
 
 | Verification | Checks | Tests | Tools |
 |---|---|---|---|
@@ -104,17 +133,6 @@ You name the designs of a board with [`hw_ids`](#connect-it-with-a-real-board).
 | **[Board Inspection](board-inspection.md)** | Heat of the board, and the name of the hot part | `CT-THERMAL-*` | Thermal camera |
 | **[Electrical Verification](electrical-verification.md)** | Voltage and current, and whether each chip answers | `CT-BENCH-*`, `CT-JTAG-*`, `CT-UART-*`, and others | [Test Equipment](../test-framework/test-equipment.md), [Test Interfaces](../test-framework/test-interfaces.md) |
 | **[Signal & Waveform Analysis](signal-waveform-analysis.md)** | Level, clock, and time of a signal | `CT-BENCH-002` to `004`, `CT-UART-005` | Oscilloscope, logic analyzer, GTKWave |
-
-??? question "Why DV, and not CT"
-    | | **DV**, Design Verification | **CT**, Continuous Testing |
-    |---|---|---|
-    | **Checks** | A design: files | A board: firmware that runs |
-    | **Question** | Is the drawing right? | Does the board do what it should? |
-    | **Needs a board** | Never | Yes, or an imitated one with `mock` |
-    | **Belongs to** | A version of the design, `HW_ID` | A board, `BOARD_ID` |
-    | **Results in** | `result/<BOARD_ID>/hw/<HW_ID>/` | `result/<BOARD_ID>/` |
-
-    Both are tests with pytest, a [`CT_ID` and a `DV_ID`](../id-structure.md). They run with the same commands and can be steps of a pipeline.
 
 ??? question "Why is this important"
     A mistake in software is corrected in minutes. A mistake in a PCB needs a new board, which takes weeks. These tools find it while it is still a file.

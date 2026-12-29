@@ -173,7 +173,7 @@ FROM espressif/idf:v6.1.1
 | Where does the image come from? | From [Docker Hub](https://hub.docker.com/u/jeonghunlee). If it is not there, or was made from another `Dockerfile`, the server makes it |
 | What does the container see? | Only the folder of the project. Boards and instruments stay with the server, because a USB device gets lost in a container after a reset |
 | How many run at once? | **One build.** Each uses all processors, so the next one waits; two at a time would make both slow |
-| Which image is used now, and how do I change it? | [Docker MCP](tools/docker-mcp.md) |
+| Which image is used now, and how do I change it? | [Docker MCP](tools/sub-mcp.md#docker-mcp) |
 | How do I see it? | The step `environment` and `build.json` of the build name the image |
 
 Install Docker and register an image: [Docker Images](github-docker-setup.md#docker-images).

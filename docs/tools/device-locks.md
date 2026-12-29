@@ -581,9 +581,9 @@ All are optional. Write only what is really connected:
 | `console_login` | `{ user = "root", password_file = "~/.config/lnxdev-mcp/BD-Linux.password" }` | Only with `console`, if it asks for a login. The password is in a file of its own, see [Console First](../linux-analysis.md#console-first) |
 | `hw_ids` | `["HW-APP-001"]` | The [designs in this board](../hardware/overview.md), each with its version: the PCB, modules, and the logic of an FPGA. Its results name them |
 | `equipments` | `["ft2232"]` | Instruments that belong to the board; they are locked together. A board can have only this, if it [measures others](../target-boards.md#boards-in-use) |
-| `power` | `{ supply = "psu-1", channel = 1, max_current = 0.5 }` | Switches the board on and off. Above `max_current` in ampere, two times one after another, a pipeline switches it off |
-| `limits` | `voltage = { min = 3.2, max = 3.4 }` | What the tests `CT-BENCH-*` accept, see [Bench](../test-framework/test-equipment.md#bench) |
-| `drive` | `{ DIO0 = [0, 1] }` | Levels that a Digilent gives to pins of the board, one after another |
+| `power` | `{ supply = "psu-1", channel = 1, max_current = 0.5 }` | Switches the board on and off. `channel` can be left out; `max_current` is needed. Above `max_current` in ampere, two times one after another, a pipeline switches it off |
+| `limits` | `voltage = { min = 3.2, max = 3.4 }` | What the tests `CT-BENCH-*` accept: `min`, `max`, or both, see [Bench](../test-framework/test-equipment.md#bench) |
+| `drive` | `{ DIO0 = [0, 1] }` | Levels, `0` or `1`, that a Digilent gives to pins of the board, one after another. Pins: `DIO0` to `DIO15` |
 | `target` | `"qemu-mps2-an385"`, `"qemu-esp32"`, `"qemu-arm64-linux"` | A virtual board. It has its own UART and GDB |
 
 #### Settings of an Instrument
@@ -600,7 +600,7 @@ An instrument is `[equipment.<name>]` in the file of its kind:
 | `query` | `"MEAS:VOLT:DC?"` | Multimeter | What it measures |
 | **`digilent`** | `"auto"` | Digilent | With several, the serial number instead of `auto` |
 | **`logic2`** | `"127.0.0.1:10430"` | Saleae | The program Logic 2, with its automation server on |
-| `sample_rate`, `analog_sample_rate`, `capture_seconds` | `10000000`, `625000`, `1.0` | Saleae | How fast and how long it records |
+| `sample_rate`, `analog_sample_rate`, `capture_seconds` | `10000000`, `625000`, `1.0` | Saleae | Samples in a second, and how long it records: up to 600 seconds |
 | `channels` | `{ A = ["jtag"], B = ["uart"] }` | FTDI | What each channel is used for |
 | `input_only_pins` | `{ ADBUS2 = "why" }` | FTDI | Pins that the board drives. They must never be outputs |
 | `allow_outputs` | `false` | FTDI, Digilent | `true` lets tests drive its pins |

@@ -52,7 +52,7 @@ DIAGRAMS = {
 RUNS = [
     ("20260115-100000-PL-ESP32-Full", "#1c7ed6", "#a5d1f5", 0, [("build", 0, 8), ("flash", 8, 12), ("test", 12, 22)]),
     ("20260115-100002-PL-Sim-Linux", "#2f9e44", "#b2e2bd", 2, [("test", 2, 16)]),
-    ("20260115-100004-CT-DIGILENT-001", "#9c36b5", "#e3bfec", 4, [("test", 4, 10)]),
+    ("20260115-100004-CT-DIGILENT-005", "#9c36b5", "#e3bfec", 4, [("test", 4, 10)]),
     ("20260115-100006-PL-ESP32-Check", "#e8590c", "#ffd0b0", 6, [("test", 22, 31)]),
 ]
 CHANNELS = [  # each with the number of the run, and from when until when it has the channel
@@ -61,6 +61,7 @@ CHANNELS = [  # each with the number of the run, and from when until when it has
     ("IF-TA-UART-ESP32", [(0, 0, 22), (3, 22, 31)]),
     ("IF-TA-JTAG-ESP32", [(0, 0, 22), (3, 22, 31)]),
     ("IF-EQ-USB-digilent", [(2, 4, 10)]),
+    ("- wave generator", [(2, 4, 10)]), ("- oscilloscope", [(2, 4, 10)]),  # functions of the instrument: one job uses both at the same time
     ("IF-MO-UART-Sim-Linux", [(1, 2, 16)]),
 ]
 
@@ -150,14 +151,14 @@ def draw_channels() -> str:
             add(top, asked, steps[0][1], "waits: its channels are busy", color, "#ffffff", ' stroke-dasharray="5 4"')
         for step, begin, stop in steps:
             add(top, begin, stop, step, color, fill)
-    parts.append(text(12, second - 14, "Channel: who uses it", BLUE, "start", "bold", 15))
+    parts.append(text(12, second - 14, "Channel: its phase, and who uses it", BLUE, "start", "bold", 15))
     for index, (name, uses) in enumerate(CHANNELS):
         top = second + row * index
         parts.append(text(left - 12, top + 18, name, GREY, "end", "bold", 13))
         parts.append(f'<line x1="{left}" y1="{top + bar}" x2="{x(end):g}" y2="{top + bar}" stroke="#ced4da"/>')
         for run, begin, stop in uses:
-            words = "used by " + RUNS[run][0].split("-", 2)[2]
-            add(top, begin, stop, words if stop - begin > 7 else "busy", RUNS[run][1], RUNS[run][2])
+            words = "busy: " + RUNS[run][0].split("-", 2)[2]
+            add(top, begin, stop, "runs" if name.startswith("- ") else words if stop - begin > 7 else "busy", RUNS[run][1], RUNS[run][2])
     parts.append(f'<path d="M{left} {axis} H{x(end) + 10:g} m-8 -5 l8 5 l-8 5" fill="none" stroke="{GREY}" stroke-width="2"/>')
     parts.append(text(left - 12, axis + 5, "Time", GREY, "end", "bold", 13))
     return "\n".join([*parts, "</svg>", ""])

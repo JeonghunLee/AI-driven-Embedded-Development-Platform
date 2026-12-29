@@ -77,14 +77,14 @@ What works today:
 | Local LLM | A [queue of its own](local-llm.md#queue-and-reports) for the model, `fifo` or `priority` |
 | [One job for each project](device-locks.md#three-ways-in-one-lock) | Reserved like a board while it is built and flashed, for agents, commands, and GitHub issues alike |
 | **[Monitor MCP](monitor.md#monitor-mcp)** | Checks the Sub MCPs, tools, cables, and runs all the time |
-| **[Docker MCP](docker-mcp.md)** | Reports whether Docker runs, who builds in it, and the options when it stops |
+| **[Docker MCP](sub-mcp.md#docker-mcp)** | Reports whether Docker runs, who builds in it, and the options when it stops |
 | **[CLI MCP](device-locks.md#commands-come-last)** | Commands in a terminal come last, and stop when an agent or an issue needs their device |
 
 !!! abstract "Status, channel, phase, and queue"
     | Term | Meaning |
     |---|---|
     | **[Status](#status-channel-and-phase)** | The state of a Sub MCP: `idle`, `used`, `busy`, or `error` |
-    | **[Channel](#status-channel-and-phase)** | One thing that only one job can use, such as a UART, a JTAG, or a `CI_ID` |
+    | **[Channel](#status-channel-and-phase)** | A resource that only one job can use at a time: a device or a part of it, e.g. a USB channel with a UART or a JTAG |
     | **[Phase](#status-channel-and-phase)** | The state of a channel: `idle`, `busy`, `new`, or `missing` |
     | **Waiting line** | The [queue of the Main MCP](queue-management.md#queue-of-the-main-mcp): one line for all jobs that wait for a channel, each with its `RUN_ID`, its IDs, its channels, and its predicted start |
     | **Queue of the local LLM** | Texts for the model, one after another, see [Queue of the Local LLM](queue-management.md#queue-of-the-local-llm) |
@@ -158,8 +158,8 @@ error: PL-ESP32-Full cannot start. Reason: IF-TA-UART-ESP32, IF-TA-JTAG-ESP32 mi
 | **`get_job_log`** | The complete stored logs of one job, see [Read a Stored Log](#read-a-stored-log) |
 | `get_devices` | The devices and who uses them |
 | `get_usb_adapters` | What is connected to the USB: FTDI chips, Digilent devices, and UART adapters. It opens nothing |
-| `lock_device`, `unlock_device` | Reserve a device, a project, or an issue for your own work, and say what for (`purpose`), see [Device Locks](device-locks.md) |
-| `get_system_info` | OS, CPU, memory, and disk of the server |
+| `lock_device`, `unlock_device` | Reserve a device, a project, or an issue for your own work, and say what for (`purpose`). The lock ends by itself after `timeout_seconds`, default `1800`, at most `86400`, see [Device Locks](device-locks.md) |
+| `get_system_info` | OS, kernel, CPU, memory, disk, and uptime of the server |
 
 !!! abstract "Status during a pipeline"
     When a pipeline starts, **every Sub MCP that it uses becomes `used` or `busy`** and names the pipeline, the run, and the step, until the run ends. This includes the adapter that the board is connected through, because it is the same hardware. All others keep their status.
@@ -207,7 +207,7 @@ Sub MCPs:
 | `step` | The repetition, and the step that runs now |
 | **`time`** | The rest of this run, and of all runs. It is shown only after 5 earlier runs that passed, see [Time Estimates](queue-management.md#time-estimates) |
 | **`- busy:`**, `- idle:`, `- new:`, `- missing:` | **Phase** of one [channel](device-locks.md#channels) with its name, `HIL` or `MOCK`, and its place. |
-| `CI-...`, `CD-...` | Each `CI_ID` is a channel of the Build MCP, and each `CD_ID` is one of its board |
+| `CI-...`, `CD-...` | The build folder of a firmware, a channel of the Build MCP, and the flash of a board. These channels only have the same **name** as the work in them |
 | **`capacity`** | How many channels there are, and how many are free: of an FTDI chip, and of tests with `mock` |
 | **`reason`** | Why a Sub MCP has the status `error`: what is missing |
 | `waiting` | Who comes next, with a number |
@@ -255,13 +255,12 @@ The report names the errors. `get_job_log` shows everything that was stored, als
 
     So every job must register at the Main MCP **before** it touches a device, also a command in a terminal: `lnxdev-cli use`.
 
-#### Status, Channel, and Phase
+### Status, Channel, and Phase
 
 **With these three words the Main MCP knows what is free, and who may start.** The Sub MCPs report them; the Main MCP keeps all of them in one place and counts them:
 
 --8<-- "docs/tools/sub-mcp.md:three-words"
 
-<!-- --8<-- [start:mcp-picture] -->
 ```mermaid
 ---
 config:
@@ -333,19 +332,9 @@ flowchart RL
     style B fill:#868e9611,stroke:#868e96,stroke-dasharray:5 5
 ```
 
-**Each Sub MCP reports to the Main MCP, which keeps its status, its channels, and the phase of each channel:** green `idle`, pink `busy`, blue `new`, red `missing`. Some channels are still `idle`, so the status of the Main MCP is `used`, and other jobs start in parallel.
-<!-- --8<-- [end:mcp-picture] -->
+**The Main MCP has a copy of everything that the Sub MCPs report:** green `idle`, pink `busy`, blue `new`, red `missing`. Some channels are still `idle`, so the status of the Main MCP is `used`, and other jobs start in parallel.
 
-The job always asks for its channels, never for a whole Sub MCP. The status of the Sub MCP follows from the phases of its channels.
-
-**A channel is a name, and its phase is its state now.** There are only four. A channel is for one job, so it is `busy` at once, never "a part of it":
-
-| Channel | Phase |
-|---|---|
-| `IF-EQ-USB-digilent-0403:6014` | **`idle`** |
-| `IF-TA-UART-ESP32-0403:6010-B` | **`busy`** |
-| `IF-TA-UART-ESP32-S3-10c4:ea60` | **`new`** |
-| `IF-EQ-USB-wifi-sniffer-303a:4001` | **`missing`** |
+The job always asks for its channels, never for a whole Sub MCP. The channels belong to the Sub MCPs: what each one has, their names, and what each phase means there is in [Sub MCP](sub-mcp.md#status-channel-and-phase).
 
 **Phase: what the Main MCP does with a channel**
 
@@ -354,20 +343,11 @@ The job always asks for its channels, never for a whole Sub MCP. The status of t
 | **`idle`** | Free | Starts, if its other channels are `idle` too |
 | **`busy`** | A job uses it, so nobody else can; the `RUN_ID` is known | Waits in the [queue](queue-management.md#queue-of-the-main-mcp), with the predicted start |
 | **`new`** | Just registered, or connected again; its Sub MCP takes it | Waits for a moment, about 2 seconds |
-| **`missing`** | Its cable, board, or compiler is gone | [Gets an error at once](#errors-before-the-start) |
+| **`missing`** | Its cable or its board is gone | [Gets an error at once](#errors-before-the-start) |
 
 With `new` and `missing`, nobody can use the channel. Both come mostly from the USB: see [New and Missing](#new-and-missing).
 
-**Status: what it means for a whole Sub MCP**
-
-| Status | Its channels | Another job |
-|---|---|---|
-| **`idle`** | None is in use | Starts at once |
-| **`used`** | **Some** are in use, such as one of several builds | Still fits |
-| **`busy`** | **All** of its resources are in use. A board or an instrument is given to one job as a whole, so it is `busy` at once | Waits |
-| **`error`** | A tool or a cable is missing, **always with its `reason`** | Is refused, with the same reason |
-
-**The Main MCP has the same status, but from all channels of the server:**
+**Status of the Main MCP: from all channels of the server.** That of [one Sub MCP](sub-mcp.md#status-channel-and-phase) comes only from its own:
 
 | Status of the Main MCP | All channels | Another job |
 |---|---|---|
@@ -381,7 +361,7 @@ With `new` and `missing`, nobody can use the channel. Both come mostly from the 
 
 **Error: always with its reason**
 
-| What is missing | Phase of the channel | Status | Example of the reason |
+| What is missing | Phase of the channel | Status of the Sub MCP | Example of the reason |
 |---|---|---|---|
 | **UART** of a board | `missing` | `error` | `/dev/ttyUSB0 does not exist. Is the cable connected?` |
 | **USB** of an instrument | `missing` | `error` | `No device with the USB ID 303a:4001 is connected to the server.` |
@@ -390,10 +370,6 @@ With `new` and `missing`, nobody can use the channel. Both come mostly from the 
 
 The agent, the command, and the GitHub issue that wanted to start a job all get the same words: `error: <job> cannot start. Reason: ...`
 
-**Channel: all kinds, and their names**
-
---8<-- "docs/tools/sub-mcp.md:channel-names"
-
 **The number of all channels** is at the top of `lnxdev-cli status`, sorted by kind, by `HIL` and `MOCK`, and by phase. So you see at once how many jobs can run in parallel:
 
 ```text
@@ -401,7 +377,7 @@ Main MCP: used
 Channels: 17 in all: 13 idle, 4 busy. CI 5 (1 busy); UART 2 HIL (1 busy), 3 MOCK; JTAG 1 HIL (1 busy); USB 2 HIL; CD 4
 ```
 
-Each part of a name is explained in [Rules for the Name of a Channel](ids-in-the-mcp.md#rules-for-the-name-of-a-channel), and which Sub MCP has which channels in [All Sub MCPs](sub-mcp.md#the-sub-mcps).
+Each part of a name is explained in [Rules for the Name of a Channel](mcp-id-channel-management.md#channel-naming), and which Sub MCP has which channels in [All Sub MCPs](sub-mcp.md#the-sub-mcps).
 
 #### New and Missing
 
@@ -462,7 +438,7 @@ flowchart LR
 
 `sudo dmesg` on the server, or the tool `get_kernel_log`, tells the time of each disconnect. If several devices are lost at the same second, the cause is their hub or the computer, not a board.
 
-#### The Main MCP Knows Every Sub MCP
+### The Main MCP Knows Every Sub MCP
 
 **The Main MCP must know the status of all Sub MCPs.** An agent asks only the Main MCP, never a Sub MCP. What the Main MCP does not know, nobody sees:
 
@@ -486,15 +462,14 @@ flowchart LR
         G["Monitor MCP <br/> checks the others"]
         K["Docker MCP <br/> images for the builds"]
         C["CLI MCP <br/> commands in a terminal"]
-        H["GitHub MCP, official <br/> issues, no board needed"]
     end
+    H["GitHub MCP <br/> reads the issues"] -->|issue| I["lnxdev-mcp-issues <br/> started by cron"] -->|request| MAIN
     MAIN --- B & P & T & D & E & L & X & G & K & C
-    SSH -->|"STDIO, issues"| H
 
     classDef entry fill:#1c7ed633,stroke:#1c7ed6,stroke-width:2px
     classDef focus fill:#f08c0033,stroke:#f08c00,stroke-width:4px,font-weight:bold
     classDef mcp fill:#7048e833,stroke:#7048e8,stroke-width:2px
-    class AG,SSH entry
+    class AG,SSH,I entry
     class MAIN focus
     class B,P,T,D,E,L,X,G,K,C,H mcp
     style Sub fill:#7048e811,stroke:#7048e8,stroke-dasharray:5 5
@@ -515,7 +490,10 @@ flowchart LR
 !!! warning "`idle` does not mean that the board answers"
     It means that nobody uses it, and that nothing is known to be missing. Only a test tells whether the firmware runs.
 
-The [GitHub MCP](sub-mcp.md#github-mcp) is in the picture, but the Main MCP has no status of it: the agent uses this Sub MCP directly, because it needs no board.
+**A GitHub issue asks the Main MCP as well.** `lnxdev-mcp-issues` reads the issue through the [GitHub MCP](sub-mcp.md#github-mcp), and requests its test from the Main MCP. So an issue waits, starts, or gets an `error` like the job of an agent.
+
+??? question "Why is the GitHub MCP on the left?"
+    It is also a Sub MCP, but it brings requests and does no job for the Main MCP, which has no status of it. An agent uses it directly only to read and write the **text** of issues: this needs no channel.
 
 ??? question "Where is the status kept?"
     --8<-- "README.md:status-place"

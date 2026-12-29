@@ -4,7 +4,7 @@
 
 !!! abstract "Queue Management"
     How jobs wait. There are **two queues**: the one of the **Main MCP** for boards, instruments, and all other channels, and the one of the **local LLM**.
-    [Main MCP](main-mcp.md) · [Sub MCP](sub-mcp.md) · [IDs in the MCP](ids-in-the-mcp.md) · [Device Locks](device-locks.md) · [Local LLM](local-llm.md)
+    [Main MCP](main-mcp.md) · [Sub MCP](sub-mcp.md) · [MCP ID & Channel Management](mcp-id-channel-management.md) · [Device Locks](device-locks.md) · [Local LLM MCP](local-llm.md)
 
 ```mermaid
 flowchart LR
@@ -34,13 +34,13 @@ flowchart LR
     | **Error** | A cable or a compiler is missing, so waiting would not help | [Errors Before the Start](main-mcp.md#errors-before-the-start) |
     | **Queue of the Main MCP** | The job waits until **all** its channels are free: first come, first served. Only [commands](device-locks.md#commands-come-last) are always behind agents and issues | [Queue of the Main MCP](#queue-of-the-main-mcp) |
     | **Queue of the local LLM** | The job is handed over and gets a number. The agent does something else, and asks for the result later | [Queue of the Local LLM](#queue-of-the-local-llm) |
-    | Starts | It starts at once when all its channels are free. Two jobs [without a common channel](ids-in-the-mcp.md#four-runs-at-the-same-time) run at the same time | [Who Gets a Device](#who-gets-a-device) |
+    | Starts | It starts at once when all its channels are free. Two jobs [without a common channel](mcp-id-channel-management.md#four-concurrent-runs) run at the same time | [Who Gets a Device](#who-gets-a-device) |
 
 ## Queue of the Main MCP
 
 <br/>
 
-**The [Main MCP](main-mcp.md) has a queue of its own: its waiting line.** Every job that needs a [channel](ids-in-the-mcp.md#status-channel-and-phase) in use waits here, for a board, an instrument, a build, or a project. It is one line for the whole server, and **everybody asks the Main MCP**. There is no other way to a device:
+**The [Main MCP](main-mcp.md) has a queue of its own: its waiting line.** Every job that needs a [channel](sub-mcp.md#status-channel-and-phase) in use waits here, for a board, an instrument, a build, or a project. It is one line for the whole server, and **everybody asks the Main MCP**. There is no other way to a device:
 
 ```mermaid
 flowchart LR
@@ -149,9 +149,9 @@ An AI agent reads it as `queue` in the entry `Main MCP` of `get_mcp_status`. The
 | Field | What it says | Example |
 |---|---|---|
 | **`place`** | Its place in the line. 1 is the next one | `2` |
-| **`run_id`** | The **[`RUN_ID`](ids-in-the-mcp.md#run_id-from-the-start-to-the-result)** of the job. It is empty for a command or an agent that has not started a run yet | `20260115-100006-PL-ESP32-Check` |
-| **`ids`** | **All [IDs](ids-in-the-mcp.md#each-id-and-where-it-is-used) that it will use**: the `PIPELINE_ID`, `CI_ID`, `CD_ID`, or `CT_ID`, and the `BOARD_ID` | `PL-ESP32-Full`, `CI-ESP32-001`, `CD-ESP32-001`, `BD-ESP32` |
-| **`channels`** | **All [channels](ids-in-the-mcp.md#status-channel-and-phase) that it needs**, also those that are free now. How their names are made: [rules](ids-in-the-mcp.md#rules-for-the-name-of-a-channel) | `IF-TA-UART-ESP32-0403:6010-B` |
+| **`run_id`** | The **[`RUN_ID`](mcp-id-channel-management.md#run_id-from-the-start-to-the-result)** of the job. It is empty for a command or an agent that has not started a run yet | `20260115-100006-PL-ESP32-Check` |
+| **`ids`** | **All [IDs](mcp-id-channel-management.md#id-definitions) that it will use**: the `PIPELINE_ID`, `CI_ID`, `CD_ID`, or `CT_ID`, and the `BOARD_ID` | `PL-ESP32-Full`, `CI-ESP32-001`, `CD-ESP32-001`, `BD-ESP32` |
+| **`channels`** | **All [channels](sub-mcp.md#status-channel-and-phase) that it needs**, also those that are free now. How their names are made: [rules](mcp-id-channel-management.md#channel-naming) | `IF-TA-UART-ESP32-0403:6010-B` |
 | **`waits_for`** | The channels that are in use, each with the `RUN_ID` that has it | `IF-TA-UART-ESP32-0403:6010-B, used by RUN_ID 20260115-100000-PL-ESP32-Full` |
 | `behind` | The jobs before it in the line that need one of its channels | `1. claude: PL-ESP32` |
 | `job` | Who asks, and for what | `codex: PL-ESP32-Check` |
@@ -179,7 +179,7 @@ The Main MCP goes through the line from the first to the last job:
     | 1. `PL-ESP32-Check` | 60 s | 5 + 60 = **65 s** |
     | 2. `PL-ESP32`, asked just now | 60 + 100 = 160 s | **160 s** |
 
-The channels over the time, with a waiting job, are in [Four Runs at the Same Time](ids-in-the-mcp.md#four-runs-at-the-same-time). In a terminal, `lnxdev-cli status` shows the same:
+The channels over the time, with a waiting job, are in [Four Runs at the Same Time](mcp-id-channel-management.md#four-concurrent-runs). In a terminal, `lnxdev-cli status` shows the same:
 
 ```text
 Queue, the next job first:
@@ -192,7 +192,7 @@ Queue, the next job first:
 ```
 
 !!! note "No guess"
-    A job with fewer than 5 passed runs has no [time estimate](#time-estimates). Then its start time, or that of the jobs behind it, is `null`, and the terminal says `not known`. When the job before takes longer than usual, the prediction is `0` seconds, and the text says `at any moment`. A waiting job that will repeat its run counts as one run, because the queue does not know how often.
+    A job with fewer than 5 passed runs has no [time estimate](#time-estimates): its `usual_seconds` is `null`. Its own start can still be known, but not that of the jobs behind it: theirs is `null`, and the terminal says `not known`. When the job before takes longer than usual, the prediction is `0` seconds, and the text says `at any moment`. A waiting job that will repeat its run counts as one run, because the queue does not know how often.
 
 ### No Deadlock
 
@@ -230,7 +230,7 @@ Queue, the next job first:
 | **[Main MCP](main-mcp.md#status-and-waiting-line)** | **One waiting line for all channels** | First come, first served; [commands last](device-locks.md#commands-come-last) | Stays connected until it starts |
 | **[Local LLM MCP](local-llm.md#queue-and-reports)** | **One queue for the model** | `fifo` or `priority` | Is handed over; the agent goes on |
 | [Target Board MCP](sub-mcp.md#target-board-mcp), [Equipment MCP](sub-mcp.md#equipment-mcp) | None | - | Waits in the line of the Main MCP |
-| [Build MCP](sub-mcp.md#build-mcp), [Docker MCP](docker-mcp.md) | None | - | Waits in the line of the Main MCP for its `CI_ID` and its project |
+| [Build MCP](sub-mcp.md#build-mcp), [Docker MCP](sub-mcp.md#docker-mcp) | None | - | Waits in the line of the Main MCP for its `CI_ID` and its project |
 | [Other Sub MCPs](sub-mcp.md#the-sub-mcps) | None | - | A single job takes only a moment |
 
 ??? question "When would a board need a queue of its own?"
@@ -245,7 +245,7 @@ Queue, the next job first:
     |---|---|
     | Which channels does my pipeline need? | [Channels of a Pipeline](pipeline-runner.md#channels-of-a-pipeline) |
     | Which channels has this server, and in which phase? | [Status and Waiting Line](main-mcp.md#status-and-waiting-line) |
-    | What do status, channel, and phase mean? | [Status, Channel, and Phase](ids-in-the-mcp.md#status-channel-and-phase) |
+    | What do status, channel, and phase mean? | [Status, Channel, and Phase](sub-mcp.md#status-channel-and-phase) |
     | What is reserved, and for how long? | [What Needs a Lock](device-locks.md#what-needs-a-lock) |
 
 !!! success "Next"

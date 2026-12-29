@@ -143,7 +143,7 @@ All of them also have the server, the number of runs, and the pause. For CI, CD,
     Never add `test:start` to an issue template: then anyone could start the tests.
 
 !!! tip "Ask for a test or a pipeline"
-    Each form lists its IDs. **A request of the owner of the repository starts by itself**: GitHub adds the label `test:start`. A request of anybody else waits until a maintainer has read it and adds the label. GitHub writes the ID into the title and all choices into the labels. These labels start nothing. The server decides by the labels, [not by the text](#why-labels). After a new ID, run `python scripts/list_tests.py`, which updates the forms. They show everything in the repository, but a server runs only the pipelines, CI_IDs, and CD_IDs in `pipelines` of its `[issues]`; for another one it answers `Error: the request was not started`.
+    Each form lists its IDs. **A request of the owner of the repository starts by itself**: GitHub adds the label `test:start`. A request of anybody else waits until a maintainer has read it and adds the label. GitHub writes the ID into the title, and what to run, how often, and on which server into the labels. These labels start nothing. The server decides by the labels, [not by the text](#why-labels). After a new ID, run `python scripts/list_tests.py`, which updates the forms. They show everything in the repository, but a server runs only the pipelines, CI_IDs, and CD_IDs in `pipelines` of its `[issues]`; for another one it answers `Error: the request was not started`.
 
 !!! info "Who analyzes the result"
     | Step | Who | Starts by itself |

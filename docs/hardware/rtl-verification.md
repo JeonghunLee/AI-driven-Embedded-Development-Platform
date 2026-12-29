@@ -55,7 +55,33 @@ Then the AI agent simulates with `run_test("DV-RTL-*")`.
 
     If the periods differ, look at the counter in `pwm.v`.
 
-To test your own logic, put `<name>.v` and `bench_<name>.py` into `mcp/pytest/test_tools/fpga/`, and call `fixture_022.fpga.run("<name>")` in a test. The tests of the FIFO are explained at [FPGA](../test-framework/test-equipment.md#fifo-of-the-ft2232h).
+## What Works Today
+
+<br/>
+
+**Real Verilog source is simulated.** Two small examples come with the server. No real FPGA was used yet:
+
+| HW_ID | Source | What it is | Tests |
+|---|---|---|---|
+| `HW-RTL-PWM-001` | `fpga/pwm.v` | Output of a PWM | `DV-RTL-001` |
+| `HW-RTL-FIFO-001` | `fpga/fifo_link.v` | FIFO between an FT2232H and the FPGA | `DV-RTL-002` to `005` |
+
+**Mock** is the simulation on the server, **HIL** is a real FPGA:
+
+| Part | ID | Mock | HIL |
+|---|---|---|---|
+| **Simulate the logic** with Icarus Verilog and cocotb | `HW-RTL-`, `DV-RTL-` | **Works** | Not needed: always `mock` |
+| **Look at each signal**: waveform `.vcd` for GTKWave | `DV-RTL-` | **Works** | Not needed |
+| Simulate large designs with Verilator | `HW-RTL-`, `DV-RTL-` | **Planned** | Not needed |
+| **Load the logic into an FPGA** | `CT-FPGA-001` | **Works**: the FPGA is imitated | **Planned**: needs a board with an FPGA |
+
+**Your own logic**, in three steps:
+
+1. Put `<name>.v` and `bench_<name>.py` into `mcp/pytest/test_tools/fpga/`.
+2. Write a test `DV-RTL-<NNN>` that calls `fixture_022.fpga.run("<name>")`.
+3. Give the design its `HW_ID` in `hw_ids.toml`, such as `HW-RTL-<NAME>-001`, with this test: [Versions of a Design](overview.md#hw_id-versions-of-a-design).
+
+Then `run_test("HW-RTL-<NAME>-001")` runs all its tests. The tests of the FIFO are explained at [FPGA](../test-framework/test-equipment.md#fifo-of-the-ft2232h).
 
 ## Tests
 
@@ -76,7 +102,7 @@ To test your own logic, put `<name>.v` and `bench_<name>.py` into `mcp/pytest/te
 Without Icarus Verilog, these tests are skipped. Loading a real FPGA is `CT-FPGA-001`, because it needs a board.
 
 !!! note "Verilator"
-    Verilator is another simulator, and much faster for large designs. It is not used here: the logic of these tests is small. cocotb can control both.
+    Verilator is another simulator, and much faster for large designs. It is **Planned**, see [Virtual Hardware](../tools/virtual-board.md#virtual-hardware): the logic of these tests is small, so Icarus Verilog is enough for them. cocotb can control both.
 
 !!! success "Next"
     Look at the signals of a simulation: [Signal & Waveform Analysis](signal-waveform-analysis.md).

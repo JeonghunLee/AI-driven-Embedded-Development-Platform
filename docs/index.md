@@ -174,7 +174,7 @@ A self-hosted runner of GitHub Actions runs fixed steps on a computer with board
 | Create the folders for projects, tools, and results | [Workspace Structure](workspace-structure.md), then [Environment Verification](environment-verification.md) |
 | Find your way in the source code | [Source Structure](source-structure.md) |
 | See every tool | [MCP Overview](tools/overview.md) |
-| See which tool takes which ID | [IDs in the MCP](tools/ids-in-the-mcp.md) |
+| See which tool takes which ID | [MCP ID & Channel Management](tools/mcp-id-channel-management.md) |
 | Share boards between agents | [Device Locks](tools/device-locks.md) |
 | Run firmware without hardware | [Virtual Board](tools/virtual-board.md) |
 | Use a serial port or GDB | [Serial, GDB, and Crash Analysis](development/serial-gdb-crash.md) |
@@ -185,7 +185,7 @@ A self-hosted runner of GitHub Actions runs fixed steps on a computer with board
 | Build, flash, and test in one go | [Pipeline Runner](tools/pipeline-runner.md) |
 | Repeat tests from a GitHub issue | [GitHub Issue-driven Workflow](tools/github-issue-driven-workflow.md) |
 | **See how work reaches the board** | [Target Board](target-boards.md) |
-| Hand work to a local LLM | [Local LLM](tools/local-llm.md) |
+| Hand work to a local LLM | [Local LLM MCP](tools/local-llm.md) |
 | Know what works today, and what comes next | [Development](development/overview.md) |
 | Understand the parts | [Main MCP](tools/main-mcp.md), [Sub MCP](tools/sub-mcp.md), [Pipeline Plan](pipeline-plan.md) |
 
@@ -356,7 +356,6 @@ flowchart LR
         M3["Target Board MCP <br/> one for each board"]
         M4["Debug MCP"]
         M5["Equipment MCP <br/> one for each instrument"]
-        M6["Git MCP <br/> helper: commit, push"]
         M7["Local LLM MCP"]
         M9["Docker MCP <br/> images for the builds"]
         M12["Patch MCP <br/> bugs, patches"]
@@ -378,33 +377,33 @@ flowchart LR
         N11["terminal, cron"]
     end
     MAIN --> M1 & M2 & M3 & M4 & M5 & M7 & M9 & M10 & M11 & M12
-    MAIN -.->|only if needed| M6
     M1 --> N1
     M2 --> N2
     M3 --> N3
     M4 --> N4
     M5 --> N5
-    M6 & M12 --> N6
+    M12 --> N6
     M7 --> N7
     M9 --> N9
     M10 --> N10
     M11 --> N11
-    SSH -->|STDIO| M8 --> N8
+    SSH -->|"STDIO, only the <br/> text of issues"| M8 --> N8
+    ISS["lnxdev-mcp-issues <br/> tests from issues"] ==>|request| MAIN
 
     classDef entry fill:#1c7ed633,stroke:#1c7ed6,stroke-width:2px
     classDef focus fill:#f08c0066,stroke:#f08c00,stroke-width:4px,font-weight:bold
     classDef mcp fill:#f08c0033,stroke:#f08c00,stroke-width:2px
     classDef native fill:#0c859933,stroke:#0c8599,stroke-width:2px
     class MAIN focus
-    class CON,M1,M2,M3,M4,M5,M6,M7,M8,M9,M10,M11,M12 mcp
+    class CON,M1,M2,M3,M4,M5,M7,M8,M9,M10,M11,M12 mcp
     class N1,N2,N3,N4,N5,N6,N7,N8,N9,N10,N11 native
-    class AGENT,SSH entry
+    class AGENT,SSH,ISS entry
     style MM fill:#f08c0011,stroke:#f08c00,stroke-width:3px
     style Sub fill:#f08c0011,stroke:#f08c00,stroke-dasharray:5 5
     style Native fill:#0c859911,stroke:#0c8599,stroke-dasharray:5 5
 ```
 
-Each **Sub MCP** does the single jobs of one area with the Linux native tools and keeps its own status. While a pipeline uses its area, its status is `used` or `busy`, and names the run. Two always run and report by themselves: the [Docker MCP](tools/docker-mcp.md) knows whether Docker works and who builds in which image, and the [Monitor MCP](tools/monitor.md) finds what has died, such as a USB channel. The [GitHub MCP](tools/sub-mcp.md#github-mcp) is the official one of GitHub. It is the only one that the agent uses directly, because it needs no board. The Git MCP is only a helper for commit and push, and does not exist today, because the command `git` does it. Details: [Sub MCP](tools/sub-mcp.md).
+Each **Sub MCP** does the single jobs of one area with the Linux native tools and keeps its own status. While a pipeline uses its area, its status is `used` or `busy`, and names the run. Two always run and report by themselves: the [Docker MCP](tools/sub-mcp.md#docker-mcp) knows whether Docker works and who builds in which image, and the [Monitor MCP](tools/monitor.md) finds what has died, such as a USB channel. The [GitHub MCP](tools/sub-mcp.md#github-mcp) is the official one of GitHub. It is the only one that the agent uses directly, because it needs no board. Details: [Sub MCP](tools/sub-mcp.md).
 
 ### Monitoring
 
@@ -492,7 +491,7 @@ flowchart LR
     style Link fill:#f08c0011,stroke:#f08c00,stroke-dasharray:5 5
 ```
 
-The local LLM takes a **request** and reports back a **response** and its **status**. Its main work is repeated tests. It never uses the native tools itself: it goes **1. through a pipeline** or **2. through a Sub MCP**. Details: [Queue](tools/local-llm.md#queue) and [Local LLM](tools/local-llm.md).
+The local LLM takes a **request** and reports back a **response** and its **status**. Its main work is repeated tests. It never uses the native tools itself: it goes **1. through a pipeline** or **2. through a Sub MCP**. Details: [Queue](tools/local-llm.md#queue) and [Local LLM MCP](tools/local-llm.md).
 
 ### Target and Test Equipment
 

@@ -15,6 +15,7 @@ A **VS Code Task** is a command that you start from a menu instead of typing it:
 | **Bottom left of the window** | No server name | `SSH: dev-server` |
 | **File with the tasks** | `.vscode/tasks.json` of this repository | `~/workspace/.vscode/tasks.json`; the installation writes it from `scripts/server_tasks.json` |
 | **Setup Tasks** | `Host Setup-1: Copy SSH Key`, an option, and `Host Setup-2: Install on Server` | `Remote Setup-1: Checklist` and `Remote Setup-2: Install Missing Tools` |
+| Setup options | `Host Setup: Install venv on this`, `Host Setup: Attach USB to WSL` | `Remote Setup Option: GitHub SSH Key` |
 | Other tasks | `Test`, `Firmware`, `Mkdocs` | `CLI`, `Main MCP`, `Project`, `Results`, `Patch`, `Local LLM` |
 
 !!! danger "First Host, then Remote"
@@ -59,22 +60,30 @@ Instead of the window, `ssh dev-server` in a terminal and [`lnxdev-cli`](specifi
 
 They use the installed server. Run them in **VS Code Remote (Linux server)**, in which `~/workspace` is open. The installation writes them into `~/workspace/.vscode/tasks.json`, and updates them until you change this file yourself:
 
-| Task | What it does | Terminal |
-|---|---|---|
-| **`Local LLM: Check`** | [Does the graphics card calculate](tools/local-llm.md#check-local-llm), and if not, why? | `lnxdev-cli model --check` |
-| `Local LLM: Fix GPU` | The same, and asks before it removes the cause with `sudo` | `lnxdev-cli model --fix` |
-| `Local LLM: Recommend Model`, `Local LLM: Compare Models` | Checks Ollama and the graphics card, and [recommends a model](tools/local-llm.md#which-model) | `lnxdev-cli model`, `lnxdev-cli model --try` |
-| **`CLI: Status`** | Shows what is in use, by whom, and what has an error | `lnxdev-cli status` |
-| `Main MCP: Restart` | Restarts the Main MCP, for example after a change of `lock_dir`. It refuses while a job uses something | `lnxdev-cli server restart` |
-| `Main MCP: Log` | Only shows the last 50 messages of the Main MCP. It starts nothing: the Main MCP starts by itself with the server | `lnxdev-cli server log` |
-| `CLI: List` | Shows all [pipelines](tools/pipeline-runner.md) with their steps, `CI_ID`s, `CD_ID`s, [tests](pytest-framework.md), and your own groups | `lnxdev-cli list` |
-| **`CLI: Run`** | Asks for an ID and the number of runs, and runs it. Tests run without hardware (`mock`). At the end it asks whether to [show the result on GitHub](tests/index.md#send-a-result-later) | `lnxdev-cli run PL-hello` |
-| `Project: Build hello` | Builds the example firmware. [Run and Debug](vs-code-debugging.md) starts it by itself | `lnxdev-cli use hello make` |
-| `Project: State`, `Create Git`, `Clone from GitHub` | Shows which of your [projects](workspace-structure.md#several-projects) are in Git, puts one there, or [gets another one](specification/cli-commands.md#lnxdev-cli-project) | `lnxdev-cli project` |
-| `Project: Source Changes`, `Changes in a Build` | Shows [what is changed](code-modification/patch-management.md#source-in-a-build) in the source of a project now, or in a build | `lnxdev-cli patch changes` |
-| `Results: Not on GitHub` | Shows which results are only on this server | `lnxdev-cli publish` |
-| **`Results: Publish`** | Shows the same list with numbers, and [sends those](tests/index.md#send-a-result-later) that you choose | `lnxdev-cli publish --choose` |
-| `Patch: List`, `Approve` | Shows the [patches](code-modification/patch-management.md) that wait, and approves one | `lnxdev-cli patch list` |
+| Task | What it does | Terminal | Asks for (Default) |
+|---|---|---|---|
+| **`Remote Setup-1: Checklist`** | Shows [what is installed and what is missing](tool-installation.md#the-checklist) | `lnxdev-cli config --check` | - |
+| `Remote Setup-2: Install Missing Tools` | The same, and installs what you choose | `lnxdev-cli config --check --install` | - |
+| `Remote Setup Option: GitHub SSH Key` | Only for a project of your own: [a key for its Git](linux-server-setup.md) | `setup_github_ssh.sh <folder>` | Project (`hello`) |
+| **`CLI: Status`** | Shows what is in use, by whom, and what has an error | `lnxdev-cli status` | - |
+| `CLI: List` | Shows all [pipelines](tools/pipeline-runner.md) with their steps, `CI_ID`s, `CD_ID`s, [tests](pytest-framework.md), and your own groups | `lnxdev-cli list` | - |
+| **`CLI: Run`** | Runs an ID. Tests run without hardware (`mock`). At the end it asks whether to [show the result on GitHub](tests/index.md#send-a-result-later) | `lnxdev-cli run <ID> --repeat <N>` | ID (`PL-hello`), number of runs (`1`) |
+| `Main MCP: Restart` | Restarts the Main MCP, for example after a change of `lock_dir`. It refuses while a job uses something | `lnxdev-cli server restart` | - |
+| `Main MCP: Log` | Only shows the last 50 messages of the Main MCP. It starts nothing: the Main MCP starts by itself with the server | `lnxdev-cli server log` | - |
+| **`Local LLM: Check`** | [Does the graphics card calculate](tools/local-llm.md#check-local-llm), and if not, why? | `lnxdev-cli model --check` | - |
+| `Local LLM: Fix GPU` | The same, and asks before it removes the cause with `sudo` | `lnxdev-cli model --fix` | - |
+| `Local LLM: Recommend Model` | Checks Ollama and the graphics card, and [recommends a model](tools/local-llm.md#which-model) | `lnxdev-cli model` | - |
+| `Local LLM: Compare Models` | Lets the models answer, and compares them | `lnxdev-cli model --try` | - |
+| `Project: Build hello` | Builds the example firmware. [Run and Debug](vs-code-debugging.md) starts it by itself | `lnxdev-cli use hello make -C <folder>` | - |
+| `Project: State` | Shows which of your [projects](workspace-structure.md#several-projects) are in Git | `lnxdev-cli project state` | - |
+| `Project: Create Git` | Puts one of them into Git, only on this server | `lnxdev-cli project init <PROJECT>` | Project (`hello`) |
+| `Project: Clone from GitHub` | [Gets another one](specification/cli-commands.md#lnxdev-cli-project) | `lnxdev-cli project clone <address>` | Address (none) |
+| `Project: Source Changes` | Shows [what is changed](code-modification/patch-management.md#source-in-a-build) in the source of a project now | `lnxdev-cli patch changes --project <PROJECT>` | Project (`hello`) |
+| `Project: Changes in a Build` | The same for a build | `lnxdev-cli patch changes <CI_ID>` | `CI_ID` (`CI-HELLO-001`) |
+| `Results: Not on GitHub` | Shows which results are only on this server | `lnxdev-cli publish` | - |
+| **`Results: Publish`** | Shows the same list with numbers, and [sends those](tests/index.md#send-a-result-later) that you choose | `lnxdev-cli publish --choose` | The numbers (none) |
+| `Patch: List` | Shows the [patches](code-modification/patch-management.md) that wait | `lnxdev-cli patch list` | - |
+| `Patch: Approve` | Approves one; only you do this | `lnxdev-cli patch approve <PATCH_ID>` | `PATCH_ID` (`PT-UART-001`) |
 
 `CLI: Run` is a command, so it [comes last](tools/device-locks.md#commands-come-last): it stops when an AI agent or a GitHub issue needs its board. If the board is in use, it says [by whom and since when](specification/cli-commands.md#if-something-is-in-use).
 

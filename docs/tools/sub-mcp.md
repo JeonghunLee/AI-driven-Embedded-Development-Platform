@@ -31,7 +31,6 @@ flowchart LR
         M3["Target Board MCP <br/> one for each board"]
         M4["Debug MCP"]
         M5["Equipment MCP <br/> one for each instrument"]
-        M6["Git MCP <br/> helper: commit, push"]
         M7["Local LLM MCP"]
         M11["Patch MCP <br/> bugs, patches, <br/> changes in a build"]
         M9["Monitor MCP <br/> checks the others"]
@@ -51,7 +50,6 @@ flowchart LR
         N9["docker"]
     end
     MAIN --> M1 & M2 & M3 & M4 & M5 & M7 & M11
-    MAIN -.->|only if needed| M6
     M9 -->|reports| MAIN
     M12 -->|reports| MAIN
     CMD["Command <br/> in a terminal"] --> M10 -->|registers| MAIN
@@ -60,7 +58,7 @@ flowchart LR
     M3 --> N3
     M4 --> N4
     M5 --> N5
-    M6 & M11 --> N6
+    M11 --> N6
     M7 --> N7
     M12 --> N9
     SSH -->|STDIO| M8 --> N8
@@ -70,7 +68,7 @@ flowchart LR
     classDef mcp fill:#f08c0033,stroke:#f08c00,stroke-width:2px
     classDef native fill:#0c859933,stroke:#0c8599,stroke-width:2px
     class MAIN focus
-    class CON,M1,M2,M3,M4,M5,M6,M7,M8,M9,M10,M11,M12 mcp
+    class CON,M1,M2,M3,M4,M5,M7,M8,M9,M10,M11,M12 mcp
     class N1,N2,N3,N4,N5,N6,N7,N8,N9 native
     class AGENT,SSH,CMD entry
     style MM fill:#f08c0011,stroke:#f08c00,stroke-width:3px
@@ -87,15 +85,10 @@ flowchart LR
 
     The agent never talks to a Sub MCP directly. The only exception is the **GitHub MCP**, `lnxdev-github-mcp`: it needs no device of this server.
 
-!!! info "Git MCP and GitHub MCP are two different things"
-    | | Works on | Does | Started by | Today |
-    |---|---|---|---|---|
-    | **Git MCP** | Your folder on the server | Commit and push | It would be the Main MCP | Does not exist: the command `git` does it |
-    | **GitHub MCP** | The website GitHub | Issues, and pull requests if allowed | The AI agent, through SSH | **Works**, the official one |
+!!! info "The GitHub MCP does not commit"
+    It reads and writes **issues** on the website, and needs no board. **Commit and push** is done by the command `git`, with the login of `gh`, see [GitHub MCP](#github-mcp).
 
-    The GitHub MCP works **without the Main MCP**, because it uses no board. An issue is only a **request**: `lnxdev-mcp-issues` brings it to the Main MCP, which registers it and gives the board, see [GitHub Issue-driven Workflow](github-issue-driven-workflow.md).
-
-    More in [Git MCP](#git-mcp) and [GitHub MCP](#github-mcp).
+    An issue is only a **request**: `lnxdev-mcp-issues` brings it to the Main MCP, which registers it and gives the board, see [GitHub Issue-driven Workflow](github-issue-driven-workflow.md).
 
 !!! info "The Monitor MCP is a Sub MCP too"
     It is one of the Slaves of the Main MCP, but does no jobs, so it has no Linux tools of its own: it **checks the other Sub MCPs**. The Main MCP starts it together with itself, see [Monitor MCP](monitor.md#monitor-mcp).
@@ -103,52 +96,149 @@ flowchart LR
 !!! info "The CLI MCP is the Sub MCP of the commands"
     `lnxdev-cli run` goes through it to the Main MCP. So the Main MCP knows every job, also from a terminal, and an agent or a GitHub issue [comes first](device-locks.md#commands-come-last).
 
-#### Status, Channel, and Phase
+??? question "Why use Sub MCPs?"
+    | Reason | What it means |
+    |---|---|
+    | **A single new question** | The agent reads one register or one log, looks at the answer, and decides on the next step |
+    | **Clear status** | `get_mcp_status` shows which area is free, in use, or missing a tool or a cable |
+    | Work side by side | An area that nobody uses stays free while another one works |
+    | Clear results | The agent gets a short answer instead of the raw output of a tool |
+    | Easy to extend | A new board or instrument belongs to one area and does not change the others |
 
-**Three words describe everything that is in use.** The Sub MCPs report them, and the Main MCP knows all of them:
+#### Rules
 
---8<-- "docs/tools/main-mcp.md:mcp-picture"
+--8<-- "README.md:sub-mcp-tools"
+
+--8<-- "README.md:sub-mcp-limits"
+
+### Status, Channel, and Phase
+
+<br/>
+
+**Each Sub MCP has its own channels.** It watches their phases, gets its status from them, and reports all of it to the Main MCP:
+
+```mermaid
+---
+config:
+  flowchart:
+    wrappingWidth: 320
+    nodeSpacing: 18
+    rankSpacing: 40
+    padding: 8
+    subGraphTitleMargin:
+      top: 4
+      bottom: 6
+---
+flowchart LR
+    subgraph T1["Target Board MCP BD-ESP32, Status: busy"]
+        direction LR
+        A1["1#46; Channel: IF-TA-UART-ESP32 <br/> - Phase: busy"]
+        A2["2#46; Channel: IF-TA-JTAG-ESP32 <br/> - Phase: busy"]
+        A1 ~~~ A2
+    end
+    subgraph T3["Target Board MCP BD-ESP32-S3, Status: idle"]
+        direction LR
+        A3["1#46; Channel: IF-TA-UART-ESP32-S3 <br/> - Phase: new"]
+    end
+    subgraph E1["Equipment MCP digilent, Status: idle"]
+        direction LR
+        E4["1#46; Channel: IF-EQ-USB-digilent <br/> - Phase: idle"]
+    end
+    subgraph E2["Equipment MCP wifi-sniffer, Status: error, Reason: no USB device"]
+        direction LR
+        E3["1#46; Channel: IF-EQ-USB-wifi-sniffer <br/> - Phase: missing"]
+    end
+    subgraph B["Build MCP, Status: used"]
+        direction LR
+        W1["1#46; Channel: CI-ESP32-001 <br/> - Phase: busy"]
+        W2["2#46; Channel: CI-ESP32S3-001 <br/> - Phase: idle"]
+        W1 ~~~ W2
+    end
+    MAIN["MAIN MCP <br/> Status: used"]
+    T1 ==>|report| MAIN
+    T3 ==>|report| MAIN
+    E1 ==>|report| MAIN
+    E2 ==>|report| MAIN
+    B ==>|report| MAIN
+
+    classDef idle fill:#2f9e4433,stroke:#2f9e44,stroke-width:2px
+    classDef busy fill:#e6498033,stroke:#e64980,stroke-width:2px
+    classDef new fill:#1c7ed633,stroke:#1c7ed6,stroke-width:2px
+    classDef missing fill:#e0313155,stroke:#e03131,stroke-width:3px,stroke-dasharray:5 5
+    classDef focus fill:#f08c0033,stroke:#f08c00,stroke-width:4px,font-weight:bold
+    class W2,E4 idle
+    class A1,A2,W1 busy
+    class A3 new
+    class E3 missing
+    class MAIN focus
+    style T1 fill:#7048e822,stroke:#7048e8,stroke-width:3px
+    style T3 fill:#7048e822,stroke:#7048e8,stroke-width:3px
+    style E1 fill:#7048e822,stroke:#7048e8,stroke-width:3px
+    style E2 fill:#7048e822,stroke:#7048e8,stroke-width:3px
+    style B fill:#7048e822,stroke:#7048e8,stroke-width:3px
+```
+
+Each violet box is one Sub MCP with its own channels: green `idle`, pink `busy`, blue `new`, red `missing`. What the Main MCP makes of all of them is in [Main MCP](main-mcp.md#status-channel-and-phase).
+
+**Three words describe everything that is in use:**
 
 <!-- --8<-- [start:three-words] -->
-| Word | What it is | Values |
-|---|---|---|
-| **Status** | The state of a **Sub MCP**, and of the Main MCP | `idle`, `used`, `busy`, `error` |
-| **Channel** | **One thing that only one job can use at a time**, with a name | Such as a UART, a JTAG, an instrument, a `CI_ID`, or a `CD_ID` |
-| **Phase** | The state of a **channel** | `idle`, `busy`, `new`, `missing` |
+| Word | Belongs to | What it is | Values |
+|---|---|---|---|
+| **Status** | An **MCP**: the Main MCP, or a Sub MCP | The state of this MCP | `idle`, `used`, `busy`, `error` |
+| **Channel** | A Sub MCP | **A resource, that is a device or a part of it**, which only one job can use at a time, e.g. a **USB channel** with a UART, a JTAG, or an instrument | Its **name**, no ID: `IF-TA-UART-ESP32-0403:6010-B` |
+| **Phase** | A **channel** | The state of this channel | `idle`, `busy`, `new`, `missing` |
 
-**Status and phase in one table:**
-
-| Word | Status of the Main MCP or a Sub MCP | Phase of a channel |
-|---|---|---|
-| **`idle`** | Nothing is in use | Free |
-| **`used`** | **A part** is in use, other jobs run in parallel | - |
-| **`busy`** | **Everything** is in use | One job uses it |
-| **`new`** | - | Its Sub MCP takes it, for a moment |
-| **`missing`** | - | Its USB or its hardware is gone |
-| **`error`** | Something is missing, with the `reason` | - |
+**Status and phase are not the same:** an MCP has a status, a channel has a phase. An MCP gets its status from the phases of its channels, and is also `error` when a program that it needs is missing.
 <!-- --8<-- [end:three-words] -->
 
 **Status of a Sub MCP:**
 
+<!-- --8<-- [start:sub-status] -->
 | Status | Meaning | Another job |
 |---|---|---|
 | `idle` | Nobody uses it | Starts at once, if its other channels are free too |
 | `used` | **A part of it** is in use | Still fits |
 | **`busy`** | **All of its resources** are in use. A board or an instrument belongs to one job, so it is `busy` at once | Waits |
 | `error` | A tool or a cable is missing, always with its `reason` | [Is refused at once](main-mcp.md#errors-before-the-start) |
+<!-- --8<-- [end:sub-status] -->
 
 **A pipeline is not a status.** Its name, its `RUN_ID`, and its step are in the lines below the status.
 
-**Phase of a channel:**
+**Channel of a Sub MCP: a resource that only one job can use at a time.** What each kind means:
 
-| Phase | Meaning |
+<!-- --8<-- [start:channel-kinds] -->
+| Channel | The resource | Sub MCP | HIL or MOCK |
+|---|---|---|---|
+| **UART** | The serial port of a board: its log and its commands | Target Board | HIL, and MOCK with a virtual board |
+| **JTAG** | The debug connection of a board: flash, GDB, registers | Target Board | HIL |
+| **MAC** | The network connection to a board, for SSH | Target Board | HIL |
+| **USB** | A whole instrument, such as an oscilloscope or the Wi-Fi sniffer | Equipment | HIL |
+| **SPI, I2C, FIFO, ...** | One channel of an FTDI chip that is used to test or measure | Equipment | HIL, and MOCK in a test with `mock` |
+| **Build folder** | Where a firmware is built: two builds in it would destroy each other | Build | - |
+| **Flash** | The memory of a board into which a firmware is written | Target Board | - |
+<!-- --8<-- [end:channel-kinds] -->
+
+**One chip can have several channels.** The FT2232H of a board is one USB device, but its JTAG (A) and its UART (B) are two channels. A job always gets **all channels of its board together**, because JTAG stops the processor, and then the UART is silent. Channels of different boards and instruments are used in parallel.
+
+**One instrument can have several functions.** `IF-EQ-USB-digilent` is one channel, but the Analog Discovery 2 behind it is many instruments in one. They have their own parts in the device, so **one job can use them at the same time**:
+
+<!-- --8<-- [start:instrument-functions] -->
+| Part of the Analog Discovery 2 | Functions that share it | At the same time with |
+|---|---|---|
+| **Analog in**, 2 inputs | Oscilloscope, voltmeter, spectrum | All other parts |
+| **Analog out**, 2 outputs | Wave generator | All other parts; network and impedance analyzer need it together with analog in |
+| **Digital in**, 16 pins | Logic analyzer | All other parts |
+| **Digital out**, the same 16 pins | Pattern generator | All other parts; SPI and I2C need it together with digital in |
+| **Supplies**, V+ and V- | Power supply | All other parts |
+
+| Who | Today |
 |---|---|
-| `idle` | Free |
-| **`busy`** | A job uses it, so nobody else can; the lines above name the job with its `RUN_ID`, or the agent that has reserved it |
-| **`new`** | It was just registered, or connected again. For about 2 seconds nobody can use it, because its Sub MCP takes it |
-| **`missing`** | Its cable or its board is gone, with the place where it was |
+| **One job, several functions** | **Works**: the [fixtures](../test-framework/fixtures.md) `FIXTURE-027` to `FIXTURE-032`, such as wave generator with oscilloscope, or oscilloscope with logic analyzer |
+| **Two jobs, one function each** | **No, the second one waits**: only one program can open the device. **Planned:** the Equipment MCP opens it and shares it, with one channel for each function, such as `IF-EQ-SCOPE-digilent` and `IF-EQ-WAVE-digilent` |
+<!-- --8<-- [end:instrument-functions] -->
 
-**Rules for the name of a channel.** Each part is explained in [Rules for the Name of a Channel](ids-in-the-mcp.md#rules-for-the-name-of-a-channel):
+**Name of a channel**, explained part by part in [Channel Naming](mcp-id-channel-management.md#channel-naming):
 
 <!-- --8<-- [start:channel-names] -->
 | Channel | Name | Example |
@@ -158,70 +248,66 @@ flowchart LR
 | A board in the network | The name in `ifconfig` instead of the USB ID | `IF-TA-MAC-<board>-eth0` |
 | **Equipment**, HIL | `IF-EQ-<kind>-<instrument>-<USB ID>` | `IF-EQ-USB-digilent-0403:6014` |
 | **MOCK** | `IF-MO-<kind>-<virtual board or CT_ID>` | `IF-MO-UART-Sim-1` |
-| **Build** | The `CI_ID` itself | `CI-ESP32-001` |
-| **Deploy** | The `CD_ID` itself | `CD-ESP32-001` |
+| **Build folder** of a firmware | Named after the build in it | `CI-ESP32-001` |
+| **Flash** of a board | Named after the flash | `CD-ESP32-001` |
 <!-- --8<-- [end:channel-names] -->
 
-A new kind of channel gets a rule of its own **in this table first**.
+**Phase of a channel: the state of this resource now.** There are only four:
+
+<!-- --8<-- [start:phases] -->
+| Phase | Meaning |
+|---|---|
+| `idle` | Free |
+| **`busy`** | A job uses it, so nobody else can; the lines above name the job with its `RUN_ID`, or the agent that has reserved it |
+| **`new`** | It was just registered, or connected again. For about 2 seconds nobody can use it, because its Sub MCP takes it |
+| **`missing`** | Its cable or its board is gone, with the place where it was |
+<!-- --8<-- [end:phases] -->
+
+!!! danger "Phase `missing`: a job that needs this channel gets an `error` before it starts"
+    1. A **Sub MCP** sees that the resource is gone. The **phase** of the channel is `missing`, and its own **status** is `error`, with the reason.
+    2. The **Main MCP** knows the channels of each job, and [refuses](main-mcp.md#errors-before-the-start) those that need this one: a pipeline, a `CI_ID`, a `CD_ID`, or a test. Nothing runs. All other jobs start as usual.
+
+    | Sub MCP | Channel with the phase `missing` | Jobs that get the `error` |
+    |---|---|---|
+    | **Target Board MCP** | UART or JTAG of a board | Each pipeline, `CD_ID`, and test with this board |
+    | **Equipment MCP** | USB of an instrument | Each pipeline and test that measures with it |
+
+    **A missing program is no phase**, because no channel is gone: without Docker and without the compiler, a `CI_ID` gets the same kind of `error`, with this reason.
 
 !!! tip "Same channel: wait. Different channels: at the same time"
     The Main MCP knows the channels of a pipeline **before it starts**. So you can start several at once: those without a common channel run in parallel, and the others wait and start by themselves.
 
-**Example:** four runs, and which channels they occupy over the time. The color is the run:
-
-![Four runs above, and below them which run uses each channel over the time](../imgs/timing_channels.svg)
-
-Three of them have no channel in common, so they run at the same time. `PL-ESP32-Check` waits, because it needs the UART and the JTAG that `PL-ESP32-Full` uses. See [Four Runs at the Same Time](ids-in-the-mcp.md#four-runs-at-the-same-time).
-
-!!! danger "Missing channel: error before the start"
-    A pipeline, a `CI_ID`, a `CD_ID`, and a test can have an **error** too, not only a Sub MCP. The Main MCP compares their channels with the reports of the Sub MCPs, and tells the error [before anything runs](main-mcp.md#errors-before-the-start).
-
-    | Who reports it | What is missing | Who gets the error |
-    |---|---|---|
-    | **Target Board MCP** | The UART or JTAG of a board, or QEMU of a virtual one | Each pipeline, `CD_ID`, and test with this board |
-    | **Equipment MCP** | An instrument | Each pipeline and test that measures with it |
-    | **Docker MCP** | Docker, and the programs are not installed either | Each `CI_ID` that is built in this image, and the pipelines with it |
-
 See it with `lnxdev-cli status`, see [an example](main-mcp.md#tools). How the channels are registered is in [Channels](device-locks.md#channels).
 
-#### Why Use Sub MCPs
-
-<br/>
-
-| Reason | What it means |
-|---|---|
-| **A single new question** | The agent reads one register or one log, looks at the answer, and decides on the next step |
-| **Clear status** | `get_mcp_status` shows which area is free, in use, or missing a tool or a cable |
-| Work side by side | An area that nobody uses stays free while another one works |
-| Clear results | The agent gets a short answer instead of the raw output of a tool |
-| Easy to extend | A new board or instrument belongs to one area and does not change the others |
-
-#### Rules
-
---8<-- "README.md:sub-mcp-tools"
-
---8<-- "README.md:sub-mcp-limits"
+The rules for the names, how a phase changes, and an example with four runs are in [MCP ID & Channel Management](mcp-id-channel-management.md#status-channel-phase).
 
 ## The Sub MCPs
 
 <br/>
 
-All Sub MCPs. Each name leads to its description below:
+**These are all: 11 Sub MCPs.** Each name leads to its description below.
 
 | Sub MCP | What it does | Its channels | Today |
 |---|---|---|---|
-| **[Build MCP](#build-mcp)** | CI: build, unit test, RTL simulation | Each `CI_ID` | Yes |
-| **[Target Board MCP](#target-board-mcp)** | CD and CT: deploy, flash, test, and logs, one for each board | `IF-TA-*`, `IF-MO-*`, each `CD_ID` | Yes |
+| **[Build MCP](#build-mcp)** | CI: build, unit test, RTL simulation | The build folder of each firmware | Yes |
+| **[Target Board MCP](#target-board-mcp)** | CD and CT: deploy, flash, test, and logs, one for each board | `IF-TA-*`, `IF-MO-*` of a virtual board, and the flash of each board | Yes |
 | **[Debug MCP](#debug-mcp)** | GDB, registers, crash dump | Those of the board | Yes |
 | **[Profiling MCP](#profiling-mcp)** | CPU, memory, packets | None: up to 8 jobs | Yes |
-| **[Equipment MCP](#equipment-mcp)** | Measures, one for each instrument | `IF-EQ-*` | Yes |
+| **[Equipment MCP](#equipment-mcp)** | Measures, one for each instrument: today Digilent, Saleae, FTDI, Wi-Fi sniffer, power supply, and multimeter | `IF-EQ-*`, and `IF-MO-*` of a test with `mock` | Yes |
 | **[Patch MCP](#patch-mcp)** | Bugs, patches, and the changes in a build | None: only records | Yes |
 | **[Docker MCP](#docker-mcp)** | The images for the builds | None: one build at a time | Yes, always running |
 | **[Local LLM MCP](#local-llm-mcp)** | Hands easy work to the local LLM | None: a queue | Yes |
 | **[Monitor MCP](#monitor-mcp)** | Checks the others, and finds dead channels | Reports all of them | Yes, always running |
 | **[CLI MCP](#cli-mcp)** | Commands in a terminal, last in line | Those of its job | Yes |
-| **[GitHub MCP](#github-mcp)** | Issues, used by the agent directly | None | Yes |
-| [Git MCP](#git-mcp) | Commit and push, a helper | None | No: the command `git` does it |
+| **[GitHub MCP](#github-mcp)** | Reads and writes issues. The test of an issue is requested from the Main MCP | None | Yes |
+
+**Not a Sub MCP, but also in `lnxdev-cli status`,** because only one job, or a limited number, can use them:
+
+| Entry | What it is |
+|---|---|
+| **Pipeline Runner** | It runs the steps of a pipeline. Its run is shown at each Sub MCP that it uses, see [Pipeline Runner](pipeline-runner.md) |
+| **Project** | A folder in `target_projects`: only one agent changes it at a time |
+| **Mock tests** | How many tests with `mock` fit at the same time: one for each processor |
 
 ??? info "Which ones are processes of their own?"
     The **Build MCP**, the **Profiling MCP**, the **Local LLM MCP**, and the **Target Board MCPs** and **Equipment MCPs**, one for each reserved board or instrument, are processes of their own, which the Main MCP starts. Each one starts with its first job. The **Monitor MCP** and the **Docker MCP** always run. The process of a board also does its debug and firmware profiling jobs.
@@ -692,6 +778,7 @@ For the heat inspection of a PCB, `lnxdev-cli thermal` analyzes an image of a th
 lnxdev-cli thermal load.csv --before idle.csv --area cpu=48,38,24,24 --limit 60 --svg board.svg
 ```
 
+<!-- --8<-- [start:thermal-options] -->
 | Option | Result |
 |---|---|
 | None | `highest` with its place, `mean`, and `lowest` |
@@ -699,6 +786,7 @@ lnxdev-cli thermal load.csv --before idle.csv --area cpu=48,38,24,24 --limit 60 
 | `--before idle.csv` | `rise` and `cpu_rise`: how much warmer it became. Camera and board must not move in between |
 | `--limit 60` | `hot_spots`: the number of places above 60 °C, with a list |
 | `--svg board.svg` | A picture with the areas and the hottest place |
+<!-- --8<-- [end:thermal-options] -->
 
 ##### Name the Hot Part
 
@@ -708,12 +796,14 @@ With the layout of KiCad, every hot place gets the name of its part. KiCad does 
 lnxdev-cli thermal load.csv -b board.kicad_pcb -p U1 --limit 60
 ```
 
+<!-- --8<-- [start:thermal-parts] -->
 | Option | Default | What it does |
 |---|---|---|
 | **`-b board.kicad_pcb`** (`--board`) | None | Names the part at each hot place, such as `80.00 at x=31 y=22, 12 pixels, U1 (Regulator)`, or the nearest part with its distance |
 | `-p U1` (`--part`) | None | The temperature of this part, for `--max`. No pixels have to be counted. Repeat it for each part |
 | `-v 10,5,140,110` (`--view`) | The board fills the image | Where the board is in the image: x, y, width, and height in pixels |
 | `-s bottom` (`--side`) | `top` | The side that the camera sees |
+<!-- --8<-- [end:thermal-parts] -->
 
 !!! warning "The camera must look straight at the board"
     A turned or slanted board gives the wrong names. The place of a part is the rectangle around its pads, so check it in the picture of `--svg` first.
@@ -780,6 +870,8 @@ flowchart LR
     D0 --> N0 & N1
     D1 & D2 --> N1
     N0 & N1 --> O
+    HUB[("DOCKER HUB")]
+    N1 <==>|"pull: by itself <br/> push: DOCKER TOKEN"| HUB
 
     classDef entry fill:#1c7ed633,stroke:#1c7ed6,stroke-width:2px
     classDef out fill:#2f9e4433,stroke:#2f9e44,stroke-width:2px
@@ -790,10 +882,12 @@ flowchart LR
     class M focus
     class D0,D1,D2 mcp
     class N0,N1 native
-    class O out
+    class O,HUB out
     style Do fill:#f08c0011,stroke:#f08c00,stroke-dasharray:5 5
     style With fill:#0c859911,stroke:#0c8599,stroke-dasharray:5 5
 ```
+
+The images are on **Docker Hub**: getting one needs no token, registering your own does, see [Docker Hub](#docker-hub).
 
 **Its five tasks:**
 
@@ -805,12 +899,120 @@ flowchart LR
 | **4** | **Exchange the image** of a project, also back to an older version | `use_docker_image`, `lnxdev-cli docker use` |
 | **5** | **Report to the Main MCP**, every second, with a new look every 5 seconds: does Docker run, and which `RUN_ID` builds in it | `get_mcp_status`, entry `Docker MCP` |
 
-| How a project is built | When |
-|---|---|
-| **1. Docker** | The default |
-| **2. Installed tools** | An option, when Docker does not run or you choose it. When Docker stops, the Main MCP gets the reason and both ways to go on, see [When Docker Stops](docker-mcp.md#when-docker-stops) |
+A build gets its image by itself. You need none of this for the daily work. Install Docker: [Docker Images](../github-docker-setup.md#docker-images).
 
-More in [Docker MCP](docker-mcp.md).
+#### Docker or Installed Tools
+
+**Docker is the default, the installed tools are an option.** The Docker MCP checks whether both settings fit the state of Docker:
+
+```mermaid
+---
+config:
+  layout: elk
+  flowchart:
+    curve: step
+---
+flowchart LR
+    subgraph SET["Settings"]
+        S1["1. DOCKER, the default <br/> target_dockers"]
+        S2["2. INSTALLED TOOLS, an option <br/> target_tools"]
+    end
+    ENGINE["Docker <br/> images, builds, <br/> processors, disk"]
+    DM["DOCKER MCP"]
+    MAIN["MAIN MCP <br/> status, channels, <br/> and phases <br/> for everybody"]
+    AG["AI Agent"]
+    CMD["lnxdev-cli docker"]
+    HUB[("DOCKER HUB <br/> images, versions")]
+    HUB ==>|"docker pull, by itself <br/> no token"| ENGINE
+    ENGINE ==>|"docker push, to register <br/> DOCKER TOKEN"| HUB
+    S1 & S2 -->|"do they fit?"| DM
+    ENGINE -->|"every 5 seconds"| DM
+    DM ==>|"report, and options <br/> when Docker stops"| MAIN
+    MAIN --> AG & CMD
+
+    classDef entry fill:#1c7ed633,stroke:#1c7ed6,stroke-width:2px
+    classDef focus fill:#f08c0033,stroke:#f08c00,stroke-width:4px,font-weight:bold
+    classDef native fill:#0c859933,stroke:#0c8599,stroke-width:2px
+    classDef set fill:#2f9e4433,stroke:#2f9e44,stroke-width:2px
+    class AG,CMD entry
+    class DM,MAIN,HUB focus
+    class ENGINE native
+    class S1,S2 set
+    style SET fill:#2f9e4411,stroke:#2f9e44,stroke-dasharray:5 5
+```
+
+!!! info "How to read the picture"
+    | Part | Meaning |
+    |---|---|
+    | **1. Docker** | The default: as long as Docker runs, a project is built in the image that names it |
+    | **2. Installed tools** | An option, only when Docker does not run, or when you choose it |
+    | **Docker Hub** | Keeps the images, so nobody makes one twice. The server gets one by itself; to **register** your own, you need the [Docker Token](../github-docker-setup.md#docker-token) |
+    | **Report** | The Main MCP always knows whether Docker runs and which `RUN_ID` builds in it, so an agent sees the real cause of a failed build |
+
+Which project is built where: [Toolchains](../toolchains.md#build-in-docker).
+
+#### Docker MCP Commands
+
+An AI agent uses the two tools. For you, there is `lnxdev-cli docker`:
+
+<!-- --8<-- [start:docker-commands] -->
+| Command | What it does |
+|---|---|
+| **`lnxdev-cli docker`** | Everything at once: state, images, builds, use, settings, and what to correct |
+| `lnxdev-cli docker build [FILE]` | Gets or makes an image, before the first build needs it. Without `FILE`: all images that a project uses |
+| **`lnxdev-cli docker use <PROJECT> <FILE>`** | From now on, builds the project in another image; it makes no image itself. `none`: with the installed tools |
+| `lnxdev-cli docker new <FILE> <VERSION>` | The next version of a Dockerfile, as a copy to change |
+| `lnxdev-cli docker clean` | Deletes the images here that no project needs. They stay on Docker Hub |
+<!-- --8<-- [end:docker-commands] -->
+
+`<FILE>` is for example `target.arm.1.0`, with or without `Dockerfile.` before it.
+
+??? example "A new version, and back"
+    ```bash
+    lnxdev-cli docker new target.arm 1.1          # copies the newest version, without its projects
+    nano ~/workspace/target_dockers/Dockerfile.target.arm.1.1
+    lnxdev-cli docker build target.arm.1.1
+    lnxdev-cli docker use hello target.arm.1.1    # from now on
+    lnxdev-cli docker use hello target.arm.1.0    # back: nothing is made again
+    ```
+
+!!! warning "Not while somebody builds it"
+    `use` is refused while a run uses the project, and names its `RUN_ID`.
+
+#### Docker Hub
+
+**Docker Hub keeps the images.** A new server gets them in minutes instead of making them again:
+
+| | Command | Who | Token |
+|---|---|---|---|
+| **Get an image** | `docker pull` | The server, **by itself** before the first build | None: the images are public |
+| **Log in**, once | `docker login -u <account>` | You, on the server | The [Docker Token](../github-docker-setup.md#docker-token) as password |
+| **Register an image** | `docker push <account>/<name>-build:<version>` | You, after a new version of a Dockerfile | Uses this login |
+
+The steps are in [Docker Images](../github-docker-setup.md#docker-images).
+
+!!! warning "Registering is never automatic"
+    A pushed image is **public**. So the Docker MCP and the AI agents push nothing by themselves.
+
+#### When Docker Stops
+
+**The Main MCP tells everybody at once, with the options.** `lnxdev-cli status` then shows:
+
+```text
+  error     Docker MCP
+            reason    Docker is installed, but does not run. Built with the installed tools meanwhile: CI-HELLO-001.
+            Option 1: systemctl --user restart docker.
+            Option 2: lnxdev-cli install esp-idf-full, to build CI-ESP32-001 without Docker.
+```
+
+| Case | What happens |
+|---|---|
+| The tools of the project are installed | It is built with them, and `build.json` has a note |
+| They are missing | The build stops before its first step, and names Docker and the missing program |
+| Docker stops **during** a build | The step fails with **the cause is Docker, not the source** |
+
+!!! tip "Is it worth installing both?"
+    Usually not: the image starts again in seconds. Install `esp-idf-full` (6 GB) only when builds must go on without Docker.
 
 ### Local LLM MCP
 
@@ -899,7 +1101,7 @@ busy      Local LLM MCP
           step      running, uses IF-TA-JTAG-ESP32-0403:6010-A, IF-TA-UART-ESP32-0403:6010-B
 ```
 
-More in [Local LLM](local-llm.md) and [Queue of the Local LLM](queue-management.md#queue-of-the-local-llm).
+More in [Local LLM MCP](local-llm.md) and [Queue of the Local LLM](queue-management.md#queue-of-the-local-llm).
 
 ### Monitor MCP
 
@@ -1013,27 +1215,45 @@ config:
     curve: step
 ---
 flowchart LR
-    AG["AI Agent"] ==> SSH["SSH <br/> to the server"]
-    SSH ==>|STDIO| GH["GITHUB MCP <br/> lnxdev-github-mcp"]
-    subgraph MM["MAIN MCP"]
-        LD["lnxdev-agent_mcp"] -->|local socket| MAIN["lnxdev-main_mcp"]
+    subgraph PC["YOUR PC (HOST)"]
+        AG["AI Agent"] ==> GHC["gh <br/> your own login"]
     end
-    SSH -->|STDIO| LD
-    MAIN --> SUB["Other Sub MCPs <br/> boards, builds"]
-    RUN["lnxdev-mcp-issues <br/> tests from issues"] ==>|STDIO| GH
-    RUN -->|request, <br/> local socket| MAIN
-    GH -->|HTTPS| WEB["GitHub issues"]
+    AG ==> SSH["SSH <br/> to the server"]
+    subgraph SRV["LINUX SERVER"]
+        SSH ==>|"STDIO, only the <br/> text of issues"| GH["GITHUB MCP <br/> lnxdev-github-mcp"]
+        RUN["lnxdev-mcp-issues <br/> tests from issues"] ==>|STDIO| GH
+        RUN -->|request| MAIN["MAIN MCP"]
+        SSH -->|STDIO| MAIN
+    end
+    subgraph WEB["GITHUB"]
+        P["git push <br/> your source"]
+        A["Actions <br/> has the CI passed?"]
+        I["Issues"]
+    end
+    GHC ==>|HTTPS| P & A & I
+    GH ==>|"HTTPS, token"| I
 
     classDef entry fill:#1c7ed633,stroke:#1c7ed6,stroke-width:2px
     classDef result fill:#2f9e4433,stroke:#2f9e44,stroke-width:2px
     classDef focus fill:#f08c0066,stroke:#f08c00,stroke-width:4px,font-weight:bold
     classDef mcp fill:#f08c0033,stroke:#f08c00,stroke-width:2px
     class AG,SSH,RUN entry
-    class GH focus
-    class LD,MAIN,SUB mcp
-    class WEB result
-    style MM fill:#f08c0011,stroke:#f08c00,stroke-width:3px
+    class GH,GHC focus
+    class MAIN mcp
+    class P,A,I result
+    style PC fill:#1c7ed611,stroke:#1c7ed6,stroke-dasharray:5 5
+    style SRV fill:#f08c0011,stroke:#f08c00,stroke-dasharray:5 5
+    style WEB fill:#2f9e4411,stroke:#2f9e44,stroke-dasharray:5 5
 ```
+
+**Two ways lead to GitHub, both over HTTPS:**
+
+| Way | Where | Login | Does |
+|---|---|---|---|
+| **`gh`** | Your PC (Host), by the AI agent or you | Your own, once with the browser | **`git push`** of your source, **issues**, and **Actions**: has the CI passed? |
+| **GitHub MCP** | Linux server, also at night | [GitHub Token](../github-docker-setup.md#github-token) | **Issues** only |
+
+`git push` is a command of `git`; `gh` gives it the login, see [Commit and Push](../github-docker-setup.md#commit-and-push).
 
 | Connection of the agent, through SSH with STDIO | For |
 |---|---|
@@ -1075,60 +1295,8 @@ Without a [token](../github-docker-setup.md#github-token), an agent can still us
 toolsets = ["issues", "pull_requests"]
 ```
 
-### Git MCP
-
-A **helper**, which is added only if it is needed. The [GitHub MCP](#github-mcp) and the command `git` already do the work:
-
-| | Works on | Does | Today |
-|---|---|---|---|
-| **[GitHub MCP](#github-mcp)** | The website GitHub | Issues, and pull requests if allowed | **Yes**, the official one |
-| **`git`**, a command | Your folder on the server | Commit, push, branches | **Yes**: the AI agent, or the local LLM with `delegate_work` |
-| Git MCP | Your folder on the server | The same as `git`, as MCP tools | Only if needed |
-
-??? question "Why does the GitHub MCP not do all of it?"
-    A commit starts with the changed files in **your folder**, and the GitHub MCP sees only what is already on GitHub. This server also allows it only issues and pull requests.
-
-This is what a Git MCP would do. Issues and pull requests are not in it, because they belong to the GitHub MCP:
-
-```mermaid
----
-config:
-  layout: elk
-  flowchart:
-    curve: step
----
-flowchart LR
-    Q["MAIN MCP"] --> M["GIT MCP"]
-    subgraph Do["Does"]
-        D0["Commit"]
-        D1["Push"]
-    end
-    subgraph With["Linux native tools"]
-        N0["git"]
-    end
-    O["GitHub"]
-    M --> D0 & D1
-    D0 & D1 --> N0
-    N0 -->|push| O
-
-    classDef entry fill:#1c7ed633,stroke:#1c7ed6,stroke-width:2px
-    classDef result fill:#2f9e4433,stroke:#2f9e44,stroke-width:2px
-    classDef focus fill:#f08c0066,stroke:#f08c00,stroke-width:4px,font-weight:bold
-    classDef mcp fill:#f08c0033,stroke:#f08c00,stroke-width:2px
-    classDef native fill:#0c859933,stroke:#0c8599,stroke-width:2px
-    class Q entry
-    class M focus
-    class D0,D1 mcp
-    class N0 native
-    class O result
-    style Do fill:#f08c0011,stroke:#f08c00,stroke-dasharray:5 5
-    style With fill:#0c859911,stroke:#0c8599,stroke-dasharray:5 5
-```
-
-| | Tools |
-|---|---|
-| **Today** | No tools and no process of its own. `delegate_work` commits and pushes, and the command `lnxdev-cli pr` writes pull requests, see [Local LLM](local-llm.md). |
-| Only if needed | A Sub MCP with its own status |
+??? question "Why does the GitHub MCP not push?"
+    A commit starts with the changed files in **your folder**, and the GitHub MCP sees only what is already on GitHub. On the server, `git` pushes only the test results to the [DB Branch](../tests/index.md#server-and-db-branch), and what the local LLM gets with `delegate_work`.
 
 ## All MCP Servers
 

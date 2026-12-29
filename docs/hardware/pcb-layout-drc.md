@@ -392,6 +392,7 @@ lnxdev-cli pcb-order state W0002AS1
 
 Give `cart` the same options for the board as `price`:
 
+<!-- --8<-- [start:order-options] -->
 | Option | Default | Values |
 |---|---|---|
 | `--size` | Read from the files | `WIDTHxLENGTH` in mm, only for a board with a round outline |
@@ -400,14 +401,17 @@ Give `cart` the same options for the board as `price`:
 | `--track` | `6` | Smallest track and distance: 3, 4, 5, 6, or 8 mil; 6 mil are 0.15 mm |
 | `--color` | `Green` | Red, Yellow, Blue, White, Black, Purple, Matt black, Matt green |
 | `--finish` | `HASL lead free` | Surface of the pads: HASL with lead, Immersion gold, OSP |
+<!-- --8<-- [end:order-options] -->
 
 Only `price` needs the address, for the shipping:
 
+<!-- --8<-- [start:order-address] -->
 | Option | Default | Values |
 |---|---|---|
 | `--city`, `--postal-code` | None, required | Where it is sent to |
 | `--country`, `--country-name` | `KR`, `Korea, South` | Two letters, and the name |
 | `--carrier` | `dhl` | sf-express, ems, e-packet, china-post, fedex, standard |
+<!-- --8<-- [end:order-address] -->
 
 `cart` also needs `--days`, the days of production from the answer to `price`. The API does not name the currency of its prices, so check it in the shopping cart. If `cart` ends with an error, look there before you try again: the board can be there already.
 
