@@ -174,7 +174,7 @@ A self-hosted runner of GitHub Actions runs fixed steps on a computer with board
 | Create the folders for projects, tools, and results | [Workspace Structure](workspace-structure.md), then [Environment Verification](environment-verification.md) |
 | Find your way in the source code | [Source Structure](source-structure.md) |
 | See every tool | [MCP Overview](tools/overview.md) |
-| See which tool takes which ID | [IDs in the MCP](tools/ids-in-the-mcp.md) |
+| See which tool takes which ID | [MCP ID & Channel Management](tools/mcp-id-channel-management.md) |
 | Share boards between agents | [Device Locks](tools/device-locks.md) |
 | Run firmware without hardware | [Virtual Board](tools/virtual-board.md) |
 | Use a serial port or GDB | [Serial, GDB, and Crash Analysis](development/serial-gdb-crash.md) |

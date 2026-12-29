@@ -377,7 +377,7 @@ Main MCP: used
 Channels: 17 in all: 13 idle, 4 busy. CI 5 (1 busy); UART 2 HIL (1 busy), 3 MOCK; JTAG 1 HIL (1 busy); USB 2 HIL; CD 4
 ```
 
-Each part of a name is explained in [Rules for the Name of a Channel](sub-mcp.md#rules-for-the-name-of-a-channel), and which Sub MCP has which channels in [All Sub MCPs](sub-mcp.md#the-sub-mcps).
+Each part of a name is explained in [Rules for the Name of a Channel](mcp-id-channel-management.md#channel-naming), and which Sub MCP has which channels in [All Sub MCPs](sub-mcp.md#the-sub-mcps).
 
 #### New and Missing
 

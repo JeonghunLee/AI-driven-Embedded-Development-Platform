@@ -194,17 +194,20 @@ Each violet box is one Sub MCP with its own channels: green `idle`, pink `busy`,
 
 **Status of a Sub MCP:**
 
+<!-- --8<-- [start:sub-status] -->
 | Status | Meaning | Another job |
 |---|---|---|
 | `idle` | Nobody uses it | Starts at once, if its other channels are free too |
 | `used` | **A part of it** is in use | Still fits |
 | **`busy`** | **All of its resources** are in use. A board or an instrument belongs to one job, so it is `busy` at once | Waits |
 | `error` | A tool or a cable is missing, always with its `reason` | [Is refused at once](main-mcp.md#errors-before-the-start) |
+<!-- --8<-- [end:sub-status] -->
 
 **A pipeline is not a status.** Its name, its `RUN_ID`, and its step are in the lines below the status.
 
 **Channel of a Sub MCP: a resource that only one job can use at a time.** What each kind means:
 
+<!-- --8<-- [start:channel-kinds] -->
 | Channel | The resource | Sub MCP | HIL or MOCK |
 |---|---|---|---|
 | **UART** | The serial port of a board: its log and its commands | Target Board | HIL, and MOCK with a virtual board |
@@ -214,11 +217,13 @@ Each violet box is one Sub MCP with its own channels: green `idle`, pink `busy`,
 | **SPI, I2C, FIFO, ...** | One channel of an FTDI chip that is used to test or measure | Equipment | HIL, and MOCK in a test with `mock` |
 | **Build folder** | Where a firmware is built: two builds in it would destroy each other | Build | - |
 | **Flash** | The memory of a board into which a firmware is written | Target Board | - |
+<!-- --8<-- [end:channel-kinds] -->
 
 **One chip can have several channels.** The FT2232H of a board is one USB device, but its JTAG (A) and its UART (B) are two channels. A job always gets **all channels of its board together**, because JTAG stops the processor, and then the UART is silent. Channels of different boards and instruments are used in parallel.
 
 **One instrument can have several functions.** `IF-EQ-USB-digilent` is one channel, but the Analog Discovery 2 behind it is many instruments in one. They have their own parts in the device, so **one job can use them at the same time**:
 
+<!-- --8<-- [start:instrument-functions] -->
 | Part of the Analog Discovery 2 | Functions that share it | At the same time with |
 |---|---|---|
 | **Analog in**, 2 inputs | Oscilloscope, voltmeter, spectrum | All other parts |
@@ -230,10 +235,12 @@ Each violet box is one Sub MCP with its own channels: green `idle`, pink `busy`,
 | Who | Today |
 |---|---|
 | **One job, several functions** | **Works**: the [fixtures](../test-framework/fixtures.md) `FIXTURE-027` to `FIXTURE-032`, such as wave generator with oscilloscope, or oscilloscope with logic analyzer |
-| **Two jobs, one function each** | **No, the second one waits**: only one program can open the device |
+| **Two jobs, one function each** | **No, the second one waits**: only one program can open the device. **Planned:** the Equipment MCP opens it and shares it, with one channel for each function, such as `IF-EQ-SCOPE-digilent` and `IF-EQ-WAVE-digilent` |
+<!-- --8<-- [end:instrument-functions] -->
 
-**Name of a channel**, explained part by part in [Rules for the Name of a Channel](#rules-for-the-name-of-a-channel):
+**Name of a channel**, explained part by part in [Channel Naming](mcp-id-channel-management.md#channel-naming):
 
+<!-- --8<-- [start:channel-names] -->
 | Channel | Name | Example |
 |---|---|---|
 | **Target board**, HIL | `IF-TA-<kind>-<board>-<USB ID>` | `IF-TA-UART-ESP32-S3-10c4:ea60` |
@@ -243,15 +250,18 @@ Each violet box is one Sub MCP with its own channels: green `idle`, pink `busy`,
 | **MOCK** | `IF-MO-<kind>-<virtual board or CT_ID>` | `IF-MO-UART-Sim-1` |
 | **Build folder** of a firmware | Named after the build in it | `CI-ESP32-001` |
 | **Flash** of a board | Named after the flash | `CD-ESP32-001` |
+<!-- --8<-- [end:channel-names] -->
 
 **Phase of a channel: the state of this resource now.** There are only four:
 
+<!-- --8<-- [start:phases] -->
 | Phase | Meaning |
 |---|---|
 | `idle` | Free |
 | **`busy`** | A job uses it, so nobody else can; the lines above name the job with its `RUN_ID`, or the agent that has reserved it |
 | **`new`** | It was just registered, or connected again. For about 2 seconds nobody can use it, because its Sub MCP takes it |
 | **`missing`** | Its cable or its board is gone, with the place where it was |
+<!-- --8<-- [end:phases] -->
 
 !!! danger "Phase `missing`: a job that needs this channel gets an `error` before it starts"
     1. A **Sub MCP** sees that the resource is gone. The **phase** of the channel is `missing`, and its own **status** is `error`, with the reason.
@@ -269,54 +279,7 @@ Each violet box is one Sub MCP with its own channels: green `idle`, pink `busy`,
 
 See it with `lnxdev-cli status`, see [an example](main-mcp.md#tools). How the channels are registered is in [Channels](device-locks.md#channels).
 
-#### Four Runs at the Same Time
-
-A run **occupies its channels** from its start to its end. The time goes to the right, and the color is the run:
-
-![Four runs above, and below them which run uses each channel over the time](../imgs/timing_channels.svg)
-
-| What you see | Why |
-|---|---|
-| **Three runs at the same time** | `PL-ESP32-Full`, `PL-Sim-Linux`, and `CT-DIGILENT-005` have **no channel in common** |
-| **Two functions at the same time** | `CT-DIGILENT-005` makes a signal with the wave generator, and measures it with the oscilloscope. Both belong to **one channel**, `IF-EQ-USB-digilent`, so they are for one job: see above |
-| **`PL-ESP32-Check` waits** | It needs `IF-TA-UART-ESP32` and `IF-TA-JTAG-ESP32`, which `PL-ESP32-Full` uses. It has its `RUN_ID` already, and starts by itself when both are `idle` |
-| `CI-ESP32-001` is used only for 8 s | Its phase follows the step. The board stays reserved for the whole run |
-
-#### Rules for the Name of a Channel
-
-The server makes the name by itself, from the settings and the USB. Nobody writes it down:
-
-```text
-IF - TA - UART - ESP32 - 0403:6010 - B
-|    |    |      |       |           |
-|    |    |      |       |           6. letter, only if the chip has several channels
-|    |    |      |       5. USB ID; for a network its name in ifconfig, such as eth0
-|    |    |      4. board without BD-, or the instrument
-|    |    3. kind
-|    2. HIL or MOCK, and who it belongs to
-1. IF: an interface
-```
-
-**The second part tells HIL and MOCK apart:**
-
-| Beginning | Mode | Belongs to |
-|---|---|---|
-| **`IF-TA-`** | **HIL**: real | **Ta**rget board |
-| **`IF-EQ-`** | **HIL**: real | **Eq**uipment, such as an oscilloscope |
-| **`IF-MO-`** | **MOCK**: simulated | **Mo**ck: a virtual board, or a test with `mock` |
-
-So a HIL and a MOCK job never have an interface in common, and they run at the same time. `lnxdev-cli status` also writes `HIL` or `MOCK` behind each name.
-
-| Part | Values |
-|---|---|
-| **1. Beginning** | **`IF`**: **I**nter**f**ace. The build folder of a firmware and the flash of a board have no `IF`: they are named after the build or the flash in them |
-| **2. HIL or MOCK** | **`TA`**: **Ta**rget board. **`EQ`**: **Eq**uipment. **`MO`**: **Mo**ck. |
-| **3. Kind** | `UART`, `JTAG`, `MAC` (**M**edia **A**ccess **C**ontrol: the network), `USB`, `SPI`, `I2C`, `FIFO`; `FTDI` for a channel that can do several |
-| **4. Name** | Of the board without `BD-`, of the instrument, or the `CT_ID` of a test with `mock` |
-| **5. USB ID** | Only of a real one. While its cable is gone, it is missing in the name too |
-| **6. Letter** | `A` to `D`, only if the chip has several channels, such as an FT2232 |
-
-**You can leave out the USB ID:** `lnxdev-cli use IF-TA-UART-ESP32 <command>` finds the same channel. A new kind of channel gets its rule in this section first.
+The rules for the names, how a phase changes, and an example with four runs are in [MCP ID & Channel Management](mcp-id-channel-management.md#status-channel-phase).
 
 ## The Sub MCPs
 

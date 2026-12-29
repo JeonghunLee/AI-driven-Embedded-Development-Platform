@@ -210,6 +210,8 @@ def pictures_and_examples() -> list[str]:
             if len(first & set(ALL_MCPS)) > len(ALL_MCPS) // 2 and not entry[0].startswith("| MCP | Tool |"):  # three have no tool
                 found += [f"{name}:{page[:entry.start()].count(chr(10)) + 1}: the table of the Sub MCPs lacks the {kind} MCP" for kind in ALL_MCPS if kind not in first]
         for number, line in enumerate(page.split("\n"), 1):  # Material makes the text light in the dark mode, so it needs a transparent fill
+            if re.search(r"\*\*\w{1,4}\*\*[a-z]|[a-z]\*\*\w{1,4}\*\*", line):
+                found.append(f"{name}:{number}: bold letters inside a word are shown as **: write <b>P</b>ipeline")
             if re.match(r"\s*(classDef|style) ", line) and re.search(r"fill:#(?![0-9a-fA-F]{8}\b)|[ ,]color:", line):
                 found.append(f"{name}:{number}: the text of the picture is not readable in the dark mode: use a transparent fill such as #1c7ed633, and no color")
         for entry in re.finditer(r'^( *)!!! (?:info|note|tip|question|example)\b(?!.*How to read the picture).*\n((?:\1 {4}.*\n|[ \t]*\n)*)', page, re.MULTILINE):

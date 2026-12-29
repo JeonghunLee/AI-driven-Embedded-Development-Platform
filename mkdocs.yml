@@ -43,7 +43,7 @@ nav:
       - Sub MCP: tools/sub-mcp.md
       - Docker MCP: tools/docker-mcp.md
       - Local LLM: tools/local-llm.md
-      - IDs in the MCP: tools/ids-in-the-mcp.md
+      - MCP ID & Channel Management: tools/mcp-id-channel-management.md
   - Development Environment:
       - Development Servers: development-servers.md
       - Workspace Structure: workspace-structure.md
