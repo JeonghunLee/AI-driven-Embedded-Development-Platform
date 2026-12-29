@@ -42,7 +42,7 @@ def describe(ci: CiId, versions: dict[str, str]) -> dict:
     """Return what is kept in build.json."""
     kept = {"toolchain": ci.environment.toolchain, "programs": versions, "variables": ci.environment.variables}
     if ci.environment.docker:
-        with suppress(ToolError):  # without a Dockerfile, the check has already failed
+        with suppress(ToolError):  # then the check has already failed
             kept["image"] = docker_build.image_of(ci.environment.docker)
     return kept
 

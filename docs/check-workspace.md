@@ -15,6 +15,7 @@ The **workspace** is the folder `~/workspace` on the server. It has everything t
 ```mermaid
 flowchart LR
     WS["~/WORKSPACE"] --> TP["target_projects/ <br/> your sources"]
+    WS --> TD["target_dockers/ <br/> build environments"]
     WS --> TT["target_tools/ <br/> cross compilers"]
     WS --> TR["target_reference/ <br/> boards of others"]
     WS --> M["mcp/ <br/> settings, pipelines, <br/> tests, tools"]
@@ -26,7 +27,7 @@ flowchart LR
     classDef focus fill:#f08c0033,stroke:#f08c00,stroke-width:4px,font-weight:bold
     classDef mcp fill:#7048e833,stroke:#7048e8,stroke-width:2px
     class WS focus
-    class TP,TT,TR entry
+    class TP,TD,TT,TR entry
     class M,V mcp
     class R result
 ```
@@ -43,6 +44,7 @@ Open `~/workspace` in VS Code on the server, or type `ls -A ~/workspace`:
 | You should see | What it is | After the installation |
 |---|---|---|
 | **`target_projects/`** | One folder for each project | `hello` and `esp32`, the examples |
+| **`target_dockers/`** | A [Dockerfile](toolchains.md#build-in-docker) for each project that is built in a container | `hello` and `esp32` |
 | **`target_tools/`** | The [cross compilers](toolchains.md) | `hello.toml` and `esp32.toml` |
 | **`target_reference/`** | [Reference boards](hardware/pcb-layout-drc.md) of TI and Espressif; do not change them | `README.md`; `AM62A7` and `ESP32-S3` after `lnxdev-cli install boards` |
 | **`mcp/`** | Your settings in `configs/`, the pipelines, the tests, and the tools | Settings for virtual boards; [add your own](workspace-structure.md#automate-a-board) |

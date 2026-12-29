@@ -3,6 +3,7 @@
 import os
 import re
 import shlex
+import shutil
 import tomllib
 from collections.abc import Iterable
 from dataclasses import dataclass, field, fields, replace
@@ -508,15 +509,26 @@ def _usable(folders: Iterable[Path]) -> list[Path]:
     return [folder for folder in dict.fromkeys(folders) if folder.is_dir() and str(folder) not in known]
 
 
+def _project_name(directory: Path, folders: dict[str, str]) -> str:
+    """Return the project in target_projects that a directory is in, or ""."""
+    projects = Path(folders.get("target_projects", "/")).expanduser()
+    return directory.relative_to(projects).parts[0] if "target_projects" in folders and directory != projects and directory.is_relative_to(projects) else ""
+
+
 def _project_tools(directory: Path, folders: dict[str, str]) -> list[Path]:
     """Return the cross compilers of the project that a directory is in. A folder that is missing is shown by config --check."""
-    if not {"target_projects", "target_tools"} <= folders.keys():
+    if "target_tools" not in folders or not (name := _project_name(directory, folders)):
         return []
-    projects = Path(folders["target_projects"]).expanduser()
-    if directory == projects or not directory.is_relative_to(projects):
-        return []
-    file = Path(folders["target_tools"]).expanduser() / f"{directory.relative_to(projects).parts[0]}.toml"
+    file = Path(folders["target_tools"]).expanduser() / f"{name}.toml"
     return _usable(_read_compilers(file).values()) if file.is_file() else []
+
+
+def _project_docker(directory: Path, folders: dict[str, str]) -> Path | None:
+    """Return the folder with the Dockerfile of this project. Without Docker on this server, the project is built with its cross compilers."""
+    if not (name := _project_name(directory, folders)) or not shutil.which("docker"):
+        return None
+    folder = Path(folders["target_projects"]).expanduser().with_name("target_dockers") / name
+    return folder if (folder / "Dockerfile").is_file() else None
 
 
 def own_tools_path() -> list[Path]:
@@ -759,7 +771,7 @@ def _id_table(where: str, entry: object, texts: tuple[str, ...], lists: tuple[st
 
 def _parse_environment(where: str, entry: dict, folders: dict[str, str]) -> Environment:
     where = f"environment of {where}"
-    entry = _id_table(where, entry, ("toolchain", "docker"), ("tools",), ("programs", "variables"))
+    entry = _id_table(where, entry, ("toolchain",), ("tools",), ("programs", "variables"))
     programs, variables = entry.get("programs", {}), entry.get("variables", {})
     if not all(re.fullmatch(r"[A-Za-z0-9_][\w.+-]*", name) and isinstance(version, str) for name, version in programs.items()):
         raise ToolError(f'programs in {where} must look like {{ "idf.py" = "v6.1.1", make = "" }}: names, and what the version must contain.')
@@ -771,11 +783,7 @@ def _parse_environment(where: str, entry: dict, folders: dict[str, str]) -> Envi
     tools = [Path(_expand(tool, folders, f"tools in {where}")).expanduser() for tool in entry.get("tools", [])]
     if missing := [str(tool) for tool in tools if not (tool.is_absolute() and tool.is_dir())]:
         raise ToolError(f"tools in {where}: there is no folder {', '.join(missing)}.")
-    docker = entry.get("docker") or None
-    if docker and (tools or not DEVICE_NAME.fullmatch(docker) or "target_projects" not in folders):
-        raise ToolError(f'docker in {where} must be a folder of target_dockers, such as docker = "esp32", and goes without tools: the image has all programs.')
-    folder = Path(folders["target_projects"]).expanduser().with_name("target_dockers") / docker if docker else None
-    return Environment(entry.get("toolchain", ""), programs, {name: _expand(value, folders, f"{name} in {where}") for name, value in variables.items()}, tools, folder)
+    return Environment(entry.get("toolchain", ""), programs, {name: _expand(value, folders, f"{name} in {where}") for name, value in variables.items()}, tools)
 
 
 def _parse_flash(where: str, entry: dict) -> FlashSettings:
@@ -841,7 +849,10 @@ def _parse_ci(where: str, name: str, entry: object, common: dict, folders: dict[
     if same := {"environment", "keep"} & {step for step, _ in steps}:
         raise ToolError(f"{where} cannot have a step {min(same)}: the runner has its own step with this name.")
     environment = _parse_environment(where, entry.get("environment", {}), folders)
-    environment.tools += [] if environment.docker else _project_tools(directory, folders)
+    if not environment.tools:  # a CI_ID that names its own tools uses them
+        environment.docker = _project_docker(directory, folders)
+    if not environment.docker:
+        environment.tools += _project_tools(directory, folders)
     return CiId(name, entry.get("description", ""), directory, steps, firmware, keep, environment)
 
 

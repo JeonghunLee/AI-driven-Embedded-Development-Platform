@@ -157,6 +157,11 @@ def _kicad_libraries() -> bool:
     return (load_tools_dir() / "kicad-libraries" / "usr" / "share" / "kicad").is_dir()
 
 
+def _dockerfile() -> bool:
+    """Has a project a Dockerfile, so that it is best built in a container?"""
+    return any((load_tools_dir().parents[1] / "target_dockers").glob("*/Dockerfile"))
+
+
 def _has_local_llm() -> bool:
     try:
         return bool(load_local_llm_config())
@@ -177,7 +182,7 @@ ITEMS = [  # the groups have the names and the order of the menu of the document
     Item("Toolchains", "cmake", "Build FastCap, a PCB tool", "cmake"),
     Item("Toolchains", "make", "Build the source of a project", "make"),
     Item("Toolchains", "arm-none-eabi-as", "Build the example firmware of the virtual board", "binutils-arm-none-eabi"),
-    Item("Toolchains", "docker", "Build a project in a container", how="lnxdev-cli install docker", needed=_installed("docker")),
+    Item("Toolchains", "docker", "Build a project in a container", how="lnxdev-cli install docker", needed=_dockerfile),
     Item("Target Boards - Virtual Board", "qemu-system-arm", "Virtual Cortex-M3 board", "qemu-system-arm"),
     Item("Target Boards - Virtual Board", "Linux for ARM64", "Virtual board with Linux, for PL-Sim-Linux", how="lnxdev-cli install linux-board", find=_linux_board,
          needed=_any_device(lambda entry: entry.target == LINUX)),

@@ -45,7 +45,7 @@ A pipeline or `CI_ID` then has `directory = "{project}"`, which is also the defa
 | `mcp` | Settings, pipelines, tools, tests, and the [files of the running MCPs](#files-of-each-mcp) |
 | `programs` | The installed commands, such as `lnxdev-pytest` |
 
-`target_reference/` has no name here: it is always in the workspace. `mcp/tools` has **only tools**: what runs on a board is in `target_projects`.
+`target_dockers/` and `target_reference/` have no name here: they are always in the workspace, beside `target_projects/`. `mcp/tools` has **only tools**: what runs on a board is in `target_projects`.
 
 You can add names. They work in `lock_dir`, `result_dir`, `pipelines_dir`, `output_dir`, and the `directory` and each `command` of a pipeline, also in `mcp/pipeline_runner/`. A name can use the names above it.
 
@@ -150,6 +150,7 @@ Each target has its own firmware or application, so each one is a project of its
 | `target_projects/patch/` | No | The server writes the pages again from `result/`, with the next patch |
 | **`mcp/pipeline_runner/`, `mcp/pytest/`** | **A local repository** in `mcp/`, without a remote | Lost without a backup |
 | `mcp/configs/` | No, internal details | Lost without a backup |
+| `target_dockers/` | `hello` and `esp32` in this repository | Put your own Dockerfiles into the repository of the project, and copy them |
 | `target_tools/` | No, too large | Install the cross compilers again. **Back up the `.toml` files** |
 | `target_reference/` | No, the files belong to other companies | `lnxdev-cli install boards` downloads them again |
 | `mcp/tools/` | No, too large | Install the programs again |
@@ -180,6 +181,7 @@ The repository has the **same folders** as `~/workspace` on the server, and the 
 | Folder | In the repository | On the server |
 |---|---|---|
 | **`target_projects/`** | `hello` and `esp32`, the examples | A copy, your own projects, and `patch/` |
+| **`target_dockers/`** | `hello` and `esp32` | A copy, and the [Dockerfile](toolchains.md#build-in-docker) of your projects |
 | **`target_tools/`** | `hello.toml` and `esp32.toml` | A copy, and the cross compilers |
 | **`target_reference/`** | A list | The reference boards, after `lnxdev-cli install boards` |
 | `mcp/configs/` | Defaults, which work with a virtual board | `devices.toml` with your boards, `pytest.test_equipments.<name>.toml` with your instruments, `server.toml` with the settings of the server |
@@ -234,6 +236,7 @@ Claude Code and Codex know **how to make the files of the workspace** from skill
 | **`make-test`** | `mcp/pytest/SKILL.md` | A [test](pytest-framework.md) with its `CT_ID` or `DV_ID` |
 | **`make-project`** | `target_projects/SKILL.md` | The [source of a board](#several-projects) |
 | **`make-toolchain`** | `target_tools/SKILL.md` | A [cross compiler](toolchains.md#add-your-own) |
+| **`make-docker`** | `target_dockers/SKILL.md` | A [Dockerfile](toolchains.md#build-in-docker) for a project |
 | **`use-reference`** | `target_reference/SKILL.md` | A [design of another company](hardware/pcb-layout-drc.md#reference-board-of-ti) |
 | **`write-docs`** | `docs/SKILL.md`, only in the repository | A page of this site |
 

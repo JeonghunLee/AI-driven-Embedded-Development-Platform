@@ -790,6 +790,9 @@ The rules for all agents are in `AGENTS.md`. Claude Code loads it through `CLAUD
 │   ├── SKILL.md               # skill for AI agents
 │   ├── <PROJECT>.toml         # the paths of those that this project uses, here or outside, such as in /opt
 │   └── esp-idf/               # one folder for each that is installed here
+├── target_dockers/            # Dockerfiles: a project that has one here is built in this container
+│   ├── SKILL.md               # skill for AI agents
+│   └── <PROJECT>/Dockerfile   # its first line names the image on Docker Hub
 ├── target_reference/          # designs of other companies to compare with, and to start an own board from; read only
 │   ├── SKILL.md               # skill for AI agents
 │   ├── AM62A7/                # SK-AM62A-LP of TI; SOURCE.txt has its address
@@ -852,6 +855,7 @@ Each folder has **one kind of author**:
 | **`target_projects/patch/`** | The server | The patches of all projects in one place, with one list. They are not in the repositories of the projects |
 | `mcp/configs/` | The user | Internal details of the boards and instruments, so it is never in Git |
 | **`mcp/pipeline_runner/`** | The user and AI agents | One folder for each pipeline, with its settings and its steps |
+| **`target_dockers/`** | The user and AI agents | One `Dockerfile` for each project: its whole build environment, the same on every server. Boards and instruments are never used from a container |
 | **`target_tools/`** | The user | Cross compilers, which build the projects for another processor. `<PROJECT>.toml` names those of one project, so each project can use another version |
 | **`target_reference/`** | `lnxdev-cli install boards` | Reference boards of other companies, such as TI and Espressif: circuit, layout, and list of parts. They are no programs, and belong to these companies, so they are never in Git |
 | `mcp/tools/` | The user | **Only tools**: all other programs that pipelines and MCPs use; they are installed, not written. What runs on a board is in `target_projects/` |

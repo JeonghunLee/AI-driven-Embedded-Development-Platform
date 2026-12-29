@@ -114,14 +114,11 @@ step build make CROSS_COMPILE=arm-none-linux-gnueabihf-
 
 <br/>
 
-!!! warning "Planned"
-    Nothing of this section exists yet. Today every build uses the compilers of the server, as above.
-
-**A project can bring its whole build environment as a Dockerfile.** The files are in `~/workspace/target_dockers/`, one folder for each project, with the same name as in `target_projects/`. Only the build goes into the container; the board stays with the server:
+**This is the first choice: a project brings its whole build environment as a Dockerfile.** The files are in `~/workspace/target_dockers/`, one folder for each project, with the same name as in `target_projects/`. Only the build goes into the container; the board stays with the server:
 
 ```mermaid
 flowchart LR
-    HUB[("Docker Hub <br/> images")] <--> BUILD["DOCKER <br/> build, simulation"]
+    HUB[("Docker Hub <br/> images")] <--> BUILD["DOCKER <br/> build"]
     BUILD --> FW["Firmware"]
     FW --> HW["Server itself <br/> flash, JTAG, UART, <br/> instruments"]
     HW --> BOARD["Target board"]
@@ -139,21 +136,48 @@ flowchart LR
 ```text
 ~/workspace/target_dockers/
 ├── SKILL.md               # skill for AI agents: how to make a Dockerfile here
-├── esp32/
-│   └── Dockerfile         # for target_projects/esp32, for example FROM espressif/idf:<version>
-└── <PROJECT>/
-    └── Dockerfile
+├── hello/Dockerfile       # for target_projects/hello
+├── esp32/Dockerfile       # for target_projects/esp32: FROM espressif/idf:v6.1.1
+└── <PROJECT>/Dockerfile   # yours
+```
+
+The first line of a `Dockerfile` names its image:
+
+```dockerfile
+# image: jeonghunlee/hello-build:1.0
+FROM ubuntu:24.04
+RUN apt-get update && apt-get install -y --no-install-recommends make binutils-arm-none-eabi
 ```
 
 | Question | Answer |
 |---|---|
-| When is it used? | When the project has a `Dockerfile` here. Without it, the build is as today, with `target_tools/<PROJECT>.toml` |
-| Where does the image come from? | From [Docker Hub](https://hub.docker.com/), as `jeonghunlee/lnxdev-<PROJECT>:<version>`. If it is not there yet, the server makes it from the `Dockerfile`, and registers it there under this name |
+| When is it used? | For every [`CI_ID`](pipeline/ci.md) of a project that has a `Dockerfile` here. No setting turns it on |
+| And without Docker on the server? | The build uses `target_tools/<PROJECT>.toml`, as [above](#add-your-own). A `CI_ID` with its own `tools` always does |
+| Where does the image come from? | From [Docker Hub](https://hub.docker.com/u/jeonghunlee). If it is not there, or was made from another `Dockerfile`, the server makes it |
 | What does the container see? | Only the folder of the project. Boards and instruments stay with the server, because a USB device gets lost in a container after a reset |
-| What must not be in it? | Source, passwords, keys, and SDKs whose license does not allow it: everybody can download a public image |
+| How do I see it? | The step `environment` and `build.json` of the build name the image |
 
-!!! danger "Docker means all rights"
-    Who may use Docker has all rights on the server. Add only accounts that you trust to the group `docker`.
+Install Docker once. It asks for your password for the packages of Ubuntu:
+
+```bash
+lnxdev-cli install docker
+```
+
+To register an image on Docker Hub, log in once on the server, then send it:
+
+```bash
+docker login                                  # your account, and an access token instead of the password
+docker push jeonghunlee/hello-build:1.0
+```
+
+!!! info "Docker without the rights of root"
+    It runs only for your account ("rootless"). So nobody gets all rights on the server through it, and the files of a build belong to you.
+
+!!! warning "What must not be in an image"
+    Source, passwords, keys, and SDKs whose license does not allow it: everybody can download a public image. After a change of the `Dockerfile`, raise its version, so that an old build can be repeated.
+
+!!! note "Still on the server"
+    [ESP-IDF](tools/esp32.md#tools) is also needed there, for flash, GDB, and QEMU.
 
 !!! success "Next"
     Choose where the firmware runs: [Target Boards](target-boards.md), [Virtual Board (QEMU)](tools/virtual-board.md), or [ESP32 (ESP-IDF)](tools/esp32.md).

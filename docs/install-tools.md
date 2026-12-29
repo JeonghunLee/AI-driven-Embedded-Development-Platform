@@ -269,6 +269,7 @@ The Wi-Fi sniffer brings only the source of its firmware, [wifisniffer](https://
 |---|---|---|---|
 | **Linux Server** | `pandoc` | Reports as Word and other files | `lnxdev-cli report install` |
 | **Local LLM** | `ollama` | Easy work of the agents | See the page Local LLM of the documentation |
+| **Toolchains** | `docker` | Build a project in a container | `lnxdev-cli install docker` |
 | **Target Boards - Virtual Board** | `Linux for ARM64` | Virtual board with Linux, for PL-Sim-Linux | `lnxdev-cli install linux-board` |
 | **Target Boards - ESP32** | `idf.py` | Build, flash, and debug an ESP32, also the virtual one | `lnxdev-cli install esp-idf` |
 | **Hardware Verification - PCB** | `KiCad libraries` | Symbols and footprints, to draw your own circuits | `lnxdev-cli install libraries` |

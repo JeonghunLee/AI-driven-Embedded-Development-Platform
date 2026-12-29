@@ -162,6 +162,7 @@ Without options, it shows the entries for connected devices and changes nothing.
 | Name | What it installs | Size |
 |---|---|---|
 | `esp-idf` | ESP-IDF, `esptool`, and QEMU, GDB, and OpenOCD for the ESP32 | 6 GB |
+| `docker` | [Docker](../toolchains.md#build-in-docker) of this account, to build a project in a container. Only its packages of Ubuntu need `sudo` | 0.3 GB, and the images |
 | `wifi-sniffer` | Source of the firmware for an ESP32-S3 that listens to the Wi-Fi of a board. It is not written to a board | 20 MB |
 | `linux-board` | Small Linux for the [virtual ARM64 board](../tools/virtual-board.md) `BD-Sim-Linux` | 15 MB |
 | `copper` | FastHenry, FastCap, and the impedance of tracks | 0.2 GB |

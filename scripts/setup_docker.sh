@@ -1,7 +1,7 @@
 #!/bin/bash
 # Start Docker for this account only, without the rights of root ("rootless"), so that a CI_ID can build in a container.
 # Run it on the server:  lnxdev-cli install docker
-# Only the packages of Ubuntu need sudo: this script shows the command, and never runs it.
+# Only the packages of Ubuntu need sudo, which asks for your password. Without a terminal, the commands are only shown.
 set -euo pipefail
 
 version=docker-v29.1.3 checksum=8eb00d61b5e78ffc0dcd628f056389b5859cc61d6fe3ce17b4a3a4b08143c8a5
@@ -14,12 +14,15 @@ for program in dockerd newuidmap rootlesskit slirp4netns docker; do
     command -v "$program" >/dev/null || PATH="$PATH:/usr/sbin" command -v "$program" >/dev/null || missing=1
 done
 if [[ -n "${missing:-}" ]] || ! docker buildx version >/dev/null 2>&1; then
-    cat >&2 <<'MSG'
-Install the packages first, then run this again:
-  sudo apt install -y --no-install-recommends docker.io docker-buildx uidmap rootlesskit slirp4netns
-  sudo systemctl disable --now docker.service docker.socket     # the one for root is not needed
-MSG
-    exit 1
+    packages="docker.io docker-buildx uidmap rootlesskit slirp4netns"
+    if [[ ! -t 0 ]]; then
+        echo "Install the packages first, then run this again:" >&2
+        echo "  sudo apt-get install -y --no-install-recommends $packages" >&2
+        echo "  sudo systemctl disable --now docker.service docker.socket     # the one for root is not needed" >&2
+        exit 1
+    fi
+    sudo apt-get install -y --no-install-recommends $packages
+    sudo systemctl disable --now docker.service docker.socket  # the one for root is not needed
 fi
 if docker version >/dev/null 2>&1; then
     echo "Docker already works for this account."

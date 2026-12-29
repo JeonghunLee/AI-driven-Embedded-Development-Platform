@@ -1,8 +1,7 @@
 # Steps of the pipeline "PL-Sim-ESP32", from top to bottom. Its settings are in PL-Sim-ESP32.toml.
 
 # CI
-[ build-sim/sdkconfig -nt sdkconfig.defaults ] || rm -f build-sim/sdkconfig   # it would hide changed defaults
-step build idf.py -B build-sim -D SDKCONFIG=build-sim/sdkconfig build
+step build --ci CI-ESP32-002
 
 # CD
 step flash

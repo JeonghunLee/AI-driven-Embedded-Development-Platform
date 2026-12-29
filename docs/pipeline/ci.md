@@ -121,13 +121,16 @@ variables = { IDF_TARGET = "esp32" }
 | `toolchain` | Its name, for people | Empty |
 | `programs` | Each program that is needed, and what the output of `--version` must contain. `""` accepts every version | None |
 | `variables` | Environment variables for the steps | None |
-| `tools` | Folders that are searched for programs first, to use [another version](../toolchains.md#add-your-own) than the other pipelines | Those of the pipelines |
+| `tools` | Without [Docker](../toolchains.md#build-in-docker): folders that are searched for programs first, to use [another version](../toolchains.md#add-your-own) than the other pipelines | Those of the pipelines |
 
 | When | What happens |
 |---|---|
 | **Before the build** | The step `environment` starts each program with `--version`. If one is missing or has the wrong version, nothing is built |
 | **After the build** | The versions that were really found are kept with the build in `build.json` |
 | **In CD** | `build.json` of the kept build shows with what the firmware was built |
+
+!!! tip "Built in Docker"
+    When the project has a `Dockerfile` in `target_dockers/`, the steps run in this container, and the programs are checked there. See [Build in Docker](../toolchains.md#build-in-docker).
 
 !!! warning "Never a secret"
     The variables are kept with every build. A name such as `API_TOKEN` or `PASSWORD` is refused.

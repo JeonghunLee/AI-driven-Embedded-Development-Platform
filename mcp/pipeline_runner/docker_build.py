@@ -22,7 +22,7 @@ def image_of(folder: Path) -> str:
     except OSError:
         raise ToolError(f"There is no {folder / 'Dockerfile'}.") from None
     if not found:
-        raise ToolError(f"{folder / 'Dockerfile'} needs a line such as: # image: <account>/lnxdev-{folder.name}:1.0")
+        raise ToolError(f"{folder / 'Dockerfile'} needs a line such as: # image: <account>/{folder.name}-build:1.0")
     return found[1]
 
 
