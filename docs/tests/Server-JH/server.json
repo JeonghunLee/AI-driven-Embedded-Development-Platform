@@ -1,8 +1,8 @@
 {
   "server": "Server-JH",
   "former_names": "",
-  "version": "v0.23.0",
-  "updated": "2026-12-29 13:11",
+  "version": "v0.24.0 + 21 commits (2a6883e6)",
+  "updated": "2026-12-29 15:57",
   "system": [
     [
       "OS",
@@ -26,7 +26,7 @@
     ],
     [
       "Disk",
-      "1007 GiB, 913 GiB free"
+      "1007 GiB, 873 GiB free"
     ],
     [
       "GPU",
@@ -44,7 +44,7 @@
   "software": [
     [
       "Version of this software",
-      "v0.23.0"
+      "v0.24.0 + 21 commits (2a6883e6)"
     ],
     [
       "Tests from GitHub issues",
@@ -349,8 +349,8 @@
     [
       "Local LLM",
       "ollama",
-      "-",
-      "Does not work"
+      "0.40.26",
+      "Installed"
     ],
     [
       "Server",
@@ -379,60 +379,8 @@
   ],
   "local_llm": [
     [
-      "Ollama",
-      "Version 0.40.26, on this server"
-    ],
-    [
-      "Installed models",
-      "qwen2.5:3b, qwen3.5:4b"
-    ],
-    [
-      "Model",
-      "qwen3.5:4b"
-    ],
-    [
-      "Speed",
-      "57 tokens per second"
-    ],
-    [
-      "Time to load",
-      "10 s"
-    ],
-    [
-      "Context",
-      "8192 tokens"
-    ],
-    [
-      "Graphics card",
-      "NVIDIA GeForce RTX 2060, 6 GB"
-    ],
-    [
-      "NVIDIA driver",
-      "621.47"
-    ],
-    [
-      "CUDA of the driver",
-      "13.5, the newest that it can run"
-    ],
-    [
-      "CUDA in Ollama",
-      "12, 13: it brings its own, so no CUDA Toolkit is needed"
-    ],
-    [
-      "CUDA in use",
-      "12"
-    ],
-    [
-      "Compute capability",
-      "7.5, the generation of the graphics card"
-    ],
-    [
       "Uses the GPU",
-      "YES, all of the model is in the graphics card"
-    ],
-    [
-      "Checked",
-      "2026-12-29 12:39"
+      "Not checked yet: lnxdev-cli model --check"
     ]
   ],
   "interfaces": [
