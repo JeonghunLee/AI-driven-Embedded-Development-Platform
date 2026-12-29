@@ -1,0 +1,23 @@
+CT-BENCH-003, mock: PASS after 0.004 s, ended 2026-12-30 05:55:31
+What it checks: Time from power on to the first edge, in five starts
+Board: NoBoard
+Instruments: Power Supply, Saleae, Digilent, SCPI
+Fixture: FIXTURE-005
+
+--- Values ---
+D0_first_edge_fastest = 0.2
+D0_first_edge_slowest = 0.2
+
+--- What happened, in seconds since the start of the test ---
+    0.001 s  MockBench.connect() (0.0 ms)
+    0.002 s  MockBench.record({D0_first_edge: {max: 0.3}}) -> SaleaeCapture(seconds=0.5, digital={0: 601 entries [[0, 0], [0.2, 1], [0.2005, 0], ...]}, analog={}) (0.5 ms)
+    0.003 s  MockBench.record({D0_first_edge: {max: 0.3}}) -> SaleaeCapture(seconds=0.5, digital={0: 601 entries [[0, 0], [0.2, 1], [0.2005, 0], ...]}, analog={}) (0.6 ms)
+    0.003 s  MockBench.record({D0_first_edge: {max: 0.3}}) -> SaleaeCapture(seconds=0.5, digital={0: 601 entries [[0, 0], [0.2, 1], [0.2005, 0], ...]}, analog={}) (0.5 ms)
+    0.004 s  MockBench.record({D0_first_edge: {max: 0.3}}) -> SaleaeCapture(seconds=0.5, digital={0: 601 entries [[0, 0], [0.2, 1], [0.2005, 0], ...]}, analog={}) (0.5 ms)
+    0.004 s  MockBench.record({D0_first_edge: {max: 0.3}}) -> SaleaeCapture(seconds=0.5, digital={0: 601 entries [[0, 0], [0.2, 1], [0.2005, 0], ...]}, analog={}) (0.5 ms)
+    0.005 s  MockBench.outside({D0_edges: 600, D0_first_edge: 0.2, D0_hertz: 1000}, {D0_first_edge: {max: 0.3}}) -> [] (0.1 ms)
+    0.005 s  MockBench.outside({D0_edges: 600, D0_first_edge: 0.2, D0_hertz: 1000}, {D0_first_edge: {max: 0.3}}) -> [] (0.0 ms)
+    0.005 s  MockBench.outside({D0_edges: 600, D0_first_edge: 0.2, D0_hertz: 1000}, {D0_first_edge: {max: 0.3}}) -> [] (0.1 ms)
+    0.005 s  MockBench.outside({D0_edges: 600, D0_first_edge: 0.2, D0_hertz: 1000}, {D0_first_edge: {max: 0.3}}) -> [] (0.0 ms)
+    0.005 s  MockBench.outside({D0_edges: 600, D0_first_edge: 0.2, D0_hertz: 1000}, {D0_first_edge: {max: 0.3}}) -> [] (0.0 ms)
+    0.006 s  MockBench.disconnect() (0.0 ms)

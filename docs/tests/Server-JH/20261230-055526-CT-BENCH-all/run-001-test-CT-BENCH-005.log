@@ -1,0 +1,15 @@
+CT-BENCH-005, mock: PASS after 0.001 s, ended 2026-12-30 05:55:31
+What it checks: Values of other instruments, such as a multimeter
+Board: NoBoard
+Instruments: Power Supply, Saleae, Digilent, SCPI
+Fixture: FIXTURE-005
+
+--- Values ---
+dmm-1 = 1.8
+
+--- What happened, in seconds since the start of the test ---
+    0.001 s  MockBench.connect() (0.0 ms)
+    0.002 s  MockBench.cycle() -> [3.31, 0.12] (0.0 ms)
+    0.002 s  MockBench.measure_others() -> {dmm-1: 1.8} (0.4 ms)
+    0.002 s  MockBench.outside({dmm-1: 1.8}, {dmm-1: {min: 1.7, max: 1.9}}) -> [] (0.1 ms)
+    0.004 s  MockBench.disconnect() (0.0 ms)

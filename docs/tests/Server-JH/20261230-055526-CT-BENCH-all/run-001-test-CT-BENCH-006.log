@@ -1,0 +1,15 @@
+CT-BENCH-006, mock: PASS after 0.001 s, ended 2026-12-30 05:55:31
+What it checks: Drive inputs of the board with a Digilent, and check the levels that it answers
+Board: NoBoard
+Instruments: Power Supply, Saleae, Digilent, SCPI
+Fixture: FIXTURE-005
+
+--- Values ---
+DIO1 = 1
+
+--- What happened, in seconds since the start of the test ---
+    0.001 s  MockBench.connect() (0.0 ms)
+    0.002 s  MockBench.cycle() -> [3.31, 0.12] (0.0 ms)
+    0.002 s  MockBench.drive_and_read() -> {DIO1: 1} (0.3 ms)
+    0.002 s  MockBench.outside({DIO1: 1}, {DIO1: {min: 1, max: 1}}) -> [] (0.1 ms)
+    0.003 s  MockBench.disconnect() (0.0 ms)
