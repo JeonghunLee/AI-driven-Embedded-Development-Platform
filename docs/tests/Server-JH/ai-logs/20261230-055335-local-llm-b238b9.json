@@ -1,0 +1,16 @@
+{
+  "id": "20261230-055335-local-llm-b238b9",
+  "agent": "local-llm",
+  "model": "qwen3.5:4b",
+  "run_id": "20261230-055315-local-llm-0d27f7",
+  "started": "2026-12-30T05:53:35+09:00",
+  "seconds": 2.8,
+  "input_tokens": 1159,
+  "output_tokens": 91,
+  "who": "codex",
+  "result": "answered",
+  "what": "Analyze this test run. Answer in at most 8 lines: 1. which tests passed and failed, 2. each error or warning with its line of the log, 3. the most likely reason, or 'nothing unusual'. Use only what is",
+  "source": "~/workspace/result/BD-Sim-ESP32/20261230-054239-CI-ESP32-002/report.md, lines 1-40",
+  "server": "Server-JH",
+  "log": "20261230-055335-local-llm-b238b9.log"
+}

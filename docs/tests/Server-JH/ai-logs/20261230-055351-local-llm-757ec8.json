@@ -1,0 +1,16 @@
+{
+  "id": "20261230-055351-local-llm-757ec8",
+  "agent": "local-llm",
+  "model": "qwen3.5:4b",
+  "run_id": "20261230-055340-local-llm-c5e72b",
+  "started": "2026-12-30T05:53:51+09:00",
+  "seconds": 1.7,
+  "input_tokens": 404,
+  "output_tokens": 69,
+  "who": "codex",
+  "result": "answered",
+  "what": "Analyze this test run. Answer in at most 8 lines: 1. which tests passed and failed, 2. each error or warning with its line of the log, 3. the most likely reason, or 'nothing unusual'. Use only what is",
+  "source": "~/workspace/result/NoBoard/20261230-054251-PL-server-check/run-001-test-instruments.log, lines 1-3",
+  "server": "Server-JH",
+  "log": "20261230-055351-local-llm-757ec8.log"
+}

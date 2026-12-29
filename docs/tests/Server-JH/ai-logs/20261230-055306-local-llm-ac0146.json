@@ -1,0 +1,16 @@
+{
+  "id": "20261230-055306-local-llm-ac0146",
+  "agent": "local-llm",
+  "model": "qwen3.5:4b",
+  "run_id": "20261230-055258-local-llm-9ef1da",
+  "started": "2026-12-30T05:53:06+09:00",
+  "seconds": 2.0,
+  "input_tokens": 401,
+  "output_tokens": 79,
+  "who": "codex",
+  "result": "answered",
+  "what": "Analyze this test run. Answer in at most 8 lines: 1. which tests passed and failed, 2. each error or warning with its line of the log, 3. the most likely reason, or 'nothing unusual'. Use only what is",
+  "source": "~/workspace/result/BD-Sim-1/20261230-054101-PL-hello/run-001-log-uart.log, lines 1-8",
+  "server": "Server-JH",
+  "log": "20261230-055306-local-llm-ac0146.log"
+}
