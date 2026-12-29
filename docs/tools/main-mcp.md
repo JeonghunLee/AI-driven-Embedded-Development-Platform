@@ -307,17 +307,7 @@ The job always asks for its channels, never for a whole Sub MCP. The status of t
 | **`used`** | A job uses it; the `RUN_ID` is known | Waits in the [queue](queue-management.md#queue-of-the-main-mcp), with the predicted start |
 | **`missing`** | Its cable, board, or compiler is gone | [Gets an error at once](#errors-before-the-start) |
 
-!!! tip "New hardware: register it as a channel"
-    "New" is not a phase. A port that is only connected is no channel yet:
-
-    | Step | What happens |
-    |---|---|
-    | 1. Connect the cable | `get_usb_adapters` and `lnxdev-cli config` show it as `Connected, but new` |
-    | **2. Register it** | Add it to `devices.toml` as a board, or to the settings of an instrument, see [Channels](device-locks.md#channels) |
-    | 3. The Sub MCP takes it | **For a moment, nobody can use it**: its phase is `missing` until the Sub MCP has found it, usually about 1 second |
-    | 4. It is a channel | It has its name, and its phase is `idle` |
-
-    The same happens when you connect a cable again. A job that starts just then looks again for 5 seconds before it gets an error.
+"New" is not a phase, and `missing` is mostly a problem of the USB: see [New and Missing](#new-and-missing).
 
 **Status: what it means for a whole Sub MCP**
 
@@ -363,6 +353,63 @@ Channels: 17 in all: 13 idle, 4 used. CI 5 (1 used); UART 2 HIL (1 used), 3 MOCK
 ```
 
 Each part of a name is explained in [Rules for the Name of a Channel](ids-in-the-mcp.md#rules-for-the-name-of-a-channel), and which Sub MCP has which channels in [All Sub MCPs](sub-mcp.md#the-sub-mcps).
+
+#### New and Missing
+
+**New: hardware is registered as a channel. Missing: the hardware of a channel is gone.** Nobody can use it in both cases:
+
+```mermaid
+---
+config:
+  flowchart:
+    curve: step
+---
+flowchart LR
+    N["1. NEW <br/> connected, but <br/> not registered"] ==>|"register"| T["2. SUB MCP <br/> TAKES IT <br/> not usable yet"]
+    T ==>|"about 1 s"| I["3. CHANNEL <br/> idle or used"]
+    I ==>|"USB is gone"| M["4. MISSING <br/> with its reason"]
+    M -->|"USB is back"| T
+
+    classDef entry fill:#1c7ed633,stroke:#1c7ed6,stroke-width:2px
+    classDef focus fill:#f08c0066,stroke:#f08c00,stroke-width:4px,font-weight:bold
+    classDef wrong fill:#e0313133,stroke:#e03131,stroke-width:2px
+    classDef idle fill:#2f9e4433,stroke:#2f9e44,stroke-width:2px
+    class N entry
+    class T focus
+    class I idle
+    class M wrong
+```
+
+| | **New** | **Missing** |
+|---|---|---|
+| **What it is** | Connected, but not in the settings | In the settings, but its hardware is gone |
+| Is it a channel? | **Not yet**: no name, no phase | **Yes**: it keeps its name, with the phase `missing` |
+| Can a job use it? | No | No, it gets an [error at once](#errors-before-the-start) |
+| **Where you see it** | `lnxdev-cli config`: `Connected, but new`; `get_usb_adapters` | `- missing:` with its last place, `error` with the `reason`, and an `event` with the time |
+| **What to do** | Add it to `devices.toml`, or to the settings of an instrument, see [Channels](device-locks.md#channels) | Connect it again, see the causes below |
+| Then | The Sub MCP takes it for about a second, and it is `idle` | The same. Nothing has to be started again |
+
+!!! info "How the server knows it"
+    Linux notices at once when a USB device is connected or gone, and the [Monitor MCP](monitor.md#monitor-mcp) looks at this list each second.
+
+**Missing on the USB is the most frequent case.** The other channels go on:
+
+| When it is lost | What the Main MCP does |
+|---|---|
+| **Before a job** | Looks again for 5 seconds, because a reset takes a board away for a moment. Then: `error`, with the reason |
+| **During a job** | This run fails. With `repeat`, the next repetition tries again |
+| **When it is back** | The phase is `idle` again, and the event says `is back` with its place |
+
+| Usual cause | How you see it | What to do |
+|---|---|---|
+| **Cable or hub** | `lsusb` on the server does not show the device | Connect it directly, with another cable |
+| **Too little power** | It is lost when the board starts its radio or a motor | A hub with its own power supply |
+| **The server is a virtual machine or WSL** | It is gone after a restart, or after the board was connected again | Hand the USB device to it again, for WSL with `usbipd attach` |
+| **The firmware is the USB device**, such as on an ESP32-S3 | It is gone after a flash or a crash, or has another USB ID | Flash a firmware with USB again, through the UART |
+| Another port number | `ttyUSB0` has become `ttyUSB1` | Use the path in `/dev/serial/by-id/` in the settings: it stays the same |
+| Two devices with the same USB ID | The reason says `Set serial_number` | Write its serial number into the settings of the server |
+
+`sudo dmesg` on the server, or the tool `get_kernel_log`, tells the time of each disconnect. If several devices are lost at the same second, the cause is their hub or the computer, not a board.
 
 #### The Main MCP Knows Every Sub MCP
 
