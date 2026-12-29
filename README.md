@@ -41,6 +41,7 @@ The versions before. Only the files of `mcp/configs` are kept, because the pipel
 | [20261230-055533-CT-THERMAL-all](docs/tests/Server-JH/20261230-055533-CT-THERMAL-all.md) | Server-JH | CT-THERMAL-* | - | MOCK | **passed** | 0 of 1 |
 | [20261230-055533-CT-SPI-all](docs/tests/Server-JH/20261230-055533-CT-SPI-all.md) | Server-JH | CT-SPI-* | - | MOCK | **passed** | 0 of 1 |
 | [20261230-055533-CT-SOFTCORE-all](docs/tests/Server-JH/20261230-055533-CT-SOFTCORE-all.md) | Server-JH | CT-SOFTCORE-* | - | MOCK | **passed** | 0 of 1 |
+| [20261230-055526-CT-FIFO-all](docs/tests/Server-JH/20261230-055526-CT-FIFO-all.md) | Server-JH | CT-FIFO-* | - | MOCK | **passed** | 0 of 1 |
 | [20261230-055526-CT-ESP32-all](docs/tests/Server-JH/20261230-055526-CT-ESP32-all.md) | Server-JH | CT-ESP32-* | - | MOCK | **passed** | 0 of 1 |
 | [20261230-055526-CT-DIGILENT-all](docs/tests/Server-JH/20261230-055526-CT-DIGILENT-all.md) | Server-JH | CT-DIGILENT-* | - | MOCK | **passed** | 0 of 1 |
 | [20261230-055526-CT-BRIDGE-all](docs/tests/Server-JH/20261230-055526-CT-BRIDGE-all.md) | Server-JH | CT-BRIDGE-* | - | MOCK | **passed** | 0 of 1 |
@@ -133,6 +134,5 @@ The versions before. Only the files of `mcp/configs` are kept, because the pipel
 | [20261228-111213-PL-ESP32-Full](docs/tests/Server-JH/20261228-111213-PL-ESP32-Full.md) | Server-JH | - | PL-ESP32-Full | HIL BD-ESP32 | **passed** | 0 of 1 |
 | [20261228-102005-board-test](docs/tests/Server-JH/20261228-102005-board-test.md) | Server-JH | DV-ERC-003,DV-DRC-013,DV-DRC-014,DV-SIM-012 | - | MOCK | **passed** | 0 of 1 |
 | [20261228-101217-PL-ESP32-Full](docs/tests/Server-JH/20261228-101217-PL-ESP32-Full.md) | Server-JH | - | PL-ESP32-Full | HIL BD-ESP32 | **passed** | 0 of 1 |
-| [20261228-091426-board-test](docs/tests/Server-JH/20261228-091426-board-test.md) | Server-JH | CT-JTAG-* | - | HIL ft2232 | **passed** | 0 of 3 |
 
-The latest 100 of 522 reports. All are in `docs/tests`.
+The latest 100 of 523 reports. All are in `docs/tests`.
