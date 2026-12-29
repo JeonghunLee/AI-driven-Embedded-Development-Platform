@@ -1,0 +1,35 @@
+{
+  "run_id": "20261230-072659-PL-ESP32-Full",
+  "server": "Server-JH",
+  "test_id": "CT-ESP32-006",
+  "status": "PASS",
+  "mode": "hil",
+  "seconds": 1.788,
+  "category": "communication",
+  "fixture_id": "FIXTURE-020",
+  "ended": "2026-12-30T07:31:07+09:00",
+  "interfaces": [
+    "USB-UART"
+  ],
+  "equipments": [],
+  "tools": [
+    "Backtrace"
+  ],
+  "metrics": {},
+  "statistics": {},
+  "sub_tests": [
+    {
+      "name": "5 ms between two letters",
+      "status": "PASS"
+    },
+    {
+      "name": "30 ms between two letters",
+      "status": "PASS"
+    },
+    {
+      "name": "100 ms between two letters",
+      "status": "PASS"
+    }
+  ],
+  "log": "run-001-test-CT-ESP32-006.log"
+}
