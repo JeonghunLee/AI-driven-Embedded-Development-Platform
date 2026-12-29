@@ -251,7 +251,7 @@ Several instruments in one box: oscilloscope, logic analyzer, generators, and, d
     | **1** | **Adept Runtime**: USB connection to the device | **[Download Adept Runtime](https://digilent.com/reference/software/adept/runtime-previous-versions)** | **`digilent.adept.runtime_2.30.1_amd64.deb`** | `digilent.adept.runtime` |
     | **2** | **WaveForms**: the SDK that measures | **[Download WaveForms](https://digilent.com/reference/software/waveforms/waveforms-3/previous-versions)** | **`digilent.waveforms_3.25.1_amd64.deb`** | `digilent.waveforms` |
 
-    Leave both files in **Downloads**, and run the VS Code task [`Setup-2: Install Missing Tools`](../tool-installation.md#download-by-hand). With WSL, this is the folder Downloads of Windows. For another server, copy them there first:
+    Leave both files in **Downloads**, and run the VS Code task [`Remote Setup-2: Install Missing Tools`](../tool-installation.md#download-by-hand). With WSL, this is the folder Downloads of Windows. For another server, copy them there first:
 
     ```bash
     scp digilent.*.deb dev-server:Downloads/

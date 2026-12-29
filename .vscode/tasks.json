@@ -1,8 +1,8 @@
 {
-    // These tasks run on this computer. "Setup-1" and "Setup-2" install the server from here.
-    // The tasks of the server are in scripts/server_tasks.json: the installation puts them into ~/workspace on the server.
-    // "Setup: Install venv on this", "Setup-2: Install on Server", and the Mkdocs tasks also run on Windows. "Attach USB to WSL" is only for Windows.
-    // Run "Setup-1: Copy SSH Key" on your own PC, in a window without a remote connection.
+    // These tasks run on this computer. "Host Setup-1" and "Host Setup-2" install the server from here.
+    // The Remote Tasks, those of the server, are in scripts/server_tasks.json: the installation puts them into ~/workspace on the server.
+    // "Host Setup: Install venv on this", "Host Setup-2: Install on Server", and the Mkdocs tasks also run on Windows. "Attach USB to WSL" is only for Windows.
+    // Run "Host Setup-1: Copy SSH Key" on your own PC, in a window without a remote connection.
     "version": "2.0.0",
     "inputs": [
         {
@@ -14,7 +14,7 @@
     "tasks": [
         // ----- On this computer -----
         {
-            "label": "Setup-1: Copy SSH Key",
+            "label": "Host Setup-1: Copy SSH Key",
             "type": "process",
             "command": "bash",
             "args": ["scripts/copy_ssh_key.sh", "${input:server}"],
@@ -26,7 +26,7 @@
             "problemMatcher": []
         },
         {
-            "label": "Setup-2: Install on Server",
+            "label": "Host Setup-2: Install on Server",
             "type": "process",
             "command": "python3",
             "args": ["scripts/install_server.py", "${input:server}"],
@@ -35,7 +35,7 @@
             "problemMatcher": []
         },
         {
-            "label": "Setup: Install venv on this",
+            "label": "Host Setup: Install venv on this",
             "type": "shell",
             "command": "bash scripts/setup.sh",
             "windows": {
@@ -46,7 +46,7 @@
             "problemMatcher": []
         },
         {
-            "label": "Setup: Attach USB to WSL",
+            "label": "Host Setup: Attach USB to WSL",
             "type": "process",
             "command": "echo",
             "args": ["Only for Windows with WSL. A server with Linux sees its USB devices itself."],

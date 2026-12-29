@@ -19,7 +19,7 @@ ROOT = Path(__file__).resolve().parent.parent
 CONTENT = ("pyproject.toml", "LICENSE", "mcp", "target_projects", "target_tools", "target_dockers", "target_reference", "scripts/setup_workspace.sh", "scripts/setup_esp_idf.sh", "scripts/setup_docker.sh", "scripts/setup_pcb_tools.sh", "scripts/setup_wifi_sniffer.sh", "scripts/setup_linux_board.py", "scripts/setup_github_ssh.sh", "scripts/server_tasks.json", "scripts/server_settings.json", "scripts/server_launch.json", "scripts/server_extensions.json", "requirements-pcb.txt", "scripts/rename_ids.py", "scripts/lnxdev-main_mcp.service")
 NO_CONNECTION = "Give user@IP of the server, or its name in ~/.ssh/config. For WSL on this PC, the IP is 127.0.0.1."
 HOST = re.compile(r"[A-Za-z0-9_][\w.@-]*")  # ssh would read "-o..." as an option
-TOOLS = "$HOME/.local/bin/lnxdev-cli config --check --install"  # the same as the task "Setup-2: Install Missing Tools" of the server
+TOOLS = "$HOME/.local/bin/lnxdev-cli config --check --install"  # the same as the task "Remote Setup-2: Install Missing Tools" of the server
 UNPACK = "set -e; d=$(mktemp -d); trap 'rm -rf $d' EXIT; tar -xz -C $d; bash $d/scripts/setup_workspace.sh"
 
 

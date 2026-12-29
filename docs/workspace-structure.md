@@ -109,7 +109,7 @@ Each target has its own firmware or application, so each one is a project of its
     | 2 | The project | Move `project-main` to `target_projects/<name>`, and the files of its `patches/` to `target_projects/patch/<name>` |
     | 3 | Its settings | Set `target_projects`, `project`, and `target_tools` in `[folders]`, as [above](#folder-names) |
     | 4 | ESP-IDF, if it is in `mcp/tools` | Move `esp-idf` and `esp-idf-tools` to `target_tools`. Delete `esp-idf-tools/python_env`, and `idf.py`, `esptool`, `openocd-esp32`, `qemu-system-xtensa`, and `xtensa-esp32-elf-gdb` in `mcp/tools`: they have the old paths |
-    | 5 | The new files | `Setup-2: Install on Server`. It adds `esp32` and `target_tools/<PROJECT>.toml` |
+    | 5 | The new files | `Host Setup-2: Install on Server`. It adds `esp32` and `target_tools/<PROJECT>.toml` |
     | 6 | ESP-IDF again | `lnxdev-cli install esp-idf` makes what step 4 has deleted |
     | 7 | What is no tool, but was in `mcp/tools` until v0.21.0 | Nothing: step 5 moves `boards` to `target_reference`, and `wifisniffer` and `linux-arm64` to `target_projects` |
     | 8 | Labels on GitHub, if you use issues | Rename them once, see [Earlier Names](tools/github-issue-driven-workflow.md#labels) |
@@ -122,7 +122,7 @@ Each target has its own firmware or application, so each one is a project of its
 ??? note "Option 1: an own key of the server"
     It works without you, and reaches only this one repository.
 
-    1. Run the task `Setup Option: GitHub SSH Key` in VS Code on the Linux server, or the script. It asks for the Git name and email if they are missing, and shows a public key.
+    1. Run the task `Remote Setup Option: GitHub SSH Key` in VS Code Remote (Linux server), or the script. It asks for the Git name and email if they are missing, and shows a public key.
 
         ```bash
         bash ~/.local/share/lnxdev-mcp/setup/scripts/setup_github_ssh.sh ~/workspace/target_projects/my-esp32

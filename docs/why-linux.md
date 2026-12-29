@@ -82,14 +82,14 @@ WSL is Linux, but Windows still owns the hardware. **It is only a stand-in for t
 
     | Work | Way |
     |---|---|
-    | **Give a USB device to WSL** | Directly, with the task `Setup: Attach USB to WSL`. A real server does not need this step |
+    | **Give a USB device to WSL** | Directly, with the task `Host Setup: Attach USB to WSL`. A real server does not need this step |
     | Install, run tests, read results, copy files, connect the AI agent | **Only `ssh dev-server`**. Not `wsl.exe`, and no files through `/mnt/c` or `\\wsl$` |
 
 **All limits at a glance:**
 
 | Area | Limit of WSL | What to do |
 |---|---|---|
-| **USB** | A device must be given to WSL, again after each restart | `Setup: Attach USB to WSL` |
+| **USB** | A device must be given to WSL, again after each restart | `Host Setup: Attach USB to WSL` |
 |  | The connection can break, even while flashing | Attach it again, and flash again |
 |  | Slower than a direct connection | Compare speeds only on the same server |
 |  | No recording: `usbmon` is **not possible** | A computer with only Linux |
@@ -125,7 +125,7 @@ Details:
     Every transfer goes through `usbipd`. With an FT2232H, `CT-FTDI-008` reached about 300 KiB/s in WSL, and about 2000 KiB/s on Windows with another driver. Never compare the speed of different servers.
 
 !!! danger "USB devices are gone after a restart"
-    After a restart of the PC or of WSL, or when you unplug the cable, give the device to WSL again, with the task **`Setup: Attach USB to WSL`** or in PowerShell: `usbipd attach --wsl --busid <id>`. Until then, the tests do not find it. This looks like a broken cable.
+    After a restart of the PC or of WSL, or when you unplug the cable, give the device to WSL again, with the task **`Host Setup: Attach USB to WSL`** or in PowerShell: `usbipd attach --wsl --busid <id>`. Until then, the tests do not find it. This looks like a broken cable.
 
 !!! danger "Windows cannot use the device meanwhile"
     A device belongs to WSL **or** to Windows. Close programs such as WaveForms in Windows before you attach it.
@@ -178,7 +178,7 @@ On a computer with only Linux, you plug in the cable and nothing else. In WSL, e
 !!! danger "WSL: attach the device again after each restart"
     This needs no administrator. It is also needed after you unplug the cable. After a change to **another USB port**, share it there first.
 
-    Run the VS Code Task **`Setup: Attach USB to WSL`** in VS Code on the Host (your PC). It attaches every device that you have shared, one after another, and checks each one. If one fails, it stops there. For a single device, type:
+    Run the VS Code Task **`Host Setup: Attach USB to WSL`** in VS Code Host (your PC). It attaches every device that you have shared, one after another, and checks each one. If one fails, it stops there. For a single device, type:
 
     ```powershell
     usbipd attach --wsl --busid <id>
@@ -229,7 +229,7 @@ These are the same on every Linux:
     It ends with 0 even if a file is missing. The [tests](hardware/pcb-layout-drc.md#gerbv) read its messages instead.
 
 !!! danger "WaveForms does not install on a server without a desktop"
-    Two folders for a menu are missing. `Setup-2: Install Missing Tools` creates them first; see [Download the Digilent packages](tools/sub-mcp.md#download-the-digilent-packages).
+    Two folders for a menu are missing. `Remote Setup-2: Install Missing Tools` creates them first; see [Download the Digilent packages](tools/sub-mcp.md#download-the-digilent-packages).
 
 !!! danger "Some permissions end with a restart"
     Those for `perf` and `usbmon` are gone after a restart. The [checklist](tool-installation.md#permissions) then shows `NO PERMISSION`.
