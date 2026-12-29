@@ -63,7 +63,7 @@ flowchart LR
     | **Board, instruments, and project** | The job gets all of them, or it does not start |
     | **Told who uses it** | The answer names the job that uses it, so the reason is never a riddle |
 
-### What Is Reserved
+#### What Is Reserved
 
 A job reserves only what it needs, and only as long as it needs it:
 
@@ -88,7 +88,7 @@ Everywhere that two jobs could meet:
 
 A job that only tests does not reserve the project. A `CD_ID` alone does not either: it takes a [build that CI has kept](../pipeline/cd.md).
 
-### If It Is in Use
+#### If It Is in Use
 
 What happens then depends on who asks:
 
@@ -107,7 +107,7 @@ What a second job does while the first one runs:
 | Another board, but it builds in the same project | Refused, or waits with `--wait` |
 | Another board and another project | Both run at the same time |
 
-### Commands Come Last
+#### Commands Come Last
 
 !!! warning "Commands are not recommended"
     Use an **AI agent** or a **GitHub issue**. `lnxdev-cli run` is only for a quick try in a terminal and for `cron`.
@@ -132,7 +132,7 @@ The stopped run does not count in the statistics.
 
 `get_mcp_status` shows the running and the waiting commands as `CLI MCP`. It has no process of its own: the command itself does the work, so its output and ++ctrl+c++ stay in the terminal.
 
-### Commands That Do Not Ask
+#### Commands That Do Not Ask
 
 A command that starts with `lnxdev-` asks the Main MCP. `make` or `openocd` does not. Start it with [`lnxdev-cli use`](#use-from-a-terminal), then it does:
 
@@ -202,15 +202,13 @@ flowchart LR
 
 `profile_firmware` belongs to the Profiling MCP but runs on a board, so it needs the lock of the board.
 
-### Why Order Is Not Enough for a Board
+??? question "Why is a waiting line not enough for a board?"
+    A queue only puts **single calls** in order. To debug, an agent flashes the board, sets a breakpoint, and reads a register: three calls, with time to think in between. With only a queue, the flash of another agent could come between them, and the register would belong to other firmware. The lock keeps the board for the whole time.
 
-A queue only puts **single calls** in order. To debug, an agent flashes the board, sets a breakpoint, and reads a register: three calls, with time to think in between. With only a queue, the flash of another agent could come between them, and the register would belong to other firmware. The lock keeps the board for the whole time.
+??? question "What does the status `pipeline` mean?"
+    While a pipeline runs, its Sub MCPs show `pipeline`, so everyone sees that the board is in use and by which run. The status **shows** it; the lock behind it **prevents** that somebody else gets the board. A `lock_device` meanwhile fails at once and names the run.
 
-### The Status Pipeline
-
-While a pipeline runs, its Sub MCPs show `pipeline`, so everyone sees that the board is in use and by which run. The status **shows** it; the lock behind it **prevents** that somebody else gets the board. A `lock_device` meanwhile fails at once and names the run.
-
-Both are one entry in the Main MCP: it looks whether the status is `idle` and changes it in **one step**, so two jobs never get the same board. See [Who Gets a Device](queue-management.md#who-gets-a-device).
+    Both are one entry in the Main MCP: it looks whether the status is `idle` and changes it in **one step**, so two jobs never get the same board. See [Who Gets a Device](queue-management.md#who-gets-a-device).
 
 ## How a Device Is Given Out
 
@@ -243,7 +241,7 @@ flowchart LR
     | Waiting line | First come, first served |
     | Released | Also after a failure, and when the connection ends |
 
-### Who Locks
+#### Who Locks
 
 <br/>
 
@@ -262,7 +260,7 @@ A pipeline locks its **instruments** itself in all three cases: with the command
 !!! tip "Keep the board after a failure"
     A virtual board stops when its lock is released. To debug it afterwards, call `lock_device` before or during the delegated work: the agent then keeps the lock.
 
-### Lock Rules
+#### Lock Rules
 
 <br/>
 
@@ -296,7 +294,7 @@ A pipeline locks its **instruments** itself in all three cases: with the command
 !!! info "The names are examples"
     Name your boards `BD-<name>`, for example after the processor. The name may contain letters, digits, `.`, `_`, and `-`, and can be used only once on a server. Everything that belongs to a board has the same name, see [Environment Verification](../environment-verification.md).
 
-### Where the Settings Are
+#### Where the Settings Are
 
 All of them are on the server in `~/workspace/mcp/configs/`. The [installation](../linux-server-setup.md#install-from-the-repository) has created the files:
 
@@ -310,7 +308,7 @@ All of them are on the server in `~/workspace/mcp/configs/`. The [installation](
 !!! warning "Keep the real files private"
     They describe internal equipment, so do not commit them. An update of the server never changes them. Set `LNXDEV_MCP_CONFIG` to use another path.
 
-### Step 1: See What Is Connected
+#### Step 1: See What Is Connected
 
 Connect the devices, and ask the server. This only looks and writes nothing:
 
@@ -323,7 +321,7 @@ lsusb                            # vendor:product of each USB device, for usb_id
 !!! tip "Use the name in `/dev/serial/by-id/`"
     `/dev/ttyUSB0` can become `/dev/ttyUSB1` after a restart or when another cable is connected. Then the server talks to the **wrong board**. The long name belongs to the adapter and stays.
 
-### Step 2: Write the Entries
+#### Step 2: Write the Entries
 
 Take the way that fits your server:
 
@@ -436,7 +434,7 @@ None of them changes an entry that exists. An example also adds its pipeline in 
     target = "qemu-mps2-an385"
     ```
 
-### Step 3: Check
+#### Step 3: Check
 
 ```bash
 lnxdev-cli config --check            # read the list: is each board and instrument connected?
@@ -456,7 +454,7 @@ Changes apply to the next call; nothing has to be restarted. An agent sees the s
 !!! warning "A setting with a wrong name is ignored"
     `serail = "/dev/ttyUSB0"` gives **no error**: the board then simply has no UART. If something is missing in `get_devices`, compare the names with the tables below.
 
-### Settings of a Board
+#### Settings of a Board
 
 All are optional. Write only what is really connected:
 
@@ -478,7 +476,7 @@ All are optional. Write only what is really connected:
 | `drive` | `{ DIO0 = [0, 1] }` | Levels that a Digilent gives to pins of the board, one after another |
 | `target` | `"qemu-mps2-an385"`, `"qemu-esp32"`, `"qemu-arm64-linux"` | A virtual board. It has its own UART and GDB |
 
-### Settings of an Instrument
+#### Settings of an Instrument
 
 An instrument is `[equipment.<name>]` in the file of its kind:
 

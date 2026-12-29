@@ -22,7 +22,7 @@ WRONG_LETTERS = {  # what begins with PL- is a pipeline, and with BD- a board
 }
 BOX_LINES = 12  # of a box that is always open
 ROW_NODES = 6  # of a picture in one straight row
-MENU_ENTRIES = 20  # headings of the levels 2 and 3 on one page
+MENU_ENTRIES = 15  # headings of the levels 2 and 3 on one page
 MENU_NAMES = {"Install Tools": "Tool Installation", "Debug in VS Code": "VS Code Debugging", "Pipeline": "Pipeline Runner", "Workspace": "Environment Verification", "Profiling": "Profilers", "Install and Connect": "Linux Server Setup"}  # or in small letters
 
 

@@ -77,7 +77,7 @@ The name of the label is the [term](../id-structure.md) that is used everywhere 
 | <span class="nowrap">`mode:`</span> | `mode:mock` without hardware, `mode:hil` with real hardware. `mode:hil` needs `hil = true` in `[issues]` | `mock` |
 | <span class="nowrap">`repeat:`</span> | `repeat:10`: number of runs, up to `most_repeats` in `[issues]` | `repeat` in `[issues]`; for a bug or a patch, as often as before |
 | <span class="nowrap">`interval:`</span> | `interval:5`: seconds between two runs, up to 60 | `sec_run_interval` of the pipeline, else no pause |
-| <span class="nowrap">`server:`</span> | `server:Server-JH`: only [this server](../tests/all-servers.md) takes the issue | The first server that sees it takes it |
+| <span class="nowrap">`server:`</span> | `server:Server-JH`: only [this server](../tests/all-servers.md) takes the issue | The first server that sees it takes it, see [Choose the Server](github-issue-driven-workflow.md#choose-the-server) |
 
 ## State
 

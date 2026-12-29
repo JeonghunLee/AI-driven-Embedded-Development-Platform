@@ -184,7 +184,7 @@ flowchart TB
 | Two tests have the same CT_ID, or the numbers do not match | No test starts, and the message names the test |
 | Somebody else uses the instrument | The run does not start; `--wait <seconds>` waits for it |
 
-### Structure of a Fixture
+#### Structure of a Fixture
 
 Each file in `fixtures/` has three parts:
 
@@ -217,7 +217,7 @@ The function of `FIXTURE-001` gives the UART to the logic analyzer, so the analy
     --8<-- "mcp/pytest/test_cases/test_fixture_001_uart_timing.py"
     ```
 
-### The Largest Fixture
+#### The Largest Fixture
 
 `FIXTURE-010` connects four interfaces and three instruments for one test, `CT-SYSTEM-001`:
 
@@ -316,7 +316,7 @@ with connected(tcpdump, perf, network):
 | Belongs to one CT_ID, and also works when it is repeated or started from an issue | Belongs to one step |
 | Written once in the fixture | One word before any command |
 
-### Ready Today
+#### Ready Today
 
 <br/>
 

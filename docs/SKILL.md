@@ -51,7 +51,7 @@ Content…
 
 **On this page**, the menu on the right, must be visible as a whole on one screen, without scrolling. It is the summary of the page:
 
-- **At most 20 entries**, better about ten: `##` and `###` together; `scripts/check_docs.py` counts them. `####` is for details: links reach it, but the menu does not show it.
+- **At most 15 entries**, better about ten: `##` and `###` together; `scripts/check_docs.py` counts them. `####` is for details: links reach it, but the menu does not show it.
 - **In levels:** `##` is a step or a topic, in the order in which the reader needs it; `###` is a part of it. A single `###` below a `##` is not needed.
 - **Short titles:** one to four words, such as `## Install`, `### Permissions`.
 - **Too long?** Things of the same kind become tabs (`===`), details a closed box (`???`), and a topic of its own a new page.

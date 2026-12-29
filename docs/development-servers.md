@@ -25,7 +25,7 @@ flowchart LR
 !!! info "How to read the picture"
     | In the picture | Meaning |
     |---|---|
-    | **Server** | Knows only its own boards. Servers do not talk to each other |
+    | **Server** | Servers do not talk to each other |
     | DB Branch | Each server writes its results onto a branch of its own, so two servers never disturb each other |
     | All Servers | This site collects all of them |
 

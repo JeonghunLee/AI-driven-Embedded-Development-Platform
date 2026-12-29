@@ -77,7 +77,7 @@ Not every part is needed, but one step alone is not a pipeline: the runner refus
 | **One test, also many times** | [Board test](../pytest-framework.md) of the Target Board MCP | `run_test("CT-UART-001", repeat=100)` |
 | **Only a build** | A [`CI_ID`](../pipeline/ci.md#define-a-ci_id), with the [Build MCP](sub-mcp.md#build-mcp) | `build_project("CI-HELLO-001")` |
 
-### Why Use a Pipeline
+#### Why Use a Pipeline
 
 Most work on a board is the same few steps, again and again. With single MCP tools the AI agent decides before **every step**; with a pipeline it decides **once**.
 
@@ -153,7 +153,7 @@ flowchart TB
 !!! tip "When not to use one"
     For a **single new question**, such as reading one register after a crash, use the MCP tools. If you repeat the same steps, make a pipeline of them.
 
-### Role of the AI Agent
+#### Role of the AI Agent
 
 An AI agent works in two ways, and chooses one for each task:
 
@@ -266,7 +266,7 @@ step hot-spots --profile 3
 | `test_groups` | No | Your own names for several CT_IDs, for example `smoke = ["CT-UART-001", "CT-USB-*"]` for `--test-id smoke` |
 | `uses_hil` | No | Instruments that a CT_ID or a group uses, locked only with `--fixture-mode hil`, for example `"CT-FTDI-*" = ["ft2232"]` |
 
-### Reports
+#### Reports
 
 The report goes to these places after a run. A report that fails never changes the result.
 
@@ -315,7 +315,7 @@ A step has a name and does one thing. A name can tell its stage, such as `build.
 
 Scripts know the folders of `server.toml` as variables, such as `$PROJECT_DIR` and `$MCP_DIR`, and also `$DEVICE`, `$FIRMWARE`, `$RUN_DIR` (the folder of the job), and `$RUN_PREFIX`, with which each file of this repetition starts, for example `"$RUN_PREFIX-log-server.txt"`.
 
-### CT_IDs in a Pipeline
+#### CT_IDs in a Pipeline
 
 **One pipeline can run many CT_IDs**, in the order that you choose. A step runs one CT_ID, several with commas, or a group. A DV_ID works in the same way:
 
@@ -452,7 +452,7 @@ step echo --pause 5 --send "#" --expect "#"      # starts 5 seconds after boot h
 !!! tip "Pause or text?"
     When the board prints something, wait for it with `--expect`: that is as fast as the board and never too short. Use a pause only when there is nothing to wait for.
 
-### Steps in devices.toml
+#### Steps in devices.toml
 
 The older format, with all steps in `[pipelines.PL-<name>]` of `devices.toml`, still works. The examples in the rest of this page use it.
 
@@ -503,7 +503,7 @@ A `command`, `uart_command`, `ssh_command`, or `power` step can also check numbe
 
 Pipelines differ in what is connected to the board. Describe it once in `devices.toml`; the pipelines then use it.
 
-### Test Interface
+#### Test Interface
 
 <br/>
 
@@ -532,7 +532,7 @@ link = { ssh_command = ["ethtool", "eth0"], expect = "Link detected: yes" }
 !!! warning "SSH keys"
     The login must work without a password and without a question. Log in once by hand as the account that runs the pipeline, so that the key of the board is known. Set the port and the key in `~/.ssh/config`.
 
-### Test Equipment
+#### Test Equipment
 
 <br/>
 

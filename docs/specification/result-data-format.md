@@ -4,7 +4,7 @@
 
 !!! abstract "Result Data Format"
     What a job writes into `result/`, for programs that read it. People read `report.md` or the [result pages](../tests/index.md).
-    [System Specification](overview.md) · [ID Structure](../id-structure.md) · [Folder of a Job](../tools/main-mcp.md#folder-of-a-job) · [CLI Commands](cli-commands.md)
+    [System Specification](overview.md) · [ID Structure](../id-structure.md) · [Folder of a Job](#folder-of-a-job) · [CLI Commands](cli-commands.md)
 
 ```mermaid
 flowchart LR
@@ -29,6 +29,18 @@ flowchart LR
     | **`run-001-*`** | The other files of this run, see [Names of the Files](#names-of-the-files) |
 
     The checks of a design are in `result/<BOARD_ID>/hw/<HW_ID>/<RUN_ID>/`, with the same files.
+
+## Folder of a Job
+
+<br/>
+
+--8<-- "README.md:result-folder"
+
+??? question "Which forms are there for people?"
+    --8<-- "README.md:result-forms"
+
+!!! warning "What is never published"
+    --8<-- "README.md:result-safety"
 
 ## Report of a Job
 

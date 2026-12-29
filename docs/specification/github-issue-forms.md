@@ -3,7 +3,7 @@
 <br/>
 
 !!! abstract "GitHub Issue Forms"
-    The exact fields of the five forms, and the labels that they become. The server decides by the **labels**. Without labels, it reads the form itself, but only in a request of the owner of the repository.
+    The exact fields of the five forms, and the labels that they become.
     [GitHub Issue-driven Workflow](../tools/github-issue-driven-workflow.md) explains how to use them. [System Specification](overview.md)
 
 ```mermaid

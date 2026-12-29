@@ -26,7 +26,7 @@ The **AI-driven Embedded Development Platform** is a Linux server that gives AI 
 ??? note "The earlier name"
     Until v0.18.0 this project was called *MCP-based Linux Development Server*. Links to its repository, its files, and its releases still work. Links to a single issue and to the old site do not: put the new name into the address.
 
-### First: AI-driven-CI-CT
+#### First: AI-driven-CI-CT
 
 <br/>
 
@@ -49,7 +49,7 @@ flowchart LR
 
 It tells **whether** a test passes. Two needs were left open: many agents that share the same boards, and the search for the **cause** of a failure.
 
-### The Upgrade: This Project
+#### The Upgrade: This Project
 
 <br/>
 
@@ -145,7 +145,7 @@ flowchart LR
 !!! note "Current state"
     Real boards support locks, UART, and SSH, and with [OpenOCD](tools/serial-and-gdb.md#openocd) also flash, reset, registers, GDB, and the crash dump of a Cortex-M. An ESP32 [without a debug probe](tools/esp32.md#an-esp32-s3-without-a-debug-probe) is flashed and reset through its UART. With a [real ESP32](tools/esp32.md#status), flash, reset, registers, a breakpoint with GDB, and firmware profiling passed. The crash dump was not tried with a real Cortex-M yet.
 
-### More Than a Self-Hosted Runner
+#### More Than a Self-Hosted Runner
 
 <br/>
 
@@ -160,7 +160,7 @@ A self-hosted runner of GitHub Actions runs fixed steps on a computer with board
 | Linux tools | What the workflow has written down | `perf`, Valgrind, `strace`, GDB, `tcpdump`, `/proc`, see [Test Tools](test-framework/test-tools.md) and [Profilers](test-framework/profilers.md) |
 | Boards | One job for each runner | Several agents and commands share them with [locks](tools/device-locks.md) |
 
-### Where to Start
+#### Where to Start
 
 <br/>
 

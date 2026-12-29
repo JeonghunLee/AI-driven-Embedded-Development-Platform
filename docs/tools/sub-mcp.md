@@ -102,7 +102,7 @@ flowchart LR
 !!! info "The CLI MCP is the Sub MCP of the commands"
     `lnxdev-cli run` goes through it to the Main MCP. So the Main MCP knows every job, also from a terminal, and an agent or a GitHub issue [comes first](device-locks.md#commands-come-last).
 
-### Why Use Sub MCPs
+#### Why Use Sub MCPs
 
 <br/>
 
@@ -114,7 +114,7 @@ flowchart LR
 | Clear results | The agent gets a short answer instead of the raw output of a tool |
 | Easy to extend | A new board or instrument belongs to one area and does not change the others |
 
-### Available Now
+#### Available Now
 
 <br/>
 
@@ -137,13 +137,13 @@ The [GitHub MCP](github-mcp.md) is not in this table, because it is no Sub MCP: 
     The **Build MCP**, the **Profiling MCP**, the **Local LLM MCP**, and the **Target Board MCPs** and **Equipment MCPs**, one for each reserved board or instrument, are processes of their own, which the Main MCP starts. Each one starts with its first job. The process of a board also does its debug and firmware profiling jobs.
     The Debug MCP has no process of its own, because only one process can hold the connection to a board. The CLI MCP has none either: the command itself does the work. The Patch MCP only reads and writes records, so it needs none.
 
-### Status
+#### Status
 
 The [Main MCP must know the status of every Sub MCP](main-mcp.md#the-main-mcp-knows-every-sub-mcp). `get_mcp_status` shows it, see [MCP Overview](overview.md#list-of-mcp-tools):
 
 --8<-- "README.md:sub-mcp-status"
 
-### Rules
+#### Rules
 
 --8<-- "README.md:sub-mcp-tools"
 

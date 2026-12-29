@@ -65,7 +65,7 @@ flowchart LR
 !!! info "What works today"
     The two queues and the Local LLM MCP, a process of its own, work as in the picture: every text that the model reads or writes goes through them. The pipelines, commits, and logs of a job are still started by the server that the agent is connected to.
 
-### Why Use It
+#### Why Use It
 
 <br/>
 
@@ -79,7 +79,7 @@ flowchart LR
 !!! warning "Its answers can be wrong"
     A small model makes more mistakes. The AI agent checks important facts and finds the root cause itself.
 
-### Division of Work
+#### Division of Work
 
 <br/>
 
@@ -100,7 +100,7 @@ flowchart LR
 !!! note "The model never chooses a command"
     Programs run the pipeline, Git, and the log collection. The model writes only texts, such as summaries and commit messages, so a wrong answer cannot start a wrong command.
 
-### Place in the System
+#### Place in the System
 
 The local LLM has the same **two ways** to the tools as an AI agent, and no third one:
 
@@ -143,7 +143,7 @@ The local LLM is not an MCP server. It is the Sub Agent of the AI agents, and th
     output_dir = "~/workspace/result/*/drafts"
     ```
 
-### Settings
+#### Settings
 
 <br/>
 
@@ -162,7 +162,7 @@ The local LLM is not an MCP server. It is the Sub Agent of the AI agents, and th
 !!! tip "Change the model at any time"
     Edit the file. The next call uses the new settings, without a restart.
 
-### Check Local LLM
+#### Check Local LLM
 
 One command checks everything: does Ollama answer, is the model there, how fast is it, and **does the graphics card (GPU) calculate it**?
 
@@ -302,7 +302,7 @@ Three models had the same four tasks of this server: one summary of errors, and 
 !!! warning "None of them counts well"
     All three gave wrong counts in the summary. Use the numbers in `report.md`, which a program has counted. Four tasks are a small sample: with other hardware or texts, compare again.
 
-### Ollama on Windows, Server in WSL
+#### Ollama on Windows, Server in WSL
 
 By default, WSL cannot reach an Ollama that listens on `127.0.0.1` of Windows. On Windows 11, let both share one network:
 
@@ -382,7 +382,7 @@ flowchart LR
 !!! example "Prompt"
     Let the local LLM list every warning and error in /home/me/logs/build.log, then check the important ones yourself.
 
-### Behavior and Limits
+#### Behavior and Limits
 
 <br/>
 
@@ -444,7 +444,7 @@ flowchart LR
 
 <br/>
 
-### Queue
+#### Queue
 
 All AI agents share one queue. Its order is the setting [`queue`](#settings).
 
@@ -458,7 +458,7 @@ All AI agents share one queue. Its order is the setting [`queue`](#settings).
 
 Pipelines do not wait for the model. They wait only while another job uses the same [device](device-locks.md#who-locks); the texts that the model writes wait in the queue.
 
-### Reports
+#### Reports
 
 `get_local_llm_report` returns the request and every result with its time. The logs in it are unchanged, but only the last 4000 characters of each.
 

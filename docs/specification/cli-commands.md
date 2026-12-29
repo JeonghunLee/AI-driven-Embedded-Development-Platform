@@ -57,7 +57,7 @@ You ask the AI agent, and it calls the tool. A [GitHub issue](../tools/github-is
 ??? question "Why one command?"
     Every command goes the same way: `lnxdev-cli`, the [CLI MCP](../tools/device-locks.md#commands-come-last), the Main MCP. So there is one lock, one place in the line, and one message if something is in use.
 
-### If Something Is in Use
+#### If Something Is in Use
 
 The command ends with the exit code `2`, and tells who has it:
 
@@ -73,7 +73,7 @@ IN USE BY ANOTHER JOB: nothing more was started
 
 With `--wait`, it says why it waits, and again if the reason changes.
 
-### Old Names
+#### Old Names
 
 They still work, but a later release removes them. Each one tells its new name:
 
@@ -85,7 +85,7 @@ They still work, but a later release removes them. Each one tells its new name:
 | `bash scripts/setup_esp_idf.sh`, `setup_pcb_tools.sh` | `lnxdev-cli install esp-idf`, `lnxdev-cli install copper libraries` |
 | `systemctl --user` and `journalctl` for `lnxdev-main_mcp` | `lnxdev-cli server state`, `restart`, `log` |
 
-### Started by the Server or the Agent
+#### Started by the Server or the Agent
 
 You do not type them:
 

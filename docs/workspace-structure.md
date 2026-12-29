@@ -114,7 +114,7 @@ Each target has its own firmware or application, so each one is a project of its
     | 7 | What is no tool, but was in `mcp/tools` until v0.21.0 | Nothing: step 5 moves `boards` to `target_reference`, and `wifisniffer` and `linux-arm64` to `target_projects` |
     | 8 | Labels on GitHub, if you use issues | Rename them once, see [Earlier Names](tools/issue-labels.md#earlier-names) |
 
-### Server to GitHub
+#### Server to GitHub
 
 `git push` on the server goes from the server to GitHub, and needs an SSH key. Choose one for each project:
 
@@ -241,7 +241,7 @@ The repository has the **same folders** as `~/workspace` on the server, and the 
 | **`target_dockers/`** | `esp32`, `arm`, and `host` | A copy, and the [Dockerfile](toolchains.md#build-in-docker) of your projects |
 | **`target_tools/`** | `hello.toml` and `esp32.toml` | A copy, and the cross compilers |
 | **`target_reference/`** | A list | The reference boards, after `lnxdev-cli install boards` |
-| `mcp/configs/` | Defaults, which work with a virtual board | `devices.toml` with your boards, `pytest.test_equipments.<name>.toml` with your instruments, `server.toml` with the settings of the server |
+| `mcp/configs/` | Defaults, which work with a virtual board | Your own [settings files](specification/configuration.md#settings-files) |
 | `mcp/pipeline_runner/`, `mcp/pytest/` | What all servers can use | A copy, and your own files |
 | `mcp/tools/` | A list | The programs |
 | `mcp/main_mcp/`, `mcp/sub_mcp/` | The source | Files of the running MCPs |
@@ -253,7 +253,7 @@ The repository has the **same folders** as `~/workspace` on the server, and the 
 !!! note "Two kinds of tests"
     `mcp/pytest/` tests your **boards** and runs in pipelines on the server. `mcp/unittest/` tests the **MCPs** and runs only here, before an installation.
 
-### Example Settings
+#### Example Settings
 
 The repository has complete settings for typical servers, so a new server does not start with empty files. The installation copies them to `mcp/configs/examples/`.
 
@@ -366,7 +366,7 @@ The log of its Target Board MCP is in `mcp/sub_mcp/boards/BD-<name>/`.
 !!! note "Not automatic yet"
     Programs directly in `mcp/tools/` are found. For a [cross compiler](toolchains.md#add-your-own) of your own, write its path into `target_tools/<PROJECT>.toml`. OpenOCD starts by itself for a board with `openocd` in `devices.toml`.
 
-### Take Turns
+#### Take Turns
 
 <br/>
 
@@ -385,7 +385,7 @@ The log of its Target Board MCP is in `mcp/sub_mcp/boards/BD-<name>/`.
 !!! tip "Why a separate server folder"
     An agent can change the source without breaking the server that it is using.
 
-### Development Environment
+#### Development Environment
 
 --8<-- "README.md:environment"
 
@@ -412,7 +412,7 @@ flowchart LR
     |---|---|
     | **One name** | The command that you type, the process that you see, and the page that explains it have the same name |
 
-### What a Process Name Tells You
+#### What a Process Name Tells You
 
 A process name has up to three parts, for example `lnxdev-sub_mcp_boards BD-<name>`:
 
@@ -432,7 +432,7 @@ There are two groups:
 !!! tip "One name for one program"
     The command and the process have the same name. **Select a process name in the tables to open its page.**
 
-### Sub MCPs
+#### Sub MCPs
 
 The Main MCP starts them, so you never type their names. The part after `sub_mcp_` is the folder of the source.
 
