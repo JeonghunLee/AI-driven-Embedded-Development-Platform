@@ -53,6 +53,7 @@
 | [Pipelines](../tools/pipeline-runner.md), also repeated | Works | **Real** ESP32: the six pipelines of `BD-ESP32`, and `PL-ESP32-S3` with the **real** ESP32-S3; also CI, CD, and CT only with IDs |
 | Several projects in [`target_projects`](../workspace-structure.md), and the cross compilers in `target_tools` | Works | **Real** server: all pipelines without a board, and those of the **real** ESP32, with `hello` and `esp32` |
 | [VS Code Debugging](../vs-code-debugging.md): a test, the virtual board, and an ESP32 | Works | The debug programs of the extensions on the server, with **BD-ESP32** as well. Started by a program, not by a click in the window |
+| **Issues, two agents, and a command at the same time** | Works | **Real** boards, 2026-12-30: 9 issues ([#167](https://github.com/JeonghunLee/AI-driven-Embedded-Development-Platform/issues/167) to [#175](https://github.com/JeonghunLee/AI-driven-Embedded-Development-Platform/issues/175)), 7 jobs of agents, and one command. Two issues with a wrong `BOARD_ID` were refused with the reason, all others passed |
 | CT Request on GitHub | Works | A real issue, [#103](https://github.com/JeonghunLee/AI-driven-Embedded-Development-Platform/issues/103), with `mock` |
 | Request on GitHub **without labels**: the server [reads the form itself](../tools/github-issue-driven-workflow.md#labels) | Works | **Real** issues, [#145](https://github.com/JeonghunLee/AI-driven-Embedded-Development-Platform/issues/145) and [#146](https://github.com/JeonghunLee/AI-driven-Embedded-Development-Platform/issues/146), made while the workflow that adds the labels was off |
 | **PL Request on GitHub** | Works | A real issue, [#104](https://github.com/JeonghunLee/AI-driven-Embedded-Development-Platform/issues/104), with the **real** ESP32: CI, CD, and CT |
@@ -133,6 +134,7 @@ What the complete test on 2026-12-30 has found: a new installation through SSH, 
 | `lnxdev-cli list` took 7 seconds | It read the USB and the settings again for each test | 2.6 seconds |
 | A new installation left a link to the old `devices.toml` | The workspace behind it was gone | It is removed |
 | `PL-ESP32-Crash` failed in the new workspace | The names of the functions come from the firmware, which was not built yet | No defect: [build first](../linux-server-setup.md#install-again) |
+| The queue showed `channels none` for a test of an issue on `NoBoard` | The issue told only its name while it waited | It tells all its channels |
 | GitHub issues got no answer after the new installation | `github-mcp-server` is in the workspace, and was missing | [Install it again](../linux-server-setup.md#install-again) |
 
 ## Tools of the Server

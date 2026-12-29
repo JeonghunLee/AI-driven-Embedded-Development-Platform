@@ -485,7 +485,7 @@ def repeat_pipeline(config: IssuesConfig, pipeline: PipelineConfig, count: int, 
             time.sleep(interval)
         if pipeline.device:
             lock_for(pipeline.device, AGENT, f"issue #{number}", LOCK_SECONDS)  # extends the lock
-        run_id = when_free(lambda: pipeline_runs.start(pipeline, results), WAIT_SECONDS, lambda _: tell_waiting(config, number, resources_of(pipeline)))
+        run_id = when_free(lambda: pipeline_runs.start(pipeline, results), WAIT_SECONDS, lambda _: tell_waiting(config, number, resources_of(pipeline)), needs=() if pipeline.device else resources_of(pipeline))  # a board is already reserved for this issue
         tell_started(config, number)
         locks.progress(f"issue/{number}", run_id)  # get_job_status shows which RUN_ID belongs to the issue
         told = None
