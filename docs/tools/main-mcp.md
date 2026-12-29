@@ -80,10 +80,12 @@ What works today:
 | **[Docker MCP](docker-mcp.md)** | Reports whether Docker runs, who builds in it, and the options when it stops |
 | **[CLI MCP](device-locks.md#commands-come-last)** | Commands in a terminal come last, and stop when an agent or an issue needs their device |
 
-!!! abstract "Status, waiting line, and queue"
+!!! abstract "Status, channel, phase, and queue"
     | Term | Meaning |
     |---|---|
-    | **Status** | Who uses a device now: `idle`, `used`, `busy`, or `error` |
+    | **[Status](#status-channel-and-phase)** | The state of a Sub MCP: `idle`, `used`, `busy`, or `error` |
+    | **[Channel](#status-channel-and-phase)** | One thing that only one job can use, such as a UART, a JTAG, or a `CI_ID` |
+    | **[Phase](#status-channel-and-phase)** | The state of a channel: `idle`, `used`, `missing`, or `new` |
     | **Waiting line** | The [queue of the Main MCP](queue-management.md#queue-of-the-main-mcp): one line for all jobs that wait for a channel, each with its `RUN_ID`, its IDs, its channels, and its predicted start |
     | **Queue of the local LLM** | Texts for the model, one after another, see [Queue of the Local LLM](queue-management.md#queue-of-the-local-llm) |
 
@@ -249,6 +251,80 @@ The report names the errors. `get_job_log` shows everything that was stored, als
     | Find a missing cable or tool | It looks like an error of the firmware |
 
     So every job must register at the Main MCP **before** it touches a device, also a command in a terminal: `lnxdev-cli use`.
+
+#### Status, Channel, and Phase
+
+**With these three words the Main MCP knows what is free, and who may start.** The Sub MCPs report them; the Main MCP keeps all of them in one place and counts them:
+
+--8<-- "docs/tools/sub-mcp.md:three-words"
+
+```mermaid
+---
+config:
+  layout: elk
+  flowchart:
+    curve: step
+---
+flowchart LR
+    J["JOB <br/> names its channels"] --> M["MAIN MCP <br/> looks at the phase <br/> of each channel"]
+    M ==>|"all idle"| R["STARTS <br/> phase: used <br/> status: used or busy"]
+    M -->|"one used"| W["WAITS <br/> in the queue"]
+    M -->|"one missing"| E["ERROR <br/> not started"]
+    R ==>|"job ends"| F["FREE AGAIN <br/> phase: idle <br/> status: idle"]
+
+    classDef entry fill:#1c7ed633,stroke:#1c7ed6,stroke-width:2px
+    classDef focus fill:#f08c0066,stroke:#f08c00,stroke-width:4px,font-weight:bold
+    classDef used fill:#e6498033,stroke:#e64980,stroke-width:2px
+    classDef wrong fill:#e0313133,stroke:#e03131,stroke-width:2px
+    classDef idle fill:#2f9e4433,stroke:#2f9e44,stroke-width:2px
+    class J entry
+    class M focus
+    class R,W used
+    class E wrong
+    class F idle
+```
+
+The job always asks for its channels, never for a whole Sub MCP. The status of the Sub MCP follows from the phases of its channels.
+
+**A channel is a name, and its phase is its state now.** The Main MCP always keeps both together, such as:
+
+| Channel (name) | Phase (state) | Sub MCP | Its status |
+|---|---|---|---|
+| `IF-TA-UART-ESP32-0403:6010-B` | **`used`** | Target Board MCP `BD-ESP32` | `busy` |
+| `IF-TA-JTAG-ESP32-0403:6010-A` | **`used`** | Target Board MCP `BD-ESP32` | `busy` |
+| `IF-EQ-USB-digilent-0403:6014` | **`idle`** | Equipment MCP `digilent` | `idle` |
+| `IF-EQ-USB-wifi-sniffer-303a:4001` | **`missing`** | Equipment MCP `wifi-sniffer` | `error` |
+| `CI-ESP32-001` | **`used`** | Build MCP | `used` |
+
+**Phase: what the Main MCP does with a channel**
+
+| Phase | Meaning | A job that needs it |
+|---|---|---|
+| **`idle`** | Free | Starts, if its other channels are `idle` too |
+| **`used`** | A job uses it; the `RUN_ID` is known | Waits in the [queue](queue-management.md#queue-of-the-main-mcp), with the predicted start |
+| **`missing`** | Its cable, board, or compiler is gone | [Gets an error at once](#errors-before-the-start) |
+| `new` | Connected, but not in the settings | Cannot use it, until it is in `devices.toml` or in the settings of an instrument |
+
+**Status: what it means for a whole Sub MCP**
+
+| Status | Its channels | Another job |
+|---|---|---|
+| **`idle`** | Nobody uses it | Starts at once |
+| **`used`** | A part of it is in use, such as one of several builds | Still fits |
+| **`busy`** | All of it is in use | Waits |
+| **`error`** | A tool or a cable is missing, with the reason | Is refused |
+
+**Channel: all kinds, and their names**
+
+--8<-- "docs/tools/sub-mcp.md:channel-names"
+
+**The number of all channels** is in the first line of `lnxdev-cli status`, sorted by kind, by `HIL` and `MOCK`, and by phase. So you see at once how many jobs can run in parallel:
+
+```text
+Channels: 17 in all: 13 idle, 4 used. CI 5 (1 used); UART 2 HIL (1 used), 3 MOCK; JTAG 1 HIL (1 used); USB 2 HIL; CD 4
+```
+
+Each part of a name is explained in [Rules for the Name of a Channel](ids-in-the-mcp.md#rules-for-the-name-of-a-channel), and which Sub MCP has which channels in [All Sub MCPs](sub-mcp.md#the-sub-mcps).
 
 #### The Main MCP Knows Every Sub MCP
 

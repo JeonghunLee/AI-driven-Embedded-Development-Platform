@@ -157,11 +157,13 @@ flowchart LR
     style S3 fill:#868e9611,stroke:#868e96,stroke-dasharray:5 5
 ```
 
+<!-- --8<-- [start:three-words] -->
 | Word | What it is | Values |
 |---|---|---|
 | **Status** | The state of a **Sub MCP** | `idle`, `used`, `busy`, `error` |
 | **Channel** | **One thing that only one job can use at a time**, with a name | Such as a UART, a JTAG, an instrument, a `CI_ID`, or a `CD_ID` |
 | **Phase** | The state of a **channel** | `idle`, `used`, `missing`, `new` |
+<!-- --8<-- [end:three-words] -->
 
 **Status of a Sub MCP:**
 
@@ -185,6 +187,7 @@ flowchart LR
 
 **Rules for the name of a channel.** Each part is explained in [Rules for the Name of a Channel](ids-in-the-mcp.md#rules-for-the-name-of-a-channel):
 
+<!-- --8<-- [start:channel-names] -->
 | Channel | Name | Example |
 |---|---|---|
 | **Target board**, HIL | `IF-TA-<kind>-<board>-<USB ID>` | `IF-TA-UART-ESP32-S3-10c4:ea60` |
@@ -195,6 +198,7 @@ flowchart LR
 | **Build** | The `CI_ID` itself | `CI-ESP32-001` |
 | **Deploy** | The `CD_ID` itself | `CD-ESP32-001` |
 | Not in the settings | `IF-NEW-<kind>-<port>-<USB ID>` | `IF-NEW-UART-ttyUSB3-0403:6001` |
+<!-- --8<-- [end:channel-names] -->
 
 A new kind of channel gets a rule of its own **in this table first**.
 
