@@ -24,13 +24,15 @@ class Firmware:
         threading.Thread(target=self._tick, daemon=True).start()
 
     def _tick(self):
-        number, start = 0, time.monotonic()
+        clock = lambda: time.clock_gettime(time.CLOCK_MONOTONIC_RAW)  # noqa: E731  as a board, and as the test measures it: the other clocks run up to 5 % slower while Linux corrects its time
+        number, start = 0, clock()
         for count in range(1, 60):
             number += 1
             if self._lost and number % self._lost == 0:
                 number += 1
             self._waiting.extend(f"tick {number}\r\n".encode())
-            time.sleep(max(0, start + count - time.monotonic()))
+            while (left := start + count - clock()) > 0:
+                time.sleep(min(left, 0.02))
             if self._ended:
                 return
 

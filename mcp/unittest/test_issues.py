@@ -305,7 +305,7 @@ def test_success_and_busy_device(run, tmp_path, monkeypatch):
     assert "waiting" in output and not edits
     [comment] = comments  # so nobody takes a busy server for one that does nothing
     assert "# Waiting: the server is busy" in comment and "| Waiting for | `board-a` |" in comment
-    assert "| Place in the queue | 1 |" in comment and "| **Starts** | not known: too few earlier runs |" in comment
+    assert "| Place in the queue | 1 |" in comment and "| **Starts** | at any moment: the job before takes longer than usual |" in comment
     assert comment.count("| Waiting for |") == 1 and "| Used by | a test, just started |" in comment and "codex" not in comment and "debug" not in comment
 
     output, _, comments = run(["PIPELINE_ID:good"])

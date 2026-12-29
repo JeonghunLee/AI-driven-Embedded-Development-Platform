@@ -16,7 +16,7 @@ from mcp.server.mcpserver.exceptions import ToolError
 from main_mcp.config import DeviceEntry, config_path, dockerfiles, has_local_llm, is_board, load_config, load_local_llm_config, load_pipelines, load_result_dir
 from main_mcp.locks import Waiting, main_client, unregistered_user
 from main_mcp.main_mcp import Claim
-from main_mcp.queue_plan import QueuedJob, plan_queue
+from main_mcp.queue_plan import QueuedJob, describe_start, plan_queue
 from main_mcp.request_queue import SILENT_SECONDS
 from main_mcp.sub_mcp import PARALLEL_JOBS
 from pipeline_runner.results import TimeEstimate, estimate_end
@@ -150,7 +150,7 @@ def describe_waiting(line: list[Waiting], claims: list[Claim], times: dict[str, 
         job = plan[id(waiter)]
         text = f"{waiter.describe()}, waiting for {describe_seconds(job.waited_seconds)}"
         if job.starts_in_seconds is not None:
-            text += f", starts in about {describe_seconds(job.starts_in_seconds)}, latency {describe_seconds(job.latency_seconds)}"
+            text += f", starts {describe_start(job)}"
         texts.append(text)
     return texts
 

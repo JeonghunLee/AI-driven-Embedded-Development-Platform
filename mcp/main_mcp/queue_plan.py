@@ -117,4 +117,6 @@ def describe_start(job: QueuedJob) -> str:
 
     if job.starts_in_seconds is None:
         return "not known: too few earlier runs"
+    if not job.starts_in_seconds and job.waits_for:
+        return "at any moment: the job before takes longer than usual"
     return f"in about {describe_seconds(job.starts_in_seconds)}, latency {describe_seconds(job.latency_seconds)}"
