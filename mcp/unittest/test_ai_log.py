@@ -52,7 +52,7 @@ def test_the_answer_comes_although_the_log_cannot_be_written(server, monkeypatch
 
 @pytest.mark.parametrize("secret", [
     "password = hunter2abc", 'psk="my wifi key"', "API_KEY: abcdef123", "ghp_abcdefghijklmnopqrstuvwxyz012345", "github_pat_11AAAAAAA0abcdefghij",
-    "Authorization: Bearer abcdef1234567", "https://me:hunter2abc@example.com/x", "WIFI_PASSWORD=hunter2abc", "tool --password hunter2abc", '{"token": "abcdef123"}',
+    "Authorization: Bearer abcdef1234567", "ASIAABCDEFGHIJKLMNOP", "https://me:hunter2abc@example.com/x", "WIFI_PASSWORD=hunter2abc", "tool --password hunter2abc", '{"token": "abcdef123"}',
     "someone@example.com", "192.168.0.17", "a0:b1:c2:d3:e4:f5", 'ssid: "HomeNet"', "serial_number = 12345SN", "-----BEGIN OPENSSH PRIVATE KEY-----\nb3BlbnNz\n-----END OPENSSH PRIVATE KEY-----",
 ])  # fmt: skip
 def test_secrets_stay_on_the_server(server, secret):

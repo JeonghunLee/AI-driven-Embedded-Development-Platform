@@ -11,7 +11,7 @@ VALUE = r"(\"[^\"\n]*\"|'[^'\n]*'|[^\s,;\"']+)"
 SECRETS = [
     (re.compile(r"-----BEGIN [A-Z ]*PRIVATE KEY-----.*?(?:-----END [A-Z ]*PRIVATE KEY-----|\Z)", re.DOTALL), "<private key>"),
     (re.compile(r"\b(?:gh[oprsu]_|github_pat_|glpat-|sk-|xox[abp]-|dckr_pat_|hf_)[\w-]{10,}"), "<token>"),
-    (re.compile(r"\bAKIA[0-9A-Z]{16}\b"), "<token>"),
+    (re.compile(r"\bA[KS]IA[0-9A-Z]{16}\b"), "<token>"),
     (re.compile(r"\beyJ[\w-]{8,}\.[\w-]{8,}\.[\w-]*"), "<token>"),  # a JSON web token
     (re.compile(r"(?i)\b(bearer|basic)(\s+)[\w.~+/=-]{8,}"), r"\1\2<hidden>"),
     (re.compile(r"(\w+://[^\s/:@]+:)[^\s/@]+(?=@)"), r"\1<hidden>"),  # https://name:password@host
