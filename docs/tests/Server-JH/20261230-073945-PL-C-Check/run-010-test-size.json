@@ -1,0 +1,15 @@
+{
+  "run_id": "20261230-073945-PL-C-Check",
+  "server": "Server-JH",
+  "started": "2026-12-30T07:40:26+09:00",
+  "step": "test.size",
+  "status": "passed",
+  "seconds": 0.0,
+  "values": {
+    ".text": 1127.0
+  },
+  "tests": {},
+  "failure": "",
+  "issues": [],
+  "log": "run-010-test-size.log"
+}

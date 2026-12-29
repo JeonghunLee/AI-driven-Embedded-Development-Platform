@@ -1,0 +1,6 @@
+passed build.build 0 s
+passed test.size 0 s
+passed test.unit 0 s
+passed test.memory 0.8 s
+passed test.threads 2 s
+passed test.coverage 0.2 s
