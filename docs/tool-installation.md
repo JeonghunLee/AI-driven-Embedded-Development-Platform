@@ -68,7 +68,7 @@ Use the **Remote Tasks** in this order. The command in the last column does the 
 |---|---|---|---|
 | **1** | **`Remote Setup-1: Checklist`** | Shows what is there and what is missing: programs, permissions, and [the devices in the settings](#settings-and-devices). It changes nothing | `lnxdev-cli config --check` |
 | **2** | Your browser | [Download](#download-by-hand) the files that the checklist names, with their links; only with a Digilent device | - |
-| **3** | **`Remote Setup-2: Install Missing Tools`** | **Asks what to install**, and installs it: packages, downloaded files, ESP32 tools, PCB tools, Pandoc, and [permissions](#permissions). Packages, files, and permissions need your password | `lnxdev-cli config --check --install` |
+| **3** | **`Remote Setup-2: Install Missing Tools`** | **Asks what to install**, and installs it: packages, downloaded files, ESP32 tools (with Docker only OpenOCD, GDB, QEMU, and esptool, because Docker builds the firmware), PCB tools, Pandoc, and [permissions](#permissions). Packages, files, and permissions need your password | `lnxdev-cli config --check --install` |
 | **4** | `Remote Setup-1: Checklist` again | Shows what is left, such as [a way of its own](#a-way-of-its-own) | `lnxdev-cli config --check` |
 
 !!! example "Screen: the checklist of a server"
@@ -146,7 +146,7 @@ Boards in the settings
     | **Boards in the settings** | One line for each connection of each `BD-<name>`. Here `BD-ESP32` has a UART and a JTAG. Both use the `ft2232`, so without it both are `Not connected` |
     | `No hardware needed` | The virtual boards `BD-Sim-1`, `BD-Sim-ESP32`, and `BD-Sim-Linux` can be tested at once |
     | `Used as an instrument` | The `BD-ESP32-S3` is not tested: it is the `wifi-sniffer` |
-    | **Connected, but new** | Linux sees a USB device that nobody has described. Here it is the second USB port of the ESP32-S3 board, with the chip CP2102N. The tests do not need it, so it can stay like this |
+    | **Connected, but new** | Linux sees a USB device that nobody has described. Here it is the second USB port of the ESP32-S3 board, with the chip CP2102N. The tests do not need it, so it can stay like this. If the ESP32-S3 is a board with JTAG, `303a:1001` is here instead: it is the JTAG inside the chip, and needs no entry either |
     | **Below the list** | What to do. If something is `Not connected`, also the commands for Windows that attach a device to WSL again |
 
 | State | Meaning | What to do |
