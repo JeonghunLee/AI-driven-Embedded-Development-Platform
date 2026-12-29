@@ -64,7 +64,7 @@
             "problemMatcher": []
         },
         {
-            "label": "Setup: GitHub SSH Key",
+            "label": "Setup Option: GitHub SSH Key",
             "type": "process",
             "command": "bash",
             "args": ["${userHome}/.local/share/lnxdev-mcp/setup/scripts/setup_github_ssh.sh", "${userHome}/workspace/target_projects/${input:project}"],

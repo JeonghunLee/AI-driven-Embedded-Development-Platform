@@ -116,16 +116,13 @@ Each target has its own firmware or application, so each one is a project of its
 
 #### Server to GitHub
 
-`git push` on the server goes from the server to GitHub, and needs an SSH key. Choose one for each project:
+!!! info "An option, not needed"
+    Only if the **server itself** pushes the source of your board, for example when the local LLM commits at night. Results and issues use the [token](github-docker-setup.md#github-token), and you can push from your PC.
 
-| | **Own key of the server** | **Share the key of your PC** |
-|---|---|---|
-| **Works without you** | **Yes**, also at night | No, only while you are connected |
-| Reaches | Only this one repository | Every repository of your GitHub account |
+??? note "Option 1: an own key of the server"
+    It works without you, and reaches only this one repository.
 
-=== "Own key of the server"
-
-    1. Run the task `Setup: GitHub SSH Key` in the window on the server, or the script. It asks for the Git name and email if they are missing, and shows a public key.
+    1. Run the task `Setup Option: GitHub SSH Key` in the window on the server, or the script. It asks for the Git name and email if they are missing, and shows a public key.
 
         ```bash
         bash ~/.local/share/lnxdev-mcp/setup/scripts/setup_github_ssh.sh ~/workspace/target_projects/my-esp32
@@ -134,7 +131,8 @@ Each target has its own firmware or application, so each one is a project of its
     2. Add the key on the GitHub page that it names, and turn on **Allow write access**.
     3. Press Enter. The script checks that the server can push.
 
-=== "Share the GitHub SSH key of your PC"
+??? note "Option 2: share the GitHub SSH key of your PC"
+    It works only while you are connected, and reaches every repository of your GitHub account.
 
     The remote server then pushes to GitHub with the key of your PC. The key itself stays on your PC.
 
@@ -168,8 +166,8 @@ Each target has its own firmware or application, so each one is a project of its
         git config --unset core.sshCommand
         ```
 
-!!! danger "Share a key only with a server that you trust"
-    While you are connected, every program of your account there can use it, also an AI agent. Never write `ForwardAgent yes` under `Host *`.
+    !!! danger "Share a key only with a server that you trust"
+        While you are connected, every program of your account there can use it, also an AI agent. Never write `ForwardAgent yes` under `Host *`.
 
 ## Files of Each MCP
 

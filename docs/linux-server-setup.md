@@ -85,11 +85,13 @@ If `Setup-1` does not ask for a password, your key is already on the server.
 !!! info "The server is a Linux server"
     The installation goes only through SSH, to a Linux computer with Ubuntu. For a trial without one, Ubuntu in WSL also works if it has an [SSH server](#ssh-server), and is installed in the same way. WSL has limits that a real server does not have, for example with USB: **read the [limits of WSL](why-linux.md#limits-of-wsl) first**.
 
-Three more Setup Tasks are only for special cases:
+#### Setup Options
+
+Nobody needs these three for the installation. Each one is only for a special case:
 
 | Task | Only if | Run it in |
 |---|---|---|
-| `Setup: GitHub SSH Key` | The local LLM commits and pushes, see [Server to GitHub](workspace-structure.md#server-to-github) | Window on the server |
+| `Setup Option: GitHub SSH Key` | The server itself pushes the source of your board to GitHub, see [Server to GitHub](workspace-structure.md#server-to-github) | Window on the server |
 | `Setup: Attach USB to WSL` | The server is WSL on this PC. After each restart it gives [your USB devices](why-linux.md#commands-that-only-wsl-needs) to WSL | Window on your PC, Windows |
 | `Setup: Install venv on this` | You change the source of this server. It creates `.venv` and runs the tests; it does **not** install the server. On Windows it only creates `.venv`, for the documents | Linux, WSL, or Windows |
 
