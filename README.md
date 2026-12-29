@@ -39,6 +39,7 @@ The versions before. Only the files of `mcp/configs` are kept, because the pipel
 | [20261230-074441-HW-RTL-FIFO-001](docs/tests/Server-JH/20261230-074441-HW-RTL-FIFO-001.md) | Server-JH | DV-RTL-002,DV-RTL-003,DV-RTL-004,DV-RTL-005 | - | MOCK | **passed** | 0 of 1 |
 | [20261230-074147-CT-DIGILENT-all](docs/tests/Server-JH/20261230-074147-CT-DIGILENT-all.md) | Server-JH | CT-DIGILENT-* | - | HIL digilent | **passed** | 0 of 10 |
 | [20261230-074043-CT-UART-002](docs/tests/Server-JH/20261230-074043-CT-UART-002.md) | Server-JH | CT-UART-002 | - | HIL BD-ESP32-S3 | **passed** | 0 of 10 |
+| [20261230-073352-CI-C-001](docs/tests/Server-JH/20261230-073352-CI-C-001.md) | Server-JH | - | CI-C-001 | NoBoard | **passed** | 0 of 1 |
 | [20261230-073307-CT-UART-002](docs/tests/Server-JH/20261230-073307-CT-UART-002.md) | Server-JH | CT-UART-002 | - | HIL BD-ESP32-S3 | **passed** | 0 of 10 |
 | [20261230-073136-CT-JTAG-PROFILE-001](docs/tests/Server-JH/20261230-073136-CT-JTAG-PROFILE-001.md) | Server-JH | CT-JTAG-PROFILE-001 | - | HIL BD-ESP32-S3 | **passed** | 0 of 3 |
 | [20261230-073132-CT-TOOL-all](docs/tests/Server-JH/20261230-073132-CT-TOOL-all.md) | Server-JH | CT-TOOL-* | - | HIL BD-ESP32 | **failed** | 1 of 10 |
@@ -133,6 +134,5 @@ The versions before. Only the files of `mcp/configs` are kept, because the pipel
 | [20261230-053736-CT-TOOL-all](docs/tests/Server-JH/20261230-053736-CT-TOOL-all.md) | Server-JH | CT-TOOL-* | - | HIL BD-ESP32 | **passed** | 0 of 3 |
 | [20261230-053736-CT-ESP32-all](docs/tests/Server-JH/20261230-053736-CT-ESP32-all.md) | Server-JH | CT-ESP32-* | - | HIL BD-ESP32 | **passed** | 0 of 3 |
 | [20261230-053609-CT-UART-002](docs/tests/Server-JH/20261230-053609-CT-UART-002.md) | Server-JH | CT-UART-002 | - | HIL BD-ESP32 | **passed** | 0 of 1 |
-| [20261230-053608-PL-hello](docs/tests/Server-JH/20261230-053608-PL-hello.md) | Server-JH | - | PL-hello | MOCK BD-Sim-1 | **passed** | 0 of 3 |
 
-The latest 100 of 582 reports. All are in `docs/tests`.
+The latest 100 of 583 reports. All are in `docs/tests`.
