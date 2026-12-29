@@ -1,0 +1,195 @@
+{
+  "run_id": "20261229-162820-board-test",
+  "server": "Server-JH",
+  "kind": "test",
+  "pipeline": "DV-RTL-002,DV-RTL-003,DV-RTL-004,DV-RTL-005",
+  "test_id": "DV-RTL-002,DV-RTL-003,DV-RTL-004,DV-RTL-005",
+  "fixture_mode": "mock",
+  "board": "MOCK",
+  "target_board": "BD-FPGA (only its design)",
+  "equipment": "imitated (mock)",
+  "hw_ids": [
+    "HW-RTL-FIFO-001"
+  ],
+  "source": "not in Git yet",
+  "environment": {
+    "Server": "Server-JH",
+    "Server OS": "Ubuntu 24.04.3 LTS, x86_64, kernel 6.6.87.2-microsoft-standard-WSL2",
+    "Server hardware": "Intel(R) Core(TM) i7-9750H CPU @ 2.60GHz, 12 threads, 16 GiB, WSL on a Windows PC",
+    "Server software": "v0.24.0 + 23 commits (10d83114)",
+    "**BOARD_ID**": "BD-FPGA (only its design)",
+    "HW_ID": "HW-RTL-FIFO-001",
+    "Source of the board": "not in Git yet",
+    "Equipment": "imitated (mock)",
+    "Fixture Mode": "mock"
+  },
+  "sec_run_interval": 0,
+  "builds": {},
+  "ci_cd": {},
+  "started": "2026-12-29T16:28:20+09:00",
+  "ended": "2026-12-29T16:28:31+09:00",
+  "total_seconds": 11.5,
+  "last_run_seconds": 11.5,
+  "statistics": {
+    "runs": 1,
+    "failed_runs": 0,
+    "failure_percent": 0.0,
+    "lowest_percent": 0,
+    "highest_percent": 79.3,
+    "failures_by_step": {}
+  },
+  "failed_steps": [],
+  "last_run": [
+    {
+      "step": "test.tests",
+      "status": "passed",
+      "seconds": 11.4,
+      "values": {},
+      "started": "2026-12-29T16:28:20+09:00",
+      "log": "run-001-test-tests.log",
+      "json": "run-001-test-tests.json",
+      "tests": [
+        "DV-RTL-002",
+        "DV-RTL-003",
+        "DV-RTL-004",
+        "DV-RTL-005"
+      ]
+    }
+  ],
+  "tests": {
+    "DV-RTL-002": {
+      "mode": "mock",
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 5.882,
+      "values": {
+        "megabytes_per_second_without_pauses": [
+          29.0,
+          29.0,
+          29.0
+        ],
+        "wrong_bytes": [
+          0,
+          0,
+          0
+        ],
+        "megabytes_per_second_with_pauses": [
+          17.3,
+          17.3,
+          17.3
+        ]
+      },
+      "description": "FIFO of an FT2232H and a simulated FPGA: 4096 random bytes come back, also with pauses",
+      "category": "communication",
+      "fixture_id": "FIXTURE-022",
+      "picture": "The pins between the adapter and the FPGA; low means active. The FPGA reads while oe_n and rd_n are low, and writes while wr_n is low. oe_n and wr_n must never be low together, because then two outputs would work against each other.",
+      "sources": "",
+      "why": "",
+      "measured": "",
+      "terms": {},
+      "hw_ids": [
+        "HW-RTL-FIFO-001"
+      ],
+      "log": "run-001-test-DV-RTL-002.log",
+      "json": "run-001-test-DV-RTL-002.json"
+    },
+    "DV-RTL-003": {
+      "mode": "mock",
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 2.669,
+      "values": {
+        "megabytes_per_second_without_pauses": [
+          60.0,
+          60.0,
+          60.0
+        ],
+        "megabytes_per_second_with_pauses": [
+          47.9,
+          47.9,
+          47.9
+        ]
+      },
+      "description": "FIFO of an FT2232H and a simulated FPGA: a counter arrives without lost bytes, also with pauses",
+      "category": "communication",
+      "fixture_id": "FIXTURE-022",
+      "picture": "The pins between the adapter and the FPGA; low means active. The FPGA reads while oe_n and rd_n are low, and writes while wr_n is low. oe_n and wr_n must never be low together, because then two outputs would work against each other.",
+      "sources": "",
+      "why": "",
+      "measured": "",
+      "terms": {},
+      "hw_ids": [
+        "HW-RTL-FIFO-001"
+      ],
+      "log": "run-001-test-DV-RTL-003.log",
+      "json": "run-001-test-DV-RTL-003.json"
+    },
+    "DV-RTL-004": {
+      "mode": "mock",
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 0.602,
+      "values": {
+        "megabytes_per_second_without_pauses": [
+          28.8,
+          28.8,
+          28.8
+        ],
+        "vectors": [
+          256,
+          256,
+          256
+        ]
+      },
+      "description": "FIFO of an FT2232H and a simulated FPGA: all 256 inputs of a multiplier give the right result",
+      "category": "functional",
+      "fixture_id": "FIXTURE-022",
+      "picture": "The pins between the adapter and the FPGA; low means active. The FPGA reads while oe_n and rd_n are low, and writes while wr_n is low. oe_n and wr_n must never be low together, because then two outputs would work against each other.",
+      "sources": "",
+      "why": "",
+      "measured": "",
+      "terms": {},
+      "hw_ids": [
+        "HW-RTL-FIFO-001"
+      ],
+      "log": "run-001-test-DV-RTL-004.log",
+      "json": "run-001-test-DV-RTL-004.json"
+    },
+    "DV-RTL-005": {
+      "mode": "mock",
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 0.571,
+      "values": {
+        "megabytes_per_second_without_pauses": [
+          49.2,
+          49.2,
+          49.2
+        ],
+        "samples": [
+          32,
+          32,
+          32
+        ]
+      },
+      "description": "FIFO of an FT2232H and a simulated FPGA: signals inside the FPGA are recorded and sent",
+      "category": "functional",
+      "fixture_id": "FIXTURE-022",
+      "picture": "The pins between the adapter and the FPGA; low means active. The FPGA reads while oe_n and rd_n are low, and writes while wr_n is low. oe_n and wr_n must never be low together, because then two outputs would work against each other.",
+      "sources": "",
+      "why": "",
+      "measured": "",
+      "terms": {},
+      "hw_ids": [
+        "HW-RTL-FIFO-001"
+      ],
+      "log": "run-001-test-DV-RTL-005.log",
+      "json": "run-001-test-DV-RTL-005.json"
+    }
+  },
+  "issue": 166
+}

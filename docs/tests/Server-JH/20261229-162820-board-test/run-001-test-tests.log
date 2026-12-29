@@ -1,0 +1,15 @@
+....                                                                     [100%]
+PASS DV-RTL-002 MOCK
+  megabytes_per_second_without_pauses 29.0
+  wrong_bytes 0
+  megabytes_per_second_with_pauses 17.3
+PASS DV-RTL-003 MOCK
+  megabytes_per_second_without_pauses 60.0
+  megabytes_per_second_with_pauses 47.9
+PASS DV-RTL-004 MOCK
+  megabytes_per_second_without_pauses 28.8
+  vectors 256
+PASS DV-RTL-005 MOCK
+  megabytes_per_second_without_pauses 49.2
+  samples 32
+4 passed in 9.89s
