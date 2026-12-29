@@ -46,14 +46,14 @@ flowchart LR
 !!! danger "VS Code Tasks: Host or Server?"
     VS Code has **two windows with two different `tasks.json`**, and both have a `Setup-1` and a `Setup-2`:
 
-    | | **Host**: your PC | **Server**: Linux |
+    | | **Host Tasks**: your PC | **Server Tasks**: Linux |
     |---|---|---|
     | **Open in VS Code** | This repository | `~/workspace`, through SSH |
     | **Bottom left of the window** | No server name | `SSH: dev-server` |
     | **File with the tasks** | `.vscode/tasks.json` of this repository | `~/workspace/.vscode/tasks.json` |
     | **Setup-1** | `Setup-1: Copy SSH Key` | **`Setup-1: Checklist`** |
     | **Setup-2** | `Setup-2: Install on Server` | **`Setup-2: Install Missing Tools`** |
-    | **When** | First: [Linux Server Setup](linux-server-setup.md#setup-tasks) | **This page** |
+    | **When** | First: [Linux Server Setup](linux-server-setup.md#vs-code-host-tasks) | **This page** |
 
 !!! tip "Start a task on the Server"
     1. Press ++f1++, select **Remote-SSH: Connect to Host**, then `dev-server`, and open the folder `~/workspace`. In this name of VS Code, "Host" means the server.
@@ -372,7 +372,7 @@ The checklist looks only at the server. These programs belong to the PC in front
 
 | Program | What you need it for | How |
 |---|---|---|
-| **VS Code** with Remote-SSH or WSL | The tasks | [Setup Tasks](linux-server-setup.md#setup-tasks) |
+| **VS Code** with Remote-SSH or WSL | The tasks | [VS Code Host Tasks](linux-server-setup.md#vs-code-host-tasks) |
 | `usbipd` | Only with WSL: gives a USB device to the server | [Download](https://github.com/dorssel/usbipd-win/releases), then its [commands](why-linux.md#commands-that-only-wsl-needs) |
 | GTKWave | Look at the waveforms of a simulation | `sudo apt install gtkwave`, or [Download](https://gtkwave.sourceforge.net/) |
 

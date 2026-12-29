@@ -4,7 +4,7 @@
 
 !!! abstract "Linux Server Setup"
     Install the MCP server on the Linux development server, and log in to it with a key.
-    [Setup Tasks](#setup-tasks) · [PC to Server](#pc-to-server) · [Check](#check-the-installation) · [Install](#install-from-the-repository)
+    [VS Code Host Tasks](#vs-code-host-tasks) · [PC to Server](#pc-to-server) · [Check](#check-the-installation) · [Install](#install-from-the-repository)
     Next: [Tool Installation](tool-installation.md)
 
 ```mermaid
@@ -36,11 +36,31 @@ flowchart LR
     | 4 | [GitHub and Docker Setup](github-docker-setup.md): tests from issues, results on a site, and builds in Docker | Optional |
     | 5 | [Environment Verification](environment-verification.md): check everything, then connect your boards | Always |
 
-## Setup Tasks
+## VS Code Host Tasks
 
 <br/>
 
-They install the server. The whole way, from the installation to the check:
+!!! danger "Host Tasks: in the window of your PC"
+    The **VS Code Host Tasks** install the server. They are in `.vscode/tasks.json` of this repository: open this repository in VS Code **on your PC**, then select **Terminal → Run Task**. The window of the server has [other tasks with the same numbers](vs-code-tasks.md), the **Server Tasks**.
+
+??? question "What is a Host Task, and how do I start it?"
+    A **VS Code Task** is a command that you select in a menu instead of typing it. A **Host Task** runs on your PC, and reaches the server through SSH.
+
+    | Step | In VS Code on your PC |
+    |---|---|
+    | **1. Open this repository** | **File → Open Folder**, the folder of the clone. The bottom left must **not** say `SSH: dev-server` |
+    | **2. Open the list** | **Terminal → Run Task** |
+    | **3. Select the task** | `Setup-1: Copy SSH Key`, later `Setup-2: Install on Server` |
+    | **4. Type the server** | In the field at the top, such as `dev-server` |
+    | **5. Answer in the terminal below** | The password of the server, and which tools to install |
+
+    | | **Host Tasks** | **Server Tasks** |
+    |---|---|---|
+    | Install the server | **Yes** | No |
+    | Checklist, missing tools | No | [Yes](tool-installation.md#the-checklist) |
+    | Runs on | Your PC | The Linux server |
+
+The whole way, from the installation to the check:
 
 ```mermaid
 flowchart LR
@@ -64,9 +84,9 @@ flowchart LR
     style SRV fill:#2f9e4411,stroke:#2f9e44,stroke-dasharray:5 5
 ```
 
-Run them in the VS Code window of the **Host**, your PC, in this order. The window of the **Server** has [other tasks with the same numbers](vs-code-tasks.md):
+Run the Host Tasks in this order:
 
-| Order | Task | What it does | It asks for |
+| Order | Host Task | What it does | It asks for |
 |---|---|---|---|
 | **1** | `Setup-1: Copy SSH Key` | Lets your PC log in to the server without a password | The server, and its password once |
 | **2** | **`Setup-2: Install on Server`** | Installs the server and the [workspace](environment-verification.md), and starts the Main MCP. Then it **installs the missing tools** | The server, [which tools](tool-installation.md#a-way-of-its-own), and the password of the server for packages |

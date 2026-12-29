@@ -102,7 +102,7 @@ WSL is Linux, but Windows still owns the hardware. **It is only a stand-in for t
 | **Kernel** | The kernel is from Microsoft: Ubuntu has no `perf` and no LTTng modules for it | `perf` is found by the server; for LTTng, only the events of programs |
 | **Operation** | It stops with Windows: sleep, restart, update, or `wsl --shutdown` | Switch off sleep during long tests |
 |  | It shares memory and processor with Windows | Close large programs during measurements |
-| **Network** | SSH works only from this PC, at `127.0.0.1` | Type `user@127.0.0.1` in the Setup Tasks |
+| **Network** | SSH works only from this PC, at `127.0.0.1` | Type `user@127.0.0.1` in the VS Code Host Tasks |
 
 Details:
 
@@ -110,7 +110,7 @@ Details:
     A server has to run day and night. WSL does not: when the PC sleeps, restarts for an update, or is switched off, the Main MCP, running tests, and `cron` stop as well. GitHub issues then wait.
 
 !!! danger "SSH only from this PC"
-    With the [settings for the SSH server](linux-server-setup.md#ssh-server) of this project, WSL listens only at `127.0.0.1`. The Wi-Fi or LAN address of the PC ends with `Connection timed out`. The Setup Tasks on Windows change it by themselves, other programs do not. **Another PC cannot connect.**
+    With the [settings for the SSH server](linux-server-setup.md#ssh-server) of this project, WSL listens only at `127.0.0.1`. The Wi-Fi or LAN address of the PC ends with `Connection timed out`. The VS Code Host Tasks on Windows change it by themselves, other programs do not. **Another PC cannot connect.**
 
 !!! danger "No real-time kernel, and no sensors of the PC"
     The kernel is built with `CONFIG_PREEMPT_NONE`, so a program can wait longer for the processor. `cyclictest` measures here WSL and Windows, not your software. The folders for the CPU frequency and the power are missing or empty in `/sys`.

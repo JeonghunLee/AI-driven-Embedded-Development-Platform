@@ -8,7 +8,7 @@
 
 A **VS Code Task** is a command that you start from a menu instead of typing it: select **Terminal > Run Task**, and select its name. It asks for what it needs, and can run again without harm. **The window decides where it runs**, and each window shows only its own tasks:
 
-| | **Host**: your PC | **Server**: Linux |
+| | **Host Tasks**: your PC | **Server Tasks**: Linux |
 |---|---|---|
 | **Open in VS Code** | This repository | `~/workspace` on the server, with **Remote-SSH: Connect to Host** |
 | **Bottom left of the window** | No server name | `SSH: dev-server` |
@@ -38,8 +38,8 @@ Instead of the window, `ssh dev-server` in a terminal and [`lnxdev-cli`](specifi
 
 | Group | Tasks | What for | When |
 |---|---|---|---|
-| **[Setup Tasks](linux-server-setup.md#setup-tasks)** | `Setup-1: ...` and `Setup-2: ...`, first on your PC, then on the server | Install the server, then [check it](linux-server-setup.md#check-the-installation) | Once, and again for an update |
-| [Server Tasks](#server-tasks) | `CLI: ...`, `Main MCP: ...`, `Project: ...`, `Results: ...`, `Patch: ...` | Use the installed server | Every day |
+| **[VS Code Host Tasks](linux-server-setup.md#vs-code-host-tasks)** | `Setup-1: Copy SSH Key`, `Setup-2: Install on Server` | Install the server, then [check it](linux-server-setup.md#check-the-installation) | Once, and again for an update |
+| [Server Tasks](#server-tasks) | `Setup-1: Checklist`, `Setup-2: Install Missing Tools`, `CLI: ...`, `Main MCP: ...`, `Project: ...`, `Results: ...`, `Patch: ...` | Use the installed server | Every day |
 | [Documentation Tasks](#documentation-tasks) | `Mkdocs: ...` | Read and check this site | When you read or write pages |
 | [Development Tasks](#development-tasks) | `Test: ...`, `Firmware: ...` | Change the source of this server | Only for developers |
 
