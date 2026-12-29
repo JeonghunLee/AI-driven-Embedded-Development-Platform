@@ -81,7 +81,13 @@ flowchart LR
 
     All posts: [Debug-Profile](https://ahyuo79.blogspot.com/search/label/Debug-Profile) · [Debug-Trace](https://ahyuo79.blogspot.com/search/label/Debug-Trace)
 
-## Firmware Profilers
+## The Profilers
+
+<br/>
+
+Sorted by what you want to measure:
+
+### Firmware Profilers
 
 <br/>
 
@@ -161,7 +167,7 @@ Shows how much time each **task** of the firmware needs. FreeRTOS measures it it
 !!! tip "The tasks `IDLE0` and `IDLE1`"
     They run when nothing else has to be done, one on each processor. A high value is good: this processor has time left.
 
-## Program Profilers
+### Program Profilers
 
 <br/>
 
@@ -269,7 +275,7 @@ Shows who asks for the memory. It is a part of `valgrind`.
 !!! note "Slow"
     `massif` makes a program many times slower, so set `--timeout`, and do not use it for tests of time.
 
-## Server Monitors
+### Server Monitors
 
 <br/>
 
@@ -337,7 +343,7 @@ Lists the Linux processes that use the most memory.
 
     All posts: [Debug-Kernel](https://ahyuo79.blogspot.com/search/label/Debug-Kernel) · [Debug-Info](https://ahyuo79.blogspot.com/search/label/Debug-Info)
 
-## Kernel Profilers
+### Kernel Profilers
 
 <br/>
 
@@ -435,7 +441,7 @@ Records events of the kernel and of your own app on one time line, also over a l
 | Look at the whole trace | [Trace Compass](https://ahyuo79.blogspot.com/2019/10/trace-compass.html), post in Korean |
 | Packages | `lttng-tools`, `babeltrace2` |
 
-## NVIDIA GPU Profilers
+### NVIDIA GPU Profilers
 
 <br/>
 
@@ -519,7 +525,7 @@ It looks into a single kernel on the GPU:
 
     All posts: [IDE-Nsight](https://ahyuo79.blogspot.com/search/label/IDE-Nsight)
 
-## Network Profilers
+### Network Profilers
 
 <br/>
 
@@ -573,7 +579,7 @@ Tried with the virtual board on 2026-12-27, not yet with a real one.
 !!! danger "`iperf3` fills the network"
     Everybody else in the network has almost no speed meanwhile. The tests stay inside the server, so they disturb nobody.
 
-## Boot Profilers
+### Boot Profilers
 
 <br/>
 

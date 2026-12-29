@@ -52,7 +52,7 @@ VS Code needs an **extension** for each language and kind of debugging. The inst
 
 | Extension | ID | Install it | What it is for |
 |---|---|---|---|
-| **Remote - SSH** | `ms-vscode-remote.remote-ssh` | **On your PC** | Opens the window on the server |
+| **Remote - SSH** | `ms-vscode-remote.remote-ssh` | **On your PC** | Opens the window on the server, see [Check VS Code](environment-verification.md#check-vs-code) |
 | **C/C++** | `ms-vscode.cpptools` | On the server | [Debug a board](#debug-a-board) with GDB |
 | **Python** | `ms-python.python` | On the server | Shows the tests in the [Testing view](vs-code-tasks.md#tests-in-the-testing-view) |
 | **Python Debugger** | `ms-python.debugpy` | On the server | [Debug a test](#debug-a-test) |

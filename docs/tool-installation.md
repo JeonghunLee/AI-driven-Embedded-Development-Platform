@@ -178,7 +178,13 @@ Boards in the settings
 !!! danger "`usbmon` does not work in WSL"
     The kernel of WSL is built without it, and no installation changes this. The checklist shows `[-]` and `not possible`. To record USB transfers, use a computer with only Linux. All other tools of this page also work in WSL. See all [limits of WSL](why-linux.md#limits-of-wsl).
 
-## Automatic
+## Install
+
+<br/>
+
+There are four ways, the same as in the picture above. The checklist says which one a program needs:
+
+### Automatic
 
 <br/>
 
@@ -231,7 +237,7 @@ Boards in the settings
 
 <!-- /tools:automatic -->
 
-## Download by Hand
+### Download by Hand
 
 <br/>
 
@@ -251,7 +257,7 @@ Boards in the settings
 2. Leave them in **Downloads**: `~/Downloads` on the server, or the folder Downloads of Windows with WSL. For another server, copy them there: `scp digilent.*.deb dev-server:Downloads/`.
 3. Run `Setup-2: Install Missing Tools`. It checks that the files are really these packages, and installs both. Without a Digilent device in the settings, choose their number in the list; Enter alone does not install them.
 
-## A Way of Its Own
+### A Way of Its Own
 
 <br/>
 
@@ -312,7 +318,7 @@ The Wi-Fi sniffer brings only the source of its firmware, [wifisniffer](https://
 
 See [ESP32](tools/esp32.md) and [Local LLM](tools/local-llm.md). ESP-IDF also contains its own OpenOCD and the virtual ESP32.
 
-## Permissions
+### Permissions
 
 <br/>
 

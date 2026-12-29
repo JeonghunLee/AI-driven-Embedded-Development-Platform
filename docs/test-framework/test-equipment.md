@@ -78,7 +78,13 @@ A test that is left out is listed in the report as `NOT RUN`, with the reason. P
 !!! warning "Before `allow_outputs = true`"
     Disconnect the board, or check that nothing else drives the pins. Set it to `false` again after the test.
 
-## FTDI
+## The Instruments
+
+<br/>
+
+Each one has its settings and its tests:
+
+### FTDI
 
 <br/>
 
@@ -231,7 +237,7 @@ All pins are inputs again after each block, also when a test fails.
 
 <!-- /tests:FTDI -->
 
-## Digilent
+### Digilent
 
 <br/>
 
@@ -389,7 +395,7 @@ All models: [Test and Measurement](https://digilent.com/reference/test-and-measu
 
 <!-- /tests:DIGILENT -->
 
-## Saleae
+### Saleae
 
 <br/>
 
@@ -440,7 +446,7 @@ logic2 = "127.0.0.1:10430"
 
 <!-- /tests:SALEAE -->
 
-## Power Supply
+### Power Supply
 
 <br/>
 
@@ -453,7 +459,7 @@ Switches the board on and off, and measures what it needs. It understands SCPI, 
 
 A current above `max_current` of the board switches it off: it is measured 0.5 s after the start. See [Bench](#bench).
 
-## Multimeter
+### Multimeter
 
 <br/>
 
@@ -467,7 +473,7 @@ query = "MEAS:VOLT:DC?"
 
 `CT-BENCH-005` compares the answer with the limits of the board.
 
-## Bench
+### Bench
 
 <br/>
 
@@ -514,7 +520,7 @@ flowchart LR
 
 <!-- /tests:BENCH -->
 
-## Wi-Fi Sniffer
+### Wi-Fi Sniffer
 
 <br/>
 
@@ -661,7 +667,7 @@ The board (DevKitC-1) has two ports, and they do different things.
     | A sudden step | The board, its antenna, or something between them has moved |
     | A gap | The board sent nothing, or it was not heard |
 
-## FPGA
+### FPGA
 
 <br/>
 

@@ -30,7 +30,13 @@ flowchart LR
 
     The checks of a design are in `result/<BOARD_ID>/hw/<HW_ID>/<RUN_ID>/`, with the same files.
 
-## Folder of a Job
+## Results of a Job
+
+<br/>
+
+From the whole job down to one test:
+
+### Folder of a Job
 
 <br/>
 
@@ -42,7 +48,7 @@ flowchart LR
 !!! warning "What is never published"
     --8<-- "README.md:result-safety"
 
-## Report of a Job
+### Report of a Job
 
 <br/>
 
@@ -69,7 +75,7 @@ flowchart LR
 !!! info "Stopped jobs and older results"
     A run that was stopped is not counted, so its time is only in its own report, `run-00x-report.json`. Results until v0.15.0 have no total time.
 
-## Report of a Run
+### Report of a Run
 
 <br/>
 
@@ -96,7 +102,7 @@ Each entry of `steps`:
 | `values` | Numbers that have a limit |
 | `profile` | The top lines of a profiler |
 
-## Each Step
+### Each Step
 
 <br/>
 
@@ -116,7 +122,7 @@ The table **Steps of the Last Run** of a [published result](../tests/index.md) l
 !!! note "A step with the name of a test"
     `run-001-test-CT-UART-001.json` is then the result of the test, and the step has `run-001-test-CT-UART-001.step.json`. Both share the log of the step. A step that never started has no files.
 
-## Each Test
+### Each Test
 
 <br/>
 
@@ -142,7 +148,7 @@ slowest_stop_ms = 114.7
 
 A [published result](../tests/index.md) links both next to the `CT_ID`: in the table **CT**, in **CT Details**, and in the list of the [CT Results](../tests/ct-results.md). Tests of other programs, which come from a JUnit file, have only the files of their step.
 
-## Names of the Files
+### Names of the Files
 
 <br/>
 
@@ -169,7 +175,13 @@ ls ~/workspace/result/<BOARD_ID>/<RUN_ID>/run-037-*                        # eve
     A job with 500 repetitions has about 3000 files. Start with `report.md`: it names the failed repetitions and links to their logs.
     Until v0.14.1, each repetition had its own folder `run-001/` with `build/`, `deploy/`, `test/`, `debug/`, `profiling/`, and `logs/`. These older results stay as they are.
 
-## Record of a Build
+## Other Records
+
+<br/>
+
+They are kept apart from the jobs:
+
+### Record of a Build
 
 <br/>
 
@@ -183,7 +195,7 @@ ls ~/workspace/result/<BOARD_ID>/<RUN_ID>/run-037-*                        # eve
 
 Next to it are `source.json` and `source.diff`: which [source](../code-modification/patch-management.md#source-in-a-build) was built.
 
-## Records of Bugs and Patches
+### Records of Bugs and Patches
 
 <br/>
 

@@ -206,7 +206,53 @@ GH_TOKEN="$(cat ~/.config/lnxdev-mcp/github-token)" gh issue list --repo OWNER/R
 
 <br/>
 
-In the window **on the server**, in which `~/workspace` is open:
+The window **on the server** has two parts: VS Code on your PC, and the **VS Code Server** (`vscode-server`) on Linux. The extension **Remote - SSH** connects them:
+
+```mermaid
+flowchart LR
+    subgraph PC["HOST: your PC"]
+        UI["VS Code <br/> window, keyboard"] --> EXT["Extension <br/> REMOTE - SSH"]
+    end
+    subgraph SRV["SERVER: Linux"]
+        VS["VS CODE SERVER <br/> ~/.vscode-server"]
+        VS --> WS["~/workspace <br/> files, tasks"]
+        VS --> DBG["Tests, debugger, <br/> terminal"]
+    end
+    EXT ==>|SSH| VS
+
+    classDef entry fill:#1c7ed633,stroke:#1c7ed6,stroke-width:2px
+    classDef result fill:#2f9e4433,stroke:#2f9e44,stroke-width:2px
+    classDef focus fill:#f08c0033,stroke:#f08c00,stroke-width:4px,font-weight:bold
+    class UI entry
+    class EXT,VS focus
+    class WS,DBG result
+    style PC fill:#1c7ed611,stroke:#1c7ed6,stroke-dasharray:5 5
+    style SRV fill:#2f9e4411,stroke:#2f9e44,stroke-dasharray:5 5
+```
+
+!!! info "How to read the picture"
+    | In the picture | Meaning |
+    |---|---|
+    | **Remote - SSH** | You install it once, on your PC |
+    | **VS Code Server** | Comes by itself with the first connection, into `~/.vscode-server`. It is a part of VS Code, **not the MCP server** of this project |
+    | Files, tasks, tests, debugger | Run on the server. Your PC only shows them |
+
+??? question "Remote - SSH: how to install and use it"
+    | Step | What to do |
+    |---|---|
+    | **1. Install it on your PC** | **Extensions**, search `ms-vscode-remote.remote-ssh`, **Install** |
+    | **2. Connect** | Press ++f1++, select **Remote-SSH: Connect to Host**, then `dev-server`. The name comes from [`~/.ssh/config`](linux-server-setup.md#the-name-dev-server) |
+    | **3. Open the folder** | **File → Open Folder**, `~/workspace` |
+    | **4. Look at the bottom left** | It says `SSH: dev-server` |
+
+    | Problem | What helps |
+    |---|---|
+    | It asks for a password each time | Run [`Setup-1: Copy SSH Key`](linux-server-setup.md#pc-to-server) on your PC |
+    | The first connection takes long | It downloads the VS Code Server once, and again after an update of VS Code |
+    | The window does not connect any more | Press ++f1++, **Remote-SSH: Kill VS Code Server on Host**, then connect again. This does not stop the MCP server |
+    | An extension does nothing | Install it in this window too, with **Install in SSH: dev-server** |
+
+Now check in this window, in which `~/workspace` is open:
 
 | Check | Where | You should see |
 |---|---|---|

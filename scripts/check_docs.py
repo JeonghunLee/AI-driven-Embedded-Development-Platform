@@ -23,6 +23,7 @@ WRONG_LETTERS = {  # what begins with PL- is a pipeline, and with BD- a board
 BOX_LINES = 12  # of a box that is always open
 ROW_NODES = 6  # of a picture in one straight row
 MENU_ENTRIES = 15  # headings of the levels 2 and 3 on one page
+MENU_TOPICS = 7  # headings of the level 2: more of them belong into groups
 MENU_NAMES = {"Install Tools": "Tool Installation", "Debug in VS Code": "VS Code Debugging", "Pipeline": "Pipeline Runner", "Workspace": "Environment Verification", "Profiling": "Profilers", "Install and Connect": "Linux Server Setup"}  # or in small letters
 
 
@@ -192,7 +193,9 @@ def pictures_and_examples() -> list[str]:
             if (lines := sum(bool(line.strip()) for line in entry[2].split("\n"))) > BOX_LINES:
                 found.append(f"{name}:{page[:entry.start()].count(chr(10)) + 1}: this box has {lines} lines: close it with ???")
         found += [f"{name}:{page[:entry.start()].count(chr(10)) + 1}: a table directly below the heading: write a sentence between them" for entry in re.finditer(r"^#{2,6} .*\n\s*\|", page, re.MULTILINE)]
-        entries = len(re.findall(r"^#{2,3} ", re.sub(r"^( *)(`{3,}).*?^\1\2`*$", "", page, flags=re.DOTALL | re.MULTILINE), re.MULTILINE))
+        headings = re.findall(r"^#{2,3} ", re.sub(r"^( *)(`{3,}).*?^\1\2`*$", "", page, flags=re.DOTALL | re.MULTILINE), re.MULTILINE)
+        entries, topics = len(headings), headings.count("## ")
+        found += [f"{name}: {topics} headings with ##: put them into groups, at most {MENU_TOPICS}, see docs/SKILL.md"] if topics > MENU_TOPICS else []
         found += [f"{name}: On this page has {entries} entries, more than one screen shows: at most {MENU_ENTRIES}, see docs/SKILL.md"] if entries > MENU_ENTRIES else []
         if '!!! success "Next"' not in page and not name.startswith("docs/tests/"):
             found.append(f'{name}: the box "Next" is missing')
