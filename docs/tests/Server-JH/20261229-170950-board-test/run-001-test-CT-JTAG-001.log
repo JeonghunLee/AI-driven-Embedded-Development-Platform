@@ -1,0 +1,24 @@
+CT-JTAG-001, hil: PASS after 0.08 s, ended 2026-12-29 17:09:53
+What it checks: Read the chip number of the target board 10 times through JTAG
+Interfaces: USB-JTAG chain
+
+--- Steps of the test ---
+PASS A chip answers
+PASS The number is valid
+PASS Every answer is the same
+PASS Every read has an answer
+
+--- Values ---
+reads = 10
+no_answer = 0
+different = 1
+
+--- What happened, in seconds since the start of the test ---
+    0.000 s  HILChipNumber.connect() (14.4 ms)
+    0.008 s  program: ldconfig -p
+    0.015 s  HILChipNumber.read_idcodes(10) -> 10 entries [302003429, 302003429, 302003429, ...] (79.4 ms)
+    0.095 s  step: PASS A chip answers
+    0.095 s  step: PASS The number is valid
+    0.095 s  step: PASS Every answer is the same
+    0.095 s  step: PASS Every read has an answer
+    0.095 s  HILChipNumber.disconnect() (0.0 ms)
