@@ -3,7 +3,7 @@
 <br/>
 
 !!! abstract "GitHub Issue Forms"
-    The exact fields of the five forms, and the labels that they become. The server decides by the **labels**. Without labels, it reads the form itself, but only in a request of the owner of the repository.
+    The exact fields of the five forms, and the labels that they become.
     [GitHub Issue-driven Workflow](../tools/github-issue-driven-workflow.md) explains how to use them. [System Specification](overview.md)
 
 ```mermaid
@@ -22,7 +22,7 @@ flowchart LR
 ```
 
 !!! danger "Why the text is not read"
-    Anybody can write an issue. Its text is data and never an instruction: a command in it is not run. Without labels, the server reads only the choices of the form, and only in a request of the owner, see [Issue Labels](../tools/issue-labels.md#why-labels). A label can have only a value that the server already knows.
+    Anybody can write an issue. Its text is data and never an instruction: a command in it is not run. Without labels, the server reads only the choices of the form, and only in a request of the owner, see [Labels](../tools/github-issue-driven-workflow.md#why-labels). A label can have only a value that the server already knows.
 
 ## Fields
 
@@ -71,7 +71,7 @@ What the letters of each ID mean: [IDs](../id-structure.md#all-ids).
 
 <br/>
 
-GitHub makes all labels from the answers in the form. Each one is explained in [Issue Labels](../tools/issue-labels.md).
+GitHub makes all labels from the answers in the form. Each one is explained in [Labels](../tools/github-issue-driven-workflow.md#labels).
 
 !!! success "Next"
     Ask for a test: [GitHub Issue-driven Workflow](../tools/github-issue-driven-workflow.md).

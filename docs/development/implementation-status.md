@@ -41,14 +41,14 @@
 | **`CI_ID`** with its environment, **`CD_ID`** with its flash settings | Works | **Real** ESP32 |
 | [Build in Docker](../toolchains.md#build-in-docker), and [images on Docker Hub](../github-docker-setup.md#docker-images) | Works | `CI-HELLO-001`, `PL-Sim-ESP32-Full`, and `PL-ESP32-Full` with the **real** ESP32. Not tried: the ESP32-S3 |
 | **`BUG_ID`** and **`PATCH_ID`** | Works | **Real** ESP32 |
-| [Approval of a patch](../code-modification/patch-verification.md#approve-a-patch) with `lnxdev-cli patch`, and `apply_patch` with its [options](../code-modification/patch-management.md#options): `ask` or `auto`, branch, commit, push | Works | Git projects made for the tests |
+| [Approval of a patch](../code-modification/patch-management.md#approve-a-patch) with `lnxdev-cli patch`, and `apply_patch` with its [options](../code-modification/patch-management.md#options): `ask` or `auto`, branch, commit, push | Works | Git projects made for the tests |
 | The whole way from a failed test to `verified`, with the MCP tools of an installed server | Works | A practice project with the virtual board, with `ask` and `auto`. The target source had no real bug yet |
 | The same for [Yocto](../code-modification/patch-management.md#yocto) | Works | A real build with `bitbake` (Yocto 5.0) applied the patch, and the program was right. **Not tried** on a board |
 | [Pipelines](../tools/pipeline-runner.md), also repeated | Works | **Real** ESP32: the six pipelines of `BD-ESP32`, and `PL-ESP32-S3` with the **real** ESP32-S3; also CI, CD, and CT only with IDs |
 | Several projects in [`target_projects`](../workspace-structure.md), and the cross compilers in `target_tools` | Works | **Real** server: all pipelines without a board, and those of the **real** ESP32, with `hello` and `esp32` |
 | [VS Code Debugging](../vs-code-debugging.md): a test, the virtual board, and an ESP32 | Works | The debug programs of the extensions on the server, with **BD-ESP32** as well. Started by a program, not by a click in the window |
 | CT Request on GitHub | Works | A real issue, [#103](https://github.com/JeonghunLee/AI-driven-Embedded-Development-Platform/issues/103), with `mock` |
-| Request on GitHub **without labels**: the server [reads the form itself](../tools/issue-labels.md) | Works | **Real** issues, [#145](https://github.com/JeonghunLee/AI-driven-Embedded-Development-Platform/issues/145) and [#146](https://github.com/JeonghunLee/AI-driven-Embedded-Development-Platform/issues/146), made while the workflow that adds the labels was off |
+| Request on GitHub **without labels**: the server [reads the form itself](../tools/github-issue-driven-workflow.md#labels) | Works | **Real** issues, [#145](https://github.com/JeonghunLee/AI-driven-Embedded-Development-Platform/issues/145) and [#146](https://github.com/JeonghunLee/AI-driven-Embedded-Development-Platform/issues/146), made while the workflow that adds the labels was off |
 | **PL Request on GitHub** | Works | A real issue, [#104](https://github.com/JeonghunLee/AI-driven-Embedded-Development-Platform/issues/104), with the **real** ESP32: CI, CD, and CT |
 | CI/CD Request on GitHub | Works | A real issue, [#102](https://github.com/JeonghunLee/AI-driven-Embedded-Development-Platform/issues/102), with the virtual ESP32 |
 | HW Request and PT Request on GitHub | Works | **Real** issues: `HW-PCB-FILTER-001`, `HW-RTL-FIFO-001`, `HW-RTL-PWM-001`, `HW-PCB-AM62A7-001`, and `HW-PCB-AM62A7-CUSTOM-001` ([#137](https://github.com/JeonghunLee/AI-driven-Embedded-Development-Platform/issues/137), with the form of today), and the `BUG_ID` `BG-ESP32-001` on the real ESP32: found, corrected, and not seen again in 10 runs. A `PATCH_ID`, [#128](https://github.com/JeonghunLee/AI-driven-Embedded-Development-Platform/issues/128), on a practice server with the virtual ESP32: *the bug is still there* before the change, and *did not appear* after it |
@@ -81,6 +81,26 @@
 | Thermal camera | Works with images that exist | `mock`. Taking an image from a real camera is **not implemented** |
 | FPGA with a real board | **Planned** | - |
 
+### Tests With Real Hardware
+
+What each group of tests can do with `hil`, and with which hardware it was tried:
+
+| Part | Implemented | Tried with real hardware |
+|---|---|---|
+| **FT2232H**, `CT-FTDI-*` | **Yes**: 11 of 18 tests use only the loopback inside the chip | **Passed** on 2026-12-26: these 11, with a board connected |
+| **Digilent**, `CT-DIGILENT-*` | **Yes**: 7 of 30 tests use only inputs, and 9 drive pins without wires | Passed on a real Analog Discovery 2. Needs [Adept and WaveForms](../tools/sub-mcp.md#download-the-digilent-packages) for Linux on the server, in WSL too; those of Windows are not enough |
+| Bench, `CT-BENCH-*`, and Saleae, `CT-SALEAE-*` | **Yes** | Not yet: the instruments are missing |
+| **USB-JTAG of the target board**, `CT-JTAG-001` | **Yes**: only the chip number | Works with an ESP32. **1 of 421 runs failed** on 2026-12-26: a read had no answer. That was with the old firmware, and before the test discarded an old byte of the adapter. Since then, **0 of 500 runs failed**. This does not prove the cause: a failure that rare stays away in 500 runs with a chance of about 30%. See [issue 9](https://github.com/JeonghunLee/AI-driven-Embedded-Development-Platform/issues/9) |
+| **USB-UART of the target board**, `CT-UART-002` to `004` | **Yes** | **Passed** on 2026-12-26 with an ESP32; `002` and `003` again on 2026-12-27, when `003` also [found a mistake in the firmware](../pipeline/overview.md#example-a-bug-on-a-real-board). `002` and `003` also with an ESP32-S3 on 2026-12-28 |
+| **Processor and RAM of the target board**, `CT-JTAG-002` to `004` | **Yes** | **Passed** on 2026-12-26 and 2026-12-27 with an ESP32 |
+| **Profilers**, `CT-PROFILE-001` to `004`, and **test tools**, `CT-TOOL-001` to `006` | **Yes** | **Passed** on 2026-12-26 and 2026-12-27 with an ESP32 |
+| Profilers of the server, `CT-PROFILE-007` to `011` | Not needed: they measure the server itself, with `mock` | cyclictest (`010`) was not tried anywhere |
+| **Wi-Fi, memory, crash, watchdog, FreeRTOS, a pin, and SPI of an ESP32**, `CT-ESP32-001` to `008` | **Yes** | **Passed** on 2026-12-26 to 2026-12-28 with an ESP32, and on 2026-12-28 with an ESP32-S3 |
+| Network of the target board, `CT-NETWORK-002` | **Yes** | Not yet: needs a board with Linux, and the permission of `tcpdump` |
+| Wi-Fi sniffer, `CT-SNIFFER-*` | **Yes** | **Passed** on 2026-12-26 and 2026-12-27: all 5, with an ESP32 that sends and an ESP32-S3 that listens |
+| USB of the target board, FPGA, and thermal camera | Not yet: only `mock` | The hardware is missing |
+| Start from a [GitHub issue](../tools/github-issue-driven-workflow.md) | **Yes**, with `hil = true` in `[issues]` | **Works**: a pipeline with the real ESP32 in [issue 104](https://github.com/JeonghunLee/AI-driven-Embedded-Development-Platform/issues/104), and tests in [issue 9](https://github.com/JeonghunLee/AI-driven-Embedded-Development-Platform/issues/9) and [issue 10](https://github.com/JeonghunLee/AI-driven-Embedded-Development-Platform/issues/10) |
+
 ## Hardware Verification
 
 <br/>
@@ -106,7 +126,7 @@
 | Wireshark in a test | Works | **Real** ESP32 and ESP32-S3: `tshark` reads the recorded Wi-Fi |
 
 ??? question "How is this list kept right"
-    `scripts/check_docs.py` compares the documents with the source in every CI: commands, options, the options of `step`, MCP tools, virtual boards, settings and their examples, fields of the results, and forms. Whether something was tried with real hardware is written by hand, see [HIL](../pytest-framework.md#hil-what-works-with-real-hardware).
+    `scripts/check_docs.py` compares the documents with the source in every CI: commands, options, the options of `step`, MCP tools, virtual boards, settings and their examples, fields of the results, and forms. Whether something was tried with real hardware is written by hand, see [Tests With Real Hardware](#tests-with-real-hardware).
 
 !!! success "Next"
     What comes next: [Development Roadmap](development-roadmap.md).

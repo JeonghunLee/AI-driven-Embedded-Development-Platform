@@ -78,8 +78,8 @@ flowchart LR
 |---|---|---|---|---|
 | **Request** | **ISSUE_ID** | Number of a [GitHub issue](tools/github-issue-driven-workflow.md) | **Ask** for a run from outside, and get the answer in the same place | `#12` |
 | **Work** | **PIPELINE_ID** | A list of steps in a fixed order: CI, CD, tests, or only tests | **Run everything** with one command | `PL-ESP32` |
-| | **CI_ID** | Steps that build and verify one source | **Build** in a [fixed environment](pipeline/ci.md#environment-of-a-ci_id), find mistakes without a board, and keep the build for CD | `CI-ESP32-001` |
-| | **CD_ID** | One board, and the `CI_ID` whose build it gets | **Deploy and flash** with its [flash settings](pipeline/cd.md#flash-settings-of-a-cd_id), also an older build to go back | `CD-ESP32-001` |
+| | **CI_ID** | Steps that build and verify one source | **Build** in a [fixed environment](pipeline/ci-cd-ct.md#environment-of-a-ci_id), find mistakes without a board, and keep the build for CD | `CI-ESP32-001` |
+| | **CD_ID** | One board, and the `CI_ID` whose build it gets | **Deploy and flash** with its [flash settings](pipeline/ci-cd-ct.md#flash-settings-of-a-cd_id), also an older build to go back | `CD-ESP32-001` |
 | | **CT_ID** | One test of a **board** with [pytest](pytest-framework.md), or a group of them | **Check** one function of the board, with `mock` or `hil` | `CT-UART-001` |
 | | **DV_ID** | One test of a **design** with pytest, or a group of them: a circuit board (PCB), or the logic of an FPGA | **Check** one property of the design, before a board exists | `DV-ERC-001` |
 | **What is tested** | **HW_ID** | One **version** of a hardware design: the PCB of a board, a module such as a filter, or the logic of an FPGA | **Improve** a design step by step, and compare its versions | `HW-PCB-AM62A7-001` |
@@ -209,7 +209,7 @@ The name of a test starts with its kind:
 
 | Start | Stage | Checks | Groups |
 |---|---|---|---|
-| **`CT`** | [Continuous Testing](pipeline/ct.md) | A board, with `mock` or `hil` | `CT-UART-*`, `CT-JTAG-*`, `CT-NETWORK-*`, `CT-PROFILE-*`, and [others](pytest-framework.md#all-tests) |
+| **`CT`** | [Continuous Testing](pipeline/ci-cd-ct.md#continuous-testing-ct) | A board, with `mock` or `hil` | `CT-UART-*`, `CT-JTAG-*`, `CT-NETWORK-*`, `CT-PROFILE-*`, and [others](pytest-framework.md#all-tests) |
 | **`DV`** | [Design Verification](hardware/overview.md) | A design, only files | `DV-ERC-*` circuit diagram, `DV-DRC-*` layout, `DV-SIM-*` circuit simulation, `DV-RTL-*` logic of an FPGA |
 
 ## How They Are Connected

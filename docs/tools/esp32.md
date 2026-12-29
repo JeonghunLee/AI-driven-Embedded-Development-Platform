@@ -55,7 +55,7 @@ flowchart LR
 | USB-UART: start, text, and echo | **Passed** | **Passed** | **Passed** |
 | Breakpoint with GDB | **Passed** | **Passed** | Needs JTAG |
 | `CT-JTAG-001` to `CT-JTAG-004` | Only as `mock` | **Passed** | Needs JTAG |
-| [USB-UART tests](../pytest-framework.md#usb-uart-of-the-target-board) `CT-UART-002` and `003` | [With the firmware in QEMU](../pipeline/ct.md#find-a-mistake-of-the-firmware-without-a-board) | **Passed** | **Passed** |
+| [USB-UART tests](../test-framework/test-interfaces.md#usb-uart-of-the-target-board) `CT-UART-002` and `003` | [With the firmware in QEMU](../pipeline/ci-cd-ct.md#find-a-mistake-of-the-firmware-without-a-board) | **Passed** | **Passed** |
 | `CT-UART-004` | Only as `mock` | **Passed** | Needs JTAG |
 | [Tests inside the firmware](#tests-inside-the-firmware) `CT-ESP32-001` to `008` | Only as `mock` | **Passed** | **Passed** |
 | [Profilers](../test-framework/profilers.md#on-a-real-board) | `profile_firmware` | **Passed**: 21% to 24% measured, 25% expected | Needs JTAG |
@@ -122,7 +122,13 @@ An AI agent runs CI, CD, and CT with `run_pipeline("PL-ESP32-S3")`, after your a
 
     If reading stops with `Corrupt data`, the serial line has lost bytes: read again, slower or in several parts. Never write the board before the copy is complete.
 
-## Names
+## Names and Tools
+
+<br/>
+
+What the board and its files are called, and what they need:
+
+### Names
 
 <br/>
 
@@ -135,7 +141,7 @@ Everything that belongs to a board has the same name after its [two letters](../
 | OpenOCD | - | `mcp/configs/BD-ESP32.cfg` |
 | Approval | Not needed | Needed before every job that flashes or resets |
 
-## Tools
+### Tools
 
 <br/>
 
@@ -207,7 +213,13 @@ They are in `~/workspace/target_tools/esp-idf-tools/bin/`, so nothing is install
 !!! note "Before the first run"
     The board needs our test firmware. Run the pipeline `PL-ESP32` once.
 
-## JTAG Tests
+## Tests
+
+<br/>
+
+Through JTAG from outside, and inside the firmware:
+
+### JTAG Tests
 
 <br/>
 
@@ -234,7 +246,7 @@ Two more checks are steps of the pipeline `PL-ESP32`, because they need the firm
 
     All posts: [OpenOCD](https://ahyuo79.blogspot.com/search/label/OpenOCD) · [MCU-ESP32-Env](https://ahyuo79.blogspot.com/search/label/MCU-ESP32-Env)
 
-## Tests Inside the Firmware
+### Tests Inside the Firmware
 
 <br/>
 
@@ -268,7 +280,7 @@ An AI agent runs them with `run_test("CT-ESP32-*", fixture_mode="hil")`, after y
 
     What they do not show: both sides have the same clock, so a wrong crystal is not seen. For that, an instrument has to measure the pin, see [Wires for the Next Tests](#wires-for-the-next-tests). I2C cannot be tested in this way: both sides drive the same line, and a pin takes only one output.
 
-### Wires for the Next Tests
+#### Wires for the Next Tests
 
 Connect them while the board has **no power**, and always connect the ground first. In these two tests the Analog Discovery 2 only listens.
 

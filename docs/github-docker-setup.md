@@ -34,7 +34,7 @@ flowchart LR
 | **Start tests from a GitHub issue**, and publish results | [GitHub Token](#github-token), then [GitHub Issues](#github-issues) |
 | **Build in Docker** on this server | No token: only [install Docker](#docker-images) |
 | Register your own image | [Docker Token](#docker-token), then [Docker Images](#docker-images) |
-| See whether the CI has passed | [`gh`](#gh) on your PC |
+| **Commit and push**, and see whether the CI has passed | No token: [`git` and `gh`](#commit-and-push) on your PC |
 
 !!! danger "Important for both tokens"
     **Copy a token at once**: it is shown only one time. Whoever has it works **in your name**. Never write it into a chat, a repository, or a `Dockerfile`, and never give it to an AI agent.
@@ -49,11 +49,18 @@ flowchart LR
     | SSH key | Only for Git: it cannot read issues or write comments |
     | Token of a self-hosted runner | GitHub gives one only to a runner. This server is none: in a public repository, a stranger could run code on it |
 
-## HTTPS and gh
+## GitHub
 
 <br/>
 
-GitHub is reached through **HTTPS**, by the server with its token, and by you with `gh`:
+**`git`, `gh`, and the GitHub Token** are three things that work together, and are easily mixed up:
+
+| | **`git`** | **`gh`** | **GitHub Token** |
+|---|---|---|---|
+| **What is it?** | A program for files and commits | A program that asks GitHub for everything else | A password for the programs of the server |
+| **Where?** | Your PC (Host), and the server | **Only your PC (Host)** | **Only the server** |
+| **What for?** | `git commit`, `git push` | Has the CI passed? Issues. It also **logs in `git`** | Reads and answers issues, sends the results |
+| **Login** | Commit: none. Push: that of `gh`, or an SSH key | Your own, once with the browser | It is the login itself |
 
 ```mermaid
 flowchart LR
@@ -61,7 +68,7 @@ flowchart LR
         PUSH["git push <br/> test results"]
         ISS["lnxdev-mcp-issues <br/> every 10 minutes"]
     end
-    subgraph PC["YOUR PC: gh, your own login"]
+    subgraph PC["YOUR PC (HOST): gh, your own login"]
         GHC["gh <br/> you or the AI agent"]
     end
     PUSH -->|"Git"| DB[("DB Branch")]
@@ -79,19 +86,50 @@ flowchart LR
     style PC fill:#1c7ed611,stroke:#1c7ed6,stroke-dasharray:5 5
 ```
 
-| What | How | Login |
+!!! info "How to read the picture"
+    | In the picture | Meaning |
+    |---|---|
+    | **Linux server** | Works by itself, also at night. Its login is the token |
+    | **Your PC (Host)** | You or the AI agent work here. The login is yours, with `gh` |
+
+### Commit and Push
+
+On **your PC (Host)**, by you or the AI agent:
+
+```bash
+gh auth login                          # once: choose HTTPS, and Yes for "Authenticate Git"
+
+git add src/uart.c
+git commit -m "fix: wait for the end of the UART transfer"      # stays on this PC, needs no login
+git push -u origin fix/uart-timeout                             # goes to GitHub, with the login of gh
+gh run list --workflow CI --branch fix/uart-timeout             # has the CI passed?
+```
+
+| Who pushes | What | Login |
 |---|---|---|
-| **The server pushes results** | `git push` through HTTPS, onto its [DB Branch](tests/index.md#server-and-db-branch) | [GitHub token](#github-token) |
-| **The server works with issues** | The API of GitHub through HTTPS, with the [GitHub MCP](tools/github-mcp.md) | The same token |
-| **You or the AI agent ask GitHub** | [`gh`](#gh) on your PC, also through HTTPS | Your own, once with the browser |
+| **You or the AI agent**, on your PC | The source | `gh`, if `git remote -v` shows `https://`. With `git@`, the SSH key of your PC |
+| **The server**, by itself | The results, onto its [DB Branch](tests/index.md#server-and-db-branch) | The GitHub token |
+| The server, only as an [option](workspace-structure.md#server-to-github) | The source of your board | An SSH key |
 
-!!! warning "This is not the SSH key"
-    An SSH key can only push and pull with Git. **It cannot read or answer issues**, so results and issues use the token.
-    Only the **source of your board** is pushed with an SSH key, see [Server to GitHub](workspace-structure.md#server-to-github). The SSH key from your PC to the server has nothing to do with GitHub.
+!!! tip "Already logged in, but `git push` asks for a password?"
+    Run `gh auth setup-git` once: `git` then uses the login of `gh`. GitHub accepts no password of your account there.
 
-## GitHub Token
+### gh
 
-<br/>
+Install it on **your PC (Host)** from [cli.github.com](https://cli.github.com/), then log in once, as above.
+
+| Question | Command |
+|---|---|
+| **Has the CI passed?** | `gh run list --workflow CI --branch <branch>` |
+| Why has it failed? | `gh run view <number> --log-failed` |
+| Which issues are open? | `gh issue list` |
+
+!!! warning "Not on the server"
+    Do not type `gh auth login` there: such a login reaches **all** your repositories, and every program of your account can use it. The server needs only the [token](#github-token).
+
+### GitHub Token
+
+Only for the server. Nobody types it for a commit or a push.
 
 **1. Create it:** Your picture → Settings → Developer settings → Personal access tokens → Fine-grained tokens → [Generate new token](https://github.com/settings/personal-access-tokens/new)
 
@@ -112,9 +150,82 @@ install -m 600 /dev/null "$file"
 read -rsp "Token: " token && printf '%s\n' "$token" > "$file"; unset token
 ```
 
-## Docker Token
+### GitHub Issues
+
+1. Create these ten labels in **your repository → Issues → Labels**: `test:start`, `test:running`, `test:passed`, `test:failed`, `test:error`, `ct-request`, `pl-request`, `ci-cd-request`, `hw-request`, and `pt-request`. See [Labels](tools/github-issue-driven-workflow.md#labels).
+2. Install the GitHub MCP, which reads and answers the issues:
+
+    ```bash
+    ~/.local/bin/lnxdev-github-mcp install
+    ```
+
+3. Name the repository in `~/workspace/mcp/configs/server.toml`, and what issues may start. Everything else is refused:
+
+    ```toml
+    [issues]
+    repository = "owner/name"
+    pipelines = ["PL-hello", "CI-HELLO-001", "CD-HELLO-001"]     # tests with mock need no entry here
+    repeat = 10               # without a label such as repeat:50
+    ```
+
+4. Try it once with `lnxdev-cli issues`. Then start it every 10 minutes: run `crontab -e`, and add this line:
+
+    ```text
+    */10 * * * * $HOME/.local/bin/lnxdev-mcp-issues >> $HOME/workspace/mcp/main_mcp/issues.log 2>&1
+    ```
+
+!!! danger "Important"
+    **The label `test:start` starts a program on your server.** An issue of the owner gets it by itself; for all others a maintainer adds it. With `hil = true`, issues also use your **real boards**.
+
+### Result Site
+
+Only if the results should be on a site like this one:
+
+1. **Your repository → Settings → Pages → Source → GitHub Actions**. The repository needs the workflow `github_pages.yaml`.
+2. Add a `v*` tag: the site is built from the latest one.
+3. Name the server in `server.toml`, but not with its real host name:
+
+    ```toml
+    [db_branch]
+    repository = "owner/name"
+    server = "Server-JH"     # your own name for this server, so that you recognize its results
+    site = "https://owner.github.io/name"
+    ```
+
+!!! danger "The results can be public"
+    See [what is published](tests/index.md#setup) before you turn it on.
+
+## Docker
 
 <br/>
+
+Builds run in Docker without a token. Only to register an image of your own, you need one.
+
+### Docker Images
+
+Install Docker on the server. It asks for your password, and then runs only for your account, without the rights of root:
+
+```bash
+lnxdev-cli install docker
+docker run --rm hello-world        # check: Hello from Docker!
+```
+
+A project that is named in a [`Dockerfile`](toolchains.md#build-in-docker) is now built in Docker. To register an image of your own:
+
+1. Write into the first two lines of `target_dockers/Dockerfile.<name>` the image, `# image: <account>/<name>-build:1.0`, and the projects that it builds, `# projects: my-board`.
+2. Let the AI agent run a [`CI_ID`](pipeline/ci-cd-ct.md#continuous-integration-ci) of the project. This makes the image, and tests it.
+3. Send it:
+
+    ```bash
+    docker push <account>/<name>-build:1.0
+    ```
+
+!!! danger "Important"
+    **Everybody can download it.** No source, password, or key in an image. After a change, raise the version, and never replace an old one.
+
+The images that are there already: [Ready Images](toolchains.md#ready-images).
+
+### Docker Token
 
 **1. Create it:** on [Docker Hub](https://hub.docker.com/), your picture → Account settings → Personal access tokens → Generate new token
 
@@ -144,96 +255,6 @@ If someone else has seen a token, delete it on the website **first**.
 | **Renew** | **Regenerate token**, then save it again | Create a new one, then `docker login` again |
 | **Delete** | **Delete**, then delete the file and the line in `crontab -e` | **Delete**, then `docker logout` |
 | Without it | Issues and new results stop | Registering images stops |
-
-## gh
-
-<br/>
-
-`git` knows only files and commits. `gh` asks GitHub for everything else. Install it on **your PC** from [cli.github.com](https://cli.github.com/), then log in once with `gh auth login`.
-
-| Question | Command |
-|---|---|
-| **Has the CI passed?** | `gh run list --workflow CI --branch <branch>` |
-| Why has it failed? | `gh run view <number> --log-failed` |
-| Which issues are open? | `gh issue list` |
-
-!!! warning "Not on the server"
-    Do not type `gh auth login` there: such a login reaches **all** your repositories, and every program of your account can use it. The server needs only the [token](#github-token).
-
-## GitHub Issues
-
-<br/>
-
-1. Create these ten labels in **your repository → Issues → Labels**: `test:start`, `test:running`, `test:passed`, `test:failed`, `test:error`, `ct-request`, `pl-request`, `ci-cd-request`, `hw-request`, and `pt-request`. See [Issue Labels](tools/issue-labels.md).
-2. Install the GitHub MCP, which reads and answers the issues:
-
-    ```bash
-    ~/.local/bin/lnxdev-github-mcp install
-    ```
-
-3. Name the repository in `~/workspace/mcp/configs/server.toml`, and what issues may start. Everything else is refused:
-
-    ```toml
-    [issues]
-    repository = "owner/name"
-    pipelines = ["PL-hello", "CI-HELLO-001", "CD-HELLO-001"]     # tests with mock need no entry here
-    repeat = 10               # without a label such as repeat:50
-    ```
-
-4. Try it once with `lnxdev-cli issues`. Then start it every 10 minutes: run `crontab -e`, and add this line:
-
-    ```text
-    */10 * * * * $HOME/.local/bin/lnxdev-mcp-issues >> $HOME/workspace/mcp/main_mcp/issues.log 2>&1
-    ```
-
-!!! danger "Important"
-    **The label `test:start` starts a program on your server.** An issue of the owner gets it by itself; for all others a maintainer adds it. With `hil = true`, issues also use your **real boards**.
-
-## Result Site
-
-<br/>
-
-Only if the results should be on a site like this one:
-
-1. **Your repository → Settings → Pages → Source → GitHub Actions**. The repository needs the workflow `github_pages.yaml`.
-2. Add a `v*` tag: the site is built from the latest one.
-3. Name the server in `server.toml`, but not with its real host name:
-
-    ```toml
-    [db_branch]
-    repository = "owner/name"
-    server = "Server-JH"     # your own name for this server, so that you recognize its results
-    site = "https://owner.github.io/name"
-    ```
-
-!!! danger "The results can be public"
-    See [what is published](tests/index.md#setup) before you turn it on.
-
-## Docker Images
-
-<br/>
-
-Install Docker on the server. It asks for your password, and then runs only for your account, without the rights of root:
-
-```bash
-lnxdev-cli install docker
-docker run --rm hello-world        # check: Hello from Docker!
-```
-
-A project that is named in a [`Dockerfile`](toolchains.md#build-in-docker) is now built in Docker. To register an image of your own:
-
-1. Write into the first two lines of `target_dockers/Dockerfile.<name>` the image, `# image: <account>/<name>-build:1.0`, and the projects that it builds, `# projects: my-board`.
-2. Let the AI agent run a [`CI_ID`](pipeline/ci.md) of the project. This makes the image, and tests it.
-3. Send it:
-
-    ```bash
-    docker push <account>/<name>-build:1.0
-    ```
-
-!!! danger "Important"
-    **Everybody can download it.** No source, password, or key in an image. After a change, raise the version, and never replace an old one.
-
-The images that are there already: [Ready Images](toolchains.md#ready-images).
 
 ## If Something Fails
 

@@ -16,7 +16,7 @@ from mcp.server.mcpserver.exceptions import ToolError
 from main_mcp.config import LINUX, DeviceEntry, dockerfiles, load_config, load_local_llm_config, load_tools_dir, own_tools_path
 
 OK, MISSING, NO_PERMISSION, NOT_NEEDED, NOT_POSSIBLE = "OK", "MISSING", "NO PERMISSION", "not needed", "not possible"
-TASK = 'the task "Setup-2: Install Missing Tools" in the window on the server, or lnxdev-cli config --check --install'
+TASK = 'the task "Remote Setup-2: Install Missing Tools" in VS Code Remote (Linux server), or lnxdev-cli config --check --install'
 MENU_FOLDERS = ("/etc/xdg/menus", "/usr/share/desktop-directories")  # WaveForms does not install without them on a server
 PCB_TOOLS = "lnxdev-cli install"
 SIZES = {  # of the commands that install the tools of this server
@@ -199,7 +199,7 @@ ITEMS = [  # the groups have the names and the order of the menu of the document
     Item("Hardware Verification - PCB", "openems-python", "Fields of fast signals, with openEMS (3 GB)", how=f"{PCB_TOOLS} openems", needed=_installed("openems-python")),
     Item("Hardware Verification - PCB", "Xyce", "Simulate a very large circuit", how=f"{PCB_TOOLS} xyce", needed=_installed("Xyce")),
     Item("Hardware Verification - RTL and Waveform", "iverilog", "Simulate the logic of an FPGA; its waveform opens in GTKWave", "iverilog"),
-    Item("Hardware Verification - RTL and Waveform", "cocotb", "Python part of the same simulation", how="It comes with the server, by the task Setup-2: Install on Server", find=_cocotb),
+    Item("Hardware Verification - RTL and Waveform", "cocotb", "Python part of the same simulation", how="It comes with the server, by the task Host Setup-2: Install on Server", find=_cocotb),
     Item("Hardware Verification - RTL and Waveform", "gtkwave", "Waveforms (.vcd) as a graph; in VS Code: VaporView", "gtkwave"),
     Item("Target Reference Boards", "AM62A7 design", "Board of TI to start an own one from, for the tests of PL-PCB-AM62A7", how=f"{PCB_TOOLS} boards", find=_design("AM62A7"), needed=_kicad),
     Item("Target Reference Boards", "ESP32-S3 design", "Board of Espressif to start an own one from, for the tests of PL-PCB-ESP32S3", how=f"{PCB_TOOLS} boards", find=_design("ESP32-S3"), needed=_kicad),

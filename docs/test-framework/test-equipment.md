@@ -78,7 +78,13 @@ A test that is left out is listed in the report as `NOT RUN`, with the reason. P
 !!! warning "Before `allow_outputs = true`"
     Disconnect the board, or check that nothing else drives the pins. Set it to `false` again after the test.
 
-## FTDI
+## The Instruments
+
+<br/>
+
+Each one has its settings and its tests:
+
+### FTDI
 
 <br/>
 
@@ -231,7 +237,7 @@ All pins are inputs again after each block, also when a test fails.
 
 <!-- /tests:FTDI -->
 
-## Digilent
+### Digilent
 
 <br/>
 
@@ -245,7 +251,7 @@ Several instruments in one box: oscilloscope, logic analyzer, generators, and, d
     | **1** | **Adept Runtime**: USB connection to the device | **[Download Adept Runtime](https://digilent.com/reference/software/adept/runtime-previous-versions)** | **`digilent.adept.runtime_2.30.1_amd64.deb`** | `digilent.adept.runtime` |
     | **2** | **WaveForms**: the SDK that measures | **[Download WaveForms](https://digilent.com/reference/software/waveforms/waveforms-3/previous-versions)** | **`digilent.waveforms_3.25.1_amd64.deb`** | `digilent.waveforms` |
 
-    Leave both files in **Downloads**, and run the VS Code task [`Setup-2: Install Missing Tools`](../tool-installation.md#download-by-hand). With WSL, this is the folder Downloads of Windows. For another server, copy them there first:
+    Leave both files in **Downloads**, and run the VS Code task [`Remote Setup-2: Install Missing Tools`](../tool-installation.md#download-by-hand). With WSL, this is the folder Downloads of Windows. For another server, copy them there first:
 
     ```bash
     scp digilent.*.deb dev-server:Downloads/
@@ -389,7 +395,7 @@ All models: [Test and Measurement](https://digilent.com/reference/test-and-measu
 
 <!-- /tests:DIGILENT -->
 
-## Saleae
+### Saleae
 
 <br/>
 
@@ -440,7 +446,7 @@ logic2 = "127.0.0.1:10430"
 
 <!-- /tests:SALEAE -->
 
-## Power Supply
+### Power Supply
 
 <br/>
 
@@ -453,7 +459,7 @@ Switches the board on and off, and measures what it needs. It understands SCPI, 
 
 A current above `max_current` of the board switches it off: it is measured 0.5 s after the start. See [Bench](#bench).
 
-## Multimeter
+### Multimeter
 
 <br/>
 
@@ -467,7 +473,7 @@ query = "MEAS:VOLT:DC?"
 
 `CT-BENCH-005` compares the answer with the limits of the board.
 
-## Bench
+### Bench
 
 <br/>
 
@@ -514,7 +520,7 @@ flowchart LR
 
 <!-- /tests:BENCH -->
 
-## Wi-Fi Sniffer
+### Wi-Fi Sniffer
 
 <br/>
 
@@ -661,7 +667,7 @@ The board (DevKitC-1) has two ports, and they do different things.
     | A sudden step | The board, its antenna, or something between them has moved |
     | A gap | The board sent nothing, or it was not heard |
 
-## FPGA
+### FPGA
 
 <br/>
 

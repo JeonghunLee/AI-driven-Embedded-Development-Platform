@@ -25,7 +25,7 @@ flowchart LR
 !!! info "How to read the picture"
     | In the picture | Meaning |
     |---|---|
-    | **Server** | Knows only its own boards. Servers do not talk to each other |
+    | **Server** | Servers do not talk to each other |
     | DB Branch | Each server writes its results onto a branch of its own, so two servers never disturb each other |
     | All Servers | This site collects all of them |
 
@@ -37,7 +37,7 @@ flowchart LR
 |---|---|---|
 | **Computer with Ubuntu** | Real boards, exact times, USB | It is one more computer |
 | **WSL on your Windows PC** | Virtual boards, and a first try with a real board | USB takes a detour, and times are less exact: read the [limits of WSL](why-linux.md#limits-of-wsl) first |
-| GitHub Actions | The checks of this repository | No board, see [Two Kinds of CI](pipeline/ci.md#two-kinds-of-ci) |
+| GitHub Actions | The checks of this repository | No board, see [Two Kinds of CI](pipeline/ci-cd-ct.md#two-kinds-of-ci) |
 
 | What it needs | Why |
 |---|---|

@@ -34,7 +34,7 @@ Install one agent, then connect it to the server.
 
 ### Install an Agent
 
-Install it on your PC. It reaches the server through SSH. One agent is enough to start.
+Install it on the **Host**, your PC with Windows or Linux, **not on the server**. It reaches the server through SSH. One agent is enough to start.
 
 === "Claude Code"
 
@@ -58,7 +58,7 @@ Install it on your PC. It reaches the server through SSH. One agent is enough to
         claude --version
         ```
 
-    3. Start it in a folder on your PC, and sign in when it asks.
+    3. Start it in a folder on your PC (Host), and sign in when it asks.
 
         ```bash
         cd AI-driven-Embedded-Development-Platform      # this repository on your PC, or another folder of yours
@@ -87,7 +87,7 @@ Install it on your PC. It reaches the server through SSH. One agent is enough to
         codex --version
         ```
 
-    3. Start it in a folder on your PC, and sign in when it asks.
+    3. Start it in a folder on your PC (Host), and sign in when it asks.
 
         ```bash
         cd AI-driven-Embedded-Development-Platform      # this repository on your PC, or another folder of yours
@@ -99,7 +99,7 @@ Install it on your PC. It reaches the server through SSH. One agent is enough to
 
 ### Install in VS Code
 
-The extensions add a chat panel next to your files.
+Install these extensions in **VS Code Host** (your PC). They add a chat panel next to your files, and the agent reaches the server through SSH:
 
 | Agent | Extension | Command |
 |---|---|---|
@@ -109,8 +109,8 @@ The extensions add a chat panel next to your files.
 !!! tip "Install the command line too"
     The commands that connect the MCP server, `claude mcp add` and `codex mcp add`, need it. The extension on the same machine uses the same settings.
 
-!!! note "Remote-SSH and WSL"
-    In a remote window, install the extension in that window. The agent then runs on the remote machine. It needs its own entry for the MCP server there, which also goes through SSH.
+??? note "Only if the agent shall run in VS Code Remote"
+    It is not needed. In VS Code Remote (Linux server) or in a window of WSL, an extension of the Host does not work: install it there too. The agent then runs on that machine. It needs its own entry for the MCP server there, which also goes through SSH.
 
 ### Connect an Agent
 
@@ -158,7 +158,7 @@ codex mcp list
 !!! info "Who does what"
     | Part | Job |
     |---|---|
-    | `ssh` on your PC | The agent starts it. It connects to the server, and passes input and output on |
+    | `ssh` on your PC (Host) | The agent starts it. It connects to the server, and passes input and output on |
     | `sshd` on the server | The package `openssh-server` of Ubuntu. It checks your key, and starts `lnxdev-agent_mcp` |
     | `lnxdev-agent_mcp` | Speaks only STDIO, and does not know that SSH is in between |
 

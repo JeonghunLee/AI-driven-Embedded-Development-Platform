@@ -102,7 +102,7 @@ flowchart LR
 !!! info "The CLI MCP is the Sub MCP of the commands"
     `lnxdev-cli run` goes through it to the Main MCP. So the Main MCP knows every job, also from a terminal, and an agent or a GitHub issue [comes first](device-locks.md#commands-come-last).
 
-### Why Use Sub MCPs
+#### Why Use Sub MCPs
 
 <br/>
 
@@ -114,7 +114,7 @@ flowchart LR
 | Clear results | The agent gets a short answer instead of the raw output of a tool |
 | Easy to extend | A new board or instrument belongs to one area and does not change the others |
 
-### Available Now
+#### Available Now
 
 <br/>
 
@@ -137,13 +137,13 @@ The [GitHub MCP](github-mcp.md) is not in this table, because it is no Sub MCP: 
     The **Build MCP**, the **Profiling MCP**, the **Local LLM MCP**, and the **Target Board MCPs** and **Equipment MCPs**, one for each reserved board or instrument, are processes of their own, which the Main MCP starts. Each one starts with its first job. The process of a board also does its debug and firmware profiling jobs.
     The Debug MCP has no process of its own, because only one process can hold the connection to a board. The CLI MCP has none either: the command itself does the work. The Patch MCP only reads and writes records, so it needs none.
 
-### Status
+#### Status
 
 The [Main MCP must know the status of every Sub MCP](main-mcp.md#the-main-mcp-knows-every-sub-mcp). `get_mcp_status` shows it, see [MCP Overview](overview.md#list-of-mcp-tools):
 
 --8<-- "README.md:sub-mcp-status"
 
-### Rules
+#### Rules
 
 --8<-- "README.md:sub-mcp-tools"
 
@@ -214,7 +214,7 @@ flowchart LR
 
 `x` and `z` are never shown as low. The letters need some space: for a short part, look at the times in the answer.
 
-`build_project` builds and verifies a [`CI_ID`](../pipeline/ci.md#define-a-ci_id) and keeps the build for CD, for example to check whether a change compiles. It needs no board and no lock.
+`build_project` builds and verifies a [`CI_ID`](../pipeline/ci-cd-ct.md#define-a-ci_id) and keeps the build for CD, for example to check whether a change compiles. It needs no board and no lock.
 
 | `pipeline` | What happens |
 |---|---|
@@ -275,7 +275,7 @@ flowchart LR
 | | Tools |
 |---|---|
 | **Today** | `flash_firmware`, `reset_target`, `read_uart_log`, `write_uart`, see [Virtual Board](virtual-board.md) and [Serial and GDB](serial-and-gdb.md) |
-| **Tests** | `get_test_list`, `run_test`, `get_test_result`, `stop_test`, see [Test or Pipeline](../pytest-framework.md#test-or-pipeline) |
+| **Tests** | `get_test_list`, `run_test`, `get_test_result`, `stop_test`, see [Run a Test](../pytest-framework.md#run-a-test) |
 
 #### Mock and HIL
 
@@ -488,7 +488,7 @@ The pages lead to the download site of Digilent, <https://cloud.digilent.com/>. 
 !!! warning "Do not publish these files"
     They belong to Digilent. Link to the download page instead of passing the files on. Git ignores `*.deb` in this repository.
 
-Leave both files in **Downloads**, and run the task [`Setup-2: Install Missing Tools`](../tool-installation.md#download-by-hand). By hand, install them together:
+Leave both files in **Downloads**, and run the task [`Remote Setup-2: Install Missing Tools`](../tool-installation.md#download-by-hand). By hand, install them together:
 
 ```bash
 sudo mkdir -p /etc/xdg/menus /usr/share/desktop-directories    # a server without a desktop does not have them
@@ -521,7 +521,7 @@ Then ask the AI agent to test it:
     sudo dpkg --configure -a
     ```
 
-    The task `Setup-2: Install Missing Tools` creates the folders by itself.
+    The task `Remote Setup-2: Install Missing Tools` creates the folders by itself.
 
 !!! success "Checked with an Analog Discovery 2"
     Adept Runtime 2.30.1 and WaveForms 3.25.1 on Ubuntu 24.04 in WSL: the 6 tests that only measure passed on the real device, and the 9 that drive its digital pins. Those with [wires](../test-framework/test-equipment.md#wires) were not tried.
@@ -677,7 +677,7 @@ Everything about changes of the **source of the target board**: what is wrong, h
 | Is this failure known? | `get_bugs` | [Bug Management](../code-modification/bug-management.md) |
 | What is the cause? | `report_bug` | [Bug Management](../code-modification/bug-management.md) |
 | How is it fixed? | `propose_patch`, `apply_patch`, `update_patch` | [Patch Management](../code-modification/patch-management.md) |
-| **Which changes are in this build?** | `get_source_changes` | [Source in a Build](../code-modification/patch-verification.md#source-in-a-build) |
+| **Which changes are in this build?** | `get_source_changes` | [Source in a Build](../code-modification/patch-management.md#source-in-a-build) |
 
 It uses the command `git`, and has no process of its own: it needs no device, and only reads and writes records in `result/` and in `target_projects/patch/`. In a terminal, `lnxdev-cli patch` is its command.
 

@@ -4,7 +4,7 @@
 
 !!! abstract "Linux Server Setup"
     Install the MCP server on the Linux development server, and log in to it with a key.
-    [Setup Tasks](#setup-tasks) · [PC to Server](#pc-to-server) · [Check](#check-the-installation) · [Install](#install-from-the-repository)
+    [VS Code Host Tasks](#vs-code-host-tasks) · [PC to Server](#pc-to-server) · [Check](#check-the-installation) · [Install](#install-from-the-repository)
     Next: [Tool Installation](tool-installation.md)
 
 ```mermaid
@@ -36,19 +36,39 @@ flowchart LR
     | 4 | [GitHub and Docker Setup](github-docker-setup.md): tests from issues, results on a site, and builds in Docker | Optional |
     | 5 | [Environment Verification](environment-verification.md): check everything, then connect your boards | Always |
 
-## Setup Tasks
+## VS Code Host Tasks
 
 <br/>
 
-They install the server. The whole way, from the installation to the check:
+!!! danger "Host Tasks: in VS Code Host (your PC)"
+    The **VS Code Host Tasks** install the server. They are in `.vscode/tasks.json` of this repository: open this repository in **VS Code Host (your PC, Windows or Linux)**, then select **Terminal → Run Task**. VS Code Remote (Linux server) has [other tasks](vs-code-tasks.md), the **Remote Tasks**.
+
+??? question "What is a Host Task, and how do I start it?"
+    A **VS Code Task** is a command that you select in a menu instead of typing it. A **Host Task** runs on your PC, and reaches the server through SSH.
+
+    | Step | In VS Code Host (your PC) |
+    |---|---|
+    | **1. Open this repository** | **File → Open Folder**, the folder of the clone. The bottom left must **not** say `SSH: dev-server` |
+    | **2. Open the list** | **Terminal → Run Task** |
+    | **3. Select the task** | `Host Setup-2: Install on Server`. Before it, only if the server still asks for a password: `Host Setup-1: Copy SSH Key` |
+    | **4. Type the server** | In the field at the top, such as `dev-server` |
+    | **5. Answer in the terminal below** | The password of the server, and which tools to install |
+
+    | | **Host Tasks** | **Remote Tasks** |
+    |---|---|---|
+    | Install the server | **Yes** | No |
+    | Checklist, missing tools | No | [Yes](tool-installation.md#the-checklist) |
+    | Runs on | Your PC | The Linux server |
+
+The whole way, from the installation to the check:
 
 ```mermaid
 flowchart LR
-    subgraph PC["VS Code window on your PC"]
+    subgraph PC["VS Code Host: your PC, Windows or Linux"]
         K["1. Copy <br/> SSH key"] --> I["2. INSTALL <br/> server and tools"]
         I --> C["3. Connect <br/> the AI agent"]
     end
-    subgraph SRV["VS Code window on the server"]
+    subgraph SRV["VS Code Remote (Linux server)"]
         S["4. Status"] --> T["5. Board <br/> test"]
         T --> P["6. Pipeline"]
     end
@@ -64,12 +84,12 @@ flowchart LR
     style SRV fill:#2f9e4411,stroke:#2f9e44,stroke-dasharray:5 5
 ```
 
-Run them in the VS Code window **on your PC**, in this order:
+Run the Host Tasks in this order:
 
-| Order | Task | What it does | It asks for |
+| Order | Host Task | What it does | It asks for |
 |---|---|---|---|
-| **1** | `Setup-1: Copy SSH Key` | Lets your PC log in to the server without a password | The server, and its password once |
-| **2** | **`Setup-2: Install on Server`** | Installs the server and the [workspace](environment-verification.md), and starts the Main MCP. Then it **installs the missing tools** | The server, [which tools](tool-installation.md#a-way-of-its-own), and the password of the server for packages |
+| **1**, option | `Host Setup-1: Copy SSH Key` | **Only if `ssh dev-server` still asks for a password.** Lets your PC, and with it the AI agent, log in to the server | The server, and its password once |
+| **2** | **`Host Setup-2: Install on Server`** | Installs the server and the [workspace](environment-verification.md), and starts the Main MCP. Then it **installs the missing tools** | The server, [which tools](tool-installation.md#a-way-of-its-own), and the password of the server for packages |
 | **3** | No task: [connect an agent](ai-agent-setup.md#connect-an-agent) in a terminal | Registers `lnxdev` with Claude Code or Codex | - |
 
 **What to type as the server:**
@@ -80,18 +100,24 @@ Run them in the VS Code window **on your PC**, in this order:
 | WSL on this PC | `user@127.0.0.1`. On Windows, the tasks also take the Wi-Fi or LAN address of your PC, and use `127.0.0.1` instead |
 | Has a name in `~/.ssh/config` | The name, such as [`dev-server`](#the-name-dev-server) |
 
-If `Setup-1` does not ask for a password, your key is already on the server.
+!!! info "Two SSH keys, both an option"
+    | Task | From → to | What for | Needed only if |
+    |---|---|---|---|
+    | `Host Setup-1: Copy SSH Key` | Your PC → the server | Log in to the server: the AI agent and VS Code. **Not for Git** | The server still asks for a password |
+    | `Remote Setup Option: GitHub SSH Key` | The server → GitHub | **The Git of your target project**, in `target_projects/<name>/` | The server itself pushes it to GitHub |
 
 !!! info "The server is a Linux server"
     The installation goes only through SSH, to a Linux computer with Ubuntu. For a trial without one, Ubuntu in WSL also works if it has an [SSH server](#ssh-server), and is installed in the same way. WSL has limits that a real server does not have, for example with USB: **read the [limits of WSL](why-linux.md#limits-of-wsl) first**.
 
-Three more Setup Tasks are only for special cases:
+#### Setup Options
+
+Nobody needs these three for the installation. Each one is only for a special case:
 
 | Task | Only if | Run it in |
 |---|---|---|
-| `Setup: GitHub SSH Key` | The local LLM commits and pushes, see [Server to GitHub](workspace-structure.md#server-to-github) | Window on the server |
-| `Setup: Attach USB to WSL` | The server is WSL on this PC. After each restart it gives [your USB devices](why-linux.md#commands-that-only-wsl-needs) to WSL | Window on your PC, Windows |
-| `Setup: Install venv on this` | You change the source of this server. It creates `.venv` and runs the tests; it does **not** install the server. On Windows it only creates `.venv`, for the documents | Linux, WSL, or Windows |
+| `Remote Setup Option: GitHub SSH Key` | **For the Git of your target project**: the server itself pushes `target_projects/<name>/` to GitHub, see [Server to GitHub](workspace-structure.md#server-to-github) | VS Code Remote (Linux server) |
+| `Host Setup: Attach USB to WSL` | The server is WSL on this PC. After each restart it gives [your USB devices](why-linux.md#commands-that-only-wsl-needs) to WSL | VS Code Host (your PC), only Windows |
+| `Host Setup: Install venv on this` | You change the source of this server. It creates `.venv` and runs the tests; it does **not** install the server. On Windows it only creates `.venv`, for the documents | Linux, WSL, or Windows |
 
 ## The Name dev-server
 
@@ -114,13 +140,13 @@ Then `ssh dev-server` is the same as `ssh your-account@192.0.2.10`.
 | **One place to change** | If the server gets another address, change only `HostName`. VS Code, Claude Code, and Codex stay as they are |
 | **Nothing private in a repository** | A file such as `.codex/config.toml` then has neither the address nor the account |
 
-`Setup-1` and `Setup-2` also work without it, with `user@IP`. [Connect an Agent](ai-agent-setup.md#connect-an-agent) uses the name. On another PC, write it into the `~/.ssh/config` there as well.
+`Host Setup-1` and `Host Setup-2` also work without it, with `user@IP`. [Connect an Agent](ai-agent-setup.md#connect-an-agent) uses the name. On another PC, write it into the `~/.ssh/config` there as well.
 
 ## PC to Server
 
 <br/>
 
-The AI agent and VS Code then log in with a key, without a password. They need this, because an agent cannot answer a password prompt. Run the task `Setup-1: Copy SSH Key` on your PC, or:
+The AI agent and VS Code then log in with a key, without a password. They need this, because an agent cannot answer a password prompt. Run the task `Host Setup-1: Copy SSH Key` on your PC, or:
 
 === "Linux"
 
@@ -149,7 +175,7 @@ It must run on the server before the installation.
     PermitRootLogin no
     ```
 
-    Without a password login, `Setup-1: Copy SSH Key` cannot copy the first key. Then add your public key to `~/.ssh/authorized_keys` on the server yourself. For a server on another computer, leave out `ListenAddress`, and copy the key before you switch off the password.
+    Without a password login, `Host Setup-1: Copy SSH Key` cannot copy the first key. Then add your public key to `~/.ssh/authorized_keys` on the server yourself. For a server on another computer, leave out `ListenAddress`, and copy the key before you switch off the password.
 
 ## Check the Installation
 
@@ -157,7 +183,7 @@ It must run on the server before the installation.
 
 First look at the output of step 2. Before the question about the tools, it must have `The Main MCP is running` and `Ready.`
 
-Then open a second VS Code window **on the server**, with **Remote-SSH: Connect to Host**, and open the folder `~/workspace` there. The installation has put all tasks of the server into it, so you need no copy of this repository. Run these tasks:
+Then open **VS Code Remote (Linux server)**, a second window, with **Remote-SSH: Connect to Host**, and open the folder `~/workspace` there. The installation has put all tasks of the server into it, so you need no copy of this repository. Run these tasks:
 
 | Order | Check | Task | You should see |
 |---|---|---|---|
@@ -168,13 +194,13 @@ Then open a second VS Code window **on the server**, with **Remote-SSH: Connect 
 
 | You see | Cause | What to do |
 |---|---|---|
-| `Permission denied` in step 2 | The key is not on the server | Run `Setup-1: Copy SSH Key` again |
+| `Permission denied` in step 2 | The key is not on the server | Run `Host Setup-1: Copy SSH Key` again |
 | `Connection timed out` | The address is wrong, or the server has no SSH server there | Type `user@IP` of the **server**; for WSL on this PC `user@127.0.0.1` |
 | `cannot run here` in `CLI: List` | The board of this pipeline is not in the settings | [Describe the board](workspace-structure.md#automate-a-board), or take the [settings that you had](#install-again) |
-| `openocd-esp32`, `esptool`, or `qemu-system-xtensa` is not installed | ESP-IDF brings them, and it is optional | `Setup-2: Install Missing Tools`, or `lnxdev-cli install esp-idf` |
+| `openocd-esp32`, `esptool`, or `qemu-system-xtensa` is not installed | ESP-IDF brings them, and it is optional | `Remote Setup-2: Install Missing Tools`, or `lnxdev-cli install esp-idf` |
 | `Python 3.11 or later with venv is required` | It is missing on the server | `sudo apt install python3 python3-venv` on the server |
-| `FAILED, the reason is above the list` | A tool could not be installed; the others are | Read the message of its command above the list, then run `Setup-2: Install Missing Tools` again, and choose only this one |
-| A permission is missing, such as for `get_kernel_log`, `perf`, or `tcpdump` | Ubuntu allows it only for administrators | Choose its number in `Setup-2: Install Missing Tools`, see [Permissions](tool-installation.md#permissions) |
+| `FAILED, the reason is above the list` | A tool could not be installed; the others are | Read the message of its command above the list, then run `Remote Setup-2: Install Missing Tools` again, and choose only this one |
+| A permission is missing, such as for `get_kernel_log`, `perf`, or `tcpdump` | Ubuntu allows it only for administrators | Choose its number in `Remote Setup-2: Install Missing Tools`, see [Permissions](tool-installation.md#permissions) |
 | The Main MCP does not run | The service has stopped | `Main MCP: Log` shows why, then `Main MCP: Restart` |
 | `error` for a board or an instrument | The cable or a program is missing; the reason is in the same line | Connect or install it, then `CLI: Status` again |
 | `lnxdev` is missing or not connected | The agent is not registered, or uses an old path | [Connect an Agent](ai-agent-setup.md#connect-an-agent) again, and start a new conversation |
@@ -243,7 +269,7 @@ The same installation in a terminal, without VS Code. You clone this repository 
 |---|---|
 | Installs the server | In `~/.local/share/lnxdev-mcp`, with its commands in `~/.local/bin` |
 | Creates the workspace | With the example firmware `hello` and `esp32` in `target_projects/`, and the files of `mcp/` in this repository. An update replaces only files that nobody has changed on the server |
-| Writes `.vscode/` of the workspace | Four files: the [tasks](vs-code-tasks.md#server-tasks), the [Testing view](vs-code-tasks.md#tests-in-the-testing-view), [Run and Debug](vs-code-tasks.md#run-and-debug), and the [extensions](vs-code-debugging.md#extensions). A file that you have changed is kept |
+| Writes `.vscode/` of the workspace | Four files: the [tasks](vs-code-tasks.md#remote-tasks), the [Testing view](vs-code-tasks.md#tests-in-the-testing-view), [Run and Debug](vs-code-tasks.md#run-and-debug), and the [extensions](vs-code-debugging.md#extensions). A file that you have changed is kept |
 | Creates `devices.toml` and `server.toml` | Only if there is no `devices.toml`; `~/.config/lnxdev-mcp/devices.toml` is a link to it. If you have deleted the workspace, both are made again |
 | **Starts the Main MCP** | As the service `lnxdev-main_mcp` of your account; `systemd` restarts it when it is dead. With `--no-service` it is not started |
 
@@ -260,9 +286,9 @@ To begin with a new workspace, **rename the old one instead of deleting it**. It
 mv ~/workspace ~/workspace_2        # on the server, while no test is running; take a name that does not exist yet
 ```
 
-Then run `Setup-2: Install on Server`.
+Then run `Host Setup-2: Install on Server`.
 
-!!! warning "Reload the VS Code window of the server"
+!!! warning "Reload VS Code Remote (Linux server)"
     A window that was open before still looks at the old folder: its files are those of `~/workspace_2`, and the **Testing** view stays empty. Press ++f1++, and select **Developer: Reload Window**.
 
 Take from the old one what you need:

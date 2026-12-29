@@ -4,7 +4,7 @@
 
 !!! abstract "Result Data Format"
     What a job writes into `result/`, for programs that read it. People read `report.md` or the [result pages](../tests/index.md).
-    [System Specification](overview.md) · [ID Structure](../id-structure.md) · [Folder of a Job](../tools/main-mcp.md#folder-of-a-job) · [CLI Commands](cli-commands.md)
+    [System Specification](overview.md) · [ID Structure](../id-structure.md) · [Folder of a Job](#folder-of-a-job) · [CLI Commands](cli-commands.md)
 
 ```mermaid
 flowchart LR
@@ -30,7 +30,25 @@ flowchart LR
 
     The checks of a design are in `result/<BOARD_ID>/hw/<HW_ID>/<RUN_ID>/`, with the same files.
 
-## Report of a Job
+## Results of a Job
+
+<br/>
+
+From the whole job down to one test:
+
+### Folder of a Job
+
+<br/>
+
+--8<-- "README.md:result-folder"
+
+??? question "Which forms are there for people?"
+    --8<-- "README.md:result-forms"
+
+!!! warning "What is never published"
+    --8<-- "README.md:result-safety"
+
+### Report of a Job
 
 <br/>
 
@@ -57,7 +75,7 @@ flowchart LR
 !!! info "Stopped jobs and older results"
     A run that was stopped is not counted, so its time is only in its own report, `run-00x-report.json`. Results until v0.15.0 have no total time.
 
-## Report of a Run
+### Report of a Run
 
 <br/>
 
@@ -84,7 +102,7 @@ Each entry of `steps`:
 | `values` | Numbers that have a limit |
 | `profile` | The top lines of a profiler |
 
-## Each Step
+### Each Step
 
 <br/>
 
@@ -104,7 +122,7 @@ The table **Steps of the Last Run** of a [published result](../tests/index.md) l
 !!! note "A step with the name of a test"
     `run-001-test-CT-UART-001.json` is then the result of the test, and the step has `run-001-test-CT-UART-001.step.json`. Both share the log of the step. A step that never started has no files.
 
-## Each Test
+### Each Test
 
 <br/>
 
@@ -130,7 +148,7 @@ slowest_stop_ms = 114.7
 
 A [published result](../tests/index.md) links both next to the `CT_ID`: in the table **CT**, in **CT Details**, and in the list of the [CT Results](../tests/ct-results.md). Tests of other programs, which come from a JUnit file, have only the files of their step.
 
-## Names of the Files
+### Names of the Files
 
 <br/>
 
@@ -145,7 +163,7 @@ The folder of a job has **only files**. Each name is `<repetition>-<kind>-<name>
 | `check-` | Output of a check at the end | `run-001-check-boot.log` |
 | `debug-` | GDB, and the reason of a crash | `run-001-debug-crash.log` |
 | `profiling-` | Output of a profiler | `run-001-profiling-speed.log` |
-| `source-` | [Which source was built](../code-modification/patch-verification.md#source-in-a-build): commit, patches, and changes that are not committed. Never published | `run-001-source-CI-HELLO-001.json`, `run-001-source-CI-HELLO-001.diff` |
+| `source-` | [Which source was built](../code-modification/patch-management.md#source-in-a-build): commit, patches, and changes that are not committed. Never published | `run-001-source-CI-HELLO-001.json`, `run-001-source-CI-HELLO-001.diff` |
 | `log-` | UART, kernel, and the script itself | `run-001-log-uart.log`, `run-001-log-dmesg.log`, `run-001-log-proc-sys.log`, `run-001-log-script.log` |
 
 ```bash
@@ -157,7 +175,13 @@ ls ~/workspace/result/<BOARD_ID>/<RUN_ID>/run-037-*                        # eve
     A job with 500 repetitions has about 3000 files. Start with `report.md`: it names the failed repetitions and links to their logs.
     Until v0.14.1, each repetition had its own folder `run-001/` with `build/`, `deploy/`, `test/`, `debug/`, `profiling/`, and `logs/`. These older results stay as they are.
 
-## Record of a Build
+## Other Records
+
+<br/>
+
+They are kept apart from the jobs:
+
+### Record of a Build
 
 <br/>
 
@@ -167,11 +191,11 @@ ls ~/workspace/result/<BOARD_ID>/<RUN_ID>/run-037-*                        # eve
 |---|---|
 | `ci_id`, `source`, `built`, `run_id` | Which `CI_ID`, commit, time, and job |
 | `firmware`, `sha256` | The file that CD flashes, and the checksum of all kept files |
-| `environment` | `toolchain`, the versions of `programs`, and `variables`, see [Environment of a CI_ID](../pipeline/ci.md#environment-of-a-ci_id) |
+| `environment` | `toolchain`, the versions of `programs`, and `variables`, see [Environment of a CI_ID](../pipeline/ci-cd-ct.md#environment-of-a-ci_id) |
 
-Next to it are `source.json` and `source.diff`: which [source](../code-modification/patch-verification.md#source-in-a-build) was built.
+Next to it are `source.json` and `source.diff`: which [source](../code-modification/patch-management.md#source-in-a-build) was built.
 
-## Records of Bugs and Patches
+### Records of Bugs and Patches
 
 <br/>
 

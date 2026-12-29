@@ -6,7 +6,7 @@
     The programs that the tests need on the server: see what is missing with the checklist, then install it.
     Before: [Linux Server Setup](linux-server-setup.md) · Next: [AI Agent Setup](ai-agent-setup.md)
 
-The tests need programs on the server: debuggers, simulators, KiCad, drivers. **`Setup-2: Install on Server` already asks for the missing ones** at its end. Later, do it with the two tasks of the server. A few programs must be **downloaded by hand**, because their makers allow it only to people.
+The tests need programs on the server: debuggers, simulators, KiCad, drivers. **`Host Setup-2: Install on Server` already asks for the missing ones** at its end. Later, do it with the two [Remote Tasks](#the-checklist). A few programs must be **downloaded by hand**, because their makers allow it only to people.
 
 ```mermaid
 flowchart LR
@@ -14,7 +14,7 @@ flowchart LR
     CHECK --> HAND["2. Download by hand <br/> Digilent"]
     CHECK --> OWN["3. A way of its own <br/> Ollama"]
     CHECK --> PERM["4. Permission <br/> UART, tcpdump, perf"]
-    HAND -->|file in Downloads| TASK["Setup-2: Install <br/> Missing Tools"]
+    HAND -->|file in Downloads| TASK["Remote Setup-2: Install <br/> Missing Tools"]
     AUTO --> TASK
     TASK --> OK["Ready"]
     OWN & PERM -->|you type it| OK
@@ -32,7 +32,6 @@ flowchart LR
 !!! info "Terms"
     | Term | Meaning |
     |---|---|
-    | **Task** | An entry of the VS Code menu **Terminal → Run Task**. Each window shows only its own tasks: those of the server are in the window in which `~/workspace` of the server is open |
     | **Package** | A program that Ubuntu installs and updates itself |
     | **Repository** | A place where Ubuntu finds packages. KiCad has one of its own, because that of Ubuntu is too old |
     | **`.deb` file** | A package that you download as a file |
@@ -44,14 +43,33 @@ flowchart LR
 
 <br/>
 
-Run them in the VS Code window **on the server**, in which `~/workspace` is open:
+!!! danger "VS Code Tasks: Host or Remote?"
+    VS Code has **two windows with two different `tasks.json`**. The first word of a Setup Task says where it belongs:
+
+    | | **VS Code Host** | **VS Code Remote** |
+    |---|---|---|
+    | **Runs on** | Your PC, Windows or Linux | The Linux server |
+    | **Open in VS Code** | This repository | `~/workspace`, with Remote-SSH |
+    | **Bottom left of the window** | No server name | `SSH: dev-server` |
+    | **File with the tasks** | `.vscode/tasks.json` of this repository | `~/workspace/.vscode/tasks.json` |
+    | **Tasks** | `Host Setup-1`, `Host Setup-2` | **`Remote Setup-1`, `Remote Setup-2`** |
+    | **When** | First: [Linux Server Setup](linux-server-setup.md#vs-code-host-tasks) | **This page** |
+
+!!! tip "Start a Remote Task"
+    1. Press ++f1++, select **Remote-SSH: Connect to Host**, then `dev-server`, and open the folder `~/workspace`. Here VS Code itself says "Host" for the server.
+    2. Select **Terminal → Run Task**, then the task. If it is not in the list, you are in VS Code Host (your PC).
+    3. Answer in the terminal below: `Remote Setup-2` asks what to install, and for your password on the server.
+
+    All tasks of both windows are in [VS Code Tasks](vs-code-tasks.md).
+
+Use the **Remote Tasks** in this order. The command in the last column does the same in a terminal of the server:
 
 | Order | Task | What it does | Terminal |
 |---|---|---|---|
-| **1** | **`Setup-1: Checklist`** | Shows what is there and what is missing: programs, permissions, and [the devices in the settings](#settings-and-devices). It changes nothing | `lnxdev-cli config --check` |
+| **1** | **`Remote Setup-1: Checklist`** | Shows what is there and what is missing: programs, permissions, and [the devices in the settings](#settings-and-devices). It changes nothing | `lnxdev-cli config --check` |
 | **2** | Your browser | [Download](#download-by-hand) the files that the checklist names, with their links; only with a Digilent device | - |
-| **3** | **`Setup-2: Install Missing Tools`** | **Asks what to install**, and installs it: packages, downloaded files, ESP-IDF, PCB tools, Pandoc, and [permissions](#permissions). Packages, files, and permissions need your password | `lnxdev-cli config --check --install` |
-| **4** | `Setup-1: Checklist` again | Shows what is left, such as [a way of its own](#a-way-of-its-own) | `lnxdev-cli config --check` |
+| **3** | **`Remote Setup-2: Install Missing Tools`** | **Asks what to install**, and installs it: packages, downloaded files, ESP-IDF, PCB tools, Pandoc, and [permissions](#permissions). Packages, files, and permissions need your password | `lnxdev-cli config --check --install` |
+| **4** | `Remote Setup-1: Checklist` again | Shows what is left, such as [a way of its own](#a-way-of-its-own) | `lnxdev-cli config --check` |
 
 !!! example "Screen: the checklist of a server"
     The programs, designs, and permissions of a server in WSL. Everything is installed. `usbmon` is not possible in WSL, `nsys` and `ncu` need an NVIDIA GPU that Linux can see, `cyclictest` waits for your [permission](#permissions), and `trace-cmd` and `bpftrace` work only for root. The colors were added for this page. The list goes on with [the devices](#settings-and-devices).
@@ -72,7 +90,7 @@ Run them in the VS Code window **on the server**, in which `~/workspace` is open
     ```text
     54 of 61 are ready or not needed.
 
-    Automatic: the task "Setup-2: Install Missing Tools" in the window on the server, or lnxdev-cli config --check --install
+    Automatic: the task "Remote Setup-2: Install Missing Tools" in VS Code Remote (Linux server), or lnxdev-cli config --check --install
       gdb ngspice kicad
       lnxdev-cli install esp-idf
 
@@ -150,21 +168,27 @@ Boards in the settings
 |---|---|---|
 | `OK` | It is there, and this account may use it, also if no device in the settings needs it yet | Nothing |
 | **`MISSING`** | It is not installed | See below the list how to get it |
-| **`NO PERMISSION`** | It is installed, but this account may not use it | Decide yourself: choose it by its number in `Setup-2: Install Missing Tools`, or type the command at the end of the list |
+| **`NO PERMISSION`** | It is installed, but this account may not use it | Decide yourself: choose it by its number in `Remote Setup-2: Install Missing Tools`, or type the command at the end of the list |
 | `not needed` | It is not installed, and nothing in the settings uses it | Nothing. For the Digilent programs, the links are below the list |
 | `not possible` | This server does not have what it needs, such as `usbmon` in the kernel of WSL, or an NVIDIA GPU for `nsys` | For `usbmon`, use a server with Linux and without WSL. For `nsys`, see [NVIDIA GPU Profilers](test-framework/profilers.md#nvidia-gpu-profilers) |
 
 !!! warning "Permissions are never set automatically"
-    Some of them let every user of the server see all network packets or USB transfers. So `Setup-2: Install Missing Tools` gives a permission only if you choose its number. Enter alone never does.
+    Some of them let every user of the server see all network packets or USB transfers. So `Remote Setup-2: Install Missing Tools` gives a permission only if you choose its number. Enter alone never does.
 
 !!! danger "`usbmon` does not work in WSL"
     The kernel of WSL is built without it, and no installation changes this. The checklist shows `[-]` and `not possible`. To record USB transfers, use a computer with only Linux. All other tools of this page also work in WSL. See all [limits of WSL](why-linux.md#limits-of-wsl).
 
-## Automatic
+## Install
 
 <br/>
 
-`Setup-2: Install Missing Tools` installs all of these.
+There are four ways, the same as in the picture above. The checklist says which one a program needs:
+
+### Automatic
+
+<br/>
+
+`Remote Setup-2: Install Missing Tools` installs all of these.
 
 <!-- tools:automatic -->
 
@@ -213,7 +237,7 @@ Boards in the settings
 
 <!-- /tools:automatic -->
 
-## Download by Hand
+### Download by Hand
 
 <br/>
 
@@ -231,13 +255,13 @@ Boards in the settings
 
 1. Open both pages, and take the files for **Linux 64-bit** that end with `amd64.deb`. Which entry is the right one is explained in [Download the Digilent packages](tools/sub-mcp.md#download-the-digilent-packages).
 2. Leave them in **Downloads**: `~/Downloads` on the server, or the folder Downloads of Windows with WSL. For another server, copy them there: `scp digilent.*.deb dev-server:Downloads/`.
-3. Run `Setup-2: Install Missing Tools`. It checks that the files are really these packages, and installs both. Without a Digilent device in the settings, choose their number in the list; Enter alone does not install them.
+3. Run `Remote Setup-2: Install Missing Tools`. It checks that the files are really these packages, and installs both. Without a Digilent device in the settings, choose their number in the list; Enter alone does not install them.
 
-## A Way of Its Own
+### A Way of Its Own
 
 <br/>
 
-**`Setup-2: Install Missing Tools` also installs these tools.** It shows a numbered list, and you choose:
+**`Remote Setup-2: Install Missing Tools` also installs these tools.** It shows a numbered list, and you choose:
 
 ```text
 What shall be installed?
@@ -251,7 +275,7 @@ What shall be installed?
 Numbers such as "1 3", Enter for 1 to 2, 0 for nothing:
 ```
 
-**Enter** installs everything that is missing, without the tools that your settings do not need. In a script, without a terminal, it does the same. **0** installs nothing, and you can do it later. To leave out the question in `Setup-2: Install on Server`, type `python scripts/install_server.py <server> --no-tools`.
+**Enter** installs everything that is missing, without the tools that your settings do not need. In a script, without a terminal, it does the same. **0** installs nothing, and you can do it later. To leave out the question in `Host Setup-2: Install on Server`, type `python scripts/install_server.py <server> --no-tools`.
 
 | Only if you want it | It becomes `MISSING`, and Enter installs it too |
 |---|---|
@@ -279,7 +303,7 @@ The Wi-Fi sniffer brings only the source of its firmware, [wifisniffer](https://
 |  | `gnuradio-python` | Frequencies of a signal, with GNU Radio (2.4 GB) | `lnxdev-cli install gnuradio` |
 |  | `openems-python` | Fields of fast signals, with openEMS (3 GB) | `lnxdev-cli install openems` |
 |  | `Xyce` | Simulate a very large circuit | `lnxdev-cli install xyce` |
-| **Hardware Verification - RTL and Waveform** | `cocotb` | Python part of the same simulation | It comes with the server, by the task Setup-2: Install on Server |
+| **Hardware Verification - RTL and Waveform** | `cocotb` | Python part of the same simulation | It comes with the server, by the task Host Setup-2: Install on Server |
 | **Target Reference Boards** | `AM62A7 design` | Board of TI to start an own one from, for the tests of PL-PCB-AM62A7 | `lnxdev-cli install boards` |
 |  | `ESP32-S3 design` | Board of Espressif to start an own one from, for the tests of PL-PCB-ESP32S3 | `lnxdev-cli install boards` |
 | **Test Equipment** | `wifisniffer` | Record the Wi-Fi of a board with an ESP32-S3; the file opens in Wireshark | `lnxdev-cli install wifi-sniffer` |
@@ -294,12 +318,12 @@ The Wi-Fi sniffer brings only the source of its firmware, [wifisniffer](https://
 
 See [ESP32](tools/esp32.md) and [Local LLM](tools/local-llm.md). ESP-IDF also contains its own OpenOCD and the virtual ESP32.
 
-## Permissions
+### Permissions
 
 <br/>
 
 !!! warning "Permissions are never set automatically"
-    Some of them let every user of the server see all network packets or USB transfers. So `Setup-2: Install Missing Tools` shows each one with its command, and gives it only if you choose its number. Enter alone never does.
+    Some of them let every user of the server see all network packets or USB transfers. So `Remote Setup-2: Install Missing Tools` shows each one with its command, and gives it only if you choose its number. Enter alone never does.
 
 !!! info "When it begins to work"
     `serial ports` and `cyclictest` need a restart of the server, because the Main MCP keeps the old rights until then. In WSL, that is `wsl --shutdown` on Windows. `trace-cmd` and `bpftrace` are only for root, so they are not offered.
@@ -327,8 +351,8 @@ Every package is in one of these files, so a new server gets the same ones:
 | File | What is in it | Installed by | Where |
 |---|---|---|---|
 | **`requirements-apt.txt`** | All [packages of Ubuntu](#automatic) | `lnxdev-cli config --check --install` | The system, with `sudo` |
-| **`pyproject.toml`** | Python packages of the server, and of the tests of boards | `Setup-2: Install on Server` | `~/.local/share/lnxdev-mcp` |
-| **`requirements.txt`** | The same, and those to change the server: tests and MkDocs | `Setup: Install venv on this` | `.venv` of this repository |
+| **`pyproject.toml`** | Python packages of the server, and of the tests of boards | `Host Setup-2: Install on Server` | `~/.local/share/lnxdev-mcp` |
+| **`requirements.txt`** | The same, and those to change the server: tests and MkDocs | `Host Setup: Install venv on this` | `.venv` of this repository |
 | **`requirements-pcb.txt`** | Python packages of the PCB tools | `lnxdev-cli install copper` | `~/workspace/mcp/tools/pcb-calculation` |
 
 !!! info "Why several files"
@@ -340,15 +364,15 @@ Every package is in one of these files, so a new server gets the same ones:
     | **Ubuntu** | `mcp/main_mcp/checklist.py`, then `python scripts/list_tests.py`. It writes `requirements-apt.txt` and the table [Automatic](#automatic) |
     | **Python** | The file of its environment, with a range of versions such as `>=5,<7` |
 
-## On Your PC
+## On Your PC (Host)
 
 <br/>
 
-The checklist looks only at the server. These programs belong to the PC in front of you:
+The checklist looks only at the **server (Remote)**. These programs belong on the **Host**, the PC in front of you:
 
 | Program | What you need it for | How |
 |---|---|---|
-| **VS Code** with Remote-SSH or WSL | The tasks | [Setup Tasks](linux-server-setup.md#setup-tasks) |
+| **VS Code** with the extension [Remote - SSH](environment-verification.md#check-vs-code) | The tasks, and VS Code Remote | [VS Code Host Tasks](linux-server-setup.md#vs-code-host-tasks) |
 | `usbipd` | Only with WSL: gives a USB device to the server | [Download](https://github.com/dorssel/usbipd-win/releases), then its [commands](why-linux.md#commands-that-only-wsl-needs) |
 | GTKWave | Look at the waveforms of a simulation | `sudo apt install gtkwave`, or [Download](https://gtkwave.sourceforge.net/) |
 

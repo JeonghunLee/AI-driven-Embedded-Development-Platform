@@ -27,7 +27,7 @@ Each result names its **`BOARD_ID`**, the equipment, the mode (`mock` or `hil`),
     | ID | Leads to |
     |---|---|
     | **`PL-`** `PIPELINE_ID` | The result of this job; on the page of the result, its settings and steps on GitHub |
-    | **`CI-`**, **`CD-`** | The result of this job; on the page of the result, what [CI](../pipeline/ci.md) and [CD](../pipeline/cd.md) are |
+    | **`CI-`**, **`CD-`** | The result of this job; on the page of the result, what [CI](../pipeline/ci-cd-ct.md#continuous-integration-ci) and [CD](../pipeline/ci-cd-ct.md#continuous-deployment-cd) are |
     | **`CT-`**, **`DV-`** | This test in the result |
     | **`BD-`** `BOARD_ID` | The board with its settings, on the page of its server |
     | **`HW-`** `HW_ID` | The newest result of this design |
@@ -189,7 +189,7 @@ lnxdev-cli publish --latest 5                       # send the newest 5
 lnxdev-cli publish --choose                         # show them with numbers, and ask which ones to send
 ```
 
-In VS Code, these are the tasks `Results: Not on GitHub` and `Results: Publish` in the window [on the server](../vs-code-tasks.md#server-tasks). The report is the same as if it had been sent at once, only without the summary of the local LLM.
+In VS Code, these are the tasks `Results: Not on GitHub` and `Results: Publish` in the window [on the server](../vs-code-tasks.md#remote-tasks). The report is the same as if it had been sent at once, only without the summary of the local LLM.
 
 !!! info "Which results can be sent"
     Those since v0.17.0. Older ones do not say on which server and with which source they have run, so they cannot be compared with others.

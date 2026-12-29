@@ -40,7 +40,7 @@ flowchart LR
 | **It hangs** | The function in which it stands | The watchdog, or [`run_gdb`](../tools/serial-and-gdb.md#gdb) with `bt` | `CT-ESP32-004` |
 | **Text is missing or late** | The UART log with its times | `read_uart_log` | `CT-UART-003` |
 | Nothing is printed at all | Cable, power, and the chip number | [When the UART Fails](../pipeline-plan.md#when-the-uart-fails) | `CT-JTAG-001` |
-| It does not start after a flash | Is this build on the board? | The report of the [CD_ID](../pipeline/cd.md#is-the-right-build-on-the-board) | `CT-UART-004` |
+| It does not start after a flash | Is this build on the board? | The report of the [CD_ID](../pipeline/ci-cd-ct.md#is-the-right-build-on-the-board) | `CT-UART-004` |
 | It becomes slower or runs out of memory | Free memory, and the time of each task | [Tests Inside the Firmware](../tools/esp32.md#tests-inside-the-firmware) | `CT-ESP32-001`, `CT-ESP32-005` |
 | **The log is right, but the signal, the time, or the current is wrong** | The pins of the board, at the same time as the log | [A fixture](#measure-with-a-fixture) | `CT-UART-005`, `CT-BENCH-003` |
 | One function needs too much time | Share of each function | [`profile_firmware`](../test-framework/profilers.md#profile_firmware) | `CT-PROFILE-001` |

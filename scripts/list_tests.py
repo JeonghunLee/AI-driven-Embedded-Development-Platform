@@ -21,7 +21,7 @@ FORM = ROOT / ".github" / "ISSUE_TEMPLATE" / "ct_request.yml"
 PIPELINE_FORM = FORM.with_name("pl_request.yml")
 CI_CD_FORM = FORM.with_name("ci_cd_request.yml")
 HW_FORM = FORM.with_name("hw_request.yml")
-PIPELINE_PAGES = ROOT / "docs" / "pipeline"
+PIPELINE_PAGE = ROOT / "docs" / "pipeline" / "ci-cd-ct.md"
 PAGES = [ROOT / "docs" / "test-framework", ROOT / "docs" / "hardware"]
 TOOLS = ROOT / "docs" / "tool-installation.md"
 PACKAGES = ROOT / "requirements-apt.txt"
@@ -203,15 +203,14 @@ def updated(root: Path = ROOT) -> dict[Path, str]:
     other = replace_options(PIPELINE_FORM.read_text(encoding="utf-8"), "pipeline", pipelines)
     other = re.sub(r"^        \| PIPELINE_ID \|.*?(?=^\s*$)", lambda _: table_of_pipelines, other, count=1, flags=re.MULTILINE | re.DOTALL)
     texts = {FORM: form, PIPELINE_FORM: other}
-    texts[CI_CD_FORM] = CI_CD_FORM.read_text(encoding="utf-8")
+    texts |= {path: path.read_text(encoding="utf-8") for path in (CI_CD_FORM, PIPELINE_PAGE)}
     for name, rows in zip(("CI_ID", "CD_ID"), id_rows(root)):
         text = replace_options(texts[CI_CD_FORM], name.lower(), [f"No {name[:2]}", *(row[0] for row in rows)])  # GitHub does not allow "None"
         texts[CI_CD_FORM] = replace_table(text, name, rows)
-        page = PIPELINE_PAGES / f"{name[:2].lower()}.md"
         table = "\n".join(f"| `{row[0]}` | {' | '.join(row[1:])} |" for row in rows)
-        pattern = r"(<!-- ids -->\n\n\|[^\n]*\n\|[^\n]*\n).*?\n*(<!-- /ids -->)"
-        texts[page], count = re.subn(pattern, lambda match: f"{match[1]}{table}\n\n{match[2]}", page.read_text(encoding="utf-8"), flags=re.DOTALL)
-        assert count == 1, f"{page} has no table of IDs"
+        pattern = rf"(<!-- ids:{name} -->\n\n\|[^\n]*\n\|[^\n]*\n).*?\n*(<!-- /ids:{name} -->)"
+        texts[PIPELINE_PAGE], count = re.subn(pattern, lambda match: f"{match[1]}{table}\n\n{match[2]}", texts[PIPELINE_PAGE], flags=re.DOTALL)
+        assert count == 1, f"{PIPELINE_PAGE} has no table for {name}"
     designs = sorted(((name, entry) for name, entry in designs_of(root) if entry.get("tests")), key=lambda design: (design[1]["board"], design[0]))
     texts[HW_FORM] = replace_options(HW_FORM.read_text(encoding="utf-8"), "hw_id", [f"{entry['board']}, {name}" for name, entry in designs])
     texts[HW_FORM] = replace_table(texts[HW_FORM], "BOARD_ID", [[entry["board"], name, "FPGA" if all(test.startswith("DV-RTL-") for test in entry["tests"]) else "PCB", entry["description"], short_list(sorted(entry["tests"]))] for name, entry in designs])

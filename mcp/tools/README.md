@@ -20,7 +20,7 @@ These come from Ubuntu with `sudo apt install <package>`. All packages of the se
 ## What Is in This Folder
 
 **The commands below fill it, without `sudo`. Nobody edits the files by hand.** The task
-`Setup-2: Install Missing Tools` asks which of them you want. Only what you have installed is here;
+`Remote Setup-2: Install Missing Tools` asks which of them you want. Only what you have installed is here;
 `lnxdev-cli config --check` shows what is missing.
 
 | Command | Makes | For | Size |

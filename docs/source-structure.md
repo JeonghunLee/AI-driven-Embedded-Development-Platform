@@ -76,7 +76,7 @@ AI-driven-Embedded-Development-Platform/
 │   └── pull_request_template.md
 ├── .vscode/
 │   ├── extensions.json              # the extensions that VS Code offers on your PC
-│   └── tasks.json                   # VS Code Tasks, such as Setup-2: Install on Server
+│   └── tasks.json                   # VS Code Tasks, such as Host Setup-2: Install on Server
 ├── .claude/
 │   └── skills/                      # one folder for each skill: lets Claude Code find the SKILL.md in mcp/ and target_*/
 ├── .agents/

@@ -49,7 +49,7 @@ Open `~/workspace` in VS Code on the server, or type `ls -A ~/workspace`:
 | **`target_reference/`** | [Reference boards](hardware/pcb-layout-drc.md) of TI and Espressif; do not change them | `README.md`; `AM62A7` and `ESP32-S3` after `lnxdev-cli install boards` |
 | **`mcp/`** | Your settings in `configs/`, the pipelines, the tests, and the tools | Settings for virtual boards; [add your own](workspace-structure.md#automate-a-board) |
 | `result/` | One folder for each board, and in it one for each run | Empty until the first run |
-| `.vscode/` | [Tasks](vs-code-tasks.md#server-tasks), [tests](vs-code-tasks.md#tests-in-the-testing-view), and [Run and Debug](vs-code-debugging.md) | Four files |
+| `.vscode/` | [Tasks](vs-code-tasks.md#remote-tasks), [tests](vs-code-tasks.md#tests-in-the-testing-view), and [Run and Debug](vs-code-debugging.md) | Four files |
 
 !!! info "Every folder in detail"
     The whole tree, who fills what, and what to back up: [Workspace Structure](workspace-structure.md).
@@ -67,7 +67,7 @@ Open `~/workspace` in VS Code on the server, or type `ls -A ~/workspace`:
 | Your boards are registered | The same | A line `Target Board MCP` for each board, without `error` |
 | It starts again by itself | `lnxdev-cli server state` | `active (running)`, and `enabled` |
 | **The cross compilers are there** | The same as the next line, part `Cross compilers of the projects` | `Found` for each one |
-| **The programs are there** | `lnxdev-cli config --check`, task [`Setup-1: Checklist`](tool-installation.md#the-checklist) | `OK` for what you need, and `Connected` for your devices |
+| **The programs are there** | `lnxdev-cli config --check`, task [`Remote Setup-1: Checklist`](tool-installation.md#the-checklist) | `OK` for what you need, and `Connected` for your devices |
 | Your projects are in Git | `lnxdev-cli project state`, task `Project: State` | A commit for each project. `hello` is not in Git at first |
 
 What runs on the server now, and is it well? There are **two steps**, because a process that runs can still wait or have a problem:
@@ -183,7 +183,7 @@ Only if you use [issues or the result site](github-docker-setup.md). The server 
 
 | Where | Check | Command | You should see |
 |---|---|---|---|
-| **Your PC** | `gh` is logged in. The AI agent needs it to see [whether the CI has passed](github-docker-setup.md#gh) | `gh auth status` | `Logged in to github.com` |
+| **Your PC (Host)** | `gh` is logged in. The AI agent needs it to see [whether the CI has passed](github-docker-setup.md#gh) | `gh auth status` | `Logged in to github.com` |
 | **Server** | Only you can read the token | `stat -c %a ~/.config/lnxdev-mcp/github-token` | `600` |
 | **Server** | The token works for your repository | The command below | The number of an issue |
 | Server | It looks for issues by itself | `crontab -l` | A line with `lnxdev-mcp-issues` |
@@ -195,7 +195,7 @@ GH_TOKEN="$(cat ~/.config/lnxdev-mcp/github-token)" gh issue list --repo OWNER/R
 
 | You see | Cause | What to do |
 |---|---|---|
-| `gh: command not found` | It is not installed | Server: `Setup-2: Install Missing Tools`. PC: [cli.github.com](https://cli.github.com/) |
+| `gh: command not found` | It is not installed | Server: `Remote Setup-2: Install Missing Tools`. PC: [cli.github.com](https://cli.github.com/) |
 | `HTTP 401` or `Bad credentials` | The token has expired or was deleted | [Renew the token](github-docker-setup.md#renew-or-delete-a-token) |
 | `HTTP 403` or `404` | The token is not for this repository, or a permission is missing | [Create the token](github-docker-setup.md#github-token) again |
 
@@ -206,12 +206,58 @@ GH_TOKEN="$(cat ~/.config/lnxdev-mcp/github-token)" gh issue list --repo OWNER/R
 
 <br/>
 
-In the window **on the server**, in which `~/workspace` is open:
+**VS Code Remote (Linux server)** has two parts: the window on your PC, and the **VS Code Server** (`vscode-server`) on Linux. The extension **Remote - SSH** connects them:
+
+```mermaid
+flowchart LR
+    subgraph PC["HOST: your PC, Windows or Linux"]
+        UI["VS Code <br/> window, keyboard"] --> EXT["Extension <br/> REMOTE - SSH"]
+    end
+    subgraph SRV["SERVER: Linux"]
+        VS["VS CODE SERVER <br/> ~/.vscode-server"]
+        VS --> WS["~/workspace <br/> files, tasks"]
+        VS --> DBG["Tests, debugger, <br/> terminal"]
+    end
+    EXT ==>|SSH| VS
+
+    classDef entry fill:#1c7ed633,stroke:#1c7ed6,stroke-width:2px
+    classDef result fill:#2f9e4433,stroke:#2f9e44,stroke-width:2px
+    classDef focus fill:#f08c0033,stroke:#f08c00,stroke-width:4px,font-weight:bold
+    class UI entry
+    class EXT,VS focus
+    class WS,DBG result
+    style PC fill:#1c7ed611,stroke:#1c7ed6,stroke-dasharray:5 5
+    style SRV fill:#2f9e4411,stroke:#2f9e44,stroke-dasharray:5 5
+```
+
+!!! info "How to read the picture"
+    | In the picture | Meaning |
+    |---|---|
+    | **Remote - SSH** | You install it once, on your PC |
+    | **VS Code Server** | Comes by itself with the first connection, into `~/.vscode-server`. It is a part of VS Code, **not the MCP server** of this project |
+    | Files, tasks, tests, debugger | Run on the server. Your PC only shows them |
+
+??? question "Remote - SSH: how to install and use it"
+    | Step | What to do |
+    |---|---|
+    | **1. Install it on your PC** | **Extensions**, search `ms-vscode-remote.remote-ssh`, **Install** |
+    | **2. Connect** | Press ++f1++, select **Remote-SSH: Connect to Host**, then `dev-server`. The name comes from [`~/.ssh/config`](linux-server-setup.md#the-name-dev-server) |
+    | **3. Open the folder** | **File → Open Folder**, `~/workspace` |
+    | **4. Look at the bottom left** | It says `SSH: dev-server` |
+
+    | Problem | What helps |
+    |---|---|
+    | It asks for a password each time | Run [`Host Setup-1: Copy SSH Key`](linux-server-setup.md#pc-to-server) on your PC |
+    | The first connection takes long | It downloads the VS Code Server once, and again after an update of VS Code |
+    | The window does not connect any more | Press ++f1++, **Remote-SSH: Kill VS Code Server on Host**, then connect again. This does not stop the MCP server |
+    | An extension does nothing | Install it in this window too, with **Install in SSH: dev-server** |
+
+Now check in this window, in which `~/workspace` is open:
 
 | Check | Where | You should see |
 |---|---|---|
 | **The extensions are there** | **Extensions**, type `@recommended` | [All three](vs-code-debugging.md#extensions) installed in `SSH: dev-server` |
-| The tasks are there | **Terminal → Run Task** | `Setup-1: Checklist`, `CLI: Status`, and the [others](vs-code-tasks.md#server-tasks) |
+| The tasks are there | **Terminal → Run Task** | `Remote Setup-1: Checklist`, `CLI: Status`, and the [others](vs-code-tasks.md#remote-tasks) |
 | **The tests are found** | The flask symbol, **Testing** | [`mcp/pytest/test_cases`](vs-code-tasks.md#tests-in-the-testing-view) with its tests |
 | **The debugger works** | **Run and Debug**, `Board: BD-Sim-1, hello`, ++f5++ | It stops at the first line, in `reset`, see [VS Code Debugging](vs-code-debugging.md#debug-a-board) |
 

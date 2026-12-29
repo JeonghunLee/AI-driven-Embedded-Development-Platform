@@ -4,7 +4,7 @@
 
 !!! abstract "CI/CD Results"
     What **CI** has built, and what **CD** has brought onto the boards of all servers. For only one server, select it in [All Servers](all-servers.md): its page has a tab for them.
-    Go Back to the [Execution Results](index.md) · [CI](../pipeline/ci.md) · [CD](../pipeline/cd.md) · [Pipeline Results](pipeline-results.md)
+    Go Back to the [Execution Results](index.md) · [CI](../pipeline/ci-cd-ct.md#continuous-integration-ci) · [CD](../pipeline/ci-cd-ct.md#continuous-deployment-cd) · [Pipeline Results](pipeline-results.md)
 
 ??? question "GitHub Issue and Local: is a job listed twice?"
     | Table | Which jobs | Listed twice |
@@ -94,7 +94,7 @@
     | Reason | Example |
     |---|---|
     | **You see which build is on a board** | A test result is only useful when you know what was tested |
-    | **You find the last good build** | With its commit you can [go back to it](../pipeline/cd.md) |
+    | **You find the last good build** | With its commit you can [go back to it](../pipeline/ci-cd-ct.md#continuous-deployment-cd) |
 
 ```mermaid
 flowchart LR

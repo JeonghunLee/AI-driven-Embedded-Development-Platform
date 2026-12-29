@@ -38,7 +38,7 @@ flowchart LR
     | **Pytest Framework** | Runs one `CT_ID` or a group, once or many times |
     | **RUN_ID** | The job that was started. It keeps the results: values, pictures, and logs |
     | **Analysis Guide** | Only after a failure: it names the first place to look |
-    | **BUG_ID** | Is written after the analysis, when the cause is known. The change comes [after your approval](code-modification/patch-verification.md) |
+    | **BUG_ID** | Is written after the analysis, when the cause is known. The change comes [after your approval](code-modification/patch-management.md#verify-a-patch) |
 
 ## Which Tests Are Here
 

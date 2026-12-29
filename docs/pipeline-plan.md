@@ -41,7 +41,7 @@ flowchart LR
 
 Who decides, what runs, and in which order.
 
-### Role of the AI Agent
+#### Role of the AI Agent
 
 An AI agent reaches the target board in **two ways**: **1. through a pipeline**, or **2. through the Sub MCPs**. It chooses the way for each task.
 
@@ -80,7 +80,7 @@ Both ways belong together: a pipeline finds a failure, the agent looks into it t
 | Sorting failures and writing the first summary | Local LLM |
 | Approving changes on a real board | The user |
 
-### Pipeline or Sub MCP
+#### Pipeline or Sub MCP
 
 Most of the work of an AI agent is a pipeline: a ready one, or one that the agent has defined itself. The Sub MCPs are for single jobs in between, for example to look deeper into a failure.
 
@@ -107,7 +107,7 @@ Most of the work of an AI agent is a pipeline: a ready one, or one that the agen
 | Main MCP restarts | The runner finishes its current run and keeps the result; it registers again first, and a repeated test then goes on with the next run |
 | Runner dies | The Monitor MCP reports it, the run ends as `failed`, and the Sub MCPs become `idle`; the next run flashes the board first if a flash was cut off |
 
-### Steps
+#### Steps
 
 <br/>
 
@@ -314,7 +314,7 @@ flowchart LR
     | **FTDI, Ethernet** | The pipeline talks to the board itself |
     | SCPI, Digilent, Saleae | The pipeline talks to an instrument, which supplies or measures the board |
 
-### Test Interface
+#### Test Interface
 
 <br/>
 
@@ -328,7 +328,7 @@ flowchart LR
 | Ethernet | `ssh`, `iperf3`, `ethtool` | SSH analysis | `PL-ssh-network`, `PL-ssh-perf`, `PL-ssh-status` |
 | SCPI over LAN or serial | Python | Controls the power supply and other instruments | See below |
 
-### Test Equipment
+#### Test Equipment
 
 <br/>
 
@@ -340,7 +340,7 @@ flowchart LR
 | Saleae | Logic 2 Automation API | Long recordings of digital signals, protocol decoding | `PL-bus-capture` |
 | Other logic analyzers | `sigrok-cli` | Same as Saleae | `PL-bus-capture` |
 
-### Pipelines by Connection
+#### Pipelines by Connection
 
 <br/>
 
@@ -399,7 +399,7 @@ These are the pipelines to start with. Add your own for each purpose:
 | `PL-cable` | `PL-ssh-network` while the link goes down and up again |
 | `PL-release` | `PL-full` on Mock and then on every real board |
 
-### One After Another on a Board
+#### One After Another on a Board
 
 A run needs its board for itself. **The status in the Main MCP decides:** if it is `idle`, the run starts; if not, it waits in line. Details: [Who Gets a Device](tools/queue-management.md#who-gets-a-device).
 
@@ -411,7 +411,7 @@ A run needs its board for itself. **The status in the Main MCP decides:** if it 
 | Single job | `lock_device` fails at once and names the run |
 | End of a run | Everything becomes `idle` again, also after a failure, `stop_pipeline`, or the time limit |
 
-### Pipelines of the AI Agents
+#### Pipelines of the AI Agents
 
 An AI agent writes a pipeline as soon as it needs the same steps more than once, instead of calling the tools one by one.
 
@@ -450,7 +450,7 @@ An AI agent writes a pipeline as soon as it needs the same steps more than once,
 | Check when reading | An unknown step or board, a missing time limit, or a pipeline that contains itself is an error; `get_pipelines` shows the reason and the pipeline does not start |
 | Change during a run | A running job keeps the version that it started with |
 
-### Management
+#### Management
 
 <br/>
 

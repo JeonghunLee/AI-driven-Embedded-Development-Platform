@@ -8,21 +8,26 @@
 
 A **VS Code Task** is a command that you start from a menu instead of typing it: select **Terminal > Run Task**, and select its name. It asks for what it needs, and can run again without harm. **The window decides where it runs**, and each window shows only its own tasks:
 
-| Tasks | Runs on | Open this folder in VS Code | Source of the tasks |
-|---|---|---|---|
-| `Setup-1: Copy SSH Key`, `Setup-2: Install on Server`, `Test`, `Firmware`, and `Mkdocs` | Your computer | This repository | `.vscode/tasks.json` |
-| `Setup-1: Checklist`, `Setup-2: Install Missing Tools`, `Main MCP`, `CLI`, `Project`, `Results`, `Patch`, and `Local LLM` | The Linux server | `~/workspace` on the server, with **Remote-SSH: Connect to Host** | `scripts/server_tasks.json`; the installation writes it into `~/workspace/.vscode/tasks.json` |
+| | **VS Code Host** | **VS Code Remote** |
+|---|---|---|
+| **Runs on** | Your PC, Windows or Linux | The Linux server |
+| **Open in VS Code** | This repository | `~/workspace` on the server, with **Remote-SSH: Connect to Host** |
+| **Bottom left of the window** | No server name | `SSH: dev-server` |
+| **File with the tasks** | `.vscode/tasks.json` of this repository | `~/workspace/.vscode/tasks.json`; the installation writes it from `scripts/server_tasks.json` |
+| **Setup Tasks** | `Host Setup-1: Copy SSH Key`, an option, and `Host Setup-2: Install on Server` | `Remote Setup-1: Checklist` and `Remote Setup-2: Install Missing Tools` |
+| Other tasks | `Test`, `Firmware`, `Mkdocs` | `CLI`, `Main MCP`, `Project`, `Results`, `Patch`, `Local LLM` |
 
-**Each window counts its Setup Tasks from 1.** Do both on your PC first: only then the server has its window and its tasks.
+!!! danger "First Host, then Remote"
+    Run the **Host** Setup first: only then VS Code Remote has its window and its tasks. In the menu entry **Connect to Host**, VS Code itself says "Host" for the server.
 
-**You need the window on the server only sometimes.** The AI agent runs on your PC, and sends its commands to the server through SSH by itself:
+**You need VS Code Remote (Linux server) only sometimes.** The AI agent runs on your PC, and sends its commands to the server through SSH by itself:
 
-| You want to | Window on the server |
+| You want to | VS Code Remote (Linux server) |
 |---|---|
 | Build, flash, test, and analyze logs | No: ask the AI agent on your PC |
-| Install or update the server | No: `Setup-2: Install on Server` on your PC |
+| Install or update the server | No: `Host Setup-2: Install on Server` on your PC |
 | Read results | No: on this site if they are [published](tests/index.md), otherwise ask the AI agent |
-| Install tools, or give permissions, later | **Yes**: `Setup-2: Install Missing Tools` |
+| Install tools, or give permissions, later | **Yes**: `Remote Setup-2: Install Missing Tools` |
 | Click a test and run it | **Yes**: the [Testing view](#tests-in-the-testing-view) |
 | Stop a board or a test at a line of its source | **Yes**: [Run and Debug](#run-and-debug) |
 | Send older results to GitHub | **Yes**: `Results: Publish` |
@@ -33,8 +38,8 @@ Instead of the window, `ssh dev-server` in a terminal and [`lnxdev-cli`](specifi
 
 | Group | Tasks | What for | When |
 |---|---|---|---|
-| **[Setup Tasks](linux-server-setup.md#setup-tasks)** | `Setup-1: ...` and `Setup-2: ...`, first on your PC, then on the server | Install the server, then [check it](linux-server-setup.md#check-the-installation) | Once, and again for an update |
-| [Server Tasks](#server-tasks) | `CLI: ...`, `Main MCP: ...`, `Project: ...`, `Results: ...`, `Patch: ...` | Use the installed server | Every day |
+| **[VS Code Host Tasks](linux-server-setup.md#vs-code-host-tasks)** | `Host Setup-1: Copy SSH Key`, `Host Setup-2: Install on Server` | Install the server, then [check it](linux-server-setup.md#check-the-installation) | Once, and again for an update |
+| [Remote Tasks](#remote-tasks) | `Remote Setup-1: Checklist`, `Remote Setup-2: Install Missing Tools`, `CLI: ...`, `Main MCP: ...`, `Project: ...`, `Results: ...`, `Patch: ...` | Use the installed server | Every day |
 | [Documentation Tasks](#documentation-tasks) | `Mkdocs: ...` | Read and check this site | When you read or write pages |
 | [Development Tasks](#development-tasks) | `Test: ...`, `Firmware: ...` | Change the source of this server | Only for developers |
 
@@ -48,11 +53,11 @@ Instead of the window, `ssh dev-server` in a terminal and [`lnxdev-cli`](specifi
 
     All posts: [IDE-VS Code](https://ahyuo79.blogspot.com/search/label/IDE-VS%20Code)
 
-## Server Tasks
+## Remote Tasks
 
 <br/>
 
-They use the installed server. Run them in the window **on the server**, in which `~/workspace` is open. The installation writes them into `~/workspace/.vscode/tasks.json`, and updates them until you change this file yourself:
+They use the installed server. Run them in **VS Code Remote (Linux server)**, in which `~/workspace` is open. The installation writes them into `~/workspace/.vscode/tasks.json`, and updates them until you change this file yourself:
 
 | Task | What it does | Terminal |
 |---|---|---|
@@ -66,7 +71,7 @@ They use the installed server. Run them in the window **on the server**, in whic
 | **`CLI: Run`** | Asks for an ID and the number of runs, and runs it. Tests run without hardware (`mock`). At the end it asks whether to [show the result on GitHub](tests/index.md#send-a-result-later) | `lnxdev-cli run PL-hello` |
 | `Project: Build hello` | Builds the example firmware. [Run and Debug](vs-code-debugging.md) starts it by itself | `lnxdev-cli use hello make` |
 | `Project: State`, `Create Git`, `Clone from GitHub` | Shows which of your [projects](workspace-structure.md#several-projects) are in Git, puts one there, or [gets another one](specification/cli-commands.md#lnxdev-cli-project) | `lnxdev-cli project` |
-| `Project: Source Changes`, `Changes in a Build` | Shows [what is changed](code-modification/patch-verification.md#source-in-a-build) in the source of a project now, or in a build | `lnxdev-cli patch changes` |
+| `Project: Source Changes`, `Changes in a Build` | Shows [what is changed](code-modification/patch-management.md#source-in-a-build) in the source of a project now, or in a build | `lnxdev-cli patch changes` |
 | `Results: Not on GitHub` | Shows which results are only on this server | `lnxdev-cli publish` |
 | **`Results: Publish`** | Shows the same list with numbers, and [sends those](tests/index.md#send-a-result-later) that you choose | `lnxdev-cli publish --choose` |
 | `Patch: List`, `Approve` | Shows the [patches](code-modification/patch-management.md) that wait, and approves one | `lnxdev-cli patch list` |
@@ -83,7 +88,7 @@ The installation also writes a menu for **Run and Debug**: press ++f5++ to stop 
 
 <br/>
 
-The installation also writes `~/workspace/.vscode/settings.json`. In the window **on the server**, the flask symbol (**Testing**) then shows all [tests of the boards](pytest-framework.md), and a click runs one, a file, or all of them:
+The installation also writes `~/workspace/.vscode/settings.json`. In **VS Code Remote (Linux server)**, the flask symbol (**Testing**) then shows all [tests of the boards](pytest-framework.md), and a click runs one, a file, or all of them:
 
 | Question | Answer |
 |---|---|
@@ -112,7 +117,7 @@ Run them in any window, also on Windows. They need the packages of `requirements
 
 <br/>
 
-Run them on Linux or WSL, after `Setup: Install venv on this`:
+Run them on Linux or WSL, after `Host Setup: Install venv on this`:
 
 | Task | What it does |
 |---|---|

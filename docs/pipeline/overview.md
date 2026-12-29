@@ -4,7 +4,7 @@
 
 !!! abstract "CI/CD/CT Pipeline"
     From the source to a tested board, in three stages: **CI** builds, **CD** brings the build onto the board, and **CT** tests it there.
-    [CI](ci.md) · [CD](cd.md) · [CT](ct.md) · [Pipeline Runner](../tools/pipeline-runner.md) · [GitHub Issue-driven Workflow](../tools/github-issue-driven-workflow.md)
+    [CI](ci-cd-ct.md#continuous-integration-ci) · [CD](ci-cd-ct.md#continuous-deployment-cd) · [CT](ci-cd-ct.md#continuous-testing-ct) · [Pipeline Runner](../tools/pipeline-runner.md) · [GitHub Issue-driven Workflow](../tools/github-issue-driven-workflow.md)
 
 ```mermaid
 flowchart LR
@@ -51,9 +51,9 @@ flowchart LR
 !!! info "How to read the picture"
     | Stage | Question | Ends with |
     |---|---|---|
-    | **[CI](ci.md)**, Continuous Integration | Does the source build, and is the result sound? | A build |
-    | **[CD](cd.md)**, Continuous Deployment | Is exactly this build on the board, and does it start? | A running board |
-    | **[CT](ct.md)**, Continuous Testing | Does the board do what it should, also after 100 runs? | Results of tests |
+    | **[CI](ci-cd-ct.md#continuous-integration-ci)**, Continuous Integration | Does the source build, and is the result sound? | A build |
+    | **[CD](ci-cd-ct.md#continuous-deployment-cd)**, Continuous Deployment | Is exactly this build on the board, and does it start? | A running board |
+    | **[CT](ci-cd-ct.md#continuous-testing-ct)**, Continuous Testing | Does the board do what it should, also after 100 runs? | Results of tests |
 
 ## IDs of a Pipeline
 
@@ -205,7 +205,7 @@ Each result has an ID, a folder, and a state of its own:
 
 The files of the first four are in `result/<BOARD_ID>/<RUN_ID>/`, and start with the repetition, such as `run-001-test-CT-UART-001.json`. Bugs and patches do not belong to a single job, so they are next to the jobs of the board: `result/BD-ESP32/bugs/BG-UART-001/`, and on the server `target_projects/patch/<PROJECT>/PT-UART-001.md`. The table `target_projects/patch/PATCHES.md` lists all patches, and the site shows them in [Patch Results](../tests/patch-results.md).
 
-Their states are in [Bug Management](../code-modification/bug-management.md#states) and [Patch Management](../code-modification/patch-management.md#states), and what the server checks in [Patch Verification](../code-modification/patch-verification.md).
+Their states are in [Bug Management](../code-modification/bug-management.md#states) and [Patch Management](../code-modification/patch-management.md#states), and what the server checks in [Verify a Patch](../code-modification/patch-management.md#verify-a-patch).
 
 !!! success "Next"
-    Start with [CI](ci.md), or run the ready pipeline `PL-hello` with the [Pipeline Runner](../tools/pipeline-runner.md).
+    Start with [CI](ci-cd-ct.md#continuous-integration-ci), or run the ready pipeline `PL-hello` with the [Pipeline Runner](../tools/pipeline-runner.md).

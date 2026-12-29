@@ -52,19 +52,44 @@ flowchart LR
     | **1. Pipeline Runner**, 2. Sub MCP | The two ways to work with a free board |
     | Latest results | From earlier runs, it estimates how long the present one still takes |
 
-### Why Use a Main MCP
+??? question "Why use a Main MCP?"
+    | Reason | Without it |
+    |---|---|
+    | **One user for each board** | Two agents flash the same board, and both results are wrong |
+    | **One place for the status** | Every agent has to ask every part what is free |
+    | No duplicate runs | The same pipeline runs twice at the same time |
+    | Time estimate | Nobody knows when a run ends |
+    | Always on | What is in use is forgotten when an agent disconnects |
 
-<br/>
+#### Available Now
 
-| Reason | Without it |
+What works today:
+
+| Part | Today |
 |---|---|
-| **One user for each board** | Two agents flash the same board, and both results are wrong |
-| **One place for the status** | Every agent has to ask every part what is free |
-| No duplicate runs | The same pipeline runs twice at the same time |
-| Time estimate | Nobody knows when a run ends |
-| Always on | What is in use is forgotten when an agent disconnects |
+| **Service** | `lnxdev-main_mcp` always runs; `systemd` is its watchdog |
+| **[Status](#status-and-waiting-line)** | Every board, instrument, pipeline, and test in use; it survives a restart |
+| **[Status of all Sub MCPs](#the-main-mcp-knows-every-sub-mcp)** | Who uses them, who waits, what is missing, is the process alive, and which single job runs |
+| **[Waiting line](queue-management.md#who-gets-a-device)** | Pipelines, tests, and the Sub Agent wait for a device in the order in which they came; the start of the next one is estimated |
+| [Time estimate](queue-management.md#time-estimates) | How long a run already lasts, and how long it still takes, from at least 5 earlier runs |
+| Local LLM | The only [queue for jobs](local-llm.md), `fifo` or `priority` |
+| [One job for each project](device-locks.md#three-ways-in-one-lock) | Reserved like a board while it is built and flashed, for agents, commands, and GitHub issues alike |
+| **[Monitor MCP](monitor.md#monitor-mcp)** | Checks the Sub MCPs, tools, cables, and runs all the time |
+| **[CLI MCP](device-locks.md#commands-come-last)** | Commands in a terminal come last, and stop when an agent or an issue needs their device |
 
-### Tools
+!!! abstract "Status, waiting line, and queue"
+    | Term | Meaning |
+    |---|---|
+    | **Status** | Who uses a device now: `idle`, `pipeline`, `busy`, or `error` |
+    | **Waiting line** | The jobs that wait until the status of a device is `idle` again |
+    | **Queue** | Jobs that all go to the same worker, one after another. Only the local LLM has one |
+
+??? question "Why is there no queue for every Sub MCP?"
+    A single job, such as reading a register, takes a moment, so nobody has to stand in line for it. What takes long is a pipeline or a repeated test, and it does not wait for a Sub MCP but for a **board**. So the line is at the device. The local LLM is different: one answer can take a minute, and all agents share one model.
+
+    A board gets a queue [only if it is needed](queue-management.md#queue-only-if-needed).
+
+## Tools
 
 <br/>
 
@@ -106,9 +131,7 @@ flowchart LR
 
 In a terminal, `lnxdev-cli status` shows the same status, and [`lnxdev-cli use`](device-locks.md#use-from-a-terminal) reserves a device or a project for a command. How to find all programs and read their status is in [Find Them](../environment-verification.md#check-the-status).
 
-### Read a Stored Log
-
-<br/>
+#### Read a Stored Log
 
 The report names the errors. `get_job_log` shows everything that was stored, also to an agent without a shell:
 
@@ -130,50 +153,6 @@ The report names the errors. `get_job_log` shows everything that was stored, als
 !!! example "Prompt"
     Job 20260115-100000-PL-hello failed in run 3. Read the UART log of run-003 and of run-002, which has passed, and tell me the first difference.
 
-### Available Now
-
-<br/>
-
-| Part | Today |
-|---|---|
-| **Service** | `lnxdev-main_mcp` always runs; `systemd` is its watchdog |
-| **[Status](#one-place-for-every-status)** | Every board, instrument, pipeline, and test in use; it survives a restart |
-| **[Status of all Sub MCPs](#the-main-mcp-knows-every-sub-mcp)** | Who uses them, who waits, what is missing, is the process alive, and which single job runs |
-| **[Waiting line](queue-management.md#who-gets-a-device)** | Pipelines, tests, and the Sub Agent wait for a device in the order in which they came; the start of the next one is estimated |
-| [Time estimate](queue-management.md#time-estimates) | How long a run already lasts, and how long it still takes, from at least 5 earlier runs |
-| Local LLM | The only [queue for jobs](local-llm.md), `fifo` or `priority` |
-| [One job for each project](device-locks.md#three-ways-in-one-lock) | Reserved like a board while it is built and flashed, for agents, commands, and GitHub issues alike |
-| **[Monitor MCP](monitor.md#monitor-mcp)** | Checks the Sub MCPs, tools, cables, and runs all the time |
-| **[CLI MCP](device-locks.md#commands-come-last)** | Commands in a terminal come last, and stop when an agent or an issue needs their device |
-
-!!! abstract "Status, waiting line, and queue"
-    | Term | Meaning |
-    |---|---|
-    | **Status** | Who uses a device now: `idle`, `pipeline`, `busy`, or `error` |
-    | **Waiting line** | The jobs that wait until the status of a device is `idle` again |
-    | **Queue** | Jobs that all go to the same worker, one after another. Only the local LLM has one |
-
-??? question "Why is there no queue for every Sub MCP?"
-    A single job, such as reading a register, takes a moment, so nobody has to stand in line for it. What takes long is a pipeline or a repeated test, and it does not wait for a Sub MCP but for a **board**. So the line is at the device. The local LLM is different: one answer can take a minute, and all agents share one model.
-
-    A board gets a queue [only if it is needed](queue-management.md#queue-only-if-needed).
-
-## Remote Access
-
-<br/>
-
---8<-- "docs/index.md:diagram-remote-access"
-
---8<-- "README.md:transport"
-
-### How Agents Connect
-
---8<-- "README.md:agents-connect"
-
-### One Agent for Each Project
-
---8<-- "README.md:one-agent"
-
 ## Status and Waiting Line
 
 <br/>
@@ -191,7 +170,7 @@ The report names the errors. `get_job_log` shows everything that was stored, als
 
     So every job must register at the Main MCP **before** it touches a device, also a command in a terminal: `lnxdev-cli use`.
 
-### The Main MCP Knows Every Sub MCP
+#### The Main MCP Knows Every Sub MCP
 
 **The Main MCP must know the status of all Sub MCPs.** An agent asks only the Main MCP, never a Sub MCP. What the Main MCP does not know, nobody sees:
 
@@ -232,47 +211,38 @@ flowchart LR
 
 The [GitHub MCP](github-mcp.md) is not in this list: it is a server of GitHub, and the agent uses it directly.
 
-### One Place for Every Status
+??? question "Where is the status kept?"
+    --8<-- "README.md:status-place"
 
---8<-- "README.md:status-place"
+??? question "What does an agent see?"
+    --8<-- "README.md:agents-sub-status"
 
-### What Agents See
-
---8<-- "README.md:agents-sub-status"
-
-### What a Lock Is
-
---8<-- "README.md:no-device-lock"
+??? question "What is a lock?"
+    --8<-- "README.md:no-device-lock"
 
 ## Pipelines and Single Jobs
 
 <br/>
 
-### Two Ways of Working
-
 --8<-- "README.md:two-ways"
 
-### What a Pipeline Is
+??? question "What is a pipeline?"
+    --8<-- "README.md:pipeline-macro"
 
---8<-- "README.md:pipeline-macro"
-
-## Results
+## Remote Access
 
 <br/>
 
---8<-- "docs/index.md:diagram-results"
+--8<-- "docs/index.md:diagram-remote-access"
 
-### Folder of a Job
+--8<-- "README.md:transport"
 
---8<-- "README.md:result-folder"
+??? question "How do the agents connect?"
+    --8<-- "README.md:agents-connect"
 
-### What People Read
+#### One Agent for Each Project
 
---8<-- "README.md:result-forms"
-
-### What Is Never Published
-
---8<-- "README.md:result-safety"
+--8<-- "README.md:one-agent"
 
 !!! success "Next"
-    See who does the single jobs in [Sub MCP](sub-mcp.md).
+    See who does the single jobs in [Sub MCP](sub-mcp.md), and where the results are in [Folder of a Job](../specification/result-data-format.md#folder-of-a-job).

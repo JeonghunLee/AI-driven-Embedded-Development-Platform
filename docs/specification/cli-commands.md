@@ -44,7 +44,7 @@ You ask the AI agent, and it calls the tool. A [GitHub issue](../tools/github-is
 | [`lnxdev-cli server state`, `restart`, `log`](#lnxdev-cli-server) | The Main MCP as a service |
 | **[`lnxdev-cli project`](#lnxdev-cli-project)** | Puts the source of the target board into Git |
 | [`lnxdev-cli issues`](../tools/github-issue-driven-workflow.md) | Looks for new GitHub issues now, instead of waiting for `cron` |
-| [`lnxdev-cli patch`](#lnxdev-cli-patch) | Shows, [approves](../code-modification/patch-verification.md#approve-a-patch), and rejects patches. Only you may do this |
+| [`lnxdev-cli patch`](#lnxdev-cli-patch) | Shows, [approves](../code-modification/patch-management.md#approve-a-patch), and rejects patches. Only you may do this |
 | **[`lnxdev-cli publish`](#lnxdev-cli-publish)** | Sends stored results to GitHub, so that the site shows them. Nothing runs again |
 | `lnxdev-cli report html`, `docx`, `install` | [Report](../tools/pipeline-runner.md#reports) of a job as HTML or Word |
 | **[`lnxdev-cli model`](#lnxdev-cli-model)** | Which model of Ollama fits the graphics card, and gives the right answers? |
@@ -57,7 +57,7 @@ You ask the AI agent, and it calls the tool. A [GitHub issue](../tools/github-is
 ??? question "Why one command?"
     Every command goes the same way: `lnxdev-cli`, the [CLI MCP](../tools/device-locks.md#commands-come-last), the Main MCP. So there is one lock, one place in the line, and one message if something is in use.
 
-### If Something Is in Use
+#### If Something Is in Use
 
 The command ends with the exit code `2`, and tells who has it:
 
@@ -73,7 +73,7 @@ IN USE BY ANOTHER JOB: nothing more was started
 
 With `--wait`, it says why it waits, and again if the reason changes.
 
-### Old Names
+#### Old Names
 
 They still work, but a later release removes them. Each one tells its new name:
 
@@ -85,7 +85,7 @@ They still work, but a later release removes them. Each one tells its new name:
 | `bash scripts/setup_esp_idf.sh`, `setup_pcb_tools.sh` | `lnxdev-cli install esp-idf`, `lnxdev-cli install copper libraries` |
 | `systemctl --user` and `journalctl` for `lnxdev-main_mcp` | `lnxdev-cli server state`, `restart`, `log` |
 
-### Started by the Server or the Agent
+#### Started by the Server or the Agent
 
 You do not type them:
 
@@ -197,7 +197,7 @@ The Main MCP starts by itself with the server, and again when it stops. These ar
 
 ### lnxdev-cli project
 
-The sources of the target boards are in `~/workspace/target_projects/`, [one folder for each](../workspace-structure.md#several-projects). Each one needs Git for [Source in a Build](../code-modification/patch-verification.md#source-in-a-build) and for [patches](../code-modification/patch-management.md) on a branch:
+The sources of the target boards are in `~/workspace/target_projects/`, [one folder for each](../workspace-structure.md#several-projects). Each one needs Git for [Source in a Build](../code-modification/patch-management.md#source-in-a-build) and for [patches](../code-modification/patch-management.md) on a branch:
 
 | Command | What it does |
 |---|---|
@@ -233,13 +233,13 @@ It shows the patches, and only people approve or reject them with it:
 | `show <PATCH_ID>` | The bug, its cause, and the change |
 | **`approve <PATCH_ID>`** | Shows the patch and asks. Needs a terminal and the answer `yes` |
 | `reject <PATCH_ID> "<reason>"` | Refuses it. It stays in the records |
-| **`changes`** | What is changed in the source now, see [Source in a Build](../code-modification/patch-verification.md#source-in-a-build) |
+| **`changes`** | What is changed in the source now, see [Source in a Build](../code-modification/patch-management.md#source-in-a-build) |
 | `changes <CI_ID>`, `<CI_ID>@<build>` | What is in the source of a kept build; without `@` the newest one |
 | `--project <name>`, `-p`, with `changes` | The source of another project in `target_projects`. Default: `project` in `server.toml` |
 | `--since <build>`, `-s`, with `changes` | Also the commits and files after an earlier build. Default: not listed |
 | `--diff`, `-d`, with `changes` | Also the change that is not committed. Default: only the files |
 
-It ends with `0`, or with `1` if nothing was changed because of a mistake or another answer. See [Approve a Patch](../code-modification/patch-verification.md#approve-a-patch).
+It ends with `0`, or with `1` if nothing was changed because of a mistake or another answer. See [Approve a Patch](../code-modification/patch-management.md#approve-a-patch).
 
 ## Exit Codes
 
