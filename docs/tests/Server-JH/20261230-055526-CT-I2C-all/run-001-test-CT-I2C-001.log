@@ -1,0 +1,47 @@
+CT-I2C-001, mock: PASS after 0.001 s, ended 2026-12-30 05:55:31
+What it checks: Find the chips on the I2C bus of the board, and ask each one 10 times
+Board: NoBoard
+Interfaces: I2C
+
+--- Steps of the test ---
+PASS Bus idle
+PASS Scan
+PASS 0x48 answers 10 times
+PASS 0x50 answers 10 times
+PASS Bus idle afterwards
+
+--- Values ---
+devices = 2
+addresses = 0x48, 0x50
+
+--- What happened, in seconds since the start of the test ---
+    0.009 s  MockI2C.connect() (0.0 ms)
+    0.010 s  MockI2C.is_idle() -> True (0.0 ms)
+    0.010 s  step: PASS Bus idle
+    0.010 s  MockI2C.scan() -> [72, 80] (0.1 ms)
+    0.010 s  step: PASS Scan
+    0.010 s  MockI2C.answers(72) -> True (0.0 ms)
+    0.010 s  MockI2C.answers(72) -> True (0.0 ms)
+    0.010 s  MockI2C.answers(72) -> True (0.0 ms)
+    0.010 s  MockI2C.answers(72) -> True (0.0 ms)
+    0.010 s  MockI2C.answers(72) -> True (0.0 ms)
+    0.010 s  MockI2C.answers(72) -> True (0.0 ms)
+    0.010 s  MockI2C.answers(72) -> True (0.0 ms)
+    0.010 s  MockI2C.answers(72) -> True (0.0 ms)
+    0.010 s  MockI2C.answers(72) -> True (0.0 ms)
+    0.010 s  MockI2C.answers(72) -> True (0.0 ms)
+    0.010 s  step: PASS 0x48 answers 10 times
+    0.010 s  MockI2C.answers(80) -> True (0.0 ms)
+    0.010 s  MockI2C.answers(80) -> True (0.0 ms)
+    0.010 s  MockI2C.answers(80) -> True (0.0 ms)
+    0.010 s  MockI2C.answers(80) -> True (0.0 ms)
+    0.011 s  MockI2C.answers(80) -> True (0.0 ms)
+    0.011 s  MockI2C.answers(80) -> True (0.0 ms)
+    0.011 s  MockI2C.answers(80) -> True (0.0 ms)
+    0.011 s  MockI2C.answers(80) -> True (0.0 ms)
+    0.011 s  MockI2C.answers(80) -> True (0.0 ms)
+    0.011 s  MockI2C.answers(80) -> True (0.0 ms)
+    0.011 s  step: PASS 0x50 answers 10 times
+    0.011 s  MockI2C.is_idle() -> True (0.0 ms)
+    0.011 s  step: PASS Bus idle afterwards
+    0.011 s  MockI2C.disconnect() (0.0 ms)
