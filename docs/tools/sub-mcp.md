@@ -262,6 +262,17 @@ A new kind of channel gets a rule of its own **in this table first**.
 | **`new`** | It was just registered, or connected again. For about 2 seconds nobody can use it, because its Sub MCP takes it |
 | **`missing`** | Its cable or its board is gone, with the place where it was |
 
+!!! danger "Phase `missing`: a job that needs this channel gets an `error` before it starts"
+    1. A **Sub MCP** sees that the resource is gone. The **phase** of the channel is `missing`, and its own **status** is `error`, with the reason.
+    2. The **Main MCP** knows the channels of each job, and [refuses](main-mcp.md#errors-before-the-start) those that need this one: a pipeline, a `CI_ID`, a `CD_ID`, or a test. Nothing runs. All other jobs start as usual.
+
+    | Sub MCP | Channel with the phase `missing` | Jobs that get the `error` |
+    |---|---|---|
+    | **Target Board MCP** | UART or JTAG of a board | Each pipeline, `CD_ID`, and test with this board |
+    | **Equipment MCP** | USB of an instrument | Each pipeline and test that measures with it |
+
+    **A missing program is no phase**, because no channel is gone: without Docker and without the compiler, a `CI_ID` gets the same kind of `error`, with this reason.
+
 !!! tip "Same channel: wait. Different channels: at the same time"
     The Main MCP knows the channels of a pipeline **before it starts**. So you can start several at once: those without a common channel run in parallel, and the others wait and start by themselves.
 
@@ -270,15 +281,6 @@ A new kind of channel gets a rule of its own **in this table first**.
 ![Four runs above, and below them which run uses each channel over the time](../imgs/timing_channels.svg)
 
 Three of them have no channel in common, so they run at the same time. `CT-DIGILENT-005` uses two functions of the Analog Discovery 2 at once: the wave generator and the oscilloscope. `PL-ESP32-Check` waits, because it needs the UART and the JTAG that `PL-ESP32-Full` uses. See [Four Runs at the Same Time](ids-in-the-mcp.md#four-runs-at-the-same-time).
-
-!!! danger "Missing channel: error before the start"
-    A pipeline, a `CI_ID`, a `CD_ID`, and a test can have an **error** too, not only a Sub MCP. The Main MCP compares their channels with the reports of the Sub MCPs, and tells the error [before anything runs](main-mcp.md#errors-before-the-start).
-
-    | Who reports it | What is missing | Who gets the error |
-    |---|---|---|
-    | **Target Board MCP** | The UART or JTAG of a board, or QEMU of a virtual one | Each pipeline, `CD_ID`, and test with this board |
-    | **Equipment MCP** | An instrument | Each pipeline and test that measures with it |
-    | **Docker MCP** | Docker, and the programs are not installed either | Each `CI_ID` that is built in this image, and the pipelines with it |
 
 See it with `lnxdev-cli status`, see [an example](main-mcp.md#tools). How the channels are registered is in [Channels](device-locks.md#channels).
 

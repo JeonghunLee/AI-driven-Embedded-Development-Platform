@@ -343,7 +343,7 @@ The job always asks for its channels, never for a whole Sub MCP. The channels be
 | **`idle`** | Free | Starts, if its other channels are `idle` too |
 | **`busy`** | A job uses it, so nobody else can; the `RUN_ID` is known | Waits in the [queue](queue-management.md#queue-of-the-main-mcp), with the predicted start |
 | **`new`** | Just registered, or connected again; its Sub MCP takes it | Waits for a moment, about 2 seconds |
-| **`missing`** | Its cable, board, or compiler is gone | [Gets an error at once](#errors-before-the-start) |
+| **`missing`** | Its cable or its board is gone | [Gets an error at once](#errors-before-the-start) |
 
 With `new` and `missing`, nobody can use the channel. Both come mostly from the USB: see [New and Missing](#new-and-missing).
 
