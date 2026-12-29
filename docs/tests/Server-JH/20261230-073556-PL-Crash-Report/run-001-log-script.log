@@ -1,0 +1,5 @@
+passed build.build 0 s
+passed deploy.flash 0.1 s
+passed test.alive 0 s
+passed test.where 0.3 s
+passed test.address 0.3 s
