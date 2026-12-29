@@ -1,0 +1,49 @@
+CT-NETWORK-002, mock: PASS after 0.001 s, ended 2026-12-30 07:27:12
+What it checks: Connect 5 times to the SSH port of the target board, and record the packets and the CPU time
+Board: NoBoard
+Interfaces: Network
+Tools: tcpdump, perf
+Fixture: FIXTURE-014
+
+--- Steps of the test ---
+PASS The board greets every time
+PASS tcpdump has seen every connection
+
+--- Values ---
+connections = 5
+slowest_connection_ms = 1.25
+packets = 50 packets in 5 connections
+functions = 61.50% _PyEval_EvalFrameDefault (python3.12); 20.10% read (libc.so.6)
+
+--- What tcpdump has found ---
+50 packets in 5 connections
+10 packets  <address>.22 - <address>.40000
+
+--- What perf has found ---
+61.50% _PyEval_EvalFrameDefault (python3.12)
+20.10% read (libc.so.6)
+
+--- What happened, in seconds since the start of the test ---
+    0.002 s  MockRecorder.connect() (0.0 ms)
+    0.002 s  MockRecorder.connect() (0.0 ms)
+    0.002 s  MockBoardNetwork.connect() (0.0 ms)
+    0.003 s  MockBoardNetwork.read() -> 14 bytes 'SSH-2.0-mock\r\n' (0.1 ms)
+    0.003 s  MockBoardNetwork.disconnect() (0.0 ms)
+    0.003 s  MockBoardNetwork.connect() (0.0 ms)
+    0.003 s  MockBoardNetwork.read() -> 14 bytes 'SSH-2.0-mock\r\n' (0.0 ms)
+    0.003 s  MockBoardNetwork.disconnect() (0.0 ms)
+    0.003 s  MockBoardNetwork.connect() (0.0 ms)
+    0.003 s  MockBoardNetwork.read() -> 14 bytes 'SSH-2.0-mock\r\n' (0.0 ms)
+    0.003 s  MockBoardNetwork.disconnect() (0.0 ms)
+    0.003 s  MockBoardNetwork.connect() (0.0 ms)
+    0.003 s  MockBoardNetwork.read() -> 14 bytes 'SSH-2.0-mock\r\n' (0.0 ms)
+    0.003 s  MockBoardNetwork.disconnect() (0.0 ms)
+    0.003 s  MockBoardNetwork.connect() (0.0 ms)
+    0.003 s  MockBoardNetwork.read() -> 14 bytes 'SSH-2.0-mock\r\n' (0.0 ms)
+    0.003 s  MockRecorder.stop() -> ['50 packets in 5 connections', '10 packets <address>.22 - <address>.40000'] (0.0 ms)
+    0.003 s  MockRecorder.stop() -> ['61.50% _PyEval_EvalFrameDefault (python3.12)', '20.10% read (libc.so.6)'] (0.0 ms)
+    0.003 s  step: PASS The board greets every time
+    0.003 s  step: PASS tcpdump has seen every connection
+    0.004 s  MockBoardNetwork.disconnect() (0.0 ms)
+    0.004 s  MockRecorder.disconnect() (0.0 ms)
+    0.004 s  MockRecorder.disconnect() (0.0 ms)

@@ -39,6 +39,7 @@ The versions before. Only the files of `mcp/configs` are kept, because the pipel
 | [20261230-074441-HW-RTL-FIFO-001](docs/tests/Server-JH/20261230-074441-HW-RTL-FIFO-001.md) | Server-JH | DV-RTL-002,DV-RTL-003,DV-RTL-004,DV-RTL-005 | - | MOCK | **passed** | 0 of 1 |
 | [20261230-074147-CT-DIGILENT-all](docs/tests/Server-JH/20261230-074147-CT-DIGILENT-all.md) | Server-JH | CT-DIGILENT-* | - | HIL digilent | **passed** | 0 of 10 |
 | [20261230-074043-CT-UART-002](docs/tests/Server-JH/20261230-074043-CT-UART-002.md) | Server-JH | CT-UART-002 | - | HIL BD-ESP32-S3 | **passed** | 0 of 10 |
+| [20261230-072707-CT-NETWORK-all](docs/tests/Server-JH/20261230-072707-CT-NETWORK-all.md) | Server-JH | CT-NETWORK-* | - | MOCK | **passed** | 0 of 1 |
 | [20261230-072707-CT-JTAG-all](docs/tests/Server-JH/20261230-072707-CT-JTAG-all.md) | Server-JH | CT-JTAG-* | - | MOCK | **passed** | 0 of 1 |
 | [20261230-072707-CT-GPIO-all](docs/tests/Server-JH/20261230-072707-CT-GPIO-all.md) | Server-JH | CT-GPIO-* | - | MOCK | **passed** | 0 of 1 |
 | [20261230-072707-CT-FTDI-all](docs/tests/Server-JH/20261230-072707-CT-FTDI-all.md) | Server-JH | CT-FTDI-* | - | MOCK | **passed** | 0 of 1 |
@@ -133,6 +134,5 @@ The versions before. Only the files of `mcp/configs` are kept, because the pipel
 | [20261229-164049-board-test](docs/tests/Server-JH/20261229-164049-board-test.md) | Server-JH | CT-JTAG-* | - | HIL ft2232 | **passed** | 0 of 1 |
 | [20261229-162820-board-test](docs/tests/Server-JH/20261229-162820-board-test.md) | Server-JH | DV-RTL-002,DV-RTL-003,DV-RTL-004,DV-RTL-005 | - | MOCK | **passed** | 0 of 1 |
 | [20261229-162706-board-test](docs/tests/Server-JH/20261229-162706-board-test.md) | Server-JH | DV-DRC-007,DV-DRC-009,DV-DRC-010,DV-DRC-011 | - | MOCK | **passed** | 0 of 1 |
-| [20261229-162645-board-test](docs/tests/Server-JH/20261229-162645-board-test.md) | Server-JH | DV-ERC-003,DV-DRC-013,DV-DRC-014,DV-SIM-012 | - | MOCK | **passed** | 0 of 1 |
 
-The latest 100 of 557 reports. All are in `docs/tests`.
+The latest 100 of 558 reports. All are in `docs/tests`.
