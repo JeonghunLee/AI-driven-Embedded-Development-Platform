@@ -37,16 +37,16 @@ def test_a_virtual_board_waits_for_gdb(monkeypatch, tmp_path):
     monkeypatch.setattr(server, "find_qemu", lambda _: "qemu")
     monkeypatch.setattr(server, "read_firmware", lambda path, target: b"")
     monkeypatch.setattr(server, "load_tools_dir", lambda: tmp_path / "mcp/tools")
-    command = server.debug_command("BD-Sim-1", board(target=server.ARM), tmp_path / "hello.elf")
+    command = server.debug_command("BD-Sim_1", board(target=server.ARM), tmp_path / "hello.elf")
     assert command[-3:] == ["-gdb", "stdio", "-S"] and str(tmp_path / "hello.elf") in command
-    assert f"file,id=uart,path={tmp_path}/mcp/sub_mcp/boards/BD-Sim-1/uart.txt" in command and (tmp_path / "mcp/sub_mcp/boards/BD-Sim-1").is_dir()
+    assert f"file,id=uart,path={tmp_path}/mcp/sub_mcp/boards/BD-Sim_1/uart.txt" in command and (tmp_path / "mcp/sub_mcp/boards/BD-Sim_1").is_dir()
     with pytest.raises(ToolError, match="ELF"):
-        server.debug_command("BD-Sim-1", board(target=server.ARM), None)
+        server.debug_command("BD-Sim_1", board(target=server.ARM), None)
     with pytest.raises(ToolError, match="cannot be debugged"):
-        server.debug_command("BD-Sim-Linux", board(target="qemu-arm64-linux"), tmp_path / "vmlinuz")
+        server.debug_command("BD-Sim_Linux", board(target="qemu-arm64-linux"), tmp_path / "vmlinuz")
     monkeypatch.setattr(server, "flash_image", lambda _: b"flash")
-    command = server.debug_command("BD-Sim-ESP32", board(target=server.ESP32), tmp_path / "app.elf")
-    flash = tmp_path / "mcp/sub_mcp/boards/BD-Sim-ESP32/debug-flash.bin"
+    command = server.debug_command("BD-Sim_ESP32", board(target=server.ESP32), tmp_path / "app.elf")
+    flash = tmp_path / "mcp/sub_mcp/boards/BD-Sim_ESP32/debug-flash.bin"
     assert flash.read_bytes() == b"flash" and f"file={flash},if=mtd,format=raw" in command and "-kernel" not in command
 
 

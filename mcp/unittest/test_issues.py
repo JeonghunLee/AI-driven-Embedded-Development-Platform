@@ -432,7 +432,7 @@ def test_an_issue_that_an_agent_works_on_waits(run, tmp_path, monkeypatch):
     assert "an AI agent, which works on this issue now" in comments[0] and "analyze" not in comments[0]
 
 
-@pytest.mark.parametrize("labels", [["PIPELINE_ID:secret"], ["PIPELINE_ID:../x"], ["PIPELINE_ID:single"], ["CT_ID:CT-A-001; x"], ["CT_ID:DV-ERC-001"], ["PIPELINE_ID:PL-PCB-Check"], ["CT_ID:CT-UART-001", "mode:hil"], [], ["PIPELINE_ID:good", "PIPELINE_ID:flaky"],
+@pytest.mark.parametrize("labels", [["PIPELINE_ID:secret"], ["PIPELINE_ID:../x"], ["PIPELINE_ID:single"], ["CT_ID:CT-A-001; x"], ["CT_ID:DV-ERC-001"], ["PIPELINE_ID:PL-Filter-DV-MULTI-Design-001"], ["CT_ID:CT-UART-001", "mode:hil"], [], ["PIPELINE_ID:good", "PIPELINE_ID:flaky"],
     ["PIPELINE_ID:good", "mode:hil"], ["PIPELINE_ID:good", "mode:x"], ["PIPELINE_ID:good", "repeat:101"], ["PIPELINE_ID:good", "interval:61"], ["PIPELINE_ID:good", "interval:x"], ["PIPELINE_ID:good", "CT_ID:CT-A-001", "CT_ID:CT-A-002"],
     ["HW_ID:HW-NONE-001"], ["HW_ID:HW-A-001", "PIPELINE_ID:good"], ["PATCH_ID:PT-UART-001"], ["BUG_ID:x`y"], ["BUG_ID:BG-UART-001", "mode:mock"], ["PATCH_ID:PT-UART-001", "BUG_ID:BG-UART-001"],
     ["PIPELINE_ID:good", "CT_ID:CT-A-001"]])  # a pipeline or a test, not both

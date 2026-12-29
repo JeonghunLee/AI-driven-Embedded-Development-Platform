@@ -1,3 +1,0 @@
-# Settings of the pipeline "PL-server-check". Its steps are in PL-server-check.sh.
-device = "NoBoard"
-timeout_seconds = 120

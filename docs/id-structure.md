@@ -66,25 +66,25 @@ flowchart LR
 <br/>
 
 !!! abstract "The first two letters say what it is"
-    No two kinds have the same letters, so each title, link, and folder shows at once what it is. A virtual board is `BD-Sim-...`.
+    No two kinds have the same letters, so each title, link, and folder shows at once what it is. A virtual board is `BD-Sim_...`.
     Only two have none: an `ISSUE_ID` is the number of GitHub, and a `RUN_ID` begins with its time, then the ID that ran: `20260115-100000-CT-UART-001`. A group of tests is `CT-UART-all`, and all checks of a design have its `HW_ID`. Until v0.24, the `RUN_ID` of tests ended with `board-test`.
 
 !!! info "Names until v0.16"
-    Pipelines and boards had no letters: `Board-ESP32` was a board **and** a pipeline. The site shows older results with the names of today; only their `RUN_ID` stays, because it is the name of the folder. `lnxdev-cli run hello` still finds `PL-hello`.
+    Pipelines and boards had no letters: `Board-ESP32` was a board **and** a pipeline. The site shows older results with the names of today; only their `RUN_ID` stays, because it is the name of the folder. `lnxdev-cli run hello` still finds `PL-Sim_1-CI-CD-CT-MULTI-Hello-001`.
 
     **On a server**, the installation renames the boards in `target_boards.toml`, their folders in `result/`, and the pipelines that come with this software. It keeps the old settings as `target_boards.toml.before-v0.17`. Pipelines of your own keep their names, so rename them yourself: the folder and the files in it.
 
 | Kind | ID | Short for | Definition | Used for | Example |
 |---|---|---|---|---|---|
 | **Request** | **ISSUE_ID** | - (the number of GitHub) | Number of a [GitHub issue](tools/github-issue-driven-workflow.md) | **Ask** for a run from outside, and get the answer in the same place | `#12` |
-| **Work** | **PIPELINE_ID** (`PL-`) | <b>P</b>ipe<b>l</b>ine | A list of steps in a fixed order: CI, CD, tests, or only tests | **Run everything** with one command | `PL-ESP32` |
+| **Work** | **PIPELINE_ID** (`PL-`) | <b>P</b>ipe<b>l</b>ine | A list of steps in a fixed order: CI, CD, tests, or only tests | **Run everything** with one command | `PL-ESP32-CI-CD-CT-MULTI-Debug-001` |
 | | **CI_ID** (`CI-`) | <b>C</b>ontinuous <b>I</b>ntegration | Steps that build and verify one source | **Build** in a [fixed environment](pipeline/ci-cd-ct.md#environment-of-a-ci_id), find mistakes without a board, and keep the build for CD | `CI-ESP32-001` |
 | | **CD_ID** (`CD-`) | <b>C</b>ontinuous <b>D</b>eployment | One board, and the `CI_ID` whose build it gets | **Deploy and flash** with its [flash settings](pipeline/ci-cd-ct.md#flash-settings-of-a-cd_id), also an older build to go back | `CD-ESP32-001` |
 | | **CT_ID** (`CT-`) | <b>C</b>ontinuous <b>T</b>esting | One test of a **board** with [pytest](pytest-framework.md), or a group of them | **Check** one function of the board, with `mock` or `hil` | `CT-UART-001` |
 | | **DV_ID** (`DV-`) | <b>D</b>esign <b>V</b>erification | One test of a **design** with pytest, or a group of them: a circuit board (PCB), or the logic of an FPGA | **Check** one property of the design, before a board exists | `DV-ERC-001` |
 | **What is tested** | **HW_ID** (`HW-`) | <b>H</b>ard<b>w</b>are design | One **version** of a hardware design: the PCB of a board, a module such as a filter, or the logic of an FPGA | **Improve** a design step by step, and compare its versions | `HW-PCB-AM62A7-001` |
 | | **BOARD_ID** (`BD-`) | <b>B</b>oar<b>d</b> | The name of a **whole** board, real or virtual, in `target_boards.toml`. It has one or several `HW_ID`s | **Keep together** what its jobs share: builds, bugs, patches, reports, and captures | `BD-ESP32` |
-| **Record** | **RUN_ID** | - (begins with its time) | One job that was started: its time, and what ran. All its repetitions belong to it | **Ask** for its result, and find it again later | `20260115-100000-PL-hello` |
+| **Record** | **RUN_ID** | - (begins with its time) | One job that was started: its time, and what ran. All its repetitions belong to it | **Ask** for its result, and find it again later | `20260115-100000-PL-Sim_1-CI-CD-CT-MULTI-Hello-001` |
 | | **BUG_ID** (`BG-`) | <b>B</b>u<b>g</b> | A problem that has to be fixed, written **after the analysis** of a failed `CT_ID` or `DV_ID` | **Keep** what fails, where in the source, and why, until it is fixed | `BG-UART-001` |
 | | **PATCH_ID** (`PT-`) | <b>P</b>a<b>t</b>ch | One change of the target source for a `BUG_ID` | **Fix** the bug: propose, approve, apply, and prove the change | `PT-UART-001` |
 
@@ -191,7 +191,7 @@ RUN_ID
 
 | Example of a `RUN_ID` | Its IDs |
 |---|---|
-| `20260115-100000-PL-ESP32-Full` | `PL-ESP32-Full`, `CI-ESP32-001`, `CD-ESP32-001`, `CT-UART-002`, `BD-ESP32` |
+| `20260115-100000-PL-ESP32-CI-CD-CT-MULTI-Full-001` | `PL-ESP32-CI-CD-CT-MULTI-Full-001`, `CI-ESP32-001`, `CD-ESP32-001`, `CT-UART-002`, `BD-ESP32` |
 | `20260115-103000-CT-UART-001` | `CT-UART-001`, and the board |
 | `20260115-110000-HW-PCB-FILTER-001` | `BD-Filter`, `HW-PCB-FILTER-001`, and all its checks: `DV-ERC-001`, `DV-DRC-001`, `DV-SIM-001`, ... |
 
@@ -232,7 +232,7 @@ Most IDs are a **choice**: what should run. The `RUN_ID` is the job that was rea
 | **ID** | `PIPELINE_ID`, `CI_ID`, `CD_ID`, `CT_ID`, `DV_ID` | **`RUN_ID`** |
 | **Question** | What should run? | What did run, and when? |
 | How many | Defined once | A new one with each start |
-| Example | `PL-ESP32` | `20260115-100000-PL-ESP32` |
+| Example | `PL-ESP32-CI-CD-CT-MULTI-Debug-001` | `20260115-100000-PL-ESP32-CI-CD-CT-MULTI-Debug-001` |
 
 Between the two is the **Main MCP**:
 
@@ -264,13 +264,13 @@ flowchart LR
 The folder of a job has only files, and the files of each repetition start with its number:
 
 ```text
-PIPELINE_ID  PL-ESP32
-├── RUN_ID  20260115-100000-PL-ESP32      a folder: started in the morning, repeated 3 times
+PIPELINE_ID  PL-ESP32-CI-CD-CT-MULTI-Debug-001
+├── RUN_ID  20260115-100000-PL-ESP32-CI-CD-CT-MULTI-Debug-001   a folder: started in the morning, repeated 3 times
 │   ├── report.json                          all repetitions together
 │   ├── run-001-report.json, run-001-*       files of the first repetition
 │   ├── run-002-report.json, run-002-*       files of the second repetition
 │   └── run-003-report.json, run-003-*       files of the third repetition
-└── RUN_ID  20260115-180000-PL-ESP32      a folder: started again in the evening
+└── RUN_ID  20260115-180000-PL-ESP32-CI-CD-CT-MULTI-Debug-001   a folder: started again in the evening
     ├── report.json
     └── run-001-report.json, run-001-*
 ```
@@ -287,7 +287,7 @@ PIPELINE_ID  PL-ESP32
 A pipeline has several IDs. All of them are kept below its one `RUN_ID`:
 
 ```text
-RUN_ID  20260115-100000-PL-ESP32
+RUN_ID  20260115-100000-PL-ESP32-CI-CD-CT-MULTI-Debug-001
 ├── report.json                              PIPELINE_ID, BOARD_ID, HW_ID, and the statistics of all repetitions
 ├── run-001-report.json                      first repetition: each step with its CI_ID or CD_ID, and the build on the board
 ├── run-001-build-CI-ESP32-001.build.log     output of a step of CI
@@ -322,6 +322,9 @@ Most names have three parts: `CI-ESP32-001`.
 | **Group** | `ESP32` | The board, the function, or the design, in capital letters and digits |
 | **Number** | `001` | Always three digits |
 
+!!! warning "`-` separates the parts, `_` the words of one part"
+    `BD-ESP32_S3` is one board, so `PL-ESP32_S3-CI-CD-CT-MULTI-Full-001` can be read in one way only. Never write a `-` inside the name of a board.
+
 | ID | Short for | Form | What the number means | Who gives it |
 |---|---|---|---|---|
 | **CI_ID** | <b>C</b>ontinuous <b>I</b>ntegration | `CI-<GROUP>-<NNN>` | The next free one | You |
@@ -332,12 +335,40 @@ Most names have three parts: `CI-ESP32-001`.
 | **BUG_ID** | <b>B</b>u<b>g</b> | `BG-<GROUP>-<NNN>` | The next free one of the server; the group is that of the test | The server |
 | **PATCH_ID** | <b>P</b>a<b>t</b>ch | `PT-<GROUP>-<NNN>` | The same | The server |
 | **RUN_ID** | - (begins with its time) | `<date>-<time>-<name>` | None: the time makes it unique. A second job with this name in the same second gets `-2` at the end, on all boards together | The server |
-| **PIPELINE_ID** | <b>P</b>ipe<b>l</b>ine | `PL-<name>`, the name of its folder | None | You |
-| **BOARD_ID** | <b>B</b>oar<b>d</b> | `BD-<name>`, the name in `target_boards.toml`; a virtual board is `BD-Sim-<name>` | None | You |
+| **PIPELINE_ID** | <b>P</b>ipe<b>l</b>ine | `PL-<board>-<stages>-<kind>-<purpose>-<NNN>`, the name of its folder, see [Name of a Pipeline](#name-of-a-pipeline) | The next free one | You |
+| **BOARD_ID** | <b>B</b>oar<b>d</b> | `BD-<name>`, the name in `target_boards.toml`, with `_` between its words: `BD-ESP32_S3`; a virtual board is `BD-Sim_<name>` | None | You |
 | **ISSUE_ID** | - (the number of GitHub) | `#<number>` | The next one of the repository | GitHub |
 
 !!! warning "Never use a number twice"
     Old results, issues, and commits name it. If something changes its meaning, give it a new number.
+
+### Name of a Pipeline
+
+The name says on which board it runs, what it does, and what for:
+
+```text
+PL-<board>-<stages>-<kind>-<purpose>-<NNN>
+
+PL-ESP32-CI-CD-CT-MULTI-Full-001      builds, flashes, and tests the ESP32, with several kinds of tests
+PL-ESP32-CT-ESP32-Crash-001           only tests, all of the group CT-ESP32-*
+PL-Filter-DV-MULTI-Design-001         checks the design of a circuit board
+```
+
+| Part | Rule | Examples |
+|---|---|---|
+| **Board** | The `BOARD_ID` without `BD-`, or `NoBoard`. Exactly as the board is named: `PL-ESP32_S3-...` for `BD-ESP32_S3`. For a design, the board that it belongs to | `ESP32`, `ESP32_S3`, `Sim_1`, `NoBoard` |
+| **Stages** | Only those that the pipeline has, in this order: `CI`, `CD`, `CT`. A design has `DV` | `CI-CD-CT`, `CT`, `DV` |
+| **Kind** | **One kind** of tests: its group or its tool. **Two or more: `MULTI`**. Without a test, it is left out | `UART`, `GDB`, `MULTI` |
+| **Purpose** | One word, only its first letter is a capital one, so that the name never ends like a `CT_ID` | `Full`, `Check`, `Crash` |
+| **Number** | Three digits, the next free one | `001` |
+
+!!! note "At most 38 characters"
+    GitHub allows 50 characters in a label, and an issue names the pipeline as `PIPELINE_ID:<name>`.
+
+`PL-Server-Check-001` checks the server itself, so it has no board and no stages. To make a pipeline, see [Configure](tools/pipeline-runner.md#configure).
+
+??? note "The names until v0.26.0"
+    Pipelines were shorter, such as `PL-ESP32-Full` and `PL-hello`, and boards had a `-` inside, such as `BD-ESP32-S3`. Commands and GitHub issues still find them. The update of a server renames the folders, the settings, and the results, and the site shows older results with the names of today.
 
 ### CT and DV
 
@@ -375,7 +406,7 @@ The name of a test starts with its kind:
 | ID | Defined in | Run it | Label of an issue | Published results |
 |---|---|---|---|---|
 | **ISSUE_ID** | GitHub gives the number | The label `test:start` starts what the issue asks for | - | A comment in the issue |
-| **PIPELINE_ID** | The folder in `mcp/pipeline_runner/` | `run_pipeline("PL-hello")` | `PIPELINE_ID:` | [Pipeline Results](tests/pipeline-results.md) |
+| **PIPELINE_ID** | The folder in `mcp/pipeline_runner/` | `run_pipeline("PL-Sim_1-CI-CD-CT-MULTI-Hello-001")` | `PIPELINE_ID:` | [Pipeline Results](tests/pipeline-results.md) |
 | **CI_ID** | `mcp/pipeline_runner/ci_cd_ids.toml` | `build_project("CI-HELLO-001")` | `CI_ID:` | [CI/CD Results](tests/ci-cd-results.md) |
 | **CD_ID** | The same file | `run_pipeline("CD-HELLO-001")` | `CD_ID:` | [CI/CD Results](tests/ci-cd-results.md) |
 | **CT_ID** | The marker of a test in `mcp/pytest/` | `run_test("CT-UART-001")` | `CT_ID:` | [CT Results](tests/ct-results.md) |
@@ -450,7 +481,7 @@ The folders of the workspace have the same names:
 
     | Divided by | Example |
     |---|---|
-    | **Function** | `CT-UART-*`, `CT-JTAG-*`, `CT-NETWORK-*`. A test that profiles **through** an interface or an instrument has its name in front: `CT-JTAG-PROFILE-001`, and with a Digilent it would be `CT-DIGILENT-PROFILE-<NNN>`. The other profilers are Linux tools of the **server**, with the name of the tool behind it: `CT-PROFILE-PERF-001`, `CT-PROFILE-IPERF3-001`. With two or more tools it is `CT-PROFILE-MULTI-<NNN>`, and its [fixture](test-framework/fixtures.md) names them |
+    | **Function** | `CT-UART-*`, `CT-JTAG-*`, `CT-NETWORK-*`. A test that profiles **through** an interface or an instrument has its name in front: `CT-JTAG-PROFILE-001`, and with a Digilent it would be `CT-DIGILENT-PROFILE-<NNN>`. The other profilers are Linux tools of the **server**, with the name of the tool behind it: `CT-PROFILE-PERF-001`, `CT-PROFILE-IPERF3-001`. The test tools have the same form: `CT-TOOL-STRACE-001`. With two or more tools it is `CT-PROFILE-MULTI-<NNN>` or `CT-TOOL-MULTI-<NNN>`, and its [fixture](test-framework/fixtures.md) names them |
     | **Single check** | `CT-UART-001`, `CT-UART-002`, ... |
     | **With or without hardware** | The same `CT_ID` as `mock` or `hil` |
 

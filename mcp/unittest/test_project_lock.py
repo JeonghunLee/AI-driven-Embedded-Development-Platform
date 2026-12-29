@@ -364,7 +364,7 @@ openocd = "{tmp_path}/a.cfg"
 equipments = ["ft2232"]
 [devices.BD-Gone]
 serial = "{tmp_path / "gone"}"
-[devices.BD-Sim-1]
+[devices.BD-Sim_1]
 target = "qemu-mps2-an385"
 """)
     (tmp_path / "test_equipments.ftdi.toml").write_text('[equipment.ft2232]\nusb_id = "0403:6010"\nchannels = { A = ["jtag"], B = ["uart"] }\n')
@@ -377,7 +377,7 @@ target = "qemu-mps2-an385"
     assert describe_capacity(load_config().devices["ft2232"], list(found.values())) == "2 in all, 0 free: A IF-TA-JTAG-A, B IF-EQ-UART-ft2232-B"
     assert {name: (one.mode, one.phase, one.owner) for name, one in found.items()} == {
         "IF-TA-UART-A": ("HIL", "busy", "Target Board"), "IF-TA-JTAG-A": ("HIL", "busy", "Target Board"), "IF-TA-UART-Gone": ("HIL", "missing", "Target Board"),
-        "IF-MO-UART-Sim-1": ("MOCK", "idle", "Target Board"), "IF-EQ-UART-ft2232-B": ("HIL", "busy", "Equipment"), "IF-EQ-USB-ad2": ("HIL", "idle", "Equipment"),
+        "IF-MO-UART-Sim_1": ("MOCK", "idle", "Target Board"), "IF-EQ-UART-ft2232-B": ("HIL", "busy", "Equipment"), "IF-EQ-USB-ad2": ("HIL", "idle", "Equipment"),
     }  # fmt: skip
     assert found["IF-TA-UART-A"].place == "USB 1-3:1.0, 0403:ea60, ttyUSB2" and found["IF-TA-JTAG-A"].place == "USB 1-1:1.0, 0403:6010" and "CT-A-001" in found["IF-TA-UART-A"].used_by[0]
     assert found["IF-EQ-UART-ft2232-B"].place == "USB 1-1:1.1, 0403:6010, ttyUSB0"

@@ -166,7 +166,7 @@ codex mcp list
 
     | Server | What worked |
     |---|---|
-    | Ubuntu in WSL, on the same PC | Login with a key, the installation into a new workspace, and **Claude Code and Codex** through SSH: `PL-hello`, `CT-UART-001`, and `PL-ESP32-Check` with a real ESP32. When both asked for the ESP32 at the same time, one waited until the other was ready |
+    | Ubuntu in WSL, on the same PC | Login with a key, the installation into a new workspace, and **Claude Code and Codex** through SSH: `PL-Sim_1-CI-CD-CT-MULTI-Hello-001`, `CT-UART-001`, and `PL-ESP32-CT-MULTI-Check-001` with a real ESP32. When both asked for the ESP32 at the same time, one waited until the other was ready |
     | A **new Ubuntu 24.04 server** in a virtual machine (QEMU), with its own kernel, network, and SSH server | The first key was copied with a password, then the installation, an agent that has run a test three times, and the Main MCP that started by itself after the power was switched off and on |
 
     A server on a **second real computer** was not tried yet.
@@ -225,8 +225,8 @@ Write what you want in plain words, in any language. The agent chooses the tools
 | Goal | Prompt |
 |---|---|
 | **Check the setup** | Show the devices of lnxdev and whether the local LLM is ready. |
-| Build and test | Let the local LLM run the PL-hello pipeline, and explain any failure. |
-| Find a rare failure | Repeat the PL-hello pipeline 50 times and tell me how likely it fails. |
+| Build and test | Let the local LLM run the PL-Sim_1-CI-CD-CT-MULTI-Hello-001 pipeline, and explain any failure. |
+| Find a rare failure | Repeat the PL-Sim_1-CI-CD-CT-MULTI-Hello-001 pipeline 50 times and tell me how likely it fails. |
 | Hand over easy work | Let the local LLM summarize this log, and continue with the fix meanwhile. |
 | Review | You are the Review Agent. Review this branch against main, check that the documents agree with it, and change nothing. |
 

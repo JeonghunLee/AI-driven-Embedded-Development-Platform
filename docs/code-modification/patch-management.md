@@ -226,8 +226,8 @@ A regression is an old function that a new change has broken. There is **no spec
 |---|---|---|
 | **After every change** | `run_test("smoke")` | Seconds, without a board |
 | **Before a patch is `verified`** | The test of the bug, as often as before | Depends on the bug |
-| **Before the merge** | The pipeline of the board, such as `run_pipeline("PL-ESP32-Full")` | Minutes |
-| A rare failure | `delegate_work("PL-Sim-ESP32", repeat=100, continuous=true)` | Longer |
+| **Before the merge** | The pipeline of the board, such as `run_pipeline("PL-ESP32-CI-CD-CT-MULTI-Full-001")` | Minutes |
+| A rare failure | `delegate_work("PL-Sim_ESP32-CI-CD-CT-MULTI-Debug-001", repeat=100, continuous=true)` | Longer |
 
 | Question | Answer |
 |---|---|

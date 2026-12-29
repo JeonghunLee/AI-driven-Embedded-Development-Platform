@@ -3,8 +3,8 @@
     [CT-REQUEST] CT-UART-001: fails sometimes
     CT_ID:CT-UART-001,mode:mock,repeat:10,interval:5,server:Server-JH
 
-    [PL-REQUEST] PL-hello
-    PIPELINE_ID:PL-hello,repeat:10,server:Server-JH
+    [PL-REQUEST] PL-Sim_1-CI-CD-CT-MULTI-Hello-001
+    PIPELINE_ID:PL-Sim_1-CI-CD-CT-MULTI-Hello-001,repeat:10,server:Server-JH
 
     [CI-CD-REQUEST] CI-HELLO-001, CD-HELLO-001: new compiler
     CI_ID:CI-HELLO-001,CD_ID:CD-HELLO-001,repeat:1,server:Server-JH

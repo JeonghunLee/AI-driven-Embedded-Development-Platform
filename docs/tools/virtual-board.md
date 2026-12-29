@@ -83,7 +83,7 @@ Small logic is simulated today with **Icarus Verilog** and cocotb: [RTL Verifica
 3. Add a virtual board to `~/workspace/mcp/configs/target_boards.toml`.
 
     ```toml
-    [target.BD-Sim-1]
+    [target.BD-Sim_1]
     description = "QEMU Cortex-M3 board"
     target = "qemu-mps2-an385"
     ```
@@ -95,7 +95,7 @@ Small logic is simulated today with **Icarus Verilog** and cocotb: [RTL Verifica
 Ask the agent, for example:
 
 !!! example "Prompt"
-    Lock BD-Sim-1, flash /home/me/workspace/target_projects/hello/hello.elf, and show the UART log until "tick" appears.
+    Lock BD-Sim_1, flash /home/me/workspace/target_projects/hello/hello.elf, and show the UART log until "tick" appears.
 
 | Behavior | Detail |
 |---|---|
@@ -111,7 +111,7 @@ Ask the agent, for example:
 
 <br/>
 
-`BD-Sim-Linux` is an ARM64 board that runs a small Linux in QEMU. It answers on its **UART console**, so the [Linux Analysis](../linux-analysis.md) can be tried without a real board.
+`BD-Sim_Linux` is an ARM64 board that runs a small Linux in QEMU. It answers on its **UART console**, so the [Linux Analysis](../linux-analysis.md) can be tried without a real board.
 
 ```mermaid
 flowchart LR
@@ -145,16 +145,16 @@ flowchart LR
 2. Add the board to `target_boards.toml`.
 
     ```toml
-    [target.BD-Sim-Linux]
+    [target.BD-Sim_Linux]
     description = "QEMU ARM64 board with Linux"
     target = "qemu-arm64-linux"
     ```
 
 3. Run its pipeline: start, memory, kernel messages, network, and `iperf3`.
 
-    The AI agent does it with `run_pipeline("PL-Sim-Linux")`.
+    The AI agent does it with `run_pipeline("PL-Sim_Linux-CD-CT-UART-Boot-001")`.
 
-| | `BD-Sim-Linux` |
+| | `BD-Sim_Linux` |
 |---|---|
 | **Works** | `flash_firmware`, `reset_target`, `read_uart_log`, `get_kernel_log`, `step --uart` |
 | **Not tried** | `run_gdb`: QEMU offers it, but nobody has debugged this Linux yet |

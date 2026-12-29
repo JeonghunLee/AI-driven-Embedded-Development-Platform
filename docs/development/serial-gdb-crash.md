@@ -178,7 +178,7 @@ OpenOCD connects a debug probe, such as an ESP-Prog or a J-Link, with the JTAG o
     In VS Code Remote (Linux server), ++f5++ stops a board at a line of its source: [VS Code Debugging](../vs-code-debugging.md).
 
 !!! example "Prompt"
-    On BD-Sim-1, stop hello.elf in the function print and show the backtrace and registers.
+    On BD-Sim_1, stop hello.elf in the function print and show the backtrace and registers.
 
 | Group | Allowed commands |
 |---|---|
@@ -249,7 +249,7 @@ flowchart LR
 `crash.elf` reads an unmapped address after its first `tick`.
 
 !!! example "Prompt"
-    Flash /home/me/workspace/target_projects/hello/crash.elf on BD-Sim-1 and explain why it crashes.
+    Flash /home/me/workspace/target_projects/hello/crash.elf on BD-Sim_1 and explain why it crashes.
 
 Then find the instruction in the source or symbol table, using the reported `pc`:
 

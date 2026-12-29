@@ -139,8 +139,8 @@ flowchart LR
 | The channel is `missing` in `get_mcp_status` | A GitHub issue gets the label `test:error`, with the reason |
 
 ```console
-$ lnxdev-cli run PL-ESP32-Full
-error: PL-ESP32-Full cannot start. Reason: IF-TA-UART-ESP32, IF-TA-JTAG-ESP32 missing: /dev/ttyUSB0 does not exist. Is the cable connected?
+$ lnxdev-cli run PL-ESP32-CI-CD-CT-MULTI-Full-001
+error: PL-ESP32-CI-CD-CT-MULTI-Full-001 cannot start. Reason: IF-TA-UART-ESP32, IF-TA-JTAG-ESP32 missing: /dev/ttyUSB0 does not exist. Is the cable connected?
 ```
 
 ??? note "A board that is away only for a moment"
@@ -173,27 +173,27 @@ Channels: 8 in all: 4 idle, 3 busy, 1 missing. UART 2 HIL (1 busy), 3 MOCK (1 bu
 
 Sub MCPs:
   used      Build MCP
-            job       pipeline/PL-ESP32 in ~/workspace/target_projects/esp32
-            RUN_ID    20260115-100000-PL-ESP32
+            job       pipeline/PL-ESP32-CI-CD-CT-MULTI-Debug-001 in ~/workspace/target_projects/esp32
+            RUN_ID    20260115-100000-PL-ESP32-CI-CD-CT-MULTI-Debug-001
             step      run-001 of 3, build.CI-ESP32-001.build
             time      running for 40 s, usually 1 min 40 s, about 1 min left, all runs about 4 min 20 s
             CI        CI-ESP32-001 for BD-ESP32
   busy      Target Board MCP BD-ESP32 (same hardware as ft2232)
-            job       pipeline/PL-ESP32 in ~/workspace/target_projects/esp32
-            RUN_ID    20260115-100000-PL-ESP32
+            job       pipeline/PL-ESP32-CI-CD-CT-MULTI-Debug-001 in ~/workspace/target_projects/esp32
+            RUN_ID    20260115-100000-PL-ESP32-CI-CD-CT-MULTI-Debug-001
             step      run-001 of 3, build.CI-ESP32-001.build
             time      running for 40 s, usually 1 min 40 s, about 1 min left, all runs about 4 min 20 s
             - busy:    IF-TA-UART-ESP32-0403:6010-B      HIL   USB 1-1:1.1, 0403:6010, ttyUSB0
             - busy:    IF-TA-JTAG-ESP32-0403:6010-A      HIL   USB 1-1:1.0, 0403:6010
-  idle      Target Board MCP BD-ESP32-S3 (same hardware as wifi-sniffer)
-            - idle:    IF-TA-UART-ESP32-S3-10c4:ea60     HIL   USB 1-3:1.0, 10c4:ea60, ttyUSB2
-  idle      Target Board MCP BD-Sim-1
-            - idle:    IF-MO-UART-Sim-1                  MOCK  qemu-mps2-an385
+  idle      Target Board MCP BD-ESP32_S3 (same hardware as wifi-sniffer)
+            - idle:    IF-TA-UART-ESP32_S3-10c4:ea60     HIL   USB 1-3:1.0, 10c4:ea60, ttyUSB2
+  idle      Target Board MCP BD-Sim_1
+            - idle:    IF-MO-UART-Sim_1                  MOCK  qemu-mps2-an385
   idle      Equipment MCP digilent
             - idle:    IF-EQ-SCOPE-DIGILENT-1-0403:6014  HIL   USB 1-2:1.0, 0403:6014
             - idle:    IF-EQ-LOGIC-DIGILENT-0403:6014    HIL   USB 1-2:1.0, 0403:6014
             ...
-  error     Equipment MCP wifi-sniffer (same hardware as BD-ESP32-S3)
+  error     Equipment MCP wifi-sniffer (same hardware as BD-ESP32_S3)
             reason    No device with the USB ID 303a:4001 is connected to the server.
             - missing: IF-EQ-USB-CDC-WIFI-SNIFFER-303a:4001  HIL   was at USB 1-4:1.0, 303a:4001, ttyACM0
   busy      Equipment MCP ft2232 (same hardware as BD-ESP32)
@@ -241,7 +241,7 @@ The report names the errors. `get_job_log` shows everything that was stored, als
 | Nothing changes | It only reads, and needs no lock |
 
 !!! example "Prompt"
-    Job 20260115-100000-PL-hello failed in run 3. Read the UART log of run-003 and of run-002, which has passed, and tell me the first difference.
+    Job 20260115-100000-PL-Sim_1-CI-CD-CT-MULTI-Hello-001 failed in run 3. Read the UART log of run-003 and of run-002, which has passed, and tell me the first difference.
 
 ## Status and Waiting Line
 
@@ -286,9 +286,9 @@ flowchart RL
             A2["2#46; Channel: IF-TA-JTAG-ESP32 <br/> - Phase: busy"]
             A1 ~~~ A2
         end
-        subgraph T3["Target Board MCP BD-ESP32-S3, Status: idle"]
+        subgraph T3["Target Board MCP BD-ESP32_S3, Status: idle"]
             direction LR
-            A3["1#46; Channel: IF-TA-UART-ESP32-S3 <br/> - Phase: new"]
+            A3["1#46; Channel: IF-TA-UART-ESP32_S3 <br/> - Phase: new"]
         end
         subgraph E1["Equipment MCP digilent, Status: idle"]
             direction LR
@@ -305,7 +305,7 @@ flowchart RL
     end
     subgraph SUB["SUB MCP"]
         ST1["Target Board MCP <br/> BD-ESP32"]
-        ST3["Target Board MCP <br/> BD-ESP32-S3"]
+        ST3["Target Board MCP <br/> BD-ESP32_S3"]
         SE1["Equipment MCP <br/> digilent"]
         SE2["Equipment MCP <br/> wifi-sniffer"]
         SB["Build MCP"]
@@ -360,7 +360,7 @@ With `new` and `missing`, nobody can use the channel. Both come mostly from the 
 | **`error`** | Every channel is `missing`, with the reason | Is refused |
 
 !!! tip "`used` does not mean wait"
-    The Main MCP knows **every channel and its phase**. So while `PL-ESP32-Full` uses `BD-ESP32`, a test with the oscilloscope starts at the same time: they have no channel in common. One missing channel is no error of the Main MCP either: only the jobs that need it are refused.
+    The Main MCP knows **every channel and its phase**. So while `PL-ESP32-CI-CD-CT-MULTI-Full-001` uses `BD-ESP32`, a test with the oscilloscope starts at the same time: they have no channel in common. One missing channel is no error of the Main MCP either: only the jobs that need it are refused.
 
 **Error: always with its reason**
 

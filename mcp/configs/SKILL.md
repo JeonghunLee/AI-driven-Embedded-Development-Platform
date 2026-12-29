@@ -54,10 +54,10 @@ A change applies to the next call. Only after a change of `lock_dir`, the Main M
 
 | Example | Boards | Instruments | Tried with real hardware |
 | :--- | :--- | :--- | :--- |
-| `Sim-Boards` | `BD-Sim-1`, `BD-Sim-ESP32`, `BD-Sim-Linux` | - | Needs none |
+| `Sim-Boards` | `BD-Sim_1`, `BD-Sim_ESP32`, `BD-Sim_Linux` | - | Needs none |
 | `BD-ESP32` | ESP32 with USB-UART and USB-JTAG | ESP-Prog (FT2232H) | Yes |
-| `BD-ESP32-S3` | ESP32-S3 with two USB cables, no debug probe | CP2102N of the board | Yes |
-| `Server-JH` | `BD-Sim-1`, `BD-Sim-ESP32`, `BD-ESP32`, `BD-ESP32-S3`, `NoBoard` | ESP-Prog, Analog Discovery 2 (`NoBoard`), Wi-Fi sniffer | Yes |
+| `BD-ESP32_S3` | ESP32-S3 with two USB cables, no debug probe | CP2102N of the board | Yes |
+| `Server-JH` | `BD-Sim_1`, `BD-Sim_ESP32`, `BD-ESP32`, `BD-ESP32_S3`, `NoBoard` | ESP-Prog, Analog Discovery 2 (`NoBoard`), Wi-Fi sniffer | Yes |
 | `BD-Linux` | Board with Linux: UART, SSH, power | Power supply | No |
 | `BD-Bench` | Board that is measured | Power supply, multimeter, Digilent, Saleae | No |
 
@@ -90,7 +90,7 @@ voltage = { min = 3.2, max = 3.4, channel = "IF-EQ-SUPPLY-PSU-1" }
 
 | Setting | Meaning | How to find the value |
 | :--- | :--- | :--- |
-| `[target.BD-<name>]` | The `BOARD_ID`. The `.cfg` file and the results use the same name, and its pipelines begin with `PL-<name>` | Choose the name after `BD-`, such as `BD-ESP32`; a virtual board is `BD-Sim-<name>` |
+| `[target.BD-<name>]` | The `BOARD_ID`. The `.cfg` file and the results use the same name, and its pipelines begin with `PL-<name>-` | Choose the name after `BD-`, such as `BD-ESP32`, with `_` and never `-` between its words: `BD-ESP32_S3`; a virtual board is `BD-Sim_<name>` |
 | `serial`, `baudrate` | The UART. `baudrate` is `115200` if you leave it out | `lnxdev-cli config`. Prefer a name in `/dev/serial/by-id/`: it stays the same after connecting again |
 | `openocd` | File for the debug probe, in this folder | [Make it](#2-a-debug-probe-bd-namecfg) |
 | `esptool` | The chip of an ESP32 without a debug probe: flash and reset go through `serial` | `esp32`, `esp32s2`, or `esp32s3`; not together with `openocd` |

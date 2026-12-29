@@ -137,11 +137,11 @@ Channels: 8 in all: 6 idle, 2 busy. UART 2 HIL (1 busy), 3 MOCK; JTAG 1 HIL (1 b
 
 Sub MCPs:
   busy      Target Board MCP BD-ESP32 (same hardware as ft2232)
-            RUN_ID    20260115-100000-PL-ESP32
+            RUN_ID    20260115-100000-PL-ESP32-CI-CD-CT-MULTI-Debug-001
             - busy:    IF-TA-UART-ESP32-0403:6010-B      HIL   USB 1-1:1.1, 0403:6010, ttyUSB0
             - busy:    IF-TA-JTAG-ESP32-0403:6010-A      HIL   USB 1-1:1.0, 0403:6010
-  idle      Target Board MCP BD-Sim-1
-            - idle:    IF-MO-UART-Sim-1                  MOCK  qemu-mps2-an385
+  idle      Target Board MCP BD-Sim_1
+            - idle:    IF-MO-UART-Sim_1                  MOCK  qemu-mps2-an385
   idle      Equipment MCP digilent
             - idle:    IF-EQ-SCOPE-DIGILENT-1-0403:6014  HIL   USB 1-2:1.0, 0403:6014
             - idle:    IF-EQ-LOGIC-DIGILENT-0403:6014    HIL   USB 1-2:1.0, 0403:6014
@@ -231,9 +231,9 @@ The stopped run does not count in the statistics.
 IN USE BY ANOTHER JOB: nothing more was started
   In use   BD-ESP32
   Used by  codex
-  For      PL-ESP32-Full
+  For      PL-ESP32-CI-CD-CT-MULTI-Full-001
   Since    2026-01-15 10:00:00
-  Channel  IF-TA-UART-ESP32-0403:6010-B, used by RUN_ID 20260115-100000-PL-ESP32-Full
+  Channel  IF-TA-UART-ESP32-0403:6010-B, used by RUN_ID 20260115-100000-PL-ESP32-CI-CD-CT-MULTI-Full-001
   Free     in about 6 min
   To wait  add --wait 600, in seconds
   See all  lnxdev-cli status
@@ -399,7 +399,7 @@ A pipeline locks its **instruments** itself in all three cases: with the command
 
 | | Server A | Server B | Server C |
 |---|---|---|---|
-| **Boards** | `BD-ESP32` | `BD-Linux` | Only the virtual board `BD-Sim-1` |
+| **Boards** | `BD-ESP32` | `BD-Linux` | Only the virtual board `BD-Sim_1` |
 | **Connected through** | FTDI adapter: JTAG and UART | UART and SSH | Nothing |
 | **Instruments** | FTDI adapter, Digilent | Power supply with a network address | None |
 | **Files with entries** | `target_boards.toml`, `...ft2232.toml`, `...digilent.toml` | `target_boards.toml`, `...power_supply.toml` | `target_boards.toml` |
@@ -554,11 +554,11 @@ None of them changes an entry that exists. An example also adds its pipeline in 
 
 === "No hardware"
 
-    A virtual board runs in QEMU and needs no approval. `BD-Sim-1` is there after the installation.
+    A virtual board runs in QEMU and needs no approval. `BD-Sim_1` is there after the installation.
 
     ```toml
     # target_boards.toml
-    [target.BD-Sim-1]
+    [target.BD-Sim_1]
     description = "QEMU Cortex-M3 board"
     target = "qemu-mps2-an385"
     ```
@@ -633,7 +633,7 @@ An instrument is `[equipment.<name>]` in the file of its kind:
 | Setting | Example | What it does |
 |---|---|---|
 | **`add_channels`** | `["IF-EQ-SCOPE-DIGILENT-1"]` | The board gets these channels. `[]` for a debug probe: its channels are those of the board |
-| `remove_channels` | `["IF-TA-JTAG-ESP32-S3"]` | The board no longer has these channels: the port is now used by the instrument |
+| `remove_channels` | `["IF-TA-JTAG-ESP32_S3"]` | The board no longer has these channels: the port is now used by the instrument |
 | `only_ct` | `["CT-SNIFFER-*"]` | Only these tests fit the firmware that the board has with this instrument |
 | `esptool` | `"esp32s3"` | The board is flashed through `serial`, and no more through JTAG |
 

@@ -5,7 +5,7 @@ import copy
 import functools
 from pathlib import Path
 
-DESIGN_PIPELINES = ("PL-PCB-Check", "PL-PCB-AM62A7", "PL-PCB-ESP32S3", "PL-FPGA-Check")  # they only read the files of a design, so an issue can ask for them without an entry in the settings
+DESIGN_PIPELINES = ("PL-Filter-DV-MULTI-Design-001", "PL-AM62A7_Custom-DV-MULTI-Design-001", "PL-ESP32_S3_Custom-DV-MULTI-Design-001", "PL-FPGA-DV-RTL-Logic-001")  # they only read the files of a design, so an issue can ask for them without an entry in the settings
 SINGLE = {"interface": "interfaces", "equipment": "equipments", "tool": "tools", "profiler": "profilers"}
 
 

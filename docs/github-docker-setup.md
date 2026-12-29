@@ -165,7 +165,7 @@ read -rsp "Token: " token && printf '%s\n' "$token" > "$file"; unset token
     ```toml
     [issues]
     repository = "owner/name"
-    pipelines = ["PL-hello", "CI-HELLO-001", "CD-HELLO-001"]     # tests with mock need no entry here
+    pipelines = ["PL-Sim_1-CI-CD-CT-MULTI-Hello-001", "CI-HELLO-001", "CD-HELLO-001"]     # tests with mock need no entry here
     repeat = 10               # without a label such as repeat:50
     ```
 
@@ -204,7 +204,7 @@ Builds run in Docker without a token. Only to register an image of your own, you
 
 ### Docker Images
 
-Install Docker on the server. It asks for your password, and then runs only for your account, without the rights of root:
+Install Docker on the server. If a package is missing, it asks for your password. Docker then runs only for your account, without the rights of root:
 
 ```bash
 lnxdev-cli install docker

@@ -25,7 +25,7 @@ def check_good_and_bad(fixture: Fixture021, ct_result: CTResultRecorder, tool: s
 
 
 @pytest.mark.ct(
-    test_id="CT-TOOL-003",
+    test_id="CT-TOOL-MEMCHECK-001",
     category="functional",
     fixture_id="FIXTURE-021",
     uses=["memcheck"],
@@ -37,7 +37,7 @@ def test_memcheck(fixture_021: Fixture021, ct_result: CTResultRecorder) -> None:
 
 
 @pytest.mark.ct(
-    test_id="CT-TOOL-004",
+    test_id="CT-TOOL-HELGRIND-001",
     category="functional",
     fixture_id="FIXTURE-021",
     uses=["helgrind"],
@@ -49,7 +49,7 @@ def test_helgrind(fixture_021: Fixture021, ct_result: CTResultRecorder) -> None:
 
 
 @pytest.mark.ct(
-    test_id="CT-TOOL-005",
+    test_id="CT-TOOL-GDB-001",
     category="functional",
     fixture_id="FIXTURE-021",
     uses=["gdb"],
@@ -66,7 +66,7 @@ def test_gdb(fixture_021: Fixture021, ct_result: CTResultRecorder) -> None:
 
 
 @pytest.mark.ct(
-    test_id="CT-TOOL-006",
+    test_id="CT-TOOL-LTRACE-001",
     category="functional",
     fixture_id="FIXTURE-021",
     uses=["ltrace"],

@@ -91,7 +91,7 @@ A debugger. It stops a program and shows where it is and what its variables cont
 | **Firmware** | `run_gdb`, or `step check --gdb "..."`, see [GDB](../development/serial-gdb-crash.md#gdb) |
 | After a failed pipeline | `get_crash_dump` shows the fault, its cause, and the instruction, see [Crash Analysis](../development/serial-gdb-crash.md#crash-analysis) |
 | Without hardware | [QEMU](../tools/virtual-board.md), a virtual board |
-| Checked with | `CT-TOOL-005`: a crash made on purpose is found |
+| Checked with | `CT-TOOL-GDB-001`: a crash made on purpose is found |
 
 !!! danger "Debugging changes the board"
     GDB can stop the firmware and write to its memory. On real hardware, an agent must ask for approval first, and lock the board.
@@ -141,7 +141,7 @@ Writes down each request of a program to the kernel, such as opening a file or w
 | **How** | `step calls --with strace ./app` |
 | **Report shows** | Number of the system calls and the time in them, also while waiting |
 | Use it when | A program hangs, or is slow without using the processor |
-| Checked with | `CT-TOOL-001` |
+| Checked with | `CT-TOOL-STRACE-001` |
 
 !!! info "Blog, in Korean: strace"
     | Post | Topic |
@@ -161,7 +161,7 @@ Writes down the calls of library functions, such as `malloc` or `write`.
 | **How** | `step library --with ltrace ./app` |
 | **Report shows** | Calls and time of each function |
 | Use it when | You want to know how often a program uses a library |
-| Checked with | `CT-TOOL-006` |
+| Checked with | `CT-TOOL-LTRACE-001` |
 
 !!! info "Blog, in Korean: ltrace"
     | Post | Topic |
@@ -239,7 +239,7 @@ Checks each access to memory while the program runs. It is a part of `valgrind`.
 | **How** | `step memory --with memcheck ./app` |
 | **Report shows** | Invalid accesses, uninitialized values, and leaks |
 | **The step fails for** | **Each memory error**, even if the program ends without a message |
-| Checked with | `CT-TOOL-003`: a leak made on purpose is found |
+| Checked with | `CT-TOOL-MEMCHECK-001`: a leak made on purpose is found |
 
 !!! example "Screen: memcheck finds two mistakes"
     The program writes five numbers into memory for four, and never frees it. It ends without an error message, but `memcheck` finds both. The colors were added for this page.
@@ -277,7 +277,7 @@ Finds data that threads share without a lock. It is also a part of `valgrind`.
 | **How** | `step threads --with helgrind ./app` |
 | **The step fails for** | **Each thread error**, also if it went well this time |
 | Use it when | A program fails only sometimes |
-| Checked with | `CT-TOOL-004`: a race made on purpose is found |
+| Checked with | `CT-TOOL-HELGRIND-001`: a race made on purpose is found |
 
 ### Communication
 
@@ -389,7 +389,7 @@ The tests of these tools, what each one analyzes, and its log are in [Tests and 
 
 <br/>
 
-A fixture starts and stops `strace`, `vmstat`, or `tcpdump` around a test, so that the test itself can check what they have recorded: `CT-TOOL-001`, `CT-TOOL-002`, and `CT-NETWORK-002`. See [Fixtures](fixtures.md#test-tools-and-profiler-in-a-fixture).
+A fixture starts and stops `strace`, `vmstat`, or `tcpdump` around a test, so that the test itself can check what they have recorded: `CT-TOOL-STRACE-001`, `CT-TOOL-VMSTAT-001`, and `CT-NETWORK-002`. See [Fixtures](fixtures.md#test-tools-and-profiler-in-a-fixture).
 
 ### Setup
 

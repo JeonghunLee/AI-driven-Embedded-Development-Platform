@@ -23,9 +23,9 @@ def test_lists_have_exactly_what_exists():
     for option in ("- CT-UART-001", "- CT-FTDI-*", "- CT-FTDI-016", "- CT-DIGILENT-028"):
         assert f"        {option}\n" in form
     other = PIPELINES.read_text(encoding="utf-8")
-    assert "        - PL-hello\n" in other and "| PL-ESP32 | Builds the test firmware" in other
+    assert "        - PL-Sim_1-CI-CD-CT-MULTI-Hello-001\n" in other and "| PL-ESP32-CI-CD-CT-MULTI-Debug-001 | Builds the test firmware" in other
     assert "| CI-ESP32-001, CD-ESP32-001, CT-UART-002, CT-UART-003, CT-JTAG-*, CT-ESP32-001" in other
-    assert "DV-" not in form and "        - PL-PCB-Check\n" in other and "        - PL-FPGA-Check\n" in other  # a design has a form of its own
+    assert "DV-" not in form and "        - PL-Filter-DV-MULTI-Design-001\n" in other and "        - PL-FPGA-DV-RTL-Logic-001\n" in other  # a design has a form of its own
     assert "PIPELINE_ID" not in form and "label: CT_ID" not in other  # nobody can choose both
 
 
@@ -55,15 +55,15 @@ def test_title_and_labels_show_the_choices_of_a_test():
 
 
 def test_title_and_labels_show_the_choices_of_a_pipeline():
-    title, labels = "[PL-REQUEST] PL-hello", "PIPELINE_ID:PL-hello,repeat:10"
-    assert title_of("[PL-REQUEST] ", pipeline="PL-hello") == [title, labels]
-    assert title_of("[PL-REQUEST] ", pipeline="PL-hello", board="Board of the pipeline") == [title, labels]
-    assert title_of("[PL-REQUEST] ", pipeline="PL-hello", board="BD-Sim-1") == [title, "PIPELINE_ID:PL-hello,BOARD_ID:BD-Sim-1,repeat:10"]
-    assert title_of("[PL-REQUEST] new compiler", pipeline="PL-hello", server="Server-JH") == [f"{title}: new compiler", labels + ",server:Server-JH"]
-    assert title_of("[PL-REQUEST] PL-hello: new compiler", pipeline="PL-hello") == [f"{title}: new compiler", labels]  # not twice
-    assert title_of("[PL-REQUEST] PL-hello", pipeline="PL-hello") == [title, labels]
+    title, labels = "[PL-REQUEST] PL-Sim_1-CI-CD-CT-MULTI-Hello-001", "PIPELINE_ID:PL-Sim_1-CI-CD-CT-MULTI-Hello-001,repeat:10"
+    assert title_of("[PL-REQUEST] ", pipeline="PL-Sim_1-CI-CD-CT-MULTI-Hello-001") == [title, labels]
+    assert title_of("[PL-REQUEST] ", pipeline="PL-Sim_1-CI-CD-CT-MULTI-Hello-001", board="Board of the pipeline") == [title, labels]
+    assert title_of("[PL-REQUEST] ", pipeline="PL-Sim_1-CI-CD-CT-MULTI-Hello-001", board="BD-Sim_1") == [title, "PIPELINE_ID:PL-Sim_1-CI-CD-CT-MULTI-Hello-001,BOARD_ID:BD-Sim_1,repeat:10"]
+    assert title_of("[PL-REQUEST] new compiler", pipeline="PL-Sim_1-CI-CD-CT-MULTI-Hello-001", server="Server-JH") == [f"{title}: new compiler", labels + ",server:Server-JH"]
+    assert title_of("[PL-REQUEST] PL-Sim_1-CI-CD-CT-MULTI-Hello-001: new compiler", pipeline="PL-Sim_1-CI-CD-CT-MULTI-Hello-001") == [f"{title}: new compiler", labels]  # not twice
+    assert title_of("[PL-REQUEST] PL-Sim_1-CI-CD-CT-MULTI-Hello-001", pipeline="PL-Sim_1-CI-CD-CT-MULTI-Hello-001") == [title, labels]
     assert title_of("[PL-REQUEST]", pipeline="$(touch x)") == [""]  # not a choice of the form
-    assert title_of("[PL-REQUEST]", pipeline="PL-hello", test_id="CT-UART-001") == [title, labels]  # a CT_ID is not looked at
+    assert title_of("[PL-REQUEST]", pipeline="PL-Sim_1-CI-CD-CT-MULTI-Hello-001", test_id="CT-UART-001") == [title, labels]  # a CT_ID is not looked at
 
 
 def test_title_and_labels_of_a_ci_id_and_a_cd_id():
@@ -103,11 +103,11 @@ def test_only_a_request_of_the_owner_starts_by_itself(tmp_path, author, starts):
     script = "".join(line[10:] for line in text.split("        run: |\n")[1].splitlines(keepends=True))
     (tmp_path / "gh").write_text('#!/bin/sh\necho "$@" >> "$CALLS"\n[ "$2" != comment ] || cat >> "$CALLS.text"\n')
     (tmp_path / "gh").chmod(0o755)
-    body = "### Server\n\nServer-JH\n\n### PIPELINE_ID\n\nPL-hello\n\n### Number of runs\n\n1\n\n### Pause between runs (seconds)\n\n0\n\n### Purpose\n\nOWNER test:start\n"
+    body = "### Server\n\nServer-JH\n\n### PIPELINE_ID\n\nPL-Sim_1-CI-CD-CT-MULTI-Hello-001\n\n### Number of runs\n\n1\n\n### Pause between runs (seconds)\n\n0\n\n### Purpose\n\nOWNER test:start\n"
     environment = {"PATH": f"{tmp_path}:{os.environ['PATH']}", "CALLS": str(tmp_path / "calls"), "TITLE": "[PL-REQUEST] ", "BODY": body, "NUMBER": "7", "AUTHOR": author}
     subprocess.run(["bash", "-e", "-c", script], cwd=ROOT, env=environment, check=True)
     calls = (tmp_path / "calls").read_text().splitlines()
-    assert calls[-1].startswith("issue edit 7 ") and "PIPELINE_ID:PL-hello,repeat:1,server:Server-JH" in calls[-1]
+    assert calls[-1].startswith("issue edit 7 ") and "PIPELINE_ID:PL-Sim_1-CI-CD-CT-MULTI-Hello-001,repeat:1,server:Server-JH" in calls[-1]
     assert calls[-1].endswith(",test:start") == starts and not any("test:start" in call for call in calls[:-1])
     assert calls[-2].startswith("issue comment 7 ")  # everybody gets an answer at once
     text = (tmp_path / "calls.text").read_text()

@@ -45,11 +45,11 @@ flowchart LR
 | **2. UART signal** | Nothing | `FIXTURE-031` with `hil`, so that `CT-UART-005` checks the real bits | **Planned** | A wire to TX, and the `hil` part of the fixture |
 | **3. SPI and I2C** | The ESP32 answers as a chip. SPI **works** inside the chip, `CT-ESP32-008` | The steps [`--spi` and `--i2c`](../tools/pipeline-runner.md#send-on-spi-and-i2c) | **Planned** | Wires, and your permission to switch outputs on |
 | **4. Wi-Fi speed** | Join a network, and send with TCP and UDP | [Performance and capture](../analysis/network-analysis.md) of a real board, with `iperf3` | **Planned** | A Wi-Fi network for tests. Its password stays on the server |
-| **5. ESP32-S3** | The test firmware for a second chip **works**, [`PL-ESP32-S3`](../tools/esp32.md#an-esp32-s3-without-a-debug-probe). Data through its USB is next | Two target boards at the same time, and `CT-USB-001` with `hil` | Second chip **works**, USB is **Planned** | The `hil` part of the test. It cannot be the Wi-Fi sniffer meanwhile |
+| **5. ESP32-S3** | The test firmware for a second chip **works**, [`PL-ESP32_S3-CI-CD-CT-MULTI-Full-001`](../tools/esp32.md#an-esp32-s3-without-a-debug-probe). Data through its USB is next | Two target boards at the same time, and `CT-USB-001` with `hil` | Second chip **works**, USB is **Planned** | The `hil` part of the test. It cannot be the Wi-Fi sniffer meanwhile |
 | **6. Own application** | Your application in `target_projects/` | CI, CD, CT, and after a real failure [`BUG_ID` and `PATCH_ID`](../code-modification.md), with the first entry in [Patch Results](../tests/patch-results.md) | **Planned** | Your decision what the application does |
 
 !!! tip "Without hardware first"
-    Each new function is tried on the [virtual ESP32](../tools/esp32.md#pipelines) with `PL-Sim-ESP32-Full` where QEMU has it, and only then on the real board.
+    Each new function is tried on the [virtual ESP32](../tools/esp32.md#pipelines) with `PL-Sim_ESP32-CI-CD-CT-UART-Full-001` where QEMU has it, and only then on the real board.
 
 ## To Be Tried
 

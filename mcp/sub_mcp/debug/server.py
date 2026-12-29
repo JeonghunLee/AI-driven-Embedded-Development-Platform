@@ -1,6 +1,6 @@
 """Connect the GDB of Run and Debug in VS Code with a board. The board is reserved until GDB leaves.
 
-GDB starts this command itself, with miDebuggerServerAddress of launch.json:  | lnxdev-cli debug BD-Sim-1 hello.elf
+GDB starts this command itself, with miDebuggerServerAddress of launch.json:  | lnxdev-cli debug BD-Sim_1 hello.elf
 It talks through stdin and stdout, so there is no network port, and nothing else may be printed there.
 """
 
@@ -77,7 +77,7 @@ def main() -> int:
     from main_mcp.main_mcp import reserve
 
     parser = argparse.ArgumentParser(prog=program("lnxdev-cli debug"), description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("board", help="its name in target_boards.toml, such as BD-Sim-1")
+    parser.add_argument("board", help="its name in target_boards.toml, such as BD-Sim_1")
     parser.add_argument("firmware", nargs="?", type=Path, help="ELF file, only for a virtual board; a real board goes on with its own")
     arguments = parser.parse_args()
     show_command()

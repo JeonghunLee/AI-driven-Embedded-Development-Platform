@@ -27,6 +27,7 @@ from main_mcp.board_channels import (
     names_of_equipment,
     with_equipments,
 )
+from main_mcp.former_names import BOARDS as FORMER_BOARDS, PIPELINES
 from pipeline_runner.step import parse
 
 BOARDS, OLD_BOARDS = "target_boards.toml", "devices.toml"  # the file of the boards, and its name until 0.25.2
@@ -514,8 +515,15 @@ def select_worktree(config: PipelineConfig, worktree: str | None) -> PipelineCon
     return replace(config, directory=Path(template.replace("{worktree}", worktree)))
 
 
+def board_of_today(name: str, known: Iterable[str]) -> str:
+    """Return the BOARD_ID for a name until v0.26.0, such as BD-Sim-1 with a "-" inside. A board that still has such a name keeps it."""
+    return name if name in known else FORMER_BOARDS.get(name, name)
+
+
 def select_board(config: PipelineConfig, board: str | None) -> PipelineConfig:
     """Return the pipeline for another board. Only boards in its settings are possible: firmware for another chip can damage one."""
+    if board in FORMER_BOARDS:
+        board = board_of_today(board, (config.board, *config.boards, *load_config().devices))
     if not board or board == config.board:
         return config
     if board not in config.boards:
@@ -758,6 +766,7 @@ def _with_board(config: PipelineConfig, wanted: list[str], mode: str | None, boa
     """Give a test its board. Every CT has one: a name of target_boards.toml, or NoBoard. No board is ever guessed."""
     settings = load_config()
     boards = [name for name, entry in settings.devices.items() if not entry.file]
+    board = board_of_today(board, boards)
     if board != NO_BOARD and board not in boards:
         raise ToolError(f"There is no board {board!r}. Known: {', '.join([*boards, NO_BOARD])}.")
     if mode != "hil":  # simulated: the board is only named, and its limits are used
@@ -1122,8 +1131,14 @@ def load_ci_cd(ci_id: str, cd_id: str) -> PipelineConfig:
 
 
 def name_of_today(name: str) -> str:
-    """Return the PIPELINE_ID for a name from before v0.17, which had no letters in front: "hello", or "Board-ESP32"."""
-    return name if name.startswith("PL-") else f"PL-{name.removeprefix('Board-')}"
+    """Return the PIPELINE_ID for a name until v0.26.0, or from before v0.17, which had no letters in front: "hello", or "Board-ESP32"."""
+    name = name if name.startswith("PL-") else f"PL-{name.removeprefix('Board-')}"
+    return PIPELINES.get(name, name)
+
+
+def pipeline_of_today(name: str, known: Iterable[str]) -> str:
+    """Return the PIPELINE_ID for an older name. A pipeline that still has this name, also a wrong one, is never exchanged for another."""
+    return name if name in known else name_of_today(name)
 
 
 CD_STEP = re.compile(r"\s--cd[ =]+[\"']?(CD-[A-Z0-9]+-\d{3})")

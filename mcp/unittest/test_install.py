@@ -55,17 +55,17 @@ def test_install_and_update(install):
     assert {path.name for path in (workspace / "target_tools").iterdir()} == {"SKILL.md", "hello.toml", "esp32.toml"}
     assert (workspace / "target_projects/esp32/main/main.c").is_file() and (workspace / "target_projects/esp32/.gitignore").is_file()
     assert {path.name for path in (workspace / "mcp" / "configs").iterdir()} == {
-        "SKILL.md", "supported_list.txt", "target_boards.toml", "BD-ESP32.cfg", "BD-ESP32-S3.cfg", "server.toml", "examples",
+        "SKILL.md", "supported_list.txt", "target_boards.toml", "BD-ESP32.cfg", "BD-ESP32_S3.cfg", "server.toml", "examples",
         *(f"test_equipments.{name}.toml" for name in ("cp210x", "digilent", "ft2232", "ft232h", "ft4232", "mock", "multimeter", "power_supply", "saleae", "wifi_sniffer")),
     }
     assert all((workspace / name / "SKILL.md").is_file() for name in ("mcp", "mcp/pipeline_runner", "mcp/pytest", "target_projects", "target_dockers", "target_reference"))
-    assert (workspace / "mcp/configs/examples/BD-ESP32/target_boards.toml").is_file() and (workspace / "mcp/pipeline_runner/PL-C-Check/src/ring.c").is_file()
+    assert (workspace / "mcp/configs/examples/BD-ESP32/target_boards.toml").is_file() and (workspace / "mcp/pipeline_runner/PL-NoBoard-CI-CT-MULTI-Check-001/src/ring.c").is_file()
 
     def pipelines():
         command = [home / ".local/bin/lnxdev-cli", "list"]
         return subprocess.run(command, env={**os.environ, "HOME": str(home)}, capture_output=True, text=True, check=True).stdout
 
-    assert f"PL-hello: MOCK BD-Sim-1, in {workspace}/target_projects/hello" in pipelines()
+    assert f"PL-Sim_1-CI-CD-CT-MULTI-Hello-001: MOCK BD-Sim_1, in {workspace}/target_projects/hello" in pipelines()
     tests = subprocess.run([home / ".local/bin/lnxdev-cli", "list"], env={**os.environ, "HOME": str(home)}, capture_output=True, text=True)
     assert "CT-UART-001" in tests.stdout and "smoke" in tests.stdout, tests.stderr
     assert "step boot" in pipelines()
@@ -94,7 +94,7 @@ def test_install_and_update(install):
     tasks.write_text("{}\n")
 
     # An update keeps what belongs to the server, and a project with another name gets no second folder.
-    settings, hello = workspace / "mcp/configs/server.toml", workspace / "mcp/pipeline_runner/PL-hello/PL-hello.toml"
+    settings, hello = workspace / "mcp/configs/server.toml", workspace / "mcp/pipeline_runner/PL-Sim_1-CI-CD-CT-MULTI-Hello-001/PL-Sim_1-CI-CD-CT-MULTI-Hello-001.toml"
     settings.write_text(settings.read_text().replace("{target_projects}/hello", "{target_projects}/my-board"))
     hello.write_text("# mine\n" + hello.read_text())
     (workspace / "target_projects" / "hello").rename(workspace / "target_projects" / "my-board")
@@ -117,7 +117,7 @@ def test_install_and_update(install):
     assert (workspace / "target_reference/AM62A7").is_dir() and not (workspace / "mcp/tools/boards").exists()
     assert (workspace / "target_projects/linux-arm64").is_dir() and not (workspace / "mcp/tools/linux-arm64").exists()
     assert "pytest/conftest.py is updated" in second.stdout and conftest.read_text() == newest
-    assert "PL-hello/PL-hello.toml is kept" in second.stdout and "tools/README.md is new" in second.stdout
+    assert "PL-Sim_1-CI-CD-CT-MULTI-Hello-001/PL-Sim_1-CI-CD-CT-MULTI-Hello-001.toml is kept" in second.stdout and "tools/README.md is new" in second.stdout
     assert not (workspace / "mcp/configs/README.md").exists() and (workspace / "mcp/configs/examples/README.md").read_text() == "# mine\n"
     assert (workspace / "mcp/configs/BD-ESP32.cfg").is_file()
     assert ".vscode/tasks.json is kept" in second.stdout and tasks.read_text() == "{}\n"
@@ -129,7 +129,7 @@ def test_install_and_update(install):
     shutil.rmtree(workspace)
     again = run("me@server", "--no-service")
     assert again.returncode == 0, again.stdout + again.stderr
-    assert f"PL-hello: MOCK BD-Sim-1, in {workspace}/target_projects/hello" in pipelines()
+    assert f"PL-Sim_1-CI-CD-CT-MULTI-Hello-001: MOCK BD-Sim_1, in {workspace}/target_projects/hello" in pipelines()
     link = home / ".config/lnxdev-mcp/target_boards.toml"
     link.unlink()
     link.symlink_to(home / "elsewhere.toml")

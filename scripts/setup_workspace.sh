@@ -139,7 +139,7 @@ for name in tasks settings launch extensions; do
         echo "   .vscode/$name.json is kept, because it was changed on the server. It differs from the repository."
     fi
 done
-# The pipeline "PL-hello" builds an example until there is a project.
+# The pipeline "PL-Sim_1-CI-CD-CT-MULTI-Hello-001" builds an example until there is a project.
 hello="$workspace/target_projects/hello"
 if [[ -d "$hello" && -z "$(ls -A "$hello")" ]]; then
     cp "$root"/target_projects/hello/{Makefile,hello.s} "$hello/"

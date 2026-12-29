@@ -1,4 +1,4 @@
-"""ESP32: the image for QEMU, and which programs are used. The board itself is tested by the pipelines PL-Sim-ESP32 and PL-ESP32."""
+"""ESP32: the image for QEMU, and which programs are used. The board itself is tested by the pipelines PL-Sim_ESP32-CI-CD-CT-MULTI-Debug-001 and PL-ESP32-CI-CD-CT-MULTI-Debug-001."""
 
 import json
 import struct

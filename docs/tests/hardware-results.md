@@ -64,7 +64,7 @@
     | Column | Meaning |
     |---|---|
     | **Date, Total Time** | The first column: the newest is at the top. When the job started, and how long all of its runs took. *about*: an older result, for which only the times of the steps are known. If a GitHub issue has asked for the job, its number is below |
-    | **BOARD_ID** | The board that has this design, from `hw_ids` in `target_boards.toml`, or from `board` in [`hw_ids.toml`](../hardware/overview.md#hw_id-versions-of-a-design). *Only its design*: only its files were checked, because the board is not here, such as the EVM `BD-AM62A7` of TI, or not built yet, such as `BD-AM62A7-Custom` |
+    | **BOARD_ID** | The board that has this design, from `hw_ids` in `target_boards.toml`, or from `board` in [`hw_ids.toml`](../hardware/overview.md#hw_id-versions-of-a-design). *Only its design*: only its files were checked, because the board is not here, such as the EVM `BD-AM62A7` of TI, or not built yet, such as `BD-AM62A7_Custom` |
     | **HW_ID** | The design in this board, with its version: a PCB, a module, or the logic of an FPGA |
     | **ERC** | Electrical Rule Check of the circuit diagram, `DV-ERC-*` |
     | **DRC** | Design Rule Check of the layout and of the files for the factory, `DV-DRC-*` |

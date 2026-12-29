@@ -50,16 +50,16 @@ DIAGRAMS = {
 
 # Which run uses which channel: the name of each RUN_ID, its color, when it was asked, and its steps
 RUNS = [
-    ("20260115-100000-PL-ESP32-Full", "#1c7ed6", "#a5d1f5", 0, [("build", 0, 8), ("flash", 8, 12), ("test", 12, 22)]),
-    ("20260115-100002-PL-Sim-Linux", "#2f9e44", "#b2e2bd", 2, [("test", 2, 16)]),
+    ("20260115-100000-PL-ESP32-CI-CD-CT-MULTI-Full-001", "#1c7ed6", "#a5d1f5", 0, [("build", 0, 8), ("flash", 8, 12), ("test", 12, 22)]),
+    ("20260115-100002-PL-Sim_Linux-CD-CT-UART-Boot-001", "#2f9e44", "#b2e2bd", 2, [("test", 2, 16)]),
     ("20260115-100004-CT-DIGILENT-005", "#9c36b5", "#e3bfec", 4, [("test", 4, 10)]),
-    ("20260115-100006-PL-ESP32-Check", "#e8590c", "#ffd0b0", 6, [("test", 22, 31)]),
+    ("20260115-100006-PL-ESP32-CT-MULTI-Check-001", "#e8590c", "#ffd0b0", 6, [("test", 22, 31)]),
 ]
 CHANNELS = [  # each with the number of the run, and from when until when it has the channel
     ("IF-TA-UART-ESP32", [(0, 0, 22), (3, 22, 31)]),
     ("IF-TA-JTAG-ESP32", [(0, 0, 22), (3, 22, 31)]),
     ("IF-EQ-WAVE-DIGILENT-1", [(2, 4, 10)]), ("IF-EQ-SCOPE-DIGILENT-1", [(2, 4, 10)]),  # two channels of one instrument: one job uses both at the same time
-    ("IF-MO-UART-Sim-Linux", [(1, 2, 16)]),
+    ("IF-MO-UART-Sim_Linux", [(1, 2, 16)]),
 ]
 
 
@@ -122,8 +122,8 @@ def draw(pipelines: list) -> str:
 
 def draw_channels() -> str:
     """Above: each run with its steps and its waiting time. Below: who uses each channel. Both have the same time."""
-    left, end, bar, row = 262, 33, 26, 36
-    x = lambda seconds: left + seconds * 22  # noqa: E731
+    left, end, bar, row = 402, 33, 26, 36
+    x = lambda seconds: left + seconds * 27  # noqa: E731
     first = 40  # the first row of the runs
     second = first + row * len(RUNS) + 44
     axis = second + row * len(CHANNELS) + 6

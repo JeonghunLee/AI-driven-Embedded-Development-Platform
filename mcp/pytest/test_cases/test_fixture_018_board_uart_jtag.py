@@ -48,9 +48,9 @@ def test_profile(fixture_018: Fixture018, ct_result: CTResultRecorder) -> None:
         ct_result.statistics[name] = top
     first, second = samples.values()
     share = 100 * second["busy"] / second.total()
-    ct_result.metrics.update({"samples": second.total(), "busy_percent": round(share, 1)})
-    with ct_result.sub_test("Enough samples"):
-        assert second.total() >= 100
+    ct_result.metrics.update({"samples": min(first.total(), second.total()), "busy_percent": round(share, 1)})
+    with ct_result.sub_test("Enough samples of both processors"):
+        assert min(first.total(), second.total()) >= 100, ct_result.statistics
     with ct_result.sub_test("The second processor works for a quarter of its time"):
         assert 12 < share < 38, ct_result.statistics
     with ct_result.sub_test("The first processor never runs this function"):

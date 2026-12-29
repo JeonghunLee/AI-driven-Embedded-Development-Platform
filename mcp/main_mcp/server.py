@@ -259,7 +259,7 @@ def get_job_results() -> list[JobResult]:
 
 @mcp.tool(annotations=ToolAnnotations(read_only_hint=True))
 def get_job_log(
-    run_id: Annotated[str, Field(min_length=1, description="Such as 20260115-100000-PL-hello, from get_job_results")],
+    run_id: Annotated[str, Field(min_length=1, description="Such as 20260115-100000-PL-Sim_1-CI-CD-CT-MULTI-Hello-001, from get_job_results")],
     file: Annotated[str, Field(description="Name of a file of the job, such as run-001-log-uart.log. Empty: list all files")] = "",
     search: Annotated[str, Field(max_length=200, description="Only the lines with this regular expression; upper and lower case are the same")] = "",
     start_line: Annotated[int, Field(ge=1, description="Go on with next_line of the last answer")] = 1,

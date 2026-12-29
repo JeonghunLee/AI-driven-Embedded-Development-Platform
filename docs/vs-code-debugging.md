@@ -19,7 +19,7 @@ flowchart LR
     end
     VS -->|Remote-SSH| GDB
     OCD -->|JTAG / SWD| REAL["Real board <br/> BD-ESP32"]
-    QEMU --> SIM["Virtual boards <br/> BD-Sim-1, BD-Sim-ESP32"]
+    QEMU --> SIM["Virtual boards <br/> BD-Sim_1, BD-Sim_ESP32"]
 
     classDef entry fill:#1c7ed633,stroke:#1c7ed6,stroke-width:2px
     classDef result fill:#2f9e4433,stroke:#2f9e44,stroke-width:2px
@@ -118,8 +118,8 @@ Open **Run and Debug** with ++ctrl+shift+d++, select a line of the list at the t
 | Entry | What it does | Hardware |
 |---|---|---|
 | **`Test: This File`** | Runs the open file of `mcp/pytest/test_cases`, and stops at your breakpoints | None, `mock` |
-| **`Board: BD-Sim-1, hello`** | Builds `target_projects/hello`, starts it on the virtual board, and stops at its first line | None |
-| **`Board: BD-Sim-ESP32`** | Starts the test firmware of the ESP32, in C, on the virtual ESP32 | None |
+| **`Board: BD-Sim_1, hello`** | Builds `target_projects/hello`, starts it on the virtual board, and stops at its first line | None |
+| **`Board: BD-Sim_ESP32`** | Starts the test firmware of the ESP32, in C, on the virtual ESP32 | None |
 | **`Board: BD-ESP32`** | Restarts the real ESP32, and debugs the firmware that is on it | ESP32 with JTAG |
 
 They are in `~/workspace/.vscode/launch.json`. An update of the server replaces this file until you change it yourself.
@@ -141,19 +141,19 @@ Try it with the virtual board first:
 | Step | What you do | You see |
 |---|---|---|
 | 1 | Open `target_projects/hello/hello.s`, and set a breakpoint in the line `bl print` below `loop:` | A red point |
-| 2 | Select `Board: BD-Sim-1, hello`, and press ++f5++ | It is built, starts, and stops at its first line, in `reset` |
+| 2 | Select `Board: BD-Sim_1, hello`, and press ++f5++ | It is built, starts, and stops at its first line, in `reset` |
 | 3 | Press ++f5++ again | It stops at your breakpoint |
 | 4 | Look at the [three views](#what-you-see-when-it-stops) | `r0` has the address of the text |
-| 5 | Press ++f5++ again | The next round. `mcp/sub_mcp/boards/BD-Sim-1/uart.txt` shows what the UART has sent: `boot`, then `tick` |
+| 5 | Press ++f5++ again | The next round. `mcp/sub_mcp/boards/BD-Sim_1/uart.txt` shows what the UART has sent: `boot`, then `tick` |
 | 6 | Press ++shift+f5++ | The board is free again |
 
 **For firmware in C**, take the virtual ESP32:
 
 | Step | What you do | You see |
 |---|---|---|
-| 1 | Run the pipeline `PL-Sim-ESP32` once, by the AI agent or with the task `CLI: Run`. It builds the firmware | `target_projects/esp32/build-sim/esp32_test.elf` |
+| 1 | Run the pipeline `PL-Sim_ESP32-CI-CD-CT-MULTI-Debug-001` once, by the AI agent or with the task `CLI: Run`. It builds the firmware | `target_projects/esp32/build-sim/esp32_test.elf` |
 | 2 | **First** set a breakpoint in the function `tick` of `target_projects/esp32/main/main.c` | A red point |
-| 3 | Select `Board: BD-Sim-ESP32`, and press ++f5++ | It stops in `tick` after a second |
+| 3 | Select `Board: BD-Sim_ESP32`, and press ++f5++ | It stops in `tick` after a second |
 | 4 | Add `tick_count` in **Watch**, and press ++f5++ a few times | The number grows by one each time |
 | 5 | Press ++shift+f5++ | The board is free again |
 
@@ -233,7 +233,7 @@ Copy an entry in `~/workspace/.vscode/launch.json`, and change the project and t
     The virtual board with Linux, and a board without a debug probe. On an ESP32, you see the task that runs, not all tasks of FreeRTOS.
 
 !!! success "Tried on 2026-12-29"
-    With the debug engine of the extension C/C++ on the server, started by a program instead of the window: `BD-Sim-1` and the **real** `BD-ESP32` stopped twice at a breakpoint, `lnxdev-cli status` showed the board as in use, and after the end it was free and the firmware went on. `BD-Sim-ESP32` stopped twice in `tick`, with the values above. ++shift+f5++ while the firmware runs, and ++f5++ at once, worked three times one after another with `BD-Sim-ESP32`. ++f6++ was not tried.
+    With the debug engine of the extension C/C++ on the server, started by a program instead of the window: `BD-Sim_1` and the **real** `BD-ESP32` stopped twice at a breakpoint, `lnxdev-cli status` showed the board as in use, and after the end it was free and the firmware went on. `BD-Sim_ESP32` stopped twice in `tick`, with the values above. ++shift+f5++ while the firmware runs, and ++f5++ at once, worked three times one after another with `BD-Sim_ESP32`. ++f6++ was not tried.
 
 !!! success "Next"
     Let the AI agent look for the cause: [Serial, GDB, and Crash Analysis](development/serial-gdb-crash.md).

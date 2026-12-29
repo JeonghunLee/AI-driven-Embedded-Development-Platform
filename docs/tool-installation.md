@@ -68,7 +68,7 @@ Use the **Remote Tasks** in this order. The command in the last column does the 
 |---|---|---|---|
 | **1** | **`Remote Setup-1: Checklist`** | Shows what is there and what is missing: programs, permissions, and [the devices in the settings](#settings-and-devices). It changes nothing | `lnxdev-cli config --check` |
 | **2** | Your browser | [Download](#download-by-hand) the files that the checklist names, with their links; only with a Digilent device | - |
-| **3** | **`Remote Setup-2: Install Missing Tools`** | **Asks what to install**, and installs it: packages, downloaded files, ESP32 tools, PCB tools, Pandoc, and [permissions](#permissions). Packages, files, and permissions need your password | `lnxdev-cli config --check --install` |
+| **3** | **`Remote Setup-2: Install Missing Tools`** | **Asks what to install**, and installs it: packages, downloaded files, ESP32 tools (with Docker only OpenOCD, GDB, QEMU, and esptool, because Docker builds the firmware), PCB tools, Pandoc, and [permissions](#permissions). Packages, files, and permissions need your password | `lnxdev-cli config --check --install` |
 | **4** | `Remote Setup-1: Checklist` again | Shows what is left, such as [a way of its own](#a-way-of-its-own) | `lnxdev-cli config --check` |
 
 !!! example "Screen: the checklist of a server"
@@ -117,7 +117,7 @@ The second part of the list compares the settings in `mcp/configs` with what is 
     | Name | Meaning |
     |---|---|
     | **`BD-<name>`** | Any real board with UART, SSH, JTAG, or SWD, such as `BD-ESP32` or `BD-Linux` |
-    | `BD-Sim-<name>` | A virtual board in QEMU, such as `BD-Sim-1` |
+    | `BD-Sim_<name>` | A virtual board in QEMU, such as `BD-Sim_1` |
 
     Each connection of a board has its own line. To add your board, see [Example Settings](workspace-structure.md#example-settings).
 
@@ -130,7 +130,7 @@ Instruments in the settings
   [x] wifi-sniffer      Connected            ESP32-S3 that listens to the Wi-Fi of the board on ESP32-S3-DevKitC-1, 303a:4001
 
 Boards in the settings
-  [x] BD-Sim-1          No hardware needed   Virtual UART and GDB, QEMU
+  [x] BD-Sim_1          No hardware needed   Virtual UART and GDB, QEMU
   [x] BD-ESP32          Connected            USB-UART, ft2232
   [x] BD-ESP32          Connected            USB-JTAG or SWD, ft2232
 ```
@@ -144,9 +144,9 @@ Boards in the settings
     |---|---|
     | **Instruments in the settings** | The three USB devices are in the settings, and Linux sees them |
     | **Boards in the settings** | One line for each connection of each `BD-<name>`. Here `BD-ESP32` has a UART and a JTAG. Both use the `ft2232`, so without it both are `Not connected` |
-    | `No hardware needed` | The virtual boards `BD-Sim-1`, `BD-Sim-ESP32`, and `BD-Sim-Linux` can be tested at once |
-    | `Used as an instrument` | The `BD-ESP32-S3` is not tested: it is the `wifi-sniffer` |
-    | **Connected, but new** | Linux sees a USB device that nobody has described. Here it is the second USB port of the ESP32-S3 board, with the chip CP2102N. The tests do not need it, so it can stay like this |
+    | `No hardware needed` | The virtual boards `BD-Sim_1`, `BD-Sim_ESP32`, and `BD-Sim_Linux` can be tested at once |
+    | `Used as an instrument` | The `BD-ESP32_S3` is not tested: it is the `wifi-sniffer` |
+    | **Connected, but new** | Linux sees a USB device that nobody has described. Here it is the second USB port of the ESP32-S3 board, with the chip CP2102N. The tests do not need it, so it can stay like this. If the ESP32-S3 is a board with JTAG, `303a:1001` is here instead: it is the JTAG inside the chip, and needs no entry either |
     | **Below the list** | What to do. If something is `Not connected`, also the commands for Windows that attach a device to WSL again |
 
 | State | Meaning | What to do |
@@ -279,7 +279,7 @@ Numbers such as "1 3", Enter for 1 to 2, 0 for nothing:
 
 | Only if you want it | It becomes `MISSING`, and Enter installs it too |
 |---|---|
-| Linux for ARM64 | When a virtual board with Linux is in your settings, such as `BD-Sim-Linux` |
+| Linux for ARM64 | When a virtual board with Linux is in your settings, such as `BD-Sim_Linux` |
 | ESP32 tools | When an ESP32 is in your [settings](workspace-structure.md#automate-a-board), also a virtual one |
 | Wi-Fi sniffer, GNU Radio, openEMS, Xyce | Never: choose its number |
 
@@ -294,7 +294,7 @@ The Wi-Fi sniffer brings only the source of its firmware, [wifisniffer](https://
 | **Linux Server** | `pandoc` | Reports as Word and other files | `lnxdev-cli report install` |
 | **Local LLM** | `ollama` | Easy work of the agents | See the page Local LLM of the documentation |
 | **Toolchains** | `docker` | Build a project in a container | `lnxdev-cli install docker` |
-| **Target Boards - Virtual Board** | `Linux for ARM64` | Virtual board with Linux, for PL-Sim-Linux | `lnxdev-cli install linux-board` |
+| **Target Boards - Virtual Board** | `Linux for ARM64` | Virtual board with Linux, for PL-Sim_Linux-CD-CT-UART-Boot-001 | `lnxdev-cli install linux-board` |
 | **Target Boards - ESP32** | `ESP32 tools` | Flash and debug an ESP32, also the virtual one; without Docker, also build | `lnxdev-cli install esp-idf` |
 | **Hardware Verification - PCB** | `host tools` | KiCad, ngspice, and Gerbv in Docker | `lnxdev-cli install host-tools` |
 |  | `KiCad libraries` | Symbols and footprints, to draw your own circuits | `lnxdev-cli install libraries` |
@@ -305,8 +305,8 @@ The Wi-Fi sniffer brings only the source of its firmware, [wifisniffer](https://
 |  | `openems-python` | Fields of fast signals, with openEMS (3 GB) | `lnxdev-cli install openems` |
 |  | `Xyce` | Simulate a very large circuit | `lnxdev-cli install xyce` |
 | **Hardware Verification - RTL and Waveform** | `cocotb` | Python part of the same simulation | It comes with the server, by the task Host Setup-2: Install on Server |
-| **Target Reference Boards** | `AM62A7 design` | Board of TI to start an own one from, for the tests of PL-PCB-AM62A7 | `lnxdev-cli install boards` |
-|  | `ESP32-S3 design` | Board of Espressif to start an own one from, for the tests of PL-PCB-ESP32S3 | `lnxdev-cli install boards` |
+| **Target Reference Boards** | `AM62A7 design` | Board of TI to start an own one from, for the tests of PL-AM62A7_Custom-DV-MULTI-Design-001 | `lnxdev-cli install boards` |
+|  | `ESP32-S3 design` | Board of Espressif to start an own one from, for the tests of PL-ESP32_S3_Custom-DV-MULTI-Design-001 | `lnxdev-cli install boards` |
 | **Test Equipment** | `wifisniffer` | Record the Wi-Fi of a board with an ESP32-S3; the file opens in Wireshark | `lnxdev-cli install wifi-sniffer` |
 | **Test Tools - Tools** | `usbmon` | Record USB transfers, the kernel must have it; the file opens in Wireshark | `sudo modprobe usbmon` |
 | **Profilers - NVIDIA GPU** | `nsys` | Nsight Systems, only for NVIDIA: when the CPU and the GPU work; draws a time line | Download: https://developer.nvidia.com/nsight-systems/get-started |

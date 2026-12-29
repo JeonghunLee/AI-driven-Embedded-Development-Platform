@@ -206,9 +206,9 @@ def test_the_board_names_its_cd_ids(server, tmp_path, monkeypatch):
         _, cds, wrong = config.load_ids()
         return cds["CD-APP-001"].board if "CD-APP-001" in cds else wrong["CD-APP-001"]
 
-    assert load("", "BD-Sim-X") == "BD-Sim-X" and load('board = "sim-1"\n') == "sim-1"
-    assert "has no board" in load("") and "belongs to one board" in load("", "BD-Sim-X", "BD-Sim-Y")
-    assert "but ci_cd_ids.toml has sim-1" in load('board = "sim-1"\n', "BD-Sim-X")
+    assert load("", "BD-Sim_X") == "BD-Sim_X" and load('board = "sim-1"\n') == "sim-1"
+    assert "has no board" in load("") and "belongs to one board" in load("", "BD-Sim_X", "BD-Sim_Y")
+    assert "but ci_cd_ids.toml has sim-1" in load('board = "sim-1"\n', "BD-Sim_X")
 
 
 def test_environment_of_a_ci_id(server, tmp_path):

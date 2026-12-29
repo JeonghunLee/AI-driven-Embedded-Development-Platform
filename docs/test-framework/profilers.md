@@ -105,7 +105,7 @@ Shows in which functions the firmware spends its time.
 | Checked with | `CT-JTAG-PROFILE-001` |
 
 !!! example "Prompt"
-    Flash hello.elf on BD-Sim-1 and show in which functions it spends its time.
+    Flash hello.elf on BD-Sim_1 and show in which functions it spends its time.
 
 !!! note "Limits"
     It needs the symbols in the ELF file. QEMU does not model cycle timing, so compare shares, not durations.
@@ -123,7 +123,7 @@ Name the ELF file that runs on the board: `profile_firmware("BD-ESP32", 25, "/..
 | **Wrong firmware** | An ESP32 tells the checksum of its firmware. If it is another build, nothing is measured, because the names would be wrong |
 
 !!! example "Screen: hot spots of the real ESP32"
-    The result of `step hot-spots --profile 10` in the pipeline `PL-ESP32`. The colors were added for this page.
+    The result of `step hot-spots --profile 10` in the pipeline `PL-ESP32-CI-CD-CT-MULTI-Debug-001`. The colors were added for this page.
 
     ![Shares of the functions: esp_cpu_wait_for_intr 86.3 percent, busy 11.9 percent, and two others with about 1 percent](../imgs/profiler_hot_spots.png)
 
@@ -291,7 +291,7 @@ Shows the load of the whole computer while a step runs.
 | **Pipeline** | `step load --with vmstat ./app` |
 | **Report shows** | Processors, memory, and swap |
 | Use it when | A program is slow only sometimes |
-| Checked with | `CT-TOOL-002` |
+| Checked with | `CT-TOOL-VMSTAT-001` |
 
 #### pidstat
 
@@ -545,7 +545,7 @@ Sends data as fast as possible, and measures how much arrives.
 
 #### iperf3 With a Linux Board
 
-The server receives, and the board sends. So the board needs no open port. The steps are from the pipeline `PL-Sim-Linux`:
+The server receives, and the board sends. So the board needs no open port. The steps are from the pipeline `PL-Sim_Linux-CD-CT-UART-Boot-001`:
 
 ```bash
 port=5201
@@ -640,12 +640,12 @@ Each test uses **one tool**, and its log has the **complete analysis** of this t
 | `CT-PROFILE-SYSTEMD-001` | **systemd-analyze** | When each service started, and how long it took | `ready_after_s`, `slowest` |
 | `CT-PROFILE-CYCLICTEST-001` | **cyclictest** | How often each delay of the wake-up was seen | `average_us`, `highest_us` |
 | `CT-PROFILE-FIO-001` | **fio** | Speed and delay of the disk | `write_mb_per_s`, `read_slowest_us` |
-| `CT-TOOL-001` | **strace** | Which system calls, how often, and how long | `write_calls`, `read_calls` |
-| `CT-TOOL-002` | **vmstat** | How busy the server is | `load` |
-| `CT-TOOL-003` | **memcheck** of valgrind | Memory that is never given back | `errors_with_mistake`, `found` |
-| `CT-TOOL-004` | **helgrind** of valgrind | Two threads that use the same data without a lock | `errors_with_mistake`, `found` |
-| `CT-TOOL-005` | **gdb** | The function and the line of a crash | `crash` |
-| `CT-TOOL-006` | **ltrace** | Which library functions, how often, and how long | `write_calls`, `most_time` |
+| `CT-TOOL-STRACE-001` | **strace** | Which system calls, how often, and how long | `write_calls`, `read_calls` |
+| `CT-TOOL-VMSTAT-001` | **vmstat** | How busy the server is | `load` |
+| `CT-TOOL-MEMCHECK-001` | **memcheck** of valgrind | Memory that is never given back | `errors_with_mistake`, `found` |
+| `CT-TOOL-HELGRIND-001` | **helgrind** of valgrind | Two threads that use the same data without a lock | `errors_with_mistake`, `found` |
+| `CT-TOOL-GDB-001` | **gdb** | The function and the line of a crash | `crash` |
+| `CT-TOOL-LTRACE-001` | **ltrace** | Which library functions, how often, and how long | `write_calls`, `most_time` |
 
 The log is `run-001-test-<CT_ID>.log` in the folder of the `RUN_ID`, and on the page of the test in [Execution Results](../tests/index.md).
 

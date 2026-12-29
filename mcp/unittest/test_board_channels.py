@@ -151,7 +151,7 @@ def test_a_run_uses_only_what_it_has_reserved(write):
 
 
 def test_a_pipeline_is_refused_before_it_flashes_a_board_with_another_firmware(write, tmp_path):
-    """PL-ESP32-S3 on a board that is the Wi-Fi sniffer: the flash would delete the sniffer, and then no test could run."""
+    """PL-ESP32_S3-CI-CD-CT-MULTI-Full-001 on a board that is the Wi-Fi sniffer: the flash would delete the sniffer, and then no test could run."""
     from dataclasses import replace
 
     from main_mcp.job_errors import errors_of_tests

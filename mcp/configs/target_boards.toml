@@ -43,47 +43,47 @@
 # channels = ["IF-TA-JTAG-ESP32", "IF-TA-UART-ESP32"]
 
 ####################################################################################################
-# BD-ESP32-S3: real board, JTAG and UART through its own USB ports
+# BD-ESP32_S3: real board, JTAG and UART through its own USB ports
 ####################################################################################################
 # An ESP32-S3 with both USB ports connected. UART is "serial". USB is JTAG by default: the chip has the debug probe inside, so no
 # ESP-Prog is needed. lsusb then shows 303a:1001.
-# [target.BD-ESP32-S3]
+# [target.BD-ESP32_S3]
 # description = "ESP32-S3-DevKitC-1"
 # serial = "/dev/serial/by-id/usb-..."
 # baudrate = 115200
-# openocd = "BD-ESP32-S3.cfg"
+# openocd = "BD-ESP32_S3.cfg"
 # equipments = ["test_equipments.cp210x.toml"]   # the chip of the port UART. Add "test_equipments.wifi_sniffer.toml" to make it the Wi-Fi sniffer: that file changes the channels
 # ci_ids = ["CI-ESP32S3-001"]
 # cd_ids = ["CD-ESP32S3-001"]
-# channels = ["IF-TA-JTAG-ESP32-S3", "IF-TA-UART-ESP32-S3"]
+# channels = ["IF-TA-JTAG-ESP32_S3", "IF-TA-UART-ESP32_S3"]
 
 ####################################################################################################
-# BD-Sim-1: virtual board, QEMU Cortex-M3
+# BD-Sim_1: virtual board, QEMU Cortex-M3
 ####################################################################################################
 # A virtual board that needs no hardware. Requires qemu-system-arm.
-[target.BD-Sim-1]
+[target.BD-Sim_1]
 description = "QEMU Cortex-M3 board"
 target = "qemu-mps2-an385"
 equipments = []
 ci_ids = ["CI-HELLO-001"]
 cd_ids = ["CD-HELLO-001"]
-channels = ["IF-MO-UART-Sim-1"]
+channels = ["IF-MO-UART-Sim_1"]
 
 ####################################################################################################
-# BD-Sim-ESP32: virtual board, QEMU ESP32
+# BD-Sim_ESP32: virtual board, QEMU ESP32
 ####################################################################################################
 # A virtual ESP32. Requires lnxdev-cli install esp-idf.
-# [target.BD-Sim-ESP32]
+# [target.BD-Sim_ESP32]
 # description = "QEMU ESP32"
 # target = "qemu-esp32"
 # equipments = ["test_equipments.mock.toml"]   # simulated instruments
 # ci_ids = ["CI-ESP32-002"]
 # cd_ids = ["CD-ESP32-002"]
-# channels = ["IF-MO-UART-Sim-ESP32"]
+# channels = ["IF-MO-UART-Sim_ESP32"]
 # drive = { DIO0 = [0, 1] }      # levels that the digital pins give to the board, for DIO1 below
 
 # What the tests CT-BENCH-* measure on this board, and the channel that measures it; it must be one of its equipments. A test without a limit is left out
-# [limits.BD-Sim-ESP32]
+# [limits.BD-Sim_ESP32]
 # voltage = { min = 3.2, max = 3.4, channel = "IF-MO-SUPPLY-MOCK" }   # volts
 # current = { max = 0.3, channel = "IF-MO-SUPPLY-MOCK" }              # ampere
 # D0_hertz = { min = 990, max = 1010, channel = "IF-MO-LOGIC-MOCK" }  # frequency of digital channel 0
@@ -92,16 +92,16 @@ channels = ["IF-MO-UART-Sim-1"]
 # DIO1 = { min = 1, max = 1, channel = "IF-MO-GPIO-MOCK" }            # level of pin DIO 1, after drive = { DIO0 = [0, 1] } of the board
 
 ####################################################################################################
-# BD-Sim-Linux: virtual board, QEMU ARM64 with Linux
+# BD-Sim_Linux: virtual board, QEMU ARM64 with Linux
 ####################################################################################################
 # A virtual ARM64 board with Linux. Requires: lnxdev-cli install linux-board
-# [target.BD-Sim-Linux]
+# [target.BD-Sim_Linux]
 # description = "QEMU ARM64 board with Linux"
 # target = "qemu-arm64-linux"
 # equipments = []
 # ci_ids = []
 # cd_ids = []
-# channels = ["IF-MO-UART-Sim-Linux"]
+# channels = ["IF-MO-UART-Sim_Linux"]
 
 ####################################################################################################
 # NoBoard: no board, only instruments

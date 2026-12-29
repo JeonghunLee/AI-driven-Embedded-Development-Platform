@@ -23,7 +23,7 @@ TOOLS = {  # name: script, what it is
     "docker": (DOCKER, "Docker of this account, to build a project in a container; its packages of Ubuntu come first"),
     "host-tools": (HOST, "KiCad, ngspice, and Gerbv in Docker instead of the packages of Ubuntu (0.7 GB); needs docker"),
     "wifi-sniffer": (SNIFFER, "Source of the firmware for an ESP32-S3 that listens to the Wi-Fi of a board"),
-    "linux-board": (LINUX_BOARD, "Small Linux for the virtual ARM64 board BD-Sim-Linux (15 MB)"),
+    "linux-board": (LINUX_BOARD, "Small Linux for the virtual ARM64 board BD-Sim_Linux (15 MB)"),
     "copper": (PCB, "FastHenry, FastCap, and the impedance of tracks (1 minute)"),
     "libraries": (PCB, "Symbols and footprints of KiCad"),
     "boards": (PCB, "Reference boards of TI and Espressif (90 MB); needs KiCad and copper"),

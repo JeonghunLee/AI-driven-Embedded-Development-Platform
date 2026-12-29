@@ -38,7 +38,7 @@
 <br/>
 
 ??? info "About these jobs"
-    An AI agent has started them, for example with `run_pipeline("PL-Sim-ESP32")`. They are published when the pipeline has [`report = ["db-branch"]`](../tools/pipeline-runner.md#reports).
+    An AI agent has started them, for example with `run_pipeline("PL-Sim_ESP32-CI-CD-CT-MULTI-Debug-001")`. They are published when the pipeline has [`report = ["db-branch"]`](../tools/pipeline-runner.md#reports).
 
     **Continuous** counts how often each pipeline has run, and **Recent** has one row for each job. Jobs of GitHub issues are not here, they have their own tables above.
 

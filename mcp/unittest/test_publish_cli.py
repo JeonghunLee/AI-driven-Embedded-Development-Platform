@@ -52,7 +52,7 @@ def test_a_stored_result_is_the_same_as_one_that_was_published_at_once(server, t
     data = json.loads((results.path / "report.json").read_text())
     assert data["test_id"] == "" and data["fixture_mode"] == ""
 
-    db_branch.publish(load_pipeline("PL-hello"), results, reports, build=False)
+    db_branch.publish(load_pipeline("PL-Sim_1-CI-CD-CT-MULTI-Hello-001"), results, reports, build=False)
     names = files(remote, "db_result_00")
 
     def content():
@@ -64,7 +64,7 @@ def test_a_stored_result_is_the_same_as_one_that_was_published_at_once(server, t
     git("update-ref", "-d", "refs/heads/db_result_00", folder=remote)
 
     config, folder, again = publish_cli.load_job(results.path, results.results)
-    live = db_branch.public_data(load_pipeline("PL-hello"), results, reports, "server-a")
+    live = db_branch.public_data(load_pipeline("PL-Sim_1-CI-CD-CT-MULTI-Hello-001"), results, reports, "server-a")
     later = db_branch.public_data(config, folder, again, "server-a")
     assert json.dumps(live) == json.dumps(later)
     db_branch.publish(config, folder, again, build=False)
@@ -74,7 +74,7 @@ def test_a_stored_result_is_the_same_as_one_that_was_published_at_once(server, t
 def test_show_then_send(server, tmp_path, monkeypatch, capsys):
     remote, built = server  # noqa: F811
     for number in (1, 2, 3):
-        stored(tmp_path, f"2026010{number}-100000-PL-hello")
+        stored(tmp_path, f"2026010{number}-100000-PL-Sim_1-CI-CD-CT-MULTI-Hello-001")
     old = tmp_path / "result" / "20251201-100000-hello"
     old.mkdir()
     (old / "report.json").write_text('{"pipeline": "hello", "tests": {}}')
@@ -87,18 +87,18 @@ def test_show_then_send(server, tmp_path, monkeypatch, capsys):
     assert call(monkeypatch, "--latest", "2") == 0
     text = capsys.readouterr().out
     assert "2 of 2 results sent" in text and built == ["owner/name"]  # the site is built once
-    assert "https://owner.github.io/name/tests/server-a/20260103-100000-PL-hello.html" in text
-    page = json.loads(show(remote, "db_result_00:docs/tests/server-a/20260103-100000-PL-hello.json"))
+    assert "https://owner.github.io/name/tests/server-a/20260103-100000-PL-Sim_1-CI-CD-CT-MULTI-Hello-001.html" in text
+    page = json.loads(show(remote, "db_result_00:docs/tests/server-a/20260103-100000-PL-Sim_1-CI-CD-CT-MULTI-Hello-001.json"))
     assert page["issue"] == 7 and page["sec_run_interval"] == 2.5
 
-    assert call(monkeypatch, "20260103-100000-PL-hello", "20260101-100000-PL-hello") == 0
+    assert call(monkeypatch, "20260103-100000-PL-Sim_1-CI-CD-CT-MULTI-Hello-001", "20260101-100000-PL-Sim_1-CI-CD-CT-MULTI-Hello-001") == 0
     text = capsys.readouterr().out
-    assert "20260103-100000-PL-hello: it is on GitHub already" in text and "1 of 1 results sent" in text
+    assert "20260103-100000-PL-Sim_1-CI-CD-CT-MULTI-Hello-001: it is on GitHub already" in text and "1 of 1 results sent" in text
     assert call(monkeypatch) == 0 and "All results are on GitHub" in capsys.readouterr().out
 
     before = git("rev-parse", "db_result_00", folder=remote)
     assert call(monkeypatch, "20251201-100000-hello") == 1 and "older than v0.17.0" in capsys.readouterr().err
-    assert call(monkeypatch, "20260109-100000-PL-hello") == 1 and "Nothing was sent" in capsys.readouterr().err
+    assert call(monkeypatch, "20260109-100000-PL-Sim_1-CI-CD-CT-MULTI-Hello-001") == 1 and "Nothing was sent" in capsys.readouterr().err
     assert git("rev-parse", "db_result_00", folder=remote) == before
 
 
@@ -126,20 +126,20 @@ def terminal(monkeypatch, *answers):
 def test_choose_by_number(server, tmp_path, monkeypatch, capsys):
     remote, _ = server  # noqa: F811
     for number in (1, 2):
-        stored(tmp_path, f"2026010{number}-100000-PL-hello")
+        stored(tmp_path, f"2026010{number}-100000-PL-Sim_1-CI-CD-CT-MULTI-Hello-001")
     terminal(monkeypatch, "", "9", "2")
     assert call(monkeypatch, "--choose") == 0 and branches(remote) == []  # Enter sends nothing
     assert call(monkeypatch, "--choose") == 0
     text = capsys.readouterr().out
-    assert "Only numbers from 1 to 2" in text and "sent      20260101-100000-PL-hello" in text and "   1  passed  20260102" in text
+    assert "Only numbers from 1 to 2" in text and "sent      20260101-100000-PL-Sim_1-CI-CD-CT-MULTI-Hello-001" in text and "   1  passed  20260102" in text
     assert "sent      20260102" not in text
 
 
 @pytest.mark.parametrize(("answer", "expected"), [("y", True), ("", False), ("n", False)])
 def test_ask_only_a_person(server, monkeypatch, answer, expected):
-    assert publish_cli.ask("20260101-100000-PL-hello") is False  # no terminal
+    assert publish_cli.ask("20260101-100000-PL-Sim_1-CI-CD-CT-MULTI-Hello-001") is False  # no terminal
     terminal(monkeypatch, answer)
-    assert publish_cli.ask("20260101-100000-PL-hello") is expected
+    assert publish_cli.ask("20260101-100000-PL-Sim_1-CI-CD-CT-MULTI-Hello-001") is expected
 
 
 def test_tests_that_a_person_starts_get_a_result_folder(server, tmp_path):

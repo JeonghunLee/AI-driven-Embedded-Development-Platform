@@ -380,7 +380,7 @@ flowchart LR
 | `ask_local_llm` | Any other easy task on text or files |
 
 !!! example "Prompt"
-    Let the local LLM run the PL-hello pipeline, and commit it if everything passes.
+    Let the local LLM run the PL-Sim_1-CI-CD-CT-MULTI-Hello-001 pipeline, and commit it if everything passes.
 
 !!! example "Prompt"
     Let the local LLM list every warning and error in /home/me/logs/build.log, then check the important ones yourself.

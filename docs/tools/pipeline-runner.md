@@ -21,19 +21,19 @@ It is a **macro**: a fixed list of steps, written once in a file and started wit
     | | **PIPELINE_ID** | **CT_ID** |
     |---|---|---|
     | **What it names** | A pipeline: **several steps** in order | **One test**: a single check |
-    | Example | `PL-hello`, `PL-ESP32`, `PL-Mock-Tests` | `CT-UART-001` |
-    | Where the name comes from | The folder in `mcp/pipeline_runner/`: `PL-hello/PL-hello.toml` | The marker of the test in `mcp/pytest/`: `CT`, the group, and a number |
-    | Run it | `run_pipeline("PL-hello")` | `run_test("CT-UART-001")` |
+    | Example | `PL-Sim_1-CI-CD-CT-MULTI-Hello-001`, `PL-ESP32-CI-CD-CT-MULTI-Debug-001`, `PL-NoBoard-CT-MULTI-Mock-001` | `CT-UART-001` |
+    | Where the name comes from | The folder in `mcp/pipeline_runner/`: `PL-Sim_1-CI-CD-CT-MULTI-Hello-001/PL-Sim_1-CI-CD-CT-MULTI-Hello-001.toml` | The marker of the test in `mcp/pytest/`: `CT`, the group, and a number |
+    | Run it | `run_pipeline("PL-Sim_1-CI-CD-CT-MULTI-Hello-001")` | `run_test("CT-UART-001")` |
     | Results | [Pipeline Results](../tests/pipeline-results.md) | [CT Results](../tests/ct-results.md) |
 
-    **A pipeline can contain tests:** one of its steps then runs one or many CT_IDs. `PL-hello` runs `CT-UART-001` among its other steps, `PL-Mock-Tests` runs many, and `PL-Firmware-Size` has none, because it only builds and measures the size. See [CT_IDs in a Pipeline](#ct_ids-in-a-pipeline).
+    **A pipeline can contain tests:** one of its steps then runs one or many CT_IDs. `PL-Sim_1-CI-CD-CT-MULTI-Hello-001` runs `CT-UART-001` among its other steps, `PL-NoBoard-CT-MULTI-Mock-001` runs many, and `PL-NoBoard-CI-Size-001` has none, because it only builds and measures the size. See [CT_IDs in a Pipeline](#ct_ids-in-a-pipeline).
 
 ```mermaid
 flowchart LR
     subgraph REQ["REQUEST: one of these"]
         RA["AI Agent <br/> through SSH"]
-        RG["GitHub Issue <br/> label PIPELINE_ID:PL-hello"]
-        RP["Command, comes last <br/> lnxdev-cli run PL-hello"]
+        RG["GitHub Issue <br/> label PIPELINE_ID:PL-Sim_1-CI-CD-CT-MULTI-Hello-001"]
+        RP["Command, comes last <br/> lnxdev-cli run PL-Sim_1-CI-CD-CT-MULTI-Hello-001"]
     end
     RA & RG & RP --> MAIN["MAIN MCP <br/> registers the job, <br/> gives its channels <br/> phase: busy"]
     MAIN -.- SUB["Sub MCPs <br/> left out here"]
@@ -63,7 +63,7 @@ flowchart LR
 | Part | What it does | Example |
 |---|---|---|
 | **CI** | Builds the firmware | `make` |
-| **CD** | Deploys the files and flashes the board | `hello.elf` on `BD-Sim-1` |
+| **CD** | Deploys the files and flashes the board | `hello.elf` on `BD-Sim_1` |
 | **CT** | Tests the running board, once or many times | Wait for `tick` on the UART |
 | Check | Looks for the cause, only after a failure | Measure the supply voltage |
 | **Report** | Lists errors, warnings, and the failure rate | `report.md`, `report.json` |
@@ -72,7 +72,7 @@ Not every part is needed, but one step alone is not a pipeline: the runner refus
 
 | You want | Use | MCP tool of the AI agent |
 |---|---|---|
-| **Several steps in order**, such as build, flash, and test | Pipeline | `run_pipeline("PL-hello")`, or `delegate_work` |
+| **Several steps in order**, such as build, flash, and test | Pipeline | `run_pipeline("PL-Sim_1-CI-CD-CT-MULTI-Hello-001")`, or `delegate_work` |
 | The same, many times | Pipeline with `repeat` | `delegate_work` with `repeat = 10` |
 | **One test, also many times** | [Board test](../pytest-framework.md) of the Target Board MCP | `run_test("CT-UART-001", repeat=100)` |
 | **Only a build** | A [`CI_ID`](../pipeline/ci-cd-ct.md#define-a-ci_id), with the [Build MCP](sub-mcp.md#build-mcp) | `build_project("CI-HELLO-001")` |
@@ -89,7 +89,7 @@ config:
     curve: step
 ---
 flowchart LR
-    P["PL-ESP32-Full <br/> names its channels"] --> M["MAIN MCP <br/> phase of each: <br/> idle?"]
+    P["PL-ESP32-CI-CD-CT-MULTI-Full-001 <br/> names its channels"] --> M["MAIN MCP <br/> phase of each: <br/> idle?"]
     M -->|"no: wait"| M
     subgraph RUN["Its board: IF-TA-UART and IF-TA-JTAG are busy from the start to the end"]
         B["CI <br/> CI-ESP32-001"] --> D["CD <br/> CD-ESP32-001"] --> T["CT <br/> tests"]
@@ -119,10 +119,10 @@ See the channels of all pipelines before you start one:
 
 ```console
 $ lnxdev-cli list
-PL-ESP32-Full: HIL BD-ESP32, in ~/workspace/target_projects/hello
+PL-ESP32-CI-CD-CT-MULTI-Full-001: HIL BD-ESP32, in ~/workspace/target_projects/hello
   channels: IF-TA-JTAG-ESP32-0403:6010-A, IF-TA-UART-ESP32-0403:6010-B
-PL-Sim-Linux: MOCK BD-Sim-Linux, in ~/workspace/target_projects/linux-arm64
-  channels: IF-MO-UART-Sim-Linux
+PL-Sim_Linux-CD-CT-UART-Boot-001: MOCK BD-Sim_Linux, in ~/workspace/target_projects/linux-arm64
+  channels: IF-MO-UART-Sim_Linux
 ```
 
 !!! warning "One common channel or build folder is enough: the second pipeline waits"
@@ -130,9 +130,9 @@ PL-Sim-Linux: MOCK BD-Sim-Linux, in ~/workspace/target_projects/linux-arm64
 
     | Two pipelines | In common | At the same time? |
     |---|---|---|
-    | `PL-ESP32-Full` and `PL-Sim-Linux` | Nothing | **Yes** |
-    | `PL-ESP32-Full` and `PL-ESP32-Check` | `IF-TA-UART-ESP32-…`, `IF-TA-JTAG-ESP32-…` | **No**, the second waits |
-    | `PL-hello` and `PL-UART-Stress` | `IF-MO-UART-Sim-1` | **No**, a virtual board is a board too |
+    | `PL-ESP32-CI-CD-CT-MULTI-Full-001` and `PL-Sim_Linux-CD-CT-UART-Boot-001` | Nothing | **Yes** |
+    | `PL-ESP32-CI-CD-CT-MULTI-Full-001` and `PL-ESP32-CT-MULTI-Check-001` | `IF-TA-UART-ESP32-…`, `IF-TA-JTAG-ESP32-…` | **No**, the second waits |
+    | `PL-Sim_1-CI-CD-CT-MULTI-Hello-001` and `PL-Sim_1-CI-CD-CT-UART-Stress-001` | `IF-MO-UART-Sim_1` | **No**, a virtual board is a board too |
     | Two with different `CI_ID`s of one source, each with its own [`build_folder`](../pipeline/ci-cd-ct.md#define-a-ci_id) | Nothing | **Yes** |
     | Two with the same `CI_ID`, or without `build_folder` in the same source | The `CI_ID` or the source | **No**, until the first has kept its build or has ended |
 
@@ -195,8 +195,8 @@ flowchart TB
 !!! info "How to read the picture"
     | Pipeline | When | Example |
     |---|---|---|
-    | **Build, deploy, and test** | The source has changed | `PL-hello`, `PL-ESP32` |
-    | **Only tests** | The firmware stays the same, and several tests run in a fixed order | `PL-Mock-Tests`, `PL-ESP32-Check` |
+    | **Build, deploy, and test** | The source has changed | `PL-Sim_1-CI-CD-CT-MULTI-Hello-001`, `PL-ESP32-CI-CD-CT-MULTI-Debug-001` |
+    | **Only tests** | The firmware stays the same, and several tests run in a fixed order | `PL-NoBoard-CT-MULTI-Mock-001`, `PL-ESP32-CT-MULTI-Check-001` |
 
     You choose the steps, for example also only build and deploy. A **single** test needs no pipeline: `run_test("CT-UART-001")`.
 
@@ -229,6 +229,8 @@ An AI agent works in two ways, and chooses one for each task:
 
 <br/>
 
+The name of a pipeline follows a rule, such as `PL-ESP32-CI-CD-CT-MULTI-Full-001`: see [Name of a Pipeline](../id-structure.md#name-of-a-pipeline).
+
 **Each pipeline has its own folder** in `~/workspace/mcp/pipeline_runner/`, so it is managed separately. The folder, the settings, and the script have the same name:
 
 ```text
@@ -236,9 +238,9 @@ mcp/pipeline_runner/
 ├── pipeline_runner.toml   # settings for all pipelines
 ├── ci_cd_ids.toml         # every CI_ID and CD_ID
 ├── hw_ids.toml            # every HW_ID, the versions of the designs
-└── PL-hello/
-    ├── PL-hello.toml      # settings of this pipeline
-    ├── PL-hello.sh        # its steps, from top to bottom
+└── PL-Sim_1-CI-CD-CT-MULTI-Hello-001/
+    ├── PL-Sim_1-CI-CD-CT-MULTI-Hello-001.toml      # settings of this pipeline
+    ├── PL-Sim_1-CI-CD-CT-MULTI-Hello-001.sh        # its steps, from top to bottom
     └── README.md          # what it is for
 ```
 
@@ -246,47 +248,47 @@ These pipelines are ready; the installation adds them:
 
 | Pipeline | What it does | Hardware |
 |---|---|---|
-| **`PL-hello`** | Builds the example firmware, flashes it onto the virtual board `BD-Sim-1`, and tests it | None |
-| `PL-Mock-Tests` | Runs many CT_IDs in a fixed order: connections, instruments, board | None |
-| `PL-C-Check` | CI of a small C library: build, size, unit test, memory errors, thread errors, coverage | None |
-| `PL-C-Profile` | Measures the same program with time, strace, callgrind, and massif | None |
-| `PL-Firmware-Size` | Only CI: builds the example firmware and fails when it grows too much | None |
-| `PL-Crash-Report` | A firmware crashes on purpose on `BD-Sim-1`, and GDB finds the place and the wrong address | None |
-| `PL-UART-Stress` | Short and long texts to `BD-Sim-1`, also after a pause; made for many runs | None |
-| `PL-PCB-Check` | Circuit diagram, layout, simulation, tracks, and files for the factory, in this order | None |
-| `PL-PCB-AM62A7` | An own circuit board from the one of TI for the AM62A7: circuit, parts, layout, signals, and files for the factory; see [Reference Board of TI](../hardware/pcb-layout-drc.md#reference-board-of-ti) | None |
-| `PL-PCB-ESP32S3` | An own circuit board from the one of Espressif for the ESP32-S3: circuit, parts, reset, and files for the factory; see [Board with an ESP32-S3](../hardware/pcb-layout-drc.md#board-with-an-esp32-s3) | None |
-| `PL-FPGA-Check` | Simulates an FPGA: one part, its connection, then all together | None |
-| `PL-Thermal-Check` | Temperatures of a circuit board, with images of an imitated camera | None |
-| `PL-Network-Speed` | TCP and UDP inside the server, and its slow services | None |
-| `PL-server-check` | Looks which programs are installed, and whether the Main MCP answers; changes nothing | None |
-| `PL-Sim-ESP32` | Builds the ESP32 firmware and tests it on a virtual ESP32, see [ESP32](esp32.md) | None |
-| `PL-Sim-ESP32-Full` | The same only with IDs: `CI_ID`, `CD_ID`, and `CT_ID`. The tests talk to the firmware in QEMU | None |
-| `PL-Sim-Linux` | Starts Linux on a virtual ARM64 board, and checks memory, kernel, and network on its console, see [Virtual Board With Linux](virtual-board.md#virtual-board-with-linux) | None |
-| `PL-ESP32-Full` | CI, CD, and tests of the real ESP32, only with IDs | **Real, needs an approval** |
-| `PL-ESP32` | The steps of `PL-Sim-ESP32` on the real ESP32: writes its flash, then tests its UART and JTAG | **Real, needs an approval** |
-| `PL-ESP32-Check` | Checks in less than a minute whether the real ESP32 is healthy | **Real, needs an approval** |
-| `PL-ESP32-Crash` | Lets the ESP32 crash and hang on purpose; it names the cause and starts again | **Real, needs an approval** |
-| `PL-ESP32-Profile` | Memory, tasks, and functions of the ESP32 | **Real, needs an approval** |
-| `PL-ESP32-S3` | CI, CD, and tests of the real ESP32-S3 through its USB-UART. It replaces the firmware of the Wi-Fi sniffer | **Real, needs an approval** |
-| `PL-ESP32-Radio` | An ESP32-S3 listens to the Wi-Fi of the ESP32 | **Two real boards, needs an approval** |
+| **`PL-Sim_1-CI-CD-CT-MULTI-Hello-001`** | Builds the example firmware, flashes it onto the virtual board `BD-Sim_1`, and tests it | None |
+| `PL-NoBoard-CT-MULTI-Mock-001` | Runs many CT_IDs in a fixed order: connections, instruments, board | None |
+| `PL-NoBoard-CI-CT-MULTI-Check-001` | CI of a small C library: build, size, unit test, memory errors, thread errors, coverage | None |
+| `PL-NoBoard-CI-CT-MULTI-Profile-001` | Measures the same program with time, strace, callgrind, and massif | None |
+| `PL-NoBoard-CI-Size-001` | Only CI: builds the example firmware and fails when it grows too much | None |
+| `PL-Sim_1-CI-CD-CT-GDB-Crash-001` | A firmware crashes on purpose on `BD-Sim_1`, and GDB finds the place and the wrong address | None |
+| `PL-Sim_1-CI-CD-CT-UART-Stress-001` | Short and long texts to `BD-Sim_1`, also after a pause; made for many runs | None |
+| `PL-Filter-DV-MULTI-Design-001` | Circuit diagram, layout, simulation, tracks, and files for the factory, in this order | None |
+| `PL-AM62A7_Custom-DV-MULTI-Design-001` | An own circuit board from the one of TI for the AM62A7: circuit, parts, layout, signals, and files for the factory; see [Reference Board of TI](../hardware/pcb-layout-drc.md#reference-board-of-ti) | None |
+| `PL-ESP32_S3_Custom-DV-MULTI-Design-001` | An own circuit board from the one of Espressif for the ESP32-S3: circuit, parts, reset, and files for the factory; see [Board with an ESP32-S3](../hardware/pcb-layout-drc.md#board-with-an-esp32-s3) | None |
+| `PL-FPGA-DV-RTL-Logic-001` | Simulates an FPGA: one part, its connection, then all together | None |
+| `PL-NoBoard-CT-THERMAL-Check-001` | Temperatures of a circuit board, with images of an imitated camera | None |
+| `PL-NoBoard-CT-MULTI-Network-001` | TCP and UDP inside the server, and its slow services | None |
+| `PL-Server-Check-001` | Looks which programs are installed, and whether the Main MCP answers; changes nothing | None |
+| `PL-Sim_ESP32-CI-CD-CT-MULTI-Debug-001` | Builds the ESP32 firmware and tests it on a virtual ESP32, see [ESP32](esp32.md) | None |
+| `PL-Sim_ESP32-CI-CD-CT-UART-Full-001` | The same only with IDs: `CI_ID`, `CD_ID`, and `CT_ID`. The tests talk to the firmware in QEMU | None |
+| `PL-Sim_Linux-CD-CT-UART-Boot-001` | Starts Linux on a virtual ARM64 board, and checks memory, kernel, and network on its console, see [Virtual Board With Linux](virtual-board.md#virtual-board-with-linux) | None |
+| `PL-ESP32-CI-CD-CT-MULTI-Full-001` | CI, CD, and tests of the real ESP32, only with IDs | **Real, needs an approval** |
+| `PL-ESP32-CI-CD-CT-MULTI-Debug-001` | The steps of `PL-Sim_ESP32-CI-CD-CT-MULTI-Debug-001` on the real ESP32: writes its flash, then tests its UART and JTAG | **Real, needs an approval** |
+| `PL-ESP32-CT-MULTI-Check-001` | Checks in less than a minute whether the real ESP32 is healthy | **Real, needs an approval** |
+| `PL-ESP32-CT-ESP32-Crash-001` | Lets the ESP32 crash and hang on purpose; it names the cause and starts again | **Real, needs an approval** |
+| `PL-ESP32-CT-MULTI-Profile-001` | Memory, tasks, and functions of the ESP32 | **Real, needs an approval** |
+| `PL-ESP32_S3-CI-CD-CT-MULTI-Full-001` | CI, CD, and tests of the real ESP32-S3 through its USB-UART. It replaces the firmware of the Wi-Fi sniffer | **Real, needs an approval** |
+| `PL-ESP32-CT-MULTI-Radio-001` | An ESP32-S3 listens to the Wi-Fi of the ESP32 | **Two real boards, needs an approval** |
 
 !!! success "Tried with the real boards"
-    `PL-ESP32` **passed** on 2026-12-26 on `Server-JH`. `PL-ESP32-Full`, `-Check`, `-Profile`, `-Crash`, and `-Radio` **passed** on 2026-12-27, and `PL-ESP32-S3` on 2026-12-28. See [Pipeline Results](../tests/pipeline-results.md).
+    `PL-ESP32-CI-CD-CT-MULTI-Debug-001` **passed** on 2026-12-26 on `Server-JH`. `PL-ESP32-CI-CD-CT-MULTI-Full-001`, and those with Check, Profile, Crash, and Radio, **passed** on 2026-12-27, and `PL-ESP32_S3-CI-CD-CT-MULTI-Full-001` on 2026-12-28. See [Pipeline Results](../tests/pipeline-results.md).
 
 !!! tip "Start with an example"
     Copy the folder of the pipeline that is closest to yours, and give the folder and its two files a new name. Pipelines for a board with Linux and a bench with instruments come with the [example settings](../workspace-structure.md#example-settings).
 
-`PL-hello` is the simplest one, on a [Virtual Board](virtual-board.md):
+`PL-Sim_1-CI-CD-CT-MULTI-Hello-001` is the simplest one, on a [Virtual Board](virtual-board.md):
 
 ```toml
-# PL-hello.toml
-device = "BD-Sim-1"
+# PL-Sim_1-CI-CD-CT-MULTI-Hello-001.toml
+device = "BD-Sim_1"
 firmware = "hello.elf"
 ```
 
 ```bash
-# PL-hello.sh
+# PL-Sim_1-CI-CD-CT-MULTI-Hello-001.sh
 step build make                                  # CI
 step flash                                       # CD
 step boot --expect "tick"                        # CT
@@ -389,10 +391,10 @@ step board     --test "CT-ESP32-001" --mode hil
 
 | Name | What it is | Where its results are |
 |---|---|---|
-| **PIPELINE_ID** | The name of the pipeline, for example `PL-Mock-Tests` | [Pipeline Results](../tests/pipeline-results.md), with the CT_IDs inside it |
+| **PIPELINE_ID** | The name of the pipeline, for example `PL-NoBoard-CT-MULTI-Mock-001` | [Pipeline Results](../tests/pipeline-results.md), with the CT_IDs inside it |
 | **CT_ID** | One test, for example `CT-UART-001`; it can run alone or in several pipelines | [CT Results](../tests/ct-results.md), with the PIPELINE_ID that ran it |
 
-`PL-Mock-Tests` is an example that needs no hardware: connections, then instruments, then the board.
+`PL-NoBoard-CT-MULTI-Mock-001` is an example that needs no hardware: connections, then instruments, then the board.
 
 !!! abstract "Fixtures in a pipeline"
     A CT_ID with a [fixture](../test-framework/fixtures.md) is **one step**. Inside it, the fixture can use several devices at the same time, such as one board that sends and another one that listens. The next step starts when the fixture has closed all of them.
@@ -456,7 +458,7 @@ step measure --pause 3 --measure digilent --channels 1 --min volts=3.2
 step again   --pause-ms 300 --measure digilent --channels 1 --min volts=3.2
 ```
 
-In the [older format](#steps-in-devicestoml), they have their own names:
+In the [older format](#steps-in-target_boardstoml), they have their own names:
 
 ```toml
 [pipelines.PL-A.test.measure]
@@ -520,7 +522,7 @@ The older format, with all steps in `[pipelines.PL-<name>]` of `target_boards.to
 ```toml
 [pipelines.PL-smoke]
 directory = "~/workspace/target_projects/hello"
-device = "BD-Sim-1"
+device = "BD-Sim_1"
 firmware = "hello.elf"
 build = { firmware = { command = ["make"] } }
 test = { boot = { expect = "tick" } }
@@ -714,9 +716,9 @@ Through an AI agent or a [GitHub issue](github-issue-driven-workflow.md). A comm
 
 ```bash
 lnxdev-cli list                    # the pipelines and all their steps
-lnxdev-cli run PL-hello            # one run
-lnxdev-cli run PL-hello -n 100     # 100 runs, and the failure rate
-lnxdev-cli run PL-hello -t 480     # again and again for 480 minutes, for example overnight
+lnxdev-cli run PL-Sim_1-CI-CD-CT-MULTI-Hello-001            # one run
+lnxdev-cli run PL-Sim_1-CI-CD-CT-MULTI-Hello-001 -n 100     # 100 runs, and the failure rate
+lnxdev-cli run PL-Sim_1-CI-CD-CT-MULTI-Hello-001 -t 480     # again and again for 480 minutes, for example overnight
 ```
 
 | Option | Default | What it does |
@@ -735,7 +737,7 @@ lnxdev-cli run PL-hello -t 480     # again and again for 480 minutes, for exampl
 | `--approved` | Off: it asks | For real hardware without a terminal, only after the user has approved it |
 | `--json` | Off: text | Prints the result as JSON |
 
-They can be combined: `lnxdev-cli run PL-hello -n 100 -x -c`.
+They can be combined: `lnxdev-cli run PL-Sim_1-CI-CD-CT-MULTI-Hello-001 -n 100 -x -c`.
 
 !!! tip "Long names"
     The short options also have long names, which are easier to read in a script: `-n` is `--repeat`, `-t` is `--minutes`, `-i` is `--interval`, `-x` is `--stop-on-failure`, `-c` is `--continuous`, `-w` is `--wait`, `-b` is `--board`, and `-m` is `--fixture-mode`.
@@ -778,7 +780,7 @@ With `-c`, a run after the first one skips build, deploy, and flash:
 ### Run With MCP
 
 !!! example "Prompt"
-    Lock BD-Sim-1, run the PL-hello pipeline, and fix the errors and warnings it reports.
+    Lock BD-Sim_1, run the PL-Sim_1-CI-CD-CT-MULTI-Hello-001 pipeline, and fix the errors and warnings it reports.
 
 | Behavior | Detail |
 |---|---|

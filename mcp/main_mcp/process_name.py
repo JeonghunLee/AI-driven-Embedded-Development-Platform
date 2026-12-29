@@ -23,7 +23,7 @@ def tell_new_name(old: str, new: str) -> None:
 
 
 def show_command() -> None:
-    """Show a command without the paths: lnxdev-cli run PL-hello."""
+    """Show a command without the paths: lnxdev-cli run PL-Sim_1-CI-CD-CT-MULTI-Hello-001."""
     name = Path(sys.argv[0]).name
     setproctitle(" ".join([name, *sys.argv[1:]]))
     if name in OLD_COMMANDS:
@@ -44,6 +44,6 @@ def show_mcp(name: str) -> None:
 
 
 def show_sub_mcp() -> None:
-    """Show a Sub MCP with the name of its folder, and with its device if it has one: lnxdev-sub_mcp_boards BD-Sim-1."""
+    """Show a Sub MCP with the name of its folder, and with its device if it has one: lnxdev-sub_mcp_boards BD-Sim_1."""
     folder = Path(sys.argv[0]).parent.name
     setproctitle(" ".join([f"lnxdev-sub_mcp_{folder}", *sys.argv[2:]]))  # the first argument is the socket

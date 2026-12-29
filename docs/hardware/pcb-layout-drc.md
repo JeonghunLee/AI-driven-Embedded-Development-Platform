@@ -119,7 +119,7 @@ Shows and exports the Gerber files, layer by layer. This is the last look at wha
 
 <br/>
 
-The small examples show how a tool works. Whether its result is **right for a real board** shows a board that already works: **SK-AM62A-LP**, the starter kit of TI for the **AM62A7**, with 12 layers and LPDDR4. TI publishes its layout, its layers, and the impedance of its tracks. The board itself is known to be good. It has two uses: it checks **our tools**, and it is the **start of an own board**, see [Start an Own Board](#start-an-own-board). The pipeline `PL-PCB-AM62A7` goes the whole way:
+The small examples show how a tool works. Whether its result is **right for a real board** shows a board that already works: **SK-AM62A-LP**, the starter kit of TI for the **AM62A7**, with 12 layers and LPDDR4. TI publishes its layout, its layers, and the impedance of its tracks. The board itself is known to be good. It has two uses: it checks **our tools**, and it is the **start of an own board**, see [Start an Own Board](#start-an-own-board). The pipeline `PL-AM62A7_Custom-DV-MULTI-Design-001` goes the whole way:
 
 ```mermaid
 flowchart LR
@@ -277,7 +277,7 @@ flowchart LR
     | In the picture | Meaning |
     |---|---|
     | **Blue** | The board as Espressif publishes it, version 1.1 |
-    | **Violet** | The five steps of the pipeline `PL-PCB-ESP32S3`, in this order |
+    | **Violet** | The five steps of the pipeline `PL-ESP32_S3_Custom-DV-MULTI-Design-001`, in this order |
     | **Green** | The own board: one USB port, and 25 mounted parts instead of 44 |
 
 | Test | What it shows |
@@ -451,7 +451,7 @@ Only `price` needs the address, for the shipping:
 
 The files are the same for every manufacturer, so only the upload is by hand:
 
-1. Check the design and make the files: `run_pipeline("PL-PCB-AM62A7")` for the board of TI, `PL-PCB-ESP32S3` for the one of Espressif, or for your own board the steps of this page.
+1. Check the design and make the files: `run_pipeline("PL-AM62A7_Custom-DV-MULTI-Design-001")` for the board of TI, `PL-ESP32_S3_Custom-DV-MULTI-Design-001` for the one of Espressif, or for your own board the steps of this page.
 2. Look once more at size, layers, and holes. This sends nothing: `lnxdev-cli pcb-order look board.zip`
 3. Upload the `.zip` on the website, and compare the size and the number of layers there with step 2.
 

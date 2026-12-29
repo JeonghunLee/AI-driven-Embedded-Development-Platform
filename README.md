@@ -470,7 +470,7 @@ flowchart LR
     - The virtual board with Linux has no SSH. Commands go to its UART console.
     - **The Main MCP sets the type from the settings of the board:** one with `target = "qemu-..."` in `target_boards.toml` is Mock, every other one is HIL. Neither an agent nor the local LLM can choose or change it.
     - Every job, status, log, report, summary, and GitHub issue shows `MOCK` or `HIL`. Pass rates, statistics, and time estimates are calculated for each type and **never added together**.
-    - **A test with `hil` first runs once with `mock`.** If that fails, the hardware is not touched, so a real board is not used for an error that is already known. A pipeline runs only on the board in its settings, for example `BD-Sim-ESP32` on the virtual one and `BD-ESP32` on the real one.
+    - **A test with `hil` first runs once with `mock`.** If that fails, the hardware is not touched, so a real board is not used for an error that is already known. A pipeline runs only on the board in its settings, for example `BD-Sim_ESP32` on the virtual one and `BD-ESP32` on the real one.
     - **A Mock that passed does not mean that the hardware was tested.**
     - Comparing the results of both gives a first hint, not a proof:
 
@@ -861,7 +861,7 @@ The rules for all agents are in `AGENTS.md`. Claude Code loads it through `CLAUD
 │   ├── SKILL.md               # skill for AI agents
 │   ├── hello/                 # the example firmware; the project that a pipeline builds without directory
 │   ├── esp32/                 # the firmware of the ESP32, the ESP32-S3, and the virtual ESP32
-│   ├── wifisniffer/           # the firmware of the Wi-Fi sniffer, and linux-arm64/ that of BD-Sim-Linux; only if you install them
+│   ├── wifisniffer/           # the firmware of the Wi-Fi sniffer, and linux-arm64/ that of BD-Sim_Linux; only if you install them
 │   ├── <PROJECT>/             # your projects: one folder for each, each a Git repository of its own
 │   └── patch/                 # the patches of all projects; PATCHES.md: one list
 │       └── <PROJECT>/         # <PATCH_ID>.md: bug, tests, and analysis; <PATCH_ID>.diff: the change
@@ -905,7 +905,7 @@ The rules for all agents are in `AGENTS.md`. Claude Code loads it through `CLAUD
 │       └── local-llm/         # Local LLM MCP: log, queue, and history
 └── result/                    # one folder for each BOARD_ID, a name of target_boards.toml
     ├── <BOARD_ID>/            # for example BD-ESP32; NoBoard for work without a board
-    │   ├── <RUN_ID>/          # one execution: its time and name, for example 20260115-100000-PL-hello
+    │   ├── <RUN_ID>/          # one execution: its time and name, for example 20260115-100000-PL-Sim_1-CI-CD-CT-MULTI-Hello-001
     │   │   ├── report.json    # statistics of all repetitions; report.md is for people
     │   │   └── run-001-*      # files of the first repetition, without folders: run-001-report.json, and by kind
     │   │                      # build-, deploy-, test-, check-, debug- (GDB), profiling-, and log- (UART, Docker), such as run-001-log-uart.log

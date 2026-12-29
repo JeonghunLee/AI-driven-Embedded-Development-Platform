@@ -53,7 +53,7 @@ def test_echo(request: pytest.FixtureRequest, uart: BoardUart, ct_result: CTResu
 def test_ticks(uart: BoardUart, ct_result: CTResultRecorder) -> None:
     ticks = uart.ticks(TICKS)
     with ct_result.sub_test("Every tick arrives"):
-        assert len(ticks) == TICKS, f"{len(ticks)} of {TICKS} ticks arrived. Is the test firmware of mcp/pipeline_runner/PL-ESP32 on the board?"
+        assert len(ticks) == TICKS, f"{len(ticks)} of {TICKS} ticks arrived. Is the test firmware of mcp/pipeline_runner/PL-ESP32-CI-CD-CT-MULTI-Debug-001 on the board?"
     numbers = [number for number, _ in ticks]
     periods = [1000 * (after - before) for (_, before), (_, after) in zip(ticks, ticks[1:])]
     ct_result.metrics.update({"period_ms": round(sum(periods) / len(periods), 1), "jitter_ms": round(max(periods) - min(periods), 1)})

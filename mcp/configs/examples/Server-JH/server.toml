@@ -49,7 +49,7 @@ toolsets = ["issues"]   # add "pull_requests" to use pull requests as well
 # Pipelines listed here run without further approval, so list only those that may.
 [issues]
 repository = "owner/name"
-pipelines = ["PL-server-check", "PL-hello", "PL-Sim-ESP32"]   # virtual ones only
+pipelines = ["PL-Server-Check-001", "PL-Sim_1-CI-CD-CT-MULTI-Hello-001", "PL-Sim_ESP32-CI-CD-CT-MULTI-Debug-001"]   # virtual ones only
 repeat = 10              # without a label such as repeat:50
 most_repeats = 100       # the highest number in this label
 publish_details = false   # true also posts error lines and the summary to the issue

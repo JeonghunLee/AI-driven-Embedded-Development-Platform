@@ -1,0 +1,5 @@
+# Settings of the pipeline "PL-Sim_Linux-CD-CT-UART-Boot-001". Its steps are in PL-Sim_Linux-CD-CT-UART-Boot-001.sh.
+device = "BD-Sim_Linux"
+directory = "{target_projects}/linux-arm64"
+firmware = "vmlinuz"   # made by: lnxdev-cli install linux-board; replace it to test your own kernel
+timeout_seconds = 600

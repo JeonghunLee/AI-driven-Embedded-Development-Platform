@@ -70,7 +70,7 @@ def test_a_job_is_below_its_board(folders):
 def test_an_own_board_is_made_from_another_one(folders):
     """The checks of one pipeline compare both, but the result belongs to one of them."""
     (folders / "pipelines" / "hw_ids.toml").write_text(
-        '[HW-PCB-A-001]\nboard = "BD-A"\ntests = ["DV-DRC-001"]\n[HW-PCB-A-CUSTOM-001]\nboard = "BD-A-Custom"\nbased_on = "HW-PCB-A-001"\ntests = ["DV-DRC-002", "DV-DRC-003"]\n'
+        '[HW-PCB-A-001]\nboard = "BD-A"\ntests = ["DV-DRC-001"]\n[HW-PCB-A-CUSTOM-001]\nboard = "BD-A_Custom"\nbased_on = "HW-PCB-A-001"\ntests = ["DV-DRC-002", "DV-DRC-003"]\n'
         '[HW-RTL-B-001]\nboard = "BD-B"\ntests = ["DV-RTL-001"]\n[HW-RTL-C-001]\nboard = "BD-B"\ntests = ["DV-RTL-002"]\n'
     )
 
@@ -78,7 +78,7 @@ def test_an_own_board_is_made_from_another_one(folders):
         return result_folders.board_of_job(config.PipelineConfig("job", folders, None, None, [], [], [], [], script="", variables={"TEST_ID": tests}), [])
 
     assert folder("DV-DRC-001") == "BD-A/hw/HW-PCB-A-001"
-    assert folder("DV-DRC-001,DV-DRC-002,DV-DRC-003") == "BD-A-Custom/hw/HW-PCB-A-CUSTOM-001"
+    assert folder("DV-DRC-001,DV-DRC-002,DV-DRC-003") == "BD-A_Custom/hw/HW-PCB-A-CUSTOM-001"
     assert folder("DV-RTL-001,DV-RTL-002") == "BD-B/hw/several-hw" and folder("DV-*") == "NoBoard/hw/several-hw"
 
 

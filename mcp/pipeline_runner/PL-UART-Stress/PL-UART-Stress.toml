@@ -1,3 +1,0 @@
-# Settings of the pipeline "PL-UART-Stress". Its steps are in PL-UART-Stress.sh.
-device = "BD-Sim-1"
-firmware = "hello.elf"

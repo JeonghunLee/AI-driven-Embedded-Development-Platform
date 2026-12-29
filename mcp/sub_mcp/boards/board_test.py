@@ -1,6 +1,6 @@
 """lnxdev-cli run CT-UART-001: run one test of mcp/pytest or a group, once or repeatedly. It is a single job, not a pipeline.
 
-Several steps one after another, such as build, flash, and test, are a pipeline: lnxdev-cli run PL-hello.
+Several steps one after another, such as build, flash, and test, are a pipeline: lnxdev-cli run PL-Sim_1-CI-CD-CT-MULTI-Hello-001.
 """
 
 import argparse

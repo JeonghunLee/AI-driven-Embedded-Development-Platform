@@ -106,6 +106,7 @@ The source is in `mcp/`, with `main_mcp/` for the Main MCP, `pipeline_runner/` f
 | **`main_mcp/`** | **`server.py`** | Defines the MCP tools, and locks devices for delegated work |
 | | `board_channels.py` | The channels of each board with its instruments, and whether a `CT_ID` fits a `BOARD_ID` |
 | | `config.py` | Reads `target_boards.toml` and `server.toml` again for every call |
+| | `former_names.py` | The names of the pipelines until v0.26.0, so that commands, issues, and older results still find them |
 | | **`main_mcp.py`** | The service that always runs: who uses which device and pipeline |
 | | `locks.py` | Connects a process with the Main MCP and keeps its device locks |
 | | `request_queue.py` | Passes the jobs to the process of a Sub MCP and the answers back; starts the process again |

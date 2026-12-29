@@ -586,7 +586,7 @@ flowchart LR
     subgraph WHERE["WHERE"]
         B["BOARD_ID <br/> with its HW_ID"]
     end
-    R["RUN_ID <br/> 20260115-100000-PL-ESP32 <br/> new with each start"]
+    R["RUN_ID <br/> 20260115-100000-PL-ESP32-CI-CD-CT-MULTI-Debug-001 <br/> new with each start"]
     I & A --> R
     P & C & T --> R
     B --> R
@@ -622,9 +622,9 @@ A run **occupies its channels** from its start to its end. The time goes to the 
 
 | What you see | Why |
 |---|---|
-| **Three runs at the same time** | `PL-ESP32-Full`, `PL-Sim-Linux`, and `CT-DIGILENT-005` have **no channel and no build folder in common** |
+| **Three runs at the same time** | `PL-ESP32-CI-CD-CT-MULTI-Full-001`, `PL-Sim_Linux-CD-CT-UART-Boot-001`, and `CT-DIGILENT-005` have **no channel and no build folder in common** |
 | **Two functions at the same time** | `CT-DIGILENT-005` makes a signal with the wave generator, and measures it with the oscilloscope. They are two channels of **one instrument**, `IF-EQ-WAVE-DIGILENT-1` and `IF-EQ-SCOPE-DIGILENT-1`, and one job has the whole instrument: see above |
-| **`PL-ESP32-Check` waits** | It needs `IF-TA-UART-ESP32` and `IF-TA-JTAG-ESP32`, which `PL-ESP32-Full` uses. It has its `RUN_ID` already, and starts by itself when both are `idle` |
+| **`PL-ESP32-CT-MULTI-Check-001` waits** | It needs `IF-TA-UART-ESP32` and `IF-TA-JTAG-ESP32`, which `PL-ESP32-CI-CD-CT-MULTI-Full-001` uses. It has its `RUN_ID` already, and starts by itself when both are `idle` |
 | CI and CD are not in the lower part | They have no channel: the ID itself is reserved, with the source and the board. The board stays reserved for the whole run |
 
 !!! note "Planned: two runs share one Digilent"

@@ -28,6 +28,7 @@ from main_mcp.config import (
     CD_ID,
     CI_ID,
     FIXTURE_MODES,
+    NO_BOARD,
     TEST_JOB,
     IssuesConfig,
     PipelineConfig,
@@ -41,6 +42,8 @@ from main_mcp.config import (
     load_local_llm_config,
     load_pipeline,
     load_pipelines,
+    pipeline_of_today,
+    board_of_today,
     load_ci_cd,
     load_chosen_tests,
     load_design,
@@ -357,7 +360,7 @@ def select_pipeline(config: IssuesConfig, labels: set[str]) -> PipelineConfig:
         if special[0].startswith(HW_PREFIX):
             return load_design(special[0].removeprefix(HW_PREFIX))
         again = select_retest(config, special[0])
-        if board and board != again.board:
+        if board and board_of_today(board, [again.board]) != again.board:
             raise ToolError(f"The bug was found on {again.board}, so it is tested there again, and not on {board}. Remove the label {BOARD_PREFIX}<BOARD_ID>.")
         return again
     if ids := [label for label in labels if label.startswith((CI_PREFIX, CD_PREFIX, COMMIT_PREFIX))]:
@@ -368,10 +371,12 @@ def select_pipeline(config: IssuesConfig, labels: set[str]) -> PipelineConfig:
         return load_tests(tests[0], modes[0] if modes else "mock", board)
     if len(names) != 1:
         raise ToolError(f"The issue needs one label {TEST_PREFIX}<CT_ID> for a test, or {PIPELINE_PREFIX}<name> for a pipeline.")
-    pipelines, _ = load_pipelines()
-    if names[0] not in (*config.pipelines, *DESIGN_PIPELINES) or names[0] not in pipelines:
+    pipelines, wrong = load_pipelines()
+    name = pipeline_of_today(names[0], pipelines | wrong)  # an older issue
+    enabled = {pipeline_of_today(entry, pipelines | wrong) for entry in config.pipelines}
+    if name not in enabled | {*DESIGN_PIPELINES} or name not in pipelines:
         raise ToolError(f"The pipeline of this issue is not enabled for issues. {ENABLE}")
-    pipeline = select_test(load_pipeline(names[0]), None, modes[0] if modes else None)
+    pipeline = select_test(load_pipeline(name), None, modes[0] if modes else None)
     other = select_board(pipeline, board)
     if other.device != pipeline.device and uses_hardware(other) and not config.hil:  # the owner has enabled it only with its own board
         raise ToolError("Real boards are not enabled for issues on this server.")
@@ -401,7 +406,10 @@ def select_retest(config: IssuesConfig, label: str) -> PipelineConfig:
     except (ToolError, OSError, ValueError, KeyError, TypeError):
         name = TEST_JOB  # somebody has deleted the old job
     board = board_of_result(load_result_dir(), bug.run_id).partition("/")[0]  # the same board again, and never another one
+    board = board_of_today(board, load_config().devices)
     known = board in load_config().devices
+    if bug.mode == "hil" and not known and board != NO_BOARD:
+        raise ToolError(f"The bug was found on {board}, which is no longer in target_boards.toml.")
     if name == TEST_JOB:
         return load_chosen_tests(bug.test_ids, bug.mode, board if known else None)
     return select_pipeline(config, {f"{PIPELINE_PREFIX}{name}", *([f"{BOARD_PREFIX}{board}"] if known else [])})  # with the build: so the answer shows which one was tested

@@ -69,33 +69,33 @@ flowchart LR
 
 ### Boards in Use
 
-Every board `BD-<name>` in your settings is supported if it has UART, SSH, JTAG, or SWD, or if it is itself an instrument, as the ESP32-S3 below. `BD-ESP32` and `BD-ESP32-S3` are connected here. For others, such as `BD-Linux` and `BD-Bench`, there are [example settings](workspace-structure.md#example-settings), which are not tried with real hardware yet.
+Every board `BD-<name>` in your settings is supported if it has UART, SSH, JTAG, or SWD, or if it is itself an instrument, as the ESP32-S3 below. `BD-ESP32` and `BD-ESP32_S3` are connected here. For others, such as `BD-Linux` and `BD-Bench`, there are [example settings](workspace-structure.md#example-settings), which are not tried with real hardware yet.
 
 | Board | Real or virtual | What it does here | Connection |
 |---|---|---|---|
 | **ESP32** | Real | The board that is tested: `BD-ESP32` | USB-UART and USB-JTAG through an [FTDI adapter](test-framework/test-equipment.md#ftdi) |
-| **ESP32-S3** (DevKitC-1) | Real | The second board, `BD-ESP32-S3`. With the firmware [wifisniffer](https://github.com/JeonghunLee/wifisniffer), it also works as the [Wi-Fi sniffer](test-framework/test-equipment.md#wi-fi-sniffer) and listens to the ESP32 | USB-UART with [esptool](tools/esp32.md#an-esp32-s3-without-a-debug-probe), and its own USB port for the sniffer |
-| **ESP32**, imitated | Virtual | The same firmware without hardware: `BD-Sim-ESP32` | QEMU |
-| **ARM64 with Linux** | Virtual | Linux with a console and a network: [`BD-Sim-Linux`](tools/virtual-board.md#virtual-board-with-linux) | QEMU |
-| **Cortex-M3** | Virtual | A small example: `BD-Sim-1` | QEMU |
+| **ESP32-S3** (DevKitC-1) | Real | The second board, `BD-ESP32_S3`. With the firmware [wifisniffer](https://github.com/JeonghunLee/wifisniffer), it also works as the [Wi-Fi sniffer](test-framework/test-equipment.md#wi-fi-sniffer) and listens to the ESP32 | USB-UART with [esptool](tools/esp32.md#an-esp32-s3-without-a-debug-probe), and its own USB port for the sniffer |
+| **ESP32**, imitated | Virtual | The same firmware without hardware: `BD-Sim_ESP32` | QEMU |
+| **ARM64 with Linux** | Virtual | Linux with a console and a network: [`BD-Sim_Linux`](tools/virtual-board.md#virtual-board-with-linux) | QEMU |
+| **Cortex-M3** | Virtual | A small example: `BD-Sim_1` | QEMU |
 
 !!! info "The ESP32-S3 is a board and an instrument"
     It is a real board with its own firmware, and has a `BOARD_ID` as every board. Its firmware makes it the instrument `wifi-sniffer`, which belongs to it:
 
     ```toml
-    [target.BD-ESP32-S3]
+    [target.BD-ESP32_S3]
     description = "ESP32-S3-DevKitC-1 with the firmware wifisniffer"
     serial = "/dev/ttyUSB2"       # the left USB port
-    openocd = "BD-ESP32-S3.cfg"   # its own JTAG: the default, without the sniffer
+    openocd = "BD-ESP32_S3.cfg"   # its own JTAG: the default, without the sniffer
     equipments = ["test_equipments.cp210x.toml", "test_equipments.wifi_sniffer.toml"]
     ```
 
-    With `test_equipments.wifi_sniffer.toml`, the board changes, see `board_changes` in this file: the right USB port is the sniffer and no JTAG any more, `esptool` flashes through the left port, and only `CT-SNIFFER-*` fits this firmware. Take the file out of `equipments` for all other tests of the board. Until then, `PL-ESP32-S3` is refused **before** it flashes, so the sniffer is not deleted by mistake.
+    With `test_equipments.wifi_sniffer.toml`, the board changes, see `board_changes` in this file: the right USB port is the sniffer and no JTAG any more, `esptool` flashes through the left port, and only `CT-SNIFFER-*` fits this firmware. Take the file out of `equipments` for all other tests of the board. Until then, `PL-ESP32_S3-CI-CD-CT-MULTI-Full-001` is refused **before** it flashes, so the sniffer is not deleted by mistake.
 
     Both are **one hardware**: who locks the board also has the sniffer. In a test with `CT-SNIFFER-*` it **measures**, so the ESP32 is the **Target Board** of the result.
 
 !!! warning "Only one firmware at a time"
-    The test firmware of `PL-ESP32-S3` replaces the sniffer, and `CT-SNIFFER-*` then fails until the sniffer is written again. While the sniffer is in `equipments`, there is no JTAG, so no registers and no GDB.
+    The test firmware of `PL-ESP32_S3-CI-CD-CT-MULTI-Full-001` replaces the sniffer, and `CT-SNIFFER-*` then fails until the sniffer is written again. While the sniffer is in `equipments`, there is no JTAG, so no registers and no GDB.
 
     The right USB port sends the Wi-Fi frames of **all devices around it**, so never enter it as `serial`: they would get into a log. Use the left port, see [USB Ports](test-framework/test-equipment.md#usb-ports-of-the-esp32-s3).
 
@@ -113,7 +113,7 @@ config:
     curve: step
 ---
 flowchart LR
-    A1["1. AI AGENT <br/> run_pipeline <br/> PL-hello"]
+    A1["1. AI AGENT <br/> run_pipeline <br/> PL-Sim_1-CI-CD-CT-MULTI-Hello-001"]
     M1["2. MAIN MCP <br/> channels of the board <br/> phase: busy <br/> status: busy"]
     subgraph Run["PIPELINE RUNNER: no AI, no MCP in between"]
         CI["3. CI <br/> build"] --> CD["4. CD <br/> deploy, flash"] --> CT["5. CT <br/> UART, then <br/> SSH, GDB"]

@@ -187,7 +187,7 @@ A result goes to GitHub by itself only if one of these is true. Otherwise it sta
 
 ```bash
 lnxdev-cli publish                                  # which results are not on GitHub yet?
-lnxdev-cli publish 20260115-100000-PL-hello         # send this one
+lnxdev-cli publish 20260115-100000-PL-Sim_1-CI-CD-CT-MULTI-Hello-001         # send this one
 lnxdev-cli publish --latest 5                       # send the newest 5
 lnxdev-cli publish --choose                         # show them with numbers, and ask which ones to send
 ```

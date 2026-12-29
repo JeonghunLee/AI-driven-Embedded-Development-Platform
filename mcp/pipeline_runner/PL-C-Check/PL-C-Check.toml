@@ -1,4 +1,0 @@
-# Settings of the pipeline "PL-C-Check". Its steps are in PL-C-Check.sh.
-device = "NoBoard"
-directory = "{mcp}/pipeline_runner/PL-C-Check/src"
-timeout_seconds = 300

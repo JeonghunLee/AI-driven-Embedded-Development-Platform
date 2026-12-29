@@ -9,7 +9,7 @@ body:
       value: |
         **HW = Hardware design, BD = Board, DV = Design Verification.** An `HW_ID` is one version of a design, a PCB or the logic of an FPGA. It belongs to a `BOARD_ID`, the whole board. Each check of a design is a `DV_ID`.
 
-        **An issue of the owner of this repository starts by itself.** All others wait until a maintainer has read them and adds the label `test:start`. Then the server runs **all checks of this design**, a PCB or the logic of an FPGA, and answers here with a link to the result, its pictures, and its logs. For all steps from the circuit diagram to the files for the factory, use the PL Request with `PL-PCB-Check`.
+        **An issue of the owner of this repository starts by itself.** All others wait until a maintainer has read them and adds the label `test:start`. Then the server runs **all checks of this design**, a PCB or the logic of an FPGA, and answers here with a link to the result, its pictures, and its logs. For all steps from the circuit diagram to the files for the factory, use the PL Request with `PL-Filter-DV-MULTI-Design-001`.
 
         The checks read the files of the design in this repository. For a test of a **real board**, use the CT Request.
 
@@ -39,9 +39,9 @@ body:
       description: The board, and the version of the design in it. All DV_IDs of this design run.
       options:
         - BD-AM62A7, HW-PCB-AM62A7-001
-        - BD-AM62A7-Custom, HW-PCB-AM62A7-CUSTOM-001
-        - BD-ESP32-S3, HW-PCB-ESP32S3-001
-        - BD-ESP32-S3-Custom, HW-PCB-ESP32S3-CUSTOM-001
+        - BD-AM62A7_Custom, HW-PCB-AM62A7-CUSTOM-001
+        - BD-ESP32_S3, HW-PCB-ESP32S3-001
+        - BD-ESP32_S3_Custom, HW-PCB-ESP32S3-CUSTOM-001
         - BD-FPGA, HW-RTL-FIFO-001
         - BD-FPGA, HW-RTL-PWM-001
         - BD-Filter, HW-PCB-FILTER-001
@@ -84,9 +84,9 @@ body:
         | BOARD_ID | HW_ID | Kind | What it is | Checks |
         | --- | --- | --- | --- | --- |
         | BD-AM62A7 | HW-PCB-AM62A7-001 | PCB | EVM SK-AM62A-LP of TI for the AM62A7, as TI publishes it: the start of an own design | `DV-DRC-006`, `008`, `DV-ERC-002`, `DV-SIM-010`, `011` |
-        | BD-AM62A7-Custom | HW-PCB-AM62A7-CUSTOM-001 | PCB | Custom board of our own, made from the EVM of TI for the AM62A7 | `DV-DRC-007`, `009` to `011` |
-        | BD-ESP32-S3 | HW-PCB-ESP32S3-001 | PCB | EVM ESP32-S3-DevKitC-1 v1.1 of Espressif, as Espressif publishes it: the start of an own design | `DV-DRC-012` |
-        | BD-ESP32-S3-Custom | HW-PCB-ESP32S3-CUSTOM-001 | PCB | Custom board of our own with an ESP32-S3, made from the EVM of Espressif | `DV-DRC-013`, `014`, `DV-ERC-003`, `DV-SIM-012` |
+        | BD-AM62A7_Custom | HW-PCB-AM62A7-CUSTOM-001 | PCB | Custom board of our own, made from the EVM of TI for the AM62A7 | `DV-DRC-007`, `009` to `011` |
+        | BD-ESP32_S3 | HW-PCB-ESP32S3-001 | PCB | EVM ESP32-S3-DevKitC-1 v1.1 of Espressif, as Espressif publishes it: the start of an own design | `DV-DRC-012` |
+        | BD-ESP32_S3_Custom | HW-PCB-ESP32S3-CUSTOM-001 | PCB | Custom board of our own with an ESP32-S3, made from the EVM of Espressif | `DV-DRC-013`, `014`, `DV-ERC-003`, `DV-SIM-012` |
         | BD-FPGA | HW-RTL-FIFO-001 | FPGA | FIFO between an FT2232H and an FPGA, in mcp/pytest/test_tools/fpga/fifo_link.v | `DV-RTL-002` to `005` |
         | BD-FPGA | HW-RTL-PWM-001 | FPGA | PWM in an FPGA, the small example in mcp/pytest/test_tools/fpga/pwm.v | `DV-RTL-001` |
         | BD-Filter | HW-PCB-FILTER-001 | PCB | Low-pass filter, the small example in mcp/pytest/test_tools/pcb/filter | `DV-DRC-001` to `005`, `DV-ERC-001`, `DV-SIM-001`, `003`, `004` |

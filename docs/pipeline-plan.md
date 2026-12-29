@@ -91,7 +91,7 @@ Most of the work of an AI agent is a pipeline: a ready one, or one that the agen
 | Runs | All steps in one go, directly with the Linux native tools | One tool of a Sub MCP |
 | Between two steps | Nothing: no Sub MCP, no language model | The agent reads the result and decides |
 | Result | One report at the end; progress in between | The answer of the tool |
-| Example | `PL-hello` 100 times during the night | Read one register after a crash |
+| Example | `PL-Sim_1-CI-CD-CT-MULTI-Hello-001` 100 times during the night | Read one register after a crash |
 
 | Rule | Detail |
 |---|---|
@@ -136,7 +136,7 @@ Most of the work of an AI agent is a pipeline: a ready one, or one that the agen
 
 ### Mock and HIL
 
-The same steps run on a virtual board in QEMU (**Mock**) and on a real board (**HIL**). Each board has its own pipeline, such as `PL-Sim-ESP32` and `PL-ESP32`: `device` in its settings decides which one it is.
+The same steps run on a virtual board in QEMU (**Mock**) and on a real board (**HIL**). Each board has its own pipeline, such as `PL-Sim_ESP32-CI-CD-CT-MULTI-Debug-001` and `PL-ESP32-CI-CD-CT-MULTI-Debug-001`: `device` in its settings decides which one it is.
 
 | Step | Mock | HIL |
 |---|---|---|

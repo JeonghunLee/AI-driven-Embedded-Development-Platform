@@ -59,7 +59,7 @@ def test_a_cable_is_reported_once_and_when_it_is_back():
     assert texts(monitor) == [("Target Board MCP Board-X", "works again")]
 
 
-@pytest.mark.parametrize("name", ["pipeline/PL-hello in /project", "test/CT-UART-001 in /project", "CI/CI-HELLO-001 in /project", "CD/CD-HELLO-001 in /project"])
+@pytest.mark.parametrize("name", ["pipeline/PL-Sim_1-CI-CD-CT-MULTI-Hello-001 in /project", "test/CT-UART-001 in /project", "CI/CI-HELLO-001 in /project", "CD/CD-HELLO-001 in /project"])
 def test_a_run_without_progress(monkeypatch, name):
     estimate = TimeEstimate(5, 80.0, 100.0, "", "")
     monkeypatch.setattr(monitor_mcp, "run_estimate", lambda claim: estimate)

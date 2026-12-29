@@ -1,0 +1,4 @@
+# Settings of the pipeline "PL-NoBoard-CT-MULTI-Network-001". Its steps are in PL-NoBoard-CT-MULTI-Network-001.sh.
+device = "NoBoard"
+directory = "{mcp}/pytest"
+timeout_seconds = 300
