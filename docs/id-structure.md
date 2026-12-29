@@ -144,7 +144,7 @@ flowchart TB
     subgraph ON[" "]
         B["BOARD_ID, BD- <br/> the whole board"]
         H["HW_ID, HW- <br/> one design in it"]
-        D["DV_ID, DV- <br/> check of this design <br/> DV-ERC- circuit diagram <br/> DV-DRC- layout <br/> DV-SIM- simulation <br/> DV-RTL- FPGA logic"]
+        D["DV_ID, DV- <br/> check of this design <div style='text-align:left'>1. DV-ERC- circuit diagram <br/> 2. DV-DRC- layout <br/> 3. DV-SIM- simulation <br/> 4. DV-RTL- FPGA logic</div>"]
         B --> H --> D
     end
     R ==> CI
