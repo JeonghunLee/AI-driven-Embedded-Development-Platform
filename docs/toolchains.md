@@ -147,15 +147,13 @@ flowchart LR
 
 | Question | Answer |
 |---|---|
-| When is it used? | When the folder of the project has a `Dockerfile`. Without it, the project is built as today, with `target_tools/<PROJECT>.toml` |
-| Where does the image come from? | From [Docker Hub](https://hub.docker.com/), when it has one for exactly this `Dockerfile`. Otherwise the server makes it |
-| Who puts it on Docker Hub? | One server or GitHub Actions, after a build with it has passed. Then every other server only downloads it |
-| What is its name? | `<account>/lnxdev-<PROJECT>:<version>`. A version is never changed: a new `Dockerfile` gets the next one, so an old build can be repeated |
-| What must not be there? | Your source, passwords, keys, and SDKs whose license does not allow it: a public image can be downloaded by everybody |
-| What does the container see? | Only the folder of the project. No board, no instrument, and no settings of the server |
-| Why not the board as well? | A USB device that is reset or connected again gets lost in a container, and the Main MCP must give each board to only one job |
-| Is it in Git? | Yes: a `Dockerfile` is small, unlike a compiler in `target_tools/`. It never contains passwords or keys |
-| Docker or Podman? | One that works without `sudo`: who may use the normal Docker has all rights on the server |
+| When is it used? | When the project has a `Dockerfile` here. Without it, the build is as today, with `target_tools/<PROJECT>.toml` |
+| Where does the image come from? | From [Docker Hub](https://hub.docker.com/), as `<account>/lnxdev-<PROJECT>:<version>`. If it is not there yet, the server makes it from the `Dockerfile` |
+| What does the container see? | Only the folder of the project. Boards and instruments stay with the server, because a USB device gets lost in a container after a reset |
+| What must not be in it? | Source, passwords, keys, and SDKs whose license does not allow it: everybody can download a public image |
+
+!!! danger "Docker means all rights"
+    Who may use Docker has all rights on the server. Add only accounts that you trust to the group `docker`.
 
 !!! success "Next"
     Choose where the firmware runs: [Target Boards](target-boards.md), [Virtual Board (QEMU)](tools/virtual-board.md), or [ESP32 (ESP-IDF)](tools/esp32.md).
