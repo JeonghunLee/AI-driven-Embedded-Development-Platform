@@ -117,7 +117,7 @@ Each target has its own firmware or application, so each one is a project of its
 #### Server to GitHub
 
 !!! info "An option, not needed"
-    Only if the **server itself** pushes the source of your board, for example when the local LLM commits at night. Results and issues use the [token](github-docker-setup.md#github-token), and you can push from your PC.
+    For the Git of your **target project**. Only if the **server itself** pushes it, for example when the local LLM commits at night. Results and issues use the [token](github-docker-setup.md#github-token), and you can push from your PC.
 
 ??? note "Option 1: an own key of the server"
     It works without you, and reaches only this one repository.

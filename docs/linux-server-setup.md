@@ -50,7 +50,7 @@ flowchart LR
     |---|---|
     | **1. Open this repository** | **File → Open Folder**, the folder of the clone. The bottom left must **not** say `SSH: dev-server` |
     | **2. Open the list** | **Terminal → Run Task** |
-    | **3. Select the task** | `Setup-1: Copy SSH Key`, later `Setup-2: Install on Server` |
+    | **3. Select the task** | `Setup-2: Install on Server`. Before it, only if the server still asks for a password: `Setup-1: Copy SSH Key` |
     | **4. Type the server** | In the field at the top, such as `dev-server` |
     | **5. Answer in the terminal below** | The password of the server, and which tools to install |
 
@@ -88,7 +88,7 @@ Run the Host Tasks in this order:
 
 | Order | Host Task | What it does | It asks for |
 |---|---|---|---|
-| **1** | `Setup-1: Copy SSH Key` | Lets your PC log in to the server without a password | The server, and its password once |
+| **1**, option | `Setup-1: Copy SSH Key` | **Only if `ssh dev-server` still asks for a password.** Lets your PC, and with it the AI agent, log in to the server | The server, and its password once |
 | **2** | **`Setup-2: Install on Server`** | Installs the server and the [workspace](environment-verification.md), and starts the Main MCP. Then it **installs the missing tools** | The server, [which tools](tool-installation.md#a-way-of-its-own), and the password of the server for packages |
 | **3** | No task: [connect an agent](ai-agent-setup.md#connect-an-agent) in a terminal | Registers `lnxdev` with Claude Code or Codex | - |
 
@@ -100,7 +100,11 @@ Run the Host Tasks in this order:
 | WSL on this PC | `user@127.0.0.1`. On Windows, the tasks also take the Wi-Fi or LAN address of your PC, and use `127.0.0.1` instead |
 | Has a name in `~/.ssh/config` | The name, such as [`dev-server`](#the-name-dev-server) |
 
-If `Setup-1` does not ask for a password, your key is already on the server.
+!!! info "Two SSH keys, both an option"
+    | Task | From → to | What for | Needed only if |
+    |---|---|---|---|
+    | `Setup-1: Copy SSH Key` | Your PC → the server | Log in to the server: the AI agent and VS Code. **Not for Git** | The server still asks for a password |
+    | `Setup Option: GitHub SSH Key` | The server → GitHub | **The Git of your target project**, in `target_projects/<name>/` | The server itself pushes it to GitHub |
 
 !!! info "The server is a Linux server"
     The installation goes only through SSH, to a Linux computer with Ubuntu. For a trial without one, Ubuntu in WSL also works if it has an [SSH server](#ssh-server), and is installed in the same way. WSL has limits that a real server does not have, for example with USB: **read the [limits of WSL](why-linux.md#limits-of-wsl) first**.
@@ -111,7 +115,7 @@ Nobody needs these three for the installation. Each one is only for a special ca
 
 | Task | Only if | Run it in |
 |---|---|---|
-| `Setup Option: GitHub SSH Key` | The server itself pushes the source of your board to GitHub, see [Server to GitHub](workspace-structure.md#server-to-github) | Window on the server |
+| `Setup Option: GitHub SSH Key` | **For the Git of your target project**: the server itself pushes `target_projects/<name>/` to GitHub, see [Server to GitHub](workspace-structure.md#server-to-github) | Window on the server |
 | `Setup: Attach USB to WSL` | The server is WSL on this PC. After each restart it gives [your USB devices](why-linux.md#commands-that-only-wsl-needs) to WSL | Window on your PC, Windows |
 | `Setup: Install venv on this` | You change the source of this server. It creates `.venv` and runs the tests; it does **not** install the server. On Windows it only creates `.venv`, for the documents | Linux, WSL, or Windows |
 

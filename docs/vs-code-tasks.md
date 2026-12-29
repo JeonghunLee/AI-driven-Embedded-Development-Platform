@@ -13,12 +13,12 @@ A **VS Code Task** is a command that you start from a menu instead of typing it:
 | **Open in VS Code** | This repository | `~/workspace` on the server, with **Remote-SSH: Connect to Host** |
 | **Bottom left of the window** | No server name | `SSH: dev-server` |
 | **File with the tasks** | `.vscode/tasks.json` of this repository | `~/workspace/.vscode/tasks.json`; the installation writes it from `scripts/server_tasks.json` |
-| **`Setup-1`** | `Setup-1: Copy SSH Key` | `Setup-1: Checklist` |
+| **`Setup-1`** | `Setup-1: Copy SSH Key`, an option | `Setup-1: Checklist` |
 | **`Setup-2`** | `Setup-2: Install on Server` | `Setup-2: Install Missing Tools` |
 | Other tasks | `Test`, `Firmware`, `Mkdocs` | `CLI`, `Main MCP`, `Project`, `Results`, `Patch`, `Local LLM` |
 
 !!! danger "Two files, and the same numbers"
-    `Setup-1` and `Setup-2` are in both windows, and mean something else in each. Do both on the **Host** first: only then the **Server** has its window and its tasks. In the menu entry **Connect to Host**, VS Code means the server, not your PC.
+    `Setup-1` and `Setup-2` are in both windows, and mean something else in each. Do those of the **Host** first: only then the **Server** has its window and its tasks. In the menu entry **Connect to Host**, VS Code means the server, not your PC.
 
 **You need the window on the server only sometimes.** The AI agent runs on your PC, and sends its commands to the server through SSH by itself:
 

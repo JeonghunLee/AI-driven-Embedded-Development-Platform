@@ -51,7 +51,7 @@ flowchart LR
     | **Open in VS Code** | This repository | `~/workspace`, through SSH |
     | **Bottom left of the window** | No server name | `SSH: dev-server` |
     | **File with the tasks** | `.vscode/tasks.json` of this repository | `~/workspace/.vscode/tasks.json` |
-    | **Setup-1** | `Setup-1: Copy SSH Key` | **`Setup-1: Checklist`** |
+    | **Setup-1** | `Setup-1: Copy SSH Key`, an option | **`Setup-1: Checklist`** |
     | **Setup-2** | `Setup-2: Install on Server` | **`Setup-2: Install Missing Tools`** |
     | **When** | First: [Linux Server Setup](linux-server-setup.md#vs-code-host-tasks) | **This page** |
 
