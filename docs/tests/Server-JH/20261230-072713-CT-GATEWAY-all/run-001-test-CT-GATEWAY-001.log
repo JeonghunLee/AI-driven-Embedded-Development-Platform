@@ -1,0 +1,56 @@
+CT-GATEWAY-001, mock: PASS after 0.002 s, ended 2026-12-30 07:27:18
+What it checks: Forward USB data to the network and check every packet
+Board: NoBoard
+Interfaces: USB, Network
+Instruments: Digilent
+Fixture: FIXTURE-008
+
+--- Values ---
+message_count = 8
+bytes_forwarded = 64
+network_latency_ms = 1.25
+usb_bus_voltage = 5.0
+integrity_error = 0.0
+usb_transfers = 8
+network_packets = 8
+
+--- What happened, in seconds since the start of the test ---
+    0.001 s  MockUSBInterface.connect() (0.0 ms)
+    0.001 s  MockNetworkInterface.connect() (0.0 ms)
+    0.001 s  MockDigilentController.connect() (0.0 ms)
+    0.003 s  MockUSBInterface.write(8 bytes 'sensor=0') -> 8 (0.1 ms)
+    0.003 s  MockUSBInterface.read() -> 8 bytes 'sensor=0' (0.0 ms)
+    0.003 s  MockNetworkInterface.write(8 bytes 'sensor=0') -> 8 (0.0 ms)
+    0.003 s  MockNetworkInterface.read() -> 8 bytes 'sensor=0' (0.0 ms)
+    0.003 s  MockUSBInterface.write(8 bytes 'sensor=1') -> 8 (0.0 ms)
+    0.003 s  MockUSBInterface.read() -> 8 bytes 'sensor=1' (0.1 ms)
+    0.003 s  MockNetworkInterface.write(8 bytes 'sensor=1') -> 8 (0.0 ms)
+    0.003 s  MockNetworkInterface.read() -> 8 bytes 'sensor=1' (0.0 ms)
+    0.003 s  MockUSBInterface.write(8 bytes 'sensor=2') -> 8 (0.0 ms)
+    0.003 s  MockUSBInterface.read() -> 8 bytes 'sensor=2' (0.0 ms)
+    0.003 s  MockNetworkInterface.write(8 bytes 'sensor=2') -> 8 (0.1 ms)
+    0.003 s  MockNetworkInterface.read() -> 8 bytes 'sensor=2' (0.0 ms)
+    0.003 s  MockUSBInterface.write(8 bytes 'sensor=3') -> 8 (0.0 ms)
+    0.004 s  MockUSBInterface.read() -> 8 bytes 'sensor=3' (0.0 ms)
+    0.004 s  MockNetworkInterface.write(8 bytes 'sensor=3') -> 8 (0.0 ms)
+    0.004 s  MockNetworkInterface.read() -> 8 bytes 'sensor=3' (0.0 ms)
+    0.004 s  MockUSBInterface.write(8 bytes 'sensor=4') -> 8 (0.0 ms)
+    0.004 s  MockUSBInterface.read() -> 8 bytes 'sensor=4' (0.0 ms)
+    0.004 s  MockNetworkInterface.write(8 bytes 'sensor=4') -> 8 (0.0 ms)
+    0.004 s  MockNetworkInterface.read() -> 8 bytes 'sensor=4' (0.0 ms)
+    0.004 s  MockUSBInterface.write(8 bytes 'sensor=5') -> 8 (0.0 ms)
+    0.004 s  MockUSBInterface.read() -> 8 bytes 'sensor=5' (0.0 ms)
+    0.004 s  MockNetworkInterface.write(8 bytes 'sensor=5') -> 8 (0.0 ms)
+    0.004 s  MockNetworkInterface.read() -> 8 bytes 'sensor=5' (0.0 ms)
+    0.004 s  MockUSBInterface.write(8 bytes 'sensor=6') -> 8 (0.0 ms)
+    0.004 s  MockUSBInterface.read() -> 8 bytes 'sensor=6' (0.0 ms)
+    0.004 s  MockNetworkInterface.write(8 bytes 'sensor=6') -> 8 (0.0 ms)
+    0.004 s  MockNetworkInterface.read() -> 8 bytes 'sensor=6' (0.0 ms)
+    0.004 s  MockUSBInterface.write(8 bytes 'sensor=7') -> 8 (0.0 ms)
+    0.004 s  MockUSBInterface.read() -> 8 bytes 'sensor=7' (0.0 ms)
+    0.004 s  MockNetworkInterface.write(8 bytes 'sensor=7') -> 8 (0.0 ms)
+    0.004 s  MockNetworkInterface.read() -> 8 bytes 'sensor=7' (0.0 ms)
+    0.004 s  MockDigilentController.measure_usb() -> DigilentUSBMeasurement(bytes_transferred=8, packet_count=1, max_packet_size=64, bus_voltage=5) (0.2 ms)
+    0.005 s  MockDigilentController.disconnect() (0.0 ms)
+    0.005 s  MockNetworkInterface.disconnect() (0.0 ms)
+    0.005 s  MockUSBInterface.disconnect() (0.0 ms)
