@@ -1,0 +1,13 @@
+{
+  "run_id": "20261229-155253-PL-hello",
+  "server": "Server-JH",
+  "started": "2026-12-29T15:52:53+09:00",
+  "step": "deploy.flash",
+  "status": "passed",
+  "seconds": 0.1,
+  "values": {},
+  "tests": {},
+  "failure": "",
+  "issues": [],
+  "log": "run-001-deploy-flash.log"
+}

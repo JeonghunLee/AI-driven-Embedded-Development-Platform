@@ -1,0 +1,4 @@
+arm-none-eabi-as -g -o hello.o hello.s
+arm-none-eabi-ld -Ttext=0 -e reset -o hello.elf hello.o
+arm-none-eabi-as -g --defsym CRASH=1 -o crash.o hello.s
+arm-none-eabi-ld -Ttext=0 -e reset -o crash.elf crash.o
