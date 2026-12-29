@@ -1,0 +1,80 @@
+{
+  "run_id": "20261230-073352-CI-ESP32-002",
+  "server": "Server-JH",
+  "started": "2026-12-30T07:34:07+09:00",
+  "step": "build.CI-ESP32-002.build",
+  "status": "passed",
+  "seconds": 75.5,
+  "values": {},
+  "tests": {},
+  "failure": "",
+  "issues": [
+    {
+      "level": "error",
+      "line": 35,
+      "count": 1,
+      "text": "-- git rev-parse returned 'fatal: not a git repository (or any parent up to mount point ~/workspace/target_projects)"
+    },
+    {
+      "level": "error",
+      "line": 277,
+      "count": 1,
+      "text": "[111/1038] Building C object esp-idf/mbedtls/mbedtls/library/CMakeFiles/mbedx509.dir/error.c.obj"
+    },
+    {
+      "level": "error",
+      "line": 370,
+      "count": 1,
+      "text": "[204/1038] Building C object esp-idf/esp_system/CMakeFiles/__idf_esp_system.dir/panic.c.obj"
+    },
+    {
+      "level": "error",
+      "line": 563,
+      "count": 1,
+      "text": "[346/1038] Building C object esp-idf/esp_libc/CMakeFiles/__idf_esp_libc.dir/src/assert.c.obj"
+    },
+    {
+      "level": "error",
+      "line": 713,
+      "count": 1,
+      "text": "[89/143] Building C object esp-idf/micro-ecc/CMakeFiles/__idf_micro-ecc.dir/uECC_verify_antifault.c.obj"
+    },
+    {
+      "level": "error",
+      "line": 995,
+      "count": 1,
+      "text": "[629/1038] Building ASM object esp-idf/esp_gdbstub/CMakeFiles/__idf_esp_gdbstub.dir/src/port/xtensa/xt_debugexception.S.obj"
+    },
+    {
+      "level": "error",
+      "line": 1253,
+      "count": 1,
+      "text": "[887/1038] Building C object esp-idf/esp_driver_mcpwm/CMakeFiles/__idf_esp_driver_mcpwm.dir/src/mcpwm_fault.c.obj"
+    },
+    {
+      "level": "warning",
+      "line": 44,
+      "count": 2,
+      "text": "NOTE: /opt/esp/idf/components/bt/host/bluedroid/Kconfig.in:75: Choice symbol BT_ENC_KEY_SIZE_CTRL_STD (member of BT_ENC_KEY_SIZE_CTRL_ENABLED choice) is defined with a warning, which has no effect for choice symbols."
+    },
+    {
+      "level": "warning",
+      "line": 45,
+      "count": 2,
+      "text": "NOTE: /opt/esp/idf/components/bt/host/bluedroid/Kconfig.in:81: Choice symbol BT_ENC_KEY_SIZE_CTRL_VSC (member of BT_ENC_KEY_SIZE_CTRL_ENABLED choice) is defined with a warning, which has no effect for choice symbols."
+    },
+    {
+      "level": "warning",
+      "line": 46,
+      "count": 2,
+      "text": "NOTE: /opt/esp/idf/components/bt/host/bluedroid/Kconfig.in:88: Choice symbol BT_ENC_KEY_SIZE_CTRL_NONE (member of BT_ENC_KEY_SIZE_CTRL_ENABLED choice) is defined with a warning, which has no effect for choice symbols."
+    },
+    {
+      "level": "warning",
+      "line": 83,
+      "count": 5,
+      "text": "CMake Warning at /opt/esp/idf/tools/cmake/component_validation.cmake:106 (message):"
+    }
+  ],
+  "log": "run-001-build-CI-ESP32-002.build.log"
+}
