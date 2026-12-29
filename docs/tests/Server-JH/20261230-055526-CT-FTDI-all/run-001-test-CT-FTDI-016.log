@@ -1,0 +1,29 @@
+CT-FTDI-016, mock: PASS after 0.001 s, ended 2026-12-30 05:55:36
+What it checks: Send UART data from TXD to RXD at five baud rates
+Board: NoBoard
+Instruments: FT2232H
+
+--- Steps of the test ---
+PASS 9600 baud
+PASS 115200 baud
+PASS 460800 baud
+PASS 921600 baud
+PASS 3000000 baud
+
+--- Values ---
+bytes_per_rate = 256
+wiring = TXD to RXD of FT2232H B
+
+--- What happened, in seconds since the start of the test ---
+    0.001 s  MockFTDIController.connect() (0.0 ms)
+    0.002 s  MockFTDIController.uart_loopback('FT2232H B', 256 bytes 00 01 02 03 04 05 06 07 08 09 0a 0b 0c 0d 0e 0f..., 9600) -> 256 bytes 00 01 02 03 04 05 06 07 08 09 0a 0b 0c 0d 0e 0f... (0.1 ms)
+    0.002 s  step: PASS 9600 baud
+    0.002 s  MockFTDIController.uart_loopback('FT2232H B', 256 bytes 00 01 02 03 04 05 06 07 08 09 0a 0b 0c 0d 0e 0f..., 115200) -> 256 bytes 00 01 02 03 04 05 06 07 08 09 0a 0b 0c 0d 0e 0f... (0.0 ms)
+    0.002 s  step: PASS 115200 baud
+    0.002 s  MockFTDIController.uart_loopback('FT2232H B', 256 bytes 00 01 02 03 04 05 06 07 08 09 0a 0b 0c 0d 0e 0f..., 460800) -> 256 bytes 00 01 02 03 04 05 06 07 08 09 0a 0b 0c 0d 0e 0f... (0.0 ms)
+    0.002 s  step: PASS 460800 baud
+    0.002 s  MockFTDIController.uart_loopback('FT2232H B', 256 bytes 00 01 02 03 04 05 06 07 08 09 0a 0b 0c 0d 0e 0f..., 921600) -> 256 bytes 00 01 02 03 04 05 06 07 08 09 0a 0b 0c 0d 0e 0f... (0.0 ms)
+    0.002 s  step: PASS 921600 baud
+    0.002 s  MockFTDIController.uart_loopback('FT2232H B', 256 bytes 00 01 02 03 04 05 06 07 08 09 0a 0b 0c 0d 0e 0f..., 3000000) -> 256 bytes 00 01 02 03 04 05 06 07 08 09 0a 0b 0c 0d 0e 0f... (0.0 ms)
+    0.002 s  step: PASS 3000000 baud
+    0.008 s  MockFTDIController.disconnect() (0.0 ms)

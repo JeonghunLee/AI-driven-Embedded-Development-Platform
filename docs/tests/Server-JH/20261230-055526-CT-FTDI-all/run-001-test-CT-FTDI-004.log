@@ -1,0 +1,34 @@
+CT-FTDI-004, mock: PASS after 0.606 s, ended 2026-12-30 05:55:35
+What it checks: Loop back fixed and random bit patterns
+Board: NoBoard
+Instruments: FT2232H
+
+--- Steps of the test ---
+PASS Zeros
+PASS Ones
+PASS Alternating
+PASS Walking one
+PASS Random
+
+--- Values ---
+patterns = 5
+bit_errors = 0
+
+--- What happened, in seconds since the start of the test ---
+    0.001 s  MockFTDIController.connect() (0.0 ms)
+    0.002 s  MockFTDIController.loopback('FT2232H A', 1024 bytes 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00...) -> 1024 bytes 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00... (61.4 ms)
+    0.063 s  MockFTDIController.loopback('FT2232H B', 1024 bytes 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00...) -> 1024 bytes 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00... (59.5 ms)
+    0.123 s  step: PASS Zeros
+    0.123 s  MockFTDIController.loopback('FT2232H A', 1024 bytes ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff...) -> 1024 bytes ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff... (59.0 ms)
+    0.183 s  MockFTDIController.loopback('FT2232H B', 1024 bytes ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff...) -> 1024 bytes ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff... (63.8 ms)
+    0.247 s  step: PASS Ones
+    0.247 s  MockFTDIController.loopback('FT2232H A', 1024 bytes 55 aa 55 aa 55 aa 55 aa 55 aa 55 aa 55 aa 55 aa...) -> 1024 bytes 55 aa 55 aa 55 aa 55 aa 55 aa 55 aa 55 aa 55 aa... (60.0 ms)
+    0.308 s  MockFTDIController.loopback('FT2232H B', 1024 bytes 55 aa 55 aa 55 aa 55 aa 55 aa 55 aa 55 aa 55 aa...) -> 1024 bytes 55 aa 55 aa 55 aa 55 aa 55 aa 55 aa 55 aa 55 aa... (58.6 ms)
+    0.366 s  step: PASS Alternating
+    0.366 s  MockFTDIController.loopback('FT2232H A', 1024 bytes 01 02 04 08 10 20 40 80 01 02 04 08 10 20 40 80...) -> 1024 bytes 01 02 04 08 10 20 40 80 01 02 04 08 10 20 40 80... (61.5 ms)
+    0.428 s  MockFTDIController.loopback('FT2232H B', 1024 bytes 01 02 04 08 10 20 40 80 01 02 04 08 10 20 40 80...) -> 1024 bytes 01 02 04 08 10 20 40 80 01 02 04 08 10 20 40 80... (58.6 ms)
+    0.487 s  step: PASS Walking one
+    0.487 s  MockFTDIController.loopback('FT2232H A', 1024 bytes a0 0b 5d bf 63 e2 cb c6 20 ed 24 08 99 4b 44 f9...) -> 1024 bytes a0 0b 5d bf 63 e2 cb c6 20 ed 24 08 99 4b 44 f9... (60.8 ms)
+    0.548 s  MockFTDIController.loopback('FT2232H B', 1024 bytes a0 0b 5d bf 63 e2 cb c6 20 ed 24 08 99 4b 44 f9...) -> 1024 bytes a0 0b 5d bf 63 e2 cb c6 20 ed 24 08 99 4b 44 f9... (58.7 ms)
+    0.607 s  step: PASS Random
+    0.608 s  MockFTDIController.disconnect() (0.0 ms)
