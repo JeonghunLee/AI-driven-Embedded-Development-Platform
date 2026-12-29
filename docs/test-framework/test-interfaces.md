@@ -98,6 +98,7 @@ flowchart LR
     class UART,JTAG works
     class SPI,I2C,MDIO,GPIO,FIFO ready
     class CON,CPU,MEM,SENS,PHY,PIN,FPGA target
+    style PINS fill:#2f9e4411,stroke:#2f9e44,stroke-dasharray:5 5
 ```
 
 !!! info "How to read the picture"

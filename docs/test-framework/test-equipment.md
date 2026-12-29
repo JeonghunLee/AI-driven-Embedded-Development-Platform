@@ -696,13 +696,14 @@ flowchart LR
     FPGA <--> PARTS["Camera, ADC, DAC, <br/> memory, bus"]
 
     classDef entry fill:#1c7ed633,stroke:#1c7ed6,stroke-width:2px
-    classDef focus fill:#f08c0033,stroke:#f08c00,stroke-width:3px,font-weight:bold
+    classDef focus fill:#f08c0033,stroke:#f08c00,stroke-width:4px,font-weight:bold
     classDef mcp fill:#7048e833,stroke:#7048e8,stroke-width:2px
     classDef target fill:#e6498033,stroke:#e64980,stroke-width:2px
     class PC entry
     class RX,TX focus
     class FPGA mcp
     class PARTS target
+    style CHIP fill:#f08c0011,stroke:#f08c00,stroke-dasharray:5 5
 ```
 
 !!! info "Why a queue"

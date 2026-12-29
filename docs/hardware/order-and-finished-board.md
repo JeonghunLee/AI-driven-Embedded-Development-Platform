@@ -14,11 +14,16 @@
 
 ```mermaid
 flowchart LR
-    K["KiCad <br/> ERC, DRC"] --> E["Export <br/> Gerber, drill, parts"]
-    E --> C["CHECK <br/> DV tests"]
-    C -->|passed| Q["Price <br/> of the manufacturer"]
-    Q --> CART["Shopping cart"]
-    CART --> YOU["YOU <br/> check and pay"]
+    subgraph DESIGN["Your design"]
+        direction TB
+        K["KiCad <br/> ERC, DRC"] --> E["Export <br/> Gerber, drill, parts"] --> C["CHECK <br/> DV tests"]
+    end
+    subgraph SHOP["Manufacturer"]
+        direction TB
+        Q["Price"] --> CART["Shopping cart"]
+    end
+    DESIGN -->|passed| SHOP
+    SHOP --> YOU["YOU <br/> check and pay"]
     YOU --> ST["State of the production"]
 
     classDef entry fill:#1c7ed633,stroke:#1c7ed6,stroke-width:2px
@@ -29,6 +34,8 @@ flowchart LR
     class E,C,Q,CART mcp
     class YOU focus
     class ST result
+    style DESIGN fill:#1c7ed611,stroke:#1c7ed6,stroke-dasharray:5 5
+    style SHOP fill:#7048e811,stroke:#7048e8,stroke-dasharray:5 5
 ```
 
 !!! info "Terms"

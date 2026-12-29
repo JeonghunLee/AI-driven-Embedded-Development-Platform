@@ -236,10 +236,12 @@ flowchart LR
     A["lnxdev-cli model <br/> Ollama answers? <br/> Memory of the GPU?"] --> B["Largest model <br/> that fits"]
     B -->|"ollama pull"| C["lnxdev-cli model --try <br/> Right answers? <br/> How fast?"] --> D["Best model"]
 
-    classDef focus fill:#f08c0033,stroke:#f08c00,stroke-width:3px
+    classDef focus fill:#f08c0033,stroke:#f08c00,stroke-width:4px,font-weight:bold
     classDef result fill:#2f9e4433,stroke:#2f9e44,stroke-width:2px
-    class A,C focus
+    classDef entry fill:#1c7ed633,stroke:#1c7ed6,stroke-width:2px
+    class A entry
     class B,D result
+    class C focus
 ```
 
 !!! info "How to read the picture"

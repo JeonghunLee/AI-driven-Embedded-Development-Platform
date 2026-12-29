@@ -56,6 +56,31 @@ Content…
 - **Short titles:** one to four words, such as `## Install`, `### Permissions`.
 - **Too long?** Things of the same kind become tabs (`===`), details a closed box (`???`), and a topic of its own a new page.
 
+### Tabs instead of repeated headings
+
+If three or more headings have the same kind of content, such as one table for each kind of result, board, or tool, **use tabs**. The menu then has one entry instead of many, and the reader selects what is needed:
+
+```markdown
+## Results
+
+Select a kind of result:
+
+=== "Pipeline Results"
+
+    | Date | PIPELINE_ID | Latest |
+    |---|---|---|
+
+=== "CI/CD Results"
+
+    | Date | CI_ID or CD_ID | Latest |
+    |---|---|---|
+```
+
+- One sentence above says what to select. At most about seven tabs with short names, so that they fit in one row.
+- Do not use tabs for steps that the reader does one after another, or for a part that other pages link to: a tab has no link.
+
+### Names
+
 | Rule | Correct | Wrong |
 |---|---|---|
 | The menu on the left, the title, and the file have the same name, so that people know the page from its address. If that is not possible, the file has words of the title. Only `index.md` and the `Overview` of a group differ | `- Install Tools: install-tools.md` with `# Install Tools`; `ci.md` for `Continuous Integration (CI)` | `mcp-server.md` for `Setup Linux Server` |
@@ -196,12 +221,16 @@ Draw flows with Mermaid, not with `↓` text arrows. There are three types; choo
 | Shows | One flow, from start to result | How the functions of a system are grouped and connected |
 | Use for | The overview at the top of a page | System architecture, or several components with their own parts |
 | Direction | `flowchart LR` | `flowchart TD` |
-| Layout | Default, no header | ELK header, straight lines |
-| `subgraph` | No | One for each functional group |
+| Layout | Default, no header | ELK header: groups, and lines with round corners |
+| `subgraph` | From about seven nodes | One for each functional group |
 | Classes | `entry`, `result`, `focus` | The same three, `mcp`, `native`, `testing`, and `target` |
 | Example | `docs/tools/device-locks.md` | `architecture` section of `README.md` |
 
 The third type is the **area diagram**: one area of the functional diagram, drawn alone. It has the ELK header, the classes, and the colored groups of the functional diagram, but `flowchart LR` and at most about 15 nodes. Examples are in `docs/index.md` and `docs/tools/sub-mcp.md`.
+
+**A simple picture stays simple:** up to about six nodes, one short flow. **A complex one never becomes one long straight row:** put what belongs together into a `subgraph`, let the flow branch or turn, and use the ELK header, which draws the lines with round corners.
+
+**Every picture has colors, and one to three nodes that stand out** with `focus`. It must be readable in the light **and** the dark mode: look at both.
 
 Use the general diagram by default. Use the functional diagram only when the groups matter to the reader.
 

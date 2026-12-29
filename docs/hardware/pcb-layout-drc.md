@@ -123,18 +123,22 @@ The small examples show how a tool works. Whether its result is **right for a re
 
 ```mermaid
 flowchart LR
-    TI["HW-PCB-AM62A7-001 <br/> board of TI"] --> C["Circuit <br/> import, circuit"]
-    C --> L["Own layout <br/> own-board, parts, layout"]
-    L --> S["Signals <br/> tracks, signal"]
-    S --> F["Factory <br/> 12 layers, 4010 holes"]
-    F --> OWN["HW-PCB-AM62A7-CUSTOM-001 <br/> own board"]
+    TI["HW-PCB-AM62A7-001 <br/> board of TI"] --> WORK
+    subgraph WORK["Steps"]
+        direction TB
+        C["Circuit <br/> import, circuit"] --> L["Own layout <br/> own-board, parts, layout"]
+        L --> S["Signals <br/> tracks, signal"]
+        S --> F["Factory <br/> 12 layers, 4010 holes"]
+    end
+    WORK --> OWN["HW-PCB-AM62A7-CUSTOM-001 <br/> own board"]
 
     classDef entry fill:#1c7ed633,stroke:#1c7ed6,stroke-width:2px
-    classDef result fill:#2f9e4433,stroke:#2f9e44,stroke-width:2px
     classDef mcp fill:#7048e833,stroke:#7048e8,stroke-width:2px
+    classDef focus fill:#f08c0033,stroke:#f08c00,stroke-width:4px,font-weight:bold
     class TI entry
     class C,L,S,F mcp
-    class OWN result
+    class OWN focus
+    style WORK fill:#7048e811,stroke:#7048e8,stroke-dasharray:5 5
 ```
 
 !!! info "What the picture shows"
@@ -250,19 +254,23 @@ The same way with a small board: the **ESP32-S3-DevKitC-1** of Espressif, with 2
 
 ```mermaid
 flowchart LR
-    E["HW-PCB-ESP32S3-001 <br/> board of Espressif <br/> 48 places"] --> I["import <br/> pins and holes"]
-    I --> C["circuit <br/> rules of Espressif"]
-    C --> O["own-board <br/> 21 parts less"]
-    O --> R["reset <br/> after the supply"]
-    R --> F["factory <br/> DRC, files"]
-    F --> OWN["HW-PCB-ESP32S3-CUSTOM-001 <br/> own board"]
+    E["HW-PCB-ESP32S3-001 <br/> board of Espressif <br/> 48 places"] --> WORK
+    subgraph WORK["Steps"]
+        direction TB
+        I["import <br/> pins and holes"] --> C["circuit <br/> rules of Espressif"]
+        C --> O["own-board <br/> 21 parts less"]
+        O --> R["reset <br/> after the supply"]
+        R --> F["factory <br/> DRC, files"]
+    end
+    WORK --> OWN["HW-PCB-ESP32S3-CUSTOM-001 <br/> own board"]
 
     classDef entry fill:#1c7ed633,stroke:#1c7ed6,stroke-width:2px
-    classDef result fill:#2f9e4433,stroke:#2f9e44,stroke-width:2px
     classDef mcp fill:#7048e833,stroke:#7048e8,stroke-width:2px
+    classDef focus fill:#f08c0033,stroke:#f08c00,stroke-width:4px,font-weight:bold
     class E entry
     class I,C,O,R,F mcp
-    class OWN result
+    class OWN focus
+    style WORK fill:#7048e811,stroke:#7048e8,stroke-dasharray:5 5
 ```
 
 !!! info "What the picture shows"

@@ -21,6 +21,7 @@ WRONG_LETTERS = {  # what begins with PL- is a pipeline, and with BD- a board
     r"\[devices\.(?!BD-|<)[\w-]+|devices\.PL-|device = \"(?!BD-|<)|PL-[\w<>-]+\.cfg|<board>\.cfg|result/PL-": "BD- in the name of the board",
 }
 BOX_LINES = 12  # of a box that is always open
+ROW_NODES = 6  # of a picture in one straight row
 MENU_ENTRIES = 20  # headings of the levels 2 and 3 on one page
 MENU_NAMES = {"Pipeline": "Pipeline Runner", "Workspace": "Check Workspace", "Profiling": "Profilers", "Install and Connect": "Setup Linux Server"}  # or in small letters
 
@@ -174,6 +175,16 @@ def pictures_and_examples() -> list[str]:
                 tomllib.loads("\n".join(line.removeprefix(entry[1]) for line in entry[2].split("\n")))
             except tomllib.TOMLDecodeError as exc:
                 found.append(f"{name}:{page[:entry.start()].count(chr(10)) + 1}: the example is no TOML: {exc}")
+        for entry in re.finditer(r"^ *```mermaid\n(.*?)```", page, re.DOTALL | re.MULTILINE):
+            where, picture = f"{name}:{page[:entry.start()].count(chr(10)) + 1}", entry[1]
+            nodes = set(re.findall(r'\b(\w+)(?:\[|\(|\{)+"', picture))
+            starts = re.findall(r"\b(\w+)(?:[\[({]+\"[^\"]*\"[\])}]+)? *(?=[-=.<]+[->])", picture)
+            found += [f"{where}: the picture needs colors and an emphasis: classDef, and focus with stroke-width:4px"] if "classDef" not in picture or not re.search(r"stroke-width:[45]px", picture) else []
+            plain = [group for group in re.findall(r"^\s*subgraph (\w+)", picture, re.MULTILINE) if not re.search(rf"style (?:\w+,)*{group}\b|class (?:\w+,)*{group}\b", picture)]
+            found += [f"{where}: the group {', '.join(plain)} needs a style with a transparent fill"] if plain else []
+            ends = re.findall(r"[-=.]>(?:\|[^|]*\|)? *(\w+)", picture)
+            if len(nodes) > ROW_NODES and len(ends) == len(set(ends)) and "subgraph" not in picture and "&" not in picture and len(starts) == len(set(starts)) == len(nodes) - 1:
+                found.append(f"{where}: {len(nodes)} nodes in one straight row: group them with subgraph")
         for number, line in enumerate(page.split("\n"), 1):  # Material makes the text light in the dark mode, so it needs a transparent fill
             if re.match(r"\s*(classDef|style) ", line) and re.search(r"fill:#(?![0-9a-fA-F]{8}\b)|[ ,]color:", line):
                 found.append(f"{name}:{number}: the text of the picture is not readable in the dark mode: use a transparent fill such as #1c7ed633, and no color")
