@@ -325,7 +325,8 @@ A run **occupies its channels** from its start to its end. The time goes to the 
 
 | What you see | Why |
 |---|---|
-| **Three runs at the same time** | `PL-ESP32-Full`, `PL-Sim-Linux`, and `CT-DIGILENT-001` have **no channel in common** |
+| **Three runs at the same time** | `PL-ESP32-Full`, `PL-Sim-Linux`, and `CT-DIGILENT-005` have **no channel in common** |
+| **Two functions at the same time** | `CT-DIGILENT-005` makes a signal with the wave generator, and measures it with the oscilloscope. Both belong to **one channel**, `IF-EQ-USB-digilent`, so they are for one job: [Functions of an instrument](sub-mcp.md#status-channel-and-phase) |
 | **`PL-ESP32-Check` waits** | It needs `IF-TA-UART-ESP32` and `IF-TA-JTAG-ESP32`, which `PL-ESP32-Full` uses. It has its `RUN_ID` already, and starts by itself when both are `idle` |
 | `CI-ESP32-001` is used only for 8 s | Its phase follows the step. The board stays reserved for the whole run |
 

@@ -224,6 +224,21 @@ Each violet box is one Sub MCP with its own channels: green `idle`, pink `busy`,
 
 **One chip can have several channels.** The FT2232H of a board is one USB device, but its JTAG (A) and its UART (B) are two channels. A job always gets **all channels of its board together**, because JTAG stops the processor, and then the UART is silent. Channels of different boards and instruments are used in parallel.
 
+**One instrument can have several functions.** `IF-EQ-USB-digilent` is one channel, but the Analog Discovery 2 behind it is many instruments in one. They have their own parts in the device, so **one job can use them at the same time**:
+
+| Part of the Analog Discovery 2 | Functions that share it | At the same time with |
+|---|---|---|
+| **Analog in**, 2 inputs | Oscilloscope, voltmeter, spectrum | All other parts |
+| **Analog out**, 2 outputs | Wave generator | All other parts; network and impedance analyzer need it together with analog in |
+| **Digital in**, 16 pins | Logic analyzer | All other parts |
+| **Digital out**, the same 16 pins | Pattern generator | All other parts; SPI and I2C need it together with digital in |
+| **Supplies**, V+ and V- | Power supply | All other parts |
+
+| Who | Today |
+|---|---|
+| **One job, several functions** | **Works**: the [fixtures](../test-framework/fixtures.md) `FIXTURE-027` to `FIXTURE-032`, such as wave generator with oscilloscope, or oscilloscope with logic analyzer |
+| **Two jobs, one function each** | **No, the second one waits**: only one program can open the device |
+
 **Rules for the name of a channel.** Each part is explained in [Rules for the Name of a Channel](ids-in-the-mcp.md#rules-for-the-name-of-a-channel):
 
 | Channel | Name | Example |
@@ -254,7 +269,7 @@ A new kind of channel gets a rule of its own **in this table first**.
 
 ![Four runs above, and below them which run uses each channel over the time](../imgs/timing_channels.svg)
 
-Three of them have no channel in common, so they run at the same time. `PL-ESP32-Check` waits, because it needs the UART and the JTAG that `PL-ESP32-Full` uses. See [Four Runs at the Same Time](ids-in-the-mcp.md#four-runs-at-the-same-time).
+Three of them have no channel in common, so they run at the same time. `CT-DIGILENT-005` uses two functions of the Analog Discovery 2 at once: the wave generator and the oscilloscope. `PL-ESP32-Check` waits, because it needs the UART and the JTAG that `PL-ESP32-Full` uses. See [Four Runs at the Same Time](ids-in-the-mcp.md#four-runs-at-the-same-time).
 
 !!! danger "Missing channel: error before the start"
     A pipeline, a `CI_ID`, a `CD_ID`, and a test can have an **error** too, not only a Sub MCP. The Main MCP compares their channels with the reports of the Sub MCPs, and tells the error [before anything runs](main-mcp.md#errors-before-the-start).
