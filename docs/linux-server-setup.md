@@ -189,7 +189,7 @@ Then open **VS Code Remote (Linux server)**, a second window, with **Remote-SSH:
 |---|---|---|---|
 | **4** | **The Main MCP runs** | `CLI: Status` | `The Main MCP is running`, and `idle` for your boards |
 | **5** | A test works, without hardware | `CLI: Run` with `CT-UART-001` | `0 of 1 runs failed` |
-| **6** | A whole pipeline works | `CLI: Run` with `PL-hello` | `passed` for every step; needs the tools of the [Virtual Board](tools/virtual-board.md) |
+| **6** | A whole pipeline works | `CLI: Run` with `PL-Sim_1-CI-CD-CT-MULTI-Hello-001` | `passed` for every step; needs the tools of the [Virtual Board](tools/virtual-board.md) |
 | **7** | The agent is connected | No task: `claude mcp list` on your PC | `lnxdev` with `Connected` |
 
 | You see | Cause | What to do |
@@ -205,11 +205,11 @@ Then open **VS Code Remote (Linux server)**, a second window, with **Remote-SSH:
 | `error` for a board or an instrument | The cable or a program is missing; the `reason` is in the line below | Connect or install it, then `CLI: Status` again |
 | `lnxdev` is missing or not connected | The agent is not registered, or uses an old path | [Connect an Agent](ai-agent-setup.md#connect-an-agent) again, and start a new conversation |
 
-**What needs what:** a new installation has only the virtual board `BD-Sim-1`.
+**What needs what:** a new installation has only the virtual board `BD-Sim_1`.
 
 | You want to use | Also needed |
 |---|---|
-| `PL-hello`, and tests with `mock` | Only the tools of the [Virtual Board](tools/virtual-board.md) |
+| `PL-Sim_1-CI-CD-CT-MULTI-Hello-001`, and tests with `mock` | Only the tools of the [Virtual Board](tools/virtual-board.md) |
 | A real ESP32 | The [ESP32 tools](tools/esp32.md#tools), and the board in `target_boards.toml` |
 | Builds in Docker | Docker, see [Docker Images](github-docker-setup.md#docker-images) |
 | An instrument, such as the Analog Discovery 2 | Its programs, and its file `test_equipments.<name>.toml` |
@@ -263,7 +263,7 @@ The same installation in a terminal, without VS Code. You clone this repository 
         python3 scripts/install_server.py --local
         ```
 
-4. Describe your boards on the server in `~/workspace/mcp/configs/target_boards.toml`, see [Device Locks](tools/device-locks.md#register-devices). A virtual board and the pipeline `PL-hello` are already there. For an ESP32, a board with Linux, or a bench, start with the [example settings](workspace-structure.md#example-settings). For a server that had settings before, take its [saved settings](tests/all-servers.md#saved-settings).
+4. Describe your boards on the server in `~/workspace/mcp/configs/target_boards.toml`, see [Device Locks](tools/device-locks.md#register-devices). A virtual board and the pipeline `PL-Sim_1-CI-CD-CT-MULTI-Hello-001` are already there. For an ESP32, a board with Linux, or a bench, start with the [example settings](workspace-structure.md#example-settings). For a server that had settings before, take its [saved settings](tests/all-servers.md#saved-settings).
 
 | The script | On the server |
 |---|---|
@@ -304,7 +304,7 @@ mv ~/workspace ~/workspace_before   # on the server, while no test is running; t
 | 2 | Settings and tokens, see the table below | `lnxdev-cli config --check` |
 | 3 | `Remote Setup-2: Install Missing Tools` | The same list. `MISSING` is left only for programs that you do not need, such as `nsys` and `ncu` without an NVIDIA GPU |
 | 4 | [Docker](toolchains.md#build-in-docker): the images are still there, or come with the first build. Only `lnxdev-cli install host-tools` again, for the new folder | `lnxdev-cli docker` |
-| 5 | Tests, first one that builds: `PL-ESP32-Full` before `PL-ESP32-Crash` and `PL-ESP32-Profile`, which need its firmware | [Pipeline Results](tests/pipeline-results.md) |
+| 5 | Tests, first one that builds: `PL-ESP32-CI-CD-CT-MULTI-Full-001` before `PL-ESP32-CT-ESP32-Crash-001` and `PL-ESP32-CT-MULTI-Profile-001`, which need its firmware | [Pipeline Results](tests/pipeline-results.md) |
 
 !!! warning "Reload VS Code Remote (Linux server)"
     A window that was open before still looks at the old folder: its files are those of `~/workspace_before`, and the **Testing** view stays empty. Press ++f1++, and select **Developer: Reload Window**.

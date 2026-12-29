@@ -56,7 +56,7 @@ From the whole job down to one test:
 
 | Field | Type | Meaning |
 |---|---|---|
-| `run_id` | Text | The `RUN_ID`: start and name, such as `20260115-100000-PL-hello` |
+| `run_id` | Text | The `RUN_ID`: start and name, such as `20260115-100000-PL-Sim_1-CI-CD-CT-MULTI-Hello-001` |
 | `pipeline` | Text | The `PIPELINE_ID`, `CI_ID`, or `CD_ID`; `board-test` for tests alone, whose `CT_ID`s or `DV_ID`s are in `tests` |
 | `directory` | Text | Where the commands ran |
 | `device` | Text or `null` | The `BOARD_ID` in `target_boards.toml` |
@@ -203,7 +203,7 @@ The folder of a job has **only files**. The name of each file of a repetition is
 | `debug-` | GDB, and the reason of a crash | `run-001-debug-crash.log` |
 | `profiling-` | Output of a profiler | `run-001-profiling-speed.log` |
 | `source-` | [Which source was built](../code-modification/patch-management.md#source-in-a-build): commit, patches, and changes that are not committed. Never published | `run-001-source-CI-HELLO-001.json`, `run-001-source-CI-HELLO-001.diff` |
-| `<PIPELINE_ID>.sh`, without a repetition | The script of the pipeline as it was at the start | `PL-hello.sh` |
+| `<PIPELINE_ID>.sh`, without a repetition | The script of the pipeline as it was at the start | `PL-Sim_1-CI-CD-CT-MULTI-Hello-001.sh` |
 | `log-` | UART, Docker, kernel, and the script itself. **`log-uart.log` has the whole run**: also what the tests have read while they had the serial port, each below the name of its test | `run-001-log-uart.log`, `run-001-log-docker.log`, `run-001-log-dmesg.log`, `run-001-log-proc-sys.log`, `run-001-log-script.log` |
 
 ```bash

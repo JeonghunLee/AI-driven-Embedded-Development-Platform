@@ -1,3 +1,0 @@
-# Settings of the pipeline "PL-hello". Its steps are in PL-hello.sh.
-device = "BD-Sim-1"
-firmware = "hello.elf"

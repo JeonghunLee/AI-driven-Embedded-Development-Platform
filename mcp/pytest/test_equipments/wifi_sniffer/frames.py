@@ -15,7 +15,7 @@ MAGIC = 0xA5A5A5A5
 LONGEST = 4096
 HEADER = 24  # bytes of an 802.11 header with three addresses
 PCAP_802_11 = 105
-# The test "radio" of the firmware in mcp/pipeline_runner/PL-ESP32 sends with this made-up address, on this channel.
+# The test "radio" of the firmware in mcp/pipeline_runner/PL-ESP32-CI-CD-CT-MULTI-Debug-001 sends with this made-up address, on this channel.
 BOARD = bytes.fromhex("020000000001")
 CHANNEL = 1
 KINDS = ("management", "control", "data", "extension")

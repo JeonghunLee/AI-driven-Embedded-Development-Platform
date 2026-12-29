@@ -126,7 +126,7 @@ If the board shows `login:`, write its password into a file on the server that o
     It is never written into `target_boards.toml`, a log, a result, or the saved settings, and an AI agent does not see it. A file that other accounts can read is refused. A login that fails is not tried again by itself, so that the account does not get locked.
 
 !!! tip "Try it without a board"
-    [`BD-Sim-Linux`](tools/virtual-board.md#virtual-board-with-linux) is a virtual ARM64 board whose Linux answers on the console.
+    [`BD-Sim_Linux`](tools/virtual-board.md#virtual-board-with-linux) is a virtual ARM64 board whose Linux answers on the console.
 
 ### dmesg
 

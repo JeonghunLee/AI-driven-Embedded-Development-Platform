@@ -39,7 +39,7 @@ from main_mcp.board_channels import NO_BOARD, check_test, need_of
 from main_mcp.config import has_connection, is_board
 from pipeline_runner.results import redact
 from sub_mcp.boards.known_tests import DESIGN_PIPELINES, read_tests
-from main_mcp.config import LINUX
+from main_mcp.config import LINUX, pipeline_of_today
 from sub_mcp.boards.qemu import ESP32
 from sub_mcp.equipment.usb import digilent_error, usb_error
 from sub_mcp.local_llm.models import check_file, gpu_memory_gb, nvidia_driver
@@ -183,7 +183,7 @@ def read_settings(entries: dict[str, DeviceEntry]) -> list[list[str]]:
         issues = load_issues_config()
         add("Tests From GitHub Issues",
             ("hil", issues.hil, "Whether an issue can start tests with real hardware"),
-            ("pipelines", issues.pipelines, "The only pipelines that an issue can start, besides PL-PCB-Check, PL-PCB-AM62A7, PL-PCB-ESP32S3, and PL-FPGA-Check, which only read files"),
+            ("pipelines", issues.pipelines, "The only pipelines that an issue can start, besides PL-Filter-DV-MULTI-Design-001, PL-AM62A7_Custom-DV-MULTI-Design-001, PL-ESP32_S3_Custom-DV-MULTI-Design-001, and PL-FPGA-DV-RTL-Logic-001, which only read files"),
             ("repeat", issues.repeat, "Number of runs, if the issue does not say it"),
             ("most_repeats", issues.most_repeats, "The highest number of runs that an issue can ask for"),
             ("publish_details", issues.publish_details, "Whether error lines are written into the issue"))  # fmt: skip
@@ -357,7 +357,7 @@ def pipeline_rows(entries: dict[str, DeviceEntry], states: dict[str, str], progr
     except ToolError:
         return []
     try:
-        issues = [*load_issues_config().pipelines, *DESIGN_PIPELINES]
+        issues = [*(pipeline_of_today(name, good | bad) for name in load_issues_config().pipelines), *DESIGN_PIPELINES]
     except ToolError:
         issues = []
     missing = {row[1] for row in programs if row[3] != INSTALLED}

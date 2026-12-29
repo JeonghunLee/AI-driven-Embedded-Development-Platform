@@ -7,7 +7,7 @@
             "id": "id",
             "type": "promptString",
             "description": "ID: PL-, CI-, CD-, CT-, or DV-, see CLI: List",
-            "default": "PL-hello"
+            "default": "PL-Sim_1-CI-CD-CT-MULTI-Hello-001"
         },
         {
             "id": "test",

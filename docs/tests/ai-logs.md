@@ -4,7 +4,7 @@
 
 !!! abstract "AI Logs"
     What each AI **was asked**, and what it **answered**: every request to the Local LLM, and what Codex has analyzed.
-    [Execution Results](index.md) · [Local LLM MCP](../tools/local-llm.md) · [Roles of the AI Agents](../ai-agent-setup.md#roles)
+    [Execution Results](index.md) · [Local LLM MCP](../tools/local-llm.md) · [Roles of the AI Agents](../ai-agent-setup.md#roles-of-the-ai-agents)
 
 Each **Log** has the prompt and the answer, up to 1000 lines. The server has all of it. The newest request is the first one.
 

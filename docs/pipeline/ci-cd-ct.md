@@ -71,7 +71,7 @@ Each check is one step:
 | **Is memory used rightly?** | `step memory --with memcheck build/test_ring` | Leaks, and access outside the memory |
 | **Do threads disturb each other?** | `step threads --with helgrind build/test_ring` | Data that is used without a lock |
 
-Ready examples: `PL-Firmware-Size`, and `PL-C-Check` with all of them, see [Pipeline Runner](../tools/pipeline-runner.md#configure).
+Ready examples: `PL-NoBoard-CI-Size-001`, and `PL-NoBoard-CI-CT-MULTI-Check-001` with all of them, see [Pipeline Runner](../tools/pipeline-runner.md#configure).
 
 ### Define a CI_ID
 
@@ -223,9 +223,9 @@ A `CD_ID` names a board and the `CI_ID` whose build it gets. These are ready:
 | CD_ID | What it does | Build of | Board |
 |---|---|---|---|
 | `CD-ESP32-001` | Firmware onto the real ESP32, through JTAG | CI-ESP32-001 | **BD-ESP32** (real) |
-| `CD-ESP32-002` | Firmware onto the virtual ESP32 | CI-ESP32-002 | BD-Sim-ESP32 (virtual) |
-| `CD-ESP32S3-001` | Firmware onto the real ESP32-S3, through USB-JTAG | CI-ESP32S3-001 | **BD-ESP32-S3** (real) |
-| `CD-HELLO-001` | Example firmware onto the virtual board | CI-HELLO-001 | BD-Sim-1 (virtual) |
+| `CD-ESP32-002` | Firmware onto the virtual ESP32 | CI-ESP32-002 | **BD-Sim_ESP32** (real) |
+| `CD-ESP32S3-001` | Firmware onto the real ESP32-S3, through USB-JTAG | CI-ESP32S3-001 | **BD-ESP32_S3** (real) |
+| `CD-HELLO-001` | Example firmware onto the virtual board | CI-HELLO-001 | **BD-Sim_1** (real) |
 
 <!-- /ids:CD_ID -->
 
@@ -235,7 +235,7 @@ They are in the same file as the `CI_ID`s, `mcp/pipeline_runner/ci_cd_ids.toml`:
 [CD-HELLO-001]
 description = "Example firmware onto the virtual board"
 build = "CI-HELLO-001"
-board = "BD-Sim-1"
+board = "BD-Sim_1"
 steps = ["boot --expect tick"]
 ```
 
@@ -372,14 +372,14 @@ Without hardware, or with it:
 |---|---|---|
 | **Tests** | The test itself, with imitated devices. After a CD onto the virtual ESP32: **your firmware** in QEMU | **The real board and instruments** |
 | **Needs** | Nothing | The devices, and the approval of the user |
-| **Order** | First | After `mock` has passed. `run_test` with `hil` does this by itself; a pipeline of a real board, such as `PL-ESP32-Full`, runs its tests with `hil` at once |
+| **Order** | First | After `mock` has passed. `run_test` with `hil` does this by itself; a pipeline of a real board, such as `PL-ESP32-CI-CD-CT-MULTI-Full-001`, runs its tests with `hil` at once |
 
 !!! warning "Passed with `mock` does not mean that the board works"
     With an imitated device, it only shows that the test is right. Every report tells `MOCK` and `HIL` apart.
 
 #### Find a Mistake of the Firmware Without a Board
 
-`PL-Sim-ESP32-Full` builds the firmware, starts it on the virtual ESP32, and lets the UART tests talk to it.
+`PL-Sim_ESP32-CI-CD-CT-UART-Full-001` builds the firmware, starts it on the virtual ESP32, and lets the UART tests talk to it.
 
 ```mermaid
 flowchart LR
@@ -407,7 +407,7 @@ flowchart LR
 
 | In mock mode, the UART is | When |
 |---|---|
-| **Your firmware on the virtual ESP32** | The pipeline has `device = "BD-Sim-ESP32"`, and the test is `CT-UART-002` or `CT-UART-003` |
+| **Your firmware on the virtual ESP32** | The pipeline has `device = "BD-Sim_ESP32"`, and the test is `CT-UART-002` or `CT-UART-003` |
 | An imitation in Python | In all other cases, also with `run_test` |
 
 !!! warning "What QEMU cannot show"

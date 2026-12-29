@@ -22,7 +22,7 @@ from typing import Any
 
 from mcp.server.mcpserver.exceptions import ToolError
 
-from main_mcp.config import DeviceEntry, CiId, PipelineConfig, PipelineStep, bus_bytes, find_ci, has_connection, load_config, load_pipelines, load_projects, load_result_dir
+from main_mcp.config import DeviceEntry, CiId, PipelineConfig, PipelineStep, board_of_today, bus_bytes, find_ci, has_connection, load_config, load_pipelines, load_projects, load_result_dir
 from main_mcp.channels import device_of
 from main_mcp.locks import DeviceBusy, Holder, LockManager, hardware_of, main_client, when_free
 from main_mcp.main_mcp import STOPS, shared
@@ -87,6 +87,8 @@ locks = LockManager(on_release=disconnect)
 def find_device(device: str) -> DeviceEntry:
     config = load_config()
     if device not in config.devices:
+        if (today := board_of_today(device, config.devices)) in config.devices:  # only named: a lock and its device must have the same name
+            raise ToolError(f"{device} is now {today}.")
         raise ToolError(f"Unknown device {device!r}. Use get_devices to list the devices.")
     return config.devices[device]
 

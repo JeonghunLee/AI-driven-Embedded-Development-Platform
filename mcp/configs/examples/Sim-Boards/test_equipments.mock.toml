@@ -1,4 +1,4 @@
-# Example "Sim-Boards": simulated instruments for BD-Sim-ESP32
+# Example "Sim-Boards": simulated instruments for BD-Sim_ESP32
 # Take it with: lnxdev-cli config --example Sim-Boards --write
 
 [equipment.mock]

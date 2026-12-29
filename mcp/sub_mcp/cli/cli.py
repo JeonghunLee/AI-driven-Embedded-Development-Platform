@@ -20,7 +20,7 @@
   pr [options]             pull request, written by the local LLM
   pcb-order ACTION         price and shopping cart of a PCB manufacturer
 
-lnxdev-cli <name> --help shows the options, for example lnxdev-cli run PL-hello --help.
+lnxdev-cli <name> --help shows the options, for example lnxdev-cli run PL-Sim_1-CI-CD-CT-MULTI-Hello-001 --help.
 Commands come after all AI agents and GitHub issues.
 """
 
@@ -83,7 +83,7 @@ def main() -> int:
         return max(_start(PIPELINES, NAME, ["list", *rest]), _start(TESTS, NAME, ["list", *rest]))
     if action == "run":
         if not rest or rest[0].startswith("-"):
-            print(f"First the ID, then its options: {NAME} run PL-hello --repeat 10. {NAME} list shows every ID.", file=sys.stderr)
+            print(f"First the ID, then its options: {NAME} run PL-Sim_1-CI-CD-CT-MULTI-Hello-001 --repeat 10. {NAME} list shows every ID.", file=sys.stderr)
             return 0 if rest[:1] in (["-h"], ["--help"]) else WRONG
         return _start(TESTS if _is_test(rest[0]) else PIPELINES, NAME, ["run", *rest])
     print(f"Unknown: {action}\n\n{__doc__}", file=sys.stderr)

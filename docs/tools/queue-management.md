@@ -68,7 +68,7 @@ flowchart LR
 | Who asks | How | Place in the queue |
 |---|---|---|
 | **AI agent** | The [MCP tools](main-mcp.md#tools), such as `run_pipeline` | First come, first served |
-| **GitHub issue** | A [label](github-issue-driven-workflow.md) such as `PIPELINE_ID:PL-ESP32` | The same as an agent |
+| **GitHub issue** | A [label](github-issue-driven-workflow.md) such as `PIPELINE_ID:PL-ESP32-CI-CD-CT-MULTI-Debug-001` | The same as an agent |
 | **[Local LLM MCP](sub-mcp.md#local-llm-mcp)** | The work that an agent gave it with `delegate_work` | The same as an agent |
 | **[CLI MCP](sub-mcp.md#cli-mcp)** | `lnxdev-cli run`, `lnxdev-cli use` | [Behind all others](device-locks.md#commands-come-last), and it stops when one of them needs its channels |
 
@@ -149,12 +149,12 @@ An AI agent reads it as `queue` in the entry `Main MCP` of `get_mcp_status`. The
 | Field | What it says | Example |
 |---|---|---|
 | **`place`** | Its place in the line. 1 is the next one | `2` |
-| **`run_id`** | The **[`RUN_ID`](mcp-id-channel-management.md#run_id-from-the-start-to-the-result)** of the job. It is empty for a command or an agent that has not started a run yet | `20260115-100006-PL-ESP32-Check` |
-| **`ids`** | **All [IDs](mcp-id-channel-management.md#id-definitions) that it will use**: the `PIPELINE_ID`, `CI_ID`, `CD_ID`, or `CT_ID`, and the `BOARD_ID` | `PL-ESP32-Full`, `CI-ESP32-001`, `CD-ESP32-001`, `BD-ESP32` |
+| **`run_id`** | The **[`RUN_ID`](mcp-id-channel-management.md#run_id-from-the-start-to-the-result)** of the job. It is empty for a command or an agent that has not started a run yet | `20260115-100006-PL-ESP32-CT-MULTI-Check-001` |
+| **`ids`** | **All [IDs](mcp-id-channel-management.md#id-definitions) that it will use**: the `PIPELINE_ID`, `CI_ID`, `CD_ID`, or `CT_ID`, and the `BOARD_ID` | `PL-ESP32-CI-CD-CT-MULTI-Full-001`, `CI-ESP32-001`, `CD-ESP32-001`, `BD-ESP32` |
 | **`channels`** | **All [channels](sub-mcp.md#status-channel-and-phase) that it needs**, also those that are free now. A `CI_ID` needs none; a `CD_ID` and a `CT_ID` need those of their board and instruments. How their names are made: [rules](mcp-id-channel-management.md#channel-naming) | `IF-TA-UART-ESP32-0403:6010-B` |
-| **`waits_for`** | The channels that are in use, each with the `RUN_ID` that has it | `IF-TA-UART-ESP32-0403:6010-B, used by RUN_ID 20260115-100000-PL-ESP32-Full` |
-| `behind` | The jobs before it in the line that need one of its channels | `1. claude: PL-ESP32` |
-| `job` | Who asks, and for what | `codex: PL-ESP32-Check` |
+| **`waits_for`** | The channels that are in use, each with the `RUN_ID` that has it | `IF-TA-UART-ESP32-0403:6010-B, used by RUN_ID 20260115-100000-PL-ESP32-CI-CD-CT-MULTI-Full-001` |
+| `behind` | The jobs before it in the line that need one of its channels | `1. claude: PL-ESP32-CI-CD-CT-MULTI-Debug-001` |
+| `job` | Who asks, and for what | `codex: PL-ESP32-CT-MULTI-Check-001` |
 | `waited_seconds` | How long it waits already | `5` |
 | **`starts_in_seconds`** | **When it probably starts** | `60` |
 | **`latency_seconds`** | **From its request to its start**: the time that it has waited, and the time until it starts | `65` |
@@ -172,22 +172,22 @@ The Main MCP goes through the line from the first to the last job:
 | **4** | The same for the next job. One without a common channel does not wait for the others |
 
 !!! example "Two jobs wait for the same board"
-    `PL-ESP32-Full` still takes 60 s. `PL-ESP32-Check` came 5 s ago, and usually takes 100 s. Then comes `PL-ESP32`.
+    `PL-ESP32-CI-CD-CT-MULTI-Full-001` still takes 60 s. `PL-ESP32-CT-MULTI-Check-001` came 5 s ago, and usually takes 100 s. Then comes `PL-ESP32-CI-CD-CT-MULTI-Debug-001`.
 
     | Job | Starts in | Latency |
     |---|---|---|
-    | 1. `PL-ESP32-Check` | 60 s | 5 + 60 = **65 s** |
-    | 2. `PL-ESP32`, asked just now | 60 + 100 = 160 s | **160 s** |
+    | 1. `PL-ESP32-CT-MULTI-Check-001` | 60 s | 5 + 60 = **65 s** |
+    | 2. `PL-ESP32-CI-CD-CT-MULTI-Debug-001`, asked just now | 60 + 100 = 160 s | **160 s** |
 
 The channels over the time, with a waiting job, are in [Four Runs at the Same Time](mcp-id-channel-management.md#four-concurrent-runs). In a terminal, `lnxdev-cli status` shows the same:
 
 ```text
 Queue, the next job first:
-  1. codex: PL-ESP32-Check, RUN_ID 20260115-100006-PL-ESP32-Check
-     IDs        PL-ESP32-Check, BD-ESP32
+  1. codex: PL-ESP32-CT-MULTI-Check-001, RUN_ID 20260115-100006-PL-ESP32-CT-MULTI-Check-001
+     IDs        PL-ESP32-CT-MULTI-Check-001, BD-ESP32
      channels   IF-TA-JTAG-ESP32-0403:6010-A, IF-TA-UART-ESP32-0403:6010-B
-     - waits for  IF-TA-JTAG-ESP32-0403:6010-A, used by RUN_ID 20260115-100000-PL-ESP32-Full
-     - waits for  IF-TA-UART-ESP32-0403:6010-B, used by RUN_ID 20260115-100000-PL-ESP32-Full
+     - waits for  IF-TA-JTAG-ESP32-0403:6010-A, used by RUN_ID 20260115-100000-PL-ESP32-CI-CD-CT-MULTI-Full-001
+     - waits for  IF-TA-UART-ESP32-0403:6010-B, used by RUN_ID 20260115-100000-PL-ESP32-CI-CD-CT-MULTI-Full-001
      starts     in about 1 min, latency 1 min 5 s; waiting for 5 s
 ```
 

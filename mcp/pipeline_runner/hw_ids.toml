@@ -22,19 +22,19 @@ tests = ["DV-DRC-006", "DV-DRC-008", "DV-ERC-002", "DV-SIM-010", "DV-SIM-011"]
 
 [HW-PCB-AM62A7-CUSTOM-001]
 description = "Custom board of our own, made from the EVM of TI for the AM62A7"
-board = "BD-AM62A7-Custom"
+board = "BD-AM62A7_Custom"
 based_on = "HW-PCB-AM62A7-001"
 changes = "Without HDMI: 47 parts less"
 tests = ["DV-DRC-007", "DV-DRC-009", "DV-DRC-010", "DV-DRC-011"]
 
 [HW-PCB-ESP32S3-001]
 description = "EVM ESP32-S3-DevKitC-1 v1.1 of Espressif, as Espressif publishes it: the start of an own design"
-board = "BD-ESP32-S3"
+board = "BD-ESP32_S3"
 tests = ["DV-DRC-012"]
 
 [HW-PCB-ESP32S3-CUSTOM-001]
 description = "Custom board of our own with an ESP32-S3, made from the EVM of Espressif"
-board = "BD-ESP32-S3-Custom"
+board = "BD-ESP32_S3_Custom"
 based_on = "HW-PCB-ESP32S3-001"
 changes = "Only the USB port of the chip: without the USB-UART chip and its port 21 parts less, and the capacitor C15 at the 5 V is mounted"
 tests = ["DV-ERC-003", "DV-DRC-013", "DV-DRC-014", "DV-SIM-012"]

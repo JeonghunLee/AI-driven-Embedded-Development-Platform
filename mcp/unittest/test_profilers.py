@@ -188,19 +188,20 @@ def test_lttng_without_events(tmp_path):
 
 
 def test_firmware_belongs_to_the_board(monkeypatch, tmp_path):
-    """BD-ESP32 finds the firmware of PL-ESP32."""
+    """BD-ESP32 finds the firmware of its pipelines, whatever their names are."""
     import main_mcp.config as config
     from profilers.firmware_profiler import firmware_of
 
-    good = {"PL-ESP32": SimpleNamespace(directory=str(tmp_path), firmware="board.elf")}
+    entry = lambda device, firmware: SimpleNamespace(device=device, directory=str(tmp_path), firmware=firmware)  # noqa: E731
+    good = {"PL-Z": entry("BD-ESP32", "board.elf"), "PL-B": entry("BD-ESP32", ""), "PL-C": entry("BD-B", "other.elf")}
     monkeypatch.setattr(config, "load_pipelines", lambda: (good, {}))
-    with pytest.raises(RuntimeError, match="lnxdev-cli run PL-ESP32 --approved"):
+    with pytest.raises(RuntimeError, match="lnxdev-cli run PL-Z --approved"):
         firmware_of("BD-ESP32")
     (tmp_path / "board.elf").touch()
     assert firmware_of("BD-ESP32") == tmp_path / "board.elf"
-    with pytest.raises(RuntimeError, match="No pipeline PL-A with"):
+    with pytest.raises(RuntimeError, match="No pipeline of BD-A has"):
         firmware_of("BD-A")
-    settings = Path(__file__).resolve().parents[1] / "pipeline_runner" / "PL-ESP32" / "PL-ESP32.toml"
+    settings = Path(__file__).resolve().parents[1] / "pipeline_runner" / "PL-ESP32-CI-CD-CT-MULTI-Debug-001" / "PL-ESP32-CI-CD-CT-MULTI-Debug-001.toml"
     assert {"device": "BD-ESP32", "firmware": "build-board/esp32_test.elf"}.items() <= tomllib.loads(settings.read_text(encoding="utf-8")).items()
 
 

@@ -3,18 +3,18 @@
 <br/>
 
 !!! abstract "ESP32 (ESP-IDF)"
-    Build our own firmware with ESP-IDF, run it on a **virtual ESP32** (`BD-Sim-ESP32`) and on the **real board** (`BD-ESP32`), and test the board through **USB-JTAG** and **USB-UART**. The same source also runs on an [ESP32-S3 without a debug probe](#an-esp32-s3-without-a-debug-probe) (`BD-ESP32-S3`).
+    Build our own firmware with ESP-IDF, run it on a **virtual ESP32** (`BD-Sim_ESP32`) and on the **real board** (`BD-ESP32`), and test the board through **USB-JTAG** and **USB-UART**. The same source also runs on an [ESP32-S3 without a debug probe](#an-esp32-s3-without-a-debug-probe) (`BD-ESP32_S3`).
     [Boards](../target-boards.md) · [Pipeline Runner](pipeline-runner.md) · [Virtual Board](virtual-board.md)
 
 !!! success "Works"
-    Both pipelines passed on 2026-12-26, on the virtual and on the real ESP32, and `PL-ESP32-S3` on 2026-12-28. The [status](#status) shows each part.
+    Both pipelines passed on 2026-12-26, on the virtual and on the real ESP32, and `PL-ESP32_S3-CI-CD-CT-MULTI-Full-001` on 2026-12-28. The [status](#status) shows each part.
 
 ```mermaid
 flowchart LR
     SRC["ESP-IDF project"] -->|idf.py build| BIN["Firmware"]
-    BIN --> SIM["BD-Sim-ESP32 <br/> QEMU"]
+    BIN --> SIM["BD-Sim_ESP32 <br/> QEMU"]
     BIN -->|flash through USB-JTAG| REAL["BD-ESP32 <br/> real ESP32"]
-    BIN -->|flash through USB-UART| S3["BD-ESP32-S3 <br/> real ESP32-S3"]
+    BIN -->|flash through USB-UART| S3["BD-ESP32_S3 <br/> real ESP32-S3"]
     SIM --> REP["Report"]
     S3 -->|UART tests| REP
     REAL -->|JTAG tests| REP
@@ -48,7 +48,7 @@ flowchart LR
 
 <br/>
 
-| Part | Virtual: `BD-Sim-ESP32` | Real: `BD-ESP32` | Real: `BD-ESP32-S3` |
+| Part | Virtual: `BD-Sim_ESP32` | Real: `BD-ESP32` | Real: `BD-ESP32_S3` |
 |---|---|---|---|
 | Build with ESP-IDF | **Passed** | **Passed** | **Passed** |
 | Flash | **Passed** | **Passed**, through USB-JTAG | **Passed**, through USB-UART |
@@ -73,7 +73,7 @@ flowchart LR
 2. Register the boards in `~/workspace/mcp/configs/target_boards.toml`. The examples are in [`target_boards.toml`](https://github.com/JeonghunLee/AI-driven-Embedded-Development-Platform/blob/main/mcp/configs/target_boards.toml).
 
     ```toml
-    [target.BD-Sim-ESP32]
+    [target.BD-Sim_ESP32]
     description = "QEMU ESP32"
     target = "qemu-esp32"
     ```
@@ -82,9 +82,9 @@ flowchart LR
 
     | Goal | MCP tool of the AI agent |
     |---|---|
-    | **Test without hardware** | `run_pipeline("PL-Sim-ESP32")` |
-    | The same with IDs: `CI_ID`, `CD_ID`, `CT_ID` | `run_pipeline("PL-Sim-ESP32-Full")` |
-    | Test the real board, after the approval of the user | `run_pipeline("PL-ESP32")` |
+    | **Test without hardware** | `run_pipeline("PL-Sim_ESP32-CI-CD-CT-MULTI-Debug-001")` |
+    | The same with IDs: `CI_ID`, `CD_ID`, `CT_ID` | `run_pipeline("PL-Sim_ESP32-CI-CD-CT-UART-Full-001")` |
+    | Test the real board, after the approval of the user | `run_pipeline("PL-ESP32-CI-CD-CT-MULTI-Debug-001")` |
     | Only the JTAG tests, without a new firmware | `run_test("CT-JTAG-*", fixture_mode="hil", board="BD-ESP32")` |
 
 The first build takes about a minute.
@@ -93,11 +93,11 @@ The first build takes about a minute.
 
 <br/>
 
-`BD-ESP32-S3` needs no JTAG adapter. Its firmware goes through the same USB cable as its log: **esptool** of Espressif talks to a small program that is always in the chip.
+`BD-ESP32_S3` needs no JTAG adapter. Its firmware goes through the same USB cable as its log: **esptool** of Espressif talks to a small program that is always in the chip.
 
-An AI agent runs CI, CD, and CT with `run_pipeline("PL-ESP32-S3")`, after your approval.
+An AI agent runs CI, CD, and CT with `run_pipeline("PL-ESP32_S3-CI-CD-CT-MULTI-Full-001")`, after your approval.
 
-| | `BD-ESP32` | `BD-ESP32-S3` |
+| | `BD-ESP32` | `BD-ESP32_S3` |
 |---|---|---|
 | Setting in `target_boards.toml` | `openocd = "BD-ESP32.cfg"` | `esptool = "esp32s3"` and `serial` |
 | Flash and reset | USB-JTAG | USB-UART |
@@ -105,24 +105,24 @@ An AI agent runs CI, CD, and CT with `run_pipeline("PL-ESP32-S3")`, after your a
 | Registers, GDB, profiler | **Yes** | No |
 | Firmware | `CI-ESP32-001` | The same source, built as `CI-ESP32S3-001` |
 
-**The settings choose the way**, in `[target.BD-ESP32-S3]`:
+**The settings choose the way**, in `[target.BD-ESP32_S3]`:
 
 | The board is | `equipments` | Flash | `channels` |
 |---|---|---|---|
 | **A Wi-Fi sniffer** | With `test_equipments.wifi_sniffer.toml` | `esptool`, by itself | Both. The sniffer file takes the JTAG away |
-| **A target board, through UART** | Without it | `esptool = "esp32s3"` instead of `openocd` | `["IF-TA-UART-ESP32-S3"]` |
-| **A target board, through its own JTAG** | Without it | `openocd = "BD-ESP32-S3.cfg"` | Both |
+| **A target board, through UART** | Without it | `esptool = "esp32s3"` instead of `openocd` | `["IF-TA-UART-ESP32_S3"]` |
+| **A target board, through its own JTAG** | Without it | `openocd = "BD-ESP32_S3.cfg"` | Both |
 
 !!! warning "From the sniffer to JTAG: UART first"
     The sniffer uses the port USB itself (`303a:4001`), so there is no JTAG yet. Flash the test firmware through UART once. The port then has another number, `303a:1001`. In WSL, share this one once as administrator: `usbipd bind --busid <id>`.
 
 !!! success "Passed on the real board"
-    `PL-ESP32-S3` passed on 2026-12-28 and 2026-12-30 on `Server-JH`, through UART: CI, CD, and ten `CT_ID`s, among them a crash and a hang on purpose. See [Pipeline Results](../tests/pipeline-results.md).
+    `PL-ESP32_S3-CI-CD-CT-MULTI-Full-001` passed on 2026-12-28 and 2026-12-30 on `Server-JH`, through UART: CI, CD, and ten `CT_ID`s, among them a crash and a hang on purpose. See [Pipeline Results](../tests/pipeline-results.md).
 
-    **Through its own JTAG** on 2026-12-30: `PL-ESP32-S3`, `CT-JTAG-002` to `CT-JTAG-004`, and `CT-UART-004`. The profiler of [`CT-JTAG-PROFILE-001`](../test-framework/profilers.md#profile_firmware) too: `busy` with 24.7%. `CT-JTAG-001` needs an FTDI chip.
+    **Through its own JTAG** on 2026-12-30: `PL-ESP32_S3-CI-CD-CT-MULTI-Full-001`, `CT-JTAG-002` to `CT-JTAG-004`, and `CT-UART-004`. The profiler of [`CT-JTAG-PROFILE-001`](../test-framework/profilers.md#profile_firmware) too: `busy` with 24.7%. `CT-JTAG-001` needs an FTDI chip.
 
 !!! warning "In WSL, a restart of the chip cuts its JTAG"
-    The debug probe is inside the chip, so it leaves the USB when the chip starts again, for example after `PL-ESP32-S3`. A Linux server finds it again by itself. In WSL, attach it again: `usbipd attach --wsl --busid <id>`.
+    The debug probe is inside the chip, so it leaves the USB when the chip starts again, for example after `PL-ESP32_S3-CI-CD-CT-MULTI-Full-001`. A Linux server finds it again by itself. In WSL, attach it again: `usbipd attach --wsl --busid <id>`.
 
 !!! info "The log is complete"
     esptool needs the serial port for itself. The server closes it, writes, opens it again, and only then lets the chip start. So the first line of the firmware is in the log.
@@ -132,8 +132,8 @@ An AI agent runs CI, CD, and CT with `run_pipeline("PL-ESP32-S3")`, after your a
 
     ```bash
     cd ~/backup
-    lnxdev-cli use BD-ESP32-S3 ~/workspace/target_tools/esp-idf-tools/bin/esptool --port "$P" --baud 230400 read-flash 0 0x800000 sniffer.bin   # before
-    lnxdev-cli use BD-ESP32-S3 ~/workspace/target_tools/esp-idf-tools/bin/esptool --port "$P" write-flash 0 sniffer.bin                         # afterwards
+    lnxdev-cli use BD-ESP32_S3 ~/workspace/target_tools/esp-idf-tools/bin/esptool --port "$P" --baud 230400 read-flash 0 0x800000 sniffer.bin   # before
+    lnxdev-cli use BD-ESP32_S3 ~/workspace/target_tools/esp-idf-tools/bin/esptool --port "$P" write-flash 0 sniffer.bin                         # afterwards
     ```
 
     If reading stops with `Corrupt data`, the serial line has lost bytes: read again, slower or in several parts. Never write the board before the copy is complete.
@@ -152,8 +152,8 @@ Everything that belongs to a board has the same name after its [two letters](../
 
 | | Virtual | Real |
 |---|---|---|
-| Board in `target_boards.toml` | `BD-Sim-ESP32` | `BD-ESP32` |
-| Pipeline | `run_pipeline("PL-Sim-ESP32")` | `run_pipeline("PL-ESP32")` |
+| Board in `target_boards.toml` | `BD-Sim_ESP32` | `BD-ESP32` |
+| Pipeline | `run_pipeline("PL-Sim_ESP32-CI-CD-CT-MULTI-Debug-001")` | `run_pipeline("PL-ESP32-CI-CD-CT-MULTI-Debug-001")` |
 | OpenOCD | - | `mcp/configs/BD-ESP32.cfg` |
 | Approval | Not needed | Needed before every job that flashes or resets |
 
@@ -166,8 +166,8 @@ They are in `~/workspace/target_tools/esp-idf-tools/bin/`, so nothing is install
 | Tool | Used for | Why this one |
 |---|---|---|
 | ESP-IDF v6.1.1, in the image `esp32-build` | `idf.py build` | Has the compiler for the ESP32 |
-| `qemu-system-xtensa` of Espressif | `BD-Sim-ESP32` | The QEMU of Ubuntu has no ESP32 |
-| `esptool` of Espressif | Flash `BD-ESP32-S3` through its UART | Part of ESP-IDF, and needs no debug probe |
+| `qemu-system-xtensa` of Espressif | `BD-Sim_ESP32` | The QEMU of Ubuntu has no ESP32 |
+| `esptool` of Espressif | Flash `BD-ESP32_S3` through its UART | Part of ESP-IDF, and needs no debug probe |
 | `openocd-esp32` of Espressif | Flash and debug `BD-ESP32` | The OpenOCD 0.12 of Ubuntu can stop an ESP32, but cannot write its flash |
 | `xtensa-esp32-elf-gdb` | Breakpoints and variables, also [in VS Code](../vs-code-debugging.md) | Part of ESP-IDF |
 
@@ -184,14 +184,14 @@ They are in `~/workspace/target_tools/esp-idf-tools/bin/`, so nothing is install
 
 <br/>
 
-| Stage | `PL-Sim-ESP32` | `PL-ESP32` |
+| Stage | `PL-Sim_ESP32-CI-CD-CT-MULTI-Debug-001` | `PL-ESP32-CI-CD-CT-MULTI-Debug-001` |
 |---|---|---|
 | CI | Build | Build |
 | CD | Make the flash image, start QEMU | Write the flash through JTAG and check it |
 | CT | The firmware starts and prints its text on the UART | The same text on the UART, then the JTAG tests |
 
 ??? example "Screen: all steps on the real board"
-    What `lnxdev-cli run PL-ESP32` prints. The colors were added for this page.
+    What `lnxdev-cli run PL-ESP32-CI-CD-CT-MULTI-Debug-001` prints. The colors were added for this page.
 
     ![Nine steps from build to after-debug, all passed, with their seconds and the total time](../imgs/esp32_pipeline.png)
 
@@ -211,12 +211,12 @@ They are in `~/workspace/target_tools/esp-idf-tools/bin/`, so nothing is install
 
 ### Quick Check
 
-`PL-ESP32-Check` is only CT: it tests the board without building and **without writing the flash**. One run takes about 10 seconds, so it can repeat often.
+`PL-ESP32-CT-MULTI-Check-001` is only CT: it tests the board without building and **without writing the flash**. One run takes about 10 seconds, so it can repeat often.
 
 | Goal | How |
 |---|---|
-| Once | The AI agent: `run_pipeline("PL-ESP32-Check")` |
-| **Find a rare failure** | The AI agent: `delegate_work("PL-ESP32-Check", repeat=20)`, or a [GitHub issue](github-issue-driven-workflow.md) with `runs:100` |
+| Once | The AI agent: `run_pipeline("PL-ESP32-CT-MULTI-Check-001")` |
+| **Find a rare failure** | The AI agent: `delegate_work("PL-ESP32-CT-MULTI-Check-001", repeat=20)`, or a [GitHub issue](github-issue-driven-workflow.md) with `runs:100` |
 
 | Step | Pause before | What it proves |
 |---|---|---|
@@ -227,7 +227,7 @@ They are in `~/workspace/target_tools/esp-idf-tools/bin/`, so nothing is install
 | **`test.after-jtag`** | 2 s | The firmware goes on afterwards |
 
 !!! note "Before the first run"
-    The board needs our test firmware. Run the pipeline `PL-ESP32` once.
+    The board needs our test firmware. Run the pipeline `PL-ESP32-CI-CD-CT-MULTI-Debug-001` once.
 
 ## Tests
 
@@ -248,7 +248,7 @@ Only the first test leaves the board alone. The others stop or restart the proce
 | `CT-JTAG-003` | After a reset, the firmware starts at its beginning | Restarts it |
 | `CT-JTAG-004` | A value written to the RAM is read back | Writes the RAM |
 
-Two more checks are steps of the pipeline `PL-ESP32`, because they need the firmware that was just built: a **breakpoint** in `tick()`, and the **content of the flash**, which is compared after writing.
+Two more checks are steps of the pipeline `PL-ESP32-CI-CD-CT-MULTI-Debug-001`, because they need the firmware that was just built: a **breakpoint** in `tick()`, and the **content of the flash**, which is compared after writing.
 
 !!! bug "Found by these tests"
     `CT-JTAG-001` failed each time directly after OpenOCD had used the adapter: one old byte was left in the FT2232H. The test now discards it first.

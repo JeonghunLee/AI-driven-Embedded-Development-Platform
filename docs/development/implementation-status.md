@@ -39,18 +39,18 @@
 | Part | State | Tried with |
 |---|---|---|
 | **`CI_ID`** with its environment, **`CD_ID`** with its flash settings | Works | **Real** ESP32 |
-| [Build in Docker](../toolchains.md#build-in-docker), and [images on Docker Hub](../github-docker-setup.md#docker-images) | Works | `arm-build`: `CI-HELLO-001`, compiled from the beginning. `esp32-build`: `PL-Sim-ESP32-Full`, `PL-ESP32-Full` with the **real** ESP32, and `PL-ESP32-S3` with the **real** ESP32-S3 |
+| [Build in Docker](../toolchains.md#build-in-docker), and [images on Docker Hub](../github-docker-setup.md#docker-images) | Works | `arm-build`: `CI-HELLO-001`, compiled from the beginning. `esp32-build`: `PL-Sim_ESP32-CI-CD-CT-UART-Full-001`, `PL-ESP32-CI-CD-CT-MULTI-Full-001` with the **real** ESP32, and `PL-ESP32_S3-CI-CD-CT-MULTI-Full-001` with the **real** ESP32-S3 |
 | **[Status, channel, and phase](../tools/sub-mcp.md#status-channel-and-phase)** of all Sub MCPs, known by the Main MCP | Works | **Real** USB: 2 UARTs, 1 JTAG, an Analog Discovery 2; a detached one was shown as `missing`, and came back |
 | **[Errors before the start](../tools/main-mcp.md#errors-before-the-start)** of a pipeline, CI, CD, or test | Works | **Real** server: a wrong board, and a pipeline that would have deleted the Wi-Fi sniffer |
 | [Docker MCP](../tools/sub-mcp.md#docker-mcp) | Works | With a real build: containers counted, image exchanged and put back, and Docker stopped in the middle of a build: the failure names Docker, and the status its options |
-| [Host tools in Docker](../toolchains.md#host-tools-in-docker) | Works | KiCad, ngspice, and Gerbv, with the same versions as on the server. 2026-12-30, after a new installation: `PL-PCB-Check` and `PL-PCB-AM62A7`, 53 calls into the container |
+| [Host tools in Docker](../toolchains.md#host-tools-in-docker) | Works | KiCad, ngspice, and Gerbv, with the same versions as on the server. 2026-12-30, after a new installation: `PL-Filter-DV-MULTI-Design-001` and `PL-AM62A7_Custom-DV-MULTI-Design-001`, 53 calls into the container |
 | [Different tests at the same time](../tools/device-locks.md), and the place of each device on the USB | Works | **Real** boards: two agents with 13 jobs for the ESP32, the Digilent, and the sniffer at once, then 5 jobs repeated 3 to 5 times. Each one waited for its device, none for ever |
 | **[`BOARD_ID` of every test and pipeline](../tools/mcp-id-channel-management.md#board_id-of-a-test-and-a-pipeline)**, with `NoBoard` | Works | **Real** ESP32, ESP32-S3, and Digilent, and all simulated tests |
 | **`BUG_ID`** and **`PATCH_ID`** | Works | **Real** ESP32 |
 | [Approval of a patch](../code-modification/patch-management.md#approve-a-patch) with `lnxdev-cli patch`, and `apply_patch` with its [options](../code-modification/patch-management.md#options): `ask` or `auto`, branch, commit, push | Works | Git projects made for the tests |
 | The whole way from a failed test to `verified`, with the MCP tools of an installed server | Works | A practice project with the virtual board, with `ask` and `auto`. The target source had no real bug yet |
 | The same for [Yocto](../code-modification/patch-management.md#yocto) | Works | A real build with `bitbake` (Yocto 5.0) applied the patch, and the program was right. **Not tried** on a board |
-| [Pipelines](../tools/pipeline-runner.md), also repeated | Works | **Real** ESP32: the six pipelines of `BD-ESP32`, and `PL-ESP32-S3` with the **real** ESP32-S3; also CI, CD, and CT only with IDs |
+| [Pipelines](../tools/pipeline-runner.md), also repeated | Works | **Real** ESP32: the six pipelines of `BD-ESP32`, and `PL-ESP32_S3-CI-CD-CT-MULTI-Full-001` with the **real** ESP32-S3; also CI, CD, and CT only with IDs |
 | Several projects in [`target_projects`](../workspace-structure.md), and the cross compilers in `target_tools` | Works | **Real** server: all pipelines without a board, and those of the **real** ESP32, with `hello` and `esp32` |
 | [VS Code Debugging](../vs-code-debugging.md): a test, the virtual board, and an ESP32 | Works | The debug programs of the extensions on the server, with **BD-ESP32** as well. Started by a program, not by a click in the window |
 | **Issues, two agents, and a command at the same time** | Works | **Real** boards, 2026-12-30: 9 issues ([#167](https://github.com/JeonghunLee/AI-driven-Embedded-Development-Platform/issues/167) to [#175](https://github.com/JeonghunLee/AI-driven-Embedded-Development-Platform/issues/175)), 7 jobs of agents, and one command. Two issues with a wrong `BOARD_ID` were refused with the reason, all others passed |
@@ -115,8 +115,8 @@ What each group of tests can do with `hil`, and with which hardware it was tried
 | Part | State | Tried with |
 |---|---|---|
 | **ERC, DRC, simulation, RTL**: all `DV-*` tests | Works | Real programs, such as KiCad and ngspice |
-| An own circuit board from the one of TI: `PL-PCB-AM62A7` | Works | The real design of the SK-AM62A-LP with 12 layers: circuit rules, list of parts, DRC, signals, and files for the factory. **Not checked**: copper areas. Nothing was built from it |
-| An own circuit board with an ESP32-S3: `PL-PCB-ESP32S3` | Works | The real design of the ESP32-S3-DevKitC-1 v1.1: all pins and holes as in the files of Espressif, circuit rules, DRC, reset, and files for the factory. **Not checked**: copper areas and the antenna. Nothing was built from it |
+| An own circuit board from the one of TI: `PL-AM62A7_Custom-DV-MULTI-Design-001` | Works | The real design of the SK-AM62A-LP with 12 layers: circuit rules, list of parts, DRC, signals, and files for the factory. **Not checked**: copper areas. Nothing was built from it |
+| An own circuit board with an ESP32-S3: `PL-ESP32_S3_Custom-DV-MULTI-Design-001` | Works | The real design of the ESP32-S3-DevKitC-1 v1.1: all pins and holes as in the files of Espressif, circuit rules, DRC, reset, and files for the factory. **Not checked**: copper areas and the antenna. Nothing was built from it |
 | Order at PCBWay | Works | An imitated manufacturer. The real one needs a key |
 
 ## Problems Found
@@ -127,13 +127,13 @@ What the complete test on 2026-12-30 has found: a new installation through SSH, 
 
 | Problem | Cause | Now |
 |---|---|---|
-| **`PL-ESP32-S3` would have deleted the Wi-Fi sniffer**, and only then failed | The tests were compared with the board after the flash | **Refused before the start**, with the reason |
+| **`PL-ESP32_S3-CI-CD-CT-MULTI-Full-001` would have deleted the Wi-Fi sniffer**, and only then failed | The tests were compared with the board after the flash | **Refused before the start**, with the reason |
 | A pipeline could use an instrument that it had not reserved | Only the board was compared | The test is refused: add the instrument to `uses` |
 | Two pipelines of one agent could switch the same power supply | The supply was missing in the comparison | The second one is refused |
 | A pipeline that had found a bug was repeated on its usual board | The board of the old result was not read | The same board again, and a wrong `BOARD_ID` is refused |
 | `lnxdev-cli list` took 7 seconds | It read the USB and the settings again for each test | 2.6 seconds |
 | A new installation left a link to the old `devices.toml` | The workspace behind it was gone | It is removed |
-| `PL-ESP32-Crash` failed in the new workspace | The names of the functions come from the firmware, which was not built yet | No defect: [build first](../linux-server-setup.md#install-again) |
+| `PL-ESP32-CT-ESP32-Crash-001` failed in the new workspace | The names of the functions come from the firmware, which was not built yet | No defect: [build first](../linux-server-setup.md#install-again) |
 | The queue showed `channels none` for a test of an issue on `NoBoard` | The issue told only its name while it waited | It tells all its channels |
 | The JTAG tests refused an ESP32-S3, and the profiler did not know its firmware | They had the addresses of an ESP32 only | Both chips are known. The place of the checksum comes from the ELF file. GDB for this chip is installed too: a breakpoint and `bt` worked on the **real** one |
 | `CT-JTAG-PROFILE-001` failed on an ESP32-S3 | Each stop through its JTAG takes 0.3 seconds. The firmware was late afterwards, and looked busy for 98.9% of the time instead of 25% | An ESP32-S3 is not stopped any more: OpenOCD reads its register `DEBUGPC`, about 11 000 times a second |

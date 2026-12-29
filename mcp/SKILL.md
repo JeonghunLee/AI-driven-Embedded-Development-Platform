@@ -26,5 +26,6 @@ Rules:
 - These are the most important ones. Your client lists all tools with their parameters.
 - **Ask the user before** you flash, reset, write to, debug, profile, or power a real board. `mock` and virtual boards need no approval.
 - Pipelines and tests lock their devices themselves. Only for work by hand: `lock_device(device, purpose)`, and always `unlock_device` afterwards.
+- A `PIPELINE_ID` says what it does: `PL-ESP32_S3-CI-CD-CT-MULTI-Full-001` runs on `BD-ESP32_S3`, builds (`CI`), flashes (`CD`), and tests (`CT`) with several kinds of tests (`MULTI`). One without `CD` never writes a board. `_` is part of a name, and `-` separates the parts.
 - Read the report first, and a log only where the report points.
 - To make something new, read the skill of its folder: `configs/`, `pipeline_runner/`, or `pytest/`.

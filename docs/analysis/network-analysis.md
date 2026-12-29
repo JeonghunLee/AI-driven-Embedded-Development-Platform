@@ -41,11 +41,11 @@ flowchart LR
 |---|---|---|---|
 | **How fast is it (TCP)?** | [iperf3](../test-framework/profilers.md#iperf3), `CT-PROFILE-IPERF3-001` | Near the speed of the cable, such as 940 Mbit/s for 1 Gbit/s | Inside the server |
 | **How many packets are lost (UDP), and how irregular do they arrive?** | [iperf3](../test-framework/profilers.md#iperf3), `CT-PROFILE-IPERF3-002` | No lost packets, and a small jitter | Inside the server |
-| **How fast is the board?** | [iperf3 with a Linux board](../test-framework/profilers.md#iperf3-with-a-linux-board), a step of the pipeline `PL-Sim-Linux` | What your board needs | With the virtual board |
+| **How fast is the board?** | [iperf3 with a Linux board](../test-framework/profilers.md#iperf3-with-a-linux-board), a step of the pipeline `PL-Sim_Linux-CD-CT-UART-Boot-001` | What your board needs | With the virtual board |
 | How long does a connection take? | `CT-NETWORK-002`: `slowest_connection_ms` | A few milliseconds in the same network | No: it needs a board with Linux |
 | Is the server itself slow? | [vmstat](../test-framework/profilers.md#vmstat), [perf](../test-framework/profilers.md#perf) | The processor has time left | **Yes** |
 
-The AI agent finds the lowest and the highest speed with `delegate_work("PL-Network-Speed", repeat=20)`.
+The AI agent finds the lowest and the highest speed with `delegate_work("PL-NoBoard-CT-MULTI-Network-001", repeat=20)`.
 
 !!! tip "Measure inside the server first"
     It is the highest speed that this server can reach. If this is already low, each measurement of a board is wrong.
@@ -108,7 +108,7 @@ The Wi-Fi sniffer answers these questions from outside of the board:
 | **Does Wireshark see the same as the server?** | `CT-SNIFFER-005` | Yes, about 3280 frames in each run |
 | Does the radio of the board receive? | `CT-ESP32-002` | It finds networks |
 
-The AI agent runs all of them, sniffer, radio, signal, and repeats, with `run_pipeline("PL-ESP32-Radio")`, after your approval.
+The AI agent runs all of them, sniffer, radio, signal, and repeats, with `run_pipeline("PL-ESP32-CT-MULTI-Radio-001")`, after your approval.
 
 ## Together in a Fixture
 

@@ -1,4 +1,4 @@
-"""Run pipelines without MCP, from a shell, cron, or GitHub Actions: lnxdev-cli run PL-hello."""
+"""Run pipelines without MCP, from a shell, cron, or GitHub Actions: lnxdev-cli run PL-Sim_1-CI-CD-CT-MULTI-Hello-001."""
 
 import argparse
 import json

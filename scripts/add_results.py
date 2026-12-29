@@ -11,6 +11,7 @@ import argparse
 import io
 import json
 import re
+import runpy
 import subprocess
 import tarfile
 import tomllib
@@ -1174,9 +1175,15 @@ OLD_BOARD = re.compile(r"(?<![\w./-])(?:Board-(?=(?:ESP32|ESP32-S3|Linux)(?![\w.
 
 OLD_HW_IDS = {  # until v0.19.0; an own board looked like the next version of the board that it was made from
     "HW-AM62A7-001": "HW-PCB-AM62A7-001", "HW-AM62A7-002": "HW-PCB-AM62A7-CUSTOM-001", "HW-ESP32S3-001": "HW-PCB-ESP32S3-001", "HW-ESP32S3-002": "HW-PCB-ESP32S3-CUSTOM-001",
-    "HW-FILTER-001": "HW-PCB-FILTER-001", "HW-PWM-001": "HW-RTL-PWM-001", "HW-FIFO-001": "HW-RTL-FIFO-001", "BD-AM62A7-Own": "BD-AM62A7-Custom", "BD-ESP32-S3-Own": "BD-ESP32-S3-Custom",
+    "HW-FILTER-001": "HW-PCB-FILTER-001", "HW-PWM-001": "HW-RTL-PWM-001", "HW-FIFO-001": "HW-RTL-FIFO-001", "BD-AM62A7-Own": "BD-AM62A7_Custom", "BD-ESP32-S3-Own": "BD-ESP32_S3_Custom",
 }  # fmt: skip
 OLD_HW_ID = re.compile(rf"(?<![\w./-])(?:{'|'.join(OLD_HW_IDS)})(?![\w-])")
+
+
+HERE = Path(__file__).resolve()  # the deployment copies both files into one folder, because it then takes the source of an older tag
+FORMER_NAMES = runpy.run_path(str(next(path for path in (HERE.with_name("former_names.py"), HERE.parents[1] / "mcp/main_mcp/former_names.py") if path.is_file())))
+FORMER_NAMES = FORMER_NAMES["PIPELINES"] | FORMER_NAMES["BOARDS"]
+OLD_NAME = re.compile(rf"(?<![\w./-])(?:{'|'.join(sorted(FORMER_NAMES, key=len, reverse=True))})(?![\w/-]|\.\w)")
 
 
 def ids_of_today(text: str) -> str:
@@ -1185,7 +1192,8 @@ def ids_of_today(text: str) -> str:
     text = OLD_PIPELINE.sub(lambda match: f"{match[1] or ''}PL-{(match[2] or match[4]).removeprefix('Board-')}", text)
     text = re.sub(r"^\| \*\*Target Board\*\* \|", "| **BOARD_ID** |", text, flags=re.MULTILINE)
     text = re.sub(r"^\| \*\*Run time\*\* \|", "| **Total time** |", text, flags=re.MULTILINE)
-    return OLD_BOARD.sub(lambda match: "BD-Sim-" if match[1] else "BD-", text)
+    text = OLD_BOARD.sub(lambda match: "BD-Sim-" if match[1] else "BD-", text)
+    return OLD_NAME.sub(lambda match: FORMER_NAMES[match[0]], text)
 
 
 def use_new_names(files: list[Path]) -> None:

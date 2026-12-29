@@ -1,3 +1,0 @@
-# Settings of the pipeline "PL-Crash-Report". Its steps are in PL-Crash-Report.sh.
-device = "BD-Sim-1"
-firmware = "crash.elf"

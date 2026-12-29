@@ -54,7 +54,7 @@ flowchart LR
     | **Runner** | `lnxdev-mcp-issues` on your server: it looks for the label `test:start` every 10 minutes and runs the test |
     | **Maintainer** | Somebody with triage access to the repository. Only maintainers and GitHub Actions can add labels |
     | **CT_ID** | The name of a test, such as `CT-UART-001` |
-    | **PIPELINE_ID** | The name of a pipeline, such as `PL-ESP32`: several steps one after another, with its own tests |
+    | **PIPELINE_ID** | The name of a pipeline, such as `PL-ESP32-CI-CD-CT-MULTI-Debug-001`: several steps one after another, with its own tests |
     | **Failure rate** | How many of the runs failed. The range behind it shows how sure this number is |
 
 ??? question "Why is this important"
@@ -84,7 +84,7 @@ The five forms ask for different [IDs](../id-structure.md#all-ids), and each one
 !!! info "HW Request: files, not boards"
     The [checks of a design](../hardware/overview.md) read its files in the repository, so they need no board and no entry in the settings. One run is usually enough. For a real board, use the CT Request.
 
-    `PL-PCB-Check`, `PL-PCB-AM62A7`, and `PL-PCB-ESP32S3` (from the circuit to the files for the factory) and `PL-FPGA-Check` have several steps, so they are in the PL Request.
+    `PL-Filter-DV-MULTI-Design-001`, `PL-AM62A7_Custom-DV-MULTI-Design-001`, and `PL-ESP32_S3_Custom-DV-MULTI-Design-001` (from the circuit to the files for the factory) and `PL-FPGA-DV-RTL-Logic-001` have several steps, so they are in the PL Request.
 
 !!! info "PT Request: the same test again"
     | Step | What the server does |
@@ -128,7 +128,7 @@ All of them also have the server, the number of runs, and the pause. For CI, CD,
 !!! example "Screen: the answer in an issue"
     The beginning of the answer to a **PL Request**. Each kind of request gets the same parts in the same order.
 
-    ![Answer in an issue: environment, latency of the request, and summary of the pipeline PL-ESP32-Check](../imgs/issue_test_result.png)
+    ![Answer in an issue: environment, latency of the request, and summary of the pipeline PL-ESP32-CT-MULTI-Check-001](../imgs/issue_test_result.png)
 
     | On the screen | Meaning |
     |---|---|
@@ -188,10 +188,10 @@ The waiting message, so that nobody takes a busy server for one that does nothin
 Waiting: the server is busy with other work
 
 Waiting for     BD-ESP32
-Used by         PL-ESP32-Full, run-003 of 10
+Used by         PL-ESP32-CI-CD-CT-MULTI-Full-001, run-003 of 10
 In use since    2026-01-15 10:00:00 (UTC+09:00)
 Time left       about 6 min, from earlier runs
-Channel in use  IF-TA-UART-ESP32-0403:6010-B, used by RUN_ID 20260115-100000-PL-ESP32-Full
+Channel in use  IF-TA-UART-ESP32-0403:6010-B, used by RUN_ID 20260115-100000-PL-ESP32-CI-CD-CT-MULTI-Full-001
 Place in the queue  1
 Starts          in about 6 min, latency 16 min
 Waiting since   2026-01-15 10:02:10 (UTC+09:00)
@@ -258,7 +258,7 @@ The name of the label is the [term](../id-structure.md) that is used everywhere 
 | Label | Example | Form | Runs |
 |---|---|---|---|
 | **`CT_ID:`** | `CT_ID:CT-UART-001`, `CT_ID:CT-FTDI-*`, `CT_ID:CT-*` | CT Request | One test, one group, or all tests |
-| **`PIPELINE_ID:`** | `PIPELINE_ID:PL-hello` | PL Request | A pipeline, such as build, flash, and test |
+| **`PIPELINE_ID:`** | `PIPELINE_ID:PL-Sim_1-CI-CD-CT-MULTI-Hello-001` | PL Request | A pipeline, such as build, flash, and test |
 | **`CI_ID:`** | `CI_ID:CI-ESP32-002` | CI/CD Request | Builds and verifies |
 | **`CD_ID:`** | `CD_ID:CD-ESP32-002` | CI/CD Request | Brings a build onto its board. Real boards also need `hil = true` in `[issues]` |
 | `commit:` | `commit:6a48ae7` | CI/CD Request | Only with `CD_ID:` and without `CI_ID:`: an older build that the server has kept |
@@ -407,7 +407,7 @@ Each server looks for its own issues. A new one, here `Server-Lab`, needs a name
 
 <br/>
 
-The title of a request is short: only its ID, such as `[CT-REQUEST] CT-UART-001` or `[PL-REQUEST] PL-hello`. The labels have the ID, the mode, the number of runs, and the result. So the search of GitHub finds each request:
+The title of a request is short: only its ID, such as `[CT-REQUEST] CT-UART-001` or `[PL-REQUEST] PL-Sim_1-CI-CD-CT-MULTI-Hello-001`. The labels have the ID, the mode, the number of runs, and the result. So the search of GitHub finds each request:
 
 ??? example "Searches"
     | Find | Search |
@@ -418,7 +418,7 @@ The title of a request is short: only its ID, such as `[CT-REQUEST] CT-UART-001`
     | All HW requests | [`is:issue label:hw-request`](https://github.com/JeonghunLee/AI-driven-Embedded-Development-Platform/issues?q=is%3Aissue+label%3Ahw-request) |
     | All PT requests | [`is:issue label:pt-request`](https://github.com/JeonghunLee/AI-driven-Embedded-Development-Platform/issues?q=is%3Aissue+label%3Apt-request) |
     | One CT_ID | [`is:issue in:title "CT-UART-001"`](https://github.com/JeonghunLee/AI-driven-Embedded-Development-Platform/issues?q=is%3Aissue+in%3Atitle+%22CT-UART-001%22) |
-    | One pipeline | [`is:issue label:"PIPELINE_ID:PL-hello"`](https://github.com/JeonghunLee/AI-driven-Embedded-Development-Platform/issues?q=is%3Aissue+label%3A%22PIPELINE_ID%3APL-hello%22) |
+    | One pipeline | [`is:issue label:"PIPELINE_ID:PL-Sim_1-CI-CD-CT-MULTI-Hello-001"`](https://github.com/JeonghunLee/AI-driven-Embedded-Development-Platform/issues?q=is%3Aissue+label%3A%22PIPELINE_ID%3APL-Sim_1-CI-CD-CT-MULTI-Hello-001%22) |
     | One CI_ID or CD_ID | [`is:issue in:title "CI-ESP32-001"`](https://github.com/JeonghunLee/AI-driven-Embedded-Development-Platform/issues?q=is%3Aissue+in%3Atitle+%22CI-ESP32-001%22) |
     | One group of tests | [`is:issue in:title "CT-FTDI"`](https://github.com/JeonghunLee/AI-driven-Embedded-Development-Platform/issues?q=is%3Aissue+in%3Atitle+%22CT-FTDI%22) |
     | One server | [`is:issue label:"server:Server-JH"`](https://github.com/JeonghunLee/AI-driven-Embedded-Development-Platform/issues?q=is%3Aissue+label%3A%22server%3AServer-JH%22) |

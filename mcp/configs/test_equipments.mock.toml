@@ -1,4 +1,4 @@
-# Simulated instruments for a virtual board, such as BD-Sim-ESP32. They need no hardware and drive no pins.
+# Simulated instruments for a virtual board, such as BD-Sim_ESP32. They need no hardware and drive no pins.
 [equipment.mock]
 description = "Simulated power supply, logic analyzer, oscilloscope, digital pins, and multimeter"
 mock = true

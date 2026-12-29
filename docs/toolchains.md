@@ -42,10 +42,10 @@ flowchart LR
 
 | Target | Toolchain | Where | Used by |
 |---|---|---|---|
-| **ESP32**, real and virtual | ESP-IDF 6.1.1 with `xtensa-esp-elf` | The image `esp32-build`; without Docker `~/workspace/target_tools/esp-idf` | `BD-ESP32`, `BD-Sim-ESP32`, see [ESP32 (ESP-IDF)](tools/esp32.md) |
-| **Cortex-M3**, virtual | `arm-none-eabi-` of `binutils-arm-none-eabi`, and `gdb-multiarch` | Ubuntu | `PL-hello`, `PL-Firmware-Size`, see [Virtual Board (QEMU)](tools/virtual-board.md) |
-| **The server itself** | `gcc` and `make` | Ubuntu | `PL-C-Check`, `PL-C-Profile` |
-| **FPGA**, simulation only | Icarus Verilog | Ubuntu | `PL-FPGA-Check`, `run_rtl_simulation` |
+| **ESP32**, real and virtual | ESP-IDF 6.1.1 with `xtensa-esp-elf` | The image `esp32-build`; without Docker `~/workspace/target_tools/esp-idf` | `BD-ESP32`, `BD-Sim_ESP32`, see [ESP32 (ESP-IDF)](tools/esp32.md) |
+| **Cortex-M3**, virtual | `arm-none-eabi-` of `binutils-arm-none-eabi`, and `gdb-multiarch` | Ubuntu | `PL-Sim_1-CI-CD-CT-MULTI-Hello-001`, `PL-NoBoard-CI-Size-001`, see [Virtual Board (QEMU)](tools/virtual-board.md) |
+| **The server itself** | `gcc` and `make` | Ubuntu | `PL-NoBoard-CI-CT-MULTI-Check-001`, `PL-NoBoard-CI-CT-MULTI-Profile-001` |
+| **FPGA**, simulation only | Icarus Verilog | Ubuntu | `PL-FPGA-DV-RTL-Logic-001`, `run_rtl_simulation` |
 
 !!! note "Boards with Linux"
     A board with Linux needs its own toolchain, usually the SDK of its manufacturer or of Yocto. The server has none, because it depends on your board. Add it as below.

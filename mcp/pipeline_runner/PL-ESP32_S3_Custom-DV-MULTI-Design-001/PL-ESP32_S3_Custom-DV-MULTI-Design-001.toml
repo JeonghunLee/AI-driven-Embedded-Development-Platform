@@ -1,0 +1,4 @@
+# Settings of the pipeline "PL-ESP32_S3_Custom-DV-MULTI-Design-001". Its steps are in PL-ESP32_S3_Custom-DV-MULTI-Design-001.sh.
+device = "NoBoard"
+directory = "{mcp}/pytest"
+timeout_seconds = 300

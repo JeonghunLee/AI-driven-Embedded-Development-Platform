@@ -186,10 +186,10 @@ body:
       options:
         - NoBoard
         - BD-ESP32
-        - BD-ESP32-S3
-        - BD-Sim-1
-        - BD-Sim-ESP32
-        - BD-Sim-Linux
+        - BD-ESP32_S3
+        - BD-Sim_1
+        - BD-Sim_ESP32
+        - BD-Sim_Linux
       default: 0
     validations:
       required: true

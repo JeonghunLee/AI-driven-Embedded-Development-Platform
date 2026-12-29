@@ -308,7 +308,7 @@ config:
     curve: step
 ---
 flowchart LR
-    START["AI Agent or <br/> GitHub Issue <br/> PL-hello"]
+    START["AI Agent or <br/> GitHub Issue <br/> PL-Sim_1-CI-CD-CT-MULTI-Hello-001"]
     REG["Main MCP registers it <br/> its channels: <br/> phase busy"]
     subgraph Steps["Pipeline: strictly one after another"]
         S1["CI <br/> build"] --> S2["CD <br/> deploy, flash"] --> S3["CT <br/> UART, SSH, GDB <br/> equipment"]

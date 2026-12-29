@@ -165,7 +165,7 @@ read -rsp "Token: " token && printf '%s\n' "$token" > "$file"; unset token
     ```toml
     [issues]
     repository = "owner/name"
-    pipelines = ["PL-hello", "CI-HELLO-001", "CD-HELLO-001"]     # tests with mock need no entry here
+    pipelines = ["PL-Sim_1-CI-CD-CT-MULTI-Hello-001", "CI-HELLO-001", "CD-HELLO-001"]     # tests with mock need no entry here
     repeat = 10               # without a label such as repeat:50
     ```
 

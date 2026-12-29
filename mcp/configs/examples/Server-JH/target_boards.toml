@@ -2,31 +2,31 @@
 # Take it with: lnxdev-cli config --example Server-JH --write
 
 ####################################################################################################
-# BD-Sim-1: virtual board, QEMU Cortex-M3
+# BD-Sim_1: virtual board, QEMU Cortex-M3
 ####################################################################################################
-[target.BD-Sim-1]
+[target.BD-Sim_1]
 description = "QEMU Cortex-M3 board"
 target = "qemu-mps2-an385"
 equipments = []
 ci_ids = ["CI-HELLO-001"]
 cd_ids = ["CD-HELLO-001"]
-channels = ["IF-MO-UART-Sim-1"]
+channels = ["IF-MO-UART-Sim_1"]
 
 ####################################################################################################
-# BD-Sim-ESP32: virtual board, QEMU ESP32
+# BD-Sim_ESP32: virtual board, QEMU ESP32
 ####################################################################################################
-[target.BD-Sim-ESP32]
+[target.BD-Sim_ESP32]
 # Needs lnxdev-cli install esp-idf
 description = "QEMU ESP32"
 target = "qemu-esp32"
 equipments = ["test_equipments.mock.toml"]
 ci_ids = ["CI-ESP32-002"]
 cd_ids = ["CD-ESP32-002"]
-channels = ["IF-MO-UART-Sim-ESP32"]
+channels = ["IF-MO-UART-Sim_ESP32"]
 drive = { DIO0 = [0, 1] }      # levels that the digital pins give to the board, for DIO1 below
 
 # What the tests CT-BENCH-* measure on this board, and the channel that measures it; it must be one of its equipments. A test without a limit is left out
-[limits.BD-Sim-ESP32]
+[limits.BD-Sim_ESP32]
 voltage = { min = 3.2, max = 3.4, channel = "IF-MO-SUPPLY-MOCK" }   # volts
 current = { max = 0.3, channel = "IF-MO-SUPPLY-MOCK" }              # ampere
 D0_hertz = { min = 990, max = 1010, channel = "IF-MO-LOGIC-MOCK" }  # frequency of digital channel 0
@@ -49,20 +49,20 @@ cd_ids = ["CD-ESP32-001"]
 channels = ["IF-TA-JTAG-ESP32", "IF-TA-UART-ESP32"]
 
 ####################################################################################################
-# BD-ESP32-S3: real board, JTAG and UART through its own USB ports
+# BD-ESP32_S3: real board, JTAG and UART through its own USB ports
 ####################################################################################################
-[target.BD-ESP32-S3]
+[target.BD-ESP32_S3]
 # Two USB cables: "serial" is its left port, UART, and JTAG goes through the right one, USB. It needs no debug probe.
 # To make it the Wi-Fi sniffer instead, add "test_equipments.wifi_sniffer.toml" to equipments: that file changes the channels.
 # Then never enter the right port as serial: it sends the frames of all devices around it, which must not get into a log
 description = "ESP32-S3-DevKitC-1"
 serial = "/dev/ttyUSB2"
 baudrate = 115200
-openocd = "BD-ESP32-S3.cfg"  # its own JTAG; test_equipments.wifi_sniffer.toml changes it to esptool
+openocd = "BD-ESP32_S3.cfg"  # its own JTAG; test_equipments.wifi_sniffer.toml changes it to esptool
 equipments = ["test_equipments.cp210x.toml"]
 ci_ids = ["CI-ESP32S3-001"]
 cd_ids = ["CD-ESP32S3-001"]
-channels = ["IF-TA-JTAG-ESP32-S3", "IF-TA-UART-ESP32-S3"]
+channels = ["IF-TA-JTAG-ESP32_S3", "IF-TA-UART-ESP32_S3"]
 
 ####################################################################################################
 # NoBoard: no board, only instruments

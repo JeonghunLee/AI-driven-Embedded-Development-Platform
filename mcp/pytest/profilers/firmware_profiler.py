@@ -10,17 +10,16 @@ from test_record import tool_report
 
 
 def firmware_of(board: str) -> Path:
-    """Return the firmware of the pipeline that belongs to the board: PL-ESP32 for BD-ESP32."""
+    """Return the firmware of the pipeline that builds it for this board: "device" and "firmware" in its settings."""
     from main_mcp.config import load_pipelines
 
-    name = f"PL-{board.removeprefix('BD-')}"
-    pipeline = load_pipelines()[0].get(name)
-    if not pipeline or not pipeline.firmware:
-        raise RuntimeError(f"No pipeline {name} with a firmware, so the names of the functions are unknown.")
-    firmware = Path(pipeline.directory) / pipeline.firmware
-    if not firmware.is_file():
-        raise RuntimeError(f"The firmware is not built. Run: lnxdev-cli run {name} --approved")
-    return firmware
+    pipelines = {name: entry for name, entry in load_pipelines()[0].items() if entry.device == board and entry.firmware}
+    if not pipelines:
+        raise RuntimeError(f"No pipeline of {board} has a firmware in its settings, so the names of the functions are unknown.")
+    built = [firmware for entry in pipelines.values() if (firmware := Path(entry.directory) / entry.firmware).is_file()]
+    if not built:
+        raise RuntimeError(f"The firmware is not built. Run: lnxdev-cli run {min(pipelines)} --approved")
+    return max(built, key=lambda firmware: firmware.stat().st_mtime)  # the board has the last one
 
 
 def _reported(found: dict[str, Counter[str]]) -> dict[str, Counter[str]]:

@@ -136,9 +136,9 @@ flowchart LR
         A2["2#46; Channel: IF-TA-JTAG-ESP32 <br/> - Phase: busy"]
         A1 ~~~ A2
     end
-    subgraph T3["Target Board MCP BD-ESP32-S3, Status: idle"]
+    subgraph T3["Target Board MCP BD-ESP32_S3, Status: idle"]
         direction LR
-        A3["1#46; Channel: IF-TA-UART-ESP32-S3 <br/> - Phase: new"]
+        A3["1#46; Channel: IF-TA-UART-ESP32_S3 <br/> - Phase: new"]
     end
     subgraph E1["Equipment MCP digilent, Status: idle"]
         direction LR
@@ -254,11 +254,11 @@ Each violet box is one Sub MCP with its own channels: green `idle`, pink `busy`,
 <!-- --8<-- [start:channel-names] -->
 | Channel | Name | Example |
 |---|---|---|
-| **Target board**, HIL | `IF-TA-<kind>-<board>-<USB ID>` | `IF-TA-UART-ESP32-S3-10c4:ea60` |
+| **Target board**, HIL | `IF-TA-<kind>-<board>-<USB ID>` | `IF-TA-UART-ESP32_S3-10c4:ea60` |
 | A chip with several channels | The same, and its letter at the end | `IF-TA-UART-ESP32-0403:6010-B` |
 | A board in the network | The name in `ifconfig` instead of the USB ID | `IF-TA-MAC-<board>-eth0` |
 | **Equipment**, HIL | `IF-EQ-<function>-<INSTRUMENT>-<USB ID>`, from `add_channels` of its file | `IF-EQ-LOGIC-DIGILENT-0403:6014` |
-| **MOCK** | `IF-MO-<kind>-<virtual board or CT_ID>` | `IF-MO-UART-Sim-1` |
+| **MOCK** | `IF-MO-<kind>-<virtual board or CT_ID>` | `IF-MO-UART-Sim_1` |
 <!-- --8<-- [end:channel-names] -->
 
 **Phase of a channel: the state of this resource now.** There are only four:
@@ -387,7 +387,7 @@ flowchart LR
 |---|---|
 | **A `CI_ID`**, such as `CI-HELLO-001` | Its steps, and the build is kept for CD |
 | A table `[pipelines.PL-<name>.build]` in `target_boards.toml` | Only its `build` steps run |
-| A pipeline with a script, such as `PL-hello` | Refused: its steps are known only while it runs. Use its `CI_ID` |
+| A pipeline with a script, such as `PL-Sim_1-CI-CD-CT-MULTI-Hello-001` | Refused: its steps are known only while it runs. Use its `CI_ID` |
 | A `CD_ID` | Refused: it writes onto a board |
 
 - The same pipeline never builds twice in one directory at the same time, also not while a pipeline run uses it.
@@ -1107,8 +1107,8 @@ The status of the Local LLM MCP names the `RUN_ID` of each work, and the channel
 
 ```text
 busy      Local LLM MCP
-          job       codex: PL-ESP32
-          RUN_ID    20260115-100000-PL-ESP32
+          job       codex: PL-ESP32-CI-CD-CT-MULTI-Debug-001
+          RUN_ID    20260115-100000-PL-ESP32-CI-CD-CT-MULTI-Debug-001
           step      running, uses IF-TA-JTAG-ESP32-0403:6010-A, IF-TA-UART-ESP32-0403:6010-B
 ```
 

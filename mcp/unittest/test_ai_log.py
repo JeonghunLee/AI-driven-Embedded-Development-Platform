@@ -14,7 +14,7 @@ from sub_mcp.local_llm.local_llm import InputTooLong
 sys.path.insert(0, str(Path(__file__).parents[2] / "scripts"))
 import add_results  # noqa: E402
 
-JOB = {"id": "20260101-100000-PL-hello", "who": "codex", "what": "Run pipeline PL-hello"}
+JOB = {"id": "20260101-100000-PL-Sim_1-CI-CD-CT-MULTI-Hello-001", "who": "codex", "what": "Run pipeline PL-Sim_1-CI-CD-CT-MULTI-Hello-001"}
 
 
 @pytest.fixture

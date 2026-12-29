@@ -7,8 +7,8 @@ an own board can begin with a copy. Read them, but do not change them.
 
 | Folder | Board | Of | Used by |
 | :--- | :--- | :--- | :--- |
-| `AM62A7/` | SK-AM62A-LP | Texas Instruments | `PL-PCB-AM62A7` |
-| `ESP32-S3/` | ESP32-S3-DevKitC-1 v1.1 | Espressif | `PL-PCB-ESP32S3` |
+| `AM62A7/` | SK-AM62A-LP | Texas Instruments | `PL-AM62A7_Custom-DV-MULTI-Design-001` |
+| `ESP32-S3/` | ESP32-S3-DevKitC-1 v1.1 | Espressif | `PL-ESP32_S3_Custom-DV-MULTI-Design-001` |
 
 `SOURCE.txt` in each folder has the address that it came from.
 

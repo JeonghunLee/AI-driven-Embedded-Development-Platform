@@ -146,7 +146,7 @@ lnxdev-cli status
 
     Sub MCPs:
       idle      Build MCP
-      idle      Target Board MCP BD-Sim-1
+      idle      Target Board MCP BD-Sim_1
       error     Equipment MCP digilent
                 reason    No Digilent device is connected to the server.
       error     Equipment MCP ft2232 (same hardware as BD-ESP32)
@@ -261,7 +261,7 @@ Now check in this window, in which `~/workspace` is open:
 | **The extensions are there** | **Extensions**, type `@recommended` | [All three](vs-code-debugging.md#extensions) installed in `SSH: dev-server` |
 | The tasks are there | **Terminal → Run Task** | `Remote Setup-1: Checklist`, `CLI: Status`, and the [others](vs-code-tasks.md#remote-tasks) |
 | **The tests are found** | The flask symbol, **Testing** | [`mcp/pytest/test_cases`](vs-code-tasks.md#tests-in-the-testing-view) with its tests |
-| **The debugger works** | **Run and Debug**, `Board: BD-Sim-1, hello`, ++f5++ | It stops at the first line, in `reset`, see [VS Code Debugging](vs-code-debugging.md#debug-a-board) |
+| **The debugger works** | **Run and Debug**, `Board: BD-Sim_1, hello`, ++f5++ | It stops at the first line, in `reset`, see [VS Code Debugging](vs-code-debugging.md#debug-a-board) |
 
 ## Check the Connection of the AI Agent
 
@@ -271,8 +271,8 @@ Ask it in a new conversation:
 
 | Check | Ask | You should see |
 |---|---|---|
-| **The agent is connected** | "Show the devices of lnxdev" | Your boards and `BD-Sim-1` |
-| The pipelines can be used | "Show the pipelines": [`get_pipelines`](tools/overview.md) | `PL-hello` and your own ones. One with an `error` names what is missing |
+| **The agent is connected** | "Show the devices of lnxdev" | Your boards and `BD-Sim_1` |
+| The pipelines can be used | "Show the pipelines": [`get_pipelines`](tools/overview.md) | `PL-Sim_1-CI-CD-CT-MULTI-Hello-001` and your own ones. One with an `error` names what is missing |
 | The tests are there | "Show the tests": [`get_test_list`](tools/overview.md) | `CT-UART-001` and the others |
 | The local LLM is ready, if you use it | "Is the local LLM ready?" | The configured model is installed |
 

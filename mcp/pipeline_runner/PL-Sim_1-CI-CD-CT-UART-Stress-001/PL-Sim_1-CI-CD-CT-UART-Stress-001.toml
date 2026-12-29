@@ -1,0 +1,3 @@
+# Settings of the pipeline "PL-Sim_1-CI-CD-CT-UART-Stress-001". Its steps are in PL-Sim_1-CI-CD-CT-UART-Stress-001.sh.
+device = "BD-Sim_1"
+firmware = "hello.elf"

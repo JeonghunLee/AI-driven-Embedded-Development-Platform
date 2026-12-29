@@ -348,7 +348,7 @@ def test_extension(fifo: FifoPort) -> None:
 
 ### USB-UART of the Target Board
 
-These tests need the [test firmware](../tools/esp32.md) of the pipeline `PL-ESP32` on the board (`PL-ESP32-S3` for an ESP32-S3), and `serial` in `target_boards.toml`.
+These tests need the [test firmware](../tools/esp32.md) of the pipeline `PL-ESP32-CI-CD-CT-MULTI-Debug-001` on the board (`PL-ESP32_S3-CI-CD-CT-MULTI-Full-001` for an ESP32-S3), and `serial` in `target_boards.toml`.
 
 | CT_ID | Checks | Result on 2026-12-26 |
 |---|---|---|

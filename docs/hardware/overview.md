@@ -75,7 +75,7 @@ flowchart LR
 | Rule | Why |
 |---|---|
 | The PCB of the board is an `HW_ID` too | Its size, holes, and tracks are checked like any other design |
-| **Every `HW_ID` belongs to a `BOARD_ID`**, also before the board is built | You choose the name first, such as `BD-AM62A7-Custom`, so all results of the board are found below one name |
+| **Every `HW_ID` belongs to a `BOARD_ID`**, also before the board is built | You choose the name first, such as `BD-AM62A7_Custom`, so all results of the board are found below one name |
 | An own board that is made from an EVM has another `BOARD_ID` than the EVM | They are two boards: `BD-AM62A7` is the one of TI |
 | An evaluation board (**EVM**) has a `BOARD_ID`, also if you do not have it | It is a real board of another company, such as `BD-AM62A7` |
 | Without the real board, the results say *only its design* | Its files were checked, and no board was used |
@@ -164,9 +164,9 @@ An `HW_ID` is one design: the PCB of a board, a module such as a filter, or the 
 | HW_ID | BOARD_ID | What it is | Based on | Changes | Tests |
 |---|---|---|---|---|---|
 | `HW-PCB-AM62A7-001` | `BD-AM62A7` | EVM SK-AM62A-LP of TI for the AM62A7, as TI publishes it: the start of an own design | - | - | `DV-DRC-006`, `008`, `DV-ERC-002`, `DV-SIM-010`, `011` |
-| `HW-PCB-AM62A7-CUSTOM-001` | `BD-AM62A7-Custom` | Custom board of our own, made from the EVM of TI for the AM62A7 | `HW-PCB-AM62A7-001` | Without HDMI: 47 parts less | `DV-DRC-007`, `009` to `011` |
-| `HW-PCB-ESP32S3-001` | `BD-ESP32-S3` | EVM ESP32-S3-DevKitC-1 v1.1 of Espressif, as Espressif publishes it: the start of an own design | - | - | `DV-DRC-012` |
-| `HW-PCB-ESP32S3-CUSTOM-001` | `BD-ESP32-S3-Custom` | Custom board of our own with an ESP32-S3, made from the EVM of Espressif | `HW-PCB-ESP32S3-001` | Only the USB port of the chip: without the USB-UART chip and its port 21 parts less, and the capacitor C15 at the 5 V is mounted | `DV-DRC-013`, `014`, `DV-ERC-003`, `DV-SIM-012` |
+| `HW-PCB-AM62A7-CUSTOM-001` | `BD-AM62A7_Custom` | Custom board of our own, made from the EVM of TI for the AM62A7 | `HW-PCB-AM62A7-001` | Without HDMI: 47 parts less | `DV-DRC-007`, `009` to `011` |
+| `HW-PCB-ESP32S3-001` | `BD-ESP32_S3` | EVM ESP32-S3-DevKitC-1 v1.1 of Espressif, as Espressif publishes it: the start of an own design | - | - | `DV-DRC-012` |
+| `HW-PCB-ESP32S3-CUSTOM-001` | `BD-ESP32_S3_Custom` | Custom board of our own with an ESP32-S3, made from the EVM of Espressif | `HW-PCB-ESP32S3-001` | Only the USB port of the chip: without the USB-UART chip and its port 21 parts less, and the capacitor C15 at the 5 V is mounted | `DV-DRC-013`, `014`, `DV-ERC-003`, `DV-SIM-012` |
 | `HW-PCB-FILTER-001` | `BD-Filter` | Low-pass filter, the small example in mcp/pytest/test_tools/pcb/filter | - | - | `DV-DRC-001` to `005`, `DV-ERC-001`, `DV-SIM-001`, `003`, `004` |
 | `HW-RTL-FIFO-001` | `BD-FPGA` | FIFO between an FT2232H and an FPGA, in mcp/pytest/test_tools/fpga/fifo_link.v | - | - | `DV-RTL-002` to `005` |
 | `HW-RTL-PWM-001` | `BD-FPGA` | PWM in an FPGA, the small example in mcp/pytest/test_tools/fpga/pwm.v | - | - | `DV-RTL-001` |
@@ -180,7 +180,7 @@ Add your own design, or the next version:
 ```toml
 [HW-PCB-AM62A7-CUSTOM-002]
 description = "Custom board of our own, made from the EVM of TI for the AM62A7"
-board = "BD-AM62A7-Custom"
+board = "BD-AM62A7_Custom"
 based_on = "HW-PCB-AM62A7-CUSTOM-001"
 changes = "Also without audio"
 tests = ["DV-DRC-010"]
@@ -220,13 +220,13 @@ The rules are in [BOARD_ID, HW_ID, and DV_ID](#board_id-hw_id-and-dv_id).
 |---|---|
 | **`run_test("DV-*")`** | All checks of all designs |
 | `run_test("DV-ERC-*")` | Only one kind |
-| **`run_pipeline("PL-PCB-AM62A7")`** | Circuit diagram, layout, simulation, tracks, and files for the factory, with the design of a real board: the one of TI for the AM62A7 |
-| `run_pipeline("PL-PCB-ESP32S3")` | The same with a small board, that of Espressif for the ESP32-S3 |
-| `run_pipeline("PL-PCB-Check")` | The same with a small filter |
-| `run_pipeline("PL-FPGA-Check")` | The logic of an FPGA, from the inside to the outside |
+| **`run_pipeline("PL-AM62A7_Custom-DV-MULTI-Design-001")`** | Circuit diagram, layout, simulation, tracks, and files for the factory, with the design of a real board: the one of TI for the AM62A7 |
+| `run_pipeline("PL-ESP32_S3_Custom-DV-MULTI-Design-001")` | The same with a small board, that of Espressif for the ESP32-S3 |
+| `run_pipeline("PL-Filter-DV-MULTI-Design-001")` | The same with a small filter |
+| `run_pipeline("PL-FPGA-DV-RTL-Logic-001")` | The logic of an FPGA, from the inside to the outside |
 
 !!! note "Only when you name them"
-    A [GitHub issue](../tools/github-issue-driven-workflow.md#five-forms) starts all checks of one `HW_ID`, with the form **HW Request**, or `PL-PCB-Check`, `PL-PCB-AM62A7`, `PL-PCB-ESP32S3`, and `PL-FPGA-Check` with the form **PL Request**.
+    A [GitHub issue](../tools/github-issue-driven-workflow.md#five-forms) starts all checks of one `HW_ID`, with the form **HW Request**, or `PL-Filter-DV-MULTI-Design-001`, `PL-AM62A7_Custom-DV-MULTI-Design-001`, `PL-ESP32_S3_Custom-DV-MULTI-Design-001`, and `PL-FPGA-DV-RTL-Logic-001` with the form **PL Request**.
 
 | Where | What |
 |---|---|

@@ -527,7 +527,7 @@ flowchart LR
 <br/>
 
 !!! abstract "Wi-Fi Sniffer"
-    The board `BD-ESP32-S3`, which **listens to the Wi-Fi of the target board** and sends what it hears to the server through USB.
+    The board `BD-ESP32_S3`, which **listens to the Wi-Fi of the target board** and sends what it hears to the server through USB.
 
 !!! tip "The firmware is a project of its own: wifisniffer"
     | | Link |

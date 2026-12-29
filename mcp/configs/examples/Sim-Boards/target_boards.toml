@@ -2,31 +2,31 @@
 # Take it with: lnxdev-cli config --example Sim-Boards --write
 
 ####################################################################################################
-# BD-Sim-1: virtual board, QEMU Cortex-M3
+# BD-Sim_1: virtual board, QEMU Cortex-M3
 ####################################################################################################
-[target.BD-Sim-1]
+[target.BD-Sim_1]
 description = "QEMU Cortex-M3 board"
 target = "qemu-mps2-an385"
 equipments = []
 ci_ids = ["CI-HELLO-001"]
 cd_ids = ["CD-HELLO-001"]
-channels = ["IF-MO-UART-Sim-1"]
+channels = ["IF-MO-UART-Sim_1"]
 
 ####################################################################################################
-# BD-Sim-ESP32: virtual board, QEMU ESP32
+# BD-Sim_ESP32: virtual board, QEMU ESP32
 ####################################################################################################
-[target.BD-Sim-ESP32]
+[target.BD-Sim_ESP32]
 # Needs lnxdev-cli install esp-idf
 description = "QEMU ESP32"
 target = "qemu-esp32"
 equipments = ["test_equipments.mock.toml"]
 ci_ids = ["CI-ESP32-002"]
 cd_ids = ["CD-ESP32-002"]
-channels = ["IF-MO-UART-Sim-ESP32"]
+channels = ["IF-MO-UART-Sim_ESP32"]
 drive = { DIO0 = [0, 1] }      # levels that the digital pins give to the board, for DIO1 below
 
 # What the tests CT-BENCH-* measure on this board, and the channel that measures it; it must be one of its equipments. A test without a limit is left out
-[limits.BD-Sim-ESP32]
+[limits.BD-Sim_ESP32]
 voltage = { min = 3.2, max = 3.4, channel = "IF-MO-SUPPLY-MOCK" }   # volts
 current = { max = 0.3, channel = "IF-MO-SUPPLY-MOCK" }              # ampere
 D0_hertz = { min = 990, max = 1010, channel = "IF-MO-LOGIC-MOCK" }  # frequency of digital channel 0
@@ -35,13 +35,13 @@ A0_max = { min = 3.2, max = 3.4, channel = "IF-MO-SCOPE-MOCK" }     # highest vo
 DIO1 = { min = 1, max = 1, channel = "IF-MO-GPIO-MOCK" }            # level of pin DIO 1, after drive = { DIO0 = [0, 1] } of the board
 
 ####################################################################################################
-# BD-Sim-Linux: virtual board, QEMU ARM64 with Linux
+# BD-Sim_Linux: virtual board, QEMU ARM64 with Linux
 ####################################################################################################
-[target.BD-Sim-Linux]
+[target.BD-Sim_Linux]
 # Needs: lnxdev-cli install linux-board
 description = "QEMU ARM64 board with Linux"
 target = "qemu-arm64-linux"
 equipments = []
 ci_ids = []
 cd_ids = []
-channels = ["IF-MO-UART-Sim-Linux"]
+channels = ["IF-MO-UART-Sim_Linux"]

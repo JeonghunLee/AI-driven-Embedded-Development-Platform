@@ -16,8 +16,8 @@ You ask the AI agent, and it calls the tool. A [GitHub issue](../tools/github-is
 |---|---|---|
 | **Build** | `build_project("CI-HELLO-001")` | CI/CD Request |
 | **Bring a build onto the board** | `run_pipeline("CD-HELLO-001")` | CI/CD Request |
-| **Run a pipeline** | `run_pipeline("PL-hello")` | PL Request |
-| Repeat it, to find a rare failure | `delegate_work("PL-hello", repeat=100)` | PL Request, with the number of runs |
+| **Run a pipeline** | `run_pipeline("PL-Sim_1-CI-CD-CT-MULTI-Hello-001")` | PL Request |
+| Repeat it, to find a rare failure | `delegate_work("PL-Sim_1-CI-CD-CT-MULTI-Hello-001", repeat=100)` | PL Request, with the number of runs |
 | **Test a board** | `run_test("CT-UART-001")` | CT Request |
 | **Check a design** | `run_test("DV-ERC-001")` | HW Request |
 | See what is in use | `get_mcp_status` | - |
@@ -54,7 +54,7 @@ You ask the AI agent, and it calls the tool. A [GitHub issue](../tools/github-is
 | `lnxdev-cli thermal` | [Thermal images](../tools/sub-mcp.md#thermal-images-of-the-target-board) |
 | `lnxdev-cli pcb-order look`, `price`, `cart`, `state` | [Order the board](../hardware/pcb-layout-drc.md#order-with-pcbway) |
 
-`lnxdev-cli <name> --help` shows all options, for example `lnxdev-cli run PL-hello --help`.
+`lnxdev-cli <name> --help` shows all options, for example `lnxdev-cli run PL-Sim_1-CI-CD-CT-MULTI-Hello-001 --help`.
 
 ??? question "Why one command?"
     Every command goes the same way: `lnxdev-cli`, the [CLI MCP](../tools/device-locks.md#commands-come-last), the Main MCP. So there is one lock, one place in the line, and one message if something is in use.
@@ -117,7 +117,7 @@ The first two letters of the ID say what runs, so the ID comes first and its opt
 
 | ID | What runs | Example |
 |---|---|---|
-| `PL-` | A [pipeline](../tools/pipeline-runner.md) | `lnxdev-cli run PL-hello` |
+| `PL-` | A [pipeline](../tools/pipeline-runner.md) | `lnxdev-cli run PL-Sim_1-CI-CD-CT-MULTI-Hello-001` |
 | `CI-`, `CD-` | One build, or bringing one onto the board | `lnxdev-cli run CD-HELLO-001@6a48ae7` |
 | `CT-`, `DV-` | [Tests](../pytest-framework.md): one, a group, or a group of your own | `lnxdev-cli run "CT-UART-*"` |
 | `HW-` | All checks of one [design](../hardware/overview.md): each `DV_ID` that belongs to it | `lnxdev-cli run HW-PCB-FILTER-001` |
@@ -178,7 +178,7 @@ Without options, it shows the entries for connected devices and changes nothing.
 | `docker` | [Docker](../github-docker-setup.md#docker-images) of this account, to build a project in a container. Only its packages of Ubuntu need `sudo` | 0.3 GB, and the images |
 | `host-tools` | [KiCad, ngspice, and Gerbv in Docker](../toolchains.md#host-tools-in-docker), instead of their packages of Ubuntu | 0.7 GB, the image |
 | `wifi-sniffer` | Source of the firmware for an ESP32-S3 that listens to the Wi-Fi of a board. It is not written to a board | 20 MB |
-| `linux-board` | Small Linux for the [virtual ARM64 board](../tools/virtual-board.md) `BD-Sim-Linux` | 15 MB |
+| `linux-board` | Small Linux for the [virtual ARM64 board](../tools/virtual-board.md) `BD-Sim_Linux` | 15 MB |
 | `copper` | FastHenry, FastCap, and the impedance of tracks | 0.2 GB |
 | `libraries` | Symbols and footprints of KiCad | 0.4 GB |
 | `boards` | [Reference boards](../hardware/pcb-layout-drc.md) of TI and Espressif, into `target_reference` | 90 MB |

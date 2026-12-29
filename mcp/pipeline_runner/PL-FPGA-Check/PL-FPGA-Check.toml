@@ -1,4 +1,0 @@
-# Settings of the pipeline "PL-FPGA-Check". Its steps are in PL-FPGA-Check.sh.
-device = "NoBoard"
-directory = "{mcp}/pytest"
-timeout_seconds = 600

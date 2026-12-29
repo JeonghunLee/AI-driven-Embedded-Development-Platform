@@ -75,7 +75,7 @@ Each step narrows down where the time goes:
 | 2. Which function? | `CT-JTAG-PROFILE-001`, `profile_firmware` | `busy`, with 23.4 % |
 | 3. Is it better now? | The same test after the change, with the same number of seconds | Differences of a few percent mean nothing |
 
-The AI agent measures memory, tasks, and functions, one after another, with `run_pipeline("PL-ESP32-Profile")`, after your approval.
+The AI agent measures memory, tasks, and functions, one after another, with `run_pipeline("PL-ESP32-CT-MULTI-Profile-001")`, after your approval.
 
 ### A Profiler in a Fixture
 

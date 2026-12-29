@@ -42,9 +42,9 @@ flowchart LR
 !!! info "Who asks: always through the Main MCP"
     | Request from | How it reaches the Main MCP | Example |
     |---|---|---|
-    | **AI Agent** | Through SSH, with an MCP tool | `run_pipeline("PL-ESP32")` |
-    | **GitHub Issue** | The program `lnxdev-mcp-issues` on the server brings the request, see [GitHub Issue-driven Workflow](../tools/github-issue-driven-workflow.md) | Labels `PIPELINE_ID:PL-ESP32` and `test:start` |
-    | **Pipeline command** | You in a terminal, or cron, through the CLI MCP. **Not recommended**: it [comes last](../tools/device-locks.md#commands-come-last) | `lnxdev-cli run PL-ESP32` |
+    | **AI Agent** | Through SSH, with an MCP tool | `run_pipeline("PL-ESP32-CI-CD-CT-MULTI-Debug-001")` |
+    | **GitHub Issue** | The program `lnxdev-mcp-issues` on the server brings the request, see [GitHub Issue-driven Workflow](../tools/github-issue-driven-workflow.md) | Labels `PIPELINE_ID:PL-ESP32-CI-CD-CT-MULTI-Debug-001` and `test:start` |
+    | **Pipeline command** | You in a terminal, or cron, through the CLI MCP. **Not recommended**: it [comes last](../tools/device-locks.md#commands-come-last) | `lnxdev-cli run PL-ESP32-CI-CD-CT-MULTI-Debug-001` |
 
     The **Main MCP** registers each job with its `RUN_ID`, gives a board to only one job at a time, and knows the results of all of them. The Sub MCPs are left out in the picture: a pipeline runs its steps itself.
 
@@ -64,7 +64,7 @@ flowchart LR
 | **CI_ID** | Build and verify one source, and keep the build | `CI-ESP32-001` |
 | **CD_ID** | Bring this build onto one board | `CD-ESP32-001` |
 | **CT_ID** | Check one function, once or many times | `CT-UART-001` |
-| **PIPELINE_ID** | Several of them in a fixed order | `PL-ESP32` |
+| **PIPELINE_ID** | Several of them in a fixed order | `PL-ESP32-CI-CD-CT-MULTI-Debug-001` |
 
 Every other ID, how the names are built, and where each result is kept: **[ID Structure](../id-structure.md)**.
 
@@ -187,7 +187,7 @@ Tried on 2026-12-27 with a real ESP32 on an ESP-Prog, through UART and JTAG. A m
 | 8. Go back to the first build | `CD-ESP32-001@<build>` | Passed, without building it again |
 
 !!! success "What this shows"
-    A firmware can build and start, and still be wrong. Only CT has found it, and the same test has proven the patch. The virtual ESP32 (`BD-Sim-ESP32`) finds the same mistake without a board.
+    A firmware can build and start, and still be wrong. Only CT has found it, and the same test has proven the patch. The virtual ESP32 (`BD-Sim_ESP32`) finds the same mistake without a board.
 
 ### What Belongs to Which ID
 
@@ -208,4 +208,4 @@ The files of the first four are in `result/<BOARD_ID>/<RUN_ID>/`, and start with
 Their states are in [Bug Management](../code-modification/bug-management.md#states) and [Patch Management](../code-modification/patch-management.md#states), and what the server checks in [Verify a Patch](../code-modification/patch-management.md#verify-a-patch).
 
 !!! success "Next"
-    Start with [CI](ci-cd-ct.md#continuous-integration-ci), or run the ready pipeline `PL-hello` with the [Pipeline Runner](../tools/pipeline-runner.md).
+    Start with [CI](ci-cd-ct.md#continuous-integration-ci), or run the ready pipeline `PL-Sim_1-CI-CD-CT-MULTI-Hello-001` with the [Pipeline Runner](../tools/pipeline-runner.md).

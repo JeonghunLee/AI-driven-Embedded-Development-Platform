@@ -38,7 +38,7 @@ def configure(tmp_path, monkeypatch, settings='server = "server-a"', report='["d
     config = tmp_path / "target_boards.toml"
     config.write_text(f"""
 lock_dir = "{tmp_path}"
-[pipelines.PL-hello]
+[pipelines.PL-Sim_1-CI-CD-CT-MULTI-Hello-001]
 directory = "{tmp_path}"
 report = {report}
 test = {{ unit = {{ command = ["true"] }}, end = {{ command = ["true"] }} }}
@@ -51,10 +51,10 @@ repository = "owner/name"
 
 def job(tmp_path, failure="", image=False):
     """Return the folder and the reports of one finished run."""
-    results = ResultFolder("PL-hello", tmp_path / "result", "BD-Sim-1", "MOCK BD-Sim-1")
+    results = ResultFolder("PL-Sim_1-CI-CD-CT-MULTI-Hello-001", tmp_path / "result", "BD-Sim_1", "MOCK BD-Sim_1")
     folder = results.add_run()
     step = StepReport("test", "unit", "failed" if failure else "passed", failure=failure, seconds=1.5, values={"volt": 3.3})
-    report = PipelineReport(run_id=1, pipeline="PL-hello", directory=str(tmp_path), folder=str(results.path), repetition=folder.name, steps=[step], finished=True, passed=not failure)
+    report = PipelineReport(run_id=1, pipeline="PL-Sim_1-CI-CD-CT-MULTI-Hello-001", directory=str(tmp_path), folder=str(results.path), repetition=folder.name, steps=[step], finished=True, passed=not failure)
     if image:
         Path(f"{folder}-wave 1.svg").write_text("<svg/>")
     results.finish_run(folder, report)
@@ -75,7 +75,7 @@ def branches(remote):
 
 def test_report_and_overview(remote, tmp_path):
     results, reports = job(tmp_path, image=True)
-    [line] = send_reports(load_pipeline("PL-hello"), results, reports, "claude")
+    [line] = send_reports(load_pipeline("PL-Sim_1-CI-CD-CT-MULTI-Hello-001"), results, reports, "claude")
     name = results.path.name
     assert line == f"Report on GitHub: https://github.com/owner/name/blob/db_result_00/docs/tests/server-a/{name}.md"
     folder = f"docs/tests/server-a/{name}"
@@ -83,21 +83,21 @@ def test_report_and_overview(remote, tmp_path):
     page = show(remote, f"db_result_00:{folder}.md")
     assert "0 of 1 runs failed" in page and "| test.unit | passed | - | 1.5 | volt = 3.3 |" in page
     assert f"({name}/run-001-wave_1.svg)" in page
-    assert f"| [{name}]({folder}.md) | server-a | - | PL-hello | MOCK BD-Sim-1 | **passed** | 0 of 1 |" in show(remote, "db_result_00:README.md")
+    assert f"| [{name}]({folder}.md) | server-a | - | PL-Sim_1-CI-CD-CT-MULTI-Hello-001 | MOCK BD-Sim_1 | **passed** | 0 of 1 |" in show(remote, "db_result_00:README.md")
     assert "secret-token" not in git("log", "--all", "-p", folder=remote)
 
 
 def test_nothing_internal_is_published(remote, tmp_path, monkeypatch):
     failure = f"ERROR 10.1.2.3 in {Path.home()}/a by {getpass.getuser()}"
     results, reports = job(tmp_path, failure)
-    db_branch.publish(load_pipeline("PL-hello"), results, reports, "summary")
+    db_branch.publish(load_pipeline("PL-Sim_1-CI-CD-CT-MULTI-Hello-001"), results, reports, "summary")
     everything = git("log", "--all", "-p", folder=remote)
     assert "| Failed steps | test.unit |" in everything and "**failed**" in everything
     for text in ("ERROR", "summary", str(tmp_path), str(Path.home())):
         assert text not in everything
 
     configure(tmp_path, monkeypatch, 'server = "server-a"\npublish_details = true')
-    db_branch.publish(load_pipeline("PL-hello"), *job(tmp_path, failure), "summary of 10.1.2.3")
+    db_branch.publish(load_pipeline("PL-Sim_1-CI-CD-CT-MULTI-Hello-001"), *job(tmp_path, failure), "summary of 10.1.2.3")
     everything = git("log", "--all", "-p", folder=remote)
     assert "ERROR <address> in ~/a by <user>" in everything and "summary of <address>" in everything
     assert "10.1.2.3" not in everything and str(Path.home()) not in everything
@@ -108,17 +108,17 @@ def test_logs_are_files_on_the_branch(remote, tmp_path, monkeypatch):
     results, reports = job(tmp_path, "broken")
     for number, passed in ((2, True), (3, True)):
         folder = results.add_run()
-        reports.append(PipelineReport(run_id=number, pipeline="PL-hello", directory=str(tmp_path), folder=str(results.path), repetition=folder.name, steps=[], finished=True, passed=passed))
+        reports.append(PipelineReport(run_id=number, pipeline="PL-Sim_1-CI-CD-CT-MULTI-Hello-001", directory=str(tmp_path), folder=str(results.path), repetition=folder.name, steps=[], finished=True, passed=passed))
         results.finish_run(folder, reports[-1])
     for number in (1, 2, 3):
         (results.path / f"run-00{number}-log-uart.log").write_text(f"\x1b[32mrun {number}\x1b[0m at 10.1.2.3 MAC: 24:0a:c4:11:22:33 {{b'\\xaa4\\x12', b'ok'}}\n/dev/serial/by-id/usb-FTDI_FT4SECRET-if00\n```\n--8<-- x")
         (results.path / f"run-00{number}-empty.log").write_text("\n")
     (results.path / "run-003-log-long.log").write_text("".join(f"line {number}\n" for number in range(1700)))
-    db_branch.publish(load_pipeline("PL-hello"), results, reports)
+    db_branch.publish(load_pipeline("PL-Sim_1-CI-CD-CT-MULTI-Hello-001"), results, reports)
     assert not [name for name in files(remote, "db_result_00") if name.endswith(".log")]
 
     configure(tmp_path, monkeypatch, 'server = "server-a"\npublish_details = true')
-    db_branch.publish(load_pipeline("PL-hello"), results, reports)
+    db_branch.publish(load_pipeline("PL-Sim_1-CI-CD-CT-MULTI-Hello-001"), results, reports)
     folder = f"docs/tests/server-a/{results.path.name}"
     names = [name for name in files(remote, "db_result_00") if name.endswith(".log")]
     assert names == [f"{folder}/{name}" for name in ("run-001-log-uart.log", "run-003-log-long.log", "run-003-log-uart.log")]
@@ -147,7 +147,7 @@ def test_each_server_has_its_own_branch(remote, tmp_path, monkeypatch):
     configs = []
     for number in range(4):
         configure(tmp_path, monkeypatch, f'server = "server-{number}"')
-        configs.append((load_pipeline("PL-hello"), db_branch.load_db_branch_config(), *job(tmp_path)))
+        configs.append((load_pipeline("PL-Sim_1-CI-CD-CT-MULTI-Hello-001"), db_branch.load_db_branch_config(), *job(tmp_path)))
     names = iter(configs)
     monkeypatch.setattr(db_branch, "load_db_branch_config", lambda: next(names)[1])
     with ThreadPoolExecutor() as pool:  # all of them want the first free number
@@ -164,13 +164,13 @@ def test_each_server_has_its_own_branch(remote, tmp_path, monkeypatch):
     for name, former, owner in (("server-1", "[]", "server-1"), ("Server-New", '["server-2"]', "server-2")):
         configure(tmp_path, monkeypatch, f'server = "{name}"\nformer_names = {former}')
         monkeypatch.setattr(db_branch, "remote_url", lambda _: str(remote))
-        assert f"/{owners[owner]}/" in db_branch.publish(load_pipeline("PL-hello"), *job(tmp_path)).address
+        assert f"/{owners[owner]}/" in db_branch.publish(load_pipeline("PL-Sim_1-CI-CD-CT-MULTI-Hello-001"), *job(tmp_path)).address
     assert len(branches(remote)) == 4
 
 
 def test_next_branch(remote, tmp_path, monkeypatch):
     monkeypatch.setattr(db_branch, "MOST_REPORTS", 2)
-    config = load_pipeline("PL-hello")
+    config = load_pipeline("PL-Sim_1-CI-CD-CT-MULTI-Hello-001")
     links = [db_branch.publish(config, *job(tmp_path)).address for _ in range(3)]
     assert [re.search(r"db_result_\d+", link)[0] for link in links] == ["db_result_00", "db_result_00", "db_result_01"]
     assert len(files(remote, "db_result_01")) == 5  # begins empty
@@ -182,7 +182,7 @@ def test_problems_do_not_change_the_result(remote, tmp_path, monkeypatch):
     hook = remote / "hooks" / "pre-receive"
     hook.write_text("#!/bin/sh\necho 'Permission denied' >&2\nexit 1\n")
     hook.chmod(0o755)
-    config, (results, reports) = load_pipeline("PL-hello"), job(tmp_path)
+    config, (results, reports) = load_pipeline("PL-Sim_1-CI-CD-CT-MULTI-Hello-001"), job(tmp_path)
     [line] = send_reports(config, results, reports, "claude")
     assert line.startswith("No report on GitHub: git push failed") and "secret-token" not in line
     monkeypatch.setattr(db_branch, "remote_url", lambda repository: str(tmp_path / "missing"))
@@ -201,7 +201,7 @@ def test_wrong_settings(remote, tmp_path, monkeypatch, settings):
 
 def test_json_can_be_read_by_programs(remote, tmp_path):
     results, reports = job(tmp_path)
-    db_branch.publish(load_pipeline("PL-hello"), results, reports)
+    db_branch.publish(load_pipeline("PL-Sim_1-CI-CD-CT-MULTI-Hello-001"), results, reports)
     data = json.loads(show(remote, f"db_result_00:docs/tests/server-a/{results.path.name}.json"))
     assert data["statistics"]["runs"] == 1 and data["last_run"][0]["values"] == {"volt": 3.3}
 
@@ -237,7 +237,7 @@ def site(monkeypatch):
 def test_page_on_the_site(remote, tmp_path, monkeypatch, site):
     configure(tmp_path, monkeypatch, 'server = "server-a"\nsite = "https://owner.github.io/name/"')
     results, reports = job(tmp_path)
-    published = db_branch.publish(load_pipeline("PL-hello"), results, reports)
+    published = db_branch.publish(load_pipeline("PL-Sim_1-CI-CD-CT-MULTI-Hello-001"), results, reports)
     path = f"/tests/server-a/{results.path.name}.html"
     assert published.page == f"https://owner.github.io/name{path}" and not published.problem
     assert site == [{"event_type": "db-result"}, ("POST", "/repos/owner/name/dispatches", "Bearer secret-token")]
@@ -257,7 +257,7 @@ def test_results_in_the_documentation(remote, tmp_path, monkeypatch):
         results, reports = job(tmp_path, failure, image=True)
         if issue:  # a pipeline that builds and flashes with IDs
             reports[0].builds = {"CI-APP-001": "1234567", "CD-APP-001": "CI-APP-001@1234567"}
-        db_branch.publish(load_pipeline("PL-hello"), results, reports, issue=issue)
+        db_branch.publish(load_pipeline("PL-Sim_1-CI-CD-CT-MULTI-Hello-001"), results, reports, issue=issue)
         names.append(results.path.name)
     clone = tmp_path / "clone"
     clone.mkdir()
@@ -275,15 +275,15 @@ def test_results_in_the_documentation(remote, tmp_path, monkeypatch):
     page = (clone / "docs/tests/pipeline-results.md").read_text()
     issues, local = page.split("## Local")
     assert "**Jobs of GitHub issues: 1**, 0 passed, 1 failed." in issues and f"{names[0]}.md" not in issues
-    assert f"<br/>[#12](https://github.com/owner/name/issues/12) | NoBoard | [PL-hello](server-a/{names[1]}.md) | [CI-APP-001](server-a/{names[1]}.md), [CD-APP-001](server-a/{names[1]}.md) | - |" in issues
+    assert f"<br/>[#12](https://github.com/owner/name/issues/12) | NoBoard | [PL-Sim_1-CI-CD-CT-MULTI-Hello-001](server-a/{names[1]}.md) | [CI-APP-001](server-a/{names[1]}.md), [CD-APP-001](server-a/{names[1]}.md) | - |" in issues
     assert f"{names[1]}.md" not in local and "-table -->" not in page and "-list -->" not in page
     branches, continuous = local.split("### Continuous")
     assert "| **[db_result_00](https://github.com/owner/name/tree/db_result_00)** | 1 |" in branches
     assert "| **[server-a](server-a/server.md)** |" in branches
     continuous, recent = continuous.split("### Recent")
-    assert f"| NoBoard | **[PL-hello](server-a/{names[0]}.md)** | mock | **passed** | **1** | [db_result_0" in continuous and f"{names[1]}.md" not in continuous
-    assert f"| NoBoard | **[PL-hello](server-a/{names[1]}.md)** | mock | **failed** | **1** | [db_result_0" in issues  # each has its own statistics
-    assert f"| NoBoard | [PL-hello](server-a/{names[0]}.md) |" in recent
+    assert f"| NoBoard | **[PL-Sim_1-CI-CD-CT-MULTI-Hello-001](server-a/{names[0]}.md)** | mock | **passed** | **1** | [db_result_0" in continuous and f"{names[1]}.md" not in continuous
+    assert f"| NoBoard | **[PL-Sim_1-CI-CD-CT-MULTI-Hello-001](server-a/{names[1]}.md)** | mock | **failed** | **1** | [db_result_0" in issues  # each has its own statistics
+    assert f"| NoBoard | [PL-Sim_1-CI-CD-CT-MULTI-Hello-001](server-a/{names[0]}.md) |" in recent
     assert "| [db_result_00](all-servers.md#manage-servers) |" in recent
     assert "| GitHub Issue | [#12](" in (clone / f"docs/tests/server-a/{names[1]}.md").read_text()
     assert "no results of GitHub issues yet" in (clone / "docs/tests/ct-results.md").read_text()
@@ -298,7 +298,7 @@ def test_results_in_the_documentation(remote, tmp_path, monkeypatch):
     assert tabs == ["Pipeline Results", "CI/CD Results", "CT Results", "Patch Results", "Hardware Results"]
     first = page.split('=== "CI/CD Results"')[0]
     assert "**1 jobs**" not in first and "**2 jobs**: 1 passed, 1 failed." in first and "    All jobs, with their logs: [Pipeline Results](../pipeline-results.md)" in first
-    assert f" | **[PL-hello](../server-a/{names[1]}.md)** | mock | **failed** | **2** |" in first and "db_result_0" not in first  # one row for each ID, and no jobs
+    assert f" | **[PL-Sim_1-CI-CD-CT-MULTI-Hello-001](../server-a/{names[1]}.md)** | mock | **failed** | **2** |" in first and "db_result_0" not in first  # one row for each ID, and no jobs
     for name, other in (names, names[::-1]):
         text = (clone / f"docs/tests/server-a/{name}.md").read_text()
         assert text.split("\n")[2].startswith("Go Back to all [Pipeline Results](../pipeline-results.md) or to the [Execution Results Index](../index.md)")
@@ -312,7 +312,7 @@ def test_ci_cd_results_have_their_own_page(remote, tmp_path, monkeypatch):
     for kind, name, builds, issue in (("CI", "CI-APP-001", {"CI-APP-001": "1234567"}, None), ("CD", "CI-APP-001-CD-APP-001", {"CI-APP-001": "89abcde", "CD-APP-001": "89abcde"}, 12)):
         results, reports = job(tmp_path)
         reports[0].builds = builds
-        config = replace(load_pipeline("PL-hello"), kind=kind, name=name)
+        config = replace(load_pipeline("PL-Sim_1-CI-CD-CT-MULTI-Hello-001"), kind=kind, name=name)
         db_branch.publish(config, results, reports, issue=issue)
         names.append(results.path.name)
     clone = tmp_path / "clone"
@@ -396,9 +396,9 @@ def test_a_board_that_only_measures():
     "data, names",
     [
         ({"test_id": "CT-A-001", "pipeline": "CT-A-001"}, ("CT-A-001", "-")),  # a single test
-        ({"test_id": "", "pipeline": "PL-hello"}, ("-", "PL-hello")),
-        ({"kind": "pipeline", "test_id": "", "pipeline": "PL-hello", "tests": {"CT-B-001": {}, "CT-A-001": {}}}, ("CT-A-001, CT-B-001", "PL-hello")),
-        ({"test_id": "CT-A-001", "pipeline": "PL-hello"}, ("CT-A-001", "PL-hello")),  # a pipeline with a CT_ID
+        ({"test_id": "", "pipeline": "PL-Sim_1-CI-CD-CT-MULTI-Hello-001"}, ("-", "PL-Sim_1-CI-CD-CT-MULTI-Hello-001")),
+        ({"kind": "pipeline", "test_id": "", "pipeline": "PL-Sim_1-CI-CD-CT-MULTI-Hello-001", "tests": {"CT-B-001": {}, "CT-A-001": {}}}, ("CT-A-001, CT-B-001", "PL-Sim_1-CI-CD-CT-MULTI-Hello-001")),
+        ({"test_id": "CT-A-001", "pipeline": "PL-Sim_1-CI-CD-CT-MULTI-Hello-001"}, ("CT-A-001", "PL-Sim_1-CI-CD-CT-MULTI-Hello-001")),  # a pipeline with a CT_ID
     ],
 )
 def test_test_id_and_pipeline_have_their_own_columns(data, names, monkeypatch):
@@ -413,7 +413,7 @@ def test_answer_to_an_issue_links_to_the_page(remote, tmp_path, monkeypatch, sit
 
     configure(tmp_path, monkeypatch, 'server = "server-a"\nsite = "https://owner.github.io/name"', "[]")
     monkeypatch.setattr(db_branch, "wait_for_page", lambda published: not published.problem)
-    pipeline, (results, reports) = load_pipeline("PL-hello"), job(tmp_path)
+    pipeline, (results, reports) = load_pipeline("PL-Sim_1-CI-CD-CT-MULTI-Hello-001"), job(tmp_path)
 
     def answer():
         links = issues.link_result(pipeline, results, reports, 7)
@@ -444,7 +444,7 @@ def test_answer_and_page_show_ci_and_cd_before_the_tests(remote, tmp_path, monke
         steps += [StepReport("deploy", "CD-ESP32-001.flash", "passed", seconds=4), StepReport("deploy", "CD-ESP32-001.boot", boot, seconds=1), StepReport("test", "uart", "passed")]
         return replace(reports[0], steps=steps, passed=boot == "passed", builds={"CI-ESP32-001": "6a48ae7", "CD-ESP32-001": "CI-ESP32-001@6a48ae7"})
 
-    pipeline, (results, reports) = load_pipeline("PL-hello"), job(tmp_path)
+    pipeline, (results, reports) = load_pipeline("PL-Sim_1-CI-CD-CT-MULTI-Hello-001"), job(tmp_path)
     assert not ci_cd_results(reports)  # a pipeline without these IDs has no such table
     reports = [run("failed"), run("passed")]
     now = datetime.now().astimezone()
@@ -455,7 +455,7 @@ def test_answer_and_page_show_ci_and_cd_before_the_tests(remote, tmp_path, monke
         parts = ["## Environment", "| **BOARD_ID** |", "## PIPELINE Summary", "| **Result** | **", "| **Total time** |", "### Steps", "## CI / CD", "| CI-ESP32-001 |", "| CD-ESP32-001 |"]
         assert (places := [shown.index(part, shown.index("## Environment")) for part in parts]) == sorted(places), shown
         assert "| **Total** |" in shown[shown.index("### Steps") : shown.index("## CI / CD")]
-    assert page.startswith("# PL-hello Pipeline Result\n\n## Environment\n")
+    assert page.startswith("# PL-Sim_1-CI-CD-CT-MULTI-Hello-001 Pipeline Result\n\n## Environment\n")
 
 
 def test_each_step_links_its_log_and_its_json(remote, tmp_path, monkeypatch):
@@ -475,7 +475,7 @@ def test_each_step_links_its_log_and_its_json(remote, tmp_path, monkeypatch):
     folder = f"docs/tests/server-a/{results.path.name}"
     for details in (False, True):
         configure(tmp_path, monkeypatch, f'server = "server-a"\npublish_details = {str(details).lower()}')
-        db_branch.publish(load_pipeline("PL-hello"), results, reports)
+        db_branch.publish(load_pipeline("PL-Sim_1-CI-CD-CT-MULTI-Hello-001"), results, reports)
         page, step = show(remote, f"db_result_00:{folder}.md"), json.loads(show(remote, f"db_result_00:{folder}/run-001-test-unit.json"))
         shown = f"[Log]({results.path.name}/run-001-test-unit.log), " if details else ""
         assert f"| test.unit | failed | 2026-01-15 10:00:00 | 1.5 | volt = 3.3 | {shown}[JSON]({results.path.name}/run-001-test-unit.json) |" in page
@@ -504,7 +504,7 @@ def test_each_test_links_its_own_log_and_json(remote, tmp_path, monkeypatch):
     folder, day = "docs/tests/server-a", results.path.name
     for details in (False, True):
         configure(tmp_path, monkeypatch, f'server = "server-a"\npublish_details = {str(details).lower()}')
-        published = db_branch.publish(load_pipeline("PL-hello"), results, reports)
+        published = db_branch.publish(load_pipeline("PL-Sim_1-CI-CD-CT-MULTI-Hello-001"), results, reports)
         page = show(remote, f"db_result_00:{folder}/{day}.md")
         for name in ("CT-UART-001", "CT-UART-002"):
             shown, saved = f"[Log]({day}/run-001-test-{name}.log), " if details else "", f"[JSON]({day}/run-001-test-{name}.json)"
@@ -537,10 +537,10 @@ def test_older_pages_get_the_titles_of_today(tmp_path, monkeypatch):
 
     (tmp_path / "r").mkdir()
     (tmp_path / "r" / "run-001-build-CI-A-001.build.log").touch()
-    old = ["# PL-hello Test Result", "## Test Summary", "## Tests", "| Step | Result | Seconds | Values |", "|---|---|---|---|", "| build.CI-A-001.build | passed | 1 |  |", "| test.uart | passed | 1 |  |", ""]
-    data = {"run_id": "r", "pipeline": "PL-hello", "kind": "pipeline", "tests": {"CT-UART-001": {}}}
+    old = ["# PL-Sim_1-CI-CD-CT-MULTI-Hello-001 Test Result", "## Test Summary", "## Tests", "| Step | Result | Seconds | Values |", "|---|---|---|---|", "| build.CI-A-001.build | passed | 1 |  |", "| test.uart | passed | 1 |  |", ""]
+    data = {"run_id": "r", "pipeline": "PL-Sim_1-CI-CD-CT-MULTI-Hello-001", "kind": "pipeline", "tests": {"CT-UART-001": {}}}
     new = titles_of_today(old, data, tmp_path / "r.md")
-    assert new[:4] == ["# PL-hello Pipeline Result", "## PIPELINE Summary", "## CT", "| Step | Result | Seconds | Values | Log, JSON |"]
+    assert new[:4] == ["# PL-Sim_1-CI-CD-CT-MULTI-Hello-001 Pipeline Result", "## PIPELINE Summary", "## CT", "| Step | Result | Seconds | Values | Log, JSON |"]
     assert new[5].endswith("| [Log](r/run-001-build-CI-A-001.build.log) |") and new[6].endswith("|  | - |")
     assert titles_of_today(list(new), data, tmp_path / "r.md") == new  # a page of today stays as it is
 
@@ -550,7 +550,7 @@ def test_every_result_has_its_date_and_run_time(remote, tmp_path, monkeypatch):
     from add_results import when
 
     results, reports = job(tmp_path)
-    data = db_branch.public_data(load_pipeline("PL-hello"), results, reports, "server-a")
+    data = db_branch.public_data(load_pipeline("PL-Sim_1-CI-CD-CT-MULTI-Hello-001"), results, reports, "server-a")
     assert data["started"] and data["ended"] and data["total_seconds"] >= 0
     page = db_branch.public_page(data | {"started": "2026-01-15T10:00:42+09:00", "ended": "2026-01-15T10:02:47+09:00", "total_seconds": 125}, [])
     assert "| **Execution date** | 2026-01-15 10:00:42 |" in page and "| **Total time** | 2 min 5 s, from 2026-01-15 10:00:42 to 2026-01-15 10:02:47 |" in page
@@ -565,12 +565,13 @@ def test_older_pipelines_and_boards_get_their_letters(monkeypatch):
     from add_results import ids_of_today
 
     for old, new in (
-        ("# Board-ESP32 Pipeline Result", "# PL-ESP32 Pipeline Result"), ("# hello Test Result", "# PL-hello Test Result"),
-        ("| PIPELINE_ID | Board-ESP32 |", "| PIPELINE_ID | PL-ESP32 |"), ("| **Target Board** | Board-ESP32 |", "| **BOARD_ID** | BD-ESP32 |"),
-        ('"pipeline": "Board-ESP32"', '"pipeline": "PL-ESP32"'), ('"board": "HIL Board-ESP32"', '"board": "HIL BD-ESP32"'),
-        ("sim-1 (virtual), Sim-ESP32", "BD-Sim-1 (virtual), BD-Sim-ESP32"), ("Board-ESP32-S3 and Mock-Tests", "BD-ESP32-S3 and PL-Mock-Tests"),
-        ("| HW_ID | HW-AM62A7-002, HW-FIFO-001 |", "| HW_ID | HW-PCB-AM62A7-CUSTOM-001, HW-RTL-FIFO-001 |"), ("BD-ESP32-S3-Own (only its design)", "BD-ESP32-S3-Custom (only its design)"),
-        ("[JSON](20260101-100000-Board-ESP32.json)", "[JSON](20260101-100000-Board-ESP32.json)"), ("| Execution ID | 20260101-100000-hello |", "| Execution ID | 20260101-100000-hello |"),
+        ("# Board-ESP32 Pipeline Result", "# PL-ESP32-CI-CD-CT-MULTI-Debug-001 Pipeline Result"), ("# hello Test Result", "# PL-Sim_1-CI-CD-CT-MULTI-Hello-001 Test Result"),
+        ("| PIPELINE_ID | Board-ESP32 |", "| PIPELINE_ID | PL-ESP32-CI-CD-CT-MULTI-Debug-001 |"), ("| **Target Board** | Board-ESP32 |", "| **BOARD_ID** | BD-ESP32 |"),
+        ('"pipeline": "Board-ESP32"', '"pipeline": "PL-ESP32-CI-CD-CT-MULTI-Debug-001"'), ('"board": "HIL Board-ESP32"', '"board": "HIL BD-ESP32"'),
+        ("sim-1 (virtual), Sim-ESP32", "BD-Sim_1 (virtual), BD-Sim_ESP32"), ("Board-ESP32-S3 and Mock-Tests", "BD-ESP32_S3 and PL-NoBoard-CT-MULTI-Mock-001"),
+        ("| HW_ID | HW-AM62A7-002, HW-FIFO-001 |", "| HW_ID | HW-PCB-AM62A7-CUSTOM-001, HW-RTL-FIFO-001 |"), ("BD-ESP32-S3-Own (only its design)", "BD-ESP32_S3_Custom (only its design)"),
+        ("| PIPELINE_ID | PL-ESP32-S3 |", "| PIPELINE_ID | PL-ESP32_S3-CI-CD-CT-MULTI-Full-001 |"), ('"board": "HIL BD-ESP32-S3"', '"board": "HIL BD-ESP32_S3"'),
+        ("[Log](20260101-100000-PL-hello.log) on BD-Sim-1.", "[Log](20260101-100000-PL-hello.log) on BD-Sim_1."), ("[JSON](20260101-100000-Board-ESP32.json)", "[JSON](20260101-100000-Board-ESP32.json)"), ("| Execution ID | 20260101-100000-hello |", "| Execution ID | 20260101-100000-hello |"),
     ):
         assert ids_of_today(old) == new and ids_of_today(new) == new
 
@@ -580,7 +581,7 @@ def test_a_pipeline_links_to_its_folder(monkeypatch):
     monkeypatch.chdir(Path(__file__).parents[2])
     from add_results import pipeline_link, repository
 
-    assert pipeline_link("PL-hello") == f"[PL-hello]({repository()}/tree/main/mcp/pipeline_runner/PL-hello)" and repository()
+    assert pipeline_link("PL-Sim_1-CI-CD-CT-MULTI-Hello-001") == f"[PL-Sim_1-CI-CD-CT-MULTI-Hello-001]({repository()}/tree/main/mcp/pipeline_runner/PL-Sim_1-CI-CD-CT-MULTI-Hello-001)" and repository()
     assert pipeline_link("only-on-a-server") == "only-on-a-server" and pipeline_link("../hello") == "../hello"
 
 
@@ -594,7 +595,7 @@ def test_every_id_in_a_table_is_a_link(monkeypatch):
     assert link("| CT_ID | CT-UART-001, CT-UART-009 |") == "| CT_ID | [CT-UART-001](#ct-uart-001), CT-UART-009 |"  # only what has a result here
     assert link("| BOARD_ID | BD-ESP32, connected to ft2232 |") == "| BOARD_ID | [BD-ESP32](server.md#boards), connected to ft2232 |"
     assert link("| CD-A-001 | on the board: CI-A-001@6a48ae7 |") == "| [CD-A-001](../../pipeline/ci-cd-ct.md#continuous-deployment-cd) | on the board: [CI-A-001](../../pipeline/ci-cd-ct.md#continuous-integration-ci)@6a48ae7 |"
-    for same in ("| RUN_ID | 20260115-100000-PL-hello |", "| build.CI-A-001.build | passed |", "| [CT-UART-001](x.md) | `BD-A` |", "| [Log](run-001-build-CI-A-001.keep.log) |", "| CT-UART-* |", "BD-ESP32 is a board"):
+    for same in ("| RUN_ID | 20260115-100000-PL-Sim_1-CI-CD-CT-MULTI-Hello-001 |", "| build.CI-A-001.build | passed |", "| [CT-UART-001](x.md) | `BD-A` |", "| [Log](run-001-build-CI-A-001.keep.log) |", "| CT-UART-* |", "BD-ESP32 is a board"):
         assert link(same) == same  # a longer name, a link, code, a group, or no table
     assert link("| BD-Lab.v2 | BD-ESP32.cfg |") == "| [BD-Lab.v2](server.md#boards) | BD-ESP32.cfg |"  # a name with a dot, and a file
     page = ["| CI-A-001 |", "````text", "| CI-A-001 |", "```", "| CI-A-001 |", "````", "| BD-A | BD-B |"]
@@ -689,7 +690,7 @@ def test_page_describes_each_test():
     test = values | {"description": "Check it", "category": "timing", "fixture_id": "FIXTURE-001", "picture": "A flat line is right.", "sources": "[Board](https://example.com/board)", "why": "It breaks often.", "measured": "`error` is small.", "terms": {"Edge": "A change."}}
     data = {
         "run_id": "20260115-100000-board-test", "server": "server-a", "pipeline": "CT-A-001", "test_id": "CT-A-001", "source": "",
-        "fixture_mode": "mock", "board": "MOCK", "target_board": "BD-Sim-1 (virtual)", "equipment": "none", "failed_steps": [], "last_run": [], "tests": {"CT-A-001": test},
+        "fixture_mode": "mock", "board": "MOCK", "target_board": "BD-Sim_1 (virtual)", "equipment": "none", "failed_steps": [], "last_run": [], "tests": {"CT-A-001": test},
         "statistics": {"runs": 3, "failed_runs": 1, "failure_percent": 33.3, "lowest_percent": 6, "highest_percent": 79, "failures_by_step": {}},
     }  # fmt: skip
     page = db_branch.public_page(data, [("CT-A-001: Wave", "x/wave.svg"), ("other", "x/other.svg")])
@@ -714,7 +715,7 @@ def test_patches_have_their_own_page(remote, tmp_path, monkeypatch, details):
     (results.path / "report.json").write_text(json.dumps(report))
     bug = Records(records).report_bug("UART loses a byte", results.path.name, [], "It does | not wait at 10.0.0.1.\nReally.", ["src/uart.c:42"], "", 12, "claude")
     Records(records).propose_patch(bug.bug_id, "Wait for the end", "--- a/x\n+++ b/x\n@@ -1 +1 @@\n-old\n+secret_line\n", "claude")
-    db_branch.publish(load_pipeline("PL-hello"), results, reports)
+    db_branch.publish(load_pipeline("PL-Sim_1-CI-CD-CT-MULTI-Hello-001"), results, reports)
 
     clone = tmp_path / "clone"
     clone.mkdir()
@@ -770,7 +771,7 @@ channels = { A = ["jtag"], B = ["uart"] }
     assert "SECRET" not in text and getpass.getuser() not in text.replace("root", "")
     assert ["USB-UART", "board-a", "ft2232", "115200 baud", "Not connected"] in data["interfaces"]
     assert data["equipment"] == [["ft2232", "FT2232H", "board-a", "ffff:ffff", "A: jtag, B: uart", "Not connected"]]
-    assert data["pipelines"] == [["PL-hello", "none", "Yes", "No"]] and data["version"] == "from the source"
+    assert data["pipelines"] == [["PL-Sim_1-CI-CD-CT-MULTI-Hello-001", "none", "Yes", "No"]] and data["version"] == "from the source"
     settings = {(part, setting): value for part, setting, value, _ in data["settings"]}
     assert settings["Results on This Site", "server"] == "Server-JH" and settings["Tests From GitHub Issues", "[issues]"] == "off"
     assert settings["Equipment: ft2232", "allow_outputs"] == "off" and settings["Equipment: ft2232", "channels"] == "A: jtag, B: uart"
@@ -784,7 +785,7 @@ def test_a_server_that_cannot_describe_itself_still_publishes(remote, tmp_path, 
 
     monkeypatch.setattr(db_branch, "describe_server", fail)
     results, reports = job(tmp_path)
-    db_branch.publish(load_pipeline("PL-hello"), results, reports)
+    db_branch.publish(load_pipeline("PL-Sim_1-CI-CD-CT-MULTI-Hello-001"), results, reports)
     assert "no /proc" in capsys.readouterr().err and "docs/tests/server-a/server.json" not in files(remote, "db_result_00")
 
 

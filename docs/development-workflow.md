@@ -48,7 +48,7 @@ flowchart LR
 | **8. Look at the results** | Every job is kept | `RUN_ID` | [Execution Results](tests/index.md) |
 
 !!! example "Try it without a board"
-    The virtual ESP32 does all steps: `run_pipeline("PL-Sim-ESP32-Full")`. The same way with a real ESP32, and a real mistake in its firmware, is in [A Bug on a Real Board](pipeline/overview.md#example-a-bug-on-a-real-board).
+    The virtual ESP32 does all steps: `run_pipeline("PL-Sim_ESP32-CI-CD-CT-UART-Full-001")`. The same way with a real ESP32, and a real mistake in its firmware, is in [A Bug on a Real Board](pipeline/overview.md#example-a-bug-on-a-real-board).
 
 ## Who Starts It
 

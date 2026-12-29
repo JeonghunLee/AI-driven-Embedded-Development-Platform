@@ -67,7 +67,7 @@ They use the installed server. Run them in **VS Code Remote (Linux server)**, in
 | `Remote Setup Option: GitHub SSH Key` | Only for a project of your own: [a key for its Git](linux-server-setup.md) | `setup_github_ssh.sh <folder>` | Project (`hello`) |
 | **`CLI: Status`** | Shows what is in use, by whom, and what has an error | `lnxdev-cli status` | - |
 | `CLI: List` | Shows all [pipelines](tools/pipeline-runner.md) with their steps, `CI_ID`s, `CD_ID`s, [tests](pytest-framework.md), and your own groups | `lnxdev-cli list` | - |
-| **`CLI: Run`** | Runs an ID. Tests run without hardware (`mock`). At the end it asks whether to [show the result on GitHub](tests/index.md#send-a-result-later) | `lnxdev-cli run <ID> --repeat <N>` | ID (`PL-hello`), number of runs (`1`) |
+| **`CLI: Run`** | Runs an ID. Tests run without hardware (`mock`). At the end it asks whether to [show the result on GitHub](tests/index.md#send-a-result-later) | `lnxdev-cli run <ID> --repeat <N>` | ID (`PL-Sim_1-CI-CD-CT-MULTI-Hello-001`), number of runs (`1`) |
 | **`CLI: Run CT`** | Runs one test on a [board](tools/mcp-id-channel-management.md#board_id-of-a-test-and-a-pipeline), also with real hardware (`hil`). Then it asks before it starts | `lnxdev-cli run <CT_ID> -m <mode> -b <BOARD_ID> -n <N>` | CT_ID (`CT-UART-001`), mode (`mock`), BOARD_ID (`NoBoard`), number of runs (`1`) |
 | `Main MCP: Restart` | Restarts the Main MCP, for example after a change of `lock_dir`. It refuses while a job uses something | `lnxdev-cli server restart` | - |
 | `Main MCP: Log` | Only shows the last 50 messages of the Main MCP. It starts nothing: the Main MCP starts by itself with the server | `lnxdev-cli server log` | - |

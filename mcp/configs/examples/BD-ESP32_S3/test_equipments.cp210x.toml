@@ -1,0 +1,14 @@
+# Example "BD-ESP32_S3": the port UART of the ESP32-S3
+# Take it with: lnxdev-cli config --example BD-ESP32_S3 --write
+
+[equipment.cp210x]
+description = "CP2102N on the ESP32-S3-DevKitC-1"
+usb_id = "10c4:ea60"
+
+[equipment.cp210x.channels]
+A = ["uart"]
+
+# What changes for a board when this file is in its equipments. The board itself keeps its default settings.
+# The UART is already in the channels of the board, so nothing is added.
+[equipment.cp210x.board_changes]
+add_channels = []

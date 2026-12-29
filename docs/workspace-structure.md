@@ -72,8 +72,8 @@ flowchart LR
 
 ```text
 ~/workspace/target_projects/
-├── hello/                  # the example firmware for the virtual board BD-Sim-1
-├── esp32/                  # the firmware of BD-ESP32, BD-ESP32-S3, and BD-Sim-ESP32
+├── hello/                  # the example firmware for the virtual board BD-Sim_1
+├── esp32/                  # the firmware of BD-ESP32, BD-ESP32_S3, and BD-Sim_ESP32
 ├── my-esp32/               # your project, a Git repository of its own
 ├── my-linux-app/           # one more
 └── patch/                  # the patches of all of them
@@ -342,9 +342,9 @@ The settings are complete, so a new server does not start with empty files. The 
 
 | Example | Boards | Instruments | Pipelines | Tried with real hardware |
 |---|---|---|---|---|
-| `Sim-Boards` | `BD-Sim-1`, `BD-Sim-ESP32`, `BD-Sim-Linux` | - | `PL-hello`, `PL-Sim-ESP32`, `PL-Sim-Linux` | Needs none |
-| **`BD-ESP32`** | ESP32 with USB-UART and USB-JTAG | ESP-Prog (FT2232H) | `PL-ESP32`, and `-Check`, `-Crash`, and `-Profile` of it | Yes |
-| **`BD-ESP32-S3`** | ESP32-S3 with USB-UART and USB-JTAG of its own, two cables | CP2102N of the board | `PL-ESP32-S3` | Yes |
+| `Sim-Boards` | `BD-Sim_1`, `BD-Sim_ESP32`, `BD-Sim_Linux` | - | `PL-Sim_1-CI-CD-CT-MULTI-Hello-001`, `PL-Sim_ESP32-CI-CD-CT-MULTI-Debug-001`, `PL-Sim_Linux-CD-CT-UART-Boot-001` | Needs none |
+| **`BD-ESP32`** | ESP32 with USB-UART and USB-JTAG | ESP-Prog (FT2232H) | All `PL-ESP32-*`, such as `PL-ESP32-CI-CD-CT-MULTI-Full-001` | Yes |
+| **`BD-ESP32_S3`** | ESP32-S3 with USB-UART and USB-JTAG of its own, two cables | CP2102N of the board | `PL-ESP32_S3-CI-CD-CT-MULTI-Full-001` | Yes |
 | `Server-JH` | All of the three above | ESP-Prog, Analog Discovery 2, Wi-Fi sniffer | All of the repository; also a `server.toml` | Yes |
 | `BD-Linux` | Board with Linux: USB-UART, SSH, power | Power supply | `PL-Linux`: power on, login, memory, network, errors | No |
 | `BD-Bench` | A board that is measured | Power supply, multimeter, Digilent, Saleae | `PL-Bench`: voltage, start, signals | No |
@@ -353,7 +353,7 @@ The settings are complete, so a new server does not start with empty files. The 
 lnxdev-cli config --example                        # list
 lnxdev-cli config --example BD-ESP32               # only show
 lnxdev-cli config --example BD-ESP32 --write       # add to your settings
-lnxdev-cli config --example BD-ESP32-S3 --write    # also the second board, if you have one
+lnxdev-cli config --example BD-ESP32_S3 --write    # also the second board, if you have one
 lnxdev-cli config --check --install                # install the tools that these boards need
 lnxdev-cli config --check                          # is it connected?
 ```
@@ -436,7 +436,7 @@ The Main MCP starts them, so you never type their names. The part after `sub_mcp
     |---|---|
     | **Add a board** | `[target.BD-<name>]` in `mcp/configs/target_boards.toml`, see [where the name is set](#automate-a-board) |
     | **Add an instrument** | `[equipment.<name>]` in `mcp/configs/test_equipments.<name>.toml` |
-    | **Use a board** | Run its pipeline, such as `run_pipeline("PL-ESP32")`. `device` in the settings of the pipeline names the board |
+    | **Use a board** | Run its pipeline, such as `run_pipeline("PL-ESP32-CI-CD-CT-MULTI-Debug-001")`. `device` in the settings of the pipeline names the board |
     | See what is in use | `lnxdev-cli status` |
 
 ## Target and MCP Together
@@ -464,7 +464,7 @@ The Main MCP starts them, so you never type their names. The part after `sub_mcp
 
 ### Automate a Board
 
-Everything that belongs to a board has **the same name** after its [two letters](id-structure.md#all-ids), for example the board `BD-ESP32` and its pipeline `PL-ESP32`. So you see at once what belongs together, and a new board is a copy with another name.
+Everything that belongs to a board has **the same name** after its [two letters](id-structure.md#all-ids), for example the board `BD-ESP32` and its pipelines `PL-ESP32-*`. So you see at once what belongs together, and a new board is a copy with another name.
 
 ??? info "Where the name is set"
     You choose the name in **one place**: the entry in `mcp/configs/target_boards.toml`. The others only refer to it:
@@ -476,7 +476,7 @@ Everything that belongs to a board has **the same name** after its [two letters]
     ```
 
     ```toml
-    device = "BD-ESP32"           # mcp/pipeline_runner/PL-ESP32/PL-ESP32.toml: the board of this pipeline
+    device = "BD-ESP32"           # mcp/pipeline_runner/PL-ESP32-CI-CD-CT-MULTI-Debug-001/PL-ESP32-CI-CD-CT-MULTI-Debug-001.toml: the board of this pipeline
     ```
 
     | Place | Must it be the same? |
