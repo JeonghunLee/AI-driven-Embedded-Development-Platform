@@ -230,7 +230,7 @@ The third type is the **area diagram**: one area of the functional diagram, draw
 
 **A simple picture stays simple:** up to about six nodes, one short flow. **A complex one never becomes one long straight row:** put what belongs together into a `subgraph`, let the flow branch or turn, and use the ELK header, which draws the lines with round corners.
 
-**The simplest picture that answers the question is the best:** one line from top to bottom, and equal parts as a grid in one box, as in *Inside the CPLD or FPGA* of `docs/test-framework/test-interfaces.md`.
+**The simplest picture that answers the question is the best:** one line, from left to right or from top to bottom, and equal parts as a grid in one box, as in *Inside the CPLD or FPGA* of `docs/test-framework/test-interfaces.md`.
 
 Boxes get their round corners from `docs/javascripts/mermaid-elk.mjs`: write nothing for them. The width of a box follows its text; for parts of equal rank add `class A,B,C same`, or `wide` for the large boxes, and all have the same size.
 
