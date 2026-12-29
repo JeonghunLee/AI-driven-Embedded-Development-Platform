@@ -1,0 +1,30 @@
+{
+  "run_id": "20261230-053737-CT-FTDI-all",
+  "server": "Server-JH",
+  "test_id": "CT-FTDI-006",
+  "status": "PASS",
+  "mode": "hil",
+  "seconds": 0.428,
+  "category": "timing",
+  "fixture_id": "",
+  "ended": "2026-12-30T05:43:16+09:00",
+  "interfaces": [],
+  "equipments": [
+    "FT2232H"
+  ],
+  "tools": [],
+  "metrics": {
+    "clock_50000hz": 48083.51166771986,
+    "clock_100000hz": 87586.17006212102,
+    "clock_200000hz": 175989.90669409747
+  },
+  "statistics": {},
+  "sub_tests": [
+    {
+      "name": "Clock",
+      "status": "PASS",
+      "capture": "run-003-test-CT-FTDI-006-1.svg"
+    }
+  ],
+  "log": "run-003-test-CT-FTDI-006.log"
+}

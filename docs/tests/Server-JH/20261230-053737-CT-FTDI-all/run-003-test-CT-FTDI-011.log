@@ -1,0 +1,37 @@
+CT-FTDI-011, hil: PASS after 1.657 s, ended 2026-12-30 05:43:21
+What it checks: Open and close each channel 10 times
+Board: BD-ESP32
+Instruments: FT2232H
+
+--- Steps of the test ---
+PASS FT2232H A
+PASS FT2232H B
+
+--- Values ---
+opens_per_channel = 10
+
+--- What happened, in seconds since the start of the test ---
+    0.001 s  HILFTDIController.connect() (20.0 ms)
+    0.022 s  HILFTDIController.loopback('FT2232H A', 16 bytes 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00) -> 16 bytes 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 (64.8 ms)
+    0.087 s  HILFTDIController.loopback('FT2232H A', 16 bytes 01 01 01 01 01 01 01 01 01 01 01 01 01 01 01 01) -> 16 bytes 01 01 01 01 01 01 01 01 01 01 01 01 01 01 01 01 (62.7 ms)
+    0.150 s  HILFTDIController.loopback('FT2232H A', 16 bytes 02 02 02 02 02 02 02 02 02 02 02 02 02 02 02 02) -> 16 bytes 02 02 02 02 02 02 02 02 02 02 02 02 02 02 02 02 (64.9 ms)
+    0.215 s  HILFTDIController.loopback('FT2232H A', 16 bytes 03 03 03 03 03 03 03 03 03 03 03 03 03 03 03 03) -> 16 bytes 03 03 03 03 03 03 03 03 03 03 03 03 03 03 03 03 (66.0 ms)
+    0.281 s  HILFTDIController.loopback('FT2232H A', 16 bytes 04 04 04 04 04 04 04 04 04 04 04 04 04 04 04 04) -> 16 bytes 04 04 04 04 04 04 04 04 04 04 04 04 04 04 04 04 (68.4 ms)
+    0.349 s  HILFTDIController.loopback('FT2232H A', 16 bytes 05 05 05 05 05 05 05 05 05 05 05 05 05 05 05 05) -> 16 bytes 05 05 05 05 05 05 05 05 05 05 05 05 05 05 05 05 (80.9 ms)
+    0.430 s  HILFTDIController.loopback('FT2232H A', 16 bytes 06 06 06 06 06 06 06 06 06 06 06 06 06 06 06 06) -> 16 bytes 06 06 06 06 06 06 06 06 06 06 06 06 06 06 06 06 (161.2 ms)
+    0.591 s  HILFTDIController.loopback('FT2232H A', 16 bytes 07 07 07 07 07 07 07 07 07 07 07 07 07 07 07 07) -> 16 bytes 07 07 07 07 07 07 07 07 07 07 07 07 07 07 07 07 (115.5 ms)
+    0.707 s  HILFTDIController.loopback('FT2232H A', 16 bytes 08 08 08 08 08 08 08 08 08 08 08 08 08 08 08 08) -> 16 bytes 08 08 08 08 08 08 08 08 08 08 08 08 08 08 08 08 (99.9 ms)
+    0.807 s  HILFTDIController.loopback('FT2232H A', 16 bytes '\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t') -> 16 bytes '\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t' (114.1 ms)
+    0.921 s  step: PASS FT2232H A
+    0.921 s  HILFTDIController.loopback('FT2232H B', 16 bytes 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00) -> 16 bytes 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 (88.1 ms)
+    1.010 s  HILFTDIController.loopback('FT2232H B', 16 bytes 01 01 01 01 01 01 01 01 01 01 01 01 01 01 01 01) -> 16 bytes 01 01 01 01 01 01 01 01 01 01 01 01 01 01 01 01 (83.8 ms)
+    1.093 s  HILFTDIController.loopback('FT2232H B', 16 bytes 02 02 02 02 02 02 02 02 02 02 02 02 02 02 02 02) -> 16 bytes 02 02 02 02 02 02 02 02 02 02 02 02 02 02 02 02 (84.0 ms)
+    1.177 s  HILFTDIController.loopback('FT2232H B', 16 bytes 03 03 03 03 03 03 03 03 03 03 03 03 03 03 03 03) -> 16 bytes 03 03 03 03 03 03 03 03 03 03 03 03 03 03 03 03 (76.2 ms)
+    1.254 s  HILFTDIController.loopback('FT2232H B', 16 bytes 04 04 04 04 04 04 04 04 04 04 04 04 04 04 04 04) -> 16 bytes 04 04 04 04 04 04 04 04 04 04 04 04 04 04 04 04 (72.5 ms)
+    1.326 s  HILFTDIController.loopback('FT2232H B', 16 bytes 05 05 05 05 05 05 05 05 05 05 05 05 05 05 05 05) -> 16 bytes 05 05 05 05 05 05 05 05 05 05 05 05 05 05 05 05 (66.4 ms)
+    1.393 s  HILFTDIController.loopback('FT2232H B', 16 bytes 06 06 06 06 06 06 06 06 06 06 06 06 06 06 06 06) -> 16 bytes 06 06 06 06 06 06 06 06 06 06 06 06 06 06 06 06 (67.1 ms)
+    1.460 s  HILFTDIController.loopback('FT2232H B', 16 bytes 07 07 07 07 07 07 07 07 07 07 07 07 07 07 07 07) -> 16 bytes 07 07 07 07 07 07 07 07 07 07 07 07 07 07 07 07 (69.3 ms)
+    1.529 s  HILFTDIController.loopback('FT2232H B', 16 bytes 08 08 08 08 08 08 08 08 08 08 08 08 08 08 08 08) -> 16 bytes 08 08 08 08 08 08 08 08 08 08 08 08 08 08 08 08 (79.7 ms)
+    1.609 s  HILFTDIController.loopback('FT2232H B', 16 bytes '\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t') -> 16 bytes '\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t' (69.4 ms)
+    1.679 s  step: PASS FT2232H B
+    1.681 s  HILFTDIController.disconnect() (0.6 ms)

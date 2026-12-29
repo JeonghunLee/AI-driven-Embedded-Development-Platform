@@ -1,0 +1,31 @@
+{
+  "run_id": "20261230-053737-CT-FTDI-all",
+  "server": "Server-JH",
+  "test_id": "CT-FTDI-011",
+  "status": "PASS",
+  "mode": "hil",
+  "seconds": 1.657,
+  "category": "functional",
+  "fixture_id": "",
+  "ended": "2026-12-30T05:43:21+09:00",
+  "interfaces": [],
+  "equipments": [
+    "FT2232H"
+  ],
+  "tools": [],
+  "metrics": {
+    "opens_per_channel": 10
+  },
+  "statistics": {},
+  "sub_tests": [
+    {
+      "name": "FT2232H A",
+      "status": "PASS"
+    },
+    {
+      "name": "FT2232H B",
+      "status": "PASS"
+    }
+  ],
+  "log": "run-003-test-CT-FTDI-011.log"
+}
