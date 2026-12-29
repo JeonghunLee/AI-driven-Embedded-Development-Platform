@@ -139,7 +139,7 @@ Everything that belongs to a board has the same name after its [two letters](../
 
 <br/>
 
-They are in `~/workspace/target_tools/esp-idf-tools/bin/`, so nothing is installed into the system.
+They are in `~/workspace/target_tools/esp-idf-tools/bin/`, so nothing is installed into the system. With [Docker](../toolchains.md#build-in-docker) on the server, the build uses the same ESP-IDF in a container instead; the other tools stay here.
 
 | Tool | Used for | Why this one |
 |---|---|---|

@@ -31,6 +31,7 @@ nav:
       - Setup AI Agents: setup-ai-agents.md
       - Setup Linux Server: setup-linux-server.md
       - Install Tools: install-tools.md
+      - Setup Docker: setup-docker.md
       - SSH Keys: ssh-keys.md
       - VS Code Tasks: vs-code-tasks.md
       - Setup GitHub: setup-github.md

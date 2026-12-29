@@ -32,9 +32,10 @@ flowchart LR
     |---|---|---|
     | 1 | **Setup Linux Server**: the server, its workspace, and the AI agent | Always |
     | 2 | [Install Tools](install-tools.md): the programs of the tests | If one is missing |
-    | 3 | [SSH Keys](ssh-keys.md): how the login works, and pushing from the server | Optional |
-    | 4 | [Setup GitHub](setup-github.md): tests from issues, and results on this site | Optional |
-    | 5 | [Check Workspace](check-workspace.md): check everything, then connect your boards | Always |
+    | 3 | [Setup Docker](setup-docker.md): build in containers, and register images on Docker Hub | Optional |
+    | 4 | [SSH Keys](ssh-keys.md): how the login works, and pushing from the server | Optional |
+    | 5 | [Setup GitHub](setup-github.md): tests from issues, and results on this site | Optional |
+    | 6 | [Check Workspace](check-workspace.md): check everything, then connect your boards | Always |
 
 ## Setup Tasks
 
@@ -150,6 +151,7 @@ Then open a second VS Code window **on the server**, with **Remote-SSH: Connect 
 |---|---|
 | `PL-hello`, and tests with `mock` | Nothing more |
 | A real ESP32 | ESP-IDF, and the board in `devices.toml` |
+| Builds in Docker | Docker, see [Setup Docker](setup-docker.md) |
 | An instrument, such as the Analog Discovery 2 | Its programs, and its file `pytest.test_equipments.<name>.toml` |
 | **Tests from GitHub issues** | The GitHub MCP, a [token](setup-github.md#token), and `[issues]` in `server.toml`, see [Setup GitHub](setup-github.md) |
 | Results on the public site | `[db_branch]` in `server.toml`, see [Result Site](setup-github.md#result-site) |
