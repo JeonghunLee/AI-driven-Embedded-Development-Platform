@@ -1,0 +1,20 @@
+CT-SALEAE-002, mock: PASS after 0.004 s, ended 2026-12-30 05:55:37
+What it checks: Record two analog channels of a Saleae with open inputs, and measure their noise
+Board: NoBoard
+Instruments: Saleae
+
+--- Steps of the test ---
+PASS Open analog inputs
+
+--- Values ---
+noise_volt = 0.02
+A0_min = -0.01
+A0_max = 0.01
+A1_min = -0.01
+A1_max = 0.01
+
+--- What happened, in seconds since the start of the test ---
+    0.001 s  MockLogic2.connect() (0.0 ms)
+    0.002 s  MockLogic2.capture([], range) -> SaleaeCapture(seconds=0.5, digital={}, analog={0: [500 entries [0, 0.001, 0.002, ...], 500 entries [-0.01, 0, 0.01, ...]], 1: [500 entries [0, 0.001, 0.002, ...], 500 entries [-0.01, 0, 0.01, ...]]}) (0.4 ms)
+    0.006 s  step: PASS Open analog inputs
+    0.007 s  MockLogic2.disconnect() (0.0 ms)

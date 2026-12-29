@@ -1,0 +1,34 @@
+{
+  "run_id": "20261230-055533-CT-SALEAE-all",
+  "server": "Server-JH",
+  "test_id": "CT-SALEAE-003",
+  "status": "PASS",
+  "mode": "mock",
+  "seconds": 0.0,
+  "category": "communication",
+  "fixture_id": "",
+  "ended": "2026-12-30T05:55:37+09:00",
+  "interfaces": [],
+  "equipments": [
+    "Saleae"
+  ],
+  "tools": [],
+  "metrics": {
+    "decoded_rows": 6,
+    "errors": 0
+  },
+  "statistics": {
+    "text": "tick"
+  },
+  "sub_tests": [
+    {
+      "name": "Bytes are decoded",
+      "status": "PASS"
+    },
+    {
+      "name": "No byte has an error",
+      "status": "PASS"
+    }
+  ],
+  "log": "run-001-test-CT-SALEAE-003.log"
+}
