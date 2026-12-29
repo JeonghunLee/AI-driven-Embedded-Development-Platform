@@ -49,6 +49,46 @@ flowchart LR
     | SSH key | Only for Git: it cannot read issues or write comments |
     | Token of a self-hosted runner | GitHub gives one only to a runner. This server is none: in a public repository, a stranger could run code on it |
 
+## HTTPS and gh
+
+<br/>
+
+GitHub is reached through **HTTPS**, by the server with its token, and by you with `gh`:
+
+```mermaid
+flowchart LR
+    subgraph SRV["LINUX SERVER: HTTPS + TOKEN"]
+        PUSH["git push <br/> test results"]
+        ISS["lnxdev-mcp-issues <br/> every 10 minutes"]
+    end
+    subgraph PC["YOUR PC: gh, your own login"]
+        GHC["gh <br/> you or the AI agent"]
+    end
+    PUSH -->|"Git"| DB[("DB Branch")]
+    ISS -->|"read, label, <br/> comment"| GI["GitHub issues"]
+    GHC -->|"has the CI <br/> passed?"| CI["GitHub Actions"]
+    GHC --> GI
+
+    classDef entry fill:#1c7ed633,stroke:#1c7ed6,stroke-width:2px
+    classDef result fill:#2f9e4433,stroke:#2f9e44,stroke-width:2px
+    classDef focus fill:#f08c0033,stroke:#f08c00,stroke-width:4px,font-weight:bold
+    class PUSH,ISS focus
+    class GHC entry
+    class DB,GI,CI result
+    style SRV fill:#f08c0011,stroke:#f08c00,stroke-dasharray:5 5
+    style PC fill:#1c7ed611,stroke:#1c7ed6,stroke-dasharray:5 5
+```
+
+| What | How | Login |
+|---|---|---|
+| **The server pushes results** | `git push` through HTTPS, onto its [DB Branch](tests/index.md#server-and-db-branch) | [GitHub token](#github-token) |
+| **The server works with issues** | The API of GitHub through HTTPS, with the [GitHub MCP](tools/github-mcp.md) | The same token |
+| **You or the AI agent ask GitHub** | [`gh`](#gh) on your PC, also through HTTPS | Your own, once with the browser |
+
+!!! warning "This is not the SSH key"
+    An SSH key can only push and pull with Git. **It cannot read or answer issues**, so results and issues use the token.
+    Only the **source of your board** is pushed with an SSH key, see [Server to GitHub](workspace-structure.md#server-to-github). The SSH key from your PC to the server has nothing to do with GitHub.
+
 ## GitHub Token
 
 <br/>

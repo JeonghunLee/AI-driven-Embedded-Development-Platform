@@ -8,28 +8,24 @@
 
 ```mermaid
 flowchart LR
-    D["HW_ID <br/> version of a design"] --> DV
-    subgraph DV["DESIGN VERIFICATION: DV-*, on files"]
-        ERC["Schematic <br/> DV-ERC"] --> DRC["PCB Layout <br/> DV-DRC"]
-        SIM["Circuit Simulation <br/> DV-SIM"]
-        RTL["RTL Verification <br/> DV-RTL"]
+    D["HW_ID <br/> version of <br/> a design"] --> DV
+    subgraph DV["DESIGN: files"]
+        direction TB
+        ERC["Schematic"] ~~~ DRC["PCB Layout"] ~~~ SIM["Simulation"] ~~~ RTL["RTL"]
     end
-    DV -->|passed| B["Real board <br/> BOARD_ID"]
-    B --> BV
-    subgraph BV["BOARD VERIFICATION: CT-*, with hil"]
-        INS["Board <br/> Inspection"]
-        ELE["Electrical <br/> Verification"]
-        SIG["Signal & Waveform <br/> Analysis"]
+    DV -->|passed| BV
+    subgraph BV["BOARD: hil"]
+        direction TB
+        INS["Inspection"] ~~~ ELE["Electrical"] ~~~ SIG["Signals"]
     end
-    DV & BV --> R["Hardware Results"]
-    R -->|better design| N["HW_ID <br/> next number"]
+    BV --> R["Hardware <br/> Results"]
+    R -->|better| N["HW_ID <br/> next number"]
 
-    classDef entry fill:#1c7ed633,stroke:#1c7ed6,stroke-width:2px
     classDef result fill:#2f9e4433,stroke:#2f9e44,stroke-width:2px
     classDef focus fill:#f08c0066,stroke:#f08c00,stroke-width:4px,font-weight:bold
     classDef mcp fill:#7048e833,stroke:#7048e8,stroke-width:2px
-    class B entry
     class ERC,DRC,SIM,RTL,INS,ELE,SIG mcp
+    class ERC,DRC,SIM,RTL,INS,ELE,SIG same
     class D,N focus
     class R result
     style DV fill:#7048e811,stroke:#7048e8,stroke-dasharray:5 5
