@@ -324,7 +324,7 @@ Most names have three parts: `CI-ESP32-001`.
 | ID | Short for | Form | What the number means | Who gives it |
 |---|---|---|---|---|
 | **CI_ID** | <b>C</b>ontinuous <b>I</b>ntegration | `CI-<GROUP>-<NNN>` | The next free one | You |
-| **CD_ID** | <b>C</b>ontinuous <b>D</b>eployment | `CD-<GROUP>-<NNN>` | The next free one | You |
+| **CD_ID** | <b>C</b>ontinuous <b>D</b>eployment | `CD-<GROUP>-<NNN>`. **Planned** for an FPGA: `CD-FPGA-LOAD-<NNN>`, `CD-FPGA-FLASH-<NNN>` | The next free one | You |
 | **CT_ID** | <b>C</b>ontinuous <b>T</b>esting | `CT-<GROUP>-<NNN>` | The next free one; `*` instead of it means the whole group | Who writes the test |
 | **DV_ID** | <b>D</b>esign <b>V</b>erification | `DV-<ERC, DRC, SIM, or RTL>-<NNN>` | The same | Who writes the test |
 | **HW_ID** | <b>H</b>ard<b>w</b>are design | `HW-<PCB or RTL>-<DESIGN>-<NNN>` | The **version** of the design | You |

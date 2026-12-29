@@ -14,7 +14,7 @@
 |---|---|---|
 | [Virtual Hardware](../tools/virtual-board.md#virtual-hardware): Renode, Verilator, and SystemC, next to QEMU | **Planned** | Renode: a board that it supports. Verilator and SystemC: a design that is too large for Icarus Verilog |
 | [Several channels in one Digilent](../tools/mcp-id-channel-management.md#several-channels-in-one-device): two runs use different functions of it at the same time | **Planned** | The Equipment MCP opens the device and shares it, because only one program can open it |
-| Tests with a real FPGA | **Planned** | A board with an FPGA |
+| [Load or flash a real FPGA](../hardware/rtl-verification.md#load-flash-and-test-an-fpga) as CI, CD, and CT, and its tests with `hil` | **Planned** | A board with an FPGA |
 | [FTDI Extension](../test-framework/test-interfaces.md#ftdi-extension-fifo-cpld-and-fpga): the synchronous FIFO, and an own instrument in the FPGA | **Planned** | The same, an FT2232H of its own, and a server with Linux itself |
 | Test of the [HDMI output](../test-framework/test-interfaces.md#hdmi) of a board | **Planned** | A board with HDMI, and a capture device |
 

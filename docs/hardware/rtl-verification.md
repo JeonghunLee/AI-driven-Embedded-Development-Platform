@@ -66,14 +66,13 @@ Then the AI agent simulates with `run_test("DV-RTL-*")`.
 | `HW-RTL-PWM-001` | `fpga/pwm.v` | Output of a PWM | `DV-RTL-001` |
 | `HW-RTL-FIFO-001` | `fpga/fifo_link.v` | FIFO between an FT2232H and the FPGA | `DV-RTL-002` to `005` |
 
-**Mock** is the simulation on the server, **HIL** is a real FPGA:
+**DV: the simulation.** It is always `mock`:
 
-| Part | ID | Mock | HIL |
-|---|---|---|---|
-| **Simulate the logic** with Icarus Verilog and cocotb | `HW-RTL-`, `DV-RTL-` | **Works** | Not needed: always `mock` |
-| **Look at each signal**: waveform `.vcd` for GTKWave | `DV-RTL-` | **Works** | Not needed |
-| Simulate large designs with Verilator | `HW-RTL-`, `DV-RTL-` | **Planned** | Not needed |
-| **Load the logic into an FPGA** | `CT-FPGA-001` | **Works**: the FPGA is imitated | **Planned**: needs a board with an FPGA |
+| Part | ID | State |
+|---|---|---|
+| **Simulate the logic** with Icarus Verilog and cocotb | `HW-RTL-`, `DV-RTL-` | **Works** |
+| **Look at each signal**: waveform `.vcd` for GTKWave | `DV-RTL-` | **Works** |
+| Simulate large designs with Verilator | `HW-RTL-`, `DV-RTL-` | **Planned** |
 
 **Your own logic**, in three steps:
 
@@ -82,6 +81,48 @@ Then the AI agent simulates with `run_test("DV-RTL-*")`.
 3. Give the design its `HW_ID` in `hw_ids.toml`, such as `HW-RTL-<NAME>-001`, with this test: [Versions of a Design](overview.md#hw_id-versions-of-a-design).
 
 Then `run_test("HW-RTL-<NAME>-001")` runs all its tests. The tests of the FIFO are explained at [FPGA](../test-framework/test-equipment.md#fifo-of-the-ft2232h).
+
+## Load, Flash, and Test an FPGA
+
+<br/>
+
+**A real FPGA goes the same way as every other board: CI, CD, and CT.** The logic must be in the FPGA before a `CT_ID` can test it:
+
+```mermaid
+flowchart LR
+    V["Verilog <br/> passed DV-RTL"] --> CI["CI_ID <br/> make the image <br/> for the FPGA"]
+    CI --> CD["CD_ID <br/> LOAD or FLASH"]
+    CD --> CT["CT_ID <br/> test the board"]
+
+    classDef entry fill:#1c7ed633,stroke:#1c7ed6,stroke-width:2px
+    classDef result fill:#2f9e4433,stroke:#2f9e44,stroke-width:2px
+    classDef focus fill:#f08c0033,stroke:#f08c00,stroke-width:4px,font-weight:bold
+    class V,CI entry
+    class CD focus
+    class CT result
+```
+
+!!! info "How to read the picture"
+    | Step | What happens | Mock | HIL |
+    |---|---|---|---|
+    | **CI_ID**, such as `CI-FPGA-001` | Yosys and nextpnr make the image (bitstream) from the Verilog source | **Planned** | The same image |
+    | **CD_ID**: `CD-FPGA-LOAD-001` or `CD-FPGA-FLASH-001` | Brings the image into the FPGA, through JTAG | **Planned** | **Planned** |
+    | **CT_ID** | Tests the running FPGA | `CT-FPGA-001` **works**: it imitates the load, and checks the data of the JTAG | **Planned** |
+
+    HIL needs a board with an FPGA. None is connected yet.
+
+**Load and Flash are a `CD_ID`**, not a test:
+
+| | **Load** | **Flash** |
+|---|---|---|
+| **Where the image goes** | Into the FPGA itself (SRAM) | Into the flash chip beside it |
+| **After power off** | It is gone | It stays: the FPGA reads it at each start |
+| **Use it for** | Tests: fast, and the flash does not wear out | The finished version |
+| **ID** | `CD-FPGA-LOAD-001` | `CD-FPGA-FLASH-001` |
+| **State** | **Planned**, the default | **Planned**, an option |
+
+!!! note "Some FPGAs have no difference"
+    An FPGA or a CPLD with flash inside keeps its image without a second chip.
 
 ## Tests
 
@@ -99,7 +140,7 @@ Then `run_test("HW-RTL-<NAME>-001")` runs all its tests. The tests of the FIFO a
 
 <!-- /tests:RTL -->
 
-Without Icarus Verilog, these tests are skipped. Loading a real FPGA is `CT-FPGA-001`, because it needs a board.
+Without Icarus Verilog, these tests are skipped. To bring the logic into a real FPGA: [Load, Flash, and Test an FPGA](#load-flash-and-test-an-fpga).
 
 !!! note "Verilator"
     Verilator is another simulator, and much faster for large designs. It is **Planned**, see [Virtual Hardware](../tools/virtual-board.md#virtual-hardware): the logic of these tests is small, so Icarus Verilog is enough for them. cocotb can control both.
