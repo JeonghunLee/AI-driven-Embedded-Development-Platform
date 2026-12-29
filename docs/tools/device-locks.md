@@ -36,9 +36,9 @@ flowchart LR
     I["GitHub Issue"] & A["AI Agent"] ==> M
     C["Command <br/> lnxdev-..."] --> CLI["CLI MCP <br/> comes last"] --> M
     subgraph Main["MAIN MCP: look and reserve in one step"]
-        M{"Is everything <br/> free that <br/> the job needs?"}
+        M{"Phase of each <br/> channel of the job: <br/> all idle?"}
     end
-    M -->|yes| R["Board, instruments, <br/> and project <br/> belong to this job"] --> F["Released at its end"]
+    M -->|yes| R["Its channels <br/> phase: busy <br/> their Sub MCP <br/> status: busy"] --> F["Released at its end <br/> phase: idle"]
     M -->|no| W["Told who uses it: <br/> wait, or end"]
 
     classDef entry fill:#1c7ed633,stroke:#1c7ed6,stroke-width:2px

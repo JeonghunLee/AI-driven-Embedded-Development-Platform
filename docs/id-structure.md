@@ -14,7 +14,7 @@ config:
     curve: step
 ---
 flowchart LR
-    I["ISSUE_ID <br/> request"] ==> M["MAIN MCP <br/> registers the job, <br/> reserves the board"]
+    I["ISSUE_ID <br/> request"] ==> M["MAIN MCP <br/> registers the job, <br/> gives its channels <br/> phase: busy"]
     M ==>|only CI/CD| CICD
     M ==>|everything| P
     M ==>|only tests| CT
@@ -238,7 +238,7 @@ Between the two is the **Main MCP**:
 
 ```mermaid
 flowchart LR
-    C["CHOICE <br/> PIPELINE_ID, CI_ID, <br/> CD_ID, CT_ID, DV_ID"] --> M["MAIN MCP <br/> registers the job, <br/> reserves the board"]
+    C["CHOICE <br/> PIPELINE_ID, CI_ID, <br/> CD_ID, CT_ID, DV_ID"] --> M["MAIN MCP <br/> registers the job, <br/> gives its channels <br/> phase: busy"]
     M -->|free| R["Pipeline Runner <br/> runs it, also repeated"]
     M -->|in use| W["Waits, or is refused"]
     R --> J[("RUN_ID <br/> a folder with files")]

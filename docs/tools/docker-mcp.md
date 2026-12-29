@@ -20,7 +20,7 @@ flowchart LR
     end
     ENGINE["Docker <br/> images, builds, <br/> processors, disk"]
     DM["DOCKER MCP"]
-    MAIN["MAIN MCP <br/> status for everybody"]
+    MAIN["MAIN MCP <br/> status, channels, <br/> and phases <br/> for everybody"]
     AG["AI Agent"]
     CMD["lnxdev-cli docker"]
     S1 & S2 -->|"do they fit?"| DM

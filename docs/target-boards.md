@@ -23,7 +23,7 @@ flowchart LR
     AGENT["AI Agent"]
     SSH["SSH <br/> to the server"]
     LLM["Local LLM <br/> on the server"]
-    MAIN["MAIN MCP <br/> who may use <br/> the board"]
+    MAIN["MAIN MCP <br/> channels of the board <br/> phase: idle or busy"]
     PIPE["1. PIPELINE RUNNER <br/> known steps, <br/> repeated"]
     SUB["2. SUB MCP <br/> one job <br/> at a time"]
     subgraph Tools["Linux native tools"]
@@ -112,11 +112,11 @@ config:
 ---
 flowchart LR
     A1["1. AI AGENT <br/> run_pipeline <br/> PL-hello"]
-    M1["2. MAIN MCP <br/> reserves the board <br/> status: busy"]
+    M1["2. MAIN MCP <br/> channels: IF-TA-... <br/> phase: busy <br/> status: busy"]
     subgraph Run["PIPELINE RUNNER: no AI, no MCP in between"]
         CI["3. CI <br/> build"] --> CD["4. CD <br/> deploy, flash"] --> CT["5. CT <br/> UART, then <br/> SSH, GDB"]
     end
-    M2["6. MAIN MCP <br/> board is free <br/> status: idle"]
+    M2["6. MAIN MCP <br/> channels: IF-TA-... <br/> phase: idle <br/> status: idle"]
     A2["7. REPORT <br/> errors, warnings, <br/> failure rate"]
     B["Target Board"]
     A1 --> M1 --> CI
@@ -161,12 +161,12 @@ config:
 ---
 flowchart LR
     A1["1. AI AGENT <br/> lock_device"]
-    M1["2. MAIN MCP <br/> reserves the board <br/> status: busy"]
+    M1["2. MAIN MCP <br/> channels: IF-TA-... <br/> phase: busy <br/> status: busy"]
     S1["3. TARGET BOARD MCP <br/> read_uart_log"]
     A2["4. AI AGENT <br/> sees a fault, <br/> decides"]
     S2["5. DEBUG MCP <br/> get_crash_dump"]
     A3["6. AI AGENT <br/> finds the cause, <br/> unlock_device"]
-    M2["7. MAIN MCP <br/> board is free <br/> status: idle"]
+    M2["7. MAIN MCP <br/> channels: IF-TA-... <br/> phase: idle <br/> status: idle"]
     B["Target Board"]
     A1 --> M1 --> S1 --> A2 --> S2 --> A3 --> M2
     S1 <-->|log| B

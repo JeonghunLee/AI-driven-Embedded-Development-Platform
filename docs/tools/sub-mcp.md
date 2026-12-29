@@ -22,7 +22,7 @@ config:
 flowchart LR
     AGENT["AI Agent"] ==> SSH["SSH <br/> to the server"]
     subgraph MM["MAIN MCP: Master"]
-        CON["lnxdev-agent_mcp <br/> STDIO, one for each agent"] ==>|local socket| MAIN["lnxdev-main_mcp <br/> status, one for all agents"]
+        CON["lnxdev-agent_mcp <br/> STDIO, one for each agent"] ==>|local socket| MAIN["lnxdev-main_mcp <br/> status, channels, <br/> and phases, <br/> one for all agents"]
     end
     SSH ==>|STDIO| CON
     subgraph Sub["SUB MCP: Slaves"]
@@ -107,55 +107,7 @@ flowchart LR
 
 **Three words describe everything that is in use.** The Sub MCPs report them, and the Main MCP knows all of them:
 
-```mermaid
----
-config:
-  layout: elk
-  flowchart:
-    curve: step
----
-flowchart LR
-    MAIN["MAIN MCP <br/> knows all statuses, <br/> channels, and phases"]
-    subgraph S1["STATUS of a Sub MCP"]
-        T["Target Board MCP <br/> BD-ESP32 <br/> busy"]
-        E["Equipment MCP digilent <br/> idle"]
-        B["Build MCP <br/> used"]
-    end
-    subgraph S2["CHANNEL: what one job can use"]
-        C1["IF-TA-UART-ESP32 <br/> -0403:6010-B"]
-        C2["IF-TA-JTAG-ESP32 <br/> -0403:6010-A"]
-        C3["IF-EQ-USB-digilent <br/> -0403:6014"]
-        C4["CI-ESP32-001"]
-    end
-    subgraph S3["PHASE of a channel"]
-        P1["busy"]
-        P2["busy"]
-        P3["idle"]
-        P4["busy"]
-    end
-    P1 --- C1
-    P2 --- C2
-    P3 --- C3
-    P4 --- C4
-    C1 & C2 --> T
-    C3 --> E
-    C4 --> B
-    T & E & B -->|report| MAIN
-
-    classDef focus fill:#f08c0066,stroke:#f08c00,stroke-width:4px,font-weight:bold
-    classDef mcp fill:#f08c0033,stroke:#f08c00,stroke-width:2px
-    classDef channel fill:#7048e833,stroke:#7048e8,stroke-width:2px
-    classDef used fill:#e6498033,stroke:#e64980,stroke-width:2px
-    classDef idle fill:#2f9e4433,stroke:#2f9e44,stroke-width:2px
-    class MAIN focus
-    class T,E,B mcp
-    class C1,C2,C3,C4 channel
-    class P1,P2,P4 used
-    class P3 idle
-    style S1 fill:#f08c0011,stroke:#f08c00,stroke-dasharray:5 5
-    style S2 fill:#7048e811,stroke:#7048e8,stroke-dasharray:5 5
-    style S3 fill:#868e9611,stroke:#868e96,stroke-dasharray:5 5
-```
+--8<-- "docs/tools/main-mcp.md:mcp-picture"
 
 <!-- --8<-- [start:three-words] -->
 | Word | What it is | Values |
@@ -287,7 +239,7 @@ config:
     curve: step
 ---
 flowchart LR
-    Q["MAIN MCP"] --> M["BUILD MCP"]
+    Q["MAIN MCP"] --> M["BUILD MCP <br/> status, channels: CI-"]
     subgraph Do["Does"]
         D0["Build"]
         D1["Unit test"]
@@ -360,7 +312,7 @@ config:
     curve: step
 ---
 flowchart LR
-    Q["MAIN MCP"] --> M["TARGET BOARD MCP <br/> one for each board"]
+    Q["MAIN MCP"] --> M["TARGET BOARD MCP <br/> one for each board <br/> status, channels: <br/> IF-TA-, IF-MO-, CD-"]
     subgraph Do["Does"]
         D0["CD <br/> deploy, flash, reset"]
         D1["CT <br/> target test"]
@@ -514,7 +466,7 @@ config:
     curve: step
 ---
 flowchart LR
-    Q["MAIN MCP"] --> M["EQUIPMENT MCP <br/> one for each instrument"]
+    Q["MAIN MCP"] --> M["EQUIPMENT MCP <br/> one for each instrument <br/> status, channels: IF-EQ-"]
     subgraph Do["Does"]
         D0["Power <br/> voltage, current"]
         D1["Waveform"]
@@ -971,7 +923,7 @@ flowchart LR
         N0["/proc"]
         N1["/sys"]
     end
-    O["Events for the <br/> MAIN MCP"]
+    O["Channels, phases, <br/> and events for the <br/> MAIN MCP"]
     M --> D0 & D1 & D2
     D0 & D2 --> N0
     D1 --> N1

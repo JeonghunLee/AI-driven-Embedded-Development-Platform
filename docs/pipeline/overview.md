@@ -13,7 +13,7 @@ flowchart LR
         RG["GitHub Issue <br/> label test:start"]
         RP["Command, comes last <br/> lnxdev-cli run, cron"]
     end
-    RA & RG & RP --> MAIN["MAIN MCP <br/> registers the job, <br/> gives the board"]
+    RA & RG & RP --> MAIN["MAIN MCP <br/> registers the job, <br/> gives its channels <br/> phase: busy"]
     MAIN -.- SUB["Sub MCPs <br/> left out here"]
     MAIN ==>|start| CI
     SRC["Source"] --> CI

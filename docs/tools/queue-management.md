@@ -8,12 +8,12 @@
 
 ```mermaid
 flowchart LR
-    JOB["New job <br/> RUN_ID, IDs, channels"] --> X{"Is something <br/> missing?"}
+    JOB["New job <br/> RUN_ID, IDs, channels"] --> X{"Is the phase of <br/> one missing?"}
     X -->|yes| E["ERROR <br/> not started"]
-    X -->|no| Q{"Are all its <br/> channels free?"}
+    X -->|no| Q{"Phase of its channels: <br/> all idle?"}
     Q -->|yes| R["Starts"]
     Q -->|no| W["QUEUE OF THE MAIN MCP <br/> the waiting line, <br/> with the predicted start"]
-    W -->|all are free| R
+    W -->|all are idle| R
     JOB -->|a text for the model| L["QUEUE OF THE LOCAL LLM <br/> fifo or priority"]
     L -->|its turn| R2["The model works"]
 
@@ -125,7 +125,7 @@ flowchart LR
         I["IDs <br/> PL, CI, CD, CT, BD: <br/> what it runs, and where"]
         C["Channels <br/> IF-, CI-, CD-: <br/> what it needs"]
     end
-    U["Channels in use <br/> which RUN_ID has them"]
+    U["Phase: busy <br/> which RUN_ID has <br/> which channel"]
     T["Time estimate <br/> of each job"]
     M["MAIN MCP <br/> goes through <br/> the queue in order"]
     P["PREDICTION <br/> start and latency <br/> of each job"]

@@ -35,10 +35,10 @@ flowchart TD
         subgraph Main["MAIN MCP: Master"]
             C3["lnxdev-agent_mcp <br/> STDIO, one for each agent"]
             MCP["lnxdev-main_mcp <br/> one for all agents, <br/> always running"]
-            JOBS["DEVICE STATUS <br/> who uses which board <br/> and instrument"]
+            JOBS["CHANNELS AND PHASES <br/> IF-TA-..., IF-EQ-..., IF-MO-..., CI-..., CD-... <br/> idle, busy, new, missing"]
             SCHED["QUEUE: WAITING LINE <br/> RUN_ID, IDs, channels, <br/> predicted start"]
             STAT["LATEST RESULTS <br/> time estimate"]
-            subgraph Status["STATUS: pipeline runs and each Sub MCP"]
+            subgraph Status["STATUS of each Sub MCP: idle, used, busy, error"]
                 J8["PIPELINE <br/> each run"]
                 J1["Build"]
                 J2["Profiling"]
@@ -66,19 +66,19 @@ flowchart TD
 
         subgraph Sub["SLAVE: each Sub MCP does single jobs with Linux native tools and answers at once"]
             subgraph M1["Build MCP"]
-                S1["STATUS <br/> CI: build, unit test <br/> RTL simulation"] --> N1["make, cmake, ninja <br/> gcc, pytest <br/> iverilog, cocotb"]
+                S1["STATUS, CHANNELS, PHASES <br/> CI: build, unit test <br/> RTL simulation"] --> N1["make, cmake, ninja <br/> gcc, pytest <br/> iverilog, cocotb"]
             end
             subgraph M2["Profiling MCP"]
                 S2["STATUS <br/> Evaluate profile <br/> CPU, memory, packets"] --> N2["perf, valgrind <br/> strace, tcpdump"]
             end
             subgraph M3["Target Board MCP: one for each board"]
-                S3["STATUS <br/> CD: deploy, flash, reset <br/> CT: target test <br/> Collect logs"] --> N3["ssh, openocd <br/> esptool, pyserial <br/> cat /proc, /sys <br/> qemu-system"]
+                S3["STATUS, CHANNELS, PHASES <br/> CD: deploy, flash, reset <br/> CT: target test <br/> Collect logs"] --> N3["ssh, openocd <br/> esptool, pyserial <br/> cat /proc, /sys <br/> qemu-system"]
             end
             subgraph M4["Debug MCP: runs in the Target Board MCP"]
                 S4["STATUS <br/> GDB, registers <br/> crash dump"] --> N4["gdb-multiarch <br/> openocd"]
             end
             subgraph M5["Equipment MCP: one for each instrument"]
-                S5["STATUS <br/> CT: equipment test <br/> voltage, current, waveform"] --> N5["SCPI <br/> WaveForms SDK <br/> Logic 2 API"]
+                S5["STATUS, CHANNELS, PHASES <br/> CT: equipment test <br/> voltage, current, waveform"] --> N5["SCPI <br/> WaveForms SDK <br/> Logic 2 API"]
             end
             subgraph M7["Git MCP: a helper, only if needed"]
                 S7["STATUS <br/> commit, push"] --> N7["git"]
@@ -315,12 +315,12 @@ flowchart LR
     A["Pipeline, test, <br/> or AI agent"]
     X["ERROR, not started <br/> with the missing channel <br/> or compiler"]
     subgraph Main["MAIN MCP: one step, nobody comes in between"]
-        N{"STATUS <br/> of the device <br/> idle?"}
-        B["Set it to <br/> busy"]
+        N{"PHASE of each <br/> channel of the job: <br/> all idle?"}
+        B["Channels <br/> phase: busy <br/> Sub MCP <br/> status: used, busy"]
     end
     W@{ shape: das, label: "WAITING LINE <br/> first come, first served" }
-    R["Uses the device"]
-    F["Released <br/> status idle"]
+    R["Uses its <br/> channels"]
+    F["Released <br/> phase: idle <br/> status: idle"]
     A --> N
     N -->|yes| B --> R --> F
     N -->|"no"| W
@@ -360,7 +360,7 @@ flowchart LR
     A["AI Agent"] & I["GitHub Issue"] --> L
     C["Command"] --> CLI["CLI MCP"] --> L
     L["LIST OF THE JOB <br/> RUN_ID, IDs, <br/> channels, project"]
-    subgraph Main["MAIN MCP: status of all Sub MCPs, each with its RUN_ID"]
+    subgraph Main["MAIN MCP: status, channels, and phases of all Sub MCPs, each with its RUN_ID"]
         Q{"Is all <br/> of it free?"}
         W@{ shape: das, label: "WAITING LINE <br/> keeps nothing" }
     end

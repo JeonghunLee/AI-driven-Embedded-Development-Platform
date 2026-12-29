@@ -21,11 +21,11 @@ config:
 ---
 flowchart LR
     AGENT["AI Agent"]
-    MAIN["MAIN MCP <br/> registers, reports"]
+    MAIN["MAIN MCP <br/> status, channels, <br/> and phases <br/> of the server"]
     subgraph Link["Local LLM MCP"]
         RQ["REQUEST QUEUE <br/> FIFO or Priority"]
         RS["RESPONSE QUEUE <br/> FIFO"]
-        ST["STATUS <br/> idle, busy, error"]
+        ST["STATUS <br/> idle, busy, error <br/> channels of its job"]
     end
     LLM["LOCAL LLM: Sub Agent <br/> sorts failures <br/> writes summaries"]
     PIPE["1. PIPELINE RUNNER <br/> CI / CD / CT <br/> repeated tests"]

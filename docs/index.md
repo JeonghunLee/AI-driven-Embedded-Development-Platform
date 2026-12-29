@@ -234,7 +234,7 @@ flowchart LR
     W1["SSH"]
     subgraph MM["MAIN MCP: Master"]
         CON["lnxdev-agent_mcp <br/> STDIO, one for each agent"]
-        MAIN["lnxdev-main_mcp <br/> status of every device"]
+        MAIN["lnxdev-main_mcp <br/> status, channels, <br/> and phases"]
     end
     A1 & A2 --> W1
     W1 <-->|STDIO| CON
@@ -272,17 +272,17 @@ config:
 flowchart LR
     IN["Pipeline, test, <br/> or AI agent"]
     subgraph Main["MAIN MCP: Master"]
-        STATUS["STATUS <br/> who uses which board <br/> and instrument"]
+        STATUS["STATUS of each Sub MCP <br/> CHANNEL: IF-, CI-, CD- <br/> PHASE: idle, busy, <br/> new, missing"]
         LINE@{ shape: das, label: "QUEUE: WAITING LINE <br/> channels and predicted <br/> start of each job" }
         STAT["LATEST RESULTS <br/> time estimate"]
     end
     PR["PIPELINE RUNNER"]
     SUB["SUB MCP <br/> single job"]
     IN --> STATUS
-    STATUS -->|in use| LINE
-    LINE -->|free: the first one| STATUS
-    STATUS ==>|1. free: go| PR
-    STATUS -->|2. free: single job| SUB
+    STATUS -->|busy| LINE
+    LINE -->|idle: the first one| STATUS
+    STATUS ==>|1. all idle: go| PR
+    STATUS -->|2. idle: single job| SUB
     STAT -->|time left| STATUS
 
     classDef entry fill:#1c7ed633,stroke:#1c7ed6,stroke-width:2px
@@ -309,7 +309,7 @@ config:
 ---
 flowchart LR
     START["AI Agent or <br/> GitHub Issue <br/> PL-hello"]
-    REG["Register at <br/> the Main MCP"]
+    REG["Main MCP registers it <br/> its channels: <br/> phase busy"]
     subgraph Steps["Pipeline: strictly one after another"]
         S1["CI <br/> build"] --> S2["CD <br/> deploy, flash"] --> S3["CT <br/> UART, SSH, GDB <br/> equipment"]
     end
@@ -347,7 +347,7 @@ config:
 flowchart LR
     AGENT["AI Agent"] ==> SSH["SSH <br/> to the server"]
     subgraph MM["MAIN MCP: Master"]
-        CON["lnxdev-agent_mcp <br/> STDIO, one for each agent"] ==>|local socket| MAIN["lnxdev-main_mcp <br/> status, one for all agents"]
+        CON["lnxdev-agent_mcp <br/> STDIO, one for each agent"] ==>|local socket| MAIN["lnxdev-main_mcp <br/> status, channels, <br/> and phases, <br/> one for all agents"]
     end
     SSH ==>|STDIO| CON
     subgraph Sub["SUB MCP: Slaves"]
@@ -424,14 +424,14 @@ flowchart LR
     subgraph Checked["Checked"]
         SUB["Other Sub MCPs"]
         RUN["Pipeline runs"]
-        DEV["Devices, cables"]
+        DEV["Channels: <br/> USB, cables"]
     end
     WD -->|restart when dead| MAIN
     MAIN -->|start, restart| MON
     MAIN -->|restart when dead| SUB
     MON -->|check| RUN & DEV
     MON -->|check| SUB
-    MON -->|report| MAIN
+    MON -->|"channels, phases, <br/> events"| MAIN
 
     classDef focus fill:#f08c0066,stroke:#f08c00,stroke-width:4px,font-weight:bold
     classDef mcp fill:#f08c0033,stroke:#f08c00,stroke-width:2px
@@ -457,11 +457,11 @@ config:
 ---
 flowchart LR
     AGENT["AI Agent"]
-    MAIN["MAIN MCP <br/> registers, reports"]
+    MAIN["MAIN MCP <br/> status, channels, <br/> and phases <br/> of the server"]
     subgraph Link["Local LLM MCP"]
         RQ["REQUEST QUEUE <br/> FIFO or Priority"]
         RS["RESPONSE QUEUE <br/> FIFO"]
-        ST["STATUS <br/> idle, busy, error"]
+        ST["STATUS <br/> idle, busy, error <br/> channels of its job"]
     end
     LLM["LOCAL LLM: Sub Agent <br/> sorts failures <br/> writes summaries"]
     PIPE["1. PIPELINE RUNNER <br/> CI / CD / CT <br/> repeated tests"]

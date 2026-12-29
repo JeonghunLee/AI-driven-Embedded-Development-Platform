@@ -35,7 +35,7 @@ flowchart LR
         RG["GitHub Issue <br/> label PIPELINE_ID:PL-hello"]
         RP["Command, comes last <br/> lnxdev-cli run PL-hello"]
     end
-    RA & RG & RP --> MAIN["MAIN MCP <br/> registers the job, <br/> gives the board"]
+    RA & RG & RP --> MAIN["MAIN MCP <br/> registers the job, <br/> gives its channels <br/> phase: busy"]
     MAIN -.- SUB["Sub MCPs <br/> left out here"]
     MAIN ==>|start| CI["CI <br/> Build"]
     CI --> CD["CD <br/> Deploy, then flash"]
@@ -89,7 +89,7 @@ config:
     curve: step
 ---
 flowchart LR
-    P["PL-ESP32-Full <br/> names its channels"] --> M["MAIN MCP <br/> all idle?"]
+    P["PL-ESP32-Full <br/> names its channels"] --> M["MAIN MCP <br/> phase of each: <br/> idle?"]
     M -->|"no: wait"| M
     subgraph RUN["Its board: IF-TA-UART and IF-TA-JTAG are busy from the start to the end"]
         B["CI <br/> CI-ESP32-001 <br/> busy"] --> D["CD <br/> CD-ESP32-001 <br/> busy"] --> T["CT <br/> tests"]

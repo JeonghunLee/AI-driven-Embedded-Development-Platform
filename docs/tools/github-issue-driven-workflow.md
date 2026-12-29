@@ -9,7 +9,7 @@
 ```mermaid
 flowchart LR
     ISSUE["GitHub issue <br/> REQUEST <br/> test:start"] --> RUN["lnxdev-mcp-issues <br/> brings the request"]
-    RUN -->|request| MAIN["MAIN MCP <br/> registers the issue, <br/> gives the board, <br/> keeps the answer"]
+    RUN -->|request| MAIN["MAIN MCP <br/> registers the issue, <br/> gives its channels, <br/> phase: busy"]
     MAIN --> PR["Pipeline Runner <br/> runs it, once <br/> or many times"]
     PR --> OK{"All passed?"}
     OK -->|yes| PASS["test:passed"]

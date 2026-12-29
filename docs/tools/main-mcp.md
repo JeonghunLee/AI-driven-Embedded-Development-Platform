@@ -22,17 +22,17 @@ config:
 flowchart LR
     IN["Pipeline, test, <br/> or AI agent"]
     subgraph Main["MAIN MCP: Master"]
-        STATUS["STATUS <br/> who uses which board <br/> and instrument"]
+        STATUS["STATUS of each Sub MCP <br/> CHANNEL: IF-, CI-, CD- <br/> PHASE: idle, busy, <br/> new, missing"]
         LINE@{ shape: das, label: "WAITING LINE <br/> first come, first served" }
         STAT["LATEST RESULTS <br/> time estimate"]
     end
     PR["PIPELINE RUNNER"]
     SUB["SUB MCP <br/> single job"]
     IN --> STATUS
-    STATUS -->|in use| LINE
-    LINE -->|free: the first one| STATUS
-    STATUS ==>|1. free: go| PR
-    STATUS -->|2. free: single job| SUB
+    STATUS -->|busy| LINE
+    LINE -->|idle: the first one| STATUS
+    STATUS ==>|1. all idle: go| PR
+    STATUS -->|2. idle: single job| SUB
     STAT -->|time left| STATUS
 
     classDef entry fill:#1c7ed633,stroke:#1c7ed6,stroke-width:2px
@@ -261,45 +261,82 @@ The report names the errors. `get_job_log` shows everything that was stored, als
 
 --8<-- "docs/tools/sub-mcp.md:three-words"
 
+<!-- --8<-- [start:mcp-picture] -->
 ```mermaid
-flowchart TB
-    subgraph MAIN["MAIN MCP, status: used"]
-        direction LR
-        subgraph TA["Target Board, HIL"]
-            direction TB
-            A1["IF-TA-UART-ESP32 <br/> busy"] ~~~ A2["IF-TA-JTAG-ESP32 <br/> busy"] ~~~ A3["IF-TA-UART-ESP32-S3 <br/> new"]
+---
+config:
+  flowchart:
+    wrappingWidth: 320
+    nodeSpacing: 18
+    rankSpacing: 30
+    padding: 8
+    subGraphTitleMargin:
+      top: 4
+      bottom: 6
+---
+flowchart RL
+    subgraph MAIN["MAIN MCP, Status: used"]
+        subgraph T1["Target Board MCP BD-ESP32, Status: busy"]
+            direction LR
+            A1["1#46; Channel: IF-TA-UART-ESP32 <br/> - Phase: busy"]
+            A2["2#46; Channel: IF-TA-JTAG-ESP32 <br/> - Phase: busy"]
+            A1 ~~~ A2
         end
-        subgraph EQ["Equipment, HIL"]
-            direction TB
-            E1["IF-EQ-USB-digilent <br/> idle"] ~~~ E2["IF-EQ-USB-wifi-sniffer <br/> missing"]
+        subgraph T3["Target Board MCP BD-ESP32-S3, Status: idle"]
+            direction LR
+            A3["1#46; Channel: IF-TA-UART-ESP32-S3 <br/> - Phase: new"]
         end
-        subgraph MO["MOCK"]
-            direction TB
-            O1["IF-MO-UART-Sim-1 <br/> idle"] ~~~ O2["IF-MO-UART-CT-UART-002 <br/> busy"]
+        subgraph E1["Equipment MCP digilent, Status: idle"]
+            direction LR
+            E4["1#46; Channel: IF-EQ-USB-digilent <br/> - Phase: idle"]
         end
-        subgraph WORK["Build and flash"]
-            direction TB
-            W1["CI-ESP32-001 <br/> busy"] ~~~ W2["CD-ESP32-001 <br/> idle"]
+        subgraph E2["Equipment MCP wifi-sniffer, Status: error"]
+            direction LR
+            E3["1#46; Channel: IF-EQ-USB-wifi-sniffer <br/> - Phase: missing"]
         end
-        TA ~~~ EQ ~~~ MO ~~~ WORK
+        subgraph B["Build MCP, Status: used"]
+            direction LR
+            W1["1#46; Channel: CI-ESP32-001 <br/> - Phase: busy"]
+            W2["2#46; Channel: CI-ESP32S3-001 <br/> - Phase: idle"]
+            W1 ~~~ W2
+        end
     end
+    subgraph SUB["SUB MCP"]
+        ST1["Target Board MCP <br/> BD-ESP32"]
+        ST3["Target Board MCP <br/> BD-ESP32-S3"]
+        SE1["Equipment MCP <br/> digilent"]
+        SE2["Equipment MCP <br/> wifi-sniffer"]
+        SB["Build MCP"]
+    end
+    ST1 ==>|report| T1
+    ST3 ==>|report| T3
+    SE1 ==>|report| E1
+    SE2 ==>|report| E2
+    SB ==>|report| B
 
     classDef idle fill:#2f9e4433,stroke:#2f9e44,stroke-width:2px
     classDef busy fill:#e6498033,stroke:#e64980,stroke-width:2px
     classDef new fill:#1c7ed633,stroke:#1c7ed6,stroke-width:2px
     classDef missing fill:#e0313155,stroke:#e03131,stroke-width:3px,stroke-dasharray:5 5
-    class E1,O1,W2 idle
-    class A1,A2,O2,W1 busy
+    classDef mcp fill:#7048e833,stroke:#7048e8,stroke-width:2px
+    class W2,E4 idle
+    class A1,A2,W1 busy
     class A3 new
-    class E2 missing
+    class E3 missing
+    class ST1,ST3,SE1,SE2,SB mcp
     style MAIN fill:#f08c0022,stroke:#f08c00,stroke-width:4px
-    style TA fill:#868e9611,stroke:#868e96,stroke-dasharray:5 5
-    style EQ fill:#868e9611,stroke:#868e96,stroke-dasharray:5 5
-    style MO fill:#868e9611,stroke:#868e96,stroke-dasharray:5 5
-    style WORK fill:#868e9611,stroke:#868e96,stroke-dasharray:5 5
+    style SUB fill:#7048e811,stroke:#7048e8,stroke-dasharray:5 5
+    style T1 fill:#868e9611,stroke:#868e96,stroke-dasharray:5 5
+    style T3 fill:#868e9611,stroke:#868e96,stroke-dasharray:5 5
+    style E1 fill:#868e9611,stroke:#868e96,stroke-dasharray:5 5
+    style E2 fill:#868e9611,stroke:#868e96,stroke-dasharray:5 5
+    style B fill:#868e9611,stroke:#868e96,stroke-dasharray:5 5
 ```
 
-Each box in the Main MCP is a channel with its phase: green `idle`, pink `busy`, blue `new`, and red `missing`. Some channels are still `idle`, so the status of the Main MCP is `used`, and other jobs can start in parallel. The job always asks for its channels, never for a whole Sub MCP. The status of the Sub MCP follows from the phases of its channels.
+**Each Sub MCP reports to the Main MCP, which keeps its status, its channels, and the phase of each channel:** green `idle`, pink `busy`, blue `new`, red `missing`. Some channels are still `idle`, so the status of the Main MCP is `used`, and other jobs start in parallel.
+<!-- --8<-- [end:mcp-picture] -->
+
+The job always asks for its channels, never for a whole Sub MCP. The status of the Sub MCP follows from the phases of its channels.
 
 **A channel is a name, and its phase is its state now.** There are only four. A channel is for one job, so it is `busy` at once, never "a part of it":
 
@@ -437,7 +474,7 @@ config:
     curve: step
 ---
 flowchart LR
-    AG["AI Agent"] -->|"one question: <br/> get_mcp_status"| SSH["SSH <br/> to the server"] -->|STDIO| MAIN["MAIN MCP <br/> status of <br/> all Sub MCPs"]
+    AG["AI Agent"] -->|"one question: <br/> get_mcp_status"| SSH["SSH <br/> to the server"] -->|STDIO| MAIN["MAIN MCP <br/> status, channels, <br/> and phases <br/> of all Sub MCPs"]
     subgraph Sub["SUB MCP: Slaves"]
         B["Build MCP"]
         P["Profiling MCP"]

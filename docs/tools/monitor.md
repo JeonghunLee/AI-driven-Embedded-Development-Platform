@@ -20,14 +20,14 @@ flowchart LR
     subgraph Checked["Checked"]
         SUB["Other Sub MCPs"]
         RUN["Pipeline runs"]
-        DEV["Devices, cables"]
+        DEV["Channels: <br/> USB, cables"]
     end
     WD -->|restart when dead| MAIN
     MAIN -->|start, restart| MON
     MAIN -->|restart when dead| SUB
     MON -->|check| RUN & DEV
     MON -->|check| SUB
-    MON -->|report| MAIN
+    MON -->|"channels, phases, <br/> events"| MAIN
 
     classDef focus fill:#f08c0066,stroke:#f08c00,stroke-width:4px,font-weight:bold
     classDef mcp fill:#f08c0033,stroke:#f08c00,stroke-width:2px
