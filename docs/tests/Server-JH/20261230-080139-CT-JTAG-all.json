@@ -1,0 +1,232 @@
+{
+  "run_id": "20261230-080139-CT-JTAG-all",
+  "server": "Server-JH",
+  "kind": "test",
+  "pipeline": "CT-JTAG-*",
+  "test_id": "CT-JTAG-*",
+  "fixture_mode": "hil",
+  "board": "HIL BD-ESP32",
+  "target_board": "BD-ESP32",
+  "equipment": "ft2232",
+  "hw_ids": [],
+  "source": "not in Git yet",
+  "environment": {
+    "Server": "Server-JH",
+    "Server OS": "Ubuntu 24.04.3 LTS, x86_64, kernel 6.6.87.2-microsoft-standard-WSL2",
+    "Server hardware": "Intel(R) Core(TM) i7-9750H CPU @ 2.60GHz, 12 threads, 16 GiB, WSL on a Windows PC",
+    "Server software": "v0.26.0",
+    "**BOARD_ID**": "BD-ESP32",
+    "HW_ID": "-",
+    "Source of the board": "not in Git yet",
+    "Equipment": "ft2232",
+    "Channels": "IF-TA-JTAG-ESP32-0403:6010-A, IF-TA-UART-ESP32-0403:6010-B",
+    "Fixture Mode": "hil"
+  },
+  "sec_run_interval": 0,
+  "builds": {},
+  "ci_cd": {},
+  "started": "2026-12-30T08:01:39+09:00",
+  "ended": "2026-12-30T08:07:41+09:00",
+  "total_seconds": 361.7,
+  "last_run_seconds": 33.0,
+  "statistics": {
+    "runs": 10,
+    "failed_runs": 0,
+    "failure_percent": 0.0,
+    "lowest_percent": 0,
+    "highest_percent": 27.8,
+    "failures_by_step": {}
+  },
+  "failed_steps": [],
+  "last_run": [
+    {
+      "step": "test.mock",
+      "status": "passed",
+      "seconds": 2.0,
+      "values": {},
+      "started": "2026-12-30T08:07:08+09:00",
+      "log": "run-010-test-mock.log",
+      "json": "run-010-test-mock.json",
+      "tests": []
+    },
+    {
+      "step": "test.tests",
+      "status": "passed",
+      "seconds": 30.8,
+      "values": {},
+      "started": "2026-12-30T08:07:10+09:00",
+      "log": "run-010-test-tests.log",
+      "json": "run-010-test-tests.json",
+      "tests": [
+        "CT-JTAG-001",
+        "CT-JTAG-002",
+        "CT-JTAG-003",
+        "CT-JTAG-004",
+        "CT-JTAG-PROFILE-001"
+      ]
+    }
+  ],
+  "tests": {
+    "CT-JTAG-001": {
+      "mode": "hil",
+      "passed": 10,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 0.088,
+      "values": {
+        "reads": [
+          10,
+          10,
+          10
+        ],
+        "no_answer": [
+          0,
+          0,
+          0
+        ],
+        "different": [
+          1,
+          1,
+          1
+        ]
+      },
+      "description": "Read the chip number of the target board 10 times through JTAG",
+      "category": "communication",
+      "fixture_id": "",
+      "picture": "",
+      "sources": "",
+      "why": "",
+      "measured": "",
+      "terms": {},
+      "hw_ids": [],
+      "log": "run-010-test-CT-JTAG-001.log",
+      "json": "run-010-test-CT-JTAG-001.json"
+    },
+    "CT-JTAG-002": {
+      "mode": "hil",
+      "passed": 10,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 0.559,
+      "values": {
+        "stops": [
+          5,
+          5,
+          5
+        ],
+        "slowest_stop_ms": [
+          114.4,
+          297.5,
+          117.1
+        ]
+      },
+      "description": "Stop the processor of the target board and let it continue, 5 times",
+      "category": "debug",
+      "fixture_id": "",
+      "picture": "",
+      "sources": "",
+      "why": "",
+      "measured": "",
+      "terms": {},
+      "hw_ids": [],
+      "log": "run-010-test-CT-JTAG-002.log",
+      "json": "run-010-test-CT-JTAG-002.json"
+    },
+    "CT-JTAG-003": {
+      "mode": "hil",
+      "passed": 10,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 1.917,
+      "values": {
+        "resets": [
+          5,
+          5,
+          5
+        ],
+        "wrong_start": [
+          0,
+          0,
+          0
+        ]
+      },
+      "description": "Restart the target board and stop it at its first instruction, 5 times",
+      "category": "debug",
+      "fixture_id": "",
+      "picture": "",
+      "sources": "",
+      "why": "",
+      "measured": "",
+      "terms": {},
+      "hw_ids": [],
+      "log": "run-010-test-CT-JTAG-003.log",
+      "json": "run-010-test-CT-JTAG-003.json"
+    },
+    "CT-JTAG-004": {
+      "mode": "hil",
+      "passed": 10,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 0.341,
+      "values": {
+        "words": [
+          1024,
+          1024,
+          1024
+        ],
+        "wrong_words": [
+          0,
+          0,
+          0
+        ],
+        "kbyte_per_s": [
+          32.5,
+          49.3,
+          49.1
+        ]
+      },
+      "description": "Write patterns to free RAM of the target board and read them back",
+      "category": "debug",
+      "fixture_id": "",
+      "picture": "",
+      "sources": "",
+      "why": "",
+      "measured": "",
+      "terms": {},
+      "hw_ids": [],
+      "log": "run-010-test-CT-JTAG-004.log",
+      "json": "run-010-test-CT-JTAG-004.json"
+    },
+    "CT-JTAG-PROFILE-001": {
+      "mode": "hil",
+      "passed": 10,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 25.345,
+      "values": {
+        "samples": [
+          123,
+          206,
+          205
+        ],
+        "busy_percent": [
+          20.3,
+          27.2,
+          22.9
+        ]
+      },
+      "description": "Measure through JTAG where the firmware spends its time: a quarter in the function busy",
+      "category": "timing",
+      "fixture_id": "FIXTURE-018",
+      "picture": "",
+      "sources": "",
+      "why": "",
+      "measured": "",
+      "terms": {},
+      "hw_ids": [],
+      "log": "run-010-test-CT-JTAG-PROFILE-001.log",
+      "json": "run-010-test-CT-JTAG-PROFILE-001.json"
+    }
+  },
+  "issue": 190
+}

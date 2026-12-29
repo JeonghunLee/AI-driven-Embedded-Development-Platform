@@ -1,0 +1,60 @@
+
+--- CT-JTAG-003 had the serial port, seconds since its start ---
+    0.460 s  RX  ets Jun  8 2016 00:22:57
+    0.460 s  RX
+    0.460 s  RX  rst:0x3 (SW_RESET),boot:0x13 (SPI_FAST_FLASH_BOOT)
+    0.460 s  RX  configsip: 0, SPIWP:0xee
+    0.470 s  RX  clk_drv:0x00,q_drv:0x00,d_drv:0x00,cs0_drv:0x00,hd_drv:0x00,wp_drv:0x00
+    0.470 s  RX  mode:DIO, clock div:2
+    0.470 s  RX  load:0x3fff0040,len:6100
+    0.817 s  RX  ets Jun  8 2016 00:22:57
+    0.817 s  RX
+    0.817 s  RX  rst:0x3 (SW_RESET),boot:0x13 (SPI_FAST_FLASH_BOOT)
+    0.827 s  RX  configsip: 0, SPIWP:0xee
+    0.827 s  RX  clk_drv:0x00,q_drv:0x00,d_drv:0x00,cs0_drv:0x00,hd_drv:0x00,wp_drv:0x00
+    0.837 s  RX  mode:DIO, clock div:2
+    0.837 s  RX  load:0x3fff0040,
+    1.183 s  RX  ets Jun  8 2016 00:22:57
+    1.183 s  RX
+    1.183 s  RX  rst:0x3 (SW_RESET),boot:0x13 (SPI_FAST_FLASH_BOOT)
+    1.193 s  RX  configsip: 0, SPIWP:0xee
+    1.193 s  RX  clk_drv:0x00,q_drv:0x00,d_drv:0x00,cs0_drv:0x00,hd_drv:0x00,wp_drv:0x00
+    1.193 s  RX  mode:DIO, clock div:2
+    1.204 s  RX  load:0x3fff0040,len:6100
+    1.550 s  RX  ets Jun  8 2016 00:22:57
+    1.550 s  RX
+    1.550 s  RX  rst:0x3 (SW_RESET),boot:0x13 (SPI_FAST_FLASH_BOOT)
+    1.560 s  RX  configsip: 0, SPIWP:0xee
+    1.560 s  RX  clk_drv:0x00,q_drv:0x00,d_drv:0x00,cs0_drv:0x00,hd_drv:0x00,wp_drv:0x00
+    1.570 s  RX  mode:DIO, clock div:2
+    1.570 s  RX  load:0x3fff0040,len:6100
+    1.906 s  RX  ets Jun  8 2016 00:22:57
+    1.917 s  RX
+    1.917 s  RX  rst:0x3 (SW_RESET),boot:0x13 (SPI_FAST_FLASH_BOOT)
+    1.917 s  RX  configsip: 0, SPIWP:0xee
+    1.917 s  RX  clk_drv:0x00,q_drv:0x00,d_drv:0x00,cs0_drv:0x00,hd_drv:0x00,wp_drv:0x00
+    1.967 s  RX  mode:DIO, clock div:2
+    1.967 s  RX  load:0x3fff0040,len:6100
+    1.967 s  RX  load:0x40078000,len:15764
+    1.978 s  RX  load:0x40080400,len:3944
+    1.978 s  RX  entry 0x4008063c
+    1.978 s  RX  I (19) boot: ESP-IDF
+--- CT-JTAG-004 had the serial port, seconds since its start ---
+    0.021 s  RX  SPI Mode       : DIO
+    0.021 s  RX  I (28) boot.esp32: SPI Flash Size : 4MB
+    0.021 s  RX  I (31) boot: Partition Table:
+    0.021 s  RX  I (34) boot: ## Label            Usage          Type ST Offset   Length
+    0.031 s  RX  I (40) boot:  0 nvs              WiFi data        01 02 00009000 00006000
+    0.043 s  RX  I (47) boot:  1 phy_init         RF data          01 01 0000f000 00001000
+    0.043 s  RX  I (53) boot:  2 factory          factory app      00 00 00010000 00177000
+    0.053 s  RX  I (60) esp_image: segment 0: paddr=00010020 vaddr=3f400020 size=1a078h (106616) map
+--- end of the tests ---
+IRAM
+I (431) heap_init: At 40098A34 len 000075CC (29 KiB): IRAM
+I (438) spi_flash: detected chip: generic
+I (440) spi_flash: flash io: dio
+I (445) main_task: Started on CPU0
+I (445) main_task: Calling app_main()
+reset reason=3
+boot
+tick 1
