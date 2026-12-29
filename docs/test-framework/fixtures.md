@@ -7,7 +7,7 @@
     It combines the interface to the target board, the instruments, and the mode into **one ready-to-use set**, with [test tools and a profiler](#test-tools-and-profiler-in-a-fixture) if needed.
     A test asks for one fixture and gets everything connected. It is disconnected afterwards, also after a failure.
 
-!!! question "When do you need a fixture?"
+??? question "When do you need a fixture?"
     Count the **functions**, not the devices. A function belongs to one of these four, and one device can have several:
 
     | Where | Functions, for example |

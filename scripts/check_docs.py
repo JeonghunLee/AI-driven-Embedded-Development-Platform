@@ -20,6 +20,7 @@ WRONG_LETTERS = {  # what begins with PL- is a pipeline, and with BD- a board
     r"pipeline_runner/(?!PL-|<)[\w-]+/|lnxdev-cli run (?!PL-|CI-|CD-|CT-|DV-|smoke|<|\")\w[\w-]*|BD-[\w<>-]+\.sh|pipeline:(?!PL-|<)\w[\w-]*|\[pipelines\.(?!PL-)|pipeline_runner/<name>": "PL- in the name of the pipeline",
     r"\[devices\.(?!BD-|<)[\w-]+|devices\.PL-|device = \"(?!BD-|<)|PL-[\w<>-]+\.cfg|<board>\.cfg|result/PL-": "BD- in the name of the board",
 }
+BOX_LINES = 12  # of a box that is always open
 MENU_ENTRIES = 20  # headings of the levels 2 and 3 on one page
 MENU_NAMES = {"Pipeline": "Pipeline Runner", "Workspace": "Check Workspace", "Profiling": "Profilers", "Install and Connect": "Setup Linux Server"}  # or in small letters
 
@@ -176,6 +177,9 @@ def pictures_and_examples() -> list[str]:
         for number, line in enumerate(page.split("\n"), 1):  # Material makes the text light in the dark mode, so it needs a transparent fill
             if re.match(r"\s*(classDef|style) ", line) and re.search(r"fill:#(?![0-9a-fA-F]{8}\b)|[ ,]color:", line):
                 found.append(f"{name}:{number}: the text of the picture is not readable in the dark mode: use a transparent fill such as #1c7ed633, and no color")
+        for entry in re.finditer(r'^( *)!!! (?:info|note|tip|question|example)\b(?!.*How to read the picture).*\n((?:\1 {4}.*\n|[ \t]*\n)*)', page, re.MULTILINE):
+            if (lines := sum(bool(line.strip()) for line in entry[2].split("\n"))) > BOX_LINES:
+                found.append(f"{name}:{page[:entry.start()].count(chr(10)) + 1}: this box has {lines} lines: close it with ???")
         entries = len(re.findall(r"^#{2,3} ", re.sub(r"^( *)(`{3,}).*?^\1\2`*$", "", page, flags=re.DOTALL | re.MULTILINE), re.MULTILINE))
         found += [f"{name}: On this page has {entries} entries, more than one screen shows: at most {MENU_ENTRIES}, see docs/SKILL.md"] if entries > MENU_ENTRIES else []
         if '!!! success "Next"' not in page and not name.startswith("docs/tests/"):

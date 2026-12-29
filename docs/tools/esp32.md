@@ -168,7 +168,7 @@ They are in `~/workspace/target_tools/esp-idf-tools/bin/`, so nothing is install
 | CD | Make the flash image, start QEMU | Write the flash through JTAG and check it |
 | CT | The firmware starts and prints its text on the UART | The same text on the UART, then the JTAG tests |
 
-!!! example "Screen: all steps on the real board"
+??? example "Screen: all steps on the real board"
     What `lnxdev-cli run PL-ESP32` prints. The colors were added for this page.
 
     ![Nine steps from build to after-debug, all passed, with their seconds and the total time](../imgs/esp32_pipeline.png)

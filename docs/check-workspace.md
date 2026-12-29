@@ -110,7 +110,7 @@ ps -aux | grep lnxdev-          # all programs of this server
 | Only the Sub MCPs | `pgrep -af ^lnxdev-sub_mcp` |
 | Count the connected agents | `pgrep -fc ^lnxdev-agent_mcp` |
 
-!!! example "A server where nothing is tested, with one connected agent"
+??? example "A server where nothing is tested, with one connected agent"
     ```text
         PID STAT     ELAPSED %CPU   RSS COMMAND
         397 Ss         12:36  0.2 69364 lnxdev-main_mcp

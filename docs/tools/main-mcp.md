@@ -83,7 +83,7 @@ flowchart LR
     When a pipeline starts, **every Sub MCP that it uses gets the status `pipeline`** and names the pipeline, the run, and the step, until the run ends. This includes the adapter that the board is connected through, because it is the same hardware. All others stay `idle`.
     A **test** is not a pipeline: with `hil`, its board and instruments show `busy`. With `mock`, it uses no device, so it is only in the first lines of the output.
 
-!!! example "The pipeline `PL-hello` on the virtual board `BD-Sim-1`"
+??? example "The pipeline `PL-hello` on the virtual board `BD-Sim-1`"
     A part of the output of `lnxdev-cli status`:
 
     ```text

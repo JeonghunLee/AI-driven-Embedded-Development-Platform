@@ -252,7 +252,7 @@ The installation copies all others to the server. `.claude/skills/<name>/SKILL.m
 
 Everything that belongs to a board has **the same name** after its [two letters](id-structure.md#all-ids), for example the board `BD-ESP32` and its pipeline `PL-ESP32`. So you see at once what belongs together, and a new board is a copy with another name.
 
-!!! info "Where the name is set"
+??? info "Where the name is set"
     You choose the name in **one place**: the entry in `mcp/configs/devices.toml`. The others only refer to it:
 
     ```toml

@@ -75,8 +75,15 @@ grep -rn "page.md#old-anchor" docs README.md AGENTS.md
 
 ## Admonitions
 
-Use admonitions instead of plain paragraphs for anything the reader must notice.
-Indent the body by 4 spaces.
+**Use many boxes** instead of plain paragraphs. Indent the body by 4 spaces. When a box gets long, close it:
+
+| Write | The reader sees | For |
+|---|---|---|
+| `!!!` | Always open | What is short, or must be read: summary, warning |
+| **`???`** | Only the title; a click opens it | **More than 12 lines**: long tables, details, logs, examples |
+| `???+` | Open; a click closes it | Long, but needed at first |
+
+`abstract`, `warning`, `danger`, and "How to read the picture" always stay open. The title of a closed box must say what is in it.
 
 | Type | Use for | Example title |
 |---|---|---|
@@ -130,7 +137,6 @@ Every screen capture needs all of this:
 | Always give a short title in quotes | The title is what readers scan |
 | Keep each box to one topic | Several small boxes read better than one long box |
 | Tables and lists may go inside a box | Indent them by 4 spaces like any other body text |
-| Put a file over ~30 lines in `??? example` | Keeps the page short; the reader opens it only when needed |
 | In `docs/tests/`, close every explanation with `???`; only `abstract`, `warning`, and `danger` stay open | The reader comes for the results, and opens a box with a click on its title |
 | Begin a table of results with `Date, Total Time`, with the GitHub issue in the same cell if there is one, and sort it by this date | The newest result is what the reader looks for |
 | Write a command that the reader types as a ```` ```bash ```` block, not in a sentence or a table | A block has a button to copy it |

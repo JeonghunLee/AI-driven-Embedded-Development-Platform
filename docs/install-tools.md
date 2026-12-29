@@ -66,7 +66,7 @@ Run them in the VS Code window **on the server**, in which `~/workspace` is open
     | Last column | What you need it for. If you do not need this, you can leave it out |
     | **Below the list** | What is missing, divided into the same four kinds as this page |
 
-!!! example "The end of the list, if something is missing"
+??? example "The end of the list, if something is missing"
     An example of a new server. Each part tells you what to do:
 
     ```text
