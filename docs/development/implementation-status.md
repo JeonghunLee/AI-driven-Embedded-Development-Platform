@@ -39,11 +39,11 @@
 | Part | State | Tried with |
 |---|---|---|
 | **`CI_ID`** with its environment, **`CD_ID`** with its flash settings | Works | **Real** ESP32 |
-| [Build in Docker](../toolchains.md#build-in-docker), and [images on Docker Hub](../github-docker-setup.md#docker-images) | Works | `CI-HELLO-001`, `PL-Sim-ESP32-Full`, and `PL-ESP32-Full` with the **real** ESP32, and `PL-ESP32-S3` with the **real** ESP32-S3 |
+| [Build in Docker](../toolchains.md#build-in-docker), and [images on Docker Hub](../github-docker-setup.md#docker-images) | Works | `arm-build`: `CI-HELLO-001` and `PL-hello`, compiled from the beginning. `esp32-build`: `PL-Sim-ESP32-Full`, `PL-ESP32-Full` with the **real** ESP32, and `PL-ESP32-S3` with the **real** ESP32-S3 |
 | **[Status, channel, and phase](../tools/sub-mcp.md#status-channel-and-phase)** of all Sub MCPs, known by the Main MCP | Works | **Real** USB: 2 UARTs, 1 JTAG, an Analog Discovery 2; a detached one was shown as `missing`, and came back |
 | **[Errors before the start](../tools/main-mcp.md#errors-before-the-start)** of a pipeline, CI, CD, or test | Works | **Real** server: a wrong board, and a pipeline that would have deleted the Wi-Fi sniffer |
 | [Docker MCP](../tools/sub-mcp.md#docker-mcp) | Works | With a real build: containers counted, image exchanged and put back, and Docker stopped in the middle of a build: the failure names Docker, and the status its options |
-| [Host tools in Docker](../toolchains.md#host-tools-in-docker) | Works | KiCad, ngspice, and Gerbv, with the same versions as on the server |
+| [Host tools in Docker](../toolchains.md#host-tools-in-docker) | Works | KiCad, ngspice, and Gerbv, with the same versions as on the server. 2026-12-30, after a new installation: `PL-PCB-Check` and `PL-PCB-AM62A7`, 53 calls into the container |
 | [Different tests at the same time](../tools/device-locks.md), and the place of each device on the USB | Works | **Real** boards: two agents with 13 jobs for the ESP32, the Digilent, and the sniffer at once, then 5 jobs repeated 3 to 5 times. Each one waited for its device, none for ever |
 | **[`BOARD_ID` of every test and pipeline](../tools/mcp-id-channel-management.md#board_id-of-a-test-and-a-pipeline)**, with `NoBoard` | Works | **Real** ESP32, ESP32-S3, and Digilent, and all simulated tests |
 | **`BUG_ID`** and **`PATCH_ID`** | Works | **Real** ESP32 |
