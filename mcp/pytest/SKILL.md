@@ -6,7 +6,7 @@ description: "How to make or change a test of a board or a design in mcp/pytest,
 # Make a Test
 
 1. Look for a similar test with `get_test_list`, and copy its form. The rules are in [`README.md`](README.md#rules).
-2. Write `test_cases/test_<name>.py`, with the next free number of its group. A test that **profiles through** an interface or an instrument has the name of this in front of `PROFILE`, such as `CT-JTAG-PROFILE-001` or `CT-DIGILENT-PROFILE-001`; a profiler of **Linux** has its name behind it: `CT-PROFILE-PERF-001`, `CT-PROFILE-IPERF3-002`; with two or more of them it is `CT-PROFILE-MULTI-001`, and its fixture names the tools. The numbers begin with 001 for each tool:
+2. Write `test_cases/test_<name>.py`, with the next free number of its group. A test that **profiles through** an interface or an instrument has the name of this in front of `PROFILE`, such as `CT-JTAG-PROFILE-001` or `CT-DIGILENT-PROFILE-001`; a profiler of **Linux** has its name behind it: `CT-PROFILE-PERF-001`, `CT-PROFILE-IPERF3-002`; a **test tool** in the same way: `CT-TOOL-STRACE-001`, `CT-TOOL-GDB-001`; with two or more of them it is `CT-PROFILE-MULTI-001` or `CT-TOOL-MULTI-001`, and its fixture names the tools. The numbers begin with 001 for each tool:
 
    ```python
    @pytest.mark.ct(

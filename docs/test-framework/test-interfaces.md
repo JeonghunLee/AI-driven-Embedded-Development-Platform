@@ -414,12 +414,12 @@ What the server can check today is only the design of the connection: `DV-DRC-00
 | `CT-SOFTCORE-001` | Program the FPGA soft core and measure its UART console | USB-UART, FPGA, Saleae | `FIXTURE-009` | **Yes** | Not yet |
 | `CT-SPI-001` | Read the number of a flash memory on the board through SPI, 10 times at 0.1, 1, and 10 MHz | SPI | - | **Yes** | Drives SCK, MOSI, and CS of the SPI channel |
 | `CT-SYSTEM-001` | Check every interface and instrument in one system test | USB-UART, USB (bulk transfer), Network, USB-JTAG, FPGA, Saleae, Digilent | `FIXTURE-010` | **Yes** | Not yet |
-| `CT-TOOL-001` | Count with strace what the test asks the kernel for while it talks to the UART | USB-UART, strace | `FIXTURE-019` | **Yes** | **Yes** |
-| `CT-TOOL-002` | Measure with vmstat how busy the server is while the test talks to the UART | USB-UART, vmstat | `FIXTURE-019` | **Yes** | **Yes** |
-| `CT-TOOL-003` | A C program talks to the UART under memcheck: no memory error, and a leak made on purpose is found | USB-UART, memcheck | `FIXTURE-021` | **Yes** | **Yes** |
-| `CT-TOOL-004` | A C program with two threads talks to the UART under helgrind: a race made on purpose is found | USB-UART, helgrind | `FIXTURE-021` | **Yes** | **Yes** |
-| `CT-TOOL-005` | A C program crashes on purpose after it has used the UART, and gdb names the function | USB-UART, gdb | `FIXTURE-021` | **Yes** | **Yes** |
-| `CT-TOOL-006` | Count with ltrace the library functions that a C program calls while it talks to the UART | USB-UART, ltrace | `FIXTURE-021` | **Yes** | **Yes** |
+| `CT-TOOL-GDB-001` | A C program crashes on purpose after it has used the UART, and gdb names the function | USB-UART, gdb | `FIXTURE-021` | **Yes** | **Yes** |
+| `CT-TOOL-HELGRIND-001` | A C program with two threads talks to the UART under helgrind: a race made on purpose is found | USB-UART, helgrind | `FIXTURE-021` | **Yes** | **Yes** |
+| `CT-TOOL-LTRACE-001` | Count with ltrace the library functions that a C program calls while it talks to the UART | USB-UART, ltrace | `FIXTURE-021` | **Yes** | **Yes** |
+| `CT-TOOL-MEMCHECK-001` | A C program talks to the UART under memcheck: no memory error, and a leak made on purpose is found | USB-UART, memcheck | `FIXTURE-021` | **Yes** | **Yes** |
+| `CT-TOOL-STRACE-001` | Count with strace what the test asks the kernel for while it talks to the UART | USB-UART, strace | `FIXTURE-019` | **Yes** | **Yes** |
+| `CT-TOOL-VMSTAT-001` | Measure with vmstat how busy the server is while the test talks to the UART | USB-UART, vmstat | `FIXTURE-019` | **Yes** | **Yes** |
 | `CT-UART-001` | Data and bit timing of a UART | USB-UART, Saleae | `FIXTURE-001` | **Yes** | Not yet |
 | `CT-UART-002` | Send patterns to the target board through its UART and get the same back | USB-UART | - | **Yes** | **Yes** |
 | `CT-UART-003` | The target board sends its tick once a second, and none is missing | USB-UART | - | **Yes** | **Yes** |

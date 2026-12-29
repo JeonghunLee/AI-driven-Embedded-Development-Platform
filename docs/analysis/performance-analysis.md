@@ -53,7 +53,7 @@ A **profiler** measures where the time or the memory goes. Begin with the first 
 | [callgrind](../test-framework/profilers.md#callgrind) | Instructions of each function | `--with callgrind` | - | **Yes** |
 | **[massif](../test-framework/profilers.md#massif)** | Who asks for the memory | `--with massif` | `CT-PROFILE-MASSIF-001` | **Yes** |
 | [time](../test-framework/profilers.md#time) | Time and memory of the whole program | `--with time` | `CT-PROFILE-TIME-001` | **Yes** |
-| [vmstat](../test-framework/profilers.md#vmstat) | Load of the whole server | `--with vmstat` | `CT-TOOL-002` | **Yes** |
+| [vmstat](../test-framework/profilers.md#vmstat) | Load of the whole server | `--with vmstat` | `CT-TOOL-VMSTAT-001` | **Yes** |
 | [pidstat](../test-framework/profilers.md#pidstat), [iostat](../test-framework/profilers.md#iostat) | Load of each process, and of the disk | `--with pidstat`, `--with iostat` | - | **Yes**, in the CI |
 | [fio](../test-framework/profilers.md#fio) | Speed of the disk | The test | `CT-PROFILE-FIO-001` | **Yes**, in the CI |
 | [cyclictest](../test-framework/profilers.md#cyclictest) | How late Linux reacts | The test | `CT-PROFILE-CYCLICTEST-001` | No: it needs a permission |

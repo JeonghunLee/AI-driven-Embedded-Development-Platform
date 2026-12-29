@@ -450,7 +450,7 @@ The folders of the workspace have the same names:
 
     | Divided by | Example |
     |---|---|
-    | **Function** | `CT-UART-*`, `CT-JTAG-*`, `CT-NETWORK-*`. A test that profiles **through** an interface or an instrument has its name in front: `CT-JTAG-PROFILE-001`, and with a Digilent it would be `CT-DIGILENT-PROFILE-<NNN>`. The other profilers are Linux tools of the **server**, with the name of the tool behind it: `CT-PROFILE-PERF-001`, `CT-PROFILE-IPERF3-001`. With two or more tools it is `CT-PROFILE-MULTI-<NNN>`, and its [fixture](test-framework/fixtures.md) names them |
+    | **Function** | `CT-UART-*`, `CT-JTAG-*`, `CT-NETWORK-*`. A test that profiles **through** an interface or an instrument has its name in front: `CT-JTAG-PROFILE-001`, and with a Digilent it would be `CT-DIGILENT-PROFILE-<NNN>`. The other profilers are Linux tools of the **server**, with the name of the tool behind it: `CT-PROFILE-PERF-001`, `CT-PROFILE-IPERF3-001`. The test tools have the same form: `CT-TOOL-STRACE-001`. With two or more tools it is `CT-PROFILE-MULTI-<NNN>` or `CT-TOOL-MULTI-<NNN>`, and its [fixture](test-framework/fixtures.md) names them |
     | **Single check** | `CT-UART-001`, `CT-UART-002`, ... |
     | **With or without hardware** | The same `CT_ID` as `mock` or `hil` |
 

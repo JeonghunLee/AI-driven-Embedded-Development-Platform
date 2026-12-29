@@ -55,13 +55,13 @@ def test_mock_and_result(run, tmp_path):
 
 
 def test_the_log_has_what_a_tool_has_found(tmp_path):
-    command = [sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", "test_cases", "--fixture-mode", "mock", "--test-id", "CT-TOOL-001,CT-TOOL-003"]
+    command = [sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", "test_cases", "--fixture-mode", "mock", "--test-id", "CT-TOOL-STRACE-001,CT-TOOL-MEMCHECK-001"]
     done = subprocess.run(command, cwd=Path(__file__).parents[1] / "pytest", env=os.environ | {"RUN_PREFIX": str(tmp_path / "run-001")}, capture_output=True, text=True, timeout=60)
     assert done.returncode == 0, done.stdout + done.stderr
-    log = (tmp_path / "run-001-test-CT-TOOL-001.log").read_text()
+    log = (tmp_path / "run-001-test-CT-TOOL-STRACE-001.log").read_text()
     assert "Tools: strace\n" in log and log.count("--- What strace has found ---\n% time") == 1 and "100           write" in log
-    assert json.loads((tmp_path / "run-001-test-CT-TOOL-001.json").read_text())["tools"] == ["strace"]  # not all of the fixture
-    log = (tmp_path / "run-001-test-CT-TOOL-003.log").read_text()
+    assert json.loads((tmp_path / "run-001-test-CT-TOOL-STRACE-001.json").read_text())["tools"] == ["strace"]  # not all of the fixture
+    log = (tmp_path / "run-001-test-CT-TOOL-MEMCHECK-001.log").read_text()
     assert "--- What memcheck has found ---" in log and "--- What memcheck, with the mistake leak made on purpose, has found ---\n1,000 bytes" in log
 
 

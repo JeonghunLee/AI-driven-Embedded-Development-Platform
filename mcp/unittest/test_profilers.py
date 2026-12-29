@@ -206,7 +206,7 @@ def test_firmware_belongs_to_the_board(monkeypatch, tmp_path):
 
 @pytest.mark.parametrize("tool", ["strace", "ltrace"])
 def test_a_function_with_many_short_calls_is_not_cut_off(tmp_path, tool):
-    """CT-TOOL-006 has read "0 calls of write" once: nine other functions had needed more time."""
+    """CT-TOOL-LTRACE-001 has read "0 calls of write" once: nine other functions had needed more time."""
     output = tmp_path / "calls"
     output.write_text("% time seconds usecs/call calls function\n------\n" + "".join(f" 5.00 0.1 1 1 other{number}\n" for number in range(12)) + " 0.80 0.01 5 20 write\n")
     assert profiler_result(tool, output)[-1].endswith("20 write")

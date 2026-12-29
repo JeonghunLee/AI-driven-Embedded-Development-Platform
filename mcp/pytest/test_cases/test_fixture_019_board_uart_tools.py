@@ -22,7 +22,7 @@ def talk(uart, mode: str) -> int:
 
 
 @pytest.mark.ct(
-    test_id="CT-TOOL-001",
+    test_id="CT-TOOL-STRACE-001",
     category="functional",
     fixture_id="FIXTURE-019",
     uses=["strace"],
@@ -42,7 +42,7 @@ def test_strace(fixture_019: Fixture019, ct_result: CTResultRecorder) -> None:
 
 
 @pytest.mark.ct(
-    test_id="CT-TOOL-002",
+    test_id="CT-TOOL-VMSTAT-001",
     category="functional",
     fixture_id="FIXTURE-019",
     uses=["vmstat"],
