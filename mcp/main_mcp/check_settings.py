@@ -24,6 +24,7 @@ def in_wsl() -> bool:
 
 def settings_rows(is_known) -> list[tuple[str, str, str, str]]:
     """Return group, name, state, and description of each device, connection, and wrong pipeline."""
+    from main_mcp.mcp_status import find_conflicts
     from pipeline_runner.server_info import equipment_row, interface_rows
 
     entries = load_config().devices
@@ -37,6 +38,7 @@ def settings_rows(is_known) -> list[tuple[str, str, str, str]]:
         if is_board(entry):
             for interface, _, through, _, state in interface_rows(name, entry, states):
                 rows.append(("Boards in the settings", name, state, f"{interface}, {through}"))
+    rows += [("Conflicts of the settings", name, WRONG, text) for name, text in find_conflicts(entries).items()]
     rows += [("Connected, but new", adapter.id, NEW, _describe(adapter)) for adapter in read_adapters() if not _is_used(adapter, entries, is_known)]
     projects = load_projects().names
     for project, paths in cross_compilers().items():

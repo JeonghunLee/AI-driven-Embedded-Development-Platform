@@ -10,12 +10,14 @@ import sys
 import threading
 import time
 from collections.abc import Callable
-from dataclasses import dataclass, field
+from dataclasses import asdict, dataclass, field
 from datetime import datetime
 from pathlib import Path
 
 from mcp.server.mcpserver.exceptions import ToolError
 
+from main_mcp.config import load_config
+from main_mcp.interfaces import read_interfaces
 from main_mcp.locks import MainClient
 from main_mcp.main_mcp import Claim
 from main_mcp.mcp_status import LOCAL_LLM, describe_seconds, local_llm_missing, missing_parts, run_estimate
@@ -111,6 +113,14 @@ def check_all(monitor: Monitor, client: MainClient, llm: Callable[[], str]) -> N
         print(exc, file=sys.stderr, flush=True)
 
 
+def look_at_interfaces() -> list[dict]:
+    """Return every UART and JTAG with its channel on the USB, real and virtual ones. Reading this opens none of them."""
+    try:
+        return [asdict(one) for one in read_interfaces(load_config().devices)]
+    except (ToolError, OSError):  # a mistake in the settings is a problem of its own
+        return []
+
+
 def main() -> int:
     path = Path(sys.argv[1])
     monitor, client, checks = Monitor(), MainClient(path), MainClient(path)
@@ -140,7 +150,7 @@ def main() -> int:
         events = monitor.take_events()
         try:
             dead = monitor.look_at_processes(client.request("jobs")["sub_mcps"])
-            client.request("monitor", dead=dead, problems=monitor.problems, stalled=monitor.stalled, events=events)
+            client.request("monitor", dead=dead, problems=monitor.problems, stalled=monitor.stalled, events=events, interfaces=look_at_interfaces())
         except ToolError as exc:
             monitor.give_back(events)
             print(exc, file=sys.stderr, flush=True)

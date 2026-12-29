@@ -16,6 +16,8 @@ from main_mcp.config import load_pipelines
 from main_mcp.locks import DeviceBusy, LockManager, main_client, unregistered_user
 from main_mcp.main_mcp import ENDS, STATE, STOPS, Registry
 from main_mcp.mcp_status import read_mcp_status
+from main_mcp.config import load_config
+from main_mcp.interfaces import NOT_IN_SETTINGS, count_interfaces, read_interfaces
 from pipeline_runner import pipeline as pipeline_module
 from sub_mcp.boards.devices import pipeline_runs, project_name, projects_of
 from sub_mcp.equipment import port_users, usb
@@ -252,6 +254,65 @@ def test_two_names_of_the_same_usb_device_are_one(monkeypatch, tmp_path):
     assert status.usb == ["1-3, 0403:6001, tty-1-3"]
     locks.release_job("uart", first)
     locks.release_job("other", second)
+
+
+def test_every_interface_has_an_id(monkeypatch, tmp_path):
+    """Two real UARTs, one virtual, and the JTAG of the board, which is a channel of its adapter and counted once."""
+    for place, number in (("1-1", "6010"), ("1-3", "ea60")):
+        (tmp_path / "usb" / place).mkdir(parents=True)
+        for file, text in (("idVendor", "0403"), ("idProduct", number)):
+            (tmp_path / "usb" / place / file).write_text(text)
+    for channel in ("1-1/1-1:1.0", "1-1/1-1:1.1/ttyUSB0", "1-3/1-3:1.0/ttyUSB2", "1-3/1-3:1.1/ttyUSB3"):
+        (tmp_path / "usb" / channel).mkdir(parents=True)
+    (tmp_path / "ttyUSB2").touch()
+    monkeypatch.setattr(usb, "SYSFS", tmp_path / "usb")
+    monkeypatch.setattr(usb, "_ports", lambda device: [str(tmp_path / "ttyUSB2")] if device.name == "1-3" else [])
+    (tmp_path / "a.cfg").touch()
+    settings = tmp_path / "interfaces.toml"
+    settings.write_text(f"""lock_dir = "{tmp_path}"
+[devices.BD-A]
+serial = "{tmp_path / "ttyUSB2"}"
+openocd = "{tmp_path}/a.cfg"
+equipments = ["ft2232"]
+[devices.BD-Gone]
+serial = "{tmp_path / "gone"}"
+[devices.BD-Sim-1]
+target = "qemu-mps2-an385"
+""")
+    (tmp_path / "pytest.test_equipments.ftdi.toml").write_text('[equipment.ft2232]\nusb_id = "0403:6010"\nchannels = { A = ["jtag"], B = ["uart"] }\n')
+    monkeypatch.setenv("LNXDEV_MCP_CONFIG", str(settings))
+    job, locks = object(), LockManager(lambda _: None)
+    locks.acquire("BD-A", "test", "CT-A-001", 60, job)
+    found = {one.id: one for entry in read_mcp_status() for one in entry.interfaces}
+    locks.release_job("BD-A", job)
+    assert {name: (one.mode, one.status, one.owner) for name, one in found.items()} == {
+        "IF-UART-A": ("HIL", "busy", "Target Board"), "IF-JTAG-A": ("HIL", "busy", "Target Board"), "IF-UART-Gone": ("HIL", "missing", "Target Board"),
+        "IF-UART-Sim-1": ("MOCK", "idle", "Target Board"), "IF-UART-ft2232-B": ("HIL", "busy", "Equipment"),
+    }  # fmt: skip
+    assert found["IF-UART-A"].place == "USB 1-3:1.0, 0403:ea60, ttyUSB2" and found["IF-JTAG-A"].place == "USB 1-1:1.0, 0403:6010" and "CT-A-001" in found["IF-UART-A"].used_by[0]
+    assert found["IF-UART-ft2232-B"].place == "USB 1-1:1.1, 0403:6010, ttyUSB0"
+    assert [one.id for one in read_interfaces(load_config().devices) if one.device == NOT_IN_SETTINGS] == ["IF-UART-ttyUSB3"]
+    assert count_interfaces(list(found.values())) == "UART 3 HIL, 1 MOCK; JTAG 1 HIL"
+
+
+def test_two_boards_with_the_same_uart(monkeypatch, tmp_path):
+    """Both of them say which line to correct, and which port is free. An FTDI channel that is the UART of a board is counted once."""
+    for channel in ("1-1/1-1:1.0", "1-1/1-1:1.1/ttyUSB0", "1-3/1-3:1.0/ttyUSB2"):
+        (tmp_path / "usb" / channel).mkdir(parents=True)
+    for place in ("1-1", "1-3"):
+        (tmp_path / "usb" / place / "idVendor").write_text("0403")
+        (tmp_path / "usb" / place / "idProduct").write_text("6010" if place == "1-1" else "6001")
+    (tmp_path / "ttyUSB0").touch()
+    monkeypatch.setattr(usb, "SYSFS", tmp_path / "usb")
+    settings = tmp_path / "same.toml"
+    board = f'serial = "{tmp_path / "ttyUSB0"}"\nequipments = ["ft2232"]\n'
+    settings.write_text(f'lock_dir = "{tmp_path}"\n[devices.BD-A]\n{board}[devices.BD-B]\n{board}')
+    (tmp_path / "pytest.test_equipments.ftdi.toml").write_text('[equipment.ft2232]\nusb_id = "0403:6010"\nchannels = { B = ["uart"] }\n')
+    monkeypatch.setenv("LNXDEV_MCP_CONFIG", str(settings))
+    errors = {entry.name: entry.error for entry in read_mcp_status()}
+    assert "The same UART as BD-B" in errors["Target Board MCP BD-A"] and "The same UART as BD-A" in errors["Target Board MCP BD-B"]
+    assert f"[devices.BD-A] or [devices.BD-B] in {settings}" in errors["Target Board MCP BD-A"] and errors["Target Board MCP BD-A"].endswith("Not used by a board: /dev/ttyUSB2")
+    assert [one.id for one in read_interfaces(load_config().devices)] == ["IF-UART-A", "IF-UART-B", "IF-UART-ttyUSB2"]
 
 
 def cli_status():

@@ -129,6 +129,56 @@ What a second job does while the first one runs:
 
     `lnxdev-cli status` shows the place on the USB for each board and instrument: `usb 1-3, 10c4:ea60, ttyUSB2`.
 
+#### Interfaces
+
+**Each UART and JTAG has an ID**, and the Main MCP counts them, real ones (`HIL`) and those of virtual boards (`MOCK`) apart. `lnxdev-cli status`:
+
+```text
+Interfaces: UART 3 HIL, 3 MOCK; JTAG 1 HIL
+  pipeline  IF-UART-ESP32      HIL   Target Board  BD-ESP32, USB 1-3:1.0, 10c4:ea60, ttyUSB2
+  pipeline  IF-JTAG-ESP32      HIL   Target Board  BD-ESP32, USB 1-1:1.0, 0403:6010
+  idle      IF-UART-ESP32-S3   HIL   Target Board  BD-ESP32-S3, USB 1-4:1.0, 303a:4001, ttyACM0
+  pipeline  IF-UART-ft2232-B   HIL   Equipment     ft2232, USB 1-1:1.1, 0403:6010, ttyUSB0
+  idle      IF-UART-Sim-1      MOCK  Target Board  BD-Sim-1, qemu-mps2-an385
+```
+
+The Main MCP does not look itself. **The Sub MCPs report to it:**
+
+| Who | Reports | When |
+|---|---|---|
+| **Monitor MCP** | Every UART, JTAG, and USB channel, real and virtual; missing cables, and ports that nobody has registered | Always, each second |
+| **Target Board MCP** | Its board and the job that uses it | While the board is used |
+| **Equipment MCP** | Its instrument and the job that uses it | While the instrument is used |
+
+| | |
+|---|---|
+| **The name** | `IF-<UART or JTAG>-<board or adapter>`, and the channel of an FTDI chip. The server makes it itself |
+| **USB channel** | `1-1:1.0` is channel 0 (A) of the device at port `1-1`. An FT2232 has two channels, each a UART or JTAG of its own |
+| **Not in the settings** | A serial port that nobody has registered is shown too, such as `IF-UART-ttyUSB3` |
+| **Reserved with** | Its board: `IF-UART-ESP32` and `IF-JTAG-ESP32` belong to one job, and other boards stay free |
+| **For AI agents** | `interfaces` in `get_mcp_status` |
+| **No interface** | An instrument, such as a Digilent or a Saleae. It has its own [Equipment MCP](sub-mcp.md#equipment-mcp) |
+
+!!! warning "If two settings lead to the same interface"
+    The Main MCP never gives it to two jobs. `lnxdev-cli status` and `lnxdev-cli config --check` name **the file and the line to correct**. Nothing is changed by itself: only the wiring tells which one is right.
+
+    | Conflict | Correct |
+    |---|---|
+    | Two boards have the same UART | `serial` of one of them in `devices.toml`. The ports that are still free are shown |
+    | The UART of a board is a channel of an instrument | `equipments = ["ft2232"]` below the board in `devices.toml`. It is then shown at the board, and no longer at the instrument |
+    | A channel of an FTDI chip got another use | `channels` in `pytest.test_equipments.ftdi.toml` |
+
+**An FTDI chip can be both.** What a channel is used for decides, not the chip:
+
+| Use of the channel | Belongs to | Setting |
+|---|---|---|
+| **JTAG** or UART console of a board | **Target Board MCP** | `openocd` or `serial` of the board, with `equipments = ["ft2232"]` |
+| **SPI, I2C, GPIO**, to test something | **Equipment MCP** | `channels`, such as `B = ["spi"]` |
+| **FIFO** to an FPGA | **Equipment MCP** | `channels`, such as `A = ["fifo"]` |
+
+??? question "Why is the whole chip reserved, and not one channel?"
+    It is one USB device: a reset for one channel also disconnects the other one, and the tests `CT-FTDI-*` use both. So while channel A is the JTAG of a working board, channel B is busy too.
+
 #### Commands Come Last
 
 !!! warning "Commands are not recommended"

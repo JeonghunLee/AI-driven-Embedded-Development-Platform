@@ -120,6 +120,32 @@ def read_adapters() -> list[UsbAdapter]:
     return adapters
 
 
+@dataclass(frozen=True)
+class UsbChannel:
+    """One channel of a USB device. An FT2232 has two, and Linux makes a serial port of its own for each."""
+
+    device: str  # its place, such as "1-1"
+    number: int  # 0 is channel A of an FTDI chip
+    id: str
+    port: str  # "ttyUSB0", or "" if it is used without one, such as for JTAG
+
+    def __str__(self) -> str:
+        return ", ".join(filter(None, (f"USB {self.device}:1.{self.number}", self.id, self.port)))
+
+
+def read_channels() -> list[UsbChannel]:
+    """Return the channels of all adapters."""
+    found = []
+    for device in sorted(SYSFS.glob("*")):
+        if ":" in device.name or not (vendor := _read(device / "idVendor").lower()):
+            continue
+        for interface in sorted(device.glob(f"{device.name}:1.*")):
+            ports = [tty.name for pattern in ("ttyUSB*", "tty/ttyACM*") for tty in interface.glob(pattern)]
+            if ports or vendor == FTDI:
+                found.append(UsbChannel(device.name, int(interface.name.rpartition(".")[2]), f"{vendor}:{_read(device / 'idProduct').lower()}", ports[0] if ports else ""))
+    return found
+
+
 def digilent_addresses() -> set[tuple[int, int]]:
     """Return the bus and the address of each Digilent device, so that nobody opens it as an FT232H."""
     return {

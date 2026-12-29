@@ -426,7 +426,7 @@ class SubMcps:
             return {"ok": False, "error": "only the Monitor MCP may do this"}
         with self._mutex:
             events = [*self._found["events"], *message["events"]][-MOST_EVENTS:]
-            self._found = {"problems": dict(message["problems"]), "stalled": dict(message["stalled"]), "events": events}
+            self._found = {"problems": dict(message["problems"]), "stalled": dict(message["stalled"]), "events": events, "interfaces": list(message.get("interfaces", []))}
             known = self._known()
         dead = [tuple(entry) for entry in message["dead"]]
         for kind, name, sub_mcp in known:
@@ -700,6 +700,7 @@ def describe_result(job: dict) -> str:
 
 def _print_status() -> int:
     from main_mcp.locks import main_client
+    from main_mcp.interfaces import count_interfaces
     from main_mcp.mcp_status import NOT_STARTED, read_mcp_status, run_time
 
     claims = main_client().status()
@@ -715,8 +716,14 @@ def _print_status() -> int:
         print("\nLatest results:")
     for job in jobs:
         print(f"  {describe_result(job)}")
+    entries = read_mcp_status()
+    if interfaces := [one for entry in entries for one in entry.interfaces]:
+        print(f"\nInterfaces: {count_interfaces(interfaces)}")
+        width = max(len(one.id) for one in interfaces)
+        for one in interfaces:
+            print(f"  {one.status:<9} {one.id:<{width}}  {one.mode:<4}  {one.owner or "-":<12}  {one.device}, {one.place or 'its cable is missing'}")
     print("\nSub MCPs:")
-    for entry in read_mcp_status():
+    for entry in entries:
         same = f" (same hardware as {', '.join(entry.same_hardware)})" if entry.same_hardware else ""
         print(f"  {entry.status:<9} {entry.name}{same}" + (f": {entry.error}" if entry.error else ""))
         for user in entry.used_by:

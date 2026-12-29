@@ -12,7 +12,7 @@ from shutil import which
 
 from mcp.server.mcpserver.exceptions import ToolError
 
-from main_mcp.config import DeviceEntry, dockerfiles, has_local_llm, is_board, load_config, load_local_llm_config, load_pipelines, load_result_dir
+from main_mcp.config import DeviceEntry, config_path, dockerfiles, has_local_llm, is_board, load_config, load_local_llm_config, load_pipelines, load_result_dir
 from main_mcp.locks import Waiting, main_client, unregistered_user
 from main_mcp.main_mcp import Claim
 from main_mcp.request_queue import SILENT_SECONDS
@@ -20,8 +20,9 @@ from pipeline_runner.results import TimeEstimate, estimate_end
 from sub_mcp.boards.qemu import find_qemu
 from sub_mcp.debug.esp32 import find_tool
 from sub_mcp.debug.openocd import openocd_command
+from main_mcp.interfaces import MISSING, NOT_IN_SETTINGS, Interface, read_interfaces
 from sub_mcp.equipment.port_users import describe_usb
-from sub_mcp.equipment.usb import adapter_of, digilent_error, usb_error
+from sub_mcp.equipment.usb import adapter_of, digilent_error, read_channels, usb_error
 from sub_mcp.local_llm.local_llm import list_models, loaded_models
 from sub_mcp.local_llm.work_queue import Queue
 from sub_mcp.profiling.profiler import find_perf
@@ -54,6 +55,7 @@ class McpStatus:
     process: str = NOT_STARTED  # is it alive: "running for 3 min", also how often it was started again, or "no sign of life for 8 s"
     jobs: list[str] = field(default_factory=list)  # the single jobs that it does now, such as "gdb, running for 3 s"
     usb: list[str] = field(default_factory=list)  # where it is on the USB, such as "1-3, 10c4:ea60, ttyUSB2"
+    interfaces: list[Interface] = field(default_factory=list)  # its UART and JTAG, each with its ID; HIL is real, MOCK is virtual
     containers: str = ""  # only of the Docker MCP: how many run now, for builds and for others
     events: list[str] = field(default_factory=list)  # what the Monitor MCP has noticed in the last 24 hours, the latest one last
 
@@ -249,11 +251,29 @@ def _unmarked_equipment(entry: DeviceEntry, devices: dict[str, DeviceEntry]) -> 
     return ""
 
 
+def _same_port(name: str, devices: dict[str, DeviceEntry]) -> str:
+    """Tell if two boards have the same UART, and what to correct. Which one is right, only the wiring can tell."""
+    port = devices[name].serial and Path(devices[name].serial).resolve()
+    others = [other for other, entry in devices.items() if port and other != name and entry.serial and Path(entry.serial).resolve() == port]
+    if not others:
+        return ""
+    free = [f"/dev/{one.port}" for one in read_channels() if one.port and not any(entry.serial and Path(entry.serial).resolve().name == one.port for entry in devices.values())]
+    return (f"The same UART as {', '.join(others)}: {port}. Correct serial below [devices.{name}] or [devices.{others[0]}] in {config_path()}. "
+            f"Not used by a board: {', '.join(free) or 'no other port, so is a cable missing?'}")  # fmt: skip
+
+
+def find_conflicts(devices: dict[str, DeviceEntry]) -> dict[str, str]:
+    """Return for each board whose UART also belongs to something else what to correct in the settings."""
+    found = {name: _same_port(name, devices) or _unmarked_equipment(entry, devices) for name, entry in devices.items()}
+    return {name: text for name, text in found.items() if text}
+
+
 def missing_parts() -> dict[str, str]:
     """Return for each MCP what is missing, or "". It opens no device."""
     entries = load_config().devices
+    conflicts = find_conflicts(entries)
     errors = {PROFILING: _missing_perf(), DEBUG: _missing_tool("gdb-multiarch", "arm-none-eabi-gdb")}
-    return errors | {device_mcp(name, entry): _missing(entry) or _unmarked_equipment(entry, entries) for name, entry in entries.items()}
+    return errors | {device_mcp(name, entry): conflicts.get(name) or _missing(entry) for name, entry in entries.items()}
 
 
 _gpu_shares: dict[tuple[str, str], int] = {}  # of each model, when it was loaded last
@@ -355,9 +375,14 @@ def read_mcp_status() -> list[McpStatus]:
         error = errors.get(mcp, "")
         status = "busy" if holders else "error" if error else "idle"
         result.append(_with_process(McpStatus(mcp, status, holders, error, shared.get(devices.get(mcp), []), line), states.get(mcp, [])))
+    reported = monitor.get("interfaces") if monitor["state"] == "running" else None  # every second; without the Monitor MCP, look now
+    interfaces = [Interface(**one) for one in reported] if reported else read_interfaces(entries)
     for entry in result:
         if entry.name in devices:
             entry.usb = describe_usb(entries[devices[entry.name]])
+            entry.interfaces = [one for one in interfaces if one.device == devices[entry.name]]
+            for one in entry.interfaces:
+                one.status, one.used_by = one.status if one.status == MISSING else "idle" if entry.status == "error" else entry.status, entry.used_by
     result += read_projects(claims, waiting, times)
     result += read_docker(claims, times, answer)
     result.append(read_commands(claims, waiting, times))
@@ -367,7 +392,8 @@ def read_mcp_status() -> list[McpStatus]:
         error = _local_llm_error()
         result.append(_with_process(McpStatus(LOCAL_LLM, "busy" if jobs else "error" if error else "idle", users, error), states.get(LOCAL_LLM, [])))
     if monitor["state"] != "not started":
-        result.append(_with_process(McpStatus(MONITOR, "idle", []), [monitor]))
+        unknown = [one for one in interfaces if one.device == NOT_IN_SETTINGS]  # they belong to no other Sub MCP
+        result.append(_with_process(McpStatus(MONITOR, "idle", [], interfaces=unknown), [monitor]))
     names = {"local_llm": LOCAL_LLM, "area build": BUILD, "area profiling": PROFILING}
     names |= {f"device {name}": device_mcp(name, entry) for name, entry in entries.items()}
     for event in monitor["events"]:
