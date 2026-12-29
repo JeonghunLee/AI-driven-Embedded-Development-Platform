@@ -1,0 +1,38 @@
+CT-BRIDGE-001, mock: PASS after 0.005 s, ended 2026-12-30 07:27:18
+What it checks: Forward USB data to UART and measure both links
+Board: NoBoard
+Interfaces: USB-UART, USB
+Instruments: Saleae, Digilent
+Fixture: FIXTURE-007
+
+--- Values ---
+uart_expected_baudrate = 921600
+uart_measured_baudrate = 921596.667
+uart_error = 3.6168981481902543e-06
+uart_jitter = 0.00021701388888888888
+usb_bytes_transferred = 128
+usb_packet_count = 2
+usb_max_packet_size = 64
+usb_bus_voltage = 5.0
+usb_integrity_error = 0.0
+uart_mean = 921596.6666666666
+uart_median = 921602.5
+uart_min = 921490.0
+uart_max = 921690.0
+uart_stddev = 67.55656066503748
+
+--- What happened, in seconds since the start of the test ---
+    0.002 s  MockUARTInterface.connect() (0.1 ms)
+    0.002 s  MockUSBInterface.connect() (0.0 ms)
+    0.002 s  MockSaleaeController.connect() (0.0 ms)
+    0.002 s  MockDigilentController.connect() (0.0 ms)
+    0.004 s  MockUSBInterface.write(128 bytes 00 01 02 03 04 05 06 07 08 09 0a 0b 0c 0d 0e 0f...) -> 128 (0.3 ms)
+    0.005 s  MockUSBInterface.read() -> 128 bytes 00 01 02 03 04 05 06 07 08 09 0a 0b 0c 0d 0e 0f... (0.2 ms)
+    0.005 s  MockUARTInterface.write(128 bytes 00 01 02 03 04 05 06 07 08 09 0a 0b 0c 0d 0e 0f...) -> 128 (0.6 ms)
+    0.005 s  MockUARTInterface.read() -> 128 bytes 00 01 02 03 04 05 06 07 08 09 0a 0b 0c 0d 0e 0f... (0.1 ms)
+    0.006 s  MockSaleaeController.measure_uart() -> UARTMeasurement(expected_baudrate=921600, samples=[921490, 921540, 921585, 921620, 921655, 921690], jitter=0.000217014) (0.4 ms)
+    0.006 s  MockDigilentController.measure_usb() -> DigilentUSBMeasurement(bytes_transferred=128, packet_count=2, max_packet_size=64, bus_voltage=5) (0.5 ms)
+    0.011 s  MockDigilentController.disconnect() (0.0 ms)
+    0.011 s  MockSaleaeController.disconnect() (0.0 ms)
+    0.011 s  MockUSBInterface.disconnect() (0.0 ms)
+    0.011 s  MockUARTInterface.disconnect() (0.0 ms)
