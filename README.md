@@ -277,7 +277,7 @@ AI agents never connect to a Sub MCP directly.
 | **Time now** | How long the run or the lock already lasts |
 | **Time estimate** | The usual time, how much of it is left, and for a repeated test the time of all runs; from at least 5 earlier runs that passed |
 | **Queue** | In the first entry, `Main MCP`: every waiting job with its `RUN_ID`, all its IDs and channels, which `RUN_ID` has them, when it starts, and its latency |
-| **Channels** | How many there are, and in which phase: `idle`, `used`, or `missing` |
+| **Channels** | How many there are, and in which phase: `idle`, `used`, `new`, or `missing` |
 <!-- --8<-- [end:agents-sub-status] -->
 
 <!-- --8<-- [start:sub-mcp-status] -->

@@ -73,7 +73,7 @@ flowchart LR
         P["PIPELINE_ID <br/> PL-ESP32-Full"]
     end
     subgraph NOW["CAN IT RUN NOW?"]
-        C["CHANNEL <br/> IF-TA-UART-ESP32, <br/> CI-ESP32-001, ..."] --> H["PHASE <br/> idle, used, <br/> missing"] --> S["STATUS <br/> of the Sub MCP <br/> idle, used, busy, error"]
+        C["CHANNEL <br/> IF-TA-UART-ESP32, <br/> CI-ESP32-001, ..."] --> H["PHASE <br/> idle, used, <br/> new, missing"] --> S["STATUS <br/> of the Sub MCP <br/> idle, used, busy, error"]
     end
     M["MAIN MCP <br/> decides"]
     P -->|names its channels| C
@@ -120,7 +120,7 @@ These are **no IDs**. They change all the time, and each Sub MCP reports them to
 |---|---|---|---|
 | **Status** | The state of a **Sub MCP**, and of the Main MCP | `idle`, `used`, `busy`, `error` | `get_mcp_status`, `lnxdev-cli status`: the first word of each entry |
 | **Channel** | **One thing that only one job can use**: a UART, a JTAG, an instrument, a `CI_ID`, or a `CD_ID` | A name, such as `IF-TA-UART-ESP32-0403:6010-B` | `channels` of `get_pipelines` and `get_mcp_status`, `lock_device`, the table Environment of each result |
-| **Phase** | The state of a **channel** | `idle`, `used`, `missing` | The lines `- used:` or `- idle:` below a Sub MCP |
+| **Phase** | The state of a **channel** | `idle`, `used`, `new`, `missing` | The lines `- used:` or `- idle:` below a Sub MCP |
 
 ### Rules for the Name of a Channel
 
@@ -150,7 +150,7 @@ So a HIL and a MOCK job never have an interface in common, and they run at the s
 | Part | Values |
 |---|---|
 | **1. Beginning** | **`IF`**: **I**nter**f**ace. A build or a deployment has its own ID as the name: `CI-ESP32-001`, `CD-ESP32-001` |
-| **2. HIL or MOCK** | **`TA`**: **Ta**rget board. **`EQ`**: **Eq**uipment. **`MO`**: **Mo**ck. `NEW`: not in the settings |
+| **2. HIL or MOCK** | **`TA`**: **Ta**rget board. **`EQ`**: **Eq**uipment. **`MO`**: **Mo**ck. |
 | **3. Kind** | `UART`, `JTAG`, `MAC` (**M**edia **A**ccess **C**ontrol: the network), `USB`, `SPI`, `I2C`, `FIFO`; `FTDI` for a channel that can do several |
 | **4. Name** | Of the board without `BD-`, of the instrument, or the `CT_ID` of a test with `mock` |
 | **5. USB ID** | Only of a real one. While its cable is gone, it is missing in the name too |
@@ -168,7 +168,7 @@ So a HIL and a MOCK job never have an interface in common, and they run at the s
 **You can leave out the USB ID:** `lnxdev-cli use IF-TA-UART-ESP32 <command>` finds the same channel. A new kind of channel gets its rule [in the documents](sub-mcp.md#status-channel-and-phase) first.
 
 !!! tip "What they decide"
-    A channel that is `idle`: the job starts. `used`: it [waits](device-locks.md). `missing`: it gets an [error before the start](main-mcp.md#errors-before-the-start). More about them is in [Status, Channel, and Phase](sub-mcp.md#status-channel-and-phase).
+    A channel that is `idle`: the job starts. `used`: it [waits](device-locks.md). `new`: it waits for a moment. `missing`: it gets an [error before the start](main-mcp.md#errors-before-the-start). More about them is in [Status, Channel, and Phase](sub-mcp.md#status-channel-and-phase).
 
 ## Which Tool Takes Which ID
 

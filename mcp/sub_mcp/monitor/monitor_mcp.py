@@ -17,7 +17,7 @@ from pathlib import Path
 from mcp.server.mcpserver.exceptions import ToolError
 
 from main_mcp.config import load_config
-from main_mcp.channels import all_channels
+from main_mcp.channels import NEW, all_channels
 from main_mcp.locks import MainClient
 from main_mcp.main_mcp import Claim
 from main_mcp.mcp_status import LOCAL_LLM, describe_seconds, local_llm_missing, missing_parts, run_estimate
@@ -27,6 +27,7 @@ from main_mcp.request_queue import SILENT_SECONDS, follow_log
 LOOK_SECONDS = 1  # at the processes
 CHECK_SECONDS = 10  # of cables, tools, and runs
 LLM_SECONDS = 60
+NEW_SECONDS = 2  # Linux gives a port its rights a moment after it has appeared; until then no job may use it
 STUCK_SECONDS = 120  # without a finished check this process is no use: it ends, and the Main MCP starts it again
 SHORTEST_STALL = 60  # a run is never called stalled before
 UNKNOWN_STALL = 1800  # for a run without enough earlier runs to know its usual time
@@ -45,6 +46,8 @@ class Monitor:
     _places: dict[str, str] = field(default_factory=dict)  # of each interface at the last look
     _ids: dict[str, str] = field(default_factory=dict)  # with the USB ID that each one had
     _dead: dict[str, str] = field(default_factory=dict)  # channels that have died, and where they were
+    _new: dict[str, float] = field(default_factory=dict)  # until when a channel is new
+    _looked: bool = False  # what is there at the first look is not new
     _mutex: threading.Lock = field(default_factory=threading.Lock)
 
     def _event(self, name: str, text: str) -> None:
@@ -99,10 +102,16 @@ class Monitor:
                 elif one.place and name in self._dead:
                     self._event(f"device {one.device}", f"{one.id} is back: {one.place}")
                     del self._dead[name]
+                    self._new[name] = time.monotonic() + NEW_SECONDS
+                elif one.place and not before and self._looked:
+                    self._event(f"device {one.device}", f"{one.id} is new: {one.place}")
+                    self._new[name] = time.monotonic() + NEW_SECONDS
+                if one.place and time.monotonic() < self._new.get(name, 0):
+                    one.phase = NEW
                 one.last_place = self._dead.get(name, "")
             for name in self._places.keys() - now.keys():  # without an entry in the settings, nothing remembers it
                 self._event(SETTINGS, f"{self._ids[name]} has died: {self._places[name]} is gone")
-            self._places = {name: one.place for name, one in now.items()}
+            self._places, self._looked = {name: one.place for name, one in now.items()}, True
         return [asdict(one) for one in now.values()]
 
     def look_at_runs(self, claims: list[Claim], now: float) -> None:

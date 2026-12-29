@@ -150,3 +150,22 @@ def test_an_interface_that_dies_is_named_with_its_place(settings, monkeypatch):
     found[0] = real
     assert monitor.look_at_channels()[0]["last_place"] == ""
     assert ["is back" in event["text"] for event in monitor.take_events()] == [True]
+
+
+def test_a_channel_is_new_until_its_sub_mcp_has_taken_it(settings, monkeypatch):
+    first, second = (Channel(f"IF-TA-UART-{name}", "UART", "HIL", "Target Board", f"BD-{name}", f"USB 1-{name}") for name in "12")
+    monitor, found = Monitor(), [first]
+    monkeypatch.setattr(monitor_mcp, "all_channels", lambda devices: [replace(one) for one in found])
+
+    def phases():
+        return [one["phase"] for one in monitor.look_at_channels()]
+
+    assert phases() == ["idle"]  # it was there before the server
+    found.append(second)  # registered in the settings
+    assert phases() == ["idle", "new"] and [event["text"] for event in monitor.take_events()] == ["IF-TA-UART-2 is new: USB 1-2"]
+    monkeypatch.setattr(monitor_mcp.time, "monotonic", lambda now=monitor_mcp.time.monotonic: now() + monitor_mcp.NEW_SECONDS)
+    assert phases() == ["idle", "idle"]
+    found[0] = replace(first, place="", phase="missing")
+    assert phases() == ["missing", "idle"]
+    found[0] = first  # connected again
+    assert phases() == ["new", "idle"]

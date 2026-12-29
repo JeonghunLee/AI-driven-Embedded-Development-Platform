@@ -162,7 +162,7 @@ flowchart LR
 |---|---|---|
 | **Status** | The state of a **Sub MCP**, and of the Main MCP | `idle`, `used`, `busy`, `error` |
 | **Channel** | **One thing that only one job can use at a time**, with a name | Such as a UART, a JTAG, an instrument, a `CI_ID`, or a `CD_ID` |
-| **Phase** | The state of a **channel** | `idle`, `used`, `missing` |
+| **Phase** | The state of a **channel** | `idle`, `used`, `new`, `missing` |
 <!-- --8<-- [end:three-words] -->
 
 **Status of a Sub MCP:**
@@ -182,6 +182,7 @@ flowchart LR
 |---|---|
 | `idle` | Free |
 | **`used`** | A job uses it; its `RUN_ID` is in the lines above |
+| **`new`** | It was just registered, or connected again. For about 2 seconds nobody can use it, because its Sub MCP takes it |
 | **`missing`** | Its cable or its board is gone, with the place where it was |
 
 **Rules for the name of a channel.** Each part is explained in [Rules for the Name of a Channel](ids-in-the-mcp.md#rules-for-the-name-of-a-channel):

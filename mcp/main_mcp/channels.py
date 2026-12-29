@@ -17,7 +17,8 @@ from main_mcp.config import DeviceEntry, is_board
 from sub_mcp.equipment.port_users import usb_places
 from sub_mcp.equipment.usb import UsbChannel, read_channels
 
-HIL, MOCK, MISSING = "HIL", "MOCK", "missing"
+HIL, MOCK = "HIL", "MOCK"
+MISSING, NEW = "missing", "new"  # phases: its hardware is gone; it was just registered or connected again, and its Sub MCP takes it
 BOARD, EQUIPMENT = "Target Board", "Equipment"  # the MCP that it belongs to
 BUILDS = "Build"
 NETWORK = "network "
@@ -32,7 +33,7 @@ class Channel:
     owner: str  # BOARD: the UART or JTAG of a board; EQUIPMENT: a channel that tests or measures
     device: str  # it is reserved with this board or instrument
     place: str  # its channel on the USB, such as "USB 1-3:1.0, 10c4:ea60, ttyUSB2"
-    phase: str = "idle"  # its state: "idle", "used", or "missing"
+    phase: str = "idle"  # its state: "idle", "used", "new", or "missing"
     used_by: list[str] = field(default_factory=list)
     usb_id: str = ""  # the end of the ID, for a network its name in ifconfig, such as "eth0"; Linux does not know it any more when the cable is gone
     last_place: str = ""  # where it was, if it has died
@@ -156,7 +157,7 @@ def device_of(name: str, devices: dict[str, DeviceEntry]) -> str:
     raise ToolError(f"There is no channel {name!r}. There are: {', '.join(one.id for one in known)}")
 
 
-PHASES = ("idle", "used", MISSING)
+PHASES = ("idle", "used", NEW, MISSING)
 
 
 def count_channels(known: list[Channel]) -> str:

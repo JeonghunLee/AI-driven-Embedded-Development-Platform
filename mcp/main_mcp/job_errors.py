@@ -6,7 +6,7 @@ from dataclasses import dataclass, field
 
 from mcp.server.mcpserver.exceptions import ToolError
 
-from main_mcp.channels import MISSING, Channel, all_channels
+from main_mcp.channels import MISSING, NEW, Channel, all_channels
 from main_mcp.config import CiId, PipelineConfig, load_config, load_ids
 from main_mcp.mcp_status import missing_of
 from pipeline_runner import build_environment, docker_build
@@ -64,10 +64,21 @@ def errors_of(config: PipelineConfig, known: Known | None = None) -> list[str]:
     return [text for text in (*(known.error_of_build(name) for name in builds), *(error_of_device(name, known) for name in names)) if text]
 
 
+def new_channels(config: PipelineConfig) -> list[str]:
+    """Return the channels of a job that a Sub MCP is just taking, because they were registered or connected again a moment ago."""
+    from main_mcp.locks import main_client
+    from sub_mcp.boards.devices import channels_of
+
+    channels = (main_client().request("jobs").get("monitor") or {}).get("channels") or []
+    return sorted({one["id"] for one in channels if one["phase"] == NEW} & set(channels_of(config)))
+
+
 def require_everything(config: PipelineConfig) -> None:
     """Refuse a job at once if something is missing for it, with the reason. Only before its first run: a cable that is lost later is a result."""
     end = time.monotonic() + USB_SECONDS
     while errors := errors_of(config):
         if time.monotonic() > end or not any(" missing: " in text for text in errors):
             raise ToolError(f"error: {config.variables.get('TEST_ID') or config.name} cannot start. Reason: {'; '.join(errors)}")
+        time.sleep(0.5)
+    while time.monotonic() < end and new_channels(config):
         time.sleep(0.5)

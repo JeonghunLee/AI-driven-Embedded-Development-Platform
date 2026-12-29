@@ -277,7 +277,7 @@ def get_mcp_status() -> list[McpStatus]:
     also works. "process" tells whether the process of a Sub MCP is alive and how often it was started again; "not started" is normal
     without a job. "jobs" are its single jobs now; run_gdb also shows the Debug MCP as used, or busy with the last board. "events" is what the Monitor MCP has noticed
     in the last 24 hours, such as a cable that was missing for a while; "stalled" in used_by means that a run makes no progress. Each user has the time since its start and, from earlier runs, the time that is
-    left. "channels" are the UART and JTAG of a board or an adapter, each with its name (IF-TA-UART-ESP32) and its "phase": idle, used, or missing, HIL for a real one
+    left. "channels" are the UART and JTAG of a board or an adapter, each with its name (IF-TA-UART-ESP32) and its "phase": idle, used, new (for a moment nobody can use it), or missing, HIL for a real one
     and MOCK for a virtual one. The first entry is the Main MCP itself: its "capacity" has the number of all channels in each phase, and its "queue" all waiting jobs: which channels each one needs, which RUN_ID has them,
     in how many seconds it probably starts, and its latency from the request to the start. The jobs that wait for a device are in the order in which they get it.
     """

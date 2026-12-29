@@ -61,6 +61,14 @@ def test_a_board_that_comes_back_in_time_is_no_error(pipelines, monkeypatch):
     assert not answers
 
 
+def test_a_job_waits_until_a_new_channel_can_be_used(pipelines, monkeypatch):
+    answers = [["IF-TA-UART-HERE"], []]
+    monkeypatch.setattr(job_errors, "USB_SECONDS", 5)
+    monkeypatch.setattr(job_errors, "new_channels", lambda config: answers.pop(0))
+    require_everything(pipelines["here"])
+    assert not answers
+
+
 def test_agents_see_the_error_and_are_refused_at_once(pipelines, connect):
     async def ask():
         async with connect("one") as client:

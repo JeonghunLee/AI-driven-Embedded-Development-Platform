@@ -85,7 +85,7 @@ What works today:
     |---|---|
     | **[Status](#status-channel-and-phase)** | The state of a Sub MCP: `idle`, `used`, `busy`, or `error` |
     | **[Channel](#status-channel-and-phase)** | One thing that only one job can use, such as a UART, a JTAG, or a `CI_ID` |
-    | **[Phase](#status-channel-and-phase)** | The state of a channel: `idle`, `used`, or `missing` |
+    | **[Phase](#status-channel-and-phase)** | The state of a channel: `idle`, `used`, `new`, or `missing` |
     | **Waiting line** | The [queue of the Main MCP](queue-management.md#queue-of-the-main-mcp): one line for all jobs that wait for a channel, each with its `RUN_ID`, its IDs, its channels, and its predicted start |
     | **Queue of the local LLM** | Texts for the model, one after another, see [Queue of the Local LLM](queue-management.md#queue-of-the-local-llm) |
 
@@ -165,7 +165,7 @@ error: PL-ESP32-Full cannot start. Reason: IF-TA-UART-ESP32, IF-TA-JTAG-ESP32 mi
     When a pipeline starts, **every Sub MCP that it uses becomes `used` or `busy`** and names the pipeline, the run, and the step, until the run ends. This includes the adapter that the board is connected through, because it is the same hardware. All others keep their status.
     A **test** does the same with `hil`: its board and instruments are `busy`. With `mock`, it uses no device: it is below `Mock tests`, with a simulated channel of its own.
 
-The first line is the **status** of the Sub MCP. Below it is who uses it, and for a board or an instrument one line for **each channel** with its **phase**: used, idle, or missing. The first two lines have the status of the Main MCP, and the **number of all channels in each phase**; an agent gets it as the entry `Main MCP` of `get_mcp_status`:
+The first line is the **status** of the Sub MCP. Below it is who uses it, and for a board or an instrument one line for **each channel** with its **phase**: used, idle, new, or missing. The first two lines have the status of the Main MCP, and the **number of all channels in each phase**; an agent gets it as the entry `Main MCP` of `get_mcp_status`:
 
 ```text
 Main MCP: used
@@ -206,7 +206,7 @@ Sub MCPs:
 | **`RUN_ID`** | Which run it is: the name of its folder in `result/`, for `get_job_log` |
 | `step` | The repetition, and the step that runs now |
 | **`time`** | The rest of this run, and of all runs. It is shown only after 5 earlier runs that passed, see [Time Estimates](queue-management.md#time-estimates) |
-| **`- used:`**, `- idle:`, `- missing:` | **Phase** of one [channel](device-locks.md#channels) with its name, `HIL` or `MOCK`, and its place. |
+| **`- used:`**, `- idle:`, `- new:`, `- missing:` | **Phase** of one [channel](device-locks.md#channels) with its name, `HIL` or `MOCK`, and its place. |
 | `CI-...`, `CD-...` | Each `CI_ID` is a channel of the Build MCP, and each `CD_ID` is one of its board |
 | **`capacity`** | How many channels there are, and how many are free: of an FTDI chip, and of tests with `mock` |
 | **`reason`** | Why a Sub MCP has the status `error`: what is missing |
@@ -289,15 +289,14 @@ flowchart LR
 
 The job always asks for its channels, never for a whole Sub MCP. The status of the Sub MCP follows from the phases of its channels.
 
-**A channel is a name, and its phase is its state now.** The Main MCP always keeps both together, such as:
+**A channel is a name, and its phase is its state now.** There are only four:
 
-| Channel (name) | Phase (state) | Sub MCP | Its status |
-|---|---|---|---|
-| `IF-TA-UART-ESP32-0403:6010-B` | **`used`** | Target Board MCP `BD-ESP32` | `busy` |
-| `IF-TA-JTAG-ESP32-0403:6010-A` | **`used`** | Target Board MCP `BD-ESP32` | `busy` |
-| `IF-EQ-USB-digilent-0403:6014` | **`idle`** | Equipment MCP `digilent` | `idle` |
-| `IF-EQ-USB-wifi-sniffer-303a:4001` | **`missing`** | Equipment MCP `wifi-sniffer` | `error` |
-| `CI-ESP32-001` | **`used`** | Build MCP | `used` |
+| Channel | Phase |
+|---|---|
+| `IF-EQ-USB-digilent-0403:6014` | **`idle`** |
+| `IF-TA-UART-ESP32-0403:6010-B` | **`used`** |
+| `IF-TA-UART-ESP32-S3-10c4:ea60` | **`new`** |
+| `IF-EQ-USB-wifi-sniffer-303a:4001` | **`missing`** |
 
 **Phase: what the Main MCP does with a channel**
 
@@ -305,9 +304,10 @@ The job always asks for its channels, never for a whole Sub MCP. The status of t
 |---|---|---|
 | **`idle`** | Free | Starts, if its other channels are `idle` too |
 | **`used`** | A job uses it; the `RUN_ID` is known | Waits in the [queue](queue-management.md#queue-of-the-main-mcp), with the predicted start |
+| **`new`** | Just registered, or connected again; its Sub MCP takes it | Waits for a moment, about 2 seconds |
 | **`missing`** | Its cable, board, or compiler is gone | [Gets an error at once](#errors-before-the-start) |
 
-"New" is not a phase, and `missing` is mostly a problem of the USB: see [New and Missing](#new-and-missing).
+With `new` and `missing`, nobody can use the channel. Both come mostly from the USB: see [New and Missing](#new-and-missing).
 
 **Status: what it means for a whole Sub MCP**
 
@@ -356,7 +356,7 @@ Each part of a name is explained in [Rules for the Name of a Channel](ids-in-the
 
 #### New and Missing
 
-**New: hardware is registered as a channel. Missing: the hardware of a channel is gone.** Nobody can use it in both cases:
+**Both are phases of a channel, and nobody can use it in both.** `new`: its Sub MCP takes it, only for a moment. `missing`: its hardware is gone.
 
 ```mermaid
 ---
@@ -365,29 +365,31 @@ config:
     curve: step
 ---
 flowchart LR
-    N["1. NEW <br/> connected, but <br/> not registered"] ==>|"register"| T["2. SUB MCP <br/> TAKES IT <br/> not usable yet"]
-    T ==>|"about 1 s"| I["3. CHANNEL <br/> idle or used"]
-    I ==>|"USB is gone"| M["4. MISSING <br/> with its reason"]
-    M -->|"USB is back"| T
+    R["REGISTERED <br/> in the settings, <br/> USB connected"] ==> N["new <br/> its Sub MCP <br/> takes it"]
+    N ==>|"about 2 s"| I["idle or used <br/> jobs run"]
+    I ==>|"USB is gone"| M["missing <br/> with its reason"]
+    M -->|"USB is back"| N
 
     classDef entry fill:#1c7ed633,stroke:#1c7ed6,stroke-width:2px
     classDef focus fill:#f08c0066,stroke:#f08c00,stroke-width:4px,font-weight:bold
     classDef wrong fill:#e0313133,stroke:#e03131,stroke-width:2px
     classDef idle fill:#2f9e4433,stroke:#2f9e44,stroke-width:2px
-    class N entry
-    class T focus
+    class R entry
+    class N focus
     class I idle
     class M wrong
 ```
 
-| | **New** | **Missing** |
+| | Phase **`new`** | Phase **`missing`** |
 |---|---|---|
-| **What it is** | Connected, but not in the settings | In the settings, but its hardware is gone |
-| Is it a channel? | **Not yet**: no name, no phase | **Yes**: it keeps its name, with the phase `missing` |
-| Can a job use it? | No | No, it gets an [error at once](#errors-before-the-start) |
-| **Where you see it** | `lnxdev-cli config`: `Connected, but new`; `get_usb_adapters` | `- missing:` with its last place, `error` with the `reason`, and an `event` with the time |
-| **What to do** | Add it to `devices.toml`, or to the settings of an instrument, see [Channels](device-locks.md#channels) | Connect it again, see the causes below |
-| Then | The Sub MCP takes it for about a second, and it is `idle` | The same. Nothing has to be started again |
+| **Meaning** | The channel was just registered, or its USB is back | The channel is registered, but its hardware is gone |
+| **How long** | About 2 seconds, then `idle` by itself | Until the USB is back |
+| **Why nobody can use it** | Its Sub MCP takes it, and Linux still gives the port its rights | There is nothing to open |
+| **A job that needs it** | **Waits** for this moment, then starts | Gets an [error at once](#errors-before-the-start) with the `reason` |
+| **Where you see it** | `- new:` with its place, and an `event`: `is new`, or `is back` | `- missing:` with its last place, `error` with the `reason`, and an `event`: `has died` |
+| **What to do** | Nothing | Connect it again, see the causes below |
+
+**A port that is not in the settings has no phase**, because it is no channel yet. `lnxdev-cli config` shows it as `Connected, but new`: add it to `devices.toml`, or to the settings of an instrument, see [Channels](device-locks.md#channels). Then it is `new`, and after a moment `idle`.
 
 !!! info "How the server knows it"
     Linux notices at once when a USB device is connected or gone, and the [Monitor MCP](monitor.md#monitor-mcp) looks at this list each second.
@@ -398,7 +400,7 @@ flowchart LR
 |---|---|
 | **Before a job** | Looks again for 5 seconds, because a reset takes a board away for a moment. Then: `error`, with the reason |
 | **During a job** | This run fails. With `repeat`, the next repetition tries again |
-| **When it is back** | The phase is `idle` again, and the event says `is back` with its place |
+| **When it is back** | The phase is `new` for a moment, then `idle`. The event says `is back` with its place |
 
 | Usual cause | How you see it | What to do |
 |---|---|---|

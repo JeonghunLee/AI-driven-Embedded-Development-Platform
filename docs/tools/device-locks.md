@@ -156,10 +156,10 @@ The Main MCP does not look itself. **The Sub MCPs report to it**, and it decides
 
 | | |
 |---|---|
-| **`phase`** | The state of a channel: `idle`, `used`, or `missing` when its cable or its board is gone |
+| **`phase`** | The state of a channel: `idle`, `used`, `new` while its Sub MCP takes it, or `missing` when its cable or its board is gone |
 | **The name** | The server makes it itself, see [the rules](sub-mcp.md#status-channel-and-phase). The end can be left out: `IF-TA-UART-ESP32` |
 | **USB channel** | `1-1:1.0` is channel 0 (A) of the device at port `1-1`. An FT2232 has two channels, each a UART or JTAG of its own |
-| **Not in the settings** | A port that is only connected is no channel. `get_usb_adapters` and `lnxdev-cli config` show it, so that you can add it to the settings |
+| **Not in the settings** | A port that is only connected is no channel yet. `get_usb_adapters` and `lnxdev-cli config` show it, so that you can add it to the settings. Then its phase is [`new`](main-mcp.md#new-and-missing) for a moment |
 | **Reserve it** | With or without the USB ID: `lock_device("IF-TA-UART-ESP32")`, or `lnxdev-cli use IF-TA-UART-ESP32 <command>`. This takes **its whole board**, so also `IF-TA-JTAG-ESP32`; other boards stay free |
 | **Who uses it** | The job with its `RUN_ID`, above the channels of the board |
 | **How many at most** | An FT2232 has 2 channels, an FT4232 has 4, and a CP210x has 1: `capacity` shows them, and which are free. **HIL**: one job for each board or instrument. **MOCK**: no USB is needed, so one test for each processor of the server; more only make each other slower |
