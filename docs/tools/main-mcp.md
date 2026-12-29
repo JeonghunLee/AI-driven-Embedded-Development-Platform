@@ -361,7 +361,7 @@ With `new` and `missing`, nobody can use the channel. Both come mostly from the 
 
 **Error: always with its reason**
 
-| What is missing | Phase of the channel | Status | Example of the reason |
+| What is missing | Phase of the channel | Status of the Sub MCP | Example of the reason |
 |---|---|---|---|
 | **UART** of a board | `missing` | `error` | `/dev/ttyUSB0 does not exist. Is the cable connected?` |
 | **USB** of an instrument | `missing` | `error` | `No device with the USB ID 303a:4001 is connected to the server.` |

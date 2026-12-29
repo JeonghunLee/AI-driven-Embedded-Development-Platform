@@ -190,22 +190,13 @@ Each violet box is one Sub MCP with its own channels: green `idle`, pink `busy`,
 **Three words describe everything that is in use:**
 
 <!-- --8<-- [start:three-words] -->
-| Word | What it is | Values |
-|---|---|---|
-| **Status** | The state of a **Sub MCP**, and of the Main MCP | `idle`, `used`, `busy`, `error` |
-| **Channel** | **One thing that only one job can use at a time**, with a name | Such as a UART, a JTAG, an instrument, a `CI_ID`, or a `CD_ID` |
-| **Phase** | The state of a **channel** | `idle`, `busy`, `new`, `missing` |
+| Word | Belongs to | What it is | Values |
+|---|---|---|---|
+| **Status** | An **MCP**: the Main MCP, or a Sub MCP | The state of this MCP | `idle`, `used`, `busy`, `error` |
+| **Channel** | A Sub MCP | **One thing that only one job can use at a time**, with a name | Such as a UART, a JTAG, an instrument, a `CI_ID`, or a `CD_ID` |
+| **Phase** | A **channel** | The state of this channel | `idle`, `busy`, `new`, `missing` |
 
-**Status and phase in one table:**
-
-| Word | Status of the Main MCP or a Sub MCP | Phase of a channel |
-|---|---|---|
-| **`idle`** | Nothing is in use | Free |
-| **`used`** | **A part** is in use, other jobs run in parallel | - |
-| **`busy`** | **Everything** is in use | One job uses it |
-| **`new`** | - | Its Sub MCP takes it, for a moment |
-| **`missing`** | - | Its USB or its hardware is gone |
-| **`error`** | Something is missing, with the `reason` | - |
+**Status and phase are not the same:** an MCP has a status, a channel has a phase. An MCP gets its status from the phases of its channels, and is also `error` when a program that it needs is missing.
 <!-- --8<-- [end:three-words] -->
 
 **Status of a Sub MCP:**
