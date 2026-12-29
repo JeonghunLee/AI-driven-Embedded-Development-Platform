@@ -347,6 +347,8 @@ The name of a test starts with its kind:
 | **`CT`** | [Continuous Testing](pipeline/ci-cd-ct.md#continuous-testing-ct) | A board, with `mock` or `hil` | `CT-UART-*`, `CT-JTAG-*`, `CT-NETWORK-*`, `CT-PROFILE-*`, and [others](pytest-framework.md#all-tests) |
 | **`DV`** | [Design Verification](hardware/overview.md) | A design, only files | `DV-ERC-*` circuit diagram, `DV-DRC-*` layout, `DV-SIM-*` circuit simulation, `DV-RTL-*` logic of an FPGA |
 
+--8<-- "docs/hardware/overview.md:two-hardware-tests"
+
 ## How They Are Connected
 
 <br/>

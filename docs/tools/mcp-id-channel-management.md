@@ -235,6 +235,10 @@ flowchart LR
 
     An `HW_ID` is **never the board itself**: its name says which kind of design it is, `HW-PCB-` or `HW-RTL-`. `BD-FPGA` has two designs, so it has two `HW_ID`s. `BD-AM62A7` has only one, its PCB. All of them are in [Hardware Verification](../hardware/overview.md#hw_id-versions-of-a-design).
 
+#### Design Test and Board Test
+
+--8<-- "docs/hardware/overview.md:two-hardware-tests"
+
 ## Status, Channel & Phase
 
 <br/>
