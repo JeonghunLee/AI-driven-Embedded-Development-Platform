@@ -2,7 +2,7 @@
   "server": "Server-JH",
   "former_names": "",
   "version": "v0.25.1 + 19 commits (01a6adb4)",
-  "updated": "2026-12-30 05:40",
+  "updated": "2026-12-30 05:42",
   "system": [
     [
       "OS",
@@ -455,7 +455,7 @@
       "BD-ESP32",
       "ft2232",
       "115200 baud",
-      "Not connected"
+      "Connected"
     ],
     [
       "USB-JTAG or SWD",

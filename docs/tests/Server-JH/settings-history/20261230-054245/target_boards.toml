@@ -1,0 +1,79 @@
+# Settings of a development server, written by lnxdev-cli config. Private ones are only named.
+
+[target.BD-Sim-1]
+description = "QEMU Cortex-M3 board"
+target = "qemu-mps2-an385"
+equipments = []
+ci_ids = ["CI-HELLO-001"]
+cd_ids = ["CD-HELLO-001"]
+channels = ["IF-MO-UART-Sim-1"]
+
+[target.BD-Sim-ESP32]
+description = "QEMU ESP32"
+target = "qemu-esp32"
+equipments = ["test_equipments.mock.toml"]
+ci_ids = ["CI-ESP32-002"]
+cd_ids = ["CD-ESP32-002"]
+channels = ["IF-MO-UART-Sim-ESP32"]
+
+[target.BD-Sim-ESP32.drive]
+DIO0 = [0, 1]
+
+[target.BD-ESP32]
+description = "ESP32 at the ESP-Prog"
+baudrate = 115200
+openocd = "BD-ESP32.cfg"
+equipments = ["test_equipments.ft2232.toml"]
+ci_ids = ["CI-ESP32-001"]
+cd_ids = ["CD-ESP32-001"]
+channels = ["IF-TA-JTAG-ESP32", "IF-TA-UART-ESP32"]
+# private: serial
+
+[target.BD-ESP32-S3]
+description = "ESP32-S3-DevKitC-1"
+baudrate = 115200
+openocd = "BD-ESP32-S3.cfg"
+equipments = ["test_equipments.cp210x.toml"]
+ci_ids = ["CI-ESP32S3-001"]
+cd_ids = ["CD-ESP32S3-001"]
+channels = ["IF-TA-JTAG-ESP32-S3", "IF-TA-UART-ESP32-S3"]
+# private: serial on 10c4:ea60
+
+[target.NoBoard]
+description = "Instruments without a board"
+equipments = ["test_equipments.digilent.toml"]
+ci_ids = []
+cd_ids = []
+channels = []
+
+[target.BD-Sim-Linux]
+description = "QEMU ARM64 board with Linux"
+target = "qemu-arm64-linux"
+
+[limits.BD-Sim-ESP32.voltage]
+min = 3.2
+max = 3.4
+channel = "IF-MO-SUPPLY-MOCK"
+
+[limits.BD-Sim-ESP32.current]
+max = 0.3
+channel = "IF-MO-SUPPLY-MOCK"
+
+[limits.BD-Sim-ESP32.D0_hertz]
+min = 990
+max = 1010
+channel = "IF-MO-LOGIC-MOCK"
+
+[limits.BD-Sim-ESP32.D0_first_edge]
+max = 0.3
+channel = "IF-MO-LOGIC-MOCK"
+
+[limits.BD-Sim-ESP32.A0_max]
+min = 3.2
+max = 3.4
+channel = "IF-MO-SCOPE-MOCK"
+
+[limits.BD-Sim-ESP32.DIO1]
+min = 1
+max = 1
+channel = "IF-MO-GPIO-MOCK"
