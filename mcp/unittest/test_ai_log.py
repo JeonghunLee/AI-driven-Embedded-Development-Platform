@@ -1,0 +1,102 @@
+"""The log of requests to an AI: what is recorded, and what may leave the server."""
+
+import json
+import sys
+from pathlib import Path
+
+import pytest
+
+from main_mcp.config import DbBranchConfig, ToolError
+from pipeline_runner import db_branch
+from sub_mcp.local_llm import ai_log
+
+sys.path.insert(0, str(Path(__file__).parents[2] / "scripts"))
+import add_results  # noqa: E402
+
+JOB = {"id": "20260101-100000-PL-hello", "who": "codex", "what": "Run pipeline PL-hello"}
+
+
+@pytest.fixture
+def server(tmp_path, monkeypatch):
+    config = tmp_path / "target_boards.toml"
+    config.write_text(f'lock_dir = "{tmp_path}"\n')
+    monkeypatch.setenv("LNXDEV_MCP_CONFIG", str(config))
+
+
+def record(prompt="Task: Group these errors\n\nInput (problems, lines 1-1):\nE x", answer="one error", private=False, **more):
+    with ai_log.recorded(JOB, "small", "You do one task.", prompt, "problems, lines 1-1", private) as reply:
+        reply |= {"message": {"content": answer}, "prompt_eval_count": 12, "eval_count": 3, "done_reason": "stop"} | more
+    return ai_log.entries(1)[0]
+
+
+def test_the_whole_request_is_recorded(server):
+    entry = record()
+    assert entry["prompt"].endswith("E x") and entry["answer"] == "one error" and entry["system"] == "You do one task."
+    assert (entry["agent"], entry["who"], entry["run_id"], entry["result"]) == ("local-llm", "codex", JOB["id"], "answered")
+    assert (entry["input_tokens"], entry["output_tokens"]) == (12, 3) and ai_log.ENTRY_ID.fullmatch(entry["id"])
+    assert record(done_reason="length")["result"] == "cut off"
+
+
+def test_a_request_that_fails_is_recorded_too(server):
+    with pytest.raises(ToolError), ai_log.recorded(JOB, "small", "", "Task: x", "text", False):
+        raise ToolError("Ollama returned an error")
+    assert ai_log.entries(5)[0]["result"] == "ToolError: Ollama returned an error"
+
+
+def test_the_answer_comes_although_the_log_cannot_be_written(server, monkeypatch, capsys):
+    monkeypatch.setattr(ai_log, "write", lambda entry: (_ for _ in ()).throw(OSError("disk full")))
+    with ai_log.recorded(JOB, "small", "", "Task: x", "text", False) as reply:
+        reply |= {"message": {"content": "fine"}}
+    assert "disk full" in capsys.readouterr().err
+
+
+@pytest.mark.parametrize("secret", [
+    "password = hunter2abc", 'psk="my wifi key"', "API_KEY: abcdef123", "ghp_abcdefghijklmnopqrstuvwxyz012345", "github_pat_11AAAAAAA0abcdefghij",
+    "someone@example.com", "192.168.0.17", "a0:b1:c2:d3:e4:f5", 'ssid: "HomeNet"', "serial_number = 12345SN", "-----BEGIN OPENSSH PRIVATE KEY-----\nb3BlbnNz\n-----END OPENSSH PRIVATE KEY-----",
+])  # fmt: skip
+def test_secrets_stay_on_the_server(server, secret):
+    data, text = ai_log.public_entry(record(f"Task: read\n\nInput (log):\n{secret}", f"I saw {secret}"), True)
+    for word in ("hunter2abc", "my wifi key", "abcdef123", "ghp_abc", "github_pat_11", "someone@", "192.168.0.17", "a0:b1", "HomeNet", "12345SN", "b3BlbnNz"):
+        assert word not in text and word not in json.dumps(data)
+    assert "Task: read" in text and "===== Answer =====" in text
+
+
+def test_source_stays_on_the_server(server):
+    data, text = ai_log.public_entry(record("Task: Write the commit message\n\nInput (secret_file.c, lines 1-2):\n+int x;\n+int y;", "feat: x", private=True), True)
+    assert "int x" not in text and "secret_file" not in text + json.dumps(data)
+    assert "Task: Write the commit message" in text and "only on the server" in text and "feat: x" in text
+
+
+def test_without_details_only_numbers(server):
+    data, text = ai_log.public_entry(record(), False)
+    assert text == "" and not {"what", "source", "prompt", "answer"} & data.keys() and data["output_tokens"] == 3
+
+
+def test_add_a_review_by_codex(server, tmp_path, monkeypatch, capsys):
+    (tmp_path / "p.md").write_text("Review this")
+    (tmp_path / "a.md").write_text("No defect")
+    arguments = ["ai-log", "--add", "codex", "--model", "gpt-6-luna", "--what", "Review", "--prompt", str(tmp_path / "p.md"), "--answer", str(tmp_path / "a.md"), "--seconds", "60"]
+    monkeypatch.setattr(sys, "argv", arguments)
+    assert ai_log.main() == 0
+    name = capsys.readouterr().out.strip()
+    monkeypatch.setattr(sys, "argv", ["ai-log", name])
+    assert ai_log.main() == 0 and "Review this" in (shown := capsys.readouterr().out) and "No defect" in shown
+    monkeypatch.setattr(sys, "argv", ["ai-log"])
+    assert ai_log.main() == 0 and "gpt-6-luna" in capsys.readouterr().out
+    monkeypatch.setattr(sys, "argv", ["ai-log", "20260101-000000-codex-000000"])
+    assert ai_log.main() == 1
+
+
+def test_from_the_branch_to_the_page(server, tmp_path):
+    entry = record()
+    settings = DbBranchConfig("owner/name", "Server-A", "", True)
+    db_branch._add_ai_logs(tmp_path / "branch", settings)
+    folder = tmp_path / "branch" / "docs/tests/Server-A/ai-logs"
+    saved = json.loads((folder / f"{entry['id']}.json").read_text())
+    assert "one error" in (folder / saved["log"]).read_text()
+    (folder / saved["log"]).write_text("not again")
+    db_branch._add_ai_logs(tmp_path / "branch", settings)  # the next result
+    assert (folder / saved["log"]).read_text() == "not again"
+    tables = add_results.ai_parts([saved | {"db_branch": "db_result_00"}], [{"run_id": JOB["id"], "server": "Server-A"}])
+    assert f"[Log](Server-A/ai-logs/{entry['id']}.log)" in tables["local-llm-table"] and f"[{JOB['id']}](Server-A/{JOB['id']}.md)" in tables["local-llm-table"]
+    assert tables["codex-table"] == "There are no requests to Codex yet."

@@ -17,7 +17,7 @@ def send_reports(config: PipelineConfig, results: ResultFolder, reports: list[Pi
     if LOCAL_LLM in config.report and (problems := describe_problems(reports, warnings=True)):
         try:
             llm = load_local_llm_config()
-            with ticket(llm, agent, f"Summarize the problems of pipeline {config.name}", "low") as job:
+            with ticket(llm, agent, f"Summarize the problems of pipeline {config.name}", "low", results.path.name if results.path else "") as job:
                 summary = summarize(job, llm, problems)
                 job.add("Summary", summary)
             results.add_summary(llm.model, summary)

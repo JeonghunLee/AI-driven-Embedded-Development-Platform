@@ -19,7 +19,7 @@ from collections.abc import Callable, Iterable
 from pathlib import Path
 
 RESULTS = "docs/tests"
-PARTS = ("issue-continuous-table", "issue-table", "db-list", "server-list", "continuous-table", "recent-table", "patch-details")  # markers; the pages Pipeline, CI/CD, CT, Patch, and Hardware Results have the same ones
+PARTS = ("issue-continuous-table", "issue-table", "db-list", "server-list", "continuous-table", "recent-table", "patch-details", "local-llm-table", "codex-table", "claude-table")  # markers; the pages Pipeline, CI/CD, CT, Patch, and Hardware Results have the same ones
 ALL_ROWS = 200  # of the GitHub issues
 FEW = 5  # in each tab on the page of a server
 RECENT = 30
@@ -27,6 +27,9 @@ MOST_TESTS = 4  # of a pipeline in one row; the result page has all
 PAGES = {"test": ("ct-results.md", "CT Results"), "pipeline": ("pipeline-results.md", "Pipeline Results")}
 SERVER_FILE, SERVER_PAGE = "server.json", "all-servers.md"
 PATCH_FILE, PATCH_PAGE = "patches.json", "patch-results.md"
+AI_FOLDER, AI_PAGE = "ai-logs", "ai-logs.md"  # one JSON file and one log for each request to an AI
+AI_NAMES = {"local-llm": "Local LLM", "codex": "Codex", "claude": "Claude Code"}
+MOST_REQUESTS = 100  # in each table of AI Logs
 CI_CD, CI_CD_PAGE, CI_CD_TITLE = "ci-cd", "ci-cd-results.md", "CI/CD Results"  # CI_ID and CD_ID
 HW_PAGE = "hardware-results.md"  # each version of a design
 ONLY_DESIGN, NOT_BUILT = "(only its design)", "Not in a board yet"  # as in result_folders.py
@@ -739,7 +742,7 @@ def linked_ids(line: str) -> str:
     return re.sub(r"^\| (?:(CI|CD)_ID )?((CI|CD)-[A-Z0-9]+-\d{3}) \|", lambda match: f"| {match[1] + '_ID ' if match[1] else ''}[{match[2]}](../../{CI_CD_PAGES[match[3]]}) |", line)
 
 
-def add_ways_back(results: list[dict], root: Path, known: dict[str, str]) -> None:
+def add_ways_back(results: list[dict], root: Path, known: dict[str, str], requests: list[dict] = ()) -> None:
     """Every result page links to the list of all results and to the other results of the same test.
 
     The files on the db branches stay as they are, so this also works for older results.
@@ -766,6 +769,8 @@ def add_ways_back(results: list[dict], root: Path, known: dict[str, str]) -> Non
         lines = link_tables(lines, "../", f"../{server}/server.md#setup-target-board" if server else "", {name: f"#{name.lower()}" for name in data.get("tests", {})})
         lines = with_lists(lines)
         lines[1:1] = ["", f"{back} · See the [other results of this test](#other-results)"]
+        if asked := [entry for entry in requests if entry.get("run_id") == data["run_id"]]:
+            lines += ["", "### AI Logs", "", f"What an AI was asked about this job, and its answer. All requests: [AI Logs](../{AI_PAGE}).", "", *_table(AI_COLUMNS, ai_rows(asked, {}, "../")).split("\n")]
         lines += ["", "### Other Results", "", f"The latest results of {test_of(data)[0]}, {data['board']}:", ""]
         lines += ["| Date, Total Time | Result | Failed runs | DB Branch | Log, JSON |", "|---|---|---|---|---|"]
         for other in same[:SAME]:
@@ -1119,6 +1124,33 @@ def patch_parts(patches: list[tuple[str, dict]], results: list[dict], known: dic
     }
 
 
+def ai_rows(entries: list[dict], results: dict[str, dict], folder: str = "") -> list[str]:
+    """Return a row for each request to an AI, with its log: the whole prompt and the whole answer."""
+    rows = []
+    for entry in entries:
+        files, run = f"{folder}{entry['server']}/{AI_FOLDER}/{entry['id']}", entry.get("run_id") or ""
+        job = f"[{run}]({folder}{results[run]['server']}/{run}.md)" if run in results else _text(run) or "-"
+        tokens = " / ".join(str(entry.get(key) or "-") for key in ("input_tokens", "output_tokens"))
+        rows.append(_line([
+            _text(entry["started"][:19].replace("T", " ")), _text(entry["model"]), _text(entry["who"]), _text(entry.get("what", "")) or "Only on the server", f"**{_text(entry['result'])}**",
+            f"{entry['seconds']:g}" if entry.get("seconds") else "-", tokens, job, branch_link(entry, folder), f"[Log]({files}.log), [JSON]({files}.json)" if entry.get("log") else f"[JSON]({files}.json)",
+        ]))  # fmt: skip
+    return rows
+
+
+AI_COLUMNS = "| Date | Model | From | Request | Result | Seconds | Tokens in / out | RUN_ID | DB Branch | Log, JSON |"
+
+
+def ai_parts(entries: list[dict], results: list[dict]) -> dict[str, str]:
+    """Return the tables of the page AI Logs, one for each AI."""
+    runs, tables = {data["run_id"]: data for data in results}, {}
+    for agent, name in AI_NAMES.items():
+        own = [entry for entry in entries if entry["agent"] == agent]
+        more = f", the newest {MOST_REQUESTS} are here" if len(own) > MOST_REQUESTS else ""
+        tables[f"{agent}-table"] = f"**Requests: {len(own)}**{more}.\n\n{_table(AI_COLUMNS, ai_rows(own[:MOST_REQUESTS], runs))}" if own else f"There are no requests to {name} yet."
+    return tables
+
+
 OLD_FIELD = re.compile(r'"(job_id|failed_job|verified_job)":')
 NEW_FIELDS = {"job_id": '"run_id":', "failed_job": '"failed_run":', "verified_job": '"verified_run":'}
 
@@ -1154,8 +1186,8 @@ def use_new_names(files: list[Path]) -> None:
                 path.write_bytes(new.encode("utf-8", "surrogateescape"))
 
 
-def read_branch(branch: str, results: list[dict], root: Path, servers: dict[str, dict], patches: dict[str, list[dict]]) -> None:
-    """Copy the files of a branch to root, and add their data to the results, servers, and patches."""
+def read_branch(branch: str, results: list[dict], root: Path, servers: dict[str, dict], patches: dict[str, list[dict]], requests: list[dict]) -> None:
+    """Copy the files of a branch to root, and add their data to the results, servers, patches, and requests to an AI."""
     names = [name for name in git("ls-tree", "-r", "--name-only", f"origin/{branch}", f"{RESULTS}/").splitlines()]
     if names:
         files = subprocess.run(["git", "archive", f"origin/{branch}", RESULTS], check=True, stdout=subprocess.PIPE).stdout
@@ -1163,6 +1195,14 @@ def read_branch(branch: str, results: list[dict], root: Path, servers: dict[str,
             archive.extractall(root, filter="data")
         use_new_names([root / name for name in names])
     for name in names:
+        if name.endswith(".json") and name.count("/") == 4 and name.split("/")[3] == AI_FOLDER:
+            try:
+                data = json.loads((root / name).read_text(encoding="utf-8")) | {"db_branch": branch}
+                if data["agent"] in AI_NAMES and name == f"{RESULTS}/{data['server']}/{AI_FOLDER}/{data['id']}.json":
+                    ai_rows([data], {})  # one that makes no row is not used
+                    requests.append(data)
+            except (OSError, ValueError, KeyError, IndexError, TypeError, AttributeError):
+                print(f"{name} is not a request to an AI.")
         if name.endswith(".json") and name.count("/") == 3:  # docs/tests/<server>/<RUN_ID>.json; the files of the steps are one folder below
             try:
                 data = json.loads((root / name).read_text(encoding="utf-8"))
@@ -1204,12 +1244,14 @@ def collect(root: Path) -> dict[str, dict[str, str]]:
     results: list[dict] = []
     servers: dict[str, dict] = {}
     patches: dict[str, list[dict]] = {}
+    requests: list[dict] = []
     for branch in fetch():
-        read_branch(branch, results, root, servers, patches)
+        read_branch(branch, results, root, servers, patches, requests)
     known = known_servers(servers)
-    add_ways_back(results, root, known)
+    requests.sort(key=lambda entry: entry["started"], reverse=True)
+    add_ways_back(results, root, known, requests)
     found = [(server, patch) for server, own in patches.items() for patch in own]
-    return {"index.md": {}, CI_CD_PAGE: ci_cd_parts(results, known, servers), HW_PAGE: hw_parts(results, known, servers), PATCH_PAGE: patch_parts(found, results, known, servers), SERVER_PAGE: server_table(servers, results, root, known, found)} | {
+    return {"index.md": {}, CI_CD_PAGE: ci_cd_parts(results, known, servers), HW_PAGE: hw_parts(results, known, servers), PATCH_PAGE: patch_parts(found, results, known, servers), AI_PAGE: ai_parts(requests, results), SERVER_PAGE: server_table(servers, results, root, known, found)} | {
         name: result_parts(results, kind, known, servers) for kind, (name, _) in PAGES.items()
     }
 
@@ -1220,7 +1262,10 @@ def main() -> None:
     index = parser.parse_args().index
     Path(RESULTS).mkdir(parents=True, exist_ok=True)
     for name, tables in collect(Path()).items():
-        page = (index if name == "index.md" else index.with_name(name)).read_text(encoding="utf-8")
+        source = index if name == "index.md" else index.with_name(name)
+        if name == AI_PAGE and not source.is_file():
+            continue  # a release from before 0.26.0 has no such page
+        page = source.read_text(encoding="utf-8")
         (Path(RESULTS) / name).write_text(fill(page, tables), encoding="utf-8")
     if (config := Path("mkdocs.yml")).is_file():
         add_to_menu(config, server_menu(Path()))

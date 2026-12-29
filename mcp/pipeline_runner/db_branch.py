@@ -34,6 +34,7 @@ from pipeline_runner.server_info import describe_server
 from pipeline_runner.test_results import files_of, summary_table
 from sub_mcp.boards.devices import tested_hardware
 from sub_mcp.boards.known_tests import read_tests
+from sub_mcp.local_llm import ai_log
 from sub_mcp.local_llm.work import describe_problems
 
 PLACE = "db-branch"  # in "report" of a pipeline
@@ -47,6 +48,7 @@ HISTORY = "settings-history"  # the versions before, each in a folder with the t
 MOST_REPORTS = 1000  # on one branch; then the server takes the next free number, so that no branch grows without end
 MOST_ROWS = 100  # in the overview of a branch
 MOST_IMAGES, IMAGE_BYTES = 60, 1_000_000
+MOST_AI_LOGS = 500  # the newest requests to an AI that are looked at for each result; those of before are on the branch already
 REPORT_DEPTH = 3  # docs/tests/<server>/<RUN_ID>.json; the files of the steps are one folder below
 MOST_TESTS = 300  # with a log and a JSON file of their own
 MOST_LOGS, LOG_LINES, LINE_CHARACTERS = 40, 1000, 300  # the end of each log; the server keeps all of it
@@ -99,6 +101,7 @@ def publish(config: PipelineConfig, results: ResultFolder, reports: list[Pipelin
             if server:
                 _add_server(Path(folder), server, saved, settings.settings_versions)
             _add_patches(Path(folder), settings)
+            _add_ai_logs(Path(folder), settings)
             if _push(Path(folder), settings, branch, f"result: {settings.server} {data['run_id']}", attempt == ATTEMPTS):
                 published = Published(
                     f"https://github.com/{settings.repository}/blob/{branch}/{FOLDER}/{settings.server}/{data['run_id']}.md"
@@ -123,6 +126,7 @@ def publish_server() -> str:
             branch = _open(Path(folder), settings)
             _add_server(Path(folder), server, saved, settings.settings_versions)
             _add_patches(Path(folder), settings)
+            _add_ai_logs(Path(folder), settings)
             if _push(Path(folder), settings, branch, f"server: {settings.server}", attempt == ATTEMPTS):
                 return build_site(settings.repository) if settings.site else ""
     raise AssertionError  # the last attempt returns or raises
@@ -194,6 +198,22 @@ def _add_patches(folder: Path, settings: DbBranchConfig) -> None:
     target.mkdir(parents=True, exist_ok=True)
     data = {"server": settings.server, "patches": public_patches(patches, settings.publish_details)}
     (target / PATCH_FILE).write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+
+
+def _add_ai_logs(folder: Path, settings: DbBranchConfig) -> None:
+    """Add what the local LLM and Codex were asked, and their answers. An entry never changes, so only new ones are written."""
+    target = folder / FOLDER / settings.server / ai_log.FOLDER
+    try:
+        for entry in ai_log.entries(MOST_AI_LOGS):
+            if not ai_log.ENTRY_ID.fullmatch(entry["id"]) or (target / f"{entry['id']}.json").exists():
+                continue
+            data, text = ai_log.public_entry(entry, settings.publish_details)
+            target.mkdir(parents=True, exist_ok=True)
+            if text:
+                (target / f"{entry['id']}.log").write_text(text, encoding="utf-8")
+            (target / f"{entry['id']}.json").write_text(json.dumps(data | {"server": settings.server, "log": f"{entry['id']}.log" if text else ""}, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    except (ToolError, OSError, KeyError, TypeError, AttributeError) as exc:  # the result is more important
+        print(f"The AI logs are not on the DB Branch: {exc}", file=sys.stderr)
 
 
 def build_site(repository: str) -> str:

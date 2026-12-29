@@ -686,7 +686,7 @@ def ask_local_llm(
     ticket = Ticket(config, _agent(ctx), task, priority)
 
     def run() -> LocalLlmResult:
-        result = run_task(ticket, config, model or config.model, task, inputs, output)
+        result = run_task(ticket, config, model or config.model, task, inputs, output, private=True)  # files and text of the agent can be source
         _add_answers(ticket, result)
         return result
 

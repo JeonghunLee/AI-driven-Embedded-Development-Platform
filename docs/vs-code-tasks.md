@@ -81,6 +81,7 @@ They use the installed server. Run them in **VS Code Remote (Linux server)**, in
 | `Project: Clone from GitHub` | [Gets another one](specification/cli-commands.md#lnxdev-cli-project) | `lnxdev-cli project clone <address>` | Address (none) |
 | `Project: Source Changes` | Shows [what is changed](code-modification/patch-management.md#source-in-a-build) in the source of a project now | `lnxdev-cli patch changes --project <PROJECT>` | Project (`hello`) |
 | `Project: Changes in a Build` | The same for a build | `lnxdev-cli patch changes <CI_ID>` | `CI_ID` (`CI-HELLO-001`) |
+| `AI Logs: List` | Shows what the Local LLM and Codex were asked | `lnxdev-cli ai-log` | - |
 | `Results: Not on GitHub` | Shows which results are only on this server | `lnxdev-cli publish` | - |
 | **`Results: Publish`** | Shows the same list with numbers, and [sends those](tests/index.md#send-a-result-later) that you choose | `lnxdev-cli publish --choose` | The numbers (none) |
 | `Patch: List` | Shows the [patches](code-modification/patch-management.md) that wait | `lnxdev-cli patch list` | - |

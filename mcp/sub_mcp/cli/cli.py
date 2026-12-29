@@ -16,6 +16,7 @@
   publish [RUN_ID ...]     send stored results to GitHub; without RUN_ID, show which are missing there
   thermal IMAGE            temperatures of a thermal image
   model [--check, --fix, --try]  does the GPU calculate the local LLM, and which model fits this server
+  ai-log [ID]              what the local LLM and Codex were asked, and what they answered
   pr [options]             pull request, written by the local LLM
   pcb-order ACTION         price and shopping cart of a PCB manufacturer
 
@@ -42,6 +43,7 @@ OTHERS = {  # each has its own options
     "publish": "pipeline_runner.publish_cli",
     "thermal": "sub_mcp.equipment.thermal",
     "model": "sub_mcp.local_llm.models",
+    "ai-log": "sub_mcp.local_llm.ai_log",
     "pr": "sub_mcp.local_llm.pull_request",
     "pcb-order": "pipeline_runner.pcb_order",
 }

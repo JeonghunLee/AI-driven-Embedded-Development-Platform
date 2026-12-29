@@ -199,6 +199,13 @@
             "problemMatcher": []
         },
         {
+            "label": "AI Logs: List",
+            "type": "process",
+            "command": "${userHome}/.local/bin/lnxdev-cli",
+            "args": ["ai-log"],
+            "problemMatcher": []
+        },
+        {
             "label": "Results: Not on GitHub",
             "type": "process",
             "command": "${userHome}/.local/bin/lnxdev-cli",

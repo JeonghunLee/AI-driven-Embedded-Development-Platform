@@ -187,6 +187,7 @@ The source is in `mcp/`, with `main_mcp/` for the Main MCP, `pipeline_runner/` f
 | | `port_users.py` | Finds a program that uses a board or instrument without the Main MCP, such as `openocd` in a terminal |
 | `sub_mcp/local_llm/` | `llm_mcp.py` | The Local LLM MCP: takes requests from the Main MCP and returns the responses |
 | | `local_llm.py` | Talks to Ollama; the model gets and returns only text |
+| | `ai_log.py` | Keeps [what each AI was asked](tests/ai-logs.md), and hides secrets and source before the DB Branch gets it; `lnxdev-cli ai-log` |
 | | `work_queue.py` | The jobs of all agents and their reports |
 | | `work.py` | Delegated work: repeats, failure rate, summary, commit, push |
 | | `pull_request.py` | Writes pull requests |
