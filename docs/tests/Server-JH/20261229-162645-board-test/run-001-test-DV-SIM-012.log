@@ -1,0 +1,29 @@
+DV-SIM-012, mock: PASS after 0.516 s, ended 2026-12-29 16:26:56
+What it checks: Simulate the reset pin of the ESP32-S3 when the supply starts: with the parts of the board, and without the capacitor
+Tools: KiCad, ngspice
+Fixture: FIXTURE-040
+
+--- Steps of the test ---
+PASS The chip starts after its supply
+PASS Without the capacitor it starts too early
+
+--- Values ---
+later_ms = 13.46
+later_without_ms = -0.16
+
+--- What happened, in seconds since the start of the test ---
+    0.000 s  program: kicad-cli version
+    0.152 s  Board.connect() (0.2 ms)
+    0.152 s  KiCad.connect() (0.4 ms)
+    0.153 s  PCBTools.connect() (0.3 ms)
+    0.153 s  Board.design() -> Design (424.8 ms)
+    0.160 s  program: pcb-python ~/workspace/mcp/pytest/test_tools/board_design.py text ~/workspace/target_reference/ESP32-S3/SCH_ESP32-S3-DevKitC-1_V1.1_20221130.pdf
+    0.587 s  PCBTools.calculate('* The reset pin of a module when the supply starts: the pull-up resistor charges the capacitor\n.param r=10k c=1u ramp=1m\nV1 supply 0 PWL(0 0 {ramp} 3.3)\nR1 supp...', r='10000', c='1e-06') -> Curve(x=6015 entries [0, 1e-07, 1.08485e-07, ...], y=6015 entries [0, 3.2
+    0.588 s  program: ngspice -b circuit.cir
+    0.626 s  PCBTools.calculate('* The reset pin of a module when the supply starts: the pull-up resistor charges the capacitor\n.param r=10k c=1u ramp=1m\nV1 supply 0 PWL(0 0 {ramp} 3.3)\nR1 supp...', r='10000', c='5e-12') -> Curve(x=6012 entries [0, 1e-07, 1.76364e-07, ...], y=6012 entries [0, 0.0
+    0.626 s  program: ngspice -b circuit.cir
+    0.669 s  step: PASS The chip starts after its supply
+    0.669 s  step: PASS Without the capacitor it starts too early
+    0.670 s  PCBTools.disconnect() (0.4 ms)
+    0.670 s  KiCad.disconnect() (0.1 ms)
+    0.670 s  Board.disconnect() (0.0 ms)

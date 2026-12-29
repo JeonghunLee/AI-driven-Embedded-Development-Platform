@@ -1,0 +1,51 @@
+{
+  "run_id": "20261229-162645-board-test",
+  "server": "Server-JH",
+  "test_id": "DV-DRC-013",
+  "status": "PASS",
+  "mode": "mock",
+  "seconds": 0.403,
+  "category": "functional",
+  "fixture_id": "FIXTURE-040",
+  "ended": "2026-12-29T16:26:48+09:00",
+  "interfaces": [],
+  "equipments": [],
+  "tools": [
+    "KiCad",
+    "ngspice"
+  ],
+  "metrics": {
+    "removed_parts": 21,
+    "own_mounted": 25,
+    "kinds_less": 5,
+    "usb_difference_mm": 0.32
+  },
+  "statistics": {},
+  "sub_tests": [
+    {
+      "name": "Every part belongs to a block",
+      "status": "PASS"
+    },
+    {
+      "name": "All other parts and their connections stay",
+      "status": "PASS"
+    },
+    {
+      "name": "The lines to the rest end at the module, a button, or a pin header",
+      "status": "PASS"
+    },
+    {
+      "name": "The tracks of the USB port stay",
+      "status": "PASS"
+    },
+    {
+      "name": "Layout and list have the same parts",
+      "status": "PASS"
+    },
+    {
+      "name": "The USB-UART chip is not bought any more, the module is",
+      "status": "PASS"
+    }
+  ],
+  "log": "run-001-test-DV-DRC-013.log"
+}
