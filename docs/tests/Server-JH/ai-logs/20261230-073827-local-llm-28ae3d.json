@@ -1,0 +1,16 @@
+{
+  "id": "20261230-073827-local-llm-28ae3d",
+  "agent": "local-llm",
+  "model": "qwen3.5:4b",
+  "run_id": "20261230-073827-local-llm-682f3a",
+  "started": "2026-12-30T07:38:27+09:00",
+  "seconds": 0.8,
+  "input_tokens": 496,
+  "output_tokens": 2,
+  "who": "claude",
+  "result": "answered",
+  "what": "Copy only the lines of this log that show an error, a failure, or a warning. Nothing else. If there is none, say none.",
+  "source": "",
+  "server": "Server-JH",
+  "log": "20261230-073827-local-llm-28ae3d.log"
+}

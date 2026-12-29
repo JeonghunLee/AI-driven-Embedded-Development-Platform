@@ -27,13 +27,14 @@ The versions before. Only the files of `mcp/configs` are kept, because the pipel
 
 | Version | Used until | Take it |
 |---|---|---|
-| 2 | [20261230-060312](docs/tests/Server-JH/settings-history/20261230-060312) | `lnxdev-cli config --restore Server-JH --version 2 --write` |
-| 3 | [20261230-060307](docs/tests/Server-JH/settings-history/20261230-060307) | `lnxdev-cli config --restore Server-JH --version 3 --write` |
+| 2 | [20261230-074141](docs/tests/Server-JH/settings-history/20261230-074141) | `lnxdev-cli config --restore Server-JH --version 2 --write` |
+| 3 | [20261230-060312](docs/tests/Server-JH/settings-history/20261230-060312) | `lnxdev-cli config --restore Server-JH --version 3 --write` |
 
 ## Results
 
 | Job | Server | CT_ID or DV_ID | Test Pipeline | Board | Result | Failed runs |
 |---|---|---|---|---|---|---|
+| [20261230-074043-CT-UART-002](docs/tests/Server-JH/20261230-074043-CT-UART-002.md) | Server-JH | CT-UART-002 | - | HIL BD-ESP32-S3 | **passed** | 0 of 10 |
 | [20261230-055639-CT-JTAG-all](docs/tests/Server-JH/20261230-055639-CT-JTAG-all.md) | Server-JH | CT-JTAG-* | - | HIL BD-ESP32 | **passed** | 0 of 10 |
 | [20261230-055638-CT-UART-all](docs/tests/Server-JH/20261230-055638-CT-UART-all.md) | Server-JH | CT-UART-* | - | HIL BD-ESP32 | **passed** | 0 of 10 |
 | [20261230-055638-CT-PROFILE-all](docs/tests/Server-JH/20261230-055638-CT-PROFILE-all.md) | Server-JH | CT-PROFILE-* | - | HIL BD-ESP32 | **passed** | 0 of 10 |
@@ -133,6 +134,5 @@ The versions before. Only the files of `mcp/configs` are kept, because the pipel
 | [20261229-081153-board-test](docs/tests/Server-JH/20261229-081153-board-test.md) | Server-JH | CT-UART-001 | - | MOCK | **passed** | 0 of 1 |
 | [20261229-003155-PL-hello](docs/tests/Server-JH/20261229-003155-PL-hello.md) | Server-JH | - | PL-hello | MOCK BD-Sim-1 | **passed** | 0 of 1 |
 | [20261229-003011-board-test](docs/tests/Server-JH/20261229-003011-board-test.md) | Server-JH | CT-UART-001 | - | MOCK | **passed** | 0 of 1 |
-| [20261229-002746-board-test](docs/tests/Server-JH/20261229-002746-board-test.md) | Server-JH | CT-UART-* | - | HIL ft2232 | **passed** | 0 of 1 |
 
-The latest 100 of 543 reports. All are in `docs/tests`.
+The latest 100 of 544 reports. All are in `docs/tests`.
