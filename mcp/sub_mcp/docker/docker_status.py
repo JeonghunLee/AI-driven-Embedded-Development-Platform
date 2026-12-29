@@ -42,10 +42,19 @@ class DockerBuild:
 
 
 @dataclass
+class DockerContainers:
+    running: int = 0  # all of them, also those that have nothing to do with this server
+    builds: int = 0  # of these, for a build of a run
+    others: list[str] = field(default_factory=list)  # the other running ones: name and image
+    stopped: int = 0  # they need only disk
+
+
+@dataclass
 class DockerStatus:
     runs: bool
     version: str = ""
     problem: str = ""
+    containers: DockerContainers = field(default_factory=DockerContainers)  # how many run now
     builds: list[DockerBuild] = field(default_factory=list)  # one at a time; the next one waits
     last_builds: list[str] = field(default_factory=list)  # how long, and how much they needed at most; from the Docker MCP
     disk: str = ""  # what the images need, and how much could be freed
@@ -86,6 +95,28 @@ def builds() -> list[DockerBuild]:
             if container in found:
                 found[container].cpu_percent, found[container].memory_mb = _number(cpu), megabytes(memory.partition(" / ")[0])
     return list(found.values())
+
+
+def containers() -> DockerContainers:
+    """Count the containers, also those that somebody else has started."""
+    found = DockerContainers()
+    done = docker_build.ask("container", "ls", "--all", "--format", f'{{{{.State}}}}\t{{{{.Label "{docker_build.RUN}"}}}}\t{{{{.Names}}}}, {{{{.Image}}}}')
+    for line in done.stdout.splitlines():
+        state, run, name = [*line.split("\t"), "", ""][:3]
+        if state != "running":
+            found.stopped += 1
+            continue
+        found.running += 1
+        if run:
+            found.builds += 1
+        else:
+            found.others.append(name)
+    return found
+
+
+def describe_containers(found: DockerContainers) -> str:
+    others = f" ({'; '.join(found.others)})" if found.others else ""
+    return f"{found.running} running: {found.builds} for builds, {len(found.others)} others{others}; {found.stopped} stopped"
 
 
 def _number(text: str) -> float:
@@ -160,7 +191,7 @@ def read_status() -> DockerStatus:
     ci_ids, _, wrong = load_ids()
     here = _images_here() if result.runs else {}
     if result.runs:
-        result.builds, result.disk, result.settings = builds(), disk(), settings()
+        result.containers, result.builds, result.disk, result.settings = containers(), builds(), disk(), settings()
     files = dockerfiles(place) if place else []
     for file in files:
         try:
@@ -197,8 +228,8 @@ def reported(answer: dict) -> DockerStatus | None:
         return None
     try:
         status = report["status"]
-        return DockerStatus(**status | {"builds": [DockerBuild(**entry) for entry in status["builds"]], "images": [DockerImage(**entry) for entry in status["images"]]})
-    except TypeError:  # another version, until the Main MCP is restarted
+        return DockerStatus(**status | {"containers": DockerContainers(**status["containers"]), "builds": [DockerBuild(**entry) for entry in status["builds"]], "images": [DockerImage(**entry) for entry in status["images"]]})
+    except (KeyError, TypeError):  # another version, until the Main MCP is restarted
         return None
 
 
@@ -220,6 +251,7 @@ def as_text(status: DockerStatus) -> str:
             lines += [f"  {entry.file:32} {entry.image}, {entry.state if status.runs else 'not known'}{size}"]
             lines += [f"  {'':32} projects: {', '.join(entry.projects) or 'none, only kept'}" + (f"; {', '.join(entry.ci_ids)}" if entry.ci_ids else "")]
         lines += [""]
+    lines += [f"Containers now: {describe_containers(status.containers)}", ""] if status.runs else []
     lines += ["Builds now", *([f"  {build.run_id}, {build.image}, for {build.running}, {describe_use(build)}" for build in status.builds] or ["  none"]), ""]
     lines += ["Last builds", *[f"  {text}" for text in status.last_builds], ""] if status.last_builds else []
     lines += ["Use and settings of Docker", f"  {'disk':16} {status.disk}", *[f"  {name:16} {value}" for name, value in status.settings.items()], ""] if status.runs else []

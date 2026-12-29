@@ -172,13 +172,14 @@ def read_docker(claims: list[Claim], times: dict[str, RunTime], answer: dict) ->
     if not place or not dockerfiles(place):
         return []
     if status := docker_status.reported(answer):  # every few seconds
-        problem, builds = docker_status.describe_problem(status), status.builds
+        problem, builds, count = docker_status.describe_problem(status), status.builds, status.containers
     else:
         problem = docker_status.describe_problem(docker_status.read_status()) if docker_status.state()[1] else ""
-        builds = [] if problem else docker_status.builds()
+        builds, count = ([], None) if problem else (docker_status.builds(), docker_status.containers())
     used_by = [f"RUN_ID {build.run_id}, {build.image}, for {build.running}, {docker_status.describe_use(build)}" for build in builds]
     line = [f"{claim.resource}{describe_run(claim)}, {times[claim.resource].describe()}" for claim in claims if claim.progress.endswith("waiting for Docker")]
     entry = McpStatus(DOCKER, "busy" if used_by else "error" if problem else "idle", used_by, problem, waiting=line)
+    entry.jobs += [f"containers: {docker_status.describe_containers(count)}"] if count and not problem else []
     return [_with_process(entry, [answer["docker"]] if answer.get("docker") else [])]
 
 

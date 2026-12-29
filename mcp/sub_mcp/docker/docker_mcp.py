@@ -17,7 +17,7 @@ from main_mcp.locks import MainClient
 from main_mcp.process_name import show_sub_mcp
 from main_mcp.request_queue import follow_log
 from sub_mcp.docker import docker_status
-from sub_mcp.docker.docker_status import DockerBuild, DockerStatus
+from sub_mcp.docker.docker_status import DockerBuild, DockerContainers, DockerStatus
 
 LOOK_SECONDS = 5  # at the builds
 CHECK_SECONDS = 60  # of the images, the disk, and the settings
@@ -50,7 +50,8 @@ class Watch:
             before, self.status, self._checked = self.status, docker_status.read_status(), now
             self._tell(before, self.status)
         else:
-            self.status.builds = docker_status.builds() if not problem else []
+            self.status.containers = DockerContainers() if problem else docker_status.containers()
+            self.status.builds = [] if problem else docker_status.builds()
         self._follow(self.status.builds, now)
         self.status.last_builds = list(self.last_builds)
         return self.status

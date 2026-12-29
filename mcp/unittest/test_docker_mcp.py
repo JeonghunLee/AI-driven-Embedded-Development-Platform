@@ -32,6 +32,7 @@ def docker(tmp_path, monkeypatch):
     answers = {
         "version": (0, "29.1.3\n"), "stats": (0, "abc\t780.5%\t1.5GiB / 16GiB\n"), "system": (0, "Images\t24GB\t3GB (12%)\n"), "info": (0, "8\t16000000000\t/data\toverlayfs\t[name=rootless]\n"),
         "ps": (0, "abc\t20260115-100000-PL-APP\tme/arm-build:1.1\t2 minutes ago\n"),
+        "container": (0, "running\t20260115-100000-PL-APP\tbuild, me/arm-build:1.1\nrunning\t\tdb, postgres:17\nexited\t\told, me/old:1.0\n"),
         "ls": (0, "me/arm-build:1.1\nme/arm-build:1.0\nme/old:1.0\n<none>:<none>\n"),
         "inspect": (0, f"me/arm-build:1.1\t{checksum}\t1230000000\nme/arm-build:1.0\tx\t5\nme/old:1.0\tx\t5\n"), "rm": (0, ""),
     }  # fmt: skip
@@ -50,6 +51,8 @@ def test_images_and_settings(docker, monkeypatch, capsys):
     dockers, answers, asked = docker
     status = docker_status.read_status()
     assert status.runs and status.version == "29.1.3" and status.builds == [docker_status.DockerBuild("20260115-100000-PL-APP", "me/arm-build:1.1", "2 minutes", 780.5, 1611)]
+    assert status.containers == docker_status.DockerContainers(2, 1, ["db, postgres:17"], 1)
+    assert "Containers now: 2 running: 1 for builds, 1 others (db, postgres:17); 1 stopped" in docker_status.as_text(status)
     old, new = status.images
     assert (new.version, new.kind, new.state, new.size_mb, new.projects, new.ci_ids) == ("1.1", "target", "ready", 1230, ["app"], ["CI-APP-001"])
     assert (old.version, old.state, old.projects) == ("1.0", docker_status.OTHER, [])
@@ -108,6 +111,7 @@ def test_reports_to_the_main_mcp(docker):
     report = {"docker": {"state": "running", "since": 0, "restarts": 0, "jobs": [], "time": docker_status.time.time(), "status": docker_mcp.asdict(watch.status)}}
     answers["version"] = (1, "")  # it is not asked again
     [entry] = mcp_status.read_docker([], {}, report)
+    assert entry.jobs == ["containers: 2 running: 1 for builds, 1 others (db, postgres:17); 1 stopped"]
     assert entry.status == "idle" and entry.process.startswith("running for") and docker_status.reported(report).last_builds == [text]
     report["docker"]["time"] -= 100
     assert docker_status.reported(report) is None and mcp_status.read_docker([], {}, report)[0].status == "error"

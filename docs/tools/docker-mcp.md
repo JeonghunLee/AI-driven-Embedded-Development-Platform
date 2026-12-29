@@ -54,7 +54,8 @@ flowchart LR
 |---|---|---|
 | **1** | **Dockerfiles, builds, versions** | `lnxdev-cli docker build`, `new`; a [version never changes](../toolchains.md#build-in-docker) |
 | **2** | **State and settings**, look and change | `get_docker_status`, `use_docker_image` |
-| **3** | **Use and speed** | Disk, processors and memory of a build, and how long the last ones took |
+| **3** | **How many containers run** | All, those for builds, and others by name, also of other people; and how many are stopped |
+| | **Use and speed** | Disk, processors and memory of a build, and how long the last ones took |
 | **4** | **Exchange an image** | `use_docker_image("hello", "target.arm.1.0")`, also back to an older version |
 | **5** | **Report to the Main MCP** | Every 5 seconds, as `Docker MCP` in `get_mcp_status` |
 
