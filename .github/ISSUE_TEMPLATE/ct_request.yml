@@ -84,6 +84,7 @@ body:
         - CT-DIGILENT-027
         - CT-DIGILENT-028
         - CT-DIGILENT-029
+        - CT-DIGILENT-030
         - CT-ESP32-001
         - CT-ESP32-002
         - CT-ESP32-003
@@ -212,7 +213,7 @@ body:
         | CT_ID | What it checks | mock | hil |
         | --- | --- | --- | --- |
         | CT-FTDI-* | 18 tests. Adapters with an FT2232H, FT4232H, or FT232H, such as an ESP-Prog: the chip, SPI, I2C, JTAG, GPIO, and UART | **Yes** | **Yes** |
-        | CT-DIGILENT-* | 29 tests. Analog Discovery 2: oscilloscope, logic analyzer, generators, and supplies | **Yes** | **Yes** |
+        | CT-DIGILENT-* | 30 tests. Analog Discovery 2: oscilloscope, logic analyzer, generators, and supplies | **Yes** | **Yes** |
         | CT-SALEAE-* | 3 tests. Saleae logic analyzer: digital and analog recording, and decoding | **Yes** | **Yes** |
         | CT-SNIFFER-* | 5 tests. Wi-Fi sniffer: frames, signal, and repeated frames of the target board, heard by an ESP32-S3 | **Yes** | **Yes** |
         | CT-FPGA-* | 1 test. FPGA: loading it through JTAG | **Yes** | Not yet |

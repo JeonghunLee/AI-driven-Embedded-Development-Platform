@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import math
 
+from ..supply import Supply, supply_for
 from ..waveform_math import Impedance, LogicCapture, ScopeCapture
 
 
@@ -139,8 +140,12 @@ class MockWaveFormsController:
         self._require_connection()
         return Impedance(1_000.0, 0.0)
 
-    def start_supply(self, voltage: float) -> None:
+    def supplies(self) -> list[Supply]:
         self._require_connection()
+        return [Supply("V+", 0.5, 5.0), Supply("V-", -5.0, -0.5, channel=1)]
+
+    def start_supply(self, voltage: float) -> None:
+        supply_for(voltage, self.supplies())
         self._supply = voltage
 
     def stop_outputs(self) -> None:

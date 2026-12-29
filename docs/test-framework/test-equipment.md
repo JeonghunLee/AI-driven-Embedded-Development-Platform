@@ -49,7 +49,7 @@ flowchart LR
 | Equipment | Measures or controls | Tests | `mock` | `hil` |
 |---|---|---|---|---|
 | **[FTDI](#ftdi)** | SPI, I2C, JTAG, GPIO, and UART with one adapter | `CT-FTDI-*` | **Yes** | **Yes** |
-| **[Digilent](#digilent)** | Oscilloscope, logic analyzer, generators, supplies | `CT-DIGILENT-*` | **Yes** | **Yes**: 15 of 29 passed on a real one; the other 14 need wires |
+| **[Digilent](#digilent)** | Oscilloscope, logic analyzer, generators, supplies | `CT-DIGILENT-*` | **Yes** | **Yes**: 16 of 30 passed on a real one; the other 14 need wires |
 | **[Saleae](#saleae)** | Logic analyzer: many signals for a long time, and their protocols | `CT-SALEAE-*` | **Yes** | **Yes**, not tried with a real one yet |
 | **[Power Supply](#power-supply)** | Switches a board, and measures its current | `CT-BENCH-001`, `003` | **Yes** | **Yes**, not tried with a real one yet |
 | **[Multimeter](#multimeter)** | One exact value | `CT-BENCH-005` | **Yes** | **Yes**, not tried with a real one yet |
@@ -227,9 +227,37 @@ The Analog Discovery 2: several instruments in one box. Its real tests need Adep
 
 | Start with | Tests | Needs | Tried with the real device |
 |---|---|---|---|
-| **1. Only measure** | `CT-DIGILENT-001`, `002`, `003`, `019`, `027`, `028` | Nothing: leave all inputs open | **Yes** |
+| **1. Only measure** | `CT-DIGILENT-001`, `002`, `003`, `019`, `027`, `028`, `030` | Nothing: leave all inputs open | **Yes** |
 | **2. Drive and read the same pin** | `CT-DIGILENT-004`, `012`, `020` to `026` | `allow_outputs = true`, and nothing connected to the DIO pins | **Yes** |
 | **3. With wires** | `CT-DIGILENT-005` to `011`, `013` to `018`, `029` | `allow_outputs = true`, and the wires below | No |
+
+### Power Supply of the Digilent
+
+**A Digilent can also supply a small board, and how much depends on the model.** So the server does not guess: `CT-DIGILENT-030` asks the connected device, and switches nothing on.
+
+| Model | Supplies that you can set | Highest current |
+|---|---|---|
+| **Analog Discovery 2** | `V+` 0.5 to 5 V, `V-` -0.5 to -5 V | 250 mW each when only USB feeds it; 700 mA or 2.1 W each with its own power adapter |
+| Analog Discovery 3 | The same | 800 mA or 2.4 W each with its own power adapter |
+| Analog Discovery Studio | The same, and fixed 3.3 V, 5 V, 12 V, and -12 V | 700 mA or 2.1 W each; fixed: 1 A for 3.3 V and 5 V, 0.2 A for 12 V and -12 V |
+| Analog Discovery Pro ADP5250 | 0 to 6 V, 0 to 25 V, and 0 to -25 V | 1 A for 6 V, 0.5 A for the others |
+| Analog Discovery Pro ADP3450, ADP3250 | Only the level of the digital pins, 1.2 to 3.3 V | 300 mA, measured by a reviewer |
+| Digital Discovery | Only the level of the digital pins (`VIO`), 1.2 to 3.3 V | 100 mA |
+
+!!! info "What of it is checked"
+    | Part | State |
+    |---|---|
+    | Voltages of the Analog Discovery 2 | **Read from the real device** on 2026-12-29 |
+    | Everything else in the table | From documents of Digilent, its sellers, and reviews. These models are not here |
+    | Which supplies the tests switch on | Only `V+` and `V-`, within the limits that the device tells. A model without them gets a clear error |
+
+!!! danger "250 mW are only 75 mA at 3.3 V"
+    This is enough for a sensor or a memory. An ESP32 needs up to about 500 mA for its radio: it would restart again and again. Use the power adapter of the Digilent, or a real [power supply](#power-supply).
+
+    Never connect `V+` to a board that already has its own supply, such as USB: the two would work against each other.
+
+!!! note "It does not switch a board on and off yet"
+    `power` of a board in `devices.toml`, and so `--power` in a pipeline, needs a [power supply with SCPI](#power-supply). The Digilent supplies only within its own tests, and switches off at their end.
 
 ### Wires
 
@@ -295,6 +323,7 @@ The Analog Discovery 2: several instruments in one box. Its real tests need Adep
 | `CT-DIGILENT-027` | Capture both open oscilloscope channels at four sample rates | - | **Yes** | **Yes** |
 | `CT-DIGILENT-028` | Compare the resolution of the 5 V and 50 V oscilloscope ranges | - | **Yes** | **Yes** |
 | `CT-DIGILENT-029` | Supply 3.3 V, switch eight pins, and check that the pins are right and the supply stays stable | `FIXTURE-032` | **Yes** | Needs wires: V+ to 2+, GND to 2- |
+| `CT-DIGILENT-030` | Ask the Digilent device which power supplies its model has, and their voltages, without switching one on | - | **Yes** | **Yes** |
 
 <!-- /tests:DIGILENT -->
 
