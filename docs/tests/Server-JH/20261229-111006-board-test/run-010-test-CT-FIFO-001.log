@@ -1,0 +1,8 @@
+CT-FIFO-001, mock: PASS after 0.001 s, ended 2026-12-29 11:10:25
+
+--- Steps of the test ---
+PASS No byte is lost
+
+--- Values ---
+bytes = 65536
+kib_per_second = 103043.2

@@ -1,8 +1,8 @@
 {
   "server": "Server-JH",
   "former_names": "",
-  "version": "v0.21.0 + 12 commits (4ac5fbb7)",
-  "updated": "2026-12-29 08:11",
+  "version": "v0.22.0 + 13 commits (375be98e)",
+  "updated": "2026-12-29 11:10",
   "system": [
     [
       "OS",
@@ -26,13 +26,13 @@
     ],
     [
       "Disk",
-      "1007 GiB, 899 GiB free"
+      "1007 GiB, 917 GiB free"
     ]
   ],
   "software": [
     [
       "Version of this software",
-      "v0.21.0 + 12 commits (4ac5fbb7)"
+      "v0.22.0 + 13 commits (375be98e)"
     ],
     [
       "Tests from GitHub issues",
@@ -287,6 +287,18 @@
       "Installed"
     ],
     [
+      "Profilers",
+      "nsys",
+      "-",
+      "Not installed"
+    ],
+    [
+      "Profilers",
+      "ncu",
+      "-",
+      "Not installed"
+    ],
+    [
       "Network",
       "ssh",
       "9.6p1",
@@ -319,7 +331,7 @@
     [
       "Signals",
       "gtkwave",
-      "3.3.116",
+      "-",
       "Installed"
     ],
     [
@@ -865,6 +877,12 @@
       "Off: it drives pins, and allow_outputs is false"
     ],
     [
+      "CT-DIGILENT-030",
+      "Ask the Digilent device which power supplies its model has, and their voltages, without switching one on",
+      "Yes",
+      "Yes"
+    ],
+    [
       "CT-ESP32-001",
       "Measure the free memory of the ESP32, and whether a test uses it up",
       "Yes",
@@ -909,6 +927,12 @@
     [
       "CT-ESP32-008",
       "One SPI controller of the ESP32 sends to another one through its pins, in both directions, at 0.1, 1, and 4 MHz",
+      "Yes",
+      "Yes"
+    ],
+    [
+      "CT-FIFO-001",
+      "Send 64 KiB through the parallel FIFO to an FPGA that sends them back, and measure the speed",
       "Yes",
       "Yes"
     ],
@@ -1033,6 +1057,18 @@
       "Not implemented yet"
     ],
     [
+      "CT-GPIO-001",
+      "Read the pins of the board 200 times without driving one: none may flicker",
+      "Yes",
+      "Yes"
+    ],
+    [
+      "CT-I2C-001",
+      "Find the chips on the I2C bus of the board, and ask each one 10 times",
+      "Yes",
+      "Yes"
+    ],
+    [
       "CT-JTAG-001",
       "Read the chip number of the target board 10 times through JTAG",
       "Yes",
@@ -1053,6 +1089,12 @@
     [
       "CT-JTAG-004",
       "Write patterns to free RAM of the target board and read them back",
+      "Yes",
+      "Yes"
+    ],
+    [
+      "CT-MDIO-001",
+      "Find the Ethernet PHY of the board through MDIO, read its number 10 times, and tell whether it has a link and how fast",
       "Yes",
       "Yes"
     ],
@@ -1175,6 +1217,12 @@
       "Program the FPGA soft core and measure its UART console",
       "Yes",
       "Not implemented yet"
+    ],
+    [
+      "CT-SPI-001",
+      "Read the number of a flash memory on the board through SPI, 10 times at 0.1, 1, and 10 MHz",
+      "Yes",
+      "Yes"
     ],
     [
       "CT-SYSTEM-001",
