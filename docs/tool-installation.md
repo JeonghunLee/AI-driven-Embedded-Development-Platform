@@ -32,7 +32,6 @@ flowchart LR
 !!! info "Terms"
     | Term | Meaning |
     |---|---|
-    | **Task** | An entry of the VS Code menu **Terminal → Run Task**. Each window shows only its own tasks: those of the server are in the window in which `~/workspace` of the server is open |
     | **Package** | A program that Ubuntu installs and updates itself |
     | **Repository** | A place where Ubuntu finds packages. KiCad has one of its own, because that of Ubuntu is too old |
     | **`.deb` file** | A package that you download as a file |
@@ -44,7 +43,19 @@ flowchart LR
 
 <br/>
 
-Run them in the VS Code window **on the server**, in which `~/workspace` is open:
+!!! tip "VS Code Tasks: how to start them"
+    A **task** is a command that you choose from a menu instead of typing it.
+
+    | Step | In VS Code |
+    |---|---|
+    | **1. Open the window on the server** | Press ++f1++, select **Remote-SSH: Connect to Host**, then `dev-server`, and open the folder `~/workspace` |
+    | **2. Open the list** | Menu **Terminal → Run Task** |
+    | **3. Select the task** | `Setup-1: Checklist`, or `Setup-2: Install Missing Tools` |
+    | **4. Answer in the terminal below** | The checklist asks nothing. The installation asks for numbers, and for your password on the server |
+
+    **A task is not in the list?** You are in the window of your PC: each window shows only its own tasks. All of them are in [VS Code Tasks](vs-code-tasks.md).
+
+Use the tasks in this order. The command in the last column does the same in a terminal of the server:
 
 | Order | Task | What it does | Terminal |
 |---|---|---|---|
