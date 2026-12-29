@@ -933,7 +933,8 @@ def run_test(
 ) -> TestResult:
     """Run one test or a group in the background, once or repeatedly. It builds and flashes nothing.
 
-    It locks the instruments that it uses itself. Continue with other work, and call get_test_result later.
+    It locks the instruments that it uses itself, and waits in the line while another job uses one. Different tests run at the
+    same time. Continue with other work, and call get_test_result later.
     For several steps one after another, such as build, flash, and test, use run_pipeline.
     """
     config = load_tests(test_id, fixture_mode)

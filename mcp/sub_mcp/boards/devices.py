@@ -23,7 +23,7 @@ from typing import Any
 from mcp.server.mcpserver.exceptions import ToolError
 
 from main_mcp.config import DeviceEntry, PipelineConfig, PipelineStep, bus_bytes, find_ci, has_connection, load_config, load_pipelines, load_projects, load_result_dir
-from main_mcp.locks import DeviceBusy, Holder, LockManager, main_client, when_free
+from main_mcp.locks import DeviceBusy, Holder, LockManager, hardware_of, main_client, when_free
 from main_mcp.main_mcp import STOPS
 from main_mcp.mcp_status import BUILD, DEBUG, NO_BOARD, PROFILING, device_mcp, is_board
 from main_mcp.sub_mcp import ask
@@ -702,14 +702,15 @@ def _other_devices(config: PipelineConfig) -> list[str]:
 
 
 def run_name(config: PipelineConfig) -> str:
-    """Return the name of a run at the Main MCP. The slash keeps it apart from the devices."""
-    return f"{config.kind}/{config.name} in {config.directory}"
+    """Return the name of a run at the Main MCP. The slash keeps it apart from the devices. Different tests have different names, so they run at the same time."""
+    test = f", {config.variables.get('TEST_ID', '')} {config.variables.get('FIXTURE_MODE', '')}" if config.kind == "test" else ""
+    return f"{config.kind}/{config.name} in {config.directory}{test}"
 
 
 def resources_of(config: PipelineConfig) -> set[str]:
     """Return everything that a run has to get from the Main MCP before it starts."""
     names = [*([config.device] if config.device else []), *_other_devices(config)]
-    return {run_name(config), *projects_of(config), *names, *(other for name in names for other in find_device(name).equipments)}
+    return {run_name(config), *projects_of(config), *names, *(other for name in names for other in hardware_of(name))}
 
 
 def used_mcps(config: PipelineConfig) -> list[str]:

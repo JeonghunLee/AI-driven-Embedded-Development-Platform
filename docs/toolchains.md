@@ -194,6 +194,25 @@ Install Docker and register an image: [Docker Images](github-docker-setup.md#doc
 ??? question "Why not one image for each project?"
     Each image takes space, and time for its download. Projects that share one download it once. Tools for a board and tools for the server stay apart, so that no build downloads the other half.
 
+### Host Tools in Docker
+
+**KiCad, ngspice, and Gerbv run in Docker too**, in the image `host-build`:
+
+```bash
+lnxdev-cli install host-tools
+```
+
+| Question | Answer |
+|---|---|
+| What changes for you? | Nothing: `kicad-cli`, `ngspice`, and `gerbv` have the same names, for you, the tests, and the pipelines |
+| How fast? | **0.1 seconds** for each start, because one container always stays |
+| And when Docker does not run? | The programs of Ubuntu are used, if they are installed. That is an option |
+| Does it need a lock? | No, it uses no device. Any number of them can run at once |
+| What does the container see? | Only `~/workspace` and `/tmp`, and it has no network |
+
+??? question "Why does Icarus Verilog stay on the server?"
+    Its simulations load Python of the server, and get a limit for the size of their waveform. A container would be outside this limit.
+
 !!! note "Still on the server"
     Only four small programs for flash, GDB, and QEMU: `lnxdev-cli install esp-idf`, [0.3 GB in 20 seconds](tools/esp32.md#tools). ESP-IDF itself stays in the image.
 

@@ -721,6 +721,8 @@ def _print_status() -> int:
         print(f"  {entry.status:<9} {entry.name}{same}" + (f": {entry.error}" if entry.error else ""))
         for user in entry.used_by:
             print(f"            used by {user}")
+        for place in entry.usb:
+            print(f"            usb {place}")
         if entry.containers:
             print(f"            containers: {entry.containers}")
         for job in entry.jobs:

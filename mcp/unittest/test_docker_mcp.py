@@ -1,6 +1,7 @@
 """The Docker MCP: what is here, who builds, and whether the settings fit to the state of Docker."""
 
 import subprocess
+from pathlib import Path
 
 import pytest
 from mcp.server.mcpserver.exceptions import ToolError
@@ -11,7 +12,7 @@ from pipeline_runner import docker_build
 from sub_mcp.docker import docker_cli, docker_mcp, docker_status
 
 FILE = "# image: me/{0}-build:{1}\n# projects: {2}\nFROM scratch\n"
-BUILDS = "abc\trunning\t20260115-100000-PL-APP\tme/arm-build:1.1\t2 minutes ago\tlnxdev-1\n"
+BUILDS = "abc\trunning\t20260115-100000-PL-APP\t\tme/arm-build:1.1\t2 minutes ago\tlnxdev-1\n"
 
 
 @pytest.fixture
@@ -32,7 +33,7 @@ def docker(tmp_path, monkeypatch):
     checksum = docker_build.checksum_of(dockers / "Dockerfile.target.arm.1.1")
     answers = {
         "version": (0, "29.1.3\n"), "stats": (0, "abc\t780.5%\t1.5GiB / 16GiB\n"), "system": (0, "Images\t24GB\t3GB (12%)\n"), "info": (0, "8\t16000000000\t/data\toverlayfs\t[name=rootless]\n"),
-        "container": (0, BUILDS + "def\trunning\t\tpostgres:17\t3 days ago\tdb\nghi\texited\t\tme/old:1.0\t3 days ago\told\n"),
+        "container": (0, BUILDS + "def\trunning\t\t\tpostgres:17\t3 days ago\tdb\nghi\texited\t\t\tme/old:1.0\t3 days ago\told\n"),
         "ls": (0, "me/arm-build:1.1\nme/arm-build:1.0\nme/old:1.0\n<none>:<none>\n"),
         "inspect": (0, f"me/arm-build:1.1\t{checksum}\t1230000000\nme/arm-build:1.0\tx\t5\nme/old:1.0\tx\t5\n"), "rm": (0, ""),
     }  # fmt: skip
@@ -51,8 +52,8 @@ def test_images_and_settings(docker, monkeypatch, capsys):
     dockers, answers, asked = docker
     status = docker_status.read_status()
     assert status.runs and status.version == "29.1.3" and status.builds == [docker_status.DockerBuild("20260115-100000-PL-APP", "me/arm-build:1.1", "2 minutes", 780.5, 1611)]
-    assert status.containers == docker_status.DockerContainers(2, 1, ["db, postgres:17"], 1)
-    assert "Containers now: 2 running: 1 for builds, 1 others (db, postgres:17); 1 stopped" in docker_status.as_text(status)
+    assert status.containers == docker_status.DockerContainers(2, 1, 0, ["db, postgres:17"], 1)
+    assert "Containers now: 2 running: 1 for builds, 0 for host tools, 1 others (db, postgres:17); 1 stopped" in docker_status.as_text(status)
     old, new = status.images
     assert (new.version, new.kind, new.state, new.size_mb, new.projects, new.ci_ids) == ("1.1", "target", "ready", 1230, ["app"], ["CI-APP-001"])
     assert (old.version, old.state, old.projects) == ("1.0", docker_status.OTHER, [])
@@ -67,6 +68,44 @@ def test_images_and_settings(docker, monkeypatch, capsys):
     assert docker_cli.main() == 0 and [arguments[2] for arguments in asked if arguments[:2] == ("image", "rm")] == ["me/arm-build:1.0", "me/old:1.0"]
     monkeypatch.setattr("sys.argv", ["lnxdev-cli docker"])
     assert docker_cli.main() == 1 and "projects: app; CI-APP-001" in capsys.readouterr().out
+
+
+def test_the_image_of_the_host_tools_is_needed(docker, monkeypatch, tmp_path):
+    dockers, answers, _ = docker
+    (dockers / "Dockerfile.host.tools.1.0").write_text(FILE.format("old", "1.0", ""))
+    (tmp_path / "tools").mkdir()
+    (tmp_path / "tools/gerbv").symlink_to("host-tool")
+    monkeypatch.setattr(docker_status, "load_tools_dir", lambda: tmp_path / "tools")
+    answers["container"] = (0, "abc\trunning\t\ttools\tme/old-build:1.0\t2 days ago\tlnxdev-host-tools-1.0\n")
+    answers["ls"] = (0, "me/old-build:1.0\n")
+    answers["inspect"] = (0, "me/old-build:1.0\tx\t5\n")
+    status = docker_status.read_status()
+    assert status.containers == docker_status.DockerContainers(1, 0, 1) and status.not_needed == []
+    assert "programs: gerbv" in docker_status.as_text(status)
+
+
+def test_a_host_tool_without_docker_is_the_installed_one(tmp_path):
+    """And in Docker, it gets its arguments and folder unchanged."""
+    script = (Path(__file__).parents[2] / "scripts/setup_host_tools.sh").read_text(encoding="utf-8")
+    tools, bin_, work = tmp_path / "w/mcp/tools", tmp_path / "bin", tmp_path / "w/result"
+    for folder in (tools, bin_, work, tmp_path / "w/target_dockers"):
+        folder.mkdir(parents=True)
+    for version in ("1.9", "1.10"):
+        (tmp_path / f"w/target_dockers/Dockerfile.host.tools.{version}").write_text(f"# image: me/host-build:{version}\n")
+    (tools / "host-tool").write_text(script.partition("<<'TOOL'\n")[2].partition("TOOL\n")[0])
+    (tools / "gerbv").symlink_to("host-tool")
+    (bin_ / "gerbv").write_text('#!/bin/sh\nprintf "installed:"; printf "[%s]" "$@"\n')
+    (bin_ / "docker").write_text('#!/bin/sh\n[ "$1" = exec ] || { echo "$DOCKER"; [ "$DOCKER" = true ]; exit; }\nprintf "[%s]" "$@"\n')
+    for file in (tools / "host-tool", bin_ / "gerbv", bin_ / "docker"):
+        file.chmod(0o755)
+
+    def start(state, folder=work):
+        variables = {"PATH": f"{tools}:{bin_}:/usr/bin:/bin", "DOCKER": state, "KICAD_CONFIG_HOME": "/a b"}
+        return subprocess.run([tools / "gerbv", "-x", "a b"], cwd=folder, env=variables, capture_output=True, text=True).stdout
+
+    assert start("false") == "installed:[-x][a b]"
+    assert start("true", Path("/usr")) == "installed:[-x][a b]"  # not in the container
+    assert start("true") == f"[exec][--interactive][--env][KICAD_CONFIG_HOME][--workdir][{work}][lnxdev-host-tools-1.10][timeout][--kill-after][5][3600][gerbv][-x][a b]"
 
 
 def test_docker_does_not_run(docker, monkeypatch, tmp_path):
@@ -111,7 +150,7 @@ def test_reports_to_the_main_mcp(docker):
     report = {"docker": {"state": "running", "since": 0, "restarts": 0, "jobs": [], "time": docker_status.time.time(), "status": docker_mcp.asdict(watch.status)}}
     answers["version"] = (1, "")  # it is not asked again
     [entry] = mcp_status.read_docker([], {}, report)
-    assert entry.containers == "0 running: 0 for builds, 0 others; 0 stopped"
+    assert entry.containers == "0 running: 0 for builds, 0 for host tools, 0 others; 0 stopped"
     assert entry.status == "idle" and entry.process.startswith("running for") and docker_status.reported(report).last_builds == [text]
     report["docker"]["time"] -= 100
     assert docker_status.reported(report) is None and mcp_status.read_docker([], {}, report)[0].status == "error"

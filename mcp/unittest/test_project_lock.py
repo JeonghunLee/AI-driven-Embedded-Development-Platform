@@ -230,6 +230,30 @@ def test_a_program_that_nobody_has_registered(connect, tmp_path, monkeypatch):
     assert status.status == "busy" and "started without the Main MCP" in status.used_by[0]
 
 
+def test_two_names_of_the_same_usb_device_are_one(monkeypatch, tmp_path):
+    """The Main MCP knows it from the USB, although the settings do not say it. Another USB device is free."""
+    for place, number in (("1-3", "6001"), ("1-4", "6014")):
+        (tmp_path / "usb" / place).mkdir(parents=True)
+        for file, text in (("idVendor", "0403"), ("idProduct", number)):
+            (tmp_path / "usb" / place / file).write_text(text)
+    monkeypatch.setattr(usb, "SYSFS", tmp_path / "usb")
+    monkeypatch.setattr(usb, "_ports", lambda device: [str(tmp_path / f"tty-{device.name}")])
+    names = {"uart": "tty-1-3", "same": "tty-1-3", "other": "tty-1-4"}
+    with (tmp_path / "devices.toml").open("a") as file:
+        file.write("".join(f'\n[devices.{name}]\nserial = "{tmp_path / port}"\n' for name, port in names.items()))
+    monkeypatch.setenv("LNXDEV_MCP_CONFIG", str(tmp_path / "devices.toml"))
+    first, second = object(), object()
+    locks = LockManager(lambda _: None)
+    locks.acquire("uart", "test", "CT-A-001", 60, first)
+    locks.acquire("other", "test", "CT-B-001", 60, second)
+    with pytest.raises(DeviceBusy, match="CT-A-001"):
+        locks.acquire("same", "test", "CT-C-001", 60, second)
+    [status] = [entry for entry in read_mcp_status() if entry.name == "Target Board MCP uart"]
+    assert status.usb == ["1-3, 0403:6001, tty-1-3"]
+    locks.release_job("uart", first)
+    locks.release_job("other", second)
+
+
 def cli_status():
     return next(entry for entry in read_mcp_status() if entry.name == "CLI MCP")
 

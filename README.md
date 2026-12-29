@@ -252,6 +252,7 @@ AI agents never connect to a Sub MCP directly.
 | Field | Content |
 | :--- | :--- |
 | Status | `idle`, `pipeline` (a pipeline uses it), `busy` (an agent, a test with `hil`, or a single job uses it), or `error` (a tool or a cable is missing) |
+| **USB** | Where the board or the instrument is connected, and its serial ports, such as `1-3, 10c4:ea60, ttyUSB2` |
 | Used by | The agent and its purpose, or the pipeline with the run and the step |
 | **Waiting** | The jobs in the waiting line, the next one first |
 | **Process**, **jobs** | Is its process alive, and which single job runs |

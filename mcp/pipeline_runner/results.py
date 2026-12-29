@@ -179,7 +179,10 @@ class ResultFolder:
     def add_run(self, started: tuple[datetime, float] | None = None) -> Path:
         """Return the start of all files of the next repetition: <RUN_ID>/run-001. See run_file. started: it began earlier, at this time."""
         self.reserve()
-        self._begin = started or (datetime.now().astimezone(), time.monotonic())
+        now = time.monotonic()
+        if self._started and not started:  # counted from the first run: a clock that is set meanwhile must not mix up their order
+            started = self._first[0] + timedelta(seconds=now - self._first[1]), now
+        self._begin = started or (datetime.now().astimezone(), now)
         if not self._started:
             self._first = self._begin
         self._started += 1

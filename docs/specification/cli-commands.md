@@ -165,6 +165,7 @@ Without options, it shows the entries for connected devices and changes nothing.
 | `esp-idf` | `esptool`, QEMU, GDB, and OpenOCD for the ESP32. **Without Docker** also ESP-IDF with its compilers | **0.3 GB**, without Docker 6 GB |
 | `esp-idf-full` | The same with ESP-IDF and its compilers, **an option** to build also when Docker does not run | 6 GB |
 | `docker` | [Docker](../github-docker-setup.md#docker-images) of this account, to build a project in a container. Only its packages of Ubuntu need `sudo` | 0.3 GB, and the images |
+| `host-tools` | [KiCad, ngspice, and Gerbv in Docker](../toolchains.md#host-tools-in-docker), instead of their packages of Ubuntu | 0.7 GB, the image |
 | `wifi-sniffer` | Source of the firmware for an ESP32-S3 that listens to the Wi-Fi of a board. It is not written to a board | 20 MB |
 | `linux-board` | Small Linux for the [virtual ARM64 board](../tools/virtual-board.md) `BD-Sim-Linux` | 15 MB |
 | `copper` | FastHenry, FastCap, and the impedance of tracks | 0.2 GB |

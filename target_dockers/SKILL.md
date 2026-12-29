@@ -25,7 +25,7 @@ description: "How to build a project in Docker: the Dockerfile in target_dockers
 | Kind | For | File |
 |---|---|---|
 | **Target** | Firmware and programs that run on a board | `Dockerfile.target.esp32.6.1.1`, `Dockerfile.target.arm.1.0` |
-| **Server** | Work without a board: C and C++ for the server, FPGA logic, PCB | `Dockerfile.host.tools.1.0` |
+| **Server** | Work without a board: C and C++ for the server, FPGA logic, PCB. `lnxdev-cli install host-tools` lets KiCad, ngspice, and Gerbv run in it | `Dockerfile.host.tools.1.0` |
 
 **The file is always `Dockerfile.target.<name>.<version>` or `Dockerfile.host.<name>.<version>`**, with the version of its image. Never a project in the name.
 

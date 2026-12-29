@@ -119,7 +119,7 @@ All tools, sorted by MCP:
 | Target Board MCP | `read_uart_log` | UART output since the last flash or reset, or since a serial port was locked | Yes |
 | Target Board MCP | `write_uart` | Send text over the UART | Yes |
 | Target Board MCP | `get_test_list` | The [board tests](../pytest-framework.md) with their modes, and your own groups | No |
-| Target Board MCP | `run_test` | Run one test or a group in the background, once or repeatedly | No, it locks the instruments itself |
+| Target Board MCP | `run_test` | Run one test or a group in the background, once or repeatedly; different tests at the same time | No, it locks the instruments itself, and waits for them |
 | Target Board MCP | `get_test_result` | Failed runs, failure rate, and the first errors | No |
 | Target Board MCP | `stop_test` | Stop the tests of `run_test` | No |
 | Debug MCP | `read_register` | A core register, peripheral register, or memory word | Yes |

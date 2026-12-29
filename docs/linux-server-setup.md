@@ -293,7 +293,7 @@ mv ~/workspace ~/workspace_before   # on the server, while no test is running; t
 | 1 | `Host Setup-2: Install on Server`, through SSH | `lnxdev-cli status` |
 | 2 | Settings and tokens, see the table below | `lnxdev-cli config --check` |
 | 3 | `Remote Setup-2: Install Missing Tools` | The same list, without `MISSING` |
-| 4 | [Docker](toolchains.md#build-in-docker) needs nothing: the images are still there, or come with the first build | `docker images` |
+| 4 | [Docker](toolchains.md#build-in-docker): the images are still there, or come with the first build. Only `lnxdev-cli install host-tools` again, for the new folder | `lnxdev-cli docker` |
 | 5 | Tests, first one that builds: `PL-ESP32-Full` before `PL-ESP32-Crash` and `PL-ESP32-Profile`, which need its firmware | [Pipeline Results](tests/pipeline-results.md) |
 
 !!! warning "Reload VS Code Remote (Linux server)"

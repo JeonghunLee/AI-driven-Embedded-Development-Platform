@@ -95,7 +95,7 @@ What happens then depends on who asks:
 | Request | What happens |
 |---|---|
 | **GitHub Issue** | A [waiting message](github-issue-driven-workflow.md#the-server-is-busy) in the issue tells what it waits for. It starts by itself later |
-| **AI Agent** | `lock_device`, `run_pipeline`, and `build_project` end at once and name the user. `delegate_work` waits in line, for the board, the project, and the instruments |
+| **AI Agent** | `lock_device`, `run_pipeline`, and `build_project` end at once and name the user. `delegate_work` and `run_test` wait in line, for the board, the project, and the instruments |
 | **Command** | It ends at once and names the user. With `--wait 600` it waits, behind all agents and issues |
 
 What a second job does while the first one runs:
@@ -105,7 +105,29 @@ What a second job does while the first one runs:
 | The same pipeline again | Refused, or waits with `--wait` |
 | Another pipeline, same board | Refused, or waits with `--wait` |
 | Another board, but it builds in the same project | Refused, or waits with `--wait` |
-| Another board and another project | Both run at the same time |
+| Another board and another project | **Both run at the same time** |
+
+**Only the same thing waits.** Tests and tools that share nothing always run at the same time:
+
+| Jobs | At the same time? |
+|---|---|
+| Two boards, each with its own UART and JTAG, and a Digilent device | **Yes**, all three |
+| Tests with `mock`, also while a board is used for `hil` | **Yes**: a mock uses no device |
+| Checks of a circuit board or of an FPGA (`DV-*`), [KiCad and ngspice](../toolchains.md#host-tools-in-docker) | **Yes** |
+| The same test twice | No, one after another |
+| UART and JTAG of **the same** board | No: JTAG stops the processor, so the UART would be silent and a good board would fail |
+| Two builds in Docker | No, [one after another](../toolchains.md#build-in-docker): each uses all processors |
+
+!!! info "How does the Main MCP know that it is the same thing?"
+    From three sources, before a job starts:
+
+    | Source | Example |
+    |---|---|
+    | **The USB itself** | Two names lead to the port `1-3`, so they are one device, also when the settings do not say it |
+    | `equipments` in the settings | `BD-ESP32` is connected through `ft2232`, so both are taken together |
+    | **Programs that have it open** | `openocd` or `minicom` in a terminal, without the Main MCP: the device is `busy` |
+
+    `lnxdev-cli status` shows the place on the USB for each board and instrument: `usb 1-3, 10c4:ea60, ttyUSB2`.
 
 #### Commands Come Last
 

@@ -26,6 +26,7 @@ from typing import Literal, Protocol
 from mcp.server.mcpserver.exceptions import ToolError
 
 from main_mcp.config import FIXTURE_MODES, PAUSES, TEST_ID, CiId, Environment, PipelineConfig, PipelineStep, check_flash, find_cd, find_ci, parse_script_step, sec_pause_in_run, tests_folder
+from main_mcp.locks import DeviceBusy
 from pipeline_runner import build_environment, docker_build
 from pipeline_runner.builds import Builds
 from pipeline_runner.result_folders import STEP_FILE, run_file, run_files
@@ -942,8 +943,10 @@ class PipelineRuns:
             for run in self._runs.values():
                 if run.done:
                     continue
-                if (run.config.name, run.config.directory) == (config.name, config.directory):
-                    raise ToolError(f"{_kind(config)} {config.name} is still running in {config.directory}.")
+                same_test = config.kind != "test" or run.config.variables == config.variables
+                if (run.config.name, run.config.directory) == (config.name, config.directory) and same_test:
+                    text = f"{_kind(config)} {config.variables.get('TEST_ID', config.name)} is still running in {config.directory}."
+                    raise DeviceBusy(text) if config.kind == "test" else ToolError(text)  # a test waits for its turn
                 if config.device and run.config.device == config.device:
                     raise ToolError(f"{_kind(run.config)} {run.config.name} is still using {config.device}.")
             run = Run(config, self._actions, results, same_build)

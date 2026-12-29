@@ -30,6 +30,20 @@ def _usb_devices(entry: DeviceEntry) -> list[Path]:
     return found
 
 
+def usb_places(entry: DeviceEntry) -> list[str]:
+    """Return where a board or an instrument is connected, such as "usb/1-3". Two names with the same place are the same hardware."""
+    return sorted(f"usb/{device.name}" for device in _usb_devices(entry))
+
+
+def describe_usb(entry: DeviceEntry) -> list[str]:
+    """Return for example "1-3, 10c4:ea60, ttyUSB2", without a serial number."""
+    found = []
+    for device in sorted(_usb_devices(entry)):
+        ports = [Path(port).resolve().name for port in usb._ports(device)]
+        found.append(", ".join([device.name, f"{usb._read(device / 'idVendor')}:{usb._read(device / 'idProduct')}", *ports]))
+    return found
+
+
 def _files(entry: DeviceEntry) -> set[str]:
     """Return the files through which programs use a device: its serial port, and the USB device for programs such as OpenOCD."""
     files = {str(Path(port).resolve()) for port in (entry.serial, entry.scpi) if port and port.startswith("/")}

@@ -25,6 +25,7 @@ These come from Ubuntu with `sudo apt install <package>`. All packages of the se
 
 | Command | Makes | For | Size |
 | :--- | :--- | :--- | ---: |
+| `lnxdev-cli install host-tools` | `host-tool`, `kicad-cli`, `ngspice`, `gerbv` | KiCad, ngspice, and Gerbv in Docker, or the installed ones when it does not run | 0.7 GB, the image |
 | `lnxdev-cli install copper` | `fasthenry`, `fastcap`, `cubegen`, `pcb-calculation/`, `pcb-python` | Resistance, inductance, capacitance, and impedance of tracks | 230 MB |
 | `lnxdev-cli install libraries` | `kicad-libraries/` | Symbols and footprints of KiCad | 400 MB |
 | `lnxdev-cli install gnuradio` | `gnuradio/`, `gnuradio-python` | Frequencies of a signal | 2.4 GB |

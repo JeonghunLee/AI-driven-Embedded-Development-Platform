@@ -20,6 +20,7 @@ from pipeline_runner.results import TimeEstimate, estimate_end
 from sub_mcp.boards.qemu import find_qemu
 from sub_mcp.debug.esp32 import find_tool
 from sub_mcp.debug.openocd import openocd_command
+from sub_mcp.equipment.port_users import describe_usb
 from sub_mcp.equipment.usb import adapter_of, digilent_error, usb_error
 from sub_mcp.local_llm.local_llm import list_models, loaded_models
 from sub_mcp.local_llm.work_queue import Queue
@@ -52,6 +53,7 @@ class McpStatus:
     waiting: list[str] = field(default_factory=list)  # the jobs that wait for it, the next one first
     process: str = NOT_STARTED  # is it alive: "running for 3 min", also how often it was started again, or "no sign of life for 8 s"
     jobs: list[str] = field(default_factory=list)  # the single jobs that it does now, such as "gdb, running for 3 s"
+    usb: list[str] = field(default_factory=list)  # where it is on the USB, such as "1-3, 10c4:ea60, ttyUSB2"
     containers: str = ""  # only of the Docker MCP: how many run now, for builds and for others
     events: list[str] = field(default_factory=list)  # what the Monitor MCP has noticed in the last 24 hours, the latest one last
 
@@ -67,6 +69,7 @@ def run_estimate(claim: Claim) -> TimeEstimate | None:
     name, found, directory = rest.partition(" in ")
     if not found or kind not in RUNS:
         return None
+    directory = directory.rpartition(", ")[0] if kind == "test" else directory  # behind it: which test, and mock or hil
     device = None if claim.purpose == NO_BOARD else claim.purpose
     return estimate_end(load_result_dir(), name, directory, device, claim.since)
 
@@ -352,6 +355,9 @@ def read_mcp_status() -> list[McpStatus]:
         error = errors.get(mcp, "")
         status = "busy" if holders else "error" if error else "idle"
         result.append(_with_process(McpStatus(mcp, status, holders, error, shared.get(devices.get(mcp), []), line), states.get(mcp, [])))
+    for entry in result:
+        if entry.name in devices:
+            entry.usb = describe_usb(entries[devices[entry.name]])
     result += read_projects(claims, waiting, times)
     result += read_docker(claims, times, answer)
     result.append(read_commands(claims, waiting, times))

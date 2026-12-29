@@ -56,6 +56,8 @@ def test_get_system_info_over_stdio():
         "get_kernel_state": True,
         "build_project": False,
         "get_build_status": True,
+        "get_docker_status": True,
+        "use_docker_image": False,
         "get_local_llm": True,
         "ask_local_llm": False,
         "get_local_llm_result": True,

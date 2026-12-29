@@ -201,6 +201,7 @@ They are only in the repository, in `scripts/`.
 | `setup_linux_board.py` | Run by `lnxdev-cli install linux-board`: makes the small Linux of the virtual ARM64 board |
 | `setup_esp_idf.sh` | Run by `lnxdev-cli install esp-idf`: installs esptool, QEMU, GDB, and OpenOCD for the ESP32, and without Docker also ESP-IDF |
 | `setup_docker.sh` | Run by `lnxdev-cli install docker`: starts Docker for this account, without the rights of root |
+| `setup_host_tools.sh` | Run by `lnxdev-cli install host-tools`: KiCad, ngspice, and Gerbv run in Docker |
 | `setup_pcb_tools.sh` | Run by `lnxdev-cli install`: installs FastHenry, FastCap, the symbols of KiCad, a reference board of TI, GNU Radio, openEMS, and Xyce, without `sudo` |
 | `setup_wifi_sniffer.sh` | Run by `lnxdev-cli install wifi-sniffer`: gets the source of the firmware for the Wi-Fi sniffer |
 | `copy_ssh_key.sh`, `copy_ssh_key.ps1` for Windows, `setup_github_ssh.sh` | Login on the server, and from the server to GitHub, without a password |

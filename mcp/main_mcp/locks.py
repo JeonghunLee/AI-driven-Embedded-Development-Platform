@@ -238,8 +238,7 @@ class MainClient:
 
     @staticmethod
     def _entry(resource: str, holder: Holder, mcps: Iterable[str]) -> dict:
-        device = load_config().devices.get(resource)
-        return {"resource": resource, **asdict(holder), "mcps": list(mcps), "equipments": device.equipments if device else [], "command": _command}
+        return {"resource": resource, **asdict(holder), "mcps": list(mcps), "equipments": hardware_of(resource), "command": _command}
 
     def wait(self, resource: str, holder: Holder) -> None:
         """Take a place in the line for something that another job of this process uses."""
@@ -317,6 +316,18 @@ def main_client() -> MainClient:
         if path not in _clients:
             _clients[path] = MainClient(path)
         return _clients[path]
+
+
+def hardware_of(name: str) -> list[str]:
+    """Return everything that is used together with a device: the instruments in its settings, and where it is on the USB.
+
+    So the Main MCP also knows two names as the same hardware when the settings do not say it.
+    """
+    from sub_mcp.equipment import port_users  # only for a device
+
+    if not (device := load_config().devices.get(name)):
+        return []
+    return [*device.equipments, *port_users.usb_places(device)]
 
 
 def unregistered_user(name: str) -> str:
