@@ -13,6 +13,8 @@ body:
 
         The checks read the files of the design in this repository. For a test of a **real board**, use the CT Request.
 
+        **If it cannot start at once,** the server says why, here in the issue. **Waiting:** a channel, such as the UART of the board, is in use; with the `RUN_ID` that has it, and when this request probably starts. **Error:** a cable or a compiler is missing. More: [The Server Is Busy](https://jeonghunlee.github.io/AI-driven-Embedded-Development-Platform/tools/github-issue-driven-workflow.html#the-server-is-busy).
+
         **Title:** leave it, or add a few words. It becomes short, for example `[HW-REQUEST] BD-Filter, HW-PCB-FILTER-001: new layout`. Your other choices become labels.
 
   # Add the name of each new server here: "server" in [db_branch] of its server.toml.
@@ -20,7 +22,7 @@ body:
     id: server
     attributes:
       label: Server
-      description: The development server that does it. Only this one has its boards and instruments, so choose it for a real board. See the [list of servers](https://jeonghunlee.github.io/AI-driven-Embedded-Development-Platform/tests/all-servers.html).
+      description: The development server that does it. A design needs no board, only the tools, such as KiCad. See the [list of servers](https://jeonghunlee.github.io/AI-driven-Embedded-Development-Platform/tests/all-servers.html).
       options:
         - Any server
         - Server-JH

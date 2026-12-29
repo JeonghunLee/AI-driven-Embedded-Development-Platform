@@ -11,6 +11,8 @@ body:
 
         **An issue of the owner of this repository starts by itself.** All others wait until a maintainer has read them and adds the label `test:start`. Then the server runs the pipeline and answers here, with a link to the **MkDocs Result**.
 
+        **If it cannot start at once,** the server says why, here in the issue. **Waiting:** a channel, such as the UART of the board, is in use; with the `RUN_ID` that has it, and when this request probably starts. **Error:** a cable or a compiler is missing. More: [The Server Is Busy](https://jeonghunlee.github.io/AI-driven-Embedded-Development-Platform/tools/github-issue-driven-workflow.html#the-server-is-busy).
+
         **Title:** leave it, or add a few words. It becomes short, for example `[PL-REQUEST] PL-hello: after the new compiler`. Your other choices become labels.
 
   # Add the name of each new server here: "server" in [db_branch] of its server.toml.
@@ -126,6 +128,7 @@ body:
     id: request_ref
     attributes:
       label: Branch / Tag / Commit
+      description: Only information for the maintainer. The server uses the source that it has, so this does not change what is built or tested.
       value: main
     validations:
       required: true

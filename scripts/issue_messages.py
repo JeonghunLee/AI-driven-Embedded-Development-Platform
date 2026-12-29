@@ -23,7 +23,7 @@ STARTS = """# Received: this request starts by itself
 | Item | Value |
 |---|---|
 | **State** | Waiting for the server, which looks for requests every 10 minutes |
-| Next message | The result. If a board is in use, first a waiting message with the reason |
+| Next message | The result. If a channel is in use, first a waiting message with the reason and the predicted start. If a cable or a compiler is missing, an error with its name |
 | If the server is off | A message here after about 30 to 60 minutes. The request is not lost |
 """
 WAITS = """# Received: waiting for a maintainer
