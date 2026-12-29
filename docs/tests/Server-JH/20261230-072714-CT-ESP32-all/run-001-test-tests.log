@@ -1,0 +1,35 @@
+........                                                                 [100%]
+PASS CT-ESP32-001 MOCK
+  free_bytes 280000
+  lowest_bytes 270000
+  largest_bytes 110000
+  stack_bytes 4000
+  lost_bytes 0
+PASS CT-ESP32-002 MOCK
+  networks 3
+  strongest_dbm -50
+PASS CT-ESP32-003 MOCK
+  reset_reason 4
+  functions crash_here < run_test
+PASS CT-ESP32-004 MOCK
+  reset_reason 5
+  functions hang_here < run_test
+PASS CT-ESP32-005 MOCK
+  main_percent 0.1
+  echo_percent 0.2
+  work_percent 25.0
+  IDLE0_percent 99.0
+  IDLE1_percent 74.8
+PASS CT-ESP32-006 MOCK
+PASS CT-ESP32-007 MOCK
+  frequency_hz 1000
+  high_percent 25.0
+PASS CT-ESP32-008 MOCK
+  transfers 60
+  wrong_out_100k 0
+  wrong_in_100k 0
+  wrong_out_1m 0
+  wrong_in_1m 0
+  wrong_out_4m 0
+  wrong_in_4m 0
+8 passed in 0.55s

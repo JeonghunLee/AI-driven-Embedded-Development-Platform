@@ -1,0 +1,24 @@
+CT-ESP32-002, mock: PASS after 0.002 s, ended 2026-12-30 07:27:18
+What it checks: The radio of the ESP32 receives Wi-Fi networks, without joining one or showing its name
+Board: NoBoard
+Interfaces: USB-UART
+Tools: Backtrace
+Fixture: FIXTURE-020
+
+--- Steps of the test ---
+PASS The radio starts
+PASS At least one network is received
+
+--- Values ---
+networks = 3
+strongest_dbm = -50
+
+--- What happened, in seconds since the start of the test ---
+    0.001 s  MockBoardUART.connect() (0.0 ms)
+    0.001 s  MockBacktrace.connect() (0.0 ms)
+    0.001 s  MockBoardUART.restart() (0.0 ms)
+    0.004 s  MockBoardUART.test('wifi', 11 bytes 'wifi error=', 20) -> 39 bytes 'wifi error=0 networks=3 strongest=-50\r\n' (0.0 ms)
+    0.006 s  step: PASS The radio starts
+    0.006 s  step: PASS At least one network is received
+    0.007 s  MockBacktrace.disconnect() (0.0 ms)
+    0.008 s  MockBoardUART.disconnect() (0.0 ms)

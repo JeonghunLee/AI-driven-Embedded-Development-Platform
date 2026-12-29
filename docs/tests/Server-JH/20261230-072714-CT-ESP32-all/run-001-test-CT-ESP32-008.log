@@ -1,0 +1,33 @@
+CT-ESP32-008, mock: PASS after 0.001 s, ended 2026-12-30 07:27:18
+What it checks: One SPI controller of the ESP32 sends to another one through its pins, in both directions, at 0.1, 1, and 4 MHz
+Board: NoBoard
+Interfaces: USB-UART
+Tools: Backtrace
+Fixture: FIXTURE-020
+
+--- Steps of the test ---
+PASS All transfers were made
+PASS Right data in both directions at 0.1 MHz
+PASS Right data in both directions at 1 MHz
+PASS Right data in both directions at 4 MHz
+
+--- Values ---
+transfers = 60
+wrong_out_100k = 0
+wrong_in_100k = 0
+wrong_out_1m = 0
+wrong_in_1m = 0
+wrong_out_4m = 0
+wrong_in_4m = 0
+
+--- What happened, in seconds since the start of the test ---
+    0.001 s  MockBoardUART.connect() (0.0 ms)
+    0.001 s  MockBacktrace.connect() (0.0 ms)
+    0.001 s  MockBoardUART.restart() (0.0 ms)
+    0.002 s  MockBoardUART.test('spi', 10 bytes 'spi error=', 5) -> 117 bytes 'spi error=0 transfers=60 wrong_out_100k=0 wrong_in_100k=0 wrong_'... (0.0 ms)
+    0.002 s  step: PASS All transfers were made
+    0.002 s  step: PASS Right data in both directions at 0.1 MHz
+    0.002 s  step: PASS Right data in both directions at 1 MHz
+    0.002 s  step: PASS Right data in both directions at 4 MHz
+    0.003 s  MockBacktrace.disconnect() (0.0 ms)
+    0.003 s  MockBoardUART.disconnect() (0.0 ms)

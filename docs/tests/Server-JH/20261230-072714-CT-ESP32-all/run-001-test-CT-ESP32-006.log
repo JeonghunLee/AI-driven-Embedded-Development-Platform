@@ -1,0 +1,24 @@
+CT-ESP32-006, mock: PASS after 0.001 s, ended 2026-12-30 07:27:18
+What it checks: Send a command letter by letter with pauses, as from a computer that is very busy: the ESP32 must still run it
+Board: NoBoard
+Interfaces: USB-UART
+Tools: Backtrace
+Fixture: FIXTURE-020
+
+--- Steps of the test ---
+PASS 5 ms between two letters
+PASS 30 ms between two letters
+PASS 100 ms between two letters
+
+--- What happened, in seconds since the start of the test ---
+    0.001 s  MockBoardUART.connect() (0.0 ms)
+    0.001 s  MockBacktrace.connect() (0.0 ms)
+    0.001 s  MockBoardUART.restart() (0.0 ms)
+    0.002 s  MockBoardUART.test('memory', 12 bytes 'memory free=', 3, pause=0.005) -> 60 bytes 'memory free=280000 lowest=270000 largest=110000 stack=4000\r\n' (0.1 ms)
+    0.002 s  step: PASS 5 ms between two letters
+    0.002 s  MockBoardUART.test('memory', 12 bytes 'memory free=', 3, pause=0.03) -> 60 bytes 'memory free=280000 lowest=270000 largest=110000 stack=4000\r\n' (0.4 ms)
+    0.002 s  step: PASS 30 ms between two letters
+    0.002 s  MockBoardUART.test('memory', 12 bytes 'memory free=', 3, pause=0.1) -> 60 bytes 'memory free=280000 lowest=270000 largest=110000 stack=4000\r\n' (0.0 ms)
+    0.002 s  step: PASS 100 ms between two letters
+    0.003 s  MockBacktrace.disconnect() (0.0 ms)
+    0.003 s  MockBoardUART.disconnect() (0.0 ms)
