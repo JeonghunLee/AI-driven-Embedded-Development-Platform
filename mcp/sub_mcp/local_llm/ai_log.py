@@ -51,7 +51,8 @@ def recorded(job: dict, model: str, system: str, prompt: str, source: str, priva
         if reply.get("done_reason") == "length":
             result = "cut off"
     except BaseException as exc:
-        result = f"{type(exc).__name__}: {exc}".strip(": ")
+        # Too long is no error: ask() halves the input, and asks for each half
+        result = "split" if type(exc).__name__ == "InputTooLong" else f"{type(exc).__name__}: {exc}".strip(": ")
         raise
     finally:
         try:
@@ -111,7 +112,7 @@ def public_entry(entry: dict, details: bool) -> tuple[dict, str]:
 
 
 def main() -> int:
-    """Show the newest entries, or add one of an AI that does not work through this server, such as a review by Codex."""
+    """Show the newest entries, or add one of an AI that does not work through this server, such as an analysis by Codex. Changes of the source do not belong here."""
     parser = argparse.ArgumentParser(prog="lnxdev-cli ai-log", description=main.__doc__)
     parser.add_argument("id", nargs="?", help="show this entry with its whole prompt and answer")
     parser.add_argument("-n", "--number", type=int, default=20, help="how many entries to list (default: 20)")

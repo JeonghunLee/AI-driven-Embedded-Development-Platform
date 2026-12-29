@@ -9,6 +9,7 @@ import pytest
 from main_mcp.config import DbBranchConfig, ToolError
 from pipeline_runner import db_branch
 from sub_mcp.local_llm import ai_log
+from sub_mcp.local_llm.local_llm import InputTooLong
 
 sys.path.insert(0, str(Path(__file__).parents[2] / "scripts"))
 import add_results  # noqa: E402
@@ -109,3 +110,25 @@ def test_from_the_branch_to_the_page(server, tmp_path):
     row = add_results.ai_rows([saved | {"db_branch": "db_result_00", "what": "![x](https://example.com/a.png) <b>|`y`"}], {})[0]
     assert "![x](" not in row and "<b>" not in row and "`y`" not in row  # text of a request is never a picture or a link
     assert tables["codex-table"] == "There are no requests to Codex yet."
+
+
+def test_an_entry_that_the_server_has_removed_leaves_the_branch(server, tmp_path):
+    first, second = record(), record()
+    settings = DbBranchConfig("owner/name", "Server-A", "", True)
+    folder = tmp_path / "branch" / "docs/tests/Server-A/ai-logs"
+    folder.mkdir(parents=True)
+    (folder / "20200101-000000-codex-000000.json").write_text("{}")  # older than the log of the server
+    (folder / "99991231-000000-codex-000000.json").write_text("{}")
+    db_branch._add_ai_logs(tmp_path / "branch", settings)
+    ids = {path.stem for path in folder.glob("*.json")}
+    assert ids == {"20200101-000000-codex-000000", first["id"], second["id"]}
+    for path in ai_log.folder().glob("*.jsonl"):
+        path.write_text("")
+    db_branch._add_ai_logs(tmp_path / "branch", settings)  # an empty log, such as after a new installation, removes nothing
+    assert {path.stem for path in folder.glob("*.json")} == ids
+
+
+def test_a_long_input_is_split_and_no_error(server):
+    with pytest.raises(InputTooLong), ai_log.recorded(JOB, "small", "", "Task: x", "text", False):
+        raise InputTooLong
+    assert ai_log.entries(1)[0]["result"] == "split"

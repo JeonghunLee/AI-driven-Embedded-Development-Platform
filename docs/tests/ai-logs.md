@@ -3,10 +3,12 @@
 <br/>
 
 !!! abstract "AI Logs"
-    What each AI **was asked**, and what it **answered**: every request to the Local LLM, and the reviews by Codex.
+    What each AI **was asked**, and what it **answered**: every request to the Local LLM, and what Codex has analyzed.
     [Execution Results](index.md) · [Local LLM MCP](../tools/local-llm.md) · [Roles of the AI Agents](../ai-agent-setup.md#roles)
 
 Each **Log** has the whole prompt and the whole answer. The newest request is the first one.
+
+**Only tests and their logs belong here.** A review or a change of the source does not: Git and `result/<BOARD_ID>/reviews/` have it. To remove an entry, delete its line on the server: the next result also takes it from this page.
 
 ## Local LLM
 
@@ -20,7 +22,7 @@ Each **Log** has the whole prompt and the whole answer. The newest request is th
     | Column | Meaning |
     |---|---|
     | **From** | Who has asked: an AI agent, a GitHub issue, or a command |
-    | **Result** | `answered`, `cut off` when the model had no more room, or the error |
+    | **Result** | `answered`, `split` when the input was too long and each half was asked for alone, `cut off` when the model had no more room for its answer, or the error |
     | **Tokens in / out** | How much the model has read and written |
     | **RUN_ID** | The job that the request belongs to. Its page has the same rows under **AI Logs** |
 
@@ -31,7 +33,7 @@ Each **Log** has the whole prompt and the whole answer. The newest request is th
 <!-- codex-table -->
 
 ??? info "About this table"
-    Codex works on its own computer, so the server does not see its requests by itself. [`lnxdev-cli ai-log --add`](../specification/cli-commands.md#lnxdev-cli-ai-log) stores them, for example after a review. What Codex does **through the MCP tools** is in the other results, like every job.
+    Codex works on its own computer, so the server does not see its requests by itself. [`lnxdev-cli ai-log --add`](../specification/cli-commands.md#lnxdev-cli-ai-log) stores them, for example the analysis of a failed test. What Codex does **through the MCP tools** is in the other results, like every job.
 
 ## Claude Code
 
