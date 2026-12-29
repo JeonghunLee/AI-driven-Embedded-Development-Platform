@@ -824,14 +824,14 @@ The rules for all agents are in `AGENTS.md`. Claude Code loads it through `CLAUD
 │   ├── <PROJECT>/             # your projects: one folder for each, each a Git repository of its own
 │   └── patch/                 # the patches of all projects; PATCHES.md: one list
 │       └── <PROJECT>/         # <PATCH_ID>.md: bug, tests, and analysis; <PATCH_ID>.diff: the change
-├── target_tools/              # cross compilers for the target boards
+├── target_tools/              # what target boards need on the server itself, and cross compilers for a server without Docker
 │   ├── SKILL.md               # skill for AI agents
 │   ├── <PROJECT>.toml         # the paths of those that this project uses, here or outside, such as in /opt
-│   └── esp-idf/               # one folder for each that is installed here
+│   └── esp-idf-tools/         # one folder for each, here OpenOCD, GDB, QEMU, and esptool; without Docker also esp-idf/
 ├── target_dockers/            # Dockerfiles: a project that is named in one is built in its container
 │   ├── SKILL.md               # skill for AI agents
-│   ├── Dockerfile.target.<name>.<version>   # builds what runs on a board: target.esp32 and target.arm; its first lines name the image and the projects
-│   └── Dockerfile.host.<name>.<version>     # work of the server itself: C and C++, FPGA, PCB
+│   ├── Dockerfile.target.<name>.<version>   # tools for target boards: target.esp32 and target.arm; its first lines name the image and the projects
+│   └── Dockerfile.host.<name>.<version>     # tools for the server itself: C and C++, FPGA, PCB
 ├── target_reference/          # designs of other companies to compare with, and to start an own board from; read only
 │   ├── SKILL.md               # skill for AI agents
 │   ├── AM62A7/                # SK-AM62A-LP of TI; SOURCE.txt has its address
@@ -895,7 +895,7 @@ Each folder has **one kind of author**:
 | `mcp/configs/` | The user | Internal details of the boards and instruments, so it is never in Git |
 | **`mcp/pipeline_runner/`** | The user and AI agents | One folder for each pipeline, with its settings and its steps |
 | **`target_dockers/`** | The user and AI agents | `Dockerfile.target.<name>.<version>` and `Dockerfile.host.<name>.<version>`, each the whole build environment of several projects, the same on every server. Boards and instruments are never used from a container |
-| **`target_tools/`** | The user | Cross compilers, which build the projects for another processor. `<PROJECT>.toml` names those of one project, so each project can use another version |
+| **`target_tools/`** | The user | **Used when Docker does not run:** cross compilers, which build the projects for another processor. `<PROJECT>.toml` names those of one project, so each project can use another version |
 | **`target_reference/`** | `lnxdev-cli install boards` | Reference boards of other companies, such as TI and Espressif: circuit, layout, and list of parts. They are no programs, and belong to these companies, so they are never in Git |
 | `mcp/tools/` | The user | **Only tools**: all other programs that pipelines and MCPs use; they are installed, not written. What runs on a board is in `target_projects/` |
 | `mcp/pytest/` | The user and AI agents | Tests of the boards that the pipelines run, and the fixtures that connect the interfaces and instruments |

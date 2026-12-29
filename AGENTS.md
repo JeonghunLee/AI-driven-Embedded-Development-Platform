@@ -174,14 +174,14 @@ The projects for the target boards are in `target_projects/`, one folder for eac
 │   ├── <PROJECT>/             # your projects: one folder for each, each a Git repository of its own
 │   └── patch/                 # the patches of all projects; PATCHES.md: one list
 │       └── <PROJECT>/         # <PATCH_ID>.md: bug, tests, and analysis; <PATCH_ID>.diff: the change
-├── target_tools/              # cross compilers for the target boards
+├── target_tools/              # what target boards need on the server itself, and cross compilers for a server without Docker
 │   ├── SKILL.md               # skill for AI agents
 │   ├── <PROJECT>.toml         # the paths of those that this project uses, here or outside, such as in /opt
-│   └── esp-idf/               # one folder for each that is installed here
+│   └── esp-idf-tools/         # one folder for each, here OpenOCD, GDB, QEMU, and esptool; without Docker also esp-idf/
 ├── target_dockers/            # Dockerfiles: a project that is named in one is built in its container
 │   ├── SKILL.md               # skill for AI agents
-│   ├── Dockerfile.target.<name>.<version>   # builds what runs on a board: target.esp32 and target.arm; its first lines name the image and the projects
-│   └── Dockerfile.host.<name>.<version>     # work of the server itself: C and C++, FPGA, PCB
+│   ├── Dockerfile.target.<name>.<version>   # tools for target boards: target.esp32 and target.arm; its first lines name the image and the projects
+│   └── Dockerfile.host.<name>.<version>     # tools for the server itself: C and C++, FPGA, PCB
 ├── target_reference/          # designs of other companies to compare with, and to start an own board from; read only
 │   ├── SKILL.md               # skill for AI agents
 │   ├── AM62A7/                # SK-AM62A-LP of TI; SOURCE.txt has its address

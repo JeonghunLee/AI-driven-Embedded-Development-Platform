@@ -221,7 +221,7 @@ A project that is named in a [`Dockerfile`](toolchains.md#build-in-docker) is no
     ```
 
 !!! danger "Important"
-    **Everybody can download it.** No source, password, or key in an image. After a change, raise the version, and never replace an old one.
+    **Everybody can download it.** No source, password, or key in an image. For a change, [make a file with a higher version](toolchains.md#build-in-docker), and never replace an old one.
 
 The images that are there already: [Ready Images](toolchains.md#ready-images).
 

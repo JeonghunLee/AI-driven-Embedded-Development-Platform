@@ -10,7 +10,7 @@ The tests need programs on the server: debuggers, simulators, KiCad, drivers. **
 
 ```mermaid
 flowchart LR
-    CHECK["CHECKLIST <br/> what is missing?"] --> AUTO["1. Automatic <br/> Ubuntu, KiCad, <br/> ESP-IDF, PCB tools"]
+    CHECK["CHECKLIST <br/> what is missing?"] --> AUTO["1. Automatic <br/> Ubuntu, KiCad, <br/> ESP32 and PCB tools"]
     CHECK --> HAND["2. Download by hand <br/> Digilent"]
     CHECK --> OWN["3. A way of its own <br/> Ollama"]
     CHECK --> PERM["4. Permission <br/> UART, tcpdump, perf"]
@@ -68,7 +68,7 @@ Use the **Remote Tasks** in this order. The command in the last column does the 
 |---|---|---|---|
 | **1** | **`Remote Setup-1: Checklist`** | Shows what is there and what is missing: programs, permissions, and [the devices in the settings](#settings-and-devices). It changes nothing | `lnxdev-cli config --check` |
 | **2** | Your browser | [Download](#download-by-hand) the files that the checklist names, with their links; only with a Digilent device | - |
-| **3** | **`Remote Setup-2: Install Missing Tools`** | **Asks what to install**, and installs it: packages, downloaded files, ESP-IDF, PCB tools, Pandoc, and [permissions](#permissions). Packages, files, and permissions need your password | `lnxdev-cli config --check --install` |
+| **3** | **`Remote Setup-2: Install Missing Tools`** | **Asks what to install**, and installs it: packages, downloaded files, ESP32 tools, PCB tools, Pandoc, and [permissions](#permissions). Packages, files, and permissions need your password | `lnxdev-cli config --check --install` |
 | **4** | `Remote Setup-1: Checklist` again | Shows what is left, such as [a way of its own](#a-way-of-its-own) | `lnxdev-cli config --check` |
 
 !!! example "Screen: the checklist of a server"
@@ -316,7 +316,7 @@ The Wi-Fi sniffer brings only the source of its firmware, [wifisniffer](https://
 !!! danger "Not in WSL"
     `usbmon` needs a computer with only Linux. In WSL, `sudo modprobe usbmon` fails.
 
-See [ESP32](tools/esp32.md) and [Local LLM](tools/local-llm.md). ESP-IDF also contains its own OpenOCD and the virtual ESP32.
+See [ESP32](tools/esp32.md) and [Local LLM](tools/local-llm.md). The ESP32 tools have an OpenOCD of their own, and the virtual ESP32.
 
 ### Permissions
 
