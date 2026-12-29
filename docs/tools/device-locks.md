@@ -135,8 +135,10 @@ What a second job does while the first one runs:
 
 ```text
 Interfaces: UART 2 HIL, 3 MOCK; JTAG 1 HIL; USB 2 HIL
-  pipeline  IF-TA-UART-ESP32-0403:6010        HIL   Target Board  BD-ESP32, USB 1-1:1.1, 0403:6010, ttyUSB0; pipeline/PL-ESP32 ...
-  pipeline  IF-TA-JTAG-ESP32-0403:6010        HIL   Target Board  BD-ESP32, USB 1-1:1.0, 0403:6010; pipeline/PL-ESP32 ...
+  pipeline  IF-TA-UART-ESP32-0403:6010        HIL   Target Board  BD-ESP32, USB 1-1:1.1, 0403:6010, ttyUSB0
+            used by 20260115-100000-PL-ESP32
+  pipeline  IF-TA-JTAG-ESP32-0403:6010        HIL   Target Board  BD-ESP32, USB 1-1:1.0, 0403:6010
+            used by 20260115-100000-PL-ESP32
   idle      IF-TA-UART-ESP32-S3-10c4:ea60     HIL   Target Board  BD-ESP32-S3, USB 1-3:1.0, 10c4:ea60, ttyUSB2
   idle      IF-EQ-USB-digilent-0403:6014      HIL   Equipment     digilent, USB 1-2:1.0, 0403:6014
   idle      IF-EQ-USB-wifi-sniffer-303a:4001  HIL   Equipment     wifi-sniffer, USB 1-4:1.0, 303a:4001, ttyACM0

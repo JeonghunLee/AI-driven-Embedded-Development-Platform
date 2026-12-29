@@ -110,27 +110,30 @@ What works today:
     When a pipeline starts, **every Sub MCP that it uses gets the status `pipeline`** and names the pipeline, the run, and the step, until the run ends. This includes the adapter that the board is connected through, because it is the same hardware. All others stay `idle`.
     A **test** is not a pipeline: with `hil`, its board and instruments show `busy`. With `mock`, it uses no device, so it is only in the first lines of the output.
 
-??? example "The pipeline `PL-hello` on the virtual board `BD-Sim-1`"
-    A part of the output of `lnxdev-cli status`:
+Free is **one line**. In use, **each item has a line of its own** below the status:
 
-    ```text
-    Sub MCPs:
-      pipeline  Build MCP
-                used by pipeline/PL-hello in ~/workspace/target_projects/hello, RUN_ID 20260115-100000-PL-hello, run-001 of 3, test.print, running for 5 s, usually 8 s, about 3 s left, all runs about 18 s
-      pipeline  Target Board MCP BD-Sim-1
-                used by pipeline/PL-hello in ~/workspace/target_projects/hello, RUN_ID 20260115-100000-PL-hello, run-001 of 3, test.print, running for 5 s, usually 8 s, about 3 s left, all runs about 18 s
-      idle      Target Board MCP BD-Sim-ESP32
-      idle      Local LLM MCP
-    ```
+```text
+Sub MCPs:
+  idle      Build MCP
+  pipeline  Target Board MCP BD-ESP32 (same hardware as ft2232)
+            job       pipeline/PL-ESP32 in ~/workspace/target_projects/esp32
+            RUN_ID    20260115-100000-PL-ESP32
+            step      run-001 of 3, test.boot
+            time      running for 40 s, usually 1 min 40 s, about 1 min left, all runs about 4 min 20 s
+            IF_ID     IF-TA-UART-ESP32-0403:6010, IF-TA-JTAG-ESP32-0403:6010
+            usb       1-1, 0403:6010, ttyUSB0
+  idle      Local LLM MCP
+```
 
-    | On the screen | Meaning |
-    |---|---|
-    | **`pipeline`** | The status of this Sub MCP |
-    | `pipeline/PL-hello in ...` | Which pipeline, and the folder of its project |
-    | **`RUN_ID ...`** | Which run it is: the name of its folder in `result/`, for `get_job_log` |
-    | `run-001 of 3`, `test.print` | The repetition, and the step that runs now |
-    | **`about 3 s left`** | The rest of this run. It is shown only after 5 earlier runs that passed, see [Time Estimates](queue-management.md#time-estimates) |
-    | `all runs about 18 s` | The rest of all runs that were started together |
+| Item | Meaning |
+|---|---|
+| **`job`** | The pipeline, the test, or the agent that uses it |
+| **`RUN_ID`** | Which run it is: the name of its folder in `result/`, for `get_job_log` |
+| `step` | The repetition, and the step that runs now |
+| **`time`** | The rest of this run, and of all runs. It is shown only after 5 earlier runs that passed, see [Time Estimates](queue-management.md#time-estimates) |
+| **`IF_ID`** | The [interfaces](device-locks.md#interfaces) that it uses. All others are free |
+| `waiting` | Who comes next, with a number |
+| `event` | What has died, and when, see [Monitor MCP](monitor.md#monitor-mcp) |
 
 In a terminal, `lnxdev-cli status` shows the same status, and [`lnxdev-cli use`](device-locks.md#use-from-a-terminal) reserves a device or a project for a command. How to find all programs and read their status is in [Find Them](../environment-verification.md#check-the-status).
 

@@ -111,6 +111,17 @@ def describe_run(claim: Claim) -> str:
     return "".join(f", {text}" for text in (claim.run_id and f"RUN_ID {claim.run_id}", claim.progress) if text)
 
 
+def items_of(user: str) -> list[tuple[str, str]]:
+    """Return what "used_by" says as items for people, one for each line: the job, its RUN_ID, its step, and its time."""
+    text, found, time = user.partition("running for ")
+    text = text.removesuffix(", ")
+    job, run, rest = re.split(r"(?:^|, )RUN_ID ", text, maxsplit=1)[0], "", ""
+    if len(text) > len(job):
+        run, _, rest = text[len(job) :].removeprefix(", ").removeprefix("RUN_ID ").partition(", ")
+    items = {"job": job, "RUN_ID": run, "step": rest, "time": found + time}
+    return [(label, value) for label, value in items.items() if value]
+
+
 def run_time(claim: Claim) -> RunTime:
     since = datetime.fromisoformat(claim.since)
     running, estimate = max(0, round((datetime.now(since.tzinfo) - since).total_seconds())), run_estimate(claim)

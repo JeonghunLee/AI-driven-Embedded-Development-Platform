@@ -701,7 +701,7 @@ def describe_result(job: dict) -> str:
 def _print_status() -> int:
     from main_mcp.locks import main_client
     from main_mcp.interfaces import count_interfaces
-    from main_mcp.mcp_status import NOT_STARTED, read_mcp_status, run_time
+    from main_mcp.mcp_status import NOT_STARTED, items_of, read_mcp_status, run_time
 
     claims = main_client().status()
     print("The Main MCP is running." + ("" if claims else " Nothing is in use."))
@@ -721,25 +721,31 @@ def _print_status() -> int:
         print(f"\nInterfaces: {count_interfaces(interfaces)}")
         width = max(len(one.id) for one in interfaces)
         for one in interfaces:
-            print(f"  {one.status:<9} {one.id:<{width}}  {one.mode:<4}  {one.owner or "-":<12}  {one.device}, {one.place or (f'was at {one.last_place}' if one.last_place else 'its cable is missing')}" + "".join(f"; {user}" for user in one.used_by[:1]))
+            print(f"  {one.status:<9} {one.id:<{width}}  {one.mode:<4}  {one.owner or "-":<12}  {one.device}, {one.place or (f'was at {one.last_place}' if one.last_place else 'its cable is missing')}")
+            for user in one.used_by:
+                items = dict(items_of(user))
+                print(f"            used by {items.get('RUN_ID') or items['job']}")
     print("\nSub MCPs:")
     for entry in entries:
         same = f" (same hardware as {', '.join(entry.same_hardware)})" if entry.same_hardware else ""
         print(f"  {entry.status:<9} {entry.name}{same}" + (f": {entry.error}" if entry.error else ""))
         for user in entry.used_by:
-            print(f"            used by {user}")
+            for label, text in items_of(user):
+                print(f"            {label:<9} {text}")
+        if entry.used_by and entry.interfaces:
+            print(f"            {'IF_ID':<9} {', '.join(one.id for one in entry.interfaces)}")
         for place in entry.usb:
-            print(f"            usb {place}")
+            print(f"            {'usb':<9} {place}")
         if entry.containers:
-            print(f"            containers: {entry.containers}")
+            print(f"            {'in Docker':<9} {entry.containers}")
         for job in entry.jobs:
-            print(f"            job {job}")
+            print(f"            {'does':<9} {job}")
         if entry.process != NOT_STARTED:
-            print(f"            process {entry.process}")
+            print(f"            {'process':<9} {entry.process}")
         for event in entry.events:
-            print(f"            event {event}")
+            print(f"            {'event':<9} {event}")
         for number, waiter in enumerate(entry.waiting, start=1):
-            print(f"            waiting {number}. {waiter}")
+            print(f"            {'waiting':<9} {number}. {waiter}")
     return 0
 
 

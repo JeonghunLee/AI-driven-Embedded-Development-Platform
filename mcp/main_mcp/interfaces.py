@@ -105,7 +105,7 @@ def read_interfaces(devices: dict[str, DeviceEntry]) -> list[Interface]:
         for channel in [one for one in own if one.port] or own[:1]:  # the Wi-Fi sniffer is a serial port itself; a Digilent has none, and is one interface
             if channel not in seen:
                 add("USB", HIL, name, channel)
-        if entry.digilent and not own:
+        if (entry.digilent or entry.usb_id) and not own:
             add("USB", HIL, name, None)
     for channel in channels:
         if channel.port and channel not in seen:

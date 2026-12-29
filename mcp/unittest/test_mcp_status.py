@@ -11,7 +11,7 @@ import pytest
 from main_mcp.config import load_local_llm_config, load_pipelines
 from main_mcp.locks import Waiting
 from main_mcp.main_mcp import Claim
-from main_mcp.mcp_status import McpStatus, describe_waiting, read_mcp_status, run_time
+from main_mcp.mcp_status import McpStatus, describe_waiting, items_of, read_mcp_status, run_time
 from pipeline_runner.results import TimeEstimate
 from sub_mcp.boards.devices import used_mcps
 from sub_mcp.equipment import usb
@@ -195,7 +195,7 @@ def test_status_during_a_lock_and_a_pipeline(config, connect, tmp_path):
 
             command = [sys.executable, "-m", "main_mcp.main_mcp", "status"]
             text = (await asyncio.to_thread(subprocess.run, command, capture_output=True, text=True, timeout=20)).stdout
-            assert "  pipeline  Equipment MCP meter\n            used by pipeline/measure in " in text and " Debug MCP" in text
+            assert "  pipeline  Equipment MCP meter\n            job       pipeline/measure in " in text and " Debug MCP" in text
 
             (tmp_path / "go").touch()
             assert (await call(claude, "get_pipeline_result", run_id=run["run_id"], wait_seconds=20))["passed"]
@@ -239,3 +239,14 @@ def test_adapter_that_is_also_an_instrument(config, tmp_path, monkeypatch):
     assert (adapter.status, adapter.same_hardware) == ("idle", ["board-a"])
     output = subprocess.run([sys.executable, "-m", "main_mcp.main_mcp", "status"], capture_output=True, text=True).stdout
     assert "Target Board MCP board-a (same hardware as ft2232)" in output
+
+
+def test_a_job_is_shown_in_items():
+    """One line for each, so that people can tell them apart."""
+    time = "running for 40 s, usually 1 min 40 s, about 1 min left"
+    assert items_of(f"pipeline/PL-A in /p, RUN_ID 20260115-100000-PL-A, run-001 of 3, test.boot, {time}") == [
+        ("job", "pipeline/PL-A in /p"), ("RUN_ID", "20260115-100000-PL-A"), ("step", "run-001 of 3, test.boot"), ("time", time)
+    ]  # fmt: skip
+    assert items_of("terminal: sleep 6, twice, running for 3 s") == [("job", "terminal: sleep 6, twice"), ("time", "running for 3 s")]
+    assert items_of("RUN_ID 20260115-100000-PL-A, me/arm-build:1.1, for 3 s, 20 % CPU")[0] == ("RUN_ID", "20260115-100000-PL-A")
+    assert items_of("picocom, which was started without the Main MCP") == [("job", "picocom, which was started without the Main MCP")]

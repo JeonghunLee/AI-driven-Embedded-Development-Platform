@@ -75,10 +75,10 @@ flowchart LR
     ```text
     Sub MCPs:
       idle      Target Board MCP BD-X
-                event 2026-12-27 09:12:37 /dev/ttyUSB0 does not exist. Is the cable connected?
-                event 2026-12-27 09:12:47 works again
+                event     2026-12-27 09:12:37 /dev/ttyUSB0 does not exist. Is the cable connected?
+                event     2026-12-27 09:12:47 works again
       idle      Monitor MCP
-                process running for 27 s
+                process   running for 27 s
     ```
 
     | On the screen | Meaning |
