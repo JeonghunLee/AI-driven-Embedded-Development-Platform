@@ -130,7 +130,7 @@ variables = { IDF_TARGET = "esp32" }
 | **In CD** | `build.json` of the kept build shows with what the firmware was built |
 
 !!! tip "Built in Docker"
-    When a `Dockerfile` in `target_dockers/` names the project, the steps run in this container, and the programs are checked there. See [Build in Docker](../toolchains.md#build-in-docker).
+    When a `Dockerfile` in `target_dockers/` names the project, the steps run in this container, and the programs are checked there. It gets only the `variables` of this table, `--with` is refused, and a CI_ID with its own `tools` is built without Docker. See [Build in Docker](../toolchains.md#build-in-docker).
 
 !!! warning "Never a secret"
     The variables are kept with every build. A name such as `API_TOKEN` or `PASSWORD` is refused.
@@ -146,7 +146,7 @@ They are easily mixed up:
 | **Checks** | Your firmware | The source of the MCP server |
 | **Runs on** | The Linux development server | A computer of GitHub |
 | **Started by** | An agent or a [GitHub issue](../tools/github-issue-driven-workflow.md) | Every push to GitHub |
-| **With pytest** | Only if you add unit tests | **Yes**, all tests of `mcp/unittest/` |
+| **With pytest** | Only if you add unit tests | **Yes**, all tests of `mcp/unittest/`; not on a branch that changes only documents |
 | **Real board** | Follows in CD and CT | **Never**: GitHub has none |
 
 !!! success "Next"

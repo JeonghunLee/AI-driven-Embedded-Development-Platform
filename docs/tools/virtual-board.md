@@ -99,7 +99,7 @@ flowchart LR
     | **UART console** | The server types commands here, as on a real board |
     | **10.0.2.2** | The address of this server, as the board sees it |
 
-1. Make the small Linux once, on the server: choose it in `Setup-2: Install Missing Tools`, or type the command below. It downloads about 25 MB from Alpine Linux, compares the checksums, and needs no `sudo`.
+1. Make the small Linux once, on the server: choose it in `Setup-2: Install Missing Tools`, or type the command below. It downloads about 15 MB from Alpine Linux, compares the checksums, and needs no `sudo`.
 
     ```bash
     lnxdev-cli install linux-board

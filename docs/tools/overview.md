@@ -149,7 +149,7 @@ All tools, sorted by MCP:
 | Local LLM MCP | `delegate_work` | Run a pipeline, summarize its logs, commit, and push | No, it locks the device itself |
 | Local LLM MCP | `get_delegated_work` | Result of the delegated work | No |
 | Local LLM MCP | `collect_logs` | Collect and check UART logs and files from `/proc` and `/sys` | No, except for the log so far |
-| Local LLM MCP | `get_local_llm_jobs` | The shared queue and the finished jobs of all agents | No |
+| Local LLM MCP | `get_local_llm_jobs` | The open and finished jobs of your account | No |
 | Local LLM MCP | `get_local_llm_report` | Report of one job: who, when, request, and results | No |
 
 !!! info "Status of the Sub MCPs"

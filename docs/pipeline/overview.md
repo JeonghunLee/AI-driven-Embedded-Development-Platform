@@ -123,7 +123,7 @@ CD needs no source and no toolchain, only the build that CI has kept:
     | `6a48ae7+3f2c` | This commit with changes that are not committed. Files that Git ignores do not count |
     | `build-1a2b3c4d` | Not in Git: a checksum of the kept files |
 
-    Only a build whose steps have **all passed** is kept. Nothing deletes old builds: remove folders that you no longer need.
+    Only a build whose steps have **all passed** is kept. A new build of the same commit replaces the old one. Nothing deletes the others: remove folders that you no longer need.
 
 !!! note "Without an ID"
     `step build make` and `step flash` still work in a script, but keep no build.
@@ -203,7 +203,7 @@ Each result has an ID, a folder, and a state of its own:
 | **Root Cause Analysis** | **`BUG_ID`** | `bug.md`: why it fails, written by an AI agent | Works |
 | **Recommended Fix** | **`PATCH_ID`** | `<PATCH_ID>.md` and `<PATCH_ID>.diff`: the change, its history, and in tables its `BUG_ID`, each `CT_ID` with what it tests and its result before and after, and the analysis | Works |
 
-The files of the first four are in `result/<BOARD_ID>/<RUN_ID>/`, and start with the repetition, such as `run-001-test-CT-UART-001.json`. Bugs and patches do not belong to a single job, so they are next to the jobs of the board: `result/BD-ESP32/bugs/BG-UART-001/`, and in your project `patches/PT-UART-001.md`. The table `patches/PATCHES.md` lists all patches, and the site shows them in [Patch Results](../tests/patch-results.md).
+The files of the first four are in `result/<BOARD_ID>/<RUN_ID>/`, and start with the repetition, such as `run-001-test-CT-UART-001.json`. Bugs and patches do not belong to a single job, so they are next to the jobs of the board: `result/BD-ESP32/bugs/BG-UART-001/`, and on the server `target_projects/patch/<PROJECT>/PT-UART-001.md`. The table `target_projects/patch/PATCHES.md` lists all patches, and the site shows them in [Patch Results](../tests/patch-results.md).
 
 Their states are in [Bug Management](../code-modification/bug-management.md#states) and [Patch Management](../code-modification/patch-management.md#states), and what the server checks in [Patch Verification](../code-modification/patch-verification.md).
 

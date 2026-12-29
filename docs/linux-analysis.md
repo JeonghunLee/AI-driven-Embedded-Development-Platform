@@ -138,7 +138,7 @@ Shows what the kernel and its drivers have reported.
 | `level` | `err`, `warn` (default), or `info` |
 | `limit` | The newest 100 messages, up to 1000. **`older_not_shown`** in the answer says how many more there are |
 | Always shown | A lost USB device, a program that crashed, full memory, and a disk error, also if the kernel gives them a low level |
-| **In a pipeline** | Automatically after a failure: `diagnose.dmesg` for the server, `diagnose.dmesg-board` for the board. The report shows the errors and warnings, and the file `run-001-log-dmesg.log` has every message of the run |
+| **In a pipeline** | Automatically after a failure: `diagnose.dmesg` for the server, `diagnose.dmesg-board` for the board. The report shows the errors and warnings, and the files `run-001-log-dmesg.log` and `run-001-log-dmesg-board.log` have every message of the run |
 | Left out with `warn` | What `usbipd` writes for each ended read, such as `vhci_hcd: unlink->seqnum`. In WSL there are thousands, and they hid the real warnings |
 
 !!! note "`qemu-system-arm: potentially unexpected fatal signal 6`"

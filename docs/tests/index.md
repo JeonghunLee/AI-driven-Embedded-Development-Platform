@@ -137,8 +137,8 @@ What a job stores on the branch, in `docs/tests/<server>/`:
 
 ```mermaid
 flowchart LR
-    RESULT["result/&lt;BOARD_ID&gt;/<br/>&lt;RUN_ID&gt;/"] -->|"1. copy report, <br/> pictures, logs"| TEMP["Temporary folder <br/> with Git"]
-    BRANCH[("DB Branch <br/> on GitHub")] -->|"2. git fetch, <br/> only the latest state"| TEMP
+    RESULT["result/&lt;BOARD_ID&gt;/<br/>&lt;RUN_ID&gt;/"] -->|"2. copy report, <br/> pictures, logs"| TEMP["Temporary folder <br/> with Git"]
+    BRANCH[("DB Branch <br/> on GitHub")] -->|"1. git fetch, <br/> only the latest state"| TEMP
     TEMP -->|"3. git commit, <br/> git push"| BRANCH
     TEMP -.->|"4. delete"| GONE["Nothing is left <br/> on the server"]
 

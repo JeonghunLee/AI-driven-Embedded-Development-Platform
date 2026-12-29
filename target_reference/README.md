@@ -3,7 +3,7 @@
 Designs of other companies that work: circuit, layout, and list of parts. The tests of the PCB tools compare with them, and
 an own board can begin with a copy. Read them, but do not change them.
 
-`lnxdev-cli install boards` downloads them into this folder **on the server**, `~/workspace/target_reference/` (90 MB):
+`lnxdev-cli install boards` downloads them into this folder **on the server**, `~/workspace/target_reference/` (90 MB; needs KiCad and `copper`):
 
 | Folder | Board | Of | Used by |
 | :--- | :--- | :--- | :--- |

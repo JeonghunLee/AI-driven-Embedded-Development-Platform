@@ -13,16 +13,17 @@ socket="unix://$XDG_RUNTIME_DIR/docker.sock"
 for program in dockerd newuidmap rootlesskit slirp4netns docker; do
     command -v "$program" >/dev/null || PATH="$PATH:/usr/sbin" command -v "$program" >/dev/null || missing=1
 done
+used=""; systemctl is-active --quiet docker.service docker.socket && used=1  # it was there before: others may work with it
 if [[ -n "${missing:-}" ]] || ! docker buildx version >/dev/null 2>&1; then
     packages="docker.io docker-buildx uidmap rootlesskit slirp4netns"
     if [[ ! -t 0 ]]; then
         echo "Install the packages first, then run this again:" >&2
         echo "  sudo apt-get install -y --no-install-recommends $packages" >&2
-        echo "  sudo systemctl disable --now docker.service docker.socket     # the one for root is not needed" >&2
+        [[ -n "$used" ]] || echo "  sudo systemctl disable --now docker.service docker.socket     # the one for root is not needed" >&2
         exit 1
     fi
     sudo apt-get install -y --no-install-recommends $packages
-    sudo systemctl disable --now docker.service docker.socket  # the one for root is not needed
+    [[ -n "$used" ]] || sudo systemctl disable --now docker.service docker.socket  # the one for root is not needed
 fi
 if docker version >/dev/null 2>&1; then
     echo "Docker already works for this account."

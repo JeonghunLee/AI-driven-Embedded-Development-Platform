@@ -76,7 +76,7 @@ lnxdev-cli run CT-UART-001 -n 10 -i 5    # with a pause of 5 seconds between two
 
 ### Speed of the Repetition
 
-Without `-i`, the next run starts as soon as the last one has ended. That can be too fast for the hardware, for example when an adapter is not ready again. So compare both speeds with the same number of runs:
+Without `-i` and without a setting below, the next run starts as soon as the last one has ended. That can be too fast for the hardware, for example when an adapter is not ready again. So compare both speeds with the same number of runs:
 
 | Result | Likely cause |
 |---|---|
@@ -105,7 +105,7 @@ The run interval is in the report of the job, so that results of different speed
 
 ### Mock and HIL
 
-With `hil`, the tests first run once in `mock`, so a test that is broken itself never reaches the hardware.
+With `hil`, `run_test` and `lnxdev-cli run <CT_ID>` first run the tests once in `mock`, so a test that is broken itself never reaches the hardware. A pipeline does not.
 
 | Mode | Hardware | Approval |
 |---|---|---|

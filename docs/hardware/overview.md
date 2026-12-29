@@ -186,7 +186,7 @@ The rules are in [BOARD_ID, HW_ID, and DV_ID](#board_id-hw_id-and-dv_id).
 |---|---|
 | **`run_test("DV-*")`** | All checks of all designs |
 | `run_test("DV-ERC-*")` | Only one kind |
-| **`run_pipeline("PL-PCB-AM62A7")`** | Circuit diagram, layout, simulation, tracks, and files for the factory, with a real board: the one of TI for the AM62A7 |
+| **`run_pipeline("PL-PCB-AM62A7")`** | Circuit diagram, layout, simulation, tracks, and files for the factory, with the design of a real board: the one of TI for the AM62A7 |
 | `run_pipeline("PL-PCB-ESP32S3")` | The same with a small board, that of Espressif for the ESP32-S3 |
 | `run_pipeline("PL-PCB-Check")` | The same with a small filter |
 | `run_pipeline("PL-FPGA-Check")` | The logic of an FPGA, from the inside to the outside |

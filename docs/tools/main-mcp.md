@@ -76,7 +76,7 @@ flowchart LR
 | **`get_job_log`** | The complete stored logs of one job, see [Read a Stored Log](#read-a-stored-log) |
 | `get_devices` | The devices and who uses them |
 | `get_usb_adapters` | What is connected to the USB: FTDI chips, Digilent devices, and UART adapters. It opens nothing |
-| `lock_device`, `unlock_device` | Reserve a device for your own work, see [Device Locks](device-locks.md) |
+| `lock_device`, `unlock_device` | Reserve a device, a project, or an issue for your own work, and say what for (`purpose`), see [Device Locks](device-locks.md) |
 | `get_system_info` | OS, CPU, memory, and disk of the server |
 
 !!! abstract "Status `pipeline`"

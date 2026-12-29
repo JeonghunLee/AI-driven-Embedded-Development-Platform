@@ -373,7 +373,7 @@ flowchart LR
 | Tool | Work |
 |---|---|
 | `delegate_work` | Run a [pipeline](pipeline-runner.md) once or many times, summarize its logs, and optionally commit and push; with `sec_run_interval`, it [pauses between two runs](../pytest-framework.md#speed-of-the-repetition); with `continuous`, it only tests again while the source stays the same |
-| `collect_logs` | Read the UART log of a locked board, or listen to its serial port; read `/proc`, `/sys`, and log files, and check them |
+| `collect_logs` | Read the UART log of a locked board, or listen to its serial port; read `/proc`, `/sys`, and log files **of the server**, and check them |
 | `ask_local_llm` | Any other easy task on text or files |
 
 !!! example "Prompt"
@@ -402,7 +402,7 @@ flowchart LR
     No failure in 50 runs still means a rate of up to about 7 %.
 
 !!! warning "Commits"
-    `delegate_work` commits the changes that were there when it started, only if every run passed, and never on `main`. It refuses files that look like secrets, such as `.env` and private keys.
+    `delegate_work` commits the files that were changed when it started, as they are at the end, only if every run passed, and never on `main`. It refuses files that look like secrets, such as `.env` and private keys.
 
 !!! warning "Answers are drafts"
     A small model can miss lines or invent details. The agent checks important facts at the source.
@@ -460,7 +460,7 @@ Pipelines do not wait for the model. They wait only while another job uses the s
 
 ### Reports
 
-`get_local_llm_report` returns the request and every result with its time. The logs in it are unchanged.
+`get_local_llm_report` returns the request and every result with its time. The logs in it are unchanged, but only the last 4000 characters of each.
 
 ```text
 A. AI Agent: codex

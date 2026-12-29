@@ -51,7 +51,7 @@ It is kept in `result/<BOARD_ID>/bugs/<BUG_ID>/`, as `bug.md` for people and `bu
 
 | MCP tool | Purpose |
 |---|---|
-| **`get_bugs`** | All bugs and their patches |
+| **`get_bugs`** | The open bugs and their patches; all with `state=null` |
 | **`report_bug`** | Write a new one |
 
 !!! example "Prompt"

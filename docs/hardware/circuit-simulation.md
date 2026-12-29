@@ -133,7 +133,7 @@ Calculates the voltages and currents of an analog circuit, for example the start
 
     ![The output rises to 3.3 V within one millisecond and stays there](../imgs/pcb_supply_start.svg)
 
-    The voltage must rise without a step back and must not go far above 3.3 V. A supply that starts too fast goes above the limit; the test makes this mistake on purpose, and finds it.
+    The voltage must be right within 2 ms and must not go more than 5 % above 3.3 V. A supply that starts too fast goes above the limit; the test makes this mistake on purpose, and finds it.
 
 To calculate your own circuit, put `<name>.cir` into `mcp/pytest/test_tools/pcb/`, let it write `result.txt`, and call `fixture_024.pcb.simulate("<name>", c="220n")` in a test. The values replace those behind `.param`.
 

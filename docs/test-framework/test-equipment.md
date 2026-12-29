@@ -321,7 +321,7 @@ All models: [Test and Measurement](https://digilent.com/reference/test-and-measu
 #### Wires
 
 !!! tip "Change only one wire"
-    Keep `W1` on `1+`, `GND` on `1-` and `2-`, and `DIO 1` on `DIO 2`. Then move only the wire on `2+`:
+    Keep `W1` on `1+`, and `GND` on `1-` and `2-`. Then move only the wire on `2+`:
 
     | Wire on `2+` | Tests |
     |---|---|
@@ -330,9 +330,12 @@ All models: [Test and Measurement](https://digilent.com/reference/test-and-measu
     | `W2` | `CT-DIGILENT-014` |
     | `W1` | `CT-DIGILENT-015` |
 
-    `CT-DIGILENT-029` also needs `V+` on `2+`, but it drives `DIO 0` to `7`. **Remove the wire between `DIO 1` and `DIO 2` first**: two outputs would work against each other.
+    `CT-DIGILENT-029` also needs `V+` on `2+`.
 
     `CT-DIGILENT-011` needs two resistors of 1 kOhm: `W1` and `1+`, first resistor, `2+`, second resistor, `GND`. Remove `V+` from `2+` first. `CT-DIGILENT-017` needs 4.7 kOhm from `DIO 5` and from `DIO 6` to `V+`.
+
+!!! danger "`DIO 1` on `DIO 2`: only for `CT-DIGILENT-010` and `016`"
+    **Remove this wire before every other test.** `CT-DIGILENT-020`, `021`, and `029` drive both pins: two outputs would work against each other.
 
 !!! note "It also has an FTDI chip"
     Its USB ID is `0403:6014`, and that of the FT2232H is `0403:6010`. The tests open only the right one. Close the program WaveForms first, because only one program can use the device.
@@ -448,7 +451,7 @@ Switches the board on and off, and measures what it needs. It understands SCPI, 
 | **Does the board get the right voltage, and how much current does it need?** | `CT-BENCH-001` |
 | **How long does it need to start?** | `CT-BENCH-003` |
 
-A current above `max_current` of the board switches it off at once. See [Bench](#bench).
+A current above `max_current` of the board switches it off: it is measured 0.5 s after the start. See [Bench](#bench).
 
 ## Multimeter
 

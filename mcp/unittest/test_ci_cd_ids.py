@@ -6,6 +6,7 @@ import shutil
 import subprocess
 import sys
 import threading
+import time
 
 import pytest
 from mcp.server.mcpserver.exceptions import ToolError
@@ -292,7 +293,8 @@ def test_only_one_build_runs_in_a_container(tmp_path, monkeypatch):
         thread.join(0.5)
         assert not order
         stop.set()
-        with docker_build.turn(tmp_path / "Dockerfile.c", stop):
+        with docker_build.turn(tmp_path / "Dockerfile.c", stop) as alone:
+            assert not alone
             order.append("stopped")
         (tmp_path / "Dockerfile.d").write_text("# image: me/app:1.0\n")
         monkeypatch.setattr(docker_build, "_docker", lambda *_: subprocess.CompletedProcess(_, 0, ""))
@@ -300,6 +302,30 @@ def test_only_one_build_runs_in_a_container(tmp_path, monkeypatch):
             docker_build.prepare(tmp_path / "Dockerfile.d", stop)
     thread.join(5)
     assert order == ["stopped", "second"]
+
+
+def test_a_stop_ends_a_long_download(tmp_path, monkeypatch):
+    """Else the project and the board stay reserved until Docker is ready."""
+    (tmp_path / "docker").write_text("#!/bin/sh\n[ $1 = pull ] && exec sleep 30\n[ $1 = version ]\n")
+    (tmp_path / "docker").chmod(0o755)
+    monkeypatch.setenv("PATH", f"{tmp_path}:{os.environ['PATH']}")
+    (tmp_path / "Dockerfile.a").write_text("# image: me/app:1.0\n")
+    stop, begin = threading.Event(), time.monotonic()
+    threading.Timer(0.5, stop.set).start()
+    with pytest.raises(ToolError, match="Stopped during docker pull"):
+        docker_build.prepare(tmp_path / "Dockerfile.a", stop)
+    assert time.monotonic() - begin < 10
+
+
+def test_a_container_sees_the_whole_project(tmp_path, monkeypatch):
+    """Also with another name for target_projects, and nothing of the other projects."""
+    monkeypatch.setattr(docker_build, "_rootless", lambda: True)
+    dockerfile = tmp_path / "target_dockers" / "Dockerfile.a"
+    dockerfile.parent.mkdir()
+    dockerfile.write_text("# image: me/app:1.0\n")
+    for directory in ("projects/app/src", "projects/app"):
+        command, _ = docker_build.command(dockerfile, tmp_path / directory, {}, ["make"])
+        assert command[command.index("--volume") + 1] == f"{tmp_path}/projects/app:{tmp_path}/projects/app"
 
 
 def test_flash_settings_must_fit_the_board(server, tmp_path):

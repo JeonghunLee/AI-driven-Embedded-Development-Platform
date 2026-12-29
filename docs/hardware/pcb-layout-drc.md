@@ -369,7 +369,7 @@ flowchart LR
     |---|---|
     | **Nobody types the size again** | It is read from the same files that are ordered |
     | **The price is known during the design** | A smaller hole or a fourth layer can cost several times as much |
-    | **Only checked files are ordered** | The pipeline stops when a test fails |
+    | **Order only checked files** | The pipeline stops when a test fails, but `cart` does not look at the results. Check them yourself first |
 
 ### Order with PCBWay
 
@@ -409,7 +409,7 @@ Only `price` needs the address, for the shipping:
 | `--country`, `--country-name` | `KR`, `Korea, South` | Two letters, and the name |
 | `--carrier` | `dhl` | sf-express, ems, e-packet, china-post, fedex, standard |
 
-`cart` also needs `--days`, the days of production from the answer to `price`. The API does not name the currency of its prices, so check it in the shopping cart.
+`cart` also needs `--days`, the days of production from the answer to `price`. The API does not name the currency of its prices, so check it in the shopping cart. If `cart` ends with an error, look there before you try again: the board can be there already.
 
 !!! tip "Get a key"
     1. Register at [PCBWay](https://www.pcbway.com/), then ask for access to the API at the address on [its page](https://www.pcbway.com/api_cooperation.html). PCBWay decides who gets it.

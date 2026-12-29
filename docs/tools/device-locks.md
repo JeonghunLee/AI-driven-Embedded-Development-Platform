@@ -239,7 +239,7 @@ flowchart LR
     | In the picture | Meaning |
     |---|---|
     | **Delegates work** | The pipeline locks the board itself, and can wait for it |
-    | **Debugs itself** | The agent calls `lock_device`. If the board is in use, it fails at once and says who has it |
+    | **Debugs itself** | The agent calls `lock_device`. If the board is in use, it fails at once and says who has it. A command `lnxdev-cli run` makes room first, within 45 seconds |
     | Waiting line | First come, first served |
     | Released | Also after a failure, and when the connection ends |
 
@@ -269,7 +269,7 @@ A pipeline locks its **instruments** itself in all three cases: with the command
 | Rule | Behavior |
 |---|---|
 | One holder | Other requests of `lock_device` fail at once and report who holds the device, why, and until when |
-| **Waiting line** | First come, first served. When the device becomes free, the first one in line gets it, and nobody can overtake. Only [commands](#commands-come-last) are always behind agents and issues |
+| **Waiting line** | First come, first served. When the device becomes free, the first one in line gets it. Only a job that still waits for something else lets the next one go first. Only [commands](#commands-come-last) are always behind agents and issues |
 | Repeated tests | Between two runs, others go first; then the test waits up to 10 minutes for its next turn |
 | Owner only | Only the connection that locked a device can unlock it |
 | Timeout | For `lock_device`: 30 minutes by default, 24 hours at most; call `lock_device` again to extend it |
@@ -439,7 +439,7 @@ None of them changes an entry that exists. An example also adds its pipeline in 
 ### Step 3: Check
 
 ```bash
-lnxdev-cli config --check            # is each board and instrument in the settings connected?
+lnxdev-cli config --check            # read the list: is each board and instrument connected?
 lnxdev-cli status           # is it free, and is something missing?
 ```
 
@@ -473,7 +473,7 @@ All are optional. Write only what is really connected:
 | `console_login` | `{ user = "root", password_file = "~/.config/lnxdev-mcp/BD-Linux.password" }` | Only with `console`, if it asks for a login. The password is in a file of its own, see [Console First](../linux-analysis.md#console-first) |
 | `hw_ids` | `["HW-APP-001"]` | The [designs in this board](../hardware/overview.md), each with its version: the PCB, modules, and the logic of an FPGA. Its results name them |
 | `equipments` | `["ft2232"]` | Instruments that belong to the board; they are locked together. A board can have only this, if it [measures others](../target-boards.md#boards-in-use) |
-| `power` | `{ supply = "psu-1", channel = 1, max_current = 0.5 }` | Switches the board on and off. Above `max_current` in ampere, a pipeline switches it off |
+| `power` | `{ supply = "psu-1", channel = 1, max_current = 0.5 }` | Switches the board on and off. Above `max_current` in ampere, two times one after another, a pipeline switches it off |
 | `limits` | `voltage = { min = 3.2, max = 3.4 }` | What the tests `CT-BENCH-*` accept, see [Bench](../test-framework/test-equipment.md#bench) |
 | `drive` | `{ DIO0 = [0, 1] }` | Levels that a Digilent gives to pins of the board, one after another |
 | `target` | `"qemu-mps2-an385"`, `"qemu-esp32"`, `"qemu-arm64-linux"` | A virtual board. It has its own UART and GDB |

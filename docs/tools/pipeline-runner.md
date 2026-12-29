@@ -241,7 +241,7 @@ step hot-spots --profile 3
 | Names | Without a TOML file and a script with the name of the folder, the pipeline does not run |
 | **Failure** | The first step that fails ends the script. It counts, even if the script goes on with `|| true` |
 | **Number of steps** | A script with only one step is refused before it starts; one without a step fails |
-| `on_failure` | A function of the script that runs once after a failure, to find its cause; it can only measure and read |
+| `on_failure` | A function of the script that runs once after a failure, to find its cause. Only measure and read in it: nothing checks this |
 | Change | Used by the next run, without a restart; a running one keeps its version, which is also in its result folder |
 | Mistake in a file | Only this pipeline cannot run; `get_pipelines` and `lnxdev-cli list` show the reason |
 
@@ -369,7 +369,7 @@ The run interval is **between** two runs. It is counted from the end of a run, a
 
 ![Two rows: only run 1 has build and flash, runs 2 and 3 have only the test boot](../imgs/timing_continuous.svg)
 
-With `--continuous`, only run 1 builds and flashes. The others only test. The next two pictures use it as well. The run interval stays the same.
+With `--continuous`, only run 1 builds and flashes. The others only test, until a run fails or the source changes. The next two pictures use it as well. The run interval stays the same.
 
 #### Board and Instrument
 
@@ -384,7 +384,7 @@ Without a pause, `measure` starts as soon as `boot` has passed. **The time betwe
 | **`sec_pause_in_run`** | `--pause 3` | Seconds, also `0.5` | A supply that has to settle, a network that comes up |
 | **`msec_pause_in_run`** | `--pause-ms 300` | Whole milliseconds | A short time after the board is ready |
 
-Use only one of them for a step: with both, the pipeline does not start, and says so.
+Use only one of them for a step: with both, the step fails and says so.
 
 ```bash
 # boot ends when the board prints "Ready"

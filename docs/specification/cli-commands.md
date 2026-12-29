@@ -128,7 +128,7 @@ The first two letters of the ID say what runs, so the ID comes first and its opt
 | `-c`, `--continuous` | After a passed run, only test again while the source stays the same | All steps |
 | `-b`, `--board` | Another board from `boards` of the pipeline | Its `device` |
 | `-m`, `--fixture-mode` | `mock` or `hil` | What the pipeline sets |
-| `--test-id` | Only this test, or a group such as `CT-UART-*` | All of its tests |
+| `--test-id` | Only this test, or a group such as `CT-UART-*`, if the script of the pipeline uses `$TEST_ID` | All of its tests |
 | `-w`, `--wait` | Wait for a device or project that is in use, in seconds, and go on after an agent or an issue has needed it | `0`: end at once |
 | `--worktree` | Folder name, only if `directory` has `{worktree}` | None |
 | `--json` | One JSON report at the end, see [Result Data Format](result-data-format.md) | Text |
@@ -157,7 +157,7 @@ Without options, it shows the entries for connected devices and changes nothing.
 
 ### lnxdev-cli install
 
-`lnxdev-cli install` shows the names, and `lnxdev-cli install esp-idf` installs one of them, without `sudo`: ESP-IDF into `target_tools`, what runs on a board into `target_projects`, the reference boards into `target_reference`, and only tools into `mcp/tools`:
+`lnxdev-cli install` shows the names, and `lnxdev-cli install esp-idf` installs one of them, without `sudo` (only `docker` can need it): ESP-IDF into `target_tools`, what runs on a board into `target_projects`, the reference boards into `target_reference`, and only tools into `mcp/tools`:
 
 | Name | What it installs | Size |
 |---|---|---|
@@ -174,7 +174,7 @@ What Ubuntu has, such as `gdb`, comes with `lnxdev-cli config --check --install`
 
 ### lnxdev-cli model
 
-Checks Ollama and the graphics card, and [recommends a model](../tools/local-llm.md#which-model). It downloads nothing and changes no setting.
+Checks Ollama and the graphics card, and [recommends a model](../tools/local-llm.md#which-model). It downloads nothing and changes no setting; only `--fix` does, after you agree.
 
 | Option | Meaning | Default |
 |---|---|---|
@@ -254,7 +254,7 @@ For scripts and `cron`:
 | **`2`** | Not run, or not to the end: a wrong name or option, a missing approval, a device that is in use, or an agent or issue that needed it |
 | `130` | Ended with `Ctrl+C`. The board is released |
 
-`lnxdev-cli config` ends with `0`, with `1` after a mistake in the settings, and with `2` for a wrong option.
+`lnxdev-cli config` ends with `0`, also when `--check` lists something missing, with `1` after a mistake in the settings, and with `2` for a wrong option.
 
 !!! success "Next"
     Where the settings of these commands are: [Configuration](configuration.md).

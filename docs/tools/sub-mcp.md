@@ -434,7 +434,7 @@ flowchart LR
 |---|---|---|---|---|---|---|
 | **Digilent**, for example Analog Discovery 2 | `digilent = "auto"`, or the serial number if there are several | Yes | No | Yes | Yes, `DIO0` to `DIO15` | No |
 | Power supply with SCPI | `scpi = "psu.example:5025"` | Yes | Yes | No | No | No |
-| **Multimeter with SCPI** | `scpi`, and `query = "MEAS:VOLT:DC?"` | What `query` asks for | What `query` asks for | No | No | No |
+| **Multimeter with SCPI** | `scpi`, and `query = "MEAS:VOLT:DC?"` | `measure_value`, if `query` asks for it | `measure_value`, if `query` asks for it | No | No | No |
 | **Saleae** | `logic2 = "127.0.0.1:10430"` | As analog channels | No | As analog channels | Yes | UART, SPI, I2C |
 
 !!! example "Prompt"

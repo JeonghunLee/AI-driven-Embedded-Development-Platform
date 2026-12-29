@@ -186,7 +186,7 @@ Shows in which functions a program of the server spends the time of the processo
 | **AI agent** | `get_cpu_profile` for a running process, 1 to 30 seconds |
 | **Pipeline** | `step speed --with perf ./app` |
 | Use it when | The program computes too long |
-| Look at everything | `perf report -i speed.perf`, or [as a graph](../tool-installation.md#see-it-as-a-graph) |
+| Look at everything | `perf report -i run-001-profiling-speed.perf`, or [as a graph](../tool-installation.md#see-it-as-a-graph) |
 | Checked with | `CT-PROFILE-002` |
 
 !!! tip "It waits instead of computing"
@@ -541,6 +541,7 @@ Sends data as fast as possible, and measures how much arrives.
 The server receives, and the board sends. So the board needs no open port. The steps are from the pipeline `PL-Sim-Linux`:
 
 ```bash
+port=5201
 iperf3 -s -1 -B 127.0.0.1 -p "$port" > "$RUN_PREFIX-log-iperf3-server.txt" &      # the server, for one test
 step speed --uart "sh -c 'iperf3 -c 10.0.2.2 -p $port -t 3 -f m | awk \"/receiver/ {print \\\"mbits\\\", \\\$7}\"'" --min mbits=10 --timeout 30
 ```

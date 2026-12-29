@@ -22,16 +22,17 @@ MISSING = "Docker is missing, or does not run for this account. Install it: lnxd
 
 
 @contextmanager
-def turn(dockerfile: Path, stop: threading.Event | None = None) -> Iterator[None]:
-    """Wait until no other build runs in a container: each one uses all processors, so two at a time make both slow."""
+def turn(dockerfile: Path, stop: threading.Event | None = None) -> Iterator[bool]:
+    """Wait until no other build runs in a container: each one uses all processors, so two at a time make both slow. False: stopped."""
     with (dockerfile.parent / ".lock").open("a") as file:  # free when this process ends, however it ends
-        while not (stop and stop.is_set()):
+        alone = False
+        while not alone and not (stop and stop.is_set()):
             try:
                 fcntl.flock(file, fcntl.LOCK_EX | fcntl.LOCK_NB)
-                break
+                alone = True
             except BlockingIOError:
                 time.sleep(0.2)
-        yield
+        yield alone
 
 
 def image_of(dockerfile: Path) -> str:
@@ -54,13 +55,13 @@ def prepare(dockerfile: Path, stop: threading.Event | None = None) -> str:
         raise ToolError(MISSING)
     if _made_from(image) == wanted:
         return image
-    with turn(dockerfile, stop):
-        if stop and stop.is_set():
+    with turn(dockerfile, stop) as alone:
+        if not alone:
             raise ToolError("Stopped while it was waiting for another build.")
         if _made_from(image) != wanted:  # another build may have made it meanwhile
-            _docker("pull", "--quiet", image)  # it may not be there yet
+            _docker("pull", "--quiet", image, stop=stop)  # it may not be there yet
         if _made_from(image) != wanted:
-            done = _docker("build", "--label", f"{LABEL}={wanted}", "--tag", image, "--file", str(dockerfile), str(dockerfile.parent))
+            done = _docker("build", "--label", f"{LABEL}={wanted}", "--tag", image, "--file", str(dockerfile), str(dockerfile.parent), stop=stop)
             if done.returncode:
                 raise ToolError(f"The image {image} cannot be made: {done.stdout[-2000:].strip()}")
     return image
@@ -82,8 +83,8 @@ def remove(name: str) -> None:
 
 def _project(dockerfile: Path, directory: Path) -> Path:
     """Return the folder of the whole project, because the build can be in a folder of it."""
-    projects = dockerfile.parent.with_name("target_projects")
-    return projects / directory.relative_to(projects).parts[0] if directory != projects and directory.is_relative_to(projects) else directory
+    workspace = dockerfile.parent.parent  # target_projects is next to target_dockers, and can have another name
+    return workspace.joinpath(*directory.relative_to(workspace).parts[:2]) if directory.is_relative_to(workspace) else directory
 
 
 def _rootless() -> bool:
@@ -95,11 +96,21 @@ def _made_from(image: str) -> str:
     return done.stdout.strip() if not done.returncode else ""
 
 
-def _docker(*arguments: str) -> subprocess.CompletedProcess:
+def _docker(*arguments: str, stop: threading.Event | None = None) -> subprocess.CompletedProcess:
+    """Run docker. Setting stop ends a long pull or build, so that the project and the board do not stay reserved."""
     try:
-        return subprocess.run(["docker", *arguments], stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
-                              text=True, errors="replace", timeout=SECONDS)  # fmt: skip
+        process = subprocess.Popen(["docker", *arguments], stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                                   text=True, errors="replace")  # fmt: skip
     except FileNotFoundError:
         raise ToolError(MISSING) from None
-    except subprocess.TimeoutExpired:
-        raise ToolError(f"docker {arguments[0]} took longer than {SECONDS} seconds.") from None
+    deadline = time.monotonic() + SECONDS
+    with process:
+        while True:
+            try:
+                output, _ = process.communicate(timeout=0.2 if stop else SECONDS)
+                return subprocess.CompletedProcess(process.args, process.returncode, output)
+            except subprocess.TimeoutExpired:
+                stopped = stop and stop.is_set()
+                if stopped or time.monotonic() >= deadline:
+                    process.kill()
+                    raise ToolError(f"Stopped during docker {arguments[0]}." if stopped else f"docker {arguments[0]} took longer than {SECONDS} seconds.") from None
