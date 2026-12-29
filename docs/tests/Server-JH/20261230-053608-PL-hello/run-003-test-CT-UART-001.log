@@ -1,0 +1,26 @@
+CT-UART-001, mock: PASS after 0 s, ended 2026-12-30 05:36:32
+What it checks: Data and bit timing of a UART
+Board: BD-Sim-1
+Interfaces: USB-UART
+Instruments: Saleae
+Fixture: FIXTURE-001
+
+--- Values ---
+expected_baudrate = 921600
+measured_baudrate = 921596.667
+error = 3.6168981481902543e-06
+jitter = 0.00021701388888888888
+mean = 921596.6666666666
+median = 921602.5
+min = 921490.0
+max = 921690.0
+stddev = 67.55656066503748
+
+--- What happened, in seconds since the start of the test ---
+    0.001 s  MockUARTInterface.connect() (0.0 ms)
+    0.001 s  MockSaleaeController.connect() (0.0 ms)
+    0.001 s  MockUARTInterface.write(18 bytes 'CI/CT timing probe') -> 18 (0.0 ms)
+    0.001 s  MockUARTInterface.read() -> 18 bytes 'CI/CT timing probe' (0.0 ms)
+    0.001 s  MockSaleaeController.measure_uart() -> UARTMeasurement(expected_baudrate=921600, samples=[921490, 921540, 921585, 921620, 921655, 921690], jitter=0.000217014) (0.0 ms)
+    0.002 s  MockSaleaeController.disconnect() (0.0 ms)
+    0.002 s  MockUARTInterface.disconnect() (0.0 ms)
