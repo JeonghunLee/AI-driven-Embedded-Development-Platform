@@ -2,7 +2,7 @@
   "server": "Server-JH",
   "former_names": "",
   "version": "v0.25.1 + 19 commits (01a6adb4)",
-  "updated": "2026-12-30 05:43",
+  "updated": "2026-12-30 05:49",
   "system": [
     [
       "OS",
@@ -343,7 +343,7 @@
     [
       "Signals",
       "gtkwave",
-      "-",
+      "3.3.116",
       "Installed"
     ],
     [

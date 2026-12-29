@@ -1,0 +1,16 @@
+{
+  "id": "20261230-054817-local-llm-0074ee",
+  "agent": "local-llm",
+  "model": "qwen3.5:4b",
+  "run_id": "20261230-054744-local-llm-9effe8",
+  "started": "2026-12-30T05:48:17+09:00",
+  "seconds": 2.5,
+  "input_tokens": 1200,
+  "output_tokens": 107,
+  "who": "codex",
+  "result": "answered",
+  "what": "Analyze this test run. Answer in at most 8 lines: 1. which tests passed and failed, 2. each error or warning with its line of the log, 3. the most likely reason, or 'nothing unusual'. Use only what is",
+  "source": "~/workspace/result/BD-ESP32-S3/20261230-053739-CT-UART-002/run-001-test-tests.log, lines 1-41",
+  "server": "Server-JH",
+  "log": "20261230-054817-local-llm-0074ee.log"
+}
