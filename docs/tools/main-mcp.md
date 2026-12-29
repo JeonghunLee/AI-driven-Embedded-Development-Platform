@@ -261,7 +261,6 @@ The report names the errors. `get_job_log` shows everything that was stored, als
 
 --8<-- "docs/tools/sub-mcp.md:three-words"
 
-<!-- --8<-- [start:mcp-picture] -->
 ```mermaid
 ---
 config:
@@ -333,19 +332,9 @@ flowchart RL
     style B fill:#868e9611,stroke:#868e96,stroke-dasharray:5 5
 ```
 
-**Each Sub MCP reports to the Main MCP, which keeps its status, its channels, and the phase of each channel:** green `idle`, pink `busy`, blue `new`, red `missing`. Some channels are still `idle`, so the status of the Main MCP is `used`, and other jobs start in parallel.
-<!-- --8<-- [end:mcp-picture] -->
+**The Main MCP has a copy of everything that the Sub MCPs report:** green `idle`, pink `busy`, blue `new`, red `missing`. Some channels are still `idle`, so the status of the Main MCP is `used`, and other jobs start in parallel.
 
-The job always asks for its channels, never for a whole Sub MCP. The status of the Sub MCP follows from the phases of its channels.
-
-**A channel is a name, and its phase is its state now.** There are only four. A channel is for one job, so it is `busy` at once, never "a part of it":
-
-| Channel | Phase |
-|---|---|
-| `IF-EQ-USB-digilent-0403:6014` | **`idle`** |
-| `IF-TA-UART-ESP32-0403:6010-B` | **`busy`** |
-| `IF-TA-UART-ESP32-S3-10c4:ea60` | **`new`** |
-| `IF-EQ-USB-wifi-sniffer-303a:4001` | **`missing`** |
+The job always asks for its channels, never for a whole Sub MCP. The channels belong to the Sub MCPs: what each one has, their names, and what each phase means there is in [Sub MCP](sub-mcp.md#status-channel-and-phase).
 
 **Phase: what the Main MCP does with a channel**
 
@@ -358,16 +347,7 @@ The job always asks for its channels, never for a whole Sub MCP. The status of t
 
 With `new` and `missing`, nobody can use the channel. Both come mostly from the USB: see [New and Missing](#new-and-missing).
 
-**Status: what it means for a whole Sub MCP**
-
-| Status | Its channels | Another job |
-|---|---|---|
-| **`idle`** | None is in use | Starts at once |
-| **`used`** | **Some** are in use, such as one of several builds | Still fits |
-| **`busy`** | **All** of its resources are in use. A board or an instrument is given to one job as a whole, so it is `busy` at once | Waits |
-| **`error`** | A tool or a cable is missing, **always with its `reason`** | Is refused, with the same reason |
-
-**The Main MCP has the same status, but from all channels of the server:**
+**Status of the Main MCP: from all channels of the server.** That of [one Sub MCP](sub-mcp.md#status-channel-and-phase) comes only from its own:
 
 | Status of the Main MCP | All channels | Another job |
 |---|---|---|
@@ -389,10 +369,6 @@ With `new` and `missing`, nobody can use the channel. Both come mostly from the 
 | **Docker** | - | `error` | `Docker is installed, but does not run.` |
 
 The agent, the command, and the GitHub issue that wanted to start a job all get the same words: `error: <job> cannot start. Reason: ...`
-
-**Channel: all kinds, and their names**
-
---8<-- "docs/tools/sub-mcp.md:channel-names"
 
 **The number of all channels** is at the top of `lnxdev-cli status`, sorted by kind, by `HIL` and `MOCK`, and by phase. So you see at once how many jobs can run in parallel:
 

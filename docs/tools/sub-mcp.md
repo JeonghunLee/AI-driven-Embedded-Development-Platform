@@ -122,9 +122,72 @@ flowchart LR
 
 <br/>
 
-**Three words describe everything that is in use.** The Sub MCPs report them, and the Main MCP knows all of them:
+**Each Sub MCP has its own channels.** It watches their phases, gets its status from them, and reports all of it to the Main MCP:
 
---8<-- "docs/tools/main-mcp.md:mcp-picture"
+```mermaid
+---
+config:
+  flowchart:
+    wrappingWidth: 320
+    nodeSpacing: 18
+    rankSpacing: 40
+    padding: 8
+    subGraphTitleMargin:
+      top: 4
+      bottom: 6
+---
+flowchart LR
+    subgraph T1["Target Board MCP BD-ESP32, Status: busy"]
+        direction LR
+        A1["1#46; Channel: IF-TA-UART-ESP32 <br/> - Phase: busy"]
+        A2["2#46; Channel: IF-TA-JTAG-ESP32 <br/> - Phase: busy"]
+        A1 ~~~ A2
+    end
+    subgraph T3["Target Board MCP BD-ESP32-S3, Status: idle"]
+        direction LR
+        A3["1#46; Channel: IF-TA-UART-ESP32-S3 <br/> - Phase: new"]
+    end
+    subgraph E1["Equipment MCP digilent, Status: idle"]
+        direction LR
+        E4["1#46; Channel: IF-EQ-USB-digilent <br/> - Phase: idle"]
+    end
+    subgraph E2["Equipment MCP wifi-sniffer, Status: error, Reason: no USB device"]
+        direction LR
+        E3["1#46; Channel: IF-EQ-USB-wifi-sniffer <br/> - Phase: missing"]
+    end
+    subgraph B["Build MCP, Status: used"]
+        direction LR
+        W1["1#46; Channel: CI-ESP32-001 <br/> - Phase: busy"]
+        W2["2#46; Channel: CI-ESP32S3-001 <br/> - Phase: idle"]
+        W1 ~~~ W2
+    end
+    MAIN["MAIN MCP <br/> Status: used"]
+    T1 ==>|report| MAIN
+    T3 ==>|report| MAIN
+    E1 ==>|report| MAIN
+    E2 ==>|report| MAIN
+    B ==>|report| MAIN
+
+    classDef idle fill:#2f9e4433,stroke:#2f9e44,stroke-width:2px
+    classDef busy fill:#e6498033,stroke:#e64980,stroke-width:2px
+    classDef new fill:#1c7ed633,stroke:#1c7ed6,stroke-width:2px
+    classDef missing fill:#e0313155,stroke:#e03131,stroke-width:3px,stroke-dasharray:5 5
+    classDef focus fill:#f08c0033,stroke:#f08c00,stroke-width:4px,font-weight:bold
+    class W2,E4 idle
+    class A1,A2,W1 busy
+    class A3 new
+    class E3 missing
+    class MAIN focus
+    style T1 fill:#7048e822,stroke:#7048e8,stroke-width:3px
+    style T3 fill:#7048e822,stroke:#7048e8,stroke-width:3px
+    style E1 fill:#7048e822,stroke:#7048e8,stroke-width:3px
+    style E2 fill:#7048e822,stroke:#7048e8,stroke-width:3px
+    style B fill:#7048e822,stroke:#7048e8,stroke-width:3px
+```
+
+Each violet box is one Sub MCP with its own channels: green `idle`, pink `busy`, blue `new`, red `missing`. What the Main MCP makes of all of them is in [Main MCP](main-mcp.md#status-channel-and-phase).
+
+**Three words describe everything that is in use:**
 
 <!-- --8<-- [start:three-words] -->
 | Word | What it is | Values |
@@ -167,7 +230,6 @@ flowchart LR
 
 **Rules for the name of a channel.** Each part is explained in [Rules for the Name of a Channel](ids-in-the-mcp.md#rules-for-the-name-of-a-channel):
 
-<!-- --8<-- [start:channel-names] -->
 | Channel | Name | Example |
 |---|---|---|
 | **Target board**, HIL | `IF-TA-<kind>-<board>-<USB ID>` | `IF-TA-UART-ESP32-S3-10c4:ea60` |
@@ -177,7 +239,6 @@ flowchart LR
 | **MOCK** | `IF-MO-<kind>-<virtual board or CT_ID>` | `IF-MO-UART-Sim-1` |
 | **Build** | The `CI_ID` itself | `CI-ESP32-001` |
 | **Deploy** | The `CD_ID` itself | `CD-ESP32-001` |
-<!-- --8<-- [end:channel-names] -->
 
 A new kind of channel gets a rule of its own **in this table first**.
 
