@@ -41,6 +41,7 @@ The versions before. Only the files of `mcp/configs` are kept, because the pipel
 | [20261230-055533-CT-THERMAL-all](docs/tests/Server-JH/20261230-055533-CT-THERMAL-all.md) | Server-JH | CT-THERMAL-* | - | MOCK | **passed** | 0 of 1 |
 | [20261230-055533-CT-SPI-all](docs/tests/Server-JH/20261230-055533-CT-SPI-all.md) | Server-JH | CT-SPI-* | - | MOCK | **passed** | 0 of 1 |
 | [20261230-055533-CT-SOFTCORE-all](docs/tests/Server-JH/20261230-055533-CT-SOFTCORE-all.md) | Server-JH | CT-SOFTCORE-* | - | MOCK | **passed** | 0 of 1 |
+| [20261230-055526-CT-MDIO-all](docs/tests/Server-JH/20261230-055526-CT-MDIO-all.md) | Server-JH | CT-MDIO-* | - | MOCK | **passed** | 0 of 1 |
 | [20261230-055526-CT-JTAG-all](docs/tests/Server-JH/20261230-055526-CT-JTAG-all.md) | Server-JH | CT-JTAG-* | - | MOCK | **passed** | 0 of 1 |
 | [20261230-055526-CT-I2C-all](docs/tests/Server-JH/20261230-055526-CT-I2C-all.md) | Server-JH | CT-I2C-* | - | MOCK | **passed** | 0 of 1 |
 | [20261230-055526-CT-GPIO-all](docs/tests/Server-JH/20261230-055526-CT-GPIO-all.md) | Server-JH | CT-GPIO-* | - | MOCK | **passed** | 0 of 1 |
@@ -133,6 +134,5 @@ The versions before. Only the files of `mcp/configs` are kept, because the pipel
 | [20261228-133545-PL-ESP32-Check](docs/tests/Server-JH/20261228-133545-PL-ESP32-Check.md) | Server-JH | - | PL-ESP32-Check | HIL BD-ESP32 | **passed** | 0 of 1 |
 | [20261228-125005-PL-ESP32-Check](docs/tests/Server-JH/20261228-125005-PL-ESP32-Check.md) | Server-JH | - | PL-ESP32-Check | HIL BD-ESP32 | **passed** | 0 of 10 |
 | [20261228-123426-PL-hello](docs/tests/Server-JH/20261228-123426-PL-hello.md) | Server-JH | - | PL-hello | MOCK BD-Sim-1 | **passed** | 0 of 1 |
-| [20261228-121943-PL-ESP32-Radio](docs/tests/Server-JH/20261228-121943-PL-ESP32-Radio.md) | Server-JH | - | PL-ESP32-Radio | HIL BD-ESP32 | **passed** | 0 of 1 |
 
-The latest 100 of 528 reports. All are in `docs/tests`.
+The latest 100 of 529 reports. All are in `docs/tests`.

@@ -1,0 +1,33 @@
+CT-MDIO-001, mock: PASS after 0.104 s, ended 2026-12-30 05:55:33
+What it checks: Find the Ethernet PHY of the board through MDIO, read its number 10 times, and tell whether it has a link and how fast
+Board: NoBoard
+Interfaces: MDIO
+
+--- Steps of the test ---
+PASS A PHY answers
+PASS PHY 3: the same number 10 times
+
+--- Values ---
+phys = 1
+addresses = 3
+phy_3_number = 0x2000A231
+phy_3_link = 1000 Mbit/s full duplex
+
+--- What happened, in seconds since the start of the test ---
+    0.001 s  MockMDIO.connect() (0.0 ms)
+    0.002 s  MockMDIO.scan() -> [3] (43.5 ms)
+    0.046 s  MockMDIO.chip_number(3) -> 536912433 (3.1 ms)
+    0.049 s  step: PASS A PHY answers
+    0.049 s  MockMDIO.chip_number(3) -> 536912433 (5.6 ms)
+    0.055 s  MockMDIO.chip_number(3) -> 536912433 (8.1 ms)
+    0.063 s  MockMDIO.chip_number(3) -> 536912433 (2.1 ms)
+    0.065 s  MockMDIO.chip_number(3) -> 536912433 (2.2 ms)
+    0.067 s  MockMDIO.chip_number(3) -> 536912433 (13.4 ms)
+    0.081 s  MockMDIO.chip_number(3) -> 536912433 (1.5 ms)
+    0.082 s  MockMDIO.chip_number(3) -> 536912433 (5.9 ms)
+    0.088 s  MockMDIO.chip_number(3) -> 536912433 (2.5 ms)
+    0.091 s  MockMDIO.chip_number(3) -> 536912433 (4.7 ms)
+    0.095 s  MockMDIO.chip_number(3) -> 536912433 (1.6 ms)
+    0.097 s  step: PASS PHY 3: the same number 10 times
+    0.097 s  MockMDIO.link(3) -> Link(up=True, negotiated=True, mode='1000 Mbit/s full duplex') (8.3 ms)
+    0.107 s  MockMDIO.disconnect() (0.0 ms)

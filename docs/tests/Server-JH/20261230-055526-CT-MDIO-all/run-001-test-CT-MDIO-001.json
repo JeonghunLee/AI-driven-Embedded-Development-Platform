@@ -1,0 +1,35 @@
+{
+  "run_id": "20261230-055526-CT-MDIO-all",
+  "server": "Server-JH",
+  "test_id": "CT-MDIO-001",
+  "status": "PASS",
+  "mode": "mock",
+  "seconds": 0.104,
+  "category": "communication",
+  "fixture_id": "",
+  "ended": "2026-12-30T05:55:33+09:00",
+  "interfaces": [
+    "MDIO"
+  ],
+  "equipments": [],
+  "tools": [],
+  "metrics": {
+    "phys": 1
+  },
+  "statistics": {
+    "addresses": "3",
+    "phy_3_number": "0x2000A231",
+    "phy_3_link": "1000 Mbit/s full duplex"
+  },
+  "sub_tests": [
+    {
+      "name": "A PHY answers",
+      "status": "PASS"
+    },
+    {
+      "name": "PHY 3: the same number 10 times",
+      "status": "PASS"
+    }
+  ],
+  "log": "run-001-test-CT-MDIO-001.log"
+}

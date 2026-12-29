@@ -1,0 +1,82 @@
+{
+  "run_id": "20261230-055526-CT-MDIO-all",
+  "server": "Server-JH",
+  "kind": "test",
+  "pipeline": "CT-MDIO-*",
+  "test_id": "CT-MDIO-*",
+  "fixture_mode": "mock",
+  "board": "MOCK",
+  "target_board": "NoBoard",
+  "equipment": "imitated (mock)",
+  "hw_ids": [],
+  "source": "not in Git yet",
+  "environment": {
+    "Server": "Server-JH",
+    "Server OS": "Ubuntu 24.04.3 LTS, x86_64, kernel 6.6.87.2-microsoft-standard-WSL2",
+    "Server hardware": "Intel(R) Core(TM) i7-9750H CPU @ 2.60GHz, 12 threads, 16 GiB, WSL on a Windows PC",
+    "Server software": "v0.25.1 + 19 commits (01a6adb4)",
+    "**BOARD_ID**": "NoBoard",
+    "HW_ID": "-",
+    "Source of the board": "not in Git yet",
+    "Equipment": "imitated (mock)",
+    "Channels": "IF-MO-MDIO-CT-MDIO",
+    "Fixture Mode": "mock"
+  },
+  "sec_run_interval": 0,
+  "builds": {},
+  "ci_cd": {},
+  "started": "2026-12-30T05:55:26+09:00",
+  "ended": "2026-12-30T05:55:34+09:00",
+  "total_seconds": 8.1,
+  "last_run_seconds": 8.1,
+  "statistics": {
+    "runs": 1,
+    "failed_runs": 0,
+    "failure_percent": 0.0,
+    "lowest_percent": 0,
+    "highest_percent": 79.3,
+    "failures_by_step": {}
+  },
+  "failed_steps": [],
+  "last_run": [
+    {
+      "step": "test.tests",
+      "status": "passed",
+      "seconds": 7.8,
+      "values": {},
+      "started": "2026-12-30T05:55:27+09:00",
+      "log": "run-001-test-tests.log",
+      "json": "run-001-test-tests.json",
+      "tests": [
+        "CT-MDIO-001"
+      ]
+    }
+  ],
+  "tests": {
+    "CT-MDIO-001": {
+      "mode": "mock",
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 0.104,
+      "values": {
+        "phys": [
+          1,
+          1,
+          1
+        ]
+      },
+      "description": "Find the Ethernet PHY of the board through MDIO, read its number 10 times, and tell whether it has a link and how fast",
+      "category": "communication",
+      "fixture_id": "",
+      "picture": "",
+      "sources": "",
+      "why": "",
+      "measured": "",
+      "terms": {},
+      "hw_ids": [],
+      "log": "run-001-test-CT-MDIO-001.log",
+      "json": "run-001-test-CT-MDIO-001.json"
+    }
+  }
+}
