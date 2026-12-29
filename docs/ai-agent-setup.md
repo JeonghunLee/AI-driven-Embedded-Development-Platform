@@ -32,7 +32,7 @@ flowchart LR
 
 Install one agent, then connect it to the server.
 
-### Install an Agent (Host)
+### Install an Agent
 
 Install it on the **Host**, your PC with Windows or Linux, **not on the server**. It reaches the server through SSH. One agent is enough to start.
 
