@@ -1,0 +1,30 @@
+{
+  "run_id": "20261230-055526-CT-GPIO-all",
+  "server": "Server-JH",
+  "test_id": "CT-GPIO-001",
+  "status": "PASS",
+  "mode": "mock",
+  "seconds": 0.004,
+  "category": "communication",
+  "fixture_id": "",
+  "ended": "2026-12-30T05:55:31+09:00",
+  "interfaces": [
+    "GPIO"
+  ],
+  "equipments": [],
+  "tools": [],
+  "metrics": {
+    "pins_that_flicker": 0
+  },
+  "statistics": {
+    "high": "ADBUS0, ADBUS1, ADBUS3, ADBUS4, ADBUS5, ADBUS6, ADBUS7, ACBUS0, ACBUS1, ACBUS2, ACBUS3, ACBUS4, ACBUS5, ACBUS6, ACBUS7",
+    "low": "ADBUS2"
+  },
+  "sub_tests": [
+    {
+      "name": "Each pin keeps its level",
+      "status": "PASS"
+    }
+  ],
+  "log": "run-001-test-CT-GPIO-001.log"
+}
