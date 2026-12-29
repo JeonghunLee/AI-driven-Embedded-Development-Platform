@@ -206,6 +206,7 @@ Sub MCPs:
 | `CI-...`, `CD-...` | Each `CI_ID` is a channel of the Build MCP, and each `CD_ID` is one of its board |
 | **`capacity`** | How many channels there are, and how many are free: of an FTDI chip, and of tests with `mock` |
 | `waiting` | Who comes next, with a number |
+| **`Queue`** | At the top: all waiting jobs with their IDs, their channels, and their predicted start, see [What the Queue Knows](queue-management.md#what-the-queue-knows) |
 | `event` | What has died, and when, see [Monitor MCP](monitor.md#monitor-mcp) |
 
 In a terminal, `lnxdev-cli status` shows the same status, and [`lnxdev-cli use`](device-locks.md#use-from-a-terminal) reserves a device or a project for a command. How to find all programs and read their status is in [Find Them](../environment-verification.md#check-the-status).

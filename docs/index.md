@@ -273,7 +273,7 @@ flowchart LR
     IN["Pipeline, test, <br/> or AI agent"]
     subgraph Main["MAIN MCP: Master"]
         STATUS["STATUS <br/> who uses which board <br/> and instrument"]
-        LINE@{ shape: das, label: "WAITING LINE <br/> first come, first served" }
+        LINE@{ shape: das, label: "QUEUE: WAITING LINE <br/> channels and predicted <br/> start of each job" }
         STAT["LATEST RESULTS <br/> time estimate"]
     end
     PR["PIPELINE RUNNER"]

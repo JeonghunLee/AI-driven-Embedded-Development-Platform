@@ -8,6 +8,8 @@ description: "How to use the MCP server lnxdev: which tool for a build, flash, t
 | You want to | Tool |
 | :--- | :--- |
 | See what is free, and what has an error | `get_mcp_status` |
+| See why a job waits, and when it starts | `get_mcp_status`, first entry `Main MCP`: `queue` has the `run_id`, `ids`, `channels`, `waits_for`, and `starts_in_seconds` of each job |
+| See whether Docker runs, and who builds in it | `get_docker_status` |
 | Build, flash, and test in known steps | `get_pipelines`, then `delegate_work` or `run_pipeline`. One with an `error` cannot start now: it names the missing channel or compiler. Two without a common one in `channels` run at the same time |
 | Run one test, also repeated | `get_test_list`, then `run_test` |
 | Only build | `build_project` |

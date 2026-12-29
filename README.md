@@ -36,7 +36,7 @@ flowchart TD
             C3["lnxdev-agent_mcp <br/> STDIO, one for each agent"]
             MCP["lnxdev-main_mcp <br/> one for all agents, <br/> always running"]
             JOBS["DEVICE STATUS <br/> who uses which board <br/> and instrument"]
-            SCHED["WAITING LINE <br/> of each device <br/> first come, first served"]
+            SCHED["QUEUE: WAITING LINE <br/> RUN_ID, IDs, channels, <br/> predicted start"]
             STAT["LATEST RESULTS <br/> time estimate"]
             subgraph Status["STATUS: pipeline runs and each Sub MCP"]
                 J8["PIPELINE <br/> each run"]
@@ -227,13 +227,13 @@ What works today is listed in "Available Now" of [Main MCP](docs/tools/main-mcp.
 <!-- --8<-- [start:mcp-servers] -->
 | MCP Server | Role | Area | Linux native tools |
 | :--- | :--- | :--- | :--- |
-| **Main MCP** | Master | **Status of every board, instrument, and pipeline**, gives each device to one job at a time, **waiting line for a device in use**, latest results, time estimates, starts the Sub MCPs, system information | - |
+| **Main MCP** | Master | **Status of every board, instrument, and pipeline**, gives each device to one job at a time, **queue (waiting line) for channels in use, with the `RUN_ID`, the IDs, the channels, and the predicted start of each job**, latest results, time estimates, starts the Sub MCPs, system information | - |
 | **Pipeline Runner** (a program, not an MCP server) | Runner | **Most of the work**: runs a defined pipeline directly, fast and repeatedly | The tools of its steps |
 | **Monitor MCP**, a Sub MCP | Slave, monitor | Checks every other Sub MCP and its devices, reports to the Main MCP, and **has a dead one restarted**; notices missing cables and runs without progress | `/proc`, `/sys` |
 | **CLI MCP**, a Sub MCP | Slave, commands | Registers the commands of a terminal at the Main MCP, **after all AI agents and GitHub issues**, and stops them when one of these needs their devices | `lnxdev-cli run` |
 | **Watchdog** (`systemd`, not an MCP server) | Watchdog | Restarts the Main MCP when it crashes or hangs | `systemd` |
 | Build MCP | Slave | **CI**: build, unit test, and RTL simulation | What the pipeline calls, such as `make`, `cmake`, `ninja`, `gcc`, `pytest`; `iverilog` with cocotb |
-| **Docker MCP** | Slave | The images that build the projects: versions, exchange, use, and speed. **Reports every 5 seconds whether Docker runs**, with the options when it stops | `docker` |
+| **Docker MCP** | Slave | The images that build the projects: Dockerfiles, builds, and versions; what runs now, and the settings; how many containers run, and what they use; exchange of an image. **Reports to the Main MCP whether Docker runs**, with the options when it stops | `docker` |
 | Profiling MCP | Slave | **Kernel**: messages and state. **App**: CPU, functions, memory, packets | Its MCP tools: `dmesg`, `/proc`, `/sys`, `perf`. In a pipeline or a test also `valgrind`, `strace`, `ltrace`, `gprof`, `uftrace`, `vmstat`, `tcpdump` |
 | Target Board MCP, one for each board | Slave | **CD**: deploy, flash, reset. **CT**: target test. **Collect logs of the board**: UART log, commands on the UART console and through SSH, `/proc`, `/sys` | `ssh`, `openocd`, `esptool`, `cat` for `/proc` and `/sys`, `qemu-system-arm`, `qemu-system-aarch64`, and `qemu-system-xtensa` for virtual boards; Python: pyserial |
 | Debug MCP | Slave | GDB, registers, crash dump. Its jobs run in the Target Board MCP, because only one process can hold the connection to a board | `gdb-multiarch`, `openocd` |
@@ -276,7 +276,8 @@ AI agents never connect to a Sub MCP directly.
 | **Events** | What the Monitor MCP has noticed in the last 24 hours, such as a cable that was missing for a while |
 | **Time now** | How long the run or the lock already lasts |
 | **Time estimate** | The usual time, how much of it is left, and for a repeated test the time of all runs; from at least 5 earlier runs that passed |
-| Start | When the next one in the waiting line probably starts |
+| **Queue** | In the first entry, `Main MCP`: every waiting job with its `RUN_ID`, all its IDs and channels, which `RUN_ID` has them, when it starts, and its latency |
+| **Channels** | How many there are, and in which phase: `idle`, `used`, `missing`, or `new` |
 <!-- --8<-- [end:agents-sub-status] -->
 
 <!-- --8<-- [start:sub-mcp-status] -->
@@ -961,11 +962,11 @@ The local LLM works on command of Claude Code or Codex: it runs the pipelines, c
 | AI Agent (Codex / Claude Code) | Command / Analysis / Difficult development / Review |
 | Sub Agent (Local LLM, Ollama) | Takes jobs from its queue, sorts failures, and reports to the AI agent. Programs of the server run its jobs: repeated tests, CI / CD / CT, Git, and logs |
 | Linux Native Tools | Execution |
-| Main MCP (Master) | Status of every board, instrument, and pipeline, and who uses it / Gives each device to one job at a time / Waiting line, first come, first served / Latest results and time estimates / Starts the Sub MCPs, again when they are dead |
+| Main MCP (Master) | Status of every board, instrument, and pipeline, and who uses it / Gives each device to one job at a time / Queue: waiting line, first come, first served, with the channels and the predicted start of each job / Latest results and time estimates / Starts the Sub MCPs, again when they are dead |
 | Pipeline Runner | Does most of the work, started through the Main MCP: runs a defined pipeline directly with the Linux native tools, repeats it fast, saves the reports and logs with Mock and HIL apart, publishes them if asked, and reports to the Main MCP |
 | Monitor MCP (Slave) | A Sub MCP without jobs of its own. Checks every other Sub MCP, the tools, the cables, and the runs all the time, and reports to the Main MCP, which starts a dead Sub MCP again |
 | CLI MCP (Slave) | A Sub MCP. Registers the commands of a terminal, puts them last, and stops them when an AI agent or a GitHub issue needs their devices |
-| Docker MCP (Slave) | A Sub MCP. Watches Docker, its images, and the builds in them, checks the settings against this state, and reports to the Main MCP |
+| Docker MCP (Slave) | A Sub MCP. Builds Dockerfiles and keeps their versions / Watches Docker, its containers, and what they use / Checks and changes the settings / Exchanges images / Reports to the Main MCP |
 | Watchdog (`systemd`) | Restarts the Main MCP when it crashes or hangs |
 | Sub MCP (Slave) | Runs the single jobs of one area: build, profiling, target board (one Sub MCP for each board), debug, equipment (one for each instrument), local LLM. The Main MCP shows the process and the job of each one in the status |
 | Test Framework | Test / Validation |

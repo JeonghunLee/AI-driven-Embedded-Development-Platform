@@ -103,7 +103,7 @@ All tools, sorted by MCP:
 | **Main MCP** | `get_job_status` | What runs now for all agents: pipelines with their current step and the expected end, and devices in use | No |
 | **Main MCP** | `get_job_results` | Latest results of all pipelines, also of other agents, with the result folder | No |
 | **Main MCP** | `get_job_log` | The complete stored logs of a job by its `RUN_ID`: list its files, read them in parts, or search in them | No |
-| **Main MCP** | `get_mcp_status` | Which areas are free, and who waits for them: build, profiling, debug, the local LLM, each board and instrument, and each project that is built | No |
+| **Main MCP** | `get_mcp_status` | Which areas are free, and who waits for them: build, profiling, debug, the local LLM, each board and instrument, and each project that is built. Its [queue](queue-management.md#what-the-queue-knows): why each job waits, and when it starts | No |
 | **Main MCP** | `get_devices` | Shared devices and who has locked them | No |
 | **Main MCP** | `get_usb_adapters` | FTDI chips, Digilent devices, and UART adapters on the USB, with id and serial number; opens nothing | No |
 | **Main MCP** | `lock_device` | Lock a device or a [project](main-mcp.md#one-agent-for-each-project) for exclusive use, or extend the lock | No |
