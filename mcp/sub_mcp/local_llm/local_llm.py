@@ -276,12 +276,13 @@ def run_task(
     task: str,
     inputs: list[tuple[str, str]],
     output: Path | None = None,
+    server_state: bool = False,
 ) -> LocalLlmResult:
-    """Run the task on each input, in parts that fit the model's context, or once to write a file.
+    """Run the task on each input, in parts that fit the model's context, or once to write a file. With server_state the model also knows each status and phase.
 
     The request goes through the Main MCP to the Local LLM MCP. Only this process writes the file.
     """
-    body = {"config": asdict(config), "model": model, "task": task, "inputs": inputs, "file": output and output.name}
+    body = {"config": asdict(config), "model": model, "task": task, "inputs": inputs, "file": output and output.name, "server_state": server_state}
     response = ticket.ask(body)
     if "error" in response:
         raise ToolError(response["error"])
@@ -295,12 +296,24 @@ def run_task(
     return LocalLlmResult(model, str(output), [], [])
 
 
+def _server_state() -> str:
+    """Ask the Main MCP for the status of all Sub MCPs and the phase of their channels. Without an answer, the model works without it."""
+    from main_mcp.mcp_status import describe_server  # it needs this module
+
+    try:
+        state = describe_server()
+    except (ToolError, OSError):
+        return ""
+    return f"\n\nState of the server now, from the Main MCP. Use it only to tell a missing cable or compiler from an error of the firmware:\n{state}\n"
+
+
 def answer_request(body: dict) -> dict:
     """Ask Ollama what run_task has sent. Runs in the Local LLM MCP."""
     config = LocalLlmConfig(**body["config"])
     if body["file"]:
         return {"text": _draft_file(config, body["model"], body["task"], body["inputs"], body["file"])}
-    result = _answer_parts(config, body["model"], body["task"], body["inputs"])
+    task = body["task"] + (_server_state() if body.get("server_state") else "")
+    result = _answer_parts(config, body["model"], task, body["inputs"])
     return {"answers": [asdict(answer) for answer in result.answers], "unprocessed": result.unprocessed}
 
 

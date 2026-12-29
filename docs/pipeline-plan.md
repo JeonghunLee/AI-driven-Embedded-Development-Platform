@@ -101,7 +101,7 @@ Most of the work of an AI agent is a pipeline: a ready one, or one that the agen
 | **One after another** | The steps run strictly in the defined order, and the next one starts only when the one before has ended; so every run is the same, and no two steps use the board at once |
 | Several runs | One after another on the same board, in parallel on different boards |
 | **Only what it needs** | A run touches only the board and tools of its own steps; all other Sub MCPs go on working |
-| Sub MCPs in between | They are not called; those that belong to the pipeline change their status to `pipeline`, see [One After Another on a Board](#one-after-another-on-a-board) |
+| Sub MCPs in between | They are not called; those that belong to the pipeline change their status to `used` or `busy`, see [One After Another on a Board](#one-after-another-on-a-board) |
 | Same code | The runner and the Sub MCPs use the same functions for flash, UART, and measuring, so both behave in the same way |
 | Main MCP | Always runs; every run registers there before its first step and waits in line if another run uses the same board |
 | Main MCP restarts | The runner finishes its current run and keeps the result; it registers again first, and a repeated test then goes on with the next run |
@@ -360,7 +360,7 @@ flowchart LR
 | Combine | A pipeline can use several connections, for example the power supply for power on and the UART for the result; the steps still run one after another |
 | Recording | An instrument that records during the next steps is started by one step and read by a later one |
 | Not connected | A measurement without its instrument is reported as `not connected`, not as passed; a pipeline that needs it to switch the power does not start |
-| In use | A run registers the board and all its instruments with the Main MCP; the Equipment MCP of each one changes to `pipeline` |
+| In use | A run registers the board and all its instruments with the Main MCP; the Equipment MCP of each one changes to `busy` |
 | UART first | Also here: the UART decides whether the board works, and the instruments explain why not |
 | Limits | The current limit is in the settings of the board, and no pipeline can raise it |
 | Serial port names | Use `/dev/serial/by-id/`, because `/dev/ttyUSB0` can change after a restart; an FTDI chip with several channels has one port for each |
@@ -372,7 +372,7 @@ flowchart LR
 
 <br/>
 
-| Pipeline | Steps | Sub MCPs with the status `pipeline` |
+| Pipeline | Steps | Sub MCPs that it uses |
 |---|---|---|
 | `PL-ci` | Build, unit test, RTL simulation | Build |
 | `PL-cd` | Deploy, flash, power on reset | Target Board, Equipment (power supply) |
@@ -405,7 +405,7 @@ A run needs its board for itself. **The status in the Main MCP decides:** if it 
 
 | Step | What happens |
 |---|---|
-| Start of a run | The runner tells the Main MCP what it uses; the board, its instruments, and the tools of its steps show `pipeline` with the run and the step |
+| Start of a run | The runner tells the Main MCP what it uses; the board, its instruments, and the tools of its steps show `used` or `busy` with the run and the step |
 | Which ones | Only what the steps of this run need; all others stay free |
 | In use | The run waits with `--wait`, first come, first served; the status shows how long the run before it still takes |
 | Single job | `lock_device` fails at once and names the run |
@@ -493,7 +493,7 @@ The Pipeline Runner repeats the tests, and the local LLM reads the logs of the f
 
     **After a failure**, the kernel of the board is asked on its UART console, also about its network, before SSH is tried, see [Linux Analysis](linux-analysis.md#console-first). If the console asks for a login, the password comes from a file.
 
-    A step names a building block with its `CI_ID`, `CD_ID`, or `CT_ID`. The Main MCP registers every run and keeps two runs off the same board. `lnxdev-cli status` shows the current step and which Sub MCPs have the status `pipeline`.
+    A step names a building block with its `CI_ID`, `CD_ID`, or `CT_ID`. The Main MCP registers every run and keeps two runs off the same board. `lnxdev-cli status` shows the current step and which Sub MCPs are `used` or `busy`.
 
 ### Continuous Test
 

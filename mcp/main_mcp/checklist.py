@@ -20,7 +20,7 @@ TASK = 'the task "Remote Setup-2: Install Missing Tools" in VS Code Remote (Linu
 MENU_FOLDERS = ("/etc/xdg/menus", "/usr/share/desktop-directories")  # WaveForms does not install without them on a server
 PCB_TOOLS = "lnxdev-cli install"
 SIZES = {  # of the commands that install the tools of this server
-    f"{PCB_TOOLS} esp-idf": "0.3 GB with Docker, else 6 GB", f"{PCB_TOOLS} copper": "230 MB", f"{PCB_TOOLS} boards": "90 MB, needs KiCad and copper", f"{PCB_TOOLS} libraries": "400 MB",
+    f"{PCB_TOOLS} esp-idf": "0.3 GB with Docker, else 6 GB", f"{PCB_TOOLS} esp-idf-full": "6 GB, about 4 minutes", f"{PCB_TOOLS} host-tools": "0.7 GB, the image", f"{PCB_TOOLS} copper": "230 MB", f"{PCB_TOOLS} boards": "90 MB, needs KiCad and copper", f"{PCB_TOOLS} libraries": "400 MB",
     f"{PCB_TOOLS} wifi-sniffer": "20 MB, only the source", f"{PCB_TOOLS} linux-board": "15 MB",
     f"{PCB_TOOLS} gnuradio": "2.4 GB", f"{PCB_TOOLS} openems": "3 GB, is built here, takes long", f"{PCB_TOOLS} xyce": "3 GB with its libraries, is built here, takes long",
     "lnxdev-cli report install": "160 MB",
@@ -167,6 +167,15 @@ def _dockerfile() -> bool:
     return bool(dockerfiles(load_tools_dir().parents[1] / "target_dockers"))
 
 
+def _only_installed() -> bool:
+    """Must KiCad, ngspice, and Gerbv be installed? With Docker they run in it, and their packages are only an option."""
+    return not (find("docker") and _dockerfile())
+
+
+def _host_tools() -> bool:
+    return (load_tools_dir() / "host-tool").is_file()
+
+
 def _has_local_llm() -> bool:
     try:
         return bool(load_local_llm_config())
@@ -193,10 +202,11 @@ ITEMS = [  # the groups have the names and the order of the menu of the document
          needed=_any_device(lambda entry: entry.target == LINUX)),
     Item("Target Boards - ESP32", "ESP32 tools", "Flash and debug an ESP32, also the virtual one; without Docker, also build", how="lnxdev-cli install esp-idf", find=_esp32_tools,
          needed=lambda: _esp32_tools() or _any_device(_esp32)()),
-    Item("Hardware Verification - PCB", "kicad-cli", "Check a design, and make the files for the factory", "kicad", repository="ppa:kicad/kicad-10.0-releases", find=_kicad),
+    Item("Hardware Verification - PCB", "host tools", "KiCad, ngspice, and Gerbv in Docker", how="lnxdev-cli install host-tools", find=_host_tools, needed=lambda: not _only_installed()),
+    Item("Hardware Verification - PCB", "kicad-cli", "Check a design, and make the files for the factory", "kicad", repository="ppa:kicad/kicad-10.0-releases", find=_kicad, needed=_only_installed),
     Item("Hardware Verification - PCB", "KiCad libraries", "Symbols and footprints, to draw your own circuits", how=f"{PCB_TOOLS} libraries", find=_kicad_libraries, needed=_kicad_libraries),
-    Item("Hardware Verification - PCB", "gerbv", "Check the files for the factory", "gerbv"),
-    Item("Hardware Verification - PCB", "ngspice", "Simulate an analog circuit", "ngspice"),
+    Item("Hardware Verification - PCB", "gerbv", "Check the files for the factory", "gerbv", needed=_only_installed),
+    Item("Hardware Verification - PCB", "ngspice", "Simulate an analog circuit", "ngspice", needed=_only_installed),
     Item("Hardware Verification - PCB", "fasthenry", "Resistance and inductance of a track", how=f"{PCB_TOOLS} copper"),
     Item("Hardware Verification - PCB", "fastcap", "Capacitance between tracks", how=f"{PCB_TOOLS} copper"),
     Item("Hardware Verification - PCB", "pcb-python", "Impedance of a track from the layers of the board", how=f"{PCB_TOOLS} copper"),

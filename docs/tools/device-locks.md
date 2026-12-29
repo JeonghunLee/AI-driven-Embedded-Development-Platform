@@ -7,16 +7,15 @@
     An agent locks it only to work on the device itself. The **Main MCP**, which always runs, gives each device to one process at a time.
 
 ??? question "Is a lock something else than the status?"
-    **No. A lock is the status of the device in the Main MCP.** There is no second lock that could disagree with it:
+    **No. A locked device is `busy` in the Main MCP: the phase of its channels, and the status of its Sub MCP.** There is no second lock that could disagree with it:
 
     | Who uses the device | Status in [`get_mcp_status`](main-mcp.md#tools) | Who may start |
     |---|---|---|
     | Nobody | `idle` | The first one who asks |
-    | An agent with `lock_device`, `lnxdev-cli use`, [VS Code Debugging](../vs-code-debugging.md), or a test with `hil` | `busy` | Nobody else |
-    | A pipeline | `pipeline` | Nobody else |
-    | Nobody, but a tool or a cable is missing | `error` | It can be reserved, but the job will probably fail |
+    | A pipeline, an agent with `lock_device`, `lnxdev-cli use`, [VS Code Debugging](../vs-code-debugging.md), or a test with `hil` | `busy` | Nobody else |
+    | Nobody, but a tool or a cable is missing | `error` | No job: a pipeline, a `CI_ID`, a `CD_ID`, or a test that needs it is [refused at once](main-mcp.md#errors-before-the-start), with the reason. An agent can still reserve it, to look for the mistake |
 
-    **So a correct status is what matters most**, see [Status and Waiting Line](main-mcp.md#status-and-waiting-line). There is no queue for the devices: it would be added [only if it is needed](queue-management.md#queue-only-if-needed).
+    **So a correct status is what matters most**, see [Status and Waiting Line](main-mcp.md#status-and-waiting-line). Who has to wait stands in the [queue of the Main MCP](queue-management.md#queue-of-the-main-mcp), one line for all devices. A single device has [no queue of its own](queue-management.md#which-mcp-has-a-queue).
 
     An agent reads the status to **plan** its work. It never decides by itself that a device is free: only the Main MCP does, when it looks and reserves in one step.
 
@@ -37,9 +36,9 @@ flowchart LR
     I["GitHub Issue"] & A["AI Agent"] ==> M
     C["Command <br/> lnxdev-..."] --> CLI["CLI MCP <br/> comes last"] --> M
     subgraph Main["MAIN MCP: look and reserve in one step"]
-        M{"Is everything <br/> free that <br/> the job needs?"}
+        M{"Phase of each <br/> channel of the job: <br/> all idle?"}
     end
-    M -->|yes| R["Board, instruments, <br/> and project <br/> belong to this job"] --> F["Released at its end"]
+    M -->|yes| R["Its channels <br/> phase: busy <br/> their Sub MCP <br/> status: busy"] --> F["Released at its end <br/> phase: idle"]
     M -->|no| W["Told who uses it: <br/> wait, or end"]
 
     classDef entry fill:#1c7ed633,stroke:#1c7ed6,stroke-width:2px
@@ -95,7 +94,7 @@ What happens then depends on who asks:
 | Request | What happens |
 |---|---|
 | **GitHub Issue** | A [waiting message](github-issue-driven-workflow.md#the-server-is-busy) in the issue tells what it waits for. It starts by itself later |
-| **AI Agent** | `lock_device`, `run_pipeline`, and `build_project` end at once and name the user. `delegate_work` waits in line, for the board, the project, and the instruments |
+| **AI Agent** | `lock_device`, `run_pipeline`, and `build_project` end at once and name the user. `delegate_work` and `run_test` wait in line, for the board, the project, and the instruments |
 | **Command** | It ends at once and names the user. With `--wait 600` it waits, behind all agents and issues |
 
 What a second job does while the first one runs:
@@ -105,7 +104,100 @@ What a second job does while the first one runs:
 | The same pipeline again | Refused, or waits with `--wait` |
 | Another pipeline, same board | Refused, or waits with `--wait` |
 | Another board, but it builds in the same project | Refused, or waits with `--wait` |
-| Another board and another project | Both run at the same time |
+| Another board and another project | **Both run at the same time** |
+
+**Only the same thing waits.** Tests and tools that share nothing always run at the same time:
+
+| Jobs | At the same time? |
+|---|---|
+| Two boards, each with its own UART and JTAG, and a Digilent device | **Yes**, all three |
+| Tests with `mock`, also while a board is used for `hil` | **Yes**: a mock uses no device |
+| Checks of a circuit board or of an FPGA (`DV-*`), [KiCad and ngspice](../toolchains.md#host-tools-in-docker) | **Yes** |
+| The same test twice | No, one after another |
+| UART and JTAG of **the same** board | No: JTAG stops the processor, so the UART would be silent and a good board would fail |
+| Two builds in Docker | No, [one after another](../toolchains.md#build-in-docker): each uses all processors |
+
+!!! info "How does the Main MCP know that it is the same thing?"
+    From three sources, before a job starts:
+
+    | Source | Example |
+    |---|---|
+    | **The USB itself** | Two names lead to the port `1-3`, so they are one device, also when the settings do not say it |
+    | `equipments` in the settings | `BD-ESP32` is connected through `ft2232`, so both are taken together |
+    | **Programs that have it open** | `openocd` or `minicom` in a terminal, without the Main MCP: the device is `busy` |
+
+    `lnxdev-cli status` shows the place on the USB for each board and instrument, such as `USB 1-3:1.0, 10c4:ea60, ttyUSB2`.
+
+#### Channels
+
+**Each UART, JTAG, and other connection is a [channel](sub-mcp.md#status-channel-and-phase) with a name of its own**, and the Main MCP counts them, real ones (`HIL`) and those of virtual boards (`MOCK`) apart. `lnxdev-cli status`:
+
+```text
+Channels: 8 in all: 6 idle, 2 busy. UART 2 HIL (1 busy), 3 MOCK; JTAG 1 HIL (1 busy); USB 2 HIL
+
+Sub MCPs:
+  busy      Target Board MCP BD-ESP32 (same hardware as ft2232)
+            RUN_ID    20260115-100000-PL-ESP32
+            - busy:    IF-TA-UART-ESP32-0403:6010-B      HIL   USB 1-1:1.1, 0403:6010, ttyUSB0
+            - busy:    IF-TA-JTAG-ESP32-0403:6010-A      HIL   USB 1-1:1.0, 0403:6010
+  idle      Target Board MCP BD-Sim-1
+            - idle:    IF-MO-UART-Sim-1                  MOCK  qemu-mps2-an385
+  idle      Equipment MCP digilent
+            - idle:    IF-EQ-USB-digilent-0403:6014      HIL   USB 1-2:1.0, 0403:6014
+```
+
+The Main MCP does not look itself. **The Sub MCPs report to it**, and it decides from these numbers what can run at the same time:
+
+| Who | Reports | When |
+|---|---|---|
+| **Monitor MCP** | Every UART, JTAG, and USB channel, real and virtual; **which USB channel has died, and where it was** | Always, each second |
+| **Target Board MCP** | Its board and the job that uses it | While the board is used |
+| **Equipment MCP** | Its instrument and the job that uses it | While the instrument is used |
+
+| | |
+|---|---|
+| **`phase`** | The state of a channel: `idle`, `busy`, `new` while its Sub MCP takes it, or `missing` when its cable or its board is gone |
+| **The name** | The server makes it itself, see [the rules](sub-mcp.md#status-channel-and-phase). The end can be left out: `IF-TA-UART-ESP32` |
+| **USB channel** | `1-1:1.0` is channel 0 (A) of the device at port `1-1`. An FT2232 has two channels, each a UART or JTAG of its own |
+| **Not in the settings** | A port that is only connected is no channel yet. `get_usb_adapters` and `lnxdev-cli config` show it, so that you can add it to the settings. Then its phase is [`new`](main-mcp.md#new-and-missing) for a moment |
+| **Reserve it** | With or without the USB ID: `lock_device("IF-TA-UART-ESP32")`, or `lnxdev-cli use IF-TA-UART-ESP32 <command>`. This takes **its whole board**, so also `IF-TA-JTAG-ESP32`; other boards stay free |
+| **Who uses it** | The job with its `RUN_ID`, above the channels of the board |
+| **How many at most** | An FT2232 has 2 channels, an FT4232 has 4, and a CP210x has 1: `capacity` shows them, and which are free. **HIL**: one job for each board or instrument. **MOCK**: no USB is needed, so one test for each processor of the server; more only make each other slower |
+| **A test with `mock`** | Has a simulated channel while it runs, such as `IF-MO-UART-CT-UART-002`, below `Mock tests` |
+| **A pipeline, a CD_ID, or a test** | Its channels are known **before it starts**: `lnxdev-cli list`, `channels` in `get_pipelines`, and `Channels` in its report. Without a common channel, pipelines run at the same time. With one, the later one waits, and starts by itself. Each `CI_ID` and `CD_ID` is a channel too: different ones do not wait for each other, except in the same project or on the same board |
+| **For AI agents** | `channels`, each with its `phase`, and `capacity` in `get_mcp_status` |
+| **When one dies** | `missing`, and `was at USB 1-3:1.0`. Its ID stays the same. A job that needs it is not started; all others go on |
+| **An instrument on the USB** | One channel, such as `IF-EQ-USB-digilent-0403:6014`, also when it has no serial port |
+
+??? info "What is at the end of an ID?"
+    | Kind | End of the ID | See it with |
+    |---|---|---|
+    | UART, JTAG, SPI, I2C, FIFO, USB | USB ID, `0403:6010` | `lsusb` |
+    | A channel of an FTDI chip | USB ID and its letter, `0403:6010-B` | |
+    | MAC, a network | Name of the network interface, `eth0` | `ifconfig` |
+    | Mock | Nothing | |
+
+    Two adapters with the same USB ID do not get mixed up: the board or the instrument is in the ID too.
+
+!!! warning "If two settings lead to the same channel"
+    The Main MCP never gives it to two jobs. `lnxdev-cli status` and `lnxdev-cli config --check` name **the file and the line to correct**. Nothing is changed by itself: only the wiring tells which one is right.
+
+    | Conflict | Correct |
+    |---|---|
+    | Two boards have the same UART | `serial` of one of them in `devices.toml`. The ports that are still free are shown |
+    | The UART of a board is a channel of an instrument | `equipments = ["ft2232"]` below the board in `devices.toml`. It is then shown at the board, and no longer at the instrument |
+    | A channel of an FTDI chip got another use | `channels` in `pytest.test_equipments.ftdi.toml` |
+
+**An FTDI chip can be both.** What a channel is used for decides, not the chip:
+
+| Use of the channel | Belongs to | Setting |
+|---|---|---|
+| **JTAG** or UART console of a board | **Target Board MCP** | `openocd` or `serial` of the board, with `equipments = ["ft2232"]` |
+| **SPI, I2C, GPIO**, to test something | **Equipment MCP** | `channels`, such as `B = ["spi"]` |
+| **FIFO** to an FPGA | **Equipment MCP** | `channels`, such as `A = ["fifo"]` |
+
+??? question "Why is the whole chip reserved, and not one channel?"
+    It is one USB device: a reset for one channel also disconnects the other one, and the tests `CT-FTDI-*` use both. So while a job uses the JTAG of a board, channel B is busy too.
 
 #### Commands Come Last
 
@@ -129,6 +221,22 @@ The stopped run does not count in the statistics.
 | `lnxdev-cli run` | It stops, as above |
 | `lnxdev-cli use` | **It is not stopped**, because nobody knows whether its program is just writing the flash. The agent is told who uses the device |
 | [VS Code Debugging](../vs-code-debugging.md) | **It is not stopped**, because a person looks at the board. The status says `debug in VS Code` |
+
+**A command that cannot start says exactly why**, from what the Main MCP knows. `lnxdev-cli run`:
+
+```text
+IN USE BY ANOTHER JOB: nothing more was started
+  In use   BD-ESP32
+  Used by  codex
+  For      PL-ESP32-Full
+  Since    2026-01-15 10:00:00
+  Channel  IF-TA-UART-ESP32-0403:6010-B, used by RUN_ID 20260115-100000-PL-ESP32-Full
+  Free     in about 6 min
+  To wait  add --wait 600, in seconds
+  See all  lnxdev-cli status
+```
+
+If a cable or a compiler is missing, it gives an [error before the start](main-mcp.md#errors-before-the-start) instead.
 
 `get_mcp_status` shows the running and the waiting commands as `CLI MCP`. It has no process of its own: the command itself does the work, so its output and ++ctrl+c++ stay in the terminal.
 
@@ -163,7 +271,7 @@ flowchart LR
         L["lock_device"] --> B["Target Board MCP <br/> Debug MCP <br/> Equipment MCP"] --> U["unlock_device"]
     end
     subgraph Auto["NO LOCK BY YOU: the pipeline does it"]
-        P["Pipeline, delegate_work, <br/> build_project"] --> S["Board, instruments, project <br/> status: pipeline"] --> E["Free after the last run"]
+        P["Pipeline, delegate_work, <br/> build_project"] --> S["Board, instruments, project <br/> status: busy"] --> E["Free after the last run"]
     end
     subgraph Queue["NO LOCK: no device is used"]
         Q["Profiling MCP"]
@@ -195,7 +303,7 @@ flowchart LR
 | Build MCP | No | `build_project` reserves the project itself |
 | Profiling MCP, Local LLM MCP | No | Each job is complete in itself, and no other one can disturb it |
 | Git, GitHub MCP | No | They use no hardware |
-| **Any of them in a pipeline** | **No** | The run locks its board and instruments, and `get_mcp_status` shows `pipeline` with the name of the run |
+| **Any of them in a pipeline** | **No** | The run locks its board and instruments, and `get_mcp_status` shows `busy` with the name of the run |
 
 !!! warning "One exception: the tool run_pipeline"
     `delegate_work` and `run_test` lock the devices themselves. If an agent starts a pipeline with the MCP tool `run_pipeline`, it has to lock the board first.
@@ -205,8 +313,8 @@ flowchart LR
 ??? question "Why is a waiting line not enough for a board?"
     A queue only puts **single calls** in order. To debug, an agent flashes the board, sets a breakpoint, and reads a register: three calls, with time to think in between. With only a queue, the flash of another agent could come between them, and the register would belong to other firmware. The lock keeps the board for the whole time.
 
-??? question "What does the status `pipeline` mean?"
-    While a pipeline runs, its Sub MCPs show `pipeline`, so everyone sees that the board is in use and by which run. The status **shows** it; the lock behind it **prevents** that somebody else gets the board. A `lock_device` meanwhile fails at once and names the run.
+??? question "What does the status show while a pipeline runs?"
+    While a pipeline runs, its board and instruments are `busy`, and the lines below name the pipeline, its `RUN_ID`, and the step. So everyone sees that the board is in use and by which run. The status **shows** it; the lock behind it **prevents** that somebody else gets the board. A `lock_device` meanwhile fails at once and names the run.
 
     Both are one entry in the Main MCP: it looks whether the status is `idle` and changes it in **one step**, so two jobs never get the same board. See [Who Gets a Device](queue-management.md#who-gets-a-device).
 
@@ -358,7 +466,7 @@ None of them changes an entry that exists. An example also adds its pipeline in 
 
 === "Microcontroller with JTAG"
 
-    With a debug probe, the server can also flash, reset, read registers, and use GDB. It starts OpenOCD itself, with the file `BD-ESP32.cfg` for the probe and the processor, see [OpenOCD](serial-and-gdb.md#openocd).
+    With a debug probe, the server can also flash, reset, read registers, and use GDB. It starts OpenOCD itself, with the file `BD-ESP32.cfg` for the probe and the processor, see [OpenOCD](../development/serial-gdb-crash.md#openocd).
 
     Here the probe is an FTDI adapter, which is an instrument with an entry of its own. `equipments` makes both **one hardware**: who locks one of them also has the other.
 

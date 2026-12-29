@@ -210,6 +210,8 @@ lnxdev-cli install docker
 docker run --rm hello-world        # check: Hello from Docker!
 ```
 
+For KiCad, ngspice, and Gerbv in Docker as well: `lnxdev-cli install host-tools`, see [Host Tools in Docker](toolchains.md#host-tools-in-docker).
+
 A project that is named in a [`Dockerfile`](toolchains.md#build-in-docker) is now built in Docker. To register an image of your own:
 
 1. Write into the first two lines of `target_dockers/Dockerfile.target.<name>.1.0` the image, `# image: <account>/<name>-build:1.0`, and the projects that it builds, `# projects: my-board`.

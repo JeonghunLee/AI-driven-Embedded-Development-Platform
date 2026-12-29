@@ -29,7 +29,7 @@ def started(monkeypatch):
 @pytest.mark.parametrize(
     ("name", "module"),
     [("PL-hello", cli.PIPELINES), ("CI-HELLO-001", cli.PIPELINES), ("CD-ESP32-001@6a48ae7", cli.PIPELINES),
-     ("CT-UART-*", cli.TESTS), ("DV-ERC-001", cli.TESTS), ("night", cli.TESTS)],
+     ("CT-UART-*", cli.TESTS), ("DV-ERC-001", cli.TESTS), ("HW-PCB-FILTER-001", cli.TESTS), ("night", cli.TESTS)],
 )  # fmt: skip
 def test_the_id_says_what_runs(started, name, module):
     assert started("run", name, "--repeat", "3") == (0, [(module, "lnxdev-cli", ["run", name, "--repeat", "3"])])

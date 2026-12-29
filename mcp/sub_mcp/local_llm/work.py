@@ -64,7 +64,7 @@ def describe_problems(reports: list[PipelineReport], warnings: bool = False) -> 
 
 def summarize(ticket: Ticket, config: LocalLlmConfig, problems: str) -> str:
     try:
-        answers = run_task(ticket, config, config.model, SUMMARY_TASK, [("problems", problems)]).answers
+        answers = run_task(ticket, config, config.model, SUMMARY_TASK, [("problems", problems)], server_state=True).answers
         return "\n\n".join(answer.answer for answer in answers)
     except ToolError as exc:
         return f"The local LLM gave no summary: {exc}"

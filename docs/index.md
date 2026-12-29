@@ -30,11 +30,11 @@ The **AI-driven Embedded Development Platform** is a Linux server that gives AI 
 
 <br/>
 
-[AI-driven-CI-CT](https://jeonghunlee.github.io/AI-driven-CI-CT/) is a **test framework for embedded software**. Every test has a **TEST_ID**, such as `CT-UART-001`, and runs in one of two modes: `mock` without hardware, or `hil` with real hardware.
+[AI-driven-CI-CT](https://jeonghunlee.github.io/AI-driven-CI-CT/) is a **test framework for embedded software**. Every test has a **[CT_ID](id-structure.md)**, such as `CT-UART-001`, and runs in one of two modes: `mock` without hardware, or `hil` with real hardware.
 
 ```mermaid
 flowchart LR
-    VS["VS Code"] --> RUN["Tests with a TEST_ID <br/> mock or hil"]
+    VS["VS Code"] --> RUN["Tests with a CT_ID <br/> mock or hil"]
     AI["AI Agent <br/> local MCP"] --> RUN
     GH["GitHub <br/> issue, self-hosted runner"] --> RUN
     RUN --> RES["Report <br/> with MkDocs"]
@@ -143,7 +143,7 @@ flowchart LR
 | Local LLM | Runs pipelines, collects logs, commits, and writes pull requests on command of an agent |
 
 !!! note "Current state"
-    Real boards support locks, UART, and SSH, and with [OpenOCD](tools/serial-and-gdb.md#openocd) also flash, reset, registers, GDB, and the crash dump of a Cortex-M. An ESP32 [without a debug probe](tools/esp32.md#an-esp32-s3-without-a-debug-probe) is flashed and reset through its UART. With a [real ESP32](tools/esp32.md#status), flash, reset, registers, a breakpoint with GDB, and firmware profiling passed. The crash dump was not tried with a real Cortex-M yet.
+    Real boards support locks, UART, and SSH, and with [OpenOCD](development/serial-gdb-crash.md#openocd) also flash, reset, registers, GDB, and the crash dump of a Cortex-M. An ESP32 [without a debug probe](tools/esp32.md#an-esp32-s3-without-a-debug-probe) is flashed and reset through its UART. With a [real ESP32](tools/esp32.md#status), flash, reset, registers, a breakpoint with GDB, and firmware profiling passed. The crash dump was not tried with a real Cortex-M yet.
 
 #### More Than a Self-Hosted Runner
 
@@ -177,15 +177,16 @@ A self-hosted runner of GitHub Actions runs fixed steps on a computer with board
 | See which tool takes which ID | [IDs in the MCP](tools/ids-in-the-mcp.md) |
 | Share boards between agents | [Device Locks](tools/device-locks.md) |
 | Run firmware without hardware | [Virtual Board](tools/virtual-board.md) |
-| Use a serial port or GDB | [Serial and GDB](tools/serial-and-gdb.md) |
+| Use a serial port or GDB | [Serial, GDB, and Crash Analysis](development/serial-gdb-crash.md) |
 | Stop a board at a line of its source, yourself | [VS Code Debugging](vs-code-debugging.md) |
 | **Test a board, and find out why a test fails** | [Test Automation](test-automation.md) |
-| Find out why firmware crashed | [Crash Analysis](tools/crash-analysis.md) |
+| Find out why firmware crashed | [Crash Analysis](development/serial-gdb-crash.md#crash-analysis) |
 | Find slow code | [Profilers](test-framework/profilers.md) |
 | Build, flash, and test in one go | [Pipeline Runner](tools/pipeline-runner.md) |
 | Repeat tests from a GitHub issue | [GitHub Issue-driven Workflow](tools/github-issue-driven-workflow.md) |
 | **See how work reaches the board** | [Target Board](target-boards.md) |
 | Hand work to a local LLM | [Local LLM](tools/local-llm.md) |
+| Know what works today, and what comes next | [Development](development/overview.md) |
 | Understand the parts | [Main MCP](tools/main-mcp.md), [Sub MCP](tools/sub-mcp.md), [Pipeline Plan](pipeline-plan.md) |
 
 
@@ -196,7 +197,7 @@ A self-hosted runner of GitHub Actions runs fixed steps on a computer with board
 The local LLM and all MCP servers run on the **Linux development server**; the AI agents are remote and reach it **only through SSH**. The **Main MCP** (Master) decides what runs. Most of the work is a **pipeline**, which runs without MCP. Single jobs go to the **Sub MCPs** (Slaves).
 
 !!! info "The whole system"
-    What works today, with its limits, is listed in [Main MCP](tools/main-mcp.md#available-now) and [Sub MCP](tools/sub-mcp.md#available-now).
+    What works today, with its limits, is listed in [Main MCP](tools/main-mcp.md#available-now) and [Sub MCP](tools/sub-mcp.md#the-sub-mcps).
 
 --8<-- "README.md:architecture"
 
@@ -233,7 +234,7 @@ flowchart LR
     W1["SSH"]
     subgraph MM["MAIN MCP: Master"]
         CON["lnxdev-agent_mcp <br/> STDIO, one for each agent"]
-        MAIN["lnxdev-main_mcp <br/> status of every device"]
+        MAIN["lnxdev-main_mcp <br/> status, channels, <br/> and phases"]
     end
     A1 & A2 --> W1
     W1 <-->|STDIO| CON
@@ -271,17 +272,17 @@ config:
 flowchart LR
     IN["Pipeline, test, <br/> or AI agent"]
     subgraph Main["MAIN MCP: Master"]
-        STATUS["STATUS <br/> who uses which board <br/> and instrument"]
-        LINE@{ shape: das, label: "WAITING LINE <br/> first come, first served" }
+        STATUS["STATUS of each Sub MCP <br/> CHANNEL: IF-, CI-, CD- <br/> PHASE: idle, busy, <br/> new, missing"]
+        LINE@{ shape: das, label: "QUEUE: WAITING LINE <br/> channels and predicted <br/> start of each job" }
         STAT["LATEST RESULTS <br/> time estimate"]
     end
     PR["PIPELINE RUNNER"]
     SUB["SUB MCP <br/> single job"]
     IN --> STATUS
-    STATUS -->|in use| LINE
-    LINE -->|free: the first one| STATUS
-    STATUS ==>|1. free: go| PR
-    STATUS -->|2. free: single job| SUB
+    STATUS -->|busy| LINE
+    LINE -->|idle: the first one| STATUS
+    STATUS ==>|1. all idle: go| PR
+    STATUS -->|2. idle: single job| SUB
     STAT -->|time left| STATUS
 
     classDef entry fill:#1c7ed633,stroke:#1c7ed6,stroke-width:2px
@@ -308,7 +309,7 @@ config:
 ---
 flowchart LR
     START["AI Agent or <br/> GitHub Issue <br/> PL-hello"]
-    REG["Register at <br/> the Main MCP"]
+    REG["Main MCP registers it <br/> its channels: <br/> phase busy"]
     subgraph Steps["Pipeline: strictly one after another"]
         S1["CI <br/> build"] --> S2["CD <br/> deploy, flash"] --> S3["CT <br/> UART, SSH, GDB <br/> equipment"]
     end
@@ -346,7 +347,7 @@ config:
 flowchart LR
     AGENT["AI Agent"] ==> SSH["SSH <br/> to the server"]
     subgraph MM["MAIN MCP: Master"]
-        CON["lnxdev-agent_mcp <br/> STDIO, one for each agent"] ==>|local socket| MAIN["lnxdev-main_mcp <br/> status, one for all agents"]
+        CON["lnxdev-agent_mcp <br/> STDIO, one for each agent"] ==>|local socket| MAIN["lnxdev-main_mcp <br/> status, channels, <br/> and phases, <br/> one for all agents"]
     end
     SSH ==>|STDIO| CON
     subgraph Sub["SUB MCP: Slaves"]
@@ -357,9 +358,11 @@ flowchart LR
         M5["Equipment MCP <br/> one for each instrument"]
         M6["Git MCP <br/> helper: commit, push"]
         M7["Local LLM MCP"]
-    end
-    subgraph Own["A server of its own, not started by the MAIN MCP"]
-        M8["GitHub MCP, official <br/> issues, pull requests if allowed"]
+        M9["Docker MCP <br/> images for the builds"]
+        M12["Patch MCP <br/> bugs, patches"]
+        M10["Monitor MCP <br/> checks the others, USB, runs"]
+        M11["CLI MCP <br/> commands, last in line"]
+        M8["GitHub MCP, official <br/> issues, no board needed"]
     end
     subgraph Native["Linux native tools"]
         N1["make, gcc, pytest"]
@@ -370,16 +373,22 @@ flowchart LR
         N6["git"]
         N7["ollama"]
         N8["github-mcp-server"]
+        N9["docker"]
+        N10["/proc, /sys"]
+        N11["terminal, cron"]
     end
-    MAIN --> M1 & M2 & M3 & M4 & M5 & M7
+    MAIN --> M1 & M2 & M3 & M4 & M5 & M7 & M9 & M10 & M11 & M12
     MAIN -.->|only if needed| M6
     M1 --> N1
     M2 --> N2
     M3 --> N3
     M4 --> N4
     M5 --> N5
-    M6 --> N6
+    M6 & M12 --> N6
     M7 --> N7
+    M9 --> N9
+    M10 --> N10
+    M11 --> N11
     SSH -->|STDIO| M8 --> N8
 
     classDef entry fill:#1c7ed633,stroke:#1c7ed6,stroke-width:2px
@@ -387,16 +396,15 @@ flowchart LR
     classDef mcp fill:#f08c0033,stroke:#f08c00,stroke-width:2px
     classDef native fill:#0c859933,stroke:#0c8599,stroke-width:2px
     class MAIN focus
-    class CON,M1,M2,M3,M4,M5,M6,M7,M8 mcp
-    class N1,N2,N3,N4,N5,N6,N7,N8 native
+    class CON,M1,M2,M3,M4,M5,M6,M7,M8,M9,M10,M11,M12 mcp
+    class N1,N2,N3,N4,N5,N6,N7,N8,N9,N10,N11 native
     class AGENT,SSH entry
     style MM fill:#f08c0011,stroke:#f08c00,stroke-width:3px
     style Sub fill:#f08c0011,stroke:#f08c00,stroke-dasharray:5 5
-    style Own fill:#f08c0011,stroke:#f08c00,stroke-width:2px
     style Native fill:#0c859911,stroke:#0c8599,stroke-dasharray:5 5
 ```
 
-Each **Sub MCP** does the single jobs of one area with the Linux native tools and keeps its own status. While a pipeline uses its area, its status is `pipeline`. The [GitHub MCP](tools/github-mcp.md) is no Sub MCP: it is the official server of GitHub, which the agent uses directly. The Git MCP is only a helper for commit and push, and does not exist today, because the command `git` does it. Details: [Sub MCP](tools/sub-mcp.md).
+Each **Sub MCP** does the single jobs of one area with the Linux native tools and keeps its own status. While a pipeline uses its area, its status is `used` or `busy`, and names the run. Two always run and report by themselves: the [Docker MCP](tools/docker-mcp.md) knows whether Docker works and who builds in which image, and the [Monitor MCP](tools/monitor.md) finds what has died, such as a USB channel. The [GitHub MCP](tools/sub-mcp.md#github-mcp) is the official one of GitHub. It is the only one that the agent uses directly, because it needs no board. The Git MCP is only a helper for commit and push, and does not exist today, because the command `git` does it. Details: [Sub MCP](tools/sub-mcp.md).
 
 ### Monitoring
 
@@ -416,14 +424,14 @@ flowchart LR
     subgraph Checked["Checked"]
         SUB["Other Sub MCPs"]
         RUN["Pipeline runs"]
-        DEV["Devices, cables"]
+        DEV["Channels: <br/> USB, cables"]
     end
     WD -->|restart when dead| MAIN
     MAIN -->|start, restart| MON
     MAIN -->|restart when dead| SUB
     MON -->|check| RUN & DEV
     MON -->|check| SUB
-    MON -->|report| MAIN
+    MON -->|"channels, phases, <br/> events"| MAIN
 
     classDef focus fill:#f08c0066,stroke:#f08c00,stroke-width:4px,font-weight:bold
     classDef mcp fill:#f08c0033,stroke:#f08c00,stroke-width:2px
@@ -449,11 +457,11 @@ config:
 ---
 flowchart LR
     AGENT["AI Agent"]
-    MAIN["MAIN MCP <br/> registers, reports"]
+    MAIN["MAIN MCP <br/> status, channels, <br/> and phases <br/> of the server"]
     subgraph Link["Local LLM MCP"]
         RQ["REQUEST QUEUE <br/> FIFO or Priority"]
         RS["RESPONSE QUEUE <br/> FIFO"]
-        ST["STATUS <br/> idle, busy, error"]
+        ST["STATUS <br/> idle, busy, error <br/> channels of its job"]
     end
     LLM["LOCAL LLM: Sub Agent <br/> sorts failures <br/> writes summaries"]
     PIPE["1. PIPELINE RUNNER <br/> CI / CD / CT <br/> repeated tests"]

@@ -213,10 +213,12 @@ def test_environment_of_a_ci_id(server, tmp_path):
     assert json.loads((folder / "build.json").read_text())["environment"] == {
         "toolchain": "Mine", "programs": {"my-cc": "my-cc 1.20 small"}, "variables": {"MODE": "small"},
     }  # fmt: skip
-    for version, more, reason in (("1.2", "", "not 1.2"), ("20", "", "not 20"), ("", ', none = ""', "none is missing")):
+    for version, more, reason in (("1.2", "", "not 1.2"), ("20", "", "not 20")):
         write(version, more)
         [report] = server("CI-APP-001", 1)
         assert steps(report) == [("build.CI-APP-001.environment", "failed")] and reason in report["steps"][0]["failure"], report
+    write("", ', none = ""')
+    assert "error: CI-APP-001 cannot start. Reason: CI-APP-001: none not installed." in server("CI-APP-001", 2)  # known before anything runs
 
 
 DOCKER = """#!/bin/sh
@@ -289,8 +291,8 @@ def test_a_ci_id_builds_in_docker(server, tmp_path, monkeypatch):
     assert "Docker does not run" in built_with["note"] and "image" not in built_with and built_with["programs"]["bash"]
     ids = tmp_path / "pipelines" / "ci_cd_ids.toml"
     ids.write_text(ids.read_text().replace('bash = ""', 'none = ""'))
-    [report] = server("CI-APP-001", 1)
-    assert "none is missing" in report["steps"][0]["failure"] and "lnxdev-cli install docker" in report["steps"][0]["failure"]
+    error = server("CI-APP-001", 2)
+    assert "none not installed" in error and "lnxdev-cli install docker" in error
 
 
 def test_only_one_build_runs_in_a_container(tmp_path, monkeypatch):

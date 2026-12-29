@@ -143,7 +143,7 @@ Install these extensions in **VS Code Host** (your PC). They add a chat panel ne
         codex mcp remove lnxdev
         ```
 
-The [GitHub MCP](tools/github-mcp.md#setup) is a second entry, also through SSH. Agents need it only to read and write issues.
+The [GitHub MCP](tools/sub-mcp.md#github-mcp-setup) is a second entry, also through SSH. Agents need it only to read and write issues.
 
 Then check the connection, and start a **new conversation**. Agents load the tools only when a conversation starts:
 
@@ -197,7 +197,7 @@ args = ["-T", "dev-server", ".local/bin/lnxdev-github-mcp"]
 | MCP server | Role | What the agent can do with it |
 |---|---|---|
 | **`lnxdev`** | Boards and tests | Build, flash, test, read UART logs, debug, measure, and lock a board |
-| **`github`** | [GitHub issues](tools/github-mcp.md) | Read and write issues, comments, and labels. It is optional |
+| **`github`** | [GitHub issues](tools/sub-mcp.md#github-mcp) | Read and write issues, comments, and labels. It is optional |
 
 | Part | Meaning |
 |---|---|

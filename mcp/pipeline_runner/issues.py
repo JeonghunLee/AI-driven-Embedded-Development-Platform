@@ -40,13 +40,15 @@ from main_mcp.config import (
     load_pipelines,
     load_ci_cd,
     load_chosen_tests,
-    load_hw_ids,
+    load_design,
     load_result_dir,
     load_tests,
     select_test,
     select_worktree,
 )
+from main_mcp.job_errors import require_everything
 from main_mcp.locks import DeviceBusy, main_client, unregistered_user, when_free
+from main_mcp.queue_plan import describe_start, plan_job
 from main_mcp.main_mcp import Claim
 from main_mcp.mcp_status import RUNS, describe_seconds, run_time
 from main_mcp.process_name import program, show_command
@@ -54,7 +56,7 @@ from pipeline_runner import db_branch, github
 from pipeline_runner.bugs import BUG_ID, PATCH_ID, Bug, Patch, Records
 from pipeline_runner.issue_form import PREFIXES, describe
 from pipeline_runner.pipeline import PipelineReport
-from pipeline_runner.result_folders import find_job, hw_of_tests
+from pipeline_runner.result_folders import find_job
 from pipeline_runner.results import ResultFolder, ci_cd_results, ci_cd_table, environment_table, failed_steps, redact, result_table
 from pipeline_runner.run_environment import describe_environment
 from pipeline_runner.test_results import summary_table
@@ -215,6 +217,11 @@ def tell_waiting(config: IssuesConfig, number: int, wanted: set[str], reason: st
         old = _notice(number)
         since = old["since"] if old else datetime.now().astimezone().isoformat(timespec="seconds")
         lines = ["# Waiting: the server is busy with other work", "", "| Item | Value |", "|---|---|", *(f"| {name} | {value} |" for name, value in rows)]
+        if wanted and not begun and any("/" not in name for name in wanted):
+            job = plan_job(AGENT, f"issue #{number}", wanted, datetime.fromisoformat(since).timestamp())
+            public = [re.sub(r"RUN_ID (?!\d{8}-\d{6}-(?:PL|CI|CD|CT|DV|HW)-)\S+", "another run", text) for text in job.waits_for if text.startswith("IF-") and "RUN_ID " in text]
+            lines += [f"| Channel in use | {text} |" for text in public]
+            lines += [f"| Place in the queue | {len(job.behind) + 1} |", f"| **Starts** | {describe_start(job)} |"]
         if begun:
             lines.append("| State | The run has begun, and waits before its next step |")
         lines += [f"| Waiting since | {_time(datetime.fromisoformat(since))} |", f"| Last look | {_time(datetime.now().astimezone())} |", ""]
@@ -338,7 +345,7 @@ def select_pipeline(config: IssuesConfig, labels: set[str]) -> PipelineConfig:
         asked = [kind for kind, prefixes in KINDS.items() if any(label.startswith(prefixes) for label in labels)]
         if len(special) > 1 or len(asked) > 1 or modes:
             raise ToolError(f"An issue asks for one thing: {', '.join(KINDS)}. A design, a patch, and a bug have their own tests and their own mode.")
-        return select_design(special[0]) if special[0].startswith(HW_PREFIX) else select_retest(config, special[0])
+        return load_design(special[0].removeprefix(HW_PREFIX)) if special[0].startswith(HW_PREFIX) else select_retest(config, special[0])
     if ids := [label for label in labels if label.startswith((CI_PREFIX, CD_PREFIX, COMMIT_PREFIX))]:
         if names or tests or modes:
             raise ToolError("An issue has either a CI_ID, a CD_ID, or both, or a CT_ID, or a PIPELINE_ID. For other combinations, use a pipeline.")
@@ -352,16 +359,6 @@ def select_pipeline(config: IssuesConfig, labels: set[str]) -> PipelineConfig:
         raise ToolError(f"The pipeline of this issue is not enabled for issues. {ENABLE}")
     pipeline = select_test(load_pipeline(names[0]), None, modes[0] if modes else None)
     return select_worktree(pipeline, config.worktree or None if "{worktree}" in str(pipeline.directory) else None)
-
-
-def select_design(label: str) -> PipelineConfig:
-    """Return the job with all checks of a design. They only read its files in the repository, so they need no board and no entry in the settings."""
-    name, designs = label.removeprefix(HW_PREFIX), load_hw_ids()
-    if name not in designs or not (tests := designs[name].get("tests")):
-        raise ToolError("This server has no HW_ID with this name and with tests, see hw_ids.toml.")
-    if (newer := hw_of_tests({*tests})) != name:
-        raise ToolError(f"The files now belong to {newer}, which has the same tests. Ask for {newer}.")
-    return load_chosen_tests(tests)
 
 
 def recorded(label: str) -> tuple[Bug, Patch | None]:
@@ -671,6 +668,7 @@ def _run(config: IssuesConfig, number: int, labels: set[str], received: datetime
     try:
         pipeline, repeat = select_pipeline(config, labels), select_repeat(config, labels)
         interval = select_interval(labels, pipeline)
+        require_everything(pipeline)  # such as a missing cable: the answer names the channel
     except ToolError as exc:
         text = str(exc)
         comment(config, number, not_started(text))

@@ -251,8 +251,12 @@ tests = ["DV-RTL-001", "DV-RTL-002"]
     output, edits, [comment] = run(["HW_ID:HW-RTL-PWM-002", "repeat:1"])
     assert "## Hardware Summary" in comment, comment
     assert "| **HW_ID** | HW-RTL-PWM-002 |" in comment and "of 2 |" in comment and "| DV_ID | DV-RTL-001, DV-RTL-002 |" in comment
-    assert list((tmp_path / "result" / "no-board" / "hw").glob("HW-RTL-PWM-002/*/report.json"))
+    assert list((tmp_path / "result" / "no-board" / "hw").glob("HW-RTL-PWM-002/*-HW-RTL-PWM-002/report.json"))
     _, _, [comment] = run(["HW_ID:HW-RTL-PWM-001"])
+    environment = {**os.environ, "LNXDEV_MCP_CONFIG": str(tmp_path / "devices.toml")}  # a command takes the HW_ID, too
+    for wrong, text in ((["HW-RTL-PWM-003"], "no HW_ID with this name"), (["HW-RTL-PWM-002", "--fixture-mode", "hil"], "read only files")):
+        done = subprocess.run([sys.executable, "-m", "sub_mcp.boards.board_test", "run", *wrong], env=environment, capture_output=True, text=True, timeout=30)
+        assert done.returncode and text in done.stderr, done.stdout + done.stderr
     assert comment.startswith("# Error: the request was not started") and "| **Reason** | " in comment
 
 
@@ -305,6 +309,7 @@ def test_success_and_busy_device(run, tmp_path, monkeypatch):
     assert "waiting" in output and not edits
     [comment] = comments  # so nobody takes a busy server for one that does nothing
     assert "# Waiting: the server is busy" in comment and "| Waiting for | `board-a` |" in comment
+    assert "| Place in the queue | 1 |" in comment and "| **Starts** | at any moment: the job before takes longer than usual |" in comment
     assert comment.count("| Waiting for |") == 1 and "| Used by | a test, just started |" in comment and "codex" not in comment and "debug" not in comment
 
     output, _, comments = run(["PIPELINE_ID:good"])

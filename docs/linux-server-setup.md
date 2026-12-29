@@ -202,7 +202,7 @@ Then open **VS Code Remote (Linux server)**, a second window, with **Remote-SSH:
 | `FAILED, the reason is above the list` | A tool could not be installed; the others are | Read the message of its command above the list, then run `Remote Setup-2: Install Missing Tools` again, and choose only this one |
 | A permission is missing, such as for `get_kernel_log`, `perf`, or `tcpdump` | Ubuntu allows it only for administrators | Choose its number in `Remote Setup-2: Install Missing Tools`, see [Permissions](tool-installation.md#permissions) |
 | The Main MCP does not run | The service has stopped | `Main MCP: Log` shows why, then `Main MCP: Restart` |
-| `error` for a board or an instrument | The cable or a program is missing; the reason is in the same line | Connect or install it, then `CLI: Status` again |
+| `error` for a board or an instrument | The cable or a program is missing; the `reason` is in the line below | Connect or install it, then `CLI: Status` again |
 | `lnxdev` is missing or not connected | The agent is not registered, or uses an old path | [Connect an Agent](ai-agent-setup.md#connect-an-agent) again, and start a new conversation |
 
 **What needs what:** a new installation has only the virtual board `BD-Sim-1`.
@@ -293,7 +293,7 @@ mv ~/workspace ~/workspace_before   # on the server, while no test is running; t
 | 1 | `Host Setup-2: Install on Server`, through SSH | `lnxdev-cli status` |
 | 2 | Settings and tokens, see the table below | `lnxdev-cli config --check` |
 | 3 | `Remote Setup-2: Install Missing Tools` | The same list, without `MISSING` |
-| 4 | [Docker](toolchains.md#build-in-docker) needs nothing: the images are still there, or come with the first build | `docker images` |
+| 4 | [Docker](toolchains.md#build-in-docker): the images are still there, or come with the first build. Only `lnxdev-cli install host-tools` again, for the new folder | `lnxdev-cli docker` |
 | 5 | Tests, first one that builds: `PL-ESP32-Full` before `PL-ESP32-Crash` and `PL-ESP32-Profile`, which need its firmware | [Pipeline Results](tests/pipeline-results.md) |
 
 !!! warning "Reload VS Code Remote (Linux server)"

@@ -1,5 +1,7 @@
 """Draw the timing diagrams of the documents: docs/imgs/timing_*.svg.
 
+timing_channels has a row for each run and for each channel; the color says which run uses it.
+
 python scripts/draw_timing.py
 
 Time goes to the right. Each device has its own row, so a pipeline with more devices has more rows. The signal is high
@@ -44,6 +46,23 @@ DIAGRAMS = {
          [(0, 13), (16, 20), (23, 27)], [], [(13, 16), (20, 23)]),
     ],
 }  # fmt: skip
+
+
+# Which run uses which channel: the name of each RUN_ID, its color, when it was asked, and its steps
+RUNS = [
+    ("20260115-100000-PL-ESP32-Full", "#1c7ed6", "#a5d1f5", 0, [("build", 0, 8), ("flash", 8, 12), ("test", 12, 22)]),
+    ("20260115-100002-PL-Sim-Linux", "#2f9e44", "#b2e2bd", 2, [("test", 2, 16)]),
+    ("20260115-100004-CT-DIGILENT-001", "#9c36b5", "#e3bfec", 4, [("test", 4, 10)]),
+    ("20260115-100006-PL-ESP32-Check", "#e8590c", "#ffd0b0", 6, [("test", 22, 31)]),
+]
+CHANNELS = [  # each with the number of the run, and from when until when it has the channel
+    ("CI-ESP32-001", [(0, 0, 8)]),
+    ("CD-ESP32-001", [(0, 8, 12)]),
+    ("IF-TA-UART-ESP32", [(0, 0, 22), (3, 22, 31)]),
+    ("IF-TA-JTAG-ESP32", [(0, 0, 22), (3, 22, 31)]),
+    ("IF-EQ-USB-digilent", [(2, 4, 10)]),
+    ("IF-MO-UART-Sim-Linux", [(1, 2, 16)]),
+]
 
 
 def text(x: float, y: float, words: str, color: str = BLACK, anchor: str = "middle", weight: str = "normal", size: int = 14) -> str:
@@ -103,7 +122,49 @@ def draw(pipelines: list) -> str:
     return "\n".join([*parts, "</svg>", ""])
 
 
+def draw_channels() -> str:
+    """Above: each run with its steps and its waiting time. Below: who uses each channel. Both have the same time."""
+    left, end, bar, row = 262, 33, 26, 36
+    x = lambda seconds: left + seconds * 22  # noqa: E731
+    first = 40  # the first row of the runs
+    second = first + row * len(RUNS) + 44
+    axis = second + row * len(CHANNELS) + 6
+    width, height = x(end) + 24, axis + 30
+    parts = [
+        f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width:g} {height}" width="{width:g}" height="{height}" font-family="Roboto, Arial, sans-serif">',
+        f'<rect width="{width:g}" height="{height}" rx="6" fill="#ffffff"/>',
+    ]
+    for seconds in range(0, end + 1, 2):
+        parts.append(f'<line x1="{x(seconds):g}" y1="{first - 6}" x2="{x(seconds):g}" y2="{axis + 5}" stroke="#e9ecef"/>')
+        parts.append(text(x(seconds), axis + 20, f"{seconds} s", GREY, size=12))
+
+    def add(top: float, begin: float, stop: float, words: str, color: str, fill: str, dashes: str = "") -> None:
+        parts.append(f'<rect x="{x(begin):g}" y="{top:g}" width="{x(stop) - x(begin):g}" height="{bar}" rx="3" fill="{fill}" stroke="{color}" stroke-width="1.5"{dashes}/>')
+        parts.append(text((x(begin) + x(stop)) / 2, top + 18, words, size=13))
+
+    parts.append(text(12, first - 14, "RUN_ID: what runs", BLUE, "start", "bold", 15))
+    for index, (name, color, fill, asked, steps) in enumerate(RUNS):
+        top = first + row * index
+        parts.append(text(left - 12, top + 18, name, color, "end", "bold", 13))
+        if steps[0][1] > asked:
+            add(top, asked, steps[0][1], "waits: its channels are busy", color, "#ffffff", ' stroke-dasharray="5 4"')
+        for step, begin, stop in steps:
+            add(top, begin, stop, step, color, fill)
+    parts.append(text(12, second - 14, "Channel: who uses it", BLUE, "start", "bold", 15))
+    for index, (name, uses) in enumerate(CHANNELS):
+        top = second + row * index
+        parts.append(text(left - 12, top + 18, name, GREY, "end", "bold", 13))
+        parts.append(f'<line x1="{left}" y1="{top + bar}" x2="{x(end):g}" y2="{top + bar}" stroke="#ced4da"/>')
+        for run, begin, stop in uses:
+            words = "used by " + RUNS[run][0].split("-", 2)[2]
+            add(top, begin, stop, words if stop - begin > 7 else "busy", RUNS[run][1], RUNS[run][2])
+    parts.append(f'<path d="M{left} {axis} H{x(end) + 10:g} m-8 -5 l8 5 l-8 5" fill="none" stroke="{GREY}" stroke-width="2"/>')
+    parts.append(text(left - 12, axis + 5, "Time", GREY, "end", "bold", 13))
+    return "\n".join([*parts, "</svg>", ""])
+
+
 if __name__ == "__main__":
+    (IMAGES / "timing_channels.svg").write_text(draw_channels(), encoding="utf-8", newline="\n")
     for name, pipelines in DIAGRAMS.items():
         (IMAGES / f"{name}.svg").write_text(draw(pipelines), encoding="utf-8", newline="\n")
         print(f"docs/imgs/{name}.svg")

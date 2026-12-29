@@ -2,6 +2,7 @@
 
 import asyncio
 import json
+import os
 import subprocess
 import sys
 import time
@@ -56,7 +57,7 @@ def test_command(settings, tmp_path):
     done = command("run", "CT-UART-001", "--repeat", "2", "--json")
     result = json.loads(done.stdout)
     assert done.returncode == 0 and result["statistics"]["runs"] == 2 and result["board"] == "MOCK"
-    assert result["folder"].endswith("-board-test")
+    assert result["folder"].endswith("-CT-UART-001")
     refused = command("run", "CT-USB-001", "--fixture-mode", "hil")
     assert refused.returncode == 2 and "for hil: CT-FTDI-*" in refused.stderr
     assert "is not a CT_ID or DV_ID" in command("run", "nothing").stderr
@@ -84,8 +85,12 @@ def test_stop(settings, flaky, connect, monkeypatch):
 
     async def scenario():
         async with connect("claude") as claude:
+            (settings / "test_cases" / "test_a.py").write_text("import time\ndef test_a():\n    time.sleep(60)\n")
             started = await ok(claude, "run_test", test_id="CT-A-001", repeat=6)
-            assert (await claude.call_tool("run_test", {"test_id": "CT-A-001"})).is_error  # one at a time
+            again = await ok(claude, "run_test", test_id="CT-A-001")  # the same test waits for its turn
+            assert "still running" in again["statistics"] and again["run_id"] != started["run_id"]
+            again = await ok(claude, "stop_test", run_id=again["run_id"])
+            assert again["finished"] and again["stopped"] == "Stopped before the first run."
             result = await ok(claude, "stop_test", run_id=started["run_id"])
             assert result["finished"] and result["runs"] == 0 and result["stopped"]
             assert (await ok(claude, "get_job_status"))["result"] == []
@@ -126,5 +131,34 @@ def test_stop_in_a_pause(settings, flaky, connect):
                 await asyncio.sleep(0.2)
             result = await ok(claude, "stop_test", run_id=started["run_id"])
             assert result["finished"] and result["runs"] == 1 and "between two runs" in result["stopped"]
+
+    asyncio.run(scenario())
+
+
+def test_different_tests_run_at_the_same_time(settings, flaky, connect, tmp_path):
+    """Also of two agents. Only the one whose instrument is in use waits, and it gets it as soon as it is free."""
+    (settings / "tests.toml").write_text('uses_hil = { "CT-H-*" = ["instrument"] }\n')
+    go = tmp_path / "go"
+    (settings / "test_cases" / "test_a.py").write_text(
+        f"import time\nfrom pathlib import Path\ndef test_a():\n    while not Path({str(go)!r}).exists():\n        time.sleep(0.1)\n"
+    )
+    devices = Path(os.environ["LNXDEV_MCP_CONFIG"])
+    devices.write_text(devices.read_text() + '\n[devices.instrument]\nftdi = { serial = "none" }\n')
+
+    async def scenario():
+        async with connect("claude") as claude, connect("codex") as codex:
+            await ok(codex, "lock_device", device="instrument", purpose="look")
+            runs = [
+                (claude, await ok(claude, "run_test", test_id="CT-A-001")), (claude, await ok(claude, "run_test", test_id="CT-A-002")),
+                (codex, await ok(codex, "run_test", test_id="CT-A-003")), (claude, await ok(claude, "run_test", test_id="CT-H-001", fixture_mode="hil")),
+            ]  # fmt: skip
+            assert len({run["run_id"] for _, run in runs}) == 4 and "locked by codex" in runs[3][1]["statistics"]
+            jobs = [job["resource"].rpartition(", ")[2] for job in (await ok(claude, "get_job_status"))["result"] if job["resource"].startswith("test/")]
+            assert sorted(jobs) == ["CT-A-001 mock", "CT-A-002 mock", "CT-A-003 mock"]
+            go.touch()
+            await ok(codex, "unlock_device", device="instrument")
+            for client, run in runs:
+                result = await ok(client, "get_test_result", run_id=run["run_id"], wait_seconds=30)
+                assert result["finished"] and result["runs"] == 1 and result["run_id"] == run["run_id"], result
 
     asyncio.run(scenario())

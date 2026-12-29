@@ -4,7 +4,7 @@
 
 !!! abstract "Virtual Board (QEMU)"
     Flash, reset, and debug firmware **without hardware** on a Cortex-M3 board (`mps2-an385`) emulated by QEMU.
-    When firmware fails, continue with [Crash Analysis](crash-analysis.md). For a virtual ESP32, see [ESP32](esp32.md). For a board with Linux, see [Virtual Board With Linux](#virtual-board-with-linux).
+    When firmware fails, continue with [Crash Analysis](../development/serial-gdb-crash.md#crash-analysis). For a virtual ESP32, see [ESP32](esp32.md). For a board with Linux, see [Virtual Board With Linux](#virtual-board-with-linux).
 
 ```mermaid
 flowchart LR
@@ -129,4 +129,4 @@ flowchart LR
     QEMU calculates every ARM instruction on this computer. So the speed of the network and of programs says nothing about your board.
 
 !!! success "Next"
-    Debug with [Serial and GDB](serial-and-gdb.md), or find out why firmware fails with [Crash Analysis](crash-analysis.md).
+    Debug, or find out why firmware fails, with [Serial, GDB, and Crash Analysis](../development/serial-gdb-crash.md).

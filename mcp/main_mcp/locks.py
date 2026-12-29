@@ -15,7 +15,7 @@ import time
 import uuid
 from collections.abc import Callable, Iterable, Iterator
 from contextvars import ContextVar
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, field
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
@@ -128,6 +128,7 @@ class Waiting:
     resources: list[str]
     command: bool = False
     run_id: str = ""
+    hardware: list[str] = field(default_factory=list)  # everything that it needs, also what is free now: its channels, too
 
     def describe(self) -> str:
         since = datetime.fromtimestamp(self.since).strftime("%H:%M:%S")
@@ -238,8 +239,7 @@ class MainClient:
 
     @staticmethod
     def _entry(resource: str, holder: Holder, mcps: Iterable[str]) -> dict:
-        device = load_config().devices.get(resource)
-        return {"resource": resource, **asdict(holder), "mcps": list(mcps), "equipments": device.equipments if device else [], "command": _command}
+        return {"resource": resource, **asdict(holder), "mcps": list(mcps), "equipments": hardware_of(resource), "command": _command}
 
     def wait(self, resource: str, holder: Holder) -> None:
         """Take a place in the line for something that another job of this process uses."""
@@ -317,6 +317,20 @@ def main_client() -> MainClient:
         if path not in _clients:
             _clients[path] = MainClient(path)
         return _clients[path]
+
+
+def hardware_of(name: str) -> list[str]:
+    """Return everything that is used together with a device: the instruments in its settings, where it is on the USB, and its channels.
+
+    So the Main MCP also knows two names as the same hardware when the settings do not say it.
+    """
+    from main_mcp.channels import all_channels  # only for a device
+    from sub_mcp.equipment import port_users
+
+    if not (device := load_config().devices.get(name)):
+        return []
+    channels = [one.id for one in all_channels(load_config().devices) if one.device == name]
+    return [*device.equipments, *port_users.usb_places(device), *channels]
 
 
 def unregistered_user(name: str) -> str:

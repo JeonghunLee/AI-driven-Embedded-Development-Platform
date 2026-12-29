@@ -285,7 +285,7 @@ class Registry:
     def status(self) -> dict:
         with self._mutex:
             self._forget_dead()
-            line = [{key: getattr(waiter, key) for key in ("agent", "purpose", "since", "resources", "command", "run_id")} for waiter in self._waiting()]
+            line = [{key: getattr(waiter, key) for key in ("agent", "purpose", "since", "resources", "command", "run_id")} | {"hardware": sorted(waiter.hardware)} for waiter in self._waiting()]
             return {"ok": True, "claims": [asdict(claim) for claim in self._claims.values()], "waiting": line, "pids": [os.getpid(), *self._pids.values()]}
 
 
@@ -391,13 +391,15 @@ class SubMcps:
         self._mutex = threading.Lock()
         self.local_llm = SubMcp("sub_mcp.local_llm.llm_mcp", [self._socket], directory / "sub_mcp" / "local-llm")
         self.monitor: SubMcp | None = None
+        self.docker: SubMcp | None = None
+        self._docker: dict = {}  # the last report of the Docker MCP
         self._found: dict = {"problems": {}, "stalled": {}, "events": []}  # by the Monitor MCP
         self.boards: dict[str, SubMcp] = {}
         self.areas: dict[tuple[str, str], SubMcp] = {}  # by area and configuration file
 
     def all(self) -> list[SubMcp]:
         with self._mutex:
-            return [self.local_llm, *self.areas.values(), *self.boards.values(), *([self.monitor] if self.monitor else [])]
+            return [self.local_llm, *self.areas.values(), *self.boards.values(), *(sub_mcp for sub_mcp in (self.monitor, self.docker) if sub_mcp)]
 
     def start_monitor(self) -> None:
         monitor = SubMcp("sub_mcp.monitor.monitor_mcp", [self._socket], self._directory / "sub_mcp" / "monitor")
@@ -405,13 +407,26 @@ class SubMcps:
         with self._mutex:
             self.monitor = monitor
 
+    def start_docker(self) -> None:
+        docker = SubMcp("sub_mcp.docker.docker_mcp", [self._socket], self._directory / "sub_mcp" / "docker")
+        docker.process.start()
+        with self._mutex:
+            self.docker = docker
+
+    def docker_reports(self, pid: int, message: dict) -> dict:
+        if not self.docker or not self.docker.process.is_process(pid):
+            return {"ok": False, "error": "only the Docker MCP may do this"}
+        with self._mutex:
+            self._docker = {"status": dict(message["status"]), "time": float(message["time"])}
+        return {"ok": True}
+
     def monitored(self, pid: int, message: dict) -> dict:
         """Take the report of the Monitor MCP. What it calls dead is started again only if that is right."""
         if not self.monitor or not self.monitor.process.is_process(pid):
             return {"ok": False, "error": "only the Monitor MCP may do this"}
         with self._mutex:
             events = [*self._found["events"], *message["events"]][-MOST_EVENTS:]
-            self._found = {"problems": dict(message["problems"]), "stalled": dict(message["stalled"]), "events": events}
+            self._found = {"problems": dict(message["problems"]), "stalled": dict(message["stalled"]), "events": events, "channels": list(message.get("channels", []))}
             known = self._known()
         dead = [tuple(entry) for entry in message["dead"]]
         for kind, name, sub_mcp in known:
@@ -439,8 +454,9 @@ class SubMcps:
             areas = [(area, sub_mcp.queue.unanswered()) for (area, _), sub_mcp in self.areas.items()]
             known, found = self._known(), self._found
             monitor = self.monitor and {**self.monitor.process.state(), "jobs": [], **found}
+            docker = self.docker and {**self.docker.process.state(), "jobs": [], **self._docker}
         states = [{"kind": kind, "name": name, **sub_mcp.process.state(), "jobs": sub_mcp.queue.jobs()} for kind, name, sub_mcp in known]
-        return {"ok": True, "areas": {name: sum(count for area, count in areas if area == name) for name in AREAS}, "sub_mcps": states, "monitor": monitor}
+        return {"ok": True, "areas": {name: sum(count for area, count in areas if area == name) for name in AREAS}, "sub_mcps": states, "monitor": monitor, "docker": docker}
 
     def of_process(self, pid: int) -> RequestQueue | None:
         return next((sub_mcp.queue for sub_mcp in self.all() if sub_mcp.process.is_process(pid)), None)
@@ -494,6 +510,8 @@ class SubMcps:
             self.end_boards(client, name)
         for sub_mcp in self.all():
             sub_mcp.process.limit_log()
+        if self.docker:
+            self.docker.process.check()
         if self.monitor:
             self.monitor.process.check()
             if self.monitor.process.state()["state"] == "running":
@@ -586,6 +604,8 @@ class _Handler(socketserver.StreamRequestHandler):
                         answer = sub_mcps.jobs()
                     elif action == "monitor":
                         answer = sub_mcps.monitored(pid, message)
+                    elif action == "docker":
+                        answer = sub_mcps.docker_reports(pid, message)
                     elif action == "waiting":
                         answer = sub_mcps.local_llm.queue.waiting()
                     elif action in ("take", "respond") and not (queue := sub_mcps.of_process(pid)):
@@ -667,6 +687,8 @@ def _serve(directory: Path) -> int:
         print(f"The Main MCP is running in {directory}.", flush=True)
         _notify("READY=1")
         server.sub_mcps.start_monitor()
+        if shutil.which("docker"):
+            server.sub_mcps.start_docker()
         server.serve_forever(poll_interval=0.5)
     return 0
 
@@ -678,7 +700,9 @@ def describe_result(job: dict) -> str:
 
 def _print_status() -> int:
     from main_mcp.locks import main_client
-    from main_mcp.mcp_status import NOT_STARTED, read_mcp_status, run_time
+    from main_mcp.mcp_status import NOT_STARTED, describe_seconds, items_of, read_mcp_status, run_time
+
+    from main_mcp.queue_plan import describe_start
 
     claims = main_client().status()
     print("The Main MCP is running." + ("" if claims else " Nothing is in use."))
@@ -693,20 +717,44 @@ def _print_status() -> int:
         print("\nLatest results:")
     for job in jobs:
         print(f"  {describe_result(job)}")
+    main, *entries = read_mcp_status()
+    print(f"\nMain MCP: {main.status}" + (f", reason: {main.error}" if main.error else "") + f"\nChannels: {main.capacity}")
+    if main.queue:
+        print("\nQueue, the next job first:")
+    for job in main.queue:
+        print(f"  {job.place}. {job.job}" + (f", RUN_ID {job.run_id}" if job.run_id else ""))
+        print(f"     IDs        {', '.join(job.ids) or 'none: only a device'}")
+        print(f"     channels   {', '.join(job.channels) or 'none'}")
+        for name in job.waits_for:
+            print(f"     - waits for  {name}")
+        print(f"     starts     {describe_start(job)}; waiting for {describe_seconds(job.waited_seconds)}")
     print("\nSub MCPs:")
-    for entry in read_mcp_status():
+    width = max((len(one.id) for entry in entries for one in entry.channels), default=0)
+    for entry in entries:
         same = f" (same hardware as {', '.join(entry.same_hardware)})" if entry.same_hardware else ""
-        print(f"  {entry.status:<9} {entry.name}{same}" + (f": {entry.error}" if entry.error else ""))
+        print(f"  {entry.status:<9} {entry.name}{same}")
+        if entry.error:  # also while it is in use: an error always has its reason
+            print(f"            {'reason':<9} {entry.error}")
         for user in entry.used_by:
-            print(f"            used by {user}")
+            for label, text in items_of(user):
+                print(f"            {label:<9} {text}")
+        if entry.capacity:
+            print(f"            {'capacity':<9} {entry.capacity}")
+        for one in entry.channels:  # each one in a line of its own: is it used, and where is it
+            place = one.place or (f"was at {one.last_place}" if one.last_place else "its cable is missing")
+            print(f"            - {f'{one.phase}:':<8} {one.id:<{width}}  {f'{one.mode:<4}  ' if one.mode else ''}{place}")
+        for place in () if entry.channels else entry.usb:
+            print(f"            {'usb':<9} {place}")
+        if entry.containers:
+            print(f"            {'in Docker':<9} {entry.containers}")
         for job in entry.jobs:
-            print(f"            job {job}")
+            print(f"            {'does':<9} {job}")
         if entry.process != NOT_STARTED:
-            print(f"            process {entry.process}")
+            print(f"            {'process':<9} {entry.process}")
         for event in entry.events:
-            print(f"            event {event}")
+            print(f"            {'event':<9} {event}")
         for number, waiter in enumerate(entry.waiting, start=1):
-            print(f"            waiting {number}. {waiter}")
+            print(f"            {'waiting':<9} {number}. {waiter}")
     return 0
 
 
@@ -720,7 +768,7 @@ def waiting_time(text: str) -> float:
 def reserve(device: str, command: list[str], purpose: str, wait: float = 0) -> int:
     """Run a command while a device or a project is reserved for it. The command has the terminal, or the pipe, of this one."""
     from main_mcp.config import load_config
-    from main_mcp.locks import DeviceBusy, LockManager, this_is_a_command, when_free
+    from main_mcp.locks import DeviceBusy, LockManager, hardware_of, this_is_a_command, when_free
     from sub_mcp.boards.devices import lock_name
     from sub_mcp.cli.cli_mcp import describe_busy
 
@@ -734,7 +782,7 @@ def reserve(device: str, command: list[str], purpose: str, wait: float = 0) -> i
     try:
         when_free(lambda: locks.acquire(name, "terminal", purpose[:200], 86400), wait)
     except DeviceBusy as exc:
-        print(describe_busy(exc, wait), file=sys.stderr)
+        print(describe_busy(exc, wait, {name, *hardware_of(name)}), file=sys.stderr)
         return 2
     try:
         process = subprocess.Popen(command)

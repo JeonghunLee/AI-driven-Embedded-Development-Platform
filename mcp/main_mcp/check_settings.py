@@ -7,11 +7,12 @@ from pathlib import Path
 
 from mcp.server.mcpserver.exceptions import ToolError
 
-from main_mcp.config import DeviceEntry, cross_compilers, load_config, load_ids, load_pipelines, load_projects, target_tools_dir
+from main_mcp.config import DeviceEntry, cross_compilers, dockerfiles, load_config, load_ids, load_pipelines, load_projects, target_tools_dir
 from main_mcp.mcp_status import is_board
 from sub_mcp.equipment.usb import UsbAdapter, read_adapters
 
 NEW, WRONG, FOUND, ABSENT = "Not in the settings", "Wrong", "Found", "Not installed"
+LATER = "Not here yet"  # an image: the first build gets it
 
 
 def in_wsl() -> bool:
@@ -23,6 +24,7 @@ def in_wsl() -> bool:
 
 def settings_rows(is_known) -> list[tuple[str, str, str, str]]:
     """Return group, name, state, and description of each device, connection, and wrong pipeline."""
+    from main_mcp.mcp_status import find_conflicts
     from pipeline_runner.server_info import equipment_row, interface_rows
 
     entries = load_config().devices
@@ -36,6 +38,7 @@ def settings_rows(is_known) -> list[tuple[str, str, str, str]]:
         if is_board(entry):
             for interface, _, through, _, state in interface_rows(name, entry, states):
                 rows.append(("Boards in the settings", name, state, f"{interface}, {through}"))
+    rows += [("Conflicts of the settings", name, WRONG, text) for name, text in find_conflicts(entries).items()]
     rows += [("Connected, but new", adapter.id, NEW, _describe(adapter)) for adapter in read_adapters() if not _is_used(adapter, entries, is_known)]
     projects = load_projects().names
     for project, paths in cross_compilers().items():
@@ -50,8 +53,21 @@ def settings_rows(is_known) -> list[tuple[str, str, str, str]]:
             else:
                 row = WRONG, f"{path} does not exist. Correct {name} in {file}"
             rows.append(("Cross compilers of the projects", project, *row))
+    rows += _docker_rows()
     rows += [("Pipelines", name, WRONG, reason) for name, reason in (load_pipelines()[1] | load_ids()[2]).items()]
     return rows
+
+
+def _docker_rows() -> list[tuple[str, str, str, str]]:
+    from sub_mcp.docker import docker_status
+
+    if not (place := docker_status.folder()) or not dockerfiles(place):
+        return []
+    status = docker_status.read_status()
+    if status.problem:
+        return [("Docker", "docker", ABSENT, docker_status.describe_problem(status))]
+    rows = [("Docker", entry.image, FOUND if entry.state == docker_status.READY else LATER, f"{entry.kind}, for {', '.join(entry.projects)}") for entry in status.images if entry.projects]
+    return rows + [("Docker", "settings", WRONG, text) for text in status.findings]
 
 
 def _describe(adapter: UsbAdapter) -> str:
@@ -75,7 +91,7 @@ def as_text(is_known) -> str:
             group = title
             lines += ["", title]
         good = state.startswith("Connected") or state.startswith("No hardware") or state == FOUND
-        lines.append(f"  [{'x' if good else '-' if state in ('Not checked', ABSENT) else ' '}] {name:17} {state:20} {what}")
+        lines.append(f"  [{'x' if good else '-' if state in ('Not checked', ABSENT, LATER) else ' '}] {name:17} {state:20} {what}")
     if not rows:
         lines += ["", "Settings", "  No device is in the settings yet."]
     states = {state for _, _, state, _ in rows}

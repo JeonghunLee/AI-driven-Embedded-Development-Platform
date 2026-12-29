@@ -95,3 +95,13 @@ def test_stopped_run_is_not_counted(add):
     path = add(10)
     assert json.loads((path / "report.json").read_text())["statistics"]["runs"] == 1
     assert not (add(10, stopped=True, passed=False) / "report.json").exists()
+
+
+@pytest.mark.parametrize(("test_id", "folder", "name"), [
+    ("CT-UART-001", "BD-A", "CT-UART-001"), ("CT-UART-*", "BD-A", "CT-UART-all"), ("CT-UART-001,CT-UART-002", "no-board", "CT-UART-several"), ("CT-UART-001,CT-USB-001", "no-board", "CT-several"),
+    ("DV-ERC-001,DV-DRC-001", "BD-Filter/hw/HW-PCB-FILTER-001", "HW-PCB-FILTER-001"), ("DV-ERC-001", "BD-Filter/hw/HW-PCB-FILTER-001", "DV-ERC-001"), ("DV-RTL-001,DV-ERC-001", "no-board/hw/several-hw", "DV-several"),
+])  # fmt: skip
+def test_run_id_of_tests_names_what_runs(tmp_path, test_id, folder, name):
+    results = ResultFolder("board-test", tmp_path, folder=folder)
+    results.test_id = test_id
+    assert results.reserve().split("-", 2)[2] == name

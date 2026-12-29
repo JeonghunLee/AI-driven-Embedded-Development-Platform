@@ -35,10 +35,10 @@ flowchart TD
         subgraph Main["MAIN MCP: Master"]
             C3["lnxdev-agent_mcp <br/> STDIO, one for each agent"]
             MCP["lnxdev-main_mcp <br/> one for all agents, <br/> always running"]
-            JOBS["DEVICE STATUS <br/> who uses which board <br/> and instrument"]
-            SCHED["WAITING LINE <br/> of each device <br/> first come, first served"]
+            JOBS["CHANNELS AND PHASES <br/> IF-TA-..., IF-EQ-..., IF-MO-..., CI-..., CD-... <br/> idle, busy, new, missing"]
+            SCHED["QUEUE: WAITING LINE <br/> RUN_ID, IDs, channels, <br/> predicted start"]
             STAT["LATEST RESULTS <br/> time estimate"]
-            subgraph Status["STATUS: pipeline runs and each Sub MCP"]
+            subgraph Status["STATUS of each Sub MCP: idle, used, busy, error"]
                 J8["PIPELINE <br/> each run"]
                 J1["Build"]
                 J2["Profiling"]
@@ -46,6 +46,10 @@ flowchart TD
                 J4["Debug"]
                 J5["Equipment <br/> each instrument"]
                 J6["Local LLM"]
+                J9["Docker <br/> images, builds"]
+                J10["Monitor <br/> what has died"]
+                J11["Patch"]
+                J12["CLI <br/> commands"]
             end
             MCP --> JOBS & Status & STAT
             JOBS -->|"in use: wait"| SCHED
@@ -62,31 +66,39 @@ flowchart TD
 
         subgraph Sub["SLAVE: each Sub MCP does single jobs with Linux native tools and answers at once"]
             subgraph M1["Build MCP"]
-                S1["STATUS <br/> CI: build, unit test <br/> RTL simulation"] --> N1["make, cmake, ninja <br/> gcc, pytest <br/> iverilog, cocotb"]
+                S1["STATUS, CHANNELS, PHASES <br/> CI: build, unit test <br/> RTL simulation"] --> N1["make, cmake, ninja <br/> gcc, pytest <br/> iverilog, cocotb"]
             end
             subgraph M2["Profiling MCP"]
                 S2["STATUS <br/> Evaluate profile <br/> CPU, memory, packets"] --> N2["perf, valgrind <br/> strace, tcpdump"]
             end
             subgraph M3["Target Board MCP: one for each board"]
-                S3["STATUS <br/> CD: deploy, flash, reset <br/> CT: target test <br/> Collect logs"] --> N3["ssh, openocd <br/> esptool, pyserial <br/> cat /proc, /sys <br/> qemu-system"]
+                S3["STATUS, CHANNELS, PHASES <br/> CD: deploy, flash, reset <br/> CT: target test <br/> Collect logs"] --> N3["ssh, openocd <br/> esptool, pyserial <br/> cat /proc, /sys <br/> qemu-system"]
             end
             subgraph M4["Debug MCP: runs in the Target Board MCP"]
                 S4["STATUS <br/> GDB, registers <br/> crash dump"] --> N4["gdb-multiarch <br/> openocd"]
             end
             subgraph M5["Equipment MCP: one for each instrument"]
-                S5["STATUS <br/> CT: equipment test <br/> voltage, current, waveform"] --> N5["SCPI <br/> WaveForms SDK <br/> Logic 2 API"]
+                S5["STATUS, CHANNELS, PHASES <br/> CT: equipment test <br/> voltage, current, waveform"] --> N5["SCPI <br/> WaveForms SDK <br/> Logic 2 API"]
             end
             subgraph M7["Git MCP: a helper, only if needed"]
                 S7["STATUS <br/> commit, push"] --> N7["git"]
+            end
+            subgraph M9["Patch MCP"]
+                S11["STATUS <br/> bugs, patches <br/> changes in a build"] --> N11["git"]
+            end
+            subgraph M10["CLI MCP: commands, last in line"]
+                S12["STATUS <br/> jobs of a terminal"] --> N12["lnxdev-cli"]
+            end
+            subgraph Dock["Docker MCP: always running"]
+                S10["STATUS <br/> images, versions, <br/> containers, builds"] --> N10["docker"]
+            end
+            subgraph M8["GitHub MCP: official"]
+                S9["Issues <br/> pull requests, if allowed"] --> N9["github-mcp-server"]
             end
             subgraph M6["Local LLM MCP"]
                 Q6@{ shape: das, label: "JOB QUEUE <br/> FIFO or Priority" }
                 Q6 --> S6["STATUS <br/> jobs, reports"] --> N6["ollama"]
             end
-        end
-
-        subgraph M8["GitHub MCP: official, a server of its own"]
-            S9["Issues <br/> pull requests, if allowed"] --> N9["github-mcp-server"]
         end
 
         subgraph Virtual["MOCK: virtual board"]
@@ -138,6 +150,8 @@ flowchart TD
     N9 <-->|issues| V2
     WD <-->|"alive / restart"| MCP
     Status up3@<-->|check result| S8
+    Status up4@<-->|"runs or stopped, options"| S10
+    PR -->|"build in an image"| N10
     MCP <-->|"single job, answer"| Sub
     Mon -->|check, restart| Sub
     JOBS ==>|"free: go <br/> in use: wait"| PR
@@ -164,14 +178,14 @@ flowchart TD
     classDef mcp fill:#f08c0033,stroke:#f08c00,stroke-width:2px
     classDef native fill:#0c859933,stroke:#0c8599,stroke-width:2px
     class A1,A2,L1 entry
-    class N1,N2,N3,N4,N5,N6,N7,N8,N9 native
+    class N1,N2,N3,N4,N5,N6,N7,N8,N9,N10,N11,N12 native
     class R1,R2,R3,V1,V2,V3 result
-    class MCP,SCHED,JOBS,J1,J2,J3,J4,J5,J6,J8,Q6,S8,WD,PR focus
-    class STAT,S1,S2,S3,S4,S5,S6,S7,S9 mcp
+    class MCP,SCHED,JOBS,J1,J2,J3,J4,J5,J6,J8,J9,J10,J11,J12,Q6,S8,S10,WD,PR focus
+    class STAT,S1,S2,S3,S4,S5,S6,S7,S9,S11,S12 mcp
     classDef access fill:#868e9633,stroke:#868e96,stroke-width:2px
     class C1,C3 access
     classDef up marker-end:none
-    class up3,up5 up
+    class up3,up4,up5 up
     class I1,I2,I3,I4,I5,E1,E2 testing
     class T1,T2,T3,T4,T5 target
     style Agent fill:#1c7ed611,stroke:#1c7ed6,stroke-width:3px
@@ -185,6 +199,7 @@ flowchart TD
     style J8 fill:#f08c0088
     style Main fill:#f08c0022,stroke:#f08c00,stroke-width:4px
     style Sub fill:#f08c0011,stroke:#f08c00,stroke-dasharray:5 5
+    style Dock fill:#f08c0022,stroke:#f08c00,stroke-width:2px
     style Mon fill:#f08c0022,stroke:#f08c00,stroke-width:3px
     style Q6 fill:#f08c0066,stroke-width:4px
     style Status fill:#f08c0022,stroke:#f08c00,stroke-width:4px
@@ -193,6 +208,8 @@ flowchart TD
     style M3 fill:#f08c0022,stroke:#f08c00,stroke-width:2px
     style M4 fill:#f08c0022,stroke:#f08c00,stroke-width:2px
     style M5 fill:#f08c0022,stroke:#f08c00,stroke-width:2px
+    style M9 fill:#f08c0022,stroke:#f08c00,stroke-width:2px
+    style M10 fill:#f08c0022,stroke:#f08c00,stroke-width:2px
     style M6 fill:#f08c0022,stroke:#f08c00,stroke-width:2px
     style M7 fill:#f08c0022,stroke:#f08c00,stroke-width:2px
     style M8 fill:#f08c0022,stroke:#f08c00,stroke-width:2px
@@ -205,25 +222,26 @@ flowchart TD
 
 ### 1.1 Main MCP and Sub MCP
 
-What works today is listed in "Available Now" of [Main MCP](docs/tools/main-mcp.md#available-now) and [Sub MCP](docs/tools/sub-mcp.md#available-now).
+What works today is listed in "Available Now" of [Main MCP](docs/tools/main-mcp.md#available-now) and [Sub MCP](docs/tools/sub-mcp.md#the-sub-mcps).
 
 <!-- --8<-- [start:mcp-servers] -->
 | MCP Server | Role | Area | Linux native tools |
 | :--- | :--- | :--- | :--- |
-| **Main MCP** | Master | **Status of every board, instrument, and pipeline**, gives each device to one job at a time, **waiting line for a device in use**, latest results, time estimates, starts the Sub MCPs, system information | - |
+| **Main MCP** | Master | **Status of every board, instrument, and pipeline**, gives each device to one job at a time, **queue (waiting line) for channels in use, with the `RUN_ID`, the IDs, the channels, and the predicted start of each job**, latest results, time estimates, starts the Sub MCPs, system information | - |
 | **Pipeline Runner** (a program, not an MCP server) | Runner | **Most of the work**: runs a defined pipeline directly, fast and repeatedly | The tools of its steps |
 | **Monitor MCP**, a Sub MCP | Slave, monitor | Checks every other Sub MCP and its devices, reports to the Main MCP, and **has a dead one restarted**; notices missing cables and runs without progress | `/proc`, `/sys` |
 | **CLI MCP**, a Sub MCP | Slave, commands | Registers the commands of a terminal at the Main MCP, **after all AI agents and GitHub issues**, and stops them when one of these needs their devices | `lnxdev-cli run` |
 | **Watchdog** (`systemd`, not an MCP server) | Watchdog | Restarts the Main MCP when it crashes or hangs | `systemd` |
 | Build MCP | Slave | **CI**: build, unit test, and RTL simulation | What the pipeline calls, such as `make`, `cmake`, `ninja`, `gcc`, `pytest`; `iverilog` with cocotb |
+| **Docker MCP** | Slave | The images that build the projects: Dockerfiles, builds, and versions; what runs now, and the settings; how many containers run, and what they use; exchange of an image. **Reports to the Main MCP whether Docker runs**, with the options when it stops | `docker` |
 | Profiling MCP | Slave | **Kernel**: messages and state. **App**: CPU, functions, memory, packets | Its MCP tools: `dmesg`, `/proc`, `/sys`, `perf`. In a pipeline or a test also `valgrind`, `strace`, `ltrace`, `gprof`, `uftrace`, `vmstat`, `tcpdump` |
 | Target Board MCP, one for each board | Slave | **CD**: deploy, flash, reset. **CT**: target test. **Collect logs of the board**: UART log, commands on the UART console and through SSH, `/proc`, `/sys` | `ssh`, `openocd`, `esptool`, `cat` for `/proc` and `/sys`, `qemu-system-arm`, `qemu-system-aarch64`, and `qemu-system-xtensa` for virtual boards; Python: pyserial |
 | Debug MCP | Slave | GDB, registers, crash dump. Its jobs run in the Target Board MCP, because only one process can hold the connection to a board | `gdb-multiarch`, `openocd` |
 | Equipment MCP, one for each instrument | Slave | **CT**: equipment test with oscilloscope, logic analyzer, power supply, multimeter | SCPI over the network or a serial port, built in; Digilent WaveForms SDK; Logic 2 for a Saleae |
 | **Patch MCP** | Slave | **Changes of the source of the target board**: bugs, patches, and which changes are in a build. It has no process of its own | `git` |
 | Git MCP | Slave | A helper, only if needed: commit and push. It does not exist today: the command `git` does it, by the agent or the local LLM | `git` |
-| GitHub MCP, the official one of GitHub | A server of its own, no Sub MCP: the agent uses it directly, without the Main MCP | Issues, and pull requests if allowed | `github-mcp-server` |
-| Local LLM MCP | Slave | The only one with a **job queue** (FIFO or priority): one answer takes long, and there is one model. Its jobs and reports | `ollama` |
+| GitHub MCP, the official one of GitHub | The only Sub MCP that the agent uses directly, without the Main MCP: it needs no board | Issues, and pull requests if allowed | `github-mcp-server` |
+| Local LLM MCP | Slave | The only Sub MCP with a **queue of its own** (FIFO or priority): one answer takes long, and there is one model. Its jobs and reports | `ollama` |
 <!-- --8<-- [end:mcp-servers] -->
 
 <!-- --8<-- [start:agents-connect] -->
@@ -250,14 +268,16 @@ AI agents never connect to a Sub MCP directly.
 
 | Field | Content |
 | :--- | :--- |
-| Status | `idle`, `pipeline` (a pipeline uses it), `busy` (an agent, a test with `hil`, or a single job uses it), or `error` (a tool or a cable is missing) |
+| Status | `idle`, `used` (a part of it), `busy` (all of it), or `error` (a tool or a cable is missing) |
+| **USB** | Where the board or the instrument is connected, and its serial ports, such as `1-3, 10c4:ea60, ttyUSB2` |
 | Used by | The agent and its purpose, or the pipeline with the run and the step |
 | **Waiting** | The jobs in the waiting line, the next one first |
 | **Process**, **jobs** | Is its process alive, and which single job runs |
 | **Events** | What the Monitor MCP has noticed in the last 24 hours, such as a cable that was missing for a while |
 | **Time now** | How long the run or the lock already lasts |
 | **Time estimate** | The usual time, how much of it is left, and for a repeated test the time of all runs; from at least 5 earlier runs that passed |
-| Start | When the next one in the waiting line probably starts |
+| **Queue** | In the first entry, `Main MCP`: every waiting job with its `RUN_ID`, all its IDs and channels, which `RUN_ID` has them, when it starts, and its latency |
+| **Channels** | How many there are, and in which phase: `idle`, `busy`, `new`, or `missing` |
 <!-- --8<-- [end:agents-sub-status] -->
 
 <!-- --8<-- [start:sub-mcp-status] -->
@@ -266,8 +286,8 @@ AI agents never connect to a Sub MCP directly.
     | Status | Meaning |
     | :--- | :--- |
     | `idle` | Nobody uses it, and nothing is missing |
-    | `pipeline` | A pipeline run uses its board, instrument, or tools |
-    | `busy` | An agent has reserved the device, a test with `hil` uses it, or it does a single job |
+    | `used` | **A part of it** is in use, and another job still fits, such as a second build in the Build MCP |
+    | `busy` | **All of its resources** are in use, and the next job waits. A board or an instrument belongs to one job, so it is `busy` at once |
     | `error` | A tool or a device is missing; with the reason |
 
     - **Every board has its own Target Board MCP, and every instrument its own Equipment MCP.** So a pipeline on board A does not block board B or its instruments.
@@ -282,7 +302,7 @@ AI agents never connect to a Sub MCP directly.
 <!-- --8<-- [end:status-place] -->
 
 <!-- --8<-- [start:scheduler] -->
-**The status decides who gets a device**, and nothing else is needed. The Main MCP looks whether somebody uses it; `error` does not refuse a job, it only tells why it will probably fail:
+**The status decides who gets a device**, and nothing else is needed. The Main MCP looks first whether something is missing, then whether somebody uses it:
 
 ```mermaid
 ---
@@ -293,16 +313,18 @@ config:
 ---
 flowchart LR
     A["Pipeline, test, <br/> or AI agent"]
+    X["ERROR, not started <br/> with the missing channel <br/> or compiler"]
     subgraph Main["MAIN MCP: one step, nobody comes in between"]
-        N{"STATUS <br/> of the device <br/> idle?"}
-        B["Set it to <br/> pipeline or busy"]
+        N{"PHASE of each <br/> channel of the job: <br/> all idle?"}
+        B["Channels <br/> phase: busy <br/> Sub MCP <br/> status: used, busy"]
     end
     W@{ shape: das, label: "WAITING LINE <br/> first come, first served" }
-    R["Uses the device"]
-    F["Released <br/> status idle"]
+    R["Uses its <br/> channels"]
+    F["Released <br/> phase: idle <br/> status: idle"]
     A --> N
     N -->|yes| B --> R --> F
     N -->|"no"| W
+    N -->|"a cable or <br/> a tool is missing"| X
     F -->|"the first one is next"| W
     W --> N
 
@@ -316,15 +338,18 @@ flowchart LR
     class B mcp
     class R target
     class F result
+    classDef wrong fill:#e0313133,stroke:#e03131,stroke-width:2px
+    class X wrong
     style Main fill:#f08c0011,stroke:#f08c00,stroke-width:3px
 ```
 
+- **An error is known before the start.** A job names all its channels and builds, so it is refused at once when one is missing, with the name of the channel or the compiler, and the reason. It does not wait, and nothing has run.
 - **Looking and setting are one step.** If a job first read `idle` and set `busy` afterwards, two jobs could read `idle` at the same moment and both use the board.
 - **First come, first served.** Who waits keeps the place. A new job cannot overtake, not even in the moment when the device becomes free.
 - **A repeated test lets others go first between two runs**, then waits up to 10 minutes for its next turn. So a test that runs overnight does not block everybody. A pipeline keeps its board until its last run, because the board has its firmware.
 - An agent that calls `lock_device` does not wait: the call fails at once and says who uses the device, or who is next.
 - **Commands in a terminal come last**: behind all waiting agents and GitHub issues, and they stop when one of these needs their device.
-- There are no other priorities. Only the **local LLM** has a queue with priorities. The devices would get one only if it is needed.
+- There are no other priorities. The **local LLM** has a queue of its own, which can have priorities.
 <!-- --8<-- [end:scheduler] -->
 
 <!-- --8<-- [start:job-needs] -->
@@ -334,8 +359,8 @@ flowchart LR
 flowchart LR
     A["AI Agent"] & I["GitHub Issue"] --> L
     C["Command"] --> CLI["CLI MCP"] --> L
-    L["LIST OF THE JOB <br/> board, instruments, <br/> project, RUN_ID"]
-    subgraph Main["MAIN MCP: status of all Sub MCPs, each with its RUN_ID"]
+    L["LIST OF THE JOB <br/> RUN_ID, IDs, <br/> channels, project"]
+    subgraph Main["MAIN MCP: status, channels, and phases of all Sub MCPs, each with its RUN_ID"]
         Q{"Is all <br/> of it free?"}
         W@{ shape: das, label: "WAITING LINE <br/> keeps nothing" }
     end
@@ -522,7 +547,7 @@ flowchart LR
 - The Pipeline Runner measures the time of every step and saves it in the report. The statistics are calculated from these reports, so they survive a restart of the server.
 - Only passed runs of the same work on the same device count, for example the same pipeline step on the same board, and only the latest ones, because the build time changes with the code. Failed runs count only for the success rate.
 - An estimate is a range from the usual time to the slow time, with the number of runs behind it. With fewer than 5 runs, the status shows only how long the run already lasts, and no guess.
-- The next job in the waiting line starts when the run before it ends, so its start is estimated in the same way.
+- **Each job in the waiting line has a predicted start.** The Main MCP knows the channels of all jobs, so it adds up the runs before it that need the same ones. Its latency is the time from the request to the start.
 - A run that takes longer than the slow time is shown as `longer than usual`. It ends only at the time limits of its steps.
 <!-- --8<-- [end:time-estimates] -->
 
@@ -558,6 +583,25 @@ Every pipeline, test, and build has its own folder `result/<BOARD_ID>/<RUN_ID>/`
 | Log | `run-001-build-*`, `run-001-test-*`, `run-001-log-*`, `run-001-profiling-*` | Output of each step, UART, and profiles, unchanged |
 | Analysis summary | At the end of `report.md` | What the local LLM found, marked as unverified. Only with `report = ["local-llm"]` or `delegate_work` |
 <!-- --8<-- [end:result-folder] -->
+
+**The IDs of a run:** the `RUN_ID` is at the top, and all others are recorded below it. `CI_ID`, `CD_ID`, and `CT_ID` run on their own, or as steps of a pipeline. See [ID Structure](docs/id-structure.md).
+
+```text
+RUN_ID
+├── CI_ID                 build, started alone
+├── CD_ID                 flash, started alone
+├── CT_ID                 test of the board, started alone
+├── PIPELINE_ID           all steps in a fixed order
+│   ├── CI_ID
+│   ├── CD_ID
+│   └── CT_ID
+└── BOARD_ID              the whole board
+    └── HW_ID             one design in it, with its version: PCB, module, FPGA logic
+        ├── DV-ERC-       PCB, circuit diagram: is each pin connected as it must be?
+        ├── DV-DRC-       PCB, layout: widths and distances of the tracks, files for the factory
+        ├── DV-SIM-       PCB, simulation: does the circuit do what it must, before it is built?
+        └── DV-RTL-       FPGA, simulation of the logic: are its signals right?
+```
 
 <!-- --8<-- [start:result-forms] -->
 People do not have to read `result/` directly. There are three forms for them:
@@ -596,7 +640,7 @@ db_result_00                            # DB Branch: only this server writes her
 GitHub adds these folders to the pages of the latest tag when it builds the site. See [DB Branches](https://jeonghunlee.github.io/AI-driven-Embedded-Development-Platform/tests/index.html#server-and-db-branch).
 
 <!-- --8<-- [start:sub-mcp-limits] -->
-- A Sub MCP does one job after another and answers at once, so agents need no queue for it. Only the Local LLM MCP has one, because an answer of the model takes long.
+- A Sub MCP does one job after another and answers at once, so it has no queue of its own. Who needs a channel in use waits in the queue of the Main MCP. Only the Local LLM MCP has its own, because an answer of the model takes long.
 - Sub MCPs never call each other directly. The watchdog only restarts the Main MCP.
 <!-- --8<-- [end:sub-mcp-limits] -->
 
@@ -663,7 +707,7 @@ Embedded Target / Test Equipment
 
 ## 4. MCP Tool Interface
 
-`get_system_info`, `get_job_status`, `get_job_results`, `get_job_log`, `get_mcp_status`, `get_devices`, `get_usb_adapters`, `lock_device`, `unlock_device`, `flash_firmware`, `reset_target`, `read_uart_log`, `write_uart`, `read_register`, `get_crash_dump`, `run_gdb`, `get_kernel_log`, `get_kernel_state`, `profile_firmware`, `get_cpu_profile`, `get_memory_usage`, `get_local_llm`, `ask_local_llm`, `get_local_llm_result`, `delegate_work`, `get_delegated_work`, `collect_logs`, `get_local_llm_jobs`, `get_local_llm_report`, `get_pipelines`, `build_project`, `get_build_status`, `run_rtl_simulation`, `get_waveform`, `measure_voltage`, `measure_current`, `capture_waveform`, `measure_value`, `capture_logic`, `decode_protocol`, `get_test_list`, `run_test`, `get_test_result`, `stop_test`, `run_pipeline`, `get_pipeline_result`, `stop_pipeline`, `get_bugs`, `report_bug`, `propose_patch`, `apply_patch`, and `update_patch` are implemented. The UART tools (pyserial) and `run_gdb` also support real boards. The other target and debug tools support a virtual QEMU board, or a real board with OpenOCD. With a real ESP32, flash, reset, registers, a breakpoint with GDB, and `profile_firmware` work. `get_crash_dump` explains only a Cortex-M, and was not tried with a real one.
+`get_system_info`, `get_job_status`, `get_job_results`, `get_job_log`, `get_mcp_status`, `get_devices`, `get_usb_adapters`, `lock_device`, `unlock_device`, `flash_firmware`, `reset_target`, `read_uart_log`, `write_uart`, `read_register`, `get_crash_dump`, `run_gdb`, `get_kernel_log`, `get_kernel_state`, `profile_firmware`, `get_cpu_profile`, `get_memory_usage`, `get_local_llm`, `ask_local_llm`, `get_local_llm_result`, `delegate_work`, `get_delegated_work`, `collect_logs`, `get_local_llm_jobs`, `get_local_llm_report`, `get_pipelines`, `build_project`, `get_build_status`, `get_docker_status`, `use_docker_image`, `run_rtl_simulation`, `get_waveform`, `measure_voltage`, `measure_current`, `capture_waveform`, `measure_value`, `capture_logic`, `decode_protocol`, `get_test_list`, `run_test`, `get_test_result`, `stop_test`, `run_pipeline`, `get_pipeline_result`, `stop_pipeline`, `get_bugs`, `report_bug`, `propose_patch`, `apply_patch`, and `update_patch` are implemented. The UART tools (pyserial) and `run_gdb` also support real boards. The other target and debug tools support a virtual QEMU board, or a real board with OpenOCD. With a real ESP32, flash, reset, registers, a breakpoint with GDB, and `profile_firmware` work. `get_crash_dump` explains only a Cortex-M, and was not tried with a real one.
 
 | MCP | Tool |
 | :--- | :--- |
@@ -859,6 +903,7 @@ The rules for all agents are in `AGENTS.md`. Claude Code loads it through `CLAUD
 │       ├── boards/            # Target Board MCP: one folder with a log for each board
 │       ├── profiling/         # Profiling MCP: log
 │       ├── equipment/         # Equipment MCP: one folder with a log for each instrument
+│       ├── docker/            # Docker MCP: log of each build in Docker, and when Docker has stopped
 │       ├── monitor/           # Monitor MCP: log of what it has noticed
 │       └── local-llm/         # Local LLM MCP: log, queue, and history
 └── result/                    # one folder for each BOARD_ID, a name of devices.toml
@@ -936,10 +981,11 @@ The local LLM works on command of Claude Code or Codex: it runs the pipelines, c
 | AI Agent (Codex / Claude Code) | Command / Analysis / Difficult development / Review |
 | Sub Agent (Local LLM, Ollama) | Takes jobs from its queue, sorts failures, and reports to the AI agent. Programs of the server run its jobs: repeated tests, CI / CD / CT, Git, and logs |
 | Linux Native Tools | Execution |
-| Main MCP (Master) | Status of every board, instrument, and pipeline, and who uses it / Gives each device to one job at a time / Waiting line, first come, first served / Latest results and time estimates / Starts the Sub MCPs, again when they are dead |
+| Main MCP (Master) | Status of every board, instrument, and pipeline, and who uses it / Gives each device to one job at a time / Queue: waiting line, first come, first served, with the channels and the predicted start of each job / Latest results and time estimates / Starts the Sub MCPs, again when they are dead |
 | Pipeline Runner | Does most of the work, started through the Main MCP: runs a defined pipeline directly with the Linux native tools, repeats it fast, saves the reports and logs with Mock and HIL apart, publishes them if asked, and reports to the Main MCP |
 | Monitor MCP (Slave) | A Sub MCP without jobs of its own. Checks every other Sub MCP, the tools, the cables, and the runs all the time, and reports to the Main MCP, which starts a dead Sub MCP again |
 | CLI MCP (Slave) | A Sub MCP. Registers the commands of a terminal, puts them last, and stops them when an AI agent or a GitHub issue needs their devices |
+| Docker MCP (Slave) | A Sub MCP. Builds Dockerfiles and keeps their versions / Watches Docker, its containers, and what they use / Checks and changes the settings / Exchanges images / Reports to the Main MCP |
 | Watchdog (`systemd`) | Restarts the Main MCP when it crashes or hangs |
 | Sub MCP (Slave) | Runs the single jobs of one area: build, profiling, target board (one Sub MCP for each board), debug, equipment (one for each instrument), local LLM. The Main MCP shows the process and the job of each one in the status |
 | Test Framework | Test / Validation |

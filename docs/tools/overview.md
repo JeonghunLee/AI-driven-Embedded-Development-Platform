@@ -70,7 +70,7 @@ flowchart LR
 
 Each tool belongs to the [Main MCP](main-mcp.md), to one [Sub MCP](sub-mcp.md), or to the [Pipeline Runner](pipeline-runner.md). Today all of them are called through one server, `lnxdev-agent_mcp`.
 
-There are **53 tools**:
+There are **55 tools**:
 
 | MCP | Tools | What they do |
 |---|---|---|
@@ -83,6 +83,7 @@ There are **53 tools**:
 | [Equipment MCP](sub-mcp.md#equipment-mcp) | 6 | Voltage, current, waveforms, logic signals, and protocols |
 | [Profiling MCP](sub-mcp.md#profiling-mcp) | 5 | Kernel messages and state, firmware, CPU, and memory |
 | [Build MCP](sub-mcp.md#build-mcp) | 4 | Build, and its result; simulation of an FPGA |
+| [Docker MCP](docker-mcp.md) | 2 | State of Docker and its images, and in which one a project is built |
 
 !!! info "The server can do more than these tools"
     A tool is for a **single question**. Most measurements are tests, so they have no tool of their own: an agent starts them with `run_test` or `run_pipeline`.
@@ -92,7 +93,7 @@ There are **53 tools**:
     | Send on SPI, I2C, or GPIO, generators, Wi-Fi sniffer | `run_test` with the test of the [Test Interfaces](../test-framework/test-interfaces.md) or [Test Equipment](../test-framework/test-equipment.md) |
     | Check of a circuit board or of the logic of an FPGA | `run_test` with `DV-*`, see [Hardware Verification](../hardware/overview.md) |
     | `valgrind`, `strace`, `tcpdump`, `iperf3`, `gprof` | A step of a [pipeline](pipeline-runner.md), or a test with a [Profiler](../test-framework/profilers.md) |
-    | Read and write GitHub issues | A server of its own: [GitHub MCP](github-mcp.md) |
+    | Read and write GitHub issues | [GitHub MCP](sub-mcp.md#github-mcp) |
 
 All tools, sorted by MCP:
 
@@ -102,7 +103,7 @@ All tools, sorted by MCP:
 | **Main MCP** | `get_job_status` | What runs now for all agents: pipelines with their current step and the expected end, and devices in use | No |
 | **Main MCP** | `get_job_results` | Latest results of all pipelines, also of other agents, with the result folder | No |
 | **Main MCP** | `get_job_log` | The complete stored logs of a job by its `RUN_ID`: list its files, read them in parts, or search in them | No |
-| **Main MCP** | `get_mcp_status` | Which areas are free, and who waits for them: build, profiling, debug, the local LLM, each board and instrument, and each project that is built | No |
+| **Main MCP** | `get_mcp_status` | Which areas are free, and who waits for them: build, profiling, debug, the local LLM, each board and instrument, and each project that is built. Its [queue](queue-management.md#what-the-queue-knows): why each job waits, and when it starts | No |
 | **Main MCP** | `get_devices` | Shared devices and who has locked them | No |
 | **Main MCP** | `get_usb_adapters` | FTDI chips, Digilent devices, and UART adapters on the USB, with id and serial number; opens nothing | No |
 | **Main MCP** | `lock_device` | Lock a device or a [project](main-mcp.md#one-agent-for-each-project) for exclusive use, or extend the lock | No |
@@ -111,12 +112,14 @@ All tools, sorted by MCP:
 | Build MCP | `get_build_status` | Result of a build, with the errors and warnings of each step | No |
 | Build MCP | `run_rtl_simulation` | Simulate Verilog files with their testbench in Icarus Verilog | No |
 | Build MCP | `get_waveform` | Changes of the signals in a simulation, or in another `.vcd` file | No |
+| Docker MCP | `get_docker_status` | Does Docker run, its images and versions, who builds in one and what it needs, and do the settings fit | No |
+| Docker MCP | `use_docker_image` | Build a project in another image or an older version, or with the installed tools | No, but refused while somebody builds it |
 | Target Board MCP | `flash_firmware` | Load an ELF file onto a device and start it | Yes |
 | Target Board MCP | `reset_target` | Reset a device and restart its firmware | Yes |
 | Target Board MCP | `read_uart_log` | UART output since the last flash or reset, or since a serial port was locked | Yes |
 | Target Board MCP | `write_uart` | Send text over the UART | Yes |
 | Target Board MCP | `get_test_list` | The [board tests](../pytest-framework.md) with their modes, and your own groups | No |
-| Target Board MCP | `run_test` | Run one test or a group in the background, once or repeatedly | No, it locks the instruments itself |
+| Target Board MCP | `run_test` | Run one test or a group in the background, once or repeatedly; different tests at the same time | No, it locks the instruments itself, and waits for them |
 | Target Board MCP | `get_test_result` | Failed runs, failure rate, and the first errors | No |
 | Target Board MCP | `stop_test` | Stop the tests of `run_test` | No |
 | Debug MCP | `read_register` | A core register, peripheral register, or memory word | Yes |
@@ -133,7 +136,7 @@ All tools, sorted by MCP:
 | Profiling MCP | `profile_firmware` | Functions in which firmware spends its time | Yes |
 | Profiling MCP | `get_cpu_profile` | Functions in which a Linux process spends its CPU time | No |
 | Profiling MCP | `get_memory_usage` | Linux processes that use the most memory | No |
-| Pipeline Runner | `get_pipelines` | Configured pipelines and their steps, and every CI_ID and CD_ID | No |
+| Pipeline Runner | `get_pipelines` | Configured pipelines and their steps, and every CI_ID and CD_ID, with their channels and an `error` if something is missing now | No |
 | Pipeline Runner | `run_pipeline` | Build, deploy, flash, and test in the background, one step after another; also one CI_ID or CD_ID alone | If it uses a device |
 | Pipeline Runner | `get_pipeline_result` | State of a run, with the errors and warnings of each step | No |
 | Pipeline Runner | `stop_pipeline` | Stop a run of this connection; deploying and flashing are finished first | No |
@@ -157,15 +160,15 @@ All tools, sorted by MCP:
     |---|---|
     | `idle` | Nothing is registered, and nothing is missing. It does not mean that the board answers |
     | **`error`** | A tool is not installed, or the serial port of a board or an instrument does not exist, for example because the cable was unplugged; Ollama does not answer, or its model is not installed. The reason is shown |
-    | **`pipeline`** | A pipeline run uses it, from the start of the run to its end; the run and its current step are shown |
-    | `busy` | An agent, a command in a terminal, or a test with `hil` holds the board or the instrument, or the Build MCP, the Profiling MCP, or the local LLM has single jobs |
+    | `used` | **A part of it** is in use, and another job still fits: the Build MCP, the Profiling MCP, the Debug MCP with a free board, or the CLI MCP |
+    | **`busy`** | **All of it** is in use, and the next job waits: a board or an instrument that a pipeline, an agent, a command, or a test with `hil` holds, Docker during a build, or the local LLM with a job |
 
     Every user is shown with its times, for example `running for 40 s, usually 1 min 40 s, about 1 min left`, and below it the jobs that wait, the next one first.
 
-    `jobs` names the single job that runs, and `process` tells whether the process of the Sub MCP is alive. A single `run_gdb` shows the board and the Debug MCP as `busy`. Git is not in the list, because the command `git` does this work. A device without any connection in `devices.toml` counts as an instrument.
+    `jobs` names the single job that runs, and `process` tells whether the process of the Sub MCP is alive. A single `run_gdb` shows the board as `busy`, and the Debug MCP as `used` while another board is free. Git is not in the list, because the command `git` does this work. A device without any connection in `devices.toml` counts as an instrument.
 
 !!! info "Real and virtual boards"
-    `read_uart_log`, `write_uart`, and `run_gdb` work on both. `flash_firmware`, `reset_target`, `read_register`, `get_crash_dump` (Cortex-M), and `profile_firmware` need a [Virtual Board](virtual-board.md), or a real board with [OpenOCD](serial-and-gdb.md#openocd). An [ESP32 without a debug probe](esp32.md#an-esp32-s3-without-a-debug-probe) has `flash_firmware`, `reset_target`, and the UART, but no `run_gdb`. On a real board, `profile_firmware` also needs the ELF file that runs on it.
+    `read_uart_log`, `write_uart`, and `run_gdb` work on both. `flash_firmware`, `reset_target`, `read_register`, `get_crash_dump` (Cortex-M), and `profile_firmware` need a [Virtual Board](virtual-board.md), or a real board with [OpenOCD](../development/serial-gdb-crash.md#openocd). An [ESP32 without a debug probe](esp32.md#an-esp32-s3-without-a-debug-probe) has `flash_firmware`, `reset_target`, and the UART, but no `run_gdb`. On a real board, `profile_firmware` also needs the ELF file that runs on it.
 
 !!! danger "Tools that change device state"
     `flash_firmware` and `reset_target` replace or restart the running firmware.

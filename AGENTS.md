@@ -39,6 +39,24 @@ python -m pytest
 - `get_source_changes` tells which commit, patches, and other changes are in a build. Use it when a result does not fit the source that you see, and compare with the last good build by `since`. File names and diffs stay on the server: never put them into an issue.
 - Look into `get_bugs` before you analyze a failed test. After the analysis, record a problem of the target source with `report_bug` (`BUG_ID`), and the fix with `propose_patch` (`PATCH_ID`). Only the user approves a patch, with `lnxdev-cli patch approve <PATCH_ID>`: never run this command and never change `[patches]` in `server.toml` yourself. Then apply it with `apply_patch`, never by hand; the settings decide about the branch, the commit, and the push in the project. With `approval = "auto"` go on without asking. With `update_patch`, `verified` needs a job in which the tests of the bug have passed as often as they ran before. Name both in the commit message. The server writes the pages of all patches into `target_projects/patch/<PROJECT>/`, so never edit them by hand.
 - Every work has an ID: `CI_ID` (build and verify), `CD_ID` (bring a kept build onto a board), `CT_ID` (test of a board, `CT-*`), `DV_ID` (test of a design such as a PCB, `DV-*`), and `PIPELINE_ID` (all together). Each start of one of them gives a new `RUN_ID`, the name of its result folder; the tools return and take it as `run_id`. All IDs are defined in `docs/id-structure.md`, and each kind begins with two letters of its own: `PL-` pipeline, `CI-`, `CD-`, `CT-`, `DV-`, `BD-` board, `HW-`, `BG-` bug, `PT-` patch. Give a new pipeline or board its letters. An `HW_ID` is one version of a hardware design (PCB, module, or FPGA logic), in `mcp/pipeline_runner/hw_ids.toml`; a board names all designs in it with `hw_ids`: never change an old version, add the next number. Run one CI_ID alone with `build_project`, and a CI_ID or CD_ID with `run_pipeline`; both are defined in `mcp/pipeline_runner/ci_cd_ids.toml`, and the builds are in `result/<BOARD_ID>/builds/<CI_ID>/<commit>/`.
+
+  ```text
+  RUN_ID
+  ├── CI_ID                 build, started alone
+  ├── CD_ID                 flash, started alone
+  ├── CT_ID                 test of the board, started alone
+  ├── PIPELINE_ID           all steps in a fixed order
+  │   ├── CI_ID
+  │   ├── CD_ID
+  │   └── CT_ID
+  └── BOARD_ID              the whole board
+      └── HW_ID             one design in it, with its version: PCB, module, FPGA logic
+          ├── DV-ERC-       PCB, circuit diagram: is each pin connected as it must be?
+          ├── DV-DRC-       PCB, layout: widths and distances of the tracks, files for the factory
+          ├── DV-SIM-       PCB, simulation: does the circuit do what it must, before it is built?
+          └── DV-RTL-       FPGA, simulation of the logic: are its signals right?
+  ```
+
 - After a failure, look at the kernel first: `get_kernel_log` (`dmesg`), then `get_kernel_state` (`/proc`, `/sys`), and only then at the app. A board with Linux is asked on its UART console before SSH, see `docs/linux-analysis.md`.
 - Create a fixture in `mcp/pytest/fixtures/` only for a custom test that combines two or more functions. A function belongs to the Test Interface, Test Equipment, Test Tools, or Profiler; one device can have several, such as the wave generator and the oscilloscope of a Digilent. A test with a single one names it in its marker, such as `profiler="iperf3"`, and has no fixture.
 - When adding or changing an MCP tool, update the tool lists in `README.md` and `docs/tools/overview.md` as well.
@@ -57,7 +75,7 @@ Claude Code and Codex are the AI Agents: they give commands and analyze. The loc
 | - | Hardware decisions |
 
 - Hand over work with `delegate_work` (pipeline, logs, commit, push), `collect_logs`, and `ask_local_llm`. They run in the background: do your own work in parallel.
-- All agents share one queue, `fifo` or `priority`. When it is short, use the local LLM. When a call says that it is busy, do the task yourself.
+- All agents share the queue of the local LLM, `fifo` or `priority`. When it is short, use the local LLM. When a call says that it is busy, do the task yourself. Who needs a channel in use, such as a board, waits in the queue of the Main MCP instead: `queue` in `get_mcp_status` tells why, and when it starts.
 - Set `commit` and `push` in `delegate_work` only when the user asked for it.
 - Every job is recorded with who asked, when, what, and each result with its time. Pass on the report from `get_local_llm_report` as it is, and add your analysis separately.
 - Name the input with `files`, and let it write files with `output_file` in `result/<BOARD_ID>/drafts`. Do not read long input or retype output yourself.
@@ -209,6 +227,7 @@ The projects for the target boards are in `target_projects/`, one folder for eac
 │       ├── boards/            # Target Board MCP: one folder with a log for each board
 │       ├── profiling/         # Profiling MCP: log
 │       ├── equipment/         # Equipment MCP: one folder with a log for each instrument
+│       ├── docker/            # Docker MCP: log of each build in Docker, and when Docker has stopped
 │       ├── monitor/           # Monitor MCP: log of what it has noticed
 │       └── local-llm/         # Local LLM MCP: log, queue, and history
 └── result/                    # one folder for each BOARD_ID, a name of devices.toml

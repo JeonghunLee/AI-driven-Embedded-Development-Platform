@@ -12,12 +12,17 @@ from types import SimpleNamespace
 
 import pytest
 
+from mcp.server.mcpserver.exceptions import ToolError
+
 from main_mcp.config import load_pipelines
-from main_mcp.locks import DeviceBusy, LockManager, main_client, unregistered_user
+from main_mcp.locks import DeviceBusy, LockManager, hardware_of, main_client, unregistered_user
 from main_mcp.main_mcp import ENDS, STATE, STOPS, Registry
 from main_mcp.mcp_status import read_mcp_status
+from main_mcp.config import PipelineConfig, load_config
+from main_mcp import channels
+from main_mcp.channels import count_channels, all_channels, describe_capacity
 from pipeline_runner import pipeline as pipeline_module
-from sub_mcp.boards.devices import pipeline_runs, project_name, projects_of
+from sub_mcp.boards.devices import channels_of, lock_name, pipeline_runs, project_name, projects_of
 from sub_mcp.equipment import port_users, usb
 from test_ci_cd_ids import server, write_job  # noqa: F401
 
@@ -72,7 +77,7 @@ def test_a_second_command_does_not_build_in_the_same_project(project, tmp_path):
         assert again.returncode != 0 and reason in text and "locked by pipeline for" in text, text
     assert start("only-tests").wait(30) == 0  # it neither builds nor flashes
     [status] = [entry for entry in read_mcp_status() if entry.name == "Project project"]
-    assert status.status == "pipeline" and status.used_by[0].startswith("pipeline: first")
+    assert status.status == "busy" and status.used_by[0].startswith("pipeline: first")
 
     waiting = start("second", "--wait", "60")
     (project / "build-go").touch()
@@ -230,6 +235,112 @@ def test_a_program_that_nobody_has_registered(connect, tmp_path, monkeypatch):
     assert status.status == "busy" and "started without the Main MCP" in status.used_by[0]
 
 
+def test_two_names_of_the_same_usb_device_are_one(monkeypatch, tmp_path):
+    """The Main MCP knows it from the USB, although the settings do not say it. Another USB device is free."""
+    for place, number in (("1-3", "6001"), ("1-4", "6014")):
+        (tmp_path / "usb" / place).mkdir(parents=True)
+        for file, text in (("idVendor", "0403"), ("idProduct", number)):
+            (tmp_path / "usb" / place / file).write_text(text)
+    monkeypatch.setattr(usb, "SYSFS", tmp_path / "usb")
+    monkeypatch.setattr(usb, "_ports", lambda device: [str(tmp_path / f"tty-{device.name}")])
+    names = {"uart": "tty-1-3", "same": "tty-1-3", "other": "tty-1-4"}
+    with (tmp_path / "devices.toml").open("a") as file:
+        file.write(f'lock_dir = "{tmp_path}"\n' + "".join(f'\n[devices.{name}]\nserial = "{tmp_path / port}"\n' for name, port in names.items()))
+    monkeypatch.setenv("LNXDEV_MCP_CONFIG", str(tmp_path / "devices.toml"))
+    first, second = object(), object()
+    locks = LockManager(lambda _: None)
+    locks.acquire("uart", "test", "CT-A-001", 60, first)
+    locks.acquire("other", "test", "CT-B-001", 60, second)
+    with pytest.raises(DeviceBusy, match="CT-A-001"):
+        locks.acquire("same", "test", "CT-C-001", 60, second)
+    [status] = [entry for entry in read_mcp_status() if entry.name == "Target Board MCP uart"]
+    assert status.usb == ["1-3, 0403:6001, tty-1-3"]
+    locks.release_job("uart", first)
+    locks.release_job("other", second)
+
+
+def test_every_channel_has_an_id(monkeypatch, tmp_path):
+    """Two real UARTs, one virtual, and the JTAG of the board, which is a channel of its adapter and counted once."""
+    for place, number in (("1-1", "6010"), ("1-3", "ea60"), ("1-2", "6014")):
+        (tmp_path / "usb" / place).mkdir(parents=True)
+        for file, text in (("idVendor", "0403"), ("idProduct", number), ("manufacturer", "Digilent" if place == "1-2" else "")):
+            (tmp_path / "usb" / place / file).write_text(text)
+    for channel in ("1-1/1-1:1.0", "1-2/1-2:1.0", "1-1/1-1:1.1/ttyUSB0", "1-3/1-3:1.0/ttyUSB2", "1-3/1-3:1.1/ttyUSB3"):
+        (tmp_path / "usb" / channel).mkdir(parents=True)
+    (tmp_path / "ttyUSB2").touch()
+    monkeypatch.setattr(usb, "SYSFS", tmp_path / "usb")
+    monkeypatch.setattr(usb, "_ports", lambda device: [str(tmp_path / "ttyUSB2")] if device.name == "1-3" else [])
+    (tmp_path / "a.cfg").touch()
+    settings = tmp_path / "interfaces.toml"
+    settings.write_text(f"""lock_dir = "{tmp_path}"
+[devices.BD-A]
+serial = "{tmp_path / "ttyUSB2"}"
+openocd = "{tmp_path}/a.cfg"
+equipments = ["ft2232"]
+[devices.BD-Gone]
+serial = "{tmp_path / "gone"}"
+[devices.BD-Sim-1]
+target = "qemu-mps2-an385"
+""")
+    (tmp_path / "pytest.test_equipments.ftdi.toml").write_text('[equipment.ft2232]\nusb_id = "0403:6010"\nchannels = { A = ["jtag"], B = ["uart"] }\n')
+    (tmp_path / "pytest.test_equipments.digilent.toml").write_text('[equipment.ad2]\ndigilent = "auto"\n')
+    monkeypatch.setenv("LNXDEV_MCP_CONFIG", str(settings))
+    job, locks = object(), LockManager(lambda _: None)
+    locks.acquire("BD-A", "test", "CT-A-001", 60, job)
+    found = {one.name(): one for entry in read_mcp_status() for one in entry.channels}
+    locks.release_job("BD-A", job)
+    assert describe_capacity(load_config().devices["ft2232"], list(found.values())) == "2 in all, 0 free: A IF-TA-JTAG-A, B IF-EQ-UART-ft2232-B"
+    assert {name: (one.mode, one.phase, one.owner) for name, one in found.items()} == {
+        "IF-TA-UART-A": ("HIL", "busy", "Target Board"), "IF-TA-JTAG-A": ("HIL", "busy", "Target Board"), "IF-TA-UART-Gone": ("HIL", "missing", "Target Board"),
+        "IF-MO-UART-Sim-1": ("MOCK", "idle", "Target Board"), "IF-EQ-UART-ft2232-B": ("HIL", "busy", "Equipment"), "IF-EQ-USB-ad2": ("HIL", "idle", "Equipment"),
+    }  # fmt: skip
+    assert found["IF-TA-UART-A"].place == "USB 1-3:1.0, 0403:ea60, ttyUSB2" and found["IF-TA-JTAG-A"].place == "USB 1-1:1.0, 0403:6010" and "CT-A-001" in found["IF-TA-UART-A"].used_by[0]
+    assert found["IF-EQ-UART-ft2232-B"].place == "USB 1-1:1.1, 0403:6010, ttyUSB0"
+    assert not any("ttyUSB3" in one.place for one in all_channels(load_config().devices))  # it is not in the settings, so it is no channel
+    config = PipelineConfig("PL-A", tmp_path, "BD-A", None, [], [], [], [])
+    assert channels_of(config) == ["IF-TA-JTAG-A-0403:6010-A", "IF-TA-UART-A-0403:ea60-A"]
+    mock = PipelineConfig("test", tmp_path, None, None, [], [], [], [], kind="test", variables={"TEST_ID": "CT-UART-*", "FIXTURE_MODE": "mock"})
+    assert channels_of(mock) == ["IF-MO-UART-CT-UART"]
+    assert lock_name("IF-TA-JTAG-A") == lock_name("IF-TA-UART-A-0403:ea60-A") == "BD-A" and lock_name("IF-EQ-UART-ft2232-B") == "ft2232"
+    assert {"ft2232", "usb/1-3", "IF-TA-UART-A-0403:ea60-A", "IF-TA-JTAG-A-0403:6010-A"} <= set(hardware_of("BD-A"))
+    with pytest.raises(ToolError, match="There are: IF-TA-UART-A"):
+        lock_name("IF-TA-UART-B")
+    assert count_channels(list(found.values())) == "6 in all: 2 idle, 3 busy, 1 missing. UART 3 HIL (2 busy, 1 missing), 1 MOCK; JTAG 1 HIL (1 busy); USB 1 HIL"
+
+
+def test_two_boards_with_the_same_uart(monkeypatch, tmp_path):
+    """Both of them say which line to correct, and which port is free. An FTDI channel that is the UART of a board is counted once."""
+    for channel in ("1-1/1-1:1.0", "1-1/1-1:1.1/ttyUSB0", "1-3/1-3:1.0/ttyUSB2"):
+        (tmp_path / "usb" / channel).mkdir(parents=True)
+    for place in ("1-1", "1-3"):
+        (tmp_path / "usb" / place / "idVendor").write_text("0403")
+        (tmp_path / "usb" / place / "idProduct").write_text("6010" if place == "1-1" else "6001")
+    (tmp_path / "ttyUSB0").touch()
+    monkeypatch.setattr(usb, "SYSFS", tmp_path / "usb")
+    settings = tmp_path / "same.toml"
+    board = f'serial = "{tmp_path / "ttyUSB0"}"\nequipments = ["ft2232"]\n'
+    settings.write_text(f'lock_dir = "{tmp_path}"\n[devices.BD-A]\n{board}[devices.BD-B]\n{board}')
+    (tmp_path / "pytest.test_equipments.ftdi.toml").write_text('[equipment.ft2232]\nusb_id = "0403:6010"\nchannels = { B = ["uart"] }\n')
+    monkeypatch.setenv("LNXDEV_MCP_CONFIG", str(settings))
+    errors = {entry.name: entry.error for entry in read_mcp_status()}
+    assert "The same UART as BD-B" in errors["Target Board MCP BD-A"] and "The same UART as BD-A" in errors["Target Board MCP BD-B"]
+    assert f"[devices.BD-A] or [devices.BD-B] in {settings}" in errors["Target Board MCP BD-A"] and errors["Target Board MCP BD-A"].endswith("Not used by a board: /dev/ttyUSB2")
+    assert [one.id for one in all_channels(load_config().devices)] == ["IF-TA-UART-A-0403:6010-B", "IF-TA-UART-B-0403:6010-B"]
+
+
+def test_a_board_in_the_network_has_the_name_of_ifconfig(monkeypatch, tmp_path):
+    settings = tmp_path / "network.toml"
+    settings.write_text(f'lock_dir = "{tmp_path}"\n[devices.BD-N]\nssh = "root@127.0.0.1"\n[devices.BD-Name]\nssh = "root@board.invalid"\n')
+    monkeypatch.setenv("LNXDEV_MCP_CONFIG", str(settings))
+    monkeypatch.setattr(channels, "_address", lambda ssh: ssh.partition("@")[2])
+    monkeypatch.setattr(usb, "SYSFS", tmp_path / "usb")  # not the ports of this computer
+    first, second = all_channels(load_config().devices)
+    port = first.place.removeprefix("network ")
+    assert port in ("lo", "loopback0")  # the second one is that of WSL
+    assert (first.id, first.name()) == (f"IF-TA-MAC-N-{port}", "IF-TA-MAC-N")
+    assert (second.id, second.phase) == ("IF-TA-MAC-Name", "idle")  # a name is not looked up
+
+
 def cli_status():
     return next(entry for entry in read_mcp_status() if entry.name == "CLI MCP")
 
@@ -237,7 +348,7 @@ def cli_status():
 def test_a_command_stops_for_an_agent_and_goes_on_afterwards(project):
     command = start("first", "--wait", "60")
     until(project / "build-runs")
-    assert cli_status().status == "busy" and "pipeline/first" in cli_status().used_by[0]
+    assert cli_status().status == "used" and "pipeline/first" in cli_status().used_by[0]
     agent = LockManager(lambda _: None)
     begin = time.monotonic()
     agent.acquire(project_name(project), "claude", "change it", 60)

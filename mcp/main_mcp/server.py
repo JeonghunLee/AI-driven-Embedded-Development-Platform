@@ -32,6 +32,7 @@ from main_mcp.config import (
     select_board,
     select_worktree,
 )
+from main_mcp.job_errors import Known, error_of_device, errors_of, require_everything
 from main_mcp.locks import Holder, main_client, when_free
 from main_mcp.main_mcp import STOPS
 from main_mcp.mcp_status import McpStatus, read_mcp_status, run_time
@@ -47,6 +48,8 @@ from pipeline_runner.server_info import software_version
 from sub_mcp.boards.devices import (
     JOB_LOCK_SECONDS,
     board_job,
+    channels_of,
+    channels_of_board,
     check_project,
     connected_uart,
     find_device,
@@ -64,6 +67,8 @@ from sub_mcp.build.build_mcp import build, build_config, build_folder, build_job
 from sub_mcp.build.build_state import SameBuild
 from sub_mcp.debug.cortex_m import CrashDump
 from sub_mcp.debug.gdb import shorten
+from sub_mcp.docker import docker_cli, docker_status
+from sub_mcp.docker.docker_status import DockerStatus
 from sub_mcp.equipment.digilent import ChannelResult
 from sub_mcp.equipment.usb import UsbAdapter, read_adapters
 from sub_mcp.local_llm.local_llm import (
@@ -267,14 +272,41 @@ def get_job_log(
 def get_mcp_status() -> list[McpStatus]:
     """Show which areas are free: build, profiling, debug, the local LLM, and each board and instrument.
 
-    "pipeline" means that a pipeline run uses it, "busy" that someone holds the device or that the area or the local LLM has single jobs, "idle" that nothing is
+    "used" means that a part of it is in use and another job still fits, "busy" that all of it is in use and the next job waits (a pipeline and its step are in used_by), "idle" that nothing is
     registered, and "error" that a tool or a cable is missing or that Ollama does not answer. It does not check whether a device that is connected
     also works. "process" tells whether the process of a Sub MCP is alive and how often it was started again; "not started" is normal
-    without a job. "jobs" are its single jobs now; run_gdb also shows the Debug MCP as busy. "events" is what the Monitor MCP has noticed
+    without a job. "jobs" are its single jobs now; run_gdb also shows the Debug MCP as used, or busy with the last board. "events" is what the Monitor MCP has noticed
     in the last 24 hours, such as a cable that was missing for a while; "stalled" in used_by means that a run makes no progress. Each user has the time since its start and, from earlier runs, the time that is
-    left. The jobs that wait for a device are in the order in which they get it.
+    left. "channels" are the UART and JTAG of a board or an adapter, each with its name (IF-TA-UART-ESP32) and its "phase": idle, busy, new (for a moment nobody can use it), or missing, HIL for a real one
+    and MOCK for a virtual one. The first entry is the Main MCP itself: its "capacity" has the number of all channels in each phase, and its "queue" all waiting jobs: which channels each one needs, which RUN_ID has them,
+    in how many seconds it probably starts, and its latency from the request to the start. The jobs that wait for a device are in the order in which they get it.
     """
     return read_mcp_status()
+
+
+@mcp.tool(annotations=ToolAnnotations(read_only_hint=True))
+def get_docker_status() -> DockerStatus:
+    """Show whether Docker runs, its images with their versions, which run builds in one, and whether the settings fit to this state.
+
+    A project is built in the image whose Dockerfile in target_dockers names it, else with what is installed on the server. "without_docker"
+    tells for each CI_ID whether the server could build it when Docker does not run. "findings" has what to correct. It changes nothing:
+    a build gets its image by itself. "builds" and "last_builds" have the processors and the memory that a build needs.
+    """
+    status = docker_status.read_status()
+    status.last_builds = docker_status.last_builds()
+    return status
+
+
+@mcp.tool()
+def use_docker_image(
+    project: Annotated[str, Field(description="Name of the folder in target_projects")],
+    file: Annotated[str, Field(description='A file in target_dockers such as target.arm.1.0, or "none" for the installed tools')],
+) -> str:
+    """Let a project be built in another image, or in an older version of it to compare or to go back. It builds nothing.
+
+    See get_docker_status for the files. Refused while somebody builds the project. The answer names what it was before.
+    """
+    return docker_cli.use(project, file)
 
 
 @mcp.tool()
@@ -295,13 +327,14 @@ def lock_device(
     The lock is released by unlock_device, at the timeout, or when this connection closes.
     In a terminal, reserve a device with: lnxdev-cli use <device> <command>
 
-    Give the name of a project folder, such as hello in target_projects, to reserve the project before you change it: builds and
+    An interface such as IF-TA-UART-ESP32 (see get_mcp_status) means its whole board, because its UART and JTAG disturb each other.
+    Other boards and instruments stay free. Give the name of a project folder, such as hello in target_projects, to reserve the project before you change it: builds and
     pipelines of other agents are then refused there. Give issue-<number>, such as issue-104, before you analyze a GitHub
     issue: no other agent and no test of this issue then works on it at the same time.
     """
-    if (name := lock_name(device)) != device:
+    if (name := lock_name(device)).startswith(("project/", "issue/")):
         return reserve_project(name, _agent(ctx), purpose, timeout_seconds)
-    return lock_for(device, _agent(ctx), purpose, timeout_seconds, sub_mcp=True)
+    return lock_for(name, _agent(ctx), purpose, timeout_seconds, sub_mcp=True)
 
 
 @mcp.tool()
@@ -683,19 +716,22 @@ class Pipeline:
     check: list[str]  # only after a failure on the device
     script: str = ""  # its steps, if the pipeline is a script
     report: list[str] = field(default_factory=list)  # where it also reports
-    error: str = ""  # why its files cannot be used
+    channels: list[str] = field(default_factory=list)  # the name of each UART, JTAG, and other channel that it uses: pipelines without a common one run at the same time
+    error: str = ""  # why it cannot start now: its files cannot be used, or a channel or a tool is missing
 
 
 @mcp.tool(annotations=ToolAnnotations(read_only_hint=True))
 def get_pipelines() -> list[Pipeline]:
     """List the configured pipelines and the steps of their build, deploy, and test stages, and every CI_ID and CD_ID.
 
+    "error" tells before the start why one cannot run now, such as a missing cable, with the name of the channel.
     run_pipeline also runs one CI_ID (build and verify) or CD_ID (bring the kept build onto a board) alone.
     """
     good, bad = load_pipelines()
+    known, now = load_config().devices.keys(), Known()
     ci_ids, cd_ids, wrong = load_ids()
-    ids = [Pipeline(ci.ci_id, str(ci.directory), None, [name for name, _ in ci.steps], [], None, [], []) for ci in ci_ids.values()]
-    ids += [Pipeline(cd.cd_id, "", cd.board, [], [cd.ci_id, *(name for name, _ in cd.steps)], ci_ids[cd.ci_id].firmware, [], []) for cd in cd_ids.values()]
+    ids = [Pipeline(ci.ci_id, str(ci.directory), None, [name for name, _ in ci.steps], [], None, [], [], channels=[ci.ci_id], error=now.error_of_build(ci.ci_id)) for ci in ci_ids.values()]
+    ids += [Pipeline(cd.cd_id, "", cd.board, [], [cd.ci_id, *(name for name, _ in cd.steps)], ci_ids[cd.ci_id].firmware, [], [], channels=[cd.cd_id, *channels_of_board(cd.board)], error=error_of_device(cd.board, now)) for cd in cd_ids.values()]
     return [
         Pipeline(
             name=name,
@@ -708,6 +744,8 @@ def get_pipelines() -> list[Pipeline]:
             check=[step.name for step in config.check],
             script=config.script,
             report=config.report,
+            channels=channels_of(config) if {name for name in (config.device, *config.uses) if name} <= known else [],
+            error="; ".join(errors_of(config, now)),
         )
         for name, config in good.items()
     ] + ids + [Pipeline(name, "", None, [], [], None, [], [], error=reason) for name, reason in (bad | wrong).items()]
@@ -829,6 +867,7 @@ def run_pipeline(
     and call get_pipeline_result later. Use this, not the command lnxdev-cli run: a command stops when an agent or an issue needs its board.
     """
     config = select_board(select_worktree(load_pipeline(pipeline), worktree), board)
+    require_everything(config)
     results = pipeline_runs.result_folder(config, load_result_dir())
     run_id = pipeline_runs.start(config, results)
     if config.report:
@@ -898,7 +937,7 @@ def get_test_list() -> TestList:
 
 @mcp.tool(annotations=ToolAnnotations(destructive_hint=True))
 def run_test(
-    test_id: Annotated[str, Field(description="A CT_ID such as CT-UART-001, a DV_ID such as DV-ERC-001, a group such as CT-UART-*, or a group of tests.toml")],
+    test_id: Annotated[str, Field(description="A CT_ID such as CT-UART-001, a DV_ID such as DV-ERC-001, an HW_ID such as HW-PCB-FILTER-001 for all DV_IDs of this design, a group such as CT-UART-*, or a group of tests.toml")],
     fixture_mode: Annotated[Literal["mock", "hil"], Field(description="hil uses real hardware: ask the user first")] = "mock",
     repeat: Annotated[int, Field(ge=1, le=1000, description="Number of runs, to find rare failures")] = 1,
     sec_run_interval: Annotated[float | None, Field(ge=0, le=3600, description="Pause between two runs; 0 is as fast as possible. None: sec_run_interval of tests.toml. Compare both to find out whether a failure depends on the speed")] = None,
@@ -906,10 +945,12 @@ def run_test(
 ) -> TestResult:
     """Run one test or a group in the background, once or repeatedly. It builds and flashes nothing.
 
-    It locks the instruments that it uses itself. Continue with other work, and call get_test_result later.
+    It locks the instruments that it uses itself, and waits in the line while another job uses one. Different tests run at the
+    same time. Continue with other work, and call get_test_result later.
     For several steps one after another, such as build, flash, and test, use run_pipeline.
     """
     config = load_tests(test_id, fixture_mode)
+    require_everything(config)
     interval = config.sec_run_interval if sec_run_interval is None else sec_run_interval
     return test_jobs.result(test_jobs.start(config, repeat, interval), wait_seconds)
 
@@ -1031,7 +1072,7 @@ def collect_logs(
                 ticket.add(name, f"Not read: {exc}")
         if not analyze or not inputs:
             return LocalLlmResult(config.model, None, [], [])
-        result = run_task(ticket, config, config.model, request, inputs)
+        result = run_task(ticket, config, config.model, request, inputs, server_state=True)
         _add_answers(ticket, result)
         return result
 
@@ -1085,8 +1126,7 @@ def delegate_work(
         check_project(config.directory)
     llm = load_local_llm_config()
     changes = GitWork(config.directory) if commit else None
-    if config.device:
-        find_device(config.device)
+    require_everything(config)
 
     results = pipeline_runs.result_folder(config, load_result_dir())
 

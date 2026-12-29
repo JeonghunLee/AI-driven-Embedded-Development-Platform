@@ -34,13 +34,14 @@ You ask the AI agent, and it calls the tool. A [GitHub issue](../tools/github-is
 
 | Command | What it does |
 |---|---|
-| **`lnxdev-cli list`** | All pipelines, `CI_ID`s, `CD_ID`s, and tests |
+| **`lnxdev-cli list`** | All pipelines, `CI_ID`s, `CD_ID`s, and tests; for a pipeline also its channels, and an `error` if something is missing now |
 | **[`lnxdev-cli run <ID>`](#lnxdev-cli-run)** | Runs an ID. **Not recommended**: use an [MCP tool](#use-an-mcp-tool-instead) or an issue |
 | **`lnxdev-cli status`** | What is in use, who waits, the latest results, and all Sub MCPs |
 | [`lnxdev-cli use <device> <command>`](#lnxdev-cli-use) | Reserves a board, an instrument, or a project while a command runs |
 | [`lnxdev-cli debug <board>`](../vs-code-debugging.md) | Connects GDB with a board. **You do not type it**: Run and Debug in VS Code starts it |
 | [`lnxdev-cli config`](#lnxdev-cli-config) | Settings of connected devices, and the checklist |
 | [`lnxdev-cli install`](#lnxdev-cli-install) | What Ubuntu does not have, such as the ESP32 tools, the PCB tools, and the reference boards |
+| **[`lnxdev-cli docker`](../tools/docker-mcp.md#commands)** | Images that build the projects: state, get, exchange, new version, and clean up |
 | [`lnxdev-cli server state`, `restart`, `log`](#lnxdev-cli-server) | The Main MCP as a service |
 | **[`lnxdev-cli project`](#lnxdev-cli-project)** | Puts the source of the target board into Git |
 | [`lnxdev-cli issues`](../tools/github-issue-driven-workflow.md) | Looks for new GitHub issues now, instead of waiting for `cron` |
@@ -93,7 +94,7 @@ You do not type them:
 |---|---|---|
 | **[`lnxdev-main_mcp serve`](../tools/main-mcp.md)** | Main MCP | `systemd` |
 | **[`lnxdev-agent_mcp`](../ai-agent-setup.md#connect-an-agent)** | Connection of one AI agent | The AI agent |
-| [`lnxdev-github-mcp`](../tools/github-mcp.md) | [GitHub MCP](../tools/github-mcp.md) | The AI agent |
+| [`lnxdev-github-mcp`](../tools/sub-mcp.md#github-mcp) | [GitHub MCP](../tools/sub-mcp.md#github-mcp) | The AI agent |
 | [`lnxdev-mcp-issues`](../tools/github-issue-driven-workflow.md) | [Tests from GitHub issues](../tools/github-issue-driven-workflow.md). By hand: `lnxdev-cli issues` | cron |
 | [`lnxdev-pytest`](../pytest-framework.md) | Pytest of the installed server | A step of a pipeline |
 
@@ -118,6 +119,7 @@ The first two letters of the ID say what runs, so the ID comes first and its opt
 | `PL-` | A [pipeline](../tools/pipeline-runner.md) | `lnxdev-cli run PL-hello` |
 | `CI-`, `CD-` | One build, or bringing one onto the board | `lnxdev-cli run CD-HELLO-001@6a48ae7` |
 | `CT-`, `DV-` | [Tests](../pytest-framework.md): one, a group, or a group of your own | `lnxdev-cli run "CT-UART-*"` |
+| `HW-` | All checks of one [design](../hardware/overview.md): each `DV_ID` that belongs to it | `lnxdev-cli run HW-PCB-FILTER-001` |
 
 | Option | Meaning | Default |
 |---|---|---|
@@ -162,13 +164,15 @@ Without options, it shows the entries for connected devices and changes nothing.
 | Name | What it installs | Size |
 |---|---|---|
 | `esp-idf` | `esptool`, QEMU, GDB, and OpenOCD for the ESP32. **Without Docker** also ESP-IDF with its compilers | **0.3 GB**, without Docker 6 GB |
+| `esp-idf-full` | The same with ESP-IDF and its compilers, **an option** to build also when Docker does not run | 6 GB |
 | `docker` | [Docker](../github-docker-setup.md#docker-images) of this account, to build a project in a container. Only its packages of Ubuntu need `sudo` | 0.3 GB, and the images |
+| `host-tools` | [KiCad, ngspice, and Gerbv in Docker](../toolchains.md#host-tools-in-docker), instead of their packages of Ubuntu | 0.7 GB, the image |
 | `wifi-sniffer` | Source of the firmware for an ESP32-S3 that listens to the Wi-Fi of a board. It is not written to a board | 20 MB |
 | `linux-board` | Small Linux for the [virtual ARM64 board](../tools/virtual-board.md) `BD-Sim-Linux` | 15 MB |
 | `copper` | FastHenry, FastCap, and the impedance of tracks | 0.2 GB |
 | `libraries` | Symbols and footprints of KiCad | 0.4 GB |
 | `boards` | [Reference boards](../hardware/pcb-layout-drc.md) of TI and Espressif, into `target_reference` | 90 MB |
-| `gnuradio`, `openems`, `xyce` | [Simulation](../hardware/circuit-simulation.md) of signals, fields, and large circuits | 2.4 GB, 3 GB, 0.2 GB |
+| `gnuradio`, `openems`, `xyce` | [Simulation](../hardware/circuit-simulation.md) of signals, fields, and large circuits | 2.4 GB, 3 GB, 3 GB with its libraries |
 
 What Ubuntu has, such as `gdb`, comes with `lnxdev-cli config --check --install`.
 

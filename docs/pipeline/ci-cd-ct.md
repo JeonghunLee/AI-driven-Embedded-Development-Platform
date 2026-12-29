@@ -16,7 +16,7 @@
     | In the picture | Meaning |
     |---|---|
     | **Main MCP** | Takes every request, no matter who asks. It registers the job and lets it start when nothing that it needs is in use; otherwise the request waits or is refused |
-    | Sub MCPs, dotted | Left out: a pipeline runs its steps itself. The Sub MCPs of its area only show the status `pipeline` |
+    | Sub MCPs, dotted | Left out: a pipeline runs its steps itself. The Sub MCPs of its area only show `used` or `busy`, with the run |
 
 ## Continuous Integration (CI)
 
@@ -31,7 +31,7 @@ flowchart LR
         RG["GitHub Issue <br/> label CI_ID:CI-ESP32-001"]
         RP["Command, comes last <br/> lnxdev-cli run <br/> CI-ESP32-001"]
     end
-    RA & RG & RP --> MAIN["MAIN MCP <br/> registers the job, <br/> no board needed"]
+    RA & RG & RP --> MAIN["MAIN MCP <br/> registers the job <br/> channel: CI_ID <br/> phase: busy"]
     MAIN -.- SUB["Sub MCPs <br/> left out here"]
     MAIN ==>|start| B["BUILD"]
     SRC["Source"] --> B
@@ -172,7 +172,7 @@ flowchart LR
         RG["GitHub Issue <br/> label CD_ID:CD-ESP32-001"]
         RP["Command, comes last <br/> lnxdev-cli run <br/> CD-ESP32-001"]
     end
-    RA & RG & RP --> MAIN["MAIN MCP <br/> registers the job, <br/> RESERVES THE BOARD"]
+    RA & RG & RP --> MAIN["MAIN MCP <br/> registers the job <br/> channels of the board <br/> phase: busy"]
     MAIN -.- SUB["Sub MCPs <br/> left out here"]
     MAIN ==>|board is reserved| F["DEPLOY <br/> AND FLASH"]
     B["Build <br/> of CI"] --> F
@@ -321,7 +321,7 @@ flowchart LR
         RG["GitHub Issue <br/> label CT_ID:CT-UART-001"]
         RP["Command, comes last <br/> lnxdev-cli run"]
     end
-    RA & RG & RP --> MAIN["MAIN MCP <br/> registers the job, <br/> gives the board"]
+    RA & RG & RP --> MAIN["MAIN MCP <br/> registers the job, <br/> gives its channels <br/> phase: busy"]
     MAIN -.- SUB["Sub MCPs <br/> left out here"]
     MAIN ==>|board is reserved| T["TEST <br/> steps and CT_ID"]
     BOARD["Board with <br/> the build of CD"] --> T

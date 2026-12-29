@@ -50,8 +50,8 @@ Each kind of connection to a board, also those that are not ready yet:
 | Interface | Used for | Tests | `mock` | `hil` with a real board |
 |---|---|---|---|---|
 | **[USB-UART](#usb-uart-of-the-target-board)** | Console and log of the board | `CT-UART-*` | **Yes** | **Yes**: echo, ticks, and start of an ESP32 |
-| **[USB-JTAG](#usb-jtag-of-the-target-board)** | Chip number, processor, and RAM. Flash and debug go through [OpenOCD](../tools/serial-and-gdb.md#openocd) | `CT-JTAG-*` | **Yes** | **Yes**, with an ESP32 |
-| **SWD** | The same for an ARM processor, with two wires | None; the steps `flash` and `--gdb` use it through [OpenOCD](../tools/serial-and-gdb.md#openocd) | - | Ready, but **not tried**: needs a Cortex-M board and a debug probe |
+| **[USB-JTAG](#usb-jtag-of-the-target-board)** | Chip number, processor, and RAM. Flash and debug go through [OpenOCD](../development/serial-gdb-crash.md#openocd) | `CT-JTAG-*` | **Yes** | **Yes**, with an ESP32 |
+| **SWD** | The same for an ARM processor, with two wires | None; the steps `flash` and `--gdb` use it through [OpenOCD](../development/serial-gdb-crash.md#openocd) | - | Ready, but **not tried**: needs a Cortex-M board and a debug probe |
 | **Ethernet** | SSH, packets, and speed of a board with Linux | `CT-NETWORK-*`, `CT-GATEWAY-001` | **Yes** | `CT-NETWORK-002` is ready, but **not tried**: needs a board with Linux |
 | **USB** | Transfer data with a USB port of the board | `CT-USB-001`, `CT-BRIDGE-001` | **Yes** | Not yet: needs a board with USB |
 | **Wi-Fi** | Radio of the board, asked through its UART or heard by the sniffer | `CT-ESP32-002`, [`CT-SNIFFER-*`](test-equipment.md#wi-fi-sniffer) | **Yes** | **Yes**, with an ESP32 |
@@ -372,7 +372,7 @@ These tests need the [test firmware](../tools/esp32.md) of the pipeline `PL-ESP3
 What the server can check today is only the design of the connection: `DV-DRC-008` measures the [HDMI tracks of a circuit board](../hardware/pcb-layout-drc.md).
 
 !!! info "A real target board today"
-    Use the steps of a [pipeline](../tools/pipeline-runner.md) for it: `--expect` and `--send` for the UART, `--ssh` for the network, and `--gdb` for JTAG. Look at a board yourself with [Serial and GDB](../tools/serial-and-gdb.md).
+    Use the steps of a [pipeline](../tools/pipeline-runner.md) for it: `--expect` and `--send` for the UART, `--ssh` for the network, and `--gdb` for JTAG. Look at a board yourself with [Serial, GDB, and Crash Analysis](../development/serial-gdb-crash.md).
 
 ## Tests
 

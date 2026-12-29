@@ -225,6 +225,7 @@ def test_settings(monkeypatch, tmp_path, wsl):
     monkeypatch.setattr(check_settings, "read_adapters", lambda: connected)
     monkeypatch.setattr(check_settings, "load_projects", lambda: SimpleNamespace(names=["hello"]))  # not those of this computer
     monkeypatch.setattr(check_settings, "cross_compilers", lambda: {"hello": {"system": tmp_path}})
+    monkeypatch.setattr(check_settings, "_docker_rows", lambda: [])
     monkeypatch.setattr(check_settings, "in_wsl", lambda: wsl)
     monkeypatch.setattr(server_info, "usb_error", lambda usb_id, number: "" if usb_id == "0403:6010" else "missing")
     text = check_settings.as_text(make_config.is_known)

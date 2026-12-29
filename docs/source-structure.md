@@ -53,6 +53,7 @@ AI-driven-Embedded-Development-Platform/
 │   ├── sub_mcp/                     # source of the Sub MCPs
 │   │   ├── boards/                  # Target Board MCP
 │   │   ├── build/                   # Build MCP
+│   │   ├── docker/                  # Docker MCP
 │   │   ├── cli/                     # CLI MCP: commands in a terminal
 │   │   ├── debug/                   # Debug MCP
 │   │   ├── equipment/               # Equipment MCP
@@ -109,7 +110,10 @@ The source is in `mcp/`, with `main_mcp/` for the Main MCP, `pipeline_runner/` f
 | | `request_queue.py` | Passes the jobs to the process of a Sub MCP and the answers back; starts the process again |
 | | `sub_mcp.py` | Both ends of this connection: the loop of a Sub MCP, and how a client asks it |
 | | `process_name.py` | The names of our processes in `ps` and `htop` |
-| | `mcp_status.py` | Status of each Sub MCP: free, busy, or used by a pipeline |
+| | `channels.py` | Every UART, JTAG, and other channel with its name, its phase, and its mode: real or virtual |
+| | `mcp_status.py` | Status of each Sub MCP: `idle`, `used`, `busy`, or `error` |
+| | `queue_plan.py` | When each waiting job starts, from its channels and the time estimates |
+| | `job_errors.py` | What is missing for a job, before it starts |
 | | `saved_settings.py` | Which settings may be public, and how a new installation gets them back |
 | | `make_config.py` | `lnxdev-cli config`: writes the settings of the connected devices |
 | | `checklist.py`, `check_settings.py` | `lnxdev-cli config --check`: which programs are installed, and whether the settings match the connected devices |
@@ -153,6 +157,9 @@ The source is in `mcp/`, with `main_mcp/` for the Main MCP, `pipeline_runner/` f
 | | `profiler.py` | App: CPU and memory use of processes, and the profilers of `step --with` |
 | | `record.py` | Runs a command while another program records, such as `tcpdump` |
 | | `system.py` | CPU, memory, and system information |
+| `sub_mcp/docker/` | `docker_mcp.py` | The Docker MCP: watches Docker and its builds, and reports to the Main MCP |
+| | `docker_status.py` | Images, versions, use of processors and disk, and whether the settings fit |
+| | `docker_cli.py` | `lnxdev-cli docker`: get, exchange, and delete images, and make a new version |
 | `sub_mcp/monitor/` | `monitor_mcp.py` | The Monitor MCP: finds dead Sub MCPs, missing cables, and runs without progress |
 | `sub_mcp/patch/` | `source_changes.py` | The Patch MCP: records which commit, patches, and other changes are in a build. Its bugs and patches are in `pipeline_runner/bugs.py` |
 | `sub_mcp/cli/` | `cli.py` | `lnxdev-cli`: finds out what a command has to start, and starts it |
@@ -197,6 +204,7 @@ They are only in the repository, in `scripts/`.
 | `setup_linux_board.py` | Run by `lnxdev-cli install linux-board`: makes the small Linux of the virtual ARM64 board |
 | `setup_esp_idf.sh` | Run by `lnxdev-cli install esp-idf`: installs esptool, QEMU, GDB, and OpenOCD for the ESP32, and without Docker also ESP-IDF |
 | `setup_docker.sh` | Run by `lnxdev-cli install docker`: starts Docker for this account, without the rights of root |
+| `setup_host_tools.sh` | Run by `lnxdev-cli install host-tools`: KiCad, ngspice, and Gerbv run in Docker |
 | `setup_pcb_tools.sh` | Run by `lnxdev-cli install`: installs FastHenry, FastCap, the symbols of KiCad, a reference board of TI, GNU Radio, openEMS, and Xyce, without `sudo` |
 | `setup_wifi_sniffer.sh` | Run by `lnxdev-cli install wifi-sniffer`: gets the source of the firmware for the Wi-Fi sniffer |
 | `copy_ssh_key.sh`, `copy_ssh_key.ps1` for Windows, `setup_github_ssh.sh` | Login on the server, and from the server to GitHub, without a password |
@@ -228,7 +236,7 @@ They are only in the repository, in `scripts/`.
 | **`lnxdev-main_mcp`** | `main_mcp.py` | `systemd`, always running |
 | `lnxdev-pipeline`, `lnxdev-board-test`, `lnxdev-config`, `lnxdev-patch`, `lnxdev-report`, `lnxdev-thermal`, `lnxdev-pcb-order`, `lnxdev-mcp-pr` | - | **Old names** of parts of `lnxdev-cli`. They work until the next release, and tell the new name |
 | `lnxdev-pytest` | `process_name.py` | A step of a pipeline: pytest with a name of its own in `htop` |
-| `lnxdev-github-mcp` | `github.py` | An agent, and the issue runner, see [GitHub MCP](tools/github-mcp.md) |
+| `lnxdev-github-mcp` | `github.py` | An agent, and the issue runner, see [GitHub MCP](tools/sub-mcp.md#github-mcp) |
 | `lnxdev-mcp-issues` | `issues.py` | cron, see [GitHub Issue-driven Workflow](tools/github-issue-driven-workflow.md) |
 
 All names, also those that `htop` shows, are in [Process Names](workspace-structure.md#process-names).

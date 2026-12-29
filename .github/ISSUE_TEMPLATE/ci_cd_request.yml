@@ -17,6 +17,8 @@ body:
         | Only a **CD_ID** | Brings a kept build onto the board. Nothing is built |
         | **Both** | Builds first, then brings this new build onto the board. The CD_ID must use this CI_ID, see the table below |
 
+        **If it cannot start at once,** the server says why, here in the issue. **Waiting:** a channel, such as the UART of the board, is in use; with the `RUN_ID` that has it, and when this request probably starts. **Error:** a cable or a compiler is missing. More: [The Server Is Busy](https://jeonghunlee.github.io/AI-driven-Embedded-Development-Platform/tools/github-issue-driven-workflow.html#the-server-is-busy).
+
         **Title:** leave it, or add a few words. It becomes short, for example `[CI-CD-REQUEST] CI-HELLO-001, CD-HELLO-001: new compiler`. Your other choices become labels.
 
   # Add the name of each new server here: "server" in [db_branch] of its server.toml.

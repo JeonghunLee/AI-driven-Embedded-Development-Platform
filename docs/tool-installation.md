@@ -296,7 +296,8 @@ The Wi-Fi sniffer brings only the source of its firmware, [wifisniffer](https://
 | **Toolchains** | `docker` | Build a project in a container | `lnxdev-cli install docker` |
 | **Target Boards - Virtual Board** | `Linux for ARM64` | Virtual board with Linux, for PL-Sim-Linux | `lnxdev-cli install linux-board` |
 | **Target Boards - ESP32** | `ESP32 tools` | Flash and debug an ESP32, also the virtual one; without Docker, also build | `lnxdev-cli install esp-idf` |
-| **Hardware Verification - PCB** | `KiCad libraries` | Symbols and footprints, to draw your own circuits | `lnxdev-cli install libraries` |
+| **Hardware Verification - PCB** | `host tools` | KiCad, ngspice, and Gerbv in Docker | `lnxdev-cli install host-tools` |
+|  | `KiCad libraries` | Symbols and footprints, to draw your own circuits | `lnxdev-cli install libraries` |
 |  | `fasthenry` | Resistance and inductance of a track | `lnxdev-cli install copper` |
 |  | `fastcap` | Capacitance between tracks | `lnxdev-cli install copper` |
 |  | `pcb-python` | Impedance of a track from the layers of the board | `lnxdev-cli install copper` |

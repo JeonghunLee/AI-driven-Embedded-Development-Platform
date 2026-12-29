@@ -9,7 +9,7 @@ import subprocess
 import threading
 import time
 import uuid
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from contextlib import contextmanager, suppress
 from pathlib import Path
 
@@ -22,12 +22,15 @@ IMAGE = re.compile(r"^# *image: *([a-z0-9][\w./-]*:[\w.-]+) *$", re.MULTILINE)
 PROJECTS = re.compile(rb"^# *projects:.*\n", re.MULTILINE)
 SECONDS = 3600  # an image can have several gigabytes
 ANSWER_SECONDS = 20
-MISSING = "Docker is missing, or does not run for this account. Install it: lnxdev-cli install docker"
+RUN = "lnxdev.run"  # the RUN_ID that a container belongs to
+MISSING = "Docker is missing, or does not run for this account. See lnxdev-cli docker, or install it: lnxdev-cli install docker"
 
 
 @contextmanager
-def turn(dockerfile: Path, stop: threading.Event | None = None) -> Iterator[bool]:
-    """Wait until no other build runs in a container: each one uses all processors, so two at a time make both slow. False: stopped."""
+def turn(dockerfile: Path, stop: threading.Event | None = None, waits: Callable[[], None] | None = None) -> Iterator[bool]:
+    """Wait until no other build runs in a container: each one uses all processors, so two at a time make both slow. False: stopped.
+
+    waits is called once if it has to wait, so that the status shows it."""
     with (dockerfile.parent / ".lock").open("a") as file:  # free when this process ends, however it ends
         alone = False
         while not alone and not (stop and stop.is_set()):
@@ -35,14 +38,22 @@ def turn(dockerfile: Path, stop: threading.Event | None = None) -> Iterator[bool
                 fcntl.flock(file, fcntl.LOCK_EX | fcntl.LOCK_NB)
                 alone = True
             except BlockingIOError:
+                if waits:
+                    waits()
+                    waits = None
                 time.sleep(0.2)
         yield alone
+
+
+def ask(*arguments: str) -> subprocess.CompletedProcess:
+    """Run a command of docker that answers at once."""
+    return _docker(*arguments, seconds=ANSWER_SECONDS)
 
 
 def runs() -> bool:
     """Does Docker answer? It can be installed, but stopped."""
     try:
-        return not _docker("version", "--format", "{{.Server.Version}}", seconds=ANSWER_SECONDS).returncode
+        return not ask("version", "--format", "{{.Server.Version}}").returncode
     except ToolError:
         return False
 
@@ -59,11 +70,14 @@ def image_of(dockerfile: Path) -> str:
     return found[1]
 
 
+def checksum_of(dockerfile: Path) -> str:
+    """Return what an image is made from. One more project changes nothing in the image."""
+    return hashlib.sha256(PROJECTS.sub(b"", dockerfile.read_bytes().replace(b"\r\n", b"\n"))).hexdigest()
+
+
 def prepare(dockerfile: Path, stop: threading.Event | None = None) -> str:
     """Return the image that was made from exactly this Dockerfile: the one here, the one of Docker Hub, or else a new one."""
-    image = image_of(dockerfile)
-    content = PROJECTS.sub(b"", dockerfile.read_bytes().replace(b"\r\n", b"\n"))  # one more project changes nothing in the image
-    wanted = hashlib.sha256(content).hexdigest()
+    image, wanted = image_of(dockerfile), checksum_of(dockerfile)
     if not runs():
         raise ToolError(MISSING)
     if _made_from(image) == wanted:
@@ -80,12 +94,12 @@ def prepare(dockerfile: Path, stop: threading.Event | None = None) -> str:
     return image
 
 
-def command(dockerfile: Path, directory: Path, variables: dict[str, str], step: list[str]) -> tuple[list[str], str]:
+def command(dockerfile: Path, directory: Path, variables: dict[str, str], step: list[str], run_id: str = "") -> tuple[list[str], str]:
     """Return the command that runs a step in a new container, and the name of this container. It sees only the project."""
     name, project = f"lnxdev-{uuid.uuid4().hex[:12]}", _project(dockerfile, directory)
     account = [] if _rootless() else ["--user", f"{os.getuid()}:{os.getgid()}", "--env", "HOME=/tmp"]  # else the files would belong to root
     given = [part for key, value in variables.items() for part in ("--env", f"{key}={value}")]
-    return ["docker", "run", "--rm", "--init", "--name", name, "--volume", f"{project}:{project}", "--workdir", str(directory),
+    return ["docker", "run", "--rm", "--init", "--name", name, "--label", f"{RUN}={run_id}", "--volume", f"{project}:{project}", "--workdir", str(directory),
             *account, *given, image_of(dockerfile), *step], name  # fmt: skip
 
 

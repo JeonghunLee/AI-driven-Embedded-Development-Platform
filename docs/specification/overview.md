@@ -14,7 +14,7 @@ flowchart LR
         I["GitHub Issue Forms <br/> labels"]
     end
     F["Configuration <br/> TOML files"] --> M
-    C & T & I --> M["MAIN MCP <br/> registers it, <br/> gives the board"]
+    C & T & I --> M["MAIN MCP <br/> registers it, <br/> gives its channels <br/> phase: busy"]
     M --> J["JOB <br/> CI, CD, CT, DV, <br/> or pipeline"]
     J --> R["Result Data Format <br/> report.json, logs"]
 

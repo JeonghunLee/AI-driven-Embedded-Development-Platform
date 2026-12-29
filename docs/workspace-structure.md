@@ -184,6 +184,7 @@ Each target has its own firmware or application, so each one is a project of its
 | `sub_mcp/profiling/` | [Profiling MCP](tools/sub-mcp.md#profiling-mcp) | `log.txt` | Yes |
 | `sub_mcp/equipment/<name>/` | [Equipment MCP](tools/sub-mcp.md#equipment-mcp) | `log.txt`, one folder for each instrument | Yes |
 | No folder | [Git MCP](tools/sub-mcp.md#git-mcp) | - | Does not exist; the command `git` does it |
+| `sub_mcp/docker/` | [Docker MCP](tools/docker-mcp.md) | `log.txt`: each build in Docker with its time, and when Docker has stopped | Yes |
 | `sub_mcp/monitor/` | [Monitor MCP](tools/monitor.md#monitor-mcp) | `log.txt` with all events, such as a missing cable | Yes |
 | `sub_mcp/local-llm/` | [Local LLM MCP](tools/local-llm.md) | `log.txt`, the queue, and `history.jsonl` | Yes |
 
@@ -353,7 +354,7 @@ Everything that belongs to a board has **the same name** after its [two letters]
 | 1 | Project of the board | `target_projects/<name>/` |
 | 2 | Cross compiler; other programs | [`target_tools/`](toolchains.md#add-your-own); `mcp/tools/` |
 | 3 | UART, SSH, GDB, and power of the board | `[devices.BD-<name>]` in `mcp/configs/devices.toml`, see [Device Locks](tools/device-locks.md#register-devices) |
-| 4 | Debug probe: an [OpenOCD configuration](tools/serial-and-gdb.md#openocd) | `mcp/configs/BD-<name>.cfg`, and `openocd = "BD-<name>.cfg"` in `devices.toml` |
+| 4 | Debug probe: an [OpenOCD configuration](development/serial-gdb-crash.md#openocd) | `mcp/configs/BD-<name>.cfg`, and `openocd = "BD-<name>.cfg"` in `devices.toml` |
 | 5 | Instruments, and their combination with interfaces | `mcp/pytest/test_equipments/`, `mcp/pytest/fixtures/` |
 | **6** | **Build, flash, and test** | `mcp/pipeline_runner/PL-<name>/`, with `PL-<name>.toml` and `PL-<name>.sh`, see [Pipeline Runner](tools/pipeline-runner.md#configure) |
 | 7 | Tests in Python, if texts and limits are not enough | `mcp/pytest/test_cases/`, see [Pytest](pytest-framework.md) and [Fixtures](test-framework/fixtures.md#add-your-own) |
@@ -440,6 +441,7 @@ The Main MCP starts them, so you never type their names. The part after `sub_mcp
 | **[`lnxdev-sub_mcp_equipment <name>`](tools/sub-mcp.md#equipment-mcp)** | Equipment MCP, one for each instrument | `equipment/` | While the instrument is reserved |
 | [`lnxdev-sub_mcp_build`](tools/sub-mcp.md#build-mcp) | Build MCP | `build/` | From its first job on |
 | [`lnxdev-sub_mcp_profiling`](tools/sub-mcp.md#profiling-mcp) | Profiling MCP | `profiling/` | From its first job on |
+| [`lnxdev-sub_mcp_docker`](tools/docker-mcp.md) | Docker MCP | `docker/` | Always, when Docker is installed |
 | [`lnxdev-sub_mcp_monitor`](tools/monitor.md#monitor-mcp) | Monitor MCP | `monitor/` | Always, beside the Main MCP |
 | [`lnxdev-sub_mcp_local_llm`](tools/local-llm.md) | Local LLM MCP | `local_llm/` | From its first job on |
 

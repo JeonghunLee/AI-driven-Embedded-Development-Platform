@@ -21,11 +21,11 @@ config:
 ---
 flowchart LR
     AGENT["AI Agent"]
-    MAIN["MAIN MCP <br/> registers, reports"]
+    MAIN["MAIN MCP <br/> status, channels, <br/> and phases <br/> of the server"]
     subgraph Link["Local LLM MCP"]
         RQ["REQUEST QUEUE <br/> FIFO or Priority"]
         RS["RESPONSE QUEUE <br/> FIFO"]
-        ST["STATUS <br/> idle, busy, error"]
+        ST["STATUS <br/> idle, busy, error <br/> channels of its job"]
     end
     LLM["LOCAL LLM: Sub Agent <br/> sorts failures <br/> writes summaries"]
     PIPE["1. PIPELINE RUNNER <br/> CI / CD / CT <br/> repeated tests"]
@@ -356,7 +356,7 @@ flowchart LR
     |---|---|
     | **`delegate_work`** | Returns a [`RUN_ID`](../id-structure.md) at once. The AI agent does not wait |
     | **Wait, run, unlock** | A program does this, not the model. So a wrong answer cannot start a wrong command |
-    | **Local LLM** | Gets the errors and warnings from the logs, and sums them up. If there are none, it has nothing to do |
+    | **Local LLM** | Gets the errors and warnings from the logs, and sums them up. It also gets each [status and phase from the Main MCP](sub-mcp.md#local-llm-mcp), to tell a missing cable from an error of the firmware. Without errors, it has nothing to do |
     | AI agent at the end | Reads the short report, and opens a log only where the report points to |
 
 ??? question "delegate_work or run_pipeline"
@@ -446,7 +446,7 @@ flowchart LR
 
 #### Queue
 
-All AI agents share one queue. Its order is the setting [`queue`](#settings).
+This queue is only for the model. Boards and other channels have the [queue of the Main MCP](queue-management.md#queue-of-the-main-mcp). All AI agents share it, and its order is the setting [`queue`](#settings).
 
 | Queue | What happens |
 |---|---|

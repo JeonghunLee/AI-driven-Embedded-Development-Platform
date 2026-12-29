@@ -29,7 +29,7 @@
 | [Local LLM](../tools/local-llm.md) | Works | Ollama on the server |
 | [Recommend a model](../tools/local-llm.md#which-model) of Ollama for the graphics card: `lnxdev-cli model` | Works | **Real** graphics card with 6 GB, four models. Its memory is read in WSL since the driver 621.47 |
 | [Check and fix the GPU](../tools/local-llm.md#check-local-llm) of the local LLM: `lnxdev-cli model --check`, `--fix`, and the Monitor MCP | Works | `--check` with a **real** RTX 2060. `--fix` only with imitated commands |
-| [GitHub MCP](../tools/github-mcp.md), and [tests from issues](../tools/github-issue-driven-workflow.md) | Works | **Real** boards. Real requests have passed, and some have failed and got `test:failed`, such as 1 of 10 runs of `CT-SNIFFER-002`. The full report on the server then had the summary of the local LLM (`BG-ESP32-001`) |
+| [GitHub MCP](../tools/sub-mcp.md#github-mcp), and [tests from issues](../tools/github-issue-driven-workflow.md) | Works | **Real** boards. Real requests have passed, and some have failed and got `test:failed`, such as 1 of 10 runs of `CT-SNIFFER-002`. The full report on the server then had the summary of the local LLM (`BG-ESP32-001`) |
 | An issue that is [kept by the Main MCP](../tools/github-issue-driven-workflow.md): interrupted runs, no internet | Works | An imitated GitHub |
 
 ## CI, CD, and CT
@@ -40,6 +40,11 @@
 |---|---|---|
 | **`CI_ID`** with its environment, **`CD_ID`** with its flash settings | Works | **Real** ESP32 |
 | [Build in Docker](../toolchains.md#build-in-docker), and [images on Docker Hub](../github-docker-setup.md#docker-images) | Works | `CI-HELLO-001`, `PL-Sim-ESP32-Full`, and `PL-ESP32-Full` with the **real** ESP32, and `PL-ESP32-S3` with the **real** ESP32-S3 |
+| **[Status, channel, and phase](../tools/sub-mcp.md#status-channel-and-phase)** of all Sub MCPs, known by the Main MCP | Works | **Real** USB: 2 UARTs, 1 JTAG, an Analog Discovery 2; a detached one was shown as `missing`, and came back |
+| **[Errors before the start](../tools/main-mcp.md#errors-before-the-start)** of a pipeline, CI, CD, or test | Works | Unit tests |
+| [Docker MCP](../tools/docker-mcp.md) | Works | With a real build: containers counted, image exchanged and put back, and Docker stopped in the middle of a build: the failure names Docker, and the status its options |
+| [Host tools in Docker](../toolchains.md#host-tools-in-docker) | Works | KiCad, ngspice, and Gerbv, with the same versions as on the server |
+| [Different tests at the same time](../tools/device-locks.md), and the place of each device on the USB | Works | Unit tests with two agents and four tests |
 | **`BUG_ID`** and **`PATCH_ID`** | Works | **Real** ESP32 |
 | [Approval of a patch](../code-modification/patch-management.md#approve-a-patch) with `lnxdev-cli patch`, and `apply_patch` with its [options](../code-modification/patch-management.md#options): `ask` or `auto`, branch, commit, push | Works | Git projects made for the tests |
 | The whole way from a failed test to `verified`, with the MCP tools of an installed server | Works | A practice project with the virtual board, with `ask` and `auto`. The target source had no real bug yet |

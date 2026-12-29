@@ -26,6 +26,7 @@ from typing import Literal, Protocol
 from mcp.server.mcpserver.exceptions import ToolError
 
 from main_mcp.config import FIXTURE_MODES, PAUSES, TEST_ID, CiId, Environment, PipelineConfig, PipelineStep, check_flash, find_cd, find_ci, parse_script_step, sec_pause_in_run, tests_folder
+from main_mcp.locks import DeviceBusy
 from pipeline_runner import build_environment, docker_build
 from pipeline_runner.builds import Builds
 from pipeline_runner.result_folders import STEP_FILE, run_file, run_files
@@ -524,17 +525,21 @@ class Run:
             return self._command(report, step, log, ci.directory, environment)
         if step.profiler:  # it would measure the command docker, not the program in the container
             return f"{step.profiler} cannot look into a container. Remove --with {step.profiler}, or give the CI_ID its own tools."
-        command, container = docker_build.command(ci.environment.docker, ci.directory, ci.environment.variables, step.command)
-        with docker_build.turn(ci.environment.docker, self._stop) as alone:
+        command, container = docker_build.command(ci.environment.docker, ci.directory, ci.environment.variables, step.command, self._results.path.name)
+        place = f"{self._results.progress(self._repetition)}, {report.stage}.{report.name}"
+        with docker_build.turn(ci.environment.docker, self._stop, lambda: self._actions.progress(self.config, f"{place}, waiting for Docker")) as alone:
             if not alone:
                 return STOPPED
+            self._actions.progress(self.config, f"{place}, in Docker")
             failure = self._command(report, replace(step, command=command), log, ci.directory, environment)
             if failure:
                 docker_build.remove(container)  # before the next build begins
+                if not self._stop.is_set() and not docker_build.runs():
+                    failure = f"{failure} The cause is Docker, not the source: it does not run any more. {docker_build.MISSING}"
         return failure
 
     def _check_environment(self, ci: CiId, environment: dict[str, str], built_with: dict) -> tuple[str, str]:
-        failure, versions = build_environment.check(ci, environment, self._stop)
+        failure, versions = build_environment.check(ci, environment, self._stop, self._results.path.name)
         built_with.update(build_environment.describe(ci, versions))
         if failure and self._stop.is_set():  # while it waited for the image
             failure = STOPPED
@@ -938,8 +943,10 @@ class PipelineRuns:
             for run in self._runs.values():
                 if run.done:
                     continue
-                if (run.config.name, run.config.directory) == (config.name, config.directory):
-                    raise ToolError(f"{_kind(config)} {config.name} is still running in {config.directory}.")
+                same_test = config.kind != "test" or run.config.variables == config.variables
+                if (run.config.name, run.config.directory) == (config.name, config.directory) and same_test:
+                    text = f"{_kind(config)} {config.variables.get('TEST_ID', config.name)} is still running in {config.directory}."
+                    raise DeviceBusy(text) if config.kind == "test" else ToolError(text)  # a test waits for its turn
                 if config.device and run.config.device == config.device:
                     raise ToolError(f"{_kind(run.config)} {run.config.name} is still using {config.device}.")
             run = Run(config, self._actions, results, same_build)

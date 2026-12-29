@@ -9,7 +9,7 @@
 ```mermaid
 flowchart LR
     ISSUE["GitHub issue <br/> REQUEST <br/> test:start"] --> RUN["lnxdev-mcp-issues <br/> brings the request"]
-    RUN -->|request| MAIN["MAIN MCP <br/> registers the issue, <br/> gives the board, <br/> keeps the answer"]
+    RUN -->|request| MAIN["MAIN MCP <br/> registers the issue, <br/> gives its channels, <br/> phase: busy"]
     MAIN --> PR["Pipeline Runner <br/> runs it, once <br/> or many times"]
     PR --> OK{"All passed?"}
     OK -->|yes| PASS["test:passed"]
@@ -165,7 +165,7 @@ All of them also have the server, the number of runs, and the pause. For CI, CD,
 | Request of anybody else | `Received: waiting for a maintainer` | GitHub | Within about a minute |
 | An answer in the form is missing or wrong | **`Error: the form is not complete`**, and the label `test:error` | GitHub | Within about a minute |
 | A board or project is in use | [`Waiting: the server is busy`](#the-server-is-busy), with the reason | The server | At its next look, within 10 minutes |
-| **The pipeline is not allowed on this server**, or a label is wrong | **`Error: the request was not started`**, with the reason, and the label `test:error` | The server | At its next look |
+| **The pipeline is not allowed on this server**, a label is wrong, or [a cable or a compiler is missing](main-mcp.md#errors-before-the-start) | **`Error: the request was not started`**, with the reason, and the label `test:error` | The server | At its next look |
 | The runs were stopped in the middle | **`Error: the runs were interrupted`**, and the label `test:failed` | The server | At its next start |
 | **The server is off**, has no internet, or no server has this name | `Waiting: no server has answered yet` | GitHub | After about 30 to 60 minutes |
 | The runs take longer than an hour, or the server was switched off during them | `Still running, or the server has stopped` | GitHub | After about 60 to 90 minutes |
@@ -175,7 +175,14 @@ A server that is off cannot say so. So the workflow `issue_watch.yml` looks at t
 
 ### The Server Is Busy
 
-A request that cannot start gets a comment, so that nobody takes a busy server for one that does nothing:
+**An issue asks the Main MCP for its channels, like an agent.** The Main MCP knows exactly why it cannot start, so the issue gets one of two messages:
+
+| Reason | Message | Then |
+|---|---|---|
+| **A channel is in use** | **`Waiting`**: which channel, which `RUN_ID` has it, the place in the [queue](queue-management.md#queue-of-the-main-mcp), and the predicted start | It starts by itself |
+| **A channel or a compiler is missing** | **`Error`**: its name and the reason, with the label `test:error`, see [Errors Before the Start](main-mcp.md#errors-before-the-start) | Repair it, then add `test:start` again |
+
+The waiting message, so that nobody takes a busy server for one that does nothing:
 
 ```text
 Waiting: the server is busy with other work
@@ -184,6 +191,9 @@ Waiting for     BD-ESP32
 Used by         PL-ESP32-Full, run-003 of 10
 In use since    2026-01-15 10:00:00 (UTC+09:00)
 Time left       about 6 min, from earlier runs
+Channel in use  IF-TA-UART-ESP32-0403:6010-B, used by RUN_ID 20260115-100000-PL-ESP32-Full
+Place in the queue  1
+Starts          in about 6 min, latency 16 min
 Waiting since   2026-01-15 10:02:10 (UTC+09:00)
 Last look       2026-01-15 10:12:08 (UTC+09:00)
 ```
@@ -196,6 +206,7 @@ Last look       2026-01-15 10:12:08 (UTC+09:00)
 | **In the middle of a run** | A run that has begun can wait too, for example for a project that only its script knows. The comment then says so, with the reason, and is changed every minute until the run goes on |
 | **Reason** | `Waiting for` and `Used by`. If another job gets the device meanwhile, the comment names the new one |
 | What it can wait for | A board, an instrument, a tool such as `ftrace`, the [source folder of a project](device-locks.md#what-is-reserved), an earlier request, or an AI agent that works on this issue |
+| **Starts** | The [predicted start](queue-management.md#how-the-start-is-predicted), and the latency from the first message to the start. The server looks every 10 minutes, so it can be up to 10 minutes later |
 | Time left | Only after 5 earlier runs that passed; else `not known` |
 | What is not public | What an AI agent or a person in a terminal does: the comment only says `an AI agent` or `a command on the server` |
 | Without internet | The request still waits and runs; only the comment is missing |
@@ -433,4 +444,4 @@ Do it once, step by step, in [GitHub and Docker Setup](../github-docker-setup.md
     All posts: [Linux-cron](https://ahyuo79.blogspot.com/search/label/Linux-cron) · [DevOps-CI/CD](https://ahyuo79.blogspot.com/search/label/DevOps-CI%2FCD)
 
 !!! success "Next"
-    Look into a failure with [Crash Analysis](crash-analysis.md) or [Serial and GDB](serial-and-gdb.md).
+    Look into a failure with [Serial, GDB, and Crash Analysis](../development/serial-gdb-crash.md).

@@ -114,6 +114,8 @@ step build make CROSS_COMPILE=arm-none-linux-gnueabihf-
 
 <br/>
 
+**Two settings: 1. Docker in `target_dockers/`, the default as long as it runs. 2. [Installed tools](#add-your-own) in `target_tools/`, an option.**
+
 **This is the first choice: a Dockerfile has the whole build environment of a project.** The files are in `~/workspace/target_dockers/`, a few for all projects. Only the build goes into the container; the board stays with the server:
 
 ```mermaid
@@ -171,6 +173,7 @@ FROM espressif/idf:v6.1.1
 | Where does the image come from? | From [Docker Hub](https://hub.docker.com/u/jeonghunlee). If it is not there, or was made from another `Dockerfile`, the server makes it |
 | What does the container see? | Only the folder of the project. Boards and instruments stay with the server, because a USB device gets lost in a container after a reset |
 | How many run at once? | **One build.** Each uses all processors, so the next one waits; two at a time would make both slow |
+| Which image is used now, and how do I change it? | [Docker MCP](tools/docker-mcp.md) |
 | How do I see it? | The step `environment` and `build.json` of the build name the image |
 
 Install Docker and register an image: [Docker Images](github-docker-setup.md#docker-images).
@@ -190,6 +193,25 @@ Install Docker and register an image: [Docker Images](github-docker-setup.md#doc
 
 ??? question "Why not one image for each project?"
     Each image takes space, and time for its download. Projects that share one download it once. Tools for a board and tools for the server stay apart, so that no build downloads the other half.
+
+### Host Tools in Docker
+
+**KiCad, ngspice, and Gerbv run in Docker too**, in the image `host-build`:
+
+```bash
+lnxdev-cli install host-tools
+```
+
+| Question | Answer |
+|---|---|
+| What changes for you? | Nothing: `kicad-cli`, `ngspice`, and `gerbv` have the same names, for you, the tests, and the pipelines |
+| How fast? | **0.1 seconds** for each start, because one container always stays |
+| And when Docker does not run? | The programs of Ubuntu are used, if they are installed. That is an option |
+| Does it need a lock? | No, it uses no device. Any number of them can run at once |
+| What does the container see? | Only `~/workspace` and `/tmp`, and it has no network |
+
+??? question "Why does Icarus Verilog stay on the server?"
+    Its simulations load Python of the server, and get a limit for the size of their waveform. A container would be outside this limit.
 
 !!! note "Still on the server"
     Only four small programs for flash, GDB, and QEMU: `lnxdev-cli install esp-idf`, [0.3 GB in 20 seconds](tools/esp32.md#tools). ESP-IDF itself stays in the image.

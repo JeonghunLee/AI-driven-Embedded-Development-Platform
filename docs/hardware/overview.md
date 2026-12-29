@@ -68,7 +68,7 @@ flowchart LR
     | ID | Stands for | Example |
     |---|---|---|
     | **BOARD_ID** | The **whole board**, real or virtual | `BD-ESP32` |
-    | **HW_ID** | **One design** in it, with its version | `HW-PCB-FILTER-001` |
+    | **HW_ID** | **One design** in it, with its version | `HW-PCB-FILTER-001`: run it, and all its checks run |
     | **DV_ID** | One **check of an `HW_ID`**, on files | `DV-DRC-001` |
     | **CT_ID** | One **test of the whole board** | `CT-UART-001` |
 

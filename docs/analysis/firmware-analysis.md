@@ -4,7 +4,7 @@
 
 !!! abstract "Firmware Analysis"
     Find the cause of a problem in the firmware of a board **without Linux**, such as an ESP32 or a Cortex-M.
-    [Linux Analysis](../linux-analysis.md) · [Serial and GDB](../tools/serial-and-gdb.md) · [Crash Analysis](../tools/crash-analysis.md)
+    [Linux Analysis](../linux-analysis.md) · [Serial, GDB, and Crash Analysis](../development/serial-gdb-crash.md)
 
 ```mermaid
 flowchart LR
@@ -36,8 +36,8 @@ flowchart LR
 
 | Symptom | Look at | How | Test that shows it |
 |---|---|---|---|
-| **It prints a crash and starts again** | The function in the report | [Crash Analysis](../tools/crash-analysis.md): the test on an ESP32, or `get_crash_dump` on a Cortex-M | `CT-ESP32-003` |
-| **It hangs** | The function in which it stands | The watchdog, or [`run_gdb`](../tools/serial-and-gdb.md#gdb) with `bt` | `CT-ESP32-004` |
+| **It prints a crash and starts again** | The function in the report | [Crash Analysis](../development/serial-gdb-crash.md#crash-analysis): the test on an ESP32, or `get_crash_dump` on a Cortex-M | `CT-ESP32-003` |
+| **It hangs** | The function in which it stands | The watchdog, or [`run_gdb`](../development/serial-gdb-crash.md#gdb) with `bt` | `CT-ESP32-004` |
 | **Text is missing or late** | The UART log with its times | `read_uart_log` | `CT-UART-003` |
 | Nothing is printed at all | Cable, power, and the chip number | [When the UART Fails](../pipeline-plan.md#when-the-uart-fails) | `CT-JTAG-001` |
 | It does not start after a flash | Is this build on the board? | The report of the [CD_ID](../pipeline/ci-cd-ct.md#is-the-right-build-on-the-board) | `CT-UART-004` |
@@ -103,7 +103,7 @@ First measure how often it happens, then follow the signal from the pin to the c
 | 1 | `run_test("CT-UART-002", fixture_mode="hil", repeat=20)` | How often the letters are wrong |
 | 2 | Measure the time of one bit, as `CT-UART-005` does with its fixture | At 115200 baud, one bit is 8.68 us long. More than 3 % away is the clock of the firmware |
 | 3 | Compare the bytes on the wire with the bytes in the log | Right on the wire, wrong in the log: the receiver or the cable. Wrong on the wire: the firmware |
-| 4 | Set a breakpoint in the function that sends, with [GDB](../tools/serial-and-gdb.md#gdb) | Whether the data was wrong before it was sent |
+| 4 | Set a breakpoint in the function that sends, with [GDB](../development/serial-gdb-crash.md#gdb) | Whether the data was wrong before it was sent |
 
 This is the test of step 2. It asks the fixture for both sides, and compares them:
 

@@ -532,7 +532,7 @@ def _project_docker(directory: Path, folders: dict[str, str]) -> Path | None:
     if not (name := _project_name(directory, folders)) or not shutil.which("docker"):
         return None
     folder = Path(folders["target_projects"]).expanduser().with_name("target_dockers")
-    found = [file for file in dockerfiles(folder) if name in _projects_of(file)]
+    found = [file for file in dockerfiles(folder) if name in projects_of_dockerfile(file)]
     if len(found) > 1:
         raise ToolError(f"The project {name} is in {' and '.join(file.name for file in found)}. Leave it in one of them.")
     return found[0] if found else None
@@ -546,7 +546,7 @@ def dockerfiles(folder: Path) -> list[Path]:
     return sorted(file for file in folder.glob("Dockerfile.*") if DOCKERFILE.fullmatch(file.name))
 
 
-def _projects_of(dockerfile: Path) -> list[str]:
+def projects_of_dockerfile(dockerfile: Path) -> list[str]:
     """Return the projects of the line "# projects:". An older version that is only kept has none."""
     try:
         line = re.search(r"^# *projects:(.*)$", dockerfile.read_text(encoding="utf-8"), re.MULTILINE)
@@ -715,8 +715,22 @@ def _test_job() -> PipelineConfig:
 
 
 def load_tests(test_id: str = "CT-*", mode: str = "mock") -> PipelineConfig:
-    """Return the job for a test, a group such as CT-UART-*, or a group of tests.toml."""
-    return select_test(_test_job(), test_id, mode)
+    """Return the job for a test, a group such as CT-UART-*, a group of tests.toml, or all checks of an HW_ID."""
+    return load_design(test_id, mode) if HW_ID.fullmatch(test_id) else select_test(_test_job(), test_id, mode)
+
+
+def load_design(name: str, mode: str = "mock") -> PipelineConfig:
+    """Return the job with all DV_IDs of a design. They only read its files in the repository, so they need no board and no entry in the settings."""
+    from pipeline_runner.result_folders import hw_of_tests  # it needs the settings
+
+    designs = load_hw_ids()
+    if name not in designs or not (tests := designs[name].get("tests")):
+        raise ToolError("This server has no HW_ID with this name and with tests, see hw_ids.toml.")
+    if mode != "mock":
+        raise ToolError("The checks of an HW_ID read only files, so they have no hil. For the real board, choose a CT_ID.")
+    if (newer := hw_of_tests({*tests})) != name:
+        raise ToolError(f"The files now belong to {newer}, which has the same tests. Ask for {newer}.")
+    return load_chosen_tests(tests)
 
 
 def load_chosen_tests(test_ids: list[str], mode: str = "mock") -> PipelineConfig:

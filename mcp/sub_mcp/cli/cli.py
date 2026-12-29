@@ -1,12 +1,13 @@
 """lnxdev-cli: the one command of this server for people. AI agents use the MCP tools instead.
 
   list                     pipelines, CI_IDs, CD_IDs, and tests
-  run ID [options]         run a PL-, CI-, CD-, CT-, or DV-ID; the first two letters say what it is
+  run ID [options]         run a PL-, CI-, CD-, CT-, DV-, or HW-ID; the first two letters say what it is
   status                   what is in use, by whom, and the latest results
   use DEVICE COMMAND       reserve a board, an instrument, or a project while a command runs
   debug BOARD [ELF]        connect GDB with a board; Run and Debug in VS Code starts it
   config [options]         settings of connected devices, and the checklist
   install [NAME ...]       programs that Ubuntu does not have, such as ESP-IDF, the PCB tools, and the reference boards
+  docker [ACTION]          images that build the projects: status, build, use, new, or clean
   server ACTION            state, restart, or log of the Main MCP
   project ACTION           put the source of the target board into Git: state, init, or clone
   issues                   look for new GitHub issues now, instead of waiting for cron
@@ -32,6 +33,7 @@ OTHERS = {  # each has its own options
     "config": "main_mcp.make_config",
     "debug": "sub_mcp.debug.server",
     "install": "sub_mcp.cli.install_tools",
+    "docker": "sub_mcp.docker.docker_cli",
     "server": "sub_mcp.cli.service",
     "project": "sub_mcp.cli.project",
     "issues": "pipeline_runner.issues",
@@ -54,7 +56,7 @@ def _start(module: str, name: str, arguments: list[str]) -> int:
 
 
 def _is_test(name: str) -> bool:
-    if name.startswith(("CT-", "DV-")):
+    if name.startswith(("CT-", "DV-", "HW-")):
         return True
     from mcp.server.mcpserver.exceptions import ToolError
 
