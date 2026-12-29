@@ -63,7 +63,16 @@ docker info --format '{{.SecurityOptions}}'
 
 You need an account on [Docker Hub](https://hub.docker.com/), and a token instead of your password. Do it once on each server that registers images:
 
-1. Open Docker Hub in the browser: **Account settings → Personal access tokens → Generate new token**. Select the permission **Read & Write**, and copy the token. It is shown only once.
+1. Open Docker Hub in the browser: **Account settings → Personal access tokens → Generate new token**. Fill in the page **Create access token**:
+
+    | Field | Select | Why |
+    |---|---|---|
+    | Access token description | The name of the server or project | You find it again when you want to delete it |
+    | Expiration date | Such as 30 days, or longer | After it, make a new token and log in again |
+    | **Repository permissions** | **Read & Write** | The default, `Repo Public Read-only`, cannot register an image |
+    | Allow Cloud Sandboxes access | Leave it off | It is for containers in the cloud of Docker. Builds run on your own server |
+
+    Then select **Generate**, and copy the token. It is shown only once.
 2. Log in on the server, with your own account name:
 
     ```bash
