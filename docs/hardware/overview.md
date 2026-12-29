@@ -124,10 +124,12 @@ An `HW_ID` is one design: the PCB of a board, a module such as a filter, or the 
 | `HW-PCB-ESP32S3-001` | `BD-ESP32-S3` | EVM ESP32-S3-DevKitC-1 v1.1 of Espressif, as Espressif publishes it: the start of an own design | - | - | `DV-DRC-012` |
 | `HW-PCB-ESP32S3-CUSTOM-001` | `BD-ESP32-S3-Custom` | Custom board of our own with an ESP32-S3, made from the EVM of Espressif | `HW-PCB-ESP32S3-001` | Only the USB port of the chip: without the USB-UART chip and its port 21 parts less, and the capacitor C15 at the 5 V is mounted | `DV-DRC-013`, `014`, `DV-ERC-003`, `DV-SIM-012` |
 | `HW-PCB-FILTER-001` | `BD-Filter` | Low-pass filter, the small example in mcp/pytest/test_tools/pcb/filter | - | - | `DV-DRC-001` to `005`, `DV-ERC-001`, `DV-SIM-001`, `003`, `004` |
-| `HW-RTL-FIFO-001` | `BD-FPGA` | [FTDI Extension](../test-framework/test-interface.md#ftdi-extension-fifo-and-fpga): FIFO between an FT2232H and an FPGA, in mcp/pytest/test_tools/fpga/fifo_link.v | - | - | `DV-RTL-002` to `005` |
+| `HW-RTL-FIFO-001` | `BD-FPGA` | FIFO between an FT2232H and an FPGA, in mcp/pytest/test_tools/fpga/fifo_link.v | - | - | `DV-RTL-002` to `005` |
 | `HW-RTL-PWM-001` | `BD-FPGA` | PWM in an FPGA, the small example in mcp/pytest/test_tools/fpga/pwm.v | - | - | `DV-RTL-001` |
 
 <!-- /hw-ids -->
+
+`HW-RTL-FIFO-001` is the logic of an [FTDI Extension](../test-framework/test-interface.md#ftdi-extension-fifo-and-fpga): an FPGA that uses the FTDI chip through its FIFO.
 
 Add your own design, or the next version:
 
