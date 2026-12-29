@@ -1,0 +1,5 @@
+.                                                                        [100%]
+PASS CT-UART-003 HIL
+  period_ms 1000.0
+  jitter_ms 6.4
+1 passed in 5.97s
