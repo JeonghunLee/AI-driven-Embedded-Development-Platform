@@ -732,7 +732,9 @@ def _print_status() -> int:
     width = max((len(one.id) for entry in entries for one in entry.channels), default=0)
     for entry in entries:
         same = f" (same hardware as {', '.join(entry.same_hardware)})" if entry.same_hardware else ""
-        print(f"  {entry.status:<9} {entry.name}{same}" + (f": {entry.error}" if entry.error else ""))
+        print(f"  {entry.status:<9} {entry.name}{same}")
+        if entry.error:  # also while it is in use: an error always has its reason
+            print(f"            {'reason':<9} {entry.error}")
         for user in entry.used_by:
             for label, text in items_of(user):
                 print(f"            {label:<9} {text}")

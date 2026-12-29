@@ -73,7 +73,7 @@ flowchart LR
         P["PIPELINE_ID <br/> PL-ESP32-Full"]
     end
     subgraph NOW["CAN IT RUN NOW?"]
-        C["CHANNEL <br/> IF-TA-UART-ESP32, <br/> CI-ESP32-001, ..."] --> H["PHASE <br/> idle, used, <br/> missing, new"] --> S["STATUS <br/> of the Sub MCP <br/> idle, used, busy, error"]
+        C["CHANNEL <br/> IF-TA-UART-ESP32, <br/> CI-ESP32-001, ..."] --> H["PHASE <br/> idle, used, <br/> missing"] --> S["STATUS <br/> of the Sub MCP <br/> idle, used, busy, error"]
     end
     M["MAIN MCP <br/> decides"]
     P -->|names its channels| C
@@ -120,7 +120,7 @@ These are **no IDs**. They change all the time, and each Sub MCP reports them to
 |---|---|---|---|
 | **Status** | The state of a **Sub MCP** | `idle`, `used`, `busy`, `error` | `get_mcp_status`, `lnxdev-cli status`: the first word of each entry |
 | **Channel** | **One thing that only one job can use**: a UART, a JTAG, an instrument, a `CI_ID`, or a `CD_ID` | A name, such as `IF-TA-UART-ESP32-0403:6010-B` | `channels` of `get_pipelines` and `get_mcp_status`, `lock_device`, the table Environment of each result |
-| **Phase** | The state of a **channel** | `idle`, `used`, `missing`, `new` | The lines `- used:` or `- idle:` below a Sub MCP |
+| **Phase** | The state of a **channel** | `idle`, `used`, `missing` | The lines `- used:` or `- idle:` below a Sub MCP |
 
 ### Rules for the Name of a Channel
 
@@ -144,7 +144,6 @@ IF - TA - UART - ESP32 - 0403:6010 - B
 | **`IF-TA-`** | **HIL**: real | **Ta**rget board |
 | **`IF-EQ-`** | **HIL**: real | **Eq**uipment, such as an oscilloscope |
 | **`IF-MO-`** | **MOCK**: simulated | **Mo**ck: a virtual board, or a test with `mock` |
-| `IF-NEW-` | HIL: real | Nobody yet: it is connected, but not in the settings |
 
 So a HIL and a MOCK job never have an interface in common, and they run at the same time. `lnxdev-cli status` also writes `HIL` or `MOCK` behind each name.
 
@@ -165,7 +164,6 @@ So a HIL and a MOCK job never have an interface in common, and they run at the s
 | Instrument | **`IF-EQ-USB-digilent-0403:6014`** | **HIL** | Equipment MCP |
 | Virtual board | **`IF-MO-UART-Sim-1`** | **MOCK** | Target Board MCP |
 | Test with `mock` | `IF-MO-UART-CT-UART-002` | **MOCK** | `Mock tests` |
-| Not in the settings | `IF-NEW-UART-ttyUSB3-0403:6001` | HIL | Monitor MCP |
 
 **You can leave out the USB ID:** `lnxdev-cli use IF-TA-UART-ESP32 <command>` finds the same channel. A new kind of channel gets its rule [in the documents](sub-mcp.md#status-channel-and-phase) first.
 

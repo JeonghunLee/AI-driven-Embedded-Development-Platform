@@ -69,5 +69,5 @@ def require_everything(config: PipelineConfig) -> None:
     end = time.monotonic() + USB_SECONDS
     while errors := errors_of(config):
         if time.monotonic() > end or not any(" missing: " in text for text in errors):
-            raise ToolError(f"{config.variables.get('TEST_ID') or config.name} cannot start. {'; '.join(errors)}")
+            raise ToolError(f"error: {config.variables.get('TEST_ID') or config.name} cannot start. Reason: {'; '.join(errors)}")
         time.sleep(0.5)

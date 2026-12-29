@@ -97,7 +97,7 @@ An AI agent uses the two tools. For you, there is `lnxdev-cli docker`:
 
 ```text
   error     Docker MCP
-            Docker is installed, but does not run. Built with the installed tools meanwhile: CI-HELLO-001.
+            reason    Docker is installed, but does not run. Built with the installed tools meanwhile: CI-HELLO-001.
             Option 1: systemctl --user restart docker.
             Option 2: lnxdev-cli install esp-idf-full, to build CI-ESP32-001 without Docker.
 ```

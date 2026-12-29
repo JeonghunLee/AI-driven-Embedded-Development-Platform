@@ -218,7 +218,7 @@ def test_environment_of_a_ci_id(server, tmp_path):
         [report] = server("CI-APP-001", 1)
         assert steps(report) == [("build.CI-APP-001.environment", "failed")] and reason in report["steps"][0]["failure"], report
     write("", ', none = ""')
-    assert "CI-APP-001 cannot start. CI-APP-001: none not installed." in server("CI-APP-001", 2)  # known before anything runs
+    assert "error: CI-APP-001 cannot start. Reason: CI-APP-001: none not installed." in server("CI-APP-001", 2)  # known before anything runs
 
 
 DOCKER = """#!/bin/sh

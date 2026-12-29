@@ -277,7 +277,7 @@ AI agents never connect to a Sub MCP directly.
 | **Time now** | How long the run or the lock already lasts |
 | **Time estimate** | The usual time, how much of it is left, and for a repeated test the time of all runs; from at least 5 earlier runs that passed |
 | **Queue** | In the first entry, `Main MCP`: every waiting job with its `RUN_ID`, all its IDs and channels, which `RUN_ID` has them, when it starts, and its latency |
-| **Channels** | How many there are, and in which phase: `idle`, `used`, `missing`, or `new` |
+| **Channels** | How many there are, and in which phase: `idle`, `used`, or `missing` |
 <!-- --8<-- [end:agents-sub-status] -->
 
 <!-- --8<-- [start:sub-mcp-status] -->
@@ -287,7 +287,7 @@ AI agents never connect to a Sub MCP directly.
     | :--- | :--- |
     | `idle` | Nobody uses it, and nothing is missing |
     | `used` | **A part of it** is in use, and another job still fits, such as a second build in the Build MCP |
-    | `busy` | **All of it** is in use, and the next job waits. A board or an instrument belongs to one job, so it is `busy` at once |
+    | `busy` | **All of its resources** are in use, and the next job waits. A board or an instrument belongs to one job, so it is `busy` at once |
     | `error` | A tool or a device is missing; with the reason |
 
     - **Every board has its own Target Board MCP, and every instrument its own Equipment MCP.** So a pipeline on board A does not block board B or its instruments.

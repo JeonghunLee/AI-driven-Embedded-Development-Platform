@@ -20,7 +20,7 @@ from main_mcp.main_mcp import ENDS, STATE, STOPS, Registry
 from main_mcp.mcp_status import read_mcp_status
 from main_mcp.config import PipelineConfig, load_config
 from main_mcp import channels
-from main_mcp.channels import NOT_IN_SETTINGS, count_channels, all_channels, describe_capacity
+from main_mcp.channels import count_channels, all_channels, describe_capacity
 from pipeline_runner import pipeline as pipeline_module
 from sub_mcp.boards.devices import channels_of, lock_name, pipeline_runs, project_name, projects_of
 from sub_mcp.equipment import port_users, usb
@@ -296,7 +296,7 @@ target = "qemu-mps2-an385"
     }  # fmt: skip
     assert found["IF-TA-UART-A"].place == "USB 1-3:1.0, 0403:ea60, ttyUSB2" and found["IF-TA-JTAG-A"].place == "USB 1-1:1.0, 0403:6010" and "CT-A-001" in found["IF-TA-UART-A"].used_by[0]
     assert found["IF-EQ-UART-ft2232-B"].place == "USB 1-1:1.1, 0403:6010, ttyUSB0"
-    assert [one.id for one in all_channels(load_config().devices) if one.device == NOT_IN_SETTINGS] == ["IF-NEW-UART-ttyUSB3-0403:ea60"]
+    assert not any("ttyUSB3" in one.place for one in all_channels(load_config().devices))  # it is not in the settings, so it is no channel
     config = PipelineConfig("PL-A", tmp_path, "BD-A", None, [], [], [], [])
     assert channels_of(config) == ["IF-TA-JTAG-A-0403:6010-A", "IF-TA-UART-A-0403:ea60-A"]
     mock = PipelineConfig("test", tmp_path, None, None, [], [], [], [], kind="test", variables={"TEST_ID": "CT-UART-*", "FIXTURE_MODE": "mock"})
@@ -325,7 +325,7 @@ def test_two_boards_with_the_same_uart(monkeypatch, tmp_path):
     errors = {entry.name: entry.error for entry in read_mcp_status()}
     assert "The same UART as BD-B" in errors["Target Board MCP BD-A"] and "The same UART as BD-A" in errors["Target Board MCP BD-B"]
     assert f"[devices.BD-A] or [devices.BD-B] in {settings}" in errors["Target Board MCP BD-A"] and errors["Target Board MCP BD-A"].endswith("Not used by a board: /dev/ttyUSB2")
-    assert [one.id for one in all_channels(load_config().devices)] == ["IF-TA-UART-A-0403:6010-B", "IF-TA-UART-B-0403:6010-B", "IF-NEW-UART-ttyUSB2-0403:6001"]
+    assert [one.id for one in all_channels(load_config().devices)] == ["IF-TA-UART-A-0403:6010-B", "IF-TA-UART-B-0403:6010-B"]
 
 
 def test_a_board_in_the_network_has_the_name_of_ifconfig(monkeypatch, tmp_path):

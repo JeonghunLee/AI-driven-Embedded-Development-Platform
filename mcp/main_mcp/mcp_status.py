@@ -23,7 +23,7 @@ from pipeline_runner.results import TimeEstimate, estimate_end
 from sub_mcp.boards.qemu import find_qemu
 from sub_mcp.debug.esp32 import find_tool
 from sub_mcp.debug.openocd import openocd_command
-from main_mcp.channels import MISSING, MOCK, NOT_IN_SETTINGS, Channel, channels_of_work, describe_capacity, channel_of_mock, all_channels, count_channels
+from main_mcp.channels import MISSING, MOCK, Channel, channels_of_work, describe_capacity, channel_of_mock, all_channels, count_channels
 from sub_mcp.equipment.port_users import describe_usb
 from sub_mcp.equipment.usb import adapter_of, digilent_error, read_channels, usb_error
 from sub_mcp.local_llm.local_llm import list_models, loaded_models
@@ -369,6 +369,12 @@ def describe_job(job: dict) -> str:
     return f"{job['action']}, " + ("waiting" if job["state"] == "waiting" else f"running for {describe_seconds(time.time() - job['since'])}")
 
 
+def all_in_use(channels: list[Channel]) -> bool:
+    """A Sub MCP is "busy" when no channel is left: one is used, and the others are too, or are missing."""
+    phases = {one.phase for one in channels}
+    return "used" in phases and "idle" not in phases
+
+
 def _with_process(entry: McpStatus, states: list[dict]) -> McpStatus:
     """Add whether the process of a Sub MCP is alive, and its jobs. An area has one process for each file of settings."""
     if not states:
@@ -451,6 +457,8 @@ def read_mcp_status() -> list[McpStatus]:
     for one in builds:
         one.phase = MISSING if one.phase == "idle" and _no_build(one.id, answer) else one.phase
     result[0].channels = builds  # the Build MCP
+    if result[0].status == "used" and all_in_use(builds):
+        result[0].status = "busy"
     for entry in result:
         entry.channels = [*entry.channels, *(one for one in deploys if one.device == devices.get(entry.name))]
     result.append(read_mocks(claims, times))
@@ -463,8 +471,7 @@ def read_mcp_status() -> list[McpStatus]:
         error = _local_llm_error()
         result.append(_with_process(McpStatus(LOCAL_LLM, "busy" if jobs else "error" if error else "idle", users, error), states.get(LOCAL_LLM, [])))
     if monitor["state"] != "not started":
-        unknown = [one for one in channels if one.device == NOT_IN_SETTINGS]  # they belong to no other Sub MCP
-        result.append(_with_process(McpStatus(MONITOR, "idle", [], channels=unknown), [monitor]))
+        result.append(_with_process(McpStatus(MONITOR, "idle", []), [monitor]))
     names = {"local_llm": LOCAL_LLM, "area build": BUILD, "area profiling": PROFILING}
     names |= {f"device {name}": device_mcp(name, entry) for name, entry in entries.items()}
     for event in monitor["events"]:

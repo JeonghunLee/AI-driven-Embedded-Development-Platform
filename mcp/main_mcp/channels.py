@@ -21,7 +21,6 @@ HIL, MOCK, MISSING = "HIL", "MOCK", "missing"
 BOARD, EQUIPMENT = "Target Board", "Equipment"  # the MCP that it belongs to
 BUILDS = "Build"
 NETWORK = "network "
-NOT_IN_SETTINGS = "not in the settings"
 SIMULATED = ("UART", "USB", "JTAG", "SPI", "I2C", "MDIO", "GPIO", "FIFO", "NETWORK", "FTDI", "DIGILENT", "SALEAE")  # what a test with "mock" pretends to have
 
 
@@ -30,10 +29,10 @@ class Channel:
     id: str  # IF-<TA: target board, EQ: equipment, or MO: mock>-<kind>-<board without BD-, or instrument>-<USB ID>-<channel of its chip>, such as IF-TA-UART-ESP32-0403:6010-B; or a CI_ID or CD_ID
     kind: str  # UART, JTAG, or MAC (network) of a board; also SPI, I2C, or FIFO of an FTDI chip that is an instrument, and FTDI for a channel that can do several
     mode: str  # HIL: a real one, MOCK: that of a virtual board
-    owner: str  # BOARD: the UART or JTAG of a board; EQUIPMENT: a channel that tests or measures; "" if it is not in the settings
+    owner: str  # BOARD: the UART or JTAG of a board; EQUIPMENT: a channel that tests or measures
     device: str  # it is reserved with this board or instrument
     place: str  # its channel on the USB, such as "USB 1-3:1.0, 10c4:ea60, ttyUSB2"
-    phase: str = "idle"  # its state: "idle", "used", "missing", or "new" if it is not in the settings
+    phase: str = "idle"  # its state: "idle", "used", or "missing"
     used_by: list[str] = field(default_factory=list)
     usb_id: str = ""  # the end of the ID, for a network its name in ifconfig, such as "eth0"; Linux does not know it any more when the cable is gone
     last_place: str = ""  # where it was, if it has died
@@ -66,7 +65,7 @@ def network_of(ssh: str) -> str:
 
 
 def all_channels(devices: dict[str, DeviceEntry]) -> list[Channel]:
-    """Return those of the settings, and then every serial port of the USB that is not in the settings."""
+    """Return those of the settings. A port that is connected, but not in the settings, is no channel: get_usb_adapters shows it."""
     found, probes, seen, channels = [], set(), set(), read_channels()
 
     def add(kind: str, mode: str, device: str, place: object, letter: str = "") -> None:
@@ -114,9 +113,6 @@ def all_channels(devices: dict[str, DeviceEntry]) -> list[Channel]:
                 add("USB", HIL, name, channel)
         if (entry.digilent or entry.usb_id) and not own:
             add("USB", HIL, name, None)
-    for channel in channels:
-        if channel.port and channel not in seen:
-            found.append(Channel(f"IF-NEW-UART-{channel.port}-{channel.id}", "UART", HIL, "", NOT_IN_SETTINGS, str(channel), phase="new", usb_id=channel.id))
     return found
 
 
@@ -153,14 +149,14 @@ def describe_capacity(entry: DeviceEntry, known: list[Channel]) -> str:
 
 def device_of(name: str, devices: dict[str, DeviceEntry]) -> str:
     """Return the board or instrument of a channel. It is reserved as a whole: JTAG stops the processor, so the UART would be silent."""
-    known = [one for one in all_channels(devices) if one.device != NOT_IN_SETTINGS]
+    known = all_channels(devices)
     for one in known:
         if name in (one.id, one.name()):  # the USB ID can be left out
             return one.device
     raise ToolError(f"There is no channel {name!r}. There are: {', '.join(one.id for one in known)}")
 
 
-PHASES = ("idle", "used", MISSING, "new")
+PHASES = ("idle", "used", MISSING)
 
 
 def count_channels(known: list[Channel]) -> str:

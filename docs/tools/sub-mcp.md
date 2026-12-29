@@ -162,7 +162,7 @@ flowchart LR
 |---|---|---|
 | **Status** | The state of a **Sub MCP** | `idle`, `used`, `busy`, `error` |
 | **Channel** | **One thing that only one job can use at a time**, with a name | Such as a UART, a JTAG, an instrument, a `CI_ID`, or a `CD_ID` |
-| **Phase** | The state of a **channel** | `idle`, `used`, `missing`, `new` |
+| **Phase** | The state of a **channel** | `idle`, `used`, `missing` |
 <!-- --8<-- [end:three-words] -->
 
 **Status of a Sub MCP:**
@@ -171,8 +171,8 @@ flowchart LR
 |---|---|---|
 | `idle` | Nobody uses it | Starts at once, if its other channels are free too |
 | `used` | **A part of it** is in use | Still fits |
-| **`busy`** | **All of it** is in use. A board or an instrument belongs to one job, so it is `busy` at once | Waits |
-| `error` | A tool or a cable is missing, with the reason | [Is refused at once](main-mcp.md#errors-before-the-start) |
+| **`busy`** | **All of its resources** are in use. A board or an instrument belongs to one job, so it is `busy` at once | Waits |
+| `error` | A tool or a cable is missing, always with its `reason` | [Is refused at once](main-mcp.md#errors-before-the-start) |
 
 **A pipeline is not a status.** Its name, its `RUN_ID`, and its step are in the lines below the status.
 
@@ -183,7 +183,6 @@ flowchart LR
 | `idle` | Free |
 | **`used`** | A job uses it; its `RUN_ID` is in the lines above |
 | **`missing`** | Its cable or its board is gone, with the place where it was |
-| `new` | It is connected, but not in the settings |
 
 **Rules for the name of a channel.** Each part is explained in [Rules for the Name of a Channel](ids-in-the-mcp.md#rules-for-the-name-of-a-channel):
 
@@ -197,7 +196,6 @@ flowchart LR
 | **MOCK** | `IF-MO-<kind>-<virtual board or CT_ID>` | `IF-MO-UART-Sim-1` |
 | **Build** | The `CI_ID` itself | `CI-ESP32-001` |
 | **Deploy** | The `CD_ID` itself | `CD-ESP32-001` |
-| Not in the settings | `IF-NEW-<kind>-<port>-<USB ID>` | `IF-NEW-UART-ttyUSB3-0403:6001` |
 <!-- --8<-- [end:channel-names] -->
 
 A new kind of channel gets a rule of its own **in this table first**.

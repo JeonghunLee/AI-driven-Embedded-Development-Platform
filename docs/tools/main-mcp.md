@@ -85,7 +85,7 @@ What works today:
     |---|---|
     | **[Status](#status-channel-and-phase)** | The state of a Sub MCP: `idle`, `used`, `busy`, or `error` |
     | **[Channel](#status-channel-and-phase)** | One thing that only one job can use, such as a UART, a JTAG, or a `CI_ID` |
-    | **[Phase](#status-channel-and-phase)** | The state of a channel: `idle`, `used`, `missing`, or `new` |
+    | **[Phase](#status-channel-and-phase)** | The state of a channel: `idle`, `used`, or `missing` |
     | **Waiting line** | The [queue of the Main MCP](queue-management.md#queue-of-the-main-mcp): one line for all jobs that wait for a channel, each with its `RUN_ID`, its IDs, its channels, and its predicted start |
     | **Queue of the local LLM** | Texts for the model, one after another, see [Queue of the Local LLM](queue-management.md#queue-of-the-local-llm) |
 
@@ -140,7 +140,7 @@ flowchart LR
 
 ```console
 $ lnxdev-cli run PL-ESP32-Full
-PL-ESP32-Full cannot start. IF-TA-UART-ESP32, IF-TA-JTAG-ESP32 missing: /dev/ttyUSB0 does not exist. Is the cable connected?
+error: PL-ESP32-Full cannot start. Reason: IF-TA-UART-ESP32, IF-TA-JTAG-ESP32 missing: /dev/ttyUSB0 does not exist. Is the cable connected?
 ```
 
 ??? note "A board that is away only for a moment"
@@ -165,7 +165,7 @@ PL-ESP32-Full cannot start. IF-TA-UART-ESP32, IF-TA-JTAG-ESP32 missing: /dev/tty
     When a pipeline starts, **every Sub MCP that it uses becomes `used` or `busy`** and names the pipeline, the run, and the step, until the run ends. This includes the adapter that the board is connected through, because it is the same hardware. All others keep their status.
     A **test** does the same with `hil`: its board and instruments are `busy`. With `mock`, it uses no device: it is below `Mock tests`, with a simulated channel of its own.
 
-The first line is the **status** of the Sub MCP. Below it is who uses it, and for a board or an instrument one line for **each channel** with its **phase**: used, idle, missing, or new. The first line of all has the **number of all channels in each phase**; an agent gets it as the entry `Main MCP` of `get_mcp_status`:
+The first line is the **status** of the Sub MCP. Below it is who uses it, and for a board or an instrument one line for **each channel** with its **phase**: used, idle, or missing. The first line of all has the **number of all channels in each phase**; an agent gets it as the entry `Main MCP` of `get_mcp_status`:
 
 ```text
 Channels: 17 in all: 13 idle, 4 used. CI 5 (1 used); UART 2 HIL (1 used), 3 MOCK; JTAG 1 HIL (1 used); USB 2 HIL; CD 4
@@ -187,7 +187,8 @@ Sub MCPs:
             - idle:    IF-MO-UART-Sim-1                  MOCK  qemu-mps2-an385
   idle      Equipment MCP digilent
             - idle:    IF-EQ-USB-digilent-0403:6014      HIL   USB 1-2:1.0, 0403:6014
-  error     Equipment MCP wifi-sniffer (same hardware as BD-ESP32-S3): No device with the USB ID 303a:4001 is connected to the server.
+  error     Equipment MCP wifi-sniffer (same hardware as BD-ESP32-S3)
+            reason    No device with the USB ID 303a:4001 is connected to the server.
             - missing: IF-EQ-USB-wifi-sniffer-303a:4001  HIL   was at USB 1-4:1.0, 303a:4001, ttyACM0
   busy      Equipment MCP ft2232 (same hardware as BD-ESP32)
             capacity  2 in all, 0 free: A IF-TA-JTAG-ESP32, B IF-TA-UART-ESP32
@@ -204,9 +205,10 @@ Sub MCPs:
 | **`RUN_ID`** | Which run it is: the name of its folder in `result/`, for `get_job_log` |
 | `step` | The repetition, and the step that runs now |
 | **`time`** | The rest of this run, and of all runs. It is shown only after 5 earlier runs that passed, see [Time Estimates](queue-management.md#time-estimates) |
-| **`- used:`**, `- idle:`, `- missing:` | **Phase** of one [channel](device-locks.md#channels) with its name, `HIL` or `MOCK`, and its place. `- new:` is a port that is not in the settings |
+| **`- used:`**, `- idle:`, `- missing:` | **Phase** of one [channel](device-locks.md#channels) with its name, `HIL` or `MOCK`, and its place. |
 | `CI-...`, `CD-...` | Each `CI_ID` is a channel of the Build MCP, and each `CD_ID` is one of its board |
 | **`capacity`** | How many channels there are, and how many are free: of an FTDI chip, and of tests with `mock` |
+| **`reason`** | Why a Sub MCP has the status `error`: what is missing |
 | `waiting` | Who comes next, with a number |
 | **`Queue`** | At the top: all waiting jobs with their IDs, their channels, and their predicted start, see [What the Queue Knows](queue-management.md#what-the-queue-knows) |
 | `event` | What has died, and when, see [Monitor MCP](monitor.md#monitor-mcp) |
@@ -303,16 +305,35 @@ The job always asks for its channels, never for a whole Sub MCP. The status of t
 | **`idle`** | Free | Starts, if its other channels are `idle` too |
 | **`used`** | A job uses it; the `RUN_ID` is known | Waits in the [queue](queue-management.md#queue-of-the-main-mcp), with the predicted start |
 | **`missing`** | Its cable, board, or compiler is gone | [Gets an error at once](#errors-before-the-start) |
-| `new` | Connected, but not in the settings | Cannot use it, until it is in `devices.toml` or in the settings of an instrument |
+
+!!! tip "New hardware: register it as a channel"
+    "New" is not a phase. A port that is only connected is no channel yet:
+
+    | Step | What happens |
+    |---|---|
+    | 1. Connect the cable | `get_usb_adapters` and `lnxdev-cli config` show it as `Connected, but new` |
+    | **2. Register it** | Add it to `devices.toml` as a board, or to the settings of an instrument, see [Channels](device-locks.md#channels) |
+    | 3. It is a channel | It has its name, and its phase begins with `idle`, or `missing` when its cable is gone |
 
 **Status: what it means for a whole Sub MCP**
 
 | Status | Its channels | Another job |
 |---|---|---|
-| **`idle`** | Nobody uses it | Starts at once |
-| **`used`** | A part of it is in use, such as one of several builds | Still fits |
-| **`busy`** | All of it is in use | Waits |
-| **`error`** | A tool or a cable is missing, with the reason | Is refused |
+| **`idle`** | None is in use | Starts at once |
+| **`used`** | **Some** are in use, such as one of several builds | Still fits |
+| **`busy`** | **All** of its resources are in use. A board or an instrument is given to one job as a whole, so it is `busy` at once | Waits |
+| **`error`** | A tool or a cable is missing, **always with its `reason`** | Is refused, with the same reason |
+
+**Error: always with its reason**
+
+| What is missing | Phase of the channel | Status | Example of the reason |
+|---|---|---|---|
+| **UART** of a board | `missing` | `error` | `/dev/ttyUSB0 does not exist. Is the cable connected?` |
+| **USB** of an instrument | `missing` | `error` | `No device with the USB ID 303a:4001 is connected to the server.` |
+| **Program**, such as GDB | - | `error` | `gdb-multiarch is not installed.` |
+| **Docker** | - | `error` | `Docker is installed, but does not run.` |
+
+The agent, the command, and the GitHub issue that wanted to start a job all get the same words: `error: <job> cannot start. Reason: ...`
 
 **Channel: all kinds, and their names**
 

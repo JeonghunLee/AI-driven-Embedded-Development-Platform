@@ -46,7 +46,7 @@ def test_a_missing_cable_is_known_before_the_start(pipelines):
     require_everything(pipelines["here"])
     [error] = errors_of(pipelines["gone"])
     assert error == "IF-TA-UART-GONE missing: /dev/lnxdev-no-such-port does not exist. Is the cable connected?"
-    with pytest.raises(ToolError, match="^gone cannot start. IF-TA-UART-GONE missing: "):
+    with pytest.raises(ToolError, match="^error: gone cannot start. Reason: IF-TA-UART-GONE missing: "):
         require_everything(pipelines["gone"])
     assert f"\n  error: {error}\n" in describe_pipeline(pipelines["gone"], Known())
     assert "  error: " not in describe_pipeline(pipelines["here"], Known())
@@ -67,6 +67,6 @@ def test_agents_see_the_error_and_are_refused_at_once(pipelines, connect):
             listed = {entry["name"]: entry["error"] for entry in (await client.call_tool("get_pipelines", {})).structured_content["result"]}
             assert listed["here"] == "" and listed["gone"].startswith("IF-TA-UART-GONE missing: ")
             refused = await client.call_tool("run_pipeline", {"pipeline": "gone"})
-            assert refused.is_error and "gone cannot start. IF-TA-UART-GONE missing" in refused.content[0].text
+            assert refused.is_error and "error: gone cannot start. Reason: IF-TA-UART-GONE missing" in refused.content[0].text
 
     asyncio.run(ask())

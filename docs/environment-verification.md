@@ -147,8 +147,10 @@ lnxdev-cli status
     Sub MCPs:
       idle      Build MCP
       idle      Target Board MCP BD-Sim-1
-      error     Equipment MCP digilent: No Digilent device is connected to the server.
-      error     Equipment MCP ft2232 (same hardware as BD-ESP32): No device with the USB ID 0403:6010 is connected to the server.
+      error     Equipment MCP digilent
+                reason    No Digilent device is connected to the server.
+      error     Equipment MCP ft2232 (same hardware as BD-ESP32)
+                reason    No device with the USB ID 0403:6010 is connected to the server.
       idle      Local LLM MCP
     ```
 

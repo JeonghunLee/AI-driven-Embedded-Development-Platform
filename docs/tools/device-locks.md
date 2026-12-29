@@ -150,16 +150,16 @@ The Main MCP does not look itself. **The Sub MCPs report to it**, and it decides
 
 | Who | Reports | When |
 |---|---|---|
-| **Monitor MCP** | Every UART, JTAG, and USB channel, real and virtual; **which USB channel has died, and where it was**; ports that nobody has registered | Always, each second |
+| **Monitor MCP** | Every UART, JTAG, and USB channel, real and virtual; **which USB channel has died, and where it was** | Always, each second |
 | **Target Board MCP** | Its board and the job that uses it | While the board is used |
 | **Equipment MCP** | Its instrument and the job that uses it | While the instrument is used |
 
 | | |
 |---|---|
-| **`phase`** | The state of a channel: `idle`, `used`, `missing` when its cable or its board is gone, or `new` when it is not in the settings |
+| **`phase`** | The state of a channel: `idle`, `used`, or `missing` when its cable or its board is gone |
 | **The name** | The server makes it itself, see [the rules](sub-mcp.md#status-channel-and-phase). The end can be left out: `IF-TA-UART-ESP32` |
 | **USB channel** | `1-1:1.0` is channel 0 (A) of the device at port `1-1`. An FT2232 has two channels, each a UART or JTAG of its own |
-| **Not in the settings** | A serial port that nobody has registered is shown too, such as `IF-NEW-UART-ttyUSB3` |
+| **Not in the settings** | A port that is only connected is no channel. `get_usb_adapters` and `lnxdev-cli config` show it, so that you can add it to the settings |
 | **Reserve it** | With or without the USB ID: `lock_device("IF-TA-UART-ESP32")`, or `lnxdev-cli use IF-TA-UART-ESP32 <command>`. This takes **its whole board**, so also `IF-TA-JTAG-ESP32`; other boards stay free |
 | **Who uses it** | The job with its `RUN_ID`, above the channels of the board |
 | **How many at most** | An FT2232 has 2 channels, an FT4232 has 4, and a CP210x has 1: `capacity` shows them, and which are free. **HIL**: one job for each board or instrument. **MOCK**: no USB is needed, so one test for each processor of the server; more only make each other slower |
