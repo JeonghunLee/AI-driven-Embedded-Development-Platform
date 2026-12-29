@@ -1,0 +1,214 @@
+CT-UART-004, hil: PASS after 2.979 s, ended 2026-12-30 05:45:22
+What it checks: Restart the target board through JTAG and wait for its first text on the UART, 3 times
+Board: BD-ESP32
+Interfaces: USB-UART, USB-JTAG
+Tools: Firmware
+Fixture: FIXTURE-018
+
+--- Steps of the test ---
+PASS Start 1
+PASS Start 2
+PASS Start 3
+
+--- Values ---
+starts = 3
+slowest_start_ms = 542
+
+--- What happened, in seconds since the start of the test ---
+    0.004 s  HILBoardUART.connect() (7.5 ms)
+    0.011 s  FirmwareProfiler.connect() (19.1 ms)
+    0.031 s  HILProcessor.connect() (44.4 ms)
+    0.041 s  program: openocd-esp32 --search ~/workspace/mcp/configs --command telnet_port disabled --command gdb_port disabled --command tcl_port pipe --command log_output {/tmp/openocd-vdr24zc8/log} --file ~/workspace/mcp/configs/BD-ESP32.cfg
+    0.076 s  HILProcessor.reset_and_halt() (391.5 ms)
+    0.467 s  OpenOCD > reset halt < JTAG tap: esp32.tap0 tap/device found: 0x120034e5 (mfg: 0x272 (Tensilica), part: 0x2003, ver: 0x1) JTAG tap: esp32.tap1 tap/device found: 0x120034e5 (mfg: 0x272 (Tensilica), part: 0x2003, ver: 0x1) [esp32.cpu0] requesting target halt and executing a soft reset [es
+    0.467 s  HILBoardUART.read() -> 0 bytes (10.3 ms)
+    0.477 s  HILProcessor.resume() (10.4 ms)
+    0.488 s  OpenOCD > resume < done
+    0.488 s  HILBoardUART.wait_for(6 bytes 'boot\r\n', 5) -> 2619 bytes 'ets Jun 8 2016 00:22:57\r\n\r\nrst:0x3 (SW_RESET),boot:0x13 (SPI_FA'... (521.4 ms)
+    1.009 s  HILBoardUART.wait_for(8 bytes 'tick 1\r\n', 2) -> 8 bytes 'tick 1\r\n' (1.6 ms)
+    1.011 s  step: PASS Start 1
+    1.011 s  HILProcessor.reset_and_halt() (507.6 ms)
+    1.518 s  OpenOCD > reset halt < JTAG tap: esp32.tap0 tap/device found: 0x120034e5 (mfg: 0x272 (Tensilica), part: 0x2003, ver: 0x1) JTAG tap: esp32.tap1 tap/device found: 0x120034e5 (mfg: 0x272 (Tensilica), part: 0x2003, ver: 0x1) [esp32.cpu0] requesting target halt and executing a soft reset [es
+    1.518 s  HILBoardUART.read() -> 0 bytes (10.3 ms)
+    1.529 s  HILProcessor.resume() (17.8 ms)
+    1.547 s  OpenOCD > resume < done
+    1.547 s  HILBoardUART.wait_for(6 bytes 'boot\r\n', 5) -> 2619 bytes 'ets Jun 8 2016 00:22:57\r\n\r\nrst:0x3 (SW_RESET),boot:0x13 (SPI_FA'... (524.2 ms)
+    2.071 s  HILBoardUART.wait_for(8 bytes 'tick 1\r\n', 2) -> 8 bytes 'tick 1\r\n' (0.2 ms)
+    2.071 s  step: PASS Start 2
+    2.071 s  HILProcessor.reset_and_halt() (370.8 ms)
+    2.442 s  OpenOCD > reset halt < JTAG tap: esp32.tap0 tap/device found: 0x120034e5 (mfg: 0x272 (Tensilica), part: 0x2003, ver: 0x1) JTAG tap: esp32.tap1 tap/device found: 0x120034e5 (mfg: 0x272 (Tensilica), part: 0x2003, ver: 0x1) [esp32.cpu0] requesting target halt and executing a soft reset [es
+    2.442 s  HILBoardUART.read() -> 0 bytes (10.4 ms)
+    2.452 s  HILProcessor.resume() (26.9 ms)
+    2.479 s  OpenOCD > resume < done
+    2.479 s  HILBoardUART.wait_for(6 bytes 'boot\r\n', 5) -> 2619 bytes 'ets Jun 8 2016 00:22:57\r\n\r\nrst:0x3 (SW_RESET),boot:0x13 (SPI_FA'... (515.4 ms)
+    2.995 s  HILBoardUART.wait_for(8 bytes 'tick 1\r\n', 2) -> 8 bytes 'tick 1\r\n' (1.8 ms)
+    2.997 s  step: PASS Start 3
+    2.997 s  HILProcessor.disconnect() (12.5 ms)
+    3.001 s  OpenOCD > poll < background polling: on TAP: esp32.tap0 (enabled)
+    3.001 s  OpenOCD > [target current] curstate < running
+    3.010 s  FirmwareProfiler.disconnect() (0.0 ms)
+    3.010 s  HILBoardUART.disconnect() (3.3 ms)
+
+--- Serial log: TX was sent to the board, RX came from it ---
+    0.488 s  RX  ets Jun  8 2016 00:22:57
+    0.491 s  RX
+    0.491 s  RX  rst:0x3 (SW_RESET),boot:0x13 (SPI_FAST_FLASH_BOOT)
+    0.497 s  RX  configsip: 0, SPIWP:0xee
+    0.499 s  RX  clk_drv:0x00,q_drv:0x00,d_drv:0x00,cs0_drv:0x00,hd_drv:0x00,wp_drv:0x00
+    0.505 s  RX  mode:DIO, clock div:2
+    0.507 s  RX  load:0x3fff0040,len:6100
+    0.509 s  RX  load:0x40078000,len:15764
+    0.511 s  RX  load:0x40080400,len:3944
+    0.513 s  RX  entry 0x4008063c
+    0.517 s  RX  I (27) boot: ESP-IDF v6.1.1 2nd stage bootloader
+    0.521 s  RX  I (27) boot: compile time Dec 29 2026 17:15:59
+    0.525 s  RX  I (27) boot: chip revision: v1.0
+    0.529 s  RX  I (28) boot.esp32: SPI Speed      : 40MHz
+    0.533 s  RX  I (32) boot.esp32: SPI Mode       : DIO
+    0.535 s  RX  I (35) boot.esp32: SPI Flash Size : 4MB
+    0.539 s  RX  I (39) boot: Partition Table:
+    0.541 s  RX  I (41) boot: ## Label            Usage          Type ST Offset   Length
+    0.549 s  RX  I (48) boot:  0 nvs              WiFi data        01 02 00009000 00006000
+    0.555 s  RX  I (54) boot:  1 phy_init         RF data          01 01 0000f000 00001000
+    0.561 s  RX  I (61) boot:  2 factory          factory app      00 00 00010000 00177000
+    0.567 s  RX  I (67) esp_image: segment 0: paddr=00010020 vaddr=3f400020 size=1a078h (106616) map
+    0.652 s  RX  I (113) esp_image: segment 1: paddr=0002a0a0 vaddr=3ffb0000 size=04918h ( 18712) load
+    0.659 s  RX  I (120) esp_image: segment 2: paddr=0002e9c0 vaddr=40080000 size=01658h (  5720) load
+    0.667 s  RX  I (123) esp_image: segment 3: paddr=00030020 vaddr=400d0020 size=7cfb8h (511928) map
+    0.847 s  RX  I (307) esp_image: segment 4: paddr=000acfe0 vaddr=40081658 size=173dch ( 95196) load
+    0.884 s  RX  I (346) esp_image: segment 5: paddr=000c43c4 vaddr=50000000 size=00028h (    40) load
+    0.897 s  RX  I (359) boot: Loaded app from partition at offset 0x10000
+    0.905 s  RX  I (365) cpu_start: Multicore app
+    0.912 s  RX  I (373) cpu_start: GPIO 3 and 1 are used as console UART I/O pins
+    0.918 s  RX  I (373) cpu_start: Pro cpu start user code
+    0.921 s  RX  I (373) cpu_start: cpu freq: 160000000 Hz
+    0.925 s  RX  I (375) app_init: Application information:
+    0.929 s  RX  I (379) app_init: Project name:     esp32_test
+    0.933 s  RX  I (383) app_init: App version:      1
+    0.937 s  RX  I (386) app_init: Compile time:     Dec 29 2026 17:16:21
+    0.941 s  RX  I (391) app_init: ELF file SHA256:  9941ed44d...
+    0.947 s  RX  I (396) app_init: ESP-IDF:          v6.1.1
+    0.951 s  RX  I (400) efuse_init: Min chip rev:     v0.0
+    0.953 s  RX  I (403) efuse_init: Max chip rev:     v3.99
+    0.957 s  RX  I (407) efuse_init: Chip rev:         v1.0
+    0.961 s  RX  I (412) heap_init: Initializing. RAM available for dynamic allocation:
+    0.968 s  RX  I (418) heap_init: At 3FFAE6E0 len 00001920 (6 KiB): DRAM
+    0.973 s  RX  I (423) heap_init: At 3FFB94F8 len 00026B08 (154 KiB): DRAM
+    0.979 s  RX  I (428) heap_init: At 3FFE0440 len 00003AE0 (14 KiB): D/IRAM
+    0.983 s  RX  I (433) heap_init: At 3FFE4350 len 0001BCB0 (111 KiB): D/IRAM
+    0.989 s  RX  I (439) heap_init: At 40098A34 len 000075CC (29 KiB): IRAM
+    0.995 s  RX  I (446) spi_flash: detected chip: generic
+    0.999 s  RX  I (448) spi_flash: flash io: dio
+    1.001 s  RX  I (453) main_task: Started on CPU0
+    1.005 s  RX  I (453) main_task: Calling app_main()
+    1.007 s  RX  reset reason=3
+    1.009 s  RX  boot
+    1.009 s  RX  tick 1
+    1.547 s  RX  ets Jun  8 2016 00:22:57
+    1.550 s  RX
+    1.552 s  RX  rst:0x3 (SW_RESET),boot:0x13 (SPI_FAST_FLASH_BOOT)
+    1.558 s  RX  configsip: 0, SPIWP:0xee
+    1.559 s  RX  clk_drv:0x00,q_drv:0x00,d_drv:0x00,cs0_drv:0x00,hd_drv:0x00,wp_drv:0x00
+    1.565 s  RX  mode:DIO, clock div:2
+    1.566 s  RX  load:0x3fff0040,len:6100
+    1.568 s  RX  load:0x40078000,len:15764
+    1.569 s  RX  load:0x40080400,len:3944
+    1.573 s  RX  entry 0x4008063c
+    1.575 s  RX  I (27) boot: ESP-IDF v6.1.1 2nd stage bootloader
+    1.579 s  RX  I (27) boot: compile time Dec 29 2026 17:15:59
+    1.583 s  RX  I (27) boot: chip revision: v1.0
+    1.587 s  RX  I (28) boot.esp32: SPI Speed      : 40MHz
+    1.591 s  RX  I (32) boot.esp32: SPI Mode       : DIO
+    1.599 s  RX  I (35) boot.esp32: SPI Flash Size : 4MB
+    1.599 s  RX  I (39) boot: Partition Table:
+    1.601 s  RX  I (41) boot: ## Label            Usage          Type ST Offset   Length
+    1.607 s  RX  I (48) boot:  0 nvs              WiFi data        01 02 00009000 00006000
+    1.613 s  RX  I (54) boot:  1 phy_init         RF data          01 01 0000f000 00001000
+    1.619 s  RX  I (61) boot:  2 factory          factory app      00 00 00010000 00177000
+    1.627 s  RX  I (67) esp_image: segment 0: paddr=00010020 vaddr=3f400020 size=1a078h (106616) map
+    1.712 s  RX  I (113) esp_image: segment 1: paddr=0002a0a0 vaddr=3ffb0000 size=04918h ( 18712) load
+    1.721 s  RX  I (120) esp_image: segment 2: paddr=0002e9c0 vaddr=40080000 size=01658h (  5720) load
+    1.729 s  RX  I (123) esp_image: segment 3: paddr=00030020 vaddr=400d0020 size=7cfb8h (511928) map
+    1.906 s  RX  I (307) esp_image: segment 4: paddr=000acfe0 vaddr=40081658 size=173dch ( 95196) load
+    1.946 s  RX  I (346) esp_image: segment 5: paddr=000c43c4 vaddr=50000000 size=00028h (    40) load
+    1.958 s  RX  I (359) boot: Loaded app from partition at offset 0x10000
+    1.967 s  RX  I (365) cpu_start: Multicore app
+    1.973 s  RX  I (373) cpu_start: GPIO 3 and 1 are used as console UART I/O pins
+    1.979 s  RX  I (373) cpu_start: Pro cpu start user code
+    1.983 s  RX  I (373) cpu_start: cpu freq: 160000000 Hz
+    1.987 s  RX  I (375) app_init: Application information:
+    1.991 s  RX  I (379) app_init: Project name:     esp32_test
+    1.995 s  RX  I (383) app_init: App version:      1
+    1.999 s  RX  I (386) app_init: Compile time:     Dec 29 2026 17:16:21
+    2.003 s  RX  I (391) app_init: ELF file SHA256:  9941ed44d...
+    2.007 s  RX  I (396) app_init: ESP-IDF:          v6.1.1
+    2.011 s  RX  I (400) efuse_init: Min chip rev:     v0.0
+    2.015 s  RX  I (403) efuse_init: Max chip rev:     v3.99
+    2.019 s  RX  I (407) efuse_init: Chip rev:         v1.0
+    2.023 s  RX  I (412) heap_init: Initializing. RAM available for dynamic allocation:
+    2.029 s  RX  I (418) heap_init: At 3FFAE6E0 len 00001920 (6 KiB): DRAM
+    2.035 s  RX  I (423) heap_init: At 3FFB94F8 len 00026B08 (154 KiB): DRAM
+    2.040 s  RX  I (428) heap_init: At 3FFE0440 len 00003AE0 (14 KiB): D/IRAM
+    2.045 s  RX  I (433) heap_init: At 3FFE4350 len 0001BCB0 (111 KiB): D/IRAM
+    2.051 s  RX  I (439) heap_init: At 40098A34 len 000075CC (29 KiB): IRAM
+    2.057 s  RX  I (446) spi_flash: detected chip: generic
+    2.059 s  RX  I (448) spi_flash: flash io: dio
+    2.063 s  RX  I (453) main_task: Started on CPU0
+    2.065 s  RX  I (453) main_task: Calling app_main()
+    2.069 s  RX  reset reason=3
+    2.071 s  RX  boot
+    2.071 s  RX  tick 1
+    2.479 s  RX  ets Jun  8 2016 00:22:57
+    2.481 s  RX
+    2.481 s  RX  rst:0x3 (SW_RESET),boot:0x13 (SPI_FAST_FLASH_BOOT)
+    2.486 s  RX  configsip: 0, SPIWP:0xee
+    2.488 s  RX  clk_drv:0x00,q_drv:0x00,d_drv:0x00,cs0_drv:0x00,hd_drv:0x00,wp_drv:0x00
+    2.495 s  RX  mode:DIO, clock div:2
+    2.497 s  RX  load:0x3fff0040,len:6100
+    2.499 s  RX  load:0x40078000,len:15764
+    2.501 s  RX  load:0x40080400,len:3944
+    2.503 s  RX  entry 0x4008063c
+    2.506 s  RX  I (27) boot: ESP-IDF v6.1.1 2nd stage bootloader
+    2.511 s  RX  I (27) boot: compile time Dec 29 2026 17:15:59
+    2.515 s  RX  I (27) boot: chip revision: v1.0
+    2.518 s  RX  I (28) boot.esp32: SPI Speed      : 40MHz
+    2.523 s  RX  I (32) boot.esp32: SPI Mode       : DIO
+    2.525 s  RX  I (35) boot.esp32: SPI Flash Size : 4MB
+    2.529 s  RX  I (39) boot: Partition Table:
+    2.531 s  RX  I (41) boot: ## Label            Usage          Type ST Offset   Length
+    2.538 s  RX  I (48) boot:  0 nvs              WiFi data        01 02 00009000 00006000
+    2.544 s  RX  I (54) boot:  1 phy_init         RF data          01 01 0000f000 00001000
+    2.551 s  RX  I (61) boot:  2 factory          factory app      00 00 00010000 00177000
+    2.557 s  RX  I (67) esp_image: segment 0: paddr=00010020 vaddr=3f400020 size=1a078h (106616) map
+    2.639 s  RX  I (107) esp_image: segment 1: paddr=0002a0a0 vaddr=3ffb0000 size=04918h ( 18712) load
+    2.645 s  RX  I (115) esp_image: segment 2: paddr=0002e9c0 vaddr=40080000 size=01658h (  5720) load
+    2.653 s  RX  I (118) esp_image: segment 3: paddr=00030020 vaddr=400d0020 size=7cfb8h (511928) map
+    2.833 s  RX  I (302) esp_image: segment 4: paddr=000acfe0 vaddr=40081658 size=173dch ( 95196) load
+    2.872 s  RX  I (341) esp_image: segment 5: paddr=000c43c4 vaddr=50000000 size=00028h (    40) load
+    2.886 s  RX  I (353) boot: Loaded app from partition at offset 0x10000
+    2.890 s  RX  I (359) cpu_start: Multicore app
+    2.898 s  RX  I (367) cpu_start: GPIO 3 and 1 are used as console UART I/O pins
+    2.904 s  RX  I (368) cpu_start: Pro cpu start user code
+    2.907 s  RX  I (368) cpu_start: cpu freq: 160000000 Hz
+    2.911 s  RX  I (370) app_init: Application information:
+    2.915 s  RX  I (373) app_init: Project name:     esp32_test
+    2.919 s  RX  I (378) app_init: App version:      1
+    2.923 s  RX  I (381) app_init: Compile time:     Dec 29 2026 17:16:21
+    2.929 s  RX  I (386) app_init: ELF file SHA256:  9941ed44d...
+    2.933 s  RX  I (390) app_init: ESP-IDF:          v6.1.1
+    2.937 s  RX  I (394) efuse_init: Min chip rev:     v0.0
+    2.941 s  RX  I (398) efuse_init: Max chip rev:     v3.99
+    2.945 s  RX  I (402) efuse_init: Chip rev:         v1.0
+    2.947 s  RX  I (406) heap_init: Initializing. RAM available for dynamic allocation:
+    2.954 s  RX  I (412) heap_init: At 3FFAE6E0 len 00001920 (6 KiB): DRAM
+    2.959 s  RX  I (417) heap_init: At 3FFB94F8 len 00026B08 (154 KiB): DRAM
+    2.965 s  RX  I (422) heap_init: At 3FFE0440 len 00003AE0 (14 KiB): D/IRAM
+    2.969 s  RX  I (428) heap_init: At 3FFE4350 len 0001BCB0 (111 KiB): D/IRAM
+    2.975 s  RX  I (433) heap_init: At 40098A34 len 000075CC (29 KiB): IRAM
+    2.981 s  RX  I (440) spi_flash: detected chip: generic
+    2.985 s  RX  I (442) spi_flash: flash io: dio
+    2.987 s  RX  I (447) main_task: Started on CPU0
+    2.991 s  RX  I (447) main_task: Calling app_main()
+    2.993 s  RX  reset reason=3
+    2.995 s  RX  boot
+    2.995 s  RX  tick 1
