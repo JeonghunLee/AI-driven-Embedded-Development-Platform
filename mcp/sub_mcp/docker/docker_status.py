@@ -80,38 +80,30 @@ def state() -> tuple[str, str]:
     return ("", STOPPED) if done.returncode else (done.stdout.strip(), "")
 
 
-def builds() -> list[DockerBuild]:
-    """Return the runs that build in a container now, with the processors and the memory that they use."""
-    done = docker_build.ask("ps", "--filter", f"label={docker_build.RUN}", "--format", f'{{{{.ID}}}}\t{{{{.Label "{docker_build.RUN}"}}}}\t{{{{.Image}}}}\t{{{{.RunningFor}}}}')
-    found = {}
-    for line in done.stdout.splitlines():
-        if line.count("\t") == 3:
-            container, run, image, since = line.split("\t")
+def read_containers() -> tuple[DockerContainers, list[DockerBuild]]:
+    """Count the containers, also those that somebody else has started, and return the builds with the processors and the memory that they use."""
+    count, found = DockerContainers(), {}
+    names = ("{{.ID}}", "{{.State}}", f'{{{{.Label "{docker_build.RUN}"}}}}', "{{.Image}}", "{{.RunningFor}}", "{{.Names}}")
+    for line in docker_build.ask("container", "ls", "--all", "--format", "\t".join(names)).stdout.splitlines():
+        if line.count("\t") != len(names) - 1:
+            continue
+        container, state, run, image, since, name = line.split("\t")
+        if state != "running":
+            count.stopped += state in ("exited", "dead")  # the others just start or end
+            continue
+        count.running += 1
+        if run:
+            count.builds += 1
             found[container] = DockerBuild(run, image, since.removesuffix(" ago"))
+        else:
+            count.others.append(f"{name}, {image}")
     if found:
         done = docker_build.ask("stats", "--no-stream", "--format", "{{.ID}}\t{{.CPUPerc}}\t{{.MemUsage}}", *found)
         for line in done.stdout.splitlines():  # without one that has ended meanwhile
             container, cpu, memory = [*line.split("\t"), "", ""][:3]
             if container in found:
                 found[container].cpu_percent, found[container].memory_mb = _number(cpu), megabytes(memory.partition(" / ")[0])
-    return list(found.values())
-
-
-def containers() -> DockerContainers:
-    """Count the containers, also those that somebody else has started."""
-    found = DockerContainers()
-    done = docker_build.ask("container", "ls", "--all", "--format", f'{{{{.State}}}}\t{{{{.Label "{docker_build.RUN}"}}}}\t{{{{.Names}}}}, {{{{.Image}}}}')
-    for line in done.stdout.splitlines():
-        state, run, name = [*line.split("\t"), "", ""][:3]
-        if state != "running":
-            found.stopped += 1
-            continue
-        found.running += 1
-        if run:
-            found.builds += 1
-        else:
-            found.others.append(name)
-    return found
+    return count, list(found.values())
 
 
 def describe_containers(found: DockerContainers) -> str:
@@ -191,7 +183,8 @@ def read_status() -> DockerStatus:
     ci_ids, _, wrong = load_ids()
     here = _images_here() if result.runs else {}
     if result.runs:
-        result.containers, result.builds, result.disk, result.settings = containers(), builds(), disk(), settings()
+        result.containers, result.builds = read_containers()
+        result.disk, result.settings = disk(), settings()
     files = dockerfiles(place) if place else []
     for file in files:
         try:

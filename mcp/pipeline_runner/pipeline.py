@@ -538,7 +538,7 @@ class Run:
         return failure
 
     def _check_environment(self, ci: CiId, environment: dict[str, str], built_with: dict) -> tuple[str, str]:
-        failure, versions = build_environment.check(ci, environment, self._stop)
+        failure, versions = build_environment.check(ci, environment, self._stop, self._results.path.name)
         built_with.update(build_environment.describe(ci, versions))
         if failure and self._stop.is_set():  # while it waited for the image
             failure = STOPPED

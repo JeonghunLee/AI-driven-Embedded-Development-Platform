@@ -52,6 +52,7 @@ class McpStatus:
     waiting: list[str] = field(default_factory=list)  # the jobs that wait for it, the next one first
     process: str = NOT_STARTED  # is it alive: "running for 3 min", also how often it was started again, or "no sign of life for 8 s"
     jobs: list[str] = field(default_factory=list)  # the single jobs that it does now, such as "gdb, running for 3 s"
+    containers: str = ""  # only of the Docker MCP: how many run now, for builds and for others
     events: list[str] = field(default_factory=list)  # what the Monitor MCP has noticed in the last 24 hours, the latest one last
 
 
@@ -175,11 +176,11 @@ def read_docker(claims: list[Claim], times: dict[str, RunTime], answer: dict) ->
         problem, builds, count = docker_status.describe_problem(status), status.builds, status.containers
     else:
         problem = docker_status.describe_problem(docker_status.read_status()) if docker_status.state()[1] else ""
-        builds, count = ([], None) if problem else (docker_status.builds(), docker_status.containers())
+        count, builds = (None, []) if problem else docker_status.read_containers()
     used_by = [f"RUN_ID {build.run_id}, {build.image}, for {build.running}, {docker_status.describe_use(build)}" for build in builds]
     line = [f"{claim.resource}{describe_run(claim)}, {times[claim.resource].describe()}" for claim in claims if claim.progress.endswith("waiting for Docker")]
     entry = McpStatus(DOCKER, "busy" if used_by else "error" if problem else "idle", used_by, problem, waiting=line)
-    entry.jobs += [f"containers: {docker_status.describe_containers(count)}"] if count and not problem else []
+    entry.containers = docker_status.describe_containers(count) if count and not problem else ""
     return [_with_process(entry, [answer["docker"]] if answer.get("docker") else [])]
 
 

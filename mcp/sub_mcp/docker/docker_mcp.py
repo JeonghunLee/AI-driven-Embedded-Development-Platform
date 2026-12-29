@@ -50,8 +50,7 @@ class Watch:
             before, self.status, self._checked = self.status, docker_status.read_status(), now
             self._tell(before, self.status)
         else:
-            self.status.containers = DockerContainers() if problem else docker_status.containers()
-            self.status.builds = [] if problem else docker_status.builds()
+            self.status.containers, self.status.builds = (DockerContainers(), []) if problem else docker_status.read_containers()
         self._follow(self.status.builds, now)
         self.status.last_builds = list(self.last_builds)
         return self.status

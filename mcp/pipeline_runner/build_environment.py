@@ -32,7 +32,7 @@ def variables_of(ci: CiId, environment: dict[str, str]) -> dict[str, str]:
     return environment | ci.environment.variables | {"PATH": path}
 
 
-def check(ci: CiId, environment: dict[str, str], stop: threading.Event | None = None) -> tuple[str, dict[str, str]]:
+def check(ci: CiId, environment: dict[str, str], stop: threading.Event | None = None, run_id: str = "") -> tuple[str, dict[str, str]]:
     """Return why the build must not start, or "", and the version of each program."""
     versions, wrong = {}, []
     if ci.environment.docker:
@@ -41,7 +41,7 @@ def check(ci: CiId, environment: dict[str, str], stop: threading.Event | None = 
         except ToolError as exc:
             return str(exc), {}
     for name, wanted in ci.environment.programs.items():
-        versions[name] = found = _version(name, ci, environment)
+        versions[name] = found = _version(name, ci, environment, run_id)
         if not found:
             wrong.append(f"{name} is missing or does not start")
         elif wanted and not re.search(rf"(?<![\d.]){re.escape(wanted)}(?!\d)", found):
@@ -75,11 +75,11 @@ def find_program(name: str, tools: list[Path]) -> str | None:
     return shutil.which(name, path=os.pathsep.join([*map(str, tools), os.environ.get("PATH", os.defpath)]))
 
 
-def _version(name: str, ci: CiId, environment: dict[str, str]) -> str:
+def _version(name: str, ci: CiId, environment: dict[str, str], run_id: str) -> str:
     """Return the first line that has a number, or ""."""
     command, container = [shutil.which(name, path=environment["PATH"]) or "", "--version"], ""
     if ci.environment.docker:
-        command, container = docker_build.command(ci.environment.docker, ci.directory, ci.environment.variables, ["sh", "-c", f'echo {START}; exec "$0" --version', name])
+        command, container = docker_build.command(ci.environment.docker, ci.directory, ci.environment.variables, ["sh", "-c", f'echo {START}; exec "$0" --version', name], run_id)
     if not command[0]:
         return ""
     try:

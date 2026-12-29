@@ -11,6 +11,7 @@ from pipeline_runner import docker_build
 from sub_mcp.docker import docker_cli, docker_mcp, docker_status
 
 FILE = "# image: me/{0}-build:{1}\n# projects: {2}\nFROM scratch\n"
+BUILDS = "abc\trunning\t20260115-100000-PL-APP\tme/arm-build:1.1\t2 minutes ago\tlnxdev-1\n"
 
 
 @pytest.fixture
@@ -31,8 +32,7 @@ def docker(tmp_path, monkeypatch):
     checksum = docker_build.checksum_of(dockers / "Dockerfile.target.arm.1.1")
     answers = {
         "version": (0, "29.1.3\n"), "stats": (0, "abc\t780.5%\t1.5GiB / 16GiB\n"), "system": (0, "Images\t24GB\t3GB (12%)\n"), "info": (0, "8\t16000000000\t/data\toverlayfs\t[name=rootless]\n"),
-        "ps": (0, "abc\t20260115-100000-PL-APP\tme/arm-build:1.1\t2 minutes ago\n"),
-        "container": (0, "running\t20260115-100000-PL-APP\tbuild, me/arm-build:1.1\nrunning\t\tdb, postgres:17\nexited\t\told, me/old:1.0\n"),
+        "container": (0, BUILDS + "def\trunning\t\tpostgres:17\t3 days ago\tdb\nghi\texited\t\tme/old:1.0\t3 days ago\told\n"),
         "ls": (0, "me/arm-build:1.1\nme/arm-build:1.0\nme/old:1.0\n<none>:<none>\n"),
         "inspect": (0, f"me/arm-build:1.1\t{checksum}\t1230000000\nme/arm-build:1.0\tx\t5\nme/old:1.0\tx\t5\n"), "rm": (0, ""),
     }  # fmt: skip
@@ -92,7 +92,7 @@ def test_status_shows_who_builds_and_who_waits(docker):
     times = {waits.resource: mcp_status.RunTime(5, None, None, None)}
     [entry] = mcp_status.read_docker([waits], times, {})
     assert entry.status == "busy" and "RUN_ID 20260115-100000-PL-APP, me/arm-build:1.1" in entry.used_by[0] and "PL-B" in entry.waiting[0]
-    answers["ps"] = (0, "")
+    answers["container"] = (0, "")
     assert mcp_status.read_docker([], {}, {})[0].status == "idle"
     answers["version"] = (1, "")
     assert mcp_status.read_docker([], {}, {})[0].status == "error"
@@ -104,14 +104,14 @@ def test_reports_to_the_main_mcp(docker):
     watch = docker_mcp.Watch()
     assert watch.look(0).builds[0].cpu_percent == 780.5
     watch.look(5)
-    answers["ps"] = (0, "")
+    answers["container"] = (0, "")
     assert watch.look(10).last_builds == [] and watch.look(15).last_builds == []
     [text] = watch.look(21).last_builds
     assert text == "20260115-100000-PL-APP, me/arm-build:1.1: about 10 s, up to 7.8 processors and 1.6 GB memory"
     report = {"docker": {"state": "running", "since": 0, "restarts": 0, "jobs": [], "time": docker_status.time.time(), "status": docker_mcp.asdict(watch.status)}}
     answers["version"] = (1, "")  # it is not asked again
     [entry] = mcp_status.read_docker([], {}, report)
-    assert entry.jobs == ["containers: 2 running: 1 for builds, 1 others (db, postgres:17); 1 stopped"]
+    assert entry.containers == "0 running: 0 for builds, 0 others; 0 stopped"
     assert entry.status == "idle" and entry.process.startswith("running for") and docker_status.reported(report).last_builds == [text]
     report["docker"]["time"] -= 100
     assert docker_status.reported(report) is None and mcp_status.read_docker([], {}, report)[0].status == "error"
