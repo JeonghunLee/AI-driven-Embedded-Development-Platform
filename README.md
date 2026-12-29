@@ -113,8 +113,8 @@ flowchart TD
 
     subgraph Interface["Test Interface"]
         I1["UART / USB / Ethernet"]
-        I3["SPI / I2C / GPIO"]
-        I5["FTDI (USB) <br/> UART / JTAG <br/> SPI / I2C"]
+        I3["SPI / I2C / MDIO / GPIO"]
+        I5["FTDI (USB) <br/> UART / JTAG <br/> SPI / I2C / MDIO <br/> GPIO / FIFO"]
         I2["JTAG / SWD"]
         I4["SCPI <br/> Digilent / Saleae SDK"]
     end
@@ -723,8 +723,10 @@ Embedded Target / Test Equipment
 | USB | Transfer data with the board | No, only `mock` |
 | Wi-Fi | Radio of the board, with a Wi-Fi sniffer | **Yes**, ESP32 |
 | HDMI | Picture that the board shows | **Planned** |
-| **FTDI adapter** | UART, JTAG, SPI, I2C, and GPIO, one for each channel | **Yes**, UART and JTAG of an ESP32 |
-| SPI, I2C, GPIO | Tests of an FTDI adapter and a Digilent; not a connection to a board yet | Only the loopback inside the FTDI chip |
+| **FTDI adapter** | UART, JTAG, SPI, I2C, MDIO, GPIO, and FIFO, one for each channel | **Yes**, UART and JTAG of an ESP32 |
+| SPI, I2C, GPIO | Chips and pins of the board, through an FTDI adapter | No, only `mock`; the loopback inside the FTDI chip **works** |
+| MDIO | Ethernet PHY of the board: number, link, and speed | No, only `mock` |
+| FIFO | Fast data to an FPGA: the way to extend the server with an own interface or instrument | No, only `mock` |
 | SCPI | Power supply and multimeter | No |
 | Digilent WaveForms SDK | Oscilloscope, logic analyzer, waveform generator | **Yes**, its inputs and its digital pins; the tests with wires only with `mock` |
 | Saleae Logic 2 Automation API | Logic analyzer | No |

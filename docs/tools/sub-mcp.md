@@ -466,12 +466,15 @@ A Digilent device needs the [Adept Runtime and WaveForms](https://digilent.com/r
 
 #### Download the Digilent packages
 
-Digilent lets only people download them, so this step is not automatic. Get **both** files in a browser. The pages below lead to the download site of Digilent, <https://cloud.digilent.com/>:
+!!! danger "Download required: two packages of Digilent"
+    **Without them, no real Digilent device works.** They are not in `apt`, and Digilent lets only people download them, so nobody can do it for you. Take **both**, for **Linux 64-bit**:
 
-| Package | What it does | Download page | File |
-| :--- | :--- | :--- | :--- |
-| **Adept Runtime** | Talks to the device over USB | [Adept Runtime](https://digilent.com/reference/software/adept/runtime-previous-versions) | `digilent.adept.runtime_2.30.1_amd64.deb` |
-| **WaveForms** | Contains the SDK that the tests use | [WaveForms](https://digilent.com/reference/software/waveforms/waveforms-3/previous-versions) | `digilent.waveforms_3.25.1_amd64.deb` |
+    | | Package | Download | File to take | Name after the installation |
+    |---|---|---|---|---|
+    | **1** | **Adept Runtime**: USB connection to the device | **[Download Adept Runtime](https://digilent.com/reference/software/adept/runtime-previous-versions)** | **`digilent.adept.runtime_2.30.1_amd64.deb`** | `digilent.adept.runtime` |
+    | **2** | **WaveForms**: the SDK that measures | **[Download WaveForms](https://digilent.com/reference/software/waveforms/waveforms-3/previous-versions)** | **`digilent.waveforms_3.25.1_amd64.deb`** | `digilent.waveforms` |
+
+The pages lead to the download site of Digilent, <https://cloud.digilent.com/>. Open them in a browser.
 
 - In the list of WaveForms, take **WaveForms 3.25.1 - Linux (64-bit .deb)**. Not `.rpm`, and not **ARM 64-bit**, which is for boards such as a Raspberry Pi.
 - The list of WaveForms does not contain the Adept Runtime. Get it from its own page.

@@ -57,7 +57,7 @@ Each kind of connection to a board, also those that are not ready yet:
 | **Wi-Fi** | Radio of the board, asked through its UART or heard by the sniffer | `CT-ESP32-002`, [`CT-SNIFFER-*`](test-equipment.md#wi-fi-sniffer) | **Yes** | **Yes**, with an ESP32 |
 | **[SPI, I2C, GPIO](#ftdi)** | Chips and pins of the board | `CT-SPI-001`, `CT-I2C-001`, `CT-GPIO-001` | **Yes** | Ready, but **not tried**: needs an FTDI adapter that is wired to them. Also the steps [`--spi` and `--i2c`](../tools/pipeline.md#send-on-spi-and-i2c), not tried either |
 | **[MDIO](#mdio-ethernet-phy)** | Ethernet PHY of the board: number, link, and speed | `CT-MDIO-001` | **Yes** | Ready, but **not tried**: needs the same |
-| **[FIFO](test-equipment.md#fifo-of-the-ft2232h)** | Many data between the PC and an FPGA | `CT-FIFO-001` | **Yes** | Ready, but **not tried**: needs an FPGA board |
+| **[FIFO](#fifo-the-way-to-extend-the-server)** | Many data between the PC and an FPGA, and the way to **extend the server** | `CT-FIFO-001` | **Yes** | Ready, but **not tried**: needs an FPGA board |
 | **[HDMI](#hdmi)** | Picture that the board shows | **Planned** | **Planned** | **Planned**: needs a board with HDMI and a capture device |
 
 !!! info "One connection, several names"
@@ -118,7 +118,7 @@ flowchart LR
 | **I2C** | SCL, SDA | `CT-I2C-001` | No | The same, and pull-up resistors on both lines |
 | **[MDIO](#mdio-ethernet-phy)** | MDC, MDIO | `CT-MDIO-001` | No | The same, and a pull-up resistor on MDIO |
 | **GPIO** | Every free pin | `CT-GPIO-001` | No | An adapter with free pins |
-| **[FIFO](test-equipment.md#fifo-of-the-ft2232h)** | 8 data lines and 4 control lines | `CT-FIFO-001` | No | An FT2232H or FT232H of its own, whose EEPROM is set to FIFO, and an FPGA |
+| **[FIFO](#fifo-the-way-to-extend-the-server)** | 8 data lines and 4 control lines | `CT-FIFO-001` | No | An FT2232H or FT232H of its own, whose EEPROM is set to FIFO, and an FPGA |
 
 Tell the server what you have wired, with **one** function for the channel. This is also the permission to use its pins, so `allow_outputs` can stay `false`. Only driving a GPIO pin needs it, because nobody knows what is connected there.
 
@@ -156,6 +156,56 @@ It only reads. No link is no failure, because the cable can be missing.
 
 !!! note "Not tried with a real PHY"
     `mock` simulates a PHY bit by bit at its two pins, so the real code makes every bit. The bus uses the frames of IEEE 802.3 clause 22, as PHYs up to 1000 Mbit/s do. Clause 45 of faster PHYs is not supported.
+
+### FIFO: the Way to Extend the Server
+
+**The other interfaces talk to a chip that exists. The FIFO talks to an FPGA, so you decide what is at the other end.** UART, SPI, I2C, and MDIO are fixed in the FTDI chip. What it cannot do, such as a camera, a parallel bus, or 16 signals at the same moment, is built in the FPGA, and the FIFO brings it to the server.
+
+```mermaid
+flowchart LR
+    PC["LINUX PC <br/> pytest, pipeline"] <-->|USB| FTDI["FTDI <br/> FIFO"]
+    FTDI <-->|"8 bits at once"| FPGA["FPGA <br/> your extension"]
+    FPGA --> A["Logic analyzer"]
+    FPGA --> B["Camera, video"]
+    FPGA --> C["ADC, DAC, radio"]
+    FPGA --> D["Memory, bus"]
+    A & B & C & D --> DUT["TARGET BOARD"]
+
+    classDef entry fill:#1c7ed633,stroke:#1c7ed6,stroke-width:2px
+    classDef focus fill:#f08c0033,stroke:#f08c00,stroke-width:4px,font-weight:bold
+    classDef ready fill:#7048e833,stroke:#7048e8,stroke-width:2px
+    classDef target fill:#e6498033,stroke:#e64980,stroke-width:2px
+    class PC entry
+    class FPGA focus
+    class FTDI,A,B,C,D ready
+    class DUT target
+```
+
+!!! info "How to read the picture"
+    | In the picture | Meaning |
+    |---|---|
+    | **FIFO** | A queue in the FTDI chip: the byte that comes in first also goes out first. It brings data from USB to eight pins, and back |
+    | **FPGA** | The extension. Its logic decides which instrument or interface it is |
+    | Logic analyzer, camera, ... | Examples. Another image in the FPGA makes another one of them, with the same wires to the server |
+
+| Role | Without the FIFO | With FIFO and FPGA |
+|---|---|---|
+| **New interface** | Only what the FTDI chip has | Each protocol that you can write as logic, such as a parallel bus |
+| **New instrument** | Buy one, such as a Saleae | The FPGA samples the signals of the board itself |
+| **Speed** | SPI at most 30 Mbit/s, UART 12 Mbaud | Up to 40 MB/s, about ten times SPI |
+| **Exact time** | Python and USB: about a millisecond | The clock of the FPGA: nanoseconds. It answers the board itself, and the server only gets the result |
+
+| Step of the extension | State |
+|---|---|
+| Send and receive through the asynchronous FIFO, `CT-FIFO-001` | **Ready**, checked with `mock` |
+| Logic for the FPGA: send back, counter, multiplier, record signals, `DV-RTL-002` to `005` | **Works** in the [simulation](../hardware/rtl.md), for the synchronous FIFO |
+| The faster synchronous FIFO with a real adapter | **Planned** |
+| A real FPGA, and an instrument of your own in it | **Planned**: needs an adapter for it, an FPGA board, and a server with Linux itself |
+
+!!! warning "Not on Server-JH today"
+    The ESP-Prog has no wires for it, and USB in WSL reaches only about 0.3 MB/s. This is the preparation for a later extension.
+
+How a FIFO works, its pins, the speed of each chip, and eight uses with the speed that they need: [FIFO of the FT2232H](test-equipment.md#fifo-of-the-ft2232h).
 
 ### HDMI
 

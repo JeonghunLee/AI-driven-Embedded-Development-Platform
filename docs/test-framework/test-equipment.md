@@ -84,6 +84,22 @@ A test that is left out is listed in the report as `NOT RUN`, with the reason. P
 
 An adapter between USB and the pins of a board. It is often built into another product, such as the ESP-Prog.
 
+!!! abstract "The same adapter is also a Test Interface"
+    | | **Test Equipment**, this page | **[Test Interface: FTDI](test-interface.md#ftdi)** |
+    |---|---|---|
+    | Question | Is **the adapter itself** right? | Is **the board** right, which is connected to it? |
+    | Tests | `CT-FTDI-*`, most of them inside the chip, without wires | `CT-UART-*`, `CT-JTAG-*`, `CT-SPI-001`, `CT-I2C-001`, `CT-MDIO-001`, `CT-GPIO-001`, `CT-FIFO-001` |
+    | Look here for | Chips, pins, speed, and the ESP-Prog | What each connection is for, what works today, and how to set a channel |
+
+    When a test of the board fails, run `CT-FTDI-001` first: if it passes, USB and the chip work, and the cause is the wires or the board.
+
+    | Connection | Goes to | Explained in |
+    |---|---|---|
+    | **UART, JTAG** | Console and processor. **Works today**, with the ESP-Prog | [Test Interface: FTDI](test-interface.md#ftdi) |
+    | SPI, I2C, GPIO | Memory, sensors, and pins | [Test Interface: FTDI](test-interface.md#ftdi) |
+    | MDIO | Ethernet PHY | [MDIO: Ethernet PHY](test-interface.md#mdio-ethernet-phy) |
+    | FIFO | FPGA, to extend the server | [FIFO: the Way to Extend the Server](test-interface.md#fifo-the-way-to-extend-the-server) |
+
 ### Chips
 
 The tests find out which chip is connected.
@@ -219,7 +235,50 @@ All pins are inputs again after each block, also when a test fails.
 
 <br/>
 
-The Analog Discovery 2: several instruments in one box. Its real tests need Adept and WaveForms of Digilent on the server, see [Download the Digilent packages](../tools/sub-mcp.md#download-the-digilent-packages).
+Several instruments in one box: oscilloscope, logic analyzer, generators, and, depending on the [model](#digilent-models), power supplies. This server uses the **Analog Discovery 2**.
+
+!!! danger "Download required: two packages of Digilent"
+    **Without them, no real Digilent device works.** They are not in `apt`, and Digilent lets only people download them, so nobody can do it for you. Take **both**, for **Linux 64-bit**:
+
+    | | Package | Download | File to take | Name after the installation |
+    |---|---|---|---|---|
+    | **1** | **Adept Runtime**: USB connection to the device | **[Download Adept Runtime](https://digilent.com/reference/software/adept/runtime-previous-versions)** | **`digilent.adept.runtime_2.30.1_amd64.deb`** | `digilent.adept.runtime` |
+    | **2** | **WaveForms**: the SDK that measures | **[Download WaveForms](https://digilent.com/reference/software/waveforms/waveforms-3/previous-versions)** | **`digilent.waveforms_3.25.1_amd64.deb`** | `digilent.waveforms` |
+
+    Leave both files in **Downloads**, and run the VS Code task [`Setup-2: Install Missing Tools`](../mcp-server.md#download-by-hand). With WSL, this is the folder Downloads of Windows. For another server, copy them there first:
+
+    ```bash
+    scp digilent.*.deb dev-server:Downloads/
+    ```
+
+    Then check them on the server:
+
+    ```bash
+    dpkg -l digilent.adept.runtime digilent.waveforms    # both lines begin with "ii"
+    ```
+
+    Not `.rpm`, not **ARM 64-bit**, and not Beta. A newer release is fine too. Help with errors: [Download the Digilent packages](../tools/sub-mcp.md#download-the-digilent-packages).
+
+    Only the tests with `mock` run without them.
+
+### Digilent Models
+
+The two packages are the same for each model. The links lead to the pages of Digilent:
+
+| Model | Analog inputs | Digital | [Power supply](#power-supply-of-the-digilent) | Here |
+|---|---|---|---|---|
+| **[Analog Discovery 2](https://digilent.com/reference/test-and-measurement/analog-discovery-2/specifications)** | 2 | 16 pins | `V+` and `V-` | **Used**, 16 of 30 tests passed |
+| [Analog Discovery 3](https://digilent.com/reference/test-and-measurement/analog-discovery-3/specifications) | 2, up to 125 MS/s | 16 pins | `V+` and `V-` | Not tried |
+| [Analog Discovery Studio](https://digilent.com/reference/test-and-measurement/analog-discovery-studio/specifications) | 2 | 16 pins | `V+` and `V-`, and fixed ones | Not tried |
+| [Analog Discovery Pro ADP2230](https://digilent.com/reference/test-and-measurement/analog-discovery-pro-2230/reference-manual) | 2, 50 MHz, up to 125 MS/s | 16 pins | Two that you can set | Not tried |
+| [Analog Discovery Pro ADP3450 and ADP3250](https://digilent.com/reference/test-and-measurement/analog-discovery-pro-3x50/specifications) | 4 and 2, 55 MHz | 16 pins | Only the level of the digital pins | Not tried |
+| [Analog Discovery Pro ADP5250](https://digilent.com/reference/test-and-measurement/analog-discovery-pro-5250/specifications) | 2, 100 MHz, 1 GS/s | Yes | Three, up to 25 V | Not tried |
+| [Digital Discovery](https://digilent.com/reference/test-and-measurement/digital-discovery/reference-manual) | **None** | Its only use: a logic analyzer | Only the level of the digital pins | Not tried: the tests of the oscilloscope cannot run |
+
+All models: [Test and Measurement](https://digilent.com/reference/test-and-measurement/start) and the [catalog of 2025](https://files.digilent.com/resources/documents/Digilent-AnalogDiscoveryCatalog-2025.pdf).
+
+!!! note "Before you buy another model"
+    Look on its page whether WaveForms supports it on **Linux**. The tests are written for an Analog Discovery 2, and ask the device for its channels (`CT-DIGILENT-019`) and supplies (`CT-DIGILENT-030`): run these two first.
 
 ### Start Without Wires
 
@@ -237,12 +296,12 @@ The Analog Discovery 2: several instruments in one box. Its real tests need Adep
 
 | Model | Supplies that you can set | Highest current |
 |---|---|---|
-| **Analog Discovery 2** | `V+` 0.5 to 5 V, `V-` -0.5 to -5 V | 250 mW each when only USB feeds it; 700 mA or 2.1 W each with its own power adapter |
-| Analog Discovery 3 | The same | 800 mA or 2.4 W each with its own power adapter |
-| Analog Discovery Studio | The same, and fixed 3.3 V, 5 V, 12 V, and -12 V | 700 mA or 2.1 W each; fixed: 1 A for 3.3 V and 5 V, 0.2 A for 12 V and -12 V |
-| Analog Discovery Pro ADP5250 | 0 to 6 V, 0 to 25 V, and 0 to -25 V | 1 A for 6 V, 0.5 A for the others |
-| Analog Discovery Pro ADP3450, ADP3250 | Only the level of the digital pins, 1.2 to 3.3 V | 300 mA, measured by a reviewer |
-| Digital Discovery | Only the level of the digital pins (`VIO`), 1.2 to 3.3 V | 100 mA |
+| **[Analog Discovery 2](https://digilent.com/reference/test-and-measurement/analog-discovery-2/specifications)** | `V+` 0.5 to 5 V, `V-` -0.5 to -5 V | 250 mW each when only USB feeds it; 700 mA or 2.1 W each with its own power adapter |
+| [Analog Discovery 3](https://digilent.com/reference/test-and-measurement/analog-discovery-3/specifications) | The same | 800 mA or 2.4 W each with its own power adapter |
+| [Analog Discovery Studio](https://digilent.com/reference/test-and-measurement/analog-discovery-studio/specifications) | The same, and fixed 3.3 V, 5 V, 12 V, and -12 V | 700 mA or 2.1 W each; fixed: 1 A for 3.3 V and 5 V, 0.2 A for 12 V and -12 V |
+| [Analog Discovery Pro ADP5250](https://digilent.com/reference/test-and-measurement/analog-discovery-pro-5250/specifications) | 0 to 6 V, 0 to 25 V, and 0 to -25 V | 1 A for 6 V, 0.5 A for the others |
+| [Analog Discovery Pro ADP3450, ADP3250](https://digilent.com/reference/test-and-measurement/analog-discovery-pro-3x50/specifications) | Only the level of the digital pins, 1.2 to 3.3 V | 300 mA, measured by a reviewer |
+| [Digital Discovery](https://digilent.com/reference/test-and-measurement/digital-discovery/reference-manual) | Only the level of the digital pins (`VIO`), 1.2 to 3.3 V | 100 mA |
 
 !!! info "What of it is checked"
     | Part | State |
@@ -457,7 +516,21 @@ flowchart LR
 <br/>
 
 !!! abstract "Wi-Fi Sniffer"
-    The board `BD-ESP32-S3`, which **listens to the Wi-Fi of the target board** and sends what it hears to the server through USB. Its firmware is the project [wifisniffer](https://github.com/JeonghunLee/wifisniffer).
+    The board `BD-ESP32-S3`, which **listens to the Wi-Fi of the target board** and sends what it hears to the server through USB.
+
+!!! tip "The firmware is a project of its own: wifisniffer"
+    | | Link |
+    |---|---|
+    | **Repository on GitHub** | **[github.com/JeonghunLee/wifisniffer](https://github.com/JeonghunLee/wifisniffer)** |
+    | Documentation, in Korean | [wifisniffer.readthedocs.io](https://wifisniffer.readthedocs.io/ko/latest/) |
+    | Questions and errors of the firmware | [Issues of wifisniffer](https://github.com/JeonghunLee/wifisniffer/issues) |
+    | License | [Apache License 2.0](https://github.com/JeonghunLee/wifisniffer/blob/main/LICENSE) |
+
+    Get its source on the server, into `~/workspace/target_projects/wifisniffer/`. It does not write the firmware to the board:
+
+    ```bash
+    lnxdev-cli install wifi-sniffer
+    ```
 
 !!! note "Copyright"
     **wifisniffer: Copyright © JeonghunLee.** The author of this project wrote it. Its source is not part of this repository, and this server only reads what it sends. The firmware is licensed under the [Apache License 2.0](https://github.com/JeonghunLee/wifisniffer/blob/main/LICENSE): you may use, change, and pass it on when you keep the license and this notice, and mark the files that you changed.
@@ -598,6 +671,8 @@ A chip whose logic you program yourself. No FPGA board is connected yet, but its
 | The same tests with a real FPGA | **Planned**, needs a board |
 
 ### FIFO of the FT2232H
+
+How it works, its speed, and its pins. What it is for in this server is in [FIFO: the Way to Extend the Server](test-interface.md#fifo-the-way-to-extend-the-server).
 
 !!! danger "Not possible on Server-JH today"
     | Why | Now | What it needs |
