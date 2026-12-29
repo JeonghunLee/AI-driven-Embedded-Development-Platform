@@ -285,7 +285,7 @@ class Registry:
     def status(self) -> dict:
         with self._mutex:
             self._forget_dead()
-            line = [{key: getattr(waiter, key) for key in ("agent", "purpose", "since", "resources", "command", "run_id")} for waiter in self._waiting()]
+            line = [{key: getattr(waiter, key) for key in ("agent", "purpose", "since", "resources", "command", "run_id")} | {"hardware": sorted(waiter.hardware)} for waiter in self._waiting()]
             return {"ok": True, "claims": [asdict(claim) for claim in self._claims.values()], "waiting": line, "pids": [os.getpid(), *self._pids.values()]}
 
 
@@ -700,8 +700,9 @@ def describe_result(job: dict) -> str:
 
 def _print_status() -> int:
     from main_mcp.locks import main_client
-    from main_mcp.channels import count_channels
-    from main_mcp.mcp_status import NOT_STARTED, items_of, read_mcp_status, run_time
+    from main_mcp.mcp_status import NOT_STARTED, describe_seconds, items_of, read_mcp_status, run_time
+
+    from main_mcp.queue_plan import describe_start
 
     claims = main_client().status()
     print("The Main MCP is running." + ("" if claims else " Nothing is in use."))
@@ -716,10 +717,19 @@ def _print_status() -> int:
         print("\nLatest results:")
     for job in jobs:
         print(f"  {describe_result(job)}")
-    entries = read_mcp_status()
-    if channels := [one for entry in entries for one in entry.channels]:
-        print(f"\nChannels: {count_channels(channels)}")
+    main, *entries = read_mcp_status()
+    print(f"\nChannels: {main.capacity}")
+    if main.queue:
+        print("\nQueue, the next job first:")
+    for job in main.queue:
+        print(f"  {job.place}. {job.job}" + (f", RUN_ID {job.run_id}" if job.run_id else ""))
+        print(f"     IDs        {', '.join(job.ids) or 'none: only a device'}")
+        print(f"     channels   {', '.join(job.channels) or 'none'}")
+        for name in job.waits_for:
+            print(f"     - waits for  {name}")
+        print(f"     starts     {describe_start(job)}; waiting for {describe_seconds(job.waited_seconds)}")
     print("\nSub MCPs:")
+    width = max((len(one.id) for entry in entries for one in entry.channels), default=0)
     for entry in entries:
         same = f" (same hardware as {', '.join(entry.same_hardware)})" if entry.same_hardware else ""
         print(f"  {entry.status:<9} {entry.name}{same}" + (f": {entry.error}" if entry.error else ""))
@@ -730,7 +740,7 @@ def _print_status() -> int:
             print(f"            {'capacity':<9} {entry.capacity}")
         for one in entry.channels:  # each one in a line of its own: is it used, and where is it
             place = one.place or (f"was at {one.last_place}" if one.last_place else "its cable is missing")
-            print(f"            - {f'{one.phase}:':<8} {one.id:<{max(len(other.id) for other in channels)}}  {f'{one.mode:<4}  ' if one.mode else ''}{place}")
+            print(f"            - {f'{one.phase}:':<8} {one.id:<{width}}  {f'{one.mode:<4}  ' if one.mode else ''}{place}")
         for place in () if entry.channels else entry.usb:
             print(f"            {'usb':<9} {place}")
         if entry.containers:
@@ -756,7 +766,7 @@ def waiting_time(text: str) -> float:
 def reserve(device: str, command: list[str], purpose: str, wait: float = 0) -> int:
     """Run a command while a device or a project is reserved for it. The command has the terminal, or the pipe, of this one."""
     from main_mcp.config import load_config
-    from main_mcp.locks import DeviceBusy, LockManager, this_is_a_command, when_free
+    from main_mcp.locks import DeviceBusy, LockManager, hardware_of, this_is_a_command, when_free
     from sub_mcp.boards.devices import lock_name
     from sub_mcp.cli.cli_mcp import describe_busy
 
@@ -770,7 +780,7 @@ def reserve(device: str, command: list[str], purpose: str, wait: float = 0) -> i
     try:
         when_free(lambda: locks.acquire(name, "terminal", purpose[:200], 86400), wait)
     except DeviceBusy as exc:
-        print(describe_busy(exc, wait), file=sys.stderr)
+        print(describe_busy(exc, wait, {name, *hardware_of(name)}), file=sys.stderr)
         return 2
     try:
         process = subprocess.Popen(command)

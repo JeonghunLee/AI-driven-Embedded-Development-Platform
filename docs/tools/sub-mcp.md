@@ -882,7 +882,49 @@ flowchart LR
 | **Hand over work** | `delegate_work`, `collect_logs`, `ask_local_llm` |
 | **Read the answer** | `get_delegated_work`, `get_local_llm_report`, `get_local_llm_result` |
 
-More in [Local LLM](local-llm.md).
+**It asks the Main MCP, like every agent.** It never takes a board by itself:
+
+```mermaid
+flowchart LR
+    L["LOCAL LLM MCP <br/> work with a RUN_ID"]
+    subgraph Main["MAIN MCP: knows every status, channel, and phase"]
+        Q{"Are all <br/> channels free?"}
+        U["Channels: used <br/> Sub MCP: busy"]
+        W["QUEUE <br/> predicted start"]
+    end
+    J["The work runs <br/> build, flash, test"]
+    S["The model analyzes <br/> the errors"]
+    L ==>|"1. asks for its channels"| Q
+    Q -->|yes| U --> J
+    Q -->|no| W -->|free| U
+    J ==>|"2. asks for each status and phase"| S
+
+    classDef entry fill:#1c7ed633,stroke:#1c7ed6,stroke-width:2px
+    classDef focus fill:#f08c0066,stroke:#f08c00,stroke-width:4px,font-weight:bold
+    classDef mcp fill:#f08c0033,stroke:#f08c00,stroke-width:2px
+    classDef result fill:#2f9e4433,stroke:#2f9e44,stroke-width:2px
+    class L entry
+    class Q focus
+    class U,W mcp
+    class J,S result
+    style Main fill:#f08c0011,stroke:#f08c00,stroke-width:3px
+```
+
+| Request to the Main MCP | What it is good for |
+|---|---|
+| **1. The channels of its work**, before the start | The Main MCP marks them as `used` and the board as `busy`, so no other agent uses them. If one is in use, the work waits in the [queue of the Main MCP](queue-management.md#queue-of-the-main-mcp) |
+| **2. The [status, channels, and phases](#status-channel-and-phase) of the server**, before the model analyzes errors | The model can tell a missing cable or compiler from an error of the firmware |
+
+The status of the Local LLM MCP names the `RUN_ID` of each work, and the channels that it uses or waits for:
+
+```text
+busy      Local LLM MCP
+          job       codex: PL-ESP32
+          RUN_ID    20260115-100000-PL-ESP32
+          step      running, uses IF-TA-JTAG-ESP32-0403:6010-A, IF-TA-UART-ESP32-0403:6010-B
+```
+
+More in [Local LLM](local-llm.md) and [Queue of the Local LLM](queue-management.md#queue-of-the-local-llm).
 
 ### Monitor MCP
 
@@ -979,6 +1021,8 @@ flowchart LR
 | `lnxdev-cli run` | Runs a pipeline |
 | `lnxdev-cli use` | Uses a board for one command |
 | `lnxdev-cli status` | Shows who uses what |
+
+**A command never touches a device by itself.** The CLI MCP asks the Main MCP for its channels, as the [Local LLM MCP](#local-llm-mcp) does. So the Main MCP knows them as `used` too, with the `RUN_ID` of the command, and lets it wait in [its queue](queue-management.md#queue-of-the-main-mcp).
 
 More in [Commands Come Last](device-locks.md#commands-come-last).
 

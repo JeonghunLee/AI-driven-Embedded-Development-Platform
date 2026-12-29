@@ -160,9 +160,17 @@ def device_of(name: str, devices: dict[str, DeviceEntry]) -> str:
     raise ToolError(f"There is no channel {name!r}. There are: {', '.join(one.id for one in known)}")
 
 
+PHASES = ("idle", "used", MISSING, "new")
+
+
 def count_channels(known: list[Channel]) -> str:
-    """Return for example "UART 3 HIL (1 used), 1 MOCK; JTAG 1 HIL"."""
-    number = Counter((entry.kind, entry.mode) for entry in known)
-    used = Counter((entry.kind, entry.mode) for entry in known if entry.phase == "used")
-    kinds = dict.fromkeys(entry.kind for entry in known)
-    return "; ".join(f"{kind} " + ", ".join(f"{number[kind, mode]} {mode}".rstrip() + (f" ({used[kind, mode]} used)" if used[kind, mode] else "") for mode in (HIL, MOCK, "") if number[kind, mode]) for kind in kinds)
+    """Return how many there are in each phase, and then of each kind, for example "5 in all: 3 idle, 2 used. UART 3 HIL (1 used), 1 MOCK; JTAG 1 HIL"."""
+    phases, number = Counter(one.phase for one in known), Counter((one.kind, one.mode, one.phase) for one in known)
+
+    def count(kind: str, mode: str) -> str:
+        found = {phase: number[kind, mode, phase] for phase in PHASES}
+        notes = ", ".join(f"{found[phase]} {phase}" for phase in PHASES[1:] if found[phase])
+        return f"{sum(found.values())} {mode}".rstrip() + (f" ({notes})" if notes else "") if any(found.values()) else ""
+
+    kinds = "; ".join(f"{kind} " + ", ".join(filter(None, (count(kind, mode) for mode in (HIL, MOCK, "")))) for kind in dict.fromkeys(one.kind for one in known))
+    return f"{len(known)} in all: " + ", ".join(f"{phases[phase]} {phase}" for phase in PHASES if phases[phase]) + f". {kinds}" if known else "none"

@@ -34,7 +34,7 @@ from pipeline_runner.pipeline import PipelineReport, StepReport
 from pipeline_runner.result_folders import board_of_build
 from pipeline_runner.reports import send_reports
 from pipeline_runner.results import ResultFolder, build_rows, describe_statistics, describe_time, describe_total, measure
-from sub_mcp.boards.devices import board_label, channels_of, channels_of_board, pipeline_runs, uses_hardware
+from sub_mcp.boards.devices import board_label, channels_of, channels_of_board, pipeline_runs, resources_of, uses_hardware
 from sub_mcp.cli.cli_mcp import CommandJob, MadeRoom, describe_busy
 from sub_mcp.build.build_state import SameBuild
 
@@ -215,7 +215,7 @@ def run_config(config: PipelineConfig, arguments: argparse.Namespace) -> int:
         summarize(config, reports, stopped, str(results.path) if saved and results.path else None, text, results.summary)
         job.release()
         if busy:
-            print(describe_busy(busy, arguments.wait), file=sys.stderr, flush=True)
+            print(describe_busy(busy, arguments.wait, resources_of(config)), file=sys.stderr, flush=True)
     if text and saved and results.summary and arguments.publish is None and PLACE not in config.report and publish_cli.ask(results.path.name):
         config.report = [*config.report, PLACE]
     for line in send_reports(config, results, reports, AGENT):  # the board is free again

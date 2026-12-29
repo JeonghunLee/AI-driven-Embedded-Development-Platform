@@ -15,7 +15,7 @@ import time
 import uuid
 from collections.abc import Callable, Iterable, Iterator
 from contextvars import ContextVar
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, field
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
@@ -128,6 +128,7 @@ class Waiting:
     resources: list[str]
     command: bool = False
     run_id: str = ""
+    hardware: list[str] = field(default_factory=list)  # everything that it needs, also what is free now: its channels, too
 
     def describe(self) -> str:
         since = datetime.fromtimestamp(self.since).strftime("%H:%M:%S")

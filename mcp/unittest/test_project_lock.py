@@ -305,7 +305,7 @@ target = "qemu-mps2-an385"
     assert {"ft2232", "usb/1-3", "IF-TA-UART-A-0403:ea60-A", "IF-TA-JTAG-A-0403:6010-A"} <= set(hardware_of("BD-A"))
     with pytest.raises(ToolError, match="There are: IF-TA-UART-A"):
         lock_name("IF-TA-UART-B")
-    assert count_channels(list(found.values())) == "UART 3 HIL (2 used), 1 MOCK; JTAG 1 HIL (1 used); USB 1 HIL"
+    assert count_channels(list(found.values())) == "6 in all: 2 idle, 3 used, 1 missing. UART 3 HIL (2 used, 1 missing), 1 MOCK; JTAG 1 HIL (1 used); USB 1 HIL"
 
 
 def test_two_boards_with_the_same_uart(monkeypatch, tmp_path):

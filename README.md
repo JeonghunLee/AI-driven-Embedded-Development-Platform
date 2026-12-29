@@ -241,7 +241,7 @@ What works today is listed in "Available Now" of [Main MCP](docs/tools/main-mcp.
 | **Patch MCP** | Slave | **Changes of the source of the target board**: bugs, patches, and which changes are in a build. It has no process of its own | `git` |
 | Git MCP | Slave | A helper, only if needed: commit and push. It does not exist today: the command `git` does it, by the agent or the local LLM | `git` |
 | GitHub MCP, the official one of GitHub | The only Sub MCP that the agent uses directly, without the Main MCP: it needs no board | Issues, and pull requests if allowed | `github-mcp-server` |
-| Local LLM MCP | Slave | The only one with a **job queue** (FIFO or priority): one answer takes long, and there is one model. Its jobs and reports | `ollama` |
+| Local LLM MCP | Slave | The only Sub MCP with a **queue of its own** (FIFO or priority): one answer takes long, and there is one model. Its jobs and reports | `ollama` |
 <!-- --8<-- [end:mcp-servers] -->
 
 <!-- --8<-- [start:agents-connect] -->
@@ -348,7 +348,7 @@ flowchart LR
 - **A repeated test lets others go first between two runs**, then waits up to 10 minutes for its next turn. So a test that runs overnight does not block everybody. A pipeline keeps its board until its last run, because the board has its firmware.
 - An agent that calls `lock_device` does not wait: the call fails at once and says who uses the device, or who is next.
 - **Commands in a terminal come last**: behind all waiting agents and GitHub issues, and they stop when one of these needs their device.
-- There are no other priorities. Only the **local LLM** has a queue with priorities. The devices would get one only if it is needed.
+- There are no other priorities. The **local LLM** has a queue of its own, which can have priorities.
 <!-- --8<-- [end:scheduler] -->
 
 <!-- --8<-- [start:job-needs] -->
@@ -358,7 +358,7 @@ flowchart LR
 flowchart LR
     A["AI Agent"] & I["GitHub Issue"] --> L
     C["Command"] --> CLI["CLI MCP"] --> L
-    L["LIST OF THE JOB <br/> board, instruments, <br/> project, RUN_ID"]
+    L["LIST OF THE JOB <br/> RUN_ID, IDs, <br/> channels, project"]
     subgraph Main["MAIN MCP: status of all Sub MCPs, each with its RUN_ID"]
         Q{"Is all <br/> of it free?"}
         W@{ shape: das, label: "WAITING LINE <br/> keeps nothing" }
@@ -546,7 +546,7 @@ flowchart LR
 - The Pipeline Runner measures the time of every step and saves it in the report. The statistics are calculated from these reports, so they survive a restart of the server.
 - Only passed runs of the same work on the same device count, for example the same pipeline step on the same board, and only the latest ones, because the build time changes with the code. Failed runs count only for the success rate.
 - An estimate is a range from the usual time to the slow time, with the number of runs behind it. With fewer than 5 runs, the status shows only how long the run already lasts, and no guess.
-- The next job in the waiting line starts when the run before it ends, so its start is estimated in the same way.
+- **Each job in the waiting line has a predicted start.** The Main MCP knows the channels of all jobs, so it adds up the runs before it that need the same ones. Its latency is the time from the request to the start.
 - A run that takes longer than the slow time is shown as `longer than usual`. It ends only at the time limits of its steps.
 <!-- --8<-- [end:time-estimates] -->
 
@@ -620,7 +620,7 @@ db_result_00                            # DB Branch: only this server writes her
 GitHub adds these folders to the pages of the latest tag when it builds the site. See [DB Branches](https://jeonghunlee.github.io/AI-driven-Embedded-Development-Platform/tests/index.html#server-and-db-branch).
 
 <!-- --8<-- [start:sub-mcp-limits] -->
-- A Sub MCP does one job after another and answers at once, so agents need no queue for it. Only the Local LLM MCP has one, because an answer of the model takes long.
+- A Sub MCP does one job after another and answers at once, so it has no queue of its own. Who needs a channel in use waits in the queue of the Main MCP. Only the Local LLM MCP has its own, because an answer of the model takes long.
 - Sub MCPs never call each other directly. The watchdog only restarts the Main MCP.
 <!-- --8<-- [end:sub-mcp-limits] -->
 

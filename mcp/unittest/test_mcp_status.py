@@ -13,7 +13,7 @@ from main_mcp.channels import channels_of_work
 from main_mcp.config import load_local_llm_config, load_pipelines
 from main_mcp.locks import Waiting
 from main_mcp.main_mcp import Claim
-from main_mcp.mcp_status import McpStatus, RunTime, describe_waiting, items_of, read_mocks, read_mcp_status, run_time
+from main_mcp.mcp_status import McpStatus, RunTime, _channels_of_job, describe_waiting, items_of, read_mocks, read_mcp_status, run_time
 from pipeline_runner.results import TimeEstimate
 from sub_mcp.boards.devices import used_mcps
 from sub_mcp.equipment import usb
@@ -89,7 +89,7 @@ def test_times_of_a_repeated_run_and_of_who_waits(config, monkeypatch):
     assert run_time(claim).describe() == "running for 40 s, usually 1 min 40 s, about 1 min left"
     line = [Waiting("codex", "test x", now.timestamp() - 5, ["sim-1"]), Waiting("claude", "test y", now.timestamp(), ["sim-1"])]
     first, second = describe_waiting(line, [claim], {claim.resource: run_time(claim)})
-    assert first.endswith("waiting for 5 s, starts in about 1 min") and "starts" not in second
+    assert first.endswith("waiting for 5 s, starts in about 1 min, latency 1 min 5 s") and "starts" not in second  # nobody knows how long the first one takes
     claim.since = (now - timedelta(seconds=200)).isoformat()
     assert run_time(claim).describe() == "running for 3 min 20 s, usually 1 min 40 s, longer than usual"
 
@@ -150,8 +150,13 @@ def test_local_llm(config, tmp_path, monkeypatch):
     assert read_mcp_status()[-1].status == "error"
     loaded["a"] = 100
     assert read_mcp_status()[-1].status == "idle"
-    with ticket(load_local_llm_config(), "codex", "Summarize the log"):
-        assert read_mcp_status()[-1] == McpStatus("Local LLM MCP", "busy", ["codex: Summarize the log (running)"])
+    with ticket(load_local_llm_config(), "codex", "Summarize the log") as job:
+        assert read_mcp_status()[-1] == McpStatus("Local LLM MCP", "busy", [f"codex: Summarize the log, RUN_ID {job.record.id}, running"])
+        used, free = "IF-TA-UART-A-0403:6010-B", "IF-EQ-USB-scope-0403:6014"
+        claim = Claim("board-a", "1", 1, None, "codex", "PL-A", datetime.now().astimezone().isoformat(), "", run_id=job.record.id, equipments=[used])
+        waits = Waiting("codex", "PL-B", 0, ["scope"], run_id=job.record.id, hardware=[free])
+        assert _channels_of_job(job.record.id, [claim], [waits]) == f", uses {used}, waits for {free}"
+        assert _channels_of_job("another", [claim], [waits]) == ""
     assert read_mcp_status()[-1].status == "idle"
 
 

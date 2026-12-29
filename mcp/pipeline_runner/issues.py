@@ -48,6 +48,7 @@ from main_mcp.config import (
 )
 from main_mcp.job_errors import require_everything
 from main_mcp.locks import DeviceBusy, main_client, unregistered_user, when_free
+from main_mcp.queue_plan import describe_start, plan_job
 from main_mcp.main_mcp import Claim
 from main_mcp.mcp_status import RUNS, describe_seconds, run_time
 from main_mcp.process_name import program, show_command
@@ -216,6 +217,11 @@ def tell_waiting(config: IssuesConfig, number: int, wanted: set[str], reason: st
         old = _notice(number)
         since = old["since"] if old else datetime.now().astimezone().isoformat(timespec="seconds")
         lines = ["# Waiting: the server is busy with other work", "", "| Item | Value |", "|---|---|", *(f"| {name} | {value} |" for name, value in rows)]
+        if wanted and not begun and any("/" not in name for name in wanted):
+            job = plan_job(AGENT, f"issue #{number}", wanted, datetime.fromisoformat(since).timestamp())
+            public = [re.sub(r"RUN_ID (?!\d{8}-\d{6}-(?:PL|CI|CD|CT|DV)-)\S+", "another run", text) for text in job.waits_for if text.startswith("IF-") and "RUN_ID " in text]
+            lines += [f"| Channel in use | {text} |" for text in public]
+            lines += [f"| Place in the queue | {len(job.behind) + 1} |", f"| **Starts** | {describe_start(job)} |"]
         if begun:
             lines.append("| State | The run has begun, and waits before its next step |")
         lines += [f"| Waiting since | {_time(datetime.fromisoformat(since))} |", f"| Last look | {_time(datetime.now().astimezone())} |", ""]

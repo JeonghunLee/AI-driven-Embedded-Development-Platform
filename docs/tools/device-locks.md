@@ -15,7 +15,7 @@
     | A pipeline, an agent with `lock_device`, `lnxdev-cli use`, [VS Code Debugging](../vs-code-debugging.md), or a test with `hil` | `busy` | Nobody else |
     | Nobody, but a tool or a cable is missing | `error` | No job: a pipeline, a `CI_ID`, a `CD_ID`, or a test that needs it is [refused at once](main-mcp.md#errors-before-the-start), with the reason. An agent can still reserve it, to look for the mistake |
 
-    **So a correct status is what matters most**, see [Status and Waiting Line](main-mcp.md#status-and-waiting-line). There is no queue for the devices: it would be added [only if it is needed](queue-management.md#queue-only-if-needed).
+    **So a correct status is what matters most**, see [Status and Waiting Line](main-mcp.md#status-and-waiting-line). Who has to wait stands in the [queue of the Main MCP](queue-management.md#queue-of-the-main-mcp), one line for all devices. A single device has [no queue of its own](queue-management.md#which-mcp-has-a-queue).
 
     An agent reads the status to **plan** its work. It never decides by itself that a device is free: only the Main MCP does, when it looks and reserves in one step.
 
@@ -133,7 +133,7 @@ What a second job does while the first one runs:
 **Each UART, JTAG, and other connection is a [channel](sub-mcp.md#status-channel-and-phase) with a name of its own**, and the Main MCP counts them, real ones (`HIL`) and those of virtual boards (`MOCK`) apart. `lnxdev-cli status`:
 
 ```text
-Channels: UART 2 HIL (1 used), 3 MOCK; JTAG 1 HIL (1 used); USB 2 HIL
+Channels: 8 in all: 6 idle, 2 used. UART 2 HIL (1 used), 3 MOCK; JTAG 1 HIL (1 used); USB 2 HIL
 
 Sub MCPs:
   busy      Target Board MCP BD-ESP32 (same hardware as ft2232)
@@ -221,6 +221,22 @@ The stopped run does not count in the statistics.
 | `lnxdev-cli run` | It stops, as above |
 | `lnxdev-cli use` | **It is not stopped**, because nobody knows whether its program is just writing the flash. The agent is told who uses the device |
 | [VS Code Debugging](../vs-code-debugging.md) | **It is not stopped**, because a person looks at the board. The status says `debug in VS Code` |
+
+**A command that cannot start says exactly why**, from what the Main MCP knows. `lnxdev-cli run`:
+
+```text
+IN USE BY ANOTHER JOB: nothing more was started
+  In use   BD-ESP32
+  Used by  codex
+  For      PL-ESP32-Full
+  Since    2026-01-15 10:00:00
+  Channel  IF-TA-UART-ESP32-0403:6010-B, used by RUN_ID 20260115-100000-PL-ESP32-Full
+  Free     in about 6 min
+  To wait  add --wait 600, in seconds
+  See all  lnxdev-cli status
+```
+
+If a cable or a compiler is missing, it gives an [error before the start](main-mcp.md#errors-before-the-start) instead.
 
 `get_mcp_status` shows the running and the waiting commands as `CLI MCP`. It has no process of its own: the command itself does the work, so its output and ++ctrl+c++ stay in the terminal.
 

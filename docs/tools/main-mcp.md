@@ -72,9 +72,9 @@ What works today:
 | **[Status of all Sub MCPs](#the-main-mcp-knows-every-sub-mcp)** | Who uses them, who waits, what is missing, is the process alive, and which single job runs |
 | **[Everything a job needs](queue-management.md#everything-a-job-needs)** | Known before the start: the board, the instruments, and the project are given together, or not at all |
 | **[Errors before the start](#errors-before-the-start)** | A job whose cable or compiler is missing is refused at once, with the name of the missing channel or compiler |
-| **[Waiting line](queue-management.md#who-gets-a-device)** | Pipelines, tests, and the Sub Agent wait for a device in the order in which they came; the start of the next one is estimated |
+| **[Waiting line](queue-management.md#who-gets-a-device)** | Pipelines, tests, and the Sub Agent wait for a device in the order in which they came; the start of **each** one is [predicted](queue-management.md#how-the-start-is-predicted) |
 | [Time estimate](queue-management.md#time-estimates) | How long a run already lasts, and how long it still takes, from at least 5 earlier runs |
-| Local LLM | The only [queue for jobs](local-llm.md), `fifo` or `priority` |
+| Local LLM | A [queue of its own](local-llm.md#queue-and-reports) for the model, `fifo` or `priority` |
 | [One job for each project](device-locks.md#three-ways-in-one-lock) | Reserved like a board while it is built and flashed, for agents, commands, and GitHub issues alike |
 | **[Monitor MCP](monitor.md#monitor-mcp)** | Checks the Sub MCPs, tools, cables, and runs all the time |
 | **[Docker MCP](docker-mcp.md)** | Reports whether Docker runs, who builds in it, and the options when it stops |
@@ -84,13 +84,13 @@ What works today:
     | Term | Meaning |
     |---|---|
     | **Status** | Who uses a device now: `idle`, `used`, `busy`, or `error` |
-    | **Waiting line** | The jobs that wait until the status of a device is `idle` again |
-    | **Queue** | Jobs that all go to the same worker, one after another. Only the local LLM has one |
+    | **Waiting line** | The [queue of the Main MCP](queue-management.md#queue-of-the-main-mcp): one line for all jobs that wait for a channel, each with its `RUN_ID`, its IDs, its channels, and its predicted start |
+    | **Queue of the local LLM** | Texts for the model, one after another, see [Queue of the Local LLM](queue-management.md#queue-of-the-local-llm) |
 
-??? question "Why is there no queue for every Sub MCP?"
-    A single job, such as reading a register, takes a moment, so nobody has to stand in line for it. What takes long is a pipeline or a repeated test, and it does not wait for a Sub MCP but for a **board**. So the line is at the device. The local LLM is different: one answer can take a minute, and all agents share one model.
+??? question "Why is one queue enough for all Sub MCPs?"
+    A single job, such as reading a register, takes a moment, so nobody has to stand in line for it. What takes long is a pipeline or a repeated test, and it does not wait for a Sub MCP but for a **board**. So one line in the Main MCP is enough for all devices. The local LLM is different: one answer can take a minute, and all agents share one model.
 
-    A board gets a queue [only if it is needed](queue-management.md#queue-only-if-needed).
+    A board gets a queue of its own only if it is needed, see [Which MCP Has a Queue](queue-management.md#which-mcp-has-a-queue).
 
 #### Errors Before the Start
 
@@ -163,10 +163,10 @@ PL-ESP32-Full cannot start. IF-TA-UART-ESP32, IF-TA-JTAG-ESP32 missing: /dev/tty
     When a pipeline starts, **every Sub MCP that it uses becomes `used` or `busy`** and names the pipeline, the run, and the step, until the run ends. This includes the adapter that the board is connected through, because it is the same hardware. All others stay `idle`.
     A **test** does the same with `hil`: its board and instruments are `busy`. With `mock`, it uses no device: it is below `Mock tests`, with a simulated channel of its own.
 
-The first line is the **status** of the Sub MCP. Below it is who uses it, and for a board or an instrument one line for **each channel** with its **phase**: used, idle, missing, or new. The first line of all has the number of all channels:
+The first line is the **status** of the Sub MCP. Below it is who uses it, and for a board or an instrument one line for **each channel** with its **phase**: used, idle, missing, or new. The first line of all has the **number of all channels in each phase**; an agent gets it as the entry `Main MCP` of `get_mcp_status`:
 
 ```text
-Channels: CI 5 (1 used); UART 2 HIL (1 used), 3 MOCK; JTAG 1 HIL (1 used); USB 2 HIL; CD 4
+Channels: 17 in all: 13 idle, 4 used. CI 5 (1 used); UART 2 HIL (1 used), 3 MOCK; JTAG 1 HIL (1 used); USB 2 HIL; CD 4
 
 Sub MCPs:
   used      Build MCP

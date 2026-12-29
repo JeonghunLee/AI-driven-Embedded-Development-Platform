@@ -11,14 +11,21 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import pytest
 
 
+class Order(list):
+    def __init__(self):
+        super().__init__()
+        self.prompts = []
+
+
 @pytest.fixture
 def ollama(tmp_path, connect):
     """Configure a fake Ollama that takes a moment, and return the tasks in the order they arrive."""
-    order = []
+    order = Order()
 
     class Handler(BaseHTTPRequestHandler):
         def do_POST(self):
             prompt = json.loads(self.rfile.read(int(self.headers["Content-Length"])))["messages"][-1]["content"]
+            order.prompts.append(prompt)
             order.append(prompt.splitlines()[0].removeprefix("Task: "))
             time.sleep(0.8)
             data = json.dumps({"message": {"content": "the answer"}, "done_reason": "stop"}).encode()
@@ -125,6 +132,7 @@ def test_collect_logs_and_report(connect, ollama, tmp_path):
             assert results[0]["text"].count("/") == 1 and results[3]["text"] == "boot ok\n"
             assert "Not read" in results[1]["text"] and "leads out" in results[2]["text"]
             assert results[4]["text"] == "the answer"
+            assert "State of the server now" in ollama.prompts[-1] and "Channels: " in ollama.prompts[-1]  # the Local LLM MCP has asked the Main MCP
             report = (await codex.call_tool("get_local_llm_report", {"run_id": done["run_id"]})).content[0].text
             assert report.startswith("A. AI Agent: codex\nB. Date and Time: 20")
             assert "C. Request\n   1. Request: check the boot log and proc\n   1. Request Time: 20" in report

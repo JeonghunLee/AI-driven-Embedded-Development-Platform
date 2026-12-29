@@ -175,7 +175,14 @@ A server that is off cannot say so. So the workflow `issue_watch.yml` looks at t
 
 ### The Server Is Busy
 
-A request that cannot start gets a comment, so that nobody takes a busy server for one that does nothing:
+**An issue asks the Main MCP for its channels, like an agent.** The Main MCP knows exactly why it cannot start, so the issue gets one of two messages:
+
+| Reason | Message | Then |
+|---|---|---|
+| **A channel is in use** | **`Waiting`**: which channel, which `RUN_ID` has it, the place in the [queue](queue-management.md#queue-of-the-main-mcp), and the predicted start | It starts by itself |
+| **A channel or a compiler is missing** | **`Error`**: its name and the reason, with the label `test:error`, see [Errors Before the Start](main-mcp.md#errors-before-the-start) | Repair it, then add `test:start` again |
+
+The waiting message, so that nobody takes a busy server for one that does nothing:
 
 ```text
 Waiting: the server is busy with other work
@@ -184,6 +191,9 @@ Waiting for     BD-ESP32
 Used by         PL-ESP32-Full, run-003 of 10
 In use since    2026-01-15 10:00:00 (UTC+09:00)
 Time left       about 6 min, from earlier runs
+Channel in use  IF-TA-UART-ESP32-0403:6010-B, used by RUN_ID 20260115-100000-PL-ESP32-Full
+Place in queue  1
+Starts          in about 6 min, latency 16 min
 Waiting since   2026-01-15 10:02:10 (UTC+09:00)
 Last look       2026-01-15 10:12:08 (UTC+09:00)
 ```
@@ -196,6 +206,7 @@ Last look       2026-01-15 10:12:08 (UTC+09:00)
 | **In the middle of a run** | A run that has begun can wait too, for example for a project that only its script knows. The comment then says so, with the reason, and is changed every minute until the run goes on |
 | **Reason** | `Waiting for` and `Used by`. If another job gets the device meanwhile, the comment names the new one |
 | What it can wait for | A board, an instrument, a tool such as `ftrace`, the [source folder of a project](device-locks.md#what-is-reserved), an earlier request, or an AI agent that works on this issue |
+| **Starts** | The [predicted start](queue-management.md#how-the-start-is-predicted), and the latency from the first message to the start. The server looks every 10 minutes, so it can be up to 10 minutes later |
 | Time left | Only after 5 earlier runs that passed; else `not known` |
 | What is not public | What an AI agent or a person in a terminal does: the comment only says `an AI agent` or `a command on the server` |
 | Without internet | The request still waits and runs; only the comment is missing |

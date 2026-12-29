@@ -5,24 +5,32 @@ MCP tells it here, and the command stops: at once in a build or test, but only a
 of its own: the command itself does the work, so that its output and Ctrl+C stay in the terminal.
 """
 
+import contextlib
 import sys
 import time
+from collections.abc import Iterable
 
 from mcp.server.mcpserver.exceptions import ToolError
 
-from main_mcp.config import PipelineConfig
-from main_mcp.locks import DeviceBusy, main_client, this_is_a_command, when_free
+from main_mcp.config import PipelineConfig, load_config
+from main_mcp.locks import DeviceBusy, hardware_of, main_client, this_is_a_command, when_free
 from main_mcp.main_mcp import STOPS
+from main_mcp.queue_plan import describe_start, plan_job
 from sub_mcp.boards.devices import JOB_LOCK_SECONDS, lock_for, locks, resources_of
 
 
-def describe_busy(exc: DeviceBusy, waited: float = 0) -> str:
+def describe_busy(exc: DeviceBusy, waited: float = 0, needs: Iterable[str] = ()) -> str:
     """Return what a person in a terminal has to see: that something is in use, by whom, for what, and what to do."""
     title = "IN USE BY ANOTHER JOB" + (f", also after {waited:g} s" if waited else "") + ": nothing more was started"
     if sys.stderr.isatty():
         title = f"\033[1;31m{title}\033[0m"
     rows = [("In use", exc.device), ("Used by", exc.user), ("For", exc.purpose), ("Since", exc.since)]
     rows = [row for row in rows if row[1]] if exc.device else [("Reason", str(exc))]
+    with contextlib.suppress(ToolError):  # the reason is more important than the time
+        if needs := set(needs) or ({exc.device, *hardware_of(exc.device)} if exc.device in load_config().devices else set()):
+            job = plan_job("terminal", "command", needs, command=True)
+            rows += [("Channel", text) for text in job.waits_for if text.startswith("IF-")]
+            rows += [("Before", text) for text in job.behind] + [("Free", describe_start(job).partition(", latency")[0])]
     rows += [("To wait", "add --wait 600, in seconds")] if not waited else []
     return "\n".join([title, *(f"  {name:<8} {value}" for name, value in [*rows, ("See all", "lnxdev-cli status")])])
 

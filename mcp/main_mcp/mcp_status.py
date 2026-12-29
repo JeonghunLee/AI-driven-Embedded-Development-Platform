@@ -16,19 +16,21 @@ from mcp.server.mcpserver.exceptions import ToolError
 from main_mcp.config import DeviceEntry, config_path, dockerfiles, has_local_llm, is_board, load_config, load_local_llm_config, load_pipelines, load_result_dir
 from main_mcp.locks import Waiting, main_client, unregistered_user
 from main_mcp.main_mcp import Claim
+from main_mcp.queue_plan import QueuedJob, plan_queue
 from main_mcp.request_queue import SILENT_SECONDS
 from main_mcp.sub_mcp import PARALLEL_JOBS
 from pipeline_runner.results import TimeEstimate, estimate_end
 from sub_mcp.boards.qemu import find_qemu
 from sub_mcp.debug.esp32 import find_tool
 from sub_mcp.debug.openocd import openocd_command
-from main_mcp.channels import MISSING, MOCK, NOT_IN_SETTINGS, Channel, channels_of_work, describe_capacity, channel_of_mock, all_channels
+from main_mcp.channels import MISSING, MOCK, NOT_IN_SETTINGS, Channel, channels_of_work, describe_capacity, channel_of_mock, all_channels, count_channels
 from sub_mcp.equipment.port_users import describe_usb
 from sub_mcp.equipment.usb import adapter_of, digilent_error, read_channels, usb_error
 from sub_mcp.local_llm.local_llm import list_models, loaded_models
 from sub_mcp.local_llm.work_queue import Queue
 from sub_mcp.profiling.profiler import find_perf
 
+MAIN = "Main MCP"  # it has the number of all channels of the others
 BUILD = "Build MCP"
 PROFILING = "Profiling MCP"
 DEBUG = "Debug MCP"
@@ -39,6 +41,7 @@ LOCAL_LLM = "Local LLM MCP"
 MONITOR = "Monitor MCP"
 MOST_EVENTS = 3  # of each MCP in the status
 EVENT_HOURS = 24
+MOST_LINES = 30  # of the state that the local LLM gets: its context is small
 SINGLE_BUILD = "build"  # the purpose of a job of build_project
 PROJECT = "Project"  # the source that is built and flashed; no Sub MCP, but reserved in the same way
 RUNS = ("pipeline", "test", "CI", "CD")  # the kinds of runs, which register themselves
@@ -61,6 +64,7 @@ class McpStatus:
     channels: list[Channel] = field(default_factory=list)  # its UART and JTAG, each with its ID; HIL is real, MOCK is virtual
     capacity: str = ""  # how many there are at most, and how many are free: of an FTDI chip, and for tests with "mock"
     containers: str = ""  # only of the Docker MCP: how many run now, for builds and for others
+    queue: list[QueuedJob] = field(default_factory=list)  # only of the Main MCP: all waiting jobs with their channels, and when they start
     events: list[str] = field(default_factory=list)  # what the Monitor MCP has noticed in the last 24 hours, the latest one last
 
 
@@ -137,23 +141,16 @@ def run_time(claim: Claim) -> RunTime:
     return RunTime(running, estimate, left, round(left + more * estimate.usual_seconds))
 
 
-def describe_waiting(line: list[Waiting], claims: list[Claim], times: dict[str, RunTime]) -> list[str]:
-    """Return the waiting jobs of a device. For the next one, tell when the device is probably free."""
+def describe_waiting(line: list[Waiting], claims: list[Claim], times: dict[str, RunTime], whole: list[Waiting] | None = None) -> list[str]:
+    """Return the waiting jobs of a device, and when each one probably starts. whole is the line of all devices: a job before it can need something else, too."""
+    whole = line if whole is None else whole
+    plan = {id(waiter): job for waiter, job in zip(whole, plan_queue(whole, claims, times))} if line else {}
     texts = []
-    for number, waiter in enumerate(line):
-        text = f"{waiter.describe()}, waiting for {describe_seconds(datetime.now().timestamp() - waiter.since)}"
-        entries = load_config().devices
-        wanted = {name for resource in waiter.resources for name in (resource, *(entries[resource].equipments if resource in entries else []))}
-        builders = {claim.client for claim in claims if claim.resource in wanted and claim.resource.startswith("project/")}
-        left = []
-        for claim in claims:
-            if claim.client in builders and times[claim.resource].estimate:
-                left.append(times[claim.resource].left_seconds)  # at the latest: a project is free before the tests, if CI keeps the build
-            taken, board = times[claim.resource], claim.purpose in entries and {claim.purpose, *entries[claim.purpose].equipments} & wanted
-            if taken.estimate and (claim.resource in wanted or board):
-                left.append(taken.all_left_seconds if board else taken.left_seconds)  # a repeated run keeps its board
-        if number == 0 and left:
-            text += f", starts in about {describe_seconds(max(left))}"
+    for waiter in line:
+        job = plan[id(waiter)]
+        text = f"{waiter.describe()}, waiting for {describe_seconds(job.waited_seconds)}"
+        if job.starts_in_seconds is not None:
+            text += f", starts in about {describe_seconds(job.starts_in_seconds)}, latency {describe_seconds(job.latency_seconds)}"
         texts.append(text)
     return texts
 
@@ -167,7 +164,7 @@ def read_projects(claims: list[Claim], waiting: list[Waiting], times: dict[str, 
     result = []
     for name in sorted(set(names)):
         holder = next((claim for claim in claims if claim.resource == name), None)
-        line = describe_waiting([waiter for waiter in waiting if name in waiter.resources], claims, times)
+        line = describe_waiting([waiter for waiter in waiting if name in waiter.resources], claims, times, waiting)
         used_by = [f"{holder.agent}: {holder.purpose}{describe_run(holder)}, {times[name].describe()}"] if holder else []
         result.append(McpStatus(f"{PROJECT} {describe_project(name)}", "busy" if holder else "idle", used_by, waiting=line))
     return result
@@ -180,7 +177,7 @@ def read_commands(claims: list[Claim], waiting: list[Waiting], times: dict[str, 
         if claim.command and (claim.client not in jobs or claim.resource.partition("/")[0] in RUNS):
             jobs[claim.client] = claim  # its run says more than its board
     used_by = [f"{claim.resource}{describe_run(claim)}" + f", {times[claim.resource].describe()}" for claim in jobs.values()]
-    line = describe_waiting([waiter for waiter in waiting if waiter.command], claims, times)
+    line = describe_waiting([waiter for waiter in waiting if waiter.command], claims, times, waiting)
     return McpStatus(CLI, "used" if jobs else "idle", used_by, waiting=line)  # any number of commands: each one waits for its own device
 
 
@@ -317,6 +314,27 @@ def local_llm_missing() -> str:
     return _local_llm_error() if has_local_llm() else ""
 
 
+def _channels_of_job(run_id: str, claims: list[Claim], waiting: list[Waiting]) -> str:
+    """The Local LLM MCP asks the Main MCP for the channels of its work, like every agent. Which ones has it, or which ones does it wait for?"""
+    used = {name for claim in claims if claim.run_id == run_id for name in claim.hardware() if name.startswith("IF-")}
+    wanted = {name for waiter in waiting if waiter.run_id == run_id for name in waiter.hardware if name.startswith("IF-")}
+    return (f", uses {', '.join(sorted(used))}" if used else "") + (f", waits for {', '.join(sorted(wanted))}" if wanted else "")
+
+
+def describe_server() -> str:
+    """Return the state for the local LLM, in few lines: how many channels in which phase, and everything that is not idle."""
+    main, *entries = read_mcp_status()
+    lines = [f"Channels: {main.capacity}"]
+    for entry in entries:
+        if entry.status != "idle" and entry.name != LOCAL_LLM:
+            lines.append(f"{entry.name}: {entry.status}" + (f", {entry.error}" if entry.error else ""))
+        for one in entry.channels:
+            if one.phase != "idle":
+                run = next(iter(re.findall(r"RUN_ID ([^\s,]+)", " ".join(one.used_by))), "")
+                lines.append(f"- {one.id}: {one.phase}" + (f" by RUN_ID {run}" if run and one.phase == "used" else ""))
+    return "\n".join(lines[:MOST_LINES])
+
+
 def _local_llm_error() -> str:
     try:
         config = load_local_llm_config()
@@ -399,7 +417,7 @@ def read_mcp_status() -> list[McpStatus]:
         same = {mcp, *(device_mcp(name, entries[name]) for name in shared.get(devices.get(mcp), []) if name in entries)}
         runs = [claim for claim in claims if same & set(claim.mcps)]
         own = {devices.get(mcp), *shared.get(devices.get(mcp), [])}
-        line = describe_waiting([waiter for waiter in waiting if own & set(waiter.resources)], claims, times)
+        line = describe_waiting([waiter for waiter in waiting if own & set(waiter.resources)], claims, times, waiting)
         if runs:
             used_by = [f"{run.resource}{describe_run(run)}" + f", {times[run.resource].describe()}"
                        + (f", stalled: {stalled[run.resource]}" if run.resource in stalled else "") for run in runs]  # fmt: skip
@@ -441,7 +459,7 @@ def read_mcp_status() -> list[McpStatus]:
     result.append(read_commands(claims, waiting, times))
     if has_local_llm():
         jobs = [job for job in Queue().records(100) if job.status in ("waiting", "running")]
-        users = [f"{job.who}: {job.what[:200]} ({job.status})" for job in jobs]
+        users = [f"{job.who}: {job.what[:200]}, RUN_ID {job.id}, {job.status}{_channels_of_job(job.id, claims, waiting)}" for job in jobs]
         error = _local_llm_error()
         result.append(_with_process(McpStatus(LOCAL_LLM, "busy" if jobs else "error" if error else "idle", users, error), states.get(LOCAL_LLM, [])))
     if monitor["state"] != "not started":
@@ -458,4 +476,5 @@ def read_mcp_status() -> list[McpStatus]:
                 entry.events = [*entry.events, f"{when:%Y-%m-%d %H:%M:%S} {event['text']}"][-MOST_EVENTS:]
             elif result[-1].name == MONITOR:  # of a run or of the settings
                 result[-1].events = [*result[-1].events, f"{when:%Y-%m-%d %H:%M:%S} {name}: {event['text']}"][-MOST_EVENTS:]
-    return result
+    known = [one for entry in result for one in entry.channels]
+    return [McpStatus(MAIN, "used" if claims else "idle", [], capacity=count_channels(known), process="running", queue=plan_queue(waiting, claims, times)), *result]

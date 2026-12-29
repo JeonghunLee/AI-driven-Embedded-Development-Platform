@@ -446,7 +446,7 @@ flowchart LR
 
 #### Queue
 
-All AI agents share one queue. Its order is the setting [`queue`](#settings).
+This queue is only for the model. Boards and other channels have the [queue of the Main MCP](queue-management.md#queue-of-the-main-mcp). All AI agents share it, and its order is the setting [`queue`](#settings).
 
 | Queue | What happens |
 |---|---|
