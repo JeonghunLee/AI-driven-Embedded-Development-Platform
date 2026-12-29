@@ -722,6 +722,8 @@ The report says in words what was found. To look at everything yourself, open th
 !!! note "What was checked"
     On 2026-12-29 `perf`, `uftrace`, `callgrind`, and `systemd-analyze` wrote these files on Server-JH. The windows of VaporView, speedscope, Perfetto, KCachegrind, KernelShark, Trace Compass, and Nsight were not opened.
 
+More extensions, sorted by tool, are in [More Extensions for the Tools](vscode-debug.md#more-extensions-for-the-tools).
+
 !!! warning "Do not open the serial port in VS Code"
     An extension such as Serial Monitor opens the port without asking the Main MCP. Another job could then lose data. Use [`lnxdev-cli use`](tools/device-locks.md) for it.
 

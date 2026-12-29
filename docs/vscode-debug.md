@@ -60,6 +60,55 @@ VS Code needs an **extension** for each language and kind of debugging. The inst
 !!! warning "On the server means in its window"
     An extension that is installed only on your PC does not work in the window of the server. There, its button says **Install in SSH: dev-server**.
 
+### More Extensions for the Tools
+
+<br/>
+
+None of these is necessary, and the installation does not offer them. Install only what you use, **in the window of the server**. All were found in the Marketplace on 2026-12-29, and all are free. They were **not tried** with this server.
+
+| Tool of the [checklist](mcp-server.md#the-checklist) | Extension | ID | What it adds |
+|---|---|---|---|
+| **`gdb-multiarch`, `openocd`** | **Peripheral Viewer** | `mcu-debug.peripheral-viewer` | The registers of the peripherals by their names, from the `.svd` file of the processor |
+|  | **MemoryView** | `mcu-debug.memory-view` | The memory of the board while it is stopped |
+|  | **RTOS Views** | `mcu-debug.rtos-views` | The tasks of FreeRTOS and others |
+| `arm-none-eabi-as` | Arm Assembly | `dan-c-underwood.arm` | Colors in `.s` files, such as `hello.s` |
+| `gcc`, `make`, `cmake` | clangd | `llvm-vs-code-extensions.vscode-clangd` | Finds mistakes in C while you write. Switch off IntelliSense of C/C++ then |
+|  | CMake Tools, Makefile Tools | `ms-vscode.cmake-tools`, `ms-vscode.makefile-tools` | Targets of the project in a list |
+|  | GNU Linker Map files | `trond-snekvik.gnu-mapfiles` | Colors and links in `.map` files |
+| `iverilog`, `cocotb` | Verilog-HDL/SystemVerilog | `mshr-h.VerilogHDL` | Colors, and mistakes in Verilog |
+| **`gtkwave`** | **VaporView** | `lramseyer.vaporview` | Waveforms: `.vcd`, `.fst`, `.ghw` |
+|  | surfer | `surfer-project.surfer` | The same, another program |
+| `ngspice`, `Xyce` | SPICE | `xuanli.spice` | Colors and links in netlists |
+| **`git`** | **GitLens** | `eamodio.gitlens` | Who has changed a line, and when. A part of it costs money |
+| `gh` | GitHub Actions | `GitHub.vscode-github-actions` | The runs of the CI. For a folder on a server, its page says that it is not supported: use it in the window of your PC |
+| `nsys`, `ncu` | Nsight Visual Studio Code Edition | `nvidia.nsight-vscode-edition` | Stops a CUDA program at a line. It does not measure |
+| Results | Rainbow CSV | `mechatroner.rainbow-csv` | `.csv` files of the instruments |
+|  | Hex Editor | `ms-vscode.hexeditor` | `.bin` files of a firmware |
+|  | SVG | `jock.svg` | `.svg` pictures of the tests |
+|  | vscode-pdf | `tomoki1207.pdf` | `.pdf` files, such as a circuit or a data sheet |
+
+!!! warning "Few people use these: look at them before you install one"
+    An extension runs with **your rights on the server**. The number is that of its installations on 2026-12-29.
+
+    | Tool | Extension | ID | Installations |
+    |---|---|---|---|
+    | `tcpdump`, `tshark` | vsc-webshark | `mbehr1.vsc-webshark` | 38,000 |
+    | `uftrace` | Perfetto Trace | `drain99.perfetto-trace` | 6,900 |
+    | `perf` | Speedscope in VSCode | `sransara.speedscope-in-vscode` | 4,600 |
+    | `lttng` | Trace Viewer for VSCode | `eclipse-cdt.vscode-trace-extension` | 3,300 |
+    | `kicad-cli` | KiCad Viewer | `LukasLang.kicad-viewer` | 1,000 |
+
+    The programs in [See It as a Graph](mcp-server.md#see-it-as-a-graph) open the same files without an extension.
+
+!!! danger "These take a board without asking the Main MCP"
+    They open the serial port or the debug probe themselves. An AI agent or a GitHub issue can then flash the board meanwhile, and both fail.
+
+    | Extension | ID | Use instead |
+    |---|---|---|
+    | Serial Monitor | `ms-vscode.vscode-serial-monitor` | [`lnxdev-cli use`](tools/device-locks.md#use-from-a-terminal), or the UART log in `result/` |
+    | ESP-IDF, its buttons for flash, monitor, and debug | `espressif.esp-idf-extension` | `CI-ESP32-001` and `CD-ESP32-001`, then `Board: BD-ESP32` |
+    | Cortex-Debug | `marus25.cortex-debug` | The entries in [The Menu](#the-menu): they reserve the board |
+
 ## The Menu
 
 <br/>
