@@ -1,0 +1,68 @@
+{
+  "run_id": "20261230-055639-CT-JTAG-all",
+  "server": "Server-JH",
+  "test_id": "CT-JTAG-002",
+  "status": "PASS",
+  "mode": "hil",
+  "seconds": 0.605,
+  "category": "debug",
+  "fixture_id": "",
+  "ended": "2026-12-30T06:18:51+09:00",
+  "interfaces": [
+    "USB-JTAG"
+  ],
+  "equipments": [],
+  "tools": [],
+  "metrics": {
+    "stops": 5,
+    "slowest_stop_ms": 133.2
+  },
+  "statistics": {},
+  "sub_tests": [
+    {
+      "name": "Stop 1",
+      "status": "PASS"
+    },
+    {
+      "name": "Continue 1",
+      "status": "PASS"
+    },
+    {
+      "name": "Stop 2",
+      "status": "PASS"
+    },
+    {
+      "name": "Continue 2",
+      "status": "PASS"
+    },
+    {
+      "name": "Stop 3",
+      "status": "PASS"
+    },
+    {
+      "name": "Continue 3",
+      "status": "PASS"
+    },
+    {
+      "name": "Stop 4",
+      "status": "PASS"
+    },
+    {
+      "name": "Continue 4",
+      "status": "PASS"
+    },
+    {
+      "name": "Stop 5",
+      "status": "PASS"
+    },
+    {
+      "name": "Continue 5",
+      "status": "PASS"
+    },
+    {
+      "name": "The processor stops in its code",
+      "status": "PASS"
+    }
+  ],
+  "log": "run-010-test-CT-JTAG-002.log"
+}
