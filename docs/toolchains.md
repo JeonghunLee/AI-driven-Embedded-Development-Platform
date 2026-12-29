@@ -110,5 +110,52 @@ step build make CROSS_COMPILE=arm-none-linux-gnueabihf-
 !!! warning "Not into the repository"
     Toolchains are large and have their own licenses. They stay on the server, in `target_tools`.
 
+## Build in Docker
+
+<br/>
+
+!!! warning "Planned"
+    Nothing of this section exists yet. Today every build uses the compilers of the server, as above.
+
+**A project can bring its whole build environment as a Dockerfile.** The files are in `~/workspace/target_dockers/`, one folder for each project, with the same name as in `target_projects/`. Only the build goes into the container; the board stays with the server:
+
+```mermaid
+flowchart LR
+    HUB[("Docker Hub <br/> images")] <--> BUILD["DOCKER <br/> build, simulation"]
+    BUILD --> FW["Firmware"]
+    FW --> HW["Server itself <br/> flash, JTAG, UART, <br/> instruments"]
+    HW --> BOARD["Target board"]
+
+    classDef entry fill:#1c7ed633,stroke:#1c7ed6,stroke-width:2px
+    classDef result fill:#2f9e4433,stroke:#2f9e44,stroke-width:2px
+    classDef focus fill:#f08c0033,stroke:#f08c00,stroke-width:4px,font-weight:bold
+    classDef target fill:#e6498033,stroke:#e64980,stroke-width:2px
+    class HUB entry
+    class BUILD focus
+    class FW,HW result
+    class BOARD target
+```
+
+```text
+~/workspace/target_dockers/
+├── SKILL.md               # skill for AI agents: how to make a Dockerfile here
+├── esp32/
+│   └── Dockerfile         # for target_projects/esp32, for example FROM espressif/idf:<version>
+└── <PROJECT>/
+    └── Dockerfile
+```
+
+| Question | Answer |
+|---|---|
+| When is it used? | When the folder of the project has a `Dockerfile`. Without it, the project is built as today, with `target_tools/<PROJECT>.toml` |
+| Where does the image come from? | From [Docker Hub](https://hub.docker.com/), when it has one for exactly this `Dockerfile`. Otherwise the server makes it |
+| Who puts it on Docker Hub? | One server or GitHub Actions, after a build with it has passed. Then every other server only downloads it |
+| What is its name? | `<account>/lnxdev-<PROJECT>:<version>`. A version is never changed: a new `Dockerfile` gets the next one, so an old build can be repeated |
+| What must not be there? | Your source, passwords, keys, and SDKs whose license does not allow it: a public image can be downloaded by everybody |
+| What does the container see? | Only the folder of the project. No board, no instrument, and no settings of the server |
+| Why not the board as well? | A USB device that is reset or connected again gets lost in a container, and the Main MCP must give each board to only one job |
+| Is it in Git? | Yes: a `Dockerfile` is small, unlike a compiler in `target_tools/`. It never contains passwords or keys |
+| Docker or Podman? | One that works without `sudo`: who may use the normal Docker has all rights on the server |
+
 !!! success "Next"
     Choose where the firmware runs: [Target Boards](target-boards.md), [Virtual Board (QEMU)](tools/virtual-board.md), or [ESP32 (ESP-IDF)](tools/esp32.md).
