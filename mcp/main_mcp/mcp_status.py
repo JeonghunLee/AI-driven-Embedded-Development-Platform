@@ -99,6 +99,11 @@ def describe_seconds(seconds: float) -> str:
     return f"{seconds // 3600} h" + (f" {seconds % 3600 // 60} min" if seconds % 3600 >= 60 else "")
 
 
+def describe_run(claim: Claim) -> str:
+    """Return the RUN_ID and the step of a run, to put behind its name."""
+    return "".join(f", {text}" for text in (claim.run_id and f"RUN_ID {claim.run_id}", claim.progress) if text)
+
+
 def run_time(claim: Claim) -> RunTime:
     since = datetime.fromisoformat(claim.since)
     running, estimate = max(0, round((datetime.now(since.tzinfo) - since).total_seconds())), run_estimate(claim)
@@ -141,7 +146,7 @@ def read_projects(claims: list[Claim], waiting: list[Waiting], times: dict[str, 
     for name in sorted(set(names)):
         holder = next((claim for claim in claims if claim.resource == name), None)
         line = describe_waiting([waiter for waiter in waiting if name in waiter.resources], claims, times)
-        used_by = [f"{holder.agent}: {holder.purpose}, {times[name].describe()}"] if holder else []
+        used_by = [f"{holder.agent}: {holder.purpose}{describe_run(holder)}, {times[name].describe()}"] if holder else []
         status = "idle" if not holder else "pipeline" if holder.agent in RUNS else "busy"
         result.append(McpStatus(f"{PROJECT} {describe_project(name)}", status, used_by, waiting=line))
     return result
@@ -153,7 +158,7 @@ def read_commands(claims: list[Claim], waiting: list[Waiting], times: dict[str, 
     for claim in claims:
         if claim.command and (claim.client not in jobs or claim.resource.partition("/")[0] in RUNS):
             jobs[claim.client] = claim  # its run says more than its board
-    used_by = [f"{claim.resource}" + (f", {claim.progress}" if claim.progress else "") + f", {times[claim.resource].describe()}" for claim in jobs.values()]
+    used_by = [f"{claim.resource}{describe_run(claim)}" + f", {times[claim.resource].describe()}" for claim in jobs.values()]
     line = describe_waiting([waiter for waiter in waiting if waiter.command], claims, times)
     return McpStatus(CLI, "busy" if jobs else "idle", used_by, waiting=line)
 
@@ -311,13 +316,13 @@ def read_mcp_status() -> list[McpStatus]:
         own = {devices.get(mcp), *shared.get(devices.get(mcp), [])}
         line = describe_waiting([waiter for waiter in waiting if own & set(waiter.resources)], claims, times)
         if runs:
-            used_by = [f"{run.resource}" + (f", {run.progress}" if run.progress else "") + f", {times[run.resource].describe()}"
+            used_by = [f"{run.resource}{describe_run(run)}" + f", {times[run.resource].describe()}"
                        + (f", stalled: {stalled[run.resource]}" if run.resource in stalled else "") for run in runs]  # fmt: skip
             in_pipeline = any(run.resource.startswith("pipeline/") and run.purpose != SINGLE_BUILD for run in runs)
             entry = McpStatus(mcp, "pipeline" if in_pipeline else "busy", used_by, errors.get(mcp, ""), shared.get(devices.get(mcp), []), line, jobs=guests.get(mcp, []))
             result.append(_with_process(entry, states.get(mcp, [])))
             continue
-        holders = [f"{claim.agent}: {claim.purpose}, {times[claim.resource].describe()}" for claim in claims if devices.get(mcp) in claim.hardware()]
+        holders = [f"{claim.agent}: {claim.purpose}{describe_run(claim)}, {times[claim.resource].describe()}" for claim in claims if devices.get(mcp) in claim.hardware()]
         if mcp == PROFILING and (jobs := answer["areas"].get("profiling")):
             holders = [f"{jobs} single job{'s' if jobs > 1 else ''}"]
         holders += guests.get(mcp, [])

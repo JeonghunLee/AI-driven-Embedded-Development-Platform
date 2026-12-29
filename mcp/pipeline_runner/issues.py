@@ -75,6 +75,7 @@ LOCK_SECONDS = 3600
 RESULT_OF = {"pipeline": "Pipeline Result", "CI": "CI/CD Result", "CD": "CI/CD Result"}  # the title of the answer
 LOOK_SECONDS, TELL_AGAIN_SECONDS = 5, 60  # whether a run that has begun waits, and how often its comment is changed
 ANSWERS_AT_ONCE = 8  # issues whose runs have ended, and which wait for their result page
+START_SECONDS = 5  # for everything that a request needs; then the next request comes first, and this one waits for the next start
 WAIT_SECONDS = 600  # for a device that is in use; then the issue waits for the next start
 INTERRUPTED = """# Error: the runs were interrupted
 
@@ -678,7 +679,7 @@ def _run(config: IssuesConfig, number: int, labels: set[str], received: datetime
 
     if pipeline.device:
         try:
-            lock_for(pipeline.device, AGENT, f"issue #{number}", LOCK_SECONDS)
+            when_free(lambda: lock_for(pipeline.device, AGENT, f"issue #{number}", LOCK_SECONDS), START_SECONDS, lambda _: None, needs=resources_of(pipeline))
         except ToolError as exc:
             if isinstance(exc, DeviceBusy):
                 tell_waiting(config, number, resources_of(pipeline))

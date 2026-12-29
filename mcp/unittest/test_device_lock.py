@@ -231,3 +231,83 @@ def test_a_job_gets_its_lock_back(tmp_path, monkeypatch):
     assert locks.held_by_agent("board-a") and not released
     locks.release("board-a")
     assert released == ["board-a"]
+
+
+def registry_with(tmp_path):
+    from datetime import UTC, datetime
+
+    from main_mcp.main_mcp import Registry
+
+    registry, now = Registry(tmp_path), datetime.now(UTC).isoformat()
+    (tmp_path / "main_mcp").mkdir(exist_ok=True)
+
+    def claim(resource, job="", beside="", client="agent-a", place=None):
+        equipments = ["probe"] if resource == "board-x" else []
+        entry = {"resource": resource, "agent": client, "purpose": job or "debug", "since": now, "expires_at": now, "equipments": equipments, "job": job, "beside": beside}
+        return registry.claim(client, os.getpid(), entry, place)
+
+    return registry, claim
+
+
+@pytest.mark.parametrize("first, second", [("probe", "board-x"), ("board-x", "probe")])
+def test_two_jobs_of_one_connection_do_not_share_hardware(tmp_path, first, second):
+    """An agent hands over two jobs: a pipeline of a board, and a test with the instrument that is part of this board."""
+    registry, claim = registry_with(tmp_path)
+    assert claim(first, "test")["ok"]
+    assert claim(second, "pipeline")["holder"]["purpose"] == "test"
+    assert not claim(second)["ok"]  # the agent itself
+    assert not claim(second, client="agent-b")["ok"]
+    assert claim("board-y", "pipeline")["ok"]  # other hardware
+    assert claim(first, "test")["ok"]  # longer
+    registry.release("agent-a", first)
+    assert claim(second, "pipeline")["ok"]
+
+
+def test_a_run_uses_the_instrument_of_its_own_board(tmp_path):
+    registry, claim = registry_with(tmp_path)
+    assert claim("board-x", "pipeline")["ok"]
+    assert claim("probe", "run", beside="board-x")["ok"]
+    assert claim("board-x", "pipeline")["ok"]
+    registry.release("agent-a", "probe")
+    registry.release("agent-a", "board-x")
+    assert claim("board-x")["ok"]  # the agent has locked the board itself, and starts a test there
+    assert claim("probe", "test")["ok"]
+    assert claim("board-x")["ok"]  # it extends its lock during the test
+
+
+def test_a_job_gets_everything_at_once(tmp_path):
+    """The Main MCP knows what a job needs: it does not get the board while its project is still in use."""
+    registry, claim = registry_with(tmp_path)
+    place = {"place": "p1", "since": 1.0, "needs": ["board-y", "project/x"]}
+    for client, job in (("agent-b", "build"), ("agent-a", "build")):  # also another job of the same agent
+        assert claim("project/x", job, client=client)["ok"]
+        assert claim("board-y", "pipeline", place=place)["holder"]["resource"] == "project/x"
+        assert claim("board-y", "short", client="agent-c")["ok"]  # the board is not kept for a job that cannot start
+        registry.release("agent-c", "board-y")
+        registry.release(client, "project/x")
+        assert claim("board-y", "pipeline", place=place)["ok"]
+        registry.release("agent-a", "board-y")
+        registry.leave("agent-a", "p1")
+
+
+def test_everybody_sees_the_run_id(tmp_path):
+    registry, claim = registry_with(tmp_path)
+    assert claim("board-y", "run")["ok"]
+    registry.tag("agent-a", ["board-y"], "20260115-100000-PL-X")
+    assert claim("project/x", "run")["ok"]  # what the same run takes later
+    assert {entry["run_id"] for entry in registry.status()["claims"]} == {"20260115-100000-PL-X"}
+    assert claim("board-y", client="agent-b")["holder"]["run_id"] == "20260115-100000-PL-X"
+    registry.tag("agent-b", ["board-y"], "of somebody else")
+    assert claim("board-y", client="agent-b")["holder"]["run_id"] == "20260115-100000-PL-X"
+
+
+def test_an_agent_from_before_an_update_gets_what_it_knows(tmp_path):
+    from main_mcp.locks import KNOWS
+    from main_mcp.main_mcp import for_client
+
+    registry, claim = registry_with(tmp_path)
+    claim("board-y", "run")
+    status, refused = registry.status(), claim("board-y", client="agent-b")
+    assert for_client(status, set(KNOWS)) == status
+    [old] = for_client(status, None)["claims"]
+    assert old["resource"] == "board-y" and not {"job", "beside", "run_id"} & {*old, *for_client(refused, None)["holder"]}

@@ -38,6 +38,20 @@ flowchart LR
 
 [How a command makes room](device-locks.md#commands-come-last)
 
+#### Everything a Job Needs
+
+<br/>
+
+--8<-- "README.md:job-needs"
+
+!!! info "How to read the picture"
+    | In the picture | Meaning |
+    |---|---|
+    | **List of the job** | Made from the settings of the pipeline or test. A project that only a script knows is reserved later, before its build |
+    | **Is all of it free?** | Looking and giving are one step, so nobody comes in between |
+    | **Keeps nothing** | A job in the line holds no board. If only a part is free, others can use this part meanwhile |
+    | **Which RUN_ID** | The answer names the run that is in the way. Its logs are in the folder with this name |
+
 ## Queue Only If Needed
 
 <br/>

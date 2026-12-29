@@ -14,7 +14,7 @@ import time
 import uuid
 from collections import Counter
 from collections.abc import Callable, Iterator
-from contextlib import contextmanager
+from contextlib import contextmanager, suppress
 from dataclasses import asdict, replace
 from datetime import datetime
 from pathlib import Path
@@ -151,6 +151,8 @@ def check_project(directory: Path) -> None:
 
 
 def connected_uart(device: str) -> Uart:
+    if device not in ports and find_device(device).serial:
+        _open_port(device)  # a test had the port, and it could not be opened again after it
     return ports[device] if device in ports else running_board(device).uart
 
 
@@ -928,6 +930,9 @@ class PipelineActions:
                 del self._runs[run]
             for name in taken:
                 locks.release_job(name, job)
+            if config.device and locks.held_by_agent(config.device):
+                with suppress(ToolError):
+                    main_client().tag([config.device], "")  # the agent keeps the board, but this run has ended
 
         try:
             self._register(config, job)
@@ -938,12 +943,16 @@ class PipelineActions:
             for name in self._instruments(config):
                 find_device(name)
                 if not locks.held_by_agent(name):  # the agent that started the run keeps its own lock
-                    locks.acquire(name, config.kind, config.variables.get("TEST_ID", config.name) if config.kind == "test" else config.name, JOB_LOCK_SECONDS, job)
+                    locks.acquire(name, config.kind, config.variables.get("TEST_ID", config.name) if config.kind == "test" else config.name, JOB_LOCK_SECONDS, job, beside=config.device)
                     taken.append(name)
         except ToolError:
             release()
             raise
         return release
+
+    def started(self, config: PipelineConfig, run_id: str) -> None:
+        """Tell the Main MCP the RUN_ID, so that everybody sees which run uses the board, the instruments, and the project."""
+        main_client().tag([*self._runs[run_name(config)][1], *([config.device] if config.device else [])], run_id)
 
     def _register(self, config: PipelineConfig, job: object) -> None:
         locks.acquire(run_name(config), config.kind, config.device or NO_BOARD, JOB_LOCK_SECONDS, job, used_mcps(config))

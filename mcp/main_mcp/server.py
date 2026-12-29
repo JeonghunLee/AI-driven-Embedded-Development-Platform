@@ -6,7 +6,7 @@ The STDIO transport uses stdout for protocol messages, so never print to stdout.
 import sys
 import time
 import threading
-from collections.abc import Callable, Iterator
+from collections.abc import Callable, Iterable, Iterator
 from contextlib import contextmanager
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -54,6 +54,7 @@ from sub_mcp.boards.devices import (
     lock_name,
     project_name,
     reserve_project,
+    resources_of,
     locks,
     pipeline_runs,
 )
@@ -136,8 +137,8 @@ def _agent(ctx: Context) -> str:
 
 
 @contextmanager
-def _device_for(ticket: Ticket, device: str | None) -> Iterator[None]:
-    """Lock a device for a background job and wait until it is free. An agent that holds the lock keeps it."""
+def _device_for(ticket: Ticket, device: str | None, needs: Iterable[str] = ()) -> Iterator[None]:
+    """Lock a device for a background job once everything that it needs is free. An agent that holds the lock keeps it."""
     if device is None or locks.held_by_agent(device):
         yield
         return
@@ -146,6 +147,8 @@ def _device_for(ticket: Ticket, device: str | None) -> Iterator[None]:
         lambda: lock_for(device, f"local LLM for {record.who}", record.what[:200], JOB_LOCK_SECONDS, ticket),
         DEVICE_WAIT_SECONDS,
         lambda text: ticket.add("Device", text),
+        needs=needs,
+        run_id=record.id,
     )
     ticket.add("Device", f"{device} is locked for this job.")
     try:
@@ -1104,7 +1107,7 @@ def delegate_work(
     what = f"Run pipeline {pipeline}{on}{times} in {config.directory}{', commit' * commit}{', push' * push}"
     ticket = Ticket(llm, _agent(ctx), what, priority, waits=False, run_id=results.reserve())
     ticket.folder = results.folder
-    device = _device_for(ticket, config.device)
+    device = _device_for(ticket, config.device, resources_of(config))
 
     def work() -> WorkResult:
         try:
