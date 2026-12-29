@@ -1,0 +1,7 @@
+.                                                                        [100%]
+PASS CT-PROFILE-001 HIL
+  samples 180
+  busy_percent 22.8
+  esp32.cpu0 esp_cpu_wait_for_intr 99%, xPortEnterCriticalTimeout 1%
+  esp32.cpu1 esp_cpu_wait_for_intr 77%, busy 23%, prvSelectHighestPriorityTaskSMP 1%
+1 passed in 26.17s

@@ -1,0 +1,42 @@
+{
+  "run_id": "20261230-055112-PL-ESP32-Profile",
+  "server": "Server-JH",
+  "started": "2026-12-30T05:51:28+09:00",
+  "step": "test.functions",
+  "status": "passed",
+  "seconds": 30.0,
+  "values": {},
+  "tests": {
+    "CT-PROFILE-001": {
+      "mode": "hil",
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 25.316,
+      "values": {
+        "samples": [
+          180,
+          180,
+          180
+        ],
+        "busy_percent": [
+          22.8,
+          22.8,
+          22.8
+        ]
+      },
+      "description": "Measure through JTAG where the firmware spends its time: a quarter in the function busy",
+      "category": "timing",
+      "fixture_id": "FIXTURE-018",
+      "picture": "",
+      "sources": "",
+      "why": "",
+      "measured": "",
+      "terms": {},
+      "hw_ids": []
+    }
+  },
+  "failure": "",
+  "issues": [],
+  "log": "run-001-test-functions.log"
+}

@@ -1,0 +1,28 @@
+CT-PROFILE-001, hil: PASS after 25.316 s, ended 2026-12-30 05:51:57
+What it checks: Measure through JTAG where the firmware spends its time: a quarter in the function busy
+Board: BD-ESP32
+Interfaces: USB-UART, USB-JTAG
+Tools: Firmware
+Fixture: FIXTURE-018
+
+--- Steps of the test ---
+PASS Enough samples
+PASS The second processor works for a quarter of its time
+PASS The first processor never runs this function
+
+--- Values ---
+samples = 180
+busy_percent = 22.8
+esp32.cpu0 = esp_cpu_wait_for_intr 99%, xPortEnterCriticalTimeout 1%
+esp32.cpu1 = esp_cpu_wait_for_intr 77%, busy 23%, prvSelectHighestPriorityTaskSMP 1%
+
+--- What happened, in seconds since the start of the test ---
+    0.004 s  HILBoardUART.connect() (12.0 ms)
+    0.016 s  FirmwareProfiler.connect() (30.8 ms)
+    0.048 s  FirmwareProfiler.profile(25) -> {esp32.cpu0: {esp_cpu_wait_for_intr: 179, xPortEnterCriticalTimeout: 1}, esp32.cpu1: {busy: 41, esp_cpu_wait_for_intr: 138, prvSelectHighestPriorityTaskSMP: 1}} (25315.9 ms)
+    0.072 s  program: openocd-esp32 --search ~/workspace/mcp/configs --command telnet_port disabled --command gdb_port disabled --command tcl_port pipe --command log_output {/tmp/openocd-rzvokref/log} --file ~/workspace/mcp/configs/BD-ESP32.cfg
+   25.365 s  step: PASS Enough samples
+   25.365 s  step: PASS The second processor works for a quarter of its time
+   25.365 s  step: PASS The first processor never runs this function
+   25.365 s  FirmwareProfiler.disconnect() (0.0 ms)
+   25.365 s  HILBoardUART.disconnect() (3.5 ms)
