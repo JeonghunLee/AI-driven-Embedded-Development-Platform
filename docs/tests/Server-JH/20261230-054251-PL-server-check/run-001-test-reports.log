@@ -1,0 +1,3 @@
+pandoc: ~/workspace/mcp/tools/pandoc
+github-mcp-server: ~/workspace/mcp/tools/github-mcp-server
+git: /usr/bin/git

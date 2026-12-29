@@ -1,0 +1,4 @@
+openocd: /usr/bin/openocd
+qemu-system-arm: /usr/bin/qemu-system-arm
+arm-none-eabi-as: /usr/bin/arm-none-eabi-as
+gdb-multiarch: /usr/bin/gdb-multiarch

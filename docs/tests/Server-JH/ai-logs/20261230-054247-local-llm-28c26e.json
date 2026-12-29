@@ -1,0 +1,16 @@
+{
+  "id": "20261230-054247-local-llm-28c26e",
+  "agent": "local-llm",
+  "model": "qwen3.5:4b",
+  "run_id": "20261230-054158-local-llm-9911f7",
+  "started": "2026-12-30T05:42:47+09:00",
+  "seconds": 0.4,
+  "input_tokens": null,
+  "output_tokens": null,
+  "who": "claude",
+  "result": "InputTooLong",
+  "what": "Analyze this test run. Answer in at most 8 lines: 1. which tests passed and failed, 2. each error or warning with its line of the log, 3. the most likely reason, or 'nothing unusual'. Use only what is",
+  "source": "~/workspace/result/BD-ESP32/20261230-053739-CT-PROFILE-all/run-001-log-uart.log, lines 405-505",
+  "server": "Server-JH",
+  "log": "20261230-054247-local-llm-28c26e.log"
+}
