@@ -100,7 +100,7 @@ step build make CROSS_COMPILE=arm-none-linux-gnueabihf-
 | **`target_tools/<PROJECT>.toml`** | For all builds of this project. Searched first. Only on this server, never in Git |
 | `tools` in `pipeline_runner.toml` | For all pipelines; not for cross compilers |
 | `tools` in the TOML file of one pipeline | Only for this one. Its folders are searched first, so it can use another version |
-| `tools` in the [environment of a `CI_ID`](pipeline/ci.md#environment-of-a-ci_id) | Only for this `CI_ID`, searched before all others. `programs` there also checks the version |
+| `tools` in the [environment of a `CI_ID`](pipeline/ci-cd-ct.md#environment-of-a-ci_id) | Only for this `CI_ID`, searched before all others. `programs` there also checks the version |
 | `{target_tools}` | The folder `~/workspace/target_tools`, only for cross compilers |
 | `{mcp}` | The folder `~/workspace/mcp`; `{mcp}/tools` has all other programs |
 
@@ -154,7 +154,7 @@ FROM espressif/idf:v6.1.1
 
 | Question | Answer |
 |---|---|
-| When is it used? | For every [`CI_ID`](pipeline/ci.md) of a project that is named here. No setting turns it on |
+| When is it used? | For every [`CI_ID`](pipeline/ci-cd-ct.md#continuous-integration-ci) of a project that is named here. No setting turns it on |
 | And without Docker on the server? | The build uses `target_tools/<PROJECT>.toml`, as [above](#add-your-own). A `CI_ID` with its own `tools` always does |
 | Where does the image come from? | From [Docker Hub](https://hub.docker.com/u/jeonghunlee). If it is not there, or was made from another `Dockerfile`, the server makes it |
 | What does the container see? | Only the folder of the project. Boards and instruments stay with the server, because a USB device gets lost in a container after a reset |

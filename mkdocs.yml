@@ -60,12 +60,9 @@ nav:
           - ESP32 (ESP-IDF): tools/esp32.md
   - CI/CD/CT Pipeline:
       - Overview: pipeline/overview.md
-      - Continuous Integration (CI): pipeline/ci.md
-      - Continuous Deployment (CD): pipeline/cd.md
-      - Continuous Testing (CT): pipeline/ct.md
+      - CI/CD/CT: pipeline/ci-cd-ct.md
       - Pipeline Runner: tools/pipeline-runner.md
       - GitHub Issue-driven Workflow: tools/github-issue-driven-workflow.md
-      - Issue Labels: tools/issue-labels.md
   - Hardware Verification:
       - Overview: hardware/overview.md
       - Design Verification:
@@ -96,7 +93,6 @@ nav:
       - Overview: code-modification.md
       - Bug Management: code-modification/bug-management.md
       - Patch Management: code-modification/patch-management.md
-      - Patch Verification: code-modification/patch-verification.md
   - System Specification:
       - Overview: specification/overview.md
       - CLI Commands: specification/cli-commands.md

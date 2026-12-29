@@ -66,7 +66,7 @@ They use the installed server. Run them in the window **on the server**, in whic
 | **`CLI: Run`** | Asks for an ID and the number of runs, and runs it. Tests run without hardware (`mock`). At the end it asks whether to [show the result on GitHub](tests/index.md#send-a-result-later) | `lnxdev-cli run PL-hello` |
 | `Project: Build hello` | Builds the example firmware. [Run and Debug](vs-code-debugging.md) starts it by itself | `lnxdev-cli use hello make` |
 | `Project: State`, `Create Git`, `Clone from GitHub` | Shows which of your [projects](workspace-structure.md#several-projects) are in Git, puts one there, or [gets another one](specification/cli-commands.md#lnxdev-cli-project) | `lnxdev-cli project` |
-| `Project: Source Changes`, `Changes in a Build` | Shows [what is changed](code-modification/patch-verification.md#source-in-a-build) in the source of a project now, or in a build | `lnxdev-cli patch changes` |
+| `Project: Source Changes`, `Changes in a Build` | Shows [what is changed](code-modification/patch-management.md#source-in-a-build) in the source of a project now, or in a build | `lnxdev-cli patch changes` |
 | `Results: Not on GitHub` | Shows which results are only on this server | `lnxdev-cli publish` |
 | **`Results: Publish`** | Shows the same list with numbers, and [sends those](tests/index.md#send-a-result-later) that you choose | `lnxdev-cli publish --choose` |
 | `Patch: List`, `Approve` | Shows the [patches](code-modification/patch-management.md) that wait, and approves one | `lnxdev-cli patch list` |

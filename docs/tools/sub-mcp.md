@@ -214,7 +214,7 @@ flowchart LR
 
 `x` and `z` are never shown as low. The letters need some space: for a short part, look at the times in the answer.
 
-`build_project` builds and verifies a [`CI_ID`](../pipeline/ci.md#define-a-ci_id) and keeps the build for CD, for example to check whether a change compiles. It needs no board and no lock.
+`build_project` builds and verifies a [`CI_ID`](../pipeline/ci-cd-ct.md#define-a-ci_id) and keeps the build for CD, for example to check whether a change compiles. It needs no board and no lock.
 
 | `pipeline` | What happens |
 |---|---|
@@ -677,7 +677,7 @@ Everything about changes of the **source of the target board**: what is wrong, h
 | Is this failure known? | `get_bugs` | [Bug Management](../code-modification/bug-management.md) |
 | What is the cause? | `report_bug` | [Bug Management](../code-modification/bug-management.md) |
 | How is it fixed? | `propose_patch`, `apply_patch`, `update_patch` | [Patch Management](../code-modification/patch-management.md) |
-| **Which changes are in this build?** | `get_source_changes` | [Source in a Build](../code-modification/patch-verification.md#source-in-a-build) |
+| **Which changes are in this build?** | `get_source_changes` | [Source in a Build](../code-modification/patch-management.md#source-in-a-build) |
 
 It uses the command `git`, and has no process of its own: it needs no device, and only reads and writes records in `result/` and in `target_projects/patch/`. In a terminal, `lnxdev-cli patch` is its command.
 

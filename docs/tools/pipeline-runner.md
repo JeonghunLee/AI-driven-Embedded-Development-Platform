@@ -75,7 +75,7 @@ Not every part is needed, but one step alone is not a pipeline: the runner refus
 | **Several steps in order**, such as build, flash, and test | Pipeline | `run_pipeline("PL-hello")`, or `delegate_work` |
 | The same, many times | Pipeline with `repeat` | `delegate_work` with `repeat = 10` |
 | **One test, also many times** | [Board test](../pytest-framework.md) of the Target Board MCP | `run_test("CT-UART-001", repeat=100)` |
-| **Only a build** | A [`CI_ID`](../pipeline/ci.md#define-a-ci_id), with the [Build MCP](sub-mcp.md#build-mcp) | `build_project("CI-HELLO-001")` |
+| **Only a build** | A [`CI_ID`](../pipeline/ci-cd-ct.md#define-a-ci_id), with the [Build MCP](sub-mcp.md#build-mcp) | `build_project("CI-HELLO-001")` |
 
 #### Why Use a Pipeline
 

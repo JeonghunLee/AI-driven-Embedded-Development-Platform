@@ -55,7 +55,7 @@ flowchart LR
 | USB-UART: start, text, and echo | **Passed** | **Passed** | **Passed** |
 | Breakpoint with GDB | **Passed** | **Passed** | Needs JTAG |
 | `CT-JTAG-001` to `CT-JTAG-004` | Only as `mock` | **Passed** | Needs JTAG |
-| [USB-UART tests](../test-framework/test-interfaces.md#usb-uart-of-the-target-board) `CT-UART-002` and `003` | [With the firmware in QEMU](../pipeline/ct.md#find-a-mistake-of-the-firmware-without-a-board) | **Passed** | **Passed** |
+| [USB-UART tests](../test-framework/test-interfaces.md#usb-uart-of-the-target-board) `CT-UART-002` and `003` | [With the firmware in QEMU](../pipeline/ci-cd-ct.md#find-a-mistake-of-the-firmware-without-a-board) | **Passed** | **Passed** |
 | `CT-UART-004` | Only as `mock` | **Passed** | Needs JTAG |
 | [Tests inside the firmware](#tests-inside-the-firmware) `CT-ESP32-001` to `008` | Only as `mock` | **Passed** | **Passed** |
 | [Profilers](../test-framework/profilers.md#on-a-real-board) | `profile_firmware` | **Passed**: 21% to 24% measured, 25% expected | Needs JTAG |

@@ -17,7 +17,7 @@
 | **`~/workspace/target_tools/<PROJECT>.toml`** | The paths of the cross compilers of this project | [Toolchains](../toolchains.md#add-your-own) |
 | `configs/pytest.test_equipments.<name>.toml` | Instruments | [Settings of an Instrument](../tools/device-locks.md#settings-of-an-instrument) |
 | `configs/BD-<name>.cfg` | OpenOCD: debug probe and chip | [OpenOCD](../tools/serial-and-gdb.md#openocd) |
-| **`pipeline_runner/ci_cd_ids.toml`** | Each `CI_ID` with its environment, and each `CD_ID` with its flash settings | [CI](../pipeline/ci.md#define-a-ci_id), [CD](../pipeline/cd.md#define-a-cd_id) |
+| **`pipeline_runner/ci_cd_ids.toml`** | Each `CI_ID` with its environment, and each `CD_ID` with its flash settings | [CI](../pipeline/ci-cd-ct.md#define-a-ci_id), [CD](../pipeline/ci-cd-ct.md#define-a-cd_id) |
 | `pipeline_runner/hw_ids.toml` | Each `HW_ID`, a version of a hardware design | [HW_ID](../hardware/overview.md#hw_id-versions-of-a-design) |
 | `pipeline_runner/pipeline_runner.toml` | What is the same for all pipelines | [Settings](../tools/pipeline-runner.md#settings) |
 | `pipeline_runner/PL-<name>/PL-<name>.toml` | One pipeline; its steps are in `PL-<name>.sh` | [Pipeline Runner](../tools/pipeline-runner.md#configure) |

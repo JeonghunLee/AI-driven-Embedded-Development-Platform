@@ -164,7 +164,7 @@ If someone else has seen a token, delete it on the website **first**.
 
 <br/>
 
-1. Create these ten labels in **your repository → Issues → Labels**: `test:start`, `test:running`, `test:passed`, `test:failed`, `test:error`, `ct-request`, `pl-request`, `ci-cd-request`, `hw-request`, and `pt-request`. See [Issue Labels](tools/issue-labels.md).
+1. Create these ten labels in **your repository → Issues → Labels**: `test:start`, `test:running`, `test:passed`, `test:failed`, `test:error`, `ct-request`, `pl-request`, `ci-cd-request`, `hw-request`, and `pt-request`. See [Labels](tools/github-issue-driven-workflow.md#labels).
 2. Install the GitHub MCP, which reads and answers the issues:
 
     ```bash
@@ -223,7 +223,7 @@ docker run --rm hello-world        # check: Hello from Docker!
 A project that is named in a [`Dockerfile`](toolchains.md#build-in-docker) is now built in Docker. To register an image of your own:
 
 1. Write into the first two lines of `target_dockers/Dockerfile.<name>` the image, `# image: <account>/<name>-build:1.0`, and the projects that it builds, `# projects: my-board`.
-2. Let the AI agent run a [`CI_ID`](pipeline/ci.md) of the project. This makes the image, and tests it.
+2. Let the AI agent run a [`CI_ID`](pipeline/ci-cd-ct.md#continuous-integration-ci) of the project. This makes the image, and tests it.
 3. Send it:
 
     ```bash

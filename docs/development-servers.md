@@ -37,7 +37,7 @@ flowchart LR
 |---|---|---|
 | **Computer with Ubuntu** | Real boards, exact times, USB | It is one more computer |
 | **WSL on your Windows PC** | Virtual boards, and a first try with a real board | USB takes a detour, and times are less exact: read the [limits of WSL](why-linux.md#limits-of-wsl) first |
-| GitHub Actions | The checks of this repository | No board, see [Two Kinds of CI](pipeline/ci.md#two-kinds-of-ci) |
+| GitHub Actions | The checks of this repository | No board, see [Two Kinds of CI](pipeline/ci-cd-ct.md#two-kinds-of-ci) |
 
 | What it needs | Why |
 |---|---|

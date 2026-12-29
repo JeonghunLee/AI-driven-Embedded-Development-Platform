@@ -80,7 +80,7 @@ Each target has its own firmware or application, so each one is a project of its
 
 2. **Name its cross compiler** in `target_tools/my-esp32.toml`, which step 1 has made, see [Toolchains](toolchains.md#add-your-own).
 
-3. **Give it a `CI_ID`** in `mcp/pipeline_runner/ci_cd_ids.toml`, see [Define a CI_ID](pipeline/ci.md#define-a-ci_id):
+3. **Give it a `CI_ID`** in `mcp/pipeline_runner/ci_cd_ids.toml`, see [Define a CI_ID](pipeline/ci-cd-ct.md#define-a-ci_id):
 
     ```toml
     [CI-APP-001]
@@ -112,7 +112,7 @@ Each target has its own firmware or application, so each one is a project of its
     | 5 | The new files | `Setup-2: Install on Server`. It adds `esp32` and `target_tools/<PROJECT>.toml` |
     | 6 | ESP-IDF again | `lnxdev-cli install esp-idf` makes what step 4 has deleted |
     | 7 | What is no tool, but was in `mcp/tools` until v0.21.0 | Nothing: step 5 moves `boards` to `target_reference`, and `wifisniffer` and `linux-arm64` to `target_projects` |
-    | 8 | Labels on GitHub, if you use issues | Rename them once, see [Earlier Names](tools/issue-labels.md#earlier-names) |
+    | 8 | Labels on GitHub, if you use issues | Rename them once, see [Earlier Names](tools/github-issue-driven-workflow.md#labels) |
 
 #### Server to GitHub
 

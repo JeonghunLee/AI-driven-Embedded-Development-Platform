@@ -86,7 +86,7 @@ Everywhere that two jobs could meet:
 | **[Profilers](../test-framework/profilers.md)** | **Only `ftrace`**: the kernel has one buffer, so a second recording is empty and cuts off the first one | One step at a time; another one waits up to 10 minutes. Other profilers run side by side, but a busy server makes their times longer |
 | **Source of the target board** | Only while it is **built**. It is changed only with [patches](../code-modification/patch-management.md) | The project is reserved for the build |
 
-A job that only tests does not reserve the project. A `CD_ID` alone does not either: it takes a [build that CI has kept](../pipeline/cd.md).
+A job that only tests does not reserve the project. A `CD_ID` alone does not either: it takes a [build that CI has kept](../pipeline/ci-cd-ct.md#continuous-deployment-cd).
 
 #### If It Is in Use
 

@@ -151,7 +151,7 @@ def link_ids(line: str, folder: str, boards: str | set[str] = "", tests: dict[st
         if kind == "PL":
             return pipeline_link(name)
         address = {
-            "CI": f"{folder}../pipeline/ci.md", "CD": f"{folder}../pipeline/cd.md", "HW": f"{folder}{HW_PAGE}", "BD": boards if isinstance(boards, str) else "#setup-target-board" if name in boards else "",
+            "CI": f"{folder}../pipeline/ci-cd-ct.md#continuous-integration-ci", "CD": f"{folder}../pipeline/ci-cd-ct.md#continuous-deployment-cd", "HW": f"{folder}{HW_PAGE}", "BD": boards if isinstance(boards, str) else "#setup-target-board" if name in boards else "",
         }.get(kind) or (tests or {}).get(name)  # fmt: skip
         return f"[{name}]({address})" if address else name
 

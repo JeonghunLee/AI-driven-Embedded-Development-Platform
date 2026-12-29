@@ -84,7 +84,7 @@ For a `PATCH_ID`, `apply_patch` does steps 1 to 5, as the [options](code-modific
 7. **Merge it into `main`**, only when all of them have passed and you ask for it.
 
 ??? question "Why commit before CI"
-    CI names a kept build after its commit, such as `6a48ae7`. With changes that are not committed, the name has a mark, such as `6a48ae7+3f2c`: Git does not have this source; what was changed is in its [record](code-modification/patch-verification.md#source-in-a-build).
+    CI names a kept build after its commit, such as `6a48ae7`. With changes that are not committed, the name has a mark, such as `6a48ae7+3f2c`: Git does not have this source; what was changed is in its [record](code-modification/patch-management.md#source-in-a-build).
 
 ## Bug and Patch
 
@@ -96,8 +96,8 @@ A change that fixes a failure has two records. A new feature has none, because n
 |---|---|
 | **[Bug Management](code-modification/bug-management.md)** | What is wrong, where, and which test shows it? |
 | **[Patch Management](code-modification/patch-management.md)** | What is changed, and where is the change kept? |
-| **[Source in a Build](code-modification/patch-verification.md#source-in-a-build)** | Which commit, patches, and other changes are in this build? |
-| **[Patch Verification](code-modification/patch-verification.md)** | Who has to agree, and how is it proven? |
+| **[Source in a Build](code-modification/patch-management.md#source-in-a-build)** | Which commit, patches, and other changes are in this build? |
+| **[Verify a Patch](code-modification/patch-management.md#verify-a-patch)** | Who has to agree, and how is it proven? |
 
 !!! tip "Test it again from GitHub"
     The form **PT Request** runs the test or the pipeline that has found the bug, for a `BUG_ID` or a `PATCH_ID`. It approves and applies nothing. See [Five Forms](tools/github-issue-driven-workflow.md#five-forms).
