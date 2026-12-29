@@ -160,7 +160,7 @@ flowchart LR
 | Word | What it is | Values |
 |---|---|---|
 | **Status** | The state of a **Sub MCP** | `idle`, `used`, `busy`, `error` |
-| **Channel** | **One thing that only one job can use at a time**, with an ID | Such as a UART, a JTAG, an instrument, a `CI_ID`, or a `CD_ID` |
+| **Channel** | **One thing that only one job can use at a time**, with a name | Such as a UART, a JTAG, an instrument, a `CI_ID`, or a `CD_ID` |
 | **Phase** | The state of a **channel** | `idle`, `used`, `missing`, `new` |
 
 **Status of a Sub MCP:**
@@ -170,7 +170,7 @@ flowchart LR
 | `idle` | Nobody uses it | Starts at once |
 | `used` | **A part of it** is in use | Still fits |
 | **`busy`** | **All of it** is in use. A board or an instrument belongs to one job, so it is `busy` at once | Waits |
-| `error` | A tool or a cable is missing, with the reason | Would fail |
+| `error` | A tool or a cable is missing, with the reason | [Is refused at once](main-mcp.md#errors-before-the-start) |
 
 **A pipeline is not a status.** Its name, its `RUN_ID`, and its step are in the lines below the status.
 
@@ -200,6 +200,15 @@ A new kind of channel gets a rule of its own **in this table first**.
 
 !!! tip "Same channel: wait. Different channels: at the same time"
     The Main MCP knows the channels of a pipeline **before it starts**. So you can start several at once: those without a common channel run in parallel, and the others wait and start by themselves.
+
+!!! danger "Missing channel: error before the start"
+    A pipeline, a `CI_ID`, a `CD_ID`, and a test can have an **error** too, not only a Sub MCP. The Main MCP compares their channels with the reports of the Sub MCPs, and tells the error [before anything runs](main-mcp.md#errors-before-the-start).
+
+    | Who reports it | What is missing | Who gets the error |
+    |---|---|---|
+    | **Target Board MCP** | The UART or JTAG of a board, or QEMU of a virtual one | Each pipeline, `CD_ID`, and test with this board |
+    | **Equipment MCP** | An instrument | Each pipeline and test that measures with it |
+    | **Docker MCP** | Docker, and the programs are not installed either | Each `CI_ID` that is built in this image, and the pipelines with it |
 
 See it with `lnxdev-cli status`, see [an example](main-mcp.md#tools). How the channels are registered is in [Channels](device-locks.md#channels).
 
@@ -365,7 +374,7 @@ flowchart LR
 
 | | Tools |
 |---|---|
-| **Today** | `flash_firmware`, `reset_target`, `read_uart_log`, `write_uart`, see [Virtual Board](virtual-board.md) and [Serial and GDB](serial-and-gdb.md) |
+| **Today** | `flash_firmware`, `reset_target`, `read_uart_log`, `write_uart`, see [Virtual Board](virtual-board.md) and [Serial and GDB](../development/serial-gdb-crash.md) |
 | **Tests** | `get_test_list`, `run_test`, `get_test_result`, `stop_test`, see [Run a Test](../pytest-framework.md#run-a-test) |
 
 #### Mock and HIL
@@ -418,7 +427,7 @@ flowchart LR
 
 | | Tools |
 |---|---|
-| **Today** | `run_gdb`, `read_register`, `get_crash_dump`, see [Crash Analysis](crash-analysis.md) and [Serial and GDB](serial-and-gdb.md) |
+| **Today** | `run_gdb`, `read_register`, `get_crash_dump`, see [Crash Analysis](../development/serial-gdb-crash.md#crash-analysis) and [Serial and GDB](../development/serial-gdb-crash.md) |
 | Not tried yet | The crash dump of a real Cortex-M |
 
 ### Profiling MCP
@@ -913,7 +922,7 @@ flowchart LR
 
 | It finds | Shown as |
 |---|---|
-| **A USB channel that is gone** | An event with its [`IF_ID`](device-locks.md#channels) and its place |
+| **A USB channel that is gone** | An event with its [name](device-locks.md#channels) and its place |
 | A Sub MCP without a sign of life | `error`, and the Main MCP starts it again |
 | A run without progress | `stalled` |
 

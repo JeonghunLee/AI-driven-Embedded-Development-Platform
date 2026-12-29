@@ -16,18 +16,18 @@ config:
 flowchart LR
     A["AI Agent"] --> SSH["SSH <br/> to the server"]
     subgraph MM["MAIN MCP"]
-        S["lnxdev-agent_mcp <br/> all tools"] -->|local <br/> socket| M["lnxdev-main_mcp <br/> BOARD_ID, HW_ID, <br/> RUN_ID, ISSUE_ID"]
+        S["lnxdev-agent_mcp <br/> all tools"] -->|local <br/> socket| M["lnxdev-main_mcp <br/> PIPELINE_ID, BOARD_ID, HW_ID, <br/> RUN_ID, ISSUE_ID"]
     end
     SSH -->|STDIO| S
     M --> BU["Build MCP <br/> CI_ID"]
-    M --> TB["Target Board MCP <br/> BOARD_ID, IF_ID, <br/> CT_ID, DV_ID"]
+    M --> TB["Target Board MCP <br/> BOARD_ID, <br/> CT_ID, DV_ID"]
     M --> PR["Pipeline Runner <br/> PIPELINE_ID, CI_ID, CD_ID"]
     M --> PA["Patch MCP <br/> BUG_ID, PATCH_ID, CI_ID"]
     M --> DE["Debug MCP, Profiling MCP <br/> BOARD_ID"]
     M --> DO["Docker MCP <br/> RUN_ID of each container"]
-    M --> MO["Monitor MCP <br/> RUN_ID, IF_ID"]
+    M --> MO["Monitor MCP <br/> RUN_ID"]
     M --> CL["CLI MCP <br/> PIPELINE_ID, RUN_ID"]
-    M --> EQ["Equipment MCP <br/> name of the instrument, IF_ID"]
+    M --> EQ["Equipment MCP <br/> name of the instrument"]
     M --> LL["Local LLM MCP <br/> PIPELINE_ID, CI_ID, CD_ID"]
     G["GitHub MCP <br/> ISSUE_ID, no board needed"]
     SSH -->|STDIO| G
@@ -46,7 +46,7 @@ flowchart LR
 !!! info "What the picture shows"
     | In the picture | Meaning |
     |---|---|
-    | **Main MCP** | Knows every board (`BOARD_ID`) with its designs (`HW_ID`) and who uses it, the results of all jobs (`RUN_ID`), and which issue has asked for a job (`ISSUE_ID`) |
+    | **Main MCP** | Knows every board (`BOARD_ID`) with its designs (`HW_ID`) and who uses it, which [channels](sub-mcp.md#status-channel-and-phase) each pipeline (`PIPELINE_ID`) uses, the results of all jobs (`RUN_ID`), and which issue has asked for a job (`ISSUE_ID`) |
     | **SSH**, then **STDIO** | The agent runs on another PC. It starts `ssh`, which starts the program on the server and passes its input and output on. |
     | `lnxdev-agent_mcp` | The part of the Main MCP that speaks STDIO, one for each agent. It has all tools |
     | `lnxdev-main_mcp` | The part that all agents share, so everybody sees the same status |
@@ -128,19 +128,24 @@ Find the ID in the first column, and the tool that takes it beside it:
 
 | ID | MCP | Give it to | In the field | You find it with |
 |---|---|---|---|---|
-| **BOARD_ID** | Main, Target Board, Debug, Profiling | `lock_device`, `unlock_device`, `flash_firmware`, `reset_target`, `read_uart_log`, `write_uart`, `run_gdb`, `get_kernel_log`, ... | `device` | `get_devices` |
+| **PIPELINE_ID** (`PL-`) | Pipeline Runner, Local LLM | `run_pipeline`, `delegate_work` | `pipeline` | `get_pipelines` |
+| **BOARD_ID** (`BD-`) | Main, Target Board, Debug, Profiling | `lock_device`, `unlock_device`, `flash_firmware`, `reset_target`, `read_uart_log`, `write_uart`, `run_gdb`, `get_kernel_log`, ... | `device` | `get_devices` |
 | | Pipeline Runner, Local LLM | `run_pipeline`, `delegate_work`: another board than the one of the pipeline | `board` | `get_devices` |
-| **CI_ID** | Build | `build_project` | `pipeline` | `get_pipelines` |
-| **CI_ID**, **CD_ID**, **PIPELINE_ID** | Pipeline Runner, Local LLM | `run_pipeline`, `delegate_work` | `pipeline` | `get_pipelines` |
-| **CT_ID**, **DV_ID** | Target Board | `run_test` | `test_id` | `get_test_list` |
-| | Pipeline Runner | `get_bugs`, `report_bug` | `test_id`, `test_ids` | `get_test_list` |
+| **CI_ID** (`CI-`) | Build | `build_project` | `pipeline` | `get_pipelines` |
+| | Pipeline Runner, Local LLM | `run_pipeline`, `delegate_work` | `pipeline` | `get_pipelines` |
+| **CD_ID** (`CD-`) | Pipeline Runner, Local LLM | `run_pipeline`, `delegate_work` | `pipeline` | `get_pipelines` |
+| **CT_ID** (`CT-`), **DV_ID** (`DV-`) | Target Board | `run_test` | `test_id` | `get_test_list` |
+| | Patch | `get_bugs`, `report_bug` | `test_id`, `test_ids` | `get_test_list` |
 | **RUN_ID** | All that start work | `get_test_result`, `get_pipeline_result`, ..., `report_bug`, `update_patch` | `run_id` | The start returns it; later `get_job_results`. `get_job_log` reads the files of the job |
-| **BUG_ID** | Pipeline Runner | `propose_patch` | `bug_id` | `get_bugs` |
-| **PATCH_ID** | Pipeline Runner | `apply_patch`, `update_patch` | `patch_id` | `get_bugs` |
+| **BUG_ID** (`BG-`) | Patch | `propose_patch` | `bug_id` | `get_bugs` |
+| **PATCH_ID** (`PT-`) | Patch | `apply_patch`, `update_patch` | `patch_id` | `get_bugs` |
 | **ISSUE_ID** | GitHub MCP | Its own tools | Number of the issue | `list_issues` |
 | | Main | `lock_device`, `unlock_device`: reserve an issue before you analyze it, as `issue-104` | `device` | `get_job_results`: `issue` |
-| | Pipeline Runner | `report_bug`: the issue that has asked for the test | `issue` | GitHub |
-| **HW_ID** | Main | No tool takes it. The server finds it from the `DV_ID`, or from the board | - | `get_devices`: `hw_ids` |
+| | Patch | `report_bug`: the issue that has asked for the test | `issue` | GitHub |
+| **HW_ID** (`HW-`) | Main | No tool takes it. The server finds it from the `DV_ID`, or from the board | - | `get_devices`: `hw_ids` |
+
+!!! info "A channel is no ID"
+    `IF-TA-UART-ESP32` is the name of a [channel](sub-mcp.md#status-channel-and-phase), not an ID. `lock_device` takes it too, and then reserves its board or instrument. `get_mcp_status` lists all of them.
 
 !!! info "An instrument is no BOARD_ID"
     Instruments such as an oscilloscope have a name in the settings too, and tools take it in the same field `device`. Only boards have a `BOARD_ID`, with their own folder in `result/`.

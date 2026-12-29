@@ -319,7 +319,7 @@ def main_client() -> MainClient:
 
 
 def hardware_of(name: str) -> list[str]:
-    """Return everything that is used together with a device: the instruments in its settings, where it is on the USB, and its channels (IF_ID).
+    """Return everything that is used together with a device: the instruments in its settings, where it is on the USB, and its channels.
 
     So the Main MCP also knows two names as the same hardware when the settings do not say it.
     """

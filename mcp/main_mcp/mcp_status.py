@@ -195,6 +195,14 @@ def read_mocks(claims: list[Claim], times: dict[str, RunTime]) -> McpStatus:
     return entry
 
 
+def _no_build(ci_id: str, answer: dict) -> bool:
+    """Is Docker away, and not everything for this CI_ID installed either?"""
+    from sub_mcp.docker import docker_status
+
+    status = docker_status.reported(answer)
+    return bool(status and status.problem and status.without_docker.get(ci_id, docker_status.READY) != docker_status.READY)
+
+
 def read_docker(claims: list[Claim], times: dict[str, RunTime], answer: dict) -> list[McpStatus]:
     """Return who builds in a container and who waits for it. Nothing without a Dockerfile in the workspace."""
     from sub_mcp.docker import docker_status  # it needs the pipelines, which need this module
@@ -237,7 +245,8 @@ def _missing_tool(*names: str) -> str:
     return "" if any(which(name) for name in names) else f"{names[0]} is not installed."
 
 
-def _missing(entry: DeviceEntry) -> str:
+def missing_of(entry: DeviceEntry) -> str:
+    """Return which cable or tool of a board or an instrument is missing, or "". It opens nothing."""
     if entry.target:
         try:
             find_qemu(entry.target)
@@ -298,7 +307,7 @@ def missing_parts() -> dict[str, str]:
     entries = load_config().devices
     conflicts = find_conflicts(entries)
     errors = {PROFILING: _missing_perf(), DEBUG: _missing_tool("gdb-multiarch", "arm-none-eabi-gdb")}
-    return errors | {device_mcp(name, entry): conflicts.get(name) or _missing(entry) for name, entry in entries.items()}
+    return errors | {device_mcp(name, entry): conflicts.get(name) or missing_of(entry) for name, entry in entries.items()}
 
 
 _gpu_shares: dict[tuple[str, str], int] = {}  # of each model, when it was loaded last
@@ -418,6 +427,11 @@ def read_mcp_status() -> list[McpStatus]:
                 dead = one.phase == MISSING or (one.mode == MOCK and entry.error)  # such as a virtual board without its QEMU
                 one.phase, one.used_by = MISSING if dead else "used" if entry.used_by else "idle", entry.used_by
     builds, deploys = channels_of_work(claims)
+    lost = {one.device for one in channels if one.phase == MISSING}
+    for one in deploys:
+        one.phase = MISSING if one.device in lost and one.phase == "idle" else one.phase  # nothing can be brought onto this board
+    for one in builds:
+        one.phase = MISSING if one.phase == "idle" and _no_build(one.id, answer) else one.phase
     result[0].channels = builds  # the Build MCP
     for entry in result:
         entry.channels = [*entry.channels, *(one for one in deploys if one.device == devices.get(entry.name))]

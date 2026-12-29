@@ -40,11 +40,8 @@ nav:
           - Queue Management: tools/queue-management.md
           - Device Locks: tools/device-locks.md
           - Monitor: tools/monitor.md
-      - Sub MCP:
-          - Sub MCP: tools/sub-mcp.md
-          - Docker MCP: tools/docker-mcp.md
-          - Serial and GDB: tools/serial-and-gdb.md
-          - Crash Analysis: tools/crash-analysis.md
+      - Sub MCP: tools/sub-mcp.md
+      - Docker MCP: tools/docker-mcp.md
       - Local LLM: tools/local-llm.md
       - IDs in the MCP: tools/ids-in-the-mcp.md
   - Development Environment:
@@ -100,6 +97,8 @@ nav:
       - GitHub Issue Forms: specification/github-issue-forms.md
       - Result Data Format: specification/result-data-format.md
   - Development:
+      - Overview: development/overview.md
+      - Serial, GDB, and Crash Analysis: development/serial-gdb-crash.md
       - Implementation Status: development/implementation-status.md
       - Pipeline Plan: pipeline-plan.md
       - Development Roadmap: development/development-roadmap.md

@@ -20,22 +20,22 @@ flowchart LR
     M ==>|only tests| CT
     subgraph WORK["WORK: can be repeated"]
         subgraph CICD["CI/CD"]
-            CI["CI_ID <br/> build"] --> CD["CD_ID <br/> flash"]
+            CI["CI_ID, CI- <br/> build"] --> CD["CD_ID, CD- <br/> flash"]
         end
-        P["PIPELINE_ID"] --> CICD
-        P --> CT["CT_ID <br/> test of a board"]
-        P --> DV["DV_ID <br/> test of a design"]
+        P["PIPELINE_ID, PL- <br/> all steps in order"] --> CICD
+        P --> CT["CT_ID, CT- <br/> test of a board"]
+        P --> DV["DV_ID, DV- <br/> test of a design"]
     end
     subgraph THING["WHAT IS TESTED"]
-        B["BOARD_ID <br/> board"]
-        H["HW_ID <br/> PCB, module, <br/> FPGA logic"] -->|are in| B
+        B["BOARD_ID, BD- <br/> board"]
+        H["HW_ID, HW- <br/> PCB, module, <br/> FPGA logic"] -->|are in| B
     end
     CICD --> B
     CT -->|tests| B
     DV -->|checks| H
     WORK -->|each run <br/> is kept| J[("RUN_ID <br/> results")]
-    CT & DV -->|failed, <br/> analyzed| BUG["BUG_ID <br/> problem"]
-    BUG --> F["PATCH_ID <br/> change"]
+    CT & DV -->|failed, <br/> analyzed| BUG["BUG_ID, BG- <br/> problem"]
+    BUG --> F["PATCH_ID, PT- <br/> change"]
     F -->|build and <br/> test again| P
 
     classDef entry fill:#1c7ed633,stroke:#1c7ed6,stroke-width:2px
@@ -57,7 +57,7 @@ flowchart LR
     | **Request** | Somebody asks for a run on GitHub. One issue asks for **one** of five: a `PIPELINE_ID`; `CT_ID`s; a `CI_ID`, a `CD_ID`, or both; an `HW_ID`; or a `PATCH_ID` or `BUG_ID`. Each has its own [form](specification/github-issue-forms.md) |
     | **MAIN MCP** | Every job is registered here first, whether an issue, an AI agent, or a person has started it. It reserves the board, so a board has only one job at a time |
     | **Work** | Is defined once and runs as often as you want |
-    | **What is tested** | **`BOARD_ID`**: the whole board. **`HW_ID`**: one design in it, such as its PCB, a module, or the logic of an FPGA; a board has one or several. A `DV_ID` checks one `HW_ID`, and a `CT_ID` tests the whole board |
+    | **What is tested** | **`BOARD_ID`**: the whole board. **`HW_ID`**: one design in it, such as its PCB, a module, or the logic of an FPGA; a board has one or several. A `DV_ID` checks one `HW_ID`, and a `CT_ID` tests the whole board. |
     | **RUN_ID** | One job that was really started, and where its results are kept. You look into it |
     | **BUG_ID, PATCH_ID** | Come after a **failed `CT_ID` or `DV_ID`**: first the analysis, then the change, and then the same test again |
 
@@ -77,17 +77,19 @@ flowchart LR
 | Kind | ID | Definition | Used for | Example |
 |---|---|---|---|---|
 | **Request** | **ISSUE_ID** | Number of a [GitHub issue](tools/github-issue-driven-workflow.md) | **Ask** for a run from outside, and get the answer in the same place | `#12` |
-| **Work** | **PIPELINE_ID** | A list of steps in a fixed order: CI, CD, tests, or only tests | **Run everything** with one command | `PL-ESP32` |
-| | **CI_ID** | Steps that build and verify one source | **Build** in a [fixed environment](pipeline/ci-cd-ct.md#environment-of-a-ci_id), find mistakes without a board, and keep the build for CD | `CI-ESP32-001` |
-| | **CD_ID** | One board, and the `CI_ID` whose build it gets | **Deploy and flash** with its [flash settings](pipeline/ci-cd-ct.md#flash-settings-of-a-cd_id), also an older build to go back | `CD-ESP32-001` |
-| | **CT_ID** | One test of a **board** with [pytest](pytest-framework.md), or a group of them | **Check** one function of the board, with `mock` or `hil` | `CT-UART-001` |
-| | **DV_ID** | One test of a **design** with pytest, or a group of them: a circuit board (PCB), or the logic of an FPGA | **Check** one property of the design, before a board exists | `DV-ERC-001` |
-| **What is tested** | **HW_ID** | One **version** of a hardware design: the PCB of a board, a module such as a filter, or the logic of an FPGA | **Improve** a design step by step, and compare its versions | `HW-PCB-AM62A7-001` |
-| | **BOARD_ID** | The name of a **whole** board, real or virtual, in `devices.toml`. It has one or several `HW_ID`s | **Keep together** what its jobs share: builds, bugs, patches, reports, and captures | `BD-ESP32` |
-| | **IF_ID** | One [channel](tools/device-locks.md#channels), such as a UART or JTAG, see [the rules](tools/sub-mcp.md#status-channel-and-phase): `IF-TA-` of a real target board, `IF-EQ-` of a real instrument, `IF-MO-` of a mock. At the end is its USB ID, or for a network its name in `ifconfig`. The server makes it from the settings | **See** how many there are and which one is in use, and reserve it | `IF-TA-UART-ESP32-0403:6010-B` |
+| **Work** | **PIPELINE_ID** (`PL-`) | A list of steps in a fixed order: CI, CD, tests, or only tests | **Run everything** with one command | `PL-ESP32` |
+| | **CI_ID** (`CI-`) | Steps that build and verify one source | **Build** in a [fixed environment](pipeline/ci-cd-ct.md#environment-of-a-ci_id), find mistakes without a board, and keep the build for CD | `CI-ESP32-001` |
+| | **CD_ID** (`CD-`) | One board, and the `CI_ID` whose build it gets | **Deploy and flash** with its [flash settings](pipeline/ci-cd-ct.md#flash-settings-of-a-cd_id), also an older build to go back | `CD-ESP32-001` |
+| | **CT_ID** (`CT-`) | One test of a **board** with [pytest](pytest-framework.md), or a group of them | **Check** one function of the board, with `mock` or `hil` | `CT-UART-001` |
+| | **DV_ID** (`DV-`) | One test of a **design** with pytest, or a group of them: a circuit board (PCB), or the logic of an FPGA | **Check** one property of the design, before a board exists | `DV-ERC-001` |
+| **What is tested** | **HW_ID** (`HW-`) | One **version** of a hardware design: the PCB of a board, a module such as a filter, or the logic of an FPGA | **Improve** a design step by step, and compare its versions | `HW-PCB-AM62A7-001` |
+| | **BOARD_ID** (`BD-`) | The name of a **whole** board, real or virtual, in `devices.toml`. It has one or several `HW_ID`s | **Keep together** what its jobs share: builds, bugs, patches, reports, and captures | `BD-ESP32` |
 | **Record** | **RUN_ID** | One job that was started: its time, and what ran. All its repetitions belong to it | **Ask** for its result, and find it again later | `20260115-100000-PL-hello` |
-| | **BUG_ID** | A problem that has to be fixed, written **after the analysis** of a failed `CT_ID` or `DV_ID` | **Keep** what fails, where in the source, and why, until it is fixed | `BG-UART-001` |
-| | **PATCH_ID** | One change of the target source for a `BUG_ID` | **Fix** the bug: propose, approve, apply, and prove the change | `PT-UART-001` |
+| | **BUG_ID** (`BG-`) | A problem that has to be fixed, written **after the analysis** of a failed `CT_ID` or `DV_ID` | **Keep** what fails, where in the source, and why, until it is fixed | `BG-UART-001` |
+| | **PATCH_ID** (`PT-`) | One change of the target source for a `BUG_ID` | **Fix** the bug: propose, approve, apply, and prove the change | `PT-UART-001` |
+
+!!! note "A channel is no ID"
+    `IF-TA-UART-ESP32-0403:6010-B` is the name of a **[channel](tools/sub-mcp.md#status-channel-and-phase)**: one UART, JTAG, or other connection that only one job can use at a time. Nobody chooses or starts it. The Main MCP uses it to see which jobs can run at the same time.
 
 ### Choose, Then Run
 

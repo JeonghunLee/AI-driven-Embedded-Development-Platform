@@ -101,7 +101,7 @@ def project_name(directory: Path) -> str:
 
 
 def lock_name(name: str) -> str:
-    """Return the name of a device, a project, or an issue at the Main MCP. A project is the folder that a pipeline works in, and an IF_ID is its board."""
+    """Return the name of a device, a project, or an issue at the Main MCP. A project is the folder that a pipeline works in, and a channel is its board."""
     if name.startswith("IF-"):
         return device_of(name, load_config().devices)
     if name not in load_config().devices:
@@ -692,7 +692,7 @@ def _capture_waveform(device: str, channels: list[int], sample_rate: float, samp
             "channels": [asdict(entry) for entry in described]}  # fmt: skip
 
 
-def _other_devices(config: PipelineConfig) -> list[str]:
+def other_devices(config: PipelineConfig) -> list[str]:
     """Return the instruments that a pipeline uses besides its board."""
     steps = [*config.test, *config.check]
     names = [*config.uses, *(name for step in steps for name in step.uses)]
@@ -712,17 +712,17 @@ def run_name(config: PipelineConfig) -> str:
 
 def resources_of(config: PipelineConfig) -> set[str]:
     """Return everything that a run has to get from the Main MCP before it starts."""
-    names = [*([config.device] if config.device else []), *_other_devices(config)]
+    names = [*([config.device] if config.device else []), *other_devices(config)]
     return {run_name(config), *projects_of(config), *names, *(other for name in names for other in hardware_of(name))}
 
 
 def channels_of_board(name: str) -> list[str]:
-    """Return the IF_ID of each channel of a board or an instrument, for example of a CD_ID."""
+    """Return the name of each channel of a board or an instrument, for example of a CD_ID."""
     return sorted(other for other in hardware_of(name) if other.startswith("IF-"))
 
 
 def channels_of(config: PipelineConfig) -> list[str]:
-    """Return the IF_ID of each channel that a pipeline, a CD_ID, or a test uses, real ones and simulated ones. The Main MCP reserves the real ones before the start. Each CI_ID and CD_ID is a channel too."""
+    """Return the name of each channel that a pipeline, a CD_ID, or a test uses, real ones and simulated ones. The Main MCP reserves the real ones before the start. Each CI_ID and CD_ID is a channel too."""
     script = re.sub(r"^\s*#.*$", "", config.script, flags=re.MULTILINE)
     work = dict.fromkeys(re.findall(r"\bC[ID]-[A-Z0-9]+(?:-[A-Z0-9]+)*-\d{3}\b", script))
     from main_mcp.channels import channel_of_mock  # it needs the boards
@@ -742,13 +742,13 @@ def used_mcps(config: PipelineConfig) -> list[str]:
         names.append(PROFILING)
     if "--gdb" in config.script or any(step.gdb for step in steps):
         names.append(DEBUG)
-    devices = ([config.device] if config.device else []) + _other_devices(config)
+    devices = ([config.device] if config.device else []) + other_devices(config)
     return names + [device_mcp(name, find_device(name)) for name in devices]
 
 
 def uses_hardware(config: PipelineConfig) -> bool:
     """Return whether a pipeline uses anything real, so that the user has to approve it."""
-    if _other_devices(config):
+    if other_devices(config):
         return True
     return config.device is not None and find_device(config.device).target is None
 
@@ -758,14 +758,14 @@ def board_label(config: PipelineConfig) -> str:
     if config.device is None and (mode := config.variables.get("FIXTURE_MODE")):
         return " ".join([mode.upper(), *(config.uses if mode == "hil" else [])])
     if config.device is None:
-        return " ".join(["HIL", *others]) if (others := _other_devices(config)) else NO_BOARD
+        return " ".join(["HIL", *others]) if (others := other_devices(config)) else NO_BOARD
     return f"{'MOCK' if find_device(config.device).target else 'HIL'} {config.device}"
 
 
 def tested_hardware(config: PipelineConfig) -> tuple[str, str]:
     """Return the target board and the instruments of a run, for its report. A board counts too if it is only connected."""
     entries = load_config().devices
-    names = [*([config.device] if config.device else []), *_other_devices(config)]
+    names = [*([config.device] if config.device else []), *other_devices(config)]
     boards = [f"{name} (virtual)" if entries[name].target else name for name in names if is_board(entries[name])]
     instruments = [name for name in names if not is_board(entries[name])]
     if not boards:
@@ -934,7 +934,7 @@ class PipelineActions:
         return board_label(config)
 
     def folder(self, config: PipelineConfig) -> str:
-        return board_of_job(config, _other_devices(config))
+        return board_of_job(config, other_devices(config))
 
     def begin(self, device: str) -> None:
         board_job(device, "begin_run")
@@ -985,7 +985,7 @@ class PipelineActions:
         locks.acquire(run_name(config), config.kind, config.device or NO_BOARD, JOB_LOCK_SECONDS, job, used_mcps(config))
 
     def _instruments(self, config: PipelineConfig) -> list[str]:
-        return _other_devices(config)
+        return other_devices(config)
 
     def _user(self, config: PipelineConfig) -> tuple[str, str]:
         """Return what the status tells about who uses a project, and for what."""

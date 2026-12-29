@@ -165,7 +165,7 @@ All of them also have the server, the number of runs, and the pause. For CI, CD,
 | Request of anybody else | `Received: waiting for a maintainer` | GitHub | Within about a minute |
 | An answer in the form is missing or wrong | **`Error: the form is not complete`**, and the label `test:error` | GitHub | Within about a minute |
 | A board or project is in use | [`Waiting: the server is busy`](#the-server-is-busy), with the reason | The server | At its next look, within 10 minutes |
-| **The pipeline is not allowed on this server**, or a label is wrong | **`Error: the request was not started`**, with the reason, and the label `test:error` | The server | At its next look |
+| **The pipeline is not allowed on this server**, a label is wrong, or [a cable or a compiler is missing](main-mcp.md#errors-before-the-start) | **`Error: the request was not started`**, with the reason, and the label `test:error` | The server | At its next look |
 | The runs were stopped in the middle | **`Error: the runs were interrupted`**, and the label `test:failed` | The server | At its next start |
 | **The server is off**, has no internet, or no server has this name | `Waiting: no server has answered yet` | GitHub | After about 30 to 60 minutes |
 | The runs take longer than an hour, or the server was switched off during them | `Still running, or the server has stopped` | GitHub | After about 60 to 90 minutes |
@@ -433,4 +433,4 @@ Do it once, step by step, in [GitHub and Docker Setup](../github-docker-setup.md
     All posts: [Linux-cron](https://ahyuo79.blogspot.com/search/label/Linux-cron) · [DevOps-CI/CD](https://ahyuo79.blogspot.com/search/label/DevOps-CI%2FCD)
 
 !!! success "Next"
-    Look into a failure with [Crash Analysis](crash-analysis.md) or [Serial and GDB](serial-and-gdb.md).
+    Look into a failure with [Crash Analysis](../development/serial-gdb-crash.md#crash-analysis) or [Serial and GDB](../development/serial-gdb-crash.md).

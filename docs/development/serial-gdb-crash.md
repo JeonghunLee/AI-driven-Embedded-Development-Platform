@@ -1,10 +1,14 @@
-# Serial and GDB
+# Serial, GDB, and Crash Analysis
 
 <br/>
 
-!!! abstract "Serial and GDB"
-    Talk to a board over its **serial port** (pyserial), and flash, reset, and debug it with **OpenOCD** and **GDB**. An ESP32 without a debug probe is flashed and reset through its serial port, with **esptool**.
-    The same tools work on real boards and on the [Virtual Board](virtual-board.md).
+!!! abstract "Serial, GDB, and Crash Analysis"
+    Talk to a board over its **serial port**, stop it with **OpenOCD** and **GDB**, and find out **why its firmware crashed**.
+    The same tools work on real boards and on the [Virtual Board](../tools/virtual-board.md).
+
+## Overview
+
+<br/>
 
 ```mermaid
 flowchart LR
@@ -12,6 +16,7 @@ flowchart LR
     AGENT -->|flash_firmware, reset_target <br/> read_register, run_gdb| GDB["OpenOCD <br/> with a debug probe"]
     UART -->|pyserial| BOARD["Board"]
     GDB -->|JTAG / SWD| BOARD
+    AGENT -->|"get_crash_dump <br/> after a fault"| GDB
     AGENT -->|flash_firmware <br/> reset_target| ESP["esptool <br/> ESP32 without a debug probe"]
     ESP -->|the same serial port| BOARD
 
@@ -29,6 +34,15 @@ flowchart LR
     | **Serial port** | Text of the firmware. The processor goes on |
     | **OpenOCD** | Looks into the processor, and can stop it. It needs a debug probe |
     | **esptool** | Writes the flash of an ESP32 and restarts it. No registers and no GDB |
+
+**Start with what does not stop the board**, and go on only if it does not answer the question:
+
+| | You want to know | Use | Does the board stop? |
+|---|---|---|---|
+| **1** | What the firmware prints | [Serial Port](#serial-port) | No |
+| **2** | One register or address | `read_register`, see [OpenOCD](#openocd) | For a moment |
+| **3** | Why it has crashed | `get_crash_dump`, see [Crash Analysis](#crash-analysis) | It stands already |
+| **4** | What happens at one line of the source | `run_gdb`, see [GDB](#gdb) | **Yes** |
 
 ## Real Board Setup
 
@@ -53,14 +67,12 @@ flowchart LR
 
 3. For `openocd`, write the configuration of your probe and processor, see [OpenOCD](#openocd).
 
-    An ESP32 without a debug probe needs `esptool = "esp32s3"` instead, the name of its chip: flash and reset then go through `serial`. See [An ESP32-S3 without a Debug Probe](esp32.md#an-esp32-s3-without-a-debug-probe).
+    An ESP32 without a debug probe needs `esptool = "esp32s3"` instead, the name of its chip: flash and reset then go through `serial`. See [An ESP32-S3 without a Debug Probe](../tools/esp32.md#an-esp32-s3-without-a-debug-probe).
 
 !!! note "Virtual boards need no settings"
     Their UART and GDB connections are built in.
 
-## Which Adapter Is It
-
-<br/>
+### Which Adapter Is It
 
 `get_usb_adapters` lists the FTDI chips and other USB adapters of the server. It only reads what Linux already knows, so it **opens nothing** and does not disturb a running test.
 
@@ -74,7 +86,7 @@ flowchart LR
 Copy the entry of `ports` to `serial` in `devices.toml`. If an adapter is not `unique`, a name in `/dev/serial/by-path/` stays the same as long as it is in the same USB socket.
 
 !!! warning "Digilent devices also have an FTDI chip"
-    Never use a device of the kind `digilent` as an FTDI adapter. It belongs to the [Equipment MCP](sub-mcp.md#equipment-mcp).
+    Never use a device of the kind `digilent` as an FTDI adapter. It belongs to the [Equipment MCP](../tools/sub-mcp.md#equipment-mcp).
 
 ## Serial Port
 
@@ -145,7 +157,7 @@ OpenOCD connects a debug probe, such as an ESP-Prog or a J-Link, with the JTAG o
     Check the power of the board first. The ESP-Prog opens without it, but every bit that it reads is 0.
 
 !!! warning "Flash of an ESP32"
-    OpenOCD 0.12 of Ubuntu can debug an ESP32, but it has no driver for its flash. The server uses the OpenOCD of Espressif for it, which `lnxdev-cli install esp-idf` installs, see [ESP32 with ESP-IDF](esp32.md#tools).
+    OpenOCD 0.12 of Ubuntu can debug an ESP32, but it has no driver for its flash. The server uses the OpenOCD of Espressif for it, which `lnxdev-cli install esp-idf` installs, see [ESP32 with ESP-IDF](../tools/esp32.md#tools).
 
 !!! info "No open port"
     OpenOCD normally opens network ports that every account of the server can use. Here it opens none: commands go through a pipe.
@@ -188,9 +200,6 @@ Other commands are refused, because GDB can also run programs and write files on
     The board stops while GDB is attached, and `print` can write to memory.
     On real hardware, agents must ask for approval first.
 
-!!! success "Next"
-    See where the time goes with [Profilers](../test-framework/profilers.md), or explain a fault with [Crash Analysis](crash-analysis.md).
-
 !!! info "Blog, in Korean: OpenOCD and GDB"
     | Post | Topic |
     |---|---|
@@ -200,3 +209,71 @@ Other commands are refused, because GDB can also run programs and write files on
     | [VS Code 설정 및 Debug](https://ahyuo79.blogspot.com/2020/06/vs-code-debug.html) | Debug in VS Code |
 
     All posts: [OpenOCD](https://ahyuo79.blogspot.com/search/label/OpenOCD) · [Debug-GDB](https://ahyuo79.blogspot.com/search/label/Debug-GDB) · [JTAG/SWD](https://ahyuo79.blogspot.com/search/label/JTAG%2FSWD)
+
+## Crash Analysis
+
+<br/>
+
+`get_crash_dump` explains why firmware stopped: the **fault type**, its **cause**, and the **instruction** that failed. It works on the virtual board, and on a real Cortex-M board with [OpenOCD](#openocd), which was not tried with real hardware yet. For an ESP32, see [Tests Inside the Firmware](../tools/esp32.md#tests-inside-the-firmware).
+
+```mermaid
+flowchart LR
+    CRASH["Firmware fault"] --> DUMP["get_crash_dump"]
+    DUMP --> PC["Failing pc"]
+    PC -->|addr2line| SRC["Source line"]
+
+    classDef entry fill:#1c7ed633,stroke:#1c7ed6,stroke-width:2px
+    classDef result fill:#2f9e4433,stroke:#2f9e44,stroke-width:2px
+    classDef focus fill:#f08c0033,stroke:#f08c00,stroke-width:4px,font-weight:bold
+    class CRASH entry
+    class PC,SRC result
+    class DUMP focus
+```
+
+!!! info "How to read the picture"
+    | In the picture | Meaning |
+    |---|---|
+    | **pc** | The address of the instruction that failed |
+    | addr2line | Finds the line of the source for this address. It needs the ELF file of exactly this build |
+
+### Try It
+
+`crash.elf` reads an unmapped address after its first `tick`.
+
+!!! example "Prompt"
+    Flash /home/me/workspace/target_projects/hello/crash.elf on BD-Sim-1 and explain why it crashes.
+
+Then find the instruction in the source or symbol table, using the reported `pc`:
+
+```bash
+arm-none-eabi-addr2line -f -e ~/workspace/target_projects/hello/crash.elf 0x00000056
+```
+
+### Read the Result
+
+The answer has these fields:
+
+| Field | Meaning |
+|---|---|
+| **`summary`** | The fault and the address of the failing instruction. Or: no fault is active, or the address is not known, because the fault frame was not found or is on the process stack |
+| `fault_flags` | Causes reported by the processor, such as `PRECISERR` or `DIVBYZERO` |
+| `fault_address` | The address whose access failed, if known |
+| `fault_frame` | Registers at the moment of the fault |
+| `registers` | Registers now, usually inside the fault handler |
+| `stack` | 16 words from `sp` upwards |
+
+!!! warning "When the result is incomplete"
+    - **Lockup:** if the fault handler faults too, the virtual board stops and only the registers are available.
+    - **Process stack:** for code such as RTOS tasks, the cause is reported but not the `pc`.
+
+!!! info "Blog, in Korean: Find the place of a crash"
+    | Post | Topic |
+    |---|---|
+    | [ESP32 Backtrace 와 addr2line](https://ahyuo79.blogspot.com/2021/05/esp32-backtrace-addr2line.html) | From a backtrace of an ESP32 to the line of the source |
+    | [GNU binutils 관련 정리](https://ahyuo79.blogspot.com/2014/12/readelf-s.html) | GNU binutils: `addr2line`, `readelf`, `objdump` |
+    | [Linker script](https://ahyuo79.blogspot.com/2018/04/link-script.html) | Linker script: which address belongs to what |
+
+    All posts: [Debug-Trace](https://ahyuo79.blogspot.com/search/label/Debug-Trace) · [Debug-Binutils](https://ahyuo79.blogspot.com/search/label/Debug-Binutils) · [Lang-LinkerScript](https://ahyuo79.blogspot.com/search/label/Lang-LinkerScript)
+
+!!! success "Next"
+    See where the time goes with [Profilers](../test-framework/profilers.md), or read [Firmware Analysis](../analysis/firmware-analysis.md).

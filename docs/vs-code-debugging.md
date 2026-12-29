@@ -5,7 +5,7 @@
 !!! abstract "VS Code Debugging"
     Open `~/workspace` of the server in VS Code, press **F5**, and stop a board or a test at a line of its source.
     [Extensions](#extensions) · [The Menu](#the-menu) · [Debug a Board](#debug-a-board) · [Debug a Test](#debug-a-test) · [Your Own Project](#your-own-project)
-    Before: [Linux Server Setup](linux-server-setup.md). An AI agent needs nothing of this page: it debugs with [`run_gdb`](tools/serial-and-gdb.md#gdb).
+    Before: [Linux Server Setup](linux-server-setup.md). An AI agent needs nothing of this page: it debugs with [`run_gdb`](development/serial-gdb-crash.md#gdb).
 
 ```mermaid
 flowchart LR
@@ -226,7 +226,7 @@ Copy an entry in `~/workspace/.vscode/launch.json`, and change the project and t
 |---|---|
 | `program` | The ELF file, built with debug information (`-g`) |
 | `miDebuggerPath` | The GDB for its processor: `gdb-multiarch` for ARM, that of ESP-IDF for an ESP32 |
-| **`lnxdev-cli debug BD-A`** | The board of [`devices.toml`](workspace-structure.md#automate-a-board). It needs [`openocd`](tools/serial-and-gdb.md#openocd) there. A virtual board also needs the ELF file as the second word |
+| **`lnxdev-cli debug BD-A`** | The board of [`devices.toml`](workspace-structure.md#automate-a-board). It needs [`openocd`](development/serial-gdb-crash.md#openocd) there. A virtual board also needs the ELF file as the second word |
 | `monitor reset halt` | Restarts the board and stops it at the beginning |
 
 !!! note "What cannot be debugged here"
@@ -236,7 +236,7 @@ Copy an entry in `~/workspace/.vscode/launch.json`, and change the project and t
     With the debug engine of the extension C/C++ on the server, started by a program instead of the window: `BD-Sim-1` and the **real** `BD-ESP32` stopped twice at a breakpoint, `lnxdev-cli status` showed the board as in use, and after the end it was free and the firmware went on. `BD-Sim-ESP32` stopped twice in `tick`, with the values above. ++shift+f5++ while the firmware runs, and ++f5++ at once, worked three times one after another with `BD-Sim-ESP32`. ++f6++ was not tried.
 
 !!! success "Next"
-    Let the AI agent look for the cause: [Serial and GDB](tools/serial-and-gdb.md), and [Crash Analysis](tools/crash-analysis.md).
+    Let the AI agent look for the cause: [Serial and GDB](development/serial-gdb-crash.md), and [Crash Analysis](development/serial-gdb-crash.md#crash-analysis).
 
 !!! info "Blog, in Korean: Debug with VS Code"
     | Post | Topic |

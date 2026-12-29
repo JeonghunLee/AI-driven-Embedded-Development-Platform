@@ -24,6 +24,7 @@ from main_mcp.config import (
     select_test,
     select_worktree,
 )
+from main_mcp.job_errors import Known, error_of_device, errors_of, require_everything
 from main_mcp.locks import TURN_SECONDS, DeviceBusy, when_free
 from main_mcp.main_mcp import waiting_time
 from main_mcp.process_name import program, show_command
@@ -70,7 +71,7 @@ def describe_step(step: PipelineStep) -> str:
     return text
 
 
-def describe_pipeline(config: PipelineConfig) -> str:
+def describe_pipeline(config: PipelineConfig, known_now: Known | None = None) -> str:
     stages = {"build": config.build, "deploy": config.deploy, "test": config.test, "check": config.check}
     known = load_config().devices  # a mistake in devices.toml still ends the command
     if missing := [name for name in (config.device, *config.uses) if name and name not in known]:  # every server has other devices
@@ -80,6 +81,7 @@ def describe_pipeline(config: PipelineConfig) -> str:
     lines = [f"{config.name}: {board}, in {config.directory}"]
     if not missing:
         lines.append(f"  channels: {', '.join(channels_of(config)) or 'none, so it waits for no board'}")
+        lines += [describe_error(text).lstrip("\n") for text in errors_of(config, known_now)]
     lines += [f"  | {line}" for line in config.script.splitlines() if line.strip()]
     if config.boards:
         lines.append(f"  also for: {', '.join(config.boards)}, with --board")
@@ -90,6 +92,10 @@ def describe_pipeline(config: PipelineConfig) -> str:
             lines.append(f"  deploy.flash: {config.firmware}")
         lines += [f"  {stage}.{step.name}: {describe_step(step)}" for step in steps]
     return "\n".join(lines)
+
+
+def describe_error(text: str) -> str:
+    return f"\n  error: {text}" if text else ""
 
 
 def approve(config: PipelineConfig, amount: str, approved: bool) -> None:
@@ -157,6 +163,7 @@ def run_config(config: PipelineConfig, arguments: argparse.Namespace) -> int:
     """Run a pipeline, or a test job, as often as the arguments say."""
     planned = arguments.repeat or (None if arguments.minutes else 1)  # None: only the time limits the runs
     amount = f"{planned} time(s)" if planned else f"for {arguments.minutes:g} minutes"
+    require_everything(config)  # before the question to the user
     approve(config, amount, arguments.approved)
     if arguments.publish and PLACE not in config.report:
         config.report = [*config.report, PLACE]
@@ -316,14 +323,14 @@ def main() -> int:
     def work() -> int:
         if arguments.action == "run":
             return run(arguments)
-        good, bad = load_pipelines()
+        (good, bad), now = load_pipelines(), Known()
         for config in good.values():
-            print(describe_pipeline(config))
+            print(describe_pipeline(config, now))
         ci_ids, cd_ids, wrong = load_ids()
         for ci in ci_ids.values():
-            print(f"{ci.ci_id}: {ci.description}, in {ci.directory}\n  channels: {ci.ci_id}, for {board_of_build(ci.ci_id)}")
+            print(f"{ci.ci_id}: {ci.description}, in {ci.directory}\n  channels: {ci.ci_id}, for {board_of_build(ci.ci_id)}" + describe_error(now.error_of_build(ci.ci_id)))
         for cd in cd_ids.values():
-            print(f"{cd.cd_id}: {cd.description}, {cd.ci_id} onto {cd.board}\n  channels: {', '.join([cd.cd_id, *channels_of_board(cd.board)])}")
+            print(f"{cd.cd_id}: {cd.description}, {cd.ci_id} onto {cd.board}\n  channels: {', '.join([cd.cd_id, *channels_of_board(cd.board)])}" + describe_error(error_of_device(cd.board, now)))
         for reason in (bad | wrong).values():
             print(f"Not usable: {reason}", file=sys.stderr)
         return PASSED

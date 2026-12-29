@@ -34,7 +34,7 @@ You ask the AI agent, and it calls the tool. A [GitHub issue](../tools/github-is
 
 | Command | What it does |
 |---|---|
-| **`lnxdev-cli list`** | All pipelines, `CI_ID`s, `CD_ID`s, and tests |
+| **`lnxdev-cli list`** | All pipelines, `CI_ID`s, `CD_ID`s, and tests; for a pipeline also its channels, and an `error` if something is missing now |
 | **[`lnxdev-cli run <ID>`](#lnxdev-cli-run)** | Runs an ID. **Not recommended**: use an [MCP tool](#use-an-mcp-tool-instead) or an issue |
 | **`lnxdev-cli status`** | What is in use, who waits, the latest results, and all Sub MCPs |
 | [`lnxdev-cli use <device> <command>`](#lnxdev-cli-use) | Reserves a board, an instrument, or a project while a command runs |

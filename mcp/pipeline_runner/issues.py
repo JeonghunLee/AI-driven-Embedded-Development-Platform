@@ -46,6 +46,7 @@ from main_mcp.config import (
     select_test,
     select_worktree,
 )
+from main_mcp.job_errors import require_everything
 from main_mcp.locks import DeviceBusy, main_client, unregistered_user, when_free
 from main_mcp.main_mcp import Claim
 from main_mcp.mcp_status import RUNS, describe_seconds, run_time
@@ -671,6 +672,7 @@ def _run(config: IssuesConfig, number: int, labels: set[str], received: datetime
     try:
         pipeline, repeat = select_pipeline(config, labels), select_repeat(config, labels)
         interval = select_interval(labels, pipeline)
+        require_everything(pipeline)  # such as a missing cable: the answer names the channel
     except ToolError as exc:
         text = str(exc)
         comment(config, number, not_started(text))

@@ -143,7 +143,7 @@ flowchart LR
 | Local LLM | Runs pipelines, collects logs, commits, and writes pull requests on command of an agent |
 
 !!! note "Current state"
-    Real boards support locks, UART, and SSH, and with [OpenOCD](tools/serial-and-gdb.md#openocd) also flash, reset, registers, GDB, and the crash dump of a Cortex-M. An ESP32 [without a debug probe](tools/esp32.md#an-esp32-s3-without-a-debug-probe) is flashed and reset through its UART. With a [real ESP32](tools/esp32.md#status), flash, reset, registers, a breakpoint with GDB, and firmware profiling passed. The crash dump was not tried with a real Cortex-M yet.
+    Real boards support locks, UART, and SSH, and with [OpenOCD](development/serial-gdb-crash.md#openocd) also flash, reset, registers, GDB, and the crash dump of a Cortex-M. An ESP32 [without a debug probe](tools/esp32.md#an-esp32-s3-without-a-debug-probe) is flashed and reset through its UART. With a [real ESP32](tools/esp32.md#status), flash, reset, registers, a breakpoint with GDB, and firmware profiling passed. The crash dump was not tried with a real Cortex-M yet.
 
 #### More Than a Self-Hosted Runner
 
@@ -177,15 +177,16 @@ A self-hosted runner of GitHub Actions runs fixed steps on a computer with board
 | See which tool takes which ID | [IDs in the MCP](tools/ids-in-the-mcp.md) |
 | Share boards between agents | [Device Locks](tools/device-locks.md) |
 | Run firmware without hardware | [Virtual Board](tools/virtual-board.md) |
-| Use a serial port or GDB | [Serial and GDB](tools/serial-and-gdb.md) |
+| Use a serial port or GDB | [Serial and GDB](development/serial-gdb-crash.md) |
 | Stop a board at a line of its source, yourself | [VS Code Debugging](vs-code-debugging.md) |
 | **Test a board, and find out why a test fails** | [Test Automation](test-automation.md) |
-| Find out why firmware crashed | [Crash Analysis](tools/crash-analysis.md) |
+| Find out why firmware crashed | [Crash Analysis](development/serial-gdb-crash.md#crash-analysis) |
 | Find slow code | [Profilers](test-framework/profilers.md) |
 | Build, flash, and test in one go | [Pipeline Runner](tools/pipeline-runner.md) |
 | Repeat tests from a GitHub issue | [GitHub Issue-driven Workflow](tools/github-issue-driven-workflow.md) |
 | **See how work reaches the board** | [Target Board](target-boards.md) |
 | Hand work to a local LLM | [Local LLM](tools/local-llm.md) |
+| Know what works today, and what comes next | [Development](development/overview.md) |
 | Understand the parts | [Main MCP](tools/main-mcp.md), [Sub MCP](tools/sub-mcp.md), [Pipeline Plan](pipeline-plan.md) |
 
 

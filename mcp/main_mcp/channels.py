@@ -1,4 +1,4 @@
-"""The channels of the server, each with an ID: how many UARTs and JTAGs are there, real (HIL) or virtual (MOCK), and who uses one?
+"""The channels of the server, each with a name: how many UARTs and JTAGs are there, real (HIL) or virtual (MOCK), and who uses one?
 
 They come from the settings and from each channel of the USB, so nobody writes them down. A test with "mock" makes its own while it runs.
 """
@@ -152,7 +152,7 @@ def describe_capacity(entry: DeviceEntry, known: list[Channel]) -> str:
 
 
 def device_of(name: str, devices: dict[str, DeviceEntry]) -> str:
-    """Return the board or instrument of an IF_ID. It is reserved as a whole: JTAG stops the processor, so the UART would be silent."""
+    """Return the board or instrument of a channel. It is reserved as a whole: JTAG stops the processor, so the UART would be silent."""
     known = [one for one in all_channels(devices) if one.device != NOT_IN_SETTINGS]
     for one in known:
         if name in (one.id, one.name()):  # the USB ID can be left out

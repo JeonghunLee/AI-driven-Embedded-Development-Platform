@@ -32,6 +32,7 @@ from main_mcp.config import (
     select_board,
     select_worktree,
 )
+from main_mcp.job_errors import Known, error_of_device, errors_of, require_everything
 from main_mcp.locks import Holder, main_client, when_free
 from main_mcp.main_mcp import STOPS
 from main_mcp.mcp_status import McpStatus, read_mcp_status, run_time
@@ -276,7 +277,7 @@ def get_mcp_status() -> list[McpStatus]:
     also works. "process" tells whether the process of a Sub MCP is alive and how often it was started again; "not started" is normal
     without a job. "jobs" are its single jobs now; run_gdb also shows the Debug MCP as used, or busy with the last board. "events" is what the Monitor MCP has noticed
     in the last 24 hours, such as a cable that was missing for a while; "stalled" in used_by means that a run makes no progress. Each user has the time since its start and, from earlier runs, the time that is
-    left. "channels" are the UART and JTAG of a board or an adapter, each with its ID (IF-TA-UART-ESP32) and its "phase": idle, used, missing, or new, HIL for a real one
+    left. "channels" are the UART and JTAG of a board or an adapter, each with its name (IF-TA-UART-ESP32) and its "phase": idle, used, missing, or new, HIL for a real one
     and MOCK for a virtual one. The jobs that wait for a device are in the order in which they get it.
     """
     return read_mcp_status()
@@ -714,21 +715,22 @@ class Pipeline:
     check: list[str]  # only after a failure on the device
     script: str = ""  # its steps, if the pipeline is a script
     report: list[str] = field(default_factory=list)  # where it also reports
-    channels: list[str] = field(default_factory=list)  # the IF_ID of each UART, JTAG, and other channel that it uses: pipelines without a common one run at the same time
-    error: str = ""  # why its files cannot be used
+    channels: list[str] = field(default_factory=list)  # the name of each UART, JTAG, and other channel that it uses: pipelines without a common one run at the same time
+    error: str = ""  # why it cannot start now: its files cannot be used, or a channel or a tool is missing
 
 
 @mcp.tool(annotations=ToolAnnotations(read_only_hint=True))
 def get_pipelines() -> list[Pipeline]:
     """List the configured pipelines and the steps of their build, deploy, and test stages, and every CI_ID and CD_ID.
 
+    "error" tells before the start why one cannot run now, such as a missing cable, with the name of the channel.
     run_pipeline also runs one CI_ID (build and verify) or CD_ID (bring the kept build onto a board) alone.
     """
     good, bad = load_pipelines()
-    known = load_config().devices.keys()
+    known, now = load_config().devices.keys(), Known()
     ci_ids, cd_ids, wrong = load_ids()
-    ids = [Pipeline(ci.ci_id, str(ci.directory), None, [name for name, _ in ci.steps], [], None, [], [], channels=[ci.ci_id]) for ci in ci_ids.values()]
-    ids += [Pipeline(cd.cd_id, "", cd.board, [], [cd.ci_id, *(name for name, _ in cd.steps)], ci_ids[cd.ci_id].firmware, [], [], channels=[cd.cd_id, *channels_of_board(cd.board)]) for cd in cd_ids.values()]
+    ids = [Pipeline(ci.ci_id, str(ci.directory), None, [name for name, _ in ci.steps], [], None, [], [], channels=[ci.ci_id], error=now.error_of_build(ci.ci_id)) for ci in ci_ids.values()]
+    ids += [Pipeline(cd.cd_id, "", cd.board, [], [cd.ci_id, *(name for name, _ in cd.steps)], ci_ids[cd.ci_id].firmware, [], [], channels=[cd.cd_id, *channels_of_board(cd.board)], error=error_of_device(cd.board, now)) for cd in cd_ids.values()]
     return [
         Pipeline(
             name=name,
@@ -742,6 +744,7 @@ def get_pipelines() -> list[Pipeline]:
             script=config.script,
             report=config.report,
             channels=channels_of(config) if {name for name in (config.device, *config.uses) if name} <= known else [],
+            error="; ".join(errors_of(config, now)),
         )
         for name, config in good.items()
     ] + ids + [Pipeline(name, "", None, [], [], None, [], [], error=reason) for name, reason in (bad | wrong).items()]
@@ -863,6 +866,7 @@ def run_pipeline(
     and call get_pipeline_result later. Use this, not the command lnxdev-cli run: a command stops when an agent or an issue needs its board.
     """
     config = select_board(select_worktree(load_pipeline(pipeline), worktree), board)
+    require_everything(config)
     results = pipeline_runs.result_folder(config, load_result_dir())
     run_id = pipeline_runs.start(config, results)
     if config.report:
@@ -945,6 +949,7 @@ def run_test(
     For several steps one after another, such as build, flash, and test, use run_pipeline.
     """
     config = load_tests(test_id, fixture_mode)
+    require_everything(config)
     interval = config.sec_run_interval if sec_run_interval is None else sec_run_interval
     return test_jobs.result(test_jobs.start(config, repeat, interval), wait_seconds)
 
@@ -1120,8 +1125,7 @@ def delegate_work(
         check_project(config.directory)
     llm = load_local_llm_config()
     changes = GitWork(config.directory) if commit else None
-    if config.device:
-        find_device(config.device)
+    require_everything(config)
 
     results = pipeline_runs.result_folder(config, load_result_dir())
 

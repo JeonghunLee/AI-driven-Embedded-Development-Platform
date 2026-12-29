@@ -301,7 +301,7 @@ AI agents never connect to a Sub MCP directly.
 <!-- --8<-- [end:status-place] -->
 
 <!-- --8<-- [start:scheduler] -->
-**The status decides who gets a device**, and nothing else is needed. The Main MCP looks whether somebody uses it; `error` does not refuse a job, it only tells why it will probably fail:
+**The status decides who gets a device**, and nothing else is needed. The Main MCP looks first whether something is missing, then whether somebody uses it:
 
 ```mermaid
 ---
@@ -312,6 +312,7 @@ config:
 ---
 flowchart LR
     A["Pipeline, test, <br/> or AI agent"]
+    X["ERROR, not started <br/> with the missing channel"]
     subgraph Main["MAIN MCP: one step, nobody comes in between"]
         N{"STATUS <br/> of the device <br/> idle?"}
         B["Set it to <br/> busy"]
@@ -322,6 +323,7 @@ flowchart LR
     A --> N
     N -->|yes| B --> R --> F
     N -->|"no"| W
+    N -->|"a cable or <br/> a tool is missing"| X
     F -->|"the first one is next"| W
     W --> N
 
@@ -335,9 +337,12 @@ flowchart LR
     class B mcp
     class R target
     class F result
+    classDef wrong fill:#e0313133,stroke:#e03131,stroke-width:2px
+    class X wrong
     style Main fill:#f08c0011,stroke:#f08c00,stroke-width:3px
 ```
 
+- **An error is known before the start.** A job names all its channels and builds, so it is refused at once when one is missing, with the name of the channel and the reason. It does not wait, and nothing has run.
 - **Looking and setting are one step.** If a job first read `idle` and set `busy` afterwards, two jobs could read `idle` at the same moment and both use the board.
 - **First come, first served.** Who waits keeps the place. A new job cannot overtake, not even in the moment when the device becomes free.
 - **A repeated test lets others go first between two runs**, then waits up to 10 minutes for its next turn. So a test that runs overnight does not block everybody. A pipeline keeps its board until its last run, because the board has its firmware.

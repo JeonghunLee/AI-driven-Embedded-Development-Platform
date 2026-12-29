@@ -71,6 +71,7 @@ What works today:
 | **[Status](#status-and-waiting-line)** | Every board, instrument, pipeline, and test in use; it survives a restart |
 | **[Status of all Sub MCPs](#the-main-mcp-knows-every-sub-mcp)** | Who uses them, who waits, what is missing, is the process alive, and which single job runs |
 | **[Everything a job needs](queue-management.md#everything-a-job-needs)** | Known before the start: the board, the instruments, and the project are given together, or not at all |
+| **[Errors before the start](#errors-before-the-start)** | A job whose cable or compiler is missing is refused at once, with the name of the channel |
 | **[Waiting line](queue-management.md#who-gets-a-device)** | Pipelines, tests, and the Sub Agent wait for a device in the order in which they came; the start of the next one is estimated |
 | [Time estimate](queue-management.md#time-estimates) | How long a run already lasts, and how long it still takes, from at least 5 earlier runs |
 | Local LLM | The only [queue for jobs](local-llm.md), `fifo` or `priority` |
@@ -90,6 +91,58 @@ What works today:
     A single job, such as reading a register, takes a moment, so nobody has to stand in line for it. What takes long is a pipeline or a repeated test, and it does not wait for a Sub MCP but for a **board**. So the line is at the device. The local LLM is different: one answer can take a minute, and all agents share one model.
 
     A board gets a queue [only if it is needed](queue-management.md#queue-only-if-needed).
+
+#### Errors Before the Start
+
+**The Main MCP knows in advance what a job needs, so it also knows in advance that it cannot work.** A pipeline, a `CI_ID`, a `CD_ID`, and a test then get an **error** at once, instead of failing after some minutes:
+
+```mermaid
+---
+config:
+  layout: elk
+  flowchart:
+    curve: step
+---
+flowchart LR
+    J["JOB <br/> PL, CI, CD, or CT <br/> names its channels"] --> M{"MAIN MCP <br/> compares them"}
+    S["SUB MCPs <br/> report the phase <br/> of each channel"] --> M
+    M -->|"one is missing"| E["ERROR <br/> not started"]
+    M -->|"one is used"| W["WAITS <br/> in line"]
+    M ==>|"all are idle"| R["STARTS"]
+
+    classDef entry fill:#1c7ed633,stroke:#1c7ed6,stroke-width:2px
+    classDef focus fill:#f08c0066,stroke:#f08c00,stroke-width:4px,font-weight:bold
+    classDef mcp fill:#7048e833,stroke:#7048e8,stroke-width:2px
+    classDef wrong fill:#e0313133,stroke:#e03131,stroke-width:2px
+    classDef result fill:#2f9e4433,stroke:#2f9e44,stroke-width:2px
+    class J entry
+    class S mcp
+    class M focus
+    class E wrong
+    class W,R result
+```
+
+| Job | It gets an error when this is missing |
+|---|---|
+| **Pipeline** (`PL-*`) | Anything of its `CI_ID`s, its board, or its instruments |
+| **CI** (`CI-*`) | Its compiler: Docker does not run, and the programs are not installed either |
+| **CD** (`CD-*`) | The UART or JTAG of its board |
+| **CT** (`CT-*`) | With `hil`, its board or instrument. With `mock`, it needs none |
+
+**Where you see it:**
+
+| Before the start | At the start |
+|---|---|
+| `error` in `get_pipelines`, and in `lnxdev-cli list` | The agent and the command get the reason at once |
+| The channel is `missing` in `get_mcp_status` | A GitHub issue gets the label `test:error`, with the reason |
+
+```console
+$ lnxdev-cli run PL-ESP32-Full
+PL-ESP32-Full cannot start. IF-TA-UART-ESP32, IF-TA-JTAG-ESP32 missing: /dev/ttyUSB0 does not exist. Is the cable connected?
+```
+
+??? note "A board that is away only for a moment"
+    A reset can take a board away from the USB. So the server looks again for 5 seconds before it refuses a job. A cable that is lost **during** a run is a failure of this run, and the next repetition tries again.
 
 ## Tools
 
@@ -149,7 +202,7 @@ Sub MCPs:
 | **`RUN_ID`** | Which run it is: the name of its folder in `result/`, for `get_job_log` |
 | `step` | The repetition, and the step that runs now |
 | **`time`** | The rest of this run, and of all runs. It is shown only after 5 earlier runs that passed, see [Time Estimates](queue-management.md#time-estimates) |
-| **`- used:`**, `- idle:`, `- missing:` | **Phase** of one [channel](device-locks.md#channels) with its ID, `HIL` or `MOCK`, and its place. `- new:` is a port that is not in the settings |
+| **`- used:`**, `- idle:`, `- missing:` | **Phase** of one [channel](device-locks.md#channels) with its name, `HIL` or `MOCK`, and its place. `- new:` is a port that is not in the settings |
 | `CI-...`, `CD-...` | Each `CI_ID` is a channel of the Build MCP, and each `CD_ID` one of its board |
 | **`capacity`** | How many channels there are, and how many are free: of an FTDI chip, and of tests with `mock` |
 | `waiting` | Who comes next, with a number |

@@ -136,7 +136,7 @@ All tools, sorted by MCP:
 | Profiling MCP | `profile_firmware` | Functions in which firmware spends its time | Yes |
 | Profiling MCP | `get_cpu_profile` | Functions in which a Linux process spends its CPU time | No |
 | Profiling MCP | `get_memory_usage` | Linux processes that use the most memory | No |
-| Pipeline Runner | `get_pipelines` | Configured pipelines and their steps, and every CI_ID and CD_ID | No |
+| Pipeline Runner | `get_pipelines` | Configured pipelines and their steps, and every CI_ID and CD_ID, with their channels and an `error` if something is missing now | No |
 | Pipeline Runner | `run_pipeline` | Build, deploy, flash, and test in the background, one step after another; also one CI_ID or CD_ID alone | If it uses a device |
 | Pipeline Runner | `get_pipeline_result` | State of a run, with the errors and warnings of each step | No |
 | Pipeline Runner | `stop_pipeline` | Stop a run of this connection; deploying and flashing are finished first | No |
@@ -168,7 +168,7 @@ All tools, sorted by MCP:
     `jobs` names the single job that runs, and `process` tells whether the process of the Sub MCP is alive. A single `run_gdb` shows the board as `busy`, and the Debug MCP as `used` while another board is free. Git is not in the list, because the command `git` does this work. A device without any connection in `devices.toml` counts as an instrument.
 
 !!! info "Real and virtual boards"
-    `read_uart_log`, `write_uart`, and `run_gdb` work on both. `flash_firmware`, `reset_target`, `read_register`, `get_crash_dump` (Cortex-M), and `profile_firmware` need a [Virtual Board](virtual-board.md), or a real board with [OpenOCD](serial-and-gdb.md#openocd). An [ESP32 without a debug probe](esp32.md#an-esp32-s3-without-a-debug-probe) has `flash_firmware`, `reset_target`, and the UART, but no `run_gdb`. On a real board, `profile_firmware` also needs the ELF file that runs on it.
+    `read_uart_log`, `write_uart`, and `run_gdb` work on both. `flash_firmware`, `reset_target`, `read_register`, `get_crash_dump` (Cortex-M), and `profile_firmware` need a [Virtual Board](virtual-board.md), or a real board with [OpenOCD](../development/serial-gdb-crash.md#openocd). An [ESP32 without a debug probe](esp32.md#an-esp32-s3-without-a-debug-probe) has `flash_firmware`, `reset_target`, and the UART, but no `run_gdb`. On a real board, `profile_firmware` also needs the ELF file that runs on it.
 
 !!! danger "Tools that change device state"
     `flash_firmware` and `reset_target` replace or restart the running firmware.

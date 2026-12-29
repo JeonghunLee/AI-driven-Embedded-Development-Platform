@@ -88,8 +88,8 @@ A debugger. It stops a program and shows where it is and what its variables cont
 | About | Details |
 |---|---|
 | **Program of the server** | `step crash --with gdb ./app` shows the functions that were running when it crashed |
-| **Firmware** | `run_gdb`, or `step check --gdb "..."`, see [GDB](../tools/serial-and-gdb.md#gdb) |
-| After a failed pipeline | `get_crash_dump` shows the fault, its cause, and the instruction, see [Crash Analysis](../tools/crash-analysis.md) |
+| **Firmware** | `run_gdb`, or `step check --gdb "..."`, see [GDB](../development/serial-gdb-crash.md#gdb) |
+| After a failed pipeline | `get_crash_dump` shows the fault, its cause, and the instruction, see [Crash Analysis](../development/serial-gdb-crash.md#crash-analysis) |
 | Without hardware | [QEMU](../tools/virtual-board.md), a virtual board |
 | Checked with | `CT-TOOL-005`: a crash made on purpose is found |
 
@@ -115,7 +115,7 @@ Connects a debug probe with JTAG or SWD to the board.
 |---|---|
 | **Shows** | Registers of the processor and of the chip |
 | **Also does** | Flash and reset |
-| How | `read_register`, `flash_firmware`, `reset_target`, see [OpenOCD](../tools/serial-and-gdb.md#openocd) |
+| How | `read_register`, `flash_firmware`, `reset_target`, see [OpenOCD](../development/serial-gdb-crash.md#openocd) |
 | Checked with | `CT-JTAG-*` |
 
 !!! info "Blog, in Korean: OpenOCD"
@@ -291,7 +291,7 @@ Reads and writes the UART, where most boards print their messages.
 
 | About | Details |
 |---|---|
-| **How** | `read_uart_log`, or `step boot --expect "ready"`, see [Serial Port](../tools/serial-and-gdb.md#serial-port) |
+| **How** | `read_uart_log`, or `step boot --expect "ready"`, see [Serial Port](../development/serial-gdb-crash.md#serial-port) |
 | Checked with | `CT-UART-*` |
 
 #### tcpdump

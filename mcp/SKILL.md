@@ -8,7 +8,7 @@ description: "How to use the MCP server lnxdev: which tool for a build, flash, t
 | You want to | Tool |
 | :--- | :--- |
 | See what is free, and what has an error | `get_mcp_status` |
-| Build, flash, and test in known steps | `get_pipelines`, then `delegate_work` or `run_pipeline` |
+| Build, flash, and test in known steps | `get_pipelines`, then `delegate_work` or `run_pipeline`. One with an `error` cannot start now: it names the missing channel. Two without a common one in `channels` run at the same time |
 | Run one test, also repeated | `get_test_list`, then `run_test` |
 | Only build | `build_project` |
 | Read the result and the logs | `get_job_results`, `get_job_log` with the `run_id` |

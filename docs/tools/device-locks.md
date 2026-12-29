@@ -13,7 +13,7 @@
     |---|---|---|
     | Nobody | `idle` | The first one who asks |
     | A pipeline, an agent with `lock_device`, `lnxdev-cli use`, [VS Code Debugging](../vs-code-debugging.md), or a test with `hil` | `busy` | Nobody else |
-    | Nobody, but a tool or a cable is missing | `error` | It can be reserved, but the job will probably fail |
+    | Nobody, but a tool or a cable is missing | `error` | No job: a pipeline, a `CI_ID`, a `CD_ID`, or a test that needs it is [refused at once](main-mcp.md#errors-before-the-start), with the reason. An agent can still reserve it, to look for the mistake |
 
     **So a correct status is what matters most**, see [Status and Waiting Line](main-mcp.md#status-and-waiting-line). There is no queue for the devices: it would be added [only if it is needed](queue-management.md#queue-only-if-needed).
 
@@ -130,7 +130,7 @@ What a second job does while the first one runs:
 
 #### Channels
 
-**Each UART, JTAG, and other connection is a channel with an ID**, its `IF_ID`, and the Main MCP counts them, real ones (`HIL`) and those of virtual boards (`MOCK`) apart. `lnxdev-cli status`:
+**Each UART, JTAG, and other connection is a [channel](sub-mcp.md#status-channel-and-phase) with a name of its own**, and the Main MCP counts them, real ones (`HIL`) and those of virtual boards (`MOCK`) apart. `lnxdev-cli status`:
 
 ```text
 Channels: UART 2 HIL (1 used), 3 MOCK; JTAG 1 HIL (1 used); USB 2 HIL
@@ -450,7 +450,7 @@ None of them changes an entry that exists. An example also adds its pipeline in 
 
 === "Microcontroller with JTAG"
 
-    With a debug probe, the server can also flash, reset, read registers, and use GDB. It starts OpenOCD itself, with the file `BD-ESP32.cfg` for the probe and the processor, see [OpenOCD](serial-and-gdb.md#openocd).
+    With a debug probe, the server can also flash, reset, read registers, and use GDB. It starts OpenOCD itself, with the file `BD-ESP32.cfg` for the probe and the processor, see [OpenOCD](../development/serial-gdb-crash.md#openocd).
 
     Here the probe is an FTDI adapter, which is an instrument with an entry of its own. `equipments` makes both **one hardware**: who locks one of them also has the other.
 

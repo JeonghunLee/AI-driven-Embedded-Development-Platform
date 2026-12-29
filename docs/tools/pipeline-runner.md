@@ -114,7 +114,7 @@ flowchart LR
 | **From the start to the end** | Those of its board and instruments are `used`: `IF-TA-*`, `IF-EQ-*`, `IF-MO-*` |
 | Only in the build step | Its `CI_ID` is `used` |
 | Only in the flash step | Its `CD_ID` is `used` |
-| A cable is gone | `missing`, with the place where it was |
+| A cable is gone | `missing`, with the place where it was. **Before the start, the pipeline then gets an [error](main-mcp.md#errors-before-the-start)** and does not begin |
 | **At the end** | All are `idle` |
 
 See the channels of all pipelines before you start one:
@@ -573,7 +573,7 @@ Pipelines differ in what is connected to the board. Describe it once in `devices
 |---|---|---|
 | **FTDI or other USB to UART adapter** | `serial = "/dev/serial/by-id/..."` | `expect`, `send`, `uart_command` |
 | **Ethernet**, for a board with Linux | `ssh = "root@board.example"` | `ssh_command` |
-| **Debug probe with OpenOCD**, such as FTDI JTAG | `openocd = "BD-A.cfg"`, see [OpenOCD](serial-and-gdb.md#openocd) | `flash`, `gdb` |
+| **Debug probe with OpenOCD**, such as FTDI JTAG | `openocd = "BD-A.cfg"`, see [OpenOCD](../development/serial-gdb-crash.md#openocd) | `flash`, `gdb` |
 | **ESP32 without a debug probe** | `serial` and `esptool = "esp32s3"` | `flash`, and the steps of the UART |
 | Virtual board | `target = "qemu-mps2-an385"` | `expect`, `send`, `gdb`, `profile_seconds`, `power = "cycle"` |
 
@@ -811,4 +811,4 @@ With `-c`, a run after the first one skips build, deploy, and flash:
     On real hardware, agents must ask for approval before `run_pipeline`. Do not use `lnxdev-cli use` for the same device inside a step: it would wait for the lock of the run.
 
 !!! success "Next"
-    Repeat a pipeline from a GitHub issue with [GitHub Issue-driven Workflow](github-issue-driven-workflow.md). Explain a crash with [Crash Analysis](crash-analysis.md), or look closer with [Serial and GDB](serial-and-gdb.md) and [Profilers](../test-framework/profilers.md).
+    Repeat a pipeline from a GitHub issue with [GitHub Issue-driven Workflow](github-issue-driven-workflow.md). Explain a crash with [Crash Analysis](../development/serial-gdb-crash.md#crash-analysis), or look closer with [Serial and GDB](../development/serial-gdb-crash.md) and [Profilers](../test-framework/profilers.md).
