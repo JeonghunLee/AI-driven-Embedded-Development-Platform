@@ -1,0 +1,35 @@
+{
+  "run_id": "20261230-072707-CT-SALEAE-all",
+  "server": "Server-JH",
+  "test_id": "CT-SALEAE-001",
+  "status": "PASS",
+  "mode": "mock",
+  "seconds": 0.008,
+  "category": "functional",
+  "fixture_id": "",
+  "ended": "2026-12-30T07:27:11+09:00",
+  "interfaces": [],
+  "equipments": [
+    "Saleae"
+  ],
+  "tools": [],
+  "metrics": {
+    "channels": 4,
+    "seconds": 0.5
+  },
+  "statistics": {
+    "D0_edges": 0,
+    "D1_edges": 0,
+    "D2_edges": 0,
+    "D3_edges": 0
+  },
+  "sub_tests": [
+    {
+      "name": "Open digital inputs",
+      "status": "PASS",
+      "capture": "run-001-test-CT-SALEAE-001-1.svg",
+      "waveform": "run-001-test-CT-SALEAE-001-1.vcd"
+    }
+  ],
+  "log": "run-001-test-CT-SALEAE-001.log"
+}

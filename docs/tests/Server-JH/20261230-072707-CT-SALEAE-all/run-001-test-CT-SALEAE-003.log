@@ -1,0 +1,20 @@
+CT-SALEAE-003, mock: PASS after 0.001 s, ended 2026-12-30 07:27:11
+What it checks: Decode a UART of 115200 baud on channel 0 of a Saleae
+Board: NoBoard
+Instruments: Saleae
+
+--- Steps of the test ---
+PASS Bytes are decoded
+PASS No byte has an error
+
+--- Values ---
+decoded_rows = 6
+errors = 0
+text = tick
+
+--- What happened, in seconds since the start of the test ---
+    0.001 s  MockLogic2.connect() (0.0 ms)
+    0.002 s  MockLogic2.decode('Async Serial', {Input Channel: 0, Bit Rate (Bits/s): 115200}, [0]) -> [{type: 'data', data: '0x74'}, {type: 'data', data: '0x69'}, {type: 'data', data: '0x63'}, {type: 'data', data: '0x6B'}, {type: 'data', data: '0x0D'}, {type: 'data', data: '0x0A'}] (0.2 ms)
+    0.002 s  step: PASS Bytes are decoded
+    0.002 s  step: PASS No byte has an error
+    0.002 s  MockLogic2.disconnect() (0.0 ms)

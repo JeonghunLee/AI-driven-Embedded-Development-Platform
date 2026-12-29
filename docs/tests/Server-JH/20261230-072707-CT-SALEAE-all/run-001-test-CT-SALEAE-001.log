@@ -1,0 +1,21 @@
+CT-SALEAE-001, mock: PASS after 0.008 s, ended 2026-12-30 07:27:11
+What it checks: Record four digital channels of a Saleae with open inputs
+Board: NoBoard
+Instruments: Saleae
+
+--- Steps of the test ---
+PASS Open digital inputs
+
+--- Values ---
+channels = 4
+seconds = 0.5
+D0_edges = 0
+D1_edges = 0
+D2_edges = 0
+D3_edges = 0
+
+--- What happened, in seconds since the start of the test ---
+    0.001 s  MockLogic2.connect() (0.0 ms)
+    0.002 s  MockLogic2.capture(range, []) -> SaleaeCapture(seconds=0.5, digital={0: [[0, 0]], 1: [[0, 0]], 2: [[0, 0]], 3: [[0, 0]]}, analog={}) (0.6 ms)
+    0.009 s  step: PASS Open digital inputs
+    0.010 s  MockLogic2.disconnect() (0.0 ms)
