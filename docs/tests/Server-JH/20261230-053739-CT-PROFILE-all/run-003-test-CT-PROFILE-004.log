@@ -1,0 +1,24 @@
+CT-PROFILE-004, hil: PASS after 0.515 s, ended 2026-12-30 05:44:12
+What it checks: Measure the time and the memory of a C program that talks to the UART
+Board: BD-ESP32
+Interfaces: USB-UART
+Tools: memcheck, helgrind, gdb, ltrace, massif, time
+Fixture: FIXTURE-021
+
+--- Steps of the test ---
+PASS Every message comes back
+PASS 20 messages need less than 5 seconds
+
+--- Values ---
+seconds = 0.51
+memory_kbytes = 1664.0
+waited = 134.0
+
+--- What happened, in seconds since the start of the test ---
+    0.000 s  BoardClient.connect() (139.4 ms)
+    0.003 s  program: gcc -g -O1 -Wall -Werror -no-pie -fcf-protection=none -Wl,-z,lazy -pthread -o /tmp/client-8rrh3zfw/board_client ~/workspace/mcp/pytest/test_tools/program/board_client.c
+    0.140 s  BoardClient.run('time') -> ToolRun(code=0, lines=['User time (seconds): 0.00', 'System time (seconds): 0.00', 'Percent of CPU this job got: 1%', 'Elapsed (wall clock) time (h:mm:ss or m:ss): 0:00.51', 'Maximum resident set size (kbytes): 1664', 'Major (requiring I/O) page faults: 0', 'V
+    0.141 s  program: time -v -o /tmp/client-8rrh3zfw/good.time /tmp/client-8rrh3zfw/board_client /dev/serial/by-id/<adapter> 20
+    0.655 s  step: PASS Every message comes back
+    0.655 s  step: PASS 20 messages need less than 5 seconds
+    0.655 s  BoardClient.disconnect() (0.2 ms)

@@ -1,0 +1,25 @@
+CT-PROFILE-003, hil: PASS after 1.882 s, ended 2026-12-30 05:44:11
+What it checks: Measure with massif the memory of a C program that talks to the UART: one megabyte more is found
+Board: BD-ESP32
+Interfaces: USB-UART
+Tools: memcheck, helgrind, gdb, ltrace, massif, time
+Fixture: FIXTURE-021
+
+--- Steps of the test ---
+PASS Every message comes back
+PASS The megabyte and its function are found
+
+--- Values ---
+heap_bytes = 4368.0
+heap_with_mistake_bytes = 1000272.0
+
+--- What happened, in seconds since the start of the test ---
+    0.001 s  BoardClient.connect() (108.0 ms)
+    0.003 s  program: gcc -g -O1 -Wall -Werror -no-pie -fcf-protection=none -Wl,-z,lazy -pthread -o /tmp/client-ayy7kedo/board_client ~/workspace/mcp/pytest/test_tools/program/board_client.c
+    0.109 s  BoardClient.run('massif') -> ToolRun(code=0, lines=10 entries ['Highest use of the heap: 4368 bytes', '4096 bytes _IO_file_doallocate (filedoalloc.c:101)', '4096 bytes _IO_doallocbuf (genops.c:347)', ...], output="0 of 20 messages were wrong\n==1949600== Massif, a heap profiler\n==19496
+    0.109 s  program: valgrind --tool=massif --massif-out-file=/tmp/client-ayy7kedo/good.massif /tmp/client-ayy7kedo/board_client /dev/serial/by-id/<adapter> 20
+    1.043 s  BoardClient.run('massif', 'heap') -> ToolRun(code=0, lines=['Highest use of the heap: 1000272 bytes', '1000000 bytes use_memory (board_client.c:73)', '1000000 bytes main (board_client.c:113)'], output="0 of 20 messages were wrong\n==1949641== Massif, a heap profiler\n==1949641== Copyrig
+    1.043 s  program: valgrind --tool=massif --massif-out-file=/tmp/client-ayy7kedo/heap.massif /tmp/client-ayy7kedo/board_client /dev/serial/by-id/<adapter> 20 heap
+    1.991 s  step: PASS Every message comes back
+    1.991 s  step: PASS The megabyte and its function are found
+    1.992 s  BoardClient.disconnect() (0.4 ms)
