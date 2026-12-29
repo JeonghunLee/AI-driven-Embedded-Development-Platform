@@ -1,0 +1,39 @@
+........                                                                 [100%]
+PASS CT-ESP32-001 HIL
+  free_bytes 260980
+  lowest_bytes 260980
+  largest_bytes 131072
+  stack_bytes 5300
+  lost_bytes 0
+PASS CT-ESP32-002 HIL
+  networks 8
+  strongest_dbm -42
+PASS CT-ESP32-003 HIL
+  reset_reason 4
+  functions crash_here < run_test < echo < vPortTaskWrapper
+PASS CT-ESP32-004 HIL
+  reset_reason 5
+  functions hang_here < run_test < echo < vPortTaskWrapper
+PASS CT-ESP32-005 HIL
+  echo_percent 0.0
+  work_percent 25.0
+  IDLE0_percent 99.9
+  IDLE1_percent 74.7
+  ipc1_percent 0.0
+  Tmr_Svc_percent 0.0
+  main_percent 0.0
+  ipc0_percent 0.0
+  esp_timer_percent 0.0
+PASS CT-ESP32-006 HIL
+PASS CT-ESP32-007 HIL
+  frequency_hz 1000
+  high_percent 25.0
+PASS CT-ESP32-008 HIL
+  transfers 60
+  wrong_out_100k 0
+  wrong_in_100k 0
+  wrong_out_1m 0
+  wrong_in_1m 0
+  wrong_out_4m 0
+  wrong_in_4m 0
+8 passed in 17.61s

@@ -1,0 +1,39 @@
+{
+  "run_id": "20261230-053736-CT-ESP32-all",
+  "server": "Server-JH",
+  "test_id": "CT-ESP32-003",
+  "status": "PASS",
+  "mode": "hil",
+  "seconds": 0.568,
+  "category": "functional",
+  "fixture_id": "FIXTURE-020",
+  "ended": "2026-12-30T05:41:55+09:00",
+  "interfaces": [
+    "USB-UART"
+  ],
+  "equipments": [],
+  "tools": [
+    "Backtrace"
+  ],
+  "metrics": {
+    "reset_reason": 4
+  },
+  "statistics": {
+    "functions": "crash_here < run_test < echo < vPortTaskWrapper"
+  },
+  "sub_tests": [
+    {
+      "name": "The report tells the cause",
+      "status": "PASS"
+    },
+    {
+      "name": "The report names the function",
+      "status": "PASS"
+    },
+    {
+      "name": "The board tells why it has started again",
+      "status": "PASS"
+    }
+  ],
+  "log": "run-003-test-CT-ESP32-003.log"
+}
