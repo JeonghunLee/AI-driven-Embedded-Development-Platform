@@ -1,0 +1,17 @@
+...                                                                      [100%]
+NOT RUN CT-PROFILE-SYSTEMD-001 has no hil mode yet
+NOT RUN CT-PROFILE-CYCLICTEST-001 has no hil mode yet
+NOT RUN CT-PROFILE-FIO-001 has no hil mode yet
+NOT RUN CT-PROFILE-IPERF3-001 has no hil mode yet
+NOT RUN CT-PROFILE-IPERF3-002 has no hil mode yet
+PASS CT-PROFILE-PERF-001 HIL
+  wrong_answers 0
+  functions 50.00% _PyEval_EvalFrameDefault (python3.12); 25.00% __select (libc.so.6); 25.00% PyThread_get_thread_ident (python3.12)
+PASS CT-PROFILE-MASSIF-001 HIL
+  heap_bytes 4368.0
+  heap_with_mistake_bytes 1000272.0
+PASS CT-PROFILE-TIME-001 HIL
+  seconds 0.51
+  memory_kbytes 1664.0
+  waited 94.0
+3 passed in 7.21s

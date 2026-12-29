@@ -1,0 +1,13 @@
+{
+  "run_id": "20261230-073131-CT-PROFILE-all",
+  "server": "Server-JH",
+  "started": "2026-12-30T07:51:39+09:00",
+  "step": "test.mock",
+  "status": "passed",
+  "seconds": 11.7,
+  "values": {},
+  "tests": {},
+  "failure": "",
+  "issues": [],
+  "log": "run-010-test-mock.log"
+}

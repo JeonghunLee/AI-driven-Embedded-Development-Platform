@@ -1,0 +1,159 @@
+{
+  "run_id": "20261230-073131-CT-PROFILE-all",
+  "server": "Server-JH",
+  "kind": "test",
+  "pipeline": "CT-PROFILE-*",
+  "test_id": "CT-PROFILE-*",
+  "fixture_mode": "hil",
+  "board": "HIL BD-ESP32",
+  "target_board": "BD-ESP32",
+  "equipment": "none",
+  "hw_ids": [],
+  "source": "not in Git yet",
+  "environment": {
+    "Server": "Server-JH",
+    "Server OS": "Ubuntu 24.04.3 LTS, x86_64, kernel 6.6.87.2-microsoft-standard-WSL2",
+    "Server hardware": "Intel(R) Core(TM) i7-9750H CPU @ 2.60GHz, 12 threads, 16 GiB, WSL on a Windows PC",
+    "Server software": "v0.26.0",
+    "**BOARD_ID**": "BD-ESP32",
+    "HW_ID": "-",
+    "Source of the board": "not in Git yet",
+    "Equipment": "none",
+    "Channels": "IF-TA-JTAG-ESP32-0403:6010-A, IF-TA-UART-ESP32-0403:6010-B",
+    "Fixture Mode": "hil"
+  },
+  "sec_run_interval": 0,
+  "builds": {},
+  "ci_cd": {},
+  "started": "2026-12-30T07:31:31+09:00",
+  "ended": "2026-12-30T07:52:01+09:00",
+  "total_seconds": 1229.3,
+  "last_run_seconds": 22.0,
+  "statistics": {
+    "runs": 10,
+    "failed_runs": 0,
+    "failure_percent": 0.0,
+    "lowest_percent": 0,
+    "highest_percent": 27.8,
+    "failures_by_step": {}
+  },
+  "failed_steps": [],
+  "last_run": [
+    {
+      "step": "test.mock",
+      "status": "passed",
+      "seconds": 11.7,
+      "values": {},
+      "started": "2026-12-30T07:51:39+09:00",
+      "log": "run-010-test-mock.log",
+      "json": "run-010-test-mock.json",
+      "tests": []
+    },
+    {
+      "step": "test.tests",
+      "status": "passed",
+      "seconds": 10.0,
+      "values": {},
+      "started": "2026-12-30T07:51:51+09:00",
+      "log": "run-010-test-tests.log",
+      "json": "run-010-test-tests.json",
+      "tests": [
+        "CT-PROFILE-MASSIF-001",
+        "CT-PROFILE-PERF-001",
+        "CT-PROFILE-TIME-001"
+      ]
+    }
+  ],
+  "tests": {
+    "CT-PROFILE-MASSIF-001": {
+      "mode": "hil",
+      "passed": 10,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 1.936,
+      "values": {
+        "heap_bytes": [
+          4368.0,
+          4368.0,
+          4368.0
+        ],
+        "heap_with_mistake_bytes": [
+          1000272.0,
+          1000272.0,
+          1000272.0
+        ]
+      },
+      "description": "Measure with massif the memory of a C program that talks to the UART: one megabyte more is found",
+      "category": "functional",
+      "fixture_id": "FIXTURE-021",
+      "picture": "",
+      "sources": "",
+      "why": "",
+      "measured": "",
+      "terms": {},
+      "hw_ids": [],
+      "log": "run-010-test-CT-PROFILE-MASSIF-001.log",
+      "json": "run-010-test-CT-PROFILE-MASSIF-001.json"
+    },
+    "CT-PROFILE-PERF-001": {
+      "mode": "hil",
+      "passed": 10,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 3.953,
+      "values": {
+        "wrong_answers": [
+          0,
+          0,
+          0
+        ]
+      },
+      "description": "Find with perf the functions of the test that need the most CPU time",
+      "category": "timing",
+      "fixture_id": "FIXTURE-019",
+      "picture": "",
+      "sources": "",
+      "why": "",
+      "measured": "",
+      "terms": {},
+      "hw_ids": [],
+      "log": "run-010-test-CT-PROFILE-PERF-001.log",
+      "json": "run-010-test-CT-PROFILE-PERF-001.json"
+    },
+    "CT-PROFILE-TIME-001": {
+      "mode": "hil",
+      "passed": 10,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 0.514,
+      "values": {
+        "seconds": [
+          0.41,
+          0.51,
+          0.51
+        ],
+        "memory_kbytes": [
+          1536.0,
+          1664.0,
+          1664.0
+        ],
+        "waited": [
+          93.0,
+          134.0,
+          94.0
+        ]
+      },
+      "description": "Measure the time and the memory of a C program that talks to the UART",
+      "category": "timing",
+      "fixture_id": "FIXTURE-021",
+      "picture": "",
+      "sources": "",
+      "why": "",
+      "measured": "",
+      "terms": {},
+      "hw_ids": [],
+      "log": "run-010-test-CT-PROFILE-TIME-001.log",
+      "json": "run-010-test-CT-PROFILE-TIME-001.json"
+    }
+  }
+}

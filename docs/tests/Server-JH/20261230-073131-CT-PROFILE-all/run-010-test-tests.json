@@ -1,0 +1,98 @@
+{
+  "run_id": "20261230-073131-CT-PROFILE-all",
+  "server": "Server-JH",
+  "started": "2026-12-30T07:51:51+09:00",
+  "step": "test.tests",
+  "status": "passed",
+  "seconds": 10.0,
+  "values": {},
+  "tests": {
+    "CT-PROFILE-MASSIF-001": {
+      "mode": "hil",
+      "passed": 10,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 1.936,
+      "values": {
+        "heap_bytes": [
+          4368.0,
+          4368.0,
+          4368.0
+        ],
+        "heap_with_mistake_bytes": [
+          1000272.0,
+          1000272.0,
+          1000272.0
+        ]
+      },
+      "description": "Measure with massif the memory of a C program that talks to the UART: one megabyte more is found",
+      "category": "functional",
+      "fixture_id": "FIXTURE-021",
+      "picture": "",
+      "sources": "",
+      "why": "",
+      "measured": "",
+      "terms": {},
+      "hw_ids": []
+    },
+    "CT-PROFILE-PERF-001": {
+      "mode": "hil",
+      "passed": 10,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 3.953,
+      "values": {
+        "wrong_answers": [
+          0,
+          0,
+          0
+        ]
+      },
+      "description": "Find with perf the functions of the test that need the most CPU time",
+      "category": "timing",
+      "fixture_id": "FIXTURE-019",
+      "picture": "",
+      "sources": "",
+      "why": "",
+      "measured": "",
+      "terms": {},
+      "hw_ids": []
+    },
+    "CT-PROFILE-TIME-001": {
+      "mode": "hil",
+      "passed": 10,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 0.514,
+      "values": {
+        "seconds": [
+          0.41,
+          0.51,
+          0.51
+        ],
+        "memory_kbytes": [
+          1536.0,
+          1664.0,
+          1664.0
+        ],
+        "waited": [
+          93.0,
+          134.0,
+          94.0
+        ]
+      },
+      "description": "Measure the time and the memory of a C program that talks to the UART",
+      "category": "timing",
+      "fixture_id": "FIXTURE-021",
+      "picture": "",
+      "sources": "",
+      "why": "",
+      "measured": "",
+      "terms": {},
+      "hw_ids": []
+    }
+  },
+  "failure": "",
+  "issues": [],
+  "log": "run-010-test-tests.log"
+}

@@ -1,0 +1,42 @@
+CT-PROFILE-MASSIF-001, hil: PASS after 1.936 s, ended 2026-12-30 07:52:00
+What it checks: Measure with massif the memory of a C program that talks to the UART: one megabyte more is found
+Board: BD-ESP32
+Interfaces: USB-UART
+Tools: massif
+Fixture: FIXTURE-021
+
+--- Steps of the test ---
+PASS Every message comes back
+PASS The megabyte and its function are found
+
+--- Values ---
+heap_bytes = 4368.0
+heap_with_mistake_bytes = 1000272.0
+
+--- What massif has found ---
+Highest use of the heap: 4368 bytes
+4096 bytes  _IO_file_doallocate (filedoalloc.c:101)
+4096 bytes  _IO_doallocbuf (genops.c:347)
+4096 bytes  _IO_file_overflow@​@​GLIBC_2.2.5 (fileops.c:747)
+4096 bytes  _IO_new_file_xsputn (fileops.c:1246)
+4096 bytes  _IO_file_xsputn@​@​GLIBC_2.2.5 (fileops.c:1199)
+4096 bytes  __printf_buffer_flush_to_file (printf_buffer_to_file.c:59)
+4096 bytes  __printf_buffer_to_file_done (printf_buffer_to_file.c:120)
+4096 bytes  __vfprintf_internal (vfprintf-internal.c:1560)
+4096 bytes  __printf_chk (printf_chk.c:33)
+
+--- What massif, with the mistake heap made on purpose, has found ---
+Highest use of the heap: 1000272 bytes
+1000000 bytes  use_memory (board_client.c:73)
+1000000 bytes  main (board_client.c:113)
+
+--- What happened, in seconds since the start of the test ---
+    0.001 s  BoardClient.connect() (153.8 ms)
+    0.003 s  program: gcc -g -O1 -Wall -Werror -no-pie -fcf-protection=none -Wl,-z,lazy -pthread -o /tmp/client-j4kn8bc0/board_client ~/workspace/mcp/pytest/test_tools/program/board_client.c
+    0.155 s  BoardClient.run('massif') -> ToolRun(code=0, lines=10 entries ['Highest use of the heap: 4368 bytes', '4096 bytes _IO_file_doallocate (filedoalloc.c:101)', '4096 bytes _IO_doallocbuf (genops.c:347)', ...], output="0 of 20 messages were wrong\n==2273947== Massif, a heap profiler\n==22739
+    0.155 s  program: valgrind --tool=massif --massif-out-file=/tmp/client-j4kn8bc0/good.massif /tmp/client-j4kn8bc0/board_client /dev/serial/by-id/<adapter> 20
+    1.115 s  BoardClient.run('massif', 'heap') -> ToolRun(code=0, lines=['Highest use of the heap: 1000272 bytes', '1000000 bytes use_memory (board_client.c:73)', '1000000 bytes main (board_client.c:113)'], output="0 of 20 messages were wrong\n==2273960== Massif, a heap profiler\n==2273960== Copyrig
+    1.115 s  program: valgrind --tool=massif --massif-out-file=/tmp/client-j4kn8bc0/heap.massif /tmp/client-j4kn8bc0/board_client /dev/serial/by-id/<adapter> 20 heap
+    2.091 s  step: PASS Every message comes back
+    2.091 s  step: PASS The megabyte and its function are found
+    2.092 s  BoardClient.disconnect() (0.4 ms)
