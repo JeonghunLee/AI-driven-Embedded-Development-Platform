@@ -42,6 +42,11 @@ def install(tmp_path):
     return run, home
 
 
+def pipelines_of(home):
+    command = [home / ".local/bin/lnxdev-cli", "list"]
+    return subprocess.run(command, env={**os.environ, "HOME": str(home)}, capture_output=True, text=True, check=True).stdout
+
+
 def test_install_and_update(install):
     run, home = install
     first = run("me@server", "--no-service")
@@ -62,8 +67,7 @@ def test_install_and_update(install):
     assert (workspace / "mcp/configs/examples/BD-ESP32/target_boards.toml").is_file() and (workspace / "mcp/pipeline_runner/PL-NoBoard-CI-CT-MULTI-Check-001/src/ring.c").is_file()
 
     def pipelines():
-        command = [home / ".local/bin/lnxdev-cli", "list"]
-        return subprocess.run(command, env={**os.environ, "HOME": str(home)}, capture_output=True, text=True, check=True).stdout
+        return pipelines_of(home)
 
     assert f"PL-Sim_1-CI-CD-CT-MULTI-Hello-001: MOCK BD-Sim_1, in {workspace}/target_projects/hello" in pipelines()
     tests = subprocess.run([home / ".local/bin/lnxdev-cli", "list"], env={**os.environ, "HOME": str(home)}, capture_output=True, text=True)
@@ -125,11 +129,17 @@ def test_install_and_update(install):
     assert f"in {workspace}/target_projects/my-board" in pipelines()
     assert token.read_text() == "secret\n" and token.stat().st_mode & 0o777 == 0o600 and "secret" not in second.stdout
 
-    # Somebody deletes the workspace: only the link to its settings is left, and the installation makes new ones.
+
+def test_install_after_the_workspace_was_deleted(install):
+    """Only the link to its settings is left, and the installation makes new ones."""
+    run, home = install
+    workspace = home / "workspace"
+    first = run("me@server", "--no-service")
+    assert first.returncode == 0, first.stdout + first.stderr
     shutil.rmtree(workspace)
     again = run("me@server", "--no-service")
     assert again.returncode == 0, again.stdout + again.stderr
-    assert f"PL-Sim_1-CI-CD-CT-MULTI-Hello-001: MOCK BD-Sim_1, in {workspace}/target_projects/hello" in pipelines()
+    assert f"PL-Sim_1-CI-CD-CT-MULTI-Hello-001: MOCK BD-Sim_1, in {workspace}/target_projects/hello" in pipelines_of(home)
     link = home / ".config/lnxdev-mcp/target_boards.toml"
     link.unlink()
     link.symlink_to(home / "elsewhere.toml")
