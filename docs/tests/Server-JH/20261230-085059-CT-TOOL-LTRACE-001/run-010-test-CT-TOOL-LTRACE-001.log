@@ -1,0 +1,51 @@
+CT-TOOL-LTRACE-001, hil: PASS after 0.734 s, ended 2026-12-30 08:51:43
+What it checks: Count with ltrace the library functions that a C program calls while it talks to the UART
+Board: BD-ESP32
+Interfaces: USB-UART
+Tools: ltrace
+Fixture: FIXTURE-021
+
+--- Steps of the test ---
+PASS Every message comes back
+PASS Each message needs one call of write, or one more if it is repeated
+
+--- Values ---
+write_calls = 20
+most_time = read, pthread_cond_timedwait, pthread_join, pthread_mutex_unlock, pthread_mutex_lock
+
+--- What ltrace has found ---
+% time     seconds  usecs/call     calls      function
+------ ----------- ----------- --------- --------------------
+ 43.65    0.595033       14167        42 read
+ 35.29    0.481070       11733        41 pthread_cond_timedwait
+  7.66    0.104378      104378         1 pthread_join
+  3.22    0.043862         696        63 pthread_mutex_unlock
+  2.18    0.029693         471        63 pthread_mutex_lock
+  2.13    0.029007         690        42 pthread_cond_signal
+  2.06    0.028058         459        61 strstr
+  0.99    0.013480         674        20 write
+  0.70    0.009600         480        20 clock_gettime
+  0.66    0.009020         451        20 __snprintf_chk
+  0.61    0.008289         414        20 strlen
+  0.25    0.003448        3448         1 open
+  0.17    0.002261        2261         1 close
+  0.14    0.001883        1883         1 pthread_create
+  0.10    0.001375         343         4 strcmp
+  0.08    0.001052        1052         1 tcsetattr
+  0.04    0.000515         515         1 tcgetattr
+  0.03    0.000357         357         1 __printf_chk
+  0.02    0.000326         326         1 tcflush
+  0.02    0.000217         217         1 cfsetspeed
+  0.02    0.000211         211         1 strtol
+  0.01    0.000188         188         1 cfmakeraw
+------ ----------- ----------- --------- --------------------
+100.00    1.363323                   407 total
+
+--- What happened, in seconds since the start of the test ---
+    0.001 s  BoardClient.connect() (99.4 ms)
+    0.003 s  program: gcc -g -O1 -Wall -Werror -no-pie -fcf-protection=none -Wl,-z,lazy -pthread -o /tmp/client-bjmngk3a/board_client ~/workspace/mcp/pytest/test_tools/program/board_client.c
+    0.101 s  BoardClient.run('ltrace') -> ToolRun(code=0, lines=26 entries ['% time seconds usecs/call calls function', '------ ----------- ----------- --------- --------------------', ' 43.65 0.595033 14167 42 read', ...], output='0 of 20 messages were wrong\n') (734.1 ms)
+    0.101 s  program: ltrace -f -c -o /tmp/client-bjmngk3a/good.ltrace /tmp/client-bjmngk3a/board_client /dev/serial/by-id/<adapter> 20
+    0.835 s  step: PASS Every message comes back
+    0.835 s  step: PASS Each message needs one call of write, or one more if it is repeated
+    0.835 s  BoardClient.disconnect() (0.2 ms)

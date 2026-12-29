@@ -1,0 +1,5 @@
+.                                                                        [100%]
+PASS CT-TOOL-LTRACE-001 HIL
+  write_calls 20
+  most_time read, pthread_cond_timedwait, pthread_join, pthread_mutex_unlock, pthread_mutex_lock
+1 passed in 1.29s
