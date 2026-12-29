@@ -6,7 +6,7 @@
     What each AI **was asked**, and what it **answered**: every request to the Local LLM, and what Codex has analyzed.
     [Execution Results](index.md) · [Local LLM MCP](../tools/local-llm.md) · [Roles of the AI Agents](../ai-agent-setup.md#roles)
 
-Each **Log** has the whole prompt and the whole answer. The newest request is the first one.
+Each **Log** has the prompt and the answer, up to 1000 lines. The server has all of it. The newest request is the first one.
 
 **Only tests and their logs belong here.** A review or a change of the source does not: Git and `result/<BOARD_ID>/reviews/` have it. To remove an entry, delete its line on the server: the next result also takes it from this page.
 
@@ -53,7 +53,7 @@ Each **Log** has the whole prompt and the whole answer. The newest request is th
 | Email addresses, `ssid`, and serial numbers with their name | `<email>`, `<hidden>` |
 | Account, server, IP and MAC addresses | `<user>`, `<server>`, `<address>`, `<mac>` |
 
-Prompts and answers are published only with `publish_details = true` in [`[db_branch]`](../specification/configuration.md). Otherwise only the numbers are.
+Prompts and answers are published only with `publish_details = true` in [`[db_branch]`](../specification/configuration.md). Otherwise only who asked, the model, the time, the result, the tokens, and the `RUN_ID` are.
 
 The logs of tests, runs, and commands are published **as they are**, without this filter. `sudo` never shows a password, so none is in them. Never write one into a command or a test.
 

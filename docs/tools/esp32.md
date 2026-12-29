@@ -53,8 +53,8 @@ flowchart LR
 | Build with ESP-IDF | **Passed** | **Passed** | **Passed** |
 | Flash | **Passed** | **Passed**, through USB-JTAG | **Passed**, through USB-UART |
 | USB-UART: start, text, and echo | **Passed** | **Passed** | **Passed** |
-| Breakpoint with GDB | **Passed** | **Passed** | Needs JTAG |
-| `CT-JTAG-001` to `CT-JTAG-004` | Only as `mock` | **Passed** | Needs JTAG |
+| Breakpoint with GDB | **Passed** | **Passed** | **Passed**, through its own USB port |
+| `CT-JTAG-001` to `CT-JTAG-004` | Only as `mock` | **Passed** | `002` to `004` **passed**, through its own USB port. `001` needs an FTDI adapter |
 | [USB-UART tests](../test-framework/test-interfaces.md#usb-uart-of-the-target-board) `CT-UART-002` and `003` | [With the firmware in QEMU](../pipeline/ci-cd-ct.md#find-a-mistake-of-the-firmware-without-a-board) | **Passed** | **Passed** |
 | `CT-UART-004` | Only as `mock` | **Passed** | Needs JTAG |
 | [Tests inside the firmware](#tests-inside-the-firmware) `CT-ESP32-001` to `008` | Only as `mock` | **Passed** | **Passed** |
