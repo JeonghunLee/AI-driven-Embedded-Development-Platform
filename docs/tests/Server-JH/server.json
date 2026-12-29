@@ -2,7 +2,7 @@
   "server": "Server-JH",
   "former_names": "",
   "version": "v0.24.0 + 22 commits (381d7be3)",
-  "updated": "2026-12-29 16:11",
+  "updated": "2026-12-29 16:16",
   "system": [
     [
       "OS",
@@ -450,7 +450,7 @@
       "BD-ESP32-S3",
       "303a:4001",
       "-",
-      "Connected"
+      "Not connected"
     ]
   ],
   "settings": [
@@ -1210,31 +1210,31 @@
       "CT-SNIFFER-001",
       "Receive Wi-Fi frames through USB: complete, in the order of time, and only of the chosen channel",
       "Yes",
-      "Yes"
+      "No: wifi-sniffer is not connected"
     ],
     [
       "CT-SNIFFER-002",
       "Hear the target board, and measure how strong its signal is",
       "Yes",
-      "Yes"
+      "No: wifi-sniffer is not connected"
     ],
     [
       "CT-SNIFFER-003",
       "The target board sends a frame again when nobody answers, and never one that is for everyone",
       "Yes",
-      "Yes"
+      "No: wifi-sniffer is not connected"
     ],
     [
       "CT-SNIFFER-004",
       "A recording has only the frames of the target board, without content and without other addresses",
       "Yes",
-      "Yes"
+      "No: wifi-sniffer is not connected"
     ],
     [
       "CT-SNIFFER-005",
       "Read the recording of the target board with Wireshark: no damaged frame, only this sender, and as many repeated frames as the server has counted",
       "Yes",
-      "Yes"
+      "No: wifi-sniffer is not connected"
     ],
     [
       "CT-SOFTCORE-001",
@@ -1577,7 +1577,7 @@
     [
       "CD-ESP32S3-001",
       "BD-ESP32-S3",
-      "Yes, after approval",
+      "No: wifi-sniffer is not connected",
       "No"
     ],
     [
@@ -1673,7 +1673,7 @@
     [
       "PL-ESP32-S3",
       "BD-ESP32-S3",
-      "Yes, after approval",
+      "No: wifi-sniffer is not connected",
       "No"
     ],
     [
