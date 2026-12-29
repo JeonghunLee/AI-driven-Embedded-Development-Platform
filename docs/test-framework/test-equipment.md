@@ -98,7 +98,7 @@ An adapter between USB and the pins of a board. It is often built into another p
     | **UART, JTAG** | Console and processor. **Works today**, with the ESP-Prog | [Test Interface: FTDI](test-interface.md#ftdi) |
     | SPI, I2C, GPIO | Memory, sensors, and pins | [Test Interface: FTDI](test-interface.md#ftdi) |
     | MDIO | Ethernet PHY | [MDIO: Ethernet PHY](test-interface.md#mdio-ethernet-phy) |
-    | FIFO | FPGA, to extend the server | [FIFO: the Way to Extend the Server](test-interface.md#fifo-the-way-to-extend-the-server) |
+    | **FIFO** | FPGA: this is an **FTDI Extension** | [FTDI Extension: FIFO and FPGA](test-interface.md#ftdi-extension-fifo-and-fpga) |
 
 ### Chips
 
@@ -666,13 +666,13 @@ A chip whose logic you program yourself. No FPGA board is connected yet, but its
 
 | Part | State |
 |---|---|
-| Logic, waveforms, and the FIFO below | **Works** in the simulation |
+| Logic, waveforms, and the [FIFO](#fifo-of-the-ft2232h) for the [FTDI Extension](test-interface.md#ftdi-extension-fifo-and-fpga) | **Works** in the simulation |
 | Load an image into a real FPGA | Only imitated, with `CT-FPGA-001`. [openFPGALoader](https://github.com/trabucayre/openFPGALoader) can do it with an FT2232H |
 | The same tests with a real FPGA | **Planned**, needs a board |
 
 ### FIFO of the FT2232H
 
-How it works, its speed, and its pins. What it is for in this server is in [FIFO: the Way to Extend the Server](test-interface.md#fifo-the-way-to-extend-the-server).
+**This FIFO is the connection of an FTDI Extension**: an FPGA that uses the FTDI chip through its FIFO. Here is how it works, its speed, and its pins. What it is for is in [FTDI Extension: FIFO and FPGA](test-interface.md#ftdi-extension-fifo-and-fpga).
 
 !!! danger "Not possible on Server-JH today"
     | Why | Now | What it needs |
@@ -730,27 +730,14 @@ The highest values of the data sheets. **What you really get depends on USB, the
 | [FT600](https://ftdichip.com/products/ft600q-b/) | 3.0, 5 Gbit/s | 16 bits | About 200 MB/s, half of the FT601 | - | No: it needs another driver (D3XX) |
 | [FT601](https://ftdichip.com/products/ft601q-b/) | 3.0, 5 Gbit/s | 32 bits | About 400 MB/s | - | No, the same |
 
-#### What It Is Used For
+#### Uses, and How to Use It
 
-In each case the FPGA is in the middle, and you write its logic. **None of it is ready to use here**: the server brings the bytes to the PC and checks that none is lost.
+| Look for | Where |
+|---|---|
+| **What it is used for**: video, logic analyzer, radio, ADC and DAC, and more, with the speed that each one needs | [Uses of the FTDI Extension](test-interface.md#uses-of-the-ftdi-extension) |
+| **How to use it**, step by step | [Use the FTDI Extension](test-interface.md#use-the-ftdi-extension) |
 
-| Use | How | Example, and whether 40 MB/s are enough |
-|---|---|---|
-| **Video** | FPGA → FTDI → PC | 640 x 480, 16 bits, 30 pictures a second: 18 MB/s, yes. 1920 x 1080, 24 bits, 60 pictures: 373 MB/s, **no** |
-| **Logic analyzer** | The FPGA samples the signals into the FIFO | 8 signals, 20 million samples a second: 20 MB/s, yes |
-| **Radio (SDR)** | ADC → FPGA → FIFO | 5 million samples a second, I and Q with 16 bits each: 20 MB/s, yes |
-| **Test of an ADC or DAC** | The FPGA sends to the DAC and records the ADC | 16 bits, 10 million samples a second: 20 MB/s, yes |
-| **Check of an FPGA** | The PC sends test patterns and collects the results | As fast as the PC can: the logic waits. In the simulation this is `DV-RTL-004` |
-| **Test of a memory** | Through a memory controller in the FPGA | The FPGA compares by itself, and sends only the errors |
-| **Analysis of a bus** | The FPGA records the bus, then sends it to the PC | A short recording in the FPGA can be faster than USB |
-| **Speed of a microcontroller** | Its parallel bus exchanges data with the FIFO | Usually the asynchronous mode, up to 8 MB/s |
-
-#### Use It
-
-1. Take an adapter of its own, not the ESP-Prog: its wires go to JTAG and UART.
-2. Set channel A to **245 FIFO** with [FT_PROG](https://ftdichip.com/utilities/) of FTDI, a program for Windows. The server reads this setting and **never writes it**.
-3. Set `A = ["fifo"]` in [the settings of the adapter](test-interface.md#ftdi).
-4. Load logic into the FPGA that sends every byte back, and run `CT-FIFO-001`: it sends 64 KiB, compares each byte, and measures the speed.
+#### Pins of the FIFO
 
 | Pins of the asynchronous FIFO, for `CT-FIFO-001` | Use |
 |---|---|

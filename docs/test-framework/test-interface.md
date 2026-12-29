@@ -57,7 +57,7 @@ Each kind of connection to a board, also those that are not ready yet:
 | **Wi-Fi** | Radio of the board, asked through its UART or heard by the sniffer | `CT-ESP32-002`, [`CT-SNIFFER-*`](test-equipment.md#wi-fi-sniffer) | **Yes** | **Yes**, with an ESP32 |
 | **[SPI, I2C, GPIO](#ftdi)** | Chips and pins of the board | `CT-SPI-001`, `CT-I2C-001`, `CT-GPIO-001` | **Yes** | Ready, but **not tried**: needs an FTDI adapter that is wired to them. Also the steps [`--spi` and `--i2c`](../tools/pipeline.md#send-on-spi-and-i2c), not tried either |
 | **[MDIO](#mdio-ethernet-phy)** | Ethernet PHY of the board: number, link, and speed | `CT-MDIO-001` | **Yes** | Ready, but **not tried**: needs the same |
-| **[FIFO](#fifo-the-way-to-extend-the-server)** | Many data between the PC and an FPGA, and the way to **extend the server** | `CT-FIFO-001` | **Yes** | Ready, but **not tried**: needs an FPGA board |
+| **[FIFO](#ftdi-extension-fifo-and-fpga)** | **FTDI Extension**: fast data between the PC and an FPGA with your own logic | `CT-FIFO-001` | **Yes** | Ready, but **not tried**: needs an FPGA board |
 | **[HDMI](#hdmi)** | Picture that the board shows | **Planned** | **Planned** | **Planned**: needs a board with HDMI and a capture device |
 
 !!! info "One connection, several names"
@@ -86,7 +86,7 @@ flowchart LR
     I2C --> SENS["Sensor, EEPROM"]
     MDIO --> PHY["Ethernet PHY"]
     GPIO --> PIN["Single pins"]
-    FIFO --> FPGA["FPGA"]
+    FIFO --> FPGA["FTDI Extension: <br/> FPGA"]
 
     classDef entry fill:#1c7ed633,stroke:#1c7ed6,stroke-width:2px
     classDef focus fill:#f08c0033,stroke:#f08c00,stroke-width:4px,font-weight:bold
@@ -118,7 +118,7 @@ flowchart LR
 | **I2C** | SCL, SDA | `CT-I2C-001` | No | The same, and pull-up resistors on both lines |
 | **[MDIO](#mdio-ethernet-phy)** | MDC, MDIO | `CT-MDIO-001` | No | The same, and a pull-up resistor on MDIO |
 | **GPIO** | Every free pin | `CT-GPIO-001` | No | An adapter with free pins |
-| **[FIFO](#fifo-the-way-to-extend-the-server)** | 8 data lines and 4 control lines | `CT-FIFO-001` | No | An FT2232H or FT232H of its own, whose EEPROM is set to FIFO, and an FPGA |
+| **[FIFO](#ftdi-extension-fifo-and-fpga)** | 8 data lines and 4 control lines | `CT-FIFO-001` | No | An FT2232H or FT232H of its own, whose EEPROM is set to FIFO, and an FPGA |
 
 Tell the server what you have wired, with **one** function for the channel. This is also the permission to use its pins, so `allow_outputs` can stay `false`. Only driving a GPIO pin needs it, because nobody knows what is connected there.
 
@@ -157,14 +157,23 @@ It only reads. No link is no failure, because the cable can be missing.
 !!! note "Not tried with a real PHY"
     `mock` simulates a PHY bit by bit at its two pins, so the real code makes every bit. The bus uses the frames of IEEE 802.3 clause 22, as PHYs up to 1000 Mbit/s do. Clause 45 of faster PHYs is not supported.
 
-### FIFO: the Way to Extend the Server
+### FTDI Extension: FIFO and FPGA
+
+!!! abstract "FTDI Extension"
+    **An FPGA that uses the FTDI chip through its FIFO is called an FTDI Extension.** The FTDI chip stays the way to the server, and the FPGA adds what the chip cannot do.
+
+    | Part | Role | Explained in |
+    |---|---|---|
+    | **FTDI chip** | USB on one side, the FIFO on the other | [FTDI](#ftdi), [Chips and pins](test-equipment.md#ftdi) |
+    | **FIFO** | The connection between both: pins, speed, settings | [FIFO of the FT2232H](test-equipment.md#fifo-of-the-ft2232h) |
+    | **FPGA** | The extension itself: your logic | [FPGA](test-equipment.md#fpga), [Simulation](../hardware/rtl.md) |
 
 **The other interfaces talk to a chip that exists. The FIFO talks to an FPGA, so you decide what is at the other end.** UART, SPI, I2C, and MDIO are fixed in the FTDI chip. What it cannot do, such as a camera, a parallel bus, or 16 signals at the same moment, is built in the FPGA, and the FIFO brings it to the server.
 
 ```mermaid
 flowchart LR
     PC["LINUX PC <br/> pytest, pipeline"] <-->|USB| FTDI["FTDI <br/> FIFO"]
-    FTDI <-->|"8 bits at once"| FPGA["FPGA <br/> your extension"]
+    FTDI <-->|"8 bits at once"| FPGA["FTDI EXTENSION <br/> your logic in an FPGA"]
     FPGA --> A["Logic analyzer"]
     FPGA --> B["Camera, video"]
     FPGA --> C["ADC, DAC, radio"]
@@ -185,7 +194,7 @@ flowchart LR
     | In the picture | Meaning |
     |---|---|
     | **FIFO** | A queue in the FTDI chip: the byte that comes in first also goes out first. It brings data from USB to eight pins, and back |
-    | **FPGA** | The extension. Its logic decides which instrument or interface it is |
+    | **FPGA** | The FTDI Extension. Its logic decides which instrument or interface it is |
     | Logic analyzer, camera, ... | Examples. Another image in the FPGA makes another one of them, with the same wires to the server |
 
 | Role | Without the FIFO | With FIFO and FPGA |
@@ -205,7 +214,48 @@ flowchart LR
 !!! warning "Not on Server-JH today"
     The ESP-Prog has no wires for it, and USB in WSL reaches only about 0.3 MB/s. This is the preparation for a later extension.
 
-How a FIFO works, its pins, the speed of each chip, and eight uses with the speed that they need: [FIFO of the FT2232H](test-equipment.md#fifo-of-the-ft2232h).
+How a FIFO works, its pins, and the speed of each chip: [FIFO of the FT2232H](test-equipment.md#fifo-of-the-ft2232h).
+
+#### Uses of the FTDI Extension
+
+In each case the FPGA is in the middle, and you write its logic. **None of it is ready to use here**: the server brings the bytes to the PC and checks that none is lost.
+
+| Use | How | Example, and whether 40 MB/s are enough |
+|---|---|---|
+| **Video** | FPGA → FTDI → PC | 640 x 480, 16 bits, 30 pictures a second: 18 MB/s, yes. 1920 x 1080, 24 bits, 60 pictures: 373 MB/s, **no** |
+| **Logic analyzer** | The FPGA samples the signals into the FIFO | 8 signals, 20 million samples a second: 20 MB/s, yes |
+| **Radio (SDR)** | ADC → FPGA → FIFO | 5 million samples a second, I and Q with 16 bits each: 20 MB/s, yes |
+| **Test of an ADC or DAC** | The FPGA sends to the DAC and records the ADC | 16 bits, 10 million samples a second: 20 MB/s, yes |
+| **Check of an FPGA** | The PC sends test patterns and collects the results | As fast as the PC can: the logic waits. In the simulation this is `DV-RTL-004` |
+| **Test of a memory** | Through a memory controller in the FPGA | The FPGA compares by itself, and sends only the errors |
+| **Analysis of a bus** | The FPGA records the bus, then sends it to the PC | A short recording in the FPGA can be faster than USB |
+| **Speed of a microcontroller** | Its parallel bus exchanges data with the FIFO | Usually the asynchronous mode, up to 8 MB/s |
+
+#### Use the FTDI Extension
+
+| Step | What to do |
+|---|---|
+| **1. Adapter** | Take an FT2232H or FT232H of its own, not the ESP-Prog: its wires go to JTAG and UART |
+| **2. EEPROM** | Set channel A to **245 FIFO** with [FT_PROG](https://ftdichip.com/utilities/) of FTDI, a program for Windows. The server reads this setting and **never writes it** |
+| **3. Wires** | Connect the 8 data lines and the 4 control lines to the FPGA, see [Pins of the FIFO](test-equipment.md#pins-of-the-fifo), and ground. Both sides must have 3.3 V |
+| **4. FPGA** | Load logic that sends every byte back, for the asynchronous FIFO. First check it in the [simulation](../hardware/rtl.md) |
+| **5. Setting** | Set `A = ["fifo"]` in [the settings of the adapter](#ftdi) |
+| **6. Test** | Run `CT-FIFO-001`: it sends 64 KiB, compares each byte, and measures the speed |
+| **7. Your extension** | Replace the logic by your own, and use the same FIFO in your test |
+
+```bash
+cd ~/workspace/mcp/pytest
+lnxdev-pytest --test-id CT-FIFO-001                                        # without hardware
+lnxdev-cli use ft2232 lnxdev-pytest --test-id CT-FIFO-001 --fixture-mode hil   # with the FPGA
+```
+
+An AI agent uses `run_test("CT-FIFO-001")`, and asks you before `hil`. In a test of your own, the argument `fifo` is the connection, the same for `mock` and `hil`:
+
+```python
+def test_extension(fifo: FifoPort) -> None:
+    fifo.write(b"\x01\x02\x03")     # to the FPGA
+    answer = fifo.read(3)           # what its logic sends back
+```
 
 ### HDMI
 
