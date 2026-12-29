@@ -41,10 +41,11 @@ def main_mcp(tmp_path):
 
 
 @pytest.fixture
-def connect(tmp_path):
+def connect(tmp_path, monkeypatch):
     """Connect an agent to its own server process. All of them share one device configuration."""
     config = tmp_path / "devices.toml"
     config.write_text(f'lock_dir = "{tmp_path}"\n{DEVICES}')
+    monkeypatch.setenv("LNXDEV_MCP_CONFIG", str(config))  # the Main MCP of the test runs in this process: never read the settings of this computer
 
     def _connect(agent):
         server = StdioServerParameters(
