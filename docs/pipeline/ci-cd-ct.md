@@ -31,7 +31,7 @@ flowchart LR
         RG["GitHub Issue <br/> label CI_ID:CI-ESP32-001"]
         RP["Command, comes last <br/> lnxdev-cli run <br/> CI-ESP32-001"]
     end
-    RA & RG & RP --> MAIN["MAIN MCP <br/> registers the job <br/> channel: CI_ID <br/> phase: busy"]
+    RA & RG & RP --> MAIN["MAIN MCP <br/> registers the job <br/> channels it needs <br/> phase: busy"]
     MAIN -.- SUB["Sub MCPs <br/> left out here"]
     MAIN ==>|start| B["BUILD"]
     SRC["Source"] --> B

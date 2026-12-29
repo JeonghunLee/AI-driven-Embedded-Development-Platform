@@ -84,7 +84,7 @@ What works today:
     | Term | Meaning |
     |---|---|
     | **[Status](#status-channel-and-phase)** | The state of a Sub MCP: `idle`, `used`, `busy`, or `error` |
-    | **[Channel](#status-channel-and-phase)** | A resource that only one job can use at a time: a device, e.g. a USB channel with a UART or a JTAG, or a build (`CI_ID`) |
+    | **[Channel](#status-channel-and-phase)** | A resource that only one job can use at a time: a device or a part of it, e.g. a USB channel with a UART or a JTAG |
     | **[Phase](#status-channel-and-phase)** | The state of a channel: `idle`, `busy`, `new`, or `missing` |
     | **Waiting line** | The [queue of the Main MCP](queue-management.md#queue-of-the-main-mcp): one line for all jobs that wait for a channel, each with its `RUN_ID`, its IDs, its channels, and its predicted start |
     | **Queue of the local LLM** | Texts for the model, one after another, see [Queue of the Local LLM](queue-management.md#queue-of-the-local-llm) |
@@ -207,7 +207,7 @@ Sub MCPs:
 | `step` | The repetition, and the step that runs now |
 | **`time`** | The rest of this run, and of all runs. It is shown only after 5 earlier runs that passed, see [Time Estimates](queue-management.md#time-estimates) |
 | **`- busy:`**, `- idle:`, `- new:`, `- missing:` | **Phase** of one [channel](device-locks.md#channels) with its name, `HIL` or `MOCK`, and its place. |
-| `CI-...`, `CD-...` | Each `CI_ID` is a channel of the Build MCP, and each `CD_ID` is one of its board |
+| `CI-...`, `CD-...` | The build folder of a firmware, a channel of the Build MCP, and the flash of a board. These channels only have the same **name** as the work in them |
 | **`capacity`** | How many channels there are, and how many are free: of an FTDI chip, and of tests with `mock` |
 | **`reason`** | Why a Sub MCP has the status `error`: what is missing |
 | `waiting` | Who comes next, with a number |

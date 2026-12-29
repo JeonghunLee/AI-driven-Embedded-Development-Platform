@@ -193,7 +193,7 @@ Each violet box is one Sub MCP with its own channels: green `idle`, pink `busy`,
 | Word | Belongs to | What it is | Values |
 |---|---|---|---|
 | **Status** | An **MCP**: the Main MCP, or a Sub MCP | The state of this MCP | `idle`, `used`, `busy`, `error` |
-| **Channel** | A Sub MCP | **A resource: a device, or a part of it, that only one job can use at a time.** It has a name | **Device**, e.g. a USB channel: a UART, a JTAG, an instrument. **Work**: a build (`CI_ID`), a flash (`CD_ID`) |
+| **Channel** | A Sub MCP | **A resource, that is a device or a part of it**, which only one job can use at a time. It has a name, but is **no ID** | e.g. a **USB channel**: a UART, a JTAG, or an instrument |
 | **Phase** | A **channel** | The state of this channel | `idle`, `busy`, `new`, `missing` |
 
 **Status and phase are not the same:** an MCP has a status, a channel has a phase. An MCP gets its status from the phases of its channels, and is also `error` when a program that it needs is missing.
@@ -228,8 +228,8 @@ Each violet box is one Sub MCP with its own channels: green `idle`, pink `busy`,
 | A board in the network | The name in `ifconfig` instead of the USB ID | `IF-TA-MAC-<board>-eth0` |
 | **Equipment**, HIL | `IF-EQ-<kind>-<instrument>-<USB ID>` | `IF-EQ-USB-digilent-0403:6014` |
 | **MOCK** | `IF-MO-<kind>-<virtual board or CT_ID>` | `IF-MO-UART-Sim-1` |
-| **Build** | The `CI_ID` itself | `CI-ESP32-001` |
-| **Deploy** | The `CD_ID` itself | `CD-ESP32-001` |
+| **Build folder** of a firmware | Named after the build in it | `CI-ESP32-001` |
+| **Flash** of a board | Named after the flash | `CD-ESP32-001` |
 
 A new kind of channel gets a rule of its own **in this table first**.
 
@@ -261,8 +261,8 @@ All Sub MCPs. Each name leads to its description below:
 
 | Sub MCP | What it does | Its channels | Today |
 |---|---|---|---|
-| **[Build MCP](#build-mcp)** | CI: build, unit test, RTL simulation | Each `CI_ID` | Yes |
-| **[Target Board MCP](#target-board-mcp)** | CD and CT: deploy, flash, test, and logs, one for each board | `IF-TA-*`, `IF-MO-*`, each `CD_ID` | Yes |
+| **[Build MCP](#build-mcp)** | CI: build, unit test, RTL simulation | The build folder of each firmware | Yes |
+| **[Target Board MCP](#target-board-mcp)** | CD and CT: deploy, flash, test, and logs, one for each board | `IF-TA-*`, `IF-MO-*`, and the flash of each board | Yes |
 | **[Debug MCP](#debug-mcp)** | GDB, registers, crash dump | Those of the board | Yes |
 | **[Profiling MCP](#profiling-mcp)** | CPU, memory, packets | None: up to 8 jobs | Yes |
 | **[Equipment MCP](#equipment-mcp)** | Measures, one for each instrument | `IF-EQ-*` | Yes |
