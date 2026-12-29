@@ -1,0 +1,11 @@
+.                                                                        [100%]
+PASS CT-SYSTEM-001 MOCK
+  links_checked 4
+  uart_error 3.6168981481902543e-06
+  uart_jitter 0.00021701388888888888
+  usb_bus_voltage 5.0
+  network_latency_ms 1.25
+  integrity_error 0.0
+  programmed_image system_test.bit
+  links uart, usb, network, jtag
+1 passed in 0.41s

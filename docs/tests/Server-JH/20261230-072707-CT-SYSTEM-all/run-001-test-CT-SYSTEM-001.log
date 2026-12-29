@@ -1,0 +1,43 @@
+CT-SYSTEM-001, mock: PASS after 0.002 s, ended 2026-12-30 07:27:12
+What it checks: Check every interface and instrument in one system test
+Board: NoBoard
+Interfaces: USB-UART, USB, Network, USB-JTAG
+Instruments: FPGA, Saleae, Digilent
+Fixture: FIXTURE-010
+
+--- Values ---
+links_checked = 4
+uart_error = 3.6168981481902543e-06
+uart_jitter = 0.00021701388888888888
+usb_bus_voltage = 5.0
+network_latency_ms = 1.25
+integrity_error = 0.0
+programmed_image = system_test.bit
+links = uart, usb, network, jtag
+
+--- What happened, in seconds since the start of the test ---
+    0.002 s  MockUARTInterface.connect() (0.0 ms)
+    0.002 s  MockUSBInterface.connect() (0.0 ms)
+    0.002 s  MockNetworkInterface.connect() (0.0 ms)
+    0.002 s  MockJTAGInterface.connect() (0.0 ms)
+    0.002 s  MockFPGAController.connect() (0.0 ms)
+    0.002 s  MockSaleaeController.connect() (0.0 ms)
+    0.002 s  MockDigilentController.connect() (0.0 ms)
+    0.003 s  MockFPGAController.program('system_test.bit') (0.0 ms)
+    0.003 s  MockUARTInterface.write(17 bytes 'uart system check') -> 17 (0.1 ms)
+    0.003 s  MockUARTInterface.read() -> 17 bytes 'uart system check' (0.0 ms)
+    0.003 s  MockUSBInterface.write(16 bytes 'usb system check') -> 16 (0.1 ms)
+    0.003 s  MockUSBInterface.read() -> 16 bytes 'usb system check' (0.6 ms)
+    0.004 s  MockNetworkInterface.write(20 bytes 'network system check') -> 20 (0.0 ms)
+    0.004 s  MockNetworkInterface.read() -> 20 bytes 'network system check' (0.0 ms)
+    0.004 s  MockJTAGInterface.write(17 bytes 'jtag system check') -> 17 (0.0 ms)
+    0.004 s  MockJTAGInterface.read() -> 17 bytes 'jtag system check' (0.0 ms)
+    0.004 s  MockSaleaeController.measure_uart() -> UARTMeasurement(expected_baudrate=921600, samples=[921490, 921540, 921585, 921620, 921655, 921690], jitter=0.000217014) (0.1 ms)
+    0.004 s  MockDigilentController.measure_usb() -> DigilentUSBMeasurement(bytes_transferred=16, packet_count=1, max_packet_size=64, bus_voltage=5) (0.1 ms)
+    0.005 s  MockDigilentController.disconnect() (0.0 ms)
+    0.005 s  MockSaleaeController.disconnect() (0.0 ms)
+    0.005 s  MockFPGAController.disconnect() (0.0 ms)
+    0.005 s  MockJTAGInterface.disconnect() (0.0 ms)
+    0.005 s  MockNetworkInterface.disconnect() (0.0 ms)
+    0.005 s  MockUSBInterface.disconnect() (0.0 ms)
+    0.005 s  MockUARTInterface.disconnect() (0.0 ms)
