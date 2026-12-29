@@ -68,6 +68,7 @@ AI-driven-Embedded-Development-Platform/
 ├── target_reference/                # only a README.md; the reference boards are downloaded on the server
 ├── scripts/                         # installation, keys, and checks of the documentation
 ├── docs/                            # pages of this site
+│   └── SKILL.md                     # skill for AI agents: how to write a page; not on the site
 ├── .github/
 │   ├── ISSUE_TEMPLATE/              # forms for issues: CT, pipeline, CI/CD, hardware, patch, feature
 │   ├── workflows/                   # CI, site and release, title of issues
@@ -84,7 +85,6 @@ AI-driven-Embedded-Development-Platform/
 ├── AGENTS.md                        # rules for all AI agents
 ├── CLAUDE.md                        # loads AGENTS.md for Claude Code
 ├── README.md                        # overview; some pages of this site include parts of it
-├── RULE_MKDOCS.md                   # rules for writing the pages in docs/
 ├── mkdocs.yml                       # menu and settings of this site
 ├── pyproject.toml                   # version, dependencies, and commands
 ├── requirements.txt                 # Python packages for development

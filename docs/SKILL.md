@@ -1,13 +1,21 @@
-# RULE_MKDOCS
+---
+name: write-docs
+description: "How to write a page of the MkDocs site in docs/, so that every page looks and reads the same: layout, headings, boxes, tables, tabs, and Mermaid pictures. Use it before you add, change, rename, or split a page."
+---
 
-Writing rules for the MkDocs site under `docs/`.
-Follow them when adding or editing any page, so every page looks and reads the same.
+# Write the Documents
 
-Several pages, such as `docs/index.md` and `docs/tools/main-mcp.md`, include sections of `README.md`; edit those in `README.md` (see [Links and structure](#7-links-and-structure)).
+1. **Look at a similar page**, and copy its form. The rules are below.
+2. **Give the page its name:** the menu in `mkdocs.yml`, the title, and the file are the same. After renaming, add the old name to `scripts/old_addresses.py`.
+3. **Mark what does not exist yet** as **Planned**. Write only what the source really does.
+4. **Look at the page in the browser**, also at its pictures.
+5. **Check it:** `python -m mkdocs build --strict` and `python scripts/check_docs.py`.
+
+Several pages, such as `docs/index.md` and `docs/tools/main-mcp.md`, include sections of `README.md`: edit those in `README.md` (see [Links and structure](#links-and-structure)).
 
 ---
 
-## 1. Page layout
+## Page layout
 
 Every page follows this order:
 
@@ -39,12 +47,12 @@ Content…
 
 ---
 
-## 2. Headings
+## Headings
 
 | Rule | Correct | Wrong |
 |---|---|---|
 | The menu, the title, and the file have the same name. A short name in brackets is also right for the file | `- Install Tools: install-tools.md` with `# Install Tools`; `ci.md` for `Continuous Integration (CI)` | `mcp-server.md` for `Setup Linux Server` |
-| Keep **On this page** short: about ten headings. Split a longer page, and use tabs for things of the same kind | [`vs-code-tasks.md`](docs/vs-code-tasks.md) is a page of its own | 24 headings on one page |
+| Keep **On this page** short: about ten headings. Split a longer page, and use tabs for things of the same kind | `vs-code-tasks.md` is a page of its own | 24 headings on one page |
 | After renaming a file, add its old name to `scripts/old_addresses.py`, so that old links still work | `"github-setup": "setup-github"` | - |
 | Never write numbers in headings; the site numbers them | `## Tasks` | `## 1. Tasks` |
 | Link to anchors without a number | `setup-linux-server.md#install` | `setup-linux-server.md#1-install` |
@@ -59,7 +67,7 @@ grep -rn "page.md#old-anchor" docs README.md AGENTS.md
 
 ---
 
-## 3. Admonitions
+## Admonitions
 
 Use admonitions instead of plain paragraphs for anything the reader must notice.
 Indent the body by 4 spaces.
@@ -126,7 +134,7 @@ Every screen capture needs all of this:
 
 ---
 
-## 4. Tables
+## Tables
 
 | Rule | Example |
 |---|---|
@@ -137,7 +145,7 @@ Every screen capture needs all of this:
 
 ---
 
-## 5. Code blocks
+## Code blocks
 
 | Rule | Example |
 |---|---|
@@ -167,7 +175,7 @@ Every screen capture needs all of this:
 
 ---
 
-## 6. Mermaid diagrams
+## Mermaid diagrams
 
 Draw flows with Mermaid, not with `↓` text arrows. There are three types; choose one before drawing.
 
@@ -276,7 +284,7 @@ flowchart TD
 
 ---
 
-## 7. Links and structure
+## Links and structure
 
 | Rule | Example |
 |---|---|
@@ -292,7 +300,7 @@ flowchart TD
 
 ---
 
-## 8. Required extensions
+## Required extensions
 
 These `mkdocs.yml` `markdown_extensions` entries support the rules above. Do not remove them.
 
@@ -308,7 +316,7 @@ These `mkdocs.yml` `markdown_extensions` entries support the rules above. Do not
 
 ---
 
-## 9. Check before committing
+## Check before committing
 
 ```bash
 python -m mkdocs serve -a 127.0.0.1:8000 # review the pages in the browser
@@ -317,6 +325,6 @@ python -m mkdocs build --strict          # fails on broken links and missing pag
 
 | Check | How |
 |---|---|
-| No numbered headings | `grep -rnE "^#+ [0-9]+\. " docs --include=*.md` |
-| Every page has an abstract | `grep -rLE "^!!! abstract" docs --include=*.md` |
-| No text-arrow flows left | `grep -rn "        ↓" docs --include=*.md` |
+| No numbered headings | `grep -rnE "^#+ [0-9]+\. " docs --include=*.md --exclude=SKILL.md` |
+| Every page has an abstract | `grep -rLE "^!!! abstract" docs --include=*.md --exclude=SKILL.md` |
+| No text-arrow flows left | `grep -rn "        ↓" docs --include=*.md --exclude=SKILL.md` |

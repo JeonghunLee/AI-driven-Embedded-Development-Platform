@@ -27,6 +27,10 @@ def read(path: str | Path) -> str:
     return (ROOT / path).read_text(encoding="utf-8")
 
 
+def pages_of_the_site() -> list[Path]:
+    return [path for path in (ROOT / "docs").rglob("*.md") if path.name != "SKILL.md"]  # that is for the writers
+
+
 def tools() -> set[str]:
     """Return the names of the MCP tools in the source."""
     functions = [node for node in ast.walk(ast.parse(read("mcp/main_mcp/server.py"))) if isinstance(node, ast.FunctionDef | ast.AsyncFunctionDef)]
@@ -45,7 +49,7 @@ def missing() -> list[str]:
               if path.stem == path.parent.name and not re.search(rf"^\| \**`{path.stem}`\** \|", pipelines, re.MULTILINE)]
     source = "".join(path.read_text(encoding="utf-8") for path in (ROOT / "mcp/pytest/test_cases").rglob("*.py"))
     tests = Counter(name.split("-")[1] for name in set(re.findall(r'test_id="((?:CT|DV)-[A-Z0-9]+-\d+)"', source)))
-    for path in sorted((ROOT / "docs").rglob("*.md")):
+    for path in sorted(pages_of_the_site()):
         for number, line in enumerate(read(path).split("\n"), 1):
             for group, count in re.findall(r"`(?:CT|DV)-([A-Z0-9]+)-\*`.*?\b\d+ of (\d+) (?:tests|passed)", line):
                 if int(count) != tests[group]:
@@ -55,7 +59,7 @@ def missing() -> list[str]:
 
 def options() -> list[str]:
     """Return the options of commands and scripts that no document names."""
-    pages = "".join(read(path) for path in [*ROOT.glob("*.md"), *(ROOT / "docs").rglob("*.md"), *(ROOT / "mcp").rglob("*.md")])
+    pages = "".join(read(path) for path in [*ROOT.glob("*.md"), *pages_of_the_site(), *(ROOT / "mcp").rglob("*.md")])
     found = []
     for path in sorted([*(ROOT / "mcp").rglob("*.py"), *(ROOT / "scripts").glob("*.py")]):
         if "unittest" in path.parts:
@@ -96,7 +100,7 @@ def specification() -> list[str]:
     listed = {name for line in read(page).split("\n") if line.startswith("| ") for name in re.findall(r"`(\w+)`", line.split(" | ")[0])}
     found += [f"{page}: the setting {name} is missing in the tables" for name in sorted(fields_of("mcp/main_mcp/config.py", {"DeviceEntry"}) - listed)]
     menu = read("mkdocs.yml")
-    pages = [path.relative_to(ROOT / "docs").as_posix() for path in sorted((ROOT / "docs").rglob("*.md"))]
+    pages = [path.relative_to(ROOT / "docs").as_posix() for path in sorted(pages_of_the_site())]
     for name, page in re.findall(r"^ +- \"?(.+?)\"?: ([\w/-]+\.md)$", menu, re.MULTILINE):  # people find a page by the same name everywhere
         title = read(f"docs/{page}").split("\n", 1)[0].removeprefix("# ")
         files = {re.sub(r"[^a-z0-9]+", "-", part.lower()).strip("-") for part in (re.sub(r" \(.*\)", "", title), *re.findall(r"\((.*?)\)", title))}
@@ -110,7 +114,7 @@ def ids_and_counts() -> list[str]:
     tests = "".join(read(path) for path in (ROOT / "mcp/pytest").rglob("*.py"))
     known = set(re.findall(r"\b(?:(?:CT|DV)-[A-Z0-9]+|FIXTURE)-\d{3}\b", tests)) | set(tomllib.loads(read("mcp/pipeline_runner/ci_cd_ids.toml")))
     found = []
-    for path in sorted([*ROOT.glob("*.md"), *(ROOT / "docs").rglob("*.md")]):
+    for path in sorted([*ROOT.glob("*.md"), *pages_of_the_site()]):
         for number, line in enumerate(read(path).split("\n"), 1):
             if "Planned" in line or "are not used" in line or re.match(r"\| `CT-.*`DV-", line):  # not written yet, removed, or the old name of a test
                 continue
@@ -138,7 +142,7 @@ def lists_of_the_source() -> list[str]:
     line = next(entry for entry in read("mcp/pytest/README.md").split("\n") if "single_parts.py" in entry)
     skill = {match[1]: match[0] for match in re.finditer(r"^\| `([\w-]+)` \|.*$", read("mcp/configs/SKILL.md"), re.MULTILINE)}
     found = [f"{page}: the option {name} of step is missing" for page in (runner, "docs/tools/pipeline-runner.md") for name in steps if not re.search(rf"{name}(?![\w-])", read(page))]
-    for path in sorted([*ROOT.glob("*.md"), *(ROOT / "docs").rglob("*.md"), *(ROOT / "mcp").rglob("*.md")]):  # people copy these commands
+    for path in sorted([*ROOT.glob("*.md"), *pages_of_the_site(), *(ROOT / "mcp").rglob("*.md")]):  # people copy these commands
         for number, text in enumerate(read(path).split("\n"), 1):
             for command in re.findall(r"\bstep (?:[a-z][\w-]* +)?(--[^`#]*)", text):
                 name = re.match(r"--[a-z0-9-]*", command)[0]
@@ -157,7 +161,7 @@ def lists_of_the_source() -> list[str]:
 def pictures_and_examples() -> list[str]:
     """Return the pictures without an explanation, the examples with a wrong syntax, and the pages that do not say what comes next."""
     found = []
-    for path in sorted((ROOT / "docs").rglob("*.md")):
+    for path in sorted(pages_of_the_site()):
         name, page = path.relative_to(ROOT).as_posix(), read(path)
         if re.match(r"docs/tests/[^/]+/", name):  # a page of a result, written by a program
             continue
@@ -194,14 +198,14 @@ def steps_of_the_pipelines() -> list[str]:
 
 def problems() -> list[str]:
     commands, found = set(tomllib.loads(read("pyproject.toml"))["project"]["scripts"]), []
-    pages = [*ROOT.glob("*.md"), *(ROOT / "docs").rglob("*.md"), *(ROOT / "mcp").rglob("*.md")]
+    pages = [*ROOT.glob("*.md"), *pages_of_the_site(), *(ROOT / "mcp").rglob("*.md")]
     for path in sorted(pages):
         for number, line in enumerate(read(path).split("\n"), 1):
             where = f"{path.relative_to(ROOT).as_posix()}:{number}:"
             for name in re.findall(r"(?<!share/)(?<!config/)(?<!#)\blnxdev-[a-z][a-z_-]*[a-z]", line):
                 if name not in commands and not name.startswith("lnxdev-sub_mcp"):
                     found.append(f"{where} the command {name} does not exist")
-            found += [f"{where} write {new} instead of {word}" for word, new in OLD_WORDS.items() if word in line and "RULE_" not in where]
+            found += [f"{where} write {new} instead of {word}" for word, new in OLD_WORDS.items() if word in line]
             if "still finds" not in line:
                 found += [f"{where} write {hint}: {match[0]}" for wrong, hint in WRONG_LETTERS.items() for match in re.finditer(wrong, line)]
             found += [f"{where} the menu says {new}, not {name}" for name, new in MENU_NAMES.items() if f"[{name}](" in line]
@@ -209,7 +213,7 @@ def problems() -> list[str]:
     found += [f"docs/tools/overview.md: the tool {name} is missing" for name in sorted(tools() - listed)]
     found += [f"docs/tools/overview.md: the tool {name} does not exist" for name in sorted(listed - tools())]
     rules = read("AGENTS.md")  # agents only follow a skill that is named there
-    found += [f"AGENTS.md: the skill {path} is missing in the table of Skills" for skill in sorted(path for folder in ("mcp", "target_projects", "target_tools", "target_reference") for path in (ROOT / folder).rglob("SKILL.md")) if f"| `{(path := skill.relative_to(ROOT).as_posix())}`" not in rules]
+    found += [f"AGENTS.md: the skill {path} is missing in the table of Skills" for skill in sorted(path for folder in ("docs", "mcp", "target_projects", "target_tools", "target_reference") for path in (ROOT / folder).rglob("SKILL.md")) if f"| `{(path := skill.relative_to(ROOT).as_posix())}`" not in rules]
     names = read("docs/specification/cli-commands.md")
     return found + missing() + options() + specification() + ids_and_counts() + lists_of_the_source() + steps_of_the_pipelines() + pictures_and_examples() + [f"docs/specification/cli-commands.md: the command {name} is missing" for name in sorted(commands) if f"`{name}" not in names]
 

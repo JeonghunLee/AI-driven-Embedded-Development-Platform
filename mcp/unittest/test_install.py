@@ -147,7 +147,7 @@ def test_wrong_target(install):
 
 @pytest.mark.parametrize(("name", "path"), [
     ("use-mcp", "mcp/SKILL.md"), ("make-configs", "mcp/configs/SKILL.md"), ("make-pipeline", "mcp/pipeline_runner/SKILL.md"), ("make-test", "mcp/pytest/SKILL.md"),
-    ("make-project", "target_projects/SKILL.md"), ("make-toolchain", "target_tools/SKILL.md"), ("use-reference", "target_reference/SKILL.md"),
+    ("make-project", "target_projects/SKILL.md"), ("make-toolchain", "target_tools/SKILL.md"), ("use-reference", "target_reference/SKILL.md"), ("write-docs", "docs/SKILL.md"),
 ])  # fmt: skip
 def test_agents_find_the_skills(name, path):
     root = Path(__file__).parents[2]

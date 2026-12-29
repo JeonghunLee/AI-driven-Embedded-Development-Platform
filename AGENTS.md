@@ -93,6 +93,7 @@ A skill is a file `SKILL.md`: the steps and rules for one kind of work. It start
 | `make-project`: how to add the source of a board | add or change a project in `target_projects/` | `target_projects/SKILL.md`; on a server `~/workspace/target_projects/SKILL.md` |
 | `make-toolchain`: how to add a cross compiler | add a compiler or SDK, or change a file in `target_tools/` | `target_tools/SKILL.md`; on a server `~/workspace/target_tools/SKILL.md` |
 | `use-reference`: how to use the designs of other companies | read, copy, or add a design in `target_reference/` | `target_reference/SKILL.md`; on a server `~/workspace/target_reference/SKILL.md` |
+| `write-docs`: how to write a page of the site | add, change, rename, or split a page in `docs/` | `docs/SKILL.md`; only in this repository |
 
 - The text is only in the folder that it describes. `.claude/skills/<name>/SKILL.md` for Claude Code and `.agents/skills/<name>/SKILL.md` for Codex have the same `name` and `description`, and lead to it. If your agent does not list the skill, open the file in the table.
 - Every `SKILL.md` is in this table; `scripts/check_docs.py` reports a missing one. A new skill needs these three files and a line here.
@@ -111,7 +112,7 @@ python scripts/check_docs.py       # commands, tools, and names agree with the s
 
 Define a new structure or feature in the documentation first, marked as **Planned**, then implement it. Agents work from these pages, so a wrong name there becomes wrong work.
 
-Every command and process starts with `lnxdev-`. People type only `lnxdev-cli`. Follow `RULE_MKDOCS.md` when adding or editing a page.
+Every command and process starts with `lnxdev-`. People type only `lnxdev-cli`. Follow the skill `write-docs`, `docs/SKILL.md`, when adding or editing a page.
 
 The site is public at <https://jeonghunlee.github.io/AI-driven-Embedded-Development-Platform/>. It is published by `.github/workflows/github_pages.yaml` only when a `v*` tag is pushed, not on merges to `main`. When a server has pushed test results to its own DB Branch (`db_result_00`, ...; one server each), it is built again from the latest tag with these results; never merge, edit, or delete these branches. The same workflow then creates the GitHub release, whose version the site header shows. Create and push tags only when the user asks.
 

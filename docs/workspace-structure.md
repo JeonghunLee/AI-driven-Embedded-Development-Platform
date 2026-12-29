@@ -235,8 +235,9 @@ Claude Code and Codex know **how to make the files of the workspace** from skill
 | **`make-project`** | `target_projects/SKILL.md` | The [source of a board](#several-projects) |
 | **`make-toolchain`** | `target_tools/SKILL.md` | A [cross compiler](toolchains.md#add-your-own) |
 | **`use-reference`** | `target_reference/SKILL.md` | A [design of another company](hardware/pcb-layout-drc.md#reference-board-of-ti) |
+| **`write-docs`** | `docs/SKILL.md`, only in the repository | A page of this site |
 
-The installation copies all of them to the server. `.claude/skills/<name>/SKILL.md` lets Claude Code find them, `.agents/skills/<name>/SKILL.md` Codex, and the section *Skills* of `AGENTS.md` tells both agents when to read them.
+The installation copies all others to the server. `.claude/skills/<name>/SKILL.md` lets Claude Code find them, `.agents/skills/<name>/SKILL.md` Codex, and the section *Skills* of `AGENTS.md` tells both agents when to read them.
 
 !!! info "README.md or SKILL.md?"
     | File | Says | Mainly for |

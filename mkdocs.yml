@@ -8,6 +8,10 @@ repo_url: https://github.com/JeonghunLee/AI-driven-Embedded-Development-Platform
 repo_name: JeonghunLee/AI-driven-Embedded-Development-Platform
 
 # mkdocs serve also shows the test results of the db branches
+# The skill for the writers of the pages is no page
+exclude_docs: |
+  SKILL.md
+
 hooks:
   - scripts/show_results.py
   - scripts/old_addresses.py
