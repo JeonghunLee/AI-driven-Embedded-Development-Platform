@@ -1,0 +1,40 @@
+{
+  "run_id": "20261230-055536-CT-TOOL-all",
+  "server": "Server-JH",
+  "test_id": "CT-TOOL-006",
+  "status": "PASS",
+  "mode": "mock",
+  "seconds": 0.0,
+  "category": "functional",
+  "fixture_id": "FIXTURE-021",
+  "ended": "2026-12-30T05:55:39+09:00",
+  "interfaces": [
+    "USB-UART"
+  ],
+  "equipments": [],
+  "tools": [
+    "memcheck",
+    "helgrind",
+    "gdb",
+    "ltrace",
+    "massif",
+    "time"
+  ],
+  "metrics": {
+    "write_calls": 20
+  },
+  "statistics": {
+    "most_time": "write"
+  },
+  "sub_tests": [
+    {
+      "name": "Every message comes back",
+      "status": "PASS"
+    },
+    {
+      "name": "Each message needs one call of write, or one more if it is repeated",
+      "status": "PASS"
+    }
+  ],
+  "log": "run-001-test-CT-TOOL-006.log"
+}

@@ -1,0 +1,21 @@
+CT-TOOL-006, mock: PASS after 0 s, ended 2026-12-30 05:55:39
+What it checks: Count with ltrace the library functions that a C program calls while it talks to the UART
+Board: NoBoard
+Interfaces: USB-UART
+Tools: memcheck, helgrind, gdb, ltrace, massif, time
+Fixture: FIXTURE-021
+
+--- Steps of the test ---
+PASS Every message comes back
+PASS Each message needs one call of write, or one more if it is repeated
+
+--- Values ---
+write_calls = 20
+most_time = write
+
+--- What happened, in seconds since the start of the test ---
+    0.001 s  MockBoardClient.connect() (0.0 ms)
+    0.001 s  MockBoardClient.run('ltrace') -> ToolRun(code=0, lines=['% time seconds usecs/call calls function', ' 50.00 0.100000 5000 20 write'], output='0 of 20 messages were wrong\n') (0.1 ms)
+    0.001 s  step: PASS Every message comes back
+    0.001 s  step: PASS Each message needs one call of write, or one more if it is repeated
+    0.002 s  MockBoardClient.disconnect() (0.0 ms)
