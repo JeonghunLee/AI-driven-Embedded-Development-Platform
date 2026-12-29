@@ -32,7 +32,7 @@ from pipeline_runner.db_branch import PLACE
 from pipeline_runner.pipeline import PipelineReport, StepReport
 from pipeline_runner.reports import send_reports
 from pipeline_runner.results import ResultFolder, build_rows, describe_statistics, describe_time, describe_total, measure
-from sub_mcp.boards.devices import board_label, pipeline_runs, uses_hardware
+from sub_mcp.boards.devices import board_label, channels_of, pipeline_runs, uses_hardware
 from sub_mcp.cli.cli_mcp import CommandJob, MadeRoom, describe_busy
 from sub_mcp.build.build_state import SameBuild
 
@@ -77,6 +77,8 @@ def describe_pipeline(config: PipelineConfig) -> str:
     else:
         board = board_label(config)
     lines = [f"{config.name}: {board}, in {config.directory}"]
+    if not missing and (channels := channels_of(config)):
+        lines.append(f"  channels: {', '.join(channels)}")
     lines += [f"  | {line}" for line in config.script.splitlines() if line.strip()]
     if config.boards:
         lines.append(f"  also for: {', '.join(config.boards)}, with --board")
@@ -279,6 +281,8 @@ def start_command(work: Callable[[], int], waited: float = 0) -> int:
     def interrupt(*_: object) -> None:
         raise KeyboardInterrupt
 
+    if signal.getsignal(signal.SIGINT) == signal.SIG_IGN:  # a script has started it with &: its commands would not clean up when they are stopped
+        signal.signal(signal.SIGINT, signal.default_int_handler)
     signal.signal(signal.SIGTERM, interrupt)  # release the board and stop the commands, as with Ctrl+C
     try:
         return work()

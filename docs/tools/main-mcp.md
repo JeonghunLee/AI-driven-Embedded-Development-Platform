@@ -108,9 +108,9 @@ What works today:
 
 !!! abstract "Status `pipeline`"
     When a pipeline starts, **every Sub MCP that it uses gets the status `pipeline`** and names the pipeline, the run, and the step, until the run ends. This includes the adapter that the board is connected through, because it is the same hardware. All others stay `idle`.
-    A **test** is not a pipeline: with `hil`, its board and instruments show `busy`. With `mock`, it uses no device, so it is only in the first lines of the output.
+    A **test** is not a pipeline: with `hil`, its board and instruments show `busy`. With `mock`, it uses no device: it is below `Mock tests`, with a simulated interface of its own.
 
-The first line is the **status** of the Sub MCP. Below it is who uses it, and for a board or an instrument the **sub-status** of **each interface**: used, idle, or missing:
+The first line is the **status** of the Sub MCP. Below it is who uses it, and for a board or an instrument the **channel status**, one line for **each channel**: used, idle, or missing. The first line of all has the number of all channels:
 
 ```text
 Interfaces: UART 2 HIL (1 in use), 3 MOCK; JTAG 1 HIL (1 in use); USB 2 HIL
@@ -131,6 +131,13 @@ Sub MCPs:
             - idle:    IF-EQ-USB-digilent-0403:6014      HIL   USB 1-2:1.0, 0403:6014
   error     Equipment MCP wifi-sniffer (same hardware as BD-ESP32-S3): No device with the USB ID 303a:4001 is connected to the server.
             - missing: IF-EQ-USB-wifi-sniffer-303a:4001  HIL   was at USB 1-4:1.0, 303a:4001, ttyACM0
+  pipeline  Equipment MCP ft2232 (same hardware as BD-ESP32)
+            channels  2 in all, 0 free: A IF-TA-JTAG-ESP32, B IF-TA-UART-ESP32
+  used      Mock tests
+            channels  12 at the same time, 11 free
+            job       test/test in ~/workspace/mcp/pytest, CT-UART-002 mock
+            RUN_ID    20260115-100010-CT-UART-002
+            - used:    IF-MO-UART-CT-UART-002            MOCK  simulated
 ```
 
 | Item | Meaning |
@@ -139,7 +146,8 @@ Sub MCPs:
 | **`RUN_ID`** | Which run it is: the name of its folder in `result/`, for `get_job_log` |
 | `step` | The repetition, and the step that runs now |
 | **`time`** | The rest of this run, and of all runs. It is shown only after 5 earlier runs that passed, see [Time Estimates](queue-management.md#time-estimates) |
-| **`- used:`**, `- idle:`, `- missing:` | **Sub-status** of one [interface](device-locks.md#interfaces) with its `IF_ID`, `HIL` or `MOCK`, and its place. `- new:` is a port that is not in the settings |
+| **`- used:`**, `- idle:`, `- missing:` | **Channel status** of one [interface](device-locks.md#interfaces) with its `IF_ID`, `HIL` or `MOCK`, and its place. `- new:` is a port that is not in the settings |
+| **`channels`** | How many there are, and how many are free: of an FTDI chip, and of tests with `mock` |
 | `waiting` | Who comes next, with a number |
 | `event` | What has died, and when, see [Monitor MCP](monitor.md#monitor-mcp) |
 

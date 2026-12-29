@@ -61,7 +61,7 @@ From the whole job down to one test:
 | `directory` | Text | Where the commands ran |
 | `device` | Text or `null` | The `BOARD_ID` in `devices.toml` |
 | `board` | Text | `MOCK` or `HIL` with the devices, or `no board` |
-| **`environment`** | Object | Where it has run: the server, its system and software, the board, the commit of its source, and the equipment. The names are those of the table [Environment](../tests/index.md#format-of-a-result). Results until v0.16.1 do not have it |
+| **`environment`** | Object | Where it has run: the server, its system and software, the board, the commit of its source, the equipment, and since v0.25.0 the `Channels`, each with its `IF_ID`. The names are those of the table [Environment](../tests/index.md#format-of-a-result). Results until v0.16.1 do not have it |
 | `hw_ids` | List | The design that was checked, or all designs in the board; can be empty |
 | `test_id`, `fixture_mode` | Text | What was asked for, such as `CT-UART-*` and `mock`; empty for a pipeline that always runs the same. Results until v0.19.0 do not have them |
 | `issue` | Number | `ISSUE_ID` of the GitHub issue that has asked for the job; `null` without one. Results until v0.15.0 do not have it |

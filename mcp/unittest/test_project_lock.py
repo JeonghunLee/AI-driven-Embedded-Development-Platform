@@ -18,11 +18,11 @@ from main_mcp.config import load_pipelines
 from main_mcp.locks import DeviceBusy, LockManager, hardware_of, main_client, unregistered_user
 from main_mcp.main_mcp import ENDS, STATE, STOPS, Registry
 from main_mcp.mcp_status import read_mcp_status
-from main_mcp.config import load_config
+from main_mcp.config import PipelineConfig, load_config
 from main_mcp import interfaces
-from main_mcp.interfaces import NOT_IN_SETTINGS, count_interfaces, read_interfaces
+from main_mcp.interfaces import NOT_IN_SETTINGS, count_interfaces, read_interfaces, describe_channels
 from pipeline_runner import pipeline as pipeline_module
-from sub_mcp.boards.devices import lock_name, pipeline_runs, project_name, projects_of
+from sub_mcp.boards.devices import channels_of, lock_name, pipeline_runs, project_name, projects_of
 from sub_mcp.equipment import port_users, usb
 from test_ci_cd_ids import server, write_job  # noqa: F401
 
@@ -289,6 +289,7 @@ target = "qemu-mps2-an385"
     locks.acquire("BD-A", "test", "CT-A-001", 60, job)
     found = {one.name(): one for entry in read_mcp_status() for one in entry.interfaces}
     locks.release_job("BD-A", job)
+    assert describe_channels(load_config().devices["ft2232"], list(found.values())) == "2 in all, 0 free: A IF-TA-JTAG-A, B IF-EQ-UART-ft2232-B"
     assert {name: (one.mode, one.status, one.owner) for name, one in found.items()} == {
         "IF-TA-UART-A": ("HIL", "busy", "Target Board"), "IF-TA-JTAG-A": ("HIL", "busy", "Target Board"), "IF-TA-UART-Gone": ("HIL", "missing", "Target Board"),
         "IF-MO-UART-Sim-1": ("MOCK", "idle", "Target Board"), "IF-EQ-UART-ft2232-B": ("HIL", "busy", "Equipment"), "IF-EQ-USB-ad2": ("HIL", "idle", "Equipment"),
@@ -296,6 +297,10 @@ target = "qemu-mps2-an385"
     assert found["IF-TA-UART-A"].place == "USB 1-3:1.0, 0403:ea60, ttyUSB2" and found["IF-TA-JTAG-A"].place == "USB 1-1:1.0, 0403:6010" and "CT-A-001" in found["IF-TA-UART-A"].used_by[0]
     assert found["IF-EQ-UART-ft2232-B"].place == "USB 1-1:1.1, 0403:6010, ttyUSB0"
     assert [one.id for one in read_interfaces(load_config().devices) if one.device == NOT_IN_SETTINGS] == ["IF-NEW-UART-ttyUSB3-0403:ea60"]
+    config = PipelineConfig("PL-A", tmp_path, "BD-A", None, [], [], [], [])
+    assert channels_of(config) == ["IF-TA-JTAG-A-0403:6010", "IF-TA-UART-A-0403:ea60"]
+    mock = PipelineConfig("test", tmp_path, None, None, [], [], [], [], kind="test", variables={"TEST_ID": "CT-UART-*", "FIXTURE_MODE": "mock"})
+    assert channels_of(mock) == ["IF-MO-UART-CT-UART"]
     assert lock_name("IF-TA-JTAG-A") == lock_name("IF-TA-UART-A-0403:ea60") == "BD-A" and lock_name("IF-EQ-UART-ft2232-B") == "ft2232"
     assert {"ft2232", "usb/1-3", "IF-TA-UART-A-0403:ea60", "IF-TA-JTAG-A-0403:6010"} <= set(hardware_of("BD-A"))
     with pytest.raises(ToolError, match="There are: IF-TA-UART-A"):

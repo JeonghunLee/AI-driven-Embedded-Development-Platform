@@ -1,4 +1,5 @@
 import os
+import signal
 import sys
 import threading
 
@@ -19,6 +20,7 @@ target = "qemu-mps2-an385"
 """
 
 
+signal.signal(signal.SIGINT, signal.default_int_handler)  # also when a script has started the tests with &
 os.environ.setdefault("RUN_DIR", "")  # as in a pipeline: mcp/pytest must not save its results in the workspace of this computer
 
 

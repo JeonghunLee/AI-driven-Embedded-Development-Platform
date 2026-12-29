@@ -3,6 +3,7 @@
 A missing tool or cable is noticed here, but not whether a board or a tool that is present also works.
 """
 
+import os
 import re
 import time
 from dataclasses import dataclass, field
@@ -21,7 +22,7 @@ from pipeline_runner.results import TimeEstimate, estimate_end
 from sub_mcp.boards.qemu import find_qemu
 from sub_mcp.debug.esp32 import find_tool
 from sub_mcp.debug.openocd import openocd_command
-from main_mcp.interfaces import MISSING, MOCK, NOT_IN_SETTINGS, Interface, read_interfaces
+from main_mcp.interfaces import MISSING, MOCK, NOT_IN_SETTINGS, Interface, describe_channels, interface_of_mock, read_interfaces
 from sub_mcp.equipment.port_users import describe_usb
 from sub_mcp.equipment.usb import adapter_of, digilent_error, read_channels, usb_error
 from sub_mcp.local_llm.local_llm import list_models, loaded_models
@@ -32,6 +33,7 @@ BUILD = "Build MCP"
 PROFILING = "Profiling MCP"
 DEBUG = "Debug MCP"
 CLI = "CLI MCP"  # the commands in a terminal; they come last
+MOCKS = "Mock tests"  # no Sub MCP: tests with a simulated interface, which use no device
 DOCKER = "Docker MCP"  # the images that build the projects
 LOCAL_LLM = "Local LLM MCP"
 MONITOR = "Monitor MCP"
@@ -57,6 +59,7 @@ class McpStatus:
     jobs: list[str] = field(default_factory=list)  # the single jobs that it does now, such as "gdb, running for 3 s"
     usb: list[str] = field(default_factory=list)  # where it is on the USB, such as "1-3, 10c4:ea60, ttyUSB2"
     interfaces: list[Interface] = field(default_factory=list)  # its UART and JTAG, each with its ID; HIL is real, MOCK is virtual
+    channels: str = ""  # how many there are at most, and how many are free: of an FTDI chip, and for tests with "mock"
     containers: str = ""  # only of the Docker MCP: how many run now, for builds and for others
     events: list[str] = field(default_factory=list)  # what the Monitor MCP has noticed in the last 24 hours, the latest one last
 
@@ -180,6 +183,17 @@ def read_commands(claims: list[Claim], waiting: list[Waiting], times: dict[str, 
     used_by = [f"{claim.resource}{describe_run(claim)}" + f", {times[claim.resource].describe()}" for claim in jobs.values()]
     line = describe_waiting([waiter for waiter in waiting if waiter.command], claims, times)
     return McpStatus(CLI, "used" if jobs else "idle", used_by, waiting=line)  # any number of commands: each one waits for its own device
+
+
+def read_mocks(claims: list[Claim], times: dict[str, RunTime]) -> McpStatus:
+    """Return the tests that run with "mock" now. They need no USB, so the processors are the limit: more of them only make each other slower."""
+    jobs = [claim for claim in claims if claim.resource.startswith("test/") and claim.resource.endswith(" mock")]
+    places = os.cpu_count() or 1
+    used_by = [f"{claim.resource}{describe_run(claim)}, {times[claim.resource].describe()}" for claim in jobs]
+    entry = McpStatus(MOCKS, "idle" if not jobs else "used" if len(jobs) < places else "busy", used_by)
+    entry.channels = f"{places} at the same time, {max(0, places - len(jobs))} free"
+    entry.interfaces = [one for claim in jobs for one in interface_of_mock(claim.resource.split()[-2])]
+    return entry
 
 
 def read_docker(claims: list[Claim], times: dict[str, RunTime], answer: dict) -> list[McpStatus]:
@@ -400,10 +414,12 @@ def read_mcp_status() -> list[McpStatus]:
     for entry in result:
         if entry.name in devices:
             entry.usb = describe_usb(entries[devices[entry.name]])
+            entry.channels = describe_channels(entries[devices[entry.name]], interfaces)
             entry.interfaces = [one for one in interfaces if one.device == devices[entry.name]]
             for one in entry.interfaces:
                 dead = one.status == MISSING or (one.mode == MOCK and entry.error)  # such as a virtual board without its QEMU
                 one.status, one.used_by = MISSING if dead else "idle" if entry.status == "error" else entry.status, entry.used_by
+    result.append(read_mocks(claims, times))
     result += read_projects(claims, waiting, times)
     result += read_docker(claims, times, answer)
     result.append(read_commands(claims, waiting, times))

@@ -1,6 +1,6 @@
 """The interfaces of the server, each with an ID: how many UARTs and JTAGs are there, real (HIL) or virtual (MOCK), and who uses one?
 
-They come from the settings and from each channel of the USB, so nobody writes them down. An instrument such as a Digilent is no interface.
+They come from the settings and from each channel of the USB, so nobody writes them down. A test with "mock" makes its own while it runs.
 """
 
 import functools
@@ -21,6 +21,7 @@ HIL, MOCK, MISSING = "HIL", "MOCK", "missing"
 BOARD, EQUIPMENT = "Target Board", "Equipment"  # the MCP that it belongs to
 NETWORK = "network "
 NOT_IN_SETTINGS = "not in the settings"
+SIMULATED = ("UART", "USB", "JTAG", "SPI", "I2C", "MDIO", "GPIO", "FIFO", "NETWORK", "FTDI", "DIGILENT", "SALEAE")  # what a test with "mock" pretends to have
 
 
 @dataclass
@@ -111,6 +112,21 @@ def read_interfaces(devices: dict[str, DeviceEntry]) -> list[Interface]:
         if channel.port and channel not in seen:
             found.append(Interface(f"IF-NEW-UART-{channel.port}-{channel.id}", "UART", HIL, "", NOT_IN_SETTINGS, str(channel), usb_id=channel.id))
     return found
+
+
+def interface_of_mock(test_id: str) -> list[Interface]:
+    """Return the simulated interface of a test that runs with "mock". Each test has its own, so it can be in use only once."""
+    kind = test_id.split("-")[1] if test_id.count("-") > 1 else ""
+    return [Interface(f"IF-MO-{kind}-{test_id.removesuffix('-*')}", kind, MOCK, EQUIPMENT, test_id, "simulated", "busy")] if kind in SIMULATED else []
+
+
+def describe_channels(entry: DeviceEntry, interfaces: list[Interface]) -> str:
+    """Return how many channels an FTDI chip has, how many are free, and what the others are. Other adapters have one, which is its interface."""
+    places = usb_places(entry) if entry.channels else []
+    channels = [one for one in read_channels() if f"usb/{one.device}" in places]
+    uses = {place.place: place.name() for place in interfaces if place.place}
+    names = [(letter, uses.get(str(one), "free")) for letter, one in zip("ABCD", sorted(channels, key=lambda one: one.number))]
+    return f"{len(names)} in all, {sum(use == 'free' for _, use in names)} free: " + ", ".join(f"{letter} {use}" for letter, use in names) if names else ""
 
 
 def device_of(name: str, devices: dict[str, DeviceEntry]) -> str:

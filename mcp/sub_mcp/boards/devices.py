@@ -716,6 +716,15 @@ def resources_of(config: PipelineConfig) -> set[str]:
     return {run_name(config), *projects_of(config), *names, *(other for name in names for other in hardware_of(name))}
 
 
+def channels_of(config: PipelineConfig) -> list[str]:
+    """Return the IF_ID of each channel that a pipeline or a test uses, real ones and simulated ones. The Main MCP reserves the real ones before the start."""
+    from main_mcp.interfaces import interface_of_mock  # it needs the boards
+
+    mock = config.kind == "test" and config.variables.get("FIXTURE_MODE") == "mock"
+    found = [one.id for one in interface_of_mock(config.variables.get("TEST_ID", ""))] if mock else []
+    return found + sorted(name for name in resources_of(config) if name.startswith("IF-"))
+
+
 def used_mcps(config: PipelineConfig) -> list[str]:
     """Return the Sub MCPs that belong to a pipeline."""
     steps = [*config.test, *config.check]

@@ -726,6 +726,8 @@ def _print_status() -> int:
         for user in entry.used_by:
             for label, text in items_of(user):
                 print(f"            {label:<9} {text}")
+        if entry.channels:
+            print(f"            {'channels':<9} {entry.channels}")
         for one in entry.interfaces:  # each one in a line of its own: is it used, and where is it
             state = "new" if one.device == NOT_IN_SETTINGS else "used" if one.status in ("pipeline", "busy") else one.status
             place = one.place or (f"was at {one.last_place}" if one.last_place else "its cable is missing")

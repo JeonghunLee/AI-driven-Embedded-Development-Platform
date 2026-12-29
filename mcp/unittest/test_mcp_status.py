@@ -1,5 +1,6 @@
 """What agents see of each Sub MCP while boards, instruments, and tools are in use."""
 
+import os
 import asyncio
 import subprocess
 import sys
@@ -11,7 +12,7 @@ import pytest
 from main_mcp.config import load_local_llm_config, load_pipelines
 from main_mcp.locks import Waiting
 from main_mcp.main_mcp import Claim
-from main_mcp.mcp_status import McpStatus, describe_waiting, items_of, read_mcp_status, run_time
+from main_mcp.mcp_status import McpStatus, RunTime, describe_waiting, items_of, read_mocks, read_mcp_status, run_time
 from pipeline_runner.results import TimeEstimate
 from sub_mcp.boards.devices import used_mcps
 from sub_mcp.equipment import usb
@@ -250,3 +251,12 @@ def test_a_job_is_shown_in_items():
     assert items_of("terminal: sleep 6, twice, running for 3 s") == [("job", "terminal: sleep 6, twice"), ("time", "running for 3 s")]
     assert items_of("RUN_ID 20260115-100000-PL-A, me/arm-build:1.1, for 3 s, 20 % CPU")[0] == ("RUN_ID", "20260115-100000-PL-A")
     assert items_of("picocom, which was started without the Main MCP") == [("job", "picocom, which was started without the Main MCP")]
+
+
+def test_mock_tests_have_interfaces_of_their_own():
+    claims = [Claim(f"test/test in /p, {name} mock", "c", number, None, "test", "no board", "2026-01-15T10:00:00+00:00", "") for number, name in enumerate(("CT-UART-*", "CT-SPI-001", "DV-ERC-001"))]
+    claims.append(Claim("test/test in /p, CT-UART-002 hil", "c", 9, None, "test", "BD-A", "2026-01-15T10:00:00+00:00", ""))
+    entry = read_mocks(claims, {claim.resource: RunTime(3, None, None, None) for claim in claims})
+    assert [one.id for one in entry.interfaces] == ["IF-MO-UART-CT-UART", "IF-MO-SPI-CT-SPI-001"] and {one.status for one in entry.interfaces} == {"busy"}
+    assert len(entry.used_by) == 3 and entry.status == ("used" if (os.cpu_count() or 1) > 3 else "busy") and entry.channels.startswith(f"{os.cpu_count()} at the same time")
+    assert read_mocks([], {}).status == "idle"

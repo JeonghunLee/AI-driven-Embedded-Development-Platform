@@ -47,6 +47,7 @@ from pipeline_runner.server_info import software_version
 from sub_mcp.boards.devices import (
     JOB_LOCK_SECONDS,
     board_job,
+    channels_of,
     check_project,
     connected_uart,
     find_device,
@@ -712,6 +713,7 @@ class Pipeline:
     check: list[str]  # only after a failure on the device
     script: str = ""  # its steps, if the pipeline is a script
     report: list[str] = field(default_factory=list)  # where it also reports
+    channels: list[str] = field(default_factory=list)  # the IF_ID of each UART, JTAG, and other channel that it uses: pipelines without a common one run at the same time
     error: str = ""  # why its files cannot be used
 
 
@@ -722,6 +724,7 @@ def get_pipelines() -> list[Pipeline]:
     run_pipeline also runs one CI_ID (build and verify) or CD_ID (bring the kept build onto a board) alone.
     """
     good, bad = load_pipelines()
+    known = load_config().devices.keys()
     ci_ids, cd_ids, wrong = load_ids()
     ids = [Pipeline(ci.ci_id, str(ci.directory), None, [name for name, _ in ci.steps], [], None, [], []) for ci in ci_ids.values()]
     ids += [Pipeline(cd.cd_id, "", cd.board, [], [cd.ci_id, *(name for name, _ in cd.steps)], ci_ids[cd.ci_id].firmware, [], []) for cd in cd_ids.values()]
@@ -737,6 +740,7 @@ def get_pipelines() -> list[Pipeline]:
             check=[step.name for step in config.check],
             script=config.script,
             report=config.report,
+            channels=channels_of(config) if {name for name in (config.device, *config.uses) if name} <= known else [],
         )
         for name, config in good.items()
     ] + ids + [Pipeline(name, "", None, [], [], None, [], [], error=reason) for name, reason in (bad | wrong).items()]
