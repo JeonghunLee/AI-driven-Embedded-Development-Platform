@@ -261,6 +261,7 @@ def test_the_kernel_is_asked_on_the_console_first(config, request, run, tmp_path
     tools = tmp_path / "bin"
     tools.mkdir()
     (tools / "ssh").write_text(f"""#!/bin/sh
+[ "$1" = -G ] && exit 1  # only reads the settings, and connects to nothing
 echo x >> {tmp_path}/calls
 while [ "$1" != -- ]; do shift; done
 exec sh -c "$3"

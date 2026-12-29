@@ -201,6 +201,12 @@ A new kind of channel gets a rule of its own **in this table first**.
 !!! tip "Same channel: wait. Different channels: at the same time"
     The Main MCP knows the channels of a pipeline **before it starts**. So you can start several at once: those without a common channel run in parallel, and the others wait and start by themselves.
 
+**Example:** four runs, and which channels they occupy over the time. The color is the run:
+
+![Four runs above, and below them which run uses each channel over the time](../imgs/timing_channels.svg)
+
+Three of them have no channel in common, so they run at the same time. `PL-ESP32-Check` waits, because it needs the UART and the JTAG that `PL-ESP32-Full` uses. See [Four Runs at the Same Time](ids-in-the-mcp.md#four-runs-at-the-same-time).
+
 !!! danger "Missing channel: error before the start"
     A pipeline, a `CI_ID`, a `CD_ID`, and a test can have an **error** too, not only a Sub MCP. The Main MCP compares their channels with the reports of the Sub MCPs, and tells the error [before anything runs](main-mcp.md#errors-before-the-start).
 

@@ -3,7 +3,7 @@
 <br/>
 
 !!! abstract "IDs in the MCP"
-    Which MCP works with which ID, which tool takes it, and which tool returns it. What each ID means and how its name is built is in [ID Structure](../id-structure.md).
+    What each **ID**, and what **status, channel, and phase** mean, where they are used, and which tool takes them. How the name of an ID is built is in [ID Structure](../id-structure.md).
     [All tools](overview.md#list-of-mcp-tools) · [Sub MCPs](sub-mcp.md) · [Pipeline Runner](pipeline-runner.md)
 
 ```mermaid
@@ -54,6 +54,83 @@ flowchart LR
     | **GitHub MCP** | Works **without the Main MCP**: a second connection of the agent, through the same SSH. It uses no board |
     | `lnxdev-mcp-issues` | Turns an `ISSUE_ID` into a test: it reads the issue with the GitHub MCP, and brings it to the Main MCP as a **request**. The Main MCP registers it, gives the board, and keeps the answer until GitHub has it |
     | Git MCP | Not in the picture, because it does not exist: the command `git` commits and pushes |
+
+## What Each Word Means
+
+<br/>
+
+Two kinds of names belong together: an **ID** says **what** runs or is tested, and **status, channel, and phase** say **whether it can run now**.
+
+```mermaid
+---
+config:
+  layout: elk
+  flowchart:
+    curve: step
+---
+flowchart LR
+    subgraph ID["ID: what runs, and where"]
+        P["PIPELINE_ID <br/> PL-ESP32-Full"]
+    end
+    subgraph NOW["CAN IT RUN NOW?"]
+        C["CHANNEL <br/> IF-TA-UART-ESP32, <br/> CI-ESP32-001, ..."] --> H["PHASE <br/> idle, used, <br/> missing, new"] --> S["STATUS <br/> of the Sub MCP <br/> idle, used, busy, error"]
+    end
+    M["MAIN MCP <br/> decides"]
+    P -->|names its channels| C
+    S -->|report| M
+    M ==>|start| R[("RUN_ID <br/> the result")]
+
+    classDef entry fill:#1c7ed633,stroke:#1c7ed6,stroke-width:2px
+    classDef mcp fill:#7048e833,stroke:#7048e8,stroke-width:2px
+    classDef focus fill:#f08c0066,stroke:#f08c00,stroke-width:4px,font-weight:bold
+    classDef result fill:#2f9e4433,stroke:#2f9e44,stroke-width:2px
+    class P entry
+    class C,H,S mcp
+    class M focus
+    class R result
+    style ID fill:#1c7ed611,stroke:#1c7ed6,stroke-dasharray:5 5
+    style NOW fill:#7048e811,stroke:#7048e8,stroke-dasharray:5 5
+```
+
+An ID on the left names its channels. When all of them are `idle`, the Main MCP starts the job, and it gets a `RUN_ID`.
+
+### Each ID and Where It Is Used
+
+The first two letters say what it is. How its name is built is in [ID Structure](../id-structure.md#all-ids):
+
+| ID | What it is | Where it is used |
+|---|---|---|
+| **PIPELINE_ID** (`PL-`) | Several steps in a fixed order: build, flash, test | Pipeline Runner, `lnxdev-cli run`, the form PL Request, [Pipeline Results](../tests/pipeline-results.md) |
+| **CI_ID** (`CI-`) | Builds and verifies one source | Build MCP, Docker MCP, steps of a pipeline, [CI/CD Results](../tests/ci-cd-results.md) |
+| **CD_ID** (`CD-`) | Brings the build of a `CI_ID` onto one board | Pipeline Runner, steps of a pipeline, [CI/CD Results](../tests/ci-cd-results.md) |
+| **CT_ID** (`CT-`) | One test of a whole board, `mock` or `hil` | Target Board MCP, steps of a pipeline, the form CT Request, [CT Results](../tests/ct-results.md) |
+| **DV_ID** (`DV-`) | One check of a design, without a board | The same tools as a `CT_ID`, [Hardware Results](../tests/hardware-results.md) |
+| **BOARD_ID** (`BD-`) | One whole board, real or virtual | `devices.toml`, the locks, the Target Board MCP, and the folder `result/<BOARD_ID>/` |
+| **HW_ID** (`HW-`) | One version of a design in a board | `hw_ids.toml`, the form HW Request, `result/<BOARD_ID>/hw/` |
+| **RUN_ID** | One job that was started. It begins with its time | Every status, every result, `get_job_log`, and the folder of the job |
+| **BUG_ID** (`BG-`) | One problem, after its analysis | Patch MCP, the form PT Request, [Bug Management](../code-modification/bug-management.md) |
+| **PATCH_ID** (`PT-`) | One change that repairs a `BUG_ID` | Patch MCP, the form PT Request, the commit message, [Patch Results](../tests/patch-results.md) |
+| **ISSUE_ID** | The number of a GitHub issue | GitHub MCP, and the result of the job that it has asked for |
+
+### Status, Channel, and Phase
+
+These are **no IDs**. They change all the time, and each Sub MCP reports them to the Main MCP:
+
+| Word | What it is | Values | Where it is used |
+|---|---|---|---|
+| **Status** | The state of a **Sub MCP** | `idle`, `used`, `busy`, `error` | `get_mcp_status`, `lnxdev-cli status`: the first word of each entry |
+| **Channel** | **One thing that only one job can use**: a UART, a JTAG, an instrument, a `CI_ID`, or a `CD_ID` | A name, such as `IF-TA-UART-ESP32-0403:6010-B` | `channels` of `get_pipelines` and `get_mcp_status`, `lock_device`, the table Environment of each result |
+| **Phase** | The state of a **channel** | `idle`, `used`, `missing`, `new` | The lines `- used:` or `- idle:` below a Sub MCP |
+
+| Beginning of a channel | Belongs to | Reported by |
+|---|---|---|
+| **`IF-TA-`** | A real **target** board | Target Board MCP |
+| **`IF-EQ-`** | Real **equipment** | Equipment MCP |
+| **`IF-MO-`** | A **mock**: a virtual board, or a test with `mock` | Target Board MCP, or `Mock tests` |
+| `CI-`, `CD-` | A build, or a deployment. Here the ID itself is the name | Build MCP, Target Board MCP |
+
+!!! tip "What they decide"
+    A channel that is `idle`: the job starts. `used`: it [waits](device-locks.md). `missing`: it gets an [error before the start](main-mcp.md#errors-before-the-start). All rules for the names are in [Status, Channel, and Phase](sub-mcp.md#status-channel-and-phase).
 
 ## Which Tool Takes Which ID
 
@@ -144,15 +221,77 @@ Find the ID in the first column, and the tool that takes it beside it:
 | | Patch | `report_bug`: the issue that has asked for the test | `issue` | GitHub |
 | **HW_ID** (`HW-`) | Main | No tool takes it. The server finds it from the `DV_ID`, or from the board | - | `get_devices`: `hw_ids` |
 
-!!! info "A channel is no ID"
-    `IF-TA-UART-ESP32` is the name of a [channel](sub-mcp.md#status-channel-and-phase), not an ID. `lock_device` takes it too, and then reserves its board or instrument. `get_mcp_status` lists all of them.
-
 !!! info "An instrument is no BOARD_ID"
     Instruments such as an oscilloscope have a name in the settings too, and tools take it in the same field `device`. Only boards have a `BOARD_ID`, with their own folder in `result/`.
 
 ## RUN_ID: From the Start to the Result
 
 <br/>
+
+**The `RUN_ID` connects all other IDs.** Each start makes a new one, and it keeps what ran, on which board, who asked, and what came out:
+
+```mermaid
+---
+config:
+  layout: elk
+  flowchart:
+    curve: step
+---
+flowchart LR
+    subgraph ASK["WHO ASKS"]
+        I["ISSUE_ID"]
+        A["AI agent, <br/> or a command"]
+    end
+    subgraph WHAT["WHAT RUNS"]
+        P["PIPELINE_ID"]
+        C["CI_ID, CD_ID"]
+        T["CT_ID, DV_ID"]
+    end
+    subgraph WHERE["WHERE"]
+        B["BOARD_ID <br/> with its HW_ID"]
+        H["Channels"]
+    end
+    R["RUN_ID <br/> 20260115-100000-PL-ESP32 <br/> new with each start"]
+    I & A --> R
+    P & C & T --> R
+    B & H --> R
+    R ==> F[("Folder of the job <br/> report, logs, <br/> commit of each CI_ID")]
+    F -->|"failed, analyzed"| G["BUG_ID"] --> X["PATCH_ID"]
+    X -->|"the same test again"| N["Next RUN_ID <br/> proves the patch"]
+
+    classDef entry fill:#1c7ed633,stroke:#1c7ed6,stroke-width:2px
+    classDef mcp fill:#7048e833,stroke:#7048e8,stroke-width:2px
+    classDef focus fill:#f08c0066,stroke:#f08c00,stroke-width:4px,font-weight:bold
+    classDef result fill:#2f9e4433,stroke:#2f9e44,stroke-width:2px
+    class I,A entry
+    class P,C,T,B,H mcp
+    class R,N focus
+    class F,G,X result
+    style ASK fill:#1c7ed611,stroke:#1c7ed6,stroke-dasharray:5 5
+    style WHAT fill:#7048e811,stroke:#7048e8,stroke-dasharray:5 5
+    style WHERE fill:#7048e811,stroke:#7048e8,stroke-dasharray:5 5
+```
+
+!!! info "How to read the picture"
+    | In the picture | Meaning |
+    |---|---|
+    | **RUN_ID** | One start. All repetitions belong to it, and a pipeline has one for all its `CI_ID`s, `CD_ID`s, and `CT_ID`s |
+    | Left | Is defined once, and named by the run |
+    | **Right** | Comes from the run: a `BUG_ID` names the `RUN_ID` in which it was found, and a `PATCH_ID` the one that has proved it |
+
+### Four Runs at the Same Time
+
+A run **occupies its channels** from its start to its end. The time goes to the right, and the color is the run:
+
+![Four runs above, and below them which run uses each channel over the time](../imgs/timing_channels.svg)
+
+| What you see | Why |
+|---|---|
+| **Three runs at the same time** | `PL-ESP32-Full`, `PL-Sim-Linux`, and `CT-DIGILENT-001` have **no channel in common** |
+| **`PL-ESP32-Check` waits** | It needs `IF-TA-UART-ESP32` and `IF-TA-JTAG-ESP32`, which `PL-ESP32-Full` uses. It has its `RUN_ID` already, and starts by itself when both are `idle` |
+| `CI-ESP32-001` is used only for 8 s | Its phase follows the step. The board stays reserved for the whole run |
+
+### Ask With the RUN_ID
 
 A tool that starts work returns its **`RUN_ID`** at once. Use the same one everywhere:
 

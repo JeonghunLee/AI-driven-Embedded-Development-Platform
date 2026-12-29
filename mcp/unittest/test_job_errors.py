@@ -1,5 +1,7 @@
 """A job names what it uses, so the server tells before its start what is missing."""
 
+import asyncio
+
 import pytest
 from mcp.server.mcpserver.exceptions import ToolError
 
@@ -59,9 +61,12 @@ def test_a_board_that_comes_back_in_time_is_no_error(pipelines, monkeypatch):
     assert not answers
 
 
-async def test_agents_see_the_error_and_are_refused_at_once(pipelines, connect):
-    async with connect("one") as client:
-        listed = {entry["name"]: entry["error"] for entry in (await client.call_tool("get_pipelines", {})).structured_content["result"]}
-        assert listed["here"] == "" and listed["gone"].startswith("IF-TA-UART-GONE missing: ")
-        refused = await client.call_tool("run_pipeline", {"pipeline": "gone"})
-        assert refused.is_error and "gone cannot start. IF-TA-UART-GONE missing" in refused.content[0].text
+def test_agents_see_the_error_and_are_refused_at_once(pipelines, connect):
+    async def ask():
+        async with connect("one") as client:
+            listed = {entry["name"]: entry["error"] for entry in (await client.call_tool("get_pipelines", {})).structured_content["result"]}
+            assert listed["here"] == "" and listed["gone"].startswith("IF-TA-UART-GONE missing: ")
+            refused = await client.call_tool("run_pipeline", {"pipeline": "gone"})
+            assert refused.is_error and "gone cannot start. IF-TA-UART-GONE missing" in refused.content[0].text
+
+    asyncio.run(ask())

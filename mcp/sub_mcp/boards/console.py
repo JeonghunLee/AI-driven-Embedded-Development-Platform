@@ -34,7 +34,7 @@ def log_in(uart: Uart, user: str, password_file: str) -> None:
     def send(data: bytes, *ends: bytes, seconds: float = 10) -> bytes:
         return uart.exchange(data + b"\n", b"", re.compile(b"|".join(ends)), seconds)
 
-    answer = send(b"", LOGIN, PASSWORD, SHELL, seconds=6)
+    answer = send(b"", LOGIN, PASSWORD, SHELL, seconds=3)
     if re.search(PASSWORD, answer):  # somebody has begun to log in
         answer = send(b"", LOGIN)
     if not re.search(LOGIN, answer):
