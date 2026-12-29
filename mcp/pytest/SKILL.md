@@ -1,0 +1,27 @@
+---
+name: make-test
+description: "How to make or change a test of a board or a design in mcp/pytest, with its CT_ID or DV_ID. Use it for a new test, a new fixture, and the texts on its result page."
+---
+
+# Make a Test
+
+1. Look for a similar test with `get_test_list`, and copy its form. The rules are in [`README.md`](README.md#rules).
+2. Write `test_cases/test_<name>.py`, with the next free number of its group:
+
+   ```python
+   @pytest.mark.ct(
+       test_id="CT-UART-001",           # CT-* for a board, DV-* for a design; never used before
+       category="timing",
+       fixture_id="FIXTURE-001",        # only with a fixture; otherwise name the single part, such as interface="SPI"
+       fixture_mode="mock",             # hil only runs with the approval of the user
+       description="Data and bit timing of a UART",
+       picture="What the picture shows, and what is right",   # only with a picture
+       outputs="...", wiring="...",       # only if it drives pins, or needs wires
+   )
+   ```
+
+3. Make a fixture in `fixtures/` **only if the test combines two or more** interfaces, instruments, tools, or profilers.
+4. Put the numbers into `ct_result.metrics`, and compare them with limits. A test without a limit checks nothing.
+5. Run it: `run_test` with `mock`. In the repository, then run `python scripts/list_tests.py` and `python scripts/check_docs.py` on Linux.
+
+Never write a port or a serial number of a real device here: they are in `mcp/configs/`.

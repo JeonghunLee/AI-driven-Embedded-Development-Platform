@@ -224,17 +224,22 @@ lnxdev-cli config --check                          # is it connected?
 
 ### Skills for AI Agents
 
-Claude Code and Codex know **how to make the files in `mcp/`** from skills: a skill is a file `SKILL.md` with the steps and the rules for one kind of work. So you can ask *"Add my new board"* or *"Make a pipeline for it"* without explaining the files, and the result always has the same format.
+Claude Code and Codex know **how to make the files of the workspace** from skills: a skill is a file `SKILL.md` with the steps and the rules for one kind of work. So you can ask *"Add my new board"* or *"Make a pipeline for it"* without explaining the files, and the result always has the same format.
 
 | Skill | Text | For |
 |---|---|---|
+| **`use-mcp`** | `mcp/SKILL.md` | The [MCP tools](tools/overview.md): which one for what, and how to lock a board |
 | **`make-configs`** | `mcp/configs/SKILL.md` | The [settings files](#example-settings) of boards, debug probes, instruments, and the server |
 | **`make-pipeline`** | `mcp/pipeline_runner/SKILL.md` | A [pipeline](tools/pipeline-runner.md): its settings, steps, and `README.md`, with a template for each |
+| **`make-test`** | `mcp/pytest/SKILL.md` | A [test](pytest-framework.md) with its `CT_ID` or `DV_ID` |
+| **`make-project`** | `target_projects/SKILL.md` | The [source of a board](#several-projects) |
+| **`make-toolchain`** | `target_tools/SKILL.md` | A [cross compiler](toolchains.md#add-your-own) |
+| **`use-reference`** | `target_reference/SKILL.md` | A [design of another company](hardware/pcb-layout-drc.md#reference-board-of-ti) |
 
-The installation copies both to the server. `.claude/skills/<name>/SKILL.md` lets Claude Code find them, `.agents/skills/<name>/SKILL.md` Codex, and the section *Skills* of `AGENTS.md` tells both when to read them.
+The installation copies all of them to the server. `.claude/skills/<name>/SKILL.md` lets Claude Code find them, `.agents/skills/<name>/SKILL.md` Codex, and the section *Skills* of `AGENTS.md` tells both agents when to read them.
 
 !!! note "One text"
-    The two files for the agents have only the name, the description, and the way to the text. Change only the text in `mcp/`; a test checks that name and description are the same in all three.
+    The two files for the agents have only the name, the description, and the way to the text. Change only the text in the table; a test checks that name and description are the same in all three.
 
 ### Automate a Board
 

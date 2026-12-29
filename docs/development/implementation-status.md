@@ -24,7 +24,7 @@
 | **[One lock](../tools/device-locks.md)** for agents, GitHub issues, and commands, also for the project that is built | Works | **Real** ESP32. The project: only in the tests |
 | **[CLI MCP](../tools/device-locks.md#commands-come-last)**: commands come last, and stop for agents and issues | Works | **Real** ESP32: an agent got the board of a command after 1.7 s, and after a flash had ended; the GitHub issue [#136](https://github.com/JeonghunLee/AI-driven-Embedded-Development-Platform/issues/136) came before a command |
 | **[Monitor](../tools/monitor.md)**: Sub MCPs, cables, runs without progress | Works | A pretended port, no real cable |
-| [Skills](../workspace-structure.md#skills-for-ai-agents), so that agents can make the settings files, and pipelines | Works | Claude Code and Codex have each found `make-configs` by themselves, and followed it. Claude Code lists `make-pipeline`; no pipeline was made with it yet |
+| [Skills](../workspace-structure.md#skills-for-ai-agents), so that agents make settings, pipelines, tests, projects, and toolchains in the same format | Works | Claude Code and Codex have each found `make-configs` by themselves, and followed it. Claude Code also lists the others; nothing was made with them yet |
 | **[Sub MCPs](../tools/sub-mcp.md)**: build, boards, debug, profiling, equipment | Works | **Real** boards; see the instruments below |
 | [Local LLM](../tools/local-llm.md) | Works | Ollama on the server |
 | [Recommend a model](../tools/local-llm.md#which-model) of Ollama for the graphics card: `lnxdev-cli model` | Works | **Real** graphics card with 6 GB, four models. Its memory is read in WSL since the driver 621.47 |

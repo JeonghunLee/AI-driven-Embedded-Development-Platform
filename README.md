@@ -779,6 +779,7 @@ The rules for all agents are in `AGENTS.md`. Claude Code loads it through `CLAUD
 ~/workspace/
 ├── .vscode/                   # tasks.json: VS Code Tasks of the server; settings.json: its tests; launch.json: Run and Debug; extensions.json: what they need; written by the installation
 ├── target_projects/           # the projects for the target boards
+│   ├── SKILL.md               # skill for AI agents
 │   ├── hello/                 # the example firmware; the project that a pipeline builds without directory
 │   ├── esp32/                 # the firmware of the ESP32, the ESP32-S3, and the virtual ESP32
 │   ├── wifisniffer/           # the firmware of the Wi-Fi sniffer, and linux-arm64/ that of BD-Sim-Linux; only if you install them
@@ -786,12 +787,15 @@ The rules for all agents are in `AGENTS.md`. Claude Code loads it through `CLAUD
 │   └── patch/                 # the patches of all projects; PATCHES.md: one list
 │       └── <PROJECT>/         # <PATCH_ID>.md: bug, tests, and analysis; <PATCH_ID>.diff: the change
 ├── target_tools/              # cross compilers for the target boards
+│   ├── SKILL.md               # skill for AI agents
 │   ├── <PROJECT>.toml         # the paths of those that this project uses, here or outside, such as in /opt
 │   └── esp-idf/               # one folder for each that is installed here
 ├── target_reference/          # designs of other companies to compare with, and to start an own board from; read only
+│   ├── SKILL.md               # skill for AI agents
 │   ├── AM62A7/                # SK-AM62A-LP of TI; SOURCE.txt has its address
 │   └── ESP32-S3/              # ESP32-S3-DevKitC-1 of Espressif
 ├── mcp/                       # everything that automates the boards
+│   ├── SKILL.md               # skill for AI agents: how to use the MCP tools
 │   ├── configs/               # devices.toml: boards; BD-<name>.cfg: OpenOCD; pytest.test_equipments.<name>.toml: instruments; server.toml: the server
 │   │   ├── SKILL.md           # skill for AI agents: how to make these files
 │   │   └── examples/          # complete settings for typical servers, one folder for each
@@ -800,6 +804,7 @@ The rules for all agents are in `AGENTS.md`. Claude Code loads it through `CLAUD
 │   │   └── PL-<name>/         # PL-<name>.toml: settings; PL-<name>.sh: steps; README.md
 │   ├── tools/                 # only tools: programs of the server, such as FastHenry, KiCad libraries, and Pandoc
 │   ├── pytest/                # tests of the boards
+│   │   ├── SKILL.md           # skill for AI agents: how to make a test
 │   │   ├── fixtures/          # combinations of interfaces and instruments
 │   │   ├── test_interfaces/   # communication: uart/, usb/, jtag/, spi/, i2c/, mdio/, gpio/, fifo/, and network/, with mock/ and hil/
 │   │   ├── test_equipments/   # instruments: ftdi/, digilent/, saleae/, fpga/, thermal_camera/, and wifi_sniffer/, with mock/, and hil/ except for fpga/ and thermal_camera/

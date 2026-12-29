@@ -76,7 +76,7 @@ AI-driven-Embedded-Development-Platform/
 │   ├── extensions.json              # the extensions that VS Code offers on your PC
 │   └── tasks.json                   # VS Code Tasks, such as Setup-2: Install on Server
 ├── .claude/
-│   └── skills/                      # make-configs/ and make-pipeline/: let Claude Code find the SKILL.md in mcp/configs and mcp/pipeline_runner
+│   └── skills/                      # one folder for each skill: lets Claude Code find the SKILL.md in mcp/ and target_*/
 ├── .agents/
 │   └── skills/                      # the same for Codex
 ├── .codex/
