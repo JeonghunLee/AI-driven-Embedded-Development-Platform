@@ -127,7 +127,7 @@ What a second job does while the first one runs:
     | `equipments` in the settings | `BD-ESP32` is connected through `ft2232`, so both are taken together |
     | **Programs that have it open** | `openocd` or `minicom` in a terminal, without the Main MCP: the device is `busy` |
 
-    `lnxdev-cli status` shows the place on the USB for each board and instrument: `usb 1-3, 10c4:ea60, ttyUSB2`.
+    `lnxdev-cli status` shows the place on the USB for each board and instrument, such as `USB 1-3:1.0, 10c4:ea60, ttyUSB2`.
 
 #### Interfaces
 
@@ -135,14 +135,16 @@ What a second job does while the first one runs:
 
 ```text
 Interfaces: UART 2 HIL (1 in use), 3 MOCK; JTAG 1 HIL (1 in use); USB 2 HIL
-  pipeline  IF-TA-UART-ESP32-0403:6010        HIL   Target Board  BD-ESP32, USB 1-1:1.1, 0403:6010, ttyUSB0
-            used by 20260115-100000-PL-ESP32
-  pipeline  IF-TA-JTAG-ESP32-0403:6010        HIL   Target Board  BD-ESP32, USB 1-1:1.0, 0403:6010
-            used by 20260115-100000-PL-ESP32
-  idle      IF-TA-UART-ESP32-S3-10c4:ea60     HIL   Target Board  BD-ESP32-S3, USB 1-3:1.0, 10c4:ea60, ttyUSB2
-  idle      IF-EQ-USB-digilent-0403:6014      HIL   Equipment     digilent, USB 1-2:1.0, 0403:6014
-  idle      IF-EQ-USB-wifi-sniffer-303a:4001  HIL   Equipment     wifi-sniffer, USB 1-4:1.0, 303a:4001, ttyACM0
-  idle      IF-MO-UART-Sim-1                  MOCK  Target Board  BD-Sim-1, qemu-mps2-an385
+
+Sub MCPs:
+  pipeline  Target Board MCP BD-ESP32 (same hardware as ft2232)
+            RUN_ID    20260115-100000-PL-ESP32
+            - used:    IF-TA-UART-ESP32-0403:6010        HIL   USB 1-1:1.1, 0403:6010, ttyUSB0
+            - used:    IF-TA-JTAG-ESP32-0403:6010        HIL   USB 1-1:1.0, 0403:6010
+  idle      Target Board MCP BD-Sim-1
+            - idle:    IF-MO-UART-Sim-1                  MOCK  qemu-mps2-an385
+  idle      Equipment MCP digilent
+            - idle:    IF-EQ-USB-digilent-0403:6014      HIL   USB 1-2:1.0, 0403:6014
 ```
 
 The Main MCP does not look itself. **The Sub MCPs report to it**, and it decides from these numbers what can run at the same time:
@@ -159,7 +161,7 @@ The Main MCP does not look itself. **The Sub MCPs report to it**, and it decides
 | **USB channel** | `1-1:1.0` is channel 0 (A) of the device at port `1-1`. An FT2232 has two channels, each a UART or JTAG of its own |
 | **Not in the settings** | A serial port that nobody has registered is shown too, such as `IF-NEW-UART-ttyUSB3` |
 | **Reserve it** | With or without the USB ID: `lock_device("IF-TA-UART-ESP32")`, or `lnxdev-cli use IF-TA-UART-ESP32 <command>`. This takes **its whole board**, so also `IF-TA-JTAG-ESP32`; other boards stay free |
-| **Who uses it** | The job with its `RUN_ID`, behind each interface in the status |
+| **Who uses it** | The job with its `RUN_ID`, above the interfaces of the board |
 | **For AI agents** | `interfaces` in `get_mcp_status` |
 | **When one dies** | `missing`, and `was at USB 1-3:1.0`. Its ID stays the same. A job that needs it is not started; all others go on |
 | **An instrument on the USB** | One interface, such as `IF-EQ-USB-digilent-0403:6014`, also when it has no serial port |

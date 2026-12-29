@@ -110,19 +110,27 @@ What works today:
     When a pipeline starts, **every Sub MCP that it uses gets the status `pipeline`** and names the pipeline, the run, and the step, until the run ends. This includes the adapter that the board is connected through, because it is the same hardware. All others stay `idle`.
     A **test** is not a pipeline: with `hil`, its board and instruments show `busy`. With `mock`, it uses no device, so it is only in the first lines of the output.
 
-Free is **one line**. In use, **each item has a line of its own** below the status:
+The first line is the **status** of the Sub MCP. Below it is who uses it, and for a board or an instrument the **sub-status** of **each interface**: used, idle, or missing:
 
 ```text
+Interfaces: UART 2 HIL (1 in use), 3 MOCK; JTAG 1 HIL (1 in use); USB 2 HIL
+
 Sub MCPs:
-  idle      Build MCP
   pipeline  Target Board MCP BD-ESP32 (same hardware as ft2232)
             job       pipeline/PL-ESP32 in ~/workspace/target_projects/esp32
             RUN_ID    20260115-100000-PL-ESP32
             step      run-001 of 3, test.boot
             time      running for 40 s, usually 1 min 40 s, about 1 min left, all runs about 4 min 20 s
-            IF_ID     IF-TA-UART-ESP32-0403:6010, IF-TA-JTAG-ESP32-0403:6010
-            usb       1-1, 0403:6010, ttyUSB0
-  idle      Local LLM MCP
+            - used:    IF-TA-UART-ESP32-0403:6010        HIL   USB 1-1:1.1, 0403:6010, ttyUSB0
+            - used:    IF-TA-JTAG-ESP32-0403:6010        HIL   USB 1-1:1.0, 0403:6010
+  idle      Target Board MCP BD-ESP32-S3 (same hardware as wifi-sniffer)
+            - idle:    IF-TA-UART-ESP32-S3-10c4:ea60     HIL   USB 1-3:1.0, 10c4:ea60, ttyUSB2
+  idle      Target Board MCP BD-Sim-1
+            - idle:    IF-MO-UART-Sim-1                  MOCK  qemu-mps2-an385
+  idle      Equipment MCP digilent
+            - idle:    IF-EQ-USB-digilent-0403:6014      HIL   USB 1-2:1.0, 0403:6014
+  error     Equipment MCP wifi-sniffer (same hardware as BD-ESP32-S3): No device with the USB ID 303a:4001 is connected to the server.
+            - missing: IF-EQ-USB-wifi-sniffer-303a:4001  HIL   was at USB 1-4:1.0, 303a:4001, ttyACM0
 ```
 
 | Item | Meaning |
@@ -131,7 +139,7 @@ Sub MCPs:
 | **`RUN_ID`** | Which run it is: the name of its folder in `result/`, for `get_job_log` |
 | `step` | The repetition, and the step that runs now |
 | **`time`** | The rest of this run, and of all runs. It is shown only after 5 earlier runs that passed, see [Time Estimates](queue-management.md#time-estimates) |
-| **`IF_ID`** | The [interfaces](device-locks.md#interfaces) that it uses. All others are free |
+| **`- used:`**, `- idle:`, `- missing:` | **Sub-status** of one [interface](device-locks.md#interfaces) with its `IF_ID`, `HIL` or `MOCK`, and its place. `- new:` is a port that is not in the settings |
 | `waiting` | Who comes next, with a number |
 | `event` | What has died, and when, see [Monitor MCP](monitor.md#monitor-mcp) |
 
