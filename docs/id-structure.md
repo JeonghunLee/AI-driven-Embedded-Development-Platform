@@ -144,7 +144,7 @@ flowchart TB
     subgraph ON[" "]
         B["BOARD_ID, BD- <br/> the whole board"]
         H["HW_ID, HW- <br/> one design in it"]
-        D["DV_ID, DV- <br/> check of this design <br/> ERC: circuit diagram <br/> DRC: layout <br/> SIM: simulation <br/> RTL: FPGA logic"]
+        D["DV_ID, DV- <br/> check of this design <br/> DV-ERC- circuit diagram <br/> DV-DRC- layout <br/> DV-SIM- simulation <br/> DV-RTL- FPGA logic"]
         B --> H --> D
     end
     R ==> CI
@@ -185,7 +185,7 @@ RUN_ID
         └── DV-RTL-       FPGA, simulation of the logic: are its signals right?
 ```
 
-**A pipeline contains `CI_ID`, `CD_ID`, and `CT_ID`.** Each of these three can also be started alone, so they are there twice. **A design has up to four kinds of `DV_ID`:** a circuit board has `ERC`, `DRC`, and `SIM`; the logic of an FPGA has `RTL`.
+**A pipeline contains `CI_ID`, `CD_ID`, and `CT_ID`.** Each of these three can also be started alone, so they are there twice. **The prefix of a `DV_ID` tells its kind:** `DV-ERC-`, `DV-DRC-`, and `DV-SIM-` for a circuit board, `DV-RTL-` for the logic of an FPGA.
 
 | Example of a `RUN_ID` | Its IDs |
 |---|---|
