@@ -75,7 +75,7 @@ What runs on the server now, and is it well? There are **two steps**, because a 
 ```mermaid
 flowchart LR
     FIND["1. FIND <br/> which programs run? <br/> ps, htop, pgrep"] --> STATE["2. STATUS <br/> what do they do? <br/> lnxdev-cli status"]
-    STATE --> OK["idle, pipeline, busy <br/> all is well"]
+    STATE --> OK["idle, used, busy <br/> all is well"]
     STATE --> BAD["error <br/> tool or cable <br/> is missing"]
     BAD --> LOG["log.txt <br/> of this Sub MCP"]
 

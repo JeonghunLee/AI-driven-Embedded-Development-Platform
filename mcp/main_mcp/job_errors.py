@@ -35,7 +35,7 @@ class Known:
                 return ""  # the image can still be made or loaded
         tools = ci.environment.installed if ci.environment.docker else ci.environment.tools
         missing = [name for name in ci.environment.programs if not build_environment.find_program(name, tools)]
-        return f"{ci.ci_id}: {', '.join(missing)} missing" + (", and Docker does not run" if ci.environment.docker else "") if missing else ""
+        return f"{ci.ci_id}: {', '.join(missing)} not installed." + (f" {docker_build.MISSING}" if ci.environment.docker else "") if missing else ""
 
 
 def error_of_device(name: str, known: Known) -> str:

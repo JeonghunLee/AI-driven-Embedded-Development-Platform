@@ -88,7 +88,7 @@ flowchart LR
 | | **BUG_ID** (`BG-`) | A problem that has to be fixed, written **after the analysis** of a failed `CT_ID` or `DV_ID` | **Keep** what fails, where in the source, and why, until it is fixed | `BG-UART-001` |
 | | **PATCH_ID** (`PT-`) | One change of the target source for a `BUG_ID` | **Fix** the bug: propose, approve, apply, and prove the change | `PT-UART-001` |
 
-!!! note "A channel is no ID"
+!!! note "The channels with IF- are no IDs"
     `IF-TA-UART-ESP32-0403:6010-B` is the name of a **[channel](tools/sub-mcp.md#status-channel-and-phase)**: one UART, JTAG, or other connection that only one job can use at a time. Nobody chooses or starts it. The Main MCP uses it to see which jobs can run at the same time.
 
 ### Choose, Then Run

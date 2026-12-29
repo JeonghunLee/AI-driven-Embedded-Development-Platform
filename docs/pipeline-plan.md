@@ -493,7 +493,7 @@ The Pipeline Runner repeats the tests, and the local LLM reads the logs of the f
 
     **After a failure**, the kernel of the board is asked on its UART console, also about its network, before SSH is tried, see [Linux Analysis](linux-analysis.md#console-first). If the console asks for a login, the password comes from a file.
 
-    A step names a building block with its `CI_ID`, `CD_ID`, or `CT_ID`. The Main MCP registers every run and keeps two runs off the same board. `lnxdev-cli status` shows the current step and which Sub MCPs have the status `pipeline`.
+    A step names a building block with its `CI_ID`, `CD_ID`, or `CT_ID`. The Main MCP registers every run and keeps two runs off the same board. `lnxdev-cli status` shows the current step and which Sub MCPs are `used` or `busy`.
 
 ### Continuous Test
 

@@ -110,7 +110,7 @@ The source is in `mcp/`, with `main_mcp/` for the Main MCP, `pipeline_runner/` f
 | | `request_queue.py` | Passes the jobs to the process of a Sub MCP and the answers back; starts the process again |
 | | `sub_mcp.py` | Both ends of this connection: the loop of a Sub MCP, and how a client asks it |
 | | `process_name.py` | The names of our processes in `ps` and `htop` |
-| | `channels.py` | Every UART, JTAG, and other channel with its name and its phase, real or virtual |
+| | `channels.py` | Every UART, JTAG, and other channel with its name, its phase, and its mode: real or virtual |
 | | `mcp_status.py` | Status of each Sub MCP: `idle`, `used`, `busy`, or `error` |
 | | `job_errors.py` | What is missing for a job, before it starts |
 | | `saved_settings.py` | Which settings may be public, and how a new installation gets them back |

@@ -115,7 +115,7 @@ flowchart LR
 | Only in the build step | Its `CI_ID` is `used` |
 | Only in the flash step | Its `CD_ID` is `used` |
 | A cable is gone | `missing`, with the place where it was. **Before the start, the pipeline then gets an [error](main-mcp.md#errors-before-the-start)** and does not begin |
-| **At the end** | All are `idle` |
+| **At the end** | All are `idle`; one whose cable is gone stays `missing` |
 
 See the channels of all pipelines before you start one:
 

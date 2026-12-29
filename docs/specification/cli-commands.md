@@ -171,7 +171,7 @@ Without options, it shows the entries for connected devices and changes nothing.
 | `copper` | FastHenry, FastCap, and the impedance of tracks | 0.2 GB |
 | `libraries` | Symbols and footprints of KiCad | 0.4 GB |
 | `boards` | [Reference boards](../hardware/pcb-layout-drc.md) of TI and Espressif, into `target_reference` | 90 MB |
-| `gnuradio`, `openems`, `xyce` | [Simulation](../hardware/circuit-simulation.md) of signals, fields, and large circuits | 2.4 GB, 3 GB, 0.2 GB |
+| `gnuradio`, `openems`, `xyce` | [Simulation](../hardware/circuit-simulation.md) of signals, fields, and large circuits | 2.4 GB, 3 GB, 3 GB with its libraries |
 
 What Ubuntu has, such as `gdb`, comes with `lnxdev-cli config --check --install`.
 

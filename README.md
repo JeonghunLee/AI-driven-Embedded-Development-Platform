@@ -312,7 +312,7 @@ config:
 ---
 flowchart LR
     A["Pipeline, test, <br/> or AI agent"]
-    X["ERROR, not started <br/> with the missing channel"]
+    X["ERROR, not started <br/> with the missing channel <br/> or compiler"]
     subgraph Main["MAIN MCP: one step, nobody comes in between"]
         N{"STATUS <br/> of the device <br/> idle?"}
         B["Set it to <br/> busy"]
@@ -342,7 +342,7 @@ flowchart LR
     style Main fill:#f08c0011,stroke:#f08c00,stroke-width:3px
 ```
 
-- **An error is known before the start.** A job names all its channels and builds, so it is refused at once when one is missing, with the name of the channel and the reason. It does not wait, and nothing has run.
+- **An error is known before the start.** A job names all its channels and builds, so it is refused at once when one is missing, with the name of the channel or the compiler, and the reason. It does not wait, and nothing has run.
 - **Looking and setting are one step.** If a job first read `idle` and set `busy` afterwards, two jobs could read `idle` at the same moment and both use the board.
 - **First come, first served.** Who waits keeps the place. A new job cannot overtake, not even in the moment when the device becomes free.
 - **A repeated test lets others go first between two runs**, then waits up to 10 minutes for its next turn. So a test that runs overnight does not block everybody. A pipeline keeps its board until its last run, because the board has its firmware.
