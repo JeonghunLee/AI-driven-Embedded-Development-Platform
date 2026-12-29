@@ -95,7 +95,8 @@ A skill is a file `SKILL.md`: the steps and rules for one kind of work. It start
 | `use-reference`: how to use the designs of other companies | read, copy, or add a design in `target_reference/` | `target_reference/SKILL.md`; on a server `~/workspace/target_reference/SKILL.md` |
 
 - The text is only in the folder that it describes. `.claude/skills/<name>/SKILL.md` for Claude Code and `.agents/skills/<name>/SKILL.md` for Codex have the same `name` and `description`, and lead to it. If your agent does not list the skill, open the file in the table.
-- Every `SKILL.md` is in this table; `scripts/check_docs.py` reports a missing one. A new skill needs these three files and a line here. Do not write a `README.md` with the same content next to it.
+- Every `SKILL.md` is in this table; `scripts/check_docs.py` reports a missing one. A new skill needs these three files and a line here.
+- **`README.md` explains, `SKILL.md` instructs.** `README.md` says what a folder is and what is in it; `SKILL.md` says in short steps how to make or use something there. Never write the same content into both: link to the other one.
 - When a setting, an example, or `lnxdev-cli config` changes, update `make-configs` with it; when the format of a pipeline changes, `make-pipeline`.
 
 ## Documentation

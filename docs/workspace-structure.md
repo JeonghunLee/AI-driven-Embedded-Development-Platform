@@ -238,6 +238,12 @@ Claude Code and Codex know **how to make the files of the workspace** from skill
 
 The installation copies all of them to the server. `.claude/skills/<name>/SKILL.md` lets Claude Code find them, `.agents/skills/<name>/SKILL.md` Codex, and the section *Skills* of `AGENTS.md` tells both agents when to read them.
 
+!!! info "README.md or SKILL.md?"
+    | File | Says | Mainly for |
+    |---|---|---|
+    | `README.md` | **What** a folder is, and what is in it | People |
+    | `SKILL.md` | **How** to make or use something there, in short steps | AI agents |
+
 !!! note "One text"
     The two files for the agents have only the name, the description, and the way to the text. Change only the text in the table; a test checks that name and description are the same in all three.
 
