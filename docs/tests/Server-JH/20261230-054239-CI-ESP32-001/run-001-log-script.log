@@ -1,0 +1,4 @@
+passed build.CI-ESP32-001.environment 19 s
+passed build.CI-ESP32-001.defaults 6.7 s
+passed build.CI-ESP32-001.build 12.3 s
+passed build.CI-ESP32-001.keep 0.2 s
