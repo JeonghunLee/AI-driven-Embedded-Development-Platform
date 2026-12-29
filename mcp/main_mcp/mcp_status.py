@@ -324,7 +324,7 @@ def _channels_of_job(run_id: str, claims: list[Claim], waiting: list[Waiting]) -
 def describe_server() -> str:
     """Return the state for the local LLM, in few lines: how many channels in which phase, and everything that is not idle."""
     main, *entries = read_mcp_status()
-    lines = [f"Channels: {main.capacity}"]
+    lines = [f"Main MCP: {main.status}. Channels: {main.capacity}"]
     for entry in entries:
         if entry.status != "idle" and entry.name != LOCAL_LLM:
             lines.append(f"{entry.name}: {entry.status}" + (f", {entry.error}" if entry.error else ""))
@@ -373,6 +373,15 @@ def all_in_use(channels: list[Channel]) -> bool:
     """A Sub MCP is "busy" when no channel is left: one is used, and the others are too, or are missing."""
     phases = {one.phase for one in channels}
     return "used" in phases and "idle" not in phases
+
+
+def status_of_main(channels: list[Channel], in_use: bool) -> tuple[str, str]:
+    """Return the status of the Main MCP, and the reason of an error. "used": jobs with other channels can still start. One missing channel is no error: the others go on."""
+    if in_use:
+        return "busy" if all_in_use(channels) else "used", ""
+    if channels and all(one.phase == MISSING for one in channels):
+        return "error", "Every channel is missing, so no job can start. Are the cables connected?"
+    return "idle", ""
 
 
 def _with_process(entry: McpStatus, states: list[dict]) -> McpStatus:
@@ -484,4 +493,5 @@ def read_mcp_status() -> list[McpStatus]:
             elif result[-1].name == MONITOR:  # of a run or of the settings
                 result[-1].events = [*result[-1].events, f"{when:%Y-%m-%d %H:%M:%S} {name}: {event['text']}"][-MOST_EVENTS:]
     known = [one for entry in result for one in entry.channels]
-    return [McpStatus(MAIN, "used" if claims else "idle", [], capacity=count_channels(known), process="running", queue=plan_queue(waiting, claims, times)), *result]
+    status, reason = status_of_main(known, bool(claims))
+    return [McpStatus(MAIN, status, [], reason, capacity=count_channels(known), process="running", queue=plan_queue(waiting, claims, times)), *result]

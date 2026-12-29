@@ -13,7 +13,7 @@ from main_mcp.channels import Channel, channels_of_work
 from main_mcp.config import load_local_llm_config, load_pipelines
 from main_mcp.locks import Waiting
 from main_mcp.main_mcp import Claim
-from main_mcp.mcp_status import McpStatus, RunTime, _channels_of_job, all_in_use, describe_waiting, items_of, read_mocks, read_mcp_status, run_time
+from main_mcp.mcp_status import McpStatus, RunTime, _channels_of_job, all_in_use, describe_waiting, items_of, read_mocks, read_mcp_status, run_time, status_of_main
 from pipeline_runner.results import TimeEstimate
 from sub_mcp.boards.devices import used_mcps
 from sub_mcp.equipment import usb
@@ -285,3 +285,12 @@ def test_each_ci_id_and_cd_id_is_a_channel(monkeypatch):
 @pytest.mark.parametrize(("phases", "busy"), [(["used", "idle"], False), (["used", "used"], True), (["used", "missing"], True), (["missing"], False), ([], False)])
 def test_busy_means_that_every_channel_is_in_use(phases, busy):
     assert all_in_use([Channel(f"CI-A-00{number}", "CI", "", "Build", "BD-A", "", phase) for number, phase in enumerate(phases)]) is busy
+
+
+@pytest.mark.parametrize(("phases", "in_use", "status"), [
+    (["idle", "idle"], False, "idle"), (["used", "idle"], True, "used"), (["used", "used"], True, "busy"), (["idle", "missing"], False, "idle"), (["missing", "missing"], False, "error"), ([], False, "idle"),
+])  # fmt: skip
+def test_the_main_mcp_has_the_same_status_from_all_channels(phases, in_use, status):
+    """With "used", other jobs still run in parallel."""
+    found, reason = status_of_main([Channel(f"IF-TA-UART-{number}", "UART", "HIL", "Target Board", "BD-A", "", phase) for number, phase in enumerate(phases)], in_use)
+    assert found == status and bool(reason) == (status == "error")

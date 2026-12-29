@@ -160,7 +160,7 @@ flowchart LR
 <!-- --8<-- [start:three-words] -->
 | Word | What it is | Values |
 |---|---|---|
-| **Status** | The state of a **Sub MCP** | `idle`, `used`, `busy`, `error` |
+| **Status** | The state of a **Sub MCP**, and of the Main MCP | `idle`, `used`, `busy`, `error` |
 | **Channel** | **One thing that only one job can use at a time**, with a name | Such as a UART, a JTAG, an instrument, a `CI_ID`, or a `CD_ID` |
 | **Phase** | The state of a **channel** | `idle`, `used`, `missing` |
 <!-- --8<-- [end:three-words] -->

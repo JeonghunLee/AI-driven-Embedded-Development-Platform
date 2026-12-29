@@ -165,9 +165,10 @@ error: PL-ESP32-Full cannot start. Reason: IF-TA-UART-ESP32, IF-TA-JTAG-ESP32 mi
     When a pipeline starts, **every Sub MCP that it uses becomes `used` or `busy`** and names the pipeline, the run, and the step, until the run ends. This includes the adapter that the board is connected through, because it is the same hardware. All others keep their status.
     A **test** does the same with `hil`: its board and instruments are `busy`. With `mock`, it uses no device: it is below `Mock tests`, with a simulated channel of its own.
 
-The first line is the **status** of the Sub MCP. Below it is who uses it, and for a board or an instrument one line for **each channel** with its **phase**: used, idle, or missing. The first line of all has the **number of all channels in each phase**; an agent gets it as the entry `Main MCP` of `get_mcp_status`:
+The first line is the **status** of the Sub MCP. Below it is who uses it, and for a board or an instrument one line for **each channel** with its **phase**: used, idle, or missing. The first two lines have the status of the Main MCP, and the **number of all channels in each phase**; an agent gets it as the entry `Main MCP` of `get_mcp_status`:
 
 ```text
+Main MCP: used
 Channels: 17 in all: 13 idle, 4 used. CI 5 (1 used); UART 2 HIL (1 used), 3 MOCK; JTAG 1 HIL (1 used); USB 2 HIL; CD 4
 
 Sub MCPs:
@@ -313,7 +314,10 @@ The job always asks for its channels, never for a whole Sub MCP. The status of t
     |---|---|
     | 1. Connect the cable | `get_usb_adapters` and `lnxdev-cli config` show it as `Connected, but new` |
     | **2. Register it** | Add it to `devices.toml` as a board, or to the settings of an instrument, see [Channels](device-locks.md#channels) |
-    | 3. It is a channel | It has its name, and its phase begins with `idle`, or `missing` when its cable is gone |
+    | 3. The Sub MCP takes it | **For a moment, nobody can use it**: its phase is `missing` until the Sub MCP has found it, usually about 1 second |
+    | 4. It is a channel | It has its name, and its phase is `idle` |
+
+    The same happens when you connect a cable again. A job that starts just then looks again for 5 seconds before it gets an error.
 
 **Status: what it means for a whole Sub MCP**
 
@@ -323,6 +327,18 @@ The job always asks for its channels, never for a whole Sub MCP. The status of t
 | **`used`** | **Some** are in use, such as one of several builds | Still fits |
 | **`busy`** | **All** of its resources are in use. A board or an instrument is given to one job as a whole, so it is `busy` at once | Waits |
 | **`error`** | A tool or a cable is missing, **always with its `reason`** | Is refused, with the same reason |
+
+**The Main MCP has the same status, but from all channels of the server:**
+
+| Status of the Main MCP | All channels | Another job |
+|---|---|---|
+| **`idle`** | None is `used` | Starts at once |
+| **`used`** | **Some** are `used`, others are `idle` | **Runs in parallel**, if its own channels are `idle` |
+| **`busy`** | No channel is `idle` any more | Waits in the queue |
+| **`error`** | Every channel is `missing`, with the reason | Is refused |
+
+!!! tip "`used` does not mean wait"
+    The Main MCP knows **every channel and its phase**. So while `PL-ESP32-Full` uses `BD-ESP32`, a test with the oscilloscope starts at the same time: they have no channel in common. One missing channel is no error of the Main MCP either: only the jobs that need it are refused.
 
 **Error: always with its reason**
 
@@ -339,9 +355,10 @@ The agent, the command, and the GitHub issue that wanted to start a job all get 
 
 --8<-- "docs/tools/sub-mcp.md:channel-names"
 
-**The number of all channels** is in the first line of `lnxdev-cli status`, sorted by kind, by `HIL` and `MOCK`, and by phase. So you see at once how many jobs can run in parallel:
+**The number of all channels** is at the top of `lnxdev-cli status`, sorted by kind, by `HIL` and `MOCK`, and by phase. So you see at once how many jobs can run in parallel:
 
 ```text
+Main MCP: used
 Channels: 17 in all: 13 idle, 4 used. CI 5 (1 used); UART 2 HIL (1 used), 3 MOCK; JTAG 1 HIL (1 used); USB 2 HIL; CD 4
 ```
 

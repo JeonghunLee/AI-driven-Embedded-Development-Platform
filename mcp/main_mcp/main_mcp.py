@@ -718,7 +718,7 @@ def _print_status() -> int:
     for job in jobs:
         print(f"  {describe_result(job)}")
     main, *entries = read_mcp_status()
-    print(f"\nChannels: {main.capacity}")
+    print(f"\nMain MCP: {main.status}" + (f", reason: {main.error}" if main.error else "") + f"\nChannels: {main.capacity}")
     if main.queue:
         print("\nQueue, the next job first:")
     for job in main.queue:
