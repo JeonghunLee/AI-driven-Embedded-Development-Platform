@@ -169,8 +169,7 @@ A self-hosted runner of GitHub Actions runs fixed steps on a computer with board
 | Install Claude Code or Codex | [AI Agent Setup](ai-agent-setup.md) |
 | **Install the server and connect an agent** | [Linux Server Setup](linux-server-setup.md) |
 | Install the programs of the tests | [Tool Installation](tool-installation.md) |
-| Build in Docker, and register images on Docker Hub | [Docker Setup](docker-setup.md) |
-| Let the server work with GitHub issues and results | [GitHub Setup](github-setup.md) |
+| Let the server work with GitHub issues, results, and Docker Hub | [GitHub and Docker Setup](github-docker-setup.md) |
 | Give each AI agent a role | [Roles of the AI Agents](ai-agent-setup.md#roles-of-the-ai-agents) |
 | Create the folders for projects, tools, and results | [Workspace Structure](workspace-structure.md), then [Environment Verification](environment-verification.md) |
 | Find your way in the source code | [Source Structure](source-structure.md) |

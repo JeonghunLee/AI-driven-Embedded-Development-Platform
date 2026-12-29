@@ -11,11 +11,11 @@ from pathlib import Path
 PAGES = {  # old name, and new name, below docs/ and without its ending
     "mcp-server": "linux-server-setup",
     "setup-linux-server": "linux-server-setup",
-    "setup-docker": "docker-setup",
     "install-tools": "tool-installation",
     "agent-setup": "ai-agent-setup",
     "setup-ai-agents": "ai-agent-setup",
-    "setup-github": "github-setup",
+    "github-setup": "github-docker-setup",
+    "setup-github": "github-docker-setup",
     "workspace": "environment-verification",
     "check-workspace": "environment-verification",
     "ssh-keys": "linux-server-setup",
@@ -60,7 +60,7 @@ _SERVER = {
     "ai-agent-setup": "connect-an-agent",
     "tool-installation": "install-tools the-checklist settings-and-devices states-of-the-programs automatic download-by-hand a-way-of-its-own permissions lists-of-packages on-your-pc see-it-as-a-graph",
     "linux-server-setup": "ssh-keys pc-to-server",
-    "github-setup": "server-to-github",
+    "workspace-structure": "server-to-github",
 }  # fmt: skip
 _BOARD = {"pcb-layout-drc": "order-the-board order-with-pcbway manufacturers order-from-another-manufacturer"}
 MOVED = {  # old pages of which some sections are on another page now

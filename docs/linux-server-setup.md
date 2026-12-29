@@ -5,7 +5,7 @@
 !!! abstract "Linux Server Setup"
     Install the MCP server on the Linux development server, and log in to it with a key.
     [Setup Tasks](#setup-tasks) · [PC to Server](#pc-to-server) · [Check](#check-the-installation) · [Install](#install-from-the-repository)
-    Next: [Docker Setup](docker-setup.md) · [Tool Installation](tool-installation.md)
+    Next: [Tool Installation](tool-installation.md)
 
 ```mermaid
 flowchart LR
@@ -31,11 +31,10 @@ flowchart LR
     | Order | Page | Needed |
     |---|---|---|
     | 1 | **Linux Server Setup**: the server, its workspace, and the login with a key | Always |
-    | 2 | [Docker Setup](docker-setup.md): build in containers, and register images on Docker Hub | Optional, but the first choice for builds |
-    | 3 | [Tool Installation](tool-installation.md): the programs of the tests | If one is missing |
-    | 4 | [AI Agent Setup](ai-agent-setup.md): install Claude Code or Codex, and connect it | Always |
-    | 5 | [GitHub Setup](github-setup.md): tests from issues, results on this site, and pushing from the server | Optional |
-    | 6 | [Environment Verification](environment-verification.md): check everything, then connect your boards | Always |
+    | 2 | [Tool Installation](tool-installation.md): the programs of the tests | If one is missing |
+    | 3 | [AI Agent Setup](ai-agent-setup.md): install Claude Code or Codex, and connect it | Always |
+    | 4 | [GitHub and Docker Setup](github-docker-setup.md): tests from issues, results on a site, and builds in Docker | Optional |
+    | 5 | [Environment Verification](environment-verification.md): check everything, then connect your boards | Always |
 
 ## Setup Tasks
 
@@ -90,7 +89,7 @@ Three more Setup Tasks are only for special cases:
 
 | Task | Only if | Run it in |
 |---|---|---|
-| `Setup: GitHub SSH Key` | The local LLM commits and pushes, see [Server to GitHub](github-setup.md#server-to-github) | Window on the server |
+| `Setup: GitHub SSH Key` | The local LLM commits and pushes, see [Server to GitHub](workspace-structure.md#server-to-github) | Window on the server |
 | `Setup: Attach USB to WSL` | The server is WSL on this PC. After each restart it gives [your USB devices](why-linux.md#commands-that-only-wsl-needs) to WSL | Window on your PC, Windows |
 | `Setup: Install venv on this` | You change the source of this server. It creates `.venv` and runs the tests; it does **not** install the server. On Windows it only creates `.venv`, for the documents | Linux, WSL, or Windows |
 
@@ -186,10 +185,10 @@ Then open a second VS Code window **on the server**, with **Remote-SSH: Connect 
 |---|---|
 | `PL-hello`, and tests with `mock` | Nothing more |
 | A real ESP32 | ESP-IDF, and the board in `devices.toml` |
-| Builds in Docker | Docker, see [Docker Setup](docker-setup.md) |
+| Builds in Docker | Docker, see [Docker Images](github-docker-setup.md#docker-images) |
 | An instrument, such as the Analog Discovery 2 | Its programs, and its file `pytest.test_equipments.<name>.toml` |
-| **Tests from GitHub issues** | The GitHub MCP, a [token](github-setup.md#token), and `[issues]` in `server.toml`, see [GitHub Setup](github-setup.md) |
-| Results on the public site | `[db_branch]` in `server.toml`, see [Result Site](github-setup.md#result-site) |
+| **Tests from GitHub issues** | The GitHub MCP, a [token](github-docker-setup.md#github-token), and `[issues]` in `server.toml`, see [GitHub and Docker Setup](github-docker-setup.md) |
+| Results on the public site | `[db_branch]` in `server.toml`, see [Result Site](github-docker-setup.md#result-site) |
 
 !!! tip "More checks"
     The folders, the settings, and what to ask the agent are in [Environment Verification](environment-verification.md).
@@ -270,7 +269,7 @@ Take from the old one what you need:
 
 | What | After the new installation | To get it back |
 |---|---|---|
-| **GitHub token**, `~/.config/lnxdev-mcp/github-token` | **Still there**: it is [outside the workspace](github-setup.md#save-the-token) | Nothing to do |
+| **GitHub token**, `~/.config/lnxdev-mcp/github-token` | **Still there**: it is [outside the workspace](github-docker-setup.md#github-token) | Nothing to do |
 | Packages of Ubuntu, the Digilent programs, and the permissions | Still there | Nothing to do |
 | Cross compilers in `target_tools`, reference boards in `target_reference`, and tools in `mcp/tools` | Missing | Install them again, see [Tool Installation](tool-installation.md) |
 | Your Dockerfiles in `target_dockers` | Only `hello` and `esp32` | Copy those of your own projects |
@@ -286,4 +285,4 @@ Take from the old one what you need:
     `bash scripts/setup.sh` creates a `.venv` in this repository on Linux or WSL and runs the tests. On Windows, `scripts/setup.ps1` creates it without the tests. The installed server does not need it.
 
 !!! success "Next"
-    [Docker Setup](docker-setup.md) to build in containers, or [Tool Installation](tool-installation.md) if a program of the tests is missing. Then [connect an agent](ai-agent-setup.md#connect-an-agent).
+    [Tool Installation](tool-installation.md) if a program of the tests is missing. Then [connect an agent](ai-agent-setup.md#connect-an-agent).

@@ -29,10 +29,9 @@ nav:
       - Why Linux: why-linux.md
   - Getting Started:
       - Linux Server Setup: linux-server-setup.md
-      - Docker Setup: docker-setup.md
       - Tool Installation: tool-installation.md
       - AI Agent Setup: ai-agent-setup.md
-      - GitHub Setup: github-setup.md
+      - GitHub and Docker Setup: github-docker-setup.md
       - Environment Verification: environment-verification.md
   - MCP Architecture:
       - Overview: tools/overview.md

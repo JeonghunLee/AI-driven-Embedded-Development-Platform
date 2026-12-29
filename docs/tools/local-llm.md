@@ -422,7 +422,7 @@ flowchart LR
 
 2. Review it. Correct mistakes and fill in the verification.
 
-3. Push the branch and open a draft pull request. This needs the GitHub CLI `gh` with a login that may open pull requests, see [GitHub Setup](../github-setup.md#what-gh-is-for).
+3. Push the branch and open a draft pull request. This needs the GitHub CLI `gh` with a login that may open pull requests, see [GitHub and Docker Setup](../github-docker-setup.md#gh).
 
     ```bash
     lnxdev-cli pr --create --from-file /tmp/pr.md

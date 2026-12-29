@@ -4,7 +4,7 @@
 
 !!! abstract "AI Agent Setup"
     Install **Claude Code** and **Codex**, sign in, connect them to the MCP server, and give them their first task.
-    Before: [Linux Server Setup](linux-server-setup.md) · Next: [GitHub Setup](github-setup.md)
+    Before: [Linux Server Setup](linux-server-setup.md) · Next: [GitHub and Docker Setup](github-docker-setup.md)
 
 ```mermaid
 flowchart LR
@@ -206,7 +206,7 @@ args = ["-T", "dev-server", ".local/bin/lnxdev-github-mcp"]
 | `dev-server` | The [name of your server](linux-server-setup.md#the-name-dev-server) in `~/.ssh/config` |
 | `.local/bin/lnxdev-agent_mcp` | The program that SSH starts on the server |
 
-The token for GitHub is [only on the server](github-setup.md#save-the-token), so the entry needs no password and no token.
+The token for GitHub is [only on the server](github-docker-setup.md#github-token), so the entry needs no password and no token.
 
 | Agent | Its entries are in | Written by |
 |---|---|---|

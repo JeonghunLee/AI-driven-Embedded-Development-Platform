@@ -84,7 +84,7 @@ Select a kind of result:
 | Rule | Correct | Wrong |
 |---|---|---|
 | The menu on the left, the title, and the file have the same name, so that people know the page from its address. If that is not possible, the file has words of the title. Only `index.md`, the `Overview` of a group, and the pages of the group **VS Code** differ, which do not repeat its name: `Tasks` for `VS Code Tasks` | `- Tool Installation: tool-installation.md` with `# Tool Installation`; `ci.md` for `Continuous Integration (CI)` | `mcp-server.md` for `Linux Server Setup` |
-| After renaming a file, add its old name to `scripts/site_pages.py`, so that old links still work | `"setup-github": "github-setup"` | - |
+| After renaming a file, add its old name to `scripts/site_pages.py`, so that old links still work | `"setup-github": "github-docker-setup"` | - |
 | Never write numbers in headings; the site numbers them | `## Tasks` | `## 1. Tasks` |
 | Link to anchors without a number | `linux-server-setup.md#install` | `linux-server-setup.md#1-install` |
 | Do not rename a heading that other pages link to without updating those links | `#connect-an-agent`, `#lock-rules` | — |
@@ -99,6 +99,8 @@ grep -rn "page.md#old-anchor" docs README.md AGENTS.md
 ---
 
 ## Admonitions
+
+**Keep a page short, and show what is important:** what the reader must do is open, and a `!!! danger "Important"` marks what must not go wrong. **Why it is so** belongs into a closed box, such as `??? question "Why a token is needed"`, never into a heading of its own.
 
 **Use many boxes** instead of plain paragraphs. Indent the body by 4 spaces. When a box gets long, close it:
 

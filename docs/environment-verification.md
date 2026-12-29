@@ -179,11 +179,11 @@ An AI agent asks the same with `get_mcp_status`, and with `get_job_status` how l
 
 <br/>
 
-Only if you use [issues or the result site](github-setup.md). The server and your PC reach GitHub in different ways, so check both:
+Only if you use [issues or the result site](github-docker-setup.md). The server and your PC reach GitHub in different ways, so check both:
 
 | Where | Check | Command | You should see |
 |---|---|---|---|
-| **Your PC** | `gh` is logged in. The AI agent needs it to see [whether the CI has passed](github-setup.md#what-gh-is-for) | `gh auth status` | `Logged in to github.com` |
+| **Your PC** | `gh` is logged in. The AI agent needs it to see [whether the CI has passed](github-docker-setup.md#gh) | `gh auth status` | `Logged in to github.com` |
 | **Server** | Only you can read the token | `stat -c %a ~/.config/lnxdev-mcp/github-token` | `600` |
 | **Server** | The token works for your repository | The command below | The number of an issue |
 | Server | It looks for issues by itself | `crontab -l` | A line with `lnxdev-mcp-issues` |
@@ -196,11 +196,11 @@ GH_TOKEN="$(cat ~/.config/lnxdev-mcp/github-token)" gh issue list --repo OWNER/R
 | You see | Cause | What to do |
 |---|---|---|
 | `gh: command not found` | It is not installed | Server: `Setup-2: Install Missing Tools`. PC: [cli.github.com](https://cli.github.com/) |
-| `HTTP 401` or `Bad credentials` | The token has expired or was deleted | [Renew the token](github-setup.md#renew-the-token) |
-| `HTTP 403` or `404` | The token is not for this repository, or a permission is missing | [Create the token](github-setup.md#create-the-token) again |
+| `HTTP 401` or `Bad credentials` | The token has expired or was deleted | [Renew the token](github-docker-setup.md#renew-or-delete-a-token) |
+| `HTTP 403` or `404` | The token is not for this repository, or a permission is missing | [Create the token](github-docker-setup.md#github-token) again |
 
 !!! info "On the server, `gh` is not logged in, and that is right"
-    The server itself works with the [token](github-setup.md#token) and without `gh`. Here `gh` is only a quick way to try the token.
+    The server itself works with the [token](github-docker-setup.md#github-token) and without `gh`. Here `gh` is only a quick way to try the token.
 
 ## Check VS Code
 

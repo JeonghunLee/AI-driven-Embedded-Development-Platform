@@ -157,7 +157,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends make binutils-a
 | What does the container see? | Only the folder of the project. Boards and instruments stay with the server, because a USB device gets lost in a container after a reset |
 | How do I see it? | The step `environment` and `build.json` of the build name the image |
 
-Install Docker, log in to Docker Hub, and register an image: [Docker Setup](docker-setup.md).
+Install Docker and register an image: [Docker Images](github-docker-setup.md#docker-images).
 
 !!! warning "What must not be in an image"
     Source, passwords, keys, and SDKs whose license does not allow it: everybody can download a public image. After a change of the `Dockerfile`, raise its version, so that an old build can be repeated.

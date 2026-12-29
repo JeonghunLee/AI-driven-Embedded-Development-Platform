@@ -64,7 +64,7 @@ The page of each server has three sections for its settings, with the values tha
 
 | Section on the page | File on the server, in `mcp/configs/` | Change |
 |---|---|---|
-| **Settings**: Tests From GitHub Issues | `server.toml`, `[issues]` | See [GitHub Setup](../github-setup.md) |
+| **Settings**: Tests From GitHub Issues | `server.toml`, `[issues]` | See [GitHub and Docker Setup](../github-docker-setup.md) |
 | **Settings**: Results on This Site | `server.toml`, `[db_branch]` | See [Execution Results](index.md#setup) |
 | **Settings**: Local LLM | `server.toml`, `[local_llm]` | See [Local LLM](../tools/local-llm.md) |
 | **Settings**: GitHub MCP | `server.toml`, `[github]` | See [GitHub MCP](../tools/github-mcp.md) |

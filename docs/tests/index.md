@@ -161,11 +161,11 @@ flowchart LR
 |---|---|
 | A repository | `git init` in the temporary folder, each time |
 | Name and email of the commit | A fixed name of the server program with an address at `localhost`, never yours |
-| Login to GitHub | The [token](https://github.com/JeonghunLee/AI-driven-Embedded-Development-Platform/blob/main/docs/github-setup.md#token) of the server, through HTTPS. **No SSH key** |
+| Login to GitHub | The [token](https://github.com/JeonghunLee/AI-driven-Embedded-Development-Platform/blob/main/docs/github-docker-setup.md#github-token) of the server, through HTTPS. **No SSH key** |
 
 If another job was faster, the server fetches the new state and tries again, up to 6 times. It never pushes with force.
 
-This is only for results. The source of your board needs a real clone with its history, see [Server to GitHub](../github-setup.md#server-to-github).
+This is only for results. The source of your board needs a real clone with its history, see [Server to GitHub](../workspace-structure.md#server-to-github).
 
 ### Send a Result Later
 
@@ -209,7 +209,7 @@ The results are not on `main`, for these reasons:
 
 ### Setup
 
-1. Create the token and `[db_branch]`, see [Result Site](https://github.com/JeonghunLee/AI-driven-Embedded-Development-Platform/blob/main/docs/github-setup.md#result-site).
+1. Create the token and `[db_branch]`, see [Result Site](https://github.com/JeonghunLee/AI-driven-Embedded-Development-Platform/blob/main/docs/github-docker-setup.md#result-site).
 
 2. Turn it on for a pipeline, or in `pipeline_runner.toml` for all. Jobs for GitHub issues need no setting.
 

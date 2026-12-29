@@ -4,7 +4,7 @@
 
 !!! abstract "Tool Installation"
     The programs that the tests need on the server: see what is missing with the checklist, then install it.
-    Before: [Docker Setup](docker-setup.md) · Next: [AI Agent Setup](ai-agent-setup.md)
+    Before: [Linux Server Setup](linux-server-setup.md) · Next: [AI Agent Setup](ai-agent-setup.md)
 
 The tests need programs on the server: debuggers, simulators, KiCad, drivers. **`Setup-2: Install on Server` already asks for the missing ones** at its end. Later, do it with the two tasks of the server. A few programs must be **downloaded by hand**, because their makers allow it only to people.
 
@@ -173,8 +173,8 @@ Boards in the settings
 | **Linux Server** | `python3-venv` | Install this server and the PCB tools | `python3-venv` |
 |  | `ssh` | Connection of the AI agents and to boards with Linux | `openssh-client` |
 | **Source Control** | `git` | Versions of your source; in VS Code: Source Control | `git` |
-| **GitHub** | `gh` | [Pull requests, and the state of the CI](github-setup.md#what-gh-is-for) | `gh` |
-|  | `crontab` | [Look for new GitHub issues every 10 minutes](github-setup.md#start-by-itself) | `cron` |
+| **GitHub** | `gh` | [Pull requests, and the state of the CI](github-docker-setup.md#gh) | `gh` |
+|  | `crontab` | [Look for new GitHub issues every 10 minutes](github-docker-setup.md#github-issues) | `cron` |
 | **Toolchains** | `gcc` | Build programs of the server | `gcc` |
 |  | `g++` | Build FastCap, a PCB tool | `g++` |
 |  | `cmake` | Build FastCap, a PCB tool | `cmake` |
