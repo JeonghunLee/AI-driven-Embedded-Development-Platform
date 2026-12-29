@@ -426,7 +426,7 @@ class SubMcps:
             return {"ok": False, "error": "only the Monitor MCP may do this"}
         with self._mutex:
             events = [*self._found["events"], *message["events"]][-MOST_EVENTS:]
-            self._found = {"problems": dict(message["problems"]), "stalled": dict(message["stalled"]), "events": events, "interfaces": list(message.get("interfaces", []))}
+            self._found = {"problems": dict(message["problems"]), "stalled": dict(message["stalled"]), "events": events, "channels": list(message.get("channels", []))}
             known = self._known()
         dead = [tuple(entry) for entry in message["dead"]]
         for kind, name, sub_mcp in known:
@@ -700,7 +700,7 @@ def describe_result(job: dict) -> str:
 
 def _print_status() -> int:
     from main_mcp.locks import main_client
-    from main_mcp.interfaces import NOT_IN_SETTINGS, count_interfaces
+    from main_mcp.channels import count_channels
     from main_mcp.mcp_status import NOT_STARTED, items_of, read_mcp_status, run_time
 
     claims = main_client().status()
@@ -717,8 +717,8 @@ def _print_status() -> int:
     for job in jobs:
         print(f"  {describe_result(job)}")
     entries = read_mcp_status()
-    if interfaces := [one for entry in entries for one in entry.interfaces]:
-        print(f"\nInterfaces: {count_interfaces(interfaces)}")
+    if channels := [one for entry in entries for one in entry.channels]:
+        print(f"\nChannels: {count_channels(channels)}")
     print("\nSub MCPs:")
     for entry in entries:
         same = f" (same hardware as {', '.join(entry.same_hardware)})" if entry.same_hardware else ""
@@ -726,13 +726,12 @@ def _print_status() -> int:
         for user in entry.used_by:
             for label, text in items_of(user):
                 print(f"            {label:<9} {text}")
-        if entry.channels:
-            print(f"            {'channels':<9} {entry.channels}")
-        for one in entry.interfaces:  # each one in a line of its own: is it used, and where is it
-            state = "new" if one.device == NOT_IN_SETTINGS else "used" if one.status in ("pipeline", "busy") else one.status
+        if entry.capacity:
+            print(f"            {'capacity':<9} {entry.capacity}")
+        for one in entry.channels:  # each one in a line of its own: is it used, and where is it
             place = one.place or (f"was at {one.last_place}" if one.last_place else "its cable is missing")
-            print(f"            - {f'{state}:':<8} {one.id:<{max(len(other.id) for other in interfaces)}}  {one.mode:<4}  {place}")
-        for place in () if entry.interfaces else entry.usb:
+            print(f"            - {f'{one.phase}:':<8} {one.id:<{max(len(other.id) for other in channels)}}  {f'{one.mode:<4}  ' if one.mode else ''}{place}")
+        for place in () if entry.channels else entry.usb:
             print(f"            {'usb':<9} {place}")
         if entry.containers:
             print(f"            {'in Docker':<9} {entry.containers}")

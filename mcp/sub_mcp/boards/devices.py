@@ -23,7 +23,7 @@ from typing import Any
 from mcp.server.mcpserver.exceptions import ToolError
 
 from main_mcp.config import DeviceEntry, PipelineConfig, PipelineStep, bus_bytes, find_ci, has_connection, load_config, load_pipelines, load_projects, load_result_dir
-from main_mcp.interfaces import device_of
+from main_mcp.channels import device_of
 from main_mcp.locks import DeviceBusy, Holder, LockManager, hardware_of, main_client, when_free
 from main_mcp.main_mcp import STOPS
 from main_mcp.mcp_status import BUILD, DEBUG, NO_BOARD, PROFILING, device_mcp, is_board
@@ -716,13 +716,20 @@ def resources_of(config: PipelineConfig) -> set[str]:
     return {run_name(config), *projects_of(config), *names, *(other for name in names for other in hardware_of(name))}
 
 
+def channels_of_board(name: str) -> list[str]:
+    """Return the IF_ID of each channel of a board or an instrument, for example of a CD_ID."""
+    return sorted(other for other in hardware_of(name) if other.startswith("IF-"))
+
+
 def channels_of(config: PipelineConfig) -> list[str]:
-    """Return the IF_ID of each channel that a pipeline or a test uses, real ones and simulated ones. The Main MCP reserves the real ones before the start."""
-    from main_mcp.interfaces import interface_of_mock  # it needs the boards
+    """Return the IF_ID of each channel that a pipeline, a CD_ID, or a test uses, real ones and simulated ones. The Main MCP reserves the real ones before the start. Each CI_ID and CD_ID is a channel too."""
+    script = re.sub(r"^\s*#.*$", "", config.script, flags=re.MULTILINE)
+    work = dict.fromkeys(re.findall(r"\bC[ID]-[A-Z0-9]+(?:-[A-Z0-9]+)*-\d{3}\b", script))
+    from main_mcp.channels import channel_of_mock  # it needs the boards
 
     mock = config.kind == "test" and config.variables.get("FIXTURE_MODE") == "mock"
-    found = [one.id for one in interface_of_mock(config.variables.get("TEST_ID", ""))] if mock else []
-    return found + sorted(name for name in resources_of(config) if name.startswith("IF-"))
+    found = [one.id for one in channel_of_mock(config.variables.get("TEST_ID", ""))] if mock else []
+    return found + list(work) + sorted(name for name in resources_of(config) if name.startswith("IF-"))
 
 
 def used_mcps(config: PipelineConfig) -> list[str]:

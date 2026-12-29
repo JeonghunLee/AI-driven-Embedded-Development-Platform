@@ -110,7 +110,7 @@ The source is in `mcp/`, with `main_mcp/` for the Main MCP, `pipeline_runner/` f
 | | `request_queue.py` | Passes the jobs to the process of a Sub MCP and the answers back; starts the process again |
 | | `sub_mcp.py` | Both ends of this connection: the loop of a Sub MCP, and how a client asks it |
 | | `process_name.py` | The names of our processes in `ps` and `htop` |
-| | `interfaces.py` | Every UART and JTAG with its ID, real or virtual, and who uses it |
+| | `channels.py` | Every UART, JTAG, and other channel with its `IF_ID` and its phase, real or virtual |
 | | `mcp_status.py` | Status of each Sub MCP: free, busy, or used by a pipeline |
 | | `saved_settings.py` | Which settings may be public, and how a new installation gets them back |
 | | `make_config.py` | `lnxdev-cli config`: writes the settings of the connected devices |

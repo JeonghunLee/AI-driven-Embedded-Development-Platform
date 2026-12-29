@@ -103,6 +103,105 @@ flowchart LR
 !!! info "The CLI MCP is the Sub MCP of the commands"
     `lnxdev-cli run` goes through it to the Main MCP. So the Main MCP knows every job, also from a terminal, and an agent or a GitHub issue [comes first](device-locks.md#commands-come-last).
 
+#### Status, Channel, and Phase
+
+**Three words describe everything that is in use.** The Sub MCPs report them, and the Main MCP knows all of them:
+
+```mermaid
+---
+config:
+  layout: elk
+  flowchart:
+    curve: step
+---
+flowchart LR
+    MAIN["MAIN MCP <br/> knows all statuses, <br/> channels, and phases"]
+    subgraph S1["STATUS of a Sub MCP"]
+        T["Target Board MCP <br/> BD-ESP32 <br/> pipeline"]
+        E["Equipment MCP digilent <br/> idle"]
+        B["Build MCP <br/> pipeline"]
+    end
+    subgraph S2["CHANNEL: what one job can use"]
+        C1["IF-TA-UART-ESP32 <br/> -0403:6010-B"]
+        C2["IF-TA-JTAG-ESP32 <br/> -0403:6010-A"]
+        C3["IF-EQ-USB-digilent <br/> -0403:6014"]
+        C4["CI-ESP32-001"]
+    end
+    subgraph S3["PHASE of a channel"]
+        P1["used"]
+        P2["used"]
+        P3["idle"]
+        P4["used"]
+    end
+    P1 --- C1
+    P2 --- C2
+    P3 --- C3
+    P4 --- C4
+    C1 & C2 --> T
+    C3 --> E
+    C4 --> B
+    T & E & B -->|report| MAIN
+
+    classDef focus fill:#f08c0066,stroke:#f08c00,stroke-width:4px,font-weight:bold
+    classDef mcp fill:#f08c0033,stroke:#f08c00,stroke-width:2px
+    classDef channel fill:#7048e833,stroke:#7048e8,stroke-width:2px
+    classDef used fill:#e6498033,stroke:#e64980,stroke-width:2px
+    classDef idle fill:#2f9e4433,stroke:#2f9e44,stroke-width:2px
+    class MAIN focus
+    class T,E,B mcp
+    class C1,C2,C3,C4 channel
+    class P1,P2,P4 used
+    class P3 idle
+    style S1 fill:#f08c0011,stroke:#f08c00,stroke-dasharray:5 5
+    style S2 fill:#7048e811,stroke:#7048e8,stroke-dasharray:5 5
+    style S3 fill:#868e9611,stroke:#868e96,stroke-dasharray:5 5
+```
+
+| Word | What it is | Values |
+|---|---|---|
+| **Status** | The state of a **Sub MCP** | `idle`, `pipeline`, `used`, `busy`, `error` |
+| **Channel** | **One thing that only one job can use at a time**, with an ID | Such as a UART, a JTAG, an instrument, a `CI_ID`, or a `CD_ID` |
+| **Phase** | The state of a **channel** | `idle`, `used`, `missing`, `new` |
+
+**Status of a Sub MCP:**
+
+| Status | Meaning | Another job |
+|---|---|---|
+| `idle` | Nobody uses it | Starts at once |
+| **`pipeline`** | A pipeline uses it | Waits for a board or an instrument |
+| `used` | **A part of it** is in use | Still fits |
+| **`busy`** | **All of it** is in use | Waits |
+| `error` | A tool or a cable is missing, with the reason | Would fail |
+
+**Phase of a channel:**
+
+| Phase | Meaning |
+|---|---|
+| `idle` | Free |
+| **`used`** | A job uses it; its `RUN_ID` is in the lines above |
+| **`missing`** | Its cable or its board is gone, with the place where it was |
+| `new` | It is connected, but not in the settings |
+
+**Rules for the name of a channel:**
+
+| Channel | Name | Example |
+|---|---|---|
+| **Target board**, real | `IF-TA-<kind>-<board>-<USB ID>` | `IF-TA-UART-ESP32-S3-10c4:ea60` |
+| A chip with several channels | The same, and its letter at the end | `IF-TA-UART-ESP32-0403:6010-B` |
+| A board in the network | The name in `ifconfig` instead of the USB ID | `IF-TA-MAC-<board>-eth0` |
+| **Equipment**, real | `IF-EQ-<kind>-<instrument>-<USB ID>` | `IF-EQ-USB-digilent-0403:6014` |
+| **Mock** | `IF-MO-<kind>-<virtual board or CT_ID>` | `IF-MO-UART-Sim-1` |
+| **Build** | The `CI_ID` itself | `CI-ESP32-001` |
+| **Deploy** | The `CD_ID` itself | `CD-ESP32-001` |
+| Not in the settings | `IF-NEW-<kind>-<port>-<USB ID>` | `IF-NEW-UART-ttyUSB3-0403:6001` |
+
+A new kind of channel gets a rule of its own **in this table first**.
+
+!!! tip "Same channel: wait. Different channels: at the same time"
+    The Main MCP knows the channels of a pipeline **before it starts**. So you can start several at once: those without a common channel run in parallel, and the others wait and start by themselves.
+
+See it with `lnxdev-cli status`, see [an example](main-mcp.md#tools). How the channels are registered is in [Channels](device-locks.md#channels).
+
 #### Why Use Sub MCPs
 
 <br/>
@@ -115,48 +214,6 @@ flowchart LR
 | Clear results | The agent gets a short answer instead of the raw output of a tool |
 | Easy to extend | A new board or instrument belongs to one area and does not change the others |
 
-#### Available Now
-
-<br/>
-
-| Sub MCP | Area | Tools today | Shown in `get_mcp_status` |
-|---|---|---|---|
-| [Build MCP](#build-mcp) | CI | Yes | Yes |
-| **[Target Board MCP](#target-board-mcp)** | CD, CT, logs | Yes | Yes, one for each board |
-| **[Docker MCP](#docker-mcp)** | Images that build the projects | Yes, and it reports by itself | Yes, with the builds and what they need |
-| [Debug MCP](#debug-mcp) | GDB, registers, crash dump | Yes | Yes |
-| [Profiling MCP](#profiling-mcp) | CPU, memory, packets | Yes | Yes |
-| [Equipment MCP](#equipment-mcp) | Instruments | Yes | Yes, one for each instrument |
-| **[Patch MCP](#patch-mcp)** | Bugs, patches, and the changes in a build | Yes | No: it uses no device |
-| [Git MCP](#git-mcp) | A helper: commit and push | None: it does not exist, and the command `git` does it | No |
-| [Local LLM MCP](#local-llm-mcp) | Connects the local LLM | Yes | Yes |
-| [Monitor MCP](#monitor-mcp) | Checks the other Sub MCPs, cables, and runs | Works by itself; no tools | Yes, with its events |
-| [CLI MCP](#cli-mcp) | Commands in a terminal, last in line | None: the commands use it | Yes, with the running and waiting commands |
-| [GitHub MCP](#github-mcp) | Issues | Yes, its own | No: the agent uses it directly |
-
-!!! info "Processes of their own"
-    The **Build MCP**, the **Profiling MCP**, the **Local LLM MCP**, and the **Target Board MCPs** and **Equipment MCPs**, one for each reserved board or instrument, are processes of their own, which the Main MCP starts. Each one starts with its first job. The **Monitor MCP** and the **Docker MCP** always run. The process of a board also does its debug and firmware profiling jobs.
-    The Debug MCP has no process of its own, because only one process can hold the connection to a board. The CLI MCP has none either: the command itself does the work. The Patch MCP only reads and writes records, so it needs none.
-
-#### Status
-
-The [Main MCP must know the status of every Sub MCP](main-mcp.md#the-main-mcp-knows-every-sub-mcp). `get_mcp_status` shows it, see [MCP Overview](overview.md#list-of-mcp-tools):
-
---8<-- "README.md:sub-mcp-status"
-
-**What the Sub MCPs report, and what the Main MCP decides with it:**
-
-| Report | Example | Used for |
-|---|---|---|
-| **Status** | `idle`, `pipeline`, `used` (a part), `busy` (all), `error` | Is the area free? |
-| **`RUN_ID` in use** | `20260115-100000-PL-ESP32` | Which job uses it, and how long it still takes |
-| **`IF_ID` in use**, HIL and MOCK apart | `IF-TA-UART-ESP32-0403:6010`, `IF-EQ-USB-digilent-0403:6014`, `IF-MO-UART-Sim-1` | **What does not overlap runs in parallel** |
-| **Channel status** of the Target Board MCP and the Equipment MCP | `- used:`, `- idle:`, `- missing:` below its board or instrument, see [an example](main-mcp.md#tools) | Which UART, JTAG, or USB is free. The Main MCP adds them up: how many there are, in use, and free |
-| **What has died** | A USB channel is gone, Docker is stopped | The real cause of a failure, and no job starts that needs it |
-| What waits | The line of each device | Who comes next |
-
-How the IDs are built: [Interfaces](device-locks.md#interfaces).
-
 #### Rules
 
 --8<-- "README.md:sub-mcp-tools"
@@ -167,7 +224,26 @@ How the IDs are built: [Interfaces](device-locks.md#interfaces).
 
 <br/>
 
-What each one does, and with which Linux tools.
+All Sub MCPs. Each name leads to its description below:
+
+| Sub MCP | What it does | Its channels | Today |
+|---|---|---|---|
+| **[Build MCP](#build-mcp)** | CI: build, unit test, RTL simulation | Each `CI_ID` | Yes |
+| **[Target Board MCP](#target-board-mcp)** | CD and CT: deploy, flash, test, and logs, one for each board | `IF-TA-*`, `IF-MO-*`, each `CD_ID` | Yes |
+| **[Debug MCP](#debug-mcp)** | GDB, registers, crash dump | Those of the board | Yes |
+| **[Profiling MCP](#profiling-mcp)** | CPU, memory, packets | None: up to 8 jobs | Yes |
+| **[Equipment MCP](#equipment-mcp)** | Measures, one for each instrument | `IF-EQ-*` | Yes |
+| **[Patch MCP](#patch-mcp)** | Bugs, patches, and the changes in a build | None: only records | Yes |
+| **[Docker MCP](#docker-mcp)** | The images for the builds | None: one build at a time | Yes, always running |
+| **[Local LLM MCP](#local-llm-mcp)** | Hands easy work to the local LLM | None: a queue | Yes |
+| **[Monitor MCP](#monitor-mcp)** | Checks the others, and finds dead channels | Reports all of them | Yes, always running |
+| **[CLI MCP](#cli-mcp)** | Commands in a terminal, last in line | Those of its job | Yes |
+| **[GitHub MCP](#github-mcp)** | Issues, used by the agent directly | None | Yes |
+| [Git MCP](#git-mcp) | Commit and push, a helper | None | No: the command `git` does it |
+
+??? info "Which ones are processes of their own?"
+    The **Build MCP**, the **Profiling MCP**, the **Local LLM MCP**, and the **Target Board MCPs** and **Equipment MCPs**, one for each reserved board or instrument, are processes of their own, which the Main MCP starts. Each one starts with its first job. The **Monitor MCP** and the **Docker MCP** always run. The process of a board also does its debug and firmware profiling jobs.
+    The Debug MCP has no process of its own, because only one process can hold the connection to a board. The CLI MCP has none either: the command itself does the work. The Patch MCP only reads and writes records, so it needs none.
 
 ### Build MCP
 
@@ -836,7 +912,7 @@ flowchart LR
 
 | It finds | Shown as |
 |---|---|
-| **A USB channel that is gone** | An event with its [`IF_ID`](device-locks.md#interfaces) and its place |
+| **A USB channel that is gone** | An event with its [`IF_ID`](device-locks.md#channels) and its place |
 | A Sub MCP without a sign of life | `error`, and the Main MCP starts it again |
 | A run without progress | `stalled` |
 

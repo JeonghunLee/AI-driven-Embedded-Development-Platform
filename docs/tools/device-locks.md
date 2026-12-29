@@ -129,18 +129,18 @@ What a second job does while the first one runs:
 
     `lnxdev-cli status` shows the place on the USB for each board and instrument, such as `USB 1-3:1.0, 10c4:ea60, ttyUSB2`.
 
-#### Interfaces
+#### Channels
 
-**Each UART and JTAG has an ID**, and the Main MCP counts them, real ones (`HIL`) and those of virtual boards (`MOCK`) apart. `lnxdev-cli status`:
+**Each UART, JTAG, and other connection is a channel with an ID**, its `IF_ID`, and the Main MCP counts them, real ones (`HIL`) and those of virtual boards (`MOCK`) apart. `lnxdev-cli status`:
 
 ```text
-Interfaces: UART 2 HIL (1 in use), 3 MOCK; JTAG 1 HIL (1 in use); USB 2 HIL
+Channels: UART 2 HIL (1 used), 3 MOCK; JTAG 1 HIL (1 used); USB 2 HIL
 
 Sub MCPs:
   pipeline  Target Board MCP BD-ESP32 (same hardware as ft2232)
             RUN_ID    20260115-100000-PL-ESP32
-            - used:    IF-TA-UART-ESP32-0403:6010        HIL   USB 1-1:1.1, 0403:6010, ttyUSB0
-            - used:    IF-TA-JTAG-ESP32-0403:6010        HIL   USB 1-1:1.0, 0403:6010
+            - used:    IF-TA-UART-ESP32-0403:6010-B      HIL   USB 1-1:1.1, 0403:6010, ttyUSB0
+            - used:    IF-TA-JTAG-ESP32-0403:6010-A      HIL   USB 1-1:1.0, 0403:6010
   idle      Target Board MCP BD-Sim-1
             - idle:    IF-MO-UART-Sim-1                  MOCK  qemu-mps2-an385
   idle      Equipment MCP digilent
@@ -157,29 +157,30 @@ The Main MCP does not look itself. **The Sub MCPs report to it**, and it decides
 
 | | |
 |---|---|
-| **The name** | **`IF-TA-`** a real target board, **`IF-EQ-`** a real instrument, **`IF-MO-`** a mock, which is a virtual board. Then the kind, the name, and **the USB ID as in `lsusb`**: `IF-TA-UART-ESP32-0403:6010`. A network has **its name in `ifconfig`** there: `IF-TA-MAC-<board>-eth0`. A port that is not in the settings is `IF-NEW-`. The server makes it itself |
+| **`phase`** | The state of a channel: `idle`, `used`, `missing` when its cable or its board is gone, or `new` when it is not in the settings |
+| **The name** | The server makes it itself, see [the rules](sub-mcp.md#status-channel-and-phase). The end can be left out: `IF-TA-UART-ESP32` |
 | **USB channel** | `1-1:1.0` is channel 0 (A) of the device at port `1-1`. An FT2232 has two channels, each a UART or JTAG of its own |
 | **Not in the settings** | A serial port that nobody has registered is shown too, such as `IF-NEW-UART-ttyUSB3` |
 | **Reserve it** | With or without the USB ID: `lock_device("IF-TA-UART-ESP32")`, or `lnxdev-cli use IF-TA-UART-ESP32 <command>`. This takes **its whole board**, so also `IF-TA-JTAG-ESP32`; other boards stay free |
-| **Who uses it** | The job with its `RUN_ID`, above the interfaces of the board |
-| **How many at most** | An FT2232 has 2 channels, an FT4232 has 4, and a CP210x has 1: `channels` shows them, and which are free. **HIL**: one job for each board or instrument. **MOCK**: no USB is needed, so one test for each processor of the server; more only make each other slower |
-| **A test with `mock`** | Has a simulated interface while it runs, such as `IF-MO-UART-CT-UART-002`, below `Mock tests` |
-| **A pipeline** | Its channels are known **before it starts**: `lnxdev-cli list`, `channels` in `get_pipelines`, and `Channels` in its report. Without a common channel, pipelines run at the same time. With one, the later one waits, and starts by itself |
-| **For AI agents** | `interfaces` and `channels` in `get_mcp_status` |
+| **Who uses it** | The job with its `RUN_ID`, above the channels of the board |
+| **How many at most** | An FT2232 has 2 channels, an FT4232 has 4, and a CP210x has 1: `capacity` shows them, and which are free. **HIL**: one job for each board or instrument. **MOCK**: no USB is needed, so one test for each processor of the server; more only make each other slower |
+| **A test with `mock`** | Has a simulated channel while it runs, such as `IF-MO-UART-CT-UART-002`, below `Mock tests` |
+| **A pipeline, a CD_ID, or a test** | Its channels are known **before it starts**: `lnxdev-cli list`, `channels` in `get_pipelines`, and `Channels` in its report. Without a common channel, pipelines run at the same time. With one, the later one waits, and starts by itself. Each `CI_ID` and `CD_ID` is a channel too: different ones do not wait for each other, except in the same project or on the same board |
+| **For AI agents** | `channels`, each with its `phase`, and `capacity` in `get_mcp_status` |
 | **When one dies** | `missing`, and `was at USB 1-3:1.0`. Its ID stays the same. A job that needs it is not started; all others go on |
-| **An instrument on the USB** | One interface, such as `IF-EQ-USB-digilent-0403:6014`, also when it has no serial port |
+| **An instrument on the USB** | One channel, such as `IF-EQ-USB-digilent-0403:6014`, also when it has no serial port |
 
 ??? info "What is at the end of an ID?"
     | Kind | End of the ID | See it with |
     |---|---|---|
     | UART, JTAG, SPI, I2C, FIFO, USB | USB ID, `0403:6010` | `lsusb` |
-    | A channel of an FTDI chip | Channel and USB ID, `B-0403:6010` | |
+    | A channel of an FTDI chip | USB ID and its letter, `0403:6010-B` | |
     | MAC, a network | Name of the network interface, `eth0` | `ifconfig` |
     | Mock | Nothing | |
 
     Two adapters with the same USB ID do not get mixed up: the board or the instrument is in the ID too.
 
-!!! warning "If two settings lead to the same interface"
+!!! warning "If two settings lead to the same channel"
     The Main MCP never gives it to two jobs. `lnxdev-cli status` and `lnxdev-cli config --check` name **the file and the line to correct**. Nothing is changed by itself: only the wiring tells which one is right.
 
     | Conflict | Correct |

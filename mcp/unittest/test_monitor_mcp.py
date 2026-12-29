@@ -9,7 +9,7 @@ from dataclasses import replace
 import pytest
 from mcp.server.mcpserver.exceptions import ToolError
 
-from main_mcp.interfaces import Interface
+from main_mcp.channels import Channel
 from main_mcp.locks import main_client
 from main_mcp.main_mcp import Claim
 from main_mcp.mcp_status import read_mcp_status
@@ -137,16 +137,16 @@ def main_client_of(directory):
 
 def test_an_interface_that_dies_is_named_with_its_place(settings, monkeypatch):
     """The Main MCP can then tell which USB port it was, although Linux has already forgotten it."""
-    real = Interface("IF-TA-UART-A-10c4:ea60", "UART", "HIL", "Target Board", "board-a", "USB 1-3:1.0, 10c4:ea60, ttyUSB2", usb_id="10c4:ea60")
-    mock = Interface("IF-MO-UART-sim-1", "UART", "MOCK", "Target Board", "sim-1", "qemu-mps2-an385")
+    real = Channel("IF-TA-UART-A-10c4:ea60", "UART", "HIL", "Target Board", "board-a", "USB 1-3:1.0, 10c4:ea60, ttyUSB2", usb_id="10c4:ea60")
+    mock = Channel("IF-MO-UART-sim-1", "UART", "MOCK", "Target Board", "sim-1", "qemu-mps2-an385")
     monitor, found = Monitor(), [real, mock]
-    monkeypatch.setattr(monitor_mcp, "read_interfaces", lambda devices: [replace(one) for one in found])
-    assert len(monitor.look_at_interfaces()) == 2 and not monitor.take_events()
-    found[0] = replace(real, id="IF-TA-UART-A", place="", status="missing", usb_id="")
+    monkeypatch.setattr(monitor_mcp, "all_channels", lambda devices: [replace(one) for one in found])
+    assert len(monitor.look_at_channels()) == 2 and not monitor.take_events()
+    found[0] = replace(real, id="IF-TA-UART-A", place="", phase="missing", usb_id="")
     for _ in range(2):  # it is told once, and remembered
-        assert monitor.look_at_interfaces()[0]["last_place"] == real.place
+        assert monitor.look_at_channels()[0]["last_place"] == real.place
     [event] = monitor.take_events()
     assert event["name"] == "device board-a" and event["text"] == "IF-TA-UART-A-10c4:ea60 has died: USB 1-3:1.0, 10c4:ea60, ttyUSB2 is gone"
     found[0] = real
-    assert monitor.look_at_interfaces()[0]["last_place"] == ""
+    assert monitor.look_at_channels()[0]["last_place"] == ""
     assert ["is back" in event["text"] for event in monitor.take_events()] == [True]

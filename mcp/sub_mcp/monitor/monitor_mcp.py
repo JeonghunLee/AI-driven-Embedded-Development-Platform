@@ -17,7 +17,7 @@ from pathlib import Path
 from mcp.server.mcpserver.exceptions import ToolError
 
 from main_mcp.config import load_config
-from main_mcp.interfaces import read_interfaces
+from main_mcp.channels import all_channels
 from main_mcp.locks import MainClient
 from main_mcp.main_mcp import Claim
 from main_mcp.mcp_status import LOCAL_LLM, describe_seconds, local_llm_missing, missing_parts, run_estimate
@@ -44,7 +44,7 @@ class Monitor:
     _progress: dict[tuple[str, str], tuple[str, float]] = field(default_factory=dict)
     _places: dict[str, str] = field(default_factory=dict)  # of each interface at the last look
     _ids: dict[str, str] = field(default_factory=dict)  # with the USB ID that each one had
-    _dead: dict[str, str] = field(default_factory=dict)  # interfaces that have died, and where they were
+    _dead: dict[str, str] = field(default_factory=dict)  # channels that have died, and where they were
     _mutex: threading.Lock = field(default_factory=threading.Lock)
 
     def _event(self, name: str, text: str) -> None:
@@ -82,10 +82,10 @@ class Monitor:
                 self._event(name, "works again")
             self.problems = problems
 
-    def look_at_interfaces(self) -> list[dict]:
+    def look_at_channels(self) -> list[dict]:
         """Return every UART, JTAG, and USB channel, real and virtual ones, and note which one has died or is back. It opens none of them."""
         try:
-            now = {one.name(): one for one in read_interfaces(load_config().devices)}
+            now = {one.name(): one for one in all_channels(load_config().devices)}
         except (ToolError, OSError):  # a mistake in the settings is a problem of its own
             return []
         with self._mutex:
@@ -168,7 +168,7 @@ def main() -> int:
         events = monitor.take_events()
         try:
             dead = monitor.look_at_processes(client.request("jobs")["sub_mcps"])
-            client.request("monitor", dead=dead, problems=monitor.problems, stalled=monitor.stalled, events=events, interfaces=monitor.look_at_interfaces())
+            client.request("monitor", dead=dead, problems=monitor.problems, stalled=monitor.stalled, events=events, channels=monitor.look_at_channels())
         except ToolError as exc:
             monitor.give_back(events)
             print(exc, file=sys.stderr, flush=True)

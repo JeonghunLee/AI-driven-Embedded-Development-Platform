@@ -48,6 +48,7 @@ from sub_mcp.boards.devices import (
     JOB_LOCK_SECONDS,
     board_job,
     channels_of,
+    channels_of_board,
     check_project,
     connected_uart,
     find_device,
@@ -275,7 +276,7 @@ def get_mcp_status() -> list[McpStatus]:
     also works. "process" tells whether the process of a Sub MCP is alive and how often it was started again; "not started" is normal
     without a job. "jobs" are its single jobs now; run_gdb also shows the Debug MCP as used, or busy with the last board. "events" is what the Monitor MCP has noticed
     in the last 24 hours, such as a cable that was missing for a while; "stalled" in used_by means that a run makes no progress. Each user has the time since its start and, from earlier runs, the time that is
-    left. "interfaces" are the UART and JTAG of a board or an adapter, each with its ID (IF-TA-UART-ESP32), HIL for a real one
+    left. "channels" are the UART and JTAG of a board or an adapter, each with its ID (IF-TA-UART-ESP32) and its "phase": idle, used, missing, or new, HIL for a real one
     and MOCK for a virtual one. The jobs that wait for a device are in the order in which they get it.
     """
     return read_mcp_status()
@@ -726,8 +727,8 @@ def get_pipelines() -> list[Pipeline]:
     good, bad = load_pipelines()
     known = load_config().devices.keys()
     ci_ids, cd_ids, wrong = load_ids()
-    ids = [Pipeline(ci.ci_id, str(ci.directory), None, [name for name, _ in ci.steps], [], None, [], []) for ci in ci_ids.values()]
-    ids += [Pipeline(cd.cd_id, "", cd.board, [], [cd.ci_id, *(name for name, _ in cd.steps)], ci_ids[cd.ci_id].firmware, [], []) for cd in cd_ids.values()]
+    ids = [Pipeline(ci.ci_id, str(ci.directory), None, [name for name, _ in ci.steps], [], None, [], [], channels=[ci.ci_id]) for ci in ci_ids.values()]
+    ids += [Pipeline(cd.cd_id, "", cd.board, [], [cd.ci_id, *(name for name, _ in cd.steps)], ci_ids[cd.ci_id].firmware, [], [], channels=[cd.cd_id, *channels_of_board(cd.board)]) for cd in cd_ids.values()]
     return [
         Pipeline(
             name=name,

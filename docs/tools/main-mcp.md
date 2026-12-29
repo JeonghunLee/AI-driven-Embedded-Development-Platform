@@ -108,21 +108,24 @@ What works today:
 
 !!! abstract "Status `pipeline`"
     When a pipeline starts, **every Sub MCP that it uses gets the status `pipeline`** and names the pipeline, the run, and the step, until the run ends. This includes the adapter that the board is connected through, because it is the same hardware. All others stay `idle`.
-    A **test** is not a pipeline: with `hil`, its board and instruments show `busy`. With `mock`, it uses no device: it is below `Mock tests`, with a simulated interface of its own.
+    A **test** is not a pipeline: with `hil`, its board and instruments show `busy`. With `mock`, it uses no device: it is below `Mock tests`, with a simulated channel of its own.
 
-The first line is the **status** of the Sub MCP. Below it is who uses it, and for a board or an instrument the **channel status**, one line for **each channel**: used, idle, or missing. The first line of all has the number of all channels:
+The first line is the **status** of the Sub MCP. Below it is who uses it, and for a board or an instrument one line for **each channel** with its **phase**: used, idle, or missing. The first line of all has the number of all channels:
 
 ```text
-Interfaces: UART 2 HIL (1 in use), 3 MOCK; JTAG 1 HIL (1 in use); USB 2 HIL
+Channels: CI 5 (1 used); UART 2 HIL (1 used), 3 MOCK; JTAG 1 HIL (1 used); USB 2 HIL; CD 4
 
 Sub MCPs:
+  pipeline  Build MCP
+            - used:    CI-ESP32-001                      for BD-ESP32
+            - idle:    CI-ESP32S3-001                    for BD-ESP32-S3
   pipeline  Target Board MCP BD-ESP32 (same hardware as ft2232)
             job       pipeline/PL-ESP32 in ~/workspace/target_projects/esp32
             RUN_ID    20260115-100000-PL-ESP32
             step      run-001 of 3, test.boot
             time      running for 40 s, usually 1 min 40 s, about 1 min left, all runs about 4 min 20 s
-            - used:    IF-TA-UART-ESP32-0403:6010        HIL   USB 1-1:1.1, 0403:6010, ttyUSB0
-            - used:    IF-TA-JTAG-ESP32-0403:6010        HIL   USB 1-1:1.0, 0403:6010
+            - used:    IF-TA-UART-ESP32-0403:6010-B      HIL   USB 1-1:1.1, 0403:6010, ttyUSB0
+            - used:    IF-TA-JTAG-ESP32-0403:6010-A      HIL   USB 1-1:1.0, 0403:6010
   idle      Target Board MCP BD-ESP32-S3 (same hardware as wifi-sniffer)
             - idle:    IF-TA-UART-ESP32-S3-10c4:ea60     HIL   USB 1-3:1.0, 10c4:ea60, ttyUSB2
   idle      Target Board MCP BD-Sim-1
@@ -132,9 +135,9 @@ Sub MCPs:
   error     Equipment MCP wifi-sniffer (same hardware as BD-ESP32-S3): No device with the USB ID 303a:4001 is connected to the server.
             - missing: IF-EQ-USB-wifi-sniffer-303a:4001  HIL   was at USB 1-4:1.0, 303a:4001, ttyACM0
   pipeline  Equipment MCP ft2232 (same hardware as BD-ESP32)
-            channels  2 in all, 0 free: A IF-TA-JTAG-ESP32, B IF-TA-UART-ESP32
+            capacity  2 in all, 0 free: A IF-TA-JTAG-ESP32, B IF-TA-UART-ESP32
   used      Mock tests
-            channels  12 at the same time, 11 free
+            capacity  12 at the same time, 11 free
             job       test/test in ~/workspace/mcp/pytest, CT-UART-002 mock
             RUN_ID    20260115-100010-CT-UART-002
             - used:    IF-MO-UART-CT-UART-002            MOCK  simulated
@@ -146,8 +149,9 @@ Sub MCPs:
 | **`RUN_ID`** | Which run it is: the name of its folder in `result/`, for `get_job_log` |
 | `step` | The repetition, and the step that runs now |
 | **`time`** | The rest of this run, and of all runs. It is shown only after 5 earlier runs that passed, see [Time Estimates](queue-management.md#time-estimates) |
-| **`- used:`**, `- idle:`, `- missing:` | **Channel status** of one [interface](device-locks.md#interfaces) with its `IF_ID`, `HIL` or `MOCK`, and its place. `- new:` is a port that is not in the settings |
-| **`channels`** | How many there are, and how many are free: of an FTDI chip, and of tests with `mock` |
+| **`- used:`**, `- idle:`, `- missing:` | **Phase** of one [channel](device-locks.md#channels) with its ID, `HIL` or `MOCK`, and its place. `- new:` is a port that is not in the settings |
+| `CI-...`, `CD-...` | Each `CI_ID` is a channel of the Build MCP, and each `CD_ID` one of its board |
+| **`capacity`** | How many channels there are, and how many are free: of an FTDI chip, and of tests with `mock` |
 | `waiting` | Who comes next, with a number |
 | `event` | What has died, and when, see [Monitor MCP](monitor.md#monitor-mcp) |
 

@@ -9,6 +9,7 @@ from types import SimpleNamespace
 
 import pytest
 
+from main_mcp.channels import channels_of_work
 from main_mcp.config import load_local_llm_config, load_pipelines
 from main_mcp.locks import Waiting
 from main_mcp.main_mcp import Claim
@@ -257,6 +258,20 @@ def test_mock_tests_have_interfaces_of_their_own():
     claims = [Claim(f"test/test in /p, {name} mock", "c", number, None, "test", "no board", "2026-01-15T10:00:00+00:00", "") for number, name in enumerate(("CT-UART-*", "CT-SPI-001", "DV-ERC-001"))]
     claims.append(Claim("test/test in /p, CT-UART-002 hil", "c", 9, None, "test", "BD-A", "2026-01-15T10:00:00+00:00", ""))
     entry = read_mocks(claims, {claim.resource: RunTime(3, None, None, None) for claim in claims})
-    assert [one.id for one in entry.interfaces] == ["IF-MO-UART-CT-UART", "IF-MO-SPI-CT-SPI-001"] and {one.status for one in entry.interfaces} == {"busy"}
-    assert len(entry.used_by) == 3 and entry.status == ("used" if (os.cpu_count() or 1) > 3 else "busy") and entry.channels.startswith(f"{os.cpu_count()} at the same time")
+    assert [one.id for one in entry.channels] == ["IF-MO-UART-CT-UART", "IF-MO-SPI-CT-SPI-001"] and {one.phase for one in entry.channels} == {"used"}
+    assert len(entry.used_by) == 3 and entry.status == ("used" if (os.cpu_count() or 1) > 3 else "busy") and entry.capacity.startswith(f"{os.cpu_count()} at the same time")
     assert read_mocks([], {}).status == "idle"
+
+
+def test_each_ci_id_and_cd_id_is_a_channel(monkeypatch):
+    cd = SimpleNamespace(board="BD-A", ci_id="CI-A-001")
+    monkeypatch.setattr("main_mcp.config.load_ids", lambda: ({"CI-A-001": None, "CI-B-001": None}, {"CD-A-001": cd}, {}))
+    monkeypatch.setattr("pipeline_runner.result_folders.board_of_build", lambda ci_id: f"BD-{ci_id[3]}")
+
+    def phases(resource, progress=""):
+        builds, deploys = channels_of_work([Claim(resource, "c", 1, None, "x", "BD-A", "2026-01-15T10:00:00+00:00", "", progress=progress)])
+        return [(one.id, one.phase, one.device) for one in (*builds, *deploys)]
+
+    assert phases("pipeline/PL-A in /p", "run-001, build.CI-A-001.build") == [("CI-A-001", "used", "BD-A"), ("CI-B-001", "idle", "BD-B"), ("CD-A-001", "idle", "BD-A")]
+    assert [phase for _, phase, _ in phases("CI/CI-B-001 in /p")] == ["idle", "used", "idle"]
+    assert [phase for _, phase, _ in phases("pipeline/PL-A in /p", "run-001, deploy.CD-A-001.flash")] == ["idle", "idle", "used"]

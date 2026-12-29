@@ -1,4 +1,4 @@
-"""The interfaces of the server, each with an ID: how many UARTs and JTAGs are there, real (HIL) or virtual (MOCK), and who uses one?
+"""The channels of the server, each with an ID: how many UARTs and JTAGs are there, real (HIL) or virtual (MOCK), and who uses one?
 
 They come from the settings and from each channel of the USB, so nobody writes them down. A test with "mock" makes its own while it runs.
 """
@@ -19,27 +19,28 @@ from sub_mcp.equipment.usb import UsbChannel, read_channels
 
 HIL, MOCK, MISSING = "HIL", "MOCK", "missing"
 BOARD, EQUIPMENT = "Target Board", "Equipment"  # the MCP that it belongs to
+BUILDS = "Build"
 NETWORK = "network "
 NOT_IN_SETTINGS = "not in the settings"
 SIMULATED = ("UART", "USB", "JTAG", "SPI", "I2C", "MDIO", "GPIO", "FIFO", "NETWORK", "FTDI", "DIGILENT", "SALEAE")  # what a test with "mock" pretends to have
 
 
 @dataclass
-class Interface:
-    id: str  # IF-<TA: target board, EQ: equipment, or MO: mock>-<kind>-<board without BD-, or instrument with its channel>-<USB ID>, such as IF-TA-UART-ESP32-0403:6010
+class Channel:
+    id: str  # IF-<TA: target board, EQ: equipment, or MO: mock>-<kind>-<board without BD-, or instrument>-<USB ID>-<channel of its chip>, such as IF-TA-UART-ESP32-0403:6010-B; or a CI_ID or CD_ID
     kind: str  # UART, JTAG, or MAC (network) of a board; also SPI, I2C, or FIFO of an FTDI chip that is an instrument, and FTDI for a channel that can do several
     mode: str  # HIL: a real one, MOCK: that of a virtual board
     owner: str  # BOARD: the UART or JTAG of a board; EQUIPMENT: a channel that tests or measures; "" if it is not in the settings
     device: str  # it is reserved with this board or instrument
     place: str  # its channel on the USB, such as "USB 1-3:1.0, 10c4:ea60, ttyUSB2"
-    status: str = "idle"  # that of its device: "idle", "pipeline", "busy", or "missing"
+    phase: str = "idle"  # its state: "idle", "used", "missing", or "new" if it is not in the settings
     used_by: list[str] = field(default_factory=list)
     usb_id: str = ""  # the end of the ID, for a network its name in ifconfig, such as "eth0"; Linux does not know it any more when the cable is gone
     last_place: str = ""  # where it was, if it has died
 
     def name(self) -> str:
         """Return the ID without the USB ID. It is always the same, also while the cable is gone."""
-        return self.id.removesuffix(f"-{self.usb_id}") if self.usb_id else self.id
+        return self.id.replace(f"-{self.usb_id}", "", 1) if self.usb_id else self.id
 
 
 @functools.lru_cache
@@ -64,16 +65,21 @@ def network_of(ssh: str) -> str:
     return f"{NETWORK}{found[1]}" if found else ""
 
 
-def read_interfaces(devices: dict[str, DeviceEntry]) -> list[Interface]:
+def all_channels(devices: dict[str, DeviceEntry]) -> list[Channel]:
     """Return those of the settings, and then every serial port of the USB that is not in the settings."""
     found, probes, seen, channels = [], set(), set(), read_channels()
 
-    def add(kind: str, mode: str, device: str, place: object, channel: str = "") -> None:
-        name = "-".join(filter(None, (device.removeprefix("BD-"), channel)))
+    def add(kind: str, mode: str, device: str, place: object, letter: str = "") -> None:
+        """letter is the one of the settings. For a board it comes from the USB, because the settings name only its port."""
         short, owner = ("TA", BOARD) if is_board(devices[device]) else ("EQ", EQUIPMENT)
-        short = "MO" if mode == MOCK else short
-        usb_id = place.id if isinstance(place, UsbChannel) else place.removeprefix(NETWORK) if isinstance(place, str) and place.startswith(NETWORK) else ""
-        found.append(Interface("-".join(filter(None, ("IF", short, kind, name, usb_id))), kind, mode, owner, device, str(place or ""), "idle" if place else MISSING, usb_id=usb_id))
+        usb_id, end = "", letter
+        if isinstance(place, UsbChannel):
+            several = sum(one.device == place.device for one in channels) > 1 and place.id.startswith("0403:")
+            usb_id = place.id if letter or not several else f"{place.id}-{'ABCD'[place.number]}"
+        elif isinstance(place, str) and place.startswith(NETWORK):
+            usb_id = place.removeprefix(NETWORK)
+        name = "-".join(filter(None, ("IF", "MO" if mode == MOCK else short, kind, device.removeprefix("BD-"), usb_id, end)))
+        found.append(Channel(name, kind, mode, owner, device, str(place or ""), "idle" if place else MISSING, usb_id=usb_id))
         seen.add(place)
 
     def channel_of(entry: DeviceEntry, letter: str) -> UsbChannel | None:
@@ -110,37 +116,53 @@ def read_interfaces(devices: dict[str, DeviceEntry]) -> list[Interface]:
             add("USB", HIL, name, None)
     for channel in channels:
         if channel.port and channel not in seen:
-            found.append(Interface(f"IF-NEW-UART-{channel.port}-{channel.id}", "UART", HIL, "", NOT_IN_SETTINGS, str(channel), usb_id=channel.id))
+            found.append(Channel(f"IF-NEW-UART-{channel.port}-{channel.id}", "UART", HIL, "", NOT_IN_SETTINGS, str(channel), phase="new", usb_id=channel.id))
     return found
 
 
-def interface_of_mock(test_id: str) -> list[Interface]:
-    """Return the simulated interface of a test that runs with "mock". Each test has its own, so it can be in use only once."""
+def channel_of_mock(test_id: str) -> list[Channel]:
+    """Return the simulated channel of a test that runs with "mock". Each test has its own, so it can be in use only once."""
     kind = test_id.split("-")[1] if test_id.count("-") > 1 else ""
-    return [Interface(f"IF-MO-{kind}-{test_id.removesuffix('-*')}", kind, MOCK, EQUIPMENT, test_id, "simulated", "busy")] if kind in SIMULATED else []
+    return [Channel(f"IF-MO-{kind}-{test_id.removesuffix('-*')}", kind, MOCK, EQUIPMENT, test_id, "simulated", "used")] if kind in SIMULATED else []
 
 
-def describe_channels(entry: DeviceEntry, interfaces: list[Interface]) -> str:
-    """Return how many channels an FTDI chip has, how many are free, and what the others are. Other adapters have one, which is its interface."""
+def channels_of_work(claims: list) -> tuple[list[Channel], list[Channel]]:
+    """Return each CI_ID with the target board that it builds for, and each CD_ID with its board. The name of the channel is the ID itself."""
+    from main_mcp.config import load_ids
+    from pipeline_runner.result_folders import board_of_build
+
+    ci_ids, cd_ids, _ = load_ids()
+    names = [claim.resource.split()[0].partition("/")[2] for claim in claims if claim.resource.startswith(("CI/", "CD/"))]
+    steps = [claim.progress for claim in claims]
+
+    def phase(name: str) -> str:
+        return "used" if name in names or any(f".{name}." in step for step in steps) else "idle"
+
+    builds = [Channel(name, "CI", "", BUILDS, board_of_build(name), f"for {board_of_build(name)}", phase(name)) for name in ci_ids]
+    return builds, [Channel(name, "CD", "", BOARD, cd.board, f"brings {cd.ci_id}", phase(name)) for name, cd in cd_ids.items()]
+
+
+def describe_capacity(entry: DeviceEntry, known: list[Channel]) -> str:
+    """Return how many channels an FTDI chip has, how many are free, and what the others are. Other adapters have one, which is itself."""
     places = usb_places(entry) if entry.channels else []
     channels = [one for one in read_channels() if f"usb/{one.device}" in places]
-    uses = {place.place: place.name() for place in interfaces if place.place}
+    uses = {place.place: place.name() for place in known if place.place}
     names = [(letter, uses.get(str(one), "free")) for letter, one in zip("ABCD", sorted(channels, key=lambda one: one.number))]
     return f"{len(names)} in all, {sum(use == 'free' for _, use in names)} free: " + ", ".join(f"{letter} {use}" for letter, use in names) if names else ""
 
 
 def device_of(name: str, devices: dict[str, DeviceEntry]) -> str:
     """Return the board or instrument of an IF_ID. It is reserved as a whole: JTAG stops the processor, so the UART would be silent."""
-    known = [one for one in read_interfaces(devices) if one.device != NOT_IN_SETTINGS]
+    known = [one for one in all_channels(devices) if one.device != NOT_IN_SETTINGS]
     for one in known:
         if name in (one.id, one.name()):  # the USB ID can be left out
             return one.device
-    raise ToolError(f"There is no interface {name!r}. There are: {', '.join(one.id for one in known)}")
+    raise ToolError(f"There is no channel {name!r}. There are: {', '.join(one.id for one in known)}")
 
 
-def count_interfaces(interfaces: list[Interface]) -> str:
-    """Return for example "UART 3 HIL (1 in use), 1 MOCK; JTAG 1 HIL"."""
-    number = Counter((entry.kind, entry.mode) for entry in interfaces)
-    used = Counter((entry.kind, entry.mode) for entry in interfaces if entry.status in ("pipeline", "busy"))
-    kinds = dict.fromkeys(entry.kind for entry in interfaces)
-    return "; ".join(f"{kind} " + ", ".join(f"{number[kind, mode]} {mode}" + (f" ({used[kind, mode]} in use)" if used[kind, mode] else "") for mode in (HIL, MOCK) if number[kind, mode]) for kind in kinds)
+def count_channels(known: list[Channel]) -> str:
+    """Return for example "UART 3 HIL (1 used), 1 MOCK; JTAG 1 HIL"."""
+    number = Counter((entry.kind, entry.mode) for entry in known)
+    used = Counter((entry.kind, entry.mode) for entry in known if entry.phase == "used")
+    kinds = dict.fromkeys(entry.kind for entry in known)
+    return "; ".join(f"{kind} " + ", ".join(f"{number[kind, mode]} {mode}".rstrip() + (f" ({used[kind, mode]} used)" if used[kind, mode] else "") for mode in (HIL, MOCK, "") if number[kind, mode]) for kind in kinds)

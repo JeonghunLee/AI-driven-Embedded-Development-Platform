@@ -30,9 +30,10 @@ from main_mcp.process_name import program, show_command
 from pipeline_runner import publish_cli
 from pipeline_runner.db_branch import PLACE
 from pipeline_runner.pipeline import PipelineReport, StepReport
+from pipeline_runner.result_folders import board_of_build
 from pipeline_runner.reports import send_reports
 from pipeline_runner.results import ResultFolder, build_rows, describe_statistics, describe_time, describe_total, measure
-from sub_mcp.boards.devices import board_label, channels_of, pipeline_runs, uses_hardware
+from sub_mcp.boards.devices import board_label, channels_of, channels_of_board, pipeline_runs, uses_hardware
 from sub_mcp.cli.cli_mcp import CommandJob, MadeRoom, describe_busy
 from sub_mcp.build.build_state import SameBuild
 
@@ -320,9 +321,9 @@ def main() -> int:
             print(describe_pipeline(config))
         ci_ids, cd_ids, wrong = load_ids()
         for ci in ci_ids.values():
-            print(f"{ci.ci_id}: {ci.description}, in {ci.directory}")
+            print(f"{ci.ci_id}: {ci.description}, in {ci.directory}\n  channels: {ci.ci_id}, for {board_of_build(ci.ci_id)}")
         for cd in cd_ids.values():
-            print(f"{cd.cd_id}: {cd.description}, {cd.ci_id} onto {cd.board}")
+            print(f"{cd.cd_id}: {cd.description}, {cd.ci_id} onto {cd.board}\n  channels: {', '.join([cd.cd_id, *channels_of_board(cd.board)])}")
         for reason in (bad | wrong).values():
             print(f"Not usable: {reason}", file=sys.stderr)
         return PASSED

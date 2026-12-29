@@ -319,17 +319,17 @@ def main_client() -> MainClient:
 
 
 def hardware_of(name: str) -> list[str]:
-    """Return everything that is used together with a device: the instruments in its settings, where it is on the USB, and its interfaces (IF_ID).
+    """Return everything that is used together with a device: the instruments in its settings, where it is on the USB, and its channels (IF_ID).
 
     So the Main MCP also knows two names as the same hardware when the settings do not say it.
     """
-    from main_mcp.interfaces import read_interfaces  # only for a device
+    from main_mcp.channels import all_channels  # only for a device
     from sub_mcp.equipment import port_users
 
     if not (device := load_config().devices.get(name)):
         return []
-    interfaces = [one.id for one in read_interfaces(load_config().devices) if one.device == name]
-    return [*device.equipments, *port_users.usb_places(device), *interfaces]
+    channels = [one.id for one in all_channels(load_config().devices) if one.device == name]
+    return [*device.equipments, *port_users.usb_places(device), *channels]
 
 
 def unregistered_user(name: str) -> str:

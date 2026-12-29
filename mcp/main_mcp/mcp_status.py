@@ -22,7 +22,7 @@ from pipeline_runner.results import TimeEstimate, estimate_end
 from sub_mcp.boards.qemu import find_qemu
 from sub_mcp.debug.esp32 import find_tool
 from sub_mcp.debug.openocd import openocd_command
-from main_mcp.interfaces import MISSING, MOCK, NOT_IN_SETTINGS, Interface, describe_channels, interface_of_mock, read_interfaces
+from main_mcp.channels import MISSING, MOCK, NOT_IN_SETTINGS, Channel, channels_of_work, describe_capacity, channel_of_mock, all_channels
 from sub_mcp.equipment.port_users import describe_usb
 from sub_mcp.equipment.usb import adapter_of, digilent_error, read_channels, usb_error
 from sub_mcp.local_llm.local_llm import list_models, loaded_models
@@ -58,8 +58,8 @@ class McpStatus:
     process: str = NOT_STARTED  # is it alive: "running for 3 min", also how often it was started again, or "no sign of life for 8 s"
     jobs: list[str] = field(default_factory=list)  # the single jobs that it does now, such as "gdb, running for 3 s"
     usb: list[str] = field(default_factory=list)  # where it is on the USB, such as "1-3, 10c4:ea60, ttyUSB2"
-    interfaces: list[Interface] = field(default_factory=list)  # its UART and JTAG, each with its ID; HIL is real, MOCK is virtual
-    channels: str = ""  # how many there are at most, and how many are free: of an FTDI chip, and for tests with "mock"
+    channels: list[Channel] = field(default_factory=list)  # its UART and JTAG, each with its ID; HIL is real, MOCK is virtual
+    capacity: str = ""  # how many there are at most, and how many are free: of an FTDI chip, and for tests with "mock"
     containers: str = ""  # only of the Docker MCP: how many run now, for builds and for others
     events: list[str] = field(default_factory=list)  # what the Monitor MCP has noticed in the last 24 hours, the latest one last
 
@@ -191,8 +191,8 @@ def read_mocks(claims: list[Claim], times: dict[str, RunTime]) -> McpStatus:
     places = os.cpu_count() or 1
     used_by = [f"{claim.resource}{describe_run(claim)}, {times[claim.resource].describe()}" for claim in jobs]
     entry = McpStatus(MOCKS, "idle" if not jobs else "used" if len(jobs) < places else "busy", used_by)
-    entry.channels = f"{places} at the same time, {max(0, places - len(jobs))} free"
-    entry.interfaces = [one for claim in jobs for one in interface_of_mock(claim.resource.split()[-2])]
+    entry.capacity = f"{places} at the same time, {max(0, places - len(jobs))} free"
+    entry.channels = [one for claim in jobs for one in channel_of_mock(claim.resource.split()[-2])]
     return entry
 
 
@@ -409,16 +409,20 @@ def read_mcp_status() -> list[McpStatus]:
         error = errors.get(mcp, "")
         status = in_use(mcp, jobs or len(holders)) if holders else "error" if error else "idle"
         result.append(_with_process(McpStatus(mcp, status, holders, error, shared.get(devices.get(mcp), []), line), states.get(mcp, [])))
-    reported = monitor.get("interfaces") if monitor["state"] == "running" else None  # every second; without the Monitor MCP, look now
-    interfaces = [Interface(**one) for one in reported] if reported else read_interfaces(entries)
+    reported = monitor.get("channels") if monitor["state"] == "running" else None  # every second; without the Monitor MCP, look now
+    channels = [Channel(**one) for one in reported] if reported else all_channels(entries)
     for entry in result:
         if entry.name in devices:
             entry.usb = describe_usb(entries[devices[entry.name]])
-            entry.channels = describe_channels(entries[devices[entry.name]], interfaces)
-            entry.interfaces = [one for one in interfaces if one.device == devices[entry.name]]
-            for one in entry.interfaces:
-                dead = one.status == MISSING or (one.mode == MOCK and entry.error)  # such as a virtual board without its QEMU
-                one.status, one.used_by = MISSING if dead else "idle" if entry.status == "error" else entry.status, entry.used_by
+            entry.capacity = describe_capacity(entries[devices[entry.name]], channels)
+            entry.channels = [one for one in channels if one.device == devices[entry.name]]
+            for one in entry.channels:
+                dead = one.phase == MISSING or (one.mode == MOCK and entry.error)  # such as a virtual board without its QEMU
+                one.phase, one.used_by = MISSING if dead else "used" if entry.used_by else "idle", entry.used_by
+    builds, deploys = channels_of_work(claims)
+    result[0].channels = builds  # the Build MCP
+    for entry in result:
+        entry.channels = [*entry.channels, *(one for one in deploys if one.device == devices.get(entry.name))]
     result.append(read_mocks(claims, times))
     result += read_projects(claims, waiting, times)
     result += read_docker(claims, times, answer)
@@ -429,8 +433,8 @@ def read_mcp_status() -> list[McpStatus]:
         error = _local_llm_error()
         result.append(_with_process(McpStatus(LOCAL_LLM, "busy" if jobs else "error" if error else "idle", users, error), states.get(LOCAL_LLM, [])))
     if monitor["state"] != "not started":
-        unknown = [one for one in interfaces if one.device == NOT_IN_SETTINGS]  # they belong to no other Sub MCP
-        result.append(_with_process(McpStatus(MONITOR, "idle", [], interfaces=unknown), [monitor]))
+        unknown = [one for one in channels if one.device == NOT_IN_SETTINGS]  # they belong to no other Sub MCP
+        result.append(_with_process(McpStatus(MONITOR, "idle", [], channels=unknown), [monitor]))
     names = {"local_llm": LOCAL_LLM, "area build": BUILD, "area profiling": PROFILING}
     names |= {f"device {name}": device_mcp(name, entry) for name, entry in entries.items()}
     for event in monitor["events"]:
