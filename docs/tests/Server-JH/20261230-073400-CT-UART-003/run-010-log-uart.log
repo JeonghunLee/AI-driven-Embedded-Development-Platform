@@ -1,0 +1,9 @@
+
+--- CT-UART-003 had the serial port, seconds since its start ---
+    0.100 s  RX  tick 301
+    1.101 s  RX  tick 302
+    2.101 s  RX  tick 303
+    3.101 s  RX  tick 304
+    4.101 s  RX  tick 305
+    5.100 s  RX  tick 306
+--- end of the tests ---
