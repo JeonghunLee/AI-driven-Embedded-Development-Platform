@@ -316,7 +316,7 @@ Do these steps once, in this order:
 ```bash
 cd ~/workspace/mcp/pytest
 lnxdev-pytest --test-id CT-FIFO-001                                        # without hardware
-lnxdev-cli use ft2232 lnxdev-pytest --test-id CT-FIFO-001 --fixture-mode hil   # with the FPGA
+lnxdev-cli run CT-FIFO-001 -m hil                                          # with the FPGA; asks you first
 ```
 
 An AI agent uses `run_test("CT-FIFO-001")`, and asks you before `hil`. In a test of your own, the argument `fifo` is the connection, the same for `mock` and `hil`:

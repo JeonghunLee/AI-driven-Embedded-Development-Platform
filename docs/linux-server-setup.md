@@ -1,11 +1,11 @@
-# Setup Linux Server
+# Linux Server Setup
 
 <br/>
 
-!!! abstract "Setup Linux Server"
-    Install the MCP server on the Linux development server, then the programs of the tests, and register the server with **Claude Code** or **Codex**.
-    [Setup Tasks](#setup-tasks) · [Check](#check-the-installation) · [Install Tools](install-tools.md) · [Connect an Agent](#connect-an-agent) · [SSH Keys](ssh-keys.md)
-    Next: [Setup GitHub](setup-github.md) · [Check Workspace](check-workspace.md)
+!!! abstract "Linux Server Setup"
+    Install the MCP server on the Linux development server, and log in to it with a key.
+    [Setup Tasks](#setup-tasks) · [PC to Server](#pc-to-server) · [Check](#check-the-installation) · [Install](#install-from-the-repository)
+    Next: [Tool Installation](tool-installation.md)
 
 ```mermaid
 flowchart LR
@@ -30,11 +30,11 @@ flowchart LR
 !!! info "What comes after this page"
     | Order | Page | Needed |
     |---|---|---|
-    | 1 | **Setup Linux Server**: the server, its workspace, and the AI agent | Always |
-    | 2 | [Install Tools](install-tools.md): the programs of the tests | If one is missing |
-    | 3 | [SSH Keys](ssh-keys.md): how the login works, and pushing from the server | Optional |
-    | 4 | [Setup GitHub](setup-github.md): tests from issues, and results on this site | Optional |
-    | 5 | [Check Workspace](check-workspace.md): check everything, then connect your boards | Always |
+    | 1 | **Linux Server Setup**: the server, its workspace, and the login with a key | Always |
+    | 2 | [Tool Installation](tool-installation.md): the programs of the tests | If one is missing |
+    | 3 | [AI Agent Setup](ai-agent-setup.md): install Claude Code or Codex, and connect it | Always |
+    | 4 | [GitHub and Docker Setup](github-docker-setup.md): tests from issues, results on a site, and builds in Docker | Optional |
+    | 5 | [Environment Verification](environment-verification.md): check everything, then connect your boards | Always |
 
 ## Setup Tasks
 
@@ -69,8 +69,8 @@ Run them in the VS Code window **on your PC**, in this order:
 | Order | Task | What it does | It asks for |
 |---|---|---|---|
 | **1** | `Setup-1: Copy SSH Key` | Lets your PC log in to the server without a password | The server, and its password once |
-| **2** | **`Setup-2: Install on Server`** | Installs the server and the [workspace](check-workspace.md), and starts the Main MCP. Then it **installs the missing tools** | The server, [which tools](install-tools.md#a-way-of-its-own), and the password of the server for packages |
-| **3** | No task: [connect an agent](#connect-an-agent) in a terminal | Registers `lnxdev` with Claude Code or Codex | - |
+| **2** | **`Setup-2: Install on Server`** | Installs the server and the [workspace](environment-verification.md), and starts the Main MCP. Then it **installs the missing tools** | The server, [which tools](tool-installation.md#a-way-of-its-own), and the password of the server for packages |
+| **3** | No task: [connect an agent](ai-agent-setup.md#connect-an-agent) in a terminal | Registers `lnxdev` with Claude Code or Codex | - |
 
 **What to type as the server:**
 
@@ -83,13 +83,13 @@ Run them in the VS Code window **on your PC**, in this order:
 If `Setup-1` does not ask for a password, your key is already on the server.
 
 !!! info "The server is a Linux server"
-    The installation goes only through SSH, to a Linux computer with Ubuntu. For a trial without one, Ubuntu in WSL also works if it has an [SSH server](#connect-an-agent), and is installed in the same way. WSL has limits that a real server does not have, for example with USB: **read the [limits of WSL](why-linux.md#limits-of-wsl) first**.
+    The installation goes only through SSH, to a Linux computer with Ubuntu. For a trial without one, Ubuntu in WSL also works if it has an [SSH server](#ssh-server), and is installed in the same way. WSL has limits that a real server does not have, for example with USB: **read the [limits of WSL](why-linux.md#limits-of-wsl) first**.
 
 Three more Setup Tasks are only for special cases:
 
 | Task | Only if | Run it in |
 |---|---|---|
-| `Setup: GitHub SSH Key` | The local LLM commits and pushes, see [Server to GitHub](ssh-keys.md#server-to-github) | Window on the server |
+| `Setup: GitHub SSH Key` | The local LLM commits and pushes, see [Server to GitHub](workspace-structure.md#server-to-github) | Window on the server |
 | `Setup: Attach USB to WSL` | The server is WSL on this PC. After each restart it gives [your USB devices](why-linux.md#commands-that-only-wsl-needs) to WSL | Window on your PC, Windows |
 | `Setup: Install venv on this` | You change the source of this server. It creates `.venv` and runs the tests; it does **not** install the server. On Windows it only creates `.venv`, for the documents | Linux, WSL, or Windows |
 
@@ -114,7 +114,42 @@ Then `ssh dev-server` is the same as `ssh your-account@192.0.2.10`.
 | **One place to change** | If the server gets another address, change only `HostName`. VS Code, Claude Code, and Codex stay as they are |
 | **Nothing private in a repository** | A file such as `.codex/config.toml` then has neither the address nor the account |
 
-`Setup-1` and `Setup-2` also work without it, with `user@IP`. [Connect an Agent](#connect-an-agent) uses the name. On another PC, write it into the `~/.ssh/config` there as well.
+`Setup-1` and `Setup-2` also work without it, with `user@IP`. [Connect an Agent](ai-agent-setup.md#connect-an-agent) uses the name. On another PC, write it into the `~/.ssh/config` there as well.
+
+## PC to Server
+
+<br/>
+
+The AI agent and VS Code then log in with a key, without a password. They need this, because an agent cannot answer a password prompt. Run the task `Setup-1: Copy SSH Key` on your PC, or:
+
+=== "Linux"
+
+    ```bash
+    bash scripts/copy_ssh_key.sh dev-server
+    ```
+
+=== "Windows"
+
+    ```powershell
+    powershell -ExecutionPolicy Bypass -File scripts/copy_ssh_key.ps1 dev-server
+    ```
+
+### SSH Server
+
+It must run on the server before the installation.
+
+!!! warning "The server needs an SSH server"
+    `sudo apt install openssh-server` installs it, and it listens on **every network** of the server at once. If only your own PC may connect, for example with WSL and `networkingMode=mirrored`, write this file **before** the installation:
+
+    ```text
+    # /etc/ssh/sshd_config.d/10-lnxdev.conf
+    ListenAddress 127.0.0.1
+    PasswordAuthentication no
+    KbdInteractiveAuthentication no
+    PermitRootLogin no
+    ```
+
+    Without a password login, `Setup-1: Copy SSH Key` cannot copy the first key. Then add your public key to `~/.ssh/authorized_keys` on the server yourself. For a server on another computer, leave out `ListenAddress`, and copy the key before you switch off the password.
 
 ## Check the Installation
 
@@ -139,10 +174,10 @@ Then open a second VS Code window **on the server**, with **Remote-SSH: Connect 
 | `openocd-esp32`, `esptool`, or `qemu-system-xtensa` is not installed | ESP-IDF brings them, and it is optional | `Setup-2: Install Missing Tools`, or `lnxdev-cli install esp-idf` |
 | `Python 3.11 or later with venv is required` | It is missing on the server | `sudo apt install python3 python3-venv` on the server |
 | `FAILED, the reason is above the list` | A tool could not be installed; the others are | Read the message of its command above the list, then run `Setup-2: Install Missing Tools` again, and choose only this one |
-| A permission is missing, such as for `get_kernel_log`, `perf`, or `tcpdump` | Ubuntu allows it only for administrators | Choose its number in `Setup-2: Install Missing Tools`, see [Permissions](install-tools.md#permissions) |
+| A permission is missing, such as for `get_kernel_log`, `perf`, or `tcpdump` | Ubuntu allows it only for administrators | Choose its number in `Setup-2: Install Missing Tools`, see [Permissions](tool-installation.md#permissions) |
 | The Main MCP does not run | The service has stopped | `Main MCP: Log` shows why, then `Main MCP: Restart` |
 | `error` for a board or an instrument | The cable or a program is missing; the reason is in the same line | Connect or install it, then `CLI: Status` again |
-| `lnxdev` is missing or not connected | The agent is not registered, or uses an old path | [Connect an Agent](#connect-an-agent) again, and start a new conversation |
+| `lnxdev` is missing or not connected | The agent is not registered, or uses an old path | [Connect an Agent](ai-agent-setup.md#connect-an-agent) again, and start a new conversation |
 
 **What needs what:** a new installation has only the virtual board `BD-Sim-1`.
 
@@ -150,12 +185,13 @@ Then open a second VS Code window **on the server**, with **Remote-SSH: Connect 
 |---|---|
 | `PL-hello`, and tests with `mock` | Nothing more |
 | A real ESP32 | ESP-IDF, and the board in `devices.toml` |
+| Builds in Docker | Docker, see [Docker Images](github-docker-setup.md#docker-images) |
 | An instrument, such as the Analog Discovery 2 | Its programs, and its file `pytest.test_equipments.<name>.toml` |
-| **Tests from GitHub issues** | The GitHub MCP, a [token](setup-github.md#token), and `[issues]` in `server.toml`, see [Setup GitHub](setup-github.md) |
-| Results on the public site | `[db_branch]` in `server.toml`, see [Result Site](setup-github.md#result-site) |
+| **Tests from GitHub issues** | The GitHub MCP, a [token](github-docker-setup.md#github-token), and `[issues]` in `server.toml`, see [GitHub and Docker Setup](github-docker-setup.md) |
+| Results on the public site | `[db_branch]` in `server.toml`, see [Result Site](github-docker-setup.md#result-site) |
 
 !!! tip "More checks"
-    The folders, the settings, and what to ask the agent are in [Check Workspace](check-workspace.md).
+    The folders, the settings, and what to ask the agent are in [Environment Verification](environment-verification.md).
 
 !!! info "Blog, in Korean: Services with systemd"
     | Post | Topic |
@@ -170,7 +206,7 @@ Then open a second VS Code window **on the server**, with **Remote-SSH: Connect 
 
 <br/>
 
-The same installation in a terminal, without VS Code. You clone this repository to your PC, and it installs the server from there. The server gets the programs and the [workspace](check-workspace.md), but no source.
+The same installation in a terminal, without VS Code. You clone this repository to your PC, and it installs the server from there. The server gets the programs and the [workspace](environment-verification.md), but no source.
 
 !!! warning "Requirements"
     | Computer | Needs |
@@ -185,9 +221,9 @@ The same installation in a terminal, without VS Code. You clone this repository 
     cd AI-driven-Embedded-Development-Platform
     ```
 
-2. Let your PC log in to the server without a password, see [PC to Server](ssh-keys.md#pc-to-server).
+2. Let your PC log in to the server without a password, see [PC to Server](#pc-to-server).
 
-3. Install on the server. [`dev-server`](#the-name-dev-server) is its name in `~/.ssh/config`; `user@IP` also works. In a terminal, it then asks which [missing tools](install-tools.md) to install.
+3. Install on the server. [`dev-server`](#the-name-dev-server) is its name in `~/.ssh/config`; `user@IP` also works. In a terminal, it then asks which [missing tools](tool-installation.md) to install.
 
     === "SSH"
 
@@ -207,7 +243,7 @@ The same installation in a terminal, without VS Code. You clone this repository 
 |---|---|
 | Installs the server | In `~/.local/share/lnxdev-mcp`, with its commands in `~/.local/bin` |
 | Creates the workspace | With the example firmware `hello` and `esp32` in `target_projects/`, and the files of `mcp/` in this repository. An update replaces only files that nobody has changed on the server |
-| Writes `.vscode/` of the workspace | Four files: the [tasks](vs-code-tasks.md#server-tasks), the [Testing view](vs-code-tasks.md#tests-in-the-testing-view), [Run and Debug](vs-code-tasks.md#run-and-debug), and the [extensions](debug-in-vs-code.md#extensions). A file that you have changed is kept |
+| Writes `.vscode/` of the workspace | Four files: the [tasks](vs-code-tasks.md#server-tasks), the [Testing view](vs-code-tasks.md#tests-in-the-testing-view), [Run and Debug](vs-code-tasks.md#run-and-debug), and the [extensions](vs-code-debugging.md#extensions). A file that you have changed is kept |
 | Creates `devices.toml` and `server.toml` | Only if there is no `devices.toml`; `~/.config/lnxdev-mcp/devices.toml` is a link to it. If you have deleted the workspace, both are made again |
 | **Starts the Main MCP** | As the service `lnxdev-main_mcp` of your account; `systemd` restarts it when it is dead. With `--no-service` it is not started |
 
@@ -233,9 +269,10 @@ Take from the old one what you need:
 
 | What | After the new installation | To get it back |
 |---|---|---|
-| **GitHub token**, `~/.config/lnxdev-mcp/github-token` | **Still there**: it is [outside the workspace](setup-github.md#save-the-token) | Nothing to do |
+| **GitHub token**, `~/.config/lnxdev-mcp/github-token` | **Still there**: it is [outside the workspace](github-docker-setup.md#github-token) | Nothing to do |
 | Packages of Ubuntu, the Digilent programs, and the permissions | Still there | Nothing to do |
-| Cross compilers in `target_tools`, reference boards in `target_reference`, and tools in `mcp/tools` | Missing | Install them again, see [Install Tools](install-tools.md) |
+| Cross compilers in `target_tools`, reference boards in `target_reference`, and tools in `mcp/tools` | Missing | Install them again, see [Tool Installation](tool-installation.md) |
+| Your Dockerfiles in `target_dockers` | Only `esp32`, `arm`, and `host` | Copy those of your own projects |
 | Paths of your cross compilers, `target_tools/<PROJECT>.toml` | Only `hello.toml` and `esp32.toml` | Copy those of your own projects |
 | Boards and instruments in `mcp/configs` | Only the examples | Copy `devices.toml` and `pytest.test_equipments.*.toml` from the old workspace, or take the [saved settings](tests/all-servers.md#saved-settings) |
 | `mcp/configs/server.toml` | Default values | Compare, and take over only what you want |
@@ -247,83 +284,5 @@ Take from the old one what you need:
 !!! note "To develop the server"
     `bash scripts/setup.sh` creates a `.venv` in this repository on Linux or WSL and runs the tests. On Windows, `scripts/setup.ps1` creates it without the tests. The installed server does not need it.
 
-## Connect an Agent
-
-<br/>
-
-Install the agent first, as in [Setup AI Agents](setup-ai-agents.md). [`dev-server`](#the-name-dev-server) is the name of your server in `~/.ssh/config`. An agent connects **only through SSH**, also to a server on the same PC.
-
-=== "Claude Code"
-
-    ```bash
-    claude mcp add lnxdev -- ssh -T dev-server .local/bin/lnxdev-agent_mcp
-    ```
-
-=== "Codex"
-
-    ```bash
-    codex mcp add lnxdev -- ssh -T dev-server .local/bin/lnxdev-agent_mcp
-    ```
-
-!!! warning "Is it registered without SSH?"
-    Look with `claude mcp get lnxdev` or `codex mcp get lnxdev`. The command must be `ssh`. If it is `wsl.exe` or something else, remove it, then add it again as above:
-
-    === "Claude Code"
-
-        ```bash
-        claude mcp remove lnxdev
-        ```
-
-    === "Codex"
-
-        ```bash
-        codex mcp remove lnxdev
-        ```
-
-    What the entry means, and in which files it can be, is in [Setup AI Agents](setup-ai-agents.md#what-the-entry-means).
-
-The [GitHub MCP](tools/github-mcp.md#setup) is a second entry, also through SSH. Agents need it only to read and write issues.
-
-!!! info "Who does what"
-    | Part | Job |
-    |---|---|
-    | `ssh` on your PC | The agent starts it. It connects to the server, and passes input and output on |
-    | `sshd` on the server | The package `openssh-server` of Ubuntu. It checks your key, and starts `lnxdev-agent_mcp` |
-    | `lnxdev-agent_mcp` | Speaks only STDIO, and does not know that SSH is in between |
-
-    Tried with these servers:
-
-    | Server | What worked |
-    |---|---|
-    | Ubuntu in WSL, on the same PC | Login with a key, the installation into a new workspace, and **Claude Code and Codex** through SSH: `PL-hello`, `CT-UART-001`, and `PL-ESP32-Check` with a real ESP32. When both asked for the ESP32 at the same time, one waited until the other was ready |
-    | A **new Ubuntu 24.04 server** in a virtual machine (QEMU), with its own kernel, network, and SSH server | The first key was copied with a password, then the installation, an agent that has run a test three times, and the Main MCP that started by itself after the power was switched off and on |
-
-    A server on a **second real computer** was not tried yet.
-
-!!! tip "The agent says that it has no lnxdev tools"
-    The connection through SSH takes one or two seconds. `claude -p`, which answers once and ends, does not wait for it: the server is still `pending`. Let it wait:
-
-    ```bash
-    MCP_CONNECTION_NONBLOCKING=false claude -p "Show the status of the server with get_mcp_status."
-    ```
-
-    In a normal session, look with `/mcp` whether `lnxdev` is connected. On a very slow server the connection can take longer than `claude -p` waits, even with this setting: the emulated one needed 20 to 35 seconds. Use a normal session there.
-
-!!! warning "The server needs an SSH server"
-    `sudo apt install openssh-server` installs it, and it listens on **every network** of the server at once. If only your own PC may connect, for example with WSL and `networkingMode=mirrored`, write this file **before** the installation:
-
-    ```text
-    # /etc/ssh/sshd_config.d/10-lnxdev.conf
-    ListenAddress 127.0.0.1
-    PasswordAuthentication no
-    KbdInteractiveAuthentication no
-    PermitRootLogin no
-    ```
-
-    Without a password login, `Setup-1: Copy SSH Key` cannot copy the first key. Then add your public key to `~/.ssh/authorized_keys` on the server yourself. For a server on another computer, leave out `ListenAddress`, and copy the key before you switch off the password.
-
-!!! warning "SSH key login"
-    SSH must log in with a key, because STDIO cannot answer a password prompt. Set it up in [PC to Server](ssh-keys.md#pc-to-server).
-
 !!! success "Next"
-    [Install Tools](install-tools.md) if a program of the tests is missing, then [Check Workspace](check-workspace.md).
+    [Tool Installation](tool-installation.md) if a program of the tests is missing. Then [connect an agent](ai-agent-setup.md#connect-an-agent).

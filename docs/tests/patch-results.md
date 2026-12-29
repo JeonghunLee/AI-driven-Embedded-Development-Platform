@@ -113,7 +113,7 @@ flowchart LR
     T["CT_ID or DV_ID <br/> failed"] --> B["BUG_ID <br/> analysis"]
     B --> P["PATCH_ID <br/> fix"]
     P --> V["Same test <br/> passed"]
-    P --> F["Your project <br/> patches/"]
+    P --> F["On the server <br/> target_projects/patch/"]
     V --> S["Patch Results <br/> this page"]
 
     classDef entry fill:#1c7ed633,stroke:#1c7ed6,stroke-width:2px

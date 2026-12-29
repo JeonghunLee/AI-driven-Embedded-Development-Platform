@@ -14,7 +14,6 @@
 |---|---|---|
 | Tests with a real FPGA | **Planned** | A board with an FPGA |
 | [FTDI Extension](../test-framework/test-interfaces.md#ftdi-extension-fifo-cpld-and-fpga): the synchronous FIFO, and an own instrument in the FPGA | **Planned** | The same, an FT2232H of its own, and a server with Linux itself |
-| [Build in Docker](../toolchains.md#build-in-docker): a Dockerfile for each project in `target_dockers/`, and its image on Docker Hub | **Planned** | Docker on the server, and an access token of Docker Hub; first tried with the build of the ESP32 |
 | Test of the [HDMI output](../test-framework/test-interfaces.md#hdmi) of a board | **Planned** | A board with HDMI, and a capture device |
 
 ### ESP32 Development
@@ -77,7 +76,7 @@ Implemented, but not proven with real hardware or a real account yet:
 | What | When it would be needed |
 |---|---|
 | A queue for boards | When many jobs wait for the same board, see [Queue Only If Needed](../tools/queue-management.md#queue-only-if-needed) |
-| JLCPCB | When you have an account for its API, see [Manufacturers](../hardware/order-and-finished-board.md#manufacturers) |
+| JLCPCB | When you have an account for its API, see [Manufacturers](../hardware/pcb-layout-drc.md#manufacturers) |
 
 ## Not Planned
 

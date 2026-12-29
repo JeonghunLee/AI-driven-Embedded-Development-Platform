@@ -83,10 +83,10 @@ Select a kind of result:
 
 | Rule | Correct | Wrong |
 |---|---|---|
-| The menu on the left, the title, and the file have the same name, so that people know the page from its address. If that is not possible, the file has words of the title. Only `index.md` and the `Overview` of a group differ | `- Install Tools: install-tools.md` with `# Install Tools`; `ci.md` for `Continuous Integration (CI)` | `mcp-server.md` for `Setup Linux Server` |
-| After renaming a file, add its old name to `scripts/site_pages.py`, so that old links still work | `"github-setup": "setup-github"` | - |
+| The menu on the left, the title, and the file have the same name, so that people know the page from its address. If that is not possible, the file has words of the title. Only `index.md`, the `Overview` of a group, and the pages of the group **VS Code** differ, which do not repeat its name: `Tasks` for `VS Code Tasks` | `- Tool Installation: tool-installation.md` with `# Tool Installation`; `ci.md` for `Continuous Integration (CI)` | `mcp-server.md` for `Linux Server Setup` |
+| After renaming a file, add its old name to `scripts/site_pages.py`, so that old links still work | `"setup-github": "github-docker-setup"` | - |
 | Never write numbers in headings; the site numbers them | `## Tasks` | `## 1. Tasks` |
-| Link to anchors without a number | `setup-linux-server.md#install` | `setup-linux-server.md#1-install` |
+| Link to anchors without a number | `linux-server-setup.md#install` | `linux-server-setup.md#1-install` |
 | Do not rename a heading that other pages link to without updating those links | `#connect-an-agent`, `#lock-rules` | — |
 | Avoid two identical headings on one page; their anchors collide | `### Install QEMU`, `### Install Python` | `### Install` twice |
 
@@ -99,6 +99,8 @@ grep -rn "page.md#old-anchor" docs README.md AGENTS.md
 ---
 
 ## Admonitions
+
+**Keep a page short, and show what is important:** what the reader must do is open, and a `!!! danger "Important"` marks what must not go wrong. **Why it is so** belongs into a closed box, such as `??? question "Why a token is needed"`, never into a heading of its own.
 
 **Use many boxes** instead of plain paragraphs. Indent the body by 4 spaces. When a box gets long, close it:
 
@@ -136,7 +138,7 @@ grep -rn "page.md#old-anchor" docs README.md AGENTS.md
 Explain a topic or a picture with boxes, in this order:
 
 1. `!!! info "Terms"`: what the words mean.
-2. `!!! question "Why is this important"`, or `!!! warning` if a mistake is dangerous: what goes wrong otherwise.
+2. `??? question "Why is this important"`, closed, or `!!! warning` if a mistake is dangerous: what goes wrong otherwise.
 3. The picture or the steps, with a table of what to do or check. Put a picture into the box that explains it.
 
 Every screen capture needs all of this:
@@ -348,7 +350,7 @@ The reader should scroll little. A table with **more than 10 rows shows only the
 
 | Rule | Example |
 |---|---|
-| Use relative links to `.md` files | `[Setup Linux Server](../setup-linux-server.md)` |
+| Use relative links to `.md` files | `[Linux Server Setup](../linux-server-setup.md)` |
 | Getting Started explains setup; MCP explains use. Link each to the other | `[MCP Overview](tools/overview.md)` |
 | Reuse README content by section instead of copying it | `--8<-- "README.md:transport"` |
 | Keep the `<!-- --8<-- [start:…] -->` and `[end:…]` markers in `README.md` | `architecture`, `transport`, `roles` |

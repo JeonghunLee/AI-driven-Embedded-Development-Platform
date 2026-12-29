@@ -44,7 +44,7 @@ flowchart LR
     | **Register** | A small memory inside the processor or a chip, which controls it or shows its state |
     | **Packet** | One piece of data that is sent over a network or USB |
 
-!!! question "Why is this important"
+??? question "Why is this important"
     | Reason | Example |
     |---|---|
     | **A test only tells that something is wrong** | "No answer from the board" can be the cable, the firmware, or the program on the server |
@@ -67,7 +67,7 @@ flowchart LR
 | **Which packets are sent?** | [tcpdump](#tcpdump) | Network |
 | **Which USB transfers?** | [usbmon](#usbmon) | USB |
 | What is in the packets? | [Wireshark](#wireshark) | File of tcpdump or usbmon |
-| **What does the signal look like?** | [GTKWave](../hardware/waveform-analysis.md) | File of a test |
+| **What does the signal look like?** | [GTKWave](../hardware/signal-waveform-analysis.md) | File of a test |
 | **What has the kernel reported?** | [dmesg](../linux-analysis.md#dmesg) | Kernel of the server or the board |
 | **Which program ran when, and which interrupts came?** | [ftrace](#ftrace) | Kernel |
 | **How long did each program wait for a processor?** | [bpftrace](#bpftrace-ebpf) (eBPF) | Kernel |
@@ -393,7 +393,7 @@ A fixture starts and stops `strace`, `vmstat`, or `tcpdump` around a test, so th
 
 <br/>
 
-`lnxdev-cli config --check` shows what is missing, and `lnxdev-cli config --check --install` installs it, see [Install Tools](../install-tools.md). By hand:
+`lnxdev-cli config --check` shows what is missing, and `lnxdev-cli config --check --install` installs it, see [Tool Installation](../tool-installation.md). By hand:
 
 ```bash
 sudo apt install gdb gdb-multiarch openocd valgrind strace ltrace tcpdump iverilog ngspice gerbv
@@ -421,7 +421,7 @@ sudo setfacl -m "u:$USER:r" /dev/usbmon*       # until the next restart
 !!! danger "Not possible in WSL"
     The kernel of WSL has no `usbmon`, so this command fails there. See [Limits of WSL](../why-linux.md#limits-of-wsl).
 
-A tool that is missing or has no permission makes the step fail, and the log shows the reason.
+A tool that is missing or has no permission makes the step fail, and the report shows the reason.
 
 !!! success "Next"
     Measure the performance with the [Profilers](profilers.md).

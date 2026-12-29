@@ -11,7 +11,7 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).parents[2]
-CONTENT = ("pyproject.toml", "LICENSE", "requirements-pcb.txt", "mcp", "target_projects", "target_tools", "target_reference", "scripts")
+CONTENT = ("pyproject.toml", "LICENSE", "requirements-pcb.txt", "mcp", "target_projects", "target_tools", "target_dockers", "target_reference", "scripts")
 
 
 @pytest.fixture
@@ -47,7 +47,7 @@ def test_install_and_update(install):
     first = run("me@server", "--no-service")
     assert first.returncode == 0, first.stdout + first.stderr
     workspace = home / "workspace"
-    assert {path.name for path in workspace.iterdir()} == {"target_projects", "target_tools", "target_reference", "mcp", "result", ".vscode"}
+    assert {path.name for path in workspace.iterdir()} == {"target_projects", "target_tools", "target_dockers", "target_reference", "mcp", "result", ".vscode"}
     assert {path.name for path in (workspace / "mcp").iterdir()} == {
         "SKILL.md", "configs", "pipeline_runner", "tools", "pytest", "main_mcp", "sub_mcp"
     }
@@ -59,7 +59,7 @@ def test_install_and_update(install):
         "pytest.test_equipments.ftdi.toml", "pytest.test_equipments.power_supply.toml", "pytest.test_equipments.saleae.toml",
         "pytest.test_equipments.wifi_sniffer.toml", "examples",
     }
-    assert all((workspace / name / "SKILL.md").is_file() for name in ("mcp", "mcp/pipeline_runner", "mcp/pytest", "target_projects", "target_reference"))
+    assert all((workspace / name / "SKILL.md").is_file() for name in ("mcp", "mcp/pipeline_runner", "mcp/pytest", "target_projects", "target_dockers", "target_reference"))
     assert (workspace / "mcp/configs/examples/BD-ESP32/devices.toml").is_file() and (workspace / "mcp/pipeline_runner/PL-C-Check/src/ring.c").is_file()
 
     def pipelines():
@@ -72,7 +72,7 @@ def test_install_and_update(install):
     assert "step boot" in pipelines()
     setup = home / ".local/share/lnxdev-mcp/setup"
     assert {path.relative_to(setup).as_posix() for path in setup.rglob("*") if path.is_file()} == {
-        "requirements-pcb.txt", "scripts/setup_esp_idf.sh", "scripts/setup_pcb_tools.sh", "scripts/setup_wifi_sniffer.sh", "scripts/setup_linux_board.py", "scripts/setup_github_ssh.sh", "mcp/pytest/test_tools/boards.py"
+        "requirements-pcb.txt", "scripts/setup_esp_idf.sh", "scripts/setup_docker.sh", "scripts/setup_pcb_tools.sh", "scripts/setup_wifi_sniffer.sh", "scripts/setup_linux_board.py", "scripts/setup_github_ssh.sh", "mcp/pytest/test_tools/boards.py"
     }
     person = {key: value for key, value in os.environ.items() if key != "RUN_DIR"} | {"HOME": str(home)}  # not in a pipeline
     pytest_command = [home / ".local/bin/lnxdev-pytest", "-q", workspace / "mcp/pytest"]
@@ -147,7 +147,7 @@ def test_wrong_target(install):
 
 @pytest.mark.parametrize(("name", "path"), [
     ("use-mcp", "mcp/SKILL.md"), ("make-configs", "mcp/configs/SKILL.md"), ("make-pipeline", "mcp/pipeline_runner/SKILL.md"), ("make-test", "mcp/pytest/SKILL.md"),
-    ("make-project", "target_projects/SKILL.md"), ("make-toolchain", "target_tools/SKILL.md"), ("use-reference", "target_reference/SKILL.md"), ("write-docs", "docs/SKILL.md"),
+    ("make-project", "target_projects/SKILL.md"), ("make-toolchain", "target_tools/SKILL.md"), ("make-docker", "target_dockers/SKILL.md"), ("use-reference", "target_reference/SKILL.md"), ("write-docs", "docs/SKILL.md"),
 ])  # fmt: skip
 def test_agents_find_the_skills(name, path):
     root = Path(__file__).parents[2]

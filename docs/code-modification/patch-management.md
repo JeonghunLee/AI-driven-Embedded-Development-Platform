@@ -1,10 +1,10 @@
-# PATCH Management
+# Patch Management
 
 <br/>
 
-!!! abstract "PATCH Management"
+!!! abstract "Patch Management"
     A `PATCH_ID` is the change of your source that fixes one [`BUG_ID`](bug-management.md). It is created from this bug, as a proposal, and is applied **only after your approval**, unless you have chosen automatic. It stays with your project afterwards.
-    [Code Modification](../code-modification.md) · [Approval & Verification](approval-verification.md) · [Patch Results](../tests/patch-results.md)
+    [Code Modification](../code-modification.md) · [Patch Verification](patch-verification.md) · [Patch Results](../tests/patch-results.md)
 
 ```mermaid
 flowchart LR
@@ -40,7 +40,7 @@ flowchart LR
 |---|---|
 | **proposed** | Waits for your approval |
 | **approved** | May be applied. The history of the patch says when and on which branch this was done |
-| **verified** | The tests of the bug have passed, each at least as often as it ran before, with a [build that has the patch](approval-verification.md#what-the-server-checks) |
+| **verified** | The tests of the bug have passed, each at least as often as it ran before, with a [build that has the patch](patch-verification.md#what-the-server-checks) |
 | **rejected** | Not approved, or it has not helped. It stays, so that nobody tries it again |
 
 ## Tools
@@ -51,7 +51,7 @@ flowchart LR
 |---|---|
 | **`propose_patch`** | Write the proposal: one sentence, and the change as a diff. The source stays as it is |
 | **`apply_patch`** | Apply an approved patch in the project, as the options below say |
-| **`update_patch`** | Record `verified` or `rejected`, see [Approval & Verification](approval-verification.md) |
+| **`update_patch`** | Record `verified` or `rejected`, see [Patch Verification](patch-verification.md) |
 
 In a terminal, [`lnxdev-cli patch`](../specification/cli-commands.md#lnxdev-cli-patch) shows, approves, and rejects patches. In VS Code, these are the tasks `Patch: List` and `Patch: Approve`.
 
@@ -82,7 +82,7 @@ push = false
 | **`push`** | **`false`** (default), `true` | Push the branch to `origin`. Needs `commit = true` |
 
 !!! danger "What `auto` means"
-    The AI agent then changes your source without a question. A real board is still flashed only with [your approval](approval-verification.md#what-needs-your-approval). Merging is never automatic.
+    The AI agent then changes your source without a question. A real board is still flashed only with [your approval](patch-verification.md#what-needs-your-approval). Merging is never automatic.
 
 !!! info "When `apply_patch` refuses"
     | Situation | Why |
@@ -150,4 +150,4 @@ The patches of all projects are in one place, next to the projects:
     So a patch never shows up there as a changed file. Its number counts for all projects, so `PT-UART-001` exists only once. [Patch Results](../tests/patch-results.md) shows all patches on this site.
 
 !!! success "Next"
-    How a patch becomes `verified`: [Approval & Verification](approval-verification.md).
+    How a patch becomes `verified`: [Patch Verification](patch-verification.md).

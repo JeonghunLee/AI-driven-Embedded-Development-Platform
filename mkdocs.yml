@@ -26,16 +26,13 @@ nav:
       - Development Workflow: development-workflow.md
       - ID Structure: id-structure.md
       - Source Structure: source-structure.md
-  - Getting Started:
       - Why Linux: why-linux.md
-      - Setup AI Agents: setup-ai-agents.md
-      - Setup Linux Server: setup-linux-server.md
-      - Install Tools: install-tools.md
-      - SSH Keys: ssh-keys.md
-      - VS Code Tasks: vs-code-tasks.md
-      - Setup GitHub: setup-github.md
-      - Check Workspace: check-workspace.md
-      - Debug in VS Code: debug-in-vs-code.md
+  - Getting Started:
+      - Linux Server Setup: linux-server-setup.md
+      - Tool Installation: tool-installation.md
+      - AI Agent Setup: ai-agent-setup.md
+      - GitHub and Docker Setup: github-docker-setup.md
+      - Environment Verification: environment-verification.md
   - MCP Architecture:
       - Overview: tools/overview.md
       - Main MCP:
@@ -54,6 +51,9 @@ nav:
       - Development Servers: development-servers.md
       - Workspace Structure: workspace-structure.md
       - Toolchains: toolchains.md
+      - VS Code:
+          - Tasks: vs-code-tasks.md
+          - Debugging: vs-code-debugging.md
       - Target Boards:
           - Overview: target-boards.md
           - Virtual Board (QEMU): tools/virtual-board.md
@@ -68,12 +68,15 @@ nav:
       - Issue Labels: tools/issue-labels.md
   - Hardware Verification:
       - Overview: hardware/overview.md
-      - "Schematic: ERC": hardware/schematic-erc.md
-      - "PCB Layout: DRC": hardware/pcb-layout-drc.md
-      - Circuit Simulation: hardware/circuit-simulation.md
-      - RTL Verification: hardware/rtl-verification.md
-      - Waveform Analysis: hardware/waveform-analysis.md
-      - Order and Finished Board: hardware/order-and-finished-board.md
+      - Design Verification:
+          - Schematic Verification (ERC): hardware/schematic-erc.md
+          - PCB Layout Verification (DRC): hardware/pcb-layout-drc.md
+          - Circuit Simulation: hardware/circuit-simulation.md
+          - RTL Verification: hardware/rtl-verification.md
+      - Board Verification:
+          - Board Inspection: hardware/board-inspection.md
+          - Electrical Verification: hardware/electrical-verification.md
+          - Signal & Waveform Analysis: hardware/signal-waveform-analysis.md
   - Test Automation:
       - Overview: test-automation.md
       - Pytest Framework:
@@ -91,10 +94,9 @@ nav:
           - Hardware Analysis: analysis/hardware-analysis.md
   - Code Modification:
       - Overview: code-modification.md
-      - BUG Management: code-modification/bug-management.md
-      - PATCH Management: code-modification/patch-management.md
-      - Source Changes: code-modification/source-changes.md
-      - Approval & Verification: code-modification/approval-verification.md
+      - Bug Management: code-modification/bug-management.md
+      - Patch Management: code-modification/patch-management.md
+      - Patch Verification: code-modification/patch-verification.md
   - System Specification:
       - Overview: specification/overview.md
       - CLI Commands: specification/cli-commands.md

@@ -65,7 +65,7 @@ flowchart LR
 |---|---|---|
 | **Tests** | The test itself, with imitated devices. After a CD onto the virtual ESP32: **your firmware** in QEMU | **The real board and instruments** |
 | **Needs** | Nothing | The devices, and the approval of the user |
-| **Order** | First | After `mock` has passed. This is a rule for people and agents: a pipeline of a real board, such as `PL-ESP32-Full`, runs its tests with `hil` at once |
+| **Order** | First | After `mock` has passed. `run_test` with `hil` does this by itself; a pipeline of a real board, such as `PL-ESP32-Full`, runs its tests with `hil` at once |
 
 !!! warning "Passed with `mock` does not mean that the board works"
     With an imitated device, it only shows that the test is right. Every report tells `MOCK` and `HIL` apart.

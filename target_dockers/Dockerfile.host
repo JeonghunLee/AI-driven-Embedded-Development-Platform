@@ -1,0 +1,19 @@
+# image: jeonghunlee/host-build:1.0
+# projects:
+# Work without a target board: C and C++ for the server itself, the logic of an FPGA, and a circuit board (PCB).
+FROM ubuntu:24.04
+# C and C++, with checks of memory, threads, and coverage
+RUN apt-get update && apt-get install -y --no-install-recommends \
+        gcc g++ libc6-dev libc6-dbg make cmake ninja-build pkg-config python3 python3-venv python3-dev git ca-certificates zip valgrind cppcheck gcovr \
+    && rm -rf /var/lib/apt/lists/*
+# FPGA: simulation, and synthesis for the iCE40 and ECP5 of Lattice
+RUN apt-get update && apt-get install -y --no-install-recommends \
+        iverilog verilator yosys nextpnr-ice40 nextpnr-ecp5 fpga-icestorm fpga-trellis \
+    && rm -rf /var/lib/apt/lists/* \
+    && python3 -m venv /opt/python && /opt/python/bin/pip install --no-cache-dir "cocotb>=2,<3" "pytest>=8"
+# PCB: KiCad with ERC and DRC, Gerbv, and ngspice
+RUN apt-get update && apt-get install -y --no-install-recommends software-properties-common gpg-agent \
+    && add-apt-repository -y ppa:kicad/kicad-10.0-releases \
+    && apt-get install -y --no-install-recommends kicad ngspice gerbv \
+    && rm -rf /var/lib/apt/lists/*
+ENV PATH=/opt/python/bin:$PATH

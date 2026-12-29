@@ -15,7 +15,7 @@ Board: `BD-Sim-ESP32` (virtual board). One after another; a step that fails ends
 
 | Step | What it does | ID |
 |---|---|---|
-| `build` | CI: builds with ESP-IDF | - |
+| `build` | CI: builds with ESP-IDF, in Docker if the server has it | `CI-ESP32-002` |
 | `flash` | CD: starts it in QEMU | - |
 | `boot` | CT: the firmware starts | - |
 | `tick` | It keeps running | - |

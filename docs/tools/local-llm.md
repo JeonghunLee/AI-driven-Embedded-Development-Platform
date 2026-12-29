@@ -92,7 +92,7 @@ flowchart LR
 | Summaries, documentation, simple code and tests | Architecture, difficult code, and review |
 
 !!! info "Four roles"
-    The **Local LLM** is one of them. The AI agent is the **Analyst**, the **Development Agent**, or the **Review Agent**, see [Roles of the AI Agents](../setup-ai-agents.md#roles-of-the-ai-agents).
+    The **Local LLM** is one of them. The AI agent is the **Analyst**, the **Development Agent**, or the **Review Agent**, see [Roles of the AI Agents](../ai-agent-setup.md#roles-of-the-ai-agents).
 
 !!! info "Agents know these rules"
     The MCP server sends them to every agent that connects, and `AGENTS.md` describes them in detail.
@@ -157,7 +157,7 @@ The local LLM is not an MCP server. It is the Sub Agent of the AI agents, and th
 | `queue` | `"fifo"` | `"fifo"`: in the order of the requests. `"priority"`: high, then normal, then low |
 | `queue_limit` | `3` | With this many waiting jobs, new ones are refused and the agent does the work itself |
 | `think` | `false` | Let the model reason first: slower, sometimes better |
-| `output_dir` | none | The only directory that it may write files to, such as `result/*/drafts` in the [workspace](../check-workspace.md). The `*` is one folder, that of a board or `no-board` |
+| `output_dir` | none | The only directory that it may write files to, such as `result/*/drafts` in the [workspace](../environment-verification.md). The `*` is one folder, that of a board or `no-board` |
 
 !!! tip "Change the model at any time"
     Edit the file. The next call uses the new settings, without a restart.
@@ -359,7 +359,7 @@ flowchart LR
     | **Local LLM** | Gets the errors and warnings from the logs, and sums them up. If there are none, it has nothing to do |
     | AI agent at the end | Reads the short report, and opens a log only where the report points to |
 
-!!! question "delegate_work or run_pipeline"
+??? question "delegate_work or run_pipeline"
     Both run the same pipeline, and keep the results in the same way:
 
     | | `run_pipeline` | **`delegate_work`** |
@@ -373,7 +373,7 @@ flowchart LR
 | Tool | Work |
 |---|---|
 | `delegate_work` | Run a [pipeline](pipeline-runner.md) once or many times, summarize its logs, and optionally commit and push; with `sec_run_interval`, it [pauses between two runs](../pytest-framework.md#speed-of-the-repetition); with `continuous`, it only tests again while the source stays the same |
-| `collect_logs` | Read the UART log of a locked board, or listen to its serial port; read `/proc`, `/sys`, and log files, and check them |
+| `collect_logs` | Read the UART log of a locked board, or listen to its serial port; read `/proc`, `/sys`, and log files **of the server**, and check them |
 | `ask_local_llm` | Any other easy task on text or files |
 
 !!! example "Prompt"
@@ -402,7 +402,7 @@ flowchart LR
     No failure in 50 runs still means a rate of up to about 7 %.
 
 !!! warning "Commits"
-    `delegate_work` commits the changes that were there when it started, only if every run passed, and never on `main`. It refuses files that look like secrets, such as `.env` and private keys.
+    `delegate_work` commits the files that were changed when it started, as they are at the end, only if every run passed, and never on `main`. It refuses files that look like secrets, such as `.env` and private keys.
 
 !!! warning "Answers are drafts"
     A small model can miss lines or invent details. The agent checks important facts at the source.
@@ -422,7 +422,7 @@ flowchart LR
 
 2. Review it. Correct mistakes and fill in the verification.
 
-3. Push the branch and open a draft pull request. This needs the GitHub CLI `gh` with a login that may open pull requests, see [Setup GitHub](../setup-github.md#what-gh-is-for).
+3. Push the branch and open a draft pull request. This needs the GitHub CLI `gh` with a login that may open pull requests, see [GitHub and Docker Setup](../github-docker-setup.md#gh).
 
     ```bash
     lnxdev-cli pr --create --from-file /tmp/pr.md
@@ -460,7 +460,7 @@ Pipelines do not wait for the model. They wait only while another job uses the s
 
 ### Reports
 
-`get_local_llm_report` returns the request and every result with its time. The logs in it are unchanged.
+`get_local_llm_report` returns the request and every result with its time. The logs in it are unchanged, but only the last 4000 characters of each.
 
 ```text
 A. AI Agent: codex

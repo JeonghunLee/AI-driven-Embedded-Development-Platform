@@ -50,7 +50,7 @@ flowchart LR
 | Boards and instruments | No | Few jobs wait at the same time, and the waiting line keeps their order |
 | Other Sub MCPs | No | A single job takes only a moment |
 
-!!! question "When would a board need one?"
+??? question "When would a board need one?"
     - Jobs often end because their waiting time is over.
     - Several jobs wait for the same board most of the time; `lnxdev-cli status` shows them as `waiting 1.`, `waiting 2.`
     - Agents have to stay connected only to wait.

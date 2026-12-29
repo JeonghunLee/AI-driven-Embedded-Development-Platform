@@ -65,6 +65,7 @@ AI-driven-Embedded-Development-Platform/
 │   ├── hello/                       # small firmware for the virtual board: hello.s, Makefile
 │   └── esp32/                       # firmware of the ESP32, the ESP32-S3, and the virtual ESP32
 ├── target_tools/                    # hello.toml, esp32.toml: the paths of their cross compilers; the compilers are only on the server
+├── target_dockers/                  # Dockerfile.esp32, Dockerfile.arm, and Dockerfile.host: each builds several projects
 ├── target_reference/                # only a README.md; the reference boards are downloaded on the server
 ├── scripts/                         # installation, keys, and checks of the documentation
 ├── docs/                            # pages of this site
@@ -120,6 +121,7 @@ The source is in `mcp/`, with `main_mcp/` for the Main MCP, `pipeline_runner/` f
 | | `patch_cli.py` | `lnxdev-cli patch`: the user shows, approves, and rejects patches |
 | | `builds.py` | The builds that a CI_ID has kept for a CD_ID |
 | | `build_environment.py` | Environment of a `CI_ID`: checks the programs before the build, and names their versions for `build.json` |
+| | `docker_build.py` | Runs the steps of a `CI_ID` in the container of its project, one build at a time, and gets or makes the image |
 | | `reports.py` | Reports after the last run, for example to the local LLM |
 | | `server_info.py` | Describes this server for the page [All Servers](tests/all-servers.md): version, system, programs, boards, tests, and pipelines |
 | | `result_folders.py` | Finds the folder of a result: its BOARD_ID, or its HW_ID |
@@ -162,7 +164,7 @@ The source is in `mcp/`, with `main_mcp/` for the Main MCP, `pipeline_runner/` f
 | | `esp32.py` | Finds the ESP32 tools, and joins the parts of an ESP-IDF build into one flash image |
 | | `esptool.py` | Writes an ESP32 through its serial port, for a board without a debug probe |
 | | `openocd.py` | Flashes, resets, and reads real boards with OpenOCD |
-| | `server.py` | `lnxdev-cli debug`: connects the GDB of [VS Code](debug-in-vs-code.md) with a board |
+| | `server.py` | `lnxdev-cli debug`: connects the GDB of [VS Code](vs-code-debugging.md) with a board |
 | | `elf.py` | Checks firmware files and finds function names |
 | | `cortex_m.py` | Explains the fault registers after a crash |
 | `sub_mcp/equipment/` | `equipment_mcp.py` | The Equipment MCP: measurements of one reserved instrument |
@@ -194,6 +196,7 @@ They are only in the repository, in `scripts/`.
 | `setup.sh`, `setup.ps1` for Windows | Creates the `.venv` for developing the server, and runs the tests; on Windows without the tests |
 | `setup_linux_board.py` | Run by `lnxdev-cli install linux-board`: makes the small Linux of the virtual ARM64 board |
 | `setup_esp_idf.sh` | Run by `lnxdev-cli install esp-idf`: installs ESP-IDF with esptool, and QEMU and OpenOCD for the ESP32 |
+| `setup_docker.sh` | Run by `lnxdev-cli install docker`: starts Docker for this account, without the rights of root |
 | `setup_pcb_tools.sh` | Run by `lnxdev-cli install`: installs FastHenry, FastCap, the symbols of KiCad, a reference board of TI, GNU Radio, openEMS, and Xyce, without `sudo` |
 | `setup_wifi_sniffer.sh` | Run by `lnxdev-cli install wifi-sniffer`: gets the source of the firmware for the Wi-Fi sniffer |
 | `copy_ssh_key.sh`, `copy_ssh_key.ps1` for Windows, `setup_github_ssh.sh` | Login on the server, and from the server to GitHub, without a password |
@@ -207,7 +210,7 @@ They are only in the repository, in `scripts/`.
 | `issue_messages.py` | [First answer](tools/github-issue-driven-workflow.md#every-request-gets-an-answer) in an issue, and the message for a server that is off |
 | `attach_usb.ps1` for Windows | Gives the shared USB devices to WSL, one after another |
 | `server_tasks.json` | The VS Code Tasks of the server, without a prefix; the installation writes them into `~/workspace/.vscode/tasks.json` |
-| `server_launch.json`, `server_extensions.json` | [Run and Debug](debug-in-vs-code.md) of the server, and the extensions that VS Code offers there; installed in the same way |
+| `server_launch.json`, `server_extensions.json` | [Run and Debug](vs-code-debugging.md) of the server, and the extensions that VS Code offers there; installed in the same way |
 | `server_settings.json` | The VS Code settings of the server, for the [Testing view](vs-code-tasks.md#tests-in-the-testing-view); the installation writes them into `~/workspace/.vscode/settings.json` |
 | `setup_workspace.sh`, `lnxdev-main_mcp.service` | Only used by `install_server.py`: the folders on the server, and the service of the Main MCP |
 | `rename_ids.py` | Only used by `setup_workspace.sh`: gives the pipelines and boards of an older server their letters `PL-` and `BD-`, see [ID Structure](id-structure.md#all-ids) |

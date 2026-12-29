@@ -64,7 +64,7 @@ The page of each server has three sections for its settings, with the values tha
 
 | Section on the page | File on the server, in `mcp/configs/` | Change |
 |---|---|---|
-| **Settings**: Tests From GitHub Issues | `server.toml`, `[issues]` | See [Setup GitHub](../setup-github.md) |
+| **Settings**: Tests From GitHub Issues | `server.toml`, `[issues]` | See [GitHub and Docker Setup](../github-docker-setup.md) |
 | **Settings**: Results on This Site | `server.toml`, `[db_branch]` | See [Execution Results](index.md#setup) |
 | **Settings**: Local LLM | `server.toml`, `[local_llm]` | See [Local LLM](../tools/local-llm.md) |
 | **Settings**: GitHub MCP | `server.toml`, `[github]` | See [GitHub MCP](../tools/github-mcp.md) |
@@ -155,7 +155,7 @@ flowchart LR
     class NEW result
 ```
 
-1. Install the server, for example [through SSH](../setup-linux-server.md#install-from-the-repository).
+1. Install the server, for example [through SSH](../linux-server-setup.md#install-from-the-repository).
 
 2. Look at the saved settings. This changes nothing.
 
@@ -183,4 +183,4 @@ flowchart LR
     A private value that the server already has stays. A file that changes is kept next to it as `<name>.before-restore`. If the result is not valid, everything stays as it was.
 
 !!! warning "Not saved yet"
-    Own tests in `mcp/pytest`, other files in the folder of a pipeline, the entry in `cron`, installed programs, and the GitHub token. See [Version Control](https://github.com/JeonghunLee/AI-driven-Embedded-Development-Platform/blob/main/docs/workspace-structure.md#version-control) and [Install Tools](../install-tools.md).
+    Own tests in `mcp/pytest`, other files in the folder of a pipeline, the entry in `cron`, installed programs, and the GitHub token. See [Version Control](https://github.com/JeonghunLee/AI-driven-Embedded-Development-Platform/blob/main/docs/workspace-structure.md#version-control) and [Tool Installation](../tool-installation.md).

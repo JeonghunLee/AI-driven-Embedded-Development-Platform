@@ -39,13 +39,14 @@
 | Part | State | Tried with |
 |---|---|---|
 | **`CI_ID`** with its environment, **`CD_ID`** with its flash settings | Works | **Real** ESP32 |
+| [Build in Docker](../toolchains.md#build-in-docker), and [images on Docker Hub](../github-docker-setup.md#docker-images) | Works | `CI-HELLO-001`, `PL-Sim-ESP32-Full`, and `PL-ESP32-Full` with the **real** ESP32. Not tried: the ESP32-S3 |
 | **`BUG_ID`** and **`PATCH_ID`** | Works | **Real** ESP32 |
-| [Approval of a patch](../code-modification/approval-verification.md#approve-a-patch) with `lnxdev-cli patch`, and `apply_patch` with its [options](../code-modification/patch-management.md#options): `ask` or `auto`, branch, commit, push | Works | Git projects made for the tests |
+| [Approval of a patch](../code-modification/patch-verification.md#approve-a-patch) with `lnxdev-cli patch`, and `apply_patch` with its [options](../code-modification/patch-management.md#options): `ask` or `auto`, branch, commit, push | Works | Git projects made for the tests |
 | The whole way from a failed test to `verified`, with the MCP tools of an installed server | Works | A practice project with the virtual board, with `ask` and `auto`. The target source had no real bug yet |
 | The same for [Yocto](../code-modification/patch-management.md#yocto) | Works | A real build with `bitbake` (Yocto 5.0) applied the patch, and the program was right. **Not tried** on a board |
 | [Pipelines](../tools/pipeline-runner.md), also repeated | Works | **Real** ESP32: the six pipelines of `BD-ESP32`, and `PL-ESP32-S3` with the **real** ESP32-S3; also CI, CD, and CT only with IDs |
 | Several projects in [`target_projects`](../workspace-structure.md), and the cross compilers in `target_tools` | Works | **Real** server: all pipelines without a board, and those of the **real** ESP32, with `hello` and `esp32` |
-| [Debug in VS Code](../debug-in-vs-code.md): a test, the virtual board, and an ESP32 | Works | The debug programs of the extensions on the server, with **BD-ESP32** as well. Started by a program, not by a click in the window |
+| [VS Code Debugging](../vs-code-debugging.md): a test, the virtual board, and an ESP32 | Works | The debug programs of the extensions on the server, with **BD-ESP32** as well. Started by a program, not by a click in the window |
 | CT Request on GitHub | Works | A real issue, [#103](https://github.com/JeonghunLee/AI-driven-Embedded-Development-Platform/issues/103), with `mock` |
 | Request on GitHub **without labels**: the server [reads the form itself](../tools/issue-labels.md) | Works | **Real** issues, [#145](https://github.com/JeonghunLee/AI-driven-Embedded-Development-Platform/issues/145) and [#146](https://github.com/JeonghunLee/AI-driven-Embedded-Development-Platform/issues/146), made while the workflow that adds the labels was off |
 | **PL Request on GitHub** | Works | A real issue, [#104](https://github.com/JeonghunLee/AI-driven-Embedded-Development-Platform/issues/104), with the **real** ESP32: CI, CD, and CT |
@@ -104,7 +105,7 @@
 | LTTng | Works | The real program with the events of a program; events of the kernel were not tried |
 | Wireshark in a test | Works | **Real** ESP32 and ESP32-S3: `tshark` reads the recorded Wi-Fi |
 
-!!! question "How is this list kept right"
+??? question "How is this list kept right"
     `scripts/check_docs.py` compares the documents with the source in every CI: commands, options, the options of `step`, MCP tools, virtual boards, settings and their examples, fields of the results, and forms. Whether something was tried with real hardware is written by hand, see [HIL](../pytest-framework.md#hil-what-works-with-real-hardware).
 
 !!! success "Next"

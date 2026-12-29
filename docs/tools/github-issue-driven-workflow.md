@@ -56,7 +56,7 @@ flowchart LR
     | **PIPELINE_ID** | The name of a pipeline, such as `PL-ESP32`: several steps one after another, with its own tests |
     | **Failure rate** | How many of the runs failed. The range behind it shows how sure this number is |
 
-!!! question "Why is this important"
+??? question "Why is this important"
     | Reason | Example |
     |---|---|
     | **One run proves little** | A test that fails once in 100 runs passes almost always |
@@ -93,7 +93,7 @@ The five forms ask for different [IDs](../id-structure.md#all-ids), and each one
     | 3. Answer | Whether the bug is still there. Only IDs and numbers: the texts about the source stay on the server |
 
 !!! danger "A PT Request approves and applies nothing"
-    Everybody can write an issue, so only the owner of the server approves a patch, with `lnxdev-cli patch approve`. The server tests the source that it has: apply the patch first. An AI agent then uses the `RUN_ID` of the answer to [verify the patch](../code-modification/approval-verification.md).
+    Everybody can write an issue, so only the owner of the server approves a patch, with `lnxdev-cli patch approve`. The server tests the source that it has: apply the patch first. An AI agent then uses the `RUN_ID` of the answer to [verify the patch](../code-modification/patch-verification.md).
 
 All of them also have the server, the number of runs, and the pause. For CI, CD, and tests together, choose a pipeline. An issue with the labels of several forms is not started, and the server answers why.
 
@@ -138,7 +138,7 @@ flowchart LR
 | **`server:Server-JH`** | Only Server-JH. If it is off, the issue waits for it |
 | None (**Any server** in the form) | The first one that looks. Use it only for `mock`, because not every server has the board |
 
-!!! question "Why is this important"
+??? question "Why is this important"
     | Reason | Example |
     |---|---|
     | **Only one server has the board** | `mode:hil` for an ESP32 fails on a server without it |
@@ -149,7 +149,7 @@ flowchart LR
 
 Each server looks for its own issues. A new one, here `Server-Lab`, needs a name in two places: on the server, and in the forms.
 
-1. Install the software and connect it with GitHub: [Setup GitHub](../setup-github.md#server).
+1. Install the software and connect it with GitHub: [GitHub and Docker Setup](../github-docker-setup.md#github-issues).
 2. **On the new server**, write its name into `~/workspace/mcp/configs/server.toml`. If the repository is public, do not use the real host name.
 
     ```toml
@@ -207,7 +207,7 @@ The title of a request is short: only its ID, such as `[CT-REQUEST] CT-UART-001`
 
 <br/>
 
-Do it once, step by step, in [Setup GitHub](../setup-github.md).
+Do it once, step by step, in [GitHub and Docker Setup](../github-docker-setup.md).
 
 !!! info "Blog, in Korean: Repeat with cron, and GitHub Actions"
     | Post | Topic |

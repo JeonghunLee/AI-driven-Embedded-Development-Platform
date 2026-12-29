@@ -4,7 +4,7 @@
 
 !!! abstract "VS Code Tasks"
     Use the installed server from the menu of VS Code instead of typing commands: its tasks, **Run and Debug**, and the tests in the **Testing** view.
-    Before: [Setup Linux Server](setup-linux-server.md) · Next: [Debug in VS Code](debug-in-vs-code.md)
+    Before: [Linux Server Setup](linux-server-setup.md) · Next: [VS Code Debugging](vs-code-debugging.md)
 
 A **VS Code Task** is a command that you start from a menu instead of typing it: select **Terminal > Run Task**, and select its name. It asks for what it needs, and can run again without harm. **The window decides where it runs**, and each window shows only its own tasks:
 
@@ -33,7 +33,7 @@ Instead of the window, `ssh dev-server` in a terminal and [`lnxdev-cli`](specifi
 
 | Group | Tasks | What for | When |
 |---|---|---|---|
-| **[Setup Tasks](setup-linux-server.md#setup-tasks)** | `Setup-1: ...` and `Setup-2: ...`, first on your PC, then on the server | Install the server, then [check it](setup-linux-server.md#check-the-installation) | Once, and again for an update |
+| **[Setup Tasks](linux-server-setup.md#setup-tasks)** | `Setup-1: ...` and `Setup-2: ...`, first on your PC, then on the server | Install the server, then [check it](linux-server-setup.md#check-the-installation) | Once, and again for an update |
 | [Server Tasks](#server-tasks) | `CLI: ...`, `Main MCP: ...`, `Project: ...`, `Results: ...`, `Patch: ...` | Use the installed server | Every day |
 | [Documentation Tasks](#documentation-tasks) | `Mkdocs: ...` | Read and check this site | When you read or write pages |
 | [Development Tasks](#development-tasks) | `Test: ...`, `Firmware: ...` | Change the source of this server | Only for developers |
@@ -64,9 +64,9 @@ They use the installed server. Run them in the window **on the server**, in whic
 | `Main MCP: Log` | Only shows the last 50 messages of the Main MCP. It starts nothing: the Main MCP starts by itself with the server | `lnxdev-cli server log` |
 | `CLI: List` | Shows all [pipelines](tools/pipeline-runner.md) with their steps, `CI_ID`s, `CD_ID`s, [tests](pytest-framework.md), and your own groups | `lnxdev-cli list` |
 | **`CLI: Run`** | Asks for an ID and the number of runs, and runs it. Tests run without hardware (`mock`). At the end it asks whether to [show the result on GitHub](tests/index.md#send-a-result-later) | `lnxdev-cli run PL-hello` |
-| `Project: Build hello` | Builds the example firmware. [Run and Debug](debug-in-vs-code.md) starts it by itself | `lnxdev-cli use hello make` |
+| `Project: Build hello` | Builds the example firmware. [Run and Debug](vs-code-debugging.md) starts it by itself | `lnxdev-cli use hello make` |
 | `Project: State`, `Create Git`, `Clone from GitHub` | Shows which of your [projects](workspace-structure.md#several-projects) are in Git, puts one there, or [gets another one](specification/cli-commands.md#lnxdev-cli-project) | `lnxdev-cli project` |
-| `Project: Source Changes`, `Changes in a Build` | Shows [what is changed](code-modification/source-changes.md) in the source of a project now, or in a build | `lnxdev-cli patch changes` |
+| `Project: Source Changes`, `Changes in a Build` | Shows [what is changed](code-modification/patch-verification.md#source-in-a-build) in the source of a project now, or in a build | `lnxdev-cli patch changes` |
 | `Results: Not on GitHub` | Shows which results are only on this server | `lnxdev-cli publish` |
 | **`Results: Publish`** | Shows the same list with numbers, and [sends those](tests/index.md#send-a-result-later) that you choose | `lnxdev-cli publish --choose` |
 | `Patch: List`, `Approve` | Shows the [patches](code-modification/patch-management.md) that wait, and approves one | `lnxdev-cli patch list` |
@@ -77,7 +77,7 @@ They use the installed server. Run them in the window **on the server**, in whic
 
 <br/>
 
-The installation also writes a menu for **Run and Debug**: press ++f5++ to stop a test, a virtual board, or a real board at a line of its source. The page [Debug in VS Code](debug-in-vs-code.md) shows it, and the [extensions](debug-in-vs-code.md#extensions) that the window needs.
+The installation also writes a menu for **Run and Debug**: press ++f5++ to stop a test, a virtual board, or a real board at a line of its source. The page [VS Code Debugging](vs-code-debugging.md) shows it, and the [extensions](vs-code-debugging.md#extensions) that the window needs.
 
 ## Tests in the Testing View
 
@@ -120,4 +120,4 @@ Run them on Linux or WSL, after `Setup: Install venv on this`:
 | `Firmware: Build Examples` | Builds `hello.elf` and `crash.elf` in `target_projects/hello` |
 
 !!! success "Next"
-    [Debug in VS Code](debug-in-vs-code.md): stop a test or a board at a line of its source.
+    [VS Code Debugging](vs-code-debugging.md): stop a test or a board at a line of its source.

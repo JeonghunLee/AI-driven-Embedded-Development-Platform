@@ -1,10 +1,10 @@
-# Install Tools
+# Tool Installation
 
 <br/>
 
-!!! abstract "Install Tools"
+!!! abstract "Tool Installation"
     The programs that the tests need on the server: see what is missing with the checklist, then install it.
-    Before: [Setup Linux Server](setup-linux-server.md) · Next: [Check Workspace](check-workspace.md)
+    Before: [Linux Server Setup](linux-server-setup.md) · Next: [AI Agent Setup](ai-agent-setup.md)
 
 The tests need programs on the server: debuggers, simulators, KiCad, drivers. **`Setup-2: Install on Server` already asks for the missing ones** at its end. Later, do it with the two tasks of the server. A few programs must be **downloaded by hand**, because their makers allow it only to people.
 
@@ -37,7 +37,7 @@ flowchart LR
     | **Repository** | A place where Ubuntu finds packages. KiCad has one of its own, because that of Ubuntu is too old |
     | **`.deb` file** | A package that you download as a file |
 
-!!! question "Why is this important"
+??? question "Why is this important"
     A test needs its programs. If one is missing, the test fails or is skipped, and this looks like a problem of the board. The checklist shows it **before** you search in the wrong place.
 
 ## The Checklist
@@ -173,8 +173,8 @@ Boards in the settings
 | **Linux Server** | `python3-venv` | Install this server and the PCB tools | `python3-venv` |
 |  | `ssh` | Connection of the AI agents and to boards with Linux | `openssh-client` |
 | **Source Control** | `git` | Versions of your source; in VS Code: Source Control | `git` |
-| **GitHub** | `gh` | [Pull requests, and the state of the CI](setup-github.md#what-gh-is-for) | `gh` |
-|  | `crontab` | [Look for new GitHub issues every 10 minutes](setup-github.md#start-by-itself) | `cron` |
+| **GitHub** | `gh` | [Pull requests, and the state of the CI](github-docker-setup.md#gh) | `gh` |
+|  | `crontab` | [Look for new GitHub issues every 10 minutes](github-docker-setup.md#github-issues) | `cron` |
 | **Toolchains** | `gcc` | Build programs of the server | `gcc` |
 |  | `g++` | Build FastCap, a PCB tool | `g++` |
 |  | `cmake` | Build FastCap, a PCB tool | `cmake` |
@@ -269,6 +269,7 @@ The Wi-Fi sniffer brings only the source of its firmware, [wifisniffer](https://
 |---|---|---|---|
 | **Linux Server** | `pandoc` | Reports as Word and other files | `lnxdev-cli report install` |
 | **Local LLM** | `ollama` | Easy work of the agents | See the page Local LLM of the documentation |
+| **Toolchains** | `docker` | Build a project in a container | `lnxdev-cli install docker` |
 | **Target Boards - Virtual Board** | `Linux for ARM64` | Virtual board with Linux, for PL-Sim-Linux | `lnxdev-cli install linux-board` |
 | **Target Boards - ESP32** | `idf.py` | Build, flash, and debug an ESP32, also the virtual one | `lnxdev-cli install esp-idf` |
 | **Hardware Verification - PCB** | `KiCad libraries` | Symbols and footprints, to draw your own circuits | `lnxdev-cli install libraries` |
@@ -347,7 +348,7 @@ The checklist looks only at the server. These programs belong to the PC in front
 
 | Program | What you need it for | How |
 |---|---|---|
-| **VS Code** with Remote-SSH or WSL | The tasks | [Setup Tasks](setup-linux-server.md#setup-tasks) |
+| **VS Code** with Remote-SSH or WSL | The tasks | [Setup Tasks](linux-server-setup.md#setup-tasks) |
 | `usbipd` | Only with WSL: gives a USB device to the server | [Download](https://github.com/dorssel/usbipd-win/releases), then its [commands](why-linux.md#commands-that-only-wsl-needs) |
 | GTKWave | Look at the waveforms of a simulation | `sudo apt install gtkwave`, or [Download](https://gtkwave.sourceforge.net/) |
 
@@ -359,7 +360,7 @@ The report says in words what was found. To look at everything yourself, open th
 
 | Recorded with | Open it with | How |
 |---|---|---|
-| `iverilog`, Digilent, Saleae | **GTKWave**, or **VaporView** in VS Code | Open the `.vcd` file, see [Waveform Analysis](hardware/waveform-analysis.md) |
+| `iverilog`, Digilent, Saleae | **GTKWave**, or **VaporView** in VS Code | Open the `.vcd` file, see [Signal & Waveform Analysis](hardware/signal-waveform-analysis.md) |
 | `tcpdump`, `usbmon`, `wifisniffer` | **Wireshark** | Open the `.pcap` file, see [Wireshark](test-framework/test-tools.md#wireshark) |
 | `perf` | **[speedscope](https://www.speedscope.app/)**, in the browser | `perf script -i speed.perf > speed.txt`, then open `speed.txt` |
 | `uftrace` | **[Perfetto](https://ui.perfetto.dev/)**, in the browser | `uftrace dump -d <folder> --chrome > calls.json`, then open `calls.json` |
@@ -368,7 +369,7 @@ The report says in words what was found. To look at everything yourself, open th
 | `lttng` | **Trace Compass** | Open the folder of the recording |
 | `nsys`, `ncu` | **Nsight Systems**, **Nsight Compute** | Open the `.nsys-rep` or `.ncu-rep` file on your PC, see [NVIDIA GPU Profilers](test-framework/profilers.md#nvidia-gpu-profilers) |
 | `systemd-analyze`, `cyclictest` | VS Code or a browser | The tests save an `.svg` picture |
-| `gdb-multiarch`, `openocd` | **Run and Debug** in VS Code | Press ++f5++, see [Debug in VS Code](debug-in-vs-code.md#debug-a-board) |
+| `gdb-multiarch`, `openocd` | **Run and Debug** in VS Code | Press ++f5++, see [VS Code Debugging](vs-code-debugging.md#debug-a-board) |
 | `git` | **Source Control** in VS Code | Press ++ctrl+shift+g++ |
 
 !!! info "Terms"
@@ -381,10 +382,10 @@ The report says in words what was found. To look at everything yourself, open th
 !!! note "What was checked"
     On 2026-12-29 `perf`, `uftrace`, `callgrind`, and `systemd-analyze` wrote these files on Server-JH. The windows of VaporView, speedscope, Perfetto, KCachegrind, KernelShark, Trace Compass, and Nsight were not opened.
 
-More extensions, sorted by tool, are in [More Extensions for the Tools](debug-in-vs-code.md#more-extensions-for-the-tools).
+More extensions, sorted by tool, are in [More Extensions for the Tools](vs-code-debugging.md#more-extensions-for-the-tools).
 
 !!! warning "Do not open the serial port in VS Code"
     An extension such as Serial Monitor opens the port without asking the Main MCP. Another job could then lose data. Use [`lnxdev-cli use`](tools/device-locks.md) for it.
 
 !!! success "Next"
-    [Check Workspace](check-workspace.md): whether everything runs, then connect your boards.
+    [Environment Verification](environment-verification.md): whether everything runs, then connect your boards.

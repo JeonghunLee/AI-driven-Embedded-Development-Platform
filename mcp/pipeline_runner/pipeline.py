@@ -25,7 +25,7 @@ from typing import Literal, Protocol
 from mcp.server.mcpserver.exceptions import ToolError
 
 from main_mcp.config import FIXTURE_MODES, PAUSES, TEST_ID, CiId, Environment, PipelineConfig, PipelineStep, check_flash, find_cd, find_ci, parse_script_step, sec_pause_in_run, tests_folder
-from pipeline_runner import build_environment
+from pipeline_runner import build_environment, docker_build
 from pipeline_runner.builds import Builds
 from pipeline_runner.result_folders import STEP_FILE, run_file, run_files
 from pipeline_runner.results import ResultFolder
@@ -506,16 +506,31 @@ class Run:
                 step = parse_script_step(self.config, "build", name, entry)
                 report = self._add_step("build", f"{ci_id}.{name}")
                 if self._pause(report, step.sec_pause_in_run + (0 if number else pause)):
-                    self._step(report, lambda log: self._command(report, step, log, ci.directory, environment), step.values)
+                    self._step(report, lambda log: self._ci_command(ci, report, step, log, environment), step.values)
                 yield report
             report = self._add_step("build", f"{ci_id}.keep")
             self._device_step(report, lambda: self._keep_build(builds, ci, source, built_with))
             yield report
 
-    @staticmethod
-    def _check_environment(ci: CiId, environment: dict[str, str], built_with: dict) -> tuple[str, str]:
-        failure, versions = build_environment.check(ci, environment)
+    def _ci_command(self, ci: CiId, report: StepReport, step: PipelineStep, log: Path, environment: dict[str, str]) -> str:
+        if not ci.environment.docker:
+            return self._command(report, step, log, ci.directory, environment)
+        if step.profiler:  # it would measure the command docker, not the program in the container
+            return f"{step.profiler} cannot look into a container. Remove --with {step.profiler}, or give the CI_ID its own tools."
+        command, container = docker_build.command(ci.environment.docker, ci.directory, ci.environment.variables, step.command)
+        with docker_build.turn(ci.environment.docker, self._stop) as alone:
+            if not alone:
+                return STOPPED
+            failure = self._command(report, replace(step, command=command), log, ci.directory, environment)
+            if failure:
+                docker_build.remove(container)  # before the next build begins
+        return failure
+
+    def _check_environment(self, ci: CiId, environment: dict[str, str], built_with: dict) -> tuple[str, str]:
+        failure, versions = build_environment.check(ci, environment, self._stop)
         built_with.update(build_environment.describe(ci, versions))
+        if failure and self._stop.is_set():  # while it waited for the image
+            failure = STOPPED
         return failure, build_environment.as_text(built_with)
 
     def _record_source(self, ci: CiId) -> None:

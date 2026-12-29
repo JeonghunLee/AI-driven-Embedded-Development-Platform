@@ -190,7 +190,7 @@ Each file in `fixtures/` has three parts:
 
 | Part | Example | Purpose |
 |---|---|---|
-| **`FIXTURE_META`** | `"interfaces": ["USB-UART"]`, `"modes": {"hil": {"enabled": False}}` | What it combines, and which modes exist. It is read without starting the test |
+| **`FIXTURE_META`** | `"interfaces": ["USB-UART"]`, `"modes": {"mock": {"enabled": True}, "hil": {"enabled": False}}` | What it combines, and which modes exist. It is read without starting the test |
 | **Data class** | `Fixture001(uart, saleae, mode)` | What the test gets |
 | **Fixture function** | `fixture_001(request)` | Creates, connects, hands over, and releases |
 

@@ -26,7 +26,7 @@ flowchart LR
     | **Kernel** | The part of a system that controls the hardware |
     | **`usbipd`** | The program that gives a USB device from Windows to WSL, over a network connection inside the PC |
 
-!!! question "Why is this important"
+??? question "Why is this important"
     If a tool is not possible on a system, no installation helps. Who does not know this loses hours, or blames the board.
 
 ## Comparison
@@ -110,7 +110,7 @@ Details:
     A server has to run day and night. WSL does not: when the PC sleeps, restarts for an update, or is switched off, the Main MCP, running tests, and `cron` stop as well. GitHub issues then wait.
 
 !!! danger "SSH only from this PC"
-    With the [settings for the SSH server](setup-linux-server.md#connect-an-agent) of this project, WSL listens only at `127.0.0.1`. The Wi-Fi or LAN address of the PC ends with `Connection timed out`. The Setup Tasks on Windows change it by themselves, other programs do not. **Another PC cannot connect.**
+    With the [settings for the SSH server](linux-server-setup.md#ssh-server) of this project, WSL listens only at `127.0.0.1`. The Wi-Fi or LAN address of the PC ends with `Connection timed out`. The Setup Tasks on Windows change it by themselves, other programs do not. **Another PC cannot connect.**
 
 !!! danger "No real-time kernel, and no sensors of the PC"
     The kernel is built with `CONFIG_PREEMPT_NONE`, so a program can wait longer for the processor. `cyclictest` measures here WSL and Windows, not your software. The folders for the CPU frequency and the power are missing or empty in `/sys`.
@@ -223,7 +223,7 @@ On a computer with only Linux, you plug in the cable and nothing else. In WSL, e
 These are the same on every Linux:
 
 !!! danger "KiCad of Ubuntu 24.04 is too old"
-    It is version 7, which cannot check the rules without a window. [Install Tools](install-tools.md) uses the repository of KiCad.
+    It is version 7, which cannot check the rules without a window. [Tool Installation](tool-installation.md) uses the repository of KiCad.
 
 !!! danger "Gerbv reports success for a broken file"
     It ends with 0 even if a file is missing. The [tests](hardware/pcb-layout-drc.md#gerbv) read its messages instead.
@@ -232,7 +232,7 @@ These are the same on every Linux:
     Two folders for a menu are missing. `Setup-2: Install Missing Tools` creates them first; see [Download the Digilent packages](tools/sub-mcp.md#download-the-digilent-packages).
 
 !!! danger "Some permissions end with a restart"
-    Those for `perf` and `usbmon` are gone after a restart. The [checklist](install-tools.md#permissions) then shows `NO PERMISSION`.
+    Those for `perf` and `usbmon` are gone after a restart. The [checklist](tool-installation.md#permissions) then shows `NO PERMISSION`.
 
 !!! success "Next"
-    [Setup Linux Server](setup-linux-server.md): the server, and its tools.
+    [Linux Server Setup](linux-server-setup.md): the server, and its tools.

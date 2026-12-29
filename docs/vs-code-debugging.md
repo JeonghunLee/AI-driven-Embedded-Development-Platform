@@ -1,11 +1,11 @@
-# Debug in VS Code
+# VS Code Debugging
 
 <br/>
 
-!!! abstract "Debug in VS Code"
+!!! abstract "VS Code Debugging"
     Open `~/workspace` of the server in VS Code, press **F5**, and stop a board or a test at a line of its source.
     [Extensions](#extensions) · [The Menu](#the-menu) · [Debug a Board](#debug-a-board) · [Debug a Test](#debug-a-test) · [Your Own Project](#your-own-project)
-    Before: [Setup Linux Server](setup-linux-server.md). An AI agent needs nothing of this page: it debugs with [`run_gdb`](tools/serial-and-gdb.md#gdb).
+    Before: [Linux Server Setup](linux-server-setup.md). An AI agent needs nothing of this page: it debugs with [`run_gdb`](tools/serial-and-gdb.md#gdb).
 
 ```mermaid
 flowchart LR
@@ -41,7 +41,7 @@ flowchart LR
     | **`lnxdev-cli debug`** | Asks the Main MCP for the board first, then connects it with GDB. VS Code starts it, you never type it |
     | OpenOCD, QEMU | OpenOCD talks to a real board through its debug probe. QEMU is the virtual board |
 
-!!! question "Why is this important"
+??? question "Why is this important"
     A log shows what the firmware has said. With a debugger you see **where it is** and what is in each variable, without another build. And because the board is reserved, no AI agent and no GitHub issue flashes it while you look.
 
 ## Extensions
@@ -66,7 +66,7 @@ VS Code needs an **extension** for each language and kind of debugging. The inst
 
 None of these is necessary, and the installation does not offer them. Install only what you use, **in the window of the server**. All were found in the Marketplace on 2026-12-29, and all are free. They were **not tried** with this server.
 
-| Tool of the [checklist](install-tools.md#the-checklist) | Extension | ID | What it adds |
+| Tool of the [checklist](tool-installation.md#the-checklist) | Extension | ID | What it adds |
 |---|---|---|---|
 | **`gdb-multiarch`, `openocd`** | **Peripheral Viewer** | `mcu-debug.peripheral-viewer` | The registers of the peripherals by their names, from the `.svd` file of the processor |
 |  | **MemoryView** | `mcu-debug.memory-view` | The memory of the board while it is stopped |
@@ -98,7 +98,7 @@ None of these is necessary, and the installation does not offer them. Install on
     | `lttng` | Trace Viewer for VSCode | `eclipse-cdt.vscode-trace-extension` | 3,300 |
     | `kicad-cli` | KiCad Viewer | `LukasLang.kicad-viewer` | 1,000 |
 
-    The programs in [See It as a Graph](install-tools.md#see-it-as-a-graph) open the same files without an extension.
+    The programs in [See It as a Graph](tool-installation.md#see-it-as-a-graph) open the same files without an extension.
 
 !!! danger "These take a board without asking the Main MCP"
     They open the serial port or the debug probe themselves. An AI agent or a GitHub issue can then flash the board meanwhile, and both fail.

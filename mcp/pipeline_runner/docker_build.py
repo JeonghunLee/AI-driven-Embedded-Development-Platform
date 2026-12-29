@@ -1,0 +1,127 @@
+"""Run the steps of a CI_ID in a container. Its Dockerfile is target_dockers/Dockerfile.<name>; the boards stay with the server."""
+
+import fcntl
+import hashlib
+import os
+import re
+import signal
+import subprocess
+import threading
+import time
+import uuid
+from collections.abc import Iterator
+from contextlib import contextmanager, suppress
+from pathlib import Path
+
+from mcp.server.mcpserver.exceptions import ToolError
+
+LABEL = "lnxdev.dockerfile"  # the checksum of the Dockerfile that an image was made from
+IMAGE = re.compile(r"^# *image: *([a-z0-9][\w./-]*:[\w.-]+) *$", re.MULTILINE)
+PROJECTS = re.compile(rb"^# *projects:.*\n", re.MULTILINE)
+SECONDS = 3600  # an image can have several gigabytes
+MISSING = "Docker is missing, or does not run for this account. Install it: lnxdev-cli install docker"
+
+
+@contextmanager
+def turn(dockerfile: Path, stop: threading.Event | None = None) -> Iterator[bool]:
+    """Wait until no other build runs in a container: each one uses all processors, so two at a time make both slow. False: stopped."""
+    with (dockerfile.parent / ".lock").open("a") as file:  # free when this process ends, however it ends
+        alone = False
+        while not alone and not (stop and stop.is_set()):
+            try:
+                fcntl.flock(file, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                alone = True
+            except BlockingIOError:
+                time.sleep(0.2)
+        yield alone
+
+
+def image_of(dockerfile: Path) -> str:
+    """Return the name of the image, which the Dockerfile has in its first line."""
+    try:
+        found = IMAGE.search(dockerfile.read_text(encoding="utf-8"))
+    except (OSError, UnicodeError) as exc:
+        raise ToolError(f"{dockerfile} cannot be read: {exc}") from None
+    if not found:
+        raise ToolError(f"{dockerfile} needs a line such as: # image: <account>/{dockerfile.suffix[1:]}-build:1.0")
+    return found[1]
+
+
+def prepare(dockerfile: Path, stop: threading.Event | None = None) -> str:
+    """Return the image that was made from exactly this Dockerfile: the one here, the one of Docker Hub, or else a new one."""
+    image = image_of(dockerfile)
+    content = PROJECTS.sub(b"", dockerfile.read_bytes().replace(b"\r\n", b"\n"))  # one more project changes nothing in the image
+    wanted = hashlib.sha256(content).hexdigest()
+    if _docker("version", "--format", "{{.Server.Version}}").returncode:
+        raise ToolError(MISSING)
+    if _made_from(image) == wanted:
+        return image
+    with turn(dockerfile, stop) as alone:
+        if not alone:
+            raise ToolError("Stopped while it was waiting for another build.")
+        if _made_from(image) != wanted:  # another build may have made it meanwhile
+            _docker("pull", "--quiet", image, stop=stop)  # it may not be there yet
+        if _made_from(image) != wanted:
+            done = _docker("build", "--label", f"{LABEL}={wanted}", "--tag", image, "--file", str(dockerfile), str(dockerfile.parent), stop=stop)
+            if done.returncode:
+                raise ToolError(f"The image {image} cannot be made: {done.stdout[-2000:].strip()}")
+    return image
+
+
+def command(dockerfile: Path, directory: Path, variables: dict[str, str], step: list[str]) -> tuple[list[str], str]:
+    """Return the command that runs a step in a new container, and the name of this container. It sees only the project."""
+    name, project = f"lnxdev-{uuid.uuid4().hex[:12]}", _project(dockerfile, directory)
+    account = [] if _rootless() else ["--user", f"{os.getuid()}:{os.getgid()}", "--env", "HOME=/tmp"]  # else the files would belong to root
+    given = [part for key, value in variables.items() for part in ("--env", f"{key}={value}")]
+    return ["docker", "run", "--rm", "--init", "--name", name, "--volume", f"{project}:{project}", "--workdir", str(directory),
+            *account, *given, image_of(dockerfile), *step], name  # fmt: skip
+
+
+def remove(name: str) -> None:
+    """Stop a container whose step was stopped: it does not end with its command."""
+    with suppress(ToolError):  # the result of the step is more important
+        _docker("rm", "--force", name, seconds=60)
+
+
+def _project(dockerfile: Path, directory: Path) -> Path:
+    """Return the folder of the whole project, because the build can be in a folder of it."""
+    workspace = dockerfile.parent.parent  # target_projects is next to target_dockers, and can have another name
+    return workspace.joinpath(*directory.relative_to(workspace).parts[:2]) if directory.is_relative_to(workspace) else directory
+
+
+def _rootless() -> bool:
+    return "name=rootless" in _docker("info", "--format", "{{.SecurityOptions}}").stdout
+
+
+def _made_from(image: str) -> str:
+    done = _docker("image", "inspect", "--format", f'{{{{index .Config.Labels "{LABEL}"}}}}', image)
+    return done.stdout.strip() if not done.returncode else ""
+
+
+def _docker(*arguments: str, stop: threading.Event | None = None, seconds: float = SECONDS) -> subprocess.CompletedProcess:
+    """Run docker. Setting stop ends a long pull or build, so that the project and the board do not stay reserved."""
+    try:
+        process = subprocess.Popen(["docker", *arguments], stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                                   text=True, errors="replace", start_new_session=True)  # fmt: skip
+    except FileNotFoundError:
+        raise ToolError(MISSING) from None
+    deadline = time.monotonic() + seconds
+    with process:
+        while True:
+            try:
+                output, _ = process.communicate(timeout=0.2 if stop else seconds)
+                return subprocess.CompletedProcess(process.args, process.returncode, output)
+            except subprocess.TimeoutExpired:
+                stopped = stop and stop.is_set()
+                if stopped or time.monotonic() >= deadline:
+                    _end(process)
+                    raise ToolError(f"Stopped during docker {arguments[0]}." if stopped else f"docker {arguments[0]} took longer than {seconds:g} seconds.") from None
+
+
+def _end(process: subprocess.Popen) -> None:
+    """End docker with its plugins: buildx is a process of its own, and would go on with the build."""
+    for number in (signal.SIGTERM, signal.SIGKILL):
+        with suppress(ProcessLookupError):
+            os.killpg(process.pid, number)
+        with suppress(subprocess.TimeoutExpired):
+            process.wait(5)

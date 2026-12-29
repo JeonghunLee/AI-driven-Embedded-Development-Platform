@@ -166,19 +166,19 @@ A self-hosted runner of GitHub Actions runs fixed steps on a computer with board
 
 | Goal | Documentation |
 |---|---|
-| Install Claude Code or Codex | [Setup AI Agents](setup-ai-agents.md) |
-| **Install the server and connect an agent** | [Setup Linux Server](setup-linux-server.md) |
-| Install the programs of the tests | [Install Tools](install-tools.md) |
-| Let the server work with GitHub issues and results | [Setup GitHub](setup-github.md) |
-| Give each AI agent a role | [Roles of the AI Agents](setup-ai-agents.md#roles-of-the-ai-agents) |
-| Create the folders for projects, tools, and results | [Workspace Structure](workspace-structure.md), then [Check Workspace](check-workspace.md) |
+| Install Claude Code or Codex | [AI Agent Setup](ai-agent-setup.md) |
+| **Install the server and connect an agent** | [Linux Server Setup](linux-server-setup.md) |
+| Install the programs of the tests | [Tool Installation](tool-installation.md) |
+| Let the server work with GitHub issues, results, and Docker Hub | [GitHub and Docker Setup](github-docker-setup.md) |
+| Give each AI agent a role | [Roles of the AI Agents](ai-agent-setup.md#roles-of-the-ai-agents) |
+| Create the folders for projects, tools, and results | [Workspace Structure](workspace-structure.md), then [Environment Verification](environment-verification.md) |
 | Find your way in the source code | [Source Structure](source-structure.md) |
 | See every tool | [MCP Overview](tools/overview.md) |
 | See which tool takes which ID | [IDs in the MCP](tools/ids-in-the-mcp.md) |
 | Share boards between agents | [Device Locks](tools/device-locks.md) |
 | Run firmware without hardware | [Virtual Board](tools/virtual-board.md) |
 | Use a serial port or GDB | [Serial and GDB](tools/serial-and-gdb.md) |
-| Stop a board at a line of its source, yourself | [Debug in VS Code](debug-in-vs-code.md) |
+| Stop a board at a line of its source, yourself | [VS Code Debugging](vs-code-debugging.md) |
 | **Test a board, and find out why a test fails** | [Test Automation](test-automation.md) |
 | Find out why firmware crashed | [Crash Analysis](tools/crash-analysis.md) |
 | Find slow code | [Profilers](test-framework/profilers.md) |
@@ -586,4 +586,4 @@ Everything about one job is in one folder. A summary never replaces its log. Det
 --8<-- "README.md:roles"
 
 !!! success "Next"
-    [Setup AI Agents](setup-ai-agents.md), then [Setup Linux Server](setup-linux-server.md)
+    [AI Agent Setup](ai-agent-setup.md), then [Linux Server Setup](linux-server-setup.md)

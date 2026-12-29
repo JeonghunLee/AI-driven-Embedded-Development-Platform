@@ -23,7 +23,7 @@ WRONG_LETTERS = {  # what begins with PL- is a pipeline, and with BD- a board
 BOX_LINES = 12  # of a box that is always open
 ROW_NODES = 6  # of a picture in one straight row
 MENU_ENTRIES = 20  # headings of the levels 2 and 3 on one page
-MENU_NAMES = {"Pipeline": "Pipeline Runner", "Workspace": "Check Workspace", "Profiling": "Profilers", "Install and Connect": "Setup Linux Server"}  # or in small letters
+MENU_NAMES = {"Install Tools": "Tool Installation", "Debug in VS Code": "VS Code Debugging", "Pipeline": "Pipeline Runner", "Workspace": "Environment Verification", "Profiling": "Profilers", "Install and Connect": "Linux Server Setup"}  # or in small letters
 
 
 def read(path: str | Path) -> str:
@@ -106,7 +106,7 @@ def specification() -> list[str]:
     pages = [path.relative_to(ROOT / "docs").as_posix() for path in sorted(pages_of_the_site())]
     for name, page in re.findall(r"^ +- \"?(.+?)\"?: ([\w/-]+\.md)$", menu, re.MULTILINE):  # people find a page by the same name everywhere
         title = read(f"docs/{page}").split("\n", 1)[0].removeprefix("# ")
-        found += [f"mkdocs.yml: the menu says {name}, and the title of {page} is {title}"] if name not in (title, "Overview") else []
+        found += [f"mkdocs.yml: the menu says {name}, and the title of {page} is {title}"] if name not in (title, title.removeprefix("VS Code "), "Overview") else []
         words = re.sub(r"[^a-z0-9]+", "-", title.lower()).strip("-")
         if Path(page).stem not in ("overview", "index") and not set(Path(page).stem.split("-")) <= set(words.split("-")):
             found.append(f"docs/{page}: its name must have the words of its title: {words}.md")
@@ -235,7 +235,7 @@ def problems() -> list[str]:
     found += [f"docs/tools/overview.md: the tool {name} is missing" for name in sorted(tools() - listed)]
     found += [f"docs/tools/overview.md: the tool {name} does not exist" for name in sorted(listed - tools())]
     rules = read("AGENTS.md")  # agents only follow a skill that is named there
-    found += [f"AGENTS.md: the skill {path} is missing in the table of Skills" for skill in sorted(path for folder in ("docs", "mcp", "target_projects", "target_tools", "target_reference") for path in (ROOT / folder).rglob("SKILL.md")) if f"| `{(path := skill.relative_to(ROOT).as_posix())}`" not in rules]
+    found += [f"AGENTS.md: the skill {path} is missing in the table of Skills" for skill in sorted(path for folder in ("docs", "mcp", "target_projects", "target_tools", "target_dockers", "target_reference") for path in (ROOT / folder).rglob("SKILL.md")) if f"| `{(path := skill.relative_to(ROOT).as_posix())}`" not in rules]
     names = read("docs/specification/cli-commands.md")
     return found + missing() + options() + specification() + ids_and_counts() + lists_of_the_source() + steps_of_the_pipelines() + pictures_and_examples() + [f"docs/specification/cli-commands.md: the command {name} is missing" for name in sorted(commands) if f"`{name}" not in names]
 

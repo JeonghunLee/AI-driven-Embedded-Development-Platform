@@ -35,7 +35,7 @@ flowchart LR
     | **DIO 0**, **W1**, **1+**, **V+** | Pins of the Analog Discovery 2: digital pin, generator, input of the oscilloscope, supply |
     | **ADBUS0**, **BDBUS0** | First pin of channel A and of channel B of the FT2232H |
 
-!!! question "Why is this important"
+??? question "Why is this important"
     | Reason | Example |
     |---|---|
     | **An instrument can be wrong as well** | Test it first. Then a failed test of the board is a problem of the board |
@@ -54,7 +54,7 @@ flowchart LR
 | **[Power Supply](#power-supply)** | Switches a board, and measures its current | `CT-BENCH-001`, `003` | **Yes** | **Yes**, not tried with a real one yet |
 | **[Multimeter](#multimeter)** | One exact value | `CT-BENCH-005` | **Yes** | **Yes**, not tried with a real one yet |
 | **[Bench](#bench)** | A board with several of these instruments | `CT-BENCH-*` | **Yes** | **Yes**, not tried with real ones yet |
-| **[Thermal Camera](../hardware/order-and-finished-board.md#thermal-camera)** | **Heat inspection of the PCB**: hot spots and parts that get too warm | `CT-THERMAL-*` | **Yes** | Not yet; images from a file with `lnxdev-cli thermal` |
+| **[Thermal Camera](../hardware/board-inspection.md#thermal-camera)** | **Heat inspection of the PCB**: hot spots and parts that get too warm | `CT-THERMAL-*` | **Yes** | Not yet; images from a file with `lnxdev-cli thermal` |
 | **[Wi-Fi Sniffer](#wi-fi-sniffer)** | What the board really sends by radio, how strong, and how often again | `CT-SNIFFER-*` | **Yes** | **Yes**: passed with an ESP32 and an ESP32-S3 |
 | **[FPGA](#fpga)** | Logic that you program yourself | `CT-FPGA-*` | **Yes** | Not yet |
 
@@ -245,7 +245,7 @@ Several instruments in one box: oscilloscope, logic analyzer, generators, and, d
     | **1** | **Adept Runtime**: USB connection to the device | **[Download Adept Runtime](https://digilent.com/reference/software/adept/runtime-previous-versions)** | **`digilent.adept.runtime_2.30.1_amd64.deb`** | `digilent.adept.runtime` |
     | **2** | **WaveForms**: the SDK that measures | **[Download WaveForms](https://digilent.com/reference/software/waveforms/waveforms-3/previous-versions)** | **`digilent.waveforms_3.25.1_amd64.deb`** | `digilent.waveforms` |
 
-    Leave both files in **Downloads**, and run the VS Code task [`Setup-2: Install Missing Tools`](../install-tools.md#download-by-hand). With WSL, this is the folder Downloads of Windows. For another server, copy them there first:
+    Leave both files in **Downloads**, and run the VS Code task [`Setup-2: Install Missing Tools`](../tool-installation.md#download-by-hand). With WSL, this is the folder Downloads of Windows. For another server, copy them there first:
 
     ```bash
     scp digilent.*.deb dev-server:Downloads/
@@ -321,7 +321,7 @@ All models: [Test and Measurement](https://digilent.com/reference/test-and-measu
 #### Wires
 
 !!! tip "Change only one wire"
-    Keep `W1` on `1+`, `GND` on `1-` and `2-`, and `DIO 1` on `DIO 2`. Then move only the wire on `2+`:
+    Keep `W1` on `1+`, and `GND` on `1-` and `2-`. Then move only the wire on `2+`:
 
     | Wire on `2+` | Tests |
     |---|---|
@@ -330,9 +330,12 @@ All models: [Test and Measurement](https://digilent.com/reference/test-and-measu
     | `W2` | `CT-DIGILENT-014` |
     | `W1` | `CT-DIGILENT-015` |
 
-    `CT-DIGILENT-029` also needs `V+` on `2+`, but it drives `DIO 0` to `7`. **Remove the wire between `DIO 1` and `DIO 2` first**: two outputs would work against each other.
+    `CT-DIGILENT-029` also needs `V+` on `2+`.
 
     `CT-DIGILENT-011` needs two resistors of 1 kOhm: `W1` and `1+`, first resistor, `2+`, second resistor, `GND`. Remove `V+` from `2+` first. `CT-DIGILENT-017` needs 4.7 kOhm from `DIO 5` and from `DIO 6` to `V+`.
+
+!!! danger "`DIO 1` on `DIO 2`: only for `CT-DIGILENT-010` and `016`"
+    **Remove this wire before every other test.** `CT-DIGILENT-020`, `021`, and `029` drive both pins: two outputs would work against each other.
 
 !!! note "It also has an FTDI chip"
     Its USB ID is `0403:6014`, and that of the FT2232H is `0403:6010`. The tests open only the right one. Close the program WaveForms first, because only one program can use the device.
@@ -448,7 +451,7 @@ Switches the board on and off, and measures what it needs. It understands SCPI, 
 | **Does the board get the right voltage, and how much current does it need?** | `CT-BENCH-001` |
 | **How long does it need to start?** | `CT-BENCH-003` |
 
-A current above `max_current` of the board switches it off at once. See [Bench](#bench).
+A current above `max_current` of the board switches it off: it is measured 0.5 s after the start. See [Bench](#bench).
 
 ## Multimeter
 
@@ -562,7 +565,7 @@ flowchart LR
     | **ACK** | The short answer "received" |
     | **pcap** | File of a recording, for `tcpdump` and Wireshark |
 
-!!! question "Why is this important"
+??? question "Why is this important"
     | Reason | Example |
     |---|---|
     | **The log of the board shows only its own view** | It says "sent", but nothing was in the air |

@@ -100,7 +100,7 @@ body:
         | PL-C-Check | Builds a small C library, a ring buffer as for a UART, and checks it with the tools of Linux: size, unit test, memory errors, thread errors, and coverage | None | - |
         | PL-C-Profile | Measures the program of `PL-C-Check` with four profilers, one after another | None | - |
         | PL-Crash-Report | Runs a firmware that crashes on purpose on the virtual board, and finds with GDB where it is and which address was wrong | BD-Sim-1 (virtual) | - |
-        | PL-ESP32 | Builds the test firmware with ESP-IDF, writes it to a real ESP32 through JTAG, and tests its UART and a breakpoint | **BD-ESP32** (real) | CT-JTAG-* |
+        | PL-ESP32 | Builds the test firmware with ESP-IDF, writes it to a real ESP32 through JTAG, and tests its UART and a breakpoint | **BD-ESP32** (real) | CI-ESP32-001, CT-JTAG-* |
         | PL-ESP32-Check | Checks in less than a minute whether the real ESP32 is healthy: its firmware runs, USB-UART and USB-JTAG work, and the firmware goes on afterwards | **BD-ESP32** (real) | CT-JTAG-001, CT-JTAG-002, CT-JTAG-004 |
         | PL-ESP32-Crash | Lets the real ESP32 crash and hang on purpose, and checks that it names the cause and starts again | **BD-ESP32** (real) | CT-ESP32-003, CT-ESP32-004 |
         | PL-ESP32-Full | Builds, flashes, and tests the firmware on a real ESP32, only with IDs: `CI_ID`, `CD_ID`, and `CT_ID` | **BD-ESP32** (real) | CI-ESP32-001, CD-ESP32-001, CT-UART-002, CT-UART-003, CT-JTAG-*, CT-ESP32-001, CT-ESP32-005, CT-ESP32-006, CT-ESP32-007, CT-ESP32-008 |
@@ -114,7 +114,7 @@ body:
         | PL-PCB-AM62A7 | The way to an own circuit board, with a real one: it starts with the board of TI for the AM62A7 (SK-AM62A-LP, 12 layers, LPDDR4), takes HDMI out, and checks the rest from the circuit to the files for the factory | None | DV-DRC-006, DV-ERC-002, DV-DRC-007, DV-DRC-009, DV-DRC-010, DV-DRC-008, DV-SIM-010, DV-SIM-011, DV-DRC-011 |
         | PL-PCB-Check | Checks a circuit board in the order in which it is made: circuit diagram, layout, simulation, tracks, files for the factory | None | DV-ERC-001, DV-DRC-002, DV-DRC-001, DV-SIM-003, DV-SIM-002, DV-SIM-005, DV-SIM-006, DV-DRC-005, DV-DRC-004 |
         | PL-PCB-ESP32S3 | The way to an own board with an ESP32-S3: it starts with the board of Espressif, the ESP32-S3-DevKitC-1 v1.1 (2 layers, 48 parts), takes the USB-UART chip and its USB port out, and checks the rest from the circuit to the files for the factory | None | DV-DRC-012, DV-ERC-003, DV-DRC-013, DV-SIM-012, DV-DRC-014 |
-        | PL-Sim-ESP32 | Builds the test firmware with ESP-IDF, runs it on a virtual ESP32 (QEMU), and tests its UART and a breakpoint | BD-Sim-ESP32 (virtual) | - |
+        | PL-Sim-ESP32 | Builds the test firmware with ESP-IDF, runs it on a virtual ESP32 (QEMU), and tests its UART and a breakpoint | BD-Sim-ESP32 (virtual) | CI-ESP32-002 |
         | PL-Sim-ESP32-Full | Builds, starts, and tests the firmware on a virtual ESP32 (QEMU), only with IDs: `CI_ID`, `CD_ID`, and `CT_ID` | BD-Sim-ESP32 (virtual) | CI-ESP32-002, CD-ESP32-002, CT-UART-002, CT-UART-003 |
         | PL-Sim-Linux | Starts Linux on a virtual ARM64 board (QEMU) and asks it on its UART console, as on a real board: memory, kernel messages, network driver, and the speed of the network | BD-Sim-Linux (virtual) | - |
         | PL-Thermal-Check | Checks the temperatures of a circuit board, with images of an imitated camera | None | CT-THERMAL-001, CT-THERMAL-002, CT-THERMAL-003, CT-THERMAL-004, CT-THERMAL-005 |

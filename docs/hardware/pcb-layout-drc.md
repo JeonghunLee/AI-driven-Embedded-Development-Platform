@@ -1,10 +1,10 @@
-# PCB Layout: DRC
+# PCB Layout Verification (DRC)
 
 <br/>
 
-!!! abstract "PCB Layout: DRC"
-    The **Design Rule Check** of KiCad finds mistakes in the layout. After it, Gerbv looks at what the factory really gets.
-    [Hardware Verification](overview.md) · [Schematic](schematic-erc.md) · [Order and Finished Board](order-and-finished-board.md)
+!!! abstract "PCB Layout Verification (DRC)"
+    The **Design Rule Check** of KiCad finds mistakes in the layout. After it, Gerbv looks at what the factory really gets, and the checked files can be [ordered](#order-the-board).
+    [Hardware Verification](overview.md) · [Schematic](schematic-erc.md) · [Board Inspection](board-inspection.md)
 
 !!! info "Terms"
     | Term | Meaning |
@@ -194,7 +194,7 @@ Take the board of TI, remove what you do not need, and keep the values of the di
     - **Skew:** how much later one signal arrives than another one that belongs to it. 1 mm of track is about 5.9 ps.
     - **Via:** a hole that leads a track to another layer.
 
-!!! question "Why not simply delete the parts?"
+??? question "Why not simply delete the parts?"
     A block is connected with the rest: pins of the processor become free, a reset line loses its receiver, a regulator feeds nothing any more. If this is not seen, the own board has inputs without a level, or parts that nobody needs.
 
 ```bash
@@ -244,7 +244,7 @@ These designs were opened with `kicad-cli pcb import` or with KiCad on this serv
 | **AM6232** | PocketBeagle 2, moved to KiCad | [mwelling/pocketbeagle2-kicad](https://github.com/mwelling/pocketbeagle2-kicad); [original](https://openbeagle.org/pocketbeagle/pocketbeagle-2) | KiCad, also the circuit diagram | Not stated in this repository |
 
 !!! warning "Do not publish the files of TI"
-    `lnxdev-cli install boards` downloads the design of the AM62A7 from TI into `~/workspace/target_reference/AM62A7` of your server, with its source in `SOURCE.txt`. The [checklist](../install-tools.md#the-checklist) shows whether it is there, as `AM62A7 design`. The files belong to TI and are not in this repository.
+    `lnxdev-cli install boards` downloads the design of the AM62A7 from TI into `~/workspace/target_reference/AM62A7` of your server, with its source in `SOURCE.txt`. The [checklist](../tool-installation.md#the-checklist) shows whether it is there, as `AM62A7 design`. The files belong to TI and are not in this repository.
 
 ## Board with an ESP32-S3
 
@@ -298,7 +298,7 @@ flowchart LR
     | **With R5 and C6** | The pin rises slowly. The chip starts when it reaches about 2.5 V, long after the supply is ready |
     | **Without C6** | The pin rises with the supply, so the chip starts too early. Such a board starts only sometimes |
 
-!!! question "Why must C15 be mounted on the own board?"
+??? question "Why must C15 be mounted on the own board?"
     Both USB ports share the capacitor `C3` at their 5 V, and it belongs to the port that goes away. Espressif has left a second place, `C15`, empty beside the other port. The own board needs the capacitor there. Without it, `DV-ERC-003` fails.
 
 !!! note "What the import does not bring along"
@@ -323,6 +323,139 @@ pcb-python board_design.py --board ESP32-S3 remove "USB TO UART" "AUTO PROGRAM" 
     | Rules for the circuit | [Hardware Design Guidelines of the ESP32-S3](https://docs.espressif.com/projects/esp-hardware-design-guidelines/en/latest/esp32s3/index.html) |
 
     The files belong to Espressif. They are only on the server and not in this repository.
+
+## Order the Board
+
+<br/>
+
+**Written, but not tried with the real manufacturer yet**: PCBWay has to give you a key first. The way up to the files for the manufacturer works, see `DV-DRC-005`. A PCB can be ordered online, and some manufacturers let a program do a part of it. So the way from the design to the order can be one [pipeline](../tools/pipeline-runner.md):
+
+```mermaid
+flowchart LR
+    subgraph DESIGN["Your design"]
+        direction TB
+        K["KiCad <br/> ERC, DRC"] --> E["Export <br/> Gerber, drill, parts"] --> C["CHECK <br/> DV tests"]
+    end
+    subgraph SHOP["Manufacturer"]
+        direction TB
+        Q["Price"] --> CART["Shopping cart"]
+    end
+    DESIGN -->|passed| SHOP
+    SHOP --> YOU["YOU <br/> check and pay"]
+    YOU --> ST["State of the production"]
+
+    classDef entry fill:#1c7ed633,stroke:#1c7ed6,stroke-width:2px
+    classDef result fill:#2f9e4433,stroke:#2f9e44,stroke-width:2px
+    classDef focus fill:#f08c0033,stroke:#f08c00,stroke-width:4px,font-weight:bold
+    classDef mcp fill:#7048e833,stroke:#7048e8,stroke-width:2px
+    class K entry
+    class E,C,Q,CART mcp
+    class YOU focus
+    class ST result
+    style DESIGN fill:#1c7ed611,stroke:#1c7ed6,stroke-dasharray:5 5
+    style SHOP fill:#7048e811,stroke:#7048e8,stroke-dasharray:5 5
+```
+
+!!! info "Terms"
+    | Term | Meaning |
+    |---|---|
+    | **Gerber files** | One drawing for each layer of the board; the manufacturer works from them |
+    | **API** | A website for programs instead of people |
+    | **Key** | The password of a program. Who has it can order in your name |
+    | **HASL**, **Immersion gold** | Surface of the pads: tin, or gold for very small parts |
+
+??? question "Why is this important"
+    | Reason | Example |
+    |---|---|
+    | **Nobody types the size again** | It is read from the same files that are ordered |
+    | **The price is known during the design** | A smaller hole or a fourth layer can cost several times as much |
+    | **Order only checked files** | The pipeline stops when a test fails, but `cart` does not look at the results. Check them yourself first |
+
+### Order with PCBWay
+
+The command `lnxdev-cli pcb-order` does one step at a time:
+
+```bash
+lnxdev-cli pcb-order look  board.zip
+lnxdev-cli pcb-order price board.zip --quantity 5 --city Seoul --postal-code 04524
+lnxdev-cli pcb-order cart  board.zip --quantity 5 --days 3 --approved
+lnxdev-cli pcb-order state W0002AS1
+```
+
+| Step | What it does | What leaves the server |
+|---|---|---|
+| `look` | Reads size, layers, and the smallest hole from the files | **Nothing** |
+| `price` | Asks for the price of each production time, and of the shipping | Size, options, city, and postal code; **not the design** |
+| `cart` | Puts the board into the shopping cart | **The design.** Only with `--approved`, after a person has allowed it |
+| `state` | Shows which steps of the production are finished | The order number |
+| Pay | **Not possible with this command** | You do it on the website |
+
+Give `cart` the same options for the board as `price`:
+
+| Option | Default | Values |
+|---|---|---|
+| `--size` | Read from the files | `WIDTHxLENGTH` in mm, only for a board with a round outline |
+| `--quantity` | `5` | 5, 10, 15, up to 1000 |
+| `--thickness` | `1.6` | 0.4 to 2.0 mm |
+| `--track` | `6` | Smallest track and distance: 3, 4, 5, 6, or 8 mil; 6 mil are 0.15 mm |
+| `--color` | `Green` | Red, Yellow, Blue, White, Black, Purple, Matt black, Matt green |
+| `--finish` | `HASL lead free` | Surface of the pads: HASL with lead, Immersion gold, OSP |
+
+Only `price` needs the address, for the shipping:
+
+| Option | Default | Values |
+|---|---|---|
+| `--city`, `--postal-code` | None, required | Where it is sent to |
+| `--country`, `--country-name` | `KR`, `Korea, South` | Two letters, and the name |
+| `--carrier` | `dhl` | sf-express, ems, e-packet, china-post, fedex, standard |
+
+`cart` also needs `--days`, the days of production from the answer to `price`. The API does not name the currency of its prices, so check it in the shopping cart. If `cart` ends with an error, look there before you try again: the board can be there already.
+
+!!! tip "Get a key"
+    1. Register at [PCBWay](https://www.pcbway.com/), then ask for access to the API at the address on [its page](https://www.pcbway.com/api_cooperation.html). PCBWay decides who gets it.
+    2. Write the key into a file that only you can read:
+
+    ```bash
+    install -m 600 /dev/null ~/.config/lnxdev-mcp/pcbway-key
+    nano ~/.config/lnxdev-mcp/pcbway-key
+    ```
+
+    Never put the key into a project, an issue, or a chat.
+
+| What was tried | Result |
+|---|---|
+| Files of KiCad and of the example | **Read correctly** |
+| All steps with an imitated manufacturer | **Passed** in the tests of this server |
+| The real PCBWay | Not yet, a key is needed |
+
+### Manufacturers
+
+<br/>
+
+| Manufacturer | Connection | What a program can do | Access |
+|---|---|---|---|
+| **PCBWay**, used here | [API for partners](https://api-partner.pcbway.com/) | Its API has price, shopping cart, cancel, payment, and state of the production. `lnxdev-cli pcb-order` uses only price, shopping cart, and state | Ask PCBWay for it |
+| **Any other**, such as JLCPCB or Aisler | [By hand](#order-from-another-manufacturer) on its website | Makes and checks the files. You upload them | Your account there |
+
+??? question "Why only PCBWay"
+    | Manufacturer | Reason |
+    |---|---|
+    | JLCPCB | It has an [API](https://api.jlcpcb.com/), but only for accounts that have applied for it. It can be added when you have one |
+    | Aisler | No public API. Its [plugin for KiCad](https://github.com/AislerHQ/PushForKiCad) uploads to an address that is not documented, so it can change at any time, and it cannot be tested without sending a design |
+
+### Order from Another Manufacturer
+
+The files are the same for every manufacturer, so only the upload is by hand:
+
+1. Check the design and make the files: `run_pipeline("PL-PCB-AM62A7")` for the board of TI, `PL-PCB-ESP32S3` for the one of Espressif, or for your own board the steps of this page.
+2. Look once more at size, layers, and holes. This sends nothing: `lnxdev-cli pcb-order look board.zip`
+3. Upload the `.zip` on the website, and compare the size and the number of layers there with step 2.
+
+!!! danger "A program never pays"
+    An order costs money and cannot be taken back once the production has started. The pipeline stops at the shopping cart, and a person checks the price, the files, and the address. The keys of the API stay on the server.
+
+!!! warning "An upload gives your design to another company"
+    Check first whether you may do this, for example with a design of your employer.
 
 !!! success "Next"
     Calculate how the circuit behaves: [Circuit Simulation](circuit-simulation.md).

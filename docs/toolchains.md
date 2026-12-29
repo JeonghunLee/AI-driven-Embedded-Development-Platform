@@ -4,7 +4,7 @@
 
 !!! abstract "Toolchains"
     A toolchain turns your source into a program for one kind of processor. This page shows which ones the server uses, where they are, and how to add your own.
-    [Target Boards](target-boards.md) · [Install Tools](install-tools.md) · [Pipeline Runner](tools/pipeline-runner.md)
+    [Target Boards](target-boards.md) · [Tool Installation](tool-installation.md) · [Pipeline Runner](tools/pipeline-runner.md)
 
 ```mermaid
 flowchart LR
@@ -30,7 +30,7 @@ flowchart LR
     | **Prefix** | The beginning of all program names of a toolchain, such as `arm-none-eabi-` in `arm-none-eabi-gcc` |
     | **SDK** | A toolchain together with the libraries of a chip or a Linux system, such as ESP-IDF |
 
-!!! question "Why is this important"
+??? question "Why is this important"
     | Reason | Example |
     |---|---|
     | **Another version builds another firmware** | A test fails, although nobody has changed the source |
@@ -56,7 +56,7 @@ flowchart LR
 
 | Toolchain | Command |
 |---|---|
-| Those of Ubuntu | `lnxdev-cli config --check --install`, or the task `Setup-2: Install Missing Tools`, see [Install Tools](install-tools.md) |
+| Those of Ubuntu | `lnxdev-cli config --check --install`, or the task `Setup-2: Install Missing Tools`, see [Tool Installation](tool-installation.md) |
 | [ESP-IDF](tools/esp32.md#tools) | `lnxdev-cli install esp-idf`; no `sudo`, everything is in `target_tools` |
 
 ## Add Your Own
@@ -114,14 +114,11 @@ step build make CROSS_COMPILE=arm-none-linux-gnueabihf-
 
 <br/>
 
-!!! warning "Planned"
-    Nothing of this section exists yet. Today every build uses the compilers of the server, as above.
-
-**A project can bring its whole build environment as a Dockerfile.** The files are in `~/workspace/target_dockers/`, one folder for each project, with the same name as in `target_projects/`. Only the build goes into the container; the board stays with the server:
+**This is the first choice: a Dockerfile has the whole build environment of a project.** The files are in `~/workspace/target_dockers/`, a few for all projects. Only the build goes into the container; the board stays with the server:
 
 ```mermaid
 flowchart LR
-    HUB[("Docker Hub <br/> images")] <--> BUILD["DOCKER <br/> build, simulation"]
+    HUB[("Docker Hub <br/> images")] <--> BUILD["DOCKER <br/> build"]
     BUILD --> FW["Firmware"]
     FW --> HW["Server itself <br/> flash, JTAG, UART, <br/> instruments"]
     HW --> BOARD["Target board"]
@@ -139,21 +136,51 @@ flowchart LR
 ```text
 ~/workspace/target_dockers/
 ├── SKILL.md               # skill for AI agents: how to make a Dockerfile here
-├── esp32/
-│   └── Dockerfile         # for target_projects/esp32, for example FROM espressif/idf:<version>
-└── <PROJECT>/
-    └── Dockerfile
+├── Dockerfile.esp32       # target boards with an ESP32 or ESP32-S3
+├── Dockerfile.arm         # target boards with ARM: Cortex-M, Cortex-R, ARM64 Linux
+└── Dockerfile.host        # work without a board: C and C++, FPGA, PCB
 ```
+
+The first two lines name the image, and **the projects that are built in it**:
+
+```dockerfile
+# image: jeonghunlee/esp32-build:6.1.1
+# projects: esp32, wifisniffer
+FROM espressif/idf:v6.1.1
+```
+
+!!! tip "Another environment for a project"
+    Add your project to the line `projects` of the file that fits. To exchange the environment, **move the name into another file**. Nothing else changes, and the image is not made again.
 
 | Question | Answer |
 |---|---|
-| When is it used? | When the project has a `Dockerfile` here. Without it, the build is as today, with `target_tools/<PROJECT>.toml` |
-| Where does the image come from? | From [Docker Hub](https://hub.docker.com/), as `jeonghunlee/lnxdev-<PROJECT>:<version>`. If it is not there yet, the server makes it from the `Dockerfile`, and registers it there under this name |
+| When is it used? | For every [`CI_ID`](pipeline/ci.md) of a project that is named here. No setting turns it on |
+| And without Docker on the server? | The build uses `target_tools/<PROJECT>.toml`, as [above](#add-your-own). A `CI_ID` with its own `tools` always does |
+| Where does the image come from? | From [Docker Hub](https://hub.docker.com/u/jeonghunlee). If it is not there, or was made from another `Dockerfile`, the server makes it |
 | What does the container see? | Only the folder of the project. Boards and instruments stay with the server, because a USB device gets lost in a container after a reset |
-| What must not be in it? | Source, passwords, keys, and SDKs whose license does not allow it: everybody can download a public image |
+| How many run at once? | **One build.** Each uses all processors, so the next one waits; two at a time would make both slow |
+| How do I see it? | The step `environment` and `build.json` of the build name the image |
 
-!!! danger "Docker means all rights"
-    Who may use Docker has all rights on the server. Add only accounts that you trust to the group `docker`.
+Install Docker and register an image: [Docker Images](github-docker-setup.md#docker-images).
+
+!!! warning "What must not be in an image"
+    Source, passwords, keys, and SDKs whose license does not allow it: everybody can download a public image. After a change of the `Dockerfile`, raise its version, so that an old build can be repeated.
+
+### Ready Images
+
+**Few images, each for several projects.** They are on [Docker Hub](https://hub.docker.com/u/jeonghunlee):
+
+| For | Image | Builds |
+|---|---|---|
+| **Target board** | `esp32-build:6.1.1` | ESP32 and ESP32-S3, with ESP-IDF 6.1.1 |
+| **Target board** | `arm-build:1.0` | Firmware for a Cortex-M or Cortex-R, and programs, kernel, and U-Boot for ARM64 Linux, such as the AM62A7 |
+| **Server** | `host-build:1.0` | Work without a board: C and C++ with Valgrind and coverage, FPGA logic with cocotb and Yosys, PCB with KiCad and ngspice |
+
+??? question "Why not one image for each project?"
+    Each image takes space, and time for its download. Projects that share one download it once. Tools for a board and tools for the server stay apart, so that no build downloads the other half.
+
+!!! note "Still on the server"
+    [ESP-IDF](tools/esp32.md#tools) is also needed there, for flash, GDB, and QEMU.
 
 !!! success "Next"
     Choose where the firmware runs: [Target Boards](target-boards.md), [Virtual Board (QEMU)](tools/virtual-board.md), or [ESP32 (ESP-IDF)](tools/esp32.md).

@@ -37,7 +37,7 @@ flowchart LR
     | **QEMU** | A program that imitates the ESP32, so that firmware runs without a board |
     | **Flash** | The memory that keeps the firmware without power |
 
-!!! question "Why is this important"
+??? question "Why is this important"
     | Reason | |
     |---|---|
     | **Our own firmware** | We know what it must do, so a test can tell right from wrong |
@@ -139,7 +139,7 @@ Everything that belongs to a board has the same name after its [two letters](../
 
 <br/>
 
-They are in `~/workspace/target_tools/esp-idf-tools/bin/`, so nothing is installed into the system.
+They are in `~/workspace/target_tools/esp-idf-tools/bin/`, so nothing is installed into the system. With [Docker](../toolchains.md#build-in-docker) on the server, the build uses the same ESP-IDF in a container instead; the other tools stay here.
 
 | Tool | Used for | Why this one |
 |---|---|---|
@@ -147,7 +147,7 @@ They are in `~/workspace/target_tools/esp-idf-tools/bin/`, so nothing is install
 | `qemu-system-xtensa` of Espressif | `BD-Sim-ESP32` | The QEMU of Ubuntu has no ESP32 |
 | `esptool` of Espressif | Flash `BD-ESP32-S3` through its UART | Part of ESP-IDF, and needs no debug probe |
 | `openocd-esp32` of Espressif | Flash and debug `BD-ESP32` | The OpenOCD 0.12 of Ubuntu can stop an ESP32, but cannot write its flash |
-| `xtensa-esp32-elf-gdb` | Breakpoints and variables, also [in VS Code](../debug-in-vs-code.md) | Part of ESP-IDF |
+| `xtensa-esp32-elf-gdb` | Breakpoints and variables, also [in VS Code](../vs-code-debugging.md) | Part of ESP-IDF |
 
 !!! info "Blog, in Korean: ESP32 and ESP-IDF"
     | Post | Topic |

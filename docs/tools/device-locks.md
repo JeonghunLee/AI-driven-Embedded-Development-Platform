@@ -6,13 +6,13 @@
     A lock gives **one job at a time** exclusive use of a board or instrument. The Sub Agent locks the device for the work that it gets.
     An agent locks it only to work on the device itself. The **Main MCP**, which always runs, gives each device to one process at a time.
 
-!!! question "Is a lock something else than the status?"
+??? question "Is a lock something else than the status?"
     **No. A lock is the status of the device in the Main MCP.** There is no second lock that could disagree with it:
 
     | Who uses the device | Status in [`get_mcp_status`](main-mcp.md#tools) | Who may start |
     |---|---|---|
     | Nobody | `idle` | The first one who asks |
-    | An agent with `lock_device`, `lnxdev-cli use`, [Debug in VS Code](../debug-in-vs-code.md), or a test with `hil` | `busy` | Nobody else |
+    | An agent with `lock_device`, `lnxdev-cli use`, [VS Code Debugging](../vs-code-debugging.md), or a test with `hil` | `busy` | Nobody else |
     | A pipeline | `pipeline` | Nobody else |
     | Nobody, but a tool or a cable is missing | `error` | It can be reserved, but the job will probably fail |
 
@@ -72,7 +72,7 @@ A job reserves only what it needs, and only as long as it needs it:
 | **Board**, its UART and JTAG, and instruments | Start of the job | End of the last run |
 | **Project**: the source that is built, a folder in `target_projects/` such as `hello` | Start of the run, before the build | The build that CI has kept is on the board. Without a `CI_ID` and `CD_ID`, the end of the run, because its tests use files of the project |
 
-!!! question "Why the project as well?"
+??? question "Why the project as well?"
     Two builds in one folder overwrite each other's files. Then a board can get the firmware of **another** request, and its test says nothing. This can happen although the boards are different.
 
 Everywhere that two jobs could meet:
@@ -128,7 +128,7 @@ The stopped run does not count in the statistics.
 |---|---|
 | `lnxdev-cli run` | It stops, as above |
 | `lnxdev-cli use` | **It is not stopped**, because nobody knows whether its program is just writing the flash. The agent is told who uses the device |
-| [Debug in VS Code](../debug-in-vs-code.md) | **It is not stopped**, because a person looks at the board. The status says `debug in VS Code` |
+| [VS Code Debugging](../vs-code-debugging.md) | **It is not stopped**, because a person looks at the board. The status says `debug in VS Code` |
 
 `get_mcp_status` shows the running and the waiting commands as `CLI MCP`. It has no process of its own: the command itself does the work, so its output and ++ctrl+c++ stay in the terminal.
 
@@ -239,7 +239,7 @@ flowchart LR
     | In the picture | Meaning |
     |---|---|
     | **Delegates work** | The pipeline locks the board itself, and can wait for it |
-    | **Debugs itself** | The agent calls `lock_device`. If the board is in use, it fails at once and says who has it |
+    | **Debugs itself** | The agent calls `lock_device`. If the board is in use, it fails at once and says who has it. A command `lnxdev-cli run` makes room first, within 45 seconds |
     | Waiting line | First come, first served |
     | Released | Also after a failure, and when the connection ends |
 
@@ -255,7 +255,7 @@ flowchart LR
 | `collect_logs` with a serial port | The Sub Agent | It waits, as above | After listening for `uart_seconds` |
 | `run_pipeline`, `run_gdb`, and other device tools | The AI Agent, with `lock_device` | `lock_device` fails at once | `unlock_device` |
 | `lnxdev-cli run`, `lnxdev-cli use` | The command itself, also the instruments | It ends at once, or waits with `--wait`, [behind all others](#commands-come-last) | After the last run, or when an agent or issue needs it |
-| [Debug in VS Code](../debug-in-vs-code.md) | `lnxdev-cli debug`, which VS Code starts | It waits 10 seconds, then it ends | When you stop debugging, or close VS Code |
+| [VS Code Debugging](../vs-code-debugging.md) | `lnxdev-cli debug`, which VS Code starts | It waits 10 seconds, then it ends | When you stop debugging, or close VS Code |
 
 A pipeline locks its **instruments** itself in all three cases: with the command, `delegate_work`, and `run_pipeline`.
 
@@ -269,7 +269,7 @@ A pipeline locks its **instruments** itself in all three cases: with the command
 | Rule | Behavior |
 |---|---|
 | One holder | Other requests of `lock_device` fail at once and report who holds the device, why, and until when |
-| **Waiting line** | First come, first served. When the device becomes free, the first one in line gets it, and nobody can overtake. Only [commands](#commands-come-last) are always behind agents and issues |
+| **Waiting line** | First come, first served. When the device becomes free, the first one in line gets it. Only a job that still waits for something else lets the next one go first. Only [commands](#commands-come-last) are always behind agents and issues |
 | Repeated tests | Between two runs, others go first; then the test waits up to 10 minutes for its next turn |
 | Owner only | Only the connection that locked a device can unlock it |
 | Timeout | For `lock_device`: 30 minutes by default, 24 hours at most; call `lock_device` again to extend it |
@@ -294,11 +294,11 @@ A pipeline locks its **instruments** itself in all three cases: with the command
 | **Files with entries** | `devices.toml`, `...ftdi.toml`, `...digilent.toml` | `devices.toml`, `...power_supply.toml` | `devices.toml` |
 
 !!! info "The names are examples"
-    Name your boards `BD-<name>`, for example after the processor. The name may contain letters, digits, `.`, `_`, and `-`, and can be used only once on a server. Everything that belongs to a board has the same name, see [Check Workspace](../check-workspace.md).
+    Name your boards `BD-<name>`, for example after the processor. The name may contain letters, digits, `.`, `_`, and `-`, and can be used only once on a server. Everything that belongs to a board has the same name, see [Environment Verification](../environment-verification.md).
 
 ### Where the Settings Are
 
-All of them are on the server in `~/workspace/mcp/configs/`. The [installation](../setup-linux-server.md#install-from-the-repository) has created the files:
+All of them are on the server in `~/workspace/mcp/configs/`. The [installation](../linux-server-setup.md#install-from-the-repository) has created the files:
 
 | File | Content |
 |---|---|
@@ -439,7 +439,7 @@ None of them changes an entry that exists. An example also adds its pipeline in 
 ### Step 3: Check
 
 ```bash
-lnxdev-cli config --check            # is each board and instrument in the settings connected?
+lnxdev-cli config --check            # read the list: is each board and instrument connected?
 lnxdev-cli status           # is it free, and is something missing?
 ```
 
@@ -473,7 +473,7 @@ All are optional. Write only what is really connected:
 | `console_login` | `{ user = "root", password_file = "~/.config/lnxdev-mcp/BD-Linux.password" }` | Only with `console`, if it asks for a login. The password is in a file of its own, see [Console First](../linux-analysis.md#console-first) |
 | `hw_ids` | `["HW-APP-001"]` | The [designs in this board](../hardware/overview.md), each with its version: the PCB, modules, and the logic of an FPGA. Its results name them |
 | `equipments` | `["ft2232"]` | Instruments that belong to the board; they are locked together. A board can have only this, if it [measures others](../target-boards.md#boards-in-use) |
-| `power` | `{ supply = "psu-1", channel = 1, max_current = 0.5 }` | Switches the board on and off. Above `max_current` in ampere, a pipeline switches it off |
+| `power` | `{ supply = "psu-1", channel = 1, max_current = 0.5 }` | Switches the board on and off. Above `max_current` in ampere, two times one after another, a pipeline switches it off |
 | `limits` | `voltage = { min = 3.2, max = 3.4 }` | What the tests `CT-BENCH-*` accept, see [Bench](../test-framework/test-equipment.md#bench) |
 | `drive` | `{ DIO0 = [0, 1] }` | Levels that a Digilent gives to pins of the board, one after another |
 | `target` | `"qemu-mps2-an385"`, `"qemu-esp32"`, `"qemu-arm64-linux"` | A virtual board. It has its own UART and GDB |

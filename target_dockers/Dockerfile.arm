@@ -1,0 +1,17 @@
+# image: jeonghunlee/arm-build:1.0
+# projects: hello
+# Target boards with ARM: firmware for a Cortex-M or Cortex-R, and programs, the kernel, and U-Boot for ARM64 Linux.
+FROM ubuntu:24.04
+# Both
+RUN apt-get update && apt-get install -y --no-install-recommends \
+        gcc g++ libc6-dev make cmake ninja-build pkg-config python3 git ca-certificates cppcheck file \
+    && rm -rf /var/lib/apt/lists/*
+# Cortex-M and Cortex-R
+RUN apt-get update && apt-get install -y --no-install-recommends \
+        gcc-arm-none-eabi libnewlib-arm-none-eabi libstdc++-arm-none-eabi-newlib \
+    && rm -rf /var/lib/apt/lists/*
+# ARM64 Linux; qemu-aarch64 runs a unit test without a board
+RUN apt-get update && apt-get install -y --no-install-recommends \
+        gcc-aarch64-linux-gnu g++-aarch64-linux-gnu qemu-user device-tree-compiler \
+        bc bison flex cpio kmod rsync xz-utils libssl-dev libelf-dev libgnutls28-dev uuid-dev swig python3-dev python3-setuptools python3-pyelftools \
+    && rm -rf /var/lib/apt/lists/*

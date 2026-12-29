@@ -16,9 +16,10 @@ from mcp.server.mcpserver.exceptions import ToolError
 from main_mcp.config import load_tools_dir
 from main_mcp.process_name import program, show_command
 
-ESP_IDF, PCB, SNIFFER, LINUX_BOARD = "setup_esp_idf.sh", "setup_pcb_tools.sh", "setup_wifi_sniffer.sh", "setup_linux_board.py"
+ESP_IDF, DOCKER, PCB, SNIFFER, LINUX_BOARD = "setup_esp_idf.sh", "setup_docker.sh", "setup_pcb_tools.sh", "setup_wifi_sniffer.sh", "setup_linux_board.py"
 TOOLS = {  # name: script, what it is
     "esp-idf": (ESP_IDF, "ESP-IDF, esptool, and QEMU, GDB, and OpenOCD for the ESP32 (6 GB)"),
+    "docker": (DOCKER, "Docker of this account, to build a project in a container; its packages of Ubuntu come first"),
     "wifi-sniffer": (SNIFFER, "Source of the firmware for an ESP32-S3 that listens to the Wi-Fi of a board"),
     "linux-board": (LINUX_BOARD, "Small Linux for the virtual ARM64 board BD-Sim-Linux (15 MB)"),
     "copper": (PCB, "FastHenry, FastCap, and the impedance of tracks (1 minute)"),
@@ -45,6 +46,7 @@ def commands(names: list[str], workspace: Path) -> list[list[str]]:
     folder = scripts()
     return [
         *([["bash", str(folder / ESP_IDF), str(workspace)]] if "esp-idf" in chosen else []),
+        *([["bash", str(folder / DOCKER)]] if "docker" in chosen else []),
         *([["bash", str(folder / SNIFFER)]] if "wifi-sniffer" in chosen else []),
         *([[sys.executable, str(folder / LINUX_BOARD), str(workspace)]] if "linux-board" in chosen else []),
         *([["bash", str(folder / PCB), *pcb]] if pcb else []),

@@ -139,17 +139,16 @@ flowchart TB
 
     You choose the steps, for example also only build and deploy. A **single** test needs no pipeline: `run_test("CT-UART-001")`.
 
-What a pipeline gives you, with or without a build:
-
-| Reason | What it means |
-|---|---|
-| **Fast repetition** | No language model between two steps, so a test can run hundreds of times, for example during the night |
-| **Same order every time** | The steps run strictly one after another, so two runs can be compared |
-| **Rare failures** | Many equal runs show how often a test fails, for example 3 of 100 |
-| Fewer tokens | The agent reads one report with errors and warnings, not the output of every step |
-| No AI agent needed | A person, `cron`, or GitHub Actions starts the same command. Only the Main MCP has to run |
-| Safe sharing | The board is reserved for the whole run, and nobody else can use it in between |
-| Time for other work | The agent can write code while the pipeline runs |
+??? question "What does a pipeline give you?"
+    | Reason | What it means |
+    |---|---|
+    | **Fast repetition** | No language model between two steps, so a test can run hundreds of times, for example during the night |
+    | **Same order every time** | The steps run strictly one after another, so two runs can be compared |
+    | **Rare failures** | Many equal runs show how often a test fails, for example 3 of 100 |
+    | Fewer tokens | The agent reads one report with errors and warnings, not the output of every step |
+    | No AI agent needed | A person, `cron`, or GitHub Actions starts the same command. Only the Main MCP has to run |
+    | Safe sharing | The board is reserved for the whole run, and nobody else can use it in between |
+    | Time for other work | The agent can write code while the pipeline runs |
 
 !!! tip "When not to use one"
     For a **single new question**, such as reading one register after a crash, use the MCP tools. If you repeat the same steps, make a pipeline of them.
@@ -242,7 +241,7 @@ step hot-spots --profile 3
 | Names | Without a TOML file and a script with the name of the folder, the pipeline does not run |
 | **Failure** | The first step that fails ends the script. It counts, even if the script goes on with `|| true` |
 | **Number of steps** | A script with only one step is refused before it starts; one without a step fails |
-| `on_failure` | A function of the script that runs once after a failure, to find its cause; it can only measure and read |
+| `on_failure` | A function of the script that runs once after a failure, to find its cause. Only measure and read in it: nothing checks this |
 | Change | Used by the next run, without a restart; a running one keeps its version, which is also in its result folder |
 | Mistake in a file | Only this pipeline cannot run; `get_pipelines` and `lnxdev-cli list` show the reason |
 
@@ -370,7 +369,7 @@ The run interval is **between** two runs. It is counted from the end of a run, a
 
 ![Two rows: only run 1 has build and flash, runs 2 and 3 have only the test boot](../imgs/timing_continuous.svg)
 
-With `--continuous`, only run 1 builds and flashes. The others only test. The next two pictures use it as well. The run interval stays the same.
+With `--continuous`, only run 1 builds and flashes. The others only test, until a run fails or the source changes. The next two pictures use it as well. The run interval stays the same.
 
 #### Board and Instrument
 
@@ -385,7 +384,7 @@ Without a pause, `measure` starts as soon as `boot` has passed. **The time betwe
 | **`sec_pause_in_run`** | `--pause 3` | Seconds, also `0.5` | A supply that has to settle, a network that comes up |
 | **`msec_pause_in_run`** | `--pause-ms 300` | Whole milliseconds | A short time after the board is ready |
 
-Use only one of them for a step: with both, the pipeline does not start, and says so.
+Use only one of them for a step: with both, the step fails and says so.
 
 ```bash
 # boot ends when the board prints "Ready"
@@ -740,7 +739,7 @@ With `-c`, a run after the first one skips build, deploy, and flash:
 | End | Commands stop when the agent disconnects |
 
 !!! tip "Keep the results"
-    Set `result_dir` in `server.toml`; the installation does it. Every job then keeps its folder `<RUN_ID>` in the shared [workspace](../check-workspace.md), with `report.json` for all runs and the files of each run, which start with `run-001-`, `run-002-`, ...
+    Set `result_dir` in `server.toml`; the installation does it. Every job then keeps its folder `<RUN_ID>` in the shared [workspace](../environment-verification.md), with `report.json` for all runs and the files of each run, which start with `run-001-`, `run-002-`, ...
     Without it, they are deleted when the agent disconnects.
 
 !!! warning "Issues are found by keywords"

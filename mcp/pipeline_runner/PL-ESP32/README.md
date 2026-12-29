@@ -17,7 +17,7 @@ Board: `BD-ESP32` (real board, needs approval). One after another; a step that f
 
 | Step | What it does | ID |
 |---|---|---|
-| `build` | CI: builds with ESP-IDF | - |
+| `build` | CI: builds with ESP-IDF, in Docker if the server has it | `CI-ESP32-001` |
 | `flash` | CD: writes the flash through JTAG and compares it | - |
 | `boot` | CT: the firmware starts | - |
 | `tick` | It keeps running | - |

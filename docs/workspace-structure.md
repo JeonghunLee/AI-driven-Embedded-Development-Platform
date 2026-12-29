@@ -4,7 +4,7 @@
 
 !!! abstract "Workspace Structure"
     The folders on the development server: your project, everything that automates the boards, and the results. What is where, who fills it, and what to back up.
-    [Check Workspace](check-workspace.md) · [Development Servers](development-servers.md) · [Configuration](specification/configuration.md)
+    [Environment Verification](environment-verification.md) · [Development Servers](development-servers.md) · [Configuration](specification/configuration.md)
 
 ## Structure and Roles
 
@@ -45,7 +45,7 @@ A pipeline or `CI_ID` then has `directory = "{project}"`, which is also the defa
 | `mcp` | Settings, pipelines, tools, tests, and the [files of the running MCPs](#files-of-each-mcp) |
 | `programs` | The installed commands, such as `lnxdev-pytest` |
 
-`target_reference/` has no name here: it is always in the workspace. `mcp/tools` has **only tools**: what runs on a board is in `target_projects`.
+`target_dockers/` and `target_reference/` have no name here: they are always in the workspace, beside `target_projects/`. `mcp/tools` has **only tools**: what runs on a board is in `target_projects`.
 
 You can add names. They work in `lock_dir`, `result_dir`, `pipelines_dir`, `output_dir`, and the `directory` and each `command` of a pipeline, also in `mcp/pipeline_runner/`. A name can use the names above it.
 
@@ -114,6 +114,63 @@ Each target has its own firmware or application, so each one is a project of its
     | 7 | What is no tool, but was in `mcp/tools` until v0.21.0 | Nothing: step 5 moves `boards` to `target_reference`, and `wifisniffer` and `linux-arm64` to `target_projects` |
     | 8 | Labels on GitHub, if you use issues | Rename them once, see [Earlier Names](tools/issue-labels.md#earlier-names) |
 
+### Server to GitHub
+
+`git push` on the server goes from the server to GitHub, and needs an SSH key. Choose one for each project:
+
+| | **Own key of the server** | **Share the key of your PC** |
+|---|---|---|
+| **Works without you** | **Yes**, also at night | No, only while you are connected |
+| Reaches | Only this one repository | Every repository of your GitHub account |
+
+=== "Own key of the server"
+
+    1. Run the task `Setup: GitHub SSH Key` in the window on the server, or the script. It asks for the Git name and email if they are missing, and shows a public key.
+
+        ```bash
+        bash ~/.local/share/lnxdev-mcp/setup/scripts/setup_github_ssh.sh ~/workspace/target_projects/my-esp32
+        ```
+
+    2. Add the key on the GitHub page that it names, and turn on **Allow write access**.
+    3. Press Enter. The script checks that the server can push.
+
+=== "Share the GitHub SSH key of your PC"
+
+    The remote server then pushes to GitHub with the key of your PC. The key itself stays on your PC.
+
+    1. On your PC, load your GitHub key into the SSH agent. On Windows, start the agent once in PowerShell as administrator: `Set-Service ssh-agent -StartupType Automatic; Start-Service ssh-agent`
+
+        ```bash
+        ssh-add ~/.ssh/id_ed25519      # the key that GitHub knows
+        ssh -T git@github.com          # shows your GitHub name
+        ```
+
+    2. Allow it for this one server in `~/.ssh/config` on your PC:
+
+        ```text
+        Host dev-server
+            ForwardAgent yes
+        ```
+
+    3. Connect again, with `ssh dev-server` or **Remote-SSH: Connect to Host**, and check it on the remote server:
+
+        ```bash
+        ssh-add -l                     # shows the key of your PC
+        ssh -T git@github.com          # shows your GitHub name
+        ```
+
+        `Permission denied` or `Could not open a connection to your authentication agent` means that the agent on your PC does not run, or has no key: do step 1 again.
+
+    4. The address of the repository must begin with `git@`. If the server had its own key before, remove that setting, because Git would use only that key:
+
+        ```bash
+        git remote set-url origin git@github.com:OWNER/REPOSITORY.git
+        git config --unset core.sshCommand
+        ```
+
+!!! danger "Share a key only with a server that you trust"
+    While you are connected, every program of your account there can use it, also an AI agent. Never write `ForwardAgent yes` under `Host *`.
+
 ## Files of Each MCP
 
 <br/>
@@ -150,6 +207,7 @@ Each target has its own firmware or application, so each one is a project of its
 | `target_projects/patch/` | No | The server writes the pages again from `result/`, with the next patch |
 | **`mcp/pipeline_runner/`, `mcp/pytest/`** | **A local repository** in `mcp/`, without a remote | Lost without a backup |
 | `mcp/configs/` | No, internal details | Lost without a backup |
+| `target_dockers/` | `esp32`, `arm`, and `host` in this repository | Put your own Dockerfiles into the repository of the project, and copy them |
 | `target_tools/` | No, too large | Install the cross compilers again. **Back up the `.toml` files** |
 | `target_reference/` | No, the files belong to other companies | `lnxdev-cli install boards` downloads them again |
 | `mcp/tools/` | No, too large | Install the programs again |
@@ -180,6 +238,7 @@ The repository has the **same folders** as `~/workspace` on the server, and the 
 | Folder | In the repository | On the server |
 |---|---|---|
 | **`target_projects/`** | `hello` and `esp32`, the examples | A copy, your own projects, and `patch/` |
+| **`target_dockers/`** | `esp32`, `arm`, and `host` | A copy, and the [Dockerfile](toolchains.md#build-in-docker) of your projects |
 | **`target_tools/`** | `hello.toml` and `esp32.toml` | A copy, and the cross compilers |
 | **`target_reference/`** | A list | The reference boards, after `lnxdev-cli install boards` |
 | `mcp/configs/` | Defaults, which work with a virtual board | `devices.toml` with your boards, `pytest.test_equipments.<name>.toml` with your instruments, `server.toml` with the settings of the server |
@@ -234,6 +293,7 @@ Claude Code and Codex know **how to make the files of the workspace** from skill
 | **`make-test`** | `mcp/pytest/SKILL.md` | A [test](pytest-framework.md) with its `CT_ID` or `DV_ID` |
 | **`make-project`** | `target_projects/SKILL.md` | The [source of a board](#several-projects) |
 | **`make-toolchain`** | `target_tools/SKILL.md` | A [cross compiler](toolchains.md#add-your-own) |
+| **`make-docker`** | `target_dockers/SKILL.md` | A [Dockerfile](toolchains.md#build-in-docker) for a project |
 | **`use-reference`** | `target_reference/SKILL.md` | A [design of another company](hardware/pcb-layout-drc.md#reference-board-of-ti) |
 | **`write-docs`** | `docs/SKILL.md`, only in the repository | A page of this site |
 

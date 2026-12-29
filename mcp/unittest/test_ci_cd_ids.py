@@ -1,16 +1,18 @@
 """CI_ID and CD_ID: CI keeps a passed build, and CD brings exactly this build onto the board."""
 
 import json
+import os
 import shutil
 import subprocess
 import sys
 import threading
+import time
 
 import pytest
 from mcp.server.mcpserver.exceptions import ToolError
 
 from main_mcp import config
-from pipeline_runner import issues
+from pipeline_runner import docker_build, issues
 from pipeline_runner.builds import Builds
 from sub_mcp.build.build_state import source_name
 from sub_mcp.debug.esp32 import name_of_firmware
@@ -215,6 +217,115 @@ def test_environment_of_a_ci_id(server, tmp_path):
         write(version, more)
         [report] = server("CI-APP-001", 1)
         assert steps(report) == [("build.CI-APP-001.environment", "failed")] and reason in report["steps"][0]["failure"], report
+
+
+DOCKER = """#!/bin/sh
+echo "$@" >> "$0.log"
+case "$1" in
+    info) echo '[name=seccomp name=rootless]' ;;
+    image) cat "$0.label" 2>/dev/null ;;
+    pull) exit 1 ;;
+    build) echo "$3" | cut -d= -f2 > "$0.label" ;;
+    run)
+        while [ "$1" != "me/app:1.0" ]; do [ "$1" = --workdir ] && cd "$2"; [ "$1" = --env ] && export "$2"; shift; done
+        shift; echo "image 3.0 starts" >&2; exec "$@" ;;
+esac
+"""
+
+
+def test_a_ci_id_builds_in_docker(server, tmp_path, monkeypatch):
+    """The image is made once for each Dockerfile, sees only the project, and is kept with the build."""
+    programs = tmp_path / "programs"
+    programs.mkdir()
+    (programs / "docker").write_text(DOCKER)
+    (programs / "docker").chmod(0o755)
+    monkeypatch.setenv("PATH", f"{programs}:{os.environ['PATH']}")
+    project = tmp_path / "target_projects" / "app"
+    (project / "src").mkdir(parents=True)
+    text = (tmp_path / "devices.toml").read_text()
+    (tmp_path / "devices.toml").write_text(text.replace("[folders]\n", f'[folders]\ntarget_projects = "{tmp_path}/target_projects"\n', 1))
+    (tmp_path / "pipelines" / "ci_cd_ids.toml").write_text(
+        f'[CI-APP-001]\ndirectory = "{project}/src"\nsteps = ["build sh -c \'echo $MODE > app\'"]\nkeep = ["app"]\n'
+        '[CI-APP-001.environment]\nvariables = { MODE = "small" }\nprograms = { bash = "" }\n'
+    )
+    server("CI-APP-001")  # without a Dockerfile, the server builds it itself
+    assert not (programs / "docker.log").exists()
+    folder = tmp_path / "target_dockers"
+    folder.mkdir()
+    (folder / "Dockerfile.arm").write_text("# projects: other\nFROM scratch\n")
+    server("CI-APP-001")  # it is for another project
+    assert not (programs / "docker.log").exists()
+    (folder / "Dockerfile.app").write_text("FROM scratch\n")  # without the line, it is for the project of its name
+    [report] = server("CI-APP-001", 1)
+    assert "needs a line such as: # image:" in report["steps"][0]["failure"]
+    (folder / "Dockerfile.app").unlink()
+    (folder / "Dockerfile.arm").write_text("# image: me/app:1.0\n# projects: other, app\nFROM scratch\n")
+    for _ in range(2):
+        server("CI-APP-001")
+    kept = Builds(tmp_path / "result").find("CI-APP-001")
+    assert (kept / "app").read_text() == "small\n" and json.loads((kept / "build.json").read_text())["environment"]["image"] == "me/app:1.0"
+    assert "bash" in json.loads((kept / "build.json").read_text())["environment"]["programs"]["bash"]  # not what the image says
+    log = (programs / "docker.log").read_text()
+    assert log.count("\nbuild ") == 1 and f"--volume {project}:{project} --workdir {project}/src" in log and "--user" not in log
+    (folder / "Dockerfile.arm").write_text("# image: me/app:1.0\n# projects: app\nFROM scratch\n")
+    server("CI-APP-001")
+    assert (programs / "docker.log").read_text().count("\nbuild ") == 1  # the projects are not in the image
+    (folder / "Dockerfile.arm").write_text("# image: me/app:1.0\n# projects: app\nFROM scratch\n# changed\n")
+    server("CI-APP-001")
+    assert (programs / "docker.log").read_text().count("\nbuild ") == 2
+    (folder / "Dockerfile.esp32").write_text("# image: me/app:1.0\n# projects: app\nFROM scratch\n")
+    assert "app is in Dockerfile.arm and Dockerfile.esp32" in str(config.load_ids()[2])
+    (folder / "Dockerfile.esp32").write_bytes(b"\xff")
+    assert "Dockerfile.esp32 cannot be read" in str(config.load_ids()[2])  # only the IDs of projects are refused
+
+
+def test_only_one_build_runs_in_a_container(tmp_path, monkeypatch):
+    """Each build uses all processors, so the next one waits. A stopped one does not wait any longer."""
+    order, stop = [], threading.Event()
+
+    def second():
+        with docker_build.turn(tmp_path / "Dockerfile.b"):
+            order.append("second")
+
+    with docker_build.turn(tmp_path / "Dockerfile.a"):
+        thread = threading.Thread(target=second)
+        thread.start()
+        thread.join(0.5)
+        assert not order
+        stop.set()
+        with docker_build.turn(tmp_path / "Dockerfile.c", stop) as alone:
+            assert not alone
+            order.append("stopped")
+        (tmp_path / "Dockerfile.d").write_text("# image: me/app:1.0\n")
+        monkeypatch.setattr(docker_build, "_docker", lambda *_: subprocess.CompletedProcess(_, 0, ""))
+        with pytest.raises(ToolError, match="Stopped while"):
+            docker_build.prepare(tmp_path / "Dockerfile.d", stop)
+    thread.join(5)
+    assert order == ["stopped", "second"]
+
+
+def test_a_stop_ends_a_long_download(tmp_path, monkeypatch):
+    """Else the project and the board stay reserved until Docker is ready."""
+    (tmp_path / "docker").write_text("#!/bin/sh\n[ $1 = pull ] && exec sleep 30\n[ $1 = version ]\n")
+    (tmp_path / "docker").chmod(0o755)
+    monkeypatch.setenv("PATH", f"{tmp_path}:{os.environ['PATH']}")
+    (tmp_path / "Dockerfile.a").write_text("# image: me/app:1.0\n")
+    stop, begin = threading.Event(), time.monotonic()
+    threading.Timer(0.5, stop.set).start()
+    with pytest.raises(ToolError, match="Stopped during docker pull"):
+        docker_build.prepare(tmp_path / "Dockerfile.a", stop)
+    assert time.monotonic() - begin < 10
+
+
+def test_a_container_sees_the_whole_project(tmp_path, monkeypatch):
+    """Also with another name for target_projects, and nothing of the other projects."""
+    monkeypatch.setattr(docker_build, "_rootless", lambda: True)
+    dockerfile = tmp_path / "target_dockers" / "Dockerfile.a"
+    dockerfile.parent.mkdir()
+    dockerfile.write_text("# image: me/app:1.0\n")
+    for directory in ("projects/app/src", "projects/app"):
+        command, _ = docker_build.command(dockerfile, tmp_path / directory, {}, ["make"])
+        assert command[command.index("--volume") + 1] == f"{tmp_path}/projects/app:{tmp_path}/projects/app"
 
 
 def test_flash_settings_must_fit_the_board(server, tmp_path):

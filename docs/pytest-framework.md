@@ -76,7 +76,7 @@ lnxdev-cli run CT-UART-001 -n 10 -i 5    # with a pause of 5 seconds between two
 
 ### Speed of the Repetition
 
-Without `-i`, the next run starts as soon as the last one has ended. That can be too fast for the hardware, for example when an adapter is not ready again. So compare both speeds with the same number of runs:
+Without `-i` and without a setting below, the next run starts as soon as the last one has ended. That can be too fast for the hardware, for example when an adapter is not ready again. So compare both speeds with the same number of runs:
 
 | Result | Likely cause |
 |---|---|
@@ -105,7 +105,7 @@ The run interval is in the report of the job, so that results of different speed
 
 ### Mock and HIL
 
-With `hil`, the tests first run once in `mock`, so a test that is broken itself never reaches the hardware.
+With `hil`, `run_test` and `lnxdev-cli run <CT_ID>` first run the tests once in `mock`, so a test that is broken itself never reaches the hardware. A pipeline does not.
 
 | Mode | Hardware | Approval |
 |---|---|---|
@@ -178,7 +178,7 @@ These tests need the [test firmware](tools/esp32.md) of the pipeline `PL-ESP32` 
 | `CT-SNIFFER-*` | Wi-Fi of the target board, heard by a second device | [Wi-Fi Sniffer](test-framework/test-equipment.md#wi-fi-sniffer) |
 | `CT-FPGA-*` | Loading an FPGA | [FPGA](test-framework/test-equipment.md#fpga) |
 | **`DV-*`** | **Designs** that are still files: circuit diagram, layout, circuit simulation, and the logic of an FPGA | [Hardware Verification](hardware/overview.md) |
-| `CT-THERMAL-*` | Heat inspection of the PCB | [Thermal Camera](hardware/order-and-finished-board.md#thermal-camera) |
+| `CT-THERMAL-*` | Heat inspection of the PCB | [Thermal Camera](hardware/board-inspection.md#thermal-camera) |
 
 ## Identifiers
 

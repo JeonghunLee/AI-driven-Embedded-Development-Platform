@@ -1,10 +1,10 @@
-# BUG Management
+# Bug Management
 
 <br/>
 
-!!! abstract "BUG Management"
+!!! abstract "Bug Management"
     A `BUG_ID` is a problem that has to be fixed. It is written **after the analysis**, and it always belongs to a test that has failed.
-    [Code Modification](../code-modification.md) · [PATCH Management](patch-management.md) · [Approval & Verification](approval-verification.md)
+    [Code Modification](../code-modification.md) · [Patch Management](patch-management.md) · [Patch Verification](patch-verification.md)
 
 ```mermaid
 flowchart LR
@@ -51,7 +51,7 @@ It is kept in `result/<BOARD_ID>/bugs/<BUG_ID>/`, as `bug.md` for people and `bu
 
 | MCP tool | Purpose |
 |---|---|
-| **`get_bugs`** | All bugs and their patches |
+| **`get_bugs`** | The open bugs and their patches; all with `state=null` |
 | **`report_bug`** | Write a new one |
 
 !!! example "Prompt"
@@ -69,4 +69,4 @@ It is kept in `result/<BOARD_ID>/bugs/<BUG_ID>/`, as `bug.md` for people and `bu
 A bug is closed by the server when its patch is verified, never by hand.
 
 !!! success "Next"
-    Propose the correction: [PATCH Management](patch-management.md).
+    Propose the correction: [Patch Management](patch-management.md).

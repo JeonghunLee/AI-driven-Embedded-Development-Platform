@@ -138,7 +138,7 @@ All tools, sorted by MCP:
 | Pipeline Runner | `get_pipeline_result` | State of a run, with the errors and warnings of each step | No |
 | Pipeline Runner | `stop_pipeline` | Stop a run of this connection; deploying and flashing are finished first | No |
 | Patch MCP | `get_bugs` | Recorded bugs (BUG_ID) with their root cause and patches | No |
-| Patch MCP | `get_source_changes` | Which commit, patches, and other changes are in a build, or in the source now, see [Source Changes](../code-modification/source-changes.md) | No |
+| Patch MCP | `get_source_changes` | Which commit, patches, and other changes are in a build, or in the source now, see [Source in a Build](../code-modification/patch-verification.md#source-in-a-build) | No |
 | Patch MCP | `report_bug` | Record a problem of the source after the analysis of a failed test | No |
 | Patch MCP | `propose_patch` | Record a recommended fix (PATCH_ID); it changes no source | No |
 | Patch MCP | `apply_patch` | Apply an approved patch to the source of the target board, or add it to a recipe of Yocto, see [Options](../code-modification/patch-management.md#options) | Your approval of the patch, unless `auto` |
@@ -149,7 +149,7 @@ All tools, sorted by MCP:
 | Local LLM MCP | `delegate_work` | Run a pipeline, summarize its logs, commit, and push | No, it locks the device itself |
 | Local LLM MCP | `get_delegated_work` | Result of the delegated work | No |
 | Local LLM MCP | `collect_logs` | Collect and check UART logs and files from `/proc` and `/sys` | No, except for the log so far |
-| Local LLM MCP | `get_local_llm_jobs` | The shared queue and the finished jobs of all agents | No |
+| Local LLM MCP | `get_local_llm_jobs` | The open and finished jobs of your account | No |
 | Local LLM MCP | `get_local_llm_report` | Report of one job: who, when, request, and results | No |
 
 !!! info "Status of the Sub MCPs"
@@ -195,7 +195,7 @@ The MCP tools use Linux native tools as well. They only add the status, the wait
 | Debug MCP | `gdb-multiarch`, `openocd` |
 | Profiling MCP | `dmesg`, files in `/proc` and `/sys`, and `perf` |
 | Equipment MCP | No program of Linux: the WaveForms SDK for Digilent, the program Logic 2 for Saleae, and SCPI commands for power supplies and multimeters |
-| Local LLM MCP | `ollama`, `git`, [`gh`](../setup-github.md#what-gh-is-for) |
+| Local LLM MCP | `ollama`, `git`, [`gh`](../github-docker-setup.md#gh) |
 
 !!! warning "Do not go around the lock"
     `openocd` or a serial terminal in a shell can disturb the test of another agent. Reserve the device first: `lnxdev-cli use BD-A openocd ...`

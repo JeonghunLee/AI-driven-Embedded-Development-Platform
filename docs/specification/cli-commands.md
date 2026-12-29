@@ -23,7 +23,7 @@ You ask the AI agent, and it calls the tool. A [GitHub issue](../tools/github-is
 | See what is in use | `get_mcp_status` | - |
 | See the latest results | `get_job_results`, `get_job_log` | The answer in the issue |
 
-!!! question "Why not a command?"
+??? question "Why not a command?"
     The agent, the issue, and the command all ask the Main MCP, but a command [comes last](../tools/device-locks.md#commands-come-last): it waits behind all agents and issues, and stops when one of these needs its board. For a run that takes hours, a GitHub issue is the best way: it needs no open connection and no terminal.
 
 ## One Command
@@ -38,23 +38,23 @@ You ask the AI agent, and it calls the tool. A [GitHub issue](../tools/github-is
 | **[`lnxdev-cli run <ID>`](#lnxdev-cli-run)** | Runs an ID. **Not recommended**: use an [MCP tool](#use-an-mcp-tool-instead) or an issue |
 | **`lnxdev-cli status`** | What is in use, who waits, the latest results, and all Sub MCPs |
 | [`lnxdev-cli use <device> <command>`](#lnxdev-cli-use) | Reserves a board, an instrument, or a project while a command runs |
-| [`lnxdev-cli debug <board>`](../debug-in-vs-code.md) | Connects GDB with a board. **You do not type it**: Run and Debug in VS Code starts it |
+| [`lnxdev-cli debug <board>`](../vs-code-debugging.md) | Connects GDB with a board. **You do not type it**: Run and Debug in VS Code starts it |
 | [`lnxdev-cli config`](#lnxdev-cli-config) | Settings of connected devices, and the checklist |
 | [`lnxdev-cli install`](#lnxdev-cli-install) | What Ubuntu does not have, such as ESP-IDF, the PCB tools, and the reference boards |
 | [`lnxdev-cli server state`, `restart`, `log`](#lnxdev-cli-server) | The Main MCP as a service |
 | **[`lnxdev-cli project`](#lnxdev-cli-project)** | Puts the source of the target board into Git |
 | [`lnxdev-cli issues`](../tools/github-issue-driven-workflow.md) | Looks for new GitHub issues now, instead of waiting for `cron` |
-| [`lnxdev-cli patch`](#lnxdev-cli-patch) | Shows, [approves](../code-modification/approval-verification.md#approve-a-patch), and rejects patches. Only you may do this |
+| [`lnxdev-cli patch`](#lnxdev-cli-patch) | Shows, [approves](../code-modification/patch-verification.md#approve-a-patch), and rejects patches. Only you may do this |
 | **[`lnxdev-cli publish`](#lnxdev-cli-publish)** | Sends stored results to GitHub, so that the site shows them. Nothing runs again |
 | `lnxdev-cli report html`, `docx`, `install` | [Report](../tools/pipeline-runner.md#reports) of a job as HTML or Word |
 | **[`lnxdev-cli model`](#lnxdev-cli-model)** | Which model of Ollama fits the graphics card, and gives the right answers? |
 | [`lnxdev-cli pr`](../tools/local-llm.md#write-pull-requests) | A pull request that the local LLM writes, only if you want one |
 | `lnxdev-cli thermal` | [Thermal images](../tools/sub-mcp.md#thermal-images-of-the-target-board) |
-| `lnxdev-cli pcb-order look`, `price`, `cart`, `state` | [Order the board](../hardware/order-and-finished-board.md#order-with-pcbway) |
+| `lnxdev-cli pcb-order look`, `price`, `cart`, `state` | [Order the board](../hardware/pcb-layout-drc.md#order-with-pcbway) |
 
 `lnxdev-cli <name> --help` shows all options, for example `lnxdev-cli run PL-hello --help`.
 
-!!! question "Why one command?"
+??? question "Why one command?"
     Every command goes the same way: `lnxdev-cli`, the [CLI MCP](../tools/device-locks.md#commands-come-last), the Main MCP. So there is one lock, one place in the line, and one message if something is in use.
 
 ### If Something Is in Use
@@ -92,7 +92,7 @@ You do not type them:
 | Process name | What it does | Used by |
 |---|---|---|
 | **[`lnxdev-main_mcp serve`](../tools/main-mcp.md)** | Main MCP | `systemd` |
-| **[`lnxdev-agent_mcp`](../setup-linux-server.md#connect-an-agent)** | Connection of one AI agent | The AI agent |
+| **[`lnxdev-agent_mcp`](../ai-agent-setup.md#connect-an-agent)** | Connection of one AI agent | The AI agent |
 | [`lnxdev-github-mcp`](../tools/github-mcp.md) | [GitHub MCP](../tools/github-mcp.md) | The AI agent |
 | [`lnxdev-mcp-issues`](../tools/github-issue-driven-workflow.md) | [Tests from GitHub issues](../tools/github-issue-driven-workflow.md). By hand: `lnxdev-cli issues` | cron |
 | [`lnxdev-pytest`](../pytest-framework.md) | Pytest of the installed server | A step of a pipeline |
@@ -128,7 +128,7 @@ The first two letters of the ID say what runs, so the ID comes first and its opt
 | `-c`, `--continuous` | After a passed run, only test again while the source stays the same | All steps |
 | `-b`, `--board` | Another board from `boards` of the pipeline | Its `device` |
 | `-m`, `--fixture-mode` | `mock` or `hil` | What the pipeline sets |
-| `--test-id` | Only this test, or a group such as `CT-UART-*` | All of its tests |
+| `--test-id` | Only this test, or a group such as `CT-UART-*`, if the script of the pipeline uses `$TEST_ID` | All of its tests |
 | `-w`, `--wait` | Wait for a device or project that is in use, in seconds, and go on after an agent or an issue has needed it | `0`: end at once |
 | `--worktree` | Folder name, only if `directory` has `{worktree}` | None |
 | `--json` | One JSON report at the end, see [Result Data Format](result-data-format.md) | Text |
@@ -157,11 +157,12 @@ Without options, it shows the entries for connected devices and changes nothing.
 
 ### lnxdev-cli install
 
-`lnxdev-cli install` shows the names, and `lnxdev-cli install esp-idf` installs one of them, without `sudo`: ESP-IDF into `target_tools`, what runs on a board into `target_projects`, the reference boards into `target_reference`, and only tools into `mcp/tools`:
+`lnxdev-cli install` shows the names, and `lnxdev-cli install esp-idf` installs one of them, without `sudo` (only `docker` can need it): ESP-IDF into `target_tools`, what runs on a board into `target_projects`, the reference boards into `target_reference`, and only tools into `mcp/tools`:
 
 | Name | What it installs | Size |
 |---|---|---|
 | `esp-idf` | ESP-IDF, `esptool`, and QEMU, GDB, and OpenOCD for the ESP32 | 6 GB |
+| `docker` | [Docker](../github-docker-setup.md#docker-images) of this account, to build a project in a container. Only its packages of Ubuntu need `sudo` | 0.3 GB, and the images |
 | `wifi-sniffer` | Source of the firmware for an ESP32-S3 that listens to the Wi-Fi of a board. It is not written to a board | 20 MB |
 | `linux-board` | Small Linux for the [virtual ARM64 board](../tools/virtual-board.md) `BD-Sim-Linux` | 15 MB |
 | `copper` | FastHenry, FastCap, and the impedance of tracks | 0.2 GB |
@@ -173,7 +174,7 @@ What Ubuntu has, such as `gdb`, comes with `lnxdev-cli config --check --install`
 
 ### lnxdev-cli model
 
-Checks Ollama and the graphics card, and [recommends a model](../tools/local-llm.md#which-model). It downloads nothing and changes no setting.
+Checks Ollama and the graphics card, and [recommends a model](../tools/local-llm.md#which-model). It downloads nothing and changes no setting; only `--fix` does, after you agree.
 
 | Option | Meaning | Default |
 |---|---|---|
@@ -196,7 +197,7 @@ The Main MCP starts by itself with the server, and again when it stops. These ar
 
 ### lnxdev-cli project
 
-The sources of the target boards are in `~/workspace/target_projects/`, [one folder for each](../workspace-structure.md#several-projects). Each one needs Git for [Source Changes](../code-modification/source-changes.md) and for [patches](../code-modification/patch-management.md) on a branch:
+The sources of the target boards are in `~/workspace/target_projects/`, [one folder for each](../workspace-structure.md#several-projects). Each one needs Git for [Source in a Build](../code-modification/patch-verification.md#source-in-a-build) and for [patches](../code-modification/patch-management.md) on a branch:
 
 | Command | What it does |
 |---|---|
@@ -232,13 +233,13 @@ It shows the patches, and only people approve or reject them with it:
 | `show <PATCH_ID>` | The bug, its cause, and the change |
 | **`approve <PATCH_ID>`** | Shows the patch and asks. Needs a terminal and the answer `yes` |
 | `reject <PATCH_ID> "<reason>"` | Refuses it. It stays in the records |
-| **`changes`** | What is changed in the source now, see [Source Changes](../code-modification/source-changes.md) |
+| **`changes`** | What is changed in the source now, see [Source in a Build](../code-modification/patch-verification.md#source-in-a-build) |
 | `changes <CI_ID>`, `<CI_ID>@<build>` | What is in the source of a kept build; without `@` the newest one |
 | `--project <name>`, `-p`, with `changes` | The source of another project in `target_projects`. Default: `project` in `server.toml` |
 | `--since <build>`, `-s`, with `changes` | Also the commits and files after an earlier build. Default: not listed |
 | `--diff`, `-d`, with `changes` | Also the change that is not committed. Default: only the files |
 
-It ends with `0`, or with `1` if nothing was changed because of a mistake or another answer. See [Approve a Patch](../code-modification/approval-verification.md#approve-a-patch).
+It ends with `0`, or with `1` if nothing was changed because of a mistake or another answer. See [Approve a Patch](../code-modification/patch-verification.md#approve-a-patch).
 
 ## Exit Codes
 
@@ -253,7 +254,7 @@ For scripts and `cron`:
 | **`2`** | Not run, or not to the end: a wrong name or option, a missing approval, a device that is in use, or an agent or issue that needed it |
 | `130` | Ended with `Ctrl+C`. The board is released |
 
-`lnxdev-cli config` ends with `0`, with `1` after a mistake in the settings, and with `2` for a wrong option.
+`lnxdev-cli config` ends with `0`, also when `--check` lists something missing, with `1` after a mistake in the settings, and with `2` for a wrong option.
 
 !!! success "Next"
     Where the settings of these commands are: [Configuration](configuration.md).

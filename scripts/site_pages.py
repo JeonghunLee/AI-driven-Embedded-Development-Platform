@@ -9,11 +9,18 @@ import re
 from pathlib import Path
 
 PAGES = {  # old name, and new name, below docs/ and without its ending
-    "mcp-server": "setup-linux-server",
-    "agent-setup": "setup-ai-agents",
-    "github-setup": "setup-github",
-    "workspace": "check-workspace",
-    "vscode-debug": "debug-in-vs-code",
+    "mcp-server": "linux-server-setup",
+    "setup-linux-server": "linux-server-setup",
+    "install-tools": "tool-installation",
+    "agent-setup": "ai-agent-setup",
+    "setup-ai-agents": "ai-agent-setup",
+    "github-setup": "github-docker-setup",
+    "setup-github": "github-docker-setup",
+    "workspace": "environment-verification",
+    "check-workspace": "environment-verification",
+    "ssh-keys": "linux-server-setup",
+    "vscode-debug": "vs-code-debugging",
+    "debug-in-vs-code": "vs-code-debugging",
     "ids": "id-structure",
     "pytest_framework": "pytest-framework",
     "target-board": "target-boards",
@@ -27,13 +34,17 @@ PAGES = {  # old name, and new name, below docs/ and without its ending
     "tests/remote-server": "tests/all-servers",
     "code-modification/bug": "code-modification/bug-management",
     "code-modification/patch": "code-modification/patch-management",
-    "code-modification/approval": "code-modification/approval-verification",
+    "code-modification/approval": "code-modification/patch-verification",
+    "code-modification/approval-verification": "code-modification/patch-verification",
+    "code-modification/source-changes": "code-modification/patch-verification",
     "hardware/schematic": "hardware/schematic-erc",
     "hardware/layout": "hardware/pcb-layout-drc",
     "hardware/simulation": "hardware/circuit-simulation",
     "hardware/rtl": "hardware/rtl-verification",
-    "hardware/waveform": "hardware/waveform-analysis",
-    "hardware/board": "hardware/order-and-finished-board",
+    "hardware/waveform": "hardware/signal-waveform-analysis",
+    "hardware/waveform-analysis": "hardware/signal-waveform-analysis",
+    "hardware/board": "hardware/board-inspection",
+    "hardware/order-and-finished-board": "hardware/board-inspection",
     "analysis/firmware": "analysis/firmware-analysis",
     "analysis/performance": "analysis/performance-analysis",
     "analysis/network": "analysis/network-analysis",
@@ -44,16 +55,23 @@ PAGES = {  # old name, and new name, below docs/ and without its ending
     "development/status": "development/implementation-status",
     "development/roadmap": "development/development-roadmap",
 }  # fmt: skip
-MOVED = {  # sections of the old page mcp-server that have a page of their own now
+_SERVER = {
     "vs-code-tasks": "vs-code-tasks server-tasks run-and-debug tests-in-the-testing-view documentation-tasks development-tasks",
-    "install-tools": "install-tools the-checklist settings-and-devices states-of-the-programs automatic download-by-hand a-way-of-its-own permissions lists-of-packages on-your-pc see-it-as-a-graph",
-    "ssh-keys": "ssh-keys pc-to-server server-to-github",
+    "ai-agent-setup": "connect-an-agent",
+    "tool-installation": "install-tools the-checklist settings-and-devices states-of-the-programs automatic download-by-hand a-way-of-its-own permissions lists-of-packages on-your-pc see-it-as-a-graph",
+    "linux-server-setup": "ssh-keys pc-to-server",
+    "workspace-structure": "server-to-github",
 }  # fmt: skip
+_BOARD = {"pcb-layout-drc": "order-the-board order-with-pcbway manufacturers order-from-another-manufacturer"}
+MOVED = {  # old pages of which some sections are on another page now
+    **dict.fromkeys(("mcp-server", "setup-linux-server", "ssh-keys"), _SERVER),
+    **dict.fromkeys(("hardware/board", "hardware/order-and-finished-board"), _BOARD),
+}
 
 
 def page(old: str, new: str) -> str:
     """Return the page for an old address. It keeps the part after #, which only the browser knows."""
-    moved = {section: name for name, sections in MOVED.items() for section in sections.split()} if old == "mcp-server" else {}
+    moved = {section: name for name, sections in MOVED.get(old, {}).items() for section in sections.split()}
     target = new.rsplit("/", 1)[-1]
     return f"""<!DOCTYPE html>
 <html lang="en">

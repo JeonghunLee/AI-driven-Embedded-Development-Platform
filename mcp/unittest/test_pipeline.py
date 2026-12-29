@@ -118,7 +118,7 @@ build = {{ slow = {shell("sleep 60 & wait", timeout_seconds=1)}, next = {shell("
                 "build.bad": "failed", "build.next": "skipped", "deploy.copy": "skipped", "check.hint": "skipped",
             }  # fmt: skip
             bad = report["steps"][0]
-            [slow, _] = (await ok(claude, "run_pipeline", pipeline="slow", wait_seconds=20))["steps"]
+            [slow, *_] = (await ok(claude, "run_pipeline", pipeline="slow", wait_seconds=20))["steps"]  # messages of the kernel can add a step
             assert bad["failure"] == "Exit code 2."
             assert [(issue["level"], issue["line"]) for issue in bad["issues"]] == [("error", 2), ("warning", 1)]
             assert "expected" in bad["log_end"] and "expected" in Path(bad["log"]).read_text()

@@ -59,7 +59,7 @@ flowchart LR
 | Step | Command |
 |---|---|
 | **1. Install it** into `mcp/tools/` | `~/.local/bin/lnxdev-github-mcp install` |
-| 2. Save a token, if tests start from issues | See [GitHub Token](../setup-github.md#token) |
+| 2. Save a token, if tests start from issues | See [GitHub Token](../github-docker-setup.md#github-token) |
 | 3. Connect an agent | On your PC, with one of the commands below |
 
 === "Claude Code"
@@ -74,9 +74,9 @@ flowchart LR
     codex mcp add github -- ssh -T dev-server .local/bin/lnxdev-github-mcp
     ```
 
-`dev-server` is the [name of your server](../setup-linux-server.md#the-name-dev-server). What the parts mean is in [Setup AI Agents](../setup-ai-agents.md#what-the-entry-means).
+`dev-server` is the [name of your server](../linux-server-setup.md#the-name-dev-server). What the parts mean is in [AI Agent Setup](../ai-agent-setup.md#what-the-entry-means).
 
-Without a [token](../setup-github.md#token), an agent can still use it: GitHub then asks you to log in with the browser, again after each start.
+Without a [token](../github-docker-setup.md#github-token), an agent can still use it: GitHub then asks you to log in with the browser, again after each start.
 
 **Pull requests are off.** Turn them on in `server.toml` only if you want them; the token then also needs **Pull requests: Read and write**:
 

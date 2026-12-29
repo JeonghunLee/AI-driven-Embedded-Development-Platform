@@ -434,7 +434,7 @@ flowchart LR
 |---|---|---|---|---|---|---|
 | **Digilent**, for example Analog Discovery 2 | `digilent = "auto"`, or the serial number if there are several | Yes | No | Yes | Yes, `DIO0` to `DIO15` | No |
 | Power supply with SCPI | `scpi = "psu.example:5025"` | Yes | Yes | No | No | No |
-| **Multimeter with SCPI** | `scpi`, and `query = "MEAS:VOLT:DC?"` | What `query` asks for | What `query` asks for | No | No | No |
+| **Multimeter with SCPI** | `scpi`, and `query = "MEAS:VOLT:DC?"` | `measure_value`, if `query` asks for it | `measure_value`, if `query` asks for it | No | No | No |
 | **Saleae** | `logic2 = "127.0.0.1:10430"` | As analog channels | No | As analog channels | Yes | UART, SPI, I2C |
 
 !!! example "Prompt"
@@ -488,7 +488,7 @@ The pages lead to the download site of Digilent, <https://cloud.digilent.com/>. 
 !!! warning "Do not publish these files"
     They belong to Digilent. Link to the download page instead of passing the files on. Git ignores `*.deb` in this repository.
 
-Leave both files in **Downloads**, and run the task [`Setup-2: Install Missing Tools`](../install-tools.md#download-by-hand). By hand, install them together:
+Leave both files in **Downloads**, and run the task [`Setup-2: Install Missing Tools`](../tool-installation.md#download-by-hand). By hand, install them together:
 
 ```bash
 sudo mkdir -p /etc/xdg/menus /usr/share/desktop-directories    # a server without a desktop does not have them
@@ -654,7 +654,7 @@ The numbers can have limits, so a board that gets too hot fails the step:
 step heat --max cpu=85 --max hot_spots=1 lnxdev-cli thermal load.csv --area cpu=48,38,24,24 --limit 60
 ```
 
-The tests `CT-THERMAL-*` in [Thermal Camera](../hardware/order-and-finished-board.md#thermal-camera) do the same with an imitated camera, and predict the final temperature from the first minute. Taking the images from a real camera (`hil`) is not implemented yet.
+The tests `CT-THERMAL-*` in [Thermal Camera](../hardware/board-inspection.md#thermal-camera) do the same with an imitated camera, and predict the final temperature from the first minute. Taking the images from a real camera (`hil`) is not implemented yet.
 
 !!! warning "Shiny metal looks colder than it is"
     A camera measures radiation, and bare metal radiates little. Put matte tape or paint on such a part, and compare images of the same setup.
@@ -674,10 +674,10 @@ Everything about changes of the **source of the target board**: what is wrong, h
 
 | Question | MCP tool | Page |
 |---|---|---|
-| Is this failure known? | `get_bugs` | [BUG Management](../code-modification/bug-management.md) |
-| What is the cause? | `report_bug` | [BUG Management](../code-modification/bug-management.md) |
-| How is it fixed? | `propose_patch`, `apply_patch`, `update_patch` | [PATCH Management](../code-modification/patch-management.md) |
-| **Which changes are in this build?** | `get_source_changes` | [Source Changes](../code-modification/source-changes.md) |
+| Is this failure known? | `get_bugs` | [Bug Management](../code-modification/bug-management.md) |
+| What is the cause? | `report_bug` | [Bug Management](../code-modification/bug-management.md) |
+| How is it fixed? | `propose_patch`, `apply_patch`, `update_patch` | [Patch Management](../code-modification/patch-management.md) |
+| **Which changes are in this build?** | `get_source_changes` | [Source in a Build](../code-modification/patch-verification.md#source-in-a-build) |
 
 It uses the command `git`, and has no process of its own: it needs no device, and only reads and writes records in `result/` and in `target_projects/patch/`. In a terminal, `lnxdev-cli patch` is its command.
 
@@ -691,7 +691,7 @@ A **helper**, which is added only if it is needed. The [GitHub MCP](github-mcp.m
 | **`git`**, a command | Your folder on the server | Commit, push, branches | **Yes**: the AI agent, or the local LLM with `delegate_work` |
 | Git MCP | Your folder on the server | The same as `git`, as MCP tools | Only if needed |
 
-!!! question "Why does the GitHub MCP not do all of it?"
+??? question "Why does the GitHub MCP not do all of it?"
     A commit starts with the changed files in **your folder**, and the GitHub MCP sees only what is already on GitHub. This server also allows it only issues and pull requests.
 
 This is what a Git MCP would do. Issues and pull requests are not in it, because they belong to the GitHub MCP:
