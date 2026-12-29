@@ -202,7 +202,7 @@ class Environment:
     programs: dict[str, str] = field(default_factory=dict)  # what the version must contain; "" for any
     variables: dict[str, str] = field(default_factory=dict)  # environment variables for the steps
     tools: list[Path] = field(default_factory=list)  # searched for programs first
-    docker: Path | None = None  # the folder in target_dockers whose image has all programs
+    docker: Path | None = None  # the Dockerfile in target_dockers whose image has all programs
 
 
 @dataclass
@@ -524,11 +524,25 @@ def _project_tools(directory: Path, folders: dict[str, str]) -> list[Path]:
 
 
 def _project_docker(directory: Path, folders: dict[str, str]) -> Path | None:
-    """Return the folder with the Dockerfile of this project. Without Docker on this server, the project is built with its cross compilers."""
+    """Return the Dockerfile that names this project. Without Docker on this server, the project is built with its cross compilers."""
     if not (name := _project_name(directory, folders)) or not shutil.which("docker"):
         return None
-    folder = Path(folders["target_projects"]).expanduser().with_name("target_dockers") / name
-    return folder if (folder / "Dockerfile").is_file() else None
+    folder = Path(folders["target_projects"]).expanduser().with_name("target_dockers")
+    found = [file for file in dockerfiles(folder) if name in _projects_of(file)]
+    if len(found) > 1:
+        raise ToolError(f"The project {name} is in {' and '.join(file.name for file in found)}. Leave it in one of them.")
+    return found[0] if found else None
+
+
+def dockerfiles(folder: Path) -> list[Path]:
+    """Return the files Dockerfile.<name>, without copies of an editor such as Dockerfile.arm.bak."""
+    return sorted(file for file in folder.glob("Dockerfile.*") if re.fullmatch(r"Dockerfile\.[\w-]+", file.name))
+
+
+def _projects_of(dockerfile: Path) -> list[str]:
+    """Return the projects of the line "# projects:". Without this line, it is the one that the file is named after."""
+    line = re.search(r"^# *projects:(.*)$", dockerfile.read_text(encoding="utf-8"), re.MULTILINE)
+    return line[1].replace(",", " ").split() if line else [dockerfile.suffix[1:]]
 
 
 def own_tools_path() -> list[Path]:

@@ -1,0 +1,4 @@
+# image: jeonghunlee/esp32-build:6.1.1
+# projects: esp32, wifisniffer
+# Target boards with an ESP32 or ESP32-S3. All programs of Espressif for the build are in it already.
+FROM espressif/idf:v6.1.1

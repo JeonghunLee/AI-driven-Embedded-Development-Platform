@@ -114,7 +114,7 @@ step build make CROSS_COMPILE=arm-none-linux-gnueabihf-
 
 <br/>
 
-**This is the first choice: a project brings its whole build environment as a Dockerfile.** The files are in `~/workspace/target_dockers/`, one folder for each project, with the same name as in `target_projects/`. Only the build goes into the container; the board stays with the server:
+**This is the first choice: a Dockerfile has the whole build environment of a project.** The files are in `~/workspace/target_dockers/`, a few for all projects. Only the build goes into the container; the board stays with the server:
 
 ```mermaid
 flowchart LR
@@ -136,31 +136,48 @@ flowchart LR
 ```text
 ~/workspace/target_dockers/
 ├── SKILL.md               # skill for AI agents: how to make a Dockerfile here
-├── hello/Dockerfile       # for target_projects/hello
-├── esp32/Dockerfile       # for target_projects/esp32: FROM espressif/idf:v6.1.1
-└── <PROJECT>/Dockerfile   # yours
+├── Dockerfile.esp32       # target boards with an ESP32 or ESP32-S3
+├── Dockerfile.arm         # target boards with ARM: Cortex-M, Cortex-R, ARM64 Linux
+└── Dockerfile.host        # work without a board: C and C++, FPGA, PCB
 ```
 
-The first line of a `Dockerfile` names its image:
+The first two lines name the image, and **the projects that are built in it**:
 
 ```dockerfile
-# image: jeonghunlee/hello-build:1.0
-FROM ubuntu:24.04
-RUN apt-get update && apt-get install -y --no-install-recommends make binutils-arm-none-eabi
+# image: jeonghunlee/esp32-build:6.1.1
+# projects: esp32, wifisniffer
+FROM espressif/idf:v6.1.1
 ```
+
+!!! tip "Another environment for a project"
+    Add your project to the line `projects` of the file that fits. To exchange the environment, **move the name into another file**. Nothing else changes, and the image is not made again.
 
 | Question | Answer |
 |---|---|
-| When is it used? | For every [`CI_ID`](pipeline/ci.md) of a project that has a `Dockerfile` here. No setting turns it on |
+| When is it used? | For every [`CI_ID`](pipeline/ci.md) of a project that is named here. No setting turns it on |
 | And without Docker on the server? | The build uses `target_tools/<PROJECT>.toml`, as [above](#add-your-own). A `CI_ID` with its own `tools` always does |
 | Where does the image come from? | From [Docker Hub](https://hub.docker.com/u/jeonghunlee). If it is not there, or was made from another `Dockerfile`, the server makes it |
 | What does the container see? | Only the folder of the project. Boards and instruments stay with the server, because a USB device gets lost in a container after a reset |
+| How many run at once? | **One build.** Each uses all processors, so the next one waits; two at a time would make both slow |
 | How do I see it? | The step `environment` and `build.json` of the build name the image |
 
 Install Docker and register an image: [Docker Images](github-docker-setup.md#docker-images).
 
 !!! warning "What must not be in an image"
     Source, passwords, keys, and SDKs whose license does not allow it: everybody can download a public image. After a change of the `Dockerfile`, raise its version, so that an old build can be repeated.
+
+### Ready Images
+
+**Few images, each for several projects.** They are on [Docker Hub](https://hub.docker.com/u/jeonghunlee):
+
+| For | Image | Builds |
+|---|---|---|
+| **Target board** | `esp32-build:6.1.1` | ESP32 and ESP32-S3, with ESP-IDF 6.1.1 |
+| **Target board** | `arm-build:1.0` | Firmware for a Cortex-M or Cortex-R, and programs, kernel, and U-Boot for ARM64 Linux, such as the AM62A7 |
+| **Server** | `host-build:1.0` | Work without a board: C and C++ with Valgrind and coverage, FPGA logic with cocotb and Yosys, PCB with KiCad and ngspice |
+
+??? question "Why not one image for each project?"
+    Each image takes space, and time for its download. Projects that share one download it once. Tools for a board and tools for the server stay apart, so that no build downloads the other half.
 
 !!! note "Still on the server"
     [ESP-IDF](tools/esp32.md#tools) is also needed there, for flash, GDB, and QEMU.

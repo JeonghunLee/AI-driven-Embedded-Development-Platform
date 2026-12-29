@@ -516,7 +516,8 @@ class Run:
         if not ci.environment.docker:
             return self._command(report, step, log, ci.directory, environment)
         command, container = docker_build.command(ci.environment.docker, ci.directory, ci.environment.variables, step.command)
-        failure = self._command(report, replace(step, command=command), log, ci.directory, environment)
+        with docker_build.turn(ci.environment.docker, self._stop):
+            failure = self._command(report, replace(step, command=command), log, ci.directory, environment)
         if failure:
             docker_build.remove(container)
         return failure

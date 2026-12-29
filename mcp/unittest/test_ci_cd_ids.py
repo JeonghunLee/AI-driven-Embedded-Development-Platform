@@ -11,7 +11,7 @@ import pytest
 from mcp.server.mcpserver.exceptions import ToolError
 
 from main_mcp import config
-from pipeline_runner import issues
+from pipeline_runner import docker_build, issues
 from pipeline_runner.builds import Builds
 from sub_mcp.build.build_state import source_name
 from sub_mcp.debug.esp32 import name_of_firmware
@@ -249,12 +249,16 @@ def test_a_ci_id_builds_in_docker(server, tmp_path, monkeypatch):
     )
     server("CI-APP-001")  # without a Dockerfile, the server builds it itself
     assert not (programs / "docker.log").exists()
-    folder = tmp_path / "target_dockers" / "app"
-    folder.mkdir(parents=True)
-    (folder / "Dockerfile").write_text("FROM scratch\n")
+    folder = tmp_path / "target_dockers"
+    folder.mkdir()
+    (folder / "Dockerfile.arm").write_text("# projects: other\nFROM scratch\n")
+    server("CI-APP-001")  # it is for another project
+    assert not (programs / "docker.log").exists()
+    (folder / "Dockerfile.app").write_text("FROM scratch\n")  # without the line, it is for the project of its name
     [report] = server("CI-APP-001", 1)
     assert "needs a line such as: # image:" in report["steps"][0]["failure"]
-    (folder / "Dockerfile").write_text("# image: me/app:1.0\nFROM scratch\n")
+    (folder / "Dockerfile.app").unlink()
+    (folder / "Dockerfile.arm").write_text("# image: me/app:1.0\n# projects: other, app\nFROM scratch\n")
     for _ in range(2):
         server("CI-APP-001")
     kept = Builds(tmp_path / "result").find("CI-APP-001")
@@ -262,9 +266,34 @@ def test_a_ci_id_builds_in_docker(server, tmp_path, monkeypatch):
     assert "bash" in json.loads((kept / "build.json").read_text())["environment"]["programs"]["bash"]  # not what the image says
     log = (programs / "docker.log").read_text()
     assert log.count("\nbuild ") == 1 and f"--volume {project}:{project} --workdir {project}/src" in log and "--user" not in log
-    (folder / "Dockerfile").write_text("# image: me/app:1.0\nFROM scratch\n# changed\n")
+    (folder / "Dockerfile.arm").write_text("# image: me/app:1.0\n# projects: app\nFROM scratch\n")
+    server("CI-APP-001")
+    assert (programs / "docker.log").read_text().count("\nbuild ") == 1  # the projects are not in the image
+    (folder / "Dockerfile.arm").write_text("# image: me/app:1.0\n# projects: app\nFROM scratch\n# changed\n")
     server("CI-APP-001")
     assert (programs / "docker.log").read_text().count("\nbuild ") == 2
+    (folder / "Dockerfile.esp32").write_text("# image: me/app:1.0\n# projects: app\nFROM scratch\n")
+    assert "app is in Dockerfile.arm and Dockerfile.esp32" in str(config.load_ids()[2])
+
+
+def test_only_one_build_runs_in_a_container(tmp_path):
+    """Each build uses all processors, so the next one waits. A stopped one does not wait any longer."""
+    order, stop = [], threading.Event()
+
+    def second():
+        with docker_build.turn(tmp_path / "Dockerfile.b"):
+            order.append("second")
+
+    with docker_build.turn(tmp_path / "Dockerfile.a"):
+        thread = threading.Thread(target=second)
+        thread.start()
+        thread.join(0.5)
+        assert not order
+        stop.set()
+        with docker_build.turn(tmp_path / "Dockerfile.c", stop):
+            order.append("stopped")
+    thread.join(5)
+    assert order == ["stopped", "second"]
 
 
 def test_flash_settings_must_fit_the_board(server, tmp_path):

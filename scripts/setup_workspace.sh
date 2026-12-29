@@ -165,9 +165,9 @@ for file in "$root"/target_tools/*.toml; do
     target="$workspace/target_tools/${file##*/}"
     [[ -e "$target" || ! -d "$workspace/target_projects/$(basename "$file" .toml)" ]] || cp "$file" "$target"
 done
-for folder in "$root"/target_dockers/*/; do  # yours is never replaced
-    target="$workspace/target_dockers/$(basename "$folder")"
-    [[ -e "$target" ]] || cp -r "$folder" "$target"
+for file in "$root"/target_dockers/Dockerfile.*; do  # yours is never replaced
+    target="$workspace/target_dockers/${file##*/}"
+    [[ -e "$target" ]] || cp "$file" "$target"
 done
 if ! grep -qE '^target_projects *=' "$workspace/mcp/configs/server.toml" 2>/dev/null; then
     echo "   This server has one project. For several, see Several Projects in the manual: target_projects in [folders] of server.toml."

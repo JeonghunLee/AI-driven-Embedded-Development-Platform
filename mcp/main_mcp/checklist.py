@@ -13,7 +13,7 @@ from pathlib import Path
 
 from mcp.server.mcpserver.exceptions import ToolError
 
-from main_mcp.config import LINUX, DeviceEntry, load_config, load_local_llm_config, load_tools_dir, own_tools_path
+from main_mcp.config import LINUX, DeviceEntry, dockerfiles, load_config, load_local_llm_config, load_tools_dir, own_tools_path
 
 OK, MISSING, NO_PERMISSION, NOT_NEEDED, NOT_POSSIBLE = "OK", "MISSING", "NO PERMISSION", "not needed", "not possible"
 TASK = 'the task "Setup-2: Install Missing Tools" in the window on the server, or lnxdev-cli config --check --install'
@@ -159,7 +159,7 @@ def _kicad_libraries() -> bool:
 
 def _dockerfile() -> bool:
     """Has a project a Dockerfile, so that it is best built in a container?"""
-    return any((load_tools_dir().parents[1] / "target_dockers").glob("*/Dockerfile"))
+    return bool(dockerfiles(load_tools_dir().parents[1] / "target_dockers"))
 
 
 def _has_local_llm() -> bool:

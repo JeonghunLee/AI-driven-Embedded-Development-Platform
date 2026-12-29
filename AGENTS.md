@@ -178,9 +178,9 @@ The projects for the target boards are in `target_projects/`, one folder for eac
 │   ├── SKILL.md               # skill for AI agents
 │   ├── <PROJECT>.toml         # the paths of those that this project uses, here or outside, such as in /opt
 │   └── esp-idf/               # one folder for each that is installed here
-├── target_dockers/            # Dockerfiles: a project that has one here is built in this container
+├── target_dockers/            # Dockerfiles: a project that is named in one is built in its container
 │   ├── SKILL.md               # skill for AI agents
-│   └── <PROJECT>/Dockerfile   # its first line names the image on Docker Hub
+│   └── Dockerfile.<name>      # one for several projects: esp32, arm, and host; its first lines name the image and the projects
 ├── target_reference/          # designs of other companies to compare with, and to start an own board from; read only
 │   ├── SKILL.md               # skill for AI agents
 │   ├── AM62A7/                # SK-AM62A-LP of TI; SOURCE.txt has its address

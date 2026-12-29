@@ -220,23 +220,20 @@ lnxdev-cli install docker
 docker run --rm hello-world        # check: Hello from Docker!
 ```
 
-A project with a [`Dockerfile`](toolchains.md#build-in-docker) is now built in Docker. To register its image:
+A project that is named in a [`Dockerfile`](toolchains.md#build-in-docker) is now built in Docker. To register an image of your own:
 
-1. Name the image in the first line of the [`Dockerfile`](toolchains.md#build-in-docker): `# image: <account>/<PROJECT>-build:1.0`
+1. Name the image in the first line of the [`Dockerfile`](toolchains.md#build-in-docker): `# image: <account>/<name>-build:1.0`
 2. Let the AI agent run a [`CI_ID`](pipeline/ci.md) of the project. This makes the image, and tests it.
 3. Send it:
 
     ```bash
-    docker push <account>/<PROJECT>-build:1.0
+    docker push <account>/<name>-build:1.0
     ```
 
 !!! danger "Important"
     **Everybody can download it.** No source, password, or key in an image. After a change, raise the version, and never replace an old one.
 
-| Registered | Builds | Download |
-|---|---|---|
-| [`jeonghunlee/hello-build:1.0`](https://hub.docker.com/r/jeonghunlee/hello-build) | `hello` | 38 MB |
-| [`jeonghunlee/esp32-build:6.1.1`](https://hub.docker.com/r/jeonghunlee/esp32-build) | `esp32`, with ESP-IDF 6.1.1 | 4.2 GB, 13 GB on the disk |
+The images that are there already: [Ready Images](toolchains.md#ready-images).
 
 ## If Something Fails
 

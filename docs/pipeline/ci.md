@@ -130,7 +130,7 @@ variables = { IDF_TARGET = "esp32" }
 | **In CD** | `build.json` of the kept build shows with what the firmware was built |
 
 !!! tip "Built in Docker"
-    When the project has a `Dockerfile` in `target_dockers/`, the steps run in this container, and the programs are checked there. See [Build in Docker](../toolchains.md#build-in-docker).
+    When a `Dockerfile` in `target_dockers/` names the project, the steps run in this container, and the programs are checked there. See [Build in Docker](../toolchains.md#build-in-docker).
 
 !!! warning "Never a secret"
     The variables are kept with every build. A name such as `API_TOKEN` or `PASSWORD` is refused.
