@@ -1,0 +1,18 @@
+CT-THERMAL-001, mock: PASS after 0.424 s, ended 2026-12-30 07:27:20
+What it checks: Take a thermal image of the board and check its range
+Board: NoBoard
+Instruments: Thermal Camera
+
+--- Steps of the test ---
+PASS Image
+
+--- Values ---
+highest = 25.2
+mean = 25.00006875
+lowest = 24.77
+
+--- What happened, in seconds since the start of the test ---
+    0.002 s  MockThermalCamera.connect() (0.0 ms)
+    0.002 s  MockThermalCamera.capture() -> ThermalImage(rows=120 entries [160 entries [25, 25.08, 24.96, ...], 160 entries [25.06, 25.02, 25.06, ...], 160 entries [25.03, 25.04, 24.96, ...], ...]) (133.1 ms)
+    0.426 s  step: PASS Image
+    0.427 s  MockThermalCamera.disconnect() (0.0 ms)

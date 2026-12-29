@@ -39,6 +39,7 @@ The versions before. Only the files of `mcp/configs` are kept, because the pipel
 | [20261230-074441-HW-RTL-FIFO-001](docs/tests/Server-JH/20261230-074441-HW-RTL-FIFO-001.md) | Server-JH | DV-RTL-002,DV-RTL-003,DV-RTL-004,DV-RTL-005 | - | MOCK | **passed** | 0 of 1 |
 | [20261230-074147-CT-DIGILENT-all](docs/tests/Server-JH/20261230-074147-CT-DIGILENT-all.md) | Server-JH | CT-DIGILENT-* | - | HIL digilent | **passed** | 0 of 10 |
 | [20261230-074043-CT-UART-002](docs/tests/Server-JH/20261230-074043-CT-UART-002.md) | Server-JH | CT-UART-002 | - | HIL BD-ESP32-S3 | **passed** | 0 of 10 |
+| [20261230-072714-CT-THERMAL-all](docs/tests/Server-JH/20261230-072714-CT-THERMAL-all.md) | Server-JH | CT-THERMAL-* | - | MOCK | **passed** | 0 of 1 |
 | [20261230-072714-CT-PROFILE-all](docs/tests/Server-JH/20261230-072714-CT-PROFILE-all.md) | Server-JH | CT-PROFILE-* | - | MOCK | **passed** | 0 of 1 |
 | [20261230-072714-CT-MDIO-all](docs/tests/Server-JH/20261230-072714-CT-MDIO-all.md) | Server-JH | CT-MDIO-* | - | MOCK | **passed** | 0 of 1 |
 | [20261230-072714-CT-I2C-all](docs/tests/Server-JH/20261230-072714-CT-I2C-all.md) | Server-JH | CT-I2C-* | - | MOCK | **passed** | 0 of 1 |
@@ -133,6 +134,5 @@ The versions before. Only the files of `mcp/configs` are kept, because the pipel
 | [20261230-030428-PL-hello](docs/tests/Server-JH/20261230-030428-PL-hello.md) | Server-JH | - | PL-hello | MOCK BD-Sim-1 | **passed** | 0 of 1 |
 | [20261230-030354-CT-DIGILENT-all](docs/tests/Server-JH/20261230-030354-CT-DIGILENT-all.md) | Server-JH | CT-DIGILENT-* | - | HIL digilent | **passed** | 0 of 1 |
 | [20261230-030329-CT-UART-all](docs/tests/Server-JH/20261230-030329-CT-UART-all.md) | Server-JH | CT-UART-* | - | MOCK | **passed** | 0 of 1 |
-| [20261230-030317-CT-UART-002](docs/tests/Server-JH/20261230-030317-CT-UART-002.md) | Server-JH | CT-UART-002 | - | HIL BD-ESP32 | **passed** | 0 of 1 |
 
-The latest 100 of 570 reports. All are in `docs/tests`.
+The latest 100 of 571 reports. All are in `docs/tests`.
