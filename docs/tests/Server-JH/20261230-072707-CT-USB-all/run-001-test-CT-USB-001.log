@@ -1,0 +1,24 @@
+CT-USB-001, mock: PASS after 0.001 s, ended 2026-12-30 07:27:11
+What it checks: Send USB data and read it back
+Board: NoBoard
+Interfaces: USB
+Instruments: Digilent
+Fixture: FIXTURE-002
+
+--- Values ---
+bytes_transferred = 256
+packet_count = 4
+max_packet_size = 64
+bus_voltage = 5.0
+integrity_error = 0.0
+endpoint = 1
+transfer_count = 1
+
+--- What happened, in seconds since the start of the test ---
+    0.003 s  MockUSBInterface.connect() (0.0 ms)
+    0.003 s  MockDigilentController.connect() (0.0 ms)
+    0.004 s  MockUSBInterface.write(256 bytes 00 01 02 03 04 05 06 07 08 09 0a 0b 0c 0d 0e 0f...) -> 256 (0.1 ms)
+    0.004 s  MockUSBInterface.read() -> 256 bytes 00 01 02 03 04 05 06 07 08 09 0a 0b 0c 0d 0e 0f... (0.1 ms)
+    0.004 s  MockDigilentController.measure_usb() -> DigilentUSBMeasurement(bytes_transferred=256, packet_count=4, max_packet_size=64, bus_voltage=5) (0.1 ms)
+    0.005 s  MockDigilentController.disconnect() (0.0 ms)
+    0.005 s  MockUSBInterface.disconnect() (0.0 ms)

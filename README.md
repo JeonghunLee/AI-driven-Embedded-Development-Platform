@@ -39,6 +39,7 @@ The versions before. Only the files of `mcp/configs` are kept, because the pipel
 | [20261230-074441-HW-RTL-FIFO-001](docs/tests/Server-JH/20261230-074441-HW-RTL-FIFO-001.md) | Server-JH | DV-RTL-002,DV-RTL-003,DV-RTL-004,DV-RTL-005 | - | MOCK | **passed** | 0 of 1 |
 | [20261230-074147-CT-DIGILENT-all](docs/tests/Server-JH/20261230-074147-CT-DIGILENT-all.md) | Server-JH | CT-DIGILENT-* | - | HIL digilent | **passed** | 0 of 10 |
 | [20261230-074043-CT-UART-002](docs/tests/Server-JH/20261230-074043-CT-UART-002.md) | Server-JH | CT-UART-002 | - | HIL BD-ESP32-S3 | **passed** | 0 of 10 |
+| [20261230-072707-CT-USB-all](docs/tests/Server-JH/20261230-072707-CT-USB-all.md) | Server-JH | CT-USB-* | - | MOCK | **passed** | 0 of 1 |
 | [20261230-072707-CT-TOOL-all](docs/tests/Server-JH/20261230-072707-CT-TOOL-all.md) | Server-JH | CT-TOOL-* | - | MOCK | **passed** | 0 of 1 |
 | [20261230-072707-CT-SYSTEM-all](docs/tests/Server-JH/20261230-072707-CT-SYSTEM-all.md) | Server-JH | CT-SYSTEM-* | - | MOCK | **passed** | 0 of 1 |
 | [20261230-072707-CT-SOFTCORE-all](docs/tests/Server-JH/20261230-072707-CT-SOFTCORE-all.md) | Server-JH | CT-SOFTCORE-* | - | MOCK | **passed** | 0 of 1 |
@@ -133,6 +134,5 @@ The versions before. Only the files of `mcp/configs` are kept, because the pipel
 | [20261229-170950-board-test](docs/tests/Server-JH/20261229-170950-board-test.md) | Server-JH | CT-JTAG-* | - | HIL ft2232 | **passed** | 0 of 1 |
 | [20261229-170927-CI-ESP32-001-CD-ESP32-001](docs/tests/Server-JH/20261229-170927-CI-ESP32-001-CD-ESP32-001.md) | Server-JH | - | CI-ESP32-001-CD-ESP32-001 | HIL BD-ESP32 | **passed** | 0 of 1 |
 | [20261229-170915-CI-HELLO-001-CD-HELLO-001](docs/tests/Server-JH/20261229-170915-CI-HELLO-001-CD-HELLO-001.md) | Server-JH | - | CI-HELLO-001-CD-HELLO-001 | MOCK BD-Sim-1 | **passed** | 0 of 1 |
-| [20261229-170850-PL-Sim-ESP32](docs/tests/Server-JH/20261229-170850-PL-Sim-ESP32.md) | Server-JH | - | PL-Sim-ESP32 | MOCK BD-Sim-ESP32 | **passed** | 0 of 1 |
 
-The latest 100 of 562 reports. All are in `docs/tests`.
+The latest 100 of 563 reports. All are in `docs/tests`.
