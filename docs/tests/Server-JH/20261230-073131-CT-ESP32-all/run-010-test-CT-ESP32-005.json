@@ -1,0 +1,41 @@
+{
+  "run_id": "20261230-073131-CT-ESP32-all",
+  "server": "Server-JH",
+  "test_id": "CT-ESP32-005",
+  "status": "PASS",
+  "mode": "hil",
+  "seconds": 2.032,
+  "category": "timing",
+  "fixture_id": "FIXTURE-020",
+  "ended": "2026-12-30T07:52:18+09:00",
+  "interfaces": [
+    "USB-UART"
+  ],
+  "equipments": [],
+  "tools": [
+    "Backtrace"
+  ],
+  "metrics": {
+    "echo_percent": 0.0,
+    "work_percent": 25.0,
+    "IDLE0_percent": 99.9,
+    "IDLE1_percent": 74.7,
+    "ipc1_percent": 0.0,
+    "Tmr_Svc_percent": 0.0,
+    "main_percent": 0.0,
+    "ipc0_percent": 0.0,
+    "esp_timer_percent": 0.0
+  },
+  "statistics": {},
+  "sub_tests": [
+    {
+      "name": "The task work needs a quarter",
+      "status": "PASS"
+    },
+    {
+      "name": "Both processors have time left",
+      "status": "PASS"
+    }
+  ],
+  "log": "run-010-test-CT-ESP32-005.log"
+}
