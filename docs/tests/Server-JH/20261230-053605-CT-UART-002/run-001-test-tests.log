@@ -1,0 +1,5 @@
+.                                                                        [100%]
+PASS CT-UART-002 MOCK
+  bytes 1252
+  wrong_bytes 0
+1 passed in 0.25s
