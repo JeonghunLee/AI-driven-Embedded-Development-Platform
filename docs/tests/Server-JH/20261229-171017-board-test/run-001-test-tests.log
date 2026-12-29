@@ -1,0 +1,22 @@
+....                                                                     [100%]
+PASS DV-DRC-009 MOCK
+  parts 1482
+  mounted 1176
+  own_mounted 1138
+  kinds_less 4
+PASS DV-DRC-010 MOCK
+  clearance_mm 0.075
+  mistakes 0
+  found 7
+PASS DV-DRC-011 MOCK
+  holes 4010
+  largest_error_mm 0.002
+  own_holes 3910
+  copper_layers 12
+PASS DV-DRC-007 MOCK
+  blocks 35
+  parts_with_block_percent 98.1
+  removed_parts 47
+  free_pins 20
+  lines_to_check 17
+4 passed in 73.33s (0:01:13)

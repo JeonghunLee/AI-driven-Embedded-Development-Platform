@@ -1,0 +1,34 @@
+DV-DRC-010, mock: PASS after 19.329 s, ended 2026-12-29 17:10:45
+What it checks: DRC with KiCad for the own board made from the TI board for the AM62A7: no track, via, or pad is too close to another; a mistake in an LPDDR4 track is found
+Tools: KiCad, Cross Section, ngspice
+Fixture: FIXTURE-039
+
+--- Steps of the test ---
+PASS The own board has no mistake
+PASS The detour is found, and only this one
+
+--- Values ---
+clearance_mm = 0.075
+mistakes = 0
+found = 7
+
+--- What happened, in seconds since the start of the test ---
+    0.001 s  program: kicad-cli version
+    0.140 s  Board.connect() (73.6 ms)
+    0.213 s  CrossSection.connect() (0.0 ms)
+    0.213 s  KiCad.connect() (0.5 ms)
+    0.214 s  PCBTools.connect() (0.3 ms)
+    0.216 s  Board.design() -> Design (4272.9 ms)
+    0.496 s  program: pcb-python ~/workspace/mcp/pytest/test_tools/board_design.py text ~/workspace/target_reference/AM62A7/PROC135A_SCH.pdf
+    5.360 s  KiCad.set_rules(own.kicad_pcb, 0.075, 0.05, 0.2, 0.2, 14 entries ['starved_thermal', 'isolated_copper', 'via_dangling', ...]) (0.2 ms)
+    5.360 s  KiCad.check_board(own.kicad_pcb) -> 203 entries [Mistake(kind='via_diameter', text='Via diameter (board setup constraints min diameter 0.5000 mm; actual 0.4572 mm)', where='Via [CORE_PWR_STRAP] on TOP - BOTTOM'), Mistake(kind='via_diameter', text='Via diameter (board setup constraints m
+    5.360 s  program: kicad-cli pcb drc --severity-error --format json -o /tmp/kicad-fplgcehu/tmp9myxqrj8/report.json /tmp/pytest-of-<user>/pytest-90/test_design_rules0/own.kicad_pcb
+   13.450 s  KiCad.set_rules(detour.kicad_pcb, 0.075, 0.05, 0.2, 0.2, 14 entries ['starved_thermal', 'isolated_copper', 'via_dangling', ...]) (0.2 ms)
+   13.450 s  KiCad.check_board(detour.kicad_pcb) -> 210 entries [Mistake(kind='via_diameter', text='Via diameter (board setup constraints min diameter 0.5000 mm; actual 0.4572 mm)', where='Via [CORE_PWR_STRAP] on TOP - BOTTOM'), Mistake(kind='via_diameter', text='Via diameter (board setup constraint
+   13.451 s  program: kicad-cli pcb drc --severity-error --format json -o /tmp/kicad-fplgcehu/tmpzj5v0z8n/report.json /tmp/pytest-of-<user>/pytest-90/test_design_rules0/detour.kicad_pcb
+   19.519 s  step: PASS The own board has no mistake
+   19.519 s  step: PASS The detour is found, and only this one
+   19.545 s  PCBTools.disconnect() (0.3 ms)
+   19.546 s  KiCad.disconnect() (1.5 ms)
+   19.547 s  CrossSection.disconnect() (0.0 ms)
+   19.547 s  Board.disconnect() (8.7 ms)
