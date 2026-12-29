@@ -1,0 +1,7 @@
+.                                                                        [100%]
+PASS CT-MDIO-001 MOCK
+  phys 1
+  addresses 3
+  phy_3_number 0x2000A231
+  phy_3_link 1000 Mbit/s full duplex
+1 passed in 0.56s
