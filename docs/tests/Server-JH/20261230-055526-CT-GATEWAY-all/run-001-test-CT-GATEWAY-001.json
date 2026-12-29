@@ -1,0 +1,32 @@
+{
+  "run_id": "20261230-055526-CT-GATEWAY-all",
+  "server": "Server-JH",
+  "test_id": "CT-GATEWAY-001",
+  "status": "PASS",
+  "mode": "mock",
+  "seconds": 0.007,
+  "category": "communication",
+  "fixture_id": "FIXTURE-008",
+  "ended": "2026-12-30T05:55:33+09:00",
+  "interfaces": [
+    "USB",
+    "Network"
+  ],
+  "equipments": [
+    "Digilent"
+  ],
+  "tools": [],
+  "metrics": {
+    "message_count": 8,
+    "bytes_forwarded": 64,
+    "network_latency_ms": 1.25,
+    "usb_bus_voltage": 5.0,
+    "integrity_error": 0.0
+  },
+  "statistics": {
+    "usb_transfers": 8,
+    "network_packets": 8
+  },
+  "sub_tests": [],
+  "log": "run-001-test-CT-GATEWAY-001.log"
+}

@@ -1,0 +1,10 @@
+.                                                                        [100%]
+PASS CT-GATEWAY-001 MOCK
+  message_count 8
+  bytes_forwarded 64
+  network_latency_ms 1.25
+  usb_bus_voltage 5.0
+  integrity_error 0.0
+  usb_transfers 8
+  network_packets 8
+1 passed in 0.61s
