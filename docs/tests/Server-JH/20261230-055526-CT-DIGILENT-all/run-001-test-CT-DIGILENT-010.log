@@ -1,0 +1,15 @@
+CT-DIGILENT-010, mock: PASS after 0 s, ended 2026-12-30 05:55:32
+What it checks: Send UART data from DIO 1 and receive it on DIO 2
+Board: NoBoard
+Instruments: Digilent
+
+--- Values ---
+bytes_sent = 87
+bytes_received = 87
+wiring = DIO 1 to DIO 2
+baudrate = 115200
+
+--- What happened, in seconds since the start of the test ---
+    0.002 s  MockWaveFormsController.connect() (0.0 ms)
+    0.003 s  MockWaveFormsController.uart_loopback(87 bytes 44 69 67 69 6c 65 6e 74 20 55 41 52 54 20 6c 6f..., baudrate=115200, tx=1, rx=2) -> 87 bytes 44 69 67 69 6c 65 6e 74 20 55 41 52 54 20 6c 6f... (0.1 ms)
+    0.004 s  MockWaveFormsController.disconnect() (0.0 ms)

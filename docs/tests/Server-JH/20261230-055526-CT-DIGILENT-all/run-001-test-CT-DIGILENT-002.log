@@ -1,0 +1,23 @@
+CT-DIGILENT-002, mock: PASS after 0.204 s, ended 2026-12-30 05:55:32
+What it checks: Capture both oscilloscope channels with open inputs
+Board: NoBoard
+Instruments: Digilent
+
+--- Steps of the test ---
+PASS Channel 1
+PASS Channel 2
+
+--- Values ---
+ch1_offset_v = 0.0
+ch1_noise_v = 0.002
+ch2_offset_v = 0.0
+ch2_noise_v = 0.002
+samples = 8192
+sample_rate = 1000000.0
+
+--- What happened, in seconds since the start of the test ---
+    0.001 s  MockWaveFormsController.connect() (0.0 ms)
+    0.002 s  MockWaveFormsController.capture_scope() -> ScopeCapture(sample_rate=1e+06, channels=[8192 entries [-0.002, 0.002, -0.002, ...], 8192 entries [-0.002, 0.002, -0.002, ...]]) (43.8 ms)
+    0.119 s  step: PASS Channel 1
+    0.205 s  step: PASS Channel 2
+    0.206 s  MockWaveFormsController.disconnect() (0.0 ms)

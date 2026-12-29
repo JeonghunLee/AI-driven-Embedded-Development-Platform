@@ -1,0 +1,30 @@
+CT-DIGILENT-025, mock: PASS after 0.061 s, ended 2026-12-30 05:55:34
+What it checks: Measure one 100 kHz pattern at four logic sample rates
+Board: NoBoard
+Instruments: Digilent
+Fixture: FIXTURE-028
+
+--- Steps of the test ---
+PASS 1 MHz
+PASS 5 MHz
+PASS 20 MHz
+PASS 50 MHz
+
+--- Values ---
+frequency_at_1mhz = 100000.0
+frequency_at_5mhz = 100000.0
+frequency_at_20mhz = 100000.0
+frequency_at_50mhz = 100000.0
+
+--- What happened, in seconds since the start of the test ---
+    0.001 s  MockWaveFormsController.connect() (0.0 ms)
+    0.002 s  MockWaveFormsController.start_patterns({0: 100000}) (0.0 ms)
+    0.002 s  MockWaveFormsController.capture_logic(sample_rate=1000000) -> LogicCapture(sample_rate=1000000, words=4096 entries [0, 0, 0, ...]) (10.2 ms)
+    0.019 s  step: PASS 1 MHz
+    0.019 s  MockWaveFormsController.capture_logic(sample_rate=5000000) -> LogicCapture(sample_rate=5000000, words=4096 entries [0, 0, 0, ...]) (9.1 ms)
+    0.033 s  step: PASS 5 MHz
+    0.033 s  MockWaveFormsController.capture_logic(sample_rate=20000000) -> LogicCapture(sample_rate=20000000, words=4096 entries [0, 0, 0, ...]) (7.1 ms)
+    0.047 s  step: PASS 20 MHz
+    0.047 s  MockWaveFormsController.capture_logic(sample_rate=50000000) -> LogicCapture(sample_rate=50000000, words=4096 entries [0, 0, 0, ...]) (5.8 ms)
+    0.059 s  step: PASS 50 MHz
+    0.063 s  MockWaveFormsController.disconnect() (0.0 ms)

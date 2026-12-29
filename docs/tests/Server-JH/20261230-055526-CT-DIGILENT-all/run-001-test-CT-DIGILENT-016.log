@@ -1,0 +1,14 @@
+CT-DIGILENT-016, mock: PASS after 0 s, ended 2026-12-30 05:55:32
+What it checks: Send SPI data at 1 MHz and read it back on MISO
+Board: NoBoard
+Instruments: Digilent
+
+--- Values ---
+bytes_sent = 256
+byte_errors = 0
+wiring = MOSI DIO 1 to MISO DIO 2. CS is DIO 3 and SCK is DIO 4
+
+--- What happened, in seconds since the start of the test ---
+    0.008 s  MockWaveFormsController.connect() (0.0 ms)
+    0.010 s  MockWaveFormsController.spi_loopback(256 bytes 00 01 02 03 04 05 06 07 08 09 0a 0b 0c 0d 0e 0f..., frequency=1e+06, select=3, clock=4, mosi=1, miso=2) -> 256 bytes 00 01 02 03 04 05 06 07 08 09 0a 0b 0c 0d 0e 0f... (0.1 ms)
+    0.011 s  MockWaveFormsController.disconnect() (0.0 ms)

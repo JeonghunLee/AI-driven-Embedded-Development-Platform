@@ -1,0 +1,26 @@
+{
+  "run_id": "20261230-055526-CT-DIGILENT-all",
+  "server": "Server-JH",
+  "test_id": "CT-DIGILENT-010",
+  "status": "PASS",
+  "mode": "mock",
+  "seconds": 0.0,
+  "category": "communication",
+  "fixture_id": "",
+  "ended": "2026-12-30T05:55:32+09:00",
+  "interfaces": [],
+  "equipments": [
+    "Digilent"
+  ],
+  "tools": [],
+  "metrics": {
+    "bytes_sent": 87,
+    "bytes_received": 87
+  },
+  "statistics": {
+    "wiring": "DIO 1 to DIO 2",
+    "baudrate": 115200
+  },
+  "sub_tests": [],
+  "log": "run-001-test-CT-DIGILENT-010.log"
+}

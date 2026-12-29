@@ -1,0 +1,18 @@
+CT-DIGILENT-022, mock: PASS after 0.017 s, ended 2026-12-30 05:55:34
+What it checks: Generate two signals with a 90 degree phase and measure the shift
+Board: NoBoard
+Instruments: Digilent
+Fixture: FIXTURE-028
+
+--- Steps of the test ---
+PASS Phase
+
+--- Values ---
+phase_deg = 90.0
+
+--- What happened, in seconds since the start of the test ---
+    0.001 s  MockWaveFormsController.connect() (0.0 ms)
+    0.002 s  MockWaveFormsController.start_pulses(10000, {0: [0.5, 0], 1: [0.5, 0.25]}) (0.1 ms)
+    0.002 s  MockWaveFormsController.capture_logic() -> LogicCapture(sample_rate=1e+06, words=4096 entries [3, 3, 3, ...]) (9.6 ms)
+    0.019 s  step: PASS Phase
+    0.020 s  MockWaveFormsController.disconnect() (0.0 ms)

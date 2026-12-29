@@ -1,0 +1,18 @@
+CT-DIGILENT-026, mock: PASS after 0.012 s, ended 2026-12-30 05:55:34
+What it checks: Trigger the logic analyzer on a rising edge of DIO 0
+Board: NoBoard
+Instruments: Digilent
+Fixture: FIXTURE-028
+
+--- Steps of the test ---
+PASS Trigger position
+
+--- Values ---
+trigger_error_samples = 0
+
+--- What happened, in seconds since the start of the test ---
+    0.001 s  MockWaveFormsController.connect() (0.0 ms)
+    0.002 s  MockWaveFormsController.start_patterns({0: 1000}) (0.0 ms)
+    0.002 s  MockWaveFormsController.capture_logic(samples=4000, trigger_pin=0) -> LogicCapture(sample_rate=1e+06, words=4000 entries [1, 1, 1, ...]) (6.1 ms)
+    0.013 s  step: PASS Trigger position
+    0.014 s  MockWaveFormsController.disconnect() (0.0 ms)

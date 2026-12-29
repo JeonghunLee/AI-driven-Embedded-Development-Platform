@@ -1,0 +1,16 @@
+CT-DIGILENT-017, mock: PASS after 0 s, ended 2026-12-30 05:55:34
+What it checks: Check that the I2C bus is idle and scan it for devices
+Board: NoBoard
+Instruments: Digilent
+Fixture: FIXTURE-030
+
+--- Values ---
+devices_found = 0
+wiring = SCL DIO 5 and SDA DIO 6, each with 4.7 kOhm to V+
+addresses = none
+
+--- What happened, in seconds since the start of the test ---
+    0.001 s  MockWaveFormsController.connect() (0.0 ms)
+    0.002 s  MockWaveFormsController.start_supply(3.3) (0.0 ms)
+    0.002 s  MockWaveFormsController.i2c_scan(frequency=100000, scl=5, sda=6) -> [] (0.0 ms)
+    0.003 s  MockWaveFormsController.disconnect() (0.0 ms)
