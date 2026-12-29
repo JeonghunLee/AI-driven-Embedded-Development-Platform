@@ -1,0 +1,20 @@
+CT-FPGA-001, mock: PASS after 0.001 s, ended 2026-12-30 07:27:18
+What it checks: Program the FPGA and check the JTAG data path
+Board: NoBoard
+Interfaces: USB-JTAG
+Instruments: FPGA
+Fixture: FIXTURE-004
+
+--- Values ---
+jtag_bytes = 4
+integrity_error = 0.0
+programmed_image = ct_bitstream.bit
+
+--- What happened, in seconds since the start of the test ---
+    0.001 s  MockJTAGInterface.connect() (0.0 ms)
+    0.001 s  MockFPGAController.connect() (0.0 ms)
+    0.002 s  MockFPGAController.program('ct_bitstream.bit') (0.0 ms)
+    0.002 s  MockJTAGInterface.write(4 bytes a5 5a 00 ff) -> 4 (0.0 ms)
+    0.002 s  MockJTAGInterface.read() -> 4 bytes a5 5a 00 ff (0.0 ms)
+    0.003 s  MockFPGAController.disconnect() (0.0 ms)
+    0.003 s  MockJTAGInterface.disconnect() (0.0 ms)
