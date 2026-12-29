@@ -1,0 +1,25 @@
+CT-TOOL-005, mock: PASS after 0.003 s, ended 2026-12-30 07:27:12
+What it checks: A C program crashes on purpose after it has used the UART, and gdb names the function
+Board: NoBoard
+Interfaces: USB-UART
+Tools: gdb
+Fixture: FIXTURE-021
+
+--- Steps of the test ---
+PASS gdb tells the signal
+PASS gdb names the function
+
+--- Values ---
+crash = Thread 1 "board_client" received signal SIGSEGV, Segmentation fault.; #0  crash_client () at board_client.c:88; #1  main ()
+
+--- What gdb, with the mistake crash made on purpose, has found ---
+Thread 1 "board_client" received signal SIGSEGV, Segmentation fault.
+#0  crash_client () at board_client.c:88
+#1  main ()
+
+--- What happened, in seconds since the start of the test ---
+    0.001 s  MockBoardClient.connect() (0.0 ms)
+    0.004 s  MockBoardClient.run('gdb', 'crash') -> ToolRun(code=1, lines=['Thread 1 "board_client" received signal SIGSEGV, Segmentation fault.', '#0 crash_client () at board_client.c:88', '#1 main ()'], output='0 of 20 messages were wrong\n') (0.1 ms)
+    0.004 s  step: PASS gdb tells the signal
+    0.004 s  step: PASS gdb names the function
+    0.004 s  MockBoardClient.disconnect() (0.0 ms)

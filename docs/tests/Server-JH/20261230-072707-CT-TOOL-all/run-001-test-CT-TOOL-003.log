@@ -1,0 +1,30 @@
+CT-TOOL-003, mock: PASS after 0.001 s, ended 2026-12-30 07:27:12
+What it checks: A C program talks to the UART under memcheck: no memory error, and a leak made on purpose is found
+Board: NoBoard
+Interfaces: USB-UART
+Tools: memcheck
+Fixture: FIXTURE-021
+
+--- Steps of the test ---
+PASS The program is right, and every message comes back
+PASS The tool finds the mistake: leak
+
+--- Values ---
+errors_without_mistake = 0.0
+errors_with_mistake = 1.0
+found = 1,000 bytes in 1 blocks are definitely lost in loss record 1 of 1
+
+--- What memcheck has found ---
+ERROR SUMMARY: 0 errors from 0 contexts (suppressed: 0 from 0)
+
+--- What memcheck, with the mistake leak made on purpose, has found ---
+1,000 bytes in 1 blocks are definitely lost in loss record 1 of 1
+ERROR SUMMARY: 1 errors from 1 contexts
+
+--- What happened, in seconds since the start of the test ---
+    0.001 s  MockBoardClient.connect() (0.0 ms)
+    0.003 s  MockBoardClient.run('memcheck') -> ToolRun(code=0, lines=['ERROR SUMMARY: 0 errors from 0 contexts (suppressed: 0 from 0)'], output='0 of 20 messages were wrong\n') (0.1 ms)
+    0.003 s  MockBoardClient.run('memcheck', 'leak') -> ToolRun(code=99, lines=['1,000 bytes in 1 blocks are definitely lost in loss record 1 of 1', 'ERROR SUMMARY: 1 errors from 1 contexts'], output='0 of 20 messages were wrong\n') (0.0 ms)
+    0.003 s  step: PASS The program is right, and every message comes back
+    0.004 s  step: PASS The tool finds the mistake: leak
+    0.004 s  MockBoardClient.disconnect() (0.0 ms)
