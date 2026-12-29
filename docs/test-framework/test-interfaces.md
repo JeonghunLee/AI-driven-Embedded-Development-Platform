@@ -224,29 +224,22 @@ How a FIFO works, its pins, and the speed of each chip: [FIFO of the FT2232H](te
 ```mermaid
 ---
 config:
-  layout: elk
   flowchart:
-    curve: step
+    rankSpacing: 35
+    nodeSpacing: 30
 ---
 flowchart TD
-    PC["LINUX <br/> Python, pytest"] <-->|USB| FTDI["FTDI <br/> USB to FIFO"]
-    FTDI <-->|FIFO| CTRL
-    subgraph LOGIC["CPLD OR FPGA: your logic"]
-        CTRL["COMMAND CONTROLLER <br/> reads the FIFO, starts a block, sends its answer"]
-        subgraph BUS["Buses"]
-            B1["SPI, I2C, <br/> MDIO, UART"]
-            B2["Bus emulation"]
-        end
-        subgraph PINS["Pins and time"]
-            P1["GPIO, PWM"]
-            P2["Trigger"]
-        end
-        subgraph REC["Recording"]
-            R1["Capture"]
-        end
-        CTRL <--> BUS & PINS & REC
+    PC["LINUX, Python, pytest"] <--> FTDI["FTDI: USB to FIFO"]
+    FTDI <--> LOGIC
+    subgraph LOGIC["CPLD or FPGA"]
+        direction TB
+        CTRL["Command Controller"]
+        CTRL ~~~ A1["SPI"] & A2["I2C"] & A3["MDIO"]
+        A1 ~~~ B1["UART"] ~~~ C1["Capture"]
+        A2 ~~~ B2["GPIO"] ~~~ C2["Bus emulation"]
+        A3 ~~~ B3["PWM"] ~~~ C3["Trigger"]
     end
-    BUS & PINS & REC <--> DUT["TARGET BOARD"]
+    LOGIC <--> DUT["TARGET BOARD"]
 
     classDef entry fill:#1c7ed633,stroke:#1c7ed6,stroke-width:2px
     classDef focus fill:#f08c0033,stroke:#f08c00,stroke-width:4px,font-weight:bold
@@ -256,12 +249,11 @@ flowchart TD
     class PC entry
     class CTRL focus
     class FTDI mcp
-    class B1,B2,P1,P2,R1 native
+    class A1,A2,A3,B1,B2,B3,C1,C2,C3 native
+    class A1,A2,A3,B1,B2,B3,C1,C2,C3 same
+    class PC,FTDI,CTRL,DUT wide
     class DUT target
-    style LOGIC fill:#f08c0011,stroke:#f08c00,stroke-width:3px
-    style BUS fill:#0c857911,stroke:#0c8579,stroke-dasharray:5 5
-    style PINS fill:#0c857911,stroke:#0c8579,stroke-dasharray:5 5
-    style REC fill:#0c857911,stroke:#0c8579,stroke-dasharray:5 5
+    style LOGIC fill:#0c857911,stroke:#0c8579,stroke-width:3px
 ```
 
 The blocks differ in how much logic and memory they need, and this decides about the chip:
