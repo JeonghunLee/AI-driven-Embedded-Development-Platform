@@ -102,7 +102,19 @@ You name the designs of a board with [`hw_ids`](#connect-it-with-a-real-board).
 | **Results in** | `result/<BOARD_ID>/hw/<HW_ID>/` | `result/<BOARD_ID>/` |
 
 **An `HW_ID` that has passed is not a tested board**: only its simulation is good. `hw_ids` in `devices.toml` connects both: the result of a `CT_ID` then names the version of each design in the board.
+
+**These programs simulate the hardware:**
+
+| Program | Simulates | For | State |
+|---|---|---|---|
+| **1. QEMU** | A whole board that runs your firmware | A virtual `BOARD_ID` (MOCK) and its `CT_ID`s | Works |
+| **2. Renode** | A whole board with its sensors and buses, or several boards | A virtual `BOARD_ID` (MOCK) and its `CT_ID`s | **Planned** |
+| **3. Verilator** | The logic of a large FPGA design, in Verilog | `HW-RTL-`, `DV-RTL-` | **Planned**; Icarus Verilog works |
+| **4. SystemC** | A chip that does not exist yet, as a model in C++ | Not decided yet | **Planned** |
+| ngspice and others | The circuit of a PCB | `HW-PCB-`, `DV-SIM-` | Works |
 <!-- --8<-- [end:two-hardware-tests] -->
+
+More about 1 to 4: [Virtual Hardware](../tools/virtual-board.md#virtual-hardware).
 
 **Design Verification** is simulation, and needs only files:
 
