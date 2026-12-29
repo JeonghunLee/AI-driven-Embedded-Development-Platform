@@ -50,6 +50,7 @@ The versions before. Only the files of `mcp/configs` are kept, because the pipel
 | [20261230-054251-PL-server-check](docs/tests/Server-JH/20261230-054251-PL-server-check.md) | Server-JH | - | PL-server-check | NoBoard | **passed** | 0 of 1 |
 | [20261230-054101-PL-hello](docs/tests/Server-JH/20261230-054101-PL-hello.md) | Server-JH | - | PL-hello | MOCK BD-Sim-1 | **passed** | 0 of 10 |
 | [20261230-054034-PL-Sim-ESP32](docs/tests/Server-JH/20261230-054034-PL-Sim-ESP32.md) | Server-JH | - | PL-Sim-ESP32 | MOCK BD-Sim-ESP32 | **passed** | 0 of 1 |
+| [20261230-053609-CT-UART-002](docs/tests/Server-JH/20261230-053609-CT-UART-002.md) | Server-JH | CT-UART-002 | - | HIL BD-ESP32 | **passed** | 0 of 1 |
 | [20261230-053608-PL-hello](docs/tests/Server-JH/20261230-053608-PL-hello.md) | Server-JH | - | PL-hello | MOCK BD-Sim-1 | **passed** | 0 of 3 |
 | [20261230-053608-PL-Crash-Report](docs/tests/Server-JH/20261230-053608-PL-Crash-Report.md) | Server-JH | - | PL-Crash-Report | MOCK BD-Sim-1 | **passed** | 0 of 1 |
 | [20261230-053607-CT-DIGILENT-all](docs/tests/Server-JH/20261230-053607-CT-DIGILENT-all.md) | Server-JH | CT-DIGILENT-* | - | HIL digilent | **passed** | 0 of 1 |
@@ -133,6 +134,5 @@ The versions before. Only the files of `mcp/configs` are kept, because the pipel
 | [20261228-075822-board-test](docs/tests/Server-JH/20261228-075822-board-test.md) | Server-JH | CT-TOOL-004 | - | HIL ft2232 | **passed** | 0 of 3 |
 | [20261228-075752-board-test](docs/tests/Server-JH/20261228-075752-board-test.md) | Server-JH | CT-TOOL-003 | - | HIL ft2232 | **passed** | 0 of 3 |
 | [20261228-075718-board-test](docs/tests/Server-JH/20261228-075718-board-test.md) | Server-JH | CT-TOOL-002 | - | HIL ft2232 | **passed** | 0 of 3 |
-| [20261228-075641-board-test](docs/tests/Server-JH/20261228-075641-board-test.md) | Server-JH | CT-TOOL-001 | - | HIL ft2232 | **passed** | 0 of 3 |
 
-The latest 100 of 499 reports. All are in `docs/tests`.
+The latest 100 of 500 reports. All are in `docs/tests`.
