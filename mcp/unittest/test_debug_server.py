@@ -2,7 +2,10 @@
 
 import json
 import re
+import signal
+import subprocess
 import sys
+import time
 from pathlib import Path
 
 import pytest
@@ -40,7 +43,31 @@ def test_a_virtual_board_waits_for_gdb(monkeypatch, tmp_path):
     with pytest.raises(ToolError, match="ELF"):
         server.debug_command("BD-Sim-1", board(target=server.ARM), None)
     with pytest.raises(ToolError, match="cannot be debugged"):
-        server.debug_command("BD-Sim-ESP32", board(target="qemu-esp32"), tmp_path / "hello.elf")
+        server.debug_command("BD-Sim-Linux", board(target="qemu-arm64-linux"), tmp_path / "vmlinuz")
+    monkeypatch.setattr(server, "flash_image", lambda _: b"flash")
+    command = server.debug_command("BD-Sim-ESP32", board(target=server.ESP32), tmp_path / "app.elf")
+    flash = tmp_path / "mcp/sub_mcp/boards/BD-Sim-ESP32/debug-flash.bin"
+    assert flash.read_bytes() == b"flash" and f"file={flash},if=mtd,format=raw" in command and "-kernel" not in command
+
+
+def test_the_board_is_free_when_vscode_leaves_gdb_behind(monkeypatch):
+    """Shift+F5 while the firmware runs: VS Code ends, but GDB waits for the firmware."""
+    vscode = subprocess.Popen(["bash", "-c", "sleep 60 & echo $!; wait"], stdout=subprocess.PIPE, text=True)
+    gdb, ended = int(vscode.stdout.readline()), []
+    kill, this = server.os.kill, server.os.getpid()
+    monkeypatch.setattr(server.os, "kill", lambda pid, sent: ended.append(sent) if pid == this else kill(pid, sent))
+    watch = server.threading.Thread(target=server.end_with_vscode, args=(gdb, 0.01), daemon=True)
+    try:
+        watch.start()
+        time.sleep(0.1)
+        assert server.parent_of(gdb) == vscode.pid and not ended
+        vscode.kill()
+        vscode.wait()
+        watch.join(5)
+        assert ended == [signal.SIGTERM]
+    finally:
+        kill(gdb, signal.SIGKILL)
+        vscode.stdout.close()
 
 
 def test_nothing_is_printed_for_gdb(monkeypatch, capsys):

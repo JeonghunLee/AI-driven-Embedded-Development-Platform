@@ -19,7 +19,7 @@ flowchart LR
     end
     VS -->|Remote-SSH| GDB
     OCD -->|JTAG / SWD| REAL["Real board <br/> BD-ESP32"]
-    QEMU --> SIM["Virtual board <br/> BD-Sim-1"]
+    QEMU --> SIM["Virtual boards <br/> BD-Sim-1, BD-Sim-ESP32"]
 
     classDef entry fill:#1c7ed633,stroke:#1c7ed6,stroke-width:2px
     classDef result fill:#2f9e4433,stroke:#2f9e44,stroke-width:2px
@@ -60,6 +60,55 @@ VS Code needs an **extension** for each language and kind of debugging. The inst
 !!! warning "On the server means in its window"
     An extension that is installed only on your PC does not work in the window of the server. There, its button says **Install in SSH: dev-server**.
 
+### More Extensions for the Tools
+
+<br/>
+
+None of these is necessary, and the installation does not offer them. Install only what you use, **in the window of the server**. All were found in the Marketplace on 2026-12-29, and all are free. They were **not tried** with this server.
+
+| Tool of the [checklist](mcp-server.md#the-checklist) | Extension | ID | What it adds |
+|---|---|---|---|
+| **`gdb-multiarch`, `openocd`** | **Peripheral Viewer** | `mcu-debug.peripheral-viewer` | The registers of the peripherals by their names, from the `.svd` file of the processor |
+|  | **MemoryView** | `mcu-debug.memory-view` | The memory of the board while it is stopped |
+|  | **RTOS Views** | `mcu-debug.rtos-views` | The tasks of FreeRTOS and others |
+| `arm-none-eabi-as` | Arm Assembly | `dan-c-underwood.arm` | Colors in `.s` files, such as `hello.s` |
+| `gcc`, `make`, `cmake` | clangd | `llvm-vs-code-extensions.vscode-clangd` | Finds mistakes in C while you write. Switch off IntelliSense of C/C++ then |
+|  | CMake Tools, Makefile Tools | `ms-vscode.cmake-tools`, `ms-vscode.makefile-tools` | Targets of the project in a list |
+|  | GNU Linker Map files | `trond-snekvik.gnu-mapfiles` | Colors and links in `.map` files |
+| `iverilog`, `cocotb` | Verilog-HDL/SystemVerilog | `mshr-h.VerilogHDL` | Colors, and mistakes in Verilog |
+| **`gtkwave`** | **VaporView** | `lramseyer.vaporview` | Waveforms: `.vcd`, `.fst`, `.ghw` |
+|  | surfer | `surfer-project.surfer` | The same, another program |
+| `ngspice`, `Xyce` | SPICE | `xuanli.spice` | Colors and links in netlists |
+| **`git`** | **GitLens** | `eamodio.gitlens` | Who has changed a line, and when. A part of it costs money |
+| `gh` | GitHub Actions | `GitHub.vscode-github-actions` | The runs of the CI. For a folder on a server, its page says that it is not supported: use it in the window of your PC |
+| `nsys`, `ncu` | Nsight Visual Studio Code Edition | `nvidia.nsight-vscode-edition` | Stops a CUDA program at a line. It does not measure |
+| Results | Rainbow CSV | `mechatroner.rainbow-csv` | `.csv` files of the instruments |
+|  | Hex Editor | `ms-vscode.hexeditor` | `.bin` files of a firmware |
+|  | SVG | `jock.svg` | `.svg` pictures of the tests |
+|  | vscode-pdf | `tomoki1207.pdf` | `.pdf` files, such as a circuit or a data sheet |
+
+!!! warning "Few people use these: look at them before you install one"
+    An extension runs with **your rights on the server**. The number is that of its installations on 2026-12-29.
+
+    | Tool | Extension | ID | Installations |
+    |---|---|---|---|
+    | `tcpdump`, `tshark` | vsc-webshark | `mbehr1.vsc-webshark` | 38,000 |
+    | `uftrace` | Perfetto Trace | `drain99.perfetto-trace` | 6,900 |
+    | `perf` | Speedscope in VSCode | `sransara.speedscope-in-vscode` | 4,600 |
+    | `lttng` | Trace Viewer for VSCode | `eclipse-cdt.vscode-trace-extension` | 3,300 |
+    | `kicad-cli` | KiCad Viewer | `LukasLang.kicad-viewer` | 1,000 |
+
+    The programs in [See It as a Graph](mcp-server.md#see-it-as-a-graph) open the same files without an extension.
+
+!!! danger "These take a board without asking the Main MCP"
+    They open the serial port or the debug probe themselves. An AI agent or a GitHub issue can then flash the board meanwhile, and both fail.
+
+    | Extension | ID | Use instead |
+    |---|---|---|
+    | Serial Monitor | `ms-vscode.vscode-serial-monitor` | [`lnxdev-cli use`](tools/device-locks.md#use-from-a-terminal), or the UART log in `result/` |
+    | ESP-IDF, its buttons for flash, monitor, and debug | `espressif.esp-idf-extension` | `CI-ESP32-001` and `CD-ESP32-001`, then `Board: BD-ESP32` |
+    | Cortex-Debug | `marus25.cortex-debug` | The entries in [The Menu](#the-menu): they reserve the board |
+
 ## The Menu
 
 <br/>
@@ -69,7 +118,8 @@ Open **Run and Debug** with ++ctrl+shift+d++, select a line of the list at the t
 | Entry | What it does | Hardware |
 |---|---|---|
 | **`Test: This File`** | Runs the open file of `mcp/pytest/test_cases`, and stops at your breakpoints | None, `mock` |
-| **`Board: BD-Sim-1, hello`** | Builds `target_projects/hello`, and starts it on the virtual board | None |
+| **`Board: BD-Sim-1, hello`** | Builds `target_projects/hello`, starts it on the virtual board, and stops at its first line | None |
+| **`Board: BD-Sim-ESP32`** | Starts the test firmware of the ESP32, in C, on the virtual ESP32 | None |
 | **`Board: BD-ESP32`** | Restarts the real ESP32, and debugs the firmware that is on it | ESP32 with JTAG |
 
 They are in `~/workspace/.vscode/launch.json`. An update of the server replaces this file until you change it yourself.
@@ -78,6 +128,7 @@ They are in `~/workspace/.vscode/launch.json`. An update of the server replaces 
 |---|---|
 | ++f9++ | Set or remove a breakpoint in this line |
 | ++f5++ | Start, or go on |
+| ++f6++ | Stop where it is |
 | ++f10++, ++f11++ | Next line; into the function |
 | ++shift+f5++ | **Stop, and give the board back** |
 
@@ -90,10 +141,34 @@ Try it with the virtual board first:
 | Step | What you do | You see |
 |---|---|---|
 | 1 | Open `target_projects/hello/hello.s`, and set a breakpoint in the line `bl print` below `loop:` | A red point |
-| 2 | Select `Board: BD-Sim-1, hello`, and press ++f5++ | It is built, starts, and stops in this line |
-| 3 | Look at **Variables → Registers** and **Call Stack** | `r0` has the address of the text |
-| 4 | Press ++f5++ again | The next round. `mcp/sub_mcp/boards/BD-Sim-1/uart.txt` shows what the UART has sent: `boot`, then `tick` |
+| 2 | Select `Board: BD-Sim-1, hello`, and press ++f5++ | It is built, starts, and stops at its first line, in `reset` |
+| 3 | Press ++f5++ again | It stops at your breakpoint |
+| 4 | Look at the [three views](#what-you-see-when-it-stops) | `r0` has the address of the text |
+| 5 | Press ++f5++ again | The next round. `mcp/sub_mcp/boards/BD-Sim-1/uart.txt` shows what the UART has sent: `boot`, then `tick` |
+| 6 | Press ++shift+f5++ | The board is free again |
+
+**For firmware in C**, take the virtual ESP32:
+
+| Step | What you do | You see |
+|---|---|---|
+| 1 | Run the pipeline `PL-Sim-ESP32` once, by the AI agent or with the task `CLI: Run`. It builds the firmware | `target_projects/esp32/build-sim/esp32_test.elf` |
+| 2 | **First** set a breakpoint in the function `tick` of `target_projects/esp32/main/main.c` | A red point |
+| 3 | Select `Board: BD-Sim-ESP32`, and press ++f5++ | It stops in `tick` after a second |
+| 4 | Add `tick_count` in **Watch**, and press ++f5++ a few times | The number grows by one each time |
 | 5 | Press ++shift+f5++ | The board is free again |
+
+### What You See When It Stops
+
+<br/>
+
+| View | Shows | Example of the virtual ESP32 |
+|---|---|---|
+| **Call Stack** | Which function is running, and who has called it | `tick` line 58, from `app_main` line 328 |
+| **Variables** | The variables of this function, and the registers | `pc = 0x400dd317` |
+| **Watch** | What you type there: a variable, or an expression | `tick_count = 1`, `tick_count+100 = 101` |
+
+!!! warning "The three views are empty while the firmware runs"
+    Then nobody knows the values. If nothing seems to happen after ++f5++, it runs and no breakpoint was reached: press ++f6++ to stop it where it is, or set a breakpoint.
 
 **For the real ESP32**, its flash and the ELF file must be the same build, or the lines are wrong:
 
@@ -108,7 +183,8 @@ Try it with the virtual board first:
 
 | You see | Cause | What to do |
 |---|---|---|
-| `Remote communication error` | Usually an agent, an issue, or another window has the board | `CLI: Status` shows who has it, or what is missing |
+| `Remote communication error` | Somebody has the board: an agent, an issue, or **your own session that still runs** | Press ++shift+f5++, then ++f5++. If it comes again, `CLI: Status` shows who has the board |
+| Call Stack, Variables, and Watch are empty | The firmware runs | Set a breakpoint, or press ++f6++ |
 | The breakpoint is grey | The ELF file is missing, or belongs to other source | Build it again |
 | `Cannot insert hardware breakpoint` | More than two breakpoints on the ESP32 | Remove one |
 | `openocd-esp32 is not installed` | ESP-IDF is missing | `Setup-2: Install Missing Tools` |
@@ -150,14 +226,14 @@ Copy an entry in `~/workspace/.vscode/launch.json`, and change the project and t
 |---|---|
 | `program` | The ELF file, built with debug information (`-g`) |
 | `miDebuggerPath` | The GDB for its processor: `gdb-multiarch` for ARM, that of ESP-IDF for an ESP32 |
-| **`lnxdev-cli debug BD-A`** | The board of [`devices.toml`](workspace-structure.md#automate-a-board). It needs [`openocd`](tools/serial-and-gdb.md#openocd) there. The virtual board `BD-Sim-1` also needs the ELF file as the second word |
+| **`lnxdev-cli debug BD-A`** | The board of [`devices.toml`](workspace-structure.md#automate-a-board). It needs [`openocd`](tools/serial-and-gdb.md#openocd) there. A virtual board also needs the ELF file as the second word |
 | `monitor reset halt` | Restarts the board and stops it at the beginning |
 
 !!! note "What cannot be debugged here"
-    The virtual ESP32, the virtual board with Linux, and a board without a debug probe. On an ESP32, you see the task that runs, not all tasks of FreeRTOS.
+    The virtual board with Linux, and a board without a debug probe. On an ESP32, you see the task that runs, not all tasks of FreeRTOS.
 
 !!! success "Tried on 2026-12-29"
-    With the debug engine of the extension C/C++ on the server, started by a program instead of the window: `BD-Sim-1` and the **real** `BD-ESP32` stopped twice at a breakpoint, `lnxdev-cli status` showed the board as in use, and after the end it was free and the firmware went on.
+    With the debug engine of the extension C/C++ on the server, started by a program instead of the window: `BD-Sim-1` and the **real** `BD-ESP32` stopped twice at a breakpoint, `lnxdev-cli status` showed the board as in use, and after the end it was free and the firmware went on. `BD-Sim-ESP32` stopped twice in `tick`, with the values above. ++shift+f5++ while the firmware runs, and ++f5++ at once, worked three times one after another with `BD-Sim-ESP32`. ++f6++ was not tried.
 
 !!! success "Next"
     Let the AI agent look for the cause: [Serial and GDB](tools/serial-and-gdb.md), and [Crash Analysis](tools/crash-analysis.md).

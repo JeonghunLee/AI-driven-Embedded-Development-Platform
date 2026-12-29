@@ -227,7 +227,7 @@ They use the installed server. Run them in the window **on the server**, in whic
 
 ### Run and Debug
 
-The installation also writes a menu for **Run and Debug**: press ++f5++ to stop a test, the virtual board, or a real board at a line of its source. The page [Debug in VS Code](vscode-debug.md) shows it, and the [extensions](vscode-debug.md#extensions) that the window needs.
+The installation also writes a menu for **Run and Debug**: press ++f5++ to stop a test, a virtual board, or a real board at a line of its source. The page [Debug in VS Code](vscode-debug.md) shows it, and the [extensions](vscode-debug.md#extensions) that the window needs.
 
 ### Tests in the Testing View
 
@@ -721,6 +721,8 @@ The report says in words what was found. To look at everything yourself, open th
 
 !!! note "What was checked"
     On 2026-12-29 `perf`, `uftrace`, `callgrind`, and `systemd-analyze` wrote these files on Server-JH. The windows of VaporView, speedscope, Perfetto, KCachegrind, KernelShark, Trace Compass, and Nsight were not opened.
+
+More extensions, sorted by tool, are in [More Extensions for the Tools](vscode-debug.md#more-extensions-for-the-tools).
 
 !!! warning "Do not open the serial port in VS Code"
     An extension such as Serial Monitor opens the port without asking the Main MCP. Another job could then lose data. Use [`lnxdev-cli use`](tools/device-locks.md) for it.
