@@ -47,17 +47,17 @@ The tables of `server.toml`:
 
 ### Every Key and Its Default
 
-**All keys that the server reads from `server.toml`.** A key that is not here is refused with an error, so a wrong letter is noticed:
+**All keys that the server reads from `server.toml`.** In `[patches]`, `[github]`, `[issues]`, `[db_branch]`, and `[local_llm]`, a wrong key is refused with an error. In `[folders]`, you can add names of your own:
 
 | Table | Key | Default | Meaning |
 |---|---|---|---|
 | None | `lock_dir` | `~/workspace/mcp` | Files of the running MCPs |
 | None | `result_dir` | None: results are deleted with the connection | All results |
 | None | `pipelines_dir` | None | The folder `pipeline_runner` |
-| **`[folders]`** | `workspace` | - | `~/workspace` |
+| **`[folders]`** | `workspace` | None; the installation writes `~/workspace` | The workspace |
 | | `target_projects`, `target_tools` | In `workspace` | The projects, and their cross compilers |
 | | `project` | None | The project that is built if nothing else is said |
-| | `result`, `mcp`, `programs` | - | Results, everything for the boards, and the installed commands |
+| | `result`, `mcp`, `programs` | None; the installation writes them | Results, everything for the boards, and the installed commands |
 | **`[patches]`** | `approval` | `"ask"` | `"auto"`: agents apply patches without asking |
 | | `apply` | `"source"` | `"yocto"`: only add the patch file to a recipe |
 | | `branch` | `true` | A new branch for each patch |
