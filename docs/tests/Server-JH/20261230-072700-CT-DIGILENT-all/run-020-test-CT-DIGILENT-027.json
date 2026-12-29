@@ -1,0 +1,50 @@
+{
+  "run_id": "20261230-072700-CT-DIGILENT-all",
+  "server": "Server-JH",
+  "test_id": "CT-DIGILENT-027",
+  "status": "PASS",
+  "mode": "hil",
+  "seconds": 2.175,
+  "category": "timing",
+  "fixture_id": "",
+  "ended": "2026-12-30T07:33:10+09:00",
+  "interfaces": [],
+  "equipments": [
+    "Digilent"
+  ],
+  "tools": [],
+  "metrics": {
+    "rate_100000": 100000.0,
+    "rate_1000000": 1000000.0,
+    "rate_10000000": 10000000.0,
+    "rate_100000000": 100000000.0
+  },
+  "statistics": {},
+  "sub_tests": [
+    {
+      "name": "0.1 MHz",
+      "status": "PASS",
+      "capture": "run-020-test-CT-DIGILENT-027-1.svg",
+      "waveform": "run-020-test-CT-DIGILENT-027-1.vcd"
+    },
+    {
+      "name": "1 MHz",
+      "status": "PASS",
+      "capture": "run-020-test-CT-DIGILENT-027-2.svg",
+      "waveform": "run-020-test-CT-DIGILENT-027-2.vcd"
+    },
+    {
+      "name": "10 MHz",
+      "status": "PASS",
+      "capture": "run-020-test-CT-DIGILENT-027-3.svg",
+      "waveform": "run-020-test-CT-DIGILENT-027-3.vcd"
+    },
+    {
+      "name": "100 MHz",
+      "status": "PASS",
+      "capture": "run-020-test-CT-DIGILENT-027-4.svg",
+      "waveform": "run-020-test-CT-DIGILENT-027-4.vcd"
+    }
+  ],
+  "log": "run-020-test-CT-DIGILENT-027.log"
+}

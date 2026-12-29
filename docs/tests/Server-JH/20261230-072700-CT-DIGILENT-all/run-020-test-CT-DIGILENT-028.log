@@ -1,0 +1,22 @@
+CT-DIGILENT-028, hil: PASS after 1.112 s, ended 2026-12-30 07:33:07
+What it checks: Compare the resolution of the 5 V and 50 V oscilloscope ranges
+Board: NoBoard
+Instruments: Digilent
+
+--- Steps of the test ---
+PASS 5 V range
+PASS 50 V range
+
+--- Values ---
+ch1_step_5v = 0.0003347454382793807
+ch2_step_5v = 0.00033852238778473917
+ch1_step_50v = 0.003679085343366067
+ch2_step_50v = 0.0037215993016252447
+
+--- What happened, in seconds since the start of the test ---
+    0.001 s  HILWaveFormsController.connect() (563.1 ms)
+    0.565 s  HILWaveFormsController.capture_scope(voltage_range=5) -> ScopeCapture(sample_rate=1e+06, channels=[8192 entries [0.00445705, 0.00445705, 0.0047918, ...], 8192 entries [0.00693806, 0.00693806, 0.00693806, ...]]) (531.5 ms)
+    1.118 s  step: PASS 5 V range
+    1.119 s  HILWaveFormsController.capture_scope(voltage_range=50) -> ScopeCapture(sample_rate=1e+06, channels=[8192 entries [0.0018161, 0.00549519, 0.00549519, ...], 8192 entries [-0.0100434, -0.013765, -0.013765, ...]]) (534.8 ms)
+    1.676 s  step: PASS 50 V range
+    1.677 s  HILWaveFormsController.disconnect() (18.6 ms)

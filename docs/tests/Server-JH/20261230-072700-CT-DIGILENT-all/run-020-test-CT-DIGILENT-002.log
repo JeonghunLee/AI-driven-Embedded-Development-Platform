@@ -1,0 +1,23 @@
+CT-DIGILENT-002, hil: PASS after 0.582 s, ended 2026-12-30 07:33:05
+What it checks: Capture both oscilloscope channels with open inputs
+Board: NoBoard
+Instruments: Digilent
+
+--- Steps of the test ---
+PASS Channel 1
+PASS Channel 2
+
+--- Values ---
+ch1_offset_v = 0.004311791603256906
+ch1_noise_v = 0.005021934903764967
+ch2_offset_v = -0.0019115243292495744
+ch2_noise_v = 0.00886205177145017
+samples = 8192
+sample_rate = 1000000.0
+
+--- What happened, in seconds since the start of the test ---
+    0.001 s  HILWaveFormsController.connect() (535.0 ms)
+    0.536 s  HILWaveFormsController.capture_scope() -> ScopeCapture(sample_rate=1e+06, channels=[8192 entries [0.0018161, 0.00549519, 0.00549519, ...], 8192 entries [0.00112136, 0.00112136, 0.00112136, ...]]) (532.3 ms)
+    1.094 s  step: PASS Channel 1
+    1.118 s  step: PASS Channel 2
+    1.118 s  HILWaveFormsController.disconnect() (20.5 ms)
