@@ -4,12 +4,13 @@ import fcntl
 import hashlib
 import os
 import re
+import signal
 import subprocess
 import threading
 import time
 import uuid
 from collections.abc import Iterator
-from contextlib import contextmanager
+from contextlib import contextmanager, suppress
 from pathlib import Path
 
 from mcp.server.mcpserver.exceptions import ToolError
@@ -78,7 +79,8 @@ def command(dockerfile: Path, directory: Path, variables: dict[str, str], step: 
 
 def remove(name: str) -> None:
     """Stop a container whose step was stopped: it does not end with its command."""
-    _docker("rm", "--force", name)
+    with suppress(ToolError):  # the result of the step is more important
+        _docker("rm", "--force", name, seconds=60)
 
 
 def _project(dockerfile: Path, directory: Path) -> Path:
@@ -96,21 +98,30 @@ def _made_from(image: str) -> str:
     return done.stdout.strip() if not done.returncode else ""
 
 
-def _docker(*arguments: str, stop: threading.Event | None = None) -> subprocess.CompletedProcess:
+def _docker(*arguments: str, stop: threading.Event | None = None, seconds: float = SECONDS) -> subprocess.CompletedProcess:
     """Run docker. Setting stop ends a long pull or build, so that the project and the board do not stay reserved."""
     try:
         process = subprocess.Popen(["docker", *arguments], stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
-                                   text=True, errors="replace")  # fmt: skip
+                                   text=True, errors="replace", start_new_session=True)  # fmt: skip
     except FileNotFoundError:
         raise ToolError(MISSING) from None
-    deadline = time.monotonic() + SECONDS
+    deadline = time.monotonic() + seconds
     with process:
         while True:
             try:
-                output, _ = process.communicate(timeout=0.2 if stop else SECONDS)
+                output, _ = process.communicate(timeout=0.2 if stop else seconds)
                 return subprocess.CompletedProcess(process.args, process.returncode, output)
             except subprocess.TimeoutExpired:
                 stopped = stop and stop.is_set()
                 if stopped or time.monotonic() >= deadline:
-                    process.kill()
-                    raise ToolError(f"Stopped during docker {arguments[0]}." if stopped else f"docker {arguments[0]} took longer than {SECONDS} seconds.") from None
+                    _end(process)
+                    raise ToolError(f"Stopped during docker {arguments[0]}." if stopped else f"docker {arguments[0]} took longer than {seconds:g} seconds.") from None
+
+
+def _end(process: subprocess.Popen) -> None:
+    """End docker with its plugins: buildx is a process of its own, and would go on with the build."""
+    for number in (signal.SIGTERM, signal.SIGKILL):
+        with suppress(ProcessLookupError):
+            os.killpg(process.pid, number)
+        with suppress(subprocess.TimeoutExpired):
+            process.wait(5)

@@ -47,7 +47,7 @@ programs = { make = "", arm-none-eabi-as = "", arm-none-eabi-ld = "" }
 description = "Firmware of the real ESP32"
 directory = "{target_projects}/esp32"
 steps = [
-    "defaults bash -c 'grep -qs \"$([ -n \"$IDF_PATH\" ] && echo \"$IDF_PATH\" || echo /target_tools/esp-idf)\" build-board/CMakeCache.txt || rm -rf build-board; [ build-board/sdkconfig -nt sdkconfig.defaults ] || rm -f build-board/sdkconfig'",  # another ESP-IDF, or older defaults: begin again
+    "defaults bash -c 'grep -qs \"$([ -n \"$IDF_PATH\" ] && echo \"$IDF_PATH\" || echo {target_tools}/esp-idf)\" build-board/CMakeCache.txt || rm -rf build-board; [ build-board/sdkconfig -nt sdkconfig.defaults ] || rm -f build-board/sdkconfig'",  # another ESP-IDF, or older defaults: begin again
     "build --timeout 900 idf.py -B build-board -D SDKCONFIG=build-board/sdkconfig build",
 ]
 firmware = "build-board/esp32_test.elf"
@@ -66,7 +66,7 @@ variables = { IDF_TARGET = "esp32" }
 description = "Firmware of the virtual ESP32"
 directory = "{target_projects}/esp32"
 steps = [
-    "defaults bash -c 'grep -qs \"$([ -n \"$IDF_PATH\" ] && echo \"$IDF_PATH\" || echo /target_tools/esp-idf)\" build-sim/CMakeCache.txt || rm -rf build-sim; [ build-sim/sdkconfig -nt sdkconfig.defaults ] || rm -f build-sim/sdkconfig'",
+    "defaults bash -c 'grep -qs \"$([ -n \"$IDF_PATH\" ] && echo \"$IDF_PATH\" || echo {target_tools}/esp-idf)\" build-sim/CMakeCache.txt || rm -rf build-sim; [ build-sim/sdkconfig -nt sdkconfig.defaults ] || rm -f build-sim/sdkconfig'",
     "build --timeout 900 idf.py -B build-sim -D SDKCONFIG=build-sim/sdkconfig build",
 ]
 firmware = "build-sim/esp32_test.elf"
@@ -85,7 +85,7 @@ variables = { IDF_TARGET = "esp32" }
 description = "Firmware of the real ESP32-S3"
 directory = "{target_projects}/esp32"
 steps = [
-    "defaults bash -c 'grep -qs \"$([ -n \"$IDF_PATH\" ] && echo \"$IDF_PATH\" || echo /target_tools/esp-idf)\" build-s3/CMakeCache.txt || rm -rf build-s3; for file in sdkconfig.defaults sdkconfig.defaults.esp32s3; do [ build-s3/sdkconfig -nt $file ] || rm -f build-s3/sdkconfig; done'",
+    "defaults bash -c 'grep -qs \"$([ -n \"$IDF_PATH\" ] && echo \"$IDF_PATH\" || echo {target_tools}/esp-idf)\" build-s3/CMakeCache.txt || rm -rf build-s3; for file in sdkconfig.defaults sdkconfig.defaults.esp32s3; do [ build-s3/sdkconfig -nt $file ] || rm -f build-s3/sdkconfig; done'",
     "build --timeout 900 idf.py -B build-s3 -D SDKCONFIG=build-s3/sdkconfig build",
 ]
 firmware = "build-s3/esp32_test.elf"
