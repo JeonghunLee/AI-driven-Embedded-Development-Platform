@@ -1,0 +1,40 @@
+build/test_ring  :
+section               size    addr
+.interp                 28     792
+.note.gnu.property      48     824
+.note.gnu.build-id      36     872
+.note.ABI-tag           32     908
+.gnu.hash               36     944
+.dynsym                432     984
+.dynstr                309    1416
+.gnu.version            36    1726
+.gnu.version_r          80    1768
+.rela.dyn              192    1848
+.rela.plt              288    2040
+.init                   27    4096
+.plt                   208    4128
+.plt.got                16    4336
+.plt.sec               192    4352
+.text                 1127    4544
+.fini                   13    5672
+.rodata                306    8192
+.eh_frame_hdr           92    8500
+.eh_frame              420    8592
+.init_array              8   15712
+.fini_array              8   15720
+.dynamic               496   15728
+.got                   160   16224
+.data                   16   16384
+.bss                     8   16400
+.comment                45       0
+.debug_aranges          96       0
+.debug_info           3389       0
+.debug_abbrev         1062       0
+.debug_line            866       0
+.debug_str             793       0
+.debug_line_str        299       0
+.debug_loclists        435       0
+.debug_rnglists         66       0
+Total                11665
+
+

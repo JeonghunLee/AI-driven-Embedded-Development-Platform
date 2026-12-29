@@ -1,0 +1,5 @@
+order and limits: passed
+two threads: 20000 bytes in the right order
+File 'ring.c'
+Lines executed:100.00% of 20
+Lines executed:100.00% of 20

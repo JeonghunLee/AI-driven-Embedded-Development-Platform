@@ -1,0 +1,108 @@
+{
+  "run_id": "20261230-073555-PL-C-Check",
+  "server": "Server-JH",
+  "kind": "pipeline",
+  "pipeline": "PL-C-Check",
+  "test_id": "",
+  "fixture_mode": "",
+  "board": "NoBoard",
+  "target_board": "NoBoard",
+  "equipment": "none",
+  "hw_ids": [],
+  "source": "not in Git yet",
+  "environment": {
+    "Server": "Server-JH",
+    "Server OS": "Ubuntu 24.04.3 LTS, x86_64, kernel 6.6.87.2-microsoft-standard-WSL2",
+    "Server hardware": "Intel(R) Core(TM) i7-9750H CPU @ 2.60GHz, 12 threads, 16 GiB, WSL on a Windows PC",
+    "Server software": "v0.26.0",
+    "**BOARD_ID**": "NoBoard",
+    "HW_ID": "-",
+    "Source of the board": "not in Git yet",
+    "Equipment": "none",
+    "Channels": "none",
+    "Fixture Mode": "-"
+  },
+  "sec_run_interval": 0,
+  "builds": {},
+  "ci_cd": {},
+  "started": "2026-12-30T07:35:58+09:00",
+  "ended": "2026-12-30T07:36:09+09:00",
+  "total_seconds": 11.1,
+  "last_run_seconds": 3.5,
+  "statistics": {
+    "runs": 3,
+    "failed_runs": 0,
+    "failure_percent": 0.0,
+    "lowest_percent": 0,
+    "highest_percent": 56.2,
+    "failures_by_step": {}
+  },
+  "failed_steps": [],
+  "last_run": [
+    {
+      "step": "build.build",
+      "status": "passed",
+      "seconds": 0.0,
+      "values": {},
+      "started": "2026-12-30T07:36:06+09:00",
+      "log": "run-003-build-build.log",
+      "json": "run-003-build-build.json",
+      "tests": []
+    },
+    {
+      "step": "test.size",
+      "status": "passed",
+      "seconds": 0.0,
+      "values": {
+        ".text": 1127.0
+      },
+      "started": "2026-12-30T07:36:06+09:00",
+      "log": "run-003-test-size.log",
+      "json": "run-003-test-size.json",
+      "tests": []
+    },
+    {
+      "step": "test.unit",
+      "status": "passed",
+      "seconds": 0.0,
+      "values": {},
+      "started": "2026-12-30T07:36:06+09:00",
+      "log": "run-003-test-unit.log",
+      "json": "run-003-test-unit.json",
+      "tests": []
+    },
+    {
+      "step": "test.memory",
+      "status": "passed",
+      "seconds": 0.8,
+      "values": {},
+      "started": "2026-12-30T07:36:06+09:00",
+      "log": "run-003-profiling-memory.log",
+      "json": "run-003-profiling-memory.json",
+      "tests": []
+    },
+    {
+      "step": "test.threads",
+      "status": "passed",
+      "seconds": 2.1,
+      "values": {},
+      "started": "2026-12-30T07:36:07+09:00",
+      "log": "run-003-profiling-threads.log",
+      "json": "run-003-profiling-threads.json",
+      "tests": []
+    },
+    {
+      "step": "test.coverage",
+      "status": "passed",
+      "seconds": 0.2,
+      "values": {
+        "executed": 100.0
+      },
+      "started": "2026-12-30T07:36:09+09:00",
+      "log": "run-003-test-coverage.log",
+      "json": "run-003-test-coverage.json",
+      "tests": []
+    }
+  ],
+  "tests": {}
+}
