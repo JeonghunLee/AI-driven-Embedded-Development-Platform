@@ -161,11 +161,12 @@ All tools, sorted by MCP:
     | `idle` | Nothing is registered, and nothing is missing. It does not mean that the board answers |
     | **`error`** | A tool is not installed, or the serial port of a board or an instrument does not exist, for example because the cable was unplugged; Ollama does not answer, or its model is not installed. The reason is shown |
     | **`pipeline`** | A pipeline run uses it, from the start of the run to its end; the run and its current step are shown |
-    | `busy` | An agent, a command in a terminal, or a test with `hil` holds the board or the instrument, or the Build MCP, the Profiling MCP, or the local LLM has single jobs |
+    | `used` | **A part of it** is in use, and another job still fits: the Build MCP, the Profiling MCP, the Debug MCP with a free board, or the CLI MCP |
+    | **`busy`** | **All of it** is in use, and the next job waits: a board or an instrument that an agent, a command, or a test with `hil` holds, Docker during a build, or the local LLM with a job |
 
     Every user is shown with its times, for example `running for 40 s, usually 1 min 40 s, about 1 min left`, and below it the jobs that wait, the next one first.
 
-    `jobs` names the single job that runs, and `process` tells whether the process of the Sub MCP is alive. A single `run_gdb` shows the board and the Debug MCP as `busy`. Git is not in the list, because the command `git` does this work. A device without any connection in `devices.toml` counts as an instrument.
+    `jobs` names the single job that runs, and `process` tells whether the process of the Sub MCP is alive. A single `run_gdb` shows the board as `busy`, and the Debug MCP as `used` while another board is free. Git is not in the list, because the command `git` does this work. A device without any connection in `devices.toml` counts as an instrument.
 
 !!! info "Real and virtual boards"
     `read_uart_log`, `write_uart`, and `run_gdb` work on both. `flash_firmware`, `reset_target`, `read_register`, `get_crash_dump` (Cortex-M), and `profile_firmware` need a [Virtual Board](virtual-board.md), or a real board with [OpenOCD](serial-and-gdb.md#openocd). An [ESP32 without a debug probe](esp32.md#an-esp32-s3-without-a-debug-probe) has `flash_firmware`, `reset_target`, and the UART, but no `run_gdb`. On a real board, `profile_firmware` also needs the ELF file that runs on it.

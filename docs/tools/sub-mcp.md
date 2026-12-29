@@ -148,7 +148,7 @@ The [Main MCP must know the status of every Sub MCP](main-mcp.md#the-main-mcp-kn
 
 | Report | Example | Used for |
 |---|---|---|
-| **Status** | `idle`, `pipeline`, `busy`, `error` | Is the area free? |
+| **Status** | `idle`, `pipeline`, `used` (a part), `busy` (all), `error` | Is the area free? |
 | **`RUN_ID` in use** | `20260115-100000-PL-ESP32` | Which job uses it, and how long it still takes |
 | **`IF_ID` in use**, HIL and MOCK apart | `IF-TA-UART-ESP32-0403:6010`, `IF-EQ-USB-digilent-0403:6014`, `IF-MO-UART-Sim-1` | **What does not overlap runs in parallel** |
 | **What has died** | A USB channel is gone, Docker is stopped | The real cause of a failure, and no job starts that needs it |

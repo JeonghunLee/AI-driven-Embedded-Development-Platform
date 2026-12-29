@@ -134,7 +134,7 @@ What a second job does while the first one runs:
 **Each UART and JTAG has an ID**, and the Main MCP counts them, real ones (`HIL`) and those of virtual boards (`MOCK`) apart. `lnxdev-cli status`:
 
 ```text
-Interfaces: UART 2 HIL, 3 MOCK; JTAG 1 HIL; USB 2 HIL
+Interfaces: UART 2 HIL (1 in use), 3 MOCK; JTAG 1 HIL (1 in use); USB 2 HIL
   pipeline  IF-TA-UART-ESP32-0403:6010        HIL   Target Board  BD-ESP32, USB 1-1:1.1, 0403:6010, ttyUSB0
             used by 20260115-100000-PL-ESP32
   pipeline  IF-TA-JTAG-ESP32-0403:6010        HIL   Target Board  BD-ESP32, USB 1-1:1.0, 0403:6010

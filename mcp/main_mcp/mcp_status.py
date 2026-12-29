@@ -16,6 +16,7 @@ from main_mcp.config import DeviceEntry, config_path, dockerfiles, has_local_llm
 from main_mcp.locks import Waiting, main_client, unregistered_user
 from main_mcp.main_mcp import Claim
 from main_mcp.request_queue import SILENT_SECONDS
+from main_mcp.sub_mcp import PARALLEL_JOBS
 from pipeline_runner.results import TimeEstimate, estimate_end
 from sub_mcp.boards.qemu import find_qemu
 from sub_mcp.debug.esp32 import find_tool
@@ -47,7 +48,7 @@ NO_BOARD = "no board"  # the purpose of a run without a device
 @dataclass
 class McpStatus:
     name: str
-    status: str  # "idle", "pipeline" (a run uses it), "error" (a tool or a cable is missing, or Ollama does not answer), or "busy" (someone holds its device, or it has single jobs)
+    status: str  # "idle", "pipeline" (a run uses it), "used" (a part of it, others can still use it), "busy" (all of it: the next job waits), or "error" (a tool or a cable is missing, or Ollama does not answer)
     used_by: list[str]  # several pipelines can use the same tools at the same time
     error: str = ""  # what is missing, also while it is in use
     same_hardware: list[str] = field(default_factory=list)  # a board and the instruments that it is connected through
@@ -178,7 +179,7 @@ def read_commands(claims: list[Claim], waiting: list[Waiting], times: dict[str, 
             jobs[claim.client] = claim  # its run says more than its board
     used_by = [f"{claim.resource}{describe_run(claim)}" + f", {times[claim.resource].describe()}" for claim in jobs.values()]
     line = describe_waiting([waiter for waiter in waiting if waiter.command], claims, times)
-    return McpStatus(CLI, "busy" if jobs else "idle", used_by, waiting=line)
+    return McpStatus(CLI, "used" if jobs else "idle", used_by, waiting=line)  # any number of commands: each one waits for its own device
 
 
 def read_docker(claims: list[Claim], times: dict[str, RunTime], answer: dict) -> list[McpStatus]:
@@ -363,6 +364,13 @@ def read_mcp_status() -> list[McpStatus]:
         for job in state["jobs"]:
             if state["kind"] == "device" and (area := IN_BOARD_MCP.get(job["action"])):
                 guests.setdefault(area, []).append(f"{state['name']}: {describe_job(job)}")
+    boards = sum(is_board(entry) for entry in entries.values())
+
+    def in_use(mcp: str, jobs: int) -> str:
+        """Return "used" as long as another job still fits. A board or an instrument belongs to one job, so it is "busy" at once."""
+        places = 1 if mcp in devices else boards if mcp == DEBUG else PARALLEL_JOBS  # the Debug MCP works on each board once
+        return "used" if jobs < places else "busy"
+
     result = []
     for mcp in [BUILD, PROFILING, DEBUG, *devices]:
         # A pipeline on a board also uses the adapter that the board is connected through, and the other way round.
@@ -374,17 +382,18 @@ def read_mcp_status() -> list[McpStatus]:
             used_by = [f"{run.resource}{describe_run(run)}" + f", {times[run.resource].describe()}"
                        + (f", stalled: {stalled[run.resource]}" if run.resource in stalled else "") for run in runs]  # fmt: skip
             in_pipeline = any(run.resource.startswith("pipeline/") and run.purpose != SINGLE_BUILD for run in runs)
-            entry = McpStatus(mcp, "pipeline" if in_pipeline else "busy", used_by, errors.get(mcp, ""), shared.get(devices.get(mcp), []), line, jobs=guests.get(mcp, []))
+            entry = McpStatus(mcp, "pipeline" if in_pipeline else in_use(mcp, len(runs) + len(guests.get(mcp, []))), used_by, errors.get(mcp, ""), shared.get(devices.get(mcp), []), line, jobs=guests.get(mcp, []))
             result.append(_with_process(entry, states.get(mcp, [])))
             continue
         holders = [f"{claim.agent}: {claim.purpose}{describe_run(claim)}, {times[claim.resource].describe()}" for claim in claims if devices.get(mcp) in claim.hardware()]
-        if mcp == PROFILING and (jobs := answer["areas"].get("profiling")):
+        jobs = answer["areas"].get("profiling", 0) if mcp == PROFILING else 0
+        if jobs:
             holders = [f"{jobs} single job{'s' if jobs > 1 else ''}"]
         holders += guests.get(mcp, [])
         if mcp in devices and not holders and (program := unregistered_user(devices[mcp])):
             holders = [f"{program}, which was started without the Main MCP"]
         error = errors.get(mcp, "")
-        status = "busy" if holders else "error" if error else "idle"
+        status = in_use(mcp, jobs or len(holders)) if holders else "error" if error else "idle"
         result.append(_with_process(McpStatus(mcp, status, holders, error, shared.get(devices.get(mcp), []), line), states.get(mcp, [])))
     reported = monitor.get("interfaces") if monitor["state"] == "running" else None  # every second; without the Monitor MCP, look now
     interfaces = [Interface(**one) for one in reported] if reported else read_interfaces(entries)

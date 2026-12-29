@@ -300,7 +300,7 @@ target = "qemu-mps2-an385"
     assert {"ft2232", "usb/1-3", "IF-TA-UART-A-0403:ea60", "IF-TA-JTAG-A-0403:6010"} <= set(hardware_of("BD-A"))
     with pytest.raises(ToolError, match="There are: IF-TA-UART-A"):
         lock_name("IF-TA-UART-B")
-    assert count_interfaces(list(found.values())) == "UART 3 HIL, 1 MOCK; JTAG 1 HIL; USB 1 HIL"
+    assert count_interfaces(list(found.values())) == "UART 3 HIL (2 in use), 1 MOCK; JTAG 1 HIL (1 in use); USB 1 HIL"
 
 
 def test_two_boards_with_the_same_uart(monkeypatch, tmp_path):
@@ -343,7 +343,7 @@ def cli_status():
 def test_a_command_stops_for_an_agent_and_goes_on_afterwards(project):
     command = start("first", "--wait", "60")
     until(project / "build-runs")
-    assert cli_status().status == "busy" and "pipeline/first" in cli_status().used_by[0]
+    assert cli_status().status == "used" and "pipeline/first" in cli_status().used_by[0]
     agent = LockManager(lambda _: None)
     begin = time.monotonic()
     agent.acquire(project_name(project), "claude", "change it", 60)

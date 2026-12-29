@@ -82,7 +82,7 @@ What works today:
 !!! abstract "Status, waiting line, and queue"
     | Term | Meaning |
     |---|---|
-    | **Status** | Who uses a device now: `idle`, `pipeline`, `busy`, or `error` |
+    | **Status** | Who uses a device now: `idle`, `pipeline`, `used`, `busy`, or `error` |
     | **Waiting line** | The jobs that wait until the status of a device is `idle` again |
     | **Queue** | Jobs that all go to the same worker, one after another. Only the local LLM has one |
 
@@ -220,7 +220,7 @@ flowchart LR
 | **Who waits, and for how long** | **Yes**, for boards and instruments |
 | **Is a tool or a cable missing?** | **Yes**, as `error`. The [Monitor MCP](monitor.md#monitor-mcp) also checks it all the time and writes down when it was missing |
 | **Is its process alive?** | **Yes**, as `process`: `not started`, `running for 3 min`, or `no sign of life for 8 s`, and how often it was started again. After a crash, or after 30 seconds without a sign of life, the Main MCP starts it again |
-| **Which single job runs in it?** | **Yes**, as `jobs`, for example `gdb, running for 3 s`. It runs in the process of the board, but the Debug MCP is `busy` too |
+| **Which single job runs in it?** | **Yes**, as `jobs`, for example `gdb, running for 3 s`. It runs in the process of the board, but the Debug MCP is `used` too |
 | **Does a run make no progress?** | **Yes**, as `stalled`, from the [Monitor MCP](monitor.md#monitor-mcp) |
 
 !!! info "`not started` is normal"

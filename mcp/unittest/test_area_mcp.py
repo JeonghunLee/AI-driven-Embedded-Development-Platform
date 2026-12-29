@@ -155,7 +155,7 @@ def test_one_build_at_a_time_and_it_ends_with_the_agent(connect, project, main_m
                 assert not (await ok(claude, "build_project", pipeline="slow"))["finished"]
                 pid = await until(lambda: started(project))
                 status = await mcp_status(codex, "Build MCP")
-                assert status["status"] == "busy" and "build.compile" in status["used_by"][0]
+                assert status["status"] == "used" and "build.compile" in status["used_by"][0]
                 jobs = (await ok(codex, "get_job_status"))["result"]  # the build, and the project that it uses
                 assert [(job["agent"], job["purpose"]) for job in jobs] == [("claude", "build")] * 2
                 for tool in ("build_project", "run_pipeline"):

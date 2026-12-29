@@ -156,7 +156,8 @@ lnxdev-cli status
 |---|---|---|
 | **`idle`** | Nobody uses it, and nothing is missing | You can use it |
 | **`pipeline`** | A pipeline uses it. The line below names the run and the step | Wait, or let your job wait with `--wait <seconds>` |
-| **`busy`** | An agent has reserved it, a test with `hil` uses it, or it does a single job | The same |
+| `used` | **A part of it** is in use | You can use it: another job still fits |
+| **`busy`** | **All of it** is in use, by an agent, a test with `hil`, or a single job | Wait, as for `pipeline` |
 | **`error`** | A tool or a cable is missing. The reason is in the same line | Correct it. For a USB device, see [Settings and Devices](tool-installation.md#settings-and-devices) |
 
 An AI agent asks the same with `get_mcp_status`, and with `get_job_status` how long a run still takes.

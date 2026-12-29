@@ -31,7 +31,7 @@ class Interface:
     owner: str  # BOARD: the UART or JTAG of a board; EQUIPMENT: a channel that tests or measures; "" if it is not in the settings
     device: str  # it is reserved with this board or instrument
     place: str  # its channel on the USB, such as "USB 1-3:1.0, 10c4:ea60, ttyUSB2"
-    status: str = "idle"  # that of its device: "idle", "busy", "pipeline", or "missing"
+    status: str = "idle"  # that of its device: "idle", "pipeline", "busy", or "missing"
     used_by: list[str] = field(default_factory=list)
     usb_id: str = ""  # the end of the ID, for a network its name in ifconfig, such as "eth0"; Linux does not know it any more when the cable is gone
     last_place: str = ""  # where it was, if it has died
@@ -123,7 +123,8 @@ def device_of(name: str, devices: dict[str, DeviceEntry]) -> str:
 
 
 def count_interfaces(interfaces: list[Interface]) -> str:
-    """Return for example "UART 3 HIL, 1 MOCK; JTAG 1 HIL"."""
+    """Return for example "UART 3 HIL (1 in use), 1 MOCK; JTAG 1 HIL"."""
     number = Counter((entry.kind, entry.mode) for entry in interfaces)
+    used = Counter((entry.kind, entry.mode) for entry in interfaces if entry.status in ("pipeline", "busy"))
     kinds = dict.fromkeys(entry.kind for entry in interfaces)
-    return "; ".join(f"{kind} " + ", ".join(f"{number[kind, mode]} {mode}" for mode in (HIL, MOCK) if number[kind, mode]) for kind in kinds)
+    return "; ".join(f"{kind} " + ", ".join(f"{number[kind, mode]} {mode}" + (f" ({used[kind, mode]} in use)" if used[kind, mode] else "") for mode in (HIL, MOCK) if number[kind, mode]) for kind in kinds)

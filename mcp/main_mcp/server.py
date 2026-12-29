@@ -269,10 +269,10 @@ def get_job_log(
 def get_mcp_status() -> list[McpStatus]:
     """Show which areas are free: build, profiling, debug, the local LLM, and each board and instrument.
 
-    "pipeline" means that a pipeline run uses it, "busy" that someone holds the device or that the area or the local LLM has single jobs, "idle" that nothing is
+    "pipeline" means that a pipeline run uses it, "used" that a part of it is in use and another job still fits, "busy" that all of it is in use and the next job waits, "idle" that nothing is
     registered, and "error" that a tool or a cable is missing or that Ollama does not answer. It does not check whether a device that is connected
     also works. "process" tells whether the process of a Sub MCP is alive and how often it was started again; "not started" is normal
-    without a job. "jobs" are its single jobs now; run_gdb also shows the Debug MCP as busy. "events" is what the Monitor MCP has noticed
+    without a job. "jobs" are its single jobs now; run_gdb also shows the Debug MCP as used, or busy with the last board. "events" is what the Monitor MCP has noticed
     in the last 24 hours, such as a cable that was missing for a while; "stalled" in used_by means that a run makes no progress. Each user has the time since its start and, from earlier runs, the time that is
     left. "interfaces" are the UART and JTAG of a board or an adapter, each with its ID (IF-TA-UART-ESP32), HIL for a real one
     and MOCK for a virtual one. The jobs that wait for a device are in the order in which they get it.
