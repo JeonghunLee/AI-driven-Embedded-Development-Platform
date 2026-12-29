@@ -104,13 +104,15 @@ def test_an_update_from_v0_26_renames_the_boards(tmp_path):
     configs, mine = workspace / "mcp/configs", workspace / "mcp/pipeline_runner/PL-mine"
     for folder in (configs, mine, workspace / "result/BD-ESP32-S3/x", workspace / "result/BD-AM62A7-Custom/hw", workspace / "result/BD-My-Board"):
         folder.mkdir(parents=True)
-    (configs / "target_boards.toml").write_text('[target.BD-ESP32-S3]\nopenocd = "BD-ESP32-S3.cfg"\nchannels = ["IF-TA-JTAG-ESP32-S3", "IF-TA-UART-ESP32-S3-10c4:ea60"]\n[limits.BD-ESP32-S3.vdd]\nmin = 1\n[target.BD-Sim-1]\n[target.BD-My-Board]\n')
+    (configs / "examples/BD-ESP32-S3").mkdir(parents=True)
+    (configs / "target_boards.toml").write_text('# [target.BD-Sim-1]\n# channels = ["IF-MO-UART-Sim-1"], not BD-Sim-10\n[target.BD-ESP32-S3]\nopenocd = "BD-ESP32-S3.cfg"\nchannels = ["IF-TA-JTAG-ESP32-S3", "IF-TA-UART-ESP32-S3-10c4:ea60"]\n[limits.BD-ESP32-S3.vdd]\nmin = 1\n[target.BD-Sim-1]\n[target.BD-My-Board]\n')
     (configs / "BD-ESP32-S3.cfg").write_text("adapter")
     (configs / "test_equipments.cp210x.toml").write_text('[equipment.cp210x]\nboard = "BD-ESP32-S3"\n')
     (mine / "PL-mine.toml").write_text('device = "BD-Sim-1"\n')
     run = lambda: subprocess.run([sys.executable, ROOT / "scripts/rename_ids.py", workspace, installed], check=True, capture_output=True, text=True).stdout  # noqa: E731
     run()
-    text = '[target.BD-ESP32_S3]\nopenocd = "BD-ESP32_S3.cfg"\nchannels = ["IF-TA-JTAG-ESP32_S3", "IF-TA-UART-ESP32_S3-10c4:ea60"]\n[limits.BD-ESP32_S3.vdd]\nmin = 1\n[target.BD-Sim_1]\n[target.BD-My-Board]\n'
+    assert [path.name for path in (configs / "examples").iterdir()] == ["BD-ESP32_S3"]
+    text = '# [target.BD-Sim_1]\n# channels = ["IF-MO-UART-Sim_1"], not BD-Sim-10\n[target.BD-ESP32_S3]\nopenocd = "BD-ESP32_S3.cfg"\nchannels = ["IF-TA-JTAG-ESP32_S3", "IF-TA-UART-ESP32_S3-10c4:ea60"]\n[limits.BD-ESP32_S3.vdd]\nmin = 1\n[target.BD-Sim_1]\n[target.BD-My-Board]\n'
     assert (configs / "target_boards.toml").read_text() == text and (configs / "BD-ESP32_S3.cfg").is_file()
     assert (configs / "test_equipments.cp210x.toml").read_text() == '[equipment.cp210x]\nboard = "BD-ESP32_S3"\n' and (mine / "PL-mine.toml").read_text() == 'device = "BD-Sim_1"\n'
     assert sorted(path.name for path in (workspace / "result").iterdir()) == ["BD-AM62A7_Custom", "BD-ESP32_S3", "BD-My-Board"]

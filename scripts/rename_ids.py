@@ -108,6 +108,8 @@ def rename_in(text: str, names: dict[str, str]) -> str:
                     line = re.sub(pattern, today, line)
                 lines[number] = line
         text = "\n".join(lines)
+        if old in BOARDS:  # also the examples in the comments, which somebody may copy
+            text = re.sub(rf"(?<![\w-])({name}(?![\w-])|(IF-[A-Z]+-[A-Z]+-){re.escape(old[3:])}(?!\w|-[A-Z]))", lambda match: f"{match[2]}{new[3:]}" if match[2] else new, text)
     return text
 
 
@@ -132,6 +134,9 @@ def main(workspace: Path, installed: Path) -> None:
                 move(file, file.with_name(board_of_today(file.stem) + ".cfg"))
                 if folder == configs:
                     boards.setdefault(file.stem, board_of_today(file.stem))
+        for old, new in BOARDS.items():
+            if (folder / "examples" / old).is_dir():
+                merge(folder / "examples" / old, folder / "examples" / new)
     runner = workspace / "mcp/pipeline_runner"
     pipelines = rename_pipelines(runner)
     moved = {old: new for old, new in (PIPELINES | {"server-check": pipeline_of_today("server-check")} | pipelines).items() if not (runner / old).exists()}
