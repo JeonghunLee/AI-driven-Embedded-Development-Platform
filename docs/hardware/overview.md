@@ -95,7 +95,8 @@ You name the designs of a board with [`hw_ids`](#connect-it-with-a-real-board).
 |---|---|---|
 | **Question** | Is the **design** right? | Does the **finished board** work? |
 | **When** | Before the board is built | After it is built |
-| **Real hardware** | **Never**: always `mock` | **Yes, with `hil`**. With `mock`, it is simulated |
+| **Mock** | **Always** | Yes: the board or the instrument is imitated |
+| **HIL**, real hardware | **Never** | **Yes** |
 | **How** | Programs calculate from the design files: rules (`DV-ERC-`, `DV-DRC-`), the circuit (`DV-SIM-`), and the logic (`DV-RTL-`) | Firmware, UART, JTAG, and instruments, such as `CT-UART-*`, `CT-BENCH-*`, `CT-THERMAL-*` |
 | **You start** | The `HW_ID`: all its `DV_ID`s run | The `CT_ID`, alone or in a pipeline |
 | **Belongs to** | One version of a design, `HW_ID` | The whole board, `BOARD_ID` |
