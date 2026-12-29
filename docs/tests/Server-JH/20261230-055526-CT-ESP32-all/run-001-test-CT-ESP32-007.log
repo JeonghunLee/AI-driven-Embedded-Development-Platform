@@ -1,0 +1,24 @@
+CT-ESP32-007, mock: PASS after 0 s, ended 2026-12-30 05:55:31
+What it checks: Switch a pin of the ESP32 1000 times a second, and measure the same pin inside the chip
+Board: NoBoard
+Interfaces: USB-UART
+Tools: Backtrace
+Fixture: FIXTURE-020
+
+--- Steps of the test ---
+PASS The pin switches 1000 times a second
+PASS It is high for a quarter of the time
+
+--- Values ---
+frequency_hz = 1000
+high_percent = 25.0
+
+--- What happened, in seconds since the start of the test ---
+    0.001 s  MockBoardUART.connect() (0.0 ms)
+    0.001 s  MockBacktrace.connect() (0.0 ms)
+    0.001 s  MockBoardUART.restart() (0.0 ms)
+    0.002 s  MockBoardUART.test('gpio', 11 bytes 'gpio error=', 5) -> 38 bytes 'gpio error=0 frequency=1000 high=250\r\n' (0.0 ms)
+    0.002 s  step: PASS The pin switches 1000 times a second
+    0.002 s  step: PASS It is high for a quarter of the time
+    0.002 s  MockBacktrace.disconnect() (0.0 ms)
+    0.002 s  MockBoardUART.disconnect() (0.0 ms)

@@ -1,0 +1,36 @@
+CT-ESP32-001, mock: PASS after 0.001 s, ended 2026-12-30 05:55:31
+What it checks: Measure the free memory of the ESP32, and whether a test uses it up
+Board: NoBoard
+Interfaces: USB-UART
+Tools: Backtrace
+Fixture: FIXTURE-020
+
+--- Steps of the test ---
+PASS Enough memory is free
+PASS Nothing is lost
+
+--- Values ---
+free_bytes = 280000
+lowest_bytes = 270000
+largest_bytes = 110000
+stack_bytes = 4000
+lost_bytes = 0
+
+--- What happened, in seconds since the start of the test ---
+    0.001 s  MockBoardUART.connect() (0.0 ms)
+    0.001 s  MockBacktrace.connect() (0.0 ms)
+    0.001 s  MockBoardUART.restart() (0.0 ms)
+    0.014 s  MockBoardUART.test('memory', 12 bytes 'memory free=', 3) -> 60 bytes 'memory free=280000 lowest=270000 largest=110000 stack=4000\r\n' (0.1 ms)
+    0.014 s  MockBoardUART.test('memory', 12 bytes 'memory free=', 3) -> 60 bytes 'memory free=280000 lowest=270000 largest=110000 stack=4000\r\n' (0.0 ms)
+    0.014 s  MockBoardUART.test('memory', 12 bytes 'memory free=', 3) -> 60 bytes 'memory free=280000 lowest=270000 largest=110000 stack=4000\r\n' (0.0 ms)
+    0.014 s  MockBoardUART.test('memory', 12 bytes 'memory free=', 3) -> 60 bytes 'memory free=280000 lowest=270000 largest=110000 stack=4000\r\n' (0.0 ms)
+    0.014 s  MockBoardUART.test('memory', 12 bytes 'memory free=', 3) -> 60 bytes 'memory free=280000 lowest=270000 largest=110000 stack=4000\r\n' (0.0 ms)
+    0.015 s  MockBoardUART.test('memory', 12 bytes 'memory free=', 3) -> 60 bytes 'memory free=280000 lowest=270000 largest=110000 stack=4000\r\n' (0.0 ms)
+    0.015 s  MockBoardUART.test('memory', 12 bytes 'memory free=', 3) -> 60 bytes 'memory free=280000 lowest=270000 largest=110000 stack=4000\r\n' (0.0 ms)
+    0.015 s  MockBoardUART.test('memory', 12 bytes 'memory free=', 3) -> 60 bytes 'memory free=280000 lowest=270000 largest=110000 stack=4000\r\n' (0.0 ms)
+    0.015 s  MockBoardUART.test('memory', 12 bytes 'memory free=', 3) -> 60 bytes 'memory free=280000 lowest=270000 largest=110000 stack=4000\r\n' (0.0 ms)
+    0.015 s  MockBoardUART.test('memory', 12 bytes 'memory free=', 3) -> 60 bytes 'memory free=280000 lowest=270000 largest=110000 stack=4000\r\n' (0.0 ms)
+    0.015 s  step: PASS Enough memory is free
+    0.015 s  step: PASS Nothing is lost
+    0.016 s  MockBacktrace.disconnect() (0.0 ms)
+    0.016 s  MockBoardUART.disconnect() (0.0 ms)

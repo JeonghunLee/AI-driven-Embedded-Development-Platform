@@ -1,0 +1,27 @@
+CT-ESP32-003, mock: PASS after 0.001 s, ended 2026-12-30 05:55:31
+What it checks: Crash the firmware on purpose: the report names the function, and the board starts again
+Board: NoBoard
+Interfaces: USB-UART
+Tools: Backtrace
+Fixture: FIXTURE-020
+
+--- Steps of the test ---
+PASS The report tells the cause
+PASS The report names the function
+PASS The board tells why it has started again
+
+--- Values ---
+reset_reason = 4
+functions = crash_here < run_test
+
+--- What happened, in seconds since the start of the test ---
+    0.001 s  MockBoardUART.connect() (0.0 ms)
+    0.001 s  MockBacktrace.connect() (0.0 ms)
+    0.001 s  MockBoardUART.restart() (0.0 ms)
+    0.002 s  MockBoardUART.test('crash', 7 bytes 'tick 1\r', 15) -> 163 bytes "Guru Meditation Error: Core 0 panic'ed (StoreProhibited). Excep"... (0.0 ms)
+    0.002 s  MockBacktrace.functions(163 bytes "Guru Meditation Error: Core 0 panic'ed (StoreProhibited). Excep"...) -> ['crash_here', 'run_test'] (0.5 ms)
+    0.003 s  step: PASS The report tells the cause
+    0.003 s  step: PASS The report names the function
+    0.003 s  step: PASS The board tells why it has started again
+    0.003 s  MockBacktrace.disconnect() (0.0 ms)
+    0.003 s  MockBoardUART.disconnect() (0.0 ms)

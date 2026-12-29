@@ -1,0 +1,27 @@
+CT-ESP32-004, mock: PASS after 0 s, ended 2026-12-30 05:55:31
+What it checks: Let the firmware hang on purpose: the watchdog finds the function and restarts the board
+Board: NoBoard
+Interfaces: USB-UART
+Tools: Backtrace
+Fixture: FIXTURE-020
+
+--- Steps of the test ---
+PASS The report tells the cause
+PASS The report names the function
+PASS The board tells why it has started again
+
+--- Values ---
+reset_reason = 5
+functions = hang_here < run_test
+
+--- What happened, in seconds since the start of the test ---
+    0.001 s  MockBoardUART.connect() (0.0 ms)
+    0.001 s  MockBacktrace.connect() (0.0 ms)
+    0.001 s  MockBoardUART.restart() (0.0 ms)
+    0.002 s  MockBoardUART.test('hang', 7 bytes 'tick 1\r', 15) -> 152 bytes "Guru Meditation Error: Core 0 panic'ed (Interrupt wdt timeout o"... (0.0 ms)
+    0.002 s  MockBacktrace.functions(152 bytes "Guru Meditation Error: Core 0 panic'ed (Interrupt wdt timeout o"...) -> ['hang_here', 'run_test'] (0.1 ms)
+    0.002 s  step: PASS The report tells the cause
+    0.002 s  step: PASS The report names the function
+    0.002 s  step: PASS The board tells why it has started again
+    0.002 s  MockBacktrace.disconnect() (0.0 ms)
+    0.002 s  MockBoardUART.disconnect() (0.0 ms)
