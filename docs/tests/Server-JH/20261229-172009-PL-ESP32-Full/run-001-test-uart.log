@@ -1,0 +1,9 @@
+..                                                                       [100%]
+PASS CT-UART-002 HIL
+  bytes 1252
+  wrong_bytes 0
+  seconds 0.42
+PASS CT-UART-003 HIL
+  period_ms 999.9
+  jitter_ms 0.2
+2 passed in 6.04s

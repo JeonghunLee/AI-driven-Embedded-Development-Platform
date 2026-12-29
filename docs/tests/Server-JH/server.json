@@ -1,8 +1,8 @@
 {
   "server": "Server-JH",
   "former_names": "",
-  "version": "v0.24.0 + 29 commits (0b2d9edd)",
-  "updated": "2026-12-29 17:12",
+  "version": "v0.24.0 + 32 commits (506958a1)",
+  "updated": "2026-12-29 17:20",
   "system": [
     [
       "OS",
@@ -44,7 +44,7 @@
   "software": [
     [
       "Version of this software",
-      "v0.24.0 + 29 commits (0b2d9edd)"
+      "v0.24.0 + 32 commits (506958a1)"
     ],
     [
       "Tests from GitHub issues",
@@ -343,7 +343,7 @@
     [
       "Signals",
       "gtkwave",
-      "3.3.116",
+      "-",
       "Installed"
     ],
     [
