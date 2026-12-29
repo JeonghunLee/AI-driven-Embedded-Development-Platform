@@ -4,6 +4,7 @@ This branch belongs to Server-JH: only this server writes here. Do not merge, ed
 
 | Job | Server | CT_ID or DV_ID | Test Pipeline | Board | Result | Failed runs |
 |---|---|---|---|---|---|---|
+| [20261229-111209-board-test](docs/tests/Server-JH/20261229-111209-board-test.md) | Server-JH | CT-DIGILENT-030 | - | HIL digilent | **passed** | 0 of 1 |
 | [20261229-111006-board-test](docs/tests/Server-JH/20261229-111006-board-test.md) | Server-JH | CT-FIFO-001 | - | MOCK | **passed** | 0 of 10 |
 | [20261229-081153-board-test](docs/tests/Server-JH/20261229-081153-board-test.md) | Server-JH | CT-UART-001 | - | MOCK | **passed** | 0 of 1 |
 | [20261229-003155-PL-hello](docs/tests/Server-JH/20261229-003155-PL-hello.md) | Server-JH | - | PL-hello | MOCK BD-Sim-1 | **passed** | 0 of 1 |
@@ -103,6 +104,5 @@ This branch belongs to Server-JH: only this server writes here. Do not merge, ed
 | [20261228-072256-CI-ESP32-001](docs/tests/Server-JH/20261228-072256-CI-ESP32-001.md) | Server-JH | - | CI-ESP32-001 | no board | **passed** | 0 of 1 |
 | [20261228-072220-PL-ESP32](docs/tests/Server-JH/20261228-072220-PL-ESP32.md) | Server-JH | - | PL-ESP32 | HIL BD-ESP32 | **passed** | 0 of 1 |
 | [20261228-072208-CD-ESP32-001](docs/tests/Server-JH/20261228-072208-CD-ESP32-001.md) | Server-JH | - | CD-ESP32-001 | HIL BD-ESP32 | **passed** | 0 of 1 |
-| [20261228-072153-CI-ESP32-001](docs/tests/Server-JH/20261228-072153-CI-ESP32-001.md) | Server-JH | - | CI-ESP32-001 | no board | **passed** | 0 of 1 |
 
-The latest 100 of 448 reports. All are in `docs/tests`.
+The latest 100 of 449 reports. All are in `docs/tests`.

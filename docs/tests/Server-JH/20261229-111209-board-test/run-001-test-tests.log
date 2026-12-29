@@ -1,0 +1,7 @@
+.                                                                        [100%]
+PASS CT-DIGILENT-030 HIL
+  supplies 2
+  device Analog Discovery 2
+  V+ 0.5 to 5 V
+  V- -5 to -0.5 V
+1 passed in 0.84s
