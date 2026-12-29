@@ -1,0 +1,5 @@
+2026-12-30 07:33:54  lnxdev-79a2115b9265  jeonghunlee/arm-build:1.0 (2274e9ba39e6)  make --version  passed, 1.0 s
+2026-12-30 07:33:56  lnxdev-f51fbde19353  jeonghunlee/arm-build:1.0 (2274e9ba39e6)  arm-none-eabi-as --version  passed, 0.7 s
+2026-12-30 07:33:57  lnxdev-a9c630e326fd  jeonghunlee/arm-build:1.0 (2274e9ba39e6)  arm-none-eabi-ld --version  passed, 0.8 s
+2026-12-30 07:33:58  lnxdev-e67965068c1d  jeonghunlee/arm-build:1.0 (2274e9ba39e6)  make  passed, 0.9 s
+2026-12-30 07:33:59  lnxdev-ca4c36a9f850  jeonghunlee/arm-build:1.0 (2274e9ba39e6)  arm-none-eabi-size -A hello.elf  passed, 0.9 s
