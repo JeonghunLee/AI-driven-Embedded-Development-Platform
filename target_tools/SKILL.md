@@ -5,7 +5,7 @@ description: "How to add a cross compiler or SDK to target_tools: the file <PROJ
 
 # Add a Toolchain
 
-**First choice: Docker.** Name the project in a `target_dockers/Dockerfile.<name>`, skill `make-docker`. Here is only what the server itself needs: flash, debug, QEMU, and compilers of projects without a `Dockerfile`.
+**First choice: Docker.** Name the project in a `target_dockers/Dockerfile.target.<name>.<version>`, skill `make-docker`. Here is only what the server itself needs: flash, debug, QEMU, and compilers of projects without a `Dockerfile`.
 
 1. Write `target_tools/<PROJECT>.toml`, with the name of the folder in `target_projects/`:
 

@@ -205,7 +205,7 @@ Each target has its own firmware or application, so each one is a project of its
 | `target_projects/patch/` | No | The server writes the pages again from `result/`, with the next patch |
 | **`mcp/pipeline_runner/`, `mcp/pytest/`** | **A local repository** in `mcp/`, without a remote | Lost without a backup |
 | `mcp/configs/` | No, internal details | Lost without a backup |
-| `target_dockers/` | `esp32`, `arm`, and `host` in this repository | Put your own Dockerfiles into the repository of the project, and copy them |
+| `target_dockers/` | `target.esp32`, `target.arm`, and `host.tools` in this repository | Put your own Dockerfiles into the repository of the project, and copy them |
 | `target_tools/` | No, too large | Install the cross compilers again. **Back up the `.toml` files** |
 | `target_reference/` | No, the files belong to other companies | `lnxdev-cli install boards` downloads them again |
 | `mcp/tools/` | No, too large | Install the programs again |
@@ -236,7 +236,7 @@ The repository has the **same folders** as `~/workspace` on the server, and the 
 | Folder | In the repository | On the server |
 |---|---|---|
 | **`target_projects/`** | `hello` and `esp32`, the examples | A copy, your own projects, and `patch/` |
-| **`target_dockers/`** | `esp32`, `arm`, and `host` | A copy, and the [Dockerfile](toolchains.md#build-in-docker) of your projects |
+| **`target_dockers/`** | `target.esp32`, `target.arm`, and `host.tools` | A copy, and the [Dockerfile](toolchains.md#build-in-docker) of your projects |
 | **`target_tools/`** | `hello.toml` and `esp32.toml` | A copy, and the cross compilers |
 | **`target_reference/`** | A list | The reference boards, after `lnxdev-cli install boards` |
 | `mcp/configs/` | Defaults, which work with a virtual board | Your own [settings files](specification/configuration.md#settings-files) |

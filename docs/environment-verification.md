@@ -44,7 +44,7 @@ Open `~/workspace` in VS Code on the server, or type `ls -A ~/workspace`:
 | You should see | What it is | After the installation |
 |---|---|---|
 | **`target_projects/`** | One folder for each project | `hello` and `esp32`, the examples |
-| **`target_dockers/`** | The [Dockerfiles](toolchains.md#build-in-docker) of the projects that are built in a container | `Dockerfile.esp32`, `Dockerfile.arm`, and `Dockerfile.host` |
+| **`target_dockers/`** | The [Dockerfiles](toolchains.md#build-in-docker) of the projects that are built in a container | `Dockerfile.target.esp32.6.1.1`, `Dockerfile.target.arm.1.0`, and `Dockerfile.host.tools.1.0` |
 | **`target_tools/`** | The [cross compilers](toolchains.md) | `hello.toml` and `esp32.toml` |
 | **`target_reference/`** | [Reference boards](hardware/pcb-layout-drc.md) of TI and Espressif; do not change them | `README.md`; `AM62A7` and `ESP32-S3` after `lnxdev-cli install boards` |
 | **`mcp/`** | Your settings in `configs/`, the pipelines, the tests, and the tools | Settings for virtual boards; [add your own](workspace-structure.md#automate-a-board) |

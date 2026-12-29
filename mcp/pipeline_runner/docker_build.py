@@ -1,4 +1,4 @@
-"""Run the steps of a CI_ID in a container. Its Dockerfile is target_dockers/Dockerfile.<name>; the boards stay with the server."""
+"""Run the steps of a CI_ID in a container. Its Dockerfile is target_dockers/Dockerfile.<host or target>.<name>.<version>; the boards stay with the server."""
 
 import fcntl
 import hashlib
@@ -15,10 +15,13 @@ from pathlib import Path
 
 from mcp.server.mcpserver.exceptions import ToolError
 
+from main_mcp.config import DOCKERFILE
+
 LABEL = "lnxdev.dockerfile"  # the checksum of the Dockerfile that an image was made from
 IMAGE = re.compile(r"^# *image: *([a-z0-9][\w./-]*:[\w.-]+) *$", re.MULTILINE)
 PROJECTS = re.compile(rb"^# *projects:.*\n", re.MULTILINE)
 SECONDS = 3600  # an image can have several gigabytes
+ANSWER_SECONDS = 20
 MISSING = "Docker is missing, or does not run for this account. Install it: lnxdev-cli install docker"
 
 
@@ -36,14 +39,23 @@ def turn(dockerfile: Path, stop: threading.Event | None = None) -> Iterator[bool
         yield alone
 
 
+def runs() -> bool:
+    """Does Docker answer? It can be installed, but stopped."""
+    try:
+        return not _docker("version", "--format", "{{.Server.Version}}", seconds=ANSWER_SECONDS).returncode
+    except ToolError:
+        return False
+
+
 def image_of(dockerfile: Path) -> str:
-    """Return the name of the image, which the Dockerfile has in its first line."""
+    """Return the name of the image, which the Dockerfile has in its first line. Its version is also the one of the file."""
     try:
         found = IMAGE.search(dockerfile.read_text(encoding="utf-8"))
     except (OSError, UnicodeError) as exc:
         raise ToolError(f"{dockerfile} cannot be read: {exc}") from None
-    if not found:
-        raise ToolError(f"{dockerfile} needs a line such as: # image: <account>/{dockerfile.suffix[1:]}-build:1.0")
+    version = DOCKERFILE.fullmatch(dockerfile.name)[1]
+    if not found or found[1].rpartition(":")[2] != version:
+        raise ToolError(f"{dockerfile} needs this line, with the version of its name: # image: <account>/<name>-build:{version}")
     return found[1]
 
 
@@ -52,7 +64,7 @@ def prepare(dockerfile: Path, stop: threading.Event | None = None) -> str:
     image = image_of(dockerfile)
     content = PROJECTS.sub(b"", dockerfile.read_bytes().replace(b"\r\n", b"\n"))  # one more project changes nothing in the image
     wanted = hashlib.sha256(content).hexdigest()
-    if _docker("version", "--format", "{{.Server.Version}}").returncode:
+    if not runs():
         raise ToolError(MISSING)
     if _made_from(image) == wanted:
         return image

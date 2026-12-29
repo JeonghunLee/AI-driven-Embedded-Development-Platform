@@ -165,6 +165,15 @@ for file in "$root"/target_tools/*.toml; do
     target="$workspace/target_tools/${file##*/}"
     [[ -e "$target" || ! -d "$workspace/target_projects/$(basename "$file" .toml)" ]] || cp "$file" "$target"
 done
+for file in "$workspace"/target_dockers/Dockerfile.*; do  # until 0.24.2 the name had no version
+    [[ "$file" =~ /Dockerfile\.([A-Za-z0-9_-]+)$ ]] || continue
+    name="${BASH_REMATCH[1]}"
+    version="$(sed -nE 's/^# *image: *[^ ]+:([0-9.]+) *$/\1/p' "$file" | head -1)"
+    [[ -n "$version" ]] || { echo "   $file needs a version, such as Dockerfile.target.$name.1.0, and is not used."; continue; }
+    [[ "$name" == host ]] && name=host.tools || name="target.$name"
+    mv -n "$file" "$workspace/target_dockers/Dockerfile.$name.$version"
+done
+cp "$root/target_dockers/versions.txt" "$workspace/target_dockers/"
 for file in "$root"/target_dockers/Dockerfile.*; do  # yours is never replaced
     target="$workspace/target_dockers/${file##*/}"
     [[ -e "$target" ]] || cp "$file" "$target"

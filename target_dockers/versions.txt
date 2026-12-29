@@ -1,0 +1,4 @@
+# Checksum of each version, without its line "projects". A version never changes: make a new file with a higher one, and add its line.
+9a73b632dfd40f8da82a091cc44f663f449ac70f9777f2dd20654c118d326209  Dockerfile.target.arm.1.0
+19f8060e33092d3e0f016bffc36b08c0649b45515ec3d3b1a3486d9fc795b207  Dockerfile.target.esp32.6.1.1
+703ef91a336185363d8da832d5d021a56da3e29497eb3bffeb831ee99162c661  Dockerfile.host.tools.1.0

@@ -86,8 +86,12 @@ def test_esp_idf_only_with_an_esp32_in_the_settings(monkeypatch, tmp_path, entry
     monkeypatch.setattr(checklist, "load_config", lambda: SimpleNamespace(devices={"BD-A": board}))
     monkeypatch.setattr(checklist, "load_tools_dir", lambda: tmp_path)
     monkeypatch.setattr(checklist, "find", lambda name: None)
-    states = {item.name: checklist.check(item) for item in checklist.ITEMS if item.name in ("idf.py", "wifisniffer")}
-    assert states == {"idf.py": state, "wifisniffer": NOT_NEEDED}
+    states = {item.name: checklist.check(item) for item in checklist.ITEMS if item.name in ("ESP32 tools", "wifisniffer")}
+    assert states == {"ESP32 tools": state, "wifisniffer": NOT_NEEDED}
+    boards = {"openocd-esp32", "xtensa-esp32-elf-gdb", "qemu-system-xtensa", "esptool"}
+    for more, ready in ((set(), False), ({"docker"}, True), ({"idf.py"}, True)):  # ESP-IDF itself only without Docker
+        monkeypatch.setattr(checklist, "find", lambda name, there=boards | more: name if name in there else None)
+        assert checklist._esp32_tools() is ready
 
 
 def test_install_only_missing_packages(items, monkeypatch, capsys):

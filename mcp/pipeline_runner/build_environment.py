@@ -6,6 +6,7 @@ import shutil
 import subprocess
 import threading
 from contextlib import suppress
+from dataclasses import replace
 
 from mcp.server.mcpserver.exceptions import ToolError
 
@@ -13,7 +14,15 @@ from main_mcp.config import CiId
 from pipeline_runner import docker_build
 
 SECONDS = 60  # idf.py needs some seconds to start
+NO_DOCKER = "Docker does not run, so this build used the programs that are installed on the server"
 START = "--- version ---"  # an image can print something of its own before the program
+
+
+def choose(ci: CiId) -> CiId:
+    """Docker first, then what is installed on the server. A mistake in a Dockerfile is not hidden: it still stops the build."""
+    if not ci.environment.docker or docker_build.runs():
+        return ci
+    return replace(ci, environment=replace(ci.environment, docker=None, tools=ci.environment.installed, note=NO_DOCKER))
 
 
 def variables_of(ci: CiId, environment: dict[str, str]) -> dict[str, str]:
@@ -36,12 +45,15 @@ def check(ci: CiId, environment: dict[str, str], stop: threading.Event | None = 
             wrong.append(f"{name} is missing or does not start")
         elif wanted and not re.search(rf"(?<![\d.]){re.escape(wanted)}(?!\d)", found):
             wrong.append(f"{name} is {found!r}, not {wanted}")
-    return f"Wrong environment: {'; '.join(wrong)}." if wrong else "", versions
+    hint = f" {docker_build.MISSING}" if ci.environment.note else ""
+    return f"Wrong environment: {'; '.join(wrong)}.{hint}" if wrong else "", versions
 
 
 def describe(ci: CiId, versions: dict[str, str]) -> dict:
     """Return what is kept in build.json."""
     kept = {"toolchain": ci.environment.toolchain, "programs": versions, "variables": ci.environment.variables}
+    if ci.environment.note:
+        kept["note"] = ci.environment.note
     if ci.environment.docker:
         with suppress(ToolError):  # then the check has already failed
             kept["image"] = docker_build.image_of(ci.environment.docker)
@@ -51,6 +63,7 @@ def describe(ci: CiId, versions: dict[str, str]) -> dict:
 def as_text(environment: dict) -> str:
     lines = [f"Toolchain: {environment['toolchain']}"] if environment.get("toolchain") else []
     lines += [f"Docker image: {environment['image']}"] if environment.get("image") else []
+    lines += [f"Note: {environment['note']}"] if environment.get("note") else []
     lines += [f"Program: {name}: {version or 'missing'}" for name, version in environment.get("programs", {}).items()]
     lines += [f"Variable: {name}={value}" for name, value in environment.get("variables", {}).items()]
     return "".join(f"{line}\n" for line in lines)

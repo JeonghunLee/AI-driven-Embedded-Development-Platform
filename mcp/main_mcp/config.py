@@ -205,6 +205,8 @@ class Environment:
     variables: dict[str, str] = field(default_factory=dict)  # environment variables for the steps
     tools: list[Path] = field(default_factory=list)  # searched for programs first
     docker: Path | None = None  # the Dockerfile in target_dockers whose image has all programs
+    installed: list[Path] = field(default_factory=list)  # the cross compilers of the project, when Docker does not run
+    note: str = ""  # why it does not build in Docker, although a Dockerfile names the project
 
 
 @dataclass
@@ -536,18 +538,21 @@ def _project_docker(directory: Path, folders: dict[str, str]) -> Path | None:
     return found[0] if found else None
 
 
+DOCKERFILE = re.compile(r"Dockerfile\.(?:host|target)\.[\w-]+\.(\d+(?:\.\d+)*)")  # with the version of the image
+
+
 def dockerfiles(folder: Path) -> list[Path]:
-    """Return the files Dockerfile.<name>, without copies of an editor such as Dockerfile.arm.bak."""
-    return sorted(file for file in folder.glob("Dockerfile.*") if re.fullmatch(r"Dockerfile\.[\w-]+", file.name))
+    """Return the files Dockerfile.<host or target>.<name>.<version>, such as Dockerfile.target.arm.1.0 or Dockerfile.host.tools.1.0, without copies of an editor."""
+    return sorted(file for file in folder.glob("Dockerfile.*") if DOCKERFILE.fullmatch(file.name))
 
 
 def _projects_of(dockerfile: Path) -> list[str]:
-    """Return the projects of the line "# projects:". Without this line, it is the one that the file is named after."""
+    """Return the projects of the line "# projects:". An older version that is only kept has none."""
     try:
         line = re.search(r"^# *projects:(.*)$", dockerfile.read_text(encoding="utf-8"), re.MULTILINE)
     except (OSError, UnicodeError) as exc:
         raise ToolError(f"{dockerfile} cannot be read: {exc}") from None
-    return line[1].replace(",", " ").split() if line else [dockerfile.suffix[1:]]
+    return line[1].replace(",", " ").split() if line else []
 
 
 def own_tools_path() -> list[Path]:
@@ -873,7 +878,9 @@ def _parse_ci(where: str, name: str, entry: object, common: dict, folders: dict[
     environment = _parse_environment(where, entry.get("environment", {}), folders)
     if not environment.tools:  # a CI_ID that names its own tools uses them
         environment.docker = _project_docker(directory, folders)
-    if not environment.docker:
+    if environment.docker:
+        environment.installed = _project_tools(directory, folders)
+    else:
         environment.tools += _project_tools(directory, folders)
     return CiId(name, entry.get("description", ""), directory, steps, firmware, keep, environment)
 

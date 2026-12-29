@@ -503,6 +503,7 @@ class Run:
                 return
             source = source_name(ci.directory)  # before the build: a change during it belongs to the next one
             self._record_source(ci)
+            ci = build_environment.choose(ci)
             environment, built_with = build_environment.variables_of(ci, environment), {}
             if ci.environment != Environment():
                 report = self._add_step("build", f"{ci_id}.environment")

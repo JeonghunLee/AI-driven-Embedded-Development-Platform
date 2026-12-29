@@ -5,14 +5,14 @@ description: "How to build a project in Docker: the Dockerfile in target_dockers
 
 # Build a Project in Docker
 
-1. Look for the `Dockerfile.<name>` that fits, and add the project, the name of its folder in `target_projects/`, to the line `projects`:
+1. Look for the `Dockerfile.target.<name>.<version>` that fits, and add the project, the name of its folder in `target_projects/`, to the line `projects`:
 
    ```dockerfile
    # image: jeonghunlee/arm-build:1.0
    # projects: hello, my-board
    ```
 
-2. That is all: every `CI_ID` in this project now builds in the container, if the server has Docker; else with its [cross compilers](../target_tools/SKILL.md). No setting turns it on. The server downloads the image, or makes it when Docker Hub does not have it.
+2. That is all: every `CI_ID` in this project now builds in the container, if the server has Docker; else, or when Docker does not run, with its [cross compilers](../target_tools/SKILL.md). No setting turns it on. The server downloads the image, or makes it when Docker Hub does not have it.
 3. Run it with `build_project("<CI_ID>")`: `build.json` of the build has the name of the image.
 
 **To exchange the environment, move the name into another file.** A project is in one file only. This line is not part of the image, so nothing is made again.
@@ -23,14 +23,16 @@ description: "How to build a project in Docker: the Dockerfile in target_dockers
 
 | Kind | For | File |
 |---|---|---|
-| **Target** | Firmware and programs that run on a board | `Dockerfile.esp32`, `Dockerfile.arm` |
-| **Server** | Work without a board: C and C++ for the server, FPGA logic, PCB | `Dockerfile.host` |
+| **Target** | Firmware and programs that run on a board | `Dockerfile.target.esp32.6.1.1`, `Dockerfile.target.arm.1.0` |
+| **Server** | Work without a board: C and C++ for the server, FPGA logic, PCB | `Dockerfile.host.tools.1.0` |
+
+**The file is always `Dockerfile.target.<name>.<version>` or `Dockerfile.host.<name>.<version>`**, with the version of its image. Never a project in the name.
 
 Stop at the first that fits:
 
 1. **An image as it is:** add the project to its line.
-2. **Something is missing in it:** add it there, as a `RUN` of its own at the end, with a higher version.
-3. **A new `Dockerfile.<name>`:** only for another family of chips, or an SDK that does not fit into the others. Never a folder for it.
+2. **Something is missing in it:** copy the file with a higher version, add a `RUN` of its own at the end, and move the projects into the new file. The old one stays, without projects.
+3. **A new `Dockerfile.target.<name>.1.0`:** only for another family of chips, or an SDK that does not fit into the others. Never a folder for it.
 
 ## Speed
 
@@ -39,7 +41,7 @@ Stop at the first that fits:
 
 ## Rules
 
-- After a change of the image, raise the version in its first line. Never push another image under an old version.
+- **A version never changes.** Its checksum is in `versions.txt`, and `scripts/check_docs.py` stops the CI after a change. Never push another image under an old version.
 - **Register it on Docker Hub** when a build has passed and the user has asked for it: `docker push <image>`.
 - The image is public: no source, password, key, or SDK whose license does not allow it.
 - **Docker first:** name a project in a `Dockerfile`, instead of installing its compiler on the server. A server without Docker still uses `target_tools/<PROJECT>.toml`.

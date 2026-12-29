@@ -252,14 +252,18 @@ def test_a_ci_id_builds_in_docker(server, tmp_path, monkeypatch):
     assert not (programs / "docker.log").exists()
     folder = tmp_path / "target_dockers"
     folder.mkdir()
-    (folder / "Dockerfile.arm").write_text("# projects: other\nFROM scratch\n")
+    (folder / "Dockerfile.target.arm.1.0").write_text("# projects: other\nFROM scratch\n")
     server("CI-APP-001")  # it is for another project
     assert not (programs / "docker.log").exists()
-    (folder / "Dockerfile.app").write_text("FROM scratch\n")  # without the line, it is for the project of its name
-    [report] = server("CI-APP-001", 1)
-    assert "needs a line such as: # image:" in report["steps"][0]["failure"]
+    (folder / "Dockerfile.app").write_text("# image: me/app:1.0\n# projects: app\nFROM scratch\n")
+    server("CI-APP-001")  # a file without a version is not used
+    assert not (programs / "docker.log").exists()
     (folder / "Dockerfile.app").unlink()
-    (folder / "Dockerfile.arm").write_text("# image: me/app:1.0\n# projects: other, app\nFROM scratch\n")
+    (folder / "Dockerfile.target.app.1.0").write_text("# image: me/app:1.1\n# projects: app\nFROM scratch\n")
+    [report] = server("CI-APP-001", 1)
+    assert "with the version of its name: # image: <account>/<name>-build:1.0" in report["steps"][0]["failure"]
+    (folder / "Dockerfile.target.app.1.0").unlink()
+    (folder / "Dockerfile.target.arm.1.0").write_text("# image: me/app:1.0\n# projects: other, app\nFROM scratch\n")
     for _ in range(2):
         server("CI-APP-001")
     kept = Builds(tmp_path / "result").find("CI-APP-001")
@@ -267,16 +271,26 @@ def test_a_ci_id_builds_in_docker(server, tmp_path, monkeypatch):
     assert "bash" in json.loads((kept / "build.json").read_text())["environment"]["programs"]["bash"]  # not what the image says
     log = (programs / "docker.log").read_text()
     assert log.count("\nbuild ") == 1 and f"--volume {project}:{project} --workdir {project}/src" in log and "--user" not in log
-    (folder / "Dockerfile.arm").write_text("# image: me/app:1.0\n# projects: app\nFROM scratch\n")
+    (folder / "Dockerfile.target.arm.1.0").write_text("# image: me/app:1.0\n# projects: app\nFROM scratch\n")
     server("CI-APP-001")
     assert (programs / "docker.log").read_text().count("\nbuild ") == 1  # the projects are not in the image
-    (folder / "Dockerfile.arm").write_text("# image: me/app:1.0\n# projects: app\nFROM scratch\n# changed\n")
+    (folder / "Dockerfile.target.arm.1.0").write_text("# image: me/app:1.0\n# projects: app\nFROM scratch\n# changed\n")
     server("CI-APP-001")
     assert (programs / "docker.log").read_text().count("\nbuild ") == 2
-    (folder / "Dockerfile.esp32").write_text("# image: me/app:1.0\n# projects: app\nFROM scratch\n")
-    assert "app is in Dockerfile.arm and Dockerfile.esp32" in str(config.load_ids()[2])
-    (folder / "Dockerfile.esp32").write_bytes(b"\xff")
-    assert "Dockerfile.esp32 cannot be read" in str(config.load_ids()[2])  # only the IDs of projects are refused
+    (folder / "Dockerfile.target.esp32.1.0").write_text("# image: me/app:1.0\n# projects: app\nFROM scratch\n")
+    assert "app is in Dockerfile.target.arm.1.0 and Dockerfile.target.esp32.1.0" in str(config.load_ids()[2])
+    (folder / "Dockerfile.target.esp32.1.0").write_bytes(b"\xff")
+    assert "Dockerfile.target.esp32.1.0 cannot be read" in str(config.load_ids()[2])  # only the IDs of projects are refused
+    (folder / "Dockerfile.target.esp32.1.0").unlink()
+    (programs / "docker").write_text("#!/bin/sh\nexit 1\n")  # installed, but stopped
+    (project / "src" / "app").unlink()
+    server("CI-APP-001")
+    built_with = json.loads((Builds(tmp_path / "result").find("CI-APP-001") / "build.json").read_text())["environment"]
+    assert "Docker does not run" in built_with["note"] and "image" not in built_with and built_with["programs"]["bash"]
+    ids = tmp_path / "pipelines" / "ci_cd_ids.toml"
+    ids.write_text(ids.read_text().replace('bash = ""', 'none = ""'))
+    [report] = server("CI-APP-001", 1)
+    assert "none is missing" in report["steps"][0]["failure"] and "lnxdev-cli install docker" in report["steps"][0]["failure"]
 
 
 def test_only_one_build_runs_in_a_container(tmp_path, monkeypatch):
@@ -284,22 +298,22 @@ def test_only_one_build_runs_in_a_container(tmp_path, monkeypatch):
     order, stop = [], threading.Event()
 
     def second():
-        with docker_build.turn(tmp_path / "Dockerfile.b"):
+        with docker_build.turn(tmp_path / "Dockerfile.target.b.1.0"):
             order.append("second")
 
-    with docker_build.turn(tmp_path / "Dockerfile.a"):
+    with docker_build.turn(tmp_path / "Dockerfile.target.a.1.0"):
         thread = threading.Thread(target=second)
         thread.start()
         thread.join(0.5)
         assert not order
         stop.set()
-        with docker_build.turn(tmp_path / "Dockerfile.c", stop) as alone:
+        with docker_build.turn(tmp_path / "Dockerfile.target.c.1.0", stop) as alone:
             assert not alone
             order.append("stopped")
-        (tmp_path / "Dockerfile.d").write_text("# image: me/app:1.0\n")
-        monkeypatch.setattr(docker_build, "_docker", lambda *_: subprocess.CompletedProcess(_, 0, ""))
+        (tmp_path / "Dockerfile.target.d.1.0").write_text("# image: me/app:1.0\n")
+        monkeypatch.setattr(docker_build, "_docker", lambda *_, **options: subprocess.CompletedProcess(_, 0, ""))
         with pytest.raises(ToolError, match="Stopped while"):
-            docker_build.prepare(tmp_path / "Dockerfile.d", stop)
+            docker_build.prepare(tmp_path / "Dockerfile.target.d.1.0", stop)
     thread.join(5)
     assert order == ["stopped", "second"]
 
@@ -309,18 +323,18 @@ def test_a_stop_ends_a_long_download(tmp_path, monkeypatch):
     (tmp_path / "docker").write_text("#!/bin/sh\n[ $1 = pull ] && exec sleep 30\n[ $1 = version ]\n")
     (tmp_path / "docker").chmod(0o755)
     monkeypatch.setenv("PATH", f"{tmp_path}:{os.environ['PATH']}")
-    (tmp_path / "Dockerfile.a").write_text("# image: me/app:1.0\n")
+    (tmp_path / "Dockerfile.target.a.1.0").write_text("# image: me/app:1.0\n")
     stop, begin = threading.Event(), time.monotonic()
     threading.Timer(0.5, stop.set).start()
     with pytest.raises(ToolError, match="Stopped during docker pull"):
-        docker_build.prepare(tmp_path / "Dockerfile.a", stop)
+        docker_build.prepare(tmp_path / "Dockerfile.target.a.1.0", stop)
     assert time.monotonic() - begin < 10
 
 
 def test_a_container_sees_the_whole_project(tmp_path, monkeypatch):
     """Also with another name for target_projects, and nothing of the other projects."""
     monkeypatch.setattr(docker_build, "_rootless", lambda: True)
-    dockerfile = tmp_path / "target_dockers" / "Dockerfile.a"
+    dockerfile = tmp_path / "target_dockers" / "Dockerfile.target.a.1.0"
     dockerfile.parent.mkdir()
     dockerfile.write_text("# image: me/app:1.0\n")
     for directory in ("projects/app/src", "projects/app"):

@@ -42,7 +42,7 @@ flowchart LR
 
 | Target | Toolchain | Where | Used by |
 |---|---|---|---|
-| **ESP32**, real and virtual | ESP-IDF 6.1.1 with `xtensa-esp-elf` | `~/workspace/target_tools/esp-idf` | `BD-ESP32`, `BD-Sim-ESP32`, see [ESP32 (ESP-IDF)](tools/esp32.md) |
+| **ESP32**, real and virtual | ESP-IDF 6.1.1 with `xtensa-esp-elf` | The image `esp32-build`; without Docker `~/workspace/target_tools/esp-idf` | `BD-ESP32`, `BD-Sim-ESP32`, see [ESP32 (ESP-IDF)](tools/esp32.md) |
 | **Cortex-M3**, virtual | `arm-none-eabi-` of `binutils-arm-none-eabi`, and `gdb-multiarch` | Ubuntu | `PL-hello`, `PL-Firmware-Size`, see [Virtual Board (QEMU)](tools/virtual-board.md) |
 | **The server itself** | `gcc` and `make` | Ubuntu | `PL-C-Check`, `PL-C-Profile` |
 | **FPGA**, simulation only | Icarus Verilog | Ubuntu | `PL-FPGA-Check`, `run_rtl_simulation` |
@@ -57,7 +57,7 @@ flowchart LR
 | Toolchain | Command |
 |---|---|
 | Those of Ubuntu | `lnxdev-cli config --check --install`, or the task `Remote Setup-2: Install Missing Tools`, see [Tool Installation](tool-installation.md) |
-| [ESP-IDF](tools/esp32.md#tools) | `lnxdev-cli install esp-idf`; no `sudo`, everything is in `target_tools` |
+| [ESP32](tools/esp32.md#tools) | **With Docker: nothing**, the first build gets the image. Without Docker: `lnxdev-cli install esp-idf`, no `sudo` |
 
 ## Add Your Own
 
@@ -135,10 +135,11 @@ flowchart LR
 
 ```text
 ~/workspace/target_dockers/
-├── SKILL.md               # skill for AI agents: how to make a Dockerfile here
-├── Dockerfile.esp32       # target boards with an ESP32 or ESP32-S3
-├── Dockerfile.arm         # target boards with ARM: Cortex-M, Cortex-R, ARM64 Linux
-└── Dockerfile.host        # work without a board: C and C++, FPGA, PCB
+├── SKILL.md                       # skill for AI agents: how to make a Dockerfile here
+├── Dockerfile.target.esp32.6.1.1  # target boards with an ESP32 or ESP32-S3
+├── Dockerfile.target.arm.1.0      # target boards with ARM: Cortex-M, Cortex-R, ARM64 Linux
+├── Dockerfile.host.tools.1.0      # work without a board: C and C++, FPGA, PCB
+└── versions.txt                   # checksum of each version
 ```
 
 The first two lines name the image, and **the projects that are built in it**:
@@ -149,13 +150,24 @@ The first two lines name the image, and **the projects that are built in it**:
 FROM espressif/idf:v6.1.1
 ```
 
-!!! tip "Another environment for a project"
-    Add your project to the line `projects` of the file that fits. To exchange the environment, **move the name into another file**. Nothing else changes, and the image is not made again.
+!!! info "The name: `Dockerfile.host.<name>.<version>` or `Dockerfile.target.<name>.<version>`"
+    | Part | Meaning |
+    |---|---|
+    | **`host`** | Tools for the work of the server itself, without a board |
+    | **`target`** | Tools for a target board: compilers, SDK, and other development tools |
+    | **`<name>`** | What it is for, such as a family of chips: `esp32`, `arm`. Never one project |
+    | **`<version>`** | The same as that of the image in the first line |
+
+!!! tip "Another environment, or an older version"
+    Add your project to the line `projects` of the file that fits. To exchange the environment, **move the name into another file**, also into an older version. Nothing else changes, and the image is not made again.
+
+!!! warning "A version never changes"
+    For a change, copy the file with a **higher version**, move the projects into it, and keep the old one without projects: an old build can then be repeated. `versions.txt` has the checksum of each version, and the CI stops when a version was changed.
 
 | Question | Answer |
 |---|---|
 | When is it used? | For every [`CI_ID`](pipeline/ci-cd-ct.md#continuous-integration-ci) of a project that is named here. No setting turns it on |
-| And without Docker on the server? | The build uses `target_tools/<PROJECT>.toml`, as [above](#add-your-own). A `CI_ID` with its own `tools` always does |
+| And without Docker, or when it does not run? | **1. Docker, 2. what is installed on the server**: the build uses `target_tools/<PROJECT>.toml`, as [above](#add-your-own), and `build.json` says so. A `CI_ID` with its own `tools` always does |
 | Where does the image come from? | From [Docker Hub](https://hub.docker.com/u/jeonghunlee). If it is not there, or was made from another `Dockerfile`, the server makes it |
 | What does the container see? | Only the folder of the project. Boards and instruments stay with the server, because a USB device gets lost in a container after a reset |
 | How many run at once? | **One build.** Each uses all processors, so the next one waits; two at a time would make both slow |
@@ -164,7 +176,7 @@ FROM espressif/idf:v6.1.1
 Install Docker and register an image: [Docker Images](github-docker-setup.md#docker-images).
 
 !!! warning "What must not be in an image"
-    Source, passwords, keys, and SDKs whose license does not allow it: everybody can download a public image. After a change of the `Dockerfile`, raise its version, so that an old build can be repeated.
+    Source, passwords, keys, and SDKs whose license does not allow it: everybody can download a public image.
 
 ### Ready Images
 
@@ -180,7 +192,7 @@ Install Docker and register an image: [Docker Images](github-docker-setup.md#doc
     Each image takes space, and time for its download. Projects that share one download it once. Tools for a board and tools for the server stay apart, so that no build downloads the other half.
 
 !!! note "Still on the server"
-    [ESP-IDF](tools/esp32.md#tools) is also needed there, for flash, GDB, and QEMU.
+    Only four small programs for flash, GDB, and QEMU: `lnxdev-cli install esp-idf`, [0.3 GB in 20 seconds](tools/esp32.md#tools). ESP-IDF itself stays in the image.
 
 !!! success "Next"
     Choose where the firmware runs: [Target Boards](target-boards.md), [Virtual Board (QEMU)](tools/virtual-board.md), or [ESP32 (ESP-IDF)](tools/esp32.md).

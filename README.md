@@ -830,7 +830,8 @@ The rules for all agents are in `AGENTS.md`. Claude Code loads it through `CLAUD
 │   └── esp-idf/               # one folder for each that is installed here
 ├── target_dockers/            # Dockerfiles: a project that is named in one is built in its container
 │   ├── SKILL.md               # skill for AI agents
-│   └── Dockerfile.<name>      # one for several projects: esp32, arm, and host; its first lines name the image and the projects
+│   ├── Dockerfile.target.<name>.<version>   # builds what runs on a board: target.esp32 and target.arm; its first lines name the image and the projects
+│   └── Dockerfile.host.<name>.<version>     # work of the server itself: C and C++, FPGA, PCB
 ├── target_reference/          # designs of other companies to compare with, and to start an own board from; read only
 │   ├── SKILL.md               # skill for AI agents
 │   ├── AM62A7/                # SK-AM62A-LP of TI; SOURCE.txt has its address
@@ -893,7 +894,7 @@ Each folder has **one kind of author**:
 | **`target_projects/patch/`** | The server | The patches of all projects in one place, with one list. They are not in the repositories of the projects |
 | `mcp/configs/` | The user | Internal details of the boards and instruments, so it is never in Git |
 | **`mcp/pipeline_runner/`** | The user and AI agents | One folder for each pipeline, with its settings and its steps |
-| **`target_dockers/`** | The user and AI agents | A few files `Dockerfile.<name>`, each the whole build environment of several projects, the same on every server. Boards and instruments are never used from a container |
+| **`target_dockers/`** | The user and AI agents | `Dockerfile.target.<name>.<version>` and `Dockerfile.host.<name>.<version>`, each the whole build environment of several projects, the same on every server. Boards and instruments are never used from a container |
 | **`target_tools/`** | The user | Cross compilers, which build the projects for another processor. `<PROJECT>.toml` names those of one project, so each project can use another version |
 | **`target_reference/`** | `lnxdev-cli install boards` | Reference boards of other companies, such as TI and Espressif: circuit, layout, and list of parts. They are no programs, and belong to these companies, so they are never in Git |
 | `mcp/tools/` | The user | **Only tools**: all other programs that pipelines and MCPs use; they are installed, not written. What runs on a board is in `target_projects/` |
