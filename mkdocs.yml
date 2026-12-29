@@ -155,6 +155,8 @@ theme:
     - content.code.copy
 
 markdown_extensions:
+  - toc:
+      toc_depth: 3   # On this page: one screen, so details (####) are not in it
   - admonition
   - md_in_html
   - pymdownx.betterem:

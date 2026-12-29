@@ -6,7 +6,7 @@ description: "How to write a page of the MkDocs site in docs/, so that every pag
 # Write the Documents
 
 1. **Look at a similar page**, and copy its form. The rules are below.
-2. **Give the page its name:** the menu in `mkdocs.yml`, the title, and the file are the same. After renaming, add the old name to `scripts/old_addresses.py`.
+2. **Give the page its name:** the menu in `mkdocs.yml`, the title, and the file are the same, or nearly. After renaming, add the old name to `scripts/old_addresses.py`.
 3. **Mark what does not exist yet** as **Planned**. Write only what the source really does.
 4. **Look at the page in the browser**, also at its pictures.
 5. **Check it:** `python -m mkdocs build --strict` and `python scripts/check_docs.py`.
@@ -49,10 +49,16 @@ Content…
 
 ## Headings
 
+**On this page**, the menu on the right, must be visible as a whole on one screen, without scrolling. It is the summary of the page:
+
+- **At most 20 entries**, better about ten: `##` and `###` together; `scripts/check_docs.py` counts them. `####` is for details: links reach it, but the menu does not show it.
+- **In levels:** `##` is a step or a topic, in the order in which the reader needs it; `###` is a part of it. A single `###` below a `##` is not needed.
+- **Short titles:** one to four words, such as `## Install`, `### Permissions`.
+- **Too long?** Things of the same kind become tabs (`===`), details a closed box (`???`), and a topic of its own a new page.
+
 | Rule | Correct | Wrong |
 |---|---|---|
-| The menu, the title, and the file have the same name. A short name in brackets is also right for the file | `- Install Tools: install-tools.md` with `# Install Tools`; `ci.md` for `Continuous Integration (CI)` | `mcp-server.md` for `Setup Linux Server` |
-| Keep **On this page** short: about ten headings. Split a longer page, and use tabs for things of the same kind | `vs-code-tasks.md` is a page of its own | 24 headings on one page |
+| The menu on the left, the title, and the file have the same name, so that people know the page from its address. If that is not possible, the file has words of the title. Only `index.md` and the `Overview` of a group differ | `- Install Tools: install-tools.md` with `# Install Tools`; `ci.md` for `Continuous Integration (CI)` | `mcp-server.md` for `Setup Linux Server` |
 | After renaming a file, add its old name to `scripts/old_addresses.py`, so that old links still work | `"github-setup": "setup-github"` | - |
 | Never write numbers in headings; the site numbers them | `## Tasks` | `## 1. Tasks` |
 | Link to anchors without a number | `setup-linux-server.md#install` | `setup-linux-server.md#1-install` |

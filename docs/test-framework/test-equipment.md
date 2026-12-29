@@ -63,7 +63,7 @@ Programs are [Test Tools](test-tools.md). GTKWave and the simulation of an FPGA 
 !!! danger "Only in WSL: give the device to the server first"
     Windows keeps every USB device until you type `usbipd bind` once as administrator, and `usbipd attach` after each restart. See [Commands That Only WSL Needs](../why-linux.md#commands-that-only-wsl-needs).
 
-### Protect the Hardware
+#### Protect the Hardware
 
 Some tests drive pins or supplies. That can damage a board that is connected.
 
@@ -100,7 +100,7 @@ An adapter between USB and the pins of a board. It is often built into another p
     | MDIO | Ethernet PHY | [MDIO: Ethernet PHY](test-interfaces.md#mdio-ethernet-phy) |
     | **FIFO** | FPGA: this is an **FTDI Extension** | [FTDI Extension: FIFO and FPGA](test-interfaces.md#ftdi-extension-fifo-and-fpga) |
 
-### Chips
+#### Chips
 
 The tests find out which chip is connected.
 
@@ -122,7 +122,7 @@ With several adapters, name the one for the tests in `[uses_hil]` of `tests.toml
 !!! note "An FT232H has only one channel"
     `CT-FTDI-010` needs two, so it is skipped. The Analog Discovery 2 has the same USB ID as an FT232H, but the tests see the difference and never open it by mistake.
 
-### What the Tests Show
+#### What the Tests Show
 
 Most tests use the loopback **inside the chip**, so they also run while a board is connected.
 
@@ -144,7 +144,7 @@ Most tests use the loopback **inside the chip**, so they also run while a board 
 !!! danger "USB is slower in WSL"
     USB goes from Windows to WSL over a network connection there. The same tests on Windows, in [AI-driven-CI-CT](https://jeonghunlee.github.io/AI-driven-CI-CT/test-framework/test-equipment.html#ftdi), reached 1724 and 2122 KiB/s with another driver. So do not compare the speed of different servers.
 
-### Pins
+#### Pins
 
 Each channel has one function at a time.
 
@@ -157,7 +157,7 @@ Each channel has one function at a time.
 
 Channel B has the same functions on `BDBUS`. With 16 pins, `ACBUS0` to `7` are also GPIO.
 
-### ESP-Prog
+#### ESP-Prog
 
 An adapter of Espressif for the ESP32, with an FT2232H. A buffer between the chip and the JTAG connector gives each JTAG pin only one direction.
 
@@ -176,7 +176,7 @@ An adapter of Espressif for the ESP32, with an FT2232H. A buffer between the chi
 !!! warning "3.3 V only"
     Never connect an RS-232 port, which has up to 15 V. I2C also needs pull-up resistors.
 
-### Use It in Your Own Test
+#### Use It in Your Own Test
 
 Name `equipment="FT2232H"` in the marker, and the argument `ftdi` gives you the buses, with the same calls for `mock` and `hil`:
 
@@ -204,7 +204,7 @@ All pins are inputs again after each block, also when a test fails.
 
     All posts: [OpenOCD](https://ahyuo79.blogspot.com/search/label/OpenOCD) · [JTAG/SWD](https://ahyuo79.blogspot.com/search/label/JTAG%2FSWD)
 
-### FTDI Tests
+#### FTDI Tests
 
 <!-- tests:FTDI -->
 
@@ -261,7 +261,7 @@ Several instruments in one box: oscilloscope, logic analyzer, generators, and, d
 
     Only the tests with `mock` run without them.
 
-### Digilent Models
+#### Digilent Models
 
 The two packages are the same for each model. The links lead to the pages of Digilent:
 
@@ -280,7 +280,7 @@ All models: [Test and Measurement](https://digilent.com/reference/test-and-measu
 !!! note "Before you buy another model"
     Look on its page whether WaveForms supports it on **Linux**. The tests are written for an Analog Discovery 2, and ask the device for its channels (`CT-DIGILENT-019`) and supplies (`CT-DIGILENT-030`): run these two first.
 
-### Start Without Wires
+#### Start Without Wires
 
 <br/>
 
@@ -290,7 +290,7 @@ All models: [Test and Measurement](https://digilent.com/reference/test-and-measu
 | **2. Drive and read the same pin** | `CT-DIGILENT-004`, `012`, `020` to `026` | `allow_outputs = true`, and nothing connected to the DIO pins | **Yes** |
 | **3. With wires** | `CT-DIGILENT-005` to `011`, `013` to `018`, `029` | `allow_outputs = true`, and the wires below | No |
 
-### Power Supply of the Digilent
+#### Power Supply of the Digilent
 
 **A Digilent can also supply a small board, and how much depends on the model.** So the server does not guess: `CT-DIGILENT-030` asks the connected device, and switches nothing on.
 
@@ -318,7 +318,7 @@ All models: [Test and Measurement](https://digilent.com/reference/test-and-measu
 !!! note "It does not switch a board on and off yet"
     `power` of a board in `devices.toml`, and so `--power` in a pipeline, needs a [power supply with SCPI](#power-supply). The Digilent supplies only within its own tests, and switches off at their end.
 
-### Wires
+#### Wires
 
 !!! tip "Change only one wire"
     Keep `W1` on `1+`, `GND` on `1-` and `2-`, and `DIO 1` on `DIO 2`. Then move only the wire on `2+`:
@@ -347,7 +347,7 @@ All models: [Test and Measurement](https://digilent.com/reference/test-and-measu
 
     All posts: [Tools For HW](https://ahyuo79.blogspot.com/search/label/Tools%20For%20HW)
 
-### Digilent Tests
+#### Digilent Tests
 
 <!-- tests:DIGILENT -->
 
@@ -425,7 +425,7 @@ logic2 = "127.0.0.1:10430"
 
     All posts: [Tools For HW](https://ahyuo79.blogspot.com/search/label/Tools%20For%20HW)
 
-### Saleae Tests
+#### Saleae Tests
 
 <!-- tests:SALEAE -->
 
@@ -496,7 +496,7 @@ flowchart LR
 
     All posts: [Tools For HW](https://ahyuo79.blogspot.com/search/label/Tools%20For%20HW)
 
-### Bench Tests
+#### Bench Tests
 
 <!-- tests:BENCH -->
 
@@ -576,7 +576,7 @@ flowchart LR
 | The tests with `hil`: a real ESP32 sends, and a real ESP32-S3 hears it | **Passed**: `CT-SNIFFER-001` to `004` on 2026-12-26, `005` on 2026-12-27 |
 | Read a recording with [Wireshark](test-tools.md#wireshark) | **Passed** on 2026-12-27: `CT-SNIFFER-005`, 3 of 3 runs, about 3280 frames of a real ESP32 in each |
 
-### How the Test Works
+#### How the Test Works
 
 Two boards take part. The test needs no router, no network name, and no password.
 
@@ -601,7 +601,7 @@ The board sends with the made-up address `02:00:00:00:00:01`, so its real one is
 usb_id = "303a:4001"
 ```
 
-### USB Ports of the ESP32-S3
+#### USB Ports of the ESP32-S3
 
 The board (DevKitC-1) has two ports, and they do different things.
 
@@ -619,7 +619,7 @@ The board (DevKitC-1) has two ports, and they do different things.
 !!! tip "Only one cable"
     Write the firmware through **UART**, then move the cable to **USB**. The sniffer starts by itself on channel 1; another channel needs the UART port again.
 
-### Privacy
+#### Privacy
 
 !!! danger "A sniffer hears the neighbours as well"
     A recording of everything has the names of networks and the addresses of phones nearby. **Never publish one.** The tests keep only what the target board has sent: its header, without content, and with zeros instead of the address of any other device. Of all other frames, only the number is kept.
@@ -632,7 +632,7 @@ The board (DevKitC-1) has two ports, and they do different things.
 
     All posts: [RF-WIFI](https://ahyuo79.blogspot.com/search/label/RF-WIFI) · [NET-WIFI](https://ahyuo79.blogspot.com/search/label/NET-WIFI) · [MCU-ESP32-WIFI](https://ahyuo79.blogspot.com/search/label/MCU-ESP32-WIFI)
 
-### Wi-Fi Sniffer Tests
+#### Wi-Fi Sniffer Tests
 
 <!-- tests:SNIFFER -->
 
@@ -670,7 +670,7 @@ A chip whose logic you program yourself. No FPGA board is connected yet, but its
 | Load an image into a real FPGA | Only imitated, with `CT-FPGA-001`. [openFPGALoader](https://github.com/trabucayre/openFPGALoader) can do it with an FT2232H |
 | The same tests with a real FPGA | **Planned**, needs a board |
 
-### FIFO of the FT2232H
+#### FIFO of the FT2232H
 
 **This FIFO is the connection of an FTDI Extension**: an FPGA that uses the FTDI chip through its FIFO. Here is how it works, its speed, and its pins. What it is for is in [FTDI Extension: FIFO and FPGA](test-interfaces.md#ftdi-extension-fifo-and-fpga).
 

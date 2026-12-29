@@ -87,7 +87,7 @@ flowchart LR
 
 They look into the **target board**, real or virtual.
 
-### profile_firmware
+#### profile_firmware
 
 Shows in which functions the firmware spends its time.
 
@@ -134,7 +134,7 @@ Name the ELF file that runs on the board: `profile_firmware("BD-ESP32", 25, "/..
 !!! warning "The board runs slower meanwhile"
     The shares stay right, but the times on the board do not. Ask the user first, and do not measure the timing of a signal at the same time.
 
-### FreeRTOS
+#### FreeRTOS
 
 Shows how much time each **task** of the firmware needs. FreeRTOS measures it itself, so no JTAG is needed.
 
@@ -177,7 +177,7 @@ Five profilers show **each function**. Choose by what you need:
 | **[callgrind](#callgrind)** | Number of instructions | Runs the program in a simulated processor | Many times slower | Nothing |
 | **[profile_firmware](#profile_firmware)** | Share of the time on the **board** | Looks through JTAG | Is stopped again and again | JTAG and the ELF file |
 
-### perf
+#### perf
 
 Shows in which functions a program of the server spends the time of the processor.
 
@@ -198,7 +198,7 @@ Shows in which functions a program of the server spends the time of the processo
 !!! warning "Permission"
     `perf` can usually profile only your own processes. If it is refused, check `/proc/sys/kernel/perf_event_paranoid`.
 
-### gprof
+#### gprof
 
 Counts how often each function is called, and estimates its time. It comes with the compiler.
 
@@ -210,7 +210,7 @@ Counts how often each function is called, and estimates its time. It comes with 
 | Use it when | A function is perhaps not slow, but called too often |
 | Limits | It does not see libraries, and nothing is written when the program crashes |
 
-### uftrace
+#### uftrace
 
 Records the begin and the end of **every call**, so its times are exact also for a function that runs only once.
 
@@ -231,7 +231,7 @@ This is from Server-JH: `small` needs only 2 ms, but it is called 20 times.
 !!! note "`Nothing was measured`"
     The program was built without `-pg`. Clean the project first: old object files are not compiled again by themselves.
 
-### callgrind
+#### callgrind
 
 Counts **every instruction** of a program, for each function. It is a part of `valgrind`.
 
@@ -245,7 +245,7 @@ Counts **every instruction** of a program, for each function. It is a part of `v
 !!! note "Slow"
     `callgrind` makes a program many times slower. It counts instructions and not time, so waiting is not shown: use [perf](#perf) or [strace](test-tools.md#strace) for it.
 
-### time
+#### time
 
 Gives a first overview of one program.
 
@@ -255,7 +255,7 @@ Gives a first overview of one program.
 | **Report shows** | Time, highest memory, and how often it had to wait |
 | Checked with | `CT-PROFILE-004` |
 
-### massif
+#### massif
 
 Shows who asks for the memory. It is a part of `valgrind`.
 
@@ -275,7 +275,7 @@ Shows who asks for the memory. It is a part of `valgrind`.
 
 They look at the **whole server** and all its processes. If the server is busy, a test can fail although the board is right.
 
-### vmstat
+#### vmstat
 
 Shows the load of the whole computer while a step runs.
 
@@ -286,7 +286,7 @@ Shows the load of the whole computer while a step runs.
 | Use it when | A program is slow only sometimes |
 | Checked with | `CT-TOOL-002` |
 
-### pidstat
+#### pidstat
 
 Shows once a second how much each process uses the processor and the disk.
 
@@ -297,7 +297,7 @@ Shows once a second how much each process uses the processor and the disk.
 | Use it when | Another program may disturb the test |
 | Package | `sysstat` |
 
-### iostat
+#### iostat
 
 Shows once a second how busy each disk is.
 
@@ -308,7 +308,7 @@ Shows once a second how busy each disk is.
 | Use it when | A program waits although the processor is free |
 | Package | `sysstat` |
 
-### fio
+#### fio
 
 Measures how fast the disk writes one large file, and reads small blocks at random places.
 
@@ -319,7 +319,7 @@ Measures how fast the disk writes one large file, and reads small blocks at rand
 | Use it when | Logs or results are written too slowly, or a memory card may be worn out |
 | Package | `fio` |
 
-### get_memory_usage
+#### get_memory_usage
 
 Lists the Linux processes that use the most memory.
 
@@ -353,7 +353,7 @@ They look **inside the kernel**. Read [`dmesg`, `/proc`, and `/sys`](../linux-an
 
     Without the permission, the test is skipped or the step tells what is missing. `lnxdev-cli config --check` shows it for your server.
 
-### cyclictest
+#### cyclictest
 
 Measures how late Linux wakes up a program that has to run every millisecond.
 
@@ -364,7 +364,7 @@ Measures how late Linux wakes up a program that has to run every millisecond.
 | Look at | **The longest delay**, not the average: one late reaction is enough to miss a deadline |
 | Package | `rt-tests` |
 
-### ftrace
+#### ftrace
 
 Records which program runs when, and each interrupt. It is built into the kernel.
 
@@ -376,7 +376,7 @@ Records which program runs when, and each interrupt. It is built into the kernel
 | **One at a time** | The kernel has one buffer for it. A second step with `ftrace` [waits](../tools/device-locks.md#what-is-reserved) |
 | Package | `trace-cmd` |
 
-### bpftrace (eBPF)
+#### bpftrace (eBPF)
 
 Uses **eBPF**: a small, checked program runs inside the kernel and adds up the times there, so that little data has to be saved.
 
@@ -423,7 +423,7 @@ END { clear(@begin); }
 !!! tip "What the program should do"
     Add up in maps (`@name`) and let `bpftrace` print them at the end. A `printf` for each event makes much output, and slows the measured app down.
 
-### LTTng
+#### LTTng
 
 Records events of the kernel and of your own app on one time line, also over a longer time.
 
@@ -469,7 +469,7 @@ They look into a program that computes on a **GPU of NVIDIA**. The other profile
 | **Order** | **Begin with it** | Then the slowest kernel |
 | GPU | See the [requirements](https://docs.nvidia.com/nsight-systems/InstallationGuide/index.html) of your version | See the [supported GPUs](https://docs.nvidia.com/nsight-compute/ReleaseNotes/topics/gpu-support.html) of your version |
 
-### Choose by the CUDA Version
+#### Choose by the CUDA Version
 
 <br/>
 
@@ -483,7 +483,7 @@ They look into a program that computes on a **GPU of NVIDIA**. The other profile
 
 Which driver belongs to which CUDA is in the [release notes of CUDA](https://docs.nvidia.com/cuda/cuda-toolkit-release-notes/index.html).
 
-### Nsight Systems
+#### Nsight Systems
 
 | About | Details |
 |---|---|
@@ -493,7 +493,7 @@ Which driver belongs to which CUDA is in the [release notes of CUDA](https://doc
 | As text | `nsys stats app.nsys-rep` |
 | **As a graph** | Open the file in the program Nsight Systems on your PC |
 
-### Nsight Compute
+#### Nsight Compute
 
 | About | Details |
 |---|---|
@@ -521,7 +521,7 @@ Which driver belongs to which CUDA is in the [release notes of CUDA](https://doc
 
 They measure the **connection** between two computers.
 
-### iperf3
+#### iperf3
 
 Sends data as fast as possible, and measures how much arrives.
 
@@ -574,7 +574,7 @@ Tried with the virtual board on 2026-12-27, not yet with a real one.
 
 They show what a computer did **while it started**.
 
-### bootchart
+#### bootchart
 
 One bar for each service, from its begin until it is ready. The program `bootchart` is old: today systemd records the same, and `systemd-analyze` reads it.
 

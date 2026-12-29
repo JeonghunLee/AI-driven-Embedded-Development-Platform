@@ -200,7 +200,7 @@ flowchart LR
 
 A command works only if it is installed on the board. The pipeline reports a missing one as `not available`, not as a failure of the board.
 
-### UART First
+#### UART First
 
 <br/>
 
@@ -213,7 +213,7 @@ A command works only if it is installed on the board. The pipeline reports a mis
 | No UART connection | The test does not start, because a crash would not be seen; only the instruments are checked |
 | Board without Ethernet or Linux | UART alone is a complete test |
 
-### When the UART Fails
+#### When the UART Fails
 
 If the UART gives no output or stops, the pipeline checks the **power supply and the instruments that are connected to the board**. They work even when the board is dead.
 
@@ -246,7 +246,7 @@ flowchart LR
 | Only measuring | Nothing is changed, except that the output is switched off when the current is too high |
 | Normal values | Voltage and current are also recorded in runs that pass, so that a failure can be compared with them |
 
-### Rules for the Sources
+#### Rules for the Sources
 
 <br/>
 
@@ -261,7 +261,7 @@ flowchart LR
 | Commands that only read are the default; one that changes the board is marked `changes = true` | The user sees it before the approval |
 | Passwords and keys are never in the definition or in a log | The Main MCP reads them from a file that only it can open, and removes them from the output |
 
-### Which Source Fails
+#### Which Source Fails
 
 The same check through two sources shows where to look first:
 
@@ -275,7 +275,7 @@ The same check through two sources shows where to look first:
 
 So after a failure, the pipeline asks the kernel on the UART console first, and uses SSH only if the console does not answer.
 
-### Results
+#### Results
 
 <br/>
 

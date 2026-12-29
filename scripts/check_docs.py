@@ -20,6 +20,7 @@ WRONG_LETTERS = {  # what begins with PL- is a pipeline, and with BD- a board
     r"pipeline_runner/(?!PL-|<)[\w-]+/|lnxdev-cli run (?!PL-|CI-|CD-|CT-|DV-|smoke|<|\")\w[\w-]*|BD-[\w<>-]+\.sh|pipeline:(?!PL-|<)\w[\w-]*|\[pipelines\.(?!PL-)|pipeline_runner/<name>": "PL- in the name of the pipeline",
     r"\[devices\.(?!BD-|<)[\w-]+|devices\.PL-|device = \"(?!BD-|<)|PL-[\w<>-]+\.cfg|<board>\.cfg|result/PL-": "BD- in the name of the board",
 }
+MENU_ENTRIES = 20  # headings of the levels 2 and 3 on one page
 MENU_NAMES = {"Pipeline": "Pipeline Runner", "Workspace": "Check Workspace", "Profiling": "Profilers", "Install and Connect": "Setup Linux Server"}  # or in small letters
 
 
@@ -103,9 +104,10 @@ def specification() -> list[str]:
     pages = [path.relative_to(ROOT / "docs").as_posix() for path in sorted(pages_of_the_site())]
     for name, page in re.findall(r"^ +- \"?(.+?)\"?: ([\w/-]+\.md)$", menu, re.MULTILINE):  # people find a page by the same name everywhere
         title = read(f"docs/{page}").split("\n", 1)[0].removeprefix("# ")
-        files = {re.sub(r"[^a-z0-9]+", "-", part.lower()).strip("-") for part in (re.sub(r" \(.*\)", "", title), *re.findall(r"\((.*?)\)", title))}
         found += [f"mkdocs.yml: the menu says {name}, and the title of {page} is {title}"] if name not in (title, "Overview") else []
-        found += [f"docs/{page}: its name must be that of its title: {min(files)}.md"] if Path(page).stem not in (*files, "overview", "index") else []
+        words = re.sub(r"[^a-z0-9]+", "-", title.lower()).strip("-")
+        if Path(page).stem not in ("overview", "index") and not set(Path(page).stem.split("-")) <= set(words.split("-")):
+            found.append(f"docs/{page}: its name must have the words of its title: {words}.md")
     return found + [f"mkdocs.yml: {page} is not in the menu" for page in pages if f": {page}\n" not in menu and not re.match(r"tests/[^/]+/", page)]
 
 
@@ -174,6 +176,8 @@ def pictures_and_examples() -> list[str]:
         for number, line in enumerate(page.split("\n"), 1):  # Material makes the text light in the dark mode, so it needs a transparent fill
             if re.match(r"\s*(classDef|style) ", line) and re.search(r"fill:#(?![0-9a-fA-F]{8}\b)|[ ,]color:", line):
                 found.append(f"{name}:{number}: the text of the picture is not readable in the dark mode: use a transparent fill such as #1c7ed633, and no color")
+        entries = len(re.findall(r"^#{2,3} ", re.sub(r"^( *)(`{3,}).*?^\1\2`*$", "", page, flags=re.DOTALL | re.MULTILINE), re.MULTILINE))
+        found += [f"{name}: On this page has {entries} entries, more than one screen shows: at most {MENU_ENTRIES}, see docs/SKILL.md"] if entries > MENU_ENTRIES else []
         if '!!! success "Next"' not in page and not name.startswith("docs/tests/"):
             found.append(f'{name}: the box "Next" is missing')
     return found
