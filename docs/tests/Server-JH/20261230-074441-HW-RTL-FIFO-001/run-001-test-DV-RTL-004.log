@@ -1,0 +1,21 @@
+DV-RTL-004, mock: PASS after 0.759 s, ended 2026-12-30 07:44:53
+What it checks: FIFO of an FT2232H and a simulated FPGA: all 256 inputs of a multiplier give the right result
+Board: NoBoard
+Tools: cocotb, Icarus Verilog
+Fixture: FIXTURE-022
+
+--- Steps of the test ---
+PASS Pins of the FIFO, without pauses
+PASS Every result is right
+
+--- Values ---
+megabytes_per_second_without_pauses = 28.8
+vectors = 256
+
+--- What happened, in seconds since the start of the test ---
+    0.000 s  FPGASimulator.connect() (0.4 ms)
+    0.001 s  FPGASimulator.run('fifo_link', mode=2, send='000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f...', receive=256, pauses=False) -> Simulation(signals={clk: 1081 entries [[0, 1],
+    0.002 s  program: python -c import sys from pathlib import Path from cocotb_tools.runner import get_runner logic, folder, build = sys.argv[1], Path(sys.argv[2]), sys.argv[3] runner = get_runner("icarus") runner.build(sources=[folder / f"{logic}.v", folder / "waves.v"], hdl_toplevel=logic, build_
+    0.760 s  step: PASS Pins of the FIFO, without pauses
+    0.760 s  step: PASS Every result is right
+    0.761 s  FPGASimulator.disconnect() (0.3 ms)

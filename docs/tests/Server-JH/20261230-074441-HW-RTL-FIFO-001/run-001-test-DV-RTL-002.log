@@ -1,0 +1,28 @@
+DV-RTL-002, mock: PASS after 6.834 s, ended 2026-12-30 07:44:49
+What it checks: FIFO of an FT2232H and a simulated FPGA: 4096 random bytes come back, also with pauses
+Board: NoBoard
+Tools: cocotb, Icarus Verilog
+Fixture: FIXTURE-022
+
+--- Steps of the test ---
+PASS Pins of the FIFO, without pauses
+PASS Every byte comes back
+PASS Pins of the FIFO, with pauses
+PASS Every byte comes back with pauses
+
+--- Values ---
+megabytes_per_second_without_pauses = 29.0
+wrong_bytes = 0
+megabytes_per_second_with_pauses = 17.3
+
+--- What happened, in seconds since the start of the test ---
+    0.018 s  FPGASimulator.connect() (0.6 ms)
+    0.020 s  FPGASimulator.run('fifo_link', mode=0, send='38b4e652e44da7f2370d9e260e27136550a4a3a6d07f5c0c332f8b1224083fd22b902f8911e81818f8c99d5d5d9831957504d90e945de2e8f54ee781cc75f636d85099095aa300165a67036f9b540d6b...', receive=4096, pauses=False) -> Simulation(signals={clk: 16937 entries [[0, 1
+    0.021 s  program: python -c import sys from pathlib import Path from cocotb_tools.runner import get_runner logic, folder, build = sys.argv[1], Path(sys.argv[2]), sys.argv[3] runner = get_runner("icarus") runner.build(sources=[folder / f"{logic}.v", folder / "waves.v"], hdl_toplevel=logic, build_
+    2.177 s  step: PASS Pins of the FIFO, without pauses
+    2.177 s  step: PASS Every byte comes back
+    2.177 s  FPGASimulator.run('fifo_link', mode=0, send='38b4e652e44da7f2370d9e260e27136550a4a3a6d07f5c0c332f8b1224083fd22b902f8911e81818f8c99d5d5d9831957504d90e945de2e8f54ee781cc75f636d85099095aa300165a67036f9b540d6b...', receive=4096, pauses=True) -> Simulation(signals={clk: 28375 entries [[0, 1]
+    2.177 s  program: python -c import sys from pathlib import Path from cocotb_tools.runner import get_runner logic, folder, build = sys.argv[1], Path(sys.argv[2]), sys.argv[3] runner = get_runner("icarus") runner.build(sources=[folder / f"{logic}.v", folder / "waves.v"], hdl_toplevel=logic, build_
+    6.845 s  step: PASS Pins of the FIFO, with pauses
+    6.848 s  step: PASS Every byte comes back with pauses
+    6.854 s  FPGASimulator.disconnect() (0.9 ms)
