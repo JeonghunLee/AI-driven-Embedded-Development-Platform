@@ -68,6 +68,8 @@ def errors_of_tests(config: PipelineConfig, script: str) -> list[str]:
     """Return why a step with hil has no test that fits the board. Without this, a pipeline would flash the board first, and fail afterwards."""
     arrays = [f"${{{name}[@]}}" for name in re.findall(r"^\s*(\w+)=\(.*mode hil\b", script, re.MULTILINE)]
     errors = []
+    if not known_tests():  # a server without the tests: the step itself tells it
+        return errors
     for line in script.splitlines():
         ids = re.findall(r"(?<![\w-])CT-[A-Z0-9]+-(?:\d{3}|\*)", line)
         if ids and ("mode hil" in line or any(array in line for array in arrays)):
