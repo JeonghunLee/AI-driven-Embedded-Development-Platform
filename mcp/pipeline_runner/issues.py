@@ -16,6 +16,8 @@ import re
 import sys
 import time
 from collections import Counter
+from collections.abc import Callable
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta
 
@@ -72,6 +74,7 @@ INTERVAL_PREFIX, MOST_INTERVAL = "interval:", 60  # seconds; the runner does not
 LOCK_SECONDS = 3600
 RESULT_OF = {"pipeline": "Pipeline Result", "CI": "CI/CD Result", "CD": "CI/CD Result"}  # the title of the answer
 LOOK_SECONDS, TELL_AGAIN_SECONDS = 5, 60  # whether a run that has begun waits, and how often its comment is changed
+ANSWERS_AT_ONCE = 8  # issues whose runs have ended, and which wait for their result page
 WAIT_SECONDS = 600  # for a device that is in use; then the issue waits for the next start
 INTERRUPTED = """# Error: the runs were interrupted
 
@@ -594,24 +597,33 @@ def _known_bugs(job: ResultFolder) -> list[str]:
 
 def link_result(pipeline: PipelineConfig, job: ResultFolder, reports: list[PipelineReport], number: int) -> Links:
     """Publish the report on the db branch, and wait until the site shows it."""
+    return publish_result(pipeline, job, reports, number)()
+
+
+def publish_result(pipeline: PipelineConfig, job: ResultFolder, reports: list[PipelineReport], number: int) -> Callable[[], Links]:
+    """Publish the report on the db branch. Return what waits until the site shows it: this takes minutes."""
     if not has_db_branch():
-        return Links()
+        return Links
     try:
         settings = load_db_branch_config()
         published = db_branch.publish(pipeline, job, reports, issue=number)
     except Exception as exc:  # the result of the runs is more important
         print(f"#{number}: No report on GitHub: {exc}", file=sys.stderr)
-        return Links(result="not published, see the output of the issue runner on the server")
+        return lambda: Links(result="not published, see the output of the issue runner on the server")
     links = Links(address=published.address, server=settings.server, steps=published.steps, captures=published.captures, tests=published.tests)
     if settings.site:
         links.index = f"{settings.site}/tests/index.html"
-    if db_branch.wait_for_page(published):
-        links.page = published.page
-        links.result = f"[{job.path.name}]({published.page})"
-    elif published.page:
-        print(f"#{number}: {published.problem or 'The result page is not available yet.'}", file=sys.stderr)
-        links.result = "not available yet, see the report on GitHub"
-    return links
+
+    def wait() -> Links:
+        if db_branch.wait_for_page(published):
+            links.page = published.page
+            links.result = f"[{job.path.name}]({published.page})"
+        elif published.page:
+            print(f"#{number}: {published.problem or 'The result page is not available yet.'}", file=sys.stderr)
+            links.result = "not available yet, see the report on GitHub"
+        return links
+
+    return wait
 
 
 def release(name: str | None) -> None:
@@ -623,36 +635,55 @@ def release(name: str | None) -> None:
 
 
 def handle(config: IssuesConfig, number: int, labels: set[str], received: datetime | None = None) -> str:
-    """Hand the request to the Main MCP, and do it once the Main MCP has given the issue and the board."""
+    """Do the request, and wait until it is answered."""
+    return start(config, number, labels, received)()
+
+
+def start(config: IssuesConfig, number: int, labels: set[str], received: datetime | None = None) -> Callable[[], str]:
+    """Hand the request to the Main MCP, and run it once the Main MCP has given the issue and the board.
+
+    Return what answers the issue. It waits for the result page, but uses no board: the next request can already run.
+    The issue stays reserved until it is answered.
+    """
     try:
         locks.acquire(f"issue/{number}", AGENT, f"issue #{number}", 7 * 86400)
     except DeviceBusy as exc:
         tell_waiting(config, number, {f"issue/{number}"}, "an AI agent, which works on this issue now")
-        return f"waiting: {exc}"
+        text = f"waiting: {exc}"
+        return lambda: text
     try:
-        return _handle(config, number, labels, received)
-    finally:
+        answer = _run(config, number, labels, received)
+    except BaseException:
         release(f"issue/{number}")
+        raise
+
+    def finish() -> str:
+        try:
+            return answer()
+        finally:
+            release(f"issue/{number}")
+
+    return finish
 
 
-def _handle(config: IssuesConfig, number: int, labels: set[str], received: datetime | None) -> str:
+def _run(config: IssuesConfig, number: int, labels: set[str], received: datetime | None) -> Callable[[], str]:
     try:
         pipeline, repeat = select_pipeline(config, labels), select_repeat(config, labels)
         interval = select_interval(labels, pipeline)
     except ToolError as exc:
-        comment(config, number, not_started(str(exc)))
+        text = str(exc)
+        comment(config, number, not_started(text))
         change_labels(config, number, REPEAT, ERROR)
-        return f"not started: {exc}"
+        return lambda: f"not started: {text}"
 
-    purpose = f"issue #{number}"
     if pipeline.device:
         try:
-            lock_for(pipeline.device, AGENT, purpose, LOCK_SECONDS)
+            lock_for(pipeline.device, AGENT, f"issue #{number}", LOCK_SECONDS)
         except ToolError as exc:
             if isinstance(exc, DeviceBusy):
                 tell_waiting(config, number, resources_of(pipeline))
-            return f"waiting: {exc}"  # keeps the label, so the next start tries again
-    result = NEEDS_AGENT
+            text = f"waiting: {exc}"
+            return lambda: text  # keeps the label, so the next start tries again
     try:
         register(number, NEEDS_AGENT, INTERRUPTED)  # what GitHub gets if this program is stopped now
         change_labels(config, number, REPEAT, RUNNING)
@@ -661,39 +692,55 @@ def _handle(config: IssuesConfig, number: int, labels: set[str], received: datet
             reports, job = repeat_pipeline(config, pipeline, repeat, number, interval)
             release(pipeline.device)  # the board is not needed for the report
             tested = datetime.now().astimezone()
-            links = link_result(pipeline, job, reports, number)
-            times = Times(received, started, tested, datetime.now().astimezone())
-            text = write_comment(pipeline, job, reports, times, links, labels)
-            details = ""
-            if failures := describe_problems(reports):
-                details = f"\n## Failures\n\n```text\n{failures}\n```\n"
-                summary = summarize_issue(number, failures)
-                details += f"\n## Summary by the local LLM (unverified)\n\n```text\n{summary}\n```\n"
-            if results := load_result_dir():
-                folder = results / job.folder / "reports"
-                folder.mkdir(parents=True, exist_ok=True)
-                name = f"{datetime.now():%Y%m%d-%H%M%S}-issue-{number}.md"
-                (folder / name).write_text(text + details, encoding="utf-8")
-                text += f"\nFull report: `result/{job.folder}/reports/{name}` on the development server.\n"
-            if config.publish_details:
-                text += redact(details)[:50_000]
-            if all(report.passed for report in reports):
-                result = PASSED
+            wait = publish_result(pipeline, job, reports, number)
         except DeviceBusy as exc:
             change_labels(config, number, RUNNING, REPEAT)
             register(number, "")
-            return f"waiting: {exc}"
+            text = f"waiting: {exc}"
+            return lambda: text
         except (ToolError, OSError) as exc:
-            text = INTERRUPTED
             print(f"#{number}: {exc}", file=sys.stderr)
-        register(number, result, text)
-        try:
-            deliver(config, number, result, text)
-        except ToolError as exc:
-            print(f"#{number}: {exc}", file=sys.stderr)
-            return f"{result}, but GitHub was not reached: the next start answers"
+            return lambda: _deliver(config, number, NEEDS_AGENT, INTERRUPTED)
     finally:
         release(pipeline.device)
+
+    # From here on nothing may release the board: the next request can have it.
+    return lambda: _answer(config, number, labels, pipeline, job, reports, wait, (received, started, tested))
+
+
+def _answer(
+    config: IssuesConfig, number: int, labels: set[str], pipeline: PipelineConfig, job: ResultFolder, reports: list[PipelineReport],
+    wait: Callable[[], Links], times: tuple[datetime | None, datetime, datetime],
+) -> str:
+    try:
+        links = wait()
+        text = write_comment(pipeline, job, reports, Times(*times, datetime.now().astimezone()), links, labels)
+        details = ""
+        if failures := describe_problems(reports):
+            details = f"\n## Failures\n\n```text\n{failures}\n```\n"
+            summary = summarize_issue(number, failures)
+            details += f"\n## Summary by the local LLM (unverified)\n\n```text\n{summary}\n```\n"
+        if results := load_result_dir():
+            folder = results / job.folder / "reports"
+            folder.mkdir(parents=True, exist_ok=True)
+            name = f"{datetime.now():%Y%m%d-%H%M%S}-issue-{number}.md"
+            (folder / name).write_text(text + details, encoding="utf-8")
+            text += f"\nFull report: `result/{job.folder}/reports/{name}` on the development server.\n"
+        if config.publish_details:
+            text += redact(details)[:50_000]
+    except (ToolError, OSError) as exc:
+        print(f"#{number}: {exc}", file=sys.stderr)
+        return _deliver(config, number, NEEDS_AGENT, INTERRUPTED)
+    return _deliver(config, number, PASSED if all(report.passed for report in reports) else NEEDS_AGENT, text)
+
+
+def _deliver(config: IssuesConfig, number: int, result: str, text: str) -> str:
+    register(number, result, text)
+    try:
+        deliver(config, number, result, text)
+    except ToolError as exc:
+        print(f"#{number}: {exc}", file=sys.stderr)
+        return f"{result}, but GitHub was not reached: the next start answers"
     return result
 
 
@@ -719,10 +766,22 @@ def main() -> int:
             tell_all_waiting(config)
             return 0
         deliver_open(config)
-        for number, labels, received in open_issues(config):
-            if not is_for_this_server(labels):
-                continue
-            print(f"#{number}: {handle(config, number, labels, received)}", flush=True)
+        problems = []
+
+        def answer(number: int, finish: Callable[[], str]) -> None:
+            try:
+                print(f"#{number}: {finish()}", flush=True)
+            except Exception as exc:  # the other requests go on
+                problems.append(number)
+                print(f"#{number}: not answered: {exc}", file=sys.stderr, flush=True)
+
+        # The runs come one after another. The answers wait for their pages meanwhile, and the end waits for all answers.
+        with ThreadPoolExecutor(ANSWERS_AT_ONCE) as answers:
+            for number, labels, received in open_issues(config):
+                if is_for_this_server(labels):
+                    answers.submit(answer, number, start(config, number, labels, received))
+        if problems:
+            return 1
     except ToolError as exc:
         print(exc, file=sys.stderr)
         return 1

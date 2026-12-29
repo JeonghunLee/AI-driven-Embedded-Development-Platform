@@ -15,7 +15,7 @@ import threading
 import time
 from collections import deque
 from collections.abc import Callable, Iterator
-from contextlib import contextmanager, suppress
+from contextlib import _GeneratorContextManager, contextmanager, suppress
 from pathlib import PurePath
 from typing import Any
 
@@ -181,6 +181,13 @@ def watched(*parts: Any) -> Iterator[None]:
                 delattr(part, name)
 
 
+@contextmanager
+def _follow(manager: _GeneratorContextManager) -> Iterator[Any]:
+    """Watch what a part gives for a while too, such as one channel of an FTDI adapter."""
+    with manager as inner, watched(inner):
+        yield inner
+
+
 def _watch(part: Any, name: str, call: Callable) -> Callable:
     content = getattr(part, "record_content", True)
 
@@ -193,6 +200,8 @@ def _watch(part: Any, name: str, call: Callable) -> Callable:
         answer = "did not end"
         try:
             result = call(*args, **options)
+            if isinstance(result, _GeneratorContextManager):
+                return _follow(result)
             answer = "" if result is None else show(result) if content else f"{len(result)} entries" if hasattr(result, "__len__") else type(result).__name__
             return result
         except BaseException as error:

@@ -191,6 +191,7 @@ Last look       2026-01-15 10:12:08 (UTC+09:00)
 | About | Details |
 |---|---|
 | **When it comes** | At the first look of the server after the request, so up to 10 minutes after the label `test:start` |
+| **Several requests** | The runs come one after another. The next one starts while the answer of the last one still waits for its result page |
 | **One comment for one wait** | Each later look changes the same comment. When the runs begin, it says **Started after a wait of ...**. The result is a new comment |
 | **In the middle of a run** | A run that has begun can wait too, for example for a project that only its script knows. The comment then says so, with the reason, and is changed every minute until the run goes on |
 | **Reason** | `Waiting for` and `Used by`. If another job gets the device meanwhile, the comment names the new one |
