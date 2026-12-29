@@ -1,0 +1,47 @@
+DV-DRC-014, mock: PASS after 4.492 s, ended 2026-12-29 17:10:09
+What it checks: DRC and the files for the factory for the own ESP32-S3 board: nothing is too close, a mistake in a USB track is found, and no hole is new
+Tools: KiCad, ngspice
+Fixture: FIXTURE-040
+
+--- Steps of the test ---
+PASS Neither board has a mistake
+PASS The detour is found, and only this one
+PASS The own board has no new hole
+PASS The files are complete: copper, paste, print, mask, and edge
+
+--- Values ---
+clearance_mm = 0.125
+mistakes = 0
+found = 5
+holes = 309
+own_holes = 294
+
+--- What happened, in seconds since the start of the test ---
+    0.000 s  program: kicad-cli version
+    0.144 s  Board.connect() (0.6 ms)
+    0.145 s  KiCad.connect() (0.5 ms)
+    0.145 s  PCBTools.connect() (0.4 ms)
+    0.147 s  Board.design() -> Design (385.5 ms)
+    0.155 s  program: pcb-python ~/workspace/mcp/pytest/test_tools/board_design.py text ~/workspace/target_reference/ESP32-S3/SCH_ESP32-S3-DevKitC-1_V1.1_20221130.pdf
+    0.546 s  KiCad.set_rules(board.kicad_pcb, 0.125, 0.127, 0.25, 0.2, 9 entries ['starved_thermal', 'isolated_copper', 'via_dangling', ...]) (0.1 ms)
+    0.546 s  KiCad.check_board(board.kicad_pcb) -> 199 entries [Mistake(kind='via_diameter', text='Via diameter (board setup constraints min diameter 0.5000 mm; actual 0.4001 mm)', where='Via [VCC_3V3] on F.Cu - B.Cu'), Mistake(kind='via_diameter', text='Via diameter (board setup constraints min dia
+    0.546 s  program: kicad-cli pcb drc --severity-error --format json -o /tmp/kicad-wx5twyms/tmpit3hpeyj/report.json /tmp/pytest-of-<user>/pytest-88/test_factory0/reference/board.kicad_pcb
+    1.383 s  KiCad.factory_files(board.kicad_pcb) -> tmpq8fyip0m (990.4 ms)
+    1.384 s  program: kicad-cli pcb export gerbers --layers F.Cu,B.Cu,F.Paste,B.Paste,F.SilkS,B.SilkS,F.Mask,B.Mask,Edge.Cuts --use-drill-file-origin --no-protel-ext -o /tmp/kicad-wx5twyms/tmpq8fyip0m/ /tmp/pytest-of-<user>/pytest-88/test_factory0/reference/board.kicad_pcb
+    1.869 s  program: kicad-cli pcb export drill --drill-origin plot --excellon-units mm --excellon-zeros-format decimal -o /tmp/kicad-wx5twyms/tmpq8fyip0m/ /tmp/pytest-of-<user>/pytest-88/test_factory0/reference/board.kicad_pcb
+    2.374 s  KiCad.set_rules(board.kicad_pcb, 0.125, 0.127, 0.25, 0.2, 9 entries ['starved_thermal', 'isolated_copper', 'via_dangling', ...]) (0.1 ms)
+    2.375 s  KiCad.check_board(board.kicad_pcb) -> 199 entries [Mistake(kind='via_diameter', text='Via diameter (board setup constraints min diameter 0.5000 mm; actual 0.4001 mm)', where='Via [VCC_3V3] on F.Cu - B.Cu'), Mistake(kind='via_diameter', text='Via diameter (board setup constraints min dia
+    2.375 s  program: kicad-cli pcb drc --severity-error --format json -o /tmp/kicad-wx5twyms/tmpe7j11pr9/report.json /tmp/pytest-of-<user>/pytest-88/test_factory0/own/board.kicad_pcb
+    3.038 s  KiCad.factory_files(board.kicad_pcb) -> tmp5xh5ugbq (918.2 ms)
+    3.039 s  program: kicad-cli pcb export gerbers --layers F.Cu,B.Cu,F.Paste,B.Paste,F.SilkS,B.SilkS,F.Mask,B.Mask,Edge.Cuts --use-drill-file-origin --no-protel-ext -o /tmp/kicad-wx5twyms/tmp5xh5ugbq/ /tmp/pytest-of-<user>/pytest-88/test_factory0/own/board.kicad_pcb
+    3.505 s  program: kicad-cli pcb export drill --drill-origin plot --excellon-units mm --excellon-zeros-format decimal -o /tmp/kicad-wx5twyms/tmp5xh5ugbq/ /tmp/pytest-of-<user>/pytest-88/test_factory0/own/board.kicad_pcb
+    3.957 s  KiCad.set_rules(board.kicad_pcb, 0.125, 0.127, 0.25, 0.2, 9 entries ['starved_thermal', 'isolated_copper', 'via_dangling', ...]) (0.1 ms)
+    3.957 s  KiCad.check_board(board.kicad_pcb) -> 204 entries [Mistake(kind='via_diameter', text='Via diameter (board setup constraints min diameter 0.5000 mm; actual 0.4001 mm)', where='Via [VCC_3V3] on F.Cu - B.Cu'), Mistake(kind='via_diameter', text='Via diameter (board setup constraints min dia
+    3.958 s  program: kicad-cli pcb drc --severity-error --format json -o /tmp/kicad-wx5twyms/tmpg0wv26e9/report.json /tmp/pytest-of-<user>/pytest-88/test_factory0/detour/board.kicad_pcb
+    4.637 s  step: PASS Neither board has a mistake
+    4.637 s  step: PASS The detour is found, and only this one
+    4.639 s  step: PASS The own board has no new hole
+    4.639 s  step: PASS The files are complete: copper, paste, print, mask, and edge
+    4.639 s  PCBTools.disconnect() (0.1 ms)
+    4.639 s  KiCad.disconnect() (1.3 ms)
+    4.641 s  Board.disconnect() (0.0 ms)

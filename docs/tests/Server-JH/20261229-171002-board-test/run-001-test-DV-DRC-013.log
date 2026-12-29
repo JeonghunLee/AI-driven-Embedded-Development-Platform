@@ -1,0 +1,35 @@
+DV-DRC-013, mock: PASS after 0.357 s, ended 2026-12-29 17:10:04
+What it checks: Take the USB-UART chip and its port out of the ESP32-S3 board: the rest stays as it is, and the list of parts fits
+Tools: KiCad, ngspice
+Fixture: FIXTURE-040
+
+--- Steps of the test ---
+PASS Every part belongs to a block
+PASS All other parts and their connections stay
+PASS The lines to the rest end at the module, a button, or a pin header
+PASS The tracks of the USB port stay
+PASS Layout and list have the same parts
+PASS The USB-UART chip is not bought any more, the module is
+
+--- Values ---
+removed_parts = 21
+own_mounted = 25
+kinds_less = 5
+usb_difference_mm = 0.32
+
+--- What happened, in seconds since the start of the test ---
+    0.000 s  program: kicad-cli version
+    0.135 s  Board.connect() (0.5 ms)
+    0.135 s  KiCad.connect() (0.4 ms)
+    0.136 s  PCBTools.connect() (0.3 ms)
+    0.137 s  Board.design() -> Design (346.3 ms)
+    0.143 s  program: pcb-python ~/workspace/mcp/pytest/test_tools/board_design.py text ~/workspace/target_reference/ESP32-S3/SCH_ESP32-S3-DevKitC-1_V1.1_20221130.pdf
+    0.492 s  step: PASS Every part belongs to a block
+    0.492 s  step: PASS All other parts and their connections stay
+    0.492 s  step: PASS The lines to the rest end at the module, a button, or a pin header
+    0.493 s  step: PASS The tracks of the USB port stay
+    0.493 s  step: PASS Layout and list have the same parts
+    0.493 s  step: PASS The USB-UART chip is not bought any more, the module is
+    0.494 s  PCBTools.disconnect() (0.1 ms)
+    0.494 s  KiCad.disconnect() (0.1 ms)
+    0.494 s  Board.disconnect() (0.0 ms)

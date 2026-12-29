@@ -1,0 +1,38 @@
+DV-ERC-003, mock: PASS after 0.34 s, ended 2026-12-29 17:10:04
+What it checks: Check the circuit around the ESP32-S3 module: reset, supply, start pins, and USB, on the board of Espressif and on the own one
+Tools: KiCad, ngspice
+Fixture: FIXTURE-040
+
+--- Steps of the test ---
+PASS Board of Espressif: all rules are kept
+PASS Own board: all rules are kept
+PASS Without R5, the mistake is found
+PASS Without C6, the mistake is found
+PASS Without D9, the mistake is found
+PASS Without D7, the mistake is found
+PASS Without C15, the mistake is found
+PASS A part at a start pin is found
+
+--- Values ---
+parts = 44
+own_parts = 25
+mistakes_found = 6
+
+--- What happened, in seconds since the start of the test ---
+    0.001 s  program: kicad-cli version
+    0.148 s  Board.connect() (0.7 ms)
+    0.148 s  KiCad.connect() (0.5 ms)
+    0.149 s  PCBTools.connect() (0.3 ms)
+    0.150 s  Board.design() -> Design (330.8 ms)
+    0.157 s  program: pcb-python ~/workspace/mcp/pytest/test_tools/board_design.py text ~/workspace/target_reference/ESP32-S3/SCH_ESP32-S3-DevKitC-1_V1.1_20221130.pdf
+    0.488 s  step: PASS Board of Espressif: all rules are kept
+    0.489 s  step: PASS Own board: all rules are kept
+    0.489 s  step: PASS Without R5, the mistake is found
+    0.489 s  step: PASS Without C6, the mistake is found
+    0.489 s  step: PASS Without D9, the mistake is found
+    0.489 s  step: PASS Without D7, the mistake is found
+    0.489 s  step: PASS Without C15, the mistake is found
+    0.490 s  step: PASS A part at a start pin is found
+    0.490 s  PCBTools.disconnect() (0.1 ms)
+    0.490 s  KiCad.disconnect() (0.1 ms)
+    0.491 s  Board.disconnect() (0.1 ms)

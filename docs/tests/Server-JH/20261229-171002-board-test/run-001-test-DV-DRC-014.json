@@ -1,0 +1,44 @@
+{
+  "run_id": "20261229-171002-board-test",
+  "server": "Server-JH",
+  "test_id": "DV-DRC-014",
+  "status": "PASS",
+  "mode": "mock",
+  "seconds": 4.492,
+  "category": "functional",
+  "fixture_id": "FIXTURE-040",
+  "ended": "2026-12-29T17:10:09+09:00",
+  "interfaces": [],
+  "equipments": [],
+  "tools": [
+    "KiCad",
+    "ngspice"
+  ],
+  "metrics": {
+    "clearance_mm": 0.125,
+    "mistakes": 0,
+    "found": 5,
+    "holes": 309,
+    "own_holes": 294
+  },
+  "statistics": {},
+  "sub_tests": [
+    {
+      "name": "Neither board has a mistake",
+      "status": "PASS"
+    },
+    {
+      "name": "The detour is found, and only this one",
+      "status": "PASS"
+    },
+    {
+      "name": "The own board has no new hole",
+      "status": "PASS"
+    },
+    {
+      "name": "The files are complete: copper, paste, print, mask, and edge",
+      "status": "PASS"
+    }
+  ],
+  "log": "run-001-test-DV-DRC-014.log"
+}
