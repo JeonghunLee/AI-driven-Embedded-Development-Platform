@@ -1,0 +1,21 @@
+CT-UART-003, mock: PASS after 0 s, ended 2026-12-30 03:03:30
+What it checks: The target board sends its tick once a second, and none is missing
+Board: NoBoard
+Interfaces: USB-UART
+
+--- Steps of the test ---
+PASS Every tick arrives
+PASS No tick is missing
+PASS One second between two ticks
+
+--- Values ---
+period_ms = 1000.0
+jitter_ms = 0.0
+
+--- What happened, in seconds since the start of the test ---
+    0.001 s  MockBoardUART.connect() (0.0 ms)
+    0.001 s  MockBoardUART.ticks(6) -> [[1, 1], [2, 2], [3, 3], [4, 4], [5, 5], [6, 6]] (0.1 ms)
+    0.001 s  step: PASS Every tick arrives
+    0.001 s  step: PASS No tick is missing
+    0.001 s  step: PASS One second between two ticks
+    0.002 s  MockBoardUART.disconnect() (0.0 ms)
