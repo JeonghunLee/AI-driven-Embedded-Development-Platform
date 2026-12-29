@@ -23,6 +23,9 @@ flowchart LR
     MAIN["MAIN MCP <br/> status, channels, <br/> and phases <br/> for everybody"]
     AG["AI Agent"]
     CMD["lnxdev-cli docker"]
+    HUB[("DOCKER HUB <br/> images, versions")]
+    HUB ==>|"docker pull, by itself <br/> no token"| ENGINE
+    ENGINE ==>|"docker push, to register <br/> DOCKER TOKEN"| HUB
     S1 & S2 -->|"do they fit?"| DM
     ENGINE -->|"every 5 seconds"| DM
     DM ==>|"report, and options <br/> when Docker stops"| MAIN
@@ -33,7 +36,7 @@ flowchart LR
     classDef native fill:#0c859933,stroke:#0c8599,stroke-width:2px
     classDef set fill:#2f9e4433,stroke:#2f9e44,stroke-width:2px
     class AG,CMD entry
-    class DM,MAIN focus
+    class DM,MAIN,HUB focus
     class ENGINE native
     class S1,S2 set
     style SET fill:#2f9e4411,stroke:#2f9e44,stroke-dasharray:5 5
@@ -44,6 +47,7 @@ flowchart LR
     |---|---|
     | **1. Docker** | The default: as long as Docker runs, a project is built in the image that names it |
     | **2. Installed tools** | An option, only when Docker does not run, or when you choose it |
+    | **Docker Hub** | Keeps the images, so nobody makes one twice. The server gets one by itself; to **register** your own, you need the [Docker Token](../github-docker-setup.md#docker-token) |
     | **Report** | The Main MCP always knows whether Docker runs and which `RUN_ID` builds in it, so an agent sees the real cause of a failed build |
 
 ## What It Does
@@ -88,6 +92,23 @@ An AI agent uses the two tools. For you, there is `lnxdev-cli docker`:
 
 !!! warning "Not while somebody builds it"
     `use` is refused while a run uses the project, and names its `RUN_ID`.
+
+## Docker Hub
+
+<br/>
+
+**Docker Hub keeps the images.** A new server gets them in minutes instead of making them again:
+
+| | Command | Who | Token |
+|---|---|---|---|
+| **Get an image** | `docker pull` | The server, **by itself** before the first build | None: the images are public |
+| **Log in**, once | `docker login -u <account>` | You, on the server | The [Docker Token](../github-docker-setup.md#docker-token) as password |
+| **Register an image** | `docker push <account>/<name>-build:<version>` | You, after a new version of a Dockerfile | Uses this login |
+
+The steps are in [Docker Images](../github-docker-setup.md#docker-images).
+
+!!! warning "Registering is never automatic"
+    A pushed image is **public**. So the Docker MCP and the AI agents push nothing by themselves.
 
 ## When Docker Stops
 

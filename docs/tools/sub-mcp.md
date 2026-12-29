@@ -862,6 +862,8 @@ flowchart LR
     D0 --> N0 & N1
     D1 & D2 --> N1
     N0 & N1 --> O
+    HUB[("DOCKER HUB")]
+    N1 <==>|"pull: by itself <br/> push: DOCKER TOKEN"| HUB
 
     classDef entry fill:#1c7ed633,stroke:#1c7ed6,stroke-width:2px
     classDef out fill:#2f9e4433,stroke:#2f9e44,stroke-width:2px
@@ -872,10 +874,12 @@ flowchart LR
     class M focus
     class D0,D1,D2 mcp
     class N0,N1 native
-    class O out
+    class O,HUB out
     style Do fill:#f08c0011,stroke:#f08c00,stroke-dasharray:5 5
     style With fill:#0c859911,stroke:#0c8599,stroke-dasharray:5 5
 ```
+
+The images are on **Docker Hub**: getting one needs no token, registering your own does, see [Docker Hub](docker-mcp.md#docker-hub).
 
 **Its five tasks:**
 
