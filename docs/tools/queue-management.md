@@ -192,7 +192,7 @@ Queue, the next job first:
 ```
 
 !!! note "No guess"
-    A job with fewer than 5 passed runs has no [time estimate](#time-estimates). Then its start time, or that of the jobs behind it, is `null`, and the terminal says `not known`. When the job before takes longer than usual, the prediction is `0` seconds, and the text says `at any moment`. A waiting job that will repeat its run counts as one run, because the queue does not know how often.
+    A job with fewer than 5 passed runs has no [time estimate](#time-estimates): its `usual_seconds` is `null`. Its own start can still be known, but not that of the jobs behind it: theirs is `null`, and the terminal says `not known`. When the job before takes longer than usual, the prediction is `0` seconds, and the text says `at any moment`. A waiting job that will repeat its run counts as one run, because the queue does not know how often.
 
 ### No Deadlock
 

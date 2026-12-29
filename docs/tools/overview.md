@@ -190,16 +190,16 @@ An AI agent sees all options with their limits by itself. These are the ones tha
     | Tool | Option | Default | Meaning |
     |---|---|---|---|
     | **All that start work or return its result** | `wait_seconds` | `0` | Waits up to 50 seconds for the result. With `0`, the answer comes at once, and you ask later with the `RUN_ID` |
-    | `capture_waveform` | `channels` | `[1]` | Channels of the oscilloscope |
+    | `capture_waveform` | `channels` | `[1]` | Channels of the oscilloscope, up to 4 |
     | | `sample_rate`, `samples` | `1000000`, `8000` | Samples in a second, and how many: 16 to 65536, together at most 15 seconds |
     | | `range_volts` | `50` | `50`: -25 V to +25 V. `5`: about -2.5 V to +2.5 V, more exact |
-    | | `trigger_level` | None | Starts at an edge at this voltage |
+    | | `trigger_level` | None | Starts at an edge at this voltage, -25 to 25 |
     | | `trigger_edge` | `"rising"` | Or `"falling"` |
     | | `trigger_channel` | The first of `channels` | Where it looks for the edge |
     | | `trigger_timeout_seconds` | `5` | How long it waits for the edge, up to 30 |
     | `get_waveform` | `start_ns`, `end_ns` | `0`, the end | Only this part of the time |
     | | `signals` | The first 16 | Up to 32 names |
-    | | `limit` | `200` | Most changes for each signal |
+    | | `limit` | `200` | Most changes for each signal, up to 2000 |
     | `get_cpu_profile` | `pid` | Needed | The process |
     | | `seconds` | `5` | How long, up to 30 |
     | `collect_logs` | `uart_device` | None | Reads the UART of this board. Without it, `files` is needed |

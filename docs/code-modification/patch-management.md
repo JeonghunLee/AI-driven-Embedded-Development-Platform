@@ -128,7 +128,7 @@ The agent names the recipe, `apply_patch(patch_id="PT-UART-001", recipe="meta-ap
 Without your approval, no patch gets into the source, unless you have chosen `auto`:
 
 ```bash
-lnxdev-cli patch list                           # which patches wait for me?
+lnxdev-cli patch list                           # which patches wait for me? --all: also verified and rejected ones
 lnxdev-cli patch show PT-UART-001               # bug, analysis, and change
 lnxdev-cli patch approve PT-UART-001            # shows it again, and asks: type yes
 lnxdev-cli patch reject PT-UART-001 "Too slow"  # with the reason, for the next patch
