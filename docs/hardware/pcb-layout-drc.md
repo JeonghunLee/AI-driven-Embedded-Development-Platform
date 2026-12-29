@@ -385,7 +385,7 @@ lnxdev-cli pcb-order state W0002AS1
 | Step | What it does | What leaves the server |
 |---|---|---|
 | `look` | Reads size, layers, and the smallest hole from the files | **Nothing** |
-| `price` | Asks for the price of each production time, and of the shipping | Size, options, city, and postal code; **not the design** |
+| `price` | Asks for the price of each production time, and of the shipping | Size, options, country, city, postal code, and the carrier; **not the design** |
 | `cart` | Puts the board into the shopping cart | **The design.** Only with `--approved`, after a person has allowed it |
 | `state` | Shows which steps of the production are finished | The order number |
 | Pay | **Not possible with this command** | You do it on the website |
@@ -396,8 +396,8 @@ Give `cart` the same options for the board as `price`:
 | Option | Default | Values |
 |---|---|---|
 | `--size` | Read from the files | `WIDTHxLENGTH` in mm, only for a board with a round outline |
-| `--quantity` | `5` | 5, 10, 15, up to 1000 |
-| `--thickness` | `1.6` | 0.4 to 2.0 mm |
+| `--quantity` | `5` | 5, 10, 15, 20, 25, 30, 40, 50, 75, 100, 125, 150, 200, then in steps of 50 to 500, and of 100 to 1000 |
+| `--thickness` | `1.6` | 0.4, 0.6, 0.8, 1.0, 1.2, 1.6, or 2.0 mm |
 | `--track` | `6` | Smallest track and distance: 3, 4, 5, 6, or 8 mil; 6 mil are 0.15 mm |
 | `--color` | `Green` | Red, Yellow, Blue, White, Black, Purple, Matt black, Matt green |
 | `--finish` | `HASL lead free` | Surface of the pads: HASL with lead, Immersion gold, OSP |

@@ -380,6 +380,7 @@ def test_uart_timing(fixture_001, ct_result): ...
 | `measured` | If it has values | What each value means |
 | `sources` | If it uses a design or data of others | Links to the original pages, as in `DV-SIM-010`. They are in the result page and in the answer to an issue |
 | `wiring` | If it needs wires | Which ones; a group leaves it out in `hil` |
+| `needs` | If it needs `limits` of the board | Their names, such as `"DIO*"`; a group leaves it out in `hil` if the board has none of them |
 
 ### A Test Without a Fixture
 
@@ -414,9 +415,10 @@ The name of the argument gives you the part, already connected. These are ready 
 | `equipment="FT2232H"` | `ftdi` | **Yes** |
 | `equipment="Saleae"` | `saleae` | **Yes** |
 | `equipment="Thermal Camera"` | `camera` | Not yet |
+| `interface="SPI"`, `"I2C"`, `"MDIO"`, `"GPIO"`, or `"FIFO"` | `spi`, `i2c`, `mdio`, `gpio`, `fifo` | **Yes**, with an FTDI channel for it |
 | `interface="Network"` | `network` | Not yet |
 | `profiler="iperf3"` | `iperf` | Not yet |
-| `profiler="systemd-analyze"` | - | Not yet |
+| `profiler="systemd-analyze"`, `"cyclictest"`, or `"fio"` | - | Not yet |
 
 Everything else is the same: CT_ID, `mock` and `hil`, results, repeating, and issues.
 
