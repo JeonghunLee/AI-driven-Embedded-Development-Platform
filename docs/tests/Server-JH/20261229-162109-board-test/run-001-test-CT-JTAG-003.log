@@ -1,0 +1,96 @@
+CT-JTAG-003, hil: PASS after 1.908 s, ended 2026-12-29 16:21:17
+What it checks: Restart the target board and stop it at its first instruction, 5 times
+Board: chosen by its instrument
+Interfaces: USB-JTAG
+
+--- Steps of the test ---
+PASS Every start is at the first instruction
+PASS The board runs again
+
+--- Values ---
+resets = 5
+wrong_start = 0
+
+--- What happened, in seconds since the start of the test ---
+    0.001 s  Listener.connect() (13.5 ms)
+    0.014 s  HILProcessor.connect() (36.4 ms)
+    0.022 s  program: openocd-esp32 --search ~/workspace/mcp/configs --command telnet_port disabled --command gdb_port disabled --command tcl_port pipe --command log_output {/tmp/openocd-o19z6i5d/log} --file ~/workspace/mcp/configs/BD-ESP32.cfg
+    0.051 s  HILProcessor.reset_and_halt() (380.2 ms)
+    0.431 s  OpenOCD > reset halt < JTAG tap: esp32.tap0 tap/device found: 0x120034e5 (mfg: 0x272 (Tensilica), part: 0x2003, ver: 0x1) JTAG tap: esp32.tap1 tap/device found: 0x120034e5 (mfg: 0x272 (Tensilica), part: 0x2003, ver: 0x1) [esp32.cpu0] requesting target halt and executing a soft reset [es
+    0.431 s  HILProcessor.program_counter() -> 1073742848 (0.4 ms)
+    0.432 s  OpenOCD > reg pc < pc (/32): 0x40000400
+    0.432 s  HILProcessor.resume() (11.6 ms)
+    0.443 s  OpenOCD > resume < done
+    0.443 s  HILProcessor.reset_and_halt() (354.3 ms)
+    0.798 s  OpenOCD > reset halt < JTAG tap: esp32.tap0 tap/device found: 0x120034e5 (mfg: 0x272 (Tensilica), part: 0x2003, ver: 0x1) JTAG tap: esp32.tap1 tap/device found: 0x120034e5 (mfg: 0x272 (Tensilica), part: 0x2003, ver: 0x1) [esp32.cpu0] requesting target halt and executing a soft reset [es
+    0.798 s  HILProcessor.program_counter() -> 1073742848 (0.3 ms)
+    0.798 s  OpenOCD > reg pc < pc (/32): 0x40000400
+    0.798 s  HILProcessor.resume() (9.8 ms)
+    0.808 s  OpenOCD > resume < done
+    0.808 s  HILProcessor.reset_and_halt() (354.8 ms)
+    1.163 s  OpenOCD > reset halt < JTAG tap: esp32.tap0 tap/device found: 0x120034e5 (mfg: 0x272 (Tensilica), part: 0x2003, ver: 0x1) JTAG tap: esp32.tap1 tap/device found: 0x120034e5 (mfg: 0x272 (Tensilica), part: 0x2003, ver: 0x1) [esp32.cpu0] requesting target halt and executing a soft reset [es
+    1.163 s  HILProcessor.program_counter() -> 1073742848 (0.4 ms)
+    1.163 s  OpenOCD > reg pc < pc (/32): 0x40000400
+    1.163 s  HILProcessor.resume() (10.7 ms)
+    1.174 s  OpenOCD > resume < done
+    1.174 s  HILProcessor.reset_and_halt() (353.7 ms)
+    1.527 s  OpenOCD > reset halt < JTAG tap: esp32.tap0 tap/device found: 0x120034e5 (mfg: 0x272 (Tensilica), part: 0x2003, ver: 0x1) JTAG tap: esp32.tap1 tap/device found: 0x120034e5 (mfg: 0x272 (Tensilica), part: 0x2003, ver: 0x1) [esp32.cpu0] requesting target halt and executing a soft reset [es
+    1.527 s  HILProcessor.program_counter() -> 1073742848 (1.9 ms)
+    1.529 s  OpenOCD > reg pc < pc (/32): 0x40000400
+    1.529 s  HILProcessor.resume() (10.0 ms)
+    1.539 s  OpenOCD > resume < done
+    1.539 s  HILProcessor.reset_and_halt() (355.9 ms)
+    1.895 s  OpenOCD > reset halt < JTAG tap: esp32.tap0 tap/device found: 0x120034e5 (mfg: 0x272 (Tensilica), part: 0x2003, ver: 0x1) JTAG tap: esp32.tap1 tap/device found: 0x120034e5 (mfg: 0x272 (Tensilica), part: 0x2003, ver: 0x1) [esp32.cpu0] requesting target halt and executing a soft reset [es
+    1.895 s  HILProcessor.program_counter() -> 1073742848 (0.4 ms)
+    1.896 s  OpenOCD > reg pc < pc (/32): 0x40000400
+    1.896 s  HILProcessor.resume() (9.5 ms)
+    1.905 s  OpenOCD > resume < done
+    1.905 s  step: PASS Every start is at the first instruction
+    1.905 s  HILProcessor.state() -> 'running' (53.9 ms)
+    1.959 s  OpenOCD > poll < [esp32.cpu0] Target halted, PC=0x4000921F, debug_reason=00000000 [esp32.cpu0] Reset cause (3) - (Software core reset) background polling: on TAP: esp32.tap0 (enabled)
+    1.959 s  OpenOCD > [target current] curstate < running
+    1.959 s  step: PASS The board runs again
+    1.960 s  HILProcessor.disconnect() (10.8 ms)
+    1.963 s  OpenOCD > poll < background polling: on TAP: esp32.tap0 (enabled)
+    1.963 s  OpenOCD > [target current] curstate < running
+    1.971 s  Listener.disconnect() (3.9 ms)
+
+--- Serial log: TX was sent to the board, RX came from it ---
+    0.451 s  RX  ets Jun  8 2016 00:22:57
+    0.451 s  RX
+    0.451 s  RX  rst:0x3 (SW_RESET),boot:0x13 (SPI_FAST_FLASH_BOOT)
+    0.461 s  RX  configsip: 0, SPIWP:0xee
+    0.461 s  RX  clk_drv:0x00,q_drv:0x00,d_drv:0x00,cs0_drv:0x00,hd_drv:0x00,wp_drv:0x00
+    0.461 s  RX  mode:DIO, clock div:2
+    0.471 s  RX  load:0x3fff0040,len:6100
+    0.816 s  RX  ets Jun  8 2016 00:22:57
+    0.816 s  RX
+    0.816 s  RX  rst:0x3 (SW_RESET),boot:0x13 (SPI_FAST_FLASH_BOOT)
+    0.826 s  RX  configsip: 0, SPIWP:0xee
+    0.826 s  RX  clk_drv:0x00,q_drv:0x00,d_drv:0x00,cs0_drv:0x00,hd_drv:0x00,wp_drv:0x00
+    0.826 s  RX  mode:DIO, clock div:2
+    0.836 s  RX  load:0x3fff0040,len
+    1.182 s  RX  ets Jun  8 2016 00:22:57
+    1.182 s  RX
+    1.182 s  RX  rst:0x3 (SW_RESET),boot:0x13 (SPI_FAST_FLASH_BOOT)
+    1.182 s  RX  configsip: 0, SPIWP:0xee
+    1.192 s  RX  clk_drv:0x00,q_drv:0x00,d_drv:0x00,cs0_drv:0x00,hd_drv:0x00,wp_drv:0x00
+    1.192 s  RX  mode:DIO, clock div:2
+    1.192 s  RX  load:0x3fff0040,len:6100
+    1.546 s  RX  ets Jun  8 2016 00:22:57
+    1.546 s  RX
+    1.546 s  RX  rst:0x3 (SW_RESET),boot:0x13 (SPI_FAST_FLASH_BOOT)
+    1.546 s  RX  configsip: 0, SPIWP:0xee
+    1.557 s  RX  clk_drv:0x00,q_drv:0x00,d_drv:0x00,cs0_drv:0x00,hd_drv:0x00,wp_drv:0x00
+    1.557 s  RX  mode:DIO, clock div:2
+    1.567 s  RX  load:0x3fff0040,len:6
+    1.912 s  RX  ets Jun  8 2016 00:22:57
+    1.912 s  RX
+    1.912 s  RX  rst:0x3 (SW_RESET),boot:0x13 (SPI_FAST_FLASH_BOOT)
+    1.922 s  RX  configsip: 0, SPIWP:0xee
+    1.922 s  RX  clk_drv:0x00,q_drv:0x00,d_drv:0x00,cs0_drv:0x00,hd_drv:0x00,wp_drv:0x00
+    1.962 s  RX  mode:DIO, clock div:2
+    1.962 s  RX  load:0x3fff0040,len:6100
+    1.972 s  RX  load:0x40078000,len:15764
+    1.972 s  RX  load:0x40080400,len:3944
+    1.972 s  RX  entry 0x4008063c

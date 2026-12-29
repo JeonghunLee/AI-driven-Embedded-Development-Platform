@@ -27,6 +27,7 @@ The versions before. Only the files of `mcp/configs` are kept, because the pipel
 
 | Job | Server | CT_ID or DV_ID | Test Pipeline | Board | Result | Failed runs |
 |---|---|---|---|---|---|---|
+| [20261229-162109-board-test](docs/tests/Server-JH/20261229-162109-board-test.md) | Server-JH | CT-JTAG-* | - | HIL ft2232 | **passed** | 0 of 1 |
 | [20261229-161911-CI-ESP32-001-CD-ESP32-001](docs/tests/Server-JH/20261229-161911-CI-ESP32-001-CD-ESP32-001.md) | Server-JH | - | CI-ESP32-001-CD-ESP32-001 | HIL BD-ESP32 | **passed** | 0 of 1 |
 | [20261229-161739-CI-HELLO-001-CD-HELLO-001](docs/tests/Server-JH/20261229-161739-CI-HELLO-001-CD-HELLO-001.md) | Server-JH | - | CI-HELLO-001-CD-HELLO-001 | MOCK BD-Sim-1 | **passed** | 0 of 1 |
 | [20261229-161554-PL-hello](docs/tests/Server-JH/20261229-161554-PL-hello.md) | Server-JH | - | PL-hello | MOCK BD-Sim-1 | **passed** | 0 of 1 |
@@ -126,6 +127,5 @@ The versions before. Only the files of `mcp/configs` are kept, because the pipel
 | [20261228-072626-PL-ESP32-Profile](docs/tests/Server-JH/20261228-072626-PL-ESP32-Profile.md) | Server-JH | - | PL-ESP32-Profile | HIL BD-ESP32 | **passed** | 0 of 3 |
 | [20261228-072537-PL-ESP32-Crash](docs/tests/Server-JH/20261228-072537-PL-ESP32-Crash.md) | Server-JH | - | PL-ESP32-Crash | HIL BD-ESP32 | **passed** | 0 of 3 |
 | [20261228-072448-PL-ESP32-Crash](docs/tests/Server-JH/20261228-072448-PL-ESP32-Crash.md) | Server-JH | - | PL-ESP32-Crash | HIL BD-ESP32 | **passed** | 0 of 3 |
-| [20261228-072403-PL-ESP32-Check](docs/tests/Server-JH/20261228-072403-PL-ESP32-Check.md) | Server-JH | - | PL-ESP32-Check | HIL BD-ESP32 | **passed** | 0 of 3 |
 
-The latest 100 of 454 reports. All are in `docs/tests`.
+The latest 100 of 455 reports. All are in `docs/tests`.
