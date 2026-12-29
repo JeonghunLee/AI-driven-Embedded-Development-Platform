@@ -1,0 +1,33 @@
+CT-TOOL-003, hil: PASS after 2.104 s, ended 2026-12-30 07:36:47
+What it checks: A C program talks to the UART under memcheck: no memory error, and a leak made on purpose is found
+Board: BD-ESP32-S3
+Interfaces: USB-UART
+Tools: memcheck
+Fixture: FIXTURE-021
+
+--- Steps of the test ---
+PASS The program is right, and every message comes back
+PASS The tool finds the mistake: leak
+
+--- Values ---
+errors_without_mistake = 0.0
+errors_with_mistake = 1.0
+found = 1,000 bytes in 1 blocks are definitely lost in loss record 1 of 1
+
+--- What memcheck has found ---
+ERROR SUMMARY: 0 errors from 0 contexts (suppressed: 0 from 0)
+
+--- What memcheck, with the mistake leak made on purpose, has found ---
+1,000 bytes in 1 blocks are definitely lost in loss record 1 of 1
+ERROR SUMMARY: 1 errors from 1 contexts (suppressed: 0 from 0)
+
+--- What happened, in seconds since the start of the test ---
+    0.000 s  BoardClient.connect() (91.9 ms)
+    0.003 s  program: gcc -g -O1 -Wall -Werror -no-pie -fcf-protection=none -Wl,-z,lazy -pthread -o /tmp/client-ys1tbe81/board_client ~/workspace/mcp/pytest/test_tools/program/board_client.c
+    0.093 s  BoardClient.run('memcheck') -> ToolRun(code=0, lines=['ERROR SUMMARY: 0 errors from 0 contexts (suppressed: 0 from 0)'], output='0 of 20 messages were wrong\n') (1059.2 ms)
+    0.093 s  program: valgrind --tool=memcheck --trace-children=yes --error-exitcode=99 --log-file=/tmp/client-ys1tbe81/good.memcheck --leak-check=full --errors-for-leak-kinds=definite /tmp/client-ys1tbe81/board_client /dev/serial/by-id/<adapter> 20
+    1.152 s  BoardClient.run('memcheck', 'leak') -> ToolRun(code=99, lines=['1,000 bytes in 1 blocks are definitely lost in loss record 1 of 1', 'ERROR SUMMARY: 1 errors from 1 contexts (suppressed: 0 from 0)'], output='0 of 20 messages were wrong\n') (1044.7 ms)
+    1.152 s  program: valgrind --tool=memcheck --trace-children=yes --error-exitcode=99 --log-file=/tmp/client-ys1tbe81/leak.memcheck --leak-check=full --errors-for-leak-kinds=definite /tmp/client-ys1tbe81/board_client /dev/serial/by-id/<adapter> 20 lea...
+    2.197 s  step: PASS The program is right, and every message comes back
+    2.197 s  step: PASS The tool finds the mistake: leak
+    2.197 s  BoardClient.disconnect() (0.2 ms)
