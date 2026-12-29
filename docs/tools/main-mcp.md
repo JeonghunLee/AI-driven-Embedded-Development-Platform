@@ -150,7 +150,7 @@ PL-ESP32-Full cannot start. IF-TA-UART-ESP32, IF-TA-JTAG-ESP32 missing: /dev/tty
 
 | Tool | Purpose |
 |---|---|
-| **`get_mcp_status`** | Which Sub MCPs are free, used by a pipeline, or have an error, and who waits for them |
+| **`get_mcp_status`** | Status of each Sub MCP (`idle`, `used`, `busy`, `error`), the phase of its channels, who uses it, and who waits |
 | **`get_job_status`** | What runs now: the current step, how long already, and how long it still takes |
 | **`get_job_results`** | The latest results of all pipelines, no matter who started them |
 | **`get_job_log`** | The complete stored logs of one job, see [Read a Stored Log](#read-a-stored-log) |

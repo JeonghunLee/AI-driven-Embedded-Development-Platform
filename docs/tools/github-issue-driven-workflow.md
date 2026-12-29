@@ -433,4 +433,4 @@ Do it once, step by step, in [GitHub and Docker Setup](../github-docker-setup.md
     All posts: [Linux-cron](https://ahyuo79.blogspot.com/search/label/Linux-cron) · [DevOps-CI/CD](https://ahyuo79.blogspot.com/search/label/DevOps-CI%2FCD)
 
 !!! success "Next"
-    Look into a failure with [Crash Analysis](../development/serial-gdb-crash.md#crash-analysis) or [Serial and GDB](../development/serial-gdb-crash.md).
+    Look into a failure with [Serial, GDB, and Crash Analysis](../development/serial-gdb-crash.md).

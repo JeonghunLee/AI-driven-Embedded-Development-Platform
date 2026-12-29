@@ -380,7 +380,7 @@ flowchart LR
 
 | | Tools |
 |---|---|
-| **Today** | `flash_firmware`, `reset_target`, `read_uart_log`, `write_uart`, see [Virtual Board](virtual-board.md) and [Serial and GDB](../development/serial-gdb-crash.md) |
+| **Today** | `flash_firmware`, `reset_target`, `read_uart_log`, `write_uart`, see [Virtual Board](virtual-board.md) and [Serial, GDB, and Crash Analysis](../development/serial-gdb-crash.md) |
 | **Tests** | `get_test_list`, `run_test`, `get_test_result`, `stop_test`, see [Run a Test](../pytest-framework.md#run-a-test) |
 
 #### Mock and HIL
@@ -433,7 +433,7 @@ flowchart LR
 
 | | Tools |
 |---|---|
-| **Today** | `run_gdb`, `read_register`, `get_crash_dump`, see [Crash Analysis](../development/serial-gdb-crash.md#crash-analysis) and [Serial and GDB](../development/serial-gdb-crash.md) |
+| **Today** | `run_gdb`, `read_register`, `get_crash_dump`, see [Serial, GDB, and Crash Analysis](../development/serial-gdb-crash.md) |
 | Not tried yet | The crash dump of a real Cortex-M |
 
 ### Profiling MCP

@@ -129,4 +129,4 @@ flowchart LR
     QEMU calculates every ARM instruction on this computer. So the speed of the network and of programs says nothing about your board.
 
 !!! success "Next"
-    Debug with [Serial and GDB](../development/serial-gdb-crash.md), or find out why firmware fails with [Crash Analysis](../development/serial-gdb-crash.md#crash-analysis).
+    Debug, or find out why firmware fails, with [Serial, GDB, and Crash Analysis](../development/serial-gdb-crash.md).

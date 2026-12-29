@@ -236,7 +236,7 @@ Copy an entry in `~/workspace/.vscode/launch.json`, and change the project and t
     With the debug engine of the extension C/C++ on the server, started by a program instead of the window: `BD-Sim-1` and the **real** `BD-ESP32` stopped twice at a breakpoint, `lnxdev-cli status` showed the board as in use, and after the end it was free and the firmware went on. `BD-Sim-ESP32` stopped twice in `tick`, with the values above. ++shift+f5++ while the firmware runs, and ++f5++ at once, worked three times one after another with `BD-Sim-ESP32`. ++f6++ was not tried.
 
 !!! success "Next"
-    Let the AI agent look for the cause: [Serial and GDB](development/serial-gdb-crash.md), and [Crash Analysis](development/serial-gdb-crash.md#crash-analysis).
+    Let the AI agent look for the cause: [Serial, GDB, and Crash Analysis](development/serial-gdb-crash.md).
 
 !!! info "Blog, in Korean: Debug with VS Code"
     | Post | Topic |

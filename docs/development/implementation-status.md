@@ -40,6 +40,8 @@
 |---|---|---|
 | **`CI_ID`** with its environment, **`CD_ID`** with its flash settings | Works | **Real** ESP32 |
 | [Build in Docker](../toolchains.md#build-in-docker), and [images on Docker Hub](../github-docker-setup.md#docker-images) | Works | `CI-HELLO-001`, `PL-Sim-ESP32-Full`, and `PL-ESP32-Full` with the **real** ESP32, and `PL-ESP32-S3` with the **real** ESP32-S3 |
+| **[Status, channel, and phase](../tools/sub-mcp.md#status-channel-and-phase)** of all Sub MCPs, known by the Main MCP | Works | **Real** USB: 2 UARTs, 1 JTAG, an Analog Discovery 2; a detached one was shown as `missing`, and came back |
+| **[Errors before the start](../tools/main-mcp.md#errors-before-the-start)** of a pipeline, CI, CD, or test | Works | Unit tests |
 | [Docker MCP](../tools/docker-mcp.md) | Works | With a real build: containers counted, image exchanged and put back, and Docker stopped in the middle of a build: the failure names Docker, and the status its options |
 | [Host tools in Docker](../toolchains.md#host-tools-in-docker) | Works | KiCad, ngspice, and Gerbv, with the same versions as on the server |
 | [Different tests at the same time](../tools/device-locks.md), and the place of each device on the USB | Works | Unit tests with two agents and four tests |

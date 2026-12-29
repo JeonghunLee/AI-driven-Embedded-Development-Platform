@@ -372,7 +372,7 @@ These tests need the [test firmware](../tools/esp32.md) of the pipeline `PL-ESP3
 What the server can check today is only the design of the connection: `DV-DRC-008` measures the [HDMI tracks of a circuit board](../hardware/pcb-layout-drc.md).
 
 !!! info "A real target board today"
-    Use the steps of a [pipeline](../tools/pipeline-runner.md) for it: `--expect` and `--send` for the UART, `--ssh` for the network, and `--gdb` for JTAG. Look at a board yourself with [Serial and GDB](../development/serial-gdb-crash.md).
+    Use the steps of a [pipeline](../tools/pipeline-runner.md) for it: `--expect` and `--send` for the UART, `--ssh` for the network, and `--gdb` for JTAG. Look at a board yourself with [Serial, GDB, and Crash Analysis](../development/serial-gdb-crash.md).
 
 ## Tests
 

@@ -4,7 +4,7 @@
 
 !!! abstract "Firmware Analysis"
     Find the cause of a problem in the firmware of a board **without Linux**, such as an ESP32 or a Cortex-M.
-    [Linux Analysis](../linux-analysis.md) · [Serial and GDB](../development/serial-gdb-crash.md) · [Crash Analysis](../development/serial-gdb-crash.md#crash-analysis)
+    [Linux Analysis](../linux-analysis.md) · [Serial, GDB, and Crash Analysis](../development/serial-gdb-crash.md)
 
 ```mermaid
 flowchart LR

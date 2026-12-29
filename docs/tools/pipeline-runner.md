@@ -811,4 +811,4 @@ With `-c`, a run after the first one skips build, deploy, and flash:
     On real hardware, agents must ask for approval before `run_pipeline`. Do not use `lnxdev-cli use` for the same device inside a step: it would wait for the lock of the run.
 
 !!! success "Next"
-    Repeat a pipeline from a GitHub issue with [GitHub Issue-driven Workflow](github-issue-driven-workflow.md). Explain a crash with [Crash Analysis](../development/serial-gdb-crash.md#crash-analysis), or look closer with [Serial and GDB](../development/serial-gdb-crash.md) and [Profilers](../test-framework/profilers.md).
+    Repeat a pipeline from a GitHub issue with [GitHub Issue-driven Workflow](github-issue-driven-workflow.md). Explain a crash with [Crash Analysis](../development/serial-gdb-crash.md#crash-analysis), or look closer with [Serial, GDB, and Crash Analysis](../development/serial-gdb-crash.md) and [Profilers](../test-framework/profilers.md).

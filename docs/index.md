@@ -177,7 +177,7 @@ A self-hosted runner of GitHub Actions runs fixed steps on a computer with board
 | See which tool takes which ID | [IDs in the MCP](tools/ids-in-the-mcp.md) |
 | Share boards between agents | [Device Locks](tools/device-locks.md) |
 | Run firmware without hardware | [Virtual Board](tools/virtual-board.md) |
-| Use a serial port or GDB | [Serial and GDB](development/serial-gdb-crash.md) |
+| Use a serial port or GDB | [Serial, GDB, and Crash Analysis](development/serial-gdb-crash.md) |
 | Stop a board at a line of its source, yourself | [VS Code Debugging](vs-code-debugging.md) |
 | **Test a board, and find out why a test fails** | [Test Automation](test-automation.md) |
 | Find out why firmware crashed | [Crash Analysis](development/serial-gdb-crash.md#crash-analysis) |
