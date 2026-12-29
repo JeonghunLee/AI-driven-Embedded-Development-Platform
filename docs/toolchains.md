@@ -148,7 +148,7 @@ flowchart LR
 | Question | Answer |
 |---|---|
 | When is it used? | When the project has a `Dockerfile` here. Without it, the build is as today, with `target_tools/<PROJECT>.toml` |
-| Where does the image come from? | From [Docker Hub](https://hub.docker.com/), as `<account>/lnxdev-<PROJECT>:<version>`. If it is not there yet, the server makes it from the `Dockerfile` |
+| Where does the image come from? | From [Docker Hub](https://hub.docker.com/), as `jeonghunlee/lnxdev-<PROJECT>:<version>`. If it is not there yet, the server makes it from the `Dockerfile`, and registers it there under this name |
 | What does the container see? | Only the folder of the project. Boards and instruments stay with the server, because a USB device gets lost in a container after a reset |
 | What must not be in it? | Source, passwords, keys, and SDKs whose license does not allow it: everybody can download a public image |
 
