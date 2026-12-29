@@ -159,6 +159,18 @@ def test_jobs_of_a_killed_server_do_not_block_others(connect, ollama, tmp_path):
     asyncio.run(scenario())
 
 
+def test_the_gpu_check_is_not_a_job(connect, ollama, tmp_path):
+    async def scenario():
+        async with connect("codex") as codex:
+            await ask(codex, "a")
+            check = tmp_path / "sub_mcp" / "local-llm" / "gpu_check.json"
+            check.write_text('[["Ollama", "Version 1"]]')
+            assert [job["what"] for job in await jobs(codex)] == ["a"]
+            assert check.exists()
+
+    asyncio.run(scenario())
+
+
 def test_bad_queue_setting(connect, ollama, tmp_path):
     with (tmp_path / "devices.toml").open("a") as config:
         config.write('queue = "random"\n')

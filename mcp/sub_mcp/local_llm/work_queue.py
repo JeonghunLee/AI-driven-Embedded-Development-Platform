@@ -119,7 +119,7 @@ class Queue:
     def _open_jobs(self) -> list[dict]:
         """Return the open jobs. Jobs of a server that has exited move to the history."""
         jobs = []
-        for path in self._directory.glob("*.json"):
+        for path in self._directory.glob("[0-9]*.json"):  # a job begins with its date; gpu_check.json is not one
             data = json.loads(path.read_text(encoding="utf-8"))
             if process_start(data["pid"]) == data["process_start"]:
                 jobs.append(data)
