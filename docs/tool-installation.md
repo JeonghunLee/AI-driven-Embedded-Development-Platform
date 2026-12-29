@@ -57,7 +57,7 @@ flowchart LR
 
 !!! tip "Start a task on the Server"
     1. Press ++f1++, select **Remote-SSH: Connect to Host**, then `dev-server`, and open the folder `~/workspace`. In this name of VS Code, "Host" means the server.
-    2. Select **Terminal → Run Task**, then the task. If it is not in the list, you are in the window of the Host.
+    2. Select **Terminal → Run Task**, then the task. If it is not in the list, you are in VS Code on your PC, the Host.
     3. Answer in the terminal below: `Setup-2` asks what to install, and for your password on the server.
 
     All tasks of both windows are in [VS Code Tasks](vs-code-tasks.md).
@@ -90,7 +90,7 @@ Use the tasks of the **Server** in this order. The command in the last column do
     ```text
     54 of 61 are ready or not needed.
 
-    Automatic: the task "Setup-2: Install Missing Tools" in the window on the server, or lnxdev-cli config --check --install
+    Automatic: the task "Setup-2: Install Missing Tools" in VS Code on the Linux server, or lnxdev-cli config --check --install
       gdb ngspice kicad
       lnxdev-cli install esp-idf
 

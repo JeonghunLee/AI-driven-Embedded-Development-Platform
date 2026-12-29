@@ -206,7 +206,7 @@ GH_TOKEN="$(cat ~/.config/lnxdev-mcp/github-token)" gh issue list --repo OWNER/R
 
 <br/>
 
-The window **on the server** has two parts: VS Code on your PC, and the **VS Code Server** (`vscode-server`) on Linux. The extension **Remote - SSH** connects them:
+**VS Code on the Linux server** has two parts: the window on your PC, and the **VS Code Server** (`vscode-server`) on Linux. The extension **Remote - SSH** connects them:
 
 ```mermaid
 flowchart LR

@@ -16,7 +16,7 @@ from mcp.server.mcpserver.exceptions import ToolError
 from main_mcp.config import LINUX, DeviceEntry, dockerfiles, load_config, load_local_llm_config, load_tools_dir, own_tools_path
 
 OK, MISSING, NO_PERMISSION, NOT_NEEDED, NOT_POSSIBLE = "OK", "MISSING", "NO PERMISSION", "not needed", "not possible"
-TASK = 'the task "Setup-2: Install Missing Tools" in the window on the server, or lnxdev-cli config --check --install'
+TASK = 'the task "Setup-2: Install Missing Tools" in VS Code on the Linux server, or lnxdev-cli config --check --install'
 MENU_FOLDERS = ("/etc/xdg/menus", "/usr/share/desktop-directories")  # WaveForms does not install without them on a server
 PCB_TOOLS = "lnxdev-cli install"
 SIZES = {  # of the commands that install the tools of this server

@@ -122,7 +122,7 @@ Each target has its own firmware or application, so each one is a project of its
 ??? note "Option 1: an own key of the server"
     It works without you, and reaches only this one repository.
 
-    1. Run the task `Setup Option: GitHub SSH Key` in the window on the server, or the script. It asks for the Git name and email if they are missing, and shows a public key.
+    1. Run the task `Setup Option: GitHub SSH Key` in VS Code on the Linux server, or the script. It asks for the Git name and email if they are missing, and shows a public key.
 
         ```bash
         bash ~/.local/share/lnxdev-mcp/setup/scripts/setup_github_ssh.sh ~/workspace/target_projects/my-esp32

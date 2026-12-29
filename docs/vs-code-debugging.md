@@ -52,19 +52,19 @@ VS Code needs an **extension** for each language and kind of debugging. The inst
 
 | Extension | ID | Install it | What it is for |
 |---|---|---|---|
-| **Remote - SSH** | `ms-vscode-remote.remote-ssh` | **On your PC** | Opens the window on the server, see [Check VS Code](environment-verification.md#check-vs-code) |
+| **Remote - SSH** | `ms-vscode-remote.remote-ssh` | **On your PC** | Opens VS Code on the Linux server, see [Check VS Code](environment-verification.md#check-vs-code) |
 | **C/C++** | `ms-vscode.cpptools` | On the server | [Debug a board](#debug-a-board) with GDB |
 | **Python** | `ms-python.python` | On the server | Shows the tests in the [Testing view](vs-code-tasks.md#tests-in-the-testing-view) |
 | **Python Debugger** | `ms-python.debugpy` | On the server | [Debug a test](#debug-a-test) |
 
 !!! warning "On the server means in its window"
-    An extension that is installed only on your PC does not work in the window of the server. There, its button says **Install in SSH: dev-server**.
+    An extension that is installed only on your PC does not work in VS Code on the Linux server. There, its button says **Install in SSH: dev-server**.
 
 ### More Extensions for the Tools
 
 <br/>
 
-None of these is necessary, and the installation does not offer them. Install only what you use, **in the window of the server**. All were found in the Marketplace on 2026-12-29, and all are free. They were **not tried** with this server.
+None of these is necessary, and the installation does not offer them. Install only what you use, **in VS Code on the Linux server**. All were found in the Marketplace on 2026-12-29, and all are free. They were **not tried** with this server.
 
 | Tool of the [checklist](tool-installation.md#the-checklist) | Extension | ID | What it adds |
 |---|---|---|---|
@@ -80,7 +80,7 @@ None of these is necessary, and the installation does not offer them. Install on
 |  | surfer | `surfer-project.surfer` | The same, another program |
 | `ngspice`, `Xyce` | SPICE | `xuanli.spice` | Colors and links in netlists |
 | **`git`** | **GitLens** | `eamodio.gitlens` | Who has changed a line, and when. A part of it costs money |
-| `gh` | GitHub Actions | `GitHub.vscode-github-actions` | The runs of the CI. For a folder on a server, its page says that it is not supported: use it in the window of your PC |
+| `gh` | GitHub Actions | `GitHub.vscode-github-actions` | The runs of the CI. For a folder on a server, its page says that it is not supported: use it in VS Code on your PC |
 | `nsys`, `ncu` | Nsight Visual Studio Code Edition | `nvidia.nsight-vscode-edition` | Stops a CUDA program at a line. It does not measure |
 | Results | Rainbow CSV | `mechatroner.rainbow-csv` | `.csv` files of the instruments |
 |  | Hex Editor | `ms-vscode.hexeditor` | `.bin` files of a firmware |

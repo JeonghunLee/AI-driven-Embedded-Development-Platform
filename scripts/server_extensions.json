@@ -1,5 +1,5 @@
 {
-    // The extensions that the VS Code window of the server needs. The installation writes this file into ~/workspace/.vscode/extensions.json on the server.
+    // The extensions that VS Code on the Linux server needs. The installation writes this file into ~/workspace/.vscode/extensions.json on the server.
     // VS Code offers to install them when the window is opened. What each one is for: VS Code Debugging, in the manual.
     "recommendations": [
         "ms-python.python",

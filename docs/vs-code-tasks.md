@@ -20,9 +20,9 @@ A **VS Code Task** is a command that you start from a menu instead of typing it:
 !!! danger "Two files, and the same numbers"
     `Setup-1` and `Setup-2` are in both windows, and mean something else in each. Do those of the **Host** first: only then the **Server** has its window and its tasks. In the menu entry **Connect to Host**, VS Code means the server, not your PC.
 
-**You need the window on the server only sometimes.** The AI agent runs on your PC, and sends its commands to the server through SSH by itself:
+**You need VS Code on the Linux server only sometimes.** The AI agent runs on your PC, and sends its commands to the server through SSH by itself:
 
-| You want to | Window on the server |
+| You want to | VS Code on the Linux server |
 |---|---|
 | Build, flash, test, and analyze logs | No: ask the AI agent on your PC |
 | Install or update the server | No: `Setup-2: Install on Server` on your PC |
@@ -57,7 +57,7 @@ Instead of the window, `ssh dev-server` in a terminal and [`lnxdev-cli`](specifi
 
 <br/>
 
-They use the installed server. Run them in the window **on the server**, in which `~/workspace` is open. The installation writes them into `~/workspace/.vscode/tasks.json`, and updates them until you change this file yourself:
+They use the installed server. Run them in **VS Code on the Linux server**, in which `~/workspace` is open. The installation writes them into `~/workspace/.vscode/tasks.json`, and updates them until you change this file yourself:
 
 | Task | What it does | Terminal |
 |---|---|---|
@@ -88,7 +88,7 @@ The installation also writes a menu for **Run and Debug**: press ++f5++ to stop 
 
 <br/>
 
-The installation also writes `~/workspace/.vscode/settings.json`. In the window **on the server**, the flask symbol (**Testing**) then shows all [tests of the boards](pytest-framework.md), and a click runs one, a file, or all of them:
+The installation also writes `~/workspace/.vscode/settings.json`. In **VS Code on the Linux server**, the flask symbol (**Testing**) then shows all [tests of the boards](pytest-framework.md), and a click runs one, a file, or all of them:
 
 | Question | Answer |
 |---|---|

@@ -40,8 +40,8 @@ flowchart LR
 
 <br/>
 
-!!! danger "Host Tasks: in the window of your PC"
-    The **VS Code Host Tasks** install the server. They are in `.vscode/tasks.json` of this repository: open this repository in VS Code **on your PC**, then select **Terminal → Run Task**. The window of the server has [other tasks with the same numbers](vs-code-tasks.md), the **Server Tasks**.
+!!! danger "Host Tasks: in VS Code on your PC"
+    The **VS Code Host Tasks** install the server. They are in `.vscode/tasks.json` of this repository: open this repository in VS Code **on your PC**, then select **Terminal → Run Task**. VS Code on the Linux server has [other tasks with the same numbers](vs-code-tasks.md), the **Server Tasks**.
 
 ??? question "What is a Host Task, and how do I start it?"
     A **VS Code Task** is a command that you select in a menu instead of typing it. A **Host Task** runs on your PC, and reaches the server through SSH.
@@ -64,11 +64,11 @@ The whole way, from the installation to the check:
 
 ```mermaid
 flowchart LR
-    subgraph PC["VS Code window on your PC"]
+    subgraph PC["VS Code on your PC"]
         K["1. Copy <br/> SSH key"] --> I["2. INSTALL <br/> server and tools"]
         I --> C["3. Connect <br/> the AI agent"]
     end
-    subgraph SRV["VS Code window on the server"]
+    subgraph SRV["VS Code on the Linux server"]
         S["4. Status"] --> T["5. Board <br/> test"]
         T --> P["6. Pipeline"]
     end
@@ -115,8 +115,8 @@ Nobody needs these three for the installation. Each one is only for a special ca
 
 | Task | Only if | Run it in |
 |---|---|---|
-| `Setup Option: GitHub SSH Key` | **For the Git of your target project**: the server itself pushes `target_projects/<name>/` to GitHub, see [Server to GitHub](workspace-structure.md#server-to-github) | Window on the server |
-| `Setup: Attach USB to WSL` | The server is WSL on this PC. After each restart it gives [your USB devices](why-linux.md#commands-that-only-wsl-needs) to WSL | Window on your PC, Windows |
+| `Setup Option: GitHub SSH Key` | **For the Git of your target project**: the server itself pushes `target_projects/<name>/` to GitHub, see [Server to GitHub](workspace-structure.md#server-to-github) | VS Code on the Linux server |
+| `Setup: Attach USB to WSL` | The server is WSL on this PC. After each restart it gives [your USB devices](why-linux.md#commands-that-only-wsl-needs) to WSL | VS Code on your PC, Windows |
 | `Setup: Install venv on this` | You change the source of this server. It creates `.venv` and runs the tests; it does **not** install the server. On Windows it only creates `.venv`, for the documents | Linux, WSL, or Windows |
 
 ## The Name dev-server
@@ -183,7 +183,7 @@ It must run on the server before the installation.
 
 First look at the output of step 2. Before the question about the tools, it must have `The Main MCP is running` and `Ready.`
 
-Then open a second VS Code window **on the server**, with **Remote-SSH: Connect to Host**, and open the folder `~/workspace` there. The installation has put all tasks of the server into it, so you need no copy of this repository. Run these tasks:
+Then open **VS Code on the Linux server**, a second window, with **Remote-SSH: Connect to Host**, and open the folder `~/workspace` there. The installation has put all tasks of the server into it, so you need no copy of this repository. Run these tasks:
 
 | Order | Check | Task | You should see |
 |---|---|---|---|
@@ -288,7 +288,7 @@ mv ~/workspace ~/workspace_2        # on the server, while no test is running; t
 
 Then run `Setup-2: Install on Server`.
 
-!!! warning "Reload the VS Code window of the server"
+!!! warning "Reload VS Code on the Linux server"
     A window that was open before still looks at the old folder: its files are those of `~/workspace_2`, and the **Testing** view stays empty. Press ++f1++, and select **Developer: Reload Window**.
 
 Take from the old one what you need:

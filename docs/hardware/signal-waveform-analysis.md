@@ -39,7 +39,7 @@ sudo apt install gtkwave
 gtkwave ~/workspace/result/<BOARD_ID>/<RUN_ID>/run-001-test-CT-DIGILENT-004-1.vcd
 ```
 
-In the VS Code window of the server, the extension **VaporView** (`lramseyer.vaporview`) opens the same file without GTKWave. This was not tried yet.
+In VS Code on the Linux server, the extension **VaporView** (`lramseyer.vaporview`) opens the same file without GTKWave. This was not tried yet.
 
 In GTKWave, double-click a signal to show it. For voltages, select `Data Format`, then `Analog` and `Step` in its context menu.
 
