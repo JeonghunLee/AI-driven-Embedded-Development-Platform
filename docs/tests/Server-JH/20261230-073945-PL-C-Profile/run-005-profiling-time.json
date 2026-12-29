@@ -1,0 +1,13 @@
+{
+  "run_id": "20261230-073945-PL-C-Profile",
+  "server": "Server-JH",
+  "started": "2026-12-30T07:40:07+09:00",
+  "step": "test.time",
+  "status": "passed",
+  "seconds": 0.0,
+  "values": {},
+  "tests": {},
+  "failure": "",
+  "issues": [],
+  "log": "run-005-profiling-time.log"
+}
