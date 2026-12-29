@@ -133,28 +133,39 @@ IF - TA - UART - ESP32 - 0403:6010 - B
 |    |    |      |       5. USB ID; for a network its name in ifconfig, such as eth0
 |    |    |      4. board without BD-, or the instrument
 |    |    3. kind
-|    2. who it belongs to
+|    2. HIL or MOCK, and who it belongs to
 1. IF: an interface
 ```
+
+**The second part tells HIL and MOCK apart:**
+
+| Beginning | Mode | Belongs to |
+|---|---|---|
+| **`IF-TA-`** | **HIL**: real | **Ta**rget board |
+| **`IF-EQ-`** | **HIL**: real | **Eq**uipment, such as an oscilloscope |
+| **`IF-MO-`** | **MOCK**: simulated | A virtual board, or a test with `mock` |
+| `IF-NEW-` | HIL: real | Nobody yet: it is connected, but not in the settings |
+
+So a HIL and a MOCK job never have an interface in common, and they run at the same time. `lnxdev-cli status` also writes `HIL` or `MOCK` behind each name.
 
 | Part | Values |
 |---|---|
 | **1. Beginning** | **`IF`** for an interface. A build or a deployment has its own ID as the name: `CI-ESP32-001`, `CD-ESP32-001` |
-| **2. Belongs to** | **`TA`**: target board. **`EQ`**: equipment. **`MO`**: mock. `NEW`: connected, but not in the settings |
+| **2. HIL or MOCK** | `TA`, `EQ`, `MO`, or `NEW`, see the table above |
 | **3. Kind** | `UART`, `JTAG`, `MAC` (network), `USB`, `SPI`, `I2C`, `FIFO`; `FTDI` for a channel that can do several |
 | **4. Name** | Of the board without `BD-`, of the instrument, or the `CT_ID` of a test with `mock` |
 | **5. USB ID** | Only of a real one. While its cable is gone, it is missing in the name too |
 | **6. Letter** | `A` to `D`, only if the chip has several channels, such as an FT2232 |
 
-| Channel | Name | Reported by |
-|---|---|---|
-| UART of a real board | **`IF-TA-UART-ESP32-0403:6010-B`** | Target Board MCP |
-| JTAG of the same chip | **`IF-TA-JTAG-ESP32-0403:6010-A`** | Target Board MCP |
-| Network of a board | `IF-TA-MAC-<board>-eth0` | Target Board MCP |
-| Instrument | **`IF-EQ-USB-digilent-0403:6014`** | Equipment MCP |
-| Virtual board | **`IF-MO-UART-Sim-1`** | Target Board MCP |
-| Test with `mock` | `IF-MO-UART-CT-UART-002` | `Mock tests` |
-| Not in the settings | `IF-NEW-UART-ttyUSB3-0403:6001` | Monitor MCP |
+| Channel | Name | Mode | Reported by |
+|---|---|---|---|
+| UART of a real board | **`IF-TA-UART-ESP32-0403:6010-B`** | **HIL** | Target Board MCP |
+| JTAG of the same chip | **`IF-TA-JTAG-ESP32-0403:6010-A`** | **HIL** | Target Board MCP |
+| Network of a board | `IF-TA-MAC-<board>-eth0` | **HIL** | Target Board MCP |
+| Instrument | **`IF-EQ-USB-digilent-0403:6014`** | **HIL** | Equipment MCP |
+| Virtual board | **`IF-MO-UART-Sim-1`** | **MOCK** | Target Board MCP |
+| Test with `mock` | `IF-MO-UART-CT-UART-002` | **MOCK** | `Mock tests` |
+| Not in the settings | `IF-NEW-UART-ttyUSB3-0403:6001` | HIL | Monitor MCP |
 
 **You can leave out the USB ID:** `lnxdev-cli use IF-TA-UART-ESP32 <command>` finds the same channel. A new kind of channel gets its rule [in the documents](sub-mcp.md#status-channel-and-phase) first.
 

@@ -187,11 +187,11 @@ flowchart LR
 
 | Channel | Name | Example |
 |---|---|---|
-| **Target board**, real | `IF-TA-<kind>-<board>-<USB ID>` | `IF-TA-UART-ESP32-S3-10c4:ea60` |
+| **Target board**, HIL | `IF-TA-<kind>-<board>-<USB ID>` | `IF-TA-UART-ESP32-S3-10c4:ea60` |
 | A chip with several channels | The same, and its letter at the end | `IF-TA-UART-ESP32-0403:6010-B` |
 | A board in the network | The name in `ifconfig` instead of the USB ID | `IF-TA-MAC-<board>-eth0` |
-| **Equipment**, real | `IF-EQ-<kind>-<instrument>-<USB ID>` | `IF-EQ-USB-digilent-0403:6014` |
-| **Mock** | `IF-MO-<kind>-<virtual board or CT_ID>` | `IF-MO-UART-Sim-1` |
+| **Equipment**, HIL | `IF-EQ-<kind>-<instrument>-<USB ID>` | `IF-EQ-USB-digilent-0403:6014` |
+| **MOCK** | `IF-MO-<kind>-<virtual board or CT_ID>` | `IF-MO-UART-Sim-1` |
 | **Build** | The `CI_ID` itself | `CI-ESP32-001` |
 | **Deploy** | The `CD_ID` itself | `CD-ESP32-001` |
 | Not in the settings | `IF-NEW-<kind>-<port>-<USB ID>` | `IF-NEW-UART-ttyUSB3-0403:6001` |
