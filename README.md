@@ -555,7 +555,7 @@ db_result_00                            # DB Branch: only this server writes her
 | The settings of the server, without private values | The built firmware |
 | Only with `publish_details = true`: the last 300 lines of each log, error lines, and own pipelines | The rest of each log |
 
-GitHub adds these folders to the pages of the latest tag when it builds the site. See [DB Branches](https://jeonghunlee.github.io/AI-driven-Embedded-Development-Platform/tests/index.html#db-branches).
+GitHub adds these folders to the pages of the latest tag when it builds the site. See [DB Branches](https://jeonghunlee.github.io/AI-driven-Embedded-Development-Platform/tests/index.html#server-and-db-branch).
 
 <!-- --8<-- [start:sub-mcp-limits] -->
 - A Sub MCP does one job after another and answers at once, so agents need no queue for it. Only the Local LLM MCP has one, because an answer of the model takes long.
@@ -576,7 +576,7 @@ GitHub adds these folders to the pages of the latest tag when it builds the site
 | Build | What your project uses, such as GCC, Make, CMake, Ninja |
 | Cross Compilation | GCC for ARM / ESP-IDF for the ESP32 |
 | Debug | GDB / OpenOCD |
-| Profiling | perf / Valgrind / strace / gprof / uftrace, see [Profilers](https://jeonghunlee.github.io/AI-driven-Embedded-Development-Platform/test-framework/profiler.html) |
+| Profiling | perf / Valgrind / strace / gprof / uftrace, see [Profilers](https://jeonghunlee.github.io/AI-driven-Embedded-Development-Platform/test-framework/profilers.html) |
 | Simulation | QEMU / Icarus Verilog / ngspice |
 | Circuit Board | KiCad / Gerbv / FastHenry / FastCap / openEMS / GNU Radio / Xyce |
 | Test Framework | pytest / cocotb |
@@ -726,7 +726,7 @@ Embedded Target / Test Equipment
 | **FTDI adapter** | UART, JTAG, SPI, I2C, MDIO, GPIO, and FIFO, one for each channel | **Yes**, UART and JTAG of an ESP32 |
 | SPI, I2C, GPIO | Chips and pins of the board, through an FTDI adapter | No, only `mock`; the loopback inside the FTDI chip **works** |
 | MDIO | Ethernet PHY of the board: number, link, and speed | No, only `mock` |
-| FIFO | **[FTDI Extension](https://jeonghunlee.github.io/AI-driven-Embedded-Development-Platform/test-framework/test-interface.html#ftdi-extension-fifo-and-fpga)**: an FPGA with your own logic, as a new interface or instrument | No, only `mock` |
+| FIFO | **[FTDI Extension](https://jeonghunlee.github.io/AI-driven-Embedded-Development-Platform/test-framework/test-interfaces.html#ftdi-extension-fifo-and-fpga)**: an FPGA with your own logic, as a new interface or instrument | No, only `mock` |
 | SCPI | Power supply and multimeter | No |
 | Digilent WaveForms SDK | Oscilloscope, logic analyzer, waveform generator | **Yes**, its inputs and its digital pins; the tests with wires only with `mock` |
 | Saleae Logic 2 Automation API | Logic analyzer | No |
@@ -779,6 +779,7 @@ The rules for all agents are in `AGENTS.md`. Claude Code loads it through `CLAUD
 ~/workspace/
 ├── .vscode/                   # tasks.json: VS Code Tasks of the server; settings.json: its tests; launch.json: Run and Debug; extensions.json: what they need; written by the installation
 ├── target_projects/           # the projects for the target boards
+│   ├── SKILL.md               # skill for AI agents
 │   ├── hello/                 # the example firmware; the project that a pipeline builds without directory
 │   ├── esp32/                 # the firmware of the ESP32, the ESP32-S3, and the virtual ESP32
 │   ├── wifisniffer/           # the firmware of the Wi-Fi sniffer, and linux-arm64/ that of BD-Sim-Linux; only if you install them
@@ -786,19 +787,24 @@ The rules for all agents are in `AGENTS.md`. Claude Code loads it through `CLAUD
 │   └── patch/                 # the patches of all projects; PATCHES.md: one list
 │       └── <PROJECT>/         # <PATCH_ID>.md: bug, tests, and analysis; <PATCH_ID>.diff: the change
 ├── target_tools/              # cross compilers for the target boards
+│   ├── SKILL.md               # skill for AI agents
 │   ├── <PROJECT>.toml         # the paths of those that this project uses, here or outside, such as in /opt
 │   └── esp-idf/               # one folder for each that is installed here
 ├── target_reference/          # designs of other companies to compare with, and to start an own board from; read only
+│   ├── SKILL.md               # skill for AI agents
 │   ├── AM62A7/                # SK-AM62A-LP of TI; SOURCE.txt has its address
 │   └── ESP32-S3/              # ESP32-S3-DevKitC-1 of Espressif
 ├── mcp/                       # everything that automates the boards
+│   ├── SKILL.md               # skill for AI agents: how to use the MCP tools
 │   ├── configs/               # devices.toml: boards; BD-<name>.cfg: OpenOCD; pytest.test_equipments.<name>.toml: instruments; server.toml: the server
 │   │   ├── SKILL.md           # skill for AI agents: how to make these files
 │   │   └── examples/          # complete settings for typical servers, one folder for each
 │   ├── pipeline_runner/       # settings for all pipelines, and one folder for each pipeline
+│   │   ├── SKILL.md           # skill for AI agents: how to make a pipeline
 │   │   └── PL-<name>/         # PL-<name>.toml: settings; PL-<name>.sh: steps; README.md
 │   ├── tools/                 # only tools: programs of the server, such as FastHenry, KiCad libraries, and Pandoc
 │   ├── pytest/                # tests of the boards
+│   │   ├── SKILL.md           # skill for AI agents: how to make a test
 │   │   ├── fixtures/          # combinations of interfaces and instruments
 │   │   ├── test_interfaces/   # communication: uart/, usb/, jtag/, spi/, i2c/, mdio/, gpio/, fifo/, and network/, with mock/ and hil/
 │   │   ├── test_equipments/   # instruments: ftdi/, digilent/, saleae/, fpga/, thermal_camera/, and wifi_sniffer/, with mock/, and hil/ except for fpga/ and thermal_camera/

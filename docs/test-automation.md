@@ -3,8 +3,8 @@
 <br/>
 
 !!! abstract "Test Automation"
-    Tests a **board** by itself, as often as you want, and shows where to look when a test fails. It has two parts: the **Pytest Framework** runs the tests, and the **Test & Analysis Guide** helps to find the cause.
-    [Pytest Framework](pytest_framework.md) · [CT Results](tests/pytest-results.md) · [All IDs](ids.md)
+    Tests a **board** by itself, each test by its [CT_ID](id-structure.md#all-ids) and as often as you want, and shows where to look when a test fails. It has two parts: the **Pytest Framework** runs the tests, and the **Test & Analysis Guide** helps to find the cause.
+    [Pytest Framework](pytest-framework.md) · [CT Results](tests/ct-results.md) · [All IDs](id-structure.md)
 
 ```mermaid
 flowchart LR
@@ -38,7 +38,7 @@ flowchart LR
     | **Pytest Framework** | Runs one `CT_ID` or a group, once or many times |
     | **RUN_ID** | The job that was started. It keeps the results: values, pictures, and logs |
     | **Analysis Guide** | Only after a failure: it names the first place to look |
-    | **BUG_ID** | Is written after the analysis, when the cause is known. The change comes [after your approval](code-modification/approval.md) |
+    | **BUG_ID** | Is written after the analysis, when the cause is known. The change comes [after your approval](code-modification/approval-verification.md) |
 
 ## Which Tests Are Here
 
@@ -62,14 +62,14 @@ Both use pytest and the same commands.
 
 | Page | Read it when you want to |
 |---|---|
-| **[Pytest Framework](pytest_framework.md)** | Run, repeat, or write a test |
-| [Test Interfaces](test-framework/test-interface.md) | Talk to the board: UART, JTAG, USB, or network |
+| **[Pytest Framework](pytest-framework.md)** | Run, repeat, or write a test |
+| [Test Interfaces](test-framework/test-interfaces.md) | Talk to the board: UART, JTAG, USB, or network |
 | [Test Equipment](test-framework/test-equipment.md) | Measure or control it with an instrument |
 | [Test Tools](test-framework/test-tools.md) | Record why a test fails |
-| [Profilers](test-framework/profiler.md) | Measure where the time goes |
+| [Profilers](test-framework/profilers.md) | Measure where the time goes |
 | [Fixtures](test-framework/fixtures.md) | Combine two or more of these in one test |
 
-An AI agent runs a test with `run_test`, and a [GitHub issue](tools/repeat-tests.md) without an agent. The command is for a quick try, because it [comes last](tools/device-locks.md#commands-come-last):
+An AI agent runs a test with `run_test`, and a [GitHub issue](tools/github-issue-driven-workflow.md) without an agent. The command is for a quick try, because it [comes last](tools/device-locks.md#commands-come-last):
 
 ```bash
 lnxdev-cli list                    # all tests
@@ -86,13 +86,13 @@ Start with the row that fits what you see:
 | You see | Start with |
 |---|---|
 | A board with **Linux** fails | [Linux Analysis](linux-analysis.md): first the kernel, then the program |
-| **Firmware** crashes, hangs, or restarts | [Firmware Analysis](analysis/firmware.md) |
-| It works, but is **too slow** | [Performance Analysis](analysis/performance.md) |
-| Data gets **lost or late** on the network | [Network Analysis](analysis/network.md) |
-| Software looks right, but the **signal or voltage** is wrong | [Hardware Analysis](analysis/hardware.md) |
+| **Firmware** crashes, hangs, or restarts | [Firmware Analysis](analysis/firmware-analysis.md) |
+| It works, but is **too slow** | [Performance Analysis](analysis/performance-analysis.md) |
+| Data gets **lost or late** on the network | [Network Analysis](analysis/network-analysis.md) |
+| Software looks right, but the **signal or voltage** is wrong | [Hardware Analysis](analysis/hardware-analysis.md) |
 
 !!! question "Why are the tests and the analysis two parts"
     A test only says **what** is wrong, and it does this without a person, day and night. **Why** it is wrong needs somebody who thinks: an AI agent, or you. So the machine repeats the tests, and the agent looks only at the failures.
 
 !!! success "Next"
-    Run your first test in the [Pytest Framework](pytest_framework.md), or build, flash, and test in one go with a [pipeline](pipeline/overview.md).
+    Run your first test in the [Pytest Framework](pytest-framework.md), or build, flash, and test in one go with a [pipeline](pipeline/overview.md).

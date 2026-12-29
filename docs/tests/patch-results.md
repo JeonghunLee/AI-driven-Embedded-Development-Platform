@@ -102,7 +102,7 @@
     | **[Where They Are Kept](#where-they-are-kept)** | In your project, on the server, and on this site |
 
 ??? info "DB Branch and server"
-    Each server stores its results in its own [DB Branch](index.md#db-branches).
+    Each server stores its results in its own [DB Branch](index.md#server-and-db-branch).
 
     <!-- db-list -->
 

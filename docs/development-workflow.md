@@ -3,8 +3,8 @@
 <br/>
 
 !!! abstract "Development Workflow"
-    The whole way of one change, from an idea or a failure to a proven version on the board. Each step names its [ID](ids.md) and the page that explains it.
-    [System Architecture](index.md) · [ID Structure](ids.md) · [CI/CD/CT Pipeline](pipeline/overview.md)
+    The whole way of one change, from an idea or a failure to a proven version on the board. Each step names its [ID](id-structure.md) and the page that explains it.
+    [System Architecture](index.md) · [ID Structure](id-structure.md) · [CI/CD/CT Pipeline](pipeline/overview.md)
 
 ```mermaid
 flowchart LR
@@ -28,7 +28,7 @@ flowchart LR
 !!! info "How to read the picture"
     | In the picture | Meaning |
     |---|---|
-    | **CI, CD, CT** | Always in this order. One [pipeline](tools/pipeline.md) can do all three |
+    | **CI, CD, CT** | Always in this order. One [pipeline](tools/pipeline-runner.md) can do all three |
     | The way back | A failure is analyzed and recorded first. The source is changed only after your approval |
     | Merge | Only when everything has passed |
 
@@ -38,13 +38,13 @@ flowchart LR
 
 | Step | What happens | ID | Page |
 |---|---|---|---|
-| **1. Prepare** | The server, its tools, and the board are ready | `BOARD_ID` | [Development Servers](development-servers.md), [Install Tools](mcp-server.md#install-tools) |
+| **1. Prepare** | The server, its tools, and the board are ready | `BOARD_ID` | [Development Servers](development-servers.md), [Install Tools](install-tools.md) |
 | **2. Reserve** | One AI agent takes the project and works on its own branch | - | [Code Modification](code-modification.md#change-it-step-by-step) |
 | **3. Build and verify** | Compiler, size, unit test, memory | `CI_ID` | [CI](pipeline/ci.md) |
 | **4. Deploy and flash** | The kept build goes onto the board | `CD_ID` | [CD](pipeline/cd.md) |
 | **5. Test** | First `mock`, then the real board with `hil` | `CT_ID` | [CT](pipeline/ct.md) |
-| **6. Analyze** | Only after a failure: find the cause | `BUG_ID` | [Linux Analysis](linux-analysis.md), [BUG Management](code-modification/bug.md) |
-| **7. Correct** | Propose, approve, apply, and run the same tests again | `PATCH_ID` | [PATCH Management](code-modification/patch.md), [Approval & Verification](code-modification/approval.md) |
+| **6. Analyze** | Only after a failure: find the cause | `BUG_ID` | [Linux Analysis](linux-analysis.md), [BUG Management](code-modification/bug-management.md) |
+| **7. Correct** | Propose, approve, apply, and run the same tests again | `PATCH_ID` | [PATCH Management](code-modification/patch-management.md), [Approval & Verification](code-modification/approval-verification.md) |
 | **8. Look at the results** | Every job is kept | `RUN_ID` | [Execution Results](tests/index.md) |
 
 !!! example "Try it without a board"
@@ -56,12 +56,12 @@ flowchart LR
 
 | Start | When | Page |
 |---|---|---|
-| **You, in a terminal** | You know what to run | [CLI Commands](specification/cli.md) |
+| **You, in a terminal** | You know what to run | [CLI Commands](specification/cli-commands.md) |
 | **An AI agent** | You describe the goal, and the agent chooses the steps | [MCP Overview](tools/overview.md) |
-| A GitHub issue | You are not at the server, or somebody else asks | [GitHub Issue-driven Workflow](tools/repeat-tests.md) |
+| A GitHub issue | You are not at the server, or somebody else asks | [GitHub Issue-driven Workflow](tools/github-issue-driven-workflow.md) |
 
 !!! note "A hardware design has its own way"
     A circuit, a PCB, or the logic of an FPGA has no CD and no board yet. It is checked with `DV-*` tests, see [Hardware Verification](hardware/overview.md).
 
 !!! success "Next"
-    Learn the names of all these steps in [ID Structure](ids.md).
+    Learn the names of all these steps in [ID Structure](id-structure.md).

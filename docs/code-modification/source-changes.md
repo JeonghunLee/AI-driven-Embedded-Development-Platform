@@ -4,7 +4,7 @@
 
 !!! abstract "Source Changes"
     **Which source is in this build?** For every build of a `CI_ID`, the [Patch MCP](../tools/sub-mcp.md#patch-mcp) records the commit, the patches in it, and every change that is not committed. So a result still says later what was tested.
-    [PATCH Management](patch.md) · [Approval & Verification](approval.md) · [CI](../pipeline/ci.md)
+    [PATCH Management](patch-management.md) · [Approval & Verification](approval-verification.md) · [CI](../pipeline/ci.md)
 
 ```mermaid
 flowchart LR
@@ -45,7 +45,7 @@ flowchart LR
 The name says **that** something was changed. The record says **what**.
 
 !!! tip "The source is not in Git yet?"
-    Run the task `Project: Create Git`, or [`lnxdev-cli project init`](../specification/cli.md#lnxdev-cli-project). It stays on this server.
+    Run the task `Project: Create Git`, or [`lnxdev-cli project init`](../specification/cli-commands.md#lnxdev-cli-project). It stays on this server.
 
 ## Look at the Changes
 
@@ -78,13 +78,15 @@ CI-HELLO-001@6a48ae7+3f2c, built 2026-01-15 10:00:00
 
 ### Patches in the Source
 
+Each patch has one of these states:
+
 | State | Meaning |
 |---|---|
 | **`committed`** | The commit has the change of this patch |
 | **`not committed`** | The change is in the files, but not in the commit |
 | `changed since` | The patch was committed, and later somebody has changed the same lines |
 
-A patch that is not in the list is not in the source. Only the patches of [this project](patch.md#where-it-is-kept) are looked for.
+A patch that is not in the list is not in the source. Only the patches of [this project](patch-management.md#where-it-is-kept) are looked for.
 
 ## Where It Is Kept
 
@@ -111,7 +113,7 @@ result/<BOARD_ID>/
     The names of the files and the change itself stay on the server. The result pages and the comments in issues show only the name of the build, also with `publish_details = true`.
 
 !!! question "Why no lock for the source?"
-    The source is only changed with [patches](patch.md), and a build already reserves the project. A second lock would only make others wait. To know what was changed is enough.
+    The source is only changed with [patches](patch-management.md), and a build already reserves the project. A second lock would only make others wait. To know what was changed is enough.
 
 !!! success "Next"
-    How a patch gets into the source: [PATCH Management](patch.md).
+    How a patch gets into the source: [PATCH Management](patch-management.md).

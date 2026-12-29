@@ -4,7 +4,7 @@
 
 !!! abstract "Hardware Results"
     The checks of each design, by `HW_ID`. The number is the version, so two rows of the same design show whether the newer one is better. A `DV_ID` reads only the files of the design, so it finds a mistake **before the board is built**.
-    Go Back to the [Execution Results](index.md) · [Hardware Verification](../hardware/overview.md) · [All IDs](../ids.md)
+    Go Back to the [Execution Results](index.md) · [Hardware Verification](../hardware/overview.md) · [All IDs](../id-structure.md)
 
 ??? question "GitHub Issue and Local: is a job listed twice?"
     | Table | Which jobs | Listed twice |
@@ -19,7 +19,7 @@
 <br/>
 
 ??? info "About these jobs"
-    All checks of one `HW_ID`, asked for with a [GitHub Issue](https://github.com/JeonghunLee/AI-driven-Embedded-Development-Platform/issues), with the form [HW Request](https://github.com/JeonghunLee/AI-driven-Embedded-Development-Platform/issues/new?template=hw_request.yml). See [GitHub Issue-driven Workflow](../tools/repeat-tests.md).
+    All checks of one `HW_ID`, asked for with a [GitHub Issue](https://github.com/JeonghunLee/AI-driven-Embedded-Development-Platform/issues), with the form [HW Request](https://github.com/JeonghunLee/AI-driven-Embedded-Development-Platform/issues/new?template=hw_request.yml). See [GitHub Issue-driven Workflow](../tools/github-issue-driven-workflow.md).
 
     A **CT Request** for a real board is here as well: it counts for every design in this board.
 
@@ -36,7 +36,7 @@
 <br/>
 
 ??? info "About these jobs"
-    Started on the server itself, and published with the option [`--publish`](../specification/cli.md#lnxdev-cli-run). Usually this is not needed: the jobs of a [GitHub Issue](#github-issue), with the form [HW Request](../tools/repeat-tests.md#five-forms), are published by themselves.
+    Started on the server itself, and published with the option [`--publish`](../specification/cli-commands.md#lnxdev-cli-run). Usually this is not needed: the jobs of a [GitHub Issue](#github-issue), with the form [HW Request](../tools/github-issue-driven-workflow.md#five-forms), are published by themselves.
 
     **Continuous** counts how often each version of a design has run, and **Recent** has one row for each job. Jobs of GitHub issues are not here, they have their own tables above.
 
@@ -54,7 +54,7 @@
 ??? info "About this table"
     The latest 30, the newest first. A job that has checked several designs has one row for each.
 
-    **No design**: a `DV_ID` that belongs to no `HW_ID`, such as a calculation. Every `DV_ID` is on this page, and none in the [CT Results](pytest-results.md).
+    **No design**: a `DV_ID` that belongs to no `HW_ID`, such as a calculation. Every `DV_ID` is on this page, and none in the [CT Results](ct-results.md).
 
 ## Explanations
 
@@ -72,7 +72,7 @@
     | **RTL** | The logic of an FPGA, `DV-RTL-*` |
     | **Real Board (HIL)** | Tests with `hil` on a board that names this version in `hw_ids` of `devices.toml`. They count for every design in the board |
     | **Execution Count** | How often all tests of this design have run. GitHub Issue and Local are counted separately |
-    | **DB Branch** | Where the result is stored. Each server has its own branch: [All Servers](remote-server.md) shows which one |
+    | **DB Branch** | Where the result is stored. Each server has its own branch: [All Servers](all-servers.md) shows which one |
     | **Log, JSON** | What the job has written, and its result for programs. `9 Logs` leads to the table with the log of each test |
     | `-` | There is no such test for this design, or it has not run yet |
 
@@ -85,7 +85,7 @@
     | **[Recent Hardware](#recent-hardware)** | The latest 30 jobs |
 
 ??? info "DB Branch and server"
-    Each server stores its results in its own [DB Branch](index.md#db-branches).
+    Each server stores its results in its own [DB Branch](index.md#server-and-db-branch).
 
     <!-- db-list -->
 

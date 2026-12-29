@@ -5,7 +5,7 @@
 !!! abstract "Linux Analysis"
     Find the cause of a problem on a Linux board or on this server. The **kernel** and the **application** are analyzed apart, with different tools.
     [Kernel Analysis](#kernel-analysis) · [App Analysis](#app-analysis)
-    For other problems: [Firmware](analysis/firmware.md) · [Performance](analysis/performance.md) · [Network](analysis/network.md) · [Hardware](analysis/hardware.md)
+    For other problems: [Firmware](analysis/firmware-analysis.md) · [Performance](analysis/performance-analysis.md) · [Network](analysis/network-analysis.md) · [Hardware](analysis/hardware-analysis.md)
 
 ```mermaid
 flowchart TB
@@ -31,11 +31,11 @@ flowchart TB
     | Kernel analysis | The kernel or a driver is the cause: every program on the board can suffer |
     | App analysis | The kernel is fine, so the mistake is in one program |
 
-!!! abstract "Two goals"
+!!! info "Two goals"
     | Goal | Question | Begin with |
     |---|---|---|
     | **A stable system** | Does it run for days without a crash, a lost device, or full memory? | [`dmesg`, `/proc`, and `/sys`](#kernel-analysis) on the console; for a program [memcheck](test-framework/test-tools.md#memcheck) and [helgrind](test-framework/test-tools.md#helgrind) |
-    | **Performance** | Is it fast enough, and what is slow? | The [Profilers](test-framework/profiler.md), such as [perf](test-framework/profiler.md#perf) |
+    | **Performance** | Is it fast enough, and what is slow? | The [Profilers](test-framework/profilers.md), such as [perf](test-framework/profilers.md#perf) |
 
     Make it stable first: times of a system with errors tell little.
 
@@ -66,9 +66,9 @@ Go from the top to the bottom, and stop as soon as the cause is found. **Most of
 |---|---|---|---|---|
 | **1** | **`dmesg`** | **What has the kernel reported?** | Console or SSH | [get_kernel_log](#dmesg), and automatically after a failure |
 | **2** | **`/proc`, `/sys`** | **How are memory, load, heat, network, and USB now?** | Console or SSH | [get_kernel_state](#proc-and-sys), and automatically after a failure |
-| 3 | `ftrace` | Which program ran when, and which interrupts came? | `root` | [`--with ftrace`](test-framework/profiler.md#ftrace) |
-| 4 | eBPF | How long did each program wait for a processor? | `root` | [`--with bpftrace`](test-framework/profiler.md#bpftrace-ebpf) |
-| 5 | LTTng | The same over a longer time, together with events of your app | Session daemon | [`--with lttng`](test-framework/profiler.md#lttng) |
+| 3 | `ftrace` | Which program ran when, and which interrupts came? | `root` | [`--with ftrace`](test-framework/profilers.md#ftrace) |
+| 4 | eBPF | How long did each program wait for a processor? | `root` | [`--with bpftrace`](test-framework/profilers.md#bpftrace-ebpf) |
+| 5 | LTTng | The same over a longer time, together with events of your app | Session daemon | [`--with lttng`](test-framework/profilers.md#lttng) |
 
 ### Console First
 
@@ -204,12 +204,12 @@ The kernel is fine, but one program is wrong or slow. These tools need no admini
 | **What does it ask the kernel for, and where does it wait?** | [strace](test-framework/test-tools.md#strace) | Mistake |
 | Which library functions does it call? | [ltrace](test-framework/test-tools.md#ltrace) | Mistake |
 | Which packets does it send? | [tcpdump](test-framework/test-tools.md#tcpdump) | Mistake |
-| **Which function needs the time?** | [perf](test-framework/profiler.md#perf), [gprof](test-framework/profiler.md#gprof), [uftrace](test-framework/profiler.md#uftrace) | Slow |
-| **How much of the processor and disk does it use, second by second?** | [pidstat](test-framework/profiler.md#pidstat) | Slow |
-| Who asks for the memory? | [massif](test-framework/profiler.md#massif) | Slow |
+| **Which function needs the time?** | [perf](test-framework/profilers.md#perf), [gprof](test-framework/profilers.md#gprof), [uftrace](test-framework/profilers.md#uftrace) | Slow |
+| **How much of the processor and disk does it use, second by second?** | [pidstat](test-framework/profilers.md#pidstat) | Slow |
+| Who asks for the memory? | [massif](test-framework/profilers.md#massif) | Slow |
 
 !!! tip "strace is the border"
     `strace` shows each call from an app to the kernel. If such a call returns an error or takes very long, continue with the [Kernel Analysis](#kernel-analysis).
 
 !!! success "Next"
-    Every tool has its own section in [Test Tools](test-framework/test-tools.md) and [Profilers](test-framework/profiler.md). How the automatic check after a failure appears in a report is in [Pipeline Runner](tools/pipeline.md#run-with-mcp).
+    Every tool has its own section in [Test Tools](test-framework/test-tools.md) and [Profilers](test-framework/profilers.md). How the automatic check after a failure appears in a report is in [Pipeline Runner](tools/pipeline-runner.md#run-with-mcp).

@@ -68,7 +68,7 @@ flowchart LR
 
 ### List of MCP Tools
 
-Each tool belongs to the [Main MCP](main-mcp.md), to one [Sub MCP](sub-mcp.md), or to the [Pipeline Runner](pipeline.md). Today all of them are called through one server, `lnxdev-agent_mcp`.
+Each tool belongs to the [Main MCP](main-mcp.md), to one [Sub MCP](sub-mcp.md), or to the [Pipeline Runner](pipeline-runner.md). Today all of them are called through one server, `lnxdev-agent_mcp`.
 
 There are **53 tools**:
 
@@ -77,7 +77,7 @@ There are **53 tools**:
 | **[Main MCP](main-mcp.md)** | 9 | Status, results, logs, devices, and locks |
 | **[Target Board MCP](sub-mcp.md#target-board-mcp)** | 8 | Flash, reset, UART, and tests |
 | **[Local LLM MCP](local-llm.md)** | 8 | Easy work, logs, and reports |
-| [Pipeline Runner](pipeline.md) | 4 | Start, stop, and results of pipelines |
+| [Pipeline Runner](pipeline-runner.md) | 4 | Start, stop, and results of pipelines |
 | **[Patch MCP](sub-mcp.md#patch-mcp)** | 6 | [Bugs, patches, and the changes in a build](../code-modification.md) |
 | [Debug MCP](sub-mcp.md#debug-mcp) | 3 | Registers, crash dump, and GDB |
 | [Equipment MCP](sub-mcp.md#equipment-mcp) | 6 | Voltage, current, waveforms, logic signals, and protocols |
@@ -89,9 +89,9 @@ There are **53 tools**:
 
     | You want | How |
     |---|---|
-    | Send on SPI, I2C, or GPIO, generators, Wi-Fi sniffer | `run_test` with the test of the [Test Interfaces](../test-framework/test-interface.md) or [Test Equipment](../test-framework/test-equipment.md) |
+    | Send on SPI, I2C, or GPIO, generators, Wi-Fi sniffer | `run_test` with the test of the [Test Interfaces](../test-framework/test-interfaces.md) or [Test Equipment](../test-framework/test-equipment.md) |
     | Check of a circuit board or of the logic of an FPGA | `run_test` with `DV-*`, see [Hardware Verification](../hardware/overview.md) |
-    | `valgrind`, `strace`, `tcpdump`, `iperf3`, `gprof` | A step of a [pipeline](pipeline.md), or a test with a [Profiler](../test-framework/profiler.md) |
+    | `valgrind`, `strace`, `tcpdump`, `iperf3`, `gprof` | A step of a [pipeline](pipeline-runner.md), or a test with a [Profiler](../test-framework/profilers.md) |
     | Read and write GitHub issues | A server of its own: [GitHub MCP](github-mcp.md) |
 
 All tools, sorted by MCP:
@@ -115,7 +115,7 @@ All tools, sorted by MCP:
 | Target Board MCP | `reset_target` | Reset a device and restart its firmware | Yes |
 | Target Board MCP | `read_uart_log` | UART output since the last flash or reset, or since a serial port was locked | Yes |
 | Target Board MCP | `write_uart` | Send text over the UART | Yes |
-| Target Board MCP | `get_test_list` | The [board tests](../pytest_framework.md) with their modes, and your own groups | No |
+| Target Board MCP | `get_test_list` | The [board tests](../pytest-framework.md) with their modes, and your own groups | No |
 | Target Board MCP | `run_test` | Run one test or a group in the background, once or repeatedly | No, it locks the instruments itself |
 | Target Board MCP | `get_test_result` | Failed runs, failure rate, and the first errors | No |
 | Target Board MCP | `stop_test` | Stop the tests of `run_test` | No |
@@ -141,9 +141,9 @@ All tools, sorted by MCP:
 | Patch MCP | `get_source_changes` | Which commit, patches, and other changes are in a build, or in the source now, see [Source Changes](../code-modification/source-changes.md) | No |
 | Patch MCP | `report_bug` | Record a problem of the source after the analysis of a failed test | No |
 | Patch MCP | `propose_patch` | Record a recommended fix (PATCH_ID); it changes no source | No |
-| Patch MCP | `apply_patch` | Apply an approved patch to the source of the target board, or add it to a recipe of Yocto, see [Options](../code-modification/patch.md#options) | Your approval of the patch, unless `auto` |
+| Patch MCP | `apply_patch` | Apply an approved patch to the source of the target board, or add it to a recipe of Yocto, see [Options](../code-modification/patch-management.md#options) | Your approval of the patch, unless `auto` |
 | Patch MCP | `update_patch` | Record that a patch is verified or rejected | No |
-| Local LLM MCP | `get_local_llm` | Configured model and installed models | No |
+| Local LLM MCP | `get_local_llm` | Configured model, installed models, and how much of the model is in the graphics card | No |
 | Local LLM MCP | `ask_local_llm` | Start an easy task; the answer is returned or written to a file | No |
 | Local LLM MCP | `get_local_llm_result` | Collect the answers of a started job | No |
 | Local LLM MCP | `delegate_work` | Run a pipeline, summarize its logs, commit, and push | No, it locks the device itself |
@@ -195,7 +195,7 @@ The MCP tools use Linux native tools as well. They only add the status, the wait
 | Debug MCP | `gdb-multiarch`, `openocd` |
 | Profiling MCP | `dmesg`, files in `/proc` and `/sys`, and `perf` |
 | Equipment MCP | No program of Linux: the WaveForms SDK for Digilent, the program Logic 2 for Saleae, and SCPI commands for power supplies and multimeters |
-| Local LLM MCP | `ollama`, `git`, [`gh`](../github-setup.md#what-gh-is-for) |
+| Local LLM MCP | `ollama`, `git`, [`gh`](../setup-github.md#what-gh-is-for) |
 
 !!! warning "Do not go around the lock"
     `openocd` or a serial terminal in a shell can disturb the test of another agent. Reserve the device first: `lnxdev-cli use BD-A openocd ...`

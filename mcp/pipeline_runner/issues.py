@@ -563,7 +563,7 @@ def write_comment(pipeline: PipelineConfig, job: ResultFolder, reports: list[Pip
     return "\n".join(_with_ways(lines, links)) + "\n"
 
 
-LISTS = {"Pipeline Results": "pipeline-results", "CI/CD Results": "ci-cd-results", "CT Results": "pytest-results", "DV Results": "hardware-results", "Hardware Results": "hardware-results", "Patch Results": "patch-results"}  # pages of the site
+LISTS = {"Pipeline Results": "pipeline-results", "CI/CD Results": "ci-cd-results", "CT Results": "ct-results", "DV Results": "hardware-results", "Hardware Results": "hardware-results", "Patch Results": "patch-results"}  # pages of the site
 LIST_OF = {"## CI / CD": "CI/CD Results"} | {f"## {kind} Summary": f"{kind} Results" for kind in ("CI/CD", "CT", "DV", "CT and DV", "Hardware", "Patch")}
 LIST_OF |= {"## PIPELINE Summary": "Pipeline Results"} | {f"## {kind}": f"{kind} Results" for kind in ("CT", "DV", "CT and DV")}
 

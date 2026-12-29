@@ -120,6 +120,13 @@ def list_models(config: LocalLlmConfig, timeout: float = 10) -> list[str]:
     return sorted(model["name"] for model in models)
 
 
+def ollama_version(config: LocalLlmConfig, timeout: float = 10) -> str:
+    try:
+        return f"Version {_request(config, '/api/version', None, timeout).get('version', '?')}"
+    except TimeoutError:
+        raise ToolError(f"Ollama at {config.url} does not answer.") from None
+
+
 def loaded_models(config: LocalLlmConfig, timeout: float = 10) -> dict[str, int]:
     """Return how many percent of each loaded model are in the memory of the graphics card."""
     try:

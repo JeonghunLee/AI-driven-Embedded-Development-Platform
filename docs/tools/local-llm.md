@@ -92,7 +92,7 @@ flowchart LR
 | Summaries, documentation, simple code and tests | Architecture, difficult code, and review |
 
 !!! info "Four roles"
-    The **Local LLM** is one of them. The AI agent is the **Analyst**, the **Development Agent**, or the **Review Agent**, see [Roles of the AI Agents](../agent-setup.md#roles-of-the-ai-agents).
+    The **Local LLM** is one of them. The AI agent is the **Analyst**, the **Development Agent**, or the **Review Agent**, see [Roles of the AI Agents](../setup-ai-agents.md#roles-of-the-ai-agents).
 
 !!! info "Agents know these rules"
     The MCP server sends them to every agent that connects, and `AGENTS.md` describes them in detail.
@@ -107,7 +107,7 @@ The local LLM has the same **two ways** to the tools as an AI agent, and no thir
 | | **1. Pipeline** | 2. Sub MCP |
 |---|---|---|
 | For | Known steps, often repeated: CI, CD, CT | A single job: read the log of a board |
-| Native tools are used by | The [Pipeline Runner](pipeline.md), directly | The [Sub MCP](sub-mcp.md) of the area |
+| Native tools are used by | The [Pipeline Runner](pipeline-runner.md), directly | The [Sub MCP](sub-mcp.md) of the area |
 | Today | `delegate_work` starts the pipeline | `collect_logs` reads the UART through the Target Board MCP, and files itself |
 
 Commit and push need no Sub MCP: they run inside the server `lnxdev-agent_mcp`, with the command `git`.
@@ -157,10 +157,75 @@ The local LLM is not an MCP server. It is the Sub Agent of the AI agents, and th
 | `queue` | `"fifo"` | `"fifo"`: in the order of the requests. `"priority"`: high, then normal, then low |
 | `queue_limit` | `3` | With this many waiting jobs, new ones are refused and the agent does the work itself |
 | `think` | `false` | Let the model reason first: slower, sometimes better |
-| `output_dir` | none | The only directory that it may write files to, such as `result/*/drafts` in the [workspace](../workspace.md). The `*` is one folder, that of a board or `no-board` |
+| `output_dir` | none | The only directory that it may write files to, such as `result/*/drafts` in the [workspace](../check-workspace.md). The `*` is one folder, that of a board or `no-board` |
 
 !!! tip "Change the model at any time"
     Edit the file. The next call uses the new settings, without a restart.
+
+### Check Local LLM
+
+One command checks everything: does Ollama answer, is the model there, how fast is it, and **does the graphics card (GPU) calculate it**?
+
+```bash
+lnxdev-cli model --check
+```
+
+In VS Code it is the task `Local LLM: Check`. Use it after the installation, after a new graphics driver, and when answers become slow. The model of the settings answers once, so it takes some seconds:
+
+| Line | Tells |
+|---|---|
+| `Ollama` | Its version, and whether it runs **on this server** or elsewhere, such as on Windows |
+| `Installed models`, `Model` | What Ollama has, and the model of the settings |
+| `Speed`, `Time to load`, `Context` | Measured with this answer |
+| `Graphics card` | Its name and memory, if this Linux sees it |
+| `NVIDIA driver`, `CUDA of the driver` | Its version, and the newest CUDA that it can run |
+| `CUDA in Ollama`, **`CUDA in use`** | Ollama brings its own CUDA, usually several versions, and takes one at its start |
+| `Compute capability` | The generation of the graphics card, for example 7.5 for Turing |
+| **`Uses the GPU`** | **`YES`**, `ONLY 61 %`, or `NO`, see [Check GPU](#check-gpu) |
+| `To do` | Only without `YES`: the cause, and the command that helps |
+
+The exit code is `0` only with `YES`.
+
+**The state of the server now:** [Local LLM of Server-JH](https://jeonghunlee.github.io/AI-driven-Embedded-Development-Platform/tests/Server-JH/server.html#local-llm). Its page shows the last check with the date. It is updated with the next published result, or with `lnxdev-cli config --server --publish`.
+
+#### Check GPU
+
+**Without the GPU, Ollama takes the processor and gives no warning**: it still answers, only much slower. So `lnxdev-cli model --check` does not believe that a card is there. It lets the model answer, and then asks Ollama how much of the model is in the memory of the card:
+
+| `Uses the GPU` | Meaning |
+|---|---|
+| **`YES`** | All of the model is in the graphics card |
+| `ONLY 61 %` | It is too large, so the processor calculates the rest |
+| `NO` | The processor calculates everything |
+
+**You do not have to remember it:** the [Monitor MCP](monitor.md) looks every minute. If a loaded model is not completely in the graphics card, `lnxdev-cli status` shows the Local LLM MCP with `error`, and keeps it as an event with its time. The Monitor MCP never loads a model itself, so it cannot see it before the first job. AI agents see the same share as `gpu_percent` of `get_local_llm`.
+
+**To repair it**, run this in a terminal, or the task `Local LLM: Fix GPU`. It finds the cause, shows the commands, and changes nothing before you say `y`. They need `sudo`:
+
+```bash
+lnxdev-cli model --fix
+```
+
+To look yourself:
+
+```bash
+ollama ps       # PROCESSOR must say 100% GPU; only while a model is loaded
+nvidia-smi      # the graphics card, its driver, and its memory
+```
+
+??? info "CUDA: the two versions are not the same thing"
+    **CUDA** is how a program calculates with a graphics card of NVIDIA. The version of the **driver** is only the limit: a driver with 13.5 also runs programs for CUDA 12. The version **in use** comes with Ollama. So you install only the driver, and no CUDA Toolkit.
+
+    On Server-JH with an RTX 2060, the part for CUDA 13 of Ollama 0.40.26 has stopped at its first calculation, and the part for CUDA 12 works, with 50 to 55 tokens per second. The processor alone reaches 8 (2026-12-29).
+
+??? question "Why does it not use the GPU?"
+    | Cause | How the check sees it | What helps; **bold** is done by `--fix` |
+    |---|---|---|
+    | The model is too large | A part is in the graphics card | A smaller model, or a smaller `context_tokens` |
+    | Ollama was started before the driver was installed | Linux finds `libcuda.so.1` | **Start Ollama again** |
+    | **WSL has the driver, but Linux does not find it** | It is only in `/usr/lib/wsl/lib` | **Register it with `ldconfig`, and start Ollama again** |
+    | The newest CUDA part of Ollama hangs with this card | The model is loaded, but gives no answer until the time limit | **Use its older part**, `cuda_v12`, in `/etc/systemd/system/ollama.service.d/gpu.conf` |
+    | No driver | `libcuda.so.1` is nowhere | Install it; for WSL [on Windows](../test-framework/profilers.md#nvidia-gpu-profilers), never inside WSL |
 
 ### Which Model
 
@@ -171,10 +236,12 @@ flowchart LR
     A["lnxdev-cli model <br/> Ollama answers? <br/> Memory of the GPU?"] --> B["Largest model <br/> that fits"]
     B -->|"ollama pull"| C["lnxdev-cli model --try <br/> Right answers? <br/> How fast?"] --> D["Best model"]
 
-    classDef focus fill:#f08c0033,stroke:#f08c00,stroke-width:3px
+    classDef focus fill:#f08c0033,stroke:#f08c00,stroke-width:4px,font-weight:bold
     classDef result fill:#2f9e4433,stroke:#2f9e44,stroke-width:2px
-    class A,C focus
+    classDef entry fill:#1c7ed633,stroke:#1c7ed6,stroke-width:2px
+    class A entry
     class B,D result
+    class C focus
 ```
 
 !!! info "How to read the picture"
@@ -209,7 +276,7 @@ flowchart LR
 The model with the most right answers is recommended, and of equal ones the fastest. With fewer than 80 % none is.
 
 !!! warning "Ollama on Windows, server in WSL"
-    WSL does not see the graphics card then. Run `nvidia-smi` in PowerShell, and give the memory: `lnxdev-cli model --memory 6`. How much of a model is in the graphics card is always right, because Ollama tells it.
+    WSL may not see the graphics card. Then run `nvidia-smi` in PowerShell, and give the memory: `lnxdev-cli model --memory 6`. How much of a model is in the graphics card is always right, because Ollama tells it.
 
 !!! example "Compared on 2026-12-29 with 6 GB of memory"
     | Model | Right | One answer | Tokens per second | In the graphics card | Wrong |
@@ -287,7 +354,7 @@ flowchart LR
 !!! info "How to read the picture"
     | In the picture | Meaning |
     |---|---|
-    | **`delegate_work`** | Returns a [`RUN_ID`](../ids.md) at once. The AI agent does not wait |
+    | **`delegate_work`** | Returns a [`RUN_ID`](../id-structure.md) at once. The AI agent does not wait |
     | **Wait, run, unlock** | A program does this, not the model. So a wrong answer cannot start a wrong command |
     | **Local LLM** | Gets the errors and warnings from the logs, and sums them up. If there are none, it has nothing to do |
     | AI agent at the end | Reads the short report, and opens a log only where the report points to |
@@ -305,7 +372,7 @@ flowchart LR
 
 | Tool | Work |
 |---|---|
-| `delegate_work` | Run a [pipeline](pipeline.md) once or many times, summarize its logs, and optionally commit and push; with `sec_run_interval`, it [pauses between two runs](../pytest_framework.md#speed-of-the-repetition); with `continuous`, it only tests again while the source stays the same |
+| `delegate_work` | Run a [pipeline](pipeline-runner.md) once or many times, summarize its logs, and optionally commit and push; with `sec_run_interval`, it [pauses between two runs](../pytest-framework.md#speed-of-the-repetition); with `continuous`, it only tests again while the source stays the same |
 | `collect_logs` | Read the UART log of a locked board, or listen to its serial port; read `/proc`, `/sys`, and log files, and check them |
 | `ask_local_llm` | Any other easy task on text or files |
 
@@ -355,7 +422,7 @@ flowchart LR
 
 2. Review it. Correct mistakes and fill in the verification.
 
-3. Push the branch and open a draft pull request. This needs the GitHub CLI `gh` with a login that may open pull requests, see [Setup GitHub](../github-setup.md#what-gh-is-for).
+3. Push the branch and open a draft pull request. This needs the GitHub CLI `gh` with a login that may open pull requests, see [Setup GitHub](../setup-github.md#what-gh-is-for).
 
     ```bash
     lnxdev-cli pr --create --from-file /tmp/pr.md

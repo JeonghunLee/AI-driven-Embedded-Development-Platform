@@ -141,6 +141,13 @@ def test_local_llm(config, tmp_path, monkeypatch):
     assert read_mcp_status()[-1].error == "The model a is not installed in Ollama."
     monkeypatch.setattr("main_mcp.mcp_status.list_models", lambda config, timeout: ["a:latest"])
     assert read_mcp_status()[-1] == McpStatus("Local LLM MCP", "idle", [])
+    loaded = {"a": 61}
+    monkeypatch.setattr("main_mcp.mcp_status.loaded_models", lambda config, timeout: loaded)
+    assert "Only 61 % of a are in the graphics card" in read_mcp_status()[-1].error
+    loaded.clear()  # Ollama unloads it after some minutes, which repairs nothing
+    assert read_mcp_status()[-1].status == "error"
+    loaded["a"] = 100
+    assert read_mcp_status()[-1].status == "idle"
     with ticket(load_local_llm_config(), "codex", "Summarize the log"):
         assert read_mcp_status()[-1] == McpStatus("Local LLM MCP", "busy", ["codex: Summarize the log (running)"])
     assert read_mcp_status()[-1].status == "idle"

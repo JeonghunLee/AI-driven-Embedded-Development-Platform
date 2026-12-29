@@ -159,6 +159,7 @@ for name in wifisniffer linux-arm64; do  # the same: they run on a board, so the
 done
 cp "$root/target_reference/README.md" "$workspace/target_reference/"
 mkdir -p "$workspace/target_tools"  # the cross compilers, and for each project a file with their paths
+for name in mcp target_projects target_tools target_reference; do cp "$root/$name/SKILL.md" "$workspace/$name/"; done  # how agents use them
 for file in "$root"/target_tools/*.toml; do
     target="$workspace/target_tools/${file##*/}"
     [[ -e "$target" || ! -d "$workspace/target_projects/$(basename "$file" .toml)" ]] || cp "$file" "$target"

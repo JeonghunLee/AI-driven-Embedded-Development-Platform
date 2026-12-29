@@ -70,6 +70,7 @@ from sub_mcp.local_llm.local_llm import (
     LocalLlmResult,
     check_output_file,
     list_models,
+    loaded_models,
     read_system_file,
     read_text_file,
     run_task,
@@ -588,14 +589,18 @@ class LocalLlm:
     installed_models: list[str]
     waiting_jobs: int
     accepts_jobs: bool  # False: the queue is long, so do the work yourself
+    gpu_percent: int | None  # of the model in the graphics card; 0: the processor calculates, and it is slow. None: it is not loaded now
 
 
 @mcp.tool(annotations=ToolAnnotations(read_only_hint=True))
 def get_local_llm() -> LocalLlm:
-    """Show the local LLM (Ollama) that ask_local_llm uses and which models are installed."""
+    """Show the local LLM (Ollama) that ask_local_llm uses, which models are installed, and how much of the model is in the graphics card.
+
+    With gpu_percent below 100 it is slow: `lnxdev-cli model --check` on the server tells why.
+    """
     config = load_local_llm_config()
     waiting = waiting_requests()
-    return LocalLlm(config.url, config.model, list_models(config), waiting, waiting < config.queue_limit)
+    return LocalLlm(config.url, config.model, list_models(config), waiting, waiting < config.queue_limit, loaded_models(config).get(config.model))
 
 
 @dataclass

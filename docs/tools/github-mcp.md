@@ -3,7 +3,7 @@
 <br/>
 
 !!! abstract "GitHub MCP"
-    Reads and writes the **issues** of the repository, for the AI agents and for [GitHub Issue-driven Workflow](repeat-tests.md).
+    Reads and writes the **issues** of the repository, for the AI agents and for [GitHub Issue-driven Workflow](github-issue-driven-workflow.md).
     It is the [official GitHub MCP](https://github.com/github/github-mcp-server); this project only installs it and limits what it may do.
 
 ```mermaid
@@ -59,7 +59,7 @@ flowchart LR
 | Step | Command |
 |---|---|
 | **1. Install it** into `mcp/tools/` | `~/.local/bin/lnxdev-github-mcp install` |
-| 2. Save a token, if tests start from issues | See [GitHub Token](../github-setup.md#token) |
+| 2. Save a token, if tests start from issues | See [GitHub Token](../setup-github.md#token) |
 | 3. Connect an agent | On your PC, with one of the commands below |
 
 === "Claude Code"
@@ -74,9 +74,9 @@ flowchart LR
     codex mcp add github -- ssh -T dev-server .local/bin/lnxdev-github-mcp
     ```
 
-`dev-server` is the [name of your server](../mcp-server.md#the-name-dev-server). What the parts mean is in [Setup AI Agents](../agent-setup.md#what-the-entry-means).
+`dev-server` is the [name of your server](../setup-linux-server.md#the-name-dev-server). What the parts mean is in [Setup AI Agents](../setup-ai-agents.md#what-the-entry-means).
 
-Without a [token](../github-setup.md#token), an agent can still use it: GitHub then asks you to log in with the browser, again after each start.
+Without a [token](../setup-github.md#token), an agent can still use it: GitHub then asks you to log in with the browser, again after each start.
 
 **Pull requests are off.** Turn them on in `server.toml` only if you want them; the token then also needs **Pull requests: Read and write**:
 
@@ -86,4 +86,4 @@ toolsets = ["issues", "pull_requests"]
 ```
 
 !!! success "Next"
-    Start tests from an issue with [GitHub Issue-driven Workflow](repeat-tests.md).
+    Start tests from an issue with [GitHub Issue-driven Workflow](github-issue-driven-workflow.md).

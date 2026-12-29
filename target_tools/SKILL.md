@@ -1,0 +1,22 @@
+---
+name: make-toolchain
+description: "How to add a cross compiler or SDK to target_tools: the file <PROJECT>.toml with the folders of the compilers that a project uses."
+---
+
+# Add a Toolchain
+
+1. Write `target_tools/<PROJECT>.toml`, with the name of the folder in `target_projects/`:
+
+   ```toml
+   # Cross compilers of the project target_projects/<PROJECT>: a name, and the folder with its programs.
+   gcc-arm = "/opt/gcc-arm-14.2/bin"   # outside the workspace: the whole path
+   gcc-riscv = "gcc-riscv-13/bin"      # in target_tools: without a / in front
+   ```
+
+2. Check it: `lnxdev-cli config --check` shows `Found` or `Wrong`.
+
+Rules:
+
+- Leave an SDK in `/opt` where it is. ESP-IDF: `lnxdev-cli install esp-idf`.
+- Never guess a path or a version: ask the user. Never use `export PATH` in `~/.bashrc`.
+- Compilers are never in Git. Other programs belong into `mcp/tools`.

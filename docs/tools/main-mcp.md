@@ -4,13 +4,13 @@
 
 !!! abstract "Main MCP"
     The **Master**: it knows the status of every board and instrument, and gives each one to only one job at a time. It always runs, also while no agent is connected.
-    [Queue Management](queue.md) · [Device Locks](device-locks.md) · [Monitor](monitor.md) · [Sub MCP](sub-mcp.md) · [System Architecture](../index.md#main-mcp)
+    [Queue Management](queue-management.md) · [Device Locks](device-locks.md) · [Monitor](monitor.md) · [Sub MCP](sub-mcp.md) · [System Architecture](../index.md#main-mcp)
 
 ## What Is the Main MCP
 
 <br/>
 
-The Main MCP is the **control center** of the server. It knows which boards and instruments are in use and what runs now, and it decides who may start. It does not build, flash, or test: the [Pipeline Runner](pipeline.md) and the [Sub MCPs](sub-mcp.md) do that.
+The Main MCP is the **control center** of the server. It knows which boards and instruments are in use and what runs now, and it decides who may start. It does not build, flash, or test: the [Pipeline Runner](pipeline-runner.md) and the [Sub MCPs](sub-mcp.md) do that.
 
 ```mermaid
 ---
@@ -83,7 +83,7 @@ flowchart LR
     When a pipeline starts, **every Sub MCP that it uses gets the status `pipeline`** and names the pipeline, the run, and the step, until the run ends. This includes the adapter that the board is connected through, because it is the same hardware. All others stay `idle`.
     A **test** is not a pipeline: with `hil`, its board and instruments show `busy`. With `mock`, it uses no device, so it is only in the first lines of the output.
 
-!!! example "The pipeline `PL-hello` on the virtual board `BD-Sim-1`"
+??? example "The pipeline `PL-hello` on the virtual board `BD-Sim-1`"
     A part of the output of `lnxdev-cli status`:
 
     ```text
@@ -101,10 +101,10 @@ flowchart LR
     | **`pipeline`** | The status of this Sub MCP |
     | `pipeline/PL-hello in ...` | Which pipeline, and the folder of its project |
     | `run-001 of 3`, `test.print` | The run, and the step that runs now |
-    | **`about 3 s left`** | The rest of this run. It is shown only after 5 earlier runs that passed, see [Time Estimates](queue.md#time-estimates) |
+    | **`about 3 s left`** | The rest of this run. It is shown only after 5 earlier runs that passed, see [Time Estimates](queue-management.md#time-estimates) |
     | `all runs about 18 s` | The rest of all runs that were started together |
 
-In a terminal, `lnxdev-cli status` shows the same status, and [`lnxdev-cli use`](device-locks.md#use-from-a-terminal) reserves a device or a project for a command. How to find all programs and read their status is in [Find Them](../workspace.md#check-the-status).
+In a terminal, `lnxdev-cli status` shows the same status, and [`lnxdev-cli use`](device-locks.md#use-from-a-terminal) reserves a device or a project for a command. How to find all programs and read their status is in [Find Them](../check-workspace.md#check-the-status).
 
 ### Read a Stored Log
 
@@ -139,8 +139,8 @@ The report names the errors. `get_job_log` shows everything that was stored, als
 | **Service** | `lnxdev-main_mcp` always runs; `systemd` is its watchdog |
 | **[Status](#one-place-for-every-status)** | Every board, instrument, pipeline, and test in use; it survives a restart |
 | **[Status of all Sub MCPs](#the-main-mcp-knows-every-sub-mcp)** | Who uses them, who waits, what is missing, is the process alive, and which single job runs |
-| **[Waiting line](queue.md#who-gets-a-device)** | Pipelines, tests, and the Sub Agent wait for a device in the order in which they came; the start of the next one is estimated |
-| [Time estimate](queue.md#time-estimates) | How long a run already lasts, and how long it still takes, from at least 5 earlier runs |
+| **[Waiting line](queue-management.md#who-gets-a-device)** | Pipelines, tests, and the Sub Agent wait for a device in the order in which they came; the start of the next one is estimated |
+| [Time estimate](queue-management.md#time-estimates) | How long a run already lasts, and how long it still takes, from at least 5 earlier runs |
 | Local LLM | The only [queue for jobs](local-llm.md), `fifo` or `priority` |
 | [One job for each project](device-locks.md#three-ways-in-one-lock) | Reserved like a board while it is built and flashed, for agents, commands, and GitHub issues alike |
 | **[Monitor MCP](monitor.md#monitor-mcp)** | Checks the Sub MCPs, tools, cables, and runs all the time |
@@ -156,7 +156,7 @@ The report names the errors. `get_job_log` shows everything that was stored, als
 !!! question "Why is there no queue for every Sub MCP?"
     A single job, such as reading a register, takes a moment, so nobody has to stand in line for it. What takes long is a pipeline or a repeated test, and it does not wait for a Sub MCP but for a **board**. So the line is at the device. The local LLM is different: one answer can take a minute, and all agents share one model.
 
-    A board gets a queue [only if it is needed](queue.md#queue-only-if-needed).
+    A board gets a queue [only if it is needed](queue-management.md#queue-only-if-needed).
 
 ## Remote Access
 

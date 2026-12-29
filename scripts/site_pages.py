@@ -1,0 +1,87 @@
+"""Hook of MkDocs: pages without empty space, IDs in one line, and old addresses that still work.
+
+A page has the name of its title, so a new title gives a new address. At the old one, a small page leads to the new one: links from a
+blog, an issue, or a bookmark still work.
+"""
+
+import json
+import re
+from pathlib import Path
+
+PAGES = {  # old name, and new name, below docs/ and without its ending
+    "mcp-server": "setup-linux-server",
+    "agent-setup": "setup-ai-agents",
+    "github-setup": "setup-github",
+    "workspace": "check-workspace",
+    "vscode-debug": "debug-in-vs-code",
+    "ids": "id-structure",
+    "pytest_framework": "pytest-framework",
+    "target-board": "target-boards",
+    "tools/pipeline": "tools/pipeline-runner",
+    "tools/repeat-tests": "tools/github-issue-driven-workflow",
+    "tools/queue": "tools/queue-management",
+    "tools/ids": "tools/ids-in-the-mcp",
+    "test-framework/profiler": "test-framework/profilers",
+    "test-framework/test-interface": "test-framework/test-interfaces",
+    "tests/pytest-results": "tests/ct-results",
+    "tests/remote-server": "tests/all-servers",
+    "code-modification/bug": "code-modification/bug-management",
+    "code-modification/patch": "code-modification/patch-management",
+    "code-modification/approval": "code-modification/approval-verification",
+    "hardware/schematic": "hardware/schematic-erc",
+    "hardware/layout": "hardware/pcb-layout-drc",
+    "hardware/simulation": "hardware/circuit-simulation",
+    "hardware/rtl": "hardware/rtl-verification",
+    "hardware/waveform": "hardware/waveform-analysis",
+    "hardware/board": "hardware/order-and-finished-board",
+    "analysis/firmware": "analysis/firmware-analysis",
+    "analysis/performance": "analysis/performance-analysis",
+    "analysis/network": "analysis/network-analysis",
+    "analysis/hardware": "analysis/hardware-analysis",
+    "specification/cli": "specification/cli-commands",
+    "specification/issue-forms": "specification/github-issue-forms",
+    "specification/result-format": "specification/result-data-format",
+    "development/status": "development/implementation-status",
+    "development/roadmap": "development/development-roadmap",
+}  # fmt: skip
+MOVED = {  # sections of the old page mcp-server that have a page of their own now
+    "vs-code-tasks": "vs-code-tasks server-tasks run-and-debug tests-in-the-testing-view documentation-tasks development-tasks",
+    "install-tools": "install-tools the-checklist settings-and-devices states-of-the-programs automatic download-by-hand a-way-of-its-own permissions lists-of-packages on-your-pc see-it-as-a-graph",
+    "ssh-keys": "ssh-keys pc-to-server server-to-github",
+}  # fmt: skip
+
+
+def page(old: str, new: str) -> str:
+    """Return the page for an old address. It keeps the part after #, which only the browser knows."""
+    moved = {section: name for name, sections in MOVED.items() for section in sections.split()} if old == "mcp-server" else {}
+    target = new.rsplit("/", 1)[-1]
+    return f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<title>This page has moved</title>
+<script>
+const moved = {json.dumps(moved)};
+const section = location.hash.slice(1);
+location.replace((moved[section] || "{target}") + ".html" + (section && moved[section] !== section ? "#" + section : ""));
+</script>
+</head>
+<body>This page has moved to <a href="{target}.html">{target}</a>.</body>
+</html>
+"""
+
+
+def on_page_content(html: str, **_) -> str:
+    """Remove the empty lines that <br/> makes above and below a heading, and keep an ID such as DV-DRC-001 in one line: less scrolling."""
+    html = re.sub(r"(</h[1-6]>)(?:\s*<p><br\s*/?></p>)+", r"\1", html)
+    html = re.sub(r"(?:<p><br\s*/?></p>\s*)+(?=<h[1-6])", "", html)
+    return re.sub(r"<code>(?=[A-Z]{2,7}-[\w*-]{1,20}</code>)", '<code class="id">', html)
+
+
+def on_post_build(config, **_) -> None:
+    for old, new in PAGES.items():
+        path = Path(config["site_dir"]) / f"{old}.html"
+        if not path.exists():
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(page(old, new), encoding="utf-8")

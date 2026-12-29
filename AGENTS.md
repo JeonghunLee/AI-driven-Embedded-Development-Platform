@@ -38,7 +38,7 @@ python -m pytest
 - Run configured pipelines with the MCP tools `delegate_work` or `run_pipeline` (build, then deploy and flash, then test), and do other work meanwhile. Do not use the command `lnxdev-cli run`: it is for people and cron, comes after all agents and issues, and stops when one of these needs its device. Analyze from the errors and warnings in the report, and read code or logs only where they point; `get_job_log` reads every stored log by its `run_id`, also without a shell. To find rare failures, repeat only the tests with `repeat` and `continuous` of `delegate_work`, and see what is free with `get_mcp_status`.
 - `get_source_changes` tells which commit, patches, and other changes are in a build. Use it when a result does not fit the source that you see, and compare with the last good build by `since`. File names and diffs stay on the server: never put them into an issue.
 - Look into `get_bugs` before you analyze a failed test. After the analysis, record a problem of the target source with `report_bug` (`BUG_ID`), and the fix with `propose_patch` (`PATCH_ID`). Only the user approves a patch, with `lnxdev-cli patch approve <PATCH_ID>`: never run this command and never change `[patches]` in `server.toml` yourself. Then apply it with `apply_patch`, never by hand; the settings decide about the branch, the commit, and the push in the project. With `approval = "auto"` go on without asking. With `update_patch`, `verified` needs a job in which the tests of the bug have passed as often as they ran before. Name both in the commit message. The server writes the pages of all patches into `target_projects/patch/<PROJECT>/`, so never edit them by hand.
-- Every work has an ID: `CI_ID` (build and verify), `CD_ID` (bring a kept build onto a board), `CT_ID` (test of a board, `CT-*`), `DV_ID` (test of a design such as a PCB, `DV-*`), and `PIPELINE_ID` (all together). Each start of one of them gives a new `RUN_ID`, the name of its result folder; the tools return and take it as `run_id`. All IDs are defined in `docs/ids.md`, and each kind begins with two letters of its own: `PL-` pipeline, `CI-`, `CD-`, `CT-`, `DV-`, `BD-` board, `HW-`, `BG-` bug, `PT-` patch. Give a new pipeline or board its letters. An `HW_ID` is one version of a hardware design (PCB, module, or FPGA logic), in `mcp/pipeline_runner/hw_ids.toml`; a board names all designs in it with `hw_ids`: never change an old version, add the next number. Run one CI_ID alone with `build_project`, and a CI_ID or CD_ID with `run_pipeline`; both are defined in `mcp/pipeline_runner/ci_cd_ids.toml`, and the builds are in `result/<BOARD_ID>/builds/<CI_ID>/<commit>/`.
+- Every work has an ID: `CI_ID` (build and verify), `CD_ID` (bring a kept build onto a board), `CT_ID` (test of a board, `CT-*`), `DV_ID` (test of a design such as a PCB, `DV-*`), and `PIPELINE_ID` (all together). Each start of one of them gives a new `RUN_ID`, the name of its result folder; the tools return and take it as `run_id`. All IDs are defined in `docs/id-structure.md`, and each kind begins with two letters of its own: `PL-` pipeline, `CI-`, `CD-`, `CT-`, `DV-`, `BD-` board, `HW-`, `BG-` bug, `PT-` patch. Give a new pipeline or board its letters. An `HW_ID` is one version of a hardware design (PCB, module, or FPGA logic), in `mcp/pipeline_runner/hw_ids.toml`; a board names all designs in it with `hw_ids`: never change an old version, add the next number. Run one CI_ID alone with `build_project`, and a CI_ID or CD_ID with `run_pipeline`; both are defined in `mcp/pipeline_runner/ci_cd_ids.toml`, and the builds are in `result/<BOARD_ID>/builds/<CI_ID>/<commit>/`.
 - After a failure, look at the kernel first: `get_kernel_log` (`dmesg`), then `get_kernel_state` (`/proc`, `/sys`), and only then at the app. A board with Linux is asked on its UART console before SSH, see `docs/linux-analysis.md`.
 - Create a fixture in `mcp/pytest/fixtures/` only for a custom test that combines two or more functions. A function belongs to the Test Interface, Test Equipment, Test Tools, or Profiler; one device can have several, such as the wave generator and the oscilloscope of a Digilent. A test with a single one names it in its marker, such as `profiler="iperf3"`, and has no fixture.
 - When adding or changing an MCP tool, update the tool lists in `README.md` and `docs/tools/overview.md` as well.
@@ -82,15 +82,23 @@ There are four roles. The Local LLM has its own; the user gives each AI Agent on
 
 ## Skills
 
-A skill is a file `SKILL.md`: the steps and rules for one kind of work. It starts with its `name` and a `description` that says when to use it. **Claude Code and Codex both read the whole `SKILL.md` before they start such work**, and follow it.
+A skill is a file `SKILL.md`: the steps and rules for one kind of work. It starts with its `name` and a `description` that says when to use it. **Claude Code and Codex both read the whole `SKILL.md` before they start such work**, and follow it. New files are made from its templates, so that all of them have the same format; never invent another one.
 
 | Skill | Read it before you | File |
 | :--- | :--- | :--- |
+| `use-mcp`: how to use the MCP tools | work with a board, an instrument, or a pipeline | `mcp/SKILL.md`; on a server `~/workspace/mcp/SKILL.md` |
 | `make-configs`: how to make the settings files | make or change a file in `mcp/configs/`: for a board, a debug probe, an instrument, or the server | `mcp/configs/SKILL.md`; on a server `~/workspace/mcp/configs/SKILL.md` |
+| `make-pipeline`: how to make a pipeline, always in the same format | make or change a folder `PL-<name>` in `mcp/pipeline_runner/`: settings, steps, IDs, or README | `mcp/pipeline_runner/SKILL.md`; on a server `~/workspace/mcp/pipeline_runner/SKILL.md` |
+| `make-test`: how to make a test with its `CT_ID` or `DV_ID` | make or change a test or a fixture in `mcp/pytest/` | `mcp/pytest/SKILL.md`; on a server `~/workspace/mcp/pytest/SKILL.md` |
+| `make-project`: how to add the source of a board | add or change a project in `target_projects/` | `target_projects/SKILL.md`; on a server `~/workspace/target_projects/SKILL.md` |
+| `make-toolchain`: how to add a cross compiler | add a compiler or SDK, or change a file in `target_tools/` | `target_tools/SKILL.md`; on a server `~/workspace/target_tools/SKILL.md` |
+| `use-reference`: how to use the designs of other companies | read, copy, or add a design in `target_reference/` | `target_reference/SKILL.md`; on a server `~/workspace/target_reference/SKILL.md` |
+| `write-docs`: how to write a page of the site | add, change, rename, or split a page in `docs/` | `docs/SKILL.md`; only in this repository |
 
 - The text is only in the folder that it describes. `.claude/skills/<name>/SKILL.md` for Claude Code and `.agents/skills/<name>/SKILL.md` for Codex have the same `name` and `description`, and lead to it. If your agent does not list the skill, open the file in the table.
-- A new skill needs these three files and a line in this table. Do not write a `README.md` with the same content next to it.
-- When a setting, an example, or `lnxdev-cli config` changes, update the skill with it.
+- Every `SKILL.md` is in this table; `scripts/check_docs.py` reports a missing one. A new skill needs these three files and a line here.
+- **`README.md` explains, `SKILL.md` instructs.** `README.md` says what a folder is and what is in it; `SKILL.md` says in short steps how to make or use something there. Never write the same content into both: link to the other one.
+- When a setting, an example, or `lnxdev-cli config` changes, update `make-configs` with it; when the format of a pipeline changes, `make-pipeline`.
 
 ## Documentation
 
@@ -104,7 +112,7 @@ python scripts/check_docs.py       # commands, tools, and names agree with the s
 
 Define a new structure or feature in the documentation first, marked as **Planned**, then implement it. Agents work from these pages, so a wrong name there becomes wrong work.
 
-Every command and process starts with `lnxdev-`. People type only `lnxdev-cli`. Follow `RULE_MKDOCS.md` when adding or editing a page.
+Every command and process starts with `lnxdev-`. People type only `lnxdev-cli`. Follow the skill `write-docs`, `docs/SKILL.md`, when adding or editing a page.
 
 The site is public at <https://jeonghunlee.github.io/AI-driven-Embedded-Development-Platform/>. It is published by `.github/workflows/github_pages.yaml` only when a `v*` tag is pushed, not on merges to `main`. When a server has pushed test results to its own DB Branch (`db_result_00`, ...; one server each), it is built again from the latest tag with these results; never merge, edit, or delete these branches. The same workflow then creates the GitHub release, whose version the site header shows. Create and push tags only when the user asks.
 
@@ -158,6 +166,7 @@ The projects for the target boards are in `target_projects/`, one folder for eac
 ~/workspace/
 ├── .vscode/                   # tasks.json: VS Code Tasks of the server; settings.json: its tests; launch.json: Run and Debug; extensions.json: what they need; written by the installation
 ├── target_projects/           # the projects for the target boards
+│   ├── SKILL.md               # skill for AI agents
 │   ├── hello/                 # the example firmware; the project that a pipeline builds without directory
 │   ├── esp32/                 # the firmware of the ESP32, the ESP32-S3, and the virtual ESP32
 │   ├── wifisniffer/           # the firmware of the Wi-Fi sniffer, and linux-arm64/ that of BD-Sim-Linux; only if you install them
@@ -165,19 +174,24 @@ The projects for the target boards are in `target_projects/`, one folder for eac
 │   └── patch/                 # the patches of all projects; PATCHES.md: one list
 │       └── <PROJECT>/         # <PATCH_ID>.md: bug, tests, and analysis; <PATCH_ID>.diff: the change
 ├── target_tools/              # cross compilers for the target boards
+│   ├── SKILL.md               # skill for AI agents
 │   ├── <PROJECT>.toml         # the paths of those that this project uses, here or outside, such as in /opt
 │   └── esp-idf/               # one folder for each that is installed here
 ├── target_reference/          # designs of other companies to compare with, and to start an own board from; read only
+│   ├── SKILL.md               # skill for AI agents
 │   ├── AM62A7/                # SK-AM62A-LP of TI; SOURCE.txt has its address
 │   └── ESP32-S3/              # ESP32-S3-DevKitC-1 of Espressif
 ├── mcp/                       # everything that automates the boards
+│   ├── SKILL.md               # skill for AI agents: how to use the MCP tools
 │   ├── configs/               # devices.toml: boards; BD-<name>.cfg: OpenOCD; pytest.test_equipments.<name>.toml: instruments; server.toml: the server
 │   │   ├── SKILL.md           # skill for AI agents: how to make these files
 │   │   └── examples/          # complete settings for typical servers, one folder for each
 │   ├── pipeline_runner/       # settings for all pipelines, and one folder for each pipeline
+│   │   ├── SKILL.md           # skill for AI agents: how to make a pipeline
 │   │   └── PL-<name>/         # PL-<name>.toml: settings; PL-<name>.sh: steps; README.md
 │   ├── tools/                 # only tools: programs of the server, such as FastHenry, KiCad libraries, and Pandoc
 │   ├── pytest/                # tests of the boards
+│   │   ├── SKILL.md           # skill for AI agents: how to make a test
 │   │   ├── fixtures/          # combinations of interfaces and instruments
 │   │   ├── test_interfaces/   # communication: uart/, usb/, jtag/, spi/, i2c/, mdio/, gpio/, fifo/, and network/, with mock/ and hil/
 │   │   ├── test_equipments/   # instruments: ftdi/, digilent/, saleae/, fpga/, thermal_camera/, and wifi_sniffer/, with mock/, and hil/ except for fpga/ and thermal_camera/

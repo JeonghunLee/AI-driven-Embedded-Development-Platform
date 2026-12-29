@@ -18,7 +18,7 @@ body:
     id: server
     attributes:
       label: Server
-      description: The development server that runs the test. Only this one has its boards and instruments, so choose it for hil. See the [list of servers](https://jeonghunlee.github.io/AI-driven-Embedded-Development-Platform/tests/remote-server.html).
+      description: The development server that runs the test. Only this one has its boards and instruments, so choose it for hil. See the [list of servers](https://jeonghunlee.github.io/AI-driven-Embedded-Development-Platform/tests/all-servers.html).
       options:
         - Any server
         - Server-JH
@@ -208,7 +208,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        **What is supported?** More about the [tests](https://jeonghunlee.github.io/AI-driven-Embedded-Development-Platform/pytest_framework.html)
+        **What is supported?** More about the [tests](https://jeonghunlee.github.io/AI-driven-Embedded-Development-Platform/pytest-framework.html)
 
         | CT_ID | What it checks | mock | hil |
         | --- | --- | --- | --- |

@@ -4,7 +4,7 @@
 
 !!! abstract "Hardware Verification"
     Checks a **design**: the circuit diagram, the layout, and the logic of an FPGA, while all of it is still a file. Each version of a design has an ID, the **`HW_ID`**, and each check has a name with **`DV`** (Design Verification).
-    [All IDs](../ids.md) · [Hardware Results](../tests/hardware-results.md)
+    [All IDs](../id-structure.md) · [Hardware Results](../tests/hardware-results.md)
 
 ```mermaid
 flowchart LR
@@ -88,12 +88,12 @@ You name the designs of a board with [`hw_ids`](#connect-it-with-a-real-board).
 
 | Verification | Checks | Tests | Tools |
 |---|---|---|---|
-| **[Schematic](schematic.md)** | Electrical Rule Check (**ERC**) of the circuit diagram | `DV-ERC-*` | KiCad |
-| **[PCB Layout](layout.md)** | Design Rule Check (**DRC**) of the layout, and the files for the factory | `DV-DRC-*` | KiCad, Gerbv |
-| **[Circuit Simulation](simulation.md)** | Voltages, currents, and fast signals | `DV-SIM-*` | ngspice, Xyce, FastHenry, FastCap, openEMS, GNU Radio |
-| **[RTL Verification](rtl.md)** | The logic of an FPGA | `DV-RTL-*` | Icarus Verilog, cocotb |
-| **[Waveform Analysis](waveform.md)** | Digital signals, looked at by a person | No test of its own | GTKWave |
-| **[Real board](board.md)** | The finished board (**HIL**, Hardware-in-the-Loop) | `CT-*` with `hil` | [Pytest](../pytest_framework.md), [Test Equipment](../test-framework/test-equipment.md) |
+| **[Schematic](schematic-erc.md)** | Electrical Rule Check (**ERC**) of the circuit diagram | `DV-ERC-*` | KiCad |
+| **[PCB Layout](pcb-layout-drc.md)** | Design Rule Check (**DRC**) of the layout, and the files for the factory | `DV-DRC-*` | KiCad, Gerbv |
+| **[Circuit Simulation](circuit-simulation.md)** | Voltages, currents, and fast signals | `DV-SIM-*` | ngspice, Xyce, FastHenry, FastCap, openEMS, GNU Radio |
+| **[RTL Verification](rtl-verification.md)** | The logic of an FPGA | `DV-RTL-*` | Icarus Verilog, cocotb |
+| **[Waveform Analysis](waveform-analysis.md)** | Digital signals, looked at by a person | No test of its own | GTKWave |
+| **[Real board](order-and-finished-board.md)** | The finished board (**HIL**, Hardware-in-the-Loop) | `CT-*` with `hil` | [Pytest](../pytest-framework.md), [Test Equipment](../test-framework/test-equipment.md) |
 
 !!! question "Why DV, and not CT"
     | | **DV**, Design Verification | **CT**, Continuous Testing |
@@ -104,7 +104,7 @@ You name the designs of a board with [`hw_ids`](#connect-it-with-a-real-board).
     | **Belongs to** | A version of the design, `HW_ID` | A board, `BOARD_ID` |
     | **Results in** | `result/<BOARD_ID>/hw/<HW_ID>/` | `result/<BOARD_ID>/` |
 
-    Both are tests with pytest, a [`CT_ID` and a `DV_ID`](../ids.md). They run with the same commands and can be steps of a pipeline.
+    Both are tests with pytest, a [`CT_ID` and a `DV_ID`](../id-structure.md). They run with the same commands and can be steps of a pipeline.
 
 !!! question "Why is this important"
     A mistake in software is corrected in minutes. A mistake in a PCB needs a new board, which takes weeks. These tools find it while it is still a file.
@@ -129,7 +129,7 @@ An `HW_ID` is one design: the PCB of a board, a module such as a filter, or the 
 
 <!-- /hw-ids -->
 
-`HW-RTL-FIFO-001` is the logic of an [FTDI Extension](../test-framework/test-interface.md#ftdi-extension-fifo-and-fpga): an FPGA that uses the FTDI chip through its FIFO.
+`HW-RTL-FIFO-001` is the logic of an [FTDI Extension](../test-framework/test-interfaces.md#ftdi-extension-fifo-and-fpga): an FPGA that uses the FTDI chip through its FIFO.
 
 Add your own design, or the next version:
 
@@ -182,7 +182,7 @@ The rules are in [BOARD_ID, HW_ID, and DV_ID](#board_id-hw_id-and-dv_id).
 | `run_pipeline("PL-FPGA-Check")` | The logic of an FPGA, from the inside to the outside |
 
 !!! note "Only when you name them"
-    A [GitHub issue](../tools/repeat-tests.md#five-forms) starts all checks of one `HW_ID`, with the form **HW Request**, or `PL-PCB-Check`, `PL-PCB-AM62A7`, `PL-PCB-ESP32S3`, and `PL-FPGA-Check` with the form **PL Request**.
+    A [GitHub issue](../tools/github-issue-driven-workflow.md#five-forms) starts all checks of one `HW_ID`, with the form **HW Request**, or `PL-PCB-Check`, `PL-PCB-AM62A7`, `PL-PCB-ESP32S3`, and `PL-FPGA-Check` with the form **PL Request**.
 
 | Where | What |
 |---|---|
@@ -216,16 +216,16 @@ Until version 0.13, the checks of designs were tests with `CT`. Older results ke
 
 | State | Tool | Question | Ubuntu 24.04 |
 |---|---|---|---|
-| **Works** | [KiCad](schematic.md#kicad) | Does the design keep the rules? | That of Ubuntu is version 7, and the tests need **8 or later**: use the repository of KiCad |
-| **Works** | [ngspice](simulation.md#ngspice) | Does the analog circuit do what it should? | Package `ngspice` |
-| **Works** | [Gerbv](layout.md#gerbv) | Do the files for the factory show the right board? | Package `gerbv` |
-| **Works** | [FastHenry and FastCap](simulation.md#fasthenry-and-fastcap) | How much do the tracks themselves disturb? | No package: `lnxdev-cli install copper` |
-| **Works** | [openEMS](simulation.md#openems) | Does a fast signal arrive in the right shape? | No package: `lnxdev-cli install openems` |
-| **Works**, without a receiver | [GNU Radio](simulation.md#gnu-radio) | Which frequencies does a signal contain? | `lnxdev-cli install gnuradio`, without `sudo` |
-| **Works** | [Xyce](simulation.md#xyce) | The same as ngspice, for very large circuits | No package: `lnxdev-cli install xyce` |
-| Only `mock` | [Thermal Camera](board.md#thermal-camera) | Does a part of the finished board get too hot? | `lnxdev-cli thermal` belongs to this server; a real camera is missing |
+| **Works** | [KiCad](schematic-erc.md#kicad) | Does the design keep the rules? | That of Ubuntu is version 7, and the tests need **8 or later**: use the repository of KiCad |
+| **Works** | [ngspice](circuit-simulation.md#ngspice) | Does the analog circuit do what it should? | Package `ngspice` |
+| **Works** | [Gerbv](pcb-layout-drc.md#gerbv) | Do the files for the factory show the right board? | Package `gerbv` |
+| **Works** | [FastHenry and FastCap](circuit-simulation.md#fasthenry-and-fastcap) | How much do the tracks themselves disturb? | No package: `lnxdev-cli install copper` |
+| **Works** | [openEMS](circuit-simulation.md#openems) | Does a fast signal arrive in the right shape? | No package: `lnxdev-cli install openems` |
+| **Works**, without a receiver | [GNU Radio](circuit-simulation.md#gnu-radio) | Which frequencies does a signal contain? | `lnxdev-cli install gnuradio`, without `sudo` |
+| **Works** | [Xyce](circuit-simulation.md#xyce) | The same as ngspice, for very large circuits | No package: `lnxdev-cli install xyce` |
+| Only `mock` | [Thermal Camera](order-and-finished-board.md#thermal-camera) | Does a part of the finished board get too hot? | `lnxdev-cli thermal` belongs to this server; a real camera is missing |
 
-[Python](board.md#python-for-pcb-data) connects them and is already there.
+[Python](order-and-finished-board.md#python-for-pcb-data) connects them and is already there.
 
 ```bash
 sudo add-apt-repository ppa:kicad/kicad-10.0-releases
@@ -245,4 +245,4 @@ Then the AI agent checks all designs with `run_test("DV-*")`.
 A test is skipped if one of its programs is missing.
 
 !!! success "Next"
-    Start with the [Schematic](schematic.md), or look at the [Hardware Results](../tests/hardware-results.md).
+    Start with the [Schematic](schematic-erc.md), or look at the [Hardware Results](../tests/hardware-results.md).

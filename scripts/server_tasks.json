@@ -84,6 +84,22 @@
             "problemMatcher": []
         },
         {
+            // Does the graphics card calculate the model? If not: why, and what to do
+            "label": "Local LLM: Check",
+            "type": "process",
+            "command": "${userHome}/.local/bin/lnxdev-cli",
+            "args": ["model", "--check"],
+            "problemMatcher": []
+        },
+        {
+            // Checks, asks, and removes the cause with sudo, if the graphics card does not calculate
+            "label": "Local LLM: Fix GPU",
+            "type": "process",
+            "command": "${userHome}/.local/bin/lnxdev-cli",
+            "args": ["model", "--fix"],
+            "problemMatcher": []
+        },
+        {
             // Does Ollama use the graphics card, and which model fits into it?
             "label": "Local LLM: Recommend Model",
             "type": "process",

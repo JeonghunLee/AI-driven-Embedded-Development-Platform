@@ -3,11 +3,14 @@
 Without an option, it reads the memory of the graphics card and names the largest model that fits into it.
 With --try, each installed model does the kinds of work that the AI agents hand over. A program checks every answer,
 so the recommendation is measured: how many answers are right, and how fast they come.
-It changes no setting and downloads nothing.
+With --check, it only tells whether the model of the settings is calculated by the graphics card, and if not, why.
+With --fix, it asks and then removes the cause. Without --fix it changes nothing, and it never downloads anything.
 """
 
 import argparse
+import ctypes
 import json
+import os
 import re
 import shutil
 import subprocess
@@ -16,18 +19,26 @@ import time
 from collections.abc import Callable
 from contextlib import suppress
 from dataclasses import dataclass
+from datetime import datetime
 from pathlib import Path
+from urllib.parse import urlsplit
 
 from mcp.server.mcpserver.exceptions import ToolError
 
 from main_mcp.config import LocalLlmConfig, has_local_llm, load_local_llm_config
 from main_mcp.process_name import program, show_command
-from sub_mcp.local_llm.local_llm import chat, list_models, loaded_models
+from sub_mcp.local_llm.local_llm import chat, list_models, loaded_models, ollama_version
 from sub_mcp.local_llm.pull_request import TITLE
 from sub_mcp.local_llm.work import COMMIT_TASK, SUMMARY_TASK
+from sub_mcp.local_llm.work_queue import Queue
 
 NVIDIA_SMI = ("nvidia-smi", "/usr/lib/wsl/lib/nvidia-smi")  # WSL has it outside the PATH
 RESERVED_GB = 1.0  # what the screen and the driver use
+WSL_CUDA = Path("/usr/lib/wsl/lib/libcuda.so.1")  # the driver of Windows, which WSL shows to Linux
+OLDER_CUDA_FILE = Path("/etc/systemd/system/ollama.service.d/gpu.conf")
+OLDER_CUDA = "[Service]\nEnvironment=OLLAMA_LLM_LIBRARY=cuda_v12\n"
+ANSWER_SECONDS = 120  # with the time to load; a graphics card that hangs never answers
+START_SECONDS = 30
 GOOD = 0.8  # a model with fewer right answers is not recommended
 
 
@@ -129,6 +140,51 @@ CHECKS = [
 ]  # fmt: skip
 
 
+def _cuda_card() -> tuple[str, float] | None:
+    """Ask the NVIDIA driver itself: after an update of the driver, WSL has no nvidia-smi until it is started again."""
+    for library in ("libcuda.so.1", str(WSL_CUDA)):
+        with suppress(OSError, AttributeError):
+            cuda = ctypes.CDLL(library)
+            device, name, size = ctypes.c_int(), ctypes.create_string_buffer(100), ctypes.c_size_t()
+            calls = (cuda.cuInit(0), cuda.cuDeviceGet(ctypes.byref(device), 0), cuda.cuDeviceGetName(name, 100, device), cuda.cuDeviceTotalMem_v2(ctypes.byref(size), device))
+            if not any(calls):
+                return name.value.decode(errors="replace"), size.value / 1024**3
+    return None
+
+
+def nvidia_driver() -> list[list[str]]:
+    """Return the version of the NVIDIA driver, and the newest CUDA that it can run."""
+    for library in ("libnvidia-ml.so.1", str(WSL_CUDA.with_name("libnvidia-ml.so.1"))):
+        with suppress(OSError, AttributeError):
+            nvidia = ctypes.CDLL(library)
+            driver, cuda = ctypes.create_string_buffer(80), ctypes.c_int()
+            if not any((nvidia.nvmlInit_v2(), nvidia.nvmlSystemGetDriverVersion(driver, 80), nvidia.nvmlSystemGetCudaDriverVersion(ctypes.byref(cuda)))):
+                newest = f"{cuda.value // 1000}.{cuda.value % 1000 // 10}"
+                return [["NVIDIA driver", driver.value.decode(errors="replace")], ["CUDA of the driver", f"{newest}, the newest that it can run"]]
+    return []
+
+
+def _cuda_of_ollama(log: str, parts: Path = Path("/usr/local/lib/ollama")) -> list[list[str]]:
+    """Return which CUDA Ollama has and uses, from the line that it writes into its log at its start."""
+    rows = []
+    if found := sorted(folder.name.removeprefix("cuda_v") for folder in parts.glob("cuda_v*")):
+        rows.append(["CUDA in Ollama", f"{', '.join(found)}: it brings its own, so no CUDA Toolkit is needed"])
+    lines = [line for line in log.splitlines() if 'msg="inference compute"' in line]
+    if lines and (used := re.search(r"library=CUDA compute=([\d.]+).* libdirs=\S*cuda_v(\w+)", lines[-1])):
+        rows += [["CUDA in use", used[2]], ["Compute capability", f"{used[1]}, the generation of the graphics card"]]
+    elif lines:
+        library = re.search(r"library=(\w+)", lines[-1])
+        rows.append(["CUDA in use", f"none, Ollama calculates with: {library[1] if library else 'unknown'}"])
+    return rows
+
+
+def _log_of_ollama() -> str:
+    with suppress(OSError, subprocess.SubprocessError):
+        command = ["journalctl", "--unit", "ollama", "--boot", "--no-pager", "--output", "cat", "--grep", "inference compute", "--lines", "1"]
+        return subprocess.run(command, stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=20).stdout
+    return ""
+
+
 def gpu_memory_gb() -> tuple[str, float] | None:
     """Return the name and the memory of the largest graphics card of this computer, or None."""
     for name in NVIDIA_SMI:
@@ -141,6 +197,8 @@ def gpu_memory_gb() -> tuple[str, float] | None:
             if cards:
                 card = max(cards, key=lambda card: float(card[1]))
                 return card[0].strip(), float(card[1]) / 1024
+    if card := _cuda_card():
+        return card
     sizes = []
     for file in Path("/sys/class/drm").glob("card*/device/mem_info_vram_total"):  # AMD
         with suppress(OSError, ValueError):
@@ -223,17 +281,165 @@ def main() -> int:
     parser.add_argument("-t", "--try", dest="measure", action="store_true", help="let the models work, and check their answers")
     parser.add_argument("-m", "--memory", type=float, metavar="GB", help="memory of the graphics card; default: it is read from this computer")
     parser.add_argument("-n", "--repeat", type=int, default=1, help="with --try, how often each model does each check; default: 1")
+    parser.add_argument("-c", "--check", action="store_true", help="only: does the graphics card calculate? Exit code 0 if all of the model is in it")
+    parser.add_argument("-f", "--fix", action="store_true", help="check, and if the graphics card does not calculate, ask and then remove the cause with sudo")
     arguments = parser.parse_args()
+    if (arguments.check or arguments.fix) and (arguments.check and arguments.fix or arguments.measure or arguments.memory is not None):
+        parser.error("--check and --fix need no other option.")
     if arguments.repeat < 1 or (arguments.memory is not None and arguments.memory <= 0):
         parser.error("--repeat and --memory must be larger than 0.")
     if arguments.name and not arguments.measure:
         parser.error("Names of models need --try.")
     show_command()
     try:
+        if arguments.check:
+            return check_gpu(_config())[0]
+        if arguments.fix:
+            return fix_gpu(_config())
         return _measure(_config(), arguments.name, arguments.repeat) if arguments.measure else _estimate(_config(), arguments.memory)
     except ToolError as exc:
         print(exc, file=sys.stderr)
         return 1
+
+
+def runs_here(url: str, tables: tuple[str, ...] = ("/proc/net/tcp", "/proc/net/tcp6")) -> bool:
+    """Is Ollama a process of this Linux? In WSL, 127.0.0.1 can also lead to the Ollama of Windows, which these tables do not have."""
+    parts = urlsplit(url)
+    if parts.hostname not in ("127.0.0.1", "localhost", "::1"):
+        return False
+    port = f":{parts.port or 80:04X}"
+    for table in tables:
+        with suppress(OSError):
+            for line in Path(table).read_text().splitlines()[1:]:
+                fields = line.split()
+                if fields[1].endswith(port) and fields[3] == "0A":  # it listens
+                    return True
+    return False
+
+
+def _finds_cuda() -> bool:
+    """Does the linker of Linux know the library of the NVIDIA driver? Ollama loads it by its name."""
+    for name in ("ldconfig", "/sbin/ldconfig"):
+        if shutil.which(name):
+            with suppress(OSError, subprocess.SubprocessError):
+                return "libcuda.so.1" in subprocess.run([name, "-p"], capture_output=True, text=True, timeout=10, check=True).stdout
+    return False
+
+
+def _has_service() -> bool:
+    """Does systemd start Ollama on this server? Then it can also start it again."""
+    if not shutil.which("systemctl"):
+        return False
+    return subprocess.run(["systemctl", "cat", "ollama"], stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=10).returncode == 0
+
+
+def _repair(here: bool, share: int | None) -> tuple[str, list[list[str]]]:
+    """Return the cause, and the commands for root that remove it. No commands: a person has to do it. share is None: there was no answer."""
+    if share:
+        return "The model is too large for the free memory. Close other programs that use the graphics card, use a smaller model, or lower context_tokens.", []
+    if not here:
+        return "Ollama does not run on this Linux. Update the graphics driver there, then quit Ollama and start it again.", []
+    if not _has_service():
+        return "systemd does not start this Ollama. Start it again yourself; if that does not help, see the page Local LLM of the documentation.", []
+    restart = ["systemctl", "restart", "ollama"]
+    if share is None:
+        if OLDER_CUDA_FILE.exists():
+            return "Ollama gives no answer, also with its older part for CUDA. See its log: journalctl -u ollama", []
+        return "Ollama gives no answer: its newest part for CUDA can hang with a card. Use the older one.", [["systemctl", "daemon-reload"], restart]
+    if _finds_cuda():
+        return "The driver is there, but Ollama was started before it. Start it again.", [restart]
+    if WSL_CUDA.exists():
+        return "WSL has the driver, but Linux does not find it. Register it, then start Ollama again.", [["ldconfig"], restart]
+    return "Linux has no NVIDIA driver (libcuda.so.1). Install it, in WSL on Windows, then start Ollama again. For another card see the log of Ollama.", []
+
+
+def check_file() -> Path:
+    """The last check. The page of the server on the site shows it, so that publishing results does not have to load the model."""
+    return Queue().directory / "gpu_check.json"
+
+
+def check_gpu(config: LocalLlmConfig) -> tuple[int, list[list[str]], bool]:
+    """Let the model of the settings answer once, and tell where it was calculated and how fast.
+
+    Return 0 only if all of the model is in the graphics card, the commands that help otherwise, and whether there was an answer.
+    """
+    here = runs_here(config.url)
+    installed = list_models(config)
+    rows = [
+        ["Ollama", f"{ollama_version(config)}, {'on this server' if here else 'on another computer, or on Windows with the server in WSL'}"],
+        ["Installed models", ", ".join(installed) or "none"],
+    ]
+    share, commands, reply = None, [], {}
+    limit = min(config.timeout_seconds, ANSWER_SECONDS)
+    if config.model in installed:
+        with suppress(TimeoutError):
+            reply = chat(config, config.model, "Count from 1 to 40, separated by spaces.", "start", "Begin", limit)
+            share = loaded_models(config).get(config.model)
+        seconds = reply.get("eval_duration", 0) / 1e9
+        rows += [
+            ["Model", config.model],
+            ["Speed", f"{reply.get('eval_count', 0) / seconds:.0f} tokens per second" if seconds else f"no answer in {limit:g} s"],
+            ["Time to load", f"{reply.get('load_duration', 0) / 1e9:.0f} s" if reply else "-"],
+            ["Context", f"{config.context_tokens} tokens"],
+        ]
+    else:
+        rows.append(["Model", f"{config.model or 'none in server.toml'}, not installed: ollama pull {config.model or '<model>'}"])
+    if card := gpu_memory_gb():
+        rows.append(["Graphics card", f"{card[0]}, {card[1]:.0f} GB"])
+    if here:
+        rows += nvidia_driver() + _cuda_of_ollama(_log_of_ollama())
+    if share is None:
+        verdict = "Unknown, because the model gave no answer" if not reply else "Unknown, Ollama does not tell it"
+    elif share == 100:
+        verdict = "YES, all of the model is in the graphics card"
+    else:
+        verdict = f"ONLY {share} %, the processor calculates the rest" if share else "NO, the processor calculates everything"
+    rows.append(["Uses the GPU", verdict])
+    if config.model in installed and share != 100 and (share is not None or not reply):
+        cause, commands = _repair(here, share)
+        rows.append(["To do", f"{cause}{' lnxdev-cli model --fix does it.' if commands else ''}"])
+    rows.append(["Checked", f"{datetime.now():%Y-%m-%d %H:%M}"])
+    for name, value in rows:
+        print(f"{name + ':':20}{value}", flush=True)
+    with suppress(ToolError, OSError):
+        check_file().write_text(json.dumps(rows), encoding="utf-8")
+    return 0 if share == 100 else 1, commands, bool(reply)
+
+
+def _run_as_root(command: list[str], text: str | None = None) -> bool:
+    command = [*([] if os.geteuid() == 0 else ["sudo"]), *command]
+    print(" ".join(command), flush=True)
+    return subprocess.run(command, input=text, text=True, stdout=subprocess.DEVNULL if text else None).returncode == 0
+
+
+def fix_gpu(config: LocalLlmConfig) -> int:
+    """Check, ask, remove the cause, and check again. One cause can hide the next one, so this is done up to three times."""
+    for _ in range(3):
+        code, commands, answered = check_gpu(config)
+        if not code or not commands:
+            return code
+        shown = [*([f"write {OLDER_CUDA_FILE}: {OLDER_CUDA.splitlines()[-1]}"] if not answered else []), *(" ".join(command) for command in commands)]
+        print("\nThese commands need sudo. A job of the local LLM that runs now ends with an error:", *(f"  {line}" for line in shown), sep="\n")
+        try:
+            if input("Do it now? [y/N] ").strip().lower() not in ("y", "yes"):
+                print("Nothing was changed.")
+                return code
+        except EOFError:
+            print("\nNothing was changed: this needs a terminal in which you can answer.")
+            return code
+        if not answered:
+            commands = [["mkdir", "-p", str(OLDER_CUDA_FILE.parent)], *commands]
+            if not _run_as_root(commands.pop(0)) or not _run_as_root(["tee", str(OLDER_CUDA_FILE)], OLDER_CUDA):
+                return 1
+        if not all(_run_as_root(command) for command in commands):
+            return 1
+        for _ in range(START_SECONDS):  # until Ollama answers again
+            with suppress(ToolError):
+                list_models(config)
+                break
+            time.sleep(1)
+        print()
+    return check_gpu(config)[0]
 
 
 def _check_ollama(config: LocalLlmConfig) -> list[str]:

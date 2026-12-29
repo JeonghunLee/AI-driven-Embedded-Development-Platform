@@ -1,0 +1,25 @@
+---
+name: use-mcp
+description: "How to use the MCP server lnxdev: which tool for a build, flash, test, log, measurement, or debugging, and how to lock a board. Use it before you work with a board, an instrument, or a pipeline."
+---
+
+# Use the MCP Server
+
+| You want to | Tool |
+| :--- | :--- |
+| See what is free, and what has an error | `get_mcp_status` |
+| Build, flash, and test in known steps | `get_pipelines`, then `delegate_work` or `run_pipeline` |
+| Run one test, also repeated | `get_test_list`, then `run_test` |
+| Only build | `build_project` |
+| Read the result and the logs | `get_job_results`, `get_job_log` with the `run_id` |
+| Find out why a board fails | `get_kernel_log`, `get_kernel_state`, `read_uart_log`, then `run_gdb` |
+| Measure | `measure_voltage`, `capture_waveform`, `capture_logic` |
+| Record a bug and its fix | `get_bugs`, `report_bug`, `propose_patch` |
+| Give away easy work | `ask_local_llm`, `collect_logs` |
+
+Rules:
+
+- **Ask the user before** you flash, reset, write to, or power a real board. `mock` and virtual boards need no approval.
+- Pipelines and tests lock their devices themselves. Only for work by hand: `lock_device`, and always `unlock_device` afterwards.
+- Read the report first, and a log only where the report points.
+- To make something new, read the skill of its folder: `configs/`, `pipeline_runner/`, or `pytest/`.

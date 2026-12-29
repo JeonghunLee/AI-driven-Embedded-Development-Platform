@@ -4,7 +4,7 @@
 
 !!! abstract "ESP32 (ESP-IDF)"
     Build our own firmware with ESP-IDF, run it on a **virtual ESP32** (`BD-Sim-ESP32`) and on the **real board** (`BD-ESP32`), and test the board through **USB-JTAG** and **USB-UART**. The same source also runs on an [ESP32-S3 without a debug probe](#an-esp32-s3-without-a-debug-probe) (`BD-ESP32-S3`).
-    [Boards](../target-board.md) · [Pipeline Runner](pipeline.md) · [Virtual Board](virtual-board.md)
+    [Boards](../target-boards.md) · [Pipeline Runner](pipeline-runner.md) · [Virtual Board](virtual-board.md)
 
 !!! success "Works"
     Both pipelines passed on 2026-12-26, on the virtual and on the real ESP32, and `PL-ESP32-S3` on 2026-12-28. The [status](#status) shows each part.
@@ -55,10 +55,10 @@ flowchart LR
 | USB-UART: start, text, and echo | **Passed** | **Passed** | **Passed** |
 | Breakpoint with GDB | **Passed** | **Passed** | Needs JTAG |
 | `CT-JTAG-001` to `CT-JTAG-004` | Only as `mock` | **Passed** | Needs JTAG |
-| [USB-UART tests](../pytest_framework.md#usb-uart-of-the-target-board) `CT-UART-002` and `003` | [With the firmware in QEMU](../pipeline/ct.md#find-a-mistake-of-the-firmware-without-a-board) | **Passed** | **Passed** |
+| [USB-UART tests](../pytest-framework.md#usb-uart-of-the-target-board) `CT-UART-002` and `003` | [With the firmware in QEMU](../pipeline/ct.md#find-a-mistake-of-the-firmware-without-a-board) | **Passed** | **Passed** |
 | `CT-UART-004` | Only as `mock` | **Passed** | Needs JTAG |
 | [Tests inside the firmware](#tests-inside-the-firmware) `CT-ESP32-001` to `008` | Only as `mock` | **Passed** | **Passed** |
-| [Profilers](../test-framework/profiler.md#on-a-real-board) | `profile_firmware` | **Passed**: 21% to 24% measured, 25% expected | Needs JTAG |
+| [Profilers](../test-framework/profilers.md#on-a-real-board) | `profile_firmware` | **Passed**: 21% to 24% measured, 25% expected | Needs JTAG |
 
 ## Run It
 
@@ -126,7 +126,7 @@ An AI agent runs CI, CD, and CT with `run_pipeline("PL-ESP32-S3")`, after your a
 
 <br/>
 
-Everything that belongs to a board has the same name after its [two letters](../ids.md#all-ids).
+Everything that belongs to a board has the same name after its [two letters](../id-structure.md#all-ids).
 
 | | Virtual | Real |
 |---|---|---|
@@ -147,7 +147,7 @@ They are in `~/workspace/target_tools/esp-idf-tools/bin/`, so nothing is install
 | `qemu-system-xtensa` of Espressif | `BD-Sim-ESP32` | The QEMU of Ubuntu has no ESP32 |
 | `esptool` of Espressif | Flash `BD-ESP32-S3` through its UART | Part of ESP-IDF, and needs no debug probe |
 | `openocd-esp32` of Espressif | Flash and debug `BD-ESP32` | The OpenOCD 0.12 of Ubuntu can stop an ESP32, but cannot write its flash |
-| `xtensa-esp32-elf-gdb` | Breakpoints and variables, also [in VS Code](../vscode-debug.md) | Part of ESP-IDF |
+| `xtensa-esp32-elf-gdb` | Breakpoints and variables, also [in VS Code](../debug-in-vs-code.md) | Part of ESP-IDF |
 
 !!! info "Blog, in Korean: ESP32 and ESP-IDF"
     | Post | Topic |
@@ -168,7 +168,7 @@ They are in `~/workspace/target_tools/esp-idf-tools/bin/`, so nothing is install
 | CD | Make the flash image, start QEMU | Write the flash through JTAG and check it |
 | CT | The firmware starts and prints its text on the UART | The same text on the UART, then the JTAG tests |
 
-!!! example "Screen: all steps on the real board"
+??? example "Screen: all steps on the real board"
     What `lnxdev-cli run PL-ESP32` prints. The colors were added for this page.
 
     ![Nine steps from build to after-debug, all passed, with their seconds and the total time](../imgs/esp32_pipeline.png)
@@ -181,7 +181,7 @@ They are in `~/workspace/target_tools/esp-idf-tools/bin/`, so nothing is install
     | `test.echo` | The board also receives: it sends back the character `#` |
     | `test.breakpoint` | GDB can stop the firmware in the function `tick` |
     | `test.jtag` | The four JTAG tests below |
-    | `test.hot-spots` | The [Profilers](../test-framework/profiler.md#on-a-real-board) can measure the firmware |
+    | `test.hot-spots` | The [Profilers](../test-framework/profilers.md#on-a-real-board) can measure the firmware |
     | **`test.after-debug`** | The board still works after all of this |
     | **`total`**, **Total time** | All steps of one run, and the whole job with its start and end |
 
@@ -194,7 +194,7 @@ They are in `~/workspace/target_tools/esp-idf-tools/bin/`, so nothing is install
 | Goal | How |
 |---|---|
 | Once | The AI agent: `run_pipeline("PL-ESP32-Check")` |
-| **Find a rare failure** | The AI agent: `delegate_work("PL-ESP32-Check", repeat=20)`, or a [GitHub issue](repeat-tests.md) with `runs:100` |
+| **Find a rare failure** | The AI agent: `delegate_work("PL-ESP32-Check", repeat=20)`, or a [GitHub issue](github-issue-driven-workflow.md) with `runs:100` |
 
 | Step | Pause before | What it proves |
 |---|---|---|
@@ -304,7 +304,7 @@ Between pins of the ESP32 itself, for I2C: `GPIO 25` to `GPIO 26` (data), and `G
     The FT2232H has two channels: **USB-JTAG** on channel A and the **USB-UART** on channel B. So a test can stop the processor and read the log in the same run.
 
 !!! success "Next"
-    Repeat a test and compare speeds in [Speed of the Repetition](../pytest_framework.md#speed-of-the-repetition).
+    Repeat a test and compare speeds in [Speed of the Repetition](../pytest-framework.md#speed-of-the-repetition).
 
 !!! info "Blog, in Korean: Memory, crash, and Wi-Fi of an ESP32"
     | Post | Topic |

@@ -110,11 +110,28 @@ jobs:
     permissions:
       contents: write
     steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
       - name: Create the GitHub release if it does not exist
         env:
           GH_TOKEN: ${{ github.token }}
-          GH_REPO: ${{ github.repository }}
           TAG: ${{ inputs.tag }}
+          NAME: AI-driven Embedded Development Platform
+          SITE: https://jeonghunlee.github.io/AI-driven-Embedded-Development-Platform
         run: |
-          gh release view "$TAG" > /dev/null 2>&1 ||
-            gh release create "$TAG" --verify-tag --title "$TAG" --generate-notes
+          gh release view "$TAG" > /dev/null 2>&1 && exit 0
+          before="$(git describe --tags --abbrev=0 --match 'v*' "refs/tags/$TAG^" 2> /dev/null || true)"
+          list() { git log --no-merges --pretty='%s' "${before:+$before..}refs/tags/$TAG" | sed -nE "s/^$1(\([^)]*\))?: /* /p"; }
+          {
+            printf '🚀 %s Release\n------------------------------------------\n' "$NAME"
+            printf '* **Version**: %s\n* **Release Date**: %s\n* **Commit**: %s\n\n' "$TAG" "$(git log -1 --format=%cI "refs/tags/$TAG")" "$(git rev-parse "refs/tags/$TAG^{commit}")"
+            printf '📄 **Documentation**\n* [GitHub Pages](%s/)\n\n' "$SITE"
+            printf '🔧 **Install**\n* [Setup Linux Server](%s/setup-linux-server.html)\n\n' "$SITE"
+            for part in 'feat|✨ New' 'fix|🐞 Fixed'; do
+              found="$(list "${part%%|*}")"
+              if [ -n "$found" ]; then printf '<details><summary>%s</summary>\n\n%s\n\n</details>\n\n' "${part#*|}" "$found"; fi
+            done
+          } > notes.md
+          gh release create "$TAG" --verify-tag --title "$TAG" --notes-file notes.md --generate-notes

@@ -4,7 +4,7 @@
 
 !!! abstract "Monitor"
     Two parts look after the server all the time: the **Monitor MCP**, a [Sub MCP](sub-mcp.md), finds other Sub MCPs that are dead, missing cables, and runs that make no progress; the **watchdog** starts the Main MCP again.
-    [Role and Status](main-mcp.md) · [Queue Management](queue.md) · [Sub MCP](sub-mcp.md)
+    [Role and Status](main-mcp.md) · [Queue Management](queue-management.md) · [Sub MCP](sub-mcp.md)
 
 ```mermaid
 ---
@@ -43,7 +43,7 @@ flowchart LR
     |---|---|
     | **Watchdog** | `systemd` of Linux. It starts the Main MCP again if it is dead |
     | **Monitor MCP** | A Sub MCP that only looks and reports. It never opens a UART or an instrument, and never ends a run |
-    | Checked | Each Sub MCP every second, cables, tools, and runs every 10 seconds, and the local LLM every minute |
+    | Checked | Each Sub MCP every second, cables, tools, and runs every 10 seconds, and the local LLM every minute: does Ollama answer, is the model installed, and [does the GPU calculate it](local-llm.md#check-gpu) |
 
 ## Monitor MCP
 
@@ -69,7 +69,7 @@ flowchart LR
 
     The same is true if the **Main MCP** itself ends: a job that it can have started is not done twice. Look at the state of the board, and start the job again yourself.
 
-!!! example "Screen: a serial port was missing for 10 seconds"
+??? example "Screen: a serial port was missing for 10 seconds"
     A part of `lnxdev-cli status`, after the port is back. It was tried with a pretended port, not with a real cable:
 
     ```text

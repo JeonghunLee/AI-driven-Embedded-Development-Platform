@@ -4,7 +4,7 @@
 
 !!! abstract "CI/CD/CT Pipeline"
     From the source to a tested board, in three stages: **CI** builds, **CD** brings the build onto the board, and **CT** tests it there.
-    [CI](ci.md) · [CD](cd.md) · [CT](ct.md) · [Pipeline Runner](../tools/pipeline.md) · [GitHub Issue-driven Workflow](../tools/repeat-tests.md)
+    [CI](ci.md) · [CD](cd.md) · [CT](ct.md) · [Pipeline Runner](../tools/pipeline-runner.md) · [GitHub Issue-driven Workflow](../tools/github-issue-driven-workflow.md)
 
 ```mermaid
 flowchart LR
@@ -43,7 +43,7 @@ flowchart LR
     | Request from | How it reaches the Main MCP | Example |
     |---|---|---|
     | **AI Agent** | Through SSH, with an MCP tool | `run_pipeline("PL-ESP32")` |
-    | **GitHub Issue** | The program `lnxdev-mcp-issues` on the server brings the request, see [GitHub Issue-driven Workflow](../tools/repeat-tests.md) | Labels `PIPELINE_ID:PL-ESP32` and `test:start` |
+    | **GitHub Issue** | The program `lnxdev-mcp-issues` on the server brings the request, see [GitHub Issue-driven Workflow](../tools/github-issue-driven-workflow.md) | Labels `PIPELINE_ID:PL-ESP32` and `test:start` |
     | **Pipeline command** | You in a terminal, or cron, through the CLI MCP. **Not recommended**: it [comes last](../tools/device-locks.md#commands-come-last) | `lnxdev-cli run PL-ESP32` |
 
     The **Main MCP** registers each job with its `RUN_ID`, gives a board to only one job at a time, and knows the results of all of them. The Sub MCPs are left out in the picture: a pipeline runs its steps itself.
@@ -66,7 +66,7 @@ flowchart LR
 | **CT_ID** | Check one function, once or many times | `CT-UART-001` |
 | **PIPELINE_ID** | Several of them in a fixed order | `PL-ESP32` |
 
-Every other ID, how the names are built, and where each result is kept: **[ID Structure](../ids.md)**.
+Every other ID, how the names are built, and where each result is kept: **[ID Structure](../id-structure.md)**.
 
 ### Combine Them
 
@@ -191,6 +191,8 @@ Tried on 2026-12-27 with a real ESP32 on an ESP-Prog, through UART and JTAG. A m
 
 ### What Belongs to Which ID
 
+Each result has an ID, a folder, and a state of its own:
+
 | Result | Of | Where | State |
 |---|---|---|---|
 | **Test Results** | `CT_ID` | `test-*`, and the page of the job on this site | Works |
@@ -203,7 +205,7 @@ Tried on 2026-12-27 with a real ESP32 on an ESP-Prog, through UART and JTAG. A m
 
 The files of the first four are in `result/<BOARD_ID>/<RUN_ID>/`, and start with the repetition, such as `run-001-test-CT-UART-001.json`. Bugs and patches do not belong to a single job, so they are next to the jobs of the board: `result/BD-ESP32/bugs/BG-UART-001/`, and in your project `patches/PT-UART-001.md`. The table `patches/PATCHES.md` lists all patches, and the site shows them in [Patch Results](../tests/patch-results.md).
 
-Their states are in [BUG Management](../code-modification/bug.md#states) and [PATCH Management](../code-modification/patch.md#states), and what the server checks in [Approval & Verification](../code-modification/approval.md).
+Their states are in [BUG Management](../code-modification/bug-management.md#states) and [PATCH Management](../code-modification/patch-management.md#states), and what the server checks in [Approval & Verification](../code-modification/approval-verification.md).
 
 !!! success "Next"
-    Start with [CI](ci.md), or run the ready pipeline `PL-hello` with the [Pipeline Runner](../tools/pipeline.md).
+    Start with [CI](ci.md), or run the ready pipeline `PL-hello` with the [Pipeline Runner](../tools/pipeline-runner.md).

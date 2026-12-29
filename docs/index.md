@@ -4,7 +4,7 @@
 
 !!! abstract "System Architecture"
     An introduction, the whole system in one picture, and then each area in a picture of its own.
-    [Main MCP](tools/main-mcp.md) · [Sub MCP](tools/sub-mcp.md) · [Pipeline Plan](pipeline-plan.md)
+    [Development Workflow](development-workflow.md) · [Main MCP](tools/main-mcp.md) · [Sub MCP](tools/sub-mcp.md) · [Pipeline Plan](pipeline-plan.md)
 
 ## Introduction
 
@@ -21,7 +21,7 @@
 
     WSL on the same PC is only a stand-in for a server, to try and to develop this project. The agents use SSH there too.
 
-The **AI-driven Embedded Development Platform** is a Linux server that gives AI agents boards, instruments, and pipelines over MCP. It is the **upgrade of AI-driven-CI-CT**: the same tests, now on a server that several AI agents share.
+The **AI-driven Embedded Development Platform** is a Linux server that gives AI agents boards, instruments, and pipelines over [MCP](tools/overview.md). It is the **upgrade of AI-driven-CI-CT**: the same tests, now on a server that several AI agents share.
 
 ??? note "The earlier name"
     Until v0.18.0 this project was called *MCP-based Linux Development Server*. Links to its repository, its files, and its releases still work. Links to a single issue and to the old site do not: put the new name into the address.
@@ -60,13 +60,13 @@ This server takes over the tests, with the same names, and adds what is around t
 | **What it is** | The tests and their framework | The server that runs them for AI agents |
 | Runs on | A PC with Windows, Linux, or macOS, or a runner | One Linux development server, always on |
 | Used by | A person, an agent, or a GitHub workflow | Several agents at the same time, which share boards: the [status](tools/device-locks.md) says who uses one, and the others wait in line |
-| Steps | Tests | Build, deploy, flash, tests, and checks after a failure, in a [pipeline](tools/pipeline.md) |
-| **Who corrects the code** | A person, or an agent on the same PC | **The AI agent, with the approval of the user**: a failure becomes a `BUG_ID`, and its fix a `PATCH_ID`. After the change, CI/CD/CT runs again. The [settings](code-modification/patch.md#options) can allow patches without a question |
-| **Start from outside** | A GitHub issue, on a self-hosted runner | **A [GitHub issue](tools/repeat-tests.md) starts the work on this server**: a test, a pipeline, CI/CD, the checks of a design, or the test of a patch, also many times, and the result comes back as a comment |
-| Tools | Interfaces, instruments, and fixtures | The same, and [Test Tools](test-framework/test-tools.md) such as GDB and `tcpdump`, and [Profilers](test-framework/profiler.md) |
+| Steps | Tests | Build, deploy, flash, tests, and checks after a failure, in a [pipeline](tools/pipeline-runner.md) |
+| **Who corrects the code** | A person, or an agent on the same PC | **The AI agent, with the approval of the user**: a failure becomes a `BUG_ID`, and its fix a `PATCH_ID`. After the change, CI/CD/CT runs again. The [settings](code-modification/patch-management.md#options) can allow patches without a question |
+| **Start from outside** | A GitHub issue, on a self-hosted runner | **A [GitHub issue](tools/github-issue-driven-workflow.md) starts the work on this server**: a test, a pipeline, CI/CD, the checks of a design, or the test of a patch, also many times, and the result comes back as a comment |
+| Tools | Interfaces, instruments, and fixtures | The same, and [Test Tools](test-framework/test-tools.md) such as GDB and `tcpdump`, and [Profilers](test-framework/profilers.md) |
 | Result | Pass or fail, with a report | Also how likely a failure is, and what points to its cause |
 
-See [Pytest](pytest_framework.md) for all tests that came from there.
+See [Pytest](pytest-framework.md) for all tests that came from there.
 
 Two ways lead to the same tests.
 
@@ -86,7 +86,7 @@ flowchart LR
 ```
 
 !!! info "What the picture shows"
-    The AI agent proposes a change and waits for the **approval of the user**. Then it changes the source, and the [pipeline](tools/pipeline.md) builds it (CI), flashes it (CD), and tests it (CT).
+    The AI agent proposes a change and waits for the **approval of the user**. Then it changes the source, and the [pipeline](tools/pipeline-runner.md) builds it (CI), flashes it (CD), and tests it (CT).
     After a failure, the agent reads the errors and warnings and proposes the next change, which needs a new approval. For a failure, the change is a `PATCH_ID`, see [Code Modification](code-modification.md).
 
 **2. A request from outside, with a GitHub issue**
@@ -104,10 +104,10 @@ flowchart LR
 ```
 
 !!! info "What the picture shows"
-    Nobody has to log in to the server. Fill in one of the [five forms](tools/repeat-tests.md#five-forms) of a GitHub issue. A request of the owner starts by itself; for all others, a maintainer adds the label `test:start`. Then the server runs it and answers in the same issue. The source is not changed.
+    Nobody has to log in to the server. Fill in one of the [five forms](tools/github-issue-driven-workflow.md#five-forms) of a GitHub issue. A request of the owner starts by itself; for all others, a maintainer adds the label `test:start`. Then the server runs it and answers in the same issue. The source is not changed.
 
 !!! warning "The user decides"
-    **Source:** an agent changes the source of the project only after the user has approved this change. One approval is for one change, not for the next one. For patches (`PATCH_ID`), the [settings](code-modification/patch.md#options) can allow it without a question.
+    **Source:** an agent changes the source of the project only after the user has approved this change. One approval is for one change, not for the next one. For patches (`PATCH_ID`), the [settings](code-modification/patch-management.md#options) can allow it without a question.
 
     **Real hardware:** an agent asks the user before it changes a real board. An issue can use real hardware only if `hil` is allowed in the settings of the server.
 
@@ -157,7 +157,7 @@ A self-hosted runner of GitHub Actions runs fixed steps on a computer with board
 | After a failure | The job ends | `on_failure` measures at once, and the agent can keep the board and debug it with GDB |
 | Next step | Fixed in the workflow | The agent decides from the result |
 | Rare failures | One run for each start | Repeats only the tests, and tells how likely the failure is |
-| Linux tools | What the workflow has written down | `perf`, Valgrind, `strace`, GDB, `tcpdump`, `/proc`, see [Test Tools](test-framework/test-tools.md) and [Profilers](test-framework/profiler.md) |
+| Linux tools | What the workflow has written down | `perf`, Valgrind, `strace`, GDB, `tcpdump`, `/proc`, see [Test Tools](test-framework/test-tools.md) and [Profilers](test-framework/profilers.md) |
 | Boards | One job for each runner | Several agents and commands share them with [locks](tools/device-locks.md) |
 
 ### Where to Start
@@ -166,25 +166,25 @@ A self-hosted runner of GitHub Actions runs fixed steps on a computer with board
 
 | Goal | Documentation |
 |---|---|
-| Install Claude Code or Codex | [Setup AI Agents](agent-setup.md) |
-| **Install the server and connect an agent** | [Setup Linux Server](mcp-server.md) |
-| Install the programs of the tests | [Install Tools](mcp-server.md#install-tools) |
-| Let the server work with GitHub issues and results | [Setup GitHub](github-setup.md) |
-| Give each AI agent a role | [Roles of the AI Agents](agent-setup.md#roles-of-the-ai-agents) |
-| Create the folders for projects, tools, and results | [Workspace Structure](workspace-structure.md), then [Check Workspace](workspace.md) |
+| Install Claude Code or Codex | [Setup AI Agents](setup-ai-agents.md) |
+| **Install the server and connect an agent** | [Setup Linux Server](setup-linux-server.md) |
+| Install the programs of the tests | [Install Tools](install-tools.md) |
+| Let the server work with GitHub issues and results | [Setup GitHub](setup-github.md) |
+| Give each AI agent a role | [Roles of the AI Agents](setup-ai-agents.md#roles-of-the-ai-agents) |
+| Create the folders for projects, tools, and results | [Workspace Structure](workspace-structure.md), then [Check Workspace](check-workspace.md) |
 | Find your way in the source code | [Source Structure](source-structure.md) |
 | See every tool | [MCP Overview](tools/overview.md) |
-| See which tool takes which ID | [IDs in the MCP](tools/ids.md) |
+| See which tool takes which ID | [IDs in the MCP](tools/ids-in-the-mcp.md) |
 | Share boards between agents | [Device Locks](tools/device-locks.md) |
 | Run firmware without hardware | [Virtual Board](tools/virtual-board.md) |
 | Use a serial port or GDB | [Serial and GDB](tools/serial-and-gdb.md) |
-| Stop a board at a line of its source, yourself | [Debug in VS Code](vscode-debug.md) |
+| Stop a board at a line of its source, yourself | [Debug in VS Code](debug-in-vs-code.md) |
 | **Test a board, and find out why a test fails** | [Test Automation](test-automation.md) |
 | Find out why firmware crashed | [Crash Analysis](tools/crash-analysis.md) |
-| Find slow code | [Profilers](test-framework/profiler.md) |
-| Build, flash, and test in one go | [Pipeline Runner](tools/pipeline.md) |
-| Repeat tests from a GitHub issue | [GitHub Issue-driven Workflow](tools/repeat-tests.md) |
-| **See how work reaches the board** | [Target Board](target-board.md) |
+| Find slow code | [Profilers](test-framework/profilers.md) |
+| Build, flash, and test in one go | [Pipeline Runner](tools/pipeline-runner.md) |
+| Repeat tests from a GitHub issue | [GitHub Issue-driven Workflow](tools/github-issue-driven-workflow.md) |
+| **See how work reaches the board** | [Target Board](target-boards.md) |
 | Hand work to a local LLM | [Local LLM](tools/local-llm.md) |
 | Understand the parts | [Main MCP](tools/main-mcp.md), [Sub MCP](tools/sub-mcp.md), [Pipeline Plan](pipeline-plan.md) |
 
@@ -330,7 +330,7 @@ flowchart LR
     style Steps fill:#f08c0011,stroke:#f08c00,stroke-dasharray:5 5
 ```
 
-A pipeline is a macro that repeats fast. Its steps go through **no MCP**, and it goes before single jobs. Details: [Why Use a Pipeline](tools/pipeline.md#why-use-a-pipeline), [Pipeline Runner](tools/pipeline.md), and [Pipeline Plan](pipeline-plan.md).
+A pipeline is a macro that repeats fast. Its steps go through **no MCP**, and it goes before single jobs. Details: [Why Use a Pipeline](tools/pipeline-runner.md#why-use-a-pipeline), [Pipeline Runner](tools/pipeline-runner.md), and [Pipeline Plan](pipeline-plan.md).
 
 ### Sub MCP
 
@@ -577,7 +577,7 @@ flowchart LR
 ```
 <!-- --8<-- [end:diagram-results] -->
 
-Everything about one job is in one folder. A summary never replaces its log. Details: [Workspace Structure](workspace-structure.md) and [Result Data Format](specification/result-format.md).
+Everything about one job is in one folder. A summary never replaces its log. Details: [Workspace Structure](workspace-structure.md) and [Result Data Format](specification/result-data-format.md).
 
 ## Component Roles
 
@@ -586,4 +586,4 @@ Everything about one job is in one folder. A summary never replaces its log. Det
 --8<-- "README.md:roles"
 
 !!! success "Next"
-    [Setup AI Agents](agent-setup.md), then [Setup Linux Server](mcp-server.md)
+    [Setup AI Agents](setup-ai-agents.md), then [Setup Linux Server](setup-linux-server.md)

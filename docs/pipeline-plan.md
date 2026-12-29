@@ -6,7 +6,7 @@
     A pipeline is a **macro**: a fixed list of steps that runs in one go, fast, and as often as needed. You and the AI agents combine the steps build, deploy, flash, power on reset, UART analysis, and SSH analysis into **as many pipelines as needed**, for example CI, CD, and CT.
     **The pipelines differ in the information that they get**: from the UART log, from commands on the UART console, or through SSH. **UART always comes first.**
     **CT goes on testing** the latest firmware until you stop it.
-    This page describes the planned pipelines. For what works today, see [Pipeline Runner](tools/pipeline.md) and [GitHub Issue-driven Workflow](tools/repeat-tests.md). For the reasons, see [Why Use a Pipeline](tools/pipeline.md#why-use-a-pipeline).
+    This page describes the planned pipelines. For what works today, see [Pipeline Runner](tools/pipeline-runner.md) and [GitHub Issue-driven Workflow](tools/github-issue-driven-workflow.md). For the reasons, see [Why Use a Pipeline](tools/pipeline-runner.md#why-use-a-pipeline).
 
 ```mermaid
 flowchart LR
@@ -200,7 +200,7 @@ flowchart LR
 
 A command works only if it is installed on the board. The pipeline reports a missing one as `not available`, not as a failure of the board.
 
-### UART First
+#### UART First
 
 <br/>
 
@@ -213,7 +213,7 @@ A command works only if it is installed on the board. The pipeline reports a mis
 | No UART connection | The test does not start, because a crash would not be seen; only the instruments are checked |
 | Board without Ethernet or Linux | UART alone is a complete test |
 
-### When the UART Fails
+#### When the UART Fails
 
 If the UART gives no output or stops, the pipeline checks the **power supply and the instruments that are connected to the board**. They work even when the board is dead.
 
@@ -246,7 +246,7 @@ flowchart LR
 | Only measuring | Nothing is changed, except that the output is switched off when the current is too high |
 | Normal values | Voltage and current are also recorded in runs that pass, so that a failure can be compared with them |
 
-### Rules for the Sources
+#### Rules for the Sources
 
 <br/>
 
@@ -261,7 +261,7 @@ flowchart LR
 | Commands that only read are the default; one that changes the board is marked `changes = true` | The user sees it before the approval |
 | Passwords and keys are never in the definition or in a log | The Main MCP reads them from a file that only it can open, and removes them from the output |
 
-### Which Source Fails
+#### Which Source Fails
 
 The same check through two sources shows where to look first:
 
@@ -275,7 +275,7 @@ The same check through two sources shows where to look first:
 
 So after a failure, the pipeline asks the kernel on the UART console first, and uses SSH only if the console does not answer.
 
-### Results
+#### Results
 
 <br/>
 
@@ -324,7 +324,7 @@ flowchart LR
 | FTDI: JTAG / SWD | OpenOCD, GDB | Flash, reset, registers, crash analysis | `PL-jtag-flash`, `PL-jtag-debug` |
 | FTDI: SPI / I2C | `pyftdi`, `flashrom` | Read an ID, write a flash memory, check a sensor | `PL-bus-check` |
 | FTDI: MDIO | `CT-MDIO-001` | Number, link, and speed of the Ethernet PHY | None yet |
-| FTDI: FIFO | `CT-FIFO-001` | Fast data to an FPGA: the [FTDI Extension](test-framework/test-interface.md#ftdi-extension-fifo-and-fpga) | None yet |
+| FTDI: FIFO | `CT-FIFO-001` | Fast data to an FPGA: the [FTDI Extension](test-framework/test-interfaces.md#ftdi-extension-fifo-and-fpga) | None yet |
 | Ethernet | `ssh`, `iperf3`, `ethtool` | SSH analysis | `PL-ssh-network`, `PL-ssh-perf`, `PL-ssh-status` |
 | SCPI over LAN or serial | Python | Controls the power supply and other instruments | See below |
 
@@ -401,7 +401,7 @@ These are the pipelines to start with. Add your own for each purpose:
 
 ### One After Another on a Board
 
-A run needs its board for itself. **The status in the Main MCP decides:** if it is `idle`, the run starts; if not, it waits in line. Details: [Who Gets a Device](tools/queue.md#who-gets-a-device).
+A run needs its board for itself. **The status in the Main MCP decides:** if it is `idle`, the run starts; if not, it waits in line. Details: [Who Gets a Device](tools/queue-management.md#who-gets-a-device).
 
 | Step | What happens |
 |---|---|
@@ -446,7 +446,7 @@ An AI agent writes a pipeline as soon as it needs the same steps more than once,
 | Rule | Detail |
 |---|---|
 | Building blocks | A step names a `CI_ID`, `CD_ID`, or `CT_ID`, see [Combine Them](pipeline/overview.md#combine-them) |
-| Own commands | A step can also have a `command` as an argument list, as in today's [Pipeline Runner](tools/pipeline.md) |
+| Own commands | A step can also have a `command` as an argument list, as in today's [Pipeline Runner](tools/pipeline-runner.md) |
 | Check when reading | An unknown step or board, a missing time limit, or a pipeline that contains itself is an error; `get_pipelines` shows the reason and the pipeline does not start |
 | Change during a run | A running job keeps the version that it started with |
 
@@ -486,10 +486,10 @@ The Pipeline Runner repeats the tests, and the local LLM reads the logs of the f
 | Follow-up | The AI agent reads the report, and starts more runs if it needs them |
 
 !!! info "Available now"
-    The command **`lnxdev-cli run`** runs pipelines without MCP and repeats them. Its steps run strictly one after another: build, deploy, flash, UART log, UART commands with limits, power on reset with an SCPI power supply, SSH commands, GDB, measurements with an instrument, and any command. See [Pipeline Runner](tools/pipeline.md).
+    The command **`lnxdev-cli run`** runs pipelines without MCP and repeats them. Its steps run strictly one after another: build, deploy, flash, UART log, UART commands with limits, power on reset with an SCPI power supply, SSH commands, GDB, measurements with an instrument, and any command. See [Pipeline Runner](tools/pipeline-runner.md).
     With `--continuous`, only the tests are repeated while the source, the programs, and the firmware on the board stay the same.
     After a failure on the board, `check` steps measure with the instruments. `run_pipeline` and `delegate_work` use the same code through MCP.
-    Each pipeline has its own folder in `mcp/pipeline_runner/`, with its settings and a script, as in [Pipeline Runner](tools/pipeline.md#configure).
+    Each pipeline has its own folder in `mcp/pipeline_runner/`, with its settings and a script, as in [Pipeline Runner](tools/pipeline-runner.md#configure).
 
     **After a failure**, the kernel of the board is asked on its UART console, also about its network, before SSH is tried, see [Linux Analysis](linux-analysis.md#console-first). If the console asks for a login, the password comes from a file.
 
@@ -534,7 +534,7 @@ This also holds for a pipeline that an agent starts, such as `PL-full`. The repo
 |---|---|
 | Firmware | The build of one fixed commit of the project, built in a folder of its own in `result/<BOARD_ID>/<RUN_ID>`, never the files that an agent is just changing; so the project does not stay reserved |
 | New commit | When its CI has passed, the current run ends, CD flashes the new firmware, and the count starts again; results of different builds are never mixed |
-| **Priority** | None: first come, first served, see [Who Gets a Device](tools/queue.md#who-gets-a-device) |
+| **Priority** | None: first come, first served, see [Who Gets a Device](tools/queue-management.md#who-gets-a-device) |
 | Flash | Once for each build, not for each run, because flash memory wears out; again only when the firmware on the board is different or unknown |
 | New failure | The local LLM compares it with the known groups; a new one is reported to the AI agent and gets its own GitHub issue |
 | Known failure | Only counted in its existing issue, so that the same failure does not create hundreds of issues |
@@ -548,4 +548,4 @@ This also holds for a pipeline that an agent starts, such as `PL-full`. The repo
     This approval covers the runs and these flashes in this time, and nothing else.
 
 !!! success "Next"
-    See how the parts work together in [System Architecture](index.md), or run a [pipeline](tools/pipeline.md) today.
+    See how the parts work together in [System Architecture](index.md), or run a [pipeline](tools/pipeline-runner.md) today.

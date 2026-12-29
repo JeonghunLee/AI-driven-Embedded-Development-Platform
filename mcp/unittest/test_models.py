@@ -1,5 +1,6 @@
 """lnxdev-cli model: which model fits the graphics card, and which one gives the right answers."""
 
+import json
 import sys
 from types import SimpleNamespace
 
@@ -97,3 +98,98 @@ def test_without_a_graphics_card_the_memory_is_asked_for(monkeypatch, ollama, ca
     for wrong in (["--memory", "0"], ["--try", "-n", "0"], ["qwen3.5:4b"]):
         with pytest.raises(SystemExit):
             run(monkeypatch, *wrong)
+
+
+@pytest.mark.parametrize("share, here, cuda, wsl, code, text", [
+    (100, True, True, True, 0, "YES"),
+    (61, True, True, True, 1, "ONLY 61 %"),
+    (0, False, False, False, 1, "Update the graphics driver there"),
+    (0, True, True, True, 1, "was started before it"),
+    (0, True, False, True, 1, "Register it"),
+    (0, True, False, False, 1, "no NVIDIA driver"),
+    (None, True, True, True, 1, "Unknown"),
+])  # fmt: skip
+def test_check_tells_whether_the_graphics_card_calculates(monkeypatch, ollama, capsys, tmp_path, share, here, cuda, wsl, code, text):
+    library = tmp_path / "libcuda.so.1"
+    if wsl:
+        library.touch()
+    monkeypatch.setattr(models, "WSL_CUDA", library)
+    monkeypatch.setattr(models, "ollama_version", lambda config: "Version 1.0")
+    monkeypatch.setattr(models, "loaded_models", lambda config: {} if share is None else {"qwen3.5:4b": share})
+    monkeypatch.setattr(models, "runs_here", lambda url: here)
+    monkeypatch.setattr(models, "_finds_cuda", lambda: cuda)
+    monkeypatch.setattr(models, "_has_service", lambda: True)
+    monkeypatch.setattr(models, "check_file", lambda: tmp_path / "gpu_check.json")
+    assert run(monkeypatch, "--check") == code
+    output = capsys.readouterr().out
+    assert text in output and "50 tokens per second" in output
+    saved = dict(json.loads((tmp_path / "gpu_check.json").read_text()))  # for the page of the server
+    assert text in saved["Uses the GPU"] + saved.get("To do", "") and saved["Model"] == "qwen3.5:4b"
+    assert "127.0.0.1" not in str(saved)  # the page is public
+
+
+@pytest.mark.parametrize("answer, code", [("y", 0), ("n", 1), (None, 1)])
+def test_fix_asks_and_removes_one_cause_after_the_other(monkeypatch, ollama, capsys, tmp_path, answer, code):
+    """First Linux does not find the driver, then the graphics card hangs, then all is well."""
+    done, chat = [], models.chat
+    file = tmp_path / "ollama.service.d" / "gpu.conf"
+    (tmp_path / "libcuda.so.1").touch()
+
+    def run_command(command, input=None, **_):
+        done.append(command)
+        if command[-2] == "tee":
+            file.parent.mkdir()
+            file.write_text(input)
+        return SimpleNamespace(returncode=0)
+
+    def hang(*arguments):
+        if ["sudo", "ldconfig"] in done and not file.exists():
+            raise TimeoutError
+        return chat(*arguments)
+
+    def ask(question):
+        if answer is None:
+            raise EOFError
+        return answer
+
+    monkeypatch.setattr("builtins.input", ask)
+    monkeypatch.setattr(models.os, "geteuid", lambda: 1000, raising=False)
+    monkeypatch.setattr(models.subprocess, "run", run_command)
+    monkeypatch.setattr(models, "chat", hang)
+    monkeypatch.setattr(models, "check_file", lambda: tmp_path / "gpu_check.json")
+    monkeypatch.setattr(models, "OLDER_CUDA_FILE", file)
+    monkeypatch.setattr(models, "WSL_CUDA", tmp_path / "libcuda.so.1")
+    monkeypatch.setattr(models, "ollama_version", lambda config: "Version 1.0")
+    monkeypatch.setattr(models, "gpu_memory_gb", lambda: None)
+    monkeypatch.setattr(models, "_log_of_ollama", lambda: "")
+    monkeypatch.setattr(models, "runs_here", lambda url: True)
+    monkeypatch.setattr(models, "_has_service", lambda: True)
+    monkeypatch.setattr(models, "_finds_cuda", lambda: ["sudo", "ldconfig"] in done)
+    monkeypatch.setattr(models, "loaded_models", lambda config: {"qwen3.5:4b": 100 if file.exists() else 0})
+    assert run(monkeypatch, "--fix") == code
+    output = capsys.readouterr().out
+    if code:
+        assert not done and "othing was changed" in output
+        return
+    restart = ["sudo", "systemctl", "restart", "ollama"]
+    assert done == [["sudo", "ldconfig"], restart, ["sudo", "mkdir", "-p", str(file.parent)], ["sudo", "tee", str(file)], ["sudo", "systemctl", "daemon-reload"], restart]
+    assert file.read_text() == "[Service]\nEnvironment=OLLAMA_LLM_LIBRARY=cuda_v12\n" and "YES" in output
+
+
+def test_cuda_of_ollama_is_read_from_its_log(tmp_path):
+    for name in ("cuda_v12", "cuda_v13", "vulkan"):
+        (tmp_path / name).mkdir()
+    start = 'level=INFO msg="inference compute" id=0 library='
+    cpu, cuda = f'{start}cpu compute="" libdirs=ollama', f'{start}CUDA compute=7.5 name=CUDA0 description="X" libdirs=ollama,cuda_v12 driver=13.5'
+    rows = dict(models._cuda_of_ollama(f"{cpu}\n{cuda}\n", tmp_path))
+    assert rows["CUDA in Ollama"].startswith("12, 13:") and rows["CUDA in use"] == "12" and rows["Compute capability"].startswith("7.5")
+    assert dict(models._cuda_of_ollama(f"{cuda}\n{cpu}\n", tmp_path))["CUDA in use"].endswith("cpu")  # only the latest start counts
+    assert models._cuda_of_ollama("", tmp_path / "none") == []
+
+
+def test_ollama_of_windows_is_not_on_this_server(tmp_path):
+    table = tmp_path / "tcp"
+    table.write_text("  sl  local_address rem_address   st\n   0: 0100007F:2CAB 00000000:0000 0A\n   1: 0100007F:2CAA 0100007F:9999 01\n")
+    assert models.runs_here("http://127.0.0.1:11435", (str(table),))
+    assert not models.runs_here("http://127.0.0.1:11434", (str(table),))  # only a connection to it, nobody listens in this Linux
+    assert not models.runs_here("http://192.0.2.1:11435", (str(table),))

@@ -41,6 +41,7 @@ AI-driven-Embedded-Development-Platform/
 │   │   └── examples/                # complete settings for typical servers, one folder for each, such as BD-ESP32/
 │   ├── main_mcp/                    # source of the Main MCP; server.py defines all MCP tools
 │   ├── pipeline_runner/             # source that runs pipelines without MCP; hw_ids.toml and ci_cd_ids.toml define IDs
+│   │   ├── SKILL.md                 # skill for AI agents: how to make a pipeline
 │   │   └── PL-<name>/               # one pipeline: PL-<name>.toml, PL-<name>.sh, README.md
 │   ├── pytest/                      # tests of the boards; tests.toml: instruments, groups, and time limit
 │   │   ├── fixtures/                # combinations of interfaces and instruments
@@ -67,6 +68,7 @@ AI-driven-Embedded-Development-Platform/
 ├── target_reference/                # only a README.md; the reference boards are downloaded on the server
 ├── scripts/                         # installation, keys, and checks of the documentation
 ├── docs/                            # pages of this site
+│   └── SKILL.md                     # skill for AI agents: how to write a page; not on the site
 ├── .github/
 │   ├── ISSUE_TEMPLATE/              # forms for issues: CT, pipeline, CI/CD, hardware, patch, feature
 │   ├── workflows/                   # CI, site and release, title of issues
@@ -75,15 +77,14 @@ AI-driven-Embedded-Development-Platform/
 │   ├── extensions.json              # the extensions that VS Code offers on your PC
 │   └── tasks.json                   # VS Code Tasks, such as Setup-2: Install on Server
 ├── .claude/
-│   └── skills/make-configs/         # lets Claude Code find mcp/configs/SKILL.md
+│   └── skills/                      # one folder for each skill: lets Claude Code find the SKILL.md in mcp/ and target_*/
 ├── .agents/
-│   └── skills/make-configs/         # the same for Codex
+│   └── skills/                      # the same for Codex
 ├── .codex/
 │   └── config.toml                  # connects Codex with lnxdev and the GitHub MCP, through SSH
 ├── AGENTS.md                        # rules for all AI agents
 ├── CLAUDE.md                        # loads AGENTS.md for Claude Code
 ├── README.md                        # overview; some pages of this site include parts of it
-├── RULE_MKDOCS.md                   # rules for writing the pages in docs/
 ├── mkdocs.yml                       # menu and settings of this site
 ├── pyproject.toml                   # version, dependencies, and commands
 ├── requirements.txt                 # Python packages for development
@@ -120,7 +121,7 @@ The source is in `mcp/`, with `main_mcp/` for the Main MCP, `pipeline_runner/` f
 | | `builds.py` | The builds that a CI_ID has kept for a CD_ID |
 | | `build_environment.py` | Environment of a `CI_ID`: checks the programs before the build, and names their versions for `build.json` |
 | | `reports.py` | Reports after the last run, for example to the local LLM |
-| | `server_info.py` | Describes this server for the page [All Servers](tests/remote-server.md): version, system, programs, boards, tests, and pipelines |
+| | `server_info.py` | Describes this server for the page [All Servers](tests/all-servers.md): version, system, programs, boards, tests, and pipelines |
 | | `result_folders.py` | Finds the folder of a result: its BOARD_ID, or its HW_ID |
 | | `db_branch.py` | Publishes reports on the branches `db_result_00`, ..., see [Execution Results](tests/index.md) |
 | | `publish_cli.py` | `lnxdev-cli publish`: sends stored results to the DB Branch later |
@@ -161,7 +162,7 @@ The source is in `mcp/`, with `main_mcp/` for the Main MCP, `pipeline_runner/` f
 | | `esp32.py` | Finds the ESP32 tools, and joins the parts of an ESP-IDF build into one flash image |
 | | `esptool.py` | Writes an ESP32 through its serial port, for a board without a debug probe |
 | | `openocd.py` | Flashes, resets, and reads real boards with OpenOCD |
-| | `server.py` | `lnxdev-cli debug`: connects the GDB of [VS Code](vscode-debug.md) with a board |
+| | `server.py` | `lnxdev-cli debug`: connects the GDB of [VS Code](debug-in-vs-code.md) with a board |
 | | `elf.py` | Checks firmware files and finds function names |
 | | `cortex_m.py` | Explains the fault registers after a crash |
 | `sub_mcp/equipment/` | `equipment_mcp.py` | The Equipment MCP: measurements of one reserved instrument |
@@ -179,7 +180,7 @@ The source is in `mcp/`, with `main_mcp/` for the Main MCP, `pipeline_runner/` f
 | | `work_queue.py` | The jobs of all agents and their reports |
 | | `work.py` | Delegated work: repeats, failure rate, summary, commit, push |
 | | `pull_request.py` | Writes pull requests |
-| | `models.py` | `lnxdev-cli model`: recommends a model of Ollama for the graphics card, and compares the installed ones |
+| | `models.py` | `lnxdev-cli model`: recommends a model of Ollama for the graphics card, compares the installed ones, and checks and repairs that the graphics card calculates |
 
 ## Scripts
 
@@ -199,15 +200,17 @@ They are only in the repository, in `scripts/`.
 | `draw_timing.py` | Draws the timing diagrams in `docs/imgs/` |
 | `list_tests.py` | Writes the supported tests into the issue form and these pages |
 | `check_docs.py` | Checks that the documents agree with the source |
+| `site_pages.py` | A hook of MkDocs: old addresses lead to the new ones, no empty space below headings, and IDs in one line |
+| `make_html_site.py` | Puts the whole site into one HTML file, see [Documentation Tasks](vs-code-tasks.md#documentation-tasks) |
 | `add_results.py`, `show_results.py` | Put the test results of the DB Branches into this site; `--index` names another page for them |
 | `issue_title.py` | Title and labels of a request in an issue |
-| `issue_messages.py` | [First answer](tools/repeat-tests.md#every-request-gets-an-answer) in an issue, and the message for a server that is off |
+| `issue_messages.py` | [First answer](tools/github-issue-driven-workflow.md#every-request-gets-an-answer) in an issue, and the message for a server that is off |
 | `attach_usb.ps1` for Windows | Gives the shared USB devices to WSL, one after another |
 | `server_tasks.json` | The VS Code Tasks of the server, without a prefix; the installation writes them into `~/workspace/.vscode/tasks.json` |
-| `server_launch.json`, `server_extensions.json` | [Run and Debug](vscode-debug.md) of the server, and the extensions that VS Code offers there; installed in the same way |
-| `server_settings.json` | The VS Code settings of the server, for the [Testing view](mcp-server.md#tests-in-the-testing-view); the installation writes them into `~/workspace/.vscode/settings.json` |
+| `server_launch.json`, `server_extensions.json` | [Run and Debug](debug-in-vs-code.md) of the server, and the extensions that VS Code offers there; installed in the same way |
+| `server_settings.json` | The VS Code settings of the server, for the [Testing view](vs-code-tasks.md#tests-in-the-testing-view); the installation writes them into `~/workspace/.vscode/settings.json` |
 | `setup_workspace.sh`, `lnxdev-main_mcp.service` | Only used by `install_server.py`: the folders on the server, and the service of the Main MCP |
-| `rename_ids.py` | Only used by `setup_workspace.sh`: gives the pipelines and boards of an older server their letters `PL-` and `BD-`, see [ID Structure](ids.md#all-ids) |
+| `rename_ids.py` | Only used by `setup_workspace.sh`: gives the pipelines and boards of an older server their letters `PL-` and `BD-`, see [ID Structure](id-structure.md#all-ids) |
 
 ## Commands
 
@@ -218,12 +221,12 @@ They are only in the repository, in `scripts/`.
 | Command | Module | Started by |
 |---|---|---|
 | **`lnxdev-agent_mcp`** | `server.py` | The AI agent, one process for each connection |
-| **`lnxdev-cli`** | `sub_mcp/cli/cli.py` | You: the [one command](specification/cli.md) for everything below, and cron |
+| **`lnxdev-cli`** | `sub_mcp/cli/cli.py` | You: the [one command](specification/cli-commands.md) for everything below, and cron |
 | **`lnxdev-main_mcp`** | `main_mcp.py` | `systemd`, always running |
 | `lnxdev-pipeline`, `lnxdev-board-test`, `lnxdev-config`, `lnxdev-patch`, `lnxdev-report`, `lnxdev-thermal`, `lnxdev-pcb-order`, `lnxdev-mcp-pr` | - | **Old names** of parts of `lnxdev-cli`. They work until the next release, and tell the new name |
 | `lnxdev-pytest` | `process_name.py` | A step of a pipeline: pytest with a name of its own in `htop` |
 | `lnxdev-github-mcp` | `github.py` | An agent, and the issue runner, see [GitHub MCP](tools/github-mcp.md) |
-| `lnxdev-mcp-issues` | `issues.py` | cron, see [GitHub Issue-driven Workflow](tools/repeat-tests.md) |
+| `lnxdev-mcp-issues` | `issues.py` | cron, see [GitHub Issue-driven Workflow](tools/github-issue-driven-workflow.md) |
 
 All names, also those that `htop` shows, are in [Process Names](workspace-structure.md#process-names).
 

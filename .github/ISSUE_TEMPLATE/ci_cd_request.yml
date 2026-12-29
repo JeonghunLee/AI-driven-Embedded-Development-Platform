@@ -24,7 +24,7 @@ body:
     id: server
     attributes:
       label: Server
-      description: The development server that does it. Only this one has its boards and instruments, so choose it for a real board. See the [list of servers](https://jeonghunlee.github.io/AI-driven-Embedded-Development-Platform/tests/remote-server.html).
+      description: The development server that does it. Only this one has its boards and instruments, so choose it for a real board. See the [list of servers](https://jeonghunlee.github.io/AI-driven-Embedded-Development-Platform/tests/all-servers.html).
       options:
         - Any server
         - Server-JH

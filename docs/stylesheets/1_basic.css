@@ -37,7 +37,7 @@
 
 .md-typeset table:not([class]) th,
 .md-typeset table:not([class]) td {
-    padding: 0.7em 0.8em;
+    padding: 0.45em 0.8em;
 }
 
 .md-typeset table td {
@@ -66,4 +66,46 @@
 /* A name in a table that must stay in one line */
 .nowrap code {
     white-space: nowrap;
+}
+
+/*
+    Long tables: docs/javascripts/long-tables.js shows only the first rows, and a button below. The colors are those of the light and the dark mode.
+*/
+@media screen {
+  .md-typeset table[data-long="closed"] .long-table__more {
+    display: none;
+  }
+}
+
+.md-typeset .long-table__button {
+  display: block;
+  margin: 0 0 1.5em;
+  padding: 0.4em 1em;
+  border: 1px solid var(--md-typeset-a-color);
+  border-radius: 0.2rem;
+  color: var(--md-typeset-a-color);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.md-typeset .long-table__button:hover,
+.md-typeset .long-table__button:focus-visible {
+  background-color: var(--md-accent-fg-color--transparent);
+}
+
+@media print {
+  .md-typeset .long-table__button {
+    display: none;
+  }
+}
+
+/*
+    Less scrolling: no large space below the title, and an ID in one line. scripts/site_pages.py marks the IDs.
+*/
+.md-typeset h1 {
+  margin-bottom: 0.6em;
+}
+
+.md-typeset code.id {
+  white-space: nowrap;
 }

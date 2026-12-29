@@ -4,7 +4,7 @@
 
 !!! abstract "Toolchains"
     A toolchain turns your source into a program for one kind of processor. This page shows which ones the server uses, where they are, and how to add your own.
-    [Target Boards](target-board.md) · [Install Tools](mcp-server.md#install-tools) · [Pipeline Runner](tools/pipeline.md)
+    [Target Boards](target-boards.md) · [Install Tools](install-tools.md) · [Pipeline Runner](tools/pipeline-runner.md)
 
 ```mermaid
 flowchart LR
@@ -56,8 +56,8 @@ flowchart LR
 
 | Toolchain | Command |
 |---|---|
-| Those of Ubuntu | `lnxdev-cli config --check --install`, or the task `Setup-2: Install Missing Tools`, see [Install Tools](mcp-server.md#install-tools) |
-| ESP-IDF | `lnxdev-cli install esp-idf`; no `sudo`, everything is in `target_tools` |
+| Those of Ubuntu | `lnxdev-cli config --check --install`, or the task `Setup-2: Install Missing Tools`, see [Install Tools](install-tools.md) |
+| [ESP-IDF](tools/esp32.md#tools) | `lnxdev-cli install esp-idf`; no `sudo`, everything is in `target_tools` |
 
 ## Add Your Own
 
@@ -111,4 +111,4 @@ step build make CROSS_COMPILE=arm-none-linux-gnueabihf-
     Toolchains are large and have their own licenses. They stay on the server, in `target_tools`.
 
 !!! success "Next"
-    Choose where the firmware runs: [Target Boards](target-board.md), [Virtual Board (QEMU)](tools/virtual-board.md), or [ESP32 (ESP-IDF)](tools/esp32.md).
+    Choose where the firmware runs: [Target Boards](target-boards.md), [Virtual Board (QEMU)](tools/virtual-board.md), or [ESP32 (ESP-IDF)](tools/esp32.md).

@@ -4,7 +4,7 @@
 
 !!! abstract "Test Tools"
     Linux programs that find the cause of a problem in software and communication.
-    To **measure the performance**, use the [Profilers](profiler.md). To check a circuit board or the logic of an FPGA, see [Hardware Verification](../hardware/overview.md).
+    To **measure the performance**, use the [Profilers](profilers.md). To check a circuit board or the logic of an FPGA, see [Hardware Verification](../hardware/overview.md).
 
 ## Linux Tools
 
@@ -67,13 +67,13 @@ flowchart LR
 | **Which packets are sent?** | [tcpdump](#tcpdump) | Network |
 | **Which USB transfers?** | [usbmon](#usbmon) | USB |
 | What is in the packets? | [Wireshark](#wireshark) | File of tcpdump or usbmon |
-| **What does the signal look like?** | [GTKWave](../hardware/waveform.md) | File of a test |
+| **What does the signal look like?** | [GTKWave](../hardware/waveform-analysis.md) | File of a test |
 | **What has the kernel reported?** | [dmesg](../linux-analysis.md#dmesg) | Kernel of the server or the board |
 | **Which program ran when, and which interrupts came?** | [ftrace](#ftrace) | Kernel |
 | **How long did each program wait for a processor?** | [bpftrace](#bpftrace-ebpf) (eBPF) | Kernel |
 | **What happened over a longer time, in the kernel and in the app?** | [LTTng](#lttng) | Kernel, and program of the server |
 
-`step` is a line in the script of a [pipeline](../tools/pipeline.md#steps). Names with `_`, such as `run_gdb`, are MCP tools for an AI agent. The most important lines are in the report, and the whole output is in `run-001-profiling-*`.
+`step` is a line in the script of a [pipeline](../tools/pipeline-runner.md#steps). Names with `_`, such as `run_gdb`, are MCP tools for an AI agent. The most important lines are in the report, and the whole output is in `run-001-profiling-*`.
 
 ### Debug
 
@@ -172,7 +172,7 @@ Writes down the calls of library functions, such as `malloc` or `write`.
 
 ### Kernel Trace
 
-Look **inside the kernel**, when [`dmesg`, `/proc`, and `/sys`](../linux-analysis.md#kernel-analysis) do not show the cause. The same tools also measure times, so their details are in [Profilers](profiler.md#ftrace).
+Look **inside the kernel**, when [`dmesg`, `/proc`, and `/sys`](../linux-analysis.md#kernel-analysis) do not show the cause. The same tools also measure times, so their details are in [Profilers](profilers.md#ftrace).
 
 !!! warning "They need permissions"
     `ftrace` and `bpftrace` work only for `root`, and LTTng needs `root` or the group `tracing` for events of the kernel. Without the permission, the step tells what is missing. All three were tried with the real programs, LTTng only with the events of a program, not with those of the kernel.
@@ -188,7 +188,7 @@ Records which program runs when, and each interrupt. It is built into the kernel
 | **How** | `step late --with ftrace ./app` |
 | **Report shows** | How often each program got a processor, and the number of each interrupt |
 | Use it when | A program is late only sometimes, and you want to know what ran instead |
-| More | [Profilers: ftrace](profiler.md#ftrace) |
+| More | [Profilers: ftrace](profilers.md#ftrace) |
 
 #### bpftrace (eBPF)
 
@@ -198,10 +198,10 @@ Runs a small, checked program inside the kernel, which adds up the times there. 
 
 | About | Details |
 |---|---|
-| **How** | `step wait --with bpftrace ./app`, or [your own program](profiler.md#your-own-ebpf-program) with `--with bpftrace=FILE.bt` |
+| **How** | `step wait --with bpftrace ./app`, or [your own program](profilers.md#your-own-ebpf-program) with `--with bpftrace=FILE.bt` |
 | **Report shows** | The programs that waited longest for a processor |
 | Use it when | A program is late although it has little to compute |
-| More | [Profilers: bpftrace](profiler.md#bpftrace-ebpf) |
+| More | [Profilers: bpftrace](profilers.md#bpftrace-ebpf) |
 
 #### LTTng
 
@@ -214,7 +214,7 @@ Records events of the kernel and of your own app on one time line.
 | **How** | `step long --with lttng ./app` |
 | **Report shows** | The most frequent events |
 | Use it when | The problem needs a long time to appear |
-| More | [Profilers: LTTng](profiler.md#lttng) |
+| More | [Profilers: LTTng](profilers.md#lttng) |
 
 !!! info "Blog, in Korean: Kernel Trace"
     | Post | Topic |
@@ -393,7 +393,7 @@ A fixture starts and stops `strace`, `vmstat`, or `tcpdump` around a test, so th
 
 <br/>
 
-`lnxdev-cli config --check` shows what is missing, and `lnxdev-cli config --check --install` installs it, see [Install Tools](../mcp-server.md#install-tools). By hand:
+`lnxdev-cli config --check` shows what is missing, and `lnxdev-cli config --check --install` installs it, see [Install Tools](../install-tools.md). By hand:
 
 ```bash
 sudo apt install gdb gdb-multiarch openocd valgrind strace ltrace tcpdump iverilog ngspice gerbv
@@ -424,4 +424,4 @@ sudo setfacl -m "u:$USER:r" /dev/usbmon*       # until the next restart
 A tool that is missing or has no permission makes the step fail, and the log shows the reason.
 
 !!! success "Next"
-    Measure the performance with the [Profilers](profiler.md).
+    Measure the performance with the [Profilers](profilers.md).

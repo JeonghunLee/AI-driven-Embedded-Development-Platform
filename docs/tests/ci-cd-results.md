@@ -3,7 +3,7 @@
 <br/>
 
 !!! abstract "CI/CD Results"
-    What **CI** has built, and what **CD** has brought onto the boards of all servers. For only one server, select it in [All Servers](remote-server.md): its page has a tab for them.
+    What **CI** has built, and what **CD** has brought onto the boards of all servers. For only one server, select it in [All Servers](all-servers.md): its page has a tab for them.
     Go Back to the [Execution Results](index.md) · [CI](../pipeline/ci.md) · [CD](../pipeline/cd.md) · [Pipeline Results](pipeline-results.md)
 
 ??? question "GitHub Issue and Local: is a job listed twice?"
@@ -21,7 +21,7 @@
 <br/>
 
 ??? info "About these jobs"
-    The same builds and deployments, but asked for with a [GitHub Issue](https://github.com/JeonghunLee/AI-driven-Embedded-Development-Platform/issues), with the form [CI/CD Request](../tools/repeat-tests.md#five-forms). The server runs it and answers in the issue. See [GitHub Issue-driven Workflow](../tools/repeat-tests.md).
+    The same builds and deployments, but asked for with a [GitHub Issue](https://github.com/JeonghunLee/AI-driven-Embedded-Development-Platform/issues), with the form [CI/CD Request](../tools/github-issue-driven-workflow.md#five-forms). The server runs it and answers in the issue. See [GitHub Issue-driven Workflow](../tools/github-issue-driven-workflow.md).
 
     Select the **number** to open the issue with the request and the answer, or the **CI_ID** or **CD_ID** to see the result.
 
@@ -38,7 +38,7 @@
 <br/>
 
 ??? info "About these jobs"
-    An AI agent has started them, for example with `run_pipeline("CI-HELLO-001")`. They are published when `pipeline_runner.toml` has [`report = ["db-branch"]`](../tools/pipeline.md#reports).
+    An AI agent has started them, for example with `run_pipeline("CI-HELLO-001")`. They are published when `pipeline_runner.toml` has [`report = ["db-branch"]`](../tools/pipeline-runner.md#reports).
 
     **Continuous** counts how often each `CI_ID` and `CD_ID` has run, and **Recent** has one row for each job. Jobs of GitHub issues are not here, they have their own tables above.
 
@@ -72,7 +72,7 @@
     | **Latest** | `passed` or `failed` in the newest job |
     | **Execution Count** | How often it has run. GitHub Issue and Local are counted separately |
     | **Failed runs** | How many of the runs of one job failed. One is enough for the result `failed` |
-    | **DB Branch** | Where the result is stored. Each server has its own branch: [All Servers](remote-server.md) shows which one |
+    | **DB Branch** | Where the result is stored. Each server has its own branch: [All Servers](all-servers.md) shows which one |
     | **Log, JSON** | What the job has written, and its result for programs. `9 Logs` leads to the table with the log of each step |
 
 ??? info "What each section shows"
@@ -84,7 +84,7 @@
     | **[Recent CI/CD](#recent-cicd)** | The latest 30 jobs |
 
 ??? info "DB Branch and server"
-    Each server stores its results in its own [DB Branch](index.md#db-branches).
+    Each server stores its results in its own [DB Branch](index.md#server-and-db-branch).
 
     <!-- db-list -->
 

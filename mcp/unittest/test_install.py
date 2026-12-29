@@ -49,16 +49,17 @@ def test_install_and_update(install):
     workspace = home / "workspace"
     assert {path.name for path in workspace.iterdir()} == {"target_projects", "target_tools", "target_reference", "mcp", "result", ".vscode"}
     assert {path.name for path in (workspace / "mcp").iterdir()} == {
-        "configs", "pipeline_runner", "tools", "pytest", "main_mcp", "sub_mcp"
+        "SKILL.md", "configs", "pipeline_runner", "tools", "pytest", "main_mcp", "sub_mcp"
     }
     assert not [path for path in (workspace / "mcp").rglob("*.py") if "pytest" not in path.parts] and (workspace / "target_projects" / "hello" / "hello.s").exists()
-    assert {path.name for path in (workspace / "target_tools").iterdir()} == {"hello.toml", "esp32.toml"}
+    assert {path.name for path in (workspace / "target_tools").iterdir()} == {"SKILL.md", "hello.toml", "esp32.toml"}
     assert (workspace / "target_projects/esp32/main/main.c").is_file() and (workspace / "target_projects/esp32/.gitignore").is_file()
     assert {path.name for path in (workspace / "mcp" / "configs").iterdir()} == {
         "SKILL.md", "supported_list.txt", "devices.toml", "BD-ESP32.cfg", "server.toml", "pytest.test_equipments.digilent.toml",
         "pytest.test_equipments.ftdi.toml", "pytest.test_equipments.power_supply.toml", "pytest.test_equipments.saleae.toml",
         "pytest.test_equipments.wifi_sniffer.toml", "examples",
     }
+    assert all((workspace / name / "SKILL.md").is_file() for name in ("mcp", "mcp/pipeline_runner", "mcp/pytest", "target_projects", "target_reference"))
     assert (workspace / "mcp/configs/examples/BD-ESP32/devices.toml").is_file() and (workspace / "mcp/pipeline_runner/PL-C-Check/src/ring.c").is_file()
 
     def pipelines():
@@ -144,14 +145,18 @@ def test_wrong_target(install):
     assert run("other").returncode == 9
 
 
-def test_agents_find_the_skill_of_the_settings():
+@pytest.mark.parametrize(("name", "path"), [
+    ("use-mcp", "mcp/SKILL.md"), ("make-configs", "mcp/configs/SKILL.md"), ("make-pipeline", "mcp/pipeline_runner/SKILL.md"), ("make-test", "mcp/pytest/SKILL.md"),
+    ("make-project", "target_projects/SKILL.md"), ("make-toolchain", "target_tools/SKILL.md"), ("use-reference", "target_reference/SKILL.md"), ("write-docs", "docs/SKILL.md"),
+])  # fmt: skip
+def test_agents_find_the_skills(name, path):
     root = Path(__file__).parents[2]
-    head = (root / "mcp/configs/SKILL.md").read_text(encoding="utf-8").split("---\n")[1]
-    assert "name: make-configs\n" in head and "description: " in head
+    head = (root / path).read_text(encoding="utf-8").split("---\n")[1]
+    assert f"name: {name}\n" in head and "description: " in head
     for folder in (".claude", ".agents"):
-        text = (root / folder / "skills/make-configs/SKILL.md").read_text(encoding="utf-8")
-        assert text.split("---\n")[1] == head and "`mcp/configs/SKILL.md`" in text
-    assert "| `make-configs`: " in (root / "AGENTS.md").read_text(encoding="utf-8")
+        text = (root / folder / "skills" / name / "SKILL.md").read_text(encoding="utf-8")
+        assert text.split("---\n")[1] == head and f"`{path}`" in text
+    assert f"| `{name}`: " in (root / "AGENTS.md").read_text(encoding="utf-8")
 
 
 def test_the_tools_are_part_of_the_installation(install):

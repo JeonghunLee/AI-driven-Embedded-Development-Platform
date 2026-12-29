@@ -41,3 +41,6 @@ Thumbs.db
 /target_tools/*/
 /target_reference/*/
 /target_projects/patch/
+
+# The site in one HTML file
+/mkdocs-site.html

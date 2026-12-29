@@ -8,8 +8,13 @@ repo_url: https://github.com/JeonghunLee/AI-driven-Embedded-Development-Platform
 repo_name: JeonghunLee/AI-driven-Embedded-Development-Platform
 
 # mkdocs serve also shows the test results of the db branches
+# The skill for the writers of the pages is no page
+exclude_docs: |
+  SKILL.md
+
 hooks:
   - scripts/show_results.py
+  - scripts/site_pages.py
 
 # Pages include sections of README.md, so reload when it changes
 watch:
@@ -19,35 +24,38 @@ nav:
   - Overview:
       - System Architecture: index.md
       - Development Workflow: development-workflow.md
-      - ID Structure: ids.md
+      - ID Structure: id-structure.md
       - Source Structure: source-structure.md
   - Getting Started:
       - Why Linux: why-linux.md
-      - Setup AI Agents: agent-setup.md
-      - Setup Linux Server: mcp-server.md
-      - Setup GitHub: github-setup.md
-      - Check Workspace: workspace.md
-      - Debug in VS Code: vscode-debug.md
+      - Setup AI Agents: setup-ai-agents.md
+      - Setup Linux Server: setup-linux-server.md
+      - Install Tools: install-tools.md
+      - SSH Keys: ssh-keys.md
+      - VS Code Tasks: vs-code-tasks.md
+      - Setup GitHub: setup-github.md
+      - Check Workspace: check-workspace.md
+      - Debug in VS Code: debug-in-vs-code.md
   - MCP Architecture:
       - Overview: tools/overview.md
       - Main MCP:
-          - Role and Status: tools/main-mcp.md
-          - Queue Management: tools/queue.md
+          - Main MCP: tools/main-mcp.md
+          - Queue Management: tools/queue-management.md
           - Device Locks: tools/device-locks.md
           - Monitor: tools/monitor.md
       - Sub MCP:
-          - All Sub MCPs: tools/sub-mcp.md
+          - Sub MCP: tools/sub-mcp.md
           - Serial and GDB: tools/serial-and-gdb.md
           - Crash Analysis: tools/crash-analysis.md
           - GitHub MCP: tools/github-mcp.md
       - Local LLM: tools/local-llm.md
-      - IDs in the MCP: tools/ids.md
+      - IDs in the MCP: tools/ids-in-the-mcp.md
   - Development Environment:
       - Development Servers: development-servers.md
       - Workspace Structure: workspace-structure.md
       - Toolchains: toolchains.md
       - Target Boards:
-          - Overview: target-board.md
+          - Overview: target-boards.md
           - Virtual Board (QEMU): tools/virtual-board.md
           - ESP32 (ESP-IDF): tools/esp32.md
   - CI/CD/CT Pipeline:
@@ -55,55 +63,55 @@ nav:
       - Continuous Integration (CI): pipeline/ci.md
       - Continuous Deployment (CD): pipeline/cd.md
       - Continuous Testing (CT): pipeline/ct.md
-      - Pipeline Runner: tools/pipeline.md
-      - GitHub Issue-driven Workflow: tools/repeat-tests.md
+      - Pipeline Runner: tools/pipeline-runner.md
+      - GitHub Issue-driven Workflow: tools/github-issue-driven-workflow.md
       - Issue Labels: tools/issue-labels.md
   - Hardware Verification:
       - Overview: hardware/overview.md
-      - "Schematic: ERC": hardware/schematic.md
-      - "PCB Layout: DRC": hardware/layout.md
-      - Circuit Simulation: hardware/simulation.md
-      - RTL Verification: hardware/rtl.md
-      - Waveform Analysis: hardware/waveform.md
-      - Order and Finished Board: hardware/board.md
+      - "Schematic: ERC": hardware/schematic-erc.md
+      - "PCB Layout: DRC": hardware/pcb-layout-drc.md
+      - Circuit Simulation: hardware/circuit-simulation.md
+      - RTL Verification: hardware/rtl-verification.md
+      - Waveform Analysis: hardware/waveform-analysis.md
+      - Order and Finished Board: hardware/order-and-finished-board.md
   - Test Automation:
       - Overview: test-automation.md
       - Pytest Framework:
-          - Overview: pytest_framework.md
-          - Test Interfaces: test-framework/test-interface.md
+          - Overview: pytest-framework.md
+          - Test Interfaces: test-framework/test-interfaces.md
           - Test Equipment: test-framework/test-equipment.md
           - Test Tools: test-framework/test-tools.md
-          - Profilers: test-framework/profiler.md
+          - Profilers: test-framework/profilers.md
           - Fixtures: test-framework/fixtures.md
       - Test & Analysis Guide:
           - Linux Analysis: linux-analysis.md
-          - Firmware Analysis: analysis/firmware.md
-          - Performance Analysis: analysis/performance.md
-          - Network Analysis: analysis/network.md
-          - Hardware Analysis: analysis/hardware.md
+          - Firmware Analysis: analysis/firmware-analysis.md
+          - Performance Analysis: analysis/performance-analysis.md
+          - Network Analysis: analysis/network-analysis.md
+          - Hardware Analysis: analysis/hardware-analysis.md
   - Code Modification:
       - Overview: code-modification.md
-      - BUG Management: code-modification/bug.md
-      - PATCH Management: code-modification/patch.md
+      - BUG Management: code-modification/bug-management.md
+      - PATCH Management: code-modification/patch-management.md
       - Source Changes: code-modification/source-changes.md
-      - Approval & Verification: code-modification/approval.md
+      - Approval & Verification: code-modification/approval-verification.md
   - System Specification:
       - Overview: specification/overview.md
-      - CLI Commands: specification/cli.md
+      - CLI Commands: specification/cli-commands.md
       - Configuration: specification/configuration.md
-      - GitHub Issue Forms: specification/issue-forms.md
-      - Result Data Format: specification/result-format.md
+      - GitHub Issue Forms: specification/github-issue-forms.md
+      - Result Data Format: specification/result-data-format.md
   - Development:
-      - Implementation Status: development/status.md
+      - Implementation Status: development/implementation-status.md
       - Pipeline Plan: pipeline-plan.md
-      - Development Roadmap: development/roadmap.md
+      - Development Roadmap: development/development-roadmap.md
   - Execution Results:
       - Overview: tests/index.md
       - Results by Server:      # scripts/add_results.py adds one entry for each server
-          - All Servers: tests/remote-server.md
+          - All Servers: tests/all-servers.md
       - Pipeline Results: tests/pipeline-results.md
       - CI/CD Results: tests/ci-cd-results.md
-      - CT Results: tests/pytest-results.md
+      - CT Results: tests/ct-results.md
       - Patch Results: tests/patch-results.md
       - Hardware Results: tests/hardware-results.md
   - Go To My Profile Page: https://jeonghunlee.github.io/project_ai.html#mcp-based-linux-development-server
@@ -147,6 +155,8 @@ theme:
     - content.code.copy
 
 markdown_extensions:
+  - toc:
+      toc_depth: 3   # On this page: one screen, so details (####) are not in it
   - admonition
   - md_in_html
   - pymdownx.betterem:
@@ -175,6 +185,7 @@ markdown_extensions:
 # Adds the ELK layout to Mermaid
 extra_javascript:
   - javascripts/mermaid-elk.mjs
+  - javascripts/long-tables.js
 
 extra_css:
   - stylesheets/1_basic.css
