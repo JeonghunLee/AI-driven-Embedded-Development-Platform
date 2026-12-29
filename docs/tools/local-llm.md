@@ -147,6 +147,7 @@ The local LLM is not an MCP server. It is the Sub Agent of the AI agents, and th
 
 <br/>
 
+<!-- --8<-- [start:llm-settings] -->
 | Setting | Default | Meaning |
 |---|---|---|
 | **`model`** | required | Any model that `ollama list` shows; one call can name another |
@@ -158,6 +159,7 @@ The local LLM is not an MCP server. It is the Sub Agent of the AI agents, and th
 | `queue_limit` | `3` | With this many waiting jobs, new ones are refused and the agent does the work itself |
 | `think` | `false` | Let the model reason first: slower, sometimes better |
 | `output_dir` | none | The only directory that it may write files to, such as `result/*/drafts` in the [workspace](../environment-verification.md). The `*` is one folder, that of a board or `no-board` |
+<!-- --8<-- [end:llm-settings] -->
 
 !!! tip "Change the model at any time"
     Edit the file. The next call uses the new settings, without a restart.
@@ -428,6 +430,7 @@ flowchart LR
     lnxdev-cli pr --create --from-file /tmp/pr.md
     ```
 
+<!-- --8<-- [start:pr-options] -->
 | Option | Default | Meaning |
 |---|---|---|
 | `--base` | `origin/main` | The branch to merge into |
@@ -436,6 +439,7 @@ flowchart LR
 | `--output` | The terminal | Write the draft to this file |
 | `--create` | Off | Open it on GitHub as a draft pull request |
 | `--from-file` | None | With `--create`: use this reviewed draft |
+<!-- --8<-- [end:pr-options] -->
 
 !!! note "Large changes"
     Only the start of a long diff fits into the context, so the summary relies on the commit messages.

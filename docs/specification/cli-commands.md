@@ -105,7 +105,7 @@ You do not type them:
 
 <br/>
 
-The tables have the options that you need most.
+**Every option of every command is here**, each with its default.
 
 ### lnxdev-cli run
 
@@ -141,21 +141,30 @@ Tests have no `--continuous`, `--board`, `--worktree`, and `--test-id`. Their `-
 
 ### lnxdev-cli use
 
-`lnxdev-cli use --wait 600 BD-ESP32 <command>` reserves a device, or a project such as `hello`, while this command runs. It ends with the exit code of the command.
+`lnxdev-cli use --wait 600 BD-ESP32 <command>` reserves a device, or a project such as `hello`, while this command runs.
+
+| Option | Meaning | Default |
+|---|---|---|
+| `--wait` | Wait for a device that is in use, in seconds. It stands **before** the device | `0`: end at once |
 
 ### lnxdev-cli config
 
 Without options, it shows the entries for connected devices and changes nothing.
 
-| Option | Meaning |
-|---|---|
-| **`--check`** | Checklist of programs, permissions, and devices; `--install` with it installs what is missing |
-| `--write` | Write the new entries. Existing ones are never changed. Only with `--restore` they are: then the old file stays as `<name>.before-restore` |
-| `--board NAME=PORT`, `--product NAME=PRODUCT` | Add a board with its UART; name what an FTDI chip is built into |
-| `--example` | List, show, or with `--write` add an [example](../workspace-structure.md#example-settings) |
-| `--supported` | Supported boards, chips, and instruments |
-| `--server` | The description of this server; `--publish` with it sends it |
-| `--restore` | The [saved settings](../tests/all-servers.md#saved-settings) of a server; `--repository` names the place, and `--version 2` takes an earlier version |
+| Option | Meaning | Default |
+|---|---|---|
+| **`--check`** | Checklist of programs, permissions, and devices | Off |
+| `--install` | With `--check`: asks which of the missing programs to install, and installs them | Only shows them |
+| `--write` | Write the new entries. Existing ones are never changed, only with `--restore`: then the old file stays as `<name>.before-restore` | Only shows them |
+| `--board NAME=PORT` | Add a board with its UART. Can be repeated | None |
+| `--product NAME=PRODUCT` | Name what an FTDI chip is built into. Can be repeated | None |
+| `--example [NAME]` | Show an [example](../workspace-structure.md#example-settings), or with `--write` add it | Without a name: lists them |
+| `--supported` | Supported boards, chips, and instruments | Off |
+| `--server` | The description of this server | Off |
+| `--publish` | With `--server`: send it to the DB Branch, which can be public | Only shows it |
+| `--restore SERVER` | The [saved settings](../tests/all-servers.md#saved-settings) of a server; with `--write`, take them | Off |
+| `--version N` | With `--restore`: an earlier version, 1 to 5 | `1`: the newest |
+| `--repository OWNER/NAME` | With `--restore`: where the DB Branches are | `[db_branch]` in `server.toml` |
 
 ### lnxdev-cli install
 
@@ -175,6 +184,14 @@ Without options, it shows the entries for connected devices and changes nothing.
 | `gnuradio`, `openems`, `xyce` | [Simulation](../hardware/circuit-simulation.md) of signals, fields, and large circuits | 2.4 GB, 3 GB, 3 GB with its libraries |
 
 What Ubuntu has, such as `gdb`, comes with `lnxdev-cli config --check --install`.
+
+### lnxdev-cli docker
+
+The images that build the projects, explained in [Docker MCP](../tools/docker-mcp.md):
+
+--8<-- "docs/tools/docker-mcp.md:docker-commands"
+
+`<FILE>` is a name such as `target.arm.1.0`. Without `[FILE]`, `build` makes all images that a project needs.
 
 ### lnxdev-cli model
 
@@ -245,6 +262,46 @@ It shows the patches, and only people approve or reject them with it:
 
 It ends with `0`, or with `1` if nothing was changed because of a mistake or another answer. See [Approve a Patch](../code-modification/patch-management.md#approve-a-patch).
 
+### Other Commands
+
+`list`, `status`, and `issues` have no options. These have their own page, and all their options are here:
+
+| Command | What it needs | Default |
+|---|---|---|
+| `lnxdev-cli debug <board> [ELF]` | The board, and for a virtual one the ELF file | A real board goes on with its own firmware |
+| `lnxdev-cli report html`, `docx` `[RUN_ID]` | Nothing more | The latest job |
+| `lnxdev-cli report install` | Nothing: downloads Pandoc once | - |
+| `lnxdev-cli thermal <image.csv>` | A CSV file of a thermal camera | Options below |
+| `lnxdev-cli pr` | The local LLM | Options below |
+| `lnxdev-cli pcb-order look`, `price`, `cart` `<board.zip>` | The Gerber files | Options below |
+| `lnxdev-cli pcb-order state <order>` | The order number | - |
+
+??? info "Options of `lnxdev-cli thermal`"
+    --8<-- "docs/tools/sub-mcp.md:thermal-options"
+
+    With the layout of KiCad:
+
+    --8<-- "docs/tools/sub-mcp.md:thermal-parts"
+
+??? info "Options of `lnxdev-cli pr`"
+    --8<-- "docs/tools/local-llm.md:pr-options"
+
+??? info "Options of `lnxdev-cli pcb-order`"
+    For the board, with `price` and `cart`; `look` has only `--size`:
+
+    --8<-- "docs/hardware/pcb-layout-drc.md:order-options"
+
+    Only for `price`, for the shipping:
+
+    --8<-- "docs/hardware/pcb-layout-drc.md:order-address"
+
+    Only for `cart`:
+
+    | Option | Default | Values |
+    |---|---|---|
+    | `--days` | Required | Days of production, from the answer to `price` |
+    | **`--approved`** | Not approved | A person has allowed this upload of the design |
+
 ## Exit Codes
 
 <br/>
@@ -258,7 +315,22 @@ For scripts and `cron`:
 | **`2`** | Not run, or not to the end: a wrong name or option, a missing approval, a device that is in use, or an agent or issue that needed it |
 | `130` | Ended with `Ctrl+C`. The board is released |
 
-`lnxdev-cli config` ends with `0`, also when `--check` lists something missing, with `1` after a mistake in the settings, and with `2` for a wrong option.
+**All other commands:** `0` is good, and a wrong option is always `2`.
+
+| Command | `0` | `1` | `2` |
+|---|---|---|---|
+| `list`, `status` | Shown | - | The settings are wrong, or the Main MCP does not answer |
+| `use`, `debug` | The exit code of the command that ran | Unknown device or command, or its own exit code | The device is in use |
+| `config` | Also when `--check` lists something missing | A mistake in the settings | - |
+| `install` | Installed | Not installed; or the exit code of its script | An unknown name |
+| `docker` | Good | Docker has a problem, or something does not fit | - |
+| `model` | `--check`: all of the model is in the graphics card | It is not, or Ollama does not answer | - |
+| `server` | Good | No `systemd`; or the exit code of `systemctl` | `restart`: a job uses something |
+| `project` | Good | A mistake; nothing was changed | `init`, `clone`: a job uses something |
+| `issues` | All answered, or another one is running already | At least one was not answered | - |
+| `patch`, `report`, `pr` | Done | Not done, with the reason | - |
+| `publish` | All are on GitHub | At least one was not sent | - |
+| `thermal`, `pcb-order` | Done | - | Not done, with the reason |
 
 !!! success "Next"
     Where the settings of these commands are: [Configuration](configuration.md).

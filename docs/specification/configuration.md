@@ -15,6 +15,7 @@
 | **`configs/devices.toml`** | Boards: serial port, OpenOCD or esptool, SSH, power, limits | [Settings of a Board](../tools/device-locks.md#settings-of-a-board) |
 | **`configs/server.toml`** | The server itself | [Below](#settings-of-the-server) |
 | **`~/workspace/target_tools/<PROJECT>.toml`** | The paths of the cross compilers of this project | [Toolchains](../toolchains.md#add-your-own) |
+| **`~/workspace/target_dockers/Dockerfile.<target or host>.<name>.<version>`** | The image that builds a project. Its first lines name the image and the projects | [Docker MCP](../tools/docker-mcp.md) |
 | `configs/pytest.test_equipments.<name>.toml` | Instruments | [Settings of an Instrument](../tools/device-locks.md#settings-of-an-instrument) |
 | `configs/BD-<name>.cfg` | OpenOCD: debug probe and chip | [OpenOCD](../development/serial-gdb-crash.md#openocd) |
 | **`pipeline_runner/ci_cd_ids.toml`** | Each `CI_ID` with its environment, and each `CD_ID` with its flash settings | [CI](../pipeline/ci-cd-ct.md#define-a-ci_id), [CD](../pipeline/ci-cd-ct.md#define-a-cd_id) |
@@ -44,6 +45,43 @@ The tables of `server.toml`:
 | `[patches]` | How a patch gets into the source of the target board: `approval` (`ask` or `auto`), `apply` (`source` or `yocto`), `branch`, `commit`, and `push` | [Patch Management](../code-modification/patch-management.md#options) |
 | `[db_branch]` | Where results are published, and the name of this server | [Results](../tests/index.md#setup) |
 
+### Every Key and Its Default
+
+**All keys that the server reads from `server.toml`.** A key that is not here is refused with an error, so a wrong letter is noticed:
+
+| Table | Key | Default | Meaning |
+|---|---|---|---|
+| None | `lock_dir` | `~/workspace/mcp` | Files of the running MCPs |
+| None | `result_dir` | None: results are deleted with the connection | All results |
+| None | `pipelines_dir` | None | The folder `pipeline_runner` |
+| **`[folders]`** | `workspace` | - | `~/workspace` |
+| | `target_projects`, `target_tools` | In `workspace` | The projects, and their cross compilers |
+| | `project` | None | The project that is built if nothing else is said |
+| | `result`, `mcp`, `programs` | - | Results, everything for the boards, and the installed commands |
+| **`[patches]`** | `approval` | `"ask"` | `"auto"`: agents apply patches without asking |
+| | `apply` | `"source"` | `"yocto"`: only add the patch file to a recipe |
+| | `branch` | `true` | A new branch for each patch |
+| | `commit` | `false` | Commit the change |
+| | `push` | `false` | Push the branch. Needs `commit = true` |
+| **`[github]`** | `toolsets` | `["issues"]` | Add `"pull_requests"` to allow them |
+| **`[issues]`** | `repository` | Required | `owner/name` |
+| | `pipelines` | `[]` | The only `PIPELINE_ID`, `CI_ID`, and `CD_ID` that an issue may start |
+| | `repeat` | `10` | Runs without a label such as `repeat:50`, 1 to 1000 |
+| | `most_repeats` | `100` | The highest number in this label, 1 to 1000 |
+| | `worktree` | `""` | Folder name, only if a pipeline has `{worktree}` in `directory` |
+| | `publish_details` | `false` | Also post error lines and the summary |
+| | `hil` | `false` | Issues may use real hardware |
+| **`[db_branch]`** | `repository` | Required | `owner/name` |
+| | `server` | Required | Your own name for this server. Everybody can see it |
+| | `former_names` | `[]` | [Names that it had before](../tests/all-servers.md) |
+| | `site` | `""` | Address of the site with the results |
+| | `publish_details` | `false` | Also publish logs, error lines, and the summary |
+| | `settings_versions` | `3` | [Saved versions](../tests/all-servers.md#saved-settings) of the settings, 1 to 5 |
+
+**`[local_llm]`:**
+
+--8<-- "docs/tools/local-llm.md:llm-settings"
+
 ## Settings of the Commands
 
 <br/>
@@ -63,6 +101,12 @@ Which command needs settings before you use it, and where they are saved. All fi
 | `lnxdev-cli report` | No. Once `lnxdev-cli report install` for Word | `mcp/tools/pandoc` |
 | `lnxdev-cli thermal` | No, everything is in its options | - |
 | **`lnxdev-cli pcb-order`** | `look`: no. **All others: yes**, a key of PCBWay | The file `pcbway-key` |
+| **`lnxdev-cli docker`** | No. `use` changes which image builds a project | The line `# projects:` in the Dockerfile |
+| **`lnxdev-cli publish`** | **Yes**, `[db_branch]`, and a [token](../github-docker-setup.md#github-token) | `server.toml`, the file `github-token` |
+| `lnxdev-cli project` | No. It asks for your name and e-mail address once | The Git repository of this project |
+| `lnxdev-cli model` | `[local_llm]` | `server.toml` |
+| `lnxdev-cli issues` | The same as `lnxdev-mcp-issues` | `[issues]` in `server.toml` |
+| `lnxdev-cli list`, `status`, `use`, `debug`, `install`, `server` | No | - |
 | `lnxdev-cli config` | No, it **writes** settings | `devices.toml`, `pytest.test_equipments.<name>.toml` |
 | `lnxdev-cli pr` | The local LLM, and a [login of `gh`](../github-docker-setup.md#gh) to open the pull request | `[local_llm]` in `server.toml` |
 
@@ -72,7 +116,14 @@ The files are in these folders:
 |---|---|---|
 | **`~/workspace/mcp/configs/`** | `devices.toml`, `server.toml`, `pytest.test_equipments.<name>.toml` | No, internal details. Make a backup |
 | `~/workspace/mcp/pipeline_runner/`, `~/workspace/mcp/pytest/` | Pipelines and `tests.toml` | A [local one](../workspace-structure.md#version-control) on the server |
-| **`~/.config/lnxdev-mcp/`** | [`github-token`](../github-docker-setup.md#github-token), `pcbway-key`; `devices.toml` is only a link to the file in `mcp/configs/` | **Never: they are secret.** Only you may read them, with `chmod 600` |
+| **`~/.config/lnxdev-mcp/`** | [`github-token`](../github-docker-setup.md#github-token), `pcbway-key`, and `<board>.password` for a [console with a login](../linux-analysis.md); `devices.toml` is only a link to the file in `mcp/configs/` | **Never: they are secret.** Only you may read them, with `chmod 600` |
+
+**Two environment variables**, only for special cases:
+
+| Variable | Meaning | Default |
+|---|---|---|
+| `LNXDEV_MCP_CONFIG` | Another `devices.toml`; `server.toml` is read from the same folder | `~/.config/lnxdev-mcp/devices.toml` |
+| `GITHUB_PERSONAL_ACCESS_TOKEN` | The token for the GitHub MCP | The file `github-token` |
 
 !!! tip "An update keeps your settings"
     The installation creates `devices.toml` and `server.toml` only if there are none. See [Version Control](../workspace-structure.md#version-control).

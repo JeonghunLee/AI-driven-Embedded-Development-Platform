@@ -78,6 +78,31 @@ def options() -> list[str]:
     return found
 
 
+def with_snippets(path: str) -> str:
+    """Return a page with the parts of other pages that it shows."""
+    def part(match: re.Match) -> str:
+        return read(match[1]).split(f"[start:{match[2]}]", 1)[1].split(f"[end:{match[2]}]", 1)[0]
+
+    return re.sub(r'--8<-- "([\w./-]+\.md):([\w-]+)"', part, read(path))
+
+
+def commands_and_settings() -> list[str]:
+    """Return the options of lnxdev-cli and the keys of server.toml that their own page does not name."""
+    page, found = with_snippets("docs/specification/cli-commands.md"), []
+    source = ast.parse(read("mcp/sub_mcp/cli/cli.py"))
+    names = {node.value for node in ast.walk(source) if isinstance(node, ast.Constant) and re.fullmatch(r"(main_mcp|sub_mcp|pipeline_runner)(\.\w+)+", str(node.value))}
+    for name in sorted(names):
+        for node in ast.walk(ast.parse(read(f"mcp/{name.replace('.', '/')}.py"))):
+            if isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute) and node.func.attr == "add_argument":
+                given = [arg.value for arg in node.args if isinstance(arg, ast.Constant) and str(arg.value).startswith("-")]
+                found += [f"docs/specification/cli-commands.md: the option {option} of {name} is missing" for option in given
+                          if option != "--dir" and not re.search(rf"(?<![\w-]){option}(?![\w-])", page)]  # only systemd uses --dir
+    page = with_snippets("docs/specification/configuration.md")
+    keys = fields_of("mcp/main_mcp/config.py", {"DbBranchConfig", "LocalLlmConfig", "IssuesConfig", "PatchesConfig"}) | {"toolsets"}
+    keys |= {key for key, value in tomllib.loads(read("mcp/configs/server.toml")).items() if not isinstance(value, dict)} | set(tomllib.loads(read("mcp/configs/server.toml"))["folders"])
+    return found + [f"docs/specification/configuration.md: the key {key} is missing" for key in sorted(keys) if f"`{key}`" not in page]
+
+
 def fields_of(path: str, names: set[str]) -> set[str]:
     """Return the fields of these dataclasses."""
     classes = [node for node in ast.walk(ast.parse(read(path))) if isinstance(node, ast.ClassDef) and node.name in names]
@@ -265,7 +290,7 @@ def problems() -> list[str]:
     rules = read("AGENTS.md")  # agents only follow a skill that is named there
     found += [f"AGENTS.md: the skill {path} is missing in the table of Skills" for skill in sorted(path for folder in ("docs", "mcp", "target_projects", "target_tools", "target_dockers", "target_reference") for path in (ROOT / folder).rglob("SKILL.md")) if f"| `{(path := skill.relative_to(ROOT).as_posix())}`" not in rules]
     names = read("docs/specification/cli-commands.md")
-    return found + missing() + options() + specification() + ids_and_counts() + dockerfiles() + lists_of_the_source() + steps_of_the_pipelines() + pictures_and_examples() + [f"docs/specification/cli-commands.md: the command {name} is missing" for name in sorted(commands) if f"`{name}" not in names]
+    return found + missing() + options() + commands_and_settings() + specification() + ids_and_counts() + dockerfiles() + lists_of_the_source() + steps_of_the_pipelines() + pictures_and_examples() + [f"docs/specification/cli-commands.md: the command {name} is missing" for name in sorted(commands) if f"`{name}" not in names]
 
 
 if __name__ == "__main__":

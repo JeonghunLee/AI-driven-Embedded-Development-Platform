@@ -71,6 +71,7 @@ A build gets its image by itself. You need none of this for the daily work.
 
 An AI agent uses the two tools. For you, there is `lnxdev-cli docker`:
 
+<!-- --8<-- [start:docker-commands] -->
 | Command | What it does |
 |---|---|
 | **`lnxdev-cli docker`** | Everything at once: state, images, builds, use, settings, and what to correct |
@@ -78,6 +79,7 @@ An AI agent uses the two tools. For you, there is `lnxdev-cli docker`:
 | **`lnxdev-cli docker use <PROJECT> <FILE>`** | Builds the project in another image. `none`: with the installed tools |
 | `lnxdev-cli docker new <FILE> <VERSION>` | The next version of a Dockerfile, as a copy to change |
 | `lnxdev-cli docker clean` | Deletes the images here that no project needs. They stay on Docker Hub |
+<!-- --8<-- [end:docker-commands] -->
 
 `<FILE>` is for example `target.arm.1.0`.
 

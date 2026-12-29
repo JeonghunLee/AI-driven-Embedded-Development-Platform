@@ -778,6 +778,7 @@ For the heat inspection of a PCB, `lnxdev-cli thermal` analyzes an image of a th
 lnxdev-cli thermal load.csv --before idle.csv --area cpu=48,38,24,24 --limit 60 --svg board.svg
 ```
 
+<!-- --8<-- [start:thermal-options] -->
 | Option | Result |
 |---|---|
 | None | `highest` with its place, `mean`, and `lowest` |
@@ -785,6 +786,7 @@ lnxdev-cli thermal load.csv --before idle.csv --area cpu=48,38,24,24 --limit 60 
 | `--before idle.csv` | `rise` and `cpu_rise`: how much warmer it became. Camera and board must not move in between |
 | `--limit 60` | `hot_spots`: the number of places above 60 °C, with a list |
 | `--svg board.svg` | A picture with the areas and the hottest place |
+<!-- --8<-- [end:thermal-options] -->
 
 ##### Name the Hot Part
 
@@ -794,12 +796,14 @@ With the layout of KiCad, every hot place gets the name of its part. KiCad does 
 lnxdev-cli thermal load.csv -b board.kicad_pcb -p U1 --limit 60
 ```
 
+<!-- --8<-- [start:thermal-parts] -->
 | Option | Default | What it does |
 |---|---|---|
 | **`-b board.kicad_pcb`** (`--board`) | None | Names the part at each hot place, such as `80.00 at x=31 y=22, 12 pixels, U1 (Regulator)`, or the nearest part with its distance |
 | `-p U1` (`--part`) | None | The temperature of this part, for `--max`. No pixels have to be counted. Repeat it for each part |
 | `-v 10,5,140,110` (`--view`) | The board fills the image | Where the board is in the image: x, y, width, and height in pixels |
 | `-s bottom` (`--side`) | `top` | The side that the camera sees |
+<!-- --8<-- [end:thermal-parts] -->
 
 !!! warning "The camera must look straight at the board"
     A turned or slanted board gives the wrong names. The place of a part is the rectangle around its pads, so check it in the picture of `--svg` first.
