@@ -1,0 +1,34 @@
+CT-TOOL-005, hil: PASS after 0.72 s, ended 2026-12-30 07:52:59
+What it checks: A C program crashes on purpose after it has used the UART, and gdb names the function
+Board: BD-ESP32
+Interfaces: USB-UART
+Tools: gdb
+Fixture: FIXTURE-021
+
+--- Steps of the test ---
+PASS gdb tells the signal
+PASS gdb names the function
+
+--- Values ---
+crash = Thread 1 "board_client" received signal SIGSEGV, Segmentation fault.; #0  0x00000000004012c6 in crash_client () at ~/workspace/mcp/pytest/test_tools/program/board_client.c:82; #1  0x0000000000401763 in main (count=<optimized out>, arguments=<optimized out>) at ~/workspace/mcp/pytest/test_too
+
+--- What gdb, with the mistake crash made on purpose, has found ---
+Thread 1 "board_client" received signal SIGSEGV, Segmentation fault.
+#0  0x00000000004012c6 in crash_client () at ~/workspace/mcp/pytest/test_tools/program/board_client.c:82
+#1  0x0000000000401763 in main (count=<optimized out>, arguments=<optimized out>) at ~/workspace/mcp/pytest/test_tools/program/board_client.c:114
+Thread 2 (Thread 0x7ffff7bff6c0 (LWP 2275963) "board_client"):
+#0  0x00007ffff7d1b9aa in __GI___libc_read (nbytes=256, buf=0x7ffff7bfed80, fd=3) at ../sysdeps/unix/sysv/linux/read.c:26
+#1  __GI___libc_read (fd=3, buf=buf@​entry=0x7ffff7bfed80, nbytes=nbytes@​entry=256) at ../sysdeps/unix/sysv/linux/read.c:24
+#2  0x00000000004013b2 in read (__nbytes=256, __buf=0x7ffff7bfed80, __fd=<optimized out>) at /usr/include/x86_64-linux-gnu/bits/unistd.h:28
+#3  reader (race=0x0) at ~/workspace/mcp/pytest/test_tools/program/board_client.c:28
+#4  0x00007ffff7c9c8a4 in start_thread (arg=<optimized out>) at ./nptl/pthread_create.c:447
+#5  0x00007ffff7d29b0c in clone3 () at ../sysdeps/unix/sysv/linux/x86_64/clone3.S:78
+
+--- What happened, in seconds since the start of the test ---
+    0.001 s  BoardClient.connect() (176.3 ms)
+    0.005 s  program: gcc -g -O1 -Wall -Werror -no-pie -fcf-protection=none -Wl,-z,lazy -pthread -o /tmp/client-jlaxzmcl/board_client ~/workspace/mcp/pytest/test_tools/program/board_client.c
+    0.178 s  BoardClient.run('gdb', 'crash') -> ToolRun(code=255, lines=10 entries ['Thread 1 "board_client" received signal SIGSEGV, Segmentation fault.', '#0 0x00000000004012c6 in crash_client () at ~/workspace/mcp/pytest/test_tools/program/board_client.c:82', '#1 0x0000000000401763 in main (count
+    0.178 s  program: gdb -q -nx -batch -return-child-result -ex set debuginfod enabled off -ex set startup-with-shell off -ex set logging file /tmp/client-jlaxzmcl/crash.gdb -ex set logging enabled on -ex run -ex bt -ex thread apply all bt --args /tmp/client-jlaxzmcl/board_client /dev/serial/by-id/
+    0.897 s  step: PASS gdb tells the signal
+    0.897 s  step: PASS gdb names the function
+    0.898 s  BoardClient.disconnect() (0.4 ms)

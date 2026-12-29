@@ -1,0 +1,53 @@
+.....F                                                                   [100%]
+=================================== FAILURES ===================================
+_________________________________ test_ltrace __________________________________
+
+fixture_021 = Fixture021(client=<test_tools.client.BoardClient object at 0x704514993470>, mode='hil')
+ct_result = CTResultRecorder(metrics={'write_calls': 0}, statistics={'most_time': 'read, pthread_cond_timedwait, pthread_join, pth...name': 'Each message needs one call of write, or one more if it is repeated', 'status': 'FAIL', 'svg': '', 'vcd': ''}])
+
+    @​pytest.mark.ct(
+        test_id="CT-TOOL-006",
+        category="functional",
+        fixture_id="FIXTURE-021",
+        uses=["ltrace"],
+        fixture_mode="mock",
+        description="Count with ltrace the library functions that a C program calls while it talks to the UART",
+    )
+    def test_ltrace(fixture_021: Fixture021, ct_result: CTResultRecorder) -> None:
+        run = fixture_021.client.run("ltrace")
+        calls = {words[-1]: int(words[3]) for line in run.lines if len(words := line.split()) == 5 and words[3].isdigit()}
+        ct_result.metrics["write_calls"] = calls.get("write", 0)
+        ct_result.statistics["most_time"] = ", ".join(list(calls)[:5])
+        with ct_result.sub_test("Every message comes back"):
+            assert run.code == 0, run
+        with ct_result.sub_test("Each message needs one call of write, or one more if it is repeated"):
+>           assert MESSAGES <= calls.get("write", 0) <= MESSAGES + 3, run.lines
+E           AssertionError: ['% time     seconds  usecs/call     calls      function', '------ ----------- ----------- --------- -----------------...    0.109941      109941         1 pthread_join', '  3.29    0.046892         651        72 pthread_mutex_unlock', ...]
+E           assert 20 <= 0
+E            +  where 0 = <built-in method get of dict object at 0x70451472fcc0>('write', 0)
+E            +    where <built-in method get of dict object at 0x70451472fcc0> = {'read': 51, 'pthread_cond_timedwait': 49, 'pthread_join': 1, 'pthread_mutex_unlock': 72, ...}.get
+
+test_cases/test_fixture_021_board_client_tools.py:84: AssertionError
+PASS CT-TOOL-001 HIL
+  wrong_answers 0
+  write_calls 100
+  read_calls 343
+PASS CT-TOOL-002 HIL
+  wrong_answers 0
+  load Processor: 100% busy, 0% waiting for disks; Longest queue for the processors: 20; Lowest free memory: 3581704 KiB; Swapped: 0 KiB/s in all, 3 seconds measured
+PASS CT-TOOL-003 HIL
+  errors_without_mistake 0.0
+  errors_with_mistake 1.0
+  found 1,000 bytes in 1 blocks are definitely lost in loss record 1 of 1
+PASS CT-TOOL-004 HIL
+  errors_without_mistake 0.0
+  errors_with_mistake 40.0
+  found Possible data race during read of size 8 at 0x404108 by thread #2
+PASS CT-TOOL-005 HIL
+  crash Thread 1 "board_client" received signal SIGSEGV, Segmentation fault.; #0  0x00000000004012c6 in crash_client () at ~/workspace/mcp/pytest/test_tools/program/board_client.c:82; #1  0x0000000000401763 in main (count=<optimized out>, arguments=<optimized out>) at ~/workspace/mcp/pytest/test_too
+FAIL CT-TOOL-006 HIL
+  write_calls 0
+  most_time read, pthread_cond_timedwait, pthread_join, pthread_mutex_unlock, pthread_mutex_lock
+=========================== short test summary info ============================
+FAILED test_cases/test_fixture_021_board_client_tools.py::test_ltrace - Asser...
+1 failed, 5 passed in 17.50s

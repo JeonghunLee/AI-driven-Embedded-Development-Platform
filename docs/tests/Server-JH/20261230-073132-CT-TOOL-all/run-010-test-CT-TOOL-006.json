@@ -1,0 +1,35 @@
+{
+  "run_id": "20261230-073132-CT-TOOL-all",
+  "server": "Server-JH",
+  "test_id": "CT-TOOL-006",
+  "status": "PASS",
+  "mode": "hil",
+  "seconds": 0.742,
+  "category": "functional",
+  "fixture_id": "FIXTURE-021",
+  "ended": "2026-12-30T07:53:00+09:00",
+  "interfaces": [
+    "USB-UART"
+  ],
+  "equipments": [],
+  "tools": [
+    "ltrace"
+  ],
+  "metrics": {
+    "write_calls": 20
+  },
+  "statistics": {
+    "most_time": "read, pthread_cond_timedwait, pthread_join, pthread_mutex_unlock, pthread_mutex_lock"
+  },
+  "sub_tests": [
+    {
+      "name": "Every message comes back",
+      "status": "PASS"
+    },
+    {
+      "name": "Each message needs one call of write, or one more if it is repeated",
+      "status": "PASS"
+    }
+  ],
+  "log": "run-010-test-CT-TOOL-006.log"
+}
