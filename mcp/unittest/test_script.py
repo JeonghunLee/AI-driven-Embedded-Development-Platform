@@ -166,7 +166,7 @@ def test_pause_in_milliseconds(pipeline, tmp_path):
     from main_mcp.config import ToolError, sec_pause_in_run
 
     assert sec_pause_in_run("two", {"msec_pause_in_run": 250}) == 0.25
-    for wrong in ({"msec_pause_in_run": 1.5}, {"msec_pause_in_run": -1}, {"msec_pause_in_run": "5"}, {"msec_pause_in_run": 5, "sec_pause_in_run": 1}):
+    for wrong in ({"msec_pause_in_run": 1.5}, {"msec_pause_in_run": -1}, {"msec_pause_in_run": "5"}, {"msec_pause_in_run": float("nan")}, {"msec_pause_in_run": float("inf")}, {"msec_pause_in_run": 5, "sec_pause_in_run": 1}):
         with pytest.raises(ToolError):
             sec_pause_in_run("two", wrong)
 

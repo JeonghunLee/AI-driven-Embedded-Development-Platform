@@ -1096,7 +1096,7 @@ def sec_pause_in_run(where: str, entry: dict) -> float:
         if entry.keys() & {"sec_pause_in_run", OLD_PAUSE}:
             raise ToolError(f"{where} has sec_pause_in_run and msec_pause_in_run: use only one of them.")
         milliseconds = entry["msec_pause_in_run"]
-        if type(milliseconds) not in (int, float) or milliseconds != int(milliseconds) or not 0 <= milliseconds <= 86_400_000:
+        if type(milliseconds) not in (int, float) or not 0 <= milliseconds <= 86_400_000 or milliseconds != int(milliseconds):
             raise ToolError(f"msec_pause_in_run of {where} must be a whole number of milliseconds from 0.")
         return milliseconds / 1000
     seconds = entry.get("sec_pause_in_run", entry.get(OLD_PAUSE, 0))
