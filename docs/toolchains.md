@@ -4,7 +4,7 @@
 
 !!! abstract "Toolchains"
     A toolchain turns your source into a program for one kind of processor. This page shows which ones the server uses, where they are, and how to add your own.
-    [Target Boards](target-boards.md) · [Install Tools](install-tools.md) · [Pipeline Runner](tools/pipeline-runner.md)
+    [Target Boards](target-boards.md) · [Tool Installation](tool-installation.md) · [Pipeline Runner](tools/pipeline-runner.md)
 
 ```mermaid
 flowchart LR
@@ -56,7 +56,7 @@ flowchart LR
 
 | Toolchain | Command |
 |---|---|
-| Those of Ubuntu | `lnxdev-cli config --check --install`, or the task `Setup-2: Install Missing Tools`, see [Install Tools](install-tools.md) |
+| Those of Ubuntu | `lnxdev-cli config --check --install`, or the task `Setup-2: Install Missing Tools`, see [Tool Installation](tool-installation.md) |
 | [ESP-IDF](tools/esp32.md#tools) | `lnxdev-cli install esp-idf`; no `sudo`, everything is in `target_tools` |
 
 ## Add Your Own
@@ -157,7 +157,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends make binutils-a
 | What does the container see? | Only the folder of the project. Boards and instruments stay with the server, because a USB device gets lost in a container after a reset |
 | How do I see it? | The step `environment` and `build.json` of the build name the image |
 
-Install Docker, log in to Docker Hub, and register an image: [Setup Docker](setup-docker.md).
+Install Docker, log in to Docker Hub, and register an image: [Docker Setup](docker-setup.md).
 
 !!! warning "What must not be in an image"
     Source, passwords, keys, and SDKs whose license does not allow it: everybody can download a public image. After a change of the `Dockerfile`, raise its version, so that an old build can be repeated.

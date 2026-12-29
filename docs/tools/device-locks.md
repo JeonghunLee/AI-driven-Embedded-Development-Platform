@@ -12,7 +12,7 @@
     | Who uses the device | Status in [`get_mcp_status`](main-mcp.md#tools) | Who may start |
     |---|---|---|
     | Nobody | `idle` | The first one who asks |
-    | An agent with `lock_device`, `lnxdev-cli use`, [Debug in VS Code](../debug-in-vs-code.md), or a test with `hil` | `busy` | Nobody else |
+    | An agent with `lock_device`, `lnxdev-cli use`, [VS Code Debugging](../vs-code-debugging.md), or a test with `hil` | `busy` | Nobody else |
     | A pipeline | `pipeline` | Nobody else |
     | Nobody, but a tool or a cable is missing | `error` | It can be reserved, but the job will probably fail |
 
@@ -128,7 +128,7 @@ The stopped run does not count in the statistics.
 |---|---|
 | `lnxdev-cli run` | It stops, as above |
 | `lnxdev-cli use` | **It is not stopped**, because nobody knows whether its program is just writing the flash. The agent is told who uses the device |
-| [Debug in VS Code](../debug-in-vs-code.md) | **It is not stopped**, because a person looks at the board. The status says `debug in VS Code` |
+| [VS Code Debugging](../vs-code-debugging.md) | **It is not stopped**, because a person looks at the board. The status says `debug in VS Code` |
 
 `get_mcp_status` shows the running and the waiting commands as `CLI MCP`. It has no process of its own: the command itself does the work, so its output and ++ctrl+c++ stay in the terminal.
 
@@ -255,7 +255,7 @@ flowchart LR
 | `collect_logs` with a serial port | The Sub Agent | It waits, as above | After listening for `uart_seconds` |
 | `run_pipeline`, `run_gdb`, and other device tools | The AI Agent, with `lock_device` | `lock_device` fails at once | `unlock_device` |
 | `lnxdev-cli run`, `lnxdev-cli use` | The command itself, also the instruments | It ends at once, or waits with `--wait`, [behind all others](#commands-come-last) | After the last run, or when an agent or issue needs it |
-| [Debug in VS Code](../debug-in-vs-code.md) | `lnxdev-cli debug`, which VS Code starts | It waits 10 seconds, then it ends | When you stop debugging, or close VS Code |
+| [VS Code Debugging](../vs-code-debugging.md) | `lnxdev-cli debug`, which VS Code starts | It waits 10 seconds, then it ends | When you stop debugging, or close VS Code |
 
 A pipeline locks its **instruments** itself in all three cases: with the command, `delegate_work`, and `run_pipeline`.
 
@@ -294,11 +294,11 @@ A pipeline locks its **instruments** itself in all three cases: with the command
 | **Files with entries** | `devices.toml`, `...ftdi.toml`, `...digilent.toml` | `devices.toml`, `...power_supply.toml` | `devices.toml` |
 
 !!! info "The names are examples"
-    Name your boards `BD-<name>`, for example after the processor. The name may contain letters, digits, `.`, `_`, and `-`, and can be used only once on a server. Everything that belongs to a board has the same name, see [Check Workspace](../check-workspace.md).
+    Name your boards `BD-<name>`, for example after the processor. The name may contain letters, digits, `.`, `_`, and `-`, and can be used only once on a server. Everything that belongs to a board has the same name, see [Environment Verification](../environment-verification.md).
 
 ### Where the Settings Are
 
-All of them are on the server in `~/workspace/mcp/configs/`. The [installation](../setup-linux-server.md#install-from-the-repository) has created the files:
+All of them are on the server in `~/workspace/mcp/configs/`. The [installation](../linux-server-setup.md#install-from-the-repository) has created the files:
 
 | File | Content |
 |---|---|

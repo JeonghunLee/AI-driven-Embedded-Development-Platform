@@ -38,7 +38,7 @@ You ask the AI agent, and it calls the tool. A [GitHub issue](../tools/github-is
 | **[`lnxdev-cli run <ID>`](#lnxdev-cli-run)** | Runs an ID. **Not recommended**: use an [MCP tool](#use-an-mcp-tool-instead) or an issue |
 | **`lnxdev-cli status`** | What is in use, who waits, the latest results, and all Sub MCPs |
 | [`lnxdev-cli use <device> <command>`](#lnxdev-cli-use) | Reserves a board, an instrument, or a project while a command runs |
-| [`lnxdev-cli debug <board>`](../debug-in-vs-code.md) | Connects GDB with a board. **You do not type it**: Run and Debug in VS Code starts it |
+| [`lnxdev-cli debug <board>`](../vs-code-debugging.md) | Connects GDB with a board. **You do not type it**: Run and Debug in VS Code starts it |
 | [`lnxdev-cli config`](#lnxdev-cli-config) | Settings of connected devices, and the checklist |
 | [`lnxdev-cli install`](#lnxdev-cli-install) | What Ubuntu does not have, such as ESP-IDF, the PCB tools, and the reference boards |
 | [`lnxdev-cli server state`, `restart`, `log`](#lnxdev-cli-server) | The Main MCP as a service |
@@ -92,7 +92,7 @@ You do not type them:
 | Process name | What it does | Used by |
 |---|---|---|
 | **[`lnxdev-main_mcp serve`](../tools/main-mcp.md)** | Main MCP | `systemd` |
-| **[`lnxdev-agent_mcp`](../setup-linux-server.md#connect-an-agent)** | Connection of one AI agent | The AI agent |
+| **[`lnxdev-agent_mcp`](../ai-agent-setup.md#connect-an-agent)** | Connection of one AI agent | The AI agent |
 | [`lnxdev-github-mcp`](../tools/github-mcp.md) | [GitHub MCP](../tools/github-mcp.md) | The AI agent |
 | [`lnxdev-mcp-issues`](../tools/github-issue-driven-workflow.md) | [Tests from GitHub issues](../tools/github-issue-driven-workflow.md). By hand: `lnxdev-cli issues` | cron |
 | [`lnxdev-pytest`](../pytest-framework.md) | Pytest of the installed server | A step of a pipeline |
@@ -162,7 +162,7 @@ Without options, it shows the entries for connected devices and changes nothing.
 | Name | What it installs | Size |
 |---|---|---|
 | `esp-idf` | ESP-IDF, `esptool`, and QEMU, GDB, and OpenOCD for the ESP32 | 6 GB |
-| `docker` | [Docker](../setup-docker.md) of this account, to build a project in a container. Only its packages of Ubuntu need `sudo` | 0.3 GB, and the images |
+| `docker` | [Docker](../docker-setup.md) of this account, to build a project in a container. Only its packages of Ubuntu need `sudo` | 0.3 GB, and the images |
 | `wifi-sniffer` | Source of the firmware for an ESP32-S3 that listens to the Wi-Fi of a board. It is not written to a board | 20 MB |
 | `linux-board` | Small Linux for the [virtual ARM64 board](../tools/virtual-board.md) `BD-Sim-Linux` | 15 MB |
 | `copper` | FastHenry, FastCap, and the impedance of tracks | 0.2 GB |

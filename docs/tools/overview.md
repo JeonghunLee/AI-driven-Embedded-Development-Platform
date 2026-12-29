@@ -195,7 +195,7 @@ The MCP tools use Linux native tools as well. They only add the status, the wait
 | Debug MCP | `gdb-multiarch`, `openocd` |
 | Profiling MCP | `dmesg`, files in `/proc` and `/sys`, and `perf` |
 | Equipment MCP | No program of Linux: the WaveForms SDK for Digilent, the program Logic 2 for Saleae, and SCPI commands for power supplies and multimeters |
-| Local LLM MCP | `ollama`, `git`, [`gh`](../setup-github.md#what-gh-is-for) |
+| Local LLM MCP | `ollama`, `git`, [`gh`](../github-setup.md#what-gh-is-for) |
 
 !!! warning "Do not go around the lock"
     `openocd` or a serial terminal in a shell can disturb the test of another agent. Reserve the device first: `lnxdev-cli use BD-A openocd ...`

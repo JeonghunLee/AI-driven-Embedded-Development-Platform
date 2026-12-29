@@ -1,10 +1,10 @@
-# Setup AI Agents
+# AI Agent Setup
 
 <br/>
 
-!!! abstract "Setup AI Agents"
+!!! abstract "AI Agent Setup"
     Install **Claude Code** and **Codex**, sign in, connect them to the MCP server, and give them their first task.
-    Next: [Setup Linux Server](setup-linux-server.md) · [Setup GitHub](setup-github.md)
+    Before: [Linux Server Setup](linux-server-setup.md) · Next: [GitHub Setup](github-setup.md)
 
 ```mermaid
 flowchart LR
@@ -112,21 +112,73 @@ The extensions add a chat panel next to your files.
 !!! note "Remote-SSH and WSL"
     In a remote window, install the extension in that window. The agent then runs on the remote machine. It needs its own entry for the MCP server there, which also goes through SSH.
 
-### Connect the MCP Server
+### Connect an Agent
 
-1. Install the server, as in [Install](setup-linux-server.md#install-from-the-repository).
-2. Register it with the command for your agent in [Connect an Agent](setup-linux-server.md#connect-an-agent).
-3. Check the connection.
+[`dev-server`](linux-server-setup.md#the-name-dev-server) is the name of your server in `~/.ssh/config`. An agent connects **only through SSH**, also to a server on the same PC. Register the [installed server](linux-server-setup.md#install-from-the-repository):
+
+=== "Claude Code"
 
     ```bash
-    claude mcp list
-    codex mcp list
+    claude mcp add lnxdev -- ssh -T dev-server .local/bin/lnxdev-agent_mcp
     ```
 
-4. Start a **new conversation**. Agents load the tools only when a conversation starts.
+=== "Codex"
+
+    ```bash
+    codex mcp add lnxdev -- ssh -T dev-server .local/bin/lnxdev-agent_mcp
+    ```
+
+!!! warning "Is it registered without SSH?"
+    Look with `claude mcp get lnxdev` or `codex mcp get lnxdev`. The command must be `ssh`. If it is `wsl.exe` or something else, remove it, then add it again as above:
+
+    === "Claude Code"
+
+        ```bash
+        claude mcp remove lnxdev
+        ```
+
+    === "Codex"
+
+        ```bash
+        codex mcp remove lnxdev
+        ```
+
+The [GitHub MCP](tools/github-mcp.md#setup) is a second entry, also through SSH. Agents need it only to read and write issues.
+
+Then check the connection, and start a **new conversation**. Agents load the tools only when a conversation starts:
+
+```bash
+claude mcp list
+codex mcp list
+```
 
 !!! success "Result"
     `claude mcp list` shows `lnxdev` as connected. `codex mcp list` shows only that it is registered, so ask Codex to list the devices.
+
+!!! info "Who does what"
+    | Part | Job |
+    |---|---|
+    | `ssh` on your PC | The agent starts it. It connects to the server, and passes input and output on |
+    | `sshd` on the server | The package `openssh-server` of Ubuntu. It checks your key, and starts `lnxdev-agent_mcp` |
+    | `lnxdev-agent_mcp` | Speaks only STDIO, and does not know that SSH is in between |
+
+    Tried with these servers:
+
+    | Server | What worked |
+    |---|---|
+    | Ubuntu in WSL, on the same PC | Login with a key, the installation into a new workspace, and **Claude Code and Codex** through SSH: `PL-hello`, `CT-UART-001`, and `PL-ESP32-Check` with a real ESP32. When both asked for the ESP32 at the same time, one waited until the other was ready |
+    | A **new Ubuntu 24.04 server** in a virtual machine (QEMU), with its own kernel, network, and SSH server | The first key was copied with a password, then the installation, an agent that has run a test three times, and the Main MCP that started by itself after the power was switched off and on |
+
+    A server on a **second real computer** was not tried yet.
+
+!!! tip "The agent says that it has no lnxdev tools"
+    The connection through SSH takes one or two seconds. `claude -p`, which answers once and ends, does not wait for it: the server is still `pending`. Let it wait:
+
+    ```bash
+    MCP_CONNECTION_NONBLOCKING=false claude -p "Show the status of the server with get_mcp_status."
+    ```
+
+    In a normal session, look with `/mcp` whether `lnxdev` is connected. On a very slow server the connection can take longer than `claude -p` waits, even with this setting: the emulated one needed 20 to 35 seconds. Use a normal session there.
 
 ### What the Entry Means
 
@@ -151,10 +203,10 @@ args = ["-T", "dev-server", ".local/bin/lnxdev-github-mcp"]
 |---|---|
 | `command = "ssh"` | The program that the agent starts on your PC. Both servers are reached **only through SSH** |
 | `-T` | No terminal: two programs talk to each other, not a person |
-| `dev-server` | The [name of your server](setup-linux-server.md#the-name-dev-server) in `~/.ssh/config` |
+| `dev-server` | The [name of your server](linux-server-setup.md#the-name-dev-server) in `~/.ssh/config` |
 | `.local/bin/lnxdev-agent_mcp` | The program that SSH starts on the server |
 
-The token for GitHub is [only on the server](setup-github.md#save-the-token), so the entry needs no password and no token.
+The token for GitHub is [only on the server](github-setup.md#save-the-token), so the entry needs no password and no token.
 
 | Agent | Its entries are in | Written by |
 |---|---|---|
@@ -269,8 +321,8 @@ It needs no server of its own. **Start a second agent and give it the role**: ea
 | `claude` or `codex` is not found | Open a new terminal, so that it loads the new `PATH` |
 | After an **update of the server**, a pipeline does not find a program, or a new tool is missing | The conversation still uses the old version, because its `lnxdev-agent_mcp` runs until the conversation ends. Start a new conversation |
 | The `lnxdev` tools are missing | Start a new conversation, then check `claude mcp list` or `codex mcp list` |
-| The server does not connect over SSH | It must not ask for a password. Copy your key, as in [PC to Server](ssh-keys.md#pc-to-server) |
+| The server does not connect over SSH | It must not ask for a password. Copy your key, as in [PC to Server](linux-server-setup.md#pc-to-server) |
 | Claude Code finds the server only in one project | `claude mcp add` registers it for the current project. Add `--scope user` for all projects |
 
 !!! success "Next"
-    Install the server and its tools in [Setup Linux Server](setup-linux-server.md). Prepare the Sub Agent in [Local LLM](tools/local-llm.md#setup).
+    Install the server and its tools in [Linux Server Setup](linux-server-setup.md). Prepare the Sub Agent in [Local LLM](tools/local-llm.md#setup).

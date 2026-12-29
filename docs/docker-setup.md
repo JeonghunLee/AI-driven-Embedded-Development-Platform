@@ -1,10 +1,11 @@
-# Setup Docker
+# Docker Setup
 
 <br/>
 
-!!! abstract "Setup Docker"
+!!! abstract "Docker Setup"
     **Optional, but the first choice for builds.** Install Docker on the server once, log in to Docker Hub, and register the images of your projects.
-    Before: [Setup Linux Server](setup-linux-server.md) · Next: [Build in Docker](toolchains.md#build-in-docker), with the `Dockerfile` of a project.
+    Before: [Linux Server Setup](linux-server-setup.md) · Next: [Tool Installation](tool-installation.md)
+    The `Dockerfile` of a project: [Build in Docker](toolchains.md#build-in-docker).
 
 !!! info "Terms"
     | Word | Meaning |
@@ -130,4 +131,4 @@ These are the usual reasons:
 | `no space left on device` | Too many old images | `docker image ls` shows them, `docker image rm <image>` deletes one |
 
 !!! success "Next"
-    Give your project a `Dockerfile`: [Build in Docker](toolchains.md#build-in-docker). Then [check the workspace](check-workspace.md).
+    Give your project a `Dockerfile`: [Build in Docker](toolchains.md#build-in-docker). Then [Tool Installation](tool-installation.md).

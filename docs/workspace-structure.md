@@ -4,7 +4,7 @@
 
 !!! abstract "Workspace Structure"
     The folders on the development server: your project, everything that automates the boards, and the results. What is where, who fills it, and what to back up.
-    [Check Workspace](check-workspace.md) · [Development Servers](development-servers.md) · [Configuration](specification/configuration.md)
+    [Environment Verification](environment-verification.md) · [Development Servers](development-servers.md) · [Configuration](specification/configuration.md)
 
 ## Structure and Roles
 

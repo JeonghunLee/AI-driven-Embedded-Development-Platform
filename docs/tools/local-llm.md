@@ -92,7 +92,7 @@ flowchart LR
 | Summaries, documentation, simple code and tests | Architecture, difficult code, and review |
 
 !!! info "Four roles"
-    The **Local LLM** is one of them. The AI agent is the **Analyst**, the **Development Agent**, or the **Review Agent**, see [Roles of the AI Agents](../setup-ai-agents.md#roles-of-the-ai-agents).
+    The **Local LLM** is one of them. The AI agent is the **Analyst**, the **Development Agent**, or the **Review Agent**, see [Roles of the AI Agents](../ai-agent-setup.md#roles-of-the-ai-agents).
 
 !!! info "Agents know these rules"
     The MCP server sends them to every agent that connects, and `AGENTS.md` describes them in detail.
@@ -157,7 +157,7 @@ The local LLM is not an MCP server. It is the Sub Agent of the AI agents, and th
 | `queue` | `"fifo"` | `"fifo"`: in the order of the requests. `"priority"`: high, then normal, then low |
 | `queue_limit` | `3` | With this many waiting jobs, new ones are refused and the agent does the work itself |
 | `think` | `false` | Let the model reason first: slower, sometimes better |
-| `output_dir` | none | The only directory that it may write files to, such as `result/*/drafts` in the [workspace](../check-workspace.md). The `*` is one folder, that of a board or `no-board` |
+| `output_dir` | none | The only directory that it may write files to, such as `result/*/drafts` in the [workspace](../environment-verification.md). The `*` is one folder, that of a board or `no-board` |
 
 !!! tip "Change the model at any time"
     Edit the file. The next call uses the new settings, without a restart.
@@ -422,7 +422,7 @@ flowchart LR
 
 2. Review it. Correct mistakes and fill in the verification.
 
-3. Push the branch and open a draft pull request. This needs the GitHub CLI `gh` with a login that may open pull requests, see [Setup GitHub](../setup-github.md#what-gh-is-for).
+3. Push the branch and open a draft pull request. This needs the GitHub CLI `gh` with a login that may open pull requests, see [GitHub Setup](../github-setup.md#what-gh-is-for).
 
     ```bash
     lnxdev-cli pr --create --from-file /tmp/pr.md

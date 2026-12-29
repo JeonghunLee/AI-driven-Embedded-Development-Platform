@@ -1,10 +1,10 @@
-# Setup GitHub
+# GitHub Setup
 
 <br/>
 
-!!! abstract "Setup GitHub"
+!!! abstract "GitHub Setup"
     **Optional.** Start tests from a **GitHub issue**, get the answer as a comment, and publish the results on this site.
-    Do it once, after [Setup Linux Server](setup-linux-server.md). Next: [Check Workspace](check-workspace.md). Tests in a terminal or with an AI agent need nothing of this page.
+    Do it once, after [AI Agent Setup](ai-agent-setup.md). Next: [Environment Verification](environment-verification.md). Tests in a terminal or with an AI agent need nothing of this page.
 
 !!! warning "The server uses HTTPS with a token"
     **One token does both jobs.** They need no SSH key and no login of `gh`:
@@ -52,7 +52,7 @@ flowchart LR
 | Also publish the results on a site | And [Result Site](#result-site) |
 | Let an AI agent read and write issues | Only [install and connect the GitHub MCP](tools/github-mcp.md#setup); it can log in with the browser |
 | See the state of the CI | Only [`gh`](#what-gh-is-for) on your PC |
-| Let the local LLM commit and push | Only the [SSH key from the server to GitHub](ssh-keys.md#server-to-github) |
+| Let the local LLM commit and push | Only the [SSH key from the server to GitHub](#server-to-github) |
 
 ## Who Does What
 
@@ -77,7 +77,7 @@ GitHub can be reached in two ways. **Git works with both, but issues only with H
 |---|---|---|---|
 | **[DB Branch](tests/index.md#server-and-db-branch)**: Git with the test results | Possible with Git | Possible | **HTTPS with the [token](#token)**, by itself |
 | **GitHub issues**: read, labels, and comments | **Not possible**: SSH is only for Git | **The only way** | **HTTPS with the [token](#token)**, by itself |
-| **Source of your board**: Git in `target_projects/<name>` | Possible | Possible | **SSH with a [key](ssh-keys.md#server-to-github)** |
+| **Source of your board**: Git in `target_projects/<name>` | Possible | Possible | **SSH with a [key](#server-to-github)** |
 
 ```mermaid
 flowchart LR
@@ -109,7 +109,7 @@ flowchart LR
     The issues need the token in any case. With the same token for the results, there is only one login to set up, to renew, and to delete.
 
 !!! note "Another SSH"
-    The connection from your PC to the server is also SSH, but has nothing to do with GitHub, see [PC to Server](ssh-keys.md#pc-to-server).
+    The connection from your PC to the server is also SSH, but has nothing to do with GitHub, see [PC to Server](linux-server-setup.md#pc-to-server).
 
 ### What gh Is For
 
@@ -138,7 +138,7 @@ flowchart LR
 | Program | Set it up once | Where it is kept | Check it |
 |---|---|---|---|
 | **`git`** on your PC | An SSH key that GitHub knows | `~/.ssh` | `ssh -T git@github.com` |
-| `git` on the server | [Server to GitHub](ssh-keys.md#server-to-github): own key, or share that of your PC | `~/.ssh`, and `.git/config` of the project | `lnxdev-cli project state` |
+| `git` on the server | [Server to GitHub](#server-to-github): own key, or share that of your PC | `~/.ssh`, and `.git/config` of the project | `lnxdev-cli project state` |
 | **`gh`** on your PC | Install it from [cli.github.com](https://cli.github.com/), then `gh auth login` | The password store of your system | `gh auth status` |
 | `gh` on the server | `Setup-2: Install Missing Tools` installs it. For one command, lend it the [token](#token), as below | [`~/.config/lnxdev-mcp/github-token`](#save-the-token); `gh` itself keeps nothing | The command below |
 | **GitHub MCP** | [Install and connect it](tools/github-mcp.md#setup) | `[github]` in `mcp/configs/server.toml` | `claude mcp list` |
@@ -209,7 +209,7 @@ The server uses it for these five things, and nothing else:
 |---|---|
 | **Your password** | GitHub does not accept passwords for programs |
 | Login with the browser | Somebody must click each time. An AI agent can use it while you are there, but `cron` cannot |
-| [SSH key](ssh-keys.md#server-to-github) | Only for Git: it can push, but not read issues, set labels, or write comments |
+| [SSH key](#server-to-github) | Only for Git: it can push, but not read issues, set labels, or write comments |
 | Token of a self-hosted runner | GitHub creates it for each job of a workflow and deletes it afterwards. This server is no runner, so it gets none |
 | Login of the GitHub CLI (`gh`) | Usually reaches **all** your repositories. The token reaches only one |
 
@@ -477,6 +477,96 @@ The server creates the [DB Branch](tests/index.md#server-and-db-branch) for the 
 | The title and the labels stay unchanged | The workflow **Title and labels of a request** in **Actions** |
 | The comment has no link | `[db_branch]` with `site`, and the last run of the Pages workflow |
 
+## Server to GitHub
+
+<br/>
+
+Your SSH connection to the server is not a connection to GitHub. `git push` in a window on the server goes **directly from the server to GitHub**, which needs a login of its own. These go to GitHub, each in its own way:
+
+| What | From | Login | Setup |
+|---|---|---|---|
+| Source of this platform | Your PC | SSH key of your PC | - |
+| Test results, and answers to issues | The server, [by itself](tests/index.md#how-the-server-pushes-a-result) | Token, through HTTPS | [Token](#token) |
+| **Source of your board**, `~/workspace/target_projects/<name>` | The server | **SSH key** | **This section** |
+
+`~/workspace` itself is no Git repository, and must not become one: `mcp/configs/` belongs to this server, and `result/` and `mcp/tools/` and `target_tools/` are large. Only each project in `target_projects/` is one. It needs three things, and an SSH key is only the first:
+
+| A project needs | What for | Command on the server |
+|---|---|---|
+| **SSH key** | GitHub lets the server in | See the two ways below |
+| **Clone** | Where to push | `lnxdev-cli project clone git@github.com:OWNER/REPOSITORY.git` |
+| **Name and email** | Who has made the commit. In a public repository everybody can read them; GitHub offers a [private address](https://github.com/settings/emails) | The clone asks for them |
+
+!!! note "The example that is there"
+    After the installation, `target_projects/hello` has a small example. A clone gets a folder next to it, with the name of the repository. Without a repository on GitHub, `lnxdev-cli project init` puts the example into Git, only on this server. See [Several Projects](workspace-structure.md#several-projects).
+
+For the SSH key, the server can have **its own key**, or **share the GitHub SSH key of your PC** over the remote connection (SSH or VS Code Remote-SSH). Choose one for each repository:
+
+| | **Own key of the server** | **Share the GitHub SSH key of your PC with the remote server** |
+|---|---|---|
+| How | The server has its own deploy key | The remote server uses the key of your PC while you are connected (*SSH agent forwarding*) |
+| **Works without you** | **Yes**: the local LLM and `cron` can push at night | No, only while you are logged in |
+| Reaches | Only this one repository | Every repository of your GitHub account |
+| Private key | A second one, on the server | Stays on your PC, and is never copied |
+| Use it for | **The local LLM and automatic work** | Your own `git push` in a terminal on the server |
+
+=== "Own key of the server"
+
+    1. Run the task `Setup: GitHub SSH Key` in the window on the server, or the script. It asks for the Git name and email if they are missing, and shows a public key.
+
+        ```bash
+        bash ~/.local/share/lnxdev-mcp/setup/scripts/setup_github_ssh.sh ~/workspace/target_projects/my-esp32
+        ```
+
+    2. Add the key on the GitHub page that it names, and turn on **Allow write access**.
+    3. Press Enter. The script checks that the server can push.
+
+=== "Share the GitHub SSH key of your PC"
+
+    The remote server then pushes to GitHub with the key of your PC. The key itself stays on your PC.
+
+    1. On your PC, load your GitHub key into the SSH agent. On Windows, start the agent once in PowerShell as administrator: `Set-Service ssh-agent -StartupType Automatic; Start-Service ssh-agent`
+
+        ```bash
+        ssh-add ~/.ssh/id_ed25519      # the key that GitHub knows
+        ssh -T git@github.com          # shows your GitHub name
+        ```
+
+    2. Allow it for this one server in `~/.ssh/config` on your PC:
+
+        ```text
+        Host dev-server
+            ForwardAgent yes
+        ```
+
+    3. Connect again, with `ssh dev-server` or **Remote-SSH: Connect to Host**, and check it on the remote server:
+
+        ```bash
+        ssh-add -l                     # shows the key of your PC
+        ssh -T git@github.com          # shows your GitHub name
+        ```
+
+        `Permission denied` or `Could not open a connection to your authentication agent` means that the agent on your PC does not run, or has no key: do step 1 again.
+
+    4. The address of the repository must begin with `git@`. If the server had its own key before, remove that setting, because Git would use only that key:
+
+        ```bash
+        git remote set-url origin git@github.com:OWNER/REPOSITORY.git
+        git config --unset core.sshCommand
+        ```
+
+!!! danger "Share a key only with a server that you trust"
+    While you are connected, an administrator of the server, and every program of your account there, can use the key for all of your repositories. This includes AI agents. Never write `ForwardAgent yes` under `Host *`.
+
+!!! info "Private keys stay where they are"
+    No private key is copied in either way. To revoke the own key of the server, delete it in the repository under **Settings > Deploy keys**.
+
+!!! note "WSL on this PC"
+    Agent forwarding is only for SSH. A WSL with an SSH server can use the key of your PC as well.
+
+!!! note "Pull requests need more"
+    An SSH key can push, but not open pull requests or read issues. Issues need the [GitHub MCP](tools/github-mcp.md), and pull requests the GitHub CLI [`gh`](#what-gh-is-for), with a login of its own. See [Who Does What](#who-does-what).
+
 ## Renew or Delete the Token
 
 <br/>
@@ -507,4 +597,4 @@ You can delete it at any time. Issues, comments, results, and result pages stay.
     Delete the token on GitHub **first**. Deleting only the file does not make it invalid.
 
 !!! success "Next"
-    Check the [workspace](check-workspace.md), then start and find requests with [GitHub Issue-driven Workflow](tools/github-issue-driven-workflow.md).
+    Check the [workspace](environment-verification.md), then start and find requests with [GitHub Issue-driven Workflow](tools/github-issue-driven-workflow.md).

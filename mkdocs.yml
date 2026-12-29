@@ -26,17 +26,14 @@ nav:
       - Development Workflow: development-workflow.md
       - ID Structure: id-structure.md
       - Source Structure: source-structure.md
-  - Getting Started:
       - Why Linux: why-linux.md
-      - Setup AI Agents: setup-ai-agents.md
-      - Setup Linux Server: setup-linux-server.md
-      - Install Tools: install-tools.md
-      - Setup Docker: setup-docker.md
-      - SSH Keys: ssh-keys.md
-      - VS Code Tasks: vs-code-tasks.md
-      - Setup GitHub: setup-github.md
-      - Check Workspace: check-workspace.md
-      - Debug in VS Code: debug-in-vs-code.md
+  - Getting Started:
+      - Linux Server Setup: linux-server-setup.md
+      - Docker Setup: docker-setup.md
+      - Tool Installation: tool-installation.md
+      - AI Agent Setup: ai-agent-setup.md
+      - GitHub Setup: github-setup.md
+      - Environment Verification: environment-verification.md
   - MCP Architecture:
       - Overview: tools/overview.md
       - Main MCP:
@@ -55,6 +52,9 @@ nav:
       - Development Servers: development-servers.md
       - Workspace Structure: workspace-structure.md
       - Toolchains: toolchains.md
+      - VS Code:
+          - Tasks: vs-code-tasks.md
+          - Debugging: vs-code-debugging.md
       - Target Boards:
           - Overview: target-boards.md
           - Virtual Board (QEMU): tools/virtual-board.md

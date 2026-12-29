@@ -128,7 +128,7 @@ jobs:
             printf '🚀 %s Release\n------------------------------------------\n' "$NAME"
             printf '* **Version**: %s\n* **Release Date**: %s\n* **Commit**: %s\n\n' "$TAG" "$(git log -1 --format=%cI "refs/tags/$TAG")" "$(git rev-parse "refs/tags/$TAG^{commit}")"
             printf '📄 **Documentation**\n* [GitHub Pages](%s/)\n\n' "$SITE"
-            printf '🔧 **Install**\n* [Setup Linux Server](%s/setup-linux-server.html)\n\n' "$SITE"
+            printf '🔧 **Install**\n* [Linux Server Setup](%s/linux-server-setup.html)\n\n' "$SITE"
             for part in 'feat|✨ New' 'fix|🐞 Fixed'; do
               found="$(list "${part%%|*}")"
               if [ -n "$found" ]; then printf '<details><summary>%s</summary>\n\n%s\n\n</details>\n\n' "${part#*|}" "$found"; fi

@@ -1,9 +1,9 @@
-# Check Workspace
+# Environment Verification
 
 <br/>
 
-!!! abstract "Check Workspace"
-    After the [installation on the server](setup-linux-server.md): **what the workspace is**, whether **every folder is there**, and whether **everything runs**.
+!!! abstract "Environment Verification"
+    After the [installation on the server](linux-server-setup.md): **what the workspace is**, whether **every folder is there**, and whether **everything runs**.
     [Basics](#basics) · [Structure](#check-the-structure) · [Status](#check-the-status) · [GitHub](#check-github) · [VS Code](#check-vs-code) · [AI Agent](#check-the-connection-of-the-ai-agent)
 
 ## Basics
@@ -49,13 +49,13 @@ Open `~/workspace` in VS Code on the server, or type `ls -A ~/workspace`:
 | **`target_reference/`** | [Reference boards](hardware/pcb-layout-drc.md) of TI and Espressif; do not change them | `README.md`; `AM62A7` and `ESP32-S3` after `lnxdev-cli install boards` |
 | **`mcp/`** | Your settings in `configs/`, the pipelines, the tests, and the tools | Settings for virtual boards; [add your own](workspace-structure.md#automate-a-board) |
 | `result/` | One folder for each board, and in it one for each run | Empty until the first run |
-| `.vscode/` | [Tasks](vs-code-tasks.md#server-tasks), [tests](vs-code-tasks.md#tests-in-the-testing-view), and [Run and Debug](debug-in-vs-code.md) | Four files |
+| `.vscode/` | [Tasks](vs-code-tasks.md#server-tasks), [tests](vs-code-tasks.md#tests-in-the-testing-view), and [Run and Debug](vs-code-debugging.md) | Four files |
 
 !!! info "Every folder in detail"
     The whole tree, who fills what, and what to back up: [Workspace Structure](workspace-structure.md).
 
 !!! tip "Something is missing"
-    Run the [installation](setup-linux-server.md#install-from-the-repository) again. It creates what is missing and keeps your files.
+    Run the [installation](linux-server-setup.md#install-from-the-repository) again. It creates what is missing and keeps your files.
 
 ## Check the Status
 
@@ -67,7 +67,7 @@ Open `~/workspace` in VS Code on the server, or type `ls -A ~/workspace`:
 | Your boards are registered | The same | A line `Target Board MCP` for each board, without `error` |
 | It starts again by itself | `lnxdev-cli server state` | `active (running)`, and `enabled` |
 | **The cross compilers are there** | The same as the next line, part `Cross compilers of the projects` | `Found` for each one |
-| **The programs are there** | `lnxdev-cli config --check`, task [`Setup-1: Checklist`](install-tools.md#the-checklist) | `OK` for what you need, and `Connected` for your devices |
+| **The programs are there** | `lnxdev-cli config --check`, task [`Setup-1: Checklist`](tool-installation.md#the-checklist) | `OK` for what you need, and `Connected` for your devices |
 | Your projects are in Git | `lnxdev-cli project state`, task `Project: State` | A commit for each project. `hello` is not in Git at first |
 
 What runs on the server now, and is it well? There are **two steps**, because a process that runs can still wait or have a problem:
@@ -157,7 +157,7 @@ lnxdev-cli status
 | **`idle`** | Nobody uses it, and nothing is missing | You can use it |
 | **`pipeline`** | A pipeline uses it. The line below names the run and the step | Wait, or let your job wait with `--wait <seconds>` |
 | **`busy`** | An agent has reserved it, a test with `hil` uses it, or it does a single job | The same |
-| **`error`** | A tool or a cable is missing. The reason is in the same line | Correct it. For a USB device, see [Settings and Devices](install-tools.md#settings-and-devices) |
+| **`error`** | A tool or a cable is missing. The reason is in the same line | Correct it. For a USB device, see [Settings and Devices](tool-installation.md#settings-and-devices) |
 
 An AI agent asks the same with `get_mcp_status`, and with `get_job_status` how long a run still takes.
 
@@ -179,11 +179,11 @@ An AI agent asks the same with `get_mcp_status`, and with `get_job_status` how l
 
 <br/>
 
-Only if you use [issues or the result site](setup-github.md). The server and your PC reach GitHub in different ways, so check both:
+Only if you use [issues or the result site](github-setup.md). The server and your PC reach GitHub in different ways, so check both:
 
 | Where | Check | Command | You should see |
 |---|---|---|---|
-| **Your PC** | `gh` is logged in. The AI agent needs it to see [whether the CI has passed](setup-github.md#what-gh-is-for) | `gh auth status` | `Logged in to github.com` |
+| **Your PC** | `gh` is logged in. The AI agent needs it to see [whether the CI has passed](github-setup.md#what-gh-is-for) | `gh auth status` | `Logged in to github.com` |
 | **Server** | Only you can read the token | `stat -c %a ~/.config/lnxdev-mcp/github-token` | `600` |
 | **Server** | The token works for your repository | The command below | The number of an issue |
 | Server | It looks for issues by itself | `crontab -l` | A line with `lnxdev-mcp-issues` |
@@ -196,11 +196,11 @@ GH_TOKEN="$(cat ~/.config/lnxdev-mcp/github-token)" gh issue list --repo OWNER/R
 | You see | Cause | What to do |
 |---|---|---|
 | `gh: command not found` | It is not installed | Server: `Setup-2: Install Missing Tools`. PC: [cli.github.com](https://cli.github.com/) |
-| `HTTP 401` or `Bad credentials` | The token has expired or was deleted | [Renew the token](setup-github.md#renew-the-token) |
-| `HTTP 403` or `404` | The token is not for this repository, or a permission is missing | [Create the token](setup-github.md#create-the-token) again |
+| `HTTP 401` or `Bad credentials` | The token has expired or was deleted | [Renew the token](github-setup.md#renew-the-token) |
+| `HTTP 403` or `404` | The token is not for this repository, or a permission is missing | [Create the token](github-setup.md#create-the-token) again |
 
 !!! info "On the server, `gh` is not logged in, and that is right"
-    The server itself works with the [token](setup-github.md#token) and without `gh`. Here `gh` is only a quick way to try the token.
+    The server itself works with the [token](github-setup.md#token) and without `gh`. Here `gh` is only a quick way to try the token.
 
 ## Check VS Code
 
@@ -210,10 +210,10 @@ In the window **on the server**, in which `~/workspace` is open:
 
 | Check | Where | You should see |
 |---|---|---|
-| **The extensions are there** | **Extensions**, type `@recommended` | [All three](debug-in-vs-code.md#extensions) installed in `SSH: dev-server` |
+| **The extensions are there** | **Extensions**, type `@recommended` | [All three](vs-code-debugging.md#extensions) installed in `SSH: dev-server` |
 | The tasks are there | **Terminal → Run Task** | `Setup-1: Checklist`, `CLI: Status`, and the [others](vs-code-tasks.md#server-tasks) |
 | **The tests are found** | The flask symbol, **Testing** | [`mcp/pytest/test_cases`](vs-code-tasks.md#tests-in-the-testing-view) with its tests |
-| **The debugger works** | **Run and Debug**, `Board: BD-Sim-1, hello`, ++f5++ | It stops at the first line, in `reset`, see [Debug in VS Code](debug-in-vs-code.md#debug-a-board) |
+| **The debugger works** | **Run and Debug**, `Board: BD-Sim-1, hello`, ++f5++ | It stops at the first line, in `reset`, see [VS Code Debugging](vs-code-debugging.md#debug-a-board) |
 
 ## Check the Connection of the AI Agent
 
@@ -229,7 +229,7 @@ Ask it in a new conversation:
 | The local LLM is ready, if you use it | "Is the local LLM ready?" | The configured model is installed |
 
 !!! tip "The agent has no tools of lnxdev"
-    See [Connect an Agent](setup-linux-server.md#connect-an-agent).
+    See [Connect an Agent](ai-agent-setup.md#connect-an-agent).
 
 !!! success "Next"
     Get [your project](workspace-structure.md#several-projects), [describe your board](workspace-structure.md#automate-a-board), and run a [pipeline](tools/pipeline-runner.md).

@@ -23,7 +23,7 @@ WRONG_LETTERS = {  # what begins with PL- is a pipeline, and with BD- a board
 BOX_LINES = 12  # of a box that is always open
 ROW_NODES = 6  # of a picture in one straight row
 MENU_ENTRIES = 20  # headings of the levels 2 and 3 on one page
-MENU_NAMES = {"Pipeline": "Pipeline Runner", "Workspace": "Check Workspace", "Profiling": "Profilers", "Install and Connect": "Setup Linux Server"}  # or in small letters
+MENU_NAMES = {"Install Tools": "Tool Installation", "Debug in VS Code": "VS Code Debugging", "Pipeline": "Pipeline Runner", "Workspace": "Environment Verification", "Profiling": "Profilers", "Install and Connect": "Linux Server Setup"}  # or in small letters
 
 
 def read(path: str | Path) -> str:
@@ -106,7 +106,7 @@ def specification() -> list[str]:
     pages = [path.relative_to(ROOT / "docs").as_posix() for path in sorted(pages_of_the_site())]
     for name, page in re.findall(r"^ +- \"?(.+?)\"?: ([\w/-]+\.md)$", menu, re.MULTILINE):  # people find a page by the same name everywhere
         title = read(f"docs/{page}").split("\n", 1)[0].removeprefix("# ")
-        found += [f"mkdocs.yml: the menu says {name}, and the title of {page} is {title}"] if name not in (title, "Overview") else []
+        found += [f"mkdocs.yml: the menu says {name}, and the title of {page} is {title}"] if name not in (title, title.removeprefix("VS Code "), "Overview") else []
         words = re.sub(r"[^a-z0-9]+", "-", title.lower()).strip("-")
         if Path(page).stem not in ("overview", "index") and not set(Path(page).stem.split("-")) <= set(words.split("-")):
             found.append(f"docs/{page}: its name must have the words of its title: {words}.md")

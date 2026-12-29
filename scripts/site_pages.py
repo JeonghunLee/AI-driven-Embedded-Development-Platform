@@ -9,11 +9,18 @@ import re
 from pathlib import Path
 
 PAGES = {  # old name, and new name, below docs/ and without its ending
-    "mcp-server": "setup-linux-server",
-    "agent-setup": "setup-ai-agents",
-    "github-setup": "setup-github",
-    "workspace": "check-workspace",
-    "vscode-debug": "debug-in-vs-code",
+    "mcp-server": "linux-server-setup",
+    "setup-linux-server": "linux-server-setup",
+    "setup-docker": "docker-setup",
+    "install-tools": "tool-installation",
+    "agent-setup": "ai-agent-setup",
+    "setup-ai-agents": "ai-agent-setup",
+    "setup-github": "github-setup",
+    "workspace": "environment-verification",
+    "check-workspace": "environment-verification",
+    "ssh-keys": "linux-server-setup",
+    "vscode-debug": "vs-code-debugging",
+    "debug-in-vs-code": "vs-code-debugging",
     "ids": "id-structure",
     "pytest_framework": "pytest-framework",
     "target-board": "target-boards",
@@ -44,16 +51,19 @@ PAGES = {  # old name, and new name, below docs/ and without its ending
     "development/status": "development/implementation-status",
     "development/roadmap": "development/development-roadmap",
 }  # fmt: skip
-MOVED = {  # sections of the old page mcp-server that have a page of their own now
+SPLIT = ("mcp-server", "setup-linux-server", "ssh-keys")
+MOVED = {  # sections of the old pages in SPLIT that are on another page now
     "vs-code-tasks": "vs-code-tasks server-tasks run-and-debug tests-in-the-testing-view documentation-tasks development-tasks",
-    "install-tools": "install-tools the-checklist settings-and-devices states-of-the-programs automatic download-by-hand a-way-of-its-own permissions lists-of-packages on-your-pc see-it-as-a-graph",
-    "ssh-keys": "ssh-keys pc-to-server server-to-github",
+    "ai-agent-setup": "connect-an-agent",
+    "tool-installation": "install-tools the-checklist settings-and-devices states-of-the-programs automatic download-by-hand a-way-of-its-own permissions lists-of-packages on-your-pc see-it-as-a-graph",
+    "linux-server-setup": "ssh-keys pc-to-server",
+    "github-setup": "server-to-github",
 }  # fmt: skip
 
 
 def page(old: str, new: str) -> str:
     """Return the page for an old address. It keeps the part after #, which only the browser knows."""
-    moved = {section: name for name, sections in MOVED.items() for section in sections.split()} if old == "mcp-server" else {}
+    moved = {section: name for name, sections in MOVED.items() for section in sections.split()} if old in SPLIT else {}
     target = new.rsplit("/", 1)[-1]
     return f"""<!DOCTYPE html>
 <html lang="en">

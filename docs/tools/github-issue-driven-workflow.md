@@ -149,7 +149,7 @@ flowchart LR
 
 Each server looks for its own issues. A new one, here `Server-Lab`, needs a name in two places: on the server, and in the forms.
 
-1. Install the software and connect it with GitHub: [Setup GitHub](../setup-github.md#server).
+1. Install the software and connect it with GitHub: [GitHub Setup](../github-setup.md#server).
 2. **On the new server**, write its name into `~/workspace/mcp/configs/server.toml`. If the repository is public, do not use the real host name.
 
     ```toml
@@ -207,7 +207,7 @@ The title of a request is short: only its ID, such as `[CT-REQUEST] CT-UART-001`
 
 <br/>
 
-Do it once, step by step, in [Setup GitHub](../setup-github.md).
+Do it once, step by step, in [GitHub Setup](../github-setup.md).
 
 !!! info "Blog, in Korean: Repeat with cron, and GitHub Actions"
     | Post | Topic |

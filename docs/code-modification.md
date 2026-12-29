@@ -109,7 +109,7 @@ A change that fixes a failure has two records. A new feature has none, because n
 | | Does |
 |---|---|
 | **You** | Approve each change, each flash of a real board, and the merge |
-| **[Analyst](setup-ai-agents.md#roles-of-the-ai-agents)** | Finds the root cause, and records it as a `BUG_ID` |
+| **[Analyst](ai-agent-setup.md#roles-of-the-ai-agents)** | Finds the root cause, and records it as a `BUG_ID` |
 | **Development Agent** | Writes the tests, and the patch with its `PATCH_ID`, on its branch |
 | **Review Agent** | Reviews the target code, finds defects, and checks that the documents agree with it. It changes nothing |
 | **Local LLM** | Analyzes logs, and summarizes the results of repeated tests. It also starts builds and tests, and writes the commit message. Its drafts are reviewed before they are used |

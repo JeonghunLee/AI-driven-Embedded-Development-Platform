@@ -740,7 +740,7 @@ With `-c`, a run after the first one skips build, deploy, and flash:
 | End | Commands stop when the agent disconnects |
 
 !!! tip "Keep the results"
-    Set `result_dir` in `server.toml`; the installation does it. Every job then keeps its folder `<RUN_ID>` in the shared [workspace](../check-workspace.md), with `report.json` for all runs and the files of each run, which start with `run-001-`, `run-002-`, ...
+    Set `result_dir` in `server.toml`; the installation does it. Every job then keeps its folder `<RUN_ID>` in the shared [workspace](../environment-verification.md), with `report.json` for all runs and the files of each run, which start with `run-001-`, `run-002-`, ...
     Without it, they are deleted when the agent disconnects.
 
 !!! warning "Issues are found by keywords"

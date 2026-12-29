@@ -186,7 +186,7 @@ Shows in which functions a program of the server spends the time of the processo
 | **AI agent** | `get_cpu_profile` for a running process, 1 to 30 seconds |
 | **Pipeline** | `step speed --with perf ./app` |
 | Use it when | The program computes too long |
-| Look at everything | `perf report -i speed.perf`, or [as a graph](../install-tools.md#see-it-as-a-graph) |
+| Look at everything | `perf report -i speed.perf`, or [as a graph](../tool-installation.md#see-it-as-a-graph) |
 | Checked with | `CT-PROFILE-002` |
 
 !!! tip "It waits instead of computing"
@@ -219,7 +219,7 @@ Records the begin and the end of **every call**, so its times are exact also for
 | **Prepare** | Build the program with `gcc -pg` |
 | **Pipeline** | `step functions --with uftrace ./app` |
 | **Report shows** | Own time and calls of each function, and its time with the functions that it calls |
-| Look at everything | `uftrace graph -d <folder>` shows who calls whom, `uftrace replay -d <folder>` every call in its order, or [as a graph](../install-tools.md#see-it-as-a-graph) |
+| Look at everything | `uftrace graph -d <folder>` shows who calls whom, `uftrace replay -d <folder>` every call in its order, or [as a graph](../tool-installation.md#see-it-as-a-graph) |
 
 ```text
 195.100 ms big, 1 calls, 195.100 ms with the functions that it calls
@@ -442,7 +442,7 @@ Records events of the kernel and of your own app on one time line, also over a l
 They look into a program that computes on a **GPU of NVIDIA**. The other profilers of this page see only the processor.
 
 !!! warning "Only for NVIDIA, and not tried yet"
-    They need an NVIDIA GPU that Linux can see: a server with such a card, or a Jetson board. The [checklist](../install-tools.md#the-checklist) looks for it: without one, it says `not possible`.
+    They need an NVIDIA GPU that Linux can see: a server with such a card, or a Jetson board. The [checklist](../tool-installation.md#the-checklist) looks for it: without one, it says `not possible`.
 
 !!! example "The GPU of Server-JH"
     | What | On 2026-12-29 | Nsight Systems needs |
@@ -625,7 +625,7 @@ One bar for each service, from its begin until it is ready. The program `bootcha
 
 <br/>
 
-`lnxdev-cli config --check` shows what is missing, and `lnxdev-cli config --check --install` installs it, see [Install Tools](../install-tools.md). By hand:
+`lnxdev-cli config --check` shows what is missing, and `lnxdev-cli config --check --install` installs it, see [Tool Installation](../tool-installation.md). By hand:
 
 ```bash
 sudo apt install linux-tools-generic valgrind time procps iperf3 binutils uftrace

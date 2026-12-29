@@ -164,7 +164,7 @@ The source is in `mcp/`, with `main_mcp/` for the Main MCP, `pipeline_runner/` f
 | | `esp32.py` | Finds the ESP32 tools, and joins the parts of an ESP-IDF build into one flash image |
 | | `esptool.py` | Writes an ESP32 through its serial port, for a board without a debug probe |
 | | `openocd.py` | Flashes, resets, and reads real boards with OpenOCD |
-| | `server.py` | `lnxdev-cli debug`: connects the GDB of [VS Code](debug-in-vs-code.md) with a board |
+| | `server.py` | `lnxdev-cli debug`: connects the GDB of [VS Code](vs-code-debugging.md) with a board |
 | | `elf.py` | Checks firmware files and finds function names |
 | | `cortex_m.py` | Explains the fault registers after a crash |
 | `sub_mcp/equipment/` | `equipment_mcp.py` | The Equipment MCP: measurements of one reserved instrument |
@@ -210,7 +210,7 @@ They are only in the repository, in `scripts/`.
 | `issue_messages.py` | [First answer](tools/github-issue-driven-workflow.md#every-request-gets-an-answer) in an issue, and the message for a server that is off |
 | `attach_usb.ps1` for Windows | Gives the shared USB devices to WSL, one after another |
 | `server_tasks.json` | The VS Code Tasks of the server, without a prefix; the installation writes them into `~/workspace/.vscode/tasks.json` |
-| `server_launch.json`, `server_extensions.json` | [Run and Debug](debug-in-vs-code.md) of the server, and the extensions that VS Code offers there; installed in the same way |
+| `server_launch.json`, `server_extensions.json` | [Run and Debug](vs-code-debugging.md) of the server, and the extensions that VS Code offers there; installed in the same way |
 | `server_settings.json` | The VS Code settings of the server, for the [Testing view](vs-code-tasks.md#tests-in-the-testing-view); the installation writes them into `~/workspace/.vscode/settings.json` |
 | `setup_workspace.sh`, `lnxdev-main_mcp.service` | Only used by `install_server.py`: the folders on the server, and the service of the Main MCP |
 | `rename_ids.py` | Only used by `setup_workspace.sh`: gives the pipelines and boards of an older server their letters `PL-` and `BD-`, see [ID Structure](id-structure.md#all-ids) |

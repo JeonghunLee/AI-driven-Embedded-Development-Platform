@@ -393,7 +393,7 @@ A fixture starts and stops `strace`, `vmstat`, or `tcpdump` around a test, so th
 
 <br/>
 
-`lnxdev-cli config --check` shows what is missing, and `lnxdev-cli config --check --install` installs it, see [Install Tools](../install-tools.md). By hand:
+`lnxdev-cli config --check` shows what is missing, and `lnxdev-cli config --check --install` installs it, see [Tool Installation](../tool-installation.md). By hand:
 
 ```bash
 sudo apt install gdb gdb-multiarch openocd valgrind strace ltrace tcpdump iverilog ngspice gerbv
