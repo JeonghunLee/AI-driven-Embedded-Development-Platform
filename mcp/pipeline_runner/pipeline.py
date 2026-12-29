@@ -6,6 +6,7 @@ device, the check steps then look for the cause.
 
 import atexit
 import copy
+import itertools
 import json
 import os
 import re
@@ -43,6 +44,7 @@ LOG_END = 2000
 STOPPED = "Stopped by stop_pipeline."
 SAME_BUILD = "Same build as in the run before."
 CLEANUP_SECONDS = 20  # for a stopped test: it starts a halted processor again and closes the instruments
+SERIAL_LOG = "--- Serial log"  # the start of this part in the log of a CT_ID, see mcp/pytest/conftest.py
 STOP_SECONDS = 5  # how long stop_pipeline waits for the end of the run
 
 _ECHO = re.compile(r"^.*\bldm-[0-9a-f]{12}\b.*$", re.MULTILINE)  # commands that a uart_command step has typed
@@ -110,6 +112,7 @@ class DeviceActions(Protocol):
 
     def require_lock(self, device: str) -> None: ...
     def reserve(self, config: PipelineConfig) -> Callable[[], None]: ...
+    def started(self, config: PipelineConfig, run_id: str) -> None: ...
     def hold_project(self, config: PipelineConfig, directory: Path, stop: threading.Event) -> None: ...
     def leave_projects(self, config: PipelineConfig) -> None: ...
     def tool(self, config: PipelineConfig, name: str, stop: threading.Event) -> AbstractContextManager[None]: ...
@@ -119,6 +122,7 @@ class DeviceActions(Protocol):
     def restart(self, device: str) -> None: ...
     def other_firmware(self, device: str, firmware: Path) -> str: ...
     def uart_log(self, device: str) -> str: ...
+    def add_uart_log(self, device: str, text: str) -> None: ...
     def uart_for_tests(self, device: str) -> AbstractContextManager[str]: ...
     def progress(self, config: PipelineConfig, text: str) -> None: ...
     def flash(self, device: str, firmware: Path, speed_khz: int = 0) -> tuple[str, str]: ...
@@ -248,6 +252,7 @@ class Run:
         self._flash_speed = 0
         self._kernel_since = last_moment()
         self._uart_log = ""
+        self._serial_added: dict[Path, int] = {}  # the logs of tests that are in the UART log already
         self._release = actions.reserve(config)
         self._actions = actions
         self._results = results
@@ -255,6 +260,7 @@ class Run:
             if config.device:
                 actions.begin(config.device)
             self._repetition = results.add_run()
+            actions.started(config, results.reserve())
         except ToolError:
             self._release()
             raise
@@ -497,6 +503,7 @@ class Run:
                 return
             source = source_name(ci.directory)  # before the build: a change during it belongs to the next one
             self._record_source(ci)
+            ci = build_environment.choose(ci)
             environment, built_with = build_environment.variables_of(ci, environment), {}
             if ci.environment != Environment():
                 report = self._add_step("build", f"{ci_id}.environment")
@@ -747,12 +754,30 @@ class Run:
                 environment = {**(os.environ if environment is None else environment), "BOARD_UART": virtual_uart}
             failure = run_command(command, directory or self.config.directory, step.timeout_seconds, log, stop, environment,
                                   cleanup_seconds=CLEANUP_SECONDS if is_pytest else 0)  # fmt: skip
+        if opens_uart:
+            self._add_serial_of_tests()
         if step.profiler:
             profile = profiler_result(step.profiler, output)
             with self._mutex:
                 report.profile = profile
             failure = profiler_failure(step.profiler, failure, profile)
         return failure
+
+    def _add_serial_of_tests(self) -> None:
+        """Put what the tests have read into the UART log of the run: they had the serial port meanwhile."""
+        parts = []
+        for path in sorted(run_files(self._repetition, "test-*.log"), key=lambda path: path.stat().st_mtime):
+            with suppress(OSError):
+                _, found, serial = path.read_text(encoding="utf-8", errors="replace").partition(f"\n{SERIAL_LOG}")
+                written = path.stat().st_mtime_ns
+                if found and self._serial_added.get(path) != written:  # a test can run again in a later step
+                    self._serial_added[path] = written
+                    name = path.stem.removeprefix(f"{self._repetition.name}-test-")
+                    lines = itertools.takewhile(str.strip, serial.split("\n")[1:])
+                    parts.append("\n".join([f"--- {name} had the serial port, seconds since its start ---", *lines]))
+        if parts:
+            with suppress(ToolError):
+                self._actions.add_uart_log(self.config.device, "\n" + "\n".join(parts) + "\n--- end of the tests ---\n")
 
     def _flash(self) -> tuple[str, str]:
         failure, text = self._actions.flash(self.config.device, self._firmware, self._flash_speed)

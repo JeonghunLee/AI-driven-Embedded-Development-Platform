@@ -5,6 +5,7 @@ releases it when that process ends. Within this process, LockManager knows which
 """
 
 import contextlib
+import functools
 import json
 import os
 import socket
@@ -78,14 +79,17 @@ def when_free[T](
     wait_seconds: float,
     tell: Callable[[str], None] = lambda text: print(text, file=sys.stderr, flush=True),
     stopped: Callable[[], bool] = lambda: False,
+    needs: Iterable[str] = (),
+    run_id: str = "",
 ) -> T:
     """Do an action that needs devices. While one of them is in use, wait in the line of the Main MCP and try again.
 
-    It tells why it waits at the start, and again when the reason has changed.
+    It tells why it waits at the start, and again when the reason has changed. With needs, the Main MCP knows everything
+    that the job is going to use, and gives nothing before all of it is free.
     """
     if wait_seconds <= 0:
         return action()
-    place, deadline = {"place": uuid.uuid4().hex, "since": time.time()}, time.monotonic() + wait_seconds
+    place, deadline = {"place": uuid.uuid4().hex, "since": time.time(), "needs": sorted(needs), "run_id": run_id}, time.monotonic() + wait_seconds
     waiting, told = "", 0.0
     token = _place.set(place)
     try:
@@ -123,10 +127,12 @@ class Waiting:
     since: float
     resources: list[str]
     command: bool = False
+    run_id: str = ""
 
     def describe(self) -> str:
         since = datetime.fromtimestamp(self.since).strftime("%H:%M:%S")
-        return f"{self.agent}: {self.purpose}, for {', '.join(map(_readable, self.resources))}, since {since}"
+        run = f", RUN_ID {self.run_id}" if self.run_id else ""
+        return f"{self.agent}: {self.purpose}{run}, for {', '.join(map(_readable, self.resources))}, since {since}"
 
 
 @dataclass
@@ -134,6 +140,11 @@ class _Held:
     holder: Holder
     timer: threading.Timer
     job: object | None  # set if a background job took the lock for itself
+    below: "_Held | None" = None  # the job that still uses the device while an agent has its lock
+
+
+# The Main MCP sends nothing else to this process: it can be newer than an agent that is still connected.
+KNOWS = sorted({*Claim.__dataclass_fields__, *Waiting.__dataclass_fields__})
 
 
 class MainClient:
@@ -153,7 +164,7 @@ class MainClient:
         try:
             connection.connect(str(self._path))
             self._socket, self._file = connection, connection.makefile("rb")
-            answer = self._send({"action": "hello", "client": self._id, "claims": list(self._claims.values())})
+            answer = self._send({"action": "hello", "client": self._id, "claims": list(self._claims.values()), "knows": KNOWS})
             if "error" in answer:
                 raise ConnectionError(answer["error"])
             for resource in answer["lost"]:  # only if the Main MCP has lost its state
@@ -208,9 +219,9 @@ class MainClient:
             raise ToolError(f"The Main MCP reports: {answer['error']}")
         return answer
 
-    def claim(self, resource: str, holder: Holder, mcps: Iterable[str] = ()) -> Claim | None:
+    def claim(self, resource: str, holder: Holder, mcps: Iterable[str] = (), job: str = "", beside: str = "") -> Claim | None:
         """Register the use of a resource. Return who uses it if it is not free, or who is next in the waiting line."""
-        entry = self._entry(resource, holder, mcps)
+        entry = self._entry(resource, holder, mcps) | {"job": job, "beside": beside}
         with self._mutex:
             answer = self._ask({"action": "claim", "claim": entry, "place": _place.get()})
             if answer.get("in_line"):
@@ -253,6 +264,13 @@ class MainClient:
                 self._ask({"action": "release", "resource": resource}, 0)
             except ToolError:
                 pass  # the next connection tells the Main MCP what is still in use
+
+    def tag(self, resources: list[str], run_id: str) -> None:
+        """Tell which run uses these resources, for the status and for everybody who waits."""
+        for resource in resources:
+            if entry := self._claims.get(resource):
+                entry["run_id"] = run_id  # also after a restart of the Main MCP
+        self.request("tag", resources=resources, run_id=run_id)
 
     def progress(self, resource: str, text: str) -> None:
         with self._mutex:
@@ -315,6 +333,11 @@ def unregistered_user(name: str) -> str:
     return port_users.unregistered_user([devices[other] for other in names if other in devices], registered)
 
 
+def _job_id(job: object | None) -> str:
+    """Tell apart the jobs of this process for the Main MCP. The object lives as long as its lock, so its number is unique."""
+    return f"{id(job):x}" if job else ""
+
+
 class LockManager:
     """What this process has reserved."""
 
@@ -335,11 +358,12 @@ class LockManager:
         timeout_seconds: int,
         job: object | None = None,
         mcps: Iterable[str] = (),
+        beside: str | None = None,
     ) -> Holder:
         """Lock a device, or extend the lock if this process already holds it.
 
         A background job passes itself as job. An agent that locks the device meanwhile takes over the lock.
-        A pipeline run passes the Sub MCPs that it uses as mcps.
+        A pipeline run passes the Sub MCPs that it uses as mcps, and its own board as beside.
         """
         with self._mutex(name):
             current = self._held.get(name)
@@ -355,14 +379,16 @@ class LockManager:
                 raise DeviceBusy(f"{_first(name)} is locked by {current.holder.agent} for {current.holder.purpose!r}.",
                                  _readable(name), current.holder.agent, current.holder.purpose, _clock(current.holder.since))
             client = self._clients.setdefault(name, main_client()) if current else main_client()
-            other = client.claim(name, holder, mcps)
+            user = job or (current and (current.job or current.below and current.below.job))  # a job below an agent still uses it
+            claim = functools.partial(client.claim, name, holder, mcps, _job_id(user), beside or "")
+            other = claim()
             if other and other.command == STOPS and not _command:
-                other = self._after_command(client, name, holder, mcps)
+                other = self._after_command(client, claim)
             if other:
                 text = f"{_first(name)} is" if other.resource == name else f"{name} uses the same hardware as {other.resource}, which is"
-                raise DeviceBusy(f"{text} locked by {other.agent} for {other.purpose!r} {_how_long(other)}.",
+                raise DeviceBusy(f"{text} locked by {other.agent} for {other.purpose!r}{f', RUN_ID {other.run_id},' if other.run_id else ''} {_how_long(other)}.",
                                  _readable(name) if other.resource == name else f"{name}, the same hardware as {other.resource}",
-                                 other.agent, ", ".join(filter(None, (other.purpose, other.progress))), _clock(other.since))
+                                 other.agent, ", ".join(filter(None, (other.purpose, other.run_id and f"RUN_ID {other.run_id}", other.progress))), _clock(other.since))
             if not current and (program := unregistered_user(name)):
                 client.release(name)
                 raise DeviceBusy(f"{name} is used by {program}, which the Main MCP does not know. End it, or start it with: lnxdev-cli use {name} <command>",
@@ -373,17 +399,18 @@ class LockManager:
             timer.daemon = True
             if current:
                 current.timer.cancel()
-            self._held[name] = _Held(holder, timer, job)
+            below = (current if current.job else current.below) if current else None  # the job goes on, and gets the lock back
+            self._held[name] = _Held(holder, timer, job, below)
             timer.start()
             return holder
 
     @staticmethod
-    def _after_command(client: MainClient, name: str, holder: Holder, mcps: Iterable[str]) -> Claim | None:
+    def _after_command(client: MainClient, claim: Callable[[], Claim | None]) -> Claim | None:
         """Wait until a command in a terminal has stopped. The Main MCP has told it to."""
         mine = _place.set({"place": uuid.uuid4().hex, "since": time.time()}) if not _place.get() else None
         deadline = time.monotonic() + STOP_SECONDS
         try:
-            while (other := client.claim(name, holder, mcps)) and other.command == STOPS and time.monotonic() < deadline:
+            while (other := claim()) and other.command == STOPS and time.monotonic() < deadline:
                 time.sleep(0.2)
             return other
         finally:
@@ -393,11 +420,16 @@ class LockManager:
                 with contextlib.suppress(ToolError):
                     client.leave(place["place"])
 
-    def release(self, name: str) -> None:
+    def release(self, name: str, job_too: bool = False) -> None:
+        """End the lock of an agent. With job_too, also that of a job that could not begin."""
         with self._mutex(name):
-            if name not in self._held:
+            held = self._held.get(name)
+            if not held:
                 raise ToolError(f"{name} is not locked by this connection. The lock may have expired.")
-            self._release(name)
+            if held.job and not job_too:
+                raise ToolError(f"{name} is used by a job of this connection: {held.holder.purpose}. It releases the device itself.")
+            if not self._give_back(name):
+                self._release(name)
 
     def release_job(self, name: str, job: object) -> None:
         """Release the lock of a background job, unless it has ended or an agent has taken it over."""
@@ -405,6 +437,8 @@ class LockManager:
             held = self._held.get(name)
             if held and held.job is job:
                 self._release(name)
+            elif held and held.below and held.below.job is job:
+                held.below = None  # the agent keeps the device until its own lock ends
 
     def progress(self, name: str, text: str) -> None:
         if name in self._held:
@@ -416,7 +450,7 @@ class LockManager:
 
     def held_by_agent(self, name: str) -> bool:
         held = self._held.get(name)
-        return held is not None and held.job is None
+        return held is not None and held.job is None and held.below is None  # else it still belongs to a job
 
     @contextlib.contextmanager
     def holding(self, name: str) -> Iterator[None]:
@@ -432,8 +466,26 @@ class LockManager:
         with self._mutex(name):
             held = self._held.get(name)
             # The lock may have been released or extended while this timer was firing.
-            if held and held.timer is threading.current_thread():
+            if held and held.timer is threading.current_thread() and not self._give_back(name):
                 self._release(name)
+
+    def _give_back(self, name: str) -> bool:
+        """The lock of an agent ends. Give it back to the job of this process that still uses the device, and return whether there is one."""
+        held = self._held[name]
+        if not (below := held.below):
+            return False
+        held.timer.cancel()
+        seconds = (datetime.fromisoformat(below.holder.expires_at) - datetime.now(UTC)).total_seconds()
+        if seconds <= 0:
+            return False
+        with contextlib.suppress(ToolError):  # no answer: the Main MCP starts again, and the next action asks it
+            if self._clients[name].claim(name, below.holder, (), _job_id(below.job)):
+                return False  # somebody else has it since the connection was lost
+        timer = threading.Timer(seconds, self._expire, args=(name,))
+        timer.daemon = True
+        self._held[name] = _Held(below.holder, timer, below.job)
+        timer.start()
+        return True
 
     def _release(self, name: str) -> None:
         held = self._held.pop(name)

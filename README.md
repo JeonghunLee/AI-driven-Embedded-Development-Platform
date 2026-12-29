@@ -276,7 +276,7 @@ AI agents never connect to a Sub MCP directly.
 <!-- --8<-- [start:status-place] -->
 **The Main MCP is the one place that knows who uses what.** Every job registers there before it touches a device, and the Main MCP changes the status only there. `get_mcp_status`, `get_devices`, and `lnxdev-cli status` all read this one place, so they never show different states.
 
-- The entry holds the device, who uses it, why, since when, and until when. For a pipeline run it also has the run, for example 37 of 100, and the step.
+- The entry holds the device, who uses it, why, since when, and until when. For a run it also has the `RUN_ID`, the repetition, for example 37 of 100, and the step.
 - It is saved in a small file, so it survives a restart of the Main MCP.
 - When a process ends, also after a crash, its entries are removed.
 <!-- --8<-- [end:status-place] -->
@@ -326,6 +326,44 @@ flowchart LR
 - **Commands in a terminal come last**: behind all waiting agents and GitHub issues, and they stop when one of these needs their device.
 - There are no other priorities. Only the **local LLM** has a queue with priorities. The devices would get one only if it is needed.
 <!-- --8<-- [end:scheduler] -->
+
+<!-- --8<-- [start:job-needs] -->
+**The Main MCP knows in advance what a job needs.** An AI agent, a GitHub issue, and a command all send the same list before the start:
+
+```mermaid
+flowchart LR
+    A["AI Agent"] & I["GitHub Issue"] --> L
+    C["Command"] --> CLI["CLI MCP"] --> L
+    L["LIST OF THE JOB <br/> board, instruments, <br/> project, RUN_ID"]
+    subgraph Main["MAIN MCP: status of all Sub MCPs, each with its RUN_ID"]
+        Q{"Is all <br/> of it free?"}
+        W@{ shape: das, label: "WAITING LINE <br/> keeps nothing" }
+    end
+    L ==> Q
+    Q ==>|yes| R["The job gets everything <br/> in one step"]
+    Q -->|"no: who, what, <br/> which RUN_ID"| W
+    W -->|"something is released"| Q
+
+    classDef entry fill:#1c7ed633,stroke:#1c7ed6,stroke-width:2px
+    classDef result fill:#2f9e4433,stroke:#2f9e44,stroke-width:2px
+    classDef focus fill:#f08c0066,stroke:#f08c00,stroke-width:4px,font-weight:bold
+    classDef mcp fill:#f08c0033,stroke:#f08c00,stroke-width:2px
+    class A,I,C entry
+    class Q,W focus
+    class L,CLI mcp
+    class R result
+    style Main fill:#f08c0011,stroke:#f08c00,stroke-width:3px
+```
+
+| Rule | What it prevents |
+| :--- | :--- |
+| **Everything at once**: the board is given only when the instruments and the project are free too | A job that keeps a board, and waits for something else |
+| **Each job counts, not each agent**: two jobs of one agent wait for each other | An agent that disturbs its own test |
+| **Same hardware, one user**: a board and its debug probe are one, also under two names | A test of the probe `ft2232` during a pipeline of the board `BD-ESP32` |
+| **Every status names the `RUN_ID`** | Two runs of the same pipeline that look the same |
+
+A board that an agent has locked itself, with `lock_device`, can be used by the jobs of this agent at once.
+<!-- --8<-- [end:job-needs] -->
 
 <!-- --8<-- [start:two-ways] -->
 ```mermaid
@@ -504,7 +542,7 @@ flowchart LR
 <!-- --8<-- [start:no-deadlock] -->
 **No deadlock:** a run that needs several devices, such as a board and an oscilloscope, never waits forever:
 
-- If one of its instruments is in use, it gives back the others and tries again when it is its turn. It keeps only its board, with the firmware on it.
+- It starts only when everything that it needs is free. Until then it keeps nothing. Between two runs it keeps only its board, with the firmware on it.
 - A job that cannot start yet, because something else that it needs is in use, does not hold up the jobs behind it. So jobs never wait for each other in a circle.
 - A run keeps its devices until its last step ends, so no other job can flash the board between its flash and its test.
 - Every wait and every lock has a time limit. A device becomes free when the process that uses it ends.
@@ -553,7 +591,7 @@ db_result_00                            # DB Branch: only this server writes her
 | :--- | :--- |
 | Results, times, measured values, and pictures | The source of the target board, and the diff of a patch |
 | The settings of the server, without private values | The built firmware |
-| Only with `publish_details = true`: the last 300 lines of each log, error lines, and own pipelines | The rest of each log |
+| Only with `publish_details = true`: the last 1000 lines of each log, error lines, and own pipelines | The rest of each log |
 
 GitHub adds these folders to the pages of the latest tag when it builds the site. See [DB Branches](https://jeonghunlee.github.io/AI-driven-Embedded-Development-Platform/tests/index.html#server-and-db-branch).
 
@@ -786,13 +824,14 @@ The rules for all agents are in `AGENTS.md`. Claude Code loads it through `CLAUD
 │   ├── <PROJECT>/             # your projects: one folder for each, each a Git repository of its own
 │   └── patch/                 # the patches of all projects; PATCHES.md: one list
 │       └── <PROJECT>/         # <PATCH_ID>.md: bug, tests, and analysis; <PATCH_ID>.diff: the change
-├── target_tools/              # cross compilers for the target boards
+├── target_tools/              # what target boards need on the server itself, and cross compilers for a server without Docker
 │   ├── SKILL.md               # skill for AI agents
 │   ├── <PROJECT>.toml         # the paths of those that this project uses, here or outside, such as in /opt
-│   └── esp-idf/               # one folder for each that is installed here
+│   └── esp-idf-tools/         # one folder for each, here OpenOCD, GDB, QEMU, and esptool; without Docker also esp-idf/
 ├── target_dockers/            # Dockerfiles: a project that is named in one is built in its container
 │   ├── SKILL.md               # skill for AI agents
-│   └── Dockerfile.<name>      # one for several projects: esp32, arm, and host; its first lines name the image and the projects
+│   ├── Dockerfile.target.<name>.<version>   # tools for target boards: target.esp32 and target.arm; its first lines name the image and the projects
+│   └── Dockerfile.host.<name>.<version>     # tools for the server itself: C and C++, FPGA, PCB
 ├── target_reference/          # designs of other companies to compare with, and to start an own board from; read only
 │   ├── SKILL.md               # skill for AI agents
 │   ├── AM62A7/                # SK-AM62A-LP of TI; SOURCE.txt has its address
@@ -855,8 +894,8 @@ Each folder has **one kind of author**:
 | **`target_projects/patch/`** | The server | The patches of all projects in one place, with one list. They are not in the repositories of the projects |
 | `mcp/configs/` | The user | Internal details of the boards and instruments, so it is never in Git |
 | **`mcp/pipeline_runner/`** | The user and AI agents | One folder for each pipeline, with its settings and its steps |
-| **`target_dockers/`** | The user and AI agents | A few files `Dockerfile.<name>`, each the whole build environment of several projects, the same on every server. Boards and instruments are never used from a container |
-| **`target_tools/`** | The user | Cross compilers, which build the projects for another processor. `<PROJECT>.toml` names those of one project, so each project can use another version |
+| **`target_dockers/`** | The user and AI agents | `Dockerfile.target.<name>.<version>` and `Dockerfile.host.<name>.<version>`, each the whole build environment of several projects, the same on every server. Boards and instruments are never used from a container |
+| **`target_tools/`** | The user | **Used when Docker does not run:** cross compilers, which build the projects for another processor. `<PROJECT>.toml` names those of one project, so each project can use another version |
 | **`target_reference/`** | `lnxdev-cli install boards` | Reference boards of other companies, such as TI and Espressif: circuit, layout, and list of parts. They are no programs, and belong to these companies, so they are never in Git |
 | `mcp/tools/` | The user | **Only tools**: all other programs that pipelines and MCPs use; they are installed, not written. What runs on a board is in `target_projects/` |
 | `mcp/pytest/` | The user and AI agents | Tests of the boards that the pipelines run, and the fixtures that connect the interfaces and instruments |

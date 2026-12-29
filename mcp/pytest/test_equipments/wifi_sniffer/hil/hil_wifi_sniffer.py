@@ -12,6 +12,8 @@ OLD_FRAMES = 2.0  # seconds; the sniffer keeps frames while nobody reads them, a
 
 
 class HILWiFiSniffer:
+    record_content = False  # the frames have addresses of other devices
+
     def __init__(self) -> None:
         self.board = BOARD
         self.channel = CHANNEL

@@ -64,7 +64,7 @@ flowchart LR
 
 <br/>
 
-1. Install ESP-IDF once on the server. It needs about 6 GB, a few minutes, and no `sudo`.
+1. Install the tools once on the server. With [Docker](../toolchains.md#build-in-docker): 0.3 GB in 20 seconds. Without it: ESP-IDF as well, 6 GB in 4 minutes. No `sudo`.
 
     ```bash
     lnxdev-cli install esp-idf
@@ -145,11 +145,11 @@ Everything that belongs to a board has the same name after its [two letters](../
 
 <br/>
 
-They are in `~/workspace/target_tools/esp-idf-tools/bin/`, so nothing is installed into the system. With [Docker](../toolchains.md#build-in-docker) on the server, the build uses the same ESP-IDF in a container instead; the other tools stay here.
+They are in `~/workspace/target_tools/esp-idf-tools/bin/`, so nothing is installed into the system. **With [Docker](../toolchains.md#build-in-docker), ESP-IDF is only in the image**, and the other four are here.
 
 | Tool | Used for | Why this one |
 |---|---|---|
-| ESP-IDF v6.1.1 | `idf.py build` | Has the compiler for the ESP32 |
+| ESP-IDF v6.1.1, in the image `esp32-build` | `idf.py build` | Has the compiler for the ESP32 |
 | `qemu-system-xtensa` of Espressif | `BD-Sim-ESP32` | The QEMU of Ubuntu has no ESP32 |
 | `esptool` of Espressif | Flash `BD-ESP32-S3` through its UART | Part of ESP-IDF, and needs no debug probe |
 | `openocd-esp32` of Espressif | Flash and debug `BD-ESP32` | The OpenOCD 0.12 of Ubuntu can stop an ESP32, but cannot write its flash |

@@ -17,6 +17,7 @@ import urllib.request
 from collections import deque
 from collections.abc import Iterable
 from dataclasses import asdict, dataclass, field
+from datetime import datetime
 from pathlib import Path
 
 from mcp.server.mcpserver.exceptions import ToolError
@@ -42,12 +43,13 @@ FOLDER = "docs/tests"  # as in AI-driven-CI-CT
 SERVER_FILE = "server.json"  # in the folder of each server: what its page below All Servers shows
 PATCH_FILE = "patches.json"  # next to it: the page Patch Results shows it
 SETTINGS = "settings"  # next to it: the settings files, without private values
+HISTORY = "settings-history"  # the versions before, each in a folder with the time when it was replaced
 MOST_REPORTS = 1000  # on one branch; then the server takes the next free number, so that no branch grows without end
 MOST_ROWS = 100  # in the overview of a branch
 MOST_IMAGES, IMAGE_BYTES = 60, 1_000_000
 REPORT_DEPTH = 3  # docs/tests/<server>/<RUN_ID>.json; the files of the steps are one folder below
 MOST_TESTS = 300  # with a log and a JSON file of their own
-MOST_LOGS, LOG_LINES, LINE_CHARACTERS = 40, 300, 300  # the end of each log; the server keeps all of it
+MOST_LOGS, LOG_LINES, LINE_CHARACTERS = 40, 1000, 300  # the end of each log; the server keeps all of it
 MORE_LINES = 2000  # read before the end: a secret of several lines, such as a key, is only found with its first line
 ATTEMPTS = 6  # other servers may take the same free number at the same time
 GIT_SECONDS = 120
@@ -95,7 +97,7 @@ def publish(config: PipelineConfig, results: ResultFolder, reports: list[Pipelin
             branch = _open(Path(folder), settings)
             _add(Path(folder), data, page, files, {f"{data['run_id']}/{name}": text for name, text in ({name: text for name, (_, text) in logs.items()} | steps | own).items()})
             if server:
-                _add_server(Path(folder), server, saved)
+                _add_server(Path(folder), server, saved, settings.settings_versions)
             _add_patches(Path(folder), settings)
             if _push(Path(folder), settings, branch, f"result: {settings.server} {data['run_id']}", attempt == ATTEMPTS):
                 published = Published(
@@ -119,7 +121,7 @@ def publish_server() -> str:
     for attempt in range(1, ATTEMPTS + 1):
         with tempfile.TemporaryDirectory(prefix="db-branch-") as folder:
             branch = _open(Path(folder), settings)
-            _add_server(Path(folder), server, saved)
+            _add_server(Path(folder), server, saved, settings.settings_versions)
             _add_patches(Path(folder), settings)
             if _push(Path(folder), settings, branch, f"server: {settings.server}", attempt == ATTEMPTS):
                 return build_site(settings.repository) if settings.site else ""
@@ -131,8 +133,11 @@ def _saved_files(settings: DbBranchConfig) -> dict[str, str]:
     return public_files() | (own_pipelines()[0] if settings.publish_details else {})
 
 
-def read_saved_settings(repository: str, server: str) -> dict[str, str]:
-    """Return the settings files that a server has saved. A public repository needs no token."""
+def read_saved_settings(repository: str, server: str, version: int = 1) -> tuple[dict[str, str], list[str]]:
+    """Return the settings files that a server has saved, and until when each version before was used. A public repository needs no token.
+
+    Version 1 is the newest, with its own pipelines. An earlier one has only the files of mcp/configs, because pipelines follow the target.
+    """
     url = remote_url(repository)
     with tempfile.TemporaryDirectory(prefix="db-branch-") as folder:
         place = Path(folder)
@@ -140,21 +145,45 @@ def read_saved_settings(repository: str, server: str) -> dict[str, str]:
         _run(place, "init", "--quiet")
         for number in sorted(re.findall(r"refs/heads/db_result_(\d{2,})$", heads, re.MULTILINE), key=int, reverse=True):
             _run(place, "fetch", "--quiet", "--depth=1", url, f"refs/heads/db_result_{number}")
-            start = f"{FOLDER}/{server}/{SETTINGS}/"
-            names = [name for name in _run(place, "ls-tree", "-r", "--name-only", "FETCH_HEAD", start).splitlines() if FILE.fullmatch(name.removeprefix(start))]
+            every = _run(place, "ls-tree", "-r", "--name-only", "FETCH_HEAD", f"{FOLDER}/{server}/").splitlines()
+            start = f"{FOLDER}/{server}/{HISTORY}/"
+            before = sorted({name.removeprefix(start).split("/")[0] for name in every if name.startswith(start)}, reverse=True)
+            if not any(name.startswith(f"{FOLDER}/{server}/{SETTINGS}/") for name in every):
+                continue  # the branch of another server
+            if version > 1:
+                if version > len(before) + 1:
+                    raise ToolError(f"{server} has {len(before) + 1} saved versions, so --version {version} does not exist.")
+                start += f"{before[version - 2]}/"
+            else:
+                start = f"{FOLDER}/{server}/{SETTINGS}/"
+            names = [name for name in every if name.startswith(start) and FILE.fullmatch(name.removeprefix(start))]
             if names:
-                return {name.removeprefix(start): _run(place, "show", f"FETCH_HEAD:{name}") for name in names}
+                return {name.removeprefix(start): _run(place, "show", f"FETCH_HEAD:{name}") for name in names}, before
     raise ToolError(f"{repository} has no saved settings of {server}.")
 
 
-def _add_server(folder: Path, server: dict, saved: dict[str, str]) -> None:
+def _keep_settings(target: Path, saved: dict[str, str], versions: int) -> None:
+    """Keep the files of mcp/configs that are on the branch before others replace them. Pipelines have only their newest version."""
+    old = {path.name: path.read_text(encoding="utf-8") for path in (target / SETTINGS).glob("*") if path.is_file()}
+    if old and old != {name: text for name, text in saved.items() if "/" not in name}:
+        place = target / HISTORY / datetime.now().strftime("%Y%m%d-%H%M%S")
+        place.mkdir(parents=True, exist_ok=True)
+        for name, text in old.items():
+            (place / name).write_text(text, encoding="utf-8")
+    for place in sorted((target / HISTORY).glob("*"), reverse=True)[versions - 1 :]:
+        shutil.rmtree(place)
+
+
+def _add_server(folder: Path, server: dict, saved: dict[str, str], versions: int) -> None:
     target = folder / FOLDER / server["server"]
     target.mkdir(parents=True, exist_ok=True)
     (target / SERVER_FILE).write_text(json.dumps(server, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    _keep_settings(target, saved, versions)
     shutil.rmtree(target / SETTINGS, ignore_errors=True)  # a file that the server no longer has
     for name, text in saved.items():
         (target / SETTINGS / name).parent.mkdir(parents=True, exist_ok=True)
         (target / SETTINGS / name).write_text(text, encoding="utf-8")
+    (folder / "README.md").write_text(_overview(folder, server["server"]), encoding="utf-8")
 
 
 def _add_patches(folder: Path, settings: DbBranchConfig) -> None:
@@ -513,6 +542,25 @@ def _add(folder: Path, data: dict, page: str, images: dict[str, Path], logs: dic
     (folder / "README.md").write_text(_overview(folder, data["server"]), encoding="utf-8")
 
 
+def _settings_list(folder: Path, server: str) -> list[str]:
+    """Return a table with a link to each saved settings file of the server."""
+    place = folder / FOLDER / server / "settings"
+    files = sorted(path.relative_to(place).as_posix() for path in place.rglob("*") if path.is_file())
+    if not files:
+        return []
+    kinds = {"devices.toml": "Boards", "server.toml": "The server itself: folders, local LLM, issues, DB Branch"}
+    lines = ["## Server Settings", "", f"The settings of {server}, without private values. After a new installation, `lnxdev-cli config --restore {server}` brings them back.", ""]
+    lines += ["| File | What |", "|---|---|"]
+    for name in files:
+        what = kinds.get(name) or ("Instruments" if name.startswith("pytest.") else "OpenOCD, for a board" if name.endswith(".cfg") else "Own pipeline")
+        lines.append(f"| [{name}]({FOLDER}/{server}/settings/{name}) | {what} |")
+    if before := sorted((path.name for path in (folder / FOLDER / server / HISTORY).glob("*")), reverse=True):
+        lines += ["", "The versions before. Only the files of `mcp/configs` are kept, because the pipelines follow the target:", "", "| Version | Used until | Take it |", "|---|---|---|"]
+        for number, name in enumerate(before, 2):
+            lines.append(f"| {number} | [{name}]({FOLDER}/{server}/{HISTORY}/{name}) | `lnxdev-cli config --restore {server} --version {number} --write` |")
+    return [*lines, ""]
+
+
 def _overview(folder: Path, server: str) -> str:
     """Return the first page of the branch, written again from all reports."""
     reports = []
@@ -529,6 +577,7 @@ def _overview(folder: Path, server: str) -> str:
             continue  # a file that somebody has changed
     reports.sort(reverse=True)
     lines = [f"# Test Results of {server}", "", f"This branch belongs to {server}: only this server writes here. Do not merge, edit, or delete this branch.", ""]
+    lines += [*_settings_list(folder, server), "## Results", ""]
     lines += ["| Job | Server | CT_ID or DV_ID | Test Pipeline | Board | Result | Failed runs |", "|---|---|---|---|---|---|---|"]
     lines += [row for _, row in reports[:MOST_ROWS]]
     if len(reports) > MOST_ROWS:

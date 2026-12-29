@@ -36,8 +36,8 @@ These come from Ubuntu with `sudo apt install <package>`. All packages of the se
 - **Only tools are here.** `lnxdev-cli install wifi-sniffer` (20 MB) and `lnxdev-cli install linux-board` (15 MB) get what runs on a
   board, so they put it into `~/workspace/target_projects/`.
 - `lnxdev-cli install boards` (90 MB) downloads the reference boards of TI and Espressif into `~/workspace/target_reference/`.
-- `lnxdev-cli install esp-idf` (6 GB) makes in `target_tools/`: `esp-idf/`, `esp-idf-tools/`, and in `esp-idf-tools/bin/` the commands `idf.py`, `esptool`, `openocd-esp32`,
-  `qemu-system-xtensa`, and `xtensa-esp32-elf-gdb`. Build, flash, and debug an ESP32, also the virtual one.
+- `lnxdev-cli install esp-idf` (0.3 GB) makes in `target_tools/esp-idf-tools/bin/` the commands `esptool`, `openocd-esp32`, `qemu-system-xtensa`, and
+  `xtensa-esp32-elf-gdb`: flash and debug an ESP32, also the virtual one. Without Docker also `idf.py` with ESP-IDF, to build (6 GB).
 - **Small files such as `idf.py`, `Xyce`, or `pcb-python` only start the program** in the folder next to them. They contain
   its full path, so after moving the folder run the command again.
 - **To remove a tool, delete its folder and its small files.** Keep `pcb/` as long as you use openEMS or Xyce: both need it.

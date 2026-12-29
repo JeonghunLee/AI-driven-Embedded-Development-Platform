@@ -13,7 +13,7 @@ from mcp.server.mcpserver.exceptions import ToolError
 from main_mcp.config import PipelineConfig
 from main_mcp.locks import DeviceBusy, main_client, this_is_a_command, when_free
 from main_mcp.main_mcp import STOPS
-from sub_mcp.boards.devices import JOB_LOCK_SECONDS, lock_for, locks
+from sub_mcp.boards.devices import JOB_LOCK_SECONDS, lock_for, locks, resources_of
 
 
 def describe_busy(exc: DeviceBusy, waited: float = 0) -> str:
@@ -41,7 +41,7 @@ class CommandJob:
     def reserve(self) -> None:
         """Take the board, or extend its lock before the next run. With --wait, stand in line for it."""
         if device := self._config.device:
-            when_free(lambda: lock_for(device, self._agent, f"pipeline {self._config.name}"[:200], JOB_LOCK_SECONDS), self._wait)
+            when_free(lambda: lock_for(device, self._agent, f"pipeline {self._config.name}"[:200], JOB_LOCK_SECONDS), self._wait, needs=resources_of(self._config))
 
     def release(self) -> None:
         if self._config.device and locks.held(self._config.device):

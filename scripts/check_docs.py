@@ -8,6 +8,7 @@ of settings that the source has and the lists in the documents do not.
 """
 
 import ast
+import hashlib
 import re
 import sys
 import tomllib
@@ -133,6 +134,20 @@ def ids_and_counts() -> list[str]:
     return found
 
 
+def dockerfiles() -> list[str]:
+    """A version of a Dockerfile never changes, so that an old build can be repeated."""
+    folder = ROOT / "target_dockers"
+    known = dict(reversed(line.split()) for line in read("target_dockers/versions.txt").splitlines() if not line.startswith("#"))
+    found = [f"target_dockers/versions.txt: {name} does not exist, but a version always stays" for name in known if not (folder / name).is_file()]
+    for path in sorted(folder.glob("Dockerfile*")):
+        text = re.sub(rb"^# *projects:.*\n", b"", path.read_bytes().replace(b"\r\n", b"\n"), flags=re.MULTILINE)  # as mcp/pipeline_runner/docker_build.py
+        if not re.fullmatch(r"Dockerfile\.(host|target)\.[\w-]+\.\d+(\.\d+)*", path.name):
+            found.append(f"target_dockers/{path.name}: the name must be Dockerfile.host.<name>.<version> or Dockerfile.target.<name>.<version>")
+        elif known.get(path.name) != (checksum := hashlib.sha256(text).hexdigest()):
+            found.append(f"target_dockers/{path.name}: " + ("was changed: make a new file with a higher version" if path.name in known else f"add to versions.txt: {checksum}  {path.name}"))
+    return found
+
+
 def lists_of_the_source() -> list[str]:
     """Return what the source can do, and the lists in the documents that people and agents choose from do not have."""
     def constants(path: str, names: set[str]) -> dict[str, object]:
@@ -240,7 +255,7 @@ def problems() -> list[str]:
     rules = read("AGENTS.md")  # agents only follow a skill that is named there
     found += [f"AGENTS.md: the skill {path} is missing in the table of Skills" for skill in sorted(path for folder in ("docs", "mcp", "target_projects", "target_tools", "target_dockers", "target_reference") for path in (ROOT / folder).rglob("SKILL.md")) if f"| `{(path := skill.relative_to(ROOT).as_posix())}`" not in rules]
     names = read("docs/specification/cli-commands.md")
-    return found + missing() + options() + specification() + ids_and_counts() + lists_of_the_source() + steps_of_the_pipelines() + pictures_and_examples() + [f"docs/specification/cli-commands.md: the command {name} is missing" for name in sorted(commands) if f"`{name}" not in names]
+    return found + missing() + options() + specification() + ids_and_counts() + dockerfiles() + lists_of_the_source() + steps_of_the_pipelines() + pictures_and_examples() + [f"docs/specification/cli-commands.md: the command {name} is missing" for name in sorted(commands) if f"`{name}" not in names]
 
 
 if __name__ == "__main__":

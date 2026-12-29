@@ -197,8 +197,8 @@ Then open **VS Code Remote (Linux server)**, a second window, with **Remote-SSH:
 | `Permission denied` in step 2 | The key is not on the server | Run `Host Setup-1: Copy SSH Key` again |
 | `Connection timed out` | The address is wrong, or the server has no SSH server there | Type `user@IP` of the **server**; for WSL on this PC `user@127.0.0.1` |
 | `cannot run here` in `CLI: List` | The board of this pipeline is not in the settings | [Describe the board](workspace-structure.md#automate-a-board), or take the [settings that you had](#install-again) |
-| `openocd-esp32`, `esptool`, or `qemu-system-xtensa` is not installed | ESP-IDF brings them, and it is optional | `Remote Setup-2: Install Missing Tools`, or `lnxdev-cli install esp-idf` |
-| `Python 3.11 or later with venv is required` | It is missing on the server | `sudo apt install python3 python3-venv` on the server |
+| `openocd-esp32`, `esptool`, or `qemu-system-xtensa` is not installed | They are only for an ESP32, and optional | `Remote Setup-2: Install Missing Tools`, or `lnxdev-cli install esp-idf` |
+| `Python 3.12 or later with venv is required` | It is missing on the server | `sudo apt install python3 python3-venv` on the server |
 | `FAILED, the reason is above the list` | A tool could not be installed; the others are | Read the message of its command above the list, then run `Remote Setup-2: Install Missing Tools` again, and choose only this one |
 | A permission is missing, such as for `get_kernel_log`, `perf`, or `tcpdump` | Ubuntu allows it only for administrators | Choose its number in `Remote Setup-2: Install Missing Tools`, see [Permissions](tool-installation.md#permissions) |
 | The Main MCP does not run | The service has stopped | `Main MCP: Log` shows why, then `Main MCP: Restart` |
@@ -210,7 +210,7 @@ Then open **VS Code Remote (Linux server)**, a second window, with **Remote-SSH:
 | You want to use | Also needed |
 |---|---|
 | `PL-hello`, and tests with `mock` | Nothing more |
-| A real ESP32 | ESP-IDF, and the board in `devices.toml` |
+| A real ESP32 | The [ESP32 tools](tools/esp32.md#tools), and the board in `devices.toml` |
 | Builds in Docker | Docker, see [Docker Images](github-docker-setup.md#docker-images) |
 | An instrument, such as the Analog Discovery 2 | Its programs, and its file `pytest.test_equipments.<name>.toml` |
 | **Tests from GitHub issues** | The GitHub MCP, a [token](github-docker-setup.md#github-token), and `[issues]` in `server.toml`, see [GitHub and Docker Setup](github-docker-setup.md) |
@@ -238,7 +238,7 @@ The same installation in a terminal, without VS Code. You clone this repository 
     | Computer | Needs |
     |---|---|
     | Your PC | Python 3.11 or later, Git, and SSH |
-    | Linux server | Python 3.11 or later with its `venv` module, and access to the Python package index. On Ubuntu: `sudo apt install python3 python3-venv` |
+    | Linux server | Python 3.12 or later, as in Ubuntu 24.04, with its `venv` module, and access to the Python package index. On Ubuntu: `sudo apt install python3 python3-venv` |
 
 1. Clone the repository on your PC.
 
@@ -283,22 +283,31 @@ The same installation in a terminal, without VS Code. You clone this repository 
 To begin with a new workspace, **rename the old one instead of deleting it**. It is the only place of your settings and of all results that are not published:
 
 ```bash
-mv ~/workspace ~/workspace_2        # on the server, while no test is running; take a name that does not exist yet
+mv ~/workspace ~/workspace_before   # on the server, while no test is running; take a name that does not exist yet
 ```
 
-Then run `Host Setup-2: Install on Server`.
+**Always keep one old workspace** to compare with, and delete only an older one. Then, in this order:
+
+| Step | What | Check |
+|---|---|---|
+| 1 | `Host Setup-2: Install on Server`, through SSH | `lnxdev-cli status` |
+| 2 | Settings and tokens, see the table below | `lnxdev-cli config --check` |
+| 3 | `Remote Setup-2: Install Missing Tools` | The same list, without `MISSING` |
+| 4 | [Docker](toolchains.md#build-in-docker) needs nothing: the images are still there, or come with the first build | `docker images` |
+| 5 | Tests, first one that builds: `PL-ESP32-Full` before `PL-ESP32-Crash` and `PL-ESP32-Profile`, which need its firmware | [Pipeline Results](tests/pipeline-results.md) |
 
 !!! warning "Reload VS Code Remote (Linux server)"
-    A window that was open before still looks at the old folder: its files are those of `~/workspace_2`, and the **Testing** view stays empty. Press ++f1++, and select **Developer: Reload Window**.
+    A window that was open before still looks at the old folder: its files are those of `~/workspace_before`, and the **Testing** view stays empty. Press ++f1++, and select **Developer: Reload Window**.
 
 Take from the old one what you need:
 
 | What | After the new installation | To get it back |
 |---|---|---|
 | **GitHub token**, `~/.config/lnxdev-mcp/github-token` | **Still there**: it is [outside the workspace](github-docker-setup.md#github-token) | Nothing to do |
+| **Docker Hub token**, `~/.docker/config.json`, and the images | **Still there** | Nothing to do |
 | Packages of Ubuntu, the Digilent programs, and the permissions | Still there | Nothing to do |
-| Cross compilers in `target_tools`, reference boards in `target_reference`, and tools in `mcp/tools` | Missing | Install them again, see [Tool Installation](tool-installation.md) |
-| Your Dockerfiles in `target_dockers` | Only `esp32`, `arm`, and `host` | Copy those of your own projects |
+| ESP32 tools and cross compilers in `target_tools`, reference boards in `target_reference`, and tools in `mcp/tools` | Missing | Install them again, see [Tool Installation](tool-installation.md) |
+| Your Dockerfiles in `target_dockers` | Only `target.esp32`, `target.arm`, and `host.tools` | Copy those of your own projects |
 | Paths of your cross compilers, `target_tools/<PROJECT>.toml` | Only `hello.toml` and `esp32.toml` | Copy those of your own projects |
 | Boards and instruments in `mcp/configs` | Only the examples | Copy `devices.toml` and `pytest.test_equipments.*.toml` from the old workspace, or take the [saved settings](tests/all-servers.md#saved-settings) |
 | `mcp/configs/server.toml` | Default values | Compare, and take over only what you want |

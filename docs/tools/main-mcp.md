@@ -70,6 +70,7 @@ What works today:
 | **Service** | `lnxdev-main_mcp` always runs; `systemd` is its watchdog |
 | **[Status](#status-and-waiting-line)** | Every board, instrument, pipeline, and test in use; it survives a restart |
 | **[Status of all Sub MCPs](#the-main-mcp-knows-every-sub-mcp)** | Who uses them, who waits, what is missing, is the process alive, and which single job runs |
+| **[Everything a job needs](queue-management.md#everything-a-job-needs)** | Known before the start: the board, the instruments, and the project are given together, or not at all |
 | **[Waiting line](queue-management.md#who-gets-a-device)** | Pipelines, tests, and the Sub Agent wait for a device in the order in which they came; the start of the next one is estimated |
 | [Time estimate](queue-management.md#time-estimates) | How long a run already lasts, and how long it still takes, from at least 5 earlier runs |
 | Local LLM | The only [queue for jobs](local-llm.md), `fifo` or `priority` |
@@ -114,9 +115,9 @@ What works today:
     ```text
     Sub MCPs:
       pipeline  Build MCP
-                used by pipeline/PL-hello in ~/workspace/target_projects/hello, run-001 of 3, test.print, running for 5 s, usually 8 s, about 3 s left, all runs about 18 s
+                used by pipeline/PL-hello in ~/workspace/target_projects/hello, RUN_ID 20260115-100000-PL-hello, run-001 of 3, test.print, running for 5 s, usually 8 s, about 3 s left, all runs about 18 s
       pipeline  Target Board MCP BD-Sim-1
-                used by pipeline/PL-hello in ~/workspace/target_projects/hello, run-001 of 3, test.print, running for 5 s, usually 8 s, about 3 s left, all runs about 18 s
+                used by pipeline/PL-hello in ~/workspace/target_projects/hello, RUN_ID 20260115-100000-PL-hello, run-001 of 3, test.print, running for 5 s, usually 8 s, about 3 s left, all runs about 18 s
       idle      Target Board MCP BD-Sim-ESP32
       idle      Local LLM MCP
     ```
@@ -125,7 +126,8 @@ What works today:
     |---|---|
     | **`pipeline`** | The status of this Sub MCP |
     | `pipeline/PL-hello in ...` | Which pipeline, and the folder of its project |
-    | `run-001 of 3`, `test.print` | The run, and the step that runs now |
+    | **`RUN_ID ...`** | Which run it is: the name of its folder in `result/`, for `get_job_log` |
+    | `run-001 of 3`, `test.print` | The repetition, and the step that runs now |
     | **`about 3 s left`** | The rest of this run. It is shown only after 5 earlier runs that passed, see [Time Estimates](queue-management.md#time-estimates) |
     | `all runs about 18 s` | The rest of all runs that were started together |
 
@@ -196,7 +198,7 @@ flowchart LR
 
 | What the Main MCP should know | Today |
 |---|---|
-| **Who uses it** | **Yes**: the pipeline with its run and step, or the agent that has reserved the board or the instrument |
+| **Who uses it** | **Yes**: the pipeline with its `RUN_ID`, repetition, and step, or the agent that has reserved the board or the instrument |
 | **Who waits, and for how long** | **Yes**, for boards and instruments |
 | **Is a tool or a cable missing?** | **Yes**, as `error`. The [Monitor MCP](monitor.md#monitor-mcp) also checks it all the time and writes down when it was missing |
 | **Is its process alive?** | **Yes**, as `process`: `not started`, `running for 3 min`, or `no sign of life for 8 s`, and how often it was started again. After a crash, or after 30 seconds without a sign of life, the Main MCP starts it again |

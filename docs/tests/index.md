@@ -121,10 +121,11 @@ What a job stores on the branch, in `docs/tests/<server>/`:
 | `<RUN_ID>.md` | **Report**: the result page |
 | `<RUN_ID>.json` | **JSON**: the summary of the report, for programs |
 | `<RUN_ID>/*.svg` | **Captures**: the pictures of the last run, at most 60, each up to 1 MB |
-| `<RUN_ID>/*.log` | **Log**: the related logs of the last run and of the first failed run, the last 300 lines of each, at most 40 logs. Only with `publish_details = true` |
+| `<RUN_ID>/*.log` | **Log**: the related logs of the last run and of the first failed run, the last 1000 lines of each, at most 40 logs. Only with `publish_details = true` |
 | `<RUN_ID>/*.json` | **JSON** of each step of the last run: its result, its time, and its tests |
 | `<RUN_ID>/run-*-test-<CT_ID>.log`, `.json` | **Log and JSON of each `CT_ID` and `DV_ID`** of the last run, also when several of them ran in one step, at most 300 tests. The log only with `publish_details = true` |
 | `settings/` | The [settings files](all-servers.md#saved-settings) and own pipelines of the server, without private values |
+| `settings-history/<time>/` | The versions of the settings files before, up to 4. The time is when each was replaced |
 | `patches.json` | The [patches](patch-results.md) of the project, never with the change itself |
 | `server.json` | What the server says about itself, shown on its page in [All Servers](all-servers.md) |
 

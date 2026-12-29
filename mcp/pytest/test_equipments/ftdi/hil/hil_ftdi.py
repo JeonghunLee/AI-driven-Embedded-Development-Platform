@@ -13,6 +13,8 @@ import usb.util
 
 from sub_mcp.equipment.usb import CHIPS, FTDI_CHIPS, digilent_addresses, read_adapters
 
+from test_record import LoggedPort
+
 from ...settings import instrument, require_outputs
 from ..buses import FTDIBuses
 from ..mpsse import MPSSESession
@@ -107,7 +109,7 @@ class HILFTDIController(FTDIBuses):
             adapters = [adapter for adapter in adapters if adapter.serial_number == self._serial_number]
         if len(adapters) != 1 or len(adapters[0].ports) != len(FTDI_CHIPS[self.chip].channels):
             raise RuntimeError(f"Linux has no serial port for each channel of the {self.chip}: load ftdi_sio")
-        with serial.Serial(adapters[0].ports[self.channels.index(channel)], baudrate, timeout=1 + 20 * len(data) / baudrate) as port:
+        with LoggedPort(serial.Serial(adapters[0].ports[self.channels.index(channel)], baudrate, timeout=1 + 20 * len(data) / baudrate)) as port:
             port.reset_input_buffer()
             port.write(data)
             return port.read(len(data))

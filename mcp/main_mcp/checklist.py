@@ -20,7 +20,7 @@ TASK = 'the task "Remote Setup-2: Install Missing Tools" in VS Code Remote (Linu
 MENU_FOLDERS = ("/etc/xdg/menus", "/usr/share/desktop-directories")  # WaveForms does not install without them on a server
 PCB_TOOLS = "lnxdev-cli install"
 SIZES = {  # of the commands that install the tools of this server
-    f"{PCB_TOOLS} esp-idf": "6 GB, about 4 minutes", f"{PCB_TOOLS} copper": "230 MB", f"{PCB_TOOLS} boards": "90 MB, needs KiCad and copper", f"{PCB_TOOLS} libraries": "400 MB",
+    f"{PCB_TOOLS} esp-idf": "0.3 GB with Docker, else 6 GB", f"{PCB_TOOLS} copper": "230 MB", f"{PCB_TOOLS} boards": "90 MB, needs KiCad and copper", f"{PCB_TOOLS} libraries": "400 MB",
     f"{PCB_TOOLS} wifi-sniffer": "20 MB, only the source", f"{PCB_TOOLS} linux-board": "15 MB",
     f"{PCB_TOOLS} gnuradio": "2.4 GB", f"{PCB_TOOLS} openems": "3 GB, is built here, takes long", f"{PCB_TOOLS} xyce": "3 GB with its libraries, is built here, takes long",
     "lnxdev-cli report install": "160 MB",
@@ -140,6 +140,11 @@ def _esp32(entry: DeviceEntry) -> bool:
     return bool(entry.esptool) or "esp32" in f"{entry.target} {entry.openocd}".lower()
 
 
+def _esp32_tools() -> bool:
+    """Is everything for an ESP32 there? With Docker, ESP-IDF itself is in the image."""
+    return all(map(find, ("openocd-esp32", "xtensa-esp32-elf-gdb", "qemu-system-xtensa", "esptool"))) and bool(find("docker") or find("idf.py"))
+
+
 def _project(name: str, file: str) -> Callable[[], bool]:
     """Is what runs on a board there, in target_projects?"""
     return lambda: (load_tools_dir().parents[1] / "target_projects" / name / file).is_file()
@@ -186,8 +191,8 @@ ITEMS = [  # the groups have the names and the order of the menu of the document
     Item("Target Boards - Virtual Board", "qemu-system-arm", "Virtual Cortex-M3 board", "qemu-system-arm"),
     Item("Target Boards - Virtual Board", "Linux for ARM64", "Virtual board with Linux, for PL-Sim-Linux", how="lnxdev-cli install linux-board", find=_linux_board,
          needed=_any_device(lambda entry: entry.target == LINUX)),
-    Item("Target Boards - ESP32", "idf.py", "Build, flash, and debug an ESP32, also the virtual one", how="lnxdev-cli install esp-idf",
-         needed=lambda: bool(find("idf.py")) or _any_device(_esp32)()),
+    Item("Target Boards - ESP32", "ESP32 tools", "Flash and debug an ESP32, also the virtual one; without Docker, also build", how="lnxdev-cli install esp-idf", find=_esp32_tools,
+         needed=lambda: _esp32_tools() or _any_device(_esp32)()),
     Item("Hardware Verification - PCB", "kicad-cli", "Check a design, and make the files for the factory", "kicad", repository="ppa:kicad/kicad-10.0-releases", find=_kicad),
     Item("Hardware Verification - PCB", "KiCad libraries", "Symbols and footprints, to draw your own circuits", how=f"{PCB_TOOLS} libraries", find=_kicad_libraries, needed=_kicad_libraries),
     Item("Hardware Verification - PCB", "gerbv", "Check the files for the factory", "gerbv"),

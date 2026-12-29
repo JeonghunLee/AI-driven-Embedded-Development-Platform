@@ -65,7 +65,7 @@ AI-driven-Embedded-Development-Platform/
 │   ├── hello/                       # small firmware for the virtual board: hello.s, Makefile
 │   └── esp32/                       # firmware of the ESP32, the ESP32-S3, and the virtual ESP32
 ├── target_tools/                    # hello.toml, esp32.toml: the paths of their cross compilers; the compilers are only on the server
-├── target_dockers/                  # Dockerfile.esp32, Dockerfile.arm, and Dockerfile.host: each builds several projects
+├── target_dockers/                  # Dockerfile.target.esp32.6.1.1, Dockerfile.target.arm.1.0, and Dockerfile.host.tools.1.0: each builds several projects
 ├── target_reference/                # only a README.md; the reference boards are downloaded on the server
 ├── scripts/                         # installation, keys, and checks of the documentation
 ├── docs/                            # pages of this site
@@ -156,7 +156,7 @@ The source is in `mcp/`, with `main_mcp/` for the Main MCP, `pipeline_runner/` f
 | `sub_mcp/monitor/` | `monitor_mcp.py` | The Monitor MCP: finds dead Sub MCPs, missing cables, and runs without progress |
 | `sub_mcp/patch/` | `source_changes.py` | The Patch MCP: records which commit, patches, and other changes are in a build. Its bugs and patches are in `pipeline_runner/bugs.py` |
 | `sub_mcp/cli/` | `cli.py` | `lnxdev-cli`: finds out what a command has to start, and starts it |
-| | `install_tools.py` | `lnxdev-cli install`: ESP-IDF, the PCB tools, and the reference boards |
+| | `install_tools.py` | `lnxdev-cli install`: the ESP32 tools, the PCB tools, and the reference boards |
 | | `project.py` | `lnxdev-cli project`: puts the source of the target board into Git |
 | | `service.py` | `lnxdev-cli server`: state, restart, and log of the Main MCP |
 | | `cli_mcp.py` | The CLI MCP: commands of a terminal come last, and stop when an agent or an issue needs their devices |
@@ -195,7 +195,7 @@ They are only in the repository, in `scripts/`.
 | **`install_server.py`** | Installs or updates a server from this PC; it starts `setup_workspace.sh` there |
 | `setup.sh`, `setup.ps1` for Windows | Creates the `.venv` for developing the server, and runs the tests; on Windows without the tests |
 | `setup_linux_board.py` | Run by `lnxdev-cli install linux-board`: makes the small Linux of the virtual ARM64 board |
-| `setup_esp_idf.sh` | Run by `lnxdev-cli install esp-idf`: installs ESP-IDF with esptool, and QEMU and OpenOCD for the ESP32 |
+| `setup_esp_idf.sh` | Run by `lnxdev-cli install esp-idf`: installs esptool, QEMU, GDB, and OpenOCD for the ESP32, and without Docker also ESP-IDF |
 | `setup_docker.sh` | Run by `lnxdev-cli install docker`: starts Docker for this account, without the rights of root |
 | `setup_pcb_tools.sh` | Run by `lnxdev-cli install`: installs FastHenry, FastCap, the symbols of KiCad, a reference board of TI, GNU Radio, openEMS, and Xyce, without `sudo` |
 | `setup_wifi_sniffer.sh` | Run by `lnxdev-cli install wifi-sniffer`: gets the source of the firmware for the Wi-Fi sniffer |

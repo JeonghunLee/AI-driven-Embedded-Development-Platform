@@ -12,6 +12,8 @@ REPEATS = 3
 
 
 class MockWiFiSniffer:
+    record_content = False
+
     def __init__(self) -> None:
         self.board = BOARD
         self.channel = CHANNEL

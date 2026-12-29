@@ -113,7 +113,7 @@ def test_logs_are_files_on_the_branch(remote, tmp_path, monkeypatch):
     for number in (1, 2, 3):
         (results.path / f"run-00{number}-log-uart.log").write_text(f"\x1b[32mrun {number}\x1b[0m at 10.1.2.3 MAC: 24:0a:c4:11:22:33 {{b'\\xaa4\\x12', b'ok'}}\n/dev/serial/by-id/usb-FTDI_FT4SECRET-if00\n```\n--8<-- x")
         (results.path / f"run-00{number}-empty.log").write_text("\n")
-    (results.path / "run-003-log-long.log").write_text("".join(f"line {number}\n" for number in range(1000)))
+    (results.path / "run-003-log-long.log").write_text("".join(f"line {number}\n" for number in range(1700)))
     db_branch.publish(load_pipeline("PL-hello"), results, reports)
     assert not [name for name in files(remote, "db_result_00") if name.endswith(".log")]
 
@@ -125,7 +125,7 @@ def test_logs_are_files_on_the_branch(remote, tmp_path, monkeypatch):
     text = show(remote, f"db_result_00:{names[0]}")
     assert text.startswith("run 1 at <address> MAC: <mac> {<bytes>, b'ok'}\n/dev/serial/by-id/<adapter>\n") and "SECRET" not in text
     long = show(remote, f"db_result_00:{names[1]}")
-    assert long.startswith("... the first 700 lines are only on the server\nline 700\n") and long.rstrip().endswith("line 999")
+    assert long.startswith("... the first 700 lines are only on the server\nline 700\n") and long.rstrip().endswith("line 1699")
     assert f"| uart | run-001 | [Log]({results.path.name}/run-001-log-uart.log) |" in show(remote, f"db_result_00:{folder}.md")
 
     clone = tmp_path / "clone"
@@ -644,7 +644,7 @@ def test_only_the_end_of_a_large_log_is_read(tmp_path):
     lines, before = db_branch._lines(log)
     assert len(lines) == db_branch.LOG_LINES + db_branch.MORE_LINES and before == 5000 - len(lines)
     text = db_branch._public_text(lines, before)
-    assert text.startswith("... the first 4700 lines are only on the server\nline 4700\n") and text.endswith("line 4999\n")
+    assert text.startswith("... the first 4000 lines are only on the server\nline 4000\n") and text.endswith("line 4999\n")
 
 
 def test_steps_and_logs_belong_to_the_summary(monkeypatch):
@@ -763,7 +763,7 @@ channels = { A = ["jtag"], B = ["uart"] }
         assert make_config.main() == 0
     for number, name in enumerate(("Server-JH", "server-b")):
         settings = [f"docs/tests/{name}/settings/{file}" for file in ("devices.toml", "pytest.test_equipments.ftdi.toml")]
-        assert files(remote, f"db_result_0{number}") == [f"docs/tests/{name}/server.json", *settings]
+        assert files(remote, f"db_result_0{number}") == ["README.md", f"docs/tests/{name}/server.json", *settings]
     assert "SECRET" not in git("log", "--all", "-p", folder=remote)
     text = show(remote, "db_result_00:docs/tests/Server-JH/server.json")
     data = json.loads(text)

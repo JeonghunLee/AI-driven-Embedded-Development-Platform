@@ -21,6 +21,7 @@ TARGETS = ("qemu-mps2-an385", "qemu-esp32", LINUX)
 STAGES = ("build", "deploy", "test", "check")
 REPORTS = ("local-llm", "db-branch", "html", "docx")  # where a pipeline can also report; the result folder and the Main MCP always get the result
 COMMON = "pipeline_runner.toml"  # in pipelines_dir: settings for all pipelines
+MOST_SETTINGS_VERSIONS = 5
 IDS = "ci_cd_ids.toml"  # in pipelines_dir: every CI_ID and CD_ID
 HW_IDS = "hw_ids.toml"  # next to it: every version of a hardware design
 COMMON_SETTINGS = {"directory", "tools", "report", "timeout_seconds", "sec_run_interval"}
@@ -110,6 +111,7 @@ class DbBranchConfig:
     site: str  # address of the MkDocs site that shows the results; empty without one
     publish_details: bool  # also logs, error lines, and the summary
     former_names: list[str] = field(default_factory=list)  # names that this server had before, so that the site joins their results
+    settings_versions: int = 3  # so many versions of the settings files are kept on the branch, with the newest
 
 
 @dataclass
@@ -203,6 +205,8 @@ class Environment:
     variables: dict[str, str] = field(default_factory=dict)  # environment variables for the steps
     tools: list[Path] = field(default_factory=list)  # searched for programs first
     docker: Path | None = None  # the Dockerfile in target_dockers whose image has all programs
+    installed: list[Path] = field(default_factory=list)  # the cross compilers of the project, when Docker does not run
+    note: str = ""  # why it does not build in Docker, although a Dockerfile names the project
 
 
 @dataclass
@@ -534,18 +538,21 @@ def _project_docker(directory: Path, folders: dict[str, str]) -> Path | None:
     return found[0] if found else None
 
 
+DOCKERFILE = re.compile(r"Dockerfile\.(?:host|target)\.[\w-]+\.(\d+(?:\.\d+)*)")  # with the version of the image
+
+
 def dockerfiles(folder: Path) -> list[Path]:
-    """Return the files Dockerfile.<name>, without copies of an editor such as Dockerfile.arm.bak."""
-    return sorted(file for file in folder.glob("Dockerfile.*") if re.fullmatch(r"Dockerfile\.[\w-]+", file.name))
+    """Return the files Dockerfile.<host or target>.<name>.<version>, such as Dockerfile.target.arm.1.0 or Dockerfile.host.tools.1.0, without copies of an editor."""
+    return sorted(file for file in folder.glob("Dockerfile.*") if DOCKERFILE.fullmatch(file.name))
 
 
 def _projects_of(dockerfile: Path) -> list[str]:
-    """Return the projects of the line "# projects:". Without this line, it is the one that the file is named after."""
+    """Return the projects of the line "# projects:". An older version that is only kept has none."""
     try:
         line = re.search(r"^# *projects:(.*)$", dockerfile.read_text(encoding="utf-8"), re.MULTILINE)
     except (OSError, UnicodeError) as exc:
         raise ToolError(f"{dockerfile} cannot be read: {exc}") from None
-    return line[1].replace(",", " ").split() if line else [dockerfile.suffix[1:]]
+    return line[1].replace(",", " ").split() if line else []
 
 
 def own_tools_path() -> list[Path]:
@@ -611,10 +618,11 @@ def load_db_branch_config() -> DbBranchConfig:
     entry = data.get("db_branch")
     if not isinstance(entry, dict):
         raise ToolError(f"No [db_branch] table in {path}. See mcp/configs/server.toml.")
-    if unknown := entry.keys() - {"repository", "server", "site", "publish_details", "former_names"}:
+    if unknown := entry.keys() - {"repository", "server", "site", "publish_details", "former_names", "settings_versions"}:
         raise ToolError(f"Unknown [db_branch] setting in {path}: {', '.join(sorted(unknown))}.")
     config = DbBranchConfig(
-        entry.get("repository", ""), entry.get("server", ""), entry.get("site", ""), entry.get("publish_details", False), entry.get("former_names", [])
+        entry.get("repository", ""), entry.get("server", ""), entry.get("site", ""), entry.get("publish_details", False), entry.get("former_names", []),
+        entry.get("settings_versions", 3),
     )
     if not isinstance(config.repository, str) or not re.fullmatch(r"[A-Za-z0-9][\w.-]*/[\w.-]+", config.repository):
         raise ToolError(f"repository of [db_branch] in {path} must look like owner/name.")
@@ -626,6 +634,8 @@ def load_db_branch_config() -> DbBranchConfig:
     if not isinstance(config.site, str) or not re.fullmatch(r"(https://[\w.-]+(/[\w.-]+)*/?)?", config.site):
         raise ToolError(f"site of [db_branch] in {path} must look like https://owner.github.io/name.")
     config.site = config.site.rstrip("/")
+    if type(config.settings_versions) is not int or not 1 <= config.settings_versions <= MOST_SETTINGS_VERSIONS:
+        raise ToolError(f"settings_versions of [db_branch] in {path} must be a number from 1 to {MOST_SETTINGS_VERSIONS}.")
     if type(config.publish_details) is not bool:
         raise ToolError(f"publish_details of [db_branch] in {path} must be true or false.")
     return config
@@ -868,7 +878,9 @@ def _parse_ci(where: str, name: str, entry: object, common: dict, folders: dict[
     environment = _parse_environment(where, entry.get("environment", {}), folders)
     if not environment.tools:  # a CI_ID that names its own tools uses them
         environment.docker = _project_docker(directory, folders)
-    if not environment.docker:
+    if environment.docker:
+        environment.installed = _project_tools(directory, folders)
+    else:
         environment.tools += _project_tools(directory, folders)
     return CiId(name, entry.get("description", ""), directory, steps, firmware, keep, environment)
 

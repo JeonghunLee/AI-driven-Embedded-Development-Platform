@@ -466,7 +466,7 @@ def test_next_run_can_start_as_soon_as_one_is_finished(tmp_path, monkeypatch):
     config = PipelineConfig("job", tmp_path, None, None, [], [], [step], [])
     actions = SimpleNamespace(
         reserve=lambda config: lambda: None, label=lambda config: "no board", folder=lambda config: "no-board", finished=lambda job: None,
-        progress=lambda config, text: None,
+        progress=lambda config, text: None, started=lambda config, run_id: None,
     )  # fmt: skip
     runs = runner.PipelineRuns(actions)
     results = runs.result_folder(config, tmp_path / "result")

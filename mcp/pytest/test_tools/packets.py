@@ -30,6 +30,8 @@ class WiFiReport:
 class Wireshark:
     """tshark needs no permission here, because it only reads a file and does not record."""
 
+    record_content = False  # packets have addresses
+
     def connect(self) -> None:
         self._folder = tempfile.TemporaryDirectory(prefix="wireshark-")
 

@@ -140,6 +140,7 @@ Shows what the kernel and its drivers have reported.
 | Always shown | A lost USB device, a program that crashed, full memory, and a disk error, also if the kernel gives them a low level |
 | **In a pipeline** | Automatically after a failure: `diagnose.dmesg` for the server, `diagnose.dmesg-board` for the board. The report shows the errors and warnings, and the files `run-001-log-dmesg.log` and `run-001-log-dmesg-board.log` have every message of the run |
 | Left out with `warn` | What `usbipd` writes for each ended read, such as `vhci_hcd: unlink->seqnum`. In WSL there are thousands, and they hid the real warnings |
+| Always left out | Two messages that WSL repeats all the time: `CheckConnection`, and `dxgkio_...: Ioctl failed` of its graphics driver |
 
 !!! note "`qemu-system-arm: potentially unexpected fatal signal 6`"
     The firmware of a **virtual board** has locked up, and QEMU ends with an abort. The server is not broken. The unit tests of this project do it once on purpose; otherwise read `get_crash_dump` of the virtual board.

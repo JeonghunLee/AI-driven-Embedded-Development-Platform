@@ -258,7 +258,7 @@ flowchart LR
 A pipeline locks its **instruments** itself in all three cases: with the command, `delegate_work`, and `run_pipeline`.
 
 !!! tip "Keep the board after a failure"
-    A virtual board stops when its lock is released. To debug it afterwards, call `lock_device` before or during the delegated work: the agent then keeps the lock.
+    A virtual board stops when its lock is released. To debug it afterwards, call `lock_device` before or during the delegated work: the agent then keeps the lock. If its time ends earlier, or with `unlock_device`, the lock goes back to the work that still runs.
 
 #### Lock Rules
 
@@ -268,6 +268,8 @@ A pipeline locks its **instruments** itself in all three cases: with the command
 |---|---|
 | One holder | Other requests of `lock_device` fail at once and report who holds the device, why, and until when |
 | **Waiting line** | First come, first served. When the device becomes free, the first one in line gets it. Only a job that still waits for something else lets the next one go first. Only [commands](#commands-come-last) are always behind agents and issues |
+| **Everything at once** | `delegate_work`, `lnxdev-cli run`, and a GitHub issue tell the Main MCP before the start what they need: the board, its instruments, and the project. They get the board only when all of it is free, so nobody keeps a board while waiting for something else. See [Everything a Job Needs](queue-management.md#everything-a-job-needs) |
+| **Each job counts** | Two jobs of the same agent wait for each other like two agents, also when the hardware has two names, such as a board and its debug probe. Only a job on a board that the agent has locked itself can use it at once |
 | Repeated tests | Between two runs, others go first; then the test waits up to 10 minutes for its next turn |
 | Owner only | Only the connection that locked a device can unlock it |
 | Timeout | For `lock_device`: 30 minutes by default, 24 hours at most; call `lock_device` again to extend it |

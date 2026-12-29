@@ -6,6 +6,7 @@ import re
 import time
 
 from test_equipments.settings import board_with
+from test_record import LoggedPort
 
 from ...base import TestInterface
 
@@ -34,7 +35,7 @@ class HILBoardUART(TestInterface):
         except OSError as error:
             raise RuntimeError(f"The UART of {name} cannot be opened: {error}") from error
         port.reset_input_buffer()
-        self._port = port
+        self._port = LoggedPort(port)
 
     def disconnect(self) -> None:
         if self._port:

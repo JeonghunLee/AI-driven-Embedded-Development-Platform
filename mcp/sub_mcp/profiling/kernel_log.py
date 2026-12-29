@@ -14,7 +14,8 @@ CONSOLE_COMMAND = ["sh", "-c", "dmesg -r | grep -E '^<([0-4]|[89]|1[0-2])>' | ta
 IMPORTANT = re.compile(r"segfault|general protection|traps:|out of memory|oom-kill|i/o error|USB disconnect|vhci_hcd|link is down|hung task|watchdog", re.IGNORECASE)
 # USB through the network (usbipd) writes these for each read that a program has ended. They are not important, and there are thousands.
 ROUTINE = re.compile(r"vhci_hcd: (?:unlink->seqnum|urb->status -104\b|the urb \(seqnum \d+\) was already given back)")
-NOISE = re.compile(r"WSL \(\d+\) ERROR: CheckConnection")  # WSL looks for the internet again and again
+# WSL looks for the internet again and again, and its graphics driver writes a warning for each question that it does not know.
+NOISE = re.compile(r"WSL \(\d+\) ERROR: CheckConnection|misc dxg: dxgk: dxgkio_(?:escape|query_adapter_info): Ioctl failed: -(?:2|22)\b")
 
 
 @dataclass

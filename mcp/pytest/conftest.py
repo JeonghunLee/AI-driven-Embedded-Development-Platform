@@ -17,6 +17,7 @@ from fnmatch import fnmatchcase
 from pathlib import Path
 
 import pytest
+import test_record
 from mcp.server.mcpserver.exceptions import ToolError
 
 from pipeline_runner import direct_tests
@@ -30,6 +31,7 @@ MODES = ("mock", "hil")
 FIELDS = ("test_id", "category", "fixture_mode")
 RESULT = pytest.StashKey["CTResultRecorder"]()
 RESULTS = pytest.StashKey[list]()
+RECORD = pytest.StashKey[test_record.Record]()  # what the parts of this test have done
 REPORTED = pytest.StashKey[dict]()  # what is already in RESULTS of this test
 STARTED = pytest.StashKey[tuple]()  # date, and seconds of the clock
 SAVED = pytest.StashKey[str]()  # RUN_ID, if pytest was started by a person
@@ -50,8 +52,11 @@ class CTResultRecorder:
         waves = capture if isinstance(capture, Waves) else Waves(capture)
         entry = {"name": name, "status": "FAIL", "svg": waves.svg, "vcd": waves.vcd}
         self.sub_tests.append(entry)
-        yield
-        entry["status"] = "PASS"
+        try:
+            yield
+            entry["status"] = "PASS"
+        finally:
+            test_record.note(f"step: {entry['status']} {name}")
 
 
 def pytest_addoption(parser):
@@ -175,6 +180,14 @@ def ct_result(request) -> CTResultRecorder:
 
 
 @pytest.hookimpl(hookwrapper=True)
+def pytest_runtest_protocol(item, nextitem):
+    if item.get_closest_marker("ct"):
+        item.stash[RECORD] = test_record.begin()
+    yield
+    test_record.end()
+
+
+@pytest.hookimpl(hookwrapper=True)
 def pytest_runtest_makereport(item, call):
     report = (yield).get_result()
     marker = item.get_closest_marker("ct")
@@ -200,6 +213,8 @@ def pytest_runtest_makereport(item, call):
             "statistics": result.statistics,
             "sub_tests": result.sub_tests,
             "output": _output(report),
+            "about": _about(marker.kwargs, meta, _mode(item)),
+            "record": item.stash.get(RECORD, None),
         }
     )
     item.stash[REPORTED] = item.config.stash[RESULTS][-1]
@@ -214,17 +229,29 @@ def _output(report: pytest.TestReport) -> str:
     return "\n\n".join(parts)
 
 
-def _write_log(path: Path, result: dict, output: str) -> None:
+def _about(marker: dict, meta: dict, mode: str) -> list[str]:
+    """Return what is tested, and with what."""
+    board = os.environ.get("DEVICE", "") or ("chosen by its instrument" if mode == "hil" and meta.get("board") else "")
+    parts = [("Interfaces", meta["interfaces"]), ("Instruments", meta["equipments"]), ("Tools", meta.get("tools", []) + meta.get("profilers", [])), ("Fixture", [meta["fixture_id"]])]
+    lines = [("What it checks", marker.get("description", "")), ("Board", board), *((name, ", ".join(filter(None, values))) for name, values in parts)]
+    return [f"{name}: {value}" for name, value in lines if value]
+
+
+def _write_log(path: Path, result: dict, output: str, about: list[str], record: test_record.Record | None) -> None:
     """Write the log of one test. A step can have the name of its test: then the log of the step is already there, and stays."""
     first = f"{result['test_id']}, {result['mode']}: "
     with suppress(FileNotFoundError):
         if not path.read_text(encoding="utf-8", errors="replace").startswith(first):
             return
-    lines = [f"{first}{result['status']} after {result['seconds']:g} s, ended {result['ended'][:19].replace('T', ' ')}"]
+    lines = [f"{first}{result['status']} after {result['seconds']:g} s, ended {result['ended'][:19].replace('T', ' ')}", *about]
     if result["sub_tests"]:
         lines += ["", "--- Steps of the test ---", *(f"{entry['status']} {entry['name']}" for entry in result["sub_tests"])]
     if values := result["metrics"] | result["statistics"]:
         lines += ["", "--- Values ---", *(f"{name} = {value}" for name, value in values.items())]
+    if record and (actions := list(record.actions)):
+        lines += ["", "--- What happened, in seconds since the start of the test ---", *actions]
+    if record and (serial := record.serial_lines()):
+        lines += ["", "--- Serial log: TX was sent to the board, RX came from it ---", *serial]
     path.write_text("\n".join([*lines, *(["", output] if output else [])]) + "\n", encoding="utf-8")
 
 
@@ -240,7 +267,7 @@ def pytest_terminal_summary(terminalreporter, config):
 
 def _save(results: list[dict], run: str | Path) -> None:
     for result in results:
-        output = result.pop("output")
+        output, about, record = result.pop("output"), result.pop("about"), result.pop("record")
         path = Path(f"{run}-test-{result['test_id']}.json")
         for number, entry in enumerate(result["sub_tests"], 1):
             if svg := entry.pop("svg"):
@@ -250,7 +277,7 @@ def _save(results: list[dict], run: str | Path) -> None:
                 entry["waveform"] = f"{path.stem}-{number}.vcd"
                 path.with_name(entry["waveform"]).write_text(waves, encoding="ascii")
         path.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
-        _write_log(path.with_suffix(".log"), result, output)
+        _write_log(path.with_suffix(".log"), result, output, about, record)
 
 
 def pytest_sessionfinish(session):

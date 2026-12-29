@@ -58,6 +58,9 @@ class Claim:
     mcps: list[str] = field(default_factory=list)  # the Sub MCPs that a pipeline run uses
     equipments: list[str] = field(default_factory=list)  # instruments that are the same hardware as this board
     command: str = ""  # STOPS or ENDS; empty for an agent and an issue, which come first
+    job: str = ""  # which job of the client uses it; empty for an agent that has locked it itself
+    beside: str = ""  # the board of this job: it is locked by the one who has started the job
+    run_id: str = ""  # RUN_ID of the run that uses it, the name of its result folder
 
     def hardware(self) -> set[str]:
         return {self.resource, *self.equipments}
@@ -76,6 +79,7 @@ class Waiter:
     hardware: set[str] = field(default_factory=set)
     seen: float = 0
     command: bool = False
+    run_id: str = ""
 
 
 def process_start(pid: int) -> str | None:
@@ -155,16 +159,27 @@ class Registry:
         with self._mutex:
             self._forget_dead()
             claim = Claim(**entry | {"client": client, "pid": pid, "process_start": process_start(pid)})
-            if other := self._other_user(claim):
+            if other := self._other_user(claim) or self._other_job(claim) or self._missing(claim, place):
                 if other.command == STOPS and not claim.command:
-                    self._wanted[other.client] = claim.hardware(), f"{claim.agent}: {claim.purpose}"
+                    self._wanted[other.client] = claim.hardware() | set((place or {}).get("needs", ())), f"{claim.agent}: {claim.purpose}"
                 self._wait(client, entry, claim, place)
                 return {"ok": False, "holder": asdict(other)}
             extended = claim.resource in self._claims and self._claims[claim.resource].client == client
             if not extended and (first := self._first_in_line(claim, place)):
                 self._wait(client, entry, claim, place)
                 return {"ok": False, "holder": asdict(claim) | {"agent": first.agent, "purpose": first.purpose}, "in_line": True}
+            of_job = (other for other in self._claims.values() if other.client == client and (other.resource == claim.resource or claim.job and other.job == claim.job))
+            claim.run_id = claim.run_id or next((other.run_id for other in of_job if other.run_id), "")
             self._claims[claim.resource] = claim
+            self._save()
+        return {"ok": True}
+
+    def tag(self, client: str, resources: list[str], run_id: str) -> dict:
+        """Write down which run uses these resources. An empty RUN_ID: the run has ended, and the agent keeps the device."""
+        with self._mutex:
+            for claim in self._claims.values():
+                if claim.client == client and claim.resource in resources:
+                    claim.run_id = run_id
             self._save()
         return {"ok": True}
 
@@ -178,10 +193,10 @@ class Registry:
         if not place:
             return
         name = str(place["place"])
-        waiter = self._line.setdefault(name, Waiter(name, client, entry["agent"], entry["purpose"], float(place["since"])))
+        waiter = self._line.setdefault(name, Waiter(name, client, entry["agent"], entry["purpose"], float(place["since"]), run_id=str(place.get("run_id", ""))))
         if claim.resource not in waiter.resources:
             waiter.resources.append(claim.resource)
-        waiter.hardware |= claim.hardware()
+        waiter.hardware |= claim.hardware() | set(place.get("needs", ()))
         waiter.seen = time.monotonic()
         waiter.command = bool(claim.command)
 
@@ -215,6 +230,26 @@ class Registry:
         """Return the claim of another client on the same hardware, which can have another name."""
         others = (other for other in self._claims.values() if other.client != claim.client)
         return next((other for other in others if other.hardware() & claim.hardware()), None)
+
+    def _other_job(self, claim: Claim) -> Claim | None:
+        """Return the claim of another job of the same client on the same hardware. An agent has one connection for all its jobs.
+
+        What an agent has locked itself, its own jobs can use. The same name is an extension, or the agent takes over for a while.
+        """
+        if claim.resource in self._claims:
+            return None
+        return next((other for other in self._claims.values() if other.hardware() & claim.hardware() and self._is_other_job(other, claim)), None)
+
+    @staticmethod
+    def _is_other_job(other: Claim, claim: Claim) -> bool:
+        same = other.job == claim.job or other.resource == claim.beside or other.beside == claim.resource
+        return other.client == claim.client and bool(other.job) and not same
+
+    def _missing(self, claim: Claim, place: dict | None) -> Claim | None:
+        """Return who uses something else that this job needs. It gets everything at once, and never keeps a board while it waits."""
+        needs = set(place.get("needs", ())) if place else set()
+        others = (other for other in self._claims.values() if other.hardware() & needs and other.resource != claim.resource)
+        return next((other for other in others if other.client != claim.client or self._is_other_job(other, claim)), None)
 
     def wanted(self, client: str) -> dict:
         """Tell a command whether an agent or an issue needs what it uses."""
@@ -250,7 +285,7 @@ class Registry:
     def status(self) -> dict:
         with self._mutex:
             self._forget_dead()
-            line = [{key: getattr(waiter, key) for key in ("agent", "purpose", "since", "resources", "command")} for waiter in self._waiting()]
+            line = [{key: getattr(waiter, key) for key in ("agent", "purpose", "since", "resources", "command", "run_id")} for waiter in self._waiting()]
             return {"ok": True, "claims": [asdict(claim) for claim in self._claims.values()], "waiting": line, "pids": [os.getpid(), *self._pids.values()]}
 
 
@@ -478,13 +513,29 @@ class SubMcps:
             sub_mcp.process.close()
 
 
+NEW_FIELDS = {"job", "beside", "run_id"}  # since 0.24.3
+
+
+def for_client(answer: dict, knows: set[str] | None) -> dict:
+    """Leave out what an agent does not know that has connected before an update. It would fail with it."""
+    unknown = NEW_FIELDS - knows if knows is not None else NEW_FIELDS
+
+    def known(entry: dict) -> dict:
+        return {key: value for key, value in entry.items() if key not in unknown}
+
+    if not unknown:
+        return answer
+    lists = {key: [known(entry) for entry in answer[key]] for key in ("claims", "waiting") if isinstance(answer.get(key), list)}
+    return answer | lists | ({"holder": known(answer["holder"])} if "holder" in answer else {})
+
+
 class _Handler(socketserver.StreamRequestHandler):
     def handle(self) -> None:
         registry: Registry = self.server.registry
         sub_mcps: SubMcps = self.server.sub_mcps
         credentials = self.request.getsockopt(socket.SOL_SOCKET, socket.SO_PEERCRED, struct.calcsize("3i"))
         pid, uid, _ = struct.unpack("3i", credentials)
-        client = ""
+        client, knows = "", None
         try:
             while line := self.rfile.readline(MESSAGE_LIMIT):
                 try:
@@ -492,17 +543,20 @@ class _Handler(socketserver.StreamRequestHandler):
                     action = message["action"]
                     if action == "hello":
                         answer = registry.hello(self, str(message["client"]), pid, message["claims"])
+                        knows = set(message["knows"]) if "knows" in message else None
                         client = str(message["client"]) if answer["ok"] else ""
                     elif action == "status":
-                        answer = registry.status()
+                        answer = for_client(registry.status(), knows)
                     elif action == "results":
                         answer = self.server.results.latest()
                     elif not client:
                         answer = {"ok": False, "error": "hello must come first"}
                     elif action == "claim":
-                        answer = registry.claim(client, pid, message["claim"], message.get("place"))
+                        answer = for_client(registry.claim(client, pid, message["claim"], message.get("place")), knows)
                     elif action == "wait":
                         answer = registry.wait(client, message["claim"], message["place"])
+                    elif action == "tag":
+                        answer = registry.tag(client, message["resources"], str(message["run_id"])[:200])
                     elif action == "leave":
                         answer = registry.leave(client, message["place"])
                     elif action == "wanted":
@@ -630,6 +684,8 @@ def _print_status() -> int:
     print("The Main MCP is running." + ("" if claims else " Nothing is in use."))
     for claim in claims:
         text = f"{claim.resource}: {claim.agent}, {claim.purpose}, since {claim.since}"
+        if claim.run_id:
+            text += f", RUN_ID {claim.run_id}"
         if claim.progress:
             text += f", {claim.progress}"
         print(f"{text}, {run_time(claim).describe()}")

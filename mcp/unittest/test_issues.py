@@ -7,6 +7,7 @@ import os
 import subprocess
 import sys
 import tarfile
+import threading
 import time
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -521,3 +522,32 @@ equipments = ["sniffer"]
     other = PipelineConfig("a", tmp_path, None, None, [], [], [], [], uses=["ft2232", "psu-9"])
     assert describe_pipeline(other).startswith("a: cannot run here, because psu-9 is not in the settings")  # listing it is no error
     assert label([], FIXTURE_MODE="mock") == "MOCK"
+
+
+def test_the_next_issue_runs_while_an_answer_waits_for_its_page(run, monkeypatch, tmp_path):
+    run([])  # writes the settings
+    monkeypatch.setenv("LNXDEV_MCP_CONFIG", str(tmp_path / "devices.toml"))
+    second_has_run, order = threading.Event(), []
+
+    def publish(pipeline, job, reports, number):
+        order.append(f"run {number}")
+        if number == 8:
+            second_has_run.set()
+
+        def wait():
+            assert number == 8 or second_has_run.wait(20), "issue 8 did not run while issue 7 waited"
+            order.append(f"page {number}")
+            return issues.Links()
+
+        return wait
+
+    good = issues.load_pipelines()[0]["good"]
+    monkeypatch.setattr(issues, "select_pipeline", lambda *_: good)
+    monkeypatch.setattr(issues, "publish_result", publish)
+    monkeypatch.setattr(issues, "deliver_open", lambda _: None)
+    monkeypatch.setattr(issues, "open_issues", lambda _: [(7, set(), None), (8, set(), None)])
+    monkeypatch.setattr(issues.github, "call", lambda tool, repository, **values: {"id": "5", "labels": []})
+    monkeypatch.setattr(sys, "argv", ["lnxdev-mcp-issues"])
+    assert issues.main() == 0
+    assert order[:2] == ["run 7", "run 8"] and sorted(order[2:]) == ["page 7", "page 8"]
+    assert not [claim for claim in issues.main_client().status() if claim.resource.startswith("issue/")]

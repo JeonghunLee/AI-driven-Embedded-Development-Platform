@@ -26,8 +26,8 @@ fail() {
 [[ "$(uname -s)" == Linux ]] || fail "run this script on the Linux development server."
 [[ "$workspace" == /* ]] || fail "the workspace must be an absolute path."
 [[ "$workspace" != *[[:space:]\"\\%]* ]] || fail "the path of the workspace must not contain spaces, quotes, \\, or %."
-python3 -c 'import sys, ensurepip; sys.exit(sys.version_info < (3, 11))' 2>/dev/null \
-    || fail "Python 3.11 or later with venv is required. On Ubuntu: sudo apt install python3 python3-venv"
+python3 -c 'import sys, ensurepip; sys.exit(sys.version_info < (3, 12))' 2>/dev/null \
+    || fail "Python 3.12 or later with venv is required. On Ubuntu: sudo apt install python3 python3-venv"
 
 echo "1. Folders in $workspace"
 mkdir -p "$workspace"/mcp/{configs,pipeline_runner,tools,pytest,main_mcp,sub_mcp/{build,profiling,boards,equipment}} \
@@ -165,6 +165,15 @@ for file in "$root"/target_tools/*.toml; do
     target="$workspace/target_tools/${file##*/}"
     [[ -e "$target" || ! -d "$workspace/target_projects/$(basename "$file" .toml)" ]] || cp "$file" "$target"
 done
+for file in "$workspace"/target_dockers/Dockerfile.*; do  # until 0.24.2 the name had no version
+    [[ "$file" =~ /Dockerfile\.([A-Za-z0-9_-]+)$ ]] || continue
+    name="${BASH_REMATCH[1]}"
+    version="$(sed -nE 's/^# *image: *[^ ]+:([0-9.]+) *$/\1/p' "$file" | head -1)"
+    [[ -n "$version" ]] || { echo "   $file needs a version, such as Dockerfile.target.$name.1.0, and is not used."; continue; }
+    [[ "$name" == host ]] && name=host.tools || name="target.$name"
+    mv -n "$file" "$workspace/target_dockers/Dockerfile.$name.$version"
+done
+cp "$root/target_dockers/versions.txt" "$workspace/target_dockers/"
 for file in "$root"/target_dockers/Dockerfile.*; do  # yours is never replaced
     target="$workspace/target_dockers/${file##*/}"
     [[ -e "$target" ]] || cp "$file" "$target"

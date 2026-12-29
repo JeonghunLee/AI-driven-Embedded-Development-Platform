@@ -17,6 +17,7 @@ DURING = """<6>[   10.000000] usb 1-1: new high-speed USB device
 <4>[   12.000000] ftdi_sio ttyUSB0: lost packets
 <11>[   13.000000] app: user-level error
 <3>[   14.000000] WSL (243) ERROR: CheckConnection: getaddrinfo() failed: -5
+<4>[   15.000000] misc dxg: dxgk: dxgkio_escape: Ioctl failed: -22
 """
 
 

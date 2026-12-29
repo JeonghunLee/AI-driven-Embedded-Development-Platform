@@ -130,11 +130,13 @@ Every `CT_ID` and `DV_ID` has two files of its own in each repetition, also when
 
 | File | Content |
 |---|---|
-| **`run-001-test-CT-JTAG-002.log`** | For people: the result, each step of the test, the measured values, what the test has printed, and why it has failed or was skipped |
+| **`run-001-test-CT-JTAG-002.log`** | For people: the result, what was tested and with what, each step, the measured values, **what happened**, the **serial log**, what the test has printed, and why it has failed or was skipped |
 | **`run-001-test-CT-JTAG-002.json`** | For programs: the same result with `status`, `mode`, `seconds`, `metrics`, `statistics`, and `sub_tests` |
 
 ```text
 CT-JTAG-002, hil: PASS after 0.539 s, ended 2026-12-28 07:47:17
+What it checks: Stop the processor of the target board and let it continue, 5 times
+Interfaces: USB-JTAG
 
 --- Steps of the test ---
 PASS Stop 1
@@ -144,7 +146,43 @@ PASS Continue 1
 --- Values ---
 stops = 5
 slowest_stop_ms = 114.7
+
+--- What happened, in seconds since the start of the test ---
+    0.412 s  OpenOCD > halt  < done
+    0.411 s  HILProcessor.halt()  (103.1 ms)
+    0.530 s  step: PASS Stop 1
+...
+
+--- Serial log: TX was sent to the board, RX came from it ---
+    0.871 s  RX  tick 42
+...
 ```
+
+| Part | What it shows |
+|---|---|
+| **What happened** | Each call of an interface, instrument, or tool with its answer and its time, the commands to OpenOCD, and the programs that were started. A long list keeps its first and its last 300 lines |
+| **Serial log** | Everything that went through the serial port: text as text, other bytes as hexadecimal numbers. A test through JTAG listens to the UART meanwhile. If the board has printed nothing, the log says so |
+
+!!! abstract "JSON is the summary, the log has the details"
+    | Question | Where |
+    |---|---|
+    | **Passed or failed, how long, which values?** | `.json`, and `report.json` for all repetitions |
+    | **Why, and in which order?** | `.log`: each action with its time, and what the board has printed |
+
+    The server deletes no results by itself, so a run can still be analyzed later: `get_job_log` finds it by its `RUN_ID`.
+
+??? tip "Something takes long: where is the time?"
+    | Step | Look at |
+    |---|---|
+    | **1. Which step?** | `seconds` of each step in `run-001-report.json`, and `sec_pause_in_run`, a pause that is wanted |
+    | **2. Which test?** | The first line of `run-001-test-<CT_ID>.log`: `PASS after 0.539 s` |
+    | **3. Which action?** | **What happened** in this log: the time of each call is behind it, such as `HILProcessor.halt()  (103.1 ms)` |
+    | 4. Was it only waiting? | `lnxdev-cli status`, while it runs: the waiting line names the `RUN_ID` that is in the way |
+
+    A first ESP-IDF build compiles about 1000 files and takes more than a minute. The next one compiles only what has changed.
+
+??? note "What is not in it"
+    What the Wi-Fi sniffer and Wireshark have received, because it has addresses of other devices: only how much it was. Serial numbers of instruments are hidden. When a program of its own uses the port, such as the C program of `CT-TOOL-003`, the bytes are not seen.
 
 A [published result](../tests/index.md) links both next to the `CT_ID`: in the table **CT**, in **CT Details**, and in the list of the [CT Results](../tests/ct-results.md). Tests of other programs, which come from a JUnit file, have only the files of their step.
 
@@ -164,7 +202,7 @@ The folder of a job has **only files**. Each name is `<repetition>-<kind>-<name>
 | `debug-` | GDB, and the reason of a crash | `run-001-debug-crash.log` |
 | `profiling-` | Output of a profiler | `run-001-profiling-speed.log` |
 | `source-` | [Which source was built](../code-modification/patch-management.md#source-in-a-build): commit, patches, and changes that are not committed. Never published | `run-001-source-CI-HELLO-001.json`, `run-001-source-CI-HELLO-001.diff` |
-| `log-` | UART, kernel, and the script itself | `run-001-log-uart.log`, `run-001-log-dmesg.log`, `run-001-log-proc-sys.log`, `run-001-log-script.log` |
+| `log-` | UART, kernel, and the script itself. **`log-uart.log` has the whole run**: also what the tests have read while they had the serial port, each below the name of its test | `run-001-log-uart.log`, `run-001-log-dmesg.log`, `run-001-log-proc-sys.log`, `run-001-log-script.log` |
 
 ```bash
 ls ~/workspace/result/<BOARD_ID>/<RUN_ID>/run-*-test-CT-UART-001.json      # one test in all repetitions

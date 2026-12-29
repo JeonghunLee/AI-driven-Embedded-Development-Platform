@@ -10,7 +10,7 @@ The tests need programs on the server: debuggers, simulators, KiCad, drivers. **
 
 ```mermaid
 flowchart LR
-    CHECK["CHECKLIST <br/> what is missing?"] --> AUTO["1. Automatic <br/> Ubuntu, KiCad, <br/> ESP-IDF, PCB tools"]
+    CHECK["CHECKLIST <br/> what is missing?"] --> AUTO["1. Automatic <br/> Ubuntu, KiCad, <br/> ESP32 and PCB tools"]
     CHECK --> HAND["2. Download by hand <br/> Digilent"]
     CHECK --> OWN["3. A way of its own <br/> Ollama"]
     CHECK --> PERM["4. Permission <br/> UART, tcpdump, perf"]
@@ -68,7 +68,7 @@ Use the **Remote Tasks** in this order. The command in the last column does the 
 |---|---|---|---|
 | **1** | **`Remote Setup-1: Checklist`** | Shows what is there and what is missing: programs, permissions, and [the devices in the settings](#settings-and-devices). It changes nothing | `lnxdev-cli config --check` |
 | **2** | Your browser | [Download](#download-by-hand) the files that the checklist names, with their links; only with a Digilent device | - |
-| **3** | **`Remote Setup-2: Install Missing Tools`** | **Asks what to install**, and installs it: packages, downloaded files, ESP-IDF, PCB tools, Pandoc, and [permissions](#permissions). Packages, files, and permissions need your password | `lnxdev-cli config --check --install` |
+| **3** | **`Remote Setup-2: Install Missing Tools`** | **Asks what to install**, and installs it: packages, downloaded files, ESP32 tools, PCB tools, Pandoc, and [permissions](#permissions). Packages, files, and permissions need your password | `lnxdev-cli config --check --install` |
 | **4** | `Remote Setup-1: Checklist` again | Shows what is left, such as [a way of its own](#a-way-of-its-own) | `lnxdev-cli config --check` |
 
 !!! example "Screen: the checklist of a server"
@@ -154,7 +154,7 @@ Boards in the settings
 | `Connected` | It is in the settings, and Linux sees it | Nothing |
 | `No hardware needed` | A virtual board | Nothing |
 | `Found` | The folder of a [cross compiler](toolchains.md) that `target_tools/<PROJECT>.toml` names is there | Nothing |
-| `Not installed` | The project `esp32` is there, but not ESP-IDF, or another compiler that belongs into `target_tools` | Nothing, if you do not build this project. Otherwise install it, such as with `lnxdev-cli install esp-idf` |
+| `Not installed` | The project `esp32` is there, but not its tools, or another compiler that belongs into `target_tools` | Nothing, if you do not build this project. Otherwise install it, such as with `lnxdev-cli install esp-idf` |
 | **`Not connected`** | It is in the settings, but Linux does not see it | Check cable and power. In WSL, attach it again with `usbipd` |
 | **`Not in the settings`** | It is connected, but nobody has described it | `lnxdev-cli config --write` |
 | **`Wrong`** | A pipeline or an ID has a mistake, or the folder of a cross compiler does not exist | Correct the file that is named in the line |
@@ -269,7 +269,7 @@ What shall be installed?
    1  Packages: gtkwave fio (asks for your password)
    2  fasthenry, fastcap, pcb-python: lnxdev-cli install copper (230 MB)
    3  Linux for ARM64: lnxdev-cli install linux-board (15 MB)  (only if you want it)
-   4  idf.py: lnxdev-cli install esp-idf (6 GB, about 4 minutes)  (only if you want it)
+   4  ESP32 tools: lnxdev-cli install esp-idf (0.3 GB with Docker, else 6 GB)  (only if you want it)
    5  wifisniffer: lnxdev-cli install wifi-sniffer (20 MB, only the source)  (only if you want it)
 
 Numbers such as "1 3", Enter for 1 to 2, 0 for nothing:
@@ -280,7 +280,7 @@ Numbers such as "1 3", Enter for 1 to 2, 0 for nothing:
 | Only if you want it | It becomes `MISSING`, and Enter installs it too |
 |---|---|
 | Linux for ARM64 | When a virtual board with Linux is in your settings, such as `BD-Sim-Linux` |
-| ESP-IDF | When an ESP32 is in your [settings](workspace-structure.md#automate-a-board), also a virtual one |
+| ESP32 tools | When an ESP32 is in your [settings](workspace-structure.md#automate-a-board), also a virtual one |
 | Wi-Fi sniffer, GNU Radio, openEMS, Xyce | Never: choose its number |
 
 `nsys` and `ncu` are only for an NVIDIA GPU. The checklist looks for the GPU: without one that Linux can see, they are `not possible`. With one, they are `MISSING` until you install them from the page of NVIDIA, see [NVIDIA GPU Profilers](test-framework/profilers.md#nvidia-gpu-profilers).
@@ -295,7 +295,7 @@ The Wi-Fi sniffer brings only the source of its firmware, [wifisniffer](https://
 | **Local LLM** | `ollama` | Easy work of the agents | See the page Local LLM of the documentation |
 | **Toolchains** | `docker` | Build a project in a container | `lnxdev-cli install docker` |
 | **Target Boards - Virtual Board** | `Linux for ARM64` | Virtual board with Linux, for PL-Sim-Linux | `lnxdev-cli install linux-board` |
-| **Target Boards - ESP32** | `idf.py` | Build, flash, and debug an ESP32, also the virtual one | `lnxdev-cli install esp-idf` |
+| **Target Boards - ESP32** | `ESP32 tools` | Flash and debug an ESP32, also the virtual one; without Docker, also build | `lnxdev-cli install esp-idf` |
 | **Hardware Verification - PCB** | `KiCad libraries` | Symbols and footprints, to draw your own circuits | `lnxdev-cli install libraries` |
 |  | `fasthenry` | Resistance and inductance of a track | `lnxdev-cli install copper` |
 |  | `fastcap` | Capacitance between tracks | `lnxdev-cli install copper` |
@@ -316,7 +316,7 @@ The Wi-Fi sniffer brings only the source of its firmware, [wifisniffer](https://
 !!! danger "Not in WSL"
     `usbmon` needs a computer with only Linux. In WSL, `sudo modprobe usbmon` fails.
 
-See [ESP32](tools/esp32.md) and [Local LLM](tools/local-llm.md). ESP-IDF also contains its own OpenOCD and the virtual ESP32.
+See [ESP32](tools/esp32.md) and [Local LLM](tools/local-llm.md). The ESP32 tools have an OpenOCD of their own, and the virtual ESP32.
 
 ### Permissions
 

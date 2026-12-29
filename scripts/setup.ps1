@@ -7,12 +7,12 @@ Set-Location -LiteralPath $root
 
 # In a terminal with an active .venv, "python" is the one inside .venv, which cannot delete itself.
 if (-not (Get-Command py -ErrorAction SilentlyContinue)) {
-    Write-Host "Error: the Python launcher 'py' is not installed. Install Python 3.11 or later from python.org."
+    Write-Host "Error: the Python launcher 'py' is not installed. Install Python 3.12 or later from python.org."
     exit 1
 }
-py -3 -c "import sys; sys.exit(sys.version_info < (3, 11))"
+py -3 -c "import sys; sys.exit(sys.version_info < (3, 12))"
 if ($LASTEXITCODE -ne 0) {
-    Write-Host "Error: Python 3.11 or later is required."
+    Write-Host "Error: Python 3.12 or later is required."
     exit 1
 }
 

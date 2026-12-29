@@ -11,7 +11,7 @@ See `README.md` for the architecture and the MCP tool list.
 - The MCP server is in `mcp/main_mcp/` and `mcp/sub_mcp/`, the pipelines and the source that runs them are in `mcp/pipeline_runner/`, and its own tests are in `mcp/unittest/`. Tests of boards are in `mcp/pytest/`, and `--fixture-mode hil` needs the approval of the user. The implemented tools are listed in `docs/tools/overview.md`.
 - The server uses the STDIO transport. Never write to stdout in server code, because it carries protocol messages.
 - Assume Ubuntu / Linux for development, execution, and testing, even if the current host is Windows. Write commands, scripts, and paths for Linux (bash), and verify them on Linux.
-- The project uses Python 3.11 or later. It needs no build: `scripts/setup.sh` installs it for development, and `scripts/install_server.py` on a server.
+- The project uses Python 3.12 or later. It needs no build: `scripts/setup.sh` installs it for development, and `scripts/install_server.py` on a server.
 
 ## Python Environment
 
@@ -174,13 +174,14 @@ The projects for the target boards are in `target_projects/`, one folder for eac
 │   ├── <PROJECT>/             # your projects: one folder for each, each a Git repository of its own
 │   └── patch/                 # the patches of all projects; PATCHES.md: one list
 │       └── <PROJECT>/         # <PATCH_ID>.md: bug, tests, and analysis; <PATCH_ID>.diff: the change
-├── target_tools/              # cross compilers for the target boards
+├── target_tools/              # what target boards need on the server itself, and cross compilers for a server without Docker
 │   ├── SKILL.md               # skill for AI agents
 │   ├── <PROJECT>.toml         # the paths of those that this project uses, here or outside, such as in /opt
-│   └── esp-idf/               # one folder for each that is installed here
+│   └── esp-idf-tools/         # one folder for each, here OpenOCD, GDB, QEMU, and esptool; without Docker also esp-idf/
 ├── target_dockers/            # Dockerfiles: a project that is named in one is built in its container
 │   ├── SKILL.md               # skill for AI agents
-│   └── Dockerfile.<name>      # one for several projects: esp32, arm, and host; its first lines name the image and the projects
+│   ├── Dockerfile.target.<name>.<version>   # tools for target boards: target.esp32 and target.arm; its first lines name the image and the projects
+│   └── Dockerfile.host.<name>.<version>     # tools for the server itself: C and C++, FPGA, PCB
 ├── target_reference/          # designs of other companies to compare with, and to start an own board from; read only
 │   ├── SKILL.md               # skill for AI agents
 │   ├── AM62A7/                # SK-AM62A-LP of TI; SOURCE.txt has its address

@@ -4,6 +4,8 @@ from collections.abc import Iterator
 from contextlib import ExitStack, contextmanager
 from typing import Protocol
 
+from test_record import watched
+
 
 class Part(Protocol):
     def connect(self) -> None: ...
@@ -13,8 +15,8 @@ class Part(Protocol):
 
 @contextmanager
 def connected(*parts: Part) -> Iterator[None]:
-    """Release every connected part, also when a later part fails to connect."""
-    with ExitStack() as stack:
+    """Release every connected part, also when a later part fails to connect. What the parts do is in the log of the test."""
+    with watched(*parts), ExitStack() as stack:
         for part in parts:
             part.connect()
             stack.callback(part.disconnect)
