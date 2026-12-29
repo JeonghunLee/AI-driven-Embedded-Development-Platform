@@ -1,0 +1,95 @@
+CT-JTAG-003, hil: PASS after 1.82 s, ended 2026-12-29 16:40:54
+What it checks: Restart the target board and stop it at its first instruction, 5 times
+Board: chosen by its instrument
+Interfaces: USB-JTAG
+
+--- Steps of the test ---
+PASS Every start is at the first instruction
+PASS The board runs again
+
+--- Values ---
+resets = 5
+wrong_start = 0
+
+--- What happened, in seconds since the start of the test ---
+    0.000 s  Listener.connect() (13.2 ms)
+    0.014 s  HILProcessor.connect() (25.8 ms)
+    0.019 s  program: openocd-esp32 --search ~/workspace/mcp/configs --command telnet_port disabled --command gdb_port disabled --command tcl_port pipe --command log_output {/tmp/openocd-u3kzwfgu/log} --file ~/workspace/mcp/configs/BD-ESP32.cfg
+    0.040 s  HILProcessor.reset_and_halt() (364.1 ms)
+    0.404 s  OpenOCD > reset halt < JTAG tap: esp32.tap0 tap/device found: 0x120034e5 (mfg: 0x272 (Tensilica), part: 0x2003, ver: 0x1) JTAG tap: esp32.tap1 tap/device found: 0x120034e5 (mfg: 0x272 (Tensilica), part: 0x2003, ver: 0x1) [esp32.cpu0] requesting target halt and executing a soft reset [es
+    0.404 s  HILProcessor.program_counter() -> 1073742848 (0.2 ms)
+    0.404 s  OpenOCD > reg pc < pc (/32): 0x40000400
+    0.404 s  HILProcessor.resume() (8.5 ms)
+    0.413 s  OpenOCD > resume < done
+    0.413 s  HILProcessor.reset_and_halt() (339.9 ms)
+    0.752 s  OpenOCD > reset halt < JTAG tap: esp32.tap0 tap/device found: 0x120034e5 (mfg: 0x272 (Tensilica), part: 0x2003, ver: 0x1) JTAG tap: esp32.tap1 tap/device found: 0x120034e5 (mfg: 0x272 (Tensilica), part: 0x2003, ver: 0x1) [esp32.cpu0] requesting target halt and executing a soft reset [es
+    0.753 s  HILProcessor.program_counter() -> 1073742848 (0.2 ms)
+    0.753 s  OpenOCD > reg pc < pc (/32): 0x40000400
+    0.753 s  HILProcessor.resume() (9.6 ms)
+    0.762 s  OpenOCD > resume < done
+    0.762 s  HILProcessor.reset_and_halt() (337.3 ms)
+    1.100 s  OpenOCD > reset halt < JTAG tap: esp32.tap0 tap/device found: 0x120034e5 (mfg: 0x272 (Tensilica), part: 0x2003, ver: 0x1) JTAG tap: esp32.tap1 tap/device found: 0x120034e5 (mfg: 0x272 (Tensilica), part: 0x2003, ver: 0x1) [esp32.cpu0] requesting target halt and executing a soft reset [es
+    1.100 s  HILProcessor.program_counter() -> 1073742848 (0.3 ms)
+    1.100 s  OpenOCD > reg pc < pc (/32): 0x40000400
+    1.100 s  HILProcessor.resume() (9.4 ms)
+    1.109 s  OpenOCD > resume < done
+    1.109 s  HILProcessor.reset_and_halt() (343.4 ms)
+    1.453 s  OpenOCD > reset halt < JTAG tap: esp32.tap0 tap/device found: 0x120034e5 (mfg: 0x272 (Tensilica), part: 0x2003, ver: 0x1) JTAG tap: esp32.tap1 tap/device found: 0x120034e5 (mfg: 0x272 (Tensilica), part: 0x2003, ver: 0x1) [esp32.cpu0] requesting target halt and executing a soft reset [es
+    1.453 s  HILProcessor.program_counter() -> 1073742848 (0.3 ms)
+    1.453 s  OpenOCD > reg pc < pc (/32): 0x40000400
+    1.453 s  HILProcessor.resume() (9.5 ms)
+    1.463 s  OpenOCD > resume < done
+    1.463 s  HILProcessor.reset_and_halt() (335.6 ms)
+    1.798 s  OpenOCD > reset halt < JTAG tap: esp32.tap0 tap/device found: 0x120034e5 (mfg: 0x272 (Tensilica), part: 0x2003, ver: 0x1) JTAG tap: esp32.tap1 tap/device found: 0x120034e5 (mfg: 0x272 (Tensilica), part: 0x2003, ver: 0x1) [esp32.cpu0] requesting target halt and executing a soft reset [es
+    1.798 s  HILProcessor.program_counter() -> 1073742848 (0.2 ms)
+    1.798 s  OpenOCD > reg pc < pc (/32): 0x40000400
+    1.798 s  HILProcessor.resume() (8.7 ms)
+    1.807 s  OpenOCD > resume < done
+    1.807 s  step: PASS Every start is at the first instruction
+    1.807 s  HILProcessor.state() -> 'running' (52.7 ms)
+    1.860 s  OpenOCD > poll < [esp32.cpu0] Target halted, PC=0x4000921F, debug_reason=00000000 [esp32.cpu0] Reset cause (3) - (Software core reset) background polling: on TAP: esp32.tap0 (enabled)
+    1.860 s  OpenOCD > [target current] curstate < running
+    1.860 s  step: PASS The board runs again
+    1.860 s  HILProcessor.disconnect() (6.2 ms)
+    1.863 s  OpenOCD > poll < background polling: on TAP: esp32.tap0 (enabled)
+    1.863 s  OpenOCD > [target current] curstate < running
+    1.867 s  Listener.disconnect() (5.3 ms)
+
+--- Serial log: TX was sent to the board, RX came from it ---
+    0.419 s  RX  ets Jun  8 2016 00:22:57
+    0.419 s  RX
+    0.419 s  RX  rst:0x3 (SW_RESET),boot:0x13 (SPI_FAST_FLASH_BOOT)
+    0.429 s  RX  configsip: 0, SPIWP:0xee
+    0.429 s  RX  clk_drv:0x00,q_drv:0x00,d_drv:0x00,cs0_drv:0x00,hd_drv:0x00,wp_drv:0x00
+    0.429 s  RX  mode:DIO, clock div:2
+    0.439 s  RX  load:0x3ff
+    0.774 s  RX  ets Jun  8 2016 00:22:57
+    0.774 s  RX
+    0.774 s  RX  rst:0x3 (SW_RESET),boot:0x13 (SPI_FAST_FLASH_BOOT)
+    0.774 s  RX  configsip: 0, SPIWP:0xee
+    0.774 s  RX  clk_drv:0x00,q_drv:0x00,d_drv:0x00,cs0_drv:0x00,hd_drv:0x00,wp_drv:0x00
+    0.784 s  RX  mode:DIO, clock div:2
+    0.784 s  RX  load:0x3fff0040,l
+    1.119 s  RX  ets Jun  8 2016 00:22:57
+    1.119 s  RX
+    1.119 s  RX  rst:0x3 (SW_RESET),boot:0x13 (SPI_FAST_FLASH_BOOT)
+    1.119 s  RX  configsip: 0, SPIWP:0xee
+    1.129 s  RX  clk_drv:0x00,q_drv:0x00,d_drv:0x00,cs0_drv:0x00,hd_drv:0x00,wp_drv:0x00
+    1.129 s  RX  mode:DIO, clock div:2
+    1.129 s  RX  load:0x3fff0040,len:6100
+    1.473 s  RX  ets Jun  8 2016 00:22:57
+    1.473 s  RX
+    1.473 s  RX  rst:0x3 (SW_RESET),boot:0x13 (SPI_FAST_FLASH_BOOT)
+    1.473 s  RX  configsip: 0, SPIWP:0xee
+    1.473 s  RX  clk_drv:0x00,q_drv:0x00,d_drv:0x00,cs0_drv:0x00,hd_drv:0x00,wp_drv:0x00
+    1.484 s  RX  mode:DIO, clock div:2
+    1.484 s  RX  load:0x3fff00
+    1.808 s  RX  ets Jun  8 2016 00:22:57
+    1.818 s  RX
+    1.818 s  RX  rst:0x3 (SW_RESET),boot:0x13 (SPI_FAST_FLASH_BOOT)
+    1.818 s  RX  configsip: 0, SPIWP:0xee
+    1.818 s  RX  clk_drv:0x00,q_drv:0x00,d_drv:0x00,cs0_drv:0x00,hd_drv:0x00,wp_drv:0x00
+    1.869 s  RX  mode:DIO, clock div:2
+    1.869 s  RX  load:0x3fff0040,len:6100
+    1.869 s  RX  load:0x40078000,len:15764
+    1.869 s  RX  load
