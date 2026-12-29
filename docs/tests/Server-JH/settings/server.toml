@@ -13,7 +13,7 @@ mcp = "{workspace}/mcp"
 programs = "~/.local/bin"
 
 [local_llm]
-url = "http://127.0.0.1:11434"
+url = "http://127.0.0.1:11435"
 model = "qwen3.5:4b"
 context_tokens = 8192
 timeout_seconds = 300

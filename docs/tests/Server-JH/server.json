@@ -1,8 +1,8 @@
 {
   "server": "Server-JH",
   "former_names": "",
-  "version": "v0.22.0 + 13 commits (375be98e)",
-  "updated": "2026-12-29 11:12",
+  "version": "v0.22.0 + 31 commits (e1dc3c68)",
+  "updated": "2026-12-29 12:40",
   "system": [
     [
       "OS",
@@ -26,13 +26,25 @@
     ],
     [
       "Disk",
-      "1007 GiB, 917 GiB free"
+      "1007 GiB, 913 GiB free"
+    ],
+    [
+      "GPU",
+      "NVIDIA GeForce RTX 2060, 6 GB"
+    ],
+    [
+      "NVIDIA driver",
+      "621.47"
+    ],
+    [
+      "CUDA of the driver",
+      "13.5, the newest that it can run"
     ]
   ],
   "software": [
     [
       "Version of this software",
-      "v0.22.0 + 13 commits (375be98e)"
+      "v0.22.0 + 31 commits (e1dc3c68)"
     ],
     [
       "Tests from GitHub issues",
@@ -331,14 +343,14 @@
     [
       "Signals",
       "gtkwave",
-      "-",
+      "3.3.116",
       "Installed"
     ],
     [
       "Local LLM",
       "ollama",
-      "0.40.26",
-      "Installed"
+      "-",
+      "Does not work"
     ],
     [
       "Server",
@@ -363,6 +375,64 @@
       "WaveForms SDK",
       "-",
       "Installed"
+    ]
+  ],
+  "local_llm": [
+    [
+      "Ollama",
+      "Version 0.40.26, on this server"
+    ],
+    [
+      "Installed models",
+      "qwen2.5:3b, qwen3.5:4b"
+    ],
+    [
+      "Model",
+      "qwen3.5:4b"
+    ],
+    [
+      "Speed",
+      "57 tokens per second"
+    ],
+    [
+      "Time to load",
+      "10 s"
+    ],
+    [
+      "Context",
+      "8192 tokens"
+    ],
+    [
+      "Graphics card",
+      "NVIDIA GeForce RTX 2060, 6 GB"
+    ],
+    [
+      "NVIDIA driver",
+      "621.47"
+    ],
+    [
+      "CUDA of the driver",
+      "13.5, the newest that it can run"
+    ],
+    [
+      "CUDA in Ollama",
+      "12, 13: it brings its own, so no CUDA Toolkit is needed"
+    ],
+    [
+      "CUDA in use",
+      "12"
+    ],
+    [
+      "Compute capability",
+      "7.5, the generation of the graphics card"
+    ],
+    [
+      "Uses the GPU",
+      "YES, all of the model is in the graphics card"
+    ],
+    [
+      "Checked",
+      "2026-12-29 12:39"
     ]
   ],
   "interfaces": [
