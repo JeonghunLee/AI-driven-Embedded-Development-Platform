@@ -57,7 +57,7 @@ Claude Code and Codex are the AI Agents: they give commands and analyze. The loc
 | - | Hardware decisions |
 
 - Hand over work with `delegate_work` (pipeline, logs, commit, push), `collect_logs`, and `ask_local_llm`. They run in the background: do your own work in parallel.
-- All agents share one queue, `fifo` or `priority`. When it is short, use the local LLM. When a call says that it is busy, do the task yourself.
+- All agents share the queue of the local LLM, `fifo` or `priority`. When it is short, use the local LLM. When a call says that it is busy, do the task yourself. Who needs a channel in use, such as a board, waits in the queue of the Main MCP instead: `queue` in `get_mcp_status` tells why, and when it starts.
 - Set `commit` and `push` in `delegate_work` only when the user asked for it.
 - Every job is recorded with who asked, when, what, and each result with its time. Pass on the report from `get_local_llm_report` as it is, and add your analysis separately.
 - Name the input with `files`, and let it write files with `output_file` in `result/<BOARD_ID>/drafts`. Do not read long input or retype output yourself.

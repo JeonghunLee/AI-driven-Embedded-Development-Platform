@@ -20,6 +20,12 @@ target = "qemu-mps2-an385"
 """
 
 
+# lnxdev-cli run on a computer without the instruments of the test: otherwise it is refused before its start
+RUN_WITH_ALL_CHANNELS = [
+    sys.executable, "-c",
+    "import runpy; from main_mcp import job_errors; job_errors.errors_of = lambda *_: []; runpy.run_module('pipeline_runner.pipeline_cli', run_name='__main__', alter_sys=True)",
+]  # fmt: skip
+
 signal.signal(signal.SIGINT, signal.default_int_handler)  # also when a script has started the tests with &
 os.environ.setdefault("RUN_DIR", "")  # as in a pipeline: mcp/pytest must not save its results in the workspace of this computer
 

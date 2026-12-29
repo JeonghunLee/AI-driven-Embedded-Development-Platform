@@ -167,7 +167,7 @@ flowchart LR
 
 | Status | Meaning | Another job |
 |---|---|---|
-| `idle` | Nobody uses it | Starts at once |
+| `idle` | Nobody uses it | Starts at once, if its other channels are free too |
 | `used` | **A part of it** is in use | Still fits |
 | **`busy`** | **All of it** is in use. A board or an instrument belongs to one job, so it is `busy` at once | Waits |
 | `error` | A tool or a cable is missing, with the reason | [Is refused at once](main-mcp.md#errors-before-the-start) |
@@ -829,11 +829,20 @@ flowchart LR
     style With fill:#0c859911,stroke:#0c8599,stroke-dasharray:5 5
 ```
 
-| | |
+**Its five tasks:**
+
+| | Task | Tool or command |
+|---|---|---|
+| **1** | **Dockerfile: build and version** | `lnxdev-cli docker build`, `lnxdev-cli docker new` |
+| **2** | **What runs now, and the settings**: look and change | `get_docker_status`, `use_docker_image` |
+| **3** | **How many containers run, and what they use**: processors, memory, disk, and the time of the last builds | `get_docker_status`, `lnxdev-cli docker` |
+| **4** | **Exchange the image** of a project, also back to an older version | `use_docker_image`, `lnxdev-cli docker use` |
+| **5** | **Report to the Main MCP**, every second, with a new look every 5 seconds: does Docker run, and which `RUN_ID` builds in it | `get_mcp_status`, entry `Docker MCP` |
+
+| How a project is built | When |
 |---|---|
-| **Tools** | `get_docker_status`, `use_docker_image` |
-| **In a terminal** | `lnxdev-cli docker` |
-| **When Docker stops** | It says so, with two ways to go on: start Docker, or use the installed tools |
+| **1. Docker** | The default |
+| **2. Installed tools** | An option, when Docker does not run or you choose it. When Docker stops, the Main MCP gets the reason and both ways to go on, see [When Docker Stops](docker-mcp.md#when-docker-stops) |
 
 More in [Docker MCP](docker-mcp.md).
 

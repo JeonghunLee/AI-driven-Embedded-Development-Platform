@@ -160,7 +160,7 @@ PL-ESP32-Full cannot start. IF-TA-UART-ESP32, IF-TA-JTAG-ESP32 missing: /dev/tty
 | `get_system_info` | OS, CPU, memory, and disk of the server |
 
 !!! abstract "Status during a pipeline"
-    When a pipeline starts, **every Sub MCP that it uses becomes `used` or `busy`** and names the pipeline, the run, and the step, until the run ends. This includes the adapter that the board is connected through, because it is the same hardware. All others stay `idle`.
+    When a pipeline starts, **every Sub MCP that it uses becomes `used` or `busy`** and names the pipeline, the run, and the step, until the run ends. This includes the adapter that the board is connected through, because it is the same hardware. All others keep their status.
     A **test** does the same with `hil`: its board and instruments are `busy`. With `mock`, it uses no device: it is below `Mock tests`, with a simulated channel of its own.
 
 The first line is the **status** of the Sub MCP. Below it is who uses it, and for a board or an instrument one line for **each channel** with its **phase**: used, idle, missing, or new. The first line of all has the **number of all channels in each phase**; an agent gets it as the entry `Main MCP` of `get_mcp_status`:

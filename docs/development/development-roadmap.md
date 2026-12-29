@@ -75,7 +75,7 @@ Implemented, but not proven with real hardware or a real account yet:
 
 | What | When it would be needed |
 |---|---|
-| A queue for boards | When many jobs wait for the same board, see [Which MCP Has a Queue](../tools/queue-management.md#which-mcp-has-a-queue) |
+| A queue of its own for each board | The queue of the Main MCP is for all boards. More only when many jobs wait for the same board, see [Which MCP Has a Queue](../tools/queue-management.md#which-mcp-has-a-queue) |
 | JLCPCB | When you have an account for its API, see [Manufacturers](../hardware/pcb-layout-drc.md#manufacturers) |
 
 ## Not Planned

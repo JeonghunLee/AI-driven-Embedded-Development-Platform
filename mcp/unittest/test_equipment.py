@@ -15,6 +15,7 @@ from xml.etree import ElementTree
 
 import pytest
 
+from conftest import RUN_WITH_ALL_CHANNELS
 from main_mcp.config import ToolError, _parse_step, load_config
 from sub_mcp.equipment.capture_files import important_part
 from sub_mcp.equipment.digilent import describe
@@ -272,7 +273,7 @@ def test_steps_of_a_pipeline_measure(connect, bench, monkeypatch):
     (job / "rails.sh").write_text(SCRIPT)
 
     def run(*arguments):
-        command = [sys.executable, "-m", "pipeline_runner.pipeline_cli", "run", "rails", "--json", *arguments]
+        command = [*RUN_WITH_ALL_CHANNELS, "run", "rails", "--json", *arguments]
         return subprocess.run(command, capture_output=True, text=True, timeout=90, stdin=subprocess.DEVNULL)
 
     assert "Ask the user for approval" in run().stderr
@@ -308,7 +309,7 @@ def test_steps_send_on_spi_and_i2c(connect, bench, monkeypatch):
     (job / "bus.sh").write_text(BUS)
 
     def run():
-        command = [sys.executable, "-m", "pipeline_runner.pipeline_cli", "run", "bus", "--json", "--approved"]
+        command = [*RUN_WITH_ALL_CHANNELS, "run", "bus", "--json", "--approved"]
         result = subprocess.run(command, capture_output=True, text=True, timeout=60, stdin=subprocess.DEVNULL)
         assert result.stdout, result.stderr
         return {step["name"]: step for step in json.loads(result.stdout)["runs"][0]["steps"]}

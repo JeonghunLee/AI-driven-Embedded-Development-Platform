@@ -11,6 +11,7 @@ from pathlib import Path
 
 import pytest
 
+from conftest import RUN_WITH_ALL_CHANNELS
 from main_mcp.locks import main_client
 from pipeline_runner.step import parse
 from test_pipeline import FIRMWARE, needs_board
@@ -435,7 +436,7 @@ def test_recorder_without_permission_fails_clearly(pipeline, tmp_path, monkeypat
 def test_instruments_are_locked_only_with_real_hardware(pipeline, tmp_path):
     (tmp_path / "pytest.test_equipments.ftdi.toml").write_text('[equipment.ft2232]\nusb_id = "0403:6010"\n')
     script = 'step tests echo "$TEST_ID" "$FIXTURE_MODE"'
-    command = pipeline(script, '[uses_hil]\n"CT-FTDI-*" = ["ft2232"]\n')
+    command = [*RUN_WITH_ALL_CHANNELS, *pipeline(script, '[uses_hil]\n"CT-FTDI-*" = ["ft2232"]\n')[3:]]
 
     assert run([*command, "--fixture-mode", "mock"], 0)["board"] == "MOCK"
     assert run([*command, "--test-id", "CT-FTDI-*", "--fixture-mode", "hil", "--approved"], 0)["board"] == "HIL ft2232"

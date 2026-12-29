@@ -57,7 +57,7 @@ flowchart LR
 | **3** | **How many containers run** | All, those for builds, the one for the [host tools](../toolchains.md#host-tools-in-docker), and others by name; and how many are stopped |
 | | **Use and speed** | Disk, processors and memory of a build, and how long the last ones took |
 | **4** | **Exchange an image** | `use_docker_image("hello", "target.arm.1.0")`, also back to an older version |
-| **5** | **Report to the Main MCP** | Every 5 seconds, as `Docker MCP` in `get_mcp_status` |
+| **5** | **Report to the Main MCP** | It looks every 5 seconds and reports every second, as `Docker MCP` in `get_mcp_status` |
 
 A build gets its image by itself. You need none of this for the daily work.
 

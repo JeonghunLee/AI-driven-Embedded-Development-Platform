@@ -192,7 +192,7 @@ Used by         PL-ESP32-Full, run-003 of 10
 In use since    2026-01-15 10:00:00 (UTC+09:00)
 Time left       about 6 min, from earlier runs
 Channel in use  IF-TA-UART-ESP32-0403:6010-B, used by RUN_ID 20260115-100000-PL-ESP32-Full
-Place in queue  1
+Place in the queue  1
 Starts          in about 6 min, latency 16 min
 Waiting since   2026-01-15 10:02:10 (UTC+09:00)
 Last look       2026-01-15 10:12:08 (UTC+09:00)
