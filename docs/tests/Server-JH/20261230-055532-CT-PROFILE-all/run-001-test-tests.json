@@ -1,0 +1,270 @@
+{
+  "run_id": "20261230-055532-CT-PROFILE-all",
+  "server": "Server-JH",
+  "started": "2026-12-30T05:55:32+09:00",
+  "step": "test.tests",
+  "status": "passed",
+  "seconds": 16.1,
+  "values": {},
+  "tests": {
+    "CT-PROFILE-001": {
+      "mode": "mock",
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 0.001,
+      "values": {
+        "samples": [
+          100,
+          100,
+          100
+        ],
+        "busy_percent": [
+          25.0,
+          25.0,
+          25.0
+        ]
+      },
+      "description": "Measure through JTAG where the firmware spends its time: a quarter in the function busy",
+      "category": "timing",
+      "fixture_id": "FIXTURE-018",
+      "picture": "",
+      "sources": "",
+      "why": "",
+      "measured": "",
+      "terms": {},
+      "hw_ids": []
+    },
+    "CT-PROFILE-002": {
+      "mode": "mock",
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 0.019,
+      "values": {
+        "wrong_answers": [
+          0,
+          0,
+          0
+        ]
+      },
+      "description": "Find with perf the functions of the test that need the most CPU time",
+      "category": "timing",
+      "fixture_id": "FIXTURE-019",
+      "picture": "",
+      "sources": "",
+      "why": "",
+      "measured": "",
+      "terms": {},
+      "hw_ids": []
+    },
+    "CT-PROFILE-003": {
+      "mode": "mock",
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 0.001,
+      "values": {
+        "heap_bytes": [
+          5400.0,
+          5400.0,
+          5400.0
+        ],
+        "heap_with_mistake_bytes": [
+          1005400.0,
+          1005400.0,
+          1005400.0
+        ]
+      },
+      "description": "Measure with massif the memory of a C program that talks to the UART: one megabyte more is found",
+      "category": "functional",
+      "fixture_id": "FIXTURE-021",
+      "picture": "",
+      "sources": "",
+      "why": "",
+      "measured": "",
+      "terms": {},
+      "hw_ids": []
+    },
+    "CT-PROFILE-004": {
+      "mode": "mock",
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 0.001,
+      "values": {
+        "seconds": [
+          0.4,
+          0.4,
+          0.4
+        ],
+        "memory_kbytes": [
+          1800.0,
+          1800.0,
+          1800.0
+        ],
+        "waited": [
+          60.0,
+          60.0,
+          60.0
+        ]
+      },
+      "description": "Measure the time and the memory of a C program that talks to the UART",
+      "category": "timing",
+      "fixture_id": "FIXTURE-021",
+      "picture": "",
+      "sources": "",
+      "why": "",
+      "measured": "",
+      "terms": {},
+      "hw_ids": []
+    },
+    "CT-PROFILE-007": {
+      "mode": "mock",
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 2.013,
+      "values": {
+        "mbit_per_s": [
+          4455.667564513947,
+          4455.667564513947,
+          4455.667564513947
+        ],
+        "repeated_packets": [
+          0,
+          0,
+          0
+        ]
+      },
+      "description": "Measure with iperf3 how fast TCP is inside the server",
+      "category": "timing",
+      "fixture_id": "",
+      "picture": "Above, one bar for the speed in each part of the time, from 0; the green line is the average. Bars of the same height are good. A short bar means that the sender had to wait, for example because the processor was busy or packets were lost. Below, each point is the change to the bar before in percent: near 0 is steady.",
+      "sources": "",
+      "why": "",
+      "measured": "",
+      "terms": {},
+      "hw_ids": []
+    },
+    "CT-PROFILE-008": {
+      "mode": "mock",
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 2.023,
+      "values": {
+        "mbit_per_s": [
+          49.94747632627097,
+          49.94747632627097,
+          49.94747632627097
+        ],
+        "lost_percent": [
+          0,
+          0,
+          0
+        ],
+        "jitter_ms": [
+          0.01453115657876482,
+          0.01453115657876482,
+          0.01453115657876482
+        ]
+      },
+      "description": "Measure with iperf3 how many packets of UDP are lost at 50 Mbit/s inside the server",
+      "category": "communication",
+      "fixture_id": "",
+      "picture": "",
+      "sources": "",
+      "why": "",
+      "measured": "",
+      "terms": {},
+      "hw_ids": []
+    },
+    "CT-PROFILE-009": {
+      "mode": "mock",
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 2.379,
+      "values": {
+        "ready_after_s": [
+          8.116615,
+          8.116615,
+          8.116615
+        ],
+        "services": [
+          36,
+          36,
+          36
+        ]
+      },
+      "description": "Show with systemd-analyze which services were slow when the server started",
+      "category": "timing",
+      "fixture_id": "",
+      "picture": "One bar for each of the slowest services, from the moment it began until it was ready. A long bar is slow. Look first at a bar where others begin only after its end: they have waited for it.",
+      "sources": "",
+      "why": "",
+      "measured": "",
+      "terms": {},
+      "hw_ids": []
+    },
+    "CT-PROFILE-010": {
+      "mode": "mock",
+      "passed": 0,
+      "failed": 0,
+      "skipped": 1,
+      "seconds": 0.002,
+      "values": {},
+      "description": "Measure with cyclictest how late Linux wakes up a program that has to run every millisecond",
+      "category": "timing",
+      "fixture_id": "",
+      "picture": "How often each delay was seen. A narrow peak on the left is good. Single points far to the right are rare long delays: they decide whether a deadline can be missed.",
+      "sources": "",
+      "why": "",
+      "measured": "",
+      "terms": {},
+      "hw_ids": []
+    },
+    "CT-PROFILE-011": {
+      "mode": "mock",
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 4.653,
+      "values": {
+        "write_mb_per_s": [
+          1198.971458,
+          1198.971458,
+          1198.971458
+        ],
+        "read_operations_per_s": [
+          3913.043478,
+          3913.043478,
+          3913.043478
+        ],
+        "read_average_us": [
+          252.519078672,
+          252.519078672,
+          252.519078672
+        ],
+        "read_slowest_us": [
+          35787.262,
+          35787.262,
+          35787.262
+        ]
+      },
+      "description": "Measure with fio how fast the disk of the server writes a file, and reads small blocks at random places",
+      "category": "timing",
+      "fixture_id": "",
+      "picture": "",
+      "sources": "",
+      "why": "",
+      "measured": "",
+      "terms": {},
+      "hw_ids": []
+    }
+  },
+  "failure": "",
+  "issues": [],
+  "log": "run-001-test-tests.log"
+}

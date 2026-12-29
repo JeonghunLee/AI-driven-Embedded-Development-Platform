@@ -1,0 +1,22 @@
+CT-PROFILE-004, mock: PASS after 0.001 s, ended 2026-12-30 05:55:39
+What it checks: Measure the time and the memory of a C program that talks to the UART
+Board: NoBoard
+Interfaces: USB-UART
+Tools: memcheck, helgrind, gdb, ltrace, massif, time
+Fixture: FIXTURE-021
+
+--- Steps of the test ---
+PASS Every message comes back
+PASS 20 messages need less than 5 seconds
+
+--- Values ---
+seconds = 0.4
+memory_kbytes = 1800.0
+waited = 60.0
+
+--- What happened, in seconds since the start of the test ---
+    0.001 s  MockBoardClient.connect() (0.0 ms)
+    0.001 s  MockBoardClient.run('time') -> ToolRun(code=0, lines=['Elapsed (wall clock) time (h:mm:ss or m:ss): 0:00.40', 'Maximum resident set size (kbytes): 1800', 'Voluntary context switches: 60'], output='0 of 20 messages were wrong\n') (0.1 ms)
+    0.002 s  step: PASS Every message comes back
+    0.002 s  step: PASS 20 messages need less than 5 seconds
+    0.003 s  MockBoardClient.disconnect() (0.0 ms)

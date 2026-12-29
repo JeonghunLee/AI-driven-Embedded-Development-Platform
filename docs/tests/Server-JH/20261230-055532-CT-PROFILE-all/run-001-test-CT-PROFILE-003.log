@@ -1,0 +1,22 @@
+CT-PROFILE-003, mock: PASS after 0.001 s, ended 2026-12-30 05:55:39
+What it checks: Measure with massif the memory of a C program that talks to the UART: one megabyte more is found
+Board: NoBoard
+Interfaces: USB-UART
+Tools: memcheck, helgrind, gdb, ltrace, massif, time
+Fixture: FIXTURE-021
+
+--- Steps of the test ---
+PASS Every message comes back
+PASS The megabyte and its function are found
+
+--- Values ---
+heap_bytes = 5400.0
+heap_with_mistake_bytes = 1005400.0
+
+--- What happened, in seconds since the start of the test ---
+    0.001 s  MockBoardClient.connect() (0.0 ms)
+    0.002 s  MockBoardClient.run('massif') -> ToolRun(code=0, lines=['Highest use of the heap: 5400 bytes'], output='0 of 20 messages were wrong\n') (0.1 ms)
+    0.002 s  MockBoardClient.run('massif', 'heap') -> ToolRun(code=0, lines=['Highest use of the heap: 1005400 bytes', '1000000 bytes use_memory (board_client.c:78)'], output='0 of 20 messages were wrong\n') (0.1 ms)
+    0.002 s  step: PASS Every message comes back
+    0.002 s  step: PASS The megabyte and its function are found
+    0.003 s  MockBoardClient.disconnect() (0.0 ms)

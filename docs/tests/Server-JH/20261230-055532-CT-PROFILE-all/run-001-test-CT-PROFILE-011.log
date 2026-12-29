@@ -1,0 +1,20 @@
+CT-PROFILE-011, mock: PASS after 4.653 s, ended 2026-12-30 05:55:44
+What it checks: Measure with fio how fast the disk of the server writes a file, and reads small blocks at random places
+Board: NoBoard
+Tools: fio
+
+--- Steps of the test ---
+PASS Writes at least 10 MB/s
+PASS Reads at least 100 blocks per second
+
+--- Values ---
+write_mb_per_s = 1198.971458
+read_operations_per_s = 3913.043478
+read_average_us = 252.519078672
+read_slowest_us = 35787.262
+
+--- What happened, in seconds since the start of the test ---
+    0.003 s  program: fio --name=disk --filename=/var/tmp/fio-fbtxg5g3/data --size=32M --rw=write --bs=1M --direct=1 --runtime=2 --time_based --output-format=json
+    2.282 s  program: fio --name=disk --filename=/var/tmp/fio-gphq51vb/data --size=32M --rw=randread --bs=4k --direct=1 --runtime=2 --time_based --output-format=json
+    4.654 s  step: PASS Writes at least 10 MB/s
+    4.654 s  step: PASS Reads at least 100 blocks per second
