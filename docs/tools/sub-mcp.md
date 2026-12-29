@@ -288,22 +288,30 @@ See it with `lnxdev-cli status`, see [an example](main-mcp.md#tools). How the ch
 
 <br/>
 
-All Sub MCPs. Each name leads to its description below:
+**These are all: 11 Sub MCPs.** Each name leads to its description below. The Git MCP does not exist today:
 
 | Sub MCP | What it does | Its channels | Today |
 |---|---|---|---|
 | **[Build MCP](#build-mcp)** | CI: build, unit test, RTL simulation | The build folder of each firmware | Yes |
-| **[Target Board MCP](#target-board-mcp)** | CD and CT: deploy, flash, test, and logs, one for each board | `IF-TA-*`, `IF-MO-*`, and the flash of each board | Yes |
+| **[Target Board MCP](#target-board-mcp)** | CD and CT: deploy, flash, test, and logs, one for each board | `IF-TA-*`, `IF-MO-*` of a virtual board, and the flash of each board | Yes |
 | **[Debug MCP](#debug-mcp)** | GDB, registers, crash dump | Those of the board | Yes |
 | **[Profiling MCP](#profiling-mcp)** | CPU, memory, packets | None: up to 8 jobs | Yes |
-| **[Equipment MCP](#equipment-mcp)** | Measures, one for each instrument | `IF-EQ-*` | Yes |
+| **[Equipment MCP](#equipment-mcp)** | Measures, one for each instrument: today Digilent, Saleae, FTDI, Wi-Fi sniffer, power supply, and multimeter | `IF-EQ-*`, and `IF-MO-*` of a test with `mock` | Yes |
 | **[Patch MCP](#patch-mcp)** | Bugs, patches, and the changes in a build | None: only records | Yes |
 | **[Docker MCP](#docker-mcp)** | The images for the builds | None: one build at a time | Yes, always running |
 | **[Local LLM MCP](#local-llm-mcp)** | Hands easy work to the local LLM | None: a queue | Yes |
 | **[Monitor MCP](#monitor-mcp)** | Checks the others, and finds dead channels | Reports all of them | Yes, always running |
 | **[CLI MCP](#cli-mcp)** | Commands in a terminal, last in line | Those of its job | Yes |
-| **[GitHub MCP](#github-mcp)** | Issues, used by the agent directly | None | Yes |
+| **[GitHub MCP](#github-mcp)** | Reads and writes issues. The test of an issue is requested from the Main MCP | None | Yes |
 | [Git MCP](#git-mcp) | Commit and push, a helper | None | No: the command `git` does it |
+
+**Not a Sub MCP, but also in `lnxdev-cli status`,** because only one job, or a limited number, can use them:
+
+| Entry | What it is |
+|---|---|
+| **Pipeline Runner** | It runs the steps of a pipeline. Its run is shown at each Sub MCP that it uses, see [Pipeline Runner](pipeline-runner.md) |
+| **Project** | A folder in `target_projects`: only one agent changes it at a time |
+| **Mock tests** | How many tests with `mock` fit at the same time: one for each processor |
 
 ??? info "Which ones are processes of their own?"
     The **Build MCP**, the **Profiling MCP**, the **Local LLM MCP**, and the **Target Board MCPs** and **Equipment MCPs**, one for each reserved board or instrument, are processes of their own, which the Main MCP starts. Each one starts with its first job. The **Monitor MCP** and the **Docker MCP** always run. The process of a board also does its debug and firmware profiling jobs.
