@@ -99,14 +99,14 @@ Find the ID in the first column, and the tool that takes it beside it:
 | ID | Short for | MCP | Give it to | In the field | You find it with |
 |---|---|---|---|---|---|
 | **PIPELINE_ID** (`PL-`) | <b>P</b>ipe<b>l</b>ine | Pipeline Runner, Local LLM | `run_pipeline`, `delegate_work` | `pipeline` | `get_pipelines` |
-| **BOARD_ID** (`BD-`) | <b>B</b>oar<b>d</b> | Main, Target Board, Debug, Profiling | `lock_device`, `unlock_device`, `flash_firmware`, `reset_target`, `read_uart_log`, `write_uart`, `run_gdb`, `get_kernel_log`, ... | `device` | `get_devices` |
+| **BOARD_ID** (`BD-`) | <b>B</b>oar<b>d</b> | Main, Target Board, Debug, Profiling | `lock_device`, `unlock_device`, `flash_firmware`, `reset_target`, `read_uart_log`, `write_uart`, `run_gdb`, `read_register`, `get_crash_dump`, `profile_firmware`, `get_kernel_log`, `get_kernel_state` | `device` | `get_devices` |
 | |  | Pipeline Runner, Local LLM | `run_pipeline`, `delegate_work`: another board than the one of the pipeline | `board` | `get_devices` |
 | **CI_ID** (`CI-`) | <b>C</b>ontinuous <b>I</b>ntegration | Build | `build_project` | `pipeline` | `get_pipelines` |
 | |  | Pipeline Runner, Local LLM | `run_pipeline`, `delegate_work` | `pipeline` | `get_pipelines` |
 | **CD_ID** (`CD-`) | <b>C</b>ontinuous <b>D</b>eployment | Pipeline Runner, Local LLM | `run_pipeline`, `delegate_work` | `pipeline` | `get_pipelines` |
 | **CT_ID** (`CT-`), **DV_ID** (`DV-`) | <b>C</b>ontinuous <b>T</b>esting; <b>D</b>esign <b>V</b>erification | Target Board | `run_test` | `test_id` | `get_test_list` |
 | |  | Patch | `get_bugs`, `report_bug` | `test_id`, `test_ids` | `get_test_list` |
-| **RUN_ID** | - (begins with its time) | All that start work | `get_test_result`, `get_pipeline_result`, ..., `report_bug`, `update_patch` | `run_id` | The start returns it; later `get_job_results`. `get_job_log` reads the files of the job |
+| **RUN_ID** | - (begins with its time) | All that start work | `get_test_result`, `get_pipeline_result`, ..., `report_bug`, `update_patch` | `run_id` | The start returns it; later `get_job_results`, which lists the latest jobs. `get_job_log` reads the files of one job |
 | **BUG_ID** (`BG-`) | <b>B</b>u<b>g</b> | Patch | `propose_patch` | `bug_id` | `get_bugs` |
 | **PATCH_ID** (`PT-`) | <b>P</b>a<b>t</b>ch | Patch | `apply_patch`, `update_patch` | `patch_id` | `get_bugs` |
 | **ISSUE_ID** | - (the number of GitHub) | GitHub MCP | Its own tools | Number of the issue | `list_issues` |
@@ -305,7 +305,7 @@ Only `idle` lets a job start. The usual causes of `missing`, and what to do: [Ne
 |---|---|---|
 | **What it is** | A real board or instrument | A virtual board, or a test with `mock` |
 | **Beginning of the name** | `IF-TA-`, `IF-EQ-` | `IF-MO-` |
-| **Can it be `missing`?** | Yes, mostly the USB | Only if QEMU is not installed: it has no cable |
+| **Can it be `missing`?** | Yes, mostly the USB | Only if the virtual board cannot start, such as without QEMU: it has no cable |
 | **How many jobs** | One for each board or instrument | One for each processor of the server |
 
 #### Several Channels in One Device
@@ -347,7 +347,7 @@ So a HIL and a MOCK job never have an interface in common, and they run at the s
 |---|---|
 | **1. Beginning** | **`IF`**: <b>I</b>nter<b>f</b>ace. The build folder of a firmware and the flash of a board have no `IF`: they are named after the build or the flash in them |
 | **2. HIL or MOCK** | **`TA`**: <b>Ta</b>rget board. **`EQ`**: <b>Eq</b>uipment. **`MO`**: <b>Mo</b>ck. |
-| **3. Kind** | `UART`, `JTAG`, `MAC` (<b>M</b>edia <b>A</b>ccess <b>C</b>ontrol: the network), `USB`, `SPI`, `I2C`, `FIFO`; `FTDI` for a channel that can do several |
+| **3. Kind** | `UART`, `JTAG`, `MAC` (<b>M</b>edia <b>A</b>ccess <b>C</b>ontrol: the network), `USB`, `SPI`, `I2C`, `FIFO`; `FTDI` for a channel that can do several. Only simulated: `MDIO`, `GPIO`, `NETWORK` |
 | **4. Name** | Of the board without `BD-`, of the instrument, or the `CT_ID` of a test with `mock` |
 | **5. USB ID** | Only of a real one. While its cable is gone, it is missing in the name too |
 | **6. Letter** | `A` to `D`, only if the chip has several channels, such as an FT2232 |

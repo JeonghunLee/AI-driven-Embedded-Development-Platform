@@ -77,7 +77,7 @@ What works today:
 | Local LLM | A [queue of its own](local-llm.md#queue-and-reports) for the model, `fifo` or `priority` |
 | [One job for each project](device-locks.md#three-ways-in-one-lock) | Reserved like a board while it is built and flashed, for agents, commands, and GitHub issues alike |
 | **[Monitor MCP](monitor.md#monitor-mcp)** | Checks the Sub MCPs, tools, cables, and runs all the time |
-| **[Docker MCP](docker-mcp.md)** | Reports whether Docker runs, who builds in it, and the options when it stops |
+| **[Docker MCP](sub-mcp.md#docker-mcp)** | Reports whether Docker runs, who builds in it, and the options when it stops |
 | **[CLI MCP](device-locks.md#commands-come-last)** | Commands in a terminal come last, and stop when an agent or an issue needs their device |
 
 !!! abstract "Status, channel, phase, and queue"
@@ -158,8 +158,8 @@ error: PL-ESP32-Full cannot start. Reason: IF-TA-UART-ESP32, IF-TA-JTAG-ESP32 mi
 | **`get_job_log`** | The complete stored logs of one job, see [Read a Stored Log](#read-a-stored-log) |
 | `get_devices` | The devices and who uses them |
 | `get_usb_adapters` | What is connected to the USB: FTDI chips, Digilent devices, and UART adapters. It opens nothing |
-| `lock_device`, `unlock_device` | Reserve a device, a project, or an issue for your own work, and say what for (`purpose`), see [Device Locks](device-locks.md) |
-| `get_system_info` | OS, CPU, memory, and disk of the server |
+| `lock_device`, `unlock_device` | Reserve a device, a project, or an issue for your own work, and say what for (`purpose`). The lock ends by itself after `timeout_seconds`, default `1800`, at most `86400`, see [Device Locks](device-locks.md) |
+| `get_system_info` | OS, kernel, CPU, memory, disk, and uptime of the server |
 
 !!! abstract "Status during a pipeline"
     When a pipeline starts, **every Sub MCP that it uses becomes `used` or `busy`** and names the pipeline, the run, and the step, until the run ends. This includes the adapter that the board is connected through, because it is the same hardware. All others keep their status.

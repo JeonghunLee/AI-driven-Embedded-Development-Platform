@@ -33,7 +33,7 @@ flowchart LR
 | **What to run** | `CT_ID` | `PIPELINE_ID` | `CI_ID`, `CD_ID`, or both | A pipeline has to be chosen |
 | **Server** | Yes | Yes | Yes | `Server-JH` |
 | Fixture Mode | `mock` or `hil` | Fixed by the pipeline | - | `mock` |
-| Commit | - | - | Only for a `CD_ID` alone: an older build | The newest build |
+| Commit | - | - | Only for a `CD_ID` alone: an older build, as 7 to 40 small letters and digits (hexadecimal) | The newest build |
 | Number of runs | Yes | Yes | Yes | `10` |
 | Pause between runs (seconds) | Yes | Yes | Yes | `0` |
 | Branch / Tag / Commit | Yes | Yes | - | `main` |
@@ -46,7 +46,7 @@ The two other forms have fewer fields:
 |---|---|---|---|
 | **What to run** | BOARD_ID and HW_ID: all `DV_ID`s of this design | PATCH_ID or BUG_ID: you write it | None for a patch |
 | **Server** | Yes | Yes. It must be the one that has found the bug | `Server-JH` |
-| Fixture Mode | Always `mock`: only files are read | The mode in which the bug was found | - |
+| Fixture Mode | Always `mock`: only files are read | No field: the mode in which the bug was found | - |
 | Number of runs | `1` or `10` | `As often as before`, or a number | The first one |
 | Pause between runs (seconds) | Yes | Yes | `0` |
 | Purpose (optional), Report Outputs | Yes | Yes | Empty |

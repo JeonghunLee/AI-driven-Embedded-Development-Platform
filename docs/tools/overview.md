@@ -83,7 +83,7 @@ There are **55 tools**. Three Sub MCPs have none of them, because they work in a
 | [Equipment MCP](sub-mcp.md#equipment-mcp) | 6 | Voltage, current, waveforms, logic signals, and protocols |
 | [Profiling MCP](sub-mcp.md#profiling-mcp) | 5 | Kernel messages and state, firmware, CPU, and memory |
 | [Build MCP](sub-mcp.md#build-mcp) | 4 | Build, and its result; simulation of an FPGA |
-| [Docker MCP](docker-mcp.md) | 2 | State of Docker and its images, and in which one a project is built |
+| [Docker MCP](sub-mcp.md#docker-mcp) | 2 | State of Docker and its images, and in which one a project is built |
 | [Monitor MCP](monitor.md) | None | Looks at every channel, run, and Sub MCP by itself. You see it in `get_mcp_status` of the Main MCP |
 | [CLI MCP](sub-mcp.md#cli-mcp) | None | Takes the commands of people and cron: `lnxdev-cli` |
 | [GitHub MCP](sub-mcp.md#github-mcp) | Its own | Issues. A server of its own, `lnxdev-github-mcp`, with the tools of GitHub |
@@ -181,6 +181,30 @@ All **55 tools**, sorted by MCP. The Monitor, CLI, and GitHub MCP are not here, 
 
 !!! note "Reading can have side effects"
     Some peripheral registers change when `read_register` reads them, for example flags that clear on read.
+
+### Options of the Tools
+
+An AI agent sees all options with their limits by itself. These are the ones that are not on another page:
+
+??? info "Options and their defaults"
+    | Tool | Option | Default | Meaning |
+    |---|---|---|---|
+    | **All that start work or return its result** | `wait_seconds` | `0` | Waits up to 50 seconds for the result. With `0`, the answer comes at once, and you ask later with the `RUN_ID` |
+    | `capture_waveform` | `channels` | `[1]` | Channels of the oscilloscope |
+    | | `sample_rate`, `samples` | `1000000`, `8000` | Samples in a second, and how many: 16 to 65536, together at most 15 seconds |
+    | | `range_volts` | `50` | `50`: -25 V to +25 V. `5`: about -2.5 V to +2.5 V, more exact |
+    | | `trigger_level` | None | Starts at an edge at this voltage |
+    | | `trigger_edge` | `"rising"` | Or `"falling"` |
+    | | `trigger_channel` | The first of `channels` | Where it looks for the edge |
+    | | `trigger_timeout_seconds` | `5` | How long it waits for the edge, up to 30 |
+    | `get_waveform` | `start_ns`, `end_ns` | `0`, the end | Only this part of the time |
+    | | `signals` | The first 16 | Up to 32 names |
+    | | `limit` | `200` | Most changes for each signal |
+    | `get_cpu_profile` | `pid` | Needed | The process |
+    | | `seconds` | `5` | How long, up to 30 |
+    | `collect_logs` | `uart_device` | None | Reads the UART of this board. Without it, `files` is needed |
+    | | `uart_seconds` | `10` | How long it listens, up to 600, if you have not locked the board |
+    | | `analyze` | `true` | `false`: only collect, without an answer of the model |
 
 ## Linux Native Tools
 

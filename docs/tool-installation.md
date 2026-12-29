@@ -317,7 +317,7 @@ The Wi-Fi sniffer brings only the source of its firmware, [wifisniffer](https://
 !!! danger "Not in WSL"
     `usbmon` needs a computer with only Linux. In WSL, `sudo modprobe usbmon` fails.
 
-See [ESP32](tools/esp32.md) and [Local LLM](tools/local-llm.md). The ESP32 tools have an OpenOCD of their own, and the virtual ESP32.
+See [ESP32](tools/esp32.md) and [Local LLM MCP](tools/local-llm.md). The ESP32 tools have an OpenOCD of their own, and the virtual ESP32.
 
 ### Permissions
 

@@ -32,6 +32,7 @@ PAGES = {  # old name, and new name, below docs/ and without its ending
     "tools/repeat-tests": "tools/github-issue-driven-workflow",
     "tools/queue": "tools/queue-management",
     "tools/github-mcp": "tools/sub-mcp",
+    "tools/docker-mcp": "tools/sub-mcp",
     "tools/serial-and-gdb": "development/serial-gdb-crash",
     "tools/crash-analysis": "development/serial-gdb-crash",
     "tools/ids": "tools/mcp-id-channel-management",
@@ -77,11 +78,14 @@ MOVED = {  # old pages of which some sections are on another page now
     **dict.fromkeys(("hardware/board", "hardware/order-and-finished-board"), _BOARD),
 }
 
+SECTIONS = {"tools/docker-mcp": "#docker-mcp", "tools/github-mcp": "#github-mcp"}  # old pages that are one section of another page now
+
 
 def page(old: str, new: str) -> str:
     """Return the page for an old address. It keeps the part after #, which only the browser knows."""
     moved = {section: name for name, sections in MOVED.get(old, {}).items() for section in sections.split()}
     target = new.rsplit("/", 1)[-1]
+    start = SECTIONS.get(old, "")
     return f"""<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -91,7 +95,7 @@ def page(old: str, new: str) -> str:
 <script>
 const moved = {json.dumps(moved)};
 const section = location.hash.slice(1);
-location.replace((moved[section] || "{target}") + ".html" + (section && moved[section] !== section ? "#" + section : ""));
+location.replace((moved[section] || "{target}") + ".html" + (section && moved[section] !== section ? "#" + section : "{start}"));
 </script>
 </head>
 <body>This page has moved to <a href="{target}.html">{target}</a>.</body>

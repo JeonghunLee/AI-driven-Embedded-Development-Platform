@@ -1,8 +1,9 @@
-# Local LLM
+# Local LLM MCP
 
 <br/>
 
-!!! abstract "Local LLM"
+!!! abstract "Local LLM MCP"
+    The [Sub MCP](sub-mcp.md#local-llm-mcp) that connects the Local LLM with the [Main MCP](main-mcp.md).
     Claude Code and Codex **command and analyze**. A local LLM served by [Ollama](https://ollama.com) does **all easy work** in parallel: CI/CD/CT, Git, and logs.
     All agents share its queue, and it reports who asked, when, what, and every result.
 
@@ -10,7 +11,7 @@
 
 <br/>
 
-The local LLM is a language model that runs **on your own machine** instead of in the cloud. Here it is the **Sub Agent**: it does the easy work that Claude Code or Codex gives it, and reports back.
+The local LLM is a language model that runs **on your own machine**, this server or [another one](#settings), instead of in the cloud. Here it is the **Sub Agent**: it does the easy work that Claude Code or Codex gives it, and reports back.
 
 ```mermaid
 ---
@@ -152,13 +153,13 @@ The local LLM is not an MCP server. It is the Sub Agent of the AI agents, and th
 |---|---|---|
 | **`model`** | required | Any model that `ollama list` shows; one call can name another |
 | `url` | `http://127.0.0.1:11434` | Address of Ollama, on this or another machine |
-| `context_tokens` | `8192` | Input and answer together; more needs more GPU memory |
+| `context_tokens` | `8192` | At least `1024`. Input and answer together; more needs more GPU memory |
 | `timeout_seconds` | `300` | Longest time for one job, without the time in the queue |
 | `parallel_jobs` | `1` | Jobs that run at the same time; Ollama also needs `OLLAMA_NUM_PARALLEL` and enough GPU memory |
 | `queue` | `"fifo"` | `"fifo"`: in the order of the requests. `"priority"`: high, then normal, then low |
 | `queue_limit` | `3` | With this many waiting jobs, new ones are refused and the agent does the work itself |
 | `think` | `false` | Let the model reason first: slower, sometimes better |
-| `output_dir` | none | The only directory that it may write files to, such as `result/*/drafts` in the [workspace](../environment-verification.md). The `*` is one folder, that of a board or `no-board` |
+| `output_dir` | none | An absolute path: the only directory that it may write files to, such as `result/*/drafts` in the [workspace](../environment-verification.md). The `*` is one folder, that of a board or `no-board` |
 <!-- --8<-- [end:llm-settings] -->
 
 !!! tip "Change the model at any time"
@@ -186,7 +187,7 @@ In VS Code it is the task `Local LLM: Check`. Use it after the installation, aft
 | **`Uses the GPU`** | **`YES`**, `ONLY 61 %`, or `NO`, see [Check GPU](#check-gpu) |
 | `To do` | Only without `YES`: the cause, and the command that helps |
 
-The exit code is `0` only with `YES`.
+The exit code is `0` with `YES`, else `1`.
 
 **The state of the server now:** [Local LLM of Server-JH](https://jeonghunlee.github.io/AI-driven-Embedded-Development-Platform/tests/Server-JH/server.html#local-llm). Its page shows the last check with the date. It is updated with the next published result, or with `lnxdev-cli config --server --publish`.
 
@@ -202,7 +203,7 @@ The exit code is `0` only with `YES`.
 
 **You do not have to remember it:** the [Monitor MCP](monitor.md) looks every minute. If a loaded model is not completely in the graphics card, `lnxdev-cli status` shows the Local LLM MCP with `error`, and keeps it as an event with its time. The Monitor MCP never loads a model itself, so it cannot see it before the first job. AI agents see the same share as `gpu_percent` of `get_local_llm`.
 
-**To repair it**, run this in a terminal, or the task `Local LLM: Fix GPU`. It finds the cause, shows the commands, and changes nothing before you say `y`. They need `sudo`:
+**To repair it**, run this in a terminal, or the task `Local LLM: Fix GPU`. It finds the cause, shows the commands, and changes nothing before you say `y`. They need `sudo`, unless you are root:
 
 ```bash
 lnxdev-cli model --fix
@@ -394,10 +395,10 @@ flowchart LR
 | Device | The job locks it, waits while it is in use, and releases it after the runs |
 | End | Jobs end when the agent disconnects |
 | Files | The server reads them, so the agent does not spend its own context on them |
-| Files to write | `output_file` replaces a file in `output_dir`; the agent reviews the diff instead of retyping the text |
+| Files to write | `output_file` replaces a file in `output_dir`: an absolute path in a folder that exists; the agent reviews the diff instead of retyping the text |
 | Long input | Split at line ends; every part gets its own answer with its line numbers. Input for `output_file` must fit at once |
 | Time limit | Finished answers are kept, and `unprocessed` lists the parts that are left |
-| Limits | Text files up to 1 MiB and 50 parts per job |
+| Limits | Text files up to 1 MiB, 50 parts for each job, and 20 unfinished jobs for each agent. The history keeps the last 200 jobs |
 
 !!! tip "Find failures that happen only sometimes"
     Ask for repeated runs, for example 50. The result has the failure rate, its likely range (95 % confidence), and the failures of each step.

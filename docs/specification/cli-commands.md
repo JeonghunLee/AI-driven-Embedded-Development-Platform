@@ -41,7 +41,7 @@ You ask the AI agent, and it calls the tool. A [GitHub issue](../tools/github-is
 | [`lnxdev-cli debug <board>`](../vs-code-debugging.md) | Connects GDB with a board. **You do not type it**: Run and Debug in VS Code starts it |
 | [`lnxdev-cli config`](#lnxdev-cli-config) | Settings of connected devices, and the checklist |
 | [`lnxdev-cli install`](#lnxdev-cli-install) | What Ubuntu does not have, such as the ESP32 tools, the PCB tools, and the reference boards |
-| **[`lnxdev-cli docker`](../tools/docker-mcp.md#commands)** | Images that build the projects: state, get, exchange, new version, and clean up |
+| **[`lnxdev-cli docker`](../tools/sub-mcp.md#docker-mcp-commands)** | Images that build the projects: state, get, exchange, new version, and clean up |
 | [`lnxdev-cli server state`, `restart`, `log`](#lnxdev-cli-server) | The Main MCP as a service |
 | **[`lnxdev-cli project`](#lnxdev-cli-project)** | Puts the source of the target board into Git |
 | [`lnxdev-cli issues`](../tools/github-issue-driven-workflow.md) | Looks for new GitHub issues now, instead of waiting for `cron` |
@@ -187,9 +187,9 @@ What Ubuntu has, such as `gdb`, comes with `lnxdev-cli config --check --install`
 
 ### lnxdev-cli docker
 
-The images that build the projects, explained in [Docker MCP](../tools/docker-mcp.md):
+The images that build the projects, explained in [Docker MCP](../tools/sub-mcp.md#docker-mcp):
 
---8<-- "docs/tools/docker-mcp.md:docker-commands"
+--8<-- "docs/tools/sub-mcp.md:docker-commands"
 
 `<FILE>` is a name such as `target.arm.1.0`. Without `[FILE]`, `build` makes all images that a project needs.
 
@@ -242,7 +242,7 @@ Results in `~/workspace/result` go to GitHub by themselves only [in some cases](
 | Exit code | Meaning |
 |---|---|
 | `0` | All are sent, or were there already |
-| `1` | At least one was not sent; the reason is shown |
+| `2` | At least one was not sent; the reason is shown |
 
 ### lnxdev-cli patch
 
@@ -326,10 +326,10 @@ For scripts and `cron`:
 | `docker` | Good | Docker has a problem, or something does not fit | - |
 | `model` | `--check`: all of the model is in the graphics card | It is not, or Ollama does not answer | - |
 | `server` | Good | No `systemd`; or the exit code of `systemctl` | `restart`: a job uses something |
-| `project` | Good | A mistake; nothing was changed | `init`, `clone`: a job uses something |
+| `project` | Good | - | A mistake, or a job uses something; nothing was changed |
 | `issues` | All answered, or another one is running already | At least one was not answered | - |
 | `patch`, `report`, `pr` | Done | Not done, with the reason | - |
-| `publish` | All are on GitHub | At least one was not sent | - |
+| `publish` | All are on GitHub | - | At least one was not sent |
 | `thermal`, `pcb-order` | Done | - | Not done, with the reason |
 
 !!! success "Next"

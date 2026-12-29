@@ -4,7 +4,7 @@
 
 !!! abstract "Queue Management"
     How jobs wait. There are **two queues**: the one of the **Main MCP** for boards, instruments, and all other channels, and the one of the **local LLM**.
-    [Main MCP](main-mcp.md) · [Sub MCP](sub-mcp.md) · [MCP ID & Channel Management](mcp-id-channel-management.md) · [Device Locks](device-locks.md) · [Local LLM](local-llm.md)
+    [Main MCP](main-mcp.md) · [Sub MCP](sub-mcp.md) · [MCP ID & Channel Management](mcp-id-channel-management.md) · [Device Locks](device-locks.md) · [Local LLM MCP](local-llm.md)
 
 ```mermaid
 flowchart LR
@@ -230,7 +230,7 @@ Queue, the next job first:
 | **[Main MCP](main-mcp.md#status-and-waiting-line)** | **One waiting line for all channels** | First come, first served; [commands last](device-locks.md#commands-come-last) | Stays connected until it starts |
 | **[Local LLM MCP](local-llm.md#queue-and-reports)** | **One queue for the model** | `fifo` or `priority` | Is handed over; the agent goes on |
 | [Target Board MCP](sub-mcp.md#target-board-mcp), [Equipment MCP](sub-mcp.md#equipment-mcp) | None | - | Waits in the line of the Main MCP |
-| [Build MCP](sub-mcp.md#build-mcp), [Docker MCP](docker-mcp.md) | None | - | Waits in the line of the Main MCP for its `CI_ID` and its project |
+| [Build MCP](sub-mcp.md#build-mcp), [Docker MCP](sub-mcp.md#docker-mcp) | None | - | Waits in the line of the Main MCP for its `CI_ID` and its project |
 | [Other Sub MCPs](sub-mcp.md#the-sub-mcps) | None | - | A single job takes only a moment |
 
 ??? question "When would a board need a queue of its own?"

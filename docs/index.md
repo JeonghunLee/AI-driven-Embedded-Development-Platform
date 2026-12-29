@@ -185,7 +185,7 @@ A self-hosted runner of GitHub Actions runs fixed steps on a computer with board
 | Build, flash, and test in one go | [Pipeline Runner](tools/pipeline-runner.md) |
 | Repeat tests from a GitHub issue | [GitHub Issue-driven Workflow](tools/github-issue-driven-workflow.md) |
 | **See how work reaches the board** | [Target Board](target-boards.md) |
-| Hand work to a local LLM | [Local LLM](tools/local-llm.md) |
+| Hand work to a local LLM | [Local LLM MCP](tools/local-llm.md) |
 | Know what works today, and what comes next | [Development](development/overview.md) |
 | Understand the parts | [Main MCP](tools/main-mcp.md), [Sub MCP](tools/sub-mcp.md), [Pipeline Plan](pipeline-plan.md) |
 
@@ -403,7 +403,7 @@ flowchart LR
     style Native fill:#0c859911,stroke:#0c8599,stroke-dasharray:5 5
 ```
 
-Each **Sub MCP** does the single jobs of one area with the Linux native tools and keeps its own status. While a pipeline uses its area, its status is `used` or `busy`, and names the run. Two always run and report by themselves: the [Docker MCP](tools/docker-mcp.md) knows whether Docker works and who builds in which image, and the [Monitor MCP](tools/monitor.md) finds what has died, such as a USB channel. The [GitHub MCP](tools/sub-mcp.md#github-mcp) is the official one of GitHub. It is the only one that the agent uses directly, because it needs no board. Details: [Sub MCP](tools/sub-mcp.md).
+Each **Sub MCP** does the single jobs of one area with the Linux native tools and keeps its own status. While a pipeline uses its area, its status is `used` or `busy`, and names the run. Two always run and report by themselves: the [Docker MCP](tools/sub-mcp.md#docker-mcp) knows whether Docker works and who builds in which image, and the [Monitor MCP](tools/monitor.md) finds what has died, such as a USB channel. The [GitHub MCP](tools/sub-mcp.md#github-mcp) is the official one of GitHub. It is the only one that the agent uses directly, because it needs no board. Details: [Sub MCP](tools/sub-mcp.md).
 
 ### Monitoring
 
@@ -491,7 +491,7 @@ flowchart LR
     style Link fill:#f08c0011,stroke:#f08c00,stroke-dasharray:5 5
 ```
 
-The local LLM takes a **request** and reports back a **response** and its **status**. Its main work is repeated tests. It never uses the native tools itself: it goes **1. through a pipeline** or **2. through a Sub MCP**. Details: [Queue](tools/local-llm.md#queue) and [Local LLM](tools/local-llm.md).
+The local LLM takes a **request** and reports back a **response** and its **status**. Its main work is repeated tests. It never uses the native tools itself: it goes **1. through a pipeline** or **2. through a Sub MCP**. Details: [Queue](tools/local-llm.md#queue) and [Local LLM MCP](tools/local-llm.md).
 
 ### Target and Test Equipment
 

@@ -675,7 +675,7 @@ step sensor   --i2c digilent --channels D4,D5 --address 0x68 --send "75" --read 
 | Option | Default | Meaning |
 |---|---|---|
 | `--channels` | Needed | The pins. SPI: clock, MOSI, MISO, select. I2C: SCL, SDA |
-| `--send` | None | Bytes in hexadecimal. SPI returns one byte for each byte that it sends, so send `00` for each byte to read |
+| `--send` | None. Needed for SPI, and for I2C without `--read` | Bytes in hexadecimal. SPI returns one byte for each byte that it sends, so send `00` for each byte to read |
 | `--address` | Needed for I2C | The 7-bit address, from `0x08` to `0x77` |
 | `--read` | `0` | I2C only: how many bytes to read after `--send` |
 | `--expect` | None | Bytes that must be in the answer |
