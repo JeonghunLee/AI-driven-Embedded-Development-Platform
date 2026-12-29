@@ -1,0 +1,5 @@
+.                                                                        [100%]
+PASS CT-PROFILE-IPERF3-001 MOCK
+  mbit_per_s 6998.048239067661
+  repeated_packets 0
+1 passed in 2.29s

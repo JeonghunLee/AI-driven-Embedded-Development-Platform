@@ -1,0 +1,29 @@
+{
+  "run_id": "20261230-073555-PL-Network-Speed",
+  "server": "Server-JH",
+  "test_id": "CT-PROFILE-IPERF3-001",
+  "status": "PASS",
+  "mode": "mock",
+  "seconds": 2.009,
+  "category": "timing",
+  "fixture_id": "",
+  "ended": "2026-12-30T07:36:28+09:00",
+  "interfaces": [],
+  "equipments": [],
+  "tools": [
+    "iperf3"
+  ],
+  "metrics": {
+    "mbit_per_s": 6998.048239067661,
+    "repeated_packets": 0
+  },
+  "statistics": {},
+  "sub_tests": [
+    {
+      "name": "Faster than a cable of 1 Gbit/s",
+      "status": "PASS",
+      "capture": "run-003-test-CT-PROFILE-IPERF3-001-1.svg"
+    }
+  ],
+  "log": "run-003-test-CT-PROFILE-IPERF3-001.log"
+}

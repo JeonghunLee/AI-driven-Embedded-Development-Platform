@@ -1,0 +1,35 @@
+CT-PROFILE-SYSTEMD-001, mock: PASS after 0.941 s, ended 2026-12-30 07:36:24
+What it checks: Show with systemd-analyze which services were slow when the server started
+Board: NoBoard
+Tools: systemd-analyze
+
+--- Steps of the test ---
+PASS The services are known
+PASS Ready within 5 minutes
+
+--- Values ---
+ready_after_s = 8.116615
+services = 35
+slowest = systemd-tmpfiles-setup 5.2 s, landscape-client 2.1 s, containerd 0.9 s
+
+--- What systemd-analyze has found ---
+ready after 8.1 s, 35 services
+   5.17 s  from   0.55 s  systemd-tmpfiles-setup
+   2.05 s  from   6.05 s  landscape-client
+   0.92 s  from   6.10 s  containerd
+   0.88 s  from   6.07 s  snapd.seeded
+   0.79 s  from   6.40 s  user@​1000
+   0.70 s  from   6.07 s  snapd
+   0.25 s  from   0.38 s  systemd-udev-trigger
+   0.24 s  from   6.08 s  systemd-logind
+   0.16 s  from   5.76 s  systemd-resolved
+   0.11 s  from   0.44 s  systemd-journal-flush
+   0.11 s  from   0.35 s  keyboard-setup
+   0.09 s  from   0.50 s  systemd-udevd
+
+--- What happened, in seconds since the start of the test ---
+    0.002 s  program: systemd-analyze plot --json=short
+    0.487 s  program: systemd-analyze plot --json=short
+    0.934 s  program: systemctl get-default
+    0.942 s  step: PASS The services are known
+    0.942 s  step: PASS Ready within 5 minutes

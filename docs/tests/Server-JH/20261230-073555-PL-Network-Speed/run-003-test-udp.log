@@ -1,0 +1,6 @@
+.                                                                        [100%]
+PASS CT-PROFILE-IPERF3-002 MOCK
+  mbit_per_s 49.95586358963544
+  lost_percent 0
+  jitter_ms 0.00946192341503492
+1 passed in 2.25s

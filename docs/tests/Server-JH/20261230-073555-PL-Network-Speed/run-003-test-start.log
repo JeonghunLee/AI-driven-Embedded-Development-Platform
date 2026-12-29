@@ -1,0 +1,6 @@
+.                                                                        [100%]
+PASS CT-PROFILE-SYSTEMD-001 MOCK
+  ready_after_s 8.116615
+  services 35
+  slowest systemd-tmpfiles-setup 5.2 s, landscape-client 2.1 s, containerd 0.9 s
+1 passed in 1.21s

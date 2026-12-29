@@ -1,0 +1,33 @@
+{
+  "run_id": "20261230-073555-PL-Network-Speed",
+  "server": "Server-JH",
+  "test_id": "CT-PROFILE-IPERF3-002",
+  "status": "PASS",
+  "mode": "mock",
+  "seconds": 2.019,
+  "category": "communication",
+  "fixture_id": "",
+  "ended": "2026-12-30T07:36:32+09:00",
+  "interfaces": [],
+  "equipments": [],
+  "tools": [
+    "iperf3"
+  ],
+  "metrics": {
+    "mbit_per_s": 49.95586358963544,
+    "lost_percent": 0,
+    "jitter_ms": 0.00946192341503492
+  },
+  "statistics": {},
+  "sub_tests": [
+    {
+      "name": "The speed is kept",
+      "status": "PASS"
+    },
+    {
+      "name": "At most 1 % is lost",
+      "status": "PASS"
+    }
+  ],
+  "log": "run-003-test-CT-PROFILE-IPERF3-002.log"
+}

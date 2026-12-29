@@ -1,0 +1,35 @@
+{
+  "run_id": "20261230-073555-PL-Network-Speed",
+  "server": "Server-JH",
+  "test_id": "CT-PROFILE-SYSTEMD-001",
+  "status": "PASS",
+  "mode": "mock",
+  "seconds": 0.941,
+  "category": "timing",
+  "fixture_id": "",
+  "ended": "2026-12-30T07:36:24+09:00",
+  "interfaces": [],
+  "equipments": [],
+  "tools": [
+    "systemd-analyze"
+  ],
+  "metrics": {
+    "ready_after_s": 8.116615,
+    "services": 35
+  },
+  "statistics": {
+    "slowest": "systemd-tmpfiles-setup 5.2 s, landscape-client 2.1 s, containerd 0.9 s"
+  },
+  "sub_tests": [
+    {
+      "name": "The services are known",
+      "status": "PASS"
+    },
+    {
+      "name": "Ready within 5 minutes",
+      "status": "PASS",
+      "capture": "run-003-test-CT-PROFILE-SYSTEMD-001-2.svg"
+    }
+  ],
+  "log": "run-003-test-CT-PROFILE-SYSTEMD-001.log"
+}
