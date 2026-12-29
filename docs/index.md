@@ -502,7 +502,7 @@ flowchart LR
     subgraph Interface["Test Interface"]
         I1["UART / Ethernet"]
         I2["JTAG / SWD"]
-        I3["SPI / I2C / GPIO <br/> FTDI"]
+        I3["SPI / I2C / MDIO <br/> GPIO / FIFO <br/> FTDI"]
         I4["SCPI <br/> Digilent, Saleae SDK"]
     end
     subgraph Mock["MOCK: virtual board"]

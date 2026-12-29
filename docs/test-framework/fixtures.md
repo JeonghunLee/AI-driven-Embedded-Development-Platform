@@ -17,7 +17,7 @@
     | **[Test Tools](test-tools.md)** | `tcpdump`, `strace`, `gdb`, `ngspice` |
     | **[Profilers](profiler.md)** | `perf`, `massif`, `iperf3` |
 
-    The FT2232H also has several: USB-JTAG, USB-UART, SPI, I2C, and GPIO. Only its USB-UART is **one** function. USB-JTAG on channel A and the USB-UART on channel B are **two**, as in `FIXTURE-018`.
+    The FT2232H also has several: USB-JTAG, USB-UART, SPI, I2C, MDIO, GPIO, and FIFO. Only its USB-UART is **one** function. USB-JTAG on channel A and the USB-UART on channel B are **two**, as in `FIXTURE-018`.
 
     **USB is not a function, but a way to many of them.** So name the function behind it:
 

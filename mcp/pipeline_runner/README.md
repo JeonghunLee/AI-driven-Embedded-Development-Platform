@@ -57,8 +57,8 @@ You decide what a pipeline does and how many there are. Only these rules apply:
 | `step chip --spi digilent --channels D0,D1,D2,D3 --send "9f 00 00 00" --expect "ef 40"` | Sends on SPI with a Digilent; `--i2c` with `--address`, `--read`, and `--hertz` does it on I2C. It drives pins, so the instrument needs `allow_outputs = true` |
 | `step hot-spots --profile 3` | Measures where the firmware spends its time, on a virtual board or on a real one with `openocd` |
 
-Steps always run one after another. Each one can have `--timeout SECONDS`, and `--pause SECONDS` to wait before it
-starts, for example `step flash --pause 2` or `step echo --pause 5 --send "#" --expect "#"`. The script knows the folders of `server.toml`, such as `$PROJECT_DIR` and
+Steps always run one after another. Each one can have `--timeout SECONDS`, and `--pause SECONDS` (`sec_pause_in_run`) or
+`--pause-ms MILLISECONDS` (`msec_pause_in_run`) to wait before it starts, for example `step flash --pause 2` or `step echo --pause 5 --send "#" --expect "#"`. The script knows the folders of `server.toml`, such as `$PROJECT_DIR` and
 `$MCP_DIR`, and also `$DEVICE`, `$FIRMWARE`, `$RUN_DIR` (the folder of the job), and `$RUN_PREFIX`,
 with which each file of this repetition starts.
 

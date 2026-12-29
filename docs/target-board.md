@@ -74,7 +74,7 @@ Every board `BD-<name>` in your settings is supported if it has UART, SSH, JTAG,
 | Board | Real or virtual | What it does here | Connection |
 |---|---|---|---|
 | **ESP32** | Real | The board that is tested: `BD-ESP32` | USB-UART and USB-JTAG through an [FTDI adapter](test-framework/test-equipment.md#ftdi) |
-| **ESP32-S3** (DevKitC-1) | Real | The second board, `BD-ESP32-S3`. It also works as the [Wi-Fi sniffer](test-framework/test-equipment.md#wi-fi-sniffer) and listens to the ESP32 | USB-UART with [esptool](tools/esp32.md#an-esp32-s3-without-a-debug-probe), and its own USB port for the sniffer |
+| **ESP32-S3** (DevKitC-1) | Real | The second board, `BD-ESP32-S3`. With the firmware [wifisniffer](https://github.com/JeonghunLee/wifisniffer), it also works as the [Wi-Fi sniffer](test-framework/test-equipment.md#wi-fi-sniffer) and listens to the ESP32 | USB-UART with [esptool](tools/esp32.md#an-esp32-s3-without-a-debug-probe), and its own USB port for the sniffer |
 | **ESP32**, imitated | Virtual | The same firmware without hardware: `BD-Sim-ESP32` | QEMU |
 | **ARM64 with Linux** | Virtual | Linux with a console and a network: [`BD-Sim-Linux`](tools/virtual-board.md#virtual-board-with-linux) | QEMU |
 | **Cortex-M3** | Virtual | A small example: `BD-Sim-1` | QEMU |

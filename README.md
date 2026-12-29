@@ -113,8 +113,8 @@ flowchart TD
 
     subgraph Interface["Test Interface"]
         I1["UART / USB / Ethernet"]
-        I3["SPI / I2C / GPIO"]
-        I5["FTDI (USB) <br/> UART / JTAG <br/> SPI / I2C"]
+        I3["SPI / I2C / MDIO / GPIO"]
+        I5["FTDI (USB) <br/> UART / JTAG <br/> SPI / I2C / MDIO <br/> GPIO / FIFO"]
         I2["JTAG / SWD"]
         I4["SCPI <br/> Digilent / Saleae SDK"]
     end
@@ -371,7 +371,7 @@ flowchart LR
 **A pipeline is a macro**: a list of steps that is defined before and repeats fast. Most of the work of the AI agents is a pipeline, a ready one or one that they have defined themselves:
 
 - A whole run is **one job**. The **Pipeline Runner** runs it directly with the Linux native tools, and it does not go step by step through the Sub MCPs.
-- **Its steps run strictly one after another**, in the defined order, with a pause before a step where it is needed (`--pause`). So the order is the same in every run, and no two steps use the board at the same time.
+- **Its steps run strictly one after another**, in the defined order, with a pause before a step where it is needed (`--pause` in seconds, `--pause-ms` in milliseconds). So the order is the same in every run, and no two steps use the board at the same time.
 - Runs on the same board also follow one after another. Runs on different boards can go in parallel.
 - **Its steps do not go through MCP.** The order is fixed, so no AI has to choose a tool in between. The run only registers with the Main MCP and reports its status.
 - An AI agent starts it with `delegate_work` or `run_pipeline`. Such a run ends when the agent disconnects. For a long one, for example overnight, use a GitHub issue: it needs no connection.
@@ -723,8 +723,10 @@ Embedded Target / Test Equipment
 | USB | Transfer data with the board | No, only `mock` |
 | Wi-Fi | Radio of the board, with a Wi-Fi sniffer | **Yes**, ESP32 |
 | HDMI | Picture that the board shows | **Planned** |
-| **FTDI adapter** | UART, JTAG, SPI, I2C, and GPIO, one for each channel | **Yes**, UART and JTAG of an ESP32 |
-| SPI, I2C, GPIO | Tests of an FTDI adapter and a Digilent; not a connection to a board yet | Only the loopback inside the FTDI chip |
+| **FTDI adapter** | UART, JTAG, SPI, I2C, MDIO, GPIO, and FIFO, one for each channel | **Yes**, UART and JTAG of an ESP32 |
+| SPI, I2C, GPIO | Chips and pins of the board, through an FTDI adapter | No, only `mock`; the loopback inside the FTDI chip **works** |
+| MDIO | Ethernet PHY of the board: number, link, and speed | No, only `mock` |
+| FIFO | **[FTDI Extension](https://jeonghunlee.github.io/AI-driven-Embedded-Development-Platform/test-framework/test-interface.html#ftdi-extension-fifo-and-fpga)**: an FPGA with your own logic, as a new interface or instrument | No, only `mock` |
 | SCPI | Power supply and multimeter | No |
 | Digilent WaveForms SDK | Oscilloscope, logic analyzer, waveform generator | **Yes**, its inputs and its digital pins; the tests with wires only with `mock` |
 | Saleae Logic 2 Automation API | Logic analyzer | No |

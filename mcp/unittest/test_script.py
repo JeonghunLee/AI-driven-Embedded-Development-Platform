@@ -155,6 +155,22 @@ wait
     assert sec_pause_in_run("two", {"pause_seconds": 2}) == 2  # the name until 0.20.0
 
 
+def test_pause_in_milliseconds(pipeline, tmp_path):
+    script = "step one sh -c 'date +%s%N > one'\nstep two --pause-ms 300 sh -c 'date +%s%N > two'"
+    [report] = run(pipeline(script), 0)["runs"]
+    begin, end = (int((tmp_path / "project" / name).read_text()) for name in ("one", "two"))
+    assert end - begin >= 300_000_000
+    print(f"gap of {(end - begin) / 1e6:.0f} ms for a pause of 300 ms")
+    assert report["steps"][1]["sec_pause_in_run"] == 0.3  # the report has one unit
+
+    from main_mcp.config import ToolError, sec_pause_in_run
+
+    assert sec_pause_in_run("two", {"msec_pause_in_run": 250}) == 0.25
+    for wrong in ({"msec_pause_in_run": 1.5}, {"msec_pause_in_run": -1}, {"msec_pause_in_run": "5"}, {"msec_pause_in_run": float("nan")}, {"msec_pause_in_run": float("inf")}, {"msec_pause_in_run": 5, "sec_pause_in_run": 1}):
+        with pytest.raises(ToolError):
+            sec_pause_in_run("two", wrong)
+
+
 def test_publish_only_when_asked(pipeline):
     script = "step one true\nstep two true"
     for option, expected in (((), False), (("--publish",), True)):
@@ -242,6 +258,7 @@ def test_arguments_of_a_step():
         "a", {"uart_command": ["cat", "/a b"], "values": {"x": {"max": 2}}}
     )  # fmt: skip
     assert parse(["flash", "--pause", "2"]) == ("flash", {"sec_pause_in_run": 2})
+    assert parse(["flash", "--pause-ms", "300"]) == ("flash", {"msec_pause_in_run": 300})
     for wrong in ([], ["--expect", "x"], ["a", "--expect"], ["a", "--timeout", "soon"]):
         with pytest.raises(ValueError):
             parse(wrong)

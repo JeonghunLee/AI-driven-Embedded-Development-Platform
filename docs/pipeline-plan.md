@@ -295,7 +295,7 @@ The settings of a board name its connections, and a pipeline can use only those.
 
 ```mermaid
 flowchart LR
-    R["PIPELINE"] --> I1["FTDI (USB) <br/> UART, JTAG, SPI, I2C"] --> B["Target Board"]
+    R["PIPELINE"] --> I1["FTDI (USB) <br/> UART, JTAG, SPI, I2C, <br/> MDIO, GPIO, FIFO"] --> B["Target Board"]
     R --> I2["Ethernet <br/> SSH"] --> B
     R --> I3["SCPI <br/> LAN, serial"] --> E1["Power supply <br/> multimeter"] --> B
     R --> I4["Digilent SDK <br/> Saleae API"] --> E2["Oscilloscope <br/> logic analyzer"] --> B
@@ -323,6 +323,8 @@ flowchart LR
 | **FTDI: UART** | `pyserial` | UART analysis, UART commands | `PL-uart-log`, `PL-uart-command` |
 | FTDI: JTAG / SWD | OpenOCD, GDB | Flash, reset, registers, crash analysis | `PL-jtag-flash`, `PL-jtag-debug` |
 | FTDI: SPI / I2C | `pyftdi`, `flashrom` | Read an ID, write a flash memory, check a sensor | `PL-bus-check` |
+| FTDI: MDIO | `CT-MDIO-001` | Number, link, and speed of the Ethernet PHY | None yet |
+| FTDI: FIFO | `CT-FIFO-001` | Fast data to an FPGA: the [FTDI Extension](test-framework/test-interface.md#ftdi-extension-fifo-and-fpga) | None yet |
 | Ethernet | `ssh`, `iperf3`, `ethtool` | SSH analysis | `PL-ssh-network`, `PL-ssh-perf`, `PL-ssh-status` |
 | SCPI over LAN or serial | Python | Controls the power supply and other instruments | See below |
 
