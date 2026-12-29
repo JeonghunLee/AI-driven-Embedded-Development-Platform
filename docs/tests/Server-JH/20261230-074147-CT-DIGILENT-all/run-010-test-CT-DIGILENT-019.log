@@ -1,0 +1,33 @@
+CT-DIGILENT-019, hil: PASS after 0 s, ended 2026-12-30 07:44:16
+What it checks: Read the channels and buffer sizes of the Digilent device
+Board: NoBoard
+Instruments: Digilent
+
+--- Steps of the test ---
+PASS scope_channels
+PASS wave_channels
+PASS digital_inputs
+PASS digital_outputs
+PASS scope_buffer
+PASS logic_buffer
+
+--- Values ---
+scope_channels = 2
+wave_channels = 2
+digital_inputs = 16
+digital_outputs = 16
+scope_buffer = 8192
+logic_buffer = 4096
+device = Analog Discovery 2
+sdk_version = 3.25.1
+
+--- What happened, in seconds since the start of the test ---
+    0.001 s  HILWaveFormsController.connect() (646.6 ms)
+    0.648 s  HILWaveFormsController.device_info() -> {sdk_version: '3.25.1', scope_channels: 2, wave_channels: 2, digital_inputs: 16, digital_outputs: 16, scope_buffer: 8192, logic_buffer: 4096} (0.1 ms)
+    0.648 s  step: PASS scope_channels
+    0.648 s  step: PASS wave_channels
+    0.648 s  step: PASS digital_inputs
+    0.648 s  step: PASS digital_outputs
+    0.648 s  step: PASS scope_buffer
+    0.648 s  step: PASS logic_buffer
+    0.648 s  HILWaveFormsController.disconnect() (16.6 ms)

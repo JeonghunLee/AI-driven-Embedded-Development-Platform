@@ -1,0 +1,38 @@
+{
+  "run_id": "20261230-074147-CT-DIGILENT-all",
+  "server": "Server-JH",
+  "test_id": "CT-DIGILENT-001",
+  "status": "PASS",
+  "mode": "hil",
+  "seconds": 1.031,
+  "category": "functional",
+  "fixture_id": "",
+  "ended": "2026-12-30T07:44:19+09:00",
+  "interfaces": [],
+  "equipments": [
+    "Digilent"
+  ],
+  "tools": [],
+  "metrics": {
+    "usb_voltage": 5.130000000000001,
+    "usb_current": 0.3142892307692307,
+    "temperature": 45.5
+  },
+  "statistics": {
+    "device": "Analog Discovery 2",
+    "samples": 20
+  },
+  "sub_tests": [
+    {
+      "name": "USB voltage",
+      "status": "PASS",
+      "capture": "run-010-test-CT-DIGILENT-001-1.svg"
+    },
+    {
+      "name": "Temperature",
+      "status": "PASS",
+      "capture": "run-010-test-CT-DIGILENT-001-2.svg"
+    }
+  ],
+  "log": "run-010-test-CT-DIGILENT-001.log"
+}
