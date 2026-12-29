@@ -14,7 +14,7 @@ config:
     curve: step
 ---
 flowchart LR
-    I["ISSUE_ID <br/> request"] ==> M["MAIN MCP <br/> registers the job, <br/> gives its channels <br/> phase: busy"]
+    I["ISSUE_ID <br/> request"] ==> M["MAIN MCP <br/> registers the job"]
     M ==>|only CI/CD| CICD
     M ==>|everything| P
     M ==>|only tests| CT
@@ -88,8 +88,8 @@ flowchart LR
 | | **BUG_ID** (`BG-`) | **B**u**g** | A problem that has to be fixed, written **after the analysis** of a failed `CT_ID` or `DV_ID` | **Keep** what fails, where in the source, and why, until it is fixed | `BG-UART-001` |
 | | **PATCH_ID** (`PT-`) | **P**a**t**ch | One change of the target source for a `BUG_ID` | **Fix** the bug: propose, approve, apply, and prove the change | `PT-UART-001` |
 
-!!! note "The channels with IF- are no IDs"
-    `IF-TA-UART-ESP32-0403:6010-B` is the name of a **[channel](tools/sub-mcp.md#status-channel-and-phase)**: one UART, JTAG, or other connection that only one job can use at a time. Nobody chooses or starts it. The Main MCP uses it to see which jobs can run at the same time.
+!!! note "Names with IF- are no IDs"
+    They belong to the devices of the server, see [Sub MCP](tools/sub-mcp.md#status-channel-and-phase).
 
 ### What the Letters Stand For
 
@@ -221,8 +221,6 @@ RUN_ID
 | **`FPGA`** | **F**ield **P**rogrammable **G**ate **A**rray | `CT-FPGA-001` |
 | `NETWORK`, `PROFILE`, `THERMAL`, ... | No abbreviation: the word itself | `CT-NETWORK-001` |
 
-`IF-TA-`, `IF-EQ-`, and `IF-MO-` are the letters of a **channel**, see [Rules for the Name of a Channel](tools/ids-in-the-mcp.md#rules-for-the-name-of-a-channel).
-
 ### Choose, Then Run
 
 Most IDs are a **choice**: what should run. The `RUN_ID` is the job that was really **started**:
@@ -238,7 +236,7 @@ Between the two is the **Main MCP**:
 
 ```mermaid
 flowchart LR
-    C["CHOICE <br/> PIPELINE_ID, CI_ID, <br/> CD_ID, CT_ID, DV_ID"] --> M["MAIN MCP <br/> registers the job, <br/> gives its channels <br/> phase: busy"]
+    C["CHOICE <br/> PIPELINE_ID, CI_ID, <br/> CD_ID, CT_ID, DV_ID"] --> M["MAIN MCP <br/> registers the job"]
     M -->|free| R["Pipeline Runner <br/> runs it, also repeated"]
     M -->|in use| W["Waits, or is refused"]
     R --> J[("RUN_ID <br/> a folder with files")]

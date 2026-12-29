@@ -232,7 +232,7 @@ Each violet box is one Sub MCP with its own channels: green `idle`, pink `busy`,
 | **One job, several functions** | **Works**: the [fixtures](../test-framework/fixtures.md) `FIXTURE-027` to `FIXTURE-032`, such as wave generator with oscilloscope, or oscilloscope with logic analyzer |
 | **Two jobs, one function each** | **No, the second one waits**: only one program can open the device |
 
-**Rules for the name of a channel.** Each part is explained in [Rules for the Name of a Channel](ids-in-the-mcp.md#rules-for-the-name-of-a-channel):
+**Name of a channel**, explained part by part in [Rules for the Name of a Channel](#rules-for-the-name-of-a-channel):
 
 | Channel | Name | Example |
 |---|---|---|
@@ -243,8 +243,6 @@ Each violet box is one Sub MCP with its own channels: green `idle`, pink `busy`,
 | **MOCK** | `IF-MO-<kind>-<virtual board or CT_ID>` | `IF-MO-UART-Sim-1` |
 | **Build folder** of a firmware | Named after the build in it | `CI-ESP32-001` |
 | **Flash** of a board | Named after the flash | `CD-ESP32-001` |
-
-A new kind of channel gets a rule of its own **in this table first**.
 
 **Phase of a channel: the state of this resource now.** There are only four:
 
@@ -269,13 +267,56 @@ A new kind of channel gets a rule of its own **in this table first**.
 !!! tip "Same channel: wait. Different channels: at the same time"
     The Main MCP knows the channels of a pipeline **before it starts**. So you can start several at once: those without a common channel run in parallel, and the others wait and start by themselves.
 
-**Example:** four runs, and which channels they occupy over the time. The color is the run:
+See it with `lnxdev-cli status`, see [an example](main-mcp.md#tools). How the channels are registered is in [Channels](device-locks.md#channels).
+
+#### Four Runs at the Same Time
+
+A run **occupies its channels** from its start to its end. The time goes to the right, and the color is the run:
 
 ![Four runs above, and below them which run uses each channel over the time](../imgs/timing_channels.svg)
 
-Three of them have no channel in common, so they run at the same time. `CT-DIGILENT-005` uses two functions of the Analog Discovery 2 at once: the wave generator and the oscilloscope. `PL-ESP32-Check` waits, because it needs the UART and the JTAG that `PL-ESP32-Full` uses. See [Four Runs at the Same Time](ids-in-the-mcp.md#four-runs-at-the-same-time).
+| What you see | Why |
+|---|---|
+| **Three runs at the same time** | `PL-ESP32-Full`, `PL-Sim-Linux`, and `CT-DIGILENT-005` have **no channel in common** |
+| **Two functions at the same time** | `CT-DIGILENT-005` makes a signal with the wave generator, and measures it with the oscilloscope. Both belong to **one channel**, `IF-EQ-USB-digilent`, so they are for one job: see above |
+| **`PL-ESP32-Check` waits** | It needs `IF-TA-UART-ESP32` and `IF-TA-JTAG-ESP32`, which `PL-ESP32-Full` uses. It has its `RUN_ID` already, and starts by itself when both are `idle` |
+| `CI-ESP32-001` is used only for 8 s | Its phase follows the step. The board stays reserved for the whole run |
 
-See it with `lnxdev-cli status`, see [an example](main-mcp.md#tools). How the channels are registered is in [Channels](device-locks.md#channels).
+#### Rules for the Name of a Channel
+
+The server makes the name by itself, from the settings and the USB. Nobody writes it down:
+
+```text
+IF - TA - UART - ESP32 - 0403:6010 - B
+|    |    |      |       |           |
+|    |    |      |       |           6. letter, only if the chip has several channels
+|    |    |      |       5. USB ID; for a network its name in ifconfig, such as eth0
+|    |    |      4. board without BD-, or the instrument
+|    |    3. kind
+|    2. HIL or MOCK, and who it belongs to
+1. IF: an interface
+```
+
+**The second part tells HIL and MOCK apart:**
+
+| Beginning | Mode | Belongs to |
+|---|---|---|
+| **`IF-TA-`** | **HIL**: real | **Ta**rget board |
+| **`IF-EQ-`** | **HIL**: real | **Eq**uipment, such as an oscilloscope |
+| **`IF-MO-`** | **MOCK**: simulated | **Mo**ck: a virtual board, or a test with `mock` |
+
+So a HIL and a MOCK job never have an interface in common, and they run at the same time. `lnxdev-cli status` also writes `HIL` or `MOCK` behind each name.
+
+| Part | Values |
+|---|---|
+| **1. Beginning** | **`IF`**: **I**nter**f**ace. The build folder of a firmware and the flash of a board have no `IF`: they are named after the build or the flash in them |
+| **2. HIL or MOCK** | **`TA`**: **Ta**rget board. **`EQ`**: **Eq**uipment. **`MO`**: **Mo**ck. |
+| **3. Kind** | `UART`, `JTAG`, `MAC` (**M**edia **A**ccess **C**ontrol: the network), `USB`, `SPI`, `I2C`, `FIFO`; `FTDI` for a channel that can do several |
+| **4. Name** | Of the board without `BD-`, of the instrument, or the `CT_ID` of a test with `mock` |
+| **5. USB ID** | Only of a real one. While its cable is gone, it is missing in the name too |
+| **6. Letter** | `A` to `D`, only if the chip has several channels, such as an FT2232 |
+
+**You can leave out the USB ID:** `lnxdev-cli use IF-TA-UART-ESP32 <command>` finds the same channel. A new kind of channel gets its rule in this section first.
 
 ## The Sub MCPs
 
