@@ -193,7 +193,7 @@ Each violet box is one Sub MCP with its own channels: green `idle`, pink `busy`,
 | Word | Belongs to | What it is | Values |
 |---|---|---|---|
 | **Status** | An **MCP**: the Main MCP, or a Sub MCP | The state of this MCP | `idle`, `used`, `busy`, `error` |
-| **Channel** | A Sub MCP | **A resource, that is a device or a part of it**, which only one job can use at a time. It has a name, but is **no ID** | e.g. a **USB channel**: a UART, a JTAG, or an instrument |
+| **Channel** | A Sub MCP | **A resource, that is a device or a part of it**, which only one job can use at a time, e.g. a **USB channel** with a UART, a JTAG, or an instrument | Its **name**, no ID: `IF-TA-UART-ESP32-0403:6010-B` |
 | **Phase** | A **channel** | The state of this channel | `idle`, `busy`, `new`, `missing` |
 
 **Status and phase are not the same:** an MCP has a status, a channel has a phase. An MCP gets its status from the phases of its channels, and is also `error` when a program that it needs is missing.
