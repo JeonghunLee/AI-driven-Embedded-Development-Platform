@@ -12,6 +12,7 @@ from main_mcp.config import CiId
 from pipeline_runner import docker_build
 
 SECONDS = 60  # idf.py needs some seconds to start
+START = "--- version ---"  # an image can print something of its own before the program
 
 
 def variables_of(ci: CiId, environment: dict[str, str]) -> dict[str, str]:
@@ -58,7 +59,7 @@ def _version(name: str, ci: CiId, environment: dict[str, str]) -> str:
     """Return the first line that has a number, or ""."""
     command, container = [shutil.which(name, path=environment["PATH"]) or "", "--version"], ""
     if ci.environment.docker:
-        command, container = docker_build.command(ci.environment.docker, ci.directory, ci.environment.variables, [name, "--version"])
+        command, container = docker_build.command(ci.environment.docker, ci.directory, ci.environment.variables, ["sh", "-c", f'echo {START}; exec "$0" --version', name])
     if not command[0]:
         return ""
     try:
@@ -68,5 +69,5 @@ def _version(name: str, ci: CiId, environment: dict[str, str]) -> str:
         if container:
             docker_build.remove(container)
         return ""
-    lines = [" ".join(line.split()) for line in done.stdout.splitlines() if re.search(r"\d", line)]
+    lines = [" ".join(line.split()) for line in done.stdout.rpartition(f"{START}\n")[2].splitlines() if re.search(r"\d", line)]
     return lines[0][:200] if done.returncode == 0 and lines else ""

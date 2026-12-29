@@ -228,7 +228,7 @@ case "$1" in
     build) echo "$3" | cut -d= -f2 > "$0.label" ;;
     run)
         while [ "$1" != "me/app:1.0" ]; do [ "$1" = --workdir ] && cd "$2"; [ "$1" = --env ] && export "$2"; shift; done
-        shift; exec "$@" ;;
+        shift; echo "image 3.0 starts" >&2; exec "$@" ;;
 esac
 """
 
@@ -260,6 +260,7 @@ def test_a_ci_id_builds_in_docker(server, tmp_path, monkeypatch):
         server("CI-APP-001")
     kept = Builds(tmp_path / "result").find("CI-APP-001")
     assert (kept / "app").read_text() == "small\n" and json.loads((kept / "build.json").read_text())["environment"]["image"] == "me/app:1.0"
+    assert "bash" in json.loads((kept / "build.json").read_text())["environment"]["programs"]["bash"]  # not what the image says
     log = (programs / "docker.log").read_text()
     assert log.count("\nbuild ") == 1 and f"--volume {project}:{project} --workdir {project}/src" in log and "--user" not in log
     (folder / "Dockerfile").write_text("# image: me/app:1.0\nFROM scratch\n# changed\n")
