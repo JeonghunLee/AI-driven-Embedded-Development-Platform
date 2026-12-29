@@ -1,0 +1,13 @@
+==2233290== Callgrind, a call-graph generating cache profiler
+==2233290== Copyright (C) 2002-2017, and GNU GPL'd, by Josef Weidendorfer et al.
+==2233290== Using Valgrind-3.22.0 and LibVEX; rerun with -h for copyright info
+==2233290== Command: build/test_ring
+==2233290== 
+==2233290== For interactive control, run 'callgrind_control -h'.
+order and limits: passed
+two threads: 20000 bytes in the right order
+==2233290== 
+==2233290== Events    : Ir
+==2233290== Collected : 4794134
+==2233290== 
+==2233290== I   refs:      4,794,134

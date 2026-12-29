@@ -39,6 +39,7 @@ The versions before. Only the files of `mcp/configs` are kept, because the pipel
 | [20261230-074441-HW-RTL-FIFO-001](docs/tests/Server-JH/20261230-074441-HW-RTL-FIFO-001.md) | Server-JH | DV-RTL-002,DV-RTL-003,DV-RTL-004,DV-RTL-005 | - | MOCK | **passed** | 0 of 1 |
 | [20261230-074147-CT-DIGILENT-all](docs/tests/Server-JH/20261230-074147-CT-DIGILENT-all.md) | Server-JH | CT-DIGILENT-* | - | HIL digilent | **passed** | 0 of 10 |
 | [20261230-074043-CT-UART-002](docs/tests/Server-JH/20261230-074043-CT-UART-002.md) | Server-JH | CT-UART-002 | - | HIL BD-ESP32-S3 | **passed** | 0 of 10 |
+| [20261230-073555-PL-C-Profile](docs/tests/Server-JH/20261230-073555-PL-C-Profile.md) | Server-JH | - | PL-C-Profile | NoBoard | **passed** | 0 of 1 |
 | [20261230-073555-PL-C-Check](docs/tests/Server-JH/20261230-073555-PL-C-Check.md) | Server-JH | - | PL-C-Check | NoBoard | **passed** | 0 of 3 |
 | [20261230-073555-CT-TOOL-all](docs/tests/Server-JH/20261230-073555-CT-TOOL-all.md) | Server-JH | CT-TOOL-* | - | HIL BD-ESP32-S3 | **passed** | 0 of 3 |
 | [20261230-073400-CT-UART-003](docs/tests/Server-JH/20261230-073400-CT-UART-003.md) | Server-JH | CT-UART-003 | - | HIL BD-ESP32-S3 | **passed** | 0 of 10 |
@@ -133,6 +134,5 @@ The versions before. Only the files of `mcp/configs` are kept, because the pipel
 | [20261230-054034-PL-Sim-ESP32](docs/tests/Server-JH/20261230-054034-PL-Sim-ESP32.md) | Server-JH | - | PL-Sim-ESP32 | MOCK BD-Sim-ESP32 | **passed** | 0 of 1 |
 | [20261230-053739-CT-UART-all](docs/tests/Server-JH/20261230-053739-CT-UART-all.md) | Server-JH | CT-UART-* | - | HIL BD-ESP32 | **passed** | 0 of 5 |
 | [20261230-053739-CT-UART-002](docs/tests/Server-JH/20261230-053739-CT-UART-002.md) | Server-JH | CT-UART-002 | - | HIL BD-ESP32-S3 | **failed** | 5 of 5 |
-| [20261230-053739-CT-PROFILE-all](docs/tests/Server-JH/20261230-053739-CT-PROFILE-all.md) | Server-JH | CT-PROFILE-* | - | HIL BD-ESP32 | **passed** | 0 of 3 |
 
-The latest 100 of 590 reports. All are in `docs/tests`.
+The latest 100 of 591 reports. All are in `docs/tests`.
