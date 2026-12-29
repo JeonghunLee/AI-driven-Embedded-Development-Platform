@@ -73,15 +73,16 @@ flowchart LR
     end
     PUSH -->|"Git"| DB[("DB Branch")]
     ISS -->|"read, label, <br/> comment"| GI["GitHub issues"]
+    GHC -->|"git push, <br/> HTTPS"| SRC["Your source"]
     GHC -->|"has the CI <br/> passed?"| CI["GitHub Actions"]
-    GHC --> GI
+    GHC -->|"read, write"| GI
 
     classDef entry fill:#1c7ed633,stroke:#1c7ed6,stroke-width:2px
     classDef result fill:#2f9e4433,stroke:#2f9e44,stroke-width:2px
     classDef focus fill:#f08c0033,stroke:#f08c00,stroke-width:4px,font-weight:bold
     class PUSH,ISS focus
     class GHC entry
-    class DB,GI,CI result
+    class DB,GI,CI,SRC result
     style SRV fill:#f08c0011,stroke:#f08c00,stroke-dasharray:5 5
     style PC fill:#1c7ed611,stroke:#1c7ed6,stroke-dasharray:5 5
 ```

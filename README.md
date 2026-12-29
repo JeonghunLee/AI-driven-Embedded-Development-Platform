@@ -25,6 +25,7 @@ flowchart TD
     subgraph Agent["REMOTE AI Agent: command, analysis, review"]
         A1["Claude Code"]
         A2["Codex"]
+        A3["gh, over HTTPS <br/> git push, issues, Actions"]
     end
 
     subgraph Server["Linux Development Server"]
@@ -79,9 +80,6 @@ flowchart TD
             end
             subgraph M5["Equipment MCP: one for each instrument"]
                 S5["STATUS, CHANNELS, PHASES <br/> CT: equipment test <br/> voltage, current, waveform"] --> N5["SCPI <br/> WaveForms SDK <br/> Logic 2 API"]
-            end
-            subgraph M7["Git MCP: a helper, only if needed"]
-                S7["STATUS <br/> commit, push"] --> N7["git"]
             end
             subgraph M9["Patch MCP"]
                 S11["STATUS <br/> bugs, patches <br/> changes in a build"] --> N11["git"]
@@ -148,7 +146,7 @@ flowchart TD
     C3 <-->|"request, answer"| MCP
     C1 <-->|"STDIO, only the <br/> text of issues"| S9
     N9 <-->|issues| V2
-    S9 -->|"an issue requests <br/> its test"| MCP
+    MCP <-->|"an issue requests <br/> its test"| S9
     WD <-->|"alive / restart"| MCP
     Status up3@<-->|check result| S8
     Status up4@<-->|"runs or stopped, options"| S10
@@ -178,11 +176,11 @@ flowchart TD
     classDef target fill:#e6498033,stroke:#e64980,stroke-width:2px
     classDef mcp fill:#f08c0033,stroke:#f08c00,stroke-width:2px
     classDef native fill:#0c859933,stroke:#0c8599,stroke-width:2px
-    class A1,A2,L1 entry
-    class N1,N2,N3,N4,N5,N6,N7,N8,N9,N10,N11,N12 native
+    class A1,A2,A3,L1 entry
+    class N1,N2,N3,N4,N5,N6,N8,N9,N10,N11,N12 native
     class R1,R2,R3,V1,V2,V3 result
     class MCP,SCHED,JOBS,J1,J2,J3,J4,J5,J6,J8,J9,J10,J11,J12,Q6,S8,S10,WD,PR focus
-    class STAT,S1,S2,S3,S4,S5,S6,S7,S9,S11,S12 mcp
+    class STAT,S1,S2,S3,S4,S5,S6,S9,S11,S12 mcp
     classDef access fill:#868e9633,stroke:#868e96,stroke-width:2px
     class C1,C3 access
     classDef up marker-end:none
@@ -212,7 +210,6 @@ flowchart TD
     style M9 fill:#f08c0022,stroke:#f08c00,stroke-width:2px
     style M10 fill:#f08c0022,stroke:#f08c00,stroke-width:2px
     style M6 fill:#f08c0022,stroke:#f08c00,stroke-width:2px
-    style M7 fill:#f08c0022,stroke:#f08c00,stroke-width:2px
     style M8 fill:#f08c0022,stroke:#f08c00,stroke-width:2px
     style Interface fill:#7048e811,stroke:#7048e8,stroke-dasharray:5 5
     style Virtual fill:#e6498011,stroke:#e64980,stroke-width:3px,stroke-dasharray:5 5
@@ -240,7 +237,6 @@ What works today is listed in "Available Now" of [Main MCP](docs/tools/main-mcp.
 | Debug MCP | Slave | GDB, registers, crash dump. Its jobs run in the Target Board MCP, because only one process can hold the connection to a board | `gdb-multiarch`, `openocd` |
 | Equipment MCP, one for each instrument | Slave | **CT**: equipment test with oscilloscope, logic analyzer, power supply, multimeter | SCPI over the network or a serial port, built in; Digilent WaveForms SDK; Logic 2 for a Saleae |
 | **Patch MCP** | Slave | **Changes of the source of the target board**: bugs, patches, and which changes are in a build. It has no process of its own | `git` |
-| Git MCP | Slave | A helper, only if needed: commit and push. It does not exist today: the command `git` does it, by the agent or the local LLM | `git` |
 | GitHub MCP, the official one of GitHub | The only Sub MCP that the agent uses directly, without the Main MCP: it needs no board | Issues, and pull requests if allowed | `github-mcp-server` |
 | Local LLM MCP | Slave | The only Sub MCP with a **queue of its own** (FIFO or priority): one answer takes long, and there is one model. Its jobs and reports | `ollama` |
 <!-- --8<-- [end:mcp-servers] -->

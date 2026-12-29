@@ -53,7 +53,6 @@ flowchart LR
     | **The others** | Each one works only with the IDs of its own job |
     | **GitHub MCP** | Works **without the Main MCP**: a second connection of the agent, through the same SSH. It uses no board |
     | `lnxdev-mcp-issues` | Turns an `ISSUE_ID` into a test: it reads the issue with the GitHub MCP, and brings it to the Main MCP as a **request**. The Main MCP registers it, gives the board, and keeps the answer until GitHub has it |
-    | Git MCP | Not in the picture, because it does not exist: the command `git` commits and pushes |
 
 ## What Each Word Means
 

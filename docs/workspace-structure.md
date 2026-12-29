@@ -183,7 +183,6 @@ Each target has its own firmware or application, so each one is a project of its
 | No folder | [Debug MCP](tools/sub-mcp.md#debug-mcp) | - | Yes: its jobs run in the Target Board MCP, because only one process can hold the connection to a board |
 | `sub_mcp/profiling/` | [Profiling MCP](tools/sub-mcp.md#profiling-mcp) | `log.txt` | Yes |
 | `sub_mcp/equipment/<name>/` | [Equipment MCP](tools/sub-mcp.md#equipment-mcp) | `log.txt`, one folder for each instrument | Yes |
-| No folder | [Git MCP](tools/sub-mcp.md#git-mcp) | - | Does not exist; the command `git` does it |
 | `sub_mcp/docker/` | [Docker MCP](tools/docker-mcp.md) | `log.txt`: each build in Docker with its time, and when Docker has stopped | Yes |
 | `sub_mcp/monitor/` | [Monitor MCP](tools/monitor.md#monitor-mcp) | `log.txt` with all events, such as a missing cable | Yes |
 | `sub_mcp/local-llm/` | [Local LLM MCP](tools/local-llm.md) | `log.txt`, the queue, and `history.jsonl` | Yes |

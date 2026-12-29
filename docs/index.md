@@ -356,7 +356,6 @@ flowchart LR
         M3["Target Board MCP <br/> one for each board"]
         M4["Debug MCP"]
         M5["Equipment MCP <br/> one for each instrument"]
-        M6["Git MCP <br/> helper: commit, push"]
         M7["Local LLM MCP"]
         M9["Docker MCP <br/> images for the builds"]
         M12["Patch MCP <br/> bugs, patches"]
@@ -378,13 +377,12 @@ flowchart LR
         N11["terminal, cron"]
     end
     MAIN --> M1 & M2 & M3 & M4 & M5 & M7 & M9 & M10 & M11 & M12
-    MAIN -.->|only if needed| M6
     M1 --> N1
     M2 --> N2
     M3 --> N3
     M4 --> N4
     M5 --> N5
-    M6 & M12 --> N6
+    M12 --> N6
     M7 --> N7
     M9 --> N9
     M10 --> N10
@@ -397,7 +395,7 @@ flowchart LR
     classDef mcp fill:#f08c0033,stroke:#f08c00,stroke-width:2px
     classDef native fill:#0c859933,stroke:#0c8599,stroke-width:2px
     class MAIN focus
-    class CON,M1,M2,M3,M4,M5,M6,M7,M8,M9,M10,M11,M12 mcp
+    class CON,M1,M2,M3,M4,M5,M7,M8,M9,M10,M11,M12 mcp
     class N1,N2,N3,N4,N5,N6,N7,N8,N9,N10,N11 native
     class AGENT,SSH,ISS entry
     style MM fill:#f08c0011,stroke:#f08c00,stroke-width:3px
@@ -405,7 +403,7 @@ flowchart LR
     style Native fill:#0c859911,stroke:#0c8599,stroke-dasharray:5 5
 ```
 
-Each **Sub MCP** does the single jobs of one area with the Linux native tools and keeps its own status. While a pipeline uses its area, its status is `used` or `busy`, and names the run. Two always run and report by themselves: the [Docker MCP](tools/docker-mcp.md) knows whether Docker works and who builds in which image, and the [Monitor MCP](tools/monitor.md) finds what has died, such as a USB channel. The [GitHub MCP](tools/sub-mcp.md#github-mcp) is the official one of GitHub. It is the only one that the agent uses directly, because it needs no board. The Git MCP is only a helper for commit and push, and does not exist today, because the command `git` does it. Details: [Sub MCP](tools/sub-mcp.md).
+Each **Sub MCP** does the single jobs of one area with the Linux native tools and keeps its own status. While a pipeline uses its area, its status is `used` or `busy`, and names the run. Two always run and report by themselves: the [Docker MCP](tools/docker-mcp.md) knows whether Docker works and who builds in which image, and the [Monitor MCP](tools/monitor.md) finds what has died, such as a USB channel. The [GitHub MCP](tools/sub-mcp.md#github-mcp) is the official one of GitHub. It is the only one that the agent uses directly, because it needs no board. Details: [Sub MCP](tools/sub-mcp.md).
 
 ### Monitoring
 

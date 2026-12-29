@@ -31,7 +31,6 @@ flowchart LR
         M3["Target Board MCP <br/> one for each board"]
         M4["Debug MCP"]
         M5["Equipment MCP <br/> one for each instrument"]
-        M6["Git MCP <br/> helper: commit, push"]
         M7["Local LLM MCP"]
         M11["Patch MCP <br/> bugs, patches, <br/> changes in a build"]
         M9["Monitor MCP <br/> checks the others"]
@@ -51,7 +50,6 @@ flowchart LR
         N9["docker"]
     end
     MAIN --> M1 & M2 & M3 & M4 & M5 & M7 & M11
-    MAIN -.->|only if needed| M6
     M9 -->|reports| MAIN
     M12 -->|reports| MAIN
     CMD["Command <br/> in a terminal"] --> M10 -->|registers| MAIN
@@ -60,7 +58,7 @@ flowchart LR
     M3 --> N3
     M4 --> N4
     M5 --> N5
-    M6 & M11 --> N6
+    M11 --> N6
     M7 --> N7
     M12 --> N9
     SSH -->|STDIO| M8 --> N8
@@ -70,7 +68,7 @@ flowchart LR
     classDef mcp fill:#f08c0033,stroke:#f08c00,stroke-width:2px
     classDef native fill:#0c859933,stroke:#0c8599,stroke-width:2px
     class MAIN focus
-    class CON,M1,M2,M3,M4,M5,M6,M7,M8,M9,M10,M11,M12 mcp
+    class CON,M1,M2,M3,M4,M5,M7,M8,M9,M10,M11,M12 mcp
     class N1,N2,N3,N4,N5,N6,N7,N8,N9 native
     class AGENT,SSH,CMD entry
     style MM fill:#f08c0011,stroke:#f08c00,stroke-width:3px
@@ -87,15 +85,10 @@ flowchart LR
 
     The agent never talks to a Sub MCP directly. The only exception is the **GitHub MCP**, `lnxdev-github-mcp`: it needs no device of this server.
 
-!!! info "Git MCP and GitHub MCP are two different things"
-    | | Works on | Does | Started by | Today |
-    |---|---|---|---|---|
-    | **Git MCP** | Your folder on the server | Commit and push | It would be the Main MCP | Does not exist: the command `git` does it |
-    | **GitHub MCP** | The website GitHub | Issues, and pull requests if allowed | The AI agent, through SSH | **Works**, the official one |
+!!! info "The GitHub MCP does not commit"
+    It reads and writes **issues** on the website, and needs no board. **Commit and push** is done by the command `git`, with the login of `gh`, see [GitHub MCP](#github-mcp).
 
-    The GitHub MCP works **without the Main MCP**, because it uses no board. An issue is only a **request**: `lnxdev-mcp-issues` brings it to the Main MCP, which registers it and gives the board, see [GitHub Issue-driven Workflow](github-issue-driven-workflow.md).
-
-    More in [Git MCP](#git-mcp) and [GitHub MCP](#github-mcp).
+    An issue is only a **request**: `lnxdev-mcp-issues` brings it to the Main MCP, which registers it and gives the board, see [GitHub Issue-driven Workflow](github-issue-driven-workflow.md).
 
 !!! info "The Monitor MCP is a Sub MCP too"
     It is one of the Slaves of the Main MCP, but does no jobs, so it has no Linux tools of its own: it **checks the other Sub MCPs**. The Main MCP starts it together with itself, see [Monitor MCP](monitor.md#monitor-mcp).
@@ -288,7 +281,7 @@ See it with `lnxdev-cli status`, see [an example](main-mcp.md#tools). How the ch
 
 <br/>
 
-**These are all: 11 Sub MCPs.** Each name leads to its description below. The Git MCP does not exist today:
+**These are all: 11 Sub MCPs.** Each name leads to its description below.
 
 | Sub MCP | What it does | Its channels | Today |
 |---|---|---|---|
@@ -303,7 +296,6 @@ See it with `lnxdev-cli status`, see [an example](main-mcp.md#tools). How the ch
 | **[Monitor MCP](#monitor-mcp)** | Checks the others, and finds dead channels | Reports all of them | Yes, always running |
 | **[CLI MCP](#cli-mcp)** | Commands in a terminal, last in line | Those of its job | Yes |
 | **[GitHub MCP](#github-mcp)** | Reads and writes issues. The test of an issue is requested from the Main MCP | None | Yes |
-| [Git MCP](#git-mcp) | Commit and push, a helper | None | No: the command `git` does it |
 
 **Not a Sub MCP, but also in `lnxdev-cli status`,** because only one job, or a limited number, can use them:
 
@@ -1103,27 +1095,45 @@ config:
     curve: step
 ---
 flowchart LR
-    AG["AI Agent"] ==> SSH["SSH <br/> to the server"]
-    SSH ==>|"STDIO, only the <br/> text of issues"| GH["GITHUB MCP <br/> lnxdev-github-mcp"]
-    subgraph MM["MAIN MCP"]
-        LD["lnxdev-agent_mcp"] -->|local socket| MAIN["lnxdev-main_mcp"]
+    subgraph PC["YOUR PC (HOST)"]
+        AG["AI Agent"] ==> GHC["gh <br/> your own login"]
     end
-    SSH -->|STDIO| LD
-    MAIN --> SUB["Other Sub MCPs <br/> boards, builds"]
-    RUN["lnxdev-mcp-issues <br/> tests from issues"] ==>|STDIO| GH
-    RUN -->|request, <br/> local socket| MAIN
-    GH -->|HTTPS| WEB["GitHub issues"]
+    AG ==> SSH["SSH <br/> to the server"]
+    subgraph SRV["LINUX SERVER"]
+        SSH ==>|"STDIO, only the <br/> text of issues"| GH["GITHUB MCP <br/> lnxdev-github-mcp"]
+        RUN["lnxdev-mcp-issues <br/> tests from issues"] ==>|STDIO| GH
+        RUN -->|request| MAIN["MAIN MCP"]
+        SSH -->|STDIO| MAIN
+    end
+    subgraph WEB["GITHUB"]
+        P["git push <br/> your source"]
+        A["Actions <br/> has the CI passed?"]
+        I["Issues"]
+    end
+    GHC ==>|HTTPS| P & A & I
+    GH ==>|"HTTPS, token"| I
 
     classDef entry fill:#1c7ed633,stroke:#1c7ed6,stroke-width:2px
     classDef result fill:#2f9e4433,stroke:#2f9e44,stroke-width:2px
     classDef focus fill:#f08c0066,stroke:#f08c00,stroke-width:4px,font-weight:bold
     classDef mcp fill:#f08c0033,stroke:#f08c00,stroke-width:2px
     class AG,SSH,RUN entry
-    class GH focus
-    class LD,MAIN,SUB mcp
-    class WEB result
-    style MM fill:#f08c0011,stroke:#f08c00,stroke-width:3px
+    class GH,GHC focus
+    class MAIN mcp
+    class P,A,I result
+    style PC fill:#1c7ed611,stroke:#1c7ed6,stroke-dasharray:5 5
+    style SRV fill:#f08c0011,stroke:#f08c00,stroke-dasharray:5 5
+    style WEB fill:#2f9e4411,stroke:#2f9e44,stroke-dasharray:5 5
 ```
+
+**Two ways lead to GitHub, both over HTTPS:**
+
+| Way | Where | Login | Does |
+|---|---|---|---|
+| **`gh`** | Your PC (Host), by the AI agent or you | Your own, once with the browser | **`git push`** of your source, **issues**, and **Actions**: has the CI passed? |
+| **GitHub MCP** | Linux server, also at night | [GitHub Token](../github-docker-setup.md#github-token) | **Issues** only |
+
+`git push` is a command of `git`; `gh` gives it the login, see [Commit and Push](../github-docker-setup.md#commit-and-push).
 
 | Connection of the agent, through SSH with STDIO | For |
 |---|---|
@@ -1165,60 +1175,8 @@ Without a [token](../github-docker-setup.md#github-token), an agent can still us
 toolsets = ["issues", "pull_requests"]
 ```
 
-#### Git MCP
-
-A **helper**, which is added only if it is needed. The [GitHub MCP](#github-mcp) and the command `git` already do the work:
-
-| | Works on | Does | Today |
-|---|---|---|---|
-| **[GitHub MCP](#github-mcp)** | The website GitHub | Issues, and pull requests if allowed | **Yes**, the official one |
-| **`git`**, a command | Your folder on the server | Commit, push, branches | **Yes**: the AI agent, or the local LLM with `delegate_work` |
-| Git MCP | Your folder on the server | The same as `git`, as MCP tools | Only if needed |
-
-??? question "Why does the GitHub MCP not do all of it?"
-    A commit starts with the changed files in **your folder**, and the GitHub MCP sees only what is already on GitHub. This server also allows it only issues and pull requests.
-
-This is what a Git MCP would do. Issues and pull requests are not in it, because they belong to the GitHub MCP:
-
-```mermaid
----
-config:
-  layout: elk
-  flowchart:
-    curve: step
----
-flowchart LR
-    Q["MAIN MCP"] --> M["GIT MCP"]
-    subgraph Do["Does"]
-        D0["Commit"]
-        D1["Push"]
-    end
-    subgraph With["Linux native tools"]
-        N0["git"]
-    end
-    O["GitHub"]
-    M --> D0 & D1
-    D0 & D1 --> N0
-    N0 -->|push| O
-
-    classDef entry fill:#1c7ed633,stroke:#1c7ed6,stroke-width:2px
-    classDef result fill:#2f9e4433,stroke:#2f9e44,stroke-width:2px
-    classDef focus fill:#f08c0066,stroke:#f08c00,stroke-width:4px,font-weight:bold
-    classDef mcp fill:#f08c0033,stroke:#f08c00,stroke-width:2px
-    classDef native fill:#0c859933,stroke:#0c8599,stroke-width:2px
-    class Q entry
-    class M focus
-    class D0,D1 mcp
-    class N0 native
-    class O result
-    style Do fill:#f08c0011,stroke:#f08c00,stroke-dasharray:5 5
-    style With fill:#0c859911,stroke:#0c8599,stroke-dasharray:5 5
-```
-
-| | Tools |
-|---|---|
-| **Today** | No tools and no process of its own. `delegate_work` commits and pushes, and the command `lnxdev-cli pr` writes pull requests, see [Local LLM](local-llm.md). |
-| Only if needed | A Sub MCP with its own status |
+??? question "Why does the GitHub MCP not push?"
+    A commit starts with the changed files in **your folder**, and the GitHub MCP sees only what is already on GitHub. On the server, `git` pushes only the test results to the [DB Branch](../tests/index.md#server-and-db-branch), and what the local LLM gets with `delegate_work`.
 
 ## All MCP Servers
 
