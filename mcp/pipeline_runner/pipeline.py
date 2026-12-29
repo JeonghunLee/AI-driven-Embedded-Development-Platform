@@ -252,6 +252,7 @@ class Run:
         self._flash_speed = 0
         self._kernel_since = last_moment()
         self._uart_log = ""
+        self._serial_added: dict[Path, int] = {}  # the logs of tests that are in the UART log already
         self._release = actions.reserve(config)
         self._actions = actions
         self._results = results
@@ -746,7 +747,6 @@ class Run:
             command = profiler_command(step.profiler, command, output)
         is_pytest = report.stage in ("test", "check") and any("lnxdev-pytest" in part or part == "--test-id" for part in step.command)
         opens_uart = self.config.device and is_pytest
-        begun = time.time()
         alone = self._actions.tool(self.config, step.profiler, self._stop) if step.profiler in ONE_AT_A_TIME else nullcontext()
         with alone, self._actions.uart_for_tests(self.config.device) if opens_uart else nullcontext() as virtual_uart:
             if virtual_uart:  # so that a test in mock mode sees the firmware that CD has started
@@ -754,7 +754,7 @@ class Run:
             failure = run_command(command, directory or self.config.directory, step.timeout_seconds, log, stop, environment,
                                   cleanup_seconds=CLEANUP_SECONDS if is_pytest else 0)  # fmt: skip
         if opens_uart:
-            self._add_serial_of_tests(begun)
+            self._add_serial_of_tests()
         if step.profiler:
             profile = profiler_result(step.profiler, output)
             with self._mutex:
@@ -762,13 +762,15 @@ class Run:
             failure = profiler_failure(step.profiler, failure, profile)
         return failure
 
-    def _add_serial_of_tests(self, begun: float) -> None:
+    def _add_serial_of_tests(self) -> None:
         """Put what the tests have read into the UART log of the run: they had the serial port meanwhile."""
         parts = []
         for path in sorted(run_files(self._repetition, "test-*.log"), key=lambda path: path.stat().st_mtime):
             with suppress(OSError):
                 _, found, serial = path.read_text(encoding="utf-8", errors="replace").partition(f"\n{SERIAL_LOG}")
-                if found and path.stat().st_mtime >= begun - 1:
+                written = path.stat().st_mtime_ns
+                if found and self._serial_added.get(path) != written:  # a test can run again in a later step
+                    self._serial_added[path] = written
                     name = path.stem.removeprefix(f"{self._repetition.name}-test-")
                     lines = itertools.takewhile(str.strip, serial.split("\n")[1:])
                     parts.append("\n".join([f"--- {name} had the serial port, seconds since its start ---", *lines]))

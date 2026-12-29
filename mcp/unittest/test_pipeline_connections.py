@@ -423,6 +423,7 @@ device = "board-p"
 [pipelines.shared.test]
 before = {{ power = "cycle", off_seconds = 0.1, expect = "login:", timeout_seconds = 3 }}
 own = {{ {opens.replace('.close()', '.close(); ' + writes)}, "lnxdev-pytest"] }}
+short = {{ command = ["true", "lnxdev-pytest"] }}
 after = {{ power = "cycle", off_seconds = 0.1, expect = "login:", timeout_seconds = 3 }}
 other = {{ {opens}] }}
 """)
@@ -435,7 +436,7 @@ other = {{ {opens}] }}
     assert text.count("login:") == 2  # also what came before the port was given away
     own = text.index("--- CT-UART-901 had the serial port")
     assert text.index("login:") < own < text.index("RX  pong") < text.rindex("login:")  # what the test has read, at its place
-    assert "printed by pytest" not in text
+    assert "printed by pytest" not in text and text.count("CT-UART-901") == 1  # the next step does not add it again
 
 
 def test_a_job_waits_until_the_device_is_free():
