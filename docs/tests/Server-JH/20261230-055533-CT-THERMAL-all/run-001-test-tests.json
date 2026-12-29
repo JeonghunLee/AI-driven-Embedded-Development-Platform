@@ -1,0 +1,164 @@
+{
+  "run_id": "20261230-055533-CT-THERMAL-all",
+  "server": "Server-JH",
+  "started": "2026-12-30T05:55:33+09:00",
+  "step": "test.tests",
+  "status": "passed",
+  "seconds": 9.3,
+  "values": {},
+  "tests": {
+    "CT-THERMAL-001": {
+      "mode": "mock",
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 0.433,
+      "values": {
+        "highest": [
+          25.2,
+          25.2,
+          25.2
+        ],
+        "mean": [
+          25.00006875,
+          25.00006875,
+          25.00006875
+        ],
+        "lowest": [
+          24.77,
+          24.77,
+          24.77
+        ]
+      },
+      "description": "Take a thermal image of the board and check its range",
+      "category": "functional",
+      "fixture_id": "",
+      "picture": "The temperatures of the board without a load: light is cold, dark is hot. The colors should be even. A dark spot already here is a part that gets warm without work.",
+      "sources": "",
+      "why": "",
+      "measured": "",
+      "terms": {},
+      "hw_ids": []
+    },
+    "CT-THERMAL-002": {
+      "mode": "mock",
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 0.43,
+      "values": {
+        "cpu": [
+          70.2,
+          70.2,
+          70.2
+        ],
+        "power": [
+          53.17,
+          53.17,
+          53.17
+        ],
+        "memory": [
+          40.52,
+          40.52,
+          40.52
+        ]
+      },
+      "description": "Check the temperature of each part of the board under load",
+      "category": "functional",
+      "fixture_id": "",
+      "picture": "The board under load, with a frame around each part that is checked. The processor may be the darkest one. A dark place outside of the frames is a part that nobody checks yet.",
+      "sources": "",
+      "why": "",
+      "measured": "",
+      "terms": {},
+      "hw_ids": []
+    },
+    "CT-THERMAL-003": {
+      "mode": "mock",
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 0.134,
+      "values": {
+        "hot_spots": [
+          2,
+          2,
+          2
+        ]
+      },
+      "description": "Find the places that are much warmer than the board",
+      "category": "functional",
+      "fixture_id": "",
+      "picture": "",
+      "sources": "",
+      "why": "",
+      "measured": "",
+      "terms": {},
+      "hw_ids": []
+    },
+    "CT-THERMAL-004": {
+      "mode": "mock",
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 0.51,
+      "values": {
+        "highest_rise": [
+          45.16,
+          45.16,
+          45.16
+        ],
+        "x": [
+          62,
+          62,
+          62
+        ],
+        "y": [
+          52,
+          52,
+          52
+        ]
+      },
+      "description": "Compare the board before and under load, and find what warms up",
+      "category": "functional",
+      "fixture_id": "",
+      "picture": "Only the difference between before and under load. Light places have not changed. The dark ones have become warmer, and so belong to the work that was started.",
+      "sources": "",
+      "why": "",
+      "measured": "",
+      "terms": {},
+      "hw_ids": []
+    },
+    "CT-THERMAL-005": {
+      "mode": "mock",
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 2.281,
+      "values": {
+        "final": [
+          60.4225561836235,
+          60.4225561836235,
+          60.4225561836235
+        ],
+        "time_constant_s": [
+          40.000236116264404,
+          40.000236116264404,
+          40.000236116264404
+        ]
+      },
+      "description": "Predict the final temperature of the processor from its warm-up",
+      "category": "timing",
+      "fixture_id": "",
+      "picture": "The temperature of the processor while it warms up. It rises fast at first, and then more and more slowly to its final value. A line that keeps rising straight has no sufficient cooling.",
+      "sources": "",
+      "why": "",
+      "measured": "",
+      "terms": {},
+      "hw_ids": []
+    }
+  },
+  "failure": "",
+  "issues": [],
+  "log": "run-001-test-tests.log"
+}

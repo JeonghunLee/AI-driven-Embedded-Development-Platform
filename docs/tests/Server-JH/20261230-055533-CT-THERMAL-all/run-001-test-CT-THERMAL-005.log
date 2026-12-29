@@ -1,0 +1,52 @@
+CT-THERMAL-005, mock: PASS after 2.281 s, ended 2026-12-30 05:55:42
+What it checks: Predict the final temperature of the processor from its warm-up
+Board: NoBoard
+Instruments: Thermal Camera
+
+--- Steps of the test ---
+PASS Warm-up
+
+--- Values ---
+final = 60.4225561836235
+time_constant_s = 40.000236116264404
+
+--- What happened, in seconds since the start of the test ---
+    0.001 s  MockThermalCamera.connect() (0.0 ms)
+    0.001 s  MockThermalCamera.capture() -> ThermalImage(rows=120 entries [160 entries [25, 25.08, 24.96, ...], 160 entries [25.06, 25.02, 25.06, ...], 160 entries [25.03, 25.04, 24.96, ...], ...]) (149.3 ms)
+    0.151 s  MockThermalCamera.wait(5) (0.0 ms)
+    0.151 s  MockThermalCamera.capture() -> ThermalImage(rows=120 entries [160 entries [24.89, 24.97, 24.98, ...], 160 entries [25.05, 24.97, 25.03, ...], 160 entries [25, 25.03, 25, ...], ...]) (134.8 ms)
+    0.286 s  MockThermalCamera.wait(5) (0.0 ms)
+    0.286 s  MockThermalCamera.capture() -> ThermalImage(rows=120 entries [160 entries [24.94, 25.02, 25.05, ...], 160 entries [24.97, 25.03, 24.96, ...], 160 entries [25.03, 24.98, 25.02, ...], ...]) (113.1 ms)
+    0.400 s  MockThermalCamera.wait(5) (0.0 ms)
+    0.400 s  MockThermalCamera.capture() -> ThermalImage(rows=120 entries [160 entries [24.97, 25.01, 24.95, ...], 160 entries [25.08, 25.08, 25.08, ...], 160 entries [24.93, 25.11, 25.03, ...], ...]) (114.3 ms)
+    0.515 s  MockThermalCamera.wait(5) (0.0 ms)
+    0.515 s  MockThermalCamera.capture() -> ThermalImage(rows=120 entries [160 entries [24.88, 25.1, 25.11, ...], 160 entries [24.97, 24.98, 25.09, ...], 160 entries [25.11, 25.03, 25.14, ...], ...]) (108.6 ms)
+    0.624 s  MockThermalCamera.wait(5) (0.0 ms)
+    0.624 s  MockThermalCamera.capture() -> ThermalImage(rows=120 entries [160 entries [25, 25.06, 24.95, ...], 160 entries [24.99, 25.01, 25.05, ...], 160 entries [25.01, 25.06, 25.05, ...], ...]) (112.8 ms)
+    0.737 s  MockThermalCamera.wait(5) (0.0 ms)
+    0.737 s  MockThermalCamera.capture() -> ThermalImage(rows=120 entries [160 entries [25.08, 25.01, 25.07, ...], 160 entries [25.08, 25.1, 24.92, ...], 160 entries [24.99, 25.02, 25.18, ...], ...]) (118.2 ms)
+    0.856 s  MockThermalCamera.wait(5) (0.0 ms)
+    0.856 s  MockThermalCamera.capture() -> ThermalImage(rows=120 entries [160 entries [25.04, 25.05, 25.02, ...], 160 entries [25.03, 25.08, 25.08, ...], 160 entries [25.04, 25.06, 24.97, ...], ...]) (110.1 ms)
+    0.966 s  MockThermalCamera.wait(5) (0.0 ms)
+    0.966 s  MockThermalCamera.capture() -> ThermalImage(rows=120 entries [160 entries [25.07, 25.02, 25.01, ...], 160 entries [25.03, 24.97, 25.06, ...], 160 entries [24.98, 25.07, 25.01, ...], ...]) (142.1 ms)
+    1.109 s  MockThermalCamera.wait(5) (0.0 ms)
+    1.109 s  MockThermalCamera.capture() -> ThermalImage(rows=120 entries [160 entries [25.09, 25.04, 25.06, ...], 160 entries [25.1, 25.15, 25.04, ...], 160 entries [25.08, 25.01, 25.18, ...], ...]) (121.3 ms)
+    1.231 s  MockThermalCamera.wait(5) (0.0 ms)
+    1.231 s  MockThermalCamera.capture() -> ThermalImage(rows=120 entries [160 entries [25, 25.12, 25.07, ...], 160 entries [25.04, 25.03, 25.07, ...], 160 entries [25.04, 25.06, 25.02, ...], ...]) (124.3 ms)
+    1.356 s  MockThermalCamera.wait(5) (0.0 ms)
+    1.356 s  MockThermalCamera.capture() -> ThermalImage(rows=120 entries [160 entries [25.06, 25.07, 24.97, ...], 160 entries [25.04, 25.12, 25.21, ...], 160 entries [25.05, 25.12, 25.06, ...], ...]) (141.7 ms)
+    1.498 s  MockThermalCamera.wait(5) (0.0 ms)
+    1.498 s  MockThermalCamera.capture() -> ThermalImage(rows=120 entries [160 entries [25.03, 25.07, 25.03, ...], 160 entries [25.04, 25.13, 25.02, ...], 160 entries [25.01, 25.06, 25.04, ...], ...]) (175.8 ms)
+    1.675 s  MockThermalCamera.wait(5) (0.0 ms)
+    1.675 s  MockThermalCamera.capture() -> ThermalImage(rows=120 entries [160 entries [25.06, 25.07, 25.02, ...], 160 entries [24.98, 25.1, 25.05, ...], 160 entries [25.02, 25.03, 25, ...], ...]) (132.3 ms)
+    1.807 s  MockThermalCamera.wait(5) (0.0 ms)
+    1.808 s  MockThermalCamera.capture() -> ThermalImage(rows=120 entries [160 entries [25.03, 25.12, 25.15, ...], 160 entries [25.09, 25.02, 25.02, ...], 160 entries [25.04, 25.11, 25.02, ...], ...]) (119.4 ms)
+    1.927 s  MockThermalCamera.wait(5) (0.0 ms)
+    1.927 s  MockThermalCamera.capture() -> ThermalImage(rows=120 entries [160 entries [25.11, 25.19, 25.08, ...], 160 entries [25.02, 25.08, 25.13, ...], 160 entries [25.1, 25.05, 25.08, ...], ...]) (130.0 ms)
+    2.058 s  MockThermalCamera.wait(5) (0.0 ms)
+    2.058 s  MockThermalCamera.capture() -> ThermalImage(rows=120 entries [160 entries [25.05, 25.04, 25.04, ...], 160 entries [25.14, 25.07, 25.08, ...], 160 entries [24.99, 25.08, 25.02, ...], ...]) (94.5 ms)
+    2.153 s  MockThermalCamera.wait(5) (0.0 ms)
+    2.153 s  MockThermalCamera.capture() -> ThermalImage(rows=120 entries [160 entries [25.07, 25.05, 25, ...], 160 entries [25.1, 25.07, 25.11, ...], 160 entries [25.07, 25, 25.05, ...], ...]) (128.5 ms)
+    2.282 s  MockThermalCamera.wait(5) (0.0 ms)
+    2.282 s  step: PASS Warm-up
+    2.283 s  MockThermalCamera.disconnect() (0.0 ms)

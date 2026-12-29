@@ -1,0 +1,30 @@
+{
+  "run_id": "20261230-055533-CT-THERMAL-all",
+  "server": "Server-JH",
+  "test_id": "CT-THERMAL-001",
+  "status": "PASS",
+  "mode": "mock",
+  "seconds": 0.433,
+  "category": "functional",
+  "fixture_id": "",
+  "ended": "2026-12-30T05:55:39+09:00",
+  "interfaces": [],
+  "equipments": [
+    "Thermal Camera"
+  ],
+  "tools": [],
+  "metrics": {
+    "highest": 25.2,
+    "mean": 25.00006875,
+    "lowest": 24.77
+  },
+  "statistics": {},
+  "sub_tests": [
+    {
+      "name": "Image",
+      "status": "PASS",
+      "capture": "run-001-test-CT-THERMAL-001-1.svg"
+    }
+  ],
+  "log": "run-001-test-CT-THERMAL-001.log"
+}

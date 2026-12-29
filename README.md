@@ -34,6 +34,7 @@ The versions before. Only the files of `mcp/configs` are kept, because the pipel
 
 | Job | Server | CT_ID or DV_ID | Test Pipeline | Board | Result | Failed runs |
 |---|---|---|---|---|---|---|
+| [20261230-055533-CT-THERMAL-all](docs/tests/Server-JH/20261230-055533-CT-THERMAL-all.md) | Server-JH | CT-THERMAL-* | - | MOCK | **passed** | 0 of 1 |
 | [20261230-055533-CT-SPI-all](docs/tests/Server-JH/20261230-055533-CT-SPI-all.md) | Server-JH | CT-SPI-* | - | MOCK | **passed** | 0 of 1 |
 | [20261230-055533-CT-SOFTCORE-all](docs/tests/Server-JH/20261230-055533-CT-SOFTCORE-all.md) | Server-JH | CT-SOFTCORE-* | - | MOCK | **passed** | 0 of 1 |
 | [20261230-055209-CT-UART-003](docs/tests/Server-JH/20261230-055209-CT-UART-003.md) | Server-JH | CT-UART-003 | - | HIL BD-ESP32 | **passed** | 0 of 1 |
@@ -133,6 +134,5 @@ The versions before. Only the files of `mcp/configs` are kept, because the pipel
 | [20261228-075006-board-test](docs/tests/Server-JH/20261228-075006-board-test.md) | Server-JH | CT-PROFILE-002 | - | HIL ft2232 | **passed** | 0 of 3 |
 | [20261228-074824-board-test](docs/tests/Server-JH/20261228-074824-board-test.md) | Server-JH | CT-PROFILE-001 | - | HIL ft2232 | **passed** | 0 of 3 |
 | [20261228-074803-board-test](docs/tests/Server-JH/20261228-074803-board-test.md) | Server-JH | CT-JTAG-004 | - | HIL ft2232 | **passed** | 0 of 3 |
-| [20261228-074738-board-test](docs/tests/Server-JH/20261228-074738-board-test.md) | Server-JH | CT-JTAG-003 | - | HIL ft2232 | **passed** | 0 of 3 |
 
-The latest 100 of 488 reports. All are in `docs/tests`.
+The latest 100 of 489 reports. All are in `docs/tests`.

@@ -1,0 +1,19 @@
+CT-THERMAL-003, mock: PASS after 0.134 s, ended 2026-12-30 05:55:39
+What it checks: Find the places that are much warmer than the board
+Board: NoBoard
+Instruments: Thermal Camera
+
+--- Steps of the test ---
+PASS 70.2 degree at x=60 y=50
+PASS 53.2 degree at x=121 y=79
+
+--- Values ---
+hot_spots = 2
+
+--- What happened, in seconds since the start of the test ---
+    0.001 s  MockThermalCamera.connect() (0.0 ms)
+    0.002 s  MockThermalCamera.wait(300) (0.0 ms)
+    0.002 s  MockThermalCamera.capture() -> ThermalImage(rows=120 entries [160 entries [25.07, 25.15, 25.04, ...], 160 entries [25.13, 25.09, 25.15, ...], 160 entries [25.1, 25.11, 25.04, ...], ...]) (128.3 ms)
+    0.135 s  step: PASS 70.2 degree at x=60 y=50
+    0.135 s  step: PASS 53.2 degree at x=121 y=79
+    0.136 s  MockThermalCamera.disconnect() (0.0 ms)

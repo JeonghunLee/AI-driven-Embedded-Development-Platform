@@ -1,0 +1,20 @@
+CT-THERMAL-004, mock: PASS after 0.51 s, ended 2026-12-30 05:55:40
+What it checks: Compare the board before and under load, and find what warms up
+Board: NoBoard
+Instruments: Thermal Camera
+
+--- Steps of the test ---
+PASS Rise
+
+--- Values ---
+highest_rise = 45.16
+x = 62
+y = 52
+
+--- What happened, in seconds since the start of the test ---
+    0.001 s  MockThermalCamera.connect() (0.0 ms)
+    0.002 s  MockThermalCamera.capture() -> ThermalImage(rows=120 entries [160 entries [25, 25.08, 24.96, ...], 160 entries [25.06, 25.02, 25.06, ...], 160 entries [25.03, 25.04, 24.96, ...], ...]) (150.2 ms)
+    0.152 s  MockThermalCamera.wait(300) (0.0 ms)
+    0.152 s  MockThermalCamera.capture() -> ThermalImage(rows=120 entries [160 entries [24.96, 25.04, 25.05, ...], 160 entries [25.11, 25.04, 25.1, ...], 160 entries [25.06, 25.1, 25.07, ...], ...]) (141.1 ms)
+    0.511 s  step: PASS Rise
+    0.513 s  MockThermalCamera.disconnect() (0.0 ms)
