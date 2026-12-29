@@ -1,0 +1,26 @@
+DV-RTL-003, mock: PASS after 2.686 s, ended 2026-12-29 17:12:07
+What it checks: FIFO of an FT2232H and a simulated FPGA: a counter arrives without lost bytes, also with pauses
+Tools: cocotb, Icarus Verilog
+Fixture: FIXTURE-022
+
+--- Steps of the test ---
+PASS Pins of the FIFO, without pauses
+PASS No byte is lost
+PASS Pins of the FIFO, with pauses
+PASS No byte is lost with pauses
+
+--- Values ---
+megabytes_per_second_without_pauses = 60.0
+megabytes_per_second_with_pauses = 47.9
+
+--- What happened, in seconds since the start of the test ---
+    0.000 s  FPGASimulator.connect() (0.4 ms)
+    0.001 s  FPGASimulator.run('fifo_link', mode=1, send='', receive=4096, pauses=False) -> Simulation(signals={clk: 8211 entries [[0, 1], [8.333, 0], [16.666, 1], ...], data_in: [[0, 'z']], free: [[0, 1]], mode: [[0, 1]], pop: [[0, 0], [83.33, 1]], received: [[0, 0]], rst_n: [[0, 0], [33.332, 1]], 
+    0.002 s  program: python -c import sys from pathlib import Path from cocotb_tools.runner import get_runner logic, folder, build = sys.argv[1], Path(sys.argv[2]), sys.argv[3] runner = get_runner("icarus") runner.build(sources=[folder / f"{logic}.v", folder / "waves.v"], hdl_toplevel=logic, build_
+    1.207 s  step: PASS Pins of the FIFO, without pauses
+    1.208 s  step: PASS No byte is lost
+    1.208 s  FPGASimulator.run('fifo_link', mode=1, send='', receive=4096, pauses=True) -> Simulation(signals={clk: 10267 entries [[0, 1], [8.333, 0], [16.666, 1], ...], data_in: [[0, 'z']], free: 1606 entries [[0, 1], [199.992, 0], [233.324, 1], ...], mode: [[0, 1]], pop: 1607 entries [[0, 0], [99.
+    1.208 s  program: python -c import sys from pathlib import Path from cocotb_tools.runner import get_runner logic, folder, build = sys.argv[1], Path(sys.argv[2]), sys.argv[3] runner = get_runner("icarus") runner.build(sources=[folder / f"{logic}.v", folder / "waves.v"], hdl_toplevel=logic, build_
+    2.684 s  step: PASS Pins of the FIFO, with pauses
+    2.685 s  step: PASS No byte is lost with pauses
+    2.687 s  FPGASimulator.disconnect() (0.7 ms)
