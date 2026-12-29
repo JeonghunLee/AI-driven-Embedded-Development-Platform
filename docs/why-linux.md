@@ -178,7 +178,7 @@ On a computer with only Linux, you plug in the cable and nothing else. In WSL, e
 !!! danger "WSL: attach the device again after each restart"
     This needs no administrator. It is also needed after you unplug the cable. After a change to **another USB port**, share it there first.
 
-    Run the VS Code Task **`Setup: Attach USB to WSL`** in VS Code on your PC. It attaches every device that you have shared, one after another, and checks each one. If one fails, it stops there. For a single device, type:
+    Run the VS Code Task **`Setup: Attach USB to WSL`** in VS Code on the Host (your PC). It attaches every device that you have shared, one after another, and checks each one. If one fails, it stops there. For a single device, type:
 
     ```powershell
     usbipd attach --wsl --busid <id>

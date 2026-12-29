@@ -8,7 +8,7 @@
 
 A **VS Code Task** is a command that you start from a menu instead of typing it: select **Terminal > Run Task**, and select its name. It asks for what it needs, and can run again without harm. **The window decides where it runs**, and each window shows only its own tasks:
 
-| | **Host Tasks**: your PC | **Server Tasks**: Linux |
+| | **Host Tasks**: your PC, Windows or Linux | **Server Tasks**: the Linux server |
 |---|---|---|
 | **Open in VS Code** | This repository | `~/workspace` on the server, with **Remote-SSH: Connect to Host** |
 | **Bottom left of the window** | No server name | `SSH: dev-server` |

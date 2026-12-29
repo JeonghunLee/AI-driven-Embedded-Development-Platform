@@ -46,7 +46,7 @@ flowchart LR
 !!! danger "VS Code Tasks: Host or Server?"
     VS Code has **two windows with two different `tasks.json`**, and both have a `Setup-1` and a `Setup-2`:
 
-    | | **Host Tasks**: your PC | **Server Tasks**: Linux |
+    | | **Host Tasks**: your PC, Windows or Linux | **Server Tasks**: the Linux server |
     |---|---|---|
     | **Open in VS Code** | This repository | `~/workspace`, through SSH |
     | **Bottom left of the window** | No server name | `SSH: dev-server` |
@@ -57,7 +57,7 @@ flowchart LR
 
 !!! tip "Start a task on the Server"
     1. Press ++f1++, select **Remote-SSH: Connect to Host**, then `dev-server`, and open the folder `~/workspace`. In this name of VS Code, "Host" means the server.
-    2. Select **Terminal → Run Task**, then the task. If it is not in the list, you are in VS Code on your PC, the Host.
+    2. Select **Terminal → Run Task**, then the task. If it is not in the list, you are in VS Code on the Host (your PC).
     3. Answer in the terminal below: `Setup-2` asks what to install, and for your password on the server.
 
     All tasks of both windows are in [VS Code Tasks](vs-code-tasks.md).

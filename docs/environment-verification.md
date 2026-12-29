@@ -210,7 +210,7 @@ GH_TOKEN="$(cat ~/.config/lnxdev-mcp/github-token)" gh issue list --repo OWNER/R
 
 ```mermaid
 flowchart LR
-    subgraph PC["HOST: your PC"]
+    subgraph PC["HOST: your PC, Windows or Linux"]
         UI["VS Code <br/> window, keyboard"] --> EXT["Extension <br/> REMOTE - SSH"]
     end
     subgraph SRV["SERVER: Linux"]

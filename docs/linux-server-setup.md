@@ -40,13 +40,13 @@ flowchart LR
 
 <br/>
 
-!!! danger "Host Tasks: in VS Code on your PC"
-    The **VS Code Host Tasks** install the server. They are in `.vscode/tasks.json` of this repository: open this repository in VS Code **on your PC**, then select **Terminal → Run Task**. VS Code on the Linux server has [other tasks with the same numbers](vs-code-tasks.md), the **Server Tasks**.
+!!! danger "Host Tasks: in VS Code on the Host (your PC)"
+    The **VS Code Host Tasks** install the server. They are in `.vscode/tasks.json` of this repository: open this repository in **VS Code on the Host (your PC, Windows or Linux)**, then select **Terminal → Run Task**. VS Code on the Linux server has [other tasks with the same numbers](vs-code-tasks.md), the **Server Tasks**.
 
 ??? question "What is a Host Task, and how do I start it?"
     A **VS Code Task** is a command that you select in a menu instead of typing it. A **Host Task** runs on your PC, and reaches the server through SSH.
 
-    | Step | In VS Code on your PC |
+    | Step | In VS Code on the Host (your PC) |
     |---|---|
     | **1. Open this repository** | **File → Open Folder**, the folder of the clone. The bottom left must **not** say `SSH: dev-server` |
     | **2. Open the list** | **Terminal → Run Task** |
@@ -64,7 +64,7 @@ The whole way, from the installation to the check:
 
 ```mermaid
 flowchart LR
-    subgraph PC["VS Code on your PC"]
+    subgraph PC["VS Code on the Host: your PC, Windows or Linux"]
         K["1. Copy <br/> SSH key"] --> I["2. INSTALL <br/> server and tools"]
         I --> C["3. Connect <br/> the AI agent"]
     end
@@ -116,7 +116,7 @@ Nobody needs these three for the installation. Each one is only for a special ca
 | Task | Only if | Run it in |
 |---|---|---|
 | `Setup Option: GitHub SSH Key` | **For the Git of your target project**: the server itself pushes `target_projects/<name>/` to GitHub, see [Server to GitHub](workspace-structure.md#server-to-github) | VS Code on the Linux server |
-| `Setup: Attach USB to WSL` | The server is WSL on this PC. After each restart it gives [your USB devices](why-linux.md#commands-that-only-wsl-needs) to WSL | VS Code on your PC, Windows |
+| `Setup: Attach USB to WSL` | The server is WSL on this PC. After each restart it gives [your USB devices](why-linux.md#commands-that-only-wsl-needs) to WSL | VS Code on the Host (your PC), only Windows |
 | `Setup: Install venv on this` | You change the source of this server. It creates `.venv` and runs the tests; it does **not** install the server. On Windows it only creates `.venv`, for the documents | Linux, WSL, or Windows |
 
 ## The Name dev-server

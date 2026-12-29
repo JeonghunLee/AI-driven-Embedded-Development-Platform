@@ -80,7 +80,7 @@ None of these is necessary, and the installation does not offer them. Install on
 |  | surfer | `surfer-project.surfer` | The same, another program |
 | `ngspice`, `Xyce` | SPICE | `xuanli.spice` | Colors and links in netlists |
 | **`git`** | **GitLens** | `eamodio.gitlens` | Who has changed a line, and when. A part of it costs money |
-| `gh` | GitHub Actions | `GitHub.vscode-github-actions` | The runs of the CI. For a folder on a server, its page says that it is not supported: use it in VS Code on your PC |
+| `gh` | GitHub Actions | `GitHub.vscode-github-actions` | The runs of the CI. For a folder on a server, its page says that it is not supported: use it in VS Code on the Host (your PC) |
 | `nsys`, `ncu` | Nsight Visual Studio Code Edition | `nvidia.nsight-vscode-edition` | Stops a CUDA program at a line. It does not measure |
 | Results | Rainbow CSV | `mechatroner.rainbow-csv` | `.csv` files of the instruments |
 |  | Hex Editor | `ms-vscode.hexeditor` | `.bin` files of a firmware |
