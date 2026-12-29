@@ -69,12 +69,15 @@ nav:
       - Issue Labels: tools/issue-labels.md
   - Hardware Verification:
       - Overview: hardware/overview.md
-      - "Schematic: ERC": hardware/schematic-erc.md
-      - "PCB Layout: DRC": hardware/pcb-layout-drc.md
-      - Circuit Simulation: hardware/circuit-simulation.md
-      - RTL Verification: hardware/rtl-verification.md
-      - Waveform Analysis: hardware/waveform-analysis.md
-      - Order and Finished Board: hardware/order-and-finished-board.md
+      - Design Verification:
+          - Schematic Verification (ERC): hardware/schematic-erc.md
+          - PCB Layout Verification (DRC): hardware/pcb-layout-drc.md
+          - Circuit Simulation: hardware/circuit-simulation.md
+          - RTL Verification: hardware/rtl-verification.md
+      - Board Verification:
+          - Board Inspection: hardware/board-inspection.md
+          - Electrical Verification: hardware/electrical-verification.md
+          - Signal & Waveform Analysis: hardware/signal-waveform-analysis.md
   - Test Automation:
       - Overview: test-automation.md
       - Pytest Framework:
@@ -92,10 +95,9 @@ nav:
           - Hardware Analysis: analysis/hardware-analysis.md
   - Code Modification:
       - Overview: code-modification.md
-      - BUG Management: code-modification/bug-management.md
-      - PATCH Management: code-modification/patch-management.md
-      - Source Changes: code-modification/source-changes.md
-      - Approval & Verification: code-modification/approval-verification.md
+      - Bug Management: code-modification/bug-management.md
+      - Patch Management: code-modification/patch-management.md
+      - Patch Verification: code-modification/patch-verification.md
   - System Specification:
       - Overview: specification/overview.md
       - CLI Commands: specification/cli-commands.md

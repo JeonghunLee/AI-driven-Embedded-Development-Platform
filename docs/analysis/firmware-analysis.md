@@ -140,4 +140,4 @@ For your own combination, write a fixture: [Structure of a Fixture](../test-fram
     A flash, a reset, and a stop with GDB need the approval of the user on a real board. The virtual boards do not.
 
 !!! success "Next"
-    Write down what you have found: [BUG Management](../code-modification/bug-management.md).
+    Write down what you have found: [Bug Management](../code-modification/bug-management.md).

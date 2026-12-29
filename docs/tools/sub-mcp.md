@@ -654,7 +654,7 @@ The numbers can have limits, so a board that gets too hot fails the step:
 step heat --max cpu=85 --max hot_spots=1 lnxdev-cli thermal load.csv --area cpu=48,38,24,24 --limit 60
 ```
 
-The tests `CT-THERMAL-*` in [Thermal Camera](../hardware/order-and-finished-board.md#thermal-camera) do the same with an imitated camera, and predict the final temperature from the first minute. Taking the images from a real camera (`hil`) is not implemented yet.
+The tests `CT-THERMAL-*` in [Thermal Camera](../hardware/board-inspection.md#thermal-camera) do the same with an imitated camera, and predict the final temperature from the first minute. Taking the images from a real camera (`hil`) is not implemented yet.
 
 !!! warning "Shiny metal looks colder than it is"
     A camera measures radiation, and bare metal radiates little. Put matte tape or paint on such a part, and compare images of the same setup.
@@ -674,10 +674,10 @@ Everything about changes of the **source of the target board**: what is wrong, h
 
 | Question | MCP tool | Page |
 |---|---|---|
-| Is this failure known? | `get_bugs` | [BUG Management](../code-modification/bug-management.md) |
-| What is the cause? | `report_bug` | [BUG Management](../code-modification/bug-management.md) |
-| How is it fixed? | `propose_patch`, `apply_patch`, `update_patch` | [PATCH Management](../code-modification/patch-management.md) |
-| **Which changes are in this build?** | `get_source_changes` | [Source Changes](../code-modification/source-changes.md) |
+| Is this failure known? | `get_bugs` | [Bug Management](../code-modification/bug-management.md) |
+| What is the cause? | `report_bug` | [Bug Management](../code-modification/bug-management.md) |
+| How is it fixed? | `propose_patch`, `apply_patch`, `update_patch` | [Patch Management](../code-modification/patch-management.md) |
+| **Which changes are in this build?** | `get_source_changes` | [Source in a Build](../code-modification/patch-verification.md#source-in-a-build) |
 
 It uses the command `git`, and has no process of its own: it needs no device, and only reads and writes records in `result/` and in `target_projects/patch/`. In a terminal, `lnxdev-cli patch` is its command.
 

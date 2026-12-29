@@ -4,7 +4,7 @@
 
 !!! abstract "RTL Verification"
     Simulates the logic of an FPGA. **Icarus Verilog** calculates the signals, and **cocotb** controls it from Python and plays the chips around it.
-    [Hardware Verification](overview.md) · [Waveform Analysis](waveform-analysis.md) · [FTDI Extension](../test-framework/test-interfaces.md#ftdi-extension-fifo-cpld-and-fpga) · [FIFO of the FT2232H](../test-framework/test-equipment.md#fifo-of-the-ft2232h)
+    [Hardware Verification](overview.md) · [Signal & Waveform Analysis](signal-waveform-analysis.md) · [FTDI Extension](../test-framework/test-interfaces.md#ftdi-extension-fifo-cpld-and-fpga) · [FIFO of the FT2232H](../test-framework/test-equipment.md#fifo-of-the-ft2232h)
 
 !!! info "Terms"
     | Term | Meaning |
@@ -79,4 +79,4 @@ Without Icarus Verilog, these tests are skipped. Loading a real FPGA is `CT-FPGA
     Verilator is another simulator, and much faster for large designs. It is not used here: the logic of these tests is small. cocotb can control both.
 
 !!! success "Next"
-    Look at the signals of a simulation: [Waveform Analysis](waveform-analysis.md).
+    Look at the signals of a simulation: [Signal & Waveform Analysis](signal-waveform-analysis.md).

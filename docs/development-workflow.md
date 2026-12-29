@@ -43,8 +43,8 @@ flowchart LR
 | **3. Build and verify** | Compiler, size, unit test, memory | `CI_ID` | [CI](pipeline/ci.md) |
 | **4. Deploy and flash** | The kept build goes onto the board | `CD_ID` | [CD](pipeline/cd.md) |
 | **5. Test** | First `mock`, then the real board with `hil` | `CT_ID` | [CT](pipeline/ct.md) |
-| **6. Analyze** | Only after a failure: find the cause | `BUG_ID` | [Linux Analysis](linux-analysis.md), [BUG Management](code-modification/bug-management.md) |
-| **7. Correct** | Propose, approve, apply, and run the same tests again | `PATCH_ID` | [PATCH Management](code-modification/patch-management.md), [Approval & Verification](code-modification/approval-verification.md) |
+| **6. Analyze** | Only after a failure: find the cause | `BUG_ID` | [Linux Analysis](linux-analysis.md), [Bug Management](code-modification/bug-management.md) |
+| **7. Correct** | Propose, approve, apply, and run the same tests again | `PATCH_ID` | [Patch Management](code-modification/patch-management.md), [Patch Verification](code-modification/patch-verification.md) |
 | **8. Look at the results** | Every job is kept | `RUN_ID` | [Execution Results](tests/index.md) |
 
 !!! example "Try it without a board"

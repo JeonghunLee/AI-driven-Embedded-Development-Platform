@@ -93,7 +93,7 @@ The five forms ask for different [IDs](../id-structure.md#all-ids), and each one
     | 3. Answer | Whether the bug is still there. Only IDs and numbers: the texts about the source stay on the server |
 
 !!! danger "A PT Request approves and applies nothing"
-    Everybody can write an issue, so only the owner of the server approves a patch, with `lnxdev-cli patch approve`. The server tests the source that it has: apply the patch first. An AI agent then uses the `RUN_ID` of the answer to [verify the patch](../code-modification/approval-verification.md).
+    Everybody can write an issue, so only the owner of the server approves a patch, with `lnxdev-cli patch approve`. The server tests the source that it has: apply the patch first. An AI agent then uses the `RUN_ID` of the answer to [verify the patch](../code-modification/patch-verification.md).
 
 All of them also have the server, the number of runs, and the pause. For CI, CD, and tests together, choose a pipeline. An issue with the labels of several forms is not started, and the server answers why.
 

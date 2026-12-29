@@ -67,7 +67,7 @@ flowchart LR
 | **Which packets are sent?** | [tcpdump](#tcpdump) | Network |
 | **Which USB transfers?** | [usbmon](#usbmon) | USB |
 | What is in the packets? | [Wireshark](#wireshark) | File of tcpdump or usbmon |
-| **What does the signal look like?** | [GTKWave](../hardware/waveform-analysis.md) | File of a test |
+| **What does the signal look like?** | [GTKWave](../hardware/signal-waveform-analysis.md) | File of a test |
 | **What has the kernel reported?** | [dmesg](../linux-analysis.md#dmesg) | Kernel of the server or the board |
 | **Which program ran when, and which interrupts came?** | [ftrace](#ftrace) | Kernel |
 | **How long did each program wait for a processor?** | [bpftrace](#bpftrace-ebpf) (eBPF) | Kernel |

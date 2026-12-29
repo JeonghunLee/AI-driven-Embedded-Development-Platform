@@ -178,7 +178,7 @@ These tests need the [test firmware](tools/esp32.md) of the pipeline `PL-ESP32` 
 | `CT-SNIFFER-*` | Wi-Fi of the target board, heard by a second device | [Wi-Fi Sniffer](test-framework/test-equipment.md#wi-fi-sniffer) |
 | `CT-FPGA-*` | Loading an FPGA | [FPGA](test-framework/test-equipment.md#fpga) |
 | **`DV-*`** | **Designs** that are still files: circuit diagram, layout, circuit simulation, and the logic of an FPGA | [Hardware Verification](hardware/overview.md) |
-| `CT-THERMAL-*` | Heat inspection of the PCB | [Thermal Camera](hardware/order-and-finished-board.md#thermal-camera) |
+| `CT-THERMAL-*` | Heat inspection of the PCB | [Thermal Camera](hardware/board-inspection.md#thermal-camera) |
 
 ## Identifiers
 

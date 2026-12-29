@@ -1,8 +1,8 @@
-# Schematic: ERC
+# Schematic Verification (ERC)
 
 <br/>
 
-!!! abstract "Schematic: ERC"
+!!! abstract "Schematic Verification (ERC)"
     The **Electrical Rule Check** of KiCad finds mistakes in the circuit diagram before the layout is drawn.
     [Hardware Verification](overview.md) · [PCB Layout](pcb-layout-drc.md) · [Circuit Simulation](circuit-simulation.md)
 
@@ -91,4 +91,4 @@ EasyEDA is a program in the browser for circuit diagrams and layouts. You can dr
 If you only need the check of the files for the factory, export **Gerber** from EasyEDA and look at them with [Gerbv](pcb-layout-drc.md#gerbv).
 
 !!! success "Next"
-    Check the board itself: [PCB Layout: DRC](pcb-layout-drc.md).
+    Check the board itself: [PCB Layout Verification (DRC)](pcb-layout-drc.md).

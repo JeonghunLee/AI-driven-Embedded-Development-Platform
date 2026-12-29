@@ -3,7 +3,7 @@
 <br/>
 
 !!! abstract "Hardware Verification"
-    Checks a **design**: the circuit diagram, the layout, and the logic of an FPGA, while all of it is still a file. Each version of a design has an ID, the **`HW_ID`**, and each check has a name with **`DV`** (Design Verification).
+    First **Design Verification**: the circuit diagram, the layout, and the logic of an FPGA, while all of it is still a file. Then **Board Verification**: the finished board. Each version of a design has an ID, the **`HW_ID`**, and each check has a name with **`DV`** (Design Verification).
     [All IDs](../id-structure.md) · [Hardware Results](../tests/hardware-results.md)
 
 ```mermaid
@@ -15,8 +15,13 @@ flowchart LR
         RTL["RTL Verification <br/> DV-RTL"]
     end
     DV -->|passed| B["Real board <br/> BOARD_ID"]
-    B --> HIL["Test with hardware <br/> CT, hil"]
-    DV & HIL --> R["Hardware Results"]
+    B --> BV
+    subgraph BV["BOARD VERIFICATION: CT-*, with hil"]
+        INS["Board <br/> Inspection"]
+        ELE["Electrical <br/> Verification"]
+        SIG["Signal & Waveform <br/> Analysis"]
+    end
+    DV & BV --> R["Hardware Results"]
     R -->|better design| N["HW_ID <br/> next number"]
 
     classDef entry fill:#1c7ed633,stroke:#1c7ed6,stroke-width:2px
@@ -24,10 +29,11 @@ flowchart LR
     classDef focus fill:#f08c0066,stroke:#f08c00,stroke-width:4px,font-weight:bold
     classDef mcp fill:#7048e833,stroke:#7048e8,stroke-width:2px
     class B entry
-    class ERC,DRC,SIM,RTL,HIL mcp
+    class ERC,DRC,SIM,RTL,INS,ELE,SIG mcp
     class D,N focus
     class R result
     style DV fill:#7048e811,stroke:#7048e8,stroke-dasharray:5 5
+    style BV fill:#7048e811,stroke:#7048e8,stroke-dasharray:5 5
 ```
 
 !!! info "What the picture shows"
@@ -35,7 +41,7 @@ flowchart LR
     |---|---|
     | **HW_ID** | One version of a design, such as `HW-PCB-AM62A7-001`. All checks belong to it |
     | **Design Verification** | Needs only files and programs, and no board |
-    | **Real board** | Contains this version, so its tests show whether it works |
+    | **Board Verification** | Tests of the real board, which contains this version: its heat, its power and interfaces, and its signals |
     | **The next number** | A mistake is corrected in a new version. The results of both stay, so you see what has become better |
 
 ## BOARD_ID, HW_ID, and DV_ID
@@ -86,14 +92,22 @@ You name the designs of a board with [`hw_ids`](#connect-it-with-a-real-board).
 
 <br/>
 
+**Design Verification** needs only files:
+
 | Verification | Checks | Tests | Tools |
 |---|---|---|---|
 | **[Schematic](schematic-erc.md)** | Electrical Rule Check (**ERC**) of the circuit diagram | `DV-ERC-*` | KiCad |
 | **[PCB Layout](pcb-layout-drc.md)** | Design Rule Check (**DRC**) of the layout, and the files for the factory | `DV-DRC-*` | KiCad, Gerbv |
 | **[Circuit Simulation](circuit-simulation.md)** | Voltages, currents, and fast signals | `DV-SIM-*` | ngspice, Xyce, FastHenry, FastCap, openEMS, GNU Radio |
 | **[RTL Verification](rtl-verification.md)** | The logic of an FPGA | `DV-RTL-*` | Icarus Verilog, cocotb |
-| **[Waveform Analysis](waveform-analysis.md)** | Digital signals, looked at by a person | No test of its own | GTKWave |
-| **[Real board](order-and-finished-board.md)** | The finished board (**HIL**, Hardware-in-the-Loop) | `CT-*` with `hil` | [Pytest](../pytest-framework.md), [Test Equipment](../test-framework/test-equipment.md) |
+
+**Board Verification** needs the finished board (**HIL**, Hardware-in-the-Loop):
+
+| Verification | Checks | Tests | Tools |
+|---|---|---|---|
+| **[Board Inspection](board-inspection.md)** | Heat of the board, and the name of the hot part | `CT-THERMAL-*` | Thermal camera |
+| **[Electrical Verification](electrical-verification.md)** | Voltage and current, and whether each chip answers | `CT-BENCH-*`, `CT-JTAG-*`, `CT-UART-*`, and others | [Test Equipment](../test-framework/test-equipment.md), [Test Interfaces](../test-framework/test-interfaces.md) |
+| **[Signal & Waveform Analysis](signal-waveform-analysis.md)** | Level, clock, and time of a signal | `CT-BENCH-002` to `004`, `CT-UART-005` | Oscilloscope, logic analyzer, GTKWave |
 
 !!! question "Why DV, and not CT"
     | | **DV**, Design Verification | **CT**, Continuous Testing |
@@ -223,9 +237,9 @@ Until version 0.13, the checks of designs were tests with `CT`. Older results ke
 | **Works** | [openEMS](circuit-simulation.md#openems) | Does a fast signal arrive in the right shape? | No package: `lnxdev-cli install openems` |
 | **Works**, without a receiver | [GNU Radio](circuit-simulation.md#gnu-radio) | Which frequencies does a signal contain? | `lnxdev-cli install gnuradio`, without `sudo` |
 | **Works** | [Xyce](circuit-simulation.md#xyce) | The same as ngspice, for very large circuits | No package: `lnxdev-cli install xyce` |
-| Only `mock` | [Thermal Camera](order-and-finished-board.md#thermal-camera) | Does a part of the finished board get too hot? | `lnxdev-cli thermal` belongs to this server; a real camera is missing |
+| Only `mock` | [Thermal Camera](board-inspection.md#thermal-camera) | Does a part of the finished board get too hot? | `lnxdev-cli thermal` belongs to this server; a real camera is missing |
 
-[Python](order-and-finished-board.md#python-for-pcb-data) connects them and is already there.
+[Python](board-inspection.md#python-for-pcb-data) connects them and is already there.
 
 ```bash
 sudo add-apt-repository ppa:kicad/kicad-10.0-releases

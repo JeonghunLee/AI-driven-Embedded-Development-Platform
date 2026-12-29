@@ -205,7 +205,7 @@ Each result has an ID, a folder, and a state of its own:
 
 The files of the first four are in `result/<BOARD_ID>/<RUN_ID>/`, and start with the repetition, such as `run-001-test-CT-UART-001.json`. Bugs and patches do not belong to a single job, so they are next to the jobs of the board: `result/BD-ESP32/bugs/BG-UART-001/`, and in your project `patches/PT-UART-001.md`. The table `patches/PATCHES.md` lists all patches, and the site shows them in [Patch Results](../tests/patch-results.md).
 
-Their states are in [BUG Management](../code-modification/bug-management.md#states) and [PATCH Management](../code-modification/patch-management.md#states), and what the server checks in [Approval & Verification](../code-modification/approval-verification.md).
+Their states are in [Bug Management](../code-modification/bug-management.md#states) and [Patch Management](../code-modification/patch-management.md#states), and what the server checks in [Patch Verification](../code-modification/patch-verification.md).
 
 !!! success "Next"
     Start with [CI](ci.md), or run the ready pipeline `PL-hello` with the [Pipeline Runner](../tools/pipeline-runner.md).
