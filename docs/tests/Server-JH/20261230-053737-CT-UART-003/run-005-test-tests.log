@@ -1,0 +1,27 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+__________________________________ test_ticks __________________________________
+
+uart = <test_interfaces.uart.hil.hil_board_uart.HILBoardUART object at 0x7cff837fe300>
+ct_result = CTResultRecorder(metrics={}, statistics={}, sub_tests=[{'name': 'Every tick arrives', 'status': 'FAIL', 'svg': '', 'vcd': ''}])
+
+    @​pytest.mark.ct(
+        test_id="CT-UART-003",
+        category="timing",
+        interface="USB-UART",
+        fixture_mode="mock",
+        description="The target board sends its tick once a second, and none is missing",
+    )
+    def test_ticks(uart: BoardUart, ct_result: CTResultRecorder) -> None:
+        ticks = uart.ticks(TICKS)
+        with ct_result.sub_test("Every tick arrives"):
+>           assert len(ticks) == TICKS, f"{len(ticks)} of {TICKS} ticks arrived. Is the test firmware of mcp/pipeline_runner/PL-ESP32 on the board?"
+E           AssertionError: 0 of 6 ticks arrived. Is the test firmware of mcp/pipeline_runner/PL-ESP32 on the board?
+E           assert 0 == 6
+E            +  where 0 = len([])
+
+test_cases/test_board_uart.py:56: AssertionError
+FAIL CT-UART-003 HIL
+=========================== short test summary info ============================
+FAILED test_cases/test_board_uart.py::test_ticks - AssertionError: 0 of 6 tic...
+1 failed in 15.33s

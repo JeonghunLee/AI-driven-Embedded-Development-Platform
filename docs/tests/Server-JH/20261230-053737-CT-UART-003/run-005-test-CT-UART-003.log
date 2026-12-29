@@ -1,0 +1,34 @@
+CT-UART-003, hil: FAIL after 15.01 s, ended 2026-12-30 05:40:21
+What it checks: The target board sends its tick once a second, and none is missing
+Board: BD-ESP32-S3
+Interfaces: USB-UART
+
+--- Steps of the test ---
+FAIL Every tick arrives
+
+--- What happened, in seconds since the start of the test ---
+    0.001 s  HILBoardUART.connect() (9.7 ms)
+    0.011 s  HILBoardUART.ticks(6) -> [] (15009.2 ms)
+   15.020 s  step: FAIL Every tick arrives
+   15.070 s  HILBoardUART.disconnect() (5.7 ms)
+
+--- Why it has failed ---
+uart = <test_interfaces.uart.hil.hil_board_uart.HILBoardUART object at 0x7cff837fe300>
+ct_result = CTResultRecorder(metrics={}, statistics={}, sub_tests=[{'name': 'Every tick arrives', 'status': 'FAIL', 'svg': '', 'vcd': ''}])
+
+    @​pytest.mark.ct(
+        test_id="CT-UART-003",
+        category="timing",
+        interface="USB-UART",
+        fixture_mode="mock",
+        description="The target board sends its tick once a second, and none is missing",
+    )
+    def test_ticks(uart: BoardUart, ct_result: CTResultRecorder) -> None:
+        ticks = uart.ticks(TICKS)
+        with ct_result.sub_test("Every tick arrives"):
+>           assert len(ticks) == TICKS, f"{len(ticks)} of {TICKS} ticks arrived. Is the test firmware of mcp/pipeline_runner/PL-ESP32 on the board?"
+E           AssertionError: 0 of 6 ticks arrived. Is the test firmware of mcp/pipeline_runner/PL-ESP32 on the board?
+E           assert 0 == 6
+E            +  where 0 = len([])
+
+test_cases/test_board_uart.py:56: AssertionError
