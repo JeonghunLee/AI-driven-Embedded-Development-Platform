@@ -28,6 +28,7 @@ def check_good_and_bad(fixture: Fixture021, ct_result: CTResultRecorder, tool: s
     test_id="CT-TOOL-003",
     category="functional",
     fixture_id="FIXTURE-021",
+    uses=["memcheck"],
     fixture_mode="mock",
     description="A C program talks to the UART under memcheck: no memory error, and a leak made on purpose is found",
 )
@@ -39,6 +40,7 @@ def test_memcheck(fixture_021: Fixture021, ct_result: CTResultRecorder) -> None:
     test_id="CT-TOOL-004",
     category="functional",
     fixture_id="FIXTURE-021",
+    uses=["helgrind"],
     fixture_mode="mock",
     description="A C program with two threads talks to the UART under helgrind: a race made on purpose is found",
 )
@@ -50,6 +52,7 @@ def test_helgrind(fixture_021: Fixture021, ct_result: CTResultRecorder) -> None:
     test_id="CT-TOOL-005",
     category="functional",
     fixture_id="FIXTURE-021",
+    uses=["gdb"],
     fixture_mode="mock",
     description="A C program crashes on purpose after it has used the UART, and gdb names the function",
 )
@@ -66,6 +69,7 @@ def test_gdb(fixture_021: Fixture021, ct_result: CTResultRecorder) -> None:
     test_id="CT-TOOL-006",
     category="functional",
     fixture_id="FIXTURE-021",
+    uses=["ltrace"],
     fixture_mode="mock",
     description="Count with ltrace the library functions that a C program calls while it talks to the UART",
 )
@@ -81,9 +85,10 @@ def test_ltrace(fixture_021: Fixture021, ct_result: CTResultRecorder) -> None:
 
 
 @pytest.mark.ct(
-    test_id="CT-PROFILE-003",
+    test_id="CT-PROFILE-MASSIF-001",
     category="functional",
     fixture_id="FIXTURE-021",
+    uses=["massif"],
     fixture_mode="mock",
     description="Measure with massif the memory of a C program that talks to the UART: one megabyte more is found",
 )
@@ -98,9 +103,10 @@ def test_massif(fixture_021: Fixture021, ct_result: CTResultRecorder) -> None:
 
 
 @pytest.mark.ct(
-    test_id="CT-PROFILE-004",
+    test_id="CT-PROFILE-TIME-001",
     category="timing",
     fixture_id="FIXTURE-021",
+    uses=["time"],
     fixture_mode="mock",
     description="Measure the time and the memory of a C program that talks to the UART",
 )

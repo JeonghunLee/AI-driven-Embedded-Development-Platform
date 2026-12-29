@@ -166,14 +166,14 @@ def main() -> int:
     def show() -> int:
         now = Known()
         for test in read_tests(tests_folder()):
-            print(f"{test['test_id']:16} {'mock, hil' if test['hil'] else 'mock':10} {test['description']}")
+            print(f"{test['test_id']:25} {'mock, hil' if test['hil'] else 'mock':10} {test['description']}")
         needs, devices, no_board = load_tests("CT-*").needs, load_config().devices, load_config().no_board  # what these tests need with hil
         for tests in dict.fromkeys(name for table in needs.values() for name in table):
             fitting = boards_of_test(tests) if "*" not in tests else list(dict.fromkeys(board for test in read_tests(tests_folder()) if test["hil"] and fnmatchcase(test["test_id"], tests) for board in boards_of_test(test["test_id"])))
             used = sorted({channel for board in fitting for name in ([board] if board in devices else no_board.equipments) for channel in channels_of_board(name)})
-            print("\n".join([f"{tests:16} {'boards':10} {', '.join(fitting) or 'none on this server'}", *(f"{'':16} {'busy':10} {text}" for text in now.in_use(used))]))
+            print("\n".join([f"{tests:25} {'boards':10} {', '.join(fitting) or 'none on this server'}", *(f"{'':25} {'busy':10} {text}" for text in now.in_use(used))]))
         for name, tests in load_test_groups().items():
-            print(f"{name:16} {'group':10} {', '.join(tests)}")
+            print(f"{name:25} {'group':10} {', '.join(tests)}")
         return PASSED
 
     return start_command(work, getattr(arguments, "wait", 0))

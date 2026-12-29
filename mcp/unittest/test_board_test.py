@@ -53,7 +53,7 @@ async def ok(client, tool, **arguments):
 def test_command(settings, tmp_path):
     settings.symlink_to(TESTS)
     shown = command("list")
-    assert "CT-UART-001      mock " in shown.stdout and "smoke            group" in shown.stdout, shown.stderr
+    assert "CT-UART-001               mock " in shown.stdout and "smoke                     group" in shown.stdout, shown.stderr
     done = command("run", "CT-UART-001", "--repeat", "2", "--json")
     result = json.loads(done.stdout)
     assert done.returncode == 0 and result["statistics"]["runs"] == 2 and result["board"] == "MOCK"

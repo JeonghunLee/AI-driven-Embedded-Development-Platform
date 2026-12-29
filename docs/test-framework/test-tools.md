@@ -383,6 +383,8 @@ With `tshark`, after `sudo apt install tshark`:
 
     All posts: [Tool-Wireshark](https://ahyuo79.blogspot.com/search/label/Tool-Wireshark)
 
+The tests of these tools, what each one analyzes, and its log are in [Tests and Their Logs](profilers.md#tests-and-their-logs).
+
 ### In a Fixture
 
 <br/>

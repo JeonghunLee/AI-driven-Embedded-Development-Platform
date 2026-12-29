@@ -23,7 +23,7 @@ from mcp.server.mcpserver.exceptions import ToolError
 from main_mcp.board_channels import NO_BOARD
 from main_mcp.config import why_not
 from pipeline_runner import direct_tests
-from sub_mcp.boards.known_tests import SINGLE, names_of, parts_of
+from sub_mcp.boards.known_tests import SINGLE, names_of, parts_of, tools_of
 from sub_mcp.equipment.capture_vcd import Waves
 from test_equipments.bench import missing_limit
 from test_equipments.settings import instrument
@@ -115,6 +115,8 @@ def _problem(item, known: set[str]) -> str:
         return f"{item.path.name} has no fixture, so its name must not begin with test_fixture_" if item.path.name.startswith("test_fixture_") else ""
     if fixture not in registry:
         return f"{fixture} is not in fixtures/"
+    if wrong := set(marker.get("uses", [])) - {*registry[fixture].get("tools", []), *registry[fixture].get("profilers", [])}:
+        return f"uses has {', '.join(sorted(wrong))}, which {fixture} does not have"
     number = fixture.removeprefix("FIXTURE-")
     if not re.match(rf"test_fixture_{number}_", item.path.name) or f"fixture_{number}" not in item.fixturenames:
         return f"the name of the file, the fixture of the test, and {fixture} need the same number"
@@ -227,7 +229,7 @@ def pytest_runtest_makereport(item, call):
             "fixture_id": meta["fixture_id"],
             "interfaces": meta["interfaces"],
             "equipments": meta["equipments"],
-            "tools": meta.get("tools", []) + meta.get("profilers", []),
+            "tools": tools_of(marker.kwargs, meta),
             "seconds": round(report.duration, 3),
             "ended": datetime.now().astimezone().isoformat(timespec="seconds"),
             "metrics": result.metrics,
@@ -253,7 +255,7 @@ def _output(report: pytest.TestReport) -> str:
 def _about(marker: dict, meta: dict, mode: str) -> list[str]:
     """Return what is tested, and with what."""
     board = os.environ.get("DEVICE") or NO_BOARD
-    parts = [("Interfaces", meta["interfaces"]), ("Instruments", meta["equipments"]), ("Tools", meta.get("tools", []) + meta.get("profilers", [])), ("Fixture", [meta["fixture_id"]])]
+    parts = [("Interfaces", meta["interfaces"]), ("Instruments", meta["equipments"]), ("Tools", tools_of(marker, meta)), ("Fixture", [meta["fixture_id"]])]
     lines = [("What it checks", marker.get("description", "")), ("Board", board), *((name, ", ".join(filter(None, values))) for name, values in parts)]
     return [f"{name}: {value}" for name, value in lines if value]
 
@@ -269,6 +271,8 @@ def _write_log(path: Path, result: dict, output: str, about: list[str], record: 
         lines += ["", "--- Steps of the test ---", *(f"{entry['status']} {entry['name']}" for entry in result["sub_tests"])]
     if values := result["metrics"] | result["statistics"]:
         lines += ["", "--- Values ---", *(f"{name} = {value}" for name, value in values.items())]
+    for tool, found in record.reports if record else []:
+        lines += ["", f"--- What {tool} has found ---", *found]
     if record and (actions := list(record.actions)):
         lines += ["", "--- What happened, in seconds since the start of the test ---", *actions]
     if record and (serial := record.serial_lines()):

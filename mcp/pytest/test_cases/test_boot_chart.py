@@ -11,7 +11,7 @@ SHOWN = 12
 
 
 @pytest.mark.ct(
-    test_id="CT-PROFILE-009",
+    test_id="CT-PROFILE-SYSTEMD-001",
     category="timing",
     profiler="systemd-analyze",
     fixture_mode="mock",

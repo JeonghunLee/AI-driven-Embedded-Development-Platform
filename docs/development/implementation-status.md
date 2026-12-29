@@ -100,8 +100,8 @@ What each group of tests can do with `hil`, and with which hardware it was tried
 | **USB-JTAG of the target board**, `CT-JTAG-001` | **Yes**: only the chip number | Works with an ESP32. **1 of 421 runs failed** on 2026-12-26: a read had no answer. That was with the old firmware, and before the test discarded an old byte of the adapter. Since then, **0 of 500 runs failed**. This does not prove the cause: a failure that rare stays away in 500 runs with a chance of about 30%. See [issue 9](https://github.com/JeonghunLee/AI-driven-Embedded-Development-Platform/issues/9) |
 | **USB-UART of the target board**, `CT-UART-002` to `004` | **Yes** | **Passed** on 2026-12-26 with an ESP32; `002` and `003` again on 2026-12-27, when `003` also [found a mistake in the firmware](../pipeline/overview.md#example-a-bug-on-a-real-board). `002` and `003` also with an ESP32-S3 on 2026-12-28 |
 | **Processor and RAM of the target board**, `CT-JTAG-002` to `004` | **Yes** | **Passed** on 2026-12-26 and 2026-12-27 with an ESP32 |
-| **Profilers**, `CT-PROFILE-001` to `004`, and **test tools**, `CT-TOOL-001` to `006` | **Yes** | **Passed** on 2026-12-26 and 2026-12-27 with an ESP32 |
-| Profilers of the server, `CT-PROFILE-007` to `011` | Not needed: they measure the server itself, with `mock` | cyclictest (`010`) was not tried anywhere |
+| **Profilers**, `CT-JTAG-PROFILE-001`, `CT-PROFILE-PERF-001`, `CT-PROFILE-MASSIF-001`, and `CT-PROFILE-TIME-001`, and **test tools**, `CT-TOOL-001` to `006` | **Yes** | **Passed** on 2026-12-26 and 2026-12-27 with an ESP32 |
+| Profilers of the server, the other `CT-PROFILE-*` | Not needed: they measure the server itself, with `mock` | cyclictest was not tried anywhere |
 | **Wi-Fi, memory, crash, watchdog, FreeRTOS, a pin, and SPI of an ESP32**, `CT-ESP32-001` to `008` | **Yes** | **Passed** on 2026-12-26 to 2026-12-28 with an ESP32, and on 2026-12-28 with an ESP32-S3 |
 | Network of the target board, `CT-NETWORK-002` | **Yes** | Not yet: needs a board with Linux, and the permission of `tcpdump` |
 | Wi-Fi sniffer, `CT-SNIFFER-*` | **Yes** | **Passed** on 2026-12-26 and 2026-12-27: all 5, with an ESP32 that sends and an ESP32-S3 that listens |
@@ -136,7 +136,7 @@ What the complete test on 2026-12-30 has found: a new installation through SSH, 
 | `PL-ESP32-Crash` failed in the new workspace | The names of the functions come from the firmware, which was not built yet | No defect: [build first](../linux-server-setup.md#install-again) |
 | The queue showed `channels none` for a test of an issue on `NoBoard` | The issue told only its name while it waited | It tells all its channels |
 | The JTAG tests refused an ESP32-S3, and the profiler did not know its firmware | They had the addresses of an ESP32 only | Both chips are known. The place of the checksum comes from the ELF file. GDB for this chip is installed too: a breakpoint and `bt` worked on the **real** one |
-| `CT-PROFILE-001` fails on an ESP32-S3 | Each stop through its JTAG takes 0.3 seconds, and the firmware then looks always busy | **Open**. It works on an ESP32 |
+| `CT-JTAG-PROFILE-001` failed on an ESP32-S3 | Each stop through its JTAG takes 0.3 seconds. The firmware was late afterwards, and looked busy for 98.9% of the time instead of 25% | An ESP32-S3 is not stopped any more: OpenOCD reads its register `DEBUGPC`, about 11 000 times a second |
 | An ESP32-S3 was silent once: both cores were halted, without a debugger | Not known. It came after GDB, a flash through JTAG, and a restart by the watchdog; the same steps did not show it again | **Open**. `run_gdb` with `bt` shows where it stands, and lets it run again |
 | A result did not tell which containers it had used | Docker was only named in the build step | `run-*-log-docker.log` of each run, and its link under **Other Logs** |
 | Nobody could see what the Local LLM was asked | Only its answers were stored | [AI Logs](../tests/ai-logs.md) |

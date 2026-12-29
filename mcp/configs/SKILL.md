@@ -166,7 +166,7 @@ add_channels = ["IF-EQ-SUPPLY-PSU-1"]
   | :--- | :--- |
   | `add_channels` | What the instrument can do, such as `"IF-EQ-LOGIC-DIGILENT-{usb}"`. The server writes the USB ID for `{usb}`. A simulated one begins with `IF-MO-` |
   | `remove_channels` | Channels of the board that it no longer has, such as the JTAG of an ESP32-S3 whose USB port is the Wi-Fi sniffer |
-  | `only_ct` | The only tests that this firmware can run, such as `["CT-SNIFFER-*"]` |
+  | `only_ct` | The only tests that this firmware can run, such as `["CT-SNIFFER-*"]`, or a group with two words: `["CT-JTAG-PROFILE-*"]` |
   | `esptool` | Flash and reset with this chip through `serial`, instead of `openocd` |
 
 - **JTAG and UART of a board are never in `add_channels`.** They are channels of the board.

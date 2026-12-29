@@ -37,6 +37,11 @@ def names_of(meta: dict) -> list[str]:
     return [f"{name} {function}".strip() for name in parts for function in functions.get(name, [""])]
 
 
+def tools_of(marker: dict, meta: dict) -> list[str]:
+    """Return the tools and profilers of a test. A fixture can have more than one test needs: then the marker names its own with uses."""
+    return list(marker.get("uses") or meta.get("tools", []) + meta.get("profilers", []))
+
+
 def read_single_parts(folder: Path) -> dict[str, dict]:
     """Return PARTS: what a test can use alone, without a fixture."""
     path = folder / "single_parts.py"
@@ -77,7 +82,8 @@ def _read_tests(folder: Path, files: tuple) -> list[dict]:
                 values["terms"] = {word: terms[word] for word in values.get("terms", []) if word in terms}
                 fixture = parts_of(values, fixtures, single)
                 simulation = "fixture_id" in values and is_simulation(fixture)
-                tests.append(values | {"simulation": simulation, "hil": fixture["modes"]["hil"]["enabled"], "instrument": fixture.get("instrument", ""), "board": fixture.get("board", [])})
+                parts = names_of(fixture | {"tools": tools_of(values, fixture), "profilers": []})
+                tests.append(values | {"parts": parts, "simulation": simulation, "hil": fixture["modes"]["hil"]["enabled"], "instrument": fixture.get("instrument", ""), "board": fixture.get("board", [])})
     return sorted(tests, key=lambda test: test["test_id"])
 
 

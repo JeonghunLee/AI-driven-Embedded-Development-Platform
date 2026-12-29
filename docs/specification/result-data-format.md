@@ -160,6 +160,7 @@ slowest_stop_ms = 114.7
 
 | Part | What it shows |
 |---|---|
+| **What a tool has found** | The complete analysis of a Linux tool, such as `--- What strace has found ---`. Only tests with [such a tool](../test-framework/profilers.md#tests-and-their-logs) have it |
 | **What happened** | Each call of an interface, instrument, or tool with its answer and its time, the commands to OpenOCD, and the programs that were started. A long list keeps its first and its last 300 lines |
 | **Serial log** | Everything that went through the serial port: text as text, other bytes as hexadecimal numbers. A test through JTAG listens to the UART meanwhile. If the board has printed nothing, the log says so |
 

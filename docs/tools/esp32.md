@@ -119,7 +119,7 @@ An AI agent runs CI, CD, and CT with `run_pipeline("PL-ESP32-S3")`, after your a
 !!! success "Passed on the real board"
     `PL-ESP32-S3` passed on 2026-12-28 and 2026-12-30 on `Server-JH`, through UART: CI, CD, and ten `CT_ID`s, among them a crash and a hang on purpose. See [Pipeline Results](../tests/pipeline-results.md).
 
-    **Through its own JTAG** on 2026-12-30: `PL-ESP32-S3`, `CT-JTAG-002` to `CT-JTAG-004`, and `CT-UART-004`. `CT-JTAG-001` needs an FTDI chip, and `CT-PROFILE-001` does not work yet: each stop takes 0.3 seconds, and the firmware then looks always busy.
+    **Through its own JTAG** on 2026-12-30: `PL-ESP32-S3`, `CT-JTAG-002` to `CT-JTAG-004`, and `CT-UART-004`. The profiler of [`CT-JTAG-PROFILE-001`](../test-framework/profilers.md#profile_firmware) too: `busy` with 24.7%. `CT-JTAG-001` needs an FTDI chip.
 
 !!! warning "In WSL, a restart of the chip cuts its JTAG"
     The debug probe is inside the chip, so it leaves the USB when the chip starts again, for example after `PL-ESP32-S3`. A Linux server finds it again by itself. In WSL, attach it again: `usbipd attach --wsl --busid <id>`.

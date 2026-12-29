@@ -46,22 +46,22 @@ A **profiler** measures where the time or the memory goes. Begin with the first 
 
 | Profiler | Shows | Start it with | Test | Tried with the real program or board |
 |---|---|---|---|---|
-| **[profile_firmware](../test-framework/profilers.md#profile_firmware)** | Share of each function of the firmware | `step hot-spots --profile 25` | `CT-PROFILE-001` | **Yes**, ESP32 |
+| **[profile_firmware](../test-framework/profilers.md#profile_firmware)** | Share of each function of the firmware | `step hot-spots --profile 25` | `CT-JTAG-PROFILE-001` | **Yes**, ESP32 |
 | **[FreeRTOS](../test-framework/profilers.md#freertos)** | Share of each task | The test | `CT-ESP32-005` | **Yes**, ESP32 |
-| **[perf](../test-framework/profilers.md#perf)** | Share of each function of a program | `--with perf`, `get_cpu_profile` | `CT-PROFILE-002` | **Yes** |
+| **[perf](../test-framework/profilers.md#perf)** | Share of each function of a program | `--with perf`, `get_cpu_profile` | `CT-PROFILE-PERF-001` | **Yes** |
 | [gprof](../test-framework/profilers.md#gprof), [uftrace](../test-framework/profilers.md#uftrace) | Time and number of calls | `--with gprof`, `--with uftrace` | - | **Yes** |
 | [callgrind](../test-framework/profilers.md#callgrind) | Instructions of each function | `--with callgrind` | - | **Yes** |
-| **[massif](../test-framework/profilers.md#massif)** | Who asks for the memory | `--with massif` | `CT-PROFILE-003` | **Yes** |
-| [time](../test-framework/profilers.md#time) | Time and memory of the whole program | `--with time` | `CT-PROFILE-004` | **Yes** |
+| **[massif](../test-framework/profilers.md#massif)** | Who asks for the memory | `--with massif` | `CT-PROFILE-MASSIF-001` | **Yes** |
+| [time](../test-framework/profilers.md#time) | Time and memory of the whole program | `--with time` | `CT-PROFILE-TIME-001` | **Yes** |
 | [vmstat](../test-framework/profilers.md#vmstat) | Load of the whole server | `--with vmstat` | `CT-TOOL-002` | **Yes** |
 | [pidstat](../test-framework/profilers.md#pidstat), [iostat](../test-framework/profilers.md#iostat) | Load of each process, and of the disk | `--with pidstat`, `--with iostat` | - | **Yes**, in the CI |
-| [fio](../test-framework/profilers.md#fio) | Speed of the disk | The test | `CT-PROFILE-011` | **Yes**, in the CI |
-| [cyclictest](../test-framework/profilers.md#cyclictest) | How late Linux reacts | The test | `CT-PROFILE-010` | No: it needs a permission |
+| [fio](../test-framework/profilers.md#fio) | Speed of the disk | The test | `CT-PROFILE-FIO-001` | **Yes**, in the CI |
+| [cyclictest](../test-framework/profilers.md#cyclictest) | How late Linux reacts | The test | `CT-PROFILE-CYCLICTEST-001` | No: it needs a permission |
 | [ftrace](../test-framework/profilers.md#ftrace), [bpftrace](../test-framework/profilers.md#bpftrace-ebpf) | What the kernel did, and who waited | `--with ftrace`, `--with bpftrace` | - | **Yes**, only as `root` |
 | [LTTng](../test-framework/profilers.md#lttng) | Events over a long time | `--with lttng` | - | **Yes**, only events of a program |
 | [Nsight Systems, Nsight Compute](../test-framework/profilers.md#nvidia-gpu-profilers) | What an NVIDIA GPU does | By hand, or as the command of a step | - | No: the driver on Server-JH is too old |
-| **[iperf3](../test-framework/profilers.md#iperf3)** | Speed of the network, and lost packets | The test | `CT-PROFILE-007`, `CT-PROFILE-008` | **Yes**, inside the server |
-| [bootchart](../test-framework/profilers.md#bootchart) | What is slow at the start | The test | `CT-PROFILE-009` | **Yes**, on the server |
+| **[iperf3](../test-framework/profilers.md#iperf3)** | Speed of the network, and lost packets | The test | `CT-PROFILE-IPERF3-001`, `CT-PROFILE-IPERF3-002` | **Yes**, inside the server |
+| [bootchart](../test-framework/profilers.md#bootchart) | What is slow at the start | The test | `CT-PROFILE-SYSTEMD-001` | **Yes**, on the server |
 
 `--with` stands before a command in a [step of a pipeline](../tools/pipeline-runner.md#steps): `step speed --with perf ./app`.
 
@@ -72,7 +72,7 @@ Each step narrows down where the time goes:
 | Step | Profiler | What the real ESP32 answered |
 |---|---|---|
 | 1. Which task? | `CT-ESP32-005`, FreeRTOS | The task `work` needs 25.0 % of one processor |
-| 2. Which function? | `CT-PROFILE-001`, `profile_firmware` | `busy`, with 23.4 % |
+| 2. Which function? | `CT-JTAG-PROFILE-001`, `profile_firmware` | `busy`, with 23.4 % |
 | 3. Is it better now? | The same test after the change, with the same number of seconds | Differences of a few percent mean nothing |
 
 The AI agent measures memory, tasks, and functions, one after another, with `run_pipeline("PL-ESP32-Profile")`, after your approval.

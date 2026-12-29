@@ -15,6 +15,6 @@ Board: `NoBoard`. One after another; a step that fails ends the run.
 
 | Step | What it does | ID |
 |---|---|---|
-| `start` | Which services were slow when the server started | `CT-PROFILE-009` |
-| `tcp` | How fast | `CT-PROFILE-007` |
-| `udp` | How many packets are lost | `CT-PROFILE-008` |
+| `start` | Which services were slow when the server started | `CT-PROFILE-SYSTEMD-001` |
+| `tcp` | How fast | `CT-PROFILE-IPERF3-001` |
+| `udp` | How many packets are lost | `CT-PROFILE-IPERF3-002` |

@@ -9,6 +9,8 @@ import shutil
 import subprocess
 from dataclasses import dataclass
 
+from test_record import tool_report
+
 PRIORITY = 80
 PERIOD = 1000  # microseconds
 MOST = 1000  # microseconds that the histogram has; later ones are only counted
@@ -35,7 +37,9 @@ def measure(seconds: int) -> Latency:
     done = subprocess.run(command, stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=seconds + 20)
     if done.returncode:
         raise RuntimeError(f"cyclictest: {(done.stderr or done.stdout).strip()[-300:]}")
-    return read_latency(done.stdout)
+    found = read_latency(done.stdout)
+    tool_report("cyclictest", [f"{found.average:g} us on average, {found.highest:g} us at most", *(f"{time:5} us: {count}" for time, count in sorted(found.histogram.items()))])
+    return found
 
 
 def read_latency(text: str) -> Latency:

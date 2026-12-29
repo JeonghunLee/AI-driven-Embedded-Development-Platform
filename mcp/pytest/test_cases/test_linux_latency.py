@@ -9,7 +9,7 @@ from profilers import disk, latency
 
 
 @pytest.mark.ct(
-    test_id="CT-PROFILE-010",
+    test_id="CT-PROFILE-CYCLICTEST-001",
     category="timing",
     profiler="cyclictest",
     fixture_mode="mock",
@@ -28,7 +28,7 @@ def test_latency(ct_result: CTResultRecorder) -> None:
 
 
 @pytest.mark.ct(
-    test_id="CT-PROFILE-011",
+    test_id="CT-PROFILE-FIO-001",
     category="timing",
     profiler="fio",
     fixture_mode="mock",

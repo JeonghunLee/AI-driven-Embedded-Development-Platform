@@ -20,7 +20,7 @@ def _job(names: set[str], mode: str) -> PipelineConfig:
     """Return the test job with these tests: a group such as CT-UART-* if it is complete, else each one by its name."""
     known = {test["test_id"] for test in read_tests(tests_folder())}
     first, board = min(names), None if all(name.startswith("DV-") for name in names) else os.environ.get("DEVICE") or NO_BOARD
-    for group in (f"{first.rpartition('-')[0]}-*", f"{first[:2]}-*"):
+    for group in (f"{first.rpartition('-')[0]}-*", f"{'-'.join(first.split('-')[:2])}-*", f"{first[:2]}-*"):
         if mode == "mock" and len(names) > 1 and names == {name for name in known if fnmatchcase(name, group)}:
             return load_tests(group, mode, board)
     return load_chosen_tests(sorted(names), mode, board)

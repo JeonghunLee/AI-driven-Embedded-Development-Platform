@@ -47,7 +47,7 @@
     |---|---|---|
     | `CT-DIGILENT-005` | Wave generator + oscilloscope | **`FIXTURE-027`** |
     | `CT-UART-005` | USB-UART + logic analyzer | **`FIXTURE-031`** |
-    | `CT-PROFILE-007` | Only `iperf3` | **None** |
+    | `CT-PROFILE-IPERF3-001` | Only `iperf3` | **None** |
 
     Several tests can use the same fixture. The numbers have nothing to do with each other: the test `CT-DIGILENT-005` does not use `FIXTURE-005`.
 
@@ -110,10 +110,10 @@ All of them work with `mock`. The list is made from the source, so it shows what
 | `FIXTURE-009` | USB-UART + FPGA + Saleae | Not yet | - | `CT-SOFTCORE-001` |
 | `FIXTURE-010` | USB-UART + USB (bulk transfer) + Network + USB-JTAG + FPGA + Saleae + Digilent | Not yet | - | `CT-SYSTEM-001` |
 | `FIXTURE-014` | Network + tcpdump + perf | **Yes** | No | `CT-NETWORK-002` |
-| `FIXTURE-018` | USB-UART (FT2232H channel B) + USB-JTAG (FT2232H channel A) + Firmware | **Yes** | **Passed**, 2026-12-26 | `CT-PROFILE-001`, `CT-UART-004` |
-| `FIXTURE-019` | USB-UART (FT2232H channel B) + strace + vmstat + perf | **Yes** | **Passed**, 2026-12-26 | `CT-PROFILE-002`, `CT-TOOL-001`, `002` |
+| `FIXTURE-018` | USB-UART (FT2232H channel B) + USB-JTAG (FT2232H channel A) + Firmware | **Yes** | **Passed**, 2026-12-26 | `CT-JTAG-PROFILE-001`, `CT-UART-004` |
+| `FIXTURE-019` | USB-UART (FT2232H channel B) + strace + vmstat + perf | **Yes** | **Passed**, 2026-12-26 | `CT-PROFILE-PERF-001`, `CT-TOOL-001`, `002` |
 | `FIXTURE-020` | USB-UART (FT2232H channel B) + Backtrace | **Yes** | **Passed**, 2026-12-26 | `CT-ESP32-001` to `008` |
-| `FIXTURE-021` | USB-UART (FT2232H channel B) + memcheck + helgrind + gdb + ltrace + massif + time | **Yes** | **Passed**, 2026-12-26 | `CT-PROFILE-003`, `004`, `CT-TOOL-003` to `006` |
+| `FIXTURE-021` | USB-UART (FT2232H channel B) + memcheck + helgrind + gdb + ltrace + massif + time | **Yes** | **Passed**, 2026-12-26 | `CT-PROFILE-MASSIF-001`, `CT-PROFILE-TIME-001`, `CT-TOOL-003` to `006` |
 | `FIXTURE-022` | cocotb + Icarus Verilog | Not needed | - | `DV-RTL-001` to `005` |
 | `FIXTURE-024` | ngspice + Gerbv | Not needed | - | `DV-DRC-003`, `004`, `DV-SIM-001`, `002` |
 | `FIXTURE-025` | KiCad + ngspice + Gerbv | Not needed | - | `DV-DRC-001`, `002`, `005`, `DV-ERC-001`, `DV-SIM-003`, `004` |
@@ -388,7 +388,7 @@ With a single function there is nothing to combine. Name the part in the marker 
 
 ```python
 @pytest.mark.ct(
-    test_id="CT-PROFILE-007",
+    test_id="CT-PROFILE-IPERF3-001",
     category="timing",
     profiler="iperf3",
     fixture_mode="mock",

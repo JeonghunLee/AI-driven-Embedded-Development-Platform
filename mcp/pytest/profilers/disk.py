@@ -9,6 +9,8 @@ import tempfile
 from dataclasses import dataclass
 from pathlib import Path
 
+from test_record import tool_report
+
 FOLDER = "/var/tmp"  # on the disk, while /tmp is often in the memory
 MEGABYTES = 32
 
@@ -36,7 +38,9 @@ def measure(mode: str, block: str, seconds: int) -> DiskSpeed:
         done = subprocess.run(command, cwd=folder, stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=seconds + 60)
     if done.returncode:
         raise RuntimeError(f"fio: {(done.stderr or done.stdout).strip()[-300:]}")
-    return read_speed(done.stdout, "write" if "write" in mode else "read")
+    speed = read_speed(done.stdout, "write" if "write" in mode else "read")
+    tool_report(f"fio, {mode} with blocks of {block},", [f"{speed.bytes_per_second / 1e6:.1f} MB/s, {speed.operations_per_second:.0f} operations/s, {speed.average_us:.0f} us on average, {speed.slowest_us:.0f} us at most"])
+    return speed
 
 
 def read_speed(text: str, direction: str) -> DiskSpeed:

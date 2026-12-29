@@ -39,8 +39,8 @@ flowchart LR
 
 | Question | Measured with | Good | Tried |
 |---|---|---|---|
-| **How fast is it (TCP)?** | [iperf3](../test-framework/profilers.md#iperf3), `CT-PROFILE-007` | Near the speed of the cable, such as 940 Mbit/s for 1 Gbit/s | Inside the server |
-| **How many packets are lost (UDP), and how irregular do they arrive?** | [iperf3](../test-framework/profilers.md#iperf3), `CT-PROFILE-008` | No lost packets, and a small jitter | Inside the server |
+| **How fast is it (TCP)?** | [iperf3](../test-framework/profilers.md#iperf3), `CT-PROFILE-IPERF3-001` | Near the speed of the cable, such as 940 Mbit/s for 1 Gbit/s | Inside the server |
+| **How many packets are lost (UDP), and how irregular do they arrive?** | [iperf3](../test-framework/profilers.md#iperf3), `CT-PROFILE-IPERF3-002` | No lost packets, and a small jitter | Inside the server |
 | **How fast is the board?** | [iperf3 with a Linux board](../test-framework/profilers.md#iperf3-with-a-linux-board), a step of the pipeline `PL-Sim-Linux` | What your board needs | With the virtual board |
 | How long does a connection take? | `CT-NETWORK-002`: `slowest_connection_ms` | A few milliseconds in the same network | No: it needs a board with Linux |
 | Is the server itself slow? | [vmstat](../test-framework/profilers.md#vmstat), [perf](../test-framework/profilers.md#perf) | The processor has time left | **Yes** |

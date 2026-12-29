@@ -10,6 +10,8 @@ import tempfile
 import time
 from dataclasses import dataclass
 
+from test_record import tool_report
+
 LOCAL = "127.0.0.1"
 START_SECONDS = 5
 
@@ -73,7 +75,10 @@ class Iperf:
     def _measure(self, seconds: int, *options: str) -> Speed:
         command = ["iperf3", "-c", LOCAL, "-p", self._port, "-t", str(seconds), "-i", "0.2", "-J", *options]
         done = subprocess.run(command, stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=seconds + 15)
-        return read_speed(done.stdout)
+        speed = read_speed(done.stdout)
+        lines = [f"until {end:5.1f} s: {part / 1e6:9.1f} Mbit/s" for end, part in zip(speed.times, speed.parts)]
+        tool_report("iperf3", [*lines, f"in all: {speed.bits_per_second / 1e6:.1f} Mbit/s, {speed.repeated} packets sent again, {speed.lost_percent:g}% lost, {speed.jitter_ms:.3f} ms jitter"])
+        return speed
 
 
 def read_speed(text: str) -> Speed:

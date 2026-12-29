@@ -8,6 +8,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from sub_mcp.profiling.profiler import profiler_command, profiler_output, profiler_result
+from test_record import tool_report
 
 SOURCE = Path(__file__).with_name("program") / "board_client.c"
 # ltrace sees only calls that are looked up when they happen.
@@ -21,6 +22,11 @@ class ToolRun:
     code: int  # of the program, or of the tool if it has found an error
     lines: list[str]  # the most important lines of the tool
     output: str  # of the program
+
+
+def _reported(tool: str, mistake: str, run: ToolRun) -> ToolRun:
+    tool_report(f"{tool}, with the mistake {mistake} made on purpose," if mistake else tool, run.lines)
+    return run
 
 
 class BoardClient:
@@ -52,7 +58,7 @@ class BoardClient:
         done = subprocess.run(
             profiler_command(tool, command, output), stdin=subprocess.DEVNULL, capture_output=True, text=True, errors="replace", timeout=TIMEOUT
         )
-        return ToolRun(done.returncode, profiler_result(tool, output), done.stdout + done.stderr)
+        return _reported(tool, mistake, ToolRun(done.returncode, profiler_result(tool, output), done.stdout + done.stderr))
 
 
 class MockBoardClient:
@@ -78,4 +84,4 @@ class MockBoardClient:
 
     def run(self, tool: str, mistake: str = "") -> ToolRun:
         code, lines = self.LINES[tool, mistake]
-        return ToolRun(code, lines, f"0 of {MESSAGES} messages were wrong\n")
+        return _reported(tool, mistake, ToolRun(code, lines, f"0 of {MESSAGES} messages were wrong\n"))

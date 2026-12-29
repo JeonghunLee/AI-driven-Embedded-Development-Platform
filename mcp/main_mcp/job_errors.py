@@ -3,6 +3,7 @@
 import re
 import time
 from dataclasses import dataclass, field
+from fnmatch import fnmatchcase
 
 from mcp.server.mcpserver.exceptions import ToolError
 
@@ -71,9 +72,9 @@ def errors_of_tests(config: PipelineConfig, script: str) -> list[str]:
     if not known_tests():  # a server without the tests: the step itself tells it
         return errors
     for line in script.splitlines():
-        ids = re.findall(r"(?<![\w-])CT-[A-Z0-9]+-(?:\d{3}|\*)", line)
+        ids = re.findall(r"(?<![\w-])CT-(?:\*-[A-Z][A-Z0-9]*-\*|[A-Z0-9]+(?:-[A-Z][A-Z0-9]*)?-(?:\d{3}|\*))", line)
         if ids and ("mode hil" in line or any(array in line for array in arrays)):
-            tests = [name for one in ids for name in (known_tests() if "*" in one else [one]) if name == one or ("*" in one and name.startswith(one[:-1]))]
+            tests = [name for one in ids for name in (known_tests() if "*" in one else [one]) if fnmatchcase(name, one)]
             found = {name: why_not(name, config.board, config.uses) for name in tests}
             if all(found.values()):  # also without any test
                 errors.append(f"{', '.join(ids)} cannot run: {next(iter(found.values()), 'there is no such test')}")

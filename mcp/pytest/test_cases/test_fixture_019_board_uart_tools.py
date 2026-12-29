@@ -25,6 +25,7 @@ def talk(uart, mode: str) -> int:
     test_id="CT-TOOL-001",
     category="functional",
     fixture_id="FIXTURE-019",
+    uses=["strace"],
     fixture_mode="mock",
     description="Count with strace what the test asks the kernel for while it talks to the UART",
 )
@@ -44,6 +45,7 @@ def test_strace(fixture_019: Fixture019, ct_result: CTResultRecorder) -> None:
     test_id="CT-TOOL-002",
     category="functional",
     fixture_id="FIXTURE-019",
+    uses=["vmstat"],
     fixture_mode="mock",
     description="Measure with vmstat how busy the server is while the test talks to the UART",
 )
@@ -60,9 +62,10 @@ def test_vmstat(fixture_019: Fixture019, ct_result: CTResultRecorder) -> None:
 
 
 @pytest.mark.ct(
-    test_id="CT-PROFILE-002",
+    test_id="CT-PROFILE-PERF-001",
     category="timing",
     fixture_id="FIXTURE-019",
+    uses=["perf"],
     fixture_mode="mock",
     description="Find with perf the functions of the test that need the most CPU time",
 )

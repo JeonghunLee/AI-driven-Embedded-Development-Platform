@@ -102,7 +102,7 @@ Shows in which functions the firmware spends its time.
 | **AI agent** | `profile_firmware` |
 | **Pipeline** | `step hot-spots --profile 3`, for 3 seconds |
 | Method | Looks many times at the program counter, on a real board through JTAG |
-| Checked with | `CT-PROFILE-001` |
+| Checked with | `CT-JTAG-PROFILE-001` |
 
 !!! example "Prompt"
     Flash hello.elf on BD-Sim-1 and show in which functions it spends its time.
@@ -116,8 +116,9 @@ Name the ELF file that runs on the board: `profile_firmware("BD-ESP32", 25, "/..
 
 | About | Details |
 |---|---|
-| **How** | JTAG stops the processor for a moment, reads which function runs, and lets it continue |
-| How often | About 8 times a second with an ESP32, so measure for 20 seconds or more |
+| **How** | **ESP32 and Cortex-M**: JTAG stops the processor for a moment, reads which function runs, and lets it continue |
+| | **ESP32-S3**: JTAG reads the register `DEBUGPC` while the firmware runs. It is **never stopped** |
+| How often | ESP32: about 8 times a second, so measure for 20 seconds or more. ESP32-S3: about 11 000 times a second, so 4 seconds are enough |
 | Processors | An ESP32 has two; both are counted |
 | **Wrong firmware** | An ESP32 tells the checksum of its firmware. If it is another build, nothing is measured, because the names would be wrong |
 
@@ -135,7 +136,7 @@ Name the ELF file that runs on the board: `profile_firmware("BD-ESP32", 25, "/..
     `busy` uses 25% of **one** of the two processors, so about 12.5% of both. The screen shows 11.9%, because 10 seconds give only few samples. Measure longer for a better value.
 
 !!! success "Checked on 2026-12-26"
-    The test firmware works for exactly **25%** of the time in the function `busy`. `CT-PROFILE-001` measured **21% to 24%** on the real ESP32, in 4 runs with about 200 samples each. All were a little too low, so do not rely on differences of a few percent.
+    The test firmware works for exactly **25%** of the time in the function `busy`. `CT-JTAG-PROFILE-001` measured **21% to 24%** on the real ESP32, in 4 runs with about 200 samples each. All were a little too low, so do not rely on differences of a few percent.
 
 !!! warning "The board runs slower meanwhile"
     The shares stay right, but the times on the board do not. Ask the user first, and do not measure the timing of a signal at the same time.
@@ -154,7 +155,7 @@ Shows how much time each **task** of the firmware needs. FreeRTOS measures it it
 |---|---|---|
 | **Shows** | Tasks | Functions |
 | Needs | A setting in the firmware | JTAG and the ELF file |
-| Board meanwhile | Runs almost at full speed | Is stopped again and again |
+| Board meanwhile | Runs almost at full speed | Is stopped again and again; an ESP32-S3 is not |
 
 !!! success "Checked on 2026-12-26"
     Both profilers looked at the same firmware on the real ESP32. The task `work` runs the function `busy` for exactly 25% of the time:
@@ -181,7 +182,7 @@ Five profilers show **each function**. Choose by what you need:
 | **[gprof](#gprof)** | Time, and number of calls | Counts calls, and looks 100 times a second | A little slower | `gcc -pg` |
 | **[uftrace](#uftrace)** | Exact time, and number of calls | Records begin and end of each call | Slower with many short functions | `gcc -pg` |
 | **[callgrind](#callgrind)** | Number of instructions | Runs the program in a simulated processor | Many times slower | Nothing |
-| **[profile_firmware](#profile_firmware)** | Share of the time on the **board** | Looks through JTAG | Is stopped again and again | JTAG and the ELF file |
+| **[profile_firmware](#profile_firmware)** | Share of the time on the **board** | Looks through JTAG | Is stopped again and again; an ESP32-S3 is not | JTAG and the ELF file |
 
 #### perf
 
@@ -193,7 +194,7 @@ Shows in which functions a program of the server spends the time of the processo
 | **Pipeline** | `step speed --with perf ./app` |
 | Use it when | The program computes too long |
 | Look at everything | `perf report -i run-001-profiling-speed.perf`, or [as a graph](../tool-installation.md#see-it-as-a-graph) |
-| Checked with | `CT-PROFILE-002` |
+| Checked with | `CT-PROFILE-PERF-001` |
 
 !!! tip "It waits instead of computing"
     `perf` shows only the time of the processor. If a program waits for a file or the network, use [strace](test-tools.md#strace).
@@ -259,7 +260,7 @@ Gives a first overview of one program.
 |---|---|
 | **Pipeline** | `step overview --with time ./app` |
 | **Report shows** | Time, highest memory, and how often it had to wait |
-| Checked with | `CT-PROFILE-004` |
+| Checked with | `CT-PROFILE-TIME-001` |
 
 #### massif
 
@@ -270,7 +271,7 @@ Shows who asks for the memory. It is a part of `valgrind`.
 | **Pipeline** | `step heap --with massif ./app` |
 | **Report shows** | Highest use of the heap, and the function that asked for it |
 | Use it when | A program needs too much memory |
-| Checked with | `CT-PROFILE-003`: one megabyte more is found |
+| Checked with | `CT-PROFILE-MASSIF-001`: one megabyte more is found |
 
 !!! note "Slow"
     `massif` makes a program many times slower, so set `--timeout`, and do not use it for tests of time.
@@ -320,7 +321,7 @@ Measures how fast the disk writes one large file, and reads small blocks at rand
 
 | About | Details |
 |---|---|
-| **Test** | `run_test("CT-PROFILE-011")` |
+| **Test** | `run_test("CT-PROFILE-FIO-001")` |
 | **Result** | Megabytes per second, reads per second, and the slowest read |
 | Use it when | Logs or results are written too slowly, or a memory card may be worn out |
 | Package | `fio` |
@@ -365,7 +366,7 @@ Measures how late Linux wakes up a program that has to run every millisecond.
 
 | About | Details |
 |---|---|
-| **Test** | `run_test("CT-PROFILE-010")` |
+| **Test** | `run_test("CT-PROFILE-CYCLICTEST-001")` |
 | **Result** | The average and the longest delay in microseconds, and a picture of how often each delay was seen |
 | Look at | **The longest delay**, not the average: one late reaction is enough to miss a deadline |
 | Package | `rt-tests` |
@@ -537,7 +538,7 @@ Sends data as fast as possible, and measures how much arrives.
 
 | About | Details |
 |---|---|
-| **Test** | `run_test("CT-PROFILE-007")` for TCP, `CT-PROFILE-008` for UDP |
+| **Test** | `run_test("CT-PROFILE-IPERF3-001")` for TCP, `CT-PROFILE-IPERF3-002` for UDP |
 | **Result shows** | TCP: speed, and packets that were sent again. UDP: lost packets and jitter |
 | Where | The tests run both ends inside the server. For a Linux board as the other end, see [below](#iperf3-with-a-linux-board) |
 | Fixture | None: it is a [single part](fixtures.md#a-test-without-a-fixture) |
@@ -561,7 +562,7 @@ step speed --uart "sh -c 'iperf3 -c 10.0.2.2 -p $port -t 3 -f m | awk \"/receive
 Tried with the virtual board on 2026-12-27, not yet with a real one.
 
 !!! example "Screen: speed of TCP inside Server-JH"
-    The picture of `CT-PROFILE-007`: 7.2 Gbit/s on average.
+    The picture of `CT-PROFILE-IPERF3-001`: 7.2 Gbit/s on average.
 
     ![Ten bars for the speed of TCP in two seconds, and below them the change from bar to bar as points](../imgs/profiler_iperf3.svg)
 
@@ -591,14 +592,14 @@ One bar for each service, from its begin until it is ready. The program `bootcha
 
 | About | Details |
 |---|---|
-| **Test** | `run_test("CT-PROFILE-009")` |
+| **Test** | `run_test("CT-PROFILE-SYSTEMD-001")` |
 | **Result shows** | When the server was ready, the slowest services, and the picture |
 | Is something started again? | No. It reads what systemd has recorded at the last start |
 | By hand | `systemd-analyze blame`, `systemd-analyze critical-chain` |
 | Fixture | None: it is a [single part](fixtures.md#a-test-without-a-fixture) |
 
 !!! example "Screen: start of Server-JH"
-    The picture of `CT-PROFILE-009`. The server was ready after 11.0 seconds.
+    The picture of `CT-PROFILE-SYSTEMD-001`. The server was ready after 11.0 seconds.
 
     ![Bars of the twelve slowest services; systemd-tmpfiles-setup is the longest with 7.5 seconds](../imgs/profiler_boot_chart.svg)
 
@@ -622,11 +623,39 @@ One bar for each service, from its begin until it is ready. The program `bootcha
 
     All posts: [Debug-BootChart](https://ahyuo79.blogspot.com/search/label/Debug-BootChart) · [Linux-BootTime](https://ahyuo79.blogspot.com/search/label/Linux-BootTime)
 
+## Tests and Their Logs
+
+<br/>
+
+Each test uses **one tool**, and its log has the **complete analysis** of this tool below `What <tool> has found`.
+
+| CT_ID | Tool | What it analyzes | Values in the result |
+|---|---|---|---|
+| `CT-JTAG-PROFILE-001` | **OpenOCD**, through JTAG | Which function of the **firmware** runs, for each processor | `busy_percent`, `samples` |
+| `CT-PROFILE-PERF-001` | **perf** | Which function of a program needs the CPU | `functions` |
+| `CT-PROFILE-MASSIF-001` | **massif** of valgrind | Who asks for the memory, with file and line | `heap_bytes`, `heap_with_mistake_bytes` |
+| `CT-PROFILE-TIME-001` | **GNU time** | Time, memory, and how often the program waited | `seconds`, `memory_kbytes`, `waited` |
+| `CT-PROFILE-IPERF3-001` | **iperf3** | Speed of TCP, in each 0.2 s | `mbit_per_s`, `repeated_packets` |
+| `CT-PROFILE-IPERF3-002` | **iperf3** | Lost packets of UDP, and how irregular they arrive | `lost_percent`, `jitter_ms` |
+| `CT-PROFILE-SYSTEMD-001` | **systemd-analyze** | When each service started, and how long it took | `ready_after_s`, `slowest` |
+| `CT-PROFILE-CYCLICTEST-001` | **cyclictest** | How often each delay of the wake-up was seen | `average_us`, `highest_us` |
+| `CT-PROFILE-FIO-001` | **fio** | Speed and delay of the disk | `write_mb_per_s`, `read_slowest_us` |
+| `CT-TOOL-001` | **strace** | Which system calls, how often, and how long | `write_calls`, `read_calls` |
+| `CT-TOOL-002` | **vmstat** | How busy the server is | `load` |
+| `CT-TOOL-003` | **memcheck** of valgrind | Memory that is never given back | `errors_with_mistake`, `found` |
+| `CT-TOOL-004` | **helgrind** of valgrind | Two threads that use the same data without a lock | `errors_with_mistake`, `found` |
+| `CT-TOOL-005` | **gdb** | The function and the line of a crash | `crash` |
+| `CT-TOOL-006` | **ltrace** | Which library functions, how often, and how long | `write_calls`, `most_time` |
+
+The log is `run-001-test-<CT_ID>.log` in the folder of the `RUN_ID`, and on the page of the test in [Execution Results](../tests/index.md).
+
 ## In a Fixture
 
 <br/>
 
-`CT-PROFILE-001` measures the firmware of the board, and `CT-PROFILE-002` the test program on the server with `perf`. See [Fixtures](fixtures.md#test-tools-and-profiler-in-a-fixture).
+The numbers until 0.25.2 are not used any more: `CT-PROFILE-001` is `CT-JTAG-PROFILE-001` now, `002` `PERF-001`, `003` `MASSIF-001`, `004` `TIME-001`, `007` and `008` `IPERF3-001` and `002`, `009` `SYSTEMD-001`, `010` `CYCLICTEST-001`, `011` `FIO-001`. Older results keep them.
+
+`CT-JTAG-PROFILE-001` measures the firmware of the board, and `CT-PROFILE-PERF-001` the test program on the server with `perf`. See [Fixtures](fixtures.md#test-tools-and-profiler-in-a-fixture).
 
 ## Setup
 

@@ -44,7 +44,7 @@ COMMON_SETTINGS = {"directory", "tools", "report", "timeout_seconds", "sec_run_i
 GITHUB_TOOLSETS = ("issues", "pull_requests")
 EQUIPMENT_FILES = "test_equipments.*.toml"  # beside the file of the boards, one for each kind; until 0.25.2 with "pytest." in front
 FIXTURE_MODES = ("mock", "hil")
-TEST_ID = re.compile(r"(CT|DV)-(\*|[A-Z0-9]+-(\d{3}|\*))")  # CT_ID: a test of a board, DV_ID (Design Verification): of a design
+TEST_ID = re.compile(r"(CT|DV)-(\*|\*-[A-Z][A-Z0-9]*-\*|[A-Z0-9]+(?:-[A-Z][A-Z0-9]*)?-(\d{3}|\*))")  # CT_ID: a test of a board, DV_ID (Design Verification): of a design. The group has one word or two, such as JTAG-PROFILE; CT-*-PROFILE-* has all profilers through an interface or an instrument
 
 
 def id_name(tests: Iterable[str]) -> str:

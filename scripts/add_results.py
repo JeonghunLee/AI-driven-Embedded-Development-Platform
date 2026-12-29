@@ -698,7 +698,7 @@ def tables_first(lines: list[str]) -> list[str]:
 
 
 LISTS = {"## CI / CD": ((CI_CD_TITLE, CI_CD_PAGE),), "## CT": ((PAGES["test"][1], PAGES["test"][0]),), "## DV": (("Hardware Results", HW_PAGE),)}
-A_TEST = re.compile(r"### (CT|DV)-[A-Z0-9]+-\d{3}")  # the details of one test
+A_TEST = re.compile(r"### (CT|DV)-[A-Z0-9]+(?:-[A-Z][A-Z0-9]*)?-\d{3}")  # the details of one test
 LISTS["## CT and DV"] = LISTS["## CT"] + LISTS["## DV"]
 LISTS |= {"## PIPELINE Summary": (PAGES["pipeline"][::-1],), "## CI/CD Summary": LISTS["## CI / CD"]} | {f"{part} Summary": LISTS[part] for part in ("## CT", "## DV", "## CT and DV")}
 
@@ -846,13 +846,19 @@ TEST_KINDS = [  # title, what they check, and the groups: the middle of the CT_I
 ]  # fmt: skip
 
 
+def shown_group(test_id: str) -> str:
+    """Return the group that a page shows: UART of CT-UART-001, and PROFILE of CT-PROFILE-PERF-001 and CT-JTAG-PROFILE-001."""
+    words = test_id.split("-")[1:-1]
+    return "PROFILE" if "PROFILE" in words else words[0]
+
+
 def test_tables(rows: list[list[str]]) -> list[str]:
     """Return one table with the kinds of tests, and for each kind a tab with its tests. A tab is not in the table of contents."""
     if not rows:
         return ["", "None."]
     groups: dict[str, list[list[str]]] = {}
     for row in rows:
-        groups.setdefault(row[0].partition("-")[2].rsplit("-", 1)[0], []).append(row)
+        groups.setdefault(shown_group(row[0]), []).append(row)
     known = {name for _, _, names in TEST_KINDS for name in names}
     others = {name: "" for name in groups if name not in known}
     overview, tabs = ["", "| Kind | What it checks | Tests | Can run with `mock` | Can run with `hil` |", "|---|---|---|---|---|"], []

@@ -2,8 +2,10 @@
 
 import os
 import pty
+import re
 import shutil
 import socket
+import struct
 import threading
 import time
 from collections import Counter
@@ -169,6 +171,40 @@ class FakeOpenOcd:
 
     def words(self, address, count):
         return []
+
+
+def gmon(*parts):
+    """The file of the OpenOCD command profile: histograms with an address and how often it was seen."""
+    head = b"gmon" + struct.pack("<I", 1) + bytes(12)
+    return head + b"".join(b"\0" + struct.pack("<4I", low, low + 2 * len(counts), len(counts), 11000) + b"seconds".ljust(15, b"\0") + b"s" + struct.pack(f"<{len(counts)}H", *counts) for low, counts in parts)
+
+
+def test_profile_of_an_esp32_s3_never_stops_it(monkeypatch, tmp_path):
+    commands, answer = [], ["Starting XTENSA DEBUGPC profiling. Sampling as fast as we can..."]
+
+    class LiveOpenOcd(FakeOpenOcd):
+        def run(self, command, timeout_seconds=10):
+            commands.append(command)
+            if command == "[target current] cget -type":
+                return "esp32s3"
+            if "profile" in command:
+                Path(re.search(r"{(.*)}", command)[1]).write_bytes(gmon((0x100, [60000]), (0x200, [0, 0, 0 if "cpu0" in command else 20000])))
+                return answer[0]
+            return super().run(command)
+
+    monkeypatch.setattr(openocd, "OpenOcd", LiveOpenOcd)
+    monkeypatch.setattr(openocd, "read_elf", lambda firmware: b"")
+    monkeypatch.setattr(openocd, "Functions", lambda data: SimpleNamespace(name_at=lambda address: {0x100: "idle", 0x204: "busy"}[address]))
+    monkeypatch.setattr(openocd, "is_esp32", lambda firmware: False)
+    samples = openocd.profile("board.cfg", tmp_path / "app.elf", 8)
+    assert samples == {"cpu0": Counter(idle=120000), "cpu1": Counter(idle=120000, busy=40000)}  # two parts each: one address fits only up to 65535
+    sampling = commands[commands.index("[target current] cget -type"):]
+    assert "halt" not in sampling and "resume" not in sampling and sampling[-1] == "targets cpu0"
+    answer[0] += "\nNULL DEBUGPC, fallback to stop-and-go"
+    with pytest.raises(ToolError, match="while the ESP32-S3 runs"):
+        openocd.profile("board.cfg", tmp_path / "app.elf", 1)
+    with pytest.raises(ToolError, match="did not write"):
+        openocd.histogram(b"")
 
 
 def test_profile_of_a_real_board(monkeypatch, tmp_path):
