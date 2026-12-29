@@ -20,8 +20,8 @@ description: "How to make or change a test of a board or a design in mcp/pytest,
    )
    ```
 
-3. Make a fixture in `fixtures/` **only if the test combines two or more** interfaces, instruments, tools, or profilers.
-4. Put the numbers into `ct_result.metrics`, and compare them with limits. A test without a limit checks nothing.
+3. Make a fixture in `fixtures/` **only if the test combines two or more functions** of interfaces, instruments, tools, or profilers. One device can have several.
+4. Put the numbers of the interfaces into `ct_result.metrics`, those of the instruments into `ct_result.statistics`, and compare them with limits. A test without a limit checks nothing.
    The log writes by itself what the parts do and what goes through a serial port: open a port with `LoggedPort` of `test_record.py`, and connect parts with `connected`.
 5. Run it: `run_test` with `mock`. In the repository, then run `python scripts/list_tests.py` and `python scripts/check_docs.py` on Linux.
 

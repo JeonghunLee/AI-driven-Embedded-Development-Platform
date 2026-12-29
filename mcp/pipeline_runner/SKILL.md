@@ -21,7 +21,7 @@ Every kind of `step` is in [`README.md`](README.md#steps) of this folder.
 
 2. **Make the folder `PL-<name>`** with the three files below. The folder, the TOML file, and the script have the same name.
    On a server, work in `~/workspace/mcp/pipeline_runner/`; a pipeline for all servers belongs into the repository.
-3. **Use IDs** where there are some: `CI_ID` and `CD_ID` from `ci_cd_ids.toml`, `CT_ID` and `DV_ID` from `mcp/pytest`. Never invent one.
+3. **Use IDs** where there are some: `CI_ID` and `CD_ID` from `ci_cd_ids.toml`, `CT_ID` and `DV_ID` from `mcp/pytest`, and the `HW_ID` of a design from `hw_ids.toml`. Never invent one, and never change an old `HW_ID`: add the next number.
 4. **Check it:** `lnxdev-cli list` shows it, or why it cannot run. In the repository also run `python scripts/check_docs.py`.
 5. **Run it once** with `run_pipeline` or `delegate_work`. **For a real board, ask the user before.**
 

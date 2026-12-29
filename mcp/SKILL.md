@@ -14,14 +14,17 @@ description: "How to use the MCP server lnxdev: which tool for a build, flash, t
 | Run one test, also repeated | `get_test_list`, then `run_test` |
 | Only build | `build_project` |
 | Read the result and the logs | `get_job_results`, `get_job_log` with the `run_id` |
-| Find out why a board fails | `get_kernel_log`, `get_kernel_state`, `read_uart_log`, then `run_gdb` |
+| Find out why a board fails | `get_kernel_log`, `get_kernel_state`, `read_uart_log`, `get_crash_dump`, then `run_gdb` |
+| See which source is in a build | `get_source_changes` |
 | Measure | `measure_voltage`, `capture_waveform`, `capture_logic` |
-| Record a bug and its fix | `get_bugs`, `report_bug`, `propose_patch` |
-| Give away easy work | `ask_local_llm`, `collect_logs` |
+| Record a bug and its fix | `get_bugs`, `report_bug`, `propose_patch`; after the approval `apply_patch`, then `update_patch` |
+| Give away easy work | `ask_local_llm`, `collect_logs`; the report: `get_local_llm_report` |
+| Check a design (PCB, FPGA) | `run_test` with its `HW_ID`: all its `DV_ID`s run. It is simulation, without a board |
 
 Rules:
 
-- **Ask the user before** you flash, reset, write to, or power a real board. `mock` and virtual boards need no approval.
-- Pipelines and tests lock their devices themselves. Only for work by hand: `lock_device`, and always `unlock_device` afterwards.
+- These are the most important ones. Your client lists all tools with their parameters.
+- **Ask the user before** you flash, reset, write to, debug, profile, or power a real board. `mock` and virtual boards need no approval.
+- Pipelines and tests lock their devices themselves. Only for work by hand: `lock_device(device, purpose)`, and always `unlock_device` afterwards.
 - Read the report first, and a log only where the report points.
 - To make something new, read the skill of its folder: `configs/`, `pipeline_runner/`, or `pytest/`.

@@ -81,16 +81,17 @@ power = { supply = "psu-1", channel = 1, max_current = 0.5 }
 | Setting | Meaning | How to find the value |
 | :--- | :--- | :--- |
 | `[devices.BD-<name>]` | The `BOARD_ID`. The `.cfg` file and the results use the same name, and its pipelines begin with `PL-<name>` | Choose the name after `BD-`, such as `BD-ESP32`; a virtual board is `BD-Sim-<name>` |
-| `serial`, `baudrate` | The UART | `lnxdev-cli config`. Prefer a name in `/dev/serial/by-id/`: it stays the same after connecting again |
+| `serial`, `baudrate` | The UART. `baudrate` is `115200` if you leave it out | `lnxdev-cli config`. Prefer a name in `/dev/serial/by-id/`: it stays the same after connecting again |
 | `openocd` | File for the debug probe, in this folder | [Make it](#2-a-debug-probe-bd-namecfg) |
 | `esptool` | The chip of an ESP32 without a debug probe: flash and reset go through `serial` | `esp32`, `esp32s2`, or `esp32s3`; not together with `openocd` |
 | `equipments` | Adapters and instruments that the board is connected through. They are locked together with it | Their names in `[equipment.<name>]` |
 | `ssh` | A board with Linux. The login must work without a password | Ask the user |
 | `console` | `"linux"`, if a shell of Linux answers on `serial` | - |
 | `power` | The supply, its channel, and the current in ampere above which it is switched off | Ask the user |
+| `gdb` | A GDB server that is running already, such as `localhost:3333`; not together with `openocd` | Ask the user |
 | `target` | Only for a virtual board, instead of all connections | `qemu-mps2-an385`, `qemu-esp32`, or `qemu-arm64-linux` |
 
-The file has comments for more settings, such as `hw_ids`, `console_login`, and `limits`.
+The file has comments for more settings, such as `hw_ids`, `console_login`, `limits`, and `drive`. A name has only letters, digits, `.`, `_`, and `-`.
 
 ## 2. A debug probe: `BD-<name>.cfg`
 
@@ -112,7 +113,7 @@ The name of the file is the path of its tests, with dots: `pytest.test_equipment
 | :--- | :--- | :--- |
 | FTDI adapter | `pytest.test_equipments.ftdi.toml` | `usb_id`, and `channels` |
 | Digilent, such as the Analog Discovery 2 | `pytest.test_equipments.digilent.toml` | `digilent = "auto"` |
-| Saleae logic analyzer | `pytest.test_equipments.saleae.toml` | `usb_id`; `logic2` to record |
+| Saleae logic analyzer | `pytest.test_equipments.saleae.toml` | `usb_id`; `logic2` to record. Also `sample_rate`, `analog_sample_rate`, and `capture_seconds` |
 | Power supply or multimeter with SCPI | `pytest.test_equipments.power_supply.toml` | `scpi`; `query` for a multimeter |
 | Wi-Fi sniffer (ESP32-S3) | `pytest.test_equipments.wifi_sniffer.toml` | `usb_id` |
 
