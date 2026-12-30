@@ -1,5 +1,6 @@
 """The builds that CI has kept: <results>/<BOARD_ID>/builds/<CI_ID>/<commit>/, with build.json. CD needs nothing else."""
 
+import ctypes
 import fcntl
 import hashlib
 import json
@@ -57,7 +58,7 @@ class Builds:
         name = source or f"build-{checksum.hexdigest()[:8]}"
         folder = self._create(ci.ci_id)
         with tempfile.TemporaryDirectory(prefix=".new-", dir=folder) as temporary:
-            new, old = Path(temporary) / "new", Path(temporary) / "old"
+            new = Path(temporary) / "new"
             for file in files:
                 copy = new / file.relative_to(ci.directory)
                 copy.parent.mkdir(parents=True, exist_ok=True)
@@ -67,8 +68,9 @@ class Builds:
             (new / FILE).write_text(json.dumps(about, indent=2) + "\n", encoding="utf-8")
             with self._replacing(folder, fcntl.LOCK_EX):
                 if (folder / name).exists():  # the same commit was built again
-                    os.rename(folder / name, old)
-                os.rename(new, folder / name)
+                    _exchange(new, folder / name)
+                else:
+                    os.rename(new, folder / name)
         return folder / name
 
     def find(self, ci_id: str, source: str | None = None) -> Path:
@@ -117,6 +119,16 @@ class Builds:
                 raise ToolError(f"{ci.ci_id} should keep {pattern}, but the build has not made it.")
             found |= files
         return sorted(found)
+
+
+def _exchange(first: Path, second: Path) -> None:
+    """Swap two directories in one rename, so the published path is always present."""
+    renameat2 = ctypes.CDLL(None, use_errno=True).renameat2
+    renameat2.argtypes = (ctypes.c_int, ctypes.c_char_p, ctypes.c_int, ctypes.c_char_p, ctypes.c_uint)
+    at_fdcwd, rename_exchange = -100, 2
+    if renameat2(at_fdcwd, os.fsencode(first), at_fdcwd, os.fsencode(second), rename_exchange):
+        error = ctypes.get_errno()
+        raise OSError(error, os.strerror(error), second)
 
 
 def _built(path: Path) -> datetime | None:

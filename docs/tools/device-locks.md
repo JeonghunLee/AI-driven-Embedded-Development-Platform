@@ -388,6 +388,7 @@ A pipeline locks its **instruments** itself in all three cases: with the command
 | Owner only | Only the connection that locked a device can unlock it |
 | Timeout | For `lock_device`: 30 minutes by default, 24 hours at most; call `lock_device` again to extend it |
 | Disconnect | The lock ends when the agent's connection closes, also after a crash |
+| **Short interruption** | A process that still runs keeps its devices when only its connection to the Main MCP is lost, and connects again by itself |
 | Main MCP restarts | Processes that are still running keep their devices; nobody else can take them meanwhile. The [Target Board MCPs](../target-boards.md) start again, so a virtual board has to be flashed again |
 | Same pipeline | It runs only once at a time in the same directory, also without a board |
 

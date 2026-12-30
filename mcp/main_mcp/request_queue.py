@@ -121,14 +121,14 @@ class RequestQueue:
 
         return min(ready, key=rank, default=None)
 
-    def take(self, seconds: float) -> dict:
+    def take(self, seconds: float, process: subprocess.Popen | None = None) -> dict:
         """Give the next request to the Sub MCP, and tell it which requests it has to stop."""
         with self._changed:
             start = self._starts
             self._changed.wait_for(
                 lambda: self._next() or self._count("cancelled") or self._starts != start, min(seconds, 5)
             )
-            if self._starts != start:  # the Sub MCP that waited here has ended
+            if self._starts != start or (process is not None and process.poll() is not None):
                 return {"ok": True, "request": None, "cancelled": []}
             cancelled = [request.id for request in self._requests.values() if request.state == "cancelled"]
             request = self._next()
@@ -267,12 +267,15 @@ class SubMcpProcess:
                 self._start()
 
     def is_process(self, pid: int) -> bool:
-        """Only the Sub MCP itself may take requests. Its calls are also its signs of life."""
+        return self.running_process(pid) is not None
+
+    def running_process(self, pid: int) -> subprocess.Popen | None:
+        """Return the process that made the call. Its calls are also its signs of life."""
         with self._mutex:
-            if self._process is None or self._process.pid != pid:
-                return False
+            if self._process is None or self._process.pid != pid or self._process.poll() is not None:
+                return None
             self._last_sign = time.monotonic()
-            return True
+            return self._process
 
     def state(self) -> dict:
         """Tell whether the process is alive, for the status."""
