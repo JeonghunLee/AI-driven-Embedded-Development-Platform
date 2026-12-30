@@ -164,22 +164,22 @@
     },
     {
       "patch_id": "PT-UART-005",
-      "state": "approved",
+      "state": "verified",
       "bug_id": "BG-UART-004",
       "issue": null,
       "mode": "mock",
-      "commit": "",
+      "commit": "782b75d",
       "failed_run": "20261230-130941-PL-Sim_ESP32-CI-CD-CT-UART-Full-001",
-      "verified_run": "",
+      "verified_run": "20261231-024501-PL-Sim_ESP32-CI-CD-CT-UART-Full-001",
       "approved_in": "terminal",
       "shown_in": 203,
-      "date": "2026-12-31 02:42",
+      "date": "2026-12-31 02:45",
       "tests": [
         {
           "test_id": "CT-UART-003",
           "description": "The target board sends its tick once a second, and none is missing",
           "before": "failed in 1 of 1 runs (period_ms = 1099.5, jitter_ms = 6.2)",
-          "after": ""
+          "after": "passed in 1 of 1 runs (period_ms = 998.8, jitter_ms = 18.7)"
         }
       ],
       "bug": "Tick output is scheduled every 1100 ms instead of every second",
@@ -190,14 +190,17 @@
       "summary": "Set the tick loop delay to 1000 ms so tick output matches the once per second timing test.",
       "failed_commit": "b718f52d20ede4911a69d179c36e51dc68a9efd8",
       "failed_branch": "practice/tick-period",
-      "verified_commit": "",
-      "verified_branch": "",
+      "verified_commit": "782b75d4f53c2c59d89362eacc4e52a5edcca704",
+      "verified_branch": "fix/pt-uart-005",
       "project": "esp32-test-firmware",
       "repository": "https://github.com/JeonghunLee/esp32-test-firmware",
       "public_branches": [
+        "fix/pt-uart-005",
         "practice/tick-period"
       ],
       "not_pushed": [],
+      "merge": "",
+      "pull_request": null,
       "file": "patches/PT-UART-005.diff"
     },
     {
