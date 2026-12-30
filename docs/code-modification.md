@@ -112,7 +112,7 @@ A change that fixes a failure has two records. A new feature has none, because n
 | **[Analyst](ai-agent-setup.md#roles-of-the-ai-agents)** | Finds the root cause, and records it as a `BUG_ID` |
 | **Development Agent** | Writes the tests, and the patch with its `PATCH_ID`, on its branch |
 | **Review Agent** | Reviews the target code, finds defects, and checks that the documents agree with it. It changes nothing |
-| **Local LLM** | Analyzes logs, and summarizes the results of repeated tests. It also starts builds and tests, and writes the commit message. Its drafts are reviewed before they are used |
+| **Local LLM** | Finds the errors in logs and in the output of tests, and summarizes the results of repeated tests. It also starts builds and tests, and writes the commit message. Its drafts are reviewed before they are used |
 
 !!! danger "Go back when a change is bad"
     The builds before the change are still there: `run_pipeline("CD-HELLO-001@6a48ae7")` brings the one of an older commit onto the board, without building it again.
