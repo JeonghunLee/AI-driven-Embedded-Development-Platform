@@ -81,9 +81,9 @@ def test_nothing_is_printed_for_gdb(monkeypatch, capsys):
 
 
 def test_the_menu_fits_to_the_server():
-    read = lambda name: json.loads(re.sub(r"(?m)^\s*//.*$", "", (ROOT / "scripts" / name).read_text(encoding="utf-8")))  # noqa: E731
-    entries = read("server_launch.json")["configurations"]
-    tasks = {task["label"]: task for task in read("server_tasks.json")["tasks"]}
+    read = lambda name: json.loads(re.sub(r"(?m)^\s*//.*$", "", (ROOT / "scripts/vscode_server" / name).read_text(encoding="utf-8")))  # noqa: E731
+    entries = read("launch.json")["configurations"]
+    tasks = {task["label"]: task for task in read("tasks.json")["tasks"]}
     builds = tomllib.loads((ROOT / "mcp/pipeline_runner/ci_cd_ids.toml").read_text(encoding="utf-8"))
     assert {entry["type"] for entry in entries} == {"debugpy", "cppdbg"}
     assert {entry["preLaunchTask"] for entry in entries if "preLaunchTask" in entry} <= tasks.keys()
@@ -105,4 +105,4 @@ def test_the_menu_fits_to_the_server():
                 assert Path(directory) / build["firmware"] == Path(entry["program"].removeprefix("${workspaceFolder}/"))
     page = (ROOT / "docs/vs-code-debugging.md").read_text(encoding="utf-8")
     assert all(f"`{entry['name']}`" in page for entry in entries)
-    assert all(f"`{name}`" in page for name in read("server_extensions.json")["recommendations"])
+    assert all(f"`{name}`" in page for name in read("extensions.json")["recommendations"])

@@ -123,7 +123,7 @@ Open **Run and Debug** with ++ctrl+shift+d++, select a line of the list at the t
 | **`Board: BD-ESP32`** | Builds the ELF file, then restarts the real ESP32 and debugs the firmware in its flash | ESP32 with JTAG |
 | **`Board: BD-ESP32_S3`** | The same for the real ESP32-S3. **Not tried yet** | ESP32-S3 with its own JTAG |
 
-They are in `~/workspace/.vscode/launch.json`. An update of the server replaces this file until you change it yourself.
+They are in `~/workspace/.vscode/launch.json`. Each installation of the server replaces this file. If you have changed it, yours is then `launch.json.before-update`.
 
 | Key | Action |
 |---|---|
@@ -206,7 +206,7 @@ Both run it as `mock`, so no board is touched.
 
 <br/>
 
-Copy an entry in `~/workspace/.vscode/launch.json` and change the project and the board. Add a task in `~/workspace/.vscode/tasks.json` that builds your ELF file. Use its label in `preLaunchTask`.
+Copy an entry in `~/workspace/.vscode/launch.json` and change the project and the board. Add a task in `~/workspace/.vscode/tasks.json` that builds your ELF file. Use its label in `preLaunchTask`. To keep both after an update, put them into `scripts/vscode_server/` of your copy of this repository: the installation copies these files.
 
 ```json
 {
