@@ -78,18 +78,22 @@ def describe_merge(records: Records, patch: Patch) -> str:
     project = records.project_of(patch)
     full = full_pipeline(config, project)
     board = f" on {config.board_id}" if config.board_id not in ("", NO_BOARD) else ""
-    entry = load_config().devices.get(full.device) if full else None
-    real = " This changes the real board." if bug.mode == "hil" or full and not (entry and entry.target) else ""  # target: a virtual board
+    real = bug.mode == "hil" or any(
+        (device := getattr(job, "device", None)) and device != NO_BOARD
+        and not getattr(load_config().devices.get(device), "target", None)
+        for job in (config, full)
+    )
+    warning = " This changes the real board." if real else ""
     jobs = f"{steps_of(config, bug, project)}{board}{f' {repeat} times' if repeat > 1 else ''}"
     if full:
         jobs += f", then {full.name} once"
     if needs_test(patch):
-        return f"{patch.patch_id} was merged into {base} with Git. The joined source is not tested yet.\nThe server runs {jobs}.{real}"
+        return f"{patch.patch_id} was merged into {base} with Git. The joined source is not tested yet.\nThe server runs {jobs}.{warning}"
     lines = sum(line.startswith(("+", "-")) and not line.startswith(("+++", "---")) for line in patch.diff.splitlines())
     after = "pushes it" if load_patches_config().push else "merges it on this server, without a push"
     return (
         f"{patch.patch_id}: {patch.commit} -> {base}, {lines} changed line{'s' * (lines != 1)}\n"
-        f"The server joins both on a branch of their own, and runs {jobs}.{real} "
+        f"The server joins both on a branch of their own, and runs {jobs}.{warning} "
         f"Only if {'both checks pass' if full else 'it passes'}, the server {after} into {base}."
     )
 

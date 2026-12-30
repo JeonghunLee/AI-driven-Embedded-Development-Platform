@@ -85,7 +85,7 @@ def full_pipeline(config: PipelineConfig, project: Path) -> PipelineConfig | Non
     for name in sorted({*good, *bad}):
         if name.startswith(f"PL-{config.board.removeprefix('BD-')}-CI-CD-CT-") and "-Full-" in name:
             full = load_pipeline(name)  # it raises an error for broken settings, so that nothing is merged without this test
-            words = full.script.split()
+            words = [word.strip("\"'") for word in full.script.split()]
             sources = [ci.directory for ci_id, ci in load_ids()[0].items() if ci_id in words] or [full.directory]
             if any(source.resolve().is_relative_to(project.resolve()) for source in sources):
                 return full if name != config.name else None

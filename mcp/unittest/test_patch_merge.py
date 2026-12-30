@@ -136,10 +136,12 @@ def test_the_merge_question_names_the_full_pipeline(server, monkeypatch, hil_mer
     assert f"The server {runs}" in patch_merge.describe_merge(server.records, server.records.patch(name))
 
 
-def test_the_full_pipeline_of_this_project_is_found_behind_another_one(server, hil_merge):
+@pytest.mark.parametrize("quote", ["", '"', "'"])
+def test_the_full_pipeline_of_this_project_is_found_behind_another_one(server, hil_merge, quote):
     _, config, full, pipelines = hil_merge
     second = SimpleNamespace(**{**vars(full), "name": "PL-A-CI-CD-CT-MULTI-Full-002"})
     full.script = "step build --ci CI-B-001\n"
+    second.script = f"step build --ci {quote}CI-A-001{quote} # project's build\n"
     pipelines[second.name] = second
 
     assert patch_run.full_pipeline(config, server.project) is second
@@ -158,16 +160,21 @@ def test_broken_settings_of_the_full_pipeline_stop_the_merge(server, monkeypatch
 
 
 @pytest.mark.parametrize("target, real", [("esp32", False), ("", True)])
-def test_a_bug_of_mock_mode_needs_the_full_pipeline_too(server, monkeypatch, hil_merge, target, real):
-    bug, config, full, _ = hil_merge
-    monkeypatch.setattr(server.records, "bug", lambda _: replace(bug, mode="mock"))  # so are all bugs of a virtual board
+@pytest.mark.parametrize("with_full", [False, True])
+def test_the_merge_question_warns_about_real_boards_in_mock_mode(server, monkeypatch, hil_merge, target, real, with_full):
+    bug, config, full, pipelines = hil_merge
+    monkeypatch.setattr(server.records, "bug", lambda _: replace(bug, mode="mock"))
     monkeypatch.setattr(patch_run, "builds_of", lambda *args: [])
     monkeypatch.setattr(patch_merge, "load_config", lambda: SimpleNamespace(devices={"BD-A": SimpleNamespace(target=target)}))
-    config.device = ""
+    if with_full:
+        config.device = ""
+    else:
+        config.kind = "pipeline"
+        pipelines.clear()
 
     text = patch_merge.describe_merge(server.records, server.records.patch("PT-UART-001"))
 
-    assert f"then {full.name} once" in text
+    assert (f"then {full.name} once" in text) == with_full
     assert ("This changes the real board" in text) == real
 
 
