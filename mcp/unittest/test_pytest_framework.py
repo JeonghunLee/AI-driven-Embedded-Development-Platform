@@ -189,7 +189,7 @@ def test_record_of_a_test(monkeypatch):
     class Part:
         def ask(self, serial_number):
             endless = []
-            endless.append(endless)
+            endless += [endless, endless]  # each step has twice as many: without a limit, this never ends
             return self.other() + [endless]
 
         def other(self):
@@ -212,5 +212,6 @@ def test_record_of_a_test(monkeypatch):
     test_record.end()
     part.ask(1)  # not watched any more
     actions, serial = "\n".join(record.actions), "\n".join(record.serial_lines())
+    assert test_record.show([[[[[1]]]]]) == "[[[[...]]]]" and test_record.show({"a": [1, "b"]}) == "{a: [1, 'b']}"
     assert "SECRET-1" not in actions and "Part.other" not in actions and "ValueError: no answer" in actions and actions.count("Part.ask") == 1
     assert [line.split(" s  ", 1)[1] for line in serial.split("\n")] == ["TX  ab", "RX  tick 1", "RX  tick 2", "RX  00 ff"]
